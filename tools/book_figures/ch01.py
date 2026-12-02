@@ -746,6 +746,16 @@ def binary32(x):
     return struct.unpack(">f", struct.pack(">f", x))[0]
 
 
+def running_total(x, n):
+    """x added to a running total n times, one binary64 rounding per addition.
+
+    Python's built-in sum compensates its float additions since 3.12, so the loop is written out."""
+    total = 0.0
+    for _ in range(n):
+        total += x
+    return total
+
+
 def tenth_gap():
     """(fl(0.1) − 1/10, the float below − 1/10, the spacing there), exact."""
     stored = 0.1
@@ -1406,7 +1416,7 @@ def answers():
         "ulp_G": math.ulp(6.67430e-11),
         "five_var": float(uniform_variance(5, Fraction(1, 8))[1]),
         "sum_bound_hour": sum_bound(36000),
-        "sum_loop_hour": float(Fraction(sum([0.1] * 36000)) - 3600),
+        "sum_loop_hour": float(Fraction(running_total(0.1, 36000)) - 3600),
         "kater_mean": float(k_mean),
         "kater_s": k_s,
         "kater_u": k_u,

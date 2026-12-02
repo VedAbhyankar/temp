@@ -37,7 +37,7 @@ from PySide6.QtTest import QTest  # noqa: E402
 from registry_checks import ROOT  # noqa: E402
 from simulation import inputs, presets, readings  # noqa: E402
 from simulation.presets import preset as preset_module  # noqa: E402
-from simulation.presets import tier1  # noqa: E402
+from simulation.presets.programs import WORLDS  # noqa: E402
 from simulation.presets.preset import Preset  # noqa: E402
 from simulation.scene import Scene  # noqa: E402
 from viz.formatting import (  # noqa: E402
@@ -95,6 +95,7 @@ def window(app):
 def tier1_presets(monkeypatch, tmp_path):
     """Tier 1's scenes as presets of their own views, as the registry is to hold
     them: stand-ins, each with a stub explainer, added to presets.ALL here."""
+    builds = {build: program_build(build) for build in SCENES}  # read before the explainers move
     monkeypatch.setattr(preset_module, "EXPLAINERS", tmp_path)
     made = []
     for build, view in SCENES.items():
@@ -103,17 +104,22 @@ def tier1_presets(monkeypatch, tmp_path):
         made.append(
             Preset(
                 key, build.replace("_", " ").capitalize(), f"Tier 1's {build}.",
-                getattr(tier1, build), focus=None, view=view, tier=1,
+                builds[build], focus=None, view=view, tier=1,
             )
         )  # fmt: skip
     monkeypatch.setattr(presets, "ALL", presets.ALL + made)
     return made
 
 
+def program_build(build):
+    """The build of Tier 1's preset of this name, from its program (Tier 1 is cut over: worlds/tier1/KEY.scene)."""
+    return Preset.from_program(WORLDS / "tier1" / f"{build.upper()}.scene").build
+
+
 def built(build):
-    """A fresh scene built by one of Tier 1's build functions."""
+    """A fresh scene built by one of Tier 1's programs."""
     scene = Scene()
-    getattr(tier1, build)(scene)
+    program_build(build)(scene)
     return scene
 
 
@@ -270,8 +276,9 @@ def test_a_new_scene_has_one_two_or_three_axes_and_an_empty_one_changes_its_own(
     [body] = readings.snapshot(window.scene)["objects"]
     assert body["x"]["axes"] == 2 and components(body["v"]) == [0.0, 0.0]
     assert window.axes_actions[2].isChecked() and window.axes_actions[3].isEnabled()
-    assert window.set_axes(1) is False and window.scene.axes == 2  # a line holds Tier 0's
-    assert "keeps two or three axes" in window.last_error
+    # a body lying on x with no mass is a line's again (Stop 1, step 3, re-opening 35 of Tier 0)
+    assert window.set_axes(1) and window.scene.axes == 1
+    assert window.set_axes(2) and window.scene.axes == 2
     assert window.set_axes(3) and window.scene.axes == 3  # the body stays in z = 0
     [body] = readings.snapshot(window.scene)["objects"]
     assert components(body["x"]) == [0.0, 0.0, 0.0]

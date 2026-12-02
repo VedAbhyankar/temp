@@ -14,10 +14,15 @@ from PySide6.QtWidgets import QApplication
 
 from simulation import readings
 from simulation.scene import ValidationError
+from viz.follow import follow
 from viz.formatting import figure_text, number
 
 FRAME_MS = 16  # the play timer's interval
 FRAME_BUDGET = 0.010  # s: the most stepping one frame of play does before it refreshes (performance.md)
+FRAME_S = 1.0 / 60.0  # s: the time a frame has for its stepping, its readings and its drawing together
+LEAST_STEPPING = 0.002  # s: the stepping a frame always has, whatever the drawing costs
+DRAWING_SHARE = 3.0  # a frame is drawn at most every this many times the drawing's own cost (a quarter of the time)
+SLOWEST_STEPS = 4.0  # steps a second below which play takes one step a frame instead (a step of an hour)
 RUN_CHUNK = 2000  # Run to stop takes steps in chunks of this
 RUN_STEP_LIMIT = 2_000_000
 RUN_TIME_LIMIT = 1000.0  # s past the present moment: Run to stop gives up there
@@ -33,6 +38,7 @@ class Clock:
 
     def play(self):
         self._debt, self._last_tick = 0.0, time.monotonic()
+        self._refresh_s, self._drawn_at = 0.0, 0.0  # the drawing's cost, as the last frames measured it (_tick)
         self._played_from = (self._last_tick, readings.figure(self.scene.time)["value"])  # the lag note
         self._timer.start()
         self.refresh()
@@ -111,23 +117,46 @@ class Clock:
                 return True
         return False
 
+    def _stepping_budget(self):
+        """The wall time a frame spends stepping: what is left of its FRAME_S after the readings
+        and the drawing its last frames cost, between LEAST_STEPPING and FRAME_BUDGET. A scene that costs more than the frame to show lags the speed asked
+        (the status bar says by how much) and keeps every frame the same length."""
+        return min(FRAME_BUDGET, max(LEAST_STEPPING, FRAME_S - 1.2 * self._refresh_s))
+
     def _tick(self):
         now = time.monotonic()
         elapsed, self._last_tick = now - self._last_tick, now
-        dt = readings.figure(self.scene.step_size)["value"]
+        dt = abs(readings.figure(self.scene.step_size)["value"])  # a step run backward is as long
+        due = time.perf_counter() - self._drawn_at >= DRAWING_SHARE * self._refresh_s
+        budget = self._stepping_budget() if due else FRAME_S * 0.9  # no drawing this frame: all stepping
         if self.speed is None:  # as fast as it can: steps until the budget is spent
-            self._advance(None, FRAME_BUDGET)
+            self._advance(None, budget)
+            if self.playing:
+                self._lag_note(False)
+        elif dt * SLOWEST_STEPS > self.speed:  # a step longer than the speed shows: one a frame
+            self._advance(1, budget)
+            self._debt = 0.0
             if self.playing:
                 self._lag_note(False)
         else:
             self._debt += self.speed * elapsed
             steps = int(self._debt / dt)  # the steps the speed asks for, the debt carried
             if steps:
-                self._advance(steps, FRAME_BUDGET)
+                self._advance(steps, budget)
                 self._debt -= self.steps_taken * dt  # each step taken pays its own dt
             if self.playing:
                 self._lag_note(self._debt >= dt)  # a whole step still owed: the budget cut the frame
+        if not self.playing:  # the stop or a failure ended the run in this frame: pause drew it
+            return
+        if not due:
+            return  # a scene that is slow to read is shown now and then; the run goes on between
+        began = time.perf_counter()
         self.refresh()
+        follow(self.scene_view())  # a view the person set by hand eases to keep the bodies in
+        self.scene_view().repaint()  # drawn now, so the cost measured is the drawing's too
+        self._drawn_at = time.perf_counter()
+        spent = self._drawn_at - began
+        self._refresh_s = spent if not self._refresh_s else 0.7 * self._refresh_s + 0.3 * spent
 
     def _lag_note(self, lagging):
         """The status bar says how fast the run goes against the speed set, while it lags."""

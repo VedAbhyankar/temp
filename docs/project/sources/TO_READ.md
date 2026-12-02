@@ -655,3 +655,11 @@ is in `simulation/datasets/poiseuille.py`.
 | CYLINDER_DRAG_LOW_RE | Drag coefficient of a cylinder against Re at low Re | D. J. Tritton, J. Fluid Mech. 6, 547-567 (1959), table; C. Wieselsberger, Phys. Z. 22, 321 (1921), citation to check | to read |
 | DIFFUSION_GRAHAM_FICK | Diffusion rates of salts, Graham (1850); Fick's law (1855) | T. Graham (1850), Phil. Trans., volume and pages to check; A. Fick, Ann. Phys. 170, 59-86 (1855) | to read |
 | PIPE_TRANSITION_REYNOLDS | Table I's three diameters and the mean log B entered from an OCR of the scan; the per-run velocities and temperatures, and the viscosity formula's coefficients of p. 953, left for a later pass | O. Reynolds, Phil. Trans. 174, 935-982 (1883), Table I, p. 954 | read by OCR; to confirm on a page image |
+
+## Chapter 3 of the book (`docs/book/maps/ch03.md`, 2026-11-30)
+
+| Item | Wanted | Source | State |
+|---|---|---|---|
+| YBC 7289 | The tablet's numbers (side 30; 1;24,51,10; 42;25,35), its date and its reading, from the primary account | D. Fowler and E. Robson, "Square root approximations in Old Babylonian mathematics: YBC 7289 in context", *Historia Mathematica* 25 (1998), 366–378 | to read: only a secondary reading so far; a copy could be had from the journal (Elsevier) or the Yale Babylonian Collection's photographs |
+| Huygens's evolutes | Part III of the *Horologium oscillatorium* (1673): the definition of the evolute and the proof that the cycloid's evolute is an equal cycloid | C. Huygens, *Horologium oscillatorium* (Paris: Muguet, 1673), Part III; the scan at archive.org `bub_gb_On3nGwI2HJkC`, or the Œuvres complètes XVIII | to read: not read in any pass; the sprint was stopped before it |
+| Galileo's table of altitudes, 24° | Whether the altitude at 24° is printed 1685 or 1654 in the 1638 edition; the root from the printed amplitude 7431 gives 1654, and Crew and de Salvio (1914, p. 284) print 1685 | G. Galileo, *Discorsi e dimostrazioni matematiche* (Leiden: Elsevier, 1638), Fourth Day, the table after Prop. XII; or *Le Opere*, Ed. Naz. VIII, [304] (archive.org or Biblioteca Nazionale Centrale di Firenze scans) | to read (Chapter 3, 3.7) |

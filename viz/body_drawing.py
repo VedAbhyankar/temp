@@ -1,7 +1,9 @@
 """A body drawn in the plane or the solid view: its disc, its name, its size and its shape.
 
-A body is a clean disc in its colour with a thin darker rim, a small highlight and a soft halo of
-its colour fading to nothing; a body with a mass (Tier 2) carries its mass in its name. A body with a
+A body is a lit sphere in its colour: a highlight at the upper left shading through its colour to
+a darker rim, a fine rim line, a small specular spot, and a soft contact shadow beneath it, offset
+down and to the right (viz.theme's light comes from the upper left). Its name sits on a white chip
+with a hairline border. A body with a mass (Tier 2) carries its mass in its name. A body with a
 radius (Tier 4) shows its true size as a faint disc, and a rigid body (Tier 6) its shape turned
 to its angle. A body outside the view is a small marker at the edge pointing to it.
 """
@@ -9,10 +11,81 @@ to its angle. A body outside the view is a small marker at the edge pointing to 
 import math
 
 from PySide6.QtCore import QPointF, QRectF, Qt
-from PySide6.QtGui import QBrush, QColor, QPen, QPolygonF, QRadialGradient
+from PySide6.QtGui import QBrush, QColor, QPainterPath, QPen, QPolygonF, QRadialGradient
 
-BODY = 8  # a body's radius in pixels
-HALO = 2.6  # the soft halo's radius, in body radii
+from viz import theme
+
+BODY = 9  # a body's radius in pixels
+SHADOW_OFFSET = (0.18, 0.32)  # the contact shadow's offset, in body radii, down and right
+CHIP_PAD = (5.0, 2.0)  # a name chip's padding, across and up, in pixels
+
+
+def sphere(painter, point, colour, radius=BODY, shadow=True, fade=1.0):
+    """A lit sphere of `radius` pixels at `point` in `colour`: its contact shadow (when asked),
+    the shaded ball, a fine rim and a specular spot; `fade` (0 to 1) lightens it toward the
+    paper, for a body seen farther off."""
+    colour = QColor(colour)
+    if fade < 1.0:
+        colour = mix(colour, QColor(theme.PAPER), 1.0 - fade)
+    if shadow:
+        dx, dy = SHADOW_OFFSET
+        centre = QPointF(point.x() + dx * radius, point.y() + dy * radius)
+        soft = QRadialGradient(centre, 1.35 * radius)
+        soft.setColorAt(0.0, theme.colour(theme.SHADOW, 70 * fade))
+        soft.setColorAt(0.65, theme.colour(theme.SHADOW, 32 * fade))
+        soft.setColorAt(1.0, theme.colour(theme.SHADOW, 0))
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QBrush(soft))
+        painter.drawEllipse(centre, 1.35 * radius, 1.35 * radius)
+    lit = QRadialGradient(point, radius, QPointF(point.x() - 0.4 * radius, point.y() - 0.45 * radius))
+    lit.setColorAt(0.0, mix(colour, QColor(255, 255, 255), 0.55))
+    lit.setColorAt(0.45, colour)
+    lit.setColorAt(1.0, colour.darker(135))
+    painter.setPen(QPen(colour.darker(165), 1.0))
+    painter.setBrush(QBrush(lit))
+    painter.drawEllipse(point, radius, radius)
+    spot = QPointF(point.x() - 0.38 * radius, point.y() - 0.42 * radius)
+    shine = QRadialGradient(spot, 0.32 * radius)
+    shine.setColorAt(0.0, QColor(255, 255, 255, 200))
+    shine.setColorAt(1.0, QColor(255, 255, 255, 0))
+    painter.setPen(Qt.PenStyle.NoPen)
+    painter.setBrush(QBrush(shine))
+    painter.drawEllipse(spot, 0.32 * radius, 0.32 * radius)
+    painter.setBrush(Qt.BrushStyle.NoBrush)
+
+
+def mix(colour, toward, share):
+    """`colour` moved the fraction `share` of the way to `toward`, its alpha kept."""
+    return QColor(
+        round(colour.red() + share * (toward.red() - colour.red())),
+        round(colour.green() + share * (toward.green() - colour.green())),
+        round(colour.blue() + share * (toward.blue() - colour.blue())),
+        colour.alpha(),
+    )
+
+
+def cased_text(painter, point, text, ink=None):
+    """`text` from the baseline point `point` in `ink`, ringed by a thin casing of paper, so it
+    reads over lines and tints without a patch behind it."""
+    path = QPainterPath()
+    path.addText(point, painter.font(), text)
+    painter.strokePath(path, QPen(theme.colour(theme.PAPER, 235), 3.0, Qt.PenStyle.SolidLine,
+                                  Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))  # fmt: skip
+    painter.fillPath(path, QColor(ink or theme.INK))
+
+
+def chip(painter, place, text, ink=None, edge=None):
+    """`text` on a white chip filling `place` (padding included): a rounded patch of paper with a
+    hairline border in `edge` (the theme's line when none), the text in `ink`."""
+    painter.setPen(QPen(QColor(edge or theme.LINE), 1.0))
+    painter.setBrush(QBrush(theme.colour(theme.PAPER, 236)))
+    painter.drawRoundedRect(place, 4.0, 4.0)
+    painter.setBrush(Qt.BrushStyle.NoBrush)
+    painter.setPen(QColor(ink or theme.INK))
+    metrics = painter.fontMetrics()
+    painter.drawText(
+        QPointF(place.left() + CHIP_PAD[0], place.top() + CHIP_PAD[1] + metrics.ascent()), text
+    )
 
 
 class BodyDrawing:
@@ -85,31 +158,16 @@ class BodyDrawing:
                 painter.drawEllipse(end, lump, lump)
         painter.setBrush(Qt.BrushStyle.NoBrush)
 
-    def _draw_disc(self, painter, point, body, ink, radius=BODY):
-        """A body's disc: a soft halo of its colour, the disc, its rim and a highlight; the
-        selected body wears a ring of ink around it."""
-        colour = QColor(body["color"])
-        halo = QRadialGradient(point, HALO * radius)
-        near, far = QColor(colour), QColor(colour)
-        near.setAlpha(95)
-        far.setAlpha(0)
-        halo.setColorAt(1.0 / HALO, near)
-        halo.setColorAt(1.0, far)
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(QBrush(halo))
-        painter.drawEllipse(point, HALO * radius, HALO * radius)
-        painter.setPen(QPen(colour.darker(135), 1.2))
-        painter.setBrush(QBrush(colour))
-        painter.drawEllipse(point, radius, radius)
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(QBrush(QColor(255, 255, 255, 120)))
-        painter.drawEllipse(
-            QPointF(point.x() - 0.3 * radius, point.y() - 0.3 * radius), 0.3 * radius, 0.3 * radius
-        )
+    def _draw_disc(self, painter, point, body, ink, radius=BODY, fade=1.0):
+        """A body's disc, a lit sphere in its colour; the selected body wears a ring in the
+        accent around it, over a white casing, with a gap between."""
+        sphere(painter, point, body["color"], radius, fade=fade)
         if body["id"] == self._selected:
-            painter.setPen(QPen(self._quiet(ink, 230), 1.6))
             painter.setBrush(Qt.BrushStyle.NoBrush)
-            painter.drawEllipse(point, radius + 3.5, radius + 3.5)
+            painter.setPen(QPen(theme.colour(theme.PAPER, 230), 4.0))
+            painter.drawEllipse(point, radius + 4.0, radius + 4.0)
+            painter.setPen(QPen(QColor(theme.ACCENT), 2.0))
+            painter.drawEllipse(point, radius + 4.0, radius + 4.0)
         painter.setBrush(Qt.BrushStyle.NoBrush)
 
     def _draw_name(self, painter, point, text, ink):
@@ -119,8 +177,9 @@ class BodyDrawing:
         clear it moves down past them, so bodies at one place (the dart at the monkey) keep
         both names readable."""
         metrics = painter.fontMetrics()
-        wide, high = metrics.horizontalAdvance(text), metrics.height()
-        gap, edge = BODY + 4, 0.7 * (BODY + 4)
+        wide = metrics.horizontalAdvance(text) + 2 * CHIP_PAD[0]
+        high = metrics.height() + 2 * CHIP_PAD[1]
+        gap, edge = BODY + 5, 0.7 * (BODY + 5)
         spots = (
             (gap, -high / 2), (-gap - wide, -high / 2), (-wide / 2, -gap - high),
             (-wide / 2, gap), (edge, -edge - high), (edge, edge), (-edge - wide, -edge - high),
@@ -143,14 +202,7 @@ class BodyDrawing:
             while any(place.intersects(taken) for taken in self._names):
                 place.translate(0.0, high)
         self._names.append(place)
-        backing = QColor(self.palette().base().color())
-        backing.setAlpha(190)
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(QBrush(backing))
-        painter.drawRoundedRect(place.adjusted(-2, 0, 2, 0), 3.0, 3.0)
-        painter.setBrush(Qt.BrushStyle.NoBrush)
-        painter.setPen(ink)
-        painter.drawText(QPointF(place.left(), place.top() + metrics.ascent()), text)
+        chip(painter, place, text, ink)
 
     def _draw_off_screen(self, painter, point, colour):
         """A small marker at the edge for a body outside the view, pointing to it."""
@@ -162,7 +214,7 @@ class BodyDrawing:
         tip = QPointF(x + 7 * ux, y + 7 * uy)
         left = QPointF(x - 5 * uy, y + 5 * ux)
         right = QPointF(x + 5 * uy, y - 5 * ux)
-        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setPen(QPen(theme.colour(theme.PAPER, 230), 2.0))
         painter.setBrush(QBrush(colour))
         painter.drawPolygon(QPolygonF([tip, left, right]))
         painter.setBrush(Qt.BrushStyle.NoBrush)

@@ -13,6 +13,8 @@ import math
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QBrush, QColor, QLinearGradient, QPen
 
+from viz import theme
+from viz.body_drawing import CHIP_PAD, chip
 from viz.field_overlay import LOG_SPAN, ColourScale, arrow_polygon
 from viz.formatting import figure_text, number, value_with_range, values_of
 
@@ -78,24 +80,35 @@ class VectorArrows:
         """An arrow from the pixel `start` along the pixel step `offset`, its shaft
         solid, dashed, or in the pen `style` given, ending where its head begins, and
         its head a filled dart, sized to the shaft's width, at most `head` pixels long
-        when given and at most half the arrow."""
+        when given and at most half the arrow. An opaque arrow lies on a white casing a
+        little wider than itself, so it reads over the grid, the ground and the paths."""
         dx, dy = offset
         length = math.hypot(dx, dy)
         if length < 2.0 or not math.isfinite(length):
             return
+        colour = QColor(colour)
         end = QPointF(start.x() + dx, start.y() + dy)
         if style is None:
             style = DASH if dashed else SOLID
         ux, uy = dx / length, dy / length
-        size = min(head or 4.0 + 2.6 * width, 20.0, 0.5 * length)
-        across = max(0.82 * size, 2.4 * width)
-        neck = QPointF(end.x() - 0.75 * size * ux, end.y() - 0.75 * size * uy)
+        size = min(head or 5.0 + 3.0 * width, 20.0, 0.5 * length)
+        across = max(0.78 * size, 2.4 * width)
+        neck = QPointF(end.x() - 0.72 * size * ux, end.y() - 0.72 * size * uy)
+        dart = arrow_polygon(start, end, size, across)
+        if colour.alpha() == 255:
+            casing = theme.colour(theme.PAPER, theme.CASING_ALPHA)
+            painter.setPen(QPen(casing, width + theme.CASING, SOLID, Qt.PenCapStyle.RoundCap))
+            painter.drawLine(start, neck)
+            painter.setPen(QPen(casing, theme.CASING, SOLID, Qt.PenCapStyle.RoundCap,
+                                Qt.PenJoinStyle.RoundJoin))  # fmt: skip
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            painter.drawPolygon(dart)
         pen = QPen(colour, width, style, Qt.PenCapStyle.FlatCap)
         painter.setPen(pen)
         painter.drawLine(start, neck)
-        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setPen(QPen(colour, 0.8, SOLID, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
         painter.setBrush(QBrush(colour))
-        painter.drawPolygon(arrow_polygon(start, end, size, across))
+        painter.drawPolygon(dart)
         painter.setBrush(Qt.BrushStyle.NoBrush)
 
     @staticmethod
@@ -334,19 +347,18 @@ class VectorArrows:
         if length < 2.0 or not math.isfinite(length):
             return
         metrics = painter.fontMetrics()
-        wide, ascent = metrics.horizontalAdvance(text), metrics.ascent()
+        wide = metrics.horizontalAdvance(text) + 2 * CHIP_PAD[0]
+        high = metrics.height() + 2 * CHIP_PAD[1]
         ux, uy = dx / length, dy / length
-        x = start.x() + dx + 6 * ux - wide * (0.5 - 0.5 * max(-1.0, min(1.0, 2.0 * ux)))
-        y = start.y() + dy + 6 * uy + ascent * (0.5 + 0.5 * max(-1.0, min(1.0, 2.0 * uy)))
-        place = QRectF(x - 2, y - ascent - 1, wide + 4, metrics.height() + 1)
+        x = start.x() + dx + 7 * ux - wide * (0.5 - 0.5 * max(-1.0, min(1.0, 2.0 * ux)))
+        y = start.y() + dy + 7 * uy - high * (0.5 - 0.5 * max(-1.0, min(1.0, 2.0 * uy)))
+        place = QRectF(x, y, wide, high)
         while any(place.intersects(taken) for taken in self._names):
-            place.translate(0.0, metrics.height())
+            place.translate(0.0, high)
         self._names.append(place)
-        backing = QColor(self.palette().base().color())
-        backing.setAlpha(205)
-        painter.fillRect(place, backing)
-        painter.setPen(self.palette().text().color())
-        painter.drawText(QPointF(place.left() + 2, place.top() + 1 + ascent), text)
+        edge = QColor(colour)
+        edge.setAlpha(150)
+        chip(painter, place, text, self.palette().text().color(), edge)
 
     def _draw_vectors(self, painter, projection, body, point, colour):
         """The body's arrows from the pixel `point`, each as `projection` turns it: its
@@ -428,32 +440,42 @@ class VectorArrows:
             return top
         metrics = painter.fontMetrics()
         sample = EQUAL if self.equal_arrows else ARROW
-        widest = max([metrics.horizontalAdvance(row[-1]) + sample + 18 for row in rows]
-                     + [metrics.horizontalAdvance(n) + 8 for n in notes])  # fmt: skip
-        height = 18 * len(rows) + 16 * len(notes) + 6
-        card = QRectF(right - widest - 6, top, widest + 6, height)
-        backing = QColor(self.palette().base().color())
-        backing.setAlpha(228)
-        painter.setPen(QPen(self._quiet(ink, 60), 0.8))
-        painter.setBrush(QBrush(backing))
-        painter.drawRoundedRect(card, 4, 4)
+        line, pad = 20, 10
+        widest = max([metrics.horizontalAdvance(row[-1]) + sample + 14 for row in rows]
+                     + [metrics.horizontalAdvance(n) for n in notes])  # fmt: skip
+        height = line * len(rows) + 17 * len(notes) + 2 * pad - 4
+        card = QRectF(right - widest - 2 * pad, top + 4, widest + 2 * pad, height)
+        card_shadow(painter, card)
+        painter.setPen(QPen(QColor(theme.LINE), 1.0))
+        painter.setBrush(QBrush(theme.colour(theme.PAPER, 245)))
+        painter.drawRoundedRect(card, 8, 8)
         painter.setBrush(Qt.BrushStyle.NoBrush)
         for index, (colour, width, style, head, kind, text) in enumerate(rows):
-            y = top + 12 + 18 * index
-            start = QPointF(card.left() + 6, y)
+            y = card.top() + pad + 6 + line * index
+            start = QPointF(card.left() + pad, y)
             if self.equal_arrows and colour.alpha() == 255 and kind not in PLACE_KINDS:
                 self._draw_ramp(painter, start, sample, colour, width, style)
             else:
                 self._draw_arrow(
-                    painter, start, (sample, 0.0), colour, width, style=style, head=head
+                    painter, start, (sample, 0.0), colour, width, style=style, head=min(head or 12.0, 12.0)
                 )
-            painter.setPen(ink)
-            painter.drawText(QPointF(start.x() + sample + 10, y + 4), text)
-        painter.setPen(self._quiet(ink, 190))
+            value, _, name = text.partition(": ")
+            x = start.x() + sample + 12
+            baseline = y + 0.5 * metrics.capHeight()
+            if name:
+                painter.setPen(QColor(theme.INK))
+                painter.drawText(QPointF(x, baseline), value + ":")
+                x += metrics.horizontalAdvance(value + ": ")
+                painter.setPen(QColor(theme.INK_2))
+                painter.drawText(QPointF(x, baseline), name)
+            else:
+                painter.setPen(QColor(theme.INK))
+                painter.drawText(QPointF(x, baseline), text)
+        painter.setPen(QColor(theme.INK_2))
         for index, note in enumerate(notes):
-            y = top + 18 * len(rows) + 15 + 16 * index
-            painter.drawText(QPointF(card.left() + 5, y), note)
-        return top + height
+            y = card.top() + pad + line * len(rows) + 12 + 17 * index
+            painter.drawText(QPointF(card.left() + pad, y), note)
+        return card.bottom()
 
     def _draw_ramp(self, painter, start, length, colour, width, style):
         """A legend's sample of an arrow of one length: its shaft shaded from the pale
@@ -470,3 +492,14 @@ class VectorArrows:
         tip = QPointF(start.x() + length, start.y())
         painter.drawPolygon(arrow_polygon(start, tip, 10.0, 8.5))
         painter.setBrush(Qt.BrushStyle.NoBrush)
+
+
+def card_shadow(painter, card, radius=8.0):
+    """A soft shadow under a card: three widening rounded rectangles of the theme's shadow, faint,
+    offset down, so the card lifts off the view."""
+    painter.setPen(Qt.PenStyle.NoPen)
+    for grow, alpha in ((6.0, 6), (3.5, 10), (1.5, 16)):
+        painter.setBrush(QBrush(theme.colour(theme.SHADOW, alpha)))
+        painter.drawRoundedRect(card.adjusted(-grow, -grow + 2.5, grow, grow + 2.5),
+                                radius + grow, radius + grow)  # fmt: skip
+    painter.setBrush(Qt.BrushStyle.NoBrush)

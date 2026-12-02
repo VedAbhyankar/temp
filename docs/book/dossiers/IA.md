@@ -55,3 +55,32 @@ used by the interlude and are left to Chapter 1's rework.
 - Rework (2026-10-07, REWORK.md step 2): the interlude rebuilt; the engine's narration moved into "In the simulation"
   blocks; the history of interval arithmetic left to Chapter 1, with Sunaga and Moore cited once; Ogita, Rump and
   Oishi (2005) added to the references.
+
+## The world book's rewrite (2026-12-02, `book/interlude-a`)
+
+The interlude rewritten to the standard of Chapters 1 and 2 (STYLE.md, Voice; FEEDBACK.md, N1, N2): it opens on
+Chapter 3's displacement held far from its origin, tells Dekker's paper from the paper, adds nine numbered examples,
+five figures, a section on the dot product and the length, and graded problems. New figures in `inta.py`:
+`vanishing_step`, `crawler`, `sterbenz`, `turned_lengths`, `approach_bits`; every number they draw and the text
+quotes is worked as the book is built (`crawler_rows`, `turned_rows`, `approach`, `answers`).
+
+| Claim | Source | Locus | How read |
+|---|---|---|---|
+| The au "a conventional unit of length equal to 149 597 870 700 m exactly", in agreement with the IAU 2009 value, an average of recent estimates, 149 597 870 700 m ± 3 m | `iau2012b2` | noting 5, recommends 1 | Read in full 2026-12-02: the resolution's text at unidata.github.io/MetPy/dev/_static/Res_IAU2012_B2.pdf (iau.org and iauarchive.eso.org answered with HTML pages to a script). The "±" is lost in the PDF's text layer ("149 597 870 700 m 3 m"), read as ± from the context of an estimate. |
+| Dekker: Report MR 118/70 of the Mathematical Centre, Amsterdam; part of the work done visiting Bell Telephone Laboratories, Murray Hill; received 26 July 1971 | `dekker1971` | 224 | Read in full 2026-12-02 (csclub.uwaterloo.ca/~pbarfuss/dekker1971.pdf, a scan with a text layer). |
+| "An important application (in fact, the main incentive for this research), is the calculation of the doublelength scalar product of two vectors of singlelength floating-point numbers" | `dekker1971` | 225 | As above, quoted. |
+| The conditions "fulfilled, for example, on the General Electric 635 and Philips Electrologica X 8 computers"; both have optimal addition and subtraction | `dekker1971` | 225, 227 | As above. |
+| x = m_x β^{e_x}, R = {x : \|m_x\| < M}; faithful (3.1) and optimal (3.2) operations | `dekker1971` | 226–227 | As above. |
+| "z := x + y; zz := y − (z − x)" (4.4); Theorem (4.7): β = 2 or 3, M a multiple of β, addition optimal, subtraction faithful, e_x ≥ e_y | `dekker1971` | 228 | As above; the quotation keeps Dekker's ALGOL with spaces added. |
+| With normalized representations the correction can underflow (Remark 1 after (4.10)) | `dekker1971` | 229 | As above. |
+| (4.16) a double application of his correction, equivalent to Møller's process A and Knuth's formula; "Theorem of Møller-Knuth"; proof referred to Knuth 1969, pp. 201–203 | `dekker1971` | 230–231 | As above. |
+| The split's constant c = 2^{t₁} + 1 (6.2); the "obvious choices" c = 2^{t₁} "do not always work" | `dekker1971` | 234 | As above. |
+| Sterbenz's book among "remarkably few sources", "long out of print" | `goldberg1991` | Introduction | Read 2026-12-02 (docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html). The text paraphrases: one of the few books on the subject, long out of print. |
+| "Many problems, such as numerical integration and the numerical solution of differential equations involve computing sums with many terms. Because each addition can potentially introduce an error as large as .5 ulp, a sum involving thousands of terms can have quite a bit of rounding error." | `goldberg1991` | the paragraph before Theorem 8 | Read 2026-12-02, quoted. Theorem 8's statement: each summand perturbed by 2ε + O(nε²) in Kahan's sum, by up to (n − j)ε in the plain one. |
+| Dot2, Algorithm 5.3: TwoProduct for each product, TwoSum for the rounded products, the errors summed in one float s, res = fl(p + s); Proposition 5.5: \|res − xᵀy\| ≤ eps\|xᵀy\| + γ_n²\|xᵀ\|\|y\| for n eps < 1 without underflow; eps = 2⁻⁵³ for double | `ogita2005accurate` | §5, Algorithm 5.3, Proposition 5.5; §2 for eps and γ_n | Read 2026-12-02 in the authors' preprint (tuhh.de/ti3/paper/rump/OgRuOi05.pdf). |
+| The crawling ball: 10⁵ steps of 10 μm; from the table 0.9999999999980838 m; from 1 au plain 0 m, compensated 1 m (the float nearest 1 au + 1 m), the range [0, 3.0517578125] m; 10 of 91 whole-degree turns of (5, 0) m miss 5 m by 2⁻⁵⁰ m, the range holding 5 m at all 91; r · v plain 0, exact 2⁻⁵³ − 2⁻¹⁰⁵, range [0, 2⁻⁵²] | Python 3.13 binary64, `fractions.Fraction`, `mathematics/quantity.py`, `mathematics/vector.py` | `inta.crawler_rows`, `inta.turned_rows`, `inta.approach` | Computed as the book is built; each figure asserts its enclosures in exact fractions. |
+
+Untraced, tried again 2026-12-02: Møller 1965 (link.springer.com answers a script with a login redirect) and Kahan
+1965 (dl.acm.org and cacm.acm.org answer with a bot check). Both stay cited at second hand, through Dekker and
+Goldberg, for what those say of them; the text quotes neither. Knuth's §4.2.2 and Higham's chapters stay unread.
+"T. J. Dekker" is given by his initials, as the paper gives them.

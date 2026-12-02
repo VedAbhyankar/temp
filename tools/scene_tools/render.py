@@ -32,6 +32,9 @@ from simulation.language import pipeline  # noqa: E402
 from simulation.language import run as R  # noqa: E402
 
 
+FPS = 60  # the frame rate of a film that states none: the motion is placed between the scene's steps at each frame
+
+
 class RenderError(Exception):
     """A form that cannot be rendered: a call the Scene refuses."""
 
@@ -46,22 +49,29 @@ def _scene_of(form):
 
 def _film_of(form):
     """The recorder's film for a form: its statements, or the default film over the whole run (one run of the scene
-    finds where the stop is), with each plane shot's view fitted to the whole of every path."""
+    finds where the stop is), with each plane shot's view fitted to the whole of every path, the scene's title and
+    description for the cards, and the frame rate of the film's own words or, with none, FPS."""
     from viz.film import plane
 
     if form.film is None or not form.film.shots:
         scene = _scene_of(form)
         scene.run()
         film = film_module.film_dict(form, scene.time.value)
+        plane.fit_scene(scene, film)  # the run that found the stop holds every path
     else:
         film = film_module.film_dict(form, 0.0)
-    plane.fit(lambda: _scene_of(form), film)
+        plane.fit(lambda: _scene_of(form), film)
+    if form.film is None or form.film.fps is None:
+        film["fps"] = FPS
+    film["title"] = form.header["title"].text
+    description = form.header.get("description")
+    film["subtitle"] = getattr(description, "text", None)
     return film
 
 
 def _with_overrides(form, film, seconds=None, fps=None, size=None):
     """The command line's film time, frame rate and size over the film's. A program with no film statements gets
-    the default film, one plane shot over the whole run, with a still at its first frame and at its last."""
+    the default film, one plane shot over the whole run, with stills at 0.6 s, in the middle and 0.6 s before the end."""
     if fps is not None:
         film["fps"] = fps
     if size is not None:
@@ -71,7 +81,7 @@ def _with_overrides(form, film, seconds=None, fps=None, size=None):
         film["shots"][0]["seconds"] = float(seconds)
     if default and not film["stills"]:
         total = sum(shot["seconds"] for shot in film["shots"])
-        film["stills"] = [0.0, total - 1.0 / film["fps"]]
+        film["stills"] = [0.6, 0.5 * total, total - 0.6]  # clear of the fades at the shot's two ends
     return film
 
 
@@ -115,7 +125,7 @@ def run(argv) -> int:
     parser.add_argument("--out", required=True, help="the directory to write the film into")
     parser.add_argument("--strict", action="store_true", help="refuse an artifact built by another engine")
     parser.add_argument("--seconds", type=float, help="the default film's length in film seconds (default 10)")
-    parser.add_argument("--fps", type=int, help="the frame rate, over the program's (default 30)")
+    parser.add_argument("--fps", type=int, help="the frame rate, over the program's (default 60)")
     parser.add_argument("--size", metavar="WxH", help="the frame size in pixels, over the program's")
     args = parser.parse_args(argv)
     size = tuple(int(part) for part in args.size.lower().split("x")) if args.size else None
