@@ -60,11 +60,36 @@ class Drawer(QTabWidget):
     def titles(self):
         return [self.tabText(index) for index in range(self.count())]
 
+    def open_titles(self):
+        """The titles of the pages on offer: all of them, unless some were put away."""
+        return [self.tabText(i) for i in range(self.count()) if self.isTabVisible(i)]
+
+    def offer(self, title, shown):
+        """Offer the page `title` on the tab bar, or put it away. With no page on offer the
+        drawer is not drawn at all; the view has the whole height."""
+        for index in range(self.count()):
+            if self.tabText(index) == title:
+                self.setTabVisible(index, bool(shown))
+        self._present()
+
+    def _present(self):
+        """The drawer shows only while some page is on offer."""
+        on_offer = bool(self.open_titles())
+        if on_offer != self.isVisibleTo(self.parentWidget()):
+            self.setVisible(on_offer)
+        if not on_offer and not self.is_folded:
+            self.set_folded(True)
+
     def set_folded(self, folded):
         folded = bool(folded)
         if folded == self.is_folded:
             return
         self.is_folded = folded
+        if not folded and not self.isTabVisible(self.currentIndex()):
+            for index in range(self.count()):  # a page asked for shows first
+                if self.isTabVisible(index):
+                    self.setCurrentIndex(index)
+                    break
         for index in range(self.count()):
             self.widget(index).setVisible(not folded and index == self.currentIndex())
         bar = self.tabBar().sizeHint().height() + 2

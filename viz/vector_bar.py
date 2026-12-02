@@ -65,6 +65,8 @@ class VectorBar(QFrame):
         ):
             row.addWidget(self._button(name, action))
         row.addStretch(1)
+        self._wanted = False  # the Panels menu opens it; the window opens without it
+        self._axes = 1
         self.hide()
 
     def _button(self, name, action):
@@ -80,10 +82,16 @@ class VectorBar(QFrame):
         self.buttons[name] = button
         return button
 
+    def set_wanted(self, wanted):
+        """Show the bar (the Panels menu's Vectors), where the scene has vectors to show."""
+        self._wanted = bool(wanted)
+        self.setVisible(self._wanted and self._axes > 1)
+
     def configure(self, axes, forces):
         """Show the bar for a scene of `axes` axes; `forces` is [(kind, name)], one for each
         force arrow any body has, in the order drawn. None of it on a line."""
-        self.setVisible(axes > 1)
+        self._axes = axes
+        self.setVisible(self._wanted and axes > 1)
         names = tuple(forces)
         self.forces_button.setVisible(bool(names))
         if names == self._force_names:
