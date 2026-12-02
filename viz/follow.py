@@ -9,7 +9,8 @@ bodies and moves the view's own centre and scale.
 import math
 
 EDGE_PX = 24.0  # a body this near the edge of the view, or past it, starts the easing
-EASE = 0.2  # the fraction of the way to the fit that a frame goes: the zoom takes about 15 frames
+EASE = 0.25  # the fraction of the way to the fit that a frame goes: the zoom takes about 12 frames
+FAST = 0.7  # the fraction while a body is past the edge, so a fast body is caught within a few frames
 
 
 def _near_edge(points, width, height):
@@ -20,12 +21,16 @@ def _near_edge(points, width, height):
     )
 
 
-def _eased(now, target):
-    return now + EASE * (target - now)
+def _past_edge(points, width, height):
+    return any(not (0.0 <= p.x() <= width and 0.0 <= p.y() <= height) for p in points)
 
 
-def _eased_scale(now, target):
-    return math.exp(_eased(math.log(now), math.log(target)))
+def _eased(now, target, rate=EASE):
+    return now + rate * (target - now)
+
+
+def _eased_scale(now, target, rate=EASE):
+    return math.exp(_eased(math.log(now), math.log(target), rate))
 
 
 def follow(view):
@@ -41,20 +46,21 @@ def follow(view):
     points = view._screen_points().values()
     if not _near_edge(points, width, view.height()):
         return False
+    rate = FAST if _past_edge(points, width, view.height()) else EASE
     manual = view._view
     view._view = None  # the fit, as the view would draw it
     fit = view.projection()
     if isinstance(manual, tuple):  # the solid view: (centre, scale)
         centre, scale = manual
         view._view = (
-            [_eased(c, f) for c, f in zip(centre, fit.centre)],
-            _eased_scale(scale, fit.scale),
+            [_eased(c, f, rate) for c, f in zip(centre, fit.centre)],
+            _eased_scale(scale, fit.scale, rate),
         )
     else:  # the plane: a PlaneProjection
         view._view = type(manual)(
-            _eased(manual.centre_x, fit.centre_x),
-            _eased(manual.centre_y, fit.centre_y),
-            _eased_scale(manual.scale, fit.scale),
+            _eased(manual.centre_x, fit.centre_x, rate),
+            _eased(manual.centre_y, fit.centre_y, rate),
+            _eased_scale(manual.scale, fit.scale, rate),
             manual.width,
             manual.height,
         )
@@ -72,8 +78,9 @@ def _follow_line(track):
     ends = [track.to_screen(body["x"]["value"]) for body in track._bodies]
     if all(EDGE_PX <= along <= length - EDGE_PX for along in ends):
         return False
+    rate = FAST if any(not 0.0 <= along <= length for along in ends) else EASE
     low, high = track._range
     fit_low, fit_high = track._auto_range()
-    track._range = (_eased(low, fit_low), _eased(high, fit_high))
+    track._range = (_eased(low, fit_low, rate), _eased(high, fit_high, rate))
     track.update()
     return True

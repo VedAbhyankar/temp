@@ -119,8 +119,7 @@ class Clock:
 
     def _stepping_budget(self):
         """The wall time a frame spends stepping: what is left of its FRAME_S after the readings
-        and the drawing its last frames cost, never less than LEAST_STEPPING and never more than
-        FRAME_BUDGET. A scene that costs more than the frame to show lags the speed asked
+        and the drawing its last frames cost, between LEAST_STEPPING and FRAME_BUDGET. A scene that costs more than the frame to show lags the speed asked
         (the status bar says by how much) and keeps every frame the same length."""
         return min(FRAME_BUDGET, max(LEAST_STEPPING, FRAME_S - 1.2 * self._refresh_s))
 
