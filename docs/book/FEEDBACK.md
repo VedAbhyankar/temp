@@ -348,11 +348,12 @@ out for want of a source read).
 
 The last book piece of Stop 1 apart from Chapter 3's end. The states for this document:
 
-Met: N1 (nine numbered examples, each with its figure or table: the step lost at 1 au, an addition in four bits, 0.1 +
+Met: N1 (twelve numbered examples, each with its figure or table: the step lost at 1 au, an addition in four bits, 0.1 +
 0.2, a product in four bits and the tenth squared, Sterbenz's lemma on a ruler, Fast2Sum and its failure, TwoSum in
 the order that defeated Fast2Sum, the tenth split, the crawling ball carried, the sign of r · v, 0.1 + 0.2 enclosed,
-a range through four operations; "you" kept to the problems), N2 (fourteen figures, five new: the binary64 numbers
-near 1 au, the ball held four ways, Sterbenz's ruler, the turned length, the bits of a product that cancels), S1 and S2
+a range through four operations; "you" kept to the problems), N2 (sixteen figures, seven new: the binary64 numbers
+near 1 au, the ball held four ways, Sterbenz's ruler, TwoSum's six operations as a flow, 0.1 + 0.2 enclosed, the turned
+length, the bits of a product that cancels), S1 and S2
 (one problem carries the interlude: Chapter 3's displacement, origin-free in the reals, loses its step at 1 au in
 binary64; each section opens on what the last left; the interlude ends on rounding bounded and hands Part II the
 question of what changes a velocity), S5 (no "What … establishes" ending, no thread paragraph), H2 and H3 (Dekker's
@@ -367,6 +368,6 @@ states the ranges by their ends, as Chapter 1 does, with the midpoint-and-radius
 
 Partly met: N6 (Dekker, Goldberg, Ogita et al., Boldo et al. and the IAU resolution read; Møller 1965 and Kahan 1965
 unreachable again, cited at second hand; Knuth and Higham unread; `dossiers/IA.md`), C1 (DOIs and links added for
-Ogita et al., Kahan, Sterbenz, Higham, Rump, IEEE 754-2019 and the IAU; Knuth's volume has none), F3 (the new figures
+Ogita et al., Kahan, Sterbenz, Higham, Rump, IEEE 754-2019 and the IAU; Knuth's volume has none: a link to the author's page waits for a pass on Appendix A, whose page it would change), F3 (the new figures
 checked at the column's width with the label check; the phone width not checked), F5 (the TwoSum applet reads typed
 numbers; no applet steps the crawling ball).
