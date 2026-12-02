@@ -22,7 +22,7 @@
 
 [[construct]]
 word = "force"
-forms = ["force <name> on <body> = <value> [ from <start> [ to <end> ] ]"]
+forms = ["force <name> on <body> = <value> [ from <start> ] [ to <end> ]"]
 slots.name = { type = "name force per body", required = true }
 slots.body = { type = "ref body", required = true }
 slots.value = { type = "vector N", required = true }
@@ -45,8 +45,8 @@ example = "force push on Cart = (200.0, 0.0) N from 0 s to 2.0 s"
 
 [[construct]]
 word = "pair"
-forms = ["pair <name> between <first> and <second> = <value> [ from <start> [ to <end> ] ]"]
-slots.name = { type = "text", required = true }
+forms = ["pair <name> between <first> and <second> = <value> [ from <start> ] [ to <end> ]"]
+slots.name = { type = "name force per body", required = true }  # a pair's name is per body, its first's, as a force's (S4, D10)
 slots.first = { type = "ref body", required = true }
 slots.second = { type = "ref body", required = true }
 slots.value = { type = "vector N", required = true }

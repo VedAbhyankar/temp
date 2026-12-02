@@ -42,7 +42,7 @@ ANNOTATIONS = ("description", "follow", "view", "show", "strobe", "stacked", "st
 # The groups of K5. Group 1 holds the version line and the header (or the part's title), printed in one group.
 TIERS, INCLUDES, LETS, BENDS, SETTINGS, MODEL, DECLARATIONS, THINGS, WATCHES, STOP, QUESTIONS, FILM = range(3, 15)
 FILM_ORDER = {S.Film: 0, S.Shot: 1, S.Caption: 2, S.Still: 3}  # K5 group 14: the film's line, its shots, captions, stills
-PHASE_GROUP = {2: SETTINGS, 3: DECLARATIONS, 4: THINGS, 5: THINGS}
+PHASE_GROUP = {1: BENDS, 2: SETTINGS, 3: DECLARATIONS, 4: THINGS, 5: THINGS}
 
 _STRING_ESCAPE = re.compile(r'\\(["\\])')
 
