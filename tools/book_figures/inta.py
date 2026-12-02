@@ -13,6 +13,7 @@ from fractions import Fraction
 
 from book_figures.ch0_marks import (
     Frame,
+    bar,
     clipped,
     decades,
     dots,
@@ -350,3 +351,243 @@ def three_sevenths():
     from mathematics.quantity import Quantity
 
     return Quantity(3.0) / Quantity(7.0)
+
+
+# --- a step that vanishes, far from the origin -------------------------------------------------
+
+AU = 149597870700.0  # the astronomical unit in metres, exact by IAU 2012 Resolution B2
+STEP = 1e-3 * 0.01  # 1 mm/s for 0.01 s: the crawling ball's step, in metres
+STEPS = 10**5  # a thousand seconds of steps, a metre of crawling
+
+
+def vanishing_step():
+    """The binary64 numbers near 1 au, 2⁻¹⁵ m apart, the exact place 1 au + 10 μm, and the
+    midpoint between 1 au and its upper neighbour: the step falls short of the midpoint, and the
+    sum rounds back to 1 au."""
+    q = math.ulp(AU)
+    assert AU + STEP == AU and q == 2.0**-15
+    frame = Frame(60, 58, 440, 70, (-2.6, 2.6), (0.0, 1.0))
+    base = frame.y(0.3)
+    body = [title(16, 22, "The binary64 numbers near 1 au")]
+    body.append(segment(frame.left, base, frame.left + frame.width, base, "ink-3", 1.2))
+    names = {-2: "− 2q", -1: "1 au − q", 0: "1 au", 1: "1 au + q", 2: "+ 2q"}
+    for k in range(-2, 3):
+        x = frame.x(k)
+        body.append(segment(x, base - 14, x, base + 14, "ink", 1.6))
+        body.append(text(x, base + 30, names[k], "middle", "ink-2", 10))
+    exact = STEP / q
+    body.append(segment(frame.x(0.5), base - 10, frame.x(0.5), base + 10, "ink-3", 1.2, "3 3"))
+    body.append(text(frame.x(0.5) + 6, base - 30, "midpoint, 15.26 μm", "start", "ink-2", 10))
+    body.append(segment(frame.x(exact), base - 20, frame.x(exact), base, "truth", 2.2))
+    body.append(text(frame.x(exact) - 6, base - 24, "1 au + 10 μm", "end", "truth", 10))
+    body.append(text(16, 162, f"q = 2⁻¹⁵ m = {number(q * 1e6, 4)} μm; the step of 10 μm is {number(exact, 3)} q,", ink="ink-2", size=10))
+    body.append(text(16, 178, "short of the midpoint, so fl(1 au + 10 μm) = 1 au: the step is lost.", ink="ink-2", size=10))
+    return svg(520, 192, "The binary64 numbers near one astronomical unit, and a step of 10 micrometres between two of them", "".join(body))
+
+
+def crawler_rows(every=10**4):
+    """The ball crawling 10 μm a step for 10⁵ steps, its place held four ways. At every `every`
+    steps: (n, the exact distance moved, the distance from an origin on the table, from 1 au in
+    plain binary64, from 1 au by the compensated sum, the range's lower and upper ends less 1 au),
+    each worked in exact fractions and given in metres."""
+    from mathematics.quantity import METRE, Quantity
+
+    far = comp = AU
+    near = carry = 0.0
+    ranged, step = Quantity(AU, METRE), Quantity(STEP, METRE)
+    rows = [(0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)]
+    for n in range(1, STEPS + 1):
+        far = far + STEP
+        near = near + STEP
+        y = STEP - carry
+        t = comp + y
+        carry = (t - comp) - y
+        comp = t
+        ranged = ranged + step
+        if n % every == 0:
+            exact = n * Fraction(STEP)
+            lo, hi = Fraction(ranged.lower) - Fraction(AU), Fraction(ranged.upper) - Fraction(AU)
+            assert lo <= exact <= hi
+            rows.append((n, float(exact), near, float(Fraction(far) - Fraction(AU)),
+                         float(Fraction(comp) - Fraction(AU)), float(lo), float(hi)))  # fmt: skip
+    return rows
+
+
+def crawler():
+    """The distance moved against the number of steps, for the four ways of holding the place."""
+    rows = crawler_rows(2000)
+    frame = Frame(70, 30, 420, 200, (0, STEPS), (-0.15, 3.3))
+    xt = [(k * 20000, f"{k * 20000:,}".replace(",", " ")) for k in range(6)]
+    yt = [(v, f"{v:g}") for v in (0, 1, 2, 3)]
+    body = [frame.axes(xt, yt, "steps of 10 μm, n", "distance moved (m)")]
+    upper = " ".join(f"{frame.x(r[0]):.1f},{frame.y(r[6]):.1f}" for r in rows)
+    lower = " ".join(f"{frame.x(r[0]):.1f},{frame.y(r[5]):.1f}" for r in reversed(rows))
+    marks = [
+        f'<polygon points="{upper} {lower}" style="fill:var(--range);fill-opacity:0.16;'
+        f'stroke:var(--range);stroke-width:0.8"/>',
+        line(frame, [(r[0], r[1]) for r in rows], "truth", 1.4, "5 4"),
+        line(frame, [(r[0], r[4]) for r in rows], "pass", 2.0),
+        line(frame, [(r[0], r[3]) for r in rows], "refuse", 2.4),
+    ]
+    body.append(clipped(frame, "inta-crawler", "".join(marks)))
+    last = rows[-1]
+    body.append(key(84, 280, [
+        ("truth", "exact, n × 10 μm, and from the table's origin", "dash"),
+        ("pass", f"from 1 au, the lost part carried: {number(last[4], 6)} m at the end"),
+        ("refuse", "from 1 au, plain sums: 0 m at every step"),
+        ("range", f"from 1 au, the range: [0, {number(last[6], 4)}] m at the end", "band"),
+    ], size=10))  # fmt: skip
+    return svg(540, 350, "A ball crawling a metre, its place held four ways", "".join(body))
+
+
+# --- Sterbenz's lemma on a ruler of four bits ---------------------------------------------------
+
+
+def sterbenz():
+    """A format of four significand bits from 0 to 4. b = 1.375 and a = 2.5 lie within a factor
+    of two, and a − b = 1.125 is a whole number of b's quantum no larger than b, a mark; a = 3.5
+    lies beyond 2b, and a − b = 2.125 falls between two marks."""
+    marks = sorted({toy_round(Fraction(k, 64)) for k in range(16, 256)})
+    frame = Frame(30, 40, 480, 160, (0.0, 4.0), (0.0, 3.0))
+    body = [title(16, 22, "Sterbenz's lemma on a ruler of four bits")]
+    b = Fraction(11, 8)
+    for y, words, a in ((2.4, "b = 1.375, a = 2.5: a ≤ 2b", Fraction(5, 2)),
+                        (0.9, "b = 1.375, a = 3.5: a > 2b", Fraction(7, 2))):  # fmt: skip
+        base = frame.y(y)
+        body.append(segment(frame.x(0), base, frame.x(4), base, "ink-3", 1.0))
+        for m in marks:
+            body.append(segment(frame.x(float(m)), base - 5, frame.x(float(m)), base + 5, "ink-3", 1.0))
+        diff = a - b
+        on = toy_round(diff) == diff
+        ink = "pass" if on else "fail"
+        body.append(text(frame.x(0), base - 30, words, "start", "ink", 11))
+        body.append(dots(frame, [(float(b), y), (float(a), y)], "range", 3.6))
+        body.append(text(frame.x(float(b)), base + 20, "b", "middle", "range", 11))
+        body.append(text(frame.x(float(a)), base + 20, "a", "middle", "range", 11))
+        body.append(segment(frame.x(0), base - 12, frame.x(float(diff)), base - 12, ink, 2.4))
+        body.append(text(frame.x(float(diff)) + 6, base - 14, f"a − b = {float(diff):g}, {'a mark' if on else 'between two marks'}", "start", ink, 10))
+    for v in (0, 1, 2, 3, 4):
+        body.append(text(frame.x(v), frame.y(0.0) + 4, str(v), "middle", "ink-2", 10))
+    body.append(text(16, frame.y(0.0) + 24, "Marks: the format's numbers, 1/8 apart from 1 to 2 and 1/4 apart from 2 to 4.", "start", "ink-2", 10))
+    return svg(560, 250, "Sterbenz's lemma on a ruler of four significand bits", "".join(body))
+
+
+# --- a turned displacement, and its length ------------------------------------------------------
+
+
+def turned_rows():
+    """(degrees, the binary64 length less 5 m, the range's lower and upper ends less 5 m), in units
+    of ulp(5) = 2⁻⁵⁰ m, for (5, 0) m turned through each whole degree from 0° to 90°. The range is
+    the magnitude of the vector of the stored components; it holds their exact length and 5 m."""
+    from mathematics.quantity import METRE, Quantity
+    from mathematics.vector import Vector2
+
+    q = math.ulp(5.0)
+    rows = []
+    for deg in range(91):
+        angle = math.radians(deg)
+        x, y = 5.0 * math.cos(angle), 5.0 * math.sin(angle)
+        m = Vector2(Quantity(x, METRE), Quantity(y, METRE)).magnitude()
+        squared = Fraction(x) ** 2 + Fraction(y) ** 2
+        assert Fraction(m.lower) ** 2 <= squared <= Fraction(m.upper) ** 2 and m.lower <= 5.0 <= m.upper
+        rows.append((deg, (math.sqrt(x * x + y * y) - 5.0) / q, (m.lower - 5.0) / q, (m.upper - 5.0) / q))
+    return rows
+
+
+def turned_lengths():
+    """The binary64 length of (5, 0) m turned through each whole degree, less 5 m, in units of
+    2⁻⁵⁰ m, with the range of the length."""
+    rows = turned_rows()
+    frame = Frame(70, 30, 430, 170, (-2, 92), (-2.6, 2.6))
+    xt = [(v, f"{v}°") for v in (0, 15, 30, 45, 60, 75, 90)]
+    yt = [(v, f"{v:+d}".replace("-", "−").replace("+0", "0")) for v in (-2, -1, 0, 1, 2)]
+    body = [frame.axes(xt, yt, "angle turned", "length − 5 m, in units of 2⁻⁵⁰ m")]
+    marks = [bar(frame, r[0], r[2], r[3], "range", 1.4, 2.0) for r in rows]
+    marks.append(dots(frame, [(r[0], r[1]) for r in rows], "truth", 2.6))
+    body.append(clipped(frame, "inta-turned", "".join(marks)))
+    off = sum(1 for r in rows if r[1] != 0)
+    body.append(key(84, 256, [("truth", f"√(x² + y²) in binary64: {off} of 91 angles miss 5 m", "dot"),
+                              ("range", "the range of the length, which holds 5 m at every angle")], size=10))  # fmt: skip
+    return svg(520, 300, "The length of a turned displacement, computed in binary64, against 5 m", "".join(body))
+
+
+# --- a dot product that cancels -------------------------------------------------------------
+
+
+def dot2(xs, ys):
+    """Ogita, Rump and Oishi's Dot2: a dot product as if computed in twice the working precision,
+    from TwoProduct (by the fused multiply-add) and TwoSum, then rounded once."""
+    p = xs[0] * ys[0]
+    s = math.fma(xs[0], ys[0], -p)
+    for a, b in zip(xs[1:], ys[1:]):
+        h = a * b
+        r = math.fma(a, b, -h)
+        p, q = two_sum(p, h)
+        s = s + (q + r)
+    return p + s
+
+
+APPROACH = ((1.0 + 2.0**-52, -1.0), (1.0 - 2.0**-53, 1.0))  # r in metres, v in metres a second
+
+
+def approach():
+    """r · v for APPROACH: (plain binary64, Dot2, the exact value, the engine's ranged dot)."""
+    from mathematics.quantity import METRE, METRE_PER_SECOND, Quantity
+    from mathematics.vector import Vector2
+
+    r, v = APPROACH
+    plain = r[0] * v[0] + r[1] * v[1]
+    exact = sum(Fraction(a) * Fraction(b) for a, b in zip(r, v))
+    ranged = Vector2(*(Quantity(a, METRE) for a in r)).dot(Vector2(*(Quantity(b, METRE_PER_SECOND) for b in v)))
+    assert Fraction(dot2(r, v)) == exact and Fraction(ranged.lower) <= exact <= Fraction(ranged.upper)
+    return plain, dot2(r, v), float(exact), ranged
+
+
+def approach_bits():
+    """The first product of r · v exact, rounded, and its error, bit by bit from 2⁰ to 2⁻¹⁰⁵:
+    the rounding drops the part that decides the sign of the sum."""
+    r, v = APPROACH
+    first = Fraction(r[0]) * Fraction(v[0])
+    count, cell, x0 = 106, 4.2, 120.0
+    body = [title(16, 22, "The first product of r · v, bit by bit")]
+    y = 52
+    for label, value, ink in (("rₓvₓ, exact", first, "truth"), ("fl(rₓvₓ)", Fraction(r[0] * v[0]), "range"),
+                              ("its error e", first - Fraction(r[0] * v[0]), "pass")):  # fmt: skip
+        body.append(text(x0 - 8, y, label, "end", ink, 10))
+        for k, bit in enumerate(bits_of(value, 0, count)):
+            style = f"fill:var(--{ink})" if bit == "1" else "fill:none;stroke:var(--ink-3);stroke-width:0.3"
+            body.append(f'<rect x="{x0 + k * cell:.1f}" y="{y - 9:.1f}" width="{cell - 0.6:.1f}" height="11" style="{style}"/>')
+        y += 22
+    for place, name in ((0, "2⁰"), (53, "2⁻⁵³"), (105, "2⁻¹⁰⁵")):
+        body.append(text(x0 + place * cell + cell / 2, y, name, "middle", "ink-2", 9))
+    plain, exact_dot, _, _ = approach()
+    body.append(text(16, y + 22, f"plain: fl(rₓvₓ) + r_y v_y = 1 − 1 = {plain:g};  with e kept: r · v = {number(exact_dot, 4)} m²/s, exactly", ink="ink-2", size=10))
+    return svg(x0 + count * cell + 16, y + 36, "The first product of a dot product that cancels, bit by bit", "".join(body))
+
+
+# --- the answers to the problems ----------------------------------------------------------------
+
+
+def answers():
+    """The numerical answers of the interlude's problems, worked as the book is built."""
+    out = {}
+    # the least power of two from which a step of 10 μm is lost: half an ulp there exceeds the step
+    e = 0
+    while 0.5 * math.ulp(2.0**e) <= STEP:
+        e += 1
+    out["lost_from"] = e
+    out["ulp_lost_from"] = math.ulp(2.0**e)
+    a, b = -0.3, 1.0
+    s = a + b
+    t = s - a
+    out["two_sum_case"] = (s, t, s - t, a - (s - t), b - t, two_sum(a, b)[1])
+    third = 1.0 / 3.0
+    c = 134217729.0 * third
+    high = c - (c - third)
+    out["split_third"] = (c, c - third, high, third - high)
+    out["tenth_pair"] = (0.1 + 0.2, math.nextafter(0.1 + 0.2, 0.0))
+    total = 0.0
+    for _ in range(STEPS):
+        total += STEP
+    out["table_drift"] = float(Fraction(total) - STEPS * Fraction(STEP))
+    return out
