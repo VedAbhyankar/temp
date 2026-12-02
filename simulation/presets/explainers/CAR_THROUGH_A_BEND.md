@@ -4,29 +4,31 @@ A car enters a bend of 120 m radius at 12 m/s and speeds up at 1.5 m/s² as it g
 
 ### The calculator's answer
 
-The path is an arc of the circle about (0, 120) m, the car's distance along it s = v₀t + ½a_t t², so its angle grows with θ̇ = s'/R: θ̇₀ = 12/120 = 0.1 rad/s and θ̈ = 1.5/120 = 0.0125 rad/s². The speed is v = 12 + 1.5t m/s. Split along the path, dv/dt = 1.5 m/s² throughout, and v²/ρ = v²/120: 1.2 m/s² at the entry, 2.7 m/s² at 4 s (18 m/s), 5.41875 m/s² at 9 s (25.5 m/s). The whole acceleration at 9 s is √(1.5² + 5.41875²) = 5.622 m/s², 0.57 of the standard g.
+The speed is v = 12 + 1.5t m/s. Split along the path, the tangential part is dv/dt = 1.5 m/s² throughout, and the normal part is v²/ρ with ρ = 120 m: 1.2 m/s² at the entry, 2.7 m/s² at 4 s (18 m/s) and 5.42 m/s² at 9 s (25.5 m/s). At 9 s the whole acceleration is √(1.5² + 5.42²) = 5.62 m/s², 0.57 of the standard g.
 
 ### In the scene
 
-A flat scene with one prescribed path, the Car, entering the bend at the origin heading along x, the bend's centre 120 m up. Read every 10 ms; the pole is the bend's centre. The scene stops at 9 s, when the car has turned through 0.1·9 + ½·0.0125·81 = 1.40625 rad, 80.6°.
+A prescribed path, the Car, entering the bend at the origin heading along x, the bend's centre 120 m up. The readings split its acceleration along and across the path. The run stops at 9 s, the car having turned 80.6°. The step is 10 ms.
 
 ### Look
 
-Show the two parts of the acceleration and the osculating circle.
+At t = 0 s, the car enters at 12 m/s. Its acceleration is (1.5, 1.2) m/s²: 1.5 along the road, 1.2 toward the centre. The osculating circle is the bend itself, ρ = 120 m.
 
-At t = 0 s, the car is at the origin, moving at (12, 0) m/s. a = (1.5, 1.2) m/s²: 1.5 along the road and 1.2 toward the centre. ρ = 120 m and the osculating circle is the bend.
+At t = 4 s, the car is at (57.5, 14.7) m doing 18 m/s. The along part is still 1.5 m/s²; the across part has grown to 2.7 m/s², by (18/12)² = 2.25.
 
-At t = 4 s, the car is at (57.531, 14.690) m doing 18 m/s. dv/dt = 1.5 m/s², v²/ρ = 2.7 m/s²: the normal part has grown by (18/12)² = 2.25 while the tangential part stayed.
-
-At t = 9 s, the car is at (118.379, 100.343) m doing 25.5 m/s. dv/dt = 1.5 m/s², v²/ρ = 5.41875 m/s²: the acceleration now points mostly across the road.
+At t = 9 s, the car is at (118.4, 100.3) m doing 25.5 m/s. The across part is 5.42 m/s², and the acceleration points mostly across the road.
 
 ### What it shows
 
-On a bend of fixed radius the part across the road grows as the square of the speed. A driver who speeds up through a bend asks more of the tyres at every metre, and it is the normal part, v²/ρ, that grows.
+On a bend of fixed radius the part across the road grows as the square of the speed while the part along it stays at the driver's 1.5 m/s². Speeding up through a bend asks more of the tyres at every metre.
 
 ### Try
 
-Enter at 25.5 m/s and brake at 1.5 m/s² (θ̇₀ = 0.2125 rad/s, θ̈ = −0.0125 rad/s²): the normal part falls from 5.42 to 1.2 m/s² over the same 9 s, and dv/dt reads −1.5 m/s².
+Enter at 25.5 m/s and brake at 1.5 m/s²: the across part falls from 5.42 to 1.2 m/s² over the same 9 s, and dv/dt reads −1.5 m/s².
+
+### Where the model stops
+
+The path is prescribed (A1.20); whether the tyres can supply 5.62 m/s² is friction's question, Tier 7's.
 
 ### Build it yourself
 

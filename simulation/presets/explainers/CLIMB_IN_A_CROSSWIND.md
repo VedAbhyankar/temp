@@ -1,32 +1,32 @@
 ### The question
 
-A plane flies through the air at 40 m/s along z, climbing at 3 m/s. The air itself drifts across its path at 9 m/s, along x. How fast does the plane move over the ground, and where is it when it is 300 m up? What does a balloon drifting with the wind see?
+A plane flies through the air at 40 m/s along z, climbing at 3 m/s, while the air drifts across its path at 9 m/s along x. How fast does the plane move over the ground, where is it when it is 300 m up, and what does a balloon drifting with the wind see?
 
 ### The calculator's answer
 
-Over the ground the plane moves at (0, 3, 40) + (9, 0, 0) = (9, 3, 40) m/s, a speed of √(81 + 9 + 1600) = √1690 = 41.110 m/s. It is 2000 m along z at 50 s, and 300 m up at 100 s, at (900, 300, 4000) m: carried 900 m sideways. The balloon moves with the air, at (9, 0, 0) m/s, so it sees (9, 3, 40) − (9, 0, 0) = (0, 3, 40) m/s, 40.112 m/s: the plane's velocity through the air.
+Over the ground the plane moves at (0, 3, 40) + (9, 0, 0) = (9, 3, 40) m/s, a speed of √1690 = 41.11 m/s. It is 300 m up at 100 s, at (900, 300, 4000) m: carried 900 m sideways. The balloon moves with the air, so it sees (9, 3, 40) − (9, 0, 0) = (0, 3, 40) m/s, 40.11 m/s, the plane's velocity through the air.
 
 ### In the scene
 
-A solid scene of three axes: x along the wind, y up, z along the plane's heading. The Balloon starts at the origin, drifting at (9, 0, 0) m/s, and the Plane at the origin, moving at (0, 3, 40) + (9, 0, 0) m/s. Neither accelerates. The scene is stepped every 0.1 s. Two watches ask when the plane reaches z = 2000 m and when it reaches y = 300 m; the scene stops at the second.
+Three axes: x along the wind, y up, z along the plane's heading. The Balloon drifts from the origin at (9, 0, 0) m/s; the Plane leaves the origin at (9, 3, 40) m/s. Watches mark the plane at z = 2000 m and at y = 300 m; the run stops at the second. The step is 0.1 s.
 
 ### Look
 
-At t = 50 s, the plane reaches z = 2000 m. The step ending at 50 s notices the crossing, and its window, 49.9 s to 50.1 s, holds the calculator's 50 s, so the event is validated. The screen shows the plane at (450, 150, 2000) m with the balloon at (450, 0, 0) m, on the same x. The run gives the plane's place as (450 ± 1.3e-11, 150 ± 3.9e-12, 2000 ± 7.6e-11) m, and the calculator's as (450, 150, 2000) m to within 7e-13 m. Look at the plane's height above the balloon, 150 m, which is the climb at 3 m/s for 50 s. Seen from the balloon the plane is at (0, 150, 2000) ± (1.8e-11, 3.8e-12, 7.5e-11) m, 2005.617 m away, and its velocity is (0, 3, 40) m/s, 40.112 m/s. The balloon sees no drift: the plane and the balloon share the wind's 9 m/s along x.
+At t = 50 s, the plane is at (450, 150, 2000) m and the balloon at (450, 0, 0) m, on the same x. From the balloon the plane is 2005.6 m away, moving at (0, 3, 40) m/s.
 
-At t = 100 s, the plane reaches y = 300 m, and the run ends there. The window of this event, 99.9 s to 100.1 s, holds the calculator's 100 s, so the event is validated; the scene stops at this step. The plane is at (900 ± 6.6e-11, 300 ± 2.1e-11, 4000 ± 3e-10) m, against the calculator's (900, 300, 4000) m. Its velocity over the ground is (9, 3, 40) m/s, a speed of 41.110 m/s (the square root of 1690, from the run's components). Seen from the balloon the plane is at (0, 300, 4000) ± (7.1e-11, 2.1e-11, 3.0e-10) m, 4011.234 m away, and it moves at (0, 3, 40) m/s, 40.112 m/s, as it did at 50 s. The plane is 900 m downwind of its start, the distance the wind carried it in 100 s.
+At t = 100 s, the plane is 300 m up at (900, 300, 4000) m, moving at 41.11 m/s over the ground, and the run stops. From the balloon it is at (0, 300, 4000) m and still moves at 40.11 m/s: the 900 m of drift is invisible from the balloon.
 
 ### What it shows
 
-Relative velocity in three axes is subtraction component by component, as in two. The wind carries the balloon and the plane alike, so from the balloon the drift vanishes and only the plane's own motion through the air remains.
-
-The 2D/3D switch: this preset has three axes, because the plane moves along z, the heading of its climb, and the balloon along x. Switching to 2D is refused: the sandbox's message reads "Plane's velocity has z = 40 m/s: in a plane every body lies and moves in z = 0". A two-axis version would need the plane's heading removed, which would make it a different scene.
-
-With no acceleration, forward Euler makes no error, and every range here is rounding alone: at most a few times 10⁻¹¹ m.
+Relative velocity in three axes is the difference of the two velocities, as in two. The wind carries the balloon and the plane alike, so from the balloon the drift vanishes and only the plane's motion through the air remains.
 
 ### Try
 
-Double the wind to 18 m/s, for the balloon and the plane both. The plane is still 300 m up at 100 s, now at (1800, 300, 4000) m, and seen from the balloon it still moves at (0, 3, 40) m/s. The run of this change gives the plane at (1800 ± 6.9e-13, 300 ± 1.2e-13, 4000 ± 1.4e-12) m at 100 s, with the relative velocity (0, 3, 40) m/s.
+Double the wind to 18 m/s for both: the plane is still 300 m up at 100 s, now at (1800, 300, 4000) m, and the balloon still sees (0, 3, 40) m/s.
+
+### Where the model stops
+
+The wind is uniform and steady and carries the plane exactly (A0.13); real wind varies with height and gusts.
 
 ### Build it yourself
 

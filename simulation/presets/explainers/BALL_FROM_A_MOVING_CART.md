@@ -1,34 +1,34 @@
 ### The question
 
-A cart rolls along level ground at 2 m/s. Someone on it throws a ball straight up, at 9.8 m/s as they see it. Where does the ball come down: behind the cart, or back in it?
+A cart rolls along level ground at 2 m/s. Someone on it throws a ball straight up at 9.8 m/s, as they see it. Does the ball come down behind the cart, or back in it?
 
 ### The calculator's answer
 
-Over the ground, the ball's velocity is the throw plus the cart's: (0, 9.8) + (2, 0) = (2, 9.8) m/s. Up, it is Tier 0's thrown ball: it stops rising at t = 9.8 / 9.820223 = 0.99794 s, 4.8899 m up, and is back at y = 0 at t = 1.99588 s. Along, it covers 2t, exactly as the cart does, so at 1.99588 s both are at x = 3.99176 m: the ball lands back in the cart. Seen from the cart, its velocity is (2, 9.8) − (2, 0) = (0, 9.8) m/s at the start. At every moment it is straight above the cart: it goes straight up and straight down.
+Over the ground the ball's velocity is the throw plus the cart's: (0, 9.8) + (2, 0) = (2, 9.8) m/s. Vertically it is a throw at 9.8 m/s, up for 0.998 s to 4.89 m and back down at 1.996 s. Horizontally it moves at 2 m/s, as the cart does, so at every moment it is directly above the cart, and it lands in it 3.99 m along.
 
 ### In the scene
 
-A flat scene. The Cart starts at (0, 0) m, moving at (2, 0) m/s, with no acceleration. The Ball starts at (0, 0) m, moving at (0, 9.8) + (2, 0) m/s, with a = (0, −9.820223) m/s². The scene is stepped every 0.5 ms. Two watches ask when the ball's v_y reaches 0 and when its y reaches 0; the scene stops at the second.
+The Cart moves along at 2 m/s; the Ball leaves it at (2, 9.8) m/s with the Earth's surface pull. Watches mark the top and the landing; the run stops at the landing. The step is 0.5 ms.
 
 ### Look
 
-At t = 0 s, the cart is at (0, 0) m, moving at 2 m/s, and the ball is at (0, 0) m, moving at (2, 9.8) m/s.
+At t = 0 s, the cart and the ball are together at the origin, the ball moving at (2, 9.8) m/s.
 
-At t = 1 s, the cart is at (2 ± 2.3 × 10⁻¹³, 0) m, moving at 2 m/s. The ball is at (2 ± 2.3 × 10⁻¹³, 4.89234 ± 0.0025) m, against the calculator's (2, 4.88989) m, and v = (2, −0.0202234) m/s: it has just passed the top. The top is an event with window 0.99775 ± 0.00026 s, from 0.99749 s to 0.99801 s, holding the calculator's 0.997941 s: validated.
+At t = 1 s, the ball has just passed its top, 4.89 m above the cart, which is 2 m along; both read x = 2 m.
 
-At t = 1.9965 s, the ball is back at the ground and the scene stops. Its landing window runs from 1.99549 s to 1.99701 s, 1.99625 ± 0.00076 s, and holds the calculator's 1.99588 s: validated. At the stop the cart is at (3.993 ± 1.2 × 10⁻¹² , 0) m, and the ball at (3.993 ± 1.2 × 10⁻¹² , |y| ≤ 0.0061) m, moving at (2, −9.80608) m/s. The ball lands in the cart's place, 3.99 m along.
+At t = 1.9965 s, the ball lands back in the cart at 3.99 m along, moving at (2, −9.81) m/s, and the run stops.
 
 ### What it shows
 
-Galileo's ship: whatever is dropped or thrown up aboard a moving ship comes down at the foot of the mast, because it shares the ship's motion. From the ground the ball's path is a parabola that spans 3.99176 m along the ground; from the cart, a straight line up and down. Both describe one motion. The ball and the cart have the same velocity along and no acceleration along, so their x are the same numbers at every step. A watch for the ball meeting the cart along x would never answer. They are level along x all the time, moving as one, and moving as one is not meeting (A0.19).
-
-The 2D/3D switch: the scene is a plane, and a line refuses it, because the ball's velocity has a part off the x axis. Set to space, the cart and the ball keep z = 0, the sandbox adds that zero to its readings, and the numbers stay the same.
+Galileo's ship: a body thrown up on a moving carrier shares its motion and comes down where it went up. From the ground the ball traces a parabola 3.99 m long; from the cart, a straight line up and down. Both are one motion, and the two views differ by the cart's (2, 0) m/s.
 
 ### Try
 
-Brake the cart: give it a = (−1, 0) m/s². It comes to rest at 2 s, at x = 2 m. The prediction is that the ball, still moving along at 2 m/s, lands at x = 3.99176 m, 1.99176 m ahead of the cart. The run stops at 1.9965 s, with the cart at 2.0005 ± 0.0005 m, still creeping at 0.0035 m/s, and the ball at 3.993 m. The landing window, 1.99625 ± 0.00076 s, holds the prediction's 1.99588 s.
+Brake the cart at −1 m/s²: it comes nearly to rest at 2 m along, and the ball, still moving across at 2 m/s, lands 3.99 m along, about 2 m ahead of it.
 
-Seen from the braking cart, the ball drifts forward at 2 m/s and lands at (2, −9.8) m/s, while the cart has slowed to 0.00412 m/s at that moment.
+### Where the model stops
+
+No air (A0.14), and a perfectly steady cart (A0.13): a jolt of the cart while the ball is aloft leaves it behind or ahead.
 
 ### Build it yourself
 

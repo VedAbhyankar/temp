@@ -4,27 +4,31 @@ A ball is thrown from the top of a 30 m cliff at 15 m/s, 30° above level. How h
 
 ### The calculator's answer
 
-The ball leaves at (15 cos 30°, 15 sin 30°) = (12.9904, 7.5) m/s. It stops rising at 7.5 / 9.820223 = 0.76373 s, at 30 + 7.5²/19.640446 = 32.864 m, 9.9211 m out. It reaches y = 0 when 30 + 7.5t − 4.910112t² = 0, with ½g = 4.910112 m/s²: t = (7.5 + √(56.25 + 4 × 4.910112 × 30)) / 9.820223 = 3.35084 s, at 12.9904 × 3.35084 = 43.529 m, moving at (12.9904, −25.4060) m/s. The quadratic's other root, −1.82338 s, is when the same parabola, run backward, would have crossed y = 0 on its way up.
+It leaves at (15 cos 30°, 15 sin 30°) = (12.99, 7.5) m/s. It stops rising at 7.5 / 9.820 = 0.764 s, at 30 + 7.5² / (2 × 9.820) = 32.86 m, 9.92 m out. It reaches the ground when 30 + 7.5t − 4.910t² = 0, at t = 3.351 s, 43.53 m out, moving at (12.99, −25.41) m/s. The quadratic's other root, −1.823 s, is where the same parabola run backward crosses the ground.
 
 ### In the scene
 
-A flat scene, the ground at y = 0. The Ball starts at (0, 30) m, launched by `polar(15 m/s, 30°)`, with a = (0, −9.820223) m/s², and is stepped every 1 ms. Two watches ask when v_y reaches 0, the top, and when y reaches 0; the scene stops at the second.
+The Ball starts at (0, 30) m, launched at 15 m/s and 30°, with the Earth's surface pull. Watches mark the top and the ground; the run stops at the ground. The step is 1 ms.
 
 ### Look
 
-At t = 0.765 s, the ball is at (9.93764, 32.8677 ± 0.0038) m, its range; the calculator says (9.93764, 32.864) m. v = (12.9904, −0.0125) m/s: it has just passed the top. The top is an event, and its window runs from 0.76299 s to 0.76401 s, 0.7635 ± 0.00051 s. It holds the calculator's 0.76373 s, so the event is validated: its window holds the calculator's moment for it.
+At t = 0.765 s, the ball is at its top, 32.87 m up and 9.94 m out.
 
-At t = 2 s, x = (25.9808, 25.3694 ± 0.0099) m against the calculator's (25.9808, 25.3596) m; v = (12.9904, −12.1404) m/s, falling now.
+At t = 2 s, it is falling at 12.14 m/s, 26.0 m out and 25.4 m up, below the cliff top.
 
-At t = 3.35 s, x = (43.5178, 0.0377 ± 0.017) m against the calculator's (43.5178, 0.0213) m, the ball just above the ground. The landing is an event, and its window runs from 3.3499 s to 3.3531 s, 3.3515 ± 0.0016 s. It holds the calculator's 3.35084 s, so the event is validated. The scene stops at 3.352 s, with the ball at x = 43.5438 m.
+At t = 3.35 s, it reaches the ground 43.5 m from the cliff, falling at 25.4 m/s, and the run stops.
 
 ### What it shows
 
-The same two independent motions as on level ground, but the ball lands 30 m below where it was launched, and the flight time is the larger root of a quadratic, as for Tier 0's ball thrown up from a ledge.
+The same two independent motions as on level ground: steady along, a fall up and down. The extra 30 m of fall lengthens the flight to the larger root of a quadratic, and the horizontal motion carries the ball 12.99 m for every second of it.
 
 ### Try
 
-Throw at 45°: it lands nearer, 40.067 m out at 3.77756 s. At 20° it lands 42.975 m out at 3.04884 s. From a height the farthest throw is lower than 45°, here between 20° and 30°: the extra fall gives a flatter throw more time in the air.
+Throw at 45°: the ball lands nearer, 40.07 m out at 3.78 s. At 20°: 42.98 m at 3.05 s. From a height the longest throw is flatter than 45°, here between 20° and 30°.
+
+### Where the model stops
+
+No air (A0.14): at 25 m/s a real ball's drag is a sizeable fraction of its weight (AIR_PREVIEW).
 
 ### Build it yourself
 
