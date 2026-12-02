@@ -182,7 +182,7 @@ def counts(tree, *, file: str, source: str, table) -> list:
         if bound is None:
             continue  # E220 is the matcher's (signatures.check)
         for name, slot in row.slots.items():
-            if not slot.get("required") or "default" in slot or name in bound:
+            if not slot.get("required") or "default" in slot or name in bound or name in signatures.hole_names(row):
                 continue
             if slot.get("kinds") and _kind(construct) not in slot["kinds"]:
                 continue
@@ -208,6 +208,9 @@ def _repeated_properties(construct, file, lines, table) -> list:
     found, seen = [], set()
     for child in _children(construct):
         word = child.word.text
+        prop = table.properties.get((construct.word.text, word))
+        if prop is not None and not prop.once:
+            continue  # a repeatable property (K6: a rocket's stages, each a stage of its own)
         if word in seen:
             found.append(errors.Error("E607", _span(file, child.word.span), f"{owner} has two {word} lines", "keep one"))
         seen.add(word)

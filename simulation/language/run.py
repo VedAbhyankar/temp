@@ -32,7 +32,7 @@ from simulation.scene import Scene
 
 NONE = "none"  # the word that lowers to Python's None (B23, section 12.5)
 MAKERS = ("add_body", "add_object", "add_rate_object", "add_rigid_body", "add_path", "add_static_body",
-          "add_string")  # the calls that declare a name
+          "add_string", "add_rocket")  # the calls that declare a name
 _SPAN = re.compile(r"^(.+):(\d+):(\d+)-(\d+)$")  # E1 as text: FILE:LINE:FIRST-LAST
 
 

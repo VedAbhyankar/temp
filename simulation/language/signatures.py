@@ -269,6 +269,21 @@ def _match_forms(row, items):
     return None
 
 
+def hole_names(row):
+    """The names of the holes of every form of the row (K6): a required slot that a form holds is bound by the form
+    the phrase derives, so the count check skips it."""
+    return {hole.name for form in _forms(row) for hole in _holes(form.elements)}
+
+
+def form_index(row, items):
+    """The index of the first form of the row that derives the items (K6), or None when none does."""
+    word_slots = _word_slots(row)
+    for index, form in enumerate(_forms(row)):
+        if derive(form, items, word_slots) is not None:
+            return index
+    return None
+
+
 def check(construct, table, file):
     """The errors of one construct against the construct table: E221 for a word that is no construct, E220 for a
     phrase no form derives (its block is not checked then), E222 for a block's property its word does not have."""

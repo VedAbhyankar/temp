@@ -84,18 +84,3 @@ calls = [
 ]
 say = "the scene's solver is {solver}"
 example = "solver tier_8"
-
-[[construct]]
-word = "collisions"
-forms = ["collisions <collisions>"]
-slots.collisions = { type = "word: elastic | stick | contact | none", required = false, default = "none", assumption = "A4.8", words = { elastic = { tier = "4", assumption = "A4.8", engine = "elastic" }, stick = { tier = "4", assumption = "A4.8", engine = "stick" }, contact = { tier = "7", assumption = "A7.1", engine = "contact" }, none = { tier = "0", assumption = "A4.8", engine = "none" } } }
-phase = 2
-once = true
-tier = "4"
-assumption = "A4.8"
-since = 1
-calls = [
-  { method = "set_collisions", args = { kind = "collisions" }, when = "collisions" },
-]
-say = "the bodies collide by {collisions}"
-example = "collisions contact"

@@ -20,7 +20,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 
 from physics import tiers as ladder
-from simulation.language import errors, tables
+from simulation.language import errors, signatures, tables
 from simulation.language import syntax as S
 
 VIEWS = {"vertical": (1,), "horizontal": (1,), "plane": (2,), "solid": (3,)}  # S34; systems shows any scene
@@ -184,7 +184,11 @@ class _Stance:
                 continue
             subject = f"{node.word.text} {self._phrase_text(node)}".strip()
             span = _phrase_span(node)
-            if row.tier:
+            if row.form_tiers:  # K6: the matched form's tier (restitution's pair and number forms)
+                index = signatures.form_index(row, node.phrase.items)
+                if index is not None:
+                    self.need(*row.need_of(index), subject, span)
+            elif row.tier:
                 self.need(row.tier, row.assumption, subject, span)
             phrase = self._phrase_text(node)
             for slot in row.slots.values():

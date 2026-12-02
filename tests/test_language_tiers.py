@@ -26,21 +26,6 @@ STANCE_CODES = {"E419", "E420", "E422", "E501", "E502", "E503", "E504"}
 PHASES = {"E419": "types", "E420": "types", "E422": "types", "E501": "tiers", "E502": "tiers", "E503": "tiers",
           "E504": "tiers"}
 
-# A row of Tier 7's collisions, which is not built yet (the K-rows of Tier 7 are later sprints): a copy of the table
-# with this one synthetic row, for E502 at a word of a word slot.
-COLLISIONS = '''
-[[construct]]
-word = "collisions"
-forms = ["collisions <rule>"]
-slots.rule = { type = "word: elastic | contact", required = true, words = { "elastic" = { tier = "4", assumption = "A4.8" }, "contact" = { tier = "7", assumption = "A7.1" } } }
-phase = 2
-once = true
-tier = "4"
-assumption = "A4.8"
-since = 1
-calls = []
-'''
-
 # The golden cases that wait for a row or a decision the specification leaves open (strict xfail, reason stated).
 XFAIL = {
     "E502_tier_needed": "collisions contact needs its row of Tier 7, which is not built (a later K-row); the golden's "
@@ -70,14 +55,6 @@ def only(result, code):
 
 def span_of(error):
     return (error.primary.line, error.primary.first, error.primary.last)
-
-
-def _table_with(tmp_path):
-    """The construct table of tables/ with the collisions row added in a copy's file."""
-    folder = tmp_path / "constructs"
-    shutil.copytree(CONSTRUCTS, folder)
-    (folder / "tier07.toml").write_text(COLLISIONS, encoding="utf-8")
-    return tables.load_constructs(directory=folder)
 
 
 # ---- S30: the tier a program needs ----------------------------------------------------------------------------------
@@ -119,12 +96,12 @@ def test_a_construct_above_a_stated_tier_is_E502_at_its_phrase_with_the_tier_and
 
 
 def test_every_construct_above_the_stated_tier_is_reported_each_at_its_span(tmp_path):
-    table = _table_with(tmp_path)
+    table = tables.load_constructs(1, tables.CONSTRUCTS)  # K6: the collisions row of Tier 4's file is built
     text = HEADER + "tier 4\ncollisions contact\nbody Ball\n  x (0, 0) m\nintegrator velocity_verlet\n"
     result, _ = run(text, table=table)
     assert [error.code for error in result.errors] == ["E502", "E502"]
     assert span_of(result.errors[0]) == (4, 12, 18)
-    assert result.errors[0].message == "this scene stands on Tier 4, and collisions contact needs Tier 7 (A7.1)."
+    assert result.errors[0].message == "this scene stands on Tier 4, and collisions contact needs Tier 7 (A7.4)."
     assert span_of(result.errors[1]) == (7, 12, 26)
 
 

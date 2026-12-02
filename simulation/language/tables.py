@@ -310,7 +310,7 @@ def _function(row, where):
 CONSTRUCTS = TABLES / "constructs"
 _CONSTRUCT_FILE = re.compile(r"tier[0-9]+[a-z]?\.toml")
 _CONSTRUCT_REQUIRED = ("word", "forms", "slots", "phase", "once", "tier", "assumption", "calls", "since")
-_CONSTRUCT_OPTIONAL = ("owner", "block", "built", "say", "example", "slot_say", "declares")
+_CONSTRUCT_OPTIONAL = ("owner", "block", "built", "say", "example", "slot_say", "declares", "form_tiers")
 PHASES_OF_I3 = (1, 6)
 
 
@@ -339,6 +339,14 @@ class ConstructRow:
     where: str
     slot_say: dict = field(default_factory=dict)  # a property's sentence by slot (B27, T4.3): "{owner}'s mass is {mass}."
     declares: str | None = None  # the kind of the name the row declares, where it is not the word (K9: static declares a body)
+    form_tiers: tuple = ()  # K6: the (tier, assumption) of each form, where the forms need different tiers (see need_of)
+
+    def need_of(self, form_index=None):
+        """The (tier, assumption) a use of this row needs: the row's own, or that of its matched form where the forms
+        need different tiers (restitution's pair form is Tier 4, its number form Tier 7)."""
+        if self.form_tiers and form_index is not None:
+            return self.form_tiers[form_index]
+        return self.tier, self.assumption
 
 
 @dataclass(frozen=True)
@@ -469,8 +477,26 @@ def _construct(row, where):
             raise TableError(f"{where}: {what}: slot_say names {slot!r}, which is no slot of the row")
         slot_say[slot] = _text(text, where, what, f"slot_say.{slot}")
     declares = _text(row["declares"], where, what, "declares", _IDENTIFIER) if "declares" in row else None
+    form_tiers = _form_tiers(row, where, what, forms)
     return ConstructRow(word, owner, tuple(forms), dict(slots), tuple(block), phase, once, tier, assumption,
-                        tuple(calls), since, built, say, example, where, slot_say, declares)
+                        tuple(calls), since, built, say, example, where, slot_say, declares, form_tiers)
+
+
+def _form_tiers(row, where, what, forms):
+    """The optional `form_tiers` of a row (K6): one table with `tier` and `assumption` for each form, in the forms'
+    order, where the forms need different tiers; () where the row has none."""
+    if "form_tiers" not in row:
+        return ()
+    listed = row["form_tiers"]
+    if not isinstance(listed, list) or len(listed) != len(forms):
+        raise TableError(f"{where}: {what}: 'form_tiers' lists one table for each of the {len(forms)} forms")
+    out = []
+    for entry in listed:
+        if not isinstance(entry, dict):
+            raise TableError(f"{where}: {what}: each form_tiers entry is a table with 'tier' and 'assumption'")
+        out.append((_text(entry.get("tier"), where, what, "form_tiers.tier", _TIER),
+                    _text(entry.get("assumption"), where, what, "form_tiers.assumption", _ASSUMPTION)))
+    return tuple(out)
 
 
 # ---- The readings of S6 (build sprint B18b): tables/readings.toml -----------------------------------------------------

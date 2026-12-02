@@ -24,6 +24,7 @@ from simulation.language import syntax as S
 from simulation.language.expressions import quoted_name
 from simulation.language.syntax import TokenKind as K
 
+
 # The members of a body (S6): its position's axes (x, y, z of the scene), the vectors x, v and a with an axis after
 # them, and the scalars.
 AXIS_NAMES = ("x", "y", "z")  # the axes a member may name (S6); the scene's own count is checked by axis_check

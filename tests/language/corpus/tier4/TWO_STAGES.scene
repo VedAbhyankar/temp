@@ -3,10 +3,32 @@ scene "Two stages against one"
 axes 2
 tier 4
 step 0.05 s
-# not yet: add_rocket('One stage', x=..., v=..., payload=..., direction=...)
-# not yet: add_stage('obj1', dry_mass=..., propellant=..., flow=..., exhaust_speed=...)
-# not yet: add_rocket('Two stages', x=..., v=..., payload=..., direction=...)
-# not yet: add_stage('obj2', dry_mass=..., propellant=..., flow=..., exhaust_speed=...)
-# not yet: add_stage('obj2', dry_mass=..., propellant=..., flow=..., exhaust_speed=...)
-stop at 100.0 s
 
+rocket "One stage"
+  payload 1000 kg
+  x (0.0, 0.0) m
+  v (0.0, 0.0) m/s
+  direction (1.0, 0.0)
+  stage
+    dry_mass 900 kg
+    propellant 9000 kg
+    flow 90 kg/s
+    exhaust_speed 3000 m/s
+
+rocket "Two stages"
+  payload 1000 kg
+  x (0.0, -20000.0) m
+  v (0.0, 0.0) m/s
+  direction (1.0, 0.0)
+  stage
+    dry_mass 720 kg
+    propellant 7200 kg
+    flow 90 kg/s
+    exhaust_speed 3000 m/s
+  stage
+    dry_mass 180 kg
+    propellant 1800 kg
+    flow 90 kg/s
+    exhaust_speed 3000 m/s
+
+stop at 100.0 s
