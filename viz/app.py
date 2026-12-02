@@ -131,8 +131,10 @@ class SandboxWindow(
         self._warned = set()
         self._component_axes = None
         self._debt = 0.0
+        self._refresh_s, self._drawn_at = 0.0, 0.0  # the drawing's cost and when it last ran, while playing
         self._last_tick = None
         self._timer = QTimer(self)
+        self._timer.setTimerType(Qt.TimerType.PreciseTimer)  # a frame every FRAME_MS, not every other
         self._timer.setInterval(FRAME_MS)
         self._timer.timeout.connect(self._tick)
         self._field_key = None  # what the view's field samples were read for

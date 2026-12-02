@@ -38,6 +38,7 @@ class Comparisons:
 
     preview_in_background = False
     _preview_generation = 0
+    preview_pending = False  # a preview run of the scene shown is yet to arrive (it is stepping, in its thread)
 
     @classmethod
     def previews_in_background(cls):
@@ -108,6 +109,7 @@ class Comparisons:
         and runs nothing (decision 6): a long run previewed by stepping would hold the window
         for minutes."""
         self._preview_generation += 1  # a preview still running for an older scene is dropped
+        self.preview_pending = False
         self.horizon = 1.0
         self.preview_extents = {}
         if self.scene.stop is None:
@@ -135,6 +137,7 @@ class Comparisons:
                 logger.info("no preview of the run: %s", reason)
             return
         stop = self.scene.stop
+        self.preview_pending = True
         if getattr(stop, "dimension", None) == self.scene.time.dimension:
             self.horizon = stop.value  # the graphs' time axis at once; the extents follow
         generation = self._preview_generation
@@ -163,7 +166,10 @@ class Comparisons:
         """A preview run back from its thread: taken if the scene it ran is still the one
         shown, the view fitted to it if the scene has not started."""
         generation, run = result
-        if generation != self._preview_generation or run is None:
+        if generation != self._preview_generation:
+            return
+        self.preview_pending = False
+        if run is None:
             return
         self._take_preview(run)
         if self.scene.time.value == 0.0:
