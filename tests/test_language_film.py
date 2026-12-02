@@ -103,7 +103,10 @@ def test_a_program_renders_a_film_and_its_stills(tmp_path):
     form = _check(BODY + FILM).form
     result = render.render_form(form, tmp_path / "out", program=str(program))
     out = tmp_path / "out"
-    assert result["frames"] == 6 and (out / "film.mp4").stat().st_size > 0
+    from viz.film.recorder import END_SECONDS, TITLE_SECONDS
+
+    cards = round(TITLE_SECONDS * 6) + round(END_SECONDS * 6)  # the title and end cards around the shot's 6 frames
+    assert result["frames"] == 6 + cards and (out / "film.mp4").stat().st_size > 0
     assert [p.name for p in (out / "stills").iterdir()] == ["still_000.50s.png"]
     assert (out / "launch.scene").exists() and (out / "run.log").exists()
     assert "Program: launch.scene" in (out / "README.md").read_text(encoding="utf-8")
