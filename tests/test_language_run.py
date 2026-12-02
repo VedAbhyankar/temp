@@ -77,12 +77,13 @@ def test_the_calls_are_made_in_the_forms_order_with_references_as_ids():
     result = R.run(form, scene_factory=lambda: _recording_scene(form, log))
     assert result.ok
     assert [name for name, _, _ in log] == [call.method for call in form.calls]
+    at = {name: i for i, (name, _, _) in enumerate(log)}  # BALL_DROP's model errors stand before its body (B40)
     ball_id = result.names[("body", "Ball")]
-    assert ball_id == log[4][2].id  # add_body returned the body; watch_position takes its id
-    assert log[5][1]["object_id"] == ball_id
+    assert ball_id == log[at["add_body"]][2].id  # add_body returned the body; watch_position takes its id
+    assert log[at["watch_position"]][1]["object_id"] == ball_id
     watch = result.names[("watch", "w1")]
-    assert log[6][1]["watch"] is watch  # stop_when takes the Watch watch_position returned
-    assert watch is log[5][2]
+    assert log[at["stop_when"]][1]["watch"] is watch  # stop_when takes the Watch watch_position returned
+    assert watch is log[at["watch_position"]][2]
 
 
 def test_a_reference_turns_into_the_id_its_declaring_call_returned():
