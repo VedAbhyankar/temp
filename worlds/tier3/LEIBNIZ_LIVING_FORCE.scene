@@ -1,0 +1,28 @@
+language 1
+scene "Leibniz's living force"
+  description "One pound fallen four feet and four pounds fallen one foot, in the Earth's pull: their m v stand as 1 : 2, their m v^2 are equal."
+  follow "A: one pound from four feet"
+  view plane
+
+tier 3
+
+axes 2
+step 0.0001 s
+planet earth
+
+body "A: one pound from four feet"
+  x (0.0 m, 1.2192 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 0.45359237 kg
+body "B: four pounds from one foot"
+  x (0.5 m, 0.3048 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 1.81436948 kg
+
+watch w1: "B: four pounds from one foot".y reaches 0.0 m
+watch w2: "A: one pound from four feet".y reaches 0.0 m
+
+stop when w2
+
+evidence "Living force: the effect as m v^2": 2 against dataset TIMED_FALLS "'s Gravesande 1742, the power of the speed in the effect m v^n"
+evidence "Quantity of motion: the effect as m v": 1 against dataset TIMED_FALLS "'s Gravesande 1742, the power of the speed in the effect m v^n"

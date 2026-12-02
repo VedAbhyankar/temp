@@ -1,21 +1,26 @@
 language 1
 scene "Where potential energy is zero"
-axes 2
+  description "2 kg falling 20 m above the origin and 2 kg falling 20 m below it: their potential energies stay 392 J apart, and each loses the same 392 J."
+  follow "Ball below the origin"
+  view plane
+  strobe 0.25 s
+
 tier 3
+
+axes 2
 step 0.001 s
-# not yet: set_gravity()
+gravity (0.0 m/s^2, -9.8 m/s^2)
 
 body "Ball above the origin"
+  x (0.0 m, 20.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 2.0 kg
-  x (0.0, 20.0) m
-  v (0.0, 0.0) m/s
+body "Ball below the origin"
+  x (5.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 2.0 kg
 
 watch w1: "Ball above the origin".y reaches 0.0 m
-body "Ball below the origin"
-  mass 2.0 kg
-  x (5.0, 0.0) m
-  v (0.0, 0.0) m/s
-
 watch w2: "Ball below the origin".y reaches -20.0 m
-stop when w2
 
+stop when w2

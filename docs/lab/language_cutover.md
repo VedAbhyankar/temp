@@ -234,3 +234,25 @@ m/s, 45 deg)` (MASSES_ON_ONE_PATH), `polar(100000 N, 45 deg)` and `polar(20 m/s,
 
 Evidence kept as Python functions, found by the key (`simulation/presets/evidence_kept.py`): MASSES_FALL_TOGETHER,
 CRATE_ON_THE_MOON, HAMMER_AND_FEATHER, the three third-law presets, ARISTOTLES_WORLD, DIRECTIONAL_INERTIA.
+
+## Tier 3
+
+Tier 3 has 22 presets, all built from `worlds/tier3/KEY.scene` with no build function, and `CUT_OVER = ("0", "1", "2", "3")`.
+`tools/language_parity.py --tier 3` ran on the Python presets of the commit before the deletions against the programs
+as they stand, in four runs of the preset lists: 12 equal, 9 equal (order), and JOULES_PADDLE "equal run, calls differ"
+(the Python build reads `field_at` for the weights' mass, a value with no cause the language can state, kept as ends). Every run,
+readings and evidence, equals its preset's. The migration (`tools/migrate.py --tier 3`) wrote every program with no waiting
+line once the rows of Tiers 2 to 9 stood: before, six programs held `# not yet:` lines (`set_gravity`, the force pairs,
+`set_field_on`, `schedule_field`, `set_drag`, `set_heat_bath`).
+
+- Evidence: DROP_ENERGY (the power of the height against Folio 116v) and LEIBNIZ_LIVING_FORCE (the power of the speed against
+  's Gravesande) state theirs as `evidence` lines against the datasets GALILEO and TIMED_FALLS. JOULES_PADDLE keeps its
+  function (`tier3_history._joule_evidence`: the bath's warming over twenty falls, from `bath_warming` and `spring_heat`,
+  which have no reading in the language). The other 19 have no evidence and no reason for lacking it (`LACKING`).
+- JOULES_PADDLE states `tier 9`. The paddles hold the weights at a steady speed by the Scene's linear drag, `set_drag`,
+  which is A9.3's and a Tier 9 row: the body's `drag` line (the spec's table lists it among the body's properties; a
+  logged re-opening of the body's block in tier00.toml). At `tier 3` the program is refused (E502), as DIRECTIONAL_INERTIA
+  was for its integrator. The preset's tier is 9, the Tier 3 notes show it, and the Tier 9 notes link it.
+- The migration writes a body's property rows (`set_charge`, `set_drag`) as lines of the body's block, and a force set at
+  once with an end as `force NAME on BODY = V to E`, with no `from 0 s` (the form of Tier 2's fix).
+

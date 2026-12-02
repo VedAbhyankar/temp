@@ -1,0 +1,28 @@
+language 1
+scene "One work, two powers"
+  description "5 N for 2 s and 20 N for 0.5 s each do 50 J on 1 kg: the same work, done four times as fast by the second push."
+  follow "Fast push"
+  view plane
+  strobe 0.25 s
+
+tier 3
+
+axes 2
+step 0.0005 s
+
+body "Slow push"
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 1.0 kg
+body "Fast push"
+  x (0.0 m, 1.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 1.0 kg
+
+force push on "Slow push" = (5.0 N, 0.0 N) to 2.0 s
+force push on "Fast push" = (20.0 N, 0.0 N) to 0.5 s
+
+watch w1: "Slow push".x reaches 5.0 m
+watch w2: "Fast push".x reaches 5.0 m
+
+stop at 2.0 s

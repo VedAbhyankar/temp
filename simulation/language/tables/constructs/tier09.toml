@@ -208,3 +208,23 @@ pluck "String"
   width 0.13 m
   height 0.003 m
 '''
+
+# The body's linear drag (A9.3), a property row of the body (I6): -b v with b in kg/s; its call takes the body's name as
+# object_id (W2). The spec's table lists `drag` among the body's properties. JOULES_PADDLE (Tier 3's history) holds its
+# weights at a steady speed by it, so that program states tier 9, the tier the row is registered at.
+[[construct]]
+word = "drag"
+owner = "body"
+forms = ["drag <damping>"]
+slots.damping = { type = "quantity kg/s", required = true }
+phase = 4
+once = true
+tier = "9"
+assumption = "A9.3"
+since = 1
+calls = [
+  { method = "set_drag", args = { object_id = "owner", damping = "damping" } },
+]
+say = "{owner} is slowed by a drag of {damping}"
+example = "body Weight\n  mass 1.0 kg\n  drag 2.0 kg/s"
+

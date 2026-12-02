@@ -1,0 +1,31 @@
+language 1
+scene "One speed, any direction"
+  description "From a 30 m cliff at 15 m/s, thrown down, level and up at 30 degrees: all three land at 28.534 m/s, at 1.823, 2.472 and 3.351 s."
+  follow "Thrown up"
+  view plane
+  strobe 0.25 s
+
+tier 3
+
+axes 2
+step 0.001 s
+planet earth
+
+body "Thrown down"
+  x (0.0 m, 30.0 m)
+  v (12.990381056766578 m/s (12.990381056766568 to 12.990381056766592), -7.499999999999999 m/s (7.499999999999991 to 7.500000000000009))
+  mass 1.0 kg
+body "Thrown level"
+  x (0.0 m, 30.0 m)
+  v (15.0 m/s, 0.0 m/s)
+  mass 1.0 kg
+body "Thrown up"
+  x (0.0 m, 30.0 m)
+  v (12.990381056766578 m/s (12.990381056766568 to 12.990381056766592), 7.499999999999999 m/s (7.499999999999991 to 7.500000000000009))
+  mass 1.0 kg
+
+watch w1: "Thrown down".y reaches 0.0 m
+watch w2: "Thrown level".y reaches 0.0 m
+watch w3: "Thrown up".y reaches 0.0 m
+
+stop when w3

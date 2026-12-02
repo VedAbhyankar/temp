@@ -46,7 +46,7 @@ def lesson():
 
 
 def tier3():
-    return [preset for preset in presets.ALL if preset.tier == 3]
+    return [p for p in presets.ALL if p.tier == 3 or p.key == "JOULES_PADDLE"]  # its program stands on Tier 9 (the drag row), the notes of Tier 3 show it
 
 
 def test_the_notes_open_on_the_tier_and_have_their_sections_in_order():

@@ -1,21 +1,26 @@
 language 1
 scene "Heavy and light, one speed"
-axes 2
+  description "2 kg and 10 kg dropped from 20 m: the weight does 392.81 J on one and 1964.04 J on the other, and both land at 19.819 m/s."
+  follow "10 kg ball"
+  view plane
+  strobe 0.25 s
+
 tier 3
+
+axes 2
 step 0.001 s
 planet earth
 
 body "2 kg ball"
+  x (0.0 m, 20.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 2.0 kg
-  x (0.0, 20.0) m
-  v (0.0, 0.0) m/s
+body "10 kg ball"
+  x (2.0 m, 20.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 10.0 kg
 
 watch w1: "2 kg ball".y reaches 0.0 m
-body "10 kg ball"
-  mass 10.0 kg
-  x (2.0, 20.0) m
-  v (0.0, 0.0) m/s
-
 watch w2: "10 kg ball".y reaches 0.0 m
-stop when w2
 
+stop when w2

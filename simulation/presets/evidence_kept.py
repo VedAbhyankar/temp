@@ -28,6 +28,10 @@ now, with the law's own figure before any change), ARISTOTLES_WORLD (`evidence.a
 two moments of the trace by a logarithm of drops) and DIRECTIONAL_INERTIA (`evidence.inertia_anisotropy`: the body's
 acceleration at the run's last step).
 
+Tier 3 keeps one, JOULES_PADDLE (`tier3_history._joule_evidence`: the bath's warming over twenty falls, read from the scene's
+`bath_warming` and `spring_heat`, which have no reading in the language). DROP_ENERGY and LEIBNIZ_LIVING_FORCE state theirs as
+lines against the datasets GALILEO and TIMED_FALLS.
+
 Presets of a tier cut over that state neither evidence nor a reason for lacking it (`LACKING`) leave the gap counted
 as lacking (Preset's docstring, decision 94); their programs hold no `evidence` and no `no_evidence` line.
 
@@ -43,7 +47,14 @@ LACKING = frozenset(
         "CROSSWIND_KICK", "MODEL_ROCKET", "DOCKING", "HOVER", "THIRD_LAW_SWITCHED_OFF", "WEIGHED_WITHOUT_WEIGHT",
         "FALLING_ELEVATOR",
     }
-)  # Tier 2's presets with no evidence and no reason for lacking it (the open gap)
+) | frozenset(
+    {
+        "EULER_ENERGY_DRIFT", "BLOCK_WORK", "THROWN_UP_ENERGY", "LAUNCH_ENERGY", "SAME_SPEED_ANY_DIRECTION",
+        "WORK_BY_WEIGHT", "SIDEWAYS_WORK", "CAR_POWER", "ROCKET_WORK", "BRAKING_WORK", "SAME_WORK_TWO_RATES",
+        "PUSH_APART", "ZERO_OF_POTENTIAL", "HEAVY_AND_LIGHT_ENERGY", "KICKS_IN_SPACE", "DRONE_CLIMB",
+        "PULL_SWITCHED_ON_MID_FLIGHT", "WORK_SEEN_FROM_A_TRAIN", "CRASH_AS_A_FALL",
+    }
+)  # the presets of Tiers 2 and 3 with no evidence and no reason for lacking it (the open gap)
 
 
 def found_by(key):
@@ -79,6 +90,10 @@ def found_by(key):
         from simulation.presets.evidence import inertia_anisotropy
 
         return inertia_anisotropy
+    if key == "JOULES_PADDLE":
+        from simulation.presets.tier3_history import _joule_evidence
+
+        return _joule_evidence
     if key == "PATRIOT_CLOCK":
         from simulation.presets.tier0_history import _patriot_evidence
 

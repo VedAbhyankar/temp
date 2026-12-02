@@ -1,21 +1,26 @@
 language 1
 scene "The weight's work, by two paths"
-axes 2
+  description "2 kg dropped and 2 kg thrown level at 10 m/s, both from 20 m: the weight does 392.81 J, the potential energy lost, on each."
+  follow "Thrown ball"
+  view plane
+  strobe 0.25 s
+
 tier 3
+
+axes 2
 step 0.001 s
 planet earth
 
 body "Dropped ball"
+  x (0.0 m, 20.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 2.0 kg
-  x (0.0, 20.0) m
-  v (0.0, 0.0) m/s
+body "Thrown ball"
+  x (0.0 m, 20.0 m)
+  v (10.0 m/s, 0.0 m/s)
+  mass 2.0 kg
 
 watch w1: "Dropped ball".y reaches 0.0 m
-body "Thrown ball"
-  mass 2.0 kg
-  x (0.0, 20.0) m
-  v (10.0, 0.0) m/s
-
 watch w2: "Thrown ball".y reaches 0.0 m
-stop when w2
 
+stop when w2

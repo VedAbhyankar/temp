@@ -1,8 +1,7 @@
 """History's examples of numbers and small mechanics, each with the figures its source gives.
 
 The Patriot's clock at Dhahran, Galileo's folio 107v, Sagredo's rule of a speed in proportion to the distance
-fallen, and Leibniz's two bodies of 1686 and the Mars Climate Orbiter (Tiers 3 and 2, still to be cut over: each a build
-function of the Scene's public methods). The three of Tier 0 are built from their programs, worlds/tier0/KEY.scene
+fallen, and Leibniz's two bodies of 1686 and the Mars Climate Orbiter (Tiers 3 and 2). The three of Tier 0 are built from their programs, worlds/tier0/KEY.scene
 (language_spec.md 11.4); the Patriot's evidence stays a Python function, found by its key (evidence_kept.py).
 Derivation and sources: docs/notes/tier_notes/tier0.md, "Methods and proofs", `tier0_history.py`.
 """
@@ -66,62 +65,20 @@ def _patriot_evidence(scene):
     return rows
 
 
-def leibniz_living_force(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("0.0001", SECOND))
-    scene.set_planet("earth")
-    zero = 0.0 * METRE_PER_SECOND
-    light = scene.add_body(
-        "A: one pound from four feet",
-        x=Vector2(0.0 * METRE, decimal("4", DIMENSIONLESS) * FOOT),
-        v=Vector2(zero, zero),
-        mass=POUND,
-    )
-    heavy = scene.add_body(
-        "B: four pounds from one foot",
-        x=Vector2(decimal("0.5", METRE), FOOT),
-        v=Vector2(zero, zero),
-        mass=decimal("4", DIMENSIONLESS) * POUND,
-    )
-    scene.watch_position(heavy.id, 0.0 * METRE, axis=1)
-    scene.stop_when(scene.watch_position(light.id, 0.0 * METRE, axis=1))
-
-
 def unmodelled_share():
     """The share of each impulse the navigation left out: 1 - 1/4.4482216152605."""
     return 1.0 - NEWTON_SECOND / POUND_FORCE_SECOND
 
 
-def _living_force_evidence(scene):
-    """'s Gravesande's balls in clay (Physices elementa mathematica, 1742, p. 244): the power of the
-    speed in the effect m v^n, beside Leibniz's living force m v^2 and the quantity of motion m v of
-    Descartes and the Newtonians (A0.40)."""
-    power = TIMED_FALLS[
-        "'s Gravesande 1742, the power of the speed in the effect m v^n"
-    ]
-    return [
-        ("Living force: the effect as m v^2", decimal("2", DIMENSIONLESS), power),
-        ("Quantity of motion: the effect as m v", decimal("1", DIMENSIONLESS), power),
-    ]
-
-
-TIER0_HISTORY_PRESETS = from_programs(
-    0,
-    (
-        "PATRIOT_CLOCK",
-        "GALILEOS_FOLIO_107V",
-        "SPEED_PROPORTIONAL_TO_DISTANCE",
-    ),
-) + [
-    Preset(
-        "LEIBNIZ_LIVING_FORCE",
-        "Leibniz's living force",
-        "One pound fallen four feet and four pounds fallen one foot, in the Earth's pull: "
-        "their m v stand as 1 : 2, their m v^2 are equal.",
-        leibniz_living_force,
-        focus="A: one pound from four feet",
-        view="plane",
-        tier=3,
-        evidence=_living_force_evidence,
-    ),
-] + from_programs(2, ("MARS_CLIMATE_ORBITER",))
+TIER0_HISTORY_PRESETS = (
+    from_programs(
+        0,
+        (
+            "PATRIOT_CLOCK",
+            "GALILEOS_FOLIO_107V",
+            "SPEED_PROPORTIONAL_TO_DISTANCE",
+        ),
+    )
+    + from_programs(3, ("LEIBNIZ_LIVING_FORCE",))
+    + from_programs(2, ("MARS_CLIMATE_ORBITER",))
+)

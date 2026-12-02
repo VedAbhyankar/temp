@@ -1,0 +1,29 @@
+language 1
+scene "Work seen from a train"
+  description "One 100 N push for 0.2 s on a 2 kg ball at rest and on one riding a train at 30 m/s: it does 100 J on the first and 700 J on the second, each gains exactly that, and the train the thrower stands on gives up the 600 J between them."
+  follow "Ball thrown on the train"
+  view plane
+  strobe 0.1 s
+
+tier 3
+
+axes 2
+step 0.001 s
+
+body "Ball thrown on the platform"
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 2.0 kg
+body "Ball thrown on the train"
+  x (0.0 m, 3.0 m)
+  v (30.0 m/s, 0.0 m/s)
+  mass 2.0 kg
+body Train
+  x (0.0 m, 6.0 m)
+  v (30.0 m/s, 0.0 m/s)
+  mass 40000.0 kg
+
+force hand on "Ball thrown on the platform" = (100.0 N, 0.0 N) to 0.2 s
+pair hand between "Ball thrown on the train" and Train = (100.0 N, 0.0 N) to 0.2 s
+
+stop at 1.0 s

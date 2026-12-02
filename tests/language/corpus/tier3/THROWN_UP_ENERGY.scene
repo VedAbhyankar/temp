@@ -1,16 +1,22 @@
 language 1
 scene "Energy of a ball thrown up"
-axes 2
+  description "1 kg thrown up at 14.7 m/s on the Earth: its 108.045 J is all potential at the top, 11.002 m up at 1.497 s, and all kinetic again when it is back at 2.994 s."
+  follow Ball
+  view plane
+  strobe 0.25 s
+
 tier 3
+
+axes 2
 step 0.001 s
 planet earth
 
 body Ball
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 14.7 m/s)
   mass 1.0 kg
-  x (0.0, 0.0) m
-  v (0.0, 14.7) m/s
 
 watch w1: Ball.v.y reaches 0.0 m/s
 watch w2: Ball.y reaches 0.0 m
-stop when w2
 
+stop when w2

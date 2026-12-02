@@ -1,15 +1,22 @@
 language 1
 scene "Braking: work taken away"
-axes 2
+  description "5000 N of braking on a 1000 kg car doing 20 m/s: the brakes do -200 kJ of work over 40 m in 4 s, all its kinetic energy."
+  follow Car
+  view plane
+  strobe 0.5 s
+
 tier 3
+
+axes 2
 step 0.001 s
 
 body Car
+  x (0.0 m, 0.0 m)
+  v (20.0 m/s, 0.0 m/s)
   mass 1000.0 kg
-  x (0.0, 0.0) m
-  v (20.0, 0.0) m/s
 
-force brakes on Car = (-5000.0, 0.0) N
+force brakes on Car = (-5000.0 N, 0.0 N)
+
 watch w1: Car.v.x reaches 0.0 m/s
-stop when w1
 
+stop when w1

@@ -50,6 +50,8 @@ HAND_WRITTEN = ("LAUNCH_45", "PROJECTILE_IN_COMPONENTS", "BALL_DROP")  # M1: the
 HEADER_CALLS = ("set_axes", "set_step_size")  # the header writes axes and step from the Scene's state
 STATES = ("migrated", "no stop", "waiting", "by hand", "refused", "not written", "skipped")
 NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+OWNER_KEY = "__owner__"  # in a property row's own slots: the id of the body the property is set on
+PROPS_KEY = "__properties__"  # in a body's own slots: the property rows set on it, as (row, own) in the calls' order
 HOLE = re.compile(r"<([a-z_]+)>")
 OPTIONAL = re.compile(r"\[([^\[\]]*)\]")
 CONSTRUCTS = tables.load_constructs()
@@ -117,6 +119,9 @@ def _match(method, full):
         for template in templates:
             if _holds(template, slots):
                 own = {src: full.get(param) for param, src in template.get("args", {}).items() if src in row.slots}
+                for param, src in template.get("args", {}).items():
+                    if src == "owner":  # a property row: the call's object is the owning body, set aside under a key no slot has
+                        own[OWNER_KEY] = full.get(param)
                 return row, template, own
     return None
 
@@ -232,9 +237,11 @@ def _body_lines(row, own, names, form_text):
     holes = set(HOLE.findall(row.forms[0]))
     lines = [form_text]
     for slot, value in own.items():
-        if slot in holes or value is None:
+        if slot in holes or value is None or slot in (OWNER_KEY, PROPS_KEY):
             continue
         lines.append(f"  {slot} {_text(row, slot, value, names)}")
+    for property_row, property_own in own.get(PROPS_KEY, ()):  # the properties set on the body after it was made
+        lines.append("  " + _form(property_row, property_own, names))
     return lines
 
 
@@ -329,8 +336,7 @@ class _Statements:
 def _ends_earlier(row, template, own, entries):
     """A call that ends a force (`force=none`) is the `to` of the statement that began it: where an earlier statement
     of the row holds the same body and name with no end, the call's time becomes its end and the call writes no line
-    (the row's third template, `end`). Its start, written `from 0 s` where the force was set at once, is kept as the
-    form's nested optional needs it (`from <start> to <end>`)."""
+    (the row's third template, `end`). A force set at once has no start: the form takes a `to` without a `from`."""
     if "end" not in row.slots or "start" not in row.slots or own.get("value") is not None:
         return False
     when = own.get("start")
@@ -342,8 +348,6 @@ def _ends_earlier(row, template, own, entries):
         if entry[0] is row and earlier.get(owner) == own.get(owner) and earlier.get("name") == own.get("name") \
                 and earlier.get("end") is None:
             earlier["end"] = when
-            if earlier.get("start") is None:
-                earlier["start"] = when * 0.0
             return True
     return False
 
@@ -379,6 +383,15 @@ def _program(preset, scene, calls):
             continue
         row, template, own = made
         if _ends_earlier(row, template, own, entries):
+            continue
+        if row.owner is not None:  # a property of a body (set_charge, set_drag): a line of the body's block (I6)
+            holder = names.get(own.pop(OWNER_KEY, None))
+            owned = [e for e in entries if e[0].word == row.owner and e[1].get("name") == holder]
+            if not owned:
+                missing.append(method)
+                pending.append(f"# not yet: {method}({holder!r}: its owner is made by no recorded call)")
+                continue
+            owned[-1][1].setdefault(PROPS_KEY, []).append((row, own))
             continue
         entry = [row, own]
         entries.append(entry)

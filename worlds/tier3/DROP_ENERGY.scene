@@ -1,0 +1,24 @@
+language 1
+scene "Energy of a dropped ball"
+  description "The spec's first Tier 3 scenario: 2 kg dropped from 20 m on the Earth keeps its 392.81 J, kinetic plus potential, at every step, and lands with all of it as kinetic energy."
+  follow Ball
+  view plane
+  strobe 0.25 s
+
+tier 3
+
+axes 2
+step 0.0001 s
+planet earth
+
+body Ball
+  x (0.0 m, 20.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 2.0 kg
+
+watch w1: Ball.y reaches 0.0 m
+
+stop when w1
+
+evidence "Energy kept, v^2 = 2 g h: d as h^(1/2)": 0.5 against dataset GALILEO "Folio 116v, the power of the height"
+evidence "Speed in proportion to height: d as h^1": 1 against dataset GALILEO "Folio 116v, the power of the height"

@@ -1,0 +1,22 @@
+language 1
+scene "A car's power"
+  description "2000 N on a 1000 kg car for 10 s: its power, F . v, grows with its speed to 40 kW, and the 200 kJ of work is the kinetic energy it gains."
+  follow Car
+  view plane
+  strobe 1.0 s
+
+tier 3
+
+axes 2
+step 0.001 s
+
+body Car
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 1000.0 kg
+
+force drive on Car = (2000.0 N, 0.0 N)
+
+watch w1: Car.v.x reaches 10.0 m/s
+
+stop at 10.0 s
