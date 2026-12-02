@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (
     QComboBox,
     QHBoxLayout,
     QMainWindow,
+    QMenu,
     QSplitter,
     QStackedWidget,
     QTabWidget,
@@ -37,7 +38,8 @@ from viz.clock import FRAME_MS, Clock
 from viz.component_graphs import ComponentGraphs
 from viz.patch_view import PatchView
 from viz.comparisons import REFUSED, Comparisons
-from viz.drawer import Drawer, SwitchedPage
+from viz.drawer import PAGE_TIPS, Drawer, SwitchedPage
+from viz.panel_dock import PanelDock, user_settings
 from viz.energy_panel import EnergyPanel
 from viz.energy_view import EnergyGraph
 from viz.mass_view import MassGraph
@@ -318,6 +320,8 @@ class SandboxWindow(
         layout.addWidget(self.top_bar)
         layout.addWidget(self.split, 1)
         self.setCentralWidget(central)
+        self.panels = PanelDock(self, {**PAGE_TIPS, **SIDE_TIPS}, user_settings())
+        self.panels.restore()  # the calm window, then what the user left open
 
     def _fill_top_bar(self):
         bar = self.top_bar
@@ -332,9 +336,12 @@ class SandboxWindow(
             for item in self.axes_actions.values():
                 bar.add_right(QToolButton()).setDefaultAction(item)
             bar.add_divider()
+        self.panels_menu = QMenu("Panels", self)  # filled by the PanelDock once it is built
+        self.panels_button = bar.add_right(
+            menu_button("Panels", self.panels_menu, "Open the Body, Environment, Assumptions, "
+                        "graphs, readings, events, evidence and compare panels")
+        )
         bar.add_right(menu_button("Show", self.show_menu, "What the views draw over the scene"))
-        self.fit_action.setIcon(icon("fit"))
-        bar.add_right(QToolButton()).setDefaultAction(self.fit_action)
 
     # --- the one place every edit goes through ----------------------------------------
 
@@ -386,8 +393,8 @@ class SandboxWindow(
             self.gallery.search.setFocus()
 
     def _raise_panel(self, title):
-        """Bring the side panel's tab `title` to the front."""
-        self.side_tabs.setCurrentIndex(self.side_titles.index(title))
+        """Bring the side panel's tab `title` to the front, opening it if it was put away."""
+        self.panels.open(title)
 
     def show_laws(self):
         """The Environment's Laws, opened: the laws promised, kept or broken (A5.16)."""
@@ -395,6 +402,8 @@ class SandboxWindow(
         self.environment_panel.laws_section.set_expanded(True)
 
     def _show_drawer(self, shown):
+        if shown and not self.drawer.open_titles():
+            self.panels.open(self.drawer_titles[0])  # G with no page open: the graphs
         self.drawer.set_folded(not shown)
 
     def _drawer_folded(self, folded):

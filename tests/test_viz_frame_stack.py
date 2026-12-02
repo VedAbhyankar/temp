@@ -30,6 +30,7 @@ def window(app):
     sandbox = SandboxWindow()
     sandbox.resize(1500, 950)
     sandbox.show()
+    sandbox.panels.open("Vectors")  # the window opens without the bar; the Panels menu offers it
     app.processEvents()
     yield sandbox
     sandbox.pause()

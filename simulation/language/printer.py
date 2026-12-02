@@ -42,7 +42,7 @@ ANNOTATIONS = ("description", "follow", "view", "show", "strobe", "stacked", "st
 # The groups of K5. Group 1 holds the version line and the header (or the part's title), printed in one group.
 TIERS, INCLUDES, LETS, BENDS, SETTINGS, MODEL, DECLARATIONS, THINGS, WATCHES, STOP, QUESTIONS, FILM = range(3, 15)
 FILM_ORDER = {S.Film: 0, S.Shot: 1, S.Caption: 2, S.Still: 3}  # K5 group 14: the film's line, its shots, captions, stills
-PHASE_GROUP = {2: SETTINGS, 3: DECLARATIONS, 4: THINGS, 5: THINGS}
+PHASE_GROUP = {1: BENDS, 2: SETTINGS, 3: DECLARATIONS, 4: THINGS, 5: THINGS}
 
 _STRING_ESCAPE = re.compile(r'\\(["\\])')
 
@@ -99,6 +99,16 @@ class _Entry:
     lines: tuple
     declares: str | None
     uses: frozenset
+    lead: int = 0  # how many of the lines are the statement's own comments, which stand before its first line (L3)
+
+
+def _last_code_column(lines):
+    """The column of the last line that is neither blank nor a comment, or 0 where there is none."""
+    for line in reversed(lines):
+        text = line.lstrip(" ")
+        if text and not text.startswith("#"):
+            return len(line) - len(text)
+    return 0
 
 
 def _reads_as_decimal(value):
@@ -503,13 +513,15 @@ class _Writer:
         if isinstance(alt, S.Construct):
             row = self.top_row(alt)
             lines += self.comments(alt.comments, 0)
+            lead = len(lines)
             lines += self.body(alt, row, 0)
             group = PHASE_GROUP.get(row.phase)
             if group is None:
                 raise PrinterError(f"{alt.word.text!r} has phase {row.phase}, which I3 places in no group of K5")
             sub = self.table_order[id(row)] if group == SETTINGS else 0
-            return _Entry(group, sub, index, tuple(lines), None, frozenset())
+            return _Entry(group, sub, index, tuple(lines), None, frozenset(), lead)
         lines += self.comments(alt.comments, 0)
+        lead = len(lines)
         lines.append(self.single(alt))
         group = {
             S.Tier: TIERS, S.Include: INCLUDES, S.Let: LETS, S.Param: LETS, S.Sweep: LETS, S.Bend: BENDS,
@@ -522,7 +534,7 @@ class _Writer:
         if group == LETS:
             _names_used(alt, uses)
         sub = FILM_ORDER.get(type(alt), 0)
-        return _Entry(group, sub, index, tuple(lines), declares, frozenset(uses))
+        return _Entry(group, sub, index, tuple(lines), declares, frozenset(uses), lead)
 
     def in_name_order(self, lets):
         """The lets, params and sweeps: each after the names it uses, the rest in the program's order (K5, group 5).
@@ -546,19 +558,33 @@ class _Writer:
             order.append(lets[position])
         return order
 
-    def grouped(self, entries):
+    def grouped(self, entries, lines):
+        """Appends the statements to `lines` (the header's, which end where the first group begins), the groups of K5 a
+        blank line apart.
+
+        A comment that stands before a dedent is the end comment of the block (L3), so a statement's own comments that
+        come to stand right after a block (K5 moved the statements about) are written as that block's end comments, at
+        the column of the block's last line and before the blank line of the group: the text then reads back to the
+        same tree, and print(parse(print(t))) = print(t) (K7)."""
         entries = sorted(entries, key=lambda e: (e.group, e.sub, e.index))
         groups = {}
         for entry in entries:
             groups.setdefault(entry.group, []).append(entry)
         if LETS in groups:
             groups[LETS] = self.in_name_order(groups[LETS])
-        lines = []
         for group in sorted(groups):
-            if lines:
-                lines.append("")
+            first = True
             for entry in groups[group]:
-                lines.extend(entry.lines)
+                code, comments = entry.lines[entry.lead:], entry.lines[:entry.lead]
+                column = _last_code_column(lines)
+                if comments and column:
+                    lines.extend(" " * column + text for text in comments)
+                    comments = ()
+                if first:
+                    lines.append("")
+                    first = False
+                lines.extend(comments)
+                lines.extend(code)
         return lines
 
     def program(self, tree):
@@ -578,10 +604,7 @@ class _Writer:
         else:
             raise PrinterError(f"no form of {type(body).__name__}")
         entries = [self.statement_entry(i, st) for i, st in enumerate(body.statements)]
-        grouped = self.grouped(entries)
-        if grouped:
-            lines.append("")
-            lines.extend(grouped)
+        self.grouped(entries, lines)
         return "\n".join(lines) + "\n"
 
 

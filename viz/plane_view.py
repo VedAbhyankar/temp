@@ -43,17 +43,22 @@ import math
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QBrush, QColor, QFont, QPainter, QPen, QPolygonF
 
-from viz.formatting import body_label, figure_text, nice_step, number, value_with_range
-from viz.projection import PlaneProjection, fitted_plane, grid_values, visible_runs
+from viz.formatting import body_label, figure_text, number, value_with_range
+from viz.plane_axes import BOTTOM_BAND, LEFT_BAND, PlaneAxes
+from viz.projection import PlaneProjection, fitted_plane, visible_runs
 from viz.space_view import BODY, SpaceView, dynamics_line, values_of
 
 MARGIN = 40  # pixels between the widget's edge and a fitted view's content
-LABELS = 48  # pixels from the left edge at which labels along level lines begin
+LABELS = LEFT_BAND + 8  # pixels from the left edge at which labels along level lines begin
 GROUND_TINT = QColor(150, 110, 60, 22)
 STATIC_ALPHA = 90  # a static body's fill, its colour faded (Tier 7)
 
 
-class PlaneView(SpaceView):
+FADE_CHUNKS = 24  # a trail is drawn in this many pieces, each fainter than the next
+FADE_LEAST = 0.10  # the opacity of the oldest piece of a trail
+
+
+class PlaneView(PlaneAxes, SpaceView):
     AXES = 2
 
     def __init__(self, parent=None):
@@ -109,16 +114,19 @@ class PlaneView(SpaceView):
         self._begin_paint()
         scales = self._overlay_scales()
         self._draw_potential(painter, projection.to_screen, scales)
-        self._draw_grid(painter, projection, ink)
+        step = self._tick_step(projection)
+        self._draw_grid(painter, projection, ink, step)
         self._draw_equipotentials_and_field(
             painter, projection.to_screen, projection.offset, scales
         )
         self._draw_watches(painter, projection, ink)
         for body in self._bodies:
             self._draw_paths(painter, projection, body)
+        self._reserve_discs(projection)
         for body in self._bodies:
             self._draw_body(painter, projection, body, ink)
         self._draw_overlays(painter, projection)
+        self._draw_frame(painter, projection, ink, step)
         self._draw_titles(painter, ink)
         self._draw_arrow_legend(painter, ink, self.width() - 8, 4)
         self._draw_overlay_legend(painter, ink, scales, self.width())
@@ -131,45 +139,36 @@ class PlaneView(SpaceView):
             )
         painter.end()
 
-    def _draw_grid(self, painter, projection, ink):
-        """Grid lines a 1-2-5 step apart, the same on both axes, labelled in metres;
-        where something falls toward it, the ground, y = 0, solid, with a tint below
-        it; a scene seen from above has its y = 0 axis drawn as the x = 0 one is."""
-        (x_low, x_high), (y_low, y_high) = projection.visible()
+    def _draw_grid(self, painter, projection, ink, step):
+        """Grid lines a 1-2-5 step apart, the same on both axes, faint on white; where
+        something falls toward it, the ground, y = 0, solid, with a tint below it. The
+        numbers are the frame's (viz.plane_axes)."""
         ground = projection.to_screen(0.0, 0.0)[1]
         if self.has_ground and ground < self.height():
             top = max(ground, 0.0)
             painter.fillRect(QRectF(0.0, top, self.width(), self.height() - top), GROUND_TINT)
-        step = nice_step(max(x_high - x_low, y_high - y_low), 10)
-        faint, axis = self._quiet(ink, 32), self._quiet(ink, 110)
-        for x in grid_values(x_low, x_high, step):
-            px = projection.to_screen(x, 0.0)[0]
-            painter.setPen(QPen(axis if x == 0.0 else faint, 1.0))
-            painter.drawLine(QPointF(px, 0.0), QPointF(px, self.height()))
-            painter.setPen(axis)
-            painter.drawText(
-                QRectF(px - 40, self.height() - 17, 80, 15),
-                Qt.AlignmentFlag.AlignCenter,
-                number(x, 6),
-            )
-        for y in grid_values(y_low, y_high, step):
-            py = projection.to_screen(0.0, y)[1]
-            if y != 0.0 or not self.has_ground:
-                painter.setPen(QPen(axis if y == 0.0 else faint, 1.0))
-                painter.drawLine(QPointF(0.0, py), QPointF(self.width(), py))
-            if py - 15 < 22:
-                continue  # its label would sit under the axes' title
-            painter.setPen(axis)
-            painter.drawText(QRectF(4, py - 15, 60, 14), Qt.AlignmentFlag.AlignLeft, number(y, 6))
-        if self.has_ground and 0.0 <= ground <= self.height():
-            painter.setPen(QPen(ink, 1.6))
+        self._draw_grid_lines(painter, projection, ink, step)
+        if self.has_ground and 0.0 <= ground <= self.height() - BOTTOM_BAND:
+            painter.setPen(QPen(self._quiet(ink, 200), 1.4))
             painter.drawLine(QPointF(0.0, ground), QPointF(self.width(), ground))
             text = "ground, y = 0: nothing stops a body here"
             if any("static" in body for body in self._bodies):
                 text = "ground, y = 0: only a static body stops a body"
+            painter.setPen(self._quiet(ink, 150))
             place = QRectF(LABELS, ground + 2, painter.fontMetrics().horizontalAdvance(text), 15)
             painter.drawText(place, Qt.AlignmentFlag.AlignLeft, text)
             self._names.append(place)  # a name drawn later moves below it
+
+    def _reserve_discs(self, projection):
+        """Each body's disc is a place no name is drawn over: a name drawn for one body
+        keeps off the discs of the others."""
+        for body in self._bodies:
+            if "static" in body:
+                continue
+            point = self._point(projection, values_of(body["x"]))
+            if self._on_screen(point, 0):
+                self._names.append(QRectF(point.x() - BODY - 2, point.y() - BODY - 2,
+                                          2 * BODY + 4, 2 * BODY + 4))  # fmt: skip
 
     def _draw_watches(self, painter, projection, ink):
         """A dashed line at each watched place: upright at x = c, level at y = c.
@@ -208,6 +207,25 @@ class PlaneView(SpaceView):
         for run in visible_runs(screen, self._clip_rect()):
             painter.drawPolyline(QPolygonF([QPointF(x, y) for x, y in run]))
 
+    def _draw_trail(self, painter, projection, path, colour, width):
+        """A body's recorded path, fading with age: FADE_CHUNKS pieces, the newest at full
+        opacity and the oldest at FADE_LEAST of it, so a long path does not bury the
+        present. Drawing only; the path is the record's."""
+        count = len(path) - 1
+        pieces = min(FADE_CHUNKS, count)
+        size = -(-count // pieces)
+        for piece in range(pieces):
+            low = piece * size
+            part = path[low : low + size + 1]
+            if len(part) < 2:
+                continue
+            age = (piece + 1) / pieces  # 1 for the newest
+            tint = QColor(colour)
+            tint.setAlphaF(FADE_LEAST + (1.0 - FADE_LEAST) * age * age)
+            pen = QPen(tint, width, Qt.PenStyle.SolidLine, Qt.PenCapStyle.FlatCap,
+                       Qt.PenJoinStyle.RoundJoin)  # fmt: skip
+            self._polyline(painter, projection, part, pen)
+
     def _draw_paths(self, painter, projection, body):
         colour = QColor(body["color"])
         selected = body["id"] == self._selected
@@ -216,7 +234,7 @@ class PlaneView(SpaceView):
             self._polyline(painter, projection, self._calculator_paths[body["id"]], pen)
         path = self._paths.get(body["id"], [])
         if len(path) > 1:
-            self._polyline(painter, projection, path, QPen(colour, 2.6 if selected else 1.7))
+            self._draw_trail(painter, projection, path, colour, 3.0 if selected else 2.2)
         faded = QColor(colour)
         faded.setAlpha(110)
         painter.setPen(Qt.PenStyle.NoPen)
@@ -294,11 +312,7 @@ class PlaneView(SpaceView):
         """The axes' names, and the selected body's position, velocity and speed;
         for a body with a mass, its mass, the net force on it and the
         acceleration it gives."""
-        title = (
-            "x (m) along, y (m) up: one scale on both axes"
-            if self.has_ground
-            else "seen from above, x (m) and y (m): one scale on both axes"
-        )
+        title = None if self.has_ground else "seen from above: one scale on both axes"
         prime = ""
         if self.drawn_in is not None:  # A2.20, A6.13: the frame the scene is drawn from
             prime = "'"
@@ -313,21 +327,24 @@ class PlaneView(SpaceView):
                 "A projection on the x-y plane of a space of four axes: x and y (m), one scale "
                 "on both axes; z and w are not drawn"
             )
-        self._backed_text(painter, QRectF(4, 4, 640, 16), title, ink)
+        top = 4
+        if title is not None:  # the plain plane's axes are titled by its frame
+            self._backed_text(painter, QRectF(LEFT_BAND + 4, 4, 640, 16), title, ink)
+            top = 20
         body = self._selected_body()
         if body is None or not self.show_values:
             return
         if self.projected is not None:  # the two axes left out, as numbers
             z, w = self.projected["bodies"][body["id"]]["x"]
             self._backed_text(
-                painter, QRectF(4, 52, 640, 16),
+                painter, QRectF(LEFT_BAND + 4, top + 48, 640, 16),
                 f"{body['name']}: z = {number(z['value'], 6)} m, w = {number(w['value'], 6)} m "
                 f"(not drawn)", ink,
             )  # fmt: skip
         xp, vp = body["x"]["components"], body["v"]["components"]
         self._backed_text(
             painter,
-            QRectF(4, 20, 640, 16),
+            QRectF(LEFT_BAND + 4, top, 640, 16),
             f"{body['name']}: x{prime} = {value_with_range(xp[0], 6)} m, "
             f"y{prime} = {value_with_range(xp[1], 6)} m;  "
             f"v_x{prime} = {value_with_range(vp[0], 5)} m/s, "
@@ -336,7 +353,9 @@ class PlaneView(SpaceView):
             ink,
         )
         if "mass" in body:
-            self._backed_text(painter, QRectF(4, 36, 640, 16), dynamics_line(body), ink)
+            self._backed_text(
+                painter, QRectF(LEFT_BAND + 4, top + 16, 640, 16), dynamics_line(body), ink
+            )
 
     # --- mouse ------------------------------------------------------------------------
 

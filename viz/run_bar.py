@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QPushButton,
     QToolButton,
+    QWidget,
 )
 
 from viz.formatting import number
@@ -110,7 +111,7 @@ class RunBar(QFrame):
         layout = QHBoxLayout(self)
         layout.setContentsMargins(10, 5, 10, 5)
         layout.setSpacing(6)
-        for widget in (self.reset_button, self.play_button, self.step_button, self.run_button):
+        for widget in (self.reset_button, self.play_button, self.step_button):
             layout.addWidget(widget)
         layout.addSpacing(10)
         layout.addWidget(self.clock)
@@ -118,17 +119,33 @@ class RunBar(QFrame):
             layout.addWidget(_label(text))
             layout.addWidget(widget)
         layout.addWidget(_label("s"))
-        layout.addSpacing(8)
-        layout.addWidget(_label("stop"))
-        layout.addWidget(self.stop, 1)
-        self.stop_unit = _label("s")
-        layout.addWidget(self.stop_time)
-        layout.addWidget(self.stop_unit)
         layout.addStretch(1)
+        # the stop and the run to it: one click away behind the bar's last button
+        self.extras = QWidget()
+        more = QHBoxLayout(self.extras)
+        more.setContentsMargins(0, 0, 0, 0)
+        more.setSpacing(6)
+        more.addWidget(self.run_button)
+        more.addWidget(_label("stop"))
+        more.addWidget(self.stop, 1)
+        self.stop_unit = _label("s")
+        more.addWidget(self.stop_time)
+        more.addWidget(self.stop_unit)
+        self.extras.hide()
+        layout.addWidget(self.extras, 3)
         self.flag = Flag()
         self.flag.setObjectName("Flag")
         self.flag.hide()
         layout.addWidget(self.flag)
+        self.fit_button = _button("fit", "Fit", "Fit the scene in the view (F)")
+        self.fit_button.clicked.connect(lambda: self.sandbox.fit_action.trigger())
+        layout.addWidget(self.fit_button)
+        self.more_button = QToolButton()
+        self.more_button.setText("Stop \u25B8")
+        self.more_button.setCheckable(True)
+        self.more_button.setToolTip("Choose when the scene stops, and run to the stop (Ctrl+R)")
+        self.more_button.toggled.connect(self._more_toggled)
+        layout.addWidget(self.more_button)
         self.flag.clicked.connect(self.sandbox.show_laws)
         self.reset_button.clicked.connect(self.sandbox.reset)
         self.step_button.clicked.connect(self.sandbox.step_once)
@@ -145,6 +162,10 @@ class RunBar(QFrame):
         self.stop.activated.connect(self._stop_chosen)
         self.stop_time.editingFinished.connect(self._stop_time_entered)
         self._watches = []
+
+    def _more_toggled(self, on):
+        self.extras.setVisible(on)
+        self.more_button.setText("Stop \u25BE" if on else "Stop \u25B8")
 
     def change_speed(self, by):
         """A step faster (by = 1) or slower (by = -1) along the list of speeds."""

@@ -3194,7 +3194,7 @@ Slots:
 | body | ref body | none | yes | none | none | A11.20 | 11b |
 | length | quantity m | L | yes | none | none | A11.20 | 11b |
 | field | quantity T | M T^-2 I^-1 | yes | none | none | A11.20 | 11b |
-| resistance | quantity V/A | M L^2 T^-3 I^-2 | yes | none | none | A11.20 | 11b |
+| resistance | quantity ohm | M L^2 T^-3 I^-2 | yes | none | none | A11.20 | 11b |
 | axis | vector 1 | dimensionless | no | none | none | A11.20 | 11b |
 
 Scene calls:
@@ -3215,7 +3215,7 @@ bar_on_rails Rails
   body Bar
   length 0.2 m
   field 0.5 T
-  resistance 2.0 V/A
+  resistance 2.0 ohm
 ```
 
 The checker holds no error in it. The explainer reads it as:
@@ -3225,11 +3225,11 @@ The checker holds no error in it. The explainer reads it as:
 - A body named Bar.
 - Bar's mass is 1.0 kg, exact.
 - Bar starts at (0.0, 0.0) m.
-- The bar Rails rides on rails, its body Bar, of length 0.2 m, exact in the field 0.5 T, exact, its circuit of resistance 2.0 V/A, which is 2.0 kg m^2/(s^3 A^2), exact.
+- The bar Rails rides on rails, its body Bar, of length 0.2 m, exact in the field 0.5 T, exact, its circuit of resistance 2.0 ohm, which is 2.0 kg m^2/(s^3 A^2), exact.
 - The bar is the body Bar.
 - The bar is 0.2 m, exact long.
 - The field through the circuit is 0.5 T, exact.
-- The circuit's resistance is 2.0 V/A, which is 2.0 kg m^2/(s^3 A^2), exact.
+- The circuit's resistance is 2.0 ohm, which is 2.0 kg m^2/(s^3 A^2), exact.
 - The run stops at 1 s.
 
 
@@ -3301,9 +3301,9 @@ Slots:
 | magnet | ref magnet | none | yes | none | none | A11.29 | 11b |
 | inner | quantity m | L | yes | none | none | A11.29 | 11b |
 | outer | quantity m | L | yes | none | none | A11.29 | 11b |
-| conductivity | quantity A/V m | M^-1 L^-3 T^3 I^2 | no | none | none | A11.29 | 11b |
+| conductivity | quantity S/m | M^-1 L^-3 T^3 I^2 | no | none | none | A11.29 | 11b |
 | axis | vector 1 | dimensionless | no | none | none | A11.29 | 11b |
-| extent | coordinates | none | no | none | none | A11.29 | 11b |
+| extent | pair m | none | no | none | none | A11.29 | 11b |
 
 Scene calls:
 
@@ -3364,7 +3364,7 @@ Slots:
 | centre | vector m | L | yes | none | none | A11.22 | 11b |
 | radius | quantity m | L | yes | none | none | A11.22 | 11b |
 | wire_radius | quantity m | L | yes | none | none | A11.22 | 11b |
-| resistivity | quantity V m/A | M L^3 T^-3 I^-2 | no | none | none | A11.22 | 11b |
+| resistivity | quantity ohm m | M L^3 T^-3 I^-2 | no | none | none | A11.22 | 11b |
 | axis | vector 1 | dimensionless | no | none | none | A11.22 | 11b |
 
 Scene calls:
@@ -3518,7 +3518,7 @@ Words, each with the tier that needs it:
 
 Scene calls:
 
-- `Scene.add_field_source(name=name, grid=grid, kind=kind, at=place, component=component, amplitude=amplitude, angular_frequency=angular_frequency, phase=phase, width=width, delay=delay)`.
+- `Scene.add_field_source(name=name, grid=grid, kind=kind, at=place, component=component, amplitude=amplitude, angular_frequency=angular_frequency, phase=phase, width=width, delay=delay)`, its object built by `simulation.language.engine_values.place_tuple(place=place)`.
 
 The explainer says: "the current {name} on the grid {grid} drives {kind} along component {component}, at {place}, of amplitude {amplitude}".
 
@@ -3545,9 +3545,9 @@ The checker holds no error in it. The explainer reads it as:
 - It has 200 cells.
 - Each cell is 0.01 m, exact wide.
 - Its edges are absorbing.
-- The current Antenna on the grid Line drives oscillating along component 1, at 0.5 m, exact, of amplitude 1.0 A/m, exact.
+- The current Antenna on the grid Line drives oscillating along component 1, at Build(builder='simulation.language.engine_values.place_tuple', args={'place': QuantityValue(value=0.5, lower=0.5, upper=0.5, dimension=(1, 0, 0, 0, 0), angle=0)}), of amplitude 1.0 A/m, exact.
 - It is oscillating.
-- It sits at 0.5 m, exact.
+- It sits at 0.5 m.
 - It drives component 1.
 - Its amplitude is 1.0 A/m, exact.
 - Its angular frequency is 6.28e8 rad/s, exact.
@@ -3574,7 +3574,7 @@ Slots:
 
 Scene calls:
 
-- `Scene.add_probe(name=name, grid=grid, at=place)`.
+- `Scene.add_probe(name=name, grid=grid, at=place)`, its object built by `simulation.language.engine_values.place_tuple(place=place)`.
 
 The explainer says: "the probe {name} on the grid {grid} records the field at {place}".
 
@@ -3597,8 +3597,8 @@ The checker holds no error in it. The explainer reads it as:
 - It has 200 cells.
 - Each cell is 0.01 m, exact wide.
 - Its edges are absorbing.
-- The probe Near on the grid Line records the field at 0.5 m, exact.
-- It sits at 0.5 m, exact.
+- The probe Near on the grid Line records the field at Build(builder='simulation.language.engine_values.place_tuple', args={'place': QuantityValue(value=0.5, lower=0.5, upper=0.5, dimension=(1, 0, 0, 0, 0), angle=0)}).
+- It sits at 0.5 m.
 - The run stops at 1 s.
 
 
@@ -5037,8 +5037,8 @@ Slots:
 |---|---|---|---|---|---|---|---|
 | name | text | none | yes | none | none | A12.34 | 12 |
 | wall | word: left_wall \| right_wall \| bottom_wall \| top_wall \| back_wall \| front_wall | none | yes | none | none | A12.34 | 12 |
-| low | vector m | L | yes | none | none | A12.34 | 12 |
-| high | vector m | L | yes | none | none | A12.34 | 12 |
+| low | vector1 m | none | yes | none | none | A12.34 | 12 |
+| high | vector1 m | none | yes | none | none | A12.34 | 12 |
 
 Words, each with the tier that needs it:
 
@@ -5078,7 +5078,7 @@ Slots:
 |---|---|---|---|---|---|---|---|
 | name | text | none | yes | none | none | A12.94 | 12 |
 | wall | word: left_wall \| right_wall \| bottom_wall \| top_wall \| back_wall \| front_wall | none | yes | none | none | A12.94 | 12 |
-| stretches | stretch list | none | yes | none | none | A12.94 | 12 |
+| stretches | tuples s, m/s | none | yes | none | none | A12.94 | 12 |
 
 Words, each with the tier that needs it:
 
@@ -5601,7 +5601,7 @@ Slots:
 | name | text | none | yes | none | none | A12.80 | 12 |
 | temperature | number | none | yes | none | none | A12.80 | 12 |
 | volume | number | none | yes | none | none | A12.80 | 12 |
-| legs | leg list | none | yes | none | none | A12.82 | 12 |
+| legs | floats s, 1, 1 | none | yes | none | none | A12.82 | 12 |
 | tick_time | quantity s | T | no | none | none | A12.82 | 12 |
 
 Scene calls:
@@ -5622,10 +5622,10 @@ van_der_waals "Through boiling"
 The checker holds no error in it. The explainer reads it as:
 
 - The scene is called "Example".
-- The van der Waals fluid Through boiling at the reduced temperature 0.9 and volume 0.5, taken along (10.0 s, 0.9, 0.5).
+- The van der Waals fluid Through boiling at the reduced temperature 0.9 and volume 0.5, taken along Build(builder='simulation.language.engine_values.float_list', args={'t0_0': QuantityValue(value=10.0, lower=10.0, upper=10.0, dimension=(0, 1, 0, 0, 0), angle=0), 't0_1': QuantityValue(value=0.9, lower=0.8999999999999999, upper=0.9000000000000001, dimension=(0, 0, 0, 0, 0), angle=0), 't0_2': QuantityValue(value=0.5, lower=0.5, upper=0.5, dimension=(0, 0, 0, 0, 0), angle=0)}).
 - Through boiling is at the reduced temperature 0.9.
 - Through boiling is at the reduced volume 0.5.
-- Through boiling is taken along (10.0 s, 0.9, 0.5).
+- Through boiling is taken along Build(builder='simulation.language.engine_values.float_list', args={'t0_0': QuantityValue(value=10.0, lower=10.0, upper=10.0, dimension=(0, 1, 0, 0, 0), angle=0), 't0_1': QuantityValue(value=0.9, lower=0.8999999999999999, upper=0.9000000000000001, dimension=(0, 0, 0, 0, 0), angle=0), 't0_2': QuantityValue(value=0.5, lower=0.5, upper=0.5, dimension=(0, 0, 0, 0, 0), angle=0)}).
 - The run stops at 1 s.
 
 

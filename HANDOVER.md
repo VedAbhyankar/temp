@@ -206,7 +206,8 @@ every tier of the scope, 0 to 19 and the phases after it.
   scenario a tier names; per-object properties are editable; objects can be dragged in the views; dark text on a
   white background.
 - Substance over tests. Physics, simulation, presets, explanations first; tests come later and are not the
-  measure of progress. Do not run the full suite after every change.
+  measure of progress. A change is tested within its own scope only; no full suite runs until the owner says the
+  project is where they like it (2026-12-02, note 167).
 - Explanations. Each tier has notes (a lesson), a granular walkthrough committed with the tier, explainers for
   every preset with numbers read from runs, and a guide page for its hardest parts. Write in the style of
   `docs/guides/project-style.md`.

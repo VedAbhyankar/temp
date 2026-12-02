@@ -1,6 +1,7 @@
 """A body drawn in the plane or the solid view: its disc, its name, its size and its shape.
 
-A body is a disc in its colour; a body with a mass (Tier 2) has a dark core. A body with a
+A body is a clean disc in its colour with a thin darker rim, a small highlight and a soft halo of
+its colour fading to nothing; a body with a mass (Tier 2) carries its mass in its name. A body with a
 radius (Tier 4) shows its true size as a faint disc, and a rigid body (Tier 6) its shape turned
 to its angle. A body outside the view is a small marker at the edge pointing to it.
 """
@@ -8,9 +9,10 @@ to its angle. A body outside the view is a small marker at the edge pointing to 
 import math
 
 from PySide6.QtCore import QPointF, QRectF, Qt
-from PySide6.QtGui import QBrush, QColor, QPen, QPolygonF
+from PySide6.QtGui import QBrush, QColor, QPen, QPolygonF, QRadialGradient
 
 BODY = 8  # a body's radius in pixels
+HALO = 2.6  # the soft halo's radius, in body radii
 
 
 class BodyDrawing:
@@ -84,30 +86,70 @@ class BodyDrawing:
         painter.setBrush(Qt.BrushStyle.NoBrush)
 
     def _draw_disc(self, painter, point, body, ink, radius=BODY):
-        """A body's disc in its colour; a body with a mass has a dark core."""
-        painter.setPen(QPen(ink, 2.5 if body["id"] == self._selected else 0.8))
-        painter.setBrush(QBrush(QColor(body["color"])))
+        """A body's disc: a soft halo of its colour, the disc, its rim and a highlight; the
+        selected body wears a ring of ink around it."""
+        colour = QColor(body["color"])
+        halo = QRadialGradient(point, HALO * radius)
+        near, far = QColor(colour), QColor(colour)
+        near.setAlpha(95)
+        far.setAlpha(0)
+        halo.setColorAt(1.0 / HALO, near)
+        halo.setColorAt(1.0, far)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QBrush(halo))
+        painter.drawEllipse(point, HALO * radius, HALO * radius)
+        painter.setPen(QPen(colour.darker(135), 1.2))
+        painter.setBrush(QBrush(colour))
         painter.drawEllipse(point, radius, radius)
-        if "mass" in body:
-            painter.setPen(Qt.PenStyle.NoPen)
-            painter.setBrush(QBrush(self._quiet(ink, 210)))
-            painter.drawEllipse(point, 0.36 * radius, 0.36 * radius)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QBrush(QColor(255, 255, 255, 120)))
+        painter.drawEllipse(
+            QPointF(point.x() - 0.3 * radius, point.y() - 0.3 * radius), 0.3 * radius, 0.3 * radius
+        )
+        if body["id"] == self._selected:
+            painter.setPen(QPen(self._quiet(ink, 230), 1.6))
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            painter.drawEllipse(point, radius + 3.5, radius + 3.5)
         painter.setBrush(Qt.BrushStyle.NoBrush)
 
     def _draw_name(self, painter, point, text, ink):
-        """A body's name beside its disc, turned to the left near the right edge,
-        and moved down below any name already drawn where it would go, so bodies
-        at one place (the dart at the monkey) keep both names readable."""
-        painter.setPen(ink)
+        """A body's name beside its disc, on a faint patch of paper, at the first of eight
+        places around it (right, left, above, below, then the corners) that is inside the
+        view and clear of every name, disc and arrow label already drawn; where none is
+        clear it moves down past them, so bodies at one place (the dart at the monkey) keep
+        both names readable."""
         metrics = painter.fontMetrics()
         wide, high = metrics.horizontalAdvance(text), metrics.height()
-        left = point.x() + BODY + 5
-        if left + wide > self._drawn_width() - 4:
-            left = point.x() - BODY - 5 - wide
-        place = QRectF(left, point.y() - BODY + 2 - metrics.ascent(), wide, high)
-        while any(place.intersects(taken) for taken in self._names):
-            place.translate(0.0, high)
+        gap, edge = BODY + 4, 0.7 * (BODY + 4)
+        spots = (
+            (gap, -high / 2), (-gap - wide, -high / 2), (-wide / 2, -gap - high),
+            (-wide / 2, gap), (edge, -edge - high), (edge, edge), (-edge - wide, -edge - high),
+            (-edge - wide, edge),
+        )  # fmt: skip
+        field = QRectF(2.0, 2.0, self._drawn_width() - 4.0, self.height() - 24.0)
+        place = None
+        for dx, dy in spots:
+            tried = QRectF(point.x() + dx, point.y() + dy, wide, high)
+            if field.contains(tried) and not any(
+                tried.adjusted(-2, -1, 2, 1).intersects(taken) for taken in self._names
+            ):
+                place = tried
+                break
+        if place is None:
+            left = point.x() + gap
+            if left + wide > self._drawn_width() - 4:
+                left = point.x() - gap - wide
+            place = QRectF(left, point.y() - high / 2, wide, high)
+            while any(place.intersects(taken) for taken in self._names):
+                place.translate(0.0, high)
         self._names.append(place)
+        backing = QColor(self.palette().base().color())
+        backing.setAlpha(190)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QBrush(backing))
+        painter.drawRoundedRect(place.adjusted(-2, 0, 2, 0), 3.0, 3.0)
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.setPen(ink)
         painter.drawText(QPointF(place.left(), place.top() + metrics.ascent()), text)
 
     def _draw_off_screen(self, painter, point, colour):

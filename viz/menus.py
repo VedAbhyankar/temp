@@ -6,6 +6,8 @@ arrows, the calculator, the ranges, the fields) are settings of the sandbox, kep
 or preset is shown.
 """
 
+import importlib.util
+
 from PySide6.QtGui import QAction, QActionGroup, QKeySequence
 from PySide6.QtWidgets import QFileDialog, QInputDialog, QMenu, QMessageBox
 
@@ -173,12 +175,18 @@ class Menus:
             self.law_check_actions[law] = item
         view_menu = bar.addMenu("View")
         self._fill(view_menu, self.show_items() + [None, self.slopes_action, None, self.fit_action])
-        solid_menu = view_menu.addMenu("Turn the solid view")
+        gpu_item = QAction("Open the 3D view (GPU, prototype)", self)
+        gpu_item.triggered.connect(lambda _=False: self.open_gpu3d())
+        solid_menu = QMenu("Turn the solid view", self)
         for text, (azimuth, elevation) in SOLID_VIEWS:
             item = solid_menu.addAction(text)
             item.triggered.connect(lambda _=False, e=elevation, z=azimuth: self.solid.turn_to(z, e))
-        gpu_item = view_menu.addAction("Open the GPU 3D view (prototype)")
-        gpu_item.triggered.connect(lambda _=False: self.open_gpu3d())
+        if importlib.util.find_spec("PySide6.QtQuick3D") is not None:
+            view_menu.addAction(gpu_item)  # with Qt Quick 3D, the GPU view is the 3D view first
+            view_menu.addMenu(solid_menu)
+        else:
+            view_menu.addMenu(solid_menu)
+            view_menu.addAction(gpu_item)
         self._fill(
             view_menu, [None, self.drawer_action, self.remove_action, None] + self.tab_actions
         )
