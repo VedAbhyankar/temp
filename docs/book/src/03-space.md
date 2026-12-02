@@ -49,7 +49,7 @@ To say what Sagredo says, three things are needed that a line cannot give. A pos
 
 Start with a walk, which has nothing of a fall in it. You walk 3 m east and then 4 m north. Where are you? Not 7 m from the start: the two steps point different ways, and how far you end up depends on how their directions combine as well as on their sizes. A step of this kind, from one place to another, is a *displacement*{{index:displacement}}: it has a size, the distance between the two places, and a direction, the way from the first to the second. Two displacements combine by placing the second where the first ends, *tip to tail*, and the combination, the *sum*, is the single step from the start of the first to the end of the second.
 
-::: example walk The walk east and north, in both orders
+::: example walk-orders The walk east and north, in both orders
 The task is to find the sum of a step of 3 m east and a step of 4 m north, taken in either order, and to show that the order does not matter.
 
 Lay the steps on a sheet with east to the right and north up ({{ref:fig:walk}}). East then north: the first step ends 3 m east of the start, and the second carries you from there 4 m north. North then east: the first step ends 4 m north of the start, and the second carries you 3 m east. The four steps are the four sides of a rectangle 3 m by 4 m, the two routes going round it by opposite corners, and both end at the corner diagonally across from the start. The sum, the diagonal, is the same for both orders.
@@ -198,7 +198,7 @@ Salviati's rule is equation {{num:eq:euclid}} for two axes, applied to a velocit
 
 The rule needs the right angle that Galileo states, and dropping it changes the answer.
 
-::: example galileo-rule Galileo's 3 and 4, at a right angle and at 60°
+::: example galileo-rule-angles Galileo's 3 and 4, at a right angle and at 60°
 The task is to compose a speed of 3 and a speed of 4 when the two motions are at right angles and when they are at 60° to each other, and to compare the results with the rule.
 
 At a right angle, with the first along one axis and the second along the other, the velocity is (3, 4) and the speed is 5. At 60°, take the first motion along the first axis, (3, 0), and the second at 60° to it, 4 (cos 60°, sin 60°) = (2, 3.4641). Their sum is (5, 3.4641), and since the axes are at right angles equation {{num:eq:euclid}} applies to it: √(25 + 12) = √37. The calculator, with the sine and cosine of {{ref:sec:ranges-table}} and their ranges, gives {{eval:ch01.written(ch03.resultant("3", "4", "60"))}}, and at 90° {{eval:ch01.written(ch03.resultant("3", "4", "90"))}}. The rule's √(3² + 4²) = 5 is wrong for the 60° composition by more than a unit: squaring and adding the speeds applies to the components along axes at right angles, and 3 and 4 at 60° are not such components ({{ref:fig:galileo-rule}}).
@@ -319,7 +319,7 @@ x(t) = x₀ + v₀ t + ½ a t²,  {#eq:vector-position}
 
 and it is the position, since {{ref:sec:path}} showed that the derivative and the integral of a vector in a fixed frame are taken one component at a time. The hypothesis is the statement that the acceleration on one axis does not depend on the position or the velocity along another. With a = (0, −g) the motion along is uniform and the motion up is the thrown ball of {{ref:ch:2}}, and nothing in the second reads the first.
 
-::: example rolled The ball rolled off a table, and its twin let go beside it
+::: example rolled-twin The ball rolled off a table, and its twin let go beside it
 The task is to find when and where a ball rolled off the edge of a table 1.225 m high at 3 m/s reaches the floor, and to compare it with a ball let go from rest at the edge at the same moment.
 
 Take the origin on the floor below the edge, x along and y up, and a = (0, −$g_R$) with $g_R$ = 9.820223 m/s², the Earth's pull at its mean radius from {{ref:sec:2/pull}}. Both balls start at (0, 1.225) m. The rolled ball has v₀ = (3, 0) m/s and the dropped one v₀ = (0, 0). The y component of equation {{num:eq:vector-position}} is the same for both, y = 1.225 − ½ $g_R$ t², since neither has an upward velocity at the start; it reaches 0 at t = √(2 × 1.225/$g_R$). The calculator gives {{eval:ch01.written(ch03.rolled_landing()[0])}}, and in that time the rolled ball's x component, 3 t, carries it {{eval:ch01.written(ch03.rolled_landing()[1])}} from the foot of the table. The dropped ball lands at the foot. At every moment before, the two heights are the same number, because they are the same function of t ({{ref:fig:rolled}}).
@@ -352,7 +352,7 @@ That sentence is a measurement of the error, given as a ratio, and it can be rea
 
 The inequality is sin u ≤ u for u ≥ 0. Its proof is the mean value inequality of {{ref:sec:2/mvi}}: the function u − sin u is 0 at u = 0 and its derivative, 1 − cos u, is never negative, so the function never falls below 0. The bound $g_R$ d/R is the first term of the series for the exact miss, and the two differ by $g_R$ φ³/24 and smaller terms.
 
-::: example turning The pull's turning over Galileo's four miles
+::: example turning-miles The pull's turning over Galileo's four miles
 The task is to find the angle by which the pull turns over the greatest range Salviati allows, and the error it makes in a uniform field.
 
 Salviati's ratio needs no length for his mile: four miles out of four thousand is φ = 4/4000 = 10⁻³ rad, about 3.4 minutes of arc. Equation {{num:eq:turning}} gives the miss as {{eval:ch01.written(ch03.turning_numbers()["exact"])}}, against the bound $g_R$ φ = {{eval:ch01.written(ch03.turning_numbers()["bound"])}}; the two agree to seven figures, their difference, 4 × 10⁻¹⁰ m/s², being the φ³ term. The miss is one part in a thousand of the pull, and it is the same at every range of four miles, whatever the mile measured. With the Earth's mean radius of the planet record, 6371.0088 km, four thousand of Salviati's miles to the centre make his mile {{eval:number(ch03.turning_numbers()["mile"].value, 5)}} m, a reading of his round figure and not a measure of the mile. The bound reaches a tenth of $g_R$ at a range of R/10 = {{eval:number(ch03.turning_numbers()["tenth"].value / 1000, 4)}} km.
@@ -1073,7 +1073,7 @@ The first four are proportions, the form in which Huygens, like Galileo, stated 
 Huygens's first four theorems as graphs of the normal acceleration v²/R. I: on circles taken round in 2 s, it grows in proportion to the radius. II: at a speed of 2 m/s, it falls as 1/R. III: on a circle of 1 m, it grows as the square of the speed. IV: at an acceleration of 9.8 m/s², the time of a circuit grows as the square root of the radius. Each curve is computed from v²/R alone.
 :::
 
-::: example theorem-v Theorem V on numbers
+::: example theorem-v-numbers Theorem V on numbers
 The task is to check Huygens's fifth theorem for a circle of radius 1 m under the Earth's pull $g_R$ of {{ref:ch:2}}.
 
 A quarter of the diameter is R/2 = 0.5 m. A fall from rest through 0.5 m gives, by v² = 2 g h, v = √($g_R$ × 1 m) = {{eval:ch01.written(ch03.theorem_v()[0], ".6g")}}. On a circle of 1 m at that speed the normal acceleration is v²/R, and its ratio to $g_R$ is {{eval:ch01.written(ch03.theorem_v()[1])}}: one, to the rounding of the square root. The result is independent of R and of g: v²/R = 2g(R/2)/R = g. A stone whirled in a vertical circle on a string 1 m long at 3.13 m/s is at the edge of keeping the string taut at the top, where the pull alone supplies the turning ({{ref:fig:theorem-v}}).
