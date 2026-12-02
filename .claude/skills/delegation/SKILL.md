@@ -44,7 +44,10 @@ The rules:
    every commit; one report; a fresh agent for each sprint, with at most one continuation.
 4. At merge, use the thing first: run a program that uses the change, open and play the preset, look at a
    screenshot, read the text; then a sanity check (imports, the touched tests); the full gate runs behind it; `git grep` for conflict markers before
-   every merge commit; an Opus review before `main` for any change to a verdict, a datum or a proven range.
+   every merge commit; an Opus review before `main` for any change to a verdict, a datum or a proven range. A failing
+   test never blocks a merge or a push (the owner, 2026-12-02) when the logic behind the change is understood and
+   sound and the project's macro signs hold: imports, programs run, presets open and play, the views look right.
+   Fix those tests after, on main.
 5. A brief that touches data or evidence is checked against `docs/guides/data.md` before it is sent.
 6. Tests validate behaviour and are never the target (the owner, 2026-12-02: "optimising tests IS NOT YOUR JOB"). A
    failing test is triaged by the behaviour it shows: a defect is fixed in the code, a stale expectation is updated in

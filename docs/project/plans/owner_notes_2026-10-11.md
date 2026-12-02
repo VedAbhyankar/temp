@@ -840,3 +840,7 @@ Put by the coordinating session from `docs/notes/rigor/tier7_audit.md`, `tier8_a
      (the wheel, the `world` command, the sandbox app) and students in browsers (the block editor, the engine in
      Pyodide) first; the reproducible container comes later. Packaging comes at the end of the scope. The priority
      now: the language's rigour and coverage, and the project's plan across every tier.
+165. The owner, 2026-12-02: no failing test stops a merge or the push of a feature, so long as the coordinator is
+     confident in the logic and the implementation behind it and the project's macro signs are fine (it imports,
+     programs run, presets open and play, the views and texts look right). Failing tests are fixed afterwards, on
+     main; they are not blockers. The delegation skill's rule 4 carries it.
