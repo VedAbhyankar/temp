@@ -80,7 +80,9 @@ MARKS = ("index", "define", "experiment", "chronology")
 NUMBERS = BOOK / "numbers.json"
 NOTES = ROOT / "docs" / "notes" / "tier_notes"
 LESSON_NUMBERS = NOTES / "numbers.json"
-COMMAND = "python -m viz --preset {key}"
+WORLDS = ROOT / "worlds"
+WORLD_COMMAND = "python tools/world.py open {path}"  # a preset written as a world file (tools/README.md)
+COMMAND = "python -m viz --preset {key}"  # the preset by its key, written as a world file or not
 AID = re.compile(r"\bA(\d+)\.(\d+)\b")
 REF = re.compile(
     "\x01(ref|num):(fig|eq|sec|ex|prob|ch|part):(?:([0-9]+|[A-Z][A-Za-z]?)/)?([A-Za-z0-9_-]+)\x01"
@@ -227,6 +229,15 @@ class Plan:
 
 
 # --- figures, applets and assumption ids ----------------------------------------------------------
+
+
+def preset_command(key, tier):
+    """The line that opens the preset KEY in the sandbox: its world file, worlds/tierN/KEY.scene, opened by
+    tools/world.py where one is written, else the sandbox's --preset."""
+    world = WORLDS / f"tier{tier}" / f"{key}.scene"
+    if world.exists():
+        return WORLD_COMMAND.format(path=world.relative_to(ROOT).as_posix())
+    return COMMAND.format(key=key)
 
 
 def defined_applets(module):
@@ -510,8 +521,11 @@ class Document:
             f'<p class="preset-kicker">Preset · Tier {preset.tier}</p>'
             f'<p class="preset-name">{html.escape(preset.name)}</p>'
             f'<p class="preset-what">{html.escape(preset.description)}</p>'
-            f'<p class="preset-run"><code>{html.escape(COMMAND.format(key=key))}</code></p></aside>'
-        )
+            f'<p class="preset-run"><code>{html.escape(preset_command(key, preset.tier))}</code></p>'
+            + (f'<p class="preset-run preset-or">or <code>{html.escape(COMMAND.format(key=key))}</code></p>'
+               if preset_command(key, preset.tier) != COMMAND.format(key=key) else "")
+            + "</aside>"
+        )  # fmt: skip
 
     # --- notes: citations and the notes an author writes, one series per document
 
@@ -717,9 +731,9 @@ class Document:
             from simulation import presets
 
             key = url[len("preset:") :]
-            presets.find_preset(key)  # KeyError for a preset that does not exist
+            preset = presets.find_preset(key)  # KeyError for a preset that does not exist
             self.pending.append(key)
-            command = html.escape(COMMAND.format(key=key))
+            command = html.escape(preset_command(key, preset.tier))
             return f'<a class="preset" href="#preset-{key}" title="{command}">{words}</a>'
         written = re.fullmatch(r"([a-z0-9-]+)\.md(#.*)?", url)
         if written and (SRC / f"{written.group(1)}.md").exists():
