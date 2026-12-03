@@ -1315,20 +1315,17 @@ def render_document(entry, rows, apparatus):
     return document, made
 
 
-_WORKER = {}
+def document_state(document):
+    """A rendered Document's attributes, less its Python session, its assumption rows and the
+    apparatus: plain lists, dicts, sets and strings, which pickle under any module name."""
+    return {name: value for name, value in vars(document).items() if name not in ("python", "rows", "apparatus")}
 
 
-def _start_worker():
-    _WORKER.update(plan=Plan(), rows=assumption_rows(), apparatus=Apparatus())
-
-
-def _render_in_worker(key):
-    """render_document in a worker process: the Document comes back without its session, its
-    assumption rows and the apparatus, which the parent holds and puts back."""
-    entry = next(entry for entry in _WORKER["plan"].written() if entry.key == key)
-    document, made = render_document(entry, _WORKER["rows"], _WORKER["apparatus"])
-    document.python = document.rows = document.apparatus = None
-    return document, made
+def document_from_state(state, rows, apparatus):
+    """The Document document_state took apart, with this build's rows and apparatus put back."""
+    document = Document.__new__(Document)
+    vars(document).update(state, python=None, rows=rows, apparatus=apparatus)
+    return document
 
 
 CACHE = ROOT / ".cache" / "book"
@@ -1368,34 +1365,37 @@ def _rendered(plan, rows, apparatus, jobs, cache=False, budget=None):
     def saved(entry):
         return CACHE / f"{stamp}-{entry.key}.pickle"
 
-    def keep(key, result):
-        document, made = result
-        done[key] = result
+    def keep(key, state, made):
+        done[key] = (document_from_state(state, rows, apparatus), made)
         if cache:
             CACHE.mkdir(parents=True, exist_ok=True)
-            kept = (document.python, document.rows, document.apparatus)
-            document.python = document.rows = document.apparatus = None
-            saved(next(e for e in entries if e.key == key)).write_bytes(pickle.dumps((document, made)))
-            document.python, document.rows, document.apparatus = kept
+            saved(next(e for e in entries if e.key == key)).write_bytes(pickle.dumps((state, made)))
 
     if cache:
+        for old in CACHE.glob("*.pickle"):  # documents rendered from other inputs are of no more use
+            if not old.name.startswith(f"{stamp}-"):
+                old.unlink()
         for entry in entries:
             if saved(entry).exists():
-                done[entry.key] = pickle.loads(saved(entry).read_bytes())
+                state, made = pickle.loads(saved(entry).read_bytes())
+                done[entry.key] = (document_from_state(state, rows, apparatus), made)
     left = sorted((e for e in entries if e.key not in done), key=lambda entry: -entry.source.stat().st_size)
     if jobs <= 1 or len(left) <= 1:
         for entry in left:
-            keep(entry.key, render_document(entry, rows, apparatus))
+            document, made = render_document(entry, rows, apparatus)
+            keep(entry.key, document_state(document), made)
     else:
         import multiprocessing
         from concurrent.futures import ProcessPoolExecutor, as_completed
 
+        import book_worker  # by its name, so that the worker processes find it however this module was loaded
+
         context = multiprocessing.get_context("spawn")
-        pool = ProcessPoolExecutor(jobs, mp_context=context, initializer=_start_worker)
-        futures = {pool.submit(_render_in_worker, entry.key): entry.key for entry in left}
+        pool = ProcessPoolExecutor(jobs, mp_context=context, initializer=book_worker.start)
+        futures = {pool.submit(book_worker.render, entry.key): entry.key for entry in left}
         try:
             for future in as_completed(futures, timeout=budget):
-                keep(futures[future], future.result())
+                keep(futures[future], *future.result())
         except TimeoutError:
             for process in list(pool._processes.values()):  # the workers stopped with the build
                 process.terminate()
@@ -1405,8 +1405,6 @@ def _rendered(plan, rows, apparatus, jobs, cache=False, budget=None):
                 + (", saved; run again to go on" if cache else "")
             ) from None
         pool.shutdown(wait=True)
-    for document, _ in done.values():
-        document.rows, document.apparatus = rows, apparatus
     return {entry.key: done[entry.key] for entry in entries}
 
 
