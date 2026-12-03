@@ -16,6 +16,7 @@ Each example is checked as a whole program: the header `language 1` and `scene "
 - [`accelerate`](#accelerate)
 - [`clock`](#clock)
 - [`body`](#body)
+- [`rest`](#rest)
 - [`metric`](#metric)
 - [`path`](#path)
 - [`force`](#force)
@@ -380,6 +381,8 @@ Scene calls:
 - `Scene.add_rigid_body(name=name, x=x, v=v, mass=mass, orientation=angle, omega=omega)`, its object built by `physics.rotation.shapes.Box(width=box_width, height=box_height)`, made when `shape` is given, made where shape is box.
 - `Scene.add_rigid_body(name=name, x=x, v=v, mass=mass, orientation=angle, omega=omega)`, its object built by `physics.rotation.shapes.Dumbbell(length=dumbbell_length)`, made when `shape` is given, made where shape is dumbbell.
 - `Scene.add_rigid_body(name=name, x=x, v=v, mass=mass, orientation=angle, omega=omega)`, its object built by `physics.rotation.shapes.Ring(radius=ring_radius)`, made when `shape` is given, made where shape is ring.
+- `Scene.add_rigid_body(name=name, x=x, v=v, mass=mass, orientation=angle, omega=omega)`, its object built by `physics.rotation.shapes.Ball(radius=ball_radius)`, made when `shape` is given, made where shape is ball.
+- `Scene.add_rigid_body(name=name, x=x, v=v, mass=mass, orientation=angle, omega=omega)`, its object built by `physics.rotation.shapes.LumpedRod(length=rod_length, count=rod_count)`, made when `shape` is given, made where shape is lumped_rod.
 
 The explainer says: "A body named {name}.".
 
@@ -411,6 +414,8 @@ shape disc <disc_radius>
 shape box <box_width> by <box_height>
 shape dumbbell <dumbbell_length>
 shape ring <ring_radius>
+shape ball <ball_radius>
+shape lumped_rod <rod_length> with <rod_count>
 ```
 
 Phase 3, at most once. The row needs tier 6, and the assumption A6.2 introduces it (version 1).
@@ -424,6 +429,9 @@ Slots:
 | box_height | box | quantity m | L | yes | none | none | A6.2 | 6 |
 | dumbbell_length | dumbbell | quantity m | L | yes | none | none | A6.2 | 6 |
 | ring_radius | ring | quantity m | L | yes | none | none | A6.2 | 6 |
+| ball_radius | ball | quantity m | L | yes | none | none | A6.2 | 6 |
+| rod_length | lumped_rod | quantity m | L | yes | none | none | A6.22 | 6 |
+| rod_count | lumped_rod | count | dimensionless | yes | none | none | A6.22 | 6 |
 
 The explainer says: "its shape spreads its mass evenly over its outline (A6.2)".
 
@@ -555,6 +563,47 @@ Scene calls:
 The explainer says: "{owner} is slowed by a drag of {damping}".
 
 The example of `body` above sets this property.
+
+
+## `rest`
+
+Syntax:
+
+```
+rest <body> from <watch>
+```
+
+Phase 5, any number of times. The row needs tier 0, and the assumption A0.50 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| body | ref body | none | yes | none | none | A0.50 | 0 |
+| watch | ref watch | none | yes | none | none | A0.50 | 0 |
+
+Scene calls:
+
+- `Scene.rest_when(object_id=body, watch=watch)`.
+
+The explainer says: "{body} comes to rest from the moment {watch} fires, and the other bodies run on".
+
+Example, the construct's own example:
+
+```scene
+body Ball
+  x (0.0 m, 1.0 m)
+  v (1.0 m/s, 0.0 m/s)
+  a (0.0 m/s^2, -9.8 m/s^2)
+
+watch w1: Ball.y reaches 0.0 m
+
+rest Ball from w1
+
+stop when w1
+```
+
+This example does not check: E308, E603.
 
 
 ## `metric`
@@ -1170,6 +1219,7 @@ Syntax:
 
 ```
 restitution between <first> and <second> with <e>
+restitution law
 restitution <e>
 ```
 
@@ -1182,11 +1232,17 @@ Slots:
 | first | ref body | none | yes | none | none | A4.6 | 4 |
 | second | ref body | none | yes | none | none | A4.6 | 4 |
 | e | quantity 1 | dimensionless | yes | none | none | A7.6 | 4 |
+| coefficient | quantity 1 | dimensionless | no | none | none | A7.23 | 7 |
+| exponent | quantity 1 | dimensionless | no | none | none | A7.23 | 7 |
+| unit | quantity m/s | L T^-1 | no | none | none | A7.23 | 7 |
+| lowest | quantity m/s | L T^-1 | no | none | none | A7.23 | 7 |
+| highest | quantity m/s | L T^-1 | no | none | none | A7.23 | 7 |
 
 Scene calls:
 
 - `Scene.set_pair_restitution(first_id=first, second_id=second, e=e)`, made when `first` is given.
-- `Scene.set_restitution(e=e)`, made unless `first` is given.
+- `Scene.set_restitution(e=e)`, made unless any of first, coefficient is given.
+- `Scene.set_restitution()`, its object built by `physics.collision.restitution.SpeedLaw(coefficient=coefficient, exponent=exponent, unit=unit, lowest=lowest, highest=highest)`, made when `coefficient` is given.
 
 The explainer says: "the restitution is {e}".
 
@@ -1357,8 +1413,8 @@ The checker holds no error in it. The explainer reads it as:
 Syntax:
 
 ```
+spring <name> between <first> and anchor to <point>
 spring <name> between <first> and <second>
-spring <name> between <first> and anchor at <point>
 ```
 
 Phase 3, any number of times. The row needs tier 9, and the assumption A9.1 introduces it (version 1).
@@ -1395,7 +1451,7 @@ spring Leash between Dog and Post
 
 body Weight
   x (0.0, -1.0) m
-spring Rope between Weight and anchor at (0.0, 5.0) m
+spring Rope between Weight and anchor to (0.0, 5.0) m
   stiffness 4.0 N/m
 ```
 
@@ -1635,7 +1691,7 @@ Slots:
 
 | Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
 |---|---|---|---|---|---|---|---|
-| name | text | none | yes | none | none | A6.4 | 6 |
+| name | name torque per body | none | yes | none | none | A6.4 | 6 |
 | body | ref body | none | yes | none | none | A6.4 | 6 |
 | torque | quantity N m | M L^2 T^-2 | yes | none | none | A6.4 | 6 |
 
@@ -1684,11 +1740,41 @@ Slots:
 | moments | vector kg m^2 | M L^2 | no | none | none | A6.15 | 6 |
 | omega | vector rad/s | T^-1 angle | yes | none | none | A6.15 | 6 |
 | sub_step | quantity s | T | yes | none | none | A6.18 | 6 |
-| orientation | quantity rad | angle | no | zero | orientation zero, the Scene's default (A6.1). | A6.1 | 6 |
+| semi_axes | vector m | L | no | none | none | A6.16 | 6 |
+| tilt_axis | word: x_axis \| y_axis \| z_axis | none | no | none | none | A6.17 | 6 |
+| tilt | quantity rad | angle | no | none | none | A6.17 | 6 |
+| watch | word: flip \| tumble \| swing \| pole | none | no | none | none | A6.19 | 6 |
+| first_name | word: earth \| moon \| sun | none | no | none | none | A6.21 | 6 |
+| first_gm | quantity m^3/s^2 | L^3 T^-2 | no | none | none | A6.21 | 6 |
+| first_radius | quantity m | L | no | none | none | A6.21 | 6 |
+| first_rate | quantity rad/s | T^-1 angle | no | none | none | A6.21 | 6 |
+| second_name | word: earth \| moon \| sun | none | no | none | none | A6.21 | 6 |
+| second_gm | quantity m^3/s^2 | L^3 T^-2 | no | none | none | A6.21 | 6 |
+| second_radius | quantity m | L | no | none | none | A6.21 | 6 |
+| second_rate | quantity rad/s | T^-1 angle | no | none | none | A6.21 | 6 |
+
+Words, each with the tier that needs it:
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| tilt_axis | x_axis | 6 | A6.17 |
+| tilt_axis | y_axis | 6 | A6.17 |
+| tilt_axis | z_axis | 6 | A6.17 |
+| watch | flip | 6 | A6.19 |
+| watch | tumble | 6 | A6.19 |
+| watch | swing | 6 | A6.19 |
+| watch | pole | 6 | A6.19 |
+| first_name | earth | 6 | A6.21 |
+| first_name | moon | 6 | A6.21 |
+| first_name | sun | 6 | A6.21 |
+| second_name | earth | 6 | A6.21 |
+| second_name | moon | 6 | A6.21 |
+| second_name | sun | 6 | A6.21 |
 
 Scene calls:
 
-- `Scene.add_body_in_space(name=name, mass=mass, moments=moments, omega=omega, sub_step=sub_step, orientation=orientation)`.
+- `Scene.add_body_in_space(name=name, mass=mass, omega=omega, sub_step=sub_step, watch=watch)`, its object built by `simulation.language.engine_values.components(vector=moments)`, made when `moments` is given.
+- `Scene.add_body_in_space(name=name, mass=mass, moments=none, omega=omega, sub_step=sub_step, watch=watch)`, made unless `moments` is given.
 
 The explainer says: "the body {name} turns in space, its centre fixed, with the principal moments {moments}".
 
@@ -1705,7 +1791,7 @@ body_in_space Racket
 The checker holds no error in it. The explainer reads it as:
 
 - The scene is called "Example".
-- The body Racket turns in space, its centre fixed, with the principal moments (1.0e-3, 2.0e-3, 2.5e-3) kg m^2.
+- Body_in_space is stated, with no sentence in its row.
 - Mass is stated, with no sentence in its row.
 - Moments is stated, with no sentence in its row.
 - Omega is stated, with no sentence in its row.
@@ -1733,7 +1819,8 @@ Slots:
 
 Scene calls:
 
-- `Scene.add_static_body(name=name, x=x, shape=shape, orientation=angle)`.
+- `Scene.add_static_body(name=name, x=x, orientation=angle)`, its object built by `physics.rotation.shapes.Disc(radius=disc_radius)`, made when `shape` is given, made where shape is disc.
+- `Scene.add_static_body(name=name, x=x, orientation=angle)`, its object built by `physics.rotation.shapes.Box(width=box_width, height=box_height)`, made when `shape` is given, made where shape is box.
 
 The explainer says: "a static body named {name}, a floor or a wall that never moves".
 
@@ -1745,7 +1832,39 @@ static Floor
   x (0.0, -0.5) m
 ```
 
-This example waits on a later sprint: E222, the shape property, which sprint K8 adds to tier06.toml.
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- A static body named Floor, a floor or a wall that never moves.
+- Its shape is the outline a contact meets (A7.1).
+- Floor stands at (0.0, -0.5) m.
+- The run stops at 1 s.
+
+
+## `static shape`
+
+A property of `static`, written in its block.
+
+Syntax:
+
+```
+shape disc <disc_radius>
+shape box <box_width> by <box_height>
+```
+
+Phase 3, at most once. The row needs tier 7, and the assumption A7.1 introduces it (version 1).
+
+Slots:
+
+| Slot | Applies to | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|---|
+| disc_radius | disc | quantity m | L | yes | none | none | A7.1 | 7 |
+| box_width | box | quantity m | L | yes | none | none | A7.1 | 7 |
+| box_height | box | quantity m | L | yes | none | none | A7.1 | 7 |
+
+The explainer says: "its shape is the outline a contact meets (A7.1)".
+
+The example of `static` above sets this property.
 
 
 ## `friction`
