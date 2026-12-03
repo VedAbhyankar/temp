@@ -1,0 +1,25 @@
+language 1
+scene "A collision in space"
+  description "A thrown ball strikes a floating ball of equal mass off centre in three dimensions: the floating ball leaves along the line of centres at 3 m/s, and the two leave at right angles."
+  follow "Floating ball"
+  view solid
+  strobe 0.025 s
+
+tier 4
+
+axes 3
+step 1e-05 s
+collisions elastic
+
+body "Thrown ball"
+  x (0.0 m, 0.0 m, 0.0 m)
+  v (4.5 m/s, 0.0 m/s, 0.0 m/s)
+  mass 0.5 kg
+  radius 0.06 m
+body "Floating ball"
+  x (0.215 m, 0.04 m, 0.08 m)
+  v (0.0 m/s, 0.0 m/s, 0.0 m/s)
+  mass 0.5 kg
+  radius 0.06 m
+
+stop at 0.15 s

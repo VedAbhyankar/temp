@@ -1,0 +1,30 @@
+language 1
+scene "Gliders pushed apart from rest"
+  description "1 kg and 2 kg gliders at rest are pushed apart by 60 N for 0.1 s: they leave at −6 m/s and 3 m/s, and the total momentum stays zero."
+  follow "Light glider"
+  view plane
+  strobe 0.05 s
+
+tier 4
+
+axes 2
+step 0.0001 s
+collisions elastic
+
+body "Light glider"
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 1.0 kg
+  radius 0.05 m
+body "Heavy glider"
+  x (0.1 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 2.0 kg
+  radius 0.05 m
+
+pair push between "Heavy glider" and "Light glider" = (60.0 N, 0.0 N) to 0.1 s
+
+watch w1: "Light glider".v.x reaches -3.0 m/s
+watch w2: "Heavy glider".v.x reaches 1.5 m/s
+
+stop at 0.5 s

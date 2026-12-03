@@ -175,6 +175,10 @@ def _text(row, slot, value, names):
     """A slot's value as the program writes it, by the slot's type in the table."""
     spec = row.slots.get(slot, {})
     kind = str(spec.get("type", ""))
+    if value is None and kind.startswith("word"):  # the Scene's None is the word whose engine name is "none" (collisions)
+        for word, info in spec.get("words", {}).items():
+            if info.get("engine") == "none":
+                return word
     if value is None:
         raise Unwritten(f"{row.word}: the slot {slot} has no value")
     if kind.startswith("ref"):
@@ -196,19 +200,32 @@ def _text(row, slot, value, names):
         return value
     if hasattr(value, "components"):
         return _vector(value)
+    if row.word == "thrust_turning":  # the Scene takes the angle and its rate as bare numbers; the language writes radians
+        text = _quantity(value)
+        return text + " rad" if slot == "angle" else text.replace(" 1/s", " rad/s")
     return _quantity(value)
 
 
+def _chosen(row, own):
+    """The form of the row the call's values fill: the first whose holes outside an optional part all hold a value
+    (a spring between two bodies, or between a body and an anchor)."""
+    for text in row.forms:
+        required = OPTIONAL.sub("", text)
+        if all(own.get(hole) is not None for hole in HOLE.findall(required)):
+            return text
+    return row.forms[0]
+
+
 def _form(row, own, names):
-    """The row's first form with its holes filled: an optional part `[ ... ]` stays when all its holes hold values."""
-    text = row.forms[0]
+    """The row's form with its holes filled: an optional part `[ ... ]` stays when all its holes hold values."""
+    text = _chosen(row, own)
     while (match := OPTIONAL.search(text)) is not None:
         inner = _fill(match.group(1), row, own, names)
         before, after = text[: match.start()].rstrip(), text[match.end():]
         text = before + (" " + inner.strip() if inner is not None else "") + after
     filled = _fill(text, row, own, names)
     if filled is None:
-        raise Unwritten(f"{row.word}: a hole of {row.forms[0]!r} has no value")
+        raise Unwritten(f"{row.word}: a hole of {_chosen(row, own)!r} has no value")
     return filled
 
 
@@ -234,14 +251,17 @@ def _short(value):
 
 def _body_lines(row, own, names, form_text):
     """The statement's lines: the form, then one property a line for each slot the form does not hold."""
-    holes = set(HOLE.findall(row.forms[0]))
+    holes = set(HOLE.findall(_chosen(row, own)))
     lines = [form_text]
     for slot, value in own.items():
         if slot in holes or value is None or slot in (OWNER_KEY, PROPS_KEY):
             continue
+        if value is False and not row.slots.get(slot, {}).get("required", True):  # an optional switch left off is no line
+            continue
         lines.append(f"  {slot} {_text(row, slot, value, names)}")
     for property_row, property_own in own.get(PROPS_KEY, ()):  # the properties set on the body after it was made
-        lines.append("  " + _form(property_row, property_own, names))
+        nested = _body_lines(property_row, property_own, names, _form(property_row, property_own, names))
+        lines.extend("  " + line for line in nested)  # a stage's own quantities are lines of its block
     return lines
 
 
@@ -372,8 +392,12 @@ def _program(preset, scene, calls):
             continue
         line = statements.line(method, full, result)
         if line is not None:
+            if line.startswith("stop "):  # the Scene keeps the last stop made (a helper's stop is replaced by the preset's)
+                body[:] = [item for item in body if not (isinstance(item, str) and item.startswith("stop "))]
             body.extend([line, ""])
             continue
+        if method == "set_collisions" and full.get("kind") is None:  # the Scene's None is the word `none`; the call is an edit
+            full = {**full, "kind": "none"}
         made = _match(method, full)
         if made is None:
             missing.append(method)
@@ -384,8 +408,14 @@ def _program(preset, scene, calls):
         row, template, own = made
         if _ends_earlier(row, template, own, entries):
             continue
+        if row.word == "planet" and own.get("planet") is None:  # set_oblateness: a line of the planet's block set earlier
+            earlier = [entry for entry in entries if entry[0] is row]
+            if earlier:
+                earlier[-1][1].update({slot: value for slot, value in own.items() if value is not None})
+                continue
         if row.owner is not None:  # a property of a body (set_charge, set_drag): a line of the body's block (I6)
-            holder = names.get(own.pop(OWNER_KEY, None))
+            holder = names.get(own.pop(OWNER_KEY, None) or own.pop("name", None))  # a stage or a turning names its rocket by its `name` slot
+            own.pop("name", None)
             owned = [e for e in entries if e[0].word == row.owner and e[1].get("name") == holder]
             if not owned:
                 missing.append(method)
@@ -458,6 +488,13 @@ def migrate_preset(preset, target):
         return "waiting", canonical, f"{len(missing)} calls with no row", missing
     checked = pipeline.check(canonical, file=str(target))
     found = sorted({error.code for error in checked.errors})
+    if found == ["E502"]:  # note 168: a program states the tier its rows need (the preset's tier follows the program)
+        needed = {m.group(1) for error in checked.errors if (m := re.search(r"needs Tier (\w+)", error.message))}
+        if len(needed) == 1:
+            restated = re.sub(r"^tier \w+$", f"tier {needed.pop()}", canonical, count=1, flags=re.M)
+            checked = pipeline.check(restated, file=str(target))
+            found = sorted({error.code for error in checked.errors})
+            canonical = restated if not found or found == ["E604"] else canonical
     if not found:
         return "migrated", canonical, "", []
     if found == ["E604"]:

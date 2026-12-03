@@ -1,49 +1,48 @@
 language 1
 scene "Newton's pendulum collisions"
-axes 2
-# the preset is labelled Tier 4; its calls need Tier 7
+  description "Newton's three worked cases from the Principia, equal balls meeting with 9 and 0, 12 and -6, 14 and 5 parts of motion: they leave with 2 and 7, -2 and 8, 5 and 14, the changes equal and opposite, as his pendulums showed without an error of 3 inches."
+  follow "B, case 1"
+  view plane
+
 tier 7
+
+axes 2
 step 0.0002 s
 collisions contact
 
 body "A, case 1"
+  x (-0.3 m, 1.0 m)
+  v (0.9 m/s, 0.0 m/s)
   mass 1.0 kg
   shape disc 0.1 m
-  x (-0.3, 1.0) m
-  v (0.9, 0.0) m/s
-
 body "B, case 1"
+  x (0.3 m, 1.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
   shape disc 0.1 m
-  x (0.3, 1.0) m
-  v (0.0, 0.0) m/s
-
-# not yet: set_pair_restitution('obj1', 'obj2')
 body "A, case 2"
+  x (-0.3 m, 0.0 m)
+  v (1.2 m/s, 0.0 m/s)
   mass 1.0 kg
   shape disc 0.1 m
-  x (-0.3, 0.0) m
-  v (1.2, 0.0) m/s
-
 body "B, case 2"
+  x (0.3 m, 0.0 m)
+  v (-0.6 m/s, 0.0 m/s)
   mass 1.0 kg
   shape disc 0.1 m
-  x (0.3, 0.0) m
-  v (-0.6, 0.0) m/s
-
-# not yet: set_pair_restitution('obj3', 'obj4')
 body "A, case 3"
+  x (-0.3 m, -1.0 m)
+  v (1.4 m/s, 0.0 m/s)
   mass 1.0 kg
   shape disc 0.1 m
-  x (-0.3, -1.0) m
-  v (1.4, 0.0) m/s
-
 body "B, case 3"
+  x (0.3 m, -1.0 m)
+  v (0.5 m/s, 0.0 m/s)
   mass 1.0 kg
   shape disc 0.1 m
-  x (0.3, -1.0) m
-  v (0.5, 0.0) m/s
 
-# not yet: set_pair_restitution('obj5', 'obj6')
+restitution between "A, case 1" and "B, case 1" with 5 / 9
+restitution between "A, case 2" and "B, case 2" with 5 / 9
+restitution between "A, case 3" and "B, case 3" with 1
+
 stop at 0.6 s
-

@@ -1,21 +1,25 @@
 language 1
 scene "Glancing pucks of unequal mass"
-axes 2
+  description "A 0.3 kg puck at 5 m/s strikes a 0.1 kg puck off centre: the light puck leaves along the line of centres at 6 m/s and the heavy one swerves; the angle between them is less than a right angle."
+  follow "Light puck"
+  view plane
+  strobe 0.025 s
+
 tier 4
+
+axes 2
 step 1e-05 s
 collisions elastic
 
 body "Heavy puck"
+  x (0.0 m, 0.0 m)
+  v (5.0 m/s, 0.0 m/s)
   mass 0.3 kg
   radius 0.05 m
-  x (0.0, 0.0) m
-  v (5.0, 0.0) m/s
-
 body "Light puck"
+  x (0.33 m, 0.06 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 0.1 kg
   radius 0.05 m
-  x (0.33, 0.06) m
-  v (0.0, 0.0) m/s
 
 stop at 0.15 s
-

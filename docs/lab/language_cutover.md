@@ -256,3 +256,26 @@ line once the rows of Tiers 2 to 9 stood: before, six programs held `# not yet:`
 - The migration writes a body's property rows (`set_charge`, `set_drag`) as lines of the body's block, and a force set at
   once with an end as `force NAME on BODY = V to E`, with no `from 0 s` (the form of Tier 2's fix).
 
+
+## Tier 4
+
+Tier 4 has 33 presets, all built from `worlds/tier4/KEY.scene` with no build function, and `CUT_OVER = ("0", "1", "2", "3", "4")`.
+`tools/language_parity.py --tier 4` ran on the Python presets of the commit before the deletions against the programs as they
+stand: 24 equal, 8 equal (order) (CRADLE_TWO_IN_TWO_OUT, MOMENTUM_FROM_NOWHERE, NEGATIVE_MASS_COLLISION,
+DESCARTES_RULES_OF_IMPACT and the four rockets, where the lowering makes every rocket, then every stage), and
+NEWTONS_PENDULUM_COLLISIONS "equal run, calls differ" (the rigid bodies' `omega`: the form passes 0 where the build passes None, a
+spin of zero both ways). Every run, readings and evidence, equals its preset's, and the fields of each preset (name,
+description, focus, view, strobe, steps, shows, no_evidence, stacked, saved, evidence, explainer) are equal before and after.
+Three of the four rocket programs and GODDARD_1926 first failed at the run (E801), a defect of the lowering: the rocket's `name` slot
+was replaced by its stage's `name` slot, a reference (`lower._construct`: a property's slot no longer replaces the owner's own).
+
+- Tiers stated by the programs (note 168): THE_EARTH_RECOILS states `tier 5` (velocity Verlet and gravitation), so its preset is Tier 5's;
+  NEWTONS_PENDULUM_COLLISIONS states `tier 7` (contact, the disc shapes, the pair restitution).
+- The language gained: the pair restitution reads `restitution between A and B with E` (the form held two values in a row,
+  `"B, case 1" 0.55`, E216; `at` reads as a moment); the migration writes a stage and a thrust turning as lines of the rocket's block
+  (`rad` and `rad/s` for the turning), `collisions none` for the call `set_collisions(None)`, and a tier a row needs where the preset's
+  own is lower; the program keeps the last of two stops.
+- Evidence kept as Python functions, found by the key (`simulation/presets/evidence_kept.py`): STOP_SHOT, GLIDERS_EXCHANGE and GLIDERS_STICK
+  (`tier4._collision_evidence`), HUYGENS_AND_WREN, ROBINS_PENDULUM, NEWTONS_PENDULUM_COLLISIONS and GODDARD_1926. The other 26 have no evidence
+  and no reason for lacking it (`LACKING`).
+- By hand: NEWTONS_PENDULUM_COLLISIONS (the migration does not read a rigid body's shape object yet) and THE_EARTH_RECOILS's tier.

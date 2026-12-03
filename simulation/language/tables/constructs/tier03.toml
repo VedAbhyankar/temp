@@ -39,7 +39,7 @@ example = "gravity (0.0, -9.8) m/s^2"
 [[construct]]
 word = "switch"
 forms = ["switch <field> <state> [ from <time> ]"]
-slots.field = { type = "word: planet | uniform_field", required = true, assumption = "A5.15", words = { planet = { tier = "3", assumption = "A5.15", engine = "planet" }, uniform_field = { tier = "3", assumption = "A5.15", engine = "uniform field" } } }
+slots.field = { type = "word: planet | uniform_field | gravitation", required = true, assumption = "A5.15", words = { planet = { tier = "3", assumption = "A5.15", engine = "planet" }, uniform_field = { tier = "3", assumption = "A5.15", engine = "uniform field" }, gravitation = { tier = "5", assumption = "A5.1", engine = "gravitation" } } }
 slots.state = { type = "switch", required = true, assumption = "A5.15" }
 slots.time = { type = "quantity s", required = false }
 phase = 5
@@ -59,7 +59,7 @@ example = "switch planet off from 3.0 s"
 word = "unregister"
 forms = ["unregister <body> from <field>"]
 slots.body = { type = "ref body", required = true }
-slots.field = { type = "word: planet | uniform_field", required = true, assumption = "A5.15", words = { planet = { tier = "3", assumption = "A5.15", engine = "planet" }, uniform_field = { tier = "3", assumption = "A5.15", engine = "uniform field" } } }
+slots.field = { type = "word: planet | uniform_field | gravitation", required = true, assumption = "A5.15", words = { planet = { tier = "3", assumption = "A5.15", engine = "planet" }, uniform_field = { tier = "3", assumption = "A5.15", engine = "uniform field" }, gravitation = { tier = "5", assumption = "A5.1", engine = "gravitation" } } }
 phase = 4
 once = false
 tier = "3"

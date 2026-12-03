@@ -1,23 +1,28 @@
 language 1
 scene "The stop shot"
-axes 2
+  description "A 0.17 kg billiard ball at 2 m/s strikes an identical ball at rest head on: it stops dead, and the other leaves at 2 m/s, momentum and kinetic energy both kept."
+  follow "Cue ball"
+  view plane
+  strobe 0.05 s
+
 tier 4
+
+axes 2
 step 0.0001 s
 collisions elastic
 
 body "Cue ball"
+  x (0.0 m, 0.0 m)
+  v (2.0 m/s, 0.0 m/s)
   mass 0.17 kg
   radius 0.0285 m
-  x (0.0, 0.0) m
-  v (2.0, 0.0) m/s
-
 body "Object ball"
+  x (0.5 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 0.17 kg
   radius 0.0285 m
-  x (0.5, 0.0) m
-  v (0.0, 0.0) m/s
 
 watch w1: "Cue ball" meets "Object ball" on x
 watch w2: "Object ball".x reaches 1.0 m
-stop at 0.5 s
 
+stop at 0.5 s

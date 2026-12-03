@@ -1,0 +1,26 @@
+language 1
+scene "The Earth rises to meet a falling ball"
+  description "A 1 kg ball falls 10 m to an Earth that is a body of the scene: in 1.43 s it gains 14 kg m/s downward and the Earth as much upward, at 2.3e-24 m/s; the pair keeps its momentum, which the same fall in a pull fixed in space does not."
+  follow Ball
+  view plane
+  strobe 0.25 s
+
+tier 5
+
+axes 2
+step 0.001 s
+integrator velocity_verlet
+gravitation on
+
+body Earth
+  x (0.0 m, -6371008.8 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 5.9722e+24 kg
+body Ball
+  x (0.0 m, 10.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 1.0 kg
+
+watch w1: Ball.y reaches 0.0 m
+
+stop when w1

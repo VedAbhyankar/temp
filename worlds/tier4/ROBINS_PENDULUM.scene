@@ -1,0 +1,24 @@
+language 1
+scene "Robins's ballistic pendulum"
+  description "A 30 g ball at 500.177 m/s, Robins's 1641 feet a second, buries itself in a 20 kg block: the pair moves off at 0.749141 m/s, 99.85% of the ball's energy lost, and the block's swing on a 2 m suspension, a chord of 0.338 m, gives back the ball's speed through momentum alone."
+  follow "Pendulum block"
+  view plane
+
+tier 4
+
+axes 2
+step 1e-05 s
+collisions stick
+
+body Ball
+  x (-0.206 m, 0.0 m)
+  v (500.1768 m/s (500.0243999999999 to 500.3292000000001), 0.0 m/s)
+  mass 0.03 kg
+  radius 0.006 m
+body "Pendulum block"
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 20.0 kg
+  radius 0.15 m
+
+stop at 0.001 s

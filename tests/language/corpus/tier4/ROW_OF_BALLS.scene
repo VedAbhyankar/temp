@@ -1,40 +1,42 @@
 language 1
 scene "Momentum handed down a row"
-axes 2
+  description "A ball at 1 m/s strikes the first of four at rest in a row: each collision hands the whole momentum on, and the last ball leaves at 1 m/s."
+  follow "Ball 5"
+  view plane
+  strobe 0.05 s
+
 tier 4
+
+axes 2
 step 0.0001 s
 collisions elastic
 
 body "Ball 1"
+  x (0.0 m, 0.0 m)
+  v (1.0 m/s, 0.0 m/s)
   mass 0.1 kg
   radius 0.0125 m
-  x (0.0, 0.0) m
-  v (1.0, 0.0) m/s
-
 body "Ball 2"
+  x (0.1 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 0.1 kg
   radius 0.0125 m
-  x (0.1, 0.0) m
-  v (0.0, 0.0) m/s
-
 body "Ball 3"
+  x (0.2 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 0.1 kg
   radius 0.0125 m
-  x (0.2, 0.0) m
-  v (0.0, 0.0) m/s
-
 body "Ball 4"
+  x (0.3 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 0.1 kg
   radius 0.0125 m
-  x (0.3, 0.0) m
-  v (0.0, 0.0) m/s
-
 body "Ball 5"
+  x (0.4 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 0.1 kg
   radius 0.0125 m
-  x (0.4, 0.0) m
-  v (0.0, 0.0) m/s
 
 watch w1: "Ball 5".x reaches 0.5 m
-stop at 0.5 s
 
+stop at 0.5 s

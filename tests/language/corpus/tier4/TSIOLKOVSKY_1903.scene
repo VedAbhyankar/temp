@@ -1,51 +1,54 @@
 language 1
 scene "Tsiolkovsky's rockets of 1903"
-axes 2
+  description "Four rockets of 1 kg with 1, 2, 5 and 10 kg of propellant, exhaust at 5 700 m/s as Tsiolkovsky reckoned for hydrogen and oxygen: each ends at 5 700 ln(1 + M1/M) m/s, his formula, the run's bracket holding it."
+  follow "M1/M = 1"
+  view plane
+  show velocity, forces
+
 tier 4
+
+axes 2
 step 0.0005 s
 
 rocket "M1/M = 1"
-  payload 1 kg
-  x (0.0, 0.0) m
-  v (0.0, 0.0) m/s
-  direction (1.0, 0.0)
   stage
     dry_mass 0.0 kg
-    propellant 1 kg
+    propellant 1.0 kg
     flow 0.5 kg/s
-    exhaust_speed 5700 m/s
-
+    exhaust_speed 5700.0 m/s
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  payload 1.0 kg
+  direction (1.0, 0.0)
 rocket "M1/M = 2"
-  payload 1 kg
-  x (0.0, -2.0) m
-  v (0.0, 0.0) m/s
-  direction (1.0, 0.0)
   stage
     dry_mass 0.0 kg
-    propellant 2 kg
+    propellant 2.0 kg
     flow 1.0 kg/s
-    exhaust_speed 5700 m/s
-
+    exhaust_speed 5700.0 m/s
+  x (0.0 m, -2.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  payload 1.0 kg
+  direction (1.0, 0.0)
 rocket "M1/M = 5"
-  payload 1 kg
-  x (0.0, -4.0) m
-  v (0.0, 0.0) m/s
-  direction (1.0, 0.0)
   stage
     dry_mass 0.0 kg
-    propellant 5 kg
+    propellant 5.0 kg
     flow 2.5 kg/s
-    exhaust_speed 5700 m/s
-
-rocket "M1/M = 10"
-  payload 1 kg
-  x (0.0, -6.0) m
-  v (0.0, 0.0) m/s
+    exhaust_speed 5700.0 m/s
+  x (0.0 m, -4.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  payload 1.0 kg
   direction (1.0, 0.0)
+rocket "M1/M = 10"
   stage
     dry_mass 0.0 kg
-    propellant 10 kg
+    propellant 10.0 kg
     flow 5.0 kg/s
-    exhaust_speed 5700 m/s
+    exhaust_speed 5700.0 m/s
+  x (0.0 m, -6.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  payload 1.0 kg
+  direction (1.0, 0.0)
 
 stop at 2.0 s

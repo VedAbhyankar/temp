@@ -32,6 +32,18 @@ Tier 3 keeps one, JOULES_PADDLE (`tier3_history._joule_evidence`: the bath's war
 `bath_warming` and `spring_heat`, which have no reading in the language). DROP_ENERGY and LEIBNIZ_LIVING_FORCE state theirs as
 lines against the datasets GALILEO and TIMED_FALLS.
 
+Tier 4 keeps seven: the collision presets STOP_SHOT, GLIDERS_EXCHANGE and GLIDERS_STICK (`tier4._collision_evidence`: the
+momentum kept and the restitution read from the run, beside Newton's ratios), HUYGENS_AND_WREN (`tier4._huygens_evidence`),
+ROBINS_PENDULUM (`evidence.third_law_evidence`), NEWTONS_PENDULUM_COLLISIONS (`tier4_thought.kept_in_newtons_collisions`:
+the changes of motion by Descartes's rules and the impulse) and GODDARD_1926 (`tier4_rockets._goddard_evidence`: the highest
+point of the run, a range read from the trace).
+
+Tier 5 keeps 28 (`KEPT_BY_NAME`, each a plain function of the scene in the module of its data): the Kepler, moon-test and
+Cavendish rows of the Newton presets, Kater's pendulum, the three predictions, the four of Neptune, the six of the Principia's
+third book (`tier5_newton`, `tier5_newton_2`), the two tide presets that read the run's tide, the three oblate presets and
+the two alternate universes (`evidence.changing_g`, `evidence.negative_mass_fall`); each reads the run's trace or a figure
+of the dataset the lines cannot name. The other 36 have no evidence and no reason for lacking it (`LACKING`).
+
 Presets of a tier cut over that state neither evidence nor a reason for lacking it (`LACKING`) leave the gap counted
 as lacking (Preset's docstring, decision 94); their programs hold no `evidence` and no `no_evidence` line.
 
@@ -54,7 +66,64 @@ LACKING = frozenset(
         "PUSH_APART", "ZERO_OF_POTENTIAL", "HEAVY_AND_LIGHT_ENERGY", "KICKS_IN_SPACE", "DRONE_CLIMB",
         "PULL_SWITCHED_ON_MID_FLIGHT", "WORK_SEEN_FROM_A_TRAIN", "CRASH_AS_A_FALL",
     }
-)  # the presets of Tiers 2 and 3 with no evidence and no reason for lacking it (the open gap)
+) | frozenset(
+    {
+        "PASSING_THROUGH", "BOWLING", "TENNIS_AND_BASKETBALL", "REAR_END", "TACKLE", "CROSSROADS", "CUT_SHOT",
+        "GLANCING_PUCKS", "COLLISION_IN_SPACE", "ROW_OF_BALLS", "AIR_TABLE", "SLED_PUSH", "PUCK_STRUCK_SIDEWAYS",
+        "GLIDERS_PUSHED_APART", "THROWN_AT_EACH_OTHER", "THE_EARTH_RECOILS", "CRADLE_TWO_IN_TWO_OUT",
+        "STACKED_BALL_DROP", "ASTRONAUT_THROWS_A_WRENCH", "MUNCHHAUSEN", "TSIOLKOVSKY_1903", "TWO_STAGES",
+        "GRAVITY_LOSS", "MOMENTUM_FROM_NOWHERE", "NEGATIVE_MASS_COLLISION", "DESCARTES_RULES_OF_IMPACT",
+    }
+) | frozenset(
+    {
+    "VERLET_ENERGY_KEPT", "SYMPLECTIC_FALL", "SATELLITE_VERLET", "ORBIT_IN_COMPONENTS", "SATELLITE_SYMPLECTIC",
+    "SATELLITE_EULER", "ESCAPE_SPEED", "BINARY_STARS", "EARTH_AND_MOON", "FIGURE_EIGHT", "ORBIT_RAISING_BURN",
+    "EUCLIDEAN_ORBIT", "TAXICAB_ORBIT_BY_POTENTIAL", "TAXICAB_ORBIT_BY_FORCE", "FIELD_WITH_MEMBERS",
+    "FIELD_TURNED_OFF", "NEWTONS_CANNON", "TROJAN_ASTEROID", "GRAVITATIONAL_SLINGSHOT", "MOON_AROUND_THE_SUN",
+    "TIDAL_FIELD_ROUND_THE_EARTH", "TIDES_IN_AN_INVERSE_CUBE_UNIVERSE", "TIDES_WITH_THE_MOON_AT_HALF_THE_DISTANCE",
+    "PARKING_ORBIT_NODE_DRIFT", "PHASE_PATCH_EULER", "PHASE_PATCH_SYMPLECTIC_EULER", "PHASE_PATCH_LEAPFROG",
+    "PHASE_PATCH_RK4", "PHASE_PATCH_STIFFENING_SPRING", "FLYBY_CANNOT_CAPTURE", "THREE_BODY_CAPTURE",
+    "CAPTURE_BY_DRAG", "INVERSE_CUBE_SPIRAL", "FOUR_AXES_ORBITS", "MANHATTAN_SPEEDS", "FORWARD_DRIVE",
+    }
+)  # the presets of Tiers 2 to 5 with no evidence and no reason for lacking it (the open gap)
+
+KEPT_BY_NAME = {  # Tier 5: the key -> the module of simulation.presets and the function there (a function of the scene)
+    "MERCURY_ELLIPSE": ("tier5", "_kepler_evidence"),
+    "FALL_FROM_THE_MOONS_DISTANCE": ("tier5", "_moon_test_evidence"),
+    "BALLS_PULL_AS_THEY_FALL": ("tier5", "_cavendish_evidence"),
+    "UNIFORM_FIELD_FROM_NEWTON": ("tier5_surface", "_kater_evidence"),
+    "HALLEYS_COMET_RETURNS": ("tier5_predictions", "halley_evidence"),
+    "CAVENDISH_WEIGHS_THE_EARTH": ("tier5_predictions", "cavendish_evidence"),
+    "MERCURYS_PERIHELION": ("tier5_predictions", "mercury_evidence"),
+    "UNSEEN_PLANET_FOUND": ("tier5_neptune", "neptune_evidence"),
+    "LE_VERRIERS_PLANET": ("tier5_neptune", "le_verrier_evidence"),
+    "ADAMS_PLANET": ("tier5_neptune", "adams_evidence"),
+    "NEPTUNE_INVERSE_PROBLEM": ("tier5_neptune", "inverse_evidence"),
+    "MARS_ELLIPSE_AND_EQUANT": ("tier5_newton", "tycho_evidence"),
+    "KEPLER_THIRD_LAW": ("tier5_newton", "third_law_evidence"),
+    "THIRD_LAW_INVERSE_CUBE": ("tier5_newton", "third_law_evidence"),
+    "GALILEAN_MOONS": ("tier5_newton", "moons_evidence"),
+    "EARTH_FLATTENED": ("tier5_newton", "earth_shape_evidence"),
+    "ROEMER_LIGHT_TIME": ("tier5_newton", "roemer_evidence"),
+    "GALILEOS_MOONS_1610": ("tier5_newton_2", "_galileos_moons_evidence"),
+    "NEWTONS_MOON_TEST": ("tier5_newton_2", "_moon_test_evidence"),
+    "SCHIEHALLION": ("tier5_newton_2", "_schiehallion_evidence"),
+    "NEWTONS_MOUNTAIN": ("tier5_newton_2", "_mountain_evidence"),
+    "SPRING_AND_NEAP_TIDES": ("tier5_tides", "_spring_and_neap_evidence"),
+    "NEWTONS_SUN_TO_MOON": ("tier5_tides", "_newton_evidence"),
+    "SUN_SYNCHRONOUS_ORBIT": ("tier5_oblate", "_sun_synchronous_evidence"),
+    "LAUNCH_SITE_SPEED": ("tier5_oblate", "_launch_evidence"),
+    "EAGLES_DESCENT_ORBIT": ("tier5_oblate", "_eagle_evidence"),
+    "GROWING_G": ("evidence", "changing_g"),
+    "NEGATIVE_MASS_RUNAWAY": ("evidence", "negative_mass_fall"),
+}
+
+
+COLLIDING = {  # the two bodies of each collision preset whose momentum kept is read from the run (Tier 4)
+    "STOP_SHOT": ("Cue ball", "Object ball"),
+    "GLIDERS_EXCHANGE": ("Left glider", "Right glider"),
+    "GLIDERS_STICK": ("Heavy glider", "Light glider"),
+}
 
 
 def found_by(key):
@@ -118,6 +187,31 @@ def found_by(key):
         from simulation.presets.tier1_folio import _flight_evidence
 
         return _flight_evidence
+    if key in ("STOP_SHOT", "GLIDERS_EXCHANGE", "GLIDERS_STICK"):
+        from simulation.presets.tier4 import _collision_evidence
+
+        return _collision_evidence(*COLLIDING[key])
+    if key == "HUYGENS_AND_WREN":
+        from simulation.presets.tier4 import _huygens_evidence
+
+        return _huygens_evidence
+    if key == "ROBINS_PENDULUM":
+        from simulation.presets.evidence import third_law_evidence
+
+        return third_law_evidence("Ball", "Pendulum block", "Momentum kept in the collision")
+    if key == "NEWTONS_PENDULUM_COLLISIONS":
+        from simulation.presets.tier4_thought import kept_in_newtons_collisions
+
+        return kept_in_newtons_collisions
+    if key == "GODDARD_1926":
+        from simulation.presets.tier4_rockets import _goddard_evidence
+
+        return _goddard_evidence
+    if key in KEPT_BY_NAME:
+        import importlib
+
+        module, name = KEPT_BY_NAME[key]
+        return getattr(importlib.import_module(f"simulation.presets.{module}"), name)
     raise KeyError(
         f"{key}: the program's evidence lines state its evidence, or it has none"
     )

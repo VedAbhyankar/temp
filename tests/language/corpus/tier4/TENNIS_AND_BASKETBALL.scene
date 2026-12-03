@@ -1,22 +1,27 @@
 language 1
 scene "A tennis ball bounces off a basketball"
-axes 2
+  description "A 0.06 kg tennis ball at 10 m/s strikes a 0.54 kg basketball at rest: it bounces back at 8 m/s, and the basketball moves off at 2 m/s."
+  follow "Tennis ball"
+  view plane
+  strobe 0.025 s
+
 tier 4
+
+axes 2
 step 0.0001 s
 collisions elastic
 
 body "Tennis ball"
+  x (0.0 m, 0.0 m)
+  v (10.0 m/s, 0.0 m/s)
   mass 0.06 kg
   radius 0.033 m
-  x (0.0, 0.0) m
-  v (10.0, 0.0) m/s
-
 body Basketball
+  x (1.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 0.54 kg
   radius 0.116 m
-  x (1.0, 0.0) m
-  v (0.0, 0.0) m/s
 
 watch w1: "Tennis ball".x reaches 0.0 m
-stop at 0.3 s
 
+stop at 0.3 s
