@@ -3,7 +3,7 @@ scene "Two norms at once"
   description "Two bodies 50 m apart closing at 10 m/s: the taxicab norm of their relative velocity reads 14 m/s, the Euclid distance falls at 10 m/s, and both are at (30, 0) m at 5 s."
   follow "A"
   view plane
-  show position, displacement, velocity
+  show position, displacement, gap, relative_velocity, velocity
   strobe 1 s
   no_evidence "a method case of geometry on the scenario's own numbers: no measured motion is modelled"
 axes 2

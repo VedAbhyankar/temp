@@ -79,6 +79,16 @@ class Menus:
             "The change of place since the start chosen (the start time in the vector bar): "
             "the same from any origin",
         )  # fmt: skip
+        self.gap_action = a(
+            "Gap B - A, first body to second", self._set_gap_arrow, None, True, False,
+            "The vector from the first body to the second, to the scale of the view, named with its "
+            "length in the scene's norm",
+        )  # fmt: skip
+        self.relative_velocity_action = a(
+            "Relative velocity v_B - v_A", self._set_relative_velocity_arrow, None, True, False,
+            "The second body's velocity less the first's, drawn from the second at the velocity "
+            "scale, named with its length in the scene's norm",
+        )  # fmt: skip
         self.orbit_action = a(
             "Orbit: eccentricity vector and angular momentum", self._set_orbit, None, True,
             False,
@@ -136,7 +146,8 @@ class Menus:
     def show_items(self):
         """The Show menu's items: what the views draw over the scene."""
         return [
-            self.position_action, self.displacement_action, self.velocity_action,
+            self.position_action, self.displacement_action, self.gap_action,
+            self.relative_velocity_action, self.velocity_action,
             self.acceleration_action, self.force_arrows_action, self.orbit_action,
             self.components_action,
             self.time_graphs_action, self.patch_action, self.equal_arrows_action, None, self.calculator_action, self.ranges_action,
@@ -298,6 +309,14 @@ class Menus:
         self.plane.show_displacement = self.solid.show_displacement = bool(on)
         self.refresh()
 
+    def _set_gap_arrow(self, on):
+        self.plane.show_gap = self.solid.show_gap = bool(on)
+        self.refresh()
+
+    def _set_relative_velocity_arrow(self, on):
+        self.plane.show_relative_velocity = self.solid.show_relative_velocity = bool(on)
+        self.refresh()
+
     def _set_orbit(self, on):
         self.plane.show_orbit = self.solid.show_orbit = bool(on)
         self.refresh()
@@ -332,10 +351,14 @@ class Menus:
             view.show_displacement = "displacement" in chosen
             view.show_components = "components" in chosen
             view.show_orbit = "orbit" in chosen
+            view.show_gap = "gap" in chosen
+            view.show_relative_velocity = "relative velocity" in chosen
         self.displacement_start = 0.0
         self.vector_bar.start.setText("0")
         for action, name in ((self.position_action, "position"),
                              (self.displacement_action, "displacement"),
+                             (self.gap_action, "gap"),
+                             (self.relative_velocity_action, "relative velocity"),
                              (self.velocity_action, "velocity"),
                              (self.acceleration_action, "acceleration"),
                              (self.force_arrows_action, "forces"),
