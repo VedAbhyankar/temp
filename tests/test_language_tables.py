@@ -73,6 +73,7 @@ FUNCTIONS_S17 = {
     "angle": (("u", "w"), "11d", "none"),
     "surface_pull": (("p",), "0", "A5.27"),
     "uniform_field_model_error": (("h", "p"), "0", "A0.14"),
+    "turning_model_error": (("d", "p"), "0", "A0.14"),
     "hull": (("a", "b"), "0", "A0.21"),
     "riccioli_drag_shift": ((), "0", "A0.40"),
 }
@@ -171,7 +172,7 @@ def test_mph_and_the_day_are_the_exact_fractions_of_L12(real):
 
 
 # The functions the cutover's programs added, each a law or a record the engine computes (causes, section 12.5).
-FUNCTIONS_ADDED = {"uniform_field_model_error", "hull", "riccioli_drag_shift"}
+FUNCTIONS_ADDED = {"uniform_field_model_error", "turning_model_error", "hull", "riccioli_drag_shift"}
 
 
 def test_the_twelve_functions_of_S17_with_their_arguments_tiers_and_assumptions(real):

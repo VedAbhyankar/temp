@@ -9,7 +9,7 @@ axes 2
 tier 1
 step 0.001 s
 model error "the uniform field over the flight" uniform_field_model_error(44.1 m, earth) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
-model error "the field's turning over the flight" 4.62417663824013e-05 m/s^2 (4.624176610397648e-05 to 4.624176666082609e-05) by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
+model error "the field's turning over the flight" turning_model_error(30 m, earth) by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
 
 body Ball
   x (0.0 m, 44.1 m)
