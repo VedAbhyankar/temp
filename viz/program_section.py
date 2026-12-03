@@ -14,13 +14,13 @@ SOURCES = "### Sources"
 
 
 def has_program(preset):
-    """True for a preset of a cut-over tier, built from its own program (not for a program opened as a file of
+    """True for a preset of a cut-over tier (its program in worlds/tierT, T in CUT_OVER), built from its own program (not for a program opened as a file of
     its own, whose key begins "PROGRAM")."""
     program = getattr(preset, "program", None)
     return (
         program is not None
         and not str(preset.key).startswith("PROGRAM")
-        and str(preset.tier) in presets.CUT_OVER
+        and Path(program).parent.name in {f"tier{t}" for t in presets.CUT_OVER}  # the folder, as the preset's own tier may differ
         and Path(program).is_file()
     )
 
