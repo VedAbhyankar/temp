@@ -12,6 +12,7 @@ spans and passed to the Scene's own set_position; the view holds still until
 the drag ends. A right click offers to add a body at that place, and on a body
 to set it at rest or remove it."""
 
+import math
 from decimal import ROUND_CEILING, ROUND_FLOOR, Decimal, localcontext
 
 from PySide6.QtCore import QPointF, QRectF, Qt, Signal
@@ -28,6 +29,15 @@ NUDGE = 3  # pixels a press moves before it is a drag
 HINT = "Drag a body along the line to move it; right-click to add a body, or to stop or remove one"
 
 
+def _supported(part, digits):
+    """The figures a reading's range supports: from its leading digit down to the leading digit of its radius (the
+    last figure a range of that radius can tell), never fewer than `digits`, at most 12."""
+    value, radius = abs(part["value"]), part.get("radius", 0.0)
+    if value == 0.0 or radius <= 0.0:
+        return digits
+    return max(digits, min(12, math.floor(math.log10(value)) - math.floor(math.log10(radius)) + 1))
+
+
 def _shown(part, digits):
     """A reading's midpoint to `digits` figures, or 0 where its range holds zero: a car stopped by
     a watch reads v = 0 m/s, where its midpoint is a rounding residue such as -9.1e-13; a range the
@@ -37,7 +47,7 @@ def _shown(part, digits):
         return "0"
     if radius > 1e-6 * abs(part["value"]):  # a range from the inputs; a rounding residue is smaller
         return value_with_range(part, digits)  # the radius to two figures, rounded up
-    return number(part["value"], digits)
+    return number(part["value"], _supported(part, digits))
 
 
 def _ends(ends):
