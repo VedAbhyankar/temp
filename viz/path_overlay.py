@@ -247,7 +247,10 @@ class PathOverlay:
             return
         colour, style, label = PARTS[part]
         text = f"{label} = {row[size_key]['value']:.4g} m/s²"
-        arrow(painter, view._point(projection, at), unit, length, colour, style, text, getattr(view, "_names", None))
+        start = view._point(projection, at)
+        if part == "along" and view.show_velocity:  # (dv/dt) T lies on the line of v: set it 5 px to one side, both seen
+            start = QPointF(start.x() - 5.0 * unit.y(), start.y() + 5.0 * unit.x())
+        arrow(painter, start, unit, length, colour, style, text, getattr(view, "_names", None))
 
     def _draw_along(self, painter, projection, view, row, ink, count=1):
         self._part_arrow(painter, projection, view, row, "along", "tangential", count)
