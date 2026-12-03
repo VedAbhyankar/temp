@@ -273,7 +273,10 @@ class PathOverlay:
         body = view._point(projection, values(row["r"]))
         painter.setPen(QPen(theme.colour(theme.INK_3, 160), 1.0, Qt.PenStyle.DashLine))  # faint: N lies along it
         painter.drawLine(body, centre)
-        middle = QPointF(0.5 * (body.x() + centre.x()), 0.5 * (body.y() + centre.y()))
+        span = math.hypot(centre.x() - body.x(), centre.y() - body.y())
+        # past the normal part's arrow and its chip, which run from the body toward the centre, and at least halfway
+        along = max(0.5, min(0.75, (LONGEST + 90.0) / span)) if span > 0.0 else 0.5
+        middle = QPointF(body.x() + along * (centre.x() - body.x()), body.y() + along * (centre.y() - body.y()))
         radius = row["radius"]["value"]
         factor, prefix = si_prefix(radius)  # 384.4 Mm: the prefix the axes use for a length of that size
         text = f"ρ = {number(radius / factor, 4)} {prefix}m"
