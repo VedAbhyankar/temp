@@ -1,0 +1,27 @@
+language 1
+scene "Gliders that stick"
+  description "The spec's scenario: 2 kg at 3 m/s sticks to 1 kg at rest, and the pair moves on at 2 m/s; momentum is kept, and kinetic energy falls from 9 J to 6 J."
+  follow "Light glider"
+  view plane
+  strobe 0.05 s
+
+tier 4
+
+axes 2
+step 0.0001 s
+collisions stick
+
+body "Heavy glider"
+  x (0.0 m, 0.0 m)
+  v (3.0 m/s, 0.0 m/s)
+  mass 2.0 kg
+  radius 0.05 m
+body "Light glider"
+  x (0.7 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 1.0 kg
+  radius 0.05 m
+
+watch w1: "Light glider".x reaches 1.0 m
+
+stop at 0.6 s

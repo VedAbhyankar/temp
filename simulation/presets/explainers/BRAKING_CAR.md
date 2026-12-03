@@ -30,19 +30,6 @@ Press "Play" after the stop: the −6 m/s² goes on acting and the car reverses.
 
 The braking is given outright and goes on after the stop (A0.14); real brakes act through friction, which ends when the wheels stop.
 
-### Build it yourself
-
-```python
-scene.set_step_size(decimal("0.001", SECOND))
-car = scene.add_object(
-    "Car",
-    x=0.0 * METRE,
-    v=decimal("30", METRE_PER_SECOND),
-    a=decimal("-6", METRE_PER_SECOND_SQUARED),
-)
-scene.stop_when(scene.watch_velocity(car.id, 0.0 * METRE_PER_SECOND))
-```
-
 ### Sources
 
 MIT 8.01 Fall 1999 (Lewin), Lec. 2 (v² = v₀² + 2a(x − x₀)); MIT 18.03 Spring 2010 (Mattuck), Lec. 2 (the sign of Euler's error).

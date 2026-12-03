@@ -30,23 +30,6 @@ Set A0.44 to "chop" with 24 places: the cut drops 0.6 of a unit of 2⁻²⁴ s, 
 
 An alternate universe (A0.44 bent): every computer's register has a set count of places.
 
-### Build it yourself
-
-```python
-from simulation.presets.tier0_history import scud_speed
-
-scene.bend("A0.44", "exact")
-scene.set_step_size(decimal("360", SECOND))
-scene.set_clock_register(decimal("0.1", SECOND), 23)
-speed = scud_speed()
-scene.add_object("Scud", x=0.0 * METRE, v=speed, a=0.0 * METRE_PER_SECOND_SQUARED)
-held = scene.clock_register()[1] / decimal("0.1", SECOND)
-scene.add_object(
-    "Range gate", x=0.0 * METRE, v=speed * held, a=0.0 * METRE_PER_SECOND_SQUARED
-)
-scene.stop_at_time(decimal("100", DIMENSIONLESS) * decimal("3600", SECOND))
-```
-
 ### Sources
 
 United States General Accounting Office, GAO/IMTEC-92-26 (1992), the Dhahran failure; this bend, `docs/notes/tier_notes/tier0.md`, entry 39.

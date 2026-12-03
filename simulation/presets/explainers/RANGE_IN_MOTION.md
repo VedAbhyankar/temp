@@ -30,16 +30,6 @@ Set the acceleration's least count to ±0.01 m/s²: the half-width at 5 s falls 
 
 The inputs are fixed values inside their ranges (A0.14); the cart has no watch, since a crossing inside a 3 m band has no single moment.
 
-### Build it yourself
-
-```python
-scene.set_step_size(decimal("0.001", SECOND))
-cart = scene.add_object("Cart", x=between(decimal("-0.01", METRE), decimal("0.01", METRE)),
-                        v=between(decimal("2.95", METRE_PER_SECOND), decimal("3.05", METRE_PER_SECOND)),
-                        a=between(decimal("1.9", METRE_PER_SECOND_SQUARED), decimal("2.1", METRE_PER_SECOND_SQUARED)))
-scene.stop_at_time(decimal("5.0", SECOND))
-```
-
 ### Sources
 
 The kinematic formula of Galileo's *Two New Sciences*, Third Day; the ranges are the least counts (A0.8, A0.10), labelled.

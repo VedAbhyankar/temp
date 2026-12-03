@@ -68,13 +68,20 @@ example = "integrator velocity_verlet"
 word = "planet"
 forms = ["planet <planet>"]
 slots.planet = { type = "word: earth | moon | jupiter | none", required = false, default = "none", assumption = "A5.27" }
+slots.centred = { type = "switch", required = false, assumption = "A5.46", tier = "5" }
+slots.turning = { type = "switch", required = false, assumption = "A5.45", tier = "5" }
+slots.oblateness = { type = "count", required = false, assumption = "A5.46", tier = "5" }
 phase = 2
 once = true
 tier = "0"
 assumption = "A5.27"
 since = 1
+# The block's lines `centred on` (the planet's centre at the origin's height below, A5.46), `turning on` (it spins at its
+# sidereal rate, A5.45) and `oblateness 2` (its J2, A5.46) are slots of tier 5; the Scene takes the first two as set_planet's
+# keywords and the third as the call set_oblateness, made after it (the template order is the call order).
 calls = [
-  { method = "set_planet", args = { planet = "planet" }, when = "planet" },
+  { method = "set_planet", args = { planet = "planet", turning = "turning", centred = "centred" }, when = "planet" },
+  { method = "set_oblateness", args = { degree = "oblateness" }, when = "oblateness" },
 ]
 say = "the scene stands on {planet}"
 example = "planet earth"

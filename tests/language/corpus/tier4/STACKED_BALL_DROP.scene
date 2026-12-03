@@ -1,31 +1,35 @@
 language 1
 scene "A ping-pong ball on a basketball"
-axes 2
+  description "A ping-pong ball riding on a basketball, both dropped 1 m onto a very heavy body in the Earth's real pull: the basketball's rebound meets the ping-pong ball head on and sends it up at nearly three times the speed, to nearly nine times the height."
+  follow "Ping-pong ball"
+  view plane
+
 tier 4
+
+axes 2
 step 0.0001 s
 planet earth
 collisions elastic
 
 body "Heavy body"
+  x (0.0 m, -10.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 1000000000.0 kg
   radius 10.0 m
-  x (0.0, -10.0) m
-  v (0.0, 0.0) m/s
-
 body Basketball
+  x (0.0 m, 1.12 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 0.6 kg
   radius 0.12 m
-  x (0.0, 1.12) m
-  v (0.0, 0.0) m/s
-
 body "Ping-pong ball"
+  x (0.0 m, 1.26 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 0.0027 kg
   radius 0.02 m
-  x (0.0, 1.26) m
-  v (0.0, 0.0) m/s
 
-# not yet: unregister('planet', 'obj1')
+unregister "Heavy body" from planet
+
 watch w1: Basketball.v.y reaches 0.0 m/s
 watch w2: "Ping-pong ball".v.y reaches 0.0 m/s
-stop when w2
 
+stop when w2

@@ -32,19 +32,6 @@ Set the acceleration to 4 m/s²: 40 m/s and 200 m at 10 s.
 
 The acceleration is given outright and holds at every speed (A0.14); a real car's falls as its speed rises.
 
-### Build it yourself
-
-```python
-scene.set_step_size(decimal("0.001", SECOND))
-scene.add_object(
-    "Car",
-    x=0.0 * METRE,
-    v=0.0 * METRE_PER_SECOND,
-    a=decimal("2", METRE_PER_SECOND_SQUARED),
-)
-scene.stop_at_time(decimal("10", SECOND))
-```
-
 ### Sources
 
 MIT 8.01 Fall 1999 (Lewin), Lec. 2 (one-dimensional kinematics, motion under constant acceleration); MIT 18.01 Fall 2006 (Jerison), Lec. 1.

@@ -30,19 +30,6 @@ Set the kicks to 3: each side's middle lies at R cos 60° = R/2, 1.922 × 10⁸ 
 
 The kicks are instantaneous turns of the velocity (A1.32); the continuous central force they approach is Tier 5's gravitation.
 
-### Build it yourself
-
-```python
-from physics.kinematics.polygon import polygon_path
-from simulation.datasets.moon_test import MOON_MEAN_DISTANCE, MOON_SIDEREAL_PERIOD
-scene.set_axes(2)
-scene.set_step_size(decimal("3600", SECOND))
-earth = Vector2(0.0 * METRE, 0.0 * METRE)
-for n in (6, 12, 24, 48):
-    scene.add_path(f"{n} kicks a turn", polygon_path(earth, MOON_MEAN_DISTANCE, MOON_SIDEREAL_PERIOD, n), pole=earth)
-scene.stop_at_time(MOON_SIDEREAL_PERIOD)
-```
-
 ### Sources
 
 Isaac Newton, *Philosophiæ Naturalis Principia Mathematica* (1687), Book I, Section II, Proposition 1 (equal areas in equal times) and its corollaries on the polygon. The radius and the period are the Moon's, from the record `simulation/datasets/moon_test.py`. The model error is the first-order term of 1 − cos x ≤ x²/2, derived here; it is not Newton's. The English translation of the Principia in the record was not checked against the printed text in this session.

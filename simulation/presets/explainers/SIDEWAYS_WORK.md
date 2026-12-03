@@ -28,25 +28,6 @@ Work is F · d, the force dotted with the displacement; force times distance tra
 
 Push along x instead, (2, 0) N from 2 s to 7 s. The same force for the same time now does 149.99 ± 0.01 J of work, which holds 150 J, because the probe moves 75 m along it. The probe ends moving at 20 m/s with 200 J, and the v_y watch is never answered.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
-probe = scene.add_body(
-    "Probe",
-    x=Vector2(0.0 * METRE, 0.0 * METRE),
-    v=Vector2(decimal("10", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
-    mass=decimal("1", KILOGRAM),
-)
-scene.schedule_force(
-    probe.id, decimal("2", SECOND), "push", Vector2(0.0 * NEWTON, decimal("2", NEWTON))
-)
-scene.schedule_force(probe.id, decimal("7", SECOND), "push", None)
-scene.watch_velocity(probe.id, decimal("5", METRE_PER_SECOND), axis=1)
-scene.stop_at_time(decimal("12", SECOND))
-```
-
 ### Sources
 
 MIT 8.01 Fall 1999 (Lewin), Lecture 11, "Work, Energy, and Universal Gravitation" (work as the dot product of force and displacement); Lecture 3, "Vectors" (the dot product); Daniel Shiffman, *The Nature of Code* (2024), Chapter 5, "Autonomous Agents", section "The Dot Product".

@@ -1,57 +1,55 @@
 language 1
 scene "Huygens and Wren's hard bodies"
-axes 2
+  description "The rules Huygens and Wren sent the Royal Society in 1668, run: equal bodies exchange speeds, on the shore and on a moving boat; bodies with speeds inverse to their sizes rebound with their own speeds; and every pair keeps its momentum, its relative speed reversed and its sum of m v²."
+  follow "Inverse A"
+  view plane
+  strobe 0.05 s
+
 tier 4
+
+axes 2
 step 0.0001 s
 collisions elastic
 
 body "Equal A"
+  x (-0.5 m, 0.6 m)
+  v (2.0 m/s, 0.0 m/s)
   mass 1.0 kg
   radius 0.05 m
-  x (-0.5, 0.6) m
-  v (2.0, 0.0) m/s
-
 body "Equal B"
+  x (0.0 m, 0.6 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
   radius 0.05 m
-  x (0.0, 0.6) m
-  v (0.0, 0.0) m/s
-
 body "Boat A"
+  x (-0.5 m, 0.2 m)
+  v (3.0 m/s, 0.0 m/s)
   mass 1.0 kg
   radius 0.05 m
-  x (-0.5, 0.2) m
-  v (3.0, 0.0) m/s
-
 body "Boat B"
+  x (0.0 m, 0.2 m)
+  v (1.0 m/s, 0.0 m/s)
   mass 1.0 kg
   radius 0.05 m
-  x (0.0, 0.2) m
-  v (1.0, 0.0) m/s
-
 body "Inverse A"
+  x (-0.5 m, -0.2 m)
+  v (3.0 m/s, 0.0 m/s)
   mass 1.0 kg
   radius 0.05 m
-  x (-0.5, -0.2) m
-  v (3.0, 0.0) m/s
-
 body "Inverse B"
+  x (0.5 m, -0.2 m)
+  v (-1.0 m/s, 0.0 m/s)
   mass 3.0 kg
   radius 0.05 m
-  x (0.5, -0.2) m
-  v (-1.0, 0.0) m/s
-
 body "Heavy at rest A"
+  x (-0.5 m, -0.6 m)
+  v (4.0 m/s, 0.0 m/s)
   mass 1.0 kg
   radius 0.05 m
-  x (-0.5, -0.6) m
-  v (4.0, 0.0) m/s
-
 body "Heavy at rest B"
+  x (0.5 m, -0.6 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 3.0 kg
   radius 0.05 m
-  x (0.5, -0.6) m
-  v (0.0, 0.0) m/s
 
 stop at 0.5 s
-

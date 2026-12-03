@@ -131,7 +131,7 @@ tier's limit shown in the sandbox. Each tier's commits carry its walkthrough, ke
 ## The explainers (`simulation/presets/explainers/NAME.md`)
 
 Each explainer keeps its sections: The question. The calculator's answer. In the scene. the moments
-(*t = …*), What it shows. Try. Build it yourself. Sources. The moments give the numbers the sandbox
+(*t = …*), What it shows. Try. The program (shown by the Guide from the preset's worlds file once its tier is cut over). Sources. The moments give the numbers the sandbox
 shows at that moment, each one checked by running the preset.
 
 ## The sandbox's words

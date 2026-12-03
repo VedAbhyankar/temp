@@ -30,20 +30,6 @@ Set the step to 0.001 s: the 25 m mark is noticed at 5.001 s, and at 10 s the ca
 
 The acceleration is constant within each step (A0.15); where it varies, the error takes other shapes, met from Tier 5 on.
 
-### Build it yourself
-
-```python
-scene.set_step_size(decimal("0.1", SECOND))
-car = scene.add_object(
-    "Car",
-    x=0.0 * METRE,
-    v=0.0 * METRE_PER_SECOND,
-    a=decimal("2", METRE_PER_SECOND_SQUARED),
-)
-scene.watch_position(car.id, decimal("25", METRE))
-scene.stop_at_time(decimal("10", SECOND))
-```
-
 ### Sources
 
 MIT 18.03 Spring 2010 (Mattuck), Lecture 2, "Euler's Numerical Method for y'=f(x,y)" (the error of Euler's method, in proportion to the step); MIT 8.01 Fall 1999 (Lewin), Lec. 2 (motion under a constant acceleration).

@@ -26,30 +26,6 @@ The third law makes the forces equal and opposite, and the work differs, because
 
 Make the light skater 25 kg: it reaches 4 m/s with 200 J (the push's work reads 199.8 ± 0.2 J), while the heavy skater still gets 50 J. The lighter the body, the larger its share.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
-light = scene.add_body(
-    "Light skater",
-    x=Vector2(decimal("-0.5", METRE), 0.0 * METRE),
-    v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-    mass=decimal("50", KILOGRAM),
-)
-heavy = scene.add_body(
-    "Heavy skater",
-    x=Vector2(decimal("0.5", METRE), 0.0 * METRE),
-    v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-    mass=decimal("100", KILOGRAM),
-)
-scene.set_force_pair(
-    light.id, heavy.id, "push", Vector2(decimal("-100", NEWTON), 0.0 * NEWTON)
-)
-scene.schedule_force_pair(light.id, heavy.id, decimal("1", SECOND), "push", None)
-scene.stop_at_time(decimal("3", SECOND))
-```
-
 ### Sources
 
 MIT 8.01 Fall 1999 (Lewin), Lecture 6, "Newton's First, Second, and Third Laws" (equal and opposite forces); Lecture 11, "Work, Energy, and Universal Gravitation" (work as force dot displacement, the work–energy theorem).

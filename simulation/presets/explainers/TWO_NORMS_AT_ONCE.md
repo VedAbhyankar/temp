@@ -30,29 +30,6 @@ Set A1.26 back to Euclid's: the relative speed reads 10 m/s, the rate the gap fa
 
 An alternate universe (A1.26 bent); the bodies' motion is ours, and only the readings change.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
-scene.bend("A1.26", "manhattan")  # A1.26 bent: a velocity's length is |v_x| + |v_y|; the distance stays Euclid's (A1.3)
-a = scene.add_object(
-    "A",
-    x=Vector2(0.0 * METRE, 0.0 * METRE),
-    v=Vector2(decimal("6", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
-    a=Vector.zero(2, METRE_PER_SECOND_SQUARED),
-)
-b = scene.add_object(
-    "B",
-    x=Vector2(decimal("30", METRE), decimal("40", METRE)),
-    v=Vector2(0.0 * METRE_PER_SECOND, decimal("-8", METRE_PER_SECOND)),
-    a=Vector.zero(2, METRE_PER_SECOND_SQUARED),
-)
-scene.watch_position(a.id, decimal("30", METRE), axis=0)
-scene.watch_position(b.id, 0.0 * METRE, axis=1)
-scene.stop_at_time(decimal("5", SECOND))
-```
-
 ### Sources
 
 The numbers are labelled: a 3-4-5 triangle scaled by ten, so that the gap and the speeds are whole (`[label]`). The lengths and the closing rate are worked by hand from the vector formulas (`[hand]`), and the run's readings are read at the moments above. The norms are the assumptions A1.3 (the metric) and A1.26 (the norm of a vector's length), registered in `docs/notes/tier_notes/tier1.md`, Stop 1, entry 37.

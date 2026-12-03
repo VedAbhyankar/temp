@@ -30,19 +30,6 @@ Give the bike 0.1 m/s²: the mark moves to 17.08 s, the root of 0.05t² + 5t = 1
 
 The bike is a point at a speed that never varies (A0.13); a real rider's speed wavers with every pedal stroke.
 
-### Build it yourself
-
-```python
-scene.set_step_size(decimal("0.01", SECOND))
-bike = scene.add_object(
-    "Bike",
-    x=0.0 * METRE,
-    v=decimal("5", METRE_PER_SECOND),
-    a=0.0 * METRE_PER_SECOND_SQUARED,
-)
-scene.stop_when(scene.watch_position(bike.id, decimal("100", METRE)))
-```
-
 ### Sources
 
 MIT 8.01 Fall 1999 (Lewin), Lec. 2 (velocity as the slope of x(t)); MIT 18.03 Spring 2010 (Mattuck), Lec. 2 (Euler's method is exact when the slope does not change).

@@ -34,34 +34,6 @@ The t² term that cancels here is the law of fall, h ∝ t². Riccioli's timed d
 
 No air (A0.14): a real thrown ball slows a little faster than it falls, and the two would meet a little earlier and lower.
 
-### Build it yourself
-
-```python
-from simulation.uniform_field import surface_pull, uniform_field_model_error
-
-scene.set_step_size(decimal("0.0001", SECOND))
-fall = -surface_pull("earth")  # the Earth's pull at its surface, one object (A0.20)
-dropped = scene.add_object(
-    "Dropped ball",
-    x=decimal("20", METRE),
-    v=0.0 * METRE_PER_SECOND,
-    a=fall,
-)
-thrown = scene.add_object(
-    "Thrown ball",
-    x=0.0 * METRE,
-    v=decimal("20", METRE_PER_SECOND),
-    a=fall,
-)
-scene.carry_model_error(
-    "the uniform field over the fall",
-    uniform_field_model_error(decimal("20.37", METRE), "earth"),
-    "first omitted term",
-    "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
-)
-scene.stop_when(scene.watch_meeting(dropped.id, thrown.id))
-```
-
 ### Sources
 
 MIT 8.01 Fall 1999 (Lewin), Lec. 2 (free fall, relative motion). G. B. Riccioli, *Almagestum Novum*, Bologna (1651), liber IX, sectio IV, caput XXVI, pp. 384-387.

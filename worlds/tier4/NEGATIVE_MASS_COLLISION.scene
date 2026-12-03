@@ -1,0 +1,27 @@
+language 1
+scene "A negative mass strikes a positive one"
+  description "In a universe whose masses may be negative, a -1 kg body at 1 m/s strikes a 2 kg body at rest, elastically: both move off along -x, the striker at 3 m/s and the struck body at 2 m/s, its momentum -1 kg m/s and kinetic energy -0.5 J kept. A pair whose masses sum to zero has no outcome, and is refused."
+  follow "Positive mass"
+  view plane
+  strobe 0.1 s
+
+tier 4
+
+bend A2.2 either
+
+axes 2
+step 0.001 s
+collisions elastic
+
+body "Negative mass"
+  x (-0.5 m, 0.0 m)
+  v (1.0 m/s, 0.0 m/s)
+  mass -1.0 kg
+  radius 0.1 m
+body "Positive mass"
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 2.0 kg
+  radius 0.1 m
+
+stop at 1.0 s

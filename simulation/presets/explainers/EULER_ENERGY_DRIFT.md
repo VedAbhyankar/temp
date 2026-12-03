@@ -28,23 +28,6 @@ The energy diagnostic catching the integrator. The drift does not come from the 
 
 Halve the step to 0.05 s: at 10 s the drift is halved too, to 24.01 J. Or keep 0.1 s and stop at 20 s instead: the drift doubles, to 96.04 J. By then the ball is 1460.2 m below the origin, since nothing stops it at y = 0.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.1", SECOND))
-scene.set_gravity(
-    Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
-)
-scene.add_body(
-    "Ball",
-    x=Vector2(0.0 * METRE, decimal("490", METRE)),
-    v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-    mass=decimal("1", KILOGRAM),
-)
-scene.stop_at_time(decimal("10", SECOND))
-```
-
 ### Sources
 
 MIT 8.01 Fall 1999 (Lewin), Lecture 11, "Work, Energy, and Universal Gravitation" (conservation of mechanical energy); MIT 18.03 Spring 2010 (Mattuck), Lecture 2, "Euler's Numerical Method for y'=f(x,y)" (forward Euler's first-order error).

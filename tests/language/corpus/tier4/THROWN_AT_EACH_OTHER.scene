@@ -1,24 +1,29 @@
 language 1
 scene "Balls thrown at each other"
-axes 2
+  description "A basketball and a softball thrown at each other on the Earth collide in the air: the basketball drops straight down and the softball flies back at 10 m/s. The collision keeps momentum; the Earth's pull changes it between collisions."
+  follow Softball
+  view plane
+  strobe 0.1 s
+
 tier 4
+
+axes 2
 step 0.0001 s
 planet earth
 collisions elastic
 
 body Basketball
+  x (-5.0 m, 2.0 m)
+  v (5.0 m/s, 5.0 m/s)
   mass 0.6 kg
   radius 0.12 m
-  x (-5.0, 2.0) m
-  v (5.0, 5.0) m/s
-
 body Softball
+  x (5.0 m, 2.0 m)
+  v (-5.0 m/s, 5.0 m/s)
   mass 0.2 kg
   radius 0.048 m
-  x (5.0, 2.0) m
-  v (-5.0, 5.0) m/s
 
 watch w1: Softball.y reaches 0.0 m
 watch w2: Basketball.y reaches 0.0 m
-stop when w2
 
+stop when w2

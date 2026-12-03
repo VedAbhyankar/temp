@@ -30,37 +30,6 @@ Ask at what range the turning reaches 10 % of g: g d/R⊕ = 0.1 g gives d = 637 
 
 The uniform field (A0.14) and no air: a 991 m/s shell in real air loses most of its range to drag; the planet's own pull, pointing at its centre, is Tier 5's.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
-for name, distance in (("1 km", "1000"), ("10 km", "10000"), ("100 km", "100000")):
-    span = decimal(distance, METRE) / 4
-    scene.carry_model_error(
-        f"the uniform field over the {name} shot's top",
-        uniform_field_model_error(span, "earth"),
-        "first omitted term",
-        "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
-    )
-    scene.carry_model_error(
-        f"the field's turning over the {name} shot",
-        turning_model_error(decimal(distance, METRE), "earth"),
-        "first omitted term",
-        "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)",
-    )
-for name, distance in (("1 km", "1000"), ("10 km", "10000"), ("100 km", "100000")):
-    speed = sqrt(decimal(distance, METRE) * surface_pull("earth"))
-    ball = scene.add_object(
-        f"Shot to {name}",
-        x=Vector2(0.0 * METRE, 0.0 * METRE),
-        v=polar(speed, degrees(decimal("45", DIMENSIONLESS))),
-        a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, -surface_pull("earth")),
-    )
-    scene.watch_position(ball.id, 0.0 * METRE, axis=1)
-scene.stop_at_time(decimal("150", SECOND))
-```
-
 ### Sources
 
 The turning error is g_R d / R and the height error is 2 g_R dh / R, the first omitted terms of the uniform field (`simulation/uniform_field.py`, A0.14 and A0.15). The Earth's radius and pull are the planet record's (A5.27). The ranges, 1 km, 10 km and 100 km, are choices made in the spec (`docs/project/stops/stop01_specs.md`, T1-04) and carry no measurement.

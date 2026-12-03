@@ -885,7 +885,7 @@ class _Lowering:
         for (owner_word, _), prop_row in self.table.properties.items():
             if owner_word == row.word:
                 extra.update({name: spec for name, spec in prop_row.slots.items()
-                              if not spec["type"].startswith(signatures._WORD_TYPE)})
+                              if name not in row.slots and not spec["type"].startswith(signatures._WORD_TYPE)})  # a property's `name` (a stage names its rocket) does not replace the owner's own
         for word in props:
             prop_row = self.table.properties.get((row.word, word))
             if prop_row is not None and prop_row.slots:  # K8: a stated property's quantities are stated (K3's kind)

@@ -30,44 +30,6 @@ Turn the kick 90°: it lands at (0, 0, 40.73) m, at the same 2.880 s.
 
 No air (A0.14), and no spin: a kicked ball's spin curves it sideways (Tier 9's lift).
 
-### Build it yourself
-
-```python
-from simulation.uniform_field import surface_pull, turning_model_error, uniform_field_model_error
-scene.set_axes(3)
-scene.set_step_size(decimal("0.001", SECOND))
-pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20); the spans below are upper bounds on the flight (its top, its reach), rounded up (A0.14)
-scene.carry_model_error(
-    "the uniform field over the flight",
-    uniform_field_model_error(decimal("10.19", METRE), "earth"),
-    "first omitted term",
-    "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
-)
-scene.carry_model_error(
-    "the field's turning over the flight",
-    turning_model_error(decimal("40.74", METRE), "earth"),
-    "first omitted term",
-    "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)",
-)
-for name, turn in (("Straight kick", "0"), ("Kick turned 30 degrees", "30")):
-    ball = scene.add_object(
-        name,
-        x=Vector3(0.0 * METRE, 0.0 * METRE, 0.0 * METRE),
-        v=spherical(
-            decimal("20", METRE_PER_SECOND),
-            degrees(decimal("45", DIMENSIONLESS)),
-            degrees(decimal(turn, DIMENSIONLESS)),
-        ),
-        a=Vector3(
-            0.0 * METRE_PER_SECOND_SQUARED,
-            pull,
-            0.0 * METRE_PER_SECOND_SQUARED,
-        ),
-    )
-    landing = scene.watch_position(ball.id, 0.0 * METRE, axis=1)
-scene.stop_when(landing)
-```
-
 ### Sources
 
 MIT 8.01 Fall 1999 (Lewin), Lec. 3 (vectors in three dimensions, by components); Shiffman, *The Nature of Code*, ch. 1 (vectors).

@@ -41,30 +41,6 @@ With one inertia in every direction, F = m a points the acceleration along the f
 
 Bend A2.21 to −0.4: inertia along y falls to 0.6 m and the 45° body runs at 59.04° from x. Bend it back to 0: all three go where they are pushed.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.01", SECOND))
-scene.set_integrator("velocity verlet")
-scene.bend("A2.21", decimal("0.5", DIMENSIONLESS))
-half = decimal("0.70710678118654752", NEWTON)
-pushes = {
-    "Along x": (decimal("1", NEWTON), 0.0 * NEWTON),
-    "Along y": (0.0 * NEWTON, decimal("1", NEWTON)),
-    "At 45 degrees": (half, half),
-}
-for row, (name, push) in enumerate(pushes.items()):
-    body = scene.add_body(
-        name,
-        x=Vector2(0.0 * METRE, decimal(str(-row), METRE)),
-        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=decimal("1", KILOGRAM),
-    )
-    scene.set_force(body.id, "push", Vector2(*push))
-scene.stop_at_time(decimal("2", SECOND))
-```
-
 ### Sources
 
 G. Cocconi and E. E. Salpeter, Nuovo Cimento 10, 646 (1958); V. W. Hughes, H. G. Robinson and V. Beltran-Lopez, Phys. Rev. Lett. 4, 342 (1960); R. W. P. Drever, Phil. Mag. 6, 683 (1961); A. F. Rañada, arXiv:gr-qc/0402120 (2004); MIT 8.01 Fall 1999 (Lewin), Lecture 6 (Newton's laws); docs/notes/UNIVERSES.md for the bend.

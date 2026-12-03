@@ -38,36 +38,6 @@ Change 15° and 75° to 20° and 70°: both land 26.24 m away, at 1.396 s and 3.
 
 No air (A0.14): with drag the best angle falls below 45° and the pairs no longer land together (AIR_PREVIEW).
 
-### Build it yourself
-
-```python
-from simulation.uniform_field import surface_pull, turning_model_error, uniform_field_model_error
-scene.set_axes(2)
-scene.set_step_size(decimal("0.0005", SECOND))
-pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20); the spans below are upper bounds on the flight (its top, its reach), rounded up (A0.14)
-scene.carry_model_error(
-    "the uniform field over the flight",
-    uniform_field_model_error(decimal("19.1", METRE), "earth"),
-    "first omitted term",
-    "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
-)
-scene.carry_model_error(
-    "the field's turning over the flight",
-    turning_model_error(decimal("40.74", METRE), "earth"),
-    "first omitted term",
-    "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)",
-)
-for angle in ("15", "30", "45", "60", "75"):
-    ball = scene.add_object(
-        f"{angle} degrees",
-        x=Vector2(0.0 * METRE, 0.0 * METRE),
-        v=polar(decimal("20", METRE_PER_SECOND), degrees(decimal(angle, DIMENSIONLESS))),
-        a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, pull),
-    )
-    landing = scene.watch_position(ball.id, 0.0 * METRE, axis=1)
-scene.stop_when(landing)
-```
-
 ### Sources
 
 Galileo, *Two New Sciences*, Fourth Day, Proposition VIII (ranges at angles equally above and below 45° are equal); MIT 8.01 Fall 1999 (Lewin), Lec. 3–4.

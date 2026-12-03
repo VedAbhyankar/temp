@@ -21,47 +21,10 @@ from physics.rotation import shapes
 from mathematics.units_oscillation import LIGHT, STIFFNESS
 from simulation.presets.evidence import (
     changing_g,
-    inertia_anisotropy,
     negative_mass_fall,
 )
 from simulation.presets.preset import Preset
 from simulation.presets.programs import from_programs
-
-
-def momentum_from_nowhere(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("0.0001", SECOND))
-    scene.set_collisions("elastic")
-    scene.bend("A4.3", decimal("0.5", DIMENSIONLESS))
-    scene.add_body(
-        "Cue ball, table",
-        x=Vector2(decimal("-0.5", METRE), 0.0 * METRE),
-        v=Vector2(decimal("2", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
-        mass=decimal("0.17", KILOGRAM),
-        radius=decimal("0.0285", METRE),
-    )
-    scene.add_body(
-        "Object ball, table",
-        x=Vector2(0.0 * METRE, 0.0 * METRE),
-        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=decimal("0.17", KILOGRAM),
-        radius=decimal("0.0285", METRE),
-    )
-    scene.add_body(
-        "Cue ball, riding",
-        x=Vector2(decimal("-0.5", METRE), decimal("0.5", METRE)),
-        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=decimal("0.17", KILOGRAM),
-        radius=decimal("0.0285", METRE),
-    )
-    scene.add_body(
-        "Object ball, riding",
-        x=Vector2(0.0 * METRE, decimal("0.5", METRE)),
-        v=Vector2(decimal("-2", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
-        mass=decimal("0.17", KILOGRAM),
-        radius=decimal("0.0285", METRE),
-    )
-    scene.stop_at_time(decimal("0.5", SECOND))
 
 
 def ball_bounces_higher(scene):
@@ -266,28 +229,6 @@ def negative_mass_runaway(scene):
     scene.stop_at_time(decimal("10", SECOND))
 
 
-def negative_mass_collision(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("0.001", SECOND))
-    scene.set_collisions("elastic")
-    scene.bend("A2.2", "either")
-    scene.add_body(
-        "Negative mass",
-        x=Vector2(decimal("-0.5", METRE), 0.0 * METRE),
-        v=Vector2(decimal("1", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
-        mass=decimal("-1", KILOGRAM),
-        radius=decimal("0.1", METRE),
-    )
-    scene.add_body(
-        "Positive mass",
-        x=Vector2(0.0 * METRE, 0.0 * METRE),
-        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=decimal("2", KILOGRAM),
-        radius=decimal("0.1", METRE),
-    )
-    scene.stop_at_time(decimal("1", SECOND))
-
-
 def negative_mass_on_a_spring(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.0001", SECOND))
@@ -345,40 +286,9 @@ DESCARTES_PAIRS = (
 )  # fmt: skip
 
 
-def descartes_rules_of_impact(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("0.0001", SECOND))
-    scene.set_collisions("elastic")
-    scene.bend("A4.16", "descartes")
-    for row, (name, (ma, ua), (mb, ub)) in enumerate(DESCARTES_PAIRS):
-        y = decimal(str(2.0 * row), METRE)  # each pair on its own line, 2 m apart
-        for label, x, mass, v, side in (
-            ("a", "-0.5", ma, ua, "left"), ("b", "0.5", mb, ub, "right"),
-        ):  # fmt: skip
-            scene.add_body(
-                f"{name}, {label} ({side})",
-                x=Vector2(decimal(x, METRE), y),
-                v=Vector2(decimal(str(v), METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
-                mass=decimal(str(mass), KILOGRAM),
-                radius=decimal("0.4", METRE),
-            )  # fmt: skip
-    scene.stop_at_time(decimal("0.3", SECOND))
-
-
-UNIVERSE_PRESETS = [
-    Preset(
-        "MOMENTUM_FROM_NOWHERE",
-        "Collisions that break momentum",
-        "In a universe whose collisions are no pair, the cue ball takes back half the impulse "
-        "it gives: the pair gains 0.227 kg m/s at each collision, and the energy it gains is "
-        "0.302 J seen from the table and -0.151 J seen riding with the cue ball.",
-        momentum_from_nowhere,
-        focus="Object ball, table",
-        view="plane",
-        strobe=decimal("0.05", SECOND),
-        tier=4,
-    ),
-] + from_programs(7, ("GLANCING_HIT_WITHOUT_THE_THIRD_LAW",)) + [
+UNIVERSE_PRESETS = from_programs(
+    4, ("MOMENTUM_FROM_NOWHERE", "NEGATIVE_MASS_COLLISION", "DESCARTES_RULES_OF_IMPACT")
+) + from_programs(7, ("GLANCING_HIT_WITHOUT_THE_THIRD_LAW",)) + [
     Preset(
         "BALL_BOUNCES_HIGHER",
         "A ball bounces higher each time",
@@ -493,19 +403,6 @@ UNIVERSE_PRESETS = [
         tier=5,  # A2.2 is bent, but the chase needs gravitation between bodies, Tier 5's
     ),
     Preset(
-        "NEGATIVE_MASS_COLLISION",
-        "A negative mass strikes a positive one",
-        "In a universe whose masses may be negative, a -1 kg body at 1 m/s strikes a 2 kg body "
-        "at rest, elastically: both move off along -x, the striker at 3 m/s and the struck body "
-        "at 2 m/s, its momentum -1 kg m/s and kinetic energy -0.5 J kept. A pair whose masses "
-        "sum to zero has no outcome, and is refused.",
-        negative_mass_collision,
-        focus="Positive mass",
-        view="plane",
-        strobe=decimal("0.1", SECOND),
-        tier=4,  # A2.2 is bent, but the collision is Tier 4's
-    ),
-    Preset(
         "NEGATIVE_MASS_ON_A_SPRING",
         "A negative mass on a spring runs away",
         "In a universe whose masses may be negative, a -1 kg block let go 1 mm past the rest "
@@ -529,18 +426,5 @@ UNIVERSE_PRESETS = [
         view="plane",
         strobe=decimal("1", SECOND),
         tier=5,  # A2.2 is bent, but the pull between the two is Tier 5's
-    ),
-    Preset(
-        "DESCARTES_RULES_OF_IMPACT",
-        "Descartes's rules of impact: the quantity of motion kept, the momentum lost",
-        "In a universe that collides bodies by Descartes's seven rules (Principia philosophiae, "
-        "1644, Part II, arts. 46 to 52), eight pairs of bodies on a line meet: rule 4 has a "
-        "moving 1 kg body at 3 m/s rebound from a 2 kg body at rest, which does not move; the "
-        "scalar quantity of motion is kept in every pair and the vector momentum is not.",
-        descartes_rules_of_impact,
-        focus="Rule 4, b (right)",
-        view="plane",
-        strobe=decimal("0.05", SECOND),
-        tier=4,
     ),
 ]

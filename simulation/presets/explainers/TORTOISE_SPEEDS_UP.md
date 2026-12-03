@@ -34,16 +34,6 @@ Set the tortoise's acceleration to 0.2 m/s²: the meetings move to 12.98 s and 7
 
 The tortoise accelerates without limit, past 21 m/s (A0.14).
 
-### Build it yourself
-
-```python
-scene.set_step_size(decimal("0.001", SECOND))
-achilles = scene.add_object("Achilles", x=decimal("0.0", METRE), v=decimal("10.0", METRE_PER_SECOND), a=decimal("0.0", METRE_PER_SECOND_SQUARED))
-tortoise = scene.add_object("Tortoise", x=decimal("100.0", METRE), v=decimal("1.0", METRE_PER_SECOND), a=decimal("0.1", METRE_PER_SECOND_SQUARED))
-scene.watch_meeting(achilles.id, tortoise.id)
-scene.stop_at_time(decimal("200", SECOND))
-```
-
 ### Sources
 
 Zeno's chase, as in ZENO_SPEED_RATIOS (Aristotle, *Physics* VI.9, 239b). The tortoise's acceleration of 0.1 m/s² is a labelled assumption, small enough that the first meeting stays near Zeno's 11 s.

@@ -26,24 +26,6 @@ Two forces on one body, on two axes, each doing its own work: the wind changes n
 
 Blow 10 N on the 5 kg ball instead: ten times the force on ten times the mass, and it drifts 4.0733 m, landing beside the light ball.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
-scene.set_planet("earth")
-for name, mass in (("0.5 kg ball", "0.5"), ("5 kg ball", "5")):
-    ball = scene.add_body(
-        name,
-        x=Vector2(0.0 * METRE, decimal("20", METRE)),
-        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=decimal(mass, KILOGRAM),
-    )
-    scene.set_force(ball.id, "wind", Vector2(decimal("1", NEWTON), 0.0 * NEWTON))
-    landing = scene.watch_position(ball.id, 0.0 * METRE, axis=1)
-scene.stop_when(landing)
-```
-
 ### Sources
 
 Shiffman, *The Nature of Code*, Chapter 2, "Forces" (a wind and gravity applied to bodies of different mass; gravity scaled by the mass, so its effect cancels); MIT 8.01 Fall 1999 (Lewin), Lecture 6, "Newton's First, Second, and Third Laws"; G. Petit and B. Luzum (eds.), IERS Conventions (2010), table 1.1 (the Earth's G M).

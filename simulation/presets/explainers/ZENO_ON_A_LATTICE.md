@@ -30,18 +30,6 @@ Halve the cell and the tick together: the meeting's window halves. Give the tort
 
 An alternate universe (A0.2 bent); no experiment has found a least length of space.
 
-### Build it yourself
-
-```python
-scene.set_step_size(decimal("0.001", SECOND))
-scene.bend("A0.2", decimal("0.001", METRE))
-achilles = scene.add_object("Achilles", x=decimal("0", METRE), v=decimal("10", METRE_PER_SECOND),
-                            a=0.0 * METRE_PER_SECOND_SQUARED)
-tortoise = scene.add_object("Tortoise", x=decimal("100", METRE), v=decimal("1", METRE_PER_SECOND),
-                            a=0.0 * METRE_PER_SECOND_SQUARED)
-scene.stop_when(scene.watch_meeting(achilles.id, tortoise.id))
-```
-
 ### Sources
 
 Zeno's Achilles and the tortoise (Aristotle, *Physics* VI.9, 239b); the stage table of ACHILLES_AND_THE_TORTOISE beside the lattice's six stages; the lattice is this project's labelled choice (A0.2 bent), logged in `docs/notes/tier_notes/tier0.md`, entry 37.

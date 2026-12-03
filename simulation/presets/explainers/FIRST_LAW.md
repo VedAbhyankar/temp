@@ -30,30 +30,6 @@ Newton's first law: with no net force a body keeps its velocity, whether it is a
 
 Schedule the rope ahead to end at 5 s too: the sled coasts on at 2 m/s, 16 m along at 8 s, and its 4 m/s watch is never answered.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
-scene.add_body(
-    "Puck",
-    x=Vector2(0.0 * METRE, 0.0 * METRE),
-    v=Vector2(decimal("3", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
-    mass=decimal("0.17", KILOGRAM),
-)
-sled = scene.add_body(
-    "Sled",
-    x=Vector2(0.0 * METRE, decimal("2", METRE)),
-    v=Vector2(decimal("2", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
-    mass=decimal("20", KILOGRAM),
-)
-scene.set_force(sled.id, "rope ahead", Vector2(decimal("40", NEWTON), 0.0 * NEWTON))
-scene.set_force(sled.id, "rope behind", Vector2(decimal("-40", NEWTON), 0.0 * NEWTON))
-scene.schedule_force(sled.id, decimal("5", SECOND), "rope behind", None)
-scene.watch_velocity(sled.id, decimal("4", METRE_PER_SECOND), axis=0)
-scene.stop_at_time(decimal("8", SECOND))
-```
-
 ### Sources
 
 Newton, *Principia* (1687), Law I ("Every body perseveres in its state of rest, or of uniform motion in a right line, unless it is compelled to change that state by forces impress'd thereon", Motte's translation, 1729); MIT 8.01 Fall 1999 (Lewin), Lecture 6, "Newton's First, Second, and Third Laws" (the first law, valid only in a frame that is not accelerating).

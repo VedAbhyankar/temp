@@ -34,38 +34,6 @@ Set the Ball to 6 rad/s: 12 m/s and 72 m/s². The Faller then needs a fall of 4 
 
 The circles are prescribed (A1.20); Huygens's force is the cause of the acceleration, Tier 2's subject.
 
-### Build it yourself
-
-```python
-from physics.kinematics import curvilinear
-
-scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
-
-
-def turning(name, radius, rate):
-    centre = Vector.zero(2, METRE)
-    path = curvilinear.circle(centre, decimal(radius, METRE), Quantity(0.0), decimal(rate, SECOND**-1))
-    scene.add_path(name, path, pole=centre)
-
-
-for radius, rate in (("1", "3"), ("2", "1.5"), ("4", "0.75")):  # one speed, 3 m/s: omega = 3 / radius
-    turning(f"3 m/s on radius {radius} m", radius, rate)
-for rate in ("0.5", "1", "1.5", "2"):  # one radius, 2 m: omega = speed / 2
-    turning(f"2 m on speed {float(rate) * 2:g} m/s", "2", rate)
-for radius in ("1", "2", "4"):  # one period, 2 pi s: omega = 1 rad/s, speed = radius
-    turning(f"period 2 pi s, radius {radius} m", radius, "1")
-turning("Ball, radius 2 m at 3 rad/s", "2", "3")  # Theorem V's circle: speed 6 m/s
-faller = scene.add_object(
-    "Faller",
-    x=Vector2(decimal("5", METRE), 0.0 * METRE),
-    v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-    a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-18", METRE_PER_SECOND_SQUARED)),
-)
-scene.watch_velocity(faller.id, decimal("-6", METRE_PER_SECOND), axis=1)
-scene.stop_when(scene.watch_position(faller.id, decimal("-1", METRE), axis=1))
-```
-
 ### Sources
 
 Huygens, *Horologium Oscillatorium* (1673), Part V, Theorems I to V, as the dossier `docs/lab/experiments/HUYGENS_HOROLOGIUM.md` reads them (the Latin as OCR, the statements without proof). The kinematic form a = v^2 / r is the project's, written for an acceleration (Tier 1, `docs/project/stops/stop01_specs.md` section 1.4). The sweep values are `[label]` round numbers that spread the ratios; the readings are the run's, with ranges as the sandbox prints them.

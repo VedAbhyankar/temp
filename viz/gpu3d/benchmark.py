@@ -25,9 +25,11 @@ WARMUP = 5  # frames drawn and not counted (--warmup)
 SIZE = (900, 700)  # the view's size in points, for both views
 
 
-def stress_frames(count, frames, warmup=None):
+def stress_frames(count, frames, warmup=None, grow=False):
     """(snapshot, paths) for each of `frames` frames of `count` bodies: a preset's snapshot as the
-    template of every body, each moved on its own inclined circle."""
+    template of every body, each moved on its own inclined circle. Each path is the last PATH_POINTS
+    places (a window that slides, every place new each frame), or, with `grow`, every place since
+    the start (as a recording grows: one new place a frame)."""
     from simulation import presets, readings
 
     template = readings.snapshot(presets.load(presets.find_preset("ADAMS_PLANET")))
@@ -54,7 +56,10 @@ def stress_frames(count, frames, warmup=None):
             found = {**body["x"], "components": [{"value": c, "radius": 0.0} for c in here]}
             objects.append({**body, "id": f"obj{i}", "name": f"body {i}", "x": found,
                             "color": f"#{(i * 2654435761) % 0xFFFFFF:06x}"})  # fmt: skip
-            paths[f"obj{i}"] = [place(i, now - 0.05 * k) for k in range(PATH_POINTS, -1, -1)]
+            if grow:
+                paths[f"obj{i}"] = [place(i, 0.05 * k) for k in range(frame + PATH_POINTS + 1)]
+            else:
+                paths[f"obj{i}"] = [place(i, now - 0.05 * k) for k in range(PATH_POINTS, -1, -1)]
         yield {**template, "objects": objects}, paths
 
 
@@ -84,7 +89,7 @@ def measure_solid(app, count, frames, side_views, warmup):
     return median_ms(feed), median_ms(drawn)
 
 
-def measure_gpu(app, count, frames, warmup):
+def measure_gpu(app, count, frames, warmup, grow=False):
     from PySide6.QtCore import QEventLoop, QTimer
 
     from viz.gpu3d.view import Gpu3DView
@@ -98,7 +103,8 @@ def measure_gpu(app, count, frames, warmup):
     window.beforeSynchronizing.connect(lambda: stamps.setdefault("start", time.perf_counter()))
     window.afterFrameEnd.connect(loop.quit)
     feed, drawn, render = [], [], []
-    for k, (snapshot, paths) in enumerate(stress_frames(count, frames, warmup)):
+    fed = []
+    for k, (snapshot, paths) in enumerate(stress_frames(count, frames, warmup, grow)):
         stamps.clear()
         t0 = time.perf_counter()
         view.show_state(snapshot, [], paths, {}, {}, None)
@@ -109,11 +115,12 @@ def measure_gpu(app, count, frames, warmup):
         if k >= warmup:
             feed.append(t1 - t0)
             drawn.append(t2 - t0)
+            fed.append(view.fed_places)
             if "start" in stamps:
                 render.append(t2 - stamps["start"])
     spheres = view.sphere_count
     view.close()
-    return median_ms(feed), median_ms(drawn), median_ms(render or [0.0]), spheres
+    return median_ms(feed), median_ms(drawn), median_ms(render or [0.0]), spheres, statistics.median(fed)
 
 
 def main(argv=None):
@@ -122,6 +129,7 @@ def main(argv=None):
     parser.add_argument("--frames", type=int, default=40)
     parser.add_argument("--warmup", type=int, default=WARMUP)
     parser.add_argument("--only", choices=["solid", "solid-alone", "gpu"], help="measure one view only")
+    parser.add_argument("--growing", action="store_true", help="paths grow by a place a frame, not slide")
     parser.add_argument("--json", help="write the table here")
     args = parser.parse_args(argv)
 
@@ -142,8 +150,8 @@ def main(argv=None):
             row["solid_alone_feed"], row["solid_alone_frame"] = measure_solid(
                 app, count, args.frames, False, args.warmup)  # fmt: skip
         if on_screen and args.only in (None, "gpu"):
-            row["gpu_feed"], row["gpu_frame"], row["gpu_render"], row["gpu_spheres"] = measure_gpu(
-                app, count, args.frames, args.warmup)  # fmt: skip
+            (row["gpu_feed"], row["gpu_frame"], row["gpu_render"], row["gpu_spheres"],
+             row["gpu_places_written"]) = measure_gpu(app, count, args.frames, args.warmup, args.growing)  # fmt: skip
         rows.append(row)
         print({key: round(value, 2) if isinstance(value, float) else value
                for key, value in row.items()}, flush=True)  # fmt: skip

@@ -30,25 +30,6 @@ Give the speeder a 100 m head start: the meeting moves to 22.91 s, at 787.3 m. H
 
 The police car keeps 3 m/s² up to 216 km/h and beyond (A0.14).
 
-### Build it yourself
-
-```python
-scene.set_step_size(decimal("0.01", SECOND))
-police = scene.add_object(
-    "Police car",
-    x=0.0 * METRE,
-    v=0.0 * METRE_PER_SECOND,
-    a=decimal("3", METRE_PER_SECOND_SQUARED),
-)
-speeder = scene.add_object(
-    "Speeder",
-    x=0.0 * METRE,
-    v=decimal("30", METRE_PER_SECOND),
-    a=0.0 * METRE_PER_SECOND_SQUARED,
-)
-scene.stop_when(scene.watch_meeting(police.id, speeder.id))
-```
-
 ### Sources
 
 MIT 8.01 Fall 1999 (Lewin), Lec. 2; MIT 18.01 Fall 2006 (Jerison), Lec. 1 (a maximum where the derivative is zero).

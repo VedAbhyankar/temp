@@ -25,6 +25,6 @@ body "Soft ball"
   mass 0.2 kg
 
 restitution 1.0
-restitution between "Soft ball" and Wall 0.5
+restitution between "Soft ball" and Wall with 0.5
 
 stop at 1.0 s

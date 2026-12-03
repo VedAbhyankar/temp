@@ -24,28 +24,6 @@ Potential energy is the weight's work counted from a reference: −m g · (x −
 
 Start the second ball at 50 m and watch it reach 30 m. Its potential energy runs from 980 J down to 587.92 ± 0.19 J: the same 392 J lost. It arrives at 2.020305 s, falling at 19.799 m/s.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
-scene.set_gravity(
-    Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
-)
-for name, along, top, bottom in (
-    ("Ball above the origin", "0", "20", "0"),
-    ("Ball below the origin", "5", "0", "-20"),
-):
-    ball = scene.add_body(
-        name,
-        x=Vector2(decimal(along, METRE), decimal(top, METRE)),
-        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=decimal("2", KILOGRAM),
-    )
-    landing = scene.watch_position(ball.id, decimal(bottom, METRE), axis=1)
-scene.stop_when(landing)
-```
-
 ### Sources
 
 MIT 8.01 Fall 1999 (Lewin), Lecture 11, "Work, Energy, and Universal Gravitation" (potential energy is defined up to a constant; only its differences are physical).

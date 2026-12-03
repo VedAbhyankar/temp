@@ -30,21 +30,6 @@ Set A1.3 and A1.26 back to Euclid's: the same path is NEWTONS_POLYGON's inscribe
 
 An alternate universe (A1.3, A1.26 bent): the dot and cross products stay Euclid's, so the scene's angles and energies keep their usual meaning.
 
-### Build it yourself
-
-```python
-from physics.kinematics.polygon import polygon_path
-
-scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
-scene.bend("A1.3", "manhattan")  # A1.3 bent: distances are the taxicab ones
-scene.bend("A1.26", "manhattan")  # A1.26 bent: a speed is |v_x| + |v_y|
-centre = Vector.zero(2, METRE)
-stone = polygon_path(centre, decimal("10", METRE), decimal("8", SECOND), 4)
-scene.add_path("Stone", stone, pole=centre)
-scene.stop_at_time(decimal("8", SECOND))
-```
-
 ### Sources
 
 The construction is Newton's polygon, Principia (1687), Book I, Proposition 1, the polygon of kicks that the project's `polygon_path` takes as its path (Tier 1, `physics/kinematics/polygon.py`). The two bends are A1.3 and A1.26, registered in `docs/notes/tier_notes/tier1.md`. The taxicab circumference and speed are worked by hand from the norm (`[hand]`); the Euclid comparison is `[hand]` from v = 2 pi R / T.

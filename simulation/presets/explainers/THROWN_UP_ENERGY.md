@@ -28,22 +28,6 @@ Kinetic energy turned into potential energy and back, by the weight's work. The 
 
 Throw it twice as fast, at 29.4 m/s: four times the energy, 432.18 J, carries it four times as high. It tops out 44.0092 m up at 2.99382 s and is back at 5.98764 s, falling at 29.4 m/s.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
-scene.set_planet("earth")
-ball = scene.add_body(
-    "Ball",
-    x=Vector2(0.0 * METRE, 0.0 * METRE),
-    v=Vector2(0.0 * METRE_PER_SECOND, decimal("14.7", METRE_PER_SECOND)),
-    mass=decimal("1", KILOGRAM),
-)
-scene.watch_velocity(ball.id, 0.0 * METRE_PER_SECOND, axis=1)
-scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE, axis=1))
-```
-
 ### Sources
 
 MIT 8.01 Fall 1999 (Lewin), Lecture 11, "Work, Energy, and Universal Gravitation" (gravitational potential energy, conservative forces, conservation of mechanical energy).

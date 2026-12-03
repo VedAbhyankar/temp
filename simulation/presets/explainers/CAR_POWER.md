@@ -26,22 +26,6 @@ Power is the rate at which a force does work, F · v, in watts: the same push de
 
 Make the car 2000 kg. The same 2000 N gives it 10 m/s by 10 s and 100 kJ of kinetic energy, the work reading 99.99 ± 0.01 kJ, at a power of 20 kW. Its v_x = 10 m/s comes at the stop itself, and the watch is not answered before it.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
-car = scene.add_body(
-    "Car",
-    x=Vector2(0.0 * METRE, 0.0 * METRE),
-    v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-    mass=decimal("1000", KILOGRAM),
-)
-scene.set_force(car.id, "drive", Vector2(decimal("2000", NEWTON), 0.0 * NEWTON))
-scene.watch_velocity(car.id, decimal("10", METRE_PER_SECOND), axis=0)
-scene.stop_at_time(decimal("10", SECOND))
-```
-
 ### Sources
 
 MIT 8.01 Fall 1999 (Lewin), Lecture 14, "Orbits and Escape Velocity" (power, the rate at which a force does work, in watts); Lecture 11, "Work, Energy, and Universal Gravitation" (the work–energy theorem).

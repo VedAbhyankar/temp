@@ -26,27 +26,6 @@ The third law with a meeting: the rope's pull is one pair of forces, so the ligh
 
 Make both skaters 75 kg: they meet halfway, at 5 m, after exactly 5 s, each moving at 2 m/s.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
-light = scene.add_body(
-    "Light skater",
-    x=Vector2(0.0 * METRE, 0.0 * METRE),
-    v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-    mass=decimal("50", KILOGRAM),
-)
-heavy = scene.add_body(
-    "Heavy skater",
-    x=Vector2(decimal("10", METRE), 0.0 * METRE),
-    v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-    mass=decimal("100", KILOGRAM),
-)
-scene.set_force_pair(light.id, heavy.id, "rope", Vector2(decimal("30", NEWTON), 0.0 * NEWTON))
-scene.stop_when(scene.watch_meeting(light.id, heavy.id, axis=0))
-```
-
 ### Sources
 
 Newton, *Principia* (1687), Law III ("the mutual actions of two bodies upon each other are always equal, and directed to contrary parts", Motte's translation, 1729); MIT 8.01 Fall 1999 (Lewin), Lecture 6, "Newton's First, Second, and Third Laws".

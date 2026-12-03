@@ -257,23 +257,47 @@ line once the rows of Tiers 2 to 9 stood: before, six programs held `# not yet:`
   once with an end as `force NAME on BODY = V to E`, with no `from 0 s` (the form of Tier 2's fix).
 
 
+## Tier 4
+
+Tier 4 has 33 presets, all built from `worlds/tier4/KEY.scene` with no build function, and `CUT_OVER = ("0", "1", "2", "3", "4")`.
+`tools/language_parity.py --tier 4` ran on the Python presets of the commit before the deletions against the programs as they
+stand: 24 equal, 8 equal (order) (CRADLE_TWO_IN_TWO_OUT, MOMENTUM_FROM_NOWHERE, NEGATIVE_MASS_COLLISION,
+DESCARTES_RULES_OF_IMPACT and the four rockets, where the lowering makes every rocket, then every stage), and
+NEWTONS_PENDULUM_COLLISIONS "equal run, calls differ" (the rigid bodies' `omega`: the form passes 0 where the build passes None, a
+spin of zero both ways). Every run, readings and evidence, equals its preset's, and the fields of each preset (name,
+description, focus, view, strobe, steps, shows, no_evidence, stacked, saved, evidence, explainer) are equal before and after.
+Three of the four rocket programs and GODDARD_1926 first failed at the run (E801), a defect of the lowering: the rocket's `name` slot
+was replaced by its stage's `name` slot, a reference (`lower._construct`: a property's slot no longer replaces the owner's own).
+
+- Tiers stated by the programs (note 168): THE_EARTH_RECOILS states `tier 5` (velocity Verlet and gravitation), so its preset is Tier 5's;
+  NEWTONS_PENDULUM_COLLISIONS states `tier 7` (contact, the disc shapes, the pair restitution).
+- The language gained: the pair restitution reads `restitution between A and B with E` (the form held two values in a row,
+  `"B, case 1" 0.55`, E216; `at` reads as a moment); the migration writes a stage and a thrust turning as lines of the rocket's block
+  (`rad` and `rad/s` for the turning), `collisions none` for the call `set_collisions(None)`, and a tier a row needs where the preset's
+  own is lower; the program keeps the last of two stops.
+- Evidence kept as Python functions, found by the key (`simulation/presets/evidence_kept.py`): STOP_SHOT, GLIDERS_EXCHANGE and GLIDERS_STICK
+  (`tier4._collision_evidence`), HUYGENS_AND_WREN, ROBINS_PENDULUM, NEWTONS_PENDULUM_COLLISIONS and GODDARD_1926. The other 26 have no evidence
+  and no reason for lacking it (`LACKING`).
+- By hand: NEWTONS_PENDULUM_COLLISIONS (the migration does not read a rigid body's shape object yet) and THE_EARTH_RECOILS's tier.
+
 ## Tiers 6 and 7 (partly cut over)
 
-Neither tier is in `CUT_OVER`: a tier joins it only when all its presets are programs. 6 of Tier 6's 18 presets and 14 of Tier
-7's 22 are built from `worlds/tierT/KEY.scene` with their build functions deleted; the rest stay on their Python build
+Neither tier is in `CUT_OVER`: a tier joins it only when all its presets are programs. 6 of Tier 6's 18 presets and 18 of Tier
+7's 23 (the 17 below and NEWTONS_PENDULUM_COLLISIONS of Tier 4) are built from `worlds/tierT/KEY.scene` with their build functions deleted; the rest stay on their Python build
 until the compiler holds the mechanisms below. `tools/language_parity.py` ran on the Python presets of the commit before the
-deletions: all 20 programs equal their presets in their runs, readings and evidence. Verdicts: every one "equal run, calls
+deletions: all 23 programs equal their presets in their runs, readings and evidence. Verdicts: every one "equal run, calls
 differ", for two causes that change no reading. T67-1: the lowering makes `restitution` (phase 4) after the bodies, the build
-before them (17 of the 20); T67-2: the lowering passes `orientation` and `omega` as zero where the build passes None (the
+before them (20 of the 23); T67-2: the lowering passes `orientation` and `omega` as zero where the build passes None (the
 five Tier 6 rigid bodies without them). PUSHES_ON_TWO_LINES and GLANCING_HIT_WITHOUT_THE_THIRD_LAW differ in the place of
 `bend` (before `set_axes`).
 
 Tier 6 on programs: BALL_ACROSS_A_MERRY_GO_ROUND, SPINNING_WHEEL, MOTOR_SPINS_A_WHEEL, BRAKED_FLYWHEEL, SPINNING_BATON,
 COUPLE_AND_PUSH. Tier 7 on programs: BALL_BOUNCES_BACK, BALL_BOUNCES_LOWER, BALL_BOUNCES_ON_THE_MOON, BOX_LANDS_ON_A_CORNER,
 DISCS_MEET_OFF_CENTRE, THREE_BOX_STACK, NEWTONS_CRADLE, SUPERBALL_IN_A_BOX, BLOCK_ON_A_FRICTIONLESS_SLOPE, BALL_OFF_A_WALL,
-ROD_STRUCK_OFF_CENTRE, CORNER_SENDS_IT_BACK, PUSHES_ON_TWO_LINES, GLANCING_HIT_WITHOUT_THE_THIRD_LAW. Evidence: the four
-bounce and slope presets keep Python functions (`tier7.KEPT_EVIDENCE`, found by key in `evidence_kept.py`); the other 16
-have no evidence and no reason for lacking it (`LACKING`).
+ROD_STRUCK_OFF_CENTRE, CORNER_SENDS_IT_BACK, PUSHES_ON_TWO_LINES, GLANCING_HIT_WITHOUT_THE_THIRD_LAW, and (after the merge of Tier 4's
+`restitution between A and B with E`, which reads quoted names) DOMINOES_ON_ICE, NEWTONS_PENDULUMS, THREE_RESTITUTIONS. Evidence: the
+bounce, slope and Newton's pendulums presets keep Python functions (`tier7.KEPT_EVIDENCE`, found by key in `evidence_kept.py`); the other
+18 have no evidence and no reason for lacking it (`LACKING`).
 
 What the migration (`tools/migrate.py`) gained, each change in its writing of statements: a rigid body's `shape`, `angle` and
 `omega` are lines of the body's block, the shape read off the built object by the `build` of the table's templates; a static
@@ -307,10 +331,8 @@ Tier 6, 12 presets:
   no truth value`: `moments` is a `vector kg m^2` slot lowered to a `Vector`, where `add_body_in_space(moments=...)` takes a tuple
   of three quantities.
 
-Tier 7, 8 presets:
+Tier 7, 5 presets:
 
-- DOMINOES_ON_ICE, NEWTONS_PENDULUMS, THREE_RESTITUTIONS: `restitution between "Elastic A" and "Elastic B" 1.0` gives E216 (two
-  values in a row: a quoted name, then a number). With bare names it checks and runs; the bodies' names have spaces.
 - ICE_SPHERES_AND_SATURNS_RINGS, ICE_LAW_BESIDE_CONSTANT_E: `set_restitution(ice_law())` takes a `SpeedLaw` (A7.23), where the row takes a quantity;
   the row `restitution` has a slot for a number only. It needs a word or a function for the law (`ice_law()`, and the constant e beside it).
 - THE_BREAK: `add_rigid_body(shape=shapes.Ball(radius))` (`Ball` is a `Disc` that touches as one, with another moment, A6.2): no

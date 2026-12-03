@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (
 from viz.formatting import figure_text, number, range_text, verdict_text
 from viz.icons import dot
 from viz.markdown_page import Reader
+from viz.program_section import explainer_with_program
 from viz.widgets import UpAndDown, caption, rows, set_row, table
 
 # A paragraph opening on a moment: "At t = 2.021 s, ...", "At t = 343 200 s, ...", "At t = 87.9 days, ..."
@@ -79,7 +80,7 @@ class ExplainerPanel(QWidget):
 
     def show_preset(self, preset):
         self.browser.show_markdown(
-            f"## {preset.name}\n\n{preset.description}\n\n{preset.explainer}"
+            f"## {preset.name}\n\n{preset.description}\n\n{explainer_with_program(preset)}"
         )
         self._preset, self._marked = preset, None
         document = self.browser.document()

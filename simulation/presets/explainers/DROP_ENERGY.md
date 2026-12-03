@@ -28,21 +28,6 @@ The work–energy theorem in its simplest case: the weight's work, the potential
 
 Drop it from 45 m: it starts with 883.814 J and lands at 3.02736 s at 29.7289 m/s, with ½ × 2 × 29.7289² = 883.808 ± 0.008 J of kinetic energy, which holds the 883.814 J it started with.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.0001", SECOND))
-scene.set_planet("earth")
-ball = scene.add_body(
-    "Ball",
-    x=Vector2(0.0 * METRE, decimal("20", METRE)),
-    v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-    mass=decimal("2", KILOGRAM),
-)
-scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE, axis=1))
-```
-
 ### Sources
 
 MIT 8.01 Fall 1999 (Lewin), Lecture 11, "Work, Energy, and Universal Gravitation" (work, kinetic and potential energy, the work–energy theorem, conservation of mechanical energy).
