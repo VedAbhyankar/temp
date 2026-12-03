@@ -47,6 +47,11 @@ of the dataset the lines cannot name. The other 36 have no evidence and no reaso
 Presets of a tier cut over that state neither evidence nor a reason for lacking it (`LACKING`) leave the gap counted
 as lacking (Preset's docstring, decision 94); their programs hold no `evidence` and no `no_evidence` line.
 
+Tier 7 keeps five (BALL_BOUNCES_BACK, BALL_BOUNCES_LOWER, BALL_BOUNCES_ON_THE_MOON, BLOCK_ON_A_FRICTIONLESS_SLOPE, NEWTONS_PENDULUMS:
+`tier7.KEPT_EVIDENCE`), each a prediction worked at the run from the drag's bound (`bounce_drag`) or the folio's power,
+set beside a dataset's record; the other Tier 6 and Tier 7 presets built from their programs have no evidence and no
+reason for lacking it (the open gap).
+
 The functions stand in the modules of their data, and are found here when a program's preset is made, which happens at
 the foot of those modules.
 """
@@ -68,6 +73,11 @@ LACKING = frozenset(
     }
 ) | frozenset(
     {
+        "BALL_ACROSS_A_MERRY_GO_ROUND", "SPINNING_WHEEL", "MOTOR_SPINS_A_WHEEL", "BRAKED_FLYWHEEL",
+        "ONE_TORQUE_THREE_SHAPES", "SPINNING_BATON", "REACTION_WHEEL", "COUPLE_AND_PUSH", "WHERE_THE_MASS_IS",
+        "BOX_LANDS_ON_A_CORNER", "DISCS_MEET_OFF_CENTRE", "THREE_BOX_STACK", "NEWTONS_CRADLE", "SUPERBALL_IN_A_BOX",
+        "BALL_OFF_A_WALL", "ROD_STRUCK_OFF_CENTRE", "CORNER_SENDS_IT_BACK", "PUSHES_ON_TWO_LINES",
+        "GLANCING_HIT_WITHOUT_THE_THIRD_LAW", "BALL_BOUNCES_HIGHER", "CRADLE_THAT_GAINS", "DOMINOES_ON_ICE", "THREE_RESTITUTIONS",
         "PASSING_THROUGH", "BOWLING", "TENNIS_AND_BASKETBALL", "REAR_END", "TACKLE", "CROSSROADS", "CUT_SHOT",
         "GLANCING_PUCKS", "COLLISION_IN_SPACE", "ROW_OF_BALLS", "AIR_TABLE", "SLED_PUSH", "PUCK_STRUCK_SIDEWAYS",
         "GLIDERS_PUSHED_APART", "THROWN_AT_EACH_OTHER", "THE_EARTH_RECOILS", "CRADLE_TWO_IN_TWO_OUT",
@@ -85,7 +95,7 @@ LACKING = frozenset(
     "PHASE_PATCH_RK4", "PHASE_PATCH_STIFFENING_SPRING", "FLYBY_CANNOT_CAPTURE", "THREE_BODY_CAPTURE",
     "CAPTURE_BY_DRAG", "INVERSE_CUBE_SPIRAL", "FOUR_AXES_ORBITS", "MANHATTAN_SPEEDS", "FORWARD_DRIVE",
     }
-)  # the presets of Tiers 2 to 5 with no evidence and no reason for lacking it (the open gap)
+)  # the presets of Tiers 2 to 7 with no evidence and no reason for lacking it (the open gap)
 
 KEPT_BY_NAME = {  # Tier 5: the key -> the module of simulation.presets and the function there (a function of the scene)
     "MERCURY_ELLIPSE": ("tier5", "_kepler_evidence"),
@@ -131,6 +141,10 @@ def found_by(key):
     the program's lines must state it."""
     if key in LACKING:
         return None
+    if key in ("BALL_BOUNCES_BACK", "BALL_BOUNCES_LOWER", "BALL_BOUNCES_ON_THE_MOON", "BLOCK_ON_A_FRICTIONLESS_SLOPE", "NEWTONS_PENDULUMS"):
+        from simulation.presets.tier7 import KEPT_EVIDENCE
+
+        return KEPT_EVIDENCE[key]
     if key == "MASSES_FALL_TOGETHER":
         from simulation.presets.tier2 import _falling_evidence
 

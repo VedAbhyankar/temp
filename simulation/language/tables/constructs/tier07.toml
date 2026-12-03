@@ -43,13 +43,33 @@ tier = "7"
 assumption = "A7.1"
 since = 1
 declares = "body"
-# add_static_body(name, x, shape, orientation): the shape argument names K8's slot, pending until K8 (see the header).
+block = ["shape"]
+# add_static_body(name, x, shape, orientation): the static body's shape is its property (owner static, below), built by
+# the shape's builder as the body's is (tier00.toml); a static floor or wall is a disc or a box.
 calls = [
-  { method = "add_static_body", args = { name = "name", x = "x", shape = "shape", orientation = "angle" } },
+  { method = "add_static_body", args = { name = "name", x = "x", orientation = "angle" }, when = "shape", if = { shape = "disc" }, build = "physics.rotation.shapes.Disc", build_args = { radius = "disc_radius" }, build_param = "shape" },
+  { method = "add_static_body", args = { name = "name", x = "x", orientation = "angle" }, when = "shape", if = { shape = "box" }, build = "physics.rotation.shapes.Box", build_args = { width = "box_width", height = "box_height" }, build_param = "shape" },
 ]
 say = "a static body named {name}, a floor or a wall that never moves"
 slot_say = { x = "{owner} stands at {x}", angle = "{owner} is turned by {angle}" }
 example = "static Floor\n  shape box 4.0 m by 1.0 m\n  x (0.0, -0.5) m"
+
+[[construct]]
+word = "shape"
+owner = "static"
+forms = ["shape disc <disc_radius>", "shape box <box_width> by <box_height>"]
+slots.disc_radius = { type = "quantity m", required = true, kinds = ["disc"], assumption = "A7.1" }
+slots.box_width = { type = "quantity m", required = true, kinds = ["box"], assumption = "A7.1" }
+slots.box_height = { type = "quantity m", required = true, kinds = ["box"], assumption = "A7.1" }
+phase = 3
+once = true
+tier = "7"
+assumption = "A7.1"
+since = 1
+calls = []
+say = "its shape is the outline a contact meets (A7.1)"
+slot_say = { disc_radius = "a disc of radius {disc_radius}", box_width = "a box {box_width} wide", box_height = "{box_height} high" }
+example = "static Floor\n  shape box 4.0 m by 1.0 m\n  x (0.0 m, -0.5 m)"
 
 [[construct]]
 word = "friction"

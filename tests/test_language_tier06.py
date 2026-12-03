@@ -26,7 +26,7 @@ SHAPES = {  # kind: (its form, its slots, its class in physics.rotation.shapes)
     "ring": ("shape ring <ring_radius>", ("ring_radius",), shapes.Ring),
 }
 SIZES = {"disc": "1.0 m", "box": "1.0 m by 0.5 m", "dumbbell": "1.0 m", "ring": "1.0 m"}
-WAITING: dict = {}  # COUPLE_AND_PUSH waited on Tier 2's force (K4), which is built: every program lowers
+WAITING: dict = {"ROD_FROM_LUMPS.scene": "a LumpedRod shape (A6.22) has no row: its bodies are not made, so its watches name none"}
 FILE = "probe.scene"
 PROBE = """language 1
 scene "probe"

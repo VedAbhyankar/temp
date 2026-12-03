@@ -9,14 +9,18 @@ as a disc eight times as heavy, and twice as slowly as one half as long: what
 resists a torque is where the mass is. Each build function calls the Scene's
 public methods and nothing else, written out in full so its explainer can show
 the very same code.
+
+The presets the language states are built from their programs, worlds/tier6/KEY.scene (language_spec.md 11.4); the others
+still have a build function, each waiting on a mechanism of the compiler (docs/lab/language_cutover.md).
 """
 
 from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
 from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM, NEWTON
+from mathematics.units_dynamics import KILOGRAM, NEWTON  # NEWTON: names the explainers' code takes
 from physics.rotation import shapes
 from mathematics.units_rotation import NEWTON_METRE
 from simulation.presets.preset import Preset
+from simulation.presets.programs import from_programs
 
 
 def reaction_wheel(scene):
@@ -44,30 +48,6 @@ def reaction_wheel(scene):
     scene.stop_at_time(decimal("56", SECOND))
 
 
-def couple_and_push(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("0.01", SECOND))
-    scene.set_integrator("velocity verlet")
-    at_rest = Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND)
-    spun = scene.add_rigid_body(
-        "Plank turned by a couple",
-        x=Vector2(0.0 * METRE, decimal("2", METRE)),
-        v=at_rest,
-        mass=decimal("6", KILOGRAM),
-        shape=shapes.Box(decimal("2", METRE), 0.0 * METRE),
-    )
-    pushed = scene.add_rigid_body(
-        "Plank pushed through its centre",
-        x=Vector2(0.0 * METRE, decimal("-2", METRE)),
-        v=at_rest,
-        mass=decimal("6", KILOGRAM),
-        shape=shapes.Box(decimal("2", METRE), 0.0 * METRE),
-    )
-    scene.set_torque(spun.id, "thrusters", decimal("2", NEWTON_METRE))
-    scene.set_force(pushed.id, "thrusters", Vector2(0.0 * NEWTON, decimal("2", NEWTON)))
-    scene.stop_at_time(decimal("3", SECOND))
-
-
 def where_the_mass_is(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.01", SECOND))
@@ -88,7 +68,7 @@ def where_the_mass_is(scene):
     scene.stop_at_time(decimal("2", SECOND))
 
 
-TIER6_THOUGHT_PRESETS = [
+_PYTHON_PRESETS = [
     Preset(
         "REACTION_WHEEL",
         "A satellite turns itself",
@@ -97,17 +77,6 @@ TIER6_THOUGHT_PRESETS = [
         "their angular momentum still zero.",
         reaction_wheel,
         focus="Satellite",
-        view="plane",
-        tier=6,
-    ),
-    Preset(
-        "COUPLE_AND_PUSH",
-        "A couple and a push",
-        "Two 1 N thrusters at the ends of a 2 m plank: pointed opposite ways they spin it in "
-        "place at 3 rad/s after 3 s, its centre fixed; pointed the same way they move another "
-        "plank at 1 m/s without turning it.",
-        couple_and_push,
-        focus="Plank turned by a couple",
         view="plane",
         tier=6,
     ),
@@ -121,4 +90,24 @@ TIER6_THOUGHT_PRESETS = [
         view="plane",
         tier=6,
     ),
+]
+
+_PRESETS = {
+    preset.key: preset
+    for preset in _PYTHON_PRESETS
+    + from_programs(
+        6,
+        (
+        "COUPLE_AND_PUSH",
+        ),
+    )
+}
+
+TIER6_THOUGHT_PRESETS = [
+    _PRESETS[key]
+    for key in (
+        "REACTION_WHEEL",
+        "COUPLE_AND_PUSH",
+        "WHERE_THE_MASS_IS",
+    )
 ]
