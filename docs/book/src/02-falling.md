@@ -36,10 +36,6 @@ Stillman Drake read the sheet as the record of an experiment. In his reconstruct
 
 The margins show how the distances were measured. Several of them are written out as a whole number of sixties and a remainder: 298 as 4 × 60 + 58, 526 as 8 × 60 + 46, 824 as 13 × 60 + 44, and 1189, three punti short of the 1192 in the table, as 19 × 60 + 49.[@galileo-ms72, fol. 107v, C02–C05] This is the arithmetic, Drake{{index:Drake, Stillman}} argues, of someone who laid a rule of 60 punti end to end along the groove and read the remainder off its divisions.[@drake1975music, 101, as quoted in @vergaracaffarelli2005, 2–3] Another block on the same sheet lists the odd numbers 1, 3, 5, …, 15.[@galileo-ms72, fol. 107v, C08] {{ref:sec:odd}} shows why they belong beside the table.
 
-::: margin
-The *punto* is the unit of Galileo's{{index:Galilei, Galileo!inclined plane experiment}} measurements on this and other folios. Drake{{index:Drake, Stillman}} measured a line that folio 166r gives as 180 punti and found it 174 mm long, a punto of 29/30 mm; 180 divisions of Galileo's proportional compass, measured by Thomas Settle{{index:Settle, Thomas B.}}, span 169 mm, about 0.94 mm each, the value Drake used later;[@drake1975music, 101, as quoted in @vergaracaffarelli2005, 2–3; @drake1990pioneer, 10] Vergara Caffarelli{{index:Vergara Caffarelli, Roberto}} argues for 2.29 mm, a 240th of a Florentine braccio.[@vergaracaffarelli2005, 7] The analysis in this chapter uses ratios, which need no value for it.
-:::
-
 Galileo published an account of such trials in 1638, in the Third Day of his *Two New Sciences*, and it describes an apparatus larger and steeper than Drake's reconstruction. A board "about 12 cubits long, half a cubit wide, and three finger-breadths thick" had a channel cut along its edge, "a little more than one finger in breadth", made "very straight, smooth, and polished" and lined with parchment, down which they rolled "a hard, smooth, and very round bronze ball". One end was raised "some one or two cubits above the other". Time was measured by the weight of water that ran through a thin pipe from a large vessel while the ball descended, the water "weighed, after each descent, on a very accurate balance".[@galileo1914twonew, 178–179] {{ref:fig:apparatus}} draws it to the dimensions he gives. The folio is the older record and the one with numbers; the account of 1638 tells what kind of apparatus produced numbers of this kind.
 
 ::: figure apparatus
@@ -50,6 +46,10 @@ Galileo's inclined plane and water clock, drawn to the dimensions of the Third D
 Two features make the table a test of a law and more than a list. The times are counted in equal units, so whatever the unit was, the time of the n-th entry is n units. And a comparison of distances with squares is a comparison of ratios: the distance at time n divided by the distance at time 1, set beside n² = n²/1². Neither the length of a punto nor the length of the beat enters a ratio of two distances or of two times. The question the folio puts is whether these ratios are the squares of the times, and how well eight numbers written four centuries ago, with no stated error, can say.
 
 Before a ratio can be judged, each distance needs a range ({{ref:sec:1/least-count}}). If Drake is right about the rule, its finest division was one punto, so its least count was 1 punto, and a remainder read to the nearest division is within half a punto of the true remainder. That bounds one error out of several. Laying the rule end to end, 35 times for the last distance, adds an error at every joint; marking where the ball was at the end of a beat adds another, of a size the page does not record. The ranges from the least count are therefore the narrowest the record allows, and they hold the true distances only if the reading of the rule was the largest error.
+
+::: margin
+The *punto* is the unit of Galileo's{{index:Galilei, Galileo!inclined plane experiment}} measurements on this and other folios. Drake{{index:Drake, Stillman}} measured a line that folio 166r gives as 180 punti and found it 174 mm long, a punto of 29/30 mm; 180 divisions of Galileo's proportional compass, measured by Thomas Settle{{index:Settle, Thomas B.}}, span 169 mm, about 0.94 mm each, the value Drake used later;[@drake1975music, 101, as quoted in @vergaracaffarelli2005, 2–3; @drake1990pioneer, 10] Vergara Caffarelli{{index:Vergara Caffarelli, Roberto}} argues for 2.29 mm, a 240th of a Florentine braccio.[@vergaracaffarelli2005, 7] The analysis in this chapter uses ratios, which need no value for it.
+:::
 
 ::: example folio-ranges The folio's distances as ranges, and their ratios to the first
 The task is to turn each distance into the range its least count allows, and to find the range of its ratio to the first distance.
@@ -151,7 +151,7 @@ The speed at an instant is a limit of the same kind, taken of average velocities
 
 Over the stretch from t to t + h the average velocity is the *difference quotient*
 
-[x(t + h) − x(t)]/h = [c(t + h)² − c t²]/h = [2c t h + c h²]/h = 2c t + c h,  {#eq:quotient-ct2}
+(x(t + h) − x(t))/h = (c(t + h)² − c t²)/h = (2c t h + c h²)/h = 2c t + c h,  {#eq:quotient-ct2}
 
 since (t + h)² = t² + 2th + h² by multiplying out. The division by h is allowed for every h other than zero, and h may be negative: a stretch that ends at t, from t + h to t, gives the same quotient with h < 0.
 
@@ -183,7 +183,7 @@ The limit as h shrinks needs a definition of its own, since h runs over a contin
 
 The limit just taken is the central operation of the calculus, and it applies to any quantity that changes with another. For a function f of t, the *derivative*{{index:derivative}} of f at t is
 
-f′(t) = lim_{h→0} [f(t + h) − f(t)]/h,  {#eq:derivative}
+f′(t) = lim_{h→0} (f(t + h) − f(t))/h,  {#eq:derivative}
 
 where it exists. Two notations are in use: f′(t), and df/dt, which recalls the quotient of a small change in f by a small change in t; for a function of time a dot is also written, ẋ = dx/dt. The derivative has the dimension of f over that of t, since it is a limit of such quotients: a position's derivative is a velocity, L T⁻¹. On the graph of f it is the slope of the tangent at t, the line the chords close on.
 
@@ -241,15 +241,15 @@ What this signifies is that the law of squares and Galileo's definition are link
 
 Galileo's definition gives the acceleration, and the folio records positions. To pass from one to the other you need to know what a rate tells about the quantity it is the rate of. Intuition says a great deal: a car whose speedometer reads between 9 and 11 m/s for 5 s has gone between 45 and 55 m, and a quantity whose rate of change is zero does not change. Both statements are true, and both need a proof, because a derivative is a statement about each instant separately, while a distance gained is a statement about a whole stretch. The proof uses the property of the real line that Chapter 1 built: nested intervals close on a point ({{ref:sec:1/reals}}).
 
-The first step is a fact about chords. Let a < c < b, and write the slope of the chord of f over [a, b] as [f(b) − f(a)]/(b − a). Then
+The first step is a fact about chords. Let a < c < b, and write the slope of the chord of f over [a, b] as [f(b) − f(a)]/(b − a). Then, with λ = (b − c)/(b − a),
 
-[f(b) − f(a)]/(b − a) = λ [f(b) − f(c)]/(b − c) + (1 − λ) [f(c) − f(a)]/(c − a),  λ = (b − c)/(b − a).  {#eq:chord-mean}
+(f(b) − f(a))/(b − a) = λ (f(b) − f(c))/(b − c) + (1 − λ) (f(c) − f(a))/(c − a).  {#eq:chord-mean}
 
 To check it, multiply out: λ times the first slope is [f(b) − f(c)]/(b − a), since the factors b − c cancel, and 1 − λ = (c − a)/(b − a), so the second term is [f(c) − f(a)]/(b − a); the two add to [f(b) − f(a)]/(b − a). The number λ lies between 0 and 1, so the chord over [a, b] is a *weighted mean* of the chords on either side of c, and lies between them: if both are at least K, so is the whole, since λ K + (1 − λ) K = K. For c the midpoint, λ = ½, and the chord over the whole is the plain mean of the chords over the two halves, so at least one half has a chord as steep as the whole, and at least one a chord no steeper.
 
 The theorem is the *mean value inequality*{{index:mean value inequality}}. Let f have a derivative at every point of [a, b] (at the two ends, the limit taken from inside). If m ≤ f′(x) ≤ M at every x of [a, b], then
 
-m ≤ [f(b) − f(a)]/(b − a) ≤ M.  {#eq:mean-value}
+m ≤ (f(b) − f(a))/(b − a) ≤ M.  {#eq:mean-value}
 
 We prove the right-hand inequality; the left one is the same argument with every inequality reversed. Write K for the chord's slope over [a, b], and suppose that K > M. Halve [a, b]. By the fact just proved, one of the halves has a chord of slope at least K; call it [a₁, b₁]. Halve it, and keep a half whose chord has slope at least K; call it [a₂, b₂]; and so on. The intervals are nested and closed, and the n-th has width (b − a)/2ⁿ, which becomes smaller than any positive number. By the nested-interval theorem one point c lies in all of them ({{ref:fig:bisection}}).
 
@@ -310,9 +310,9 @@ The area under a speed line is held between rectangles that lie under it and rec
 
 For a speed that grows at a constant rate, v = v₀ + a t, the sums can be worked in closed form. In step k the speed at the start is v₀ + a k dt, so
 
-L_n = Σ_{k=0}^{n−1} (v₀ + a k dt) dt = v₀ n dt + a dt² (0 + 1 + … + (n − 1)) = v₀ t + a dt² n(n − 1)/2,
+L_n = Σ_{k=0}^{n−1} (v₀ + a k dt) dt = v₀ n dt + a dt² (0 + 1 + … + (n − 1)),
 
-using n dt = t and the sum 1 + 2 + … + N = N(N + 1)/2 with N = n − 1, which Chapter 1 proved by writing the sum forward and backward ({{ref:sec:1/measured}}). Since a dt² n²/2 = ½ a t² and a dt² n/2 = ½ a t dt,
+which is v₀ t + a dt² n(n − 1)/2, using n dt = t and the sum 1 + 2 + … + N = N(N + 1)/2 with N = n − 1, which Chapter 1 proved by writing the sum forward and backward ({{ref:sec:1/measured}}). Since a dt² n²/2 = ½ a t² and a dt² n/2 = ½ a t dt,
 
 L_n = v₀ t + ½ a t² − ½ a t dt,  R_n = v₀ t + ½ a t² + ½ a t dt.  {#eq:left-sum}
 
@@ -425,9 +425,9 @@ The ranges hold the odd number in every unit but the {{eval:", ".join(("eighth" 
 What this signifies is that the odd numbers on the sheet are the law of squares read unit by unit, and that the folio follows them as closely as its first reading lets a single comparison say. The miss in the eighth unit is the scatter beyond the least count that {{ref:ex:folio-speeds}} found in the speeds, seen again; a verdict on the law needs every reading at once and an uncertainty that the record supports, which is the work of {{ref:sec:squares-test}}.
 :::
 
-The law of squares yields one more relation, in which the time does not appear. From v = v₀ + a t, with a ≠ 0, the time is t = (v − v₀)/a; put it into x − x₀ = v₀ t + ½ a t² and collect the terms over 2a:
+The law of squares yields one more relation, in which the time does not appear. From v = v₀ + a t, with a ≠ 0, the time is t = (v − v₀)/a; put it into x − x₀ = v₀ t + ½ a t² and collect the terms over 2a. The numerator multiplies out as 2v₀v − 2v₀² + v² − 2v₀v + v₀², in which the terms in v₀v cancel, and
 
-x − x₀ = [2v₀(v − v₀) + (v − v₀)²]/(2a) = [2v₀v − 2v₀² + v² − 2v₀v + v₀²]/(2a) = (v² − v₀²)/(2a),
+x − x₀ = (2v₀(v − v₀) + (v − v₀)²)/(2a) = (v² − v₀²)/(2a),
 
 so that
 
@@ -477,18 +477,18 @@ k = Σ dₙ n²/σₙ² ÷ Σ n⁴/σₙ²,  {#eq:weighted-k}
 
 the *weighted least-squares* value. A reading with a small σ counts for more. One number has then been taken from eight readings, and the separations from k n² run a little smaller than the errors themselves, the n − 1 of {{ref:sec:1/measured}} in another form.
 
-Separations from k n² test the curve reading by reading. The sharp question is whether d/n² is the same number at every time, as the law says. A power other than 2 in place of the square, or any law that is not the squares, makes qₙ = dₙ/n² drift with n. Fit to the eight values of q a straight line q = k + s (n − n̄), with weights wₙ = 1/σ_qₙ², σ_qₙ = σₙ/n², and n̄ = Σ wₙ n/Σ wₙ, the weighted mean time. For a fixed slope s, the best k is the weighted mean q̄ = Σ wₙ qₙ/Σ wₙ by the completing of the square just made, since Σ wₙ (n − n̄) = 0. What remains, Σ wₙ [(qₙ − q̄) − s (n − n̄)]², is again a quadratic in s, least at
+Separations from k n² test the curve reading by reading. The sharp question is whether d/n² is the same number at every time, as the law says. A power other than 2 in place of the square, or any law that is not the squares, makes qₙ = dₙ/n² drift with n. Fit to the eight values of q a straight line q = k + s (n − n̄), with weights wₙ = 1/σ(qₙ)², σ(qₙ) = σₙ/n², and n̄ = Σ wₙ n/Σ wₙ, the weighted mean time. For a fixed slope s, the best k is the weighted mean q̄ = Σ wₙ qₙ/Σ wₙ by the completing of the square just made, since Σ wₙ (n − n̄) = 0. What remains, Σ wₙ [(qₙ − q̄) − s (n − n̄)]², is again a quadratic in s, least at
 
 s = Σ wₙ (n − n̄)(qₙ − q̄) ÷ Σ wₙ (n − n̄)².  {#eq:drift}
 
-The slope is a sum Σ cₙ qₙ with cₙ = wₙ (n − n̄)/Σ wⱼ (j − n̄)², the part in q̄ dropping out because Σ wₙ (n − n̄) = 0. By the rule of the footnote its variance is Σ cₙ² σ_qₙ² = Σ wₙ (n − n̄)²/[Σ wₙ (n − n̄)²]², so σ_s = 1/√(Σ wₙ (n − n̄)²). The law of squares predicts s = 0, and the decision rule compares s with zero in units of σ_s. Under the third model the line is drawn with equal weights, since the scatter is the same fraction of every distance, and σ_s comes from the scatter of q about the line itself, with 8 − 2 = 6 in the divisor for the two constants fitted; that σ is not fitted to the law of squares, which is the line's special case s = 0, and so it can judge it.
+The slope is a sum Σ cₙ qₙ with cₙ = wₙ (n − n̄)/Σ wⱼ (j − n̄)², the part in q̄ dropping out because Σ wₙ (n − n̄) = 0. By the rule of the footnote its variance is Σ cₙ² σ(qₙ)² = Σ wₙ (n − n̄)²/[Σ wₙ (n − n̄)²]², so σₛ = 1/√(Σ wₙ (n − n̄)²). The law of squares predicts s = 0, and the decision rule compares s with zero in units of σₛ. Under the third model the line is drawn with equal weights, since the scatter is the same fraction of every distance, and σₛ comes from the scatter of q about the line itself, with 8 − 2 = 6 in the divisor for the two constants fitted; that σ is not fitted to the law of squares, which is the line's special case s = 0, and so it can judge it.
 
 ::: example folio-judged The folio judged under three models
 The task is to judge the law of squares, and the rival of uniform speed d = c n, against the eight readings under each model, with the first distance read as 33 and as 32.
 
 The strategy is equation {{num:eq:weighted-k}} for k (and its like, Σ dₙ n/σₙ² ÷ Σ n²/σₙ², for c), the separation zₙ = (dₙ − k n²)/σₙ of each reading, and equation {{num:eq:drift}} for the drift. The first distance is read as 33 unless stated.
 
-| Model | σ₁, σ₈, punti | k | Largest separation from k n² | Least separation from c n | Drift s/σ_s, first read 33; 32 |
+| Model | σ₁, σ₈, punti | k | Largest separation from k n² | Least separation from c n | Drift s/σₛ, first read 33; 32 |
 |---|---|---|---|---|---|
 | Least count | {{eval:number(ch02.model_test("least count")["sigma"][0], 2)}}, {{eval:number(ch02.model_test("least count")["sigma"][7], 3)}} | {{eval:number(ch02.model_test("least count")["k"], 5)}} | {{eval:number(ch02.model_test("least count")["zmax"], 3)}}σ | {{eval:number(ch02.model_test("least count")["zu_min"], 3)}}σ | {{eval:number(ch02.drift_test("least count")[3], 2)}}; {{eval:number(ch02.drift_test("least count", "32")[3], 2)}} |
 | A tenth of a beat | {{eval:number(ch02.model_test("beat")["sigma"][0], 3)}}, {{eval:number(ch02.model_test("beat")["sigma"][7], 3)}} | {{eval:number(ch02.model_test("beat")["k"], 5)}} | {{eval:number(ch02.model_test("beat")["zmax"], 2)}}σ | {{eval:number(ch02.model_test("beat")["zu_min"], 2)}}σ | {{eval:number(ch02.drift_test("beat")[3], 2)}}; {{eval:number(ch02.drift_test("beat", "32")[3], 2)}} |
@@ -607,7 +607,7 @@ a sum of two numbers of the same sign, in which nothing cancels, and take the ro
 ::: example thrown-root A ball thrown up, 1 μm above the hand
 The task is to find when a ball thrown straight up at 20 m/s under the Earth's pull is 1 μm above the hand, by the school formula in binary64 and by equation {{num:eq:stable-roots}} with ranges.
 
-The strategy is to set the quadratic, compute both ways, and compare with the root worked to sixty digits. Upward is positive, so p = −½ $g_R$, q = 20 m/s and r = −10⁻⁶ m, and 4pr = 2 $g_R$ × 10⁻⁶ ≈ 2 × 10⁻⁵ m²/s² is tiny beside q² = 400 m²/s². The ball is at the level twice ({{ref:fig:roots}}): on the way up after about 50 nanoseconds, and on the way down after {{eval:number(ch02.thrown_root()[2][1].value, 5)}} s. The school formula in binary64 gives the first moment as {{eval:number(ch02.thrown_root()[0], 12)}} s. Worked to sixty digits, the moment is {{eval:f"{ch02.thrown_root()[1]:.12g}"}} s: the school formula is wrong in its ninth figure, having lost some eight of its sixteen digits to the cancellation. Equation {{num:eq:stable-roots}}, computed with ranges, gives {{eval:ch01.written(ch02.thrown_root()[2][0])}}, and its range holds the sixty-digit value.
+The strategy is to set the quadratic, compute both ways, and compare with the root worked to sixty digits. Upward is positive, so p = −½ $g_R$, q = 20 m/s and r = −10⁻⁶ m, and 4pr = 2 $g_R$ × 10⁻⁶ ≈ 2 × 10⁻⁵ m²/s² is tiny beside q² = 400 m²/s². The ball is at the level twice ({{ref:fig:roots}}): on the way up after about 50 nanoseconds, and on the way down after {{eval:number(ch02.thrown_root()[2][1].value, 5)}} s. The school formula in binary64 gives the first moment as {{eval:number(ch02.thrown_root()[0], 12)}} s. Worked to sixty digits, the moment is {{eval:number(float(ch02.thrown_root()[1]), 12)}} s: the school formula is wrong in its ninth figure, having lost some eight of its sixteen digits to the cancellation. Equation {{num:eq:stable-roots}}, computed with ranges, gives {{eval:ch01.written(ch02.thrown_root()[2][0])}}, and its range holds the sixty-digit value.
 
 What this signifies is that the formula and the computation are different things: an exact formula, done in finite arithmetic, can lose most of its digits, and the loss is seen only by doing the arithmetic with ranges or to more digits. For a ball dropped from 20 m the same stable formula gives the landing at {{eval:number(ch02.landing("0.001")[4], 10)}} s.
 :::
@@ -631,9 +631,9 @@ x ← x + v dt,  v ← v + a dt.  {#eq:euler}
 
 The rule is the left sum of {{ref:sec:area}} made into a computation, and under a constant acceleration its result can be found exactly. After k steps the velocity is v₀ + k a dt, which is the true velocity at k dt: the velocity update adds the true change a dt at each step. The place after n steps, at t = n dt, is x₀ plus the sum of the velocities at the starts of the steps times dt,
 
-x_n = x₀ + Σ_{k=0}^{n−1} (v₀ + a k dt) dt = x₀ + v₀ n dt + a dt² (0 + 1 + … + (n − 1)).
+x_n = x₀ + Σ_{k=0}^{n−1} (v₀ + a k dt) dt,
 
-The sum 0 + 1 + … + (n − 1) is (n − 1)n/2 ({{ref:sec:1/measured}}), so a dt² (n − 1)n/2 = ½ a (n dt)² − ½ a (n dt) dt, and with n dt = t
+which is x₀ + v₀ n dt + a dt² (0 + 1 + … + (n − 1)). The sum 0 + 1 + … + (n − 1) is (n − 1)n/2 ({{ref:sec:1/measured}}), so a dt² (n − 1)n/2 = ½ a (n dt)² − ½ a (n dt) dt, and with n dt = t
 
 x_n = x₀ + v₀ t + ½ a t² − ½ a t dt.  {#eq:euler-lag}
 
@@ -687,7 +687,7 @@ The task is to step a car from rest at 2 m/s² to 10 s at seven step sizes, to c
 
 The strategy is equation {{num:eq:euler}} with x₀ = v₀ = 0, against the calculator's 100 m. The predicted error is ½ × 2 × 10 × dt = 10 dt metres. The runs fall short by {{eval:number(-ch02.car_errors()[0][1], 3)}} m at dt = 0.1 s, {{eval:number(-ch02.car_errors()[3][1], 3)}} m at 0.01 s and {{eval:number(-ch02.car_errors()[6][1], 3)}} m at 0.001 s, ten times dt at each, and the declared radius equals the error at every step size ({{ref:fig:first-order}}). At 0.1 s Euler gives {{eval:number(ch02.richardson_car()[0], 15)}} m and at 0.05 s {{eval:number(ch02.richardson_car()[1], 15)}} m; equation {{num:eq:richardson}} gives {{eval:number(ch02.richardson_car()[2], 16)}} m.
 
-What this signifies is that a first-order error is known in its form before the run, so two runs fix it. The extrapolation misses 100 m only by the rounding of the runs' additions in binary64, {{eval:f"{100 - ch02.richardson_car()[2]:.1e}"}} m.
+What this signifies is that a first-order error is known in its form before the run, so two runs fix it. The extrapolation misses 100 m only by the rounding of the runs' additions in binary64, {{eval:number(100 - ch02.richardson_car()[2], 2)}} m.
 :::
 
 ::: figure first-order
@@ -758,15 +758,15 @@ The edges are w/2 = r/2 either side of the ball's lowest point, so ρ² = r² �
 :::
 
 ::: problem p-beat-sigma computational
-(★★) Under the model of a tenth of a beat, find the σ of the folio's first and last distances, and show that the relative σ from the timing alone is 2σ_t/n. Why does uniform speed fail by more under this model at the first and last times than in the middle?
+(★★) Under the model of a tenth of a beat, find the σ of the folio's first and last distances, and show that the relative σ from the timing alone is 2σₜ/n. Why does uniform speed fail by more under this model at the first and last times than in the middle?
 ::: shows
-{{eval:number(ch02.answers()["beat_sigma1"], 3)}} and {{eval:number(ch02.answers()["beat_sigma8"], 3)}} punti. The timing part is 2kn σ_t and the distance k n², so the ratio is 2σ_t/n. The fitted line c n crosses the parabola near the middle times, so its misses are least there; its least separation is {{eval:number(ch02.answers()["beat_zu_min"], 2)}}σ.
+{{eval:number(ch02.answers()["beat_sigma1"], 3)}} and {{eval:number(ch02.answers()["beat_sigma8"], 3)}} punti. The timing part is 2kn σₜ and the distance k n², so the ratio is 2σₜ/n. The fitted line c n crosses the parabola near the middle times, so its misses are least there; its least separation is {{eval:number(ch02.answers()["beat_zu_min"], 2)}}σ.
 :::
 
 ::: problem p-tower computational
 (★) How much less is the pull 300 m above the mean radius than at it? Check the answer against the bound 2 $g_R$ h/R.
 ::: shows
-$g_R$ − $g_R$ (R/(R + h))² = {{eval:f"{ch02.answers()['tower_drop']:.5g}"}} m/s², just under the bound {{eval:f"{ch02.answers()['tower_bound']:.5g}"}} m/s², as equation {{num:eq:pull-bound}} requires.
+$g_R$ − $g_R$ (R/(R + h))² = {{eval:number(ch02.answers()['tower_drop'], 5)}} m/s², just under the bound {{eval:number(ch02.answers()['tower_bound'], 5)}} m/s², as equation {{num:eq:pull-bound}} requires.
 :::
 
 ::: problem p-pendulum-length computational
