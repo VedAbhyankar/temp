@@ -1,21 +1,24 @@
 language 1
 scene "A satellite under symplectic Euler"
-axes 2
+  description "The same satellite under symplectic Euler: its orbit wobbles 3% in and out and its energy oscillates within each turn, with no drift from turn to turn."
+  follow Satellite
+  view plane
+
 tier 5
+
+axes 2
 step 60.0 s
 integrator symplectic_euler
 gravitation on
 
 body Earth
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 5.972e+24 kg
   radius 6371000.0 m
-  x (0.0, 0.0) m
-  v (0.0, 0.0) m/s
-
 body Satellite
+  x (7136570.0 m, 0.0 m)
+  v (0.0 m/s, 7473.4 m/s)
   mass 1000.0 kg
-  x (7136570.0, 0.0) m
-  v (0.0, 7473.4) m/s
 
 stop at 18000.0 s
-

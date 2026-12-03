@@ -24,12 +24,15 @@
 [[construct]]
 word = "shape"
 owner = "body"
-forms = ["shape disc <disc_radius>", "shape box <box_width> by <box_height>", "shape dumbbell <dumbbell_length>", "shape ring <ring_radius>"]
+forms = ["shape disc <disc_radius>", "shape box <box_width> by <box_height>", "shape dumbbell <dumbbell_length>", "shape ring <ring_radius>", "shape ball <ball_radius>", "shape lumped_rod <rod_length> with <rod_count>"]
 slots.disc_radius = { type = "quantity m", required = true, kinds = ["disc"], assumption = "A6.2" }
 slots.box_width = { type = "quantity m", required = true, kinds = ["box"], assumption = "A6.2" }
 slots.box_height = { type = "quantity m", required = true, kinds = ["box"], assumption = "A6.2" }
 slots.dumbbell_length = { type = "quantity m", required = true, kinds = ["dumbbell"], assumption = "A6.2" }
 slots.ring_radius = { type = "quantity m", required = true, kinds = ["ring"], assumption = "A6.2" }
+slots.ball_radius = { type = "quantity m", required = true, kinds = ["ball"], assumption = "A6.2" }
+slots.rod_length = { type = "quantity m", required = true, kinds = ["lumped_rod"], assumption = "A6.22" }
+slots.rod_count = { type = "count", required = true, kinds = ["lumped_rod"], assumption = "A6.22" }
 phase = 3
 once = true
 tier = "6"
@@ -37,7 +40,7 @@ assumption = "A6.2"
 since = 1
 calls = []
 say = "its shape spreads its mass evenly over its outline (A6.2)"
-slot_say = { disc_radius = "a disc of radius {disc_radius}", box_width = "a box {box_width} wide", box_height = "{box_height} high", dumbbell_length = "a dumbbell of length {dumbbell_length}", ring_radius = "a ring of radius {ring_radius}" }
+slot_say = { disc_radius = "a disc of radius {disc_radius}", box_width = "a box {box_width} wide", box_height = "{box_height} high", dumbbell_length = "a dumbbell of length {dumbbell_length}", ring_radius = "a ring of radius {ring_radius}", ball_radius = "a ball of radius {ball_radius}", rod_length = "a rod {rod_length} long", rod_count = "built of {rod_count} lumps" }
 example = "body Disc\n  mass 6.0 kg\n  shape disc 0.5 m"
 
 [[construct]]
@@ -73,7 +76,7 @@ example = "body Baton\n  mass 0.5 kg\n  shape box 0.8 m by 0.0 m\n  omega 12.566
 [[construct]]
 word = "torque"
 forms = ["torque <name> on <body> = <torque>"]
-slots.name = { type = "text", required = true }
+slots.name = { type = "name torque per body", required = true }
 slots.body = { type = "ref body", required = true }
 slots.torque = { type = "quantity N m", required = true }
 phase = 4
@@ -95,14 +98,34 @@ slots.mass = { type = "quantity kg", required = true, assumption = "A6.15" }
 slots.moments = { type = "vector kg m^2", required = false, assumption = "A6.15" }
 slots.omega = { type = "vector rad/s", required = true, assumption = "A6.15" }
 slots.sub_step = { type = "quantity s", required = true, assumption = "A6.18" }
-slots.orientation = { type = "quantity rad", required = false, default = "zero", assumption = "A6.1" }
+slots.semi_axes = { type = "vector m", required = false, assumption = "A6.16" }
+slots.tilt_axis = { type = "word: x_axis | y_axis | z_axis", required = false, assumption = "A6.17", words = { x_axis = { tier = "6", assumption = "A6.17", engine = "x_axis" }, y_axis = { tier = "6", assumption = "A6.17", engine = "y_axis" }, z_axis = { tier = "6", assumption = "A6.17", engine = "z_axis" } } }
+slots.tilt = { type = "quantity rad", required = false, assumption = "A6.17" }
+slots.watch = { type = "word: flip | tumble | swing | pole", required = false, assumption = "A6.19", words = { flip = { tier = "6", assumption = "A6.19", engine = "flip" }, tumble = { tier = "6", assumption = "A6.19", engine = "tumble" }, swing = { tier = "6", assumption = "A6.19", engine = "swing" }, pole = { tier = "6", assumption = "A6.19", engine = "pole" } } }
+slots.first_name = { type = "word: earth | moon | sun", required = false, assumption = "A6.21", words = { earth = { tier = "6", assumption = "A6.21", engine = "Earth" }, moon = { tier = "6", assumption = "A6.21", engine = "Moon" }, sun = { tier = "6", assumption = "A6.21", engine = "Sun" } } }
+slots.first_gm = { type = "quantity m^3/s^2", required = false, assumption = "A6.21" }
+slots.first_radius = { type = "quantity m", required = false, assumption = "A6.21" }
+slots.first_rate = { type = "quantity rad/s", required = false, assumption = "A6.21" }
+slots.second_name = { type = "word: earth | moon | sun", required = false, assumption = "A6.21", words = { earth = { tier = "6", assumption = "A6.21", engine = "Earth" }, moon = { tier = "6", assumption = "A6.21", engine = "Moon" }, sun = { tier = "6", assumption = "A6.21", engine = "Sun" } } }
+slots.second_gm = { type = "quantity m^3/s^2", required = false, assumption = "A6.21" }
+slots.second_radius = { type = "quantity m", required = false, assumption = "A6.21" }
+slots.second_rate = { type = "quantity rad/s", required = false, assumption = "A6.21" }
 phase = 3
 once = false
 tier = "6"
 assumption = "A6.15"
 since = 1
 calls = [
-  { method = "add_body_in_space", args = { name = "name", mass = "mass", moments = "moments", omega = "omega", sub_step = "sub_step", orientation = "orientation" } },
+  { method = "add_body_in_space", args = { name = "name", mass = "mass", omega = "omega", sub_step = "sub_step", watch = "watch" }, when = "moments", build = "simulation.language.engine_values.components", build_args = { vector = "moments" }, build_param = "moments", builds = [
+      { build = "simulation.language.engine_values.ellipsoid", build_args = { semi_axes = "semi_axes" }, build_param = "shape", when = "semi_axes" },
+      { build = "simulation.language.engine_values.quaternion_about", build_args = { axis = "tilt_axis", angle = "tilt" }, build_param = "orientation", when = "tilt" },
+      { build = "simulation.language.engine_values.orbiters", build_args = { first_name = "first_name", first_gm = "first_gm", first_radius = "first_radius", first_rate = "first_rate", second_name = "second_name", second_gm = "second_gm", second_radius = "second_radius", second_rate = "second_rate" }, build_param = "orbiters", when = "first_name" },
+    ] },
+  { method = "add_body_in_space", args = { name = "name", mass = "mass", moments = "none", omega = "omega", sub_step = "sub_step", watch = "watch" }, unless = "moments", builds = [
+      { build = "simulation.language.engine_values.ellipsoid", build_args = { semi_axes = "semi_axes" }, build_param = "shape", when = "semi_axes" },
+      { build = "simulation.language.engine_values.quaternion_about", build_args = { axis = "tilt_axis", angle = "tilt" }, build_param = "orientation", when = "tilt" },
+      { build = "simulation.language.engine_values.orbiters", build_args = { first_name = "first_name", first_gm = "first_gm", first_radius = "first_radius", first_rate = "first_rate", second_name = "second_name", second_gm = "second_gm", second_radius = "second_radius", second_rate = "second_rate" }, build_param = "orbiters", when = "first_name" },
+    ] },
 ]
 say = "the body {name} turns in space, its centre fixed, with the principal moments {moments}"
 example = "body_in_space Racket\n  mass 0.1 kg\n  moments (1.0e-3, 2.0e-3, 2.5e-3) kg m^2\n  omega (0.0, 0.0, 30.0) rad/s\n  sub_step 0.001 s"

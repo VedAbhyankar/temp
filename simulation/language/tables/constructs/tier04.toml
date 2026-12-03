@@ -35,19 +35,25 @@ example = "collisions elastic"
 
 [[construct]]
 word = "restitution"
-forms = ["restitution between <first> and <second> with <e>", "restitution <e>"]
+forms = ["restitution between <first> and <second> with <e>", "restitution law", "restitution <e>"]
 slots.first = { type = "ref body", required = true }
 slots.second = { type = "ref body", required = true }
 slots.e = { type = "quantity 1", required = true, assumption = "A7.6" }
+slots.coefficient = { type = "quantity 1", required = false, assumption = "A7.23", tier = "7" }
+slots.exponent = { type = "quantity 1", required = false, assumption = "A7.23", tier = "7" }
+slots.unit = { type = "quantity m/s", required = false, assumption = "A7.23", tier = "7" }
+slots.lowest = { type = "quantity m/s", required = false, assumption = "A7.23", tier = "7" }
+slots.highest = { type = "quantity m/s", required = false, assumption = "A7.23", tier = "7" }
 phase = 4
 once = false
 tier = "4"
 assumption = "A4.6"
-form_tiers = [{ tier = "4", assumption = "A4.6" }, { tier = "7", assumption = "A7.6" }]
+form_tiers = [{ tier = "4", assumption = "A4.6" }, { tier = "7", assumption = "A7.23" }, { tier = "7", assumption = "A7.6" }]
 since = 1
 calls = [
   { method = "set_pair_restitution", args = { first_id = "first", second_id = "second", e = "e" }, when = "first" },
-  { method = "set_restitution", args = { e = "e" }, unless = "first" },
+  { method = "set_restitution", args = { e = "e" }, unless_any = ["first", "coefficient"] },
+  { method = "set_restitution", args = {}, when = "coefficient", build = "physics.collision.restitution.SpeedLaw", build_args = { coefficient = "coefficient", exponent = "exponent", unit = "unit", lowest = "lowest", highest = "highest" }, build_param = "e" },
 ]
 say = "the restitution is {e}"
 example = "restitution 0.5"

@@ -1,0 +1,25 @@
+language 1
+scene "A field acts on its members alone"
+  description "Two balls thrown level at 3 m/s: the one registered to the Earth's pull falls 19.64 m in 2 s; the one taken out of the pull's set flies straight on at its height."
+  follow "Ball in the field"
+  view plane
+  strobe 0.25 s
+
+tier 5
+
+axes 2
+step 0.001 s
+planet earth
+
+body "Ball in the field"
+  x (0.0 m, 20.0 m)
+  v (3.0 m/s, 0.0 m/s)
+  mass 1.0 kg
+body "Ball out of it"
+  x (0.0 m, 15.0 m)
+  v (3.0 m/s, 0.0 m/s)
+  mass 1.0 kg
+
+unregister "Ball out of it" from planet
+
+stop at 2.0 s

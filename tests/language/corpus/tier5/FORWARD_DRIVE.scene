@@ -1,21 +1,26 @@
 language 1
 scene "Forward's negative-matter drive, its masses unequal"
-axes 2
+  description "Forward's 1990 drive, Bondi's pair with the masses unequal: a -2e10 kg drive 1 m behind a +1e10 kg craft. Both move along +x, the craft twice as fast; the gap opens, and by 10 s the craft is at 2.19 m/s, approaching its limit of 2.31 m/s, the pair's centre of mass still at -1 m."
+  follow Craft
+  view plane
+  strobe 1.0 s
+
 tier 5
+
+bend A2.2 either
+
+axes 2
 step 0.01 s
 integrator velocity_verlet
 gravitation on
-bend A2.2 either
 
 body "Negative drive"
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass -20000000000.0 kg
-  x (0.0, 0.0) m
-  v (0.0, 0.0) m/s
-
 body Craft
+  x (1.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 10000000000.0 kg
-  x (1.0, 0.0) m
-  v (0.0, 0.0) m/s
 
 stop at 10.0 s
-

@@ -1,0 +1,26 @@
+language 1
+scene "Inverse-cube gravity: the orbit spirals in"
+  description "In a universe whose gravitation falls as 1 / r³, a body launched at 99% of the circular speed 1 m from a 10¹⁰ kg body does not swing out and back: it spirals in, down to 0.723 m in 6 s, and would reach the centre at 8.68 s. Every conservation law is kept."
+  follow "Light body"
+  view plane
+  strobe 0.25 s
+
+tier 5
+
+bend A5.3 3
+
+axes 2
+step 0.002 s
+integrator velocity_verlet
+gravitation on
+
+body "Heavy body"
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 10000000000.0 kg
+body "Light body"
+  x (1.0 m, 0.0 m)
+  v (0.0 m/s, 0.8088 m/s)
+  mass 1.0 kg
+
+stop at 6.0 s

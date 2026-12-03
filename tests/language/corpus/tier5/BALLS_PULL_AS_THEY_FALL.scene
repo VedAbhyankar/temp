@@ -1,5 +1,8 @@
 language 1
 scene "Two balls pull as they fall"
+  description "Two 1 t balls 1 m apart fall 20 m on the Earth: their pull on each other moves each a seventh of a micrometre toward the other, and the Earth's pull, leaning toward its centre, eleven times as far."
+  follow "Right ball"
+  view plane
 
 tier 5
 
@@ -10,12 +13,12 @@ planet earth
 gravitation on
 
 body "Left ball"
-  x (-0.5, 20.0) m
-  v (0.0, 0.0) m/s
+  x (-0.5 m, 20.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 1000.0 kg
 body "Right ball"
-  x (0.5, 20.0) m
-  v (0.0, 0.0) m/s
+  x (0.5 m, 20.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 1000.0 kg
 
 watch w1: "Right ball".y reaches 0.0 m

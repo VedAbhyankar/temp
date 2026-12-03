@@ -176,6 +176,8 @@ calls = [
   { method = "add_rigid_body", args = { name = "name", x = "x", v = "v", mass = "mass", orientation = "angle", omega = "omega" }, when = "shape", if = { shape = "box" }, build = "physics.rotation.shapes.Box", build_args = { width = "box_width", height = "box_height" }, build_param = "shape" },
   { method = "add_rigid_body", args = { name = "name", x = "x", v = "v", mass = "mass", orientation = "angle", omega = "omega" }, when = "shape", if = { shape = "dumbbell" }, build = "physics.rotation.shapes.Dumbbell", build_args = { length = "dumbbell_length" }, build_param = "shape" },
   { method = "add_rigid_body", args = { name = "name", x = "x", v = "v", mass = "mass", orientation = "angle", omega = "omega" }, when = "shape", if = { shape = "ring" }, build = "physics.rotation.shapes.Ring", build_args = { radius = "ring_radius" }, build_param = "shape" },
+  { method = "add_rigid_body", args = { name = "name", x = "x", v = "v", mass = "mass", orientation = "angle", omega = "omega" }, when = "shape", if = { shape = "ball" }, build = "physics.rotation.shapes.Ball", build_args = { radius = "ball_radius" }, build_param = "shape" },
+  { method = "add_rigid_body", args = { name = "name", x = "x", v = "v", mass = "mass", orientation = "angle", omega = "omega" }, when = "shape", if = { shape = "lumped_rod" }, build = "physics.rotation.shapes.LumpedRod", build_args = { length = "rod_length", count = "rod_count" }, build_param = "shape" },
 ]
 say = "A body named {name}."
 slot_say = { x = "{owner} starts at {x}", v = "{owner} moves at {v}", a = "{owner} accelerates at {a}", mass = "{owner}'s mass is {mass}", radius = "{owner}'s radius is {radius}", rate = "{owner}'s rate is {rate}" }

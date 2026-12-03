@@ -13,8 +13,8 @@ The glider's own run is stepped by velocity Verlet every millisecond.
 from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
 from mathematics.vector import Vector2
 from mathematics.units_dynamics import KILOGRAM
-from mathematics.units_oscillation import CUBIC_STIFFNESS, STIFFNESS
-from simulation.presets.preset import Preset
+from mathematics.units_oscillation import STIFFNESS
+from simulation.presets.programs import from_programs
 
 
 def _glider(scene, method, cubic=None):
@@ -46,75 +46,13 @@ def _glider(scene, method, cubic=None):
     scene.stop_at_time(decimal("0.625", SECOND))
 
 
-def patch_euler(scene):
-    _glider(scene, "explicit euler")
-
-
-def patch_symplectic_euler(scene):
-    _glider(scene, "symplectic euler")
-
-
-def patch_leapfrog(scene):
-    _glider(scene, "velocity verlet")
-
-
-def patch_rk4(scene):
-    _glider(scene, "rk4")
-
-
-def patch_stiffening_spring(scene):
-    _glider(scene, "velocity verlet", cubic=decimal("10000", CUBIC_STIFFNESS))
-
-
-TIER5_PHASE_PRESETS = [
-    Preset(
+TIER5_PHASE_PRESETS = from_programs(
+    5,
+    (
         "PHASE_PATCH_EULER",
-        "Forward Euler swells phase space",
-        "A square of a glider's starting states carried by forward Euler at h w = 0.25: each "
-        "step multiplies its area by 1 + h^2 w^2 = 1.0625, 4.552 times after 25 steps.",
-        patch_euler,
-        focus="Glider",
-        view="plane",
-        tier=5,
-    ),
-    Preset(
         "PHASE_PATCH_SYMPLECTIC_EULER",
-        "Symplectic Euler: a kick, then a drift",
-        "The same square carried by symplectic Euler: a vertical shear, then a horizontal one, "
-        "each keeping the area; after 25 steps the area is the start's to 1 part in 10^15.",
-        patch_symplectic_euler,
-        focus="Glider",
-        view="plane",
-        tier=5,
-    ),
-    Preset(
         "PHASE_PATCH_LEAPFROG",
-        "The leapfrog: half kick, drift, half kick",
-        "The same square carried by velocity Verlet as three shears, K(1/2) D(1) K(1/2): the "
-        "area kept at every stage, and the energy held within 1.6% for good.",
-        patch_leapfrog,
-        focus="Glider",
-        view="plane",
-        tier=5,
-    ),
-    Preset(
         "PHASE_PATCH_RK4",
-        "RK4 shrinks phase space a little",
-        "The same square carried by classical Runge-Kutta: no shear, and the area falls by "
-        "(h w)^6 / 72 a step, 8.41 parts in 10^5 after 25 steps.",
-        patch_rk4,
-        focus="Glider",
-        view="plane",
-        tier=5,
-    ),
-    Preset(
         "PHASE_PATCH_STIFFENING_SPRING",
-        "Curved shears: a stiffening spring",
-        "A spring of 100 N/m and 10^4 N/m^3: the kick's shift depends on x nonlinearly, the "
-        "square's edges bend, and the leapfrog still keeps the area.",
-        patch_stiffening_spring,
-        focus="Glider",
-        view="plane",
-        tier=5,
     ),
-]
+)

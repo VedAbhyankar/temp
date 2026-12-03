@@ -1,0 +1,28 @@
+language 1
+scene "An orbit-raising burn"
+  description "A satellite in a low orbit fires 23 kN forward for 100 s, 2300 m/s more speed, and coasts out to 41 894 km on the far side: the first half of a transfer to geostationary orbit."
+  follow Satellite
+  view plane
+
+tier 5
+
+axes 2
+step 10.0 s
+integrator velocity_verlet
+gravitation on
+
+body Earth
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 5.972e+24 kg
+  radius 6371000.0 m
+body Satellite
+  x (7136570.0 m, 0.0 m)
+  v (0.0 m/s, 7473.4 m/s)
+  mass 1000.0 kg
+
+force engine on Satellite = (0.0 N, 23000.0 N) to 100.0 s
+
+watch w1: Satellite.y reaches 0.0 m
+
+stop when w1

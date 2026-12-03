@@ -1,5 +1,6 @@
 """A preset: a named scene, built by the calls the sandbox makes."""
 
+import re
 from pathlib import Path
 
 EXPLAINERS = Path(__file__).resolve().parent / "explainers"
@@ -132,7 +133,8 @@ class Preset:
         header = form.header
 
         def text_of(item):
-            return item.text if hasattr(item, "text") else item.word
+            # a string's escapes \" and \\ (the lexer knows no other) stand for the quotation mark and the backslash
+            return re.sub(r'\\(["\\])', r"\1", item.text) if hasattr(item, "text") else item.word
 
         tier = form.tier.stated if form.tier.stated is not None else form.tier.needed
         tier = int(tier) if str(tier).isdigit() else tier
@@ -162,7 +164,7 @@ class Preset:
 
         return cls(
             key,
-            header["title"].text,
+            text_of(header["title"]),
             text_of(header["description"]) if "description" in header else "",
             build,
             focus=text_of(header["follow"]) if "follow" in header else None,

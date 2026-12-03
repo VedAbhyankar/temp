@@ -1,22 +1,25 @@
 language 1
 scene "The Earth and the Moon"
-axes 2
+  description "The Moon circles the Earth in 27.28 days while the Earth swings round their common centre, 4670 km from its own, and the pair drifts on at 12.44 m/s."
+  follow Moon
+  view plane
+
 tier 5
+
+axes 2
 step 3600.0 s
 integrator velocity_verlet
 gravitation on
 
 body Earth
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 5.972e+24 kg
   radius 6371000.0 m
-  x (0.0, 0.0) m
-  v (0.0, 0.0) m/s
-
 body Moon
+  x (384400000.0 m, 0.0 m)
+  v (0.0 m/s, 1024.53 m/s)
   mass 7.342e+22 kg
   radius 1737400.0 m
-  x (384400000.0, 0.0) m
-  v (0.0, 1024.53) m/s
 
 stop at 2358000.0 s
-

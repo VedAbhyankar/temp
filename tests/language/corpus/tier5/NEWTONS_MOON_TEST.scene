@@ -1,26 +1,29 @@
 language 1
 scene "Newton's moon test, Book III Prop. IV"
-axes 2
+  description "Newton's Moon at 60 of Picard's radii, in his month of 27 d 7 h 43 min: the Earth's pull makes it fall 4.9086 m from its tangent in a minute, where Newton printed 15 feet 1 inch 1 4/9 lines, 4.9029 m. His own figures ask the law for the Moon at 60.12 radii; the five astronomers he lists give 59.25 ± 0.73."
+  follow "Moon at 60 of Picard's radii"
+  view plane
+  show position, velocity, acceleration
+
 tier 5
+
+axes 2
 step 3600.0 s
 integrator velocity_verlet
 gravitation on
 
 body Earth
-  gm 398600441522203.8 m^3/s^2 +- 2400000 m^3/s^2
-  radius 6371008.799999999813735485076904296875 m
-  x (0.0, 0.0) m
-  v (0.0, 0.0) m/s
-
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  gm 398600441522203.8 m^3/s^2 (398600439122203.75 to 398600443922203.8)
+  radius 6371008.8 m (exactly)
 body "Moon at 60 of Picard's radii"
+  x (382318734.57061243 m (382318734.57061213 to 382318734.5706126), 0.0 m)
+  v (0.0 m/s, 1017.6225570468124 m/s (1017.622557046811 to 1017.6225570468131))
   mass 1.0 kg
-  x (382318734.57061237 m +- 0.00000023 m, 0.0 m)
-  v (0.0 m/s, 1017.62255704681205 m/s +- 0.00000000000095 m/s)
-
 body "Moon at 384 400 km"
+  x (-384400000.0 m, 0.0 m)
+  v (0.0 m/s, -1023.1558377690936 m/s (1023.1558377690932 to 1023.1558377690942))
   mass 1.0 kg
-  x (-384400000.0, 0.0) m
-  v (0.0 m/s, -1023.1558377690937 m/s +- 0.0000000000005 m/s)
 
 stop at 590145.0 s
-

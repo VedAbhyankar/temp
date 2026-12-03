@@ -1,27 +1,30 @@
 language 1
 scene "Escape speed"
-axes 2
+  description "Two probes leave the Earth's surface: one at 11 186 m/s, the escape speed, slows forever without stopping; one at 10 000 m/s rises to 31 720 km from the centre and turns back."
+  follow "Slow probe"
+  view plane
+
 tier 5
+
+axes 2
 step 10.0 s
 integrator velocity_verlet
 gravitation on
 
 body Earth
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 5.972e+24 kg
   radius 6371000.0 m
-  x (0.0, 0.0) m
-  v (0.0, 0.0) m/s
-
 body "Fast probe"
+  x (0.0 m, 6371000.0 m)
+  v (0.0 m/s, 11185.978 m/s)
   mass 1000.0 kg
-  x (0.0, 6371000.0) m
-  v (0.0, 11185.978) m/s
-
 body "Slow probe"
+  x (0.0 m, -6371000.0 m)
+  v (0.0 m/s, -10000.0 m/s)
   mass 1000.0 kg
-  x (0.0, -6371000.0) m
-  v (0.0, -10000.0) m/s
 
 watch w1: "Slow probe".v.y reaches 0.0 m/s
-stop when w1
 
+stop when w1

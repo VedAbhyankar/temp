@@ -1,0 +1,24 @@
+language 1
+scene "A satellite under velocity Verlet"
+  description "A 1000 kg satellite 765 km up circles the Earth every 6000 s; stepped once a minute by velocity Verlet it keeps its circle and its energy for three orbits."
+  follow Satellite
+  view plane
+
+tier 5
+
+axes 2
+step 60.0 s
+integrator velocity_verlet
+gravitation on
+
+body Earth
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 5.972e+24 kg
+  radius 6371000.0 m
+body Satellite
+  x (7136570.0 m, 0.0 m)
+  v (0.0 m/s, 7473.4 m/s)
+  mass 1000.0 kg
+
+stop at 18000.0 s

@@ -1,0 +1,29 @@
+language 1
+scene "Curved shears: a stiffening spring"
+  description "A spring of 100 N/m and 10^4 N/m^3: the kick's shift depends on x nonlinearly, the square's edges bend, and the leapfrog still keeps the area."
+  follow Glider
+  view plane
+
+tier 9
+
+axes 2
+step 0.001 s
+integrator velocity_verlet
+
+body Glider
+  x (0.1 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 1.0 kg
+spring Spring between Glider and anchor to (0.0 m, 0.0 m)
+  stiffness 100.0 kg/s^2
+  rest_length 0.0 m
+  cubic 10000.0 kg/(m^2 s^2)
+
+phase_patch Glider
+  half_place 0.02 m
+  half_momentum 0.2 kg m/s
+  method velocity_verlet
+  step 0.025 s
+  steps 25
+
+stop at 0.625 s

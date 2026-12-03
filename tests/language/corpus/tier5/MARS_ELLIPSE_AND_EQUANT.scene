@@ -1,21 +1,24 @@
 language 1
 scene "Kepler's Mars: the ellipse against the equant"
-axes 2
+  description "Mars from Tycho's opposition of November 1580 runs one Martian year on Newton's ellipse. Ptolemy's equant lies 1.5 to 8.6 arcminutes off it at Tycho's twelve oppositions: one at a time they cannot tell the two apart, and together, with Tycho's own solar error taken out, they put the equant 12 standard errors away."
+  follow Mars
+  view plane
+
 tier 5
+
+axes 2
 step 43200.0 s
 integrator velocity_verlet
 gravitation on
 
 body Sun
+  x (0.0 m, 0.0 m)
+  v (0.00713707 m/s, -0.00302236 m/s)
   mass 1.98841e+30 kg
   radius 695700000.0 m
-  x (0.0, 0.0) m
-  v (0.00713707, -0.00302236) m/s
-
 body Mars
+  x (69331851000.0 m, 218258780000.0 m)
+  v (-22115.66 m/s, 9365.412 m/s)
   mass 6.41691e+23 kg
-  x (69331851000.0, 218258780000.0) m
-  v (-22115.66, 9365.412) m/s
 
 stop at 59356800.0 s
-

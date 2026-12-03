@@ -1,36 +1,36 @@
 language 1
 scene "Jupiter's moons keep the third law"
-axes 2
+  description "Io, Europa, Ganymede and Callisto circle Jupiter in 1.77, 3.55, 7.15 and 16.69 days: the four observers of Newton's table found the distances the third law gives from the periods, and each moon weighs Jupiter at 1/1047 of the Sun, where Newton found 1/1067."
+  follow Io
+  view plane
+
 tier 5
+
+axes 2
 step 900.0 s
 integrator velocity_verlet
 gravitation on
 
 body Jupiter
+  x (0.0 m, 0.0 m)
+  v (-0.1175045 m/s, 0.03383383 m/s)
   mass 1.898125e+27 kg
   radius 71492000.0 m
-  x (0.0, 0.0) m
-  v (-0.1175045, 0.03383383) m/s
-
 body Io
+  x (421800000.0 m, 0.0 m)
+  v (-0.1175045 m/s, 17330.97 m/s)
   mass 8.932e+22 kg
-  x (421800000.0, 0.0) m
-  v (-0.1175045, 17330.97) m/s
-
 body Europa
+  x (0.0 m, 671100000.0 m)
+  v (-13739.81 m/s, 0.03383383 m/s)
   mass 4.8e+22 kg
-  x (0.0, 671100000.0) m
-  v (-13739.81, 0.03383383) m/s
-
 body Ganymede
+  x (-1070400000.0 m, 0.0 m)
+  v (-0.1175045 m/s, -10879.47 m/s)
   mass 1.4819e+23 kg
-  x (-1070400000.0, 0.0) m
-  v (-0.1175045, -10879.47) m/s
-
 body Callisto
+  x (0.0 m, -1882700000.0 m)
+  v (8203.152 m/s, 0.03383383 m/s)
   mass 1.0759e+23 kg
-  x (0.0, -1882700000.0) m
-  v (8203.152, 0.03383383) m/s
 
 stop at 618300.0 s
-

@@ -32,12 +32,10 @@ from mathematics.quantity import (
 )
 from mathematics.angles import PI
 from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM
 from physics.gravitation.units import EARTH_GM, EARTH_RADIUS, MOON_GM, SUN_GM
 from simulation.datasets.schiehallion import (
     COMMON_STONE,
     HUTTON_EQUAL_DENSITY,
-    HUTTON_NORTH_SOUTH,
     HUTTON_PRECISION,
     SCHIEHALLION,
 )
@@ -48,7 +46,6 @@ from simulation.datasets.galileo_moons import (
     galileo_gm,
     galileo_period,
     gm_from_orbit,
-    jpl_axis,
     jupiter_gm,
     sidereal_period,
     sunsets,
@@ -63,7 +60,7 @@ from simulation.datasets.moon_test import (
     sun_augmentation,
 )
 from simulation.presets.evidence import named
-from simulation.presets.preset import Preset
+from simulation.presets.programs import from_programs
 from simulation.presets.tier5 import earth_density
 
 MINUTE = decimal("60", SECOND)
@@ -85,36 +82,6 @@ def _cube_root(quantity, dimension):
     lower, upper = low ** (1.0 / 3.0), high ** (1.0 / 3.0)
     lower, upper = lower - 4 * math.ulp(lower), upper + 4 * math.ulp(upper)
     return Quantity((lower + upper) / 2.0, dimension, radius=(upper - lower) / 2.0)
-
-
-def newtons_moon_test(scene):
-    newton_r = SIXTY * picard_radius()  # Newton's 60 semi-diameters of Picard's Earth
-    newton_v = TWO * PI * newton_r / newton_period()  # his sidereal month, 27 d 7 h 43 min
-    today_v = TWO * PI * TODAY_DISTANCE / TODAY_MONTH
-    scene.set_axes(2)
-    scene.set_step_size(decimal("3600", SECOND))
-    scene.set_integrator("velocity verlet")
-    scene.set_gravitation(True)
-    scene.add_body(
-        "Earth",
-        x=Vector2(0.0 * METRE, 0.0 * METRE),
-        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        gm=EARTH_GM,
-        radius=EARTH_RADIUS,
-    )
-    scene.add_body(
-        NEWTONS_MOON,
-        x=Vector2(newton_r, 0.0 * METRE),
-        v=Vector2(0.0 * METRE_PER_SECOND, newton_v),
-        mass=decimal("1", KILOGRAM),
-    )
-    scene.add_body(
-        TODAYS_MOON,
-        x=Vector2(-TODAY_DISTANCE, 0.0 * METRE),
-        v=Vector2(0.0 * METRE_PER_SECOND, -today_v),
-        mass=decimal("1", KILOGRAM),
-    )
-    scene.stop_at_time(newton_period() / decimal("4", DIMENSIONLESS))  # a quarter turn
 
 
 def fall_in_a_minute(scene, name):
@@ -224,44 +191,6 @@ def deflection_hutton_and_today():
     return ratio * decimal(repr(SECONDS_PER_RADIAN), DIMENSIONLESS)
 
 
-def schiehallion(scene):
-    """Two plumb bobs at Maskelyne's stations, 4364.4 London feet apart along the meridian,
-    on the ground of the Earth (its real pull, A5.27); between them a lump standing in for the
-    hill, at the distances that split its pull 70 to 89 north to south as Hutton found, its
-    G M set so that the two pulls sum to Hutton's hill of common stone with today's Earth."""
-    north, south = (decimal(text, DIMENSIONLESS) for text in HUTTON_NORTH_SOUTH)
-    # pulls as 1 / d^2: d_south / d_north = sqrt(70 / 89); d_north + d_south = the distance
-    ratio = decimal(repr(math.sqrt(north.value / south.value)), DIMENSIONLESS)
-    d_north = STATIONS_APART / (decimal("1", DIMENSIONLESS) + ratio)
-    d_south = STATIONS_APART - d_north
-    hill_gm = hutton_hill_pull() / (1.0 / (d_north * d_north) + 1.0 / (d_south * d_south))
-    scene.set_axes(2)
-    scene.set_step_size(decimal("0.01", SECOND))
-    scene.set_integrator("velocity verlet")
-    scene.set_planet("earth")
-    scene.set_gravitation(True)
-    hill = scene.add_body(
-        "Hill (a lump)",
-        x=Vector2(0.0 * METRE, 0.0 * METRE),
-        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        gm=hill_gm,
-    )
-    scene.unregister("planet", hill.id)  # the hill stands on the ground
-    scene.add_body(
-        "North bob",
-        x=Vector2(d_north, 0.0 * METRE),
-        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=decimal("1", KILOGRAM),
-    )
-    scene.add_body(
-        "South bob",
-        x=Vector2(-d_south, 0.0 * METRE),
-        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=decimal("1", KILOGRAM),
-    )
-    scene.stop_at_time(decimal("0.1", SECOND))
-
-
 def _schiehallion_evidence(scene):
     return [
         ("Newton's law, Hutton's hill of common stone, today's mean density",
@@ -319,25 +248,6 @@ def hemisphere_deflection():
     return seconds.widened_by(Quantity(seconds.value * tangent.value**2 / 3.0, DIMENSIONLESS))
 
 
-def newtons_mountain(scene):
-    """A plumb bob at the foot of Newton's hemisphere, on the Earth's ground (A5.27), with the
-    mountain's pull at that point given as a uniform field: the bob is one point, so the
-    field there is the whole of it."""
-    across, up = hemisphere_pulls()
-    scene.set_axes(2)
-    scene.set_step_size(decimal("0.01", SECOND))
-    scene.set_integrator("velocity verlet")
-    scene.set_planet("earth")
-    scene.set_gravity(Vector2(-across, up))  # toward the mountain's centre, and up
-    scene.add_body(
-        "Bob at the foot",
-        x=Vector2(0.0 * METRE, 0.0 * METRE),
-        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=decimal("1", KILOGRAM),
-    )
-    scene.stop_at_time(decimal("0.1", SECOND))
-
-
 def _mountain_evidence(scene):
     theory = "Newton's law, a hemisphere of the Earth's mean density"
     return [
@@ -368,50 +278,6 @@ def _horizons_offset(moon, day, ut):
     hour = int(ut)
     low, high = offsets[day, hour], offsets[day, hour + 1]
     return low + (high - low) * (ut - hour), high - low
-
-
-def galileos_moons_1610(scene):
-    """Jupiter with JPL's G M at the centre; each moon on a circle of JPL's radius a at the
-    speed 2 pi a / T of NASA's sidereal period, prograde (anticlockwise seen from the north,
-    the page). The Earth lies toward -y, so a moon at x is seen at x / Delta radians from
-    Jupiter, and east on the sky is -x (the observer at -y faces +y with north up, and +x
-    is on his right, where the sky's west is). Each moon's angle on its circle: cos theta =
-    -E Delta / a from Horizons's offset E east of Jupiter at the first hour of 7 January,
-    clamped to 1 (the orbits' tilt of under a degree and their eccentricities of under 0.01
-    leave E Delta short of a by up to 1 %); on the near side (y < 0) a moon moves toward +x,
-    west, so sin theta < 0 where Horizons's offset is falling. The step, an hour, turns Io by
-    n dt = 0.148 rad; velocity Verlet's phase error over the run's 5.8 turns, 36 rad, is about
-    theta (n dt)^2 / 24 = 0.033 rad, 0.08' at Io's 2.3', a fifteenth of Galileo's 1.15', and
-    the engine widens every place by its declared error besides."""
-    day, ut = FIRST_NIGHT, _start_ut()
-    delta = earth_jupiter_au(day, ut) * AU_METRES
-    scene.set_axes(2)
-    scene.set_step_size(decimal("3600", SECOND))
-    scene.set_integrator("velocity verlet")
-    scene.set_gravitation(True)
-    scene.add_body(
-        "Jupiter",
-        x=Vector2(0.0 * METRE, 0.0 * METRE),
-        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        gm=jupiter_gm().value,
-        radius=decimal("71492000", METRE),
-    )
-    for moon in MOONS:
-        a = Quantity(jpl_axis(moon).value, METRE)  # the table's centre, the run's start
-        east, rate = _horizons_offset(moon, day, ut)
-        cosine = max(-1.0, min(1.0, -east / ARCMINUTES_PER_RADIAN * delta / a.value))
-        sine = math.sqrt(1.0 - cosine * cosine) * (-1.0 if rate < 0.0 else 1.0)
-        c, s = decimal(repr(cosine), DIMENSIONLESS), decimal(repr(sine), DIMENSIONLESS)
-        speed = TWO * PI * a / Quantity(sidereal_period(moon).value, SECOND)
-        scene.add_body(
-            moon,
-            x=Vector2(c * a, s * a),
-            v=Vector2(-s * speed, c * speed),
-            mass=decimal("1", KILOGRAM),
-        )
-    last_day, last_hours = NIGHTS[-1][0], float(NIGHTS[-1][1])
-    end = (last_day - day) * 24.0 + sunsets()[last_day] + last_hours + 0.5 - ut
-    scene.stop_at_time(decimal(repr(round(end + 1.0) * 3600), SECOND))
 
 
 def run_minutes(scene, day, hours, moons):
@@ -485,62 +351,12 @@ def _galileos_moons_evidence(scene):
     return rows  # fmt: skip
 
 
-TIER5_NEWTON_2_PRESETS = [
-    Preset(
+TIER5_NEWTON_2_PRESETS = from_programs(
+    5,
+    (
         "GALILEOS_MOONS_1610",
-        "Galileo's moons of Jupiter, January 1610",
-        "Jupiter's four moons as Galileo saw them from Padua, the Earth straight down the page: "
-        "the run's offsets east of Jupiter beside the minutes he printed, within his 'one or "
-        "two minutes'. His periods of 1612 fit the synodic ones best, Callisto's 16 d 18 h "
-        "0.15σ from today's 16 d 18.09 h and 2.7σ from the sidereal, which his grain does not "
-        "exclude; each weighs Jupiter within 0.3σ of JPL's G M.",
-        galileos_moons_1610,
-        focus="Jupiter",
-        view="plane",
-        tier=5,
-        evidence=_galileos_moons_evidence,
-        shows=("position", "velocity"),
-    ),
-    Preset(
         "NEWTONS_MOON_TEST",
-        "Newton's moon test, Book III Prop. IV",
-        "Newton's Moon at 60 of Picard's radii, in his month of 27 d 7 h 43 min: the Earth's "
-        "pull makes it fall 4.9086 m from its tangent in a minute, where Newton printed 15 "
-        "feet 1 inch 1 4/9 lines, 4.9029 m. His own figures ask the law for the Moon at "
-        "60.12 radii; the five astronomers he lists give 59.25 ± 0.73.",
-        newtons_moon_test,
-        focus=NEWTONS_MOON,
-        view="plane",
-        tier=5,
-        evidence=_moon_test_evidence,
-        shows=("position", "velocity", "acceleration"),
-    ),
-    Preset(
         "SCHIEHALLION",
-        "Schiehallion weighs the Earth, 1774",
-        "Maskelyne's twenty star results put the hill's two pulls on the plumb line at "
-        "11.62 ± 0.29 seconds; Hutton's hill of common stone with today's Earth, "
-        "5513 kg/m^3, gives 9.38 ± 0.23, at least 7.0σ short: his hill of common stone "
-        "fails. His density of the Earth, 4 1/2 times water, rests on that stone, a figure "
-        "with no uncertainty.",
-        schiehallion,
-        focus="South bob",
-        view="plane",
-        tier=5,
-        evidence=_schiehallion_evidence,
-        shows=("acceleration",),
-    ),
-    Preset(
         "NEWTONS_MOUNTAIN",
-        "Newton's hemispherical mountain",
-        "A hemisphere of rock three miles high, as dense as the Earth, pulls a plumb bob at "
-        "its foot across by G M a / 2R^3 = 0.0037 m/s^2: the line tilts 78.2 seconds, "
-        "Maskelyne's 1' 18\", inside Newton's 'not two minutes'.",
-        newtons_mountain,
-        focus="Bob at the foot",
-        view="plane",
-        tier=5,
-        evidence=_mountain_evidence,
-        shows=("acceleration", "forces"),
     ),
-]
+)

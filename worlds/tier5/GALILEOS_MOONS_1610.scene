@@ -1,0 +1,37 @@
+language 1
+scene "Galileo's moons of Jupiter, January 1610"
+  description "Jupiter's four moons as Galileo saw them from Padua, the Earth straight down the page: the run's offsets east of Jupiter beside the minutes he printed, within his 'one or two minutes'. His periods of 1612 fit the synodic ones best, Callisto's 16 d 18 h 0.15σ from today's 16 d 18.09 h and 2.7σ from the sidereal, which his grain does not exclude; each weighs Jupiter within 0.3σ of JPL's G M."
+  follow Jupiter
+  view plane
+  show position, velocity
+
+tier 5
+
+axes 2
+step 3600.0 s
+integrator velocity_verlet
+gravitation on
+
+body Jupiter
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  gm 1.266865319e+17 m^3/s^2
+  radius 71492000.0 m
+body Io
+  x (-416162941.7214563 m, -68728785.36496748 m (68728785.36496747 to 68728785.36496751))
+  v (2825.1602275495547 m/s (2825.160227549553 to 2825.1602275495566), -17106.76225235277 m/s (17106.76225235276 to 17106.762252352783))
+  mass 1.0 kg
+body Europa
+  x (-429884521.0308878 m (429884521.0308877 to 429884521.0308879), -515339216.9998749 m (515339216.99987483 to 515339216.999875))
+  v (10553.25690863752 m/s (10553.256908637513 to 10553.256908637524), -8803.292359344447 m/s (8803.29235934444 to 8803.29235934445))
+  mass 1.0 kg
+body Ganymede
+  x (1005422443.5856882 m (1005422443.585688 to 1005422443.5856884), -367262671.57741964 m (367262671.5774196 to 367262671.57741976))
+  v (3733.0207996552276 m/s (3733.0207996552253 to 3733.0207996552303), 10219.559962968804 m/s (10219.559962968799 to 10219.559962968811))
+  mass 1.0 kg
+body Callisto
+  x (-1685006218.0919514 m (1685006218.0919511 to 1685006218.0919518), 839829348.7319071 m (839829348.7319069 to 839829348.7319072))
+  v (-3659.5393071611716 m/s (3659.5393071611693 to 3659.539307161174), -7342.3803267048315 m/s (7342.380326704826 to 7342.380326704836))
+  mass 1.0 kg
+
+stop at 867600.0 s

@@ -1,0 +1,27 @@
+language 1
+scene "Three bodies on a figure eight"
+  description "Chenciner and Montgomery's three equal bodies chase one another round one figure eight, and are back where they began after 6.33 s."
+  follow "Body C"
+  view plane
+
+tier 5
+
+axes 2
+step 0.01 s
+integrator velocity_verlet
+gravitation on
+
+body "Body A"
+  x (0.97000436 m, -0.24308753 m)
+  v (0.466203685 m/s, 0.43236573 m/s)
+  mass 14982844643.0 kg
+body "Body B"
+  x (-0.97000436 m, 0.24308753 m)
+  v (0.466203685 m/s, 0.43236573 m/s)
+  mass 14982844643.0 kg
+body "Body C"
+  x (0.0 m, 0.0 m)
+  v (-0.93240737 m/s, -0.86473146 m/s)
+  mass 14982844643.0 kg
+
+stop at 6.33 s

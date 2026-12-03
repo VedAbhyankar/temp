@@ -345,6 +345,8 @@ def test_a_preset_of_a_tier_cut_over_has_no_python_build_function():
         in_tier = [p for p in presets.ALL if str(p.tier) == tier]
         assert in_tier, f"Tier {tier} is cut over and holds no preset"
         for preset in in_tier:
-            program = ROOT / "worlds" / f"tier{tier}" / f"{preset.key}.scene"
-            assert preset.program == program, f"{preset.key} (Tier {tier}, cut over) is built by a Python function"
-            assert program.exists(), f"{preset.key}: no program {program.relative_to(ROOT)}"
+            # the program stands in the folder of the tier it was written for (note 168: a program states the tier its
+            # rows need, so a preset of Tier 5 may be written in the folder of Tier 2 or 4), a tier that is cut over
+            homes = [ROOT / "worlds" / f"tier{t}" / f"{preset.key}.scene" for t in presets.CUT_OVER]
+            assert preset.program in homes, f"{preset.key} (Tier {tier}, cut over) is built by a Python function"
+            assert preset.program.exists(), f"{preset.key}: no program {preset.program.relative_to(ROOT)}"

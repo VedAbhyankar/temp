@@ -1,30 +1,31 @@
 language 1
 scene "A Trojan asteroid"
-axes 2
+  description "An asteroid 60 degrees ahead of Jupiter, at the Lagrange point L4, keeps its place for a Jupiter year, at 60.05 degrees; one set 90 degrees ahead on the same circle drifts 2 degrees back toward Jupiter and 6 million km outward."
+  follow "Trojan at L4"
+  view plane
+
 tier 5
+
+axes 2
 step 864000.0 s
 integrator velocity_verlet
 gravitation on
 
 body Sun
+  x (-742240868.2 m, 0.0 m)
+  v (0.0 m/s, -12.4544838 m/s)
   mass 1.989e+30 kg
-  x (-742240868.2, 0.0) m
-  v (0.0, -12.4544838) m/s
-
 body Jupiter
+  x (777827759100.0 m, 0.0 m)
+  v (0.0 m/s, 13051.61658 m/s)
   mass 1.898e+27 kg
-  x (777827759100.0, 0.0) m
-  v (0.0, 13051.61658) m/s
-
 body "Trojan at L4"
+  x (388542759100.0 m, 674261398600.0 m)
+  v (-11313.81742 m/s, 6519.58105 m/s)
   mass 1e+18 kg
-  x (388542759100.0, 674261398600.0) m
-  v (-11313.81742, 6519.58105) m/s
-
 body "Asteroid 90 degrees ahead"
+  x (-742240868.2 m, 778570000000.0 m)
+  v (-13057.84234 m/s, -12.4544838 m/s)
   mass 1e+18 kg
-  x (-742240868.2, 778570000000.0) m
-  v (-13057.84234, -12.4544838) m/s
 
 stop at 374400000.0 s
-

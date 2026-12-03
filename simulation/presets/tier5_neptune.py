@@ -13,7 +13,7 @@ from physics.gravitation.units import G
 from simulation import neptune, predictions
 from simulation.datasets import horizons
 from simulation.datasets.predictions import PREDICTIONS
-from simulation.presets.preset import Preset
+from simulation.presets.programs import from_programs
 
 LATE_1846 = "2395620.500000000"  # 1846 Nov 20.0 TDB, DE441's last sample before 1847
 GALLE = PREDICTIONS["Galle's planet, heliocentric longitude 23 September 1846, in degrees"]
@@ -48,24 +48,6 @@ def _add_predicted(scene, author, label):
     v = sun_v + Vector3(*(decimal(repr(c), METRE_PER_SECOND) for c in velocity))
     mass = mass_of("Sun") * decimal(repr(neptune.neptune.mass_over_sun(author)), DIMENSIONLESS)
     scene.add_body(label, x=x, v=v, mass=mass)
-
-
-def le_verriers_planet(scene):
-    _planets_late_1846(scene)
-    _add_predicted(scene, "Le Verrier", "Le Verrier's planet")
-    scene.stop_at_time(decimal("63072000", SECOND))  # 730 days
-
-
-def adams_planet(scene):
-    _planets_late_1846(scene)
-    _add_predicted(scene, "Adams, October 1845", "Adams's planet (1845)")
-    _add_predicted(scene, "Adams, Hypothesis II (September 1846)", "Adams's planet (1846)")
-    scene.stop_at_time(decimal("63072000", SECOND))  # 730 days
-
-
-def inverse_problem(scene):
-    _planets_late_1846(scene)
-    scene.stop_at_time(decimal("63072000", SECOND))  # 730 days
 
 
 def _place(degrees_value, radius):
@@ -122,17 +104,6 @@ def inverse_evidence(scene):
     return rows
 
 
-def uranus_and_neptune(scene):
-    scene.set_axes(3)
-    scene.set_step_size(decimal("432000", SECOND))  # five days
-    scene.set_integrator("velocity verlet")
-    scene.set_gravitation(True)
-    for name in ("Sun", "Jupiter", "Saturn", "Uranus", "Neptune"):
-        x, v = horizons.state(f"b{horizons.HORIZONS_ID[name]}_1781_1847.txt", "2386157.500000000")
-        scene.add_body(name, x=x, v=v, mass=mass_of(name))  # 1820 Dec 23.0 TDB
-    scene.stop_at_time(decimal("63072000", SECOND))  # 730 days
-
-
 def neptune_evidence(scene):
     """Each circle's place for the unseen planet on 1847 Jan 1.0, and Le Verrier's, beside Galle's
     planet carried to that day; DE441's Neptune beside Galle's place of 23 September. The range
@@ -153,57 +124,12 @@ def neptune_evidence(scene):
     return rows
 
 
-NEPTUNE_PRESETS = [
-    Preset(
+NEPTUNE_PRESETS = from_programs(
+    5,
+    (
         "UNSEEN_PLANET_FOUND",
-        "Uranus wanders and Neptune is found",
-        "Uranus fitted to its places to 1820 strays 158 arcseconds by 1845; an unseen planet on a "
-        "circle, fitted to the strays, lies 1.2 degrees from where Galle found Neptune for a "
-        "circle of 30 AU and 12.5 degrees for Le Verrier's 36.154 AU.",
-        uranus_and_neptune,
-        focus="Uranus",
-        view="solid",
-        strobe=None,
-        tier=5,
-        evidence=neptune_evidence,
-    ),
-    Preset(
         "LE_VERRIERS_PLANET",
-        "Le Verrier's planet, run as printed",
-        "Le Verrier's elements of 31 August 1846 give his printed 326 deg 32' within a minute "
-        "of arc and meet Galle's planet within 0.89 degrees; run with Uranus from 1690 they take "
-        "its stray from 16.9 to 9.8 arcseconds rms.",
-        le_verriers_planet,
-        focus="Le Verrier's planet",
-        view="solid",
-        strobe=None,
-        tier=5,
-        evidence=le_verrier_evidence,
-    ),
-    Preset(
         "ADAMS_PLANET",
-        "Adams's planet, run as printed",
-        "Adams's planet of October 1845 lies 1.84 degrees ahead of Galle's place, his second of "
-        "September 1846 2.56 degrees ahead; run with Uranus from 1690 they leave 14.8 and 12.2 "
-        "arcseconds rms, Le Verrier's 9.8.",
-        adams_planet,
-        focus="Adams's planet (1845)",
-        view="solid",
-        strobe=None,
-        tier=5,
-        evidence=adams_evidence,
-    ),
-    Preset(
         "NEPTUNE_INVERSE_PROBLEM",
-        "The inverse problem: where, and how far",
-        "Fits with the eccentricity free from 24 first guesses: at 30 to 38.4 AU every best fit "
-        "leaves 0.42 to 0.53 arcseconds and puts the planet within 3.6 degrees of Neptune in 1822; "
-        "by 1846 the places spread over 9.9 degrees.",
-        inverse_problem,
-        focus="Neptune",
-        view="solid",
-        strobe=None,
-        tier=5,
-        evidence=inverse_evidence,
     ),
-]
+)

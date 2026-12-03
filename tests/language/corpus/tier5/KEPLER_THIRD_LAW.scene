@@ -1,46 +1,44 @@
 language 1
 scene "Kepler's third law, the six planets"
-axes 2
+  description "The six planets Kepler knew, each started at its perihelion from JPL's elements, circle the Sun: Mercury is back at its start after 88 days. Kepler's 1619 periods and JPL's follow a^(3/2), and Jupiter's period is 0.045% shorter than the law without its own mass gives, 22.8 standard deviations."
+  follow Mercury
+  view plane
+
 tier 5
+
+axes 2
 step 21600.0 s
 integrator velocity_verlet
 gravitation on
 
 body Sun
+  x (0.0 m, 0.0 m)
+  v (6.38847 m/s, -12.4467 m/s)
   mass 1.98841e+30 kg
   radius 695700000.0 m
-  x (0.0, 0.0) m
-  v (6.38847, -12.4467) m/s
-
 body Mercury
+  x (9989518800.0 m, 44903255000.0 m)
+  v (-57562.88 m/s, 12794.85 m/s)
   mass 3.301e+23 kg
-  x (9989518800.0, 44903255000.0) m
-  v (-57562.88, 12794.85) m/s
-
 body Venus
+  x (-71359707000.0 m, 80367401000.0 m)
+  v (-26359.03 m/s, -23422.79 m/s)
   mass 4.86731e+24 kg
-  x (-71359707000.0, 80367401000.0) m
-  v (-26359.03, -23422.79) m/s
-
 body Earth
+  x (-32934004000.0 m, 143364080000.0 m)
+  v (-29511.43 m/s, -6793.363 m/s)
   mass 6.04563e+24 kg
-  x (-32934004000.0, 143364080000.0) m
-  v (-29511.43, -6793.363) m/s
-
 body Mars
+  x (188871540000.0 m, -83868468000.0 m)
+  v (10760.47 m/s, 24205.72 m/s)
   mass 6.41691e+23 kg
-  x (188871540000.0, -83868468000.0) m
-  v (10760.47, 24205.72) m/s
-
 body Jupiter
+  x (716342200000.0 m, 188309480000.0 m)
+  v (-3479.794 m/s, 13249.23 m/s)
   mass 1.89852e+27 kg
-  x (716342200000.0, 188309480000.0) m
-  v (-3479.794, 13249.23) m/s
-
 body Saturn
+  x (-61205634000.0 m, 1348435300000.0 m)
+  v (-10163.69 m/s, -474.0677 m/s)
   mass 5.68458e+26 kg
-  x (-61205634000.0, 1348435300000.0) m
-  v (-10163.69, -474.0677) m/s
 
 stop at 7603200.0 s
-

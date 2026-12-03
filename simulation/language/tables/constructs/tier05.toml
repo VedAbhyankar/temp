@@ -11,8 +11,8 @@
 #  - remove_spring: the spec's `from <time>` form is not built. The Scene's remove_spring takes no time, and no scheduled
 #    removal exists, so the row has only the immediate form (the Scene's own call); the schedule waits for an engine
 #    re-opening (A9.17).
-#  - spring: the anchor form reads `and anchor at <point>`: a vector written after `anchor` alone is a call (E218), so the
-#    word `at` (as in `stop at`) stands before it.
+#  - spring: the anchor form reads `and anchor to <point>` and stands first: a vector written after `anchor` alone is a call (E218), and `anchor at` is a name with a moment (the reading's sample), so the
+#    word `to` stands before it.
 #  - formulation: the field's words name the fields whose formulation a scene sets at Tier 5 (gravitation, planet); the
 #    planet field's words carry tier 5 (A5.12), its row (planet) stays at Tier 0.
 
@@ -34,7 +34,7 @@ example = "gravitation on"
 
 [[construct]]
 word = "spring"
-forms = ["spring <name> between <first> and <second>", "spring <name> between <first> and anchor at <point>"]
+forms = ["spring <name> between <first> and anchor to <point>", "spring <name> between <first> and <second>"]  # the anchor form first: its hole `second` would take `anchor to P` as a body
 slots.name = { type = "text", required = true }
 slots.first = { type = "ref body", required = true }
 slots.second = { type = "ref body", required = false }
@@ -67,7 +67,7 @@ spring Leash between Dog and Post
 
 body Weight
   x (0.0, -1.0) m
-spring Rope between Weight and anchor at (0.0, 5.0) m
+spring Rope between Weight and anchor to (0.0, 5.0) m
   stiffness 4.0 N/m
 '''
 

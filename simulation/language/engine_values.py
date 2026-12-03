@@ -73,3 +73,44 @@ def float_list(**parts):
     """A list of tuples of plain numbers, each in SI base units, as the Scene takes them (a van der Waals fluid's legs,
     (duration in s, temperature, volume), K23); each member as `plain` takes it."""
     return [tuple(plain(member) for member in row) for row in _rows(parts)]
+
+
+def components(vector):
+    """A vector as the tuple of its components, as a Scene call takes a list of quantities (body_in_space's three
+    principal moments): the unit of each is the slot's, checked where the program is (E4xx)."""
+    return tuple(vector.components)
+
+
+def ellipsoid(semi_axes):
+    """The uniform ellipsoid of a vector of three semi-axes (body_in_space's `shape`, A6.16)."""
+    from physics.rotation.space import Ellipsoid
+
+    return Ellipsoid(*semi_axes.components)
+
+
+_UNIT_AXES = {"x": 0, "y": 1, "z": 2}
+
+
+def quaternion_about(axis, angle):
+    """The unit quaternion that turns by `angle` about one of the scene's axes, `x`, `y` or `z` (A6.17): the orientation
+    body_in_space starts from."""
+    from mathematics.quantity import Quantity
+    from mathematics.vector import Vector3
+    from physics.rotation.space import Quaternion
+
+    one, zero = Quantity(1.0), Quantity(0.0)
+    place = _UNIT_AXES[axis.split("_")[0]]
+    return Quaternion.about(Vector3(*(one if k == place else zero for k in range(3))), angle)
+
+
+def orbiters(**given):
+    """The orbiters of a body in space, each a point mass on a circle about its centre (A6.21): `first_*` and
+    `second_*` hold the name, GM, radius and rate of each stated, in that order."""
+    from simulation.bodies_in_space import Orbiter
+
+    made = []
+    for prefix in ("first", "second"):
+        if f"{prefix}_name" in given:
+            made.append(Orbiter(given[f"{prefix}_name"], given[f"{prefix}_gm"], given[f"{prefix}_radius"],
+                                given[f"{prefix}_rate"]))
+    return made

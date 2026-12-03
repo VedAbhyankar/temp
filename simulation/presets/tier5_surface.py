@@ -15,53 +15,13 @@ out in full so its explainer can show the very same code.
 
 from mathematics.quantity import (
     METRE,
-    METRE_PER_SECOND,
-    METRE_PER_SECOND_SQUARED,
-    SECOND,
     Quantity,
     decimal,
 )
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM
-from physics.gravitation import gravity
 from physics.gravitation.units import EARTH_GM, EARTH_RADIUS, SIDEREAL_RATES
 from simulation.datasets.seconds_pendulum import KATER
 from simulation.presets.evidence import seconds_pendulum_length
-from simulation.presets.preset import Preset
-
-
-def uniform_field_from_newton(scene):
-    earth_mass, earth_radius = decimal("5.972e24", KILOGRAM), decimal("6371000", METRE)
-    g = gravity.surface_field(earth_mass, earth_radius, decimal("490", METRE))
-    scene.set_axes(2)
-    scene.set_step_size(decimal("0.01", SECOND))
-    scene.set_integrator("velocity verlet")
-    scene.set_gravity(Vector2(0.0 * METRE_PER_SECOND_SQUARED, -g))
-    scene.set_gravitation(True)
-    earth = scene.add_body(
-        "Earth",
-        x=Vector2(0.0 * METRE, -earth_radius),
-        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=earth_mass,
-        radius=earth_radius,
-    )
-    uniform = scene.add_body(
-        "Ball in the uniform field",
-        x=Vector2(decimal("-10", METRE), decimal("490", METRE)),
-        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=decimal("1", KILOGRAM),
-    )
-    newton = scene.add_body(
-        "Ball pulled by the Earth",
-        x=Vector2(0.0 * METRE, decimal("490", METRE)),
-        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=decimal("1", KILOGRAM),
-    )
-    scene.unregister("uniform field", earth.id)
-    scene.unregister("uniform field", newton.id)
-    scene.unregister("gravitation", uniform.id)
-    scene.watch_position(uniform.id, 0.0 * METRE, axis=1)
-    scene.stop_when(scene.watch_position(newton.id, 0.0 * METRE, axis=1))
+from simulation.presets.programs import from_programs
 
 
 # --- evidence: what was measured (simulation.data, A0.40) ---------------------------------
@@ -107,16 +67,9 @@ def _kater_evidence(scene):
     ]
 
 
-TIER5_SURFACE_PRESETS = [
-    Preset(
+TIER5_SURFACE_PRESETS = from_programs(
+    5,
+    (
         "UNIFORM_FIELD_FROM_NEWTON",
-        "Where the uniform field comes from",
-        "Two 1 kg balls dropped side by side from 490 m: one in a uniform field built from the Earth's mass and radius, 9.8192 ± 0.0010 m/s², the other pulled by Newton's law from an Earth 6371 km below. Newton's ball lands at 9.9905 s, inside the uniform ball's calculated range.",
-        uniform_field_from_newton,
-        focus="Ball pulled by the Earth",
-        view="plane",
-        strobe=None,
-        tier=5,
-        evidence=_kater_evidence,
     ),
-]
+)

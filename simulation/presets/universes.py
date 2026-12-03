@@ -14,15 +14,10 @@ from mathematics.quantity import (
     SECOND,
     decimal,
 )
-from mathematics.vector import Vector, Vector2
+from mathematics.vector import Vector2
 from mathematics.units_dynamics import KILOGRAM
-from physics.gravitation.fields import PER_SECOND
 from physics.rotation import shapes
 from mathematics.units_oscillation import LIGHT, STIFFNESS
-from simulation.presets.evidence import (
-    changing_g,
-    negative_mass_fall,
-)
 from simulation.presets.preset import Preset
 from simulation.presets.programs import from_programs
 
@@ -48,76 +43,6 @@ def ball_bounces_higher(scene):
     )
     scene.watch_velocity(ball.id, 0.0 * METRE_PER_SECOND, axis=1)
     scene.stop_at_time(decimal("2.2", SECOND))
-
-
-def inverse_cube_spiral(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("0.002", SECOND))
-    scene.set_integrator("velocity verlet")
-    scene.set_gravitation(True)
-    scene.bend("A5.3", 3)
-    scene.add_body(
-        "Heavy body",
-        x=Vector2(0.0 * METRE, 0.0 * METRE),
-        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=decimal("1e10", KILOGRAM),
-    )
-    scene.add_body(
-        "Light body",
-        x=Vector2(decimal("1", METRE), 0.0 * METRE),
-        v=Vector2(0.0 * METRE_PER_SECOND, decimal("0.8088", METRE_PER_SECOND)),
-        mass=decimal("1", KILOGRAM),
-    )
-    scene.stop_at_time(decimal("6", SECOND))
-
-
-def growing_g(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("0.01", SECOND))
-    scene.set_integrator("velocity verlet")
-    scene.set_gravitation(True)
-    scene.bend("A5.2", decimal("0.02", PER_SECOND))
-    scene.add_body(
-        "Heavy body",
-        x=Vector2(0.0 * METRE, 0.0 * METRE),
-        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=decimal("1e10", KILOGRAM),
-    )
-    scene.add_body(
-        "Light body",
-        x=Vector2(decimal("1", METRE), 0.0 * METRE),
-        v=Vector2(0.0 * METRE_PER_SECOND, decimal("0.81696", METRE_PER_SECOND)),
-        mass=decimal("1", KILOGRAM),
-    )
-    scene.stop_at_time(decimal("20", SECOND))
-
-
-def four_axes_orbits(scene):
-    scene.bend("A1.14", 4)
-    scene.set_axes(4)
-    scene.set_step_size(decimal("0.01", SECOND))
-    scene.set_integrator("velocity verlet")
-    scene.set_gravitation(True)
-    zero, still = 0.0 * METRE, 0.0 * METRE_PER_SECOND
-    scene.add_body(
-        "Heavy body",
-        x=Vector(zero, zero, zero, zero),
-        v=Vector(still, still, still, still),
-        mass=decimal("1e10", KILOGRAM),
-    )
-    scene.add_body(
-        "Slow body, x-y plane",
-        x=Vector(decimal("1", METRE), zero, zero, zero),
-        v=Vector(still, decimal("0.8088", METRE_PER_SECOND), still, still),
-        mass=decimal("1", KILOGRAM),
-    )
-    scene.add_body(
-        "Fast body, z-w plane",
-        x=Vector(zero, zero, decimal("1", METRE), zero),
-        v=Vector(still, still, still, decimal("0.8251", METRE_PER_SECOND)),
-        mass=decimal("1", KILOGRAM),
-    )
-    scene.stop_at_time(decimal("6", SECOND))
 
 
 def cradle_that_gains(scene):
@@ -187,27 +112,6 @@ def sound_faster_than_light(scene):
     scene.stop_at_time(decimal("0.3", SECOND))
 
 
-def manhattan_speeds(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("0.001", SECOND))
-    scene.set_integrator("velocity verlet")
-    scene.set_gravitation(True)
-    scene.bend("A1.26", "manhattan")
-    scene.add_body(
-        "Heavy body",
-        x=Vector2(0.0 * METRE, 0.0 * METRE),
-        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=decimal("1e10", KILOGRAM),
-    )
-    scene.add_body(
-        "Turning body",
-        x=Vector2(decimal("1", METRE), 0.0 * METRE),
-        v=Vector2(0.0 * METRE_PER_SECOND, decimal("0.81696", METRE_PER_SECOND)),
-        mass=decimal("1", KILOGRAM),
-    )
-    scene.stop_at_time(decimal("2", SECOND))
-
-
 def glancing_hit_without_the_third_law(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.0001", SECOND))
@@ -228,27 +132,6 @@ def glancing_hit_without_the_third_law(scene):
         shape=shapes.Disc(decimal("0.0285", METRE)),
     )
     scene.stop_at_time(decimal("0.5", SECOND))
-
-
-def negative_mass_runaway(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("0.01", SECOND))
-    scene.set_integrator("velocity verlet")
-    scene.set_gravitation(True)
-    scene.bend("A2.2", "either")
-    scene.add_body(
-        "Negative mass",
-        x=Vector2(0.0 * METRE, 0.0 * METRE),
-        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=decimal("-1e10", KILOGRAM),
-    )
-    scene.add_body(
-        "Positive mass",
-        x=Vector2(decimal("1", METRE), 0.0 * METRE),
-        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=decimal("1e10", KILOGRAM),
-    )
-    scene.stop_at_time(decimal("10", SECOND))
 
 
 def negative_mass_on_a_spring(scene):
@@ -273,27 +156,6 @@ def negative_mass_on_a_spring(scene):
     scene.stop_at_time(decimal("0.5", SECOND))
 
 
-def forward_drive(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("0.01", SECOND))
-    scene.set_integrator("velocity verlet")
-    scene.set_gravitation(True)
-    scene.bend("A2.2", "either")
-    scene.add_body(
-        "Negative drive",
-        x=Vector2(0.0 * METRE, 0.0 * METRE),
-        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=decimal("-2e10", KILOGRAM),
-    )
-    scene.add_body(
-        "Craft",
-        x=Vector2(decimal("1", METRE), 0.0 * METRE),
-        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=decimal("1e10", KILOGRAM),
-    )
-    scene.stop_at_time(decimal("10", SECOND))
-
-
 DESCARTES_PAIRS = (
     # (name, size and speed of a, size and speed of b): a on the left, closing; a's motion first
     ("Rule 1", (1.0, 2.0), (1.0, -2.0)),
@@ -308,7 +170,7 @@ DESCARTES_PAIRS = (
 )  # fmt: skip
 
 
-UNIVERSE_PRESETS = from_programs(4, ("MOMENTUM_FROM_NOWHERE", "NEGATIVE_MASS_COLLISION", "DESCARTES_RULES_OF_IMPACT")) + [
+UNIVERSE_PRESETS = from_programs(4, ("MOMENTUM_FROM_NOWHERE", "NEGATIVE_MASS_COLLISION", "DESCARTES_RULES_OF_IMPACT")) + from_programs(5, ("INVERSE_CUBE_SPIRAL", "GROWING_G", "FOUR_AXES_ORBITS", "MANHATTAN_SPEEDS", "NEGATIVE_MASS_RUNAWAY", "FORWARD_DRIVE")) + [
     Preset(
         "GLANCING_HIT_WITHOUT_THE_THIRD_LAW",
         "A glancing hit whose impulses are no pair",
@@ -333,47 +195,7 @@ UNIVERSE_PRESETS = from_programs(4, ("MOMENTUM_FROM_NOWHERE", "NEGATIVE_MASS_COL
         view="plane",
         tier=7,
     ),
-    Preset(
-        "INVERSE_CUBE_SPIRAL",
-        "Inverse-cube gravity: the orbit spirals in",
-        "In a universe whose gravitation falls as 1 / r³, a body launched at 99% of the "
-        "circular speed 1 m from a 10¹⁰ kg body does not swing out and back: it spirals in, "
-        "down to 0.723 m in 6 s, and would reach the centre at 8.68 s. Every conservation law "
-        "is kept.",
-        inverse_cube_spiral,
-        focus="Light body",
-        view="plane",
-        strobe=decimal("0.25", SECOND),
-        tier=5,
-    ),
-    Preset(
-        "GROWING_G",
-        "Newton's constant grows: the orbit draws in",
-        "In a universe whose G grows as exp(0.02 t / 1 s), a 1 kg body on a circular orbit 1 m "
-        "from a 10¹⁰ kg body draws in as G grows, keeping r G: by 20 s G is 1.49 times its "
-        "start and the body circles at 0.669 m, within 0.2% of 1 m × exp(-0.4), its year down "
-        "from 7.69 s to 3.46 s.",
-        growing_g,
-        evidence=changing_g,
-        focus="Light body",
-        view="plane",
-        strobe=decimal("0.5", SECOND),
-        tier=5,
-    ),
 ] + from_programs(2, ("ARISTOTLES_WORLD",)) + [
-    Preset(
-        "FOUR_AXES_ORBITS",
-        "A space of four axes: no orbit holds",
-        "In a universe of four axes Gauss's law makes gravitation fall as 1 / r³. Two bodies "
-        "launched 1 m from 10¹⁰ kg at 99% and 101% of the circular speed, in the x-y and z-w "
-        "planes, part for good: by 6 s one has spiralled in to 0.723 m and the other out to "
-        "1.217 m. No bound orbit is stable, as Ehrenfest showed in 1917.",
-        four_axes_orbits,
-        focus="Slow body, x-y plane",
-        view="plane",
-        strobe=decimal("0.25", SECOND),
-        tier=5,
-    ),
 ] + from_programs(2, ("DIRECTIONAL_INERTIA",)) + [
     Preset(
         "CRADLE_THAT_GAINS",
@@ -409,33 +231,6 @@ UNIVERSE_PRESETS = from_programs(4, ("MOMENTUM_FROM_NOWHERE", "NEGATIVE_MASS_COL
         tier=9,
     ),
     Preset(
-        "MANHATTAN_SPEEDS",
-        "Speeds by the Manhattan norm",
-        "In a universe whose distances are Euclid's and whose vector lengths are Manhattan's, a "
-        "1 kg body on a circular orbit keeps its Euclidean speed of 0.817 m/s, yet its speed "
-        "reads 0.817 m/s heading north and 1.155 m/s heading north-west, and its kinetic "
-        "energy doubles from 0.334 J to 0.667 J with no work done.",
-        manhattan_speeds,
-        focus="Turning body",
-        view="plane",
-        strobe=decimal("0.25", SECOND),
-        tier=5,
-    ),
-    Preset(
-        "NEGATIVE_MASS_RUNAWAY",
-        "A negative mass chases a positive one",
-        "In a universe whose masses may be negative, a body of -10¹⁰ kg and one of +10¹⁰ kg "
-        "start at rest 1 m apart. The positive mass is pushed away and the negative mass pulled "
-        "after it; both speed up at 0.667 m/s², to 6.67 m/s in 10 s, 1 m apart throughout, their "
-        "momentum and energy kept at zero.",
-        negative_mass_runaway,
-        evidence=negative_mass_fall,
-        focus="Positive mass",
-        view="plane",
-        strobe=decimal("1", SECOND),
-        tier=5,  # A2.2 is bent, but the chase needs gravitation between bodies, Tier 5's
-    ),
-    Preset(
         "NEGATIVE_MASS_ON_A_SPRING",
         "A negative mass on a spring runs away",
         "In a universe whose masses may be negative, a -1 kg block let go 1 mm past the rest "
@@ -446,18 +241,5 @@ UNIVERSE_PRESETS = from_programs(4, ("MOMENTUM_FROM_NOWHERE", "NEGATIVE_MASS_COL
         focus="Negative block",
         view="plane",
         tier=9,  # A2.2 is bent, but the spring is Tier 9's
-    ),
-    Preset(
-        "FORWARD_DRIVE",
-        "Forward's negative-matter drive, its masses unequal",
-        "Forward's 1990 drive, Bondi's pair with the masses unequal: a -2e10 kg drive 1 m "
-        "behind a +1e10 kg craft. Both move along +x, the craft twice as fast; the gap opens, "
-        "and by 10 s the craft is at 2.19 m/s, approaching its limit of 2.31 m/s, the pair's "
-        "centre of mass still at -1 m.",
-        forward_drive,
-        focus="Craft",
-        view="plane",
-        strobe=decimal("1", SECOND),
-        tier=5,  # A2.2 is bent, but the pull between the two is Tier 5's
     ),
 ]

@@ -1,0 +1,29 @@
+language 1
+scene "Tides under an inverse cube"
+  description "Gravitation bent to 1 / r³ (A5.3): the tide falls as 1 / d⁴, the Moon raises 1.2 cm and the Sun 14 µm, and spring and neap tides are the same."
+  follow Earth
+  view plane
+
+tier 5
+
+bend A5.3 3
+
+axes 2
+step 3600.0 s
+integrator velocity_verlet
+gravitation on
+
+body Sun
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  gm 1.32712440041e+20 m^3/s^2 (1.3271244001099999e+20 to 1.32712440071e+20)
+body Earth
+  x (149602541384.55475 m (149602541384.2377 to 149602541384.87183), 0.0 m)
+  v (0.0 m/s, 29797.185956216224 m/s (29797.185951962772 to 29797.185960469677))
+  gm 398600441522203.8 m^3/s^2 (398600439122203.75 to 398600443922203.8)
+body Moon
+  x (149218141384.55475 m (149218141384.2377 to 149218141384.87183), 0.0 m)
+  v (0.0 m/s, 28772.63910120066 m/s (28772.639093602687 to 28772.639108798638))
+  gm 4902800100000.0 m^3/s^2 (4902799800000.0 to 4902800400000.0)
+
+stop at 3600.0 s

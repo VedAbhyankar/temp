@@ -18,8 +18,8 @@ import math
 
 from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
 from mathematics import angles
-from mathematics.vector import Vector2, Vector3
-from mathematics.units_dynamics import KILOGRAM, NEWTON
+from mathematics.vector import Vector3
+from mathematics.units_dynamics import KILOGRAM
 from mathematics import calculus
 from physics.gravitation import oblate
 from physics.rotation import nodes
@@ -28,14 +28,12 @@ from physics.gravitation.units import (
     EARTH_EQUATORIAL_RADIUS,
     EARTH_GM,
     EARTH_J2,
-    EARTH_RADIUS,
-    MOON_GM,
     MOON_RADIUS,
 )
 from simulation.data import Measurement
 from simulation.datasets.mission_orbits import MISSION_ORBITS
 from simulation.presets.evidence import named
-from simulation.presets.preset import Preset
+from simulation.presets.programs import from_programs
 
 DAY = decimal("86400", SECOND)
 PARKING_A = decimal("6562.8e3", METRE)  # docs/project/plans/mission.md, item 9
@@ -84,18 +82,10 @@ def _node_orbit(scene, a, tilt, step):
     scene.stop_when(scene.watch_position(body.id, 0.0 * METRE, axis=2))  # the next node
 
 
-def parking_orbit_node_drift(scene):
-    _node_orbit(scene, PARKING_A, PARKING_TILT, "2.5")
-
-
 def sun_synchronous_tilt():
     """cos i = -Omega_dot / ((3/2) n J2 (a_E/a)^2) for the mean Sun's pace (A5.46)."""
     a = EARTH_EQUATORIAL_RADIUS + SSO_HEIGHT
     return oblate.inclination_for(SUN_PACE, EARTH_GM, a, EARTH_J2, EARTH_EQUATORIAL_RADIUS)
-
-
-def sun_synchronous_orbit(scene):
-    _node_orbit(scene, EARTH_EQUATORIAL_RADIUS + SSO_HEIGHT, sun_synchronous_tilt(), "2.5")
 
 
 def _node_rate_read(scene, a, tilt):
@@ -117,17 +107,6 @@ def node_rate_theory(a, tilt):
     return oblate.nodal_rate(EARTH_GM, a, tilt, EARTH_J2, EARTH_EQUATORIAL_RADIUS)
 
 
-def launch_site_speed(scene):
-    scene.set_axes(3)
-    scene.set_step_size(decimal("1", SECOND))
-    scene.set_integrator("velocity verlet")
-    scene.set_planet("earth", turning=True, centred=True)
-    x, v = scene.ground_place(PAD_LATITUDE, PAD_LONGITUDE, pad_radius() - EARTH_RADIUS)
-    pad = scene.add_body("Pad 39A", x=x, v=v, mass=decimal("1", KILOGRAM))
-    scene.unregister("planet", pad.id)  # free of the pull and of the ground: it moves straight
-    scene.stop_at_time(decimal("1", SECOND))
-
-
 def _launch_evidence(scene):
     pad = named(scene, "Pad 39A")
     return [
@@ -144,23 +123,6 @@ MOON_DOI_HEIGHT = MISSION_ORBITS["DM.28 DOI altitude"].value
 DOI_SPEED = MISSION_ORBITS["DM.28 DOI speed"].value
 DOI_DELTA_V = MISSION_ORBITS["DM.28 DOI delta-v"].value
 DOI_BURN = decimal("30", SECOND)
-
-
-def eagles_descent_orbit(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("2", SECOND))
-    scene.set_integrator("velocity verlet")
-    scene.set_planet("moon", centred=True)
-    eagle = scene.add_body(
-        "Eagle",
-        x=Vector2(MOON_RADIUS + MOON_DOI_HEIGHT, 0.0 * METRE),
-        v=Vector2(0.0 * METRE_PER_SECOND, DOI_SPEED),
-        mass=decimal("1", KILOGRAM),  # stands for Eagle: the burn is given by its delta-v
-    )
-    push = (DOI_DELTA_V / DOI_BURN) * decimal("1", KILOGRAM)  # retrograde, 0.776 N on 1 kg
-    scene.set_force(eagle.id, "descent engine", Vector2(0.0 * NEWTON, -(push / NEWTON) * NEWTON))
-    scene.schedule_force(eagle.id, DOI_BURN, "descent engine", None)
-    scene.stop_when(scene.watch_position(eagle.id, 0.0 * METRE, axis=1))  # half an orbit on
 
 
 def pericynthion_height(scene):
@@ -213,44 +175,13 @@ def _per_day(rate):
 
 _TIER = 5
 
-TIER5_OBLATE_PRESETS = [
-    Preset(
+
+TIER5_OBLATE_PRESETS = from_programs(
+    5,
+    (
         "PARKING_ORBIT_NODE_DRIFT",
-        "The parking orbit's node",
-        "Apollo 11's parking orbit about an oblate Earth: J2's pull toward the equator's bulge turns the orbit's node west at 7.60 degrees a day, 0.84 degrees between insertion and the burn to the Moon; about a sphere it stays put.",
-        parking_orbit_node_drift,
-        focus="Satellite",
-        view="solid",
-        tier=_TIER,
-    ),
-    Preset(
         "SUN_SYNCHRONOUS_ORBIT",
-        "A sun-synchronous orbit",
-        "A circular orbit 700 km above the equator, tilted to 98.19 degrees so that J2 turns its node east at 0.9856 degrees a day, keeping pace with the mean Sun: the orbit faces the Sun the same way all year.",
-        sun_synchronous_orbit,
-        focus="Satellite",
-        view="solid",
-        tier=_TIER,
-        evidence=_sun_synchronous_evidence,
-    ),
-    Preset(
         "LAUNCH_SITE_SPEED",
-        "The pad's eastward speed",
-        "Pad 39A at 28.447 degrees, 6 373.27 km from the Earth's centre, carried east by the Earth's turning at Omega r cos(latitude) = 408.63 m/s, against the record's 408.65 m/s at liftoff; in the Earth's frame the pad is at rest.",
-        launch_site_speed,
-        focus="Pad 39A",
-        view="solid",
-        tier=_TIER,
-        evidence=_launch_evidence,
-    ),
-    Preset(
         "EAGLES_DESCENT_ORBIT",
-        "Eagle's descent orbit",
-        "Eagle's descent orbit insertion about a point-mass Moon: 23.29 m/s retrograde for 30 s at 56.4 nmi, and half a Hohmann ellipse down to the pericynthion.",
-        eagles_descent_orbit,
-        focus="Eagle",
-        view="plane",
-        tier=_TIER,
-        evidence=_eagle_evidence,
     ),
-]
+)

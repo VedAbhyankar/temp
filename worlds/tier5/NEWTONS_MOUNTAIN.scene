@@ -1,0 +1,21 @@
+language 1
+scene "Newton's hemispherical mountain"
+  description "A hemisphere of rock three miles high, as dense as the Earth, pulls a plumb bob at its foot across by G M a / 2R^3 = 0.0037 m/s^2: the line tilts 78.2 seconds, Maskelyne's 1' 18\", inside Newton's 'not two minutes'."
+  follow "Bob at the foot"
+  view plane
+  show acceleration, forces
+
+tier 5
+
+axes 2
+step 0.01 s
+integrator velocity_verlet
+planet earth
+gravity (-0.003720945463845962 m/s^2 (0.0037209454414418967 to 0.0037209454862500257), 0.0023688426751812897 m/s^2 (0.00236879699746979 to 0.002368888352893339))
+
+body "Bob at the foot"
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 1.0 kg
+
+stop at 0.1 s

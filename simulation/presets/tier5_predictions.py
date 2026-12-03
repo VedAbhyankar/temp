@@ -10,8 +10,6 @@ import math
 
 from mathematics.quantity import (
     DIMENSIONLESS,
-    METRE,
-    METRE_PER_SECOND,
     SECOND,
     Dimension,
     Quantity,
@@ -19,15 +17,12 @@ from mathematics.quantity import (
     sqrt,
 )
 from mathematics.angles import PI
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM
 from physics.gravitation.units import EARTH_GM, G
 from simulation import predictions
 from simulation.data import ROOT_THREE, Measurement
 from simulation.datasets import cavendish, horizons
 from simulation.datasets.predictions import MARCH_1759, MERCURY, PREDICTIONS
-from simulation.presets.preset import Preset
-from simulation.scene import Scene
+from simulation.presets.programs import from_programs
 
 DAY = decimal("86400", SECOND)
 WATER = decimal("1000", Dimension(mass=1, length=-3))  # kg/m^3: water, the unit of 1798
@@ -37,20 +32,6 @@ def mass_of(name):
     """A body's mass for the World, G M over G's middle: the product G M stays as measured,
     and G's range rides in the World's ranges (A5.26)."""
     return horizons.gm(name) / Quantity(G.value, G.dimension)
-
-
-def halleys_comet_returns(scene):
-    scene.set_axes(3)
-    scene.set_step_size(decimal("21600", SECOND))  # a quarter of a day
-    scene.set_integrator("velocity verlet")
-    scene.set_gravitation(True)
-    when = predictions.HALLEY_TP_JD  # Halley's perihelion, 1682 Sept. 14, 19 h 39 m Gregorian
-    for name in ("Sun", "Jupiter", "Saturn"):
-        x, v = horizons.state(f"b{horizons.HORIZONS_ID[name]}_halley1705.txt", when)
-        scene.add_body(name, x=x, v=v, mass=mass_of(name))
-    x, v = predictions.halley_1705_state()  # on Halley's own elements of 1705
-    scene.add_body("Halley's comet", x=x, v=v, mass=decimal("1000", KILOGRAM))
-    scene.stop_at_time(decimal("3456000", SECOND))  # 40 days
 
 
 def beside(observed, sigma, note):
@@ -108,26 +89,6 @@ def halley_evidence(scene):
     return rows
 
 
-def cavendish_weighs_the_earth(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("1", SECOND))
-    scene.set_integrator("velocity verlet")
-    scene.set_gravitation(True)
-    scene.add_body(
-        "Leaden weight",
-        x=Vector2(cavendish.DISTANCE, 0.0 * METRE),
-        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=cavendish.WEIGHT,
-    )
-    scene.add_body(
-        "Ball",
-        x=Vector2(0.0 * METRE, 0.0 * METRE),
-        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=decimal("1", KILOGRAM),
-    )
-    scene.stop_at_time(decimal("120", SECOND))
-
-
 def mean_density():
     """The Earth's mean density by Newton's law from today's figures, water 1:
     rho = 3 G M / (4 pi G a^2 b), the GRS80 ellipsoid's volume (A5.2)."""
@@ -140,17 +101,6 @@ def cavendish_evidence(scene):
     rho = mean_density()
     theory = "Newton's law with today's G M, G and ellipsoid"
     return [(theory, rho, m) for m in cavendish.CAVENDISH.measurements.values()]
-
-
-def mercurys_perihelion(scene):
-    scene.set_axes(3)
-    scene.set_step_size(decimal("43200", SECOND))  # half a day
-    scene.set_integrator("velocity verlet")
-    scene.set_gravitation(True)
-    for name in ("Sun", "Venus", "Jupiter", "Mercury"):
-        x, v = horizons.state(f"b{horizons.HORIZONS_ID[name]}_1850.txt", "2396758.500000000")
-        scene.add_body(name, x=x, v=v, mass=mass_of(name))  # 1850 Jan 1.0 TDB
-    scene.stop_at_time(decimal("7603200", SECOND))  # 88 days, one turn of Mercury
 
 
 def mercury_evidence(scene):
@@ -179,57 +129,14 @@ def mercury_evidence(scene):
     return [(theory, planets, left)]
 
 
-PREDICTION_PRESETS = [
-    Preset(
-        "HALLEYS_COMET_RETURNS",
-        "Halley's comet returns",
-        "Halley's own orbit of 1682 (Synopsis, 1705) run to 1759: under the Sun alone it "
-        "returns 1758 Sep 16.3, his 76 years; with the planets 1757 Sep 15.8, their pull counted "
-        "twice; shot to his 1607 perihelion as Clairaut worked, 1758 Dec 23.5; the orbit fitted "
-        "later returns Mar 10.4, beside the Mar 13.06 observed and Clairaut's 13 April.",
-        halleys_comet_returns,
-        focus="Halley's comet",
-        view="solid",
-        strobe=None,
-        tier=5,
-        evidence=halley_evidence,
-    ),
-    Preset(
-        "CAVENDISH_WEIGHS_THE_EARTH",
-        "Cavendish weighs the Earth",
-        "A 1 kg ball 8.85 inches from Cavendish's 158 kg leaden weight is drawn toward it at "
-        "2.09e-7 m/s^2; set beside the Earth's pull that weighs the Earth: 5.513 times water "
-        "today, against the 5.48 Cavendish found in 1798.",
-        cavendish_weighs_the_earth,
-        focus="Ball",
-        view="plane",
-        strobe=None,
-        tier=5,
-        evidence=cavendish_evidence,
-    ),
-    Preset(
-        "MERCURYS_PERIHELION",
-        "Mercury's perihelion, the first hint",
-        "The planets turn Mercury's perihelion 530.1 arcseconds a century in Newton's law, "
-        "Clemence 531.5; with the equinox's 5025.6 that leaves 44 of the observed 5599.7 "
-        "unexplained, 68 standard uncertainties out: the trigger to Tier 15b.",
-        mercurys_perihelion,
-        focus="Mercury",
-        view="solid",
-        strobe=None,
-        tier=5,
-        evidence=mercury_evidence,
-    ),
-]
-
-
 def long_run_beside_the_world():
     """A5.29's check: the Mercury window stepped by a World (the preset's scene) and by a
     LongRun from the same states at the same step, Mercury's places compared at the end.
     Returns (distance between the two runs' Mercury in m, the World's declared range on
     Mercury's place, the largest of its axes, in m, whether the float run lies inside)."""
-    scene = Scene()
-    mercurys_perihelion(scene)
+    from simulation import presets
+
+    scene = presets.load(presets.find_preset("MERCURYS_PERIHELION"))  # the program's scene, as the sandbox opens it
     scene.run()
     names = [obj.name for obj in scene.objects()]
     run = predictions.mercury_start([n for n in names if n not in ("Sun", "Mercury")])
@@ -239,3 +146,13 @@ def long_run_beside_the_world():
     apart = math.sqrt(sum((w.value - f) ** 2 for w, f in zip(world, floats)))
     inside = all(w.lower <= f <= w.upper for w, f in zip(world, floats))  # A5.29: the check
     return apart, max(w.radius for w in world), inside
+
+
+PREDICTION_PRESETS = from_programs(
+    5,
+    (
+        "HALLEYS_COMET_RETURNS",
+        "CAVENDISH_WEIGHS_THE_EARTH",
+        "MERCURYS_PERIHELION",
+    ),
+)

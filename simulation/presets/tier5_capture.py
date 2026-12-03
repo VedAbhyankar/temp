@@ -16,114 +16,20 @@ so its explainer can show the very same code. Derivations: docs/notes/tier_notes
 simulation.orbit_readings.kepler_state's (A5.51).
 """
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM
-from physics.gravitation.units import EARTH_GM, EARTH_RADIUS, MOON_GM, MOON_RADIUS
-from simulation.presets.preset import Preset
-from simulation.presets.saved_runs import SavedRun
+from simulation.presets.programs import from_programs
+from simulation.presets.saved_runs import SAVED_RUNS, SavedRun
 
 # 6480 steps of three bodies with the World's estimate: longer than a preset may take, so the
 # run is saved and played from its file (decision 6 of docs/project/plans/decisions.md).
 CAPTURE_RUN = SavedRun("3888000", moments=("1728000", "1900800", "2592000"))
+SAVED_RUNS["capture"] = CAPTURE_RUN  # the program's `saved "capture"`
 
 
-def flyby_cannot_capture(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("240", SECOND))
-    scene.set_integrator("velocity verlet")
-    scene.set_gravitation(True)
-    scene.add_body(
-        "Earth",
-        x=Vector2(0.0 * METRE, 0.0 * METRE),
-        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        gm=EARTH_GM,
-        radius=EARTH_RADIUS,
-    )
-    scene.add_body(
-        "Visitor",
-        x=Vector2(decimal("-3e8", METRE), decimal("1e8", METRE)),
-        v=Vector2(decimal("2000", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
-        mass=decimal("1000", KILOGRAM),
-    )
-    scene.stop_at_time(decimal("320000", SECOND))
-
-
-def three_body_capture(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("600", SECOND))
-    scene.set_integrator("velocity verlet")
-    scene.set_gravitation(True)
-    scene.add_body(
-        "Earth",
-        x=Vector2(decimal("4.698120e5", METRE), decimal("-4.607405e6", METRE)),
-        v=Vector2(decimal("12.409504", METRE_PER_SECOND), decimal("1.247936", METRE_PER_SECOND)),
-        gm=EARTH_GM,
-        radius=EARTH_RADIUS,
-    )
-    scene.add_body(
-        "Moon",
-        x=Vector2(decimal("-3.776163e7", METRE), decimal("3.766433e8", METRE)),
-        v=Vector2(
-            decimal("-1009.572976", METRE_PER_SECOND), decimal("-102.211158", METRE_PER_SECOND)
-        ),
-        gm=MOON_GM,
-        radius=MOON_RADIUS,
-    )
-    scene.add_body(
-        "Visitor",
-        x=Vector2(decimal("-3.190656e8", METRE), decimal("-1.512207e9", METRE)),
-        v=Vector2(decimal("494.562690", METRE_PER_SECOND), decimal("553.307464", METRE_PER_SECOND)),
-        mass=decimal("1e20", KILOGRAM),
-    )
-    scene.stop_at_time(decimal("3888000", SECOND))
-
-
-def capture_by_drag(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("120", SECOND))
-    scene.set_integrator("velocity verlet")
-    scene.set_planet("earth")
-    visitor = scene.add_body(
-        "Visitor",
-        x=Vector2(decimal("-3e8", METRE), decimal("1e8", METRE)),
-        v=Vector2(decimal("2000", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
-        mass=decimal("1000", KILOGRAM),
-    )
-    scene.set_drag(visitor.id, decimal("0.001", KILOGRAM / SECOND))
-    scene.stop_at_time(decimal("600000", SECOND))
-
-
-TIER5_CAPTURE_PRESETS = [
-    Preset(
+TIER5_CAPTURE_PRESETS = from_programs(
+    5,
+    (
         "FLYBY_CANNOT_CAPTURE",
-        "A flyby cannot capture",
-        "A visitor meets the Earth on a hyperbola, the two bodies alone: its energy and angular momentum stay those of its start, fix the conic (e = 1.171) and send it away.",
-        flyby_cannot_capture,
-        focus="Visitor",
-        view="plane",
-        tier=5,
-        shows=("velocity", "acceleration", "orbit"),
-    ),
-    Preset(
         "THREE_BODY_CAPTURE",
-        "A third body captures",
-        "A visitor meets the Earth and the Moon, passes 4000 km from the Moon's centre, gives the Moon energy and is left bound to the Earth.",
-        three_body_capture,
-        focus="Visitor",
-        view="plane",
-        tier=5,
-        saved=CAPTURE_RUN,
-        shows=("velocity", "orbit"),
-    ),
-    Preset(
         "CAPTURE_BY_DRAG",
-        "Capture by drag",
-        "The visitor of the flyby, now in a thin medium that drags it back with 0.001 kg/s: it loses 1.5 MJ/kg on its pass by the Earth and is left bound, the lost energy turned to heat.",
-        capture_by_drag,
-        focus="Visitor",
-        view="plane",
-        tier=5,
-        shows=("velocity", "forces"),
     ),
-]
+)

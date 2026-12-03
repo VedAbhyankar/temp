@@ -20,7 +20,6 @@ from mathematics.quantity import (
 )
 from mathematics.angles import PI
 from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM
 from physics.gravitation.fields import INVERSE_SQUARE
 from physics.gravitation.units import EARTH_GM, SIDEREAL_RATES
 from simulation.datasets.third_law import (
@@ -49,7 +48,7 @@ from simulation.datasets.moons import (
     fact_sheet_period,
     newton_period,
 )
-from simulation.presets.preset import Preset
+from simulation.presets.programs import from_programs
 
 TWO = decimal("2", DIMENSIONLESS)
 
@@ -256,272 +255,14 @@ def _still():
     return Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND)
 
 
-def kepler_third_law(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("21600", SECOND))
-    scene.set_integrator("velocity verlet")
-    scene.set_gravitation(True)
-    scene.add_body(
-        "Sun",
-        x=Vector2(0.0 * METRE, 0.0 * METRE),
-        v=Vector2(decimal("6.38847", METRE_PER_SECOND), decimal("-12.4467", METRE_PER_SECOND)),
-        mass=decimal("1.988410e30", KILOGRAM),
-        radius=decimal("695700000", METRE),
-    )
-    scene.add_body(
-        "Mercury",
-        x=Vector2(decimal("9.9895188e9", METRE), decimal("4.4903255e10", METRE)),
-        v=Vector2(decimal("-57562.88", METRE_PER_SECOND), decimal("12794.85", METRE_PER_SECOND)),
-        mass=decimal("3.301000e23", KILOGRAM),
-    )
-    scene.add_body(
-        "Venus",
-        x=Vector2(decimal("-7.1359707e10", METRE), decimal("8.0367401e10", METRE)),
-        v=Vector2(decimal("-26359.03", METRE_PER_SECOND), decimal("-23422.79", METRE_PER_SECOND)),
-        mass=decimal("4.867310e24", KILOGRAM),
-    )
-    scene.add_body(
-        "Earth",
-        x=Vector2(decimal("-3.2934004e10", METRE), decimal("1.4336408e11", METRE)),
-        v=Vector2(decimal("-29511.43", METRE_PER_SECOND), decimal("-6793.363", METRE_PER_SECOND)),
-        mass=decimal("6.045630e24", KILOGRAM),
-    )
-    scene.add_body(
-        "Mars",
-        x=Vector2(decimal("1.8887154e11", METRE), decimal("-8.3868468e10", METRE)),
-        v=Vector2(decimal("10760.47", METRE_PER_SECOND), decimal("24205.72", METRE_PER_SECOND)),
-        mass=decimal("6.416910e23", KILOGRAM),
-    )
-    scene.add_body(
-        "Jupiter",
-        x=Vector2(decimal("7.1634220e11", METRE), decimal("1.8830948e11", METRE)),
-        v=Vector2(decimal("-3479.794", METRE_PER_SECOND), decimal("13249.23", METRE_PER_SECOND)),
-        mass=decimal("1.898520e27", KILOGRAM),
-    )
-    scene.add_body(
-        "Saturn",
-        x=Vector2(decimal("-6.1205634e10", METRE), decimal("1.3484353e12", METRE)),
-        v=Vector2(decimal("-10163.69", METRE_PER_SECOND), decimal("-474.0677", METRE_PER_SECOND)),
-        mass=decimal("5.684580e26", KILOGRAM),
-    )
-    scene.stop_at_time(decimal("7603200", SECOND))
-
-
-def third_law_inverse_cube(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("0.01", SECOND))
-    scene.set_integrator("velocity verlet")
-    scene.set_gravitation(True)
-    scene.bend("A5.3", 3)
-    scene.add_body(
-        "Heavy body",
-        x=Vector2(0.0 * METRE, 0.0 * METRE),
-        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=decimal("1e10", KILOGRAM),
-    )
-    scene.add_body(
-        "Inner moon",
-        x=Vector2(decimal("1", METRE), 0.0 * METRE),
-        v=Vector2(0.0 * METRE_PER_SECOND, decimal("0.8169639", METRE_PER_SECOND)),
-        mass=decimal("1", KILOGRAM),
-    )
-    scene.add_body(
-        "Outer moon",
-        x=Vector2(decimal("-1.25", METRE), 0.0 * METRE),
-        v=Vector2(0.0 * METRE_PER_SECOND, decimal("-0.6535711", METRE_PER_SECOND)),
-        mass=decimal("1", KILOGRAM),
-    )
-    scene.stop_at_time(decimal("12.02", SECOND))
-
-
-def galilean_moons(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("900", SECOND))
-    scene.set_integrator("velocity verlet")
-    scene.set_gravitation(True)
-    scene.add_body(
-        "Jupiter",
-        x=Vector2(0.0 * METRE, 0.0 * METRE),
-        v=Vector2(decimal("-0.1175045", METRE_PER_SECOND), decimal("0.03383383", METRE_PER_SECOND)),
-        mass=decimal("1.898125e27", KILOGRAM),
-        radius=decimal("71492000", METRE),
-    )
-    scene.add_body(
-        "Io",
-        x=Vector2(decimal("421.8e6", METRE), 0.0 * METRE),
-        v=Vector2(decimal("-0.1175045", METRE_PER_SECOND), decimal("17330.97", METRE_PER_SECOND)),
-        mass=decimal("893.2e20", KILOGRAM),
-    )
-    scene.add_body(
-        "Europa",
-        x=Vector2(0.0 * METRE, decimal("671.1e6", METRE)),
-        v=Vector2(decimal("-13739.81", METRE_PER_SECOND), decimal("0.03383383", METRE_PER_SECOND)),
-        mass=decimal("480.0e20", KILOGRAM),
-    )
-    scene.add_body(
-        "Ganymede",
-        x=Vector2(decimal("-1070.4e6", METRE), 0.0 * METRE),
-        v=Vector2(decimal("-0.1175045", METRE_PER_SECOND), decimal("-10879.47", METRE_PER_SECOND)),
-        mass=decimal("1481.9e20", KILOGRAM),
-    )
-    scene.add_body(
-        "Callisto",
-        x=Vector2(0.0 * METRE, decimal("-1882.7e6", METRE)),
-        v=Vector2(decimal("8203.152", METRE_PER_SECOND), decimal("0.03383383", METRE_PER_SECOND)),
-        mass=decimal("1075.9e20", KILOGRAM),
-    )
-    scene.stop_at_time(decimal("618300", SECOND))
-
-
-def skimming_the_equator(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("5", SECOND))
-    scene.set_integrator("velocity verlet")
-    scene.set_gravitation(True)
-    scene.add_body(
-        "Earth",
-        x=Vector2(0.0 * METRE, 0.0 * METRE),
-        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=decimal("5.972168e24", KILOGRAM),
-        radius=decimal("6371008.8", METRE),
-    )
-    scene.add_body(
-        "Skimmer",
-        x=Vector2(decimal("6378136.6", METRE), 0.0 * METRE),
-        v=Vector2(0.0 * METRE_PER_SECOND, decimal("7905.366", METRE_PER_SECOND)),
-        mass=decimal("1", KILOGRAM),
-    )
-    scene.stop_at_time(decimal("5070", SECOND))
-
-
-def roemer_light_time(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("21600", SECOND))
-    scene.set_integrator("velocity verlet")
-    scene.set_gravitation(True)
-    scene.add_body(
-        "Sun",
-        x=Vector2(0.0 * METRE, 0.0 * METRE),
-        v=Vector2(decimal("-11.3126", METRE_PER_SECOND), decimal("-5.72635", METRE_PER_SECOND)),
-        mass=decimal("1.988410e30", KILOGRAM),
-        radius=decimal("695700000", METRE),
-    )
-    scene.add_body(
-        "Earth",
-        x=Vector2(decimal("1.0513687e11", METRE), decimal("-1.0939165e11", METRE)),
-        v=Vector2(decimal("20975.07", METRE_PER_SECOND), decimal("20532.91", METRE_PER_SECOND)),
-        mass=decimal("6.045630e24", KILOGRAM),
-    )
-    scene.add_body(
-        "Jupiter",
-        x=Vector2(decimal("3.1362759e11", METRE), decimal("-7.0307446e11", METRE)),
-        v=Vector2(decimal("11781.42", METRE_PER_SECOND), decimal("5932.099", METRE_PER_SECOND)),
-        mass=decimal("1.898520e27", KILOGRAM),
-    )
-    scene.stop_at_time(decimal("8661600", SECOND))
-
-
-def mars_ellipse_and_equant(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("43200", SECOND))
-    scene.set_integrator("velocity verlet")
-    scene.set_gravitation(True)
-    scene.add_body(
-        "Sun",
-        x=Vector2(0.0 * METRE, 0.0 * METRE),
-        v=Vector2(
-            decimal("0.00713707", METRE_PER_SECOND), decimal("-0.00302236", METRE_PER_SECOND)
-        ),
-        mass=decimal("1.988410e30", KILOGRAM),
-        radius=decimal("695700000", METRE),
-    )
-    scene.add_body(
-        "Mars",
-        x=Vector2(decimal("6.9331851e10", METRE), decimal("2.1825878e11", METRE)),
-        v=Vector2(decimal("-22115.66", METRE_PER_SECOND), decimal("9365.412", METRE_PER_SECOND)),
-        mass=decimal("6.416910e23", KILOGRAM),
-    )
-    scene.stop_at_time(decimal("59356800", SECOND))
-
-
-TIER5_NEWTON_PRESETS = [
-    Preset(
+TIER5_NEWTON_PRESETS = from_programs(
+    5,
+    (
         "MARS_ELLIPSE_AND_EQUANT",
-        "Kepler's Mars: the ellipse against the equant",
-        "Mars from Tycho's opposition of November 1580 runs one Martian year on Newton's "
-        "ellipse. Ptolemy's equant lies 1.5 to 8.6 arcminutes off it at Tycho's twelve "
-        "oppositions: one at a time they cannot tell the two apart, and together, with "
-        "Tycho's own solar error taken out, they put the equant 12 standard errors away.",
-        mars_ellipse_and_equant,
-        focus="Mars",
-        view="plane",
-        tier=5,
-        evidence=tycho_evidence,
-    ),
-    Preset(
         "KEPLER_THIRD_LAW",
-        "Kepler's third law, the six planets",
-        "The six planets Kepler knew, each started at its perihelion from JPL's elements, "
-        "circle the Sun: Mercury is back at its start after 88 days. Kepler's 1619 periods "
-        "and JPL's follow a^(3/2), and Jupiter's period is 0.045% shorter than the law "
-        "without its own mass gives, 22.8 standard deviations.",
-        kepler_third_law,
-        focus="Mercury",
-        view="plane",
-        tier=5,
-        evidence=third_law_evidence,
-    ),
-    Preset(
         "THIRD_LAW_INVERSE_CUBE",
-        "The third law of an inverse-cube universe",
-        "Where gravitation falls as 1 / r³, two moons circling a 10¹⁰ kg body at 1 m and "
-        "1.25 m take 7.69 s and 12.02 s: the period grows as the square of the distance, "
-        "1.25² = 1.5625, a fourth power law a⁴ / T² that Kepler's 1619 table breaks by 46 to "
-        "648 standard deviations.",
-        third_law_inverse_cube,
-        focus="Outer moon",
-        view="plane",
-        strobe=decimal("1", SECOND),
-        tier=5,
-        evidence=third_law_evidence,
-    ),
-    Preset(
         "GALILEAN_MOONS",
-        "Jupiter's moons keep the third law",
-        "Io, Europa, Ganymede and Callisto circle Jupiter in 1.77, 3.55, 7.15 and 16.69 days: "
-        "the four observers of Newton's table found the distances the third law gives from "
-        "the periods, and each moon weighs Jupiter at 1/1047 of the Sun, where Newton found "
-        "1/1067.",
-        galilean_moons,
-        focus="Io",
-        view="plane",
-        tier=5,
-        evidence=moons_evidence,
-    ),
-    Preset(
         "EARTH_FLATTENED",
-        "Why the turning Earth is flattened",
-        "A body skimming the equator goes round in 5069.3 s, 17 times a day: the centrifugal "
-        "pull at the equator is 1/288.9 of gravity. Huygens's Earth would be flattened by "
-        "1/578, Newton's uniform Earth by 1/231, Clairaut's layered Earth by 1/298.1; IERS "
-        "measures 1/298.257.",
-        skimming_the_equator,
-        focus="Skimmer",
-        view="plane",
-        tier=5,
-        evidence=earth_shape_evidence,
-    ),
-    Preset(
         "ROEMER_LIGHT_TIME",
-        "Rømer times light by Io's eclipses",
-        "From 1 August to 9 November 1676 the Earth draws away from Jupiter by over an "
-        "astronomical unit, and Io's eclipses, seen by light that must cross that distance, "
-        "fall behind: about 10 minutes, as Romer predicted and saw. The report's \"twenty two\" "
-        "across the Earth's orbit, minutes as Huygens read it in 1690, is 16.6 today.",
-        roemer_light_time,
-        focus="Earth",
-        view="plane",
-        tier=5,
-        evidence=roemer_evidence,
     ),
-]
+)

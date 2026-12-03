@@ -1,18 +1,24 @@
 language 1
 scene "The parking orbit's node"
-axes 3
+  description "Apollo 11's parking orbit about an oblate Earth: J2's pull toward the equator's bulge turns the orbit's node west at 7.60 degrees a day, 0.84 degrees between insertion and the burn to the Moon; about a sphere it stays put."
+  follow Satellite
+  view solid
+
 tier 5
+
+axes 3
 step 2.5 s
 integrator velocity_verlet
 planet earth
-# not yet: set_oblateness()
-# not yet: set_formulation('planet', 'potential')
+  centred on
+  oblateness 2
+formulation planet potential
 
 body Satellite
+  x (6562800.0 m, 0.0 m, 0.0 m)
+  v (0.0 m/s, 6576.422334912957 m/s (6576.422313245214 to 6576.422356580696), 4192.87110513325 m/s (4192.871091318737 to 4192.871118947759))
   mass 1000.0 kg
-  x (6562800.0, 0.0, 0.0) m
-  v (0.0 m/s, 6576.4223349129555 m/s +- 0.0000216677405 m/s, 4192.87110513324795 m/s +- 0.00001381451095 m/s)
 
 watch w1: Satellite.z reaches 0.0 m
-stop when w1
 
+stop when w1

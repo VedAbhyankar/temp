@@ -1,15 +1,21 @@
 language 1
 scene "The field turned off mid-flight"
-axes 2
+  description "A ball thrown at (5, 9.8) m/s on the Earth, its pull turned off at 0.5 s: from (2.5, 3.672) m it goes straight on at (5, 4.890) m/s, and from then on every law is kept."
+  follow Ball
+  view plane
+  strobe 0.25 s
+
 tier 5
+
+axes 2
 step 0.001 s
 planet earth
 
 body Ball
+  x (0.0 m, 0.0 m)
+  v (5.0 m/s, 9.8 m/s)
   mass 1.0 kg
-  x (0.0, 0.0) m
-  v (5.0, 9.8) m/s
 
-# not yet: schedule_field('planet')
+switch planet off from 0.5 s
+
 stop at 2.0 s
-

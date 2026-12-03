@@ -288,6 +288,12 @@ def _annotations(preset):
         out.append(f"  strobe {_short_bend(preset.strobe)}")
     if getattr(preset, "stacked", False):
         out.append("  stacked")
+    if getattr(preset, "saved", None) is not None:  # the key of the saved run in simulation.presets.saved_runs
+        from simulation.presets.saved_runs import SAVED_RUNS
+
+        key = next((name for name, run in SAVED_RUNS.items() if run is preset.saved), None)
+        if key is not None:
+            out.append(f"  saved {_quoted(key)}")
     if getattr(preset, "compare", ()):
         out.append("  steps " + ", ".join(_short_bend(step) for step in preset.compare))
     if getattr(preset, "no_evidence", None):

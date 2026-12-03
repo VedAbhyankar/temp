@@ -1,0 +1,23 @@
+language 1
+scene "Binary stars"
+  description "Two suns 1 AU apart circle their common centre at 21 064 m/s, once every 258 days."
+  follow "Star A"
+  view plane
+
+tier 5
+
+axes 2
+step 86400.0 s
+integrator velocity_verlet
+gravitation on
+
+body "Star A"
+  x (-74800000000.0 m, 0.0 m)
+  v (0.0 m/s, -21064.0 m/s)
+  mass 1.989e+30 kg
+body "Star B"
+  x (74800000000.0 m, 0.0 m)
+  v (0.0 m/s, 21064.0 m/s)
+  mass 1.989e+30 kg
+
+stop at 22377600.0 s

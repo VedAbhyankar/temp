@@ -1,0 +1,26 @@
+language 1
+scene "Mercury's ellipse"
+  description "Mercury from perihelion, 46.0 million km at 58.98 km/s, swings out to 69.8 million km at 38.9 km/s and back in 88 days: Kepler's laws from Newton's."
+  follow Mercury
+  view plane
+
+tier 5
+
+axes 2
+step 7200.0 s
+integrator velocity_verlet
+gravitation on
+
+body Sun
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 1.989e+30 kg
+  radius 695700000.0 m
+body Mercury
+  x (46000000000.0 m, 0.0 m)
+  v (0.0 m/s, 58980.0 m/s)
+  mass 3.301e+23 kg
+
+watch w1: Mercury.y reaches 0.0 m
+
+stop at 7603200.0 s

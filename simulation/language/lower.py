@@ -1018,6 +1018,15 @@ class _Lowering:
             # build_param (K8) or build_as (K13: the start of a system, a pair the builder makes from two properties)
             target = template.get("build_param") or template.get("build_as") or "path"
             args[target] = F.Argument(F.Build(template["build"], parts))
+        for extra in template.get("builds", ()):  # more arguments the Scene takes as objects (body_in_space: a shape, an orientation, orbiters)
+            if "when" in extra and extra["when"] not in stated:
+                continue
+            parts = {}
+            for param, source in extra["build_args"].items():
+                argument = self._slot_argument(row, source, stated, record_owner)
+                if argument is not None:
+                    parts[param] = argument.value
+            args[extra["build_param"]] = F.Argument(F.Build(extra["build"], parts))
         return args
 
     def _anchor_argument(self, row, source, stated, record_owner):

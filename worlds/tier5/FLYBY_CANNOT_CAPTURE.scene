@@ -1,0 +1,25 @@
+language 1
+scene "A flyby cannot capture"
+  description "A visitor meets the Earth on a hyperbola, the two bodies alone: its energy and angular momentum stay those of its start, fix the conic (e = 1.171) and send it away."
+  follow Visitor
+  view plane
+  show velocity, acceleration, orbit
+
+tier 5
+
+axes 2
+step 240.0 s
+integrator velocity_verlet
+gravitation on
+
+body Earth
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  gm 398600441522203.8 m^3/s^2 (398600439122203.75 to 398600443922203.8)
+  radius 6371008.8 m (exactly)
+body Visitor
+  x (-300000000.0 m, 100000000.0 m)
+  v (2000.0 m/s, 0.0 m/s)
+  mass 1000.0 kg
+
+stop at 320000.0 s

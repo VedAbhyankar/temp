@@ -24,8 +24,10 @@ SHAPES = {  # kind: (its form, its slots, its class in physics.rotation.shapes)
     "box": ("shape box <box_width> by <box_height>", ("box_width", "box_height"), shapes.Box),
     "dumbbell": ("shape dumbbell <dumbbell_length>", ("dumbbell_length",), shapes.Dumbbell),
     "ring": ("shape ring <ring_radius>", ("ring_radius",), shapes.Ring),
+    "ball": ("shape ball <ball_radius>", ("ball_radius",), shapes.Ball),
+    "lumped_rod": ("shape lumped_rod <rod_length> with <rod_count>", ("rod_length", "rod_count"), shapes.LumpedRod),
 }
-SIZES = {"disc": "1.0 m", "box": "1.0 m by 0.5 m", "dumbbell": "1.0 m", "ring": "1.0 m"}
+SIZES = {"disc": "1.0 m", "box": "1.0 m by 0.5 m", "dumbbell": "1.0 m", "ring": "1.0 m", "ball": "1.0 m", "lumped_rod": "1.0 m with 8"}
 WAITING: dict = {}  # COUPLE_AND_PUSH waited on Tier 2's force (K4), which is built: every program lowers
 FILE = "probe.scene"
 PROBE = """language 1
@@ -115,7 +117,7 @@ def test_the_shape_row_has_the_four_forms_of_section_2_8_each_with_its_own_slots
     for kind, (_, slots, _) in SHAPES.items():
         for slot in slots:
             assert row.slots[slot]["kinds"] == [kind], (kind, slot)
-            assert row.slots[slot]["type"] == "quantity m"
+            assert row.slots[slot]["type"] == ("count" if slot == "rod_count" else "quantity m")
 
 
 def test_the_angle_and_omega_rows_hold_their_quantities_with_the_assumption_of_their_units(table):
@@ -148,8 +150,13 @@ def test_the_torque_and_body_in_space_calls_name_scene_methods_with_their_parame
     (call,) = table.top["torque"].calls
     assert call["method"] == "set_torque" and set(call["args"]) == torque
     in_space = set(inspect.signature(Scene.add_body_in_space).parameters) - {"self"}
-    (call,) = table.top["body_in_space"].calls
-    assert call["method"] == "add_body_in_space" and set(call["args"]) <= in_space
+    calls = table.top["body_in_space"].calls  # with the moments given, and with a shape (moments None)
+    assert len(calls) == 2
+    for call in calls:
+        assert call["method"] == "add_body_in_space"
+        built = {call["build_param"]} if "build_param" in call else set()
+        built |= {extra["build_param"] for extra in call["builds"]}
+        assert set(call["args"]) | built <= in_space
 
 
 @pytest.mark.parametrize("kind", sorted(SHAPES))

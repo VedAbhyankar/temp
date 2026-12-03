@@ -1,0 +1,31 @@
+language 1
+scene "Schiehallion weighs the Earth, 1774"
+  description "Maskelyne's twenty star results put the hill's two pulls on the plumb line at 11.62 ± 0.29 seconds; Hutton's hill of common stone with today's Earth, 5513 kg/m^3, gives 9.38 ± 0.23, at least 7.0σ short: his hill of common stone fails. His density of the Earth, 4 1/2 times water, rests on that stone, a figure with no uncertainty."
+  follow "South bob"
+  view plane
+  show acceleration
+
+tier 5
+
+axes 2
+step 0.01 s
+integrator velocity_verlet
+planet earth
+gravitation on
+
+body "Hill (a lump)"
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  gm 97.71572826458964 m^3/s^2 (95.3742393017056 to 100.05726856046704)
+body "North bob"
+  x (705.0181956681736 m (705.018195668173 to 705.018195668174), 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 1.0 kg
+body "South bob"
+  x (-625.2509243318264 m (625.2509243318252 to 625.2509243318276), 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 1.0 kg
+
+unregister "Hill (a lump)" from planet
+
+stop at 0.1 s

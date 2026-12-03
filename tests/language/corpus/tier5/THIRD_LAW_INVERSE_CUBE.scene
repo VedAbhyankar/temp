@@ -1,26 +1,30 @@
 language 1
 scene "The third law of an inverse-cube universe"
-axes 2
+  description "Where gravitation falls as 1 / r³, two moons circling a 10¹⁰ kg body at 1 m and 1.25 m take 7.69 s and 12.02 s: the period grows as the square of the distance, 1.25² = 1.5625, a fourth power law a⁴ / T² that Kepler's 1619 table breaks by 46 to 648 standard deviations."
+  follow "Outer moon"
+  view plane
+  strobe 1.0 s
+
 tier 5
+
+bend A5.3 3
+
+axes 2
 step 0.01 s
 integrator velocity_verlet
 gravitation on
-bend A5.3 3
 
 body "Heavy body"
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 10000000000.0 kg
-  x (0.0, 0.0) m
-  v (0.0, 0.0) m/s
-
 body "Inner moon"
+  x (1.0 m, 0.0 m)
+  v (0.0 m/s, 0.8169639 m/s)
   mass 1.0 kg
-  x (1.0, 0.0) m
-  v (0.0, 0.8169639) m/s
-
 body "Outer moon"
+  x (-1.25 m, 0.0 m)
+  v (0.0 m/s, -0.6535711 m/s)
   mass 1.0 kg
-  x (-1.25, 0.0) m
-  v (0.0, -0.6535711) m/s
 
 stop at 12.02 s
-

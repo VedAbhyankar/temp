@@ -206,6 +206,8 @@ def _engine(value, names, pool=None):
         return Vector(*(_engine(component, names, pool) for component in value.components))
     if isinstance(value, F.Text):
         return value.text
+    if isinstance(value, F.Pair):  # a bend's range, `0 to 2`: the (low, high) tuple the Scene's bend takes (D22)
+        return (_engine(value.low, names, pool), _engine(value.high, names, pool))
     if isinstance(value, F.Count):
         return value.n
     if isinstance(value, F.Switch):
