@@ -9,8 +9,13 @@ Offscreen (QT_QPA_PLATFORM=offscreen), each preset opens in viz's SandboxWindow,
       of frames, and records whether the scene's time advanced and how far; and presses Step from a reset scene;
   (b) at each frame, records whether every body's drawn place lies inside the rectangle of the view shown (the
       line, the plane or the solid view), and how far outside it goes at worst;
-  (c) records the time of each frame (the event loop's turn that took the timer's tick: the stepping, the
-      readings and every repaint) and the frames over the 16.7 ms budget.
+  (c) records the cost of each frame (the event loop's turn that took the timer's tick: the stepping, the
+      readings and every repaint) as the CPU time of the window's thread, so that other work on the machine does
+      not inflate it, and the frames over the 16.7 ms budget.
+
+When the preview run has arrived and the scene cannot be stepped at the speed asked, Play shows the recorded run
+(viz.recorded_play); the table says which each preset played from, and the stepping the live scene owes at the end
+(the pause pays it in slices).
 
 It prints one row per preset and writes docs/lab/sandbox_sweep.md. Nothing is computed here but timings and
 pixel positions read from the views; the window reads the Scene.
@@ -122,11 +127,11 @@ def sweep_one(app, window, key, frames, immediate, zoomed=False):
     started = time.perf_counter()
     end = started + frames * 0.0167
     while time.perf_counter() < end:
-        began = time.perf_counter()
+        began = time.thread_time()  # the window thread's own CPU time: a machine busy with other work does not inflate it
         app.processEvents()
         if len(ticks) > seen:  # the turn that took a tick: stepping, readings and repaints
             seen = len(ticks)
-            frame_ms.append((time.perf_counter() - began) * 1000.0)
+            frame_ms.append((time.thread_time() - began) * 1000.0)
             count, over, _ = places_outside(window)
             if count:
                 out_frames += 1
