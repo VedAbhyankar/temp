@@ -35,13 +35,15 @@ The file has the lines of every program, in the order the language asks for them
 - `language 1` states the version of the language. A program says which language it is written in, so a later version
   of the compiler reads the file by the rules it was written to. The line comes first.
 - `scene "A ball dropped from 20 m"` opens the scene and gives it a title.
-- `axes 2` makes space a plane: every place and every velocity has two components, x then y.
 - `tier 0` names the physics the scene stands on. A tier is one step of a ladder of physics, from the kinematics of
   Tier 0 up; chapter 6 returns to it.
+- `axes 2` makes space a plane: every place and every velocity has two components, x then y.
 - `step 0.001 s` is the length of one step of the clock. The run advances the world one step at a time.
-- `planet earth` puts the scene on the Earth: every body feels the Earth's pull.
-- `body Ball` declares a body named Ball. The indented lines under it are its properties: a mass of 1.0 kg, a place `x`
-  of 0.0 m across and 20.0 m up, and a velocity `v` of zero. A number carries its unit, and a vector carries one unit
+- `planet earth` puts the scene on the Earth: every body with a mass feels the Earth's pull, G M / r² toward its
+  centre, with y the height above the ground.
+- `body Ball` declares a body named Ball. The indented lines under it are its properties: a place `x` of 0.0 m across
+  and 20.0 m up, a velocity `v` of zero, and a mass of 1.0 kg, which registers the ball to the planet's pull. The fall
+  does not depend on the mass; chapter 3 drops a body without one. A number carries its unit, and a vector carries one unit
   after the closing bracket for both components.
 - `watch landing: Ball.y reaches 0.0 m` is a question the run asks as it goes: when does the height of Ball, its y
   component, reach 0.0 m? The word before the colon, `landing`, is the watch's label.
@@ -89,14 +91,16 @@ The run prints one line for the program and one for each watch. Read the watch's
 
 - `landing fires at 2.019 s` is the middle of the answer: the watch noticed the ball at 0.0 m at about 2.019 s.
 - `(2.0179999999999994 to 2.0200000000000009)` is its range. The range holds the moment the model's ball reaches
-  0.0 m. The ends are the nearest binary64 numbers that keep the range outside the true values, so they show the
-  rounding of the machine: 2.0179999999999994 is a hair below 2.018 and 2.0200000000000009 a hair above 2.020.
+  0.0 m. Each end is rounded outward to the nearest binary64 number beyond it, so the true values stay inside the
+  range and the ends show the rounding of the machine: 2.0179999999999994 is a hair below 2.018 and 2.0200000000000009 a hair above 2.020.
 - `proven` says that the program's own arithmetic proves the range. Every operation of the run rounds outward and the
   integrator's truncation in each step is added to the range, so the range holds the moment for the model the program
   states. A label of `estimated` would say a bound inside the engine is an estimate.
 
-The range's width, 0.002 s, is two steps of the clock. The event is noticed in the step that crosses 0.0 m, and the
-compiler knows only that it fell within that stretch. A shorter step narrows the stretch.
+The range's width, 0.002 s, is two steps of the clock. The height at each step carries a range of its own, ½ g t dt =
+0.0099 m either side near the ground, and the ball falls 0.0198 m in a step there, so one step boundary has a height
+range that holds 0.0 m. The window runs from the last boundary whose height is surely above the ground, 2.018 s, to the
+first whose height is surely below it, 2.020 s. A shorter step narrows both the height's range and the window.
 
 <!-- include: 01_drop_coarse_step.scene -->
 ```scene

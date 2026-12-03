@@ -592,12 +592,16 @@ def index_page() -> str:
     out = [f"# The scene language\n\n{_banner(page)}"]
     out.append("The documentation of the scene language is in four kinds. Each kind answers a different question.\n")
     out.append(_table(["Kind", "Folder", "What it answers", "State"], [
-        ["Tutorial", "`tutorial/`", "How a reader writes a first program", "being written by another agent"],
+        ["Tutorial", "`tutorial/`", "How a reader writes a first program", "eight chapters, every quoted output "
+                                                                                 "checked against its run"],
         ["Reference", "`reference/`", "What each construct, function, unit, tool and error code is", "generated"],
         ["How-to", "`howto/`", "How to do one task, such as bending an assumption", "to come"],
         ["Explanation", "`explanation/`", "Why the language is built as it is", "to come; the design is in the "
                                                                                   "specification"],
     ]))
+    out.append(f"## The tutorial\n\nStart at [the tutorial's contents]({_rel(page, LANGUAGE / 'tutorial' / 'README.md')}): "
+               "a ball dropped on the Earth in chapter 1, a launch in vectors in chapter 3, evidence against a "
+               "historical record in chapter 7.\n")
     out.append("## The reference\n")
     out.append(f"- [The constructs]({_rel(page, REFERENCE / 'constructs.md')}): each construct, its slots, its tier and "
                "its Scene calls.\n")

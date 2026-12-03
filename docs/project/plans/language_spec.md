@@ -1585,7 +1585,7 @@ bend A99.1 on
 
 ```
 bend.scene:3:6-10: error E503: A99.1 is no assumption a scene may bend.
-  help: the bendable assumptions are A0.44, A1.3, A1.5, A1.13, A1.14, A2.2, ...; python tools/world.py bends lists
+  help: the bendable assumptions are A0.2, A0.8, A0.17, A0.44, A1.3, A1.5, ...; python tools/world.py bends lists
   each with its statement and its value.
 ```
 
