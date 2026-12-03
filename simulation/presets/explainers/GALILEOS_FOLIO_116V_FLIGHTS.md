@@ -26,7 +26,7 @@ Make the ball a hollow sphere, k = 2/3: its landing is √(3/5) = 0.775 of the s
 
 ### The measurement
 
-The folio's distances, with a standard uncertainty from their scatter about d ∝ √h (11 to 21 punti), against each law. The rolling law agrees from 1000, 800 and 600 punti (1.80σ, 2.55σ, 1.18σ) and is in tension from 828 and 300 punti (3.16σ, 3.77σ): the margin of 3σ decides two of the five verdicts. The sliding law misses each distance by 15 to 17 standard uncertainties, but it carries the rotation it omits as its model error, a range wide enough to reach the folio, and its verdicts read 1.1σ to 1.3σ, agrees: a law with a model error that large is too loose to be tested by these data.
+The folio's distances carry a standard uncertainty from their scatter about d ∝ √h. The rolling law agrees from 1000, 800 and 600 punti and is in tension from 828 and 300 punti (3.16σ and 3.77σ): the 3σ margin decides two of the five verdicts. The sliding law misses every distance by 15σ or more, but the rotation it omits is its model error, wide enough to reach the folio, so its agreement tests nothing.
 
 ### Where the model stops
 
