@@ -246,7 +246,7 @@ class Clock:
             return False
         if scene.systems() or scene.lagrangian_systems() or not scene.objects():
             return False
-        return not readings.snapshot(scene).get("paths")
+        return not scene.prescribed_paths()
 
     def _recorded_ok(self):
         """Whether the preview run is the live scene's own future, and can be shown here."""
@@ -268,9 +268,8 @@ class Clock:
         return rate * self._step_cost >= RECORDED_SHARE and self._recorded_ok()
 
     def _enter_recorded(self):
-        """Start showing the recorded run from where the live scene is: the panels are read once here, and the
-        frames after it are drawn from the recording on this reading."""
-        super().refresh()  # the panels show the live scene at the moment Play hands over
+        """Start showing the recorded run from where the live scene is: the panels keep what Play's own refresh
+        showed, and the frames after it are drawn from the recording on a reading of the scene taken here."""
         self._base = readings.snapshot(self.scene)
         self._base_watches = readings.watch_rows(self.scene)
         self._playhead = readings.figure(self.scene.time)["value"]
