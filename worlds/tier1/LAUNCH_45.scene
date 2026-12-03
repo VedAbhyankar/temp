@@ -1,6 +1,6 @@
 language 1
 scene "Ball launched at 45 degrees"
-  description "20 m/s at 45 degrees: 10.204 m up at 1.443 s, and down 40.816 m away at 2.886 s."
+  description "20 m/s at 45 degrees: 10.19 m up at 1.440 s, and down 40.76 m away at 2.882 s."
   follow "Ball"
   view plane
   strobe 0.25 s

@@ -16,7 +16,7 @@ At t = 0 s, the cart's band is 2 cm wide.
 
 At t = 1 s, it is at 4.0 ± 0.12 m, moving at 5.0 ± 0.16 m/s.
 
-At t = 5 s, it is at 40.0 ± 1.6 m, moving at 13.0 ± 0.56 m/s. The band on the x–t graph has opened like a horn.
+At t = 5 s, it is at 40.0 ± 1.5 m, moving at 13.0 ± 0.56 m/s. The band on the x–t graph has opened like a horn.
 
 ### What it shows
 

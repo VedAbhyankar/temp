@@ -1,6 +1,6 @@
 language 1
 scene "A kick turned to the side"
-  description "Two kicks at 20 m/s and 45 degrees up, one turned 30 degrees round: both land 40.816 m away at 2.886 s."
+  description "Two kicks at 20 m/s and 45 degrees up, one turned 30 degrees round: both land 40.76 m away at 2.882 s."
   follow "Kick turned 30 degrees"
   view solid
   strobe 0.25 s

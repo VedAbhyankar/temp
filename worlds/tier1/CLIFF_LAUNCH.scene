@@ -1,6 +1,6 @@
 language 1
 scene "Thrown from a cliff"
-  description "15 m/s at 30 degrees from 30 m up: 32.870 m high at 0.765 s, down 43.587 m out at 3.355 s."
+  description "15 m/s at 30 degrees from 30 m up: 32.87 m high at 0.765 s, down 43.54 m out at 3.352 s."
   follow "Ball"
   view plane
   strobe 0.25 s

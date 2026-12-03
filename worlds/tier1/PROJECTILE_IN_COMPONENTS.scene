@@ -1,6 +1,6 @@
 language 1
 scene "A projectile, vector and components"
-  description "Thrown at (15, 20) m/s: velocity and acceleration as arrows, the displacement from the throw, and x(t) and y(t) beside the path; up at 20.408 m, down 61.224 m away at 4.082 s."
+  description "Thrown at (15, 20) m/s: velocity and acceleration as arrows, the displacement from the throw, and x(t) and y(t) beside the path; up at 20.38 m, down 61.13 m away at 4.075 s."
   follow "Ball"
   view plane
   show displacement, velocity, acceleration, components, time_graphs
