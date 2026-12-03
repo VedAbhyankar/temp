@@ -12,7 +12,7 @@ Ship A and Ship B on their courses, neither accelerating. A watch asks when they
 
 ### Look
 
-At t = 5 s, A is at (30, 0) m and B at (90, 30) m; from A, B is 67.1 m away, closing at 12 m/s.
+At t = 5 s, A is at (30, 0) m and B at (90, 30) m; from A, B is 67.1 m away and moves at 12 m/s along −x; the distance between them shrinks at 10.7 m/s, the part of the 12 m/s along the line from A to B.
 
 At t = 10 s, the ships are level at x = 60 m, 30 m apart: the closest they come.
 

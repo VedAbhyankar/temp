@@ -14,6 +14,7 @@ from PySide6.QtGui import QBrush, QColor, QPen, QPolygonF
 
 from viz import theme
 from viz.formatting import number
+from viz.plane_axes import BOTTOM_BAND, LEFT_BAND, si_prefix
 from viz.body_drawing import CHIP_PAD, cased_text, chip, sphere
 from viz.trail_cache import signature
 
@@ -78,11 +79,14 @@ def arrow(painter, start, unit, length, colour, style, label):
     painter.drawPolygon(head)
     painter.setBrush(Qt.BrushStyle.NoBrush)
     metrics = painter.fontMetrics()
-    place = QRectF(end.x() + 5.0, end.y() - metrics.height() - 8.0,
-                   metrics.horizontalAdvance(label) + 2 * CHIP_PAD[0],
-                   metrics.height() + 2 * CHIP_PAD[1])  # fmt: skip
+    width, height = metrics.horizontalAdvance(label) + 2 * CHIP_PAD[0], metrics.height() + 2 * CHIP_PAD[1]
+    # the chip stands beyond the tip, on the side the arrow points to: two arrows from one body at right angles
+    # (T and N, the two parts) put their chips in different quarters, clear of each other and of the shafts
+    left = end.x() + 5.0 if unit.x() >= 0.0 else end.x() - 5.0 - width
+    top = end.y() - height - 4.0 if unit.y() <= 0.0 else end.y() + 4.0
+    place = QRectF(left, top, width, height)
     device = painter.device()  # keep the chip inside the view: a tip near the edge is not cut off
-    place.moveLeft(max(2.0, min(place.left(), device.width() - place.width() - 2.0)))
+    place.moveLeft(max(LEFT_BAND + 4.0, min(place.left(), device.width() - place.width() - 2.0)))  # clear of the y numbers
     place.moveTop(max(2.0, min(place.top(), device.height() - place.height() - 22.0)))
     edge = QColor(colour)
     edge.setAlpha(150)
@@ -242,7 +246,14 @@ class PathOverlay:
         body = view._point(projection, values(row["r"]))
         painter.drawLine(body, centre)
         middle = QPointF(0.5 * (body.x() + centre.x()), 0.5 * (body.y() + centre.y()))
-        cased_text(painter, middle + QPointF(4.0, -4.0), f"ρ = {number(row['radius']['value'], 4)} m", ink)
+        radius = row["radius"]["value"]
+        factor, prefix = si_prefix(radius)  # 384.4 Mm: the prefix the axes use for a length of that size
+        text = f"ρ = {number(radius / factor, 4)} {prefix}m"
+        metrics, device = painter.fontMetrics(), painter.device()
+        # under the line's middle, kept inside the view and clear of the axes' numbers
+        x = max(LEFT_BAND + 4.0, min(middle.x() + 4.0, device.width() - metrics.horizontalAdvance(text) - 4.0))
+        y = max(metrics.ascent() + 4.0, min(middle.y() + metrics.ascent() + 4.0, device.height() - BOTTOM_BAND - 6.0))
+        cased_text(painter, QPointF(x, y), text, ink)
 
 
 def install(window):

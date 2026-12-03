@@ -8,11 +8,11 @@ Between kicks the body moves uniformly along a side; the vertices lie on the cir
 
 ### In the scene
 
-Four bodies on polygons of 6, 12, 24 and 48 kicks per turn of the Moon's circle and sidereal month. The run stops after one month. The step is 1 h.
+Four bodies on polygons of 6, 12, 24 and 48 kicks per turn of the Moon's circle and sidereal month, and a fifth on the circle itself at the Moon's 1023.2 m/s, the limit the polygons approach. The run stops after one month. The step is 1 h.
 
 ### Look
 
-At t = 0 s, the four bodies stand on the circle at (3.844 × 10⁸, 0) m. Each first side is a little slower than the circle's 1023.2 m/s: 977.0, 1011.5, 1020.2 and 1022.4 m/s.
+At t = 0 s, the five bodies stand on the circle at (3.844 × 10⁸, 0) m. Each polygon's first side is a little slower than the circle's 1023.2 m/s: 977.0, 1011.5, 1020.2 and 1022.4 m/s.
 
 At t = 396000 s, just past the 6-kick body's first kick at 60° round, its velocity has turned from 120° to 180°, its speed still 977.0 m/s. It is 1.25 × 10⁶ m inside the circle, on the next chord.
 
