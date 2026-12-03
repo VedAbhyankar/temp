@@ -268,7 +268,7 @@ class TrackView(QWidget):
             left = MARGIN + 34
             field = QRectF(left, 4, self.width() - left - 4, self.height() - MARGIN - 6)
         else:
-            field = QRectF(4, 4, self.width() - 8, 0.55 * (self.height() - MARGIN))
+            field = QRectF(4, 24, self.width() - 8, 0.55 * (self.height() - MARGIN) - 20)  # below the title
 
         def slots(along, wide, high):
             if self.vertical:  # level lines: labels at the right edge, above the line, then below
@@ -278,8 +278,8 @@ class TrackView(QWidget):
                     yield QRectF(left, along + 2 + k * (high + 1), wide, high)
             else:  # upright lines: labels at the top, right of the line, then left of it
                 for k in range(40):
-                    yield QRectF(along + 4, 4 + k * (high + 1), wide, high)
-                    yield QRectF(along - 4 - wide, 4 + k * (high + 1), wide, high)
+                    yield QRectF(along + 4, 24 + k * (high + 1), wide, high)
+                    yield QRectF(along - 4 - wide, 24 + k * (high + 1), wide, high)
 
         ink = self.palette().text().color()
         for found in watch_labels.place_groups(painter, grouped, slots, taken, field):
