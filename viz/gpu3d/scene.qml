@@ -24,6 +24,7 @@ Item {
     property real trailHalf: 0.9  // a path's half-width, scene units
     property real trailTail: 0  // the number of the oldest sample drawn
     property real trailHead: 1  // the number of the newest
+    property bool crowd: false  // many bodies: the costly effects (occlusion, shadows) are left out
     property color accent: "#2458e6"
     property color paper: "#ffffff"
     property color ink: "#15181d"
@@ -43,7 +44,7 @@ Item {
             antialiasingQuality: SceneEnvironment.VeryHigh
             specularAAEnabled: true
             tonemapMode: SceneEnvironment.TonemapModeLinear
-            aoEnabled: true
+            aoEnabled: !root.crowd
             aoStrength: 55
             aoDistance: 9
             aoSoftness: 40
@@ -163,7 +164,7 @@ Item {
         Model {
             source: "#Sphere"
             instancing: bodyInstances
-            castsShadows: true
+            castsShadows: !root.crowd
             receivesShadows: true
             materials: PrincipledMaterial {
                 baseColor: "#ffffff"
@@ -177,7 +178,7 @@ Item {
         Model {  // the vectors' shafts
             source: "#Cylinder"
             instancing: shaftInstances
-            castsShadows: true
+            castsShadows: !root.crowd
             receivesShadows: false
             materials: PrincipledMaterial {
                 baseColor: "#ffffff"
@@ -189,7 +190,7 @@ Item {
         Model {  // and their heads
             source: "#Cone"
             instancing: headInstances
-            castsShadows: true
+            castsShadows: !root.crowd
             receivesShadows: false
             materials: PrincipledMaterial {
                 baseColor: "#ffffff"

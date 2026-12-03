@@ -62,18 +62,22 @@ class ArrowBuilder:
         self.shafts, self.heads = array("f"), array("f")
         self.count = 0
 
-    def add(self, start, vector, colour, thickness=1.0):
+    def add(self, start, vector, colour, thickness=1.0, length=None):
         """An arrow from `start` along `vector` (scene units): its shaft, and its head at its tip.
-        colour: (r, g, b, a). Too short an arrow is not drawn."""
-        length = math.sqrt(vector[0] ** 2 + vector[1] ** 2 + vector[2] ** 2)
+        colour: (r, g, b, a). `length`: |vector|, when the caller has it. Too short an arrow is
+        not drawn."""
+        if length is None:
+            length = math.sqrt(vector[0] ** 2 + vector[1] ** 2 + vector[2] ** 2)
         if length < SHORTEST or not math.isfinite(length):
             return
         direction = (vector[0] / length, vector[1] / length, vector[2] / length)
         radius = SHAFT_RADIUS * thickness
         head = min(0.5 * length, HEAD_LONG * radius)
         shaft = length - head
-        centre = tuple(start[i] + 0.5 * shaft * direction[i] for i in range(3))
+        half = 0.5 * shaft
+        centre = (start[0] + half * direction[0], start[1] + half * direction[1], start[2] + half * direction[2])
         _instance(self.shafts, centre, direction, radius, shaft, colour)
-        tip = tuple(start[i] + (shaft + 0.5 * head) * direction[i] for i in range(3))
+        reach = shaft + 0.5 * head
+        tip = (start[0] + reach * direction[0], start[1] + reach * direction[1], start[2] + reach * direction[2])
         _instance(self.heads, tip, direction, HEAD_RADIUS * radius, head, colour)
         self.count += 1

@@ -63,9 +63,11 @@ GROUND_REACH = 1.25  # the ground disc's radius, in extents
 GRID_CELLS = 10  # grid cells across one extent
 TRAIL_HALF = 0.0045  # a path's half-width, in extents (and never under 2 pixels)
 TRAIL_ALPHA = 0.95  # a path's opacity at its newest place
-TRAIL_BUDGET = 120_000  # places drawn in all the paths: a scene of many bodies draws each sparser
+TRAIL_BUDGET = 50_000  # places drawn in all the paths: a scene of many bodies draws each sparser
 TRAIL_LEAST = 40  # but no path fewer places than this
 LABELS_MOST = 40  # names drawn on chips: more bodies than this show the chosen body's only
+FORCES_MOST = 150  # more bodies than this draw the forces of the chosen body only
+CROWD = 300  # more bodies than this: ambient occlusion and shadows are left out, to keep the frame short
 NUDGE = 4  # pixels a press must move to be a drag, not a click
 PICK_SLACK = 6  # pixels beyond a body's drawn edge that still pick it
 TANGENT_LEN = 0.07  # a path's unit tangent or normal, as a share of the extent
@@ -81,10 +83,36 @@ def values_of(figure):
     return found + (0.0,) * (3 - len(found))
 
 
+_RGB, _NAMES = {}, {}
+
+
 def rgb(colour):
-    """A colour name or '#rrggbb' as three floats in 0..1."""
-    c = QColor(colour)
-    return (c.redF(), c.greenF(), c.blueF())
+    """A colour name or '#rrggbb' as three floats in 0..1 (each read once)."""
+    found = _RGB.get(colour)
+    if found is None:
+        c = QColor(colour)
+        found = _RGB[colour] = (c.redF(), c.greenF(), c.blueF())
+    return found
+
+
+def _name(colour):
+    """A colour as '#rrggbb', for the QML chips."""
+    found = _NAMES.get(colour)
+    if found is None:
+        found = _NAMES[colour] = QColor(colour).name()
+    return found
+
+
+_HUES = {}
+
+
+def _hue(kind, colour=None):
+    """An arrow kind's colour (r, g, b, a), as viz.vector_arrows names it, made once."""
+    name = colour or KINDS[kind][0]
+    if name not in _HUES:
+        c = QColor(name)
+        _HUES[name] = (c.redF(), c.greenF(), c.blueF(), 1.0)
+    return _HUES[name]
 
 
 def _flat(point):
@@ -280,7 +308,7 @@ class Gpu3DView(QQuickWidget):
             self._fit(places, paths, extents, prescribed)
         scene = self._draw_bodies(objects, places, prescribed)
         self._draw_trails(objects, paths, prescribed)
-        self._draw_arrows(objects, scene, prescribed)
+        self._draw_arrows(objects, scene, prescribed, selected)
         self._draw_drops_and_names(objects, scene, selected)
         self._follow(places, prescribed, selected)
         self.shown.emit()
@@ -348,14 +376,15 @@ class Gpu3DView(QQuickWidget):
             x, y, z = self._to_scene(places[body["id"]])
             radius = self._radius(body)
             spheres.append((x, y, z, radius, rgb(body["color"])))
-            scene[body["id"]] = (x, y, z, radius, body["name"], QColor(body["color"]).name())
+            scene[body["id"]] = (x, y, z, radius, body["name"], _name(body["color"]))
         for row in prescribed:
             x, y, z = self._to_scene(values_of(row["r"]))
             radius = 0.8 * DRAWN_FIXED * EXTENT
             spheres.append((x, y, z, radius, rgb(row["color"])))
-            scene["path:" + row["name"]] = (x, y, z, radius, row["name"], QColor(row["color"]).name())
+            scene["path:" + row["name"]] = (x, y, z, radius, row["name"], _name(row["color"]))
         self.bodies.set_bodies(spheres)
         self.sphere_count = len(spheres)
+        self.root.setProperty("crowd", len(spheres) > CROWD)
         self._drawn = {key: v[:4] for key, v in scene.items() if not key.startswith("path:")}
         return scene
 
@@ -383,53 +412,63 @@ class Gpu3DView(QQuickWidget):
         self.fed_places = builder.written
         self.segment_count = max(0, builder.places - len(builder.series))
 
-    def _draw_arrows(self, objects, scene, prescribed):
-        """The vectors the Show menu asks for as arrows, one scale to a quantity, and their key."""
+    def _draw_arrows(self, objects, scene, prescribed, selected=None):
+        """The vectors the Show menu asks for as arrows, one scale to a quantity, and their key.
+        A crowd (more than FORCES_MOST bodies) draws the forces of the chosen body only."""
         shows = self.shows
-        found = []  # (quantity, kind, vector, key)
+        forces = shows.forces
+        crowd = len(objects) > FORCES_MOST
+        found = []  # (quantity, kind, (x, y, z), key, size)
+        largest = {}
+        sqrt, isfinite = math.sqrt, math.isfinite
+
+        def note(quantity, kind, figure, key):
+            c = figure["components"]
+            x = c[0]["value"]
+            y = c[1]["value"] if len(c) > 1 else 0.0
+            z = c[2]["value"] if len(c) > 2 else 0.0
+            size = sqrt(x * x + y * y + z * z)
+            if isfinite(size):
+                found.append((quantity, kind, (x, y, z), key, size))
+                if size > largest.get(quantity, 0.0):
+                    largest[quantity] = size
+
         for body in objects:
             key = body["id"]
             if shows.velocity and body.get("v") is not None:
-                found.append(("velocity", "velocity", values_of(body["v"]), key))
+                note("velocity", "velocity", body["v"], key)
             if shows.acceleration and body.get("a") is not None:
-                found.append(("acceleration", "acceleration", values_of(body["a"]), key))
-            if shows.forces:
-                found += [("force", kind, values_of(figure), key) for kind, _, figure in force_arrows_of(body)]
+                note("acceleration", "acceleration", body["a"], key)
+            if forces and (not crowd or key == selected):
+                for kind, _, figure in force_arrows_of(body):
+                    note("force", kind, figure, key)
         for row in prescribed:
-            key = "path:" + row["name"]
             if shows.velocity and row.get("v") is not None:
-                found.append(("velocity", "velocity", values_of(row["v"]), key))
-        largest = {}
-        for quantity, _, vector, _ in found:
-            size = math.sqrt(sum(c * c for c in vector))
-            if math.isfinite(size):
-                largest[quantity] = max(largest.get(quantity, 0.0), size)
+                note("velocity", "velocity", row["v"], "path:" + row["name"])
         reference = {q: nice_reference(m) for q, m in largest.items()}
         builder, drawn_kinds = ArrowBuilder(), set()
-        for quantity, kind, vector, key in found:
-            if not reference.get(quantity):
+        for quantity, kind, (vx, vy, vz), key, size in found:
+            ref = reference.get(quantity)
+            if not ref or size == 0.0:
                 continue
             x, y, z, radius = scene[key][:4]
-            length = ARROW_LEN / reference[quantity]
-            tip = tuple(length * c for c in vector)
-            size = math.sqrt(sum(c * c for c in tip))
-            if size == 0.0:
-                continue
-            start = (x + tip[0] / size * radius, y + tip[1] / size * radius, z + tip[2] / size * radius)
-            hue = QColor(KINDS[kind][0])
-            builder.add(start, tip, (hue.redF(), hue.greenF(), hue.blueF(), 1.0),
-                        2.4 if kind == "net" else (0.8 if kind == "acceleration" else 1.0))  # fmt: skip
+            length = ARROW_LEN / ref
+            tip = (length * vx, length * vy, length * vz)
+            reach = length * size
+            lift = radius / reach  # the arrow starts on the body's surface
+            builder.add((x + tip[0] * lift, y + tip[1] * lift, z + tip[2] * lift), tip, _hue(kind),
+                        2.4 if kind == "net" else (0.8 if kind == "acceleration" else 1.0),
+                        reach)  # fmt: skip
             drawn_kinds.add(kind)
         for part in sorted(shows.parts):  # a prescribed path's unit tangent and normal
             field, hue = PATH_PARTS[part]
-            colour = QColor(hue)
             for row in prescribed:
                 if row.get(field) is None:
                     continue
-                x, y, z, radius = scene["path:" + row["name"]][:4]
+                x, y, z, _ = scene["path:" + row["name"]][:4]
                 unit = values_of(row[field])
                 tip = tuple(TANGENT_LEN * EXTENT * c for c in unit)
-                builder.add((x, y, z), tip, (colour.redF(), colour.greenF(), colour.blueF(), 1.0), 0.8)
+                builder.add((x, y, z), tip, _hue(None, hue), 0.8)
         self.shafts.set_table(builder.shafts)
         self.heads.set_table(builder.heads)
         self.arrow_count = builder.count
@@ -523,8 +562,8 @@ class Gpu3DView(QQuickWidget):
     def _follow(self, places, prescribed, selected):
         """The followed place (the chosen body's, or the program's follow) kept at the middle: the
         camera moves with it, and the rest of the way eases."""
-        if not self.follow_on:
-            return
+        if not self.follow_on or (self._grab is not None and self._grab.moving):
+            return  # a body in the hand is not followed
         key = selected if self._chosen and selected in places else self._follow_key(places, prescribed, selected)
         if key is None:
             return

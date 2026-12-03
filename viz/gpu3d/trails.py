@@ -16,16 +16,23 @@ import struct
 
 _PAIR = struct.Struct("<24f")
 _VERTEX = 12 * 4  # bytes: place, direction, age and side, colour with opacity
-_CHECKS = 3  # places compared to tell that a path has only grown
+
+
+def _marks(count):
+    """The indices of the places kept to tell that a path of `count` places has only grown: its
+    first, the middle of those that stay, and the last of those."""
+    top = max(count - 2, 0)
+    return (0, top // 2, top)
 
 
 class Series:
     """One path's drawn places and block of vertices."""
 
-    __slots__ = ("points", "colour", "fade", "stride", "block", "scene")
+    __slots__ = ("count", "marks", "last", "colour", "fade", "stride", "block", "scene")
 
     def __init__(self, colour, fade, stride):
-        self.points, self.colour, self.fade, self.stride = [], colour, fade, stride
+        self.count, self.marks, self.last = 0, (), None  # places drawn; three of them, and the latest
+        self.colour, self.fade, self.stride = colour, fade, stride
         self.block = bytearray()
         self.scene = []  # the drawn places, in scene units, two before the end are enough
 
@@ -70,7 +77,7 @@ class TrailBuilder:
         for key in gone:
             del self.series[key]
         self.dirty = self.dirty or bool(gone)
-        self.places = sum(len(s.points) for s in self.series.values())
+        self.places = sum(s.count for s in self.series.values())
         dirty, self.dirty = self.dirty, False
         return dirty
 
@@ -87,25 +94,26 @@ class TrailBuilder:
         rec = self.series.get(key)
         if rec is None or (rec.colour, rec.fade, rec.stride) != (colour, fade, stride):
             rec = self.series[key] = Series(colour, fade, stride)
-        old = rec.points
-        keep = len(old) - 1  # the last place drawn may be replaced by the recording's next
-        if len(points) == len(old) and old and points[-1] == old[-1] and points[0] == old[0]:
+        keep = rec.count - 1  # the last place drawn may be replaced by the recording's next
+        n = len(points)
+        if n == rec.count and rec.count and points[-1] == rec.last and points[0] == rec.marks[0]:
             return  # nothing new
-        if keep >= 2 and len(points) > keep and self._grown(points, old, keep):
+        if keep >= 2 and n > keep and self._grown(points, rec.marks, keep):
             self._truncate(rec, keep)
             self._append(rec, points, keep)
         else:
             rec.block = bytearray()
             rec.scene = []
-            if len(points) >= 2:
+            if n >= 2:
                 self._append(rec, points, 0)
-        rec.points = points
+        rec.count, rec.last = n, points[-1]
+        rec.marks = tuple(points[i] for i in _marks(n))
         self.dirty = True
 
     @staticmethod
-    def _grown(points, old, keep):
-        """Whether `points` begins with `old`'s first `keep` places (three are compared)."""
-        return all(points[i] == old[i] for i in (0, keep // 2, keep - 1))
+    def _grown(points, marks, keep):
+        """Whether `points` begins with the `keep` places `marks` stand for (three are compared)."""
+        return all(points[i] == m for i, m in zip(_marks(keep + 1), marks))
 
     @staticmethod
     def _truncate(rec, keep):
