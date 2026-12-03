@@ -86,14 +86,18 @@ def arrow(painter, start, unit, length, colour, style, label, taken=None):
     ahead_y = -high - 4.0 if unit.y() <= 0.0 else 4.0  # angles then put their chips in different quarters
     behind_x, behind_y = (-wide - 5.0 if ahead_x > 0.0 else 5.0), (4.0 if ahead_y < 0.0 else -high - 4.0)
     spots = [(ahead_x, ahead_y), (ahead_x, behind_y), (behind_x, ahead_y), (behind_x, behind_y)]
+    spots += [(dx, dy + n * (high + 2.0)) for n in (1, -1, 2, -2) for dx, dy in spots[:4]]
     places = []
     for dx, dy in spots:  # keep the chip inside the view, clear of the y numbers: a tip near the edge is not cut off
         place = QRectF(end.x() + dx, end.y() + dy, wide, high)
         place.moveLeft(max(LEFT_BAND + 4.0, min(place.left(), device.width() - wide - 2.0)))
         place.moveTop(max(2.0, min(place.top(), device.height() - high - 22.0)))
         places.append(place)
-    clear = [p for p in places if not any(p.adjusted(-2, -1, 2, 1).intersects(t) for t in (taken or ()))]
-    place = (clear or places)[0]
+    def covered(rect):  # the area of the names and labels it would lie on
+        return sum(max(0.0, (c := rect.adjusted(-2, -1, 2, 1).intersected(t)).width()) * max(0.0, c.height())
+                   for t in (taken or ()))
+
+    place = min(places, key=covered)  # the first clear corner of the tip, else the least covered
     if taken is not None:
         taken.append(place)
     edge = QColor(colour)
@@ -269,7 +273,10 @@ class PathOverlay:
         body = view._point(projection, values(row["r"]))
         painter.setPen(QPen(theme.colour(theme.INK_3, 160), 1.0, Qt.PenStyle.DashLine))  # faint: N lies along it
         painter.drawLine(body, centre)
-        middle = QPointF(0.5 * (body.x() + centre.x()), 0.5 * (body.y() + centre.y()))
+        span = math.hypot(centre.x() - body.x(), centre.y() - body.y())
+        # past the normal part's arrow and its chip, which run from the body toward the centre, and at least halfway
+        along = max(0.5, min(0.75, (LONGEST + 90.0) / span)) if span > 0.0 else 0.5
+        middle = QPointF(body.x() + along * (centre.x() - body.x()), body.y() + along * (centre.y() - body.y()))
         radius = row["radius"]["value"]
         factor, prefix = si_prefix(radius)  # 384.4 Mm: the prefix the axes use for a length of that size
         text = f"ρ = {number(radius / factor, 4)} {prefix}m"

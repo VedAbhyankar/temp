@@ -18,6 +18,11 @@ body Ball
   v polar(20 m/s, 45 deg)
   a (0.0 m/s^2, -surface_pull(earth))
 
+body Vacuum
+  x (0.0 m, 0.0 m)
+  v polar(20 m/s, 45 deg)
+  a (0.0 m/s^2, -surface_pull(earth))
+
 accelerate Ball by (-1.4142 m/s^2, -1.4142 m/s^2) from 0.0 s to 0.25 s
 accelerate Ball by (-1.2973 m/s^2, -1.0721 m/s^2) from 0.25 s to 0.5 s
 accelerate Ball by (-1.1942 m/s^2, -0.7796 m/s^2) from 0.5 s to 0.75 s

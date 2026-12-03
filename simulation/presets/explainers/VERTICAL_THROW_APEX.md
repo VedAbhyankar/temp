@@ -24,7 +24,7 @@ The arrow shrinks as the ball rises, becomes a point at the top and reappears po
 
 ### Try
 
-Throw at 45°, `polar(20 m/s, 45°)`: at the top the velocity is (14.14, 0) m/s and the direction is (1, 0); the arrow shrinks to its horizontal part and keeps a length of 14.14 m/s. Throw straight up at 30 m/s: the apex comes at 3.055 s, 45.83 m up.
+Throw at 45°, `polar(20 m/s, 45°)`: at the top the velocity is (14.14, 0) m/s and the direction is (1, 0); the arrow shrinks to its horizontal part and keeps a length of 14.14 m/s. Throw straight up at 30 m/s: the apex comes at 3.055 s, 45.82 m up.
 
 ### Where the model stops
 
