@@ -24,7 +24,7 @@ class Particle(KinematicParticle):
     its acceleration (A2.8).
     """
 
-    __slots__ = ("_mass", "_net_force", "_acting", "_signs")
+    __slots__ = ("_mass", "_net_force", "_acting", "_signs", "_field")
 
     def __init__(self, x, v, mass, signs=closed_form.POSITIVE):
         enforce("A1.2", isinstance(x, Vector),  # a particle's place is a vector: a type
@@ -34,6 +34,7 @@ class Particle(KinematicParticle):
         self._signs = closed_form.checked_signs(signs)  # A2.2, as the universe has it
         self._mass = closed_form.checked_mass(mass, signs)  # A2.2
         self._net_force = self._acting = Vector.zero(x.axes, NEWTON)
+        self._field = None  # the field's g for the next step, kept apart from the forces (A2.7)
 
     @property
     def mass(self):
@@ -58,7 +59,7 @@ class Particle(KinematicParticle):
     @property
     def net_force(self):
         """The forces applied so far for the next step, added (A2.4)."""
-        return self._net_force
+        return self._net_force if self._field is None else self._net_force + self._field * self._mass
 
     @property
     def net_force_acting(self):
@@ -75,6 +76,16 @@ class Particle(KinematicParticle):
                 f"this particle has {self.axes} axes, not {force.axes}: {force}", AxisCountError)  # fmt: skip
         self._net_force = self._net_force + force  # A2.4
 
+    def apply_field(self, g):
+        """Set the field's g, in m/s^2, for the next step (A2.7).
+
+        The mass that feels a field is the mass that resists it, so the weight m g over m is g:
+        the field's acceleration is added as g, and m is not divided out of m g (a ranged mass
+        would otherwise widen a fall that does not depend on it).
+        """
+        closed_form.checked_vector(g, METRE_PER_SECOND_SQUARED, "a field")
+        self._field = g if self._field is None else self._field + g  # A2.7
+
     def step(self, dt):
         """Advance by dt with Tier 1's forward Euler, then clear the forces (A2.5).
 
@@ -84,8 +95,11 @@ class Particle(KinematicParticle):
         inertial, so no fictitious force is added (A2.10).
         """
         self._a = closed_form.acceleration(self._net_force, self._mass, self._signs)  # A2.2
+        if self._field is not None:
+            self._a = self._a + self._field  # A2.7: m g / m = g
         super().step(dt)
-        self._acting = self._net_force
+        self._acting = self.net_force
+        self._field = None
         self._net_force = Vector.zero(self.axes, NEWTON)
 
 

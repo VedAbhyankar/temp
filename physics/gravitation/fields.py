@@ -91,6 +91,10 @@ class Field:
         """The force this field gives each member, in their order."""
         raise NotImplementedError
 
+    def accelerations(self, masses, positions, metric):
+        """The acceleration this field gives each member: its force over the mass."""
+        return [f * (1.0 / m) for f, m in zip(self.forces(masses, positions, metric), masses)]
+
     def potential_at(self, at, masses, positions, metric):
         """The potential phi at the place `at`, in J/kg: a test body's energy per kg (A5.12)."""
         raise NotImplementedError
@@ -184,6 +188,10 @@ class UniformField(Field):
             potential.force_from(lambda at, m=m: energy.potential(m, self.g, at, origin), x)
             for m, x in zip(masses, positions)
         ]
+
+    def accelerations(self, masses, positions, metric):
+        """g for every member: the mass that feels the field resists it (A2.7), so m is not read."""
+        return [self.g for _ in masses]  # A2.7: m g / m = g, no ranged m divided by itself
 
     def potential_at(self, at, masses, positions, metric):
         """phi = -g . x, in J/kg."""
@@ -309,6 +317,10 @@ class PlanetField(Field):
         bulge = central * (share * (1.0 - 5.0 * s * s))  # A5.46: the gradient's radial part
         pole = _pole(at.axes) * ((2.0 * share) * self.gm * z / (r * r * r))  # and its polar part
         return central + bulge - pole
+
+    def accelerations(self, masses, positions, metric):
+        """g at each member's place: gravitational and inertial mass are one (A2.7), so m cancels."""
+        return [self.field_at(x, metric=metric) for x in positions]  # A2.7: m g / m = g
 
     def forces(self, masses, positions, metric):
         """m g at each member's place."""
@@ -695,14 +707,33 @@ class Environment:
                 total = u if total is None else total + u
         return total
 
+    def accelerations(self, masses, positions, given=None):
+        """Each body's acceleration from the fields that are on, None where none holds it.
+
+        A gravitational field gives every body its g (A2.7), so m is not divided out of m g
+        and a ranged mass does not widen the fall.
+        """
+        totals = [None] * len(positions)
+        for _, field, members in self.acting():
+            chosen = sorted(i for i in members if i < len(positions))
+            if not chosen:
+                continue
+            field = field.given(given) if given else field
+            pulls = field.accelerations([masses[i] for i in chosen],
+                                        [positions[i] for i in chosen], self.metric)  # fmt: skip
+            for i, a in zip(chosen, pulls):
+                totals[i] = a if totals[i] is None else totals[i] + a
+        return totals
+
     def law(self):
         """The environment as a Law: each acceleration the net force over the mass (A5.11)."""
         from physics.gravitation.laws import Law
 
         def accelerations(masses, positions, given=None):
             found = []
-            for m, x, force in zip(masses, positions, self.forces(masses, positions, given)):
-                found.append(_still(x) if force is None else force * (1.0 / m))
+            totals = self.accelerations(masses, positions, given)
+            for x, a in zip(positions, totals):
+                found.append(_still(x) if a is None else a)
             return found
 
         def potential_energy(masses, positions):
