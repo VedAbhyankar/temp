@@ -128,8 +128,8 @@ def test_every_metric_line_of_the_tier0_and_tier1_corpus_matches_the_row(table):
 # ---- Sprint K3: the path (A1.20, A1.25, A1.32; section 2.8) ----------------------------------------------------------
 
 PATH_KINDS = ("circle", "constant_acceleration", "cycloid", "sine", "helix", "polygon")
-PATH_CORPUS_LINES = 36  # the path lines of the Tier 0 and Tier 1 programs, counted by the tests below
-CORPUS_KIND_COUNTS = {"kind circle": 18, "kind constant_acceleration": 2, "kind cycloid": 2, "kind sine": 1,
+PATH_CORPUS_LINES = 42  # the path lines of the Tier 0 and Tier 1 programs, counted by the tests below
+CORPUS_KIND_COUNTS = {"kind circle": 19, "kind constant_acceleration": 7, "kind cycloid": 2, "kind sine": 1,
                       "kind helix": 8, "kind polygon": 5}  # the corpus's kind lines, by the form each matches
 REQUIRED = {  # the quantities each kind requires
     "circle": {"centre", "radius", "rate"},

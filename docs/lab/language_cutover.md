@@ -285,7 +285,7 @@ was replaced by its stage's `name` slot, a reference (`lower._construct`: a prop
 What the programs of Tiers 0 and 1 could not say with the language as it stands, found while fixing the milestone review's
 content defects. Each item names what is needed and what the program does meanwhile.
 
-1. **A body that lands stays where it landed.** A run can stop at one watch (`stop when w`), so the runs of the
+1. A body that lands stays where it landed. A run can stop at one watch (`stop when w`), so the runs of the
    simultaneous landings now stop there: STONE_FROM_THE_MAST, HUYGENS_CENTRIFUGA, GALILEOS_FOLIO_116V_FLIGHTS,
    CATCH_ON_A_TRAIN, FIRED_BACKWARDS_FROM_A_TRAIN. Three programs launch bodies that land at different moments:
    COMPLEMENTARY_ANGLES (15 degrees at 0.79 s, 75 degrees at 3.94 s), LONG_SHOT (14 s, 45 s, 143 s) and
@@ -294,13 +294,13 @@ content defects. Each item names what is needed and what the program does meanwh
    way to stop one body at a watch. Needed: a per-body stop, for example `hold BODY at WATCH` (the body keeps its place
    from that moment, velocity zero, an idealization of the landing named in the scene) or `stop BODY when WATCH`. The
    film's end card then prints the landing place and not the depth.
-2. **Two functions have no row of the function table.** `turning_model_error(d, planet)` (the engine's
+2. Two functions have no row of the function table. `turning_model_error(d, planet)` (the engine's
    `simulation.uniform_field.turning_model_error`, A0.14) stands for the 20 sixteen-digit `model error "the field's
    turning ..."` lines in 18 programs; `spherical(...)` stood for KICK_TO_THE_SIDE's velocities, which are now written
    with `cos` and `sin` (their lowered form is bit-identical). The row of `turning_model_error` is the entry of
    `uniform_field_model_error` with the name, the engine function and the example `turning_model_error(20 m, earth)`
    in `simulation/language/tables/functions.toml`. The lane that wrote this did not edit the table (the integrator owns it).
-3. **Forms that give the same run to the last digit of the enclosure but not bit for bit** were left as the printed
+3. Forms that give the same run to the last digit of the enclosure but not bit for bit were left as the printed
    ends form, because the item's rule is bit for bit. The language evaluates `sqrt`, `deg` and unit products by its own
    rounding, and the enclosures differ from the engine's by one to three units in the last place, checked by lowering
    both forms: PATRIOT_CLOCK, CLOCK_THAT_ROUNDS and CLOCK_WITHOUT_A_LEAST_COUNT (`3750 * 1609.344 m / 3600 s * (1 - 2^-20)`),
@@ -310,16 +310,16 @@ content defects. Each item names what is needed and what the program does meanwh
    `sqrt(2 * pull * N * punto)`, rolling over `1 + 2 / 5`, six association orders tried) and GALILEOS_CANNON_ON_THE_TOWER
    (`N * braccio / sqrt(2 * 50 m / surface_pull(earth))`, five orders tried). A bit-identical rewrite needs the
    language's `sqrt` and product to round as the engine's `Quantity` does, or a `let` bound to the engine's value. No `pi`
-   constant exists either (`**` with a negative exponent does not parse, `pi` is not a word). Only
+   constant exists either (`` with a negative exponent does not parse, `pi` is not a word). Only
    KICK_TO_THE_SIDE's velocities and the Moon's radius (`384400 km +- 50 km`) were rewritten, each checked equal.
-4. **A view's axis scale.** GALILEOS_CANNON_ON_THE_TOWER's fall is 50 m beside ranges of 5.7 km: the plane view draws one
+4. A view's axis scale. GALILEOS_CANNON_ON_THE_TOWER's fall is 50 m beside ranges of 5.7 km: the plane view draws one
    scale on both axes, so the four paths lie on the ground line, and `view vertical` is a view of one-axis scenes only.
    The subject (one fall, four ranges) is read in the time graphs the preset shows, y(t) one curve and x(t) four
    lines. Needed: a header word for the plane view's vertical exaggeration or its extent, for example `scale y 50`.
-5. **The polygon path takes no phase.** The table lists `phase` for `polygon`, but `Scene.add_path` builds
+5. The polygon path takes no phase. The table lists `phase` for `polygon`, but `Scene.add_path` builds
    `polygon_path(centre, radius, period, n)` with none, so four kicks always give a square standing on a corner. YBC 7289's
    square is drawn by four straight paths (`constant_acceleration`, one a side), which draws it axis-aligned.
-6. **Seen from the Scud.** PATRIOT_CLOCK's two bodies were 6 x 10^8 m out and 575 m apart, a dot's width. The program is
+6. Seen from the Scud. PATRIOT_CLOCK's two bodies were 6 x 10^8 m out and 575 m apart, a dot's width. The program is
    now written in the Scud's frame (the Scud at rest, the gate going back at 1.599 mm/s), which gives the same gap. CLOCK_THAT_ROUNDS
    and CLOCK_WITHOUT_A_LEAST_COUNT keep the ground frame; the same change would draw their gaps. A view centred on a pair of
    bodies (a header `follow` that takes two names and frames them) would draw all three from one program.
