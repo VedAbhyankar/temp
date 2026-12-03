@@ -4,7 +4,6 @@ scene "The same wheel in a left-handed world"
   follow "Valve"
   view solid
   show position, velocity, handedness
-  strobe 0.25 s
   no_evidence "a method case of vector algebra on the scenario's own numbers: no measured motion is modelled"
 axes 3
 tier 1
