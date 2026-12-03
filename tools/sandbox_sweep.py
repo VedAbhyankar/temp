@@ -214,7 +214,8 @@ def table(rows, frames, immediate):
         "(the live scene, or the preview run recorded by the engine, with the stepping the live scene owes at the end, "
         "which a pause pays in slices); frames "
         "with a body outside the view (and the worst distance outside, px); frames over budget of the ticks "
-        "taken; median, 95th percentile and worst frame (ms); faults.",
+        "taken; median, 95th percentile and worst frame (ms; the CPU time of the window's thread, so that other work on the "
+        "machine does not inflate it); faults.",
         "",
         "| preset | view | dt (s) | play (s) | step (s) | pace (x) | shown from | out of view | over budget | median / p95 / max (ms) | faults |",
         "|---|---|---|---|---|---|---|---|---|---|---|",
@@ -230,6 +231,13 @@ def table(rows, frames, immediate):
     for row in rows:
         for word in row["faults"]:
             kinds.setdefault(word, []).append(row["key"])
+    lines += ["", "## What the faults left are", "",
+              "- hitches and lags on a preset drawn from the live scene: a scene of prescribed paths (the "
+              "handedness sweeps, the Huygens theorems, the stone from the mast) has no recorded run to show, "
+              "and reading it costs the simulation 30 to 400 ms a refresh (the curve's series), which no drawing "
+              "can hide.",
+              "- the sweep is one machine's reading: a frame is its thread's CPU time, but a machine under other "
+              "work (load average 30 to 60 during parts of this run) still inflates a frame through its caches."]
     lines += ["", "## Where play drew from", "",
               f"- the live scene: {sum(1 for r in rows if not r.get('recorded'))}",
               f"- the recorded run: {sum(1 for r in rows if r.get('recorded'))}"]

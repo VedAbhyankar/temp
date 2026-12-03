@@ -8,7 +8,7 @@ that run: the playhead moves at the speed set, and each frame draws the bodies w
 What is read and what is drawn:
   - The place drawn between two recorded states is their linear interpolation, for display only. It differs from
     the engine's place by less than the motion of one step (the recorded states are one step apart), and the
-    velocity, the acceleration and every error radius are the recorded sample's own, never interpolated.
+    velocity, the acceleration and every error radius are the recorded sample's own; only the place is interpolated.
   - A reading in a panel comes from the live scene, which the window steps up to the playhead when the run
     pauses (viz.clock): until then the panels keep what they showed when Play began.
   - Nothing here computes physics: it indexes columns the simulation recorded.
