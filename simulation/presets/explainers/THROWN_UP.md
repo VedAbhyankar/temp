@@ -8,17 +8,17 @@ It stops rising when v₀ − gt = 0: t = 14.7 / 9.820 = 1.497 s, at a height v�
 
 ### In the scene
 
-The Ball leaves the hand at 0 m at 14.7 m/s with the Earth's surface pull, −9.820 m/s². Watches mark the top (v = 0) and the return to the hand; the run stops at the return. The step is 1 ms.
+The Ball leaves the hand at 0 m at 14.7 m/s with the Earth's surface pull, −9.820 m/s². Watches mark the top (v = 0) and the return to the hand; the run stops at the return. The step is 0.1 ms, so the step's lag, under 1 mm, stays below the figures quoted.
 
 ### Look
 
 At t = 1 s, the ball is at 9.79 m, still rising at 4.88 m/s.
 
-At t = 1.5 s, it has just passed the top, 11.01 m, its velocity turned to −0.03 m/s.
+At t = 1.5 s, it has just passed the top, 11.00 m (reached at 1.497 s), its velocity turned to −0.03 m/s.
 
-At t = 2 s, it is at 9.77 m, falling at 4.94 m/s: nearly the height and the speed of 1 s, in the other direction.
+At t = 2 s, it is at 9.76 m, falling at 4.94 m/s. The motion is symmetric about the top at 1.497 s, so 2 s mirrors 0.994 s: a few centimetres lower and a little faster than at 1 s.
 
-At t = 2.995 s, it is back at the hand, falling at 14.71 m/s, and the run stops.
+At t = 2.994 s, it is back at the hand, falling at 14.70 m/s, and the run stops.
 
 ### What it shows
 

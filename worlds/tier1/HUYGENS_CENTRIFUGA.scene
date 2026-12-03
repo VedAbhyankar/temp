@@ -1,6 +1,6 @@
 language 1
 scene "Huygens's De vi centrifuga"
-  description "A ball on a 1 m circle at the speed a stone gains falling half the radius: its acceleration v²/r is g, 9.8 m/s²."
+  description "A ball on a 1 m circle at the speed a stone gains falling half the radius: its acceleration v²/r is g, Huygens's 9.809 m/s²."
   follow "Ball on the circle"
   view plane
   strobe 0.1 s
@@ -9,12 +9,12 @@ tier 1
 step 0.001 s
 path "Ball on the circle"
   kind circle
-  centre (0.0 m, 0.0 m)
+  centre (0.0 m, 1.0 m)
   radius 1.0 m
   phase 0.0 rad
   rate 3.1319921775125814 rad/s (3.1296535351377144 to 3.1343290749377304)
   rate_change 0.0 rad/s^2
-  pole (0.0 m, 0.0 m)
+  pole (0.0 m, 1.0 m)
 
 body "Stone let fall"
   x (2.0 m, 0.5 m)

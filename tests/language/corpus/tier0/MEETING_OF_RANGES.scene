@@ -3,6 +3,7 @@ scene "The meeting of two ranges"
   description "Achilles at 10 m/s and a tortoise 100 m ahead at 1 m/s, each with its range: the meeting is an interval, 11.115 s to within 0.24 s."
   follow "Achilles"
   view horizontal
+  show time_graphs
   no_evidence "a method case: it shows what the step, the ranges or the arithmetic do, and no measured motion is modelled"
 axes 1
 tier 0

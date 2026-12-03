@@ -3,6 +3,7 @@ scene "Accelerate, cruise, brake"
   description "2 m/s^2 for 10 s, 20 s at 20 m/s, then 4 m/s^2 of braking: stopped at 35 s, 550 m on."
   follow "Car"
   view horizontal
+  show time_graphs
   no_evidence "an idealized journey with scheduled accelerations: no measured journey is modelled"
 axes 1
 tier 0

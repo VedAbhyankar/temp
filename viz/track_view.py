@@ -12,6 +12,8 @@ spans and passed to the Scene's own set_position; the view holds still until
 the drag ends. A right click offers to add a body at that place, and on a body
 to set it at rest or remove it."""
 
+from decimal import ROUND_CEILING, ROUND_FLOOR, Decimal, localcontext
+
 from PySide6.QtCore import QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QBrush, QColor, QFont, QPainter, QPen
 from PySide6.QtWidgets import QMenu, QToolTip, QWidget
@@ -36,6 +38,19 @@ def _shown(part, digits):
     if radius > 1e-6 * abs(part["value"]):  # a range from the inputs; a rounding residue is smaller
         return value_with_range(part, digits)  # the radius to two figures, rounded up
     return number(part["value"], digits)
+
+
+def _ends(ends):
+    """A range's two ends as their exact decimals to 18 figures, each rounded away from the range's inside:
+    [1.30000000000000004, 1.30000000000000027] shows 1.3 outside a range of floats near 1.3 (A0.8 bent)."""
+    lower, upper = (Decimal(end) for end in ends)
+    with localcontext() as context:
+        context.prec = 18
+        context.rounding = ROUND_FLOOR
+        low = +lower
+        context.rounding = ROUND_CEILING
+        high = +upper
+    return f"[{low}, {high}]"
 
 
 class TrackView(QWidget):
@@ -224,6 +239,8 @@ class TrackView(QWidget):
         else:
             x, v = _shown(body["x"], 5), _shown(body["v"], 4)
             text = f"{body['name']}  x = {x} m  v = {v} m/s"
+            if "x_ends" in body:  # A0.8 bent: the ends' exact decimals, where the miss of the truth shows
+                text = f"{body['name']}  x ∈ {_ends(body['x_ends'])} m  v = {v} m/s"
             wide = metrics.horizontalAdvance(text)
             if self.vertical:
                 left = across + BODY + 8

@@ -16,7 +16,7 @@ At t = 1 s, Sagredo's ball from rest is at 0 m exactly. The nudged ball is at 2.
 
 At t = 2 s, the first is still at 0 m, the nudged ball at 7.38 mm, Galileo's at 2.00 m.
 
-At t = 3 s, the first is still at 0 m, the nudged ball at 20.06 mm, Galileo's at 4.50 m.
+At t = 3 s, the first is still at 0 m, the nudged ball at 20.06 ± 0.031 mm, a range that holds e³ mm = 20.09 mm though its midpoint lags it by the step, Galileo's at 4.50 m.
 
 ### What it shows
 

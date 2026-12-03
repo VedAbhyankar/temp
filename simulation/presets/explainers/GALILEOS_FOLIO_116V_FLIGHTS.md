@@ -8,13 +8,13 @@ Energy at the table's edge: a ball descending h keeps m g h = ½ m v² (1 + k), 
 
 ### In the scene
 
-Ten balls, each named for its height and whether it slides or rolls, leave their table edges 0.778 m above the ground at the speeds above, with the Earth's real pull on. Each has a watch at the ground. The step is 0.5 ms.
+Ten balls, each named for its height and whether it slides or rolls, leave one table edge, 0.778 m above the ground, as Galileo's ball left his, at the speeds above, with the Earth's real pull on. Each has a watch at the ground. The step is 0.5 ms.
 
 ### Look
 
 At t = 0 s, the 1000-punti sliding ball leaves at 4.30 m/s and the rolling one at 3.63 m/s: the rolling ball keeps 2/7 of its energy in spin.
 
-At t = 0.3981 s, all ten land together, at the fall time of 0.398 s. The rolling balls land 842, 1191, 1376, 1400 and 1538 punti from their tables' feet for the heights 300, 600, 800, 828 and 1000 punti; the sliding ones 997, 1410, 1628, 1656 and 1820 punti. Galileo's folio gives 800, 1172, 1328, 1340 and 1500.
+At t = 0.3981 s, all ten land together, at the fall time of 0.398 s. The rolling balls land 842, 1191, 1376, 1400 and 1538 punti from the table's foot for the heights 300, 600, 800, 828 and 1000 punti; the sliding ones 997, 1410, 1628, 1656 and 1820 punti. Galileo's folio gives 800, 1172, 1328, 1340 and 1500.
 
 ### What it shows
 

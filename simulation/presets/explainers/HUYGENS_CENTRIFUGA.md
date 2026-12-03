@@ -12,7 +12,7 @@ The Ball on the circle, a prescribed path of radius 1 m at 3.132 m/s, and the St
 
 ### Look
 
-At t = 0 s, the ball is at (1, 0) m moving at 3.13 m/s; its acceleration, 9.809 m/s², points at the centre.
+At t = 0 s, the ball is at (1, 1) m, level with the centre of a circle that stands on the ground, moving at 3.13 m/s; its acceleration, 9.809 m/s², points at the centre.
 
 At t = 0.32 s, the stone arrives half a radius down, moving at 3.13 m/s, the ball's speed, and the run stops. The ball has gone 1 rad round, and its acceleration toward the centre is the stone's 9.809 m/s².
 
@@ -26,7 +26,7 @@ Make the circle 4 m and the fall 2 m: v = 6.26 m/s, and v²/r is again 9.809 m/s
 
 ### The measurement
 
-Huygens prints, in Proposition V of the same work, the height a body falls in one second: 15 Rhineland feet 7½ inches (*Œuvres complètes*, vol. XVI, pp. 279 to 280), worked from his pendulum. At 0.3139 m to the foot that is 4.905 m, so g = 9.809 ± 0.015 m/s², the ± from his printed half inch and the foot's length. The modern standard gravity, 9.80665 m/s², lies within that range, 0.002 m/s² below his figure.
+Huygens prints, in Proposition V of the same work, the height a body falls in one second: 15 Rhineland feet 7½ inches (*Œuvres complètes*, vol. XVI, pp. 279 to 280), worked from his pendulum. At 0.3139 m to the foot that is 4.905 m, so g = 9.809 ± 0.015 m/s², the ± from his printed half inch and the foot's length. The modern standard gravity, 9.80665 m/s², lies within that range, 0.003 m/s² below his figure.
 
 ### Where the model stops
 

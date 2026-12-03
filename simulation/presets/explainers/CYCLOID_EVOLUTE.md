@@ -32,4 +32,4 @@ The path is prescribed (A1.20); the pendulum's isochronism on the cycloid is Tie
 
 ### Sources
 
-Huygens, *Horologium Oscillatorium* (1673): Part II (the cycloid) and Part III (the evolutes). The proposition numbers in the Latin are not yet read: the dossier lists both parts as unread, so no proposition number is cited here, and the number is to be read from the Latin file named in the dossier (`docs/project/stops/stop01_specs.md`, section 4, T1-12). The radius of curvature is worked by hand from the parametric curve (`[hand]`), and the run's readings are the sandbox's, with ranges as printed.
+Christiaan Huygens, *Horologium Oscillatorium* (1673): Part II (the cycloid) and Part III (evolutes, where the evolute of a cycloid is shown to be an equal cycloid). The radius of curvature here is worked from the parametric curve x = R(θ − sin θ), y = R(1 − cos θ), and the run's readings agree with it: 2.8287 m at t = 1.571 s, 0.2 ms past θ = π/2, where 4 sin(π/4) m = 2.8284 m.
