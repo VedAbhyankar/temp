@@ -6,6 +6,14 @@ rest owed, the run lags the speed asked, and the status bar says by how much. No
 or merged. Run to stop takes steps in chunks, keeping the window alive. A
 step that breaks an error bound raises ValidationError in the scene: play stops and the failure
 is reported. A watched law broken at a step pauses the run there (A5.22).
+
+Recorded play (viz.recorded_play): where the engine cannot be stepped as fast as the speed asks (the cost of a
+step, measured as the run plays, times the steps a second the speed needs, takes more than RECORDED_SHARE of the
+time), and the scene's preview run is the live scene's own future, Play moves a playhead at the speed set and draws
+the bodies from the preview's recorded states, interpolated between two of them for display only. The live scene is
+then behind the playhead: it is stepped up to it, in slices that keep the window alive, when the run pauses, and
+at once, before anything else, when a step, a reset, an edit or a reading of a panel needs it (`_finish_catch_up`).
+The status bar says while the playhead is ahead of the live scene.
 """
 
 import time
@@ -27,25 +35,63 @@ RUN_CHUNK = 2000  # Run to stop takes steps in chunks of this
 RUN_STEP_LIMIT = 2_000_000
 RUN_TIME_LIMIT = 1000.0  # s past the present moment: Run to stop gives up there
 RUN_STEPS_OF_TIME = 100_000  # or this many of the scene's steps, where that is longer
+RECORDED_SHARE = 0.55  # the share of the time the stepping may take before Play shows the recorded run instead
+MOST_ELAPSED = 0.1  # s: a frame after a stall moves the playhead by no more than this
+CATCH_UP_SLICE = 0.012  # s: the stepping one slice of the live scene's catching up does before the window is served
+RECORDED_NOTE = "playing the recorded run; the live scene follows"
+CATCHING_NOTE = "the live scene is catching up to the playhead"
 
 
 class Clock:
     """The window's run controls; the play timer is the window's `_timer`."""
 
+    _playhead = None  # s: where recorded play has got to; None while the live scene is what is shown
+    _catching = False  # the live scene is being stepped up to the playhead, slice by slice
+    _base = None  # the live scene's snapshot when recorded play began: what a recorded frame is drawn on
+    _base_watches = ()
+    _step_cost = 0.0  # s: what one step of the live scene costs, as the last frames measured it
+    _held_calculators = None  # {view: show_calculator} while the views draw a recorded run (it has no calculator)
+
     @property
     def playing(self):
         return self._timer.isActive()
 
+    def shown_time(self):
+        """The moment of the run as shown, s: the playhead while it is ahead of the live scene, else the scene's."""
+        if self._playhead is not None:
+            return self._playhead
+        return readings.figure(self.scene.time)["value"]
+
     def play(self):
+        resume = self._playhead is not None and self._recorded_ok()  # a recorded run paused goes on from the playhead
+        if self._playhead is not None and not resume:
+            self._finish_catch_up()
+        if resume:
+            self._catch_timer.stop()
+            self._catching = False
         self._debt, self._last_tick = 0.0, time.monotonic()
         self._refresh_s, self._drawn_at = 0.0, 0.0  # the drawing's cost, as the last frames measured it (_tick)
-        self._played_from = (self._last_tick, readings.figure(self.scene.time)["value"])  # the lag note
+        self._played_from = (self._last_tick, self.shown_time())  # the lag note
         self._timer.start()
         self.refresh()
 
     def pause(self):
         self._timer.stop()
+        if self._playhead is not None:  # recorded play: the live scene is stepped up to the playhead
+            if not self._catching:
+                self._begin_catch_up()
+            return
         self.refresh()
+
+    def refresh(self):
+        """Everything read back from the scene; while the playhead is ahead of it, a frame of the recorded run
+        while playing, and the live scene brought up to the playhead first when not."""
+        if self._playhead is not None:
+            if self.playing:
+                self._draw_recorded()
+                return
+            self._finish_catch_up()
+        super().refresh()
 
     def toggle_play(self):
         self.pause() if self.playing else self.play()
@@ -55,10 +101,12 @@ class Clock:
         self.speed = speed
 
     def step_once(self):
+        self._finish_catch_up()
         self._advance(1)
         self.refresh()
 
     def reset(self):
+        self._drop_playhead()  # a reset is the start of the run: nothing is owed
         self.pause()
         self._warned = {key for key in self._warned if key[1] != "run"}  # a new run warns anew
         self._attempt("Reset", self.scene.reset)
@@ -69,6 +117,7 @@ class Clock:
             self._fail("Choose a stop first: a time, or a watch to wait for.")
             return False
         self.pause()
+        self._finish_catch_up()
         started = readings.figure(self.scene.time)["value"]
         # give up after RUN_TIME_LIMIT s, or after RUN_STEPS_OF_TIME steps of the scene's own
         # step where that is longer: an orbit stepped by the hour runs for weeks
@@ -94,6 +143,14 @@ class Clock:
         self.last_error_at_step = False
         self.steps_taken = 0
         started = time.perf_counter()
+        try:
+            return self._take_steps(steps, budget, started)
+        finally:
+            if self.steps_taken:  # what a step costs, as this frame found it: whether Play can keep pace
+                cost = (time.perf_counter() - started) / self.steps_taken
+                self._step_cost = cost if not self._step_cost else 0.7 * self._step_cost + 0.3 * cost
+
+    def _take_steps(self, steps, budget, started):
         while steps is None or self.steps_taken < steps:
             if budget is not None and self.steps_taken and time.perf_counter() - started >= budget:
                 break
@@ -126,6 +183,11 @@ class Clock:
     def _tick(self):
         now = time.monotonic()
         elapsed, self._last_tick = now - self._last_tick, now
+        if self._playhead is None and self._wants_recorded():
+            self._enter_recorded()
+        if self._playhead is not None:
+            self._recorded_tick(elapsed)
+            return
         dt = abs(readings.figure(self.scene.step_size)["value"])  # a step run backward is as long
         due = time.perf_counter() - self._drawn_at >= DRAWING_SHARE * self._refresh_s
         budget = self._stepping_budget() if due else FRAME_S * 0.9  # no drawing this frame: all stepping
@@ -171,3 +233,149 @@ class Clock:
         ratio = (readings.figure(self.scene.time)["value"] - sim_began) / real / self.speed
         self._lagging = True
         bar.showMessage(f"running at {ratio:.3g}\u00d7 of the speed set")
+
+    # --- recorded play ----------------------------------------------------------------------------------
+
+    def _recordable_view(self):
+        """Whether the view shown is one a recorded run is drawn in: the line, the plane or space, drawn from the
+        scene's own frame, with no prescribed paths or systems beside it."""
+        if self.scene_view() not in (self.track, self.plane, self.solid):
+            return False
+        scene = self.scene
+        if not 1 <= scene.axes <= 3 or self.framed() or self.stack_mode:
+            return False
+        if scene.systems() or scene.lagrangian_systems() or not scene.objects():
+            return False
+        return not readings.snapshot(scene).get("paths")
+
+    def _recorded_ok(self):
+        """Whether the preview run is the live scene's own future, and can be shown here."""
+        record = self.preview_record
+        if record is None or self.speed is None or self.scene.stopped:
+            return False
+        if self._playhead is None and record.end <= self.shown_time():
+            return False
+        return record.follows(self.scene, self._edits) and self._recordable_view()
+
+    def _wants_recorded(self):
+        """Whether Play should show the recorded run now: the engine's step costs more than the speed leaves it."""
+        if self.preview_record is None or self.speed is None or not self._step_cost:
+            return False
+        dt = abs(readings.figure(self.scene.step_size)["value"])
+        if dt <= 0.0:
+            return False
+        rate = self.speed / dt if dt * SLOWEST_STEPS <= self.speed else 1.0 / FRAME_S  # steps a second asked
+        return rate * self._step_cost >= RECORDED_SHARE and self._recorded_ok()
+
+    def _enter_recorded(self):
+        """Start showing the recorded run from where the live scene is: the panels are read once here, and the
+        frames after it are drawn from the recording on this reading."""
+        super().refresh()  # the panels show the live scene at the moment Play hands over
+        self._base = readings.snapshot(self.scene)
+        self._base_watches = readings.watch_rows(self.scene)
+        self._playhead = readings.figure(self.scene.time)["value"]
+        self._held_calculators = {}
+        for view in (self.track, self.plane, self.solid):  # a recorded run has no calculator beside it
+            self._held_calculators[view] = view.show_calculator
+            view.show_calculator = False
+        self._lagging = False
+        self.statusBar().showMessage(RECORDED_NOTE)
+
+    def _recorded_tick(self, elapsed):
+        record = self.preview_record
+        if record is None or self.speed is None:  # the run changed under us, or the speed is "as fast as it can"
+            self._finish_catch_up()
+            return
+        self._playhead = min(record.end, self._playhead + self.speed * min(elapsed, MOST_ELAPSED))
+        self._draw_recorded()
+        if self._playhead >= record.end:
+            self.pause()  # the end of the run: the live scene follows to its stop
+
+    def _draw_recorded(self):
+        """One frame of the recorded run at the playhead, in the view shown."""
+        record, t = self.preview_record, self._playhead
+        if record is None or self._base is None:
+            return
+        shown = record.display(self._base, t)
+        view = self.scene_view()
+        if view is self.track:
+            extents = {body["id"]: record.extents(body["id"], t)[0] for body in shown["objects"]}
+            strobe = self._recorded_strobe(record, t)
+            view.show_state(shown, self._base_watches, strobe, self.selected, extents)
+        else:
+            paths = {body["id"]: record.path(body["id"], t) for body in shown["objects"]}
+            view.show_state(shown, self._base_watches, paths, {}, self._recorded_strobe(record, t),
+                            self.selected, self.preview_extents)  # fmt: skip
+        follow(view)
+        view.repaint()
+        self.time_bar.show_time(t)
+        self.explainer.set_time(t, self.preset)
+        bar = self.statusBar()
+        if not bar.currentMessage():
+            bar.showMessage(CATCHING_NOTE if self._catching else RECORDED_NOTE)
+
+    def _recorded_strobe(self, record, t):
+        if not self.strobe:
+            return {}
+        marks = record.strobe(self.strobe, t)
+        if self.scene.axes == 1:
+            return {each: [place[0] for place in places] for each, places in marks.items()}
+        return marks
+
+    def _steps_owed(self):
+        """The steps the live scene lacks of the playhead."""
+        record = self.preview_record
+        if record is None or self._playhead is None:
+            return 0
+        first = self.scene.objects()[0].id
+        return record.samples_to(self._playhead) - len(self.scene.trace(first).time)
+
+    def _begin_catch_up(self):
+        """Paused with the playhead ahead: the live scene is stepped up to it in slices, the window kept alive."""
+        self._catching = True
+        self._catch_total = max(1, self._steps_owed())
+        self.statusBar().showMessage(f"{CATCHING_NOTE}: 0%")
+        self._draw_recorded()
+        self._catch_timer.start()
+
+    def _catch_slice(self):
+        if not self._catching or self._playhead is None:
+            return
+        owed = self._steps_owed()
+        if owed > 0:
+            self._advance(owed, CATCH_UP_SLICE)
+        owed = self._steps_owed()
+        if owed <= 0 or self.last_error_at_step or self.scene.stopped:
+            self._catch_done()
+            return
+        done = 1.0 - owed / self._catch_total
+        self.statusBar().showMessage(f"{CATCHING_NOTE}: {100.0 * done:.0f}%")
+        self._catch_timer.start()
+
+    def _finish_catch_up(self):
+        """Step the live scene up to the playhead now, whatever it takes (the caller needs the engine's own
+        state); a no-op when the live scene is what is shown."""
+        if self._playhead is None:
+            return
+        self._catch_timer.stop()
+        self._catching = True  # a stop or a failure on the way pauses without starting another catching up
+        owed = self._steps_owed()
+        if owed > 0:
+            self._advance(owed)
+        self._catch_done()
+
+    def _catch_done(self):
+        self._drop_playhead()
+        self.refresh()
+
+    def _drop_playhead(self):
+        """Forget the recorded run's place: the live scene is the run, whatever it owed."""
+        self._catch_timer.stop()
+        self._catching = False
+        bar = self.statusBar()
+        if self._playhead is not None and bar.currentMessage().startswith((RECORDED_NOTE, CATCHING_NOTE)):
+            bar.clearMessage()
+        self._playhead, self._base = None, None
+        for view, shown in (self._held_calculators or {}).items():
+            view.show_calculator = shown
+        self._held_calculators = None

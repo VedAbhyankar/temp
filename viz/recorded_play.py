@@ -18,7 +18,7 @@ sample (`follows`), and no edit has been made since it was started (the window's
 """
 
 import math
-from bisect import bisect_right
+from bisect import bisect_left, bisect_right
 
 MOST_POINTS = 1500  # the most points a drawn path has: the stride is fixed for the whole run, so a path only grows
 
@@ -121,6 +121,20 @@ class Recording:
             moved["calculator_x"] = moved["calculator_v"] = None  # the calculator is the live scene's (A5.9: none shown)
             objects.append(moved)
         return {**base, "objects": objects, "time": {**base["time"], "value": t, "radius": 0.0}}
+
+    def strobe(self, period, t):
+        """Each body's places at every strobe moment up to t, as the live scene's strobe marks read them from its
+        trace: a sample within half a step of the moment. {body id: [place, ...]}."""
+        marks = {}
+        for body_id, trace in self._traces.items():
+            found, k = [], 0
+            while k * period <= t + 1e-9 and len(found) < 2000:
+                i = bisect_left(trace.time, k * period - 1e-9)
+                if i < len(trace.time) and abs(trace.time[i] - k * period) <= self.step / 2:
+                    found.append(tuple(trace.column("x", axis)[i] for axis in range(self.axes)))
+                k += 1
+            marks[body_id] = found
+        return marks
 
     # --- what is drawn behind a body ------------------------------------------------------
 

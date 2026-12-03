@@ -14,6 +14,7 @@ from PySide6.QtCore import QObject, QTimer, Signal
 
 from simulation import inputs, readings, run_cache
 from simulation.scene import ValidationError
+from viz.recorded_play import Recording
 
 logger = logging.getLogger(__name__)
 
@@ -39,6 +40,8 @@ class Comparisons:
     preview_in_background = False
     _preview_generation = 0
     preview_pending = False  # a preview run of the scene shown is yet to arrive (it is stepping, in its thread)
+    preview_record = None  # the preview run as a Recording, which Play shows while the live scene cannot keep pace
+    _preview_edits = 0  # the window's edit count when the preview now stepping was started
 
     @classmethod
     def previews_in_background(cls):
@@ -100,23 +103,29 @@ class Comparisons:
                                "change": end["value"] - start["value"]})  # fmt: skip
         return drifts
 
-    def _preview(self, saved=None):
+    def _preview(self, saved=None, quiet=False):
         """How long the scene runs to its stop, for the graphs' time axis; and, in two or three
         axes, where each body goes on the way, so a fitted view shows the whole run.
 
         saved: a preset's saved run (simulation.presets.saved_runs), given as the preset is
         loaded and before any edit, which reads the preview from its frames up to the live stop
         and runs nothing (decision 6): a long run previewed by stepping would hold the window
-        for minutes."""
+        for minutes.
+
+        quiet: the run is stepped again only to be played (an edit at the start changed it): the horizon and
+        the extents the view is fitted to are left as they are, and the view is not fitted again."""
         self._preview_generation += 1  # a preview still running for an older scene is dropped
         self.preview_pending = False
-        self.horizon = 1.0
-        self.preview_extents = {}
+        self.preview_record = None
+        self._preview_edits = getattr(self, "_edits", 0)
+        if not quiet:
+            self.horizon = 1.0
+            self.preview_extents = {}
         if self.scene.stop is None:
             return
-        if saved is not None and self._preview_saved(saved):
+        if saved is not None and not quiet and self._preview_saved(saved):
             return
-        key = getattr(self, "loading_key", None)  # set while a preset loads, before any edit
+        key = None if quiet else getattr(self, "loading_key", None)  # set while a preset loads, before any edit
         scene = self.scene.copy() if self.preview_in_background else self.scene
 
         def run():
@@ -138,9 +147,10 @@ class Comparisons:
             return
         stop = self.scene.stop
         self.preview_pending = True
-        if getattr(stop, "dimension", None) == self.scene.time.dimension:
+        if not quiet and getattr(stop, "dimension", None) == self.scene.time.dimension:
             self.horizon = stop.value  # the graphs' time axis at once; the extents follow
         generation = self._preview_generation
+        edits = self._preview_edits
         if not hasattr(self, "_preview_done"):
             self._preview_done = _PreviewDone()
             self._preview_done.done.connect(self._preview_arrived)
@@ -154,7 +164,7 @@ class Comparisons:
             except Exception:  # noqa: BLE001 - a failed preview must not take the window down
                 logger.exception("the preview run failed")
                 found = None
-            self._preview_done.done.emit((generation, found))
+            self._preview_done.done.emit((generation, found, edits, quiet))
 
         def begin():
             if generation == self._preview_generation:  # not passed over by another load
@@ -162,24 +172,39 @@ class Comparisons:
 
         QTimer.singleShot(PREVIEW_DELAY_MS, begin)  # clicks in quick succession run one preview
 
+    def _rerecord(self):
+        """An edit was made, so the preview run of the scene as it was is no longer its future. A scene at its start
+        that plays at a speed its steps could not keep (300 steps a second of play or more) is stepped again, in
+        the thread, to be played from (the view and the horizon stay as they are)."""
+        if not self.preview_in_background or self.scene.stop is None or self.scene.time.value != 0.0:
+            return
+        step = abs(self.scene.step_size.value)
+        if self.speed is not None and step > 0.0 and self.speed / step >= 300.0:
+            self._preview(quiet=True)
+
     def _preview_arrived(self, result):
         """A preview run back from its thread: taken if the scene it ran is still the one
         shown, the view fitted to it if the scene has not started."""
-        generation, run = result
+        generation, run, edits, quiet = result
         if generation != self._preview_generation:
             return
         self.preview_pending = False
         if run is None:
             return
-        self._take_preview(run)
+        self._take_preview(run, edits, quiet)
+        if quiet:  # the view and the panels stay as they are
+            return
         if self.scene.time.value == 0.0:
             self.fit_view()
         self.refresh()
 
-    def _take_preview(self, run):
-        """The horizon and each body's extents from a preview run."""
-        self.horizon = run["time"]["value"]
+    def _take_preview(self, run, edits=None, quiet=False):
+        """The horizon and each body's extents from a preview run, and the run itself, kept to be played."""
         copy = run["scene"]
+        self.preview_record = Recording(copy, getattr(self, "_edits", 0) if edits is None else edits)
+        if quiet:
+            return
+        self.horizon = run["time"]["value"]
         if copy.axes > 1:
             for body in copy.objects():
                 trace = copy.trace(body.id)
