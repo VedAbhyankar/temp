@@ -77,7 +77,7 @@ h4 { font-size: 1.04rem; margin: 1.8rem 0 0.5rem; font-weight: 650; color: var(-
 p { margin: 0 0 1rem; hyphens: auto; }
 a { color: var(--range); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
 strong { font-weight: 650; }
-code, kbd, samp { font-family: var(--font-mono); font-size: 0.84em; }
+code, kbd, samp { font-family: var(--font-mono); font-size: 0.84em; hyphens: manual; }
 p code, li code, td code { background: var(--code-bg); padding: 0.06em 0.3em; border-radius: 3px; overflow-wrap: anywhere; }
 sub, sup { line-height: 0; }
 ul, ol { padding-left: 1.4rem; margin: 0 0 1rem; }
@@ -162,6 +162,7 @@ svg.guide-figure, .panel svg, .applet svg { display: block; width: 100%; height:
 .range-dot { fill: var(--range); stroke: var(--paper); stroke-width: 1.5; }
 .truth-dot { fill: var(--truth); stroke: var(--paper); stroke-width: 1.5; }
 svg text { fill: var(--ink-2); font-family: var(--font-mono); font-size: 11px; }
+svg.book-figure text { paint-order: stroke fill; stroke: var(--paper); stroke-width: 3px; stroke-linejoin: round; } /* a halo: a label over a line or a grid stays legible */
 svg text.label-strong { fill: var(--ink); font-weight: 600; }
 svg text.serif { font-family: var(--font-body); font-size: 13px; }
 svg text[style*="#b06d00" i] { fill: var(--refuse) !important; } /* the series amber is 4.2:1 on white; as text it is the refusal ink, 5.9:1 */

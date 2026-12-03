@@ -432,7 +432,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="why">
   <h2><span class="sec">§1</span>Why the engine sums its own sines</h2>
   <p>Python's <code>math.sin</code> calls the platform's C library, and the C standard leaves the accuracy of its mathematical functions to the implementation, which "may state that the accuracy is unknown". A sine that is off by an unknown amount cannot sit in a range that promises to hold the exact value <a class="aid" href="correctness.html#assumption-A0.8">A0.8</a>. So Tier 1 works out sin and cos itself, in the engine's own interval arithmetic, every rounding counted <a class="aid" href="correctness.html#assumption-A1.8">A1.8</a>.</p>
-  <p>An angle is a plain number, in radians; degrees are converted by π/180 <a class="aid" href="correctness.html#assumption-A1.9">A1.9</a>. π itself is <code>math.pi</code>, the binary64 number nearest π, given half an ulp of range, which holds π:</p>
+  <p>An angle is a plain number, in radians; degrees are converted by π/180 <a class="aid" href="correctness.html#assumption-A1.9">A1.9</a>. π itself is <code>math.pi</code>, the binary64 number nearest π, given one ulp of range, 4.4 × 10⁻¹⁶, which holds π:</p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.quantity import *</span>
 <span class="in">&gt;&gt;&gt; from mathematics.angles import sin, cos, degrees, PI</span>
 <span class="in">&gt;&gt;&gt; PI</span>
@@ -444,7 +444,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="out">Quantity(0.49999999999999994, 1, radius=6.106226635438361e-16)</span>
 <span class="in">&gt;&gt;&gt; agrees(sin(thirty), Quantity(0.5))</span>
 <span class="out">True</span></code></pre></div></div>
-  <p class="note">A plain number prints its dimension as <code>1</code>. The nominal sine of 30° is 0.49999999999999994, one binary64 step below ½; its range, ± 2.1 × 10⁻¹⁶, reaches ½ and holds it.</p>
+  <p class="note">A plain number prints its dimension as <code>1</code>. The nominal sine of 30° is 0.49999999999999994, one binary64 step below ½; its range, ± 6.1 × 10⁻¹⁶, reaches ½ and holds it.</p>
 </section>
 
 <section id="series">
@@ -454,27 +454,26 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <p class="formula">cos <var>x</var> = 1 − <var>x</var>²/2! + <var>x</var>⁴/4! − <var>x</var>⁶/6! + …</p>
   <p>No power and no factorial needs computing. The term in <var>x</var><sup><var>n</var>+2</sup> is the term in <var>x</var><sup><var>n</var></sup> times one small factor, with the sign turned over:</p>
   <p class="formula"><var>x</var><sup><var>n</var>+2</sup>/(<var>n</var> + 2)! = <var>x</var><sup><var>n</var></sup>/<var>n</var>! × <var>x</var>² / ((<var>n</var> + 1)(<var>n</var> + 2))</p>
-  <p>So each new term costs two products and a division, each one a <code>Quantity</code> operation whose rounding is counted:</p>
-  <figure class="code"><figcaption><span class="code-name">_series</span><span class="code-where">mathematics/angles.py · lines 95–113</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/angles.py" data-first="95" data-last="113"><span class="ln" data-n="95"><span class="t-k">def</span> <span class="t-f">_series</span>(angle, first_power):</span>
-<span class="ln" data-n="96">    <span class="t-d">"""sin (first_power 1) or cos (first_power 0) by its Taylor series about 0 (A1.8).</span></span>
-<span class="ln" data-n="97"></span>
-<span class="ln" data-n="98"><span class="t-d">    The range is widened by the first term left out and by the angle's own radius.</span></span>
-<span class="ln" data-n="99"><span class="t-d">    """</span></span>
-<span class="ln" data-n="100">    require(angle, DIMENSIONLESS, <span class="t-s">"an angle"</span>)</span>
-<span class="ln" data-n="101">    <span class="t-k">if</span> <span class="t-b">abs</span>(angle.value) + angle.radius &gt; LARGEST_ANGLE:  <span class="t-c"># A1.9</span></span>
-<span class="ln" data-n="102">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"angle {angle} is beyond ±{LARGEST_ANGLE} rad: reduce it first"</span>)</span>
-<span class="ln" data-n="103">    x = Quantity(angle.value)</span>
-<span class="ln" data-n="104">    term = x <span class="t-k">if</span> first_power == <span class="t-n">1</span> <span class="t-k">else</span> Quantity(<span class="t-n">1.0</span>)</span>
-<span class="ln" data-n="105">    total, power = term, first_power</span>
-<span class="ln" data-n="106">    <span class="t-k">while</span> <span class="t-k">True</span>:</span>
-<span class="ln" data-n="107">        term = -term * x * x / <span class="t-b">float</span>((power + <span class="t-n">1</span>) * (power + <span class="t-n">2</span>))</span>
-<span class="ln" data-n="108">        power += <span class="t-n">2</span></span>
-<span class="ln" data-n="109">        <span class="t-k">if</span> <span class="t-b">abs</span>(term).upper &lt; NEGLIGIBLE_TERM:</span>
-<span class="ln" data-n="110">            <span class="t-k">break</span></span>
-<span class="ln" data-n="111">        total = total + term</span>
-<span class="ln" data-n="112">    <span class="t-c"># term is now the first one left out: its size bounds everything left out.</span></span>
-<span class="ln" data-n="113">    <span class="t-k">return</span> total.widened_by(<span class="t-b">abs</span>(term) + Quantity(angle.radius))</span></code></pre></div></figure>
-  <p>The loop starts from <code>Quantity(angle.value)</code>, the angle's nominal value with no range: the series is summed at one exact number, and the angle's own range is added at the end (§4). The loop ends when the next term is below 10⁻²⁰; that term is left out, and its size widens the sum (§3).</p>
+  <p>So each new term costs two products and a division. <code>_series</code> takes the sum and the first term left out from <code>_summed</code>, and widens the sum by them:</p>
+  <figure class="code"><figcaption><span class="code-name">_series</span><span class="code-where">mathematics/angles.py · lines 115–132</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/angles.py" data-first="115" data-last="132"><span class="ln" data-n="115"><span class="t-k">def</span> <span class="t-f">_series</span>(angle, first_power):</span>
+<span class="ln" data-n="116">    <span class="t-d">"""sin (first_power 1) or cos (first_power 0) by its Taylor series about 0 (A1.8).</span></span>
+<span class="ln" data-n="117"></span>
+<span class="ln" data-n="118"><span class="t-d">    The range is widened by the first term left out and by the angle's own radius.</span></span>
+<span class="ln" data-n="119"><span class="t-d">    """</span></span>
+<span class="ln" data-n="120">    require(angle, DIMENSIONLESS, <span class="t-s">"an angle"</span>)</span>
+<span class="ln" data-n="121">    <span class="t-k">if</span> <span class="t-b">abs</span>(angle.value) + angle.radius &gt; LARGEST_ANGLE:  <span class="t-c"># A1.9</span></span>
+<span class="ln" data-n="122">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"angle {angle} is beyond ±{LARGEST_ANGLE} rad: reduce it first"</span>)</span>
+<span class="ln" data-n="123">    key = (angle.value, angle.radius, first_power, _OUTWARD[<span class="t-n">0</span>])</span>
+<span class="ln" data-n="124">    found = _SERIES.get(key)</span>
+<span class="ln" data-n="125">    <span class="t-k">if</span> found <span class="t-k">is</span> <span class="t-k">None</span>:</span>
+<span class="ln" data-n="126">        total, term = _sum_of(angle.value, first_power)</span>
+<span class="ln" data-n="127">        <span class="t-c"># term is now the first one left out: its size bounds everything left out.</span></span>
+<span class="ln" data-n="128">        found = total.widened_by(<span class="t-b">abs</span>(term) + Quantity(angle.radius))</span>
+<span class="ln" data-n="129">        <span class="t-k">if</span> <span class="t-b">len</span>(_SERIES) &gt;= _SERIES_LIMIT:</span>
+<span class="ln" data-n="130">            _SERIES.clear()</span>
+<span class="ln" data-n="131">        _SERIES[key] = found</span>
+<span class="ln" data-n="132">    <span class="t-k">return</span> found</span></code></pre></div></figure>
+  <p><code>_summed</code> runs the loop <code>term = -term * X * X / float((power + 1) * (power + 2)); total = total + term</code> over <code>X = Quantity(angle.value)</code>, the angle's nominal value with no range. It writes each <code>Quantity</code> operation out on the two ends of its range, with the same outward rounding, so every end it keeps is the one the <code>Quantity</code> arithmetic gives, bit for bit, and every rounding is counted. The series is summed at one exact number, and the angle's own range is added at the end (§4). The loop ends when the next term is below 10⁻²⁰; that term is left out, and its size widens the sum (§3).</p>
 </section>
 
 <section id="remainder">
@@ -492,7 +491,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <h2><span class="sec">§4</span>The angle's own range</h2>
   <p>An angle may carry a range, [<var>a</var> − <var>r</var>, <var>a</var> + <var>r</var>]: 30° carries π's. The sine must hold the sine of every angle in it. The mean value theorem gives that bound in one line: for any two angles <var>a</var> and <var>b</var> there is a ξ between them with</p>
   <p class="formula">sin <var>b</var> − sin <var>a</var> = cos ξ · (<var>b</var> − <var>a</var>),&emsp;&emsp;so&emsp;&emsp;|sin <var>b</var> − sin <var>a</var>| ≤ |<var>b</var> − <var>a</var>| ≤ <var>r</var></p>
-  <p>and the same for the cosine. A sine never changes faster than its angle, so widening the sum by the angle's radius, <code>Quantity(angle.radius)</code> in the last line of <code>_series</code>, is enough.</p>
+  <p>and the same for the cosine. A cosine never changes faster than its angle, so widening the sum by the angle's radius, <code>Quantity(angle.radius)</code> in <code>_series</code>, is enough. The sine does better. On an interval that holds no peak or trough of the sine, the sine is monotone, so its exact range runs between the sines of the interval's two ends; <code>sin</code> encloses each end's sine by the series, takes ±1 where a peak or trough may lie inside, and keeps the intersection with the radius rule.</p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; sin(Quantity(0.5, DIMENSIONLESS, 0.01))</span>
 <span class="out">Quantity(0.479425538604203, 1, radius=0.008799650433045314)</span>
 <span class="in">&gt;&gt;&gt; s, c = sin(Quantity(1.0)), cos(Quantity(1.0))</span>
@@ -500,7 +499,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="out">Quantity(0.9999999999999999, 1, radius=2.1094237467877974e-15)</span>
 <span class="in">&gt;&gt;&gt; agrees(s * s + c * c, Quantity(1.0))</span>
 <span class="out">True</span></code></pre></div></div>
-  <p class="note">An angle of 0.5 ± 0.01 rad gives a sine of 0.479426 ± 0.01: the angle's radius, passed on whole. The sine and cosine of 1 rad, each with its range, give sin² + cos² a range that holds 1.</p>
+  <p class="note">An angle of 0.5 ± 0.01 rad gives a sine of 0.479426 ± 0.0088, the span from sin 0.49 to sin 0.51: about cos 0.5 × 0.01 = 0.0088, narrower than the angle's radius passed on whole. The sine and cosine of 1 rad, each with its range, give sin² + cos² a range that holds 1.</p>
 </section>
 
 <section id="large">

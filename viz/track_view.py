@@ -26,6 +26,14 @@ NUDGE = 3  # pixels a press moves before it is a drag
 HINT = "Drag a body along the line to move it; right-click to add a body, or to stop or remove one"
 
 
+def _shown(part, digits):
+    """A reading's midpoint to `digits` figures, or 0 where its range holds zero: a car stopped by
+    a watch reads v = 0 m/s, where its midpoint is a rounding residue such as -9.1e-13."""
+    if part.get("radius", 0.0) >= abs(part["value"]):
+        return "0"
+    return number(part["value"], digits)
+
+
 class TrackView(QWidget):
     object_clicked = Signal(str)
     edit_dragged = Signal(str, str, str, object)  # id, "position", "", {0: text}
@@ -210,8 +218,8 @@ class TrackView(QWidget):
             wide = metrics.horizontalAdvance(text)
             left, base = across - wide / 2, along - BODY - 5
         else:
-            v = body["v"]["value"]
-            text = f"{body['name']}  x = {number(body['x']['value'], 5)} m  v = {number(v, 4)} m/s"
+            x, v = _shown(body["x"], 5), _shown(body["v"], 4)
+            text = f"{body['name']}  x = {x} m  v = {v} m/s"
             wide = metrics.horizontalAdvance(text)
             if self.vertical:
                 left = across + BODY + 8

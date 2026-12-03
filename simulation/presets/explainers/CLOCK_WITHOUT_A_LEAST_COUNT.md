@@ -16,7 +16,7 @@ At t = 1 h, the lag reads 0 s and the gate sits on the Scud; PATRIOT_CLOCK's cut
 
 At t = 20 h, the lag is 0 s; the cut's 68.7 ms and 115.1 m.
 
-At t = 100 h, the lag is 0 s and the gate within 0.1 mm of the Scud, the rounding of positions 6 × 10⁸ m long; the cut's 0.343 s and 575.5 m.
+At t = 100 h, the lag is 0 s and the gate within 0.1 mm of the Scud, the rounding of two positions 6.035 × 10⁸ m from the start; the cut's 0.343 s and 575.5 m.
 
 ### What it shows
 

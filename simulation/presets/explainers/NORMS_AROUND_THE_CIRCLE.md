@@ -18,7 +18,7 @@ At t = 1 s, the bodies stand on one circle of radius 10 m: (10, 0), (9.66, 2.59)
 
 ### What it shows
 
-Plotted against heading, Euclid's speed is a circle; the taxicab speed would be a diamond, the max speed a square: each is the unit circle of its norm, scaled by 10. Euclid's norm is the one the dot product gives, so the kinetic energy ½m v · v of a body that turns at steady speed is kept only under it (Tier 2).
+The tips of the seven velocities lie on a circle of radius 10 m/s: the velocities Euclid's norm reads as 10 m/s. The velocities the taxicab norm reads as 10 m/s lie on a diamond with its corners on the axes, and those the max norm reads as 10 m/s on a square: each set is the unit circle of its norm, scaled by 10. Euclid's norm is the one the dot product gives, so the kinetic energy ½m v · v of a body that turns at steady speed is kept only under it (Tier 2).
 
 ### Try
 

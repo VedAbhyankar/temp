@@ -16,5 +16,5 @@ path Ball
   v polar(20 m/s, 45 deg)
   a (0.0 m/s^2, -surface_pull(earth))
 
-stop at 2.886 s
+stop at 2.880 s
 

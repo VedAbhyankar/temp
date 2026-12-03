@@ -28,7 +28,7 @@ Set the Moon at 60½ semidiameters, Newton's correction of Tycho (`newton_distan
 
 ### The measurement
 
-Against the modern circle of MOON_CENTRIPETAL, 2.7233 ± 0.0011 mm/s² from the NASA fact sheet's distance and period, Newton's 2.7086 mm/s² is 0.54 % low, and his corrected 60½ semidiameters 0.29 % high. Newton lists five distances, from Tycho's 56½ to 60⅖ semidiameters, and gives none an uncertainty, so the comparison has no σ and its verdict is undecided; the spread of his own list, 7 %, is thirteen times the 0.54 % difference.
+Against the modern circle of MOON_CENTRIPETAL, 2.7233 ± 0.0004 mm/s² from the NASA fact sheet's distance and period, Newton's 2.7086 mm/s² is 0.54 % low, and his corrected 60½ semidiameters 0.29 % high. Newton lists five distances, from Tycho's 56½ to 60⅖ semidiameters, and gives none an uncertainty, so the comparison has no σ and its verdict is undecided; the spread of his own list, 7 %, is thirteen times the 0.54 % difference.
 
 ### Where the model stops
 
