@@ -285,14 +285,22 @@ class PathOverlay:
         # place clear of the chips and names already drawn, inside the view and clear of the axes' numbers
         first = max(0.5, min(0.75, (LONGEST + 90.0) / span)) if span > 0.0 else 0.5
         places = []
-        for along in (first, 0.85, 0.5, 0.35):
+        for along in (first, 0.85, 0.5, 0.35, 1.0, 1.3):  # then at the centre and past it, off the N arrow's chip
             on = QPointF(body.x() + along * (centre.x() - body.x()), body.y() + along * (centre.y() - body.y()))
             for drop in (metrics.ascent() + 4.0, -metrics.descent() - 4.0):
                 x = max(LEFT_BAND + 4.0, min(on.x() + 4.0, device.width() - wide - 4.0))
                 y = max(metrics.ascent() + 4.0, min(on.y() + drop, device.height() - BOTTOM_BAND - 6.0))
                 places.append(QRectF(x, y - metrics.ascent(), wide, high))
-        clear = [p for p in places if not any(p.adjusted(-2, -1, 2, 1).intersects(t) for t in (taken or ()))]
-        place = (clear or places)[0]
+        for over in (1.0, -1.0):  # under the osculating circle, then over it: clear of a small circle's crowded inside
+            y = centre.y() + over * (pixels + 4.0) + (0.0 if over > 0.0 else -high)
+            x = max(LEFT_BAND + 4.0, min(centre.x() - wide / 2.0, device.width() - wide - 4.0))
+            places.append(QRectF(x, max(2.0, min(y, device.height() - BOTTOM_BAND - 6.0 - high)), wide, high))
+
+        def covered(rect):  # the area of the names and labels it would lie on
+            return sum(max(0.0, (c := rect.adjusted(-2, -1, 2, 1).intersected(t)).width()) * max(0.0, c.height())
+                       for t in (taken or ()))
+
+        place = min(places, key=covered)  # the first clear place, else the least covered
         if taken is not None:
             taken.append(place)
         cased_text(painter, QPointF(place.left(), place.top() + metrics.ascent()), text, ink)

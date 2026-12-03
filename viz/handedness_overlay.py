@@ -15,9 +15,10 @@ its switch in the Show menu.
 
 import math
 
-from PySide6.QtCore import QPointF, Qt
+from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QBrush, QColor, QPen
 
+from viz.body_drawing import cased_text
 from viz.path_overlay import arrow
 from viz.projection import PlaneProjection
 from viz.solid_view import AXIS_COLOURS
@@ -75,15 +76,39 @@ class HandednessOverlay:
             direction = self._direction(start, at(unit))
             if direction is not None:
                 arrow(painter, start, direction, AXIS_LENGTH, colour, Qt.PenStyle.SolidLine,
-                      "xyz"[axis])  # fmt: skip
+                      "xyz"[axis], getattr(view, "_names", None))  # fmt: skip
         word = "right" if right else "left"
         triple = reading["triple"]["value"]
-        painter.setPen(QPen(view.palette().text().color(), 1.0))
-        painter.drawText(QPointF(start.x() + 10.0, start.y() + 16.0),
-                         f"{word}-handed: x · (y × z) = {triple:+.0f}")  # fmt: skip
-        self._cross_products(painter, reading, at, planar, right)
+        self._cross_products(painter, view, reading, at, planar, right)
+        self._place(painter, view, start, f"{word}-handed: x · (y × z) = {triple:+.0f}",
+                    view.palette().text().color())  # fmt: skip
 
-    def _cross_products(self, painter, reading, at, planar, right):
+    @staticmethod
+    def _place(painter, view, anchor, text, colour):
+        """A label near `anchor`, at the first of a ring of places around it clear of the view's names and labels
+        (else the least covered), inside the view; it joins them, so a name drawn later keeps off it."""
+        metrics, device = painter.fontMetrics(), painter.device()
+        wide, high = metrics.horizontalAdvance(text) + 4.0, metrics.height()
+        taken = getattr(view, "_names", None)
+        places = []
+        for row in (0, 1, -1, 2, -2, 3, -3):
+            for dx in (SYMBOL + 4.0, -wide - SYMBOL - 4.0):
+                top = anchor.y() + 6.0 + row * (high + 2.0) if row >= 0 else anchor.y() - 6.0 - high + (row + 1) * (high + 2.0)
+                place = QRectF(anchor.x() + dx, top, wide, high)
+                place.moveLeft(max(4.0, min(place.left(), device.width() - wide - 4.0)))
+                place.moveTop(max(2.0, min(place.top(), device.height() - high - 22.0)))
+                places.append(place)
+
+        def covered(rect):
+            return sum(max(0.0, (c := rect.adjusted(-2, -1, 2, 1).intersected(t)).width()) * max(0.0, c.height())
+                       for t in (taken or ()))
+
+        place = min(places, key=covered)
+        if taken is not None:
+            taken.append(place)
+        cased_text(painter, QPointF(place.left() + 2.0, place.top() + metrics.ascent()), text, QColor(colour))
+
+    def _cross_products(self, painter, view, reading, at, planar, right):
         """Each cross product: an arrow to the one scale of the view, or a dot or cross along z.
         In a plane a left-handed frame's z points away from the reader, so a positive z component
         is drawn as a cross there and a negative one as a dot."""
@@ -94,15 +119,15 @@ class HandednessOverlay:
             point = point + [0.0] * (3 - len(point))  # a plane's point lies at z = 0
             where = at(point)
             magnitude = row["vector"]["magnitude"]["value"]
-            unit = row["vector"]["unit"]
+            unit = row["vector"]["unit"].replace("^2", "²").replace("^3", "³")  # m²/s, as the text writes it
+            unit = "rad/s" if unit == "1/s" and row["symbol"] == "ω" else unit  # an angular rate in radians per second
             if planar:
                 z = parts[2]
                 if z != 0.0:  # a flat cross product lies along z: its sign is the symbol
                     toward = (z > 0.0) == right  # +z is toward the reader in a right frame
                     self._symbol(painter, where, toward=toward, colour=CROSS_COLOUR)
                 label = f"{row['name']}: {row['symbol']} = {z:+.4g} {unit}"
-                step = 14.0 * (index + 1)  # each label below the last, where they share a point
-                self._label(painter, QPointF(where.x() + SYMBOL + 3, where.y() + step), label)
+                self._place(painter, view, where, label, CROSS_COLOUR)  # clear of the names, and of each other
                 continue
             length = LONGEST * magnitude / largest if largest > 0.0 else 0.0
             tip = [p + v for p, v in zip(point, parts)]  # the vector from its point, as a step
@@ -111,14 +136,10 @@ class HandednessOverlay:
             if direction is None:
                 continue
             if length >= SHORTEST:
-                arrow(painter, where, direction, length, CROSS_COLOUR, Qt.PenStyle.SolidLine, label)
+                arrow(painter, where, direction, length, CROSS_COLOUR, Qt.PenStyle.SolidLine, label,
+                      getattr(view, "_names", None))  # fmt: skip
             else:  # a short arrow is too small to see: its label alone
-                self._label(painter, QPointF(where.x() + 4.0, where.y() - 4.0), label)
-
-    @staticmethod
-    def _label(painter, at, text):
-        painter.setPen(QPen(QColor(CROSS_COLOUR), 1.0))
-        painter.drawText(at, text)
+                self._place(painter, view, where, label, CROSS_COLOUR)
 
     @staticmethod
     def _direction(start, end):

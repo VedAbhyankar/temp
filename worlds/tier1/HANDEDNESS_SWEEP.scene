@@ -1,10 +1,9 @@
 language 1
 scene "Valves on wheels turning both ways"
-  description "Four valves on 0.5 m wheels turning at +2, -2, +4 and -4 rad/s: the speeds are 1 and 2 m/s, the accelerations 2 and 8 m/s^2 toward the hub, and a quarter turn at 2 rad/s puts the +2 and -2 valves at +y and -y with the same x velocity."
+  description "Four valves on 0.5 m wheels turning at +2, −2, +4 and −4 rad/s: the speeds are 1 and 2 m/s, the accelerations 2 and 8 m/s² toward the hub, and a quarter turn at 2 rad/s puts the +2 and −2 valves at +y and -y with the same x velocity."
   follow "Valve, 2 rad/s"
   view solid
   show position, velocity, handedness
-  strobe 0.25 s
   no_evidence "a method case of vector algebra on the scenario's own numbers: no measured motion is modelled"
 axes 3
 tier 1

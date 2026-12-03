@@ -1,10 +1,9 @@
 language 1
 scene "The cycloid's radius of curvature"
-  description "The arch of a cycloid of radius 1 m: its radius of curvature is 4 sin(theta / 2) m, zero at the cusp, 2.8287 m at pi / 2, and 4 m at the top, where the centre of curvature is 2 m below the arch."
+  description "The arch of a cycloid of radius 1 m: its radius of curvature is 4 sin(θ/2) m, zero at the cusp, 2.828 m at θ = π/2, and 4 m at the top, where the centre of curvature is 2 m below the arch."
   follow "Rim"
   view plane
   show position, velocity, acceleration
-  strobe 0.25 s
   no_evidence "a method case of geometry on the scenario's own numbers: no measured motion is modelled"
 axes 2
 tier 1

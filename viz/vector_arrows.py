@@ -16,7 +16,7 @@ from PySide6.QtGui import QBrush, QColor, QLinearGradient, QPen
 from viz import theme
 from viz.body_drawing import CHIP_PAD, chip
 from viz.field_overlay import LOG_SPAN, ColourScale, arrow_polygon
-from viz.formatting import figure_text, number, value_with_range, values_of
+from viz.formatting import figure_text, number, unit_symbol, value_with_range, values_of
 from viz.plane_axes import LEFT_BAND
 
 ARROW = 64  # pixels: the length of an arrow for the reference speed or acceleration
@@ -224,7 +224,8 @@ class VectorArrows:
                 painter.drawLine(end, tip)
             self._draw_arrow(painter, tail, offset, colour, 1.6, style=SOLID, head=7.0)
             if named and math.hypot(*offset) >= LABEL_FROM:
-                name = f"{SYMBOLS[kind]}_{AXIS_SYMBOLS[axis]} = {value_with_range(part, 5)}"
+                unit = unit_symbol(figure["unit"]).replace("^2", "²")  # v_y = −31.346 m/s: a reading has its unit
+                name = f"{SYMBOLS[kind]}_{AXIS_SYMBOLS[axis]} = {value_with_range(part, 5)} {unit}"
                 self._draw_tip_label(painter, tail, offset, name, colour)
 
     def _draw_places(self, painter, projection, body):
