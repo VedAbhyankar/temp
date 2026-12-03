@@ -8,6 +8,8 @@ VIEWS = ("vertical", "horizontal", "plane", "solid", "systems")  # a line; 2 axe
 SHOWS = (
     "position",
     "displacement",
+    "gap",
+    "relative velocity",
     "velocity",
     "acceleration",
     "forces",
@@ -37,7 +39,8 @@ class Preset:
     stacked, whether a plane is drawn in three axes at first, x, y and time up, the stack of
     its places through time that shows a change of frame as a shear or a twist;
     strobe, the time between strobe marks, or None; shows, the vectors the views draw (any of
-    SHOWS: the place r from the origin, the displacement from the start, the velocity, the
+    SHOWS: the place r from the origin, the displacement from the start, the gap from the first body to the second and their relative
+    velocity, the velocity, the
     acceleration, the forces, each arrow's components along the axes, and the x-t and y-t
     graphs beside the path, the orbit's eccentricity vector and angular momentum about the
     body of greatest G M), the frame's axes and the cross products it reads (A1.27), or () to

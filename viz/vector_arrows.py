@@ -16,7 +16,7 @@ from PySide6.QtGui import QBrush, QColor, QLinearGradient, QPen
 from viz import theme
 from viz.body_drawing import CHIP_PAD, chip
 from viz.field_overlay import LOG_SPAN, ColourScale, arrow_polygon
-from viz.formatting import figure_text, number, value_with_range, values_of
+from viz.formatting import figure_text, number, unit_symbol, value_with_range, values_of
 from viz.plane_axes import LEFT_BAND
 
 ARROW = 64  # pixels: the length of an arrow for the reference speed or acceleration
@@ -40,14 +40,19 @@ KINDS = {  # kind: (colour, pen style, width, what the legend calls it)
     # displacement from a chosen start (it needs none); each told apart by hue and pen.
     "position": ("#8a5a2b", DASH_DOT_DOT, 2.0, "position r, from the origin"),
     "displacement": ("#c2338f", SOLID, 2.0, "displacement from the start"),
+    # Two bodies' difference: the gap B - A, a length from A to B at the view's scale, and the
+    # relative velocity v_B - v_A, drawn from B at the velocity scale.
+    "gap": ("#0f8b8d", DASH_DOT, 2.4, "gap B - A, from A to B"),
+    "relative velocity": ("#b3541e", SOLID, 2.4, "relative velocity v_B - v_A, from B"),
     # The orbit's eccentricity vector, drawn as e p from the primary (p = h.h / mu, a length),
     # in the position's hue with a dotted pen, so the two lengths in brown are told apart.
     "eccentricity": ("#8a5a2b", DOT, 2.4, "eccentricity vector e, drawn as e p from the primary"),
 }
-PLACE_KINDS = ("position", "displacement", "eccentricity")
+PLACE_KINDS = ("position", "displacement", "gap", "eccentricity")
 AXIS_SYMBOLS = ("x", "y", "z")
 SYMBOLS = {"velocity": "v", "acceleration": "a", "force": "F", "weight": "W", "pull": "F",
-           "net": "F_net", "frame": "F", "position": "r", "displacement": "Δr",
+           "net": "F_net", "frame": "F", "position": "r", "displacement": "Δr", "gap": "B - A",
+           "relative velocity": "v_B - v_A",
            "eccentricity": "e"}  # fmt: skip
 NET_ALPHA = 60  # the net force's band of ink, faint, so the forces it sums read over it
 # drawn in this order: the net force beneath
@@ -56,6 +61,7 @@ FORCE_KINDS = set(FORCE_ORDER)
 QUANTITIES = {
     "velocity": "velocity",
     "acceleration": "acceleration",
+    "relative velocity": "velocity",
     **dict.fromkeys(FORCE_ORDER, "force"),
 }
 UNITS = {"velocity": "m/s", "acceleration": "m/s²", "force": "N"}
@@ -63,7 +69,8 @@ EQUAL = 46  # pixels: every arrow's length when the arrows are drawn of one leng
 SHORTEST = 3.0  # pixels: an arrow to scale shorter than this cannot be seen
 RANGE_SHOWN = 1.0  # pixels: a vector's range is boxed at its tip once it spans this much
 HOVER_NAMES = {"velocity": "velocity v", "acceleration": "acceleration a", "weight": "weight m g",
-               "net": "net force", "position": "position r", "displacement": "displacement Δr",
+               "net": "net force", "position": "position r", "displacement": "displacement Δr", "gap": "gap B - A",
+               "relative velocity": "relative velocity v_B - v_A",
                "eccentricity": "eccentricity vector e"}  # fmt: skip
 COMPONENT_ALPHA = 170  # the components' arrows, a little fainter than the vector they resolve
 LABEL_FROM = 16.0  # pixels: a component shorter than this is drawn but not named
@@ -224,7 +231,8 @@ class VectorArrows:
                 painter.drawLine(end, tip)
             self._draw_arrow(painter, tail, offset, colour, 1.6, style=SOLID, head=7.0)
             if named and math.hypot(*offset) >= LABEL_FROM:
-                name = f"{SYMBOLS[kind]}_{AXIS_SYMBOLS[axis]} = {value_with_range(part, 5)}"
+                unit = unit_symbol(figure["unit"]).replace("^2", "²")  # v_y = −31.346 m/s: a reading has its unit
+                name = f"{SYMBOLS[kind]}_{AXIS_SYMBOLS[axis]} = {value_with_range(part, 5)} {unit}"
                 self._draw_tip_label(painter, tail, offset, name, colour)
 
     def _draw_places(self, painter, projection, body):
@@ -264,6 +272,40 @@ class VectorArrows:
                 (tail, tip, f"{body['name']}: {HOVER_NAMES[kind]} {figure_text(figure, 6)}; "
                             f"size {size}")  # fmt: skip
             )
+
+    def _draw_relative(self, painter, projection, body):
+        """The gap B - A as an arrow from A to B at the view's scale, and the relative velocity
+        v_B - v_A from B at the velocity scale, once, with A (the first body)."""
+        found = self.relative
+        if found is None or found["from"] != body["id"] or self.drawn_in is not None:
+            return
+        if self.show_gap:
+            tail = projection.to_screen(*values_of(found["start"]))
+            tail = QPointF(tail[0], tail[1])
+            dx, dy = projection.offset(*values_of(found["gap"]))
+            offset = (dx * projection.scale, dy * projection.scale)
+            colour, width, style = self.kind_pen("gap")
+            self._draw_arrow(painter, tail, offset, colour, width, style=style)
+            a, b = (n.split(",")[0] for n in found["names"])
+            size = number(found["gap"]["magnitude"]["value"], 6)
+            self._draw_tip_label(painter, tail, offset, f"{b} - {a} = {size} m", colour)
+            self._arrows.append(
+                (tail, QPointF(tail.x() + offset[0], tail.y() + offset[1]),
+                 f"gap {b} - {a} {figure_text(found['gap'], 6)}; size {figure_text(found['gap']['magnitude'], 6)}")
+            )  # fmt: skip
+        if self.show_relative_velocity:
+            place = [s + g for s, g in zip(values_of(found["start"]), values_of(found["gap"]))]
+            tail = projection.to_screen(*place)
+            tail = QPointF(tail[0], tail[1])
+            a, b = (n.split(",")[0] for n in found["names"])
+            offset = self._vector_arrow(painter, projection, tail, "relative velocity", "", found["velocity"],
+                                        f"v_{b} - v_{a}")  # fmt: skip
+            if offset is not None:
+                size = number(found["velocity"]["magnitude"]["value"], 6)
+                text = f"v_{b} - v_{a} = {size} m/s"
+                if found["plain"] is not None:  # the law bent: the plain subtraction beside it
+                    text += f" (plain subtraction: {number(found['plain']['magnitude']['value'], 6)} m/s)"
+                self._draw_tip_label(painter, tail, offset, text, KINDS["relative velocity"][0])
 
     def _draw_eccentricity(self, painter, projection, tail, drawn, body, orbit):
         """The eccentricity vector e of the body's orbit, from its primary, drawn as the length
@@ -382,6 +424,7 @@ class VectorArrows:
         dashed, when chosen; and its velocity over them all. The selected body carries
         its rings. Its place and displacement, when chosen, are drawn beneath them all."""
         self._draw_places(painter, projection, body)
+        self._draw_relative(painter, projection, body)
         if self.show_forces:
             self._draw_forces(painter, projection, body, point)
         for shown, key, kind in (
@@ -410,6 +453,10 @@ class VectorArrows:
             kinds.append("position")
         if self.show_displacement and self.displacements and self.drawn_in is None:
             kinds.append("displacement")
+        if self.show_gap and self.relative and self.drawn_in is None:
+            kinds.append("gap")
+        if self.show_relative_velocity and self.relative and self.drawn_in is None:
+            kinds.append("relative velocity")
         if self.show_orbit and self.orbits and self.drawn_in is None:
             kinds.append("eccentricity")
         references = {"velocity": self._speed_reference,

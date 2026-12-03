@@ -685,6 +685,33 @@ def displacement(scene, object_id, since=0.0, shadow=False):
     }
 
 
+def between(scene, shadow=False):
+    """The vector between the first two bodies A and B, for the vector views: the gap B - A and
+    the relative velocity of B seen from A, both as `relative` reads them (the engine's subtraction,
+    or Lorentz's composition where A1.13 is bent), so their ranges are the engine's and their
+    lengths the scene's norm's (A1.26). {"from": A's id, "to": B's id, "names": (A, B),
+    "start": A's place, "gap": B - A, "velocity": B seen from A, "plain": v_B - v_A where the
+    law bends it, else None}, each a figure. None on a line or with fewer than two bodies.
+    shadow: the shadows on the plane of the first two axes (a space of four axes)."""
+    bodies = [o for o in scene.objects() if not o.static]
+    if scene.axes == 1 or len(bodies) < 2:
+        return None
+    first, second = bodies[0], bodies[1]
+    seen = relative(scene, second.id, first.id)
+    here, there = reading_of(scene, first.id), reading_of(scene, second.id)
+    bent = scene.rule("A1.13").value != 0.0
+    if shadow:
+        gap, velocity, plain = _shadow(there.x - here.x), _shadow(there.v - here.v), None
+    else:
+        gap, velocity = seen["position"], seen["velocity"]
+        plain = figure(there.v - here.v, scene.norm) if bent else None
+    return {
+        "from": first.id, "to": second.id, "names": (first.name, second.name),
+        "start": _shadow(here.x) if shadow else figure(here.x, scene.norm),
+        "gap": gap, "velocity": velocity, "plain": plain,
+    }  # fmt: skip
+
+
 def orbit(scene, object_id):
     """A body's orbit about its primary, for the vector views (A5.51): the primary is the body
     of the greatest G M besides it, read as the two bodies alone. {"primary": its id,

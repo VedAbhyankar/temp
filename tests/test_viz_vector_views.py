@@ -106,7 +106,7 @@ def test_a_plane_offers_the_bar_and_a_toggle_for_each_vector(window):
     assert window.vector_bar.isVisible()
     assert window.position_action.isEnabled() and window.displacement_action.isEnabled()
     assert set(window.vector_bar.buttons) == {
-        "position", "displacement", "velocity", "acceleration", "components", "time graphs", "orbit",
+        "position", "displacement", "gap", "relative velocity", "velocity", "acceleration", "components", "time graphs", "orbit",
     }  # fmt: skip
     assert not any("position r" in text for text in hovers(window))
     window.position_action.trigger()  # the Show menu's item, and the button follows it

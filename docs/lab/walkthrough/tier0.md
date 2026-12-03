@@ -81,21 +81,21 @@ Galileo's naturally accelerated motion, the velocity gaining 9.82 m/s each secon
 
 ### Load it
 
-Presets > Tier 0: Car accelerating from rest, or `python3 -m viz --preset CAR_FROM_REST`. The track is drawn across for this preset, titled `x (m) →`; View > Track upright turns it back. The car is at 0 m, at rest, with a = `2 m/s^2`, an exact decimal, so its range is zero. The stop reads `at t = 10 s`: no watch this time.
+Presets in the top bar, Tier 0, Car accelerating from rest, or `python3 -m viz --preset CAR_FROM_REST`. The program sets `view horizontal`, so the line is drawn across, titled `x (m) →`, and the top bar's view switch reads `Line`; View > Track upright turns it back. The car is at 0 m, at rest, with a = `2 m/s^2`, an exact decimal, so its range is zero. The stop is `at t = 10 s`, as the Readings' heading says (`stop: at t = 10 s`): no watch this time.
 
 ### The graphs
 
-Below the track, the tab Motion: x, v, a plots three graphs on one time axis: `x (m)`, `v (m/s)` and `a (m/s²)`. Each body's run is a solid line in its colour inside a faint band, its range; the calculator's curve is dashed, and the legend along the top names the body and `calculator`. With View > Slopes on the graphs (on by default), the selected body gets a tangent at the present moment: on x(t) it is labelled `slope = v`, on v(t) `slope = a`, the derivative read off the graph. Moving the pointer over the graphs writes the record at the nearest step beneath them.
+Panels > Graphs opens the graphs as a tab under the view. Its tab Motion: x, v, a plots three graphs on one time axis: `x (m)`, `v (m/s)` and `a (m/s²)`. Each body's run is a solid line in its colour inside a faint band, its range; the calculator's curve is dashed, and the legend along the top names the body and `calculator`. With View > Slopes on the graphs (on by default), the selected body gets a tangent at the present moment: on x(t) it is labelled `slope = v`, on v(t) `slope = a`, the derivative read off the graph. Moving the pointer over the graphs writes the record at the nearest step beneath them.
 
 #### One step
 
-By hand, x = 0 + 0 × 0.001 = 0 m and v = 0.002 m/s; the true car is at ½ × 2 × 0.001² = 10⁻⁶ m. The sandbox: x `0 ± 1e-6 m`, calculator `1e-6 ± 3e-22 m`, v `0.002 ± 2.2e-19 m/s`.
+Press Step. By hand, x = 0 + 0 × 0.001 = 0 m and v = 0.002 m/s; the true car is at ½ × 2 × 0.001² = 10⁻⁶ m. The Readings (Panels > Readings, with `± ranges` on): x `|x| ≤ 1.1e-6 m`, a range about zero that reaches the true 10⁻⁶ m, v `0.002 ± 4.4e-19 m/s`, and the calculator's x `1e-6 ± 6.4e-22 m`.
 
-At t = 1 s, by hand, ½ × 2 × 1² = 1 m at 2 m/s; Euler's lag is ½ × 2 × 1 × 0.001 = 0.001 m. The sandbox: x `0.999 ± 0.001 m`, v `2 ± 2.4e-15 m/s`, calculator `1 ± 2.6e-16 m`. The track label reads `Car  x = 0.999 m  v = 2 m/s`.
+At t = 1 s, by hand, ½ × 2 × 1² = 1 m at 2 m/s; Euler's lag is ½ × 2 × 1 × 0.001 = 0.001 m. The Readings: x `0.999 ± 0.0011 m`, v `2 ± 1.5e-13 m/s`, calculator `1 ± 1.2e-15 m`. The radius is the lag, 0.001 m, with the rounding of a thousand steps, written outward to two digits.
 
-At t = 5 s, by hand, 25 m at 10 m/s, lag 0.005 m. The sandbox: `24.995 ± 0.005 m` and `10 ± 1.3e-12 m/s`. The tangent on x(t) has the slope of the v(t) line's value at 5 s, 10 m/s, and the tangent on v(t) the slope 2 m/s², the a(t) line's height.
+At t = 5 s, by hand, 25 m at 10 m/s, lag 0.005 m. The Readings: `24.995 ± 0.0051 m` and `10 ± 2.3e-12 m/s`. The tangent on x(t) has the slope of the v(t) line's value at 5 s, 10 m/s, and the tangent on v(t) the slope 2 m/s², the a(t) line's height.
 
-At t = 10 s, press Run to stop: `Stopped at t = 10 s; the clock reads 10 ± 1.3e-15 s.` By hand, ½ × 2 × 10² = 100 m at 20 m/s, and Euler's lag ½ × 2 × 10 × 0.001 = 0.01 m. The sandbox: x `99.99 ± 0.01 m`, v `20 ± 5.6e-12 m/s`, calculator `100 ± 2.6e-14 m`. The calculator's 100 m lies exactly at the upper edge of the range. Hover over the graphs at 5 s: `Car at t = 5 s: x = 24.995 m, v = 10 m/s, a = 2 m/s²`.
+At t = 10 s, choose Run > Run to stop (Ctrl+R): `Stopped at t = 10 s; the clock reads 10 ± 3.6e-15 s.` By hand, ½ × 2 × 10² = 100 m at 20 m/s, and Euler's lag ½ × 2 × 10 × 0.001 = 0.01 m. The Readings: x `99.99 ± 0.011 m`, v `20 ± 9.4e-12 m/s`, calculator `100 ± 8.6e-14 m`; the label on the view reads `Car  x = 99.99 ± 0.011 m  v = 20 m/s`. The calculator's 100 m lies at the upper edge of the range. Hover over the graphs at 5 s: `Car at t = 5 s: x = 24.995 m, v = 10 m/s, a = 2 m/s²`.
 
 ### What it shows
 
@@ -105,21 +105,21 @@ The three graphs are one motion read three ways: a(t) level at 2 m/s², v(t) a s
 
 ### Load it
 
-Presets > Tier 0: Euler's error, step by step, or `python3 -m viz --preset EULER_ERROR_GROWS`. The car of the last section, stepped every 0.1 s, a step chosen large so that the error shows. A watch asks when it reaches 25 m (`Car reaches x = 25 m`), and the stop is `at t = 10 s`.
+Presets, Tier 0, Euler's error, step by step, or `python3 -m viz --preset EULER_ERROR_GROWS`. The car of the last section, stepped every 0.1 s, a step chosen large so that the error shows; the Readings' heading reads `step = 0.1 ± 1.4e-17 s    stop: at t = 10 s`. A watch asks when it reaches 25 m (`Car reaches x = 25 m`).
 
 ### The Error tab
 
-Choose the tab Error: simulated less calculated under the track. It draws the selected body's simulated position less the calculator's at every step, as a line inside the band of the range the step declared, with the calculator as a dashed line at zero; below it, the same for the velocity. The top plot is titled `Car: x simulated less calculated (m), with the range the step declared`, and a line beneath the title gives the value now.
+Open Panels > Graphs and choose its tab Error. It draws the selected body's simulated position less the calculator's at every step, as a line inside the band of the range the step declared, with the calculator as a dashed line at zero; below it, the same for the velocity. The top plot is titled `Car: x simulated less calculated (m), with the range the step declared`, and a line beneath the title gives the value now.
 
-At t = 0.1 s, one step, by hand, Euler leaves the car at 0 m; the true car is at ½ × 2 × 0.1² = 0.01 m. The sandbox: x `0 ± 0.01 m`, calculator `0.01 ± 2.2e-18 m`; the Error tab, `now -0.01 ± 0.01 m; the dashed line at 0 is the calculator`.
+At t = 0.1 s, one step, by hand, Euler leaves the car at 0 m; the true car is at ½ × 2 × 0.1² = 0.01 m. The Readings: x `|x| ≤ 0.011 m`, calculator `0.01 ± 5.3e-18 m`; the Error tab, `now -0.01 ± 0.01 m; the dashed line at 0 is the calculator`.
 
-At t = 1 s, by hand, the error is −½ × 2 × 1 × 0.1 = −0.1 m. The sandbox: x `0.9 ± 0.1 m` against `1 ± 2.5e-16 m`, and the Error tab `now -0.1 ± 0.1 m`. The velocity's error reads `now -2.22045e-16 ± 8.3e-16 m/s`: rounding alone.
+At t = 1 s, by hand, the error is −½ × 2 × 1 × 0.1 = −0.1 m. The Readings: x `0.9 ± 0.11 m` against `1 ± 6.7e-16 m`, and the Error tab `now -0.1 ± 0.1 m`. The velocity's error reads `now -2.22045e-16 ± 2e-15 m/s`: rounding alone.
 
-At t = 5 s, by hand, Euler's position after n steps is ½·a·t·(t − dt) = 5 × 4.9 = 24.5 m, half a metre short of 25 m. The sandbox: `24.5 ± 0.5 m`, error `now -0.5 ± 0.5 m`. The watch has not answered: 24.5 m is below 25 m.
+At t = 5 s, by hand, Euler's position after n steps is ½·a·t·(t − dt) = 5 × 4.9 = 24.5 m, half a metre short of 25 m. The Readings: `24.5 ± 0.51 m`, the Error tab `now -0.5 ± 0.5 m`. The watch has not answered: 24.5 m is below 25 m.
 
-At t = 5.1 s, by hand, 5.1 × 5.0 = 25.5 m: the 25 m is crossed in the step ending here, a step late. The Events panel: `Car reaches x = 25 m`, noticed `5.1 ± 6e-16 s`, window `4.9 to 5.2 s`, calculator `5 s`, `validated`. The window's ends follow the ranges. At 5.0 s the range, 24.0 to 25.0 m, still touches 25 m, so the last boundary surely below is 4.9 s (23.52 ± 0.49 m); at 5.1 s the range, 24.99 to 26.01 m, still touches it, so the first boundary surely above is 5.2 s (26.52 ± 0.52 m).
+At t = 5.1 s, by hand, 5.1 × 5.0 = 25.5 m: the 25 m is crossed in the step ending here, a step late. Panels > Events: `Car reaches x = 25 m`, noticed `5.1 ± 1.8e-15 s`, window `4.9 to 5.2 s`, calculator `5 s`, `validated`. The window's ends follow the ranges. At 5.0 s the range, 23.99 to 25.01 m, still touches 25 m, so the last boundary surely below is 4.9 s (`23.52 ± 0.5 m`); at 5.1 s the range, 24.98 to 26.02 m, still touches it, so the first boundary surely above is 5.2 s (`26.52 ± 0.53 m`).
 
-At t = 10 s, by hand, the error is −½ × 2 × 10 × 0.1 = −1 m. The sandbox stops at `99 ± 1 m` against the calculator's `100 ± 2.5e-14 m`, at `20 ± 5.1e-14 m/s`. The Error tab's line has fallen straight from 0 to `now -1 ± 1 m`, and the upper edge of its band has ridden the zero line the whole way: at every step the declared error is the error.
+At t = 10 s, by hand, the error is −½ × 2 × 10 × 0.1 = −1 m. The run stops at `99 ± 1.1 m` against the calculator's `100 ± 8.6e-14 m`, at `20 ± 1.5e-13 m/s`. The Error tab's line has fallen straight from 0 to `now -1 ± 1 m`, and the upper edge of its band has ridden the zero line the whole way: at every step the declared error is the error.
 
 ### Compare
 
@@ -127,105 +127,105 @@ The Compare panel, opened from Panels as a tab under the view, runs the scene ag
 
 | step | stopped at | event | noticed at | proven window | calculator | verdict |
 |---|---|---|---|---|---|---|
-| `0.1 ± 6.9e-18 s` | `10 ± 1.2e-15 s` | `Car reaches x = 25 m` | `5.1 ± 6e-16 s` | `4.9 to 5.2 s` | `5 s` | `validated` |
-| `0.05 ± 3.5e-18 s` | `10 ± 1.2e-15 s` | `Car reaches x = 25 m` | `5.05 ± 7.8e-16 s` | `4.95 to 5.1 s` | `5 s` | `validated` |
-| `0.01 ± 8.7e-19 s` | `10 ± 1.1e-15 s` | `Car reaches x = 25 m` | `5.01 ± 7.5e-16 s` | `4.99 to 5.02 s` | `5 s` | `validated` |
-| `0.001 ± 1.1e-19 s` | `10 ± 1.3e-15 s` | `Car reaches x = 25 m` | `5.001 ± 7.7e-16 s` | `4.999 to 5.002 s` | `5 s` | `validated` |
+| `0.1 ± 1.4e-17 s` | `10 ± 3.6e-15 s` | `Car reaches x = 25 m` | `5.1 ± 1.8e-15 s` | `4.9 to 5.2 s` | `5 s` | `validated` |
+| `0.05 ± 7e-18 s` | `10 ± 3.6e-15 s` | `Car reaches x = 25 m` | `5.05 ± 1.8e-15 s` | `4.95 to 5.1 s` | `5 s` | `validated` |
+| `0.01 ± 1.8e-18 s` | `10 ± 3.6e-15 s` | `Car reaches x = 25 m` | `5.01 ± 1.8e-15 s` | `4.99 to 5.02 s` | `5 s` | `validated` |
+| `0.001 ± 2.2e-19 s` | `10 ± 3.6e-15 s` | `Car reaches x = 25 m` | `5.001 ± 1.8e-15 s` | `4.999 to 5.002 s` | `5 s` | `validated` |
 
 The second table gives each body's position error at the end of each run beside the error its steps declared, and its ratio to the smallest step's: `-1 m`, `± 1 m`, `100×`; `-0.5 m`, `± 0.5 m`, `50×`; `-0.1 m`, `± 0.1 m`, `10×`; `-0.01 m`, `± 0.01 m`, `1×`. By hand, ½·a·t·dt at t = 10 s is 1, 0.5, 0.1 and 0.01 m. A tenth of the step, a tenth of the error: forward Euler is a first-order method (MIT 18.03, Lecture 2).
 
 ### The step size
 
-Press Reset (or R), type `0.001` into the run bar's step field and press Return, then Run to stop. The car ends at `99.99 ± 0.01 m`, as the car of section 2 did, and the 25 m is noticed at `5.001 ± 7.7e-16 s` in the window `4.999 to 5.002 s`. A step size typed mid-run takes effect from the next step.
+Press the run bar's reset button (or R), type `0.001` into its step field and press Return, then Run > Run to stop. The car ends at `99.99 ± 0.011 m`, as the car of section 2 did, and the 25 m is noticed at `5.001 ± 1.8e-15 s` in the window `4.999 to 5.002 s`. A step size typed mid-run takes effect from the next step.
 
 ## 4. The step size and the landing: [Halving the time step](preset:HALVING_THE_STEP)
 
 ### Load it
 
-Presets > Tier 0: Halving the time step, or `python3 -m viz --preset HALVING_THE_STEP`: the ball of section 1, stepped every 0.1 s. This is the spec's third Tier 0 scenario.
+Presets, Tier 0, Halving the time step, or `python3 -m viz --preset HALVING_THE_STEP`: the ball of section 1, stepped every 0.1 s. This is the spec's third Tier 0 scenario.
 
-The ball falls under the Earth's surface pull, a = −9.82022 m/s², given as `-surface_pull(earth)` in the program.
+The ball falls under the Earth's surface pull, given as `-surface_pull(earth)` in the program; the Readings write its acceleration `-9.82022335 ± 6e-8 m/s^2`.
 
-At t = 1 s, by hand, Euler's height is 20 − ½ × 9.82022 × 1 × 0.9 = 15.581 m and its lag ½ × 9.82022 × 1 × 0.1 = 0.491 m, a hundred times the 1 ms run's; the calculator's ball is at 15.090 m, at the range's lower end.
+At t = 1 s, by hand, Euler's height is 20 − ½ × 9.82022 × 1 × 0.9 = 15.581 m and its lag ½ × 9.82022 × 1 × 0.1 = 0.491 m, a hundred times the 1 ms run's. The Readings: `15.5808995 ± 0.5 m`, and the calculator's ball `15.0898883 ± 3e-8 m`, at the range's lower end.
 
-At t = 2 s, by hand, 20 − 4.91011 × 2 × 1.9 = 1.342 m, the lag 0.982 m: still well above the ground, where the true ball is 0.360 m from it.
+At t = 2 s, by hand, 20 − 4.91011 × 2 × 1.9 = 1.342 m, the lag 0.982 m: still well above the ground, where the true ball is 0.360 m from it. The Readings: `1.34157563 ± 0.99 m` against the calculator's `0.359553297 ± 1.2e-7 m`.
 
-At t = 2.1 s, by hand, t* = (0.1 + √(0.01 + 160/9.82022))/2 = 2.0688 s, so the landing is noticed at the end of the step to 2.1 s, at 20 − 4.91011 × 2.1 × 2.0 = −0.622 m, with a radius of ½ × 9.82022 × 2.1 × 0.1 = 1.031 m and a velocity of −20.62 m/s. The window runs from 2.0 s, where the height's range, 0.36 to 2.32 m, lies above the ground, to 2.2 s, where it lies below, and holds the calculator's 2.01822 s: `validated`.
+At t = 2.1 s, by hand, t* = (0.1 + √(0.01 + 160/9.82022))/2 = 2.0688 s, so the landing is noticed at the end of the step to 2.1 s, at 20 − 4.91011 × 2.1 × 2.0 = −0.622 m, with a radius of ½ × 9.82022 × 2.1 × 0.1 = 1.031 m. The Readings write that range, −1.653 to 0.409 m, as `|x| ≤ 1.7 m`, at `-20.622469 ± 1.3e-7 m/s`. The status bar: `Stopped when Ball reaches x = 0 m; the clock reads 2.1 ± 4.5e-16 s.` The window runs from 2.0 s, where the height's range, 0.35 to 2.33 m, lies above the ground, to 2.2 s, where it lies below: Panels > Events gives `2 to 2.2 s`, the calculator's `2.01822375 ± 1.9e-8 s`, `validated`.
 
 ### Compare, and the runs on the graph
 
-The Compare panel (Panels > Compare) runs the scene again from its start at other step sizes, each to its stop, and leaves the scene shown untouched; its field holds `0.1, 0.05`. By hand, at 0.05 s, t* = (0.05 + √(0.0025 + 16.2929))/2 = 2.0433 s, so the landing is noticed at 2.05 s, in the window 2.0 to 2.1 s. The two declared errors at the landing are ½ × 9.82022 × 2.1 × 0.1 = 1.031 m and ½ × 9.82022 × 2.05 × 0.05 = 0.503 m.
+The Compare panel (Panels > Compare) runs the scene again from its start at other step sizes, each to its stop, and leaves the scene shown untouched; its field holds `0.1, 0.05`, and with its box Draw the runs on the position graph ticked, each run is drawn on the Graphs panel's position graph. By hand, at 0.05 s, t* = (0.05 + √(0.0025 + 16.2929))/2 = 2.0433 s, so the landing is noticed at 2.05 s, in the window 2.0 to 2.1 s; the table gives `2.05 ± 4.5e-16 s` and `2 to 2.1 s`. The two declared errors at the landing are ½ × 9.82022 × 2.1 × 0.1 = 1.031 m and ½ × 9.82022 × 2.05 × 0.05 = 0.503 m; the second table gives `1.03112 m`, `± 1.03112 m` and `0.503286 m`, `± 0.503287 m`.
 
-At the steps `0.1, 0.05, 0.025, 0.0125` the landings are noticed at 2.1, 2.05, 2.05 and 2.025 s, and the windows narrow to 2.0 to 2.05 s and 2.0125 to 2.0375 s: two steps wide. By hand at 0.0125 s, t* = 2.0245 s, and the next boundary of 0.0125 s at or after it is 2.025 s. Every window holds 2.01822 s.
+Type `0.1, 0.05, 0.025, 0.0125` and press Run comparison: the landings are noticed at `2.1`, `2.05`, `2.05` and `2.025` s, and the windows narrow to `2 to 2.05 s` and `2.0125 to 2.0375 s`: two steps wide. By hand at 0.0125 s, t* = 2.0245 s, and the next boundary of 0.0125 s at or after it is 2.025 s. Every window holds 2.01822 s.
 
-Last, set the scene's own step to `0.5`, press Reset and run to the stop: by hand t* = 2.284 s, so the landing is noticed at 2.5 s, in the window 2 to 3 s, still validated. Coarse as the run is, the range around it is honest.
+Last, type `0.5` into the run bar's step field, press reset and run to the stop: by hand t* = 2.284 s, so the landing is noticed at `2.5 s`, in the window `2 to 3 s`, still `validated`. Coarse as the run is, the range around it is honest.
 
 ## 5. Several bodies on one clock, and the strobe: [Heights as the squares of the times](preset:TIMES_SQUARED)
 
 ### Load it
 
-Presets > Tier 0: Heights as the squares of the times, or `python3 -m viz --preset TIMES_SQUARED`. Three balls hang at 4.9, 19.6 and 44.1 m, heights as 1 : 4 : 9, each with its own watch for x = 0. On an upright track with more than one body, each body has a lane of its own beside the line, so bodies at one height stay visible; the lanes are drawing only, with no second axis, and each disc carries its name above it. The Watches panel lists the three watches and marks the one the scene stops at, `Ball from 44.1 m reaches x = 0 m   (the scene stops here)`.
+Presets, Tier 0, Heights as the squares of the times, or `python3 -m viz --preset TIMES_SQUARED`. Three balls hang at 4.9, 19.6 and 44.1 m, heights as 1 : 4 : 9, each under the Earth's surface pull, `-9.82022335 ± 6e-8 m/s^2`, and each with its own watch for x = 0. The program sets `view vertical`: the line stands upright, titled `x (m), up is +x`, and with more than one body each body has a lane of its own beside the line, so bodies at one height stay visible; the lanes are drawing only, with no second axis, and each disc carries its name above it. Panels > Events lists the three watches and marks the one the scene stops at, `Ball from 44.1 m reaches x = 0 m   (the scene stops here)`. The program also says `rest "Ball from 4.9 m" from w1`: a ball that has landed stays on the ground, at rest, while the others fall on.
 
 ### The strobe
 
 This preset sets a strobe of 0.5 s: faint dots mark where each body was at every half second of the run, taken from its record. View > Strobe interval... asks `Mark each body every (s), 0 for none:`.
 
-At t = 0.5 s, by hand, each ball has fallen ½ × 9.8 × 0.25 = 1.225 m, and Euler 4.9 × 0.5 × 0.499 = 1.22255 m. The sandbox shows `3.67745 ± 0.0025 m`, `18.37745 ± 0.0025 m` and `42.87745 ± 0.0025 m`, each 1.22255 m below its start: every ball falls alike, wherever it starts.
+At t = 0.5 s, by hand, each ball has fallen ½ × 9.82022 × 0.25 = 1.2275 m, and Euler 4.91011 × 0.5 × 0.499 = 1.2251 m. The Readings show `3.67492714 ± 0.0025 m`, `18.3749271 ± 0.0025 m` and `42.8749271 ± 0.0025 m`, each 1.2251 m below its start, at `-4.91011168 ± 3e-8 m/s`: every ball falls alike, wherever it starts.
 
-At t = 1.001 s, by hand, the lowest ball lands at √(2 × 4.9/9.8) = 1 s; at 1 s Euler has it at 0.0049 ± 0.0049 m, still above, so the landing is noticed one step on. The Events row: `Ball from 4.9 m reaches x = 0 m`, noticed `1.001 ± 2e-16 s`, window `0.999 to 1.002 s`, calculator `1 ± 4.3e-16 s`, `validated`, its velocity over the window `-9.8196 to -9.7902 m/s`.
+By hand, the lowest ball lands at √(2 × 4.9/9.82022) = 0.99897 s; Euler's ball lags, and the landing is noticed at the end of the step to 1 s. Panels > Events: `Ball from 4.9 m reaches x = 0 m`, noticed `1 ± 4.5e-16 s`, window `0.998 to 1 s`, calculator `0.998969791 ± 9.1e-9 s`, `validated`. From then on its row reads `|x| ≤ 0.02 m`, `0 m/s`, `0 m/s^2`: at rest on the ground.
 
-At t = 2.001 and t = 3.001 s, the middle ball lands at `2.001 ± 3.7e-16 s` (window `1.999 to 2.002 s`, calculator `2 ± 8.6e-16 s`) and the top ball at `3.001 ± 5e-16 s` (window `2.999 to 3.002 s`, calculator `3 ± 1.1e-15 s`), both validated, and the scene stops. By hand, √(2 × 19.6/9.8) = 2 s and √(2 × 44.1/9.8) = 3 s: heights as the squares 1 : 4 : 9, times as 1 : 2 : 3.
+The middle ball lands at `1.999 ± 6.7e-16 s` (window `1.997 to 1.999 s`, calculator `1.99793958 ± 1.9e-8 s`) and the top ball at `2.998 ± 8.9e-16 s` (window `2.996 to 2.998 s`, calculator `2.99690937 ± 2.8e-8 s`), both validated, and the scene stops: `Stopped when Ball from 44.1 m reaches x = 0 m; the clock reads 2.998 ± 8.9e-16 s.` By hand, √(2 × 19.6/9.82022) = 1.99794 s and √(2 × 44.1/9.82022) = 2.99691 s: heights as the squares 1 : 4 : 9, times as 1 : 2 : 3, whatever the pull.
 
-The strobe dots of the top ball sit at `44.1`, `42.8774`, `39.2049`, `33.0823`, `24.5098`, `13.4873` and `0.0147` m: the gaps between them grow by the same amount every half second, 2.45 m.
+The strobe dots of the top ball sit, by hand from Euler's 44.1 − 4.91011·t·(t − 0.001), at 44.1, 42.8749, 39.1948, 33.0596, 24.4694 and 13.4241 m: the drops between them, 1.2251, 3.6801, 6.1352, 8.5902 and 11.0453 m, grow by the same 2.455 m every half second, g × 0.5².
 
 ### Choosing the stop
 
-The run bar's stop list offers `none`, `at a time`, and one entry per watch. Choose `when Ball from 4.9 m reaches x = 0 m` and run to the stop from a reset: the scene stops at `t = 1.001 ± 2e-16 s`, with the other balls at `14.6951 ± 0.0049 m` and `39.1951 ± 0.0049 m`. The Watches panel's Stop at this does the same for the watch selected in its list. With `none` chosen, Run to stop answers `Choose a stop first: a time, or a watch to wait for.`
+Stop ▸ at the right of the run bar opens the stop controls: a list offering `none`, `at a time`, and one entry per watch, and a button that runs to the stop. Choose `when Ball from 4.9 m reaches x = 0 m`, reset, and run to the stop: the scene stops at t = 1 s, with the other balls at `14.6947984 ± 0.005 m` and `39.1947984 ± 0.005 m`. Stop at this, under the watches in the Events panel, does the same for the watch selected in its list. With `none` chosen, Run to stop answers `Choose a stop first: a time, or a watch to wait for.`
 
 ## 6. A stop at a time: [Distances as the odd numbers](preset:ODD_NUMBERS)
 
 ### Load it
 
-Presets > Tier 0: Distances as the odd numbers, or `python3 -m viz --preset ODD_NUMBERS`. A ball at 80 m, a strobe every second, and the stop `at a time`, at 4 s: the Readings' heading ends `stop: at t = 4 s`.
+Presets, Tier 0, Distances as the odd numbers, or `python3 -m viz --preset ODD_NUMBERS`. A ball at 80 m under the Earth's surface pull, 9.82022 m/s², a strobe every second, and the stop `at a time`, at 4 s: the Readings' heading ends `stop: at t = 4 s`.
 
-| t | the calculator, by hand | Euler, by hand | the sandbox shows | fallen in that second (sandbox) |
+| t | the calculator, by hand | Euler, by hand | the Readings show | fallen in that second (Readings) |
 |---|---|---|---|---|
-| 1 s | 80 − 4.9 = 75.1 m | 80 − 4.9 × 1 × 0.999 = 75.1049 m | `75.1049 ± 0.0049 m` | 4.8951 m |
-| 2 s | 80 − 19.6 = 60.4 m | 60.4098 m | `60.4098 ± 0.0098 m` | 14.6951 m |
-| 3 s | 80 − 44.1 = 35.9 m | 35.9147 m | `35.9147 ± 0.015 m` | 24.4951 m |
-| 4 s | 80 − 78.4 = 1.6 m | 1.6196 m | `1.6196 ± 0.02 m` | 34.2951 m |
+| 1 s | 80 − 4.91011 = 75.0899 m | 80 − 4.91011 × 1 × 0.999 = 75.0948 m | `75.0947984 ± 0.005 m` | 4.9052 m |
+| 2 s | 80 − 19.6404 = 60.3596 m | 60.3694 m | `60.3693735 ± 0.0099 m` | 14.7254 m |
+| 3 s | 80 − 44.1910 = 35.8090 m | 35.8237 m | `35.8237253 ± 0.015 m` | 24.5456 m |
+| 4 s | 80 − 78.5618 = 1.4382 m | 1.4579 m | `1.45785363 ± 0.02 m` | 34.3659 m |
 
-The run stops with `Stopped at t = 4 s; the clock reads 4 ± 5.2e-16 s.` The true distances in successive seconds are ½g(2k − 1): 4.9, 14.7, 24.5 and 34.3 m, as 1 : 3 : 5 : 7, Galileo's corollary. Euler covers each second 0.0049 m short, the same shortfall every second, so its ratios are 1 : 3.002 : 5.004 : 7.006. The radii, written to two digits, are ½ × 9.8 × t × 0.001: 0.0049, 0.0098, 0.0147 and 0.0196 m.
+The run stops with `Stopped at t = 4 s; the clock reads 4 ± 1.8e-15 s.` The true distances in successive seconds are ½g(2k − 1): 4.9101, 14.7303, 24.5506 and 34.3708 m, as 1 : 3 : 5 : 7, Galileo's corollary. Euler covers each second ½·g·dt·2 = 0.0049 m short, the same shortfall every second, so its ratios are 1 : 3.002 : 5.004 : 7.006. The radii, written to two digits, are ½ × 9.82022 × t × 0.001 with the rounding: 0.0049, 0.0098, 0.0147 and 0.0196 m, written `0.005`, `0.0099`, `0.015` and `0.02` m.
 
-Type `2` into the stop's time field and run from a reset: `Stopped at t = 2 s; the clock reads 2 ± 2.6e-16 s.` with the ball at `60.4098 ± 0.0098 m`. Set the strobe to `0.5` and the marks fall at `80`, `78.7774`, `75.1049`, `68.9823`, `60.4098`, `49.3873`, `35.9147`, `19.9922` and `1.6196` m: half-second distances as 1 : 3 : 5 : 7 : 9 : 11 : 13 : 15.
+Open Stop ▸ on the run bar, type `2` into the stop's time field and run from a reset: the scene stops at t = 2 s, the clock reading `2 ± 8.9e-16 s`, with the ball at `60.3693735 ± 0.0099 m`. Set the strobe to `0.5` (View > Strobe interval...) and the marks fall, by hand from Euler's heights, at 80, 78.7749, 75.0948, 68.9596, 60.3694, 49.3241, 35.8237, 19.8683 and 1.4579 m: half-second distances as 1 : 3 : 5 : 7 : 9 : 11 : 13 : 15.
 
 ## 7. A watch on the velocity: [Ball thrown straight up](preset:THROWN_UP)
 
 ### Load it
 
-Presets > Tier 0: Ball thrown straight up, or `python3 -m viz --preset THROWN_UP`. The ball leaves x = 0 at `14.7 ± 8.9e-16 m/s`. Two watches: `Ball reaches v = 0 m/s`, the top, and `Ball reaches x = 0 m`, the return, where the scene stops. Leaving the hand at t = 0 is no event: an event is a crossing, and the ball starts on the mark (A0.27).
+Presets, Tier 0, Ball thrown straight up, or `python3 -m viz --preset THROWN_UP`. The ball leaves x = 0 at `14.7 ± 1.8e-15 m/s`, under the Earth's surface pull, `-9.82022335 ± 6e-8 m/s^2`. Two watches, listed in Panels > Events: `Ball reaches v = 0 m/s`, the top, and `Ball reaches x = 0 m`, the return, where the scene stops. Leaving the hand at t = 0 is no event: an event is a crossing, and the ball starts on the mark (A0.27).
 
-At t = 1 s, by hand, 14.7 − 4.9 = 9.8 m, rising at 4.9 m/s; Euler's height runs above by 0.0049 m. The sandbox: `9.8049 ± 0.0049 m`, `4.9 ± 2.5e-13 m/s`.
+At t = 1 s, by hand, 14.7 − 4.91011 = 9.78989 m, rising at 14.7 − 9.82022 = 4.87978 m/s; Euler's height runs above by ½ × 9.82022 × 1 × 0.001 = 0.0049 m. The Readings: `9.79479844 ± 0.005 m`, `4.87977665 ± 6e-8 m/s`.
 
-At t = 1.5 s, by hand, v = 14.7 − 9.8 × 1.5 = 0 at 1.5 s, at 14.7²/19.6 = 11.025 m. Euler's velocity is exact up to rounding, and the rounding leaves it at `-2.41858616e-13 ± 3.2e-13 m/s` at 1.5 s, nominally past zero, so the top is noticed in the step ending at 1.5 s. The Events row: `Ball reaches v = 0 m/s`, noticed `1.5 ± 1.9e-16 s`, window `1.499 to 1.501 s`, calculator `1.5 ± 3.4e-16 s`, `validated`. Over the window the height lies in `11.024994 to 11.039706 m`. Euler's height is 14.7 × 1.5 − 4.9 × 1.5 × 1.499 = 11.03235 m, shown `11.03235 ± 0.0074 m`: high by ½ × 9.8 × 1.5 × 0.001 = 0.00735 m, so the calculator's 11.025 m sits at the range's lower edge.
+By hand, v = 14.7 − 9.82022·t is zero at 14.7/9.82022 = 1.496911 s, at 14.7²/(2 × 9.82022) = 11.00230 m. Euler's velocity is exact up to rounding, and its sign changes in the step ending at 1.497 s, where the Readings give `-0.000874357436 ± 8.9e-8 m/s`. The Events row: `Ball reaches v = 0 m/s`, noticed `1.497 ± 4.5e-16 s`, window `1.496 to 1.497 s`, calculator `1.49691096 ± 9.1e-9 s`, `validated`. Euler's height there is `11.009646 ± 0.0074 m`: high by ½ × 9.82022 × 1.497 × 0.001 = 0.00735 m, so the calculator's `11.0022955 ± 6.7e-8 m` sits at the range's lower edge.
 
-At t = 2 s, `9.8098 ± 0.0098 m`, `-4.9 ± 3.9e-13 m/s`: the height it had at 1 s, the same speed the other way.
+At t = 2 s, `9.76937352 ± 0.0099 m`, `-4.9404467 ± 1.2e-7 m/s`. The arc is symmetric about the top at 1.4969 s, a little before 1.5 s: 2 s lies 0.006 s further from the top than 1 s does, so the true ball is 9.78989 − 9.75955 = 0.0303 m lower than it was at 1 s, falling at a speed 0.06 m/s greater than it rose.
 
-At t = 3.001 s, by hand, 14.7t − 4.9t² = 0 again at t = 3 s, at −14.7 m/s. The return is noticed at `3.001 ± 5e-16 s` in the window `2.999 to 3.003 s`, calculator `3 ± 8.9e-16 s`, `validated`, the velocity over the window `-14.7294 to -14.6902 m/s`. The scene stops.
+By hand, 14.7t − 4.91011t² = 0 again at t = 2.993822 s, at −14.7 m/s. The return is noticed at `2.995 ± 8.9e-16 s` in the window `2.993 to 2.996 s`, calculator `2.99382193 ± 1.9e-8 s`, `validated`, and the scene stops: `Stopped when Ball reaches x = 0 m; the clock reads 2.995 ± 8.9e-16 s.` The Readings there give `|x| ≤ 0.018 m` at `-14.7115689 ± 1.8e-7 m/s`, a step past the return.
 
 ## 8. Both roots of the quadratic: [Ball thrown up from a ledge](preset:LEDGE_THROW)
 
 ### Load it
 
-Presets > Tier 0: Ball thrown up from a ledge, or `python3 -m viz --preset LEDGE_THROW`. The ball starts on a ledge at `9.8 ± 8.9e-16 m`, thrown up at `4.9 ± 4.4e-16 m/s`, and is stepped every 0.1 ms, the step reading `0.0001 ± 6.8e-21 s`: the whole climb lasts 0.5 s, and a step this fine keeps Euler's lag at the top to a fiftieth of a percent of the 1.225 m it climbs.
+Presets, Tier 0, Ball thrown up from a ledge, or `python3 -m viz --preset LEDGE_THROW`. The ball starts on a ledge at `9.8 ± 1.8e-15 m`, thrown up at `4.9 ± 8.9e-16 m/s` under the Earth's surface pull, and is stepped every 0.1 ms, the Readings' heading reading `step = 0.0001 ± 1.4e-20 s`: the whole climb lasts half a second, and a step this fine keeps Euler's lag at the top to a fiftieth of a percent of the 1.22 m it climbs.
 
-By hand, it reaches the ground when 9.8 + 4.9t − 4.9t² = 0, that is t² − t − 2 = 0, with roots 2 s and −1 s. The calculator returns both. The scene watches forward from t = 0, so only the landing at 2 s can be an event. The −1 s root is a moment of the same parabola, when a ball on the same arc left the ground.
+By hand, it reaches the ground when 9.8 + 4.9t − 4.91011t² = 0, with roots t = (4.9 ± √(4.9² + 4 × 4.91011 × 9.8))/(2 × 4.91011) = (4.9 ± 14.71348)/9.82022: 1.997254 s and −0.999314 s. The calculator returns both. The scene watches forward from t = 0, so only the landing can be an event. The negative root is a moment of the same parabola, when a ball on the same arc left the ground.
 
-At t = 0.5 s, the top: by hand at 4.9/9.8 = 0.5 s, 9.8 + 4.9²/19.6 = 11.025 m. Euler's height runs above it by ½ × 9.8 × 0.5 × 0.0001 = 0.000245 m, and the Readings show `11.025245 ± 0.00025 m`. Noticed at `0.5 ± 5.8e-17 s`, window `0.4999 to 0.5001 s`, calculator `0.5 ± 9.1e-17 s`, `validated`, the height over the window `11.025 to 11.02549 m`: the same top as the ball of section 7, the same arc.
+The top: by hand at 4.9/9.82022 = 0.498970 s, at 9.8 + 4.9²/(2 × 9.82022) = 11.022477 m. Euler's height runs above it by ½ × 9.82022 × 0.499 × 0.0001 = 0.000245 m. Panels > Events: `Ball reaches v = 0 m/s`, noticed `0.499 ± 1.2e-16 s`, window `0.4989 to 0.499 s`, calculator `0.498970321 ± 3.1e-9 s`, `validated`, and the Readings at 0.499 s show `11.0227223 ± 0.00025 m` against the calculator's `11.0224773 ± 7.4e-9 m`: the top of the ball of section 7, 1.2225 m higher than its start, on the same arc.
 
-At t = 1 s, `9.80049 ± 0.00049 m` at `-4.9 ± 1.3e-12 m/s`: back at the ledge, as fast as it was thrown, falling.
+At t = 1 s, `9.79037934 ± 0.0005 m` at `-4.92022335 ± 6e-8 m/s`: just below the ledge, which it passed at 2 × 0.498970 = 0.99794 s, falling a little faster than it was thrown.
 
-At t = 2.0001 s, the landing: noticed `2.0001 ± 2.5e-16 s`, window `1.9999 to 2.0002 s`, calculator `2 ± 7.9e-16 s`, `validated`, the velocity over the window `-14.70196 to -14.69902 m/s`, holding 4.9 − 9.8 × 2 = −14.7 m/s.
+The landing: noticed `1.9974 ± 4.5e-16 s`, window `1.9972 to 1.9974 s`, calculator `1.99725356 ± 1.7e-8 s`, `validated`, and the scene stops, `Stopped when Ball reaches x = 0 m; the clock reads 1.9974 ± 4.5e-16 s.` By hand the ball lands at 4.9 − 9.82022 × 1.997254 = −14.7136 m/s; the Readings, a step past the landing, give `-14.7149141 ± 1.2e-7 m/s`.
 
 ## 9. Slowing down, and a scheduled change: [Car braking to a stop](preset:BRAKING_CAR)
 

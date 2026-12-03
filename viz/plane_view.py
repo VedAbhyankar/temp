@@ -139,10 +139,10 @@ class PlaneView(PlaneAxes, SpaceView):
         for body in self._bodies:
             self._draw_paths(painter, projection, body)
         self._reserve_discs(projection)
-        self._draw_ground_tag(painter)
         for body in self._bodies:
             self._draw_body(painter, projection, body, ink)
         self._draw_overlays(painter, projection)
+        self._draw_ground_tag(painter)  # after the bodies: clear of their names, discs and arrows
         self._draw_frame(painter, projection, ink, step)
         self._draw_titles(painter, ink)
         self._draw_arrow_legend(painter, ink, self.width() - 8, 4)
@@ -185,8 +185,8 @@ class PlaneView(PlaneAxes, SpaceView):
             self._ground_tag = (text, ground)  # placed once the discs are known (_draw_ground_tag)
 
     def _draw_ground_tag(self, painter):
-        """The ground's tag, below its line at the first place along it clear of every label and
-        disc drawn so far (a body at the left edge keeps its place), then a row lower."""
+        """The ground's tag, below its line at the first place along it clear of every label, disc and
+        arrow drawn so far, then a row lower."""
         tag, self._ground_tag = self._ground_tag, None
         if tag is None:
             return
@@ -194,13 +194,14 @@ class PlaneView(PlaneAxes, SpaceView):
         metrics = painter.fontMetrics()
         wide, high = metrics.horizontalAdvance(text) + 10, metrics.height() + 4
         left = self._left + 8
+        shafts = [QRectF(tail, tip).normalized().adjusted(-3, -3, 3, 3) for tail, tip, *_ in self._arrows]
         for row in range(4):
             top = ground + 12 + row * (high + 4)
             x = float(left)
             while x + wide < self.width() - 8:
                 place = QRectF(x, top, wide, high)
                 if top + high < self.height() - BOTTOM_BAND and not any(
-                    place.adjusted(-2, -2, 2, 2).intersects(taken) for taken in self._names
+                    place.adjusted(-2, -2, 2, 2).intersects(taken) for taken in self._names + shafts
                 ):
                     chip(painter, place, text, theme.INK_2)
                     self._names.append(place)  # a name drawn later moves off it
@@ -384,19 +385,19 @@ class PlaneView(PlaneAxes, SpaceView):
         """The axes' names, and the selected body's position, velocity and speed;
         for a body with a mass, its mass, the net force on it and the
         acceleration it gives."""
-        title = None if self.has_ground else "x and y (m), one scale on both axes"
+        title = None if self.has_ground else "x and y, one scale on both axes"
         prime = ""
         if self.drawn_in is not None:  # A2.20, A6.13: the frame the scene is drawn from
             prime = "'"
             turning = ", turning with it" if self.drawn_in["turning"] else ""
             counted = "counted" if self.drawn_in["counted"] else "not counted"
             title = (
-                f"from the frame riding {self.drawn_in['rider']}{turning}: x' and y' (m), one "
+                f"from the frame riding {self.drawn_in['rider']}{turning}: x' and y', one "
                 f"scale on both axes; its forces {counted}, dotted"
             )
         if self.projected is not None:  # A1.14: the plane of four axes, a projection of it
             title = (
-                "A projection on the x-y plane of a space of four axes: x and y (m), one scale "
+                "A projection on the x-y plane of a space of four axes: x and y, one scale "
                 "on both axes; z and w are not drawn"
             )
         top = 4

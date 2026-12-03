@@ -83,6 +83,9 @@ class SpaceView(PointerHandling, VectorArrows, BodyDrawing, FieldDrawing, QWidge
         self.show_forces = True
         self.show_position = False  # r, from the origin to the body (Tier 1's vector views)
         self.show_displacement = False  # Δr, from the chosen start to the body
+        self.show_gap = False  # B - A, from the first body to the second
+        self.show_relative_velocity = False  # v_B - v_A
+        self.relative = None  # readings.relative: the two bodies' difference
         self.show_components = False  # each arrow's components drawn along the axes
         self.hidden_forces = set()  # names of forces left out ("net force" for the net force)
         self.displacements = {}  # {id: readings.displacement}, for the arrow from the start
@@ -167,6 +170,11 @@ class SpaceView(PointerHandling, VectorArrows, BodyDrawing, FieldDrawing, QWidge
         """Each body's orbit about its primary, {id: readings.orbit}, for the eccentricity
         vector and the angular momentum (A5.51)."""
         self.orbits = found or {}
+        self.update()
+
+    def show_relative(self, found):
+        """The gap and the relative velocity of the first two bodies, readings.relative, or None."""
+        self.relative = found
         self.update()
 
     def show_displacements(self, found):

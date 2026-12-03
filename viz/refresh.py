@@ -240,7 +240,8 @@ class Refresh:
         drawn_axes = 2 if axes == 4 else axes  # a projection's vectors are their shadows (A1.14)
         self.vector_bar.configure(drawn_axes if in_space else 1, forces)
         for action in (self.position_action, self.displacement_action, self.components_action,
-                       self.time_graphs_action, self.orbit_action):  # fmt: skip
+                       self.time_graphs_action, self.orbit_action, self.gap_action,
+                       self.relative_velocity_action):  # fmt: skip
             action.setEnabled(drawn and axes > 1)
         if drawn and axes > 1:
             found = {}
@@ -251,6 +252,11 @@ class Refresh:
                     found[body["id"]] = readings.displacement(
                         self.scene, body["id"], self.displacement_start, shadow=axes == 4
                     )
+            wanted = self.plane.show_gap or self.plane.show_relative_velocity or self.solid.show_gap \
+                or self.solid.show_relative_velocity
+            self.scene_view().show_relative(
+                readings.between(self.scene, shadow=axes == 4) if wanted and not self.framed(snapshot) else None
+            )
             orbits = {}
             if (self.plane.show_orbit or self.solid.show_orbit) and not self.framed(snapshot):
                 for body in bodies:

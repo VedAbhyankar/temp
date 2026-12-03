@@ -127,6 +127,7 @@ class PathOverlay:
         rows = [row for row in self.rows if len(values(row["r"])) == axes]
         if self.part == "path":
             self._fold_references(view, rows)
+            view._path_lines = [self._trace_polygon(projection, view, row) for row in rows]  # names keep clear of them
         for row in rows:
             if axes == 3 and self.part == "circle":
                 continue  # each view draws the paths of its own axes; in space the circle is not drawn
@@ -206,7 +207,7 @@ class PathOverlay:
         speed = "v = 0: no T, N or ρ" if row["refused"] else f"v = {row['speed']['value']:.4g} m/s"
         text = row["name"] if count > CROWD else f"{row['name']}, {speed}"  # a crowd keeps the names
         if hasattr(view, "_draw_name"):
-            view._draw_name(painter, at, text, ink)  # clear of every name and disc drawn, inside the view
+            view._draw_name(painter, at, text, ink, beside_paths=True)  # clear of every name and disc drawn, inside the view
             return
         metrics = painter.fontMetrics()
         place = QRectF(at.x() + BODY + 5.0, at.y() + 4.0,
@@ -285,14 +286,22 @@ class PathOverlay:
         # place clear of the chips and names already drawn, inside the view and clear of the axes' numbers
         first = max(0.5, min(0.75, (LONGEST + 90.0) / span)) if span > 0.0 else 0.5
         places = []
-        for along in (first, 0.85, 0.5, 0.35):
+        for along in (first, 0.85, 0.5, 0.35, 1.0, 1.3):  # then at the centre and past it, off the N arrow's chip
             on = QPointF(body.x() + along * (centre.x() - body.x()), body.y() + along * (centre.y() - body.y()))
             for drop in (metrics.ascent() + 4.0, -metrics.descent() - 4.0):
                 x = max(LEFT_BAND + 4.0, min(on.x() + 4.0, device.width() - wide - 4.0))
                 y = max(metrics.ascent() + 4.0, min(on.y() + drop, device.height() - BOTTOM_BAND - 6.0))
                 places.append(QRectF(x, y - metrics.ascent(), wide, high))
-        clear = [p for p in places if not any(p.adjusted(-2, -1, 2, 1).intersects(t) for t in (taken or ()))]
-        place = (clear or places)[0]
+        for over in (1.0, -1.0):  # under the osculating circle, then over it: clear of a small circle's crowded inside
+            y = centre.y() + over * (pixels + 4.0) + (0.0 if over > 0.0 else -high)
+            x = max(LEFT_BAND + 4.0, min(centre.x() - wide / 2.0, device.width() - wide - 4.0))
+            places.append(QRectF(x, max(2.0, min(y, device.height() - BOTTOM_BAND - 6.0 - high)), wide, high))
+
+        def covered(rect):  # the area of the names and labels it would lie on
+            return sum(max(0.0, (c := rect.adjusted(-2, -1, 2, 1).intersected(t)).width()) * max(0.0, c.height())
+                       for t in (taken or ()))
+
+        place = min(places, key=covered)  # the first clear place, else the least covered
         if taken is not None:
             taken.append(place)
         cased_text(painter, QPointF(place.left(), place.top() + metrics.ascent()), text, ink)

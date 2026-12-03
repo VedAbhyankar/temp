@@ -16,6 +16,8 @@ from viz.widgets import caption
 SHORT = {
     "position": "r",
     "displacement": "Δr",
+    "gap": "B − A",
+    "relative velocity": "v_B − v_A",
     "velocity": "v",
     "acceleration": "a",
     "components": "components",
@@ -39,6 +41,8 @@ class VectorBar(QFrame):
         for name, action in (
             ("position", window.position_action),
             ("displacement", window.displacement_action),
+            ("gap", window.gap_action),
+            ("relative velocity", window.relative_velocity_action),
         ):
             row.addWidget(self._button(name, action))
         self.start = QLineEdit("0")
