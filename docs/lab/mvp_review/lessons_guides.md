@@ -32,6 +32,12 @@ was the only check.
 | Guide, Curvature and the Moving Frame (Tier 1) | 7 pieces read. Checked: the stone of radius 2 m at 3 rad/s, 6 m/s and 18 m/s²; the apex's ρ = 14²/9.8 = 20 m; the cycloid's ρ = 4R sin(φ/2) = 2.1 mm at 0.16 ms before the cusp; the sampled velocity's truncation Rω³h²/6 = 9h² m/s and the crossover near 3 × 10⁻⁶ s; the polar split's formulas. | good | The page rebuilt from the current engine; only code line numbers moved. |
 | Guide, Proven Sines, Chosen Lengths (Tier 1) | 10 pieces read; the built page was stale: its listing of `_series` showed a loop the code no longer holds. | fixed | (1) The listing rebuilt; §2 now says `_series` takes its sum from `_summed`, which writes each Quantity operation on the ends with the same outward rounding, bit for bit. (2) §4 said the sine passes the angle's radius on whole, and its caption gave 0.479426 ± 0.01, while the engine printed ± 0.0088: `sin` takes the sines of the interval's ends and intersects with the radius rule; text and caption now give the end rule and 0.0088 ≈ cos 0.5 × 0.01. (3) The sine of 30° was said to carry ± 2.1 × 10⁻¹⁶; the engine prints 6.1 × 10⁻¹⁶. (4) π's "half an ulp" now adds that the stored ends sit one ulp either side, the 4.4 × 10⁻¹⁶ printed. (5) The figure's caption gave 4.5 × 10⁻¹³ at 8 rad; the engine gives 8.3 × 10⁻¹³ for the sine and 6.6 × 10⁻¹³ for the cosine. |
 
+## The lab pages
+
+| Item | What I opened and saw | Verdict | The defect and the fix |
+|---|---|---|---|
+| Lab page, Tier 0 (`docs/lab/tier0.html`) | Rebuilt with `tools/build_lab.py 0` and pictured (`screenshot.py lab tier0`, 37 pieces); read the contents, BALL_DROP's whole entry (figures, events, explainer, walkthrough stage) and sampled the rest. | fixed in part, defect open | The Events table printed each event's raw record, a Python dict of the bodies' state windows some forty lines long, beside unlabelled cells. `events_table` now gives a header row (event, number, noticed at, proven window, calculator, verdict) and the verdict in words; the state windows stay in the run's record. Open (shared, the page's builder and figlib): the page is plain HTML with the browser's default type and no stylesheet of the guide's standard; a straight drop gets a path figure, y against x, that is a vertical line on a ±0.5 m axis and shows nothing the position graph does not; the page says itself that the sandbox's views and free-body figures are missing. |
+
 ## The tier notes and the walkthroughs
 
 | Item | What I opened and saw | Verdict | The defect and the fix |
