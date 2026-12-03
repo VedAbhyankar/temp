@@ -7,7 +7,7 @@ renders it, and reads the refusals the checker gives.
 
 ## A film in four statements
 
-The program below is chapter 7's launch with a film. The first lines are the launch; the last five are the film.
+The program below is chapter 3's launch with a film. The first lines are the launch; the last five are the film.
 
 <!-- include: 08_film_of_a_launch.scene -->
 ```scene
@@ -35,7 +35,7 @@ caption at 3 s "It falls under the Earth's pull and lands 40.7 m away."
 still at 3 s
 ```
 
-`film` sets the frame rate and the size of the frame in pixels, both optional: a film that states none is made at 30
+`film` sets the frame rate and the size of the frame in pixels, both optional: a film that states none is rendered at 60
 frames a second and 1920 by 1080 pixels. A `shot` runs the scene's clock from its `from` to its `to`, both times of the
 scene with their units, in as many seconds of film as `seconds` gives. This shot runs the clock from 0 s to 2.9 s in 6
 seconds of film, so the film plays the flight at about half speed. A `caption` begins at a time of the film and stays

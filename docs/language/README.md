@@ -7,10 +7,14 @@ The documentation of the scene language is in four kinds. Each kind answers a di
 
 | Kind | Folder | What it answers | State |
 |---|---|---|---|
-| Tutorial | `tutorial/` | How a reader writes a first program | being written by another agent |
+| Tutorial | `tutorial/` | How a reader writes a first program | eight chapters, every quoted output checked against its run |
 | Reference | `reference/` | What each construct, function, unit, tool and error code is | generated |
 | How-to | `howto/` | How to do one task, such as bending an assumption | to come |
 | Explanation | `explanation/` | Why the language is built as it is | to come; the design is in the specification |
+
+## The tutorial
+
+Start at [the tutorial's contents](tutorial/README.md): a ball dropped on the Earth in chapter 1, a launch in vectors in chapter 3, evidence against a historical record in chapter 7.
 
 ## The reference
 
