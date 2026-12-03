@@ -62,7 +62,8 @@ GRID = (0.42, 0.36, 0.28)  # the grid's colour, the theme's ground line
 GROUND_REACH = 1.25  # the ground disc's radius, in extents
 GRID_CELLS = 10  # grid cells across one extent
 TRAIL_HALF = 0.0045  # a path's half-width, in extents (and never under 2 pixels)
-TRAIL_ALPHA = 0.95  # a path's opacity at its newest place
+TRAIL_SHADE = 0.66  # a path's colour, as a share of its body's
+TRAIL_ALPHA = 1.0  # a path's opacity at its newest place
 TRAIL_BUDGET = 50_000  # places drawn in all the paths: a scene of many bodies draws each sparser
 TRAIL_LEAST = 40  # but no path fewer places than this
 LABELS_MOST = 40  # names drawn on chips: more bodies than this show the chosen body's only
@@ -399,7 +400,7 @@ class Gpu3DView(QQuickWidget):
         builder.begin()
         newest = 1
         for key, found, colour, fade in series:
-            red, green, blue = (0.85 * c for c in rgb(colour))  # a shade deeper, for the pale ground
+            red, green, blue = (TRAIL_SHADE * c for c in rgb(colour))  # deeper than the body, to read on the pale ground
             stride = -(-len(found) // cap)
             found = found if isinstance(found, list) else list(found)
             builder.update(key, found, (red, green, blue, TRAIL_ALPHA), fade, stride)

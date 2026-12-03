@@ -142,19 +142,18 @@ Item {
             geometry: trailGeometry
             castsShadows: false
             receivesShadows: false
-            depthBias: 2
             materials: CustomMaterial {
                 shadingMode: CustomMaterial.Shaded
                 cullMode: Material.NoCulling
-                depthDrawMode: Material.NeverDepthDraw
+                depthDrawMode: Material.AlwaysDepthDraw  // the ground, drawn after, does not cover a path in front of it
                 vertexShader: "trail.vert"
                 fragmentShader: "trail.frag"
                 property real uHalf: root.trailHalf
                 property real uPixels: 2.0 * root.pixelSize
                 property real uTail: root.trailTail
                 property real uHead: root.trailHead
-                property real uLeast: 0.12
-                property real uCurve: 1.7
+                property real uLeast: 0.2
+                property real uCurve: 1.4
             }
         }
         Model {
