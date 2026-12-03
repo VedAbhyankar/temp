@@ -9,11 +9,11 @@ axes 2
 tier 1
 step 0.001 s
 model error "the uniform field over the 1 km shot's top" uniform_field_model_error(250 m, earth) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
-model error "the field's turning over the 1 km shot" 0.00154139221274671 m/s^2 (0.001541392203465883 to 0.0015413922220275365) by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
+model error "the field's turning over the 1 km shot" turning_model_error(1000 m, earth) by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
 model error "the uniform field over the 10 km shot's top" uniform_field_model_error(2500 m, earth) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
-model error "the field's turning over the 10 km shot" 0.0154139221274671 m/s^2 (0.01541392203465883 to 0.015413922220275362) by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
+model error "the field's turning over the 10 km shot" turning_model_error(10000 m, earth) by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
 model error "the uniform field over the 100 km shot's top" uniform_field_model_error(25000 m, earth) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
-model error "the field's turning over the 100 km shot" 0.154139221274671 m/s^2 (0.15413922034658828 to 0.15413922220275364) by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
+model error "the field's turning over the 100 km shot" turning_model_error(100000 m, earth) by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
 
 body "Shot to 1 km"
   x (0.0 m, 0.0 m)

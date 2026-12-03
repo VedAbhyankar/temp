@@ -135,6 +135,16 @@ since = 1
 example = "uniform_field_model_error(20 m, earth)"
 
 [[function]]
+name = "turning_model_error"
+args = [ { name = "d", type = "Q(m, 0)" }, { name = "p", type = "word of the planets of uniform_field.PLANETS" } ]
+result = "Q(m s^-2, 0)"
+by = "simulation.uniform_field.turning_model_error"
+tier = "0"
+assumption = "A0.14"
+since = 1
+example = "turning_model_error(20 m, earth)"
+
+[[function]]
 name = "hull"
 args = [ { name = "a", type = "Q(D, k)" }, { name = "b", type = "Q(D, k)" } ]
 result = "Q(D, k)"
