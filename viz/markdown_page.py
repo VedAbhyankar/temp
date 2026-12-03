@@ -37,6 +37,7 @@ _ITALIC = re.compile(r"(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])")
 _SUBSCRIPT = re.compile(r"(?<![\w_])([A-Za-zα-ωΑ-Ω∇φ])_([A-Za-z0-9]{1,3})(?![\w_])")
 _ORDERED = re.compile(r"^(\d+)\.\s+(.*)")
 _LONG_WORD = re.compile(r"[A-Za-z]{4,}")
+_SHORT_WORDS = re.compile(r"\b(?!(?:ln|log|sin|cos|tan|exp)\b)[a-z]{2,3}\s+(?!(?:ln|log|sin|cos|tan|exp)\b)[a-z]{2,3}\b")  # "it is", "m up at": a sentence's words
 
 
 def _inline_text(text):
@@ -75,9 +76,14 @@ def inline(text):
 
 
 def is_formula(text):
-    """Whether a paragraph is a formula alone: short, with an equals sign, and no word of four
-    letters or more."""
-    return len(text) < 140 and "=" in text and not _LONG_WORD.search(text)
+    """Whether a paragraph is a formula alone: short, with an equals sign, no word of four
+    letters or more, and no two short words in a row ("At t = 4.5 s, it is 7.3 m up" is a sentence)."""
+    return (
+        len(text) < 140
+        and "=" in text
+        and not _LONG_WORD.search(text)
+        and not _SHORT_WORDS.search(text)
+    )
 
 
 _CELL_DIVIDER = re.compile(r"(?<!\\)\|")  # a pipe not escaped by a backslash

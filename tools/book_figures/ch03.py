@@ -9,6 +9,7 @@ named beside them.
 """
 
 import math
+import re
 
 from book_figures.ch0_marks import (
     Frame,
@@ -20,7 +21,7 @@ from book_figures.ch0_marks import (
     number,
     segment,
     shade,
-    svg,
+    svg as _drawing,
     text,
     ticks,
     title,
@@ -38,6 +39,13 @@ from mathematics.angles import degrees, polar
 from mathematics.metric import CHEBYSHEV, EUCLIDEAN, MANHATTAN
 from mathematics.vector import Vector2
 from simulation.data import Source, compare, scatter_estimated
+
+
+def svg(width, height, label, body):
+    """One drawing with its words laid last, over the lines and the shading, so that the halo
+    book.css draws round each word keeps it legible where a curve or a grid line crosses it."""
+    words = re.compile(r"<text\b.*?</text>", flags=re.S)
+    return _drawing(width, height, label, words.sub("", body) + "".join(words.findall(body)))
 
 
 def metres(x, y):
@@ -190,7 +198,8 @@ def folio_116v():
     body.append(dots(frame, [(float(h), float(d)) for h, d in GALILEO_116V], "refuse", 3.4, hollow=True))
     body.append(dots(frame, [(float(h), float(d)) for h, d in TABLE_116V], "range", 3.6))
     for (h, d), (_, p) in zip(TABLE_116V[1:], GALILEO_116V):
-        body.append(text(frame.x(float(h)) + 7, frame.y(float(d)) + 16, f"+{int(d) - int(p)}", "start", "ink-2", 10))
+        drop = -10 if h == "828" else 16  # 828 sits beside 800: its excess above its dot, 800's below
+        body.append(text(frame.x(float(h)) + 7, frame.y(float(d)) + drop, f"+{int(d) - int(p)}", "start", "ink-2", 10))
     body.append(key(80, 46, [("range", "measured, folio 116v", "dot"),
                              ("refuse", "Galileo's prediction, 800 √(h/300)", "dot"),
                              ("truth", f"fitted, {k:.1f} √h"),
@@ -301,8 +310,8 @@ def galilean_frames():
     body.append(text(top.x(u * t0 / 2), top.y(0) - 6, f"u t = {number(u * t0, 3)} m", "middle", "truth", 10))
     body.append(text(top.x(bx) + 8, top.y(by) - 4, f"x′ = ({number(bx - u * t0, 3)}, {number(by, 4)}) m",
                      "start", "range", 10))  # fmt: skip
-    body.append(text(top.x(bx * 0.4) - 6, top.y(by * 0.4) - 10, f"x = ({number(bx, 3)}, {number(by, 4)}) m",
-                     "end", "ink", 10))  # fmt: skip
+    body.append(text(top.x(bx * 0.55), top.y(by * 0.55) + 14, f"x = ({number(bx, 3)}, {number(by, 4)}) m",
+                     "start", "ink", 10))  # fmt: skip
     body.append(dots(top, [(bx, by)], "ink", 3.2))
     low = Frame(60, 290, 520, 110, (-1, 36), (-0.2, 1.6))
     body += [title(110, 262, "the whole flight: over the track (dashed) and over the train (solid)"),
@@ -387,7 +396,7 @@ METRICS = ((EUCLIDEAN, "range", "Euclidean"), (MANHATTAN, "truth", "taxicab"), (
 def metrics():
     """Left: the places at length 1 m from the origin under each metric. Right: the length of
     a displacement of 5 m (Euclidean) turned through each angle, under each metric."""
-    left = Frame(40, 34, 200, 200, (-1.3, 1.3), (-1.3, 1.3))
+    left = Frame(40, 46, 200, 200, (-1.3, 1.3), (-1.3, 1.3))
     body = [title(40, 18, "places 1 m from the origin"),
             left.axes(ticks(-1, 1, 1), ticks(-1, 1, 1), "x, m", "")]  # fmt: skip
     turns = [k * 2 * math.pi / 120 for k in range(121)]
@@ -398,7 +407,7 @@ def metrics():
             size = metric.length(v).value
             ring.append((v[0].value / size, v[1].value / size))
         body.append(line(left, ring, ink, 1.8))
-    right = Frame(320, 34, 270, 200, (0, 90), (3, 7.5))
+    right = Frame(320, 46, 270, 200, (0, 90), (3, 7.5))
     body += [title(320, 18, "length of a 5 m displacement, turned"),
              right.axes(ticks(0, 90, 30), ticks(4, 7, 1), "angle turned, degrees", "m")]  # fmt: skip
     for metric, ink, _ in METRICS:
@@ -407,8 +416,8 @@ def metrics():
             v = polar(decimal("5", METRE), degrees(decimal(str(k), DIMENSIONLESS)))
             points.append((k, metric.length(v).value))
         body.append(line(right, points, ink, 1.8))
-    body.append(key(330, 286, [(ink, words) for _, ink, words in METRICS], size=10))
-    return svg(620, 350, "Lengths under the Euclidean, taxicab and largest-component metrics", "".join(body))
+    body.append(key(330, 300, [(ink, words) for _, ink, words in METRICS], size=10))
+    return svg(620, 364, "Lengths under the Euclidean, taxicab and largest-component metrics", "".join(body))
 
 
 # --- a position and a displacement, from two origins -------------------------------------------------
@@ -663,7 +672,7 @@ def sagredo_gun():
         body.append(placer.put(frame.x(here[-1][0]) + 8, frame.y(here[-1][1]) + 4, f"{t:g} s", "start", "ink-2", 10))
     for n, pts in zip(SAGREDO_SHOTS, paths[1:]):
         body.append(placer.put(frame.x(pts[-1][0]), frame.y(0) - 10, f"{n} br.", "middle", "range", 10))
-    body.append(placer.put(frame.x(0) + 8, frame.y(0) - 10, "let fall", "start", "truth", 10))
+    body.append(text(frame.left - 6, frame.y(12), "let fall", "end", "truth", 10))  # left of the tower, clear of the ticks
     ratio = (frame.height / 60) / (frame.width / 6450)
     body.append(text(70, 280, f"all five reach the ground at {number(t_f, 5)} s; heights drawn {ratio:.0f} times "
                      "the scale of distances", "start", "ink-2", 10))  # fmt: skip
@@ -887,7 +896,7 @@ def length_range():
     body.append(line(left, _circle_in(left, 5.0, 2.4, 3.9, 3.0, 4.6), "ink-3", 1.0, "3 3"))
     body.append(f'<rect x="{left.x(2.85):.1f}" y="{left.y(4.15):.1f}" width="{left.x(3.15) - left.x(2.85):.1f}" '
                 f'height="{left.y(3.85) - left.y(4.15):.1f}" style="fill:none;stroke:var(--ink-2);stroke-width:1"/>')  # fmt: skip
-    body.append(text(left.x(3.15) + 4, left.y(4.15) - 4, "enlarged at right", "start", "ink-2", 9))
+    body.append(text(left.x(2.85) - 4, left.y(4.15) - 4, "enlarged at right", "end", "ink-2", 9))
     right = Frame(350, 40, 210, 210, (2.993, 3.007), (3.993, 4.007))
     xr = [(2.995, "2.995"), (3.0, "3.000"), (3.005, "3.005")]
     yr = [(3.995, "3.995"), (4.0, "4.000"), (4.005, "4.005")]
@@ -979,7 +988,10 @@ def vector_chords():
         x1, y1 = x0 + step[0].value, y0 + step[1].value
         body.append(segment(left.x(x0), left.y(y0), left.x(x1), left.y(y1), ink, 1.8))
         body.append(dots(left, [(x1, y1)], ink, 3.0))
-        body.append(text(left.x(x1) - 6, left.y(y1) - 4, f"h = {h_text} s", "end", ink, 9))
+        if h_text == "0.2":  # the nearest end: its label below and right of it, clear of the y axis
+            body.append(text(left.x(x1) + 6, left.y(y1) + 12, f"h = {h_text} s", "start", ink, 9))
+        else:
+            body.append(text(left.x(x1) - 6, left.y(y1) - 4, f"h = {h_text} s", "end", ink, 9))
     body.append(dots(left, [(x0, y0)], "ink", 3.5))
     right = Frame(380, 40, 190, 170, (0, 16), (0, 11))
     body += [title(380, 16, "chord ÷ h, in m/s"), right.axes(ticks(0, 15, 5), ticks(0, 10, 5), "x part", "y part")]
@@ -989,7 +1001,7 @@ def vector_chords():
         body.append(text(right.x(q[0].value) + 5, right.y(q[1].value) + 4, f"{number(q[1].value, 4)}", "start", ink, 9))
     vx, vy = velocity[0].value, velocity[1].value
     body.append(arrow(right.x(0), right.y(0), right.x(vx) - right.x(0), right.y(vy) - right.y(0), "ink", 2.2, 8))
-    body.append(text(right.x(vx) + 5, right.y(vy) + 12, f"v: {number(vy, 4)}", "start", "ink", 9, weight="600"))
+    body.append(text(right.x(vx) + 5, right.y(vy) - 5, f"v: {number(vy, 4)}", "start", "ink", 9, weight="600"))
     return svg(600, 250, "Chords of a path from one place, and their quotients closing on the velocity", "".join(body))
 
 
@@ -1420,7 +1432,7 @@ def two_trains():
     body.append(text(top.x(n["speeding"].value), top.y(0.3),
                      f"speeding thrower, {number(n['speeding'].value, 4)} m", "end", "refuse", 10))  # fmt: skip
     panels = (("from the steady train: up and down", 0.0, "truth", 60),
-              ("from the speeding train: a′ = (−A, −g_R)", big_a, "refuse", 340))
+              (f"from the speeding train: a′ = (−{number(big_a, 2)}, −g_R)", big_a, "refuse", 340))
     for words, accel, ink, left in panels:
         panel = Frame(left + 20, 262, 220, 140, (-1.3, 0.3), (-0.15, 1.45))
         body += [title(left, 238, words, size=11),
@@ -1431,8 +1443,9 @@ def two_trains():
         body.append(dots(panel, [(end, 0.0)], ink, 3.4, hollow=True))
         body.append(text(panel.x(0.0) + 6, panel.y(0) - 6, "hand", "start", "ink-2", 10))
     body.append(text(60, 452, f"back at hand height at {number(t_end, 6)} s; the speeding hand is then "
-                     f"{number(-n['gap'].value, 5)} m ahead of the ball; throwers marked every 0.1 s", "start", "ink-2", 10))  # fmt: skip
-    return svg(620, 466, "One toss seen from the platform, from a steady train and from a speeding one",
+                     f"{number(-n['gap'].value, 5)} m ahead of the ball;", "start", "ink-2", 10))  # fmt: skip
+    body.append(text(60, 467, "throwers marked every 0.1 s", "start", "ink-2", 10))
+    return svg(620, 480, "One toss seen from the platform, from a steady train and from a speeding one",
                "".join(body))  # fmt: skip
 
 
@@ -1468,7 +1481,7 @@ def braking_drop_figure():
     that shift against A for the 1.5 m drop, a straight line through the steady ship's 0."""
     t, on_deck, _, shift = braking_drop()
     h, big_a, g = float(CABIN_DROP), float(BRAKING), surface_pull().value
-    left = Frame(70, 44, 220, 220, (-0.1, 0.25), (-0.1, 1.85))
+    left = Frame(70, 44, 220, 220, (-0.1, 0.25), (-0.2, 1.85))
     body = [title(40, 22, f"over the deck of a ship braking at {BRAKING} m/s²"),
             left.axes(ticks(0, 0.2, 0.1, digits=1), ticks(0, 1.5, 0.5, digits=1), "forward, m", "up, m")]  # fmt: skip
     steps = [t.value * k / 40 for k in range(41)]
@@ -1477,17 +1490,17 @@ def braking_drop_figure():
     body.append(dots(left, [(0.0, h)], "ink", 3.0))
     body.append(segment(left.x(-0.03), left.y(0), left.x(0.03), left.y(0), "ink", 3.0))
     body.append(text(left.x(0.0) + 6, left.y(h) - 6, "bottle", "start", "ink-2", 10))
-    body.append(text(left.x(0.0), left.y(0) + 30, "vessel", "middle", "ink-2", 10))
+    body.append(text(left.x(0.0), left.y(0) + 16, "vessel", "middle", "ink-2", 10))
     body.append(text(left.x(on_deck.value), left.y(0.12), f"{number(on_deck.value * 100, 3)} cm", "middle", "refuse", 10))
     right = Frame(390, 44, 220, 220, (0, 3.2), (0, 0.55))
-    body += [title(370, 22, "the shift A h / g_R for h = 1.5 m"),
-             right.axes(ticks(0, 3, 1), ticks(0, 0.5, 0.1, digits=1), "braking A, m/s²", "m")]  # fmt: skip
+    body += [title(370, 22, "the shift b h / g_R for h = 1.5 m"),
+             right.axes(ticks(0, 3, 1), ticks(0, 0.5, 0.1, digits=1), "braking b, m/s²", "m")]  # fmt: skip
     body.append(line(right, [(k * 0.1, k * 0.1 * h / g) for k in range(31)], "refuse", 2.0))
     body.append(dots(right, [(big_a, shift.value), (0.0, 0.0)], "ink", 3.0))
     body.append(text(right.x(big_a) + 6, right.y(shift.value) - 6, f"{BRAKING} m/s²: {number(shift.value * 100, 3)} cm",
                      "start", "ink-2", 10))  # fmt: skip
     body.append(text(right.x(0.0) + 6, right.y(0.0) - 8, "steady: 0", "start", "ink-2", 10))
-    return svg(660, 320, "The cabin's drop on a braking ship lands forward of the vessel by A h / g", "".join(body))
+    return svg(660, 320, "The cabin's drop on a braking ship lands forward of the vessel by b h / g", "".join(body))
 
 
 # --- 3.10: YBC 7289 and the measure of length ---------------------------------------------------
@@ -1823,8 +1836,8 @@ def mirror_helix():
         return x + 0.45 * y, z + 0.32 * y
 
     body = []
-    for left, sign, label in ((40, 1, "right-handed: up as it turns counterclockwise"),
-                              (340, -1, "its image in a mirror at z = 0: left-handed")):  # fmt: skip
+    for left, sign, label in ((40, 1, ("right-handed:", "up as it turns counterclockwise")),
+                              (340, -1, ("its image in a mirror at z = 0:", "left-handed"))):  # fmt: skip
         ys = (-0.4, 2.2) if sign > 0 else (-2.2, 0.4)
         frame = Frame(left + 20, 40, 240, 240, (-1.0, 1.0), ys)
         times = [k * 3.0 / 240 for k in range(241)]
@@ -1833,10 +1846,11 @@ def mirror_helix():
         base, top = project(0, 0, 0), project(0, 0, sign * 2.0)
         body.append(segment(frame.x(base[0]), frame.y(base[1]), frame.x(top[0]), frame.y(top[1]), "ink-3", 1.0, "3 3"))
         body.append(dots(frame, [project(r, 0, 0)], "ink", 3.0))
-        body.append(text(left + 140, 300, label, "middle", "ink-2", 10))
+        body.append(text(left + 140, 300, label[0], "middle", "ink-2", 10))
+        body.append(text(left + 140, 314, label[1], "middle", "ink-2", 10))
         body.append(text(frame.x(top[0]) + 4, frame.y(top[1]) + 4, "+z" if sign > 0 else "−z", "start", "ink-3", 10))
     body.append(segment(320, 40, 320, 280, "ink-3", 1.0, "4 4"))
-    return svg(640, 316, "A right-handed helix and its mirror image", "".join(body))
+    return svg(640, 326, "A right-handed helix and its mirror image", "".join(body))
 
 
 # --- 3.12: motion along a curve -----------------------------------------------------------------
@@ -1903,7 +1917,7 @@ def circle_velocity():
     drawn from one tail, and their difference."""
     from book_figures.ch0_marks import arrow
 
-    left = Frame(60, 40, 220, 220, (-2.8, 2.8), (-2.8, 2.8))
+    left = Frame(60, 52, 220, 220, (-2.8, 2.8), (-2.8, 2.8))
     body = [title(40, 22, "the stone, 2 m at 3 rad/s"),
             left.axes(ticks(-2, 2, 2), ticks(-2, 2, 2), "x, m", "y, m")]  # fmt: skip
     ring = [(2 * math.cos(k * math.pi / 60), 2 * math.sin(k * math.pi / 60)) for k in range(121)]
@@ -1915,7 +1929,7 @@ def circle_velocity():
         body.append(dots(left, [(x, y)], "ink", 3.2))
         body.append(arrow(left.x(x), left.y(y), left.x(x + scale * v[0].value) - left.x(x),
                           left.y(y + scale * v[1].value) - left.y(y), ink, 2.2, 7))  # fmt: skip
-    right = Frame(380, 40, 220, 220, (-7.5, 7.5), (-7.5, 7.5))
+    right = Frame(380, 52, 220, 220, (-7.5, 7.5), (-7.5, 7.5))
     body += [title(360, 22, "the two velocities from one tail"),
              right.axes(ticks(-6, 6, 6), ticks(-6, 6, 6), "vₓ, m/s", "m/s")]  # fmt: skip
     _, v0, _ = stone_state("0")
@@ -1929,9 +1943,9 @@ def circle_velocity():
     body.append(text(right.x(-3.4), right.y(3.6), f"Δv, {number(dv, 3)} m/s", "end", "truth", 10))
     hodo = [(6 * math.cos(k * math.pi / 60), 6 * math.sin(k * math.pi / 60)) for k in range(121)]
     body.append(line(right, hodo, "ink-3", 1.0, "3 3"))
-    body.append(key(60, 290, [("range", "v at 0 s, (0, 6) m/s"), ("refuse", "v a quarter turn later, (−6, 0) m/s"),
+    body.append(key(60, 330, [("range", "v at 0 s, (0, 6) m/s"), ("refuse", "v a quarter turn later, (−6, 0) m/s"),
                               ("truth", "their difference Δv")], size=10))  # fmt: skip
-    return svg(640, 350, "The whirled stone's velocity changes over a quarter turn though its speed does not",
+    return svg(640, 390, "The whirled stone's velocity changes over a quarter turn though its speed does not",
                "".join(body))  # fmt: skip
 
 
@@ -1980,7 +1994,7 @@ def cycloid_cusp():
         body.append(arrow(frame.x(x), frame.y(y), 40 * vx / speed, -40 * vy / speed, "range", 2.0, 6))
         body.append(dots(frame, [(x, y)], "ink", 2.6))
     body.append(dots(frame, [(2 * math.pi, 0)], "refuse", 4.0, hollow=True))
-    body.append(text(frame.x(2 * math.pi), frame.y(0) + 32, "the cusp at 2π s: speed 0, no unit tangent", "middle",
+    body.append(text(frame.x(2 * math.pi) + 40, frame.y(0.3), "the cusp at 2π s: speed 0, no unit tangent", "start",
                      "refuse", 10))  # fmt: skip
     return svg(640, 270, "At a cycloid's cusp the speed is zero and the unit tangent has no value", "".join(body))
 
@@ -2055,7 +2069,7 @@ def recession(t_text, speed="3.13", radius="1"):
 def huygens_recession():
     """A body let go from a circle runs along the tangent, and its distance outside the circle after 1, 2, 3 and 4 equal
     times grows nearly as 1 : 4 : 9 : 16, as a fall does."""
-    frame = Frame(40, 40, 300, 280, (-1.15, 1.45), (-1.1, 1.2))
+    frame = Frame(40, 40, 300, 280, (-1.15, -1.15 + 2.3 * 300 / 280), (-1.1, 1.2))  # one scale on both axes
     body = [title(40, 22, "let go at B, along the tangent")]
     ring = [(math.cos(k * math.pi / 90), math.sin(k * math.pi / 90)) for k in range(181)]
     body.append(line(frame, ring, "ink-3", 1.4))
@@ -2070,14 +2084,14 @@ def huygens_recession():
     body.append(dots(frame, [(1, 0), (0, 0)], "ink", 3.0))
     body.append(text(frame.x(1) + 6, frame.y(0) + 4, "B", "start", "ink", 11))
     body.append(text(frame.x(0) - 6, frame.y(0) + 14, "centre", "end", "ink-2", 10))
-    right = Frame(440, 60, 170, 220, (0.5, 4.5), (0, 0.15))
+    right = Frame(440, 60, 170, 220, (0.5, 4.5), (0, 0.5))
     body.append(title(420, 22, "distance outside the circle"))
-    body.append(right.axes([(k, str(k)) for k in range(1, 5)], ticks(0, 0.12, 0.04, digits=2), "equal times", "radii"))
+    body.append(right.axes([(k, str(k)) for k in range(1, 5)], ticks(0, 0.5, 0.1, digits=1), "equal times", "radii"))
     outs = [(k, math.hypot(1, v * dt * k) - 1) for k in range(1, 5)]
     body.append(dots(right, outs, "refuse", 3.2))
-    body.append(line(right, [(s / 10, (v * dt * s / 10) ** 2 / 2) for s in range(5, 46)], "truth", 1.4, "4 3"))
-    body.append(text(420, 320, "dots: √(R² + v²t²) − R; dashed: v²t²/(2R)", "start", "ink-2", 10))
-    return svg(640, 340, "A body let go from a circle recedes from it as the square of the time", "".join(body))
+    body.append(line(right, [(s / 10, (v * dt * s / 10) ** 2 / 2) for s in range(5, 41)], "truth", 1.4, "4 3"))
+    body.append(text(400, 336, "dots: √(R² + v²t²) − R; dashed: v²t²/(2R)", "start", "ink-2", 10))
+    return svg(640, 350, "A body let go from a circle recedes from it as the square of the time", "".join(body))
 
 
 def huygens_theorems():
@@ -2092,13 +2106,13 @@ def huygens_theorems():
     )
     body = []
     for k, (words, xs, ys, f, xl, yl, xt) in enumerate(panels):
-        left, top = 70 + (k % 2) * 300, 50 + (k // 2) * 200
+        left, top = 70 + (k % 2) * 300, 62 + (k // 2) * 205
         frame = Frame(left, top, 220, 120, xs, ys)
-        body.append(title(left - 30, top - 16, words, size=11))
+        body.append(title(left - 30, top - 28, words, size=11))
         body.append(frame.axes(xt, ticks(0, int(ys[1]) // 10 * 10 if ys[1] > 5 else 3, 10 if ys[1] > 5 else 1), xl, yl))
         pts = [(xs[0] + (xs[1] - xs[0]) * i / 80, f(xs[0] + (xs[1] - xs[0]) * i / 80)) for i in range(81)]
         body.append(line(frame, [p for p in pts if p[1] <= ys[1]], "range", 1.8))
-    return svg(640, 420, "Huygens's first four centrifugal theorems as graphs", "".join(body))
+    return svg(640, 440, "Huygens's first four centrifugal theorems as graphs", "".join(body))
 
 
 def cycloid_centre(phi, radius=1.0):
@@ -2121,10 +2135,10 @@ def cycloid_evolute():
         body.append(segment(frame.x(x), frame.y(y), frame.x(cx), frame.y(cy), "ink-3", 1.1, "4 3"))
         body.append(dots(frame, [(x, y)], "range", 2.8))
         body.append(dots(frame, [(cx, cy)], "refuse", 2.8))
-    body.append(key(70, 340, [("range", "the cycloid of a point on a rolling wheel of radius 1 m"),
+    body.append(key(70, 360, [("range", "the cycloid of a point on a rolling wheel of radius 1 m"),
                               ("refuse", "its centres of curvature: an equal cycloid, π m along and 2 m down"),
                               ("ink-3", "normals, each of length ρ = 4R |sin(φ/2)|", "dash")], size=10))  # fmt: skip
-    return svg(640, 400, "The evolute of a cycloid is an equal cycloid", "".join(body))
+    return svg(640, 416, "The evolute of a cycloid is an equal cycloid", "".join(body))
 
 
 def parabola_centre(x):
@@ -2234,7 +2248,8 @@ def moon_fall():
     body.append(segment(frame.x(0), frame.y(0), frame.x(1), frame.y(math.tan(th)), "ink-3", 0.8, "3 3"))
     body.append(dots(frame, [(1, 0), (math.cos(th), math.sin(th)), (0, 0)], "ink", 3.0))
     body.append(text(frame.x(1) + 6, frame.y(0) + 4, "Moon", "start", "ink", 10))
-    body.append(text(frame.x(1) + 6, frame.y(math.tan(th)), "along the tangent", "start", "ink-2", 10))
+    body.append(text(frame.x(1) + 6, frame.y(math.tan(th)), "along the", "start", "ink-2", 10))
+    body.append(text(frame.x(1) + 6, frame.y(math.tan(th)) + 12, "tangent", "start", "ink-2", 10))
     body.append(text(frame.x(0.9), frame.y(0.62), "fall", "end", "refuse", 10))
     body.append(text(frame.x(0) + 6, frame.y(0) + 14, "Earth", "start", "ink-2", 10))
     right = Frame(400, 50, 210, 230, (0.8, 100), (1e-3, 20), xlog=True, ylog=True)
@@ -2250,7 +2265,7 @@ def moon_fall():
     body.append(text(right.x(1) + 6, right.y(g) - 6, "g_E at the equator", "start", "ink-2", 10))
     body.append(text(right.x(m["ratio_d"]) - 6, right.y(m["a"].value.value) - 10, "the Moon, 4π²a/T²", "end", "range",
                      10))  # fmt: skip
-    body.append(text(400, 338, "dashed: g_E (a_E/r)², the inverse square", "start", "ink-2", 10))
+    body.append(text(380, 338, "dashed: g_E (a_E/r)², the inverse square", "start", "ink-2", 10))
     return svg(640, 350, "The Moon's fall below its tangent and the inverse square", "".join(body))
 
 

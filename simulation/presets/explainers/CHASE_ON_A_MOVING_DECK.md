@@ -16,7 +16,7 @@ At t = 2 s, the mast is at 10 m. Less the mast, the deck cat is 1.99 m and its m
 
 At t = 4.01 s, both cats draw level in the same step, each meeting placed between 3.99 s and 4.03 s: the quay cat at 8.02 m, the deck cat at 28.07 m, 8.02 m ahead of the mast.
 
-At t = 5 s, both cats have passed: 12.5 m against their mice's 10 m, on the deck as on the quay.
+At t = 5 s, both cats have passed their mice: on the quay the cat reads 12.475 m and its mouse 10 m; on the deck, less the mast's 25 m, the same 12.475 m and 10 m.
 
 ### What it shows
 

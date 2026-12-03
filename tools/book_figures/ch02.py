@@ -738,7 +738,8 @@ def mean_speed():
     body.append(text(frame.x(0) + 6, frame.y(a) + 16, f"v₀ = {number(a, 3)} m/s", "start", "ink-2", 10))
     body.append(text(frame.x(2) - 6, frame.y(b) - 8, f"v = {number(b, 4)} m/s at 2 s", "end", "ink-2", 10))
     body.append(text(frame.x(2) + 6, frame.y(m) + 4, f"mean {number(m, 4)} m/s", "start", "ink-2", 10))
-    body.append(text(frame.x(1), frame.y(m / 2), f"area {number(dist.value, 4)} m", "middle", "range", 11))
+    # set between the dashed line at the middle time and the grid line at 1.5 s, which cut no word
+    body.append(text(frame.x(1.25), frame.y(m / 2), f"area {number(dist.value, 4)} m", "middle", "range", 11))
     body.append(text(frame.x(1.62), frame.y(m) - 14, "cut off", "middle", "refuse", 10))
     body.append(text(frame.x(0.38), frame.y(m) + 30, "filled in", "middle", "refuse", 10))
     return svg(560, 324, "Oresme's mean speed: the trapezium and the rectangle of equal area", "".join(body))
@@ -946,7 +947,8 @@ def pull_with_height():
     h_end = big_r * (1 - 5 / g) / 2 / 1000  # where the bound meets the frame's floor, 5 m/s²
     body.append(line(f, [(0, g), (h_end, 5.0)], "ink-3", 1.4, "5 4"))
     body.append(line(f, [(0, g), (2000, g)], "ink-3", 1.0, "2 3"))
-    body.append(key(86, 196, [("truth", "g(R) × (R/(R + h))²"), ("ink-3", "g(R) × (1 − 2h/R)", "dash"),
+    # the key stands in the clear space under the uniform field, right of the curves, which cross none of its words
+    body.append(key(300, 84, [("truth", "g(R) × (R/(R + h))²"), ("ink-3", "g(R) × (1 − 2h/R)", "dash"),
                               ("ink-3", "g(R), a uniform field", "dotted")], size=10))  # fmt: skip
     return svg(510, 290, "The pull against height, with the bound of a uniform field", "".join(body))
 

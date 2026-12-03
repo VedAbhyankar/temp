@@ -1,6 +1,6 @@
 language 1
 scene "Cruising at constant velocity"
-  description "A bike at 5 m/s reaches 100 m at 20 s, and forward Euler makes no error at all."
+  description "A bike at 5 m/s reaches 100 m at 20 s, and forward Euler makes no error."
   follow "Bike"
   view horizontal
   no_evidence "a method case: at constant velocity forward Euler makes no error, so there is no motion to measure against"

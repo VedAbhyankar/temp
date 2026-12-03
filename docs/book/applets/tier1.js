@@ -185,7 +185,7 @@
       kit.legend([["range", "the stone"], ["ink", "the ship and its mast"], ["truth", "where it lands"]]),
       out,
     );
-    const g = pull("9.82");
+    const g = pull("9.820223");
     const top = metres(0, 20);
     const still = speeds(0, 0);
 
@@ -237,7 +237,7 @@
       out.replaceChildren(kit.readout([
         ["the fall lasts", `${kit.range(fall)}, the calculator's root of y = 0`],
         ["it lands", `${kit.range(behind)} along the deck: ${words}`],
-        ["u √(2h/g)", `${kit.short(u.get(0).value * Math.sqrt(40 / 9.82), 5)} m: the lag if the stone lost the ship's velocity`],
+        ["u √(2h/g)", `${kit.short(u.get(0).value * Math.sqrt(40 / 9.820223), 5)} m: the lag if the stone lost the ship's velocity`],
         ["", kit.verdict(Q.agrees(behind, new Quantity(0.0, METRE)), "no experiment on deck tells the ship's speed",
           "a sailor could measure the ship's speed with a stone")],
       ]));

@@ -8,14 +8,16 @@ What it reads:
 - letters are variables, set in italic; sin, cos, lim and the other names in FUNCTIONS
   are upright; a word of three letters or more, or one of WORDS between spaces, is
   text ("for", "on");
-- a number followed by a space and a unit (m, s, m/s², kg) sets the unit upright;
+- a number, or a power of ten, followed by a space and a unit (m, s, m/s², kg, ft) sets the unit
+  upright;
 - subscripts and superscripts in Unicode (x₀, t², 2⁻¹⁰²²), or written x_n, x_{n+1},
-  2^−50, 2^{k+1}; a prime, x′ or x', is a superscript;
+  2^−50, 2^{k+1}; a prime, x′ or x', is a superscript, and so is the star of t* or R*;
 - a fraction written tight, dx/dt or (u + v)/(1 + uv/c²), takes the run of symbols
   touching the stroke on each side; written loose, v² sin 2θ / g, it takes everything
   back to the last +, − or = and on to the next; parentheses around a whole numerator
   or denominator are dropped, as a fraction bar shows the grouping;
 - √ takes the symbol or the bracket after it; ½, ⅓, ¼ are small fractions;
+- a letter with a combining macron, q̄, is set with the bar over it;
 - |x| is a pair of bars; two spaces in a row set two equations apart.
 
 Nothing here computes: the equation is shown as written.
@@ -27,11 +29,11 @@ import re
 FUNCTIONS = {
     "sin", "cos", "tan", "cot", "sec", "csc", "exp", "ln", "log", "lim", "max", "min",
     "sgn", "sign", "curl", "div", "grad", "arg", "det", "erf", "arcsin", "arccos",
-    "arctan", "sinh", "cosh", "tanh",
+    "arctan", "sinh", "cosh", "tanh", "fl", "ulp",
 }  # fmt: skip
 WORDS = {"if", "or", "in", "to", "as", "at", "on", "by", "of", "is", "so", "an", "and"}
 UNITS = re.compile(
-    r"(?:kg|rad|Hz|Pa|m|s|N|J|W)(?:[²³]|⁻¹|⁻²)?(?:[ /·](?:kg|rad|m|s|N|J|W)(?:[²³]|⁻¹|⁻²)?)*"
+    r"(?:kg|rad|Hz|Pa|ft|m|s|N|J|W)(?:[²³]|⁻¹|⁻²)?(?:[ /·](?:kg|rad|ft|m|s|N|J|W)(?:[²³]|⁻¹|⁻²)?)*"
 )
 SUBSCRIPTS = dict(zip("₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ₐₑₒₓₕₖₗₘₙₚₛₜᵢⱼᵣᵤᵥ", "0123456789+−=()aeoxhklmnpstijruv"))
 SUPERSCRIPTS = dict(zip("⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁿⁱᵏᵀᵃᵇᶜᵈᵉᶠᵍʰʲˡᵐᵒᵖʳˢᵗᵘᵛʷˣʸᶻ",
@@ -41,6 +43,7 @@ RELATIONS = set("=≤≥<>≈≠∝≡→←⇒⇔∈∉⊂≪≫~↦")
 ADDITIVE = set("+−±∓")
 OPEN, CLOSE = "([{⟨", ")]}⟩"
 LARGE = set("ΣΠ∫∮∑∏")
+BAR = "\u0304"  # the combining macron of a mean, q̄
 GREEK = "αβγδεζηθικλμνξοπρστυφχψωϕϑΓΔΘΛΞΠΣΦΨΩ"
 
 
@@ -97,7 +100,8 @@ def _tokens(text):
 
 def _unit_at(text, i, out):
     """The unit written at text[i], one space after a number ("9.8 m/s²"), or None."""
-    if not out or out[-1].kind != "mn" or text[i - 2 : i - 1] == " ":
+    powered = len(out) >= 2 and out[-1].kind == "script" and out[-1].text == "sup" and out[-2].kind == "mn"
+    if not out or (out[-1].kind != "mn" and not powered) or text[i - 2 : i - 1] == " ":  # 9.8 m, 10⁻¹¹ m³
         return None
     match = UNITS.match(text, i)
     if not match:
@@ -128,7 +132,12 @@ def _token_at(text, i):
         return Node("prime", "″" if char == "″" else "′"), i + 1
     if char.isascii() and char.isalpha():
         word = re.match(r"[A-Za-z]+", text[i:]).group(0)
-        return _word(word, text, i), i + len(word)
+        end = i + len(word)
+        if text[end : end + 1] == BAR:  # a mean, q̄: the bar set over the last letter
+            made = [Node("mi", letter) for letter in word]
+            made[-1] = Node("mi", word[-1] + BAR)
+            return made, end + 1
+        return _word(word, text, i), end
     if char in VULGAR:
         top, bottom = VULGAR[char]
         node = Node("frac", children=[Node("mn", top), Node("mn", bottom)])
@@ -136,6 +145,8 @@ def _token_at(text, i):
         return node, i + 1
     if char in "-−":
         return Node("mo", "−"), i + 1
+    if char == "*" and i > 0 and text[i - 1].isalpha():  # a starred symbol, t* or R*: the star set as a superscript
+        return _script("sup", [Node("mo", "∗")]), i + 1
     if char == "*":
         return Node("mo", "·"), i + 1
     if char in LARGE:
@@ -357,6 +368,8 @@ def _ml(node, base=False):
     inner = _join(node.children)
     if kind == "prime":
         return f'<mo lspace="0" rspace="0">{text}</mo>'
+    if kind == "mi" and text.endswith(BAR):
+        return f'<mover accent="true"><mi>{text[:-1]}</mi><mo stretchy="false">¯</mo></mover>'
     if kind == "mi":
         return f"<mi>{text}</mi>" + (THIN if node.text in FUNCTIONS and not base else "")
     if kind == "mn":

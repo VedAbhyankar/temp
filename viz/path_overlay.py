@@ -14,6 +14,7 @@ from PySide6.QtGui import QBrush, QColor, QPen, QPolygonF
 
 from viz import theme
 from viz.formatting import number
+from viz.plane_axes import BOTTOM_BAND, LEFT_BAND, si_prefix
 from viz.body_drawing import CHIP_PAD, cased_text, chip, sphere
 from viz.trail_cache import signature
 
@@ -81,11 +82,14 @@ def arrow(painter, start, unit, length, colour, style, label, taken=None):
     metrics = painter.fontMetrics()
     wide, high = metrics.horizontalAdvance(label) + 2 * CHIP_PAD[0], metrics.height() + 2 * CHIP_PAD[1]
     device = painter.device()
-    spots = [(5.0, -high - 8.0), (5.0, 8.0), (-wide - 5.0, -high - 8.0), (-wide - 5.0, 8.0)]
+    ahead_x = 5.0 if unit.x() >= 0.0 else -wide - 5.0  # first the corner the arrow points to: T and N at right
+    ahead_y = -high - 4.0 if unit.y() <= 0.0 else 4.0  # angles then put their chips in different quarters
+    behind_x, behind_y = (-wide - 5.0 if ahead_x > 0.0 else 5.0), (4.0 if ahead_y < 0.0 else -high - 4.0)
+    spots = [(ahead_x, ahead_y), (ahead_x, behind_y), (behind_x, ahead_y), (behind_x, behind_y)]
     places = []
-    for dx, dy in spots:  # keep the chip inside the view: a tip near the edge is not cut off
+    for dx, dy in spots:  # keep the chip inside the view, clear of the y numbers: a tip near the edge is not cut off
         place = QRectF(end.x() + dx, end.y() + dy, wide, high)
-        place.moveLeft(max(2.0, min(place.left(), device.width() - wide - 2.0)))
+        place.moveLeft(max(LEFT_BAND + 4.0, min(place.left(), device.width() - wide - 2.0)))
         place.moveTop(max(2.0, min(place.top(), device.height() - high - 22.0)))
         places.append(place)
     clear = [p for p in places if not any(p.adjusted(-2, -1, 2, 1).intersects(t) for t in (taken or ()))]
@@ -178,6 +182,17 @@ class PathOverlay:
                             Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))  # fmt: skip
         painter.drawPolyline(trace)
         at = view._point(projection, values(row["r"]))
+        if getattr(view, "show_position", False):  # r from the origin, at the view's own scale, as a body's is
+            place = values(row["r"])
+            zero = view._point(projection, tuple(0.0 for _ in place))
+            dx, dy = projection.offset(*place)
+            offset = (dx * projection.scale, dy * projection.scale)
+            pen_colour, width, style = view.kind_pen("position")
+            view._draw_arrow(painter, zero, offset, pen_colour, width, style=style)
+            view._draw_tip_label(painter, zero, offset, f"r of {row['name']}", pen_colour)
+            if hasattr(view, "_arrows"):  # kept for the pointer to name, and for the name to keep clear of
+                view._arrows.append((zero, QPointF(zero.x() + offset[0], zero.y() + offset[1]),
+                                     f"{row['name']}: position r"))  # fmt: skip
         for shown, key, kind in ((view.show_acceleration, "a", "acceleration"),
                                  (view.show_velocity, "v", "velocity")):  # fmt: skip
             if shown and row[key] is not None:  # the readings' own vectors, drawn as a body's are
@@ -255,7 +270,14 @@ class PathOverlay:
         painter.setPen(QPen(theme.colour(theme.INK_3, 160), 1.0, Qt.PenStyle.DashLine))  # faint: N lies along it
         painter.drawLine(body, centre)
         middle = QPointF(0.5 * (body.x() + centre.x()), 0.5 * (body.y() + centre.y()))
-        cased_text(painter, middle + QPointF(4.0, -4.0), f"ρ = {number(row['radius']['value'], 4)} m", ink)
+        radius = row["radius"]["value"]
+        factor, prefix = si_prefix(radius)  # 384.4 Mm: the prefix the axes use for a length of that size
+        text = f"ρ = {number(radius / factor, 4)} {prefix}m"
+        metrics, device = painter.fontMetrics(), painter.device()
+        # under the line's middle, kept inside the view and clear of the axes' numbers
+        x = max(LEFT_BAND + 4.0, min(middle.x() + 4.0, device.width() - metrics.horizontalAdvance(text) - 4.0))
+        y = max(metrics.ascent() + 4.0, min(middle.y() + metrics.ascent() + 4.0, device.height() - BOTTOM_BAND - 6.0))
+        cased_text(painter, QPointF(x, y), text, ink)
 
 
 def install(window):
