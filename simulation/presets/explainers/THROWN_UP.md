@@ -36,29 +36,6 @@ The t² term of the throw is the law of fall. Riccioli's timed drops from the to
 
 No air (A0.14): a real ball rises a little lower, and its fall takes longer than its rise.
 
-### Build it yourself
-
-```python
-from simulation.uniform_field import surface_pull, uniform_field_model_error
-
-scene.set_step_size(decimal("0.001", SECOND))
-fall = -surface_pull("earth")  # the Earth's pull at its surface, one object (A0.20)
-ball = scene.add_object(
-    "Ball",
-    x=0.0 * METRE,
-    v=decimal("14.7", METRE_PER_SECOND),
-    a=fall,
-)
-scene.watch_velocity(ball.id, 0.0 * METRE_PER_SECOND)
-scene.carry_model_error(
-    "the uniform field over the fall",
-    uniform_field_model_error(decimal("11.00", METRE), "earth"),
-    "first omitted term",
-    "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
-)
-scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE))
-```
-
 ### Sources
 
 MIT 8.01 Fall 1999 (Lewin), Lec. 2 (vertical throws). G. B. Riccioli, *Almagestum Novum*, Bologna (1651), liber IX, sectio IV, caput XXVI, pp. 384-387.

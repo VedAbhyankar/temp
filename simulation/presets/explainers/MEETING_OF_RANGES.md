@@ -30,20 +30,6 @@ Halve each input's least count: the window's radius halves too, to about 0.12 s.
 
 The speeds hold steady, each at one unknown value inside its range (A0.13); a runner whose speed wanders within the range is another problem.
 
-### Build it yourself
-
-```python
-scene.set_step_size(decimal("0.001", SECOND))
-achilles = scene.add_object("Achilles", x=decimal("0.0", METRE),
-                            v=between(decimal("9.9", METRE_PER_SECOND), decimal("10.1", METRE_PER_SECOND)),
-                            a=decimal("0.0", METRE_PER_SECOND_SQUARED))
-tortoise = scene.add_object("Tortoise", x=between(decimal("99.5", METRE), decimal("100.5", METRE)),
-                            v=between(decimal("0.95", METRE_PER_SECOND), decimal("1.05", METRE_PER_SECOND)),
-                            a=decimal("0.0", METRE_PER_SECOND_SQUARED))
-meet = scene.watch_meeting(achilles.id, tortoise.id)
-scene.stop_when(meet)
-```
-
 ### Sources
 
 Zeno's race as Aristotle's *Physics* VI.9 reports it, the calculator's arithmetic is the project's; the ranges are labelled assumptions with the speedometer's and the tape's least counts.

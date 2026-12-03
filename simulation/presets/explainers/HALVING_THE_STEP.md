@@ -30,28 +30,6 @@ In Compare, add 0.025 s and 0.0125 s: the noticed landings close in on 2.018 s f
 
 Forward Euler holds the acceleration fixed through each step (A0.15, A0.16); the higher-order integrators that shrink this error faster arrive in Tier 5.
 
-### Build it yourself
-
-```python
-from simulation.uniform_field import surface_pull, uniform_field_model_error
-
-scene.set_step_size(decimal("0.1", SECOND))
-fall = -surface_pull("earth")  # the Earth's pull at its surface, one object (A0.14, A0.20)
-ball = scene.add_object(
-    "Ball",
-    x=decimal("20", METRE),
-    v=0.0 * METRE_PER_SECOND,
-    a=fall,
-)
-scene.carry_model_error(
-    "the uniform field over the fall",
-    uniform_field_model_error(decimal("20", METRE), "earth"),
-    "first omitted term",
-    "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
-)
-scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE))
-```
-
 ### Sources
 
 MIT 18.03 Spring 2010 (Mattuck), Lec. 2 (Euler's numerical method and its error); MIT 8.01 Fall 1999 (Lewin), Lec. 2.

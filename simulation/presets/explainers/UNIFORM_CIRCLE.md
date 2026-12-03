@@ -30,17 +30,6 @@ Double ω to 6 rad/s: 12 m/s and 72 m/s², four times the acceleration. Keep 12 
 
 The circle is prescribed (A1.20): the string's pull that holds it is Tier 2's.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.01", SECOND))
-centre = Vector2(0.0 * METRE, 0.0 * METRE)
-stone = curvilinear.circle(centre, decimal("2", METRE), Quantity(0.0), decimal("3", SECOND**-1))
-scene.add_path("Stone", stone, pole=centre)
-scene.stop_at_time(decimal("2.1", SECOND))
-```
-
 ### Sources
 
 MIT 8.01 Fall 1999 (Lewin), Lecture 5 (circular motion, a = v²/r). The radius and rate are illustrative, chosen for the scene.

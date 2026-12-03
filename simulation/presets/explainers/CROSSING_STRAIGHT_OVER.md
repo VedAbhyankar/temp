@@ -30,28 +30,6 @@ Head upstream less, at (−2, 4) m/s through the water: the crossing still takes
 
 The current is uniform across the river (A0.13); a real river runs faster in the middle than at the banks.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.01", SECOND))
-current = Vector2(decimal("3", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND)
-through_the_water = Vector2(decimal("-3", METRE_PER_SECOND), decimal("4", METRE_PER_SECOND))
-scene.add_object(
-    "Float",
-    x=Vector2(0.0 * METRE, 0.0 * METRE),
-    v=current,
-    a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, 0.0 * METRE_PER_SECOND_SQUARED),
-)
-boat = scene.add_object(
-    "Boat",
-    x=Vector2(0.0 * METRE, 0.0 * METRE),
-    v=through_the_water + current,
-    a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, 0.0 * METRE_PER_SECOND_SQUARED),
-)
-scene.stop_when(scene.watch_position(boat.id, decimal("100", METRE), axis=1))
-```
-
 ### Sources
 
 MIT 8.01 Fall 1999 (Lewin), Lec. 3–4 (relative velocity by vector addition and subtraction).

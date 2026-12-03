@@ -32,54 +32,6 @@ Set k to 0.01 per metre: the drag doubles and the flight shortens further, with 
 
 The drag is a scheduled acceleration taken from the vacuum flight (A0.14); the drag that follows the ball's own velocity is Tier 9's.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
-scene.carry_model_error(
-    "the uniform field over the flight",
-    uniform_field_model_error(decimal("10.19", METRE), "earth"),
-    "first omitted term",
-    "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
-)
-scene.carry_model_error(
-    "the field's turning over the flight",
-    turning_model_error(decimal("40.74", METRE), "earth"),
-    "first omitted term",
-    "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)",
-)
-scene.carry_model_error(
-    "the preview's drag set from the vacuum velocity",
-    quoted("1.19", METRE),
-    "first omitted term",
-    "the windowed drag less the full quadratic drag at k = 0.005 per metre, a standard-library "
-    "integration at step 1e-4 s (the sprint's figures, docs/project/stops/stop01_specs.md, T1-02)",
-)
-ball = scene.add_object(
-    "Ball",
-    x=Vector2(0.0 * METRE, 0.0 * METRE),
-    v=polar(decimal("20", METRE_PER_SECOND), degrees(decimal("45", DIMENSIONLESS))),
-    a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, -surface_pull("earth")),
-)
-for start, end, ax, ay in (
-    ("0.00", "0.25", "-1.4142", "-1.4142"), ("0.25", "0.50", "-1.2973", "-1.0721"),
-    ("0.50", "0.75", "-1.1942", "-0.7796"), ("0.75", "1.00", "-1.1089", "-0.5314"),
-    ("1.00", "1.25", "-1.0457", "-0.3196"), ("1.25", "1.50", "-1.0087", "-0.1332"),
-    ("1.50", "1.75", "-1.0009", "0.0416"), ("1.75", "2.00", "-1.0229", "0.2201"),
-    ("2.00", "2.25", "-1.0729", "0.4171"), ("2.25", "2.50", "-1.1473", "0.6452"),
-    ("2.50", "2.75", "-1.2416", "0.9138"), ("2.75", "3.00", "-1.3518", "1.2296"),
-):
-    scene.schedule_acceleration(
-        ball.id,
-        decimal(start, SECOND),
-        Vector2(decimal(ax, METRE_PER_SECOND_SQUARED), decimal(ay, METRE_PER_SECOND_SQUARED)),
-        until=decimal(end, SECOND),
-    )
-scene.watch_velocity(ball.id, 0.0 * METRE_PER_SECOND, axis=1)
-scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE, axis=1))
-```
-
 ### Sources
 
 The drag's form, a = -k |v| v with k = 0.005 per metre, is a labelled choice: no source fixes k here, and Tier 9's datasets (a baseball's and a cannon ball's drag) will. The vacuum flight and the full quadratic drag (35.27 m) are the sprint's standard-library integration at step 1e-4 s (`docs/project/stops/stop01_specs.md`, T1-02). The model errors are `simulation/uniform_field.py` and the carried preview error of A0.40.

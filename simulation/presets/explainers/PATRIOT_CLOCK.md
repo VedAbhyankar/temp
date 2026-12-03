@@ -40,20 +40,6 @@ GAO's Appendix II prints the lags 0.0034, 0.0275, 0.0687, 0.1648, 0.2472 and 0.3
 
 The Scud flies on a straight line at a steady speed (A0.13); the radar's tracking gate, its geometry and the Scud's descent are left out.
 
-### Build it yourself
-
-```python
-scene.set_step_size(decimal("360", SECOND))
-scene.set_clock_register(decimal("0.1", SECOND), 23)
-speed = scud_speed()
-scene.add_object("Scud", x=0.0 * METRE, v=speed, a=0.0 * METRE_PER_SECOND_SQUARED)
-held = scene.clock_register()[1] / decimal("0.1", SECOND)
-scene.add_object(
-    "Range gate", x=0.0 * METRE, v=speed * held, a=0.0 * METRE_PER_SECOND_SQUARED
-)
-scene.stop_at_time(decimal("100", DIMENSIONLESS) * HOUR)
-```
-
 ### Sources
 
 U.S. General Accounting Office, *Patriot Missile Defense: Software Problem Led to System Failure at Dhahran, Saudi Arabia*, GAO/IMTEC-92-26 (1992), Appendix II, p. 15, and pp. 5 to 6 for the Scud's speed (`simulation/datasets/patriot.py`); R. Skeel, "Roundoff Error and the Patriot Missile", *SIAM News* 25, no. 4 (1992), p. 11; MIT 8.01 Fall 1999 (Lewin), Lec. 1 (units and uncertainties).

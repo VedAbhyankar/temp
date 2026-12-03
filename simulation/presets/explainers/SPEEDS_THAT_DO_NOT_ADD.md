@@ -30,21 +30,6 @@ Set the limit to 1000 m/s: the fast pair reads 119.57 m/s. Set it to 70 m/s: 69.
 
 An alternate universe (A1.13 bent): only the readings follow Lorentz's rule, and the ships' own clocks and lengths, which Tier 13a's relativity also changes, stay Galilean.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.01", SECOND))
-scene.bend("A1.13", decimal("100", METRE_PER_SECOND))  # a limiting speed of 100 m/s
-ships = (("Ship A, 60 m/s east", "0", "0", "60"), ("Ship B, 60 m/s west", "500", "30", "-60"),
-         ("Ship C, 6 m/s east", "0", "100", "6"), ("Ship D, 6 m/s west", "500", "130", "-6"))
-for name, x, y, speed in ships:
-    scene.add_object(name, x=Vector2(decimal(x, METRE), decimal(y, METRE)),
-                     v=Vector2(decimal(speed, METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
-                     a=Vector.zero(2, METRE_PER_SECOND_SQUARED))
-scene.stop_at_time(decimal("4", SECOND))
-```
-
 ### Sources
 
 Galileo, *Dialogue Concerning the Two Chief World Systems*, Second Day (the ship), the subtraction of velocities (A1.13); Einstein's law of composition of velocities, as `physics/relativity/special/lorentz.py` states it (A13.11), which Tier 13a derives; the bend is logged in `docs/notes/tier_notes/tier1.md`, entry 35.

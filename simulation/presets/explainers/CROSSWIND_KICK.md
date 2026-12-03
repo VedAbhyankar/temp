@@ -26,28 +26,6 @@ Forces in three axes add and act axis by axis: a force across moves the ball acr
 
 Make the windblown ball twice as heavy, 0.9 kg: the same wind gives it half the acceleration, and it lands 4.6087 m to the side.
 
-### Build it yourself
-
-```python
-scene.set_axes(3)
-scene.set_step_size(decimal("0.001", SECOND))
-scene.set_planet("earth")
-for name in ("Kick in still air", "Kick in a crosswind"):
-    ball = scene.add_body(
-        name,
-        x=Vector3(0.0 * METRE, 0.0 * METRE, 0.0 * METRE),
-        v=spherical(
-            decimal("20", METRE_PER_SECOND),
-            degrees(decimal("45", DIMENSIONLESS)),
-            degrees(decimal("0", DIMENSIONLESS)),
-        ),
-        mass=decimal("0.45", KILOGRAM),
-    )
-    landing = scene.watch_position(ball.id, 0.0 * METRE, axis=1)
-scene.set_force(ball.id, "wind", Vector3(0.0 * NEWTON, 0.0 * NEWTON, decimal("1", NEWTON)))
-scene.stop_when(landing)
-```
-
 ### Sources
 
 MIT 8.01 Fall 1999 (Lewin), Lecture 6, "Newton's First, Second, and Third Laws" (F = ma as a vector relationship); Shiffman, *The Nature of Code*, Chapter 2, "Forces" (a wind as a force applied every frame); G. Petit and B. Luzum (eds.), IERS Conventions (2010), table 1.1 (the Earth's G M).

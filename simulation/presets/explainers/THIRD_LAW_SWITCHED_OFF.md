@@ -26,44 +26,6 @@ Newton's third law is what forbids a self-propelled pair. A force between two bo
 
 Remove the two one-sided pucks (the Objects panel's Remove) and run: the Laws table reads momentum kept and angular momentum *kept*, and only energy *changes*, by the 27 J the spring gives the honest pair. End the light puck's one-sided push at 0.5 s in place of 1 s: the pair's momentum stops at (3, 0) kg m/s, the light puck coasts at 3 m/s, and the pair's centre of mass at 1 m/s.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.01", SECOND))
-at_rest = Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND)
-push = Vector2(decimal("6", NEWTON), 0.0 * NEWTON)
-heavy = scene.add_body(
-    "Heavy puck, honest pair",
-    x=Vector2(0.0 * METRE, decimal("2", METRE)),
-    v=at_rest,
-    mass=decimal("2", KILOGRAM),
-)
-light = scene.add_body(
-    "Light puck, honest pair",
-    x=Vector2(decimal("1", METRE), decimal("2", METRE)),
-    v=at_rest,
-    mass=decimal("1", KILOGRAM),
-)
-scene.add_body(
-    "Heavy puck, one-sided pair",
-    x=Vector2(0.0 * METRE, decimal("-2", METRE)),
-    v=at_rest,
-    mass=decimal("2", KILOGRAM),
-)
-pushed = scene.add_body(
-    "Light puck, one-sided pair",
-    x=Vector2(decimal("1", METRE), decimal("-2", METRE)),
-    v=at_rest,
-    mass=decimal("1", KILOGRAM),
-)
-scene.set_force_pair(light.id, heavy.id, "spring", push)
-scene.schedule_force_pair(light.id, heavy.id, decimal("1", SECOND), "spring", None)
-scene.set_force(pushed.id, "spring", push)
-scene.schedule_force(pushed.id, decimal("1", SECOND), "spring", None)
-scene.stop_at_time(decimal("3", SECOND))
-```
-
 ### Sources
 
 MIT 8.01 Fall 1999 (Lewin), Lecture 6 (Newton's third law: contact forces as pairs, the recoil of a gun); Newton, *Principia* (1687), Law III, and Corollary IV (the common centre of gravity of bodies acting on one another does not change its state of motion).

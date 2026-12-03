@@ -30,20 +30,6 @@ Each of the tablet's numbers is written to its last sexagesimal place, which set
 
 The tablet's own method of finding the root is not reconstructed here; the run tests its result.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
-scene.add_object(
-    "Corner",
-    x=Vector2(decimal("30", METRE), decimal("30", METRE)),
-    v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-    a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, 0.0 * METRE_PER_SECOND_SQUARED),
-)
-scene.stop_at_time(decimal("0.001", SECOND))
-```
-
 ### Sources
 
 Fowler, D. and Robson, E. (1998), "Square root approximations in Old Babylonian mathematics: YBC 7289 in context", *Historia Mathematica* 25, 366 to 378: the primary, unread in this sprint, and listed for the owner. The figures here are read from the English Wikipedia article "YBC 7289" (secondary): the square of side 30, the numbers 42;25,35 and 1;24,51,10, and the date. The sexagesimal conversions and the half-unit ranges are the project's own arithmetic (`docs/project/stops/stop01_specs.md`, section 1.5).

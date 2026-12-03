@@ -28,28 +28,6 @@ The dot product sums a force's work axis by axis: in three axes, F · d = F_x d_
 
 Thrust straight up instead, (0, 14.8, 0) N. The thrust does 147.401 J (it reads 147.328 ± 0.074 J). The drone tops out at the same 15.0100 m at the same 3.01419 s, and lands at 4.76261 s straight down, at 17.1698 m/s with 147.40 J: the 50 J the sideways thrust gave is gone.
 
-### Build it yourself
-
-```python
-scene.set_axes(3)
-scene.set_step_size(decimal("0.001", SECOND))
-scene.set_planet("earth")
-drone = scene.add_body(
-    "Drone",
-    x=Vector3(0.0 * METRE, 0.0 * METRE, 0.0 * METRE),
-    v=Vector3(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-    mass=decimal("1", KILOGRAM),
-)
-scene.set_force(
-    drone.id,
-    "thrust",
-    Vector3(decimal("3", NEWTON), decimal("14.8", NEWTON), decimal("4", NEWTON)),
-)
-scene.schedule_force(drone.id, decimal("2", SECOND), "thrust", None)
-scene.watch_velocity(drone.id, 0.0 * METRE_PER_SECOND, axis=1)
-scene.stop_when(scene.watch_position(drone.id, 0.0 * METRE, axis=1))
-```
-
 ### Sources
 
 MIT 8.01 Fall 1999 (Lewin), Lecture 11, "Work, Energy, and Universal Gravitation" (work as force dot displacement, the work–energy theorem); Lecture 3, "Vectors" (the dot product, in three dimensions); Daniel Shiffman, *The Nature of Code* (2024), Chapter 5, "Autonomous Agents", section "The Dot Product".

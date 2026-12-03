@@ -30,30 +30,6 @@ Stand the scene on the Earth (`set_planet("earth")`): the crate now weighs 98.20
 
 Measured. The Evidence panel sets the Moon's pull in this scene beside Apollo 17's gravimeter. A gravimeter carried on the lunar rover read the change of gravity from station to station across the Taurus-Littrow valley, and tied to a known value on the Earth it gave 162 694.6 milligals at the lunar module's site, 1.626946 m/s², with "an uncertainty of ±5 mgal" ascribed to it, 5 × 10⁻⁵ m/s², read here as a standard uncertainty (Talwani and others, chapter 13 of the Apollo 17 Preliminary Science Report, NASA SP-330, 1973). The scene's pull is G M/r² for the Moon's measured G M and mean radius, 1.62421 m/s². The valley lies 2626.1 ± 4.9 m below that sphere: its floor is 1,734,773.9 m from the Moon's centre of mass at the lunar module (Haase and others, *Earth and Space Science* 6, 2019, Table 3, the radius from a terrain model tied to laser altimetry, 3σ from the paper's two stated accuracies, 1 m and 1.3 m). The report's own free-air gradient, 2 g/r = 0.19 mgal/m (the formula's value to two digits, so within half a unit of the last digit), carries the pull down: 1.62421 m/s² plus 0.19 mgal/m over 2626.1 m gives 1.62921 m/s². The range, 1.62902 to 1.62939 m/s², holds the radius's 3σ, the gradient's rounding, the terms of the inverse-square law beyond the gradient's first order (g x² (3 − 2x)/(1 − x)² for x the depth over the radius, 1.1 × 10⁻⁵ m/s²) and the planet's turning left out. The measurement lies 2.26 × 10⁻³ m/s² below the nominal pull, 45.2σ from the nominal value and at least 41.5σ from every value the range allows: disagrees. The 0.14 percent between them is what a sphere leaves out: the Moon's mass anomalies and its flattening, which the scene's single G M at a centre does not hold (A5.27). The weight in the first paragraph, 16.24 N for 10 kg, is this pull; the measured pull would make it 16.27 N.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
-scene.set_planet("moon")
-pushed = scene.add_body(
-    "Pushed crate",
-    x=Vector2(0.0 * METRE, decimal("5", METRE)),
-    v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-    mass=decimal("10", KILOGRAM),
-)
-scene.set_force(pushed.id, "push", Vector2(decimal("50", NEWTON), 0.0 * NEWTON))
-dropped = scene.add_body(
-    "Dropped crate",
-    x=Vector2(0.0 * METRE, decimal("5", METRE)),
-    v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-    mass=decimal("10", KILOGRAM),
-)
-scene.watch_velocity(pushed.id, decimal("5", METRE_PER_SECOND), axis=0)
-scene.watch_position(pushed.id, 0.0 * METRE, axis=1)
-scene.stop_when(scene.watch_position(dropped.id, 0.0 * METRE, axis=1))
-```
-
 ### Sources
 
 NASA NSSDC, *Moon Fact Sheet* (nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html: volumetric mean radius 1737.4 km, surface gravity 1.62 m/s²), the Moon's G M as measured by the GRAIL mission; MIT 8.01 Fall 1999 (Lewin), Lecture 7, "Weight, Perceived Gravity, and Weightlessness"; Shiffman, *The Nature of Code*, Chapter 2, "Forces" ("Weight vs. Mass": weight "is technically the force of gravity on an object").

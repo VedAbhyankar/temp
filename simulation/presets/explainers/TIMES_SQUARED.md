@@ -36,30 +36,6 @@ Galileo's folio 107v gives distances in equal beats down a plane; fitted as d âˆ
 
 No air (A0.14): over 44 m drag makes the highest ball land measurably later than âˆš(2h/g).
 
-### Build it yourself
-
-```python
-from simulation.uniform_field import surface_pull, uniform_field_model_error
-
-scene.set_step_size(decimal("0.001", SECOND))
-fall = -surface_pull("earth")  # the Earth's pull at its surface, one object (A0.20)
-for height in ("4.9", "19.6", "44.1"):
-    ball = scene.add_object(
-        f"Ball from {height} m",
-        x=decimal(height, METRE),
-        v=0.0 * METRE_PER_SECOND,
-        a=fall,
-    )
-    landing = scene.watch_position(ball.id, 0.0 * METRE)
-scene.carry_model_error(
-    "the uniform field over the fall",
-    uniform_field_model_error(decimal("44.1", METRE), "earth"),
-    "first omitted term",
-    "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
-)
-scene.stop_when(landing)
-```
-
 ### Sources
 
 Galileo, *Two New Sciences* (1638), Third Day, Theorem II; Ms. Gal. 72, folio 107v (`simulation/datasets/galileo.py`); MIT 8.01 Fall 1999 (Lewin), Lec. 2.

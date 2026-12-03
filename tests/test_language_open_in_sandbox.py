@@ -97,9 +97,20 @@ def test_a_file_without_the_language_line_is_not_the_new_language():
 def test_a_presets_own_program_opens_with_its_explainer_and_the_program_below_it(window):
     assert window.open_program(ROOT / "worlds" / "tier1" / "CLIMB_IN_A_CROSSWIND.scene")
     shown = window.explainer.browser.toPlainText()
-    assert shown.index("The question") < shown.index("Where the model stops") < shown.index("Program")
-    assert "CLIMB_IN_A_CROSSWIND.scene, as the compiler read it" in shown
+    assert shown.index("The question") < shown.index("Where the model stops") < shown.index("The program")
+    assert "worlds/tier1/CLIMB_IN_A_CROSSWIND.scene, the program this scene is built from" in shown
     assert window.preset.description.startswith("Climbing at")
+
+
+@pytest.mark.parametrize("key", ["BALL_DROP", "LAUNCH_45"])
+def test_a_preset_opened_from_the_menu_shows_its_program_where_the_recipe_was(window, key):
+    from simulation import presets
+
+    window.load_preset(key)
+    shown = window.explainer.browser.toPlainText()
+    assert "Build it yourself" not in shown and "scene.add_object" not in shown
+    assert shown.index("Try") < shown.index("The program") < shown.index("Sources")
+    assert f"worlds/tier{presets.find_preset(key).tier}/{key}.scene" in shown
 
 
 def test_a_program_of_no_preset_keeps_the_compilers_text_alone(window):

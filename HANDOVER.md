@@ -226,7 +226,9 @@ every tier of the scope, 0 to 19 and the phases after it.
   the id on the line of the check, so that a refusal can name it.
 - After changing an assumption, the guide or a tier's notes: `python tools/assumptions_table.py`,
   `python tools/build_guide.py`, `python tools/style.py scan`.
-- An explainer's "Build it yourself" is the preset's build function exactly; a test checks it builds the same scene.
+- An explainer of a tier not yet cut over ends with "Build it yourself", the preset's build function exactly; a test checks
+  it builds the same scene. A cut-over tier's explainer has no such section: the Guide and the lab pages show the preset's
+  program under "The program" before Sources (`viz/program_section.py`).
 - A preset that changes needs its explainer, its tier's notes (Measured tables) and its walkthrough regenerated:
   `python tools/run_preset.py KEY --at …` prints what the sandbox shows.
 

@@ -44,17 +44,6 @@ Each distance is printed to the whole punto, so its standard uncertainty is 1/(2
 
 The ball's acceleration is given outright (A0.14); its rolling, which takes 2/7 of the energy into the turn, is Tier 6's.
 
-### Build it yourself
-
-```python
-scene.set_step_size(decimal("0.001", SECOND))
-k = folio_107v_acceleration() * PUNTO / (TEMPO * TEMPO)
-ball = scene.add_object("Ball", x=0.0 * METRE, v=0.0 * METRE_PER_SECOND, a=k)
-for distance in DISTANCES_107V:
-    scene.watch_position(ball.id, decimal(distance, DIMENSIONLESS) * PUNTO)
-scene.stop_at_time(decimal("8", DIMENSIONLESS) * TEMPO)
-```
-
 ### Sources
 
 Galileo Galilei, Ms. Gal. 72, folio 107v, text block C01, in the electronic representation of the Biblioteca Nazionale Centrale, the Istituto e Museo di Storia della Scienza and the Max Planck Institute for the History of Science (`simulation/datasets/galileo.py`); S. Drake, *Galileo: Pioneer Scientist* (University of Toronto Press, 1990), p. 10, for the plane, the punto of 0.94 mm and the beat of 0.55 s; R. Vergara Caffarelli (2005) for the rival punto of 2.29 mm; MIT 8.01 Fall 1999 (Lewin), Lec. 2 (uniform acceleration).

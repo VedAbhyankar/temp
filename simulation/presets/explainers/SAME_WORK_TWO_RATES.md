@@ -28,27 +28,6 @@ Work and power answer different questions: how much energy a force hands over, a
 
 Make the fast push 40 N for 0.25 s. It still does 50 J (it reads 49.9 ± 0.1 J), and its block reaches 10 m/s at 0.25 s, when its power is 40 N × 10 m/s = 400 W. The block reaches x = 5 m at 0.625 s.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.0005", SECOND))
-for name, lane, push, ends in (
-    ("Slow push", "0", "5", "2"),
-    ("Fast push", "1", "20", "0.5"),
-):
-    block = scene.add_body(
-        name,
-        x=Vector2(0.0 * METRE, decimal(lane, METRE)),
-        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=decimal("1", KILOGRAM),
-    )
-    scene.set_force(block.id, "push", Vector2(decimal(push, NEWTON), 0.0 * NEWTON))
-    scene.schedule_force(block.id, decimal(ends, SECOND), "push", None)
-    scene.watch_position(block.id, decimal("5", METRE), axis=0)
-scene.stop_at_time(decimal("2", SECOND))
-```
-
 ### Sources
 
 MIT 8.01 Fall 1999 (Lewin), Lecture 14, "Orbits and Escape Velocity" (power as the rate of doing work); Lecture 11, "Work, Energy, and Universal Gravitation" (work by a constant force).

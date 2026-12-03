@@ -32,28 +32,6 @@ A frame that accelerates breaks Newton's first two laws until the frame force �
 
 Untick "count the frame's forces" in the Frame tab. The laws fail at once, for both bodies: the unexplained acceleration reads (0, 9.81993) m/s², the elevator's −A, since a weight now acts on an apple that does not fall. Tick it again and the verdict returns. Then put the elevator on a cable: give it a force (0, 11780) N, 1.2 times its weight, so that it rises at about 1.96 m/s². The apple, free of the cable, falls toward the floor in the elevator's frame at about 11.8 m/s², its weight and a frame force both pointing down.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
-scene.set_planet("earth")
-elevator = scene.add_body(
-    "Elevator",
-    x=Vector2(0.0 * METRE, decimal("100", METRE)),
-    v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-    mass=decimal("1000", KILOGRAM),
-)
-scene.add_body(
-    "Apple",
-    x=Vector2(0.0 * METRE, decimal("101.5", METRE)),
-    v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-    mass=decimal("0.2", KILOGRAM),
-)
-scene.set_frame(elevator.id)
-scene.stop_at_time(decimal("1", SECOND))
-```
-
 ### Sources
 
 A. Einstein, "Über das Relativitätsprinzip und die aus demselben gezogenen Folgerungen", Jahrbuch der Radioaktivität und Elektronik 4, 411 (1907), section 17, the equivalence of a uniformly accelerated frame and a uniform field; D. Kleppner and R. Kolenkow, An Introduction to Mechanics (2nd ed., 2014), chapter 9, "Noninertial Systems and Fictitious Forces"; MIT 8.01 Fall 1999 (Lewin), Lecture 7, "Weight, Perceived Gravity and Weightlessness".

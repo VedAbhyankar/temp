@@ -28,30 +28,6 @@ The third law: forces come in pairs, equal and opposite, one on each body, so th
 
 Let them push for 1 s instead, the pair's end scheduled at 1 s: they move off at −4 and +2 m/s, and at 2 s the calculator has them at −6 m and 4 m.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.00025", SECOND))
-light = scene.add_body(
-    "Light skater",
-    x=Vector2(0.0 * METRE, 0.0 * METRE),
-    v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-    mass=decimal("50", KILOGRAM),
-)
-heavy = scene.add_body(
-    "Heavy skater",
-    x=Vector2(decimal("1", METRE), 0.0 * METRE),
-    v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-    mass=decimal("100", KILOGRAM),
-)
-scene.set_force_pair(heavy.id, light.id, "push", Vector2(decimal("200", NEWTON), 0.0 * NEWTON))
-scene.schedule_force_pair(heavy.id, light.id, decimal("0.5", SECOND), "push", None)
-scene.watch_velocity(light.id, decimal("-1", METRE_PER_SECOND), axis=0)
-scene.watch_velocity(heavy.id, decimal("0.5", METRE_PER_SECOND), axis=0)
-scene.stop_at_time(decimal("2", SECOND))
-```
-
 ### Sources
 
 Newton, *Principia* (1687), Law III ("To every Action there is always opposed an equal Reaction", Motte's translation, 1729); MIT 8.01 Fall 1999 (Lewin), Lecture 6, "Newton's First, Second, and Third Laws" (contact forces as pairs, equal in magnitude and opposite in direction; the recoil of a gun).

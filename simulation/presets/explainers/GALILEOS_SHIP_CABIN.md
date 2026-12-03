@@ -28,19 +28,6 @@ Set the ship to 20 m/s: the deck jumps stay ±1.6 m and the shore jumps become 1
 
 The ship moves at an exactly steady speed (A0.13); Galileo's text gives the speed only as "con quanta si voglia velocità", and the 5 m/s and the jump of 2 m/s are labelled choices.
 
-### Build it yourself
-
-```python
-scene.set_step_size(decimal("0.001", SECOND))
-scene.add_object("Jumper, forward", x=decimal("0.0", METRE), v=decimal("7.0", METRE_PER_SECOND),
-                 a=decimal("0.0", METRE_PER_SECOND_SQUARED))
-scene.add_object("Jumper, aft", x=decimal("0.0", METRE), v=decimal("3.0", METRE_PER_SECOND),
-                 a=decimal("0.0", METRE_PER_SECOND_SQUARED))
-scene.add_object("Mark on the deck", x=decimal("0.0", METRE), v=decimal("5.0", METRE_PER_SECOND),
-                 a=decimal("0.0", METRE_PER_SECOND_SQUARED))
-scene.stop_at_time(decimal("0.8", SECOND))
-```
-
 ### Sources
 
 Galileo, *Dialogo sopra i due massimi sistemi del mondo* (Florence, 1632), Second Day, pp. 180 to 182 (the cabin, the flies, the fish, the throw, the jump); Crew and de Salvio's translation (1914), and the first edition read as OCR (`docs/project/stops/stop01_specs.md`, section 1.3). The ship's 5 m/s and the jumper's 2 m/s are labelled assumptions.

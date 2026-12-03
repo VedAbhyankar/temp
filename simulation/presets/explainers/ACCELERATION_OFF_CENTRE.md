@@ -30,19 +30,6 @@ Set the rate change to 0.1 rad/s²: at 3 s the tangential part is 0.2 m/s² and 
 
 The path is prescribed (A1.20): the rim's motion is given, and the forces that would make it are Tier 2's and Tier 6's.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
-centre = Vector.zero(2, METRE)
-rim = curvilinear.circle(
-    centre, decimal("2", METRE), Quantity(0.0), 0.0 * SECOND**-1, decimal("1", SECOND**-2)
-)
-scene.add_path("Rim", rim, pole=centre)
-scene.stop_at_time(decimal("3", SECOND))
-```
-
 ### Sources
 
 The law a = v^2 / r is Huygens's kinematic form (Horologium Oscillatorium, 1673, Part V; the dossier in `docs/lab/experiments/HUYGENS_HOROLOGIUM.md`), and the split of the acceleration into its tangential and normal parts is the Tier 1 curvilinear statement in `docs/notes/tier_notes/tier1.md`, section 5. The spin-up rate of 1 rad/s^2 is a `[label]`: a wheel spun up from rest. The readings are the run's, with ranges as printed.

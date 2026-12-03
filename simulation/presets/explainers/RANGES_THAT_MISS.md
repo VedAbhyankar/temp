@@ -28,16 +28,6 @@ Switch A0.8 back on: the run holds 1.3 m and passes 1.8 s. Take a step of 0.01 s
 
 An alternate universe (A0.8 bent); our arithmetic rounds outward at the cost of a few units in the last place.
 
-### Build it yourself
-
-```python
-scene.bend("A0.8", False)  # ranges not rounded outward
-scene.set_step_size(decimal("0.1", SECOND))
-scene.add_object("Body", x=decimal("0", METRE), v=decimal("1", METRE_PER_SECOND),
-                 a=0.0 * METRE_PER_SECOND_SQUARED)
-scene.stop_at_time(decimal("1.3", SECOND))
-```
-
 ### Sources
 
 IEEE 754-2019, section 4.3.1 (rounding to nearest, ties to even; the error of an operation under half an ulp); the proof that each end is rounded outward, `docs/notes/tier_notes/tier0.md`, "Methods and proofs"; this bend, entry 40.

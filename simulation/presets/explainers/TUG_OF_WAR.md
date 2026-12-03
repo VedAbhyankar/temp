@@ -26,30 +26,6 @@ Only the net force accelerates a body. Two large forces that nearly cancel leave
 
 Let both teams pull 1000 N harder, 1520 N against 1500 N: nothing changes, and the crates stay level bit for bit.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
-crate = scene.add_body(
-    "Crate pulled both ways",
-    x=Vector2(0.0 * METRE, 0.0 * METRE),
-    v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-    mass=decimal("100", KILOGRAM),
-)
-scene.set_force(crate.id, "east team", Vector2(decimal("520", NEWTON), 0.0 * NEWTON))
-scene.set_force(crate.id, "west team", Vector2(decimal("-500", NEWTON), 0.0 * NEWTON))
-single = scene.add_body(
-    "Crate pulled by 20 N",
-    x=Vector2(0.0 * METRE, decimal("3", METRE)),
-    v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-    mass=decimal("100", KILOGRAM),
-)
-scene.set_force(single.id, "rope", Vector2(decimal("20", NEWTON), 0.0 * NEWTON))
-scene.watch_velocity(crate.id, decimal("1", METRE_PER_SECOND), axis=0)
-scene.stop_when(scene.watch_position(crate.id, decimal("10", METRE), axis=0))
-```
-
 ### Sources
 
 Newton, *Principia* (1687), Law II and Corollary I (Motte's translation, 1729); MIT 8.01 Fall 1999 (Lewin), Lecture 6, "Newton's First, Second, and Third Laws".

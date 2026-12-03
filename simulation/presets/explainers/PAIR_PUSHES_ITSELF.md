@@ -26,32 +26,6 @@ A machine that pushes on itself goes nowhere in our universe: the push of the re
 
 Tick "third law" in the toolbar before a run: each cart then feels its own push and the other's reaction, (100, 0) N + (−100, 0) N = 0, and the pair stays where it stands.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
-rear = scene.add_body(
-    "Rear cart",
-    x=Vector2(0.0 * METRE, 0.0 * METRE),
-    v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-    mass=decimal("50", KILOGRAM),
-)
-front = scene.add_body(
-    "Front cart",
-    x=Vector2(decimal("1", METRE), 0.0 * METRE),
-    v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-    mass=decimal("50", KILOGRAM),
-)
-scene.set_third_law(False)
-forward = Vector2(decimal("100", NEWTON), 0.0 * NEWTON)
-scene.set_force_pair(front.id, rear.id, "rear pushes front", forward)
-scene.set_force_pair(rear.id, front.id, "front pushes rear", forward)
-scene.watch_velocity(rear.id, decimal("2", METRE_PER_SECOND), axis=0)
-scene.watch_position(front.id, decimal("2", METRE), axis=0)
-scene.stop_at_time(decimal("2", SECOND))
-```
-
 ### Sources
 
 Newton, Principia (1687), Law III and Corollary IV (the common centre of gravity of bodies acting on one another does not change its state of motion); MIT 8.01 Fall 1999 (Lewin), Lecture 6, "Newton's First, Second, and Third Laws".

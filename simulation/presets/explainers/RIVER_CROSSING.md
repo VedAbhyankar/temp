@@ -30,26 +30,6 @@ Double the current to 6 m/s for both: the crossing still takes 25 s, lands 150 m
 
 The current is uniform from bank to bank (A0.13); a real river runs faster in the middle.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.01", SECOND))
-scene.add_object(
-    "Float",
-    x=Vector2(0.0 * METRE, 0.0 * METRE),
-    v=Vector2(decimal("3", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
-    a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, 0.0 * METRE_PER_SECOND_SQUARED),
-)
-boat = scene.add_object(
-    "Boat",
-    x=Vector2(0.0 * METRE, 0.0 * METRE),
-    v=Vector2(decimal("3", METRE_PER_SECOND), decimal("4", METRE_PER_SECOND)),
-    a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, 0.0 * METRE_PER_SECOND_SQUARED),
-)
-scene.stop_when(scene.watch_position(boat.id, decimal("100", METRE), axis=1))
-```
-
 ### Sources
 
 MIT 8.01 Fall 1999 (Lewin), Lec. 3–4 (relative velocity by vector subtraction); Galileo, *Dialogue Concerning the Two Chief World Systems*, Second Day (motion shared with a moving ship is not seen aboard it).

@@ -28,31 +28,6 @@ In three axes, as in two, energy has no direction. The dot product v · v adds e
 
 Turn the low kick 90° round, along z. It lands at (0, 0, 35.275) m at 2.03661 s, coming down at (0, −10, 17.3205) m/s: 20 m/s.
 
-### Build it yourself
-
-```python
-scene.set_axes(3)
-scene.set_step_size(decimal("0.001", SECOND))
-scene.set_planet("earth")
-for name, up, turn in (
-    ("Low kick", "30", "0"),
-    ("Kick turned 30 degrees", "45", "30"),
-    ("High kick turned back 45 degrees", "60", "-45"),
-):
-    ball = scene.add_body(
-        name,
-        x=Vector3(0.0 * METRE, 0.0 * METRE, 0.0 * METRE),
-        v=spherical(
-            decimal("20", METRE_PER_SECOND),
-            degrees(decimal(up, DIMENSIONLESS)),
-            degrees(decimal(turn, DIMENSIONLESS)),
-        ),
-        mass=decimal("0.45", KILOGRAM),
-    )
-    landing = scene.watch_position(ball.id, 0.0 * METRE, axis=1)
-scene.stop_when(landing)
-```
-
 ### Sources
 
 MIT 8.01 Fall 1999 (Lewin), Lecture 11, "Work, Energy, and Universal Gravitation" (kinetic energy, the work of gravity); Lecture 3, "Vectors" (the dot product, in three dimensions).

@@ -30,40 +30,6 @@ Fire at (10, 5) m/s: the meeting comes at 2 s, 9.64 m below the launch, after th
 
 No air (A0.14): drag slows the dart more than the monkey, and the dart passes below it.
 
-### Build it yourself
-
-```python
-from simulation.uniform_field import surface_pull, turning_model_error, uniform_field_model_error
-scene.set_axes(2)
-scene.set_step_size(decimal("0.0001", SECOND))
-pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20); the spans below are upper bounds on the flight (its top, its reach), rounded up (A0.14)
-scene.carry_model_error(
-    "the uniform field over the flight",
-    uniform_field_model_error(decimal("15.1", METRE), "earth"),
-    "first omitted term",
-    "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
-)
-scene.carry_model_error(
-    "the field's turning over the flight",
-    turning_model_error(decimal("20.0", METRE), "earth"),
-    "first omitted term",
-    "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)",
-)
-dart = scene.add_object(
-    "Dart",
-    x=Vector2(0.0 * METRE, 0.0 * METRE),
-    v=Vector2(decimal("20", METRE_PER_SECOND), decimal("10", METRE_PER_SECOND)),
-    a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, pull),
-)
-monkey = scene.add_object(
-    "Monkey",
-    x=Vector2(decimal("20", METRE), decimal("10", METRE)),
-    v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-    a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, pull),
-)
-scene.stop_when(scene.watch_meeting(dart.id, monkey.id, axis=0))
-```
-
 ### Sources
 
 MIT 8.01 Fall 1999 (Lewin), Lec. 4, "The Motion of Projectiles" (the monkey and the hunter, shown in the lecture hall).

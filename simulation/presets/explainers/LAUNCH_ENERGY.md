@@ -28,22 +28,6 @@ Energy has no direction, and work does. Kinetic energy, ½ m v · v, adds the sq
 
 Launch at 60°: at the top, at 1.76376 s and 15.2746 m up, the kinetic energy is ½ × 10² = 50 J, a quarter of the 200 J, and the potential energy is 150 J.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
-scene.set_planet("earth")
-ball = scene.add_body(
-    "Ball",
-    x=Vector2(0.0 * METRE, 0.0 * METRE),
-    v=polar(decimal("20", METRE_PER_SECOND), degrees(decimal("45", DIMENSIONLESS))),
-    mass=decimal("1", KILOGRAM),
-)
-scene.watch_velocity(ball.id, 0.0 * METRE_PER_SECOND, axis=1)
-scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE, axis=1))
-```
-
 ### Sources
 
 MIT 8.01 Fall 1999 (Lewin), Lecture 11, "Work, Energy, and Universal Gravitation" (kinetic and potential energy, conservation of mechanical energy); Lecture 3, "Vectors" (the dot product).

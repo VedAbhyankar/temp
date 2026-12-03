@@ -28,28 +28,6 @@ Hovering and climbing at a steady speed are the same thing to Newton's first law
 
 Make the burst 5 N less in place of 5 N more (`hold - Vector2(0.0 * NEWTON, decimal("5", NEWTON))`): the drone sinks at 2.5 m/s² for 2 s, then, the forces balanced again, goes on down at a steady 5 m/s, passing y = 0 at 5 s and 5 m below it at 6 s, with nothing to stop it until Tier 7. Its 2.5 m/s watch is never answered.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
-scene.set_planet("earth")
-drone = scene.add_body(
-    "Drone",
-    x=Vector2(0.0 * METRE, decimal("10", METRE)),
-    v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-    mass=decimal("2", KILOGRAM),
-)
-hold = -scene.weight(drone.id)
-scene.set_force(drone.id, "rotors", hold)
-scene.schedule_force(
-    drone.id, decimal("2", SECOND), "rotors", hold + Vector2(0.0 * NEWTON, decimal("5", NEWTON))
-)
-scene.schedule_force(drone.id, decimal("4", SECOND), "rotors", hold)
-scene.watch_velocity(drone.id, decimal("2.5", METRE_PER_SECOND), axis=1)
-scene.stop_at_time(decimal("6", SECOND))
-```
-
 ### Sources
 
 Newton, *Principia* (1687), Law I (Motte's translation, 1729); MIT 8.01 Fall 1999 (Lewin), Lecture 6, "Newton's First, Second, and Third Laws"; G. Petit and B. Luzum (eds.), IERS Conventions (2010), table 1.1 (the Earth's G M).

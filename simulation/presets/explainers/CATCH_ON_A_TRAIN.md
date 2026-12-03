@@ -30,31 +30,6 @@ Set the train to 10 m/s for its thrower, catcher and ball: both catches still co
 
 The train runs at an exactly steady velocity (A0.13) and the balls meet no air (A0.14); a train braking during the throw sends its ball ahead of the catcher.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
-train = Vector2(decimal("30", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND)
-throw = Vector2(decimal("4", METRE_PER_SECOND), decimal("4.91", METRE_PER_SECOND))
-still = Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND)
-fall = Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.82", METRE_PER_SECOND_SQUARED))
-none = Vector2(0.0 * METRE_PER_SECOND_SQUARED, 0.0 * METRE_PER_SECOND_SQUARED)
-hand = Vector2(0.0 * METRE, 0.0 * METRE)
-four_metres_on = Vector2(decimal("4", METRE), 0.0 * METRE)
-scene.add_object("Thrower on the platform", x=hand, v=still, a=none)
-platform_catcher = scene.add_object(
-    "Catcher on the platform", x=four_metres_on, v=still, a=none
-)
-platform_ball = scene.add_object("Ball on the platform", x=hand, v=throw, a=fall)
-scene.add_object("Thrower on the train", x=hand, v=train, a=none)
-train_catcher = scene.add_object("Catcher on the train", x=four_metres_on, v=train, a=none)
-train_ball = scene.add_object("Ball on the train", x=hand, v=train + throw, a=fall)
-scene.watch_meeting(platform_ball.id, platform_catcher.id, axis=0)
-scene.watch_meeting(train_ball.id, train_catcher.id, axis=0)
-scene.stop_at_time(decimal("1.2", SECOND))
-```
-
 ### Sources
 
 Galileo Galilei, *Dialogue Concerning the Two Chief World Systems* (1632), Second Day (the cabin below decks, and things thrown to a friend); MIT 8.01 Fall 1999 (Lewin), Lec. 4 (projectiles; free-falling reference frames).

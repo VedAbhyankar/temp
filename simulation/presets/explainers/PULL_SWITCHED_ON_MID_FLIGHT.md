@@ -28,24 +28,6 @@ The work–energy theorem holds through the switch: the weight did 98.2 J of wor
 
 Tick the pull's *on* box in the Environment panel before the run, so that it acts from the start: the ball tops out at 5.0915 m at 1.018307 s and lands at 2.036614 s at 10 m/s, with the 50 J it was thrown with; the scheduled turning at 1 s finds the pull already on and changes nothing but the start of the Laws table's account. Schedule the pull to turn on at 0.5 s as well: the ball tops out at 10.0915 m and lands at 2.951928 s at 14.0784 m/s, 49.1 J richer. Schedule it to turn off again at 2 s, just before the top, and stop at 4 s: the ball drifts on upward at 0.18 m/s for good, its 148.2 J become 0.016 J.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
-scene.set_planet("earth")
-scene.set_field_on("planet", False)
-ball = scene.add_body(
-    "Ball",
-    x=Vector2(0.0 * METRE, 0.0 * METRE),
-    v=Vector2(0.0 * METRE_PER_SECOND, decimal("10", METRE_PER_SECOND)),
-    mass=decimal("1", KILOGRAM),
-)
-scene.schedule_field("planet", decimal("1", SECOND), True)
-scene.watch_velocity(ball.id, 0.0 * METRE_PER_SECOND, axis=1)
-scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE, axis=1))
-```
-
 ### Sources
 
 MIT 8.01 Fall 1999 (Lewin), Lecture 11 (work, potential energy and the conservation of mechanical energy); E. Noether, "Invariante Variationsprobleme", *Nachrichten von der Gesellschaft der Wissenschaften zu Göttingen, Mathematisch-Physikalische Klasse* (1918), 235–257 (a symmetry in time keeps energy).

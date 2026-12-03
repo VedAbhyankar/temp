@@ -28,21 +28,6 @@ Bend A1.26 to manhattan: the speeds read 14.14 m/s at 45° and 10 m/s on the axe
 
 Our universe is Euclidean at these scales (A1.26); TAXICAB_CIRCLE and TWO_NORMS_AT_ONCE run the bent worlds.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.01", SECOND))
-for heading in ("0", "15", "30", "45", "60", "75", "90"):
-    scene.add_object(
-        f"Heading {heading}",
-        x=Vector2(0.0 * METRE, 0.0 * METRE),
-        v=polar(decimal("10", METRE_PER_SECOND), degrees(decimal(heading, DIMENSIONLESS))),
-        a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, 0.0 * METRE_PER_SECOND_SQUARED),
-    )
-scene.stop_at_time(decimal("1", SECOND))
-```
-
 ### Sources
 
 The norms are the metrics of A1.26 (`simulation/bends.py`, registered with the choices euclidean, manhattan and chebyshev); the places keep A1.3's Euclidean distances. The work-energy statement is the energy passage of `docs/notes/tier_notes/tier1.md`.

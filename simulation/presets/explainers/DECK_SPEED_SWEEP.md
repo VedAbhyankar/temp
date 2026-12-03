@@ -26,21 +26,6 @@ Set the jumpers' speed to 3 m/s: the deck jumps become ±2.4 m on every ship, an
 
 The jumpers move at steady speeds on a line, with no rise and fall (A0.13); the jump through the air in a plane is Tier 1's GALILEOS_SHIP_CABIN.
 
-### Build it yourself
-
-```python
-scene.set_step_size(decimal("0.001", SECOND))
-for ship, forward, aft in (("0", "2.0", "-2.0"), ("2", "4.0", "0.0"), ("5", "7.0", "3.0"),
-                           ("10", "12.0", "8.0"), ("20", "22.0", "18.0")):
-    scene.add_object(f"Mark, ship {ship} m/s", x=decimal("0.0", METRE),
-                     v=decimal(ship, METRE_PER_SECOND), a=decimal("0.0", METRE_PER_SECOND_SQUARED))
-    scene.add_object(f"Jumper forward, ship {ship} m/s", x=decimal("0.0", METRE),
-                     v=decimal(forward, METRE_PER_SECOND), a=decimal("0.0", METRE_PER_SECOND_SQUARED))
-    scene.add_object(f"Jumper aft, ship {ship} m/s", x=decimal("0.0", METRE),
-                     v=decimal(aft, METRE_PER_SECOND), a=decimal("0.0", METRE_PER_SECOND_SQUARED))
-scene.stop_at_time(decimal("0.8", SECOND))
-```
-
 ### Sources
 
 Galileo, *Dialogo* (1632), Second Day, as in GALILEOS_SHIP_CABIN; the five speeds are labelled (A1.13).

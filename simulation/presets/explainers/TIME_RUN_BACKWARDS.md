@@ -30,18 +30,6 @@ Halve the step to −0.5 ms: the return misses by 0.0098 m, half as much. Unbend
 
 An alternate universe (A0.17 bent); the reversibility of mechanics belongs to the equations, and Tier 12 asks why the world's processes still run one way.
 
-### Build it yourself
-
-```python
-from simulation.uniform_field import surface_pull
-
-scene.bend("A0.17", "backward")
-scene.set_step_size(decimal("-0.001", SECOND))
-scene.add_object("Ball", x=decimal("20.36938", METRE), v=decimal("0.35956", METRE_PER_SECOND),
-                 a=-surface_pull("earth"))
-scene.stop_at_time(decimal("-2", SECOND))
-```
-
 ### Sources
 
 Newton, *Principia* Corollary to the Laws (the equations hold for time reversed is the later reading, Tier 5's time-reversal); forward Euler and its declared error, `docs/notes/tier_notes/tier0.md`; this bend, entry 38.

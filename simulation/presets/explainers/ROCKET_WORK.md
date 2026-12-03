@@ -28,24 +28,6 @@ The work–energy theorem with two forces. Each named force and the weight do th
 
 Let the motor burn for 3 s. The thrust does 50 N × 68.309 m = 3415.4 J; it reads 3414.32 ± 1.1 J. The rocket tops out 173.901 m up at 7.63740 s, and lands at 13.58868 s at 58.4416 m/s, with 3415.4 J.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
-scene.set_planet("earth")
-rocket = scene.add_body(
-    "Rocket",
-    x=Vector2(0.0 * METRE, 0.0 * METRE),
-    v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-    mass=decimal("2", KILOGRAM),
-)
-scene.set_force(rocket.id, "thrust", Vector2(0.0 * NEWTON, decimal("50", NEWTON)))
-scene.schedule_force(rocket.id, decimal("2", SECOND), "thrust", None)
-scene.watch_velocity(rocket.id, 0.0 * METRE_PER_SECOND, axis=1)
-scene.stop_when(scene.watch_position(rocket.id, 0.0 * METRE, axis=1))
-```
-
 ### Sources
 
 MIT 8.01 Fall 1999 (Lewin), Lecture 11, "Work, Energy, and Universal Gravitation" (the work–energy theorem with several forces; mechanical energy is conserved only when conservative forces alone do work).

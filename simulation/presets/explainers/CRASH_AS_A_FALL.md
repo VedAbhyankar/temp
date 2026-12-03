@@ -26,27 +26,6 @@ Kinetic energy is ½ m v², so a speed twice as large carries four times the ene
 
 Drop a third car from 9.82 m, set at the start: it reaches the ground at 50 km/h, a quarter of the first car's height for half its speed. Set the first car's mass to 750 kg: it lands with half the energy at the same 100 km/h.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.002", SECOND))
-scene.set_planet("earth")
-for name, along, height, speed in (
-    ("Car at 100 km/h", "0", "39.29", "-27.7778"),
-    ("Car at 200 km/h", "8", "157.15", "-55.5556"),
-):
-    car = scene.add_body(
-        name,
-        x=Vector2(decimal(along, METRE), decimal(height, METRE)),
-        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=decimal("1500", KILOGRAM),
-    )
-    scene.watch_velocity(car.id, decimal(speed, METRE_PER_SECOND), axis=1)
-    ground = scene.watch_position(car.id, 0.0 * METRE, axis=1)
-scene.stop_when(ground)
-```
-
 ### Sources
 
 MIT 8.01 Fall 1999 (Lewin), Lecture 11 (kinetic and gravitational potential energy, the conservation of mechanical energy); G. Petit and B. Luzum (eds.), *IERS Conventions (2010)*, Table 1.1 (the Earth's G M); H. Moritz, *Geodetic Reference System 1980* (the Earth's mean radius, 6 371 008.8 m).

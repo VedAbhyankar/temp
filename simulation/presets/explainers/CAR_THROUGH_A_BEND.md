@@ -30,23 +30,6 @@ Enter at 25.5 m/s and brake at 1.5 m/s²: the across part falls from 5.42 to 1.2
 
 The path is prescribed (A1.20); whether the tyres can supply 5.62 m/s² is friction's question, Tier 7's.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.01", SECOND))
-centre = Vector2(0.0 * METRE, decimal("120", METRE))
-car = curvilinear.circle(
-    centre,
-    decimal("120", METRE),
-    -0.5 * PI,
-    decimal("0.1", SECOND**-1),
-    decimal("0.0125", SECOND**-2),
-)
-scene.add_path("Car", car, pole=centre)
-scene.stop_at_time(decimal("9", SECOND))
-```
-
 ### Sources
 
 MIT 8.01 Fall 1999 (Lewin), Lecture 5. The radius, speed and rate of speeding up are illustrative, chosen for the scene.

@@ -32,19 +32,6 @@ The dataset record CALCULATIONS_116V holds the five written roots, each with a l
 
 The punto's size is known to the range 0.94 to 0.967 mm only; every place in metres carries it.
 
-### Build it yourself
-
-```python
-from simulation.datasets.galileo import PUNTO, PUNTO_166R
-scene.set_step_size(decimal("0.001", SECOND))
-for root in (1306, 1329, 1460, 1131, 1159):
-    scene.add_object(f"Root {root} punti",
-                     x=between(decimal(str(root), DIMENSIONLESS) * PUNTO,
-                               decimal(str(root + 1), DIMENSIONLESS) * PUNTO_166R),
-                     v=decimal("0.0", METRE_PER_SECOND), a=decimal("0.0", METRE_PER_SECOND_SQUARED))
-scene.stop_at_time(decimal("0.001", SECOND))
-```
-
 ### Sources
 
 Galileo, *Notes on Motion*, folio 116v (Ms. Gal. 72, Museo Galileo; the Max Planck edition's blocks C01 to C10, read 2026-11-30, `docs/notes/tier_notes/tier0.md`); the roots are the project's arithmetic. The dataset record CALCULATIONS_116V (`simulation/datasets/galileo.py`) holds the five written roots, each as its midpoint with a least count of one punto.

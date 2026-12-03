@@ -26,32 +26,6 @@ Forces are vectors and add as vectors (A2.4): two pulls at right angles act as o
 
 Take the ring's back rope away: the ring then moves exactly as the box does, and at 2 s it is 6 m east and 8 m north of where it started, at (12, 8) m.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
-box = scene.add_body(
-    "Box",
-    x=Vector2(0.0 * METRE, 0.0 * METRE),
-    v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-    mass=decimal("1", KILOGRAM),
-)
-scene.set_force(box.id, "east", Vector2(decimal("3", NEWTON), 0.0 * NEWTON))
-scene.set_force(box.id, "north", Vector2(0.0 * NEWTON, decimal("4", NEWTON)))
-ring = scene.add_body(
-    "Ring",
-    x=Vector2(decimal("6", METRE), 0.0 * METRE),
-    v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-    mass=decimal("1", KILOGRAM),
-)
-scene.set_force(ring.id, "east", Vector2(decimal("3", NEWTON), 0.0 * NEWTON))
-scene.set_force(ring.id, "north", Vector2(0.0 * NEWTON, decimal("4", NEWTON)))
-scene.set_force(ring.id, "back", Vector2(decimal("-3", NEWTON), decimal("-4", NEWTON)))
-scene.watch_position(box.id, decimal("6", METRE), axis=0)
-scene.stop_when(scene.watch_position(box.id, decimal("8", METRE), axis=1))
-```
-
 ### Sources
 
 Newton, *Principia* (1687), Axioms, or Laws of Motion, Corollary I ("A body by two forces conjoined will describe the diagonal of a parallelogram, in the same time that it would describe the sides, by those forces apart", Motte's translation, 1729); MIT 8.01 Fall 1999 (Lewin), Lecture 6, "Newton's First, Second, and Third Laws" (F = ma as a vector relationship; for a body at rest the forces along x and along y each sum to zero).

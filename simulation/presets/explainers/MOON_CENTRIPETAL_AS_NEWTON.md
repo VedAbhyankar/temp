@@ -34,18 +34,6 @@ Against the modern circle of MOON_CENTRIPETAL, 2.7233 ± 0.0011 mm/s² from the 
 
 The circle is prescribed (A1.20); the real orbit's eccentricity, 0.055, swings the acceleration by about ±11 % over a month.
 
-### Build it yourself
-
-```python
-from simulation.datasets.moon_test import newton_distance, newton_period
-scene.set_axes(2)
-scene.set_step_size(decimal("3600", SECOND))
-earth = Vector2(0.0 * METRE, 0.0 * METRE)
-moon = curvilinear.circle(earth, newton_distance(), Quantity(0.0), 2.0 * PI / newton_period())
-scene.add_path("Moon", moon, pole=earth)
-scene.stop_at_time(decimal("2361600", SECOND))
-```
-
 ### Sources
 
 The distance is the one Prop. IV of Newton's *Philosophiæ Naturalis Principia Mathematica* (1687), Book III, assumes, as the record `simulation/datasets/moon_test.py` prints it: "the mean distance of 60 diameters in the syzygies" (Motte's 1729 printing; semi-diameters is meant, as the rest of the proposition shows), beside "the distance will become about 60 1/2 semi-diameters" after Tycho's refractions are corrected. Newton's Earth is Picard's, 123 249 600 Paris feet for the circumference, and the Paris foot is the royal foot of 1799 as the record reads it. The period, 27 d 7 h 43 min, is Newton's printed figure. The figures are Newton's, as he printed them; the record gives each with its source and the ranges its printing allows. The Principia was read as the record cites it (Motte's translation, 1846 edition); it was not checked against the printed paper in this session.

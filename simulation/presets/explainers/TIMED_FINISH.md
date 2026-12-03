@@ -28,17 +28,6 @@ Set the step to 0.05 s and read the two windows; set it back to 0.001 s and comp
 
 The runners keep steady speeds from the gun (A0.13); a real sprint's start and its timing at the line add their own hundredths.
 
-### Build it yourself
-
-```python
-scene.set_step_size(decimal("0.01", SECOND))
-runner_a = scene.add_object("A", x=decimal("0.0", METRE), v=between(decimal("9.995", METRE_PER_SECOND), decimal("10.005", METRE_PER_SECOND)), a=decimal("0.0", METRE_PER_SECOND_SQUARED))
-runner_b = scene.add_object("B", x=decimal("0.0", METRE), v=between(decimal("10.025", METRE_PER_SECOND), decimal("10.035", METRE_PER_SECOND)), a=decimal("0.0", METRE_PER_SECOND_SQUARED))
-a_finishes = scene.watch_position(runner_a.id, decimal("100.0", METRE))
-scene.watch_position(runner_b.id, decimal("100.0", METRE))
-scene.stop_when(a_finishes)
-```
-
 ### Sources
 
 The speeds 10.00 and 10.03 m/s and their ranges are labelled assumptions: the range is the half-unit of the last digit of the speed. The 0.03 s gap between the two finishes is a chosen margin of a close race, set by hand.

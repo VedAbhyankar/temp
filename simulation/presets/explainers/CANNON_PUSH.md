@@ -30,33 +30,6 @@ A force acting for a time changes a velocity, by F·Δt/m, and the spec's accumu
 
 Spread the same push over 10 ms: a force of 10 000 N, its end scheduled at 0.01 s. The ball still leaves at 20 m/s and still tops out at 1.44010 s, but it now trails by ½ × 20 × 0.01 = 10 cm: its top is (20.295, 10.112) m, and it lands at 2.87520 s, 40.591 m away.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
-scene.set_planet("earth")
-launched = scene.add_object(
-    "Launched ball",
-    x=Vector2(0.0 * METRE, 0.0 * METRE),
-    v=polar(decimal("20", METRE_PER_SECOND), degrees(decimal("45", DIMENSIONLESS))),
-    a=scene.field_at(Vector2(0.0 * METRE, 0.0 * METRE)),
-)
-ball = scene.add_body(
-    "Cannonball",
-    x=Vector2(0.0 * METRE, 0.0 * METRE),
-    v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-    mass=decimal("5", KILOGRAM),
-)
-scene.set_force(
-    ball.id, "cannon", polar(decimal("100000", NEWTON), degrees(decimal("45", DIMENSIONLESS)))
-)
-scene.schedule_force(ball.id, decimal("0.001", SECOND), "cannon", None)
-scene.watch_velocity(ball.id, 0.0 * METRE_PER_SECOND, axis=1)
-scene.watch_position(ball.id, 0.0 * METRE, axis=1)
-scene.stop_when(scene.watch_position(launched.id, 0.0 * METRE, axis=1))
-```
-
 ### Sources
 
 The spec's third Tier 2 scenario; Newton, *Principia* (1687), Law II ("The alteration of motion is ever proportional to the motive force impress'd", Motte's translation, 1729); Shiffman, *The Nature of Code*, Chapter 2, "Forces" ("Force Accumulation": the forces are summed and the acceleration cleared before each update); MIT 8.01 Fall 1999 (Lewin), Lecture 4, "The Motion of Projectiles" (the launched ball's flight); G. Petit and B. Luzum (eds.), IERS Conventions (2010), table 1.1 (the Earth's G M).

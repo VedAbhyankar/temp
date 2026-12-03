@@ -175,7 +175,6 @@ SECTIONS = (
     "### Look",
     "### What it shows",
     "### Try",
-    "### Build it yourself",
     "### Sources",
 )
 
@@ -966,32 +965,16 @@ def scheduled(scene):
 
 
 @pytest.mark.parametrize("preset", TIER2, ids=lambda preset: preset.key)
-def test_every_explainer_has_its_sections_and_its_code_builds_the_same_scene(preset):
+def test_every_explainer_has_its_sections_and_the_guide_shows_its_program(preset):
     text = preset.explainer
     positions = [text.find(section) for section in SECTIONS]
     assert all(p >= 0 for p in positions) and positions == sorted(positions), preset.key
     assert re.search(
         r"^(?:At|From) t = [0-9.]+", text, re.MULTILINE
     ), f"{preset.key} has no moment-by-moment paragraph"
-    [code] = re.findall(r"```python\n(.*?)```", text, re.DOTALL)
+    from tests.explainer_format import shows_its_program
 
-    built_by_hand = Scene()
-    namespace = {
-        "scene": built_by_hand,
-        **{name: getattr(quantity, name) for name in quantity.__all__},
-        **{name: getattr(vector, name) for name in ("Vector", "Vector2", "Vector3")},
-        **{name: getattr(angles, name) for name in ("degrees", "polar", "spherical", "sin", "cos")},
-        "KILOGRAM": KILOGRAM,
-        "NEWTON": NEWTON,
-        "RESISTANCE": RESISTANCE,
-    }
-    exec(code, namespace)
-    built_by_preset = presets.load(preset)
-    assert readings.snapshot(built_by_hand) == readings.snapshot(built_by_preset)
-    assert [readings.watch_label(built_by_hand, w) for w in built_by_hand.watches()] == [
-        readings.watch_label(built_by_preset, w) for w in built_by_preset.watches()
-    ]
-    assert scheduled(built_by_hand) == scheduled(built_by_preset)
+    assert shows_its_program(preset), f"{preset.key}: the Guide shows no program in place of the recipe"
 
 
 def test_tier_2s_explainers_cite_only_the_verified_sources():

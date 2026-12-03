@@ -28,19 +28,6 @@ Set the cell to 0.5 mm: speeds come in steps of 0.5 m/s, and 0.5 m/s is allowed.
 
 An alternate universe (A0.2 bent); no experiment has found a least length of space, down to the scales probed by colliders.
 
-### Build it yourself
-
-```python
-scene.set_step_size(decimal("0.001", SECOND))
-scene.bend("A0.2", decimal("0.001", METRE))  # a lattice of cells 1 mm long
-fast = scene.add_object("Fast", x=decimal("0", METRE), v=decimal("10", METRE_PER_SECOND),
-                        a=0.0 * METRE_PER_SECOND_SQUARED)
-slow = scene.add_object("Slow", x=decimal("0", METRE), v=decimal("1", METRE_PER_SECOND),
-                        a=0.0 * METRE_PER_SECOND_SQUARED)
-scene.watch_position(fast.id, decimal("100", METRE))
-scene.stop_when(scene.watch_position(slow.id, decimal("100", METRE)))
-```
-
 ### Sources
 
 The definition of a speed as a limit of place over time (Newton's *Principia*, Book I, Lemma 1; Leibniz and Newton's calculus); the lattice is this project's labelled choice (cell 1 mm, tick 1 ms, A0.2 bent), logged in `docs/notes/tier_notes/tier0.md`, entry 37.

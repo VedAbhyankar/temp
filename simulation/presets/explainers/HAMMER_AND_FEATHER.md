@@ -26,27 +26,6 @@ Galileo's result, derived: every body falls alike because the mass that a pull a
 
 Give the feather a named force of (0, −0.000487) N, 1% of its weight, as if its gravitational mass were 1% larger: it lands at 1.39667 s by the calculator, noticed at 1.398 s, 7 ms before the hammer. Move the scene to the Earth with `scene.set_planet("earth")` in place of the Moon: all three land together again, at 0.57084 s.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
-scene.set_planet("moon")
-for name, along, mass in (
-    ("Hammer", "0", "1.32"),
-    ("Feather", "0.3", "0.03"),
-    ("Elephant", "3", "6000"),
-):
-    body = scene.add_body(
-        name,
-        x=Vector2(decimal(along, METRE), decimal("1.6", METRE)),
-        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=decimal(mass, KILOGRAM),
-    )
-    scene.watch_position(body.id, 0.0 * METRE, axis=1)
-scene.stop_at_time(decimal("1.5", SECOND))
-```
-
 ### Sources
 
 J. P. Allen, "Summary of Scientific Results", in NASA SP-289, *Apollo 15 Preliminary Science Report*, p. 2-11: "a 1.32-kg aluminum geological hammer", "a 0.03-kg falcon feather", "released simultaneously from approximately the same height (approximately 1.6 m)", quoted by NASA NSSDC, "The Apollo 15 Hammer-Feather Drop" (nssdc.gsfc.nasa.gov/planetary/lunar/apollo_15_feather_drop.html), which notes that 0.03 kg is too high for a feather and may be a misprint; the scene keeps the report's figure. The date: the Apollo 15 Lunar Surface Journal, ed. E. M. Jones, "The Hammer and the Feather". P. Touboul et al. (MICROSCOPE Collaboration), *Physical Review Letters* 129, 121102 (2022), the abstract. MIT 8.01 Fall 1999 (Lewin), Lecture 6 (the gravitational force m g, ten times larger on ten times the mass); *Principia* (1687), Definition I (mass known by weight, by experiments on pendulums) and Book III, Proposition VI (the pendulums of gold, silver, lead, glass, sand, common salt, wood, water and wheat).

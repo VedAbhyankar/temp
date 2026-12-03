@@ -32,31 +32,6 @@ The cause of an acceleration, and what resists it. One push gives the cart fifty
 
 Push the car with 10 000 N, fifty times the force for fifty times the mass: it keeps pace with the cart, 20 m/s and 39.995 ± 0.005 m along at 3 s (the calculator's 40 m), and its 0.2 m/s is reached at 0.02 s.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.0005", SECOND))
-cart = scene.add_body(
-    "Cart",
-    x=Vector2(0.0 * METRE, 0.0 * METRE),
-    v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-    mass=decimal("20", KILOGRAM),
-)
-car = scene.add_body(
-    "Car",
-    x=Vector2(0.0 * METRE, decimal("4", METRE)),
-    v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-    mass=decimal("1000", KILOGRAM),
-)
-for body in (cart, car):
-    scene.set_force(body.id, "push", Vector2(decimal("200", NEWTON), 0.0 * NEWTON))
-    scene.schedule_force(body.id, decimal("2", SECOND), "push", None)
-scene.watch_velocity(cart.id, decimal("10", METRE_PER_SECOND), axis=0)
-scene.watch_velocity(car.id, decimal("0.2", METRE_PER_SECOND), axis=0)
-scene.stop_at_time(decimal("3", SECOND))
-```
-
 ### Sources
 
 MIT 8.01 Fall 1999 (Lewin), Lecture 6, "Newton's First, Second, and Third Laws" (the same pull of a stretched spring on a ten times larger mass gives a ten times lower acceleration); Newton, *Principia* (1687), Axioms, or Laws of Motion, Law II, in Motte's translation (1729).

@@ -30,16 +30,6 @@ Set R to 2 m: every ρ doubles, 8 m at the top. Set the rate to 2 rad/s: the top
 
 The path is prescribed (A1.20); the pendulum's isochronism on the cycloid is Tier 8's to run.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
-rim = curvilinear.cycloid(Vector.zero(2, METRE), decimal("1", METRE), decimal("1", SECOND**-1))
-scene.add_path("Rim", rim)
-scene.stop_at_time(decimal("3.1416", SECOND))
-```
-
 ### Sources
 
 Huygens, *Horologium Oscillatorium* (1673): Part II (the cycloid) and Part III (the evolutes). The proposition numbers in the Latin are not yet read: the dossier lists both parts as unread, so no proposition number is cited here, and the number is to be read from the Latin file named in the dossier (`docs/project/stops/stop01_specs.md`, section 4, T1-12). The radius of curvature is worked by hand from the parametric curve (`[hand]`), and the run's readings are the sandbox's, with ranges as printed.
