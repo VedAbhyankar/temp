@@ -30,7 +30,7 @@ Give the Moon's dropped ball the Earth's pull: the pair no longer shares an acce
 
 ### The measurement
 
-The pulls come from the record's G M and radius: Jupiter's, 24.7865 ± 0.0084 m/s², from JPL's G M (126 686 531.9 ± 0.42 km³/s²) over its equatorial radius (71 492 ± 4 km). NASA's Jupiter Fact Sheet prints 23.12 m/s² at the equator at 1 bar: the planet turns and is flattened, and the still sphere's figure is 1.67 m/s² above it, a model error far beyond its ±. The meeting time is untouched; Jupiter's meeting place moves by ½ × 1.67 m/s² × (1 s)² = 0.8 m.
+The pulls come from the record's G M and radius: Jupiter's, 24.7865 ± 0.0084 m/s², from JPL's G M (126 686 531.9 ± 0.42 km³/s²) over its equatorial radius (71 492 ± 4 km). NASA's Jupiter Fact Sheet prints 23.12 m/s² at the equator at 1 bar: the planet turns and is flattened, and the still sphere's figure is 1.67 m/s² above it, a model error far beyond its ±, which the program declares beside the uniform field's. The meeting time is untouched; Jupiter's meeting place moves by ½ × 1.67 m/s² × (1 s)² = 0.8 m.
 
 ### Where the model stops
 

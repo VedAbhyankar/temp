@@ -12,7 +12,7 @@ Four carts at 0.0 ± 0.01 m, moving at 3.0 ± 0.05 m/s, with a = 2.0 m/s² and i
 
 ### Look
 
-At t = 5 s, the four bands stand side by side around 40 m, with half-widths of 0.27, 0.9, 1.6 and 2.8 m; the speeds spread by 0.05, 0.31, 0.56 and 1.1 m/s.
+At t = 5 s, the four bands stand side by side around 40 m, with half-widths of 0.27, 0.9, 1.6 and 2.8 m; the speeds' half-widths, 0.05 m/s plus 5 s times the acceleration's, are 0.05, 0.3, 0.55 and 1.05 m/s.
 
 ### What it shows
 
@@ -20,7 +20,7 @@ The acceleration enters the place through ½t², so its least count is magnified
 
 ### Try
 
-Stop the run at 1 s: the slope falls to 0.5 m per m/s², and the speed's least count dominates the spread.
+Stop the run at 1 s: the slope falls to 0.5 m per m/s², and the half-widths, 0.062, 0.087, 0.12 and 0.17 m, owe as much to the place's and the speed's least counts (0.06 m together) as to the acceleration's.
 
 ### Where the model stops
 

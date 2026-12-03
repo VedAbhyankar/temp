@@ -178,10 +178,22 @@ class Clock:
                 self.pause()
                 self._say(
                     f"Stopped {readings.stop_label(self.scene)}; the clock reads "
-                    f"{figure_text(readings.figure(self.scene.time), 8)}."
+                    f"{figure_text(readings.figure(self.scene.time), 8)}{self._register_text()}."
                 )
                 return True
         return False
+
+    def _register_text(self):
+        """The time a clock register gives and its lag behind the clock (A0.46), or nothing
+        where the scene keeps no register or stops between its ticks."""
+        if getattr(self.scene, "clock_register", lambda: None)() is None:
+            return ""
+        try:
+            held, lag = self.scene.register_time(), self.scene.register_lag()
+        except ValueError:  # A0.46: the register counts whole ticks only
+            return ""
+        return (f"; the register reads {figure_text(readings.figure(held), 10)}, "
+                f"{figure_text(readings.figure(lag), 4)} behind")
 
     def _stepping_budget(self):
         """The wall time a frame spends stepping: what is left of its FRAME_S after the readings
