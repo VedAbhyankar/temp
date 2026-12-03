@@ -57,6 +57,13 @@ def pull(g):
     return Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal(f"-{g}", METRE_PER_SECOND_SQUARED))
 
 
+def earth_pull():
+    """The Earth's surface pull, G M / R² downward, (0, −g_R): the pull the presets stand on."""
+    from simulation.uniform_field import surface_pull
+
+    return Vector2(0.0 * METRE_PER_SECOND_SQUARED, -surface_pull("earth"))
+
+
 def seconds(text):
     return decimal(text, SECOND)
 
@@ -209,7 +216,7 @@ def strobe():
         rolled.radii("x", 1)
     ) == list(dropped.radii("x", 1))
     count = len(rolled.time) - 1
-    v0, g = speeds("3", "0"), pull("9.8")
+    v0, g = speeds("3", "0"), earth_pull()
     top = metres("0", "1.225")
     curve = [xy(closed_form.position_at(top, v0, g, seconds(f"{k / 100:.2f}"))) for k in range(51)]
 
@@ -249,7 +256,7 @@ def _path_point(trace, index):
 
 
 def launch_45():
-    """LAUNCH_45: 20 m/s at 45° under 9.8 m/s², stepped every 1 ms. Left: forward Euler's
+    """LAUNCH_45: 20 m/s at 45° under the Earth's surface pull, stepped every 1 ms. Left: forward Euler's
     path (every 0.1 s) on the calculator's parabola, with the time of flight T, the range
     R and the height H the calculator gives. Right: the landing enlarged, the height's
     range at each step boundary, the window of x the landing lies in, and the
@@ -258,7 +265,7 @@ def launch_45():
     ball = scene.objects()[0].id
     trace = scene.trace(ball)
     top_event, landing = scene.occurrences()
-    v0, g = launch(20, 45), pull("9.8")
+    v0, g = launch(20, 45), scene.objects()[0].given_a  # the preset's own pull
     curve = [
         xy(closed_form.position_at(ORIGIN, v0, g, seconds(f"{k / 50:.2f}"))) for k in range(146)
     ]
@@ -288,17 +295,19 @@ def launch_45():
     parts.append(legend(whole.x(30), whole.y(13), [("truth", "the calculator"),
                                                   ("range", "Euler, every 0.1 s")], 15))  # fmt: skip
 
-    zoom = Frame(520, 30, 160, 230, (40.77, 40.87), (-0.06, 0.06))
-    parts.append(zoom.axes([(40.8, "40.80"), (40.85, "40.85")], ticks(-0.05, 0.05, 0.05), "x, m",
-                           "y, m"))  # fmt: skip
+    mid = round(reach[0].value, 2)  # the zoom is centred on the calculator's landing
+    low, high = mid - 0.05, mid + 0.05
+    zoom = Frame(520, 30, 160, 230, (low, high), (-0.06, 0.06))
+    parts.append(zoom.axes([(mid - 0.03, f"{mid - 0.03:.2f}"), (mid + 0.03, f"{mid + 0.03:.2f}")],
+                           ticks(-0.05, 0.05, 0.05), "x, m", "y, m"))  # fmt: skip
     ahead = scene.copy()
     ahead.step()  # the boundary past the landing, where its window closes (A0.28)
     more = ahead.trace(ball)
     xs, ys, radii = more.column("x", 0), more.column("x", 1), more.radii("x", 1)
-    near = [i for i, x in enumerate(xs) if 40.765 <= x <= 40.875]
+    near = [i for i, x in enumerate(xs) if low - 0.005 <= x <= high + 0.005]
     window = landing.state_windows[ball][0][0]
     marks = [shade(zoom, window.lower, window.upper, -0.06, 0.06, "range", 0.12),
-             segment(zoom.x(40.77), zoom.y(0), zoom.x(40.87), zoom.y(0), "ink-2", 1.2),
+             segment(zoom.x(low), zoom.y(0), zoom.x(high), zoom.y(0), "ink-2", 1.2),
              line(zoom, curve, "truth", 1.6)]  # fmt: skip
     for i in near:
         across = ys[i] - radii[i] <= 0 <= ys[i] + radii[i]
@@ -338,8 +347,9 @@ def _flight(speed, degrees, g):
 def complementary():
     """COMPLEMENTARY_ANGLES' launches at 20 m/s and 15, 30, 45, 60 and 75 degrees, by the
     calculator. Left: their paths, θ and 90° − θ landing at one place. Right: the range
-    the calculator gives at every whole degree, R = v² sin 2θ / g, largest at 45°."""
-    g = pull("9.8")
+    the calculator gives at every whole degree, R = v² sin 2θ / g, largest at 45°, under the Earth's
+    surface pull."""
+    g = earth_pull()
     left = _plane(52, 24, 330, (-2, 44), (-1.5, 21))
     parts = [left.axes(ticks(0, 40, 10), ticks(0, 20, 5), "x, m", "y, m")]
     marks, notes = [segment(left.x(-2), left.y(0), left.x(44), left.y(0), "ink-2", 1.2)], []
