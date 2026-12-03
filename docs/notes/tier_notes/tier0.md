@@ -44,7 +44,7 @@ and the scene's meeting watch finds the meeting there: noticed at 11.112 s, its 
 
 ::: figure zeno
 {{svg:tier0.zeno_race}}
-Zeno's race. Left: Achilles (blue) and the tortoise (green) near the meeting, their places from the calculator, and Zeno's steps (pink), each a tenth as long as the one before, closing on the meeting at 100/9 s and 1000/9 m. Right: the time the first n steps leave, 100/9 s less their sum, as the engine computes it with its range. It falls tenfold a step along $(10/9) \times  10^{1-n} \mathrm{s}$, the dashed line, until binary64 can no longer hold the difference: from $n = 16$ the range reaches below zero. The engine then says that the sum agrees with 100/9 s, and claims nothing finer.
+Zeno's race. Left: Achilles (blue) and the tortoise (green) near the meeting, their places from the calculator, and Zeno's steps (pink), each a tenth as long as the one before, closing on the meeting at 100/9 s and 1000/9 m. Right: the time the first n steps leave, 100/9 s less their sum, as the engine computes it with its range. It falls tenfold a step along $(10/9) \times  10^{1-n} \mathrm{s}$, the dashed line, until binary64 can no longer hold the difference: from $n = 15$ the range reaches below zero. The engine then says that the sum agrees with 100/9 s, and claims nothing finer.
 :::
 
 ### Where it holds

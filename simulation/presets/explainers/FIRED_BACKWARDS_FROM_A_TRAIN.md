@@ -30,25 +30,6 @@ Fire the backward ball at 10 m/s relative to the train: over the ground it moves
 
 No air (A0.14), and the cannon feels no recoil: momentum is Tier 3's.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
-train = Vector2(decimal("25", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND)
-backwards = Vector2(decimal("-25", METRE_PER_SECOND), decimal("9.82", METRE_PER_SECOND))
-forwards = Vector2(decimal("25", METRE_PER_SECOND), decimal("9.82", METRE_PER_SECOND))
-fall = Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.82", METRE_PER_SECOND_SQUARED))
-none = Vector2(0.0 * METRE_PER_SECOND_SQUARED, 0.0 * METRE_PER_SECOND_SQUARED)
-muzzle = Vector2(0.0 * METRE, 0.0 * METRE)
-scene.add_object("Cannon on the train", x=muzzle, v=train, a=none)
-back = scene.add_object("Ball fired backwards", x=muzzle, v=train + backwards, a=fall)
-ahead = scene.add_object("Ball fired forwards", x=muzzle, v=train + forwards, a=fall)
-scene.watch_position(back.id, 0.0 * METRE, axis=1)
-scene.watch_position(ahead.id, 0.0 * METRE, axis=1)
-scene.stop_at_time(decimal("2.2", SECOND))
-```
-
 ### Sources
 
 Galileo Galilei, *Dialogue Concerning the Two Chief World Systems* (1632), Second Day (the stone let fall from a moving ship's mast); MIT 8.01 Fall 1999 (Lewin), Lec. 4 (projectiles; relative motion).

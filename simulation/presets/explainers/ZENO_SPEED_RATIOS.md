@@ -34,17 +34,6 @@ Set a tortoise to 10 m/s, r = 1: the meeting equation has no root and the watch 
 
 The runners are points at steady speeds (A0.13).
 
-### Build it yourself
-
-```python
-scene.set_step_size(decimal("0.001", SECOND))
-achilles = scene.add_object("Achilles", x=decimal("0.0", METRE), v=decimal("10.0", METRE_PER_SECOND), a=decimal("0.0", METRE_PER_SECOND_SQUARED))
-for name, speed in (("Tortoise r=0.5", "5.0"), ("Tortoise r=0.2", "2.0"), ("Tortoise r=0.1", "1.0"), ("Tortoise r=0.01", "0.1")):
-    tortoise = scene.add_object(name, x=decimal("100.0", METRE), v=decimal(speed, METRE_PER_SECOND), a=decimal("0.0", METRE_PER_SECOND_SQUARED))
-    scene.watch_meeting(achilles.id, tortoise.id)
-scene.stop_at_time(decimal("21", SECOND))
-```
-
 ### Sources
 
 Zeno's race of Achilles and the tortoise, as Aristotle reports it (*Physics* VI.9, 239b). The speeds are labelled assumptions chosen so that the ratios r span two decades; the millimetre cut for the stages is labelled too.

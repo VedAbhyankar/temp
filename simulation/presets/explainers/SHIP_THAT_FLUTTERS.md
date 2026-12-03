@@ -28,19 +28,6 @@ Set the deck's acceleration to 0: the jumps are ±1.6 m again (GALILEOS_SHIP_CAB
 
 The jumpers fly at steady speeds on a line (A0.13); the force a passenger feels on an accelerating deck is Tier 2's.
 
-### Build it yourself
-
-```python
-scene.set_step_size(decimal("0.001", SECOND))
-scene.add_object("Jumper, forward", x=decimal("0.0", METRE), v=decimal("7.0", METRE_PER_SECOND),
-                 a=decimal("0.0", METRE_PER_SECOND_SQUARED))
-scene.add_object("Jumper, aft", x=decimal("0.0", METRE), v=decimal("3.0", METRE_PER_SECOND),
-                 a=decimal("0.0", METRE_PER_SECOND_SQUARED))
-scene.add_object("Mark on the deck", x=decimal("0.0", METRE), v=decimal("5.0", METRE_PER_SECOND),
-                 a=decimal("0.5", METRE_PER_SECOND_SQUARED))
-scene.stop_at_time(decimal("0.8", SECOND))
-```
-
 ### Sources
 
 Galileo, *Dialogo* (1632), Second Day, p. 180 ("non fluttuante"); the 0.5 m/s² is a labelled assumption for a ship in a swell (its sandbox control is the deck's acceleration).

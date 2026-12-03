@@ -29,29 +29,6 @@ Two motions that can do the same work, raising a pound four feet or four pounds 
 
 Lift B to 0.6096 m, two feet: it lands at 3.46 m/s with m v² twice A's. Turn the planet off and set a uniform g of 9.8 m/s²: the speeds fall by 0.1 % and the m v² by 0.2 %, and the ratios stay 1 : 2 and 1 : 1.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.0001", SECOND))
-scene.set_planet("earth")
-zero = 0.0 * METRE_PER_SECOND
-light = scene.add_body(
-    "A: one pound from four feet",
-    x=Vector2(0.0 * METRE, decimal("4", DIMENSIONLESS) * FOOT),
-    v=Vector2(zero, zero),
-    mass=POUND,
-)
-heavy = scene.add_body(
-    "B: four pounds from one foot",
-    x=Vector2(decimal("0.5", METRE), FOOT),
-    v=Vector2(zero, zero),
-    mass=decimal("4", DIMENSIONLESS) * POUND,
-)
-scene.watch_position(heavy.id, 0.0 * METRE, axis=1)
-scene.stop_when(scene.watch_position(light.id, 0.0 * METRE, axis=1))
-```
-
 ### Sources
 
 G. W. Leibniz, "Brevis demonstratio erroris memorabilis Cartesii", *Acta Eruditorum* (March 1686), pp. 161 to 163 (the one pound and four feet, the four pounds and one foot); J. le R. d'Alembert, *Traité de dynamique* (1743), preface; the international yard and pound agreement of 1959 (the pound and the foot, exact); MIT 8.01 Fall 1999 (Lewin), Lec. 11 (work and kinetic energy). Leibniz's figures are the pounds and feet; the international units stand for his.

@@ -34,29 +34,6 @@ The t² term of this arc is the law of fall. Riccioli's timed drops from the tow
 
 No air (A0.14): a real ball thrown up rises a little lower and lands a little later and slower.
 
-### Build it yourself
-
-```python
-from simulation.uniform_field import surface_pull, uniform_field_model_error
-
-scene.set_step_size(decimal("0.0001", SECOND))
-fall = -surface_pull("earth")  # the Earth's pull at its surface, one object (A0.20)
-ball = scene.add_object(
-    "Ball",
-    x=decimal("9.8", METRE),
-    v=decimal("4.9", METRE_PER_SECOND),
-    a=fall,
-)
-scene.watch_velocity(ball.id, 0.0 * METRE_PER_SECOND)
-scene.carry_model_error(
-    "the uniform field over the fall",
-    uniform_field_model_error(decimal("11.02", METRE), "earth"),
-    "first omitted term",
-    "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
-)
-scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE))
-```
-
 ### Sources
 
 MIT 8.01 Fall 1999 (Lewin), Lec. 2 (vertical throws, the two roots). G. B. Riccioli, *Almagestum Novum*, Bologna (1651), liber IX, sectio IV, caput XXVI, pp. 384-387.

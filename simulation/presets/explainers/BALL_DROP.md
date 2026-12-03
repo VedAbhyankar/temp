@@ -36,31 +36,6 @@ Riccioli and Grimaldi timed balls dropped from the towers of Bologna with a pend
 
 No air, every body falling alike (A0.14), and a still Earth: its turning, left out, would add up to 0.034 m/s² at the equator (A2.10).
 
-### Build it yourself
-
-```python
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM
-from simulation.uniform_field import uniform_field_model_error
-
-scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
-scene.set_planet("earth")  # the planet's real pull, no uniform field (item 72)
-ball = scene.add_body(
-    "Ball",
-    x=Vector2(0.0 * METRE, decimal("20", METRE)),
-    v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-    mass=decimal("1", KILOGRAM),
-)
-scene.carry_model_error(
-    "the uniform field over the drop",
-    uniform_field_model_error(decimal("20", METRE), "earth"),
-    "first omitted term",
-    "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
-)
-scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE, axis=1))
-```
-
 ### Sources
 
 MIT 8.01 Fall 1999 (Lewin), Lec. 1 (units, measurement, dimensional analysis) and Lec. 2 (one-dimensional kinematics); MIT 18.01 Fall 2006 (Jerison), Lec. 1 (velocity as the derivative of position). The Earth's G M and radius: physics/gravitation/units.py, from the sources in docs/notes/tier_notes/tier5.md. G. B. Riccioli, *Almagestum Novum*, tomus I, pars posterior, Bologna (1651), liber IX, sectio IV, caput XXVI, pp. 384-387, the table "Ordo experimentorum".

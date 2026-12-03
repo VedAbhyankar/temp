@@ -32,21 +32,6 @@ Halve the wavelength to 100 m: the crests' ρ falls to 12.66 m and the across pa
 
 The path is prescribed (A1.20); whether the tyres hold 4.44 m/s² is friction's question (Tier 7).
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.01", SECOND))
-road = curvilinear.sine(
-    Vector2(0.0 * METRE, 0.0 * METRE),
-    decimal("15", METRE_PER_SECOND),
-    decimal("20", METRE),
-    PI / decimal("100", METRE),
-)
-scene.add_path("Car", road)
-scene.stop_at_time(decimal("13.34", SECOND))
-```
-
 ### Sources
 
 MIT 8.01 Fall 1999 (Lewin), Lecture 5 (the acceleration across a curved path). Christiaan Huygens, *Horologium oscillatorium* (1673), Part III (the radius of curvature). The road's shape and speed are illustrative.

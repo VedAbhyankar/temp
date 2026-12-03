@@ -34,27 +34,6 @@ End the burn at 12 s: the probe finishes at (120, 100) m, moving at (10, 20) m/s
 
 The burn switches on and off instantly and needs no fuel (A0.14); a rocket's acceleration grows as its fuel burns away.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
-probe = scene.add_object(
-    "Probe",
-    x=Vector2(0.0 * METRE, 0.0 * METRE),
-    v=Vector2(decimal("10", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
-    a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, 0.0 * METRE_PER_SECOND_SQUARED),
-)
-scene.schedule_acceleration(
-    probe.id,
-    decimal("2", SECOND),
-    Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("2", METRE_PER_SECOND_SQUARED)),
-    until=decimal("7", SECOND),
-)
-scene.watch_velocity(probe.id, decimal("5", METRE_PER_SECOND), axis=1)
-scene.stop_at_time(decimal("12", SECOND))
-```
-
 ### Sources
 
 MIT 8.01 Fall 1999 (Lewin), Lec. 3–4 (motion in two dimensions with constant acceleration); MIT 18.01 Fall 2006 (Jerison), Lec. 1 (rates of change).

@@ -28,17 +28,6 @@ Set k to −0.1 per second: the range grows to 42.69 m. Set it to 0.2: 36.82 m. 
 
 An alternate universe (A1.5 bent); in ours the axes couple only through forces that depend on the velocity, such as drag (AIR_PREVIEW).
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.bend("A1.5", decimal("0.1", PER_SECOND))  # a_x = -k v_y, k = 0.1 per second
-speed = decimal("20", METRE_PER_SECOND) * 0.5 ** 0.5
-ball = scene.add_object("Ball", x=Vector2(0.0 * METRE, 0.0 * METRE), v=Vector2(speed, speed),
-                        a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, -surface_pull("earth")))
-scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE, axis=1))
-```
-
 ### Sources
 
 Huygens, *Horologium Oscillatorium* (1673), Part II, the third hypothesis (the dossier's text); Galileo, Two New Sciences, Fourth Day (the parabola); the bend is logged in `docs/notes/tier_notes/tier1.md`, entry 36.

@@ -30,33 +30,6 @@ Set the ship to 10 m/s: the stone lands 20.18 m along the shore, still at the fo
 
 No air (A0.14), and a ship that neither pitches nor speeds up (A0.13): SHIP_THAT_FLUTTERS shows what an accelerating deck does.
 
-### Build it yourself
-
-```python
-from mathematics.units_dynamics import KILOGRAM
-SHIP_SPEED = decimal("5", METRE_PER_SECOND)
-MAST = decimal("20", METRE)
-BALL_MASS = decimal("1", KILOGRAM)
-scene.set_axes(2)
-scene.set_planet("earth")
-scene.set_step_size(decimal("0.001", SECOND))
-zero = 0.0 * METRE_PER_SECOND_SQUARED
-ship = curvilinear.constant_acceleration(
-    Vector2(0.0 * METRE, 0.0 * METRE),
-    Vector2(SHIP_SPEED, 0.0 * METRE_PER_SECOND),
-    Vector2(zero, zero),
-)
-scene.add_path("Ship's mast foot", ship)
-stone = scene.add_body(
-    "Stone from the masthead",
-    Vector2(0.0 * METRE, MAST),
-    Vector2(SHIP_SPEED, 0.0 * METRE_PER_SECOND),
-    BALL_MASS,
-)
-scene.watch_position(stone.id, 0.0 * METRE, axis=1)
-scene.stop_at_time(decimal("2.5", SECOND))
-```
-
 ### Sources
 
 Galileo Galilei, *Dialogo sopra i due massimi sistemi del mondo* (Florence, 1632), Second Day, p. 148 (Sagredo): the argument and the two illustrative figures, two beats of the pulse and twenty braccia, read on the page image of the first edition (archive.org `bub_gb_IikMx4fMvi4C`, 2026-12-01); the mast's 20 m and the ship's 5 m/s are chosen (`historical_presets.md`, row for the ship and the stone). The Earth's pull is that of `physics.gravitation.units`. Simplicio's 10.1 m behind is recorded in the notes (`tier1.md`); it is unverified against Galileo's text in this session.

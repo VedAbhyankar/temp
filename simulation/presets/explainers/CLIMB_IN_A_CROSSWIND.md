@@ -28,36 +28,6 @@ Double the wind to 18 m/s for both: the plane is still 300 m up at 100 s, now at
 
 The wind is uniform and steady and carries the plane exactly (A0.13); real wind varies with height and gusts.
 
-### Build it yourself
-
-```python
-scene.set_axes(3)
-scene.set_step_size(decimal("0.1", SECOND))
-wind = Vector3(decimal("9", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND)
-through_the_air = Vector3(
-    0.0 * METRE_PER_SECOND, decimal("3", METRE_PER_SECOND), decimal("40", METRE_PER_SECOND)
-)
-no_acceleration = Vector3(
-    0.0 * METRE_PER_SECOND_SQUARED,
-    0.0 * METRE_PER_SECOND_SQUARED,
-    0.0 * METRE_PER_SECOND_SQUARED,
-)
-scene.add_object(
-    "Balloon",
-    x=Vector3(0.0 * METRE, 0.0 * METRE, 0.0 * METRE),
-    v=wind,
-    a=no_acceleration,
-)
-plane = scene.add_object(
-    "Plane",
-    x=Vector3(0.0 * METRE, 0.0 * METRE, 0.0 * METRE),
-    v=through_the_air + wind,
-    a=no_acceleration,
-)
-scene.watch_position(plane.id, decimal("2000", METRE), axis=2)
-scene.stop_when(scene.watch_position(plane.id, decimal("300", METRE), axis=1))
-```
-
 ### Sources
 
 MIT 8.01 Fall 1999 (Lewin), Lec. 3 (vectors in three dimensions, by components) and Lec. 3–4 (relative velocity by vector subtraction).

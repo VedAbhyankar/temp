@@ -24,22 +24,6 @@ Work as force dot displacement, and the work–energy theorem. The one force on 
 
 Push with 10 N instead: at 2 s the block moves at 20 m/s and its power is 200 W. The push has done 199.9 ± 0.1 J, which holds the 200 J of kinetic energy. Twice the force gives four times the work in the same time, because the block also goes twice as far. The v_x watch is then answered at 0.5 s.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
-block = scene.add_body(
-    "Block",
-    x=Vector2(0.0 * METRE, 0.0 * METRE),
-    v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-    mass=decimal("1", KILOGRAM),
-)
-scene.set_force(block.id, "push", Vector2(decimal("5", NEWTON), 0.0 * NEWTON))
-scene.watch_velocity(block.id, decimal("5", METRE_PER_SECOND), axis=0)
-scene.stop_at_time(decimal("2", SECOND))
-```
-
 ### Sources
 
 MIT 8.01 Fall 1999 (Lewin), Lecture 11, "Work, Energy, and Universal Gravitation" (work by a constant force, the work–energy theorem); Lecture 14, "Orbits and Escape Velocity" (power, the rate at which a force does work).

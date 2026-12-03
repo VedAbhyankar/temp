@@ -36,52 +36,6 @@ The pulls come from the record's G M and radius: Jupiter's, 24.7865 ± 0.0084 m/
 
 Each world is a still sphere with a uniform pull over the 20 m (A0.14) and no air; Jupiter has no ground at all at the level of its 1 bar surface.
 
-### Build it yourself
-
-```python
-from simulation.uniform_field import surface_pull, uniform_field_model_error
-
-scene.set_step_size(decimal("0.001", SECOND))
-scene.carry_model_error(
-    "the uniform field over the Earth's fall",
-    uniform_field_model_error(decimal("20", METRE), "earth"),
-    "first omitted term",
-    "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
-)
-scene.carry_model_error(
-    "the uniform field over the Moon's fall",
-    uniform_field_model_error(decimal("20", METRE), "moon"),
-    "first omitted term",
-    "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
-)
-scene.carry_model_error(
-    "the uniform field over Jupiter's fall",
-    uniform_field_model_error(decimal("20", METRE), "jupiter"),
-    "first omitted term",
-    "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
-)
-worlds = (
-    ("Earth", -surface_pull("earth")),
-    ("Moon", -surface_pull("moon")),
-    ("Jupiter", -surface_pull("jupiter")),
-)
-for world, pull in worlds:
-    dropped = scene.add_object(
-        f"Dropped on {world}",
-        x=decimal("20", METRE),
-        v=0.0 * METRE_PER_SECOND,
-        a=pull,
-    )
-    thrown = scene.add_object(
-        f"Thrown on {world}",
-        x=0.0 * METRE,
-        v=decimal("20", METRE_PER_SECOND),
-        a=pull,
-    )
-    scene.watch_meeting(dropped.id, thrown.id)
-scene.stop_at_time(decimal("1.2", SECOND))
-```
-
 ### Sources
 
 NASA Space Science Data Coordinated Archive, *Moon Fact Sheet* (surface gravity 1.62 m/s²); JPL Solar System Dynamics, the planetary satellite physical parameters (JUP365's G M of Jupiter, 126686531.9 ± 0.42 km³ s⁻²) and the planetary physical parameters (Jupiter's equatorial radius, 71492 ± 4 km, citing Archinal et al. 2018), both retrieved 2026-10-21, giving 24.7865 ± 0.0084 m/s²; NASA's *Jupiter Fact Sheet* (last updated 2 October 2024) prints 25.92 m/s² as its mean gravity at 1 bar, a different definition, and is not the source of the pull; MIT 8.01 Fall 1999 (Lewin), Lec. 2 (motion under constant acceleration) and Lec. 4 (free-falling reference frames).

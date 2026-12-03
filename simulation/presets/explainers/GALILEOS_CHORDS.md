@@ -30,59 +30,6 @@ Add a ball on the 45° chord, a = polar(9.82 cos 45°, −45°), watched at y = 
 
 The balls slide on the chords with no friction and no rolling (A0.14); a rolling ball takes 5/7 of each acceleration and every time grows by √(7/5), equally on every chord.
 
-### Build it yourself
-
-```python
-from simulation.uniform_field import surface_pull, turning_model_error, uniform_field_model_error
-scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
-pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20); the spans below are upper bounds on the flight (its top, its reach), rounded up (A0.14)
-scene.carry_model_error(
-    "the uniform field over the flight",
-    uniform_field_model_error(decimal("19.6", METRE), "earth"),
-    "first omitted term",
-    "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
-)
-scene.carry_model_error(
-    "the field's turning over the flight",
-    turning_model_error(decimal("8.5", METRE), "earth"),
-    "first omitted term",
-    "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)",
-)
-g = -pull
-for name, a, end in (
-    (
-        "Down the diameter",
-        Vector2(0.0 * METRE_PER_SECOND_SQUARED, pull),
-        "0",
-    ),
-    (
-        "Chord 30 degrees from the vertical",
-        polar(
-            g * cos(degrees(decimal("30", DIMENSIONLESS))),
-            degrees(decimal("-60", DIMENSIONLESS)),
-        ),
-        "4.9",
-    ),
-    (
-        "Chord 60 degrees from the vertical",
-        polar(
-            g * cos(degrees(decimal("60", DIMENSIONLESS))),
-            degrees(decimal("-30", DIMENSIONLESS)),
-        ),
-        "14.7",
-    ),
-):
-    ball = scene.add_object(
-        name,
-        x=Vector2(0.0 * METRE, decimal("19.6", METRE)),
-        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        a=a,
-    )
-    end_of_chord = scene.watch_position(ball.id, decimal(end, METRE), axis=1)
-scene.stop_when(end_of_chord)
-```
-
 ### Sources
 
 Galileo, *Two New Sciences*, Third Day, "Naturally Accelerated Motion": the single assumption, equal speeds down planes of equal height (Crew and de Salvio, p. 169), and Theorem VI, Proposition VI, equal times along chords from the top of a vertical circle (pp. 188–189); MIT 8.01 Fall 1999 (Lewin), Lec. 3–4 (motion in two dimensions with constant acceleration).

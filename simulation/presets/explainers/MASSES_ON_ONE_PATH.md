@@ -26,23 +26,6 @@ Galileo's result in two axes: the path of a thrown body does not depend on its m
 
 Launch both at 60°: they land together, 35.275 m away, at 3.52752 s.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
-scene.set_planet("earth")
-for name, mass in (("0.1 kg ball", "0.1"), ("10 kg ball", "10")):
-    ball = scene.add_body(
-        name,
-        x=Vector2(0.0 * METRE, 0.0 * METRE),
-        v=polar(decimal("20", METRE_PER_SECOND), degrees(decimal("45", DIMENSIONLESS))),
-        mass=decimal(mass, KILOGRAM),
-    )
-    landing = scene.watch_position(ball.id, 0.0 * METRE, axis=1)
-scene.stop_when(landing)
-```
-
 ### Sources
 
 MIT 8.01 Fall 1999 (Lewin), Lecture 6, "Newton's First, Second, and Third Laws" (the gravitational force m g) and Lecture 4, "The Motion of Projectiles"; Shiffman, *The Nature of Code*, Chapter 2, "Forces" (gravity scaled by mass); G. Petit and B. Luzum (eds.), IERS Conventions (2010), table 1.1 (the Earth's G M).

@@ -26,27 +26,6 @@ Galileo's result, derived. At Tier 0 every falling body was given the same 9.8 m
 
 Compare at 10 ms (the Compare panel): all three landings are noticed at 2.03 s, their windows widen to 2.01 s to 2.03 s, and every one still holds 2.01823 s. Give the 10 kg ball 1000 kg instead: it still lands in the same step, at 2.019 s.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
-scene.set_planet("earth")
-for name, along, mass in (
-    ("10 g marble", "0", "0.01"),
-    ("2 kg ball", "1", "2"),
-    ("10 kg ball", "2", "10"),
-):
-    ball = scene.add_body(
-        name,
-        x=Vector2(decimal(along, METRE), decimal("20", METRE)),
-        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=decimal(mass, KILOGRAM),
-    )
-    landing = scene.watch_position(ball.id, 0.0 * METRE, axis=1)
-scene.stop_when(landing)
-```
-
 ### Sources
 
 MIT 8.01 Fall 1999 (Lewin), Lecture 6, "Newton's First, Second, and Third Laws" (the gravitational force on a mass is m g; ten times the mass, ten times the force); Newton, *Principia* (1687), Definition I (mass "is known by the weight of each body, for it is proportional to the weight, as I have found by experiments on pendulums"); Shiffman, *The Nature of Code*, Chapter 2, "Forces" (the force of gravity, scaled by the mass, is cancelled when the mass is divided out); G. Petit and B. Luzum (eds.), IERS Conventions (2010), table 1.1 (the Earth's G M, 3.986004418 × 10¹⁴ m³/s²).

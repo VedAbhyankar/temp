@@ -32,29 +32,6 @@ Mechanical energy that friction takes away is not destroyed: it reappears as hea
 
 Halve the drag: the weights fall at 4.84 in/s, reach the floor in half the time, and keep four times the kinetic energy, 0.198 J, which Joule took away from the work as he did the 0.0495 J; the heat of a fall barely changes. Take the bath away (`set_heat_bath(None)`): the heat is still counted, and the rise has nothing to read. Turn the planet off and set a uniform 9.80665 m/s²: the same 26.1954 kg in a pull 0.14 % weaker makes 0.14 % less heat, and the twenty falls' rise drops to 0.55902 °F, 3.8σ below Joule's.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.0005", SECOND))
-scene.set_planet("earth")
-fall = decimal(FALL_INCHES, DIMENSIONLESS) * INCH
-speed = decimal(SPEED_INCHES_PER_SECOND, DIMENSIONLESS) * INCH / decimal("1", SECOND)
-# One fall's work as Joule corrected it, his foot-pound a pound's weight in Manchester
-work = decimal(WORK_FOOT_POUNDS, DIMENSIONLESS) / FALLS * FOOT * POUND * manchester_gravity()
-start = Vector2(0.0 * METRE, fall)
-g = scene.field_at(start).magnitude()
-# The weights less the rollers' friction: the mass whose fall, less its speed at the
-# floor, does that work in the scene's pull
-mass = work / (g * fall - 0.5 * speed * speed)
-weights = scene.add_body("Weights", x=start, v=STILL, mass=mass)
-scene.set_drag(weights.id, mass * g / speed)  # the paddles hold them at 2.42 in/s
-water = decimal(WATER_GRAINS, DIMENSIONLESS) * GRAIN * TO_VACUUM
-scene.set_heat_bath(heat.heat_capacity(water, WATER_SPECIFIC_HEAT))
-scene.stop_when(scene.watch_position(weights.id, 0.0 * METRE, axis=1))
-
-```
-
 ### Sources
 
 J. P. Joule, "On the Mechanical Equivalent of Heat", *Philosophical Transactions of the Royal Society of London* 140, 61 to 82 (1850), pp. 64 to 66 (the apparatus, the fall, the speed, twenty falls), pp. 69 to 70 (6067.114 ft lb; 0.563209 °F in 97470.2 grains) and p. 82, Table IX (the five series); A. Thompson and B. N. Taylor, NIST SP 811 (2008), Appendix B.8, pp. 45 and 49 (the British thermal unit at 59 °F and the foot pound-force); H. Moritz, "Geodetic Reference System 1980", *Journal of Geodesy* 74, 128 to 133 (2000) (normal gravity); the international yard and pound agreement of 1959 (the pound, foot and grain, exact). Oak Field's latitude, 53.45° N, is read from a map and untraced to a printed source; 0.1° moves the rise by 10⁻⁵ of itself. MIT 8.01 Fall 1999 (Lewin), Lec. 12 (non-conservative forces, drag and terminal velocity).

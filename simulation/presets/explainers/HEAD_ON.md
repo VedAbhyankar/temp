@@ -30,25 +30,6 @@ Give the eastbound train 1 m/s²: they meet sooner, at 8.73 s and 212.7 m, the r
 
 The trains are points (A0.13), with no length and no contact; collisions arrive in Tier 3.
 
-### Build it yourself
-
-```python
-scene.set_step_size(decimal("0.01", SECOND))
-eastbound = scene.add_object(
-    "Eastbound train",
-    x=0.0 * METRE,
-    v=decimal("20", METRE_PER_SECOND),
-    a=0.0 * METRE_PER_SECOND_SQUARED,
-)
-westbound = scene.add_object(
-    "Westbound train",
-    x=decimal("300", METRE),
-    v=decimal("-10", METRE_PER_SECOND),
-    a=0.0 * METRE_PER_SECOND_SQUARED,
-)
-scene.stop_when(scene.watch_meeting(eastbound.id, westbound.id))
-```
-
 ### Sources
 
 MIT 8.01 Fall 1999 (Lewin), Lec. 2 (velocity has a sign: one-dimensional motion in both directions).

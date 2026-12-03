@@ -26,18 +26,6 @@ Stop the run at 1 s: the slope falls to 0.5 m per m/s², and the speed's least c
 
 Each acceleration is one fixed value inside its range (A0.14); an acceleration that wanders within the range moves the place by less.
 
-### Build it yourself
-
-```python
-scene.set_step_size(decimal("0.001", SECOND))
-for name, low, high in (("Cart, a +-0", "2.0", "2.0"), ("Cart, a +-0.05", "1.95", "2.05"),
-                        ("Cart, a +-0.1", "1.9", "2.1"), ("Cart, a +-0.2", "1.8", "2.2")):
-    scene.add_object(name, x=between(decimal("-0.01", METRE), decimal("0.01", METRE)),
-                     v=between(decimal("2.95", METRE_PER_SECOND), decimal("3.05", METRE_PER_SECOND)),
-                     a=between(decimal(low, METRE_PER_SECOND_SQUARED), decimal(high, METRE_PER_SECOND_SQUARED)))
-scene.stop_at_time(decimal("5.0", SECOND))
-```
-
 ### Sources
 
 The kinematic formula of the Third Day; the ranges are the labelled least counts of the acceleration (A0.8, A0.10).

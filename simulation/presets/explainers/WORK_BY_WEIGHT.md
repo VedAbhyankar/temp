@@ -24,23 +24,6 @@ The weight is a conservative force: its work depends on where a body starts and 
 
 Throw the second ball 45° up instead, at 10 m/s. It lands later, at 2.86289 s. By then the weight has done 392.99 ± 0.55 J of work on it, which holds 392.8077 J again, and the calculator lands it at 22.1992 m/s with 492.806 J, as before.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
-scene.set_planet("earth")
-for name, along in (("Dropped ball", "0"), ("Thrown ball", "10")):
-    ball = scene.add_body(
-        name,
-        x=Vector2(0.0 * METRE, decimal("20", METRE)),
-        v=Vector2(decimal(along, METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
-        mass=decimal("2", KILOGRAM),
-    )
-    landing = scene.watch_position(ball.id, 0.0 * METRE, axis=1)
-scene.stop_when(landing)
-```
-
 ### Sources
 
 MIT 8.01 Fall 1999 (Lewin), Lecture 11, "Work, Energy, and Universal Gravitation" (conservative forces: the work of gravity is independent of the path).

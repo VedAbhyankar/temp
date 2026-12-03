@@ -30,17 +30,6 @@ Turn the valve at −2 rad/s: at 3 s it is at (0.48, 0.14, 0) m and r × v = −
 
 The circle is prescribed (A1.20); r × v per unit mass becomes angular momentum in Tier 6.
 
-### Build it yourself
-
-```python
-scene.set_axes(3)
-scene.set_step_size(decimal("0.001", SECOND))
-hub = Vector3(0.0 * METRE, 0.0 * METRE, 0.0 * METRE)
-valve = helix.helix(decimal("0.5", METRE), decimal("2", SECOND**-1), 0.0 * METRE_PER_SECOND)
-scene.add_path("Valve", valve, pole=hub)
-scene.stop_at_time(decimal("3", SECOND))
-```
-
 ### Sources
 
 Maxwell, A Treatise on Electricity and Magnetism (1873), vol. 1, art. 23, on the right-handed and left-handed systems of axes. Gibbs, Elements of Vector Analysis (1881–84), on the vector product as a cross. MIT 8.01 Fall 1999 (Lewin), Lecture 5, on circular motion and the centripetal acceleration. The wheel's radius and rate are chosen for the scene.

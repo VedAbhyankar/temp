@@ -45,23 +45,6 @@ Aristotle's law describes a cart dragged through mud or a stone sinking in honey
 
 Bend A2.3 to 1000 kg/s, a thick medium: the stones creep down at 9.8 mm/s and 19.6 mm/s. Bend it back to 0: both fly the same parabola.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.01", SECOND))
-scene.set_planet("earth")
-scene.bend("A2.3", decimal("10", RESISTANCE))
-for name, mass, x in (("Light stone", "1", "0"), ("Heavy stone", "2", "1")):
-    scene.add_body(
-        name,
-        x=Vector2(decimal(x, METRE), decimal("10", METRE)),
-        v=Vector2(decimal("10", METRE_PER_SECOND), decimal("10", METRE_PER_SECOND)),
-        mass=decimal(mass, KILOGRAM),
-    )
-scene.stop_at_time(decimal("4", SECOND))
-```
-
 ### Sources
 
 Aristotle, Physics IV.8 (215a-216a) and De Caelo I.6; Galileo Galilei, Ms. Gal. 72, folio 107v (Biblioteca Nazionale Centrale, Florence); Galileo, Two New Sciences (1638), Third Day; MIT 8.01 Fall 1999 (Lewin), Lecture 6 (Newton's laws); docs/notes/UNIVERSES.md for the bend.

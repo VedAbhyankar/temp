@@ -1,0 +1,26 @@
+[
+ {
+  "bodies": 1,
+  "gpu_feed": 0.5593959940597415,
+  "gpu_frame": 5.856792005943134,
+  "gpu_render": 4.10793797345832,
+  "gpu_spheres": 1,
+  "gpu_places_written": 51.0
+ },
+ {
+  "bodies": 10,
+  "gpu_feed": 1.593229011632502,
+  "gpu_frame": 6.252707971725613,
+  "gpu_render": 4.117125004995614,
+  "gpu_spheres": 10,
+  "gpu_places_written": 510.0
+ },
+ {
+  "bodies": 100,
+  "gpu_feed": 6.333541503408924,
+  "gpu_frame": 14.604478987166658,
+  "gpu_render": 7.824854023056105,
+  "gpu_spheres": 100,
+  "gpu_places_written": 5100.0
+ }
+]

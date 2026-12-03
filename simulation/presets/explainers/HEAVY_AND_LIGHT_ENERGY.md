@@ -24,23 +24,6 @@ Mass cancels from the speed and stays in the energy. The weight's work and the k
 
 Make the heavy ball 50 kg. The weight then does 9822.8 ± 4.9 J of work on it, which holds its 9820.19 J, and it lands with the light ball, at 2.01823 s and 19.8193 m/s.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
-scene.set_planet("earth")
-for name, along, mass in (("2 kg ball", "0", "2"), ("10 kg ball", "2", "10")):
-    ball = scene.add_body(
-        name,
-        x=Vector2(decimal(along, METRE), decimal("20", METRE)),
-        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=decimal(mass, KILOGRAM),
-    )
-    landing = scene.watch_position(ball.id, 0.0 * METRE, axis=1)
-scene.stop_when(landing)
-```
-
 ### Sources
 
 MIT 8.01 Fall 1999 (Lewin), Lecture 11, "Work, Energy, and Universal Gravitation" (kinetic energy, the work of gravity).

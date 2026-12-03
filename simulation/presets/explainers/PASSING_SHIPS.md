@@ -30,27 +30,6 @@ Turn Ship B toward A's course, at (−6, −1) m/s: they are still level at 10 s
 
 The ships are points on straight courses (A0.13); real ships passing close feel each other's bow waves.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.01", SECOND))
-ship_a = scene.add_object(
-    "Ship A",
-    x=Vector2(0.0 * METRE, 0.0 * METRE),
-    v=Vector2(decimal("6", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
-    a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, 0.0 * METRE_PER_SECOND_SQUARED),
-)
-ship_b = scene.add_object(
-    "Ship B",
-    x=Vector2(decimal("120", METRE), decimal("30", METRE)),
-    v=Vector2(decimal("-6", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
-    a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, 0.0 * METRE_PER_SECOND_SQUARED),
-)
-scene.watch_meeting(ship_a.id, ship_b.id, axis=0)
-scene.stop_at_time(decimal("20", SECOND))
-```
-
 ### Sources
 
 MIT 8.01 Fall 1999 (Lewin), Lec. 3–4 (relative velocity by vector subtraction; the dot product, shown there and deliberately not built here).

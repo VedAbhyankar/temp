@@ -34,18 +34,6 @@ The distance and period are the NASA Moon Fact Sheet's, 384 400 km and 27.3217 d
 
 The circle is prescribed (A1.20): the real orbit has an eccentricity of 0.055, so the distance runs from about 363 000 to 406 000 km and the acceleration toward the Earth varies by about ±11 % over a month.
 
-### Build it yourself
-
-```python
-from simulation.datasets.moon_test import MOON_MEAN_DISTANCE, MOON_SIDEREAL_PERIOD
-scene.set_axes(2)
-scene.set_step_size(decimal("3600", SECOND))
-earth = Vector2(0.0 * METRE, 0.0 * METRE)
-moon = curvilinear.circle(earth, MOON_MEAN_DISTANCE, Quantity(0.0), 2.0 * PI / MOON_SIDEREAL_PERIOD)
-scene.add_path("Moon", moon, pole=earth)
-scene.stop_at_time(decimal("2361600", SECOND))
-```
-
 ### Sources
 
 The Moon's mean distance and sidereal period are the NASA fact sheet's: D. R. Williams, "Moon Fact Sheet", NASA

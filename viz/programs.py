@@ -14,9 +14,10 @@ from PySide6.QtWidgets import QFileDialog
 from simulation.language import errors
 from simulation.language import run as language_run
 from simulation.language import toolchain
-from simulation import presets
+from simulation import presets, readings
 from simulation.language.scene_program import scene_program
 from simulation.presets.preset import Preset
+from viz.program_section import explainer_with_program
 
 FILTER = "Scene programs (*.scene);;All files (*)"
 
@@ -33,17 +34,18 @@ def _preset_of_program(path):
     return preset
 
 
-def _explain_as_its_preset(made, path, text):
-    """A preset's own program opens with that preset's explainer in the guide, its description under the title, and
-    the program's text below it under "Program"; any other program keeps the compiler's text alone."""
+def _explain_as_its_preset(made, path):
+    """A preset's own program opens with that preset's explainer in the guide and its description under the title;
+    it shows the program under "The program" (viz.program_section); any other program keeps the compiler's
+    text alone."""
     preset = _preset_of_program(path)
     if preset is None or not preset.explainer:
         return
     made.description = preset.description
-    made.explainer = (
-        f"{preset.explainer.rstrip()}\n\n### Program\n\n"
-        f"{Path(path).name}, as the compiler read it:\n\n```\n{text}```\n"
-    )
+    made.explainer = explainer_with_program(preset)
+    # the header's annotations, as the Presets menu opens them: the body followed, the view, the strobe, the shows
+    for name in ("focus", "view", "strobe", "compare", "stacked", "shows", "evidence", "no_evidence", "saved"):
+        setattr(made, name, getattr(preset, name))
 
 
 class Programs:
@@ -98,15 +100,24 @@ class Programs:
             return False
         self.pause()
         preset = Preset.from_record(path, built.record, built.scene, text)
-        _explain_as_its_preset(preset, path, text)
+        _explain_as_its_preset(preset, path)
         return self._install_program(path, built.scene, preset, text)
 
     def _install_program(self, path, scene, preset, text):
         """Show a program's Scene with its preset: the body the readings follow, the guide, the view."""
         self._show_scene(scene, preset)
         bodies = [body for body in self.scene.objects() if not body.static]
-        self.selected = bodies[0].id if bodies else None
-        self.strobe = None
+        focus = [body.id for body in bodies if body.name == preset.focus]
+        self.selected = focus[0] if focus else (bodies[0].id if bodies else None)
+        # the header's annotations, applied as load_preset applies a preset's: strobe, a line's orientation, shows
+        self.strobe = None if preset.strobe is None else readings.figure(preset.strobe)["value"]
+        if preset.view in ("vertical", "horizontal"):
+            self.track.set_vertical(preset.view == "vertical")
+            self.vertical_action.setChecked(preset.view == "vertical")
+        self.stack_mode = bool(preset.stacked)
+        self.stack.reset()
+        if preset.shows:
+            self.apply_shows(preset.shows)
         self.explainer.show_preset(preset)
         self._raise_panel("Guide")
         self.show_gallery(False)

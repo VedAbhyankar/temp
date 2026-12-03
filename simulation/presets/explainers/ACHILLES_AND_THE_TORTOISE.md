@@ -34,27 +34,6 @@ Give the tortoise 5 m/s: the stages halve, 10, 5, 2.5 s, …, and the meeting co
 
 Both runners are points at speeds that never vary (A0.13).
 
-### Build it yourself
-
-```python
-scene.set_step_size(decimal("0.001", SECOND))
-achilles = scene.add_object(
-    "Achilles",
-    x=0.0 * METRE,
-    v=decimal("10", METRE_PER_SECOND),
-    a=0.0 * METRE_PER_SECOND_SQUARED,
-)
-tortoise = scene.add_object(
-    "Tortoise",
-    x=decimal("100", METRE),
-    v=decimal("1", METRE_PER_SECOND),
-    a=0.0 * METRE_PER_SECOND_SQUARED,
-)
-for place in ("100", "110", "111", "111.1"):
-    scene.watch_position(achilles.id, decimal(place, METRE))
-scene.stop_when(scene.watch_meeting(achilles.id, tortoise.id))
-```
-
 ### Sources
 
 Aristotle, *Physics*, Book VI, chapter 9, 239b14 (Zeno's Achilles); MIT 18.01 Fall 2006 (Jerison), Lec. 37, "Infinite Series" (recorded in 2007, its notes numbered lecture 36: the geometric series and its sum); MIT 8.01 Fall 1999 (Lewin), Lec. 2 (motion along a line).

@@ -34,28 +34,6 @@ A force that changes: one named force set, ended, set the other way and ended ag
 
 Coast twice as long: schedule the reversed burn from 50 s to 60 s and stop the scene at 60 s. The craft comes to rest 250 m on at 60 s, passing 2.5 m/s the second time at 55 s.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.002", SECOND))
-craft = scene.add_body(
-    "Spacecraft",
-    x=Vector2(0.0 * METRE, 0.0 * METRE),
-    v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-    mass=decimal("1000", KILOGRAM),
-)
-scene.set_force(craft.id, "thruster", Vector2(decimal("500", NEWTON), 0.0 * NEWTON))
-scene.schedule_force(craft.id, decimal("10", SECOND), "thruster", None)
-scene.schedule_force(
-    craft.id, decimal("30", SECOND), "thruster", Vector2(decimal("-500", NEWTON), 0.0 * NEWTON)
-)
-scene.schedule_force(craft.id, decimal("40", SECOND), "thruster", None)
-scene.watch_position(craft.id, decimal("100", METRE), axis=0)
-scene.watch_velocity(craft.id, decimal("2.5", METRE_PER_SECOND), axis=0)
-scene.stop_at_time(decimal("40", SECOND))
-```
-
 ### Sources
 
 Newton, *Principia* (1687), Law I and Law II (Motte's translation, 1729); MIT 8.01 Fall 1999 (Lewin), Lecture 6, "Newton's First, Second, and Third Laws".

@@ -30,26 +30,6 @@ Throw at 45°, `polar(20 m/s, 45°)`: at the top the velocity is (14.14, 0) m/s 
 
 No air (A0.14).
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
-scene.carry_model_error(
-    "the uniform field over the flight",
-    uniform_field_model_error(decimal("20.37", METRE), "earth"),
-    "first omitted term",
-    "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
-)
-scene.add_object(
-    "Ball",
-    x=Vector2(0.0 * METRE, 0.0 * METRE),
-    v=Vector2(0.0 * METRE_PER_SECOND, decimal("20", METRE_PER_SECOND)),
-    a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, -surface_pull("earth")),
-)
-scene.stop_at_time(decimal("2.0366", SECOND))
-```
-
 ### Sources
 
 The uniform field's model error is the first omitted term of the Earth's pull expanded about its surface (`simulation/uniform_field.py`). The apex is the closed form of Tier 0: v = 20 m/s, g = 9.82022 m/s^2 (`surface_pull(earth)`, A5.27). The direction's definition and its refusal at a stop are A1.21 (`docs/notes/tier_notes/tier1.md`).

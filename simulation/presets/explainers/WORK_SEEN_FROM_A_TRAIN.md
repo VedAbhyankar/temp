@@ -26,37 +26,6 @@ Work and kinetic energy belong to a frame. In every inertial frame the work done
 
 Set the train ball's velocity to (0, 0) m/s and the train's too, before the run: the train's ball gains 100 J, like the platform's, and the train's kinetic energy changes by ½ × (20 kg m/s)² / 40 000 kg = 0.005 J. Set the train running backward at (−30, 0) m/s, and its ball's velocity to (−30, 0) m/s: the same push does −500 J on the ball, which slows from 30 to 20 m/s, and 600 J on the train.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
-push = Vector2(decimal("100", NEWTON), 0.0 * NEWTON)
-on_the_platform = scene.add_body(
-    "Ball thrown on the platform",
-    x=Vector2(0.0 * METRE, 0.0 * METRE),
-    v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-    mass=decimal("2", KILOGRAM),
-)
-on_the_train = scene.add_body(
-    "Ball thrown on the train",
-    x=Vector2(0.0 * METRE, decimal("3", METRE)),
-    v=Vector2(decimal("30", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
-    mass=decimal("2", KILOGRAM),
-)
-train = scene.add_body(
-    "Train",
-    x=Vector2(0.0 * METRE, decimal("6", METRE)),
-    v=Vector2(decimal("30", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
-    mass=decimal("40000", KILOGRAM),
-)
-scene.set_force(on_the_platform.id, "hand", push)
-scene.schedule_force(on_the_platform.id, decimal("0.2", SECOND), "hand", None)
-scene.set_force_pair(on_the_train.id, train.id, "hand", push)
-scene.schedule_force_pair(on_the_train.id, train.id, decimal("0.2", SECOND), "hand", None)
-scene.stop_at_time(decimal("1", SECOND))
-```
-
 ### Sources
 
 MIT 8.01 Fall 1999 (Lewin), Lecture 11 (work and kinetic energy; the work–energy theorem); Galileo, *Dialogue Concerning the Two Chief World Systems* (1632), Second Day (the ship: motion shared by everything on board is no motion to them).
