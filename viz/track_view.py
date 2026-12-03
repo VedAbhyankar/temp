@@ -14,8 +14,9 @@ to set it at rest or remove it."""
 
 from PySide6.QtCore import QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QBrush, QColor, QFont, QPainter, QPen
-from PySide6.QtWidgets import QMenu, QWidget
+from PySide6.QtWidgets import QMenu, QToolTip, QWidget
 
+from viz import watch_labels
 from viz.formatting import number, ticks, typed
 
 MARGIN = 46  # pixels between the widget's edge and the drawn line's ends
@@ -43,6 +44,7 @@ class TrackView(QWidget):
         self.show_ranges = True
         self._bodies = []
         self._watches = []
+        self._watch_lines = {}  # {pixel along the line: [full labels]}, as last painted
         self._strobe = {}
         self._extents = {}
         self._selected = None
@@ -196,33 +198,92 @@ class TrackView(QWidget):
         title = "x (m), up is +x" if self.vertical else "x (m) →"
         painter.drawText(QRectF(4, 4, 220, 18), Qt.AlignmentFlag.AlignLeft, title)
 
-    def _draw_watches(self, painter, quiet):
-        """A dashed line at each watched place; watches at one place share the line and
-        stack their labels."""
-        pen = QPen(quiet, 1.0, Qt.PenStyle.DashLine)
-        stacked = {}
-        for watch in self._watches:
-            along = round(self.to_screen(watch["target"]["value"]))
-            row = stacked.setdefault(along, 0)
-            stacked[along] += 1
-            painter.setPen(pen)
+    def _body_label(self, metrics, index, body):
+        """(text, left, baseline, rectangle) of body `index`'s label, as _draw_body writes it; the
+        rectangle holds the label and the disc."""
+        across = self._lane(index)
+        along = self.to_screen(body["x"]["value"])
+        if self.vertical and len(self._bodies) > 1:
+            # Lanes side by side: a name centred above each disc, so labels never run into
+            # the next lane; the readings are in the Readings panel.
+            text = body["name"]
+            wide = metrics.horizontalAdvance(text)
+            left, base = across - wide / 2, along - BODY - 5
+        else:
+            v = body["v"]["value"]
+            text = f"{body['name']}  x = {number(body['x']['value'], 5)} m  v = {number(v, 4)} m/s"
+            wide = metrics.horizontalAdvance(text)
             if self.vertical:
-                if row == 0:
-                    painter.drawLine(QPointF(MARGIN + 34, along), QPointF(self.width() - 6, along))
-                top = along - 17 - 15 * row
-                painter.drawText(
-                    QRectF(self.width() - 260, top, 254, 15),
-                    Qt.AlignmentFlag.AlignRight,
-                    watch["label"],
-                )
+                left = across + BODY + 8
+                left = left if left + wide < self.width() - 4 else across - BODY - 8 - wide
+                base = along + 4
             else:
-                if row == 0:
-                    painter.drawLine(QPointF(along, 6), QPointF(along, self.height() - MARGIN))
-                painter.drawText(
-                    QRectF(along + 4, 6 + 15 * row, 260, 15),
-                    Qt.AlignmentFlag.AlignLeft,
-                    watch["label"],
-                )
+                left = along + BODY + 4
+                left = left if left + wide < self.width() - 4 else along - BODY - 4 - wide
+                base = across - BODY - 2
+        shown = QRectF(left, base - metrics.ascent(), wide, metrics.height())
+        centre = self._point(along, across)
+        disc = QRectF(centre.x() - BODY, centre.y() - BODY, 2 * BODY, 2 * BODY)
+        return text, left, base, shown.united(disc)
+
+    def _watch_colour(self, watch):
+        """The colour of the body a watch is about, its key on the chip; None for none."""
+        for body in self._bodies:
+            if body["id"] in watch["object_ids"][:1]:
+                return body["color"]
+        return None
+
+    def _draw_watches(self, painter, quiet):
+        """A dashed line at each watched place, and its labels (viz.watch_labels): watches at one
+        place share the line and their chip, a label too long for its place is shortened to what
+        is watched with the body's colour as its key, and none is drawn over another label or a
+        body. The pointer over a line names every watch on it."""
+        pen = QPen(quiet, 1.0, Qt.PenStyle.DashLine)
+        metrics = painter.fontMetrics()
+        grouped = watch_labels.groups(
+            self._watches, lambda w: round(self.to_screen(w["target"]["value"])), self._watch_colour
+        )
+        self._watch_lines = {}
+        for along, _, fulls, _ in grouped:
+            self._watch_lines.setdefault(along, []).extend(fulls)
+        painter.setPen(pen)
+        for along in self._watch_lines:
+            if self.vertical:
+                painter.drawLine(QPointF(MARGIN + 34, along), QPointF(self.width() - 6, along))
+            else:
+                painter.drawLine(QPointF(along, 6), QPointF(along, self.height() - MARGIN))
+        taken = [
+            self._body_label(metrics, i, b)[3].adjusted(-3, -2, 3, 2)
+            for i, b in enumerate(self._bodies)
+        ]
+        if self.vertical:
+            left = MARGIN + 34
+            field = QRectF(left, 4, self.width() - left - 4, self.height() - MARGIN - 6)
+        else:
+            field = QRectF(4, 4, self.width() - 8, 0.55 * (self.height() - MARGIN))
+
+        def slots(along, wide, high):
+            if self.vertical:  # level lines: labels at the right edge, above the line, then below
+                left = self.width() - 6 - wide
+                for k in range(40):
+                    yield QRectF(left, along - high - 2 - k * (high + 1), wide, high)
+                    yield QRectF(left, along + 2 + k * (high + 1), wide, high)
+            else:  # upright lines: labels at the top, right of the line, then left of it
+                for k in range(40):
+                    yield QRectF(along + 4, 4 + k * (high + 1), wide, high)
+                    yield QRectF(along - 4 - wide, 4 + k * (high + 1), wide, high)
+
+        ink = self.palette().text().color()
+        for found in watch_labels.place_groups(painter, grouped, slots, taken, field):
+            watch_labels.draw_chip(painter, found, ink)
+
+    def watch_tip(self, position):
+        """The full labels of the watches on the line under the pixel `position`, or None."""
+        along = position.y() if self.vertical else position.x()
+        for line, fulls in self._watch_lines.items():
+            if abs(line - along) <= 4:
+                return watch_labels.hover_text(fulls)
+        return None
 
     def _draw_body(self, painter, index, body, ink):
         color = QColor(body["color"])
@@ -256,23 +317,8 @@ class TrackView(QWidget):
         painter.setBrush(QBrush(color))
         painter.drawEllipse(self._point(along, across), BODY, BODY)
         painter.setPen(ink)
-        v = body["v"]["value"]
-        if self.vertical and len(self._bodies) > 1:
-            # Lanes side by side: a name centred above each disc, so labels never run into
-            # the next lane; the readings are in the Readings panel.
-            wide = painter.fontMetrics().horizontalAdvance(body["name"])
-            painter.drawText(QPointF(across - wide / 2, along - BODY - 5), body["name"])
-            return
-        text = f"{body['name']}  x = {number(x['value'], 5)} m  v = {number(v, 4)} m/s"
-        wide = painter.fontMetrics().horizontalAdvance(text)
-        if self.vertical:
-            left = across + BODY + 8
-            left = left if left + wide < self.width() - 4 else across - BODY - 8 - wide
-            painter.drawText(QPointF(left, along + 4), text)
-        else:
-            left = along + BODY + 4
-            left = left if left + wide < self.width() - 4 else along - BODY - 4 - wide
-            painter.drawText(QPointF(left, across - BODY - 2), text)
+        text, left, base, _ = self._body_label(painter.fontMetrics(), index, body)
+        painter.drawText(QPointF(left, base), text)
 
     # --- mouse ------------------------------------------------------------------------
 
@@ -336,6 +382,11 @@ class TrackView(QWidget):
             self._carry(event)
             return
         if self._drag is None:
+            tip = self.watch_tip(event.position())
+            if tip is not None:
+                QToolTip.showText(event.globalPosition().toPoint(), tip, self)
+            else:
+                QToolTip.hideText()
             hovered = self._picked(event.position()) is not None
             self.setCursor(Qt.CursorShape.OpenHandCursor) if hovered else self.unsetCursor()
             return
