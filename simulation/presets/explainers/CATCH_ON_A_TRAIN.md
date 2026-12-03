@@ -8,15 +8,13 @@ On the platform the ball moves at (4, 4.91) m/s under (0, −9.82) m/s²: back a
 
 ### In the scene
 
-On the platform, a Thrower at the origin, a Catcher at 4 m and a Ball thrown at (4, 4.91) m/s. On the train the same three, all carried at 30 m/s along x. Each ball falls with (0, −9.82) m/s². Watches mark when each ball is level with its catcher; the run stops at 1.2 s. The step is 1 ms.
+On the platform, a Thrower at the origin, a Catcher at 4 m and a Ball thrown at (4, 4.91) m/s. On the train the same three, all carried at 30 m/s along x. Each ball falls with (0, −9.82) m/s². Watches mark when each ball is level with its catcher; the run stops when the train ball reaches its catcher. The step is 1 ms.
 
 ### Look
 
 At t = 0 s, both balls leave hands at the origin, the platform ball at (4, 4.91) m/s and the train ball at (34, 4.91) m/s. Their vertical velocities are the same.
 
-At t = 1 s, both balls reach their catchers at hand height: the platform ball 4 m from the throw, the train ball 34 m along the track, where the train's catcher now stands. Both are falling at 4.91 m/s.
-
-At t = 1.2 s, the run stops with both balls 1.17 m below hand height, the train ball 36 m further along: 30 m/s for 1.2 s.
+At t = 1 s, both balls reach their catchers at hand height: the platform ball 4 m from the throw, the train ball 34 m along the track, where the train's catcher now stands. Both are falling at 4.91 m/s, and the run stops.
 
 ### What it shows
 
