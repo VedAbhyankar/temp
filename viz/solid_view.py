@@ -71,6 +71,7 @@ DEGREES_PER_PIXEL = 0.5  # how far a drag turns the view
 FAR_FADE = 0.38  # how much paler the farthest body is drawn than the nearest
 TRAIL_PIECES = 20  # a path is drawn in this many pieces, each fainter than the next
 TRAIL_LEAST = 0.12  # the opacity of a path's oldest piece
+CASING_FROM = 0.4  # a trail's pieces older than this (as a share of its length) have no paper casing
 
 
 class SolidView(SpaceView):
@@ -408,13 +409,14 @@ class SolidView(SpaceView):
             (name, "trail"), path, lambda p: projection.to_screen(*p)[:2], self._clip_rect(), projection, TRAIL_PIECES
         )
         painter.setBrush(Qt.BrushStyle.NoBrush)
-        round_ = (Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin)
+        round_ = (Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.BevelJoin)  # a bevel on points this close is as smooth, and cheaper
         for age, polygons in found:
             tint = QColor(colour)
             tint.setAlphaF(TRAIL_LEAST + (1.0 - TRAIL_LEAST) * age * age)
-            painter.setPen(QPen(theme.colour(theme.PAPER, 140 * age), width + theme.CASING, *round_))
-            for polygon in polygons:
-                painter.drawPolyline(polygon)
+            if age >= CASING_FROM:  # the paper under the oldest pieces is too faint to see: not drawn
+                painter.setPen(QPen(theme.colour(theme.PAPER, 140 * age), width + theme.CASING, *round_))
+                for polygon in polygons:
+                    painter.drawPolyline(polygon)
             painter.setPen(QPen(tint, width, *round_))
             for polygon in polygons:
                 painter.drawPolyline(polygon)

@@ -60,6 +60,7 @@ STATIC_ALPHA = 90  # a static body's fill, its colour faded (Tier 7)
 
 FADE_CHUNKS = 24  # a trail is drawn in this many pieces, each fainter than the next
 FADE_LEAST = 0.10  # the opacity of the oldest piece of a trail
+CASING_FROM = 0.4  # a trail's pieces older than this (as a share of its length) have no paper casing
 
 
 class PlaneView(PlaneAxes, SpaceView):
@@ -227,14 +228,14 @@ class PlaneView(PlaneAxes, SpaceView):
             name, path, lambda p: projection.to_screen(p[0], p[1]), self._clip_rect(), projection, FADE_CHUNKS
         )
         painter.setBrush(Qt.BrushStyle.NoBrush)
-        round_ = (Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin)
+        round_ = (Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.BevelJoin)  # a bevel on points this close is as smooth, and cheaper
         for age, polygons in found:  # age is 1 for the newest
             tint = QColor(colour)
             tint.setAlphaF(FADE_LEAST + (1.0 - FADE_LEAST) * age * age)
-            casing = theme.colour(theme.PAPER, 150 * age)
-            painter.setPen(QPen(casing, width + theme.CASING, *round_))
-            for polygon in polygons:
-                painter.drawPolyline(polygon)
+            if age >= CASING_FROM:  # the paper under the oldest pieces is too faint to see: not drawn
+                painter.setPen(QPen(theme.colour(theme.PAPER, 150 * age), width + theme.CASING, *round_))
+                for polygon in polygons:
+                    painter.drawPolyline(polygon)
             painter.setPen(QPen(tint, width, *round_))
             for polygon in polygons:
                 painter.drawPolyline(polygon)
