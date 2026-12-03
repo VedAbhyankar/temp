@@ -47,8 +47,8 @@ block = ["shape"]
 # add_static_body(name, x, shape, orientation): the static body's shape is its property (owner static, below), built by
 # the shape's builder as the body's is (tier00.toml); a static floor or wall is a disc or a box.
 calls = [
-  { method = "add_static_body", args = { name = "name", x = "x", shape = "shape", orientation = "angle" }, when = "shape", if = { shape = "disc" }, build = "physics.rotation.shapes.Disc", build_args = { radius = "disc_radius" }, build_param = "shape" },
-  { method = "add_static_body", args = { name = "name", x = "x", shape = "shape", orientation = "angle" }, when = "shape", if = { shape = "box" }, build = "physics.rotation.shapes.Box", build_args = { width = "box_width", height = "box_height" }, build_param = "shape" },
+  { method = "add_static_body", args = { name = "name", x = "x", orientation = "angle" }, when = "shape", if = { shape = "disc" }, build = "physics.rotation.shapes.Disc", build_args = { radius = "disc_radius" }, build_param = "shape" },
+  { method = "add_static_body", args = { name = "name", x = "x", orientation = "angle" }, when = "shape", if = { shape = "box" }, build = "physics.rotation.shapes.Box", build_args = { width = "box_width", height = "box_height" }, build_param = "shape" },
 ]
 say = "a static body named {name}, a floor or a wall that never moves"
 slot_say = { x = "{owner} stands at {x}", angle = "{owner} is turned by {angle}" }

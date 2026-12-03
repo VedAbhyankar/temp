@@ -447,17 +447,6 @@ def _ends_earlier(row, template, own, entries):
     return False
 
 
-def _label_torques(entries):
-    """The Scene keeps a torque's name per body, the language one name per scene (E301): a second torque of a name takes
-    the label `NAME_2`, a third `NAME_3`, as the error's help says. The rename shows in the calls, never in a run."""
-    seen = {}
-    for row, own in (entry for entry in entries if entry[0].word == "torque"):
-        name = own["name"]
-        seen[name] = seen.get(name, 0) + 1
-        if seen[name] > 1:
-            own["name"] = f"{name}_{seen[name]}"
-
-
 def _program(preset, scene, calls):
     """The program's text before the printer, and the list of the calls the table makes no row of."""
     names = {}
@@ -502,7 +491,6 @@ def _program(preset, scene, calls):
         entry = [row, own]
         entries.append(entry)
         body.append(entry)
-    _label_torques(entries)
     # the lines of calls no row makes stand after the header: a comment placed after a statement is moved by the
     # printer into the block before it, and a comment at the end of a program is not stable on a second print (B22)
     text = []

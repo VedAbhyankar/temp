@@ -5,199 +5,25 @@ its height at e = 1 and each time a quarter as high at e = 0.5; a box lands on i
 corner and starts to turn; two discs meet off centre; three stacked boxes sink and
 tilt, measured as Tier 8's trigger. Each build function calls the Scene's public
 methods and nothing else, so its explainer can show the very same code.
+
+The presets the language states are built from their programs, worlds/tier7/KEY.scene (language_spec.md 11.4); the others
+still have a build function, each waiting on a mechanism of the compiler (docs/lab/language_cutover.md).
 """
 
 from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, decimal
-from mathematics import angles
 from mathematics.vector import Vector2
 from mathematics.quantity import sqrt
 from mathematics.units_dynamics import KILOGRAM
 from physics.gravitation.units import EARTH_GM, EARTH_RADIUS
 from physics.rotation import shapes
-from mathematics.units_rotation import RADIAN_PER_SECOND
 from simulation.datasets.collisions import COLLISIONS
 from simulation.presets.evidence import imbalance, parting_ratio
 from simulation.datasets.bounces import BOUNCES, basketball, is_basketball, tennis
 from simulation.datasets.galileo import GALILEO
 from simulation.presets.bounce_drag import drag_terms, rebound_range
 from simulation.presets.preset import Preset
+from simulation.presets.programs import from_programs
 from simulation.presets.tier5_surface import surface_pull_range
-
-
-def ball_bounces_back(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("0.0002", SECOND))
-    scene.set_planet("earth")
-    scene.set_collisions("contact")
-    scene.set_restitution(decimal("1", DIMENSIONLESS))
-    scene.add_static_body(
-        "Floor",
-        x=Vector2(0.0 * METRE, decimal("-0.5", METRE)),
-        shape=shapes.Box(decimal("4", METRE), decimal("1", METRE)),
-    )
-    ball = scene.add_rigid_body(
-        "Ball",
-        x=Vector2(0.0 * METRE, decimal("1.1", METRE)),
-        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=decimal("0.5", KILOGRAM),
-        shape=shapes.Disc(decimal("0.1", METRE)),
-    )
-    scene.watch_velocity(ball.id, 0.0 * METRE_PER_SECOND, axis=1)
-    scene.stop_at_time(decimal("2.3", SECOND))
-
-
-def ball_bounces_lower(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("0.0002", SECOND))
-    scene.set_planet("earth")
-    scene.set_collisions("contact")
-    scene.set_restitution(decimal("0.5", DIMENSIONLESS))
-    scene.add_static_body(
-        "Floor",
-        x=Vector2(0.0 * METRE, decimal("-0.5", METRE)),
-        shape=shapes.Box(decimal("4", METRE), decimal("1", METRE)),
-    )
-    ball = scene.add_rigid_body(
-        "Ball",
-        x=Vector2(0.0 * METRE, decimal("1.1", METRE)),
-        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=decimal("0.5", KILOGRAM),
-        shape=shapes.Disc(decimal("0.1", METRE)),
-    )
-    scene.watch_velocity(ball.id, 0.0 * METRE_PER_SECOND, axis=1)
-    scene.stop_at_time(decimal("1.2", SECOND))
-
-
-def box_lands_on_a_corner(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("0.0002", SECOND))
-    scene.set_planet("earth")
-    scene.set_collisions("contact")
-    scene.set_restitution(decimal("0.5", DIMENSIONLESS))
-    scene.add_static_body(
-        "Floor",
-        x=Vector2(0.0 * METRE, decimal("-0.5", METRE)),
-        shape=shapes.Box(decimal("4", METRE), decimal("1", METRE)),
-    )
-    scene.add_rigid_body(
-        "Box",
-        x=Vector2(0.0 * METRE, decimal("0.5", METRE)),
-        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=decimal("2", KILOGRAM),
-        shape=shapes.Box(decimal("0.4", METRE), decimal("0.2", METRE)),
-        orientation=angles.degrees(decimal("30", DIMENSIONLESS)),
-    )
-    scene.stop_at_time(decimal("0.3", SECOND))
-
-
-def discs_meet_off_centre(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("0.0001", SECOND))
-    scene.set_collisions("contact")
-    scene.set_restitution(decimal("1", DIMENSIONLESS))
-    scene.add_rigid_body(
-        "Spinning disc",
-        x=Vector2(decimal("-1", METRE), decimal("0.05", METRE)),
-        v=Vector2(decimal("2", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
-        mass=decimal("1", KILOGRAM),
-        shape=shapes.Disc(decimal("0.1", METRE)),
-        omega=decimal("5", RADIAN_PER_SECOND),
-    )
-    scene.add_rigid_body(
-        "Disc at rest",
-        x=Vector2(0.0 * METRE, decimal("-0.05", METRE)),
-        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=decimal("1", KILOGRAM),
-        shape=shapes.Disc(decimal("0.1", METRE)),
-    )
-    scene.stop_at_time(decimal("1", SECOND))
-
-
-def three_box_stack(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("0.001", SECOND))
-    scene.set_planet("earth")
-    scene.set_collisions("contact")
-    scene.set_restitution(decimal("0", DIMENSIONLESS))
-    scene.add_static_body(
-        "Floor",
-        x=Vector2(0.0 * METRE, decimal("-0.5", METRE)),
-        shape=shapes.Box(decimal("4", METRE), decimal("1", METRE)),
-    )
-    for name, height in (("Box 1", "0.1"), ("Box 2", "0.3"), ("Box 3", "0.5")):
-        scene.add_rigid_body(
-            name,
-            x=Vector2(0.0 * METRE, decimal(height, METRE)),
-            v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-            mass=decimal("1", KILOGRAM),
-            shape=shapes.Box(decimal("0.4", METRE), decimal("0.2", METRE)),
-        )
-    scene.stop_at_time(decimal("0.2", SECOND))
-
-
-def newtons_cradle(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("0.0001", SECOND))
-    scene.set_collisions("contact")
-    scene.set_restitution(decimal("1", DIMENSIONLESS))
-    for k, x in enumerate(("-0.3", "0", "0.202", "0.404", "0.606")):
-        scene.add_rigid_body(
-            f"Disc {k + 1}",
-            x=Vector2(decimal(x, METRE), 0.0 * METRE),
-            v=Vector2(decimal("1" if k == 0 else "0", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
-            mass=decimal("1", KILOGRAM),
-            shape=shapes.Disc(decimal("0.1", METRE)),
-        )
-    scene.stop_at_time(decimal("0.5", SECOND))
-
-
-def superball_in_a_box(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("0.0005", SECOND))
-    scene.set_planet("earth")
-    scene.set_collisions("contact")
-    scene.set_restitution(decimal("1", DIMENSIONLESS))
-    for name, x, y, width, height in (
-        ("Floor", "0", "-0.25", "3.4", "0.5"),
-        ("Ceiling", "0", "1.45", "3.4", "0.5"),
-        ("Left wall", "-1.75", "0.6", "0.5", "1.7"),
-        ("Right wall", "1.75", "0.6", "0.5", "1.7"),
-    ):
-        scene.add_static_body(
-            name,
-            x=Vector2(decimal(x, METRE), decimal(y, METRE)),
-            shape=shapes.Box(decimal(width, METRE), decimal(height, METRE)),
-        )
-    scene.add_rigid_body(
-        "Superball",
-        x=Vector2(decimal("-1", METRE), decimal("0.5", METRE)),
-        v=Vector2(decimal("4", METRE_PER_SECOND), decimal("4", METRE_PER_SECOND)),
-        mass=decimal("0.1", KILOGRAM),
-        shape=shapes.Disc(decimal("0.1", METRE)),
-    )
-    scene.stop_at_time(decimal("2", SECOND))
-
-
-def ball_bounces_on_the_moon(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("0.0005", SECOND))
-    scene.set_planet("moon")
-    scene.set_collisions("contact")
-    scene.set_restitution(decimal("0.5", DIMENSIONLESS))
-    scene.add_static_body(
-        "Floor",
-        x=Vector2(0.0 * METRE, decimal("-0.5", METRE)),
-        shape=shapes.Box(decimal("4", METRE), decimal("1", METRE)),
-    )
-    ball = scene.add_rigid_body(
-        "Ball",
-        x=Vector2(0.0 * METRE, decimal("1.1", METRE)),
-        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=decimal("0.5", KILOGRAM),
-        shape=shapes.Disc(decimal("0.1", METRE)),
-    )
-    scene.watch_velocity(ball.id, 0.0 * METRE_PER_SECOND, axis=1)
-    scene.stop_at_time(decimal("3", SECOND))
 
 
 def dominoes_on_ice(scene):
@@ -224,112 +50,6 @@ def dominoes_on_ice(scene):
             scene.set_pair_restitution(dominoes[-1].id, domino.id, decimal("1", DIMENSIONLESS))
         dominoes.append(domino)
     scene.stop_at_time(decimal("0.4", SECOND))
-
-
-def block_on_a_frictionless_slope(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("0.001", SECOND))
-    scene.set_planet("earth")
-    scene.set_collisions("contact")
-    scene.set_restitution(decimal("0", DIMENSIONLESS))
-    tilt = angles.degrees(decimal("30", DIMENSIONLESS))
-    across = Vector2(-angles.sin(tilt), angles.cos(tilt))  # the slope's outward normal
-    scene.add_static_body(
-        "Slope",
-        x=Vector2(0.0 * METRE, 0.0 * METRE),
-        shape=shapes.Box(decimal("4", METRE), decimal("1", METRE)),
-        orientation=tilt,
-    )
-    scene.add_rigid_body(
-        "Block",
-        x=decimal("0.55", METRE) * across,
-        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=decimal("1", KILOGRAM),
-        shape=shapes.Box(decimal("0.2", METRE), decimal("0.1", METRE)),
-        orientation=tilt,
-    )
-    scene.stop_at_time(decimal("0.2", SECOND))
-
-
-def ball_off_a_wall(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("0.0001", SECOND))
-    scene.set_collisions("contact")
-    scene.set_restitution(decimal("1", DIMENSIONLESS))
-    wall = scene.add_static_body(
-        "Wall",
-        x=Vector2(decimal("1.25", METRE), 0.0 * METRE),
-        shape=shapes.Box(decimal("0.5", METRE), decimal("4", METRE)),
-    )
-    scene.add_rigid_body(
-        "Elastic ball",
-        x=Vector2(0.0 * METRE, decimal("0.6", METRE)),
-        v=angles.polar(
-            decimal("2", METRE_PER_SECOND), angles.degrees(decimal("30", DIMENSIONLESS))
-        ),
-        mass=decimal("0.2", KILOGRAM),
-        shape=shapes.Disc(decimal("0.1", METRE)),
-    )
-    soft = scene.add_rigid_body(
-        "Soft ball",
-        x=Vector2(0.0 * METRE, decimal("-0.6", METRE)),
-        v=angles.polar(
-            decimal("2", METRE_PER_SECOND), angles.degrees(decimal("30", DIMENSIONLESS))
-        ),
-        mass=decimal("0.2", KILOGRAM),
-        shape=shapes.Disc(decimal("0.1", METRE)),
-    )
-    scene.set_pair_restitution(soft.id, wall.id, decimal("0.5", DIMENSIONLESS))
-    scene.stop_at_time(decimal("1", SECOND))
-
-
-def rod_struck_off_centre(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("0.0001", SECOND))
-    scene.set_collisions("contact")
-    scene.set_restitution(decimal("1", DIMENSIONLESS))
-    for name, y in (("Rod struck at its centre", "1"), ("Rod struck off centre", "-1")):
-        scene.add_rigid_body(
-            name,
-            x=Vector2(0.0 * METRE, decimal(y, METRE)),
-            v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-            mass=decimal("1", KILOGRAM),
-            shape=shapes.Box(decimal("0.05", METRE), decimal("1", METRE)),
-        )
-    for name, y in (("Puck at the centre", "1"), ("Puck off centre", "-0.55")):
-        scene.add_rigid_body(
-            name,
-            x=Vector2(decimal("-0.375", METRE), decimal(y, METRE)),
-            v=Vector2(decimal("1", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
-            mass=decimal("1", KILOGRAM),
-            shape=shapes.Disc(decimal("0.05", METRE)),
-        )
-    scene.stop_at_time(decimal("1", SECOND))
-
-
-def corner_sends_it_back(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("0.0001", SECOND))
-    scene.set_collisions("contact")
-    scene.set_restitution(decimal("1", DIMENSIONLESS))
-    scene.add_static_body(
-        "Bottom wall",
-        x=Vector2(decimal("-0.5", METRE), decimal("-0.25", METRE)),
-        shape=shapes.Box(decimal("3.5", METRE), decimal("0.5", METRE)),
-    )
-    scene.add_static_body(
-        "Right wall",
-        x=Vector2(decimal("1.25", METRE), decimal("0.75", METRE)),
-        shape=shapes.Box(decimal("0.5", METRE), decimal("2.5", METRE)),
-    )
-    scene.add_rigid_body(
-        "Ball",
-        x=Vector2(decimal("-1", METRE), decimal("1", METRE)),
-        v=Vector2(decimal("2", METRE_PER_SECOND), decimal("-1", METRE_PER_SECOND)),
-        mass=decimal("0.2", KILOGRAM),
-        shape=shapes.Disc(decimal("0.1", METRE)),
-    )
-    scene.stop_at_time(decimal("1.6", SECOND))
 
 
 def newtons_pendulums(scene):
@@ -449,84 +169,7 @@ KEPT_EVIDENCE = {  # the evidence of the presets built from their programs, foun
     "BLOCK_ON_A_FRICTIONLESS_SLOPE": _slope_evidence,
 }
 
-TIER7_PRESETS = [
-    Preset(
-        "BALL_BOUNCES_BACK",
-        "A ball bounces back to its height",
-        "A 0.5 kg ball dropped from 1 m onto a floor on the Earth with e = 1 rises back to "
-        "1 m after every bounce: the floor's push gives back the speed it met.",
-        ball_bounces_back,
-        focus="Ball",
-        view="plane",
-        tier=7,
-        evidence=_bounce_evidence(basketball("27.7"), tennis("353")),
-    ),
-    Preset(
-        "BALL_BOUNCES_LOWER",
-        "Each bounce a quarter as high",
-        "The same ball with e = 0.5 rises to 0.25 m, then 0.0625 m, then 0.0156 m: each "
-        "bounce keeps half the speed and a quarter of the height, h' = e² h.",
-        ball_bounces_lower,
-        focus="Ball",
-        view="plane",
-        tier=7,
-        evidence=_bounce_evidence(
-            basketball("14.7"), basketball("15.7"), tennis("251"), tennis("274")
-        ),
-    ),
-    Preset(
-        "BOX_LANDS_ON_A_CORNER",
-        "A box lands on its corner",
-        "A 2 kg box tilted 30° falls 0.27 m onto its lowest corner: the floor's push, off "
-        "its centre, sets it spinning clockwise at 14.4 rad/s.",
-        box_lands_on_a_corner,
-        focus="Box",
-        view="plane",
-        tier=7,
-    ),
-    Preset(
-        "DISCS_MEET_OFF_CENTRE",
-        "Two discs meet off centre",
-        "A spinning disc at 2 m/s strikes a disc at rest 0.1 m off centre with e = 1: the "
-        "pair keeps its momentum, its angular momentum and its energy, and each keeps its "
-        "spin, since the push passes through both centres.",
-        discs_meet_off_centre,
-        focus="Disc at rest",
-        view="plane",
-        tier=7,
-    ),
-    Preset(
-        "THREE_BOX_STACK",
-        "Three stacked boxes drift",
-        "Three 1 kg boxes stacked on a floor should rest. Solved one contact at a time with "
-        "no memory between steps, the top box sinks 0.5 mm and tilts in 0.2 s, and the "
-        "ranges grow until the run can no longer place the boxes: Tier 8's trigger.",
-        three_box_stack,
-        focus="Box 3",
-        view="plane",
-        tier=7,
-    ),
-    Preset(
-        "NEWTONS_CRADLE",
-        "A Newton's cradle of discs",
-        "Five 1 kg discs in a row, 2 mm apart: the first, at 1 m/s, stops dead, and the "
-        "last leaves at 1 m/s. Equal masses at e = 1 swap their velocities, one pair at a "
-        "time down the row.",
-        newtons_cradle,
-        focus="Disc 5",
-        view="plane",
-        tier=7,
-    ),
-    Preset(
-        "SUPERBALL_IN_A_BOX",
-        "A superball in a closed box",
-        "A superball with e = 1 thrown inside a box of four walls on the Earth bounces off "
-        "floor, walls and ceiling, and its energy stays where it began.",
-        superball_in_a_box,
-        focus="Superball",
-        view="plane",
-        tier=7,
-    ),
+_PYTHON_PRESETS = [
     Preset(
         "DOMINOES_ON_ICE",
         "Dominoes on ice skate",
@@ -535,63 +178,6 @@ TIER7_PRESETS = [
         "tips it over.",
         dominoes_on_ice,
         focus="Domino 4",
-        view="plane",
-        tier=7,
-    ),
-    Preset(
-        "BALL_BOUNCES_ON_THE_MOON",
-        "The same bounce on the Moon",
-        "The ball of the bounce at e = 0.5, dropped from 1 m on the Moon: the same heights, "
-        "and every flight 2.46 times as long as on the Earth.",
-        ball_bounces_on_the_moon,
-        focus="Ball",
-        view="plane",
-        tier=7,
-        evidence=_bounce_evidence(
-            basketball("14.7"), basketball("15.7"), tennis("251"), tennis("274")
-        ),
-    ),
-    Preset(
-        "BLOCK_ON_A_FRICTIONLESS_SLOPE",
-        "A block slides off a frictionless slope",
-        "A 1 kg block set at rest on a slope tilted 30° slides away at g sin 30° = 4.91 m/s²: "
-        "a contact that only pushes along its normal cannot hold it. Tier 8's second trigger.",
-        block_on_a_frictionless_slope,
-        focus="Block",
-        view="plane",
-        tier=7,
-        evidence=_slope_evidence,
-    ),
-    Preset(
-        "BALL_OFF_A_WALL",
-        "A ball off a wall",
-        "Two 0.2 kg balls meet a wall at 2 m/s, 30° from its normal: the one with e = 1 "
-        "leaves at 30°, the one with e = 0.5 at 49.1°, its speed across the wall halved and "
-        "its speed along the wall kept.",
-        ball_off_a_wall,
-        focus="Soft ball",
-        view="plane",
-        tier=7,
-    ),
-    Preset(
-        "ROD_STRUCK_OFF_CENTRE",
-        "A rod struck at its centre and off it",
-        "Two 1 kg pucks at 1 m/s strike two 1 kg rods 1 m long: at the centre the puck stops "
-        "and the rod slides at 1 m/s; 0.45 m off centre the rod slides at 0.452 m/s and turns "
-        "at 2.44 rad/s, and the puck goes on at 0.548 m/s.",
-        rod_struck_off_centre,
-        focus="Rod struck off centre",
-        view="plane",
-        tier=7,
-    ),
-    Preset(
-        "CORNER_SENDS_IT_BACK",
-        "A corner sends a ball back",
-        "A ball at (2, −1) m/s strikes the two walls of a right-angled corner and leaves at "
-        "(−2, 1) m/s, 9 cm beside its own path: each wall reverses one component of the "
-        "velocity.",
-        corner_sends_it_back,
-        focus="Ball",
         view="plane",
         tier=7,
     ),
@@ -620,4 +206,47 @@ TIER7_PRESETS = [
         view="plane",
         tier=7,
     ),
+]
+
+_PRESETS = {
+    preset.key: preset
+    for preset in _PYTHON_PRESETS
+    + from_programs(
+        7,
+        (
+        "BALL_BOUNCES_BACK",
+        "BALL_BOUNCES_LOWER",
+        "BALL_BOUNCES_ON_THE_MOON",
+        "BOX_LANDS_ON_A_CORNER",
+        "DISCS_MEET_OFF_CENTRE",
+        "THREE_BOX_STACK",
+        "NEWTONS_CRADLE",
+        "SUPERBALL_IN_A_BOX",
+        "BLOCK_ON_A_FRICTIONLESS_SLOPE",
+        "BALL_OFF_A_WALL",
+        "ROD_STRUCK_OFF_CENTRE",
+        "CORNER_SENDS_IT_BACK",
+        ),
+    )
+}
+
+TIER7_PRESETS = [
+    _PRESETS[key]
+    for key in (
+        "BALL_BOUNCES_BACK",
+        "BALL_BOUNCES_LOWER",
+        "BOX_LANDS_ON_A_CORNER",
+        "DISCS_MEET_OFF_CENTRE",
+        "THREE_BOX_STACK",
+        "NEWTONS_CRADLE",
+        "SUPERBALL_IN_A_BOX",
+        "DOMINOES_ON_ICE",
+        "BALL_BOUNCES_ON_THE_MOON",
+        "BLOCK_ON_A_FRICTIONLESS_SLOPE",
+        "BALL_OFF_A_WALL",
+        "ROD_STRUCK_OFF_CENTRE",
+        "CORNER_SENDS_IT_BACK",
+        "NEWTONS_PENDULUMS",
+        "THREE_RESTITUTIONS",
+    )
 ]
