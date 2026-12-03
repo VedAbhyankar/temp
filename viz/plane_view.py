@@ -126,6 +126,7 @@ class PlaneView(PlaneAxes, SpaceView):
         projection = self.projection()
         painter.setFont(theme.font(painter.font(), "label"))
         self._begin_paint()
+        self._reserve_legend(painter, ink, self.width() - 8, 4)
         scales = self._overlay_scales()
         self._draw_potential(painter, projection.to_screen, scales)
         step = self._tick_step(projection)

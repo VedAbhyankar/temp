@@ -1,6 +1,6 @@
 language 1
 scene "Thrown up from a moving cart"
-  description "Thrown straight up at 9.8 m/s from a cart doing 2 m/s: top at 1 s, and back in the cart at 2 s, 4 m along."
+  description "Thrown straight up at 9.8 m/s from a cart doing 2 m/s: top at 0.998 s, 4.89 m up, and back in the cart at 1.996 s, 3.99 m along."
   follow "Ball"
   view plane
   strobe 0.25 s

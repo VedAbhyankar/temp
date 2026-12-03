@@ -352,6 +352,9 @@ class VectorArrows:
         ux, uy = dx / length, dy / length
         x = start.x() + dx + 7 * ux - wide * (0.5 - 0.5 * max(-1.0, min(1.0, 2.0 * ux)))
         y = start.y() + dy + 7 * uy - high * (0.5 - 0.5 * max(-1.0, min(1.0, 2.0 * uy)))
+        right = self._drawn_width() if hasattr(self, "_drawn_width") else self.width()
+        x = max(getattr(self, "_left", 0.0) + 2.0, min(x, right - wide - 2.0))  # inside the view: a tip at the edge
+        y = max(2.0, min(y, self.height() - high - 24.0))  # keeps its label whole
         place = QRectF(x, y, wide, high)
         while any(place.intersects(taken) for taken in self._names):
             place.translate(0.0, high)
@@ -423,6 +426,22 @@ class VectorArrows:
             rows.append((colour, width, style, head, kind, text))
         return rows
 
+    def _legend_card(self, painter, rows, notes, right, top):
+        """The rectangle of the arrows' key: its rows and notes, its right edge at `right`."""
+        metrics = painter.fontMetrics()
+        sample = EQUAL if self.equal_arrows else ARROW
+        line, pad = 20, 10
+        widest = max([metrics.horizontalAdvance(row[-1]) + sample + 14 for row in rows]
+                     + [metrics.horizontalAdvance(n) for n in notes])  # fmt: skip
+        height = line * len(rows) + 17 * len(notes) + 2 * pad - 4
+        return QRectF(right - widest - 2 * pad, top + 4, widest + 2 * pad, height)
+
+    def _reserve_legend(self, painter, ink, right, top):
+        """Keep the names and labels drawn before the key off the place it will cover."""
+        rows = self._legend_rows(ink)
+        if rows:
+            self._names.append(self._legend_card(painter, rows, [], right, top).adjusted(0, 0, 0, 17))
+
     def _draw_arrow_legend(self, painter, ink, right, top):
         """The arrows' key, at the top right on a card of paper: a sample of each kind
         drawn, with what it stands for: to scale, the size an arrow ARROW pixels long
@@ -441,10 +460,7 @@ class VectorArrows:
         metrics = painter.fontMetrics()
         sample = EQUAL if self.equal_arrows else ARROW
         line, pad = 20, 10
-        widest = max([metrics.horizontalAdvance(row[-1]) + sample + 14 for row in rows]
-                     + [metrics.horizontalAdvance(n) for n in notes])  # fmt: skip
-        height = line * len(rows) + 17 * len(notes) + 2 * pad - 4
-        card = QRectF(right - widest - 2 * pad, top + 4, widest + 2 * pad, height)
+        card = self._legend_card(painter, rows, notes, right, top)
         card_shadow(painter, card)
         painter.setPen(QPen(QColor(theme.LINE), 1.0))
         painter.setBrush(QBrush(theme.colour(theme.PAPER, 245)))
