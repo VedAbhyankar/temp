@@ -545,6 +545,45 @@ def compare_step_sizes(scene, step_sizes, limit=COMPARISON_LIMIT):
     return runs
 
 
+MOST_PATH_SAMPLES = 240 # the most moments of a run whose prescribed paths are read, for recorded play
+
+
+def prescribed_samples(scene, most=MOST_PATH_SAMPLES):
+    """What a run's prescribed paths and handedness read at the moments of its recorded samples, for a window that
+    plays the run back (viz.recorded_play): {"times": [s, ...], "paths": [rows, ...], "handedness": [reading, ...]}.
+
+    The moments are every k-th sample of the first body's trace, k the least stride that leaves at most `most`
+    (k = 1 when the run is short). Each entry is the scene's own reading at that moment: `paths` the rows
+    prescribed.rows gives at it (without the trace, which one horizon shares), and `handedness` what
+    handedness.snapshot reads there, the bodies' r × v taken from their recorded places and velocities. None
+    where the scene has no prescribed path or no body to sample."""
+    bodies = scene.objects()
+    if not scene.prescribed_paths() or not bodies:
+        return None
+    trace = scene.trace(bodies[0].id)
+    count = len(trace.time)
+    stride = max(1, -(-count // most))
+    found = {"times": [], "paths": [], "handedness": []}
+    for i in range(0, count, stride):
+        # the scene's own clock at sample i is n steps from its start, 0 s + n step (Scene._step_once); the
+        # sample's recorded value and radius rebuild a range holding it, used where the clock differs (a step
+        # size changed on the way)
+        moment = 0.0 * SECOND + i * scene.step_size
+        if moment.value != trace.time[i] or moment.radius != trace.time_radius[i]:
+            moment = Quantity(trace.time[i], SECOND, trace.time_radius[i])
+        states = {
+            body.id: (
+                _recorded(scene.trace(body.id), "x", METRE, i),
+                _recorded(scene.trace(body.id), "v", METRE_PER_SECOND, i),
+            )
+            for body in bodies
+        }
+        found["times"].append(trace.time[i])
+        found["paths"].append(prescribed.rows(scene, figure, moment, with_trace=False))
+        found["handedness"].append(frame_sense.snapshot(scene, figure, moment, states))
+    return found
+
+
 def _symbols(axes):
     """Each recorded quantity's column stem and unit, axis by axis: on a line
     x, v and a; in two or three axes x, y, z, v_x, v_y, ..., a_z."""

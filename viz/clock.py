@@ -13,7 +13,9 @@ time, or one frame's readings and drawing take over two frames), and the scene's
 the bodies from the preview's recorded states, interpolated between two of them for display only. The live scene is
 then behind the playhead: it is stepped up to it, in slices that keep the window alive, when the run pauses, and
 at once, before anything else, when a step, a reset, an edit or a reading of a panel needs it (`_finish_catch_up`).
-The status bar says while the playhead is ahead of the live scene.
+The status bar says while the playhead is ahead of the live scene. A scene of prescribed paths is played the same
+way: the recording holds the simulation's reading of each path, and of the handedness, at sampled moments of the run
+(readings.prescribed_samples), and a frame shows the sample at or before the playhead.
 """
 
 import time
@@ -36,6 +38,7 @@ RUN_STEP_LIMIT = 2_000_000
 RUN_TIME_LIMIT = 1000.0  # s past the present moment: Run to stop gives up there
 RUN_STEPS_OF_TIME = 100_000  # or this many of the scene's steps, where that is longer
 RECORDED_SHARE = 0.55  # the share of the time the stepping may take before Play shows the recorded run instead
+RECORDED_READ = 0.010  # s: a scene that takes this long to read once is played from the recorded run from the first frame
 RECORDED_REFRESH = 0.025  # s: a refresh (the scene read and drawn) dearer than this is shown from the recorded run too
 MOST_ELAPSED = 0.1  # s: a frame after a stall moves the playhead by no more than this
 CATCH_UP_SLICE = 0.012  # s: the stepping one slice of the live scene's catching up does before the window is served
@@ -75,6 +78,10 @@ class Clock:
         self._played_from = (self._last_tick, self.shown_time())  # the lag note
         self._timer.start()
         self.refresh()
+        record = self.preview_record
+        if self._playhead is None and record is not None and record.read_s > RECORDED_READ and self._wants_recorded():
+            self._enter_recorded()  # a scene that is dear to read plays from the recording from the click on
+            self._draw_recorded()  # its first frame is drawn here, at the click, where the first drawing's cost is not a hitch
 
     def pause(self):
         self._timer.stop()
@@ -239,7 +246,8 @@ class Clock:
 
     def _recordable_view(self):
         """Whether the view shown is one a recorded run is drawn in: the line, the plane or space, drawn from the
-        scene's own frame, with no prescribed paths or systems beside it."""
+        scene's own frame, with no systems beside it; prescribed paths only where the recording holds the
+        simulation's reading of them (Recording.samples)."""
         if self.scene_view() not in (self.track, self.plane, self.solid):
             return False
         scene = self.scene
@@ -247,7 +255,7 @@ class Clock:
             return False
         if scene.systems() or scene.lagrangian_systems() or not scene.objects():
             return False
-        return not scene.prescribed_paths()
+        return not scene.prescribed_paths() or self.preview_record.samples is not None
 
     def _recorded_ok(self):
         """Whether the preview run is the live scene's own future, and can be shown here."""
@@ -259,11 +267,17 @@ class Clock:
         return record.follows(self.scene, self._edits) and self._recordable_view()
 
     def _wants_recorded(self):
-        """Whether Play should show the recorded run now: the engine's step costs more than the speed leaves it."""
-        if self.preview_record is None or self.speed is None or not self._step_cost:
+        """Whether Play should show the recorded run now: the engine's step costs more than the speed leaves it, a
+        refresh takes over two frames, or one reading of the scene (as measured with the recording) is most of one."""
+        record = self.preview_record
+        if record is None or self.speed is None:
             return False
         dt = abs(readings.figure(self.scene.step_size)["value"])
         if dt <= 0.0:
+            return False
+        if record.read_s > RECORDED_READ:  # known before a single live frame
+            return self._recorded_ok()
+        if not self._step_cost:
             return False
         rate = self.speed / dt if dt * SLOWEST_STEPS <= self.speed else 1.0 / FRAME_S  # steps a second asked
         slow_to_read = self._refresh_s > RECORDED_REFRESH  # reading and drawing the scene takes over two frames

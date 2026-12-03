@@ -20,11 +20,20 @@ SHORTEST_HORIZON = 1.0  # s: the trace of a path in a scene with no stopping tim
 class PrescribedPath:
     """A path in the scene: its name, the engine's Path, its pole and its colour."""
 
-    __slots__ = ("name", "path", "pole", "color", "_trace")
+    __slots__ = ("name", "path", "pole", "color", "_trace", "_state")
 
     def __init__(self, name, path, pole, color):
         self.name, self.path, self.pole, self.color = name, path, pole, color
         self._trace = None  # (horizon, [[x, y(, z)], ...])
+        self._state = None  # (the moment's value and ends, the path's state there): the last state read
+
+    def state(self, t):
+        """The path's state at moment t, the last one read kept: a state is a function of the moment alone, and the
+        readings of one moment (the split, the handedness) each ask for it."""
+        key = (t.value, t.lower, t.upper)
+        if self._state is None or self._state[0] != key:
+            self._state = (key, self.path.state(t))
+        return self._state[1]
 
 
 def _to_axes(vector, axes, what):
@@ -112,7 +121,7 @@ class PrescribedMixin:
 
     def path_state(self, name, t=None):
         """The path's r, v and a at the scene's time, or at `t` (A1.25)."""
-        return self._prescribed_paths()[name].path.state(self.time if t is None else t)
+        return self._prescribed_paths()[name].state(self.time if t is None else t)
 
     def path_horizon(self):
         """The time a path's trace runs to: the scene's stopping time, or the time now."""
@@ -162,15 +171,15 @@ def split_row(state, pole, figure, norm=None):
     return row
 
 
-def rows(scene, figure):
-    """Each prescribed path now: its name, colour, kind, pole, trace and splits (A1.25)."""
+def rows(scene, figure, t=None, with_trace=True):
+    """Each prescribed path now, or at the moment `t` (a time quantity): its name, colour, kind, pole, trace and
+    splits (A1.25). with_trace False leaves the trace out (it is the same for every moment of one horizon)."""
     found = []
     for name, entry in scene.prescribed_paths().items():
-        state = scene.path_state(name)
-        found.append(
-            {"name": name, "color": entry.color, "kind": entry.path.kind,
-             "pole": figure(entry.pole), "time": figure(state.t),
-             "trace": trace(scene, entry)}  # fmt: skip
-            | split_row(state, entry.pole, figure, scene.norm)
-        )
+        state = scene.path_state(name, t)
+        row = {"name": name, "color": entry.color, "kind": entry.path.kind,
+               "pole": figure(entry.pole), "time": figure(state.t)}  # fmt: skip
+        if with_trace:
+            row["trace"] = trace(scene, entry)
+        found.append(row | split_row(state, entry.pole, figure, scene.norm))
     return found

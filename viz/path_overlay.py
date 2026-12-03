@@ -15,6 +15,7 @@ from PySide6.QtGui import QBrush, QColor, QPen, QPolygonF
 from viz import theme
 from viz.formatting import number
 from viz.body_drawing import CHIP_PAD, cased_text, chip, sphere
+from viz.trail_cache import signature
 
 UNIT = 30.0  # pixels: the length of a unit vector T or N
 LONGEST = 110.0  # pixels: the longer of the two parts of the acceleration
@@ -93,6 +94,7 @@ class PathOverlay:
 
     def __init__(self, part):
         self.part, self.rows = part, []
+        self._polygons = {}  # (view, path name, projection) -> (the trace it was made from, its screen polygon)
 
     def show_state(self, snapshot):
         self.rows = snapshot.get("paths", [])
@@ -146,9 +148,20 @@ class PathOverlay:
                     view._acceleration_reference, row["a"]["magnitude"]["value"]
                 )
 
+    def _trace_polygon(self, projection, view, row):
+        """The trace of a path as a screen polygon, kept while the trace and the projection are the ones it was made
+        from: a path's trace is fixed over a run, and a frame needs only to draw it again."""
+        key = (id(view), row["name"], signature(projection))
+        kept = self._polygons.get(key)
+        if kept is None or kept[0] is not row["trace"]:
+            if len(self._polygons) >= 48:  # a zoomed or turned view moves on to new keys: the oldest go
+                del self._polygons[next(iter(self._polygons))]
+            kept = self._polygons[key] = (row["trace"], QPolygonF([view._point(projection, p) for p in row["trace"]]))
+        return kept[1]
+
     def _draw_path(self, painter, projection, view, row, ink, count=1):
         colour = QColor(row["color"])
-        trace = QPolygonF([view._point(projection, p) for p in row["trace"]])
+        trace = self._trace_polygon(projection, view, row)
         painter.setBrush(Qt.BrushStyle.NoBrush)
         painter.setPen(QPen(theme.colour(theme.PAPER, 160), theme.TRAIL_WIDTH + theme.CASING,
                             Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))  # fmt: skip
