@@ -14,6 +14,7 @@ from PySide6.QtGui import QBrush, QColor, QPen, QPolygonF
 
 from viz import theme
 from viz.formatting import number
+from viz.plane_axes import BOTTOM_BAND, LEFT_BAND, si_prefix
 from viz.body_drawing import CHIP_PAD, cased_text, chip, sphere
 from viz.trail_cache import signature
 
@@ -26,8 +27,8 @@ CROWD = 3  # riders in a scene beyond which the acceleration's parts and names o
 PARTS = {  # part: (colour, pen style, label)
     "tangent": ("#2a78d6", Qt.PenStyle.SolidLine, "T"),
     "normal": ("#eb6834", Qt.PenStyle.SolidLine, "N"),
-    "along": ("#1baf7a", Qt.PenStyle.DashLine, "(dv/dt) T"),
-    "across": ("#4a3aa7", Qt.PenStyle.DashLine, "(v²/ρ) N"),
+    "along": ("#1baf7a", Qt.PenStyle.DotLine, "(dv/dt) T"),
+    "across": ("#4a3aa7", Qt.PenStyle.DotLine, "(v²/ρ) N"),
 }
 TIPS = {
     "path": "Each prescribed path, traced over the run, and the body moving on it (Tier 1)",
@@ -60,8 +61,9 @@ def _screen_direction(view, projection, at, vector):
     return None if length == 0.0 else QPointF(dx / length, dy / length)
 
 
-def arrow(painter, start, unit, length, colour, style, label):
-    """An arrow of `length` pixels from `start` along the screen unit vector `unit`."""
+def arrow(painter, start, unit, length, colour, style, label, taken=None):
+    """An arrow of `length` pixels from `start` along the screen unit vector `unit`; its label at the first corner
+    of its tip clear of the rectangles in `taken` (the view's names and labels), which it joins."""
     end = QPointF(start.x() + unit.x() * length, start.y() + unit.y() * length)
     back, side = QPointF(-unit.x() * 10.0, -unit.y() * 10.0), QPointF(-unit.y() * 4.2, unit.x() * 4.2)
     head = QPolygonF([end, end + back + side, end + back * 0.75, end + back - side])
@@ -78,12 +80,22 @@ def arrow(painter, start, unit, length, colour, style, label):
     painter.drawPolygon(head)
     painter.setBrush(Qt.BrushStyle.NoBrush)
     metrics = painter.fontMetrics()
-    place = QRectF(end.x() + 5.0, end.y() - metrics.height() - 8.0,
-                   metrics.horizontalAdvance(label) + 2 * CHIP_PAD[0],
-                   metrics.height() + 2 * CHIP_PAD[1])  # fmt: skip
-    device = painter.device()  # keep the chip inside the view: a tip near the edge is not cut off
-    place.moveLeft(max(2.0, min(place.left(), device.width() - place.width() - 2.0)))
-    place.moveTop(max(2.0, min(place.top(), device.height() - place.height() - 22.0)))
+    wide, high = metrics.horizontalAdvance(label) + 2 * CHIP_PAD[0], metrics.height() + 2 * CHIP_PAD[1]
+    device = painter.device()
+    ahead_x = 5.0 if unit.x() >= 0.0 else -wide - 5.0  # first the corner the arrow points to: T and N at right
+    ahead_y = -high - 4.0 if unit.y() <= 0.0 else 4.0  # angles then put their chips in different quarters
+    behind_x, behind_y = (-wide - 5.0 if ahead_x > 0.0 else 5.0), (4.0 if ahead_y < 0.0 else -high - 4.0)
+    spots = [(ahead_x, ahead_y), (ahead_x, behind_y), (behind_x, ahead_y), (behind_x, behind_y)]
+    places = []
+    for dx, dy in spots:  # keep the chip inside the view, clear of the y numbers: a tip near the edge is not cut off
+        place = QRectF(end.x() + dx, end.y() + dy, wide, high)
+        place.moveLeft(max(LEFT_BAND + 4.0, min(place.left(), device.width() - wide - 2.0)))
+        place.moveTop(max(2.0, min(place.top(), device.height() - high - 22.0)))
+        places.append(place)
+    clear = [p for p in places if not any(p.adjusted(-2, -1, 2, 1).intersects(t) for t in (taken or ()))]
+    place = (clear or places)[0]
+    if taken is not None:
+        taken.append(place)
     edge = QColor(colour)
     edge.setAlpha(150)
     chip(painter, place, label, theme.INK, edge)
@@ -193,7 +205,7 @@ class PathOverlay:
         unit = _screen_direction(view, projection, at, values(row[key]))
         if unit is not None:
             colour, style, label = PARTS[part]
-            arrow(painter, view._point(projection, at), unit, UNIT, colour, style, label)
+            arrow(painter, view._point(projection, at), unit, UNIT, colour, style, label, getattr(view, "_names", None))
 
     def _draw_tangent(self, painter, projection, view, row, ink, count=1):
         self._unit_arrow(painter, projection, view, row, "tangent", "tangent")
@@ -202,20 +214,23 @@ class PathOverlay:
         self._unit_arrow(painter, projection, view, row, "unit_normal", "normal")
 
     def _part_arrow(self, painter, projection, view, row, part, size_key, count=1):
-        """One part of the acceleration as an arrow. Drawn for a scene of up to CROWD riders, and
-        not where the view already draws the whole acceleration, which these parts add up to."""
-        if row[part] is None or count > CROWD or view.show_acceleration:
+        """One part of the acceleration as an arrow, drawn for a scene of up to CROWD riders. Where the view draws
+        the whole acceleration, the parts are drawn at its scale, so the two are the sides of the rectangle whose
+        diagonal it is; otherwise the larger part is LONGEST pixels."""
+        if row[part] is None or count > CROWD:
             return
         largest = max(abs(row["tangential"]["value"]), row["normal"]["value"])
         size = abs(row[size_key]["value"])
         length = LONGEST * size / largest if largest > 0.0 else 0.0
+        if view.show_acceleration and hasattr(view, "_arrow_scale"):
+            length = size * view._arrow_scale(view._acceleration_reference)
         at = values(row["r"])
         unit = _screen_direction(view, projection, at, values(row[part]))
         if unit is None or length < SHORTEST:
             return
         colour, style, label = PARTS[part]
         text = f"{label} = {row[size_key]['value']:.4g} m/s²"
-        arrow(painter, view._point(projection, at), unit, length, colour, style, text)
+        arrow(painter, view._point(projection, at), unit, length, colour, style, text, getattr(view, "_names", None))
 
     def _draw_along(self, painter, projection, view, row, ink, count=1):
         self._part_arrow(painter, projection, view, row, "along", "tangential", count)
@@ -235,14 +250,23 @@ class PathOverlay:
             return
         colour = QColor(row["color"])
         painter.setBrush(Qt.BrushStyle.NoBrush)
-        painter.setPen(QPen(theme.colour(theme.PAPER, 200), 3.2, Qt.PenStyle.SolidLine))
-        painter.drawEllipse(centre, pixels, pixels)
-        painter.setPen(QPen(colour, 1.3, Qt.PenStyle.DashLine))
-        painter.drawEllipse(centre, pixels, pixels)
+        if row["kind"] != "circle":  # on a circle the osculating circle is the path, drawn already
+            painter.setPen(QPen(theme.colour(theme.PAPER, 200), 3.2, Qt.PenStyle.SolidLine))
+            painter.drawEllipse(centre, pixels, pixels)
+            painter.setPen(QPen(colour, 1.3, Qt.PenStyle.DashLine))
+            painter.drawEllipse(centre, pixels, pixels)
         body = view._point(projection, values(row["r"]))
+        painter.setPen(QPen(theme.colour(theme.INK_3, 160), 1.0, Qt.PenStyle.DashLine))  # faint: N lies along it
         painter.drawLine(body, centre)
         middle = QPointF(0.5 * (body.x() + centre.x()), 0.5 * (body.y() + centre.y()))
-        cased_text(painter, middle + QPointF(4.0, -4.0), f"ρ = {number(row['radius']['value'], 4)} m", ink)
+        radius = row["radius"]["value"]
+        factor, prefix = si_prefix(radius)  # 384.4 Mm: the prefix the axes use for a length of that size
+        text = f"ρ = {number(radius / factor, 4)} {prefix}m"
+        metrics, device = painter.fontMetrics(), painter.device()
+        # under the line's middle, kept inside the view and clear of the axes' numbers
+        x = max(LEFT_BAND + 4.0, min(middle.x() + 4.0, device.width() - metrics.horizontalAdvance(text) - 4.0))
+        y = max(metrics.ascent() + 4.0, min(middle.y() + metrics.ascent() + 4.0, device.height() - BOTTOM_BAND - 6.0))
+        cased_text(painter, QPointF(x, y), text, ink)
 
 
 def install(window):

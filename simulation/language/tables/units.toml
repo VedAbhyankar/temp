@@ -165,7 +165,7 @@ dimension = { mass = 1 }
 angle = 0
 kind = "exact"
 scale = "1/1000"
-source = "the SI prefix kilo applied to the kilogram: 10^-3 kg, exact"
+source = "the gram, of which the kilogram is a thousand: 10^-3 kg, exact"
 since = 1
 
 [[unit]]
