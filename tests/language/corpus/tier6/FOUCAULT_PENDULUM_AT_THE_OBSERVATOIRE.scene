@@ -1,22 +1,28 @@
 language 1
 scene "Foucault's 11 m pendulum at the Paris Observatory"
+  description "An 11 m pendulum at 48 deg 50 min 11 sec N, swinging in a plane fixed among the stars, read from the floor turning beneath it at the Earth's spin times sin 48.84 deg: its plane turns clockwise at 11.32 deg an hour, below the full turn in 24 hours that Foucault's 1851 cave showed."
+  follow Bob
+  view plane
+
+tier 9
+
 axes 2
-tier 6
 step 0.001 s
 
 body Floor
-  mass 1000.0 kg
   shape disc 1.0 m
-  omega 5.489745502342178e-05 rad/s +- 9.486769009248164e-20 rad/s
-  x (0.0, 0.0) m
-  v (0.0, 0.0) m/s
-
+  omega 5.489745502342178e-05 rad/s (5.4897455023421685e-05 to 5.4897455023421855e-05)
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 1000.0 kg
 body Bob
+  x (0.1 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 5.0 kg
-  x (0.1, 0.0) m
-  v (0.0, 0.0) m/s
+spring "Wire's pull" between Bob and anchor at (0.0 m, 0.0 m)
+  stiffness 4.464 kg/s^2
+  rest_length 0.0 m
 
-# not yet: add_spring("Wire's pull", 'obj2', anchor=..., rest_length=...)
-# not yet: set_frame('obj1', turning=...)
+frame Floor turning on
+
 stop at 0.5 s
-

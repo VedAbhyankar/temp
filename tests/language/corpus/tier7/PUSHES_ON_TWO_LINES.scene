@@ -1,23 +1,28 @@
 language 1
 scene "Pushes on two lines"
-axes 2
+  description "Two 1 kg discs meet head on at 1 m/s in a universe where a contact's two pushes act on parallel lines 10 cm apart. The pushes are equal and opposite, so the momentum stays 1 kg m/s and, at e = 1, the energy 0.5 J; yet both discs leave spinning clockwise at 6.67 rad/s, and the pair's angular momentum, zero before, is -0.0667 kg m²/s after."
+  follow Target
+  view plane
+
 tier 7
+
+bend A7.5 0.05 m
+
+axes 2
 step 0.0001 s
 collisions contact
-bend A7.5 0.05 m
-restitution 1.0
 
 body Striker
-  mass 1.0 kg
   shape disc 0.1 m
-  x (-0.3, 0.0) m
-  v (1.0, 0.0) m/s
-
+  x (-0.3 m, 0.0 m)
+  v (1.0 m/s, 0.0 m/s)
+  mass 1.0 kg
 body Target
-  mass 1.0 kg
   shape disc 0.1 m
-  x (0.0, 0.0) m
-  v (0.0, 0.0) m/s
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 1.0 kg
+
+restitution 1.0
 
 stop at 0.3 s
-

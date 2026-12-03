@@ -45,6 +45,22 @@ def length_text(value, factor, prefix):
 class PlaneAxes:
     """The frame of the plane view: grid, ticks, axis titles and scale bar."""
 
+    _left = LEFT_BAND  # pixels of the left edge the y numbers stand in: LEFT_BAND or what the widest needs
+
+    def _fit_left_band(self, painter, projection, step):
+        """Size the left band to its widest y number (LEFT_BAND at least), so a long label
+        ("30400") is whole; set before anything is drawn that keeps clear of the band."""
+        (_, _), (y_low, y_high) = projection.visible()
+        factor, _ = si_prefix(step)
+        painter.setFont(theme.font(painter.font(), "tick"))
+        metrics = painter.fontMetrics()
+        widest = max(
+            (metrics.horizontalAdvance(number(y / factor, 6)) for y in grid_values(y_low, y_high, step)),
+            default=0,
+        )
+        painter.setFont(theme.font(painter.font(), "label"))
+        self._left = max(LEFT_BAND, widest + 14)
+
     def _tick_step(self, projection):
         (x_low, x_high), (y_low, y_high) = projection.visible()
         return nice_step(max(x_high - x_low, y_high - y_low), 10)
@@ -88,22 +104,22 @@ class PlaneAxes:
         bottom.setColorAt(0.0, theme.colour(theme.PAPER, 245))
         bottom.setColorAt(0.6, theme.colour(theme.PAPER, 215))
         bottom.setColorAt(1.0, theme.colour(theme.PAPER, 150))
-        left = QLinearGradient(QPointF(0.0, 0.0), QPointF(LEFT_BAND, 0.0))
+        left = QLinearGradient(QPointF(0.0, 0.0), QPointF(self._left, 0.0))
         left.setColorAt(0.0, theme.colour(theme.PAPER, 245))
         left.setColorAt(0.7, theme.colour(theme.PAPER, 215))
         left.setColorAt(1.0, theme.colour(theme.PAPER, 150))
         painter.fillRect(QRectF(0.0, height - BOTTOM_BAND, width, BOTTOM_BAND), QBrush(bottom))
-        painter.fillRect(QRectF(0.0, 0.0, LEFT_BAND, height - BOTTOM_BAND), QBrush(left))
+        painter.fillRect(QRectF(0.0, 0.0, self._left, height - BOTTOM_BAND), QBrush(left))
         painter.setPen(QPen(QColor(theme.LINE), 1.0))
         painter.drawLine(QPointF(0.0, height - BOTTOM_BAND), QPointF(width, height - BOTTOM_BAND))
-        painter.drawLine(QPointF(LEFT_BAND, 0.0), QPointF(LEFT_BAND, height - BOTTOM_BAND))
+        painter.drawLine(QPointF(self._left, 0.0), QPointF(self._left, height - BOTTOM_BAND))
         text, tick = QColor(theme.INK_2), QColor(theme.INK_3)
         painter.setFont(theme.font(painter.font(), "tick"))
         metrics = painter.fontMetrics()
         minor = step / MINOR
         for x in grid_values(x_low, x_high, minor):
             px = projection.to_screen(x, 0.0)[0]
-            if px < LEFT_BAND:
+            if px < self._left:
                 continue
             major = abs(x / step - round(x / step)) < 1e-6
             painter.setPen(QPen(tick, 1.0))
@@ -113,7 +129,7 @@ class PlaneAxes:
             if major:
                 label = number(x / factor, 6)
                 wide = metrics.horizontalAdvance(label)
-                if px - wide / 2 < LEFT_BAND + 2 or px + wide / 2 > width - 4:
+                if px - wide / 2 < self._left + 2 or px + wide / 2 > width - 4:
                     continue
                 painter.setPen(text)
                 painter.drawText(QRectF(px - 40, height - BOTTOM_BAND + 5, 80, 15),
@@ -124,15 +140,15 @@ class PlaneAxes:
                 continue
             major = abs(y / step - round(y / step)) < 1e-6
             painter.setPen(QPen(tick, 1.0))
-            painter.drawLine(QPointF(LEFT_BAND, py), QPointF(LEFT_BAND - (6 if major else 3), py))
+            painter.drawLine(QPointF(self._left, py), QPointF(self._left - (6 if major else 3), py))
             if major and py > 30:
                 painter.setPen(text)
-                painter.drawText(QRectF(2, py - 8, LEFT_BAND - 9, 16),
+                painter.drawText(QRectF(2, py - 8, self._left - 9, 16),
                                  Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter,
                                  number(y / factor, 6))  # fmt: skip
         unit = f"({prefix}m)"
         painter.setPen(QColor(theme.INK))
-        painter.drawText(QRectF(3, 3, LEFT_BAND + 10, 15),
+        painter.drawText(QRectF(3, 3, self._left + 10, 15),
                          Qt.AlignmentFlag.AlignLeft, f"y {unit}")  # fmt: skip
         painter.fillRect(QRectF(width - 58, height - BOTTOM_BAND + 1, 58, BOTTOM_BAND - 1),
                          theme.colour(theme.PAPER, 245))  # fmt: skip

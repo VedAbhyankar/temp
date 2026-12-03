@@ -520,6 +520,9 @@ class SolidView(SpaceView):
             painter.setClipRect(frame.adjusted(1, 1, -1, -1))
             painter.translate(frame.left(), frame.top() + 14)
             self._draw_scene(painter, projection, bounds, ink, detailed=False)
+            for overlay in self.overlays:  # the prescribed paths' riders and traces
+                if hasattr(overlay, "paint_side"):
+                    overlay.paint_side(painter, projection, self)
             painter.restore()
             painter.setFont(theme.font(painter.font(), "tick", bold=True))
             painter.setPen(QColor(theme.INK_2))

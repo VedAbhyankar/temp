@@ -1,8 +1,13 @@
 language 1
 scene "The precession of the equinoxes"
-axes 3
-tier 6
-step 21600.0 s
-# not yet: add_body_in_space('Earth', orientation=..., orbiters=..., watch=...)
-stop at 31557600.0 s
+  description "The Sun and the Moon pull on the Earth's bulge, and its spin axis turns round the ecliptic's pole, against the turn, at about 50 arcseconds a year."
+  follow Earth
+  view solid
 
+tier 6
+
+axes 3
+step 21600.0 s
+
+# not yet: add_body_in_space(name='Earth', mass=5.972168489912108e+24 kg (exactly), moments=(Quantity(8.008044979029491e+37, kg m^2, radius=9.4447329..., omega=(0.0 1/s, 0.0 1/s, 7.292115e-05 1/s), sub_step=900.0 s, orientation=Quaternion(0.979153 ± 2.5e-07, (0.203123, 0, 0) ± 2.5e-16 1), orbiters=[<simulation.bodies_in_space.Orbiter object at 0x10548fed..., watch='pole')
+stop at 31557600.0 s

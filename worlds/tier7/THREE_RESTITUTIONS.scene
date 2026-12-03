@@ -1,0 +1,48 @@
+language 1
+scene "Elastic, inelastic, perfectly inelastic"
+  description "A 1 kg disc at 2 m/s strikes a 2 kg disc at rest three times over: at e = 1 it comes back at 2/3 m/s and no energy is lost; at e = 0.5 it stops and 1 J of its 2 J is lost; at e = 0 the two go on together at 2/3 m/s, and 4/3 J is lost, the most the momentum allows."
+  follow "Inelastic B"
+  view plane
+
+tier 7
+
+axes 2
+step 0.0001 s
+collisions contact
+
+body "Elastic A"
+  shape disc 0.05 m
+  x (-0.102 m, 0.3 m)
+  v (2.0 m/s, 0.0 m/s)
+  mass 1.0 kg
+body "Elastic B"
+  shape disc 0.05 m
+  x (0.0 m, 0.3 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 2.0 kg
+body "Inelastic A"
+  shape disc 0.05 m
+  x (-0.102 m, 0.0 m)
+  v (2.0 m/s, 0.0 m/s)
+  mass 1.0 kg
+body "Inelastic B"
+  shape disc 0.05 m
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 2.0 kg
+body "Perfectly inelastic A"
+  shape disc 0.05 m
+  x (-0.102 m, -0.3 m)
+  v (2.0 m/s, 0.0 m/s)
+  mass 1.0 kg
+body "Perfectly inelastic B"
+  shape disc 0.05 m
+  x (0.0 m, -0.3 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 2.0 kg
+
+restitution between "Elastic A" and "Elastic B" with 1.0
+restitution between "Inelastic A" and "Inelastic B" with 0.5
+restitution between "Perfectly inelastic A" and "Perfectly inelastic B" with 0.0
+
+stop at 0.0015 s

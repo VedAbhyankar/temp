@@ -1,22 +1,28 @@
 language 1
 scene "Foucault's pendulum on the turning Earth"
+  description "A 2.4 m pendulum at 26.9 deg S, swinging in a plane fixed among the stars, read from the floor turning beneath it at the Earth's spin times sin 26.9 deg: its plane turns anticlockwise at 6.81 deg an hour, beside the 6.8 to 7.1 measured there in 2026."
+  follow Bob
+  view plane
+
+tier 9
+
 axes 2
-tier 6
 step 0.001 s
 
 body Floor
-  mass 1000.0 kg
   shape disc 1.0 m
-  omega -3.30156651979907e-05 rad/s +- 4.0657581468206416e-20 rad/s
-  x (0.0, 0.0) m
-  v (0.0, 0.0) m/s
-
+  omega -3.30156651979907e-05 rad/s (3.301566519799066e-05 to 3.301566519799074e-05)
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 1000.0 kg
 body Bob
+  x (0.1 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 7.0 kg
-  x (0.1, 0.0) m
-  v (0.0, 0.0) m/s
+spring "String's pull" between Bob and anchor at (0.0 m, 0.0 m)
+  stiffness 28.64 kg/s^2
+  rest_length 0.0 m
 
-# not yet: add_spring("String's pull", 'obj2', anchor=..., rest_length=...)
-# not yet: set_frame('obj1', turning=...)
+frame Floor turning on
+
 stop at 0.5 s
-

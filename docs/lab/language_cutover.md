@@ -323,3 +323,63 @@ content defects. Each item names what is needed and what the program does meanwh
    now written in the Scud's frame (the Scud at rest, the gate going back at 1.599 mm/s), which gives the same gap. CLOCK_THAT_ROUNDS
    and CLOCK_WITHOUT_A_LEAST_COUNT keep the ground frame; the same change would draw their gaps. A view centred on a pair of
    bodies (a header `follow` that takes two names and frames them) would draw all three from one program.
+
+## Tiers 6 and 7 (partly cut over)
+
+Neither tier is in `CUT_OVER`: a tier joins it only when all its presets are programs. 6 of Tier 6's 18 presets and 18 of Tier
+7's 23 (the 17 below and NEWTONS_PENDULUM_COLLISIONS of Tier 4) are built from `worlds/tierT/KEY.scene` with their build functions deleted; the rest stay on their Python build
+until the compiler holds the mechanisms below. `tools/language_parity.py` ran on the Python presets of the commit before the
+deletions: all 23 programs equal their presets in their runs, readings and evidence. Verdicts: every one "equal run, calls
+differ", for two causes that change no reading. T67-1: the lowering makes `restitution` (phase 4) after the bodies, the build
+before them (20 of the 23); T67-2: the lowering passes `orientation` and `omega` as zero where the build passes None (the
+five Tier 6 rigid bodies without them). PUSHES_ON_TWO_LINES and GLANCING_HIT_WITHOUT_THE_THIRD_LAW differ in the place of
+`bend` (before `set_axes`).
+
+Tier 6 on programs: BALL_ACROSS_A_MERRY_GO_ROUND, SPINNING_WHEEL, MOTOR_SPINS_A_WHEEL, BRAKED_FLYWHEEL, SPINNING_BATON,
+COUPLE_AND_PUSH. Tier 7 on programs: BALL_BOUNCES_BACK, BALL_BOUNCES_LOWER, BALL_BOUNCES_ON_THE_MOON, BOX_LANDS_ON_A_CORNER,
+DISCS_MEET_OFF_CENTRE, THREE_BOX_STACK, NEWTONS_CRADLE, SUPERBALL_IN_A_BOX, BLOCK_ON_A_FRICTIONLESS_SLOPE, BALL_OFF_A_WALL,
+ROD_STRUCK_OFF_CENTRE, CORNER_SENDS_IT_BACK, PUSHES_ON_TWO_LINES, GLANCING_HIT_WITHOUT_THE_THIRD_LAW, and (after the merge of Tier 4's
+`restitution between A and B with E`, which reads quoted names) DOMINOES_ON_ICE, NEWTONS_PENDULUMS, THREE_RESTITUTIONS. Evidence: the
+bounce, slope and Newton's pendulums presets keep Python functions (`tier7.KEPT_EVIDENCE`, found by key in `evidence_kept.py`); the other
+18 have no evidence and no reason for lacking it (`LACKING`).
+
+What the migration (`tools/migrate.py`) gained, each change in its writing of statements: a rigid body's `shape`, `angle` and
+`omega` are lines of the body's block, the shape read off the built object by the `build` of the table's templates; a static
+body's shape the same way; a row of two forms is written in the form its call fills (`restitution between A and B E` against
+`restitution E`; `spring N between A and anchor at P`); a slot's unit comes from its type (`rad/s`, `N m`), since the engine's
+quantity carries no angle; a tuple of quantities is a vector; a bent range is `bend A7.6 0.0 to 2.0`; a call that gives an
+argument no template names (and that is not the method's default) is left as a `# not yet:` line, so the argument is kept; a
+program whose rows need a later tier states it (`tier 9`, note 168). The table: tier07.toml gives the static body a `shape` row
+(disc and box, owner `static`) and its `add_static_body` templates build the shape as the body's do (the argument `shape` had no slot).
+
+### Mechanisms still needed (each preset stays on its Python build)
+
+Tier 6, 12 presets:
+
+- FOUCAULT_PENDULUM_AT_BLUMENAU, FOUCAULT_PENDULUM_ON_A_TURNTABLE, FOUCAULT_PENDULUM_AT_THE_OBSERVATOIRE (they state `tier 9`,
+  A9.1). The program checks and fails at the run: `spring "String's pull" between Bob and anchor at (0.0 m, 0.0 m)` gives
+  E801 `('body', 'anchor at (0.0 m, 0.0 m)')`: the form's `second` takes `anchor at ...` as a reference to a body. It should lower to
+  `add_spring(name, first_id, stiffness, anchor=POINT, rest_length)` (the second template of the row in tier05.toml).
+- ONE_TORQUE_THREE_SHAPES, REACTION_WHEEL, WHERE_THE_MASS_IS: `torque twist on Disc` and `torque twist on Square` give E301. The
+  Scene keeps a torque's name per body (`set_torque(object_id, name, torque)`), and the name is a key of the readings
+  (`/objects[1]/turning/torques/twist`), so a program that labels the second `twist_2` reads differently (tried: readings
+  differ). The torque's name should be per body, as a pair's is (D10, S4).
+- ROD_FROM_LUMPS: the shape `LumpedRod(length, count)` (A6.22) has no row. It needs a form `shape lumped_rod <rod_length> lumps
+  <rod_lumps>` (slots a length and a count) in tier06.toml and an `add_rigid_body` template for it in the body row of
+  tier00.toml (`build = "physics.rotation.shapes.LumpedRod"`, `build_args = { length = "rod_length", count = "rod_lumps" }`).
+- TENNIS_RACKET_FLIP, TOUTATIS_TUMBLES: `add_body_in_space(..., shape=Ellipsoid(a, b, c), watch=...)`: the row has no `shape`
+  (semi-axes of `physics.rotation.space.Ellipsoid`, with `moments` None) and no `watch` (the words flip, tumble, swing, pole).
+- MOON_LIBRATION, PRECESSION_OF_THE_EQUINOXES: the same, and `orientation=Quaternion.about(axis, angle)` (a value of a kind the
+  language has no type for) and `orbiters=[Orbiter(name, gm, radius, rate), ...]`.
+- POINSOT_CONSTRUCTION (its program is written, `tests/language/corpus/tier6/`): it fails at the run with E901 `a quantity has
+  no truth value`: `moments` is a `vector kg m^2` slot lowered to a `Vector`, where `add_body_in_space(moments=...)` takes a tuple
+  of three quantities.
+
+Tier 7, 5 presets:
+
+- ICE_SPHERES_AND_SATURNS_RINGS, ICE_LAW_BESIDE_CONSTANT_E: `set_restitution(ice_law())` takes a `SpeedLaw` (A7.23), where the row takes a quantity;
+  the row `restitution` has a slot for a number only. It needs a word or a function for the law (`ice_law()`, and the constant e beside it).
+- THE_BREAK: `add_rigid_body(shape=shapes.Ball(radius))` (`Ball` is a `Disc` that touches as one, with another moment, A6.2): no
+  `shape ball` form; the same body-row template as the lumped rod's.
+- BALL_BOUNCES_HIGHER, CRADLE_THAT_GAINS: `bend A7.6 0.0 to 2.0` checks and fails at the run with E801 `a value of the kind Pair has
+  no engine value yet (W5)`; it should lower to `bend("A7.6", (Quantity(0.0), Quantity(2.0)))`, the tuple the build passes.

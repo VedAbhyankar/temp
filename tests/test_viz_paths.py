@@ -32,9 +32,9 @@ def window(app):
     sandbox.close()
 
 
-def test_six_switches_in_the_show_menu_the_path_alone_on_at_first(window):
+def test_six_switches_in_the_show_menu_the_path_the_acceleration_parts_and_the_circle_on_at_first(window):
     assert set(window.path_actions) == set(PARTS)
-    assert [window.path_actions[p].isChecked() for p in PARTS] == [True] + [False] * 5
+    assert [window.path_actions[p].isChecked() for p in PARTS] == [True, False, False, True, True, True]
 
 
 @pytest.mark.parametrize("key", PRESETS)
