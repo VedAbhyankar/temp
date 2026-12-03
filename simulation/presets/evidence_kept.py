@@ -47,7 +47,7 @@ of the dataset the lines cannot name. The other 36 have no evidence and no reaso
 Presets of a tier cut over that state neither evidence nor a reason for lacking it (`LACKING`) leave the gap counted
 as lacking (Preset's docstring, decision 94); their programs hold no `evidence` and no `no_evidence` line.
 
-Tier 7 keeps five (BALL_BOUNCES_BACK, BALL_BOUNCES_LOWER, BALL_BOUNCES_ON_THE_MOON, BLOCK_ON_A_FRICTIONLESS_SLOPE, NEWTONS_PENDULUMS:
+Tier 6 keeps five (`KEPT_TIER6`: the two Foucault pendulums with a dataset's runs beside the bob's turning, and the three bodies in space whose periods or rate the calculator reads); Tier 7 keeps five (BALL_BOUNCES_BACK, BALL_BOUNCES_LOWER, BALL_BOUNCES_ON_THE_MOON, BLOCK_ON_A_FRICTIONLESS_SLOPE, NEWTONS_PENDULUMS:
 `tier7.KEPT_EVIDENCE`), each a prediction worked at the run from the drag's bound (`bounce_drag`) or the folio's power,
 set beside a dataset's record; the other Tier 6 and Tier 7 presets built from their programs have no evidence and no
 reason for lacking it (the open gap).
@@ -77,6 +77,8 @@ LACKING = frozenset(
         "ONE_TORQUE_THREE_SHAPES", "SPINNING_BATON", "REACTION_WHEEL", "COUPLE_AND_PUSH", "WHERE_THE_MASS_IS",
         "BOX_LANDS_ON_A_CORNER", "DISCS_MEET_OFF_CENTRE", "THREE_BOX_STACK", "NEWTONS_CRADLE", "SUPERBALL_IN_A_BOX",
         "BALL_OFF_A_WALL", "ROD_STRUCK_OFF_CENTRE", "CORNER_SENDS_IT_BACK", "PUSHES_ON_TWO_LINES",
+        "POINSOT_CONSTRUCTION", "TENNIS_RACKET_FLIP", "ROD_FROM_LUMPS", "FOUCAULT_PENDULUM_ON_A_TURNTABLE",
+        "ICE_SPHERES_AND_SATURNS_RINGS", "ICE_LAW_BESIDE_CONSTANT_E", "THE_BREAK",
         "GLANCING_HIT_WITHOUT_THE_THIRD_LAW", "BALL_BOUNCES_HIGHER", "CRADLE_THAT_GAINS", "DOMINOES_ON_ICE", "THREE_RESTITUTIONS",
         "PASSING_THROUGH", "BOWLING", "TENNIS_AND_BASKETBALL", "REAR_END", "TACKLE", "CROSSROADS", "CUT_SHOT",
         "GLANCING_PUCKS", "COLLISION_IN_SPACE", "ROW_OF_BALLS", "AIR_TABLE", "SLED_PUSH", "PUCK_STRUCK_SIDEWAYS",
@@ -126,6 +128,15 @@ KEPT_BY_NAME = {  # Tier 5: the key -> the module of simulation.presets and the 
     "EAGLES_DESCENT_ORBIT": ("tier5_oblate", "_eagle_evidence"),
     "GROWING_G": ("evidence", "changing_g"),
     "NEGATIVE_MASS_RUNAWAY": ("evidence", "negative_mass_fall"),
+}
+
+
+KEPT_TIER6 = {  # Tier 6: the key -> the module of simulation.presets and the function there (a function of the scene)
+    "FOUCAULT_PENDULUM_AT_BLUMENAU": ("tier6", "foucault_evidence"),
+    "FOUCAULT_PENDULUM_AT_THE_OBSERVATOIRE": ("tier6", "foucault_observatoire_evidence"),
+    "TOUTATIS_TUMBLES": ("tier6_3d", "_toutatis_evidence"),
+    "MOON_LIBRATION": ("tier6_3d", "_moon_evidence"),
+    "PRECESSION_OF_THE_EQUINOXES": ("tier6_3d", "_precession_evidence"),
 }
 
 
@@ -221,10 +232,10 @@ def found_by(key):
         from simulation.presets.tier4_rockets import _goddard_evidence
 
         return _goddard_evidence
-    if key in KEPT_BY_NAME:
+    if key in KEPT_BY_NAME or key in KEPT_TIER6:
         import importlib
 
-        module, name = KEPT_BY_NAME[key]
+        module, name = {**KEPT_BY_NAME, **KEPT_TIER6}[key]
         return getattr(importlib.import_module(f"simulation.presets.{module}"), name)
     raise KeyError(
         f"{key}: the program's evidence lines state its evidence, or it has none"

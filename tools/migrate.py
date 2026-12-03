@@ -105,6 +105,9 @@ def _match(method, full, explicit=None):
 
     A slot's value for a condition is the call's argument of the parameter that any template of the row maps to it
     (the `end` of the accelerate row is the call's `until`, named by its second template only)."""
+    special = _special(method, full)
+    if special is not None:
+        return special
     candidates = _index().get(method, ())
     owners = []
     for row, _ in candidates:
@@ -135,6 +138,43 @@ def _match(method, full, explicit=None):
                     if src == "owner":  # a property row: the call's object is the owning body, set aside under a key no slot has
                         own[OWNER_KEY] = full.get(param)
                 return row, template, own
+    return None
+
+
+def _row(word):
+    return next(r for r in CONSTRUCTS.rows if r.word == word)
+
+
+def _tilt_of(orientation):
+    """A quaternion about one of the scene's axes as the body_in_space slots `tilt_axis` and `tilt` (A6.17): the axis whose
+    component of the vector part is the largest, the angle twice the angle of the vector part and the scalar part."""
+    from mathematics.quantity import Quantity
+
+    parts = list(orientation.u.components)
+    place = max(range(3), key=lambda k: abs(parts[k].value))
+    return f"{'xyz'[place]}_axis", Quantity(2.0 * math.atan2(parts[place].value, orientation.s.value))
+
+
+def _special(method, full):
+    """The two calls whose arguments are objects the table's `builds` make (and `_match` cannot read back): a body in
+    space (its ellipsoid, orientation and orbiters), and a restitution law (a SpeedLaw). Returns (row, template, own)."""
+    if method == "add_body_in_space":
+        row = _row("body_in_space")
+        own = {key: full.get(key) for key in ("name", "mass", "omega", "sub_step", "watch")}
+        if full.get("moments") is not None:
+            own["moments"] = tuple(full["moments"])
+        if full.get("shape") is not None:
+            own["semi_axes"] = tuple(full["shape"].semi_axes)
+        if full.get("orientation") is not None:
+            own["tilt_axis"], own["tilt"] = _tilt_of(full["orientation"])
+        for prefix, orbiter in zip(("first", "second"), full.get("orbiters") or ()):
+            own.update({f"{prefix}_name": orbiter.name, f"{prefix}_gm": orbiter.gm,
+                        f"{prefix}_radius": orbiter.radius, f"{prefix}_rate": orbiter.rate})
+        return row, row.calls[0], own
+    if method == "set_restitution" and hasattr(full.get("e"), "coefficient"):
+        row, law = _row("restitution"), full["e"]
+        own = {slot: getattr(law, slot) for slot in ("coefficient", "exponent", "unit", "lowest", "highest")}
+        return row, row.calls[2], own
     return None
 
 
@@ -295,9 +335,13 @@ def _text(row, slot, value, names):
 def _chosen(row, own):
     """The form of the row the call's values fill: the first whose holes outside an optional part all hold a value
     (a spring between two bodies, or between a body and an anchor)."""
+    holes_anywhere = {hole for text in row.forms for hole in HOLE.findall(text)}
     for text in row.forms:
         required = OPTIONAL.sub("", text)
-        if all(own.get(hole) is not None for hole in HOLE.findall(required)):
+        holes = HOLE.findall(required)
+        if holes == [] and any(own.get(hole) is not None for hole in holes_anywhere):
+            continue  # a form with no hole is the word's (`restitution law`) only where no other form's value is given
+        if all(own.get(hole) is not None for hole in holes):
             return text
     return row.forms[0]
 

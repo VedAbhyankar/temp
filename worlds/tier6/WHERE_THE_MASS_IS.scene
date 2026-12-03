@@ -1,0 +1,33 @@
+language 1
+scene "Where the mass is"
+  description "One torque of 1 N m for 2 s: a 20 kg disc and a 2.5 kg dumbbell 2 m long, of one moment of inertia, both reach 0.8 rad/s; the same dumbbell 1 m long reaches 3.2 rad/s."
+  follow "Dumbbell of 2.5 kg, 2 m long"
+  view plane
+
+tier 6
+
+axes 2
+step 0.01 s
+integrator velocity_verlet
+
+body "Disc of 20 kg"
+  shape disc 0.5 m
+  x (-3.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 20.0 kg
+body "Dumbbell of 2.5 kg, 2 m long"
+  shape dumbbell 2.0 m
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 2.5 kg
+body "Dumbbell of 2.5 kg, 1 m long"
+  shape dumbbell 1.0 m
+  x (3.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 2.5 kg
+
+torque motor on "Disc of 20 kg" = 1.0 N m
+torque motor on "Dumbbell of 2.5 kg, 2 m long" = 1.0 N m
+torque motor on "Dumbbell of 2.5 kg, 1 m long" = 1.0 N m
+
+stop at 2.0 s

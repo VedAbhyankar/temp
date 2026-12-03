@@ -1,0 +1,50 @@
+language 1
+scene "A rod from lumps"
+  description "A 1 m rod of 1 kg as 2, 4, 8, 16, 32 and 64 equal lumps, each struck by one torque. The sum of m x^2 over the lumps falls short of the thin rod's mL^2/12 by mL^2/(12 N^2): the run's gap is read beside that, and its criterion is the lump spacing against the rod."
+  follow "Rod of 64 lumps"
+  view plane
+
+tier 6
+
+axes 2
+step 0.001 s
+
+body "Rod of 2 lumps"
+  shape lumped_rod 1.0 m with 2
+  x (0.0 m, 4.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 1.0 kg
+body "Rod of 4 lumps"
+  shape lumped_rod 1.0 m with 4
+  x (0.0 m, 3.3 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 1.0 kg
+body "Rod of 8 lumps"
+  shape lumped_rod 1.0 m with 8
+  x (0.0 m, 2.6 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 1.0 kg
+body "Rod of 16 lumps"
+  shape lumped_rod 1.0 m with 16
+  x (0.0 m, 1.9 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 1.0 kg
+body "Rod of 32 lumps"
+  shape lumped_rod 1.0 m with 32
+  x (0.0 m, 1.2 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 1.0 kg
+body "Rod of 64 lumps"
+  shape lumped_rod 1.0 m with 64
+  x (0.0 m, 0.5 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 1.0 kg
+
+torque twist on "Rod of 2 lumps" = 1.0 N m
+torque twist on "Rod of 4 lumps" = 1.0 N m
+torque twist on "Rod of 8 lumps" = 1.0 N m
+torque twist on "Rod of 16 lumps" = 1.0 N m
+torque twist on "Rod of 32 lumps" = 1.0 N m
+torque twist on "Rod of 64 lumps" = 1.0 N m
+
+stop at 0.5 s

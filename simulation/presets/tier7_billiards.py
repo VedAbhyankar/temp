@@ -9,12 +9,13 @@ Derivation: docs/notes/tier_notes/tier8.md, "A cue ball slides, then rolls"; doc
 "The break".
 """
 
-from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, decimal, sqrt
+from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, decimal
 from mathematics.vector import Vector2
 from mathematics.units_dynamics import KILOGRAM
 from physics.rotation import shapes
 from mathematics.units_rotation import RADIAN_PER_SECOND
 from simulation.presets.preset import Preset
+from simulation.presets.programs import from_programs
 
 RADIUS = decimal("0.028575", METRE)  # 2 1/4 inches, a pool ball's diameter, halved
 MASS = decimal("0.17", KILOGRAM)  # 6 ounces
@@ -81,32 +82,6 @@ def follow_stun_draw(scene):
     scene.stop_at_time(decimal("0.5", SECOND))
 
 
-def the_break(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("0.00002", SECOND))
-    scene.set_collisions("contact")
-    scene.set_restitution(BALLS)
-    gap = decimal("0.002", METRE)  # each ball 2 mm clear of its neighbours
-    pitch = RADIUS * 2.0 + gap  # centre to centre along a row
-    row_step = pitch * sqrt(decimal("3", DIMENSIONLESS)) * 0.5  # the rows' spacing
-    number = 1
-    for row in range(5):
-        for k in range(row + 1):
-            place = Vector2(row_step * float(row), pitch * (float(k) - 0.5 * float(row)))
-            scene.add_rigid_body(
-                f"Ball {number}", x=place, v=STILL, mass=MASS, shape=shapes.Ball(RADIUS)
-            )
-            number += 1
-    scene.add_rigid_body(
-        "Cue ball",
-        x=Vector2(decimal("-0.1", METRE), 0.0 * METRE),
-        v=Vector2(decimal("5", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
-        mass=MASS,
-        shape=shapes.Ball(RADIUS),
-    )
-    scene.stop_at_time(decimal("0.03", SECOND))
-
-
 TIER8_BILLIARDS_PRESETS = [
     Preset(
         "CUE_BALL_SLIDES_THEN_ROLLS",
@@ -133,17 +108,4 @@ TIER8_BILLIARDS_PRESETS = [
     ),
 ]
 
-TIER7_BILLIARDS_PRESETS = [
-    Preset(
-        "THE_BREAK",
-        "The break",
-        "A cue ball at 5 m/s strikes a rack of fifteen balls 2 mm apart, seen from above on a "
-        "table without friction. The blow runs down the rack's two edges to the corner balls, "
-        "which leave with 48% of the energy each; 23% of the 2.125 J turns to heat, and six "
-        "balls are never touched.",
-        the_break,
-        focus="Ball 1",
-        view="plane",
-        tier=7,
-    ),
-]
+TIER7_BILLIARDS_PRESETS = from_programs(7, ("THE_BREAK",))

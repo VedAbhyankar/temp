@@ -19,7 +19,7 @@ body Bob
   x (0.1 m, 0.0 m)
   v (0.0 m/s, 0.0 m/s)
   mass 5.0 kg
-spring "Wire's pull" between Bob and anchor at (0.0 m, 0.0 m)
+spring "Wire's pull" between Bob and anchor to (0.0 m, 0.0 m)
   stiffness 4.464 kg/s^2
   rest_length 0.0 m
 

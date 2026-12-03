@@ -22,46 +22,6 @@ from simulation.presets.preset import Preset
 from simulation.presets.programs import from_programs
 
 
-def ball_bounces_higher(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("0.0002", SECOND))
-    scene.set_planet("earth")
-    scene.set_collisions("contact")
-    scene.bend("A7.6", (decimal("0", DIMENSIONLESS), decimal("2", DIMENSIONLESS)))
-    scene.set_restitution(decimal("1.2", DIMENSIONLESS))
-    scene.add_static_body(
-        "Floor",
-        x=Vector2(0.0 * METRE, decimal("-0.5", METRE)),
-        shape=shapes.Box(decimal("4", METRE), decimal("1", METRE)),
-    )
-    ball = scene.add_rigid_body(
-        "Ball",
-        x=Vector2(0.0 * METRE, decimal("1.1", METRE)),
-        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=decimal("0.5", KILOGRAM),
-        shape=shapes.Disc(decimal("0.1", METRE)),
-    )
-    scene.watch_velocity(ball.id, 0.0 * METRE_PER_SECOND, axis=1)
-    scene.stop_at_time(decimal("2.2", SECOND))
-
-
-def cradle_that_gains(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("0.0001", SECOND))
-    scene.set_collisions("contact")
-    scene.bend("A7.6", (decimal("0", DIMENSIONLESS), decimal("2", DIMENSIONLESS)))
-    scene.set_restitution(decimal("1.1", DIMENSIONLESS))
-    for k, x in enumerate(("-0.3", "0", "0.202", "0.404", "0.606")):
-        scene.add_rigid_body(
-            f"Disc {k + 1}",
-            x=Vector2(decimal(x, METRE), 0.0 * METRE),
-            v=Vector2(decimal("1" if k == 0 else "0", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
-            mass=decimal("1", KILOGRAM),
-            shape=shapes.Disc(decimal("0.1", METRE)),
-        )
-    scene.stop_at_time(decimal("1", SECOND))
-
-
 def negative_stiffness(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.0001", SECOND))
@@ -152,31 +112,7 @@ UNIVERSE_PRESETS = from_programs(
     4, ("MOMENTUM_FROM_NOWHERE", "NEGATIVE_MASS_COLLISION", "DESCARTES_RULES_OF_IMPACT")
 ) + from_programs(7, ("GLANCING_HIT_WITHOUT_THE_THIRD_LAW",)) + from_programs(
     5, ("INVERSE_CUBE_SPIRAL", "GROWING_G", "FOUR_AXES_ORBITS", "MANHATTAN_SPEEDS", "NEGATIVE_MASS_RUNAWAY", "FORWARD_DRIVE")
-) + [
-    Preset(
-        "BALL_BOUNCES_HIGHER",
-        "A ball bounces higher each time",
-        "In a universe whose restitution may pass 1, a 0.5 kg ball dropped from 1 m onto a "
-        "floor with e = 1.2 rises to 1.44 m, then 2.07 m: each contact gives it 44% more "
-        "kinetic energy, from nowhere.",
-        ball_bounces_higher,
-        focus="Ball",
-        view="plane",
-        tier=7,
-    ),
-] + from_programs(2, ("ARISTOTLES_WORLD",)) + [
-] + from_programs(2, ("DIRECTIONAL_INERTIA",)) + [
-    Preset(
-        "CRADLE_THAT_GAINS",
-        "A cradle that gains energy",
-        "A Newton's cradle of five discs in a universe where restitution may pass 1, set at "
-        "1.1: the last disc leaves at 1.2155 m/s from a striker at 1 m/s, the others recoil "
-        "and strike again, and the row's energy grows while its momentum stays 1 kg m/s.",
-        cradle_that_gains,
-        focus="Disc 5",
-        view="plane",
-        tier=7,
-    ),
+) + from_programs(7, ("BALL_BOUNCES_HIGHER",)) + from_programs(2, ("ARISTOTLES_WORLD",)) + from_programs(2, ("DIRECTIONAL_INERTIA",)) + from_programs(7, ("CRADLE_THAT_GAINS",)) + [
     Preset(
         "NEGATIVE_STIFFNESS",
         "Springs that push away",

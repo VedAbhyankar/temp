@@ -15,7 +15,7 @@ from mathematics.vector import Vector2
 from mathematics.units_dynamics import KILOGRAM
 from physics.rotation import shapes
 from simulation.datasets.ice_restitution import ice_law
-from simulation.presets.preset import Preset
+from simulation.presets.programs import from_programs
 
 RADIUS = "0.0275"  # m: 2.75 cm, Paper I's spheres (Hatzes, Bridges and Lin 1988, §1, p. 1092)
 MASS = "0.1"  # kg: chosen (an ice sphere of 2.75 cm holds 0.080 kg at 917 kg/m³); e does not depend on it (A7.23)
@@ -55,45 +55,4 @@ def _ground(scene):
     scene.set_restitution(ice_law())  # A7.23: e falls with the impact speed
 
 
-def ice_spheres_and_saturns_rings(scene):
-    """One ice sphere dropped on an ice floor from a few micrometres: its impacts at cm/s, each
-    read against Bridges, Hatzes and Lin's law (A7.23)."""
-    _ground(scene)
-    _floor(scene)
-    _sphere(scene, "Ice sphere", "0")
-    scene.stop_at_time(decimal(STOP, SECOND))
-
-
-def ice_law_beside_constant_e(scene):
-    """Two ice spheres dropped from the same height on the same floor: the left one's e is the
-    law, the right one's 0.4 at every impact, the pair's own restitution (A7.14)."""
-    _ground(scene)
-    floor = _floor(scene)
-    _sphere(scene, "Speed-dependent e", "-0.1")
-    constant_ball = _sphere(scene, "Constant e = 0.4", "0.1")
-    scene.set_pair_restitution(constant_ball.id, floor.id, decimal(CONSTANT_E, DIMENSIONLESS))
-    scene.stop_at_time(decimal(STOP_BESIDE, SECOND))
-
-
-TIER7_ICE_PRESETS = [
-    Preset(
-        "ICE_SPHERES_AND_SATURNS_RINGS",
-        "Ice spheres in Saturn's rings",
-        "An ice sphere of 2.75 cm falls 1.27 µm onto ice: its first impact is 0.5 cm/s, and "
-        "each rebound's e is read against Bridges, Hatzes and Lin's e = 0.32 u^(-0.24).",
-        ice_spheres_and_saturns_rings,
-        focus="Ice sphere",
-        view="plane",
-        tier=7,
-    ),
-    Preset(
-        "ICE_LAW_BESIDE_CONSTANT_E",
-        "The speed-dependent e beside e = 0.4",
-        "Two ice spheres dropped from one height: the law's e falls as each impact is faster, "
-        "and the constant 0.4 keeps every bounce at the same fraction, so the heights differ.",
-        ice_law_beside_constant_e,
-        focus="Speed-dependent e",
-        view="plane",
-        tier=7,
-    ),
-]
+TIER7_ICE_PRESETS = from_programs(7, ("ICE_SPHERES_AND_SATURNS_RINGS", "ICE_LAW_BESIDE_CONSTANT_E"))

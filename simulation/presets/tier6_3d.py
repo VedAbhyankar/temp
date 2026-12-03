@@ -10,17 +10,14 @@ constants.py; a chosen figure is labelled chosen where it is set.
 import functools
 import math
 
-from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, decimal, sqrt
+from mathematics.quantity import METRE, SECOND, Quantity, decimal, sqrt
 from mathematics.vector import Vector3
-from mathematics.units_dynamics import KILOGRAM
-from physics.gravitation.units import G
-from physics.rotation.space import Ellipsoid, InertiaTensor, Quaternion
-from mathematics.units_rotation import KILOGRAM_METRE_SQUARED, RADIAN_PER_SECOND
+from physics.rotation.space import Ellipsoid
+from mathematics.units_rotation import RADIAN_PER_SECOND
 from simulation import bodies_in_space
 from simulation.bodies_in_space import Orbiter
 from simulation.datasets import find
-from simulation.datasets.rotation_in_space import ARCSECOND, DAY
-from simulation.presets.preset import Preset
+from simulation.presets.programs import from_programs
 
 DATA = find("ROTATION_IN_SPACE")
 EARTH_GM = find("GRAVITATION")["Earth's GM"].value
@@ -40,32 +37,6 @@ def _spin(w1, w2, w3):
 def _racket_shape():
     """A racket-shaped ellipsoid: 0.34, 0.14 and 0.012 m semi-axes (chosen figures)."""
     return Ellipsoid(decimal("0.34", METRE), decimal("0.14", METRE), decimal("0.012", METRE))
-
-
-def tennis_racket_flip(scene):
-    scene.set_axes(3)  # a body turning in three axes (A1.14)
-    scene.set_step_size(decimal("0.01", SECOND))
-    turns = decimal("2", DIMENSIONLESS) * 2.0 * math.pi  # two turns a second, in rad
-    scene.add_body_in_space(
-        "Racket", decimal("0.3", KILOGRAM), None, _spin(turns * 0.01, turns, 0.0 * turns),
-        decimal("0.001", SECOND), shape=_racket_shape(), watch="flip")  # fmt: skip
-    scene.stop_at_time(decimal("4", SECOND))
-
-
-def poinsot_construction(scene):
-    scene.set_axes(3)  # a body turning in three axes (A1.14)
-    scene.set_step_size(decimal("0.05", SECOND))
-    moments = tuple(decimal(k, KILOGRAM_METRE_SQUARED) for k in ("1", "2", "3"))
-    starts = {  # |L| = 1 kg m^2/s for each: about axis 1, near axis 2, about axis 3
-        "Near the least axis": (0.95, 0.0, (1 - 0.95**2) ** 0.5 / 3.0),
-        "Near the middle axis": (0.03, 0.4995, 0.0),
-        "Near the greatest axis": (0.0, 0.15, (1 - 4 * 0.15**2) ** 0.5 / 3.0),
-    }
-    for name, (w1, w2, w3) in starts.items():
-        scene.add_body_in_space(name, decimal("1", KILOGRAM), moments,
-                                _spin(Quantity(w1), Quantity(w2), Quantity(w3)),
-                                decimal("0.05", SECOND), watch="flip")  # fmt: skip
-    scene.stop_at_time(decimal("70", SECOND))
 
 
 @functools.lru_cache(maxsize=4)
@@ -130,21 +101,6 @@ def _roll_and_circling(moments, d, per_turn=4000):
         t, phi, w = t + h, phi + step_phi, new
 
 
-def toutatis_tumbles(scene):
-    scene.set_axes(3)  # a body turning in three axes (A1.14)
-    scene.set_step_size(decimal("3600", SECOND))
-    sides = [DATA[f"Toutatis's {s} side"].value for s in ("long", "middle", "short")]
-    shape = Ellipsoid(*(side * 0.5 for side in sides))
-    roll = DATA["Toutatis's period about its long axis"].value
-    circling = DATA["Toutatis's long axis round L, the average period"].value
-    w = toutatis_spin(circling.value / roll.value, roll.value / 86400.0)
-    # the mass, 5e13 kg, is chosen: it scales L and E together and leaves both periods alone
-    scene.add_body_in_space(
-        "Toutatis", decimal("5e13", KILOGRAM), None, _spin(*(Quantity(x) for x in w)),
-        decimal("3600", SECOND), shape=shape, watch="tumble")  # fmt: skip
-    scene.stop_at_time(DAY * 40.0)
-
-
 def _moon_orbit():
     """The Earth seen from the Moon: a point of the Earth's GM on a circle at the sidereal
     month, at the radius Kepler's third law gives for the Earth and Moon together."""
@@ -156,21 +112,6 @@ def _moon_orbit():
     return n, Orbiter("Earth", EARTH_GM, radius, n)
 
 
-def moon_libration(scene):
-    scene.set_axes(3)  # a body turning in three axes (A1.14)
-    scene.set_step_size(DAY * 2.0)
-    gamma = DATA["The Moon's gamma = (B - A)/C"].value
-    c = decimal("8.7e34", KILOGRAM_METRE_SQUARED)  # chosen: the swing depends on gamma alone
-    moments = (c * (1.0 - gamma * 2.0), c * (1.0 - gamma), c)  # B - A = gamma C, chosen C - B
-    n, earth = _moon_orbit()
-    swing = DATA["The Moon's free libration in longitude, the amplitude"].value
-    scene.add_body_in_space(
-        "Moon", decimal("7.35e22", KILOGRAM), moments, Vector3(0.0 * n, 0.0 * n, n),
-        DAY * 0.1, orientation=Quaternion.about(UNIT_Z, swing), orbiters=[earth],
-        watch="swing")  # fmt: skip
-    scene.stop_at_time(DAY * 1600.0)
-
-
 def _earths_torquers():
     sun_gm = DATA["The Sun's GM"].value
     mu = DATA["The Moon-Earth mass ratio"].value
@@ -179,20 +120,6 @@ def _earths_torquers():
     _, earth = _moon_orbit()
     moon = Orbiter("Moon", EARTH_GM * mu, earth.radius, earth.rate)
     return [sun, moon]
-
-
-def precession_of_the_equinoxes(scene):
-    scene.set_axes(3)  # a body turning in three axes (A1.14)
-    scene.set_step_size(DAY * 0.25)  # 1461 steps land on the Julian year, 365.25 days
-    j2, h = DATA["The Earth's J2"].value, DATA["The Earth's dynamical flattening H"].value
-    tilt = DATA["The obliquity of the ecliptic at J2000.0"].value
-    mass = Quantity(EARTH_GM.value / G.value, KILOGRAM)
-    moments = InertiaTensor.oblate(mass, EARTH_RADIUS, j2, h).moments  # C - A = J2 M R^2
-    scene.add_body_in_space(
-        "Earth", mass, moments, Vector3(0.0 * EARTH_SPIN, 0.0 * EARTH_SPIN, EARTH_SPIN),
-        decimal("900", SECOND), orientation=Quaternion.about(UNIT_X, tilt),
-        orbiters=_earths_torquers(), watch="pole")  # fmt: skip
-    scene.stop_at_time(DAY * 365.25)
 
 
 def _toutatis_evidence(scene):
@@ -228,30 +155,6 @@ def _precession_evidence(scene):
              DATA["Hipparchus: the equinoxes move not less than 1/100 degree a year"])]  # fmt: skip
 
 
-def _3d(key, name, description, build, focus, evidence=None):
-    return Preset(key, name, description, build, focus=focus, view="solid", tier=6,
-                  evidence=evidence)  # fmt: skip
-
-
-TIER6_3D_PRESETS = [
-    _3d("TENNIS_RACKET_FLIP", "A racket flips over its middle axis",
-        "A racket spun about the axis across its strings turns its face over every half "
-        "period of its polhode; its angular momentum stays fixed in space.",
-        tennis_racket_flip, "Racket"),
-    _3d("POINSOT_CONSTRUCTION", "Poinsot's polhodes",
-        "Three bodies of moments 1, 2 and 3 kg m², each with |L| = 1: spun near the least and "
-        "greatest axes they keep near them; near the middle one the spin swings far away.",
-        poinsot_construction, "Near the middle axis"),
-    _3d("TOUTATIS_TUMBLES", "Toutatis tumbles",
-        "A uniform ellipsoid of Toutatis's sides, 4.60 by 2.40 by 1.92 km, rolling about its "
-        "long axis in 5.41 days while that axis circles L in 7.35 days, with no torque.",
-        toutatis_tumbles, "Toutatis", _toutatis_evidence),
-    _3d("MOON_LIBRATION", "The Moon's free libration",
-        "The Moon's long axis swings about the line to the Earth by 1.296 arcseconds, its "
-        "period set by gamma = (B - A)/C, beside the 1056.13 days of the laser data.",
-        moon_libration, "Moon", _moon_evidence),
-    _3d("PRECESSION_OF_THE_EQUINOXES", "The precession of the equinoxes",
-        "The Sun and the Moon pull on the Earth's bulge, and its spin axis turns round the "
-        "ecliptic's pole, against the turn, at about 50 arcseconds a year.",
-        precession_of_the_equinoxes, "Earth", _precession_evidence),
-]  # fmt: skip
+TIER6_3D_PRESETS = from_programs(
+    6, ("TENNIS_RACKET_FLIP", "POINSOT_CONSTRUCTION", "TOUTATIS_TUMBLES", "MOON_LIBRATION", "PRECESSION_OF_THE_EQUINOXES")
+)

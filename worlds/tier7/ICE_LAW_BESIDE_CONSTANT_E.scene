@@ -1,0 +1,36 @@
+language 1
+scene "The speed-dependent e beside e = 0.4"
+  description "Two ice spheres dropped from one height: the law's e falls as each impact is faster, and the constant 0.4 keeps every bounce at the same fraction, so the heights differ."
+  follow "Speed-dependent e"
+  view plane
+
+tier 7
+
+axes 2
+step 1e-06 s
+planet earth
+collisions contact
+
+static "Ice floor"
+  shape box 4.0 m by 1.0 m
+  x (0.0 m, -0.5 m)
+body "Speed-dependent e"
+  shape disc 0.0275 m
+  x (-0.1 m, 0.02750127 m (0.027501269999999994 to 0.027501270000000005))
+  v (0.0 m/s, 0.0 m/s)
+  mass 0.1 kg
+body "Constant e = 0.4"
+  shape disc 0.0275 m
+  x (0.1 m, 0.02750127 m (0.027501269999999994 to 0.027501270000000005))
+  v (0.0 m/s, 0.0 m/s)
+  mass 0.1 kg
+
+restitution law
+  coefficient 0.32 (0.31499999999999995 to 0.32500000000000007)
+  exponent 0.24 (0.23499999999999996 to 0.24500000000000002)
+  unit 0.01 m/s
+  lowest 0.0005 m/s
+  highest 0.02 m/s
+restitution between "Constant e = 0.4" and "Ice floor" with 0.4
+
+stop at 0.00115 s

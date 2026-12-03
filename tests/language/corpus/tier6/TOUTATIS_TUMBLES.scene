@@ -9,5 +9,11 @@ tier 6
 axes 3
 step 3600.0 s
 
-# not yet: add_body_in_space(name='Toutatis', mass=50000000000000.0 kg, moments=None, omega=(2.1346838781358526e-05 1/s (exactly), 0.0 1/s, 5.8299211677582335e-06 1/s (exactly)), sub_step=3600.0 s, shape=Ellipsoid(Quantity(2300.0, m, radius=0.0), Quantity(1200...., watch='tumble')
+body_in_space Toutatis
+  mass 50000000000000.0 kg
+  omega (2.1346838781358526e-05 rad/s (exactly), 0.0 rad/s, 5.8299211677582335e-06 rad/s (exactly))
+  sub_step 3600.0 s
+  semi_axes (2300.0 m, 1200.0 m, 960.0 m)
+  watch tumble
+
 stop at 3456000.0 s
