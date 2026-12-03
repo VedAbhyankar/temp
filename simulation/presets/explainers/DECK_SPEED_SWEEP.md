@@ -28,4 +28,4 @@ The jumpers move at steady speeds on a line, with no rise and fall (A0.13); the 
 
 ### Sources
 
-Galileo, *Dialogo* (1632), Second Day, as in GALILEOS_SHIP_CABIN; the five speeds are labelled (A1.13).
+Galileo, *Dialogo* (1632), Second Day, as in GALILEOS_SHIP_CABIN. The five ship speeds are the scene's choice; a velocity on the deck is the shore velocity less u, Galilean relative motion (A1.13).

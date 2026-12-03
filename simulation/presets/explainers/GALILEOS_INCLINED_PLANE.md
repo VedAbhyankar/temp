@@ -12,7 +12,7 @@ Three balls start at rest at the top of their channels, each pulled by the Earth
 
 ### Look
 
-At t = 0.467 s, the folio's ball passes its first mark, 33 punti; the others follow at 0.941, 1.424, 1.891, 2.367, 2.847, 3.319 and 3.782 s. Divided by the mark's number, these times read 0.467 to 0.475 s: equal beats to a part in a hundred, as the folio's table assumes.
+At t = 0.467 s, the folio's ball passes its first mark, 32 punti; the others follow at 0.941, 1.424, 1.891, 2.367, 2.847, 3.319 and 3.782 s. Divided by the mark's number, these times read 0.467 to 0.475 s: equal beats to a part in a hundred, as the folio's table assumes.
 
 At t = 2.04 s, the shallower Third Day ball passes the quarter of its plank, and at 2.88 s the half. The steeper ball reaches the end at 2.884 s.
 

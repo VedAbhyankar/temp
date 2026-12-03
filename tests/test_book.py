@@ -449,6 +449,12 @@ def test_the_mathematics_lays_out_fractions_roots_scripts_and_units():
         loose,
     )
     assert "<munderover><mo>∑</mo>" in math.mathml("S = Σ_{k=0}^{n−1} r^k")
+    sign = '<mo form="prefix" lspace="0" rspace="0">−</mo>'
+    assert math.mathml("|x| = −x").count(sign) == 1  # a minus after = is a sign
+    assert math.mathml("f(−x) = x − y").count(sign) == 1  # after (: a sign; between x and y: an operation
+    gap = math.BAR_GAP
+    assert f"<mo>|</mo>{gap}<msub><mi>E</mi>" in math.mathml("|E_k| ≤ 1")  # the bar kept off the italic E
+    assert gap not in math.mathml("|x| ≤ 1")
     assert (
         math.display_equation("At 20 m/s and 45° under 9.8 m/s²: T = 2.886 s, R = 40.816 m.")
         is None
