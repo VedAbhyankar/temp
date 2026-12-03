@@ -49,6 +49,7 @@ from viz.body_drawing import cased_text
 from viz.formatting import body_label, nice_step, number
 from viz.projection import SolidProjection, fitted_solid, grid_values, visible_runs
 from viz.space_view import BODY, SpaceView, dynamics_line, values_of
+from viz.trail_cache import TrailCache
 from viz.body_drawing import sphere
 from viz.vector_arrows import card_shadow
 
@@ -77,6 +78,7 @@ class SolidView(SpaceView):
 
     def __init__(self, parent=None):
         super().__init__(parent)
+        self._trails = TrailCache()  # each body's path, projected and clipped once and extended (viz.trail_cache)
         self.azimuth, self.elevation = TURNED
         self.show_side_views = True
         self.buttons = QWidget(self)
@@ -362,7 +364,8 @@ class SolidView(SpaceView):
         if len(path) > 1:
             shadow = QPen(theme.colour(theme.SHADOW, 34 if detailed else 24), 2.2 if detailed else 1.2,
                           Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin)  # fmt: skip
-            self._polyline(painter, projection, [(p[0], 0.0, p[2]) for p in path], shadow)
+            self._cached_line(painter, projection, (body["id"], "shadow"), path,
+                              lambda p: projection.to_screen(p[0], 0.0, p[2])[:2], shadow)  # fmt: skip
         if (
             detailed
             and self.show_calculator
@@ -374,9 +377,10 @@ class SolidView(SpaceView):
         if len(path) > 1:
             width = (theme.TRAIL_WIDTH + (0.8 if selected else 0.0)) if detailed else 1.3
             if not detailed:
-                self._polyline(painter, projection, path, QPen(colour, width))
+                self._cached_line(painter, projection, (body["id"], "line"), path,
+                                  lambda p: projection.to_screen(*p)[:2], QPen(colour, width))  # fmt: skip
             else:
-                self._draw_trail(painter, projection, path, colour, width)
+                self._draw_trail(painter, projection, path, colour, width, body["id"])
         if detailed:
             rim = QColor(colour)
             rim.setAlpha(190)
@@ -388,23 +392,32 @@ class SolidView(SpaceView):
                     painter.drawEllipse(point, 3.2, 3.2)
             painter.setBrush(Qt.BrushStyle.NoBrush)
 
-    def _draw_trail(self, painter, projection, path, colour, width):
+    def _cached_line(self, painter, projection, name, path, project, pen):
+        """A path as one polyline in `pen`, from the cache of projected, clipped pieces (viz.trail_cache)."""
+        painter.setPen(pen)
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        for _, polygons in self._trails.pieces(name, path, project, self._clip_rect(), projection, TRAIL_PIECES):
+            for polygon in polygons:
+                painter.drawPolyline(polygon)
+
+    def _draw_trail(self, painter, projection, path, colour, width, name=None):
         """A body's recorded path in space, fading with age: TRAIL_PIECES pieces on a casing of
-        paper, the newest at full strength and the oldest at TRAIL_LEAST of it. Drawing only."""
-        count = len(path) - 1
-        pieces = min(TRAIL_PIECES, count)
-        size = -(-count // pieces)
-        for piece in range(pieces):
-            part = path[piece * size : piece * size + size + 1]
-            if len(part) < 2:
-                continue
-            age = (piece + 1) / pieces
+        paper, the newest at full strength and the oldest at TRAIL_LEAST of it. Drawing only.
+        The projected, clipped pieces are kept between frames and extended (viz.trail_cache)."""
+        found = self._trails.pieces(
+            (name, "trail"), path, lambda p: projection.to_screen(*p)[:2], self._clip_rect(), projection, TRAIL_PIECES
+        )
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        round_ = (Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin)
+        for age, polygons in found:
             tint = QColor(colour)
             tint.setAlphaF(TRAIL_LEAST + (1.0 - TRAIL_LEAST) * age * age)
-            round_ = (Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin)
-            self._polyline(painter, projection, part,
-                           QPen(theme.colour(theme.PAPER, 140 * age), width + theme.CASING, *round_))  # fmt: skip
-            self._polyline(painter, projection, part, QPen(tint, width, *round_))
+            painter.setPen(QPen(theme.colour(theme.PAPER, 140 * age), width + theme.CASING, *round_))
+            for polygon in polygons:
+                painter.drawPolyline(polygon)
+            painter.setPen(QPen(tint, width, *round_))
+            for polygon in polygons:
+                painter.drawPolyline(polygon)
 
     def _draw_body(self, painter, projection, body, ink, detailed):
         colour = QColor(body["color"])

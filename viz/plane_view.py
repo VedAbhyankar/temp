@@ -49,6 +49,7 @@ from viz.formatting import body_label, figure_text, number, value_with_range
 from viz.plane_axes import BOTTOM_BAND, LEFT_BAND, PlaneAxes
 from viz.projection import PlaneProjection, fitted_plane, visible_runs
 from viz.space_view import BODY, SpaceView, dynamics_line, values_of
+from viz.trail_cache import TrailCache
 
 MARGIN = 40  # pixels between the widget's edge and a fitted view's content
 LABELS = LEFT_BAND + 8  # pixels from the left edge at which labels along level lines begin
@@ -70,6 +71,7 @@ class PlaneView(PlaneAxes, SpaceView):
             "Wheel to zoom, drag empty ground to pan, double-click to fit; drag a body to "
             "move it, a ring to set its arrow; right-click to add a body"
         )
+        self._trails = TrailCache()  # each body's path, projected and clipped once and extended (viz.trail_cache)
 
     # --- the environment's potential and field ---------------------------------------
 
@@ -216,27 +218,26 @@ class PlaneView(PlaneAxes, SpaceView):
         for run in visible_runs(screen, self._clip_rect()):
             painter.drawPolyline(QPolygonF([QPointF(x, y) for x, y in run]))
 
-    def _draw_trail(self, painter, projection, path, colour, width):
-        """A body's recorded path, fading with age: FADE_CHUNKS pieces, the newest at full
+    def _draw_trail(self, painter, projection, path, colour, width, name=None):
+        """A body's recorded path, fading with age: pieces of the path, the newest at full
         opacity and the oldest at FADE_LEAST of it, so a long path does not bury the
-        present. Drawing only; the path is the record's."""
-        count = len(path) - 1
-        pieces = min(FADE_CHUNKS, count)
-        size = -(-count // pieces)
-        for piece in range(pieces):
-            low = piece * size
-            part = path[low : low + size + 1]
-            if len(part) < 2:
-                continue
-            age = (piece + 1) / pieces  # 1 for the newest
+        present. Drawing only; the path is the record's. The projected, clipped pieces are kept
+        between frames and extended (viz.trail_cache), so a frame costs the points it adds."""
+        found = self._trails.pieces(
+            name, path, lambda p: projection.to_screen(p[0], p[1]), self._clip_rect(), projection, FADE_CHUNKS
+        )
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        round_ = (Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin)
+        for age, polygons in found:  # age is 1 for the newest
             tint = QColor(colour)
             tint.setAlphaF(FADE_LEAST + (1.0 - FADE_LEAST) * age * age)
             casing = theme.colour(theme.PAPER, 150 * age)
-            self._polyline(painter, projection, part, QPen(casing, width + theme.CASING,
-                           Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))  # fmt: skip
-            pen = QPen(tint, width, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap,
-                       Qt.PenJoinStyle.RoundJoin)  # fmt: skip
-            self._polyline(painter, projection, part, pen)
+            painter.setPen(QPen(casing, width + theme.CASING, *round_))
+            for polygon in polygons:
+                painter.drawPolyline(polygon)
+            painter.setPen(QPen(tint, width, *round_))
+            for polygon in polygons:
+                painter.drawPolyline(polygon)
 
     def _draw_paths(self, painter, projection, body):
         colour = QColor(body["color"])
@@ -244,7 +245,7 @@ class PlaneView(PlaneAxes, SpaceView):
         path = self._paths.get(body["id"], [])
         if len(path) > 1:
             width = theme.TRAIL_WIDTH + (0.8 if selected else 0.0)
-            self._draw_trail(painter, projection, path, colour, width)
+            self._draw_trail(painter, projection, path, colour, width, body["id"])
         if self.show_calculator and len(self._calculator_paths.get(body["id"], [])) > 1:
             pen = QPen(colour.darker(170), 1.1, Qt.PenStyle.DashLine)
             pen.setDashPattern([4.0, 4.0])
