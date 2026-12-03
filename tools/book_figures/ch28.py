@@ -15,6 +15,7 @@ import math
 from functools import lru_cache
 
 from book_figures.ch0_marks import Frame, dots, key, line, number, segment, svg, text, ticks
+from book_figures.floats import neumaier_sum
 from mathematics.quantity import DIMENSIONLESS, Quantity
 from physics.gravitation.units import G, SUN_GM
 from physics.relativity.general import inspiral
@@ -177,7 +178,8 @@ def third_derivative_check(e=None, h=1.0e-2, samples=12):
 def sky_average(points=48):
     """∮ Q^TT_ij Q^TT_ij dΩ over Q_ij Q_ij for a traceless symmetric Q, by Gauss-Legendre nodes in
     cos ϑ (exact for the degree-4 polynomial the integrand is) and `points` equal steps in φ (exact
-    for its trigonometric degree 4): it equals 8π/5 to the float's rounding."""
+    for its trigonometric degree 4): it equals 8π/5 to the float's rounding. Its sums are
+    neumaier_sum's, the same bits on every Python."""
     q = ((0.7, 0.3, -0.2), (0.3, -0.1, 0.5), (-0.2, 0.5, -0.6))  # traceless, symmetric: any will do
     nodes = (  # five-point Gauss-Legendre on [-1, 1]: exact to degree 9
         (0.0, 128.0 / 225.0),
@@ -193,12 +195,12 @@ def sky_average(points=48):
             s = math.sqrt(1.0 - mu * mu)
             n = (s * math.cos(phi), s * math.sin(phi), mu)
             proj = [[(1.0 if i == j else 0.0) - n[i] * n[j] for j in range(3)] for i in range(3)]
-            pq = [[sum(proj[i][k2] * q[k2][j] for k2 in range(3)) for j in range(3)] for i in range(3)]
-            pqp = [[sum(pq[i][k2] * proj[k2][j] for k2 in range(3)) for j in range(3)] for i in range(3)]
-            trace = sum(pq[i][i] for i in range(3))
-            tt = sum(pqp[i][j] ** 2 for i in range(3) for j in range(3)) - 0.5 * trace * trace
+            pq = [[neumaier_sum(proj[i][k2] * q[k2][j] for k2 in range(3)) for j in range(3)] for i in range(3)]
+            pqp = [[neumaier_sum(pq[i][k2] * proj[k2][j] for k2 in range(3)) for j in range(3)] for i in range(3)]
+            trace = neumaier_sum(pq[i][i] for i in range(3))
+            tt = neumaier_sum(pqp[i][j] ** 2 for i in range(3) for j in range(3)) - 0.5 * trace * trace
             total += weight * (2.0 * math.pi / points) * tt
-    norm = sum(q[i][j] ** 2 for i in range(3) for j in range(3))
+    norm = neumaier_sum(q[i][j] ** 2 for i in range(3) for j in range(3))
     return total / norm
 
 

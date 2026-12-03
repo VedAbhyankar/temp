@@ -172,6 +172,10 @@ class RunBar(QFrame):
         index = min(max(self.speed.currentIndex() + by, 0), self.speed.count() - 1)
         self.speed.setCurrentIndex(index)
 
+    def show_time(self, seconds):
+        """The clock alone, while a recorded run plays: the rest of the bar is as the last refresh left it."""
+        self.clock.setText(f"t = {number(seconds, 8)} s")
+
     def refresh(self, snapshot, watch_rows, playing):
         self.clock.setText(f"t = {number(snapshot['time']['value'], 8)} s")
         text, tip = law_flag(snapshot["laws"])

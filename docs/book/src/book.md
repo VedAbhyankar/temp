@@ -1,14 +1,30 @@
 # Motion, Measured
 
-Classical physics from the ground up, with an engine that checks every step.
+From a stone let fall to the quanta, every number with its range.
 
-This book follows a physics engine as it is built, one idea at a time, in the order in which the ideas became necessary. Every law is earned before it is used, every number carries its range, and every figure is drawn from the engine's own arithmetic as the book is built. Where moving a parameter teaches more than a page, a figure runs in your browser on that same arithmetic, ported line for line; where a scene teaches more than a figure, a preset loads it into the sandbox, `python -m viz --preset KEY`.
+### Preface
 
-Five threads run through every part: what we can know, and how well; invariance and conservation; action at a distance, and its end; how a computer integrates the laws; and the history, each step forced by a measurement the old theory could not meet. The engine's reference, tier by tier, is in `docs/notes/tier_notes/`.
+This book teaches physics as it was found, from measurements. It opens in June 1710, with two glass globes dropped together from the top of St Paul's in London and timed against a pendulum that beat seconds, and it asks what the numbers in Newton's record of that trial mean: what it is for a height to be 220 feet, how far a reading of 4 seconds can be from the time the globes took, and what a theory must do to predict that time. From there it follows the questions that measurements put to physics, in about the order they were put: how bodies move, and why; force and mass, energy and momentum; one law of gravitation for the apple and the Moon, and what it takes to follow an orbit for centuries; bodies that turn, collide and rest on one another; the spring and the wave; the principle of least action; charges, currents and light; temperature, entropy and the direction of time; a speed of light that is the same for every observer, and gravitation as the geometry of spacetime; matter as a continuum; and the quanta.
+
+Each idea arrives as the answer its discoverers gave to a question in front of them. The experiment behind it is told in full before the modern form: the apparatus drawn, the figures as they were recorded, in the units and words of their time, the reduction, and the uncertainty. Galileo's distances on folio 107v are in punti and Newton's heights in English feet, and you will see each converted, with the error of the conversion, before it is used.
+
+Every number in the book carries its range. A measured figure comes with the least count of the instrument that gave it and the uncertainty its observer stated, or one reconstructed from the record, with the reconstruction shown. A computed figure comes as an interval that the true value is proven to lie inside, and the error of the computer's own arithmetic is counted in that interval with the rest; Chapter 1 and Interlude A show how this is done. A formula that holds only approximately, such as a pull taken as the same at every height near the ground, carries the size of the first thing it leaves out. Where a prediction meets a measurement, the two are compared in units of their combined standard uncertainty: within three of those units they agree, beyond five they disagree, and in between the evidence does not yet decide.
+
+The book assumes school algebra, geometry and trigonometry, and the patience to follow an argument one step at a time. The rest of the mathematics is built where the physics first needs it, with its proofs: the derivative and the integral in Chapter 2, vectors in Chapter 3, and later the complex numbers, linear algebra, Fourier analysis and the geometry of curved spaces. The interludes treat the mathematics and the numerical methods of the chapters around them, and the appendices gather the proofs, the methods and the data for reference. Each chapter ends with problems, graded from one star (★) to three (★★★).
+
+Every figure is computed from the numbers it shows as the page is made; none is drawn by hand. Where moving a parameter teaches more than a page, the figure runs in your browser on the same arithmetic, and its controls can be dragged. Where a whole scene teaches more than a figure, a card beside the text names a preset: a world you open in the sandbox, a program that runs on your own computer, where you can play the world, pause it, step it, drag its bodies and change its settings. From the folder that holds the book's sources, the ball dropped from 20 m of Chapter 2 opens with
+
+```
+python tools/world.py open worlds/tier0/BALL_DROP.scene
+```
+
+and each card prints the line for its own world, with the shorter `python -m viz --preset KEY` that opens the same preset by its name. The file the line names is a short program in plain words: the scene, its bodies, their masses, places and velocities, and when the run stops. Change a number in it and open it again, and the world runs with the change. Add `--run` to run the world to its stop as it opens, or `--screenshot PICTURE.png` to save the window as a picture. A preset whose world has not yet been written out as a file opens by its name alone, and its card gives that line.
+
+The blocks titled "In the simulation", closed until you open them, say how a passage is computed: the function that does it, the assumptions it checks as it runs, the preset that shows it, and the numbers a run gives. They are there for the reader who wants to see the machinery or check a figure. A reader who never opens one reads a complete physics book.
 
 ## Part I. Describing motion
 
-Where a body is, and how a computer can give its position with a proof of how wrong the position may be. Tiers 0 and 1 of the engine.
+Where a body is, and how a computer can give its position with a proof of how wrong the position may be.
 
 - Chapter 1. Numbers that know their own error
 - Chapter 2. Falling
@@ -17,7 +33,7 @@ Where a body is, and how a computer can give its position with a proof of how wr
 
 ## Part II. Causes
 
-Why bodies move as they do: force and mass, energy, momentum. Tiers 2 to 4.
+Why bodies move as they do: force and mass, energy, momentum.
 
 - Chapter 4. Force and mass
 - Chapter 5. Work and energy
@@ -25,7 +41,7 @@ Why bodies move as they do: force and mass, energy, momentum. Tiers 2 to 4.
 
 ## Part III. The heavens
 
-One law for the apple and the Moon, and what it takes to follow an orbit for a long time. Tier 5.
+One law for the apple and the Moon, and what it takes to follow an orbit for a long time.
 
 - Chapter 7. Universal gravitation
 - Chapter 8. The long run
@@ -34,7 +50,7 @@ One law for the apple and the Moon, and what it takes to follow an orbit for a l
 
 ## Part IV. Bodies with extent
 
-Bodies that turn, touch and rest on one another. Tiers 6 to 8.
+Bodies that turn, touch and rest on one another.
 
 - Chapter 10. Rotation
 - Chapter 11. Contact
@@ -43,14 +59,14 @@ Bodies that turn, touch and rest on one another. Tiers 6 to 8.
 
 ## Part V. Vibration and waves
 
-The spring, and a push that travels at a finite speed. Tier 9.
+The spring, and a push that travels at a finite speed.
 
 - Chapter 13. Oscillators
 - Chapter 14. Waves, and the speed of a push
 
 ## Part VI. The principle of least action
 
-Mechanics rewritten from one principle, and what it says about the long run. Tier 10.
+Mechanics rewritten from one principle, and what it says about the long run.
 
 - Chapter 15. Lagrange
 - Chapter 16. Hamilton, phase space and chaos
@@ -58,7 +74,7 @@ Mechanics rewritten from one principle, and what it says about the long run. Tie
 
 ## Part VII. Fields
 
-Charges, currents and light, and the end of action at a distance. Tier 11.
+Charges, currents and light, and the end of action at a distance.
 
 - Chapter 17. Charges at rest and in motion
 - Chapter 18. Induction
@@ -68,21 +84,21 @@ Charges, currents and light, and the end of action at a distance. Tier 11.
 
 ## Part VIII. Many bodies
 
-Temperature, pressure and the arrow of time from bodies too many to follow one by one. Tier 12.
+Temperature, pressure and the arrow of time from bodies too many to follow one by one.
 
 - Chapter 21. Temperature and pressure
 - Chapter 22. Entropy and time's arrow
 
 ## Part IX. Relativity
 
-One speed for every observer, and mechanics rebuilt on it. Tier 13b.
+One speed for every observer, and mechanics rebuilt on it.
 
 - Chapter 23. The same speed for everyone
 - Chapter 24. Spacetime dynamics
 
 ## Part X. Gravitation as geometry
 
-Clocks that run at different rates at different heights, orbits that turn, light that bends and is delayed, and waves that carry gravity at the speed of light. Tiers 15a to 15d.
+Clocks that run at different rates at different heights, orbits that turn, light that bends and is delayed, and waves that carry gravity at the speed of light.
 
 - Chapter 25. Clocks in gravity
 - Chapter 26. Orbits in curved spacetime
@@ -92,14 +108,14 @@ Clocks that run at different rates at different heights, orbits that turn, light
 
 ## Part XI. Continua
 
-Matter as a field: a dye that spreads and is carried, and a fluid that moves itself. Tier 13a.
+Matter as a field: a dye that spreads and is carried, and a fluid that moves itself.
 
 - Chapter 29. Diffusion
 - Chapter 30. Flow
 
 ## Part XII. The quanta
 
-Light that comes in quanta, matter that comes as waves, and the atom, the spin and the nucleus they explain. Tiers 14a to 14e.
+Light that comes in quanta, matter that comes as waves, and the atom, the spin and the nucleus they explain.
 
 - Chapter 31. The black body
 - Chapter 32. Waves of matter

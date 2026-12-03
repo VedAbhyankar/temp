@@ -9,8 +9,13 @@ Offscreen (QT_QPA_PLATFORM=offscreen), each preset opens in viz's SandboxWindow,
       of frames, and records whether the scene's time advanced and how far; and presses Step from a reset scene;
   (b) at each frame, records whether every body's drawn place lies inside the rectangle of the view shown (the
       line, the plane or the solid view), and how far outside it goes at worst;
-  (c) records the time of each frame (the event loop's turn that took the timer's tick: the stepping, the
-      readings and every repaint) and the frames over the 16.7 ms budget.
+  (c) records the cost of each frame (the event loop's turn that took the timer's tick: the stepping, the
+      readings and every repaint) as the CPU time of the window's thread, so that other work on the machine does
+      not inflate it, and the frames over the 16.7 ms budget.
+
+When the preview run has arrived and the scene cannot be stepped at the speed asked, Play shows the recorded run
+(viz.recorded_play); the table says which each preset played from, and the stepping the live scene owes at the end
+(the pause pays it in slices).
 
 It prints one row per preset and writes docs/lab/sandbox_sweep.md. Nothing is computed here but timings and
 pixel positions read from the views; the window reads the Scene.
@@ -122,11 +127,11 @@ def sweep_one(app, window, key, frames, immediate, zoomed=False):
     started = time.perf_counter()
     end = started + frames * 0.0167
     while time.perf_counter() < end:
-        began = time.perf_counter()
+        began = time.thread_time()  # the window thread's own CPU time: a machine busy with other work does not inflate it
         app.processEvents()
         if len(ticks) > seen:  # the turn that took a tick: stepping, readings and repaints
             seen = len(ticks)
-            frame_ms.append((time.perf_counter() - began) * 1000.0)
+            frame_ms.append((time.thread_time() - began) * 1000.0)
             count, over, _ = places_outside(window)
             if count:
                 out_frames += 1
@@ -134,10 +139,14 @@ def sweep_one(app, window, key, frames, immediate, zoomed=False):
         else:
             time.sleep(0.001)
     was_playing = window.playing
+    recorded = window._playhead is not None  # Play handed over to the recorded run (viz.recorded_play)
+    t1 = window.shown_time()  # the playhead while it is ahead of the live scene
+    row["recorded"] = recorded
+    row["catch_up_s"] = window._steps_owed() * window._step_cost if recorded else 0.0  # the live scene's debt, as stepping
+    ended = recorded and window._playhead >= window.preview_record.end
     window.pause()
-    t1 = readings.figure(window.scene.time)["value"]
     row["play_advanced"] = abs(t1 - t0)  # a run backward advances by its negative step
-    row["stopped"] = bool(window.scene.stopped)
+    row["stopped"] = bool(window.scene.stopped) or bool(ended)
     row["pace"] = row["play_advanced"] / (time.perf_counter() - started)  # sim-s per second of play, 1 asked
     row["still_playing_at_end"] = was_playing
     row["ticks"] = len(frame_ms)
@@ -180,10 +189,17 @@ def faults(row, frames):
     if row["median_ms"] > BUDGET_MS:
         found.append("under-60fps")
     if row["pace"] < 0.7 and not row["stopped"] and row["step_size"] * 4 <= 1.0:
-        found.append("lags")  # the engine's step costs more than the speed asked leaves it
+        found.append("lags")  # the engine's step costs more than the speed asked leaves it, and no recording stood in
     if row["error"]:
         found.append("error")
     return found
+
+
+def _source(row):
+    """Where play drew from: the live scene, or the recorded run (and the live scene's debt at the end, s of stepping)."""
+    if not row.get("recorded"):
+        return "live"
+    return f"recording (live owes {row.get('catch_up_s', 0.0):.1f} s)"
 
 
 def table(rows, frames, immediate):
@@ -194,17 +210,20 @@ def table(rows, frames, immediate):
         f"{'played at once' if immediate else 'played once its preview has arrived'}, and driven for about "
         f"{frames} frames ({frames * 16.7 / 1000:.1f} s). Budget per frame: {BUDGET_MS:.1f} ms.",
         "",
-        "Columns: view; dt (the scene's step); sim-s that play advanced / that one step advanced; frames "
+        "Columns: view; dt (the scene's step); sim-s that play advanced / that one step advanced; where play drew from "
+        "(the live scene, or the preview run recorded by the engine, with the stepping the live scene owes at the end, "
+        "which a pause pays in slices); frames "
         "with a body outside the view (and the worst distance outside, px); frames over budget of the ticks "
-        "taken; median, 95th percentile and worst frame (ms); faults.",
+        "taken; median, 95th percentile and worst frame (ms; the CPU time of the window's thread, so that other work on the "
+        "machine does not inflate it); faults.",
         "",
-        "| preset | view | dt (s) | play (s) | step (s) | pace (x) | out of view | over budget | median / p95 / max (ms) | faults |",
-        "|---|---|---|---|---|---|---|---|---|---|",
+        "| preset | view | dt (s) | play (s) | step (s) | pace (x) | shown from | out of view | over budget | median / p95 / max (ms) | faults |",
+        "|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for row in rows:
         lines.append(
             f"| {row['key']} | {row['view']} | {row['step_size']:g} | {row['play_advanced']:.4g} | "
-            f"{row['step_advanced']:.3g} | {row['pace']:.2f} | {row['frames_out']}/{row['ticks']} ({row['worst_out_px']:.0f} px) | "
+            f"{row['step_advanced']:.3g} | {row['pace']:.2f} | {_source(row)} | {row['frames_out']}/{row['ticks']} ({row['worst_out_px']:.0f} px) | "
             f"{row['over_budget']}/{row['ticks']} ({row['stalls']} stalls) | {row['median_ms']:.1f} / {row['p95_ms']:.1f} / "
             f"{row['max_ms']:.1f} | {', '.join(row['faults']) or 'none'} |"
         )
@@ -212,6 +231,16 @@ def table(rows, frames, immediate):
     for row in rows:
         for word in row["faults"]:
             kinds.setdefault(word, []).append(row["key"])
+    lines += ["", "## What the faults left are", "",
+              "- hitches and lags on a preset drawn from the live scene: a scene of prescribed paths (the "
+              "handedness sweeps, the Huygens theorems, the stone from the mast) has no recorded run to show, "
+              "and reading it costs the simulation 30 to 400 ms a refresh (the curve's series), which no drawing "
+              "can hide.",
+              "- the sweep is one machine's reading: a frame is its thread's CPU time, but a machine under other "
+              "work (load average 30 to 60 during parts of this run) still inflates a frame through its caches."]
+    lines += ["", "## Where play drew from", "",
+              f"- the live scene: {sum(1 for r in rows if not r.get('recorded'))}",
+              f"- the recorded run: {sum(1 for r in rows if r.get('recorded'))}"]
     lines += ["", "## Faults by kind", ""]
     for word, keys in sorted(kinds.items()):
         lines.append(f"- {word}: {len(keys)}")

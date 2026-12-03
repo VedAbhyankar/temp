@@ -142,6 +142,11 @@ class SandboxWindow(
         self._error_due = 0.0  # while playing, the error graph is read again from then
         self._energy_due = 0.0  # while playing, the energy graph is read again from then
         self._evidence_due = 0.0  # while playing, the evidence is read again from then
+        self._edits = 0  # edits made to the scene shown: a recorded run belongs to the count it began under
+        self._catch_timer = QTimer(self)  # the live scene's catching up to a recorded run's playhead (viz.clock)
+        self._catch_timer.setSingleShot(True)
+        self._catch_timer.setInterval(0)
+        self._catch_timer.timeout.connect(self._catch_slice)
         self._init_additions()
         self._region_timer = QTimer(self)
         self._region_timer.setSingleShot(True)
@@ -349,6 +354,7 @@ class SandboxWindow(
 
     def _attempt(self, what, call):
         """Make one Scene call; on refusal change nothing and say why."""
+        self._finish_catch_up()  # an edit is made to the engine's own state, which a recorded run's playhead is ahead of
         try:
             result = call()
         except ValidationError as failure:
@@ -359,6 +365,9 @@ class SandboxWindow(
             self._fail(f"{what} refused: {refusal}", refusal)
             return False
         self._curves_scene = None  # the scene changed: its calculator curves are computed again
+        if what != "Reset":  # a reset starts the same run again; any other call may change it
+            self._edits += 1
+            self._rerecord()
         self.refresh()
         return result if result is not None else True
 
@@ -487,6 +496,7 @@ class SandboxWindow(
     def _show_scene(self, scene, preset):
         """Replace the scene and forget everything shown of the last one; the laws the window
         watches are watched in it too (A5.22)."""
+        self._drop_playhead()  # a recorded run of the old scene owes the new one nothing
         self.pause()
         self.scene, self.preset = scene, preset
         self.saved_run_panel.show_run(preset)  # decision 6: a long run, saved, played there
