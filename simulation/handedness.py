@@ -21,6 +21,9 @@ AXES = (
 )
 
 
+_TRIPLES = {}  # handedness sign -> the triple product of AXES, a Quantity (which never changes)
+
+
 def frame(scene):
     """The scene's frame x, y, z: its handedness as the scene's cross product reads it (A1.27),
     and the triple product x · (y × z) whose sign gives it, a quantity.
@@ -28,21 +31,23 @@ def frame(scene):
     {"handedness": "right" or "left", "sign": +1 or -1, "triple": the triple product, "axes": AXES}
     """
     sign = scene.handedness
-    triple = chirality.triple_product(*AXES, handed=sign)  # A1.27: the sign is the handedness
+    triple = _TRIPLES.get(sign)  # x · (y × z) of the fixed axes depends on the sign alone: read once for each
+    if triple is None:
+        triple = _TRIPLES[sign] = chirality.triple_product(*AXES, handed=sign)  # A1.27: the sign is the handedness
     return {"handedness": NAMES[sign], "sign": sign, "triple": triple, "axes": AXES}
 
 
-def turning(scene, name):
+def turning(scene, name, t=None):
     """A body on a prescribed circle or helix about its pole, read at the scene's time (A1.27):
 
         r = x - pole,   r × v (the scene's cross product),   ω = r × v / r²
 
     ω is a vector along the axle in space, a number in a plane; "vector" is ω in three axes, the
     number of a plane set along z. {"r", "v", "cross", "omega", "vector", "pole", "handedness"};
-    r and v are the body's from its pole and its velocity.
+    r and v are the body's from its pole and its velocity. `t`: the moment read, the scene's time when None.
     """
     entry = scene.prescribed_paths()[name]
-    state = scene.path_state(name)
+    state = scene.path_state(name, t)
     r = state.r - entry.pole  # the place seen from the pole, the wheel's centre
     cross = scene.cross(r, state.v)  # A1.27: the scene's cross product, its sign by the bend
     squared = r.dot(r)
@@ -60,16 +65,21 @@ def _along_z(value):
     return value
 
 
-def about_origin(scene, object_id):
+def about_origin(scene, object_id, state=None):
     """A body's r × v about the origin at the scene's time, for the sandbox's frame view (A1.27):
     r and v, the scene's cross product r × v, and the vector the view draws. Out of a plane that
     vector is (0, 0, r × v): the scalar of two axes drawn along the z axis that leaves the plane.
+    `state`: the body's (x, v) at another moment (a recorded sample), the scene's reading now when None.
     """
-    from simulation.readings import reading_of  # the state's one reading of the body
+    if state is None:
+        from simulation.readings import reading_of  # the state's one reading of the body
 
-    reading = reading_of(scene, object_id)
-    cross = scene.cross(reading.x, reading.v)  # A1.27: the scene's cross product
-    return {"r": reading.x, "v": reading.v, "cross": cross, "vector": _along_z(cross),
+        reading = reading_of(scene, object_id)
+        place, velocity = reading.x, reading.v
+    else:
+        place, velocity = state
+    cross = scene.cross(place, velocity)  # A1.27: the scene's cross product
+    return {"r": place, "v": velocity, "cross": cross, "vector": _along_z(cross),
             "handedness": NAMES[scene.handedness]}  # fmt: skip
 
 
@@ -90,7 +100,7 @@ def triad(scene, name):
 ORIGIN = Vector3(Quantity(0.0), Quantity(0.0), Quantity(0.0))
 
 
-def snapshot(scene, figure):
+def snapshot(scene, figure, t=None, states=None):
     """The sandbox's reading of the frame and its cross products (A1.27), as plain data, each
     figure made by `figure` (the readings' own): the handedness and the triple product of the
     scene's axes, the axes as vectors, and each cross product the view draws with the point it
@@ -99,6 +109,9 @@ def snapshot(scene, figure):
     (A1.27): None.
 
     {"handedness", "triple", "axes": [vector, ...], "vectors": [{"name", "symbol", "at", "vector"}]}
+
+    `t`: the moment the paths are read at (the scene's time when None); `states`: {object id: (x, v)} of the bodies
+    at that moment, where it is not the scene's (a recorded sample); the scene's own readings when None.
     """
     if scene.axes < 2 or scene.axes > 3:  # A1.10: a line has no cross product. A1.27: a cross
         # product and handedness exist in three axes; in four, the bivector r ∧ v stands in for
@@ -108,13 +121,13 @@ def snapshot(scene, figure):
     vectors = []
     for name, entry in scene.prescribed_paths().items():
         try:
-            turned = turning(scene, name)
+            turned = turning(scene, name, t)
         except ArithmeticError:  # a body at its pole has no r² to divide by: nothing to read
             continue
         vectors.append({"name": name, "symbol": "ω", "at": figure(entry.pole),
                         "vector": figure(turned["vector"])})  # fmt: skip
     for obj in scene.objects():
-        read = about_origin(scene, obj.id)
+        read = about_origin(scene, obj.id, None if states is None else states[obj.id])
         vectors.append({"name": obj.name, "symbol": "r × v", "at": figure(ORIGIN),
                         "vector": figure(read["vector"])})  # fmt: skip
     return {"handedness": here["handedness"], "triple": figure(here["triple"]),

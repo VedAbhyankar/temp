@@ -13,7 +13,9 @@ time, or one frame's readings and drawing take over two frames), and the scene's
 the bodies from the preview's recorded states, interpolated between two of them for display only. The live scene is
 then behind the playhead: it is stepped up to it, in slices that keep the window alive, when the run pauses, and
 at once, before anything else, when a step, a reset, an edit or a reading of a panel needs it (`_finish_catch_up`).
-The status bar says while the playhead is ahead of the live scene.
+The status bar says while the playhead is ahead of the live scene. A scene of prescribed paths is played the same
+way: the recording holds the simulation's reading of each path, and of the handedness, at sampled moments of the run
+(readings.prescribed_samples), and a frame shows the sample at or before the playhead.
 """
 
 import time
@@ -239,7 +241,8 @@ class Clock:
 
     def _recordable_view(self):
         """Whether the view shown is one a recorded run is drawn in: the line, the plane or space, drawn from the
-        scene's own frame, with no prescribed paths or systems beside it."""
+        scene's own frame, with no systems beside it; prescribed paths only where the recording holds the
+        simulation's reading of them (Recording.samples)."""
         if self.scene_view() not in (self.track, self.plane, self.solid):
             return False
         scene = self.scene
@@ -247,7 +250,7 @@ class Clock:
             return False
         if scene.systems() or scene.lagrangian_systems() or not scene.objects():
             return False
-        return not scene.prescribed_paths()
+        return not scene.prescribed_paths() or self.preview_record.samples is not None
 
     def _recorded_ok(self):
         """Whether the preview run is the live scene's own future, and can be shown here."""

@@ -137,6 +137,8 @@ class Comparisons:
                     {"step_size": str(scene.step_size.value)},
                     lambda: readings.compare_step_sizes(scene, [scene.step_size]),
                 )
+            if run["scene"].prescribed_paths():  # recorded play shows the paths as the simulation read them (viz.recorded_play)
+                run = {**run, "samples": readings.prescribed_samples(run["scene"])}
             return run
 
         if not self.preview_in_background:
@@ -201,7 +203,9 @@ class Comparisons:
     def _take_preview(self, run, edits=None, quiet=False):
         """The horizon and each body's extents from a preview run, and the run itself, kept to be played."""
         copy = run["scene"]
-        self.preview_record = Recording(copy, getattr(self, "_edits", 0) if edits is None else edits)
+        self.preview_record = Recording(
+            copy, getattr(self, "_edits", 0) if edits is None else edits, run.get("samples")
+        )
         if quiet:
             return
         self.horizon = run["time"]["value"]
