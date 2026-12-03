@@ -8,19 +8,19 @@ With no acceleration, t = L / v: for L = 100 m the times are 50, 20, 10, 5 and 2
 
 ### In the scene
 
-Five carts on one line at 0 m with their five speeds, each with a watch at 100 m; the run stops when the slowest arrives. The step is 0.01 s.
+Five carts on one line at 0 m with their five speeds, each with a watch at 100 m where it comes to rest; the run stops when the slowest arrives. The step is 0.01 s.
 
 ### Look
 
-At t = 2.5 s, the 40 m/s cart reaches 100 m; the others stand at 50, 25, 12.5 and 5 m, each in proportion to its speed.
+At t = 2.5 s, the 40 m/s cart reaches 100 m and rests there; the others stand at 50, 25, 12.5 and 5 m, each in proportion to its speed.
 
 At t = 5 s, the 20 m/s cart arrives; at 10 s the 10 m/s cart; at 20 s the 5 m/s cart.
 
-At t = 50.01 s, the 2 m/s cart arrives and the run stops.
+At t = 50.01 s, the 2 m/s cart arrives and the run stops, the five carts side by side at the 100 m line.
 
 ### What it shows
 
-The arrival times fall on the hyperbola t = 100 m / v. On the x–t graph the five carts are five straight lines through the origin, steeper for faster carts, and the line x = 100 m cuts each at its arrival.
+The arrival times fall on the hyperbola t = 100 m / v. On the x–t graph the five carts are five straight lines through the origin, steeper for faster carts, each turning flat at x = 100 m at its arrival.
 
 ### Try
 

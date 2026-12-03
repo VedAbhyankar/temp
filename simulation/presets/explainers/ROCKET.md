@@ -8,7 +8,7 @@ At burnout, t = 10 s, it is doing 20 × 10 = 200 m/s at ½ × 20 × 10² = 1000 
 
 ### In the scene
 
-The Rocket starts on the pad at rest. One scheduled change adds 20 m/s² from 0 to 10 s, the burn; another adds the Earth's surface pull, −9.820 m/s², from 10 s on, the coast. Watches mark the top (v = 0) and the return to the pad; the run stops at the return. The step is 0.01 s.
+The Rocket starts on the pad at rest under the Earth's surface pull, −9.820 m/s², which acts throughout. A scheduled change adds the engine's 29.820 m/s² from 0 to 10 s, the burn, so that the climb's net acceleration is 20 m/s²; from 10 s the pull acts alone, the coast. Watches mark the top (v = 0) and the return to the pad; the run stops at the return. The step is 0.01 s.
 
 ### Look
 
