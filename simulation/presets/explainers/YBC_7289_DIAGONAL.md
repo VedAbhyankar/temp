@@ -8,11 +8,11 @@ The diagonal joins (0, 0) to (s, s), so its Euclidean length is √(s² + s²) =
 
 ### In the scene
 
-One body, Corner, at rest at (30, 30) m; the run stops after one step of 1 ms and reads its distance from the origin by the scene's norm. The tablet writes no unit; 30 m is a labelled choice, and no ratio depends on it.
+Four paths walk the square's sides in 1 s and a fifth walks the diagonal from the origin, so the square and its diagonal are drawn in the sandbox. One body, Corner, rests at (30, 30) m; the run stops at 1 s and reads its distance from the origin by the scene's norm. The tablet writes no unit; 30 m is a labelled choice, and no ratio depends on it.
 
 ### Look
 
-At t = 0.001 s, the place is (30, 30) m and its length reads 42.4264 m, Euclid's length. The tablet's 42.42639 lies 1.8 × 10⁻⁵ below it.
+At t = 1 s, the four sides close the square and the diagonal reaches its far corner. The place is (30, 30) m and its length reads 42.4264 m, Euclid's length. The tablet's 42.42639 lies 1.8 × 10⁻⁵ below it.
 
 ### What it shows
 
