@@ -776,6 +776,8 @@ class Scene(
         self._occurrences = {}
         self._calculator_moments = {}
         self._stop = None
+        self._rests = []  # (object id, watch): the body comes to rest where the watch fires (rest_when)
+        self._rested = {}  # object id -> the fields a rest took it out of, put back by reset
         self._stopped = False
         self._lookahead = False
         self._traces = {}
@@ -4295,6 +4297,8 @@ class Scene(
         depends on it (A0.37)."""
         if self._frame is not None and self._frame["rider"] == object_id:  # A2.20
             self._frame = None
+        self._rests = [(i, w) for i, w in self._rests if i != object_id]
+        self._rested.pop(object_id, None)
         del self._objects[object_id]
         del self._traces[object_id]
         self._contacts.removed(object_id)
@@ -4693,7 +4697,53 @@ class Scene(
         logger.info("watch: %s", watch)
         return watch
 
+    def rest_when(self, object_id, watch):
+        """The body comes to rest where `watch` fires (A0.50): from the event's moment it keeps the place it had
+        there, with no velocity and no acceleration, and the run goes on for the other bodies. The idealization of
+        a landing is this one's, a body that stays where it came down; it is no contact force (a floor is Tier 7's,
+        A7.1), so the body is not stopped by anything the scene holds and nothing it touches is pushed. A body with
+        a mass is also taken out of every field's set (A5.15), so that no field moves it again. The place is the
+        range the event's window proves (A0.28); an event with no proven window leaves the body where the step that
+        noticed it found it."""
+        self._objects[object_id]
+        if watch not in self._watches:
+            raise ValueError(f"{watch} is not one of this scene's watches")
+        if (object_id, watch) not in self._rests:
+            self._rests.append((object_id, watch))
+        logger.info("rest_when: %s at %s", object_id, watch)
+
+    def _come_to_rest(self, occurrence):
+        """A0.50: each body registered to rest at this event stops where it was (rest_when)."""
+        for object_id, watch in self._rests:
+            if watch is not occurrence.watch or object_id not in self._objects or object_id in self._rested:
+                continue
+            obj = self._objects[object_id]
+            if object_id in occurrence.state_windows:
+                x = occurrence.state_windows[object_id][0]
+            elif object_id in occurrence.states:
+                x = occurrence.states[object_id][0]
+            else:
+                x = obj.particle.x
+            line = self._axes == 1  # a line's bodies hold quantities, a plane's or space's vectors
+            still = 0.0 * METRE_PER_SECOND if line else Vector.zero(self._axes, METRE_PER_SECOND)
+            removed = []
+            if obj.mass is None:
+                self.set_acceleration(object_id, 0.0 * METRE_PER_SECOND_SQUARED if line
+                                      else Vector.zero(self._axes, METRE_PER_SECOND_SQUARED))  # fmt: skip
+            else:
+                for name in self._fields:
+                    if object_id in self._members[name]:
+                        self._members[name].discard(object_id)
+                        removed.append(name)
+                if removed:
+                    self._fields_changed()
+            self.set_velocity(object_id, still)
+            self.set_position(object_id, x)
+            self._rested[object_id] = removed
+            logger.info("rest: %s at t=%s, at %s", object_id, self._time, x)
+
     def unwatch(self, watch):
+        self._rests = [(i, w) for i, w in self._rests if w is not watch]
         self._watches.remove(watch)
         for table in (self._trackers, self._occurrences, self._calculator_moments):
             del table[watch]
@@ -4919,6 +4969,11 @@ class Scene(
         for change in reversed(self.field_schedule()):  # A5.15: each field as it began
             if change in self._applied:
                 self._on[change.name] = change.before
+        for object_id, names in self._rested.items():  # A0.50: a body that came to rest is in its fields again
+            if object_id in self._objects:
+                for name in names:
+                    self._members[name].add(object_id)
+        self._rested = {}
         self._applied.clear()
         self._ended.clear()
         self._laws_since, self._laws_start, self._law_breaks = None, None, {}
@@ -5105,6 +5160,8 @@ class Scene(
                     self._record(obj, shared)
                 for occurrence in noticed:
                     self._finish(occurrence)
+                for occurrence in noticed:
+                    self._come_to_rest(occurrence)  # A0.50: after its window is proven
             self._stopped = self._stop_reached(before, noticed)
             return noticed
         except generalized.SystemError as reason:  # A10.3, A10.8, A10.9: a system refuses

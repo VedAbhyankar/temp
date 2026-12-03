@@ -28,7 +28,7 @@ At t = 3.935 s, the 75° ball lands 20.37 m out, where the 15° ball landed 2.88
 
 ### What it shows
 
-Galileo's result: the range is largest at 45° and equal for angles as far above 45° as below it. The steep throw stays up longer and moves along more slowly, and the two trade exactly. Nothing stops a ball at the ground in Tier 1, so each lands, is noticed and keeps falling.
+Galileo's result: the range is largest at 45° and equal for angles as far above 45° as below it. The steep throw stays up longer and moves along more slowly, and the two trade exactly. Nothing in Tier 1 stops a ball at the ground, so the program says where each flight ends: `rest` keeps a ball at the place its landing watch proves (A0.50), no floor, and the run stops at the last landing.
 
 ### Try
 

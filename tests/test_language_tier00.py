@@ -130,7 +130,7 @@ def table():
 
 
 def test_the_table_loads_with_the_tier0_rows(table):
-    assert {word for word, row in table.top.items() if "tier00.toml" in row.where} == set(TIER0_WORDS)
+    assert {word for word, row in table.top.items() if "tier00.toml" in row.where} == set(TIER0_WORDS) | {"rest"}  # rest: A0.50
     # K8 re-opens the body row (logged): its properties shape, angle and omega are rows of tier06.toml, and K15's
     # charge a row of tier11a.toml
     assert {key for key in table.properties if key[0] in TIER0_WORDS} == {("body", "shape"), ("body", "angle"),
