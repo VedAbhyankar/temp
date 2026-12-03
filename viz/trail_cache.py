@@ -19,6 +19,9 @@ from PySide6.QtGui import QPolygonF
 from viz.projection import visible_runs
 
 
+MOST_SLOTS = 64  # the paths kept: a view that is zoomed or turned goes on to new keys, and the oldest are dropped
+
+
 def signature(projection):
     """What a projection puts on the screen, as a key: every value it holds."""
     names = [name for kind in type(projection).__mro__ for name in getattr(kind, "__slots__", ())]
@@ -60,14 +63,15 @@ class TrailCache:
         count = len(path)
         if count < 2:
             return []
-        key = (signature(projection), clip)
-        slot = self._slots.get(name)
-        if slot is None or slot.key != key:
-            slot = self._slots[name] = _Slot(key)
+        key = (name, signature(projection), clip)  # the solid view draws a scene in four projections a frame
+        slot = self._slots.pop(key, None) or _Slot(key)
+        self._slots[key] = slot  # the most recently used last
+        while len(self._slots) > MOST_SLOTS:
+            del self._slots[next(iter(self._slots))]
         settled = count - 1  # the last point moves with the body: it is never kept
         kept = len(slot.source)
         if kept > settled or (kept and (slot.source[0] != path[0] or slot.source[-1] != path[kept - 1])):
-            slot = self._slots[name] = _Slot(key)
+            slot = self._slots[key] = _Slot(key)
             kept = 0
         for point in path[kept:settled]:
             slot.source.append(point)
