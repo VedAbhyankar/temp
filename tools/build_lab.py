@@ -50,6 +50,24 @@ FAMILIES = {
     ],
 }
 MAX_POINTS = 160
+LAB_CSS = """
+main > section.fam, main > section { padding-block: 2.6rem 0.5rem; }
+article.preset { border-top: 1px solid var(--rule); margin-top: 2.4rem; padding-top: 0.4rem; }
+article.preset h3 { font-family: var(--font-display); font-size: 1.5rem; margin-top: 1.4rem; }
+article.preset h4 { font-family: var(--font-mono); font-size: 0.78rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); margin: 1.6rem 0 0.5rem; }
+article.preset h5, article.preset h6 { font-size: 1rem; margin: 1.2rem 0 0.4rem; }
+.charts { margin: 1rem 0; }
+.charts figcaption { margin: 0.3rem 0 0; }
+figure { margin: 0; }
+.run { font-family: var(--font-mono); font-size: 0.78rem; }
+.refused { color: var(--refuse); font-family: var(--font-mono); }
+details { margin: 1rem 0; max-width: var(--wide); border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); padding: 0 1rem; }
+details[open] { padding-bottom: 0.4rem; }
+summary { cursor: pointer; font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); padding: 0.7rem 0; }
+details pre { overflow-x: auto; background: var(--code-bg); padding: 0.7rem 0.9rem; border-radius: 4px; }
+details h4 { margin-top: 1.2rem; }
+article.preset > table, details table { display: block; overflow-x: auto; margin: 1rem 0; }
+"""
 
 
 def family_presets(tier):
@@ -230,7 +248,8 @@ def _span(lo, hi, floor=1.0):
 def vector_figures(key, series):
     """The path of each body in the plane (y against x), then each component of position and of velocity against time."""
     out = []
-    plane = [(label, list(zip(pos["x"], pos["y"]))) for label, _, pos, _ in series if "x" in pos and "y" in pos]
+    plane = [(label, list(zip(pos["x"], pos["y"]))) for label, _, pos, _ in series if "x" in pos and "y" in pos
+             and min(max(pos[a]) - min(pos[a]) for a in ("x", "y")) > 1e-9]  # a straight line has its x-t graph below
     if plane:
         xlo, xhi = _span(min(p[0] for _, pts in plane for p in pts), max(p[0] for _, pts in plane for p in pts))
         ylo, yhi = _span(min(p[1] for _, pts in plane for p in pts), max(p[1] for _, pts in plane for p in pts))
@@ -243,7 +262,7 @@ def vector_figures(key, series):
     for label, times, pos, vel in series:  # one figure per body and quantity: a body's axes, one curve each
         for data, name, shown in ((pos, "position", "m"), (vel, "velocity", "m/s")):
             curves = [dict(pts=list(zip(times, data[axis])), ink=INKS[a], label=axis)
-                      for a, axis in enumerate(COMPONENTS) if axis in data]
+                      for a, axis in enumerate(COMPONENTS) if axis in data and max(data[axis]) - min(data[axis]) > 1e-9]
             tmin, tmax = (min(times), max(times)) if times else (0.0, 0.0)
             values = [v for c in data.values() for v in c]
             if not curves or tmax - tmin <= 0 or max(values) - min(values) < 1e-12:  # a flat curve has no extent to draw
@@ -283,10 +302,10 @@ def events_table(scene):
         if r.get("reason") and r["validated"] is not True:
             verdict += f": {r['reason']}"
         cells.append((r["watch"], r["number"], r["noticed"], r["window"], r["calculator"], verdict))
-    return ("<h4>Events</h4><table><thead><tr>" + "".join(f"<th>{h}</th>" for h in head)
+    return ("<h4>Events</h4><div class=\"table-scroll\"><table><thead><tr>" + "".join(f"<th>{h}</th>" for h in head)
             + "</tr></thead><tbody>" + "".join(
                 "<tr>" + "".join(f"<td>{html.escape(_cell(c))}</td>" for c in r) + "</tr>" for r in cells)
-            + "</tbody></table>")
+            + "</tbody></table></div>")
 
 
 def build(tier):
@@ -295,51 +314,67 @@ def build(tier):
     lacking = []
     toc, body = [], []
     count = 0
-    for family, items in family_presets(tier):
-        toc.append(f"<li>{html.escape(family)}: " + ", ".join(f'<a href="#{p.key}">{html.escape(p.name)}</a>' for p in items) + "</li>")
-        body.append(f"<h2>{html.escape(family)}</h2>")
+    families = family_presets(tier)
+    for n, (family, items) in enumerate(families, 1):
+        toc.append(family)
+        if n > 1:
+            body.append("</section>")
+        body.append(f'<section id="fam{n}"><h2><span class="sec">{n}</span>{html.escape(family)}</h2>'
+                    "<p class=\"muted\">" + " · ".join(f'<a href="#{p.key}">{html.escape(p.name)}</a>' for p in items) + "</p>")
         for p in items:
             count += 1
-            body.append(f'<section id="{p.key}"><h3>{html.escape(p.name)}</h3><p>{inline(p.description)} '
-                        f'<code>python3 -m viz --preset {p.key}</code></p>')
+            body.append(f'<article class="preset" id="{p.key}"><h3>{html.escape(p.name)}</h3><p>{inline(p.description)}</p>'
+                        f'<p class="muted">Open it: <code>python3 -m viz --preset {p.key}</code></p>')
             try:
                 scene, steps = run_cache.preset_run(p)
                 figs = figures_of(scene, p.key)
                 if not figs:
                     lacking.append(f"{p.key}: the run gave no position or velocity curve to draw (no body of one axis with a changing value)")
-                body.append("".join(figs) + events_table(scene))
-                body.append(f"<p><small>The run: {steps} steps, stopped {html.escape(str(readings.stop_label(scene)))}.</small></p>")
+                body.append('<div class="charts">' + "".join(figs) + "</div>" + events_table(scene))
+                body.append(f"<p class='muted run'>The run: {steps} steps, stopped {html.escape(str(readings.stop_label(scene)))}.</p>")
             except Exception as error:  # a run that fails is listed on the page
                 lacking.append(f"{p.key}: the run failed ({type(error).__name__}: {error})")
-                body.append(f"<p><strong>The run failed:</strong> {html.escape(str(error))[:300]}</p>")
+                body.append(f"<p class='refused'>The run failed: {html.escape(str(error))[:300]}</p>")
             ex = EXPLAINERS / f"{p.key}.md"
             if ex.exists():
-                body.append("<details open><summary>Explainer</summary>" + markdown(explainer_with_program(p), 1) + "</details>")
+                body.append("<details open><summary>Explainer</summary>" + markdown(explainer_with_program(p), 2) + "</details>")
             else:
                 lacking.append(f"{p.key}: no explainer file")
             if p.key in walk:
-                body.append("<details><summary>The walkthrough's stage</summary>" + markdown(walk[p.key], 1) + "</details>")
+                body.append("<details><summary>The walkthrough's stage</summary>" + markdown(walk[p.key], 2) + "</details>")
             else:
                 lacking.append(f"{p.key}: no stage of docs/lab/walkthrough/tier{tier}.md loads it")
             if getattr(p, "evidence", None) is None:
                 reason = getattr(p, "no_evidence", None)
                 if reason:  # a stated reason: no measurement belongs to this preset
-                    body.append(f"<p><strong>No measurement belongs to this preset:</strong> {inline(reason)}</p>")
+                    body.append(f"<p class='muted'>No measurement belongs to this preset: {inline(reason)}</p>")
                 else:
                     lacking.append(f"{p.key}: no evidence (a measurement beside the theory's prediction)")
-            body.append("</section>")
+            body.append("</article>")
+    body.append("</section>")
     if not guides:
         lacking.append(f"no guide page for Tier {tier} (docs/lab/guide/pages/tier{tier}_*.html); the walkthrough's hardest parts have none")
     lacking.append("figures the run does not give: free-body diagrams, vectors on the path and the apparatus of each historical preset "
                    "(the library has the composites; the preset must hand the geometry to them)")
     lacking.append("the sandbox's own views (the screenshots of docs/lab/walkthrough/ are not placed)")
-    head = (f'<h1>Tier {tier}: the lab page</h1><p>{count} presets, in their families, each with its figures read from its run, '
-            "its explainer and the walkthrough's stage that loads it. Built by <code>tools/build_lab.py</code> from the runs; "
-            "a built page is output: edit the source and rebuild.</p><ul>" + "".join(toc) + "</ul>")
-    guide_html = ("<h2>Guide pages</h2><ul>" + "".join(f'<li><a href="guide/pages/{g.name}">{g.stem}</a></li>' for g in guides) + "</ul>") if guides else ""
-    tail = "<h2>What this page lacks</h2><ul>" + "".join(f"<li>{html.escape(x)}</li>" for x in lacking) + "</ul>"
-    css = "section{border-top:1px solid var(--rule);margin-top:2rem}details{margin:1rem 0}summary{cursor:pointer;font-family:var(--font-mono)}pre{overflow-x:auto;background:var(--code-bg);padding:.6rem}"
-    return page.shell(f"Tier {tier} lab page", head + "".join(body) + guide_html + tail, css), lacking
+    lede = (f"{count} presets in {len(toc)} families, each with its figures read from its run, its explainer and the walkthrough's "
+            "stage that loads it. Built by <code>tools/build_lab.py</code> from the runs; a built page is output: edit the source and rebuild.")
+    header = (f'<header class="masthead"><p class="kicker">Physics engine · Tier {tier} · the lab page</p>'
+              f'<h1>Tier {tier}: the presets</h1><p class="lede">{lede}</p>'
+              '<p class="muted" style="max-width: 62ch"><a href="guide/index.html">Every guide</a> · '
+              f'<a href="../notes/tier_notes/tier{tier}.md">the lesson</a> · <a href="walkthrough/tier{tier}.md">the walkthrough</a></p></header>')
+    nav = ('<nav class="contents" aria-label="Contents"><p>Families</p><ol>'
+           + "".join(f'<li><a href="#fam{n}"><span>{n}</span>{html.escape(name)}</a></li>' for n, (name, _) in enumerate(families, 1))
+           + ('<li><a href="#guides"><span>G</span>Guide pages</a></li>' if guides else "")
+           + '<li><a href="#lacks"><span>L</span>What this page lacks</a></li></ol></nav>')
+    guide_html = ('<section id="guides"><h2>Guide pages</h2><ul>' + "".join(f'<li><a href="guide/pages/{g.name}">{g.stem}</a></li>' for g in guides) + "</ul></section>") if guides else ""
+    tail = '<section id="lacks"><h2>What this page lacks</h2><ul>' + "".join(f"<li>{html.escape(x)}</li>" for x in lacking) + "</ul></section>"
+    style = (ROOT / "docs" / "lab" / "guide" / "style.css").read_text() + page.FIG_CSS + LAB_CSS
+    doc = (f'<!doctype html><html lang="en" data-theme="light"><head><meta charset="utf-8">'
+           '<meta name="viewport" content="width=device-width, initial-scale=1">'
+           f"<title>Tier {tier} lab page</title><style>{style}</style></head><body><div class=\"page\">{header}{nav}"
+           f"<main>{''.join(body)}{guide_html}{tail}</main></div></body></html>")
+    return doc, lacking
 
 
 def main(argv):
