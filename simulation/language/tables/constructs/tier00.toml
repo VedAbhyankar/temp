@@ -201,4 +201,4 @@ calls = [
   { method = "rest_when", args = { object_id = "body", watch = "watch" } },
 ]
 say = "{body} comes to rest from the moment {watch} fires, and the other bodies run on"
-example = "body Ball\n  x (0.0 m, 1.0 m)\n  v (1.0 m/s, 0.0 m/s)\n  a (0.0 m/s^2, -9.8 m/s^2)\n\nwatch w1: Ball.y reaches 0.0 m\n\nrest Ball from w1\n\nstop when w1"
+example = "body Ball\n  x 1.0 m\n  v -1.0 m/s\n\nwatch w1: Ball.x reaches 0.0 m\n\nrest Ball from w1"

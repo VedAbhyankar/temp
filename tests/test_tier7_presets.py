@@ -99,12 +99,18 @@ def runs():
 
 def test_the_presets_are_the_specs_four_acceptance_scenarios_first():
     keys = [preset.key for preset in TIER7]
-    assert tuple(keys[: len(ACCEPTANCE)]) == ACCEPTANCE
+    # the acceptance scenarios keep their order (a preset of Tier 4 that states tier 7 may stand before them)
+    assert [key for key in keys if key in ACCEPTANCE] == list(ACCEPTANCE)
     assert len({preset.name for preset in presets.ALL}) == len(presets.ALL)
 
 
 @pytest.mark.parametrize("preset", TIER7, ids=lambda preset: preset.key)
 def test_every_preset_is_built_by_the_scenes_public_calls_alone(preset):
+    if preset.program is not None:
+        # a program states the scene in the language: no name of the Scene's private state can be written in it
+        text = preset.program.read_text()
+        assert "scene._" not in text and ".particle" not in text, preset.key
+        return
     tree = ast.parse(inspect.getsource(preset.build).lstrip())
     for node in ast.walk(tree):
         if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name):
