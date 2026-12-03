@@ -108,7 +108,8 @@ class Recording:
 
     def display(self, base, t):
         """`base`, a snapshot of the live scene, with every body drawn as the recording has it at time `t`:
-        place, velocity and acceleration (and their ranges), no calculator place, the clock at t."""
+        place, velocity and acceleration (and their ranges), and the clock at t. The calculator's places stay the
+        base's: the views do not draw them while a recorded run plays (viz.clock)."""
         objects = []
         for body in base["objects"]:
             x, v, a, xr, vr, ar = self.state(body["id"], t)
@@ -118,7 +119,6 @@ class Recording:
                 _figure(body["v"], v, vr),
                 _figure(body["a"], a, ar),
             )
-            moved["calculator_x"] = moved["calculator_v"] = None  # the calculator is the live scene's (A5.9: none shown)
             objects.append(moved)
         return {**base, "objects": objects, "time": {**base["time"], "value": t, "radius": 0.0}}
 
