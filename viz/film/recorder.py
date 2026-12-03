@@ -257,6 +257,10 @@ def record(make_scene, film, out, log=print):
             count = round(END_SECONDS * fps)
             log(f"end card: {count} frames")
             last = film["shots"][-1]
+            extra = 0
+            while hasattr(scene.stop, "object_ids") and not scene.stopped and extra < 10:
+                scene.step()  # the step that notices the firing, which the card reads the proof of
+                extra += 1
             for k in range(count):
                 write(_card_image(size, cards.draw_end, scene, title, last, alpha=_card_alpha(k, count, fps)))
     finally:

@@ -47,6 +47,22 @@ def _scene_of(form):
     return made.scene
 
 
+def _firing_clock(scene):
+    """The clock a default film runs to: the stop watch's firing (the calculator's moment, else the middle of the
+    proven window), which lies inside the last step; the scene's clock when it stops by time or no watch."""
+    stop = scene.stop
+    if stop is not None and hasattr(stop, "object_ids"):
+        found = scene.occurrences(stop)
+        if found:
+            moment = found[-1].calculator
+            if moment is not None:
+                return float(getattr(moment, "value", moment))
+            window = found[-1].window
+            if window is not None:
+                return 0.5 * (window.lower + window.upper)
+    return scene.time.value
+
+
 def _film_of(form):
     """The recorder's film for a form: its statements, or the default film over the whole run (one run of the scene
     finds where the stop is), with each plane shot's view fitted to the whole of every path, the scene's title and
@@ -56,7 +72,7 @@ def _film_of(form):
     if form.film is None or not form.film.shots:
         scene = _scene_of(form)
         scene.run()
-        film = film_module.film_dict(form, scene.time.value)
+        film = film_module.film_dict(form, _firing_clock(scene))
         plane.fit_scene(scene, film)  # the run that found the stop holds every path
     else:
         film = film_module.film_dict(form, 0.0)
