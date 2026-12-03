@@ -190,6 +190,9 @@ class PathOverlay:
             pen_colour, width, style = view.kind_pen("position")
             view._draw_arrow(painter, zero, offset, pen_colour, width, style=style)
             view._draw_tip_label(painter, zero, offset, f"r of {row['name']}", pen_colour)
+            if hasattr(view, "_arrows"):  # kept for the pointer to name, and for the name to keep clear of
+                view._arrows.append((zero, QPointF(zero.x() + offset[0], zero.y() + offset[1]),
+                                     f"{row['name']}: position r"))  # fmt: skip
         for shown, key, kind in ((view.show_acceleration, "a", "acceleration"),
                                  (view.show_velocity, "v", "velocity")):  # fmt: skip
             if shown and row[key] is not None:  # the readings' own vectors, drawn as a body's are
