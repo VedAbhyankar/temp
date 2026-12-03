@@ -28,7 +28,7 @@ def test_a_path_is_read_at_the_scenes_clock_and_split():
     assert row["normal"]["value"] == pytest.approx(18.0, abs=1e-12)
     assert row["radius"]["value"] == pytest.approx(2.0, abs=1e-12)
     assert row["polar"]["radial"]["value"] == pytest.approx(-18.0, abs=1e-12)
-    assert len(row["trace"]) == 161 and row["refused"] is None
+    assert len(row["trace"]) >= 161 and row["refused"] is None  # 160 intervals, halved where the path turns fast
 
 
 def test_a_path_needs_a_plane_or_a_solid_scene_of_its_own_axes():

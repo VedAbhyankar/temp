@@ -255,7 +255,10 @@ class VectorArrows:
                 self._draw_components(painter, projection, tail, kind, figure, projection.scale,
                                       body["id"] == self._selected)  # fmt: skip
             symbol = SYMBOLS[kind]
-            self._draw_tip_label(painter, tail, offset, f"{symbol} of {body['name']}", colour)
+            label = f"{symbol} of {body['name']}"
+            if kind == "position":  # its length as the scene reads it: 42.4264 m for the corner of YBC 7289's square
+                label += f", |r| = {number(figure['magnitude']['value'], 6)} m"
+            self._draw_tip_label(painter, tail, offset, label, colour)
             size = figure_text(figure["magnitude"], 6)
             self._arrows.append(
                 (tail, tip, f"{body['name']}: {HOVER_NAMES[kind]} {figure_text(figure, 6)}; "
@@ -340,9 +343,11 @@ class VectorArrows:
                     self._draw_tip_label(painter, point, offset, name, KINDS[kind][0])
 
     def _draw_tip_label(self, painter, start, offset, text, colour):
-        """`text` just beyond the tip of the arrow from `start` along `offset`, in ink
-        on a translucent patch of the paper (the arrow beside it carries the colour),
-        moved down past any label or name already drawn where it would go."""
+        """`text` beside the tip of the arrow from `start` along `offset`, to its right (above a
+        level arrow), in ink on a translucent patch of the paper (the arrow beside it carries the
+        colour), moved down past any label or name already drawn where it would go. Beside the
+        tip, no arrow drawn from the same point along the same line (the velocity, the net force)
+        runs through it."""
         dx, dy = offset
         length = math.hypot(dx, dy)
         if length < 2.0 or not math.isfinite(length):
@@ -351,8 +356,11 @@ class VectorArrows:
         wide = metrics.horizontalAdvance(text) + 2 * CHIP_PAD[0]
         high = metrics.height() + 2 * CHIP_PAD[1]
         ux, uy = dx / length, dy / length
-        x = start.x() + dx + 7 * ux - wide * (0.5 - 0.5 * max(-1.0, min(1.0, 2.0 * ux)))
-        y = start.y() + dy + 7 * uy - high * (0.5 - 0.5 * max(-1.0, min(1.0, 2.0 * uy)))
+        px, py = -uy, ux  # the side of the tip: to the right, or above a level arrow
+        if px < -1e-9 or (abs(px) <= 1e-9 and py > 0.0):
+            px, py = -px, -py
+        x = start.x() + dx + 9 * px - wide * (0.5 - 0.5 * px)
+        y = start.y() + dy + 9 * py - high * (0.5 - 0.5 * py)
         device = painter.device()  # inside the view, clear of the y numbers at its left edge
         x = max(LEFT_BAND + 4.0, min(x, device.width() - wide - 2.0))
         y = max(2.0, min(y, device.height() - high - 22.0))

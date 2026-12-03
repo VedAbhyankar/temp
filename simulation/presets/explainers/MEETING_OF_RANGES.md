@@ -32,4 +32,4 @@ The speeds hold steady, each at one unknown value inside its range (A0.13); a ru
 
 ### Sources
 
-Zeno's race as Aristotle's *Physics* VI.9 reports it, the calculator's arithmetic is the project's; the ranges are labelled assumptions with the speedometer's and the tape's least counts.
+Zeno's race as Aristotle's *Physics* VI.9 reports it. The calculator's arithmetic is the project's, and the ranges are labelled assumptions, the least counts of a speedometer and a tape.

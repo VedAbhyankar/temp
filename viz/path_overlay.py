@@ -186,7 +186,8 @@ class PathOverlay:
                             Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))  # fmt: skip
         painter.drawPolyline(trace)
         at = view._point(projection, values(row["r"]))
-        if getattr(view, "show_position", False):  # r from the origin, at the view's own scale, as a body's is
+        if getattr(view, "show_position", False) and count <= CROWD:  # r from the origin, as a body's is; a crowd
+            # of riders (the sides of a square) keeps its names and leaves r to the bodies
             place = values(row["r"])
             zero = view._point(projection, tuple(0.0 for _ in place))
             dx, dy = projection.offset(*place)
@@ -274,17 +275,27 @@ class PathOverlay:
         painter.setPen(QPen(theme.colour(theme.INK_3, 160), 1.0, Qt.PenStyle.DashLine))  # faint: N lies along it
         painter.drawLine(body, centre)
         span = math.hypot(centre.x() - body.x(), centre.y() - body.y())
-        # past the normal part's arrow and its chip, which run from the body toward the centre, and at least halfway
-        along = max(0.5, min(0.75, (LONGEST + 90.0) / span)) if span > 0.0 else 0.5
-        middle = QPointF(body.x() + along * (centre.x() - body.x()), body.y() + along * (centre.y() - body.y()))
         radius = row["radius"]["value"]
         factor, prefix = si_prefix(radius)  # 384.4 Mm: the prefix the axes use for a length of that size
         text = f"ρ = {number(radius / factor, 4)} {prefix}m"
         metrics, device = painter.fontMetrics(), painter.device()
-        # under the line's middle, kept inside the view and clear of the axes' numbers
-        x = max(LEFT_BAND + 4.0, min(middle.x() + 4.0, device.width() - metrics.horizontalAdvance(text) - 4.0))
-        y = max(metrics.ascent() + 4.0, min(middle.y() + metrics.ascent() + 4.0, device.height() - BOTTOM_BAND - 6.0))
-        cased_text(painter, QPointF(x, y), text, ink)
+        wide, high = metrics.horizontalAdvance(text), metrics.height()
+        taken = getattr(view, "_names", None)
+        # beside the radius line, past the normal part's arrow where it can be, under the line or over it: the first
+        # place clear of the chips and names already drawn, inside the view and clear of the axes' numbers
+        first = max(0.5, min(0.75, (LONGEST + 90.0) / span)) if span > 0.0 else 0.5
+        places = []
+        for along in (first, 0.85, 0.5, 0.35):
+            on = QPointF(body.x() + along * (centre.x() - body.x()), body.y() + along * (centre.y() - body.y()))
+            for drop in (metrics.ascent() + 4.0, -metrics.descent() - 4.0):
+                x = max(LEFT_BAND + 4.0, min(on.x() + 4.0, device.width() - wide - 4.0))
+                y = max(metrics.ascent() + 4.0, min(on.y() + drop, device.height() - BOTTOM_BAND - 6.0))
+                places.append(QRectF(x, y - metrics.ascent(), wide, high))
+        clear = [p for p in places if not any(p.adjusted(-2, -1, 2, 1).intersects(t) for t in (taken or ()))]
+        place = (clear or places)[0]
+        if taken is not None:
+            taken.append(place)
+        cased_text(painter, QPointF(place.left(), place.top() + metrics.ascent()), text, ink)
 
 
 def install(window):
