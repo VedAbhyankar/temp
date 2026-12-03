@@ -14,7 +14,7 @@ The Dart leaves the origin at (20, 10) m/s; the Monkey hangs at (20, 10) m and l
 
 At t = 0 s, the dart leaves the origin aimed at the monkey.
 
-At t = 0.5 s, the dart is at (10, 3.77) m and the monkey at (20, 8.77) m: each has fallen 1.23 m, and the dart is still on its line of sight to the monkey.
+At t = 0.5 s, the dart is at (10, 3.77) m and the monkey at (20, 8.77) m: each has fallen 1.23 m, and the dart is still on its line of sight to the monkey. The gap from the dart to the monkey, (10, 5) m, 11.18 m long, lies along the line of aim, and the monkey's velocity relative to the dart, (−20, −10) m/s, 22.36 m/s, points straight back along it: the gap shrinks without turning.
 
 At t = 1 s, the dart reaches the monkey at 5.09 m up, and the run stops.
 

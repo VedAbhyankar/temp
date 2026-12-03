@@ -16,7 +16,7 @@ At t = 14.27 s, the 1 km shot lands 1000 m out. The 10 km shot is 2.16 km up, th
 
 At t = 45.13 s, the 10 km shot lands 10 km out. The 100 km shot is still climbing, 21.6 km up.
 
-At t = 142.71 s, the 100 km shot lands 100 km out, falling at 991 m/s. It rose to 25 km, above three quarters of the atmosphere.
+At t = 142.71 s, the 100 km shot lands 100 km out, falling at 991 m/s. It rose to 25 km, a quarter of its range, where the air's pressure is about 2.5 kPa: above some 97 % of the atmosphere.
 
 ### What it shows
 
@@ -24,7 +24,7 @@ The model error of the uniform field grows in proportion to the distance: one pa
 
 ### Try
 
-Ask at what range the turning reaches 10 % of g: g d/R⊕ = 0.1 g gives d = 637 km. Launch the 100 km shot at 30° with the speed for 100 km: the turning error over the same ground stays 0.15 m/s².
+Ask at what range the turning reaches 10 % of g: g d/R⊕ = 0.1 g gives d = 637 km. Launch the 100 km shot's speed at 30°: it lands v² sin 60°/g = 86.6 km out, and the turning error, which goes with the ground covered, falls from 0.15 to 0.13 m/s².
 
 ### Where the model stops
 

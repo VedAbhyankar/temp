@@ -16,15 +16,15 @@ At t = 0 s, both leave the origin, the turned kick moving 7.07 m/s across.
 
 At t = 2.88 s, both are a hair above the ground at the same height: the straight kick at (40.73, 0, 0) m, the turned one at (35.27, 0, 20.36) m.
 
-At t = 2.8815 s, both land in the same step, and the run stops.
+At t = 2.8815 s, both land in the same step, the straight kick at 40.75 m and the turned one at (35.29, 0, 20.38) m, and the run stops; the exact landing, 2v sin 45°/g = 2.880 s, lies in the watch's bracket, 2.880 to 2.883 s.
 
 ### What it shows
 
-A third axis is one more independent motion. The vertical motion is the same in both kicks; turning the kick turns its horizontal motion and leaves its length: |(35.28, 0, 20.37)| = 40.73 m.
+A third axis is one more independent motion. The vertical motion is the same in both kicks; turning the kick turns its horizontal motion and leaves its length: |(35.29, 0, 20.38)| m = 40.75 m, the straight kick's range.
 
 ### Try
 
-Turn the kick 90°: it lands at (0, 0, 40.73) m, at the same 2.880 s.
+Turn the kick 90°: it lands at (0, 0, 40.75) m, in the same step, 2.8815 s.
 
 ### Where the model stops
 

@@ -14,7 +14,7 @@ The fall: a body falling from rest at 18 m/s² through h = 1 m, half the radius 
 
 ### In the scene
 
-Eleven prescribed circles about the origin, the three sweeps and the Ball of Theorem V (2 m at 3 rad/s), and the Faller at (5, 0) m with (0, −18) m/s². Watches mark the Faller at 6 m/s and 1 m down; the run stops at the second. The step is 1 ms.
+Eleven prescribed circles about one centre, (0, 4) m, the largest standing on the ground, the three sweeps and the Ball of Theorem V (2 m at 3 rad/s), and the Faller at (5.5, 5) m, level with the Ball's circle's top, with (0, −18) m/s². Watches mark the Faller at 6 m/s and 1 m down; the run stops at the second. The step is 1 ms.
 
 ### Look
 
@@ -28,7 +28,7 @@ Huygens's three theorems are v²/r read along three sweeps, since speed, radius 
 
 ### Try
 
-Set the Ball to 6 rad/s: 12 m/s and 72 m/s². The Faller then needs a fall of 4 m, half its radius times four, to reach 12 m/s.
+Set the Ball to 6 rad/s: 12 m/s and 72 m/s². With its pull left at 18 m/s², the Faller must fall 4 m to reach 12 m/s; give it the Ball's 72 m/s² and the fall is again 1 m, half the radius.
 
 ### Where the model stops
 

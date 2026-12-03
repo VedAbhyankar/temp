@@ -11,7 +11,7 @@ to its angle. A body outside the view is a small marker at the edge pointing to 
 import math
 
 from PySide6.QtCore import QLineF, QPointF, QRectF, Qt
-from PySide6.QtGui import QBrush, QColor, QPainterPath, QPen, QPolygonF, QRadialGradient
+from PySide6.QtGui import QBrush, QColor, QPainterPath, QPainterPathStroker, QPen, QPolygonF, QRadialGradient
 
 from viz import theme
 
@@ -88,19 +88,29 @@ def chip(painter, place, text, ink=None, edge=None):
     )
 
 
+_STROKES = {}  # id(polyline): (polyline, its thin outline), kept while the polyline is the one drawn
+
+
+def _stroke(line):
+    """The polyline's outline one pixel wide, as an area Qt tests a rectangle against in one call: the trace of a
+    path is a polygon of thousands of points, and testing its segments one by one in Python took 0.8 s a frame
+    for eleven named paths (HUYGENS_THEOREMS_ON_CIRCLES)."""
+    kept = _STROKES.get(id(line))
+    if kept is None or kept[0] is not line:
+        if len(_STROKES) >= 64:
+            _STROKES.pop(next(iter(_STROKES)))
+        path = QPainterPath()
+        path.addPolygon(line)
+        stroker = QPainterPathStroker()
+        stroker.setWidth(1.0)
+        kept = _STROKES[id(line)] = (line, stroker.createStroke(path))
+    return kept[1]
+
+
 def _crosses(rect, polylines):
     """Whether any segment of the screen polylines touches the rectangle."""
-    edges = [QLineF(rect.topLeft(), rect.topRight()), QLineF(rect.topRight(), rect.bottomRight()),
-             QLineF(rect.bottomRight(), rect.bottomLeft()), QLineF(rect.bottomLeft(), rect.topLeft())]  # fmt: skip
-    for line in polylines:
-        for k in range(line.count() - 1):
-            a, b = line.at(k), line.at(k + 1)
-            if rect.contains(a) or rect.contains(b):
-                return True
-            segment = QLineF(a, b)
-            if any(segment.intersects(edge)[0] == QLineF.IntersectionType.BoundedIntersection for edge in edges):
-                return True
-    return False
+    return any(line.count() > 1 and line.boundingRect().intersects(rect) and _stroke(line).intersects(rect)
+               for line in polylines)
 
 
 class BodyDrawing:
