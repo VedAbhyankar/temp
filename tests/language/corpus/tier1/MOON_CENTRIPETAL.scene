@@ -3,6 +3,7 @@ scene "The Moon's centripetal acceleration"
   description "384 400 km from the Earth, once round in 27.3217 days: 1.0232 km/s and 2.7233 mm/s² toward the Earth."
   follow "Moon"
   view plane
+  show velocity, acceleration
   strobe 86400 s
 axes 2
 tier 1
