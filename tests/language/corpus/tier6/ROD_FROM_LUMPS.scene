@@ -9,17 +9,42 @@ tier 6
 axes 2
 step 0.001 s
 
-# not yet: add_rigid_body(name='Rod of 2 lumps', x=(0.0 m, 4.0 m), v=(0.0 m/s, 0.0 m/s), mass=1.0 kg, shape=LumpedRod(length=1 m, count=2))
-# not yet: add_rigid_body(name='Rod of 4 lumps', x=(0.0 m, 3.3 m), v=(0.0 m/s, 0.0 m/s), mass=1.0 kg, shape=LumpedRod(length=1 m, count=4))
-# not yet: add_rigid_body(name='Rod of 8 lumps', x=(0.0 m, 2.6 m), v=(0.0 m/s, 0.0 m/s), mass=1.0 kg, shape=LumpedRod(length=1 m, count=8))
-# not yet: add_rigid_body(name='Rod of 16 lumps', x=(0.0 m, 1.9 m), v=(0.0 m/s, 0.0 m/s), mass=1.0 kg, shape=LumpedRod(length=1 m, count=16))
-# not yet: add_rigid_body(name='Rod of 32 lumps', x=(0.0 m, 1.2 m), v=(0.0 m/s, 0.0 m/s), mass=1.0 kg, shape=LumpedRod(length=1 m, count=32))
-# not yet: add_rigid_body(name='Rod of 64 lumps', x=(0.0 m, 0.5 m), v=(0.0 m/s, 0.0 m/s), mass=1.0 kg, shape=LumpedRod(length=1 m, count=64))
+body "Rod of 2 lumps"
+  shape lumped_rod 1.0 m with 2
+  x (0.0 m, 4.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 1.0 kg
+body "Rod of 4 lumps"
+  shape lumped_rod 1.0 m with 4
+  x (0.0 m, 3.3 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 1.0 kg
+body "Rod of 8 lumps"
+  shape lumped_rod 1.0 m with 8
+  x (0.0 m, 2.6 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 1.0 kg
+body "Rod of 16 lumps"
+  shape lumped_rod 1.0 m with 16
+  x (0.0 m, 1.9 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 1.0 kg
+body "Rod of 32 lumps"
+  shape lumped_rod 1.0 m with 32
+  x (0.0 m, 1.2 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 1.0 kg
+body "Rod of 64 lumps"
+  shape lumped_rod 1.0 m with 64
+  x (0.0 m, 0.5 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 1.0 kg
+
 torque twist on "Rod of 2 lumps" = 1.0 N m
-torque twist_2 on "Rod of 4 lumps" = 1.0 N m
-torque twist_3 on "Rod of 8 lumps" = 1.0 N m
-torque twist_4 on "Rod of 16 lumps" = 1.0 N m
-torque twist_5 on "Rod of 32 lumps" = 1.0 N m
-torque twist_6 on "Rod of 64 lumps" = 1.0 N m
+torque twist on "Rod of 4 lumps" = 1.0 N m
+torque twist on "Rod of 8 lumps" = 1.0 N m
+torque twist on "Rod of 16 lumps" = 1.0 N m
+torque twist on "Rod of 32 lumps" = 1.0 N m
+torque twist on "Rod of 64 lumps" = 1.0 N m
 
 stop at 0.5 s

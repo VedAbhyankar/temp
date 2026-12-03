@@ -405,3 +405,39 @@ Items 1, 2 and 4 of "Content defects of the first milestone" are built; each is 
 - A view's scale (item 4): the header's `scale y K` (`Preset.y_scale`) draws the plane view's y axis K times taller than x. The
   numbers stay in metres: the y axis is read on its own step and says "drawn 50 times taller than x"; the scene is not touched.
   GALILEOS_CANNON_ON_THE_TOWER says `scale y 50` and the sandbox draws its four parabolas from the 50 m tower down to the ground.
+
+## Tier 5
+
+Tier 5 has 60 presets (64 built before the cutover, six of them now stated on Tier 9, THE_EARTH_RECOILS and DIRECTIONAL_INERTIA joined), all built
+from `worlds/tierT/KEY.scene` with no build function, and `CUT_OVER = ("0", "1", "2", "3", "4", "5")`. `tools/language_parity.py --tier 5`
+ran on the Python presets of the commit before the deletions against the programs as they stand, one process each (the runs take 1 s to
+43 minutes under load): 47 equal, 9 equal (order) (the lowering's order stands), 4 equal run with calls that differ
+(NEWTONS_SUN_TO_MOON, TIDES_IN_AN_INVERSE_CUBE_UNIVERSE and TIDES_WITH_THE_MOON_AT_HALF_THE_DISTANCE: the preset's helper sets a
+stop that the preset's own replaces, and the program keeps the last; LAUNCH_SITE_SPEED: the preset reads `ground_place` for the
+body's x, the program states it), and four with a cause each:
+
+- BALLS_PULL_AS_THEY_FALL, "readings differ (order)": the preset makes gravitation before the planet, the printer places `planet`
+  before `gravitation`, so the snapshot's fields are in the other order; that path is the only difference found.
+- TIDAL_FIELD_ROUND_THE_EARTH, "readings differ": the four drops are `polar(6371008.8 m, K deg)` (the Python preset's `2 pi K / 4`); the
+  ranges of the enclosures of the angle differ in the seventh digit of a range of 1e-26 m.
+- NEWTONS_CANNON and UNIFORM_FIELD_FROM_NEWTON, "harness fails": the Python preset itself raises at the run to its stop (A5.47: the
+  ball's separation from the Earth may fall below the Earth's radius as it lands), so the run cannot be compared; the program raises
+  the same error. The defect is the preset's and stands.
+
+The fields of each preset (name, description, focus, view, strobe, steps, shows, no_evidence, stacked, saved, evidence, explainer) are
+equal before and after, except the tier of the seven that state a higher one (CAPTURE_BY_DRAG and the five PHASE_PATCH presets state `tier 9`,
+the springs' and the drag's tier; THE_EARTH_RECOILS states 5), after two defects were found and fixed: a description with a quotation
+mark kept its backslash (`Preset.from_program` now reads a string's escapes), and the saved runs of EUCLIDEAN_ORBIT, the two taxicab
+orbits and THREE_BODY_CAPTURE were lost (`saved "orbit"` and `saved "capture"`, found in `saved_runs.SAVED_RUNS`).
+
+What the language gained: the field word `gravitation` for `switch` and `unregister`; the planet's block lines `centred on`, `turning on`
+and `oblateness 2`; a spring's `cubic`; `phase_patch BODY` with its block (A5.44); the spring to a fixed point reads `spring N between
+B and anchor to P` (the old `anchor at` was read as a name with a moment, and the form stands first so that `second` does not take it);
+a plane view of four axes; a pair restitution's `with` and a speed law (`restitution law` with its five lines, A7.23); a bend's range
+(`bend A7.6 0.0 to 2.0`, a pair of ends the run passes as a tuple); the torque's name per body; the shapes `ball` and `lumped_rod`; and
+`body_in_space` with `semi_axes`, `tilt_axis` and `tilt`, `watch`, up to two orbiters and its moments as a tuple (the lowering takes
+`builds`, a list of further arguments made by builders). Each was run on a program of its own before it was used.
+
+Evidence kept as Python functions, found by the key (`evidence_kept.KEPT_BY_NAME`): 28 of Tier 5 (the Kepler, moon-test and Cavendish
+rows, Kater's pendulum, the predictions, Neptune's, the Principia's, the tides', the oblate presets', GROWING_G and NEGATIVE_MASS_RUNAWAY).
+The other 36 have no evidence and no reason for lacking it (`LACKING`).
