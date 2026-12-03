@@ -31,9 +31,9 @@ K9_WORDS = ("static", "friction", "solver")
 PHASES = {"static": 3, "friction": 4, "solver": 2, "collisions": 2}
 TIERS = {"static": "7", "friction": "8", "solver": "7", "collisions": "4"}
 ASSUMPTIONS = {"static": "A7.1", "friction": "A8.3", "solver": "A7.5", "collisions": "A4.8"}
-PENDING_SLOTS = {"static": {"shape"}}  # K8 adds the slot shape; add_static_body names it until then
-STATIC_LINES_IN_CORPUS = 14  # the static lines of the Tier 7 programs, counted by the last test of this file
-COLLISION_LINES_IN_CORPUS = 19  # the collisions lines of the Tier 7 programs, all of `collisions contact`
+PENDING_SLOTS = {}  # the static body's shape is a property row of its own (owner static), built by the template
+STATIC_LINES_IN_CORPUS = 15  # the static lines of the Tier 7 programs, counted by the last test of this file
+COLLISION_LINES_IN_CORPUS = 20  #the collisions lines of the Tier 7 programs, all of `collisions contact`
 WORDS = {  # the collisions words with their tiers: the one row is Tier 4's (K6), its word contact Tier 7's (A7.1)
     "elastic": ("4", "A4.6"), "stick": ("4", "A4.7"), "contact": ("7", "A7.1"), "none": ("4", "A4.4"),
 }
@@ -93,7 +93,7 @@ def test_the_static_row_has_the_slots_of_add_static_body(table):
     assert row.slots["name"]["type"] == "text" and row.slots["name"]["required"] is True
     assert row.slots["x"]["type"] == "vector m" and row.slots["x"]["required"] is True
     assert row.slots["angle"]["type"] == "quantity angle" and row.slots["angle"]["default"] == "zero"
-    assert row.block == ()
+    assert row.block == ("shape",)
 
 
 def test_the_friction_row_states_tier_8_because_the_engine_takes_tier_8s_solver(table):
@@ -138,8 +138,7 @@ def test_each_example_matches_its_form_through_the_matcher(table):
     static = table.top["static"]
     [construct] = _program(static.example)
     assert _block_words(construct) == ("shape", "x")
-    assert signatures.check(_without(construct, set(static.slots) | PENDING_SLOTS["static"]), table,
-                            "example.scene") == []
+    assert signatures.check(_without(construct, set(static.slots)), table, "example.scene") == []
 
     friction = table.top["friction"]
     [construct] = _program(friction.example)
@@ -166,10 +165,10 @@ def test_a_friction_repose_is_refused_as_a_property_the_row_has_not(table):
     assert "repose" in errors[0].message
 
 
-def test_a_static_body_with_a_shape_gives_E222_until_K8(table):
-    [construct] = _program("static Floor\n  shape box 4.0 m by 1.0 m")
-    errors = signatures.check(construct, table, "example.scene")
-    assert [error.code for error in errors] == ["E222"]
+def test_a_static_body_takes_a_disc_or_a_box_for_its_shape(table):
+    for line in ("shape box 4.0 m by 1.0 m", "shape disc 0.5 m"):
+        [construct] = _program(f"static Floor\n  {line}")
+        assert signatures.check(_without(construct, {"x", "angle"}), table, "example.scene") == [], line
 
 
 # ---- the calls ---------------------------------------------------------------------------------------------------
@@ -184,13 +183,14 @@ def test_each_call_names_a_scene_method_with_the_parameters_it_takes(table, word
     scene_method = getattr(Scene, method)
     parameters = dict(inspect.signature(scene_method).parameters)
     parameters.pop("self")
-    named = set(row.slots) | PENDING_SLOTS.get(word, set())
+    named = set(row.slots) | PENDING_SLOTS.get(word, set()) | set(row.block)  # a block property is a name a condition reads
     for call in row.calls:
         args = call.get("args", {})
         assert set(args) <= set(parameters), sorted(set(args) - set(parameters))
         required = {name for name, p in parameters.items()
                     if p.default is inspect.Parameter.empty and p.kind in (p.POSITIONAL_OR_KEYWORD, p.KEYWORD_ONLY)}
-        assert required <= set(args), sorted(required - set(args))
+        built = {call["build_param"]} if "build" in call else set()  # a shape the template builds is the argument
+        assert required <= set(args) | built, sorted(required - set(args) - built)
         for value in args.values():
             assert value == "none" or value in named, value
         for condition in ("when", "unless"):
@@ -235,13 +235,11 @@ def test_friction_between_two_bodies_lowers_to_set_friction_with_references_and_
     assert args["static"].dimension == (0, 0, 0, 0, 0)
 
 
-def test_a_static_body_waits_on_its_shape_and_lowers_nothing_before_K8():
-    """The shape is no slot until K8, so the checker reads it as E222 (as a body's shape), and the lowering refuses."""
+def test_a_static_body_lowers_to_add_static_body_with_its_shape_built():
     text = ("language 1\nscene \"w\"\naxes 2\ntier 7\nstep 0.001 s\n"
             "static Floor\n  shape box 4.0 m by 1.0 m\n  x (0.0, -0.5) m\nstop at 0.1 s\n")
-    with pytest.raises(lower.LowerError) as found:
-        _lowered(text)
-    assert [error.code for error in found.value.errors] == ["E222"]
+    [call] = [c for c in _lowered(text).calls if c.method == "add_static_body"]
+    assert call.args["shape"].value.builder == "physics.rotation.shapes.Box"
 
 
 def test_a_static_body_is_registered_as_a_body_for_references():
@@ -298,11 +296,10 @@ def test_every_collisions_line_of_the_tier7_programs_matches_its_row(table):
         assert signatures.check(construct, table, name) == [], name
 
 
-def test_every_static_line_of_the_tier7_programs_matches_its_row_with_its_shape_pending(table):
+def test_every_static_line_of_the_tier7_programs_matches_its_row(table):
     found = list(_corpus_constructs("static"))
     assert len(found) == STATIC_LINES_IN_CORPUS, len(found)
     for name, construct in found:
-        assert set(_block_words(construct)) - set(table.top["static"].slots) <= PENDING_SLOTS["static"], name
-        checkable = _without(construct, set(table.top["static"].slots) | PENDING_SLOTS["static"])
+        checkable = _without(construct, set(table.top["static"].slots))
         assert signatures.check(checkable, table, name) == [], name
 

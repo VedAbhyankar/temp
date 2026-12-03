@@ -16,7 +16,7 @@ still have a build function, each waiting on a mechanism of the compiler (docs/l
 
 from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
 from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.units_dynamics import KILOGRAM, NEWTON  # NEWTON: names the explainers' code takes
 from physics.rotation import shapes
 from mathematics.units_rotation import NEWTON_METRE
 from simulation.presets.preset import Preset

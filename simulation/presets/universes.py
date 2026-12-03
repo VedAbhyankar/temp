@@ -15,7 +15,7 @@ from mathematics.quantity import (
     decimal,
 )
 from mathematics.vector import Vector, Vector2
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.units_dynamics import KILOGRAM, NEWTON  # NEWTON: names the explainers' code takes
 from physics.gravitation.fields import PER_SECOND
 from physics.rotation import shapes
 from mathematics.units_oscillation import LIGHT, STIFFNESS
