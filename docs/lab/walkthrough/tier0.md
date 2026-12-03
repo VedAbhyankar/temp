@@ -4,11 +4,11 @@ Tier 0 adds the first thing the engine can do: move bodies along one straight li
 
 ## Terms
 
-*The sandbox* is the window `python3 -m viz` opens; *the lessons window* is `python3 -m viz.lessons`. *A preset* is a ready-made scene, and *its explainer* is the page that explains it, shown in the sandbox's Explainer panel. *The simulation* is the scene stepped forward, step by step, by an integrator; at Tier 0 the integrator is forward Euler. *A step* is one advance of the clock and *dt* its length. *The calculator* is the closed-form answer the scene works out beside the simulation for each body, from x = x₀ + v₀t + ½at² and v = v₀ + at; after every step each body's simulated state is checked against it. *A range* is the interval a number carries, value ± radius, holding every value its inputs allow, rounding included; two ranges *agree* when they overlap. *The declared error* is what an integrator leaves out of a step, added to the ranges so that they still hold the true motion. *A watch* is a question the scene asks as it runs: when does a body reach a place or a velocity, when do two bodies meet. *An event* is a watch's answer, noticed in a step, and *its window* is the stretch of time it surely lies in; an event is *validated* when its window holds the calculator's moment for it. Every Tier 0 body is *a body without a mass*: its acceleration is given directly.
+*The sandbox* is the window `python3 -m viz` opens; *the lessons window* is `python3 -m viz.lessons`. *A preset* is a ready-made scene, and *its explainer* is the page that explains it, shown in the sandbox's Guide panel. *The simulation* is the scene stepped forward, step by step, by an integrator; at Tier 0 the integrator is forward Euler. *A step* is one advance of the clock and *dt* its length. *The calculator* is the closed-form answer the scene works out beside the simulation for each body, from x = x₀ + v₀t + ½at² and v = v₀ + at; after every step each body's simulated state is checked against it. *A range* is the interval a number carries, value ± radius, holding every value its inputs allow, rounding included; two ranges *agree* when they overlap. *The declared error* is what an integrator leaves out of a step, added to the ranges so that they still hold the true motion. *A watch* is a question the scene asks as it runs: when does a body reach a place or a velocity, when do two bodies meet. *An event* is a watch's answer, noticed in a step, and *its window* is the stretch of time it surely lies in; an event is *validated* when its window holds the calculator's moment for it. Every Tier 0 body is *a body without a mass*: its acceleration is given directly.
 
 ## Reading the numbers
 
-Text in `code` is copied from the sandbox, exactly as it prints it; every such figure below was read from a run of the preset at the moment named. Numbers outside code are worked by hand. The sandbox writes a value and its range's radius separately, `15.1049 ± 0.0049 m`: the Readings table gives the value to 9 significant digits and the radius to 2, the Inspector's fields give 10 digits, the Events table gives the moment noticed and the window to 7 digits and the calculator's moment to 9. A decimal that binary arithmetic cannot hold exactly carries the gap as its range from the start: 9.8 has no exact binary64 value, so the sandbox writes the given acceleration as `-9.8 ± 8.9e-16 m/s^2`, and the step 0.001 s as `0.001 ± 1.1e-19 s`. Twenty is exact, and is written `20 m`.
+Text in `code` is copied from the sandbox or from a run of the preset's program, exactly as it prints it, at the moment named. Numbers outside code are worked by hand. The sandbox writes a value and its range's radius, `15.0948 ± 0.0049 m`; a program's run (`python tools/world.py ask worlds/tier0/KEY.scene EXPR`) writes the value and the two ends of its range, `15.094827978889056 m (15.089917781596733 to 15.099738176181379)`, each end rounded outward to the nearest binary64 number. The sandbox's own numbers are in the Readings and Events panels, which open from Panels in the top bar as tabs under the view, and in the Guide beside the view, whose moments are read from the preset's run. A decimal that binary arithmetic cannot hold exactly carries the gap as its range from the start: 9.8 has no exact binary64 value, so a given acceleration of 9.8 m/s² is written `-9.8 ± 8.9e-16 m/s^2`. Twenty is exact, and is written `20 m`. The presets that stand on the Earth take its surface pull from its G M and radius, 9.82022 m/s², with a radius of 6 × 10⁻⁸ m/s².
 
 ## The path
 
@@ -39,49 +39,43 @@ Text in `code` is copied from the sandbox, exactly as it prints it; every such f
 
 ### Load it
 
-Start the sandbox with `python3 -m viz`. The Presets panel, on the right, lists every preset by tier: highlight Tier 0: Ball dropped from 20 m and its one-line description appears beneath the list while its explainer fills the Explainer panel. Press Load (replaces the current scene), or double-click the name, or start the sandbox on it directly with `python3 -m viz --preset BALL_DROP`. The status bar says `Loaded Ball dropped from 20 m.` and the window's title becomes `Physics engine sandbox: Tier 0, scalar kinematics: Ball dropped from 20 m`.
+Start the sandbox with `python3 -m viz --preset BALL_DROP`, or press Presets at the left of the top bar and choose Tier 0, Ball dropped from 20 m. The top bar names the scene, `Ball dropped from 20 m`, with the line `Tier 0, scalar kinematics · The spec's first scenario: a ball let go from rest lands 2.02 s later at 19.8 m/s.`, and the status bar says `Loaded Ball dropped from 20 m.`
 
 ### What is on screen
 
-The track is the line the ball moves along, drawn upright for this preset (View > Track upright), titled `x (m), up is +x`. The ball is a disc at 20 m with its label beside it, `Ball  x = 20 m  v = 0 m/s`; a dotted ring around it is the calculator's position for it, and a dashed level line at 0 m carries the watch's label, `Ball reaches x = 0 m`. The time bar along the top holds Reset, Step, Play, Run to stop, the playing speed (`1×`), the step (`0.001` s), the stop (`when Ball reaches x = 0 m`) and the clock, `t = 0 s`. The Readings panel, below the graphs, heads its table `t = 0 s    step = 0.001 ± 1.1e-19 s    stop: when Ball reaches x = 0 m`, and gives one row per body:
+The view is the plane of the scene, `2D` chosen at the right of the top bar, with the height on the axis `y (m)` and the ground at y = 0, shaded and labelled `ground, y = 0: nothing stops a body here`. The ball is a disc at 20 m labelled `Ball · 1 kg`; under it hang two arrows, its velocity and its weight, whose scales the legend at the top right gives (`10 m/s: velocity`, `10 N: its weight m g, a field's force`). A dashed line at the ground carries the watch's label, `Ball reaches y = 0 m`. The run bar along the bottom holds Reset, Play, Step, the clock `t = 0 s`, the speed `1×`, the step `0.001 s` and Stop. Beside the view the Guide shows the preset's explainer, its moments marked as the clock passes them, and below it the program `worlds/tier0/BALL_DROP.scene` the scene is built from. The Readings, Events and Graphs panels open from Panels in the top bar, as tabs under the view.
 
-| Body | x | v | a | calculator x | calculator v | agrees |
-|---|---|---|---|---|---|---|
-| Ball | `20 m` | `0 m/s` | `-9.8 ± 8.9e-16 m/s^2` | `20 m` | `0 m/s` | `yes` |
+The ball has a mass of 1 kg and the scene stands on the Earth (`planet earth`), so its acceleration is the planet's pull, G M / r² toward the Earth's centre, which weakens with height by 2h/R, 6 parts in a million over the 20 m. At the surface the pull is g_R = G M / R² = 9.82022 m/s².
 
 ### One step
 
-Press Step (or the Right arrow key). Forward Euler moves the position at the velocity the step began with, then moves the velocity:
+Press Step. Forward Euler moves the position at the velocity the step began with, then moves the velocity:
 
-x ← x + v·dt = 20 + 0 × 0.001 = 20 m,  v ← v + a·dt = 0 − 9.8 × 0.001 = −0.0098 m/s.
+y ← y + v·dt = 20 + 0 × 0.001 = 20 m,  v ← v + a·dt = 0 − 9.82016 × 0.001 = −0.00982016 m/s,
 
-The true motion over that millisecond is x = 20 − ½ × 9.8 × 0.001² = 19.9999951 m. Euler moved the ball at the speed it had at the start of the step, zero, so it missed the true fall by exactly ½·|a|·dt² = 4.9 × 10⁻⁶ m, and it adds that much to the position's range: the declared error (A0.16). The Readings now show x `20 ± 4.9e-6 m` and v `-0.0098 ± 2.5e-18 m/s`, beside the calculator's `19.9999951 ± 4.2e-16 m` and `-0.0098 ± 2.5e-18 m/s`, and `agrees` still reads `yes`: the simulated range reaches down to 19.9999951 m, the calculator's value, and no further. That check runs after every step (A0.29); a step whose ranges stopped overlapping the calculator's would stop the run with `Validation failed:` in the status bar.
+where 9.82016 m/s² is the pull at 20 m, 9.82022 × (1 − 2 × 20 / 6 371 009). The true ball has fallen ½ × 9.82016 × 0.001² = 4.9 × 10⁻⁶ m in that millisecond. Euler moved it at the speed it had at the start of the step, zero, so it missed the true fall by ½·|a|·dt² = 4.9 × 10⁻⁶ m, and it adds that much to the height's range: the declared error (A0.16). The program, asked for the height at 0.001 s, answers `20.0 m (19.999995089919061 to 20.000004910080939)`: the range reaches down by 4.91 × 10⁻⁶ m, to the true height, and no further. That check, the simulated range against the calculator's, runs after every step (A0.29); a step whose ranges stopped overlapping would stop the run with `Validation failed:` in the status bar.
 
 ### Play to t = 1
 
-Press Play (or Space). At `1×` the clock runs at the speed of real time; the speed list offers `0.1×`, `0.25×`, `0.5×`, `1×`, `2×`, `5×`, `10×`, `100×` and `as fast as it can`. Pause near 1 s, or press Step until the clock reads `t = 1 s`. The Explainer marks its paragraph t = 1. with a pale band as the clock passes 1 s.
+Press Play. At `1×` the clock runs at the speed of real time; the speed list offers slower and faster speeds and `as fast as it can`. Pause at `t = 1 s`. The Guide marks its moment: `At t = 1 s, it has fallen 4.9 m (y = 15.09 m) and moves down at 9.82 m/s.`
 
-At t = 1 s, by hand, the calculator's ball is at 20 − ½ × 9.8 × 1² = 15.1 m, falling at 9.8 m/s. Forward Euler's position after n steps under a constant acceleration is x₀ − ½·g·t·(t − dt) (`docs/notes/tier_notes/tier0.md`, *Forward Euler and its declared error*), here 20 − 4.9 × 1 × 0.999 = 15.1049 m: above the true ball by ½·g·t·dt = 0.0049 m. Each step declared its ½·g·dt², and a thousand of them sum to the same 0.0049 m. The sandbox shows x `15.1049 ± 0.0049 m` beside the calculator's `15.1 ± 1.7e-15 m`, and v `-9.8 ± 2e-13 m/s`: Euler's velocity is exact, its range rounding alone. The label on the track reads `Ball  x = 15.105 m  v = -9.8 m/s`. The range's lower end, 15.1049 − 0.0049 = 15.1 m, is the calculator's value: the declared error is the error itself, no more.
+By hand, the true ball is at 20 − ½ × 9.82022 × 1² = 15.0899 m, falling at 9.8202 m/s. Forward Euler's height after n steps under a constant pull is y₀ − ½·g·t·(t − dt) (`docs/notes/tier_notes/tier0.md`, *Forward Euler and its declared error*), here 20 − 4.91011 × 0.999 = 15.0948 m: above the true ball by ½·g·t·dt = 0.0049 m. Each step declared its ½·g·dt², and a thousand of them sum to the same 0.0049 m. The run gives `15.094827978889056 m (15.089917781596733 to 15.099738176181379)` and a velocity of `-9.820166726666416 m/s`, whose range is its rounding alone: Euler's velocity is exact under a constant acceleration. The range's lower end, 15.08992 m, is the true height, the pull's weakening with height included: the declared error is the error itself.
 
-At t = 2 s, by hand, 20 − 19.6 = 0.4 m, and Euler's lag has doubled with the time, ½ × 9.8 × 2 × 0.001 = 0.0098 m. The sandbox: `0.4098 ± 0.0098 m` against `0.4 ± 6.8e-15 m`, falling at `-19.6 ± 9.2e-13 m/s`.
+At t = 2 s, by hand with the pull uniform, 20 − ½ × 9.82022 × 4 = 0.35955 m; the pull's weakening with height leaves the true ball 0.0001 m higher, at 0.35966 m, the lower end of the range below. Euler's lag has doubled with the time, ½ × 9.82022 × 2 × 0.001 = 0.0098 m. The run gives `0.36947664751222525 m (0.35965590904636225 to 0.37929738597808826)`, falling at `-19.640363696344085 m/s`; the Guide reads `At t = 2 s, it is 0.37 m above the ground, moving at 19.64 m/s.`
 
 ### Run to the stop
 
-Press Run to stop (Ctrl+R). The scene steps until its stop is reached and the status bar says `Stopped when Ball reaches y = 0 m; the clock reads 2.019 ± 8.9e-16 s.`
+Choose Run > Run to stop (Ctrl+R). The scene steps until its stop and the status bar says `Stopped when Ball reaches y = 0 m; the clock reads 2.019 ± 8.9e-16 s.`
 
-The ball is a 1 kg body in a two-axis scene, with the Earth's pull on: its acceleration is G M / r² toward the Earth's centre, which changes with height. By hand, the uniform field the calculator takes is g_R = G M / R² = 9.82022 m/s², and the ball lands at t = √(40 / 9.82022) = 2.01822 s, falling at 19.8194 m/s. The scene's closed form for the planet's pull gives 2.01823 s; that 6 × 10⁻⁵ s is reported as open in the explainer. Euler's ball lags, so the scene notices the landing at the end of the first step whose nominal height is below zero (A0.27): at 2.019 s. There the Readings show y `|y| ≤ 0.016 m` and v `-19.8269 ± 6.7e-7 m/s`, and the calculator, at the same moment, `-0.0152621 ± 2.2e-5 m`.
+By hand, the ball lands at t = √(2 × 20 / 9.82022) = 2.01822 s, falling at 9.82022 × 2.01822 = 19.8194 m/s. Euler's ball lags, so the scene notices the landing at the end of the first step whose nominal height is below zero (A0.27): at 2.019 s. Near the ground the height's range is ½·g·t·dt = 0.0099 m either side, and the ball falls 0.0198 m in a step, so one step boundary has a height range that holds zero. The window runs from the last boundary surely above the ground to the first surely below: `2.0179999999999994 to 2.0200000000000009` s, two steps, holding the calculator's 2.01823 s. The landing is validated (A0.30). The ground was passed between the two boundaries by continuity (A0.21, A0.28), and the scene ran a copy of itself one step ahead to find the second boundary, standing still itself. Panels > Events lists the event with its window, the calculator's moment and the verdict `validated`.
 
-The Events panel holds one row:
+The Guide's moment reads `At t = 2.019 s, it reaches the ground at 19.83 m/s and the run stops.` The run's velocity at the landing, `-19.81712770546006 m/s (-19.836768819296096 to -19.797486591624022)`, holds the hand value of 19.8194 m/s: its range is wide because the landing moment is known to its window of two steps, in which the speed changes by 0.0196 m/s.
 
-| Event | # | noticed at | proven window | calculator | verdict |
-|---|---|---|---|---|---|
-| `Ball reaches y = 0 m` | `1` | `2.019 ± 7.7e-16 s` | `2.0179 to 2.0201 s` | `2.01823 ± 2.2e-6 s` | `validated` |
-
-The window is proven, step by step: the ground was passed between the two boundaries of the window, by continuity (A0.21, A0.28), and the scene ran a copy of itself one step ahead to find the second boundary, standing still itself. The calculator's 2.01823 s lies inside, so the landing is validated (A0.30). The velocity printed is the velocity at the noticed step, 2.019 s; the planet's pull also carries the uniform field's model error, 6.17 × 10⁻⁵ m/s², as a labelled row of the run's output, and the Earth's turning, which the body does not feel, is bounded beside it at most 0.0368 m/s² on this ball.
+The program also states two model errors, which the run prints beside its answers: the uniform field's, 2 g_R h / R = 6.17 × 10⁻⁵ m/s² over the 20 m, and the air's share of a fall, estimated from Riccioli's paired balls of 1651. Its evidence line sets the law's power of the time, 2, against Riccioli's fitted 1.992 ± 0.059: 0.09 standard uncertainties apart, so the two agree.
 
 ### What it shows
 
-Galileo's naturally accelerated motion, the velocity gaining 9.8 m/s each second and the height falling as the square of the time, stepped by an integrator that lags a body speeding up by ½·|a|·t·dt and carries that lag in every range. The landing is noticed late, by between half a step and a step and a half, and the window around it is a proof of where the true landing lies.
+Galileo's naturally accelerated motion, the velocity gaining 9.82 m/s each second and the height falling as the square of the time, stepped by an integrator that lags a body speeding up by ½·|a|·t·dt and carries that lag in every range. The landing is noticed late, by between half a step and a step and a half, and the window around it is a proof of where the true landing lies.
 
 ## 2. Position, velocity and acceleration on the graphs: [Car accelerating from rest](preset:CAR_FROM_REST)
 
@@ -129,7 +123,7 @@ At t = 10 s, by hand, the error is −½ × 2 × 10 × 0.1 = −1 m. The sandbox
 
 ### Compare
 
-The Compare panel, tabbed with the Explainer on the right, runs the scene again from its start at other step sizes, each to its stop, and leaves the scene shown untouched. For this preset its field already holds `0.1, 0.05, 0.01, 0.001`. Press Run comparison. The first table gives each run's stop and events:
+The Compare panel, opened from Panels as a tab under the view, runs the scene again from its start at other step sizes, each to its stop, and leaves the scene shown untouched. For this preset its field already holds `0.1, 0.05, 0.01, 0.001`. Press Run comparison. The first table gives each run's stop and events:
 
 | step | stopped at | event | noticed at | proven window | calculator | verdict |
 |---|---|---|---|---|---|---|
@@ -142,7 +136,7 @@ The second table gives each body's position error at the end of each run beside 
 
 ### The step size
 
-Press Reset (or R), type `0.001` into the time bar's step field and press Return, then Run to stop. The car ends at `99.99 ± 0.01 m`, as the car of section 2 did, and the 25 m is noticed at `5.001 ± 7.7e-16 s` in the window `4.999 to 5.002 s`. A step size typed mid-run takes effect from the next step.
+Press Reset (or R), type `0.001` into the run bar's step field and press Return, then Run to stop. The car ends at `99.99 ± 0.01 m`, as the car of section 2 did, and the 25 m is noticed at `5.001 ± 7.7e-16 s` in the window `4.999 to 5.002 s`. A step size typed mid-run takes effect from the next step.
 
 ## 4. The step size and the landing: [Halving the time step](preset:HALVING_THE_STEP)
 
@@ -150,19 +144,21 @@ Press Reset (or R), type `0.001` into the time bar's step field and press Return
 
 Presets > Tier 0: Halving the time step, or `python3 -m viz --preset HALVING_THE_STEP`: the ball of section 1, stepped every 0.1 s. This is the spec's third Tier 0 scenario.
 
-At t = 1 s, by hand, Euler's lag is ½ × 9.8 × 1 × 0.1 = 0.49 m, a hundred times the 1 ms run's. The sandbox: `15.59 ± 0.49 m` against `15.1 ± 1.7e-15 m`.
+The ball falls under the Earth's surface pull, a = −9.82022 m/s², given as `-surface_pull(earth)` in the program.
 
-At t = 2 s, by hand, 20 − 4.9 × 2 × 1.9 = 1.38 m, the lag 0.98 m. The sandbox: `1.38 ± 0.98 m` against `0.4 ± 6.7e-15 m`: still well above the ground, where the true ball is 0.4 m from it.
+At t = 1 s, by hand, Euler's height is 20 − ½ × 9.82022 × 1 × 0.9 = 15.581 m and its lag ½ × 9.82022 × 1 × 0.1 = 0.491 m, a hundred times the 1 ms run's; the calculator's ball is at 15.090 m, at the range's lower end.
 
-At t = 2.1 s, by hand, t* = (0.1 + √(0.01 + 16.3265306))/2 = 2.0709 s, so the landing is noticed at the end of the step to 2.1 s, at 20 − 4.9 × 2.1 × 2.0 = −0.58 m. The sandbox stops with `Stopped when Ball reaches x = 0 m; the clock reads 2.1 ± 1.7e-16 s.`, x `-0.58 ± 1 m` (the radius, ½ × 9.8 × 2.1 × 0.1 = 1.029 m, written to two digits) and v `-20.58 ± 1.1e-14 m/s`. The Events row: noticed `2.1 ± 1.7e-16 s`, window `2 to 2.2 s`, calculator `2.02030509 ± 9.2e-16 s`, `validated`.
+At t = 2 s, by hand, 20 − 4.91011 × 2 × 1.9 = 1.342 m, the lag 0.982 m: still well above the ground, where the true ball is 0.360 m from it.
+
+At t = 2.1 s, by hand, t* = (0.1 + √(0.01 + 160/9.82022))/2 = 2.0688 s, so the landing is noticed at the end of the step to 2.1 s, at 20 − 4.91011 × 2.1 × 2.0 = −0.622 m, with a radius of ½ × 9.82022 × 2.1 × 0.1 = 1.031 m and a velocity of −20.62 m/s. The window runs from 2.0 s, where the height's range, 0.36 to 2.32 m, lies above the ground, to 2.2 s, where it lies below, and holds the calculator's 2.01822 s: `validated`.
 
 ### Compare, and the runs on the graph
 
-The Compare field holds `0.1, 0.05`. Press Run comparison: the 0.1 s run lands at `2.1 ± 1.7e-16 s` in `2 to 2.2 s`, the 0.05 s run at `2.05 ± 2.9e-16 s` in `2 to 2.1 s`, both validated. By hand, at 0.05 s, t* = (0.05 + √(0.0025 + 16.3265306))/2 = 2.0455 s, so the landing is noticed at 2.05 s. With Draw the runs on the position graph ticked (the default), each run is drawn over the x(t) graph, dashed, and labelled at its end `dt = 0.1 ± 6.9e-18 s` and `dt = 0.05 ± 3.5e-18 s`. The error table gives `1.029 m` and `0.50225 m`, each equal to its declared error: ½ × 9.8 × 2.1 × 0.1 and ½ × 9.8 × 2.05 × 0.05.
+The Compare panel (Panels > Compare) runs the scene again from its start at other step sizes, each to its stop, and leaves the scene shown untouched; its field holds `0.1, 0.05`. By hand, at 0.05 s, t* = (0.05 + √(0.0025 + 16.2929))/2 = 2.0433 s, so the landing is noticed at 2.05 s, in the window 2.0 to 2.1 s. The two declared errors at the landing are ½ × 9.82022 × 2.1 × 0.1 = 1.031 m and ½ × 9.82022 × 2.05 × 0.05 = 0.503 m.
 
-Now type `0.1, 0.05, 0.025, 0.0125` and run the comparison again. The landings are noticed at 2.1, 2.05, `2.05 ± 2.9e-16 s` and `2.0375 ± 1.7e-16 s`, and the windows narrow to `2 to 2.05 s` and `2.0125 to 2.0375 s`: two steps wide. By hand at 0.0125 s, t* = 2.02657 s, and the next boundary of 0.0125 s at or after it is 2.0375 s. Every window holds 2.0203051 s.
+At the steps `0.1, 0.05, 0.025, 0.0125` the landings are noticed at 2.1, 2.05, 2.05 and 2.025 s, and the windows narrow to 2.0 to 2.05 s and 2.0125 to 2.0375 s: two steps wide. By hand at 0.0125 s, t* = 2.0245 s, and the next boundary of 0.0125 s at or after it is 2.025 s. Every window holds 2.01822 s.
 
-Last, set the scene's own step to `0.5`, press Reset and Run to stop: `Stopped when Ball reaches x = 0 m; the clock reads 2.5 s.`, the window `2 to 3 s`, still `validated`. Coarse as the run is, the range around it is honest.
+Last, set the scene's own step to `0.5`, press Reset and run to the stop: by hand t* = 2.284 s, so the landing is noticed at 2.5 s, in the window 2 to 3 s, still validated. Coarse as the run is, the range around it is honest.
 
 ## 5. Several bodies on one clock, and the strobe: [Heights as the squares of the times](preset:TIMES_SQUARED)
 
@@ -184,7 +180,7 @@ The strobe dots of the top ball sit at `44.1`, `42.8774`, `39.2049`, `33.0823`, 
 
 ### Choosing the stop
 
-The time bar's stop list offers `none`, `at a time`, and one entry per watch. Choose `when Ball from 4.9 m reaches x = 0 m` and run to the stop from a reset: the scene stops at `t = 1.001 ± 2e-16 s`, with the other balls at `14.6951 ± 0.0049 m` and `39.1951 ± 0.0049 m`. The Watches panel's Stop at this does the same for the watch selected in its list. With `none` chosen, Run to stop answers `Choose a stop first: a time, or a watch to wait for.`
+The run bar's stop list offers `none`, `at a time`, and one entry per watch. Choose `when Ball from 4.9 m reaches x = 0 m` and run to the stop from a reset: the scene stops at `t = 1.001 ± 2e-16 s`, with the other balls at `14.6951 ± 0.0049 m` and `39.1951 ± 0.0049 m`. The Watches panel's Stop at this does the same for the watch selected in its list. With `none` chosen, Run to stop answers `Choose a stop first: a time, or a watch to wait for.`
 
 ## 6. A stop at a time: [Distances as the odd numbers](preset:ODD_NUMBERS)
 
@@ -249,13 +245,13 @@ Press Play again. Tier 0's car does not stay stopped: its −6 m/s² goes on act
 
 ### A scheduled change
 
-To keep the car stopped, add 6 m/s² to its acceleration at 5 s: a scheduled change adds to the acceleration the body has, so −6 + 6 = 0 from then on (A0.26). Reload the preset, select the car (click it on the track, or in the Objects list), and in the Inspector's Scheduled changes of acceleration type `6` in the acceleration field and `5` in the from t field, leave until t empty, then press Add change. The table lists `5 s` and `adds 6 m/s^2; total 0 m/s^2` under `at t` and `acceleration added`. Run to the stop and play on: at 6 s the car still reads `75.015 ± 0.015 m`, its acceleration `0 m/s^2`. A change lands on the first step boundary that reaches its moment (A0.26). Remove change takes the selected row away before the change has taken effect; once it has, it is refused until Reset.
+To keep the car stopped, add 6 m/s² to its acceleration at 5 s: a scheduled change adds to the acceleration the body has, so −6 + 6 = 0 from then on (A0.26). Reload the preset, select the car (click it on the track, or in the Objects list), and in the Body panel's Scheduled changes of acceleration type `6` in the acceleration field and `5` in the from t field, leave until t empty, then press Add change. The table lists `5 s` and `adds 6 m/s^2; total 0 m/s^2` under `at t` and `acceleration added`. Run to the stop and play on: at 6 s the car still reads `75.015 ± 0.015 m`, its acceleration `0 m/s^2`. A change lands on the first step boundary that reaches its moment (A0.26). Remove change takes the selected row away before the change has taken effect; once it has, it is refused until Reset.
 
 ## 10. A push added to gravity: [A push added to gravity](preset:ADDED_ACCELERATION)
 
 ### Load it
 
-Presets > Tier 0: A push added to gravity, or `python3 -m viz --preset ADDED_ACCELERATION`. A ball at rest at 100 m, with the Earth's pull at its surface, `-9.820223 m/s^2`, stepped every 0.001 s. The push is a scheduled change: select the ball, and the Inspector's schedule lists the change at `3 s`, adding `6 m/s^2`. A watch stops the scene when the ball reaches `x = 0 m`.
+Presets > Tier 0: A push added to gravity, or `python3 -m viz --preset ADDED_ACCELERATION`. A ball at rest at 100 m, with the Earth's pull at its surface, `-9.820223 m/s^2`, stepped every 0.001 s. The push is a scheduled change: select the ball, and the Body panel's schedule lists the change at `3 s`, adding `6 m/s^2`. A watch stops the scene when the ball reaches `x = 0 m`.
 
 ### Look
 
@@ -315,7 +311,7 @@ At the stop, t = 1 s, both balls read `15.0904 ± 0.0005 m`, against the calcula
 
 ### [Rocket: burn, then coast](preset:ROCKET)
 
-Load it (`--preset ROCKET`). The rocket at rest with no given acceleration, stepped every 0.01 s; select it and the Inspector's schedule lists two additions, `0 s` `adds 20 m/s^2 until 10 s; total 20 m/s^2`, the burn, and `10 s` `adds -9.8 ± 8.9e-16 m/s^2; total -9.8 ± 8.9e-16 m/s^2`, the coast. Watches for the top (v = 0) and the return (x = 0), the scene stopping at the return.
+Load it (`--preset ROCKET`). The rocket at rest with no given acceleration, stepped every 0.01 s; select it and the Body panel's schedule lists two additions, `0 s` `adds 20 m/s^2 until 10 s; total 20 m/s^2`, the burn, and `10 s` `adds -9.8 ± 8.9e-16 m/s^2; total -9.8 ± 8.9e-16 m/s^2`, the coast. Watches for the top (v = 0) and the return (x = 0), the scene stopping at the return.
 
 At t = 10 s, by hand, 200 m/s at 1000 m; Euler's lag ½ × 20 × 10 × 0.01 = 1 m. The sandbox: `999 ± 1 m` at `200 ± 5.6e-12 m/s`, and the acceleration now reads `-9.8 ± 8.9e-16 m/s^2`: the change took effect at this step, and the calculator began its second stretch of closed form here (A0.32).
 
@@ -342,17 +338,17 @@ The stop is noticed at `35 ± 3.8e-15 s` in the window `34.99 to 35.01 s`, calcu
 
 ### The dropped ball, built by hand
 
-File > New scene > A line, 1 axis (or the New scene button in the scene toolbar) starts an empty line; the status bar says `A new scene of 1 axis: add a body to it.` Type `0.001` in the time bar's step field. In the Objects panel press Add body: `Body 1` appears at 0 m, at rest, with no acceleration, and the Inspector shows it, its note reading `At t = 0 an edit sets this body's start.` In the Inspector type `Ball` in Name, `20` in Position x and `-9.8` in Acceleration a, pressing Return after each. The Readings row is now `Ball`, `20 m`, `0 m/s`, `-9.8 ± 8.9e-16 m/s^2`. In the Watches panel (tabbed with the Inspector) choose Body `Ball`, Question `reaches a position`, type `0` in Value and press Add watch; select the watch in the list and press Stop at this. The list now reads `Ball reaches x = 0 m   (the scene stops here)`. Run to stop: `Stopped when Ball reaches x = 0 m; the clock reads 2.021 ± 3.5e-16 s.`, the event `2.021 ± 3.5e-16 s` in `2.02 to 2.022 s`, calculator `2.02030509 ± 9.2e-16 s`, `validated`: the preset's landing, number for number. A preset is the same Scene calls, made several in a row.
+File > New scene > A line, 1 axis (or the New scene button in the scene toolbar) starts an empty line; the status bar says `A new scene of 1 axis: add a body to it.` Type `0.001` in the run bar's step field. In the Objects panel press Add body: `Body 1` appears at 0 m, at rest, with no acceleration, and the Body panel shows it, its note reading `At t = 0 an edit sets this body's start.` In the Body panel type `Ball` in Name, `20` in Position x and `-9.8` in Acceleration a, pressing Return after each. The Readings row is now `Ball`, `20 m`, `0 m/s`, `-9.8 ± 8.9e-16 m/s^2`. In the Watches panel (tabbed with the Body panel) choose Body `Ball`, Question `reaches a position`, type `0` in Value and press Add watch; select the watch in the list and press Stop at this. The list now reads `Ball reaches x = 0 m   (the scene stops here)`. Run to stop: `Stopped when Ball reaches x = 0 m; the clock reads 2.021 ± 3.5e-16 s.`, the event `2.021 ± 3.5e-16 s` in `2.02 to 2.022 s`, calculator `2.02030509 ± 9.2e-16 s`, `validated`: the preset's landing, number for number. A preset is the same Scene calls, made several in a row.
 
 Text the scene cannot take is refused, and nothing changes: `twenty` typed as the position gives `The position refused: could not convert string to float: 'twenty'`, and `3 s` typed as the velocity gives `The velocity refused: could not convert string to float: '3 s'`. A typed value is the exact decimal written, in the field's SI unit. Colour... chooses the body's colour and Remove in the Objects panel removes the selected body, with its watches and scheduled changes (A0.37).
 
 ### An edit mid-run
 
-Load [Ball dropped from 20 m](preset:BALL_DROP) again and step to 1 s. The Inspector's note now reads `Mid-run, an edit changes the motion from this moment on; Reset discards it.` Type `20` into Position x. The ball jumps back to `20 m`, keeping its `-9.8 ± 2e-13 m/s`, and the calculator starts a new stretch from there: its position reads `20 m` too. A jump is no motion: the watch starts over from this moment, so the jump crosses nothing (A0.36). By hand, the ball now lands when 20 − 9.8t′ − 4.9t′² = 0, at t′ = −1 + √(1 + 40/9.8) = 1.254248 s, that is at 2.254248 s. Run to stop: noticed `2.255 ± 4e-16 s`, window `2.254 to 2.255 s`, calculator `2.25424769 ± 8.2e-16 s`, `validated`. Reset (R) returns the scene to t = 0 with the ball at its start, `20 m`, and the edit is gone (A0.24, A0.25).
+Load [Ball dropped from 20 m](preset:BALL_DROP) again and step to 1 s. The Body panel's note now reads `Mid-run, an edit changes the motion from this moment on; Reset discards it.` Type `20` into Position x. The ball jumps back to `20 m`, keeping its `-9.8 ± 2e-13 m/s`, and the calculator starts a new stretch from there: its position reads `20 m` too. A jump is no motion: the watch starts over from this moment, so the jump crosses nothing (A0.36). By hand, the ball now lands when 20 − 9.8t′ − 4.9t′² = 0, at t′ = −1 + √(1 + 40/9.8) = 1.254248 s, that is at 2.254248 s. Run to stop: noticed `2.255 ± 4e-16 s`, window `2.254 to 2.255 s`, calculator `2.25424769 ± 8.2e-16 s`, `validated`. Reset (R) returns the scene to t = 0 with the ball at its start, `20 m`, and the edit is gone (A0.24, A0.25).
 
 ### The pointer
 
-On the track, pressing on a body selects it, and dragging it moves it along the line: the drag types the position to the decimal place one pixel spans and makes the same call the Inspector's Position x makes, and Play pauses while a body is dragged. A right click on a body offers Set Ball at rest and Remove Ball; on empty track, Add a body at x = … m, the place written as the view reads it. Load [Ball thrown straight up](preset:THROWN_UP), step to 1 s, and right-click the ball: Set Ball at rest makes its velocity `0 m/s` at `9.8049 ± 0.0049 m`. The calculator keeps its own position, 9.8 m, and by hand the ball now lands at 1 + √(2 × 9.8/9.8) = 2.414214 s. Run to the stop: noticed `2.416 ± 3.9e-16 s`, window `2.414 to 2.416 s`, calculator `2.41421356 ± 1.3e-15 s`, `validated`. The wheel zooms the track, dragging empty track pans it, and a double-click (or F, View > Fit the view) fits it again.
+On the track, pressing on a body selects it, and dragging it moves it along the line: the drag types the position to the decimal place one pixel spans and makes the same call the Body panel's Position x makes, and Play pauses while a body is dragged. A right click on a body offers Set Ball at rest and Remove Ball; on empty track, Add a body at x = … m, the place written as the view reads it. Load [Ball thrown straight up](preset:THROWN_UP), step to 1 s, and right-click the ball: Set Ball at rest makes its velocity `0 m/s` at `9.8049 ± 0.0049 m`. The calculator keeps its own position, 9.8 m, and by hand the ball now lands at 1 + √(2 × 9.8/9.8) = 2.414214 s. Run to the stop: noticed `2.416 ± 3.9e-16 s`, window `2.414 to 2.416 s`, calculator `2.41421356 ± 1.3e-15 s`, `validated`. The wheel zooms the track, dragging empty track pans it, and a double-click (or F, View > Fit the view) fits it again.
 
 ### The run written out
 
@@ -360,7 +356,7 @@ File > Export run as CSV... (Ctrl+E) writes the whole run, a row per body per re
 
 ### The assumptions
 
-The Assumptions panel (tabbed with the Explainer) lists every assumption the engine and the simulation hold, under Engine and Simulation: `A0.16  Forward Euler, its error declared`, `A0.29  Every step is checked`, and the rest, each with its statement, and a tooltip naming the code that enforces it and the tests that check it. Help > About Tier 0 gives the tier in one paragraph. The View menu's Calculator ring and curves and Error ranges hide or show the calculator's ring and dashed curves and the range bars and bands, and the Panels menu shows or hides each panel.
+The Assumptions panel (Panels > Assumptions, a tab beside the Guide) lists every assumption the engine and the simulation hold, under Engine and Simulation: `A0.16  Forward Euler, its error declared`, `A0.29  Every step is checked`, and the rest, each with its statement, and a tooltip naming the code that enforces it and the tests that check it. Help > About Tier 0 gives the tier in one paragraph. The View menu's Calculator ring and curves and Error ranges hide or show the calculator's ring and dashed curves and the range bars and bands, and the Panels menu shows or hides each panel.
 
 ## 15. Thought experiments on a line: [Achilles and the tortoise](preset:ACHILLES_AND_THE_TORTOISE), [A chase on a moving deck](preset:CHASE_ON_A_MOVING_DECK), [One meeting on three worlds](preset:ONE_MEETING_ON_THREE_WORLDS)
 

@@ -4,6 +4,7 @@ scene "Catch on a train and on the platform"
   follow "Ball on the train"
   view plane
   strobe 0.1 s
+  scale y 5
   no_evidence "a thought experiment on a train at constant velocity: the frames are argued, and no measured train is modelled"
 axes 2
 tier 1
@@ -22,7 +23,7 @@ body "Catcher on the platform"
 body "Ball on the platform"
   x (0.0 m, 0.0 m)
   v (4.0 m/s, 4.91 m/s)
-  a (0.0 m/s^2, -9.82 m/s^2)
+  a (0.0 m/s^2, -surface_pull(earth))
 
 body "Thrower on the train"
   x (0.0 m, 0.0 m)
@@ -37,7 +38,7 @@ body "Catcher on the train"
 body "Ball on the train"
   x (0.0 m, 0.0 m)
   v (34.0 m/s, 4.91 m/s)
-  a (0.0 m/s^2, -9.82 m/s^2)
+  a (0.0 m/s^2, -surface_pull(earth))
 
 watch w1: "Ball on the platform" meets "Catcher on the platform" on x
 watch w2: "Ball on the train" meets "Catcher on the train" on x

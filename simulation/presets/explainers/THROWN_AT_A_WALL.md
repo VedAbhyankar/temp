@@ -14,11 +14,11 @@ The Ball leaves the origin at (5, 14.7) m/s with the Earth's surface pull. The w
 
 At t = 1 s, the ball is at (5, 9.79) m, still rising at 4.88 m/s.
 
-At t = 1.4965 s, it passes its top, 11.01 m up and 7.49 m out.
+At t = 1.4965 s, it passes its top, 11.00 m up and 7.48 m out.
 
-At t = 1.5 s, it is just over the top, at (7.5, 11.01) m.
+At t = 1.5 s, it is just over the top, at (7.5, 11.00) m.
 
-At t = 2 s, it reaches the wall 9.77 m up, falling at 4.94 m/s, and the run stops.
+At t = 2 s, it reaches the wall 9.76 m up, falling at 4.94 m/s, and the run stops.
 
 ### What it shows
 
