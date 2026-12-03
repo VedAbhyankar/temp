@@ -53,5 +53,5 @@ start, mid-run and at its stop, its program and explainer read, its run and its 
 | simulation/prescribed.py (rows) | Eleven paths' readings take about 55 ms a frame (split_row, the quantity arithmetic): 12 of 17 frames slow in HUYGENS_THEOREMS_ON_CIRCLES. | Open. |
 | The language | A figure such as Galileo's circle can only be drawn as a moving path rider, which brings its own v, N and ρ labels; a rider held still draws no trace. | Open: a static guide curve. |
 | A body without mass under `planet earth` | GALILEOS_FOLIO_116V_FLIGHTS without its `mass 1.0 kg` lines ran over 3 minutes against 27 s. | Open. |
-| viz/plane_axes.py | A view 3 m wide is numbered in millimetres (0 to 3000 mm: CYCLOID_EVOLUTE, HUYGENS_CENTRIFUGA, the folio). | Open. |
+| viz/plane_axes.py | A view 3 m wide is numbered in millimetres (0 to 3000 mm: CYCLOID_EVOLUTE, HUYGENS_CENTRIFUGA, the folio). | Fixed: a tick step from 1 cm to 1 m is written in metres (0.5, 1.5, 2.5 in CYCLOID_EVOLUTE). |
 | viz/path_overlay.py | On a path with tangential acceleration the velocity arrow lies under the collinear (dv/dt) T arrow and cannot be seen (CYCLOID_EVOLUTE). | Open. |
