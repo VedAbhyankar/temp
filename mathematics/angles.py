@@ -12,7 +12,17 @@ TIER = (1, "")  # the tier that introduced this module
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, Quantity, require
+from mathematics.quantity import (
+    DIMENSIONLESS,
+    _OUTWARD,
+    Quantity,
+    _corner_high,
+    _corner_low,
+    _make_from_ends,
+    _out,
+    _two_product,
+    require,
+)
 from mathematics.vector import Vector2, Vector3
 
 PI = Quantity(math.pi, DIMENSIONLESS, 0.5 * math.ulp(math.pi))  # math.pi's range holds π
@@ -80,11 +90,21 @@ def sin(angle):
 def _may_lie_in(angle, offset):
     """True when a point π (2k + offset), for some whole k within reach of LARGEST_ANGLE, may lie in the angle's
     interval: its enclosure, PI's range times 2k + offset, meets [lower, upper] (A1.8)."""
-    for k in range(-2, 3):
-        point = PI * (2 * k + offset)
-        if point.lower <= angle.upper and point.upper >= angle.lower:
+    for lower, upper in _points(offset, _OUTWARD[0]):
+        if lower <= angle.upper and upper >= angle.lower:
             return True
     return False
+
+
+_POINTS = {}
+
+
+def _points(offset, outward):
+    """The ends of the enclosures PI * (2k + offset) for k in -2 .. 2, made once for each state of outward rounding."""
+    key = (offset, outward)
+    if key not in _POINTS:
+        _POINTS[key] = [(point.lower, point.upper) for point in (PI * (2 * k + offset) for k in range(-2, 3))]
+    return _POINTS[key]
 
 
 def cos(angle):
@@ -100,17 +120,104 @@ def _series(angle, first_power):
     require(angle, DIMENSIONLESS, "an angle")
     if abs(angle.value) + angle.radius > LARGEST_ANGLE:  # A1.9
         raise ValueError(f"angle {angle} is beyond ±{LARGEST_ANGLE} rad: reduce it first")
-    x = Quantity(angle.value)
-    term = x if first_power == 1 else Quantity(1.0)
-    total, power = term, first_power
+    key = (angle.value, angle.radius, first_power, _OUTWARD[0])
+    found = _SERIES.get(key)
+    if found is None:
+        total, term = _sum_of(angle.value, first_power)
+        # term is now the first one left out: its size bounds everything left out.
+        found = total.widened_by(abs(term) + Quantity(angle.radius))
+        if len(_SERIES) >= _SERIES_LIMIT:
+            _SERIES.clear()
+        _SERIES[key] = found
+    return found
+
+
+_SERIES = {}  # (value, radius, first_power, outward rounding) -> the range _series made: a Quantity never changes
+_SERIES_LIMIT = 20000
+
+
+def _sum_of(x, first_power):
+    """_summed, kept by its arguments: the sine of a range and the sine of its ends share their sums, and a Quantity
+    never changes."""
+    key = (x, first_power, _OUTWARD[0])
+    found = _SUMS.get(key)
+    if found is None:
+        found = _summed(x, first_power)
+        if len(_SUMS) >= _SERIES_LIMIT:
+            _SUMS.clear()
+        _SUMS[key] = found
+    return found
+
+
+_SUMS = {}
+
+
+def _summed(x, first_power):
+    """The series' partial sum and the first term left out, for the point x (a number), as two Quantities.
+
+    This is the loop
+
+        term = -term * X * X / float((power + 1) * (power + 2));  total = total + term
+
+    over the Quantity X = Quantity(x), with each Quantity operation written out on the float ends, by the same
+    corner rules and the same outward rounding as Quantity.__mul__, __truediv__ and __add__ (X is a point, so its
+    two ends are equal and a corner is taken once). Every end, every nominal value and every stored zero is the
+    one the Quantity operations give, bit for bit; only the building of a Quantity for each partial result is left
+    out. The terms are below 8^n / n! (the angle is within 8 rad), so no end can pass binary64 (A0.2)."""
+    x = x + 0.0  # a Quantity stores +0.0 for a zero (A0.20)
+    term_v, term_l, term_u = (x, x, x) if first_power == 1 else (1.0, 1.0, 1.0)
+    total_v, total_l, total_u = term_v, term_l, term_u
+    power = first_power
     while True:
-        term = -term * x * x / float((power + 1) * (power + 2))
+        divisor = float((power + 1) * (power + 2))
+        # -term
+        value, lower, upper = -term_v + 0.0, -term_u + 0.0, -term_l + 0.0
+        # * X, twice (A0.8: the corners of the box, each rounded outward by its exact error)
+        for _ in range(2):
+            low = high = None
+            for a in (lower, upper):
+                p, e = _two_product(a, x)
+                corner_low, corner_high = _corner_low(p, e), _corner_high(p, e)
+                low = corner_low if low is None else min(low, corner_low)
+                high = corner_high if high is None else max(high, corner_high)
+            value, lower, upper = (value * x) + 0.0, low + 0.0, high + 0.0
+        # / divisor
+        low = high = None
+        for a in (lower, upper):
+            q = a / divisor
+            p, e = _two_product(q, divisor)
+            exact = e is not None and p == a and e == 0.0
+            corner_low = q if exact else _out(q, -math.inf)
+            corner_high = q if exact else _out(q, math.inf)
+            low = corner_low if low is None else min(low, corner_low)
+            high = corner_high if high is None else max(high, corner_high)
+        term_v, term_l, term_u = (value / divisor) + 0.0, low + 0.0, high + 0.0
         power += 2
-        if abs(term).upper < NEGLIGIBLE_TERM:
+        # |term|'s upper end
+        if term_l <= 0.0 <= term_u:
+            size = max(abs(term_l), abs(term_u))
+        elif term_l >= 0.0:
+            size = abs(term_u)
+        else:
+            size = abs(term_l)
+        if size < NEGLIGIBLE_TERM:
             break
-        total = total + term
-    # term is now the first one left out: its size bounds everything left out.
-    return total.widened_by(abs(term) + Quantity(angle.radius))
+        # total + term
+        a, b = total_l, term_l
+        lower = a + b
+        t = lower - a
+        if (a - (lower - t)) + (b - t) < 0.0:
+            lower = _out(lower, -math.inf)
+        a, b = total_u, term_u
+        upper = a + b
+        t = upper - a
+        if (a - (upper - t)) + (b - t) > 0.0:
+            upper = _out(upper, math.inf)
+        total_v, total_l, total_u = (total_v + term_v) + 0.0, lower + 0.0, upper + 0.0
+    return (
+        _make_from_ends(total_v, DIMENSIONLESS, total_l, total_u),
+        _make_from_ends(term_v, DIMENSIONLESS, term_l, term_u),
+    )
 
 
 def polar(length, angle):
