@@ -12,6 +12,8 @@ spans and passed to the Scene's own set_position; the view holds still until
 the drag ends. A right click offers to add a body at that place, and on a body
 to set it at rest or remove it."""
 
+import math
+
 from PySide6.QtCore import QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QBrush, QColor, QFont, QPainter, QPen
 from PySide6.QtWidgets import QMenu, QToolTip, QWidget
@@ -28,9 +30,14 @@ HINT = "Drag a body along the line to move it; right-click to add a body, or to 
 
 def _shown(part, digits):
     """A reading's midpoint to `digits` figures, or 0 where its range holds zero: a car stopped by
-    a watch reads v = 0 m/s, where its midpoint is a rounding residue such as -9.1e-13."""
-    if part.get("radius", 0.0) >= abs(part["value"]):
+    a watch reads v = 0 m/s, where its midpoint is a rounding residue such as -9.1e-13; a range the
+    inputs give (a speed of 10 ± 0.1 m/s) is written with its radius."""
+    radius = part.get("radius", 0.0)
+    if radius >= abs(part["value"]):
         return "0"
+    if radius > 1e-6 * abs(part["value"]):  # a range from the inputs; a rounding residue is smaller
+        unit = 10.0 ** (math.floor(math.log10(radius)) - 1)  # the radius to two figures, rounded up
+        return f"{number(part['value'], digits)} ± {number(math.ceil(radius / unit - 1e-9) * unit, 2)}"
     return number(part["value"], digits)
 
 
@@ -268,7 +275,7 @@ class TrackView(QWidget):
             left = MARGIN + 34
             field = QRectF(left, 4, self.width() - left - 4, self.height() - MARGIN - 6)
         else:
-            field = QRectF(4, 4, self.width() - 8, 0.55 * (self.height() - MARGIN))
+            field = QRectF(4, 24, self.width() - 8, 0.55 * (self.height() - MARGIN) - 20)  # below the title
 
         def slots(along, wide, high):
             if self.vertical:  # level lines: labels at the right edge, above the line, then below
@@ -278,8 +285,8 @@ class TrackView(QWidget):
                     yield QRectF(left, along + 2 + k * (high + 1), wide, high)
             else:  # upright lines: labels at the top, right of the line, then left of it
                 for k in range(40):
-                    yield QRectF(along + 4, 4 + k * (high + 1), wide, high)
-                    yield QRectF(along - 4 - wide, 4 + k * (high + 1), wide, high)
+                    yield QRectF(along + 4, 24 + k * (high + 1), wide, high)
+                    yield QRectF(along - 4 - wide, 24 + k * (high + 1), wide, high)
 
         ink = self.palette().text().color()
         for found in watch_labels.place_groups(painter, grouped, slots, taken, field):
@@ -299,11 +306,11 @@ class TrackView(QWidget):
         x = body["x"]
         along = self.to_screen(x["value"])
         faded = QColor(color)
-        faded.setAlpha(90)
-        for mark in self._strobe.get(body["id"], []):
-            painter.setPen(Qt.PenStyle.NoPen)
+        faded.setAlpha(110)
+        for mark in self._strobe.get(body["id"], []):  # a ghost of the body, outlined, at each flash
+            painter.setPen(QPen(color.darker(120), 1.0))
             painter.setBrush(QBrush(faded))
-            painter.drawEllipse(self._point(self.to_screen(mark), across), 3.0, 3.0)
+            painter.drawEllipse(self._point(self.to_screen(mark), across), BODY - 2.0, BODY - 2.0)
         if self.show_ranges:
             low, high = self.to_screen(x["value"] - x["radius"]), self.to_screen(
                 x["value"] + x["radius"]

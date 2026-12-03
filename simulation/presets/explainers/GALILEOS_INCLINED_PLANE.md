@@ -8,13 +8,13 @@ On a plank of length L raised by h, a sliding ball's acceleration along it is g 
 
 ### In the scene
 
-Three balls start at rest at the top of their channels, each pulled by the Earth's surface pull times its slope. Two are the Third Day's, raised 1 and 2 cubits, with watches at the quarter, half, two thirds, three quarters and whole of 12 cubits. The third is the folio's plane, with a watch at each of its eight distances. The run stops when the shallower Third Day ball reaches the end of its plank. The step is 1 ms.
+Three balls start at rest at the top of their channels, each pulled by the Earth's surface pull times its slope. Two are the Third Day's, raised 1 and 2 cubits, with watches at the quarter, half, two thirds, three quarters and whole of 12 cubits. The third is the folio's plane, with a watch at each of its eight distances. The steeper ball and the folio's rest at their last marks; the run stops when the shallower Third Day ball reaches the end of its plank. The step is 1 ms.
 
 ### Look
 
 At t = 0.467 s, the folio's ball passes its first mark, 32 punti; the others follow at 0.941, 1.424, 1.891, 2.367, 2.847, 3.319 and 3.782 s. Divided by the mark's number, these times read 0.467 to 0.475 s: equal beats to a part in a hundred, as the folio's table assumes.
 
-At t = 2.04 s, the shallower Third Day ball passes the quarter of its plank, and at 2.88 s the half. The steeper ball reaches the end at 2.884 s.
+At t = 2.04 s, the shallower Third Day ball passes the quarter of its plank, and at 2.88 s the half. The steeper ball reaches the end at 2.884 s and rests there.
 
 At t = 4.079 s, the shallower ball reaches the end and the run stops: the quarter took 2.04 / 4.08 = 0.500 of the whole, as the Third Day says, and the steeper plank's time is shorter by 4.079 / 2.884 = 1.414 = √2. The cubit's range moves the whole to between 4.02 and 4.14 s and leaves both ratios unchanged.
 
@@ -32,7 +32,7 @@ Galileo wrote no uncertainty, so the verdict depends on the model of his errors.
 
 ### Where the model stops
 
-The ball slides (A0.14): a real ball rolls, takes 2/7 of its energy into turning and descends at 5/7 of this rate (Tier 6); and nothing ends the plank, so the folio's ball runs past its last mark to 2.33 m.
+The ball slides (A0.14): a real ball rolls, takes 2/7 of its energy into turning and descends at 5/7 of this rate (Tier 6); and the end of each channel is a rest the scene sets at its last mark, where the ball stops at once.
 
 ### Sources
 
