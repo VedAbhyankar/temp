@@ -28,7 +28,7 @@ Double the current to 6 m/s for both: the crossing still takes 25 s, lands 150 m
 
 ### Where the model stops
 
-The current is uniform from bank to bank (A0.13); a real river runs faster in the middle.
+The current is uniform from bank to bank, a given of the scene; a real river runs faster in the middle and slower at the banks.
 
 ### Sources
 

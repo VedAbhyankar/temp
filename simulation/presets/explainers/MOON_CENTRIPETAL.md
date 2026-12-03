@@ -28,7 +28,7 @@ Put the Moon at 384 000 km: the acceleration falls in proportion, to 2.720 mm/s�
 
 ### The measurement
 
-The distance and period are the NASA Moon Fact Sheet's, 384 400 km and 27.3217 d, each to half a unit of its last place, so v = 1023.16 ± 0.14 m/s and the acceleration 2.7233 ± 0.0011 mm/s².
+The distance and period are the NASA Moon Fact Sheet's, 384 400 km and 27.3217 d, each to half a unit of its last place, so v = 1023.16 ± 0.14 m/s and the acceleration 4π²a/T² = 2.7233 ± 0.0004 mm/s².
 
 ### Where the model stops
 

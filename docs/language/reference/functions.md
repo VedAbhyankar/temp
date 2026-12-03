@@ -20,6 +20,7 @@ Each function is a name, its arguments in order and a result type. Calls are typ
 - [`angle`](#angle)
 - [`surface_pull`](#surface_pull)
 - [`uniform_field_model_error`](#uniform_field_model_error)
+- [`turning_model_error`](#turning_model_error)
 - [`hull`](#hull)
 - [`riccioli_drag_shift`](#riccioli_drag_shift)
 
@@ -287,6 +288,27 @@ let answer = uniform_field_model_error(20 m, earth)
 ```
 
 It evaluates to `6.16557e-05 ± 1.2e-11 m/s^2`.
+
+## `turning_model_error`
+
+```
+turning_model_error(d, p) -> Q(m s^-2, 0)
+```
+
+| Argument | Type |
+|---|---|
+| d | Q(m, 0) |
+| p | word of the planets of uniform_field.PLANETS |
+
+The result is `Q(m s^-2, 0)`. The engine function is `simulation.uniform_field.turning_model_error`. The row needs tier 0; the assumption is A0.14; the version is 1.
+
+Example:
+
+```scene
+let answer = turning_model_error(20 m, earth)
+```
+
+It evaluates to `3.08278e-05 ± 4.5e-11 m/s^2`.
 
 ## `hull`
 

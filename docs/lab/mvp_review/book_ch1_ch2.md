@@ -77,4 +77,94 @@ Reviewed 2026-12-03.
 | Closing paragraph | Points to folio 107v | good | |
 | Problems 1.1–1.12 | Each answer recomputed: 82.9056 m, 0.99412044 m, 0.0722 s, 1.0–1.129 holds 1.1119, 8a²/25, 2⁻⁴⁶ and 2⁻⁸⁶, 0.1648 s, 170/512 and 171/512, K/C = 2.2225 against π/√2 = 2.2214 | good | |
 | Further reading, notes | Every note resolves to a bibliography entry | good | |
+| Preset PATRIOT_CLOCK (§1.9) | Ran `worlds/tier0/PATRIOT_CLOCK.scene` to 360 000 s; explainer gives 0.3433 s and 575.5 m at 3750 mi/h, as the book's "In the simulation" does | good | |
+| Preset MARS_CLIMATE_ORBITER (§1.4) | Ran `worlds/tier2/MARS_CLIMATE_ORBITER.scene`: the factor 4.4482216152605 against the board's 4.45, 0.62σ | good | |
 | Preset NEWTONS_DROPS_FROM_ST_PAULS | Linked from §1.3's "In the simulation" | defect open | The key exists only in `simulation/presets/tier9_drag.py`; there is no `worlds/` program for it yet (it is a Tier 9 preset, outside this milestone's cutover). The link still names a key the sandbox loads |
+
+## Chapter 2, Falling
+
+| Item | What I opened and saw | Verdict | The defect and the fix |
+|---|---|---|---|
+| Opening | C left open by Chapter 1; folio 107v; the chapter's order | good | |
+| §2.1 Eight distances on folio 107v | The table 33/32, 130 … 2104; signs − at 130 and 1192, + at 298 and 526 (dossier: the MPIWG transcription, C01) | fixed | The text said "the signs stand where a distance falls short of, or exceeds, the first distance times the square". Two of the four contradict it: 526 (+) is below 16 × 33 = 528 and 1192 (−) is above 36 × 33 = 1188. Rewritten: the page does not say what the signs mean; two fit that comparison and two do not, each shown |
+| Drake's reading, the margins, the 60-punti rule | 298 = 4 × 60 + 58, 526, 824, 1189 = 19 × 60 + 49; 2100 punti, 60 rise, 1.64° (Drake 1.7°) | good | |
+| Margin note on the punto | 174 mm/180 = 29/30 mm; 169/180 = 0.94 mm; 2.29 mm = braccio/240 | fixed | In the page the note ran down beside Figure 2.1 and the figure's top rule crossed its last lines. Moved after the paragraph on the least count, where nothing beside it is a figure |
+| Two New Sciences passage, Figure 2.1 apparatus | Crew–de Salvio quotes; 12 cubits; 4.8° and 9.6° (asin 1/12, 2/12) | good | The length's dimension line runs parallel to the board, as an aligned dimension; labels clear |
+| Example 2.1 ranges and ratios | 2103.5/33.5 = 62.79, 2104.5/32.5 = 64.75; the table; read as 32 the ratios at 3–8 exclude the square ([9.154, 9.476] at 3) | good | |
+| §2.2 average speed, Figure 2.2 chords | Slopes 33 … 484, whole run 263 | good | v̄ in equation 2.1 now set with its bar over the v (the shared fix of Chapter 1) |
+| Example 2.2 speeds and gains | Speeds 33, 97, 168, 228, 298, 368, 428, 484; gains 64, 71, 60, 70, 70, 60, 56; 451/7 = 64.43; ranges ±1 and ±2 | good | |
+| §2.3 Zeno, equations 2.2–2.4 | Aristotle 239b14 quote; geometric sum; (100/9)(1 − 10⁻ⁿ) | good | |
+| Example 2.3 Achilles's stages | 10, 11, 11.1, 11.11 s; n = 5, 0.111 ms | good | |
+| Figure 2.3 Zeno race | Two panels, leaders to stages 2, 3 and the meeting | good | |
+| Preset ACHILLES_AND_THE_TORTOISE | Ran the program (`tools/world.py run`): w1–w4 at 10, 11, 11.1, 11.11 s in 2 ms windows, w5 between 11.111 and 11.112 s; sandbox screenshot at the stop, t = 11.112 s | good | The book's "In the simulation" figures match the run |
+| Limits, Example 2.4 fall speed at 1 s, Figure 2.4 secants | c = g_R/2 = 4.91; quotients 4.910112/14.73034 … 9.815313/9.825133; chord slopes 14.73, 12.28, 11.05 | fixed | Equations 2.5 and 2.6 carried square brackets round their numerators, which the fraction bar already groups; equation 2.5 ran past the column. Brackets dropped |
+| §2.4 the derivative, linearity, Figure 2.5 | ε/2 proof; t² → 2t; slopes −3, −1, 1, 3 | good | |
+| Galileo's definition and the mapping table | Third Day p. 169 quote | good | |
+| Example 2.5 rates of c t² | c(n + 1)² − 2c n² + c(n − 1)² = 2c | good | |
+| §2.5 mean value inequality, chord-mean identity, bisection proof | Each step checked | fixed | Equation 2.11 overflowed the column by 90 px (number set at the page's edge). λ moved into the sentence before it and the brackets dropped |
+| Figure 2.6 bisection | Chord 1.102, tangent 1.010 at c = 1 | good | |
+| Example 2.6 speedometer, Figure 2.7 | [45, 55] m; pink car 50 + (1 − cos 7.5)/1.5 = 50.44 m | good | |
+| §2.6 distance as an area, Figure 2.8 rectangles | Left and right sums 14.73/24.55, 17.19/22.10, 18.41/20.87; ½ g t² = 19.64 | fixed | The display for L_n (2.16) ran 165 px past the column; its last step moved into the sentence after it |
+| Example 2.7 sums | widths 9.82, 4.91, 2.455 m | good | |
+| Definite integral, fundamental theorem | Nested sums, monotone rates | good | |
+| §2.7 mean speed theorem, Oresme, Galileo Theorem I | MacTutor and Clagett as the dossier records; p. 173 | good | |
+| Figure 2.9 mean speed | Trapezium, cut-off and filled-in triangles | fixed | The dashed line at the middle time cut the label "area 29.64 m" in two; the label now stands between that line and the grid line at 1.5 s |
+| Example 2.8 thrown down | 24.64, 14.82, 29.64 m both ways | good | |
+| Law of squares, C = √2, Newton's g | 2 × 193⅓ in/s² = 9.8213 m/s²; "4" gives [7.882, 8.931] m/s² | good | |
+| §2.8 odd numbers, Figure 2.10, Figure 2.11 | ½ a τ²(2n − 1); Galileo Theorem II Corollary I; 4.91, 14.73, 24.55, 34.37 m | good | |
+| Converse paragraph | | good | |
+| Example 2.9 folio against the odd numbers | Eighth unit [14.42, 14.92] misses 15 | good | |
+| v² = v₀² + 2a(x − x₀) (2.24, 2.25) | | fixed | Equation 2.24 overflowed by 80 px; the multiplied-out numerator moved into the sentence before it. The clause "the form in which Galileo states that the speeds acquired are as the square roots of the distances" has no citation and no source in the dossier; removed |
+| Figure 2.12 speed against place | Dots on v² = 25 + 19.64 x | good | |
+| Rival rule, Simplicio and Salviati, the proof that x = 0 | p. 167–168; the proof of y = 0 on [0, T] with 2κT < 1 checked | good | |
+| Figure 2.13 rival | | good | |
+| §2.9 three models | m = 36 placements, σ = √3 = 1.73; beat model 1.92 and 15.3 punti; scatter 0.61 % | fixed | σ_qₙ, σ_s and σ_t were printed in prose with a literal underscore; now σ(qₙ), σₛ and σₜ |
+| Footnote 20, variances add | | good | |
+| Weighted least squares, drift (2.28, 2.29) | Completing the square; σₛ = 1/√Σwₙ(n − n̄)² | good | |
+| Example 2.10 folio judged | Recomputed: least count zmax 3.82, three in tension, uniform ≥ 31.9σ; beat 0.50σ and 8.52σ; scatter 9.39σ (33), 5.17σ (32); drifts −0.69, −0.03, 0.75; −0.07, 0.09, 2.31 | fixed | "brings the least separation to about 5.0σ, the edge between tension and disagreement": 8.52/√3 = 4.92, inside tension. Now computed in the text, "4.9σ, just inside tension" |
+| Figures 2.14 folio, 2.15 three models | Residual bars per model; "three residuals beyond 3σ" matches | good | |
+| §2.10 rolling ball, Figure 2.16 forces | g sin θ by similar triangles; 25° drawn; 15/23 = 0.652; Drake's unit 0.556 and 0.564 s | good | |
+| Settle, Pisa, Stevin | Viviani 1654; Stevin 1605, Anhang; not 1586 | good | |
+| §2.11 the pull at the ground | R = (2a + b)/3 = 6 371 008.77 m; (1 + x)²(1 − 2x) = 1 − 3x² − 2x³; 2 g h/R = 6.2 × 10⁻⁵ m/s² over 20 m | good | |
+| Figure 2.17 pull with height | | fixed | The dashed lower bound ran through the key's second line. The key moved to the clear space under the uniform field, right of both curves |
+| Pendulum, Kater, Figure 2.18 | 39.13860/39.13842/39.13717 marks at 60, 42, −83 | good | |
+| Example 2.11 g at London | L = 0.99412044 m, g = 9.811575 m/s², σ ≈ 0.0004 m/s², 0.0086 below g_R, 9 parts in 10⁴ | good | |
+| §2.12 closed form, quadratic, stable roots | Completing the square; product r/p | good | |
+| Example 2.12 thrown up, 1 μm | School 5.00000003762 × 10⁻⁸ s against 5.00000006138 × 10⁻⁸ s (wrong in the ninth figure, checked); stable 5.0000000613763969 × 10⁻⁸ ± 3.4 × 10⁻²³ s | fixed | The sixty-digit value was printed in Python's form "5.00000006138e-8"; now "5.00000006138 × 10⁻⁸" |
+| Figure 2.19 roots | | good | |
+| §2.13 forward Euler, equations 2.36–2.39 | Lag ½ a t dt derived | fixed | The display for xₙ (2.37) ran past the column; its last step moved into the sentence after it |
+| Example 2.13 Euler by hand | 20, 19.3862, 18.1587 m; differences 0.3069, 0.6138, 0.9206 | good | |
+| Figure 2.20 Euler's steps | At 2 s: 2.815 ± 2.455 m against 0.36 m, at the range's lower edge | good | |
+| §2.14 halving, Richardson, Example 2.14 car | Errors 1, 0.1, 0.01 m; extrapolation 99.99999999999982 m | fixed | The miss was printed "1.8e-13 m"; now in the book's form |
+| Figure 2.21 first order | | good | |
+| Late landing, equation 2.41 | t* = (dt + √(dt² + 8h/g))/2 | fixed | The equation printed "t· =": `book_math` read the star as a product dot. A star straight after a letter is now a superscript star (the same fixes R*, E*, m* in Chapter 11's Hertz equation and l* in Chapter 24) |
+| Landing windows text, Figure 2.22 | 0.25: 2.25 in [2, 2.5]; 0.1: 2.1 in [2, 2.2]; 0.001: 2.019 in [2.018, 2.02]; calculator 2.01823 | good | |
+| Figure 2.23 landing applet | At h = 20 m, dt = 0.1 s the readout gave the calculator's moment 2.02031 s and t* = 2.07092 s | fixed | The applet fell at 9.8 m/s² while the chapter, its figures and the text beside it use g_R = 9.820223 m/s² (moment 2.01823 s). `docs/book/applets/ch02.js` now uses g_R to seven figures, in the fall and in t* |
+| Presets BALL_DROP, CAR_FROM_REST, EULER_ERROR_GROWS, HALVING_THE_STEP | Ran each program: BALL_DROP lands at 2.019 s in [2.018, 2.020] s (the book's 0.001 s row), its turning bound 0.034 m/s² in the explainer; CAR_FROM_REST and EULER_ERROR_GROWS run to 10 s; HALVING_THE_STEP notices the landing at 2.1 s in [2.0, 2.2] s (the book's 0.1 s row) | good | |
+| Closing paragraph | Points to Chapter 3 | good | |
+| Problems 2.1–2.13 | 44.19 m; 491.0 m; staircase ½ against ¼; plane 0.2004 m/s² over 1.974 m; 15/23; beat σ; 300 m drop 9.2477 × 10⁻⁴ under 9.2484 × 10⁻⁴; L = 0.9936 m and 0.0099 m/s²; Euler car 0, 2, 6 against 9, lag 3; backward Euler | fixed | Problem 2.7's answer printed two numbers with a raw format; now in the book's form |
+| Further reading, notes | | good | |
+
+## Shared code: fixed, and open
+
+Fixed in `tools/book_math.py` (small, and right for every page that uses it; the pages it changes were rebuilt): a unit
+after a power of ten is set upright ("10⁻¹¹ m³ kg⁻¹ s⁻²"); "ft" is a unit; a letter with a combining macron (q̄, v̄, n̄,
+ū) is set as a mean with its bar over the letter; "fl" and "ulp" are set as operator names; a star straight after a
+letter (t*, R*, E*, m*, l*) is a superscript star, where it used to become a product dot.
+
+Open, shared:
+
+- `tools/book_math.py`: a pair of bars |E_k|, |Q₁ − L₁| sets the opening bar flush against an italic capital, which
+  overhangs it (equations 1.15, 1.31, 1.32, 2.7). The fence needs a small space inside it; the change touches every
+  page with an absolute value, so it is left for one pass over the whole book.
+- `tools/book_math.py`: a minus after "=" is spaced as a binary operator ("|x| = − x", equation 1.3). An `<mo
+  form="prefix">` for a sign that opens a term would fix it; same reach as above.
+- `tools/screenshot.py book`: the window is 24 000 px tall, so a chapter longer than that (Chapters 1 and 2 both) is
+  cut off and the rest comes out black. I took the second half with Chrome at 60 000 px and cut it in Python; the
+  tool could take the page in several scrolled shots.
+- Chapter 21 (`docs/book/src/21-temperature-and-pressure.md`, line 33) states that Boyle's table read to half a sixteenth
+  "departs from Boyle's law at 7 to 8σ (see Chapter 1)", and Chapter 1 had sent the reader to Chapter 21 for it: neither
+  works it out. With σ = 1/32 inch and the fitted K, the separations run to 26σ. Chapter 1 no longer cites the figure;
+  Chapter 21's sentence is outside this slice.
+- Preset NEWTONS_DROPS_FROM_ST_PAULS, linked from §1.3, has no `worlds/` program yet (it is a Tier 9 preset in
+  `simulation/presets/tier9_drag.py`); the sandbox still loads it by its key.

@@ -17,6 +17,7 @@ from viz import theme
 from viz.body_drawing import CHIP_PAD, chip
 from viz.field_overlay import LOG_SPAN, ColourScale, arrow_polygon
 from viz.formatting import figure_text, number, value_with_range, values_of
+from viz.plane_axes import LEFT_BAND
 
 ARROW = 64  # pixels: the length of an arrow for the reference speed or acceleration
 SOLID, DASH, DASH_DOT = Qt.PenStyle.SolidLine, Qt.PenStyle.DashLine, Qt.PenStyle.DashDotLine
@@ -352,10 +353,14 @@ class VectorArrows:
         ux, uy = dx / length, dy / length
         x = start.x() + dx + 7 * ux - wide * (0.5 - 0.5 * max(-1.0, min(1.0, 2.0 * ux)))
         y = start.y() + dy + 7 * uy - high * (0.5 - 0.5 * max(-1.0, min(1.0, 2.0 * uy)))
-        right = self._drawn_width() if hasattr(self, "_drawn_width") else self.width()
-        x = max(getattr(self, "_left", 0.0) + 2.0, min(x, right - wide - 2.0))  # inside the view: a tip at the edge
-        y = max(2.0, min(y, self.height() - high - 24.0))  # keeps its label whole
+        device = painter.device()  # inside the view, clear of the y numbers at its left edge
+        x = max(LEFT_BAND + 4.0, min(x, device.width() - wide - 2.0))
+        y = max(2.0, min(y, device.height() - high - 22.0))
         place = QRectF(x, y, wide, high)
+        for shift in (1, -1, 2, -2, 3, -3):  # the nearest free row above or below, kept beside its tip
+            if not any(place.intersects(taken) for taken in self._names):
+                break
+            place.moveTop(y + shift * high)
         while any(place.intersects(taken) for taken in self._names):
             place.translate(0.0, high)
         self._names.append(place)
