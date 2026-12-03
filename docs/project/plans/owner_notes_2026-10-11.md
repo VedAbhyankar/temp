@@ -860,3 +860,10 @@ Put by the coordinating session from `docs/notes/rigor/tier7_audit.md`, `tier8_a
      preset has been opened, played and its explanation read, every page of the milestone's book chapters read, every
      guide and lesson page read, and every film watched, one by one, with effort and thought. Each item gets its line
      in a review ledger (docs/lab/mvp_review.md): what was opened, what was seen, the verdict, and the defect fixed.
+170. The owner, 2026-12-03: the scene language should resemble how mechanics is done, as the engine's interfaces
+     resemble the laws (simulation, not imitation). Proposed: the compiler reduces every world to a formulation in
+     terms of the action, constraints being the mechanism and not only a description; frameworks (Newtonian,
+     relativistic, quantum, ...) mixed in one program as the truest god mode; a world that claims to build our
+     universe validated against physical principles, not against tiers and assumption ids. The owner finds the
+     assumption registry's organisation confusing. The coordinator's proposal is in the conversation of the day and
+     waits for the owner's word before it changes the roadmap.

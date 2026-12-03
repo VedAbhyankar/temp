@@ -1481,7 +1481,7 @@ def braking_drop_figure():
     that shift against A for the 1.5 m drop, a straight line through the steady ship's 0."""
     t, on_deck, _, shift = braking_drop()
     h, big_a, g = float(CABIN_DROP), float(BRAKING), surface_pull().value
-    left = Frame(70, 44, 220, 220, (-0.1, 0.25), (-0.1, 1.85))
+    left = Frame(70, 44, 220, 220, (-0.1, 0.25), (-0.2, 1.85))
     body = [title(40, 22, f"over the deck of a ship braking at {BRAKING} m/s²"),
             left.axes(ticks(0, 0.2, 0.1, digits=1), ticks(0, 1.5, 0.5, digits=1), "forward, m", "up, m")]  # fmt: skip
     steps = [t.value * k / 40 for k in range(41)]
@@ -1490,7 +1490,7 @@ def braking_drop_figure():
     body.append(dots(left, [(0.0, h)], "ink", 3.0))
     body.append(segment(left.x(-0.03), left.y(0), left.x(0.03), left.y(0), "ink", 3.0))
     body.append(text(left.x(0.0) + 6, left.y(h) - 6, "bottle", "start", "ink-2", 10))
-    body.append(text(left.x(-0.035) - 4, left.y(0) + 4, "vessel", "end", "ink-2", 10))
+    body.append(text(left.x(0.0), left.y(0) + 16, "vessel", "middle", "ink-2", 10))
     body.append(text(left.x(on_deck.value), left.y(0.12), f"{number(on_deck.value * 100, 3)} cm", "middle", "refuse", 10))
     right = Frame(390, 44, 220, 220, (0, 3.2), (0, 0.55))
     body += [title(370, 22, "the shift b h / g_R for h = 1.5 m"),
@@ -2090,7 +2090,7 @@ def huygens_recession():
     outs = [(k, math.hypot(1, v * dt * k) - 1) for k in range(1, 5)]
     body.append(dots(right, outs, "refuse", 3.2))
     body.append(line(right, [(s / 10, (v * dt * s / 10) ** 2 / 2) for s in range(5, 41)], "truth", 1.4, "4 3"))
-    body.append(text(420, 336, "dots: √(R² + v²t²) − R; dashed: v²t²/(2R)", "start", "ink-2", 10))
+    body.append(text(400, 336, "dots: √(R² + v²t²) − R; dashed: v²t²/(2R)", "start", "ink-2", 10))
     return svg(640, 350, "A body let go from a circle recedes from it as the square of the time", "".join(body))
 
 
@@ -2265,7 +2265,7 @@ def moon_fall():
     body.append(text(right.x(1) + 6, right.y(g) - 6, "g_E at the equator", "start", "ink-2", 10))
     body.append(text(right.x(m["ratio_d"]) - 6, right.y(m["a"].value.value) - 10, "the Moon, 4π²a/T²", "end", "range",
                      10))  # fmt: skip
-    body.append(text(400, 338, "dashed: g_E (a_E/r)², the inverse square", "start", "ink-2", 10))
+    body.append(text(380, 338, "dashed: g_E (a_E/r)², the inverse square", "start", "ink-2", 10))
     return svg(640, 350, "The Moon's fall below its tangent and the inverse square", "".join(body))
 
 
