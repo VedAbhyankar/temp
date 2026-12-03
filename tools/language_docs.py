@@ -515,8 +515,26 @@ def errors_index() -> str:
 
 # ---- tools.md ---------------------------------------------------------------------------------------------------------
 
+_RUNS: dict = {}
+
+
+def _prefetch(argument_lists: list) -> None:
+    """Run the command lines at once, in a pool of threads (each is a process of its own, about ten seconds of imports),
+    and keep their results for `_run`: the page of the tools makes twenty-four runs, which one after another took
+    more than five minutes."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        for args, result in zip(argument_lists, pool.map(lambda a: _run_now(a), argument_lists)):
+            _RUNS[tuple(args)] = result
+
+
 def _run(args: list) -> tuple:
     """Run the command line of the scene tools from the repository's root; its exit status and its output."""
+    return _RUNS[tuple(args)] if tuple(args) in _RUNS else _run_now(args)
+
+
+def _run_now(args: list) -> tuple:
     done = subprocess.run([sys.executable, str(WORLD), *args], cwd=ROOT, capture_output=True, text=True, check=False)
     return done.returncode, (done.stdout + done.stderr).rstrip("\n")
 
@@ -564,6 +582,7 @@ def tools_page() -> str:
                "`simulation/language` are all they use.\n")
     out.append("Exit status, for every subcommand: 0 when the work is done, 1 when a program holds an error, 2 when "
                "the command line is malformed or the compiler cannot do the work.\n")
+    _prefetch([[c, "--help"] for c in COMMANDS] + [INVOCATIONS[c] for c in COMMANDS])
     out.append("The subcommands:\n")
     out.append("".join(f"- [`{name}`](#{name})\n" for name in COMMANDS))
     for command in COMMANDS:
