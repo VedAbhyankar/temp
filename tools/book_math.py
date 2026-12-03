@@ -18,7 +18,9 @@ What it reads:
   or denominator are dropped, as a fraction bar shows the grouping;
 - √ takes the symbol or the bracket after it; ½, ⅓, ¼ are small fractions;
 - a letter with a combining macron, q̄, is set with the bar over it;
-- |x| is a pair of bars; two spaces in a row set two equations apart.
+- |x| is a pair of bars, set a little apart from an italic capital that leans over them;
+  a − or + that opens a term (−x, (−1), = −g) is a sign, set close to its term;
+- two spaces in a row set two equations apart.
 
 Nothing here computes: the equation is shown as written.
 """
@@ -360,6 +362,22 @@ def _loose_fractions(nodes):
 
 
 THIN = '<mspace width="0.17em"></mspace>'
+BAR_GAP = '<mspace width="0.15em"></mspace>'  # between a bar of |E| and the italic capital that leans over it
+SIGN = '<mo form="prefix" lspace="0" rspace="0">{}</mo>'  # a sign that opens a term: −x, (−1), = −g
+
+
+def _italic_capital(node, ends=False):
+    """Whether `node` shows an italic Latin capital at its edge: its first glyph, or with
+    `ends` its last (a script after the capital, E_k, ends the node in the script)."""
+    if node.kind in ("sub", "sup", "subsup") and not ends:
+        node = node.children[0]
+    return node.kind == "mi" and len(node.text) == 1 and "A" <= node.text <= "Z"
+
+
+def _opens_term(previous):
+    """Whether a + or − after `previous` is a sign rather than an operation between two
+    terms: at the start of a row or a bracket, or after a relation, an operation or a comma."""
+    return previous is None or previous.kind == "space" or previous.is_operator()
 
 
 def _ml(node, base=False):
@@ -390,6 +408,10 @@ def _ml(node, base=False):
         return f"<mrow>{inner}</mrow>"
     if kind == "group":
         opened, closer = (html.escape(part, quote=False) for part in node.fence)
+        if node.fence == ("|", "|") and node.children:  # an italic capital leans over a bar it touches
+            before = BAR_GAP if _italic_capital(node.children[0]) else ""
+            after = BAR_GAP if _italic_capital(node.children[-1], ends=True) else ""
+            return f"<mrow><mo>{opened}</mo>{before}{inner}{after}<mo>{closer}</mo></mrow>"
         return f"<mrow><mo>{opened}</mo>{inner}<mo>{closer}</mo></mrow>"
     if kind == "frac":
         made = f"<mfrac>{inner}</mfrac>"
@@ -409,13 +431,17 @@ def _ml(node, base=False):
 
 def _join(nodes):
     """The MathML of a run of Nodes. Where the source set a space between two symbols
-    ("a k dt"), a thin space keeps them apart; symbols written together stay together."""
+    ("a k dt"), a thin space keeps them apart; symbols written together stay together. A +
+    or − that opens a term is a sign, set close to what it signs, as TeX sets it."""
     out, previous = [], None
     for node in nodes:
         apart = previous is not None and node.spaced and _is_atom(previous) and _is_atom(node)
         if apart and node.kind != "unit" and previous.text not in FUNCTIONS:
             out.append(THIN)
-        out.append(_ml(node))
+        if node.kind == "mo" and node.text in ADDITIVE and _opens_term(previous):
+            out.append(SIGN.format(html.escape(node.text, quote=False)))
+        else:
+            out.append(_ml(node))
         previous = node
     return "".join(out)
 
