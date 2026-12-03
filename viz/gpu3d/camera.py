@@ -13,7 +13,7 @@ import math
 FOV = 38.0  # degrees, vertical: PerspectiveCamera.fieldOfView in scene.qml
 TAU = 0.085  # s: the time in which a camera closes 63 % of the way to its goal
 DEGREES_PER_PIXEL = 0.45  # how far a drag turns the view
-LEAST_PITCH, MOST_PITCH = -89.0, 89.0
+LEAST_PITCH, MOST_PITCH = -89.0, 0.0  # straight down, to the horizon: the eye stays above the ground
 SETTLED = 1e-3  # a camera this near its goal (in scene units, degrees) is there
 
 
