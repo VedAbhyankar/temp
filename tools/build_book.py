@@ -42,6 +42,9 @@ numbers their figures and equations for the lessons window, docs/notes/tier_note
     python tools/build_book.py           # write every page, the numbers, the lessons' numbers
     python tools/build_book.py --check   # exit 1 if a page on disk is stale
     python tools/build_book.py --jobs 8  # the documents rendered in 8 processes, the same pages
+    python tools/build_book.py --cache   # documents rendered before from the same inputs read from
+                                         # .cache/book/; a build cut short goes on where it stopped
+    python tools/build_book.py --check --jobs 8 --cache --budget 150   # a check in calls of 150 s
 
 tests/test_book.py checks that the book on disk is what this makes.
 """
@@ -1328,33 +1331,99 @@ def _render_in_worker(key):
     return document, made
 
 
-def _rendered(plan, rows, apparatus, jobs):
-    """{key: (Document, body)} for every written document, in `jobs` processes (1: this one).
-    The longest documents (by their source's size) are handed out first."""
-    entries = plan.written()
-    if jobs <= 1:
-        return {entry.key: render_document(entry, rows, apparatus) for entry in entries}
-    import multiprocessing
-    from concurrent.futures import ProcessPoolExecutor
+CACHE = ROOT / ".cache" / "book"
+FINGERPRINTED = (
+    "mathematics", "physics", "simulation", "tools", "docs/book/src", "docs/book/applets", "docs/book/schemas"
+)  # fmt: skip
 
-    order = sorted(entries, key=lambda entry: -entry.source.stat().st_size)
-    context = multiprocessing.get_context("spawn")
-    with ProcessPoolExecutor(jobs, mp_context=context, initializer=_start_worker) as pool:
-        futures = {entry.key: pool.submit(_render_in_worker, entry.key) for entry in order}
-        done = {key: future.result() for key, future in futures.items()}
+
+def fingerprint():
+    """A digest of every input a document's rendering can read: the Python, the three packages,
+    the tools (the figures, the Markdown, this file), the sources, the applets and the apparatus
+    (docs/book/*.json less numbers.json, which this writes)."""
+    import hashlib
+
+    digest = hashlib.sha256(sys.version.encode())
+    paths = [path for top in FINGERPRINTED for path in (ROOT / top).rglob("*")
+             if path.is_file() and "__pycache__" not in path.parts]  # fmt: skip
+    paths += [path for path in BOOK.glob("*.json") if path != NUMBERS]
+    for path in sorted(paths):
+        digest.update(path.relative_to(ROOT).as_posix().encode())
+        digest.update(hashlib.sha256(path.read_bytes()).digest())
+    return digest.hexdigest()[:20]
+
+
+def _rendered(plan, rows, apparatus, jobs, cache=False, budget=None):
+    """{key: (Document, body)} for every written document, in `jobs` processes (1: this one).
+    The longest documents (by their source's size) are handed out first. With `cache`, a
+    document rendered before from the same inputs (fingerprint) is read from .cache/book/, and
+    each one rendered is saved there as it finishes, so a build cut short goes on where it
+    stopped. With `budget` seconds and `jobs` above 1, the workers are stopped when it runs out
+    (SystemExit)."""
+    import pickle
+
+    entries = plan.written()
+    done, stamp = {}, fingerprint() if cache else ""
+
+    def saved(entry):
+        return CACHE / f"{stamp}-{entry.key}.pickle"
+
+    def keep(key, result):
+        document, made = result
+        done[key] = result
+        if cache:
+            CACHE.mkdir(parents=True, exist_ok=True)
+            kept = (document.python, document.rows, document.apparatus)
+            document.python = document.rows = document.apparatus = None
+            saved(next(e for e in entries if e.key == key)).write_bytes(pickle.dumps((document, made)))
+            document.python, document.rows, document.apparatus = kept
+
+    if cache:
+        for entry in entries:
+            if saved(entry).exists():
+                done[entry.key] = pickle.loads(saved(entry).read_bytes())
+    left = sorted((e for e in entries if e.key not in done), key=lambda entry: -entry.source.stat().st_size)
+    if jobs <= 1 or len(left) <= 1:
+        for entry in left:
+            keep(entry.key, render_document(entry, rows, apparatus))
+    else:
+        import multiprocessing
+        from concurrent.futures import ProcessPoolExecutor, as_completed
+
+        context = multiprocessing.get_context("spawn")
+        pool = ProcessPoolExecutor(jobs, mp_context=context, initializer=_start_worker)
+        futures = {pool.submit(_render_in_worker, entry.key): entry.key for entry in left}
+        try:
+            for future in as_completed(futures, timeout=budget):
+                keep(futures[future], future.result())
+        except TimeoutError:
+            for process in list(pool._processes.values()):  # the workers stopped with the build
+                process.terminate()
+            pool.shutdown(wait=True, cancel_futures=True)
+            raise SystemExit(
+                f"cut short after {budget} s: {len(done)} of {len(entries)} documents rendered"
+                + (", saved; run again to go on" if cache else "")
+            ) from None
+        pool.shutdown(wait=True)
     for document, _ in done.values():
         document.rows, document.apparatus = rows, apparatus
     return {entry.key: done[entry.key] for entry in entries}
 
 
-def render_all(jobs=1):
+def render_all(jobs=None, cache=None, budget=None):
     """{path: text} for every page of the book, its numbers and the lessons' numbers; the
-    documents rendered in `jobs` processes, with the same text as in one."""
+    documents rendered in `jobs` processes, with the same text as in one, and with `cache`
+    read from and saved to .cache/book/ (_rendered). Left unset, `jobs` is BOOK_JOBS (else 1)
+    and `cache` is BOOK_CACHE=1, so that tests/test_book.py can be run in parallel and cached."""
+    import os
+
+    jobs = int(os.environ.get("BOOK_JOBS", "1")) if jobs is None else jobs
+    cache = os.environ.get("BOOK_CACHE") == "1" if cache is None else cache
     plan = Plan()
     rows = assumption_rows()
     apparatus = Apparatus()
     documents, bodies = {}, {}
-    for key, (document, made) in _rendered(plan, rows, apparatus, jobs).items():
+    for key, (document, made) in _rendered(plan, rows, apparatus, jobs, cache, budget).items():
         documents[key], bodies[key] = document, made
     numbers = {key: dict(sorted(d.labels.items())) for key, d in documents.items()}
 
@@ -1411,9 +1480,13 @@ def stale_pages(built):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--check", action="store_true", help="fail if a page on disk is stale")
-    parser.add_argument("--jobs", type=int, default=1, help="render the documents in this many processes")
+    parser.add_argument("--jobs", type=int, help="render the documents in this many processes")
+    parser.add_argument(
+        "--cache", action="store_true", default=None, help="reuse documents rendered from the same inputs"
+    )
+    parser.add_argument("--budget", type=float, help="with --jobs, stop the workers after this many seconds")
     arguments = parser.parse_args(argv)
-    built = render_all(arguments.jobs)
+    built = render_all(arguments.jobs, arguments.cache, arguments.budget)
     stale = []
     for out, page in built.items():
         if arguments.check:
