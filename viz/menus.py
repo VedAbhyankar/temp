@@ -204,6 +204,12 @@ class Menus:
 
             if getattr(self, "gpu3d", None) is None:
                 self.gpu3d = Gpu3DWindow()
+                self.gpu3d.source = self  # it reads the Show switches and the follow from the sandbox
+                view = self.gpu3d.view  # and sends what the other views send (viz.app._build_views)
+                view.object_clicked.connect(self.inspect)
+                view.edit_dragged.connect(self.drag_edit)
+                view.drag_started.connect(self._drag_started)
+                view.drag_finished.connect(self.refresh)
         except (ImportError, RuntimeError) as failure:
             self._say(f"The GPU 3D view needs PySide6 with Qt Quick 3D: {failure}")
             return None

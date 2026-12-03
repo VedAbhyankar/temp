@@ -133,3 +133,62 @@ class GroundGeometry(QQuick3DGeometry):
         self.setIndexData(QByteArray(indices.tobytes()))
         self.setBounds(QVector3D(-radius, height - 0.1, -radius), QVector3D(radius, height + 0.1, radius))
         self.update()
+
+
+@QmlElement
+class ArrowInstances(QQuick3DInstancing):
+    """Instances of one built-in primitive (an arrow's shaft or its head), each a 3x4 transform, a
+    colour and a row of custom data (20 floats, as BodyInstances), handed in as one flat table."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self._data = QByteArray()
+        self._count = 0
+
+    @property
+    def count(self):
+        return self._count
+
+    def set_table(self, table):
+        """table: array('f') of 20 floats an instance."""
+        self._data = QByteArray(table.tobytes())
+        self._count = len(table) // 20
+        self.markDirty()
+
+    def getInstanceBuffer(self):
+        return self._data, self._count
+
+
+@QmlElement
+class TrailGeometry(QQuick3DGeometry):
+    """The paths as one triangle strip of camera-facing ribbons (trail.vert gives each vertex its
+    width, facing the eye, so a path is a thick line however the scene is turned). A vertex is 12
+    floats: its place, the direction the path runs there, its age mark and its side (-1 or +1), and
+    its colour with opacity. The ribbons of the bodies are joined by degenerate triangles, so the
+    geometry needs no index and a body's block is its own. Each block is held by the view and only
+    its new points are written; this item takes the joined bytes."""
+
+    STRIDE = 12 * 4
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setStride(self.STRIDE)
+        self.setPrimitiveType(QQuick3DGeometry.PrimitiveType.TriangleStrip)
+        floats = QQuick3DGeometry.Attribute.ComponentType.F32Type
+        semantic = QQuick3DGeometry.Attribute.Semantic
+        self.addAttribute(semantic.PositionSemantic, 0, floats)
+        self.addAttribute(semantic.NormalSemantic, 12, floats)  # the direction of the path
+        self.addAttribute(semantic.TexCoordSemantic, 24, floats)  # age, side
+        self.addAttribute(semantic.ColorSemantic, 32, floats)
+        self.addAttribute(semantic.IndexSemantic, 0, QQuick3DGeometry.Attribute.ComponentType.U32Type)
+        self.vertices = 0
+
+    def set_blocks(self, blocks, lows, highs):
+        """blocks: the bodies' vertex blocks (bytes-like); lows, highs: the bounds, scene units."""
+        data = b"".join(blocks)
+        self.vertices = len(data) // self.STRIDE
+        self.setVertexData(QByteArray(data))
+        self.setIndexData(QByteArray(array("I", range(self.vertices)).tobytes()))
+        if self.vertices:
+            self.setBounds(QVector3D(*lows), QVector3D(*highs))
+        self.update()

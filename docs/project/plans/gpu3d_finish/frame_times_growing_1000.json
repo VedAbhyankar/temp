@@ -1,0 +1,10 @@
+[
+ {
+  "bodies": 1000,
+  "gpu_feed": 15.867667010752484,
+  "gpu_frame": 25.51977100665681,
+  "gpu_render": 9.231854492099956,
+  "gpu_spheres": 1000,
+  "gpu_places_written": 1500.0
+ }
+]
