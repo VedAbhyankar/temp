@@ -856,3 +856,7 @@ Put by the coordinating session from `docs/notes/rigor/tier7_audit.md`, `tier8_a
      is A9.3's); both stay linked from their original notes. Reason: the owner ruled that tier enforcement need not be
      mandatory, and a stated tier that is true keeps the check honest. Tiers 2 and 3 are cut over on main (every
      preset from its program, runs equal to the old builds).
+169. The owner, 2026-12-03: even once the milestone looks done, nothing goes to the owner for approval until every
+     preset has been opened, played and its explanation read, every page of the milestone's book chapters read, every
+     guide and lesson page read, and every film watched, one by one, with effort and thought. Each item gets its line
+     in a review ledger (docs/lab/mvp_review.md): what was opened, what was seen, the verdict, and the defect fixed.
