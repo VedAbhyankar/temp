@@ -592,18 +592,23 @@ Example, the construct's own example:
 
 ```scene
 body Ball
-  x (0.0 m, 1.0 m)
-  v (1.0 m/s, 0.0 m/s)
-  a (0.0 m/s^2, -9.8 m/s^2)
+  x 1.0 m
+  v -1.0 m/s
 
-watch w1: Ball.y reaches 0.0 m
+watch w1: Ball.x reaches 0.0 m
 
 rest Ball from w1
-
-stop when w1
 ```
 
-This example does not check: E308, E603.
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- A body named Ball.
+- Ball starts at 1.0 m, exact.
+- Ball moves at -1.0 m/s, exact.
+- A watch named w1 fires when Ball.x reaches 0.0 m.
+- Ball comes to rest from the moment w1 fires, and the other bodies run on.
+- The run stops at 1 s.
 
 
 ## `metric`
