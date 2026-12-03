@@ -78,6 +78,10 @@ class Clock:
         self._played_from = (self._last_tick, self.shown_time())  # the lag note
         self._timer.start()
         self.refresh()
+        record = self.preview_record
+        if self._playhead is None and record is not None and record.read_s > RECORDED_READ and self._wants_recorded():
+            self._enter_recorded()  # a scene that is dear to read plays from the recording from the click on
+            self._draw_recorded()  # its first frame is drawn here, at the click, where the first drawing's cost is not a hitch
 
     def pause(self):
         self._timer.stop()
