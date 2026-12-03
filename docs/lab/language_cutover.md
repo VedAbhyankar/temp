@@ -324,7 +324,7 @@ content defects. Each item names what is needed and what the program does meanwh
    and CLOCK_WITHOUT_A_LEAST_COUNT keep the ground frame; the same change would draw their gaps. A view centred on a pair of
    bodies (a header `follow` that takes two names and frames them) would draw all three from one program.
 
-## Tiers 6 and 7 (partly cut over)
+## Tiers 6 and 7 (partly cut over; whole since the section at the end)
 
 Neither tier is in `CUT_OVER`: a tier joins it only when all its presets are programs. 6 of Tier 6's 18 presets and 18 of Tier
 7's 23 (the 17 below and NEWTONS_PENDULUM_COLLISIONS of Tier 4) are built from `worlds/tierT/KEY.scene` with their build functions deleted; the rest stay on their Python build
@@ -441,3 +441,32 @@ a plane view of four axes; a pair restitution's `with` and a speed law (`restitu
 Evidence kept as Python functions, found by the key (`evidence_kept.KEPT_BY_NAME`): 28 of Tier 5 (the Kepler, moon-test and Cavendish
 rows, Kater's pendulum, the predictions, Neptune's, the Principia's, the tides', the oblate presets', GROWING_G and NEGATIVE_MASS_RUNAWAY).
 The other 36 have no evidence and no reason for lacking it (`LACKING`).
+
+## The cutover of Tiers 6 and 7 (2026-12-03)
+
+`CUT_OVER = ("0", "1", "2", "3", "4", "5", "6", "7")`: every preset of Tiers 6 and 7 is built by `Preset.from_program` over
+`worlds/tierT/KEY.scene`, and the Python build functions of the last 17 are deleted (12 of Tier 6, 5 of Tier 7). Tier 6 holds 15
+presets (its 18 programs, less the three Foucault pendulums, whose programs state `tier 9` for the string's spring, A9.1, so
+they list under Tier 9 as Tier 5's seven did) and Tier 7 holds 23.
+
+What `tools/migrate.py` gained: `add_body_in_space` is written as a `body_in_space` block (the ellipsoid as `semi_axes`, the
+quaternion as `tilt_axis` and `tilt`, the orbiters as `first_*` and `second_*`, the moments as a vector); a `SpeedLaw` is
+written as `restitution law` with its five lines; and a row's form with no hole (`restitution law`) is chosen only where no
+value fills another form of the row (the constant `restitution 1.0` was written as `restitution law`, `e 1.0` before).
+
+Parity (`tools/language_parity.py`, on the Python presets of the commit before the deletions, against the programs): the 17
+agree in their runs, readings and evidence (the stop and each watch's events, each body's final state, bit for bit).
+
+| Preset | Verdict | Cause of the difference in the calls |
+|---|---|---|
+| TENNIS_RACKET_FLIP, POINSOT_CONSTRUCTION, TOUTATIS_TUMBLES | equal | none |
+| FOUCAULT_PENDULUM_AT_BLUMENAU, _ON_A_TURNTABLE, _AT_THE_OBSERVATOIRE, ROD_FROM_LUMPS | equal run, calls differ | T67-2: `orientation` and `omega` passed as zero where the build passes None |
+| MOON_LIBRATION, PRECESSION_OF_THE_EQUINOXES | equal run, calls differ | the tilt's quaternion rebuilt from the angle's value: the same nominal quaternion, its enclosure radius narrower (8.5e-22 against 2.5e-21 in the vector part of the Moon's); the run's readings are equal |
+| ONE_TORQUE_THREE_SHAPES, REACTION_WHEEL, WHERE_THE_MASS_IS | equal run, calls differ | T67-2 |
+| BALL_BOUNCES_HIGHER, CRADLE_THAT_GAINS | equal run, calls differ | the place of `bend`: after `set_axes` in the build, before it in the lowering |
+| ICE_SPHERES_AND_SATURNS_RINGS, ICE_LAW_BESIDE_CONSTANT_E, THE_BREAK | equal run, calls differ | T67-1: `restitution` made after the bodies (phase 4) in the lowering, before them in the build |
+
+Evidence: five Tier 6 presets keep Python functions (`evidence_kept.KEPT_TIER6`: both Foucault pendulums with a dataset's runs
+beside the bob's turning, TOUTATIS_TUMBLES, MOON_LIBRATION, PRECESSION_OF_THE_EQUINOXES); POINSOT_CONSTRUCTION,
+TENNIS_RACKET_FLIP, ROD_FROM_LUMPS, the turntable pendulum, both ice presets and THE_BREAK have none and no reason for lacking it
+(`LACKING`).

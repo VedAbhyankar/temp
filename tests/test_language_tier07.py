@@ -32,8 +32,8 @@ PHASES = {"static": 3, "friction": 4, "solver": 2, "collisions": 2}
 TIERS = {"static": "7", "friction": "8", "solver": "7", "collisions": "4"}
 ASSUMPTIONS = {"static": "A7.1", "friction": "A8.3", "solver": "A7.5", "collisions": "A4.8"}
 PENDING_SLOTS = {}  # the static body's shape is a property row of its own (owner static), built by the template
-STATIC_LINES_IN_CORPUS = 15  # the static lines of the Tier 7 programs, counted by the last test of this file
-COLLISION_LINES_IN_CORPUS = 20  #the collisions lines of the Tier 7 programs, all of `collisions contact`
+STATIC_LINES_IN_CORPUS = 17  # the static lines of the Tier 7 programs, counted by the last test of this file
+COLLISION_LINES_IN_CORPUS = 22  #the collisions lines of the Tier 7 programs, all of `collisions contact`
 WORDS = {  # the collisions words with their tiers: the one row is Tier 4's (K6), its word contact Tier 7's (A7.1)
     "elastic": ("4", "A4.6"), "stick": ("4", "A4.7"), "contact": ("7", "A7.1"), "none": ("4", "A4.4"),
 }
