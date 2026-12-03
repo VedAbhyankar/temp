@@ -24,7 +24,7 @@ At t = 0.5 s, the 15° ball is 1.36 m up and already 9.66 m along; the 75° ball
 
 At t = 1.057 s, the 15° ball lands 20.4 m out, while the 75° ball is still climbing at 8.94 m/s.
 
-At t = 3.935 s, the 75° ball lands 20.37 m out, where the 15° ball landed 2.88 s earlier, and the run stops. The 30° and 60° balls landed together at 35.28 m, at 2.04 s and 3.53 s; the 45° ball, at 2.88 s, went farthest, 40.73 m.
+At t = 3.935 s, the 75° ball lands 20.37 m out, where the 15° ball landed 2.88 s earlier, and the run stops. The 30° and 60° balls landed at one place, 35.28 m out, at 2.04 s and 3.53 s; the 45° ball, at 2.88 s, went farthest, 40.73 m.
 
 ### What it shows
 
@@ -32,7 +32,7 @@ Galileo's result: the range is largest at 45° and equal for angles as far above
 
 ### Try
 
-Change 15° and 75° to 20° and 70°: both land 26.24 m away, at 1.396 s and 3.836 s.
+Change 15° and 75° to 20° and 70°: both land 26.18 m away, at 1.393 s and 3.828 s.
 
 ### Where the model stops
 
