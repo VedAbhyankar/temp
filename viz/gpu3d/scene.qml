@@ -31,8 +31,6 @@ Item {
     property color line: "#e3e6eb"
     readonly property real pixelSize: 2 * Math.tan(Math.PI / 180 * camera.fieldOfView / 2) / Math.max(1, view.height)
 
-    function project(x, y, z) { return view.mapFrom3DScene(Qt.vector3d(x, y, z)) }
-
     View3D {
         id: view
         anchors.fill: parent
@@ -147,8 +145,6 @@ Item {
             depthBias: 2
             materials: CustomMaterial {
                 shadingMode: CustomMaterial.Shaded
-                sourceBlend: CustomMaterial.SrcAlpha
-                destinationBlend: CustomMaterial.OneMinusSrcAlpha
                 cullMode: Material.NoCulling
                 depthDrawMode: Material.NeverDepthDraw
                 vertexShader: "trail.vert"
@@ -215,6 +211,7 @@ Item {
             required property var modelData
             readonly property vector3d spot: {
                 camera.scenePosition; origin.eulerRotation; origin.position; root.distance; view.width; view.height
+                if (!view.camera) return Qt.vector3d(0, 0, -1)
                 return view.mapFrom3DScene(Qt.vector3d(modelData.x, modelData.y, modelData.z))
             }
             visible: spot.z > 0
@@ -245,6 +242,7 @@ Item {
         id: ring
         readonly property vector3d spot: {
             camera.scenePosition; origin.eulerRotation; origin.position; root.distance; view.width; view.height
+            if (!view.camera) return Qt.vector3d(0, 0, -1)
             return view.mapFrom3DScene(Qt.vector3d(root.selection.x, root.selection.y, root.selection.z))
         }
         readonly property real across: {
