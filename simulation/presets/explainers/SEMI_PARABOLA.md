@@ -14,9 +14,9 @@ The Ball leaves (0, 44.1) m at (10, 0) m/s with the Earth's surface pull. A watc
 
 At t = 1 s, the ball is 10 m along and 4.9 m down, at 39.19 m.
 
-At t = 2 s, it is 20 m along and 19.6 m down, at 24.47 m: twice as far along, four times as far down.
+At t = 2 s, it is 20 m along and 19.64 m down, at 24.46 m: twice as far along, four times as far down.
 
-At t = 2.997 s, it lands 29.97 m out, moving at (10, −29.43) m/s, and the run stops.
+At t = 2.997 s, it lands 29.97 m out, moving at (10, −29.43) m/s; the run stops at the next step, 2.998 s.
 
 ### What it shows
 

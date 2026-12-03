@@ -188,11 +188,17 @@ class BodyDrawing:
         left = max(2.0, getattr(self, "_left", 0.0) + 2.0)  # the plane keeps clear of its band of numbers
         field = QRectF(left, 2.0, self._drawn_width() - left - 2.0, self.height() - 24.0)
         place = None
+        shafts = [  # points along the arrows drawn from this body (its v and a): a name laid on one hides it
+            QPointF(tail.x() + k / 8 * (tip.x() - tail.x()), tail.y() + k / 8 * (tip.y() - tail.y()))
+            for tail, tip, _ in getattr(self, "_arrows", ())
+            if abs(tail.x() - point.x()) < 3.0 and abs(tail.y() - point.y()) < 3.0
+            for k in range(1, 9)
+        ]
         for dx, dy in spots:
             tried = QRectF(point.x() + dx, point.y() + dy, wide, high)
             if field.contains(tried) and not any(
                 tried.adjusted(-2, -1, 2, 1).intersects(taken) for taken in self._names
-            ):
+            ) and not any(tried.contains(dot) for dot in shafts):
                 place = tried
                 break
         if place is None:
