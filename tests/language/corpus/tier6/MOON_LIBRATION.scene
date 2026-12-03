@@ -1,8 +1,13 @@
 language 1
 scene "The Moon's free libration"
-axes 3
-tier 6
-step 172800.0 s
-# not yet: add_body_in_space('Moon', orientation=..., orbiters=..., watch=...)
-stop at 138240000.0 s
+  description "The Moon's long axis swings about the line to the Earth by 1.296 arcseconds, its period set by gamma = (B - A)/C, beside the 1056.13 days of the laser data."
+  follow Moon
+  view solid
 
+tier 6
+
+axes 3
+step 172800.0 s
+
+# not yet: add_body_in_space(name='Moon', mass=7.35e+22 kg, moments=(Quantity(8.69603746842e+34, kg m^2, radius=3.68934881474..., omega=(0.0 1/s, 0.0 1/s, 2.6616957278072153e-06 1/s (exactly)), sub_step=8640.0 s (8640.0 to 8640.000000000002), orientation=Quaternion(1 ± 5e-12, (0, 0, 3.14159e-06) ± 2.5e-21 1), orbiters=[<simulation.bodies_in_space.Orbiter object at 0x105486660>], watch='swing')
+stop at 138240000.0 s

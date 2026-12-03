@@ -1,34 +1,36 @@
 language 1
 scene "A rod struck at its centre and off it"
-axes 2
+  description "Two 1 kg pucks at 1 m/s strike two 1 kg rods 1 m long: at the centre the puck stops and the rod slides at 1 m/s; 0.45 m off centre the rod slides at 0.452 m/s and turns at 2.44 rad/s, and the puck goes on at 0.548 m/s."
+  follow "Rod struck off centre"
+  view plane
+
 tier 7
+
+axes 2
 step 0.0001 s
 collisions contact
-restitution 1.0
 
 body "Rod struck at its centre"
-  mass 1.0 kg
   shape box 0.05 m by 1.0 m
-  x (0.0, 1.0) m
-  v (0.0, 0.0) m/s
-
+  x (0.0 m, 1.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 1.0 kg
 body "Rod struck off centre"
-  mass 1.0 kg
   shape box 0.05 m by 1.0 m
-  x (0.0, -1.0) m
-  v (0.0, 0.0) m/s
-
+  x (0.0 m, -1.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 1.0 kg
 body "Puck at the centre"
-  mass 1.0 kg
   shape disc 0.05 m
-  x (-0.375, 1.0) m
-  v (1.0, 0.0) m/s
-
+  x (-0.375 m, 1.0 m)
+  v (1.0 m/s, 0.0 m/s)
+  mass 1.0 kg
 body "Puck off centre"
-  mass 1.0 kg
   shape disc 0.05 m
-  x (-0.375, -0.55) m
-  v (1.0, 0.0) m/s
+  x (-0.375 m, -0.55 m)
+  v (1.0 m/s, 0.0 m/s)
+  mass 1.0 kg
+
+restitution 1.0
 
 stop at 1.0 s
-

@@ -1,0 +1,32 @@
+language 1
+scene "One torque, three shapes"
+  description "1 N m on a disc, a square and a rod of 6 kg each turns them at 1.33, 1 and 2 rad/s^2: the farther the mass from the centre, the larger I and the slower the turning."
+  follow Square
+  view plane
+
+tier 6
+
+axes 2
+step 0.001 s
+
+body Disc
+  shape disc 0.5 m
+  x (-2.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 6.0 kg
+body Square
+  shape box 1.0 m by 1.0 m
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 6.0 kg
+body Rod
+  shape box 1.0 m by 0.0 m
+  x (2.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 6.0 kg
+
+torque twist on Disc = 1.0 N m
+torque twist_2 on Square = 1.0 N m
+torque twist_3 on Rod = 1.0 N m
+
+stop at 2.0 s

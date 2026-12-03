@@ -35,6 +35,11 @@ lines against the datasets GALILEO and TIMED_FALLS.
 Presets of a tier cut over that state neither evidence nor a reason for lacking it (`LACKING`) leave the gap counted
 as lacking (Preset's docstring, decision 94); their programs hold no `evidence` and no `no_evidence` line.
 
+Tier 7 keeps four (BALL_BOUNCES_BACK, BALL_BOUNCES_LOWER, BALL_BOUNCES_ON_THE_MOON, BLOCK_ON_A_FRICTIONLESS_SLOPE:
+`tier7.KEPT_EVIDENCE`), each a prediction worked at the run from the drag's bound (`bounce_drag`) or the folio's power,
+set beside a dataset's record; the other Tier 6 and Tier 7 presets built from their programs have no evidence and no
+reason for lacking it (the open gap).
+
 The functions stand in the modules of their data, and are found here when a program's preset is made, which happens at
 the foot of those modules.
 """
@@ -54,7 +59,15 @@ LACKING = frozenset(
         "PUSH_APART", "ZERO_OF_POTENTIAL", "HEAVY_AND_LIGHT_ENERGY", "KICKS_IN_SPACE", "DRONE_CLIMB",
         "PULL_SWITCHED_ON_MID_FLIGHT", "WORK_SEEN_FROM_A_TRAIN", "CRASH_AS_A_FALL",
     }
-)  # the presets of Tiers 2 and 3 with no evidence and no reason for lacking it (the open gap)
+) | frozenset(
+    {
+        "BALL_ACROSS_A_MERRY_GO_ROUND", "SPINNING_WHEEL", "MOTOR_SPINS_A_WHEEL", "BRAKED_FLYWHEEL",
+        "ONE_TORQUE_THREE_SHAPES", "SPINNING_BATON", "REACTION_WHEEL", "COUPLE_AND_PUSH", "WHERE_THE_MASS_IS",
+        "BOX_LANDS_ON_A_CORNER", "DISCS_MEET_OFF_CENTRE", "THREE_BOX_STACK", "NEWTONS_CRADLE", "SUPERBALL_IN_A_BOX",
+        "BALL_OFF_A_WALL", "ROD_STRUCK_OFF_CENTRE", "CORNER_SENDS_IT_BACK", "PUSHES_ON_TWO_LINES",
+        "GLANCING_HIT_WITHOUT_THE_THIRD_LAW", "BALL_BOUNCES_HIGHER", "CRADLE_THAT_GAINS",
+    }
+)  # the presets of Tiers 2, 3, 6 and 7 with no evidence and no reason for lacking it (the open gap)
 
 
 def found_by(key):
@@ -62,6 +75,10 @@ def found_by(key):
     the program's lines must state it."""
     if key in LACKING:
         return None
+    if key in ("BALL_BOUNCES_BACK", "BALL_BOUNCES_LOWER", "BALL_BOUNCES_ON_THE_MOON", "BLOCK_ON_A_FRICTIONLESS_SLOPE"):
+        from simulation.presets.tier7 import KEPT_EVIDENCE
+
+        return KEPT_EVIDENCE[key]
     if key == "MASSES_FALL_TOGETHER":
         from simulation.presets.tier2 import _falling_evidence
 

@@ -1,27 +1,30 @@
 language 1
 scene "A ball off a wall"
-axes 2
+  description "Two 0.2 kg balls meet a wall at 2 m/s, 30° from its normal: the one with e = 1 leaves at 30°, the one with e = 0.5 at 49.1°, its speed across the wall halved and its speed along the wall kept."
+  follow "Soft ball"
+  view plane
+
 tier 7
+
+axes 2
 step 0.0001 s
 collisions contact
-restitution 1.0
 
 static Wall
   shape box 0.5 m by 4.0 m
-  x (1.25, 0.0) m
-
+  x (1.25 m, 0.0 m)
 body "Elastic ball"
-  mass 0.2 kg
   shape disc 0.1 m
-  x (0.0, 0.6) m
-  v polar(2 m/s, 30 degrees)
-
+  x (0.0 m, 0.6 m)
+  v (1.7320508075688772 m/s (1.7320508075688759 to 1.732050807568879), 0.9999999999999999 m/s (0.9999999999999989 to 1.000000000000001))
+  mass 0.2 kg
 body "Soft ball"
-  mass 0.2 kg
   shape disc 0.1 m
-  x (0.0, -0.6) m
-  v polar(2 m/s, 30 degrees)
+  x (0.0 m, -0.6 m)
+  v (1.7320508075688772 m/s (1.7320508075688759 to 1.732050807568879), 0.9999999999999999 m/s (0.9999999999999989 to 1.000000000000001))
+  mass 0.2 kg
 
-# not yet: set_pair_restitution('obj3', 'obj1')
+restitution 1.0
+restitution between "Soft ball" and Wall 0.5
+
 stop at 1.0 s
-

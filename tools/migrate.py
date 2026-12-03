@@ -26,6 +26,8 @@ from __future__ import annotations
 import argparse
 import difflib
 import functools
+import importlib
+import inspect
 import math
 import os
 import re
@@ -98,7 +100,7 @@ def _holds(template, slots):
     return not any(slots.get(slot) is not None for slot in template.get("unless_any", ()))
 
 
-def _match(method, full):
+def _match(method, full, explicit=None):
     """The construct a call makes: (row, template, own) where own holds the slots the template names, or None.
 
     A slot's value for a condition is the call's argument of the parameter that any template of the row maps to it
@@ -117,13 +119,91 @@ def _match(method, full):
                     param_of.setdefault(src, param)
         slots = {src: full.get(param) for src, param in param_of.items()}
         for template in templates:
-            if _holds(template, slots):
+            built = _built_properties(row, template, full)
+            if built is None:
+                continue
+            # an argument the call gives and the template names nowhere would be lost in the program: no match
+            named = set(template.get("args", {})) | {template.get("build_param")}
+            defaults = {name: item.default for name, item in inspect.signature(getattr(Scene, method)).parameters.items()}
+            if any(param not in named and not _is_default(explicit[param], defaults.get(param)) for param in (explicit or ())):
+                continue
+            if _holds(_without_built(template), slots):
                 own = {src: full.get(param) for param, src in template.get("args", {}).items() if src in row.slots}
+                if built:
+                    own[PROPS_KEY] = built
                 for param, src in template.get("args", {}).items():
                     if src == "owner":  # a property row: the call's object is the owning body, set aside under a key no slot has
                         own[OWNER_KEY] = full.get(param)
                 return row, template, own
     return None
+
+
+def _is_default(value, default):
+    """A call's argument is the method's default (a word, a number, a switch or nothing, equal as such), so the call says nothing the program omits."""
+    return value is default or (isinstance(value, (str, int, bool)) and type(value) is type(default) and value == default)
+
+
+def _without_built(template):
+    """A template with no `when` or `if` on the property its `build` makes: that test is the class of the built object
+    (`_built_properties`)."""
+    if "build" not in template:
+        return template
+    return {key: value for key, value in template.items() if key not in ("if", "when")}
+
+
+def _built_properties(row, template, full):
+    """The property rows a call's built argument and its owned slots write as lines of the body's block (S31, S32): the
+    template's `build` class (physics.rotation.shapes.Disc), its `build_args` read off the object (`radius` as the shape's
+    `disc_radius`), and the angle and omega, whose slots belong to property rows of the owner. None where the template
+    builds a class the argument is not (a Ball is no Disc here); the empty list where the template builds nothing and no
+    owned slot has a value."""
+    properties = []
+    if "build" in template:
+        module, _, name = template["build"].rpartition(".")
+        built = full.get(template["build_param"])
+        if type(built) is not getattr(importlib.import_module(module), name):
+            return None
+        shape_row = next(r for r in CONSTRUCTS.rows if r.owner == row.word and set(template["build_args"].values()) & set(r.slots))
+        properties.append((shape_row, {slot: getattr(built, attr) for attr, slot in template["build_args"].items()}))
+    holders = (row.word, row.declares)  # a static body's block holds the properties of a body (`declares = "body"`)
+    for param, src in template.get("args", {}).items():
+        if src in row.slots or src == "owner" or full.get(param) is None or param == template.get("build_param"):
+            continue
+        owned = next((r for r in CONSTRUCTS.rows if r.owner in holders and src in r.slots), None)
+        if owned is not None:
+            properties.append((owned, {src: full[param]}))
+        elif any(r.word == src and r.owner in holders for r in CONSTRUCTS.rows):  # a built argument given to a body with no `build`
+            properties.append(_shape_of(full[param], row))
+    return properties
+
+
+def _shape_of(shape, row):
+    """The shape property of a body whose call takes the shape object itself (`add_static_body`): the property row and its
+    slots, found from the `build` templates of the body row (the shape's class, its `build_args` read off the object)."""
+    body = next(r for r in CONSTRUCTS.rows if r.word == row.declares)
+    for template in body.calls:
+        if "build" not in template:
+            continue
+        module, _, name = template["build"].rpartition(".")
+        if type(shape) is getattr(importlib.import_module(module), name):
+            shape_row = next(r for r in CONSTRUCTS.rows if r.owner == body.word and set(template["build_args"].values()) & set(r.slots))
+            return shape_row, {slot: getattr(shape, attr) for attr, slot in template["build_args"].items()}
+    raise Unwritten(f"{row.word}: the shape {shape!r} has no property row")
+
+
+def _angle_of(kind):
+    """The angle exponent of a slot type's unit (`quantity rad/s`: 1; `vector rad/s^2`: 1; `quantity m`: 0), as the
+    program writes the unit: the engine's quantity carries no angle, the language's carries k (S10)."""
+    unit = kind.split(" ", 1)[1] if " " in kind else ""
+    if unit == "angle":
+        return 1
+    top, _, bottom = unit.partition("/")
+    exponent = 0
+    for part, sign in ((top, 1), (bottom, -1)):
+        for token in part.replace("(", " ").replace(")", " ").split():
+            if token == "rad" or token.startswith("rad^"):
+                exponent += sign * (int(token[4:]) if "^" in token else 1)
+    return exponent
 
 
 @functools.lru_cache(maxsize=None)
@@ -152,23 +232,24 @@ def _radius(half):
     raise Unwritten(f"no decimal of at most 17 places reads to the radius {half!r} (B40a: by hand)")
 
 
-def _quantity(q):
-    """A quantity with no cause as the program writes it (K3, K4): the number, its unit, its ends or `+- H`."""
-    unit = numbers.coherent_unit(q.dimension, angle=getattr(q, "angle", 0))
+def _quantity(q, angle=None):
+    """A quantity with no cause as the program writes it (K3, K4): the number, its unit, its ends or `+- H`. `angle` is
+    the angle exponent of the slot's type, where the slot is an angle's (`rad/s`): the engine's quantity carries none."""
+    angle = getattr(q, "angle", 0) if not angle else angle
+    unit = numbers.coherent_unit(q.dimension, angle=angle)
     suffix = " " + unit if unit else ""
     if q.lower < 0.0 < q.upper:
         half = q.upper - q.value
         if q.value - half != q.lower or q.value + half != q.upper:
             raise Unwritten(f"a range {q.lower!r} to {q.upper!r} crosses zero and is not symmetric (B40a: by hand)")
         return f"{q.value!r}{suffix} +- {_radius(half)}{suffix}"
-    view = SimpleNamespace(value=q.value, lower=q.lower, upper=q.upper, dimension=q.dimension,
-                           angle=getattr(q, "angle", 0))
+    view = SimpleNamespace(value=q.value, lower=q.lower, upper=q.upper, dimension=q.dimension, angle=angle)
     return printer.value_text(view)
 
 
-def _vector(v):
+def _vector(v, angle=None):
     """A vector as its components, each with its own unit and ends, as the corpus writes them: `(0.0 m/s^2, 2.0 m/s^2)`."""
-    return "(" + ", ".join(_quantity(c) for c in v.components) + ")"
+    return "(" + ", ".join(_quantity(c, angle) for c in getattr(v, "components", v)) + ")"
 
 
 def _text(row, slot, value, names):
@@ -194,22 +275,33 @@ def _text(row, slot, value, names):
         return str(value)
     if isinstance(value, str):
         return value
-    if hasattr(value, "components"):
-        return _vector(value)
-    return _quantity(value)
+    angle = _angle_of(kind)
+    if hasattr(value, "components") or isinstance(value, tuple):  # a tuple of quantities is a vector's components
+        text = _vector(value, angle)
+    else:
+        text = _quantity(value, angle)
+    if kind == "quantity N m":  # the torque's unit: the coherent unit of its dimension is the joule
+        text = re.sub(r"\bJ\b", "N m", text)
+    return text
 
 
 def _form(row, own, names):
-    """The row's first form with its holes filled: an optional part `[ ... ]` stays when all its holes hold values."""
-    text = row.forms[0]
+    """The first of the row's forms whose holes all hold values, filled: an optional part `[ ... ]` stays when all its
+    holes hold values. A row of two forms (`restitution between <first> and <second> <e>`, `restitution <e>`) is written
+    in the form its call fills."""
+    for text in row.forms:
+        filled = _fill_form(text, row, own, names)
+        if filled is not None:
+            return filled
+    raise Unwritten(f"{row.word}: a hole of {row.forms[0]!r} has no value")
+
+
+def _fill_form(text, row, own, names):
     while (match := OPTIONAL.search(text)) is not None:
         inner = _fill(match.group(1), row, own, names)
         before, after = text[: match.start()].rstrip(), text[match.end():]
         text = before + (" " + inner.strip() if inner is not None else "") + after
-    filled = _fill(text, row, own, names)
-    if filled is None:
-        raise Unwritten(f"{row.word}: a hole of {row.forms[0]!r} has no value")
-    return filled
+    return _fill(text, row, own, names)
 
 
 def _fill(segment, row, own, names):
@@ -234,7 +326,8 @@ def _short(value):
 
 def _body_lines(row, own, names, form_text):
     """The statement's lines: the form, then one property a line for each slot the form does not hold."""
-    holes = set(HOLE.findall(row.forms[0]))
+    used = next(text for text in row.forms if _fill_form(text, row, own, names) is not None)  # the form the line was written in
+    holes = set(HOLE.findall(used))
     lines = [form_text]
     for slot, value in own.items():
         if slot in holes or value is None or slot in (OWNER_KEY, PROPS_KEY):
@@ -318,6 +411,8 @@ class _Statements:
             value = full["value"]
             if isinstance(value, bool):
                 text = "on" if value else "off"
+            elif isinstance(value, tuple) and len(value) == 2:  # a bent range (A7.6): `L to U`, each end plainly
+                text = " to ".join(_short_bend(end) for end in value)
             elif hasattr(value, "dimension"):
                 text = _short_bend(value)
             else:
@@ -352,6 +447,17 @@ def _ends_earlier(row, template, own, entries):
     return False
 
 
+def _label_torques(entries):
+    """The Scene keeps a torque's name per body, the language one name per scene (E301): a second torque of a name takes
+    the label `NAME_2`, a third `NAME_3`, as the error's help says. The rename shows in the calls, never in a run."""
+    seen = {}
+    for row, own in (entry for entry in entries if entry[0].word == "torque"):
+        name = own["name"]
+        seen[name] = seen.get(name, 0) + 1
+        if seen[name] > 1:
+            own["name"] = f"{name}_{seen[name]}"
+
+
 def _program(preset, scene, calls):
     """The program's text before the printer, and the list of the calls the table makes no row of."""
     names = {}
@@ -374,7 +480,7 @@ def _program(preset, scene, calls):
         if line is not None:
             body.extend([line, ""])
             continue
-        made = _match(method, full)
+        made = _match(method, full, explicit)
         if made is None:
             missing.append(method)
             shown = ", ".join(f"{key}={_short(names.get(value, value) if isinstance(value, str) else value)}"
@@ -396,6 +502,7 @@ def _program(preset, scene, calls):
         entry = [row, own]
         entries.append(entry)
         body.append(entry)
+    _label_torques(entries)
     # the lines of calls no row makes stand after the header: a comment placed after a statement is moved by the
     # printer into the block before it, and a comment at the end of a program is not stable on a second print (B22)
     text = []
@@ -451,12 +558,22 @@ def migrate_preset(preset, target):
         text, missing = _program(preset, scene, recorder.calls)
     except Unwritten as reason:
         return "by hand", None, str(reason)[:160], []
+    except AttributeError as failure:  # a call's argument no slot type writes (a tuple, a law object): by hand
+        return "by hand", None, f"no written form for an argument: {str(failure)[:120]}", []
     canonical, codes = _canonical(text, str(target))
     if canonical is None:
         return "refused", None, ", ".join(codes), []
     if missing:
         return "waiting", canonical, f"{len(missing)} calls with no row", missing
     checked = pipeline.check(canonical, file=str(target))
+    needed = [int(m.group(1)) for error in checked.errors if error.code == "E502"
+              for m in [re.search(r"needs Tier (\d+)", error.message)] if m]
+    if needed and max(needed) > int(re.match(r"\d+", str(preset.tier)).group()):  # note 168: the program states the tier its rows need
+        text = re.sub(r"^tier \S+$", f"tier {max(needed)}", text, count=1, flags=re.M)
+        canonical, codes = _canonical(text, str(target))
+        if canonical is None:
+            return "refused", None, ", ".join(codes), []
+        checked = pipeline.check(canonical, file=str(target))
     found = sorted({error.code for error in checked.errors})
     if not found:
         return "migrated", canonical, "", []

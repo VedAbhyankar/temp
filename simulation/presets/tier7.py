@@ -442,6 +442,13 @@ def _bounce_evidence(*labels):
     return evidence
 
 
+KEPT_EVIDENCE = {  # the evidence of the presets built from their programs, found by their key (evidence_kept.found_by)
+    "BALL_BOUNCES_BACK": _bounce_evidence(basketball("27.7"), tennis("353")),
+    "BALL_BOUNCES_LOWER": _bounce_evidence(basketball("14.7"), basketball("15.7"), tennis("251"), tennis("274")),
+    "BALL_BOUNCES_ON_THE_MOON": _bounce_evidence(basketball("14.7"), basketball("15.7"), tennis("251"), tennis("274")),
+    "BLOCK_ON_A_FRICTIONLESS_SLOPE": _slope_evidence,
+}
+
 TIER7_PRESETS = [
     Preset(
         "BALL_BOUNCES_BACK",

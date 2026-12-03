@@ -1,22 +1,27 @@
 language 1
 scene "Each bounce a quarter as high"
-axes 2
+  description "The same ball with e = 0.5 rises to 0.25 m, then 0.0625 m, then 0.0156 m: each bounce keeps half the speed and a quarter of the height, h' = e² h."
+  follow Ball
+  view plane
+
 tier 7
+
+axes 2
 step 0.0002 s
 planet earth
 collisions contact
-restitution 0.5
 
 static Floor
   shape box 4.0 m by 1.0 m
-  x (0.0, -0.5) m
-
+  x (0.0 m, -0.5 m)
 body Ball
-  mass 0.5 kg
   shape disc 0.1 m
-  x (0.0, 1.1) m
-  v (0.0, 0.0) m/s
+  x (0.0 m, 1.1 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 0.5 kg
+
+restitution 0.5
 
 watch w1: Ball.v.y reaches 0.0 m/s
-stop at 1.2 s
 
+stop at 1.2 s

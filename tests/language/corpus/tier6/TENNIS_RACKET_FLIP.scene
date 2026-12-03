@@ -1,8 +1,13 @@
 language 1
 scene "A racket flips over its middle axis"
-axes 3
-tier 6
-step 0.01 s
-# not yet: add_body_in_space('Racket', shape=..., watch=...)
-stop at 4.0 s
+  description "A racket spun about the axis across its strings turns its face over every half period of its polhode; its angular momentum stays fixed in space."
+  follow Racket
+  view solid
 
+tier 6
+
+axes 3
+step 0.01 s
+
+# not yet: add_body_in_space(name='Racket', mass=0.3 kg, moments=None, omega=(0.12566370614359174 1/s (0.1256637061435917 to 0.12566370614359174), 12.566370614359172 1/s (exactly), 0.0 1/s), sub_step=0.001 s, shape=Ellipsoid(Quantity(0.34, m, radius=5.551115123125783e-17)..., watch='flip')
+stop at 4.0 s
