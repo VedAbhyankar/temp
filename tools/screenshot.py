@@ -46,6 +46,8 @@ def sandbox(key, steps=0, out=None):
         window.run_to_stop()
     else:
         for _ in range(int(steps)):
+            if window.scene.stopped:  # the Play button stops at the stop, and so does the picture
+                break
             window.step_once()
     if window.scene.gases():  # Tier 12: the drawer opens on the Gas page, with its views
         window.drawer.setCurrentWidget(window.readings_page)
