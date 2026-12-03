@@ -41,6 +41,7 @@ numbers their figures and equations for the lessons window, docs/notes/tier_note
 
     python tools/build_book.py           # write every page, the numbers, the lessons' numbers
     python tools/build_book.py --check   # exit 1 if a page on disk is stale
+    python tools/build_book.py --jobs 8  # the documents rendered in 8 processes, the same pages
 
 tests/test_book.py checks that the book on disk is what this makes.
 """
@@ -1300,20 +1301,61 @@ def lesson_numbers():
     return dict(sorted(found.items(), key=lambda item: int(item[0])))
 
 
-def render_all():
-    """{path: text} for every page of the book, its numbers and the lessons' numbers."""
+def render_document(entry, rows, apparatus):
+    """One written document rendered: (its Document, its body with references unresolved). Each
+    document runs in a Python session of its own, so documents render apart, in any order."""
+    document = Document(entry.key, rows, page=entry.page, apparatus=apparatus)
+    made = book_markdown.render(entry.source.read_text(encoding="utf-8"), document)
+    document.finish()
+    if not document.title:
+        raise ValueError(f"{entry.source.name} has no title: open it with '# Title'")
+    return document, made
+
+
+_WORKER = {}
+
+
+def _start_worker():
+    _WORKER.update(plan=Plan(), rows=assumption_rows(), apparatus=Apparatus())
+
+
+def _render_in_worker(key):
+    """render_document in a worker process: the Document comes back without its session, its
+    assumption rows and the apparatus, which the parent holds and puts back."""
+    entry = next(entry for entry in _WORKER["plan"].written() if entry.key == key)
+    document, made = render_document(entry, _WORKER["rows"], _WORKER["apparatus"])
+    document.python = document.rows = document.apparatus = None
+    return document, made
+
+
+def _rendered(plan, rows, apparatus, jobs):
+    """{key: (Document, body)} for every written document, in `jobs` processes (1: this one).
+    The longest documents (by their source's size) are handed out first."""
+    entries = plan.written()
+    if jobs <= 1:
+        return {entry.key: render_document(entry, rows, apparatus) for entry in entries}
+    import multiprocessing
+    from concurrent.futures import ProcessPoolExecutor
+
+    order = sorted(entries, key=lambda entry: -entry.source.stat().st_size)
+    context = multiprocessing.get_context("spawn")
+    with ProcessPoolExecutor(jobs, mp_context=context, initializer=_start_worker) as pool:
+        futures = {entry.key: pool.submit(_render_in_worker, entry.key) for entry in order}
+        done = {key: future.result() for key, future in futures.items()}
+    for document, _ in done.values():
+        document.rows, document.apparatus = rows, apparatus
+    return {entry.key: done[entry.key] for entry in entries}
+
+
+def render_all(jobs=1):
+    """{path: text} for every page of the book, its numbers and the lessons' numbers; the
+    documents rendered in `jobs` processes, with the same text as in one."""
     plan = Plan()
     rows = assumption_rows()
     apparatus = Apparatus()
     documents, bodies = {}, {}
-    for entry in plan.written():
-        document = Document(entry.key, rows, page=entry.page, apparatus=apparatus)
-        made = book_markdown.render(entry.source.read_text(encoding="utf-8"), document)
-        document.finish()
-        bodies[entry.key] = made
-        if not document.title:
-            raise ValueError(f"{entry.source.name} has no title: open it with '# Title'")
-        documents[entry.key] = document
+    for key, (document, made) in _rendered(plan, rows, apparatus, jobs).items():
+        documents[key], bodies[key] = document, made
     numbers = {key: dict(sorted(d.labels.items())) for key, d in documents.items()}
 
     def resolved(text, here):
@@ -1369,8 +1411,9 @@ def stale_pages(built):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--check", action="store_true", help="fail if a page on disk is stale")
+    parser.add_argument("--jobs", type=int, default=1, help="render the documents in this many processes")
     arguments = parser.parse_args(argv)
-    built = render_all()
+    built = render_all(arguments.jobs)
     stale = []
     for out, page in built.items():
         if arguments.check:
