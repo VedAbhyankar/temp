@@ -162,7 +162,7 @@ def _read(path):
 def _write(path, manifest, result_bytes):
     STORE.mkdir(parents=True, exist_ok=True)
     entry = {"python": sys.version, "files": manifest, "result": result_bytes}
-    temporary = path.with_suffix(".tmp")
+    temporary = path.with_suffix(f".{os.getpid()}.tmp")  # one per process: two runs of one preset at once each write their own
     with temporary.open("wb") as handle:
         pickle.dump(entry, handle)
     os.replace(temporary, path)
