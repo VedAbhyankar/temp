@@ -231,39 +231,39 @@ The landing: noticed `1.9974 ± 4.5e-16 s`, window `1.9972 to 1.9974 s`, calcula
 
 ### Load it
 
-Presets > Tier 0: Car braking to a stop, or `python3 -m viz --preset BRAKING_CAR`. The car moves at `30 m/s` with a = `-6 m/s^2`; a watch for v = 0 stops the scene.
+Presets, Tier 0, Car braking to a stop, or `python3 -m viz --preset BRAKING_CAR`. The car moves at `30 m/s` with a = `-6 m/s^2`; a watch for v = 0 stops the scene.
 
-At t = 1 s, by hand, 30 − 3 = 27 m at 24 m/s. Slowing down, Euler moves the car each step at the speed the step began with, a little fast, so this time it runs ahead, by ½ × 6 × 1 × 0.001 = 0.003 m. The sandbox: `27.003 ± 0.003 m` against `27 ± 4.7e-15 m`.
+At t = 1 s, by hand, 30 − 3 = 27 m at 24 m/s. Slowing down, Euler moves the car each step at the speed the step began with, a little fast, so this time it runs ahead, by ½ × 6 × 1 × 0.001 = 0.003 m. The Readings: `27.003 ± 0.0031 m` against the calculator's `27 ± 1.8e-14 m`.
 
-At t = 3 s, by hand, 90 − 27 = 63 m at 12 m/s. The sandbox: `63.009 ± 0.009 m`.
+At t = 3 s, by hand, 90 − 27 = 63 m at 12 m/s. The Readings: `63.009 ± 0.0091 m`.
 
-At t = 5 s, by hand, the car stops when 30 − 6t = 0, at 5 s, after 30 × 5 − 3 × 25 = 75 m. The status bar: `Stopped when Car reaches v = 0 m/s; the clock reads 5 ± 6.5e-16 s.` The Events row: noticed `5 ± 6.5e-16 s`, window `4.999 to 5.001 s`, calculator `5 s`, `validated`, the position over the window `74.999996 to 75.030004 m`. The Readings: x `75.015 ± 0.015 m`, Euler ahead by ½ × 6 × 5 × 0.001 = 0.015 m.
+At t = 5 s, by hand, the car stops when 30 − 6t = 0, at 5 s, after 30 × 5 − 3 × 25 = 75 m. The status bar: `Stopped when Car reaches v = 0 m/s; the clock reads 5 ± 1.8e-15 s.` Panels > Events: noticed `5 ± 1.8e-15 s`, window `4.999 to 5.001 s`, calculator `5 s`, `validated`. The Readings: x `75.015 ± 0.016 m`, Euler ahead by ½ × 6 × 5 × 0.001 = 0.015 m, and v `|x| ≤ 1.3e-11 m/s`, a range about zero.
 
 ### After the stop
 
-Press Play again. Tier 0's car does not stay stopped: its −6 m/s² goes on acting, and the car reverses. At 6 s the Readings show `72.018 ± 0.018 m` at `-6 ± 1.2e-12 m/s` (by hand, 75 − 3 = 72 m); at 10 s, `0.03 ± 0.03 m` at `-30 ± 2.1e-12 m/s`, back where it started. What lets real brakes go when the wheels stop is friction, a later tier's.
+Press Play again. Tier 0's car does not stay stopped: its −6 m/s² goes on acting, and the car reverses. At 6 s the Readings show `72.018 ± 0.019 m` at `-6 ± 1.2e-11 m/s` (by hand, 75 − 3 = 72 m); at 10 s, `|x| ≤ 0.061 m` at `-30 ± 2.3e-11 m/s`, back where it started. What lets real brakes go when the wheels stop is friction, a later tier's.
 
 ### A scheduled change
 
-To keep the car stopped, add 6 m/s² to its acceleration at 5 s: a scheduled change adds to the acceleration the body has, so −6 + 6 = 0 from then on (A0.26). Reload the preset, select the car (click it on the track, or in the Objects list), and in the Body panel's Scheduled changes of acceleration type `6` in the acceleration field and `5` in the from t field, leave until t empty, then press Add change. The table lists `5 s` and `adds 6 m/s^2; total 0 m/s^2` under `at t` and `acceleration added`. Run to the stop and play on: at 6 s the car still reads `75.015 ± 0.015 m`, its acceleration `0 m/s^2`. A change lands on the first step boundary that reaches its moment (A0.26). Remove change takes the selected row away before the change has taken effect; once it has, it is refused until Reset.
+To keep the car stopped, add 6 m/s² to its acceleration at 5 s: a scheduled change adds to the acceleration the body has, so −6 + 6 = 0 from then on (A0.26). Reload the preset and click the car on the view: the Body panel opens beside the Guide, with the Bodies list above and the car's values below. Open its section Scheduled changes of acceleration, type `6` in the field after adds and `5` in from t =, leave until t = empty, and press Add change. The table lists `5 s` and `adds 6 m/s^2; total 0 m/s^2` under `at t` and `acceleration added`. The program's line for the same change is `accelerate Car by 6.0 m/s^2 from 5.0 s`. Run to the stop and play on: at 6 s the car still reads `75.015 ± 0.016 m`, its acceleration `0 m/s^2`. A change lands on the first step boundary that reaches its moment (A0.26). Remove change takes the selected row away before the change has taken effect; once it has, it is refused until Reset.
 
 ## 10. A push added to gravity: [A push added to gravity](preset:ADDED_ACCELERATION)
 
 ### Load it
 
-Presets > Tier 0: A push added to gravity, or `python3 -m viz --preset ADDED_ACCELERATION`. A ball at rest at 100 m, with the Earth's pull at its surface, `-9.820223 m/s^2`, stepped every 0.001 s. The push is a scheduled change: select the ball, and the Body panel's schedule lists the change at `3 s`, adding `6 m/s^2`. A watch stops the scene when the ball reaches `x = 0 m`.
+Presets, Tier 0, A push added to gravity, or `python3 -m viz --preset ADDED_ACCELERATION`. A ball at rest at 100 m, with the Earth's pull at its surface, `-9.82022335 ± 6e-8 m/s^2`, stepped every 0.001 s. The push is a scheduled change, `accelerate Ball by 6.0 m/s^2 from 3.0 s` in the program: click the ball, and the Body panel's Scheduled changes of acceleration lists it at `3 s`, adding `6 m/s^2`. A watch stops the scene when the ball reaches `x = 0 m`.
 
 ### Look
 
-At t = 1 s, by hand, 100 − ½ × 9.820223 × 1² = 95.0899 m, falling at 9.820223 m/s. The run gives `95.0948 ± 0.005 m` at `-9.82022 ± 6e-8 m/s`, against the calculator's `95.0899 ± 3e-8 m`. The difference is Euler's lag, ½ × 9.820223 × 1 × 0.001 = 0.0049 m, inside the range.
+At t = 1 s, by hand, 100 − ½ × 9.820223 × 1² = 95.0899 m, falling at 9.820223 m/s. The Readings give `95.0947984 ± 0.005 m` at `-9.82022335 ± 6e-8 m/s`, against the calculator's `95.0898883 ± 3e-8 m`. The difference is Euler's lag, ½ × 9.820223 × 1 × 0.001 = 0.0049 m, inside the range.
 
-At t = 3 s, by hand, the ball is at 100 − 4.910112 × 9 = 55.8099 m, falling at 29.46067 m/s. The run gives `55.8237 ± 0.015 m` at `-29.4607 ± 1.8e-7 m/s`, against the calculator's `55.809 ± 2.7e-7 m`. The change takes effect at the first step whose time reaches 3 s, and from that step on the acceleration is the sum of the two.
+At t = 3 s, by hand, the ball is at 100 − 4.910112 × 9 = 55.8090 m, falling at 29.46067 m/s. The Readings give `55.8237253 ± 0.015 m` at `-29.4606701 ± 1.8e-7 m/s`, against the calculator's `55.8089949 ± 2.7e-7 m`, and the acceleration now reads `-3.82022335 ± 6e-8 m/s^2`. The change takes effect at the first step whose time reaches 3 s, and from that step on the acceleration is the sum of the two.
 
-At t = 3.5 s, by hand, the speed is 29.46067 + 3.820223 × 0.5 = 31.37078 m/s. The run gives `40.6168 ± 0.016 m` at `-31.3708 ± 2.1e-7 m/s`, against the calculator's `40.6011 ± 3.7e-7 m`.
+At t = 3.5 s, by hand, the speed is 29.46067 + 3.820223 × 0.5 = 31.37078 m/s. The Readings give `40.6168174 ± 0.016 m` at `-31.3707817 ± 2.1e-7 m/s`, against the calculator's `40.601132 ± 3.7e-7 m`.
 
-At t = 4.5 s, the run gives `7.33783 ± 0.018 m` at `-35.191 ± 2.7e-7 m/s`, against the calculator's `7.32024 ± 6e-7 m`.
+At t = 4.5 s, the Readings give `7.33783407 ± 0.018 m` at `-35.1910051 ± 2.7e-7 m/s`, against the calculator's `7.32023856 ± 6e-7 m`.
 
-At the stop, the ground is noticed at `4.707 ± 1.8e-15 s`. The event's window is `4.706 ± 0.0011 s`, from 4.7049 s to 4.7071 s, and it holds the calculator's moment, 4.70572 s, so the event is validated. At the noticed step the ball reads `-0.028155 ± 0.018 m` at `-35.9818 ± 2.8e-7 m/s`. The run's labelled model error for the uniform field over the fall is `0.000308 m`, the first omitted term of the planet's pull expanded about its surface. Without the push the ball lands at √(2 × 100 / 9.820223) = 4.5129 s, falling at 44.3 m/s, by hand.
+At the stop, `Stopped when Ball reaches x = 0 m; the clock reads 4.707 ± 1.8e-15 s.` The event's window is `4.705 to 4.707 s`, and it holds the calculator's moment, `4.70571743 ± 2e-8 s`, so the event is `validated`. At the noticed step the ball reads `-0.0281549672 ± 0.018 m` at `-35.9817913 ± 2.8e-7 m/s`. The program's labelled model error for the uniform field over the fall is 2 g_R h / R = 3.08 × 10⁻⁴ m/s² over the 100 m, the first omitted term of the planet's pull expanded about its surface. Without the push the ball lands at √(2 × 100 / 9.820223) = 4.5129 s, falling at 44.3 m/s, by hand.
 
 ### What it shows
 
@@ -273,66 +273,66 @@ One body with two stretches of constant acceleration, joined where position and 
 
 ### Load it
 
-Presets > Tier 0: Cruising at constant velocity, or `python3 -m viz --preset CRUISING`. A bike at `5 m/s`, a = `0 m/s^2`, stepped every 0.01 s, watched for x = 100 m.
+Presets, Tier 0, Cruising at constant velocity, or `python3 -m viz --preset CRUISING`. A bike at `5 m/s`, a = `0 m/s^2`, stepped every 0.01 s (`step = 0.01 ± 1.8e-18 s`), watched for x = 100 m.
 
-At t = 10 s, by hand, 50 m. With no acceleration, the speed at the start of a step is the speed throughout it, so Euler's step is the exact motion and the particle declares a truncation of exactly zero. The sandbox: `50 ± 1.4e-12 m`. The 1.4 × 10⁻¹² m is rounding alone: a thousand additions of 0.05 m, each rounded to the nearest binary64 number near 50 m, where half a unit in the last place is about 3.6 × 10⁻¹⁵ m, and each of those roundings counted exactly.
+At t = 10 s, by hand, 50 m. With no acceleration, the speed at the start of a step is the speed throughout it, so Euler's step is the exact motion and the particle declares a truncation of exactly zero. The Readings: `50 ± 2.7e-12 m`. The 2.7 × 10⁻¹² m is rounding alone: a thousand steps, each adding v·dt to the position, with the step's own range and each sum rounded to the nearest binary64 number, where half a unit in the last place is at most about 3.6 × 10⁻¹⁵ m below 64 m, every one of those roundings counted.
 
-At t = 20.01 s, by hand, 100/5 = 20 s. After two thousand roundings the bike at 20 s stands 3.5 × 10⁻¹² m short of 100 m (the Readings write it `100 ± 4.2e-12 m`), so the step ending at 20.01 s is the one that notices the mark. The Events row: noticed `20.01 ± 2.9e-15 s`, window `19.99 to 20.01 s`, calculator `20 s`, `validated`. The window covers either step, as rounding alone may decide between them.
+At t = 20.01 s, by hand, 100/5 = 20 s. After two thousand roundings the bike at 20 s stands 3.5 × 10⁻¹² m short of 100 m (the program gives `99.99999999999646 m (99.9999999999816 to 100.00000000001132)`; the Readings write it `100 ± 1.5e-11 m`), so the step ending at 20.01 s is the one that notices the mark. Panels > Events: noticed `20.01 ± 7.2e-15 s`, window `19.99 to 20.01 s`, calculator `20 s`, `validated`. The window covers either step, as rounding alone may decide between them.
 
 ## 12. Meetings: [Police car and speeder](preset:CHASE), [Two trains closing head-on](preset:HEAD_ON), [A dropped ball and a thrown ball meet](preset:DROPPED_AND_THROWN)
 
-A meeting watch asks when two bodies are at one place: the moment their positions' difference crosses zero, answered by the calculator from the difference of two closed forms. In the Watches panel choose the question meets and an Other body.
+A meeting watch asks when two bodies are at one place: the moment their positions' difference crosses zero, answered by the calculator from the difference of two closed forms. In Panels > Events, under Ask a question, choose the Question `meets` and an Other body, then press Add watch.
 
 ### [Police car and speeder](preset:CHASE)
 
 Load it (`python3 -m viz --preset CHASE`). The police car at rest with `3 m/s^2`, the speeder at `30 m/s` beside it, one clock, a step of 0.01 s, and the watch `Police car meets Speeder`. Starting side by side is no meeting.
 
-At t = 10 s, by hand, the police car is at 1.5 × 100 = 150 m and the speeder at 300 m, and the gap is widest where their velocities are equal, 30 m/s. Euler lags the police car by ½ × 3 × 10 × 0.01 = 0.15 m. The run gives the police car at `149.85 ± 0.16 m` at `30 ± 1.8e-12 m/s`, and the speeder at `300 ± 2.1e-11 m`.
+At t = 10 s, by hand, the police car is at 1.5 × 100 = 150 m and the speeder at 300 m, and the gap is widest where their velocities are equal, 30 m/s. Euler lags the police car by ½ × 3 × 10 × 0.01 = 0.15 m. The Readings give the police car at `149.85 ± 0.16 m` at `30 ± 1.8e-12 m/s`, and the speeder at `300 ± 2.1e-11 m`.
 
-At t = 20 s, by hand, 1.5t² = 30t at t = 20 s, 600 m on, with the police car at 60 m/s. The run gives the police car at `599.7 ± 0.31 m` at `60 ± 8.7e-12 m/s`, against the calculator's `600 ± 4.6e-13 m`.
+At t = 20 s, by hand, 1.5t² = 30t at t = 20 s, 600 m on, with the police car at 60 m/s. The Readings give the police car at `599.7 ± 0.31 m` at `60 ± 8.7e-12 m/s`, against the calculator's `600 ± 4.6e-13 m`.
 
-At the stop, t = 20.01 s, the police car reads `600.3 ± 0.31 m` at `60.03 ± 8.7e-12 m/s`, and the speeder `600.3 ± 6.1e-11 m` at 30 m/s. The Events row is `Police car meets Speeder`, with the window `20.01 ± 0.021 s`, from 19.989 s to 20.031 s, about four steps wide. The window holds the calculator's 20 s, so the event is `validated`.
+At the stop, `Stopped when Police car meets Speeder; the clock reads 20.01 ± 7.2e-15 s.`, the police car reads `600.3 ± 0.31 m` at `60.03 ± 8.7e-12 m/s`, and the speeder `600.3 ± 6.1e-11 m` at 30 m/s. The Events row is `Police car meets Speeder`, noticed at `20.01 ± 7.2e-15 s`, with the window `19.99 to 20.03 s`, four steps wide. The window holds the calculator's 20 s, so the event is `validated`.
 
 ### [Two trains closing head-on](preset:HEAD_ON)
 
-Load it (`python3 -m viz --preset HEAD_ON`). The eastbound train at 0 m moving at `20 m/s`, the westbound at `300 m` moving at `-10 m/s`: a velocity's sign is its direction along the line. By hand, 20t = 300 − 10t at t = 10 s, at 200 m. At t = 5 s the run gives the eastbound train at `100 ± 3.8e-12 m`, against the calculator's `100 ± 4.3e-14 m`. Neither train accelerates, so the ranges are rounding alone.
+Load it (`python3 -m viz --preset HEAD_ON`). The eastbound train at 0 m moving at `20 m/s`, the westbound at `300 m` moving at `-10 m/s`: a velocity's sign is its direction along the line. By hand, 20t = 300 − 10t at t = 10 s, at 200 m. At t = 5 s the Readings give the eastbound train at `100 ± 3.8e-12 m`, against the calculator's `100 ± 4.3e-14 m`. Neither train accelerates, so the ranges are rounding alone.
 
-At the stop, `Stopped when Eastbound train meets Westbound train: t = 10 ± 3.6e-15 s`. The eastbound train reads `200 ± 1.1e-11 m` and the westbound `200 ± 2.5e-11 m`, so the two places agree within their ranges. The event's window, `10 ± 0.011 s`, holds the calculator's 10 s, and the event is `validated`. Run on, the trains pass through each other, since nothing at Tier 0 knows what a collision is (A0.31).
+At the stop, `Stopped when Eastbound train meets Westbound train; the clock reads 10 ± 3.6e-15 s.` The eastbound train reads `200 ± 1.1e-11 m` and the westbound `200 ± 2.5e-11 m`, so the two places agree within their ranges. The event's window, `9.99 to 10.01 s`, holds the calculator's `10 s`, and the event is `validated`. Run on, the trains pass through each other, since nothing at Tier 0 knows what a collision is (A0.31).
 
 ### [A dropped ball and a thrown ball meet](preset:DROPPED_AND_THROWN)
 
-Load it (`python3 -m viz --preset DROPPED_AND_THROWN`). One ball let go from 20 m and another thrown up from 0 at 20 m/s, both given the same `-9.820223 m/s^2`, the Earth's pull at its surface, stepped every 0.1 ms. By hand, the −4.910112t² drops out of the difference: 20 − 20t = 0 at t = 1 s, 15.09 m up.
+Load it (`python3 -m viz --preset DROPPED_AND_THROWN`). One ball let go from 20 m and another thrown up from 0 at 20 m/s, both given the same `-9.82022335 ± 6e-8 m/s^2`, the Earth's pull at its surface, stepped every 0.1 ms. By hand, the −4.910112t² drops out of the difference: 20 − 20t = 0 at t = 1 s, 15.09 m up.
 
-At t = 0.5 s, the dropped ball reads `18.7727 ± 0.00025 m` at `-4.91011 ± 3e-8 m/s`, and the thrown ball reads `8.77272 ± 0.00025 m` at `15.0899 ± 3e-8 m/s`, against the calculator's `18.7725 ± 7.4e-9 m` and `8.77247 ± 7.4e-9 m`. The two are 10 m apart, and each is high by ½ × 9.820223 × 0.5 × 0.0001 = 0.000245 m.
+At t = 0.5 s, the dropped ball reads `18.7727176 ± 0.00025 m` at `-4.91011168 ± 3e-8 m/s`, and the thrown ball reads `8.77271759 ± 0.00025 m` at `15.0898883 ± 3e-8 m/s`, against the calculator's `18.7724721 ± 7.4e-9 m` and `8.77247208 ± 7.4e-9 m`. The two are 10 m apart, and each is high by ½ × 9.820223 × 0.5 × 0.0001 = 0.000245 m.
 
-At the stop, t = 1 s, both balls read `15.0904 ± 0.0005 m`, against the calculator's `15.0899 ± 3e-8 m`. The dropped ball moves at `-9.82022 ± 6e-8 m/s` and the thrown ball at `10.1798 ± 6e-8 m/s`. The event's window, `1 ± 0.00011 s`, holds the calculator's 1 s, and the event is `validated`. The run's labelled model error for the uniform field over the fall is `6.28e-5 m`. The calculator finds the moment because −9.820223 less −9.820223 is exactly zero (A0.20).
+At the stop, `Stopped when Dropped ball meets Thrown ball; the clock reads 1 ± 2.3e-16 s.`, both balls read `15.0903793 ± 0.0005 m`, against the calculator's `15.0898883 ± 3e-8 m`. The dropped ball moves at `-9.82022335 ± 6e-8 m/s` and the thrown ball at `10.1797766 ± 6e-8 m/s`. The event's window, `0.9999 to 1.0001 s`, holds the calculator's `1 s`, and the event is `validated`. The program's labelled model error for the uniform field over the fall is 2 g_R h / R = 6.28 × 10⁻⁵ m/s², over the 20.37 m the thrown ball climbs. The calculator finds the moment because −9.820223 less −9.820223 is exactly zero (A0.20).
 
 ## 13. Accelerations that change on schedule: [Rocket: burn, then coast](preset:ROCKET) and [Accelerate, cruise, brake](preset:TRIP)
 
 ### [Rocket: burn, then coast](preset:ROCKET)
 
-Load it (`--preset ROCKET`). The rocket at rest with no given acceleration, stepped every 0.01 s; select it and the Body panel's schedule lists two additions, `0 s` `adds 20 m/s^2 until 10 s; total 20 m/s^2`, the burn, and `10 s` `adds -9.8 ± 8.9e-16 m/s^2; total -9.8 ± 8.9e-16 m/s^2`, the coast. Watches for the top (v = 0) and the return (x = 0), the scene stopping at the return.
+Load it (`python3 -m viz --preset ROCKET`). The rocket at rest under the Earth's surface pull, stepped every 0.01 s, with one scheduled change: `accelerate Rocket by 20.0 m/s^2 + surface_pull(earth) from 0.0 s to 10.0 s`, the burn, which cancels the pull and adds 20 m/s². Click the rocket and the Body panel's Scheduled changes of acceleration lists it at `0 s`, until 10 s; the Readings give the acceleration as `20 ± 1.2e-7 m/s^2` during the burn. When it ends the pull alone is left: the coast. Watches for the top (v = 0) and the return (x = 0), the scene stopping at the return.
 
-At t = 10 s, by hand, 200 m/s at 1000 m; Euler's lag ½ × 20 × 10 × 0.01 = 1 m. The sandbox: `999 ± 1 m` at `200 ± 5.6e-12 m/s`, and the acceleration now reads `-9.8 ± 8.9e-16 m/s^2`: the change took effect at this step, and the calculator began its second stretch of closed form here (A0.32).
+At t = 10 s, by hand, 200 m/s at 1000 m; Euler's lag ½ × 20 × 10 × 0.01 = 1 m. The Readings: `999 ± 1.1 m` at `200 ± 1.2e-6 m/s`, and the acceleration now reads `-9.82022335 ± 6e-8 m/s^2`: the change ended at this step, and the calculator began its second stretch of closed form here (A0.32).
 
-At t = 20 s, by hand, 1000 + 2000 − 490 = 2510 m at 102 m/s. Coasting, Euler runs ahead by ½ × 9.8 × 10 × 0.01 = 0.49 m, which offsets part of the 1 m it lost in the burn: 2510 − 1 + 0.49 = 2509.49 m. The declared radius adds both, 1 + 0.49 = 1.49 m. The sandbox: `2509.49 ± 1.5 m` against `2510 ± 1.5e-12 m`. Errors may cancel; bounds add.
+At t = 20 s, by hand, 1000 + 2000 − 4.91011 × 100 = 2508.989 m at 200 − 98.2022 = 101.798 m/s. Coasting, Euler runs ahead by ½ × 9.82022 × 10 × 0.01 = 0.491 m, which offsets part of the 1 m it lost in the burn: 2508.989 − 1 + 0.491 = 2508.480 m. The declared radius adds both, 1 + 0.491 = 1.491 m. The Readings: `2508.47984 ± 1.5 m` against the calculator's `2508.98883 ± 2.1e-5 m`. Errors may cancel; bounds add.
 
-At t = 30.41 s, by hand, the top comes at 10 + 200/9.8 = 30.408163 s, at 1000 + 200²/19.6 = 3040.816 m. The Events row: noticed `30.41 ± 3.1e-15 s`, window `30.4 to 30.41 s`, calculator `30.4081633 ± 6.9e-15 s`, `validated`, the height over the window `3038.8159 to 3042.8166 m`.
+By hand, the top comes at 10 + 200/9.82022 = 30.366136 s, at 1000 + 200²/(2 × 9.82022) = 3036.614 m. Panels > Events: `Rocket reaches v = 0 m/s`, noticed `30.37 ± 7.2e-15 s`, window `30.36 to 30.37 s`, calculator `30.3661356 ± 2.5e-7 s`, `validated`.
 
-At t = 55.33 s, by hand, the fall from 3040.816 m takes √(2 × 3040.816/9.8) = 24.9114 s, so the rocket is back at 55.3195 s, moving at −9.8 × 24.9114 = −244.131 m/s. The return: noticed `55.33 ± 7.7e-15 s`, window `55.31 to 55.34 s`, calculator `55.3195013 ± 1.9e-14 s`, `validated`, the velocity over the window `-244.332 to -244.038 m/s`. The v(t) graph is two straight lines with a corner at 10 s; x(t) is two parabolas joined smoothly there.
+By hand, the fall from 3036.614 m takes √(2 × 3036.614/9.82022) = 24.8685 s, so the rocket is back at 55.2346 s, moving at −9.82022 × 24.8685 = −244.214 m/s. The return: noticed `55.24 ± 1.5e-14 s`, window `55.22 to 55.26 s`, calculator `55.2346062 ± 5.5e-7 s`, `validated`, and the status bar reads `Stopped when Rocket reaches x = 0 m; the clock reads 55.24 ± 1.5e-14 s.` The Readings there give `|x| ≤ 3.4 m` at `-244.266904 ± 3.9e-6 m/s`, half a step past the return. The v(t) graph is two straight lines with a corner at 10 s; x(t) is two parabolas joined smoothly there.
 
 ### [Accelerate, cruise, brake](preset:TRIP)
 
-Load it (`--preset TRIP`). The car starts with 2 m/s², and two changes add to it: `10 s` `adds -2 m/s^2; total 0 m/s^2` and `30 s` `adds -4 m/s^2; total -4 m/s^2`.
+Load it (`python3 -m viz --preset TRIP`). The car starts with 2 m/s², stepped every 0.01 s, and two changes add to it: `accelerate Car by -2.0 m/s^2 from 10.0 s` and `accelerate Car by -4.0 m/s^2 from 30.0 s`, listed in the Body panel as `10 s`, `adds -2 m/s^2; total 0 m/s^2` and `30 s`, `adds -4 m/s^2; total -4 m/s^2`.
 
-| t | the calculator, by hand | the sandbox shows |
+| t | the calculator, by hand | the Readings show |
 |---|---|---|
-| 10 s | 100 m at 20 m/s; Euler 0.1 m behind | `99.9 ± 0.1 m`, a `0 m/s^2` |
-| 20 s | 300 m; cruising adds no error | `299.9 ± 0.1 m` |
-| 30 s | 500 m; the brakes go on | `499.9 ± 0.1 m`, a `-4 m/s^2` |
-| 35 s | 500 + 20²/(2 × 4) = 550 m, at rest | `550 ± 0.2 m` |
+| 10 s | 100 m at 20 m/s; Euler 0.1 m behind | `99.9 ± 0.11 m`, a `0 m/s^2` |
+| 20 s | 300 m; cruising adds no error | `299.9 ± 0.11 m` |
+| 30 s | 500 m; the brakes go on | `499.9 ± 0.11 m`, a `-4 m/s^2` |
+| 35 s | 500 + 20²/(2 × 4) = 550 m, at rest | `550 ± 0.21 m` |
 
-The stop is noticed at `35 ± 3.8e-15 s` in the window `34.99 to 35.01 s`, calculator `35 ± 3.8e-15 s`, `validated`. While braking, Euler ran ahead by the same 0.1 m it lagged while accelerating, so the nominal position came back to 550 m; the declared range is ± 0.2 m, both errors' bounds added. The 550 m is the area under the v(t) graph, a trapezoid: ½ × 10 × 20 + 20 × 20 + ½ × 5 × 20.
+The stop is noticed at `35 ± 7.2e-15 s` in the window `34.99 to 35.01 s`, calculator `35 ± 1.5e-14 s`, `validated`. While braking, Euler ran ahead by the same 0.1 m it lagged while accelerating, so the nominal position came back to 550 m; the declared range is ± 0.2 m, both errors' bounds added, written outward as `± 0.21 m`. The 550 m is the area under the v(t) graph, a trapezoid: ½ × 10 × 20 + 20 × 20 + ½ × 5 × 20.
 
 ## 14. A scene built by hand, edits mid-run, and the run written out
 
