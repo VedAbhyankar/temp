@@ -28,7 +28,7 @@ SHAPES = {  # kind: (its form, its slots, its class in physics.rotation.shapes)
     "lumped_rod": ("shape lumped_rod <rod_length> with <rod_count>", ("rod_length", "rod_count"), shapes.LumpedRod),
 }
 SIZES = {"disc": "1.0 m", "box": "1.0 m by 0.5 m", "dumbbell": "1.0 m", "ring": "1.0 m", "ball": "1.0 m", "lumped_rod": "1.0 m with 8"}
-WAITING: dict = {}  # COUPLE_AND_PUSH waited on Tier 2's force (K4), which is built: every program lowers
+WAITING: dict = {}  # every program lowers: ROD_FROM_LUMPS waited on the LumpedRod row (A6.22), which is built
 FILE = "probe.scene"
 PROBE = """language 1
 scene "probe"

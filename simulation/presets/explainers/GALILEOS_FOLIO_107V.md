@@ -38,7 +38,7 @@ Edit the first watch to 33 punti (0.03102 m), Drake's reading of the first row: 
 
 ### The measurement
 
-Each distance is printed to the whole punto, so its standard uncertainty is 1/(2√3) = 0.29 punti, and at that small σ the verdicts turn on the row. Beside ½ k n², row 5 agrees (0.7σ), rows 1 and 3 are in tension (3.4σ, 4.5σ) and rows 2, 4, 6, 7 and 8 disagree (6.5σ to 20.7σ): the ruler was finer than the timing. The power b of d = c nᵇ fitted to the table is 2.014 ± 0.004: the law of squares is in tension at 3.9σ, and uniform speed, b = 1, is excluded at 278σ. The tension rests on the first row; read as 33, b = 2.002 ± 0.003, 0.7σ from 2. A ball rolling without slipping on Drake's plane accelerates at (5/7) g sin θ = 0.200 m/s², within 2 % of the folio's 0.205 m/s².
+Each distance is printed to the whole punto, a standard uncertainty of 0.29 punti, and at that size the law of squares agrees with one row, is in tension with two (3.4σ and 4.5σ) and disagrees with five (6.5σ or more): the ruler was finer than the timing. The fitted power of d = c nᵇ is 2.014 ± 0.004, in tension with 2 at 3.9σ, and uniform speed (b = 1) is excluded at 278σ. The tension rests on the first row; read as 33, b = 2.002 ± 0.003. A ball rolling without slipping on Drake's plane accelerates at 0.200 m/s², within 2 % of the folio's 0.205 m/s².
 
 ### Where the model stops
 

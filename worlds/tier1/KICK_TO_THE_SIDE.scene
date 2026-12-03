@@ -1,6 +1,6 @@
 language 1
 scene "A kick turned to the side"
-  description "Two kicks at 20 m/s and 45 degrees up, one turned 30 degrees round: both land 40.816 m away at 2.886 s."
+  description "Two kicks at 20 m/s and 45 degrees up, one turned 30 degrees round: both land 40.76 m away at 2.882 s."
   follow "Kick turned 30 degrees"
   view solid
   strobe 0.25 s
@@ -9,17 +9,17 @@ axes 3
 tier 1
 step 0.001 s
 model error "the uniform field over the flight" uniform_field_model_error(10.19 m, earth) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
-model error "the field's turning over the flight" 6.279631874730096e-05 m/s^2 (6.279631836920005e-05 to 6.279631912540184e-05) by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
+model error "the field's turning over the flight" turning_model_error(40.74 m, earth) by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
 
 body "Straight kick"
   x (0.0 m, 0.0 m, 0.0 m)
-  v (14.14213562373095 m/s (14.142135623730933 to 14.142135623730972), 14.14213562373095 m/s (14.142135623730935 to 14.142135623730967), 0.0 m/s)
+  v (20 m/s * cos(45 deg), 20 m/s * sin(45 deg), 0.0 m/s)
   a (0.0 m/s^2, -surface_pull(earth), 0.0 m/s^2)
 
 watch w1: "Straight kick".y reaches 0.0 m
 body "Kick turned 30 degrees"
   x (0.0 m, 0.0 m, 0.0 m)
-  v (12.24744871391589 m/s (12.247448713915864 to 12.24744871391592), 14.14213562373095 m/s (14.142135623730935 to 14.142135623730967), 7.071067811865474 m/s (7.071067811865458 to 7.071067811865495))
+  v (20 m/s * (cos(45 deg) * cos(30 deg)), 20 m/s * sin(45 deg), 20 m/s * (cos(45 deg) * sin(30 deg)))
   a (0.0 m/s^2, -surface_pull(earth), 0.0 m/s^2)
 
 watch w2: "Kick turned 30 degrees".y reaches 0.0 m

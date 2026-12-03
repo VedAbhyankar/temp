@@ -541,6 +541,22 @@ ASSUMPTIONS = (
         shown_by=("none yet",),
         book="none yet",
     ),
+    Assumption(
+        "A0.50",
+        "A body that lands stays where it landed",
+        "A body registered to come to rest at a watch's event keeps, from that moment, the place the event's window proves, with no velocity and no acceleration, and the run goes on for the other bodies; it is no contact force (a floor is Tier 7's, A7.1), and a body with a mass is taken out of every field's set. Long text: docs/notes/tier_notes/tier0.md, A0.50.",
+        ["simulation.scene.Scene.rest_when", "simulation.scene.Scene._come_to_rest"],
+        [
+            "tests/test_tier0_rest.py::test_a_body_that_lands_stays_at_its_landing_while_the_others_fly_on",
+            "tests/test_tier0_rest.py::test_a_line_rests_at_its_event_and_a_reset_sets_it_flying_again",
+        ],
+        kind="idealisation",
+        limit="Margin: the window of the event, proven by the lookahead (A0.28): the body rests at the hull of its places over that window, so its range holds the place it reached.",
+        bend=NoBend("a body that stays where it came down is a choice of the scene, stated by its `rest` line; no value of it is bent"),
+        lift="held",
+        shown_by=("none yet",),
+        book="none yet",
+    ),
 )
 
 TIER = 0  # the tier that first makes these assumptions (item 111: discovered by simulation/registry.py)

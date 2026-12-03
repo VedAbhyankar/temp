@@ -1,16 +1,21 @@
 language 1
 scene "A braked flywheel"
-axes 2
+  description "A 20 kg flywheel of radius 0.3 m at 50 rad/s, braked by 9 N m, slows at 10 rad/s^2 and stops after 5 s; at 4.5 s it turns at 5 rad/s."
+  follow Flywheel
+  view plane
+
 tier 6
+
+axes 2
 step 0.001 s
 
 body Flywheel
-  mass 20.0 kg
   shape disc 0.3 m
   omega 50.0 rad/s
-  x (0.0, 0.0) m
-  v (0.0, 0.0) m/s
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 20.0 kg
 
-# not yet: set_torque('obj1', 'brake')
+torque brake on Flywheel = -9.0 N m
+
 stop at 4.5 s
-

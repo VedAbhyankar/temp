@@ -8,15 +8,13 @@ The stone leaves with the ship's velocity, (5, 0) m/s, and falls the 20 m under 
 
 ### In the scene
 
-The Earth's real pull is on. The Ship's mast foot is a path moving at 5 m/s from the origin; the Stone from the masthead, 1 kg, is let go at (0, 20) m with the ship's velocity. A watch marks its landing; the run stops at 2.5 s. The step is 1 ms.
+The Earth's real pull is on. The Ship's mast foot is a path moving at 5 m/s from the origin; the Stone from the masthead, 1 kg, is let go at (0, 20) m with the ship's velocity. A watch marks its landing; the run stops at the landing. The step is 1 ms.
 
 ### Look
 
 At t = 0 s, the stone and the foot move together at 5 m/s, the stone 20 m above.
 
-At t = 2.019 s, the stone reaches the deck at x = 10.095 m, where the foot is, falling at 19.83 m/s.
-
-At t = 2.5 s, the run stops with the stone and the foot both at x = 12.5 m; the stone has fallen on through the deck, since nothing stops it.
+At t = 2.019 s, the stone reaches the deck at x = 10.095 m, where the foot is, falling at 19.83 m/s, and the run stops.
 
 ### What it shows
 

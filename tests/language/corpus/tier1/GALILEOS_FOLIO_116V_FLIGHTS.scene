@@ -69,5 +69,5 @@ body "Rolls from 300"
   v (1.9890065665223555 m/s (1.9890065605343827 to 1.9890065725103274), 0.0 m/s)
 
 watch w10: "Rolls from 300".y reaches 0.0 m
-stop at 0.45 s
+stop when w1
 

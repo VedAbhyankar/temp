@@ -47,39 +47,42 @@ def padded(bounds, least=LEAST_SPAN, pad=PAD):
 
 
 class PlaneProjection:
-    """x along, y up, `scale` pixels per metre on both axes: the point
-    (centre_x, centre_y) is drawn at the middle of a width by height view."""
+    """x along, y up, `scale` pixels per metre along x and `stretch` times that along y (1 unless the scene's header
+    says `scale y K`: a fall of 50 m beside ranges of kilometres is drawn K times taller than wide, and every y
+    number is read on the axis in metres as it stands): the point (centre_x, centre_y) is drawn at the middle of a
+    width by height view."""
 
-    __slots__ = ("centre_x", "centre_y", "scale", "width", "height")
+    __slots__ = ("centre_x", "centre_y", "scale", "width", "height", "stretch")
 
-    def __init__(self, centre_x, centre_y, scale, width, height):
+    def __init__(self, centre_x, centre_y, scale, width, height, stretch=1.0):
         self.centre_x, self.centre_y = centre_x, centre_y
         self.scale = clamped_scale(scale)
         self.width, self.height = width, height
+        self.stretch = stretch
 
     def to_screen(self, x, y):
         """The pixel (px, py) at which the point (x, y) is drawn; py grows downward."""
         return (
             0.5 * self.width + (x - self.centre_x) * self.scale,
-            0.5 * self.height - (y - self.centre_y) * self.scale,
+            0.5 * self.height - (y - self.centre_y) * self.scale * self.stretch,
         )
 
     def to_world(self, px, py):
         """The point (x, y) drawn at the pixel (px, py)."""
         return (
             self.centre_x + (px - 0.5 * self.width) / self.scale,
-            self.centre_y - (py - 0.5 * self.height) / self.scale,
+            self.centre_y - (py - 0.5 * self.height) / (self.scale * self.stretch),
         )
 
     def offset(self, dx, dy):
         """The pixels a step of (dx, dy) metres spans on the screen, per pixel per metre:
         how an arrow for a vector is drawn, whatever the zoom."""
-        return dx, -dy
+        return dx, -dy * self.stretch
 
     def unturned(self, px, py):
         """The step in the scene that a step of (px, py) pixels draws, per pixel per
         metre: offset's inverse, how a drag on the screen is read back."""
-        return px, -py
+        return px, -py / self.stretch
 
     def in_plane(self, px, py, axis=None, value=0.0):
         """The step a drag of (px, py) pixels makes: in the plane, the step it draws,
@@ -98,31 +101,33 @@ class PlaneProjection:
         scale = clamped_scale(self.scale * factor)
         return PlaneProjection(
             x - (px - 0.5 * self.width) / scale,
-            y + (py - 0.5 * self.height) / scale,
+            y + (py - 0.5 * self.height) / (scale * self.stretch),
             scale,
             self.width,
             self.height,
+            self.stretch,
         )
 
     def panned(self, dx, dy):
         """The view with its content moved by (dx, dy) pixels, following a pointer."""
         return PlaneProjection(
             self.centre_x - dx / self.scale,
-            self.centre_y + dy / self.scale,
+            self.centre_y + dy / (self.scale * self.stretch),
             self.scale,
             self.width,
             self.height,
+            self.stretch,
         )
 
 
-def fitted_plane(bounds, width, height, margin):
+def fitted_plane(bounds, width, height, margin, stretch=1.0):
     """The plane projection showing `bounds`, [(x_low, x_high), (y_low,
     y_high)], whole and centred, `margin` pixels inside every edge, at the
-    largest scale that fits both axes."""
+    largest scale that fits both axes, y drawn `stretch` times taller."""
     (x_low, x_high), (y_low, y_high) = bounds
     room_x, room_y = max(width - 2 * margin, 1.0), max(height - 2 * margin, 1.0)
-    scale = min(room_x / max(x_high - x_low, 1e-12), room_y / max(y_high - y_low, 1e-12))
-    return PlaneProjection(0.5 * (x_low + x_high), 0.5 * (y_low + y_high), scale, width, height)
+    scale = min(room_x / max(x_high - x_low, 1e-12), room_y / (max(y_high - y_low, 1e-12) * stretch))
+    return PlaneProjection(0.5 * (x_low + x_high), 0.5 * (y_low + y_high), scale, width, height, stretch)
 
 
 class SolidProjection:

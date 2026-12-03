@@ -14,7 +14,7 @@ Two prescribed helices of radius 0.5 m turning at 2 rad/s about z: the Right hel
 
 At t = 0 s, both stand at (0.5, 0, 0) m with speed 1.166 m/s: the right helix moves at (0, 1, 0.6) m/s, the mirror image at (0, 1, −0.6) m/s.
 
-At t = 3 s, both are at x = 0.480 m, y = −0.140 m, moving at the same 1.166 m/s with the same radius of curvature, 0.68 m. The right helix is 1.8 m up, the mirror image 1.8 m down.
+At t = 3 s, both are at x = 0.480 m, y = −0.140 m, moving at the same 1.166 m/s with the same radius of curvature, 0.68 m. The climb runs along z: the right helix is at z = +1.8 m, the mirror image at z = −1.8 m, and the y axis, which a side view draws upward, reads −0.140 m for both.
 
 ### What it shows
 

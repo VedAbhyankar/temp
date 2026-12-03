@@ -41,17 +41,19 @@ are drawn over the bodies (viz.contact_overlay).
 import math
 
 from PySide6.QtCore import QPointF, QRectF, Qt
+from PySide6.QtWidgets import QToolTip
 from PySide6.QtGui import QBrush, QColor, QLinearGradient, QPainter, QPen, QPolygonF
 
 from viz import theme
 from viz.body_drawing import chip
 from viz.formatting import body_label, figure_text, number, value_with_range
-from viz.plane_axes import BOTTOM_BAND, LEFT_BAND, PlaneAxes
+from viz import watch_labels
+from viz.plane_axes import BOTTOM_BAND, PlaneAxes
 from viz.projection import PlaneProjection, fitted_plane, visible_runs
 from viz.space_view import BODY, SpaceView, dynamics_line, values_of
+from viz.trail_cache import TrailCache
 
 MARGIN = 40  # pixels between the widget's edge and a fitted view's content
-LABELS = LEFT_BAND + 8  # pixels from the left edge at which labels along level lines begin
 SOIL_DEPTH = 260  # pixels below the ground over which the soil's tint fades
 HATCH = (12.0, 6.0)  # pixels: the ground's hatch strokes, their spacing and their length
 STATIC_ALPHA = 90  # a static body's fill, its colour faded (Tier 7)
@@ -59,6 +61,7 @@ STATIC_ALPHA = 90  # a static body's fill, its colour faded (Tier 7)
 
 FADE_CHUNKS = 24  # a trail is drawn in this many pieces, each fainter than the next
 FADE_LEAST = 0.10  # the opacity of the oldest piece of a trail
+CASING_FROM = 0.4  # a trail's pieces older than this (as a share of its length) have no paper casing
 
 
 class PlaneView(PlaneAxes, SpaceView):
@@ -66,10 +69,14 @@ class PlaneView(PlaneAxes, SpaceView):
 
     def __init__(self, parent=None):
         super().__init__(parent)
+        self._watch_lines = {}  # {(upright, pixel): [full labels]}, as last painted
+        self._y_stretch = 1.0  # the header's `scale y K`: y drawn K times taller than x
+        self._ground_tag = None  # (text, pixel row of the ground) while a paint places it
         self.setToolTip(
             "Wheel to zoom, drag empty ground to pan, double-click to fit; drag a body to "
             "move it, a ring to set its arrow; right-click to add a body"
         )
+        self._trails = TrailCache()  # each body's path, projected and clipped once and extended (viz.trail_cache)
 
     # --- the environment's potential and field ---------------------------------------
 
@@ -89,11 +96,17 @@ class PlaneView(PlaneAxes, SpaceView):
     def projection(self):
         """Where the view draws the scene now: fitted to it, or as zoomed and panned."""
         if self._view is None:
-            return fitted_plane(self.world_bounds(), self.width(), self.height(), MARGIN)
+            return fitted_plane(self.world_bounds(), self.width(), self.height(), MARGIN, self._y_stretch)
         view = self._view
         return PlaneProjection(
-            view.centre_x, view.centre_y, view.scale, self.width(), self.height()
+            view.centre_x, view.centre_y, view.scale, self.width(), self.height(), self._y_stretch
         )
+
+    def set_y_stretch(self, stretch):
+        """Draw y `stretch` times taller than x (the header's `scale y K`; 1 draws both axes alike), refitted."""
+        self._y_stretch = float(stretch) if stretch else 1.0
+        self._view = None
+        self.update()
 
     def _point(self, projection, values):
         return QPointF(*projection.to_screen(values[0], values[1]))
@@ -116,6 +129,7 @@ class PlaneView(PlaneAxes, SpaceView):
         scales = self._overlay_scales()
         self._draw_potential(painter, projection.to_screen, scales)
         step = self._tick_step(projection)
+        self._fit_left_band(painter, projection, step)
         self._draw_grid(painter, projection, ink, step)
         self._draw_equipotentials_and_field(
             painter, projection.to_screen, projection.offset, scales
@@ -124,6 +138,7 @@ class PlaneView(PlaneAxes, SpaceView):
         for body in self._bodies:
             self._draw_paths(painter, projection, body)
         self._reserve_discs(projection)
+        self._draw_ground_tag(painter)
         for body in self._bodies:
             self._draw_body(painter, projection, body, ink)
         self._draw_overlays(painter, projection)
@@ -131,7 +146,7 @@ class PlaneView(PlaneAxes, SpaceView):
         self._draw_titles(painter, ink)
         self._draw_arrow_legend(painter, ink, self.width() - 8, 4)
         self._draw_overlay_legend(painter, ink, scales, self.width())
-        self._draw_hint(painter, ink, LABELS + 4)
+        self._draw_hint(painter, ink, self._left + 12)
         self._draw_hovered(painter, ink)
         if not self._bodies and not any(hasattr(o, "points") and o.points() for o in self.overlays):
             painter.setPen(self._quiet(ink, 110))
@@ -166,11 +181,30 @@ class PlaneView(PlaneAxes, SpaceView):
             text = "ground, y = 0: nothing stops a body here"
             if any("static" in body for body in self._bodies):
                 text = "ground, y = 0: only a static body stops a body"
-            metrics = painter.fontMetrics()
-            place = QRectF(LABELS, ground + 12, metrics.horizontalAdvance(text) + 10,
-                           metrics.height() + 4)  # fmt: skip
-            chip(painter, place, text, theme.INK_2)
-            self._names.append(place)  # a name drawn later moves below it
+            self._ground_tag = (text, ground)  # placed once the discs are known (_draw_ground_tag)
+
+    def _draw_ground_tag(self, painter):
+        """The ground's tag, below its line at the first place along it clear of every label and
+        disc drawn so far (a body at the left edge keeps its place), then a row lower."""
+        tag, self._ground_tag = self._ground_tag, None
+        if tag is None:
+            return
+        text, ground = tag
+        metrics = painter.fontMetrics()
+        wide, high = metrics.horizontalAdvance(text) + 10, metrics.height() + 4
+        left = self._left + 8
+        for row in range(4):
+            top = ground + 12 + row * (high + 4)
+            x = float(left)
+            while x + wide < self.width() - 8:
+                place = QRectF(x, top, wide, high)
+                if top + high < self.height() - BOTTOM_BAND and not any(
+                    place.adjusted(-2, -2, 2, 2).intersects(taken) for taken in self._names
+                ):
+                    chip(painter, place, text, theme.INK_2)
+                    self._names.append(place)  # a name drawn later moves off it
+                    return
+                x += 40.0
 
     def _reserve_discs(self, projection):
         """Each body's disc is a place no name is drawn over: a name drawn for one body
@@ -184,30 +218,54 @@ class PlaneView(PlaneAxes, SpaceView):
                                           2 * BODY + 4, 2 * BODY + 4))  # fmt: skip
 
     def _draw_watches(self, painter, projection, ink):
-        """A dashed line at each watched place: upright at x = c, level at y = c.
-        Watches on one line share it and stack their labels."""
+        """A dashed line at each watched place: upright at x = c, level at y = c. Their labels
+        (viz.watch_labels): watches on one line that read alike share a chip, a label too long for
+        its place is shortened to what is watched with the body's colour as its key, none is drawn
+        over another label, a name or a disc, and the pointer over a line names every watch on it."""
         pen = QPen(QColor(theme.INK_3), 1.0, Qt.PenStyle.DashLine)
         first = max(40, 30 + 20 * len(self._legend_rows(ink)))  # labels start below the legend
-        stacked = {}
-        for watch in self._watches:
+        colours = {body["id"]: body["color"] for body in self._bodies}
+
+        def line_of(watch):
             value = watch["target"]["value"]
             upright = watch["axis"] == 0
-            at = projection.to_screen(value, value)[0 if upright else 1]
-            row = stacked.setdefault((upright, round(at)), 0)
-            stacked[upright, round(at)] += 1
-            painter.setPen(pen)
-            metrics = painter.fontMetrics()
-            wide, high = metrics.horizontalAdvance(watch["label"]) + 10, metrics.height() + 4
-            if upright:
-                if row == 0:
+            return (upright, round(projection.to_screen(value, value)[0 if upright else 1]))
+
+        grouped = watch_labels.groups(
+            self._watches, line_of, lambda w: colours.get(w["object_ids"][0])
+        )
+        self._watch_lines = {}
+        painter.setPen(pen)
+        for (upright, at), _, fulls, _ in grouped:
+            if (upright, at) not in self._watch_lines:
+                if upright:
                     painter.drawLine(QPointF(at, 0.0), QPointF(at, self.height()))
-                place = QRectF(at + 5, first + (high + 2) * row, wide, high)
-            else:
-                if row == 0:
+                else:
                     painter.drawLine(QPointF(0.0, at), QPointF(self.width(), at))
-                place = QRectF(LABELS, at - high - 4 - (high + 2) * row, wide, high)
-            chip(painter, place, watch["label"], theme.INK_2)
-            self._names.append(place)
+            self._watch_lines.setdefault((upright, at), []).extend(fulls)
+        left = self._left + 4
+        field = QRectF(left, 2.0, self._drawn_width() - left - 4.0, self.height() - BOTTOM_BAND - 6.0)
+
+        def slots(line, wide, high):
+            upright, at = line
+            for k in range(60):
+                if upright:  # right of the line below the legend, then left of it
+                    yield QRectF(at + 5, first + (high + 2) * k, wide, high)
+                    yield QRectF(at - 5 - wide, first + (high + 2) * k, wide, high)
+                else:  # above the line at the left, then at the right, then below it
+                    yield QRectF(left + 4, at - high - 4 - (high + 2) * k, wide, high)
+                    yield QRectF(field.right() - wide, at - high - 4 - (high + 2) * k, wide, high)
+                    yield QRectF(left + 4, at + 4 + (high + 2) * k, wide, high)
+
+        for found in watch_labels.place_groups(painter, grouped, slots, self._names, field):
+            watch_labels.draw_chip(painter, found, QColor(theme.INK_2))
+
+    def watch_tip(self, position):
+        """The full labels of the watches on the line under the pixel `position`, or None."""
+        for (upright, at), fulls in self._watch_lines.items():
+            if abs((position.x() if upright else position.y()) - at) <= 4:
+                return watch_labels.hover_text(fulls)
+        return None
 
     def _polyline(self, painter, projection, points, pen):
         screen = [projection.to_screen(p[0], p[1]) for p in points]
@@ -216,27 +274,26 @@ class PlaneView(PlaneAxes, SpaceView):
         for run in visible_runs(screen, self._clip_rect()):
             painter.drawPolyline(QPolygonF([QPointF(x, y) for x, y in run]))
 
-    def _draw_trail(self, painter, projection, path, colour, width):
-        """A body's recorded path, fading with age: FADE_CHUNKS pieces, the newest at full
+    def _draw_trail(self, painter, projection, path, colour, width, name=None):
+        """A body's recorded path, fading with age: pieces of the path, the newest at full
         opacity and the oldest at FADE_LEAST of it, so a long path does not bury the
-        present. Drawing only; the path is the record's."""
-        count = len(path) - 1
-        pieces = min(FADE_CHUNKS, count)
-        size = -(-count // pieces)
-        for piece in range(pieces):
-            low = piece * size
-            part = path[low : low + size + 1]
-            if len(part) < 2:
-                continue
-            age = (piece + 1) / pieces  # 1 for the newest
+        present. Drawing only; the path is the record's. The projected, clipped pieces are kept
+        between frames and extended (viz.trail_cache), so a frame costs the points it adds."""
+        found = self._trails.pieces(
+            name, path, lambda p: projection.to_screen(p[0], p[1]), self._clip_rect(), projection, FADE_CHUNKS
+        )
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        round_ = (Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.BevelJoin)  # a bevel on points this close is as smooth, and cheaper
+        for age, polygons in found:  # age is 1 for the newest
             tint = QColor(colour)
             tint.setAlphaF(FADE_LEAST + (1.0 - FADE_LEAST) * age * age)
-            casing = theme.colour(theme.PAPER, 150 * age)
-            self._polyline(painter, projection, part, QPen(casing, width + theme.CASING,
-                           Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))  # fmt: skip
-            pen = QPen(tint, width, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap,
-                       Qt.PenJoinStyle.RoundJoin)  # fmt: skip
-            self._polyline(painter, projection, part, pen)
+            if age >= CASING_FROM:  # the paper under the oldest pieces is too faint to see: not drawn
+                painter.setPen(QPen(theme.colour(theme.PAPER, 150 * age), width + theme.CASING, *round_))
+                for polygon in polygons:
+                    painter.drawPolyline(polygon)
+            painter.setPen(QPen(tint, width, *round_))
+            for polygon in polygons:
+                painter.drawPolyline(polygon)
 
     def _draw_paths(self, painter, projection, body):
         colour = QColor(body["color"])
@@ -244,7 +301,7 @@ class PlaneView(PlaneAxes, SpaceView):
         path = self._paths.get(body["id"], [])
         if len(path) > 1:
             width = theme.TRAIL_WIDTH + (0.8 if selected else 0.0)
-            self._draw_trail(painter, projection, path, colour, width)
+            self._draw_trail(painter, projection, path, colour, width, body["id"])
         if self.show_calculator and len(self._calculator_paths.get(body["id"], [])) > 1:
             pen = QPen(colour.darker(170), 1.1, Qt.PenStyle.DashLine)
             pen.setDashPattern([4.0, 4.0])
@@ -326,7 +383,7 @@ class PlaneView(PlaneAxes, SpaceView):
         """The axes' names, and the selected body's position, velocity and speed;
         for a body with a mass, its mass, the net force on it and the
         acceleration it gives."""
-        title = None if self.has_ground else "seen from above: one scale on both axes"
+        title = None if self.has_ground else "x and y (m), one scale on both axes"
         prime = ""
         if self.drawn_in is not None:  # A2.20, A6.13: the frame the scene is drawn from
             prime = "'"
@@ -343,7 +400,7 @@ class PlaneView(PlaneAxes, SpaceView):
             )
         top = 4
         if title is not None:  # the plain plane's axes are titled by its frame
-            self._backed_text(painter, QRectF(LEFT_BAND + 4, 4, 640, 16), title, ink)
+            self._backed_text(painter, QRectF(self._left + 4, 4, 640, 16), title, ink)
             top = 20
         body = self._selected_body()
         if body is None or not self.show_values:
@@ -351,14 +408,14 @@ class PlaneView(PlaneAxes, SpaceView):
         if self.projected is not None:  # the two axes left out, as numbers
             z, w = self.projected["bodies"][body["id"]]["x"]
             self._backed_text(
-                painter, QRectF(LEFT_BAND + 4, top + 48, 640, 16),
+                painter, QRectF(self._left + 4, top + 48, 640, 16),
                 f"{body['name']}: z = {number(z['value'], 6)} m, w = {number(w['value'], 6)} m "
                 f"(not drawn)", ink,
             )  # fmt: skip
         xp, vp = body["x"]["components"], body["v"]["components"]
         self._backed_text(
             painter,
-            QRectF(LEFT_BAND + 4, top, 640, 16),
+            QRectF(self._left + 4, top, 640, 16),
             f"{body['name']}: x{prime} = {value_with_range(xp[0], 6)} m, "
             f"y{prime} = {value_with_range(xp[1], 6)} m;  "
             f"v_x{prime} = {value_with_range(vp[0], 5)} m/s, "
@@ -368,7 +425,7 @@ class PlaneView(PlaneAxes, SpaceView):
         )
         if "mass" in body:
             self._backed_text(
-                painter, QRectF(LEFT_BAND + 4, top + 16, 640, 16), dynamics_line(body), ink
+                painter, QRectF(self._left + 4, top + 16, 640, 16), dynamics_line(body), ink
             )
 
     # --- mouse ------------------------------------------------------------------------
@@ -394,6 +451,9 @@ class PlaneView(PlaneAxes, SpaceView):
             return
         if self._drag is None:
             self._hover(event.position())
+            tip = self.watch_tip(event.position())
+            if tip is not None:
+                QToolTip.showText(event.globalPosition().toPoint(), tip, self)
             return
         start, projection = self._drag
         moved = event.position() - start

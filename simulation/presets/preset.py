@@ -68,6 +68,7 @@ class Preset:
         "no_evidence",
         "saved",
         "stacked",
+        "y_scale",
         "shows",
         "stop",
         "program",
@@ -89,6 +90,7 @@ class Preset:
         no_evidence=None,
         saved=None,
         stacked=False,
+        y_scale=1.0,
         shows=(),
         stop=None,
         program=None,
@@ -106,6 +108,7 @@ class Preset:
         self.stop = stop
         self.program = program  # the path of the program the preset is built from, or None: a build function's
         self.stacked = stacked
+        self.y_scale = y_scale  # the header's `scale y K`: the plane view draws y K times taller than x
         unknown = [name for name in shows if name not in SHOWS]
         if unknown:
             raise ValueError(f"a preset shows any of {', '.join(SHOWS)}, not {unknown}")
@@ -176,6 +179,7 @@ class Preset:
             no_evidence=text_of(header["no_evidence"]) if "no_evidence" in header else None,
             saved=saved,
             stacked="stacked" in header,
+            y_scale=_y_scale(header["scale"]) if "scale" in header else 1.0,
             shows=tuple(word.word.replace("_", " ") for word in _listed(header["show"])) if "show" in header else (),
             program=path,
         )
@@ -199,9 +203,23 @@ class Preset:
         made.view = {1: "vertical", 2: "plane", 3: "solid"}[axes]
         made.strobe, made.compare, made.tier = None, (), tier
         made.evidence, made.no_evidence, made.saved, made.stacked, made.shows = None, None, None, False, ()
+        made.y_scale = 1.0
         made.stop = stop
         made.program = Path(path)
         return made
 
     def __repr__(self):
         return f"Preset({self.key!r})"
+
+
+def _y_scale(items):
+    """The factor of the header's `scale y K`: the y axis drawn K times taller than the x axis (an idealization of the
+    picture only, as every annotation is: a 50 m fall beside ranges of kilometres would lie flat). Only y is scaled."""
+    words = [item for item in _listed(items)]
+    if len(words) != 2 or getattr(words[0], "word", None) != "y":
+        raise ValueError("a header's scale is `scale y K`: only the y axis is drawn taller")
+    factor = words[1]
+    value = factor.n if hasattr(factor, "n") else factor.value
+    if not value > 0.0:
+        raise ValueError("a header's scale is above zero")
+    return float(value)

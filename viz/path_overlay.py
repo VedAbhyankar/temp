@@ -13,12 +13,14 @@ from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QBrush, QColor, QPen, QPolygonF
 
 from viz import theme
-from viz.body_drawing import CHIP_PAD, chip, sphere
+from viz.formatting import number
+from viz.body_drawing import CHIP_PAD, cased_text, chip, sphere
 
 UNIT = 30.0  # pixels: the length of a unit vector T or N
 LONGEST = 110.0  # pixels: the longer of the two parts of the acceleration
 SHORTEST = 6.0  # pixels: a part drawn shorter than this is left as a dot
 BODY = 7.0  # pixels: the radius of the body's disc
+CROWD = 3  # riders in a scene beyond which the acceleration's parts and names of speed are left out
 # Each part in a hue and pen of its own, told apart without colour (viz.vector_arrows's rule).
 PARTS = {  # part: (colour, pen style, label)
     "tangent": ("#2a78d6", Qt.PenStyle.SolidLine, "T"),
@@ -78,6 +80,9 @@ def arrow(painter, start, unit, length, colour, style, label):
     place = QRectF(end.x() + 5.0, end.y() - metrics.height() - 8.0,
                    metrics.horizontalAdvance(label) + 2 * CHIP_PAD[0],
                    metrics.height() + 2 * CHIP_PAD[1])  # fmt: skip
+    device = painter.device()  # keep the chip inside the view: a tip near the edge is not cut off
+    place.moveLeft(max(2.0, min(place.left(), device.width() - place.width() - 2.0)))
+    place.moveTop(max(2.0, min(place.top(), device.height() - place.height() - 22.0)))
     edge = QColor(colour)
     edge.setAlpha(150)
     chip(painter, place, label, theme.INK, edge)
@@ -101,12 +106,47 @@ class PathOverlay:
     def paint(self, painter, projection, view):
         ink = view.palette().text().color()
         axes = getattr(view, "AXES", 2)
-        for row in self.rows:
-            if len(values(row["r"])) != axes or (axes == 3 and self.part == "circle"):
+        rows = [row for row in self.rows if len(values(row["r"])) == axes]
+        if self.part == "path":
+            self._fold_references(view, rows)
+        for row in rows:
+            if axes == 3 and self.part == "circle":
                 continue  # each view draws the paths of its own axes; in space the circle is not drawn
-            getattr(self, f"_draw_{self.part}")(painter, projection, view, row, ink)
+            getattr(self, f"_draw_{self.part}")(painter, projection, view, row, ink, len(rows))
 
-    def _draw_path(self, painter, projection, view, row, ink):
+    def paint_side(self, painter, projection, view):
+        """The path and its body in one of the small side views of space: the trace and a small
+        disc, no name, arrow or ring."""
+        if self.part != "path":
+            return
+        for row in self.rows:
+            if len(values(row["r"])) != 3:
+                continue
+            colour = QColor(row["color"])
+            trace = QPolygonF([view._point(projection, p) for p in row["trace"]])
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            painter.setPen(QPen(colour, 1.3, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap,
+                                Qt.PenJoinStyle.RoundJoin))  # fmt: skip
+            painter.drawPolyline(trace)
+            sphere(painter, view._point(projection, values(row["r"])), colour, 4.0, shadow=False)
+
+    @staticmethod
+    def _fold_references(view, rows):
+        """The view's arrow scales take in the riders' speeds and accelerations, which no body of
+        the scene has given it, so their arrows and the legend's key have a scale."""
+        if view.dragging():
+            return
+        for row in rows:
+            if row["v"] is not None:
+                view._speed_reference = view._reference(
+                    view._speed_reference, row["v"]["magnitude"]["value"]
+                )
+            if row["a"] is not None:
+                view._acceleration_reference = view._reference(
+                    view._acceleration_reference, row["a"]["magnitude"]["value"]
+                )
+
+    def _draw_path(self, painter, projection, view, row, ink, count=1):
         colour = QColor(row["color"])
         trace = QPolygonF([view._point(projection, p) for p in row["trace"]])
         painter.setBrush(Qt.BrushStyle.NoBrush)
@@ -117,9 +157,16 @@ class PathOverlay:
                             Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))  # fmt: skip
         painter.drawPolyline(trace)
         at = view._point(projection, values(row["r"]))
+        for shown, key, kind in ((view.show_acceleration, "a", "acceleration"),
+                                 (view.show_velocity, "v", "velocity")):  # fmt: skip
+            if shown and row[key] is not None:  # the readings' own vectors, drawn as a body's are
+                view._vector_arrow(painter, projection, at, kind, "", row[key], row["name"])
         sphere(painter, at, colour, BODY)
         speed = "v = 0: no T, N or ρ" if row["refused"] else f"v = {row['speed']['value']:.4g} m/s"
-        text = f"{row['name']}, {speed}"
+        text = row["name"] if count > CROWD else f"{row['name']}, {speed}"  # a crowd keeps the names
+        if hasattr(view, "_draw_name"):
+            view._draw_name(painter, at, text, ink)  # clear of every name and disc drawn, inside the view
+            return
         metrics = painter.fontMetrics()
         place = QRectF(at.x() + BODY + 5.0, at.y() + 4.0,
                        metrics.horizontalAdvance(text) + 2 * CHIP_PAD[0],
@@ -135,14 +182,16 @@ class PathOverlay:
             colour, style, label = PARTS[part]
             arrow(painter, view._point(projection, at), unit, UNIT, colour, style, label)
 
-    def _draw_tangent(self, painter, projection, view, row, ink):
+    def _draw_tangent(self, painter, projection, view, row, ink, count=1):
         self._unit_arrow(painter, projection, view, row, "tangent", "tangent")
 
-    def _draw_normal(self, painter, projection, view, row, ink):
+    def _draw_normal(self, painter, projection, view, row, ink, count=1):
         self._unit_arrow(painter, projection, view, row, "unit_normal", "normal")
 
-    def _part_arrow(self, painter, projection, view, row, part, size_key):
-        if row[part] is None:
+    def _part_arrow(self, painter, projection, view, row, part, size_key, count=1):
+        """One part of the acceleration as an arrow. Drawn for a scene of up to CROWD riders, and
+        not where the view already draws the whole acceleration, which these parts add up to."""
+        if row[part] is None or count > CROWD or view.show_acceleration:
             return
         largest = max(abs(row["tangential"]["value"]), row["normal"]["value"])
         size = abs(row[size_key]["value"])
@@ -155,32 +204,41 @@ class PathOverlay:
         text = f"{label} = {row[size_key]['value']:.4g} m/s²"
         arrow(painter, view._point(projection, at), unit, length, colour, style, text)
 
-    def _draw_along(self, painter, projection, view, row, ink):
-        self._part_arrow(painter, projection, view, row, "along", "tangential")
+    def _draw_along(self, painter, projection, view, row, ink, count=1):
+        self._part_arrow(painter, projection, view, row, "along", "tangential", count)
 
-    def _draw_across(self, painter, projection, view, row, ink):
-        self._part_arrow(painter, projection, view, row, "across", "normal")
+    def _draw_across(self, painter, projection, view, row, ink, count=1):
+        self._part_arrow(painter, projection, view, row, "across", "normal", count)
 
-    def _draw_circle(self, painter, projection, view, row, ink):
-        if row["radius"] is None:
+    def _draw_circle(self, painter, projection, view, row, ink, count=1):
+        """The osculating circle from the readings' centre and radius, with the radius to the
+        body; none where the radius is beyond any view (a straight stretch), and none for a path that
+        is a circle among more than two riders (it is the path itself, and a crowd of radii hides it)."""
+        if row["radius"] is None or row["centre"] is None or (row["kind"] == "circle" and count > 2):
             return
         centre = view._point(projection, values(row["centre"]))
         pixels = row["radius"]["value"] * projection.scale
-        if pixels > 1e5:
-            return  # a circle this large reads as the path itself
-        painter.setPen(QPen(QColor(row["color"]), 1.2, Qt.PenStyle.DotLine))
+        if not 1.0 < pixels < 1e5:
+            return
+        colour = QColor(row["color"])
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.setPen(QPen(theme.colour(theme.PAPER, 200), 3.2, Qt.PenStyle.SolidLine))
         painter.drawEllipse(centre, pixels, pixels)
-        painter.drawLine(view._point(projection, values(row["r"])), centre)
-        painter.drawText(centre + QPointF(4.0, -4.0), f"ρ = {row['radius']['value']:.4g} m")
+        painter.setPen(QPen(colour, 1.3, Qt.PenStyle.DashLine))
+        painter.drawEllipse(centre, pixels, pixels)
+        body = view._point(projection, values(row["r"]))
+        painter.drawLine(body, centre)
+        middle = QPointF(0.5 * (body.x() + centre.x()), 0.5 * (body.y() + centre.y()))
+        cased_text(painter, middle + QPointF(4.0, -4.0), f"ρ = {number(row['radius']['value'], 4)} m", ink)
 
 
 def install(window):
-    """Each part's overlay on the plane and in space, its switch in the Show menu; the path
-    shown, the rest off."""
+    """Each part's overlay on the plane and in space, its switch in the Show menu; the path and
+    the osculating circle and the acceleration's two parts shown, the rest off."""
     window.path_overlays, window.path_actions = {}, {}
     for part in ("path", "tangent", "normal", "along", "across", "circle"):
         overlay = PathOverlay(part)
         window.path_overlays[part] = overlay
         window.path_actions[part] = window.add_overlay(
-            overlay, TITLES[part], TIPS[part], ("plane", "solid"), shown=part == "path"
+            overlay, TITLES[part], TIPS[part], ("plane", "solid"), shown=part in ("path", "circle", "along", "across")
         )

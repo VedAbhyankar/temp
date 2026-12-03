@@ -1,6 +1,6 @@
 language 1
 scene "Thrown from a cliff"
-  description "15 m/s at 30 degrees from 30 m up: 32.870 m high at 0.765 s, down 43.587 m out at 3.355 s."
+  description "15 m/s at 30 degrees from 30 m up: 32.87 m high at 0.765 s, down 43.54 m out at 3.352 s."
   follow "Ball"
   view plane
   strobe 0.25 s
@@ -9,7 +9,7 @@ axes 2
 tier 1
 step 0.001 s
 model error "the uniform field over the flight" uniform_field_model_error(32.9 m, earth) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
-model error "the field's turning over the flight" 6.720470047575656e-05 m/s^2 (6.720470007111248e-05 to 6.720470088040061e-05) by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
+model error "the field's turning over the flight" turning_model_error(43.6 m, earth) by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
 
 body Ball
   x (0.0 m, 30.0 m)

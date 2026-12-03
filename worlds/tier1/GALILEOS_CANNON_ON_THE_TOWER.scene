@@ -1,16 +1,17 @@
 language 1
 scene "Galileo's gun on the tower"
-  description "Four level shots from 50 m, of 1000, 4000, 6000 and 10 000 braccia: all four land in 3.19 s, 567 m, 2268 m, 3403 m and 5671 m out."
+  description "Four level shots from 50 m, of 1000, 4000, 6000 and 10 000 braccia: all four land in 3.19 s, 567 m, 2269 m, 3404 m and 5673 m out."
   follow "Shot 1000 braccia"
   view plane
   show velocity, components, time_graphs
   strobe 0.4 s
+  scale y 50
   no_evidence "a thought experiment: Galileo's level shots from a tower, idealized; no measured shot is modelled"
 axes 2
 tier 1
 step 0.001 s
 model error "the uniform field over the fall" uniform_field_model_error(50 m, earth) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
-model error "the field's turning over the far shot" 0.0089955649535898 m/s^2 (0.008995564899426892 to 0.008995565007752703) by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
+model error "the field's turning over the far shot" turning_model_error(5836 m, earth) by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
 
 body "Shot 1000 braccia"
   x (0.0 m, 50.0 m)

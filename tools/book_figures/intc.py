@@ -12,6 +12,7 @@ import functools
 import math
 
 from book_figures import ch12
+from book_figures.floats import neumaier_sum
 
 MASS = 1.0  # kg, each box of the presets
 WIDTH, HEIGHT = 0.4, 0.2  # m, each box
@@ -62,9 +63,9 @@ def pgs(A, b, passes, start=None):
     after = []
     for _ in range(passes):
         for i in range(n):
-            u = b[i] + sum(A[i][j] * lam[j] for j in range(n))
+            u = b[i] + neumaier_sum(A[i][j] * lam[j] for j in range(n))
             lam[i] = max(lam[i] - u / A[i][i], 0.0)
-        u = [b[i] + sum(A[i][j] * lam[j] for j in range(n)) for i in range(n)]
+        u = [b[i] + neumaier_sum(A[i][j] * lam[j] for j in range(n)) for i in range(n)]
         after.append(max(abs(u[i]) if lam[i] > 0 else max(-u[i], 0.0) for i in range(n)))
     return lam, after
 
@@ -76,10 +77,10 @@ def gs_rate(A, sweeps=3000):
     x = [1.0 + 0.1 * i for i in range(n)]
     ratio = 0.0
     for _ in range(sweeps):
-        old = math.sqrt(sum(v * v for v in x))
+        old = math.sqrt(neumaier_sum(v * v for v in x))
         for i in range(n):
-            x[i] = -sum(A[i][j] * x[j] for j in range(n) if j != i) / A[i][i]
-        new = math.sqrt(sum(v * v for v in x))
+            x[i] = -neumaier_sum(A[i][j] * x[j] for j in range(n) if j != i) / A[i][i]
+        new = math.sqrt(neumaier_sum(v * v for v in x))
         ratio, x = new / old, [v / new for v in x]
     return ratio
 
@@ -164,7 +165,7 @@ def residuals(key_, step):
 
 def share_of_weight(key_, step, boxes=3):
     """The floor's impulse over the step's weight of the stack, boxes m g dt."""
-    return sum(normals(key_, step)[:2]) / (boxes * MASS * g() * STEP)
+    return neumaier_sum(normals(key_, step)[:2]) / (boxes * MASS * g() * STEP)
 
 
 def late_rate(key_, step, last=5):

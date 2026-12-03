@@ -1,44 +1,48 @@
 language 1
 scene "Angles that land together"
-  description "At 20 m/s, 15 and 75 degrees land 20.408 m out, 30 and 60 degrees 35.348 m, and 45 degrees farthest, 40.816 m."
+  description "At 20 m/s, 15 and 75 degrees land 20.4 m out, 30 and 60 degrees 35.3 m, and 45 degrees farthest, 40.7 m."
   follow "45 degrees"
   view plane
   no_evidence "an idealized projectile with the scenario's own numbers: no drag, and no measured flight is modelled"
-axes 2
+
 tier 1
+
+axes 2
 step 0.0005 s
+
 model error "the uniform field over the flight" uniform_field_model_error(19.1 m, earth) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
-model error "the field's turning over the flight" 6.279631874730096e-05 m/s^2 (6.279631836920005e-05 to 6.279631912540184e-05) by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
+model error "the field's turning over the flight" turning_model_error(40.74 m, earth) by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
 
 body "15 degrees"
   x (0.0 m, 0.0 m)
   v polar(20 m/s, 15 deg)
   a (0.0 m/s^2, -surface_pull(earth))
-
-watch w1: "15 degrees".y reaches 0.0 m
 body "30 degrees"
   x (0.0 m, 0.0 m)
   v polar(20 m/s, 30 deg)
   a (0.0 m/s^2, -surface_pull(earth))
-
-watch w2: "30 degrees".y reaches 0.0 m
 body "45 degrees"
   x (0.0 m, 0.0 m)
   v polar(20 m/s, 45 deg)
   a (0.0 m/s^2, -surface_pull(earth))
-
-watch w3: "45 degrees".y reaches 0.0 m
 body "60 degrees"
   x (0.0 m, 0.0 m)
   v polar(20 m/s, 60 deg)
   a (0.0 m/s^2, -surface_pull(earth))
-
-watch w4: "60 degrees".y reaches 0.0 m
 body "75 degrees"
   x (0.0 m, 0.0 m)
   v polar(20 m/s, 75 deg)
   a (0.0 m/s^2, -surface_pull(earth))
 
-watch w5: "75 degrees".y reaches 0.0 m
-stop when w5
+rest "15 degrees" from w1
+rest "30 degrees" from w2
+rest "45 degrees" from w3
+rest "60 degrees" from w4
 
+watch w1: "15 degrees".y reaches 0.0 m
+watch w2: "30 degrees".y reaches 0.0 m
+watch w3: "45 degrees".y reaches 0.0 m
+watch w4: "60 degrees".y reaches 0.0 m
+watch w5: "75 degrees".y reaches 0.0 m
+
+stop when w5

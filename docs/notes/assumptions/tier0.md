@@ -53,3 +53,4 @@ The assumptions the registries hold for this tier, engine and simulation, writte
 | A0.47 | 0 | simulation | A rate body moves by its law alone | - |
 | A0.48 | 0 | engine | A bare number only when exact | - |
 | A0.49 | 0 | engine | One named check for every refusal | - |
+| A0.50 | 0 | engine | A body that lands stays where it landed | - |

@@ -1,33 +1,35 @@
 language 1
 scene "Three stacked boxes drift"
-axes 2
+  description "Three 1 kg boxes stacked on a floor should rest. Solved one contact at a time with no memory between steps, the top box sinks 0.5 mm and tilts in 0.2 s, and the ranges grow until the run can no longer place the boxes: Tier 8's trigger."
+  follow "Box 3"
+  view plane
+
 tier 7
+
+axes 2
 step 0.001 s
 planet earth
 collisions contact
-restitution 0.0
 
 static Floor
   shape box 4.0 m by 1.0 m
-  x (0.0, -0.5) m
-
+  x (0.0 m, -0.5 m)
 body "Box 1"
-  mass 1.0 kg
   shape box 0.4 m by 0.2 m
-  x (0.0, 0.1) m
-  v (0.0, 0.0) m/s
-
+  x (0.0 m, 0.1 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 1.0 kg
 body "Box 2"
-  mass 1.0 kg
   shape box 0.4 m by 0.2 m
-  x (0.0, 0.3) m
-  v (0.0, 0.0) m/s
-
+  x (0.0 m, 0.3 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 1.0 kg
 body "Box 3"
-  mass 1.0 kg
   shape box 0.4 m by 0.2 m
-  x (0.0, 0.5) m
-  v (0.0, 0.0) m/s
+  x (0.0 m, 0.5 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 1.0 kg
+
+restitution 0.0
 
 stop at 0.2 s
-

@@ -16,7 +16,7 @@ At t = 0 s, the gap is 100 ± 0.5 m.
 
 At t = 10.874 s, the earliest moment the inputs allow, the two bands on the x–t graph first touch.
 
-At t = 11.112 s, the run stops with Achilles at 111.12 ± 1.2 m and the tortoise at 111.112 ± 1.1 m. The meeting's window is 11.115 ± 0.25 s.
+At t = 11.112 s, the run stops with Achilles at 111.12 ± 1.2 m and the tortoise at 111.112 ± 1.1 m. The meeting's window is 11.115 ± 0.24 s.
 
 ### What it shows
 

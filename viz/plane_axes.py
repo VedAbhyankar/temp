@@ -45,9 +45,35 @@ def length_text(value, factor, prefix):
 class PlaneAxes:
     """The frame of the plane view: grid, ticks, axis titles and scale bar."""
 
+    _left = LEFT_BAND  # pixels of the left edge the y numbers stand in: LEFT_BAND or what the widest needs
+
+    def _fit_left_band(self, painter, projection, step):
+        """Size the left band to its widest y number (LEFT_BAND at least), so a long label
+        ("30400") is whole; set before anything is drawn that keeps clear of the band."""
+        (_, _), (y_low, y_high) = projection.visible()
+        step = self._y_step(projection, step)
+        factor, _ = si_prefix(step)
+        painter.setFont(theme.font(painter.font(), "tick"))
+        metrics = painter.fontMetrics()
+        widest = max(
+            (metrics.horizontalAdvance(number(y / factor, 6)) for y in grid_values(y_low, y_high, step)),
+            default=0,
+        )
+        painter.setFont(theme.font(painter.font(), "label"))
+        self._left = max(LEFT_BAND, widest + 14)
+
     def _tick_step(self, projection):
         (x_low, x_high), (y_low, y_high) = projection.visible()
         return nice_step(max(x_high - x_low, y_high - y_low), 10)
+
+    @staticmethod
+    def _y_step(projection, step):
+        """The step of the y axis: the view's own, except where y is drawn taller than x (`scale y K`), when the
+        y axis is read on a step of its own, since its span is a K-th of what the x axis shows."""
+        if projection.stretch == 1.0:
+            return step
+        (_, _), (y_low, y_high) = projection.visible()
+        return nice_step(y_high - y_low, 10)
 
     def _draw_grid_lines(self, painter, projection, ink, step):
         """The lines of the grid, major at each step and minor at a fifth of it once those
@@ -56,12 +82,16 @@ class PlaneAxes:
         (x_low, x_high), (y_low, y_high) = projection.visible()
         width, height = self.width(), self.height()
         minor = step / MINOR
+        y_step = self._y_step(projection, step)
+        y_minor = y_step / MINOR
         if minor * projection.scale >= MINOR_FROM:
             painter.setPen(QPen(QColor(theme.GRID_MINOR), theme.HAIRLINE))
             for x in grid_values(x_low, x_high, minor):
                 px = projection.to_screen(x, 0.0)[0]
                 painter.drawLine(QPointF(px, 0.0), QPointF(px, height))
-            for y in grid_values(y_low, y_high, minor):
+        if y_minor * projection.scale * projection.stretch >= MINOR_FROM:
+            painter.setPen(QPen(QColor(theme.GRID_MINOR), theme.HAIRLINE))
+            for y in grid_values(y_low, y_high, y_minor):
                 py = projection.to_screen(0.0, y)[1]
                 painter.drawLine(QPointF(0.0, py), QPointF(width, py))
         major = QPen(QColor(theme.GRID_MAJOR), theme.HAIRLINE)
@@ -70,7 +100,7 @@ class PlaneAxes:
             px = projection.to_screen(x, 0.0)[0]
             painter.setPen(axis if x == 0.0 else major)
             painter.drawLine(QPointF(px, 0.0), QPointF(px, height))
-        for y in grid_values(y_low, y_high, step):
+        for y in grid_values(y_low, y_high, y_step):
             py = projection.to_screen(0.0, y)[1]
             if y == 0.0 and self.has_ground:
                 continue
@@ -88,22 +118,22 @@ class PlaneAxes:
         bottom.setColorAt(0.0, theme.colour(theme.PAPER, 245))
         bottom.setColorAt(0.6, theme.colour(theme.PAPER, 215))
         bottom.setColorAt(1.0, theme.colour(theme.PAPER, 150))
-        left = QLinearGradient(QPointF(0.0, 0.0), QPointF(LEFT_BAND, 0.0))
+        left = QLinearGradient(QPointF(0.0, 0.0), QPointF(self._left, 0.0))
         left.setColorAt(0.0, theme.colour(theme.PAPER, 245))
         left.setColorAt(0.7, theme.colour(theme.PAPER, 215))
         left.setColorAt(1.0, theme.colour(theme.PAPER, 150))
         painter.fillRect(QRectF(0.0, height - BOTTOM_BAND, width, BOTTOM_BAND), QBrush(bottom))
-        painter.fillRect(QRectF(0.0, 0.0, LEFT_BAND, height - BOTTOM_BAND), QBrush(left))
+        painter.fillRect(QRectF(0.0, 0.0, self._left, height - BOTTOM_BAND), QBrush(left))
         painter.setPen(QPen(QColor(theme.LINE), 1.0))
         painter.drawLine(QPointF(0.0, height - BOTTOM_BAND), QPointF(width, height - BOTTOM_BAND))
-        painter.drawLine(QPointF(LEFT_BAND, 0.0), QPointF(LEFT_BAND, height - BOTTOM_BAND))
+        painter.drawLine(QPointF(self._left, 0.0), QPointF(self._left, height - BOTTOM_BAND))
         text, tick = QColor(theme.INK_2), QColor(theme.INK_3)
         painter.setFont(theme.font(painter.font(), "tick"))
         metrics = painter.fontMetrics()
         minor = step / MINOR
         for x in grid_values(x_low, x_high, minor):
             px = projection.to_screen(x, 0.0)[0]
-            if px < LEFT_BAND:
+            if px < self._left:
                 continue
             major = abs(x / step - round(x / step)) < 1e-6
             painter.setPen(QPen(tick, 1.0))
@@ -113,27 +143,33 @@ class PlaneAxes:
             if major:
                 label = number(x / factor, 6)
                 wide = metrics.horizontalAdvance(label)
-                if px - wide / 2 < LEFT_BAND + 2 or px + wide / 2 > width - 4:
+                if px - wide / 2 < self._left + 2 or px + wide / 2 > width - 4:
                     continue
                 painter.setPen(text)
                 painter.drawText(QRectF(px - 40, height - BOTTOM_BAND + 5, 80, 15),
                                  Qt.AlignmentFlag.AlignCenter, label)  # fmt: skip
-        for y in grid_values(y_low, y_high, minor):
+        y_step = self._y_step(projection, step)
+        y_factor, y_prefix = si_prefix(y_step)
+        for y in grid_values(y_low, y_high, y_step / MINOR):
             py = projection.to_screen(0.0, y)[1]
             if py > height - BOTTOM_BAND or py < 18:
                 continue
-            major = abs(y / step - round(y / step)) < 1e-6
+            major = abs(y / y_step - round(y / y_step)) < 1e-6
             painter.setPen(QPen(tick, 1.0))
-            painter.drawLine(QPointF(LEFT_BAND, py), QPointF(LEFT_BAND - (6 if major else 3), py))
+            painter.drawLine(QPointF(self._left, py), QPointF(self._left - (6 if major else 3), py))
             if major and py > 30:
                 painter.setPen(text)
-                painter.drawText(QRectF(2, py - 8, LEFT_BAND - 9, 16),
+                painter.drawText(QRectF(2, py - 8, self._left - 9, 16),
                                  Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter,
-                                 number(y / factor, 6))  # fmt: skip
+                                 number(y / y_factor, 6))  # fmt: skip
         unit = f"({prefix}m)"
         painter.setPen(QColor(theme.INK))
-        painter.drawText(QRectF(3, 3, LEFT_BAND + 10, 15),
-                         Qt.AlignmentFlag.AlignLeft, f"y {unit}")  # fmt: skip
+        if projection.stretch == 1.0:
+            painter.drawText(QRectF(3, 3, self._left + 10, 15),
+                             Qt.AlignmentFlag.AlignLeft, f"y {unit}")  # fmt: skip
+        else:  # the y axis has its own unit and is drawn taller than the x axis: say so
+            painter.drawText(QRectF(3, 3, 330, 15), Qt.AlignmentFlag.AlignLeft,
+                             f"y ({y_prefix}m), drawn {projection.stretch:g} times taller than x")  # fmt: skip
         painter.fillRect(QRectF(width - 58, height - BOTTOM_BAND + 1, 58, BOTTOM_BAND - 1),
                          theme.colour(theme.PAPER, 245))  # fmt: skip
         painter.drawText(QRectF(width - 74, height - BOTTOM_BAND + 5, 70, 15),

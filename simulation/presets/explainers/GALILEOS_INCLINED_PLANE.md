@@ -28,7 +28,7 @@ Lift the first ball three cubits: its time falls to 4.079 / √3 = 2.355 s. Chan
 
 ### The measurement
 
-Galileo wrote no uncertainty, so the folio is judged under two models of its errors, and the choice of model sets the verdict. Under the ruler's least count (σ from 0.29 punti at the first distance to 1.73 at the last), constant acceleration agrees with five rows and is in tension with three (3.8σ at n = 2, 3.7σ at 6, 3.8σ at 8), none beyond 5σ. Under a tenth of a beat of timing (σ from 1.9 to 15.3 punti), every row agrees within 0.5σ, and the rival, uniform speed, misses every row by 8.5σ to 60σ: excluded. The beat the sliding plane implies, 0.473 s, sits beside Drake's 0.55 s, which he prints with no uncertainty, so that comparison is undecided; a rolling ball, at 5/7 of the slide's acceleration, implies 0.560 s, 2 % from Drake's.
+Galileo wrote no uncertainty, so the verdict depends on the model of his errors. Under the ruler's least count, constant acceleration agrees with five of the eight rows and is in tension with three (3.8σ at the most), none beyond 5σ. Under a tenth of a beat of timing every row agrees. Uniform speed misses every row under either model, by 8.5σ at the least: excluded. The beat a rolling ball implies, 0.560 s, is within 2 % of Drake's 0.55 s.
 
 ### Where the model stops
 

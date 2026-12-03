@@ -49,6 +49,7 @@ from mathematics.vector import Vector
 from simulation.language import errors, syntax, tables, types, units
 from simulation.uniform_field import PLANETS
 
+MODEL_ERRORS = ("uniform_field_model_error", "turning_model_error")  # a length and a planet, an acceleration (A0.14)
 PLANET_WORDS = frozenset(PLANETS)  # Word(the planets of uniform_field.PLANETS), S17's surface_pull
 
 MAX_EXACT = Fraction(sys.float_info.max)  # L14: the largest binary64 number, exact
@@ -814,6 +815,8 @@ _WANT = {
     ("hull", 1): "a quantity of the first one's dimension",
     ("uniform_field_model_error", 0): "a length",
     ("uniform_field_model_error", 1): "a planet",
+    ("turning_model_error", 0): "a length",
+    ("turning_model_error", 1): "a planet",
 }
 
 
@@ -846,9 +849,9 @@ def _accepts(name: str, index: int, t) -> bool:
         return quantity and t.dimension == Dimension() and t.angle == 0
     if name == "cross":
         return isinstance(t, types.VectorType) and t.n == 3
-    if name == "surface_pull" or (name == "uniform_field_model_error" and index == 1):
+    if name == "surface_pull" or (name in MODEL_ERRORS and index == 1):
         return isinstance(t, WordType) and t.words == PLANET_WORDS
-    if name == "uniform_field_model_error":
+    if name in MODEL_ERRORS:
         return quantity and t.dimension == Dimension(length=1) and t.angle == 0
     return isinstance(t, types.VectorType)  # norm, dot, angle
 

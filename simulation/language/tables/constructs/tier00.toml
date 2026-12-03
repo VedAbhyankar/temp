@@ -182,3 +182,23 @@ calls = [
 say = "A body named {name}."
 slot_say = { x = "{owner} starts at {x}", v = "{owner} moves at {v}", a = "{owner} accelerates at {a}", mass = "{owner}'s mass is {mass}", radius = "{owner}'s radius is {radius}", rate = "{owner}'s rate is {rate}" }
 example = "body Ball\n  x 0 m\n  v 2 m/s"
+
+# A body that comes to rest where a watch fires (A0.50; Scene.rest_when): the end of that body's flight at its landing,
+# the other bodies run on. It is no contact force (a floor is Tier 7's, A7.1) and nothing is pushed: the body keeps the
+# place its watch proves, with no velocity and no acceleration. The watch is read as a name (`ref watch`), so the call is
+# made after the watch that makes it (I3's order within the phase).
+[[construct]]
+word = "rest"
+forms = ["rest <body> from <watch>"]
+slots.body = { type = "ref body", required = true }
+slots.watch = { type = "ref watch", required = true, assumption = "A0.50" }
+phase = 5
+once = false
+tier = "0"
+assumption = "A0.50"
+since = 1
+calls = [
+  { method = "rest_when", args = { object_id = "body", watch = "watch" } },
+]
+say = "{body} comes to rest from the moment {watch} fires, and the other bodies run on"
+example = "body Ball\n  x (0.0 m, 1.0 m)\n  v (1.0 m/s, 0.0 m/s)\n  a (0.0 m/s^2, -9.8 m/s^2)\n\nwatch w1: Ball.y reaches 0.0 m\n\nrest Ball from w1\n\nstop when w1"

@@ -620,14 +620,61 @@ def turned_lengths():
 # --- a dot product that cancels -------------------------------------------------------------
 
 
+def binary64_nearest(q):
+    """The binary64 number nearest the exact nonzero dyadic rational q, ties to the even significand
+    (IEEE 754-2019, 4.3.1): q = n/d lies in [2^e, 2^(e+1)), its quantum is 2^k with
+    k = max(e − 52, −1074) (the subnormals' quantum below 2^−1022), and the significand
+    m = n/(d 2^k) is rounded to an integer, half to even. m ≤ 2^53 after the carry, so m 2^k is a
+    binary64 number unless it reaches 2^1024: OverflowError, as math.fma raises."""
+    n, d = abs(q.numerator), q.denominator
+    e = n.bit_length() - d.bit_length()  # 2^(e−1) < n/d < 2^(e+1)
+    if n << max(0, -e) < d << max(0, e):  # n/d < 2^e
+        e -= 1
+    k = max(e - 52, -1074)
+    m, r = divmod(n << max(0, -k), d << max(0, k))  # n/(d 2^k) = m + r/den
+    den = d << max(0, k)
+    if 2 * r > den or (2 * r == den and m & 1):
+        m += 1
+    if k >= 0 and m << k >= 1 << 1024:
+        raise OverflowError("overflow in fma")
+    return math.copysign(math.ldexp(m, k), q)
+
+
+def fma(x, y, z):
+    """x × y + z with one rounding, the fused multiply-add of IEEE 754-2019, 5.4.1: the exact value
+    in fractions.Fraction, rounded once by binary64_nearest. math.fma (Python 3.13) gives the same
+    bits; this one runs on 3.11. An exact zero takes the sign of x × y + z with the product exact:
+    the common sign of x × y and z when both are zeros of one sign, else +0 (6.3); a nonzero value
+    too small to round to a subnormal keeps its sign. A NaN in gives NaN; an invalid operation
+    (∞ × 0, ∞ − ∞) raises ValueError and an overflow from finite operands OverflowError, as
+    math.fma does."""
+    if any(math.isnan(v) for v in (x, y, z)):
+        return math.nan
+    if not all(math.isfinite(v) for v in (x, y, z)):
+        if math.isfinite(x) and math.isfinite(y):
+            return z  # a finite product is exact, and ∞ absorbs it
+        product = x * y  # ∞ × a nonzero number is ∞ exactly; ∞ × 0 is invalid
+        result = product + z
+        if math.isnan(result):
+            raise ValueError("invalid operation in fma")
+        return result
+    exact = Fraction(x) * Fraction(y) + Fraction(z)
+    if exact == 0:
+        product_sign = math.copysign(1.0, x) * math.copysign(1.0, y)
+        if z == 0 and product_sign == math.copysign(1.0, z):  # exact 0 with z = 0: x × y = 0
+            return math.copysign(0.0, z)
+        return 0.0
+    return binary64_nearest(exact)
+
+
 def dot2(xs, ys):
     """Ogita, Rump and Oishi's Dot2: a dot product as if computed in twice the working precision,
     from TwoProduct (by the fused multiply-add) and TwoSum, then rounded once."""
     p = xs[0] * ys[0]
-    s = math.fma(xs[0], ys[0], -p)
+    s = fma(xs[0], ys[0], -p)
     for a, b in zip(xs[1:], ys[1:]):
         h = a * b
-        r = math.fma(a, b, -h)
+        r = fma(a, b, -h)
         p, q = two_sum(p, h)
         s = s + (q + r)
     return p + s

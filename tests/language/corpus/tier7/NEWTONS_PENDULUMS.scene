@@ -1,48 +1,48 @@
 language 1
 scene "Newton's ten-foot pendulums"
-axes 2
+  description "Newton's ten-foot pendulums meet at the bottom of the swing after a fall through a chord of 8 feet: balls of wool part at 5/9 of the speed they met with, glass at 15/16, hard balls at all of it, and each pair's changes of motion are equal and opposite."
+  follow "Wool B"
+  view plane
+
 tier 7
+
+axes 2
 step 0.0001 s
 collisions contact
 
 body "Wool A"
-  mass 1.0 kg
   shape disc 0.05 m
-  x (-0.101, 0.3) m
-  v (4.376814606143568 m/s +- 0.00000001317655 m/s, 0.0 m/s)
-
+  x (-0.101 m, 0.3 m)
+  v (4.376814606143569 m/s (4.376814592967017 to 4.376814619320118), 0.0 m/s)
+  mass 1.0 kg
 body "Wool B"
-  mass 1.0 kg
   shape disc 0.05 m
-  x (0.0, 0.3) m
-  v (0.0, 0.0) m/s
-
-# not yet: set_pair_restitution('obj1', 'obj2')
+  x (0.0 m, 0.3 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 1.0 kg
 body "Glass A"
-  mass 1.0 kg
   shape disc 0.05 m
-  x (-0.101, 0.0) m
-  v (4.376814606143568 m/s +- 0.00000001317655 m/s, 0.0 m/s)
-
+  x (-0.101 m, 0.0 m)
+  v (4.376814606143569 m/s (4.376814592967017 to 4.376814619320118), 0.0 m/s)
+  mass 1.0 kg
 body "Glass B"
-  mass 1.0 kg
   shape disc 0.05 m
-  x (0.0, 0.0) m
-  v (0.0, 0.0) m/s
-
-# not yet: set_pair_restitution('obj3', 'obj4')
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 1.0 kg
 body "Hard A"
-  mass 1.0 kg
   shape disc 0.05 m
-  x (-0.101, -0.3) m
-  v (4.376814606143568 m/s +- 0.00000001317655 m/s, 0.0 m/s)
-
+  x (-0.101 m, -0.3 m)
+  v (4.376814606143569 m/s (4.376814592967017 to 4.376814619320118), 0.0 m/s)
+  mass 1.0 kg
 body "Hard B"
-  mass 1.0 kg
   shape disc 0.05 m
-  x (0.0, -0.3) m
-  v (0.0, 0.0) m/s
+  x (0.0 m, -0.3 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 1.0 kg
 
-# not yet: set_pair_restitution('obj5', 'obj6')
+restitution between "Wool A" and "Wool B" with 0.5555555555555556
+restitution between "Glass A" and "Glass B" with 0.9375
+restitution between "Hard A" and "Hard B" with 1.0
+
 stop at 0.01 s
-

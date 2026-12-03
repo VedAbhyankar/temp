@@ -8,7 +8,7 @@ A tenth in base two repeats without end, 0.000110011001100…₂. The register k
 
 ### In the scene
 
-A Scud at 1676.4 m/s and the Range gate, the place the register's time gives for it, moving at 1676.4 m/s × held / 0.1 s, on one line. The clock register has a tick of 0.1 s in 23 binary places; the scene steps every 360 s to 100 hours. A real Scud flies for minutes: the two lines run for 100 hours to show the gap the battery's uptime had built at each hour.
+The line is drawn in the Scud's own frame: the Scud rests at 0, and the Range gate, the place the register's time gives for it, moves at −1676.4 m/s × 2⁻²⁰ = −1.599 mm/s. Seen from the ground both would sit 6 × 10⁸ m out, and a gap of hundreds of metres would be a dot's width. The clock register has a tick of 0.1 s in 23 binary places; the scene steps every 360 s to 100 hours. A real Scud flies for minutes: the two lines run for 100 hours to show the gap the battery's uptime had built at each hour.
 
 ### Look
 
@@ -22,7 +22,7 @@ At t = 48 h, 0.1648 s; 276.3 m.
 
 At t = 72 h, 0.2472 s; 414.4 m.
 
-At t = 100 h, 0.3433 s, and the gate 575.5 m behind a Scud 6 × 10⁸ m down the line.
+At t = 100 h, 0.3433 s, and the gate 575.5 m behind the Scud, which has flown 6 × 10⁸ m from the ground.
 
 ### What it shows
 

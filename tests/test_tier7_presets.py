@@ -23,6 +23,7 @@ import sys
 
 import pytest
 
+from mathematics import angles
 from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, agrees, decimal
 from mathematics.vector import agrees as vectors_agree
 from physics.gravitation.units import EARTH_RADIUS
@@ -120,7 +121,10 @@ def test_every_explainer_has_its_sections_and_its_code_builds_the_same_scene(pre
     assert re.search(r"^(?:At|From) t = [0-9.]+", text, re.MULTILINE), preset.key
     [code] = re.findall(r"```python\n(.*?)```", text, re.DOTALL)
     by_hand = Scene()
-    exec(code, {**vars(sys.modules[preset.build.__module__]), "scene": by_hand})
+    # a preset built from its program has no module of its own: the names its explainer's code takes are the tier's
+    own = vars(sys.modules[preset.build.__module__]) if preset.program is None else {}
+    namespace = {**vars(tier7), "angles": angles, "RADIAN_PER_SECOND": RADIAN_PER_SECOND, **own, "scene": by_hand}
+    exec(code, namespace)
     by_preset = presets.load(preset)
     assert readings.snapshot(by_hand) == readings.snapshot(by_preset)
     assert [readings.watch_label(by_hand, w) for w in by_hand.watches()] == [

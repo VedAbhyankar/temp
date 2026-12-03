@@ -8,15 +8,13 @@ Over the ground the backward ball moves at (25, 0) + (−25, 9.82) = (0, 9.82) m
 
 ### In the scene
 
-The Cannon on the train moves at (25, 0) m/s. The Ball fired backwards and the Ball fired forwards leave the muzzle at the train's velocity plus their shots, each with (0, −9.82) m/s². Watches mark each ball's return to muzzle height; the run stops at 2.2 s. The step is 1 ms.
+The Cannon on the train moves at (25, 0) m/s. The Ball fired backwards and the Ball fired forwards leave the muzzle at the train's velocity plus their shots, each with (0, −9.82) m/s². Watches mark each ball's return to muzzle height; the run stops when the forward ball is back at muzzle height. The step is 1 ms.
 
 ### Look
 
 At t = 0 s, both balls leave the muzzle. The backward ball's 25 m/s cancels the train's, and from the track it rises straight up at 9.82 m/s.
 
-At t = 2.001 s, both balls are back at muzzle height together: the backward ball at x = 0, where it was fired, the forward ball at 100 m, the cannon at 50 m between them.
-
-At t = 2.2 s, the run stops with both balls 2.15 m below muzzle height, at x = 0 and 110 m.
+At t = 2.001 s, both balls are back at muzzle height together: the backward ball at x = 0, where it was fired, the forward ball at 100 m, the cannon at 50 m between them, and the run stops.
 
 ### What it shows
 
