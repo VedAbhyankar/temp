@@ -43,8 +43,12 @@ def _figure(old, values, radii):
 class Recording:
     """A finished run of the scene, `scene`, indexed by time; `edits` is the window's edit count when it began."""
 
-    def __init__(self, scene, edits):
+    def __init__(self, scene, edits, samples=None, read_s=0.0):
+        """`samples`: what the simulation read of the run's prescribed paths and handedness at moments of the run
+        (readings.prescribed_samples), None where the scene has no prescribed path. `read_s`: what one reading of the
+        scene cost, s, as measured where the run was made."""
         self.scene, self.edits, self.axes = scene, edits, scene.axes
+        self.samples, self.read_s = samples, read_s
         self._traces = {body.id: scene.trace(body.id) for body in scene.objects()}
         ends = [trace.time[-1] for trace in self._traces.values() if len(trace.time)]
         self.end = max(ends) if ends else 0.0
@@ -120,7 +124,20 @@ class Recording:
                 _figure(body["a"], a, ar),
             )
             objects.append(moved)
-        return {**base, "objects": objects, "time": {**base["time"], "value": t, "radius": 0.0}}
+        shown = {**base, "objects": objects, "time": {**base["time"], "value": t, "radius": 0.0}}
+        if self.samples is not None:
+            shown["paths"], shown["handedness"] = self._paths(base, t)
+        return shown
+
+    def _paths(self, base, t):
+        """The prescribed paths and the handedness reading as the simulation read them at the sampled moment at
+        or before `t`: the rows of that moment, each with the base's trace (one horizon's trace is every moment's)."""
+        times = self.samples["times"]
+        k = max(0, bisect_right(times, t + 1e-12) - 1)
+        traces = {row["name"]: row["trace"] for row in base["paths"]}
+        rows = [{**row, "trace": traces[row["name"]]} if row["name"] in traces else row
+                for row in self.samples["paths"][k]]
+        return rows, self.samples["handedness"][k]
 
     def strobe(self, period, t):
         """Each body's places at every strobe moment up to t, as the live scene's strobe marks read them from its
