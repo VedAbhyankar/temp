@@ -155,6 +155,9 @@ def load(version=1, directory=TABLES):
     )
 
 
+_PARSED = {}  # a table file's text -> its parsed TOML, which no caller changes
+
+
 def _read(path, arrays):
     """The parsed TOML of one file, with the text kept for the line of each row; a file with a key it does not
     name, or with a TOML error, is refused."""
@@ -162,10 +165,13 @@ def _read(path, arrays):
         text = path.read_text(encoding="utf-8")
     except OSError as error:
         raise TableError(f"{path}: cannot read the table ({error.strerror})") from None
-    try:
-        data = tomllib.loads(text)
-    except tomllib.TOMLDecodeError as error:
-        raise TableError(f"{path}: {error}") from None
+    data = _PARSED.get(text)
+    if data is None:  # each file's text is parsed once a process: every program checked re-reads the tables
+        try:
+            data = tomllib.loads(text)
+        except tomllib.TOMLDecodeError as error:
+            raise TableError(f"{path}: {error}") from None
+        _PARSED[text] = data
     for key in data:
         if key not in arrays:
             raise TableError(f"{path}: the table holds {key!r}, which it does not name")

@@ -96,7 +96,8 @@ def three_clocks():
     scales: the Patriot's register, a float added to itself, and the engine's clock,
     n x dt, whose error is zero at every checkpoint and whose range is drawn."""
     rows = _three_clocks()
-    frame = Frame(70, 26, 450, 250, (10, 1e7), (1e-19, 1.0), xlog=True, ylog=True)
+    # the axis runs to 10³ s, so the key above the register's line crosses none of the lines
+    frame = Frame(70, 26, 450, 250, (10, 1e7), (1e-19, 1e3), xlog=True, ylog=True)
     body = [frame.axes(decades(1, 7), decades(-18, 0, 3), "tenths counted, n", "error, s")]
     xs = [r[0] for r in rows]
     marks = [
@@ -110,10 +111,10 @@ def three_clocks():
     body.append(text(frame.x(3e6) - 4, frame.y(last[4]) - 8, "0.3433 s", "end", "refuse", 10))
     body.append(text(frame.x(3e6) - 4, frame.y(last[1]) - 8, number(last[1], 2) + " s", "end", "truth", 10))
     body.append(text(frame.x(3e6) - 4, frame.y(last[3]) + 15, "± " + number(last[3], 2) + " s", "end", "range", 10))
-    body.append(key(84, 44, [
-        ("refuse", "24-bit register: n x chopped 0.1"),
+    body.append(key(84, 40, [
+        ("refuse", "24-bit register: n × chopped 0.1"),
         ("truth", "binary64, 0.1 added n times", "dot"),
-        ("range", "n x 0.1 as a quantity, its range", "band"),
+        ("range", "n × 0.1 as a quantity, its range", "band"),
     ]))  # fmt: skip
     return svg(540, 316, "The errors of three clocks counting tenths of a second", "".join(body))
 
@@ -184,13 +185,16 @@ def product_rectangle():
     parts.append(text(ox - 8, oy - h / 2, "b = 2", "end", "ink-2", 11))
     parts.append(text(ox - 8, oy - h - rb / 2 + 4, "r_b", "end", "range", 11))
     lines = [
-        f"computed as quantities: a × b = [{p.lower:.4g}, {p.upper:.4g}], written {p}",
-        "the greatest corner, 3.4 × 2.3 = 7.82 = 6 + 0.8 + 0.9 + 0.12: the three strips",
-        "the least corner, 2.6 × 1.7 = 4.42 = 6 − 0.8 − 0.9 + 0.12: the corner strip comes back",
+        f"as quantities: a × b = [{p.lower:.4g}, {p.upper:.4g}], written {p}",
+        "greatest corner: 3.4 × 2.3 = 6 + 0.9 + 0.8 + 0.12 = 7.82",
+        "least corner: 2.6 × 1.7 = 6 − 0.9 − 0.8 + 0.12 = 4.42",
     ]
     for i, words in enumerate(lines):
         parts.append(text(60, 300 + 17 * i, words, "start", "ink-2", 11))
-    return svg(560, 390, "The radius of a product drawn as the area of strips", "".join(parts))
+    drawn = "".join(parts)
+    for name in "ab":  # the radii r_a and r_b, their letters set as subscripts
+        drawn = drawn.replace(f"r_{name}", f'r<tspan baseline-shift="sub" font-size="8">{name}</tspan>')
+    return svg(560, 360, "The radius of a product drawn as the area of strips", drawn)
 
 
 # --- the verdicts, in standard uncertainties -------------------------------------------------------
@@ -261,7 +265,8 @@ def mco_periapsis():
         shown = f"{low} to {high} km" if high > low else f"{low} km"
         body.append(text(frame.x(high) + 6, frame.y(y) + 4, shown, "start", ink, 10))
         body.append(text(244, frame.y(y) + 4, words, "end", "ink-2", 10))
-    body.append(segment(frame.x(80), frame.y(0), frame.x(80), frame.y(5), "refuse", 1, "4 3"))
+    # the line stops above the bottom bar, so it does not run through that bar's "57 km"
+    body.append(segment(frame.x(80), frame.y(1.0), frame.x(80), frame.y(5), "refuse", 1, "4 3"))
     return svg(560, 210, "Mars Climate Orbiter: predicted and reconstructed periapsis", "".join(body))
 
 

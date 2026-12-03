@@ -22,7 +22,7 @@ Each unit is a symbol with its dimension, its angle exponent and its factor to t
 | `h` | the hour | T | 0 | exact | 3600 (exact) | the SI Brochure (9th edition), table 8: 1 h = 3600 s, exact |
 | `day` | the day | T | 0 | exact | 86400 (exact) | the SI Brochure (9th edition), table 8: 1 d = 86400 s, exact (spelled day, D15) |
 | `kg` | the kilogram | M | 0 | exact | 1 (exact) | the kilogram, the SI's unit of mass |
-| `g` | the gram | M | 0 | exact | 1/1000 (exact) | the SI prefix kilo applied to the kilogram: 10^-3 kg, exact |
+| `g` | the gram | M | 0 | exact | 1/1000 (exact) | the gram, of which the kilogram is a thousand: 10^-3 kg, exact |
 | `tonne` | the tonne | M | 0 | exact | 1000 (exact) | the SI Brochure (9th edition), table 8: 1 t = 10^3 kg, exact (spelled tonne, D15) |
 | `Da` | the dalton | M | 0 | measured | measured, CODATA_2022 dalton (3 sigma range) | CODATA 2022 (Mohr et al., Rev. Mod. Phys. 97, 025002, 2025): u = 1.660 539 068 92(52) x 10^-27 kg; enters as its 3 sigma range (D13) |
 | `N` | the newton | M L T^-2 | 0 | exact | 1 (exact) | the newton, kg m s^-2, the SI's definition of its derived unit |

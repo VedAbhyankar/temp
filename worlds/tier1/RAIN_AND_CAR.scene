@@ -19,6 +19,11 @@ body Raindrop
   v (0.0 m/s, -8.0 m/s)
   a (0.0 m/s^2, 0.0 m/s^2)
 
+body "Drop seen from the car"
+  x (37.5 m, 50.0 m)
+  v (-6.0 m/s, -8.0 m/s)
+  a (0.0 m/s^2, 0.0 m/s^2)
+
 watch w1: Raindrop.y reaches 0.0 m
 stop when w1
 
