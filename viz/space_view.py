@@ -184,6 +184,12 @@ class SpaceView(PointerHandling, VectorArrows, BodyDrawing, FieldDrawing, QWidge
             return nice_ceiling(size / OVERSHOOT)
         return reference
 
+    def seed_scales(self, speed, acceleration):
+        """Fix the velocity and acceleration scales to the greatest magnitudes of the whole previewed run,
+        so that one arrow length stands for one size at every moment; later sizes grow them only past the run's own."""
+        self._speed_reference = self._reference(self._speed_reference, speed)
+        self._acceleration_reference = self._reference(self._acceleration_reference, acceleration)
+
     def reset_scales(self):
         """Forget the arrows' scales: a new scene sets its own."""
         self._speed_reference = self._acceleration_reference = self._force_reference = 0.0
