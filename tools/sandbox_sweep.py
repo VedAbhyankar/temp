@@ -242,6 +242,9 @@ def table(rows, frames, immediate):
               "of the run (`readings.prescribed_samples`), and a frame shows the sample at or before the playhead. "
               "A scene with no body (the handedness sweeps, the wheel) has nothing to record and plays live, which "
               "the cheaper readings now keep in budget.",
+              "- a run of under half a second has few ticks: the frame after Play's click (the panels' first update, "
+              "35 ms for ten bodies) and the frame that closes the run (the live scene's reading) each weigh more than "
+              "the 5% of ticks the rule allows for stalls.",
               "- the sweep is one machine's reading: a frame is its thread's CPU time, but a machine under other "
               "work still inflates a frame through its caches."]
     lines += ["", "## Where play drew from", "",
