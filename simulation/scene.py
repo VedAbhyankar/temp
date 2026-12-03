@@ -1617,12 +1617,7 @@ class Scene(
     def free_acceleration(self, obj):
         """The body's acceleration from its weight and named forces alone, its constraints'
         left out: what it would do free (A8.19)."""
-        total = Vector.zero(self._axes, NEWTON)
-        for force in self._forces_on(obj, held=False):
-            total = total + force
-        return dynamics.acceleration(
-            total, obj.mass, self.rule("A2.2"), self.rule("A2.21")
-        )  # A2.2, A2.21
+        return self._body_acceleration(obj, held=False)  # A2.2, A2.21, A2.7
 
     def hold(self, obj, kind, acceleration=None, scale=1.0):
         """A8.19: a body whose closed form the scene knows keeps one stretch of its calculator
@@ -2181,12 +2176,15 @@ class Scene(
         def accelerations(masses, positions, given=None):
             found = []
             pulls = pulling.forces(masses, positions, given)
-            for obj, m, pull in zip(bodies, masses, pulls):
-                own = self._net_force(
-                    obj, planet=False, given=given
-                )  # the planet's comes in `pull`
-                force = own if pull is None else own + pull
-                a = dynamics.acceleration(force, m, self.rule("A2.2"), self.rule("A2.21"))
+            gs = pulling.accelerations(masses, positions, given)  # A2.7: the fields' g, m not read
+            for k, (obj, m, pull) in enumerate(zip(bodies, masses, pulls)):
+                if pull is None:
+                    a = self._body_acceleration(obj, planet=False, given=given)
+                elif self._universe.is_bent("A2.21"):  # the tensor divides the force
+                    own = self._net_force(obj, planet=False, given=given)  # the planet's is `pull`
+                    a = dynamics.acceleration(own + pull, m, self.rule("A2.2"), self.rule("A2.21"))
+                else:
+                    a = self._body_acceleration(obj, planet=False, given=given) + gs[k]  # A2.7
                 found.append(a)  # A2.2, A2.21, as the universe has them
             return self._joined_accelerations(bodies, masses, found)
 
@@ -4102,17 +4100,38 @@ class Scene(
                     found[other.id] = str(reason)
         return found
 
-    def _forces_on(self, obj, planet=True, given=None, held=True):
+    def _forces_on(self, obj, planet=True, given=None, held=True, weight=True):
         """A2.13: the forces on a body with a mass, in the one order they are
         added: its weight in the scene's field (A2.14), then its named forces as
         they were set. `given` replaces the numbers it names by the World's stand-ins
         (A5.26)."""
         g = stepping.stand_in(self._g_on(obj, planet), given)
-        found = [] if g is None else [dynamics.weight(obj.mass, g, self.rule("A2.2"))]  # A2.2
+        found = [] if g is None or not weight else [dynamics.weight(obj.mass, g, self.rule("A2.2"))]  # A2.2
         found += [stepping.stand_in(f, given) for f in obj.forces.values()]
         if held:  # A8.10: a constraint's force, its impulse of the step before over dt
             found += [f for _, f in self._constraints.force_on(obj.id)]
         return found
+
+    def _body_acceleration(self, obj, planet=True, given=None, held=True):
+        """The acceleration the forces on a body give it, the field's g added as g itself.
+
+        A2.7: the mass that feels a field is the mass that resists it, so the weight m g over
+        m is g and m does not enter: a ranged mass does not widen a fall (the interval
+        dependency of dividing m g by the same m). Where inertia is bent (A2.21) the field's
+        pull goes through the force and the tensor, as before.
+        """
+        signs, inertia = self.rule("A2.2"), self.rule("A2.21")
+        if self._universe.is_bent("A2.21"):  # A2.7 bent with it: g is divided by M, not m
+            total = Vector.zero(self._axes, NEWTON)
+            for force in self._forces_on(obj, planet, given, held):
+                total = total + force
+            return dynamics.acceleration(total, obj.mass, signs, inertia)
+        g = stepping.stand_in(self._g_on(obj, planet), given)
+        total = Vector.zero(self._axes, NEWTON)
+        for force in self._forces_on(obj, planet, given, held, weight=False):
+            total = total + force
+        a = dynamics.acceleration(total, obj.mass, signs, inertia)  # A2.2, A2.21
+        return a if g is None else a + g  # A2.7: m g / m = g
 
     def _net_force(self, obj, planet=True, given=None):
         """A2.13: the forces summed from zero in the particle's own order, so the
@@ -4152,9 +4171,7 @@ class Scene(
                 signs = self.rule("A2.2")  # A2.2, as the universe has it
                 inertia = self.rule("A2.21")  # A2.21, as the universe has it
                 return dynamics.acceleration(self.net_force(obj.id), obj.mass, signs, inertia)
-        return dynamics.acceleration(
-            self._net_force(obj), obj.mass, self.rule("A2.2"), self.rule("A2.21")
-        )  # A2.2, A2.21
+        return self._body_acceleration(obj)  # A2.2, A2.21, A2.7
 
     def _world_accelerations(self, shared):
         """The World's applied accelerations (A5.6). Within a recording loop (`shared`), they
@@ -4420,9 +4437,7 @@ class Scene(
             return phase
         g = self._g_on(obj)
         weight = None if g is None else dynamics.weight(obj.mass, g, self.rule("A2.2"))  # A2.2
-        a = dynamics.acceleration(
-            self._net_force(obj), obj.mass, self.rule("A2.2"), self.rule("A2.21")
-        )  # A5.9: no pulls in a phase; A2.2, as the universe has it
+        a = self._body_acceleration(obj)  # A5.9: no pulls in a phase; A2.2, A2.7
         planet = self._fields["planet"] if self._acts_on("planet", obj) else None  # A5.28
         pulled_at = None if planet is None else obj.particle.x
         forces = {**obj.forces, **dict(self._constraints.force_on(obj.id))}  # A8.10
@@ -5106,8 +5121,15 @@ class Scene(
                         if obj.shape is not None:  # A6.11: it turns by the scene's integrator
                             obj.particle.turn(self._step_size, self._integrator)
                         continue
-                    for force in self._forces_on(obj):  # A2.11: applied for this step alone
-                        obj.particle.apply_force(force)
+                    if self._universe.is_bent("A2.21"):  # inertia bent: the weight goes through M
+                        for force in self._forces_on(obj):  # A2.11: applied for this step alone
+                            obj.particle.apply_force(force)
+                    else:
+                        for force in self._forces_on(obj, weight=False):  # A2.11: this step alone
+                            obj.particle.apply_force(force)
+                        g = self._g_on(obj)
+                        if g is not None:
+                            obj.particle.apply_field(g)  # A2.7: m g / m = g, m not read
                     if obj.radius is not None:  # A4.4: kept to re-step a contact (item 108)
                         self._step_starts[obj.id] = (obj.particle.x, obj.particle.v)
                 if self._runs_backward():  # A0.17 bent: the Euler step of a line's body runs backward
@@ -5267,7 +5289,7 @@ class Scene(
             if not self._calculated(obj):  # A5.9: no closed form to check against
                 continue
             particle, (x, v) = obj.particle, obj.phases[-1].state(self._time)
-            if not (agrees(particle.x, x) and agrees(particle.v, v)):
+            if not (agrees(particle.x, x) and agrees(particle.v, v)):  # A0.29, A0.9: ranges overlap
                 raise ValidationError(
                     f"{obj.name} at t = {self._time}: "
                     f"simulated x = {particle.x}, v = {particle.v}; "

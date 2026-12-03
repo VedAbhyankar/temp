@@ -28,6 +28,8 @@ from simulation.language.syntax import Token, TokenKind
 SHOWS = (
     "position",
     "displacement",
+    "gap",
+    "relative_velocity",
     "velocity",
     "acceleration",
     "forces",

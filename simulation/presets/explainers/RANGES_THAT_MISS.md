@@ -18,7 +18,7 @@ At t = 1.8 s, if the run is carried on, it is refused: the stepped range and the
 
 ### What it shows
 
-A range is a claim that the exact value lies inside it. Without outward rounding the ranges look tidier, 3.9 times narrower than ours, and are wrong; every check that compares ranges then gives wrong verdicts with no sign of it, until two ranges that must overlap fail to.
+A range is a claim that the exact value lies inside it. Without outward rounding the ranges look tidier, 7 times narrower than ours, and are wrong; every check that compares ranges then gives wrong verdicts with no sign of it, until two ranges that must overlap fail to.
 
 ### Try
 

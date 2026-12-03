@@ -1,6 +1,6 @@
 language 1
 scene "Ball thrown up from a ledge"
-  description "Up at 4.9 m/s from a 9.8 m ledge: it lands at 2 s; the quadratic's other root, -1 s, has a meaning too."
+  description "Up at 4.9 m/s from a 9.8 m ledge: it lands at 1.997 s; the quadratic's other root, −0.999 s, has a meaning too."
   follow "Ball"
   view vertical
 axes 1

@@ -56,7 +56,7 @@ class Card(QFrame):
         layout.addWidget(name)
         layout.addWidget(caption(preset.description), 1)
         where = f"Tier {tier_key(preset.tier)} · {VIEWS[preset.view]}"
-        if getattr(preset, "evidence", None) is not None:
+        if preset.has_evidence:
             where += " · beside measurements"  # its Evidence page has rows
         layout.addWidget(caption(where, wrap=False))
 

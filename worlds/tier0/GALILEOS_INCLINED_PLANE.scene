@@ -46,5 +46,7 @@ watch w16: "Ball, folio 107v's plane (60 in 2100 punti)".x reaches 1192 * punto
 watch w17: "Ball, folio 107v's plane (60 in 2100 punti)".x reaches 1620 * punto
 watch w18: "Ball, folio 107v's plane (60 in 2100 punti)".x reaches 2104 * punto
 model error "the uniform field over the plank" uniform_field_model_error(1 m, earth) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
+rest "Ball, plank lifted 2 cubits" from w10
+rest "Ball, folio 107v's plane (60 in 2100 punti)" from w18
 stop when w5
 

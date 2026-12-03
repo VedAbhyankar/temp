@@ -5,6 +5,7 @@ Each run is readings.compare_step_sizes, a copy of the scene stepped to its stop
 shown does not move. The errors and drifts read from the runs are the simulation's own.
 """
 
+import math
 import logging
 import re
 import sys
@@ -224,6 +225,15 @@ class Comparisons:
         if quiet:
             return
         self.horizon = run["time"]["value"]
+        largest = {"v": 0.0, "a": 0.0}
+        for body in copy.objects():  # one scale of each quantity for the whole run (the preview's greatest)
+            trace = copy.trace(body.id)
+            for role in largest:
+                columns = [trace.column(role, axis) for axis in range(copy.axes)]
+                if columns and len(columns[0]):
+                    largest[role] = max(largest[role], max(math.sqrt(sum(v * v for v in row)) for row in zip(*columns)))
+        for view in (self.plane, self.solid):
+            view.seed_scales(largest["v"], largest["a"])
         if copy.axes > 1:
             for body in copy.objects():
                 trace = copy.trace(body.id)

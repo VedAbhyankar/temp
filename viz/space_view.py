@@ -83,6 +83,9 @@ class SpaceView(PointerHandling, VectorArrows, BodyDrawing, FieldDrawing, QWidge
         self.show_forces = True
         self.show_position = False  # r, from the origin to the body (Tier 1's vector views)
         self.show_displacement = False  # Δr, from the chosen start to the body
+        self.show_gap = False  # B - A, from the first body to the second
+        self.show_relative_velocity = False  # v_B - v_A
+        self.relative = None  # readings.relative: the two bodies' difference
         self.show_components = False  # each arrow's components drawn along the axes
         self.hidden_forces = set()  # names of forces left out ("net force" for the net force)
         self.displacements = {}  # {id: readings.displacement}, for the arrow from the start
@@ -169,6 +172,11 @@ class SpaceView(PointerHandling, VectorArrows, BodyDrawing, FieldDrawing, QWidge
         self.orbits = found or {}
         self.update()
 
+    def show_relative(self, found):
+        """The gap and the relative velocity of the first two bodies, readings.relative, or None."""
+        self.relative = found
+        self.update()
+
     def show_displacements(self, found):
         """The displacement since the chosen start of each body, {id: readings.displacement},
         for the arrow of Δr; none where the scene is drawn from a frame."""
@@ -183,6 +191,12 @@ class SpaceView(PointerHandling, VectorArrows, BodyDrawing, FieldDrawing, QWidge
         if size > OVERSHOOT * reference:
             return nice_ceiling(size / OVERSHOOT)
         return reference
+
+    def seed_scales(self, speed, acceleration):
+        """Fix the velocity and acceleration scales to the greatest magnitudes of the whole previewed run,
+        so that one arrow length stands for one size at every moment; later sizes grow them only past the run's own."""
+        self._speed_reference = self._reference(self._speed_reference, speed)
+        self._acceleration_reference = self._reference(self._acceleration_reference, acceleration)
 
     def reset_scales(self):
         """Forget the arrows' scales: a new scene sets its own."""

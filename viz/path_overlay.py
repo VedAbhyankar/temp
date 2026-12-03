@@ -127,6 +127,7 @@ class PathOverlay:
         rows = [row for row in self.rows if len(values(row["r"])) == axes]
         if self.part == "path":
             self._fold_references(view, rows)
+            view._path_lines = [self._trace_polygon(projection, view, row) for row in rows]  # names keep clear of them
         for row in rows:
             if axes == 3 and self.part == "circle":
                 continue  # each view draws the paths of its own axes; in space the circle is not drawn
@@ -206,7 +207,7 @@ class PathOverlay:
         speed = "v = 0: no T, N or ρ" if row["refused"] else f"v = {row['speed']['value']:.4g} m/s"
         text = row["name"] if count > CROWD else f"{row['name']}, {speed}"  # a crowd keeps the names
         if hasattr(view, "_draw_name"):
-            view._draw_name(painter, at, text, ink)  # clear of every name and disc drawn, inside the view
+            view._draw_name(painter, at, text, ink, beside_paths=True)  # clear of every name and disc drawn, inside the view
             return
         metrics = painter.fontMetrics()
         place = QRectF(at.x() + BODY + 5.0, at.y() + 4.0,
