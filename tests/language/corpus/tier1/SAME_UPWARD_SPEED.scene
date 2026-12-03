@@ -1,6 +1,6 @@
 language 1
 scene "One upward speed, two speeds along"
-  description "Both thrown up at 14.7 m/s, one along at 5 m/s and one at 25 m/s: both land at 3 s, 15 m and 75 m out."
+  description "Both thrown up at 14.7 m/s, one along at 5 m/s and one at 25 m/s: both land at 2.99 s, 14.98 m and 74.88 m out."
   follow "Fast ball"
   view plane
   strobe 0.5 s

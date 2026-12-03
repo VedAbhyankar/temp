@@ -41,5 +41,5 @@ body "Ball on the train"
 
 watch w1: "Ball on the platform" meets "Catcher on the platform" on x
 watch w2: "Ball on the train" meets "Catcher on the train" on x
-stop at 1.2 s
+stop when w2
 

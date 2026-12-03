@@ -8,7 +8,7 @@ Down a chord at θ from the vertical the acceleration along it is g cos θ (Gali
 
 ### In the scene
 
-Three balls start at rest at the top. Down the diameter has (0, −9.82) m/s²; the two chord balls have g cos θ along their chords, (4.25, −7.37) and (4.25, −2.46) m/s². Watches mark each where its chord meets the circle; the strobe marks every half second. The step is 1 ms.
+Three balls start at rest at the top. Down the diameter has (0, −9.82) m/s²; the two chord balls have g cos θ along their chords, (4.25, −7.37) and (4.25, −2.46) m/s². The big circle, centre (0, 9.8) m and radius 9.8 m, is drawn by a point that goes once round it in 2 s from the top. Watches mark each ball where its chord meets the circle; the strobe marks every half second. The step is 1 ms.
 
 ### Look
 

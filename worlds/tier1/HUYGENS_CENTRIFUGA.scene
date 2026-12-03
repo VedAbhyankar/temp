@@ -22,5 +22,5 @@ body "Stone let fall"
   a (0.0 m/s^2, -9.809375000000001 m/s^2 (9.794731249999995 to 9.824018750000006))
 
 watch w1: "Stone let fall".y reaches 0.0 m
-stop at 2.01 s
+stop when w1
 

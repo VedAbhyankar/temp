@@ -1,6 +1,6 @@
 language 1
 scene "Angles that land together"
-  description "At 20 m/s, 15 and 75 degrees land 20.408 m out, 30 and 60 degrees 35.348 m, and 45 degrees farthest, 40.816 m."
+  description "At 20 m/s, 15 and 75 degrees land 20.4 m out, 30 and 60 degrees 35.3 m, and 45 degrees farthest, 40.7 m."
   follow "45 degrees"
   view plane
   no_evidence "an idealized projectile with the scenario's own numbers: no drag, and no measured flight is modelled"

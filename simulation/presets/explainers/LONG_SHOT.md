@@ -8,7 +8,7 @@ For a 45° launch, v = √(Rg): 99.1, 313.4 and 991.0 m/s, in the air for √2 v
 
 ### In the scene
 
-Three shots leave the origin at their speeds and 45° with the Earth's surface pull, each carrying its two model errors. Watches mark the landings; the run stops at 150 s. The step is 1 ms.
+Three shots leave the origin at their speeds and 45° with the Earth's surface pull, each carrying its two model errors. Watches mark the landings; the run stops when the 100 km shot lands. The step is 1 ms.
 
 ### Look
 

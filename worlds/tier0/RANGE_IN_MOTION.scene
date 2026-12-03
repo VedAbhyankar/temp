@@ -1,6 +1,6 @@
 language 1
 scene "A range in motion"
-  description "A cart whose place, speed and acceleration each carry the least count of a plain reading: its place at 5 s is 40 m with a range of 1.6 m."
+  description "A cart whose place, speed and acceleration each carry the least count of a plain reading: its place at 5 s is 40 m with a range of 1.5 m."
   follow "Cart"
   view horizontal
   no_evidence "a method case: it shows what the step, the ranges or the arithmetic do, and no measured motion is modelled"
