@@ -70,6 +70,7 @@ class PlaneView(PlaneAxes, SpaceView):
     def __init__(self, parent=None):
         super().__init__(parent)
         self._watch_lines = {}  # {(upright, pixel): [full labels]}, as last painted
+        self._y_stretch = 1.0  # the header's `scale y K`: y drawn K times taller than x
         self._ground_tag = None  # (text, pixel row of the ground) while a paint places it
         self.setToolTip(
             "Wheel to zoom, drag empty ground to pan, double-click to fit; drag a body to "
@@ -95,11 +96,17 @@ class PlaneView(PlaneAxes, SpaceView):
     def projection(self):
         """Where the view draws the scene now: fitted to it, or as zoomed and panned."""
         if self._view is None:
-            return fitted_plane(self.world_bounds(), self.width(), self.height(), MARGIN)
+            return fitted_plane(self.world_bounds(), self.width(), self.height(), MARGIN, self._y_stretch)
         view = self._view
         return PlaneProjection(
-            view.centre_x, view.centre_y, view.scale, self.width(), self.height()
+            view.centre_x, view.centre_y, view.scale, self.width(), self.height(), self._y_stretch
         )
+
+    def set_y_stretch(self, stretch):
+        """Draw y `stretch` times taller than x (the header's `scale y K`; 1 draws both axes alike), refitted."""
+        self._y_stretch = float(stretch) if stretch else 1.0
+        self._view = None
+        self.update()
 
     def _point(self, projection, values):
         return QPointF(*projection.to_screen(values[0], values[1]))

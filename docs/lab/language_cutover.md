@@ -383,3 +383,25 @@ Tier 7, 5 presets:
   `shape ball` form; the same body-row template as the lumped rod's.
 - BALL_BOUNCES_HIGHER, CRADLE_THAT_GAINS: `bend A7.6 0.0 to 2.0` checks and fails at the run with E801 `a value of the kind Pair has
   no engine value yet (W5)`; it should lower to `bend("A7.6", (Quantity(0.0), Quantity(2.0)))`, the tuple the build passes.
+
+## The three mechanisms of the milestone's content defects (2026-12-03)
+
+Items 1, 2 and 4 of "Content defects of the first milestone" are built; each is a language word or row, shown by a run.
+
+- A body that lands stays where it landed (item 1): `rest BODY from WATCH`, lowering to `Scene.rest_when` (assumption A0.50, a Tier 0
+  row of the table). When the watch fires, the body is edited as `set_acceleration`, `set_velocity` and `set_position` edit it
+  (A0.25, A0.26): it keeps the place the event's window proves, with no velocity and no acceleration, and the run goes on for the
+  others; a body with a mass also leaves every field's set (A5.15). It is the end of that body's flight and no contact force: a floor is
+  Tier 7's (A7.1). The programs COMPLEMENTARY_ANGLES, LONG_SHOT and TIMES_SQUARED use it. COMPLEMENTARY_ANGLES ends with its balls at
+  rest at 20.38, 35.29, 40.74 and 35.28 m and the run stops with the 75 degree ball at 3.935 s (before: the 15 degree ball ended 55.65 m
+  down); LONG_SHOT's 1 and 10 km shots rest at 1000.04 and 10000.14 m (before: 90 km down); TIMES_SQUARED's events and its
+  evidence (the law of squares in tension at 3.876 standard uncertainties) are unchanged. The language's connectives are `from`, `to`,
+  `by`, `with`, `in`, `over`, `between`, `and`, `on`, `off`, so the form reads `rest BODY from WATCH`: `when` and `at` are not
+  connectives (`Ball at w1` is a reading at a moment).
+- The model error of the field's turning (item 2): `turning_model_error(d, planet)` is a row of the function table
+  (`simulation.uniform_field.turning_model_error`, A0.14). 43 files (21 programs, their corpus copies, the film's and the examples')
+  write `turning_model_error(40.74 m, earth)` and the like in place of the 16-digit interval, each lowered equal bit for bit to the
+  old line (the label and the size's value and ends compared before the line was written).
+- A view's scale (item 4): the header's `scale y K` (`Preset.y_scale`) draws the plane view's y axis K times taller than x. The
+  numbers stay in metres: the y axis is read on its own step and says "drawn 50 times taller than x"; the scene is not touched.
+  GALILEOS_CANNON_ON_THE_TOWER says `scale y 50` and the sandbox draws its four parabolas from the 50 m tower down to the ground.

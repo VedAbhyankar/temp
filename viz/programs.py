@@ -44,7 +44,7 @@ def _explain_as_its_preset(made, path):
     made.description = preset.description
     made.explainer = explainer_with_program(preset)
     # the header's annotations, as the Presets menu opens them: the body followed, the view, the strobe, the shows
-    for name in ("focus", "view", "strobe", "compare", "stacked", "shows", "evidence", "no_evidence", "saved"):
+    for name in ("focus", "view", "strobe", "compare", "stacked", "y_scale", "shows", "evidence", "no_evidence", "saved"):
         setattr(made, name, getattr(preset, name))
 
 

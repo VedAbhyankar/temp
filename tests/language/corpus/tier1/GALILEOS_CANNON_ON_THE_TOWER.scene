@@ -5,6 +5,7 @@ scene "Galileo's gun on the tower"
   view plane
   show velocity, components, time_graphs
   strobe 0.4 s
+  scale y 50
   no_evidence "a thought experiment: Galileo's level shots from a tower, idealized; no measured shot is modelled"
 axes 2
 tier 1

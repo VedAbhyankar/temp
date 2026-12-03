@@ -513,6 +513,7 @@ class SandboxWindow(
         self._component_axes = None
         for view in (self.plane, self.solid, self.stack):
             view.reset_scales()
+        self.plane.set_y_stretch(getattr(preset, "y_scale", 1.0))  # the header's `scale y K` (a fall beside kilometres)
         self.gallery.select(None if preset is None else preset.key)
         self.fit_view()
 
