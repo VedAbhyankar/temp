@@ -60,18 +60,28 @@ def sandbox(key, steps=0, out=None):
     window.close()
 
 
+PAGES = {"guide": ROOT / "docs" / "lab" / "guide", "book": ROOT / "docs" / "book"}
+
+
 def guide(name, out=None, folder="guide"):
-    """Save a picture of the page `name` in docs/lab/<folder>/, cut into pieces 1100 px tall."""
+    """Save a picture of the page `name` (a guide page, docs/lab/guide/NAME.html, or a page of the
+    book, docs/book/NAME.html), cut into pieces 1100 px tall. A page that is not there, or a
+    picture Chrome did not write, stops with the reason."""
     from PySide6.QtGui import QImage
 
-    out = Path(out) if out else SCRATCH / f"{folder}_{name}.png"
-    page = ROOT / "docs" / "lab" / folder / f"{name}.html"
-    subprocess.run(
+    page = PAGES[folder] / f"{Path(name).stem}.html"
+    if not page.exists():
+        raise SystemExit(f"screenshot.py {folder}: no page {page.relative_to(ROOT)}")
+    out = Path(out) if out else SCRATCH / f"{folder}_{page.stem}.png"
+    out.unlink(missing_ok=True)
+    run = subprocess.run(
         [CHROME, "--headless=new", "--disable-gpu", "--no-sandbox", "--force-prefers-color-scheme=light",
          f"--window-size=1300,{24000 if folder == 'book' else 12000}", "--virtual-time-budget=5000",
          f"--screenshot={out}", page.as_uri()],
-        check=True, capture_output=True,
+        check=False, capture_output=True, text=True,
     )  # fmt: skip
+    if not out.exists():
+        raise SystemExit(f"screenshot.py {folder}: Chrome wrote no picture of {page.name}: {run.stderr[-400:]}")
     image = QImage(str(out))
     for i, top in enumerate(range(0, image.height(), 1100)):
         piece = out.with_name(f"{out.stem}-{i}.png")

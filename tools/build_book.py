@@ -41,6 +41,10 @@ numbers their figures and equations for the lessons window, docs/notes/tier_note
 
     python tools/build_book.py           # write every page, the numbers, the lessons' numbers
     python tools/build_book.py --check   # exit 1 if a page on disk is stale
+    python tools/build_book.py --jobs 8  # the documents rendered in 8 processes, the same pages
+    python tools/build_book.py --cache   # documents rendered before from the same inputs read from
+                                         # .cache/book/; a build cut short goes on where it stopped
+    python tools/build_book.py --check --jobs 8 --cache --budget 150   # a check in calls of 150 s
 
 tests/test_book.py checks that the book on disk is what this makes.
 """
@@ -80,7 +84,9 @@ MARKS = ("index", "define", "experiment", "chronology")
 NUMBERS = BOOK / "numbers.json"
 NOTES = ROOT / "docs" / "notes" / "tier_notes"
 LESSON_NUMBERS = NOTES / "numbers.json"
-COMMAND = "python -m viz --preset {key}"
+WORLDS = ROOT / "worlds"
+WORLD_COMMAND = "python tools/world.py open {path}"  # a preset written as a world file (tools/README.md)
+COMMAND = "python -m viz --preset {key}"  # the preset by its key, written as a world file or not
 AID = re.compile(r"\bA(\d+)\.(\d+)\b")
 REF = re.compile(
     "\x01(ref|num):(fig|eq|sec|ex|prob|ch|part):(?:([0-9]+|[A-Z][A-Za-z]?)/)?([A-Za-z0-9_-]+)\x01"
@@ -227,6 +233,15 @@ class Plan:
 
 
 # --- figures, applets and assumption ids ----------------------------------------------------------
+
+
+def preset_command(key, tier):
+    """The line that opens the preset KEY in the sandbox: its world file, worlds/tierN/KEY.scene, opened by
+    tools/world.py where one is written, else the sandbox's --preset."""
+    world = WORLDS / f"tier{tier}" / f"{key}.scene"
+    if world.exists():
+        return WORLD_COMMAND.format(path=world.relative_to(ROOT).as_posix())
+    return COMMAND.format(key=key)
 
 
 def defined_applets(module):
@@ -510,8 +525,11 @@ class Document:
             f'<p class="preset-kicker">Preset · Tier {preset.tier}</p>'
             f'<p class="preset-name">{html.escape(preset.name)}</p>'
             f'<p class="preset-what">{html.escape(preset.description)}</p>'
-            f'<p class="preset-run"><code>{html.escape(COMMAND.format(key=key))}</code></p></aside>'
-        )
+            f'<p class="preset-run"><code>{html.escape(preset_command(key, preset.tier))}</code></p>'
+            + (f'<p class="preset-run preset-or">or <code>{html.escape(COMMAND.format(key=key))}</code></p>'
+               if preset_command(key, preset.tier) != COMMAND.format(key=key) else "")
+            + "</aside>"
+        )  # fmt: skip
 
     # --- notes: citations and the notes an author writes, one series per document
 
@@ -717,9 +735,9 @@ class Document:
             from simulation import presets
 
             key = url[len("preset:") :]
-            presets.find_preset(key)  # KeyError for a preset that does not exist
+            preset = presets.find_preset(key)  # KeyError for a preset that does not exist
             self.pending.append(key)
-            command = html.escape(COMMAND.format(key=key))
+            command = html.escape(preset_command(key, preset.tier))
             return f'<a class="preset" href="#preset-{key}" title="{command}">{words}</a>'
         written = re.fullmatch(r"([a-z0-9-]+)\.md(#.*)?", url)
         if written and (SRC / f"{written.group(1)}.md").exists():
@@ -1286,20 +1304,125 @@ def lesson_numbers():
     return dict(sorted(found.items(), key=lambda item: int(item[0])))
 
 
-def render_all():
-    """{path: text} for every page of the book, its numbers and the lessons' numbers."""
+def render_document(entry, rows, apparatus):
+    """One written document rendered: (its Document, its body with references unresolved). Each
+    document runs in a Python session of its own, so documents render apart, in any order."""
+    document = Document(entry.key, rows, page=entry.page, apparatus=apparatus)
+    made = book_markdown.render(entry.source.read_text(encoding="utf-8"), document)
+    document.finish()
+    if not document.title:
+        raise ValueError(f"{entry.source.name} has no title: open it with '# Title'")
+    return document, made
+
+
+def document_state(document):
+    """A rendered Document's attributes, less its Python session, its assumption rows and the
+    apparatus: plain lists, dicts, sets and strings, which pickle under any module name."""
+    return {name: value for name, value in vars(document).items() if name not in ("python", "rows", "apparatus")}
+
+
+def document_from_state(state, rows, apparatus):
+    """The Document document_state took apart, with this build's rows and apparatus put back."""
+    document = Document.__new__(Document)
+    vars(document).update(state, python=None, rows=rows, apparatus=apparatus)
+    return document
+
+
+CACHE = ROOT / ".cache" / "book"
+FINGERPRINTED = (
+    "mathematics", "physics", "simulation", "tools", "docs/book/src", "docs/book/applets", "docs/book/schemas"
+)  # fmt: skip
+
+
+def fingerprint():
+    """A digest of every input a document's rendering can read: the Python, the three packages,
+    the tools (the figures, the Markdown, this file), the sources, the applets and the apparatus
+    (docs/book/*.json less numbers.json, which this writes)."""
+    import hashlib
+
+    digest = hashlib.sha256(sys.version.encode())
+    paths = [path for top in FINGERPRINTED for path in (ROOT / top).rglob("*")
+             if path.is_file() and "__pycache__" not in path.parts]  # fmt: skip
+    paths += [path for path in BOOK.glob("*.json") if path != NUMBERS]
+    for path in sorted(paths):
+        digest.update(path.relative_to(ROOT).as_posix().encode())
+        digest.update(hashlib.sha256(path.read_bytes()).digest())
+    return digest.hexdigest()[:20]
+
+
+def _rendered(plan, rows, apparatus, jobs, cache=False, budget=None):
+    """{key: (Document, body)} for every written document, in `jobs` processes (1: this one).
+    The longest documents (by their source's size) are handed out first. With `cache`, a
+    document rendered before from the same inputs (fingerprint) is read from .cache/book/, and
+    each one rendered is saved there as it finishes, so a build cut short goes on where it
+    stopped. With `budget` seconds and `jobs` above 1, the workers are stopped when it runs out
+    (SystemExit)."""
+    import pickle
+
+    entries = plan.written()
+    done, stamp = {}, fingerprint() if cache else ""
+
+    def saved(entry):
+        return CACHE / f"{stamp}-{entry.key}.pickle"
+
+    def keep(key, state, made):
+        done[key] = (document_from_state(state, rows, apparatus), made)
+        if cache:
+            CACHE.mkdir(parents=True, exist_ok=True)
+            saved(next(e for e in entries if e.key == key)).write_bytes(pickle.dumps((state, made)))
+
+    if cache:
+        for old in CACHE.glob("*.pickle"):  # documents rendered from other inputs are of no more use
+            if not old.name.startswith(f"{stamp}-"):
+                old.unlink()
+        for entry in entries:
+            if saved(entry).exists():
+                state, made = pickle.loads(saved(entry).read_bytes())
+                done[entry.key] = (document_from_state(state, rows, apparatus), made)
+    left = sorted((e for e in entries if e.key not in done), key=lambda entry: -entry.source.stat().st_size)
+    if jobs <= 1 or len(left) <= 1:
+        for entry in left:
+            document, made = render_document(entry, rows, apparatus)
+            keep(entry.key, document_state(document), made)
+    else:
+        import multiprocessing
+        from concurrent.futures import ProcessPoolExecutor, as_completed
+
+        import book_worker  # by its name, so that the worker processes find it however this module was loaded
+
+        context = multiprocessing.get_context("spawn")
+        pool = ProcessPoolExecutor(jobs, mp_context=context, initializer=book_worker.start)
+        futures = {pool.submit(book_worker.render, entry.key): entry.key for entry in left}
+        try:
+            for future in as_completed(futures, timeout=budget):
+                keep(futures[future], *future.result())
+        except TimeoutError:
+            for process in list(pool._processes.values()):  # the workers stopped with the build
+                process.terminate()
+            pool.shutdown(wait=True, cancel_futures=True)
+            raise SystemExit(
+                f"cut short after {budget} s: {len(done)} of {len(entries)} documents rendered"
+                + (", saved; run again to go on" if cache else "")
+            ) from None
+        pool.shutdown(wait=True)
+    return {entry.key: done[entry.key] for entry in entries}
+
+
+def render_all(jobs=None, cache=None, budget=None):
+    """{path: text} for every page of the book, its numbers and the lessons' numbers; the
+    documents rendered in `jobs` processes, with the same text as in one, and with `cache`
+    read from and saved to .cache/book/ (_rendered). Left unset, `jobs` is BOOK_JOBS (else 1)
+    and `cache` is BOOK_CACHE=1, so that tests/test_book.py can be run in parallel and cached."""
+    import os
+
+    jobs = int(os.environ.get("BOOK_JOBS", "1")) if jobs is None else jobs
+    cache = os.environ.get("BOOK_CACHE") == "1" if cache is None else cache
     plan = Plan()
     rows = assumption_rows()
     apparatus = Apparatus()
     documents, bodies = {}, {}
-    for entry in plan.written():
-        document = Document(entry.key, rows, page=entry.page, apparatus=apparatus)
-        made = book_markdown.render(entry.source.read_text(encoding="utf-8"), document)
-        document.finish()
-        bodies[entry.key] = made
-        if not document.title:
-            raise ValueError(f"{entry.source.name} has no title: open it with '# Title'")
-        documents[entry.key] = document
+    for key, (document, made) in _rendered(plan, rows, apparatus, jobs, cache, budget).items():
+        documents[key], bodies[key] = document, made
     numbers = {key: dict(sorted(d.labels.items())) for key, d in documents.items()}
 
     def resolved(text, here):
@@ -1355,8 +1478,13 @@ def stale_pages(built):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--check", action="store_true", help="fail if a page on disk is stale")
+    parser.add_argument("--jobs", type=int, help="render the documents in this many processes")
+    parser.add_argument(
+        "--cache", action="store_true", default=None, help="reuse documents rendered from the same inputs"
+    )
+    parser.add_argument("--budget", type=float, help="with --jobs, stop the workers after this many seconds")
     arguments = parser.parse_args(argv)
-    built = render_all()
+    built = render_all(arguments.jobs, arguments.cache, arguments.budget)
     stale = []
     for out, page in built.items():
         if arguments.check:
