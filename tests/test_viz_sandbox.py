@@ -18,6 +18,7 @@ Run offscreen (QT_QPA_PLATFORM=offscreen); skipped where PySide6 is absent.
 import os
 import subprocess
 import sys
+import time
 
 import pytest
 
@@ -312,10 +313,10 @@ def test_play_runs_the_clock_on_its_timer_to_the_stop(window, app):
     window.time_bar.speed.setCurrentIndex(window.time_bar.speed.count() - 1)  # as fast as it can
     window.time_bar.play_button.click()
     assert window.playing
-    for _ in range(2000):
+    deadline = time.monotonic() + 30  # Play paces by the wall clock; a recorded run's end is followed by the live catch-up
+    while (window.playing or not window.scene.stopped) and time.monotonic() < deadline:
         app.processEvents()
-        if not window.playing:
-            break
+        time.sleep(0.005)
     assert window.scene.stopped and not window.playing
     assert readings.event_rows(window.scene)[0]["validated"] is True
 

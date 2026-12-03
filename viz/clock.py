@@ -44,6 +44,7 @@ MOST_ELAPSED = 0.1  # s: a frame after a stall moves the playhead by no more tha
 CATCH_UP_SLICE = 0.012  # s: the stepping one slice of the live scene's catching up does before the window is served
 RECORDED_NOTE = "playing the recorded run; the live scene follows"
 CATCHING_NOTE = "the live scene is catching up to the playhead"
+FASTEST_RECORDED = 1000.0  # simulated s a second: "fastest" plays a recorded run at this, above every speed listed
 
 
 class Clock:
@@ -260,7 +261,7 @@ class Clock:
     def _recorded_ok(self):
         """Whether the preview run is the live scene's own future, and can be shown here."""
         record = self.preview_record
-        if record is None or self.speed is None or self.scene.stopped:
+        if record is None or self.scene.stopped:
             return False
         if self._playhead is None and record.end <= self.shown_time():
             return False
@@ -270,8 +271,10 @@ class Clock:
         """Whether Play should show the recorded run now: the engine's step costs more than the speed leaves it, a
         refresh takes over two frames, or one reading of the scene (as measured with the recording) is most of one."""
         record = self.preview_record
-        if record is None or self.speed is None:
+        if record is None:
             return False
+        if self.speed is None:  # as fast as it can: the recording is always faster than stepping the scene live
+            return self._recorded_ok()
         dt = abs(readings.figure(self.scene.step_size)["value"])
         if dt <= 0.0:
             return False
@@ -298,10 +301,11 @@ class Clock:
 
     def _recorded_tick(self, elapsed):
         record = self.preview_record
-        if record is None or self.speed is None:  # the run changed under us, or the speed is "as fast as it can"
+        if record is None:  # the run changed under us
             self._finish_catch_up()
             return
-        self._playhead = min(record.end, self._playhead + self.speed * min(elapsed, MOST_ELAPSED))
+        speed = FASTEST_RECORDED if self.speed is None else self.speed
+        self._playhead = min(record.end, self._playhead + speed * min(elapsed, MOST_ELAPSED))
         self._draw_recorded()
         if self._playhead >= record.end:
             self.pause()  # the end of the run: the live scene follows to its stop
