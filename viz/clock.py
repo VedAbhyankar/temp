@@ -9,7 +9,7 @@ is reported. A watched law broken at a step pauses the run there (A5.22).
 
 Recorded play (viz.recorded_play): where the engine cannot be stepped as fast as the speed asks (the cost of a
 step, measured as the run plays, times the steps a second the speed needs, takes more than RECORDED_SHARE of the
-time), and the scene's preview run is the live scene's own future, Play moves a playhead at the speed set and draws
+time, or one frame's readings and drawing take over two frames), and the scene's preview run is the live scene's own future, Play moves a playhead at the speed set and draws
 the bodies from the preview's recorded states, interpolated between two of them for display only. The live scene is
 then behind the playhead: it is stepped up to it, in slices that keep the window alive, when the run pauses, and
 at once, before anything else, when a step, a reset, an edit or a reading of a panel needs it (`_finish_catch_up`).
@@ -36,6 +36,7 @@ RUN_STEP_LIMIT = 2_000_000
 RUN_TIME_LIMIT = 1000.0  # s past the present moment: Run to stop gives up there
 RUN_STEPS_OF_TIME = 100_000  # or this many of the scene's steps, where that is longer
 RECORDED_SHARE = 0.55  # the share of the time the stepping may take before Play shows the recorded run instead
+RECORDED_REFRESH = 0.025  # s: a refresh (the scene read and drawn) dearer than this is shown from the recorded run too
 MOST_ELAPSED = 0.1  # s: a frame after a stall moves the playhead by no more than this
 CATCH_UP_SLICE = 0.012  # s: the stepping one slice of the live scene's catching up does before the window is served
 RECORDED_NOTE = "playing the recorded run; the live scene follows"
@@ -265,7 +266,8 @@ class Clock:
         if dt <= 0.0:
             return False
         rate = self.speed / dt if dt * SLOWEST_STEPS <= self.speed else 1.0 / FRAME_S  # steps a second asked
-        return rate * self._step_cost >= RECORDED_SHARE and self._recorded_ok()
+        slow_to_read = self._refresh_s > RECORDED_REFRESH  # reading and drawing the scene takes over two frames
+        return (rate * self._step_cost >= RECORDED_SHARE or slow_to_read) and self._recorded_ok()
 
     def _enter_recorded(self):
         """Start showing the recorded run from where the live scene is: the panels keep what Play's own refresh
