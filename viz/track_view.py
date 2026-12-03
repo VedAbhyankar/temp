@@ -12,14 +12,12 @@ spans and passed to the Scene's own set_position; the view holds still until
 the drag ends. A right click offers to add a body at that place, and on a body
 to set it at rest or remove it."""
 
-import math
-
 from PySide6.QtCore import QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QBrush, QColor, QFont, QPainter, QPen
 from PySide6.QtWidgets import QMenu, QToolTip, QWidget
 
 from viz import watch_labels
-from viz.formatting import number, ticks, typed
+from viz.formatting import number, ticks, typed, value_with_range
 
 MARGIN = 46  # pixels between the widget's edge and the drawn line's ends
 BODY = 8  # a body's radius in pixels
@@ -36,8 +34,7 @@ def _shown(part, digits):
     if radius >= abs(part["value"]):
         return "0"
     if radius > 1e-6 * abs(part["value"]):  # a range from the inputs; a rounding residue is smaller
-        unit = 10.0 ** (math.floor(math.log10(radius)) - 1)  # the radius to two figures, rounded up
-        return f"{number(part['value'], digits)} ± {number(math.ceil(radius / unit - 1e-9) * unit, 2)}"
+        return value_with_range(part, digits)  # the radius to two figures, rounded up
     return number(part["value"], digits)
 
 
@@ -332,7 +329,14 @@ class TrackView(QWidget):
         painter.setBrush(QBrush(color))
         painter.drawEllipse(self._point(along, across), BODY, BODY)
         painter.setPen(ink)
-        text, left, base, _ = self._body_label(painter.fontMetrics(), index, body)
+        metrics = painter.fontMetrics()
+        text, left, base, _ = self._body_label(metrics, index, body)
+        backing = QColor(self.palette().base().color())  # a watch line under the label stops at its edge
+        backing.setAlpha(220)
+        painter.fillRect(
+            QRectF(left - 2, base - metrics.ascent(), metrics.horizontalAdvance(text) + 4, metrics.height()),
+            backing,
+        )
         painter.drawText(QPointF(left, base), text)
 
     # --- mouse ------------------------------------------------------------------------

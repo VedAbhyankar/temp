@@ -5289,7 +5289,7 @@ class Scene(
             if not self._calculated(obj):  # A5.9: no closed form to check against
                 continue
             particle, (x, v) = obj.particle, obj.phases[-1].state(self._time)
-            if not (agrees(particle.x, x) and agrees(particle.v, v)):
+            if not (agrees(particle.x, x) and agrees(particle.v, v)):  # A0.29, A0.9: ranges overlap
                 raise ValidationError(
                     f"{obj.name} at t = {self._time}: "
                     f"simulated x = {particle.x}, v = {particle.v}; "

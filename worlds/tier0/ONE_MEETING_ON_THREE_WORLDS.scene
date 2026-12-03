@@ -10,6 +10,7 @@ step 0.001 s
 model error "the uniform field over the Earth's fall" uniform_field_model_error(20 m, earth) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
 model error "the uniform field over the Moon's fall" uniform_field_model_error(20 m, moon) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
 model error "the uniform field over Jupiter's fall" uniform_field_model_error(20 m, jupiter) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
+model error "Jupiter's turning and flattening" 1.67 m/s^2 by "sourced estimate" from "NASA, Jupiter Fact Sheet: 23.12 m/s^2 at the equator at 1 bar, against the still sphere's 24.79 m/s^2 from G M and the equatorial radius"
 
 body "Dropped on Earth"
   x 20.0 m
