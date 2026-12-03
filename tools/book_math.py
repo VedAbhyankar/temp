@@ -11,7 +11,7 @@ What it reads:
 - a number, or a power of ten, followed by a space and a unit (m, s, m/s², kg, ft) sets the unit
   upright;
 - subscripts and superscripts in Unicode (x₀, t², 2⁻¹⁰²²), or written x_n, x_{n+1},
-  2^−50, 2^{k+1}; a prime, x′ or x', is a superscript;
+  2^−50, 2^{k+1}; a prime, x′ or x', is a superscript, and so is the star of t* or R*;
 - a fraction written tight, dx/dt or (u + v)/(1 + uv/c²), takes the run of symbols
   touching the stroke on each side; written loose, v² sin 2θ / g, it takes everything
   back to the last +, − or = and on to the next; parentheses around a whole numerator
@@ -145,6 +145,8 @@ def _token_at(text, i):
         return node, i + 1
     if char in "-−":
         return Node("mo", "−"), i + 1
+    if char == "*" and i > 0 and text[i - 1].isalpha():  # a starred symbol, t* or R*: the star set as a superscript
+        return _script("sup", [Node("mo", "∗")]), i + 1
     if char == "*":
         return Node("mo", "·"), i + 1
     if char in LARGE:

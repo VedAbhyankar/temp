@@ -56,7 +56,9 @@ every figure was rendered on its own page (Chrome, the book's CSS) and looked at
 | 3.8 Galileo's ship, Fig. cabin | 0.55271 s, 1.6581 m | good | |
 | Example mast-two-frames, Fig. mast | 2.01822 s, 10.0911 m | good | |
 | Example lob-two-frames, Fig. frames | T 0.999977 s; 3.99991 m; 34 m; x′ (2.4, 1.178) m at 0.6 s | fixed | the "x = (20.4, 1.178) m" label crossed the y axis; moved below its arrow |
-| Sim block 3.8 (STONE_FROM_THE_MAST, CATCH_ON_A_TRAIN, GALILEOS_SHIP_CABIN, ...) | 1.22995 = 1.2275 + Euler lag at dt 1 ms | good | |
+| Sim block 3.8 (STONE_FROM_THE_MAST, CATCH_ON_A_TRAIN, GALILEOS_SHIP_CABIN, ...) | opened STONE_FROM_THE_MAST and ran it: it stops on the landing at 2.019 s, stone and foot at x = 10.095 m; 1.22995 = 1.2275 + Euler lag at dt 1 ms | fixed | the block said the run stops at 2.5 s with the stone at 12.5 m; the program stops on the landing (`stop when w1`). Now "the run stops on that landing, at 2.019 s, with the stone and the mast's foot both at x = 10.095 m" |
+| Fig. 3.25 mast-applet (run in Chrome with its scripts) | readouts work; the fall lasted 2.01825 s | fixed | the applet used a round 9.82 m/s², the chapter g_R = 9.820223 (2.01822 s in Fig. 3.23 and the text); docs/book/applets/tier1.js now uses g_R, and the caption names the 20 m mast and g_R |
+| Fig. 3.19 projectile-applet (run in Chrome) | sliders, both panels, the readout's windows and verdicts (T 2.88615 s, R 40.8163 m under 9.8) | good | |
 | Where the sum of velocities fails | uv/c² 1.3352e-15; 4.54e-14 m/s; ulp(34) = 2⁻⁴⁷ = 7.1e-15 | good | |
 | SPEEDS_THAT_DO_NOT_ADD | 88.2353 and 11.9570 m/s | good | |
 | 3.9 accelerating frame (Lizza Fusina barge) | | fixed | "{{ref:part:III}} takes up the tides" was false: Part III treats no tides (Ch. 7 has only the Sun's tidal term on the Moon). The forward reference removed |
@@ -86,3 +88,39 @@ every figure was rendered on its own page (Chrome, the book's CSS) and looked at
 | Problems (22) | every answer recomputed (12.806, 335 m/s and 8.4 mm, 0.0648 of the last place, (Y−1)³ = 27X²/8, 0.0833 %) | fixed | p-altitudes said Galileo's altitudes are for "the semi-parabola of amplitude 10 000"; they are for one speed, sublimity plus altitude 10 000 (amplitude 10 000 is the table of Prop. XIV). Restated |
 | Further reading | | good | |
 | Every figure's words (shared fix in ch03.py and book.css) | 20 of 43 figures had a label crossed by a curve or grid line | fixed | ch03.py now lays every word after the lines, and book.css gives figure words a halo in the paper's colour (`paint-order: stroke`) |
+
+## Interlude A, How a computer adds (docs/book/src/interlude-a-how-a-computer-adds.md, tools/book_figures/inta.py)
+
+| ITEM | what I opened and saw | verdict | the defect and the fix |
+|---|---|---|---|
+| Opening, the crawling ball | 10⁵ steps of 10 μm from the corner end at 0.9999999999980838 m (1.9e-12 short); from 1 au nothing moves | good | |
+| IA.1 A step that vanishes, Example lost-step, Fig. vanish | ulp(1 au) = 2⁻¹⁵ m = 30.52 μm, the step 0.328 of it, midpoint 15.26 μm; IAU 2012 B2 | fixed | "near the corner ... the same step is kept to sixteen figures": the rounding there is up to 1.1e-16 m on a step of 1e-5 m, one part in 10¹¹. The sentence now gives that error |
+| IA.2 A number and its quantum, Figs. fields, spacing | 0x3FB999999999999A, exponent 1019, E = −4; 1 au 0x42416A5D2D360000, field 1060, 38 bits; hidden bit (Goldberg fn. 12, Rojas) per dossier | good | |
+| IA.3 Addition, Examples toy-sum, tenths-sum, Figs. toy-add, b64-add | 3.9375 → 4, error 2⁻⁴; exact 0.1 + 0.2 = 0.3000000000000000166533453693773481063544750213623046875, rounded up by 2⁻⁵⁵ | good | |
+| IA.4 Multiplication, Example toy-product, Fig. toy-mul | m = 7205759403792794, m² of 106 bits; 0.1 × 0.1 error 8.33e-19, 0.48 ulp | good | |
+| IA.5 One rounding | δ = 9.25e-17; 6.7e-17 at 1 au; subnormal sums exact | good | |
+| IA.6 Three lemmas, Example sterbenz-ruler, Fig. sterbenz | Sterbenz proof by quanta; sum-error and product-error lemmas, every inequality checked | good | |
+| IA.7 Fast2Sum, Example fast-two-sum-worked, Fig. two-sum-bits | z = 0.10000000000000003 exact, e = −2⁻⁵⁵; 10¹⁶ + 1 ties to even (5e15 even); reversed order z = 10¹⁶ (tie), e = 0 | good | |
+| IA.8 TwoSum, proof by cases, Example two-sum-order, Fig. two-sum-flow | every sub-case's inequality checked | good | |
+| Fig. IA.10 two-sum applet (run in Chrome with its scripts) | 1e16 and 1: s, e = 1, exactly ✓, naive −1, product rows | good | |
+| IA.9 TwoProduct, FMA bound 2⁻⁹⁶⁹, the split proof, Example split-tenth | a_hi 0.09999999962747097, a_lo 13421773 × 2⁻⁵⁵ (24 bits); partial sums −7.45e-11, −3.73e-11, −9.71e-19, −8.327e-19; 17 operations; 2⁹⁹⁶ | fixed | the sentence "He showed that the obvious constant 2^{t₁} fails ..." is in no source the dossier records, and its claim is doubtful (2²⁷ a − fl((2²⁷ − 1) a) does split some significands); removed |
+| IA.10 Long sums, Example crawler-carried, Figs. crawler, summation | Kahan: 20 μm past the midpoint, c = 10.52 μm, then −0.52 μm; end exactly 1 au + 1 m; range [0, 3.052] m; 0.1 × 10⁵ drift 1.9e-8 | good | |
+| IA.11 Dot product, Fig. turned, Example approach-sign, Fig. approach | 2⁻⁵⁰ = 8.9e-16; 10 of 91 angles off by one spacing; r · v exact 2⁻⁵³ − 2⁻¹⁰⁵; Dot2 bound | good | |
+| IA.12 Intervals, Examples tenths-enclosed, chain-of-four, Figs. directed, chain | [1,1] + 2⁻⁶⁰; ulp(22) = 3.55e-15; (3 ± 0.4)(2 ± 0.3): 6 ± 1.82 vs [4.42, 7.82]; (1 − u)⁻⁷ = 1 + 7u + 28u²; 7 × 2⁻¹⁰⁷⁵ < 2⁻¹⁰⁷² | good | |
+| Closing paragraph | ½ |a| dt² per Euler step; refs to Interlude B and Part II resolve | good | |
+| Problems (13) | tie; k = 37 and 30.52 μm, 15.3 μm at 2³⁶; toy sum; Sterbenz failure; Fast2Sum both orders; dot-sign 2⁻¹⁰⁴; (1 − u)⁻⁸ fails; n ≈ 4 × 10⁵, 11.7 h | fixed | toy-sum-again said "the cut bits 011 lie past the place 2⁻³"; 1.10011₂ cut after 2⁻³ leaves 11 |
+| Further reading | | good | |
+
+## Decisions
+
+- The book build cannot finish inside the brief's three minutes a call (Chapter 3 alone renders in 130 s, and a change to
+  any source empties the cache), so it ran detached with a log, the one long run of this slice.
+- Figure words: Chapter 3's drawings now lay their words last and book.css
+  gives every figure word a halo; this changes no page's HTML outside Chapter 3.
+
+## Seen in passing (other slices)
+
+- GALILEOS_CANNON_ON_THE_TOWER at its stop: the ground label "ground, y = 0: nothing stops a body here" lies under the
+  v_y readout of the 1000-braccia shot.
+- BALL_DROP at its stop: the "weight" tag is crossed by its own arrow; the description says 19.8 m/s where the Guide says
+  19.83 m/s.

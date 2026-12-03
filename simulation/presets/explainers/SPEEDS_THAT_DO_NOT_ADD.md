@@ -8,7 +8,7 @@ With a limiting speed c', a body at u seen from a frame moving at v, along one l
 
 ### In the scene
 
-A plane with A1.13 bent to a limit of 100 m/s. Ships A and B pass at 60 m/s east and west, C and D at 6 m/s. The ships move as in our universe; only what one reads of another differs. The run stops at 4 s. The step is 10 ms.
+A plane with A1.13 bent to a limit of 100 m/s. Ships A and B pass at 60 m/s east and west, C and D at 6 m/s. The ships move as in our universe; only what one reads of another differs. The run stops at 6 s, after A and B have passed. The step is 10 ms.
 
 ### Look
 
@@ -16,7 +16,7 @@ At t = 0 s, A seen from B moves at 88.24 m/s, against Galileo's 120 m/s; C seen 
 
 At t = 2 s, the ships have moved 120 m and 12 m, and every relative reading is the same: the velocities are constant.
 
-At t = 4 s, the run stops with the readings as at the start.
+At t = 4.17 s, A and B are level, 30 m apart across, and at t = 6 s, 220 m past each other along x, the run stops with the readings as at the start.
 
 ### What it shows
 

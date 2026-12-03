@@ -276,9 +276,17 @@ def events_table(scene):
         return ""
     if not rows:
         return ""
-    rows = [list(r if isinstance(r, (list, tuple)) else r.values()) for r in rows]
-    return "<h4>Events</h4><table><tbody>" + "".join(
-        "<tr>" + "".join(f"<td>{html.escape(_cell(c))}</td>" for c in r) + "</tr>" for r in rows) + "</tbody></table>"
+    head = ("event", "#", "noticed at, s", "proven window, s", "calculator, s", "verdict")
+    cells = []
+    for r in rows:  # the bodies' state windows stay in the run's record; the table gives the verdict
+        verdict = {True: "validated", False: "refuted"}.get(r["validated"], "undetermined")
+        if r.get("reason") and r["validated"] is not True:
+            verdict += f": {r['reason']}"
+        cells.append((r["watch"], r["number"], r["noticed"], r["window"], r["calculator"], verdict))
+    return ("<h4>Events</h4><table><thead><tr>" + "".join(f"<th>{h}</th>" for h in head)
+            + "</tr></thead><tbody>" + "".join(
+                "<tr>" + "".join(f"<td>{html.escape(_cell(c))}</td>" for c in r) + "</tr>" for r in cells)
+            + "</tbody></table>")
 
 
 def build(tier):

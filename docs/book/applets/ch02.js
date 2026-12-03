@@ -17,7 +17,7 @@
 
   const HEIGHTS = ["5", "20", "45", "80"];
   const STEPS = ["0.5", "0.25", "0.1", "0.05", "0.02", "0.01", "0.001"];
-  const PULL = "-9.8"; // m/s², BALL_DROP's acceleration
+  const PULL = "-9.820223"; // m/s², the pull at the Earth's mean radius, g_R, to seven figures (the chapter's §2.11)
 
   /** The watched fall from `height` stepped at `dtText`, as the scene runs it. */
   function fall(height, dtText) {
@@ -85,7 +85,7 @@
         return;
       }
       const dt = Number(step.value);
-      const late = (dt + Math.sqrt(dt * dt + (8 * h) / 9.8)) / 2; // where Euler's height reaches zero
+      const late = (dt + Math.sqrt(dt * dt + (8 * h) / -Number(PULL))) / 2; // where Euler's height reaches zero
       out.replaceChildren(kit.readout([
         ["steps taken", String(run.steps)],
         ["landing noticed at", kit.range(run.occurrence.noticed)],
