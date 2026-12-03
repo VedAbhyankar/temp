@@ -80,6 +80,9 @@ def arrow(painter, start, unit, length, colour, style, label):
     place = QRectF(end.x() + 5.0, end.y() - metrics.height() - 8.0,
                    metrics.horizontalAdvance(label) + 2 * CHIP_PAD[0],
                    metrics.height() + 2 * CHIP_PAD[1])  # fmt: skip
+    device = painter.device()  # keep the chip inside the view: a tip near the edge is not cut off
+    place.moveLeft(max(2.0, min(place.left(), device.width() - place.width() - 2.0)))
+    place.moveTop(max(2.0, min(place.top(), device.height() - place.height() - 22.0)))
     edge = QColor(colour)
     edge.setAlpha(150)
     chip(painter, place, label, theme.INK, edge)
