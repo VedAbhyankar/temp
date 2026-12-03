@@ -745,7 +745,7 @@ Each maps to a field of `simulation/presets/preset.py`'s `Preset`.
 | description | `description <text>` | `description` |
 | follow | `follow <body>` | `focus` |
 | view | `view <word: vertical \| horizontal \| plane \| solid \| systems>` | `view` (`VIEWS`) |
-| show | `show <word> { , <word> }`, each of `position`, `displacement`, `velocity`, `acceleration`, `forces`, `components`, `time_graphs`, `orbit`, `handedness` | `shows` (`SHOWS`; "time graphs" is written `time_graphs`) |
+| show | `show <word> { , <word> }`, each of `position`, `displacement`, `velocity`, `acceleration`, `forces`, `components`, `time_graphs`, `orbit`, `handedness`, `error_graph`, `compare_steps` | `shows` (`SHOWS`; "time graphs" is written `time_graphs`) |
 | strobe | `strobe <time>` | `strobe` |
 | scale | `scale y <number>` | `y_scale`, the plane view draws y that many times taller than x (a 50 m fall beside kilometres); the numbers stay in metres |
 | stacked | `stacked` | `stacked` |

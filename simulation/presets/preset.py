@@ -17,6 +17,8 @@ SHOWS = (
     "time graphs",
     "orbit",
     "handedness",
+    "error graph",
+    "compare steps",
 )  # fmt: skip  what the vector views can be told to draw
 
 

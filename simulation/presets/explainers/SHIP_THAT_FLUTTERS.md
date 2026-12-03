@@ -18,7 +18,7 @@ At t = 0.8 s, the mark is at 4.16 m and 5.4 m/s. On the deck the jumps are +1.44
 
 ### What it shows
 
-A steady velocity of the frame leaves every relative place unchanged; an acceleration of the frame does not. The difference of the two jumps, −at², is measurable from inside the cabin: an accelerating deck is no inertial frame.
+A steady velocity of the frame leaves every relative place unchanged; an acceleration of the frame does not. The sum of the two jumps, −at² (−0.32 m at 0.8 s), is measurable from inside the cabin: an accelerating deck is no inertial frame.
 
 ### Try
 

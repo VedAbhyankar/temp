@@ -12,7 +12,7 @@ One body at 0 m moving at 1 m/s, stepped every 0.1 s, with A0.8 bent off. The ru
 
 ### Look
 
-At t = 1.3 s, the body's range is [1.3, 1.3000000000000003] m, and the exact 1.3 m lies outside it by 4.4 × 10⁻¹⁷ m. In our universe the same run reads [1.2999999999999994, 1.300000000000001], which holds it.
+At t = 1.3 s, the body's range is [1.3, 1.3000000000000003] m, and the exact 1.3 m lies outside it by 4.4 × 10⁻¹⁷ m. In our universe the same run reads [1.2999999999999994, 1.300000000000001], which holds it. The label on the line writes the bent range by its ends' exact decimals, [1.30000000000000004, 1.30000000000000027] m: the lower end, the float nearest 1.3, lies above 1.3.
 
 At t = 1.8 s, if the run is carried on, it is refused: the stepped range and the calculator's each miss the truth on their own sides and no longer overlap (A0.9), on a motion that is correct.
 

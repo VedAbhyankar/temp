@@ -121,6 +121,14 @@ def agrees_of(scene, object_id):
     return state_value(scene, ("agrees", object_id), read)
 
 
+def _bent_ends(scene, x):
+    """A line's place as its two ends where A0.8 is bent, the ends left where the arithmetic puts them: a
+    midpoint and radius rebuilt from them round the ends again, and the miss of the truth is below an ulp."""
+    if scene.axes != 1 or scene.rule("A0.8") is not False or isinstance(x, Vector):
+        return {}
+    return {"x_ends": (x.lower, x.upper)}
+
+
 def figure(value, norm=None):
     """A quantity as plain data, {"value", "radius", "unit"}; a vector as
     {"unit", "axes", "components": [{"value", "radius"}, ...], "magnitude"}:
@@ -413,6 +421,7 @@ def _snapshot(scene, kept):
                 "agrees": agrees_of(scene, obj.id),
                 "telemetry": {name: figure(value, norm) for name, value in telemetry.items()},
             }
+            | _bent_ends(scene, reading.x)
         )
     return {
         "axes": scene.axes,

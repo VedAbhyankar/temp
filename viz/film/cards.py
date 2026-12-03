@@ -93,7 +93,7 @@ def draw_end(painter, size, scene, title, shot, alpha=1.0):
     painter.drawText(QPointF(left, 0.285 * height), title or "")
     painter.setPen(QPen(palette.series[0], 5 * s, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
     painter.drawLine(QPointF(left, 0.325 * height), QPointF(left + 120 * s, 0.325 * height))
-    clock = scene.time.value
+    clock = min(scene.time.value, shot["clock"][1])  # the film's end: the firing, inside the last step
     painter.setFont(theme.sans(30 * s))
     painter.setPen(palette.dim)
     painter.drawText(QPointF(left, 0.395 * height), f"Stopped {readings.stop_label(scene)}, at t = {clock:.6g} s.")
@@ -111,8 +111,13 @@ def draw_end(painter, size, scene, title, shot, alpha=1.0):
     painter.setPen(QPen(palette.grid, 1.5 * s))
     painter.drawLine(QPointF(left, y + 18 * s), QPointF(first + len(columns) * step, y + 18 * s))
     y += 18 * s
+    proven = {}
+    if hasattr(scene.stop, "object_ids") and scene.occurrences(scene.stop):
+        proven = scene.occurrences(scene.stop)[-1].calculator_states or {}
     for index, obj in enumerate(scene.objects()[:8]):
         place, velocity = plane.sample(scene.trace(obj.id), scene.axes, clock)
+        if obj.id in proven:  # the reading the stop watch proves at its firing: the calculator's, within its radius
+            place, velocity = ([float(c.value) for c in part.components] for part in proven[obj.id])
         colour = palette.series[index % len(palette.series)]
         y += 52 * s
         painter.setPen(Qt.PenStyle.NoPen)
