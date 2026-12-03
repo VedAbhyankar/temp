@@ -24,7 +24,7 @@ The task is to add the step d = 10 μm to x = 1 au = 149 597 870 700 m in binary
 
 The strategy is to find the spacing of the binary64 numbers where x lies and to compare the step with half of it. The powers of two around x are 2³⁷ = 137 438 953 472 and 2³⁸ = 274 877 906 944, so x lies in the binade from 2³⁷ m to 2³⁸ m. By {{ref:ch:1}}, equation {{num:eq:1/ulp}}, the spacing there is ulp(x) = 2^{37−52} m = 2⁻¹⁵ m = {{eval:number(inta.math.ulp(inta.AU) * 1e6, 4)}} μm. The exact sum x + d lies between x and its upper neighbour x + 2⁻¹⁵ m, {{eval:number(inta.STEP / inta.math.ulp(inta.AU), 3)}} of the way across, and the midpoint between them is {{eval:number(inta.math.ulp(inta.AU) * 0.5e6, 4)}} μm above x. The step falls short of the midpoint, so the nearer binary64 number is x itself: fl(x + d) = x ({{ref:fig:vanish}}).
 
-What this signifies is that the whole step is the rounding error of the sum. An addition can lose at most half the spacing at its result, and at 1 au half the spacing is larger than the step. Near the corner of the table, where x is below a metre, the spacing is below 2⁻⁵² m = 2.2 × 10⁻¹⁶ m, and the same step is kept to sixteen figures.
+What this signifies is that the whole step is the rounding error of the sum. An addition can lose at most half the spacing at its result, and at 1 au half the spacing is larger than the step. Near the corner of the table, where x is below a metre, the spacing is below 2⁻⁵² m = 2.2 × 10⁻¹⁶ m, and the same step is kept with an error below half of that, 1.1 × 10⁻¹⁶ m, about one part in 10¹¹ of the step.
 :::
 
 ::: figure vanish
@@ -243,7 +243,7 @@ c = fl(C a),  a_hi = fl(c − fl(c − a)),  {#eq:split}
 
 a_lo = fl(a − a_hi).  {#eq:split-low}
 
-The split is Dekker's formula (6.1), with the constant 2^{t₁} + 1 of his (6.2), for t₁ the larger half of the significand's bits.[@dekker1971, 234] He showed that the obvious constant 2^{t₁} fails: for some significands the head it produces does not fit in half the bits, or is not rounded to them. Goldberg gives the split to him; Dekker writes that G. W. Veltkamp{{index:Veltkamp, G. W.}} had developed a similar technique in 1968, with a slightly modified algorithm for the product.[@dekker1971, 225, 234; @goldberg1991, Theorem 6]
+The split is Dekker's formula (6.1), with the constant 2^{t₁} + 1 of his (6.2), for t₁ the larger half of the significand's bits.[@dekker1971, 234] Goldberg gives the split to him; Dekker writes that G. W. Veltkamp{{index:Veltkamp, G. W.}} had developed a similar technique in 1968, with a slightly modified algorithm for the product.[@dekker1971, 225, 234; @goldberg1991, Theorem 6]
 
 The claim is that a_hi is a whole multiple of 2^{E−25} with |a − a_hi| ≤ 2^{E−26}, where 2^E ≤ |a| < 2^{E+1}; that a_lo = a − a_hi exactly; and so that a_hi has at most 26 significant bits and a_lo at most 26 with its sign. Scaling by a power of two changes nothing in the absence of overflow and underflow, so take a an integer, 2⁵² ≤ a < 2⁵³, where the claim reads: a_hi is a multiple of 2²⁷ within 2²⁶ of a.
 
@@ -435,7 +435,7 @@ Half the spacing must exceed 10 μm: at 2^k the spacing is 2^{k−52}, and the l
 ::: problem toy-sum-again computational
 (★) In the format of four significand bits of {{ref:fig:toy-add}}, add 1.5 = 1.100₂ × 2⁰ and 0.09375 = 1.100₂ × 2⁻⁴ bit by bit, round, and find the error. Is the error a number of the format?
 ::: shows
-The alignment by four places, the exact sum 1.10011₂ = 1.59375, its neighbours 1.5 and 1.625 (the cut bits 011 lie past the place 2⁻³), the rounding to the nearer, 1.625, which lies 0.03125 away against 0.09375, and the error 1.625 − 1.59375 = 2⁻⁵, one bit, a number of the format.
+The alignment by four places, the exact sum 1.10011₂ = 1.59375, its neighbours 1.5 and 1.625 (the cut bits 11 lie past the place 2⁻³), the rounding to the nearer, 1.625, which lies 0.03125 away against 0.09375, and the error 1.625 − 1.59375 = 2⁻⁵, one bit, a number of the format.
 :::
 
 ::: problem sterbenz-fail conceptual

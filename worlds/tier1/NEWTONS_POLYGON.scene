@@ -40,5 +40,14 @@ path "48 kicks a turn"
   kicks 48
   pole (0.0 m, 0.0 m)
 
+path "The circle"
+  kind circle
+  centre (0.0 m, 0.0 m)
+  radius 384400 km +- 50 km
+  phase 0.0 rad
+  rate 2.6616957278072153e-06 rad/s (2.6616908567873715e-06 to 2.661700598844888e-06)
+  rate_change 0.0 rad/s^2
+  pole (0.0 m, 0.0 m)
+
 stop at 2360594.88 s (2360590.5599999996 to 2360599.2)
 

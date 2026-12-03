@@ -1,6 +1,6 @@
 language 1
 scene "Acceleration at a slant"
-  description "Thrown at (10, 14.7) m/s with a = (-5, -9.8) m/s^2: top at 1.5 s, farthest along, 10 m, at 2 s, and back down 7.53 m out at 2.995 s."
+  description "Thrown at (10, 14.7) m/s with a = (-5, -9.8) m/s²: top at 1.5 s, farthest along, 10 m, at 2 s, and back down 7.53 m out at 2.995 s."
   follow "Ball"
   view plane
   strobe 0.25 s
