@@ -4,7 +4,6 @@ scene "A point on a rolling wheel"
   follow "Valve"
   view plane
   show velocity, acceleration
-  strobe 0.05 s
   no_evidence "an idealized motion on a given curve with the scenario's own numbers: no measured motion is modelled"
 axes 2
 tier 1
