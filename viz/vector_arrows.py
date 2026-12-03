@@ -255,7 +255,10 @@ class VectorArrows:
                 self._draw_components(painter, projection, tail, kind, figure, projection.scale,
                                       body["id"] == self._selected)  # fmt: skip
             symbol = SYMBOLS[kind]
-            self._draw_tip_label(painter, tail, offset, f"{symbol} of {body['name']}", colour)
+            label = f"{symbol} of {body['name']}"
+            if kind == "position":  # its length as the scene reads it: 42.4264 m for the corner of YBC 7289's square
+                label += f", |r| = {number(figure['magnitude']['value'], 6)} m"
+            self._draw_tip_label(painter, tail, offset, label, colour)
             size = figure_text(figure["magnitude"], 6)
             self._arrows.append(
                 (tail, tip, f"{body['name']}: {HOVER_NAMES[kind]} {figure_text(figure, 6)}; "
