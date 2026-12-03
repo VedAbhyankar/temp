@@ -21,7 +21,7 @@ Item {
     property var labels: []  // [{name, x, y, z, colour}], set by the view
     property var selection: ({"on": false, "x": 0, "y": 0, "z": 0, "radius": 1})
     property var legend: []  // [{colour, text}], the vector arrows' key
-    property real trailHalf: 0.42  // a path's half-width, scene units
+    property real trailHalf: 0.9  // a path's half-width, scene units
     property real trailTail: 0  // the number of the oldest sample drawn
     property real trailHead: 1  // the number of the newest
     property color accent: "#2458e6"
@@ -145,14 +145,15 @@ Item {
             receivesShadows: false
             depthBias: 2
             materials: CustomMaterial {
-                shadingMode: CustomMaterial.Unshaded
+                shadingMode: CustomMaterial.Shaded
                 sourceBlend: CustomMaterial.SrcAlpha
                 destinationBlend: CustomMaterial.OneMinusSrcAlpha
                 cullMode: Material.NoCulling
+                depthDrawMode: Material.NeverDepthDraw
                 vertexShader: "trail.vert"
                 fragmentShader: "trail.frag"
                 property real uHalf: root.trailHalf
-                property real uPixels: 1.25 * root.pixelSize
+                property real uPixels: 2.0 * root.pixelSize
                 property real uTail: root.trailTail
                 property real uHead: root.trailHead
                 property real uLeast: 0.12

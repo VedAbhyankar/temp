@@ -32,6 +32,7 @@ bodies stay smooth.
 """
 
 import math
+import re
 import time
 from array import array
 from pathlib import Path
@@ -60,7 +61,7 @@ GROUND = "#b7b0a3"  # the ground disc's colour, a pale warm grey (viz.theme's so
 GRID = (0.42, 0.36, 0.28)  # the grid's colour, the theme's ground line
 GROUND_REACH = 1.25  # the ground disc's radius, in extents
 GRID_CELLS = 10  # grid cells across one extent
-TRAIL_HALF = 0.0021  # a path's half-width, in extents (and never under 1.25 pixels)
+TRAIL_HALF = 0.0045  # a path's half-width, in extents (and never under 2 pixels)
 TRAIL_ALPHA = 0.95  # a path's opacity at its newest place
 TRAIL_BUDGET = 120_000  # places drawn in all the paths: a scene of many bodies draws each sparser
 TRAIL_LEAST = 40  # but no path fewer places than this
@@ -68,6 +69,7 @@ LABELS_MOST = 40  # names drawn on chips: more bodies than this show the chosen 
 NUDGE = 4  # pixels a press must move to be a drag, not a click
 PICK_SLACK = 6  # pixels beyond a body's drawn edge that still pick it
 TANGENT_LEN = 0.07  # a path's unit tangent or normal, as a share of the extent
+FOLLOW = re.compile(r'^[ \t]*follow[ \t]+(?:"([^"\n]+)"|(\S+))', re.MULTILINE)  # the program's follow line
 PATH_PARTS = {"tangent": ("tangent", "#2a78d6"), "normal": ("unit_normal", "#eb6834")}
 VIEWS = (("Turned", (32.0, -24.0)), ("Front x–y", (0.0, 0.0)), ("Top x–z", (0.0, -89.0)),
          ("Side z–y", (90.0, 0.0)))  # fmt: skip
@@ -250,7 +252,11 @@ class Gpu3DView(QQuickWidget):
             self.shows.forces = bool(getattr(solid, "show_forces", True))
             self.shows.parts = {o.part for o in getattr(solid, "overlays", ())
                                 if type(o).__name__ == "PathOverlay" and o.part in PATH_PARTS}  # fmt: skip
-        follow = getattr(getattr(source, "preset", None), "focus", None)
+        preset = getattr(source, "preset", None)
+        follow = getattr(preset, "focus", None)
+        written = FOLLOW.search(getattr(preset, "explainer", "") or "")
+        if written:  # a program's `follow` (Preset._program keeps only its first body)
+            follow = written.group(1) or written.group(2)
         if follow != self._follow_name:
             self._follow_name = follow
             self._chosen = False
