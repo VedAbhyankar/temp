@@ -16,7 +16,7 @@ At t = 1 s, the ball reads 15.58 m against the true 15.09 m: half a metre behind
 
 At t = 2 s, it reads 1.34 m, still in the air, where the true ball is 0.36 m up.
 
-At t = 2.1 s, the landing is noticed, at 20.62 m/s. The watch places it between 1.99 s and 2.21 s, a window wide enough to hold the true 2.018 s. In Compare, the 0.05 s run notices it at 2.05 s.
+At t = 2.1 s, the landing is noticed, at 20.62 m/s. The watch places it between 2.0 s and 2.2 s, a window wide enough to hold the true 2.018 s. In Compare, the 0.05 s run notices it at 2.05 s.
 
 ### What it shows
 

@@ -12,6 +12,8 @@ spans and passed to the Scene's own set_position; the view holds still until
 the drag ends. A right click offers to add a body at that place, and on a body
 to set it at rest or remove it."""
 
+import math
+
 from PySide6.QtCore import QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QBrush, QColor, QFont, QPainter, QPen
 from PySide6.QtWidgets import QMenu, QToolTip, QWidget
@@ -28,9 +30,14 @@ HINT = "Drag a body along the line to move it; right-click to add a body, or to 
 
 def _shown(part, digits):
     """A reading's midpoint to `digits` figures, or 0 where its range holds zero: a car stopped by
-    a watch reads v = 0 m/s, where its midpoint is a rounding residue such as -9.1e-13."""
-    if part.get("radius", 0.0) >= abs(part["value"]):
+    a watch reads v = 0 m/s, where its midpoint is a rounding residue such as -9.1e-13; a range the
+    inputs give (a speed of 10 ± 0.1 m/s) is written with its radius."""
+    radius = part.get("radius", 0.0)
+    if radius >= abs(part["value"]):
         return "0"
+    if radius > 1e-6 * abs(part["value"]):  # a range from the inputs; a rounding residue is smaller
+        unit = 10.0 ** (math.floor(math.log10(radius)) - 1)  # the radius to two figures, rounded up
+        return f"{number(part['value'], digits)} ± {number(math.ceil(radius / unit - 1e-9) * unit, 2)}"
     return number(part["value"], digits)
 
 
@@ -299,11 +306,11 @@ class TrackView(QWidget):
         x = body["x"]
         along = self.to_screen(x["value"])
         faded = QColor(color)
-        faded.setAlpha(90)
-        for mark in self._strobe.get(body["id"], []):
-            painter.setPen(Qt.PenStyle.NoPen)
+        faded.setAlpha(110)
+        for mark in self._strobe.get(body["id"], []):  # a ghost of the body, outlined, at each flash
+            painter.setPen(QPen(color.darker(120), 1.0))
             painter.setBrush(QBrush(faded))
-            painter.drawEllipse(self._point(self.to_screen(mark), across), 3.0, 3.0)
+            painter.drawEllipse(self._point(self.to_screen(mark), across), BODY - 2.0, BODY - 2.0)
         if self.show_ranges:
             low, high = self.to_screen(x["value"] - x["radius"]), self.to_screen(
                 x["value"] + x["radius"]
