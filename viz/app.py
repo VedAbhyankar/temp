@@ -87,6 +87,19 @@ SIDE_TIPS = {
 }
 
 
+class _GalleryHolder(QWidget):
+    """The stage's place for the gallery: the gallery is built once the holder is shown and still visible."""
+
+    def __init__(self, window):
+        super().__init__()
+        self._window = window
+        QVBoxLayout(self).setContentsMargins(0, 0, 0, 0)
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        QTimer.singleShot(0, lambda: self.isVisible() and self._window.gallery.search.setFocus())
+
+
 class SandboxWindow(
     SceneCalls, Comparisons, Clock, LawWarnings, Refresh, Menus, Programs, Additions, QMainWindow
 ):
@@ -112,6 +125,17 @@ class SandboxWindow(
         self._retitle()
         self.refresh()
         self.show_gallery(self.builds_scenes)
+
+    @property
+    def gallery(self):
+        """The preset gallery, built on first use."""
+        if self._gallery is None:
+            self._gallery = PresetGallery(presets.ALL)
+            self._gallery.picked.connect(self.load_preset)
+            self.gallery_holder.layout().addWidget(self._gallery)
+            if self.preset is not None:
+                self._gallery.select(self.preset.key)
+        return self._gallery
 
     def _init_state(self):
         self.scene = Scene()
@@ -217,8 +241,8 @@ class SandboxWindow(
         self.compare_panel = ComparePanel(self)
         self.evidence_panel = EvidencePanel()
         self.time_bar = RunBar(self)
-        self.gallery = PresetGallery(presets.ALL)
-        self.gallery.picked.connect(self.load_preset)
+        self._gallery = None  # built when first shown (592 cards cost seconds): see the `gallery` property
+        self.gallery_holder = _GalleryHolder(self)
         self._build_readings_page()
         self._build_graphs_page()
 
@@ -297,7 +321,7 @@ class SandboxWindow(
         self.scene_split.setSizes([660, 280])
         self.drawer.set_folded(True)  # the view first; G or a tab opens the graphs and tables
         self.stage = QStackedWidget()
-        self.stage.addWidget(self.gallery)
+        self.stage.addWidget(self.gallery_holder)
         self.stage.addWidget(self.scene_split)
         self.side_tabs = QTabWidget()
         self.side_tabs.setDocumentMode(True)
@@ -395,13 +419,13 @@ class SandboxWindow(
 
     def show_gallery(self, shown=True):
         """Show the preset gallery across the window, or the scene beside its panels."""
-        self.stage.setCurrentWidget(self.gallery if shown else self.scene_split)
+        self.stage.setCurrentWidget(self.gallery_holder if shown else self.scene_split)
         self.side_tabs.setVisible(not shown)
         self.gallery_action.blockSignals(True)
         self.gallery_action.setChecked(bool(shown))
         self.gallery_action.blockSignals(False)
-        if shown:
-            self.gallery.search.setFocus()
+        if shown and self._gallery is not None:
+            self._gallery.search.setFocus()
 
     def _raise_panel(self, title):
         """Bring the side panel's tab `title` to the front, opening it if it was put away."""
@@ -514,7 +538,8 @@ class SandboxWindow(
         for view in (self.plane, self.solid, self.stack):
             view.reset_scales()
         self.plane.set_y_stretch(getattr(preset, "y_scale", 1.0))  # the header's `scale y K` (a fall beside kilometres)
-        self.gallery.select(None if preset is None else preset.key)
+        if self._gallery is not None:
+            self._gallery.select(None if preset is None else preset.key)
         self.fit_view()
 
     def _tier(self):

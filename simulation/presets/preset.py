@@ -72,6 +72,7 @@ class Preset:
         "shows",
         "stop",
         "program",
+        "_lines",
     )
 
     def __init__(
@@ -116,6 +117,64 @@ class Preset:
 
     @classmethod
     def from_program(cls, path):
+        """The preset of a program, made lazily: its key, title, description and tier are read from the program's text
+        at once (what the menu needs), and everything else, which needs the language's check, on the first use of any
+        other attribute (__getattr__, from_program_checked). A program whose header the quick reading does not follow
+        is checked at once."""
+        path = Path(path)
+        text = path.read_text(encoding="utf-8")
+        head = re.search(r'^scene "((?:[^"\\\n]|\\.)*)"[ \t]*\n((?:[ \t]+.*\n|[ \t]*\n)*)', text, re.M)
+        tier = re.search(r"^tier (\d+[a-z]?)[ \t]*$", text, re.M)
+        if not head or not tier:
+            return cls.from_program_checked(path)
+        desc = re.search(r'^[ \t]+description "((?:[^"\\\n]|\\.)*)"[ \t]*$', head.group(2), re.M)
+        if desc is None and "description" in head.group(2):
+            return cls.from_program_checked(path)
+
+        def unescape(item):
+            return re.sub(r'\\(["\\])', r"\1", item)
+
+        view = re.search(r"^[ \t]+view (\w+)[ \t]*$", head.group(2), re.M)
+        if view is None or view.group(1) not in VIEWS:
+            return cls.from_program_checked(path)
+        made = cls.__new__(cls)
+        made.view = view.group(1)
+        made._lines = text
+        made.key = path.stem
+        made.name = unescape(head.group(1))
+        made.description = unescape(desc.group(1)) if desc else ""
+        made.tier = int(tier.group(1)) if tier.group(1).isdigit() else tier.group(1)
+        made.program = path
+        return made
+
+    @property
+    def has_evidence(self):
+        """Whether the preset sets measurements beside its theories (evidence is not None), without the check a
+        lazily made preset would need: the program's `evidence` lines, or, with no `no_evidence` reason, the kept
+        function of simulation.presets.evidence_kept."""
+        text = getattr(self, "_lines", None)
+        if text is None:
+            return self.evidence is not None
+        if re.search(r"^evidence ", text, re.M):
+            return True
+        if re.search(r"^[ \t]+no_evidence ", text, re.M):
+            return False
+        from simulation.presets import evidence_kept
+
+        return evidence_kept.found_by(self.key) is not None
+
+    def __getattr__(self, attribute):
+        # reached only for a slot not yet set: a lazily made preset is completed from its checked program
+        if attribute in Preset.__slots__ and attribute not in ("program", "_lines") and getattr(self, "program", None) is not None:
+            full = Preset.from_program_checked(self.program)
+            for slot in Preset.__slots__:
+                if slot not in ("key", "name", "description", "tier", "program", "view", "_lines"):
+                    setattr(self, slot, getattr(full, slot))
+            return getattr(self, attribute)
+        raise AttributeError(attribute)
+
+    @classmethod
+    def from_program_checked(cls, path):
         """The preset of a tier cut over (language_spec.md 11.4, M14): built from its program, `worlds/tierT/KEY.scene`.
 
         The key is the file's name; the name is the header's title; the description, focus (`follow`), view, shows,

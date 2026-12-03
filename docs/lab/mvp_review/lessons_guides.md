@@ -54,7 +54,7 @@ was the only check.
 
 | Where | The defect | Why not fixed here |
 |---|---|---|
-| The planet's pull, `planet earth` | A body's mass range widens its fall (0.9 to 1.1 kg gives a landing window of 1.825 to 2.233 s against 2.018 to 2.020 s): the pull is formed as a force and divided by the same mass, an interval dependency. The acceleration G M / r² needs no mass. | A change to how the Scene applies a field to a body with a mass; engine code. |
+| The planet's pull, `planet earth` | FIXED (fix/mass-cancels): a ranged mass no longer widens the fall (0.9 to 1.1 kg now gives 2.018 to 2.020 s). A field's g is added as g itself (A2.7: `Particle.apply_field`, `Scene._body_acceleration`, `Environment.accelerations`), m not divided out of m g; where inertia is bent (A2.21) the force path stays. Tiers 0 and 1 presets: 0 differences, bit for bit. | Fixed. |
 | `check`'s film record | `pipeline.py` prints `30 fps` for a program with no `fps`, and `film.py` keeps 30 as its default, while `world.py render` renders at 60 (`render.py`, FPS = 60). | Two defaults in three files, with the golden outputs of the tutorial; the owner of the film lane should pick one. |
 | Run output, a watch that fires twice | `five fires at 0.391 s` prints the first firing alone; the second, at 2.6035 s, shows only through `five[2].time`. | The printer of `world.py run`. |
 | The sandbox, BALL_DROP at its stop | The weight arrow's label sits under the ground band and is cut by the x axis's tick labels. | A view's labelling; the preset lane's. |
