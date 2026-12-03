@@ -16,7 +16,7 @@ At t = 0 s, the cart's band is 2 cm wide.
 
 At t = 1 s, it is at 4.0 ± 0.12 m, moving at 5.0 ± 0.16 m/s.
 
-At t = 5 s, it is at 40.0 ± 1.5 m, moving at 13.0 ± 0.56 m/s. The band on the x–t graph has opened like a horn.
+At t = 5 s, it reads 39.995 ± 1.6 m, moving at 13.0 ± 0.56 m/s: the calculator's 40.0 ± 1.51 m less the step's 5 mm lag, with the step's declared error added and the radius rounded up to two figures. The band on the x–t graph has opened like a horn.
 
 ### What it shows
 

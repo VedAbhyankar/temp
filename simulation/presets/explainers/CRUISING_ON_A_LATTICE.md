@@ -8,13 +8,13 @@ On the lattice a speed is a whole number of cells per tick: 1 cell per tick is 1
 
 ### In the scene
 
-One axis with A0.2 bent to a cell of 1 mm and a step of 1 ms. Fast starts at 0 m at 10 m/s, Slow at 0 m at 1 m/s, each with a watch at 100 m; the run stops at the slow watch. A body at 0.5 m/s, or one starting half a cell from a cell's edge, is refused as it is added, naming A0.2.
+One axis with A0.2 bent to a cell of 1 mm and a step of 1 ms. Fast starts at 0 m at 10 m/s, Slow at 0 m at 1 m/s, each with a watch at 100 m; the fast body rests at its mark, and the run stops at the slow watch. A body at 0.5 m/s, or one starting half a cell from a cell's edge, is refused as it is added, naming A0.2.
 
 ### Look
 
-At t = 10 s, the fast body crosses 100 m, its place having moved in jumps of 10 cells.
+At t = 10 s, the fast body crosses 100 m, its place having moved in jumps of 10 cells, and rests there.
 
-At t = 100 s, the slow body crosses 100 m. The velocity column has read 10 m/s and 1 m/s throughout and nothing between.
+At t = 100 s, the slow body crosses 100 m. The velocity column has read 10 m/s, 1 m/s and, once the fast body rests, 0 m/s: whole cells a tick, and nothing between.
 
 ### What it shows
 

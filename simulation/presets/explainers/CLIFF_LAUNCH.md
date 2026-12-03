@@ -14,9 +14,9 @@ The Ball starts at (0, 30) m, launched at 15 m/s and 30°, with the Earth's surf
 
 At t = 0.765 s, the ball is at its top, 32.87 m up and 9.94 m out.
 
-At t = 2 s, it is falling at 12.14 m/s, 26.0 m out and 25.4 m up, below the cliff top.
+At t = 2 s, it is 26.0 m out and 25.4 m up, below the cliff top, moving at (12.99, −12.14) m/s: its speed is 17.78 m/s, of which only the vertical part has changed.
 
-At t = 3.35 s, it reaches the ground 43.5 m from the cliff, falling at 25.4 m/s, and the run stops.
+At t = 3.352 s, it reaches the ground 43.54 m from the foot of the cliff, moving at (12.99, −25.42) m/s, 28.54 m/s, and the run stops.
 
 ### What it shows
 

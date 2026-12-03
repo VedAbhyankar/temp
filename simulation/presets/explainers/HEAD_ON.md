@@ -28,7 +28,7 @@ Give the eastbound train 1 m/s²: they meet sooner, at 8.73 s and 212.7 m, the r
 
 ### Where the model stops
 
-The trains are points (A0.13), with no length and no contact; collisions arrive in Tier 3.
+The trains are points (A0.13), with no length and no contact; collisions arrive in Tier 4.
 
 ### Sources
 

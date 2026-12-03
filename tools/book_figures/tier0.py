@@ -193,17 +193,17 @@ def odd_numbers():
 
 
 def ball_drop_euler():
-    """The dropped ball of HALVING_THE_STEP: 20 m up, −9.8 m/s², stepped every 0.1 s.
+    """The dropped ball of HALVING_THE_STEP: 20 m up, under the Earth's surface pull, stepped every 0.1 s.
     Left: the calculator's parabola, x = 20 m − ½ g t², and forward Euler's place at
     every step, each with the range it declared, ½ g t dt wide at t. Right: the landing,
     enlarged: the range around each step, the proven window of the landing (shaded),
-    and the calculator's moment, 2.0203 s, inside it."""
+    and the calculator's moment, 2.0182 s, inside it."""
     scene = _run("HALVING_THE_STEP")
     ball = scene.objects()[0]
     trace = _one_step_on(scene, ball.id)
     times, places, radii = list(trace.time), list(trace.x), list(trace.x_radius)
     event = scene.occurrences()[0]
-    g = decimal("-9.8", METRE_PER_SECOND_SQUARED)
+    g = scene.objects()[0].given_a  # the preset's own acceleration, the Earth's surface pull
     height = decimal("20", METRE)
     curve = []
     for k in range(0, 231):
@@ -240,9 +240,10 @@ def ball_drop_euler():
     parts.append(clipped(zoom, "drop-zoom", "".join(marks)))
     parts.append(
         label(
-            zoom.x(moment) + 4,
-            zoom.y(5.9),
+            zoom.x(moment) - 4,
+            zoom.y(-2.9),
             f"calculator: {nice(moment, 6)} s",
+            anchor="end",
             ink="truth",
             size=10,
         )
@@ -329,14 +330,14 @@ def event_window():
     """The dropped ball stepped every 0.05 s, near the ground: its height's range at each
     step boundary. Surely above zero (its whole range above), straddling zero, surely
     below. The landing lies after the last boundary surely above and before the first
-    surely below: that is the proven window, which holds the calculator's 2.0203 s."""
+    surely below: that is the proven window, which holds the calculator's 2.0182 s."""
     scene = _run("HALVING_THE_STEP", step="0.05")
     ball = scene.objects()[0]
     trace = _one_step_on(scene, ball.id)
     event = scene.occurrences()[0]
     frame = Frame(64, 20, 470, 250, (1.825, 2.175), (-2.6, 3.4))
     parts = [frame.axes(ticks(1.85, 2.15, 0.05, " s", 2), ticks(-2, 3, 1), "time", "height, m")]
-    g = decimal("-9.8", METRE_PER_SECOND_SQUARED)
+    g = scene.objects()[0].given_a  # the preset's own acceleration, the Earth's surface pull
     curve = []
     for k in range(180, 221):
         t = decimal(f"{k / 100:.2f}", SECOND)

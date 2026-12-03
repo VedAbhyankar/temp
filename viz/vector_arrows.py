@@ -340,9 +340,11 @@ class VectorArrows:
                     self._draw_tip_label(painter, point, offset, name, KINDS[kind][0])
 
     def _draw_tip_label(self, painter, start, offset, text, colour):
-        """`text` just beyond the tip of the arrow from `start` along `offset`, in ink
-        on a translucent patch of the paper (the arrow beside it carries the colour),
-        moved down past any label or name already drawn where it would go."""
+        """`text` beside the tip of the arrow from `start` along `offset`, to its right (above a
+        level arrow), in ink on a translucent patch of the paper (the arrow beside it carries the
+        colour), moved down past any label or name already drawn where it would go. Beside the
+        tip, no arrow drawn from the same point along the same line (the velocity, the net force)
+        runs through it."""
         dx, dy = offset
         length = math.hypot(dx, dy)
         if length < 2.0 or not math.isfinite(length):
@@ -351,8 +353,11 @@ class VectorArrows:
         wide = metrics.horizontalAdvance(text) + 2 * CHIP_PAD[0]
         high = metrics.height() + 2 * CHIP_PAD[1]
         ux, uy = dx / length, dy / length
-        x = start.x() + dx + 7 * ux - wide * (0.5 - 0.5 * max(-1.0, min(1.0, 2.0 * ux)))
-        y = start.y() + dy + 7 * uy - high * (0.5 - 0.5 * max(-1.0, min(1.0, 2.0 * uy)))
+        px, py = -uy, ux  # the side of the tip: to the right, or above a level arrow
+        if px < -1e-9 or (abs(px) <= 1e-9 and py > 0.0):
+            px, py = -px, -py
+        x = start.x() + dx + 9 * px - wide * (0.5 - 0.5 * px)
+        y = start.y() + dy + 9 * py - high * (0.5 - 0.5 * py)
         device = painter.device()  # inside the view, clear of the y numbers at its left edge
         x = max(LEFT_BAND + 4.0, min(x, device.width() - wide - 2.0))
         y = max(2.0, min(y, device.height() - high - 22.0))
@@ -431,6 +436,22 @@ class VectorArrows:
             rows.append((colour, width, style, head, kind, text))
         return rows
 
+    def _legend_card(self, painter, rows, notes, right, top):
+        """The rectangle of the arrows' key: its rows and notes, its right edge at `right`."""
+        metrics = painter.fontMetrics()
+        sample = EQUAL if self.equal_arrows else ARROW
+        line, pad = 20, 10
+        widest = max([metrics.horizontalAdvance(row[-1]) + sample + 14 for row in rows]
+                     + [metrics.horizontalAdvance(n) for n in notes])  # fmt: skip
+        height = line * len(rows) + 17 * len(notes) + 2 * pad - 4
+        return QRectF(right - widest - 2 * pad, top + 4, widest + 2 * pad, height)
+
+    def _reserve_legend(self, painter, ink, right, top):
+        """Keep the names and labels drawn before the key off the place it will cover."""
+        rows = self._legend_rows(ink)
+        if rows:
+            self._names.append(self._legend_card(painter, rows, [], right, top).adjusted(0, 0, 0, 17))
+
     def _draw_arrow_legend(self, painter, ink, right, top):
         """The arrows' key, at the top right on a card of paper: a sample of each kind
         drawn, with what it stands for: to scale, the size an arrow ARROW pixels long
@@ -449,10 +470,7 @@ class VectorArrows:
         metrics = painter.fontMetrics()
         sample = EQUAL if self.equal_arrows else ARROW
         line, pad = 20, 10
-        widest = max([metrics.horizontalAdvance(row[-1]) + sample + 14 for row in rows]
-                     + [metrics.horizontalAdvance(n) for n in notes])  # fmt: skip
-        height = line * len(rows) + 17 * len(notes) + 2 * pad - 4
-        card = QRectF(right - widest - 2 * pad, top + 4, widest + 2 * pad, height)
+        card = self._legend_card(painter, rows, notes, right, top)
         card_shadow(painter, card)
         painter.setPen(QPen(QColor(theme.LINE), 1.0))
         painter.setBrush(QBrush(theme.colour(theme.PAPER, 245)))

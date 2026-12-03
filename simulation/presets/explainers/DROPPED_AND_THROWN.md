@@ -32,7 +32,7 @@ The t² term that cancels here is the law of fall, h ∝ t². Riccioli's timed d
 
 ### Where the model stops
 
-No air (A0.14): a real thrown ball slows a little faster than it falls, and the two would meet a little earlier and lower.
+No air (A0.14). In air the thrown ball loses speed faster than g alone takes it, and the dropped ball gains speed slower; both changes slow the closing of the gap, so the two would meet a little later and, the thrown ball's drag being the larger, a little lower.
 
 ### Sources
 
