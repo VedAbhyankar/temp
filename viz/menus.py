@@ -344,6 +344,8 @@ class Menus:
                              (self.handedness_action, "handedness"),
                              (self.time_graphs_action, "time graphs")):  # fmt: skip
             action.setChecked(name in chosen)
+        if "time graphs" in chosen and self.scene.axes == 1:  # a line has no graph beside it: the drawer's x-t
+            self.panels.open("Graphs")
 
     def set_force_shown(self, name, shown):
         """Show a force by name ("net force" for the net force), or hide it, in every view that

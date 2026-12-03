@@ -18,7 +18,7 @@ At t = 25 s, they are at 80 ± 1.3 m and 75 ± 1.3 m: the ranges are apart, and 
 
 At t = 50 s, they are at 155 ± 2.6 m and 150 ± 2.6 m: the ranges touch, and the cars may have met.
 
-At t = 80 s, they are at 245 ± 4.1 m and 240 ± 4.1 m: the ranges overlap by 3.2 m, and their order is undecided. The meeting watch refuses from the start: the relative velocity, 0 ± 0.1 m/s, may be zero (A0.11, A0.19).
+At t = 80 s, they are at 245 ± 4.1 m and 240 ± 4.1 m: the ranges overlap by 3.0 m (each radius is 80 s × 0.05 m/s = 4.0 m, against the 5 m gap), and their order is undecided. The meeting watch refuses from the start: the relative velocity, 0 ± 0.1 m/s, may be zero (A0.11, A0.19).
 
 ### What it shows
 
