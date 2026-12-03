@@ -1,0 +1,35 @@
+language 1
+scene "Four pucks on an air table"
+  description "Four pucks of unequal masses collide four times; through every collision the table's total momentum stays (0.2, 0.25) kg m/s and its kinetic energy 0.2875 J."
+  follow "Puck C"
+  view plane
+  strobe 0.25 s
+
+tier 4
+
+axes 2
+step 0.0001 s
+collisions elastic
+
+body "Puck A"
+  x (0.5 m, 0.1 m)
+  v (1.0 m/s, 0.5 m/s)
+  mass 0.2 kg
+  radius 0.05 m
+body "Puck B"
+  x (1.0 m, -0.2 m)
+  v (-1.0 m/s, 0.5 m/s)
+  mass 0.1 kg
+  radius 0.05 m
+body "Puck C"
+  x (0.6 m, -0.2 m)
+  v (1.0 m/s, 1.0 m/s)
+  mass 0.1 kg
+  radius 0.05 m
+body "Puck D"
+  x (1.1 m, 0.2 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 0.3 kg
+  radius 0.05 m
+
+stop at 2.0 s

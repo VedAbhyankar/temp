@@ -1,23 +1,27 @@
 language 1
 scene "A rear-end collision"
+  description "A 1500 kg car at 20 m/s runs into a 1000 kg car ahead at 10 m/s, and they lock together at 16 m/s; 30 kJ of kinetic energy is lost."
+  follow "Car behind"
+  view plane
+  strobe 0.5 s
+
+tier 4
+
 axes 2
-# the preset is labelled Tier 4; its calls need Tier 7
-tier 7
 step 0.001 s
 collisions stick
 
 body "Car behind"
+  x (0.0 m, 0.0 m)
+  v (20.0 m/s, 0.0 m/s)
   mass 1500.0 kg
   radius 2.25 m
-  x (0.0, 0.0) m
-  v (20.0, 0.0) m/s
-
 body "Car ahead"
+  x (34.5 m, 0.0 m)
+  v (10.0 m/s, 0.0 m/s)
   mass 1000.0 kg
   radius 2.25 m
-  x (34.5, 0.0) m
-  v (10.0, 0.0) m/s
 
 watch w1: "Car behind".x reaches 76.0 m
-stop at 5.0 s
 
+stop at 5.0 s

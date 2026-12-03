@@ -33,6 +33,7 @@ Each example is checked as a whole program: the header `language 1` and `scene "
 - [`spring`](#spring)
 - [`remove_spring`](#remove_spring)
 - [`formulation`](#formulation)
+- [`phase_patch`](#phase_patch)
 - [`torque`](#torque)
 - [`body_in_space`](#body_in_space)
 - [`static`](#static)
@@ -242,10 +243,14 @@ Slots:
 | Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
 |---|---|---|---|---|---|---|---|
 | planet | word: earth \| moon \| jupiter \| none | none | no | none | planet none, the Scene's default (A5.27). | A5.27 | 0 |
+| centred | switch | none | no | none | none | A5.46 | 5 |
+| turning | switch | none | no | none | none | A5.45 | 5 |
+| oblateness | count | dimensionless | no | none | none | A5.46 | 5 |
 
 Scene calls:
 
-- `Scene.set_planet(planet=planet)`, made when `planet` is given.
+- `Scene.set_planet(planet=planet, turning=turning, centred=centred)`, made when `planet` is given.
+- `Scene.set_oblateness(degree=oblateness)`, made when `oblateness` is given.
 
 The explainer says: "the scene stands on {planet}".
 
@@ -999,7 +1004,7 @@ Slots:
 
 | Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
 |---|---|---|---|---|---|---|---|
-| field | word: planet \| uniform_field | none | yes | none | none | A5.15 | 3 |
+| field | word: planet \| uniform_field \| gravitation | none | yes | none | none | A5.15 | 3 |
 | state | switch | none | yes | none | none | A5.15 | 3 |
 | time | quantity s | T | no | none | none | A5.15 | 3 |
 
@@ -1009,6 +1014,7 @@ Words, each with the tier that needs it:
 |---|---|---|---|
 | field | planet | 3 | A5.15 |
 | field | uniform_field | 3 | A5.15 |
+| field | gravitation | 5 | A5.1 |
 
 Scene calls:
 
@@ -1045,7 +1051,7 @@ Slots:
 | Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
 |---|---|---|---|---|---|---|---|
 | body | ref body | none | yes | none | none | A5.15 | 3 |
-| field | word: planet \| uniform_field | none | yes | none | none | A5.15 | 3 |
+| field | word: planet \| uniform_field \| gravitation | none | yes | none | none | A5.15 | 3 |
 
 Words, each with the tier that needs it:
 
@@ -1053,6 +1059,7 @@ Words, each with the tier that needs it:
 |---|---|---|---|
 | field | planet | 3 | A5.15 |
 | field | uniform_field | 3 | A5.15 |
+| field | gravitation | 5 | A5.1 |
 
 Scene calls:
 
@@ -1162,7 +1169,7 @@ The checker holds no error in it. The explainer reads it as:
 Syntax:
 
 ```
-restitution between <first> and <second> <e>
+restitution between <first> and <second> with <e>
 restitution <e>
 ```
 
@@ -1366,11 +1373,12 @@ Slots:
 | point | vector m | L | no | none | none | A9.1 | 9 |
 | stiffness | quantity N/m | M T^-2 | yes | none | none | A9.1 | 9 |
 | rest_length | quantity m | L | no | none | none | A9.1 | 9 |
+| cubic | quantity N/m^3 | M L^-2 T^-2 | no | none | none | A9.1 | 9 |
 
 Scene calls:
 
-- `Scene.add_spring(name=name, first_id=first, second_id=second, stiffness=stiffness, rest_length=rest_length)`, made when `second` is given.
-- `Scene.add_spring(name=name, first_id=first, anchor=point, stiffness=stiffness, rest_length=rest_length)`, made when `point` is given.
+- `Scene.add_spring(name=name, first_id=first, second_id=second, stiffness=stiffness, rest_length=rest_length, cubic=cubic)`, made when `second` is given.
+- `Scene.add_spring(name=name, first_id=first, anchor=point, stiffness=stiffness, rest_length=rest_length, cubic=cubic)`, made when `point` is given.
 
 The explainer says: "the spring {name} joins {first} and its other end, stiffness {stiffness}".
 
@@ -1454,6 +1462,29 @@ The explainer says: "the rest length is {rest_length}".
 The example of `spring` above sets this property.
 
 
+## `spring cubic`
+
+A property of `spring`, written in its block.
+
+Syntax:
+
+```
+cubic <cubic>
+```
+
+Phase 3, at most once. The row needs tier 9, and the assumption A9.1 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| cubic | quantity N/m^3 | M L^-2 T^-2 | no | none | none | A9.1 | 9 |
+
+The explainer says: "the cubic stiffness is {cubic}".
+
+The example of `spring` above sets this property.
+
+
 ## `remove_spring`
 
 Syntax:
@@ -1531,6 +1562,62 @@ The checker holds no error in it. The explainer reads it as:
 
 - The scene is called "Example".
 - The field gravitation acts by its potential formulation.
+- The run stops at 1 s.
+
+
+## `phase_patch`
+
+Syntax:
+
+```
+phase_patch <body>
+```
+
+Phase 4, any number of times. The row needs tier 5, and the assumption A5.44 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| body | ref body | none | yes | none | none | A5.44 | 5 |
+| half_place | quantity m | L | no | none | none | A5.44 | 5 |
+| half_momentum | quantity kg m/s | M L T^-1 | no | none | none | A5.44 | 5 |
+| method | word: explicit_euler \| symplectic_euler \| velocity_verlet \| rk4 | none | no | none | none | A5.44 | 5 |
+| step | quantity s | T | no | none | none | A5.44 | 5 |
+| steps | count | dimensionless | no | none | none | A5.44 | 5 |
+
+Words, each with the tier that needs it:
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| method | explicit_euler | 5 | A5.44 |
+| method | symplectic_euler | 5 | A5.44 |
+| method | velocity_verlet | 5 | A5.44 |
+| method | rk4 | 5 | A5.44 |
+
+Scene calls:
+
+- `Scene.show_phase_patch(body_id=body, half_place=half_place, half_momentum=half_momentum, method=method, step=step, steps=steps)`.
+
+The explainer says: "a patch of {body}'s starting states is carried by the map, drawn beside the run".
+
+Example, the construct's own example:
+
+```scene
+body Glider
+  mass 1.0 kg
+  x (0.1 m, 0.0 m)
+
+phase_patch Glider
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- A body named Glider.
+- Glider's mass is 1.0 kg, exact.
+- Glider starts at (0.1 m, 0.0 m).
+- A patch of Glider's starting states is carried by the map, drawn beside the run.
 - The run stops at 1 s.
 
 

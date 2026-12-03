@@ -807,7 +807,7 @@ Tiers 3 to 7: fields, collisions, gravitation, rotation, contact.
 | unregister | `unregister <body> from <field>` | 3 | `unregister` |
 | heat_bath | `heat_bath <capacity>` | 3 | `set_heat_bath` |
 | collisions | `collisions <word: elastic \| stick \| contact \| none>` | 4 for elastic and stick (A4.8), 7 for contact (A7.1) | `set_collisions` |
-| restitution | `restitution <number>` \| `restitution between <body> and <body> <number>` | 7 (A7.9); 4 for a pair | `set_restitution`, `set_pair_restitution` |
+| restitution | `restitution <number>` \| `restitution between <body> and <body> with <number>` | 7 (A7.9); 4 for a pair | `set_restitution`, `set_pair_restitution` |
 | gravitation | `gravitation <switch>` | 5 when on (A5.1) | `set_gravitation` |
 | rocket | `rocket <name>` with `x`, `v`, `payload <mass>`, `direction`, `radius`, `stage` (with `dry_mass`, `propellant`, `flow`, `exhaust_speed`), `thrust_turning <angle> by <angle/time>` | 4 | `add_rocket`, `add_stage`, `set_thrust_turning` |
 | spring | `spring <name> between <body> and <body or anchor>` with `stiffness`, `rest_length <length>` | 5 | `add_spring` |

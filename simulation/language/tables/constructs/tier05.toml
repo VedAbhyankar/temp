@@ -41,7 +41,8 @@ slots.second = { type = "ref body", required = false }
 slots.point = { type = "vector m", required = false }
 slots.stiffness = { type = "quantity N/m", required = true, assumption = "A9.1" }
 slots.rest_length = { type = "quantity m", required = false, assumption = "A9.1" }
-block = ["stiffness", "rest_length"]
+slots.cubic = { type = "quantity N/m^3", required = false, assumption = "A9.1" }
+block = ["stiffness", "rest_length", "cubic"]
 phase = 3
 once = false
 tier = "9"
@@ -50,11 +51,11 @@ since = 1
 # add_spring takes the second body or the anchor (A9.1); the rest length is the distance between the ends now when unstated.
 # The block's properties are the two rows below, owner spring (I6, as the path's kind).
 calls = [
-  { method = "add_spring", args = { name = "name", first_id = "first", second_id = "second", stiffness = "stiffness", rest_length = "rest_length" }, when = "second" },
-  { method = "add_spring", args = { name = "name", first_id = "first", anchor = "point", stiffness = "stiffness", rest_length = "rest_length" }, when = "point" },
+  { method = "add_spring", args = { name = "name", first_id = "first", second_id = "second", stiffness = "stiffness", rest_length = "rest_length", cubic = "cubic" }, when = "second" },
+  { method = "add_spring", args = { name = "name", first_id = "first", anchor = "point", stiffness = "stiffness", rest_length = "rest_length", cubic = "cubic" }, when = "point" },
 ]
 say = "the spring {name} joins {first} and its other end, stiffness {stiffness}"
-slot_say = { stiffness = "its stiffness is {stiffness}", rest_length = "its rest length is {rest_length}" }
+slot_say = { stiffness = "its stiffness is {stiffness}", rest_length = "its rest length is {rest_length}", cubic = "its cubic stiffness is {cubic}" }
 example = '''
 body Dog
   x (0.0, 0.0) m
@@ -100,6 +101,21 @@ calls = []
 say = "the rest length is {rest_length}"
 example = "rest_length 1.0 m"
 
+# The cubic term of a stiffening spring, F = -k x - c x^3 (A9.1: the Scene's add_spring takes `cubic`, a stiffness in N/m^3).
+[[construct]]
+word = "cubic"
+owner = "spring"
+forms = ["cubic <cubic>"]
+slots.cubic = { type = "quantity N/m^3", required = false, assumption = "A9.1" }
+phase = 3
+once = true
+tier = "9"
+assumption = "A9.1"
+since = 1
+calls = []
+say = "the cubic stiffness is {cubic}"
+example = "cubic 10000.0 N/m^3"
+
 [[construct]]
 word = "remove_spring"
 forms = ["remove_spring <name>"]
@@ -131,3 +147,28 @@ calls = [
 ]
 say = "the field {field} acts by its {formulation} formulation"
 example = "formulation gravitation potential"
+
+# The patch of starting states carried by an integrator (A5.44; Scene.show_phase_patch, phase_patch.py): a reading drawn
+# beside the run, a setting of a body already made (phase 4). Its half widths, its map, the map's step and its count of
+# steps are slots; one the program leaves out is the Scene's default (the widths of default_widths, the scene's integrator
+# and step, the count STEPS). The spec's section 12.3 puts the method with the later rows of Tiers 13a and 14a; the Tier 5
+# presets of the integrators' areas (PHASE_PATCH_*) call it, so its row is here and takes the tier of its assumption.
+[[construct]]
+word = "phase_patch"
+forms = ["phase_patch <body>"]
+slots.body = { type = "ref body", required = true }
+slots.half_place = { type = "quantity m", required = false, assumption = "A5.44" }
+slots.half_momentum = { type = "quantity kg m/s", required = false, assumption = "A5.44" }
+slots.method = { type = "word: explicit_euler | symplectic_euler | velocity_verlet | rk4", required = false, assumption = "A5.44", words = { explicit_euler = { tier = "5", assumption = "A5.44", engine = "explicit euler" }, symplectic_euler = { tier = "5", assumption = "A5.44", engine = "symplectic euler" }, velocity_verlet = { tier = "5", assumption = "A5.44", engine = "velocity verlet" }, rk4 = { tier = "5", assumption = "A5.44", engine = "rk4" } } }
+slots.step = { type = "quantity s", required = false, assumption = "A5.44" }
+slots.steps = { type = "count", required = false, assumption = "A5.44" }
+phase = 4
+once = false
+tier = "5"
+assumption = "A5.44"
+since = 1
+calls = [
+  { method = "show_phase_patch", args = { body_id = "body", half_place = "half_place", half_momentum = "half_momentum", method = "method", step = "step", steps = "steps" } },
+]
+say = "a patch of {body}'s starting states is carried by the map, drawn beside the run"
+example = "body Glider\n  mass 1.0 kg\n  x (0.1 m, 0.0 m)\n\nphase_patch Glider"

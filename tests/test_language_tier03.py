@@ -21,7 +21,8 @@ from tests.test_language_tier00 import _construct, _lines
 
 CONSTRUCTS = tables.CONSTRUCTS
 TIER3 = ("gravity", "switch", "unregister", "heat_bath")
-FIELD_WORDS = {"planet": ("3", "A5.15", "planet"), "uniform_field": ("3", "A5.15", "uniform field")}
+FIELD_WORDS = {"planet": ("3", "A5.15", "planet"), "uniform_field": ("3", "A5.15", "uniform field"),
+               "gravitation": ("5", "A5.1", "gravitation")}
 PHASES = {"gravity": 2, "switch": 5, "unregister": 4, "heat_bath": 2}
 ONCE = {"gravity": True, "switch": False, "unregister": False, "heat_bath": True}
 ASSUMPTIONS = {"gravity": "A2.14", "switch": "A5.15", "unregister": "A5.15", "heat_bath": "A3.13"}
@@ -87,10 +88,10 @@ def test_each_row_has_one_form_whose_holes_name_its_slots(table):
 def test_the_switch_field_is_one_of_the_two_fields_the_scene_makes_at_this_tier(table):
     for word in ("switch", "unregister"):
         slot = table.top[word].slots["field"]
-        assert slot["type"] == "word: planet | uniform_field", word
+        assert slot["type"] == "word: planet | uniform_field | gravitation", word
         assert {w: (v["tier"], v["assumption"], v["engine"]) for w, v in slot["words"].items()} == FIELD_WORDS, word
         names = {" ".join(alternative) for alternative in signatures.word_alternatives(slot["type"])}
-        assert names == {"planet", "uniform_field"}, word
+        assert names == {"planet", "uniform_field", "gravitation"}, word
 
 
 def test_the_switch_state_is_a_switch_and_the_moment_is_optional_with_no_default(table):
@@ -116,7 +117,7 @@ def test_a_phrase_no_form_derives_is_refused_by_the_matcher(table, text):
 
 
 def test_a_switch_of_a_field_no_row_names_is_refused_as_a_phrase_no_form_derives(table):
-    errors = signatures.check(_program("switch gravitation on")[0], table, "example.scene")
+    errors = signatures.check(_program("switch magnetism on")[0], table, "example.scene")
     assert [error.code for error in errors] == ["E220"]
 
 

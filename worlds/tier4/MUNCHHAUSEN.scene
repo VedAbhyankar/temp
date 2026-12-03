@@ -1,0 +1,29 @@
+language 1
+scene "Baron Munchhausen heaves his horse up"
+  description "Falling, the Baron heaves his horse up with 6000 N for 0.2 s: the horse rises, the Baron is hurled down, and their centre of mass falls exactly as the stone beside them."
+  follow Horse
+  view plane
+  strobe 0.1 s
+
+tier 4
+
+axes 2
+step 0.001 s
+planet earth
+
+body Horse
+  x (0.0 m, 3.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 500.0 kg
+body Baron
+  x (0.0 m, 1.55 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 80.0 kg
+body Stone
+  x (2.0 m, 2.8 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 10.0 kg
+
+pair heave between Horse and Baron = (0.0 N, 6000.0 N) to 0.2 s
+
+stop at 0.6 s

@@ -35,7 +35,7 @@ example = "collisions elastic"
 
 [[construct]]
 word = "restitution"
-forms = ["restitution between <first> and <second> <e>", "restitution <e>"]
+forms = ["restitution between <first> and <second> with <e>", "restitution <e>"]
 slots.first = { type = "ref body", required = true }
 slots.second = { type = "ref body", required = true }
 slots.e = { type = "quantity 1", required = true, assumption = "A7.6" }

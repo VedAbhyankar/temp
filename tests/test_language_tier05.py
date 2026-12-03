@@ -22,11 +22,11 @@ from tests.test_language_tier01 import _program
 
 CONSTRUCTS = tables.CONSTRUCTS
 CORPUS = Path(__file__).resolve().parent / "language" / "corpus" / "tier5"
-ROWS = ("gravitation", "spring", "remove_spring", "formulation")
+ROWS = ("gravitation", "spring", "remove_spring", "formulation", "phase_patch")
 TIERS = {"gravitation": ("5", "A5.1"), "spring": ("9", "A9.1"), "remove_spring": ("9", "A9.17"),
-         "formulation": ("5", "A5.12")}
+         "formulation": ("5", "A5.12"), "phase_patch": ("5", "A5.44")}
 METHODS = {"gravitation": "set_gravitation", "spring": "add_spring", "remove_spring": "remove_spring",
-           "formulation": "set_formulation"}
+           "formulation": "set_formulation", "phase_patch": "show_phase_patch"}
 
 
 @pytest.fixture(scope="module")
@@ -40,7 +40,7 @@ def test_the_four_rows_are_in_the_tier05_file_with_their_tier_assumption_and_pha
         assert "tier05.toml" in row.where, word
         assert (row.tier, row.assumption) == TIERS[word], word
         assert row.since == 1 and row.built and row.say and row.example, word
-        assert row.block == (("stiffness", "rest_length") if word == "spring" else ()), word
+        assert row.block == (("stiffness", "rest_length", "cubic") if word == "spring" else ()), word
         assert row.owner is None, word
     assert table.properties[("spring", "stiffness")].tier == "9"
     assert table.properties[("spring", "rest_length")].slots["rest_length"]["required"] is False
