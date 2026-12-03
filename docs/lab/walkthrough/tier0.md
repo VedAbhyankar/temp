@@ -39,7 +39,7 @@ Text in `code` is copied from the sandbox or from a run of the preset's program,
 
 ### Load it
 
-Start the sandbox with `python3 -m viz --preset BALL_DROP`, or press Presets at the left of the top bar and choose Tier 0, Ball dropped from 20 m. The top bar names the scene, `Ball dropped from 20 m`, with the line `Tier 0, scalar kinematics · The spec's first scenario: a ball let go from rest lands 2.02 s later at 19.8 m/s.`, and the status bar says `Loaded Ball dropped from 20 m.`
+Start the sandbox with `python3 -m viz --preset BALL_DROP`, or press Presets at the left of the top bar and choose Tier 0, Ball dropped from 20 m. The top bar names the scene, `Ball dropped from 20 m`, with the line `Tier 0, scalar kinematics · The spec's first scenario: a ball let go 20 m up lands at 2.018 s at 19.8 m/s.`, and the status bar says `Loaded Ball dropped from 20 m.`
 
 ### What is on screen
 
@@ -109,7 +109,7 @@ Presets, Tier 0, Euler's error, step by step, or `python3 -m viz --preset EULER_
 
 ### The Error tab
 
-Open Panels > Graphs and choose its tab Error. It draws the selected body's simulated position less the calculator's at every step, as a line inside the band of the range the step declared, with the calculator as a dashed line at zero; below it, the same for the velocity. The top plot is titled `Car: x simulated less calculated (m), with the range the step declared`, and a line beneath the title gives the value now.
+The program's line `show error_graph, compare_steps` opens the Graphs panel at its tab Error and the Compare panel as the preset loads (Panels > Graphs, tab Error, opens it by hand). The Error tab draws the selected body's simulated position less the calculator's at every step, as a line inside the band of the range the step declared, with the calculator as a dashed line at zero; below it, the same for the velocity. The top plot is titled `Car: x simulated less calculated (m), with the range the step declared`, and a line beneath the title gives the value now.
 
 At t = 0.1 s, one step, by hand, Euler leaves the car at 0 m; the true car is at ½ × 2 × 0.1² = 0.01 m. The Readings: x `|x| ≤ 0.011 m`, calculator `0.01 ± 5.3e-18 m`; the Error tab, `now -0.01 ± 0.01 m; the dashed line at 0 is the calculator`.
 
@@ -394,39 +394,39 @@ At the stop, `Stopped at t = 1.2 s; the clock reads 1.2 ± 4.5e-16 s.`, the thre
 
 ## 16. Historical apparatus: [The Patriot's clock at Dhahran](preset:PATRIOT_CLOCK), [Galileo's folio 107v, in punti](preset:GALILEOS_FOLIO_107V), [A speed in proportion to the distance](preset:SPEED_PROPORTIONAL_TO_DISTANCE), [Leibniz's living force](preset:LEIBNIZ_LIVING_FORCE), [Mars Climate Orbiter: pounds read as newtons](preset:MARS_CLIMATE_ORBITER)
 
-Five presets rebuild an old apparatus. Each has its own explainer, its figures come from the record it names, and the Evidence panel sets the run beside the record's figure.
+Five presets rebuild an old apparatus. Each has its own explainer in the Guide, its figures come from the record it names, and the Evidence panel (Panels > Evidence) sets the run beside the record's figure, with the columns `theory`, `measured`, `prediction`, `measured value ± σ`, `separation`, `least separation` and `verdict (statistical)`.
 
 ### [The Patriot's clock at Dhahran](preset:PATRIOT_CLOCK)
 
-Load it (`python3 -m viz --preset PATRIOT_CLOCK`). A Scud at `1676.4 ± 6.9e-13 m/s` (3750 mph) and a Range gate at the same speed times the clock's held fraction. The clock adds 0.1 s per tick, held in a register of 23 binary places. The step is 360 s, a tenth of an hour, and the run stops at 100 h (360000 s).
+Load it (`python3 -m viz --preset PATRIOT_CLOCK`). The scene is drawn in the frame of the Scud, which stands at `0 m`. The clock adds 0.1 s per tick, held in a register of 23 binary places (`clock register 0.1 s places 23`), and the Range gate, where the radar looks for the Scud, drifts back at the Scud's speed, 3750 mph = 1676.4 m/s, times the fraction of a tick the register drops, 2⁻²⁰: the Readings give its velocity as `-0.00159873962 ± 6.6e-19 m/s`. The step is 360 s, a tenth of an hour, and the run stops at 100 h (360000 s).
 
-At t = 1 h (`at 3600 s`), by hand, the register loses 36000 × 0.1 × 2⁻²⁰ = 0.0034332 s, and the gate trails the Scud by 1676.4 × 0.0034332 = 5.7554 m. The run gives the Scud at `6.03504e6 ± 6.6e-9 m` and the gate at `6.03503e6 ± 8.4e-9 m`. The printed figures carry six digits, so the 5.76 m between them lies below their resolution. The Evidence panel gives the gap directly as `5.75546 m`, and the lag as `0.00343323 s`.
+At t = 1 h, by hand, the register loses 36000 × 0.1 × 2⁻²⁰ = 0.0034332 s, and the gate trails the Scud by 1676.4 × 0.0034332 = 5.7555 m. The Readings give the gate at `-5.75546265 ± 6.3e-15 m`.
 
-At t = 8 h (`at 28800 s`), the run gives both bodies at `4.82803e7 m` to six digits, and the Evidence panel gives the lag as `0.0274658 s` and the gate shift as `46.0437 m`.
+At t = 8 h, the gate reads `-46.0437012 ± 3.1e-13 m`.
 
-At the stop, t = 100 h, the Scud is at `6.03504e8 ± 4.9e-5 m` and the gate at `6.03503e8 ± 4.9e-5 m`, the gate `575.546 m` behind it. By hand, 1676.4 × 0.343323 = 575.55 m.
+At the stop, the gate reads `-575.546265 ± 4.7e-11 m`, and the status bar adds the register: `Stopped at t = 360000 s; the clock reads 360000 s; the register reads 359999.6567 s, 0.3433 ± 5e-11 s behind.` By hand, 1676.4 × 0.343323 = 575.55 m.
 
-The Evidence panel sets the GAO's figures beside these. The lags agree with the printed `0.0034 s`, `0.0275 s` and `0.3433 s`, and the gate shifts with the report's `7`, `55` and `687 m`. Each verdict reads `undecided`, because the report states no uncertainty for its figures, so the agreement has no σ to test against.
+The Evidence panel sets the GAO's table beside these, at 1, 8, 20, 48, 72 and 100 h. The lags agree with the printed figures, each read to its least count: `0.00343322754 ± 5e-13 s` against `0.0034 ± 2.89e-5 s (least count)`, `1.15σ`, `agrees`; at 100 h `0.343322754 ± 5e-11 s` against `0.3433 ± 2.89e-5 s`, `0.788σ`, `agrees`. The gate shifts, `5.75546265`, `46.0437012`, ... `575.546265 m`, stand beside the report's `7`, `55`, `137`, `330`, `494` and `687 m`, each `undecided`: the report gives these with no uncertainty (`σ unknown`); they run about a fifth above the run's.
 
 ### [Galileo's folio 107v, in punti](preset:GALILEOS_FOLIO_107V)
 
-Load it (`python3 -m viz --preset GALILEOS_FOLIO_107V`). A ball rolls from rest on a line and is stepped to 4.4 s. Eight watches each notice one of the folio's eight distances, converted to metres by the preset's scale, at its own moment, and the run goes on to 4.4 s. Their windows are `0.542 ± 0.0011 s`, `1.093 ± 0.0011 s`, `1.654 ± 0.0011 s`, `2.197 ± 0.0011 s`, `2.75 ± 0.0011 s`, `3.308 ± 0.0011 s`, `3.856 ± 0.0011 s` and `4.394 ± 0.0011 s`, and every one is validated. The windows lie about 0.55 s apart, the beats of Drake's reading.
+Load it (`python3 -m viz --preset GALILEOS_FOLIO_107V`). A ball rolls from rest on a line at `0.204893949 ± 2.5e-16 m/s^2` and is stepped to 4.4 s. Eight watches each notice one of the folio's eight distances, converted to metres by the preset's scale (from `x = 0.03008 m` to `x = 1.97776 m`), at its own moment, and the run goes on to 4.4 s. The Events panel gives them noticed at `0.543`, `1.093`, `1.655`, `2.198`, `2.751`, `3.308`, `3.856` and `4.395` s, each in a window two steps wide (the first `0.541 to 0.543 s`, the last `4.393 to 4.395 s`), and every one is validated. The moments lie about 0.55 s apart, the beats of Drake's reading.
 
-At t = 1 s, the run gives the ball at `0.102345 ± 0.00011 m` at `0.204894 ± 1.3e-14 m/s`, against the calculator's `0.102447 m`. The speed is twice the distance over the time, as the calculator's speed of 0.204894 m/s shows.
+At t = 1 s, the Readings give the ball at `0.102344527 ± 0.00011 m` at `0.204893949 ± 1.3e-14 m/s`, against the calculator's `0.102446974 ± 2.1e-16 m`. The speed is twice the distance over the time, as the calculator's speed of 0.204894 m/s shows.
 
-At t = 2 s, the run gives `0.409583 ± 0.00021 m` at `0.409788 ± 6.2e-14 m/s`, against the calculator's `0.409788 m`.
+At t = 2 s, `0.409583004 ± 0.00021 m` at `0.409787898 ± 6.2e-14 m/s`, against the calculator's `0.409787898 ± 8.4e-16 m`.
 
-At t = 4.4 s, the run gives `1.98292 ± 0.00046 m` at `0.901533 ± 2.3e-13 m/s`, against the calculator's `1.98337 ± 4.3e-15 m`. The calculator lies inside the range, at its upper end.
+At t = 4.4 s, `1.98292266 ± 0.00046 m` at `0.901533375 ± 2.3e-13 m/s`, against the calculator's `1.98337342 ± 4.3e-15 m`. The calculator lies inside the range, at its upper end.
 
-The Evidence panel fits the folio's eight distances, 32, 130, 298, 526, 824, 1192, 1620 and 2104 punti, to d = k n²/2 and to a linear law. The square law's fitted power of the time is `2.01414 ± 0.00365`, which the panel reads as `3.88 sigma, in tension`. The linear law's power is 1, which the panel reads as `278.02 sigma, disagrees`. The ± 0.00365 is the scatter of the fit about its curve, since the folio states no uncertainty of its own, so these σ are fit scatter.
+The Evidence panel sets the folio's eight distances, 32, 130, 298, 526, 824, 1192, 1620 and 2104 punti, each read to its least count, `± 0.289`, beside d = k n²/2: n = 1 gives `32.9683083` against `32 ± 0.289`, `3.35σ`, `in tension`; n = 5 gives `824.207706` against `824 ± 0.289`, `0.72σ`, `agrees`; n = 8 gives `2109.97173` against `2104 ± 0.289`, `20.7σ`, `disagrees`. A least count of a third of a punto is tighter than the folio's own scatter. Fitted as d = c nᵇ, the folio's power of the time is `2.01413775 ± 0.00365`, with the σ from the scatter about the fit, since the folio states no uncertainty of its own: the square law's 2 is `3.88σ` from it, `in tension`, and uniform speed's 1 is `278σ` from it, `disagrees`.
 
 ### [A speed in proportion to the distance](preset:SPEED_PROPORTIONAL_TO_DISTANCE)
 
-Load it (`python3 -m viz --preset SPEED_PROPORTIONAL_TO_DISTANCE`). Three bodies on a line, stepped to 3 s: Sagredo's ball from rest, Sagredo's ball nudged to 0.001 m, and Galileo's ball, which has `1 m/s^2` of its own. The rule for Sagredo's balls is that the speed is the distance fallen, so `v = x` per second.
+Load it (`python3 -m viz --preset SPEED_PROPORTIONAL_TO_DISTANCE`). Three bodies on a line, stepped to 3 s: Sagredo's ball from rest, Sagredo's ball nudged to 0.001 m, and Galileo's ball, which has `1 m/s^2` of its own. The rule for Sagredo's balls is that the speed is the distance fallen, so `v = x` per second, and the Readings show the nudged ball's x, v and a as one number, `0.001 ± 2.2e-19` in each unit.
 
 The ball from rest stays at `0 m` at every moment, because the rule gives it no speed to begin with.
 
-At t = 1 s, the nudged ball reads `0.00271692 ± 1.4e-6 m` at `0.00271692 ± 1.4e-6 m/s`, against the calculator's `0.00271828 m`, which is 0.001 e¹. At t = 2 s it reads `0.00738168 ± 7.4e-6 m`, against `0.00738906 m`, which is 0.001 e². At t = 3 s it reads `0.0200555 ± 3.1e-5 m`, against `0.0200855 m`, which is 0.001 e³.
+At t = 1 s, the nudged ball reads `0.00271692393 ± 1.4e-6 m` at `0.00271692393 ± 1.4e-6 m/s`, against the calculator's `0.00271828183 ± 5.6e-16 m`, which is 0.001 e¹. At t = 2 s it reads `0.00738167565 ± 7.4e-6 m`, against `0.0073890561 ± 3.1e-15 m`, which is 0.001 e². At t = 3 s, the stop, it reads `0.0200554512 ± 3.1e-5 m`, against `0.0200855369 ± 7e-15 m`, which is 0.001 e³.
 
 Galileo's ball at the same moments reads `0.4995 ± 0.00051 m` at 1 s, `1.999 ± 0.0011 m` at 2 s and `4.4985 ± 0.0016 m` at 3 s, with speeds of 1, 2 and 3 m/s. Its calculator gives ½ × 1 × 3² = 4.5 m at 3 s.
 
@@ -434,29 +434,29 @@ By hand, a speed proportional to distance doubles the distance in ln 2 / 1 s = 0
 
 ### [Leibniz's living force](preset:LEIBNIZ_LIVING_FORCE)
 
-Load it (`python3 -m viz --preset LEIBNIZ_LIVING_FORCE`). Two bodies in a plane. A, one pound, starts four feet up at `(0, 1.2192 ± 2.3e-16) m`, and B, four pounds, starts one foot up at `(0.5, 0.3048 ± 5.6e-17) m`. One pound is 0.45359237 kg and one foot 0.3048 m, so the masses are 0.45359 kg and 1.81437 kg. The run stops when A reaches `y = 0 m`.
+Load it (`python3 -m viz --preset LEIBNIZ_LIVING_FORCE`). Two bodies in a plane, stepped every 0.1 ms on the Earth. A, one pound, starts four feet up at `(0, 1.2192) m`, and B, four pounds, starts one foot up at `(0.5, 0.3048) m`. One pound is 0.45359237 kg and one foot 0.3048 m, so the masses are 0.45359 kg and 1.81437 kg. The run stops when A reaches `y = 0 m`.
 
-Each body starts with m g h = 0.45359 × 9.820223 × 1.2192 = 5.4308 J for A, and 1.81437 × 9.820223 × 0.3048 = 5.4308 J for B. The run's system mechanical energy at the start is `10.8616 ± 1.3e-7 J`, the sum of the two.
+Each body starts with m g h = 0.45359 × 9.820223 × 1.2192 = 5.4308 J for A, and 1.81437 × 9.820223 × 0.3048 = 5.4308 J for B. The line above the Readings' table gives the pair as one system: `Mechanical energy 10.8615553 ± 1.3e-7 J`, the sum of the two.
 
-At t = 0.2 s, A reads `1.02289 ± 9.9e-5 m` at `-1.96404 ± 3.6e-8 m/s`, against the calculator's `1.0228 m`. B reads `0.108494 ± 9.9e-5 m` at the same speed.
+At t = 0.2 s, A reads `(0, 1.02289381 ± 9.9e-5) m` at `(0, -1.96404396 ± 3.6e-8) m/s`, against the calculator's `(0, 1.02279561 ± 5.6e-9) m`. B falls at the same speed. Its x falls too, by 1.5 × 10⁻⁸ m: B stands 0.5 m from the vertical through the Earth's centre that A falls along, and the pull points at that centre, 0.5/6.371 × 10⁶ of the way sideways, `-7.70696043e-7` m/s² along x.
 
-At t = 0.4 s, A reads `0.433779 ± 0.0002 m` at `-3.92809 ± 7.3e-8 m/s`, and B reads `-0.480621 ± 0.0002 m`, below the floor. The run's B passes `y = 0 m` at `0.2492 ± 0.00011 s`, and A at `0.4984 ± 0.00011 s`. Both events are validated.
+At t = 0.4 s, A reads `(0, 0.433778805 ± 0.0002) m` at `(0, -3.92808816 ± 7.3e-8) m/s`, and B is below the floor, at y `-0.480621421 ± 0.0002` m, since nothing at Tier 0 stops it. B passed `y = 0 m` at `0.2493 ± 5.6e-17 s` (window `0.2491 to 0.2493 s`, calculator `0.249150531 ± 9.3e-9 s`), and A reaches it at `0.4984 ± 1.2e-16 s` (window `0.4983 to 0.4985 s`, calculator `0.498301134 ± 4.3e-8 s`). Both events are validated.
 
-At the stop, A reads `|x| ≤ 0.00049 m` at `-4.8944 ± 9.1e-8 m/s`, and B reads `-0.91464 ± 0.00025 m` at the same speed.
+At the stop, `Stopped when A: one pound from four feet reaches y = 0 m; the clock reads 0.4984 ± 1.2e-16 s.`, A reads y `|x| ≤ 0.00049` m at `-4.89439807 ± 9.1e-8 m/s`, and B y `-0.914639551 ± 0.00025` m at about the same speed.
 
 At the floor, A has the speed √(2 × 9.820223 × 1.2192) = 4.8944 m/s, and B has √(2 × 9.820223 × 0.3048) = 2.4472 m/s. Their quantities of motion, m v, are 0.45359 × 4.8944 = 2.2202 kg m/s for A and 1.81437 × 2.4472 = 4.4404 kg m/s for B, which differ. Their living forces, m v², are both 0.45359 × 4.8944² = 10.8616 J and 1.81437 × 2.4472² = 10.8616 J, which agree.
 
-The run's system momentum at the stop is `(-6.96926e-7, -11.1003 ± 2.1e-7) kg m/s`, against zero at the start. The run marks momentum as changing from `t = 0.0001 s`, because the planet's pull acts from outside the two bodies. By hand, (0.45359 + 1.81437) × 4.8944 = 11.1 kg m/s, the momentum the pull adds to the pair.
+The system line at the stop gives `momentum (-6.969264e-7 ± 1.3e-14, -11.10031 ± 2.1e-7) kg m/s, at the start (0, 0) kg m/s: CHANGED`, already `CHANGED` after the first step, because the planet's pull acts from outside the two bodies; the energy is `kept`. By hand, (0.45359 + 1.81437) × 4.8944 = 11.1 kg m/s, the momentum the pull adds to the pair. The Evidence panel sets 's Gravesande's balls dropped into clay, 1742, beside the two measures: the power of the speed in the effect m vⁿ is `2.00801808 ± 0.0248`, `0.323σ` from living force's 2, `agrees`, and `40.6σ` from the quantity of motion's 1, `disagrees`.
 
 ### [Mars Climate Orbiter: pounds read as newtons](preset:MARS_CLIMATE_ORBITER)
 
-Load it (`python3 -m viz --preset MARS_CLIMATE_ORBITER`). Two readings of one set of impulses. `As flown` takes the file's figures in pound-force seconds, and `As navigated` reads the same figures as newton seconds. The run stops at 10 s.
+Load it (`python3 -m viz --preset MARS_CLIMATE_ORBITER`). Two readings of one set of impulses, in a plane, one above the other. `As flown: the file's figures in lbf s` takes the file's figures in pound-force seconds, and `As navigated: the same figures read as N s` reads the same figures as newton seconds, drawn one metre lower. The run stops at 10 s.
 
-At t = 5 s, the flown body reads `0.0222367 ± 4.5e-6 m` at `0.00889644 ± 9.7e-16 m/s`, against the calculator's `0.0222411 m`. The navigated body reads `0.004999 ± 1.1e-6 m` at `0.002 m/s`, against the calculator's `0.005 m`.
+At t = 5 s, the flown body reads x `0.0222366599 ± 4.5e-6` m at `0.00889644323 ± 9.7e-16` m/s, against the calculator's `0.0222411081` m. The navigated body reads x `0.004999 ± 1.1e-6` m at `0.002` m/s, against the calculator's `0.005` m.
 
-At the stop, t = 10 s, the flown body reads `0.097852 ± 8.9e-6 m` at `0.0177929 m/s`, and the navigated body `0.021998 ± 2.1e-6 m` at `0.004 m/s`. The ratio of the two positions, 0.097852 / 0.021998 = 4.448, is the ratio of the two units. By hand, 1 lbf = 4.4482216 N exactly.
+At the stop, t = 10 s, the flown body reads x `0.0978519791 ± 8.9e-6` m at `0.0177928865` m/s, and the navigated body `0.021998 ± 2.1e-6` m at `0.004` m/s. The ratio of the two positions, 0.0978520 / 0.021998 = 4.448, is the ratio of the two units. By hand, 1 lbf = 4.4482216 N exactly.
 
-The Evidence panel sets the factor `4.44822` beside the report's `4.45`, and reads the verdict as `undecided`, because the report states no uncertainty for its factor.
+The Evidence panel sets the factor `4.44822162 ± 1.8e-15` beside the report's `4.45`, read to its least count as `4.45 ± 0.00289`: `0.616σ`, `agrees`.
 
 ## 17. Alternate universes, bent on a line: [Cruising on a lattice](preset:CRUISING_ON_A_LATTICE), [Zeno's race on a lattice](preset:ZENO_ON_A_LATTICE), [Time run backwards](preset:TIME_RUN_BACKWARDS), [A clock that rounds](preset:CLOCK_THAT_ROUNDS), [A clock without a least count](preset:CLOCK_WITHOUT_A_LEAST_COUNT), [Ranges that miss the truth](preset:RANGES_THAT_MISS)
 
