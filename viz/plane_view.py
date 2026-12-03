@@ -384,19 +384,19 @@ class PlaneView(PlaneAxes, SpaceView):
         """The axes' names, and the selected body's position, velocity and speed;
         for a body with a mass, its mass, the net force on it and the
         acceleration it gives."""
-        title = None if self.has_ground else "x and y (m), one scale on both axes"
+        title = None if self.has_ground else "x and y, one scale on both axes"
         prime = ""
         if self.drawn_in is not None:  # A2.20, A6.13: the frame the scene is drawn from
             prime = "'"
             turning = ", turning with it" if self.drawn_in["turning"] else ""
             counted = "counted" if self.drawn_in["counted"] else "not counted"
             title = (
-                f"from the frame riding {self.drawn_in['rider']}{turning}: x' and y' (m), one "
+                f"from the frame riding {self.drawn_in['rider']}{turning}: x' and y', one "
                 f"scale on both axes; its forces {counted}, dotted"
             )
         if self.projected is not None:  # A1.14: the plane of four axes, a projection of it
             title = (
-                "A projection on the x-y plane of a space of four axes: x and y (m), one scale "
+                "A projection on the x-y plane of a space of four axes: x and y, one scale "
                 "on both axes; z and w are not drawn"
             )
         top = 4

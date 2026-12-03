@@ -166,7 +166,7 @@ class PlaneAxes:
         painter.setPen(QColor(theme.INK))
         if projection.stretch == 1.0:
             painter.drawText(QRectF(3, 3, self._left + 10, 15),
-                             Qt.AlignmentFlag.AlignLeft, f"y {unit}")  # fmt: skip
+                             Qt.AlignmentFlag.AlignLeft, f"y ({y_prefix}m)")  # fmt: skip
         else:  # the y axis has its own unit and is drawn taller than the x axis: say so
             painter.drawText(QRectF(3, 3, 330, 15), Qt.AlignmentFlag.AlignLeft,
                              f"y ({y_prefix}m), drawn {projection.stretch:g} times taller than x")  # fmt: skip
