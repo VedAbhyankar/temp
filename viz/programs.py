@@ -14,7 +14,7 @@ from PySide6.QtWidgets import QFileDialog
 from simulation.language import errors
 from simulation.language import run as language_run
 from simulation.language import toolchain
-from simulation import presets
+from simulation import presets, readings
 from simulation.language.scene_program import scene_program
 from simulation.presets.preset import Preset
 from viz.program_section import explainer_with_program
@@ -107,8 +107,17 @@ class Programs:
         """Show a program's Scene with its preset: the body the readings follow, the guide, the view."""
         self._show_scene(scene, preset)
         bodies = [body for body in self.scene.objects() if not body.static]
-        self.selected = bodies[0].id if bodies else None
-        self.strobe = None
+        focus = [body.id for body in bodies if body.name == preset.focus]
+        self.selected = focus[0] if focus else (bodies[0].id if bodies else None)
+        # the header's annotations, applied as load_preset applies a preset's: strobe, a line's orientation, shows
+        self.strobe = None if preset.strobe is None else readings.figure(preset.strobe)["value"]
+        if preset.view in ("vertical", "horizontal"):
+            self.track.set_vertical(preset.view == "vertical")
+            self.vertical_action.setChecked(preset.view == "vertical")
+        self.stack_mode = bool(preset.stacked)
+        self.stack.reset()
+        if preset.shows:
+            self.apply_shows(preset.shows)
         self.explainer.show_preset(preset)
         self._raise_panel("Guide")
         self.show_gallery(False)
