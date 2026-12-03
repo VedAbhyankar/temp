@@ -4,7 +4,6 @@ scene "A car speeding up through a bend"
   follow "Car"
   view plane
   show velocity, acceleration
-  strobe 1 s
   no_evidence "an idealized motion on a given curve with the scenario's own numbers: no measured motion is modelled"
 axes 2
 tier 1
