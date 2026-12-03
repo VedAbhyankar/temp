@@ -30,7 +30,7 @@
 <section id="why">
   <h2><span class="sec">§1</span>Why the engine sums its own sines</h2>
   <p>Python's <code>math.sin</code> calls the platform's C library, and the C standard leaves the accuracy of its mathematical functions to the implementation, which "may state that the accuracy is unknown". A sine that is off by an unknown amount cannot sit in a range that promises to hold the exact value <a class="aid" href="correctness.html#assumption-A0.8">A0.8</a>. So Tier 1 works out sin and cos itself, in the engine's own interval arithmetic, every rounding counted <a class="aid" href="correctness.html#assumption-A1.8">A1.8</a>.</p>
-  <p>An angle is a plain number, in radians; degrees are converted by π/180 <a class="aid" href="correctness.html#assumption-A1.9">A1.9</a>. π itself is <code>math.pi</code>, the binary64 number nearest π, given half an ulp of range, which holds π:</p>
+  <p>An angle is a plain number, in radians; degrees are converted by π/180 <a class="aid" href="correctness.html#assumption-A1.9">A1.9</a>. π itself is <code>math.pi</code>, the binary64 number nearest π, given half an ulp of range, which holds π. The range's ends are floats rounded outward, so they lie at the floats either side of <code>math.pi</code>, and the radius prints as one ulp, 4.4 × 10⁻¹⁶:</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
 >>> from mathematics.quantity import *
 >>> from mathematics.angles import sin, cos, degrees, PI
@@ -40,7 +40,7 @@
 >>> sin(thirty)
 >>> agrees(sin(thirty), Quantity(0.5))
 {{/session}}</code></pre></div></div>
-  <p class="note">A plain number prints its dimension as <code>1</code>. The nominal sine of 30° is 0.49999999999999994, one binary64 step below ½; its range, ± 2.1 × 10⁻¹⁶, reaches ½ and holds it.</p>
+  <p class="note">A plain number prints its dimension as <code>1</code>. The nominal sine of 30° is 0.49999999999999994, one binary64 step below ½; its range, ± 6.1 × 10⁻¹⁶, reaches ½ and holds it.</p>
 </section>
 
 <section id="series">
@@ -50,9 +50,9 @@
   <p class="formula">cos <var>x</var> = 1 − <var>x</var>²/2! + <var>x</var>⁴/4! − <var>x</var>⁶/6! + …</p>
   <p>No power and no factorial needs computing. The term in <var>x</var><sup><var>n</var>+2</sup> is the term in <var>x</var><sup><var>n</var></sup> times one small factor, with the sign turned over:</p>
   <p class="formula"><var>x</var><sup><var>n</var>+2</sup>/(<var>n</var> + 2)! = <var>x</var><sup><var>n</var></sup>/<var>n</var>! × <var>x</var>² / ((<var>n</var> + 1)(<var>n</var> + 2))</p>
-  <p>So each new term costs two products and a division, each one a <code>Quantity</code> operation whose rounding is counted:</p>
+  <p>So each new term costs two products and a division. <code>_series</code> takes the sum and the first term left out from <code>_summed</code>, and widens the sum by them:</p>
   {{code:mathematics/angles.py:_series}}
-  <p>The loop starts from <code>Quantity(angle.value)</code>, the angle's nominal value with no range: the series is summed at one exact number, and the angle's own range is added at the end (§4). The loop ends when the next term is below 10⁻²⁰; that term is left out, and its size widens the sum (§3).</p>
+  <p><code>_summed</code> runs the loop <code>term = -term * X * X / float((power + 1) * (power + 2)); total = total + term</code> over <code>X = Quantity(angle.value)</code>, the angle's nominal value with no range. It writes each <code>Quantity</code> operation out on the two ends of its range, with the same outward rounding, so every end it keeps is the one the <code>Quantity</code> arithmetic gives, bit for bit, and every rounding is counted. The series is summed at one exact number, and the angle's own range is added at the end (§4). The loop ends when the next term is below 10⁻²⁰; that term is left out, and its size widens the sum (§3).</p>
 </section>
 
 <section id="remainder">
@@ -70,21 +70,21 @@
   <h2><span class="sec">§4</span>The angle's own range</h2>
   <p>An angle may carry a range, [<var>a</var> − <var>r</var>, <var>a</var> + <var>r</var>]: 30° carries π's. The sine must hold the sine of every angle in it. The mean value theorem gives that bound in one line: for any two angles <var>a</var> and <var>b</var> there is a ξ between them with</p>
   <p class="formula">sin <var>b</var> − sin <var>a</var> = cos ξ · (<var>b</var> − <var>a</var>),&emsp;&emsp;so&emsp;&emsp;|sin <var>b</var> − sin <var>a</var>| ≤ |<var>b</var> − <var>a</var>| ≤ <var>r</var></p>
-  <p>and the same for the cosine. A sine never changes faster than its angle, so widening the sum by the angle's radius, <code>Quantity(angle.radius)</code> in the last line of <code>_series</code>, is enough.</p>
+  <p>and the same for the cosine. A cosine never changes faster than its angle, so widening the sum by the angle's radius, <code>Quantity(angle.radius)</code> in <code>_series</code>, is enough. The sine does better. On an interval that holds no peak or trough of the sine, the sine is monotone, so its exact range runs between the sines of the interval's two ends; <code>sin</code> encloses each end's sine by the series, takes ±1 where a peak or trough may lie inside, and keeps the intersection with the radius rule.</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
 >>> sin(Quantity(0.5, DIMENSIONLESS, 0.01))
 >>> s, c = sin(Quantity(1.0)), cos(Quantity(1.0))
 >>> s * s + c * c
 >>> agrees(s * s + c * c, Quantity(1.0))
 {{/session}}</code></pre></div></div>
-  <p class="note">An angle of 0.5 ± 0.01 rad gives a sine of 0.479426 ± 0.01: the angle's radius, passed on whole. The sine and cosine of 1 rad, each with its range, give sin² + cos² a range that holds 1.</p>
+  <p class="note">An angle of 0.5 ± 0.01 rad gives a sine of 0.479426 ± 0.0088, the span from sin 0.49 to sin 0.51: about cos 0.5 × 0.01 = 0.0088, narrower than the angle's radius passed on whole. The sine and cosine of 1 rad, each with its range, give sin² + cos² a range that holds 1.</p>
 </section>
 
 <section id="large">
   <h2><span class="sec">§5</span>Large angles cost digits</h2>
   <p>Each partial sum rounds to about 2⁻⁵³ of its own size, so the rounding of the whole sum is set by its largest term. By Stirling's formula the largest term, near <var>n</var> ≈ <var>x</var>, is about <var>e</var><sup><var>x</var></sup>/√(2π<var>x</var>): under 1 at 0.5 rad, 416 at 8 rad. The radius grows with it:</p>
   <div class="chart" style="max-width: 40rem">{{svg:sine_radius}}</div>
-  <p class="note" style="margin-bottom: 1.2rem">The radius of the engine's sin <var>x</var> and cos <var>x</var>, from 0 to 8 rad, on a log scale. Near zero it is about one rounding of the result; at 8 rad it is 4.5 × 10⁻¹³, some two thousand times as wide.</p>
+  <p class="note" style="margin-bottom: 1.2rem">The radius of the engine's sin <var>x</var> and cos <var>x</var>, from 0 to 8 rad, on a log scale. Near zero it is about one rounding of the result; at 8 rad it is 8.3 × 10⁻¹³ for the sine and 6.6 × 10⁻¹³ for the cosine, some seven thousand and six thousand roundings of a result near 1 (half an ulp, 1.1 × 10⁻¹⁶).</p>
   <p>The series could be summed at any angle, but past 8 rad the rounding outgrows any use, so larger angles are refused <a class="aid" href="correctness.html#assumption-A1.9">A1.9</a>:</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
 >>> sin(Quantity(0.5))

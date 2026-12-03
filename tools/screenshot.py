@@ -4,9 +4,10 @@
                                                                      (stop: run to the preset's stop)
     python tools/screenshot.py guide NAME [OUT.png]            a guide page (docs/lab/guide/NAME.html)
     python tools/screenshot.py book NAME [OUT.png]             a page of the book (docs/book/NAME.html)
+    python tools/screenshot.py lab NAME [OUT.png]              a tier's lab page (docs/lab/NAME.html)
 
 Qt draws the sandbox offscreen (QT_QPA_PLATFORM=offscreen is set here). Headless Chrome
-draws a guide page or a page of the book in the light theme, 1300 px wide; the browser is
+draws a guide page or a page of the book in the light theme (Blink's preferredColorScheme), 1300 px wide and whole; the browser is
 CHROME if set, else Google Chrome's usual place on a Mac. The picture is cut into pieces
 1100 px tall (OUT-0.png, OUT-1.png, ...), small enough to read one by one. Pictures go to
 the folder SCRATCH names, or to /tmp.
@@ -60,7 +61,7 @@ def sandbox(key, steps=0, out=None):
     window.close()
 
 
-PAGES = {"guide": ROOT / "docs" / "lab" / "guide", "book": ROOT / "docs" / "book"}
+PAGES = {"guide": ROOT / "docs" / "lab" / "guide", "book": ROOT / "docs" / "book", "lab": ROOT / "docs" / "lab"}
 
 
 def guide(name, out=None, folder="guide"):
@@ -75,18 +76,29 @@ def guide(name, out=None, folder="guide"):
     out = Path(out) if out else SCRATCH / f"{folder}_{page.stem}.png"
     out.unlink(missing_ok=True)
     run = subprocess.run(
-        [CHROME, "--headless=new", "--disable-gpu", "--no-sandbox", "--force-prefers-color-scheme=light",
-         f"--window-size=1300,{24000 if folder == 'book' else 12000}", "--virtual-time-budget=5000",
+        [CHROME, "--headless=new", "--disable-gpu", "--no-sandbox", "--blink-settings=preferredColorScheme=1",
+         "--window-size=1300,40000", "--virtual-time-budget=5000",
          f"--screenshot={out}", page.as_uri()],
         check=False, capture_output=True, text=True,
     )  # fmt: skip
     if not out.exists():
         raise SystemExit(f"screenshot.py {folder}: Chrome wrote no picture of {page.name}: {run.stderr[-400:]}")
     image = QImage(str(out))
-    for i, top in enumerate(range(0, image.height(), 1100)):
+    for i, top in enumerate(range(0, _content_height(image), 1100)):
         piece = out.with_name(f"{out.stem}-{i}.png")
         image.copy(0, top, image.width(), 1100).save(str(piece))
         print(piece)
+
+
+def _content_height(image):
+    """The height down to the page's last drawn row: the window is taller than any page, and the blank below the
+    page's end, all of the bottom row's colour, is left out of the pieces."""
+    blank = image.pixel(0, image.height() - 1)
+    columns = range(0, image.width(), 50)
+    for row in range(image.height() - 1, 0, -10):
+        if any(image.pixel(x, row) != blank for x in columns):
+            return min(image.height(), row + 40)
+    return image.height()
 
 
 if __name__ == "__main__":
@@ -95,7 +107,7 @@ if __name__ == "__main__":
         sandbox(*rest)
     elif kind == "guide":
         guide(*rest)
-    elif kind == "book":
-        guide(*rest[:2], folder="book")
+    elif kind in ("book", "lab"):
+        guide(*rest[:2], folder=kind)
     else:
         print(__doc__)
