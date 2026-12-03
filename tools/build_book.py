@@ -67,6 +67,9 @@ import book_apparatus  # noqa: E402
 import book_markdown  # noqa: E402
 import book_math  # noqa: E402
 import build_guide  # noqa: E402
+import book_checks  # noqa: E402
+
+book_checks.install()  # the language's check of each preset's program, read from .cache/book/checks/
 
 BOOK = ROOT / "docs" / "book"
 SRC = BOOK / "src"
@@ -1329,15 +1332,14 @@ def document_from_state(state, rows, apparatus):
 
 
 CACHE = ROOT / ".cache" / "book"
-FINGERPRINTED = (
-    "mathematics", "physics", "simulation", "tools", "docs/book/src", "docs/book/applets", "docs/book/schemas"
-)  # fmt: skip
+FINGERPRINTED = ("mathematics", "physics", "simulation", "tools", "docs/book/applets", "docs/book/schemas")  # fmt: skip
 
 
-def fingerprint():
-    """A digest of every input a document's rendering can read: the Python, the three packages,
-    the tools (the figures, the Markdown, this file), the sources, the applets and the apparatus
-    (docs/book/*.json less numbers.json, which this writes)."""
+def _common():
+    """A digest of every input all documents share: the Python, the three packages, the tools (the
+    figures, the Markdown, this file), the applets and the apparatus (docs/book/*.json less
+    numbers.json, which this writes), and the names of the sources (a link to a document is
+    made only if its source exists)."""
     import hashlib
 
     digest = hashlib.sha256(sys.version.encode())
@@ -1347,7 +1349,20 @@ def fingerprint():
     for path in sorted(paths):
         digest.update(path.relative_to(ROOT).as_posix().encode())
         digest.update(hashlib.sha256(path.read_bytes()).digest())
-    return digest.hexdigest()[:20]
+    digest.update("\0".join(sorted(path.name for path in SRC.glob("*.md"))).encode())
+    return digest.hexdigest()
+
+
+def fingerprint(entry=None, common=None):
+    """The digest of what rendering a document can read: the inputs all documents share
+    (_common) and the document's own source, so that a change to one source leaves the other
+    documents' cache whole. Without `entry`, the shared inputs alone."""
+    import hashlib
+
+    common = common or _common()
+    if entry is None:
+        return common[:20]
+    return hashlib.sha256((common + hashlib.sha256(entry.source.read_bytes()).hexdigest()).encode()).hexdigest()[:20]
 
 
 def _rendered(plan, rows, apparatus, jobs, cache=False, budget=None):
@@ -1360,10 +1375,11 @@ def _rendered(plan, rows, apparatus, jobs, cache=False, budget=None):
     import pickle
 
     entries = plan.written()
-    done, stamp = {}, fingerprint() if cache else ""
+    done, common = {}, _common() if cache else ""
+    stamps = {entry.key: fingerprint(entry, common) for entry in entries} if cache else {}
 
     def saved(entry):
-        return CACHE / f"{stamp}-{entry.key}.pickle"
+        return CACHE / f"{stamps[entry.key]}-{entry.key}.pickle"
 
     def keep(key, state, made):
         done[key] = (document_from_state(state, rows, apparatus), made)
@@ -1372,8 +1388,9 @@ def _rendered(plan, rows, apparatus, jobs, cache=False, budget=None):
             saved(next(e for e in entries if e.key == key)).write_bytes(pickle.dumps((state, made)))
 
     if cache:
+        current = {saved(entry) for entry in entries}
         for old in CACHE.glob("*.pickle"):  # documents rendered from other inputs are of no more use
-            if not old.name.startswith(f"{stamp}-"):
+            if old not in current:
                 old.unlink()
         for entry in entries:
             if saved(entry).exists():

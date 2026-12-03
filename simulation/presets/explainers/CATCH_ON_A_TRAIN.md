@@ -8,7 +8,7 @@ On the platform the ball moves at (4, 4.91) m/s under (0, −9.82) m/s²: back a
 
 ### In the scene
 
-On the platform, a Thrower at the origin, a Catcher at 4 m and a Ball thrown at (4, 4.91) m/s. On the train the same three, all carried at 30 m/s along x. Each ball falls with (0, −9.82) m/s². Watches mark when each ball is level with its catcher; the run stops when the train ball reaches its catcher. The step is 1 ms.
+On the platform, a Thrower at the origin, a Catcher at 4 m and a Ball thrown at (4, 4.91) m/s. On the train the same three, all carried at 30 m/s along x. Each ball falls with the Earth's surface pull, 9.82 m/s². The plane draws y five times taller than x, so the 1.23 m lob shows beside the 34 m of track. Watches mark when each ball is level with its catcher; the run stops when the train ball reaches its catcher. The step is 1 ms.
 
 ### Look
 

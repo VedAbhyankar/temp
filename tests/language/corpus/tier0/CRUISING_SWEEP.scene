@@ -1,6 +1,6 @@
 language 1
 scene "Cruising at five speeds"
-  description "Five carts at 2, 5, 10, 20 and 40 m/s from the origin: each reaches 100 m at 100 / v, so doubling the speed halves the time."
+  description "Five carts at 2, 5, 10, 20 and 40 m/s from the origin, each resting where it reaches 100 m: they arrive at 100 / v, so doubling the speed halves the time."
   follow "Cart 2 m/s"
   view horizontal
   no_evidence "a method case: it shows what the step, the ranges or the arithmetic do, and no measured motion is modelled"
@@ -13,30 +13,35 @@ body "Cart 2 m/s"
   v 2.0 m/s
   a 0.0 m/s^2
 
-watch w1: "Cart 2 m/s".x reaches 100.0 m
 body "Cart 5 m/s"
   x 0.0 m
   v 5.0 m/s
   a 0.0 m/s^2
 
-watch w2: "Cart 5 m/s".x reaches 100.0 m
 body "Cart 10 m/s"
   x 0.0 m
   v 10.0 m/s
   a 0.0 m/s^2
 
-watch w3: "Cart 10 m/s".x reaches 100.0 m
 body "Cart 20 m/s"
   x 0.0 m
   v 20.0 m/s
   a 0.0 m/s^2
 
-watch w4: "Cart 20 m/s".x reaches 100.0 m
 body "Cart 40 m/s"
   x 0.0 m
   v 40.0 m/s
   a 0.0 m/s^2
 
+watch w1: "Cart 2 m/s".x reaches 100.0 m
+watch w2: "Cart 5 m/s".x reaches 100.0 m
+watch w3: "Cart 10 m/s".x reaches 100.0 m
+watch w4: "Cart 20 m/s".x reaches 100.0 m
 watch w5: "Cart 40 m/s".x reaches 100.0 m
-stop when w1
 
+rest "Cart 5 m/s" from w2
+rest "Cart 10 m/s" from w3
+rest "Cart 20 m/s" from w4
+rest "Cart 40 m/s" from w5
+
+stop when w1
