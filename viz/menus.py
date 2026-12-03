@@ -369,6 +369,11 @@ class Menus:
             action.setChecked(name in chosen)
         if "time graphs" in chosen and self.scene.axes == 1:  # a line has no graph beside it: the drawer's x-t
             self.panels.open("Graphs")
+        if "error graph" in chosen:  # the Graphs page's Error view: simulated less calculated, with its range
+            self.panels.open("Graphs")
+            self.graph_tabs.setCurrentWidget(self.error_graph)
+        if "compare steps" in chosen:  # the drawer's Compare: the run again at other step sizes
+            self.panels.open("Compare")
 
     def set_force_shown(self, name, shown):
         """Show a force by name ("net force" for the net force), or hide it, in every view that
