@@ -185,7 +185,8 @@ class BodyDrawing:
             (-wide / 2, gap), (edge, -edge - high), (edge, edge), (-edge - wide, -edge - high),
             (-edge - wide, edge),
         )  # fmt: skip
-        field = QRectF(2.0, 2.0, self._drawn_width() - 4.0, self.height() - 24.0)
+        left = max(2.0, getattr(self, "_left", 0.0) + 2.0)  # the plane keeps clear of its band of numbers
+        field = QRectF(left, 2.0, self._drawn_width() - left - 2.0, self.height() - 24.0)
         place = None
         for dx, dy in spots:
             tried = QRectF(point.x() + dx, point.y() + dy, wide, high)
@@ -199,8 +200,16 @@ class BodyDrawing:
             if left + wide > self._drawn_width() - 4:
                 left = point.x() - gap - wide
             place = QRectF(left, point.y() - high / 2, wide, high)
+            start = QRectF(place)
             while any(place.intersects(taken) for taken in self._names):
                 place.translate(0.0, high)
+                if place.bottom() > field.bottom():  # past the foot of the view: go up instead
+                    place = QRectF(start)
+                    while place.top() > field.top() and any(
+                        place.intersects(taken) for taken in self._names
+                    ):
+                        place.translate(0.0, -high)
+                    break
         self._names.append(place)
         chip(painter, place, text, ink)
 
