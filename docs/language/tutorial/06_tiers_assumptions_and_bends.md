@@ -163,7 +163,7 @@ stop when w1
 ```
 
 `model error "LABEL" VALUE by BASIS from "SOURCE"` states the term. Here the omitted term is 2 g h / R = 2 × 9.82022 m/s² ×
-20 m / 6.357 × 10⁶ m = 6.17 × 10⁻⁵ m/s², and the line gives it with its own range. The run's answer for the drop is
+20 m / 6.371 × 10⁶ m = 6.17 × 10⁻⁵ m/s², and the line gives it with its own range. The run's answer for the drop is
 the one of chapter 1, and the line is part of the record that `explain` reads back.
 
 <!-- run: explain 06_drop_with_model_error.scene ::first 11 -->
@@ -323,13 +323,20 @@ tests/language/tutorial/06_error_bend_value.scene: 1 errors.
 
 `explain CODE` prints a code's page, with a refused program beside the message it gets.
 
-<!-- run: explain E503 ::first 4 -->
+<!-- run: explain E503 -->
 ```console
 $ python tools/world.py explain E503
 E503, tiers, rule S33.
   message: A is no assumption a scene may bend
   help: the bendable ids, `world.py bends`
 Refused, E503_unknown_bend.scene:
+  language 1
+  scene "Example"
+  bend A99.1 on
+It prints:
+  E503_unknown_bend.scene:3:6-10: error E503: A99.1 is no assumption a scene may bend.
+    help: the bendable assumptions are A0.2, A0.8, A0.17, A0.44, A1.3, A1.5, ...; python tools/world.py bends lists
+    each with its statement and its value.
 ```
 
 ## Exercises

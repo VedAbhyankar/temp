@@ -97,7 +97,7 @@ $ python tools/world.py run tests/language/tutorial/04_watch_extreme.scene
   when_peak = 1.4969109635896405 s (1.4969109545766377 to 1.4969109726026432), proven.
 ```
 
-The window is about a hundred-thousandth as wide as the step. The run locates an extreme by the quadratic of the step
+The window, 1.8 × 10⁻⁸ s wide, is about a fifty-thousandth of the step. The run locates an extreme by the quadratic of the step
 it lies in, where a crossing of 0.0 m/s is known to the step. The two agree: 1.4969 s.
 
 ## A meeting of two bodies
@@ -283,6 +283,11 @@ $ python tools/world.py run tests/language/tutorial/04_backward_moment.scene
 04_backward_moment.scene: run to stop at -1.5 s.
   height = 0.014730335027489555 m (0.007365100992533666 to 0.022095569062445443), proven.
 ```
+
+The ball starts at the state the throw of 14.7 m/s reaches at 1.5 s, near its top, and runs back 1.5 s. The closed
+form from that start gives 11.0096 m − 0.0303 m/s × (−1.5 s) − ½ × 9.82022 m/s² × (1.5 s)² = 0.0074 m, the lower end of
+the range. The midpoint lies higher by Euler's lag over 1.5 s of steps, ½ g t dt = 0.0074 m; chapter 6 runs the same
+round trip as a bend.
 
 ## A vector reading
 
@@ -578,4 +583,4 @@ $ python tools/world.py run tests/language/tutorial/04_exercise_2_answer.scene
   coming_down = 1.951 s (1.9479999999999996 to 1.9540000000000006), proven.
 ```
 
-By hand, 14.7 t − ½ × 9.82022 t² = 10 gives t = 1.044 s and 1.951 s.
+By hand, 14.7 t − ½ × 9.82022 t² = 10 gives t = 1.045 s and 1.949 s, each inside its window.
