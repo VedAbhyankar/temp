@@ -156,6 +156,7 @@ def sweep_one(app, window, key, frames, immediate, zoomed=False):
     row["median_ms"] = statistics.median(frame_ms) if frame_ms else 0.0
     row["p95_ms"] = sorted(frame_ms)[int(0.95 * (len(frame_ms) - 1))] if frame_ms else 0.0
     row["max_ms"] = max(frame_ms, default=0.0)
+    row["frame_ms"] = [round(ms, 1) for ms in frame_ms]  # each frame, in order: where a stall falls (the JSON only)
     # a stall is a frame the eye catches: over 33 ms and twice the median (a scene that costs 25 ms a frame
     # throughout plays evenly at 40 frames a second; one frame of 60 ms among 10 ms ones is a hitch)
     row["stalls"] = sum(1 for ms in frame_ms if ms > 33.0 and ms > 2.0 * row["median_ms"])
@@ -231,13 +232,18 @@ def table(rows, frames, immediate):
     for row in rows:
         for word in row["faults"]:
             kinds.setdefault(word, []).append(row["key"])
-    lines += ["", "## What the faults left are", "",
-              "- hitches and lags on a preset drawn from the live scene: a scene of prescribed paths (the "
-              "handedness sweeps, the Huygens theorems, the stone from the mast) has no recorded run to show, "
-              "and reading it costs the simulation 30 to 400 ms a refresh (the curve's series), which no drawing "
-              "can hide.",
+    lines += ["", "## What the faults left are", ""]
+    if kinds:
+        lines += [f"- {word}: {', '.join(keys)}" for word, keys in sorted(kinds.items())]
+    else:
+        lines += ["- none: every preset played, stayed in view and kept its frames in budget."]
+    lines += ["- a scene of prescribed paths plays from a recording when the engine cannot keep pace: the "
+              "recording holds the simulation's reading of each path and of the handedness at up to 240 moments "
+              "of the run (`readings.prescribed_samples`), and a frame shows the sample at or before the playhead. "
+              "A scene with no body (the handedness sweeps, the wheel) has nothing to record and plays live, which "
+              "the cheaper readings now keep in budget.",
               "- the sweep is one machine's reading: a frame is its thread's CPU time, but a machine under other "
-              "work (load average 30 to 60 during parts of this run) still inflates a frame through its caches."]
+              "work still inflates a frame through its caches."]
     lines += ["", "## Where play drew from", "",
               f"- the live scene: {sum(1 for r in rows if not r.get('recorded'))}",
               f"- the recorded run: {sum(1 for r in rows if r.get('recorded'))}"]

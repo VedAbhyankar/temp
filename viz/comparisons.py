@@ -9,6 +9,7 @@ import logging
 import re
 import sys
 import threading
+import time
 
 from PySide6.QtCore import QObject, QTimer, Signal
 
@@ -21,6 +22,20 @@ logger = logging.getLogger(__name__)
 REFUSED = (ValueError, TypeError, ArithmeticError, KeyError)
 PREVIEW_DELAY_MS = 600  # the pause after a load before its preview run starts
 GIL_SWITCH_S = 0.0005  # how soon the window's thread takes the interpreter back from a preview's
+
+
+def _read_cost(scene):
+    """What reading the scene once costs, s (readings.snapshot, taken as the sandbox's refresh takes it): the
+    window plays from the recorded run at once, with no live frames first, where this alone is most of a frame.
+    The scene is read twice, the second time past the state's kept reading (`uncached`) and the caches the first
+    filled, and the second cost is the one given. 0 where the scene cannot be read."""
+    try:
+        readings.snapshot(scene)
+        began = time.perf_counter()
+        readings._whole_snapshot.uncached(scene)  # the reading without the state's kept copy
+    except Exception:  # noqa: BLE001 - a cost that cannot be measured is no reason to refuse the preview
+        return 0.0
+    return time.perf_counter() - began
 
 
 class _PreviewDone(QObject):
@@ -139,7 +154,7 @@ class Comparisons:
                 )
             if run["scene"].prescribed_paths():  # recorded play shows the paths as the simulation read them (viz.recorded_play)
                 run = {**run, "samples": readings.prescribed_samples(run["scene"])}
-            return run
+            return {**run, "read_s": _read_cost(run["scene"])}
 
         if not self.preview_in_background:
             try:
@@ -204,7 +219,7 @@ class Comparisons:
         """The horizon and each body's extents from a preview run, and the run itself, kept to be played."""
         copy = run["scene"]
         self.preview_record = Recording(
-            copy, getattr(self, "_edits", 0) if edits is None else edits, run.get("samples")
+            copy, getattr(self, "_edits", 0) if edits is None else edits, run.get("samples"), run.get("read_s", 0.0)
         )
         if quiet:
             return

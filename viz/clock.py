@@ -38,6 +38,7 @@ RUN_STEP_LIMIT = 2_000_000
 RUN_TIME_LIMIT = 1000.0  # s past the present moment: Run to stop gives up there
 RUN_STEPS_OF_TIME = 100_000  # or this many of the scene's steps, where that is longer
 RECORDED_SHARE = 0.55  # the share of the time the stepping may take before Play shows the recorded run instead
+RECORDED_READ = 0.010  # s: a scene that takes this long to read once is played from the recorded run from the first frame
 RECORDED_REFRESH = 0.025  # s: a refresh (the scene read and drawn) dearer than this is shown from the recorded run too
 MOST_ELAPSED = 0.1  # s: a frame after a stall moves the playhead by no more than this
 CATCH_UP_SLICE = 0.012  # s: the stepping one slice of the live scene's catching up does before the window is served
@@ -262,11 +263,17 @@ class Clock:
         return record.follows(self.scene, self._edits) and self._recordable_view()
 
     def _wants_recorded(self):
-        """Whether Play should show the recorded run now: the engine's step costs more than the speed leaves it."""
-        if self.preview_record is None or self.speed is None or not self._step_cost:
+        """Whether Play should show the recorded run now: the engine's step costs more than the speed leaves it, a
+        refresh takes over two frames, or one reading of the scene (as measured with the recording) is most of one."""
+        record = self.preview_record
+        if record is None or self.speed is None:
             return False
         dt = abs(readings.figure(self.scene.step_size)["value"])
         if dt <= 0.0:
+            return False
+        if record.read_s > RECORDED_READ:  # known before a single live frame
+            return self._recorded_ok()
+        if not self._step_cost:
             return False
         rate = self.speed / dt if dt * SLOWEST_STEPS <= self.speed else 1.0 / FRAME_S  # steps a second asked
         slow_to_read = self._refresh_s > RECORDED_REFRESH  # reading and drawing the scene takes over two frames

@@ -43,11 +43,12 @@ def _figure(old, values, radii):
 class Recording:
     """A finished run of the scene, `scene`, indexed by time; `edits` is the window's edit count when it began."""
 
-    def __init__(self, scene, edits, samples=None):
+    def __init__(self, scene, edits, samples=None, read_s=0.0):
         """`samples`: what the simulation read of the run's prescribed paths and handedness at moments of the run
-        (readings.prescribed_samples), None where the scene has no prescribed path."""
+        (readings.prescribed_samples), None where the scene has no prescribed path. `read_s`: what one reading of the
+        scene cost, s, as measured where the run was made."""
         self.scene, self.edits, self.axes = scene, edits, scene.axes
-        self.samples = samples
+        self.samples, self.read_s = samples, read_s
         self._traces = {body.id: scene.trace(body.id) for body in scene.objects()}
         ends = [trace.time[-1] for trace in self._traces.values() if len(trace.time)]
         self.end = max(ends) if ends else 0.0
