@@ -10,7 +10,7 @@ to its angle. A body outside the view is a small marker at the edge pointing to 
 
 import math
 
-from PySide6.QtCore import QPointF, QRectF, Qt
+from PySide6.QtCore import QLineF, QPointF, QRectF, Qt
 from PySide6.QtGui import QBrush, QColor, QPainterPath, QPen, QPolygonF, QRadialGradient
 
 from viz import theme
@@ -86,6 +86,21 @@ def chip(painter, place, text, ink=None, edge=None):
     painter.drawText(
         QPointF(place.left() + CHIP_PAD[0], place.top() + CHIP_PAD[1] + metrics.ascent()), text
     )
+
+
+def _crosses(rect, polylines):
+    """Whether any segment of the screen polylines touches the rectangle."""
+    edges = [QLineF(rect.topLeft(), rect.topRight()), QLineF(rect.topRight(), rect.bottomRight()),
+             QLineF(rect.bottomRight(), rect.bottomLeft()), QLineF(rect.bottomLeft(), rect.topLeft())]  # fmt: skip
+    for line in polylines:
+        for k in range(line.count() - 1):
+            a, b = line.at(k), line.at(k + 1)
+            if rect.contains(a) or rect.contains(b):
+                return True
+            segment = QLineF(a, b)
+            if any(segment.intersects(edge)[0] == QLineF.IntersectionType.BoundedIntersection for edge in edges):
+                return True
+    return False
 
 
 class BodyDrawing:
@@ -170,12 +185,13 @@ class BodyDrawing:
             painter.drawEllipse(point, radius + 4.0, radius + 4.0)
         painter.setBrush(Qt.BrushStyle.NoBrush)
 
-    def _draw_name(self, painter, point, text, ink):
+    def _draw_name(self, painter, point, text, ink, beside_paths=False):
         """A body's name beside its disc, on a faint patch of paper, at the first of eight
         places around it (right, left, above, below, then the corners) that is inside the
         view and clear of every name, disc and arrow label already drawn; where none is
         clear it moves down past them, so bodies at one place (the dart at the monkey) keep
-        both names readable."""
+        both names readable. beside_paths: a path's name, which also keeps clear of the lines of
+        every path drawn (`_path_lines`), so it never lies across one."""
         metrics = painter.fontMetrics()
         wide = metrics.horizontalAdvance(text) + 2 * CHIP_PAD[0]
         high = metrics.height() + 2 * CHIP_PAD[1]
@@ -195,9 +211,10 @@ class BodyDrawing:
             or max(abs(tip.x() - point.x()), abs(tip.y() - point.y())) < 3.0
             for k in range(0, 9)
         ]
+        lines = getattr(self, "_path_lines", ()) if beside_paths else ()
         for dx, dy in spots:
             tried = QRectF(point.x() + dx, point.y() + dy, wide, high)
-            if field.contains(tried) and not any(
+            if field.contains(tried) and not _crosses(tried.adjusted(-3, -2, 3, 2), lines) and not any(
                 tried.adjusted(-2, -1, 2, 1).intersects(taken) for taken in self._names
             ) and not any(tried.contains(dot) for dot in shafts):
                 place = tried
