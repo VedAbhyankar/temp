@@ -33,5 +33,5 @@ body "Shot to 100 km"
   a (0.0 m/s^2, -surface_pull(earth))
 
 watch w3: "Shot to 100 km".y reaches 0.0 m
-stop at 150.0 s
+stop when w3
 

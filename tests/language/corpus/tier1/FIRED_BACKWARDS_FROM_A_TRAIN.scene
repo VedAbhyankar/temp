@@ -26,5 +26,5 @@ body "Ball fired forwards"
 
 watch w1: "Ball fired backwards".y reaches 0.0 m
 watch w2: "Ball fired forwards".y reaches 0.0 m
-stop at 2.2 s
+stop when w2
 

@@ -1,6 +1,6 @@
 language 1
 scene "An air preview: a drag that grows with the speed"
-  description "Thrown at 20 m/s and 45 degrees with a drag of 0.005 per metre times the speed, set in twelve windows from the vacuum velocity: the ball lands at 34.09 m, 0.16 s before the vacuum ball."
+  description "Thrown at 20 m/s and 45 degrees with a drag of 0.005 per metre times the speed, set in twelve windows from the vacuum velocity: the ball lands at 34.1 m, 0.16 s before the vacuum ball."
   follow "Ball"
   view plane
   show velocity, components
