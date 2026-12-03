@@ -3,8 +3,7 @@ scene "A wheel spun up: the pull is not toward the centre"
   description "A wheel of radius 2 m spun up from rest at 1 rad/s^2: at 3 s its acceleration is 6 degrees off the centre line, its normal part 18 m/s^2 and its tangential part 2 m/s^2."
   follow "Rim"
   view plane
-  show position, velocity, acceleration, components
-  strobe 0.25 s
+  show position
   no_evidence "a method case: it shows what the step, the ranges or the arithmetic do, and no measured motion is modelled"
 axes 2
 tier 1
