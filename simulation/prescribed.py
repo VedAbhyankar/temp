@@ -8,12 +8,16 @@ trace sampled once over the run.
 Derivation: docs/notes/tier_notes/tier1.md, "Curvilinear motion".
 """
 
+import math
+
 from mathematics.quantity import IndeterminateError, Quantity, SECOND
 from physics.kinematics import curvilinear
 from mathematics.vector import AxisCountError, Vector
 
 PALETTE = ("#c0392b", "#7d3c98", "#1f618d", "#117a65", "#b9770e")
 TRACE_SAMPLES = 160  # places sampled along a path, for drawing it
+TRACE_SAG = 1e-3  # the most a drawn chord may stand off the path, as a part of the trace's extent
+TRACE_DEPTH = 6  # halvings of one interval at most: 64 chords where a uniform sample had one
 SHORTEST_HORIZON = 1.0  # s: the trace of a path in a scene with no stopping time
 
 
@@ -139,12 +143,29 @@ def trace(scene, entry):
     """The path's places at TRACE_SAMPLES moments from 0 to the horizon, as plain numbers."""
     horizon = scene.path_horizon()
     if entry._trace is None or entry._trace[0] != horizon:
-        places = []
-        for k in range(TRACE_SAMPLES + 1):
-            t = Quantity(horizon * k / TRACE_SAMPLES, SECOND)
-            places.append([c.value for c in entry.path.position(t)])
-        entry._trace = (horizon, places)
+        def place(t):
+            return [c.value for c in entry.path.position(Quantity(t, SECOND))]
+
+        times = [horizon * k / TRACE_SAMPLES for k in range(TRACE_SAMPLES + 1)]
+        places = [place(t) for t in times]
+        extent = max((max(p[i] for p in places) - min(p[i] for p in places)) for i in range(len(places[0])))
+        tolerance = TRACE_SAG * extent  # a fast turn (a wheel spun up) is sampled finer, so its trace stays a curve
+        fine = [places[0]]
+        for k in range(TRACE_SAMPLES):
+            fine.extend(_refined(place, times[k], places[k], times[k + 1], places[k + 1], tolerance, TRACE_DEPTH))
+        entry._trace = (horizon, fine)
     return entry._trace[1]
+
+
+def _refined(place, t0, p0, t1, p1, tolerance, depth):
+    """The places after p0 up to p1 inclusive: the interval halved while its midpoint stands more than
+    `tolerance` off the chord from p0 to p1, at most `depth` times."""
+    tm = 0.5 * (t0 + t1)
+    pm = place(tm)
+    off = math.sqrt(sum((m - 0.5 * (a + b)) ** 2 for m, a, b in zip(pm, p0, p1)))
+    if depth <= 0 or off <= tolerance:
+        return [p1]
+    return _refined(place, t0, p0, tm, pm, tolerance, depth - 1) + _refined(place, tm, pm, t1, p1, tolerance, depth - 1)
 
 
 def split_row(state, pole, figure, norm=None):
