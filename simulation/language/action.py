@@ -253,7 +253,7 @@ def with_its_integrator(form: F.Form) -> F.Form:
     why = {"stormer-verlet": "H = T(p) + U(q) with M constant", "implicit-midpoint": "M depends on q",
            "rk4": "a Rayleigh force or a negative mass, which a variational step cannot take"}.get(method, "")
     defaults = tuple(
-        replace(d, value=method, assumption="A10.9", sentence=f"integrator {method.replace('-', '_')}, the world's "
+        replace(d, value=F.Word(method), assumption="A10.9", sentence=f"integrator {method.replace('-', '_')}, the world's "
                 f"own: {why}") if d.slot == "integrator" else d
         for d in form.defaults)
     return replace(form, defaults=defaults)
