@@ -49,8 +49,12 @@ class Ledger:
             for before, after in zip(states, states[1:]):
                 h = after.t - before.t
                 s0, s1 = system.to_state(before), system.to_state(after)
-                ends0 = system.power_rates(list(s0.q), list(s0.q_dot), s0.t)
-                ends1 = system.power_rates(list(s1.q), list(s1.q_dot), s1.t)
+                system.slip = _piece(system, s0, s1)  # A19.10: a piece ending or starting at a stop
+                try:
+                    ends0 = system.power_rates(list(s0.q), list(s0.q_dot), s0.t)
+                    ends1 = system.power_rates(list(s1.q), list(s1.q_dot), s1.t)
+                finally:
+                    system.slip = None
                 for (into, p0, d0), (_, p1, d1) in zip(ends0, ends1):
                     # A19.8: a Rayleigh function takes energy from the motion and never gives it, so dS = dU/T >= 0
                     enforce("A19.8", p1 >= 0.0, f"the dissipation into {into or 'the surroundings'} has the power "
@@ -58,6 +62,19 @@ class Ledger:
                             "would be negative", SecondLawError)
                     self.least_power = min(self.least_power, p1)
                     book[into] = book.get(into, 0.0) + 0.5 * h * (p0 + p1) + h * h / 12.0 * (d0 - d1)
+
+
+def _piece(system, s0, s1):
+    """The slip's direction over a piece of a world with Coulomb's friction (A19.10): q_dot's at its start, or at its
+    end where it starts at rest; None where it rests throughout, or where R is smooth."""
+    if not getattr(system, "coulomb", False):
+        return None
+    for s in (s0, s1):
+        v = [_float(x) for x in s.q_dot]
+        size = math.sqrt(sum(x * x for x in v))
+        if size > 0.0:
+            return [x / size for x in v]
+    return None
 
 
 def _richardson(r1, r2, r4, p):

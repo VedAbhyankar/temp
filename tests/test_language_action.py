@@ -150,12 +150,20 @@ def test_friction_heats_the_sheet_and_the_balance_closes():
     made = language_run.run(pipeline.check(path.read_text(), file=str(path)).form)
     found = subsystems.report(made.scene.lagrangian_component().records["world"])
     sheet = found["subsystems"][0]
-    assert found["closed"] and found["least_power"] > 0.0 and sheet["entropy"] > 0.0
-    # the closed form: x(t) = -x_f + x_f cos wt + (v0/w) sin wt, x_f = mu g/w^2, and U = mu m g x(0.4 s)
+    assert found["closed"] and found["least_power"] >= 0.0 and sheet["entropy"] > 0.0
+    # the closed form (A19.10): half-swings about -s x_f, x_f = mu g/w^2, s the direction; it sticks where k |x| <= mu m g
     g = 398600441522203.8 / 6371008.8**2
-    x_f = 0.3 * g / 4.0
-    x = -x_f + x_f * math.cos(0.8) + math.sin(0.8)
-    assert abs(sheet["u"] - 0.3 * 0.5 * g * x) < 1e-9
+    m, k, mu, w = 0.5, 50.0, 0.3, 10.0
+    x_f, x, v, turns = mu * g / w**2, 0.0, 2.0, 0
+    while True:
+        s = 1.0 if v > 0 else -1.0
+        x, v, turns = -s * x_f + s * math.hypot(x + s * x_f, v / w), 0.0, turns + 1
+        if k * abs(x) <= mu * m * g:
+            break
+        v = -s * 1e-300  # at rest, about to move back
+    record = made.scene.lagrangian_component().records["world"]
+    assert turns == 4 and abs(float(record.phase.q[0]) - x) < 1e-11 and float(record.phase.p[0]) == 0.0
+    assert abs(sheet["u"] - (0.5 * m * 2.0**2 - 0.5 * k * x * x)) < 1e-9  # the mechanical loss is the sheet's U
     assert abs(sheet["t"] - (293.15 + sheet["u"] / 8.97)) < 1e-12
 
 
@@ -195,3 +203,26 @@ def test_the_probe_hands_over_from_newtonian_to_special_relativistic():
     text = regime.validity_map(made.scene, __import__("simulation.language.principles", fromlist=["x"]).world_of(
         path.read_text(), path))
     assert "newtonian -> special_relativistic" in text and "margin 1.002 -> 0.9986" in text and "p x 1 " in text
+
+
+def test_a_spring_hands_over_with_its_force_and_peaks_below_c():
+    import math
+    from simulation.language import pipeline, run as language_run
+    path = ROOT / "worlds/action/SPRING_PAST_POINT_THREE_C.scene"
+    made = language_run.run(pipeline.check(path.read_text(), file=str(path)).form)
+    record = made.scene.lagrangian_component().records["world"]
+    edges = [(h["from"], h["to"]) for h in record.handovers]
+    assert edges == [("newtonian", "special_relativistic"), ("special_relativistic", "newtonian"),
+                     ("newtonian", "special_relativistic")]
+    c = 299792458.0
+    peak = max(abs(float(record.system.variants["special_relativistic"].to_state(ph).q_dot[0]))
+               for _, ph, _ in record.history[100:1100])  # within the first special-relativistic stretch
+    # special relativity's energy from the handover on: gamma m c^2 at the centre = sqrt(m^2 c^4 + p^2 c^2) + k x^2/2
+    t1 = record.handovers[0]["step"][1]
+    _, ph, _ = next(e for e in record.history if abs(e[0] - t1) < 1e-15)
+    q, p = [float(x) for x in ph.q], [float(x) for x in ph.p]
+    gamma = math.sqrt(1.0 + sum(x * x for x in p) / c**2) + 0.5 * 1e17 * sum(x * x for x in q) / c**2
+    assert abs(peak / c - math.sqrt(1.0 - 1.0 / gamma**2)) < 1e-6
+    # against the exact start (A = 1 m from rest) the Newtonian stretch's model error shows, within the share 0.01
+    exact = math.sqrt(1.0 - 1.0 / (1.0 + 0.5e17 / c**2) ** 2)
+    assert 1e-5 < abs(peak / c - exact) < 0.01 * exact

@@ -11,7 +11,13 @@ world's particles, anchors, constraints and terms, and the Scene steps it by Tie
 - the potential is the sum of the world's potential terms and of the planet's pull on every particle (A5.27);
 - a `lagrangian` term adds to L, so T is then L's velocity part by hand, the places still drawn;
 - a Rayleigh function R (Lagrange-d'Alembert, non-variational) adds the generalized force -dR/dq_dot to the
-  Euler-Lagrange equations; such a system is stepped by RK4, since a variational step would drop it.
+  Euler-Lagrange equations; such a system is stepped by RK4, since a variational step would drop it;
+- a Rayleigh function positively homogeneous of degree one in q_dot (Coulomb's friction, mu N |v|) is non-smooth at
+  rest: its force there is the set dR(0), every g with g . w <= R(w) for all w. Such a world steps event-driven
+  (ActionSystem.coulomb_substep, A19.10): within a slip the force is -dR/dq_dot, smooth; where q_dot . d falls to zero
+  (d the slip's direction at the substep's start) the stop is found by root-finding on the RK4 step's length, q_dot is
+  set to zero there, and the stick test asks whether the other forces f lie in the set (f . w <= R(w), w along the
+  would-be motion). If so the world rests; if not it slips again along w. Each piece is smooth, so RK4 keeps its order.
 
 An expression of the action's rows is a tree of plain data (the lowering's `tree`): {"c": k} the k-th constant,
 {"place": P}, {"vel": P}, {"coord": q}, {"t": 1}, {"op": "+-*/", "a", "b"}, {"neg": x}, {"pow": x, "n": k},
@@ -30,7 +36,8 @@ from mathematics import linear
 from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Dimension, Quantity
 from mathematics.vector import Vector
 from mathematics import numbers
-from physics.analytical.coordinates import Coordinates
+from mathematics.enforcement import enforce
+from physics.analytical.coordinates import Coordinates, State
 from physics.analytical.lagrangian import LagrangianSystem
 from physics.analytical.potentials import planet_pull
 from physics.gravitation.units import PLANETS
@@ -118,6 +125,9 @@ class ActionSystem(LagrangianSystem):
         self.parts = tuple(parts)  # (the subsystem it heats or None, its Rayleigh function) for each dissipation
         self.probed = True  # its symmetries are judged at a generic state beside the start too (A10.6)
         self.theory, self.variants, self.start_theory, self.share = "newtonian", None, None, None
+        self.coulomb = False  # A19.10: R positively homogeneous of degree one in q_dot, stepped event-driven
+        self.slip = None  # A19.10: the slip's direction d (floats) while a piece is stepped, else None
+        self.events = []  # A19.10: the states at each stop inside the substeps just taken, for the runs' spans
 
     def accelerations(self, q, q_dot, t, route=None):
         """q_ddot from M q_ddot = f - dR/dq_dot: the Euler-Lagrange equations with the Rayleigh function's force, each
@@ -132,12 +142,70 @@ class ActionSystem(LagrangianSystem):
         proven = numbers.is_proven(q)
         dims = self._dims(q, q_dot, proven)
         p = self.p(proven)
+        held = self._held(q_dot, proven)
+        at = list(q_dot) if held is None else held
         for i in range(len(q) if self.rayleigh is not None else 0):
             tag = numbers.new_tag(proven)
-            v = list(q_dot)
+            v = list(at)
             v[i] = numbers.seeded(v[i], self._unit(proven), tag)
             right[i] = right[i] - numbers.slope(self.rayleigh(q, v, t, p), tag, dims["v"][i])
         return self._solve(mass, right)
+
+    def _held(self, q_dot, proven=False):
+        """Where R's force is read (A19.10): at q_dot (None), or at the slip's direction d where q_dot . d <= 0. R is
+        homogeneous of degree one, so its force is of degree zero and the same at d as at any positive multiple; the
+        force held through the stop makes each piece's right side smooth up to the event."""
+        if self.slip is None or proven or sum(_number(v) * d for v, d in zip(q_dot, self.slip)) > 0.0:
+            return None
+        return list(self.slip)
+
+    def coulomb_substep(self, step, phase, h):
+        """One substep of a world with Coulomb's friction (A19.10), event-driven: [the phase at each stop, ...,
+        the phase at the substep's end]. `step` is the integrator's step on a State."""
+        out, state, left = [], self.to_state(phase), h
+        for _ in range(16):  # each pass ends the substep or reaches a stop
+            v = [_number(x) for x in state.q_dot]
+            if any(v):
+                size = math.sqrt(sum(x * x for x in v))
+                d = [x / size for x in v]
+            else:
+                d = self.unstick(list(state.q), state.t)
+                if d is None:  # f lies in dR(0): friction holds the world at rest
+                    out.append(self.to_phase(State(state.q, [0.0 * x for x in state.q_dot], state.t + left)))
+                    return out
+            self.slip = d
+            try:
+                end = step(self, state, left)
+                if _along(end.q_dot, d) > 0.0:
+                    out.append(self.to_phase(end))
+                    return out
+                tau = _stop(lambda s: _along(step(self, state, s).q_dot, d), left)
+                stop = step(self, state, tau)
+            finally:
+                self.slip = None
+            state = State(stop.q, [0.0 * x for x in stop.q_dot], state.t + tau)
+            out.append(self.to_phase(state))
+            left = left - tau
+        raise ValueError(f"more than 15 stops in one substep of {h:.3g} s at t = {_number(state.t):.6g} s: the "
+                         "friction chatters; take a smaller step (A19.10)")
+
+    def unstick(self, q, t):
+        """At rest (A19.10): None where the other forces f lie in Coulomb's set dR(0), else the direction w of the
+        would-be motion, M w = f normalised. The test is f . w <= R(q, w): exact for an isotropic R, c |v| a
+        particle in Cartesian coordinates (checked at build)."""
+        zeros = [0.0] * len(q)
+        if self.from_places:
+            mass, right = self._places_equations(q, zeros, t)
+        else:
+            mass, right = self._lagrangian_equations(q, zeros, t)
+        f = [_number(x) for x in right]
+        a = [_number(x) for x in self._solve(mass, list(right))]
+        size = math.sqrt(sum(x * x for x in a))
+        if size == 0.0:
+            return None
+        w = [x / size for x in a]
+        hold = _number(self.rayleigh(q, w, t, self.p(False)))
+        return None if sum(fi * wi for fi, wi in zip(f, w)) <= hold else w
 
     @property
     def indefinite(self):
@@ -178,13 +246,26 @@ class ActionSystem(LagrangianSystem):
         (Lagrange-d'Alembert: dE/dt = -P), by one dual along q_dot itself, floats or nested duals as given."""
         p = self.p(False)
         out = []
+        held = self._held(q_dot)
         for into, part in self.parts:
+            if held is not None:  # A19.10: P = q_dot . dR/dq_dot(d), held through the stop
+                total = 0.0
+                for i, v in enumerate(q_dot):
+                    tag = numbers.new_tag(False)
+                    w = list(held)
+                    w[i] = numbers.seeded(w[i], 1.0, tag)
+                    total = total + v * numbers.slope(part(q, w, t, p), tag)
+                out.append((into, total))
+                continue
             tag = numbers.new_tag(False)
             out.append((into, numbers.slope(part(q, [numbers.seeded(v, v, tag) for v in q_dot], t, p), tag)))
         return out
 
     def power_rates(self, q, q_dot, t):
-        """[(the subsystem or None, P, dP/dt)] along the motion: the state seeded by its own rates (q_dot, q_ddot, 1)."""
+        """[(the subsystem or None, P, dP/dt)] along the motion: the state seeded by its own rates (q_dot, q_ddot, 1).
+        At rest with no slip (A19.10: held by friction) P and dP/dt are zero."""
+        if self.coulomb and self.slip is None and not any(_number(v) for v in q_dot):
+            return [(into, 0.0, 0.0) for into, _ in self.parts]
         a = [_number(x) for x in self.accelerations(list(q), list(q_dot), t)]
         tag = numbers.new_tag(False)
         qs = [numbers.seeded(x, v, tag) for x, v in zip(q, q_dot)]
@@ -338,7 +419,50 @@ def _build(world, theory):
                          "coordinate or place_by")
     if special and method is None:  # A10.9: T is not quadratic in v, so M moves with v and Verlet's split fails
         made.method = "implicit-midpoint"
+    if rayleigh is not None:
+        made.coulomb = _coulomb(made, start_q, start_rate)
     return made
+
+
+def _coulomb(system, start_q, start_rate):
+    """Whether R is positively homogeneous of degree one in q_dot at the start (Coulomb's friction, A19.10): R(0) = 0
+    and R(2 w) = 2 R(w) = 2 R(-w) at generic w, to rounding. Such an R must be isotropic, R(w) = R(w') for |w| =
+    |w'|, since the stick test reads dR(0) along one direction; else it is refused."""
+    q = [_number(x) + 0.0 for x in start_q]
+    p, t = system.p(False), 0.0
+    w = [0.37 * (i + 1) + _number(v) for i, v in enumerate(start_rate)]
+    r = lambda v: _number(system.rayleigh(q, v, t, p))  # noqa: E731
+    one = r(w)
+    if one == 0.0 or abs(r([2.0 * x for x in w]) - 2.0 * one) > 1e-12 * abs(one) or \
+            abs(r([-x for x in w]) - one) > 1e-12 * abs(one):
+        return False
+    size = math.sqrt(sum(x * x for x in w))
+    turned = [w[-1]] + w[:-1]
+    enforce("A19.10", abs(r(turned) - one) <= 1e-12 * abs(one) or len(w) == 1 or turned == w,
+            f"the Rayleigh function is homogeneous of degree one in q_dot but not isotropic (R = {one:.6g} W at "
+            f"|q_dot| = {size:.6g}, {r(turned):.6g} W along another direction): Coulomb's set dR(0) is read along "
+            "one direction, so only R = c |v| holds", ValueError)
+    return True
+
+
+def _along(q_dot, d):
+    return sum(_number(v) * x for v, x in zip(q_dot, d))
+
+
+def _stop(g, h):
+    """The step's length s in (0, h] where g(s), the velocity along the slip, falls to zero: g > 0 just after the
+    start and g(h) <= 0. Bisection to the spacing of floats near h (some 55 RK4 steps, at a stop only)."""
+    a, b = 0.0, h
+    while b - a > 2.0 * math.ulp(h):
+        s = 0.5 * (a + b)
+        gs = g(s)
+        if gs == 0.0:
+            return s
+        if gs > 0.0:
+            a = s
+        else:
+            b = s
+    return b
 
 
 class _Context:

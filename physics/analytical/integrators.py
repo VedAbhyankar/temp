@@ -166,7 +166,7 @@ def implicit_midpoint(system, phase, dt):
     newton = [[(1.0 if i == j else 0.0) - 0.5 * _bottom(dt) * slopes[i][j] for j in range(n2)]
               for i in range(n2)]  # fmt: skip
     z1 = _add(z0, phase_field(system, z0, t), dt)
-    scale = max(abs(x) for x in nominal) or 1.0
+    n = n2 // 2
     previous = None
     for _ in range(NEWTON_LIMIT):
         middle = [0.5 * (a + b) for a, b in zip(z0, z1)]
@@ -175,10 +175,10 @@ def implicit_midpoint(system, phase, dt):
         ]
         correction = linear.general_solve(newton, residual)
         z1 = [x - c for x, c in zip(z1, correction)]
-        size = max(abs(_bottom(c)) for c in correction)
-        if size <= 4e-16 * scale or (
-            previous is not None and size >= previous and size < 1e-12 * scale
-        ):
+        # the test is relative within each block, q and p, which carry different units (a momentum of 1e6 kg m/s
+        # beside a place of 1 m would otherwise be held to the place's rounding)
+        size = max(_block(correction, z0, z1, 0, n), _block(correction, z0, z1, n, n2))
+        if size <= 4e-16 or (previous is not None and size >= previous and size < 1e-12):
             break
         previous = size
     else:  # A10.8: an implicit step Newton's method did not solve is refused
@@ -186,8 +186,13 @@ def implicit_midpoint(system, phase, dt):
             f"the implicit midpoint step of {system.name} at t = {t} did not converge in "
             f"{NEWTON_LIMIT} iterations (A10.8)"
         )
-    n = n2 // 2
     return PhaseState(z1[:n], z1[n:], t + dt)
+
+
+def _block(correction, z0, z1, lo, hi):
+    """The largest correction of components lo..hi over that block's own scale (1 where the block is all zero)."""
+    scale = max(max(abs(_bottom(x)) for x in z0[lo:hi]), max(abs(_bottom(x)) for x in z1[lo:hi])) or 1.0
+    return max(abs(_bottom(c)) for c in correction[lo:hi]) / scale
 
 
 def _bottom(x):
