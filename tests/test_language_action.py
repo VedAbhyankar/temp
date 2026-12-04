@@ -108,3 +108,34 @@ def test_ball_drop_steps_by_its_action_and_lands_in_the_closed_forms_step():
     assert abs(float(scene.time.value) - 2.019) < 1e-9  # the step the closed form lands in (2.018 s)
     v = readings.reading_of(scene, body.id).v.components[1]
     assert v.lower <= -19.8269 + 1e-4 and v.upper >= -19.8269 - 1e-4
+
+
+def test_a_watch_on_an_action_particle_fires_at_the_rod_pendulums_half_period():
+    from simulation.language import answers as A, pipeline, run as language_run
+    path = ROOT / "worlds/action/ROD_PENDULUM.scene"
+    checked = pipeline.check(path.read_text(), file=str(path))
+    assert any(d.slot == "integrator" and d.value == "stormer-verlet" for d in checked.form.defaults)
+    made = language_run.run(checked.form)
+    assert made.stopped
+    answer = A.answer(made, A.Window(A.Event("turn")))
+    assert answer.label == "estimated"
+    # the half period of this world's own L, by RK4 at h = 1e-4 s: 1.02908951 s (a uniform pull gives 1.0290897 s)
+    assert answer.value.lower <= 1.02908951 <= answer.value.upper
+
+
+def test_a_name_the_run_lacks_is_a_sentence():
+    from simulation.language import pipeline, run as language_run
+    text = (ROOT / "worlds/action/SPRING_PAIR.scene").read_text().replace(
+        "stop at 10 s", "watch w: Light.theta reaches 0 rad\nstop when w")
+    checked = pipeline.check(text, file="pair")
+    made = language_run.run(checked.form)
+    assert made.errors and made.errors[0].code == "E801"
+    assert made.errors[0].message == "the run holds no coordinate named Light.theta, so this line cannot reach it."
+
+
+def test_the_rod_is_listed_under_constraints_not_the_non_variational_parts():
+    from simulation.language import principles
+    world = principles.world_of((ROOT / "worlds/action/ROD_PENDULUM.scene").read_text(), "rod")
+    sections = dict(principles.report(world))
+    assert any("holonomic constraint" in line for line in sections["Constraints"])
+    assert not any("holonomic" in line for line in sections["The non-variational parts"])

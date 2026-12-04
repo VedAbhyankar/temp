@@ -85,6 +85,7 @@ def _lowered(text, file, folder, root, table, sources) -> Checked:
     except lower.NotLowered as waiting:
         return Checked(file, (), sources, None, str(waiting))
     lowered, _world = action.through(lowered)  # A1: Tiers 0 and 1 run through the action IR, bit for bit today's calls
+    lowered = action.with_its_integrator(lowered)  # A1: a world of the action's rows names the step it is taken by
     return Checked(file, (), sources, lowered, "")
 
 

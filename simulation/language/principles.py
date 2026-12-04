@@ -297,6 +297,7 @@ def report(world, scene=None, names=None):
     sections.append(("Symmetries and what they keep (Noether)", lines or ["no system with degrees of freedom"]))
     sections.append(("The framework's invariance", invariance or ["no free particle"]))
     sections.append(("Well-posedness", _posedness(world, groups)))
+    sections.append(("Constraints", _constraints(world)))
     sections.append(("The non-variational parts", _nonvariational(world)))
     sections.append(("The regime", _regime(world, groups)))
     sections.append(("The assumptions", _assumptions(world, groups, scene)))
@@ -373,13 +374,28 @@ def _nonvariational(world):
                   "rate law": "a first-order law v = k x has no Lagrangian of the form T - U; the body is outside "
                               "the action"}.get(p.kind, "")
         lines.append(f"{p.kind}: {p.label}" + ("; the body is outside the action" if "Lagrangian" in p.label else f". {effect}"))
+    return lines or ["none: the world is variational whole"]
+
+
+def _constraints(world):
+    """The constraints, each variational: an ideal holonomic constraint does no work in a virtual displacement
+    (d'Alembert), so it enters the action by eliminating coordinates; one that moves with t keeps h, not E."""
+    lines = []
     for p in world.constraints:
         if p.kind == "prescribed path":
             lines.append(f"a prescribed path: {p.label}; zero degrees of freedom, its motion given and not found "
                          "from the action, and its driver supplies the energy it needs")
         else:
-            lines.append(f"a holonomic constraint: {p.label}; ideal, it does no work (d'Alembert)")
-    return lines or ["none: the world is variational whole"]
+            tail = "" if "eliminated" in p.label else ", and is eliminated by its coordinate"
+            lines.append(f"a holonomic constraint: {p.label}; ideal, it does no work in a virtual displacement "
+                         f"(d'Alembert){tail}")
+    for particle in world.particles:
+        if particle.held == "by":
+            moving = _holds_t(particle.data.get("tree"))
+            lines.append(f"{particle.name}'s place_by: a holonomic constraint written by its coordinates"
+                         + ("; it moves with t (rheonomic), so its motor does work and h, not E, is kept"
+                            if moving else "; fixed (scleronomic), it does no work"))
+    return lines or ["none: every particle is free"]
 
 
 def _regime(world, groups):

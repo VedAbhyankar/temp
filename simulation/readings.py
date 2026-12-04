@@ -174,7 +174,7 @@ def stop_moment(scene):
     """The moment in seconds the scene is set to stop at, for a time axis that spans the run;
     None when it stops at a watch or has no stop."""
     stop = scene.stop
-    if stop is None or isinstance(stop, Watch):
+    if stop is None or isinstance(stop, Watch) or hasattr(stop, "part"):  # a watch, or an action world's
         return None
     return stop.value
 
@@ -186,6 +186,8 @@ def stop_label(scene):
         return "none"
     if isinstance(stop, Watch):
         return f"when {watch_label(scene, stop)}"
+    if hasattr(stop, "part"):  # a watch on an action world's part (simulation/action_watches.py)
+        return f"when {stop.part.name}'s {stop.kind} reaches {stop.target:g}"
     return f"at t = {stop.value:.8g} {stop.dimension}"  # eight figures, as the clock: no 2.36059e+06 s
 
 

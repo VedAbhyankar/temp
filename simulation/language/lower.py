@@ -830,6 +830,11 @@ class _Lowering:
         elif head == "displacement":
             method, slot = "watch_arrival", "displacement"
             axis = self._axis(steps[1] if len(steps) > 1 else None)
+        elif head == "theta" and len(steps) == 1:  # A1: a rod's angle, a coordinate of the action world
+            coordinate = F.Reference("coordinate", f"{rest.target.name.text}.theta")
+            args = {"object_id": F.Argument(coordinate), "x": F.Argument(value, cause, here),
+                    "axis": F.Argument(self._axis(None))}
+            return [self._watch_call(index, span, "watch_position", args, label)]
         elif head == "proper_time":  # W3, A13.20: when the body's own clock reads tau
             args = {"object_id": F.Argument(body), "tau": F.Argument(value, cause, here)}
             return [self._watch_call(index, span, "watch_proper_time", args, label)]

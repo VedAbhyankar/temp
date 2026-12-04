@@ -364,10 +364,12 @@ def _value(run, question):
         return [_hull(run, question.of, _span_of(o), o) for o in occurrences], label
     if isinstance(question, Extreme):
         return _extreme(run, question.of, question.kind), label
-    if isinstance(question, Window):
-        return _window(run, question.event), label
-    if isinstance(question, Event):
-        return _window(run, question), label
+    if isinstance(question, (Window, Event)):
+        event = question.event if isinstance(question, Window) else question
+        occurrence = _occurrence(run, event)
+        if hasattr(occurrence.watch, "part"):  # an action world's watch: its window is an estimate (A10.14)
+            label = "estimated"
+        return occurrence.window, label
     raise TypeError(f"a question of the kind {type(question).__name__} is not answered here (W6 to W9)")
 
 
