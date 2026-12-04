@@ -126,9 +126,11 @@ class PathOverlay:
         axes = getattr(view, "AXES", 2)
         rows = [row for row in self.rows if len(values(row["r"])) == axes]
         if self.part == "path":
-            self._fold_references(view, rows)
+            self._fold_references(view, [row for row in rows if not row.get("still")])
             view._path_lines = [self._trace_polygon(projection, view, row) for row in rows]  # names keep clear of them
         for row in rows:
+            if row.get("still") and self.part != "path":
+                continue  # a still guide curve (`curve`) is the line alone: no rider, no T, N or ρ
             if axes == 3 and self.part == "circle":
                 continue  # each view draws the paths of its own axes; in space the circle is not drawn
             getattr(self, f"_draw_{self.part}")(painter, projection, view, row, ink, len(rows))
@@ -186,6 +188,8 @@ class PathOverlay:
         painter.setPen(QPen(colour, theme.TRAIL_WIDTH - 0.5, Qt.PenStyle.SolidLine,
                             Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))  # fmt: skip
         painter.drawPolyline(trace)
+        if row.get("still"):
+            return
         marks = getattr(view, "_strobe", {}).get(row["name"], [])  # the strobe's flashes along the path, as a body's
         if marks:
             rim = QColor(colour)

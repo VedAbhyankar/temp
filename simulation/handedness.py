@@ -127,6 +127,8 @@ def snapshot(scene, figure, t=None, states=None):
     here = frame(scene)
     vectors = []
     for name, entry in scene.prescribed_paths().items():
+        if entry.still:  # a guide curve has no rider to turn
+            continue
         try:
             turned = turning(scene, name, t)
         except ArithmeticError:  # a body at its pole has no r² to divide by: nothing to read

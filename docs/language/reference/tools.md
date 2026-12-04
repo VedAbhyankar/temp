@@ -125,7 +125,7 @@ $ python tools/world.py lower tests/language/corpus/tier0/BALL_DROP.scene
   "version": 1,
   "source": {
     "path": "tests/language/corpus/tier0/BALL_DROP.scene",
-    "sha256": "1a7d5acf6146b5658342590644852d5dfee2a95047e4b2469b1ed109f1a923b2",
+    "sha256": "349bcb02862656187892418febb0133ca1b046df904280f955b49b54512f5b75",
     "parts": []
   },
   "header": {
@@ -133,7 +133,7 @@ $ python tools/world.py lower tests/language/corpus/tier0/BALL_DROP.scene
       "text": "Ball dropped from 20 m"
     },
     "description": {
-      "text": "The spec's first scenario: a ball let go from rest lands 2.02 s later at 19.8 m/s."
+      "text": "The spec's first scenario: a ball let go 20 m up lands at 2.018 s; the run notices it in the step ending at 2.019 s, at 19.83 m/s."
     },
     "follow": {
       "word": "Ball"
