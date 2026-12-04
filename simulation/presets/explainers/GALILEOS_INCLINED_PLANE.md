@@ -4,7 +4,27 @@ In the Third Day of the *Two New Sciences* Salviati tells how the Author timed a
 
 ### The calculator's answer
 
-On a plank of length L raised by h, a sliding ball's acceleration along it is g h / L, and from rest s = ½ a t². The Third Day's planks, h/L = 1/12 and 2/12, give 0.818 and 1.637 m/s²; the folio's, 60/2100, gives 0.2806 m/s². Since s ∝ t², a quarter of the length takes √(1/4) = ½ of the time, and doubling the slope divides every time by √2. In equal beats the distances go as n². The cubit (0.5506 to 0.5836 m: Galileo does not say which Florentine braccio) and the punto (0.94 to 0.967 mm) set the seconds, and no ratio of times depends on either.
+On a plank of length $L$ raised by $h$, a sliding ball's acceleration along it and its distance from rest are
+
+$$
+a = gh/L
+s = ½at²
+$$
+
+| plank | $h/L$ | $a$, m/s² |
+|---|---|---|
+| Third Day, 1 cubit | 1/12 | 0.818 |
+| Third Day, 2 cubits | 2/12 | 1.637 |
+| folio 107v | 60/2100 | 0.2806 |
+
+Since $s ∝ t²$, the time to a fraction of the length goes as its root, and the time across a plank as the root of its slope:
+
+$$
+t(L/4) / t(L) = √(1/4) = ½
+t(2h) / t(h) = 1/√2
+$$
+
+In equal beats the distances go as $n²$. The cubit (0.5506 to 0.5836 m: Galileo does not say which Florentine braccio) and the punto (0.94 to 0.967 mm) set the seconds, and no ratio of times depends on either.
 
 ### In the scene
 
@@ -12,23 +32,54 @@ Three balls start at rest at the top of their channels, each pulled by the Earth
 
 ### Look
 
+::: figure run
+mark: 2.04 | t = 2.04 s: the quarter
+mark: 2.884 | t = 2.884 s: the steeper plank's end
+caption: The three balls' distances along their channels against time, read from the run: three parabolas from rest, each flattening to rest at its last mark. The shallower Third Day ball passes the quarter of its plank at 2.04 s, half its whole time of 4.079 s.
+:::
+
 At t = 0.467 s, the folio's ball passes its first mark, 32 punti; the others follow at 0.941, 1.424, 1.891, 2.367, 2.847, 3.319 and 3.782 s. Divided by the mark's number, these times read 0.467 to 0.475 s: equal beats to a part in a hundred, as the folio's table assumes.
 
 At t = 2.04 s, the shallower Third Day ball passes the quarter of its plank, and at 2.88 s the half. The steeper ball reaches the end at 2.884 s and rests there.
 
-At t = 4.079 s, the shallower ball reaches the end and the run stops: the quarter took 2.04 / 4.08 = 0.500 of the whole, as the Third Day says, and the steeper plank's time is shorter by 4.079 / 2.884 = 1.414 = √2. The cubit's range moves the whole to between 4.02 and 4.14 s and leaves both ratios unchanged.
+At t = 4.079 s, the shallower ball reaches the end and the run stops:
+
+$$
+2.04 s / 4.08 s = 0.500
+4.079 s / 2.884 s = 1.414 = √2
+$$
+
+the quarter in half the time, as the Third Day says, and the steeper plank faster by $√2$. The cubit's range moves the whole to between 4.02 and 4.14 s and leaves both ratios unchanged.
 
 ### What it shows
 
-Constant acceleration down a slope: distances as the squares of the times, so the quarter of the plank in half the time and the time across a plank in proportion to 1/√(slope).
+Constant acceleration down a slope: distances as the squares of the times, so the quarter of the plank in half the time and the time across a plank in proportion to $1/√(h/L)$.
 
 ### Try
 
-Lift the first ball three cubits: its time falls to 4.079 / √3 = 2.355 s. Change the punto to 2.29 mm (Vergara Caffarelli): the folio's times lengthen by √(2.29 / 0.94) = 1.56, and no distance in punti changes.
+Lift the first ball three cubits: its time falls to $4.079 s / √3 = 2.355 s$. Change the punto to 2.29 mm (Vergara Caffarelli): the folio's times lengthen by $√(2.29 / 0.94) = 1.56$, and no distance in punti changes.
 
 ### The measurement
 
-Galileo wrote no uncertainty, so the verdict depends on the model of his errors. Under the ruler's least count, constant acceleration agrees with five of the eight rows and is in tension with three (3.8σ at the most), none beyond 5σ. Under a tenth of a beat of timing every row agrees. Uniform speed misses every row under either model, by 8.5σ at the least: excluded. The beat a rolling ball implies, 0.560 s, is within 2 % of Drake's 0.55 s.
+Galileo wrote no uncertainty, so the verdict depends on the model of his errors. Under the ruler's least count, constant acceleration agrees with five of the eight rows and is in tension with three (3.8σ at the most), none beyond 5σ. Under a tenth of a beat of timing every row agrees. Uniform speed misses every row under either model, by 8.5σ at the least: excluded.
+
+::: figure plot
+xlabel: beats, n
+ylabel: distance, punti
+curve: constant acceleration, d ∝ n² | 32.97*x*x | 0 | 8.3
+curve: uniform speed, d ∝ n | 209.5*x | 0 | 8.3 | 4 3
+point: folio 107v | 1 | 32
+point: folio 107v | 2 | 130
+point: folio 107v | 3 | 298
+point: folio 107v | 4 | 526
+point: folio 107v | 5 | 824
+point: folio 107v | 6 | 1192
+point: folio 107v | 7 | 1620
+point: folio 107v | 8 | 2104
+caption: The folio's eight rows against the two laws, each fitted through the origin by least squares: the parabola $d = 32.97n²$ runs through them; the straight line $d = 209.5n$ of uniform speed misses every row.
+:::
+
+The beat a rolling ball implies, 0.560 s, is within 2 % of Drake's 0.55 s.
 
 ### Where the model stops
 
