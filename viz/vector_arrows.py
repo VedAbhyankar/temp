@@ -206,6 +206,22 @@ class VectorArrows:
         )
         return offset
 
+    def _reserve_velocity(self, projection, point, body):
+        """The velocity arrow's place is kept clear of the labels drawn before it (a place's or a gap's tag),
+        which would lie under it: its shaft's box joins the places names avoid."""
+        if not self.show_velocity:
+            return
+        figure, size = body["v"], body["v"]["magnitude"]["value"]
+        if self.equal_arrows and not self.dragging():
+            per_unit = EQUAL / size if size > 0.0 and math.isfinite(size) else 0.0
+        else:
+            per_unit = self._arrow_scale(self._speed_reference)
+        if not per_unit:
+            return
+        dx, dy = projection.offset(*values_of(figure))
+        tip = QPointF(point.x() + dx * per_unit, point.y() + dy * per_unit)
+        self._names.append(QRectF(point, tip).normalized().adjusted(-5, -5, 5, 5))
+
     def _selected_name(self):
         body = self._selected_body()
         return None if body is None else body["name"]
@@ -407,12 +423,19 @@ class VectorArrows:
         x = max(LEFT_BAND + 4.0, min(x, device.width() - wide - 2.0))
         y = max(2.0, min(y, device.height() - high - 22.0))
         place = QRectF(x, y, wide, high)
+        ground = getattr(self, "_ground_band_top", lambda: None)()
+        if ground is not None and place.bottom() > ground - 2.0:  # the ground's band is no place for a tag: above its line
+            y = ground - 2.0 - high
+            place.moveTop(y)
         for shift in (1, -1, 2, -2, 3, -3):  # the nearest free row above or below, kept beside its tip
             if not any(place.intersects(taken) for taken in self._names):
                 break
             place.moveTop(y + shift * high)
-        while any(place.intersects(taken) for taken in self._names):
-            place.translate(0.0, high)
+            if ground is not None and place.bottom() > ground - 2.0:
+                place.moveTop(y - abs(shift) * high)
+        step = high if ground is None else -high  # a tag over the ground climbs, else it goes down
+        while any(place.intersects(taken) for taken in self._names) and place.top() > 0.0 and place.top() < device.height():
+            place.translate(0.0, step)
         self._names.append(place)
         edge = QColor(colour)
         edge.setAlpha(150)
@@ -423,6 +446,7 @@ class VectorArrows:
         forces, when shown and it has a mass, the net force beneath; its acceleration,
         dashed, when chosen; and its velocity over them all. The selected body carries
         its rings. Its place and displacement, when chosen, are drawn beneath them all."""
+        self._reserve_velocity(projection, point, body)
         self._draw_places(painter, projection, body)
         self._draw_relative(painter, projection, body)
         if self.show_forces:

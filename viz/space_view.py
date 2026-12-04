@@ -221,6 +221,12 @@ class SpaceView(PointerHandling, VectorArrows, BodyDrawing, FieldDrawing, QWidge
         """[(low, high) per axis] holding every body, its path, the calculator's
         position and path, strobe marks, the run previewed and every watched
         place, padded as the track pads its line."""
+        points = self._points()
+        return self._bounds_of(points)
+
+    def _points(self):
+        """Every place the view must hold: each body, its path and the calculator's, strobe marks, the
+        previewed run, an overlay's region."""
         points = []
         for body in self._bodies:
             points.append(values_of(body["x"]))
@@ -236,6 +242,9 @@ class SpaceView(PointerHandling, VectorArrows, BodyDrawing, FieldDrawing, QWidge
         for overlay in self.overlays if self.drawn_in is None else ():
             found = overlay.points() if hasattr(overlay, "points") else []
             points += [tuple(p) + (0.0,) * (self.AXES - len(p)) for p in found]
+        return points
+
+    def _bounds_of(self, points):
         bounds = bounds_of(points)
         if bounds is None:
             bounds = [(-1.0, 10.0), (-1.0, 6.0), (-1.0, 6.0)][: self.AXES]

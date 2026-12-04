@@ -18,7 +18,7 @@ from mathematics.quantity import (
 from mathematics.units_dynamics import KILOGRAM
 from physics.rotation.shapes import Ball
 from simulation.data import ModelError
-from simulation.datasets.galileo import FOLIO_116V_LANDINGS, HEIGHTS_116V, TABLE_116V
+from simulation.datasets.galileo import DISTANCES_116V, FOLIO_116V_LANDINGS, HEIGHTS_116V, PUNTO, TABLE_116V
 from simulation.presets.programs import from_programs
 
 BALL_MASS = decimal("1", KILOGRAM)  # a body with a mass, so the planet's pull acts on it (the program's `mass 1.0 kg`)
@@ -57,6 +57,14 @@ def _flight_evidence(scene):
         rows.append((f"Rolls from {text} punti: d = sqrt(4 h H / (1 + k)), its limits the groove and slipping",
                      _landing(text, True), landing))
     return rows
+
+
+def ground_marks():
+    """Galileo's recorded landing distances, drawn on the floor by the view: [(x in metres, label)], the folio's
+    distances in punti (least count one punto) times the punto's size (Drake 1990, p. 10), each labelled with it."""
+    metres = PUNTO.value
+    return [(float(metres) * float(distance), f"Galileo {distance} punti")
+            for height, distance in zip(HEIGHTS_116V, DISTANCES_116V)]
 
 
 TIER1_FOLIO_PRESETS = from_programs(1, ("GALILEOS_FOLIO_116V_FLIGHTS",))
