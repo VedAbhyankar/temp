@@ -2,10 +2,13 @@ language 1
 scene "A negative mass on a spring"
   description "Bend A2.2 and give one of two masses on a spring -1 kg: the kinetic term is not positive definite, the energy has no floor, and the pair runs away together (Bondi 1957)."
   no_evidence "an alternate universe: no negative mass has been observed"
-axes 2
+
 tier 10
-step 0.001 s
+
 bend A2.2 either
+
+axes 2
+step 0.001 s
 theory newtonian
 
 particle Plus
@@ -16,5 +19,6 @@ particle Minus
   mass -1 kg
   place (1.5 m, 0 m)
   velocity (0 m/s, 0 m/s)
-potential spring 1/2 * 4 N/m * (distance(Plus, Minus) - 1 m)^2
+potential spring 1 / 2 * 4 N/m * (distance(Plus, Minus) - 1 m)^2
+
 stop at 6 s

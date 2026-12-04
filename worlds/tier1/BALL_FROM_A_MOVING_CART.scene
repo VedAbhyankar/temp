@@ -1,13 +1,16 @@
 language 1
 scene "Thrown up from a moving cart"
   description "Thrown straight up at 9.8 m/s from a cart doing 2 m/s: top at 0.998 s, 4.89 m up, and back in the cart at 1.996 s, 3.99 m along."
-  follow "Ball"
+  follow Ball
   view plane
   strobe 0.25 s
   no_evidence "an idealized motion with the scenario's own numbers: no measured motion is modelled"
-axes 2
+
 tier 1
+
+axes 2
 step 0.0005 s
+
 model error "the uniform field over the flight" uniform_field_model_error(4.9 m, earth) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
 model error "the field's turning over the flight" turning_model_error(4 m, earth) by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
 
@@ -15,7 +18,6 @@ body Cart
   x (0.0 m, 0.0 m)
   v (2.0 m/s, 0.0 m/s)
   a (0.0 m/s^2, 0.0 m/s^2)
-
 body Ball
   x (0.0 m, 0.0 m)
   v (2.0 m/s, 9.8 m/s)
@@ -23,5 +25,5 @@ body Ball
 
 watch w1: Ball.v.y reaches 0.0 m/s
 watch w2: Ball.y reaches 0.0 m
-stop when w2
 
+stop when w2

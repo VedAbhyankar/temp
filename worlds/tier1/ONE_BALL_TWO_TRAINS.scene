@@ -1,29 +1,29 @@
 language 1
 scene "One ball, two trains"
   description "A ball thrown straight up beside two trains at 10 m/s lands back in the steady train's hand at 1 s, and 1 m behind the train speeding up at 2 m/s²."
-  follow "Ball"
+  follow Ball
   view plane
   strobe 0.1 s
   no_evidence "a thought experiment on a train at constant velocity: the frames are argued, and no measured train is modelled"
-axes 2
+
 tier 1
+
+axes 2
 step 0.001 s
 
 body "Thrower on the steady train"
   x (0.0 m, 0.0 m)
   v (10.0 m/s, 0.0 m/s)
   a (0.0 m/s^2, 0.0 m/s^2)
-
 body "Thrower on the speeding train"
   x (0.0 m, 0.0 m)
   v (10.0 m/s, 0.0 m/s)
   a (2.0 m/s^2, 0.0 m/s^2)
-
 body Ball
   x (0.0 m, 0.0 m)
   v (10.0 m/s, 4.91 m/s)
   a (0.0 m/s^2, -9.82 m/s^2)
 
 watch w1: Ball.y reaches 0.0 m
-stop when w1
 
+stop when w1

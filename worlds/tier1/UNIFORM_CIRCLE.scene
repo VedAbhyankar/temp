@@ -1,13 +1,16 @@
 language 1
 scene "Uniform circular motion"
   description "A stone on a 2 m circle at 3 rad/s: 6 m/s, and an acceleration of 18 m/s² = v²/r toward the centre, turning with it."
-  follow "Stone"
+  follow Stone
   view plane
   strobe 0.25 s
   no_evidence "an idealized motion on a given curve with the scenario's own numbers: no measured motion is modelled"
-axes 2
+
 tier 1
+
+axes 2
 step 0.01 s
+
 path Stone
   kind circle
   centre (0.0 m, 0.0 m)
@@ -18,4 +21,3 @@ path Stone
   pole (0.0 m, 0.0 m)
 
 stop at 2.1 s
-

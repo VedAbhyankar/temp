@@ -5,41 +5,40 @@ scene "Newton's polygon: kicks at equal intervals"
   view plane
   strobe 86400 s
   no_evidence "a method case: it shows what the step, the ranges or the arithmetic do, and no measured motion is modelled"
-axes 2
+
 tier 1
+
+axes 2
 step 3600.0 s
+
 path "6 kicks a turn"
   kind polygon
   centre (0.0 m, 0.0 m)
   radius 384400 km +- 50 km
-  period 2360594.88 s (2360590.5599999996 to 2360599.2)
   kicks 6
+  period 2360594.88 s (2360590.5599999996 to 2360599.2)
   pole (0.0 m, 0.0 m)
-
 path "12 kicks a turn"
   kind polygon
   centre (0.0 m, 0.0 m)
   radius 384400 km +- 50 km
-  period 2360594.88 s (2360590.5599999996 to 2360599.2)
   kicks 12
+  period 2360594.88 s (2360590.5599999996 to 2360599.2)
   pole (0.0 m, 0.0 m)
-
 path "24 kicks a turn"
   kind polygon
   centre (0.0 m, 0.0 m)
   radius 384400 km +- 50 km
-  period 2360594.88 s (2360590.5599999996 to 2360599.2)
   kicks 24
+  period 2360594.88 s (2360590.5599999996 to 2360599.2)
   pole (0.0 m, 0.0 m)
-
 path "48 kicks a turn"
   kind polygon
   centre (0.0 m, 0.0 m)
   radius 384400 km +- 50 km
-  period 2360594.88 s (2360590.5599999996 to 2360599.2)
   kicks 48
+  period 2360594.88 s (2360590.5599999996 to 2360599.2)
   pole (0.0 m, 0.0 m)
-
 path "The circle"
   kind circle
   centre (0.0 m, 0.0 m)
@@ -50,4 +49,3 @@ path "The circle"
   pole (0.0 m, 0.0 m)
 
 stop at 2360594.88 s (2360590.5599999996 to 2360599.2)
-

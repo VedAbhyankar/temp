@@ -2,8 +2,10 @@ language 1
 scene "A pendulum made by a rod"
   description "A bob held 1 m from a pivot by a constraint, in the Earth's pull: the compiler finds the angle itself."
   no_evidence "an idealized pendulum with the scenario's own numbers: a rigid massless rod, no air"
-axes 2
+
 tier 10
+
+axes 2
 step 0.001 s
 planet earth
 theory newtonian
@@ -15,4 +17,5 @@ particle Bob
 anchor Pivot
   place (0 m, 0 m)
 constraint rod distance(Bob, Pivot) = 1 m
+
 stop at 10 s
