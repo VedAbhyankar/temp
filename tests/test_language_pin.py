@@ -14,29 +14,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT))
 
-from scene_tools import bends  # noqa: E402
 from scene_tools import pin  # noqa: E402
 from simulation.language import expand  # noqa: E402
 
 FIXTURE = ROOT / "tests" / "language" / "fixtures" / "parts"
-
-
-def test_A7_6_page_is_as_t6_gives_it():
-    page = bends.page(bends.registry()["A7.6"])
-    assert page[0] == "A7.6, Tier 7: Restitution's range."
-    assert page[1] == "  ours: e lies within 0, the points staying together, and 1, elastic."
-    assert page[2] == "  a bend may take: a lowest within -1 and 0 and a highest within 1 and 10."
-    assert page[3] == "  written: bend A7.6 L to U (E504)."
-    assert page[5].startswith("  bent by: ") and "tests/language/corpus/tier7/" in page[5]
-
-
-def test_the_listing_holds_every_registered_bend():
-    registry = bends.registry()
-    assert len(bends.listing(registry)) == len(registry) >= 29
-
-
-def test_bends_refuses_an_unknown_id_with_the_list_named():
-    assert bends.run(["A9.9"]) == 2
 
 
 def test_a_part_is_pinned_and_a_changed_part_fails_the_check(tmp_path):

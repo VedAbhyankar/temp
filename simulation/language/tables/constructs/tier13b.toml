@@ -35,8 +35,6 @@ assumption = "A13.19"
 calls = [
   { method = "set_relativity", args = { on = "relativity" }, when = "relativity" },
 ]
-say = "the mechanics is Einstein's with relativity {relativity}, and Newton's with it off"
-slot_say = { relativity = "relativity is {relativity}" }
 example = "relativity on"
 
 [[construct]]
@@ -51,8 +49,6 @@ assumption = "A13.30"
 calls = [
   { method = "set_gravity_at_light_speed", args = { on = "gravity_at_light_speed" }, when = "gravity_at_light_speed" },
 ]
-say = "each body's pull reaches the others at the speed of light: gravity at light speed is {gravity_at_light_speed}"
-slot_say = { gravity_at_light_speed = "gravity at light speed is {gravity_at_light_speed}" }
 example = "gravity_at_light_speed on"
 
 [[construct]]
@@ -68,8 +64,6 @@ assumption = "A13.21"
 calls = [
   { method = "add_event", args = { name = "name", t = "time", place = "place" } },
 ]
-say = "the event {name} is the point of spacetime at time {time} and place {place}, read in any frame"
-slot_say = { time = "it is at time {time}", place = "it is at {place}" }
 example = '''
 event "Near door shuts"
   time 5e-08 s
@@ -90,8 +84,6 @@ assumption = "A13.28"
 calls = [
   { method = "add_light_clock", args = { name = "name", at = "place", across = "across", velocity = "velocity" } },
 ]
-say = "the light clock {name} is two mirrors, the first at {place} and the second {across} from it, moving at {velocity}"
-slot_say = { place = "its first mirror is at {place}", across = "its second mirror is {across} from the first", velocity = "both mirrors move at {velocity}" }
 example = '''
 light_clock "At rest"
   place (0.0, 0.0) m
@@ -113,5 +105,4 @@ assumption = "A13.20"
 calls = [
   { method = "set_lifetime", args = { object_id = "owner", tau = "lifetime" } },
 ]
-say = "{owner} lives {lifetime} at rest"
 example = "body Muon\n  lifetime 2.2e-06 s"

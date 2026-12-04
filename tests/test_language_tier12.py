@@ -3,7 +3,7 @@
 K23: the gas with its wall, hole, piston and snapshots (properties owned by the gas), the Brownian grains, Einstein's pairs
 and Einstein's solids. K24: the heat engine, Kac's ring, the spin lattice, Szilard's engine, Ehrenfest's urns and the van
 der Waals fluid. The file simulation/language/tables/constructs/tier12.toml loads with these rows, each with its forms,
-slots, phase, once, tier, assumption, calls, say, slot_say and example (I6). A property with calls is owned by its gas
+slots, phase, once, tier, assumption, calls and example (I6). A property with calls is owned by its gas
 (K6's rocket precedent), so its example is read inside a gas of its own.
 
 Every row's example matches its form through signatures.check; every call names a method of the Scene whose parameters
@@ -81,7 +81,7 @@ def test_the_tier12_rows_are_in_the_tier12_file_with_their_fields(table, word):
     assert "tier12.toml" in row.where, (word, row.where)
     assert row.tier == "12" and row.assumption == ASSUMPTIONS[word], word
     assert row.phase == PHASES[word], word
-    assert row.built and row.say and row.example and row.calls, word
+    assert row.built and row.example and row.calls, word
     assert row.once is ONCE.get(word, False), word
 
 

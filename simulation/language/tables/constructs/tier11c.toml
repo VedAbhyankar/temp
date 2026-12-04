@@ -47,8 +47,6 @@ assumption = "A11.35"
 calls = [
   { method = "add_field_grid", build = "simulation.language.engine_values.grid_cells", build_args = { count = "cells" }, build_param = "cells", args = { name = "name", cells = "cells", cell = "cell", courant = "courant", boundary = "boundary", origin = "origin" } },
 ]
-say = "the field grid {name} has {cells} cells, each {cell} wide, its Courant number {courant} and its edges {boundary}"
-slot_say = { cells = "it has {cells} cells", cell = "each cell is {cell} wide", courant = "its Courant number is {courant}", boundary = "its edges are {boundary}", origin = "its corner is at {origin}" }
 example = '''
 field_grid "Line"
   cells 200
@@ -77,8 +75,6 @@ assumption = "A11.37"
 calls = [
   { method = "add_field_source", build = "simulation.language.engine_values.place_tuple", build_args = { place = "place" }, build_param = "at", args = { name = "name", grid = "grid", kind = "kind", at = "place", component = "component", amplitude = "amplitude", angular_frequency = "angular_frequency", phase = "phase", width = "width", delay = "delay" } },
 ]
-say = "the current {name} on the grid {grid} drives {kind} along component {component}, at {place}, of amplitude {amplitude}"
-slot_say = { kind = "it is {kind}", place = "it sits at {place}", component = "it drives component {component}", amplitude = "its amplitude is {amplitude}", angular_frequency = "its angular frequency is {angular_frequency}", phase = "its phase is {phase} rad", width = "its width is {width}", delay = "its delay is {delay}" }
 example = '''
 field_grid "Line"
   cells 200
@@ -106,8 +102,6 @@ assumption = "A11.42"
 calls = [
   { method = "add_probe", build = "simulation.language.engine_values.place_tuple", build_args = { place = "place" }, build_param = "at", args = { name = "name", grid = "grid", at = "place" } },
 ]
-say = "the probe {name} on the grid {grid} records the field at {place}"
-slot_say = { place = "it sits at {place}" }
 example = '''
 field_grid "Line"
   cells 200
@@ -131,8 +125,6 @@ assumption = "A11.43"
 calls = [
   { method = "add_driven_charge", args = { name = "name", charge = "charge", path = "path" } },
 ]
-say = "the moving charge {name} carries {charge} along the path {path}, its field retarded from its own past"
-slot_say = { charge = "it carries {charge}", path = "it moves along {path}" }
 example = '''
 path "Lap"
   kind constant_acceleration
@@ -156,8 +148,6 @@ assumption = "A11.49"
 calls = [
   { method = "set_field_formulation", args = { kind = "formulation" } },
 ]
-say = "the electromagnetic field is {formulation}"
-slot_say = { formulation = "the field is {formulation}" }
 example = "field_formulation retarded"
 
 [[construct]]
@@ -171,6 +161,4 @@ assumption = "A13.25"
 calls = [
   { method = "set_speed_of_light", args = { c = "speed" } },
 ]
-say = "light travels at {speed} in this universe"
-slot_say = { speed = "light travels at {speed}" }
 example = "speed_of_light 10.0 m/s"

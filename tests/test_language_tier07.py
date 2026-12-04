@@ -75,7 +75,7 @@ def test_the_tier7_rows_are_in_the_tier07_file_with_their_tier_assumption_phase_
         assert row.tier == TIERS[word], word
         assert row.assumption == ASSUMPTIONS[word], word
         assert row.phase == PHASES[word], word
-        assert row.built and row.say and row.example, word
+        assert row.built and row.example, word
     assert table.top["static"].once is False and table.top["friction"].once is False
     assert table.top["solver"].once is True and table.top["collisions"].once is True
     assert {word for word, row in table.top.items() if "tier07.toml" in row.where} == {"static", "friction", "solver"}

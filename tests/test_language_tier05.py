@@ -39,7 +39,7 @@ def test_the_four_rows_are_in_the_tier05_file_with_their_tier_assumption_and_pha
         row = table.top[word]
         assert "tier05.toml" in row.where, word
         assert (row.tier, row.assumption) == TIERS[word], word
-        assert row.built and row.say and row.example, word
+        assert row.built and row.example, word
         assert row.block == (("stiffness", "rest_length", "cubic") if word == "spring" else ()), word
         assert row.owner is None, word
     assert table.properties[("spring", "stiffness")].tier == "9"

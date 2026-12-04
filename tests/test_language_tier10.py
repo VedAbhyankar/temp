@@ -74,7 +74,7 @@ def test_the_four_rows_are_in_the_tier10_file_with_their_tier_assumption_phase_a
         assert row.assumption.startswith("A10."), (word, row.assumption)
         assert row.phase == PHASE, word
         assert row.once is False, word
-        assert row.built and row.say and row.example, word
+        assert row.built and row.example, word
 
 
 def test_the_forms_are_the_signatures_of_section_2_8(table):
@@ -137,7 +137,7 @@ def test_each_call_names_a_method_of_the_scene_and_takes_its_arguments(table, wo
 
 def test_the_system_s_start_is_the_builder_s_pair_of_its_two_properties(table):
     call = table.top["system"].calls[0]
-    assert call["build"] == "simulation.language.builders.start_state"
+    assert call["build"] == "simulation.language.engine_values.start_state"
     assert call["build_args"] == {"q": "start", "rate": "start_rate"}
     assert call["build_as"] == "start" and call["args"] == {"name": "name", "kind": "kind"}
 
@@ -146,7 +146,7 @@ def test_a_system_lowers_to_its_pair_and_its_integrator(table):
     form = lower.lower(HEADER + SYSTEM_CONTEXT + STOP, file="example.scene")
     system = [call for call in form.calls if call.method == "add_lagrangian_system"][0]
     assert isinstance(system.args["start"].value, F.Build)
-    assert system.args["start"].value.builder == "simulation.language.builders.start_state"
+    assert system.args["start"].value.builder == "simulation.language.engine_values.start_state"
     integrator = [call for call in form.calls if call.method == "set_system_integrator"][0]
     assert integrator.args["method"].value.word == "rk4"
 

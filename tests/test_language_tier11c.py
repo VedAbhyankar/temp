@@ -3,7 +3,7 @@
 The file simulation/language/tables/constructs/tier11c.toml loads with six rows: field_grid, field_source and probe (the
 Yee grid, its sources and probes, on a line of one axis), moving_charge (a driven point charge on a path), field_formulation
 and speed_of_light (the settings of the fields). Each row carries its forms, slots, phase, once, tier, assumption, calls,
-say, slot_say and example (I6). Every row's example matches its form through signatures.check; every call names a method
+example (I6). Every row's example matches its form through signatures.check; every call names a method
 of the Scene whose parameters it takes; every example lowers to the calls of its row. The field grid's boundary has no
 default (the ruling of section 12.5, part 3, item 4): a program that leaves it out is refused with E605.
 
@@ -72,16 +72,10 @@ def test_the_tier11c_rows_are_in_the_tier11c_file_with_their_fields(table):
         assert "tier11c.toml" in row.where, (word, row.where)
         assert row.tier == "11c" and row.assumption == ASSUMPTIONS[word], word
         assert row.phase == PHASES[word] and row.once is ONCE.get(word, False), word
-        assert row.built and row.say and row.example, word
+        assert row.built and row.example, word
         assert row.calls, word
         assert row.block == (), word
 
-
-def test_every_block_slot_has_its_slot_say(table):
-    for word in TIER11C_WORDS:
-        row = table.top[word]
-        block_slots = set(row.slots) - set(signatures.hole_names(row))
-        assert block_slots <= set(row.slot_say), (word, sorted(block_slots - set(row.slot_say)))
 
 
 def test_the_boundary_has_no_default_and_its_absence_is_refused_with_E605(table):

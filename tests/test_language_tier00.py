@@ -139,7 +139,7 @@ def test_the_table_loads_with_the_tier0_rows(table):
         assert row.tier == "0", word
         assert row.built, word
         assert row.phase == PHASES[word], word
-        assert row.say and row.example, word
+        assert row.example, word
         assert "tier00.toml" in row.where, row.where
 
 

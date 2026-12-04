@@ -65,7 +65,7 @@ def test_the_tier11a_rows_are_in_the_tier11a_file_with_their_fields(table):
         assert "tier11a.toml" in row.where, (word, row.where)
         assert row.tier == "11a" and row.assumption == ASSUMPTIONS[word], word
         assert row.phase == PHASES[word], word
-        assert row.built and row.say and row.example, word
+        assert row.built and row.example, word
         assert row.calls, word
         assert row.block == (), word
 

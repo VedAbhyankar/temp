@@ -3,8 +3,8 @@
 # tube of eddy rings braking a magnet, A11.29), ring (a closed round wire, A11.22), carry_magnet (a point magnet carried
 # by a body, A11.11) and lenz_sign (the sign of Lenz's law, A11.21). A row lives in the file of the earliest tier it
 # needs (D28): every row here is Tier 11b. Each row: word; forms (section 2.8's signatures, each hole named by its slot);
-# slots, each with its type and required; phase (I3); once (S53); tier and assumption; calls (W1 templates); say
-# (T4); slot_say for every block slot (T4); example (T10).
+# slots, each with its type and required; phase (I3); once (S53); tier and assumption; calls (W1 templates);
+# example (T10).
 #
 # Open points (K17; the sprint's report):
 #  - phases (I3): lenz_sign is a setting before any body (2, once). bar_on_rails, copper_tube, ring and carry_magnet make
@@ -45,8 +45,6 @@ assumption = "A11.20"
 calls = [
   { method = "add_bar_on_rails", args = { name = "name", body_id = "body", length = "length", field = "field", resistance = "resistance", axis = "axis" } },
 ]
-say = "the bar {name} rides on rails, its body {body}, of length {length} in the field {field}, its circuit of resistance {resistance}"
-slot_say = { body = "the bar is the body {body}", length = "the bar is {length} long", field = "the field through the circuit is {field}", resistance = "the circuit's resistance is {resistance}", axis = "the rails run along {axis}" }
 example = '''
 bar_on_rails Rails
   body Bar
@@ -69,8 +67,6 @@ declares = "magnet"
 calls = [
   { method = "carry_magnet", args = { name = "name", moment = "moment", carried_by = "carried_by" } },
 ]
-say = "the magnet {name} with the moment {moment} is carried by {carried_by}"
-slot_say = { moment = "the moment is {moment}", carried_by = "the body that carries it is {carried_by}" }
 example = '''
 carry_magnet Moment
   moment 2.2e5 A m^2
@@ -94,8 +90,6 @@ assumption = "A11.29"
 calls = [
   { method = "add_copper_tube", args = { name = "name", magnet = "magnet", inner = "inner", outer = "outer", conductivity = "conductivity", axis = "axis", extent = "extent" } },
 ]
-say = "the copper tube {name} round the magnet {magnet} has the inner radius {inner} and the outer radius {outer}"
-slot_say = { magnet = "the tube is round the magnet {magnet}", inner = "the inner radius is {inner}", outer = "the outer radius is {outer}", conductivity = "the tube's conductivity is {conductivity}", axis = "the tube's axis is {axis}", extent = "the tube's drawn extent is {extent}" }
 example = '''
 copper_tube Pipe
   magnet Moment
@@ -119,8 +113,6 @@ assumption = "A11.22"
 calls = [
   { method = "add_ring", args = { name = "name", centre = "centre", radius = "radius", wire_radius = "wire_radius", resistivity = "resistivity", axis = "axis" } },
 ]
-say = "the ring {name} has its centre at {centre}, radius {radius} and wire of radius {wire_radius}"
-slot_say = { centre = "the ring's centre is {centre}", radius = "the ring's radius is {radius}", wire_radius = "the wire's radius is {wire_radius}", resistivity = "the wire's resistivity is {resistivity}", axis = "the ring's axis is {axis}" }
 example = '''
 ring Coil
   centre (0.0, 0.0) m
@@ -139,5 +131,4 @@ assumption = "A11.21"
 calls = [
   { method = "set_lenz_sign", args = { sign = "sign" } },
 ]
-say = "Lenz's law has the sign {sign}"
 example = "lenz_sign 1"

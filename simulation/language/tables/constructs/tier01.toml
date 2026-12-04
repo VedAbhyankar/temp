@@ -33,7 +33,6 @@
 #    to slots. The lowering (B23) must read them, or the spec must name a field for them.
 #  - a template's `if` reads the block's property `kind`, which is not a slot of the path row.
 #  - the row's example holds six paths, one per kind, so each form has its example; the test checks each path.
-#  - say = "the path {name} ..." names the slot of the path row; the kind's sentence is the kind row's (B27 reads it).
 #  - assumptions: the path row and the kind row carry A1.20 (the closed form, the row's introducing assumption); the
 #    polygon's word carries A1.32 (a polygon of kicks stands for a circle to its model error). The helix's word keeps
 #    A1.20; A1.27 concerns the handedness of the frames the handedness presets read.
@@ -50,7 +49,6 @@ calls = [
   { method = "set_metric", args = { name = "metric" }, if = { metric = "manhattan" } },
   { method = "set_metric", args = { name = "metric" }, if = { metric = "chebyshev" } },
 ]
-say = "the scene measures distance by the {metric} metric"
 example = "metric manhattan"
 
 # The path (K3; S30, A1.20, A1.25, A1.32). A path is a body moved along a curve the engine gives in closed form (A1.20);
@@ -92,8 +90,6 @@ calls = [
   { method = "add_path", build = "physics.kinematics.helix.helix", build_args = { radius = "radius", rate = "rate", climb = "climb" }, args = { name = "name", pole = "pole" }, if = { kind = "helix" } },
   { method = "add_path", build = "physics.kinematics.polygon.polygon_path", build_args = { centre = "centre", radius = "radius", period = "period", n = "kicks" }, args = { name = "name", pole = "pole" }, if = { kind = "polygon" } },
 ]
-say = "the path {name}, a curve prescribed in closed form"
-slot_say = { centre = "the centre is {centre}", radius = "the radius is {radius}", phase = "the phase is {phase}", rate = "the rate is {rate}", rate_change = "the rate change is {rate_change}", x = "the start is at {x}", v = "the start velocity is {v}", a = "the acceleration is {a}", start = "the start is {start}", speed = "the speed along is {speed}", amplitude = "the amplitude is {amplitude}", wavenumber = "the wavenumber is {wavenumber}", climb = "the climb is {climb}", kicks = "the number of kicks is {kicks}", period = "the period is {period}", pole = "the pole is {pole}" }
 example = '''
 path Stone
   kind circle
@@ -147,7 +143,6 @@ once = true
 tier = "1"
 assumption = "A1.20"
 calls = []
-say = "the path is a {kind}, read at the scene's clock"
 
 # The curve (a still guide): a path drawn as a fixed line with no rider on it (add_curve). Its quantities and kinds
 # are the path's without a rate (a curve has no clock; physics/kinematics/guides.py builds it), drawn whole over the span
@@ -183,8 +178,6 @@ calls = [
   { method = "add_curve", build = "physics.kinematics.guides.helix", build_args = { radius = "radius", climb = "climb" }, args = { name = "name", pole = "pole" }, if = { kind = "helix" } },
   { method = "add_curve", build = "physics.kinematics.polygon.polygon_path", build_args = { centre = "centre", radius = "radius", period = "period", n = "kicks" }, args = { name = "name", pole = "pole" }, if = { kind = "polygon" } },
 ]
-say = "the curve {name}, a still guide drawn in closed form, with no rider"
-slot_say = { centre = "the centre is {centre}", radius = "the radius is {radius}", phase = "the phase is {phase}", x = "the start is at {x}", v = "the start velocity is {v}", a = "the acceleration is {a}", start = "the start is {start}", speed = "the speed along is {speed}", amplitude = "the amplitude is {amplitude}", wavenumber = "the wavenumber is {wavenumber}", climb = "the climb is {climb}", kicks = "the number of kicks is {kicks}", period = "the period is {period}", pole = "the pole is {pole}" }
 example = '''
 curve Stone
   kind circle
@@ -233,4 +226,3 @@ once = true
 tier = "1"
 assumption = "A1.20"
 calls = []
-say = "the curve is a {kind}"

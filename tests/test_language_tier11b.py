@@ -3,7 +3,7 @@
 K17: bar_on_rails (a bar sliding on rails, A11.20), copper_tube (a tube of eddy rings, A11.29), ring (a closed round
 wire, A11.22), carry_magnet (a point magnet carried by a body, A11.11) and lenz_sign (the sign of Lenz's law, A11.21).
 The file simulation/language/tables/constructs/tier11b.toml loads with these rows, each with its forms, slots, phase,
-once, tier, assumption, calls, say, slot_say and example (I6). Every row's example matches its form through
+once, tier, assumption, calls and example (I6). Every row's example matches its form through
 signatures.check; every call names a method of the Scene whose parameters it takes; every example lowers to the calls of
 its row; and the Tier 11b corpus checks and lowers. The corpus's K17 lines are comments ("not yet"), so the corpus
 programs lower without them; the same lines written as real constructs are tested below.
@@ -67,7 +67,7 @@ def test_the_tier11b_rows_are_in_the_tier11b_file_with_their_fields(table):
         assert "tier11b.toml" in row.where, (word, row.where)
         assert row.tier == "11b" and row.assumption == ASSUMPTIONS[word], word
         assert row.phase == PHASES[word], word
-        assert row.built and row.say and row.example, word
+        assert row.built and row.example, word
         assert row.calls, word
         assert row.block == (), word
 
