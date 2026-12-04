@@ -4,7 +4,11 @@ The Patriot's range gate drifted because its register held a tenth of a second t
 
 ### The calculator's answer
 
-After n ticks the lag is n × (0.1 s − held tick). The cut register holds a tick 9.54 × 10⁻⁸ s short, and its lag reaches 0.343 s after 3.6 × 10⁶ ticks. A register with no least count holds 0.1 s itself: the bracket is zero, and so is the lag, however many ticks pass.
+After $n$ ticks the lag is
+
+$$ Δt = n × (0.1 s − held tick) $$
+
+The cut register holds a tick $9.54 × 10⁻⁸ s$ short, and its lag reaches 0.343 s after $3.6 × 10⁶$ ticks. A register with no least count holds 0.1 s itself: the bracket is zero, and so is the lag, however many ticks pass.
 
 ### In the scene
 
@@ -16,7 +20,18 @@ At t = 1 h, the lag reads 0 s and the gate sits on the Scud; PATRIOT_CLOCK's cut
 
 At t = 20 h, the lag is 0 s; the cut's 68.7 ms and 115.1 m.
 
-At t = 100 h, the lag is 0 s and the gate within 0.1 mm of the Scud, the rounding of two positions 6.035 × 10⁸ m from the start; PATRIOT_CLOCK's cut lags 0.343 s and 575.5 m.
+At t = 100 h, the lag is 0 s and the gate within 0.1 mm of the Scud, the rounding of two positions $6.035 × 10⁸ m$ from the start; PATRIOT_CLOCK's cut lags 0.343 s and 575.5 m.
+
+::: figure plot
+xlabel: hours of uptime
+ylabel: range gate behind the Scud, m
+curve: exact register, no lag | 0*x | 0 | 100
+curve: cut register, 23 places | 1676.4*36000*x*0.1*2**-20 | 0 | 100 | 4 3
+point: the run, exact | 1 | 0
+point: the run, exact | 20 | 0
+point: the run, exact | 100 | 0
+caption: The range gate's error against uptime: the exact register's flat line at zero, where the run's readings lie, beside the cut register's line of PATRIOT_CLOCK, rising to 575.5 m at 100 h.
+:::
 
 ### What it shows
 
@@ -24,7 +39,11 @@ The lag is the whole of the Patriot's failure, and it vanishes with the least co
 
 ### Try
 
-Set A0.44 to "chop" with 24 places: the cut drops 0.6 of a unit of 2⁻²⁴ s, and the lag falls to 3/8 of the 23-place figure, 0.129 s at 100 h.
+Set A0.44 to "chop" with 24 places: the cut drops 0.6 of a unit of $2⁻²⁴ s$, and the lag falls to
+
+$$ (0.6 × 2⁻²⁴)/(0.8 × 2⁻²³) = 3/8 $$
+
+of the 23-place figure, 0.129 s at 100 h.
 
 ### Where the model stops
 

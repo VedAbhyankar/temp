@@ -4,7 +4,23 @@ The Patriot battery at Dhahran held a tenth of a second in a register of 23 bina
 
 ### The calculator's answer
 
-In units of 2⁻²³ s, a tenth of a second is 838 860.8. A cut keeps 838 860, each tick 0.8 × 2⁻²³ s = 9.54 × 10⁻⁸ s short; rounding keeps 838 861, each tick 0.2 × 2⁻²³ s = 2.38 × 10⁻⁸ s long. The rounding clock runs ahead by a quarter of the cut's lag: over the 3.6 × 10⁶ ticks of 100 h it gains 0.0858 s, and a Scud at 1676.4 m/s covers 143.9 m in that time.
+In units of $2⁻²³ s$, a tenth of a second is
+
+$$ 0.1 × 2²³ = 838 860.8 $$
+
+A cut keeps 838 860, rounding 838 861:
+
+$$
+cut: 0.8 × 2⁻²³ s = 9.54 × 10⁻⁸ s short each tick
+nearest: 0.2 × 2⁻²³ s = 2.38 × 10⁻⁸ s long each tick
+$$
+
+The rounding clock runs ahead by a quarter of the cut's lag. Over the $3.6 × 10⁶$ ticks of 100 h:
+
+$$
+Δt = 3.6 × 10⁶ × 2.38 × 10⁻⁸ s = 0.0858 s
+uΔt = 1676.4 m/s × 0.0858 s = 143.9 m
+$$
 
 ### In the scene
 
@@ -16,7 +32,18 @@ At t = 1 h, the clock is 0.86 ms ahead and the gate 1.44 m ahead of the Scud; th
 
 At t = 20 h, 17.2 ms and 28.8 m ahead; the cut's 68.7 ms and 115.1 m behind.
 
-At t = 100 h, the clock is 85.8 ms and the gate 143.9 m ahead; PATRIOT_CLOCK's cut is 343.3 ms and 575.5 m behind. The position readings, printed to six figures at 6.03504 × 10⁸ m, hide the gap; the register's lag reading shows it.
+At t = 100 h, the clock is 85.8 ms and the gate 143.9 m ahead; PATRIOT_CLOCK's cut is 343.3 ms and 575.5 m behind. The position readings, printed to six figures at $6.03504 × 10⁸ m$, hide the gap; the register's lag reading shows it.
+
+::: figure plot
+xlabel: hours of uptime
+ylabel: clock ahead of true time, s
+curve: nearest, +0.2 × 2⁻²³ s a tick | 36000*x*0.2*2**-23 | 0 | 100
+curve: cut, −0.8 × 2⁻²³ s a tick | -36000*x*0.8*2**-23 | 0 | 100
+point: the run, nearest | 1 | 0.00086
+point: the run, nearest | 20 | 0.0172
+point: the run, nearest | 100 | 0.0858
+caption: The clock's error against uptime for the two rules: straight lines of opposite sign, the rounding clock's a quarter as steep as the cut's. The dots are the run's readings at 1, 20 and 100 h.
+:::
 
 ### What it shows
 
@@ -24,7 +51,7 @@ The drift is the fraction the register cannot hold, made ten times a second for 
 
 ### Try
 
-Set the places to 24: 0.1 × 2²⁴ = 1 677 721.6, so a cut drops 0.6 of a unit, a rounding adds 0.4, and their ratio is 1.5. Set the register to "exact" for CLOCK_WITHOUT_A_LEAST_COUNT.
+Set the places to 24: $0.1 × 2²⁴ = 1 677 721.6$, so a cut drops 0.6 of a unit, a rounding adds 0.4, and their ratio is 1.5. Set the register to "exact" for CLOCK_WITHOUT_A_LEAST_COUNT.
 
 ### Where the model stops
 
