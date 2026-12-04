@@ -94,6 +94,23 @@ def test_the_turning_hoops_assumptions_are_read_from_its_world():
     assert "a point in space" in text and "implicit-midpoint" in text
 
 
+def test_the_turning_hoops_hamiltonian_is_the_jacobi_integral_not_e():
+    from simulation.language import principles
+    world = principles.world_of((ROOT / "worlds/action/TURNING_HOOP.scene").read_text(), "hoop")
+    text = "\n".join(dict(principles.report(world))["Phase space (Hamilton)"])
+    assert "H is the Jacobi integral T2 - T0 + U; E = T + U differs from it" in text
+    assert "+-" not in text and "e+" not in text
+
+
+def test_the_rod_pendulums_step_is_symplectic_and_its_cloud_keeps_its_area():
+    from simulation.language import principles
+    sections, _checked = principles.for_program(ROOT / "worlds/action/ROD_PENDULUM.scene")
+    text = "\n".join(dict(sections)["Phase space (Hamilton)"])
+    assert "H = T + U = E" in text
+    assert "symplectic (A10.7)" in text
+    assert "kept within the bound (Liouville)" in text
+
+
 def test_ball_drop_steps_by_its_action_and_lands_in_the_closed_forms_step():
     from simulation import readings
     from simulation.language import pipeline, run as language_run
