@@ -78,6 +78,7 @@ class PlaneView(PlaneAxes, SpaceView):
             "Wheel to zoom, drag empty ground to pan, double-click to fit; drag a body to "
             "move it, a ring to set its arrow; right-click to add a body"
         )
+        self.ground_marks = []  # [(x in metres, label)]: measured places drawn on the ground
         self.graph = GraphView()  # y(t) and v_y(t) of a motion along one axis, in a column beside it (never shown itself)
         self.graph.show_slopes = False
         self._trails = TrailCache()  # each body's path, projected and clipped once and extended (viz.trail_cache)
@@ -193,6 +194,7 @@ class PlaneView(PlaneAxes, SpaceView):
         for body in self._bodies:
             self._draw_body(painter, projection, body, ink)
         self._draw_overlays(painter, projection)
+        self._draw_ground_marks(painter, projection, ink)
         self._draw_ground_tag(painter)  # after the bodies: clear of their names, discs and arrows
         self._draw_frame(painter, projection, ink, step)
         self._draw_titles(painter, ink)
@@ -235,6 +237,39 @@ class PlaneView(PlaneAxes, SpaceView):
             if any("static" in body for body in self._bodies):
                 text = "ground, y = 0: only a static body stops a body"
             self._ground_tag = (text, ground)  # placed once the discs are known (_draw_ground_tag)
+
+    def _draw_ground_marks(self, painter, projection, ink):
+        """Measured places on the ground (a record's landing distances): a diamond on the ground's line and a leader up
+        to its label, the labels in rows above the ground, each in the first row clear of the labels drawn."""
+        ground = self._ground_band_top()
+        if not self.ground_marks or ground is None or self._straight():
+            return
+        metrics = painter.fontMetrics()
+        high = metrics.height() + 4
+        edge = QColor(theme.INK_2)
+        rows, leaders = [], []
+        for x_metres, text in sorted(self.ground_marks):
+            x = projection.to_screen(x_metres, 0.0)[0]
+            wide = metrics.horizontalAdvance(text) + 10
+            left = min(x - 2.0, self._drawn_width() - wide - 4.0)
+            for row in range(len(self.ground_marks) + 6):
+                top = ground - 40 - row * (high + 2)
+                place = QRectF(left, top, wide, high)
+                if not any(place.adjusted(-2, -1, 2, 1).intersects(taken) for taken in rows + self._names):
+                    break
+            rows.append(place)
+            self._names.append(place)
+            leaders.append((x, ground, place))
+        painter.setPen(QPen(edge, 1.0, Qt.PenStyle.DotLine))
+        for x, row, place in leaders:
+            painter.drawLine(QPointF(x, row), QPointF(x, place.bottom()))
+        for (x, row, place), (_, text) in zip(leaders, sorted(self.ground_marks)):
+            painter.setPen(QPen(edge, 1.2))
+            painter.setBrush(QBrush(QColor("#ffffff")))
+            painter.drawPolygon(QPolygonF([QPointF(x, row - 5), QPointF(x + 5, row),
+                                           QPointF(x, row + 5), QPointF(x - 5, row)]))  # fmt: skip
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            chip(painter, place, text, theme.INK_2)
 
     def _ground_band_top(self):
         """The pixel row of the ground's line where a ground is drawn and on screen, else None: a label stays above it."""
@@ -438,7 +473,7 @@ class PlaneView(PlaneAxes, SpaceView):
         self._draw_shape(painter, point, body, projection.scale)
         self._draw_vectors(painter, projection, body, point, colour)
         self._draw_disc(painter, point, body, ink)
-        self._draw_name(painter, point, body_label(body), ink)
+        self._draw_name(painter, point, body['name'] if len(self._bodies) > 6 else body_label(body), ink)  # a crowd of bodies: names alone
 
     def _draw_titles(self, painter, ink):
         """The axes' names, and the selected body's position, velocity and speed;
