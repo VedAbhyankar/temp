@@ -73,15 +73,16 @@ $ python tools/world.py run tests/language/tutorial/01_first_drop.scene
 program  01_first_drop.scene
 stop     stop when landing
 
-watch    t         low                 high                label
-landing  2.0185 s  2.0179999999999993  2.0190000000000006  proven
+watch    t         low     high    label
+landing  2.0185 s  2.0180  2.0190  proven
 ```
 
 The run prints the program, its stop, and one row for each watch.
 
 - `t` is the middle of the range of the moment at which the watch fires.
 - `low` and `high` are the ends of that range. The range holds the moment at which the model's ball reaches 0.0 m.
-  Each end is rounded outward to the next binary64 number, so the ends show the rounding of the machine.
+  The run keeps each end as a binary64 number, rounded outward. The table prints each number to the place of the
+  leading digit of the radius, so the two ends differ in their last digit.
 - `proven` means that the arithmetic of the run proves the range. Each operation rounds outward, and the truncation
   error of the integrator in each step is added to the range. `estimated` means that a bound in the engine is an
   estimate.
@@ -116,8 +117,8 @@ $ python tools/world.py run tests/language/tutorial/01_drop_coarse_step.scene
 program  01_drop_coarse_step.scene
 stop     stop when landing
 
-watch    t                     low                high                label
-landing  2.0149999999999997 s  2.009999999999999  2.0200000000000005  proven
+watch    t        low    high   label
+landing  2.015 s  2.010  2.020  proven
 ```
 
 A step ten times longer gives a wider window.
@@ -148,8 +149,8 @@ $ python tools/world.py run tests/language/tutorial/01_drop_fine_step.scene
 program  01_drop_fine_step.scene
 stop     stop when landing
 
-watch    t         low                 high                label
-landing  2.0183 s  2.0181999999999993  2.0184000000000006  proven
+watch    t         low     high    label
+landing  2.0183 s  2.0182  2.0184  proven
 ```
 
 A step five times shorter gives a narrower window, and the run takes five times the steps. Each range holds the
@@ -198,13 +199,13 @@ $ python tools/world.py run tests/language/tutorial/01_drop_asked.scene
 program  01_drop_asked.scene
 stop     stop when landing
 
-watch    t         low                 high                label
-landing  2.0185 s  2.0179999999999993  2.0190000000000006  proven
+watch    t         low     high    label
+landing  2.0185 s  2.0180  2.0190  proven
 
-answer     value                    low                  high                 label
-fall_time  2.0185 s                 2.0179999999999993   2.0190000000000006   proven
-speed      -19.817127767055716 m/s  -19.826948159857977  -19.807307374253455  proven
-pull       9.820223351660761 m/s^2  9.820223292532532    9.82022341078899     proven
+answer     value             low         high        label
+fall_time  2.0185 s          2.0180      2.0190      proven
+speed      -19.817 m/s       -19.827     -19.807     proven
+pull       9.82022335 m/s^2  9.82022329  9.82022341  proven
 ```
 
 The speed is negative because y points up. Its range is wider than the moment's, since the ball's speed changes by
@@ -311,8 +312,8 @@ $ python tools/world.py run tests/language/tutorial/01_exercise_1_answer.scene
 program  01_exercise_1_answer.scene
 stop     stop when landing
 
-watch    t         low                high               label
-landing  3.0275 s  3.026999999999999  3.028000000000001  proven
+watch    t         low     high    label
+landing  3.0275 s  3.0270  3.0280  proven
 ```
 
 By hand, sqrt(2 × 45 m / 9.82022 m/s²) = 3.0273 s, inside the range.
@@ -343,8 +344,8 @@ $ python tools/world.py run tests/language/tutorial/01_exercise_2_answer.scene
 program  01_exercise_2_answer.scene
 stop     stop when landing
 
-watch    t         low                high               label
-landing  4.9625 s  4.961999999999999  4.963000000000002  proven
+watch    t         low     high    label
+landing  4.9625 s  4.9620  4.9630  proven
 ```
 
 The Moon's pull at its surface is about a sixth of the Earth's, so the fall takes about the square root of six times

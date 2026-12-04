@@ -167,9 +167,9 @@ $ python tools/world.py run tests/language/tutorial/06_throw_forward.scene
 program  06_throw_forward.scene
 stop     stop at 1.5 s
 
-answer    value                    low                    high                   label
-height    11.009613896895736 m     11.002248662860195     11.016979130931277     proven
-velocity  -0.0303350274908828 m/s  -0.030335116184473127  -0.030334938797292474  proven
+answer    value            low          high         label
+height    11.010 m         11.002       11.017       proven
+velocity  -0.03033503 m/s  -0.03033512  -0.03033494  proven
 ```
 
 At 1.5 s the ball is at 11.0096 m, moving at −0.03 m/s, just past its top. The next program starts from exactly that state
@@ -204,9 +204,9 @@ $ python tools/world.py run tests/language/tutorial/06_throw_backward.scene
 program  06_throw_backward.scene
 stop     stop at -1.5 s
 
-answer   value                   low                   high                label
-lowest   0.014725424915815343 m  0.007365100992535286  0.0220857488390954  proven
-fastest  14.7 m/s                14.69999991130641     14.700000088693589  proven
+answer   value            low          high         label
+lowest   0.015 m          0.007        0.022        proven
+fastest  14.70000000 m/s  14.69999991  14.70000009  proven
 ```
 
 The ball's greatest speed in the backward run, 14.7 m/s, is the speed it was thrown with. Its lowest height is
@@ -307,8 +307,8 @@ $ python tools/world.py run tests/language/tutorial/06_exercise_1_answer.scene
 program  06_exercise_1_answer.scene
 stop     stop at -4 s
 
-answer  value                 low                 high                label
-lowest  -4.990503339149959 m  -4.993751759866832  -4.987254918433086  proven
+answer  value     low     high    label
+lowest  -4.991 m  -4.994  -4.987  proven
 ```
 
 By hand, 8 m − ½ × 1.624 m/s² × (4 s)² = −4.99 m, inside the range. A ball at rest running backward falls as it does

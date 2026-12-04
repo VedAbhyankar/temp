@@ -63,4 +63,4 @@ constructs of each tier (`tables/constructs/`) and the error codes (`tables/code
 | The stage functions have the suffix `_stage`; `pipeline.check` keeps its name and runs lex to lower. | `check` is called by the sandbox, the presets and the principles report. |
 | Link holds the include expansion and the name resolution; dataset records and functions resolve at build. | Link needs only the tree and the lock. Records need the datasets, which a `.world` carries. |
 | Lint reports `default` findings but they do not set exit status 1. | Most programs leave the integrator to the Scene. The finding is information. |
-| The run output keeps the full binary64 ends of each range. | The ends are proven enclosures. Rounding them would lose the proof. |
+| The run output prints a range's value and ends to the place of the radius's leading figure (`table.span`, the rule of `viz/formatting.py`); the evidence label is the last column, in full. | The ends are then told apart in few digits. The full binary64 ends stay in the run and in `--json` of the form. |
