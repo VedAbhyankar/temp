@@ -344,7 +344,7 @@ class Systems:
                     before = record.phase
                     record.phase = _one(record, before, h)
                     if spans is not None:
-                        spans[0].append(record.phase)
+                        spans[0].extend(_events(record) + [record.phase])
                     record.steps += 1
                     for cut in cuts:  # A10.14: each crossing with its window
                         self._cross(record, cut, before)
@@ -354,12 +354,12 @@ class Systems:
                     shadow = [record.shadow]
                     for _ in range(2 * n):
                         record.shadow = _one(record, record.shadow, 0.5 * h)
-                        shadow.append(record.shadow)
+                        shadow.extend(_events(record) + [record.shadow])
                 if spans is not None:  # A10.10: an action world's watches also need a run at a quarter of it
                     quarter = [record.quarter]
                     for _ in range(4 * n):
                         record.quarter = _one(record, record.quarter, 0.25 * h)
-                        quarter.append(record.quarter)
+                        quarter.extend(_events(record) + [record.quarter])
                     spans += [shadow, quarter]
                 record.spans = spans
                 if spans is not None and record.ledger is not None:  # A19.8: dissipation into the subsystems
@@ -653,7 +653,19 @@ def _one(record, phase, h):
     if method == "implicit-midpoint":
         return integrators.implicit_midpoint(system, phase, h)
     step = integrators.STEPS[method]
+    if getattr(system, "coulomb", False):  # A19.10: event-driven through each stop of Coulomb's friction
+        *system.events, end = system.coulomb_substep(step, phase, h)
+        return end
     return system.to_phase(step(system, system.to_state(phase), h))
+
+
+def _events(record):
+    """The stops inside the substep just taken (A19.10), cleared."""
+    found = getattr(record.system, "events", None)
+    if not found:
+        return []
+    record.system.events = []
+    return found
 
 
 def _eccentricity(record):

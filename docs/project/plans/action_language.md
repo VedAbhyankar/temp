@@ -244,8 +244,8 @@ C3. Surface: `subsystem NAME` (capacity, temperature, relaxation, grain lumped) 
     `into NAME`. The motion is the implicit subsystem at (theory, particles). Reason: no new grammar; a block slot.
 C4. The energy a dissipation takes, P = q_dot . dR/dq_dot by one dual, is integrated per run (h, h/2, h/4) by the
     trapezoid with Euler-Maclaurin's end correction (order four, as RK4); T = T0 + U/C; P >= 0 checked on A19.8's
-    line every substep; the balance E0 - E - U closes by C1's Richardson rule. FRICTION_HEATS_FLOOR stops at 0.4 s,
-    before the block's first turn, where Coulomb's force flips and a step that holds the kink loses its order.
+    line every substep; the balance E0 - E - U closes by C1's Richardson rule. (FRICTION_HEATS_FLOOR stopped at 0.4 s,
+    before the first turn; D3 lifts it.)
 
 ## Decisions (milestone A4, 2026-12-04, item 94)
 
@@ -292,3 +292,12 @@ D2. The top stretch's margin is read against the edges above it: special -> clas
     nothing and reads 0. The quantum term takes the lightest mass, the time since the start and L the farthest
     displacement from the start. The map names the binding term: PROBE_PAST_POINT_THREE_C ends at 8.79e+51
     (hbar t/(m L^2)).
+D3. Coulomb's friction is set-valued at rest (A19.10), stepped event-driven, not regularized. A regularization
+    (tanh(v/eps)) is stiff at small eps and leaves creep of order eps; the event-driven solution is the exact
+    solution of the set-valued law (Moreau's sweeping process in one dimension; Pfeiffer and Glocker, Multibody
+    Dynamics with Unilateral Contacts, 1996, chapter 7). Within a slip RK4 steps the smooth force. Where q_dot . d
+    falls to zero, bisection on the step's length finds the stop to float spacing; q_dot is set to 0; the stick test
+    is f . w <= R(w). Each run (h, h/2, h/4) finds its own stops, and the ledger integrates each piece with the
+    force held through the stop, so the balance keeps order four. FRICTION_HEATS_FLOOR (spring now 50 N/m, run to
+    2 s) turns four times and sticks at x = 0.00406651 m at 1.0849 s, 7.5e-13 m from the closed form. The sheet's U
+    is the mechanical loss to 6.4e-11 J. The balance closes: 6.1e-14 +- 1.8e-13 J, ratio 15.3 (order 4: 16).
