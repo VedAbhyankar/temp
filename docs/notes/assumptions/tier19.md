@@ -9,3 +9,4 @@ The assumptions the registries hold for this tier, engine and simulation, writte
 | A19.4 | 19 | engine | A solar-type star burns hydrogen amounting to a tenth of its mass on the main sequence, within [0.07, 0.12] | - |
 | A19.5 | 19 | engine | Eddington's standard model: L = (1 - beta) L_Edd, with beta the gas share, and L in (0, L_Edd] | - |
 | A19.6 | 19 | engine | Kramers's opacity holds through the radiative zone, and the mass-radius law is R ~ M^nu with nu in [0, 1] | - |
+| A19.7 | 19 | engine | A limit of the tree of theories holds below the radius of its expansion | - |
