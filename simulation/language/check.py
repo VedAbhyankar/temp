@@ -366,7 +366,9 @@ class _Checker:
             help_text = (f"write the {slot_word} in {unit_words(slot.unit, self.units)}, such as "
                          f"{self.example(written, wanted)}.")
         else:
-            desc = f"a vector of {axes} components in {_unit_of(wanted)}, or a place in {_unit_of(wanted)}"
+            desc = f"a vector of {axes} components in {_unit_of(wanted)}"
+            if _unit_of(wanted) == "m":
+                desc += f", or a place in {_unit_of(wanted)}"
             zeros = ", ".join("0" for _ in range(axes))
             help_text = (f"write the {name} as {axes} components in {unit_words(slot.unit, self.units)}, such as "
                          f"({zeros}) {_unit_of(wanted)}.")

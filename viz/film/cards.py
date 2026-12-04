@@ -114,10 +114,16 @@ def draw_end(painter, size, scene, title, shot, alpha=1.0):
     proven = {}
     if hasattr(scene.stop, "object_ids") and scene.occurrences(scene.stop):
         proven = scene.occurrences(scene.stop)[-1].calculator_states or {}
+    landed = {}  # a body rested by a watch lies where that watch proves it (its calculator's place, within its radius),
+    for occurrence in scene.occurrences():  # not at the step that noticed it: equal ranges then print equal
+        for object_id, (place, _) in (occurrence.calculator_states or {}).items():
+            landed[object_id] = [float(c.value) for c in place.components]
     for index, obj in enumerate(scene.objects()[:8]):
         place, velocity = plane.sample(scene.trace(obj.id), scene.axes, clock)
         if obj.id in proven:  # the reading the stop watch proves at its firing: the calculator's, within its radius
             place, velocity = ([float(c.value) for c in part.components] for part in proven[obj.id])
+        elif obj.id in landed:
+            place = landed[obj.id]
         colour = palette.series[index % len(palette.series)]
         y += 52 * s
         painter.setPen(Qt.PenStyle.NoPen)

@@ -4,23 +4,29 @@ scene "Huygens's De vi centrifuga"
   follow "Ball on the circle"
   view plane
   strobe 0.1 s
-axes 2
+
 tier 1
+
+let foot = 0.3139 m
+let fall = hull((15 + 7.25 / 12) * foot, (15 + 7.75 / 12) * foot)
+let drop = 2 * fall / (1 s)^2
+
+axes 2
 step 0.001 s
+
 path "Ball on the circle"
   kind circle
   centre (0.0 m, 1.0 m)
   radius 1.0 m
   phase 0.0 rad
-  rate 3.1319921775125814 rad/s (3.1296535351377144 to 3.1343290749377304)
+  rate sqrt(drop / (1.0 m)) * 1 rad
   rate_change 0.0 rad/s^2
   pole (0.0 m, 1.0 m)
-
 body "Stone let fall"
   x (2.0 m, 0.5 m)
   v (0.0 m/s, 0.0 m/s)
-  a (0.0 m/s^2, -9.809375000000001 m/s^2 (9.794731249999995 to 9.824018750000006))
+  a (0.0 m/s^2, -drop)
 
 watch w1: "Stone let fall".y reaches 0.0 m
-stop when w1
 
+stop when w1

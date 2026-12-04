@@ -574,6 +574,33 @@ The explainer says: "{owner} is slowed by a drag of {damping}".
 The example of `body` above sets this property.
 
 
+## `body colour`
+
+A property of `body`, written in its block.
+
+Syntax:
+
+```
+colour <hue>
+```
+
+Phase 4, at most once. The row needs tier 0, and the assumption A0.34 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| hue | quantity rad | angle | yes | none | none | A0.34 | 0 |
+
+Scene calls:
+
+- `Scene.set_hue(object_id=owner, hue=hue)`.
+
+The explainer says: "{owner} is drawn at hue {hue}".
+
+The example of `body` above sets this property.
+
+
 ## `rest`
 
 Syntax:

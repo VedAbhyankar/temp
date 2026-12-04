@@ -1,13 +1,16 @@
 language 1
 scene "A wheel spun up: the pull is not toward the centre"
   description "A wheel of radius 2 m spun up from rest at 1 rad/s^2: at 3 s its acceleration is 6 degrees off the centre line, its normal part 18 m/s^2 and its tangential part 2 m/s^2."
-  follow "Rim"
+  follow Rim
   view plane
   show position
   no_evidence "a method case: it shows what the step, the ranges or the arithmetic do, and no measured motion is modelled"
-axes 2
+
 tier 1
+
+axes 2
 step 0.001 s
+
 path Rim
   kind circle
   centre (0.0 m, 0.0 m)
@@ -18,4 +21,3 @@ path Rim
   pole (0.0 m, 0.0 m)
 
 stop at 3.0 s
-

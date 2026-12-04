@@ -77,6 +77,7 @@ class Preset:
         "shows",
         "stop",
         "program",
+        "_explainers",
         "_lines",
     )
 
@@ -100,11 +101,12 @@ class Preset:
         shows=(),
         stop=None,
         program=None,
+        explainers=None,
     ):
         if view not in VIEWS:
             raise ValueError(f"a view is one of {', '.join(VIEWS)}, not {view!r}")
         self.key, self.name, self.description, self.build = key, name, description, build
-        self.explainer = (EXPLAINERS / f"{key}.md").read_text(encoding="utf-8")
+        self.explainer = ((explainers or EXPLAINERS) / f"{key}.md").read_text(encoding="utf-8")
         self.focus, self.view, self.strobe = focus, view, strobe
         self.compare, self.tier, self.evidence = compare, tier, evidence
         if evidence is not None and no_evidence is not None:
@@ -145,6 +147,7 @@ class Preset:
         made = cls.__new__(cls)
         made.view = view.group(1)
         made._lines = text
+        made._explainers = EXPLAINERS  # the folder as it stood when the menu was made
         made.key = path.stem
         made.name = unescape(head.group(1))
         made.description = unescape(desc.group(1)) if desc else ""
@@ -170,16 +173,16 @@ class Preset:
 
     def __getattr__(self, attribute):
         # reached only for a slot not yet set: a lazily made preset is completed from its checked program
-        if attribute in Preset.__slots__ and attribute not in ("program", "_lines") and getattr(self, "program", None) is not None:
-            full = Preset.from_program_checked(self.program)
+        if attribute in Preset.__slots__ and attribute not in ("program", "_lines", "_explainers") and getattr(self, "program", None) is not None:
+            full = Preset.from_program_checked(self.program, explainers=getattr(self, "_explainers", None))
             for slot in Preset.__slots__:
-                if slot not in ("key", "name", "description", "tier", "program", "view", "_lines"):
+                if slot not in ("key", "name", "description", "tier", "program", "view", "_lines", "_explainers"):
                     setattr(self, slot, getattr(full, slot))
             return getattr(self, attribute)
         raise AttributeError(attribute)
 
     @classmethod
-    def from_program_checked(cls, path):
+    def from_program_checked(cls, path, explainers=None):
         """The preset of a tier cut over (language_spec.md 11.4, M14): built from its program, `worlds/tierT/KEY.scene`.
 
         The key is the file's name; the name is the header's title; the description, focus (`follow`), view, shows,
@@ -229,7 +232,7 @@ class Preset:
             if made.failed is not None:
                 raise RuntimeError(f"{key}: the program's calls failed: {made.failed.errors[0].message}")
 
-        return cls(
+        made = cls(
             key,
             text_of(header["title"]),
             text_of(header["description"]) if "description" in header else "",
@@ -246,7 +249,9 @@ class Preset:
             y_scale=_y_scale(header["scale"]) if "scale" in header else 1.0,
             shows=tuple(word.word.replace("_", " ") for word in _listed(header["show"])) if "show" in header else (),
             program=path,
+            explainers=explainers,
         )
+        return made
 
     @classmethod
     def from_record(cls, path, record, scene, text):

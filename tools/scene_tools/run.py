@@ -167,20 +167,31 @@ def family_table(rows, sources) -> str:
 
 
 def watch_lines(result, form) -> list:
-    """Each watch's window (W6), one line a watch (T8)."""
+    """Each watch's firings (W6), one line a firing (T8); a watch that never fires has one line saying so."""
     lines = []
     for watch in form.watches:
-        lines.append("  " + watch_line(result, watch.label))
+        lines.extend("  " + line for line in watch_line(result, watch.label))
     return lines
 
 
-def watch_line(result, label: str) -> str:
-    """A watch's window: the stretch of time its event surely lies in (W6), or E802 where it never fires."""
-    answer = A.answer(result, A.Window(A.Event(label)))
-    if answer.error is not None:
-        return f"{label} never fires in this run."
-    return f"{label} fires at {quantity_text(answer.value)}, proven." if answer.label == "proven" else \
-        f"{label} fires at {quantity_text(answer.value)}, estimated."
+def watch_line(result, label: str) -> list:
+    """A watch's windows: for each firing, the stretch of time the event surely lies in (W6), or one line where it
+    never fires. A watch that fires once is named plainly; one that fires again numbers each firing (`label[2]`)."""
+    first = A.answer(result, A.Window(A.Event(label)))
+    if first.error is not None:
+        return [f"{label} never fires in this run."]
+    answers = [first]
+    while True:
+        more = A.answer(result, A.Window(A.Event(label, len(answers) + 1)))
+        if more.error is not None:
+            break
+        answers.append(more)
+    lines = []
+    for number, answer in enumerate(answers, start=1):
+        name = label if len(answers) == 1 else f"{label}[{number}]"
+        how = "proven" if answer.label == "proven" else "estimated"
+        lines.append(f"{name} fires at {quantity_text(answer.value)}, {how}.")
+    return lines
 
 
 def answer_lines(answered, sources) -> list:
@@ -213,7 +224,8 @@ def evidence_lines(answer) -> list:
     if sigma is None:
         lines.append(record + ", printed with no uncertainty (no sigma).")
     else:
-        lines.append(record + f" +- {quantity_text(sigma)} (one standard uncertainty).")
+        lines.append(f"    record {measurement.label}: {_measured_text(measurement.value, sigma)}"
+                     " (one standard uncertainty).")
     lines.append(f"    source: {measurement.source.citation}, {measurement.source.where}.")
     if comparison.separation is None:
         gap = comparison.prediction - measurement.value
@@ -223,10 +235,34 @@ def evidence_lines(answer) -> list:
         lines.append(f"    separation {comparison.separation:.4g} standard uncertainties"
                      f" (at least {comparison.least:.4g}).")
     if comparison.model_error is not None:
-        lines.append(f"    model error {quantity_text(comparison.model_error.size)}"
+        lines.append(f"    model error {_estimate_text(comparison.model_error.size, 2)}"
                      f" ({comparison.model_error.basis}); combined with the sigma: "
-                     f"{quantity_text(comparison.combined)}.")
+                     f"{_estimate_text(comparison.combined, 2)}.")
     return lines
+
+
+def _unit_of(q) -> str:
+    unit = numbers.coherent_unit(q.dimension, angle=getattr(q, "angle", 0))
+    return "" if unit in ("", "1") else f" {unit}"
+
+
+def _estimate_text(q, digits: int) -> str:
+    """An estimate (a model error, a combination with one): its value to `digits` significant figures and its unit,
+    never "exactly": the size is a labelled estimate, and the figures past its digits mean nothing."""
+    return f"{float(f'{q.value:.{digits}g}')!r}{_unit_of(q)}"
+
+
+def _measured_text(value, sigma) -> str:
+    """A measured value as `value +- sigma`: the sigma to two significant figures, the value to the sigma's last
+    figure (the least count it supports)."""
+    s = float(f"{sigma.value:.2g}")
+    if s == 0.0:
+        return f"{_estimate_text(value, 6)} +- {_estimate_text(sigma, 2)}"
+    from math import floor, log10
+    place = 1 - int(floor(log10(s)))
+    v = round(value.value, place)
+    text = f"{v:.{max(place, 0)}f}"
+    return f"{text}{_unit_of(value)} +- {s:.{max(place, 0)}f}{_unit_of(sigma)}"
 
 
 def value_text(value) -> str:

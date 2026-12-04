@@ -1,20 +1,24 @@
 language 1
 scene "An S-bend"
   description "A road y = 20 sin(πx/100) m driven at 15 m/s along: the curvature is -0.01974/m at the first crest, zero at 100 m, and +0.01974/m at the second."
-  follow "Car"
+  follow Car
   view plane
   show velocity, acceleration
   strobe 1 s
   no_evidence "an idealized motion on a given curve with the scenario's own numbers: no measured motion is modelled"
-axes 2
+
 tier 1
+
+let wavelength = 200 m
+
+axes 2
 step 0.01 s
+
 path Car
   kind sine
   start (0.0 m, 0.0 m)
   speed 15.0 m/s
   amplitude 20.0 m
-  wavenumber 0.031415926535897934 1/m (0.03141592653589792 to 0.03141592653589794)
+  wavenumber (360 deg / 1 rad) / wavelength
 
 stop at 13.34 s
-

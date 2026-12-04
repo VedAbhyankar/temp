@@ -6,16 +6,18 @@ scene "Two norms at once"
   show position, displacement, gap, relative_velocity, velocity
   strobe 1 s
   no_evidence "a method case of geometry on the scenario's own numbers: no measured motion is modelled"
-axes 2
+
 tier 1
-step 0.001 s
+
 bend A1.26 manhattan
+
+axes 2
+step 0.001 s
 
 body "A"
   x (0.0 m, 0.0 m)
   v (6.0 m/s, 0.0 m/s)
   a (0.0 m/s^2, 0.0 m/s^2)
-
 body B
   x (30.0 m, 40.0 m)
   v (0.0 m/s, -8.0 m/s)
@@ -23,5 +25,5 @@ body B
 
 watch w1: "A".x reaches 30.0 m
 watch w2: B.y reaches 0.0 m
-stop at 5.0 s
 
+stop at 5.0 s

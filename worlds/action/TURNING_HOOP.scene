@@ -2,8 +2,10 @@ language 1
 scene "A bead on a turning hoop"
   description "A bead on a hoop of radius 0.2 m turned about its upright diameter at 10 rad/s: the motor does work, so E is not kept; the Jacobi integral is."
   no_evidence "an idealized bead with the scenario's own numbers: a frictionless wire and a motor that holds the rate"
-axes 3
+
 tier 10
+
+axes 3
 step 0.001 s
 planet earth
 theory newtonian
@@ -14,4 +16,5 @@ coordinate theta
 particle Bead
   mass 0.05 kg
   place_by (0.2 m * sin(theta) * cos(10 rad/s * t), -0.2 m * cos(theta), 0.2 m * sin(theta) * sin(10 rad/s * t))
+
 stop at 5 s

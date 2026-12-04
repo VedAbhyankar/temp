@@ -4,70 +4,66 @@ scene "Galileo's folio 116v: balls off the table, sliding and rolling"
   follow "Rolls from 1000"
   view plane
   show velocity
-axes 2
+
 tier 1
-planet earth
+
+let pull = surface_pull(earth)
+let punto = 0.00094 m
+
+axes 2
 step 0.0005 s
+planet earth
 
 body "Slides from 1000"
-  mass 1.0 kg
   x (0.0 m, 0.77832 m)
-  v (4.29674526835397 m/s (4.296745255418472 to 4.296745281289468), 0.0 m/s)
+  v (sqrt(2 * pull * 1000 * punto), 0.0 m/s)
+  mass 1.0 kg
+body "Slides from 828"
+  x (0.0 m, 0.77832 m)
+  v (sqrt(2 * pull * 828 * punto), 0.0 m/s)
+  mass 1.0 kg
+body "Slides from 800"
+  x (0.0 m, 0.77832 m)
+  v (sqrt(2 * pull * 800 * punto), 0.0 m/s)
+  mass 1.0 kg
+body "Slides from 600"
+  x (0.0 m, 0.77832 m)
+  v (sqrt(2 * pull * 600 * punto), 0.0 m/s)
+  mass 1.0 kg
+body "Slides from 300"
+  x (0.0 m, 0.77832 m)
+  v (sqrt(2 * pull * 300 * punto), 0.0 m/s)
+  mass 1.0 kg
+body "Rolls from 1000"
+  x (0.0 m, 0.77832 m)
+  v (sqrt(10 / 7 * pull * 1000 * punto), 0.0 m/s)
+  mass 1.0 kg
+body "Rolls from 828"
+  x (0.0 m, 0.77832 m)
+  v (sqrt(10 / 7 * pull * 828 * punto), 0.0 m/s)
+  mass 1.0 kg
+body "Rolls from 800"
+  x (0.0 m, 0.77832 m)
+  v (sqrt(10 / 7 * pull * 800 * punto), 0.0 m/s)
+  mass 1.0 kg
+body "Rolls from 600"
+  x (0.0 m, 0.77832 m)
+  v (sqrt(10 / 7 * pull * 600 * punto), 0.0 m/s)
+  mass 1.0 kg
+body "Rolls from 300"
+  x (0.0 m, 0.77832 m)
+  v (sqrt(10 / 7 * pull * 300 * punto), 0.0 m/s)
+  mass 1.0 kg
 
 watch w1: "Slides from 1000".y reaches 0.0 m
-body "Slides from 828"
-  mass 1.0 kg
-  x (0.0 m, 0.77832 m)
-  v (3.9098021021695213 m/s (3.909802090398929 to 3.9098021139401125), 0.0 m/s)
-
 watch w2: "Slides from 828".y reaches 0.0 m
-body "Slides from 800"
-  mass 1.0 kg
-  x (0.0 m, 0.77832 m)
-  v (3.843125800816021 m/s (3.84312578924616 to 3.8431258123858814), 0.0 m/s)
-
 watch w3: "Slides from 800".y reaches 0.0 m
-body "Slides from 600"
-  mass 1.0 kg
-  x (0.0 m, 0.77832 m)
-  v (3.328244573446089 m/s (3.328244563426295 to 3.3282445834658816), 0.0 m/s)
-
 watch w4: "Slides from 600".y reaches 0.0 m
-body "Slides from 300"
-  mass 1.0 kg
-  x (0.0 m, 0.77832 m)
-  v (2.353424307331058 m/s (2.3534243002459934 to 2.3534243144161215), 0.0 m/s)
-
 watch w5: "Slides from 300".y reaches 0.0 m
-body "Rolls from 1000"
-  mass 1.0 kg
-  x (0.0 m, 0.77832 m)
-  v (3.6314125450339794 m/s (3.631412534101487 to 3.6314125559664707), 0.0 m/s)
-
 watch w6: "Rolls from 1000".y reaches 0.0 m
-body "Rolls from 828"
-  mass 1.0 kg
-  x (0.0 m, 0.77832 m)
-  v (3.3043858817950693 m/s (3.3043858718471015 to 3.3043858917430358), 0.0 m/s)
-
 watch w7: "Rolls from 828".y reaches 0.0 m
-body "Rolls from 800"
-  mass 1.0 kg
-  x (0.0 m, 0.77832 m)
-  v (3.248034122016598 m/s (3.248034112238279 to 3.248034131794915), 0.0 m/s)
-
 watch w8: "Rolls from 800".y reaches 0.0 m
-body "Rolls from 600"
-  mass 1.0 kg
-  x (0.0 m, 0.77832 m)
-  v (2.8128800620250587 m/s (2.8128800535567864 to 2.81288007049333), 0.0 m/s)
-
 watch w9: "Rolls from 600".y reaches 0.0 m
-body "Rolls from 300"
-  mass 1.0 kg
-  x (0.0 m, 0.77832 m)
-  v (1.9890065665223555 m/s (1.9890065605343827 to 1.9890065725103274), 0.0 m/s)
-
 watch w10: "Rolls from 300".y reaches 0.0 m
-stop when w1
 
+stop when w1

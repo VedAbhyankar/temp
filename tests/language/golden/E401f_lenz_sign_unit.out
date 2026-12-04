@@ -1,2 +1,0 @@
-E401f_lenz_sign_unit.scene:4:11-13: error E401: a sign is a number with no unit, and 1 m is a length.
-  help: write the sign as a number, such as 1.

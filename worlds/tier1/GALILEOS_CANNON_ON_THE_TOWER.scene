@@ -7,35 +7,38 @@ scene "Galileo's gun on the tower"
   strobe 0.4 s
   scale y 50
   no_evidence "a thought experiment: Galileo's level shots from a tower, idealized; no measured shot is modelled"
-axes 2
+
 tier 1
+
+let braccio = hull(0.5506 m, 0.5836 m)
+let fall_time = sqrt(2 * 50 m / surface_pull(earth))
+
+axes 2
 step 0.001 s
+
 model error "the uniform field over the fall" uniform_field_model_error(50 m, earth) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
 model error "the field's turning over the far shot" turning_model_error(5836 m, earth) by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
 
 body "Shot 1000 braccia"
   x (0.0 m, 50.0 m)
-  v (177.71346309811136 m/s (172.5428187043594 to 182.88410752299606), 0.0 m/s)
+  v (1000 * braccio / fall_time, 0.0 m/s)
+  a (0.0 m/s^2, -surface_pull(earth))
+body "Shot 4000 braccia"
+  x (0.0 m, 50.0 m)
+  v (4000 * braccio / fall_time, 0.0 m/s)
+  a (0.0 m/s^2, -surface_pull(earth))
+body "Shot 6000 braccia"
+  x (0.0 m, 50.0 m)
+  v (6000 * braccio / fall_time, 0.0 m/s)
+  a (0.0 m/s^2, -surface_pull(earth))
+body "Shot 10000 braccia"
+  x (0.0 m, 50.0 m)
+  v (10000 * braccio / fall_time, 0.0 m/s)
   a (0.0 m/s^2, -surface_pull(earth))
 
 watch w1: "Shot 1000 braccia".y reaches 0.0 m
-body "Shot 4000 braccia"
-  x (0.0 m, 50.0 m)
-  v (710.8538523924454 m/s (690.1712748174376 to 731.5364300919842), 0.0 m/s)
-  a (0.0 m/s^2, -surface_pull(earth))
-
 watch w2: "Shot 4000 braccia".y reaches 0.0 m
-body "Shot 6000 braccia"
-  x (0.0 m, 50.0 m)
-  v (1066.2807785886682 m/s (1035.2569122261564 to 1097.3046451379764), 0.0 m/s)
-  a (0.0 m/s^2, -surface_pull(earth))
-
 watch w3: "Shot 6000 braccia".y reaches 0.0 m
-body "Shot 10000 braccia"
-  x (0.0 m, 50.0 m)
-  v (1777.1346309811138 m/s (1725.428187043594 to 1828.8410752299608), 0.0 m/s)
-  a (0.0 m/s^2, -surface_pull(earth))
-
 watch w4: "Shot 10000 braccia".y reaches 0.0 m
-stop when w4
 
+stop when w4

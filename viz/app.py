@@ -52,6 +52,7 @@ from viz.events_panel import EventsPanel, WatchesPanel, events_page
 from viz.evidence_panel import EvidencePanel
 from viz.formatting import figure_text, number
 from viz.gallery import PresetGallery
+from simulation.presets.evidence_kept import ground_marks
 from viz.graph_view import GraphView
 from viz.guide_panels import ComparePanel, ExplainerPanel
 from viz.icons import icon
@@ -523,6 +524,7 @@ class SandboxWindow(
         self._drop_playhead()  # a recorded run of the old scene owes the new one nothing
         self.pause()
         self.scene, self.preset = scene, preset
+        self.plane.ground_marks = ground_marks(preset.key) if preset is not None else []  # the evidence on the floor
         self.saved_run_panel.show_run(preset)  # decision 6: a long run, saved, played there
         for law in self.law_checks:
             scene.set_law_check(law, True)

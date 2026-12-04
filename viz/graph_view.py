@@ -56,6 +56,7 @@ class GraphView(QWidget):
         self._horizon = 1.0
         self._selected = None
         self._hover = None
+        self._foot = 0.0
         self._symbols = ("x", "v", "a")
         self._titles = [title for _, title in PLOTS]
 
@@ -132,12 +133,28 @@ class GraphView(QWidget):
         palette = self.palette()
         painter.fillRect(self.rect(), palette.base())
         ink = palette.text().color()
+        top = TOP + LEGEND
+        area = QRectF(LEFT, top, self.width() - LEFT - RIGHT, self.height() - top - BOTTOM)
+        self.paint_plots(painter, area, ("x", "v", "a"), ink)
+        self._draw_legend(painter, ink)
+        self._draw_hover(painter, ink)
+        painter.end()
+
+    def paint_plots(self, painter, area, names, ink):
+        """The plots named in `names` ("x", "v", "a"), one above the next in `area`, on the shared
+        time axis; the time numbers stand under the lowest. The track draws its own x(t) and v(t)
+        above its line this way."""
         quiet = QColor(ink)
         quiet.setAlpha(70)
-        for rect, (name, _), title in zip(self._plot_rects(), PLOTS, self._titles):
+        count = len(names)
+        height = (area.height() - GAP * (count - 1)) / count
+        self._foot = area.bottom()
+        titles = dict(zip(("x", "v", "a"), self._titles))
+        for k, name in enumerate(names):
+            rect = QRectF(area.left(), area.top() + k * (height + GAP), area.width(), height)
             low, high = self._value_range(name)
             point = self._mapper(rect, self._horizon, low, high)
-            self._draw_frame(painter, rect, title, low, high, ink, quiet)
+            self._draw_frame(painter, rect, titles[name], low, high, ink, quiet)
             painter.save()
             painter.setClipRect(rect.adjusted(-1, -1, 1, 1))
             self._draw_events(painter, rect, point, name)
@@ -151,9 +168,14 @@ class GraphView(QWidget):
             painter.setPen(QPen(ink, 1.0, Qt.PenStyle.DotLine))
             painter.drawLine(point(self._now, low), point(self._now, high))
             painter.restore()
-        self._draw_legend(painter, ink)
-        self._draw_hover(painter, ink)
-        painter.end()
+
+    def speed_changes(self):
+        """Whether any body's velocity differs along the run: the track draws v(t) only then."""
+        for trace in self._traces.values():
+            v = trace["v"]
+            if len(v) and max(v) - min(v) > 1e-9 * (1.0 + max(abs(max(v)), abs(min(v)))):
+                return True
+        return False
 
     def _draw_frame(self, painter, rect, title, low, high, ink, quiet):
         painter.setPen(QPen(quiet, 1.0))
@@ -163,13 +185,13 @@ class GraphView(QWidget):
             painter.drawLine(QPointF(rect.left(), y), QPointF(rect.right(), y))
             painter.setPen(ink)
             painter.drawText(
-                QRectF(0, y - 8, LEFT - 6, 16), Qt.AlignmentFlag.AlignRight, number(value, 5)
+                QRectF(rect.left() - LEFT, y - 8, LEFT - 6, 16), Qt.AlignmentFlag.AlignRight, number(value, 5)
             )
             painter.setPen(QPen(quiet, 1.0))
         for t in ticks(0.0, self._horizon, 8):
             x = point(t, low).x()
             painter.drawLine(QPointF(x, rect.top()), QPointF(x, rect.bottom()))
-            if rect.bottom() > self.height() - BOTTOM - 2:
+            if rect.bottom() > self._foot - 2:
                 painter.setPen(ink)
                 painter.drawText(
                     QRectF(x - 30, rect.bottom() + 4, 60, 16),

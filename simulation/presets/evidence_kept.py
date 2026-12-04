@@ -240,3 +240,13 @@ def found_by(key):
     raise KeyError(
         f"{key}: the program's evidence lines state its evidence, or it has none"
     )
+
+
+def ground_marks(key):
+    """The marks a preset's evidence puts on the ground, [(x in metres, label)], for the view to draw: the folio's
+    recorded landing distances for GALILEOS_FOLIO_116V_FLIGHTS; [] for any other preset."""
+    if key == "GALILEOS_FOLIO_116V_FLIGHTS":
+        from simulation.presets.tier1_folio import ground_marks as folio
+
+        return folio()
+    return []

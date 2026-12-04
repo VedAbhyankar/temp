@@ -62,7 +62,7 @@ Each code is one refusal of the checker. The codes are grouped by phase, in the 
 | [E401](E401.md) | a SLOT is in U, and V is in U' | [S18](../../../project/plans/language_spec.md), [S20](../../../project/plans/language_spec.md) |
 | [E402](E402.md) | the radius is in U', and the value in U | [L15](../../../project/plans/language_spec.md) |
 | [E403](E403.md) | the components of this vector differ in type | [S11](../../../project/plans/language_spec.md), [S13](../../../project/plans/language_spec.md) |
-| [E404](E404.md) | this product of vectors has no single meaning | [S13](../../../project/plans/language_spec.md) |
+| [E404](E404.md) | this product of vectors has no single meaning. | [S13](../../../project/plans/language_spec.md) |
 | [E405](E405.md) | F takes T, and the argument is T' | [S17](../../../project/plans/language_spec.md) |
 | [E406](E406.md) | the engine's arithmetic refuses this expression: its message | [S19](../../../project/plans/language_spec.md) |
 | [E407](E407.md) | a moment is a time or an event | [S21](../../../project/plans/language_spec.md) |
@@ -103,7 +103,7 @@ Each code is one refusal of the checker. The codes are grouped by phase, in the 
 |---|---|---|
 | [E501](E501.md) | T is no tier of the ladder | [S30](../../../project/plans/language_spec.md) |
 | [E502](E502.md) | this scene stands on Tier T, and C needs Tier T' (A) | [S30](../../../project/plans/language_spec.md) |
-| [E503](E503.md) | A is no assumption a scene may bend | [S33](../../../project/plans/language_spec.md) |
+| [E503](E503.md) | the id written is no assumption a scene may bend. | [S33](../../../project/plans/language_spec.md) |
 | [E504](E504.md) | the bend of A takes F; found F' | [S33](../../../project/plans/language_spec.md), [D22](../../../project/plans/language_spec.md) |
 
 ## Counts

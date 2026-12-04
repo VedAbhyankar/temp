@@ -272,8 +272,8 @@ help = "one type for every component; / 1 rad where an angle is read as a number
 code = "E404"
 phase = "types"
 rule = "S13"
-message = "this product of vectors has no single meaning"
-help = "dot, cross or norm"
+message = "this product of vectors has no single meaning."
+help = "write the dot product, the cross product or the norm instead."
 
 [[code]]
 code = "E405"
@@ -461,7 +461,7 @@ help = "tier T', or leave C out"
 code = "E503"
 phase = "tiers"
 rule = "S33"
-message = "A is no assumption a scene may bend"
+message = "the id written is no assumption a scene may bend."
 help = "the bendable ids, `world.py bends`"
 
 [[code]]

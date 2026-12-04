@@ -1,13 +1,16 @@
 language 1
 scene "A wheel spun up"
   description "A valve on a 0.336 m wheel spun up at 4 rad/s² from rest: a tangential part of 1.344 m/s² throughout, a normal part of 134.4 m/s² at 5 s."
-  follow "Valve"
+  follow Valve
   view plane
   strobe 0.5 s
   no_evidence "an idealized motion on a given curve with the scenario's own numbers: no measured motion is modelled"
-axes 2
+
 tier 1
+
+axes 2
 step 0.01 s
+
 path Valve
   kind circle
   centre (0.0 m, 0.0 m)
@@ -18,4 +21,3 @@ path Valve
   pole (0.0 m, 0.0 m)
 
 stop at 5.0 s
-

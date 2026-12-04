@@ -870,3 +870,7 @@ Put by the coordinating session from `docs/notes/rigor/tier7_audit.md`, `tier8_a
 171. The owner, 2026-12-04: start the language of the action in parallel: a limited tier coverage, but a fully
      functioning, fully transformed language on the new mechanism. The plan is docs/project/plans/action_language.md
      (milestone A1: Tiers 0 and 1 through the action IR, a principles report, six showcase worlds).
+172. The owner, 2026-12-04, on the lesson pages: graphs from the runs are fine, but the pages must be thorough: every
+     geometric description gets a figure, and every mathematical statement is a proper math block (displayed, set as
+     mathematics, not shaded differently), with the line breaks and indentation a derivation needs, in place of
+     sentences that carry the mathematics in words.
