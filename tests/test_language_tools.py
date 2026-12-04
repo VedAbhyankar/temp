@@ -60,7 +60,6 @@ GOLDEN_GAPS = {
     "E412_count_decimal": "E412 is not reported: the count slot's check (S14) does not see the decimal 3.7",
     "E413_switch_word": "E221: collisions is no construct of the language (its row is not built, B17)",
     "E414_switch_off": "E305 for Muon and arrival (not in the golden's elided lines); E414 itself is reported",
-    "E416_tolerance_unit": "E305 for elevation and range (not in the golden's elided lines)",
     "E419_vector_counts": "an extra E401 for v: the vector slot's check of S18 is not yet reached",
     "E420_axes_vectors": "an extra E401 for x: the vector slot's check of S18 is not yet reached",
     "E502_tier_needed": "E221: collisions is no construct of the language (its row is not built, B17)",
@@ -72,7 +71,6 @@ GOLDEN_GAPS = {
     "E704_no_such_param": "E701: the part is not found in the fixtures this run reads (B21's fixtures)",
     "E705_no_entry": "E701: the part is not found in the fixtures this run reads (B21's fixtures)",
     "E713_measurement_no_sigma": "E713 is not reported: the dataset record check (B15c) does not see this measurement",
-    "E734_sweep_end": "E305: elevation is not declared in the golden's elided lines (FRAGMENT_ELIDED has no entry)",
 }
 
 # The accepted programs that check clean but for a construct row or a property row not yet built, or a checker output

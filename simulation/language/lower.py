@@ -21,10 +21,8 @@ Choices of this sprint, each recorded where the text is read:
   (K1's `axes` made only where N is not 1), and `unless_any` makes it where none of the listed slots is stated (K2);
 - a template's `build` and `build_args` give the argument `path` a Build value (K3), the builder and its arguments.
 
-Includes and sweeps (B23b, W1): an include is replaced by its part's lines in place, the part read after its hash is
-checked against worlds/scene.lock (S45); each line of the result keeps its file and line for the spans. A program with
-sweeps lowers to one form per member (lower_family): each member is the program with each swept param's value replaced
-by the member's text (`30 deg`), so its cause is that text, and the form's `member` field holds the values. A construct
+Includes (W1): an include is replaced by its part's lines in place, the part read after its hash is checked against
+worlds/scene.lock (S45); each line of the result keeps its file and line for the spans. A construct
 whose row is `built = false` is refused with E224 (W11). A watch extreme (`watch W: B.y max`) lowers to watch_extremum
 (B33, D26).
 
@@ -115,45 +113,15 @@ class _Pending:
 
 
 def lower(text, *, file="program.scene", table=None, folder=None, root=None) -> F.Form:
-    """The intermediate form of a program with no sweep (I1). Its includes are read from `folder`, then from worlds/parts/
-    under `root` (S44). Raises LowerError with the checks' errors, or with E224; a program with sweeps is lowered by
-    lower_family, one form per member (W1), and is refused here with ValueError."""
+    """The intermediate form of a program (I1). Its includes are read from `folder`, then from worlds/parts/ under
+    `root` (S44). Raises LowerError with the checks' errors, or with E224."""
     table = table if table is not None else tables.load_constructs()
-    parsed = _parse(text, file)
-    if any(isinstance(statement.alternative, S.Sweep) for statement in parsed.tree.body.statements):
-        raise ValueError("a program with sweeps lowers to one form per member: use lower_family (W1)")
+    _parse(text, file)
     expansion = expand.expand(text, file=file, folder=Path(folder) if folder is not None else Path("."), root=root)
     if expansion.errors:  # the parts' hashes (E702, E705) and the includes (E701) are the expansion's (S44, S45)
         raise LowerError(expansion.errors)
     flat, origin, parts = _flatten(text, file=file, folder=folder, root=root)
     return _Lowering(_parse(flat, file), text, file, table, flat, origin, parts).form()
-
-
-def lower_family(text, *, file="program.scene", table=None, folder=None, root=None) -> tuple:
-    """The forms of a program's family (W1, S41): one (key, form) pair for each member, the key the program's name and
-    the member's values (`LAUNCH_ANGLES[angle=30 deg]`), the first sweep varying slowest. A program with no sweep gives
-    its one form under the file's stem, with an empty `member` field."""
-    table = table if table is not None else tables.load_constructs()
-    expansion = expand.expand(text, file=file, folder=Path(folder) if folder is not None else Path("."), root=root)
-    if expansion.errors:
-        raise LowerError(expansion.errors)
-    flat, origin, parts = _flatten(text, file=file, folder=folder, root=root)
-    if not expansion.members:
-        form = _Lowering(_parse(flat, file), text, file, table, flat, origin, parts).form()
-        return ((Path(file).stem, form),)
-    swept = {name for member in expansion.members for name in member.values}
-    out = []
-    for member in expansion.members:
-        edited = _with_values(flat, file, {name: member.values[name].show() for name in member.values})
-        form = _Lowering(_parse(edited, file), text, file, table, edited, origin, parts).form()
-        values = {p.name: p.value for p in form.params if p.name in swept}
-        out.append((member.key, dataclasses.replace(form, member=values)))
-    return tuple(out)
-
-
-def has_sweep(text, *, file="program.scene") -> bool:
-    """Whether the program has a sweep statement: such a program lowers to a family (lower_family), one form per member."""
-    return any(isinstance(statement.alternative, S.Sweep) for statement in _parse(text, file).tree.body.statements)
 
 
 def _parse(text, file):
@@ -212,21 +180,6 @@ def _flatten(text, *, file, folder, root):
 
 def _text_of(lines, span):
     return lines[span.start_line - 1][span.start_col - 1:span.end_col]
-
-
-def _with_values(flat, file, values):
-    """The program with each named param's value replaced by its member's text (W1), on the value's own line."""
-    parsed = parser.parse_program(flat, path=file)
-    lines = flat.split("\n")
-    for statement in parsed.tree.body.statements:
-        alt = statement.alternative
-        if isinstance(alt, S.Param) and alt.name.text in values:
-            span = alt.value.span
-            if span.start_line != span.end_line:
-                raise NotLowered(f"the value of {alt.name.text}: a value over two lines")
-            line = lines[span.start_line - 1]
-            lines[span.start_line - 1] = line[:span.start_col - 1] + values[alt.name.text] + line[span.end_col:]
-    return "\n".join(lines)
 
 
 class _Elided:
@@ -437,7 +390,6 @@ class _Lowering:
             tier=self._tier(stanced),
             axes=self.axes,
             params=self._params(),
-            member={},
             calls=tuple(item.call for item in ordered),
             watches=watches,
             questions=tuple(self._question(statement) for statement in self.statements

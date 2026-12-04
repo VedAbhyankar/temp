@@ -40,11 +40,11 @@ def test_extraction_again_changes_no_file(tmp_path):
 
 def test_counts_of_the_specification():
     examples = _examples()
-    assert len(examples["accepted"]) == 44
+    assert len(examples["accepted"]) == 42
     outs = {name: text for name, text in examples["golden"].items() if name.endswith(".out")}
-    assert len(outs) == 48  # the 47 refused examples and the illustration of section 4.2 (E5)
+    assert len(outs) == 46  # the 45 refused examples and the illustration of section 4.2 (E5)
     codes = {m.group(1) for text in outs.values() for m in re.finditer(r"error (E\d+):", text)}
-    assert len(codes) == 45
+    assert len(codes) == 43
 
 
 def test_every_accepted_program_is_error_free():
@@ -67,14 +67,14 @@ def test_each_golden_output_names_its_program_and_code():
 def test_the_golden_names_are_unique_per_code():
     names = [p.name for p in GOLDEN.glob("*.scene") if p.name not in SPRINT_CASES]
     assert len(names) == len(set(names))
-    assert len(names) == 48
+    assert len(names) == 46
 
 
 def test_the_extraction_keeps_a_sprint_case_it_does_not_name(tmp_path):
     examples = _examples()
     accepted, golden = tmp_path / "accepted", tmp_path / "golden"
     LE.write(examples, accepted, golden)
-    sprint = golden / "E736_swept_find.scene"
+    sprint = golden / "E701_no_part.scene"
     sprint.write_text("scene \"Example\"\n", encoding="utf-8")
     stray = golden / "STRAY_CASE.scene"
     stray.write_text("", encoding="utf-8")

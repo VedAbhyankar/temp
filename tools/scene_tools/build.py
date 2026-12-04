@@ -43,7 +43,7 @@ def _one(path: Path, args) -> int:
         print(errors.format_report(problems, {}) + f"\n{path}: {len(problems)} errors.")
         return 1
     if artifact is None:
-        print("\n".join(keys([("file", path), ("built", f"no: {checked.lowering or 'a family of members'}")])))
+        print("\n".join(keys([("file", path), ("built", f"no: {checked.lowering}")])))
         return 0
     if args.no_write:
         print("\n".join(keys([("file", path), ("built", "checked, not written")])))

@@ -13,7 +13,7 @@ exponent is zero, as I7's example writes a velocity with only its length and tim
 
 import re
 import tomllib
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
 

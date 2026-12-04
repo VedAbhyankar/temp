@@ -170,9 +170,6 @@ def run(argv) -> int:
         print(pipeline.report_text(checked))
         print(pipeline.summary_text(checked))
         return 1
-    if checked.family:
-        print(f"render: {args.file}: a program with sweeps is a family of runs, and a film shows one.", file=sys.stderr)
-        return 2
     if checked.form is None:
         print(f"render: {args.file}: not lowered yet: {checked.lowering}.", file=sys.stderr)
         return 2

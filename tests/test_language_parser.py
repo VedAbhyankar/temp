@@ -93,9 +93,6 @@ ACCEPTED_EXPRESSIONS = [
     "Ball.y at each top",
     "2 * (swing[2].time - swing[1].time)",
     "Muon.proper_time at arrival",
-    "Ball.x at landing",
-    "35 m",
-    "1 cm",
     "0 m/s",
     "polar(20 m/s, 45 deg)",
     "2 * height",
@@ -463,8 +460,6 @@ def test_each_keyword_statement_gives_its_node():
         "tier 13b\n"
         "let weight = 9.8 m/s^2\n"
         'param elevation = 45 deg in [30 deg, 60 deg] as "angle"\n'
-        "sweep n over 1, 2, 3\n"
-        "sweep speed over 0 m/s to 2 m/s by 0.5 m/s\n"
         "include Launcher with speed = 20 m/s, angle = 45 deg\n"
         "bend A5.7 with the step\n"
         'model error "the step" 0.01 s by "Euler" from "Hairer"\n'
@@ -474,7 +469,7 @@ def test_each_keyword_statement_gives_its_node():
     )
     kinds = [type(a) for a in _statements(text)]
     assert kinds == [
-        S.Tier, S.Tier, S.Let, S.Param, S.Sweep, S.Sweep, S.Include, S.Bend, S.ModelError, S.Laws, S.Stop, S.Stop,
+        S.Tier, S.Tier, S.Let, S.Param, S.Include, S.Bend, S.ModelError, S.Laws, S.Stop, S.Stop,
     ]
 
 
@@ -482,13 +477,6 @@ def test_a_param_keeps_its_value_bounds_and_label():
     param = _statements(GOOD_HEAD + 'param elevation = 45 deg in [30 deg, 60 deg] as "angle"\n')[0]
     assert param.name.text == "elevation" and param.label.text == '"angle"'
     assert _node_primary(param.low).number.text == "30"
-
-
-def test_a_sweep_keeps_its_list_or_its_range():
-    listed = _statements(GOOD_HEAD + "sweep n over 1, 2, 3\n")[0]
-    assert listed.end is None and len(listed.rest) == 2
-    ranged = _statements(GOOD_HEAD + "sweep speed over 0 m/s to 2 m/s by 0.5 m/s\n")[0]
-    assert ranged.rest == () and ranged.end is not None and ranged.step is not None
 
 
 def test_a_watch_has_its_label_its_reading_and_its_condition():
@@ -516,13 +504,12 @@ def test_a_stop_an_ask_and_its_variant():
     assert bare.body.name is None and bare.body.expression is not None
 
 
-def test_evidence_compare_and_find_give_their_nodes():
+def test_evidence_and_compare_give_their_nodes():
     text = GOOD_HEAD + (
         'evidence "Newton": Moon.a.x at 0 s against dataset NEWTON_MOON "the fall"\n'
         'compare Ball.x with 3 m as "check"\n'
-        "find elevation where range = 35 m within 1 cm\n"
     )
-    assert [type(a) for a in _statements(text)] == [S.Evidence, S.Compare, S.Find]
+    assert [type(a) for a in _statements(text)] == [S.Evidence, S.Compare]
 
 
 # ---- the generic form (section 2.4) and its blocks ---------------------------------------------------------------
@@ -653,11 +640,6 @@ def test_place_10_in_a_phrase_a_name_is_a_word_or_begins_an_expression():
     assert word.word is not None and word.expression is None
     expr = _statements(GOOD_HEAD + "force Ball.x\n")[0].phrase.items[0]
     assert expr.expression is not None and expr.word is None
-
-
-def test_place_11_a_sweep_takes_a_list_or_a_range_by_its_next_word():
-    assert _statements(GOOD_HEAD + "sweep n over 1, 2\n")[0].end is None
-    assert _statements(GOOD_HEAD + "sweep n over 1 to 2 by 1\n")[0].end is not None
 
 
 def test_place_12_each_or_a_primary_after_at():

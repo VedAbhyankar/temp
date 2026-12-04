@@ -97,9 +97,9 @@ coordinator's notes (`docs/project/plans/owner_notes_2026-10-11.md`) receive the
 | D18 | A statement is one line. There is no continuation line. | A bracket left open would swallow the rest of the file and defeat recovery at the next line (D17). | no |
 | D19 | A program needs exactly one `stop` (E604). | An empty program ran 2 000 000 steps (probe C14, `RUN_STEP_LIMIT`). language.md 6.2 refuses a question no stop reaches; a program is the record of a run, and a run ends where the program says. A part (rule G3) has no stop. | yes |
 | D20 | `include` names a part plainly, `include earth`. `tools/world.py pin` writes each part's SHA-256 hash to a lock file beside the programs, `worlds/scene.lock`, and the compiler refuses a part whose content differs from its lock entry, naming both hashes (E702). Revised by the coordinator on accepting part 1 (item 94): the first form wrote the hash in the program. | review 11, item 4 (Dhall's pinned import): a part's text cannot change under a program unseen, so a program and its record reproduce the run bit for bit (language.md 6.3). The lock file keeps the pin exact, and the person writing a program never types a hash, as package managers lock their dependencies. | yes |
-| D21 | A sweep has at most 1000 members (E733). | Each member is a run of up to 2 000 000 steps (A0.33). The bound is a stated limit of the compiler, raised in a later version where a sweep needs more. | yes |
+| D21 | Removed with `sweep` (2026-12-04). | | |
 | D22 | `bend A7.6 0 to 2` writes a bent range with `to`; the pair `(0, 2)` is refused there (E504). | A pair is a vector of two components; a range has two ends. One spelling for each. The writer's `bend A7.6 (0, 2)` becomes `0 to 2`. | no |
-| D23 | `find` reads `find elevation where range = 35 m within 1 cm`. | One reserved word, `where`, in place of the two words `so that`. | no |
+| D23 | Removed with `find` (2026-12-04). | | |
 | D24 | The extremes of a reading over the run are `max` and `min` after it (`Proton.y max`); `at` after a reading samples it at a moment and binds tighter than `*` and `/`. | language.md 3.10 and 3.12 write `Electron.x.x at 1 us / 1 us` and `exp(-Muon.proper_time at arrival / Muon.lifetime)`, both read with the sample first. | no |
 | D25 | `ask angle between A.v and B.v` becomes the function `angle(A.v, B.v)`. | A function needs no reserved words of its own; `between` and `and` stay connectives of the generic form. | no |
 | D26 | `watch W: R max` and `watch W: R min` are built. A logged re-opening of Tier 0 adds the Scene call `watch_extremum`, an event located inside the step by the step's own rule, as the watches locate their crossings; build sprints B6 and B33 (section 12) make the call and the row. Recorded by the coordinator on 2026-11-30 (item 94); part 2a's W3 and W11 refused the construct with E224 until this decision. | The top of a throw and the turning point of a swing are the first questions of Tiers 0 and 1 (language.md 3.10). A watch on the velocity's zero finds the moment of a top, and the height there is a second reading at that moment; an extremum of a velocity component lies where the acceleration changes sign, which no watch of the Scene locates. The extremum's event carries the extreme value with its range in one reading. | no |
@@ -245,11 +245,11 @@ L8. A NUMBER is kept as the text written, so the checker reads it exactly as a d
 is the operator `-` and the number `2`. A NUMBER with no `.` and no exponent is an integer literal; in a counting slot
 it is a count (D7, rule S14).
 
-L9. The keywords of version 1 are reserved: a bare name may not be one (D3, rule S2).
+L9. The keywords are reserved: a bare name may not be one (D3, rule S2).
 
 ```
-language scene part tier let param sweep include bend model watch stop ask evidence compare find laws film shot caption still
-on off from to at when with as by in over where within reaches meets max min each between and against
+scene part tier let param include bend model watch stop ask evidence compare laws film shot caption still
+on off from to at when with as by in over reaches meets max min each between and against
 dataset quoted exactly
 ```
 
@@ -424,15 +424,14 @@ scene_file    = header { statement } ;
 part_file     = "part" STRING NEWLINE { statement } ;
 header        = "scene" STRING NEWLINE [ block ] ;          (* the block holds the annotations, section 2.7 *)
 
-statement     = tier | let | param | sweep | include | bend | model_error | laws
-              | watch | stop | ask | evidence | compare | find
+statement     = tier | let | param | include | bend | model_error | laws
+              | watch | stop | ask | evidence | compare
               | film | shot | caption | still
               | construct ;
 
 tier          = "tier" ( INTEGER | LABEL ) NEWLINE ;
 let           = "let" NAME "=" expr NEWLINE ;
 param         = "param" NAME "=" expr "in" "[" expr "," expr "]" [ "as" STRING ] NEWLINE ;
-sweep         = "sweep" NAME "over" expr ( { "," expr } | "to" expr "by" expr ) NEWLINE ;
 include       = "include" NAME [ "with" binding { "," binding } ] NEWLINE ;
 binding       = NAME "=" expr ;
 bend          = "bend" ASSUMPTION phrase NEWLINE ;
@@ -528,7 +527,6 @@ ask_body      = NAME ( "=" expr | expr_after_name ) | expr_not_name ;
 variant       = "with" NAME ( "on" | "off" ) ;
 evidence      = "evidence" STRING ":" expr "against" record [ "with" "model" STRING ] NEWLINE ;
 compare       = "compare" expr "with" expr [ "as" STRING ] NEWLINE ;
-find          = "find" NAME "where" expr "=" expr "within" expr NEWLINE ;
 ```
 
 G5. A watch is a question the run asks as it goes. It may carry a label before a colon; `stop when LABEL` and a moment
@@ -1457,34 +1455,7 @@ the model error with σ (`docs/guides/data.md`, owner item 72).
 S26. `compare A with B`: A and B have one type, quantities or vectors of one n (E409). The verdict is proven: the two
 ranges overlap, or they do not.
 
-S27. `find P where E = T within TOL`: P is a param (S5), E and T have one type, and TOL has that type and is above
-zero (E416). A swept param cannot be searched (E736).
-
-```
-...
-param elevation = 45 deg in [10 deg, 80 deg]
-ask range = Ball.x at landing
-find elevation where range = 35 m within 1 cm
-```
-
-accepted. Refused:
-
-```
-...
-find elevation where range = 35 m within 1 s
-```
-
-```
-find.scene:4:42-44: error E416: the tolerance 1 s is a time, and the goal range = 35 m is a length.
-  help: give the tolerance in the goal's dimension: within 1 cm.
-```
-
-S28. `model error "LABEL" SIZE by "BASIS" from "SOURCE"`: SIZE is a quantity, and BASIS is one of the data module's
-bases, "first omitted term", "sourced estimate" or "fit residual" (`simulation.data.MODEL_BASES`) (E417). Its label
-is unique among the program's model errors (E610).
-
-S29. `laws NAME {NAME}` names laws the Laws table checks: `momentum`, `energy`, `angular_momentum` (E413). The review
-found `laws energy nonsense` accepted (probe C24).
+S27. Removed (2026-12-04): `find`, the inverse search. No preset used it.
 
 ### 3.4 Tiers and bends
 
@@ -1639,11 +1610,11 @@ S36. The defaults of version 1:
 The table holds a slot only where a default exists. A slot with no default and no value is refused (E605): a force's
 value, a spring's stiffness, a gas's seed (language.md 6.2: "refused where anything random is asked").
 
-### 3.7 Params, sweeps and parts
+### 3.7 Params and parts
 
 S40. `param NAME = V in [LOW, HIGH]`: V, LOW and HIGH have one type (E409), LOW's range lies below HIGH's, and V's
 range lies within [LOW, HIGH], ends included (E731). The param's value in the program is V; the sandbox shows it as a
-control over [LOW, HIGH] (part 2), and `sweep` and `find` vary it there. On `main` a param was parsed and refused
+control over [LOW, HIGH] (part 2). On `main` a param was parsed and refused
 (probe C25).
 
 ```
@@ -1663,34 +1634,7 @@ elevation.scene:2:19-24: error E731: elevation's value, 85 deg, lies outside its
   help: give a value within the range, or widen the range.
 ```
 
-S41. `sweep NAME over ...` names a param (S5) and gives its members: a list of values, or `LOW to HIGH by STEP`. Each
-member has the param's type and lies within its range (E732). The program stands for the family of worlds, one a
-member; a program with several sweeps stands for their product. Each member is checked as a program of its own where
-its values change a type, a count or a tier; otherwise the first member's check holds for all.
-
-S42. A sweep `LOW to HIGH by STEP` has the members LOW + i·STEP for i = 0, 1, ..., m, with m = (HIGH − LOW)/STEP. The
-checker computes m from the decimals as written, scaled to SI exactly (L13): m must be a whole number (E734), so each
-member is an exact decimal and HIGH is a member.
-
-```
-...
-param elevation = 45 deg in [10 deg, 80 deg]
-sweep elevation over 10 deg to 80 deg by 10 deg
-```
-
-accepted: eight members, 10° to 80°. Refused:
-
-```
-...
-sweep elevation over 10 deg to 80 deg by 15 deg
-```
-
-```
-sweep.scene:3:22-47: error E734: 10 deg to 80 deg by 15 deg does not end on 80 deg: (80 - 10) / 15 is 4.666...
-  help: choose a step that divides the span, such as 10 deg or 14 deg, or write the members as a list.
-```
-
-S43. The product of a program's sweeps has at most 1000 members (D21, E733), and a param is swept by one sweep (E735).
+S41 to S43. Removed (2026-12-04): `sweep`, the family of worlds. No preset used it; a series of runs is a series of programs.
 
 S44. `include PART with NAME = V, ...` reads the part `PART.scene`, from the including file's folder, then from
 `worlds/parts/`; the first found is the part (E701 where neither holds it). The
@@ -2061,7 +2005,6 @@ it refuses for a reason the checker can see; each E901 found is a missing rule.
 | E413 | types | S15, S29 | SLOT takes one of WORDS; found W | a word of the list |
 | E414 | types | S24 | NAME is no switch | the switches |
 | E415 | types | S25 | the prediction is in U, and the record in U' | a prediction of the record's dimension |
-| E416 | types | S27 | the tolerance is in U', and the goal in U, or is not above zero | a tolerance of the goal's dimension |
 | E417 | types | S28 | B is no basis of a model error | first omitted term, sourced estimate, fit residual |
 | E418 | types | S15 | SLOT is on or off | on, or off |
 | E419 | types | S34 | the program's vectors have different counts of components | one count, the scene's axes |
@@ -2111,11 +2054,6 @@ it refuses for a reason the checker can see; each E901 found is a missing rule.
 | E714 | data | S16 | the measurement "L" is an upper limit | a measurement with its σ |
 | E715 | data | section 12.1 (link) | the record dataset KEY "L" is not in simulation/datasets | name a dataset and a label that simulation/datasets holds, then compile again |
 | E731 | params | S40, S44 | NAME's value V lies outside its range | a value within the range |
-| E732 | params | S41 | the member V lies outside NAME's range | members within the range |
-| E733 | params | S43, D21 | the sweeps give N members, above 1000 | fewer members |
-| E734 | params | S42 | LOW to HIGH by STEP does not end on HIGH | a step that divides the span |
-| E735 | params | S43 | NAME is swept twice | one sweep a param |
-| E736 | params | S27 | find searches NAME, which a sweep varies | find over a param no sweep varies |
 | E801 | lowering | E6 | the Scene refuses this value: its message | the assumption behind the refusal |
 | E802 | run | W6 | the run cannot answer this question: the reason | the stop, the event or the index to change |
 | E901 | compiler | E7 | the compiler failed on this line: the exception | report it; the program may be correct |

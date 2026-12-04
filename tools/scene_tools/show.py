@@ -181,30 +181,8 @@ def _measured(value, sigma) -> str:
     return f"{round(value.value, place):.{place}f}" + (f" {unit[1]}" if len(unit) > 1 else "")
 
 
-def family_lines(rows, sources) -> list:
-    answers = next((answered for _key, answered, _errs in rows if answered), [])
-    header = ["member"] + [a.name or f"#{i}" for i, a in enumerate(answers, start=1)]
-    table, notes = [], []
-    for key, answered, run_errors in rows:
-        if answered is None:
-            table.append([key] + ["error"] * (len(header) - 1))
-            notes += run_errors
-            continue
-        cells = [key]
-        for answer in answered:
-            if answer.error is not None:
-                cells.append("E802")
-                notes.append(errors.format_error(answer.error, sources))
-            elif isinstance(answer.value, data.Comparison):
-                cells.append(answer.value.verdict)
-            else:
-                cells.append(value_cells(answer.value)[0])
-        table.append(cells)
-    return columns(header, table) + notes
-
-
 def json_lines(obj) -> list:
     return json.dumps(obj, indent=2, ensure_ascii=False).split("\n")
 
 
-__all__ = ["lex_lines", "parse_lines", "link_lines", "error_lines", "lower_lines", "run_lines", "family_lines", "R"]
+__all__ = ["lex_lines", "parse_lines", "link_lines", "error_lines", "lower_lines", "run_lines", "R"]

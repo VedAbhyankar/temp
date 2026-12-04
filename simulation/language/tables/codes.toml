@@ -332,13 +332,6 @@ message = "the prediction is in U, and the record in U'"
 help = "a prediction of the record's dimension"
 
 [[code]]
-code = "E416"
-phase = "types"
-rule = "S27"
-message = "the tolerance is in U', and the goal in U, or is not above zero"
-help = "a tolerance of the goal's dimension"
-
-[[code]]
 code = "E417"
 phase = "types"
 rule = "S28"
@@ -617,41 +610,6 @@ phase = "params"
 rule = "S40, S44"
 message = "NAME's value V lies outside its range"
 help = "a value within the range"
-
-[[code]]
-code = "E732"
-phase = "params"
-rule = "S41"
-message = "the member V lies outside NAME's range"
-help = "members within the range"
-
-[[code]]
-code = "E733"
-phase = "params"
-rule = "S43, D21"
-message = "the sweeps give N members, above 1000"
-help = "fewer members"
-
-[[code]]
-code = "E734"
-phase = "params"
-rule = "S42"
-message = "LOW to HIGH by STEP does not end on HIGH"
-help = "a step that divides the span"
-
-[[code]]
-code = "E735"
-phase = "params"
-rule = "S43"
-message = "NAME is swept twice"
-help = "one sweep a param"
-
-[[code]]
-code = "E736"
-phase = "params"
-rule = "S27"
-message = "find searches NAME, which a sweep varies"
-help = "find over a param no sweep varies"
 
 [[code]]
 code = "E801"

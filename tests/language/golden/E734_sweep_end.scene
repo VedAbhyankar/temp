@@ -1,2 +1,0 @@
-scene "Example"
-sweep elevation over 10 deg to 80 deg by 15 deg
