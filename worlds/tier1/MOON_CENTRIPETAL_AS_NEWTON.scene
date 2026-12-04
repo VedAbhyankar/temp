@@ -8,15 +8,19 @@ scene "The Moon's centripetal acceleration, as Newton had it"
 
 tier 1
 
+let paris_foot = 4500 m / 13853
+let picard_radius = 123249600 * paris_foot * 1 rad / (360 deg)
+let period = 27 day + 7 h + 43 minute
+
 axes 2
 step 3600.0 s
 
 path Moon
   kind circle
   centre (0.0 m, 0.0 m)
-  radius 382318734.57061243 m (382318734.57061213 to 382318734.5706126)
+  radius 60 * picard_radius
   phase 0.0 rad
-  rate 2.6617125059009167e-06 rad/s (2.661712505900916e-06 to 2.6617125059009176e-06)
+  rate 360 deg / period
   rate_change 0.0 rad/s^2
   pole (0.0 m, 0.0 m)
 

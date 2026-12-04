@@ -8,7 +8,7 @@ tier 0
 
 let cubit = hull(0.5506 m, 0.5836 m)
 let plank = 12 * cubit
-let punto = hull(0.00094 m, 0.000966666666666667 m)
+let punto = hull(0.564 m / 600, 0.58 m / 600)
 let pull = surface_pull(earth)
 
 axes 1

@@ -15,7 +15,7 @@ path Car
   kind circle
   centre (0.0 m, 120.0 m)
   radius 120.0 m
-  phase -1.5707963267948966 rad
+  phase -90 deg
   rate 0.1 rad/s
   rate_change 0.0125 rad/s^2
   pole (0.0 m, 120.0 m)

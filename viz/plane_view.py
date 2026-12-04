@@ -312,6 +312,11 @@ class PlaneView(PlaneAxes, SpaceView):
             if self._on_screen(point, 0):
                 self._names.append(QRectF(point.x() - BODY - 2, point.y() - BODY - 2,
                                           2 * BODY + 4, 2 * BODY + 4))  # fmt: skip
+            if self.show_calculator and body.get("calculator_x") is not None:  # the calculator's ring is as much a disc
+                ring = self._point(projection, values_of(body["calculator_x"]))
+                if self._on_screen(ring, 0):
+                    self._names.append(QRectF(ring.x() - BODY - 4, ring.y() - BODY - 4,
+                                              2 * BODY + 8, 2 * BODY + 8))  # fmt: skip
 
     def _draw_watches(self, painter, projection, ink):
         """A dashed line at each watched place: upright at x = c, level at y = c. Their labels

@@ -7,27 +7,30 @@ scene "Galileo's own roots on folio 116v"
 
 tier 0
 
+let punto_lo = 0.564 m / 600
+let punto_hi = 0.58 m / 600
+
 axes 1
 step 0.001 s
 
 body "Root 1306 punti"
-  x hull(1306 * 0.00094 m, 1307 * 0.000966666666666667 m)
+  x hull(1306 * punto_lo, 1307 * punto_hi)
   v 0.0 m/s
   a 0.0 m/s^2
 body "Root 1329 punti"
-  x hull(1329 * 0.00094 m, 1330 * 0.000966666666666667 m)
+  x hull(1329 * punto_lo, 1330 * punto_hi)
   v 0.0 m/s
   a 0.0 m/s^2
 body "Root 1460 punti"
-  x hull(1460 * 0.00094 m, 1461 * 0.000966666666666667 m)
+  x hull(1460 * punto_lo, 1461 * punto_hi)
   v 0.0 m/s
   a 0.0 m/s^2
 body "Root 1131 punti"
-  x hull(1131 * 0.00094 m, 1132 * 0.000966666666666667 m)
+  x hull(1131 * punto_lo, 1132 * punto_hi)
   v 0.0 m/s
   a 0.0 m/s^2
 body "Root 1159 punti"
-  x hull(1159 * 0.00094 m, 1160 * 0.000966666666666667 m)
+  x hull(1159 * punto_lo, 1160 * punto_hi)
   v 0.0 m/s
   a 0.0 m/s^2
 
