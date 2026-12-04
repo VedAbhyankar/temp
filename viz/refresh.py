@@ -146,6 +146,7 @@ class Refresh:
         self._show_additions(snapshot, due)
         self._show_evidence()
         self.time_bar.refresh(snapshot, watch_rows, self.playing)
+        self.theory_band.refresh(self.scene)
         self.explainer.set_time(now, self.preset)
 
     def _mark_body_tab(self, body):

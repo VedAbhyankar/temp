@@ -4,11 +4,31 @@ Galileo's folio 116v carries his own arithmetic: five square roots, each cut to 
 
 ### The calculator's answer
 
-The exact roots are 1306.39, 1329.06, 1460.68, 1131.37 and 1159.66 punti. Each lies in [n, n + 1), the range Galileo's written n stands for if he cut. A rounding would have written 1306, 1329, 1461, 1131 and 1160; two of his five, 1460 and 1159, differ from that, so his rule was the cut.
+A written root $n$ stands, if he cut, for the range
+
+$$ n ≤ √N < n + 1 $$
+
+| exact root, punti | 1306.39 | 1329.06 | 1460.68 | 1131.37 | 1159.66 |
+|---|---|---|---|---|---|
+| written | 1306 | 1329 | 1460 | 1131 | 1159 |
+| rounded | 1306 | 1329 | 1461 | 1131 | 1160 |
+
+Each exact root lies in its $[n, n + 1)$. Two of his five, 1460 and 1159, differ from the rounding, so his rule was the cut.
+
+::: figure ranges
+xlabel: punti above the written root
+range: 1306, cut | 0 | 1
+range: 1460, cut | 0 | 1
+range: 1159, cut | 0 | 1
+point: √N for 1306 | 0.39
+point: √N for 1460 | 0.68
+point: √N for 1159 | 0.66
+caption: Three of the written roots as ranges, each drawn from its written $n$ to $n + 1$: every exact root lies inside. The two that rounding would raise, 1460.68 and 1159.66, sit past the half, where a rounding would have written the next whole number.
+:::
 
 ### In the scene
 
-Five bodies at rest, each at the place its written root stands for: [n, n + 1) punti, with the punto between 0.94 and 0.967 mm. The run stops after one step of 1 ms: the record needs no motion.
+Five bodies at rest, each at the place its written root stands for: $[n, n + 1)$ punti, with the punto between 0.94 and 0.967 mm. The run stops after one step of 1 ms: the record needs no motion.
 
 ### Look
 
@@ -22,7 +42,7 @@ A written figure stands for the range of values that cut to it. Galileo's arithm
 
 ### Try
 
-Replace the written 1460 with the rounded 1461: the range [1461, 1462) misses the exact root 1460.68, which the cut 1460 holds.
+Replace the written 1460 with the rounded 1461: the range $[1461, 1462)$ misses the exact root 1460.68, which the cut 1460 holds.
 
 ### The measurement
 

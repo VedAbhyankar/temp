@@ -10,6 +10,10 @@ world's particles, anchors, constraints and terms, and the Scene steps it by Tie
 - a particle whose place the program writes as a function of the coordinates and t has none of its own;
 - the potential is the sum of the world's potential terms and of the planet's pull on every particle (A5.27);
 - a `lagrangian` term adds to L, so T is then L's velocity part by hand, the places still drawn;
+- a `hamiltonian` term writes the kinetic part as H(q, p, t), p(q) the momentum conjugate to q (milestone A2). H is
+  quadratic in p (A10.4): H = H0 + g . p + 1/2 p^T K p, with H0, g = dH/dp and K = d2H/dp2 at p = 0 by nested duals.
+  Its Legendre transform is L = 1/2 q_dot^T K^-1 q_dot - g . K^-1 q_dot + 1/2 g . K^-1 g - H0, since q_dot = K p + g;
+  the particles' masses then add no 1/2 m |v|^2, and the potential rows and the planet's pull add to H as to any world;
 - a Rayleigh function R (Lagrange-d'Alembert, non-variational) adds the generalized force -dR/dq_dot to the
   Euler-Lagrange equations; such a system is stepped by RK4, since a variational step would drop it;
 - a Rayleigh function positively homogeneous of degree one in q_dot (Coulomb's friction, mu N |v|) is non-smooth at
@@ -125,6 +129,8 @@ class ActionSystem(LagrangianSystem):
         self.parts = tuple(parts)  # (the subsystem it heats or None, its Rayleigh function) for each dissipation
         self.probed = True  # its symmetries are judged at a generic state beside the start too (A10.6)
         self.theory, self.variants, self.start_theory, self.share = "newtonian", None, None, None
+        self.kinds = ()  # A4: each particle's theory (a mixed world steps each particle in its own)
+        self.term_forces = None  # A4: (q, t) -> each potential row's force on each coordinate, floats
         self.coulomb = False  # A19.10: R positively homogeneous of degree one in q_dot, stepped event-driven
         self.slip = None  # A19.10: the slip's direction d (floats) while a piece is stepped, else None
         self.events = []  # A19.10: the states at each stop inside the substeps just taken, for the runs' spans
@@ -221,7 +227,7 @@ class ActionSystem(LagrangianSystem):
         """q_dot = M^-1 (p - b), M indefinite where a mass is negative (A2.2 bent). Special-relativistic (free particles
         alone, in Cartesian coordinates): p - b = gamma m v inverted in closed form, v = (p - b)/sqrt(m^2 + |p - b|^2/c^2),
         in whichever arithmetic q and p are given; M moves with v there, so M^-1 (p - b) would not invert it."""
-        if self.theory == "special_relativistic":
+        if "special_relativistic" in self.kinds:
             proven = numbers.is_proven(q)
             par = self.p(proven)
             offset = self.momenta(q, self._zero_velocities(q, proven), t)
@@ -230,6 +236,9 @@ class ActionSystem(LagrangianSystem):
             for k, name in enumerate(self.masses):
                 part = [p[k * axes + i] - offset[k * axes + i] for i in range(axes)]
                 m = getattr(par, name)
+                if self.kinds[k] != "special_relativistic":  # A4: a Newtonian particle of a mixed world, v = p/m
+                    out.extend(c / m for c in part)
+                    continue
                 square = part[0] * part[0]
                 for c in part[1:]:
                     square = square + c * c
@@ -292,12 +301,32 @@ def build(text):
     if world.get("theory") != ADAPTIVE:
         return _build(world, "special_relativistic" if world.get("theory") in ("special", "special_relativistic")
                       else "newtonian")
-    variants = {theory: _build(world, theory) for theory in VARIANTS}
+    variants = Variants(world)
     from simulation import handover
     start = handover.start_theory(variants["newtonian"], world.get("precision"))
+    variants.start, variants.share = start, world.get("precision")
     for system in variants.values():
-        system.variants, system.start_theory, system.share = variants, start, world.get("precision")
+        system.start_theory, system.share = start, variants.share
     return variants[start]
+
+
+class Variants(dict):
+    """A4: an adaptive world's systems, one a tuple of the particles' theories (each from VARIANTS), built when a
+    handover first needs it; a theory's name alone stands for every particle in it. Each particle of an adaptive
+    world is a subsystem of its own on axis one and crosses alone; the rows that join particles couple them."""
+
+    def __init__(self, world):
+        super().__init__()
+        self.world, self.size = world, max(1, len(world["particles"]))
+        self.start, self.share = None, None
+
+    def __missing__(self, key):
+        if isinstance(key, str):
+            return self[(key,) * self.size]
+        system = _build(self.world, key)
+        system.variants, system.start_theory, system.share = self, self.start, self.share
+        self[key] = system
+        return system
 
 
 def _build(world, theory):
@@ -347,6 +376,8 @@ def _build(world, theory):
     coordinate_index = {name: i for i, (name, _) in enumerate(coordinates)}
     potentials = [t["data"]["tree"]["tree"] for t in world["terms"] if t["kind"] == "potential"]
     extras = [t["data"]["tree"]["tree"] for t in world["terms"] if t["kind"] == "lagrangian"]
+    hamiltonians = [t["data"]["tree"]["tree"] for t in world["terms"] if t["kind"] == "hamiltonian"]
+    params["action"] = Quantity(1.0, Dimension(2, -1, mass=1))  # J s, a momentum conjugate to a coordinate (A2)
     planet = next((t["data"]["planet"]["text"] for t in world["terms"] if t["kind"] == "planet field"), None)
     if planet is not None:
         params["gm"], params["radius"] = PLANETS[planet]
@@ -371,17 +402,31 @@ def _build(world, theory):
         return total
 
     kinetic = None
-    special = theory == "special_relativistic"
+    kinds = tuple(theory) if isinstance(theory, tuple) else (theory,) * len(world["particles"])
+    special = "special_relativistic" in kinds
     if special:
         params["c"] = Quantity(SPEED_OF_LIGHT, Dimension(1, -1))
-    if extras or special:
+    by_hand = None
+    if hamiltonians:
+        def rows_h(q, momenta, t, p):
+            env = context.env(q, t, p, places(q, t, p), None)
+            env["momenta"] = momenta
+            total = 0.0 * p.joule
+            for tree in hamiltonians:
+                total = total + evaluate(tree, env)
+            return total
+        by_hand = _legendre(rows_h)
+
+    if extras or special or hamiltonians:
         def kinetic(q, q_dot, t, p):
             here = places(q, t, p)
             moving = _velocities(places, q, q_dot, t, p)
-            total = 0.0 * p.joule
-            for name, v in zip(masses, moving):
+            total = 0.0 * p.joule if by_hand is None else by_hand(q, q_dot, t, p)
+            for name, v, kind in zip(masses, moving, kinds):
+                if by_hand is not None:  # A2: H's kinetic part stands for the particles' 1/2 m |v|^2
+                    break
                 m = getattr(p, name)
-                if special:  # A0.1 relaxed: the free particle's action -m c^2 integral of dt/gamma, plus m c^2
+                if kind == "special_relativistic":  # A0.1 relaxed: the free particle's action -m c^2 integral of dt/gamma, plus m c^2
                     beta2 = v.dot(v) / (p.c * p.c)
                     total = total + m * p.c * p.c * beta2 / (1.0 + numbers.sqrt(1.0 - beta2))
                 else:
@@ -413,7 +458,27 @@ def _build(world, theory):
     made = ActionSystem(Coordinates(*coordinates), params, potential, places=places, masses=tuple(masses),
                         kinetic=kinetic, name=world.get("name", "the world"), rayleigh=rayleigh, world=world,
                         start=(start_q, start_rate), method=method, parts=parts)
-    made.theory = theory
+    made.theory, made.kinds = theory, kinds
+
+    def term_forces(q, t):
+        """A4: each potential row's force on each coordinate, -dU_row/dq_i by one dual a coordinate, floats."""
+        par = made.p(False)
+        out = []
+        for tree in potentials:
+            row = []
+            for i in range(len(q)):
+                tag = numbers.new_tag(False)
+                qs = list(q)
+                qs[i] = numbers.seeded(q[i], 1.0, tag)
+                row.append(-_number(numbers.slope(evaluate(tree, context.env(qs, t, par, places(qs, t, par), None)),
+                                                  tag)))
+            out.append(row)
+        return out
+
+    made.term_forces = term_forces
+    if hamiltonians:
+        made.rows_hamiltonian = rows_h
+        _check_quadratic(made, rows_h, start_q)
     if special and (rods or world.get("coordinates") or any(x["held"] for x in world["particles"])):
         raise ValueError("special-relativistic stepping holds free particles alone (milestone A4): no constraint, "
                          "coordinate or place_by")
@@ -422,6 +487,75 @@ def _build(world, theory):
     if rayleigh is not None:
         made.coulomb = _coulomb(made, start_q, start_rate)
     return made
+
+
+def _h_parts(rows_h, q, t, p):
+    """(H0, g, K) of the rows' H at p = 0: its value, dH/dp and d2H/dp2, by one and two nested seeds (A10.2)."""
+    proven = numbers.is_proven(q)
+    zero = 0.0 * p.action
+    one = Quantity(1.0, DIMENSIONLESS) if proven else 1.0
+    per = p.action.dimension if proven else None
+    n = len(q)
+    base = [zero] * n
+    h0 = rows_h(q, base, t, p)
+    g = []
+    for i in range(n):
+        tag = numbers.new_tag(proven)
+        ps = list(base)
+        ps[i] = numbers.seeded(zero, one, tag)
+        g.append(numbers.slope(rows_h(q, ps, t, p), tag, per))
+    k = [[None] * n for _ in range(n)]
+    for i in range(n):
+        for j in range(i, n):
+            inner, outer = numbers.new_tag(proven), numbers.new_tag(proven)
+            ps = list(base)
+            ps[i] = numbers.seeded(zero, one, inner)
+            ps[j] = numbers.seeded(ps[j], one, outer)
+            value = numbers.slope(numbers.slope(rows_h(q, ps, t, p), outer, per), inner, per)
+            k[i][j] = k[j][i] = value
+    return h0, g, k
+
+
+def _legendre(rows_h):
+    """L(q, q_dot, t) of the rows' H by the Legendre transform, H quadratic in p (A10.4, A10.5): with q_dot = K p + g,
+    L = p . q_dot - H = 1/2 q_dot . K^-1 q_dot - g . K^-1 q_dot + 1/2 g . K^-1 g - H0."""
+    def kinetic(q, q_dot, t, p):
+        h0, g, k = _h_parts(rows_h, q, t, p)
+        w, u = linear.solve(k, list(q_dot)), linear.solve(k, list(g))
+        total = -h0
+        for a, b, c in zip(q_dot, w, u):
+            total = total + 0.5 * a * b - a * c
+        for a, c in zip(g, u):
+            total = total + 0.5 * a * c
+        return total
+    return kinetic
+
+
+QUADRATIC_SHARE = 1e-9  # A10.4: H's cubic and higher parts in p, as a share of H's scale, that rounding leaves
+
+
+def _check_quadratic(system, rows_h, start_q):
+    """A10.4 on the rows' H at the start: d2H/dp2 positive definite, and H at a probe momentum equal to its quadratic
+    form H0 + g . p + 1/2 p . K p to rounding (the probe p = K^-1 (1, 1, ...) / s, s the scale of K's diagonal)."""
+    q = [float(x.value) if hasattr(x, "value") else float(x) for x in start_q]
+    par = system.p(False)
+    h0, g, k = _h_parts(rows_h, q, 0.0, par)
+    h0, g, k = _number(h0), [_number(x) for x in g], [[_number(x) for x in row] for row in k]
+    try:
+        linear.cholesky(k)
+    except (ValueError, ArithmeticError, ZeroDivisionError) as reason:
+        raise ValueError(f"the hamiltonian's d2H/dp2 = {k} is not positive definite at the start: the kinetic part "
+                         f"has no floor (A10.4, {reason})") from reason
+    if any(k[i][i] <= 0.0 for i in range(len(k))):  # A10.4: a positive definite d2H/dp2
+        raise ValueError(f"the hamiltonian's d2H/dp2 = {k} is not positive definite at the start (A10.4)")
+    probe = [math.sqrt(1.0 / k[i][i]) for i in range(len(k))]  # a momentum of kinetic energy ~ 1/2 J a coordinate
+    quadratic = h0 + sum(a * b for a, b in zip(g, probe)) + 0.5 * sum(
+        probe[i] * k[i][j] * probe[j] for i in range(len(k)) for j in range(len(k)))
+    found = _number(rows_h(q, probe, 0.0, par))
+    scale = max(abs(h0), abs(quadratic), 1.0)
+    if abs(found - quadratic) > QUADRATIC_SHARE * scale:  # A10.4: L (so H) is quadratic in the velocities
+        raise ValueError(f"the hamiltonian is not quadratic in the momenta: at p = {probe} it is {found} J, its "
+                         f"quadratic part {quadratic} J (A10.4)")
 
 
 def _coulomb(system, start_q, start_rate):
@@ -531,6 +665,8 @@ def evaluate(tree, env):
         return env["velocities"][env["context"].names[tree["vel"]]]
     if "coord" in tree:
         return env["q"][env["context"].coordinates[tree["coord"]]]
+    if "mom" in tree:  # A2: the momentum conjugate to a coordinate, in a `hamiltonian` row
+        return env["momenta"][env["context"].coordinates[tree["mom"]]]
     if "t" in tree:
         return env["t"]
     if "neg" in tree:

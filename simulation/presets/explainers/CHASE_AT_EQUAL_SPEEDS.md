@@ -4,15 +4,28 @@ Achilles and the tortoise both run at 10 m/s, the tortoise 100 m ahead. Does Ach
 
 ### The calculator's answer
 
-The gap is (100 + 10t) − 10t = 100 m at every moment, so 10t = 100 + 10t has no root. In Zeno's terms every stage takes the same 10 s: the series has ratio 1 and no sum. The meeting time of the general chase, 100 m / (v_A − v_T), recedes without end as v_T reaches v_A.
+In metres and seconds the gap is
+
+$$ (100 + 10t) − 10t = 100 $$
+
+at every moment, so $10t = 100 + 10t$ has no root. In Zeno's terms every stage takes the same 10 s: the series has ratio 1 and no sum. The meeting time of the general chase,
+
+$$ t = 100 m / (v_A − v_T) $$
+
+recedes without end as $v_T$ reaches $v_A$.
 
 ### In the scene
 
-Achilles at 0 m and the Tortoise at 100 m, both at 10 m/s. A watch asks for the meeting; the run stops at 30 s. The step is 0.01 s.
+Achilles at $x = 0$ and the Tortoise at 100 m, both at 10 m/s. A watch asks for the meeting; the run stops at 30 s. The step is 0.01 s.
 
 ### Look
 
-At t = 0 s, Achilles is at 0 m and the tortoise at 100 m.
+::: figure run
+mark: 10 | t = 10 s: 100 m and 200 m
+caption: The two runners' positions against time, read from the run: two parallel straight lines, 100 m apart at every moment. Parallel lines have no crossing, and the watch fires no event.
+:::
+
+At t = 0 s, Achilles is at $x = 0$ and the tortoise at 100 m.
 
 At t = 10 s, Achilles is at 100 m, where the tortoise started, and the tortoise at 200 m.
 
@@ -24,7 +37,7 @@ Two bodies moving as one have no moment of meeting (A0.19): the gap's rate of ch
 
 ### Try
 
-Set the tortoise to 9 m/s and the stop to 120 s: the meeting comes at 100 s. At 9.99 m/s it is 10 000 s away.
+Set the tortoise to 9 m/s and the stop to 120 s: the meeting comes at $100/(10 − 9) = 100 s$. At 9.99 m/s it is $100/0.01 = 10 000 s$ away.
 
 ### Where the model stops
 

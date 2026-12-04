@@ -94,6 +94,23 @@ def test_the_turning_hoops_assumptions_are_read_from_its_world():
     assert "a point in space" in text and "implicit-midpoint" in text
 
 
+def test_the_turning_hoops_hamiltonian_is_the_jacobi_integral_not_e():
+    from simulation.language import principles
+    world = principles.world_of((ROOT / "worlds/action/TURNING_HOOP.scene").read_text(), "hoop")
+    text = "\n".join(dict(principles.report(world))["Phase space (Hamilton)"])
+    assert "H is the Jacobi integral T2 - T0 + U; E = T + U differs from it" in text
+    assert "+-" not in text and "e+" not in text
+
+
+def test_the_rod_pendulums_step_is_symplectic_and_its_cloud_keeps_its_area():
+    from simulation.language import principles
+    sections, _checked = principles.for_program(ROOT / "worlds/action/ROD_PENDULUM.scene")
+    text = "\n".join(dict(sections)["Phase space (Hamilton)"])
+    assert "H = T + U = E" in text
+    assert "symplectic (A10.7)" in text
+    assert "kept within the bound (Liouville)" in text
+
+
 def test_ball_drop_steps_by_its_action_and_lands_in_the_closed_forms_step():
     from simulation import readings
     from simulation.language import pipeline, run as language_run
@@ -122,6 +139,30 @@ def test_a_watch_on_an_action_particle_fires_at_the_rod_pendulums_half_period():
     # 1.0290895130421 s; Richardson's window from runs at h, h/2, h/4, no factor (A10.10)
     assert answer.value.lower <= 1.0290895130421 <= answer.value.upper
     assert answer.value.upper - answer.value.lower < 1e-9
+
+
+def test_the_pendulum_written_as_h_turns_back_where_the_rod_pendulum_does():
+    from simulation.language import answers as A, pipeline, run as language_run
+    windows = []
+    for name in ("ROD_PENDULUM", "PENDULUM_BY_HAMILTONIAN"):
+        path = ROOT / f"worlds/action/{name}.scene"
+        made = language_run.run(pipeline.check(path.read_text(), file=str(path)).form)
+        windows.append(A.answer(made, A.Window(A.Event("turn"))).value)
+    by_l, by_h = windows
+    assert by_h.lower <= by_l.upper and by_l.lower <= by_h.upper  # the two windows overlap
+    assert by_h.lower <= 1.0290895130421 <= by_h.upper
+
+
+def test_a_hamiltonian_names_the_momenta_of_coordinates_and_is_quadratic_in_them():
+    from simulation.language import pipeline, run as language_run
+    text = (ROOT / "worlds/action/PENDULUM_BY_HAMILTONIAN.scene").read_text()
+    checked = pipeline.check(text.replace("p(theta)^2", "p(phi)^2"), file="h")
+    assert checked.errors and checked.errors[0].code == "E440"
+    quartic = text.replace("p(theta)^2 / (2 * 1 kg * 1 m^2)",
+                           "p(theta)^2 / (2 * 1 kg * 1 m^2) + p(theta)^4 / (1 kg^2 * 1 m^4 * 1 J)")
+    made = language_run.run(pipeline.check(quartic, file="h4").form)
+    assert made.errors and "not quadratic in the momenta" in made.errors[0].message
+    assert "(A10.4)" in made.errors[0].message
 
 
 def test_a_name_the_run_lacks_is_a_sentence():
@@ -203,6 +244,30 @@ def test_the_probe_hands_over_from_newtonian_to_special_relativistic():
     text = regime.validity_map(made.scene, __import__("simulation.language.principles", fromlist=["x"]).world_of(
         path.read_text(), path))
     assert "newtonian -> special_relativistic" in text and "margin 1.002 -> 0.9986" in text and "p x 1 " in text
+
+
+def test_two_probes_on_a_spring_cross_alone_and_the_spring_keeps_the_balance():
+    from simulation.language import pipeline, principles, regime, run as language_run
+    path = ROOT / "worlds/action/PROBES_ON_A_SPRING.scene"
+    made = language_run.run(pipeline.check(path.read_text(), file=str(path)).form)
+    record = made.scene.lagrangian_component().records["world"]
+    assert [(h["subsystem"], h["from"], h["to"]) for h in record.handovers] == [
+        ("Lead", "newtonian", "special_relativistic")]
+    assert record.system.kinds == ("special_relativistic", "newtonian")
+    text = regime.validity_map(made.scene, principles.world_of(path.read_text(), path))
+    assert "Trailer    newtonian             0       3" in text
+    assert "at special-relativistic, particles (lowest common ancestor)" in text and "sum of forces 0 " in text
+    jump = record.handovers[0]
+    assert abs(jump["energy"][1] - jump["energy"][0]) <= 0.01 * jump["kinetic"]  # within the share: model error
+    p = [float(x) for x in record.phase.p]
+    assert abs(p[0] + p[2] - 1e11 * 3.0) < 1e-12 * 3e11  # sum p = F t: the spring moves momentum, never makes it
+
+
+def test_a_forced_newtonian_probe_reports_its_stretch_out_of_domain():
+    from simulation.language import regime
+    text, _ = regime.map_for_program(ROOT / "worlds/action/PROBE_FORCED_NEWTONIAN.scene")
+    assert "domain  Newtonian forced; share 0.01 (given)" in text
+    assert "Probe      Newtonian  0.6     3" in text and "7.711e+07" in text
 
 
 def test_a_spring_hands_over_with_its_force_and_peaks_below_c():

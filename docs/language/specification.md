@@ -186,6 +186,54 @@ property once (E607). A construct with `built = false` is not permitted (E224).
 Reference: `docs/language/reference/constructs.md` gives the syntax, the semantics, the constraints and an example of
 each construct.
 
+### 5.15 theory adaptive, precision
+
+Syntax: `theory adaptive` with the block line `precision expr`. `theory newtonian` and `theory special` take the
+same block line.
+Semantics: the world of the action's rows has each particle as a subsystem of its own. Each particle starts in the
+cheapest theory whose domain holds its start. After each step, the run reads the margin of each particle: the share
+over the largest leading correction of the edges above its theory. Where the margin falls to 1 or less, the particle
+goes up the binding edge. Where the theory below holds again and its correction falls, the particle goes down. At a
+handover, q and p carry over. The new theory derives v. A row that joins particles in different theories is a
+coupling at their lowest common ancestor. `world.py theory --map` gives each stretch, each crossing and the balance
+across each coupling. Under a forced theory, `world.py run` and `world.py theory --map` give each stretch outside the
+domain of that theory and the error accepted there, measured against the adaptive run.
+Constraints: `theory adaptive` needs `precision` (E447). A special or adaptive world holds free particles in
+Cartesian coordinates only.
+Example: `theory adaptive` with `precision 0.01` (`worlds/action/PROBES_ON_A_SPRING.scene`).
+
+### 5.16 subsystem
+
+Syntax: `subsystem NAME` with the block lines `capacity expr`, `temperature expr`, `relaxation expr` and
+`grain lumped`.
+Semantics: declares a lumped body in equilibrium, with heat capacity C and start temperature T0. It takes the
+energy of each `dissipation` into it: T = T0 + U/C.
+Constraints: the capacity is in J/K, the temperature in K and the relaxation in s (E401). The lumped grain holds while
+tau/t is below the precision.
+Example: `subsystem Floor` with `capacity 45 J/K` and `temperature 293.15 K`.
+
+### 5.17 dissipation into
+
+Syntax: `dissipation NAME expr` with the block line `into NAME`.
+Semantics: adds a Rayleigh function R, a power. The force -dR/dq_dot acts on the motion. The power lost is
+P = q_dot . dR/dq_dot. The subsystem that `into` names takes it; without `into`, the surroundings take it. The run
+checks the balance E0 - E - U by Richardson's rule at h, h/2 and h/4.
+Constraints: R is in W (E441). `into` names a subsystem (E440). P >= 0 at each substep (A19.8). A homogeneous R of
+degree one is isotropic (A19.10).
+Example: `dissipation drag 1/2 * 0.3 kg/s * dot(Bob.v, Bob.v)` with `into Air`.
+
+### 5.18 hamiltonian
+
+Syntax: `hamiltonian NAME expr`. In the expression, `p(q)` is the momentum conjugate to the coordinate q.
+Semantics: writes the kinetic part of the world as H(q, p, t). The particles' masses do not add 1/2 m |v|^2. The
+potential rows and the planet's pull add to H. The compiler transforms H to L = p . q_dot - H at q_dot = dH/dp (the
+Legendre transform, A10.5). Then Hamilton's equations, q_dot = dH/dp and p_dot = -dH/dq, are the steps of L. The
+principles report compares them with the derivatives of the H written, at the start.
+Constraints: the expression is in J (E441). `p` names a `coordinate` row (E440). `p(q)` is in J s. H is quadratic in
+the momenta, with d2H/dp2 positive definite (A10.4). The build checks this at the start; a world that fails stops
+with E801. Each coordinate starts from its `start` and its `rate`.
+Example: `hamiltonian kinetic p(theta)^2 / (2 * 1 kg * 1 m^2)` (`worlds/action/PENDULUM_BY_HAMILTONIAN.scene`).
+
 ## 6. Values and types
 
 6.1 A quantity is a number with a unit: `20 m`, `9.8 m/s^2`. A unit has a maximum of one slash (E214). A reciprocal

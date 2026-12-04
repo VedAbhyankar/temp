@@ -6,7 +6,7 @@ A construct is a line that starts with its word. Its slots are the values on the
 
 ## Index
 
-[`axes`](#axes) [`step`](#step) [`integrator`](#integrator) [`planet`](#planet) [`accelerate`](#accelerate) [`clock`](#clock) [`body`](#body) [`rest`](#rest) [`metric`](#metric) [`path`](#path) [`curve`](#curve) [`force`](#force) [`pair`](#pair) [`third_law`](#third_law) [`frame`](#frame) [`gravity`](#gravity) [`switch`](#switch) [`unregister`](#unregister) [`heat_bath`](#heat_bath) [`collisions`](#collisions) [`restitution`](#restitution) [`rocket`](#rocket) [`gravitation`](#gravitation) [`spring`](#spring) [`remove_spring`](#remove_spring) [`formulation`](#formulation) [`phase_patch`](#phase_patch) [`torque`](#torque) [`body_in_space`](#body_in_space) [`static`](#static) [`friction`](#friction) [`solver`](#solver) [`joint`](#joint) [`rope`](#rope) [`pulley`](#pulley) [`iterations`](#iterations) [`warm_starting`](#warm_starting) [`position_correction`](#position_correction) [`error_frame`](#error_frame) [`rest_age`](#rest_age) [`chain`](#chain) [`slinky`](#slinky) [`contact_spring`](#contact_spring) [`dashpot`](#dashpot) [`drive`](#drive) [`string`](#string) [`pluck`](#pluck) [`system`](#system) [`twin`](#twin) [`phase_cloud`](#phase_cloud) [`section`](#section) [`theory`](#theory) [`particle`](#particle) [`anchor`](#anchor) [`coordinate`](#coordinate) [`constraint`](#constraint) [`potential`](#potential) [`lagrangian`](#lagrangian) [`dissipation`](#dissipation) [`subsystem`](#subsystem) [`electrostatics`](#electrostatics) [`charge_magnetism`](#charge_magnetism) [`share_charge`](#share_charge) [`electric_field`](#electric_field) [`magnetic_field`](#magnetic_field) [`point_charge`](#point_charge) [`shell`](#shell) [`wire`](#wire) [`loop`](#loop) [`magnet`](#magnet) [`monopole`](#monopole) [`bar_on_rails`](#bar_on_rails) [`carry_magnet`](#carry_magnet) [`copper_tube`](#copper_tube) [`ring`](#ring) [`lenz_sign`](#lenz_sign) [`field_grid`](#field_grid) [`field_source`](#field_source) [`probe`](#probe) [`moving_charge`](#moving_charge) [`field_formulation`](#field_formulation) [`speed_of_light`](#speed_of_light) [`optical_table`](#optical_table) [`ray`](#ray) [`beam`](#beam) [`lens`](#lens) [`mirror`](#mirror) [`driven_charge`](#driven_charge) [`prism`](#prism) [`slab`](#slab) [`drop`](#drop) [`hot_road`](#hot_road) [`fermat_path`](#fermat_path) [`wave_bench`](#wave_bench) [`slit`](#slit) [`double_slit`](#double_slit) [`disc`](#disc) [`gap`](#gap) [`plates`](#plates) [`film_wedge`](#film_wedge) [`newtons_rings`](#newtons_rings) [`coating`](#coating) [`gas`](#gas) [`brownian_grains`](#brownian_grains) [`einstein_pairs`](#einstein_pairs) [`einstein_solids`](#einstein_solids) [`heat_engine`](#heat_engine) [`kac_ring`](#kac_ring) [`spin_lattice`](#spin_lattice) [`szilard_engine`](#szilard_engine) [`urns`](#urns) [`van_der_waals`](#van_der_waals) [`relativity`](#relativity) [`gravity_at_light_speed`](#gravity_at_light_speed) [`event`](#event) [`light_clock`](#light_clock)
+[`axes`](#axes) [`step`](#step) [`integrator`](#integrator) [`planet`](#planet) [`accelerate`](#accelerate) [`clock`](#clock) [`body`](#body) [`rest`](#rest) [`metric`](#metric) [`path`](#path) [`curve`](#curve) [`force`](#force) [`pair`](#pair) [`third_law`](#third_law) [`frame`](#frame) [`gravity`](#gravity) [`switch`](#switch) [`unregister`](#unregister) [`heat_bath`](#heat_bath) [`collisions`](#collisions) [`restitution`](#restitution) [`rocket`](#rocket) [`gravitation`](#gravitation) [`spring`](#spring) [`remove_spring`](#remove_spring) [`formulation`](#formulation) [`phase_patch`](#phase_patch) [`torque`](#torque) [`body_in_space`](#body_in_space) [`static`](#static) [`friction`](#friction) [`solver`](#solver) [`joint`](#joint) [`rope`](#rope) [`pulley`](#pulley) [`iterations`](#iterations) [`warm_starting`](#warm_starting) [`position_correction`](#position_correction) [`error_frame`](#error_frame) [`rest_age`](#rest_age) [`chain`](#chain) [`slinky`](#slinky) [`contact_spring`](#contact_spring) [`dashpot`](#dashpot) [`drive`](#drive) [`string`](#string) [`pluck`](#pluck) [`system`](#system) [`twin`](#twin) [`phase_cloud`](#phase_cloud) [`section`](#section) [`theory`](#theory) [`particle`](#particle) [`anchor`](#anchor) [`coordinate`](#coordinate) [`constraint`](#constraint) [`potential`](#potential) [`lagrangian`](#lagrangian) [`hamiltonian`](#hamiltonian) [`dissipation`](#dissipation) [`subsystem`](#subsystem) [`electrostatics`](#electrostatics) [`charge_magnetism`](#charge_magnetism) [`share_charge`](#share_charge) [`electric_field`](#electric_field) [`magnetic_field`](#magnetic_field) [`point_charge`](#point_charge) [`shell`](#shell) [`wire`](#wire) [`loop`](#loop) [`magnet`](#magnet) [`monopole`](#monopole) [`bar_on_rails`](#bar_on_rails) [`carry_magnet`](#carry_magnet) [`copper_tube`](#copper_tube) [`ring`](#ring) [`lenz_sign`](#lenz_sign) [`field_grid`](#field_grid) [`field_source`](#field_source) [`probe`](#probe) [`moving_charge`](#moving_charge) [`field_formulation`](#field_formulation) [`speed_of_light`](#speed_of_light) [`optical_table`](#optical_table) [`ray`](#ray) [`beam`](#beam) [`lens`](#lens) [`mirror`](#mirror) [`driven_charge`](#driven_charge) [`prism`](#prism) [`slab`](#slab) [`drop`](#drop) [`hot_road`](#hot_road) [`fermat_path`](#fermat_path) [`wave_bench`](#wave_bench) [`slit`](#slit) [`double_slit`](#double_slit) [`disc`](#disc) [`gap`](#gap) [`plates`](#plates) [`film_wedge`](#film_wedge) [`newtons_rings`](#newtons_rings) [`coating`](#coating) [`gas`](#gas) [`brownian_grains`](#brownian_grains) [`einstein_pairs`](#einstein_pairs) [`einstein_solids`](#einstein_solids) [`heat_engine`](#heat_engine) [`kac_ring`](#kac_ring) [`spin_lattice`](#spin_lattice) [`szilard_engine`](#szilard_engine) [`urns`](#urns) [`van_der_waals`](#van_der_waals) [`relativity`](#relativity) [`gravity_at_light_speed`](#gravity_at_light_speed) [`event`](#event) [`light_clock`](#light_clock)
 
 ## Constructs
 
@@ -2354,11 +2354,21 @@ theory <theory>
 
 **Semantics**
 
-No Scene call.
+Names the theory that steps the world of the action's rows. `newtonian` steps each particle with the kinetic term 1/2 m v^2. `special` steps each particle with m c^2 beta^2/(1 + sqrt(1 - beta^2)), beta = v/c.
+
+A forced theory (`newtonian` or `special`) keeps its theory for the full run. After the run, the tools read the margin of each particle in the domain of that theory at each step. The margin is the share over the largest leading correction of the edges above the theory. `world.py run` and `world.py theory --map` give each stretch where the margin is 1 or less. They give the error that the run accepts there: the largest distance between places and between speeds, measured against the same program as `theory adaptive`.
+
+`adaptive` builds the world in each stepped theory. Each particle is a subsystem of its own. Each particle starts in the cheapest theory whose domain holds its start. After each step, the run reads the margin of each particle. Where the margin falls to 1 or less, the particle goes up the binding edge to its parent. Where the theory below holds again and its correction falls over the step, the particle goes down. The other particles stay where they are. At a handover, the places q and the canonical momenta p carry over, and the new theory derives the velocities. The run logs each handover: the time (an estimate), the edge, the parameter, the correction, the share, the margins and the jump of H.
+
+A row that joins particles in different theories is a coupling. The coupling lives at the lowest common ancestor of their theories. `world.py theory --map` checks the balance across the coupling: the third law, the impulse that each particle takes through it, the total momentum against the outside impulse, and H in each stretch.
+
+`precision` is the share: the largest relative correction that the run accepts. It is a relative precision, because the absolute precision of a run is not known before the run.
 
 **Constraints**
 
 Phase 2. At most once. Tier 10, assumption A10.1.
+
+`theory adaptive` needs `precision` (E447). Special-relativistic stepping holds free particles in Cartesian coordinates only: a constraint, a coordinate or a `place_by` in a special or adaptive world is refused. A potential row is an action at a distance (spec A5). In a coupling at special relativity, it is an approximation of the retarded field.
 
 | Slot | Type | Dimension | Required | Default |
 |---|---|---|---|---|
@@ -2374,7 +2384,13 @@ Phase 2. At most once. Tier 10, assumption A10.1.
 **Example**
 
 ```scene
-theory newtonian
+particle Probe
+  mass 1000 kg
+  place (0 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+potential push dot((-1e11 N, 0 N), Probe)
+theory adaptive
+  precision 0.01
 ```
 
 
@@ -2575,6 +2591,46 @@ lagrangian magnetic 0.5 kg/s * (Bob.x * Bob.v.y - Bob.y * Bob.v.x)
 ```
 
 
+### `hamiltonian`
+
+**Syntax**
+
+```
+hamiltonian <name> <energy>
+```
+
+**Semantics**
+
+Writes the world as H(q, p, t). In the expression, p(q) is the momentum conjugate to the coordinate q, in J s. The compiler derives Hamilton's equations, q_dot = dH/dp and p_dot = -dH/dq, by dual numbers.
+
+The rows' H is the kinetic part of the world. The particles' masses do not add 1/2 m |v|^2. The potential rows and the planet's pull add to H. The particles' places are drawn from their place_by.
+
+The compiler transforms H back to L = p . q_dot - H at q_dot = dH/dp (the Legendre transform, A10.5), so the integrators, the principles report and the watches read the world as any other.
+
+**Constraints**
+
+Phase 3. Any number of times. Tier 10, assumption A10.5.
+
+The energy is an energy, J (E441). It is a function of the coordinates, their momenta p(q) and t. p names a `coordinate` row (E440). H is quadratic in the momenta, with a positive definite d2H/dp2 (A10.4): the build checks it at the start, and refuses a world that fails. Each coordinate starts from its `start` and its `rate`; the start momentum follows from H.
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| name | text | - | yes | - |
+| energy | expression | - | yes | - |
+
+**Example**
+
+```scene
+coordinate theta
+  start 0.6435011087932844 rad
+  rate 0 rad/s
+particle Bob
+  mass 1 kg
+  place_by (1 m * sin(theta), -1 m * cos(theta))
+hamiltonian kinetic p(theta)^2 / (2 * 1 kg * 1 m^2)
+```
+
+
 ### `dissipation`
 
 **Syntax**
@@ -2585,11 +2641,19 @@ dissipation <name> <rate>
 
 **Semantics**
 
-No Scene call.
+Adds a Rayleigh function R(q, q_dot, t) to the world. R is a power, in W. The motion follows Lagrange-d'Alembert: the force -dR/dq_dot acts on each coordinate. The power that the motion loses is P = q_dot . dR/dq_dot.
+
+With a block `into NAME`, the subsystem NAME takes that energy: dU = P dt, and its temperature is T = T0 + U/C. Without `into`, the surroundings take the energy.
+
+Each run (h, h/2, h/4) integrates P by the trapezoid with the end correction of Euler-Maclaurin (order four). The principles report gives U, T and the entropy C ln(T/T0) of each subsystem. It gives the balance E0 - E - U at h, h/2 and h/4, with the window of Richardson.
+
+Where R is homogeneous of degree one in q_dot (Coulomb's friction), the run steps it event-driven. At each stop, the run sets q_dot to 0. The particle sticks while the force is in the set dR(0) (A19.10).
 
 **Constraints**
 
 Phase 3. Any number of times. Tier 10, assumption A10.1.
+
+The rate is a power, W (E441). It is a function of the places, the velocities and t. `into` names a `subsystem` of the world (E440). At each substep, the run checks P >= 0 (A19.8): a Rayleigh function that gives energy to the motion is refused. A world with a dissipation is stepped by RK4. A homogeneous R of degree one is isotropic, R = c |v|, or it is refused (A19.10).
 
 | Slot | Type | Dimension | Required | Default |
 |---|---|---|---|---|
@@ -2606,7 +2670,11 @@ particle Bob
   velocity (0 m/s, 0 m/s)
 anchor Pivot
   place (0 m, 0 m)
+subsystem Air
+  capacity 1000 J/K
+  temperature 293.15 K
 dissipation drag 1/2 * 0.3 kg/s * dot(Bob.v, Bob.v)
+  into Air
 ```
 
 
@@ -2620,11 +2688,17 @@ subsystem <name>
 
 **Semantics**
 
-No Scene call.
+Declares a subsystem: a body that the world does not step as particles. The only grain now is `lumped`, a body in equilibrium with one temperature. `capacity` is its heat capacity C. `temperature` is its start temperature T0. `relaxation` is its internal relaxation time tau.
+
+A `dissipation` with `into NAME` gives the subsystem its energy. The temperature is T = T0 + U/C.
+
+The subsystem has a place on the grid of theories: the theory of the world on axis one, and its grain on axis two. The coupling between the motion and the subsystem lives at their lowest common ancestor.
 
 **Constraints**
 
 Phase 3. Any number of times. Tier 10, assumption A19.8.
+
+The capacity is in J/K and the temperature in K. The lumped grain holds while tau/t is below the precision (Incropera's lumped capacitance).
 
 | Slot | Type | Dimension | Required | Default |
 |---|---|---|---|---|

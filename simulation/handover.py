@@ -103,58 +103,104 @@ def _start_places(record):
     return _places_and_speeds(system, [_float(x) for x in s.q], [_float(x) for x in s.q_dot], _float(s.t))[0]
 
 
+STEPPED = (tree.NEWTONIAN, tree.SPECIAL)  # the theories of axis one the action steps a particle in
+
+
+def _names(system):
+    return [p["name"] for p in (system.world or {}).get("particles", [])] or ["world"]
+
+
 def start_theory(system, share):
-    """The cheapest theory of the variants whose domain holds the start."""
+    """Each particle's start theory, a tuple: the cheapest of STEPPED whose domain holds the particle's start."""
     q, v = system.start
-    reading = {"speed": speed(system, [_float(x) for x in q], [_float(x) for x in v], 0.0)}
-    return "newtonian" if margin(tree.NEWTONIAN, reading, share)[0] > 1.0 else "special_relativistic"
+    places, speeds = _places_and_speeds(system, [_float(x) for x in q], [_float(x) for x in v], 0.0)
+    return tuple(tree.NEWTONIAN if margin(tree.NEWTONIAN, {"speed": u}, share)[0] > 1.0 else tree.SPECIAL
+                 for u in speeds) or (tree.NEWTONIAN,)
 
 
-def _swap(record, theory):
-    """Hand the record's system to `theory`: each run's (q, p) carried over, its velocities derived by the new theory
-    (grid.STATE_MAPS). Returns the largest speed before and after (m/s)."""
-    before = _reading(record.system, record.phase)["speed"]
-    record.system = record.system.variants[theory]
-    record.retheory()
-    return before, _reading(record.system, record.phase)["speed"]
-
-
-def check(record, before):
-    """After a Scene's step from the phase `before`: hand the record's world up or down an edge where its margin says
-    so, and log it. Returns the handover's log entry or None."""
-    system = record.system
-    share = system.share
-    start = _start_places(record)
-    now, then = _reading(system, record.phase, start), _reading(system, before, start)
-    current = system.theory
+def _target(current, now, then, share):
+    """(the theory a particle goes to or None, the binding Bound or None, margin before, margin after)."""
     m1, bound = margin(current, now, share)
     m0, _ = margin(current, then, share)
-    record.validity.append((record.phase.t, current, m1, bound.term.parameter.symbol if bound else None))
-    target = None
     if m1 <= 1.0 and bound is not None:  # up an edge whose term binds, to a parent the engine steps
         binding = [b for b in grid.domain(grid.Place(current)).bounds(now, share)
-                   if b.value is not None and b.margin <= 1.0 and b.edge[1] in system.variants]
+                   if b.value is not None and b.margin <= 1.0 and b.edge[1] in STEPPED]
         if binding:
             bound = min(binding, key=lambda b: b.margin)
-            target = bound.edge[1]
-    elif current != "newtonian":
+            return bound.edge[1], bound, m0, m1
+    elif current != tree.NEWTONIAN:
         below, _ = margin(tree.NEWTONIAN, now, share)
         was, _ = margin(tree.NEWTONIAN, then, share)
         if below > 1.0 and below > was:  # within the precision, its correction falling: hand down
-            target, bound, m0, m1 = "newtonian", None, was, below
-    if target is None:
-        return None
+            return tree.NEWTONIAN, None, was, below
+    return None, bound, m0, m1
+
+
+def check(record, before):
+    """After a Scene's step from the phase `before`: hand each particle of the record's world up or down an edge where
+    its own margin falls past 1 or recovers, the others staying where they are, and log it. Returns the handovers' log entries."""
+    system = record.system
+    share = system.share
+    start = _start_places(record)
+    now, then = readings(system, record.phase, start), readings(system, before, start)
+    kinds, names = list(system.kinds), _names(system)
     t0, t1 = before.t, record.phase.t
-    if bound is not None and m0 != m1:
-        crossing = t0 + (m0 - 1.0) / (m0 - m1) * (t1 - t0)  # an estimate: the margin linear over the step
-    else:
-        crossing = t1
-    edge = (current, target)
-    words = grid.STATE_MAPS.get(edge, ("q and p carry over", None))[0]
-    entry = {"t": crossing, "step": (t0, t1), "from": current, "to": target, "speed": now["speed"],
-             "beta": now["speed"] / tree.C, "margins": (m0, m1), "share": share,
-             "correction": None if bound is None else bound.correction,
-             "symbol": None if bound is None else bound.term.parameter.symbol, "map": words}
-    entry["v_before"], entry["v_after"] = _swap(record, target)
-    record.handovers.append(entry)
-    return entry
+    goal, entries = list(kinds), []
+    for k, current in enumerate(kinds):
+        target, bound, m0, m1 = _target(current, now[k], then[k], share)
+        mine = margin(current, now[k], share)
+        record.validity.append((t1, names[k], current, mine[0],
+                                mine[1].term.parameter.symbol if mine[1] else None))
+        if target is None:
+            continue
+        goal[k] = target
+        crossing = t0 + (m0 - 1.0) / (m0 - m1) * (t1 - t0) if bound is not None and m0 != m1 else t1  # an estimate
+        entries.append({"t": crossing, "step": (t0, t1), "subsystem": names[k], "index": k, "from": current,
+                        "to": target, "speed": now[k]["speed"], "beta": now[k]["speed"] / tree.C,
+                        "margins": (m0, m1), "share": share,
+                        "correction": None if bound is None else bound.correction,
+                        "symbol": None if bound is None else bound.term.parameter.symbol,
+                        "map": grid.STATE_MAPS.get((current, target), ("q and p carry over", None))[0]})
+    if not entries:
+        return []
+    before_speeds = [r["speed"] for r in now]
+    h_before = _float(record.hamiltonian(record.phase))
+    record.system = system.variants[tuple(goal)]
+    record.retheory()
+    after = readings(record.system, record.phase, start)
+    h_after = _float(record.hamiltonian(record.phase))
+    for entry in entries:
+        entry["v_before"], entry["v_after"] = before_speeds[entry["index"]], after[entry["index"]]["speed"]
+        entry["energy"] = (h_before, h_after)
+        k, axes = entry["index"], len(record.phase.p) // max(1, len(names))
+        mass = abs(_float(getattr(record.system.p(False), record.system.masses[k])))
+        entry["kinetic"] = sum(_float(x) ** 2 for x in record.phase.p[k * axes:(k + 1) * axes]) / (2.0 * mass)
+    record.handovers.extend(entries)
+    return entries
+
+
+def band(scene):
+    """A4: the validity band of a scene's adaptive world, as plain data for the sandbox, or None where no system of
+    the scene hands over: {"until": the run's end (its stop time, else now), "rows": [(subsystem, [(from, to,
+    theory, margin at the stretch's end, its parameter)])], "crossings": [each handover's log entry]}."""
+    component = scene.lagrangian_component() if scene is not None else None
+    record = component.records.get("world") if component is not None else None
+    if record is None or not getattr(record.system, "variants", None):
+        return None
+    now = _float(record.phase.t)
+    stop = getattr(scene, "stop", None)
+    until = max(now, _float(stop) if stop is not None and hasattr(stop, "value") else now)
+    by = {}
+    for name in _names(record.system):
+        by[name] = []
+    for t, name, theory, m, symbol in record.validity:
+        stretches = by.setdefault(name, [])
+        if stretches and stretches[-1][2] == theory:
+            stretches[-1] = (stretches[-1][0], t, theory, m, symbol)
+        else:
+            stretches.append((stretches[-1][1] if stretches else 0.0, t, theory, m, symbol))
+    start = record.system.start_theory or ()
+    for k, (name, stretches) in enumerate(by.items()):
+        if not stretches:  # before the first step: the start's theory, a point
+            stretches.append((0.0, 0.0, start[k] if k < len(start) else tree.NEWTONIAN, math.inf, None))
+    return {"until": until or 1.0, "rows": list(by.items()), "crossings": list(record.handovers)}

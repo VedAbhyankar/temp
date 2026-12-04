@@ -65,6 +65,7 @@ from viz.plane_view import PlaneView
 from viz.readings_panels import CollisionsPanel, ReadingsPanel, RelativePanel
 from viz.refresh import Refresh
 from viz.run_bar import RunBar
+from viz.theory_band import TheoryBand
 from viz.scene_calls import SceneCalls
 from viz.vector_bar import VectorBar
 from viz.solid_view import TURNED, SolidView
@@ -242,6 +243,7 @@ class SandboxWindow(
         self.compare_panel = ComparePanel(self)
         self.evidence_panel = EvidencePanel()
         self.time_bar = RunBar(self)
+        self.theory_band = TheoryBand()  # A4: each subsystem's theory over the run, under the run bar
         self._gallery = None  # built when first shown (592 cards cost seconds): see the `gallery` property
         self.gallery_holder = _GalleryHolder(self)
         self._build_readings_page()
@@ -298,6 +300,7 @@ class SandboxWindow(
         beside.setChildrenCollapsible(False)
         column.addWidget(beside, 1)
         column.addWidget(self.time_bar)
+        column.addWidget(self.theory_band)
 
     def _build_layout(self):
         """The top bar; the stage (the gallery, or the scene over its drawer); the side panel."""

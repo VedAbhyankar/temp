@@ -1,0 +1,23 @@
+scene "Two probes on a spring, one pushed past 0.3 c"
+  description "Two 1000 kg probes joined by a spring of 1 N/m; the lead is pushed by a constant 1e11 N and the trailer only by the spring. Each probe is a subsystem of its own: the lead hands over to special relativity where (v/c)^2/4 reaches the share of 1 %, the trailer stays Newtonian, and the spring between them lives at their lowest common ancestor, special relativity, as an instantaneous potential (spec A5). The map checks the third law across the spring, the momentum each probe takes through it, the total momentum against the push's impulse, and H within each stretch."
+  no_evidence "an idealized pair with the scenario's own numbers: a massless spring obeying Hooke's law at any stretch, a constant force in the frame of the start, no gravity"
+
+tier 10
+
+axes 2
+step 0.001 s
+theory adaptive
+  precision 0.01
+
+particle Lead
+  mass 1000 kg
+  place (1 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+particle Trailer
+  mass 1000 kg
+  place (0 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+potential push dot((-1e11 N, 0 N), Lead)
+potential spring 1 / 2 * 1 N/m * (distance(Lead, Trailer) - 1 m)^2
+
+stop at 3 s

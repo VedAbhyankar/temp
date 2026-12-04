@@ -315,6 +315,64 @@ A4.6. Out of domain (god mode). A program that names `theory newtonian` or `theo
       particle's own speed, mass, reach and pull), at the program's `precision` where it states one, else at the share
       1e-3, labelled "default". A stretch is a run of steps with margin <= 1. Where a stretch exists, the same program
       runs as `theory adaptive` at the same share, and the error accepted is the largest distance apart of the
-      particle's places and of its speeds, sample by sample, within the stretch: a measurement, not an estimate.
+      particle's places and of its speeds, sample by sample, within the stretch, a measurement.
       `world.py theory --map` and `world.py run` print it. PROBE_FORCED_NEWTONIAN: outside from 0.6 s to 3 s,
       7.71e7 m and 8.79e7 m/s apart at the end (Newton's v passes c at 3 s, where the margin reads 0).
+A4.7. Each particle of an adaptive world is a subsystem of its own on axis one and crosses alone; no new grammar.
+      The world holds one system per tuple of the particles' theories (action_world.Variants, built when a handover
+      first needs it); its kinetic term is each particle's own, 1/2 m v^2 or m c^2 beta^2/(1 + sqrt(1 - beta^2)), and
+      the inverse Legendre map is each particle's own (v = p/m, or v = p/sqrt(m^2 + p^2/c^2)). A row that joins
+      particles is a coupling; it lives at the lowest common ancestor of the highest place each particle reached
+      (grid.lca), special relativity for Newtonian with special, where a potential row is the instantaneous action at
+      a distance of spec A5. The balance across it, read from the Scene's steps: the third law (the row's forces summed
+      over the particles, a share of its largest), each particle's impulse through it by the trapezoid, the total
+      momentum against the outside rows' impulse, H within each stretch on the scale of the largest p^2/2m, and H's
+      jump at each crossing as a share of p^2/2m (the edge's model error, (v/c)^2/4 at the crossing).
+      PROBES_ON_A_SPRING (1000 kg each, 1 N/m, the lead pushed by 1e11 N): the lead hands up at 0.5996 s, the trailer
+      stays Newtonian to 3 s (margin 2.3e4); third law 0; sum p - F t = 0.0059 kg m/s of 3e11; H drifts 2.5e-10 and
+      5.5e-9 of p^2/2m in the two stretches and jumps 0.0098 of p^2/2m at the crossing.
+A4.8. A handover rebases the kept quantities' start at the crossing: each theory keeps its own H, so the Noether
+      table judges each stretch from its crossing on, and H's jump there, the edge's model error, is logged with the
+      handover and shown in the map. Before, the jump (1.77e16 J on PROBES_ON_A_SPRING, 0.0098 of p^2/2m) flagged the
+      energy as broken in the sandbox.
+A4.9. The sandbox's band (viz/theory_band.py) sits under the run bar, one 12 px row a subsystem, Newtonian pale blue,
+      special relativity orange, the run's end (its stop time) at the right, each crossing a red tick; hovering a tick
+      shows the edge, the parameter's value, the correction against the share and the margin across the step;
+      hovering a stretch shows its theory and its margin at its end. It reads simulation.handover.band(scene) and
+      hides where no system hands over.
+A4.10. ROD_PENDULUM's watch test failed on main from a defect in the code; the expectation holds. The stage split (pipeline's
+      lower_stage) dropped action.with_its_integrator, so a world of the action's rows kept the Scene's default
+      integrator name (explicit Euler) in its form while the world was stepped by its own. Restored in lower_stage.
+      The watch's window holds the world's own half period, 1.0290895130 s, and is under 1e-9 s wide.
+A4.11. The reference's entries for `theory`, `dissipation` and `subsystem` carry prose: a construct row may hold
+      `semantics` and `constraints` texts (simulation/language/tables.py), printed by tools/language_docs.py under
+      its headings, written in ASD-STE100 sentences; the specification gives 5.15 to 5.17 in its own form. Left open:
+      E447 is emitted for an adaptive world with no precision, and the error table names E447 for another refusal
+      (an expression the action cannot hold); one of them needs its own code.
+
+## Decisions (milestone A2, 2026-12-05, item 94)
+
+A2.1. The principles report has a section "Phase space (Hamilton)". It gives H = p . q_dot - L at p = dL/dq_dot and
+      says whether H = E: H = E where the places hold no t; on a moving constraint H is the Jacobi integral and E is
+      not kept (TURNING_HOOP: H = -0.1091654544 J kept to 3.6e-10, E from -0.0632 J to -0.0610 J). After a run of a
+      world of the action's rows it measures, at the start, the Scene's substep map: max |Phi^T Omega Phi - Omega|
+      against a labelled rounding estimate 4 (2n)^2 EPS max(1, |Phi|)^2, and det Phi - 1. Liouville: a loop of 32
+      states about the start (half-axes 1e-3 of the start's scale in q1 and p1, the p scale at least sqrt(2 M11 |H|)),
+      carried 200 substeps or the run's count. The polygon's own area moves by O(N^-2) as the loop bends, so the
+      report gives the change of the curve's area by Richardson's rule on the change itself (loops of every point,
+      every 2nd and every 4th) and bounds it by that rule's own error plus count x 16 EPS of the area, an estimate.
+      Hoop: change -1e-9 of the area, bound 1.5e-8; the damped oscillator (RK4): -0.15, "falls". The Guide (no run)
+      gives H and H = E and points to tools/world.py principles for the rest.
+A2.2. The report's figures go through table.num and table.span: a quantity with a range prints "value [low, high]"
+      to the range's leading figure; one with no width and a float print 10 significant digits with no exponent
+      padding. The Guide's "-1e+11 (+- 0)" is gone.
+A2.3. A `hamiltonian NAME expr` row writes the kinetic part as H(q, p, t); `p(q)` is the momentum conjugate to a
+      `coordinate` row's q, in J s (a coordinate is of dimension 1). The particles' masses then add no 1/2 m |v|^2;
+      the potential rows and the planet's pull add to H as to any world. The compiler takes H0, g = dH/dp and
+      K = d2H/dp2 at p = 0 by nested duals and steps L = 1/2 q_dot.K^-1 q_dot - g.K^-1 q_dot + 1/2 g.K^-1 g - H0, H's
+      Legendre transform, so the integrators, the report and the watches need nothing new. Reason: one machine for
+      both forms, and Hamilton's equations of the H written are those of its L. A10.4 on the line: K positive
+      definite (Cholesky) and H at a probe p = K^-1/2 equal to its quadratic form to 1e-9 of H's scale, at the start;
+      a failing world stops with E801. A coordinate starts from `start` and `rate`; p follows. The report compares
+      dH/dp and -dH/dq of the H written with the compiler's at the start (PENDULUM_BY_HAMILTONIAN: 0 and 0). That
+      world turns back in [1.0290895128, 1.0290895133] s, the window of ROD_PENDULUM.
