@@ -236,11 +236,6 @@ def nearest_word(word, words):
     return min(candidates, key=lambda other: (_distance(word, other), other))
 
 
-def _span(file, span):
-    last = span.end_col if span.end_line == span.start_line else span.start_col
-    return errors.Span(file, span.start_line, span.start_col, last)
-
-
 def _forms(row):
     """The row's forms, read; FormError when a hole names no slot of the row."""
     forms = []
@@ -292,7 +287,7 @@ def check(construct, table, file):
     if row is None:
         near = nearest_word(word, table.top)
         help_text = f"the nearest construct word is {near}" if near else "the table holds no construct"
-        return [errors.Error("E221", _span(file, construct.word.span), f"{word} is no construct of the language",
+        return [errors.Error("E221", errors.Span.of(file, construct.word.span), f"{word} is no construct of the language",
                              help_text)]
     if _match_forms(row, construct.phrase.items) is None:
         return [_no_form(word, row, construct.phrase.span, file)]
@@ -304,7 +299,7 @@ def check(construct, table, file):
 
 
 def _no_form(word, row, span, file):
-    return errors.Error("E220", _span(file, span), f"the phrase matches no form of {word}",
+    return errors.Error("E220", errors.Span.of(file, span), f"the phrase matches no form of {word}",
                         f"{word}'s forms: " + "; ".join(row.forms))
 
 
@@ -313,7 +308,7 @@ def _check_property(child, owner, table, file):
     prop = table.properties.get((owner.word, word))
     if prop is None:
         listed = ", ".join(owner.block) if owner.block else "none"
-        return [errors.Error("E222", _span(file, child.word.span), f"a {owner.word} has no property {word}",
+        return [errors.Error("E222", errors.Span.of(file, child.word.span), f"a {owner.word} has no property {word}",
                              f"{owner.word}'s properties: {listed}")]
     if _match_forms(prop, child.phrase.items) is None:
         return [_no_form(word, prop, child.phrase.span, file)]

@@ -544,7 +544,6 @@ def _vertex(row, t0, role, t1):
     tau_nominal = -row["v"].value / a_nominal
     if not 0.0 < tau_nominal < (t1 - t0):
         return None
-    tau = Quantity(tau_nominal, SECOND)
     moment = t0 + tau_nominal
     value = row["x"] - row["v"] * row["v"] / (row["a"] * 2.0)  # x_k - v_k^2 / (2 a_k), the vertex's value (A0.15)
     return moment, value

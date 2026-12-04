@@ -22,12 +22,11 @@ Standard library and the sibling modules of simulation/language only.
 
 from __future__ import annotations
 
-import dataclasses
 from dataclasses import dataclass
 from functools import lru_cache
 
 from mathematics.quantity import Dimension
-from simulation.language import errors, evaluate, names, records, syntax, tables, types
+from simulation.language import errors, evaluate, names, records, tables, types
 from simulation.language import syntax as S
 from simulation.language.syntax import TokenKind as K
 
@@ -86,11 +85,6 @@ def _dimension(exponents) -> Dimension:
     return Dimension(length=length, time=time, mass=mass, temperature=temperature, current=current)
 
 
-def _span(file, span, label=None) -> errors.Span:
-    last = span.end_col if span.end_line == span.start_line else span.start_col
-    return errors.Span(file, span.start_line, span.start_col, last, label)
-
-
 def _kind(t) -> str:
     """The kind of a type as a message writes it: `a length`, `a time`, or the unit for any other quantity."""
     if isinstance(t, types.QuantityType):
@@ -128,7 +122,7 @@ class _Checker:
     def report(self, code, span, message, help_text=None):
         if help_text is None:
             help_text = errors.CODES[code]["help"]
-        self.found.append(errors.Error(code, _span(self.file, span), message, help_text, ()))
+        self.found.append(errors.Error(code, errors.Span.of(self.file, span), message, help_text, ()))
 
     def text(self, span) -> str:
         """The source text a span stands for, as written (E1: the operands as written)."""
@@ -241,7 +235,7 @@ class _Checker:
 
     def samples(self, alt):
         top = self.ask_top(alt)
-        for node in _walk(alt):
+        for node in S.walk(alt, (S.Token, S.Span)):
             if not isinstance(node, S.Sample) or node.moment is None:
                 continue
             if node.moment.event is not None:
@@ -434,12 +428,12 @@ class _Checker:
     def compare(self, alt):
         left, right = self.value(alt.left), self.value(alt.right)
         if self.known(left) and self.known(right) and not _same(left.type, right.type):
-            self.found.append(types._e409(left.type, right.type, _span(self.file, alt.right.span)))
+            self.found.append(types._e409(left.type, right.type, errors.Span.of(self.file, alt.right.span)))
 
     def evidence(self, alt):
         prediction = self.value(alt.prediction)
         record = records.record(alt.record.key.text, _label(alt.record.label.text),
-                                span=_span(self.file, alt.record.span))
+                                span=errors.Span.of(self.file, alt.record.span))
         if isinstance(record, errors.Error):
             self.found.append(record)  # E711 and E712 are the records' (B15c), whatever the prediction is (B15c)
             return
@@ -485,20 +479,3 @@ def _as_expr(postfix: S.Postfix) -> S.Expr:
     unary = S.Unary(minus=None, operand=power, comments=(), span=span)
     term = S.Term(first=unary, rest=(), comments=(), span=span)
     return S.Expr(first=term, rest=(), comments=(), span=span)
-
-
-def _walk(node):
-    """Every syntax node under a node, the node first, in field order; tokens and spans are leaves."""
-    yield node
-    for field in dataclasses.fields(node):
-        value = getattr(node, field.name)
-        for child in _items(value):
-            yield from _walk(child)
-
-
-def _items(value):
-    if isinstance(value, tuple):
-        for item in value:
-            yield from _items(item)
-    elif dataclasses.is_dataclass(value) and not isinstance(value, (S.Token, S.Span)):
-        yield value

@@ -506,16 +506,6 @@ def _errspan(ctx: _Context, span: syntax.Span) -> errors.Span:
     return errors.Span(ctx.file, span.start_line, span.start_col, span.end_col)
 
 
-def _join(first: syntax.Span, last: syntax.Span) -> syntax.Span:
-    return syntax.Span(first.start_line, first.start_col, last.end_line, last.end_col)
-
-
-def _as_written(ctx: _Context, span: syntax.Span) -> str:
-    """The text the span stands for, as written in the source (E1: the operands as written)."""
-    line = ctx.sources[ctx.file][span.start_line - 1]
-    return line[span.start_col - 1 : span.end_col]
-
-
 def _fail(ctx: _Context, code: str, span: syntax.Span, message: str, help_text: str | None = None) -> errors.Error:
     return errors.Error(
         code=code,
@@ -561,7 +551,7 @@ def _unary(node: syntax.Unary, ctx: _Context) -> Outcome:
     if node.minus is None:
         return _power(node.operand, ctx)
     inner = _unary(node.operand, ctx)
-    span = _join(node.minus.span, inner.span)
+    span = syntax.join(node.minus.span, inner.span)
     if inner.type is types.ERROR:
         return _refused(span, *inner.errors)
     return Outcome(types.negate(inner.type), -inner.value if _known(inner.value) else None, span)
@@ -571,7 +561,7 @@ def _power(node: syntax.Power, ctx: _Context) -> Outcome:
     base = _postfix(node.base, ctx)
     if node.exponent is None:
         return base
-    span = _join(base.span, node.exponent.value.span)
+    span = syntax.join(base.span, node.exponent.value.span)
     if base.type is types.ERROR:
         return _refused(span, *base.errors)
     sign = "-" if node.exponent.minus is not None else ""
@@ -660,7 +650,7 @@ def _component(node, ctx: _Context) -> Outcome:
     if not isinstance(node, syntax.Component):
         return _expr(node, ctx)
     span = node.span
-    parts = split_ends(_source_text(ctx, span))
+    parts = split_ends(syntax.text(ctx.sources[ctx.file], span))
     if parts is None:
         raise types.Undecided("an ends form in a vector takes two numbers, LOW to HIGH UNIT (parity cause B): the "
                               "text here is another expression")
@@ -673,12 +663,6 @@ def _component(node, ctx: _Context) -> Outcome:
         raise types.Undecided("the two ends of a vector's component are not in one quantity type: the ends form "
                               "takes one type (parity cause B)")
     return Outcome(qtype, quantity, span)
-
-
-def _source_text(ctx: _Context, span: syntax.Span) -> str:
-    """The written text of a span on one line (version 1), as the source has it."""
-    line = ctx.sources[ctx.file][span.start_line - 1]
-    return line[span.start_col - 1 : span.end_col]
 
 
 def _apply_scale(value, scale: units.Scale, ctx: _Context):
@@ -694,7 +678,7 @@ def _apply_scale(value, scale: units.Scale, ctx: _Context):
 
 def _combine(left: Outcome, right: Outcome, op: syntax.Token, ctx: _Context) -> Outcome:
     """left OP right for + - * / (S11, S13): the type by types.py, the value by the engine (S19)."""
-    whole = _join(left.span, right.span)
+    whole = syntax.join(left.span, right.span)
     if left.type is types.ERROR or right.type is types.ERROR:
         return _refused(whole, *_errors_of(left, right))
     operator = _errspan(ctx, op.span)
@@ -954,7 +938,7 @@ def _call(node: syntax.Primary, ctx: _Context) -> Outcome:
     errs = []
     for index, out in enumerate(outs):
         if not _accepts(name, index, out.type):
-            written = _as_written(ctx, slots[index].span)
+            written = syntax.text(ctx.sources[ctx.file], slots[index].span)
             errs.append(_fail(
                 ctx, "E405", slots[index].span,
                 f"{name} takes {_WANT[(name, index)]}, and {written} is {type_words(out.type)}",

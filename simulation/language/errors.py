@@ -93,6 +93,13 @@ class Span:
         if self.label is not None and not self.label:
             raise ValueError("a span's label, when given, is not empty")
 
+    @classmethod
+    def of(cls, file: str, span, label: str | None = None) -> "Span":
+        """The span of a syntax span: its first line, from its first column to its last (to its first column where it
+        runs over several lines)."""
+        last = span.end_col if span.end_line == span.start_line else span.start_col
+        return cls(file, span.start_line, span.start_col, last, label)
+
 
 @dataclass(frozen=True)
 class Error:

@@ -113,10 +113,6 @@ def _at(file: str, span: S.Span, label: Optional[str] = None) -> errors.Span:
     return errors.Span(file, span.start_line, span.start_col, span.end_col, label)
 
 
-def _joined(first: S.Span, last: S.Span) -> S.Span:
-    return S.Span(first.start_line, first.start_col, last.end_line, last.end_col)
-
-
 def _error(code: str, file: str, span: S.Span, message: str, help_text: str, secondary=()) -> errors.Error:
     return errors.Error(code, _at(file, span), message, help_text, tuple(secondary))
 

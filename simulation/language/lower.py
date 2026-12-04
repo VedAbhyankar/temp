@@ -164,7 +164,7 @@ def _flatten(text, *, file, folder, root):
                 binding = bound[st.alternative.name.text].value.span
                 if target.start_line != target.end_line or binding.start_line != binding.end_line:
                     raise NotLowered(f"the binding of {st.alternative.name.text}: a value over two lines")
-                edits[target.start_line] = (target, _text_of(main, binding))
+                edits[target.start_line] = (target, S.text(main, binding))
         for number in range(start, len(lines) + 1):
             line = lines[number - 1]
             if number in edits:
@@ -176,10 +176,6 @@ def _flatten(text, *, file, folder, root):
     flat.extend(main[cursor - 1:])
     origin.extend((file, n) for n in range(cursor, len(main) + 1))
     return "\n".join(flat), tuple(origin), tuple(parts)
-
-
-def _text_of(lines, span):
-    return lines[span.start_line - 1][span.start_col - 1:span.end_col]
 
 
 class _Elided:
@@ -298,11 +294,6 @@ def _reads(node) -> bool:
         return any(_reads(getattr(node, field.name)) for field in dataclasses.fields(node)
                    if field.name not in ("span", "comments"))
     return False
-
-
-def _join(first: S.Span, last: S.Span) -> S.Span:
-    """The span from the start of `first` to the end of `last`, on one line (E1)."""
-    return S.Span(first.start_line, first.start_col, last.end_line, last.end_col)
 
 
 def _scalar(question):
@@ -545,7 +536,7 @@ class _Lowering:
         result = self._term_question(expr.first)
         for op, term in expr.rest:
             right = self._term_question(term)
-            result = F.Question("arith", self._span_text(_join(expr.first.span, term.span)), None,
+            result = F.Question("arith", self._span_text(S.join(expr.first.span, term.span)), None,
                                 {"op": F.Word(op.text), "left": _scalar(result), "right": _scalar(right)})
         return result
 
@@ -556,7 +547,7 @@ class _Lowering:
         result = self._unary_question(term.first)
         for op, factor in term.rest:
             right = self._unary_question(factor)
-            result = F.Question("arith", self._span_text(_join(term.first.span, factor.span)), None,
+            result = F.Question("arith", self._span_text(S.join(term.first.span, factor.span)), None,
                                 {"op": F.Word(op.text), "left": _scalar(result), "right": _scalar(right)})
         return result
 

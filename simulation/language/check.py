@@ -27,13 +27,11 @@ table, its exponents read with the product of its powers), `quantity angle`, `wo
 
 from __future__ import annotations
 
-import dataclasses
 import re
 from dataclasses import dataclass
 
 from mathematics.quantity import Dimension
 from simulation.language import errors, evaluate, signatures, stance, syntax as S, tables, types
-from simulation.language.syntax import TokenKind
 
 _INTEGER = re.compile(r"[0-9]+")
 _DECIMAL = re.compile(r"[0-9]*\.[0-9]+([eE][+-]?[0-9]+)?|[0-9]+[eE][+-]?[0-9]+")
@@ -664,23 +662,12 @@ def _statements(tree):
         yield statement.alternative
 
 
-def _nodes(value):
-    """Every syntax node under value, depth first."""
-    if isinstance(value, (tuple, list)):
-        for item in value:
-            yield from _nodes(item)
-    elif dataclasses.is_dataclass(value) and not isinstance(value, type):
-        yield value
-        for field in dataclasses.fields(value):
-            yield from _nodes(getattr(value, field.name))
-
-
 def _calls(tree, functions, sources, file) -> list:
     """Each call of a function of the function table, anywhere in the program: its count of arguments (E425) and its
     named arguments (E426), by evaluate.call_shape (S17). A call in a slot is also reported by the slot's value; the
     caller keeps each error once."""
     found = []
-    for node in _nodes(tree):
+    for node in S.walk(tree):
         if (isinstance(node, S.Primary) and node.name is not None and node.arguments is not None
                 and node.name.text in functions):
             found.extend(evaluate.call_shape(node, file=file, sources=sources))
