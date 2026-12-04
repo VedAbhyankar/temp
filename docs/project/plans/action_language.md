@@ -366,3 +366,13 @@ A2.1. The principles report has a section "Phase space (Hamilton)". It gives H =
 A2.2. The report's figures go through table.num and table.span: a quantity with a range prints "value [low, high]"
       to the range's leading figure; one with no width and a float print 10 significant digits with no exponent
       padding. The Guide's "-1e+11 (+- 0)" is gone.
+A2.3. A `hamiltonian NAME expr` row writes the kinetic part as H(q, p, t); `p(q)` is the momentum conjugate to a
+      `coordinate` row's q, in J s (a coordinate is of dimension 1). The particles' masses then add no 1/2 m |v|^2;
+      the potential rows and the planet's pull add to H as to any world. The compiler takes H0, g = dH/dp and
+      K = d2H/dp2 at p = 0 by nested duals and steps L = 1/2 q_dot.K^-1 q_dot - g.K^-1 q_dot + 1/2 g.K^-1 g - H0, H's
+      Legendre transform, so the integrators, the report and the watches need nothing new. Reason: one machine for
+      both forms, and Hamilton's equations of the H written are those of its L. A10.4 on the line: K positive
+      definite (Cholesky) and H at a probe p = K^-1/2 equal to its quadratic form to 1e-9 of H's scale, at the start;
+      a failing world stops with E801. A coordinate starts from `start` and `rate`; p follows. The report compares
+      dH/dp and -dH/dq of the H written with the compiler's at the start (PENDULUM_BY_HAMILTONIAN: 0 and 0). That
+      world turns back in [1.0290895128, 1.0290895133] s, the window of ROD_PENDULUM.

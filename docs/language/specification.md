@@ -221,6 +221,18 @@ Constraints: R is in W (E441). `into` names a subsystem (E440). P >= 0 at each s
 degree one is isotropic (A19.10).
 Example: `dissipation drag 1/2 * 0.3 kg/s * dot(Bob.v, Bob.v)` with `into Air`.
 
+### 5.18 hamiltonian
+
+Syntax: `hamiltonian NAME expr`. In the expression, `p(q)` is the momentum conjugate to the coordinate q.
+Semantics: writes the kinetic part of the world as H(q, p, t). The particles' masses do not add 1/2 m |v|^2. The
+potential rows and the planet's pull add to H. The compiler transforms H to L = p . q_dot - H at q_dot = dH/dp (the
+Legendre transform, A10.5). Then Hamilton's equations, q_dot = dH/dp and p_dot = -dH/dq, are the steps of L. The
+principles report compares them with the derivatives of the H written, at the start.
+Constraints: the expression is in J (E441). `p` names a `coordinate` row (E440). `p(q)` is in J s. H is quadratic in
+the momenta, with d2H/dp2 positive definite (A10.4). The build checks this at the start; a world that fails stops
+with E801. Each coordinate starts from its `start` and its `rate`.
+Example: `hamiltonian kinetic p(theta)^2 / (2 * 1 kg * 1 m^2)` (`worlds/action/PENDULUM_BY_HAMILTONIAN.scene`).
+
 ## 6. Values and types
 
 6.1 A quantity is a number with a unit: `20 m`, `9.8 m/s^2`. A unit takes at most one slash (E214). A reciprocal unit

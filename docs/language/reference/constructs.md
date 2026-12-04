@@ -6,7 +6,7 @@ A construct is a line that starts with its word. Its slots are the values on the
 
 ## Index
 
-[`axes`](#axes) [`step`](#step) [`integrator`](#integrator) [`planet`](#planet) [`accelerate`](#accelerate) [`clock`](#clock) [`body`](#body) [`rest`](#rest) [`metric`](#metric) [`path`](#path) [`curve`](#curve) [`force`](#force) [`pair`](#pair) [`third_law`](#third_law) [`frame`](#frame) [`gravity`](#gravity) [`switch`](#switch) [`unregister`](#unregister) [`heat_bath`](#heat_bath) [`collisions`](#collisions) [`restitution`](#restitution) [`rocket`](#rocket) [`gravitation`](#gravitation) [`spring`](#spring) [`remove_spring`](#remove_spring) [`formulation`](#formulation) [`phase_patch`](#phase_patch) [`torque`](#torque) [`body_in_space`](#body_in_space) [`static`](#static) [`friction`](#friction) [`solver`](#solver) [`joint`](#joint) [`rope`](#rope) [`pulley`](#pulley) [`iterations`](#iterations) [`warm_starting`](#warm_starting) [`position_correction`](#position_correction) [`error_frame`](#error_frame) [`rest_age`](#rest_age) [`chain`](#chain) [`slinky`](#slinky) [`contact_spring`](#contact_spring) [`dashpot`](#dashpot) [`drive`](#drive) [`string`](#string) [`pluck`](#pluck) [`system`](#system) [`twin`](#twin) [`phase_cloud`](#phase_cloud) [`section`](#section) [`theory`](#theory) [`particle`](#particle) [`anchor`](#anchor) [`coordinate`](#coordinate) [`constraint`](#constraint) [`potential`](#potential) [`lagrangian`](#lagrangian) [`dissipation`](#dissipation) [`subsystem`](#subsystem) [`electrostatics`](#electrostatics) [`charge_magnetism`](#charge_magnetism) [`share_charge`](#share_charge) [`electric_field`](#electric_field) [`magnetic_field`](#magnetic_field) [`point_charge`](#point_charge) [`shell`](#shell) [`wire`](#wire) [`loop`](#loop) [`magnet`](#magnet) [`monopole`](#monopole) [`bar_on_rails`](#bar_on_rails) [`carry_magnet`](#carry_magnet) [`copper_tube`](#copper_tube) [`ring`](#ring) [`lenz_sign`](#lenz_sign) [`field_grid`](#field_grid) [`field_source`](#field_source) [`probe`](#probe) [`moving_charge`](#moving_charge) [`field_formulation`](#field_formulation) [`speed_of_light`](#speed_of_light) [`optical_table`](#optical_table) [`ray`](#ray) [`beam`](#beam) [`lens`](#lens) [`mirror`](#mirror) [`driven_charge`](#driven_charge) [`prism`](#prism) [`slab`](#slab) [`drop`](#drop) [`hot_road`](#hot_road) [`fermat_path`](#fermat_path) [`wave_bench`](#wave_bench) [`slit`](#slit) [`double_slit`](#double_slit) [`disc`](#disc) [`gap`](#gap) [`plates`](#plates) [`film_wedge`](#film_wedge) [`newtons_rings`](#newtons_rings) [`coating`](#coating) [`gas`](#gas) [`brownian_grains`](#brownian_grains) [`einstein_pairs`](#einstein_pairs) [`einstein_solids`](#einstein_solids) [`heat_engine`](#heat_engine) [`kac_ring`](#kac_ring) [`spin_lattice`](#spin_lattice) [`szilard_engine`](#szilard_engine) [`urns`](#urns) [`van_der_waals`](#van_der_waals) [`relativity`](#relativity) [`gravity_at_light_speed`](#gravity_at_light_speed) [`event`](#event) [`light_clock`](#light_clock)
+[`axes`](#axes) [`step`](#step) [`integrator`](#integrator) [`planet`](#planet) [`accelerate`](#accelerate) [`clock`](#clock) [`body`](#body) [`rest`](#rest) [`metric`](#metric) [`path`](#path) [`curve`](#curve) [`force`](#force) [`pair`](#pair) [`third_law`](#third_law) [`frame`](#frame) [`gravity`](#gravity) [`switch`](#switch) [`unregister`](#unregister) [`heat_bath`](#heat_bath) [`collisions`](#collisions) [`restitution`](#restitution) [`rocket`](#rocket) [`gravitation`](#gravitation) [`spring`](#spring) [`remove_spring`](#remove_spring) [`formulation`](#formulation) [`phase_patch`](#phase_patch) [`torque`](#torque) [`body_in_space`](#body_in_space) [`static`](#static) [`friction`](#friction) [`solver`](#solver) [`joint`](#joint) [`rope`](#rope) [`pulley`](#pulley) [`iterations`](#iterations) [`warm_starting`](#warm_starting) [`position_correction`](#position_correction) [`error_frame`](#error_frame) [`rest_age`](#rest_age) [`chain`](#chain) [`slinky`](#slinky) [`contact_spring`](#contact_spring) [`dashpot`](#dashpot) [`drive`](#drive) [`string`](#string) [`pluck`](#pluck) [`system`](#system) [`twin`](#twin) [`phase_cloud`](#phase_cloud) [`section`](#section) [`theory`](#theory) [`particle`](#particle) [`anchor`](#anchor) [`coordinate`](#coordinate) [`constraint`](#constraint) [`potential`](#potential) [`lagrangian`](#lagrangian) [`hamiltonian`](#hamiltonian) [`dissipation`](#dissipation) [`subsystem`](#subsystem) [`electrostatics`](#electrostatics) [`charge_magnetism`](#charge_magnetism) [`share_charge`](#share_charge) [`electric_field`](#electric_field) [`magnetic_field`](#magnetic_field) [`point_charge`](#point_charge) [`shell`](#shell) [`wire`](#wire) [`loop`](#loop) [`magnet`](#magnet) [`monopole`](#monopole) [`bar_on_rails`](#bar_on_rails) [`carry_magnet`](#carry_magnet) [`copper_tube`](#copper_tube) [`ring`](#ring) [`lenz_sign`](#lenz_sign) [`field_grid`](#field_grid) [`field_source`](#field_source) [`probe`](#probe) [`moving_charge`](#moving_charge) [`field_formulation`](#field_formulation) [`speed_of_light`](#speed_of_light) [`optical_table`](#optical_table) [`ray`](#ray) [`beam`](#beam) [`lens`](#lens) [`mirror`](#mirror) [`driven_charge`](#driven_charge) [`prism`](#prism) [`slab`](#slab) [`drop`](#drop) [`hot_road`](#hot_road) [`fermat_path`](#fermat_path) [`wave_bench`](#wave_bench) [`slit`](#slit) [`double_slit`](#double_slit) [`disc`](#disc) [`gap`](#gap) [`plates`](#plates) [`film_wedge`](#film_wedge) [`newtons_rings`](#newtons_rings) [`coating`](#coating) [`gas`](#gas) [`brownian_grains`](#brownian_grains) [`einstein_pairs`](#einstein_pairs) [`einstein_solids`](#einstein_solids) [`heat_engine`](#heat_engine) [`kac_ring`](#kac_ring) [`spin_lattice`](#spin_lattice) [`szilard_engine`](#szilard_engine) [`urns`](#urns) [`van_der_waals`](#van_der_waals) [`relativity`](#relativity) [`gravity_at_light_speed`](#gravity_at_light_speed) [`event`](#event) [`light_clock`](#light_clock)
 
 ## Constructs
 
@@ -2588,6 +2588,46 @@ particle Bob
 anchor Pivot
   place (0 m, 0 m)
 lagrangian magnetic 0.5 kg/s * (Bob.x * Bob.v.y - Bob.y * Bob.v.x)
+```
+
+
+### `hamiltonian`
+
+**Syntax**
+
+```
+hamiltonian <name> <energy>
+```
+
+**Semantics**
+
+Writes the world as H(q, p, t). In the expression, p(q) is the momentum conjugate to the coordinate q, in J s. The compiler derives Hamilton's equations, q_dot = dH/dp and p_dot = -dH/dq, by dual numbers.
+
+The rows' H is the kinetic part of the world. The particles' masses do not add 1/2 m |v|^2. The potential rows and the planet's pull add to H. The particles' places are drawn from their place_by.
+
+The compiler transforms H back to L = p . q_dot - H at q_dot = dH/dp (the Legendre transform, A10.5), so the integrators, the principles report and the watches read the world as any other.
+
+**Constraints**
+
+Phase 3. Any number of times. Tier 10, assumption A10.5.
+
+The energy is an energy, J (E441). It is a function of the coordinates, their momenta p(q) and t. p names a `coordinate` row (E440). H is quadratic in the momenta, with a positive definite d2H/dp2 (A10.4): the build checks it at the start, and refuses a world that fails. Each coordinate starts from its `start` and its `rate`; the start momentum follows from H.
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| name | text | - | yes | - |
+| energy | expression | - | yes | - |
+
+**Example**
+
+```scene
+coordinate theta
+  start 0.6435011087932844 rad
+  rate 0 rad/s
+particle Bob
+  mass 1 kg
+  place_by (1 m * sin(theta), -1 m * cos(theta))
+hamiltonian kinetic p(theta)^2 / (2 * 1 kg * 1 m^2)
 ```
 
 

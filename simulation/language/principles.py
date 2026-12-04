@@ -326,6 +326,36 @@ def _floats(xs):
     return [_float(x) for x in xs]
 
 
+def _by_hand(label, system, q, p, t):
+    """A2: a world written as H(q, p): Hamilton's equations from the H written (the rows' H plus U, by one seed a
+    component) against the compiler's, which steps L, H's Legendre transform; their largest gap a share of each."""
+    from mathematics import numbers
+    par = system.p(False)
+
+    def whole(qs, ps):
+        return system.rows_hamiltonian(qs, ps, t, par) + system.potential(qs, t, par)
+
+    n = len(q)
+    direct_q, direct_p = [], []
+    for i in range(n):
+        tag = numbers.new_tag(False)
+        ps = list(p)
+        ps[i] = numbers.seeded(p[i], 1.0, tag)
+        direct_q.append(_float(numbers.slope(whole(q, ps), tag)))
+        tag = numbers.new_tag(False)
+        qs = list(q)
+        qs[i] = numbers.seeded(q[i], 1.0, tag)
+        direct_p.append(-_float(numbers.slope(whole(qs, p), tag)))
+    q_dot, p_dot = system.phase_velocity(q, p, t)
+
+    def gap(a, b):
+        return max(abs(x - _float(y)) for x, y in zip(a, b)) / max(max(abs(x) for x in a), 1e-300)
+    return [f"{label}: H(q, p, t) written by hand, the `hamiltonian` row plus the potential rows and the planet's "
+            "pull; the compiler steps L = p . q_dot - H at q_dot = dH/dp, its Legendre transform (A10.5)",
+            f"{label}: at the start, q_dot = dH/dp and p_dot = -dH/dq from the H written agree with the compiler's "
+            f"to {table.num(gap(direct_q, q_dot))} and {table.num(gap(direct_p, p_dot))} of their size"]
+
+
 def phase_space(world, groups, scene=None):
     """Lines of the section "Phase space (Hamilton)": H from the Legendre transform and whether H = E; for a world of
     the action's rows after a run, the step's symplectic defect (integrators.symplectic_defect, A10.7) and Liouville's
@@ -340,7 +370,10 @@ def phase_space(world, groups, scene=None):
         p = _floats(system.momenta(q, v, t))
         h = _float(system.hamiltonian(q, p, t))
         e = _energy(system, states[0])
-        lines.append(f"{label}: H(q, p) = p . q_dot - L at p = dL/dq_dot, the Legendre transform of L (A10.5)")
+        if getattr(system, "rows_hamiltonian", None) is not None:
+            lines.extend(_by_hand(label, system, q, p, t))
+        else:
+            lines.append(f"{label}: H(q, p) = p . q_dot - L at p = dL/dq_dot, the Legendre transform of L (A10.5)")
         if _places_move(system, states[0]):
             lines.append(f"{label}: H is the Jacobi integral T2 - T0 + U; E = T + U differs from it, since the places hold t. "
                          f"At the "

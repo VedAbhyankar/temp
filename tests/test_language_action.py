@@ -141,6 +141,30 @@ def test_a_watch_on_an_action_particle_fires_at_the_rod_pendulums_half_period():
     assert answer.value.upper - answer.value.lower < 1e-9
 
 
+def test_the_pendulum_written_as_h_turns_back_where_the_rod_pendulum_does():
+    from simulation.language import answers as A, pipeline, run as language_run
+    windows = []
+    for name in ("ROD_PENDULUM", "PENDULUM_BY_HAMILTONIAN"):
+        path = ROOT / f"worlds/action/{name}.scene"
+        made = language_run.run(pipeline.check(path.read_text(), file=str(path)).form)
+        windows.append(A.answer(made, A.Window(A.Event("turn"))).value)
+    by_l, by_h = windows
+    assert by_h.lower <= by_l.upper and by_l.lower <= by_h.upper  # the two windows overlap
+    assert by_h.lower <= 1.0290895130421 <= by_h.upper
+
+
+def test_a_hamiltonian_names_the_momenta_of_coordinates_and_is_quadratic_in_them():
+    from simulation.language import pipeline, run as language_run
+    text = (ROOT / "worlds/action/PENDULUM_BY_HAMILTONIAN.scene").read_text()
+    checked = pipeline.check(text.replace("p(theta)^2", "p(phi)^2"), file="h")
+    assert checked.errors and checked.errors[0].code == "E440"
+    quartic = text.replace("p(theta)^2 / (2 * 1 kg * 1 m^2)",
+                           "p(theta)^2 / (2 * 1 kg * 1 m^2) + p(theta)^4 / (1 kg^2 * 1 m^4 * 1 J)")
+    made = language_run.run(pipeline.check(quartic, file="h4").form)
+    assert made.errors and "not quadratic in the momenta" in made.errors[0].message
+    assert "(A10.4)" in made.errors[0].message
+
+
 def test_a_name_the_run_lacks_is_a_sentence():
     from simulation.language import pipeline, run as language_run
     text = (ROOT / "worlds/action/SPRING_PAIR.scene").read_text().replace(

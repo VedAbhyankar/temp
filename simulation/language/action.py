@@ -428,11 +428,12 @@ def decode(text: str) -> ActionWorld:
 
 # ---- the action's own rows -------------------------------------------------------------------------------------------
 
-ACTION_WORDS = ("theory", "particle", "anchor", "coordinate", "constraint", "potential", "lagrangian", "dissipation",
-                "subsystem")
+ACTION_WORDS = ("theory", "particle", "anchor", "coordinate", "constraint", "potential", "lagrangian", "hamiltonian",
+                "dissipation", "subsystem")
 FUNCTIONS = ("distance", "dot", "norm", "sin", "cos", "sqrt", "exp", "log")
 ENERGY = (2, -2, 1, 0, 0)  # J, as a form value's five exponents (length, time, mass, temperature, current)
 POWER = (2, -3, 1, 0, 0)  # W, a Rayleigh function's
+ACTION = (2, -1, 1, 0, 0)  # J s, the momentum conjugate to a coordinate (a coordinate is of dimension 1)
 
 
 def _construct(statement):
@@ -457,6 +458,7 @@ class _Rows:
         self.subsystems = {}
         self.theory, self.planet, self.first = "newtonian", None, None
         self.precision = None
+        self.momenta = False  # A2: p(q) is allowed while a `hamiltonian` row is compiled
 
     # -- helpers
     def error(self, code, span, message, help_text=None):
@@ -598,6 +600,15 @@ class _Rows:
     def _lagrangian(self, node, stated):
         self.term(node, stated, "term", "lagrangian", ENERGY, velocities=True)
 
+    def _hamiltonian(self, node, stated):
+        """A2: H(q, p, t) by hand; p(q) is the momentum conjugate to the coordinate q. The rows' H is the kinetic part
+        (and any potential it holds); the potential rows and the planet's pull add to it (action_world)."""
+        self.momenta = True
+        try:
+            self.term(node, stated, "energy", "hamiltonian", ENERGY, velocities=False)
+        finally:
+            self.momenta = False
+
     def _dissipation(self, node, stated):
         self.term(node, stated, "rate", "dissipation", POWER, velocities=True)
         into = self.name(stated.get("into"))
@@ -704,6 +715,14 @@ class _Rows:
             return self.compile(node.primary, velocities, what)
         if node.name is not None and node.arguments is None:
             return self.leaf(node.name, velocities, what)
+        if node.name is not None and node.name.text == "p" and self.momenta:  # A2: the momentum conjugate to q
+            items = node.arguments.items
+            name = self._name_of(items[0].expression) if len(items) == 1 else None
+            if name not in self.coordinates:
+                self.error("E440", node.name.span, f"p({name or '...'}) names no coordinate of this world",
+                           "write p(q), q a `coordinate` row's name")
+                return None
+            return {"mom": name}
         if node.name is not None:
             fn = node.name.text
             if fn not in FUNCTIONS:
@@ -718,6 +737,24 @@ class _Rows:
                 return None
             return parts[0] if len(parts) == 1 else {"vec": parts}
         return self.constant(node, "primary")
+
+    @staticmethod
+    def _name_of(node):
+        """The lone name an expression is, through its wrappers (Expr, Term, Unary, Power, Postfix), or None."""
+        while node is not None and not isinstance(node, S.Primary):
+            if isinstance(node, (S.Expr, S.Term)) and not node.rest:
+                node = node.first
+            elif isinstance(node, S.Unary) and node.minus is None:
+                node = node.operand
+            elif isinstance(node, S.Power) and node.exponent is None:
+                node = node.base
+            elif isinstance(node, S.Postfix) and not node.reading.steps and node.sample is None:
+                node = node.primary
+            else:
+                return None
+        if node is None or node.name is None or node.arguments is not None:
+            return None
+        return node.name.text
 
     def leaf(self, token, velocities, what):
         name = token.text
@@ -767,6 +804,8 @@ class _Rows:
                 return (1, -1, 0, 0, 0)
             if "coord" in x:
                 return (0, 0, 0, 0, 0)
+            if "mom" in x:
+                return ACTION
             if "t" in x:
                 return (0, 1, 0, 0, 0)
             if "neg" in x:
