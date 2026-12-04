@@ -1,14 +1,12 @@
 # 6. Tiers, assumptions, defaults and bends
 
 The engine's physics is built in tiers, one law at a time. Every law rests on assumptions, and the language names
-them. A program states the tier it stands on, the compiler reports every choice it made where the program was silent,
-and a program may bend an assumption to run the world where it fails. This chapter covers the four.
+them. A program states the tier it stands on. The compiler reports each choice that it made where the program states nothing. A program can bend an assumption to run the world where the assumption fails. This chapter covers the four.
 
 ## What a tier is
 
-A tier is one step of the ladder of physics: Tier 0 is kinematics along one axis, Tier 1 adds vectors, Tier 2 adds
-mass and force, and the ladder climbs on from there. A construct belongs to the tier that introduces it. The tier
-a program needs is the latest tier among its constructs, and a program that states a lower tier is refused at each
+A tier is one step of the ladder of physics. Tier 0 is kinematics along one axis. Tier 1 adds vectors. Tier 2 adds mass and force. The ladder continues from there. A construct belongs to the tier that introduces it. The tier
+a program needs is the latest tier among its constructs, and the checker refuses a program that states a lower tier, at each
 construct above it.
 
 <!-- include: 06_error_tier_too_low.scene -->
@@ -68,8 +66,7 @@ The line `tier` reads `- (needs 0)`: the program states no tier, and its constru
 
 ## Assumptions
 
-An assumption is a statement the engine relies on, with an id: A0.17 is "time steps forward", A1.14 is "a scene has one
-axis, two or three", A5.7 is the integrator the Scene starts with. Each tier's notes list its assumptions, and the
+An assumption is a statement that the engine relies on. Each has an id: A0.17 is "time steps forward", A1.14 is "a scene has one axis, two or three", A5.7 is the first integrator of the Scene. Each tier's notes list its assumptions, and the
 language cites an id wherever a rule rests on one.
 
 The assumptions registry, `physics/assumptions/`, lists each assumption. An assumption that a program may bend has a `bend` entry: the values a bend may take and the form it is written in. A0.17 is an example. In our universe, a step is a positive time. A bend of A0.17 takes `forward` or `backward`.
@@ -123,8 +120,7 @@ watch w1: Ball.y reaches 0.0 m
 stop when w1
 ```
 
-`model error "LABEL" VALUE by BASIS from "SOURCE"` states the term. Here the omitted term is 2 g h / R = 2 × 9.82022 m/s² ×
-20 m / 6.371 × 10⁶ m = 6.17 × 10⁻⁵ m/s², and the line gives it with its own range. The run's answer for the drop is
+`model error "LABEL" VALUE by BASIS from "SOURCE"` states the term. Here the omitted term is 2 g h / R = 2 × 9.82022 m/s² × 20 m / 6.371 × 10⁶ m = 6.17 × 10⁻⁵ m/s². The line gives it with its own range. The run's answer for the drop is
 the one of chapter 1, and the model error is part of the form.
 
 <!-- run: build --no-write 06_drop_with_model_error.scene -->
@@ -172,7 +168,7 @@ height    11.010 m         11.002       11.017       proven
 velocity  -0.03033503 m/s  -0.03033512  -0.03033494  proven
 ```
 
-At 1.5 s the ball is at 11.0096 m, moving at −0.03 m/s, just past its top. The next program starts from exactly that state
+At 1.5 s the ball is at 11.0096 m, moving at −0.03 m/s, a short time after its top. The next program starts from exactly that state
 and runs the same world with `bend A0.17 backward`: the step is −0.001 s, and the run stops at −1.5 s. The ball should return to
 the ground where it started.
 
@@ -211,8 +207,7 @@ fastest  14.70000000 m/s  14.69999991  14.70000009  proven
 
 The ball's greatest speed in the backward run, 14.7 m/s, is the speed it was thrown with. Its lowest height is
 0.0147 m, with a range of 0.0074 m to 0.0221 m, and the forward start was 0.0 m. The round trip misses the start by a
-centimetre and a half. The bend's page gives the cause: the Euler step that runs forward does not run back to where
-it began, and the round trip misses by twice the forward step's truncation. The equations of motion are the same for a
+centimetre and a half. The page of the bend gives the cause. The Euler step that runs forward does not run back to its start. The round trip misses by twice the truncation of the forward step. The equations of motion are the same for a
 negative step, so nothing in them points the arrow of time, and the integrator's error is what does.
 
 A backward run takes a scene of one axis, with bodies without mass and no watch. The questions of the run above are

@@ -117,7 +117,7 @@ ask range = Ball.x at landing
 ```
 
 `world.py pin` writes the SHA-256 hash of each part to `worlds/scene.lock`. The link stage compares the hash of the
-part with the hash in the lock. A part that has changed is refused (E702). A part with no entry is refused (E705).
+part with the hash in the lock. The compiler refuses a part that has changed (E702) and a part with no entry (E705).
 Run `world.py pin` after you change a part. `world.py link` shows the parts and the names after the link stage.
 
 <!-- run: link 05_part_launch.scene -->

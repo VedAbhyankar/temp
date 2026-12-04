@@ -1,15 +1,12 @@
 # 9. The action
 
 The chapters before this one wrote a body with its place, its velocity and its acceleration, and the Scene moved it.
-Mechanics has a second way to say what a world is: name its coordinates, write its Lagrangian L = T - U, state its
-constraints, and let Hamilton's principle give the motion, the path along which the action, the integral of L over
-time, is stationary. The scene language writes a world in that form too. The compiler reduces it to one record of the
+Mechanics has a second way to state a world. Name its coordinates, write its Lagrangian L = T - U and state its constraints. Hamilton's principle then gives the motion: the path along which the action, the integral of L over time, is stationary. The scene language writes a world in that form too. The compiler reduces it to one record of the
 action, derives the equations of motion from it by nested dual numbers, and reports what the world keeps and why. This
 chapter writes a pendulum without an angle, a bead on a turning hoop, and a damped oscillator, and reads the principles
 report of each.
 
-Every program of Tiers 0 and 1 already lowers through the same record: a body with an acceleration is a particle in a
-uniform field, L = 1/2 |v|^2 + a . x per unit mass, and `planet earth` is the planet's pull as a term of U. The new rows
+Each program of Tiers 0 and 1 lowers through the same record. A body with an acceleration is a particle in a uniform field, L = 1/2 |v|^2 + a . x per unit mass. `planet earth` is the pull of the planet as a term of U. The new rows
 below are for worlds the old rows cannot write.
 
 ## A pendulum made by a rod
@@ -41,9 +38,7 @@ stop at 2 s
 
 `theory newtonian` names the framework: Galilean relativity, one clock for everything, forces that act at a distance at
 once. A `particle` is a point with a mass; its place and velocity are vectors of the scene's axes. An `anchor` is a fixed
-place. The `constraint` holds an equation of the places: the bob stays 1 m from the pivot. No angle is written. The
-compiler sees a particle held at a set distance from an anchor in a plane, and eliminates the constraint by one
-generalized coordinate, the angle `Bob.theta` from straight down, with the bob at Pivot + (1 m)(sin theta, -cos theta).
+place. The `constraint` holds an equation of the places: the bob stays 1 m from the pivot. No angle is written. The compiler finds a particle at a set distance from an anchor in a plane. It removes the constraint with one generalized coordinate: the angle `Bob.theta` from straight down. The bob is at Pivot + (1 m)(sin theta, -cos theta).
 The planet's pull becomes a term of U on the bob.
 
 <!-- run: stage check 09_rod_pendulum.scene -->
@@ -98,7 +93,7 @@ error. A shift of the angle changes U, since the bob rises as it swings, so the 
 is held still: an idealization whose small parameter, m/M, the report computes. The rod is rigid, so a push travels
 along it at once.
 
-The start must lie on the constraint. A rod 1.2 m long with the bob 1 m from the pivot is refused.
+The start must lie on the constraint. The compiler refuses a rod 1.2 m long with the bob 1 m from the pivot.
 
 <!-- include: 09_rod_too_long.scene -->
 ```scene
@@ -153,8 +148,7 @@ stop at 2 s
 ```
 
 The place holds t: the constraint moves. The kinetic energy is then T = 1/2 m R^2 (theta_dot^2 + Omega^2 sin^2 theta),
-and the work the motor does on the bead enters it. L still holds no t of its own, so a shift in time is still a
-symmetry, and what it keeps is the Jacobi integral h = sum q_dot dL/dq_dot - L, which here is not E.
+and the work the motor does on the bead enters it. L still holds no t of its own, so a shift in time is still a symmetry. The quantity that it keeps is the Jacobi integral h = sum q_dot dL/dq_dot - L. Here h is not E.
 
 <!-- run: principles 09_turning_hoop.scene -->
 ```console
@@ -195,9 +189,7 @@ The assumptions
   idealization: a place_by is an ideal holonomic constraint: the wire is frictionless and does no work in a virtual displacement (d'Alembert)
 ```
 
-The report says it: h is kept to the step's error, and E = T + U moves, by the motor's work. The verdict is "evidence"
-and not "promised": in these axes the t of cos(Omega t) and sin(Omega t) cancels in T only within rounding, and the
-check says what it saw.
+The report says it: h is kept to the step's error, and E = T + U moves, by the motor's work. The verdict is "evidence" and not "promised". In these axes the t of cos(Omega t) and sin(Omega t) cancels in T only within rounding. The check reports what it found.
 
 ## A damped oscillator
 
@@ -226,10 +218,7 @@ dissipation drag 1 / 2 * 0.4 kg/s * dot(Block.v, Block.v)
 stop at 10 s
 ```
 
-A `potential` is a function of the places and t alone, and its dimension must be an energy; a `dissipation` may read the
-velocities (`Block.v`), and its dimension must be a power. The Euler-Lagrange equations become
-M q_ddot = dL/dq - d/dt (dL/dq_dot)_rest - dR/dq_dot, each derivative by nested duals, and the system is stepped by RK4,
-since a variational step would drop the force.
+A `potential` is a function of the places and t only, and its dimension must be an energy. A `dissipation` can read the velocities (`Block.v`), and its dimension must be a power. The Euler-Lagrange equations become M q_ddot = dL/dq - d/dt (dL/dq_dot)_rest - dR/dq_dot, each derivative by nested duals. RK4 steps the system, because a variational step would drop the force.
 
 <!-- run: principles 09_damped_oscillator.scene -->
 ```console
@@ -270,8 +259,7 @@ The assumptions
   idealization: Wall held fixed, of infinite mass
 ```
 
-L alone would keep E; the Rayleigh force breaks that promise, and the report checks the books: the fall of E over the
-run against the integral of 2R dt, which is the power the force takes when R is quadratic in the velocities.
+L alone would keep E. The Rayleigh force breaks that promise, and the report checks the balance. It compares the fall of E over the run with the integral of 2R dt: the power that the force takes when R is quadratic in the velocities.
 
 ## The tree of theories
 
@@ -328,11 +316,9 @@ precision  3.33e-14 m  binary64 resolution, extent × 2^-52
 chosen     Newtonian  (by measurement)
 ```
 
-The coasting particle's place is v t in both theories, so the measured difference is 0 m: the estimate bounds the
-energy's correction, and a place that never accelerates never feels it.
+The place of the coasting particle is v t in the two theories, so the measured difference is 0 m. The estimate bounds the correction to the energy. A place with no acceleration does not feel that correction.
 
-A world written `theory adaptive` with a `precision` share is stepped in the cheapest theory whose domain holds its
-state, and handed up an edge mid-run where the dropped term reaches the share. A probe pushed by a constant force starts
+A world with `theory adaptive` and a `precision` share steps in the cheapest theory whose domain holds its state. Where the dropped term reaches the share, the run hands the world up an edge. A probe pushed by a constant force starts
 Newtonian and crosses to special relativity where (v/c)^2/4 reaches 1 %, at v/c = 0.2.
 
 <!-- include: 09_probe.scene -->
@@ -386,10 +372,7 @@ probe below c. At 3 s it moves at 0.707 c, the exact value for a constant force.
 | `lagrangian NAME EXPR` | a term of L, of the places, velocities and t | E440, E441 |
 | `dissipation NAME EXPR` | a Rayleigh function, a power | E440, E441 |
 
-An expression names particles (their places), `P.v` (a velocity), `P.x` and `P.v.y` (components), anchors, coordinates
-and `t`, and the functions `distance`, `dot`, `norm`, `sin`, `cos`, `sqrt`, `exp` and `log`; anything else is E440 or
-E447. A negative mass makes the kinetic term indefinite and the energy unbounded below: the world is ill-posed, and E446
-refuses it unless the program bends A2.2, as `worlds/action/NEGATIVE_MASS.scene` does to show the runaway.
+An expression names particles (their places), `P.v` (a velocity), `P.x` and `P.v.y` (components), anchors, coordinates and `t`. Its functions are `distance`, `dot`, `norm`, `sin`, `cos`, `sqrt`, `exp` and `log`. Any other name is E440 or E447. A negative mass makes the kinetic term indefinite and the energy unbounded below. The world is then ill-posed, and E446 refuses it. A program that bends A2.2 can run it: `worlds/action/NEGATIVE_MASS.scene` does this to show the runaway.
 
 ## Exercises
 

@@ -248,8 +248,7 @@ The list has two entries: +10.87 m/s going up and −10.85 m/s coming down. By h
 
 ## A reading in a backward run
 
-A run whose step is negative runs backward in time. A moment of such a run is read on its own side of the stop, so the
-run below, which stops at -1.5 s, reads the ball's height at -1.5 s.
+A run whose step is negative runs backward in time. A question reads a moment of such a run on its own side of the stop. The run below stops at -1.5 s and reads the ball's height at -1.5 s.
 
 <!-- include: 04_backward_moment.scene -->
 ```scene
@@ -282,9 +281,7 @@ answer  value    low    high   label
 height  0.015 m  0.007  0.022  proven
 ```
 
-The ball starts at the state the throw of 14.7 m/s reaches at 1.5 s, near its top, and runs back 1.5 s. The closed
-form from that start gives 11.0096 m − 0.0303 m/s × (−1.5 s) − ½ × 9.82022 m/s² × (1.5 s)² = 0.0074 m, the lower end of
-the range. The midpoint lies higher by Euler's lag over 1.5 s of steps, ½ g t dt = 0.0074 m; chapter 6 runs the same
+The ball starts at the state the throw of 14.7 m/s reaches at 1.5 s, near its top, and runs back 1.5 s. From that start, the closed form gives 11.0096 m − 0.0303 m/s × (−1.5 s) − ½ × 9.82022 m/s² × (1.5 s)² = 0.0074 m. This is the lower end of the range. The midpoint lies higher by Euler's lag over 1.5 s of steps, ½ g t dt = 0.0074 m; chapter 6 runs the same
 round trip as a bend.
 
 ## A vector reading
@@ -482,7 +479,7 @@ tests/language/tutorial/04_error_two_stops.scene: 1 errors.
 ```
 
 The words `when`, `where`, `at`, `max` and the other keywords of the language are not names. A label or an ask
-named like a keyword is refused at the keyword (E302), and the rest of the program is still read.
+named like a keyword gets E302 at the keyword, and the parser continues to read the rest of the program.
 
 <!-- include: 04_error_keyword_name.scene -->
 ```scene
