@@ -362,8 +362,8 @@ stop at 3 s
 ```console
 $ python tools/world.py theory --map tests/language/tutorial/09_probe.scene
 subsystem  theory                from s  to s  margin at end
-Probe      newtonian             0       0.6   0.9986
-Probe      special_relativistic  0.6     3     no term read
+Probe      newtonian             0       0.6   0.9986 (v/c)
+Probe      special_relativistic  0.6     3     8.79e+51 (hbar t/(m L^2))
 crossing    t 0.599586 s                                   step 0.599..0.6 s  estimate
 edge        newtonian -> special_relativistic              v/c 0.2001
 correction  0.01001                                        share 0.01         margin 1.002 -> 0.9986

@@ -286,3 +286,9 @@ D1. The handover maps phase space: each run's (q, p) carries over and the new th
     PROBE_PAST_POINT_THREE_C. Its final v/c is 0.707351, within 8e-6 m/s of the exact v = F t/sqrt(m^2 + (F t/c)^2);
     the window is Richardson's |R_a - R_b| (0 here: implicit midpoint is exact for p under a constant force) plus the
     rounding of n steps, n eps |v| (1.4e-4 m/s). The Newtonian stretch has no error in p, so the map loses nothing.
+D2. The top stretch's margin is read against the edges above it: special -> classical fields by |U|/(m c^2), and
+    classical fields -> Core Theory by hbar t/(m L^2). U is the planet's pull from its centre, G M/(R + h). It is
+    the only potential the rows mark as gravity. A `potential` row's zero is the program's, so its |U|/m measures
+    nothing and reads 0. The quantum term takes the lightest mass, the time since the start and L the farthest
+    displacement from the start. The map names the binding term: PROBE_PAST_POINT_THREE_C ends at 8.79e+51
+    (hbar t/(m L^2)).

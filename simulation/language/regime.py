@@ -251,11 +251,11 @@ def validity_map(scene, world):
             f"map: one theory throughout, {world.theory}; no handover (a world of `theory adaptive` hands over)"
     who = ",".join(p.name for p in world.particles) or "world"
     rows, start = [["subsystem", "theory", "from s", "to s", "margin at end"]], 0.0
-    for k, (t, theory, margin) in enumerate(record.validity):
+    for k, (t, theory, margin, symbol) in enumerate(record.validity):
         last = k == len(record.validity) - 1
         if last or record.validity[k + 1][1] != theory:
             rows.append([who, theory, f"{start:.6g}", f"{t:.6g}",
-                         "no term read" if margin == math.inf else f"{margin:.4g}"])
+                         "no term read" if margin == math.inf else f"{margin:.4g} ({symbol})"])
             start = t
     lines = [table(rows)]
     for h in record.handovers:
