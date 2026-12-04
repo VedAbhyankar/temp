@@ -362,16 +362,17 @@ stop at 3 s
 ```console
 $ python tools/world.py theory --map tests/language/tutorial/09_probe.scene
 subsystem  theory                from s  to s  margin at end
-Probe      newtonian             0       0.6   0.9986
-Probe      special_relativistic  0.6     3     no term read
-crossing    t 0.599586 s                                       step 0.599..0.6 s  estimate
-edge        newtonian -> special_relativistic                  v/c 0.2001
-correction  0.01001                                            share 0.01         margin 1.002 -> 0.9986
-map         x and v carry over; p = m v becomes p = gamma m v  p x 1.02065
+Probe      newtonian             0       0.6   0.9986 (v/c)
+Probe      special_relativistic  0.6     3     8.79e+51 (hbar t/(m L^2))
+crossing    t 0.599586 s                                   step 0.599..0.6 s  estimate
+edge        newtonian -> special_relativistic              v/c 0.2001
+correction  0.01001                                        share 0.01         margin 1.002 -> 0.9986
+map         q and p carry over; v = p/sqrt(m^2 + p^2/c^2)  p x 1              v x 0.980555
 ```
 
-The places and velocities carry over at the crossing; the momentum is recomputed, gamma m v in place of m v. After it,
-d(gamma m v)/dt = F holds the probe below c: at 3 s it moves at 0.709 c, where Newton's law would have reached c.
+The places and the momentum carry over at the crossing: under one force, p = F t in both theories. The new theory
+derives the velocity, v = p/sqrt(m^2 + p^2/c^2), so v drops by 2 %. After the crossing, d(gamma m v)/dt = F holds the
+probe below c. At 3 s it moves at 0.707 c, the exact value for a constant force. Newton's law gives c.
 
 ## The rows, and what each refuses
 

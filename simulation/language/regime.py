@@ -251,11 +251,11 @@ def validity_map(scene, world):
             f"map: one theory throughout, {world.theory}; no handover (a world of `theory adaptive` hands over)"
     who = ",".join(p.name for p in world.particles) or "world"
     rows, start = [["subsystem", "theory", "from s", "to s", "margin at end"]], 0.0
-    for k, (t, theory, margin) in enumerate(record.validity):
+    for k, (t, theory, margin, symbol) in enumerate(record.validity):
         last = k == len(record.validity) - 1
         if last or record.validity[k + 1][1] != theory:
             rows.append([who, theory, f"{start:.6g}", f"{t:.6g}",
-                         "no term read" if margin == math.inf else f"{margin:.4g}"])
+                         "no term read" if margin == math.inf else f"{margin:.4g} ({symbol})"])
             start = t
     lines = [table(rows)]
     for h in record.handovers:
@@ -265,8 +265,7 @@ def validity_map(scene, world):
             ["edge", f"{h['from']} -> {h['to']}", f"{h['symbol'] or '-'} {h['beta']:.4g}" if h["symbol"] else "-", ""],
             ["correction", f"{h['correction']:.4g}" if h["correction"] is not None else "-", f"share {h['share']:g}",
              f"margin {m0:.4g} -> {m1:.4g}"],
-            ["map", h["map"], f"p x {1.0 / math.sqrt(1.0 - h['beta'] ** 2):.6g}" if h["to"] == tree.SPECIAL
-             else "", ""]]))
+            ["map", h["map"], "p x 1", f"v x {h['v_after'] / h['v_before']:.6g}" if h["v_before"] else ""]]))
     return "\n".join(lines)
 
 
