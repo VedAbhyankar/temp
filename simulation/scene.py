@@ -773,6 +773,7 @@ class Scene(
         self._ended = set()  # the scheduled contributions whose end has been made (A0.26)
         self._watches = []
         self._trackers = {}
+        self._refusals = []  # (watch, IndeterminateError) the calculator met, for the window to show (A0.11)
         self._occurrences = {}
         self._calculator_moments = {}
         self._stop = None
@@ -4808,6 +4809,11 @@ class Scene(
                 else:
                     self._trackers[watch].roots = None
 
+    def take_refusals(self):
+        """The refusals the calculator met since the last call, as (watch, error) pairs; emptied."""
+        taken, self._refusals = self._refusals, []
+        return taken
+
     def _calculator_roots(self, watch, before=None):
         """The calculator's moments for the watch, from the current phases; none
         when it cannot tell, or when a watched body has no closed form (A5.9)."""
@@ -4819,6 +4825,8 @@ class Scene(
             return self._roots_from_phases(watch)
         except IndeterminateError as reason:
             logger.warning("the calculator cannot answer %s: %s", watch, reason)
+            if all(str(old) != str(reason) for _, old in self._refusals):
+                self._refusals.append((watch, reason))  # A0.11: said in the window too, once
             return []
 
     def _roots_from_phases(self, watch):

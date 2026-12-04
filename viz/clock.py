@@ -100,7 +100,14 @@ class Clock:
                 self._draw_recorded()
                 return
             self._finish_catch_up()
+        self._report_refusals()
         super().refresh()
+
+    def _report_refusals(self):
+        """A0.11: a refusal the scene met while stepping is shown in the window as the others are."""
+        for _watch, reason in self.scene.take_refusals():
+            self._fail(f"The calculator refused a watch: {reason}", reason)
+            self._refusal_note = self.last_error
 
     def toggle_play(self):
         self.pause() if self.playing else self.play()
@@ -118,6 +125,7 @@ class Clock:
         self._drop_playhead()  # a reset is the start of the run: nothing is owed
         self.pause()
         self._warned = {key for key in self._warned if key[1] != "run"}  # a new run warns anew
+        self._refusal_note = ""
         self._attempt("Reset", self.scene.reset)
 
     def run_to_stop(self):
@@ -180,6 +188,9 @@ class Clock:
                     f"Stopped {readings.stop_label(self.scene)}; the clock reads "
                     f"{figure_text(readings.figure(self.scene.time), 8)}{self._register_text()}."
                 )
+                self._report_refusals()
+                if getattr(self, "_refusal_note", ""):  # the refusal met on the way stays on the bar at the stop
+                    self._fail(f"{self.last_message} {self._refusal_note}")
                 return True
         return False
 
