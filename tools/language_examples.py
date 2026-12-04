@@ -28,8 +28,8 @@ SPEC = ROOT / "docs" / "project" / "plans" / "language_spec.md"
 ACCEPTED = ROOT / "tests" / "language" / "accepted"
 GOLDEN = ROOT / "tests" / "language" / "golden"
 
-# The golden cases that build sprints add beside the specification's own (B21's params, sweeps and parts, and B23b's
-# E736): their sprints write them, and this tool neither writes nor removes them (the specification's ruling of B23).
+# The golden cases that build sprints add beside the specification's own (B21's params, sweeps and parts, B23b's
+# E736, A1's E440 to E447, and the number slot's E401e and E401f, a word and a unit refused): their sprints write them, and this tool neither writes nor removes them (the specification's ruling of B23).
 SPRINT_CASES = frozenset(
     f"{stem}.{ext}"
     for stem in (
@@ -37,6 +37,7 @@ SPRINT_CASES = frozenset(
         "E733_product_bound", "E735_swept_twice", "E736_swept_find", "E427_ends_backwards",
         "E225_two_word_integrator", "E440_no_such_name", "E441_not_an_energy", "E442_velocity_in_a_potential",
         "E443_no_place", "E444_off_the_rod", "E445_no_rule", "E446_negative_mass", "E447_a_sample",
+        "E401e_lenz_sign_word", "E401f_lenz_sign_unit",
     )
     for ext in ("scene", "out")
 )

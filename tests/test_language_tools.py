@@ -65,7 +65,6 @@ GOLDEN_GAPS = {
     "E419_vector_counts": "an extra E401 for v: the vector slot's check of S18 is not yet reached",
     "E420_axes_vectors": "an extra E401 for x: the vector slot's check of S18 is not yet reached",
     "E502_tier_needed": "E221: collisions is no construct of the language (its row is not built, B17)",
-    "E503_unknown_bend": "the help or the span of E503 differs from the .out",
     "E405_angle_argument": "E405's message lacks the .out's final period, and its help reads 'give sin an angle' where "
                            "the .out gives 'write the angle with its unit: sin(0.785 rad), or sin(45 deg).'",
     "E608_force_set_twice": "E221: force is no construct of the language (its row is not built, B17)",
@@ -361,8 +360,9 @@ def test_lower_prints_the_form_as_json(capsys):
     scene = next(p for p in CORPUS if p.parent.name == "tier0" and p.stem == "BALL_DROP")
     code, out = _run(capsys, "lower", scene)
     assert code == 0
-    expected = F.form_to_json(L.lower(scene.read_text(encoding="utf-8"), file=str(scene), folder=scene.parent,
-                                      root=ROOT), indent=2)
+    from simulation.language import action
+    lowered = L.lower(scene.read_text(encoding="utf-8"), file=str(scene), folder=scene.parent, root=ROOT)
+    expected = F.form_to_json(action.through(lowered)[0], indent=2)  # Tiers 0 and 1 go through the action (A1)
     assert json.loads(out) == json.loads(expected)
 
 

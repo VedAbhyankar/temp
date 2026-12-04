@@ -433,7 +433,9 @@ class _Rows:
     def error(self, code, span, message, help_text=None):
         last = span.end_col if span.end_line == span.start_line else span.start_col
         where = errors.Span(self.file, span.start_line, span.start_col, last)
-        self.errors.append(errors.Error(code, where, message, help_text or errors.CODES[code]["help"]))
+        help_text = help_text or errors.CODES[code]["help"]
+        stop = lambda text: text if text.endswith((".", "?", "!")) else text + "."  # noqa: E731 - a sentence ends
+        self.errors.append(errors.Error(code, where, stop(message), stop(help_text)))
 
     def value(self, items):
         """The value of a phrase's one expression (a quantity or a vector), or None after an error the checker
