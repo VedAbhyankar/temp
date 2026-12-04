@@ -14,7 +14,7 @@ library only:
 from __future__ import annotations
 
 LAYOUTS = ("plane", "clock", "heat_engine", "gas_blast", "light", "reversed_gas", "slinky", "slinky_weight")
-DEFAULTS = {"fps": 30, "size": (1920, 1080)}
+DEFAULTS = {"fps": 60, "size": (1920, 1080)}
 DEFAULT_SECONDS = 10.0
 
 

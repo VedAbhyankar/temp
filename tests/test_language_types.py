@@ -271,8 +271,8 @@ def test_a_vector_times_a_vector_is_e404():
     error = types.multiply(p, p, span=ERR_SPAN)
     assert isinstance(error, errors.Error)
     assert error.code == "E404"
-    assert error.message == "this product of vectors has no single meaning"
-    assert error.help == "dot, cross or norm"
+    assert error.message == "this product of vectors has no single meaning."
+    assert error.help == "write the dot product, the cross product or the norm instead."
 
 
 def test_a_quantity_over_a_vector_is_e404():

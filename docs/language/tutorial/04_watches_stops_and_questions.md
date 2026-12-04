@@ -218,7 +218,8 @@ ask second_time = five[2].time
 ```console
 $ python tools/world.py run tests/language/tutorial/04_crossing_twice.scene
 04_crossing_twice.scene: run to stop at 3 s.
-  five fires at 0.391 s (0.38999999999999991 to 0.3920000000000001), proven.
+  five[1] fires at 0.391 s (0.38999999999999991 to 0.3920000000000001), proven.
+  five[2] fires at 2.6035000000000004 s (2.6019999999999995 to 2.605000000000001), proven.
   speeds = [10.870112892852514 m/s (10.850472422970392 to 10.889753362734637), -10.852221161020989 m/s (-10.881681985106984 to -10.822760336934993)], proven.
   first_time = 0.391 s (0.38999999999999991 to 0.3920000000000001), proven.
   second_time = 2.6035000000000004 s (2.6019999999999995 to 2.605000000000001), proven.
@@ -578,7 +579,8 @@ ask coming_down = ten[2].time
 ```console
 $ python tools/world.py run tests/language/tutorial/04_exercise_2_answer.scene
 04_exercise_2_answer.scene: run to stop at 3 s.
-  ten fires at 1.044 s (1.0419999999999996 to 1.0460000000000004), proven.
+  ten[1] fires at 1.044 s (1.0419999999999996 to 1.0460000000000004), proven.
+  ten[2] fires at 1.951 s (1.9479999999999996 to 1.9540000000000006), proven.
   going_up = 1.044 s (1.0419999999999996 to 1.0460000000000004), proven.
   coming_down = 1.951 s (1.9479999999999996 to 1.9540000000000006), proven.
 ```

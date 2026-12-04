@@ -120,3 +120,24 @@ Each choice the plan left open, taken by the lane with its reason; the owner may
    promises in the Systems panel are judged at the same probe.
 9. Tiers 0 and 1 readings are compared as quantities with their ranges (E at the start against E at the stop); a
    body's state after an impact at its watch is not compared.
+
+## 6. Milestones A2 and A3 (owner, 2026-12-04: focus on the language and get it done)
+
+**A2, phase space in the language.** The principles report gives the Hamiltonian (Legendre transform,
+physics/analytical/hamiltonian.py) and whether H equals E (the turning hoop: H is the Jacobi integral, E is not
+kept); the step's symplectic defect measured (integrators.symplectic_defect); Liouville's theorem shown on a small
+cloud (cloud.py). New rows: `hamiltonian` (a world written as H(q, p)), `show phase_portrait` (q–p, with the
+separatrix where one exists), `show section` (a Poincaré section, section.py). A world: the driven pendulum, its
+section showing the passage to chaos.
+
+**A3, the tree of theories.** The root is the Core Theory, the Standard Model coupled to general relativity as an
+effective field theory, its action S = ∫ d⁴x √−g [R/16πG − ¼F² + ψ̄iD̸ψ + |Dφ|² − V(φ) + Yukawa terms], evaluated by
+the path integral; classical least action is its limit ħ → 0. Named gaps beside it: neutrino masses, dark matter,
+the matter–antimatter asymmetry, dark energy as an unexplained constant. The tree (data, with sources): each node a
+theory and its action; each edge a limit with its small parameter and first omitted term (S/ħ ≫ 1 to classical
+fields; GM/rc² to weak-field gravity with post-Newtonian corrections; v/c to Newtonian mechanics; idealizations to
+rigid bodies and contact; coarse-graining to thermodynamics); fitted laws (restitution, friction, drag) marked as not
+derived from the root. `theory` names a node (inferred where the program names none); the principles report walks
+from the node to the root, computing each edge's small parameter from the run with its leading correction, and
+refuses where a parameter is not small. The assumption registry's ids map onto the edges and idealizations. Only the
+nodes the engine implements are stepped; the root is stated, not stepped.

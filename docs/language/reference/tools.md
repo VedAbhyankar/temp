@@ -833,10 +833,10 @@ BALL_DROP.scene: run to stop when w1.
   w1 fires at 2.019 s (2.0179999999999994 to 2.0200000000000009), proven.
   evidence "Law of fall: height fallen as t^2 from rest": agrees, proven.
     prediction 2.0.
-    record Riccioli 1651, the power of the time in h = c n^b: 1.9920090547359608 (exactly) +- 0.058655898873649685 (exactly) (one standard uncertainty).
+    record Riccioli 1651, the power of the time in h = c n^b: 1.992 +- 0.059 (one standard uncertainty).
     source: G. B. Riccioli, Almagestum Novum, tomus I, pars posterior, Bologna: Benatius (1651), liber IX, sectio IV, caput XXVI, headings II and III, pp. 384-387; read in the scan of the Google Books copy at the Internet Archive, item bub_gb_KcKeqsUu7FwC, leaves n421 to n424 (read 2026-12-01), p. 387, the table 'Ordo experimentorum': vibrationes simplices, tempus primi mobilis in secunda and tertia, numeri quadrati, spatia confecta in pedes Romani; p. 384, the pendulum 'alti unciam 1 15/100' of the old Roman foot, a single vibration 10 thirds (1/6 s); the two observers' counts never differed by 'unius integrae vibratiunculae'.
     separation 0.09324 standard uncertainties (at least 0.09324).
-    model error 0.062487956631163355 (exactly) (sourced estimate); combined with the sigma: 0.08570448761070783 (0.0857044876107078 to 0.08570448761070785).
+    model error 0.062 (sourced estimate); combined with the sigma: 0.086.
 [exit 0]
 ```
 

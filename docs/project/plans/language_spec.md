@@ -2068,7 +2068,7 @@ it refuses for a reason the checker can see; each E901 found is a missing rule.
 | E401 | types | S18, S20 | a SLOT is in U, and V is in U' | write V in U |
 | E402 | types | L15 | the radius is in U', and the value in U | the radius in the value's dimension |
 | E403 | types | S11, S13 | the components of this vector differ in type | one type for every component; / 1 rad where an angle is read as a number |
-| E404 | types | S13 | this product of vectors has no single meaning | dot, cross or norm |
+| E404 | types | S13 | this product of vectors has no single meaning. | write the dot product, the cross product or the norm instead. |
 | E405 | types | S17 | F takes T, and the argument is T' | the argument F takes |
 | E406 | types | S19 | the engine's arithmetic refuses this expression: its message | a range that excludes the fault |
 | E407 | types | S21 | a moment is a time or an event | a time, or a watch's label |
@@ -2104,7 +2104,7 @@ it refuses for a reason the checker can see; each E901 found is a missing rule.
 | E447 | types | action A1 | an action's expression holds a sample, a record or a member other than v and the axes | one expression of the places, velocities and t |
 | E501 | tiers | S30 | T is no tier of the ladder | the nearest labels |
 | E502 | tiers | S30 | this scene stands on Tier T, and C needs Tier T' (A) | tier T', or leave C out |
-| E503 | tiers | S33 | A is no assumption a scene may bend | the bendable ids, `world.py bends` |
+| E503 | tiers | S33 | the id written is no assumption a scene may bend. | the bendable ids, `world.py bends` |
 | E504 | tiers | S33, D22 | the bend of A takes F; found F' | A's bend form |
 | E601 | counts | S50 | the program has a second header | remove it |
 | E602 | counts | S51 | the program has a second tier line | keep one |

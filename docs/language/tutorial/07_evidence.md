@@ -208,7 +208,7 @@ $ python tools/world.py run tests/language/tutorial/07_st_pauls.scene
   landing fires at 3.6959999999999997 s (3.6949999999999986 to 3.6970000000000009), proven.
   evidence "a fall in a vacuum": in tension, proven.
     prediction 3.6959999999999997 s (3.6949999999999986 to 3.6970000000000009).
-    record Exp. 13, mercury globe 1, time of falling: 4.0 s +- 0.07216878364870323 s (0.0721687836487032 to 0.07216878364870327) (one standard uncertainty).
+    record Exp. 13, mercury globe 1, time of falling: 4.000 s +- 0.072 s (one standard uncertainty).
     source: I. Newton, The Mathematical Principles of Natural Philosophy, tr. A. Motte (London, 1729), vol. II, Book II, Section VII, Prop. XL, Scholium, Exper. 13 and 14; as reprinted by N. W. Chittenden (New York: Adee, 1846), pp. 351-354, the two tables of Exper. 13 (globes of mercury and of air; theory against experiment), the text and table of Exper. 14 (five bladders).
     separation 4.212 standard uncertainties (at least 4.198).
 ```
@@ -253,7 +253,7 @@ $ python tools/world.py run tests/language/tutorial/07_st_pauls_wide_record.scen
   landing fires at 3.6959999999999997 s (3.6949999999999986 to 3.6970000000000009), proven.
   evidence "a fall in a vacuum": agrees, proven.
     prediction 3.6959999999999997 s (3.6949999999999986 to 3.6970000000000009).
-    record Exp. 13, mercury globe 2, time of falling: 4.0 s +- 0.14433756729740646 s (0.1443375672974064 to 0.14433756729740654) (one standard uncertainty).
+    record Exp. 13, mercury globe 2, time of falling: 4.00 s +- 0.14 s (one standard uncertainty).
     source: I. Newton, The Mathematical Principles of Natural Philosophy, tr. A. Motte (London, 1729), vol. II, Book II, Section VII, Prop. XL, Scholium, Exper. 13 and 14; as reprinted by N. W. Chittenden (New York: Adee, 1846), pp. 351-354, the two tables of Exper. 13 (globes of mercury and of air; theory against experiment), the text and table of Exper. 14 (five bladders).
     separation 2.106 standard uncertainties (at least 2.099).
 ```
@@ -436,7 +436,7 @@ $ python tools/world.py run tests/language/tutorial/07_exercise_2_answer.scene
   landing fires at 3.6959999999999997 s (3.6949999999999986 to 3.6970000000000009), proven.
   evidence "a fall in a vacuum": disagrees, proven.
     prediction 3.6959999999999997 s (3.6949999999999986 to 3.6970000000000009).
-    record Exp. 13, air globe 1, time of falling: 8.5 s +- 0.07216878364870323 s (0.0721687836487032 to 0.07216878364870327) (one standard uncertainty).
+    record Exp. 13, air globe 1, time of falling: 8.500 s +- 0.072 s (one standard uncertainty).
     source: I. Newton, The Mathematical Principles of Natural Philosophy, tr. A. Motte (London, 1729), vol. II, Book II, Section VII, Prop. XL, Scholium, Exper. 13 and 14; as reprinted by N. W. Chittenden (New York: Adee, 1846), pp. 351-354, the two tables of Exper. 13 (globes of mercury and of air; theory against experiment), the text and table of Exper. 14 (five bladders).
     separation 66.57 standard uncertainties (at least 66.55).
 ```
