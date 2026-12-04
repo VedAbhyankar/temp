@@ -81,5 +81,30 @@ def test_the_principles_of_launch_45_keep_e_and_the_momentum_across_the_field():
     from simulation.language import principles
     sections, _checked = principles.for_program(ROOT / "worlds/tier1/LAUNCH_45.scene")
     lines = dict(sections)["Symmetries and what they keep (Noether)"]
-    assert any("translation along x: promised" in line for line in lines)
-    assert any("translation along y: broken" in line for line in lines)
+    assert any("translation along x leaves L unchanged by its form (promised" in line for line in lines)
+    assert any("translation along y changes L" in line for line in lines)
+
+
+def test_the_turning_hoops_assumptions_are_read_from_its_world():
+    from simulation.language import principles
+    world = principles.world_of((ROOT / "worlds/action/TURNING_HOOP.scene").read_text(), "hoop")
+    lines = dict(principles.report(world))["The assumptions"]
+    text = "\n".join(lines)
+    assert "an open system: the motor" in text
+    assert "A0.3" not in text and "A0.13" not in text and "A0.15" not in text
+    assert "a point in space" in text and "implicit-midpoint" in text
+
+
+def test_ball_drop_steps_by_its_action_and_lands_in_the_closed_forms_step():
+    from simulation import readings
+    from simulation.language import pipeline, run as language_run
+    path = ROOT / "worlds/tier0/BALL_DROP.scene"
+    checked = pipeline.check(path.read_text(), file=str(path))
+    assert any(c.method == "step_by_action" for c in checked.form.calls)
+    made = language_run.run(checked.form)
+    scene = made.scene
+    body = next(iter(scene.objects()))
+    assert scene.stepped_by_action(body.id)
+    assert abs(float(scene.time.value) - 2.019) < 1e-9  # the step the closed form lands in (2.018 s)
+    v = readings.reading_of(scene, body.id).v.components[1]
+    assert v.lower <= -19.8269 + 1e-4 and v.upper >= -19.8269 - 1e-4

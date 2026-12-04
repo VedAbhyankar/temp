@@ -310,6 +310,56 @@ def compare_readings(key, python_scene, python_calls, form_scene, form_methods):
     return {}
 
 
+def _agree(a, b):
+    """Two readings agree within their ranges: a quantity's, or a vector's on every axis (A0.9)."""
+    from mathematics.quantity import agrees
+    if isinstance(a, (tuple, list)) and isinstance(b, (tuple, list)):
+        return len(a) == len(b) and all(_agree(p, q) for p, q in zip(a, b))
+    if hasattr(a, "components") and hasattr(b, "components"):
+        return len(a.components) == len(b.components) and all(agrees(p, q) for p, q in zip(a.components, b.components))
+    if hasattr(a, "components") or hasattr(b, "components"):
+        return False
+    return bool(agrees(a, b))
+
+
+def _states_agree(python_scene, form_scene):
+    """The first body whose place or velocity disagrees beyond the ranges, or None."""
+    pairs = zip((b for b in python_scene.objects() if not b.static), (b for b in form_scene.objects() if not b.static))
+    for index, (p, f) in enumerate(pairs):
+        rp, rf = readings.reading_of(python_scene, p.id), readings.reading_of(form_scene, f.id)
+        if not (_agree(rp.x, rf.x) and _agree(rp.v, rf.v)):
+            return {"body": index, "python": f"{rp.x}, {rp.v}", "form": f"{rf.x}, {rf.v}"}
+    return None
+
+
+def compare_readings_within(python_scene, form_scene, form_methods, step):
+    """The runs compared within their ranges (the action's cutover, docs/lab/language_cutover.md): every body's place
+    and velocity after STEPS steps, then with a stop: the stop on both sides, each watch's event in a window of one
+    step that overlaps the other's, the bodies' states there and at the stop within their ranges."""
+    _twenty_steps(python_scene)
+    _twenty_steps(form_scene)
+    bad = _states_agree(python_scene, form_scene)
+    if bad:
+        return {"after_steps": STEPS, **bad}
+    if not _has_stop(form_methods):
+        return {}
+    python_stopped, form_stopped = python_scene.run(), form_scene.run()
+    if python_stopped != form_stopped:
+        return {"stop": "reached on one side only", "python": python_stopped, "form": form_stopped}
+    python_events, form_events = python_scene.occurrences(), form_scene.occurrences()
+    if len(python_events) != len(form_events):
+        return {"events": [len(python_events), len(form_events)]}
+    for index, (p, f) in enumerate(zip(python_events, form_events)):
+        a, b = p.noticed, f.noticed
+        if a.upper < b.lower - step.upper or b.upper < a.lower - step.upper:  # windows (t - dt, t] apart
+            return {"event": index, "python": str(a), "form": str(b)}
+        for key in p.states:
+            if key in f.states and not _agree(p.states[key], f.states[key]):
+                return {"event": index, "state": key, "python": str(p.states[key]), "form": str(f.states[key])}
+    bad = _states_agree(python_scene, form_scene)
+    return {"final": True, **bad} if bad else {}
+
+
 # ---- the verdict of one preset --------------------------------------------------------------------------------
 
 
@@ -378,7 +428,11 @@ def check_preset(preset, text, file):
 
 def _check_form(preset, form, file):
     try:
-        python_made, python_scene = python_side(preset)
+        action.STEP_BY_ACTION = not THROUGH_ACTION  # --action: the preset's side steps by today's closed forms
+        try:
+            python_made, python_scene = python_side(preset)
+        finally:
+            action.STEP_BY_ACTION = True
     except Exception as failure:  # noqa: BLE001
         return Verdict(preset.key, str(preset.tier), "preset fails",
                        f"{type(failure).__name__}: {_ADDRESS.sub('', str(failure))[:200]}")
@@ -387,6 +441,8 @@ def _check_form(preset, form, file):
         code = form_errors[0].code
         return Verdict(preset.key, str(preset.tier), "program fails",
                        f"{code} {form_errors[0].message[:200]}")
+    if THROUGH_ACTION:  # the action's own choice of step, compared by the runs alone
+        form_made = [m for m in form_made if m.method != "step_by_action"]
     difference, n_python, n_form = compare_calls(python_made, form_made)
     order_only = False
     if difference:
@@ -395,8 +451,12 @@ def _check_form(preset, form, file):
         rows_python = _normal(python_kept, python_ctx)
         rows_form = _normal(form_kept, form_ctx)
         order_only = sorted(map(repr, rows_python)) == sorted(map(repr, rows_form))
-    readings_difference = compare_readings(preset.key, python_scene, python_made, form_scene,
-                                           [call.method for call in form.calls])
+    if THROUGH_ACTION:  # the action's steps: the runs agree within their ranges, not bit for bit
+        readings_difference = compare_readings_within(python_scene, form_scene, [call.method for call in form.calls],
+                                                      form_scene.step_size)
+    else:
+        readings_difference = compare_readings(preset.key, python_scene, python_made, form_scene,
+                                               [call.method for call in form.calls])
     if not readings_difference:
         readings_difference = compare_evidence(preset, python_scene, form_scene, CORPUS / f"tier{preset.tier}" / file)
     calls ={"first": difference, "order_only": order_only} if difference else {}
