@@ -138,7 +138,7 @@ def _target(current, now, then, share):
 
 def check(record, before):
     """After a Scene's step from the phase `before`: hand each particle of the record's world up or down an edge where
-    its own margin says so, the others staying where they are, and log it. Returns the handovers' log entries."""
+    its own margin falls past 1 or recovers, the others staying where they are, and log it. Returns the handovers' log entries."""
     system = record.system
     share = system.share
     start = _start_places(record)

@@ -2354,11 +2354,21 @@ theory <theory>
 
 **Semantics**
 
-No Scene call.
+Names the theory that steps the world of the action's rows. `newtonian` steps each particle with the kinetic term 1/2 m v^2. `special` steps each particle with m c^2 beta^2/(1 + sqrt(1 - beta^2)), beta = v/c.
+
+A forced theory (`newtonian` or `special`) keeps its theory for the full run. After the run, the tools read the margin of each particle in the domain of that theory at each step. The margin is the share over the largest leading correction of the edges above the theory. `world.py run` and `world.py theory --map` give each stretch where the margin is 1 or less. They give the error that the run accepts there: the largest distance between places and between speeds, measured against the same program as `theory adaptive`.
+
+`adaptive` builds the world in each stepped theory. Each particle is a subsystem of its own. Each particle starts in the cheapest theory whose domain holds its start. After each step, the run reads the margin of each particle. Where the margin falls to 1 or less, the particle goes up the binding edge to its parent. Where the theory below holds again and its correction falls over the step, the particle goes down. The other particles stay where they are. At a handover, the places q and the canonical momenta p carry over, and the new theory derives the velocities. The run logs each handover: the time (an estimate), the edge, the parameter, the correction, the share, the margins and the jump of H.
+
+A row that joins particles in different theories is a coupling. The coupling lives at the lowest common ancestor of their theories. `world.py theory --map` checks the balance across the coupling: the third law, the impulse that each particle takes through it, the total momentum against the outside impulse, and H in each stretch.
+
+`precision` is the share: the largest relative correction that the run accepts. It is a relative precision, because the absolute precision of a run is not known before the run.
 
 **Constraints**
 
 Phase 2. At most once. Tier 10, assumption A10.1.
+
+`theory adaptive` needs `precision` (E447). Special-relativistic stepping holds free particles in Cartesian coordinates only: a constraint, a coordinate or a `place_by` in a special or adaptive world is refused. A potential row is an action at a distance (spec A5). In a coupling at special relativity, it is an approximation of the retarded field.
 
 | Slot | Type | Dimension | Required | Default |
 |---|---|---|---|---|
@@ -2374,7 +2384,13 @@ Phase 2. At most once. Tier 10, assumption A10.1.
 **Example**
 
 ```scene
-theory newtonian
+particle Probe
+  mass 1000 kg
+  place (0 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+potential push dot((-1e11 N, 0 N), Probe)
+theory adaptive
+  precision 0.01
 ```
 
 
@@ -2585,11 +2601,19 @@ dissipation <name> <rate>
 
 **Semantics**
 
-No Scene call.
+Adds a Rayleigh function R(q, q_dot, t) to the world. R is a power, in W. The motion follows Lagrange-d'Alembert: the force -dR/dq_dot acts on each coordinate. The power that the motion loses is P = q_dot . dR/dq_dot.
+
+With a block `into NAME`, the subsystem NAME takes that energy: dU = P dt, and its temperature is T = T0 + U/C. Without `into`, the surroundings take the energy.
+
+Each run (h, h/2, h/4) integrates P by the trapezoid with the end correction of Euler-Maclaurin (order four). The principles report gives U, T and the entropy C ln(T/T0) of each subsystem. It gives the balance E0 - E - U at h, h/2 and h/4, with the window of Richardson.
+
+Where R is homogeneous of degree one in q_dot (Coulomb's friction), the run steps it event-driven. At each stop, the run sets q_dot to 0. The particle sticks while the force is in the set dR(0) (A19.10).
 
 **Constraints**
 
 Phase 3. Any number of times. Tier 10, assumption A10.1.
+
+The rate is a power, W (E441). It is a function of the places, the velocities and t. `into` names a `subsystem` of the world (E440). At each substep, the run checks P >= 0 (A19.8): a Rayleigh function that gives energy to the motion is refused. A world with a dissipation is stepped by RK4. A homogeneous R of degree one is isotropic, R = c |v|, or it is refused (A19.10).
 
 | Slot | Type | Dimension | Required | Default |
 |---|---|---|---|---|
@@ -2606,7 +2630,11 @@ particle Bob
   velocity (0 m/s, 0 m/s)
 anchor Pivot
   place (0 m, 0 m)
+subsystem Air
+  capacity 1000 J/K
+  temperature 293.15 K
 dissipation drag 1/2 * 0.3 kg/s * dot(Bob.v, Bob.v)
+  into Air
 ```
 
 
@@ -2620,11 +2648,17 @@ subsystem <name>
 
 **Semantics**
 
-No Scene call.
+Declares a subsystem: a body that the world does not step as particles. The only grain now is `lumped`, a body in equilibrium with one temperature. `capacity` is its heat capacity C. `temperature` is its start temperature T0. `relaxation` is its internal relaxation time tau.
+
+A `dissipation` with `into NAME` gives the subsystem its energy. The temperature is T = T0 + U/C.
+
+The subsystem has a place on the grid of theories: the theory of the world on axis one, and its grain on axis two. The coupling between the motion and the subsystem lives at their lowest common ancestor.
 
 **Constraints**
 
 Phase 3. Any number of times. Tier 10, assumption A19.8.
+
+The capacity is in J/K and the temperature in K. The lumped grain holds while tau/t is below the precision (Incropera's lumped capacitance).
 
 | Slot | Type | Dimension | Required | Default |
 |---|---|---|---|---|

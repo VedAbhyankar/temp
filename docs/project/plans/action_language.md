@@ -315,7 +315,7 @@ A4.6. Out of domain (god mode). A program that names `theory newtonian` or `theo
       particle's own speed, mass, reach and pull), at the program's `precision` where it states one, else at the share
       1e-3, labelled "default". A stretch is a run of steps with margin <= 1. Where a stretch exists, the same program
       runs as `theory adaptive` at the same share, and the error accepted is the largest distance apart of the
-      particle's places and of its speeds, sample by sample, within the stretch: a measurement, not an estimate.
+      particle's places and of its speeds, sample by sample, within the stretch, a measurement.
       `world.py theory --map` and `world.py run` print it. PROBE_FORCED_NEWTONIAN: outside from 0.6 s to 3 s,
       7.71e7 m and 8.79e7 m/s apart at the end (Newton's v passes c at 3 s, where the margin reads 0).
 A4.7. Each particle of an adaptive world is a subsystem of its own on axis one and crosses alone; no new grammar.
@@ -340,7 +340,12 @@ A4.9. The sandbox's band (viz/theory_band.py) sits under the run bar, one 12 px 
       shows the edge, the parameter's value, the correction against the share and the margin across the step;
       hovering a stretch shows its theory and its margin at its end. It reads simulation.handover.band(scene) and
       hides where no system hands over.
-A4.10. ROD_PENDULUM's watch test failed on main from the code, not the expectation: the stage split (pipeline's
+A4.10. ROD_PENDULUM's watch test failed on main from a defect in the code; the expectation holds. The stage split (pipeline's
       lower_stage) dropped action.with_its_integrator, so a world of the action's rows kept the Scene's default
       integrator name (explicit Euler) in its form while the world was stepped by its own. Restored in lower_stage.
       The watch's window holds the world's own half period, 1.0290895130 s, and is under 1e-9 s wide.
+A4.11. The reference's entries for `theory`, `dissipation` and `subsystem` carry prose: a construct row may hold
+      `semantics` and `constraints` texts (simulation/language/tables.py), printed by tools/language_docs.py under
+      its headings, written in ASD-STE100 sentences; the specification gives 5.15 to 5.17 in its own form. Left open:
+      E447 is emitted for an adaptive world with no precision, and the error table names E447 for another refusal
+      (an expression the action cannot hold); one of them needs its own code.

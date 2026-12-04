@@ -134,11 +134,13 @@ def _construct(row, owner, units) -> str:
     out.append("**Syntax**\n")
     out.append(_fence("\n".join(row.forms)))
     out.append("**Semantics**\n")
+    if row.semantics:
+        out.append(row.semantics.strip().replace("\n", "\n\n") + "\n")
     if row.calls:
         out.append("".join(f"- {_call_text(call)}\n" for call in row.calls))
     elif owner is not None:
         out.append(f"Sets a slot of `{owner.word}`.\n")
-    else:
+    elif not row.semantics:
         out.append("No Scene call.\n")
     out.append("**Constraints**\n")
     rules = [f"Phase {row.phase}.", "At most once." if row.once else "Any number of times.",
@@ -148,6 +150,8 @@ def _construct(row, owner, units) -> str:
     if not row.built:
         rules.append("Not built: refused with E224.")
     out.append(" ".join(rules) + "\n")
+    if row.constraints:
+        out.append(row.constraints.strip().replace("\n", "\n\n") + "\n")
     slots = [[name, slot["type"], _type_dimension(slot["type"], units), "yes" if slot.get("required") else "no",
               f"{slot['default']} ({slot.get('assumption', row.assumption)})" if "default" in slot else "-"]
              for name, slot in row.slots.items()]

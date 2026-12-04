@@ -304,7 +304,7 @@ def _function(row, where):
 CONSTRUCTS = TABLES / "constructs"
 _CONSTRUCT_FILE = re.compile(r"tier[0-9]+[a-z]?\.toml")
 _CONSTRUCT_REQUIRED = ("word", "forms", "slots", "phase", "once", "tier", "assumption", "calls")
-_CONSTRUCT_OPTIONAL = ("owner", "block", "built", "example", "declares", "form_tiers")
+_CONSTRUCT_OPTIONAL = ("owner", "block", "built", "example", "declares", "form_tiers", "semantics", "constraints")
 PHASES_OF_I3 = (1, 6)
 
 
@@ -331,6 +331,8 @@ class ConstructRow:
     where: str
     declares: str | None = None  # the kind of the name the row declares, where it is not the word (K9: static declares a body)
     form_tiers: tuple = ()  # K6: the (tier, assumption) of each form, where the forms need different tiers (see need_of)
+    semantics: str | None = None  # the reference's prose of what the row does, where no Scene call says it
+    constraints: str | None = None  # the reference's prose of the rules the compiler and the run apply to the row
 
     def need_of(self, form_index=None):
         """The (tier, assumption) a use of this row needs: the row's own, or that of its matched form where the forms
@@ -458,8 +460,10 @@ def _construct(row, where):
     example = _text(row["example"], where, what, "example") if "example" in row else None
     declares = _text(row["declares"], where, what, "declares", _IDENTIFIER) if "declares" in row else None
     form_tiers = _form_tiers(row, where, what, forms)
+    semantics = _text(row["semantics"], where, what, "semantics") if "semantics" in row else None
+    constraints = _text(row["constraints"], where, what, "constraints") if "constraints" in row else None
     return ConstructRow(word, owner, tuple(forms), dict(slots), tuple(block), phase, once, tier, assumption,
-                        tuple(calls), built, example, where, declares, form_tiers)
+                        tuple(calls), built, example, where, declares, form_tiers, semantics, constraints)
 
 
 def _form_tiers(row, where, what, forms):
