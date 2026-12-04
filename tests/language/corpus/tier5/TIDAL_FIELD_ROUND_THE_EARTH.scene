@@ -2,47 +2,40 @@ scene "The two bulges"
   description "Four drops on a ring of the Earth's radius fall with the Earth's centre toward the Moon; in the centre's frame each moves by the Moon's pull there less its pull at the centre, 1.13e-6 m/s² outward on the line, 5.50e-7 m/s² inward across it, and the ring stretches into two bulges."
   follow "Drop 0 deg"
   view plane
-axes 2
+
 tier 5
+
+axes 2
 step 600.0 s
-
 integrator velocity_verlet
-
-gravitation on
-
 gravity (-3.318007996028244e-05 m/s^2 (3.3180077930009164e-05 to 3.318008199055572e-05), 0.0 m/s^2)
+gravitation on
 
 body Moon
   x (384400000.0 m, 0.0 m)
   v (0.0 m/s, 0.0 m/s)
   gm 4902800100000.0 m^3/s^2 (4902799800000.0 to 4902800400000.0)
-
-unregister Moon from uniform_field
-
 body "Earth's centre"
   x (0.0 m, 0.0 m)
   v (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
-
 body "Drop 0 deg"
   x (6371008.8 m (exactly), 0.0 m)
   v (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
-
 body "Drop 90 deg"
   x polar(6371008.8 m, 90 deg)
   v (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
-
 body "Drop 180 deg"
   x polar(6371008.8 m, 180 deg)
   v (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
-
 body "Drop 270 deg"
   x polar(6371008.8 m, 270 deg)
   v (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
 
-stop at 21600.0 s
+unregister Moon from uniform_field
 
+stop at 21600.0 s

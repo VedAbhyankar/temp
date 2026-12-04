@@ -1,27 +1,49 @@
 scene "Coulomb's oak sleds, after their rests"
-axes 2
+
 tier 8
+
+axes 2
 step 0.0001 s
 planet earth
 collisions contact
-restitution 0.0
+
 # not yet: set_solver('tier 8')
 # not yet: set_warm_starting()
-
 static "Oak floor"
   shape box 40.0 m by 1.0 m
   x (0.0, -0.5) m
-
-# not yet: set_surface('obj1', 'oak')
-# not yet: set_friction('oak', 'oak', repose=...)
+  # not yet: set_surface('obj1', 'oak')
+  # not yet: set_friction('oak', 'oak', repose=...)
 body "Sled 1/2 s"
-  mass 1211.023 kg
   shape box 1.0 m by 0.2 m
   x (-15.0, 0.1) m
   v (0.0, 0.0) m/s
+  mass 1211.023 kg
+  # not yet: set_surface('obj2', 'oak')
+  # not yet: set_rest_age('obj2', 'obj1')
+body "Sled 2 s"
+  shape box 1.0 m by 0.2 m
+  x (-10.0, 0.1) m
+  v (0.0, 0.0) m/s
+  mass 1211.023 kg
+  # not yet: set_surface('obj3', 'oak')
+  # not yet: set_rest_age('obj3', 'obj1')
+body "Sled 1 min"
+  shape box 1.0 m by 0.2 m
+  x (-5.0, 0.1) m
+  v (0.0, 0.0) m/s
+  mass 1211.023 kg
+  # not yet: set_surface('obj4', 'oak')
+  # not yet: set_rest_age('obj4', 'obj1')
+body "Sled 2 h"
+  shape box 1.0 m by 0.2 m
+  x (0.0, 0.1) m
+  v (0.0, 0.0) m/s
+  mass 1211.023 kg
+  # not yet: set_surface('obj5', 'oak')
+  # not yet: set_rest_age('obj5', 'obj1')
 
-# not yet: set_surface('obj2', 'oak')
-# not yet: set_rest_age('obj2', 'obj1')
+restitution 0.0
 force pull on "Sled 1/2 s" = (3027.079244, 0.0) N
 force pull on "Sled 1/2 s" = (3030.106323, 0.0) N from 0.0001 s
 force pull on "Sled 1/2 s" = (3033.133402, 0.0) N from 0.0002 s
@@ -223,15 +245,6 @@ force pull on "Sled 1/2 s" = (3623.413855, 0.0) N from 0.0197 s
 force pull on "Sled 1/2 s" = (3626.440934, 0.0) N from 0.0198 s
 force pull on "Sled 1/2 s" = (3629.468013, 0.0) N from 0.0199 s
 force pull on "Sled 1/2 s" = (3632.495092, 0.0) N from 0.02 s
-watch w1: "Sled 1/2 s".v.x reaches 0.001 m/s
-body "Sled 2 s"
-  mass 1211.023 kg
-  shape box 1.0 m by 0.2 m
-  x (-10.0, 0.1) m
-  v (0.0, 0.0) m/s
-
-# not yet: set_surface('obj3', 'oak')
-# not yet: set_rest_age('obj3', 'obj1')
 force pull on "Sled 2 s" = (5012.704834, 0.0) N
 force pull on "Sled 2 s" = (5017.717539, 0.0) N from 0.0001 s
 force pull on "Sled 2 s" = (5022.730244, 0.0) N from 0.0002 s
@@ -433,15 +446,6 @@ force pull on "Sled 2 s" = (6000.207686, 0.0) N from 0.0197 s
 force pull on "Sled 2 s" = (6005.220391, 0.0) N from 0.0198 s
 force pull on "Sled 2 s" = (6010.233096, 0.0) N from 0.0199 s
 force pull on "Sled 2 s" = (6015.245801, 0.0) N from 0.02 s
-watch w2: "Sled 2 s".v.x reaches 0.001 m/s
-body "Sled 1 min"
-  mass 1211.023 kg
-  shape box 1.0 m by 0.2 m
-  x (-5.0, 0.1) m
-  v (0.0, 0.0) m/s
-
-# not yet: set_surface('obj4', 'oak')
-# not yet: set_rest_age('obj4', 'obj1')
 force pull on "Sled 1 min" = (5520.924008, 0.0) N
 force pull on "Sled 1 min" = (5526.444932, 0.0) N from 0.0001 s
 force pull on "Sled 1 min" = (5531.965856, 0.0) N from 0.0002 s
@@ -643,15 +647,6 @@ force pull on "Sled 1 min" = (6608.546038, 0.0) N from 0.0197 s
 force pull on "Sled 1 min" = (6614.066962, 0.0) N from 0.0198 s
 force pull on "Sled 1 min" = (6619.587886, 0.0) N from 0.0199 s
 force pull on "Sled 1 min" = (6625.10881, 0.0) N from 0.02 s
-watch w3: "Sled 1 min".v.x reaches 0.001 m/s
-body "Sled 2 h"
-  mass 1211.023 kg
-  shape box 1.0 m by 0.2 m
-  x (0.0, 0.1) m
-  v (0.0, 0.0) m/s
-
-# not yet: set_surface('obj5', 'oak')
-# not yet: set_rest_age('obj5', 'obj1')
 force pull on "Sled 2 h" = (5520.924008, 0.0) N
 force pull on "Sled 2 h" = (5526.444932, 0.0) N from 0.0001 s
 force pull on "Sled 2 h" = (5531.965856, 0.0) N from 0.0002 s
@@ -853,6 +848,10 @@ force pull on "Sled 2 h" = (6608.546038, 0.0) N from 0.0197 s
 force pull on "Sled 2 h" = (6614.066962, 0.0) N from 0.0198 s
 force pull on "Sled 2 h" = (6619.587886, 0.0) N from 0.0199 s
 force pull on "Sled 2 h" = (6625.10881, 0.0) N from 0.02 s
-watch w4: "Sled 2 h".v.x reaches 0.001 m/s
-stop at 0.02 s
 
+watch w1: "Sled 1/2 s".v.x reaches 0.001 m/s
+watch w2: "Sled 2 s".v.x reaches 0.001 m/s
+watch w3: "Sled 1 min".v.x reaches 0.001 m/s
+watch w4: "Sled 2 h".v.x reaches 0.001 m/s
+
+stop at 0.02 s

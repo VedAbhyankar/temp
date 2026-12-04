@@ -273,3 +273,8 @@ C5. `world.py theory --verify` runs an action world in each theory the engine st
     Newtonian alone, so it is chosen by its estimate. The observable is the particles' places, so FAST_PARTICLE,
     coasting at c/2, measures 0 m against an estimate of 9.37 m: the estimate bounds the kinetic energy's correction,
     which a coasting place never feels.
+C6. The 12 corpus programs of Tiers 5, 8, 13b and 15a that failed print-and-relower were not in canonical order: the
+    printer moves settings of one phase (planet before relativity, restitution after the bodies) and the form keeps
+    the source's order of its constructs and of one phase's calls, which carry no meaning between independent
+    settings. The programs are written in canonical form (fmt), so printing them is the identity; the printer is
+    unchanged. Left open: the printer folds a trailing `# not yet` comment into the body block above it.
