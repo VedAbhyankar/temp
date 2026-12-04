@@ -208,6 +208,26 @@ calls = []
 example = "particle Bob\n  mass 1 kg\n  place (0.6 m, -0.8 m)\n  velocity (0 m/s, 0 m/s)\nanchor Pivot\n  place (0 m, 0 m)\nlagrangian magnetic 0.5 kg/s * (Bob.x * Bob.v.y - Bob.y * Bob.v.x)"
 
 [[construct]]
+word = "hamiltonian"
+forms = ["hamiltonian <name> <energy>"]
+slots.name = { type = "text", required = true }
+slots.energy = { type = "expression", required = true, assumption = "A10.5" }
+phase = 3
+once = false
+tier = "10"
+assumption = "A10.5"
+calls = []
+semantics = """
+Writes the world as H(q, p, t). In the expression, p(q) is the momentum conjugate to the coordinate q, in J s. The compiler derives Hamilton's equations, q_dot = dH/dp and p_dot = -dH/dq, by dual numbers.
+The rows' H is the kinetic part of the world. The particles' masses do not add 1/2 m |v|^2. The potential rows and the planet's pull add to H. The particles' places are drawn from their place_by.
+The compiler transforms H back to L = p . q_dot - H at q_dot = dH/dp (the Legendre transform, A10.5), so the integrators, the principles report and the watches read the world as any other.
+"""
+constraints = """
+The energy is an energy, J (E441). It is a function of the coordinates, their momenta p(q) and t. p names a `coordinate` row (E440). H is quadratic in the momenta, with a positive definite d2H/dp2 (A10.4): the build checks it at the start, and refuses a world that fails. Each coordinate starts from its `start` and its `rate`; the start momentum follows from H.
+"""
+example = "coordinate theta\n  start 0.6435011087932844 rad\n  rate 0 rad/s\nparticle Bob\n  mass 1 kg\n  place_by (1 m * sin(theta), -1 m * cos(theta))\nhamiltonian kinetic p(theta)^2 / (2 * 1 kg * 1 m^2)"
+
+[[construct]]
 word = "dissipation"
 forms = ["dissipation <name> <rate>"]
 slots.name = { type = "text", required = true }
