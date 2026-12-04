@@ -1540,7 +1540,7 @@ bend A99.1 on
 
 ```
 bend.scene:2:6-10: error E503: A99.1 is no assumption a scene may bend.
-  help: the bendable assumptions are A0.2, A0.8, A0.17, A0.44, A1.3, A1.5, ...; python tools/world.py bends lists
+  help: the bendable assumptions are A0.2, A0.8, A0.17, A0.44, A1.3, A1.5, ...; physics/assumptions/ lists
   each with its statement and its value.
 ```
 
@@ -2029,7 +2029,7 @@ it refuses for a reason the checker can see; each E901 found is a missing rule.
 | E447 | types | action A1 | an action's expression holds a sample, a record or a member other than v and the axes | one expression of the places, velocities and t |
 | E501 | tiers | S30 | T is no tier of the ladder | the nearest labels |
 | E502 | tiers | S30 | this scene stands on Tier T, and C needs Tier T' (A) | tier T', or leave C out |
-| E503 | tiers | S33 | the id written is no assumption a scene may bend. | the bendable ids, `world.py bends` |
+| E503 | tiers | S33 | the id written is no assumption a scene may bend. | the bendable ids, physics/assumptions/ |
 | E504 | tiers | S33, D22 | the bend of A takes F; found F' | A's bend form |
 | E601 | counts | S50 | the program has a second header | remove it |
 | E602 | counts | S51 | the program has a second tier line | keep one |

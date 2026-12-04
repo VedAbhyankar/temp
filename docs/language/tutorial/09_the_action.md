@@ -43,20 +43,10 @@ compiler sees a particle held at a set distance from an anchor in a plane, and e
 generalized coordinate, the angle `Bob.theta` from straight down, with the bob at Pivot + (1 m)(sin theta, -cos theta).
 The planet's pull becomes a term of U on the bob.
 
-<!-- run: check 09_rod_pendulum.scene -->
+<!-- run: stage check 09_rod_pendulum.scene -->
 ```console
-$ python tools/world.py check tests/language/tutorial/09_rod_pendulum.scene
+$ python tools/world.py stage check tests/language/tutorial/09_rod_pendulum.scene
 tests/language/tutorial/09_rod_pendulum.scene: 0 errors.
-  tier 10, stated; the constructs need tier 10.
-  axes 2; 5 calls: phase 2, 3; phase 3, 1; phase 6, 1.
-  watches: none.
-  defaults:
-    kind none, the Scene's default (A4.4)
-    turning off, the Scene's default (A6.13)
-    switch off, the Scene's default (A5.1)
-    integrator stormer_verlet, the world's own: H = T(p) + U(q) with M constant (A10.9)
-    metric euclidean, the Scene's default (A1.3)
-    solver tier_7, the Scene's default (A7.5)
 ```
 
 The principles report reads the world's action and checks each claim over the run.
@@ -79,14 +69,14 @@ The non-variational parts
   none: the world is variational whole
 The regime
   theory     Newtonian
-  precision  2.95e-06 m, the step's reach, the largest |a| dt^2/2 over the run (dt = 0.001 s)
-  Newtonian: m/M ≤ 1.7e-25, so the correction is 1.7e-25 (2e-25 m over 1.22 m), below the 2.9e-06 m precision [an idealization within the node]
-  Newtonian: h/R ≤ 1.6e-07, so the correction is 3.1e-07 (3.8e-07 m over 1.22 m), below the 2.9e-06 m precision [an idealization within the node]
-  Newtonian: v/c ≤ 6.6e-09, so the correction is 1.1e-17 (1.3e-17 m over 1.22 m), below the 2.9e-06 m precision [Newtonian to post-Newtonian]
-  Newtonian: |U|/(m c^2) ≤ 7e-10, so the correction is of order 7e-10 (8.5e-10 m over 1.22 m), below the 2.9e-06 m precision [Newtonian to post-Newtonian]
-  Newtonian: |U|/(m c^2) ≤ 7e-10, so the correction is of order 4.8e-19 (5.9e-19 m over 1.22 m), below the 2.9e-06 m precision [post-Newtonian to classical fields]
-  Newtonian: v/c ≤ 6.6e-09, so the correction is of order 1.9e-33 (2.3e-33 m over 1.22 m), below the 2.9e-06 m precision [post-Newtonian to classical fields]
-  Newtonian: hbar t/(m L^2) ≤ 1.4e-34, so the correction is 7.1e-35 (8.7e-35 m over 1.22 m), below the 2.9e-06 m precision [classical fields to the Core Theory]
+  precision  2.95e-06 m, step reach max |a| dt²/2, dt = 0.001 s
+  Newtonian (ideal.): m/M ≤ 1.7e-25, error 2e-25 m
+  Newtonian (ideal.): h/R ≤ 1.6e-7, error 3.8e-7 m
+  Newtonian→post-Newtonian: v/c ≤ 6.6e-9, error 1.3e-17 m
+  Newtonian→post-Newtonian: |U|/(m c^2) ≤ 7e-10, error 8.5e-10 m
+  post-Newtonian→classical fields: |U|/(m c^2) ≤ 7e-10, error 5.9e-19 m
+  post-Newtonian→classical fields: v/c ≤ 6.6e-9, error 2.3e-33 m
+  classical fields→the Core Theory: hbar t/(m L^2) ≤ 1.4e-34, error 8.7e-35 m
   the steps: Stormer-Verlet, variational (Marsden and West 2001): H = T(p) + U(q), M constant; Richardson's estimate in the Systems panel
 The assumptions
   principles: A10.1 A system is its coordinates and L = T - U; A0.1 One clock for everything (spec A4); A0.4 Motion is deterministic (spec A8); A1.1 Space is a vector space (spec A1); A2.2 Mass is inertia, a surely positive number of kilograms; A10.6 A symmetry is promised by L's form; A10.4 L is quadratic in the velocities; constraints are holonomic; A5.3 Gravitation is G m1 m2 over r squared; A5.4 A force is the negative gradient of its potential
@@ -125,9 +115,9 @@ constraint rod distance(Bob, Pivot) = 1.2 m
 stop at 1 s
 ```
 
-<!-- run: check 09_rod_too_long.scene -->
+<!-- run: stage check 09_rod_too_long.scene -->
 ```console
-$ python tools/world.py check tests/language/tutorial/09_rod_too_long.scene
+$ python tools/world.py stage check tests/language/tutorial/09_rod_too_long.scene
 tests/language/tutorial/09_rod_too_long.scene:13:12-43: error E444: Bob does not start on the constraint: |r| = 1 ± 4.5e-16 m against 1.2 ± 2.7e-16 m, r . v = 0 m^2/s.
   help: start the particle at the rod's length from its anchor, moving across the rod.
 tests/language/tutorial/09_rod_too_long.scene: 1 errors.
@@ -179,14 +169,14 @@ The non-variational parts
   none: the world is variational whole
 The regime
   theory     Newtonian
-  precision  1.92e-05 m, the step's reach, the largest |a| dt^2/2 over the run (dt = 0.001 s)
-  Newtonian: m/M ≤ 8.4e-27, so the correction is 8.4e-27 (4.7e-27 m over 0.565 m), below the 1.9e-05 m precision [an idealization within the node]
-  Newtonian: h/R ≤ 2.8e-08, so the correction is 5.5e-08 (3.1e-08 m over 0.565 m), below the 1.9e-05 m precision [an idealization within the node]
-  Newtonian: v/c ≤ 6.8e-09, so the correction is 1.1e-17 (6.5e-18 m over 0.565 m), below the 1.9e-05 m precision [Newtonian to post-Newtonian]
-  Newtonian: |U|/(m c^2) ≤ 7e-10, so the correction is of order 7e-10 (3.9e-10 m over 0.565 m), below the 1.9e-05 m precision [Newtonian to post-Newtonian]
-  Newtonian: |U|/(m c^2) ≤ 7e-10, so the correction is of order 4.8e-19 (2.7e-19 m over 0.565 m), below the 1.9e-05 m precision [post-Newtonian to classical fields]
-  Newtonian: v/c ≤ 6.8e-09, so the correction is of order 2.1e-33 (1.2e-33 m over 0.565 m), below the 1.9e-05 m precision [post-Newtonian to classical fields]
-  Newtonian: hbar t/(m L^2) ≤ 1.3e-32, so the correction is 6.6e-33 (3.7e-33 m over 0.565 m), below the 1.9e-05 m precision [classical fields to the Core Theory]
+  precision  1.92e-05 m, step reach max |a| dt²/2, dt = 0.001 s
+  Newtonian (ideal.): m/M ≤ 8.4e-27, error 4.7e-27 m
+  Newtonian (ideal.): h/R ≤ 2.8e-8, error 3.1e-8 m
+  Newtonian→post-Newtonian: v/c ≤ 6.8e-9, error 6.5e-18 m
+  Newtonian→post-Newtonian: |U|/(m c^2) ≤ 7e-10, error 3.9e-10 m
+  post-Newtonian→classical fields: |U|/(m c^2) ≤ 7e-10, error 2.7e-19 m
+  post-Newtonian→classical fields: v/c ≤ 6.8e-9, error 1.2e-33 m
+  classical fields→the Core Theory: hbar t/(m L^2) ≤ 1.3e-32, error 3.7e-33 m
   the steps: the implicit midpoint rule, variational (Marsden and West 2001): M depends on q; Richardson's estimate in the Systems panel
 The assumptions
   principles: A10.1 A system is its coordinates and L = T - U; A0.1 One clock for everything (spec A4); A0.4 Motion is deterministic (spec A8); A1.1 Space is a vector space (spec A1); A2.2 Mass is inertia, a surely positive number of kilograms; A10.6 A symmetry is promised by L's form; A10.4 L is quadratic in the velocities; constraints are holonomic; A5.3 Gravitation is G m1 m2 over r squared; A5.4 A force is the negative gradient of its potential
@@ -254,14 +244,12 @@ The non-variational parts
   dissipation: drag. lowers E at P = q_dot . dR/dq_dot (2R where R is quadratic in the velocities, R where it is of degree one); breaks the time shift's promise and every momentum it touches; the energy goes into the surroundings
 The regime
   theory     Newtonian
-  precision  1.6e-06 m, the step's reach, the largest |a| dt^2/2 over the run (dt = 0.001 s)
-  Newtonian: m/M not read
-  Newtonian: h/R not read
-  Newtonian: v/c ≤ 2.3e-09, so the correction is 1.3e-18 (4.6e-19 m over 0.346 m), below the 1.6e-06 m precision [Newtonian to post-Newtonian]
-  Newtonian: |U|/(m c^2) ≤ 3.6e-18, so the correction is of order 3.6e-18 (1.2e-18 m over 0.346 m), below the 1.6e-06 m precision [Newtonian to post-Newtonian]
-  Newtonian: |U|/(m c^2) ≤ 3.6e-18, so the correction is of order 1.3e-35 (4.4e-36 m over 0.346 m), below the 1.6e-06 m precision [post-Newtonian to classical fields]
-  Newtonian: v/c ≤ 2.3e-09, so the correction is of order 2.8e-35 (9.7e-36 m over 0.346 m), below the 1.6e-06 m precision [post-Newtonian to classical fields]
-  Newtonian: hbar t/(m L^2) ≤ 1.8e-32, so the correction is 8.8e-33 (3.1e-33 m over 0.346 m), below the 1.6e-06 m precision [classical fields to the Core Theory]
+  precision  1.6e-06 m, step reach max |a| dt²/2, dt = 0.001 s
+  Newtonian→post-Newtonian: v/c ≤ 2.3e-9, error 4.6e-19 m
+  Newtonian→post-Newtonian: |U|/(m c^2) ≤ 3.6e-18, error 1.2e-18 m
+  post-Newtonian→classical fields: |U|/(m c^2) ≤ 3.6e-18, error 4.4e-36 m
+  post-Newtonian→classical fields: v/c ≤ 2.3e-9, error 9.7e-36 m
+  classical fields→the Core Theory: hbar t/(m L^2) ≤ 1.8e-32, error 3.1e-33 m
   the steps: RK4, not variational: a variational step would drop the Rayleigh force or needs a positive M; Richardson's estimate in the Systems panel
 The assumptions
   principles: A10.1 A system is its coordinates and L = T - U; A0.1 One clock for everything (spec A4); A0.4 Motion is deterministic (spec A8); A1.1 Space is a vector space (spec A1); A2.2 Mass is inertia, a surely positive number of kilograms; A10.6 A symmetry is promised by L's form; A10.4 L is quadratic in the velocities; constraints are holonomic
@@ -306,13 +294,15 @@ stop at 0.000001 s
 <!-- run: theory 09_fast_particle.scene -->
 ```console
 $ python tools/world.py theory tests/language/tutorial/09_fast_particle.scene
-the theory: special-relativistic (special-relativistic mechanics)
-the precision: 3.33e-14 m, the binary64 resolution of the motion's extent, extent x 2^-52
-  not Newtonian: v/c reaches 0.5, so its correction 0.062 of the motion's 150 m is 9.4 m, above the 3.3e-14 m precision; special-relativistic is needed
-  not post-Newtonian: v/c reaches 0.5, so its correction 0.062 of the motion's 150 m is 9.4 m, above the 3.3e-14 m precision; special-relativistic is needed
-  special-relativistic: |U|/(m c^2) ≤ 0, so the correction is of order 0 (0 m over 150 m), below the 3.3e-14 m precision [special-relativistic to classical fields]
-  special-relativistic: hbar t/(m L^2) ≤ 4.7e-45, so the correction is 2.3e-45 (3.5e-43 m over 150 m), below the 3.3e-14 m precision [classical fields to the Core Theory]
-warning: the program names Newtonian, cheaper than special-relativistic: it accepts an error of 9.4 m, above the 3.3e-14 m precision
+theory     special-relativistic
+precision  3.3e-14 m  (binary64 resolution, extent × 2^-52)
+edge                                   param           max      correction  error
+special-relativistic→classical fields  |U|/(m c^2)     0        0           0 m
+classical fields→the Core Theory       hbar t/(m L^2)  4.7e-45  2.3e-45     3.5e-43 m
+ruled out       param  max  why
+Newtonian       v/c    0.5  error 9.4 m > 3.3e-14 m
+post-Newtonian  v/c    0.5  error 9.4 m > 3.3e-14 m
+warning  program names Newtonian; error 9.4 m > 3.3e-14 m
 ```
 
 At half the speed of light the kinetic energy's first relativistic term, (v/c)^2/4 of 1/2 m v^2, is 6 % of it: the
@@ -325,7 +315,7 @@ theory                stepped  measured m  estimated m  vs
 Newtonian             yes      0           9.37         special-relativistic
 special-relativistic  yes      -           -            -
 observable  each particle's place over the run (momenta and energies differ apart from it)
-precision  3.33e-14 m  the binary64 resolution of the motion's extent, extent x 2^-52
+precision  3.33e-14 m  binary64 resolution, extent × 2^-52
 chosen     Newtonian  (by measurement)
 ```
 

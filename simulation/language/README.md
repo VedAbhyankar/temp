@@ -5,7 +5,7 @@ watches, its questions and its stop. The compiler checks the program and lowers 
 physics. There is one language. A program has no version line.
 
 - Reader documentation: `docs/language/` (tutorial, reference, `stages.md`).
-- Specification: `docs/project/plans/language_spec.md`.
+- Specification: `docs/language/specification.md`. Design record: `docs/project/plans/language_spec.md`.
 - Command line: `tools/world.py`.
 
 ## Stages

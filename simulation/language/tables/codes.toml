@@ -441,7 +441,7 @@ code = "E503"
 phase = "tiers"
 rule = "S33"
 message = "the id written is no assumption a scene may bend."
-help = "the bendable ids, `world.py bends`"
+help = "the bendable ids, physics/assumptions/"
 
 [[code]]
 code = "E504"

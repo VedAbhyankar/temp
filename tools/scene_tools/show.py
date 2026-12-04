@@ -7,6 +7,7 @@ Standard library and simulation/language only.
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 from mathematics.vector import Vector
 from simulation import data
@@ -53,9 +54,17 @@ def link_lines(linked) -> list:
         out += ["  " + line for line in columns(None, [(p.path, p.sha256[:12]) for p in linked.parts])]
     if linked.resolution is None:
         return out
-    rows = [(d.kind, d.name if d.owner is None else f"{d.owner}.{d.name}", d.span.start_line if d.span else "-")
+    def where(span):
+        if span is None:
+            return "-"
+        if linked.origin:
+            file, line = linked.origin[span.start_line - 1]
+            return f"{Path(file).name}:{line}"
+        return str(span.start_line)
+
+    rows = [(d.kind, d.name if d.owner is None else f"{d.owner}.{d.name}", where(d.span))
             for d in linked.resolution.declarations.values()]
-    out += keys([("names", len(rows))]) + ["  " + line for line in columns(("kind", "name", "line"), rows)]
+    out += keys([("names", len(rows))]) + ["  " + line for line in columns(("kind", "name", "at"), rows)]
     return out
 
 

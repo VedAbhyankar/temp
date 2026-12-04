@@ -115,9 +115,9 @@ Link replaces each `include` with the statements of the part. It checks the hash
 ```text
 parts  0
 names  2
-  kind   name  line
-  body   Ball  15
-  watch  w1    20
+  kind   name  at
+  body   Ball  BALL_DROP.scene:15
+  watch  w1    BALL_DROP.scene:20
 ```
 
 ## 4. check

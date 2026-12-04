@@ -41,12 +41,17 @@ power is bracketed.
 <!-- run: run 07_expressions_over_readings.scene -->
 ```console
 $ python tools/world.py run tests/language/tutorial/07_expressions_over_readings.scene
-07_expressions_over_readings.scene: run to stop when landing.
-  landing fires at 2.8815 s (2.8799999999999991 to 2.8830000000000008), proven.
-  range = 40.72935059634505 m (40.68692418946818 to 40.77177700322192), proven.
-  flight_time = 2.8815 s (2.8799999999999991 to 2.8830000000000008), proven.
-  average_speed = 14.134773762396339 m/s (14.11268050978506 to 14.156867015007618), proven.
-  speed_at_landing = 19.99856604262322 m/s (19.97772473602674 to 20.019407349219704), proven.
+program  07_expressions_over_readings.scene
+stop     stop when landing
+
+watch    t         low                high               label
+landing  2.8815 s  2.879999999999999  2.883000000000001  proven
+
+answer            value                   low                 high                label
+range             40.72935059634505 m     40.68692418946818   40.77177700322192   proven
+flight_time       2.8815 s                2.879999999999999   2.883000000000001   proven
+average_speed     14.134773762396339 m/s  14.11268050978506   14.156867015007618  proven
+speed_at_landing  19.99856604262322 m/s   19.977724736026737  20.019407349219705  proven
 ```
 
 The average speed is the range over the flight time, 14.13 m/s. The speed at landing is 20.0 m/s, the speed the ball
@@ -86,9 +91,14 @@ compare landing.time with sqrt(2 * 20 m / (9.82022 m/s^2 +- 0.0000035 m/s^2)) as
 <!-- run: run 07_compare_with_formula.scene -->
 ```console
 $ python tools/world.py run tests/language/tutorial/07_compare_with_formula.scene
-07_compare_with_formula.scene: run to stop when landing.
-  landing fires at 2.019 s (2.0179999999999994 to 2.0200000000000009), proven.
-  the run against sqrt(2h/g) = agree (gap 0.0), proven.
+program  07_compare_with_formula.scene
+stop     stop when landing
+
+watch    t         low                 high                label
+landing  2.0185 s  2.0179999999999993  2.0190000000000006  proven
+
+answer                      value  low  high  label
+the run against sqrt(2h/g)  agree  gap  0.0   proven
 ```
 
 The run agrees with the formula, and the gap is 0. A comparison with a wrong value reports the size of the miss.
@@ -118,9 +128,14 @@ compare landing.time with 2.5 s +- 0.1 s as "the run against a guess of 2.5 s"
 <!-- run: run 07_compare_disagree.scene -->
 ```console
 $ python tools/world.py run tests/language/tutorial/07_compare_disagree.scene
-07_compare_disagree.scene: run to stop when landing.
-  landing fires at 2.019 s (2.0179999999999994 to 2.0200000000000009), proven.
-  the run against a guess of 2.5 s = disagree (gap 0.379999999999999), proven.
+program  07_compare_disagree.scene
+stop     stop when landing
+
+watch    t         low                 high                label
+landing  2.0185 s  2.0179999999999993  2.0190000000000006  proven
+
+answer                            value     low  high                 label
+the run against a guess of 2.5 s  disagree  gap  0.38099999999999934  proven
 ```
 
 The gap is the distance between the nearest ends of the two ranges: 2.4 s is the lower end of the guess and 2.020 s the
@@ -150,9 +165,9 @@ stop when landing
 compare landing.time with 20 m
 ```
 
-<!-- run: check 07_error_compare_units.scene -->
+<!-- run: stage check 07_error_compare_units.scene -->
 ```console
-$ python tools/world.py check tests/language/tutorial/07_error_compare_units.scene
+$ python tools/world.py stage check tests/language/tutorial/07_error_compare_units.scene
 tests/language/tutorial/07_error_compare_units.scene:18:27-30: error E409: the two sides differ in type: s and m
   help: one type for both; / 1 rad where an angle is read as a number
 tests/language/tutorial/07_error_compare_units.scene: 1 errors.
@@ -199,13 +214,14 @@ evidence "a fall in a vacuum": landing.time against dataset ST_PAULS "Exp. 13, m
 <!-- run: run 07_st_pauls.scene -->
 ```console
 $ python tools/world.py run tests/language/tutorial/07_st_pauls.scene
-07_st_pauls.scene: run to stop when landing.
-  landing fires at 3.6959999999999997 s (3.6949999999999986 to 3.6970000000000009), proven.
-  evidence "a fall in a vacuum": in tension, proven.
-    prediction 3.6959999999999997 s (3.6949999999999986 to 3.6970000000000009).
-    record Exp. 13, mercury globe 1, time of falling: 4.000 s +- 0.072 s (one standard uncertainty).
-    source: I. Newton, The Mathematical Principles of Natural Philosophy, tr. A. Motte (London, 1729), vol. II, Book II, Section VII, Prop. XL, Scholium, Exper. 13 and 14; as reprinted by N. W. Chittenden (New York: Adee, 1846), pp. 351-354, the two tables of Exper. 13 (globes of mercury and of air; theory against experiment), the text and table of Exper. 14 (five bladders).
-    separation 4.212 standard uncertainties (at least 4.198).
+program  07_st_pauls.scene
+stop     stop when landing
+
+watch    t         low                high               label
+landing  3.6955 s  3.694999999999999  3.696000000000001  proven
+
+evidence            verdict     prediction  record   σ      sep/σ  model  combined
+a fall in a vacuum  in tension  3.6955 s    4.000 s  0.072  4.2    -      -
 ```
 
 The prediction is 3.696 s. The record is 4.0 s with a standard uncertainty of 0.0722 s, so the separation is 4.2
@@ -243,13 +259,14 @@ evidence "a fall in a vacuum": landing.time against dataset ST_PAULS "Exp. 13, m
 <!-- run: run 07_st_pauls_wide_record.scene -->
 ```console
 $ python tools/world.py run tests/language/tutorial/07_st_pauls_wide_record.scene
-07_st_pauls_wide_record.scene: run to stop when landing.
-  landing fires at 3.6959999999999997 s (3.6949999999999986 to 3.6970000000000009), proven.
-  evidence "a fall in a vacuum": agrees, proven.
-    prediction 3.6959999999999997 s (3.6949999999999986 to 3.6970000000000009).
-    record Exp. 13, mercury globe 2, time of falling: 4.00 s +- 0.14 s (one standard uncertainty).
-    source: I. Newton, The Mathematical Principles of Natural Philosophy, tr. A. Motte (London, 1729), vol. II, Book II, Section VII, Prop. XL, Scholium, Exper. 13 and 14; as reprinted by N. W. Chittenden (New York: Adee, 1846), pp. 351-354, the two tables of Exper. 13 (globes of mercury and of air; theory against experiment), the text and table of Exper. 14 (five bladders).
-    separation 2.106 standard uncertainties (at least 2.099).
+program  07_st_pauls_wide_record.scene
+stop     stop when landing
+
+watch    t         low                high               label
+landing  3.6955 s  3.694999999999999  3.696000000000001  proven
+
+evidence            verdict  prediction  record  σ     sep/σ  model  combined
+a fall in a vacuum  agrees   3.6955 s    4.00 s  0.14  2.1    -      -
 ```
 
 The verdict is "agrees". The prediction has not changed, and the record's uncertainty has doubled. A verdict is as
@@ -284,14 +301,17 @@ evidence "Newton's pull at the surface": 20 m - Ball.y at 1 s against dataset NE
 <!-- run: run 07_newtons_moon_test.scene -->
 ```console
 $ python tools/world.py run tests/language/tutorial/07_newtons_moon_test.scene
-07_newtons_moon_test.scene: run to stop when landing.
-  landing fires at 2.019 s (2.0179999999999994 to 2.0200000000000009), proven.
-  fall = 4.905172021110944 m (4.900261823818621 to 4.9100822184032679), proven.
-  evidence "Newton's pull at the surface": undecided, proven.
-    prediction 4.905172021110944 m (4.900261823818621 to 4.9100822184032679).
-    record Newton's moon test, a body's fall at the Earth's surface in one second: 4.903671086086448 m (4.903671086086446 to 4.9036710860864509), printed with no uncertainty (no sigma).
-    source: I. Newton, The Mathematical Principles of Natural Philosophy, translated by A. Motte, London: Benjamin Motte (1729), Book III, Proposition IV, Theorem IV; the same text in Motte's translation as revised by W. Davis, New York: Daniel Adee (1846), p. 391 to 392, 'the mean distance of 60 diameters in the syzygies'; 'one revolution of the moon, in respect of the fixed stars, to be completed in 27 d. 7 h. 43'; 'the circumference of the earth to amount to 123249600 Paris feet'; 'the versed sine of that arc, which the moon, in the space of one minute of time, would by its mean motion describe at the distance of 60 semi-diameters of the earth, is nearly 15 1/12 Paris feet, or more accurately 15 feet, 1 inch, and 1 line 4/9'; 'a pendulum oscillating seconds in the latitude of Paris will be 3 Paris feet, and 8 lines 1/2 in length, as Mr. Huygens has observed'; 'the space which a heavy body describes by falling in one second of time ... is therefore 15 Paris feet, 1 inch, 1 line 7/9' (the 1846 edition, p. 392, as Wikisource transcribes it, page 398 of its scan, validated).
-    prediction minus record: 0.0015009350244961084 m (-0.0034092622678301154 to 0.006411132316822332). With no sigma the verdict is undecided (A0.40).
+program  07_newtons_moon_test.scene
+stop     stop when landing
+
+watch    t         low                 high                label
+landing  2.0185 s  2.0179999999999993  2.0190000000000006  proven
+
+answer  value                 low                high               label
+fall    4.9100821095122456 m  4.910082069233793  4.910082149790698  proven
+
+evidence                      verdict    prediction            record               σ  sep/σ  model  combined
+Newton's pull at the surface  undecided  4.9100821095122456 m  4.903671086086448 m  -  -      -      -
 ```
 
 The prediction, 4.905 m with a range of 4.900 m to 4.910 m, holds the record, and the compiler reports the difference
@@ -321,9 +341,9 @@ evidence "a fall in a vacuum": landing.time against 2.0 s
 stop when landing
 ```
 
-<!-- run: check 07_error_evidence_value.scene -->
+<!-- run: stage check 07_error_evidence_value.scene -->
 ```console
-$ python tools/world.py check tests/language/tutorial/07_error_evidence_value.scene
+$ python tools/world.py stage check tests/language/tutorial/07_error_evidence_value.scene
 tests/language/tutorial/07_error_evidence_value.scene:13:53-57: error E204: evidence sets a prediction against a dataset record; found a value.
   help: dataset KEY "label", or compare
 tests/language/tutorial/07_error_evidence_value.scene: 1 errors.
@@ -353,9 +373,9 @@ evidence "a fall in a vacuum": landing.time against dataset ST_PAULS "Exp. 99, a
 stop when landing
 ```
 
-<!-- run: check 07_error_unknown_label.scene ::first 1 -->
+<!-- run: stage check 07_error_unknown_label.scene ::first 1 -->
 ```console
-$ python tools/world.py check tests/language/tutorial/07_error_unknown_label.scene
+$ python tools/world.py stage check tests/language/tutorial/07_error_unknown_label.scene
 tests/language/tutorial/07_error_unknown_label.scene:13:53-103: error E712: the dataset ST_PAULS has no measurement "Exp. 99, a globe that never fell"
 ```
 
@@ -391,9 +411,14 @@ compare landing.time with sqrt(2 * 20 m / (1.62 m/s^2 +- 0.005 m/s^2)) as "the E
 <!-- run: run 07_exercise_1_answer.scene -->
 ```console
 $ python tools/world.py run tests/language/tutorial/07_exercise_1_answer.scene
-07_exercise_1_answer.scene: run to stop when landing.
-  landing fires at 2.019 s (2.0179999999999994 to 2.0200000000000009), proven.
-  the Earth's run against the Moon's formula = disagree (gap 2.941389383568336), proven.
+program  07_exercise_1_answer.scene
+stop     stop when landing
+
+watch    t         low                 high                label
+landing  2.0185 s  2.0179999999999993  2.0190000000000006  proven
+
+answer                                      value     low  high               label
+the Earth's run against the Moon's formula  disagree  gap  2.942389383568336  proven
 ```
 
 <!-- include: 07_exercise_2_answer.scene -->
@@ -421,13 +446,14 @@ evidence "a fall in a vacuum": landing.time against dataset ST_PAULS "Exp. 13, a
 <!-- run: run 07_exercise_2_answer.scene -->
 ```console
 $ python tools/world.py run tests/language/tutorial/07_exercise_2_answer.scene
-07_exercise_2_answer.scene: run to stop when landing.
-  landing fires at 3.6959999999999997 s (3.6949999999999986 to 3.6970000000000009), proven.
-  evidence "a fall in a vacuum": disagrees, proven.
-    prediction 3.6959999999999997 s (3.6949999999999986 to 3.6970000000000009).
-    record Exp. 13, air globe 1, time of falling: 8.500 s +- 0.072 s (one standard uncertainty).
-    source: I. Newton, The Mathematical Principles of Natural Philosophy, tr. A. Motte (London, 1729), vol. II, Book II, Section VII, Prop. XL, Scholium, Exper. 13 and 14; as reprinted by N. W. Chittenden (New York: Adee, 1846), pp. 351-354, the two tables of Exper. 13 (globes of mercury and of air; theory against experiment), the text and table of Exper. 14 (five bladders).
-    separation 66.57 standard uncertainties (at least 66.55).
+program  07_exercise_2_answer.scene
+stop     stop when landing
+
+watch    t         low                high               label
+landing  3.6955 s  3.694999999999999  3.696000000000001  proven
+
+evidence            verdict    prediction  record   σ      sep/σ  model  combined
+a fall in a vacuum  disagrees  3.6955 s    8.500 s  0.072  67     -      -
 ```
 
 An air globe falls in 8.5 s where a body in a vacuum falls in 3.7 s. The separation is far beyond 5σ, and the verdict

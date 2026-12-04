@@ -618,7 +618,7 @@ def _each(items, what):
 
 
 def form_to_json(form, indent=None):
-    """The form's JSON text (I5). `world.py lower` prints it with indent 2."""
+    """The form's JSON text (I5). `world.py stage lower --json` prints it with indent 2."""
     return json.dumps(encode_form(form), indent=indent, ensure_ascii=False)
 
 

@@ -8,7 +8,7 @@
     world.py stage NAME FILE       the output of one stage: lex, parse, link, check, lower, run
     world.py pin [PART ...]        write worlds/scene.lock; --check exits 1 on a change
     world.py open FILE             the sandbox with the program installed
-    world.py render FILE --out DIR the program's film
+    world.py render FILE --out DIR  the film of the program
     world.py theory FILE           the theory of the tree the run fits
     world.py principles FILE       the principles report of the world's action
 

@@ -260,7 +260,7 @@ class _Stance:
                     "E503", _err_span(self.file, self.lines, statement.assumption.span),
                     f"{key} is no assumption a scene may bend.",
                     f"the bendable assumptions are {', '.join(_bendable_ids()[:_BENDABLE_SHOWN])}, ...; "
-                    "python tools/world.py bends lists each with its statement and its value.",
+                    "physics/assumptions/ lists each with its statement and its value.",
                 )
                 continue
             bend = bends[key]
