@@ -1,7 +1,9 @@
 """The notes' and the explainers' Markdown, turned into HTML that a text browser shows well.
 
 It handles what the notes use: headings, each with an anchor for the contents; paragraphs;
-bold, italic, code and links; lists; tables; fenced code. A paragraph that is a formula alone
+bold, italic, code and links; lists; tables; fenced code; mathematics written $...$ inline, set in a
+serif, and a display block between lines $$ (or $$ ... $$ on one line), set on its own lines,
+centred, a derivation of several lines aligned at its relation signs (=, ≤, ⇔). A paragraph that is a formula alone
 ("φ(x) = −G M / |x − x_M|,") is set apart, centred, in a serif; a one-letter name with a
 subscript written x_M or v_y is set as x with a lowered M. A link to preset:KEY is drawn as a
 button that loads the preset. A page is read at a comfortable width: Reader keeps its column of
@@ -30,7 +32,8 @@ a {{ color: {ACCENT}; text-decoration: none; }}
 th {{ background-color: {CHROME}; color: {QUIET}; font-weight: 600; }}
 """
 _CODE = re.compile(r"`([^`]+)`")
-_SPAN = re.compile(r"`([^`]+)`|<(https?://[^\s>]+)>")
+_SPAN = re.compile(r"`([^`]+)`|<(https?://[^\s>]+)>|(?<!\\)\$([^$\n]+)\$")
+_RELATION = re.compile(r"[=≤≥<>≈≠⇔⇒∝≡]")
 _LINK = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
 _BOLD = re.compile(r"\*\*(.+?)\*\*")
 _ITALIC = re.compile(r"(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])")
@@ -67,6 +70,8 @@ def inline(text):
         parts.append(_inline_text(text[last : found.start()]))
         if found.group(1) is not None:
             parts.append(f"<code>&nbsp;{html.escape(found.group(1), quote=False)}&nbsp;</code>")
+        elif found.group(3) is not None:
+            parts.append(_math(found.group(3)))
         else:
             address = html.escape(found.group(2))
             parts.append(f'<a href="{address}">{address}</a>')
@@ -75,12 +80,49 @@ def inline(text):
     return "".join(parts)
 
 
+def _math(text):
+    """Mathematics written in Unicode, set in the serif, its x_M subscripts lowered."""
+    shown = _SUBSCRIPT.sub(r"\1<sub>\2</sub>", html.escape(text.strip(), quote=False))
+    return f'<span style="font-family: {SERIF};">{shown}</span>'
+
+
+def _split_at_relation(line):
+    """(left side, the relation and what follows) of a derivation's line, split at its first relation sign outside
+    brackets; a line that opens with a relation has an empty left side."""
+    depth = 0
+    for i, char in enumerate(line):
+        depth += 1 if char in "([{" else -1 if char in ")]}" else 0
+        if depth == 0 and _RELATION.match(char):
+            return line[:i].strip(), line[i:].strip()
+    return "", line.strip()
+
+
+def display_math(lines):
+    """A display block: one line centred on its own; several lines a derivation, aligned at their relation signs. No
+    shading: the block is set apart by its lines and the serif."""
+    lines = [line.strip() for line in lines if line.strip()]
+    if len(lines) == 1:
+        return (
+            f'<p align="center" style="font-family: {SERIF}; font-size: large; margin-top: 6px; '
+            f'margin-bottom: 12px;">{_math(lines[0])}</p>'
+        )
+    rows = "".join(
+        f'<tr><td align="right">{_math(left)}</td><td align="left">&nbsp;{_math(right)}</td></tr>'
+        for left, right in map(_split_at_relation, lines)
+    )
+    return (
+        f'<table align="center" cellspacing="0" cellpadding="1" border="0" '
+        f'style="font-family: {SERIF}; font-size: large; margin-top: 6px; margin-bottom: 12px;">{rows}</table>'
+    )
+
+
 def is_formula(text):
     """Whether a paragraph is a formula alone: short, with an equals sign, no word of four
     letters or more, and no two short words in a row ("At t = 4.5 s, it is 7.3 m up" is a sentence)."""
     return (
         len(text) < 140
         and "=" in text
+        and "$" not in text  # a paragraph that marks its mathematics is prose with math in it
         and not _LONG_WORD.search(text)
         and not _SHORT_WORDS.search(text)
     )
@@ -147,6 +189,21 @@ def to_html(markdown):
         stripped = line.strip()
         if not stripped:
             i += 1
+        elif stripped.startswith("::: figure"):  # a figure of the lab page (tools/build_lab.py); the sandbox draws the run
+            j = i + 1
+            while j < len(lines) and lines[j].strip() != ":::":
+                j += 1
+            i = j + 1
+        elif stripped.startswith("$$"):
+            if len(stripped) > 4 and stripped.endswith("$$"):  # $$ an equation $$ on one line
+                out.append(display_math([stripped[2:-2]]))
+                i += 1
+                continue
+            j = i + 1
+            while j < len(lines) and not lines[j].strip().startswith("$$"):
+                j += 1
+            out.append(display_math(lines[i + 1 : j]))
+            i = j + 1
         elif stripped.startswith("```"):
             j = i + 1
             while j < len(lines) and not lines[j].strip().startswith("```"):
@@ -192,7 +249,7 @@ def to_html(markdown):
             while (
                 j < len(lines)
                 and lines[j].strip()
-                and not lines[j].strip().startswith(("#", "```", "|"))
+                and not lines[j].strip().startswith(("#", "```", "|", "$$", "::: "))
             ):
                 j += 1
             out.append(_paragraph(lines[i:j]))
