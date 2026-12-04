@@ -47,3 +47,13 @@ def test_a_written_bound_is_rounded_up_never_down():
     assert rounded_up(1.2345e-05) >= 1.2345e-05
     assert written_range(1e-17, 1.2345e-05) == "|x| ≤ 1.3e-05"
     assert written_range(5.0, 0.0123).endswith("± 0.013")
+
+
+def test_tables_keep_every_range_and_view_labels_are_terse():
+    from viz.formatting import figure_text, value_with_range
+
+    noisy = {"value": 20.0, "radius": 1e-12, "unit": "m"}
+    assert figure_text(noisy) == "20 ± 1e-12 m"
+    assert figure_text(noisy, terse=True) == "20 m"
+    assert value_with_range(noisy) == "20"
+    assert value_with_range(noisy, terse=False) == "20 ± 1e-12"

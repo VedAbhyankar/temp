@@ -16,8 +16,6 @@ curve "The big circle"
   centre (0.0 m, 9.8 m)
   radius 9.8 m
   phase 90 deg
-  rate -360 deg / 1 s
-  rate_change 0.0 rad/s^2
   pole (0.0 m, 9.8 m)
 
 body "Down the diameter"

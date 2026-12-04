@@ -20,7 +20,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
 
-from simulation.language import errors, expand, form as F, lower, parser, printer, tables
+from simulation.language import action, errors, expand, form as F, lower, parser, printer, tables
 
 ROOT = Path(__file__).resolve().parents[2]
 FAILED = "the program has an error, so it is not lowered"
@@ -84,6 +84,7 @@ def _lowered(text, file, folder, root, table, sources) -> Checked:
         return Checked(file, tuple(refusal.errors), sources, None, FAILED)
     except lower.NotLowered as waiting:
         return Checked(file, (), sources, None, str(waiting))
+    lowered, _world = action.through(lowered)  # A1: Tiers 0 and 1 run through the action IR, bit for bit today's calls
     return Checked(file, (), sources, lowered, "")
 
 

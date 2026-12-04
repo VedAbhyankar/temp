@@ -153,7 +153,8 @@ calls = []
 say = "the path is a {kind}, read at the scene's clock"
 
 # The curve (a still guide): a path drawn as a fixed line with no rider on it (add_curve). Its quantities and kinds
-# are the path's; the engine builds the same Path, and the scene keeps it as a path with its `still` mark set.
+# are the path's without a rate (a curve has no clock; physics/kinematics/guides.py builds it), drawn whole over the span
+# its own definition gives; the scene keeps it as a path with its `still` mark set.
 [[construct]]
 word = "curve"
 forms = ["curve <name>"]
@@ -161,8 +162,6 @@ slots.name = { type = "text", required = true }
 slots.centre = { type = "vector m", required = true, kinds = ["circle", "polygon"] }
 slots.radius = { type = "quantity m", required = true, kinds = ["circle", "cycloid", "helix", "polygon"] }
 slots.phase = { type = "quantity angle", required = false, default = "zero", assumption = "A1.9", kinds = ["circle", "polygon"] }
-slots.rate = { type = "quantity rad/s", required = true, kinds = ["circle", "cycloid", "helix"] }
-slots.rate_change = { type = "quantity rad/s^2", required = false, default = "zero", assumption = "A1.20", kinds = ["circle"] }
 slots.x = { type = "vector m", required = true, kinds = ["constant_acceleration"] }
 slots.v = { type = "vector m/s", required = true, kinds = ["constant_acceleration"] }
 slots.a = { type = "vector m/s^2", required = true, kinds = ["constant_acceleration"] }
@@ -181,22 +180,21 @@ tier = "1"
 assumption = "A1.20"
 since = 1
 calls = [
-  { method = "add_curve", build = "physics.kinematics.curvilinear.circle", build_args = { centre = "centre", radius = "radius", phase = "phase", rate = "rate", rate_change = "rate_change" }, args = { name = "name", pole = "pole" }, if = { kind = "circle" } },
+  { method = "add_curve", build = "physics.kinematics.guides.circle", build_args = { centre = "centre", radius = "radius", phase = "phase" }, args = { name = "name", pole = "pole" }, if = { kind = "circle" } },
   { method = "add_curve", build = "physics.kinematics.curvilinear.constant_acceleration", build_args = { x0 = "x", v0 = "v", a0 = "a" }, args = { name = "name", pole = "pole" }, if = { kind = "constant_acceleration" } },
-  { method = "add_curve", build = "physics.kinematics.curvilinear.cycloid", build_args = { start = "start", radius = "radius", rate = "rate" }, args = { name = "name", pole = "pole" }, if = { kind = "cycloid" } },
+  { method = "add_curve", build = "physics.kinematics.guides.cycloid", build_args = { start = "start", radius = "radius" }, args = { name = "name", pole = "pole" }, if = { kind = "cycloid" } },
   { method = "add_curve", build = "physics.kinematics.curvilinear.sine", build_args = { start = "start", speed_along = "speed", amplitude = "amplitude", wavenumber = "wavenumber" }, args = { name = "name", pole = "pole" }, if = { kind = "sine" } },
-  { method = "add_curve", build = "physics.kinematics.helix.helix", build_args = { radius = "radius", rate = "rate", climb = "climb" }, args = { name = "name", pole = "pole" }, if = { kind = "helix" } },
+  { method = "add_curve", build = "physics.kinematics.guides.helix", build_args = { radius = "radius", climb = "climb" }, args = { name = "name", pole = "pole" }, if = { kind = "helix" } },
   { method = "add_curve", build = "physics.kinematics.polygon.polygon_path", build_args = { centre = "centre", radius = "radius", period = "period", n = "kicks" }, args = { name = "name", pole = "pole" }, if = { kind = "polygon" } },
 ]
 say = "the curve {name}, a still guide drawn in closed form, with no rider"
-slot_say = { centre = "the centre is {centre}", radius = "the radius is {radius}", phase = "the phase is {phase}", rate = "the rate is {rate}", rate_change = "the rate change is {rate_change}", x = "the start is at {x}", v = "the start velocity is {v}", a = "the acceleration is {a}", start = "the start is {start}", speed = "the speed along is {speed}", amplitude = "the amplitude is {amplitude}", wavenumber = "the wavenumber is {wavenumber}", climb = "the climb is {climb}", kicks = "the number of kicks is {kicks}", period = "the period is {period}", pole = "the pole is {pole}" }
+slot_say = { centre = "the centre is {centre}", radius = "the radius is {radius}", phase = "the phase is {phase}", x = "the start is at {x}", v = "the start velocity is {v}", a = "the acceleration is {a}", start = "the start is {start}", speed = "the speed along is {speed}", amplitude = "the amplitude is {amplitude}", wavenumber = "the wavenumber is {wavenumber}", climb = "the climb is {climb}", kicks = "the number of kicks is {kicks}", period = "the period is {period}", pole = "the pole is {pole}" }
 example = '''
 curve Stone
   kind circle
   centre (0.0, 0.0) m
   radius 2.0 m
   phase 0.0 rad
-  rate 3.0 rad/s
 
 curve Ball
   kind constant_acceleration
@@ -208,7 +206,6 @@ curve Rim
   kind cycloid
   start (0.0, 1.0) m
   radius 1.0 m
-  rate 2.0 rad/s
 
 curve "Road"
   kind sine
@@ -220,8 +217,7 @@ curve "Road"
 curve "Right helix"
   kind helix
   radius 0.5 m
-  rate 2.0 rad/s
-  climb 0.6 m/s
+  climb 0.3 m/s
 
 curve "Four kicks"
   kind polygon

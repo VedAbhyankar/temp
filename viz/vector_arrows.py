@@ -341,7 +341,7 @@ class VectorArrows:
             painter.drawLine(QPointF(place[0] - k, place[1] - k), QPointF(place[0] + k, place[1] + k))
             painter.drawLine(QPointF(place[0] - k, place[1] + k), QPointF(place[0] + k, place[1] - k))
         self._draw_tip_label(painter, QPointF(place[0], place[1]), (0.0, 14.0),
-                             f"h = {figure_text(orbit['h'], 4)}", colour)  # fmt: skip
+                             f"h = {figure_text(orbit['h'], 4, terse=True)}", colour)  # fmt: skip
 
     def _draw_range(self, painter, projection, tip, figure, per_unit, colour):
         """The vector's range at its tip: the box of its components' ranges as the

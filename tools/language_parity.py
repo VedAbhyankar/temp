@@ -3,6 +3,9 @@
     python tools/language_parity.py --tier 0                 every Tier 0 preset, its program in tests/language/corpus/tier0
     python tools/language_parity.py --tier 1 --keys LAUNCH_45 one preset
     python tools/language_parity.py --tier 0 --out DIR        the log directory (default logs/language_parity_<stamp>/)
+    python tools/language_parity.py --tier 0 --action         each program lowered through the action IR
+                                                              (simulation/language/action.py), its Euler-Lagrange
+                                                              accelerations checked against the Scene's at the start
 
 For each preset whose program is whole (no "# not yet:" line, no error) the two are compared in two ways.
 
@@ -46,7 +49,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from simulation import presets, readings  # noqa: E402
 from simulation.scene import Scene  # noqa: E402
-from simulation.language import lower  # noqa: E402
+from simulation.language import action, lower  # noqa: E402
 from simulation.language import run as engine_run  # noqa: E402
 from scene_recorder import record_build  # noqa: E402
 from compare_runs import differences, plain  # noqa: E402
@@ -331,6 +334,24 @@ def compare_evidence(preset, python_scene, form_scene, path):
     return {"evidence": first[0], "python": repr(first[1])[:200], "form": repr(first[2])[:200]}
 
 
+THROUGH_ACTION = False  # --action: each form is the one the action IR makes (action.through)
+
+
+def _through_action(form):
+    """The form the action IR makes, and a note: the IR's reason where it does not hold the program, or the agreement
+    of the Euler-Lagrange accelerations with the Scene's at the start, one per group."""
+    made_form, world = action.through(form)
+    if isinstance(world, str):
+        return form, f"not through the action: {world}"
+    made = engine_run.make_calls(made_form)
+    if made.failed is not None:
+        return made_form, "the action's calls fail"
+    rows = action.equations_agree(world, made.scene, made.names)
+    bad = [name for name, _a, _b, ok in rows if not ok]
+    note = f"action: {len(rows)} groups, Euler-Lagrange agrees" if not bad else f"action: EL DISAGREES for {bad}"
+    return made_form, note
+
+
 def check_preset(preset, text, file):
     """The verdict of one preset against its program's text.
 
@@ -346,6 +367,16 @@ def check_preset(preset, text, file):
         form = lower.lower(text, file=file)
     except Exception as failure:  # noqa: BLE001 - a program the lowering refuses
         return Verdict(preset.key, str(preset.tier), "refused", _ADDRESS.sub("", str(failure))[:300])
+    note = ""
+    if THROUGH_ACTION:
+        form, note = _through_action(form)
+    verdict = _check_form(preset, form, file)
+    if note:
+        verdict.detail = f"{note}; {verdict.detail}"
+    return verdict
+
+
+def _check_form(preset, form, file):
     try:
         python_made, python_scene = python_side(preset)
     except Exception as failure:  # noqa: BLE001
@@ -418,7 +449,10 @@ def main(argv=None):
     parser.add_argument("--tier", required=True, help="the tier whose presets are compared: 0, 1, ...")
     parser.add_argument("--keys", nargs="*", help="only these presets")
     parser.add_argument("--out", help="the log directory")
+    parser.add_argument("--action", action="store_true", help="lower each program through the action IR")
     args = parser.parse_args(argv)
+    global THROUGH_ACTION
+    THROUGH_ACTION = args.action
     stamp = time.strftime("%Y%m%d-%H%M%S")
     out = Path(args.out) if args.out else ROOT / "logs" / f"language_parity_tier{args.tier}_{stamp}"
     out.mkdir(parents=True, exist_ok=True)
