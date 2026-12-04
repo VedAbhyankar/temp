@@ -220,3 +220,56 @@ def for_program(path, precision=None):
     else:
         basis = "given on the command line"
     return infer(world, states, precision, basis), checked
+
+
+def table(rows):
+    """Rows of cells as aligned columns, two spaces apart."""
+    rows = [[str(c) for c in r] for r in rows]
+    widths = [max(len(r[i]) for r in rows if i < len(r)) for i in range(max(len(r) for r in rows))]
+    return "\n".join("  ".join(c.ljust(widths[i]) for i, c in enumerate(r)).rstrip() for r in rows)
+
+
+def validity_map(scene, world):
+    """The validity map of a run (milestone A4): each stretch of the world's run in one theory, with its margin at
+    the stretch's end, and each handover's crossing, edge, parameter, correction, share, margins and state map."""
+    record = scene.lagrangian_component().records.get("world") if scene is not None else None
+    if record is None:
+        return "map: no action world"
+    if not record.validity:  # one theory throughout: each subsystem's fixed place and the couplings
+        from simulation.language import principles
+        return "\n".join(principles.subsystem_lines(world, scene)) if (world.subsystems or record.ledger) else \
+            f"map: one theory throughout, {world.theory}; no handover (a world of `theory adaptive` hands over)"
+    who = ",".join(p.name for p in world.particles) or "world"
+    rows, start = [["subsystem", "theory", "from s", "to s", "margin at end"]], 0.0
+    for k, (t, theory, margin) in enumerate(record.validity):
+        last = k == len(record.validity) - 1
+        if last or record.validity[k + 1][1] != theory:
+            rows.append([who, theory, f"{start:.6g}", f"{t:.6g}",
+                         "no term read" if margin == math.inf else f"{margin:.4g}"])
+            start = t
+    lines = [table(rows)]
+    for h in record.handovers:
+        m0, m1 = h["margins"]
+        lines.append(table([
+            ["crossing", f"t {h['t']:.6g} s", f"step {h['step'][0]:.6g}..{h['step'][1]:.6g} s", "estimate"],
+            ["edge", f"{h['from']} -> {h['to']}", f"{h['symbol'] or '-'} {h['beta']:.4g}" if h["symbol"] else "-", ""],
+            ["correction", f"{h['correction']:.4g}" if h["correction"] is not None else "-", f"share {h['share']:g}",
+             f"margin {m0:.4g} -> {m1:.4g}"],
+            ["map", h["map"], f"p x {1.0 / math.sqrt(1.0 - h['beta'] ** 2):.6g}" if h["to"] == tree.SPECIAL
+             else "", ""]]))
+    return "\n".join(lines)
+
+
+def map_for_program(path):
+    """(text, checked): check and run a program, and its validity map."""
+    from simulation.language import action, pipeline, principles, run as language_run
+    path = Path(path)
+    text = path.read_text(encoding="utf-8")
+    checked = pipeline.check(text, file=str(path))
+    if checked.errors or checked.form is None:
+        return None, checked
+    form, world = action.through(checked.form)
+    if isinstance(world, str):
+        world = principles.world_of(text, path)
+    result = language_run.run(form)
+    return validity_map(result.scene, world), checked

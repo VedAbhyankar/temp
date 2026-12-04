@@ -117,6 +117,7 @@ class ActionSystem(LagrangianSystem):
         self.rayleigh, self.world, self.start, self.method = rayleigh, world, start, method
         self.parts = tuple(parts)  # (the subsystem it heats or None, its Rayleigh function) for each dissipation
         self.probed = True  # its symmetries are judged at a generic state beside the start too (A10.6)
+        self.theory, self.variants, self.start_theory, self.share = "newtonian", None, None, None
 
     def accelerations(self, q, q_dot, t, route=None):
         """q_ddot from M q_ddot = f - dR/dq_dot: the Euler-Lagrange equations with the Rayleigh function's force, each
@@ -149,7 +150,24 @@ class ActionSystem(LagrangianSystem):
         return linear.general_solve(mass, right) if self.indefinite else linear.solve(mass, right)
 
     def velocities(self, q, p, t):
-        """q_dot = M^-1 (p - b), M indefinite where a mass is negative (A2.2 bent)."""
+        """q_dot = M^-1 (p - b), M indefinite where a mass is negative (A2.2 bent). Special-relativistic (free particles
+        alone, in Cartesian coordinates): p - b = gamma m v inverted in closed form, v = (p - b)/sqrt(m^2 + |p - b|^2/c^2),
+        in whichever arithmetic q and p are given; M moves with v there, so M^-1 (p - b) would not invert it."""
+        if self.theory == "special_relativistic":
+            proven = numbers.is_proven(q)
+            par = self.p(proven)
+            offset = self.momenta(q, self._zero_velocities(q, proven), t)
+            axes = len(q) // len(self.masses)
+            out = []
+            for k, name in enumerate(self.masses):
+                part = [p[k * axes + i] - offset[k * axes + i] for i in range(axes)]
+                m = getattr(par, name)
+                square = part[0] * part[0]
+                for c in part[1:]:
+                    square = square + c * c
+                scale = numbers.sqrt(m * m + square / (par.c * par.c))
+                out.extend(c / scale for c in part)
+            return out
         if not self.indefinite:
             return super().velocities(q, p, t)
         mass, offset = self.mass_and_offset(q, t)
@@ -181,9 +199,29 @@ class ActionSystem(LagrangianSystem):
         return self.rayleigh(q, q_dot, t, self.p(numbers.is_proven(q)))
 
 
+SPEED_OF_LIGHT = 299792458.0  # m/s, exact (SI 2019)
+ADAPTIVE = "adaptive"  # a world placed on the grid by its states and handed over mid-run (milestone A4)
+VARIANTS = ("newtonian", "special_relativistic")  # the theories of axis one an action world is stepped in
+
+
 def build(text):
-    """The ActionSystem of a world's JSON text (simulation/language/action.encode)."""
+    """The ActionSystem of a world's JSON text (simulation/language/action.encode). An adaptive world gets one system
+    a theory of VARIANTS, sharing `variants`, the one its start lies in first (simulation/handover.py)."""
     world = json.loads(text)
+    if world.get("theory") != ADAPTIVE:
+        return _build(world, "special_relativistic" if world.get("theory") in ("special", "special_relativistic")
+                      else "newtonian")
+    variants = {theory: _build(world, theory) for theory in VARIANTS}
+    from simulation import handover
+    start = handover.start_theory(variants["newtonian"], world.get("precision"))
+    for system in variants.values():
+        system.variants, system.start_theory, system.share = variants, start, world.get("precision")
+    return variants[start]
+
+
+def _build(world, theory):
+    """The ActionSystem of a world in one theory: Newtonian, 1/2 m |v|^2 a particle, or special-relativistic,
+    m c^2 (1 - sqrt(1 - v^2/c^2)) a particle, written beta^2/(1 + sqrt(1 - beta^2)) so no digits cancel at small v."""
     axes = world["axes"]
     params, coordinates, start_q, start_rate = {}, [], [], []
     constants = [value_of(c) for c in world.get("constants", [])]
@@ -252,13 +290,21 @@ def build(text):
         return total
 
     kinetic = None
-    if extras:
+    special = theory == "special_relativistic"
+    if special:
+        params["c"] = Quantity(SPEED_OF_LIGHT, Dimension(1, -1))
+    if extras or special:
         def kinetic(q, q_dot, t, p):
             here = places(q, t, p)
             moving = _velocities(places, q, q_dot, t, p)
             total = 0.0 * p.joule
             for name, v in zip(masses, moving):
-                total = total + 0.5 * getattr(p, name) * v.dot(v)
+                m = getattr(p, name)
+                if special:  # A0.1 relaxed: the free particle's action -m c^2 integral of dt/gamma, plus m c^2
+                    beta2 = v.dot(v) / (p.c * p.c)
+                    total = total + m * p.c * p.c * beta2 / (1.0 + numbers.sqrt(1.0 - beta2))
+                else:
+                    total = total + 0.5 * m * v.dot(v)
             env = context.env(q, t, p, here, moving)
             for tree in extras:
                 total = total + evaluate(tree, env)
@@ -283,9 +329,16 @@ def build(text):
     parts = [((d["data"].get("into") or {}).get("text"), one(d["data"]["tree"]["tree"])) for d in dissipations]
     negative = any(quantity(p["mass"]).upper < 0.0 for p in world["particles"])
     method = "rk4" if rayleigh is not None or negative else None  # a variational step needs a positive M (A10.9)
-    return ActionSystem(Coordinates(*coordinates), params, potential, places=places, masses=tuple(masses),
+    made = ActionSystem(Coordinates(*coordinates), params, potential, places=places, masses=tuple(masses),
                         kinetic=kinetic, name=world.get("name", "the world"), rayleigh=rayleigh, world=world,
                         start=(start_q, start_rate), method=method, parts=parts)
+    made.theory = theory
+    if special and (rods or world.get("coordinates") or any(x["held"] for x in world["particles"])):
+        raise ValueError("special-relativistic stepping holds free particles alone (milestone A4): no constraint, "
+                         "coordinate or place_by")
+    if special and method is None:  # A10.9: T is not quadratic in v, so M moves with v and Verlet's split fails
+        made.method = "implicit-midpoint"
+    return made
 
 
 class _Context:

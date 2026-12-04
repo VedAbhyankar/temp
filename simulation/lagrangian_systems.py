@@ -31,7 +31,7 @@ from physics.analytical.coordinates import Coordinates, PhaseState, State
 from physics.analytical.lagrangian import LagrangianSystem
 from mathematics.linear import SingularMassError
 from physics.analytical.section import PoincareSection
-from simulation import subsystems
+from simulation import handover, subsystems
 
 READS_METRIC = ("central power",)  # A1.3: the kinds whose pull measures by the universe's metric
 UNIVERSE_KEYS = {"metric": "A1.3", "exponent": "A5.3"}  # a central pull's laws, as bent (A0.43)
@@ -51,7 +51,7 @@ class Record:
     shadow at half the substep, and what each step logged."""
 
     __slots__ = (
-        "name", "kind", "parameters", "system", "start", "method", "dt", "phase", "shadow", "quarter", "spans", "ledger",
+        "name", "kind", "parameters", "system", "start", "method", "dt", "phase", "shadow", "quarter", "spans", "ledger", "validity", "handovers",
         "history", "twin_of", "offset", "symplectic", "kept_start", "promises", "steps", "mass",
         "universe", "e_start",
     )  # fmt: skip
@@ -67,6 +67,12 @@ class Record:
     def restart(self):
         """Back to the start: the state, the shadow and the logs (A0.24)."""
         q, q_dot = self.start
+        variants = getattr(self.system, "variants", None)
+        if variants:  # A4: an adaptive world starts in the theory its start lies in (simulation/handover.py)
+            self.system = variants[self.system.start_theory]
+            if self.system.method is None and self.method in ("stormer-verlet", "implicit-midpoint"):
+                self.method = default_method(self.system)
+        self.validity, self.handovers = [], []  # A4: (t, theory, margin) each step; each handover's log
         self.phase = self.system.to_phase(State(q, q_dot, 0.0))
         self.shadow = self.quarter = self.phase
         self.spans = None  # a world of the action's rows: each run's substep states over the last step (A10.10)
@@ -87,6 +93,13 @@ class Record:
 
     def hamiltonian(self, phase):
         return self.system.hamiltonian(phase.q, phase.p, phase.t)
+
+    def retheory(self):
+        """A4: after a handover, the integrator the new theory's H admits (A10.9) and its mass matrix."""
+        self.method = self.system.method or default_method(self.system)
+        self.mass = None
+        if self.method == "stormer-verlet":
+            self.mass = integrators.separable_mass(self.system, list(self.system.to_state(self.phase).q), 0.0)
 
     def kept_now(self, phase=None):
         """Noether's quantity for each symmetry, at the state now (or `phase`), in floats."""
@@ -325,6 +338,7 @@ class Systems:
             n, h = _substeps(span, record.dt)
             cuts = [c for c in self.sections.values() if c.of == record.name]
             spans = [[record.phase]] if getattr(record.system, "probed", False) and record.twin_of is None else None
+            step_start = record.phase
             try:
                 for _ in range(n):
                     before = record.phase
@@ -350,6 +364,8 @@ class Systems:
                 record.spans = spans
                 if spans is not None and record.ledger is not None:  # A19.8: dissipation into the subsystems
                     record.ledger.add(record.system, spans)
+                if getattr(record.system, "variants", None) and record.twin_of is None:  # A4: up or down an edge
+                    handover.check(record, step_start)
             except (
                 integrators.UnsolvedStepError,
                 SingularMassError,

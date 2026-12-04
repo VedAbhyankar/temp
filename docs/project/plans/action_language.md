@@ -246,3 +246,24 @@ C4. The energy a dissipation takes, P = q_dot . dR/dq_dot by one dual, is integr
     trapezoid with Euler-Maclaurin's end correction (order four, as RK4); T = T0 + U/C; P >= 0 checked on A19.8's
     line every substep; the balance E0 - E - U closes by C1's Richardson rule. FRICTION_HEATS_FLOOR stops at 0.4 s,
     before the block's first turn, where Coulomb's force flips and a step that holds the kink loses its order.
+
+## Decisions (milestone A4, 2026-12-04, item 94)
+
+A4.1. `theory adaptive` with a block `precision SHARE` builds the world in each stepped theory of axis one (Newtonian,
+      special-relativistic: action_world.VARIANTS), starts it in the cheapest whose domain holds its start, and after
+      each Scene step reads its margin (simulation/handover.py). The share is the program's, as a relative precision,
+      since the precision of a run is not known before it runs.
+A4.2. Hand up where the margin falls to 1, along a binding edge whose parent the engine steps (a term that binds on
+      two edges, Newtonian -> post-Newtonian and -> special, goes to special; post-Newtonian is not stepped by the
+      action). Hand down where the theory below holds again with its correction falling over the step: the falling
+      condition is the hysteresis, no band enters. The crossing time is the margin's linear interpolation over the
+      step, an estimate; the handover itself acts at the step's end.
+A4.3. The state map keeps x and v (one event in both theories) and recomputes p by the new Lagrangian, so p jumps by
+      gamma: x 1.02065 at v/c = 0.2 on PROBE_PAST_POINT_THREE_C, and E by the correction the share allowed.
+A4.4. The special-relativistic kinetic term is m c^2 beta^2/(1 + sqrt(1 - beta^2)) (no cancellation at small v); its
+      Legendre transform is inverted in closed form, v = p/sqrt(m^2 + p^2/c^2), so special stepping holds free
+      particles alone in Cartesian coordinates (a constraint or a coordinate is refused); it steps by the implicit
+      midpoint rule (A10.9: M moves with v).
+A4.5. `world.py theory --map FILE` prints the stretches (subsystem, theory, from, to, margin at the end) and each
+      crossing (time, step, edge, parameter, correction, share, margins, map); a world in one theory prints its
+      subsystems' places, couplings and the energy balance.

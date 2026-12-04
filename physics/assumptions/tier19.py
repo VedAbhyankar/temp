@@ -126,6 +126,21 @@ ASSUMPTIONS = (
         lift="held",
         shown_by=("worlds/action/FRICTION_HEATS_FLOOR.scene",),
         book="none yet",
+    ),    Assumption(
+        "A19.9",
+        "A world is stepped in the cheapest theory whose domain holds its state",
+        "An adaptive world starts in the cheapest theory of axis one whose domain of validity holds its start (every "
+        "leading correction above it below the program's precision share) and is handed up the binding edge where its "
+        "margin falls to 1, down where the theory below holds again with its correction falling; the places and "
+        "velocities carry over, the momenta are recomputed by the new Lagrangian (physics/theories/grid.py STATE_MAPS).",
+        ["simulation.handover.check", "simulation.handover.start_theory"],
+        ["tests/test_language_action.py::test_the_probe_hands_over_from_newtonian_to_special_relativistic"],
+        kind="idealisation",
+        limit="Margin: the precision share over the largest leading correction, (v/c)^2/4 for Newtonian -> special.",
+        bend=NoBend("the handover follows the precision the program states"),
+        lift="held",
+        shown_by=("worlds/action/PROBE_PAST_POINT_THREE_C.scene",),
+        book="none yet",
     ),
 )
 
