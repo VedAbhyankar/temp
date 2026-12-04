@@ -1,23 +1,9 @@
-"""Sprint B18b of docs/project/plans/language_spec.md (section 12.2): the language's statements typed, S20 to S29, and the
-readings of S6 typed from tables/readings.toml.
+"""The types of the statements (S20 to S29) and of the readings (S6, tables/readings.toml).
 
-check(tree, file=..., source=..., resolution=...) reads a parsed program and its names (names.resolve, which already
-gives E305 to E310 and so is not repeated here) and reports, at their spans:
-
-- E401 at a watch's target (S20, `reaches`) and at a stop's time (S22), where the types differ;
-- E407 at a moment that is neither a time nor an event (S21), E408 at `at each` below the top of an ask (S21);
-- E409 where a compare's two sides, or a find's goal and target, differ in type (S26, S27);
-- E413 for a law the laws table does not check (S29);
-- E414 for a variant whose word is no switch (S24);
-- E415 where an evidence's prediction and record differ in dimension (S25);
-- E416 where a find's tolerance differs from the goal or is not above zero (S27);
-- E417 for a model error's basis that is none of the three (S28).
-
-A reading is typed by its table row (S7: its value is a value of the run, so only its type is known here). A case the
-specification does not decide, or a name without a value, is Undecided: it is listed in `Checked.undecided` and reports
-nothing, so the checker never guesses (the sprint's rule).
-
-Standard library and the sibling modules of simulation/language only.
+check() reports E401 (a watch's target or a stop's time of another type), E407 (a moment that is no time and no event),
+E408 (`at each` below the top of an ask), E409 (the two sides of a compare), E413 (a law the laws table does not
+check), E414 (a variant that is no switch), E415 (an evidence's prediction and record of other dimensions) and E417
+(a model error's basis). A case the specification does not decide is listed in `undecided` and reports nothing.
 """
 
 from __future__ import annotations

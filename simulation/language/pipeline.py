@@ -1,23 +1,9 @@
-"""The stages of the scene language. Each stage takes the output of the stage before it (docs/language/stages.md).
+"""The stages of the scene language (docs/language/stages.md): lex, parse, link, check, lower, then run.
 
-    stage    input                          output
-    lex      program text                   tokens, lexical errors                         lexer.Lexed
-    parse    program text                   syntax tree, syntax errors                     parser.ParsedProgram
-    link     syntax tree                    parts in place, names resolved, link errors    Linked
-    check    linked program                 errors of types, units, tiers, assumptions     tuple of errors.Error
-    lower    checked program                intermediate form (Scene calls, action IR)     form.Form
-    run      form                           run to the stop, answers                       Ran
-
-lint is apart from the chain: it reads a program with no error and gives what is legal but looks wrong (Lint each).
-
-check(text) runs lex to lower in one call and returns Checked: every error of the first four stages, sorted by span,
-and the form where there is no error. The checks run on the partial tree after a parse error, so one call reports the
-errors of every line. A failure of the compiler is E901 on the first line of the program.
-
-A fragment (an example of the specification whose `...` stands for lines) is checked with `fragment` (E604, no stop,
-is not reported) or `declare` (the names the elided lines declare).
-
-Standard library and the sibling modules of simulation/language only.
+check(text) runs lex to lower in one call and returns Checked: every error, sorted by span, and the form where there
+is no error. The checks run on the partial tree after a parse error, so one call reports the errors of every line. A
+failure of the compiler is E901 on the first line. A fragment (a specification example with `...`) is checked with
+`fragment` or `declare`. lint() reads a program with no error and reports format, default and unused findings.
 """
 
 from __future__ import annotations

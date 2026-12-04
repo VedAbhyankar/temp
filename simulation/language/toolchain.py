@@ -1,22 +1,10 @@
-"""The scene language's toolchain: compile, link and the artifact it makes (docs/language/tools/toolchain.md).
+"""The artifact of a program, FILE.world (docs/language/toolchain.md).
 
-    FILE.scene  --compile-->  FILE.form.json  --link-->  FILE.world  --run | open | render-->  answers | sandbox | film
-
-compile_text checks and lowers a program and writes its object (format 1): the form of form.py and the externals the form
-leaves unresolved, each by name with the span of the line that names it: the parts it includes (path and the hash they
-were compiled at), the dataset records it reads (key and label) and the functions of the function table it calls. A
-program with an error has no object.
-
-link resolves every external. A part is checked against the hash worlds/scene.lock pins (E706), a dataset record is
-looked up in simulation/datasets and copied in whole (E715), a function is looked up in the function table (E707). The
-result is the artifact (format 1): the form, the externals, the linked records and the stamp of the engine that linked it.
-Its bytes are a function of the object and the engine alone: keys in a fixed order, numbers as Python's repr writes
-them, no time and no machine in it.
-
-The stamp is the git commit and a hash of the engine's packages (mathematics/, physics/ and simulation/ except
-simulation/language/, which is the toolchain and not the engine). An artifact run on another engine is a stamp mismatch.
-
-Standard library, simulation/language and the simulation's own datasets only.
+build_text checks and lowers a program and links its externals: the parts it includes (checked against
+worlds/scene.lock, E706), the dataset records it reads (copied in whole from simulation/datasets, E715) and the
+functions it calls (E707). The artifact holds the form, the externals, the records and the stamp of the engine. Its
+bytes depend on the program and the engine only. The stamp is the git commit and a hash of mathematics/, physics/ and
+simulation/ (simulation/language/ excluded). An artifact run on another engine is a stamp mismatch.
 """
 
 from __future__ import annotations

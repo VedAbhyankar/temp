@@ -1,17 +1,9 @@
-"""The counts and the defaults of a program (sprint B20, docs/project/plans/language_spec.md sections 3.6, 3.8 and 12.2).
+"""The counts and the default records of a program (S28, S35, S36, S50 to S56).
 
-counts: the repeated-statement rules S50 to S56 and the label of a model error (S28), with E601 to E608 and E610 at their
-spans, and E605 (S36), a required slot with no value and no default (counts).
-defaults_of: the default records of S35 and S36, read from the construct table: each slot a row the program's tier
-admits leaves unstated, where the slot has a default and an assumption (K2: a slot whose default rests on no assumption
-records none; K1: the assumption stands on the slot). A once row the program leaves out records its settings; a row that
-repeats records each instance's unstated slots, with the instance's owner (its body or path).
-force_spans: the forces of S56 read from their lines, each start and end with its range (a start written with a range
-keeps it), the spans the overlap check of E608 reads.
-
-E601 is not reached: the parser refuses a second `scene` line with E200 (B11, tested there), so the tree holds one
-header. A program's tier is its tier line (S51), or else the highest tier of the rows it uses (approximately S30's tier
-needed: a planet's word carries no tier in the table, so `planet earth` adds nothing here).
+counts() reports the repeated-statement rules (E601 to E608, E610) and a required slot with no value and no default
+(E605). defaults_of() gives the default records: each slot of a row the program's tier admits that the program leaves
+unstated, where the slot has a default and an assumption. force_spans() reads each force's start and end, for the
+overlap check of E608. A program's tier is its tier line (S51), else the highest tier of the rows it uses.
 """
 
 from __future__ import annotations

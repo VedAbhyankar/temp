@@ -1,20 +1,9 @@
-"""The intermediate form of the scene language (language_spec.md section 6, I1 to I5): plain data with
-no Scene in it, and its JSON.
+"""The intermediate form (I1 to I5): plain data with no Scene in it, and its JSON.
 
-A checked program lowers to one Form (I1). Its calls are Scene method calls with their arguments by parameter name
-(I2), in six phases (I3, the order is the lowering's and is not made here). Every number is exact: a quantity holds its
-three binary64 numbers, each written in the JSON as Python's repr writes it, so the JSON reads back to the same bits (I4).
-The JSON has one object with keys in the order of I1; a call's keys are method, phase, word, span, args (I5, ruled
-on origin/language/next). Two forms are equal when their parsed JSON is equal.
-
-Rules of this module, stated where a reading of section 6 was needed:
-- an argument's "cause" key is written when the argument has a cause or is a default, and is left out otherwise
-  (I5's example writes no cause for the name of the body, a value the program states as the construct's word);
-- a param's range is the lower and upper ends of its quantity (I4 holds them in the value), so no second field.
-- a question (B25b, W6 to W10) is a Question: its kind, its span, its label and its operands, each an I4 value, a
-  Question, or a tuple of Questions; the JSON writes the kind and the operands under their names, in the order given.
-
-Standard library and mathematics/quantity only: this module imports no Scene and no physics.
+A program lowers to one Form: Scene calls with their arguments by parameter name (I2), in six phases (I3). A quantity
+holds its three binary64 numbers, written in the JSON as repr writes them, so the JSON reads back to the same bits (I4).
+An argument's "cause" key is written where it has a cause or a default. A question is its kind, span, label and
+operands. Two forms are equal when their parsed JSON is equal. This module imports no Scene and no physics.
 """
 
 import json

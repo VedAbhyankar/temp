@@ -1,22 +1,11 @@
-"""Sprint B24 of docs/project/plans/language_spec.md (section 12.2): the run of W5, a lowered form made on a Scene.
+"""The run of a form (W5): its calls made on a fresh Scene, then the Scene run to its stop.
 
-run(form) builds a fresh Scene, makes the form's calls in the form's order, each argument turned into its engine value
-(I4): a quantity from its three binary64 numbers, a vector from its components, a word or a switch or a count or a text
-as it stands, the word none as None (B23's ruling, section 12.5), a reference as the id its declaring call returned (a
-body's name gives the id add_body returned; a watch's label gives the Watch that watch_position returned). Then it runs
-the Scene to its stop (Scene.run, bounded by RUN_STEP_LIMIT, A0.33).
+Each argument becomes its engine value (I4): a quantity from its three binary64 numbers, a vector from its components,
+the word none as None, a reference as the id its declaring call returned. The run is bounded by RUN_STEP_LIMIT (A0.33).
 
-A call the Scene refuses is E801 (E6): the Scene's message, the assumption behind the refusal (readings.assumptions_behind,
-A0.39) and the span of the argument that filled the parameter at fault. The parameter is the one whose value the Scene's
-check holds: the object passed in is found among the locals of the frames the refusal passed through, so a check of
-dt names dt. An argument with no span, or no such frame, leaves the statement's span. Any other exception, of the
-compiler or of the engine outside its refusals, is E901 (E7) at the statement's span, with the exception's name.
-
-run returns a Run with the Scene, the names, what each call returned, whether the stop was reached, and the errors; the
-run stops at its first error and reports it. Each error is an errors.Error, so the caller formats it with errors.
-
-Standard library and the sibling modules of simulation/language, and the simulation's own modules (readings, scene)
-and mathematics/ only.
+A call the Scene refuses is E801 (E6), with the Scene's message, the assumption behind the refusal and the span of the
+argument at fault (found among the locals of the refusal's frames). Any other exception is E901 (E7). The run stops at
+its first error. run() returns a Run: the Scene, the names, what each call returned, the stop and the errors.
 """
 
 from __future__ import annotations

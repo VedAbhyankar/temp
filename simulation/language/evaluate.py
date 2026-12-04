@@ -1,36 +1,13 @@
-"""The literals of the scene language, version 1 (build sprint B15a, docs/project/plans/language_spec.md section 12.2):
-a number as written, with its unit and its uncertainty, read as a Quantity with its type (L13 to L15, K3, S19).
+"""The literals and the expressions of the scene language (L13 to L15, K3, S10 to S19).
 
-The scale of the written unit is applied once to the number's text (L13):
+A literal is a number with its unit and its uncertainty, read as a Quantity with its type. The unit's scale is applied
+once to the number's text: a power of ten shifts the decimal point; another rational multiplies in the engine's
+arithmetic; an angle unit (deg) applies mathematics.angles.degrees. `+-` and `(quoted)` widen the value outward. The
+ends form `LOW to HIGH UNIT` rounds the lower end down and the upper end up. E107 refuses a value beyond binary64.
 
-- a power of ten shifts the decimal point, and adds no rounding: 2.5 km is the decimal 2.5e3 m;
-- another rational p/q multiplies by the engine's arithmetic, numerator first and then the denominator, so that
-  10 km/h is (10 x 5) / 18 with the radius one step of binary64 (probe V15: 4.44e-16 m/s);
-- an enclosure (deg, degrees) to the first power is the unit's function applied to the literal's value,
-  mathematics.angles.degrees of 45 for `45 deg`, as a preset computes it (S19, section 12.5); a power of it other than
-  the first multiplies by the power of the factor, mathematics.angles.degrees applied to 1: 1 deg^2 is
-  (pi/180)^2 rad^2 (the fix of probe V6).
-
-`+-` and `(quoted)` give the value a range by widening it outward (Quantity.widened_by), the radius being the
-written unit's: `45 deg (quoted)` has radius 0.5 deg, 0.008726646259971648 rad (L15). The radius of `+-` takes the
-value's unit where it states none, and must have the value's type (E402).
-
-The ends form `V (L to U)` reads each number from its exact decimal scaled by the written unit's rational part:
-the value nearest V, the lower end L rounded down and the upper end U rounded up, each by one rounding (K3), so
-numbers.print_range's text reads back to the same three binary64 numbers. `V (exactly)` is the binary64 number
-nearest V with no width, and is read by exactly; the syntax tree has no field for it yet (see the report).
-
-E107 is on the scaled value: its magnitude at most the largest binary64 number and either zero or at least the least
-subnormal, both exact (L14, A0.2). Errors come back as errors.Error records, as types.py gives them; a case the
-specification does not decide raises types.Undecided, and the enclosure of a measured unit (Da) waits for the records
-of B15c.
-
-The expressions (build sprint B15b, S10 to S19): `expression` gives a syntax.Expr its type and its value in one walk, the
-value by mathematics.quantity, mathematics.vector and mathematics.angles, a call by the `by` column of the function
-table (S17), and the refusals E405 (a call's argument) and E406 (the engine's arithmetic refuses an operation). A
-call whose `by` the engine does not define is Undecided.
-
-Standard library, mathematics/ and the planets of simulation.uniform_field only.
+expression() gives a syntax.Expr its type and its value in one walk, by mathematics.quantity, mathematics.vector and
+the `by` column of the function table (S17). E405 refuses an argument, E406 an operation the arithmetic refuses. A case
+the specification does not decide is types.Undecided.
 """
 
 from __future__ import annotations

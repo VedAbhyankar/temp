@@ -1,28 +1,12 @@
-"""Sprint B18a of docs/project/plans/language_spec.md (section 12.2): the types of the slots of a construct.
+"""The types of the slots of each construct (S14 to S18).
 
-check(tree, ...) walks a parsed program. Each construct is matched to its row of the construct table (signatures.py,
-B17); each value written in a slot is typed against the slot's type (S18):
+Each construct is matched to its row of the construct table (signatures.py). Each value in a slot is typed against the
+slot's type: a count (E412), a quantity or a vector (E401), a switch (E418), a word (E413). A block's property is
+checked against the owner's slots, then the property rows (E222). A call of a function is counted and named against
+the function table (E425, E426). A value the evaluator leaves undecided refuses nothing.
 
-- a count (S14) is a whole number with no unit: a decimal, a quantity or an expression is E412;
-- a quantity (S18) has its unit's dimension and angle exponent: otherwise E401, with both types written as units;
-- a vector (S18) takes V(n, D, k) for the scene's n (the program's `axes`, one unless it says otherwise, B16), and on
-  a line, in one axis, Q(D, k); in two or three axes it also takes Q(D, k), the place along x;
-- a switch (S15) takes on or off (E418); a word slot takes one of its words (E413), found by reading the phrase's
-  words against each form with the word slots open, so the error names the words the slot lists;
-- a block's properties are checked against the owner's slots first (K2's ruling, I6), then against the property rows
-  of the table, and a property neither holds is E222.
-
-A call's arguments are counted and named against the function table (S17): a wrong count is E425 at the call, an
-argument the function does not list is E426 at the argument (evaluate.call_shape). A let or a param whose value is a
-count fills a count slot (S14), read through the names' table (names.resolve, B16); a let holding a length in a count
-slot is E412. A value the evaluator leaves undecided (a name with no value given to the checker, or a case the
-specification does not decide) is in `undecided` and refuses nothing. The phrase no form derives is E220
-(signatures.py), and a construct with no row is E221. A unit in a help is named in words (unit_words, from the units
-table's name_text): `kilograms per cubic metre`.
-
-Types are read from the strings of the table's `type` fields: `count`, `quantity U`, `vector U` (U a unit of the unit
-table, its exponents read with the product of its powers), `quantity angle`, `word: a | b`, `switch`. Any other type
-(`text`, `ref body`) is not checked here and is not undecided either: it has no row of its own yet.
+A slot's type is the text of the table's `type` field: `count`, `quantity U`, `vector U`, `quantity angle`,
+`word: a | b`, `switch`. Other types (`text`, `ref body`) are not checked here.
 """
 
 from __future__ import annotations

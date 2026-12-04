@@ -1,17 +1,9 @@
-"""Sprint B17 of docs/project/plans/language_spec.md (section 12.2): the matcher of the construct table (section 2.8, I6).
+"""The matcher of the construct table (section 2.8, I6).
 
-A form is a signature of the table's file read into a production: its word first, then literals (words, `=`, `,`),
-holes and `[ ]` for an option and `{ }` for a repetition. In the file a hole names its slot (`<start>`), and the slot's
-type stands in the row's `slots` (I6); the signatures of section 2.8 are the same forms written by slot type, which is
-the manual's notation; the file names the slot. A slot whose type begins `word:` takes one of the word sequences the type lists
-(`word: explicit_euler | velocity_verlet`); every other slot takes one phrase item. A word is one identifier (note 161):
-a word slot takes one token, and the old two-word spelling `velocity verlet` is E225, found by check.py. The matcher
-checks no type: that is B18a's.
-
-derive() matches a form's phrase items, the phrase of the generic form (G8), in the form's order, and binds each hole
-to the items it took, by its slot's name. check() reports E220 (no form of the word derives the phrase), E221 (the word
-is no construct, with the nearest construct word) and E222 (a block's property the word does not have), each from the
-construct table.
+A form is a signature of the table read into a production: its word, then literals (words, `=`, `,`), holes (`<slot>`),
+`[ ]` for an option and `{ }` for a repetition. A `word:` slot takes one of the words its type lists; any other slot
+takes one phrase item. derive() binds each hole to the items it takes. check() reports E220 (no form derives the
+phrase), E221 (no construct has the word) and E222 (a property the word does not have). The matcher checks no type.
 """
 
 from __future__ import annotations

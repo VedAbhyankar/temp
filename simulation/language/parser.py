@@ -1,26 +1,13 @@
-"""Build sprint B11 of docs/project/plans/language_spec.md (section 12.2): the statements of sections 2.2 to 2.4
-and 2.7, and the generic form of the Scene's constructs.
+"""The parser of the statements (sections 2.2 to 2.4, 2.7) and of the generic form of a construct.
 
-``parse_program(text, path)`` lexes a program (lexer.lex) and parses it into a syntax.File, with every error it finds:
-the lexical errors of the lexer and the syntax errors of this module (E200 to E204, E210, E216), with those of the
-expressions (E214, E215, E217, E218) that expressions.parse_expression reports. ``parse(text, path)`` gives the tree
-alone and raises ParseError when the program has an error.
+parse_program(text, path) gives a syntax.File and every error: the lexer's, this module's (E200 to E204, E210, E216)
+and those of expressions.parse_expression. parse(text, path) gives the tree and raises ParseError on an error. One
+token of lookahead decides each choice (section 2.10). A construct's phrase is parsed without the table; the checker
+matches it later (section 2.8).
 
-The thirteen places of section 2.10 are decided here by the first token where a production can be told apart, and by
-the one token of lookahead the place needs (watch's label by its colon, ask's label by its equals sign, a name's
-expression by the token after it, a statement by its keyword). The generic construct (section 2.4) is parsed without any
-table: its phrase is a sequence of words, connectives, commas, equals signs and expressions, and the checker matches it
-against the construct table later (section 2.8).
-
-Comments (L3, K7): a comment before a line is on the line's first token; a comment at the end of a line is on its
-NEWLINE and goes to the line's node; a comment before an indented block is on its INDENT and goes to the block's
-`comments`; a comment after a block's last line, before its DEDENT, is on the last NEWLINE and goes to the block's
-`end_comments`. A name node holds its text without quotes (S2, expressions.quoted_name).
-
-The recovery (E4, E5; build sprint B12) is panic mode: an error is reported once at its span, the line is skipped to its
-NEWLINE and a block the line opens to its DEDENT, and an unexpected indent skips its whole block. A let or param
-that a fault leaves out, and a top-level construct, still declare the name read before the fault (`ParsedProgram.
-declared`). A broken header is reported and the statements after it are read.
+Comments (L3, K7) go to the node of the line, or of the block, that they stand on. The recovery (E4, E5) is panic
+mode: an error is reported once, the rest of the line and the block it opens are skipped, and a name read before the
+fault is still declared (`ParsedProgram.declared`).
 """
 
 from __future__ import annotations
