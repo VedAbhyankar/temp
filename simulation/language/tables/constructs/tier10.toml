@@ -240,7 +240,6 @@ phase = 3
 once = false
 tier = "10"
 assumption = "A19.8"
-since = 1
 calls = []
 declares = "body"
 say = "the subsystem {name}, a lumped body in equilibrium of heat capacity {capacity}, at {temperature}: its temperature rises by the energy it takes over C"
