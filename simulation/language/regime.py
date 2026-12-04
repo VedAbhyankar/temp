@@ -86,10 +86,9 @@ def states_of(world, scene, names, most=400):
         for t, x, v, _a in samples:
             row = {"time": t, "speed": math.sqrt(sum(c * c for c in v)), "mass": mass, "extent": extent,
                    "potential": 0.0}
-            if gm is not None:
+            if gm is not None:  # the planet's own pull, never a uniform field, so h/R is not read
                 height = x[1] if len(x) > 1 else x[0]
-                row.update(potential=_float(gm) / (_float(radius) + height), height=abs(height),
-                           radius=_float(radius), source_mass=_float(gm) / _float(G))
+                row.update(potential=_float(gm) / (_float(radius) + height), source_mass=_float(gm) / _float(G))
             states.append(row)
     return states
 
@@ -161,8 +160,9 @@ def infer(world, states, precision, basis="given"):
     lines, chosen, errors_of, ruled_out = [], None, {}, []
     for node in tree.ORDER:
         steps = tree.judge(node, states)
-        failing = [s for s in steps if s.breaks or (_error(s, extent) is not None and _error(s, extent) >= precision)]
-        errors_of[node] = max((_error(s, extent) or 0.0 for s in steps if s.parent), default=0.0)
+        failing = [s for s in steps if s.parent and (s.breaks or (_error(s, extent) or 0.0) >= precision)]
+        errors_of[node] = max((math.inf if s.breaks else _error(s, extent) or 0.0 for s in steps if s.parent),
+                              default=0.0)
         if failing:
             worst = max(failing, key=lambda s: math.inf if s.breaks else _error(s, extent))
             p = worst.term.parameter
@@ -176,10 +176,14 @@ def infer(world, states, precision, basis="given"):
             if s.largest is None:
                 lines.append(f"{tree.SHORT[node]}: {s.term.parameter.symbol} not read")
                 continue
+            size = _error(s, extent)
+            within = "below" if size < precision else "ABOVE"
             lines.append(f"{tree.SHORT[node]}: {s.term.parameter.symbol} ≤ {s.largest:.2g}, so the correction is "
-                         f"{'' if s.term.exact else 'of order '}{s.correction:.2g} ({_error(s, extent):.2g} m over "
-                         f"{extent:.3g} m), below the {precision:.2g} m precision"
-                         + (f" [{tree.SHORT[s.child]} to {tree.SHORT[s.parent]}]" if s.parent else " [idealization]"))
+                         f"{'' if s.term.exact else 'of order '}{s.correction:.2g} ({size:.2g} m over "
+                         f"{extent:.3g} m), {within} the {precision:.2g} m precision"
+                         + (f" [{tree.SHORT[s.child]} to {tree.SHORT[s.parent]}]" if s.parent else
+                            " [an idealization within the node" + ("]" if size < precision else
+                                                                   ": drop it, the theory stays]")))
         break
     if chosen is None:
         chosen = tree.CORE
