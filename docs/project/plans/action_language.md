@@ -147,7 +147,7 @@ nodes the engine implements are stepped; the root is stated, not stepped.
 1. Where the tree lives: `physics/theories/` (tree.py, mapping.py), declared Tier 19, the top of the ladder, since its
    nodes name every tier up to the Core Theory; the run's readings and the inference are `simulation/language/regime.py`,
    the command `tools/world.py theory FILE`. Reason: the layers (physics reads no run; the simulation reads both).
-2. The refusal rule is the model error's (docs/guides/data.md, item 72), not a threshold: a limit is refused where its
+2. The refusal rule is the model error's (docs/guides/data.md, item 72); no threshold enters it: a limit is refused where its
    parameter reaches the radius of its expansion, where the terms stop decreasing (v/c at 1; |U|/(m c^2) at 1/2, the
    horizon of A15a.1; the rest at 1), on the line of the new A19.7. Below it the walk reports the leading correction.
    So a Newtonian particle at 0.5 c is reported with its (v/c)^2/4 = 6 % correction, and one past c is refused.
