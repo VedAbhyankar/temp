@@ -60,6 +60,14 @@ Each example is checked as a whole program: the header `language 1` and `scene "
 - [`twin`](#twin)
 - [`phase_cloud`](#phase_cloud)
 - [`section`](#section)
+- [`theory`](#theory)
+- [`particle`](#particle)
+- [`anchor`](#anchor)
+- [`coordinate`](#coordinate)
+- [`constraint`](#constraint)
+- [`potential`](#potential)
+- [`lagrangian`](#lagrangian)
+- [`dissipation`](#dissipation)
 - [`electrostatics`](#electrostatics)
 - [`charge_magnetism`](#charge_magnetism)
 - [`share_charge`](#share_charge)
@@ -3143,6 +3151,332 @@ The checker holds no error in it. The explainer reads it as:
 - The coordinate is number 0.
 - The surface is at 0.0, exact.
 - The crossings are upward on.
+- The run stops at 1 s.
+
+
+## `theory`
+
+Syntax:
+
+```
+theory <theory>
+```
+
+Phase 2, at most once. The row needs tier 10, and the assumption A10.1 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| theory | word: newtonian | none | yes | none | none | A10.1 | 10 |
+
+Words, each with the tier that needs it:
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| theory | newtonian | 10 | A10.1 |
+
+The explainer says: "the world is {theory}: Galilean relativity, absolute time, action at a distance (A5)".
+
+Example, the construct's own example:
+
+```scene
+theory newtonian
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- Theory is stated, with no sentence in its row.
+- The run stops at 1 s.
+
+
+## `particle`
+
+Syntax:
+
+```
+particle <name>
+```
+
+Phase 3, any number of times. The row needs tier 10, and the assumption A10.1 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A10.1 | 10 |
+| mass | quantity kg | M | yes | none | none | A10.1 | 10 |
+| place | vector m | L | no | none | none | A10.1 | 10 |
+| velocity | vector m/s | L T^-1 | no | none | none | A10.1 | 10 |
+| place_by | expression | none | no | none | none | A10.1 | 10 |
+
+The explainer says: "the particle {name} of mass {mass}: a place in the scene's axes, 1/2 m |v|^2 in the action".
+
+Example, the construct's own example:
+
+```scene
+particle Bob
+  mass 1 kg
+  place (0.6 m, -0.8 m)
+  velocity (0 m/s, 0 m/s)
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- Particle is stated, with no sentence in its row.
+- 's mass is 1 kg.
+- Starts at (0.6 m, -0.8 m).
+- Starts moving at (0 m/s, 0 m/s).
+- The run stops at 1 s.
+
+
+## `anchor`
+
+Syntax:
+
+```
+anchor <name>
+```
+
+Phase 3, any number of times. The row needs tier 10, and the assumption A10.1 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A10.1 | 10 |
+| place | vector m | L | yes | none | none | A10.1 | 10 |
+
+The explainer says: "the anchor {name} is fixed at {place}".
+
+Example, the construct's own example:
+
+```scene
+anchor Pivot
+  place (0 m, 0 m)
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- Anchor is stated, with no sentence in its row.
+- Place is stated, with no sentence in its row.
+- The run stops at 1 s.
+
+
+## `coordinate`
+
+Syntax:
+
+```
+coordinate <name>
+```
+
+Phase 3, any number of times. The row needs tier 10, and the assumption A10.17 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A10.17 | 10 |
+| start | quantity angle | angle | yes | none | none | A10.17 | 10 |
+| rate | quantity rad/s | T^-1 angle | yes | none | none | A10.17 | 10 |
+
+The explainer says: "the generalized coordinate {name}, an angle".
+
+Example, the construct's own example:
+
+```scene
+coordinate theta
+  start 0.6 rad
+  rate 0 rad/s
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- Coordinate is stated, with no sentence in its row.
+- Starts at 0.6 rad.
+- 's rate starts at 0 rad/s.
+- The run stops at 1 s.
+
+
+## `constraint`
+
+Syntax:
+
+```
+constraint <name> <left> = <right>
+```
+
+Phase 3, any number of times. The row needs tier 10, and the assumption A10.1 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A10.1 | 10 |
+| left | expression | none | yes | none | none | A10.1 | 10 |
+| right | expression | none | yes | none | none | A10.1 | 10 |
+
+The explainer says: "the constraint {name} holds {left} = {right}, eliminated by a generalized coordinate".
+
+Example, the construct's own example:
+
+```scene
+particle Bob
+  mass 1 kg
+  place (0.6 m, -0.8 m)
+  velocity (0 m/s, 0 m/s)
+anchor Pivot
+  place (0 m, 0 m)
+constraint rod distance(Bob, Pivot) = 1 m
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- Particle is stated, with no sentence in its row.
+- 's mass is 1 kg.
+- Starts at (0.6 m, -0.8 m).
+- Starts moving at (0 m/s, 0 m/s).
+- Anchor is stated, with no sentence in its row.
+- Place is stated, with no sentence in its row.
+- Constraint is stated, with no sentence in its row.
+- The run stops at 1 s.
+
+
+## `potential`
+
+Syntax:
+
+```
+potential <name> <energy>
+```
+
+Phase 3, any number of times. The row needs tier 10, and the assumption A10.15 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A10.15 | 10 |
+| energy | expression | none | yes | none | none | A10.15 | 10 |
+
+The explainer says: "the potential {name} is U = {energy}, of the places and t alone".
+
+Example, the construct's own example:
+
+```scene
+particle Bob
+  mass 1 kg
+  place (0.6 m, -0.8 m)
+  velocity (0 m/s, 0 m/s)
+anchor Pivot
+  place (0 m, 0 m)
+potential spring 1/2 * 40 N/m * (distance(Bob, Pivot) - 1 m)^2
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- Particle is stated, with no sentence in its row.
+- 's mass is 1 kg.
+- Starts at (0.6 m, -0.8 m).
+- Starts moving at (0 m/s, 0 m/s).
+- Anchor is stated, with no sentence in its row.
+- Place is stated, with no sentence in its row.
+- Potential is stated, with no sentence in its row.
+- The run stops at 1 s.
+
+
+## `lagrangian`
+
+Syntax:
+
+```
+lagrangian <name> <term>
+```
+
+Phase 3, any number of times. The row needs tier 10, and the assumption A10.1 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A10.1 | 10 |
+| term | expression | none | yes | none | none | A10.1 | 10 |
+
+The explainer says: "the term {name} adds {term} to L, of the places, the velocities and t".
+
+Example, the construct's own example:
+
+```scene
+particle Bob
+  mass 1 kg
+  place (0.6 m, -0.8 m)
+  velocity (0 m/s, 0 m/s)
+anchor Pivot
+  place (0 m, 0 m)
+lagrangian magnetic 0.5 kg/s * (Bob.x * Bob.v.y - Bob.y * Bob.v.x)
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- Particle is stated, with no sentence in its row.
+- 's mass is 1 kg.
+- Starts at (0.6 m, -0.8 m).
+- Starts moving at (0 m/s, 0 m/s).
+- Anchor is stated, with no sentence in its row.
+- Place is stated, with no sentence in its row.
+- Lagrangian is stated, with no sentence in its row.
+- The run stops at 1 s.
+
+
+## `dissipation`
+
+Syntax:
+
+```
+dissipation <name> <rate>
+```
+
+Phase 3, any number of times. The row needs tier 10, and the assumption A10.1 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A10.1 | 10 |
+| rate | expression | none | yes | none | none | A10.1 | 10 |
+
+The explainer says: "the Rayleigh function {name} is R = {rate}: non-variational, the Lagrange-d'Alembert principle, E falls at 2R".
+
+Example, the construct's own example:
+
+```scene
+particle Bob
+  mass 1 kg
+  place (0.6 m, -0.8 m)
+  velocity (0 m/s, 0 m/s)
+anchor Pivot
+  place (0 m, 0 m)
+dissipation drag 1/2 * 0.3 kg/s * dot(Bob.v, Bob.v)
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- Particle is stated, with no sentence in its row.
+- 's mass is 1 kg.
+- Starts at (0.6 m, -0.8 m).
+- Starts moving at (0 m/s, 0 m/s).
+- Anchor is stated, with no sentence in its row.
+- Place is stated, with no sentence in its row.
+- Dissipation is stated, with no sentence in its row.
 - The run stops at 1 s.
 
 

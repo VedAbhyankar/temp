@@ -88,6 +88,14 @@ Each code is one refusal of the checker. The codes are grouped by phase, in the 
 | [E430](E430.md) | the film's N is not above zero | [S62](../../../project/plans/language_spec.md) |
 | [E431](E431.md) | the C at T lies outside the film, which lasts L s | [S63](../../../project/plans/language_spec.md) |
 | [E427](E427.md) | the ends of R are written backwards: LOW is above HIGH | [K3](../../../project/plans/language_spec.md) |
+| [E440](E440.md) | NAME is no particle, anchor, coordinate or function of an action's expression | action A1 |
+| [E441](E441.md) | the term NAME has the dimension D, not an energy (a potential, a lagrangian) or a power (a dissipation) | action A1 |
+| [E442](E442.md) | a potential, a constraint or a place is a function of the places and t alone, not of a velocity | action A1, A10.15 |
+| [E443](E443.md) | the particle NAME needs a place or a place_by, one of them | action A1 |
+| [E444](E444.md) | the particle does not start on its constraint | action A1 |
+| [E445](E445.md) | no rule eliminates this constraint yet | action A1 |
+| [E446](E446.md) | a negative mass: the kinetic term is not positive definite and the energy has no floor (ill-posed) | action A1, A2.2 |
+| [E447](E447.md) | an action's expression holds what it cannot: a sample, a record, a member other than v and the axes | action A1 |
 
 ## Tiers
 

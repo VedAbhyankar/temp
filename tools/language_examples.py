@@ -35,7 +35,8 @@ SPRINT_CASES = frozenset(
     for stem in (
         "E701_no_part", "E703_parts_cycle", "E704_no_such_param", "E705_no_entry", "E732_member_outside",
         "E733_product_bound", "E735_swept_twice", "E736_swept_find", "E427_ends_backwards",
-        "E225_two_word_integrator",
+        "E225_two_word_integrator", "E440_no_such_name", "E441_not_an_energy", "E442_velocity_in_a_potential",
+        "E443_no_place", "E444_off_the_rod", "E445_no_rule", "E446_negative_mass", "E447_a_sample",
     )
     for ext in ("scene", "out")
 )

@@ -1,0 +1,2 @@
+E440_no_such_name.scene:12:41-44: error E440: Pivt is no particle, anchor or coordinate of this world.
+  help: name a particle, an anchor, a coordinate or the time t.
