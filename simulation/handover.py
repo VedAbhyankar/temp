@@ -177,3 +177,30 @@ def check(record, before):
         entry["kinetic"] = sum(_float(x) ** 2 for x in record.phase.p[k * axes:(k + 1) * axes]) / (2.0 * mass)
     record.handovers.extend(entries)
     return entries
+
+
+def band(scene):
+    """A4: the validity band of a scene's adaptive world, as plain data for the sandbox, or None where no system of
+    the scene hands over: {"until": the run's end (its stop time, else now), "rows": [(subsystem, [(from, to,
+    theory, margin at the stretch's end, its parameter)])], "crossings": [each handover's log entry]}."""
+    component = scene.lagrangian_component() if scene is not None else None
+    record = component.records.get("world") if component is not None else None
+    if record is None or not getattr(record.system, "variants", None):
+        return None
+    now = _float(record.phase.t)
+    stop = getattr(scene, "stop", None)
+    until = max(now, _float(stop) if stop is not None and hasattr(stop, "value") else now)
+    by = {}
+    for name in _names(record.system):
+        by[name] = []
+    for t, name, theory, m, symbol in record.validity:
+        stretches = by.setdefault(name, [])
+        if stretches and stretches[-1][2] == theory:
+            stretches[-1] = (stretches[-1][0], t, theory, m, symbol)
+        else:
+            stretches.append((stretches[-1][1] if stretches else 0.0, t, theory, m, symbol))
+    start = record.system.start_theory or ()
+    for k, (name, stretches) in enumerate(by.items()):
+        if not stretches:  # before the first step: the start's theory, a point
+            stretches.append((0.0, 0.0, start[k] if k < len(start) else tree.NEWTONIAN, math.inf, None))
+    return {"until": until or 1.0, "rows": list(by.items()), "crossings": list(record.handovers)}

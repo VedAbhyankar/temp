@@ -331,3 +331,12 @@ A4.7. Each particle of an adaptive world is a subsystem of its own on axis one a
       PROBES_ON_A_SPRING (1000 kg each, 1 N/m, the lead pushed by 1e11 N): the lead hands up at 0.5996 s, the trailer
       stays Newtonian to 3 s (margin 2.3e4); third law 0; sum p - F t = 0.0059 kg m/s of 3e11; H drifts 2.5e-10 and
       5.5e-9 of p^2/2m in the two stretches and jumps 0.0098 of p^2/2m at the crossing.
+A4.8. A handover rebases the kept quantities' start at the crossing: each theory keeps its own H, so the Noether
+      table judges each stretch from its crossing on, and H's jump there, the edge's model error, is logged with the
+      handover and shown in the map. Before, the jump (1.77e16 J on PROBES_ON_A_SPRING, 0.0098 of p^2/2m) flagged the
+      energy as broken in the sandbox.
+A4.9. The sandbox's band (viz/theory_band.py) sits under the run bar, one 12 px row a subsystem, Newtonian pale blue,
+      special relativity orange, the run's end (its stop time) at the right, each crossing a red tick; hovering a tick
+      shows the edge, the parameter's value, the correction against the share and the margin across the step;
+      hovering a stretch shows its theory and its margin at its end. It reads simulation.handover.band(scene) and
+      hides where no system hands over.

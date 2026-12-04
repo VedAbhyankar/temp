@@ -100,6 +100,9 @@ class Record:
         self.mass = None
         if self.method == "stormer-verlet":
             self.mass = integrators.separable_mass(self.system, list(self.system.to_state(self.phase).q), 0.0)
+        # A4.8: each theory keeps its own H; the kept quantities are judged from the crossing on, and H's jump there,
+        # the edge's model error, is logged with the handover (simulation/handover.py) and shown in the map
+        self.kept_start = self.kept_now()
 
     def kept_now(self, phase=None):
         """Noether's quantity for each symmetry, at the state now (or `phase`), in floats."""
