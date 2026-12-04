@@ -1,11 +1,13 @@
 language 1
 scene "Car accelerating from rest"
   description "The spec's second scenario: 2 m/s^2 for 10 s gives 20 m/s and 100 m."
-  follow "Car"
+  follow Car
   view horizontal
   no_evidence "an idealized car at a constant 2 m/s^2: the numbers are the scenario's own, and no measured run of a car is modelled"
-axes 1
+
 tier 0
+
+axes 1
 step 0.001 s
 
 body Car
@@ -14,4 +16,3 @@ body Car
   a 2.0 m/s^2
 
 stop at 10.0 s
-

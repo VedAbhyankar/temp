@@ -1,14 +1,17 @@
 language 1
 scene "A projectile, vector and components"
   description "Thrown at (15, 20) m/s: velocity and acceleration as arrows, the displacement from the throw, and x(t) and y(t) beside the path; up 20.37 m at 2.037 s, down 61.10 m away at 4.073 s."
-  follow "Ball"
+  follow Ball
   view plane
   show displacement, velocity, acceleration, components, time_graphs
   strobe 0.5 s
   no_evidence "an idealized projectile with the scenario's own numbers: no drag, and no measured flight is modelled"
-axes 2
+
 tier 1
+
+axes 2
 step 0.001 s
+
 model error "the uniform field over the flight" uniform_field_model_error(20.37 m, earth) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
 model error "the field's turning over the flight" turning_model_error(61.11 m, earth) by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
 
@@ -19,5 +22,5 @@ body Ball
 
 watch w1: Ball.v.y reaches 0.0 m/s
 watch w2: Ball.y reaches 0.0 m
-stop when w2
 
+stop when w2

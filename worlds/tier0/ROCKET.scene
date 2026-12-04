@@ -1,12 +1,16 @@
 language 1
 scene "Rocket: burn, then coast"
   description "The engine gives 29.82 m/s^2 for 10 s against the pull of -9.82 m/s^2, a climb at 20 m/s^2; then the pull alone: up to 3036.6 m at 30.366 s, down at 55.235 s."
-  follow "Rocket"
+  follow Rocket
   view vertical
   no_evidence "an idealized burn of 20 m/s^2 for 10 s: the numbers are the scenario's own, and no measured flight is modelled"
-axes 1
+
 tier 0
+
+axes 1
 step 0.01 s
+
+model error "the uniform field over the fall" uniform_field_model_error(3036.7 m, earth) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
 
 body Rocket
   x 0.0 m
@@ -14,8 +18,8 @@ body Rocket
   a -surface_pull(earth)
 
 accelerate Rocket by 20.0 m/s^2 + surface_pull(earth) from 0.0 s to 10.0 s
-watch w1: Rocket.v.x reaches 0.0 m/s
-model error "the uniform field over the fall" uniform_field_model_error(3036.7 m, earth) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
-watch w2: Rocket.x reaches 0.0 m
-stop when w2
 
+watch w1: Rocket.v.x reaches 0.0 m/s
+watch w2: Rocket.x reaches 0.0 m
+
+stop when w2

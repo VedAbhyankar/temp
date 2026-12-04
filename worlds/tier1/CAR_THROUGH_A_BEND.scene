@@ -1,13 +1,16 @@
 language 1
 scene "A car speeding up through a bend"
   description "A 120 m bend entered at 12 m/s, speeding up at 1.5 m/s²: the normal part grows from 1.2 to 5.42 m/s² by 9 s."
-  follow "Car"
+  follow Car
   view plane
   show velocity, acceleration
   no_evidence "an idealized motion on a given curve with the scenario's own numbers: no measured motion is modelled"
-axes 2
+
 tier 1
+
+axes 2
 step 0.01 s
+
 path Car
   kind circle
   centre (0.0 m, 120.0 m)
@@ -18,4 +21,3 @@ path Car
   pole (0.0 m, 120.0 m)
 
 stop at 9.0 s
-

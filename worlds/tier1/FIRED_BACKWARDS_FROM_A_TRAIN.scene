@@ -5,20 +5,20 @@ scene "Fired backwards from a train"
   view plane
   strobe 0.2 s
   no_evidence "a thought experiment on a train at constant velocity: the frames are argued, and no measured train is modelled"
-axes 2
+
 tier 1
+
+axes 2
 step 0.001 s
 
 body "Cannon on the train"
   x (0.0 m, 0.0 m)
   v (25.0 m/s, 0.0 m/s)
   a (0.0 m/s^2, 0.0 m/s^2)
-
 body "Ball fired backwards"
   x (0.0 m, 0.0 m)
   v (0.0 m/s, 9.82 m/s)
   a (0.0 m/s^2, -9.82 m/s^2)
-
 body "Ball fired forwards"
   x (0.0 m, 0.0 m)
   v (50.0 m/s, 9.82 m/s)
@@ -26,5 +26,5 @@ body "Ball fired forwards"
 
 watch w1: "Ball fired backwards".y reaches 0.0 m
 watch w2: "Ball fired forwards".y reaches 0.0 m
-stop when w2
 
+stop when w2

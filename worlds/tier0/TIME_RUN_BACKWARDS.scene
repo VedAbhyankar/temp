@@ -1,12 +1,15 @@
 language 1
 scene "Time run backwards"
   description "The forward Euler run of a throw ends at 20.369380 m and 0.359560 m/s; run backward with a step of -1 ms it returns to the throw's 20 m/s at 0.0196 m above the origin: the equations do not point the arrow of time, and the Euler step does not run back to where it began."
-  follow "Ball"
+  follow Ball
   view vertical
   no_evidence "an alternate universe: a switch of the scene bends the law, and no measured motion of our universe is modelled"
-axes 1
+
 tier 0
+
 bend A0.17 backward
+
+axes 1
 step -0.001 s
 
 body Ball
@@ -15,4 +18,3 @@ body Ball
   a -surface_pull(earth)
 
 stop at -2.0 s
-
