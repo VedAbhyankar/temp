@@ -273,3 +273,93 @@ def map_for_program(path):
         world = principles.world_of(text, path)
     result = language_run.run(form)
     return validity_map(result.scene, world), checked
+
+
+def _with_theory(form, theory):
+    """The form with its action world's theory replaced (a world of the action's rows), or None where it has none."""
+    import json
+    from dataclasses import replace
+    from simulation.language import form as F
+    calls = list(form.calls)
+    for k, call in enumerate(calls):
+        if call.method != "add_action_system":
+            continue
+        build = call.args["system"].value
+        world = json.loads(build.args["text"].text)
+        world["theory"] = theory
+        text = F.Text(json.dumps(world))
+        system = F.Argument(F.Build(build.builder, dict(build.args, text=text)))
+        calls[k] = replace(call, args=dict(call.args, system=system))
+        return replace(form, calls=tuple(calls))
+    return None
+
+
+def _track(scene):
+    """[(t, [place per particle])] of the action world's run, floats."""
+    record = scene.lagrangian_component().records["world"]
+    system, out = record.system, []
+    for t, phase, _h in record.history:
+        s = system.to_state(phase)
+        q = [_float(x) for x in s.q]
+        out.append((t, [[_float(c) for c in (x.components if hasattr(x, "components") else (x,))]
+                        for x in system.places_of(q, _float(s.t), system.p(False))]))
+    return out
+
+
+def _apart(a, b):
+    """The largest distance between the same particle's places in two runs, over their common samples (m)."""
+    worst = 0.0
+    for (_t, xs), (_u, ys) in zip(a, b):
+        for x, y in zip(xs, ys):
+            worst = max(worst, math.sqrt(sum((p - q) ** 2 for p, q in zip(x, y))))
+    return worst
+
+
+def verify_for_program(path, precision=None):
+    """(text, checked): run the program in every candidate theory the engine steps it in (an action world: Newtonian
+    and special-relativistic; a Scene body: Newtonian alone), measure each neighbour pair's largest distance apart, and
+    pick the lowest theory whose measured difference from the next is within the precision; the estimated model error
+    (infer's, the leading corrections times the extent) beside the measured one."""
+    from simulation.language import action, pipeline, principles, run as language_run
+    path = Path(path)
+    text = path.read_text(encoding="utf-8")
+    checked = pipeline.check(text, file=str(path))
+    if checked.errors or checked.form is None:
+        return None, checked
+    form, world = action.through(checked.form)
+    if isinstance(world, str):
+        world = principles.world_of(text, path)
+    base = language_run.run(form)
+    states = states_of(world, base.scene, base.names)
+    if precision is None:
+        precision, basis = precision_of(base.scene, base.names, states)
+    else:
+        basis = "given"
+    extent = max((s.get("extent") or 0.0 for s in states), default=0.0)
+    candidates = [tree.NEWTONIAN, tree.SPECIAL]
+    runs = {}
+    for theory in candidates:
+        varied = _with_theory(form, theory)
+        if varied is not None:
+            runs[theory] = _track(language_run.run(varied).scene)
+    rows = [["theory", "stepped", "measured m", "estimated m", "vs"]]
+    chosen = None
+    for k, theory in enumerate(candidates):
+        upper = candidates[k + 1] if k + 1 < len(candidates) else None
+        steps = tree.judge(theory, states)
+        estimate = max((_error(s, extent) or 0.0 for s in steps if s.parent and s.term.parameter.key == "v/c"),
+                       default=0.0)
+        measured = (_apart(runs[theory], runs[upper]) if theory in runs and upper in runs else None)
+        rows.append([tree.SHORT[theory], "yes" if theory in runs or (theory == tree.NEWTONIAN) else "no",
+                     "-" if measured is None else f"{measured:.3g}", f"{estimate:.3g}" if upper else "-",
+                     tree.SHORT[upper] if upper else "-"])
+        if chosen is None and (theory in runs or theory == tree.NEWTONIAN):
+            if measured is not None and measured <= precision:
+                chosen = theory
+            elif measured is None and (upper not in runs):
+                chosen = theory  # no stepped neighbour above: the lowest stepped theory, by its estimate alone
+    lines = [table(rows), "observable  each particle's place over the run (momenta and energies differ apart from it)",
+             f"precision  {precision:.3g} m  {basis}",
+             f"chosen     {tree.SHORT[chosen] if chosen else 'none stepped'}"
+             + ("  (by measurement)" if chosen in runs and len(runs) > 1 else "  (by estimate: no stepped neighbour)")]
+    return "\n".join(lines), checked

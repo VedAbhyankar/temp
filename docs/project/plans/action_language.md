@@ -267,3 +267,9 @@ A4.4. The special-relativistic kinetic term is m c^2 beta^2/(1 + sqrt(1 - beta^2
 A4.5. `world.py theory --map FILE` prints the stretches (subsystem, theory, from, to, margin at the end) and each
       crossing (time, step, edge, parameter, correction, share, margins, map); a world in one theory prints its
       subsystems' places, couplings and the energy balance.
+C5. `world.py theory --verify` runs an action world in each theory the engine steps it in (Newtonian, special) by
+    replacing its JSON's theory, measures each neighbour pair's largest distance apart over the run, and picks the
+    lowest theory whose measured difference is within the precision; a Scene body (Tiers 0 and 1) is stepped in
+    Newtonian alone, so it is chosen by its estimate. The observable is the particles' places, so FAST_PARTICLE,
+    coasting at c/2, measures 0 m against an estimate of 9.37 m: the estimate bounds the kinetic energy's correction,
+    which a coasting place never feels.
