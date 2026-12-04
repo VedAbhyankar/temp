@@ -194,7 +194,7 @@ assumption = "A10.1"
 since = 1
 calls = []
 say = "the constraint {name} holds {left} = {right}, eliminated by a generalized coordinate"
-example = "constraint rod distance(Bob, Pivot) = 1 m"
+example = "particle Bob\n  mass 1 kg\n  place (0.6 m, -0.8 m)\n  velocity (0 m/s, 0 m/s)\nanchor Pivot\n  place (0 m, 0 m)\nconstraint rod distance(Bob, Pivot) = 1 m"
 
 [[construct]]
 word = "potential"
@@ -208,7 +208,7 @@ assumption = "A10.15"
 since = 1
 calls = []
 say = "the potential {name} is U = {energy}, of the places and t alone"
-example = "potential spring 1/2 * 40 N/m * (distance(Bob, Pivot) - 1 m)^2"
+example = "particle Bob\n  mass 1 kg\n  place (0.6 m, -0.8 m)\n  velocity (0 m/s, 0 m/s)\nanchor Pivot\n  place (0 m, 0 m)\npotential spring 1/2 * 40 N/m * (distance(Bob, Pivot) - 1 m)^2"
 
 [[construct]]
 word = "lagrangian"
@@ -222,7 +222,7 @@ assumption = "A10.1"
 since = 1
 calls = []
 say = "the term {name} adds {term} to L, of the places, the velocities and t"
-example = "lagrangian magnetic 0.5 kg/s * (Bob.x * Bob.v.y - Bob.y * Bob.v.x)"
+example = "particle Bob\n  mass 1 kg\n  place (0.6 m, -0.8 m)\n  velocity (0 m/s, 0 m/s)\nanchor Pivot\n  place (0 m, 0 m)\nlagrangian magnetic 0.5 kg/s * (Bob.x * Bob.v.y - Bob.y * Bob.v.x)"
 
 [[construct]]
 word = "dissipation"
@@ -236,4 +236,4 @@ assumption = "A10.1"
 since = 1
 calls = []
 say = "the Rayleigh function {name} is R = {rate}: non-variational, the Lagrange-d'Alembert principle, E falls at 2R"
-example = "dissipation drag 1/2 * 0.3 kg/s * dot(Bob.v, Bob.v)"
+example = "particle Bob\n  mass 1 kg\n  place (0.6 m, -0.8 m)\n  velocity (0 m/s, 0 m/s)\nanchor Pivot\n  place (0 m, 0 m)\ndissipation drag 1/2 * 0.3 kg/s * dot(Bob.v, Bob.v)"

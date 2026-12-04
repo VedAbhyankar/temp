@@ -26,6 +26,9 @@ needs it, and the reference lists every construct, function, unit, tool and erro
    the verdict.
 8. [Films](08_films.md): `film`, `shot`, `caption` and `still`, the layouts, `world.py render`, and the refusals of
    E413, E428, E429, E430, E431 and E611.
+9. [The action](09_the_action.md): a world as mechanics writes it: `theory`, `particle`, `anchor`, `coordinate`,
+   `constraint`, `potential`, `lagrangian` and `dissipation`; the principles report (`world.py principles`); a pendulum
+   made by a rod, a bead on a turning hoop (the Jacobi integral kept while E moves), a damped oscillator; E440 to E447.
 
 ## How to run a program
 

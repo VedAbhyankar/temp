@@ -1,0 +1,2 @@
+E445_no_rule.scene:12:12-37: error E445: no rule eliminates the constraint line yet.
+  help: A1 eliminates distance(P, A) = l, a particle P and an anchor A in a plane, by an angle; or write the particle's place_by of a coordinate.

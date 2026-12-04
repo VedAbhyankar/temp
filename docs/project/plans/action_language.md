@@ -89,3 +89,34 @@ every symmetry exactly. It is the default for action worlds; a constant accelera
 
 Out of this milestone: the other tiers (they follow tier by tier), fields and continua, relativity and quantum
 evaluations of one action (classical stationary path now; the sum over paths later), mixing frameworks.
+
+## Decisions (milestone A1, 2026-12-04, item 94)
+
+Each choice the plan left open, taken by the lane with its reason; the owner may overrule any of them.
+
+1. Tiers 0 and 1 keep the engine's exact steppers. A term the Scene already steps exactly (a uniform field in closed
+   form, the planet's field by its own law) lowers from the ActionWorld to the Scene's call with the term's data, and the
+   Euler-Lagrange accelerations of LagrangianSystem are checked against the Scene's at the start (they agree within
+   their ranges in all 94). Reason: parity is bit for bit, and a second integrator would differ in the last bit; the
+   closed form is the exact solution of the Euler-Lagrange equations of L = 1/2 |v|^2 + a . x.
+2. A world written with the action's rows lowers to one Scene call, `add_action_system`, whose system the run builds
+   from the ActionWorld's JSON (`simulation/action_world.py`, a W1 `build`), and the Scene steps it as a Tier 10 system.
+   Reason: the form stays plain data, and Tier 10's integrators, readings and phase view serve it at once.
+3. The surface: `constraint NAME LEFT = RIGHT`, `potential NAME EXPR`, `lagrangian NAME EXPR`, `dissipation NAME EXPR`,
+   with `distance(P, Q)` and `dot(a, b)` in place of `|P - Q|` and `|v|^2`; an anchor's place in its block. Reason: the
+   grammar has no `|...|` and no `:` in a phrase, and `at` begins a sample.
+4. Elimination: A1 eliminates `distance(P, A) = l` (a particle and an anchor in a plane) by the angle from straight
+   down; any other constraint is E445, and the program names a `coordinate` and writes the particle's `place_by`
+   instead (the turning hoop). Lagrange multipliers wait for a world that needs them.
+5. Rows live in tier10.toml (the Lagrangian is Tier 10, D28); the codes are E440 to E447, phase types (E2's family rule
+   puts E2xx in syntax).
+6. A Rayleigh function makes the system step by RK4, and an indefinite M (a negative mass, A2.2 bent) is solved by
+   elimination and stepped by RK4: a variational step drops the force or needs a positive M (A10.9).
+7. A negative mass is refused (E446) unless the program bends A2.2; the bent world runs and the report calls it
+   ill-posed. Reason: the registry's A2.2 is the switch for negative mass already.
+8. The principles report judges each symmetry at states of the run and at a generic probe beside the start (and, for
+   a scheduled field, while it acts), so a symmetry the start holds by its place alone is not taken for L's own; the
+   sandbox's Guide shows the report judged at the start, `tools/world.py principles` checks it over the run. A world's
+   promises in the Systems panel are judged at the same probe.
+9. Tiers 0 and 1 readings are compared as quantities with their ranges (E at the start against E at the stop); a
+   body's state after an impact at its watch is not compared.

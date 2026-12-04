@@ -1,0 +1,15 @@
+language 1
+scene "A rod too long"
+axes 2
+tier 10
+planet earth
+theory newtonian
+
+particle Bob
+  mass 1 kg
+  place (0.6 m, -0.8 m)
+  velocity (0 m/s, 0 m/s)
+anchor Pivot
+  place (0 m, 0 m)
+constraint rod distance(Bob, Pivot) = 1.2 m
+stop at 1 s

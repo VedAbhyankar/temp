@@ -33,5 +33,5 @@ through the action IR (`simulation/language/action.py`). The pipeline runs each 
 
 ## What does not fit yet
 
-Nothing of Tiers 0 and 1. The later tiers lower as before (`action.through` says so: "A1 lowers Tiers 0 and 1"),
+Nothing of Tiers 0 and 1. The later tiers lower as before (`action.through` gives the reason: "A1 lowers Tiers 0 and 1"),
 and follow tier by tier.

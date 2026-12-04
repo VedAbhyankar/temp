@@ -1,0 +1,13 @@
+language 1
+scene "Example"
+axes 2
+tier 10
+theory newtonian
+particle Bob
+  mass 1 kg
+  place (0.6 m, -0.8 m)
+  velocity (0 m/s, 0 m/s)
+anchor Pivot
+  place (0 m, 0 m)
+potential spring 20 N/m * distance(Bob at 1 s, Pivot)^2
+stop at 1 s
