@@ -127,6 +127,13 @@ class PrescribedMixin:
         """The path's r, v and a at the scene's time, or at `t` (A1.25)."""
         return self._prescribed_paths()[name].state(self.time if t is None else t)
 
+    def path_marks(self, name, interval, limit=2000):
+        """The path's places at 0, `interval`, 2 `interval`, ... up to the scene's time now (plain numbers per
+        axis, in metres), for the strobe: a rider on a prescribed path leaves no trace of steps (A1.25)."""
+        now = self.time.value
+        count = min(int(now / interval + 1e-9) + 1, limit)
+        return [[c.value for c in self.path_state(name, Quantity(k * interval, SECOND)).r] for k in range(count)]
+
     def path_horizon(self):
         """The time a path's trace runs to: the scene's stopping time, or the time now."""
         stop = getattr(self, "_stop", None)

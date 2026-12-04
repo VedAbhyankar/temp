@@ -186,6 +186,17 @@ class PathOverlay:
         painter.setPen(QPen(colour, theme.TRAIL_WIDTH - 0.5, Qt.PenStyle.SolidLine,
                             Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))  # fmt: skip
         painter.drawPolyline(trace)
+        marks = getattr(view, "_strobe", {}).get(row["name"], [])  # the strobe's flashes along the path, as a body's
+        if marks:
+            rim = QColor(colour)
+            rim.setAlpha(190)
+            painter.setPen(QPen(rim, 1.2))
+            painter.setBrush(QBrush(theme.colour(theme.PAPER, 235)))
+            for mark in marks:
+                point = view._point(projection, mark)
+                if view._on_screen(point):
+                    painter.drawEllipse(point, 3.2, 3.2)
+            painter.setBrush(Qt.BrushStyle.NoBrush)
         at = view._point(projection, values(row["r"]))
         if getattr(view, "show_position", False) and count <= CROWD:  # r from the origin, as a body's is; a crowd
             # of riders (the sides of a square) keeps its names and leaves r to the bodies
