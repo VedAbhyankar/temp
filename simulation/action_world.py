@@ -125,6 +125,8 @@ class ActionSystem(LagrangianSystem):
         self.parts = tuple(parts)  # (the subsystem it heats or None, its Rayleigh function) for each dissipation
         self.probed = True  # its symmetries are judged at a generic state beside the start too (A10.6)
         self.theory, self.variants, self.start_theory, self.share = "newtonian", None, None, None
+        self.kinds = ()  # A4: each particle's theory (a mixed world steps each particle in its own)
+        self.term_forces = None  # A4: (q, t) -> each potential row's force on each coordinate, floats
         self.coulomb = False  # A19.10: R positively homogeneous of degree one in q_dot, stepped event-driven
         self.slip = None  # A19.10: the slip's direction d (floats) while a piece is stepped, else None
         self.events = []  # A19.10: the states at each stop inside the substeps just taken, for the runs' spans
@@ -221,7 +223,7 @@ class ActionSystem(LagrangianSystem):
         """q_dot = M^-1 (p - b), M indefinite where a mass is negative (A2.2 bent). Special-relativistic (free particles
         alone, in Cartesian coordinates): p - b = gamma m v inverted in closed form, v = (p - b)/sqrt(m^2 + |p - b|^2/c^2),
         in whichever arithmetic q and p are given; M moves with v there, so M^-1 (p - b) would not invert it."""
-        if self.theory == "special_relativistic":
+        if "special_relativistic" in self.kinds:
             proven = numbers.is_proven(q)
             par = self.p(proven)
             offset = self.momenta(q, self._zero_velocities(q, proven), t)
@@ -230,6 +232,9 @@ class ActionSystem(LagrangianSystem):
             for k, name in enumerate(self.masses):
                 part = [p[k * axes + i] - offset[k * axes + i] for i in range(axes)]
                 m = getattr(par, name)
+                if self.kinds[k] != "special_relativistic":  # A4: a Newtonian particle of a mixed world, v = p/m
+                    out.extend(c / m for c in part)
+                    continue
                 square = part[0] * part[0]
                 for c in part[1:]:
                     square = square + c * c
@@ -292,12 +297,32 @@ def build(text):
     if world.get("theory") != ADAPTIVE:
         return _build(world, "special_relativistic" if world.get("theory") in ("special", "special_relativistic")
                       else "newtonian")
-    variants = {theory: _build(world, theory) for theory in VARIANTS}
+    variants = Variants(world)
     from simulation import handover
     start = handover.start_theory(variants["newtonian"], world.get("precision"))
+    variants.start, variants.share = start, world.get("precision")
     for system in variants.values():
-        system.variants, system.start_theory, system.share = variants, start, world.get("precision")
+        system.start_theory, system.share = start, variants.share
     return variants[start]
+
+
+class Variants(dict):
+    """A4: an adaptive world's systems, one a tuple of the particles' theories (each from VARIANTS), built when a
+    handover first needs it; a theory's name alone stands for every particle in it. Each particle of an adaptive
+    world is a subsystem of its own on axis one and crosses alone; the rows that join particles couple them."""
+
+    def __init__(self, world):
+        super().__init__()
+        self.world, self.size = world, max(1, len(world["particles"]))
+        self.start, self.share = None, None
+
+    def __missing__(self, key):
+        if isinstance(key, str):
+            return self[(key,) * self.size]
+        system = _build(self.world, key)
+        system.variants, system.start_theory, system.share = self, self.start, self.share
+        self[key] = system
+        return system
 
 
 def _build(world, theory):
@@ -371,7 +396,8 @@ def _build(world, theory):
         return total
 
     kinetic = None
-    special = theory == "special_relativistic"
+    kinds = tuple(theory) if isinstance(theory, tuple) else (theory,) * len(world["particles"])
+    special = "special_relativistic" in kinds
     if special:
         params["c"] = Quantity(SPEED_OF_LIGHT, Dimension(1, -1))
     if extras or special:
@@ -379,9 +405,9 @@ def _build(world, theory):
             here = places(q, t, p)
             moving = _velocities(places, q, q_dot, t, p)
             total = 0.0 * p.joule
-            for name, v in zip(masses, moving):
+            for name, v, kind in zip(masses, moving, kinds):
                 m = getattr(p, name)
-                if special:  # A0.1 relaxed: the free particle's action -m c^2 integral of dt/gamma, plus m c^2
+                if kind == "special_relativistic":  # A0.1 relaxed: the free particle's action -m c^2 integral of dt/gamma, plus m c^2
                     beta2 = v.dot(v) / (p.c * p.c)
                     total = total + m * p.c * p.c * beta2 / (1.0 + numbers.sqrt(1.0 - beta2))
                 else:
@@ -413,7 +439,24 @@ def _build(world, theory):
     made = ActionSystem(Coordinates(*coordinates), params, potential, places=places, masses=tuple(masses),
                         kinetic=kinetic, name=world.get("name", "the world"), rayleigh=rayleigh, world=world,
                         start=(start_q, start_rate), method=method, parts=parts)
-    made.theory = theory
+    made.theory, made.kinds = theory, kinds
+
+    def term_forces(q, t):
+        """A4: each potential row's force on each coordinate, -dU_row/dq_i by one dual a coordinate, floats."""
+        par = made.p(False)
+        out = []
+        for tree in potentials:
+            row = []
+            for i in range(len(q)):
+                tag = numbers.new_tag(False)
+                qs = list(q)
+                qs[i] = numbers.seeded(q[i], 1.0, tag)
+                row.append(-_number(numbers.slope(evaluate(tree, context.env(qs, t, par, places(qs, t, par), None)),
+                                                  tag)))
+            out.append(row)
+        return out
+
+    made.term_forces = term_forces
     if special and (rods or world.get("coordinates") or any(x["held"] for x in world["particles"])):
         raise ValueError("special-relativistic stepping holds free particles alone (milestone A4): no constraint, "
                          "coordinate or place_by")

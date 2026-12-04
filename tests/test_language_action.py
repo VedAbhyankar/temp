@@ -205,6 +205,30 @@ def test_the_probe_hands_over_from_newtonian_to_special_relativistic():
     assert "newtonian -> special_relativistic" in text and "margin 1.002 -> 0.9986" in text and "p x 1 " in text
 
 
+def test_two_probes_on_a_spring_cross_alone_and_the_spring_keeps_the_balance():
+    from simulation.language import pipeline, principles, regime, run as language_run
+    path = ROOT / "worlds/action/PROBES_ON_A_SPRING.scene"
+    made = language_run.run(pipeline.check(path.read_text(), file=str(path)).form)
+    record = made.scene.lagrangian_component().records["world"]
+    assert [(h["subsystem"], h["from"], h["to"]) for h in record.handovers] == [
+        ("Lead", "newtonian", "special_relativistic")]
+    assert record.system.kinds == ("special_relativistic", "newtonian")
+    text = regime.validity_map(made.scene, principles.world_of(path.read_text(), path))
+    assert "Trailer    newtonian             0       3" in text
+    assert "at special-relativistic, particles (lowest common ancestor)" in text and "sum of forces 0 " in text
+    jump = record.handovers[0]
+    assert abs(jump["energy"][1] - jump["energy"][0]) <= 0.01 * jump["kinetic"]  # within the share: model error
+    p = [float(x) for x in record.phase.p]
+    assert abs(p[0] + p[2] - 1e11 * 3.0) < 1e-12 * 3e11  # sum p = F t: the spring moves momentum, never makes it
+
+
+def test_a_forced_newtonian_probe_reports_its_stretch_out_of_domain():
+    from simulation.language import regime
+    text, _ = regime.map_for_program(ROOT / "worlds/action/PROBE_FORCED_NEWTONIAN.scene")
+    assert "domain  Newtonian forced; share 0.01 (given)" in text
+    assert "Probe      Newtonian  0.6     3" in text and "7.711e+07" in text
+
+
 def test_a_spring_hands_over_with_its_force_and_peaks_below_c():
     import math
     from simulation.language import pipeline, run as language_run

@@ -249,24 +249,113 @@ def validity_map(scene, world):
         from simulation.language import principles
         return "\n".join(principles.subsystem_lines(world, scene)) if (world.subsystems or record.ledger) else \
             f"map: one theory throughout, {world.theory}; no handover (a world of `theory adaptive` hands over)"
-    who = ",".join(p.name for p in world.particles) or "world"
-    rows, start = [["subsystem", "theory", "from s", "to s", "margin at end"]], 0.0
-    for k, (t, theory, margin, symbol) in enumerate(record.validity):
-        last = k == len(record.validity) - 1
-        if last or record.validity[k + 1][1] != theory:
-            rows.append([who, theory, f"{start:.6g}", f"{t:.6g}",
-                         "no term read" if margin == math.inf else f"{margin:.4g} ({symbol})"])
-            start = t
+    rows = [["subsystem", "theory", "from s", "to s", "margin at end"]]
+    by = {}
+    for t, name, theory, margin, symbol in record.validity:
+        by.setdefault(name, []).append((t, theory, margin, symbol))
+    for name, entries in by.items():
+        start = 0.0
+        for k, (t, theory, margin, symbol) in enumerate(entries):
+            if k == len(entries) - 1 or entries[k + 1][1] != theory:
+                rows.append([name, theory, f"{start:.6g}", f"{t:.6g}",
+                             "no term read" if margin == math.inf else f"{margin:.4g} ({symbol})"])
+                start = t
     lines = [table(rows)]
     for h in record.handovers:
         m0, m1 = h["margins"]
+        e0, e1 = h["energy"]
         lines.append(table([
-            ["crossing", f"t {h['t']:.6g} s", f"step {h['step'][0]:.6g}..{h['step'][1]:.6g} s", "estimate"],
+            ["crossing", f"{h['subsystem']} at t {h['t']:.6g} s", f"step {h['step'][0]:.6g}..{h['step'][1]:.6g} s",
+             "estimate"],
             ["edge", f"{h['from']} -> {h['to']}", f"{h['symbol'] or '-'} {h['beta']:.4g}" if h["symbol"] else "-", ""],
             ["correction", f"{h['correction']:.4g}" if h["correction"] is not None else "-", f"share {h['share']:g}",
              f"margin {m0:.4g} -> {m1:.4g}"],
-            ["map", h["map"], "p x 1", f"v x {h['v_after'] / h['v_before']:.6g}" if h["v_before"] else ""]]))
+            ["map", h["map"], "p x 1", f"v x {h['v_after'] / h['v_before']:.6g}" if h["v_before"] else ""],
+            ["H", f"{e0:.6g} -> {e1:.6g} J", f"jump {e1 - e0:.4g} J",
+             f"{abs(e1 - e0) / h['kinetic']:.4g} of p^2/2m (the edge's model error)" if h.get("kinetic") else ""]]))
+    lines += coupling_lines(record, world)
     return "\n".join(lines)
+
+
+def _kinetic(p, masses, axes):
+    """sum |p_k|^2/(2 m_k), the Newtonian kinetic energy of the momenta (J): the scale an energy drift is read on."""
+    return sum(sum(p[k * axes + i] ** 2 for i in range(axes)) / (2.0 * m) for k, m in enumerate(masses))
+
+
+def coupling_lines(record, world):
+    """A4: each row that joins particles of an adaptive world (a coupling), its place on the grid, the lowest common
+    ancestor of the particles' places over the run, and the balance across it: Newton's third law from the row's
+    translation symmetry (the sum of its forces over the particles, worst share of its largest force), the momentum
+    each particle takes through it (the impulse, by the trapezoid over the Scene's steps), the total momentum against
+    the outside rows' impulse, and H within each stretch between handovers. Lines, or [] without a coupling."""
+    from physics.theories import grid
+    system = record.system
+    if system.term_forces is None or len(world.particles) < 2:
+        return []
+    names = [p.name for p in world.particles]
+    axes = system.world["axes"]
+    par = system.p(False)
+    masses = [abs(_float(getattr(par, m))) for m in system.masses]
+    labels = [t.label for t in world.terms if t.kind == "potential"] if hasattr(world, "terms") else []
+    samples = []
+    for t, phase, h in record.history:
+        q = [_float(x) for x in phase.q]
+        samples.append((t, q, [_float(x) for x in phase.p], system.term_forces(q, _float(phase.t)), _float(h)))
+    n = len(samples[0][3])
+    joins = []
+    for r in range(n):
+        on = {i // axes for _t, _q, _p, f, _h in samples for i, x in enumerate(f[r]) if x != 0.0}
+        if len(on) >= 2:
+            joins.append((r, sorted(on)))
+    if not joins:
+        return []
+    theories = {name: {tree.NEWTONIAN} for name in names}
+    for _t, name, theory, _m, _s in record.validity:
+        theories[name].add(theory)
+    lines = []
+    impulse = [[0.0] * len(samples[0][1]) for _ in range(n)]
+    for (t0, _q0, _p0, f0, _), (t1, _q1, _p1, f1, _) in zip(samples, samples[1:]):
+        for r in range(n):
+            for i in range(len(f0[r])):
+                impulse[r][i] += 0.5 * (t1 - t0) * (f0[r][i] + f1[r][i])
+    for r, on in joins:
+        tops = [max(theories[names[k]], key=lambda x: tree.NODES[x].rank or 0) for k in on]
+        place = grid.lca(grid.Place(tops[0]), grid.Place(tops[1])) if len(tops) > 1 else grid.Place(tops[0])
+        worst = 0.0
+        for _t, _q, _p, f, _h in samples:
+            big = max(abs(x) for x in f[r]) or 1.0
+            for i in range(axes):
+                worst = max(worst, abs(sum(f[r][k * axes + i] for k in on)) / big)
+        label = labels[r] if r < len(labels) else f"row {r}"
+        rows = [["coupling", label, "between " + ", ".join(names[k] for k in on),
+                 f"at {place.name()} (lowest common ancestor)"],
+                ["third law", f"sum of forces {worst:.3g} of the largest", "", ""]]
+        for k in on:
+            taken = math.sqrt(sum(impulse[r][k * axes + i] ** 2 for i in range(axes)))
+            rows.append(["takes", names[k], f"|impulse| {taken:.6g} kg m/s", ""])
+        lines.append(table(rows))
+    p0, p1 = samples[0][2], samples[-1][2]
+    outside = [r for r in range(n) if r not in [j[0] for j in joins]]
+    rows = [["balance", "axis", "delta sum p kg m/s", "outside impulse kg m/s", "residual"]]
+    for i in range(axes):
+        dp = sum(p1[k * axes + i] - p0[k * axes + i] for k in range(len(names)))
+        ext = sum(impulse[r][k * axes + i] for r in outside for k in range(len(names)))
+        rows.append(["momentum", "xyz"[i], f"{dp:.10g}", f"{ext:.10g}", f"{dp - ext:.3g}"])
+    cuts = [0] + [next(j for j, s in enumerate(samples) if s[0] >= h["step"][1]) for h in record.handovers] + \
+        [len(samples)]
+    for a, b in zip(cuts, cuts[1:]):
+        if b - a < 2:
+            continue
+        span = range(a + 1 if a else a, b)
+        hs = [samples[j][4] for j in span]
+        if not hs:
+            continue
+        drift = max(abs(x - hs[0]) for x in hs)
+        scale = max(_kinetic(samples[j][2], masses, axes) for j in span) or 1.0
+        rows.append(["energy", f"{samples[a][0]:.6g}..{samples[b - 1][0]:.6g} s", f"H {hs[0]:.10g} J",
+                     f"drift {drift:.3g} J", f"{drift / scale:.3g} of the largest p^2/2m"])
+    lines.append(table(rows))
+    return lines
 
 
 def map_for_program(path):

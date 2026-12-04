@@ -318,3 +318,16 @@ A4.6. Out of domain (god mode). A program that names `theory newtonian` or `theo
       particle's places and of its speeds, sample by sample, within the stretch: a measurement, not an estimate.
       `world.py theory --map` and `world.py run` print it. PROBE_FORCED_NEWTONIAN: outside from 0.6 s to 3 s,
       7.71e7 m and 8.79e7 m/s apart at the end (Newton's v passes c at 3 s, where the margin reads 0).
+A4.7. Each particle of an adaptive world is a subsystem of its own on axis one and crosses alone; no new grammar.
+      The world holds one system per tuple of the particles' theories (action_world.Variants, built when a handover
+      first needs it); its kinetic term is each particle's own, 1/2 m v^2 or m c^2 beta^2/(1 + sqrt(1 - beta^2)), and
+      the inverse Legendre map is each particle's own (v = p/m, or v = p/sqrt(m^2 + p^2/c^2)). A row that joins
+      particles is a coupling; it lives at the lowest common ancestor of the highest place each particle reached
+      (grid.lca), special relativity for Newtonian with special, where a potential row is the instantaneous action at
+      a distance of spec A5. The balance across it, read from the Scene's steps: the third law (the row's forces summed
+      over the particles, a share of its largest), each particle's impulse through it by the trapezoid, the total
+      momentum against the outside rows' impulse, H within each stretch on the scale of the largest p^2/2m, and H's
+      jump at each crossing as a share of p^2/2m (the edge's model error, (v/c)^2/4 at the crossing).
+      PROBES_ON_A_SPRING (1000 kg each, 1 N/m, the lead pushed by 1e11 N): the lead hands up at 0.5996 s, the trailer
+      stays Newtonian to 3 s (margin 2.3e4); third law 0; sum p - F t = 0.0059 kg m/s of 3e11; H drifts 2.5e-10 and
+      5.5e-9 of p^2/2m in the two stretches and jumps 0.0098 of p^2/2m at the crossing.
