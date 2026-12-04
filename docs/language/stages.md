@@ -158,7 +158,7 @@ n  phase  call               arguments
 
 ## 6. run
 
-Run makes the calls on a new Scene, runs it to the stop and answers the questions from the record of the run. Each time is an enclosure: low and high are the ends of its range.
+Run makes the calls on a new Scene, runs it to the stop and answers the questions from the record of the run. Each time is an enclosure: low and high are the ends of its range. Each number is printed to the place of the leading digit of the radius, so the two ends differ in their last digit.
 
 `python tools/world.py stage run worlds/tier0/BALL_DROP.scene`:
 
@@ -166,11 +166,11 @@ Run makes the calls on a new Scene, runs it to the stop and answers the question
 program  BALL_DROP.scene
 stop     stop when w1
 
-watch  t         low                 high                label
-w1     2.0185 s  2.0179999999999993  2.0190000000000006  proven
+watch  t         low     high    label
+w1     2.0185 s  2.0180  2.0190  proven
 
-evidence                                  verdict  prediction  record  σ      sep/σ  model  combined
-Law of fall: height fallen as t^2 fro...  agrees   2.0         1.992   0.059  0.093  0.062  0.086
+verdict  prediction  record  σ      sep/σ  model  combined  evidence
+agrees   2.0         1.992   0.059  0.093  0.062  0.086     Law of fall: height fallen as t^2 from rest
 ```
 
 ## 7. lint

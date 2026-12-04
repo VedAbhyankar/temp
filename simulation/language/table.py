@@ -3,12 +3,14 @@
 keys(pairs)            one line a pair, the values aligned:      "theory     newtonian"
 columns(header, rows)  one line a row, each column aligned; the header is the first line
 num(x)                 a float in 2 significant digits, the exponent without its padding: 6.6e-8, 0.31, 2.0e+3
+span(low, value, high) a range's value and ends to the place of the radius's leading figure: 2.0185, 2.0180, 2.0190
 
 Standard library only.
 """
 
 from __future__ import annotations
 
+import math
 import re
 
 GAP = "  "
@@ -41,3 +43,23 @@ def columns(header, rows) -> list:
     count = max(len(r) for r in table)
     widths = [max(len(r[i]) if i < len(r) else 0 for r in table) for i in range(count)]
     return [GAP.join(f"{c:<{widths[i]}}" for i, c in enumerate(r)).rstrip() for r in table]
+
+
+def span(low: float, value: float, high: float) -> tuple:
+    """(value, low, high) as text, each to the place of the leading figure of the radius (high - low) / 2.
+
+    The rule is the one viz/formatting.py uses: a figure is written only where the range reaches it. At that place
+    the two ends differ by two units of the last figure or more, so they are told apart. A range of no width prints
+    each number in full (repr)."""
+    radius = (high - low) / 2
+    if not radius > 0 or not math.isfinite(radius):
+        return repr(value), repr(low), repr(high)
+    place = math.floor(math.log10(radius))
+
+    def text(x):
+        if x == 0:
+            return f"{0:.{max(-place, 0)}f}"
+        digits = max(math.floor(math.log10(abs(x))) - place + 1, 1)
+        return _EXPONENT.sub(lambda m: f"e{'' if m.group(1) == '+' else '-'}{m.group(2)}", f"{x:#.{digits}g}").rstrip(".")
+
+    return text(value), text(low), text(high)

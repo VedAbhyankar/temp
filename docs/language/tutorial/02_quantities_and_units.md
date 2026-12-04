@@ -38,8 +38,8 @@ $ python tools/world.py run tests/language/tutorial/02_units_mixed.scene
 program  02_units_mixed.scene
 stop     stop when landing
 
-watch    t         low                 high                label
-landing  2.0185 s  2.0179999999999993  2.0190000000000006  proven
+watch    t         low     high    label
+landing  2.0185 s  2.0180  2.0190  proven
 ```
 
 The window is the one chapter 1 printed for 20 m and 1 kg. A vector carries one unit after its closing bracket, and the
@@ -82,12 +82,12 @@ $ python tools/world.py run tests/language/tutorial/02_lets.scene
 program  02_lets.scene
 stop     stop when landing
 
-watch    t         low                 high                label
-halfway  1.4275 s  1.4269999999999996  1.4280000000000004  proven
-landing  2.0185 s  2.0179999999999993  2.0190000000000006  proven
+watch    t         low     high    label
+halfway  1.4275 s  1.4270  1.4280  proven
+landing  2.0185 s  2.0180  2.0190  proven
 
-answer         value                    low                  high                 label
-halfway_speed  -14.013385402072968 m/s  -14.023205712363383  -14.003565091782553  proven
+answer         value        low      high     label
+halfway_speed  -14.013 m/s  -14.023  -14.004  proven
 ```
 
 ## Exact values and ranges
@@ -121,8 +121,8 @@ $ python tools/world.py run tests/language/tutorial/02_exact_height.scene
 program  02_exact_height.scene
 stop     stop when landing
 
-watch    t         low                 high                label
-landing  2.0185 s  2.0179999999999993  2.0190000000000006  proven
+watch    t         low     high    label
+landing  2.0185 s  2.0180  2.0190  proven
 ```
 
 The window is the one of chapter 1. A measurement is not exact, so a quantity may carry a range. There are three ways
@@ -156,8 +156,8 @@ $ python tools/world.py run tests/language/tutorial/02_ranged_height.scene
 program  02_ranged_height.scene
 stop     stop when landing
 
-watch    t                     low                 high               label
-landing  2.0180000000000002 s  1.9919999999999995  2.044000000000001  proven
+watch    t       low   high  label
+landing  2.02 s  1.99  2.04  proven
 ```
 
 The ball starts anywhere from 19.5 m to 20.5 m, and the answer holds every fall time that start allows. The window
@@ -191,8 +191,8 @@ $ python tools/world.py run tests/language/tutorial/02_quoted_height.scene
 program  02_quoted_height.scene
 stop     stop when landing
 
-watch    t                     low                 high               label
-landing  2.0180000000000002 s  1.9919999999999995  2.044000000000001  proven
+watch    t       low   high  label
+landing  2.02 s  1.99  2.04  proven
 ```
 
 The window equals the one for `20.0 m +- 0.5 m`, and the two are the same range written two ways. A number written
@@ -226,8 +226,8 @@ $ python tools/world.py run tests/language/tutorial/02_ends_mass.scene
 program  02_ends_mass.scene
 stop     stop when landing
 
-watch    t        low                 high                label
-landing  2.056 s  1.7719999999999994  2.3400000000000007  proven
+watch    t      low  high  label
+landing  2.1 s  1.8  2.3   proven
 ```
 
 `mass 0.9 to 1.1 kg` is the range 1.0 kg ± 0.1 kg. The window is as narrow as with an exact mass, 2.018 s to 2.020 s,
@@ -298,8 +298,8 @@ $ python tools/world.py run tests/language/tutorial/02_ends_in_a_vector.scene
 program  02_ends_in_a_vector.scene
 stop     stop when landing
 
-watch    t                     low                 high               label
-landing  2.0180000000000002 s  1.9919999999999995  2.044000000000001  proven
+watch    t       low   high  label
+landing  2.02 s  1.99  2.04  proven
 ```
 
 ## Angles
@@ -338,11 +338,11 @@ $ python tools/world.py run tests/language/tutorial/02_angle_degrees.scene
 program  02_angle_degrees.scene
 stop     stop when landing
 
-watch    t         low                high               label
-landing  2.8805 s  2.879999999999999  2.881000000000001  proven
+watch    t         low     high    label
+landing  2.8805 s  2.8800  2.8810  proven
 
-answer  value                low                high               label
-range   40.72926380980503 m  40.71512174950111  40.74340587010896  proven
+answer  value    low    high   label
+range   40.73 m  40.72  40.74  proven
 ```
 
 <!-- include: 02_angle_radians.scene -->
@@ -373,11 +373,11 @@ $ python tools/world.py run tests/language/tutorial/02_angle_radians.scene
 program  02_angle_radians.scene
 stop     stop when landing
 
-watch    t         low                high               label
-landing  2.8805 s  2.879999999999999  2.881000000000001  proven
+watch    t         low     high    label
+landing  2.8805 s  2.8800  2.8810  proven
 
-answer  value                low                 high               label
-range   40.72926380980503 m  40.715121749501115  40.74340587010895  proven
+answer  value    low    high   label
+range   40.73 m  40.72  40.74  proven
 ```
 
 The ranges agree to the last digit. The program is in Tier 1 because a launch needs two axes and a vector (chapter 6
@@ -641,8 +641,8 @@ $ python tools/world.py run tests/language/tutorial/02_exercise_1_answer.scene
 program  02_exercise_1_answer.scene
 stop     stop when landing
 
-watch    t                     low                 high                label
-landing  2.0185000000000004 s  2.0169999999999995  2.0200000000000014  proven
+watch    t        low    high   label
+landing  2.019 s  2.017  2.020  proven
 ```
 
 A radius of 2 cm gives a window of 2.017 s to 2.021 s, close to the exact one.
@@ -675,11 +675,11 @@ $ python tools/world.py run tests/language/tutorial/02_exercise_2_answer.scene
 program  02_exercise_2_answer.scene
 stop     stop when landing
 
-watch    t         low                 high                label
-landing  2.0185 s  2.0179999999999993  2.0190000000000006  proven
+watch    t         low     high    label
+landing  2.0185 s  2.0180  2.0190  proven
 
-answer    value                 low                high                label
-distance  20.179978888344536 m  20.16997891449509  20.189978862193982  proven
+answer    value     low     high    label
+distance  20.180 m  20.170  20.190  proven
 ```
 
 The ball moves at 10 m/s across and lands after the fall time of chapter 1, so it lands near 20.18 m from the
@@ -713,8 +713,8 @@ $ python tools/world.py run tests/language/tutorial/02_exercise_3_answer.scene
 program  02_exercise_3_answer.scene
 stop     stop when landing
 
-watch    t                     low                high                label
-landing  2.0925000000000002 s  2.091999999999999  2.0930000000000013  proven
+watch    t         low     high    label
+landing  2.0925 s  2.0920  2.0930  proven
 ```
 
 The height is 21.5 m, and the fall time is sqrt(2 × 21.5 m / 9.82022 m/s²) = 2.0926 s, inside the window.

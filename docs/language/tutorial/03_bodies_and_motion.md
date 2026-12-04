@@ -44,13 +44,13 @@ $ python tools/world.py run tests/language/tutorial/03_thrown_up.scene
 program  03_thrown_up.scene
 stop     stop when ground
 
-watch   t                     low                 high                label
-top     1.4965000000000002 s  1.4959999999999996  1.4970000000000008  proven
-ground  2.9945 s              2.992999999999999   2.996000000000001   proven
+watch   t         low     high    label
+top     1.4965 s  1.4960  1.4970  proven
+ground  2.994 s   2.993   2.996   proven
 
-answer   value                 low                 high                label
-height   11.009632124660508 m  11.00226776524822   11.016996484072795  proven
-highest  11.0096459806381 m    11.002295477203404  11.016996484072795  proven
+answer   value     low     high    label
+height   11.010 m  11.002  11.017  proven
+highest  11.010 m  11.002  11.017  proven
 ```
 
 The height at the top (`Ball.x at top`, 11.0096 m) and the greatest height (`Ball.x max`, 11.0096 m) agree. By hand,
@@ -95,9 +95,9 @@ $ python tools/world.py run tests/language/tutorial/03_two_ways_to_fall.scene
 program  03_two_ways_to_fall.scene
 stop     stop at 3.0 s
 
-watch         t         low                 high                label
-pulled_lands  2.0185 s  2.0179999999999993  2.0190000000000006  proven
-told_lands    2.021 s   2.019999999999999   2.0220000000000007  proven
+watch         t         low     high    label
+pulled_lands  2.0185 s  2.0180  2.0190  proven
+told_lands    2.021 s   2.020   2.022   proven
 ```
 
 The two bodies fall for nearly the same time. The told body's acceleration is 9.8 m/s² and the pulled body's is
@@ -148,13 +148,13 @@ $ python tools/world.py run tests/language/tutorial/03_polar_and_components.scen
 program  03_polar_and_components.scene
 stop     stop when polar_lands
 
-watch             t         low                high               label
-polar_lands       2.8815 s  2.879999999999999  2.883000000000001  proven
-components_lands  2.8815 s  2.879999999999999  2.883000000000001  proven
+watch             t        low    high   label
+polar_lands       2.881 s  2.880  2.883  proven
+components_lands  2.881 s  2.880  2.883  proven
 
-answer            value                low                high               label
-polar_range       40.72935059634505 m  40.68692418946818  40.77177700322192  proven
-components_range  40.72935059634505 m  40.68692418946818  40.77177700322192  proven
+answer            value    low    high   label
+polar_range       40.73 m  40.69  40.77  proven
+components_range  40.73 m  40.69  40.77  proven
 ```
 
 The two bodies land at the same moment and the same place. The ranges agree to the last digit. The program stops when
@@ -193,12 +193,12 @@ $ python tools/world.py run tests/language/tutorial/03_vector_readings.scene
 program  03_vector_readings.scene
 stop     stop when landing
 
-watch    t         low                high               label
-landing  2.8815 s  2.879999999999999  2.883000000000001  proven
+watch    t        low    high   label
+landing  2.881 s  2.880  2.883  proven
 
-answer  value                    low                  high                 label
-vx      14.14213562373095 m/s    14.142135623730926   14.142135623730972   proven
-vy      -14.140107629051576 m/s  -14.169568469575605  -14.110646788527546  proven
+answer  value                  low                high               label
+vx      14.14213562373095 m/s  14.14213562373093  14.14213562373097  proven
+vy      -14.14 m/s             -14.17             -14.11             proven
 ```
 
 The horizontal velocity stays at 20 m/s × cos 45° = 14.1421 m/s. The vertical velocity at the landing is the launch's
@@ -245,11 +245,11 @@ $ python tools/world.py run tests/language/tutorial/03_vector_lets.scene
 program  03_vector_lets.scene
 stop     stop when landing
 
-watch    t         low                 high                label
-landing  1.7645 s  1.7629999999999995  1.7660000000000005  proven
+watch    t        low    high   label
+landing  1.764 s  1.763  1.766  proven
 
-answer  value                low                 high                label
-range   14.10399999999933 m  14.079999999997373  14.128000000001286  proven
+answer  value    low    high   label
+range   14.10 m  14.08  14.13  proven
 ```
 
 The sum is (3 + 5, 8.66) m/s, so the ball covers about 8 m/s × 1.7645 s = 14.1 m.
@@ -466,11 +466,11 @@ $ python tools/world.py run tests/language/tutorial/03_exercise_1_answer.scene
 program  03_exercise_1_answer.scene
 stop     stop when top
 
-watch  t         low                high               label
-top    9.0505 s  9.049999999999995  9.051000000000004  proven
+watch  t         low     high    label
+top    9.0505 s  9.0500  9.0510  proven
 
-answer  value                low                high               label
-height  66.52855575371534 m  66.52120107413371  66.53591043329696  proven
+answer  value     low     high    label
+height  66.529 m  66.521  66.536  proven
 ```
 
 v₀²/2g_moon = (14.7)² / (2 × 1.62) is near 66.5 m, six times the Earth's top.
@@ -508,13 +508,13 @@ $ python tools/world.py run tests/language/tutorial/03_exercise_2_answer.scene
 program  03_exercise_2_answer.scene
 stop     stop at 2 s
 
-watch             t         low                 high                label
-polar_lands       1.0195 s  1.0179999999999998  1.0210000000000004  proven
-components_lands  1.0195 s  1.0179999999999998  1.0210000000000004  proven
+watch             t        low    high   label
+polar_lands       1.020 s  1.018  1.021  proven
+components_lands  1.020 s  1.018  1.021  proven
 
-answer            value                low                high             label
-polar_range       8.816138610525377 m  8.790157848411253  8.8421193726395  proven
-components_range  8.816138610525377 m  8.790157848411253  8.8421193726395  proven
+answer            value   low   high  label
+polar_range       8.82 m  8.79  8.84  proven
+components_range  8.82 m  8.79  8.84  proven
 ```
 
 The two ranges are equal, 8.816 m, and the formula v² sin 2θ / g = 100 × 0.866 / 9.82022 = 8.82 m agrees.
@@ -549,11 +549,11 @@ $ python tools/world.py run tests/language/tutorial/03_exercise_3_answer.scene
 program  03_exercise_3_answer.scene
 stop     stop when landing
 
-watch    t         low                 high                label
-landing  1.7645 s  1.7629999999999995  1.7660000000000005  proven
+watch    t        low    high   label
+landing  1.764 s  1.763  1.766  proven
 
-answer  value                 low                high                label
-range   3.5259999999998324 m  3.519999999999343  3.5320000000003215  proven
+answer  value    low    high   label
+range   3.526 m  3.520  3.532  proven
 ```
 
 The ball's horizontal velocity is −3 + 5 = 2 m/s, and it lands 3.5 m from the start, 10.6 m nearer than it did with

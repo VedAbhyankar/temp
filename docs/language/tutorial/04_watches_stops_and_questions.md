@@ -44,15 +44,15 @@ $ python tools/world.py run tests/language/tutorial/04_top_of_a_throw.scene
 program  04_top_of_a_throw.scene
 stop     stop when ground
 
-watch    t                     low                 high                label
-stalled  1.4965000000000002 s  1.4959999999999996  1.4970000000000008  proven
-ground   2.9945 s              2.992999999999999   2.996000000000001   proven
+watch    t         low     high    label
+stalled  1.4965 s  1.4960  1.4970  proven
+ground   2.994 s   2.993   2.996   proven
 
-answer         value                   low                  high                 label
-time_of_top    1.4965000000000002 s    1.4959999999999996   1.4970000000000008   proven
-height_at_top  11.009632124660508 m    11.00226776524822    11.016996484072795   proven
-highest        11.0096459806381 m      11.002295477203404   11.016996484072795   proven
-lowest_speed   -14.71156893822346 m/s  -14.711569115315001  -14.711568761131918  proven
+answer         value            low          high         label
+time_of_top    1.4965 s         1.4960       1.4970       proven
+height_at_top  11.010 m         11.002       11.017       proven
+highest        11.010 m         11.002       11.017       proven
+lowest_speed   -14.7115689 m/s  -14.7115691  -14.7115688  proven
 ```
 
 Four questions follow the watches.
@@ -97,12 +97,12 @@ $ python tools/world.py run tests/language/tutorial/04_watch_extreme.scene
 program  04_watch_extreme.scene
 stop     stop when ground
 
-watch   t                     low                 high                label
-peak    1.4969109635896405 s  1.4969109545766377  1.4969109726026433  proven
-ground  2.9945 s              2.992999999999999   2.996000000000001   proven
+watch   t              low          high         label
+peak    1.496910964 s  1.496910955  1.496910973  proven
+ground  2.994 s        2.993        2.996        proven
 
-answer     value                 low                 high                label
-when_peak  1.4969109635896405 s  1.4969109545766377  1.4969109726026433  proven
+answer     value          low          high         label
+when_peak  1.496910964 s  1.496910955  1.496910973  proven
 ```
 
 The window, 1.8 × 10⁻⁸ s wide, is about a fifty-thousandth of the step. The run locates an extreme by the quadratic of the step
@@ -147,11 +147,11 @@ $ python tools/world.py run tests/language/tutorial/04_chase.scene
 program  04_chase.scene
 stop     stop when caught
 
-watch   t                     low                high                label
-caught  20.009999999999998 s  19.98999999999999  20.030000000000005  proven
+watch   t        low    high   label
+caught  20.01 s  19.99  20.03  proven
 
-answer    value                low                high               label
-distance  599.7000000000003 m  598.4999999999628  600.9000000000377  proven
+answer    value  low  high  label
+distance  600 m  598  601   proven
 ```
 
 By hand, ½ × 3 m/s² × t² = 30 m/s × t gives t = 20 s and a place of 600 m. The windows hold both: 20.01 s (19.99 to 20.03) and 599.7 m (598.5 to 600.9).
@@ -191,9 +191,9 @@ $ python tools/world.py run tests/language/tutorial/04_stop_at_a_time.scene
 program  04_stop_at_a_time.scene
 stop     stop at 2 s
 
-answer    value                   low                 high                label
-height    9.794798435845674 m     9.789888294604367   9.799708577086982   proven
-velocity  -4.940446703321267 m/s  -4.940446821579141  -4.940446585063392  proven
+answer    value           low         high        label
+height    9.795 m         9.790       9.800       proven
+velocity  -4.9404467 m/s  -4.9404468  -4.9404466  proven
 ```
 
 A run with no watch prints no watch line. The two questions are the height at 1 s and the velocity at 2 s, and 2 s is
@@ -233,14 +233,14 @@ $ python tools/world.py run tests/language/tutorial/04_crossing_twice.scene
 program  04_crossing_twice.scene
 stop     stop at 3 s
 
-watch    t                     low                 high                label
-five[1]  0.391 s               0.3899999999999999  0.3920000000000001  proven
-five[2]  2.6035000000000004 s  2.6019999999999994  2.6050000000000013  proven
+watch    t        low    high   label
+five[1]  0.391 s  0.390  0.392  proven
+five[2]  2.604 s  2.602  2.605  proven
 
-answer       value                                              low                 high                label
-speeds       [10.870112892852514 m/s, -10.852221161020989 m/s]                                          proven
-first_time   0.391 s                                            0.3899999999999999  0.3920000000000001  proven
-second_time  2.6035000000000004 s                               2.6019999999999994  2.6050000000000013  proven
+answer       value                    low    high   label
+speeds       [10.87 m/s, -10.85 m/s]                proven
+first_time   0.391 s                  0.390  0.392  proven
+second_time  2.604 s                  2.602  2.605  proven
 ```
 
 The list has two entries: +10.87 m/s going up and −10.85 m/s coming down. By hand, v = ±sqrt(14.7² − 2 × 9.82022 × 5 m) =
@@ -278,8 +278,8 @@ $ python tools/world.py run tests/language/tutorial/04_backward_moment.scene
 program  04_backward_moment.scene
 stop     stop at -1.5 s
 
-answer  value                   low                   high                  label
-height  0.014730335027489555 m  0.007365100992533666  0.022095569062445444  proven
+answer  value    low    high   label
+height  0.015 m  0.007  0.022  proven
 ```
 
 The ball starts at the state the throw of 14.7 m/s reaches at 1.5 s, near its top, and runs back 1.5 s. The closed
@@ -319,11 +319,11 @@ $ python tools/world.py run tests/language/tutorial/04_vector_reading.scene
 program  04_vector_reading.scene
 stop     stop when landing
 
-watch    t         low                high               label
-landing  2.8815 s  2.879999999999999  2.883000000000001  proven
+watch    t        low    high   label
+landing  2.881 s  2.880  2.883  proven
 
-answer            value                                             low                                        high                                       label
-landing_velocity  (14.14213562373095 m/s, -14.140107629051576 m/s)  (14.142135623730926, -14.169568469575605)  (14.142135623730972, -14.110646788527546)  proven
+answer            value                                low                          high                         label
+landing_velocity  (14.14213562373095 m/s, -14.14 m/s)  (14.14213562373093, -14.17)  (14.14213562373097, -14.11)  proven
 ```
 
 ## The errors the questions meet
@@ -357,8 +357,8 @@ $ python tools/world.py run tests/language/tutorial/04_error_past_the_stop.scene
 program  04_error_past_the_stop.scene
 stop     stop when landing
 
-watch    t        low                high                label
-landing  2.021 s  2.019999999999999  2.0220000000000007  proven
+watch    t        low    high   label
+landing  2.021 s  2.020  2.022  proven
 tests/language/tutorial/04_error_past_the_stop.scene:16:12-24: error E802: the run cannot answer this question: the moment 9 s is past the stop at 2.021 s (stop when landing)
   help: the stop, the event or the index to change
 ```
@@ -545,14 +545,14 @@ $ python tools/world.py run tests/language/tutorial/04_exercise_1_answer.scene
 program  04_exercise_1_answer.scene
 stop     stop when landing
 
-watch    t                     low                 high                label
-top      1.4405000000000001 s  1.4399999999999995  1.4410000000000007  proven
-landing  2.8815 s              2.879999999999999   2.883000000000001   proven
+watch    t         low     high    label
+top      1.4405 s  1.4400  1.4410  proven
+landing  2.881 s   2.880   2.883   proven
 
-answer         value                 low                 high                label
-apex_height    10.190133377872517 m  10.183051921446966  10.197214834298068  proven
-apex_distance  20.364675298172674 m  20.350533162547663  20.378817433797686  proven
-range          40.72935059634505 m   40.68692418946818   40.77177700322192   proven
+answer         value     low     high    label
+apex_height    10.190 m  10.183  10.197  proven
+apex_distance  20.36 m   20.35   20.38   proven
+range          40.73 m   40.69   40.77   proven
 ```
 
 The top's height is v_y²/2g = (14.142)² / (2 × 9.82022) = 10.18 m, and the distance to the top is half the range.
@@ -585,13 +585,13 @@ $ python tools/world.py run tests/language/tutorial/04_exercise_2_answer.scene
 program  04_exercise_2_answer.scene
 stop     stop at 3 s
 
-watch   t        low                 high                label
-ten[1]  1.044 s  1.0419999999999996  1.0460000000000005  proven
-ten[2]  1.951 s  1.9479999999999995  1.9540000000000006  proven
+watch   t        low    high   label
+ten[1]  1.044 s  1.042  1.046  proven
+ten[2]  1.951 s  1.948  1.954  proven
 
-answer       value    low                 high                label
-going_up     1.044 s  1.0419999999999996  1.0460000000000005  proven
-coming_down  1.951 s  1.9479999999999995  1.9540000000000006  proven
+answer       value    low    high   label
+going_up     1.044 s  1.042  1.046  proven
+coming_down  1.951 s  1.948  1.954  proven
 ```
 
 By hand, 14.7 t − ½ × 9.82022 t² = 10 gives t = 1.045 s and 1.949 s, each inside its window.

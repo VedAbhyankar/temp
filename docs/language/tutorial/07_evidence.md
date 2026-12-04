@@ -44,14 +44,14 @@ $ python tools/world.py run tests/language/tutorial/07_expressions_over_readings
 program  07_expressions_over_readings.scene
 stop     stop when landing
 
-watch    t         low                high               label
-landing  2.8815 s  2.879999999999999  2.883000000000001  proven
+watch    t        low    high   label
+landing  2.881 s  2.880  2.883  proven
 
-answer            value                   low                 high                label
-range             40.72935059634505 m     40.68692418946818   40.77177700322192   proven
-flight_time       2.8815 s                2.879999999999999   2.883000000000001   proven
-average_speed     14.134773762396339 m/s  14.11268050978506   14.156867015007618  proven
-speed_at_landing  19.99856604262322 m/s   19.977724736026737  20.019407349219705  proven
+answer            value      low    high   label
+range             40.73 m    40.69  40.77  proven
+flight_time       2.881 s    2.880  2.883  proven
+average_speed     14.13 m/s  14.11  14.16  proven
+speed_at_landing  20.00 m/s  19.98  20.02  proven
 ```
 
 The average speed is the range over the flight time, 14.13 m/s. The speed at landing is 20.0 m/s, the speed the ball
@@ -94,11 +94,11 @@ $ python tools/world.py run tests/language/tutorial/07_compare_with_formula.scen
 program  07_compare_with_formula.scene
 stop     stop when landing
 
-watch    t         low                 high                label
-landing  2.0185 s  2.0179999999999993  2.0190000000000006  proven
+watch    t         low     high    label
+landing  2.0185 s  2.0180  2.0190  proven
 
 answer                      value  low  high  label
-the run against sqrt(2h/g)  agree  gap  0.0   proven
+the run against sqrt(2h/g)  agree  gap  0     proven
 ```
 
 The run agrees with the formula, and the gap is 0. A comparison with a wrong value reports the size of the miss.
@@ -131,11 +131,11 @@ $ python tools/world.py run tests/language/tutorial/07_compare_disagree.scene
 program  07_compare_disagree.scene
 stop     stop when landing
 
-watch    t         low                 high                label
-landing  2.0185 s  2.0179999999999993  2.0190000000000006  proven
+watch    t         low     high    label
+landing  2.0185 s  2.0180  2.0190  proven
 
-answer                            value     low  high                 label
-the run against a guess of 2.5 s  disagree  gap  0.38099999999999934  proven
+answer                            value     low  high   label
+the run against a guess of 2.5 s  disagree  gap  0.381  proven
 ```
 
 The gap is the distance between the nearest ends of the two ranges: 2.4 s is the lower end of the guess and 2.020 s the
@@ -217,11 +217,11 @@ $ python tools/world.py run tests/language/tutorial/07_st_pauls.scene
 program  07_st_pauls.scene
 stop     stop when landing
 
-watch    t         low                high               label
-landing  3.6955 s  3.694999999999999  3.696000000000001  proven
+watch    t         low     high    label
+landing  3.6955 s  3.6950  3.6960  proven
 
-evidence            verdict     prediction  record   σ      sep/σ  model  combined
-a fall in a vacuum  in tension  3.6955 s    4.000 s  0.072  4.2    -      -
+verdict     prediction  record   σ      sep/σ  model  combined  evidence
+in tension  3.6955 s    4.000 s  0.072  4.2    -      -         a fall in a vacuum
 ```
 
 The prediction is 3.696 s. The record is 4.0 s with a standard uncertainty of 0.0722 s, so the separation is 4.2
@@ -262,11 +262,11 @@ $ python tools/world.py run tests/language/tutorial/07_st_pauls_wide_record.scen
 program  07_st_pauls_wide_record.scene
 stop     stop when landing
 
-watch    t         low                high               label
-landing  3.6955 s  3.694999999999999  3.696000000000001  proven
+watch    t         low     high    label
+landing  3.6955 s  3.6950  3.6960  proven
 
-evidence            verdict  prediction  record  σ     sep/σ  model  combined
-a fall in a vacuum  agrees   3.6955 s    4.00 s  0.14  2.1    -      -
+verdict  prediction  record  σ     sep/σ  model  combined  evidence
+agrees   3.6955 s    4.00 s  0.14  2.1    -      -         a fall in a vacuum
 ```
 
 The verdict is "agrees". The prediction has not changed, and the record's uncertainty has doubled. A verdict is as
@@ -304,14 +304,14 @@ $ python tools/world.py run tests/language/tutorial/07_newtons_moon_test.scene
 program  07_newtons_moon_test.scene
 stop     stop when landing
 
-watch    t         low                 high                label
-landing  2.0185 s  2.0179999999999993  2.0190000000000006  proven
+watch    t         low     high    label
+landing  2.0185 s  2.0180  2.0190  proven
 
-answer  value                 low                high               label
-fall    4.9100821095122456 m  4.910082069233793  4.910082149790698  proven
+answer  value         low         high        label
+fall    4.91008211 m  4.91008207  4.91008215  proven
 
-evidence                      verdict    prediction            record               σ  sep/σ  model  combined
-Newton's pull at the surface  undecided  4.9100821095122456 m  4.903671086086448 m  -  -      -      -
+verdict    prediction    record               σ  sep/σ  model  combined  evidence
+undecided  4.91008211 m  4.903671086086448 m  -  -      -      -         Newton's pull at the surface
 ```
 
 The prediction, 4.905 m with a range of 4.900 m to 4.910 m, holds the record, and the compiler reports the difference
@@ -414,11 +414,11 @@ $ python tools/world.py run tests/language/tutorial/07_exercise_1_answer.scene
 program  07_exercise_1_answer.scene
 stop     stop when landing
 
-watch    t         low                 high                label
-landing  2.0185 s  2.0179999999999993  2.0190000000000006  proven
+watch    t         low     high    label
+landing  2.0185 s  2.0180  2.0190  proven
 
-answer                                      value     low  high               label
-the Earth's run against the Moon's formula  disagree  gap  2.942389383568336  proven
+answer                                      value     low  high     label
+the Earth's run against the Moon's formula  disagree  gap  2.94239  proven
 ```
 
 <!-- include: 07_exercise_2_answer.scene -->
@@ -449,11 +449,11 @@ $ python tools/world.py run tests/language/tutorial/07_exercise_2_answer.scene
 program  07_exercise_2_answer.scene
 stop     stop when landing
 
-watch    t         low                high               label
-landing  3.6955 s  3.694999999999999  3.696000000000001  proven
+watch    t         low     high    label
+landing  3.6955 s  3.6950  3.6960  proven
 
-evidence            verdict    prediction  record   σ      sep/σ  model  combined
-a fall in a vacuum  disagrees  3.6955 s    8.500 s  0.072  67     -      -
+verdict    prediction  record   σ      sep/σ  model  combined  evidence
+disagrees  3.6955 s    8.500 s  0.072  67     -      -         a fall in a vacuum
 ```
 
 An air globe falls in 8.5 s where a body in a vacuum falls in 3.7 s. The separation is far beyond 5σ, and the verdict

@@ -40,11 +40,11 @@ $ python tools/world.py run tests/language/tutorial/05_param_launch.scene
 program  05_param_launch.scene
 stop     stop when landing
 
-watch    t         low                high               label
-landing  2.8815 s  2.879999999999999  2.883000000000001  proven
+watch    t        low    high   label
+landing  2.881 s  2.880  2.883  proven
 
-answer  value                low                high               label
-range   40.72935059634505 m  40.68692418946818  40.77177700322192  proven
+answer  value    low    high   label
+range   40.73 m  40.69  40.77  proven
 ```
 
 Calculation by hand: v² sin 2θ / g = 400 m²/s² / 9.82022 m/s² = 40.73 m. This value is in the range of `range`.
@@ -140,11 +140,11 @@ $ python tools/world.py run tests/language/tutorial/05_part_launch.scene
 program  05_part_launch.scene
 stop     stop when landing
 
-watch    t         low                 high                label
-landing  2.0375 s  2.0359999999999996  2.0390000000000006  proven
+watch    t        low    high   label
+landing  2.038 s  2.036  2.039  proven
 
-answer  value                low                high                label
-range   35.26455444210176 m  35.21259291787056  35.316515966332965  proven
+answer  value    low    high   label
+range   35.26 m  35.21  35.32  proven
 ```
 
 Calculation by hand at 30 degrees: 400 m²/s² × sin 60° / 9.82022 m/s² = 35.27 m. This value is in the range.
@@ -179,11 +179,11 @@ $ python tools/world.py run tests/language/tutorial/05_exercise_1_answer.scene
 program  05_exercise_1_answer.scene
 stop     stop when landing
 
-watch    t         low                high               label
-landing  5.2925 s  5.290999999999999  5.294000000000002  proven
+watch    t        low    high   label
+landing  5.293 s  5.291  5.294  proven
 
-answer  value               low               high              label
-range   79.3650000000026 m  79.3200000000023  79.4100000000029  proven
+answer  value    low    high   label
+range   79.37 m  79.32  79.41  proven
 ```
 
 Calculation by hand: 900 m²/s² × sin 120° / 9.82022 m/s² = 79.37 m. This value is in the range.

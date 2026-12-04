@@ -14,7 +14,7 @@ from simulation import data
 from simulation.language import answers as A
 from simulation.language import errors, form as F, numbers, pipeline
 from simulation.language import run as R
-from simulation.language.table import columns, keys, num
+from simulation.language.table import columns, keys, num, span
 
 
 # ---- lex, parse, link -------------------------------------------------------------------------------------------
@@ -110,15 +110,13 @@ def quantity_cells(q) -> tuple:
     """(value with unit, lower end, upper end) of a reading."""
     unit = numbers.coherent_unit(q.dimension, angle=getattr(q, "angle", 0))
     unit = "" if unit in ("", "1") else f" {unit}"
-    lower, upper = q.value - q.radius, q.value + q.radius
-    text = numbers.print_range(lower, q.value, upper)
-    value = text.split(" (", 1)[0]
-    return f"{value}{unit}", repr(lower), repr(upper)
+    value, lower, upper = span(q.value - q.radius, q.value, q.value + q.radius)
+    return f"{value}{unit}", lower, upper
 
 
 def value_cells(value) -> tuple:
     if isinstance(value, A.Agreement):
-        return value.verdict, "gap", repr(value.gap)
+        return value.verdict, "gap", num(value.gap, 6)
     if isinstance(value, Vector):
         cells = [quantity_cells(c) for c in value]
         return ("(" + ", ".join(c[0] for c in cells) + ")",
@@ -163,7 +161,7 @@ def run_lines(name: str, result, form, answered, sources) -> list:
     if plain:
         out += [""] + columns(("answer", "value", "low", "high", "label"), plain)
     if evidence:
-        out += [""] + columns(("evidence", "verdict", "prediction", "record", "σ", "sep/σ", "model", "combined"),
+        out += [""] + columns(("verdict", "prediction", "record", "σ", "sep/σ", "model", "combined", "evidence"),
                               [_evidence_row(label, a) for label, a in evidence])
     return out + refused
 
@@ -173,11 +171,11 @@ def _evidence_row(label, answer) -> tuple:
     m = c.measurement
     sigma = getattr(m, "sigma", None)
     model = c.model_error
-    return (label if len(label) <= 40 else label[:37] + "...", c.verdict, quantity_cells(c.prediction)[0],
+    return (c.verdict, quantity_cells(c.prediction)[0],
             _measured(m.value, sigma), num(sigma.value) if sigma is not None else "-",
             num(c.separation) if c.separation is not None else "-",
             num(model.size.value) if model is not None else "-",
-            num(c.combined.value) if model is not None else "-")
+            num(c.combined.value) if model is not None else "-", label)
 
 
 def _measured(value, sigma) -> str:
