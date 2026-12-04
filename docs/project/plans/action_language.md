@@ -121,6 +121,27 @@ Each choice the plan left open, taken by the lane with its reason; the owner may
 9. Tiers 0 and 1 readings are compared as quantities with their ranges (E at the start against E at the stop); a
    body's state after an impact at its watch is not compared.
 
+## Decisions (milestone A1, part B, 2026-12-04, item 94)
+
+10. Decision 1 is replaced: a body with a mass in Tiers 0 and 1 steps by Störmer–Verlet on its action (`step_by_action`,
+    A10.9), the accelerations from `action_world.particle_system`'s Euler-Lagrange equations in the proven arithmetic.
+    A body with no mass and a given a(t), and a prescribed path, keep the exact closed form: each is a constraint that
+    leaves zero degrees of freedom, so nothing is left for an integrator to find. Reason: the action drives the motion
+    wherever there is motion to find; where the motion is given, the closed form is the exact solution.
+11. The Verlet body stays a Scene body (watches, readings, evidence and the calculator's check unchanged) rather than a
+    Tier 10 system in the Lagrangian component. Reason: the watches and the evidence read bodies; the step costs
+    one proven Euler-Lagrange evaluation (0.4 ms), against 20 ms a step for the Scene's World with velocity Verlet,
+    which carries its ranges by sensitivities.
+12. The truncation of each Verlet step is an estimate added to the ranges, h^2/6 |a1 - a0| in place and h/6 |a1 - a0| in
+    velocity (A5.6), not a proven bound. Reason: Verlet's local error is O(h^3) times the change of the pull, and
+    these overstate it; the calculator's proven A5.28 bound checks the body every step.
+13. Parity under `--action` is "equal run within ranges" (`compare_readings_within`): the preset side runs with
+    `action.STEP_BY_ACTION` off, the program side with it on.
+14. The principles report derives its assumptions from the world (particles and axes, fields, constraints moving or
+    fixed, the integrator the run used, the non-variational parts); A0.3 is listed only for a world nothing outside
+    drives, and an open system names what does work on it.
+
+
 ## 6. Milestones A2 and A3 (owner, 2026-12-04: focus on the language and get it done)
 
 **A2, phase space in the language.** The principles report gives the Hamiltonian (Legendre transform,
@@ -141,3 +162,26 @@ derived from the root. `theory` names a node (inferred where the program names n
 from the node to the root, computing each edge's small parameter from the run with its leading correction, and
 refuses where a parameter is not small. The assumption registry's ids map onto the edges and idealizations. Only the
 nodes the engine implements are stepped; the root is stated, not stepped.
+
+## Decisions (milestone A3, 2026-12-04, item 94)
+
+1. Where the tree lives: `physics/theories/` (tree.py, mapping.py), declared Tier 19, the top of the ladder, since its
+   nodes name every tier up to the Core Theory; the run's readings and the inference are `simulation/language/regime.py`,
+   the command `tools/world.py theory FILE`. Reason: the layers (physics reads no run; the simulation reads both).
+2. The refusal rule is the model error's (docs/guides/data.md, item 72); no threshold enters it: a limit is refused where its
+   parameter reaches the radius of its expansion, where the terms stop decreasing (v/c at 1; |U|/(m c^2) at 1/2, the
+   horizon of A15a.1; the rest at 1), on the line of the new A19.7. Below it the walk reports the leading correction.
+   So a Newtonian particle at 0.5 c is reported with its (v/c)^2/4 = 6 % correction, and one past c is refused.
+3. Which theory a run needs is infer's question: the cheapest node (Newtonian, post-Newtonian, special-relativistic,
+   quantum mechanics, classical fields, the Core Theory) whose every term to the root has its correction, times the
+   motion's extent, below the run's precision. The precision: the widest range of a body's place at the stop; else the
+   step's reach, the largest |a| dt^2/2; else the binary64 resolution of the extent. `--precision` overrides it.
+4. The weak-field parameter is |U|/(m c^2), the binding energy over the rest energy, read from the system's potential;
+   it is G M/(r c^2) for gravity and needs no reading of G M from a term written by hand.
+5. The classical limit's parameter is hbar t/(m L^2), a wave packet as wide as the motion's extent L spreading over the
+   run (Feynman and Hibbs 1965, problem 3-1); hbar/S with S = m v L vanishes at rest and fails at a turning point.
+6. The parameters and corrections are labelled estimates in binary64 at nominal values; a coefficient of order one
+   where no source computes it is printed "of order". The tree judges the regime; the run's own ranges stay proven.
+7. Mapping: an assumption is a limit (an edge), an idealization, a principle, or the engine's method (arithmetic,
+   units, steps, conventions: no claim about nature); fitted laws (A0.45, A0.50, A7.6, A7.23, A8.1, A8.3, A8.24,
+   A9.27) are marked not derived from the root. m/M is read only where the source is a planet of the registry.
