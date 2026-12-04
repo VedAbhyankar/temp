@@ -1,4 +1,3 @@
-language 1
 scene "Galileo's gun on the tower"
   description "Four level shots from 50 m, of 1000, 4000, 6000 and 10 000 braccia: all four land in 3.19 s, 567 m, 2269 m, 3404 m and 5673 m out."
   follow "Shot 1000 braccia"

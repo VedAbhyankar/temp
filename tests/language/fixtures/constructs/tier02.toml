@@ -14,4 +14,3 @@ once = false
 tier = "2"
 assumption = "A2.12"
 calls = [ { method = "set_force", args = { name = "name", force = "value" }, unless = "start" } ]
-since = 1

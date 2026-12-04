@@ -1,4 +1,3 @@
-language 1
 scene "Ranges that miss the truth"
   description "A world whose arithmetic does not round outward keeps ranges as narrow as ours and no longer holds the exact answer: after 13 steps of 0.1 s at 1 m/s its range is [1.3, 1.3000000000000003] m, and 1.3 m is outside it; our range holds it. At t = 1.8 s its own validation refuses the motion."
   follow "Body"

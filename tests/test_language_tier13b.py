@@ -37,19 +37,19 @@ CORPUS_PROGRAMS = 16
 # The Scene calls that the corpus's "# not yet:" lines name for the K10 words (the lines are comments until the words land).
 K10_CORPUS_METHODS = {"add_event", "add_light_clock", "set_gravity_at_light_speed"}
 
-HEADER = 'language 1\nscene "Example"\naxes 2\ntier 13b\n'
+HEADER = 'scene "Example"\naxes 2\ntier 13b\n'
 
 
 @pytest.fixture(scope="module")
 def table():
-    return tables.load_constructs(1, CONSTRUCTS)
+    return tables.load_constructs(CONSTRUCTS)
 
 
 def _program(text):
     """The top-level constructs of an example (its own header is added), each with its property lines as its block."""
-    lines = _lines("language 1\n" + text + "\n")
+    lines = _lines(text + "\n")
     tops = []
-    for depth, tokens in lines[1:]:
+    for depth, tokens in lines:
         if depth == 0:
             tops.append([tokens, []])
         else:
@@ -65,7 +65,7 @@ def test_the_tier13b_rows_are_in_the_tier13b_file_with_their_fields(table):
     for word in TIER13B_WORDS:
         row = table.top[word]
         assert "tier13b.toml" in row.where, (word, row.where)
-        assert row.tier == "13b" and row.assumption == ASSUMPTIONS[word] and row.since == 1, word
+        assert row.tier == "13b" and row.assumption == ASSUMPTIONS[word], word
         assert row.phase == PHASES[word] and row.once is ONCE.get(word, False), word
         assert row.built and row.say and row.example, word
         assert row.calls, word

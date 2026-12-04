@@ -19,7 +19,6 @@ a constraint between them.
 
 <!-- include: 09_rod_pendulum.scene -->
 ```scene
-language 1
 scene "A pendulum made by a rod"
 axes 2
 tier 10
@@ -96,7 +95,6 @@ The start must lie on the constraint. A rod 1.2 m long with the bob 1 m from the
 
 <!-- include: 09_rod_too_long.scene -->
 ```scene
-language 1
 scene "A rod too long"
 axes 2
 tier 10
@@ -116,7 +114,7 @@ stop at 1 s
 <!-- run: check 09_rod_too_long.scene -->
 ```console
 $ python tools/world.py check tests/language/tutorial/09_rod_too_long.scene
-tests/language/tutorial/09_rod_too_long.scene:14:12-43: error E444: Bob does not start on the constraint: |r| = 1 ± 4.5e-16 m against 1.2 ± 2.7e-16 m, r . v = 0 m^2/s
+tests/language/tutorial/09_rod_too_long.scene:13:12-43: error E444: Bob does not start on the constraint: |r| = 1 ± 4.5e-16 m against 1.2 ± 2.7e-16 m, r . v = 0 m^2/s
   help: start the particle at the rod's length from its anchor, moving across the rod
 tests/language/tutorial/09_rod_too_long.scene: 1 errors.
 ```
@@ -128,7 +126,6 @@ of the time. A bead slides on a hoop of radius 0.2 m that a motor turns about it
 
 <!-- include: 09_turning_hoop.scene -->
 ```scene
-language 1
 scene "A bead on a turning hoop"
 axes 3
 tier 10
@@ -185,7 +182,6 @@ function R, here R = 1/2 b |v|^2, and the row's name marks it: `dissipation`.
 
 <!-- include: 09_damped_oscillator.scene -->
 ```scene
-language 1
 scene "A damped oscillator"
 axes 2
 tier 10

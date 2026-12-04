@@ -34,7 +34,6 @@ from simulation.language import errors, expand, form as F, pipeline, tables
 from physics.kinematics.records import Measurement, Source, UpperLimit
 
 ROOT = Path(__file__).resolve().parents[2]
-FORMAT = 1
 ENGINE_PACKAGES = ("mathematics", "physics", "simulation")
 ENGINE_EXCLUDED = ("simulation/language",)
 
@@ -97,7 +96,7 @@ def compile_text(text: str, *, file: str, folder=None, root=pipeline.ROOT) -> tu
     checked = pipeline.check(text, file=file, folder=folder, root=root)
     if checked.errors or checked.form is None:
         return checked, None
-    return checked, {"format": FORMAT, "kind": "object", "form": F.encode_form(checked.form),
+    return checked, {"kind": "object", "form": F.encode_form(checked.form),
                      "externals": externals(checked.form)}
 
 
@@ -116,8 +115,6 @@ def loads(text: str, kind: str) -> dict:
     if not isinstance(document, dict) or document.get("kind") != kind:
         raise ToolchainError(f"not a {kind} of the scene language's toolchain (its `kind` is "
                              f"{document.get('kind') if isinstance(document, dict) else document!r})")
-    if document.get("format") != FORMAT:
-        raise ToolchainError(f"this reader reads format {FORMAT}, not {document.get('format')!r}")
     return document
 
 
@@ -253,7 +250,7 @@ def link(obj: dict, *, root: Path = ROOT, engine: Optional[dict] = None) -> tupl
                 errors.CODES["E707"]["help"]))
     if found:
         return None, sorted(found, key=errors.sort_key)
-    return {"format": FORMAT, "kind": "artifact", "engine": engine if engine is not None else stamp(),
+    return {"kind": "artifact", "engine": engine if engine is not None else stamp(),
             "form": obj["form"], "externals": obj["externals"], "parts": parts, "records": records}, []
 
 

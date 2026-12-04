@@ -1,3 +1,2 @@
-language 1
 scene "Example"
 clock register 0.1 s 23

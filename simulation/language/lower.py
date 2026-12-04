@@ -381,7 +381,7 @@ class _Lowering:
         self.lines = self.flat.split("\n")
         self.sources = {file: tuple(self.lines)}
         self.table = table
-        self.units = tables.load(1).units
+        self.units = tables.load().units
         self.statements = tuple(self.tree.body.statements)
         self.env: dict = {}
         self.axes = 1

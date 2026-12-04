@@ -1,4 +1,3 @@
-language 1
 scene "A chase on a moving deck"
   description "A cat chases a mouse on a deck moving at 5 m/s, and again on the quay: both cats catch their mice at 4 s, 8 m from the start, the deck's 8 m measured from the mast."
   follow "Cat on deck"

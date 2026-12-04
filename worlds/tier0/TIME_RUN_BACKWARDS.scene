@@ -1,4 +1,3 @@
-language 1
 scene "Time run backwards"
   description "The forward Euler run of a throw ends at 20.369380 m and 0.359560 m/s; run backward with a step of -1 ms it returns to the throw's 20 m/s at 0.0196 m above the origin: the equations do not point the arrow of time, and the Euler step does not run back to where it began."
   follow Ball

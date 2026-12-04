@@ -1,4 +1,3 @@
-language 1
 scene "A GPS clock loses 7.2 μs a day to its speed"
 axes 2
 tier 13b

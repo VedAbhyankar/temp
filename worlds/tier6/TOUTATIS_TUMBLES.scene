@@ -1,4 +1,3 @@
-language 1
 scene "Toutatis tumbles"
   description "A uniform ellipsoid of Toutatis's sides, 4.60 by 2.40 by 1.92 km, rolling about its long axis in 5.41 days while that axis circles L in 7.35 days, with no torque."
   follow Toutatis

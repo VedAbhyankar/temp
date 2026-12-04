@@ -27,7 +27,7 @@ def test_A7_6_page_is_as_t6_gives_it():
     assert page[1] == "  ours: e lies within 0, the points staying together, and 1, elastic."
     assert page[2] == "  a bend may take: a lowest within -1 and 0 and a highest within 1 and 10."
     assert page[3] == "  written: bend A7.6 L to U (E504)."
-    assert page[5].startswith("  bent by: tests/language/corpus/tier7/")
+    assert page[5].startswith("  bent by: ") and "tests/language/corpus/tier7/" in page[5]
 
 
 def test_the_listing_holds_every_registered_bend():

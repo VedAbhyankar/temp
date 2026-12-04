@@ -1,4 +1,3 @@
-language 1
 scene "A circular orbit in Euclidean space"
   description "A 1 kg moon set circling a 1e12 kg planet 10 m out at 2.58347 m/s goes round once every 24.32 s, three times in its saved 73 s run, keeping its energy and its angular momentum: force law and potential agree."
   follow Moon

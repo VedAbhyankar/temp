@@ -38,14 +38,14 @@ METRIC_CORPUS_LINES = 0  # the metric lines of the Tier 0 and Tier 1 programs, c
 
 @pytest.fixture(scope="module")
 def table():
-    return tables.load_constructs(1, CONSTRUCTS)
+    return tables.load_constructs(CONSTRUCTS)
 
 
 def _program(text):
     """The top-level constructs of an example (its own header is added), each with its property lines as its block."""
-    lines = _lines("language 1\n" + text + "\n")
+    lines = _lines(text + "\n")
     tops = []
-    for depth, tokens in lines[1:]:
+    for depth, tokens in lines:
         if depth == 0:
             tops.append([tokens, []])
         else:
@@ -56,7 +56,7 @@ def _program(text):
 def test_the_metric_row_is_in_the_tier1_file_with_its_tier_assumption_and_phase(table):
     row = table.top["metric"]
     assert "tier01.toml" in row.where, row.where
-    assert row.tier == "1" and row.assumption == "A1.3" and row.since == 1
+    assert row.tier == "1" and row.assumption == "A1.3"
     assert row.phase == 1, "set_metric is a bend (A0.43), phase 1 of I3"
     assert row.once is True
     assert row.built and row.say and row.example
@@ -204,7 +204,7 @@ def _corpus_paths():
 
 def test_the_path_row_and_its_kind_row_load_with_their_tier_assumption_and_phase(table):
     row = table.top["path"]
-    assert "tier01.toml" in row.where and row.tier == "1" and row.assumption == "A1.20" and row.since == 1
+    assert "tier01.toml" in row.where and row.tier == "1" and row.assumption == "A1.20"
     assert row.phase == 3, "add_path makes a named path, a declaration (I3)"
     assert row.once is False and row.built and row.say and row.example
     assert row.forms == ("path <name>",)

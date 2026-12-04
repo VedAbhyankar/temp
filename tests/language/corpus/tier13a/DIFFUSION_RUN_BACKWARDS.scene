@@ -1,4 +1,3 @@
-language 1
 scene "Diffusion run backwards (a diffusivity below zero)"
 axes 1
 tier 13a

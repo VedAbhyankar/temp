@@ -1,4 +1,3 @@
-language 1
 scene "Example"
 body Ball
   x 20m

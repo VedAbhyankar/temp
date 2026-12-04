@@ -1,4 +1,3 @@
-language 1
 scene "One meeting on three worlds"
   description "A ball dropped from 20 m and one thrown up at 20 m/s meet at 1 s on the Earth, the Moon and Jupiter alike; only the height of the meeting depends on the world."
   follow "Thrown on Earth"

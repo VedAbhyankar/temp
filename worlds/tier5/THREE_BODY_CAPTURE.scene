@@ -1,4 +1,3 @@
-language 1
 scene "A third body captures"
   description "A visitor meets the Earth and the Moon, passes 4000 km from the Moon's centre, gives the Moon energy and is left bound to the Earth."
   follow Visitor

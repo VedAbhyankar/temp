@@ -1,4 +1,3 @@
-language 1
 scene "Foucault's pendulum on the turning Earth"
   description "A 2.4 m pendulum at 26.9 deg S, swinging in a plane fixed among the stars, read from the floor turning beneath it at the Earth's spin times sin 26.9 deg: its plane turns anticlockwise at 6.81 deg an hour, beside the 6.8 to 7.1 measured there in 2026."
   follow Bob

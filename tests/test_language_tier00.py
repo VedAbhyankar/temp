@@ -112,10 +112,9 @@ def _lines(text):
 
 def _program(text):
     """The top-level constructs of an example, each with its property lines as its block."""
-    lines = _lines("language 1\n" + text + "\n")
-    assert lines[0][1][0].text == "language", lines[0]
+    lines = _lines(text + "\n")
     tops = []
-    for depth, tokens in lines[1:]:
+    for depth, tokens in lines:
         if depth == 0:
             tops.append([tokens, []])
         else:
@@ -126,7 +125,7 @@ def _program(text):
 
 @pytest.fixture(scope="module")
 def table():
-    return tables.load_constructs(1, CONSTRUCTS)
+    return tables.load_constructs(CONSTRUCTS)
 
 
 def test_the_table_loads_with_the_tier0_rows(table):
@@ -138,7 +137,6 @@ def test_the_table_loads_with_the_tier0_rows(table):
     for word in TIER0_WORDS:
         row = table.top[word]
         assert row.tier == "0", word
-        assert row.since == 1, word
         assert row.built, word
         assert row.phase == PHASES[word], word
         assert row.say and row.example, word
@@ -327,8 +325,7 @@ def test_every_body_line_of_the_tier0_and_tier1_programs_matches_its_row(table):
 # Sprint B33 (section 12.2): a watch extreme lowers to watch_extremum (W3, D26). The thrown ball's top, read by
 # `watch top: Ball.y max`, holds v0^2 / (2 g_R) (Tier 1's program of a throw on two axes, a copy of THROWN_UP's line).
 
-THROWN_TOP = """language 1
-scene "Ball thrown straight up, its top read"
+THROWN_TOP = """scene "Ball thrown straight up, its top read"
 axes 2
 tier 1
 step 0.001 s

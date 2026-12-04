@@ -1,4 +1,3 @@
-language 1
 scene "Rolled off a table, and dropped"
   description "From 1.225 m, one ball rolled off at 3 m/s and one let go beside it: both land at 0.5 s."
   follow "Rolled ball"

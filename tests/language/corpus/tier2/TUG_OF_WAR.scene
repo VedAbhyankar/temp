@@ -1,4 +1,3 @@
-language 1
 scene "Tug of war on ice"
   description "520 N against 500 N on a 100 kg crate: 20 N net, 0.2 m/s^2, the motion of a crate pulled by 20 N alone; 10 m in 10 s."
   follow "Crate pulled both ways"

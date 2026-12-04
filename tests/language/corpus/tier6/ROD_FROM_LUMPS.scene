@@ -1,4 +1,3 @@
-language 1
 scene "A rod from lumps"
   description "A 1 m rod of 1 kg as 2, 4, 8, 16, 32 and 64 equal lumps, each struck by one torque. The sum of m x^2 over the lumps falls short of the thin rod's mL^2/12 by mL^2/(12 N^2): the run's gap is read beside that, and its criterion is the lump spacing against the rod."
   follow "Rod of 64 lumps"

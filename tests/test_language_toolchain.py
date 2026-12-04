@@ -91,7 +91,7 @@ def test_a_part_whose_hash_the_lock_does_not_hold_is_refused(tmp_path):
 
 def test_a_program_with_an_error_writes_no_object(tmp_path, capsys):
     bad = tmp_path / "BAD.scene"
-    bad.write_text('language 1\nscene "Bad"\naxes 2\nbody Ball\n  mass 1 kg\n  x (0, 20) m\nstop when landing\n')
+    bad.write_text('scene "Bad"\naxes 2\nbody Ball\n  mass 1 kg\n  x (0, 20) m\nstop when landing\n')
     assert world.main(["compile", str(bad)]) == 1
     assert not (tmp_path / "BAD.form.json").exists()
     assert "error E" in capsys.readouterr().out
@@ -120,7 +120,7 @@ def test_compile_then_link_is_build(tmp_path):
 
 def test_the_artifact_holds_the_form_the_records_and_the_stamp(tmp_path):
     document = json.loads(build(HUYGENS, tmp_path).read_text(encoding="utf-8"))
-    assert list(document)[:3] == ["format", "kind", "engine"] and document["format"] == 1
+    assert list(document)[:2] == ["kind", "engine"]
     assert set(document["engine"]) == {"commit", "engine_sha256"} and len(document["engine"]["engine_sha256"]) == 64
     record = document["records"][0]
     assert (record["key"], record["kind"]) == ("NEWTON_MOON", "measurement") and record["sigma"] is None
@@ -188,7 +188,7 @@ def test_the_engine_hash_leaves_out_the_language_and_changes_with_the_engine(tmp
 
 def test_a_damaged_artifact_exits_2(tmp_path):
     broken = tmp_path / "broken.world"
-    broken.write_text('{"format": 1, "kind": "artifact"}\n')
+    broken.write_text('{"kind": "artifact"}\n')
     assert world.main(["run", str(broken)]) == 2
     broken.write_text("not json")
     assert world.main(["run", str(broken)]) == 2

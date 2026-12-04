@@ -1,4 +1,3 @@
-language 1
 scene "A motor spins a wheel"
   description "5 N m on a wheel of 0.5 kg m^2 gives 10 rad/s^2: after 2 s it turns at 20 rad/s, through 20 rad, the torque times the time over I."
   follow Wheel

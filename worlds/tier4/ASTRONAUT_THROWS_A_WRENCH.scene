@@ -1,4 +1,3 @@
-language 1
 scene "An astronaut throws her wrench"
   description "Adrift 20 m from her station, a 100 kg astronaut throws a 2 kg wrench away at 10 m/s and drifts home at 0.2 m/s in 100 s: momentum, zero before, is zero after."
   follow Astronaut

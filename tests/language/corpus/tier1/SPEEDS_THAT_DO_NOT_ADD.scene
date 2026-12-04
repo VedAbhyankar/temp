@@ -1,4 +1,3 @@
-language 1
 scene "Speeds that do not add: a limiting speed"
   description "In a universe whose limiting speed is 100 m/s two ships passing at 60 m/s each read 88.24 m/s from one another, not 120; two at 6 m/s read 11.957, not 12. Galileo's subtraction is the slow-speed limit of the law, off by 0.36 % at 6 m/s."
   follow "Ship A, 60 m/s east"

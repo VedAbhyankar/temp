@@ -18,7 +18,7 @@ from simulation.language import errors, expand
 ROOT = Path(__file__).resolve().parents[1]
 GOLDEN = ROOT / "tests" / "language" / "golden"
 FIXTURES = ROOT / "tests" / "language" / "fixtures"
-HEADER = 'language 1\nscene "Example"\n'
+HEADER = 'scene "Example"\n'
 PROGRAM = "program.scene"
 PARAM = "param elevation = 45 deg in [10 deg, 80 deg]\n"
 
@@ -72,7 +72,7 @@ def test_a_param_value_outside_its_range_is_E731_worded_as_the_spec_example():
     error = only(exp, "E731")
     assert error.message == "elevation's value, 85 deg, lies outside its range, 10 deg to 80 deg."
     assert error.help == "give a value within the range, or widen the range."
-    assert span_of(error) == (3, 19, 24)
+    assert span_of(error) == (2, 19, 24)
 
 
 def test_the_ends_of_a_param_range_are_included():
@@ -86,7 +86,7 @@ def test_a_list_member_outside_the_range_is_E732_at_the_member():
     exp = run(HEADER + PARAM + "sweep elevation over 10 deg, 90 deg\n")
     error = only(exp, "E732")
     assert error.message == "the member 90 deg lies outside elevation's range, 10 deg to 80 deg."
-    assert span_of(error) == (4, 30, 35)
+    assert span_of(error) == (3, 30, 35)
 
 
 # ---- S42: a range's members are exact decimals --------------------------------------------------------------------------
@@ -112,7 +112,7 @@ def test_a_step_that_does_not_divide_the_span_is_E734_with_the_spec_message():
     assert error.message == ("10 deg to 80 deg by 15 deg does not end on 80 deg: (80 - 10) / 15 is 4.666...")
     assert error.help == ("choose a step that divides the span, such as 10 deg or 14 deg, or write the members as a "
                           "list.")
-    assert span_of(error) == (4, 22, 47)
+    assert span_of(error) == (3, 22, 47)
     assert exp.members == ()
 
 
@@ -140,7 +140,7 @@ def test_a_product_above_1000_is_E733_at_the_sweep_that_passes_the_bound():
               "sweep gap over 0 to 31 by 1\nsweep rate over 0 to 31 by 1\n")
     error = only(exp, "E733")
     assert error.message == "the sweeps give 1024 members, above 1000."
-    assert span_of(error) == (6, 7, 10)
+    assert span_of(error) == (5, 7, 10)
     assert exp.members == ()
 
 
@@ -155,9 +155,9 @@ def test_a_param_swept_twice_is_E735_with_the_first_sweep_as_a_secondary_span():
     exp = run(HEADER + PARAM + "sweep elevation over 10 deg to 80 deg by 10 deg\nsweep elevation over 20 deg, 30 deg\n")
     error = only(exp, "E735")
     assert error.message == "elevation is swept twice."
-    assert span_of(error) == (5, 7, 15)
+    assert span_of(error) == (4, 7, 15)
     assert [(s.line, s.first, s.last, s.label) for s in error.secondary] == [
-        (4, 7, 15, "the first sweep of elevation")]
+        (3, 7, 15, "the first sweep of elevation")]
 
 
 # ---- S27, E736: a swept param cannot be searched -----------------------------------------------------------------------
@@ -168,7 +168,7 @@ def test_a_swept_param_cannot_be_searched_by_find_E736():
     error = only(exp, "E736")
     assert error.message == "find searches elevation, which a sweep varies."  # the table's template (E1, B23)
     assert error.help == "find over a param no sweep varies."
-    assert span_of(error) == (5, 6, 14)
+    assert span_of(error) == (4, 6, 14)
 
 
 # ---- S44 to S46: parts, their bindings, and the lock ------------------------------------------------------------------
@@ -188,7 +188,7 @@ def test_a_part_whose_hash_differs_from_its_pin_is_E702_with_both_hashes():
     assert error.message.startswith("the part worlds/parts/earth.scene hashes to ")
     assert expand.abbreviate(expand.part_hash(part)) in error.message
     assert expand.abbreviate(pinned) in error.message
-    assert span_of(error) == (3, 9, 13)
+    assert span_of(error) == (2, 9, 13)
     assert exp.statements == ()
 
 
@@ -196,28 +196,28 @@ def test_a_part_with_no_entry_in_the_lock_is_E705():
     exp = run(HEADER + "include moon\n", root=FIXTURES / "E705")
     error = only(exp, "E705")
     assert error.message == "the part worlds/parts/moon.scene has no entry in worlds/scene.lock."
-    assert span_of(error) == (3, 9, 12)
+    assert span_of(error) == (2, 9, 12)
 
 
 def test_a_part_neither_in_the_folder_nor_in_worlds_parts_is_E701():
     exp = run(HEADER + "include nowhere\n", root=FIXTURES / "E701")
     error = only(exp, "E701")
     assert error.message == "no part nowhere.scene in this file's folder or in worlds/parts/."
-    assert span_of(error) == (3, 9, 15)
+    assert span_of(error) == (2, 9, 15)
 
 
 def test_a_binding_names_a_param_of_the_part_E704():
     exp = run(HEADER + "include earth with mass = 5 kg\n", root=FIXTURES / "parts")
     error = only(exp, "E704")
     assert error.message == "earth has no param mass."
-    assert span_of(error) == (3, 20, 23)
+    assert span_of(error) == (2, 20, 23)
 
 
 def test_a_binding_outside_the_part_param_range_is_E731():
     exp = run(HEADER + "include earth with radius = 8000 km\n", root=FIXTURES / "parts")
     error = only(exp, "E731")
     assert error.message == "radius's value, 8000 km, lies outside its range, 6000 km to 7000 km."
-    assert span_of(error) == (3, 29, 35)
+    assert span_of(error) == (2, 29, 35)
 
 
 def test_a_binding_within_the_range_takes_the_param_value():

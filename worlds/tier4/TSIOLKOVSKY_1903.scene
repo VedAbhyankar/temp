@@ -1,4 +1,3 @@
-language 1
 scene "Tsiolkovsky's rockets of 1903"
   description "Four rockets of 1 kg with 1, 2, 5 and 10 kg of propellant, exhaust at 5 700 m/s as Tsiolkovsky reckoned for hydrogen and oxygen: each ends at 5 700 ln(1 + M1/M) m/s, his formula, the run's bracket holding it."
   follow "M1/M = 1"

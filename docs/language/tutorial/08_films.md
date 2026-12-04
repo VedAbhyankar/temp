@@ -11,7 +11,6 @@ The program below is chapter 3's launch with a film. The first lines are the lau
 
 <!-- include: 08_film_of_a_launch.scene -->
 ```scene
-language 1
 scene "A launch, filmed"
 
 tier 1
@@ -128,7 +127,6 @@ A shot's `from` is before its `to`. The program below runs the clock backwards.
 
 <!-- include: 08_error_shot_backwards.scene -->
 ```scene
-language 1
 scene "A shot run backwards"
 
 tier 1
@@ -151,7 +149,7 @@ shot layout plane from 2.9 s to 0 s seconds 6
 <!-- run: check 08_error_shot_backwards.scene -->
 ```console
 $ python tools/world.py check tests/language/tutorial/08_error_shot_backwards.scene
-tests/language/tutorial/08_error_shot_backwards.scene:18:24-28: error E428: the shot runs the clock from 2.9 s to 0 s, and 2.9 s is not before 0 s.
+tests/language/tutorial/08_error_shot_backwards.scene:17:24-28: error E428: the shot runs the clock from 2.9 s to 0 s, and 2.9 s is not before 0 s.
   help: write the shot's from before its to
 tests/language/tutorial/08_error_shot_backwards.scene: 1 errors.
 ```
@@ -161,7 +159,6 @@ has ended (E429). A caption or a still must lie inside the film, from 0 s to the
 
 <!-- include: 08_error_caption_outside.scene -->
 ```scene
-language 1
 scene "A caption after the film"
 
 tier 1
@@ -185,7 +182,7 @@ caption at 7 s "The ball has landed."
 <!-- run: check 08_error_caption_outside.scene -->
 ```console
 $ python tools/world.py check tests/language/tutorial/08_error_caption_outside.scene
-tests/language/tutorial/08_error_caption_outside.scene:19:12-14: error E431: the caption at 7 s lies outside the film, which lasts 6 s.
+tests/language/tutorial/08_error_caption_outside.scene:18:12-14: error E431: the caption at 7 s lies outside the film, which lasts 6 s.
   help: put the caption from 0 s to 6 s of the film's time.
 tests/language/tutorial/08_error_caption_outside.scene: 1 errors.
 ```
@@ -203,7 +200,6 @@ number of seconds that is not above zero (E430) and a second `film` line (E611).
 
 <!-- include: 08_exercise_1_answer.scene -->
 ```scene
-language 1
 scene "Exercise 1: the rise and the fall as two shots"
 
 tier 1
@@ -230,7 +226,6 @@ still at 4 s
 
 <!-- include: 08_exercise_2_answer.scene -->
 ```scene
-language 1
 scene "Exercise 2: a launch with the default film at 24 frames a second"
 
 tier 1

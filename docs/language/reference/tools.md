@@ -55,9 +55,9 @@ A real invocation, with its output and exit status:
 
 ```text
 $ python tools/world.py check tests/language/golden/E401c_target_time.scene
-tests/language/golden/E401c_target_time.scene:4:1-33: error E604: the program has no stop, so its run would go on to the run's limit of 2 000 000 steps (A0.33).
+tests/language/golden/E401c_target_time.scene:3:1-33: error E604: the program has no stop, so its run would go on to the run's limit of 2 000 000 steps (A0.33).
   help: write stop at a time, such as stop at 3 s, or stop when a watch fires.
-tests/language/golden/E401c_target_time.scene:4:16-19: error E305: Ball is no name this program declares.
+tests/language/golden/E401c_target_time.scene:3:16-19: error E305: Ball is no name this program declares.
   help: declare a body Ball.
 tests/language/golden/E401c_target_time.scene: 2 errors.
 [exit 1]
@@ -155,14 +155,14 @@ $ python tools/world.py lower tests/language/corpus/tier0/BALL_DROP.scene
       "method": "set_axes",
       "phase": 2,
       "word": "axes",
-      "span": "tests/language/corpus/tier0/BALL_DROP.scene:6:1-7",
+      "span": "tests/language/corpus/tier0/BALL_DROP.scene:5:1-7",
       "args": {
         "axes": {
           "value": {
             "count": 2
           },
           "cause": "2",
-          "span": "tests/language/corpus/tier0/BALL_DROP.scene:6:6-6"
+          "span": "tests/language/corpus/tier0/BALL_DROP.scene:5:6-6"
         }
       }
     },
@@ -170,7 +170,7 @@ $ python tools/world.py lower tests/language/corpus/tier0/BALL_DROP.scene
       "method": "set_step_size",
       "phase": 2,
       "word": "step",
-      "span": "tests/language/corpus/tier0/BALL_DROP.scene:8:1-13",
+      "span": "tests/language/corpus/tier0/BALL_DROP.scene:7:1-13",
       "args": {
         "dt": {
           "value": {
@@ -189,7 +189,7 @@ $ python tools/world.py lower tests/language/corpus/tier0/BALL_DROP.scene
             "angle": 0
           },
           "cause": "0.001 s",
-          "span": "tests/language/corpus/tier0/BALL_DROP.scene:8:6-12"
+          "span": "tests/language/corpus/tier0/BALL_DROP.scene:7:6-12"
         }
       }
     },
@@ -197,13 +197,13 @@ $ python tools/world.py lower tests/language/corpus/tier0/BALL_DROP.scene
       "method": "set_planet",
       "phase": 2,
       "word": "planet",
-      "span": "tests/language/corpus/tier0/BALL_DROP.scene:9:1-13",
+      "span": "tests/language/corpus/tier0/BALL_DROP.scene:8:1-13",
       "args": {
         "planet": {
           "value": {
             "word": "earth"
           },
-          "span": "tests/language/corpus/tier0/BALL_DROP.scene:9:8-12"
+          "span": "tests/language/corpus/tier0/BALL_DROP.scene:8:8-12"
         }
       }
     },
@@ -211,7 +211,7 @@ $ python tools/world.py lower tests/language/corpus/tier0/BALL_DROP.scene
       "method": "carry_model_error",
       "phase": 2,
       "word": "model",
-      "span": "tests/language/corpus/tier0/BALL_DROP.scene:16:1-205",
+      "span": "tests/language/corpus/tier0/BALL_DROP.scene:15:1-205",
       "args": {
         "label": {
           "value": {
@@ -235,7 +235,7 @@ $ python tools/world.py lower tests/language/corpus/tier0/BALL_DROP.scene
             "angle": 0
           },
           "cause": "uniform_field_model_error(20 m, earth)",
-          "span": "tests/language/corpus/tier0/BALL_DROP.scene:16:47-84"
+          "span": "tests/language/corpus/tier0/BALL_DROP.scene:15:47-84"
         },
         "basis": {
           "value": {
@@ -253,7 +253,7 @@ $ python tools/world.py lower tests/language/corpus/tier0/BALL_DROP.scene
       "method": "carry_model_error",
       "phase": 2,
       "word": "model",
-      "span": "tests/language/corpus/tier0/BALL_DROP.scene:17:1-236",
+      "span": "tests/language/corpus/tier0/BALL_DROP.scene:16:1-236",
       "args": {
         "label": {
           "value": {
@@ -277,7 +277,7 @@ $ python tools/world.py lower tests/language/corpus/tier0/BALL_DROP.scene
             "angle": 0
           },
           "cause": "riccioli_drag_shift()",
-          "span": "tests/language/corpus/tier0/BALL_DROP.scene:17:43-63"
+          "span": "tests/language/corpus/tier0/BALL_DROP.scene:16:43-63"
         },
         "basis": {
           "value": {
@@ -295,13 +295,13 @@ $ python tools/world.py lower tests/language/corpus/tier0/BALL_DROP.scene
       "method": "add_body",
       "phase": 3,
       "word": "body",
-      "span": "tests/language/corpus/tier0/BALL_DROP.scene:11:1-1",
+      "span": "tests/language/corpus/tier0/BALL_DROP.scene:10:1-1",
       "args": {
         "name": {
           "value": {
             "text": "Ball"
           },
-          "span": "tests/language/corpus/tier0/BALL_DROP.scene:11:6-9"
+          "span": "tests/language/corpus/tier0/BALL_DROP.scene:10:6-9"
         },
         "x": {
           "value": {
@@ -339,7 +339,7 @@ $ python tools/world.py lower tests/language/corpus/tier0/BALL_DROP.scene
             ]
           },
           "cause": "(0.0, 20.0) m",
-          "span": "tests/language/corpus/tier0/BALL_DROP.scene:13:5-17"
+          "span": "tests/language/corpus/tier0/BALL_DROP.scene:12:5-17"
         },
         "v": {
           "value": {
@@ -377,7 +377,7 @@ $ python tools/world.py lower tests/language/corpus/tier0/BALL_DROP.scene
             ]
           },
           "cause": "(0.0, 0.0) m/s",
-          "span": "tests/language/corpus/tier0/BALL_DROP.scene:14:5-18"
+          "span": "tests/language/corpus/tier0/BALL_DROP.scene:13:5-18"
         },
         "mass": {
           "value": {
@@ -396,7 +396,7 @@ $ python tools/world.py lower tests/language/corpus/tier0/BALL_DROP.scene
             "angle": 0
           },
           "cause": "1.0 kg",
-          "span": "tests/language/corpus/tier0/BALL_DROP.scene:12:8-13"
+          "span": "tests/language/corpus/tier0/BALL_DROP.scene:11:8-13"
         }
       }
     },
@@ -404,7 +404,7 @@ $ python tools/world.py lower tests/language/corpus/tier0/BALL_DROP.scene
       "method": "watch_position",
       "phase": 5,
       "word": "watch",
-      "span": "tests/language/corpus/tier0/BALL_DROP.scene:18:1-31",
+      "span": "tests/language/corpus/tier0/BALL_DROP.scene:17:1-31",
       "args": {
         "object_id": {
           "value": {
@@ -431,7 +431,7 @@ $ python tools/world.py lower tests/language/corpus/tier0/BALL_DROP.scene
             "angle": 0
           },
           "cause": "0.0 m",
-          "span": "tests/language/corpus/tier0/BALL_DROP.scene:18:26-30"
+          "span": "tests/language/corpus/tier0/BALL_DROP.scene:17:26-30"
         },
         "axis": {
           "value": {
@@ -444,7 +444,7 @@ $ python tools/world.py lower tests/language/corpus/tier0/BALL_DROP.scene
       "method": "stop_when",
       "phase": 6,
       "word": "stop",
-      "span": "tests/language/corpus/tier0/BALL_DROP.scene:19:1-13",
+      "span": "tests/language/corpus/tier0/BALL_DROP.scene:18:1-13",
       "args": {
         "watch": {
           "value": {
@@ -466,7 +466,7 @@ $ python tools/world.py lower tests/language/corpus/tier0/BALL_DROP.scene
   "questions": [
     {
       "kind": "evidence",
-      "span": "tests/language/corpus/tier0/BALL_DROP.scene:20:1-179",
+      "span": "tests/language/corpus/tier0/BALL_DROP.scene:19:1-179",
       "label": null,
       "args": {
         "theory": {
@@ -475,7 +475,7 @@ $ python tools/world.py lower tests/language/corpus/tier0/BALL_DROP.scene
         "prediction": {
           "question": {
             "kind": "literal",
-            "span": "tests/language/corpus/tier0/BALL_DROP.scene:20:57-57",
+            "span": "tests/language/corpus/tier0/BALL_DROP.scene:19:57-57",
             "label": null,
             "args": {
               "value": {
@@ -674,9 +674,9 @@ A real invocation, with its output and exit status:
 
 ```text
 $ python tools/world.py compile tests/language/golden/E401c_target_time.scene
-tests/language/golden/E401c_target_time.scene:4:1-33: error E604: the program has no stop, so its run would go on to the run's limit of 2 000 000 steps (A0.33).
+tests/language/golden/E401c_target_time.scene:3:1-33: error E604: the program has no stop, so its run would go on to the run's limit of 2 000 000 steps (A0.33).
   help: write stop at a time, such as stop at 3 s, or stop when a watch fires.
-tests/language/golden/E401c_target_time.scene:4:16-19: error E305: Ball is no name this program declares.
+tests/language/golden/E401c_target_time.scene:3:16-19: error E305: Ball is no name this program declares.
   help: declare a body Ball.
 tests/language/golden/E401c_target_time.scene: 2 errors.
 [exit 1]
@@ -713,7 +713,7 @@ A real invocation, with its output and exit status:
 
 ```text
 $ python tools/world.py link tests/language/golden_link/E715_record_gone.form.json
-HUYGENS_SECOND.scene:14:1-163: error E715: the record dataset NEWTON_SUN "Newton's moon test, a body's fall at the Earth's surface in one second" is not in simulation/datasets.
+HUYGENS_SECOND.scene:13:1-163: error E715: the record dataset NEWTON_SUN "Newton's moon test, a body's fall at the Earth's surface in one second" is not in simulation/datasets.
   help: name a dataset and a label that simulation/datasets holds, then compile again
 tests/language/golden_link/E715_record_gone.form.json: 1 errors.
 [exit 1]
@@ -752,9 +752,9 @@ A real invocation, with its output and exit status:
 
 ```text
 $ python tools/world.py build tests/language/golden/E401c_target_time.scene
-tests/language/golden/E401c_target_time.scene:4:1-33: error E604: the program has no stop, so its run would go on to the run's limit of 2 000 000 steps (A0.33).
+tests/language/golden/E401c_target_time.scene:3:1-33: error E604: the program has no stop, so its run would go on to the run's limit of 2 000 000 steps (A0.33).
   help: write stop at a time, such as stop at 3 s, or stop when a watch fires.
-tests/language/golden/E401c_target_time.scene:4:16-19: error E305: Ball is no name this program declares.
+tests/language/golden/E401c_target_time.scene:3:16-19: error E305: Ball is no name this program declares.
   help: declare a body Ball.
 tests/language/golden/E401c_target_time.scene: 2 errors.
 [exit 1]

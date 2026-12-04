@@ -1,4 +1,3 @@
-language 1
 scene "Ball dropped from 20 m"
   description "The spec's first scenario: a ball let go 20 m up lands at 2.018 s; the run notices it in the step ending at 2.019 s, at 19.83 m/s."
   follow "Ball"

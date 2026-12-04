@@ -12,7 +12,7 @@ The first compiler, of the dialect before language 1, was deleted by the switch.
 - units.py (B14): the unit table's rows as dimensions, angle exponents and scales (L12, L13);
 - types.py (B14): the types of quantities and vectors and the operations of S11 and S13;
 - signatures.py (B17): the form reader and the matcher of the construct table (section 2.8, I6), with E220 to E222;
-- lexer.py (B9): the tokens, spans and comment trivia of L1 to L11, and the lexical errors E101 to E106, E108, E109;
+- lexer.py (B9): the tokens, spans and comment trivia of L1 to L11, and the lexical errors E102 to E106, E108;
 - records.py (B15c): the dataset records of D13, `dataset KEY "label"` and its 3σ range, with E711 to E714;
 - evaluate.py (B15a): the literals, the scale applied once (L13), +- and (quoted) (L15), the ends form and (exactly) (K3), with E107, E402 and E424;
 - expressions.py (B10): the expressions and units of sections 2.5 and 2.6, with E214, E215, E217 and E218 at their spans;

@@ -1,4 +1,3 @@
-language 1
 scene "Goddard's first liquid-fuelled flight"
   description "Auburn, 16 March 1926: 41 ft up, 184 ft away, in 2.5 s. A 40 N engine, the estimate usually quoted, cannot fly it; the record asks for about 117 N and a thrust that turns over, drag left out."
   follow "117 N, the record"

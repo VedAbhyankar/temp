@@ -31,8 +31,7 @@ def test_launch_45_equations_agree_with_the_scene():
     assert rows and all(ok for *_rest, ok in rows)
 
 
-BASE = """language 1
-scene "x"
+BASE = """scene "x"
 axes 2
 tier 10
 step 0.001 s

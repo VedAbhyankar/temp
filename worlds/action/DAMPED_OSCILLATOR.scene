@@ -1,4 +1,3 @@
-language 1
 scene "A damped oscillator"
   description "A 0.5 kg block on a spring of 8 N/m with a drag of 0.4 kg/s, on a level air table: the Rayleigh function R = 1/2 b |v|^2 is not part of the action, and E falls at 2R."
   no_evidence "an idealized oscillator with the scenario's own numbers: the table's support balances the planet's pull, a drag proportional to the speed"

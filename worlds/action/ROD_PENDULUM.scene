@@ -1,4 +1,3 @@
-language 1
 scene "A pendulum made by a rod"
   description "A bob held 1 m from a pivot by a constraint, in the Earth's pull: the compiler finds the angle itself."
   no_evidence "an idealized pendulum with the scenario's own numbers: a rigid massless rod, no air"

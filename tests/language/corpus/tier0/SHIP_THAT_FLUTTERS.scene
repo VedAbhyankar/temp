@@ -1,4 +1,3 @@
-language 1
 scene "A ship that flutters"
   description "The cabin of Galileo's ship with the deck accelerating at 0.5 m/s^2: the two jumps are no longer equal, and their sum is minus a t squared."
   follow "Mark on the deck"

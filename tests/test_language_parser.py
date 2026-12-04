@@ -31,7 +31,7 @@ def _lex(program: str):
 
 def _rhs(text: str):
     """The tokens of `let v = TEXT` and the index of TEXT's first token."""
-    tokens = _lex(f'language 1\nscene "x"\nlet v = {text}\n')
+    tokens = _lex(f'scene "x"\nlet v = {text}\n')
     start = next(i for i, t in enumerate(tokens) if t.kind is K.EQUALS) + 1
     return tokens, start
 
@@ -315,7 +315,7 @@ def test_a_slash_before_a_unit_is_the_unit_slash():
 
 
 def test_parse_unit_reads_a_unit_at_its_index():
-    tokens = _lex('language 1\nscene "x"\nlet v = kg/(m s)\n')
+    tokens = _lex('scene "x"\nlet v = kg/(m s)\n')
     start = next(i for i, t in enumerate(tokens) if t.text == "kg")
     parsed = parse_unit(tokens, start, file="t.scene")
     assert parsed.errors == ()
@@ -327,10 +327,10 @@ def test_parse_unit_reads_a_unit_at_its_index():
 
 
 def test_E214_reads_kg_slash_m_s_as_two_ways_at_the_golden_span():
-    parsed = _program_errors('language 1\nscene "Example"\nlet mu = 1 kg/m s\n', 3, "1")
+    parsed = _program_errors('scene "Example"\nlet mu = 1 kg/m s\n', 2, "1")
     assert [e.code for e in parsed.errors] == ["E214"]
     error = parsed.errors[0]
-    assert _span(error) == (3, 12, 17)
+    assert _span(error) == (2, 12, 17)
     assert error.message == "kg/m s reads two ways, kg s/m or kg/(m s)."
     assert error.help == (
         "write kg/(m s), or kg s/m; a slash takes the one unit or the parenthesised product after it."
@@ -342,48 +342,48 @@ def test_E214_reads_kg_slash_m_s_as_two_ways_at_the_golden_span():
     [("let mu = 1 kg s/m", "1"), ("let mu = 1 kg/(m s)", "1"), ("let c_p = 4186 J/(kg K)", "4186")],
 )
 def test_E214_is_not_reported_for_a_written_unit_that_reads_one_way(line, first):
-    parsed = _program_errors(f'language 1\nscene "Example"\n{line}\n', 3, first)
+    parsed = _program_errors(f'scene "Example"\n{line}\n', 2, first)
     assert parsed.errors == ()
 
 
 def test_E215_marks_the_number_after_a_quantity_at_its_span():
-    parsed = _program_errors('language 1\nscene "Example"\nclock register 0.1 s 23\n', 3, "0.1")
+    parsed = _program_errors('scene "Example"\nclock register 0.1 s 23\n', 2, "0.1")
     assert [e.code for e in parsed.errors] == ["E215"]
-    assert _span(parsed.errors[0]) == (3, 22, 23)
+    assert _span(parsed.errors[0]) == (2, 22, 23)
 
 
 def test_E215_takes_the_reciprocal_unit_of_a_number_after_a_quantity():
-    parsed = _program_errors('language 1\nscene "Example"\nlet x = 2 m 1/s\n', 3, "2")
+    parsed = _program_errors('scene "Example"\nlet x = 2 m 1/s\n', 2, "2")
     assert [e.code for e in parsed.errors] == ["E215"]
-    assert _span(parsed.errors[0]) == (3, 13, 13)
+    assert _span(parsed.errors[0]) == (2, 13, 13)
 
 
 def test_E217_refuses_a_second_power_at_the_second_caret_through_its_exponent():
-    parsed = _program_errors('language 1\nscene "Example"\nlet p = 2^3^2\n', 3, "2")
+    parsed = _program_errors('scene "Example"\nlet p = 2^3^2\n', 2, "2")
     assert [e.code for e in parsed.errors] == ["E217"]
-    assert _span(parsed.errors[0]) == (3, 12, 13)
+    assert _span(parsed.errors[0]) == (2, 12, 13)
 
 
 def test_E217_refuses_a_name_as_an_exponent_through_the_caret():
-    parsed = _program_errors('language 1\nscene "Example"\nlet p = 2^x\n', 3, "2")
+    parsed = _program_errors('scene "Example"\nlet p = 2^x\n', 2, "2")
     assert [e.code for e in parsed.errors] == ["E217"]
-    assert _span(parsed.errors[0]) == (3, 10, 11)
+    assert _span(parsed.errors[0]) == (2, 10, 11)
 
 
 def test_E217_refuses_a_decimal_exponent_through_the_caret():
-    parsed = _program_errors('language 1\nscene "Example"\nlet p = 2^1.5\n', 3, "2")
+    parsed = _program_errors('scene "Example"\nlet p = 2^1.5\n', 2, "2")
     assert [e.code for e in parsed.errors] == ["E217"]
-    assert _span(parsed.errors[0]) == (3, 10, 13)
+    assert _span(parsed.errors[0]) == (2, 10, 13)
 
 
 def test_E218_refuses_a_unit_after_a_name_through_the_unit():
-    parsed = _program_errors('language 1\nscene "Example"\nlet x = omega rad/s\n', 3, "omega")
+    parsed = _program_errors('scene "Example"\nlet x = omega rad/s\n', 2, "omega")
     assert [e.code for e in parsed.errors] == ["E218"]
-    assert _span(parsed.errors[0]) == (3, 15, 19)
+    assert _span(parsed.errors[0]) == (2, 15, 19)
 
 
 def test_E218_is_not_reported_for_a_unit_after_a_number():
-    parsed = _program_errors('language 1\nscene "Example"\nlet x = 2 m\n', 3, "2")
+    parsed = _program_errors('scene "Example"\nlet x = 2 m\n', 2, "2")
     assert parsed.errors == ()
 
 
@@ -391,7 +391,7 @@ def test_E218_is_not_reported_for_a_unit_after_a_number():
 
 
 def test_an_expression_ends_where_a_word_begins():
-    tokens = _lex('language 1\nscene "Example"\nclock register 0.1 s places 23\n')
+    tokens = _lex('scene "Example"\nclock register 0.1 s places 23\n')
     start = next(i for i, t in enumerate(tokens) if t.text == "0.1")
     parsed = parse_expression(tokens, start, file="t.scene")
     assert parsed.node is not None and parsed.errors == ()
@@ -399,14 +399,14 @@ def test_an_expression_ends_where_a_word_begins():
 
 
 def test_no_expression_begins_at_a_keyword_and_nothing_is_read():
-    tokens = _lex('language 1\nscene "Example"\nlet v = 2\n')
+    tokens = _lex('scene "Example"\nlet v = 2\n')
     start = next(i for i, t in enumerate(tokens) if t.text == "let")
     parsed = parse_expression(tokens, start, file="t.scene")
     assert parsed.node is None and parsed.end == start and parsed.failed_at is None
 
 
 def test_a_missing_operand_fails_at_the_token_where_it_is_missing():
-    tokens = _lex('language 1\nscene "Example"\nlet x = 2 +\n')
+    tokens = _lex('scene "Example"\nlet x = 2 +\n')
     start = next(i for i, t in enumerate(tokens) if t.text == "2")
     parsed = parse_expression(tokens, start, file="t.scene")
     assert parsed.node is None
@@ -417,7 +417,7 @@ def test_a_missing_operand_fails_at_the_token_where_it_is_missing():
 
 from simulation.language import parser as P  # noqa: E402
 
-GOOD_HEAD = 'language 1\nscene "Example"\n'
+GOOD_HEAD = 'scene "Example"\n'
 CORPUS_ROOTS = (ROOT / "worlds", ROOT / "tests" / "language" / "corpus")
 
 
@@ -573,22 +573,21 @@ def test_a_name_node_holds_its_text_without_quotes():
 
 
 def test_the_header_annotations_are_a_block_of_constructs():
-    text = 'language 1\nscene "Ball"\n  view vertical\n  follow Ball\n  show position, velocity\ntier 0\n'
+    text = 'scene "Ball"\n  view vertical\n  follow Ball\n  show position, velocity\ntier 0\n'
     tree = _run(text).tree
     assert tree.body.header.annotations is not None
     assert [c.word.text for c in tree.body.header.annotations.constructs] == ["view", "follow", "show"]
 
 
 def test_a_part_file_opens_with_its_title_and_holds_no_header():
-    tree = _run('language 1\npart "The Earth"\nparam place = (1.496e11, 0) m in [(1.4e11, 0) m, (1.6e11, 0) m]\n').tree
+    tree = _run('part "The Earth"\nparam place = (1.496e11, 0) m in [(1.4e11, 0) m, (1.6e11, 0) m]\n').tree
     assert isinstance(tree.body, S.PartFile) and tree.body.title.text == '"The Earth"'
     assert [type(s.alternative) for s in tree.body.statements] == [S.Param]
 
 
-def test_a_program_parses_to_a_file_with_its_version_and_comments():
-    tree = _run("# the file\nlanguage 1  # the version\n" + GOOD_HEAD[len("language 1\n"):] + "tier 0\n").tree
+def test_a_program_parses_to_a_file_with_its_comments():
+    tree = _run("# the file\n" + GOOD_HEAD + "tier 0\n").tree
     assert tree.comments == ("# the file",)
-    assert tree.version.number.text == "1" and tree.version.comments == ("# the version",)
 
 
 # ---- the thirteen places of section 2.10, each decided both ways -------------------------------------------------
@@ -601,7 +600,7 @@ def test_place_1_a_keyword_begins_its_statement_and_a_name_a_construct():
 
 def test_place_2_a_scene_or_a_part_follows_the_version_line():
     assert isinstance(_run(GOOD_HEAD).tree.body, S.SceneFile)
-    assert isinstance(_run('language 1\npart "P"\n').tree.body, S.PartFile)
+    assert isinstance(_run('part "P"\n').tree.body, S.PartFile)
 
 
 def test_place_3_a_watch_label_has_its_colon_and_a_reading_has_none():
@@ -682,21 +681,21 @@ def test_E200_names_the_rule_and_the_token_where_it_fails():
     error = _only_error(GOOD_HEAD + "let = 1 m\n")
     assert error.code == "E200"
     assert error.message.startswith("in let, expected one of") and error.message.endswith("found =.")
-    assert _at(error) == (3, 5, 5)
+    assert _at(error) == (2, 5, 5)
 
 
 def test_E201_refuses_a_tier_before_the_header_at_the_tier_at():
-    error = _only_error('language 1\ntier 0\nscene "Example"\n')
+    error = _only_error('tier 0\nscene "Example"\n')
     assert error.code == "E201"
-    assert _at(error) == (2, 1, 4)
-    assert error.message == 'a scene file opens with its header, scene "title", after the version line; found tier.'
-    assert error.help == "move the scene line to line 2"
+    assert _at(error) == (1, 1, 4)
+    assert error.message == 'a scene file opens with its header, scene "title"; found tier.'
+    assert error.help == "move the scene line to the top"
 
 
 def test_E202_refuses_a_stop_in_a_part_at_the_stop_at():
-    error = _only_error('language 1\npart "The Earth"\nstop at 1 day\n')
+    error = _only_error('part "The Earth"\nstop at 1 day\n')
     assert error.code == "E202"
-    assert _at(error) == (3, 1, 4)
+    assert _at(error) == (2, 1, 4)
     assert error.help == "remove the stop line from the part"
 
 
@@ -704,7 +703,7 @@ def test_E203_refuses_a_label_not_followed_by_a_colon_at_the_next_word():
     text = GOOD_HEAD + "body Ball\n  x 20 m\n  a -9.8 m/s^2\nwatch landing Ball.x reaches 0 m\nstop when landing\n"
     error = _only_error(text)
     assert error.code == "E203"
-    assert _at(error) == (6, 15, 18)
+    assert _at(error) == (5, 15, 18)
     assert error.message == "in a watch, a label is followed by a colon; found Ball after the label landing."
 
 
@@ -712,19 +711,19 @@ def test_E204_refuses_a_value_after_against_at_the_value_at():
     error = _only_error(GOOD_HEAD + 'evidence "Newton": Moon.a.x at 0 s against 0.0027 m/s^2\n')
     assert error.code == "E204"
     assert error.message == "evidence sets a prediction against a dataset record; found a value."
-    assert _at(error) == (3, 44, 55)
+    assert _at(error) == (2, 44, 55)
 
 
 def test_E210_marks_the_bracket_that_is_not_closed_on_its_line():
     error = _only_error(GOOD_HEAD + "let x = (1 m\n")
     assert error.code == "E210"
-    assert _at(error) == (3, 9, 9)
+    assert _at(error) == (2, 9, 9)
 
 
 def test_E216_marks_the_second_value_of_two_in_a_row():
     error = _only_error(GOOD_HEAD + 'body Ball 1 m "Cue"\n')
     assert error.code == "E216"
-    assert _at(error) == (3, 15, 19)
+    assert _at(error) == (2, 15, 19)
 
 
 def test_E216_is_not_reported_when_a_word_or_a_comma_separates_the_values():
@@ -735,13 +734,13 @@ def test_E216_is_not_reported_when_a_word_or_a_comma_separates_the_values():
 def test_E215_marks_the_number_after_a_quantity_in_a_phrase():
     error = _only_error(GOOD_HEAD + "clock register 0.1 s 23\n")
     assert error.code == "E215"
-    assert _at(error) == (3, 22, 23)
+    assert _at(error) == (2, 22, 23)
 
 
 def test_E218_refuses_a_unit_after_a_grouping_of_one_expression_through_the_unit():
     error = _only_error(GOOD_HEAD + "let halfway = (gap) s\n")
     assert error.code == "E218"
-    assert _at(error) == (3, 21, 21)
+    assert _at(error) == (2, 21, 21)
     assert error.message.endswith("follows a grouping.")
 
 
@@ -765,24 +764,9 @@ def test_a_clean_program_has_no_errors_and_a_tree():
 # ---- the accepted and the corpus programs parse with no error (B11's check) ------------------------------------------
 
 
-NO_VERSION = (
-    "wrong under the spec: the program states no version (L1, G2: `language 1` is its first line), so E101; "
-    "the parser is not bent to it. With the line added, the program parses (checked when B11 landed)."
-)
-
-
 def _programs(roots):
-    """Every corpus program. A program whose first line is no version line is an expected failure (strict: it turns
-    to a failure of the test once its version line is written)."""
-    found = []
-    for root in roots:
-        if root.exists():
-            for path in sorted(root.rglob("*.scene")):
-                if path.read_text(encoding="utf-8").lstrip().startswith("language"):
-                    found.append(path)
-                else:
-                    found.append(pytest.param(path, marks=pytest.mark.xfail(strict=True, reason=NO_VERSION)))
-    return found
+    """Every corpus program."""
+    return [path for root in roots if root.exists() for path in sorted(root.rglob("*.scene"))]
 
 
 def _accepted_params():
@@ -810,8 +794,8 @@ def test_every_corpus_program_parses_with_no_error(path):
 # both lines with no syntax error and the checker reports both. The parser's own two-fault case is C2 with a syntax
 # fault on each of its two lines; both are reported once, in order, at their spans.
 
-C2 = 'language 1\nscene "Example"\nbody B\n  mass 2 s\n  x 3 kg\n'
-C2_SYNTAX = 'language 1\nscene "Example"\nbody B\n  mass 2 kg )\n  x 3 m )\n'
+C2 = 'scene "Example"\nbody B\n  mass 2 s\n  x 3 kg\n'
+C2_SYNTAX = 'scene "Example"\nbody B\n  mass 2 kg )\n  x 3 m )\n'
 
 
 def _body_constructs(result):
@@ -829,13 +813,13 @@ def test_C2_parses_with_no_syntax_error_so_the_checker_sees_both_properties():
 def test_C2_with_a_syntax_fault_on_each_line_gives_both_errors_in_order_at_their_spans():
     result = _run(C2_SYNTAX, "c2.scene")
     assert [(e.code, e.primary.line, e.primary.first, e.primary.last) for e in result.errors] == [
-        ("E200", 4, 13, 13),
-        ("E200", 5, 9, 9),
+        ("E200", 3, 13, 13),
+        ("E200", 4, 9, 9),
     ]
 
 
 def test_a_broken_property_inside_a_block_skips_its_line_and_keeps_the_block():
-    text = 'language 1\nscene "x"\nbody Ball\n  mass 2 kg )\n  x 3 m\n  v 1 m/s\n'
+    text = 'scene "x"\nbody Ball\n  mass 2 kg )\n  x 3 m\n  v 1 m/s\n'
     result = _run(text, "t.scene")
     assert [e.code for e in result.errors] == ["E200"]
     block = _body_constructs(result)[0].block
@@ -843,7 +827,7 @@ def test_a_broken_property_inside_a_block_skips_its_line_and_keeps_the_block():
 
 
 def test_a_broken_property_does_not_end_the_block_at_its_dedent_early():
-    text = 'language 1\nscene "x"\nbody Ball\n  x 3 m )\n  v 1 m/s\nlet y = 2 m\n'
+    text = 'scene "x"\nbody Ball\n  x 3 m )\n  v 1 m/s\nlet y = 2 m\n'
     result = _run(text, "t.scene")
     assert [e.code for e in result.errors] == ["E200"]
     assert [type(s.alternative).__name__ for s in result.tree.body.statements] == ["Construct", "Let"]
@@ -851,40 +835,40 @@ def test_a_broken_property_does_not_end_the_block_at_its_dedent_early():
 
 
 def test_a_statement_left_out_by_an_error_still_declares_its_name():
-    result = _run('language 1\nscene "x"\nlet x 3 m\n', "t.scene")
+    result = _run('scene "x"\nlet x 3 m\n', "t.scene")
     assert [e.code for e in result.errors] == ["E200"]
     assert [t.text for t in result.declared] == ["x"]
 
 
 def test_a_construct_left_out_by_an_error_declares_the_name_it_read():
-    result = _run('language 1\nscene "x"\nbody Ball )\n', "t.scene")
+    result = _run('scene "x"\nbody Ball )\n', "t.scene")
     assert [e.code for e in result.errors] == ["E200"]
     assert [t.text for t in result.declared] == ["Ball"]
 
 
 def test_a_statement_that_fails_before_its_name_declares_nothing():
-    result = _run('language 1\nscene "x"\nlet = 3 m\n', "t.scene")
+    result = _run('scene "x"\nlet = 3 m\n', "t.scene")
     assert [e.code for e in result.errors] == ["E200"]
     assert result.declared == ()
 
 
 def test_an_error_inside_an_expression_does_not_stop_the_next_statement():
-    result = _run('language 1\nscene "x"\nlet a = 2 m +\nlet b = 2 m\n', "t.scene")
+    result = _run('scene "x"\nlet a = 2 m +\nlet b = 2 m\n', "t.scene")
     assert [e.code for e in result.errors] == ["E200"]
     assert [type(s.alternative).__name__ for s in result.tree.body.statements] == ["Let"]
     assert result.tree.body.statements[0].alternative.name.text == "b"
 
 
 def test_an_unexpected_indent_is_reported_once_and_its_block_is_skipped():
-    text = 'language 1\nscene "x"\nlet a = 1 m\n  let b = 2 m\n  let c = 3 m\nlet d = 4 m\n'
+    text = 'scene "x"\nlet a = 1 m\n  let b = 2 m\n  let c = 3 m\nlet d = 4 m\n'
     result = _run(text, "t.scene")
     assert [e.code for e in result.errors] == ["E200"]
-    assert result.errors[0].primary.line == 4
+    assert result.errors[0].primary.line == 3
     assert [s.alternative.name.text for s in result.tree.body.statements] == ["a", "d"]
 
 
 def test_an_over_indented_line_after_a_broken_property_is_skipped_with_it_and_the_block_keeps_its_end():
-    text = 'language 1\nscene "x"\nbody Ball\n  x 3 m )\n      v 1 m/s\n  w 2 m\nlet y = 2 m\n'
+    text = 'scene "x"\nbody Ball\n  x 3 m )\n      v 1 m/s\n  w 2 m\nlet y = 2 m\n'
     result = _run(text, "t.scene")
     assert [e.code for e in result.errors] == ["E200"]
     assert [type(s.alternative).__name__ for s in result.tree.body.statements] == ["Construct", "Let"]
@@ -892,7 +876,7 @@ def test_an_over_indented_line_after_a_broken_property_is_skipped_with_it_and_th
 
 
 def test_every_error_is_reported_once_at_one_span():
-    text = 'language 1\nscene "x"\nbody B\n  mass 2 kg )\n  x 3 m ) (\nlet q = (1 m\n'
+    text = 'scene "x"\nbody B\n  mass 2 kg )\n  x 3 m ) (\nlet q = (1 m\n'
     result = _run(text, "t.scene")
     spans = [(e.primary.line, e.primary.first, e.primary.last) for e in result.errors]
     assert len(spans) == len(set(spans))
@@ -943,6 +927,6 @@ def test_fuzzed_programs_never_raise_and_report_each_error_once(index):
 
 
 def test_a_broken_header_is_reported_once_and_the_statements_after_it_are_read():
-    result = _run('language 1\nscene "x" )\nlet a = 1 m\nlet b = (2 m\nlet q = 3 m\n', "t.scene")
+    result = _run('scene "x" )\nlet a = 1 m\nlet b = (2 m\nlet q = 3 m\n', "t.scene")
     assert [e.code for e in result.errors] == ["E200", "E210"]
     assert [s.alternative.name.text for s in result.tree.body.statements] == ["a", "q"]

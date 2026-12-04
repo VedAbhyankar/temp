@@ -46,7 +46,6 @@ phase = 1
 once = true
 tier = "1"
 assumption = "A1.3"
-since = 1
 calls = [
   { method = "set_metric", args = { name = "metric" }, if = { metric = "manhattan" } },
   { method = "set_metric", args = { name = "metric" }, if = { metric = "chebyshev" } },
@@ -85,7 +84,6 @@ phase = 3
 once = false
 tier = "1"
 assumption = "A1.20"
-since = 1
 calls = [
   { method = "add_path", build = "physics.kinematics.curvilinear.circle", build_args = { centre = "centre", radius = "radius", phase = "phase", rate = "rate", rate_change = "rate_change" }, args = { name = "name", pole = "pole" }, if = { kind = "circle" } },
   { method = "add_path", build = "physics.kinematics.curvilinear.constant_acceleration", build_args = { x0 = "x", v0 = "v", a0 = "a" }, args = { name = "name", pole = "pole" }, if = { kind = "constant_acceleration" } },
@@ -148,7 +146,6 @@ phase = 3
 once = true
 tier = "1"
 assumption = "A1.20"
-since = 1
 calls = []
 say = "the path is a {kind}, read at the scene's clock"
 
@@ -178,7 +175,6 @@ phase = 3
 once = false
 tier = "1"
 assumption = "A1.20"
-since = 1
 calls = [
   { method = "add_curve", build = "physics.kinematics.guides.circle", build_args = { centre = "centre", radius = "radius", phase = "phase" }, args = { name = "name", pole = "pole" }, if = { kind = "circle" } },
   { method = "add_curve", build = "physics.kinematics.curvilinear.constant_acceleration", build_args = { x0 = "x", v0 = "v", a0 = "a" }, args = { name = "name", pole = "pole" }, if = { kind = "constant_acceleration" } },
@@ -236,6 +232,5 @@ phase = 3
 once = true
 tier = "1"
 assumption = "A1.20"
-since = 1
 calls = []
 say = "the curve is a {kind}"

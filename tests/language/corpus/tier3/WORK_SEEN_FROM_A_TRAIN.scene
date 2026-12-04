@@ -1,4 +1,3 @@
-language 1
 scene "Work seen from a train"
   description "One 100 N push for 0.2 s on a 2 kg ball at rest and on one riding a train at 30 m/s: it does 100 J on the first and 700 J on the second, each gains exactly that, and the train the thrower stands on gives up the 600 J between them."
   follow "Ball thrown on the train"

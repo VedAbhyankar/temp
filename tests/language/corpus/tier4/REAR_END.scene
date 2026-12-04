@@ -1,4 +1,3 @@
-language 1
 scene "A rear-end collision"
   description "A 1500 kg car at 20 m/s runs into a 1000 kg car ahead at 10 m/s, and they lock together at 16 m/s; 30 kJ of kinetic energy is lost."
   follow "Car behind"

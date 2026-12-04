@@ -1,4 +1,3 @@
-language 1
 scene "Newton's pendulum collisions"
   description "Newton's three worked cases from the Principia, equal balls meeting with 9 and 0, 12 and -6, 14 and 5 parts of motion: they leave with 2 and 7, -2 and 8, 5 and 14, the changes equal and opposite, as his pendulums showed without an error of 3 inches."
   follow "B, case 1"

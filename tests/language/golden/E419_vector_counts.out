@@ -1,6 +1,6 @@
-E419_vector_counts.scene:5:5-15: error E419: the program's vectors have different counts of components.
-  5 |   x (0, 0, 0) m
+E419_vector_counts.scene:4:5-15: error E419: the program's vectors have different counts of components.
+  4 |   x (0, 0, 0) m
     |     ----------- 3 components
-  6 |   v polar(20 m/s, 45 deg)
+  5 |   v polar(20 m/s, 45 deg)
     |     --------------------- 2 components
   help: write every vector with the scene's axes: (0, 0) m in a plane, or a vector of 3 for space.

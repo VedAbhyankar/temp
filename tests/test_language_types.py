@@ -17,7 +17,7 @@ from mathematics.quantity import Dimension
 from simulation.language import errors, syntax, tables, types, units
 from simulation.language.types import ERROR, QuantityType, VectorType, Undecided
 
-TABLE = tables.load(1).units
+TABLE = tables.load().units
 SPAN = syntax.Span(1, 1, 1, 1)
 ERR_SPAN = errors.Span("rim.scene", 4, 5, 22)
 

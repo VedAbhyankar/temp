@@ -1,4 +1,3 @@
-language 1
 scene "The inverse problem: where, and how far"
   description "Fits with the eccentricity free from 24 first guesses: at 30 to 38.4 AU every best fit leaves 0.42 to 0.53 arcseconds and puts the planet within 3.6 degrees of Neptune in 1822; by 1846 the places spread over 9.9 degrees."
   follow Neptune

@@ -1,4 +1,3 @@
-language 1
 scene "Galileo's cabin: the jump fore and aft"
   description "A mark on the deck of a ship at 5 m/s, and two jumpers, one forward at 7 m/s and one aft at 3 m/s: the jumps are equal on the deck and unequal from the shore."
   follow "Mark on the deck"

@@ -1,4 +1,3 @@
-language 1
 scene "Eagle's descent orbit"
   description "Eagle's descent orbit insertion about a point-mass Moon: 23.29 m/s retrograde for 30 s at 56.4 nmi, and half a Hohmann ellipse down to the pericynthion."
   follow Eagle

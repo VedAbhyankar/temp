@@ -77,7 +77,7 @@ coordinator's notes (`docs/project/plans/owner_notes_2026-10-11.md`) receive the
 
 | Id | Decision | Reason | Owner-level |
 |---|---|---|---|
-| D1 | A program's first line states its version: `language 1`. A program without it is refused (E101). | A program must state the language it is written in (F22). A later version that adds a unit or a keyword reserves a name (rule L9); the version line keeps an older program's meaning. A default version would let a later compiler read an old file under new rules unseen. | yes |
+| D1 | There is one language, the current one. A program states no version, and every program runs in the current language (owner, 2026-12-04; the `language 1` line of the first draft is removed). | Two versions of one language would give two readings of one file. A change of the language migrates every program with it. | yes |
 | D2 | The extension is `.scene` (section 0.1, decision 2). | review 12 | yes |
 | D3 | A bare name may not be a keyword, a unit of the version's table or a function's name; a quoted name may be any text. | Units and names shared one namespace, and `3 * m` beside `3 m` meant two things (F11, probes C1, C21). Python reserves its keywords for the same reason. The quotes keep a body called "A" or "C" possible. | yes |
 | D4 | A unit takes at most one slash, and the part below it is one unit with its power or a parenthesised product: `m/s^2`, `J/(kg K)`, `1/(m s)`. `kg/m s` and `1/m s` are refused (E214). | `kg/m s` read as kg·s/m on `main` and `1/m s` as 1/(m·s) on `stop01/language` (F7, probe V5). The SI Brochure (BIPM, 9th edition, 2019, chapter 5) admits a solidus once in a unit, with brackets to remove any doubt. | yes |
@@ -132,24 +132,13 @@ rewrite the front end and keep the lowering.
 
 ### 1.1 Characters and lines
 
-L1. A program is a text in UTF-8. Its first line that holds a token is the version line, `language 1` (D1); the
-lexer reads the version and takes the keyword set and the unit table of that version (rules L8, L9).
-
-```
-language 1
-scene "A fall"
-```
-
-accepted. Refused:
+L1. A program is a text in UTF-8. Its first line that holds a token is its header, `scene "title"` or `part "title"`.
 
 ```
 scene "A fall"
 ```
 
-```
-fall.scene:1:1-5: error E101: the program does not state its version.
-  help: write "language 1" as its first line.
-```
+accepted.
 
 L2. Outside strings and comments a program holds the printable ASCII characters (U+0020 to U+007E), the space and the
 line end. A line ends at LF; CR LF is read as LF; a CR alone is refused. A byte order mark at the start of the file is
@@ -170,7 +159,7 @@ body Grain
 ```
 
 ```
-grain.scene:4:12-12: error E102: the character 'µ' (U+00B5) is not part of the language outside a string or a comment.
+grain.scene:3:12-12: error E102: the character 'µ' (U+00B5) is not part of the language outside a string or a comment.
   help: write the micro prefix as u: 3 um.
 ```
 
@@ -196,7 +185,7 @@ body Ball
 ```
 
 ```
-ball.scene:4:1-1: error E103: a tab is not whitespace in this language.
+ball.scene:3:1-1: error E103: a tab is not whitespace in this language.
   help: indent with spaces; the block's lines start at one column.
 ```
 
@@ -223,7 +212,7 @@ body Ball
 ```
 
 ```
-ball.scene:5:3-3: error E104: this line's indent, 2 spaces, matches no open block (the blocks open at 0 and 4).
+ball.scene:4:3-3: error E104: this line's indent, 2 spaces, matches no open block (the blocks open at 0 and 4).
   help: indent it to 4 spaces, as the block's first line, or to 0 to close the block.
 ```
 
@@ -285,7 +274,7 @@ param tilt = 1 deg in [0 deg, 5 deg] as "the plank\'s lift"
 ```
 
 ```
-plank.scene:3:51-52: error E105: \' is no escape of a string; a string knows \" and \\.
+plank.scene:2:51-52: error E105: \' is no escape of a string; a string knows \" and \\.
   help: write the apostrophe as it is: "the plank's lift".
 ```
 
@@ -306,7 +295,7 @@ body Ball
 ```
 
 ```
-ball.scene:4:5-7: error E106: "20m" joins a number to a letter.
+ball.scene:3:5-7: error E106: "20m" joins a number to a letter.
   help: put a space between the number and its unit: 20 m.
 ```
 
@@ -363,7 +352,7 @@ body Wheel
 ```
 
 ```
-wheel.scene:6:9-14: error E401: an omega is in rad/s (an angle over a time), and Wheel's omega, 90 deg, is an angle.
+wheel.scene:5:9-14: error E401: an omega is in rad/s (an angle over a time), and Wheel's omega, 90 deg, is an angle.
   help: write the angular speed with its time: 90 deg/s.
 ```
 
@@ -384,7 +373,7 @@ let far = 1e400 m
 ```
 
 ```
-far.scene:3:11-17: error E107: 1e400 m is beyond binary64's largest number, 1.7976931348623157e308 m (A0.2).
+far.scene:2:11-17: error E107: 1e400 m is beyond binary64's largest number, 1.7976931348623157e308 m (A0.2).
   help: write a value within binary64's range; space and time hold no infinite values.
 ```
 
@@ -406,7 +395,7 @@ let mass = 0.17 kg +- 0.5 m
 ```
 
 ```
-mass.scene:3:12-27: error E402: the radius 0.5 m is a length, and the value 0.17 kg is a mass.
+mass.scene:2:12-27: error E402: the radius 0.5 m is a length, and the value 0.17 kg is a mass.
   help: give the radius in the value's dimension: 0.17 kg +- 0.5 g.
 ```
 
@@ -430,8 +419,7 @@ word derives (E220).
 ### 2.2 Programs and statements
 
 ```ebnf
-file          = version ( scene_file | part_file ) EOF ;
-version       = "language" INTEGER NEWLINE ;
+file          = ( scene_file | part_file ) EOF ;
 scene_file    = header { statement } ;
 part_file     = "part" STRING NEWLINE { statement } ;
 header        = "scene" STRING NEWLINE [ block ] ;          (* the block holds the annotations, section 2.7 *)
@@ -464,7 +452,6 @@ G2. A scene file's first statement after the version is its header, `scene STRIN
 annotations (section 2.7).
 
 ```
-language 1
 scene "Ball dropped from 20 m"
   view vertical
   follow Ball
@@ -474,21 +461,19 @@ tier 0
 accepted. Refused (the tier before the header):
 
 ```
-language 1
 tier 0
 scene "Ball dropped from 20 m"
 ```
 
 ```
-drop.scene:2:1-4: error E201: a scene file opens with its header, scene "title", after the version line; found tier.
-  help: move the scene line to line 2.
+drop.scene:1:1-4: error E201: a scene file opens with its header, scene "title"; found tier.
+  help: move the scene line to the top.
 ```
 
 G3. A part file opens with `part STRING` and holds no `scene`, `tier`, `stop`, `sweep`, `include` or annotation
 (E202). A part is a template whose `param`s are its arguments (rule S44).
 
 ```
-language 1
 part "The Earth, a body of the solar system"
 param place = (1.496e11, 0) m in [(1.4e11, 0) m, (1.6e11, 0) m]
 body Earth
@@ -499,13 +484,12 @@ body Earth
 accepted. Refused:
 
 ```
-language 1
 part "The Earth"
 stop at 1 day
 ```
 
 ```
-earth.scene:3:1-4: error E202: a part holds no stop; the scene that includes it says when it ends.
+earth.scene:2:1-4: error E202: a part holds no stop; the scene that includes it says when it ends.
   help: remove the stop line from the part.
 ```
 
@@ -568,7 +552,7 @@ watch landing Ball.x reaches 0 m
 ```
 
 ```
-drop.scene:3:15-18: error E203: in a watch, a label is followed by a colon; found Ball after the label landing.
+drop.scene:2:15-18: error E203: in a watch, a label is followed by a colon; found Ball after the label landing.
   help: write watch landing: Ball.x reaches 0 m.
 ```
 
@@ -593,7 +577,7 @@ evidence "Newton's inverse square": Moon.a.x at 0 s against 0.0027 m/s^2
 ```
 
 ```
-moon.scene:3:61-72: error E204: evidence sets a prediction against a dataset record; found a value.
+moon.scene:2:61-72: error E204: evidence sets a prediction against a dataset record; found a value.
   help: write the record, dataset KEY "label", or use compare for two computed values.
 ```
 
@@ -648,7 +632,7 @@ clock register 0.1 s 23
 ```
 
 ```
-clock.scene:3:22-23: error E215: a number after a quantity begins its reciprocal unit, as in 1/s; found 23.
+clock.scene:2:22-23: error E215: a number after a quantity begins its reciprocal unit, as in 1/s; found 23.
   help: separate the two values with the signature's word: clock register 0.1 s places 23.
 ```
 
@@ -730,7 +714,7 @@ let mu = 1 kg/m s
 ```
 
 ```
-mu.scene:3:12-17: error E214: kg/m s reads two ways, kg s/m or kg/(m s).
+mu.scene:2:12-17: error E214: kg/m s reads two ways, kg s/m or kg/(m s).
   help: write kg/(m s), or kg s/m; a slash takes the one unit or the parenthesised product after it.
 ```
 
@@ -978,7 +962,7 @@ let g = 9.8 m/s^2
 ```
 
 ```
-g.scene:3:5-5: error E303: g is the symbol of the gram, a unit, and cannot name a let.
+g.scene:2:5-5: error E303: g is the symbol of the gram, a unit, and cannot name a let.
   help: choose another name, such as g0 or pull; a unit's symbol is reserved in the language.
 ```
 
@@ -1004,7 +988,7 @@ ask Nobody.v at 3 s
 ```
 
 ```
-nobody.scene:3:5-10: error E305: Nobody is no name this program declares.
+nobody.scene:2:5-10: error E305: Nobody is no name this program declares.
   help: declare a body Nobody, or name one the program declares: Cart.
 ```
 
@@ -1033,8 +1017,8 @@ watch landing: Ball.y reaches 1 m
 ```
 
 ```
-twice.scene:5:7-13: error E301: landing is declared twice, as a watch at line 4 and as a watch at line 5.
-  4 | watch landing: Ball.y reaches 0 m
+twice.scene:4:7-13: error E301: landing is declared twice, as a watch at line 3 and as a watch at line 4.
+  3 | watch landing: Ball.y reaches 0 m
     |       ------- first declared here
   help: give the second watch its own label, such as landing_1m.
 ```
@@ -1057,7 +1041,7 @@ stop when Ball
 ```
 
 ```
-stop.scene:3:11-14: error E306: stop when waits for a watch, and Ball is a body.
+stop.scene:2:11-14: error E306: stop when waits for a watch, and Ball is a body.
   help: name a watch's label: watch landing: Ball.y reaches 0 m, then stop when landing.
 ```
 
@@ -1087,7 +1071,7 @@ watch landing: Ball.z reaches 0 m
 ```
 
 ```
-ball.scene:6:21-21: error E308: z is no axis of this scene, which has two axes, x and y (A1.14).
+ball.scene:5:21-21: error E308: z is no axis of this scene, which has two axes, x and y (A1.14).
   help: watch Ball.y, or give the scene three axes.
 ```
 
@@ -1108,7 +1092,7 @@ let period = 2 * (swing[2].time - swing[1].time)
 ```
 
 ```
-period.scene:3:19-31: error E309: swing[2].time is known after the run, and a let holds a value fixed before it.
+period.scene:2:19-31: error E309: swing[2].time is known after the run, and a let holds a value fixed before it.
   help: ask for it: ask period = 2 * (swing[2].time - swing[1].time).
 ```
 
@@ -1130,7 +1114,7 @@ let b = a
 ```
 
 ```
-cycle.scene:3:9-9: error E310: the lets a and b are defined through each other: a uses b, b uses a.
+cycle.scene:2:9-9: error E310: the lets a and b are defined through each other: a uses b, b uses a.
   help: give one of them a value that uses neither.
 ```
 
@@ -1191,7 +1175,7 @@ body Rim
 ```
 
 ```
-rim.scene:5:5-22: error E403: the components of this vector differ in type: omega * r is m rad/s, an angular speed
+rim.scene:4:5-22: error E403: the components of this vector differ in type: omega * r is m rad/s, an angular speed
   times a length, and 0 m/s is m/s.
   help: divide by the radian to read the angle as a number: omega * r / 1 rad.
 ```
@@ -1230,7 +1214,7 @@ let d = p * p
 ```
 
 ```
-p.scene:5:11-11: error E404: this product of vectors has no single meaning: p is a vector of 2 components in m.
+p.scene:4:11-11: error E404: this product of vectors has no single meaning: p is a vector of 2 components in m.
   help: write dot(p, p) for the scalar product, or cross(p, p) in three axes.
 ```
 
@@ -1257,7 +1241,7 @@ accepted. Refused (the review's `kicks 3.7`, rounded to 4 on `main`):
 ```
 
 ```
-wheel.scene:9:9-11: error E412: kicks is a count, and 3.7 is a decimal.
+wheel.scene:8:9-11: error E412: kicks is a count, and 3.7 is a decimal.
   help: write a whole number of kicks, such as 4.
 ```
 
@@ -1276,7 +1260,7 @@ collisions bouncy
 ```
 
 ```
-c.scene:3:12-17: error E413: collisions takes one of elastic, stick, contact and none; found bouncy.
+c.scene:2:12-17: error E413: collisions takes one of elastic, stick, contact and none; found bouncy.
   help: write collisions elastic for a bounce that keeps the energy.
 ```
 
@@ -1301,7 +1285,7 @@ body Moon
 ```
 
 ```
-moon.scene:4:8-59: error E713: the measurement "the Moon's mass, Book III" was printed with no uncertainty, and a
+moon.scene:3:8-59: error E713: the measurement "the Moon's mass, Book III" was printed with no uncertainty, and a
   value that enters a scene needs its range (A0.40).
   help: use a measurement with its σ, or write the value with a range the program states: 7.3e22 kg +- 0.1e22 kg.
 ```
@@ -1338,7 +1322,7 @@ let rise = 20 m/s * sin(0.785)
 ```
 
 ```
-rise.scene:3:25-29: error E405: sin takes an angle, and 0.785 is a number with no unit.
+rise.scene:2:25-29: error E405: sin takes an angle, and 0.785 is a number with no unit.
   help: write the angle with its unit: sin(0.785 rad), or sin(45 deg).
 ```
 
@@ -1361,7 +1345,7 @@ restitution 2 m
 ```
 
 ```
-e.scene:3:13-15: error E401: a restitution is a number with no unit, and 2 m is a length.
+e.scene:2:13-15: error E401: a restitution is a number with no unit, and 2 m is a length.
   help: write the coefficient as a number, such as 0.9.
 ```
 
@@ -1389,7 +1373,7 @@ let ratio = 1 m / gap
 ```
 
 ```
-gap.scene:4:13-21: error E406: 1 m / gap divides by gap, whose range, -0.001 m to 0.001 m, holds zero.
+gap.scene:3:13-21: error E406: 1 m / gap divides by gap, whose range, -0.001 m to 0.001 m, holds zero.
   help: give gap a range that excludes zero, or divide by another quantity.
 ```
 
@@ -1412,7 +1396,7 @@ watch landing: Ball.y reaches 1 s
 ```
 
 ```
-w.scene:4:31-33: error E401: Ball.y is a length, and the target 1 s is a time.
+w.scene:3:31-33: error E401: Ball.y is a length, and the target 1 s is a time.
   help: watch for a place: Ball.y reaches 0 m.
 ```
 
@@ -1435,7 +1419,7 @@ ask Ball.v at 3 m
 ```
 
 ```
-m.scene:3:15-17: error E407: a moment is a time or an event, and 3 m is a length.
+m.scene:2:15-17: error E407: a moment is a time or an event, and 3 m is a length.
   help: write a time, such as 3 s, or a watch's label.
 ```
 
@@ -1460,7 +1444,7 @@ ask Muon.proper_time at arrival with step off
 ```
 
 ```
-mu.scene:3:38-41: error E414: step is no switch, so the variant cannot turn it off.
+mu.scene:2:38-41: error E414: step is no switch, so the variant cannot turn it off.
   help: name a switch: relativity, gravitation, electrostatics or third_law.
 ```
 
@@ -1491,7 +1475,7 @@ find elevation where range = 35 m within 1 s
 ```
 
 ```
-find.scene:5:42-44: error E416: the tolerance 1 s is a time, and the goal range = 35 m is a length.
+find.scene:4:42-44: error E416: the tolerance 1 s is a time, and the goal range = 35 m is a length.
   help: give the tolerance in the goal's dimension: within 1 cm.
 ```
 
@@ -1528,7 +1512,7 @@ collisions contact
 ```
 
 ```
-c.scene:4:12-18: error E502: this scene stands on Tier 5, and collisions contact needs Tier 7 (contacts, A7.1).
+c.scene:3:12-18: error E502: this scene stands on Tier 5, and collisions contact needs Tier 7 (contacts, A7.1).
   help: write tier 7, or leave contacts out.
 ```
 
@@ -1560,7 +1544,7 @@ body Ball
 ```
 
 ```
-ball.scene:6:3-3: error E423: Ball has a mass, and a body with a mass is moved by its forces and fields.
+ball.scene:5:3-3: error E423: Ball has a mass, and a body with a mass is moved by its forces and fields.
   help: leave the acceleration out and write a force, or leave the mass out; a body without a mass takes an a.
 ```
 
@@ -1584,7 +1568,7 @@ bend A99.1 on
 ```
 
 ```
-bend.scene:3:6-10: error E503: A99.1 is no assumption a scene may bend.
+bend.scene:2:6-10: error E503: A99.1 is no assumption a scene may bend.
   help: the bendable assumptions are A0.2, A0.8, A0.17, A0.44, A1.3, A1.5, ...; python tools/world.py bends lists
   each with its statement and its value.
 ```
@@ -1617,10 +1601,10 @@ body Ball
 ```
 
 ```
-ball.scene:5:5-15: error E419: the program's vectors have different counts of components.
-  5 |   x (0, 0, 0) m
+ball.scene:4:5-15: error E419: the program's vectors have different counts of components.
+  4 |   x (0, 0, 0) m
     |     ----------- 3 components
-  6 |   v polar(20 m/s, 45 deg)
+  5 |   v polar(20 m/s, 45 deg)
     |     --------------------- 2 components
   help: write every vector with the scene's axes: (0, 0) m in a plane, or a vector of 3 for space.
 ```
@@ -1675,7 +1659,7 @@ param elevation = 85 deg in [10 deg, 80 deg]
 ```
 
 ```
-elevation.scene:3:19-24: error E731: elevation's value, 85 deg, lies outside its range, 10 deg to 80 deg.
+elevation.scene:2:19-24: error E731: elevation's value, 85 deg, lies outside its range, 10 deg to 80 deg.
   help: give a value within the range, or widen the range.
 ```
 
@@ -1702,7 +1686,7 @@ sweep elevation over 10 deg to 80 deg by 15 deg
 ```
 
 ```
-sweep.scene:4:22-47: error E734: 10 deg to 80 deg by 15 deg does not end on 80 deg: (80 - 10) / 15 is 4.666...
+sweep.scene:3:22-47: error E734: 10 deg to 80 deg by 15 deg does not end on 80 deg: (80 - 10) / 15 is 4.666...
   help: choose a step that divides the span, such as 10 deg or 14 deg, or write the members as a list.
 ```
 
@@ -1729,7 +1713,7 @@ accepted where `worlds/scene.lock` holds `worlds/parts/earth.scene` with the has
 part was edited and not pinned again:
 
 ```
-solar.scene:4:9-13: error E702: the part worlds/parts/earth.scene hashes to 4f1c...e2a0, and worlds/scene.lock pins
+solar.scene:3:9-13: error E702: the part worlds/parts/earth.scene hashes to 4f1c...e2a0, and worlds/scene.lock pins
   9b07...31d5.
   help: read the change to the part, then run python tools/world.py pin to pin it again.
 ```
@@ -1774,7 +1758,7 @@ body Ball
 ```
 
 ```
-ball.scene:5:1-14: error E604: the program has no stop, so its run would go on to the run's limit of 2 000 000 steps
+ball.scene:4:1-14: error E604: the program has no stop, so its run would go on to the run's limit of 2 000 000 steps
   (A0.33).
   help: write stop at a time, such as stop at 3 s, or stop when a watch fires.
 ```
@@ -1811,7 +1795,7 @@ force push on Cart = (100, 0) N from 1 s to 3 s
 ```
 
 ```
-push.scene:5:33-47: error E608: Cart's force push is set twice from 1 s to 2 s: at line 4 from 0 s to 2 s, and here
+push.scene:4:33-47: error E608: Cart's force push is set twice from 1 s to 2 s: at line 3 from 0 s to 2 s, and here
   from 1 s.
   help: give the second force another name to add the two, or start it at 2 s to change the first.
 ```
@@ -1861,7 +1845,7 @@ stop at 2 s
 ```
 
 ```
-film.scene:6:24-26: error E428: the shot runs the clock from 2 s to 1 s, and 2 s is not before 1 s.
+film.scene:5:24-26: error E428: the shot runs the clock from 2 s to 1 s, and 2 s is not before 1 s.
   help: write the shot's from before its to
 ```
 
@@ -1879,7 +1863,7 @@ stop at 3 s
 ```
 
 ```
-film.scene:7:24-26: error E429: the shot starts at 1 s, before the shot before it ends at 2 s.
+film.scene:6:24-26: error E429: the shot starts at 1 s, before the shot before it ends at 2 s.
   help: start the shot at 2 s or later: a film runs its clock forward.
 ```
 
@@ -1895,7 +1879,7 @@ stop at 2 s
 ```
 
 ```
-film.scene:6:10-10: error E430: the film's frame rate is not above zero.
+film.scene:5:10-10: error E430: the film's frame rate is not above zero.
   help: write a frame rate above zero.
 ```
 
@@ -1914,7 +1898,7 @@ stop at 2 s
 ```
 
 ```
-film.scene:7:12-14: error E431: the caption at 9 s lies outside the film, which lasts 8 s.
+film.scene:6:12-14: error E431: the caption at 9 s lies outside the film, which lasts 8 s.
   help: put the caption from 0 s to 8 s of the film's time.
 ```
 
@@ -1931,7 +1915,7 @@ stop at 2 s
 ```
 
 ```
-film.scene:7:1-11: error E611: the program has a second film line
+film.scene:6:1-11: error E611: the program has a second film line
   help: keep one
 ```
 
@@ -2006,9 +1990,9 @@ body B
 reports both faults where `main` reported the first (probe C2):
 
 ```
-c2.scene:4:8-10: error E401: a mass is in kg, and 2 s is a time.
+c2.scene:3:8-10: error E401: a mass is in kg, and 2 s is a time.
   help: write the mass in kilograms, such as 2 kg.
-c2.scene:5:5-8: error E401: an x is in m, and 3 kg is a mass.
+c2.scene:4:5-8: error E401: an x is in m, and 3 kg is a mass.
   help: write the place in metres, such as 3 m.
 ```
 
@@ -2030,7 +2014,6 @@ it refuses for a reason the checker can see; each E901 found is a missing rule.
 
 | Code | Phase | Rule | Message (the template) | Help |
 |---|---|---|---|---|
-| E101 | lexical | L1 | the program does not state its version | write "language 1" as its first line |
 | E102 | lexical | L2 | the character C is not part of the language outside a string or a comment | the ASCII spelling (µ as u) |
 | E103 | lexical | L4 | a tab is not whitespace in this language | indent with spaces |
 | E104 | lexical | L5 | this line's indent matches no open block | the indents of the open blocks |
@@ -2038,9 +2021,8 @@ it refuses for a reason the checker can see; each E901 found is a missing rule.
 | E106 | lexical | L11 | "20m" joins a number to a letter | put a space between the number and its unit |
 | E107 | lexical | L14 | V is beyond binary64's range (A0.2) | a value within the range |
 | E108 | lexical | L10 | the string has no closing quotation mark on its line | close it on the line |
-| E109 | lexical | L1 | this compiler reads version 1, and the program states version N | the versions it reads |
 | E200 | syntax | section 2 | in RULE, expected one of {...}, found T | the form of RULE |
-| E201 | syntax | G2 | a scene file opens with its header | move the scene line to line 2 |
+| E201 | syntax | G2 | a scene file opens with its header | move the scene line to the top |
 | E202 | syntax | G3 | a part holds no S | remove S from the part |
 | E203 | syntax | G5 | a watch's label is followed by a colon | watch LABEL: READING ... |
 | E204 | syntax | G7 | evidence sets a prediction against a dataset record | dataset KEY "label", or compare |
@@ -2249,14 +2231,14 @@ prints with an indent of two. The `questions` field holds the checked trees of W
 writes to JSON; until then a form's round trip is checked with no questions.
 
 ```
-{"method": "add_body", "phase": 3, "word": "body", "span": "drop.scene:6:1-9",
+{"method": "add_body", "phase": 3, "word": "body", "span": "drop.scene:5:1-9",
  "args": {"name": {"value": {"text": "Ball"}},
           "x": {"value": {"quantity": ["20.0", "20.0", "20.0"], "dimension": [1, 0, 0, 0, 0], "angle": 0},
-                "cause": "20 m", "span": "drop.scene:7:5-8"},
+                "cause": "20 m", "span": "drop.scene:6:5-8"},
           "v": {"value": {"quantity": ["0.0", "0.0", "0.0"], "dimension": [1, -1, 0, 0, 0], "angle": 0},
                 "cause": null, "default": 3},
           "mass": {"value": {"quantity": ["0.5", "0.5", "0.5"], "dimension": [0, 0, 1, 0, 0], "angle": 0},
-                   "cause": "0.5 kg", "span": "drop.scene:8:8-13"}}}
+                   "cause": "0.5 kg", "span": "drop.scene:7:8-13"}}}
 ```
 
 ### 6.2 The tables as data
@@ -2401,7 +2383,6 @@ W3. The language's own statements lower as follows.
 W4. An example. The program
 
 ```
-language 1
 scene "Ball dropped from 20 m"
 tier 0
 step 1 ms
@@ -2520,7 +2501,6 @@ reads back to the same binary64 numbers (K3); so parsing the text gives the tree
 statement only across groups whose calls the lowering orders by group first (I3), so the form is unchanged.
 
 ```
-language 1
 scene "One push"
 body Cart
   mass 20 kg
@@ -2532,7 +2512,6 @@ stop at 3 s
 prints, with the block's properties in the signature's order (x before mass) and every other line as written:
 
 ```
-language 1
 
 scene "One push"
 
@@ -2706,9 +2685,9 @@ The program of E5, with two faults, prints both and their count:
 
 ```
 $ python tools/world.py check c2.scene
-c2.scene:4:8-10: error E401: a mass is in kg, and 2 s is a time.
+c2.scene:3:8-10: error E401: a mass is in kg, and 2 s is a time.
   help: write the mass in kilograms, such as 2 kg.
-c2.scene:5:5-8: error E401: an x is in m, and 3 kg is a mass.
+c2.scene:4:5-8: error E401: an x is in m, and 3 kg is a mass.
   help: write the place in metres, such as 3 m.
 c2.scene: 2 errors.
 ```
@@ -2789,7 +2768,6 @@ E412, types, rule S14: a slot marked <count> takes a count alone (D7).
   message: SLOT is a count, and V is not a whole number.
   help: a whole number.
 Refused:
-  language 1
   scene "Example"
   axes 2
   path Wheel
@@ -2798,7 +2776,7 @@ Refused:
     radius 1 m
     period 2 s
     kicks 3.7
-  wheel.scene:9:9-11: error E412: kicks is a count, and 3.7 is a decimal.
+  wheel.scene:8:9-11: error E412: kicks is a count, and 3.7 is a decimal.
     help: write a whole number of kicks, such as 4.
 Accepted: the same program with kicks 8.
 ```
@@ -3177,7 +3155,6 @@ stop at 360000.0 s
 becomes, by M3.1 and the formatter,
 
 ```
-language 1
 scene "A clock that rounds"
 
 tier 0

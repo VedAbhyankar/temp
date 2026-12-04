@@ -30,8 +30,7 @@ SHAPES = {  # kind: (its form, its slots, its class in physics.rotation.shapes)
 SIZES = {"disc": "1.0 m", "box": "1.0 m by 0.5 m", "dumbbell": "1.0 m", "ring": "1.0 m", "ball": "1.0 m", "lumped_rod": "1.0 m with 8"}
 WAITING: dict = {}  # every program lowers: ROD_FROM_LUMPS waited on the LumpedRod row (A6.22), which is built
 FILE = "probe.scene"
-PROBE = """language 1
-scene "probe"
+PROBE = """scene "probe"
 axes 2
 tier 6
 step 0.001 s
@@ -52,8 +51,7 @@ torque motor on Baton = 0.2 N m
 
 stop at 2.0 s
 """
-SPACE = """language 1
-scene "space"
+SPACE = """scene "space"
 axes 3
 tier 6
 step 0.001 s
@@ -70,14 +68,14 @@ stop at 2.0 s
 
 @pytest.fixture(scope="module")
 def table():
-    return tables.load_constructs(1, CONSTRUCTS)
+    return tables.load_constructs(CONSTRUCTS)
 
 
 def _program(text):
     """The top-level constructs of an example (its own header is added), each with its property lines as its block."""
-    lines = _lines("language 1\n" + text + "\n")
+    lines = _lines(text + "\n")
     tops = []
-    for depth, tokens in lines[1:]:
+    for depth, tokens in lines:
         if depth == 0:
             tops.append([tokens, []])
         else:
@@ -86,7 +84,7 @@ def _program(text):
 
 
 def _program_of(text):
-    return "language 1\nscene \"t\"\naxes 2\ntier 6\n\n" + text + "\n\nstop at 2.0 s\n"
+    return "scene \"t\"\naxes 2\ntier 6\n\n" + text + "\n\nstop at 2.0 s\n"
 
 
 def _calls(form, method):
@@ -100,7 +98,7 @@ def test_the_tier6_rows_are_in_the_tier06_file_with_their_tier_assumption_and_ph
     for word, phase, assumption in (("torque", 4, "A6.4"), ("body_in_space", 3, "A6.15")):
         row = table.top[word]
         assert "tier06.toml" in row.where, (word, row.where)
-        assert row.tier == "6" and row.since == 1 and row.phase == phase and row.assumption == assumption, word
+        assert row.tier == "6" and row.phase == phase and row.assumption == assumption, word
     for word in ("shape", "angle", "omega"):
         row = table.properties[("body", word)]
         assert "tier06.toml" in row.where and row.tier == "6" and row.phase == 3 and row.once, word

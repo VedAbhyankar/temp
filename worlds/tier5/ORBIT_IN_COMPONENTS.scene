@@ -1,4 +1,3 @@
-language 1
 scene "A circular orbit in components"
   description "A 1000 kg satellite 765 km up on a circle round the Earth: its position, velocity and acceleration turn once every 6000 s while x(t) and y(t) oscillate as a cosine and a sine, at a constant speed of 7473.4 m/s and a pull of 7.826 m/s^2."
   follow Satellite

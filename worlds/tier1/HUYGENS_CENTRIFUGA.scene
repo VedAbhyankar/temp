@@ -1,4 +1,3 @@
-language 1
 scene "Huygens's De vi centrifuga"
   description "A ball on a 1 m circle at the speed a stone gains falling half the radius: its acceleration v²/r is g, Huygens's 9.809 m/s²."
   follow "Ball on the circle"

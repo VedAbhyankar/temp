@@ -41,7 +41,7 @@ WORDS = {  # the collisions words with their tiers: the one row is Tier 4's (K6)
 
 @pytest.fixture(scope="module")
 def table():
-    return tables.load_constructs(1, CONSTRUCTS)
+    return tables.load_constructs(CONSTRUCTS)
 
 
 def _without(construct, names):
@@ -75,7 +75,7 @@ def test_the_tier7_rows_are_in_the_tier07_file_with_their_tier_assumption_phase_
         assert row.tier == TIERS[word], word
         assert row.assumption == ASSUMPTIONS[word], word
         assert row.phase == PHASES[word], word
-        assert row.since == 1 and row.built and row.say and row.example, word
+        assert row.built and row.say and row.example, word
     assert table.top["static"].once is False and table.top["friction"].once is False
     assert table.top["solver"].once is True and table.top["collisions"].once is True
     assert {word for word, row in table.top.items() if "tier07.toml" in row.where} == {"static", "friction", "solver"}
@@ -210,19 +210,19 @@ def _args(call):
 
 
 def test_collisions_contact_lowers_to_set_collisions_with_the_word_as_the_engine_s_string():
-    form = _lowered("language 1\nscene \"c\"\naxes 2\ntier 7\nstep 0.001 s\ncollisions contact\nstop at 0.1 s\n")
+    form = _lowered("scene \"c\"\naxes 2\ntier 7\nstep 0.001 s\ncollisions contact\nstop at 0.1 s\n")
     [call] = [c for c in form.calls if c.method == "set_collisions"]
     assert _args(call)["kind"].word == "contact"
 
 
 def test_the_solver_word_lowers_to_set_solver_with_the_engine_s_string():
-    form = _lowered("language 1\nscene \"s\"\naxes 2\ntier 8\nstep 0.001 s\nsolver tier_8\nstop at 0.1 s\n")
+    form = _lowered("scene \"s\"\naxes 2\ntier 8\nstep 0.001 s\nsolver tier_8\nstop at 0.1 s\n")
     [call] = [c for c in form.calls if c.method == "set_solver"]
     assert _args(call)["kind"].word == "tier 8"
 
 
 def test_friction_between_two_bodies_lowers_to_set_friction_with_references_and_coefficients():
-    text = ("language 1\nscene \"f\"\naxes 2\ntier 8\nstep 0.001 s\n"
+    text = ("scene \"f\"\naxes 2\ntier 8\nstep 0.001 s\n"
             "body Ball\n  x (0.0, 1.0) m\n  mass 1.0 kg\n"
             "body Floor\n  x (0.0, 0.0) m\n  mass 1.0 kg\n"
             "friction between Floor and Ball\n  static 0.5\n  kinetic 0.4\nstop at 0.1 s\n")
@@ -236,7 +236,7 @@ def test_friction_between_two_bodies_lowers_to_set_friction_with_references_and_
 
 
 def test_a_static_body_lowers_to_add_static_body_with_its_shape_built():
-    text = ("language 1\nscene \"w\"\naxes 2\ntier 7\nstep 0.001 s\n"
+    text = ("scene \"w\"\naxes 2\ntier 7\nstep 0.001 s\n"
             "static Floor\n  shape box 4.0 m by 1.0 m\n  x (0.0, -0.5) m\nstop at 0.1 s\n")
     [call] = [c for c in _lowered(text).calls if c.method == "add_static_body"]
     assert call.args["shape"].value.builder == "physics.rotation.shapes.Box"
@@ -252,12 +252,12 @@ def test_a_static_body_is_registered_as_a_body_for_references():
 # ---- the tiers the checker gives ---------------------------------------------------------------------------------
 
 @pytest.mark.parametrize(("text", "code"), [
-    ("language 1\nscene \"c\"\naxes 2\ntier 5\nstep 0.001 s\ncollisions contact\nstop at 0.1 s\n", "E502"),
-    ("language 1\nscene \"f\"\naxes 2\ntier 7\nstep 0.001 s\n"
+    ("scene \"c\"\naxes 2\ntier 5\nstep 0.001 s\ncollisions contact\nstop at 0.1 s\n", "E502"),
+    ("scene \"f\"\naxes 2\ntier 7\nstep 0.001 s\n"
      "body Ball\n  x (0.0, 1.0) m\n  mass 1.0 kg\n"
      "body Floor\n  x (0.0, 0.0) m\n  mass 1.0 kg\n"
      "friction between Floor and Ball\n  static 0.5\n  kinetic 0.4\nstop at 0.1 s\n", "E502"),
-    ("language 1\nscene \"s\"\naxes 2\ntier 7\nstep 0.001 s\nsolver tier_8\nstop at 0.1 s\n", "E502"),
+    ("scene \"s\"\naxes 2\ntier 7\nstep 0.001 s\nsolver tier_8\nstop at 0.1 s\n", "E502"),
 ])
 def test_a_program_below_its_row_s_tier_is_refused(text, code):
     errors = _checked(text).errors
@@ -265,7 +265,7 @@ def test_a_program_below_its_row_s_tier_is_refused(text, code):
 
 
 def test_a_friction_between_a_static_floor_and_a_body_is_a_body_reference():
-    text = ("language 1\nscene \"fl\"\naxes 2\ntier 8\nstep 0.001 s\n"
+    text = ("scene \"fl\"\naxes 2\ntier 8\nstep 0.001 s\n"
             "static Floor\n  shape box 4.0 m by 1.0 m\n  x (0.0, -0.5) m\n"
             "body Ball\n  x (0.0, 1.0) m\n  mass 1.0 kg\n"
             "friction between Floor and Ball\n  static 0.5\n  kinetic 0.4\nstop at 0.1 s\n")

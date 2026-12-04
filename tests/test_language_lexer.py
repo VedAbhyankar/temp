@@ -24,10 +24,10 @@ LAYOUT = {K.NEWLINE, K.INDENT, K.DEDENT, K.EOF}
 
 
 def _after_version(line):
-    """The (kind, text) of the tokens of one line that follows the version line; the version line is first."""
-    result = lex("language 1\n" + line + "\n")
+    """The (kind, text) of the tokens of one line."""
+    result = lex(line + "\n")
     assert result.errors == (), result.errors
-    tokens = result.tokens[3:]
+    tokens = result.tokens
     return [(t.kind, t.text) for t in tokens if t.kind not in LAYOUT]
 
 
@@ -81,21 +81,21 @@ def test_keywords_units_and_names_are_classed_by_the_tables():
     assert _after_version("let x = 1") == [(K.KEYWORD, "let"), (K.NAME, "x"), (K.EQUALS, "="), (K.NUMBER, "1")]
 
 
-@pytest.mark.parametrize("name", [t.name for t in tables.load(1).tokens if t.name != "COMMENT"])
+@pytest.mark.parametrize("name", [t.name for t in tables.load().tokens if t.name != "COMMENT"])
 def test_every_L7_example_lexes_as_one_token(name):
-    token_class = next(t for t in tables.load(1).tokens if t.name == name)
+    token_class = next(t for t in tables.load().tokens if t.name == name)
     for example in token_class.examples:
         line = f"tier {example}" if name == "LABEL" else example
-        result = lex("language 1\n" + line + "\n")
+        result = lex(line + "\n")
         assert result.errors == (), (example, [e.code for e in result.errors])
-        significant = [t for t in result.tokens[3:] if t.kind not in LAYOUT]
+        significant = [t for t in result.tokens if t.kind not in LAYOUT]
         assert len(significant) == (2 if name == "LABEL" else 1), (example, significant)
 
 
 def test_a_string_token_agrees_with_the_regular_expression_of_L7():
-    string_class = next(t for t in tables.load(1).tokens if t.name == "STRING")
+    string_class = next(t for t in tables.load().tokens if t.name == "STRING")
     for text in ['"Cue ball"', '"the \\"long\\" plank"', '""']:
-        result = lex("language 1\nscene " + text + "\n")
+        result = lex("scene " + text + "\n")
         (token,) = [t for t in result.tokens if t.kind is K.STRING]
         assert token.text == text
         assert string_class.pattern.fullmatch(token.text) is not None
@@ -105,14 +105,14 @@ def test_a_string_token_agrees_with_the_regular_expression_of_L7():
 
 
 def test_open_blocks_at_end_of_file_give_dedents_then_eof():
-    result = lex("language 1\nbody B\n  part P\n    mass 2 kg\n")
+    result = lex("body B\n  part P\n    mass 2 kg\n")
     kinds = [t.kind for t in result.tokens]
     assert kinds.count(K.INDENT) == 2
     assert kinds[-4:] == [K.NEWLINE, K.DEDENT, K.DEDENT, K.EOF]
 
 
 def test_a_line_without_a_final_line_end_still_ends_its_statement():
-    result = lex("language 1\nscene \"x\"")
+    result = lex("scene \"x\"")
     kinds = [t.kind for t in result.tokens]
     assert kinds[-3:] == [K.STRING, K.NEWLINE, K.EOF]
     assert result.errors == ()
@@ -123,7 +123,6 @@ def test_a_line_without_a_final_line_end_still_ends_its_statement():
 
 def test_comments_are_trivia_on_the_token_after_them():
     text = (
-        "language 1 # first\n"
         "# lead\n"
         'scene "x"\n'
         "body B\n"
@@ -134,9 +133,6 @@ def test_comments_are_trivia_on_the_token_after_them():
     result = lex(text)
     assert result.errors == ()
     index = {(t.kind, t.text): i for i, t in enumerate(result.tokens)}
-    one = result.tokens.index(next(t for t in result.tokens if t.text == "1"))
-    assert result.tokens[one + 1].kind is K.NEWLINE
-    assert [c.text for c in result.trivia[one + 1]] == ["# first"]
     scene = result.tokens.index(next(t for t in result.tokens if t.text == "scene"))
     assert [c.text for c in result.trivia[scene]] == ["# lead"]
     kg = result.tokens.index(next(t for t in result.tokens if t.text == "kg"))
@@ -148,9 +144,9 @@ def test_comments_are_trivia_on_the_token_after_them():
 
 
 def test_comment_spans_are_kept():
-    result = lex("language 1\n# note\nscene \"x\"\n")
+    result = lex("# note\nscene \"x\"\n")
     (comment,) = result.trivia[result.tokens.index(next(t for t in result.tokens if t.text == "scene"))]
-    assert (comment.text, comment.span.start_line, comment.span.start_col) == ("# note", 2, 1)
+    assert (comment.text, comment.span.start_line, comment.span.start_col) == ("# note", 1, 1)
     assert comment.span.end_col == 6
 
 
@@ -158,17 +154,14 @@ def test_comment_spans_are_kept():
 
 
 def test_token_spans_count_from_one_with_both_ends_included():
-    result = lex('language 1\nscene "x"\n')
+    result = lex('scene "x"\n')
     got = [(t.kind, t.text, t.span.start_line, t.span.start_col, t.span.end_line, t.span.end_col)
            for t in result.tokens]
     assert got == [
-        (K.KEYWORD, "language", 1, 1, 1, 8),
-        (K.NUMBER, "1", 1, 10, 1, 10),
-        (K.NEWLINE, "", 1, 11, 1, 11),
-        (K.KEYWORD, "scene", 2, 1, 2, 5),
-        (K.STRING, '"x"', 2, 7, 2, 9),
-        (K.NEWLINE, "", 2, 10, 2, 10),
-        (K.EOF, "", 3, 1, 3, 1),
+        (K.KEYWORD, "scene", 1, 1, 1, 5),
+        (K.STRING, '"x"', 1, 7, 1, 9),
+        (K.NEWLINE, "", 1, 10, 1, 10),
+        (K.EOF, "", 2, 1, 2, 1),
     ]
 
 
@@ -176,7 +169,6 @@ def test_token_spans_count_from_one_with_both_ends_included():
 
 
 GOLDEN_CASES = [
-    "E101_version_line",
     "E102_micro_sign",
     "E103_tab_indent",
     "E104_indent_depth",
@@ -196,65 +188,51 @@ def test_golden_lexical_cases_match_their_out_files_exactly(case):
 
 
 def test_E108_an_unclosed_string_is_reported_to_the_end_of_its_line():
-    result = lex('language 1\nscene "A\n')
+    result = lex('scene "A\n')
     (error,) = result.errors
     assert error.code == "E108"
-    assert (error.primary.line, error.primary.first, error.primary.last) == (2, 7, 8)
+    assert (error.primary.line, error.primary.first, error.primary.last) == (1, 7, 8)
     assert error.message == "the string has no closing quotation mark on its line."
     assert error.help == "close it on the line."
 
 
-def test_E109_a_version_other_than_one_is_reported_at_its_number():
-    result = lex('language 2\nscene "x"\n')
-    (error,) = result.errors
-    assert error.code == "E109"
-    assert (error.primary.line, error.primary.first, error.primary.last) == (1, 10, 10)
-    assert error.message == "this compiler reads version 1, and the program states version 2."
-
-
-def test_E101_a_program_whose_first_token_is_not_the_version_line():
-    result = lex('scene "x"\nlanguage 1\n')
-    (error,) = result.errors
-    assert (error.code, error.primary.line, error.primary.first, error.primary.last) == ("E101", 1, 1, 5)
-
-
 def test_E106_a_label_outside_a_tier_line_is_reported_at_its_span():
-    result = lex("language 1\nbody B\n  x 14e\n")
+    result = lex("body B\n  x 14e\n")
     (error,) = result.errors
     assert error.code == "E106"
-    assert (error.primary.line, error.primary.first, error.primary.last) == (3, 5, 7)
+    assert (error.primary.line, error.primary.first, error.primary.last) == (2, 5, 7)
     assert error.help == "put a space between the number and its unit: 14 e."
 
 
 def test_E102_outside_the_printable_ascii_is_reported_but_not_in_a_comment_or_string():
-    assert lex("language 1\nscene \"3 µm\"  # 3 µm\n").errors == ()
-    result = lex("language 1\nbody B % x\n")
+    assert lex("scene \"3 µm\"  # 3 µm\n").errors == ()
+    result = lex("body B % x\n")
     (error,) = result.errors
-    assert (error.code, error.primary.line, error.primary.first, error.primary.last) == ("E102", 2, 8, 8)
+    assert (error.code, error.primary.line, error.primary.first, error.primary.last) == ("E102", 1, 8, 8)
 
 
 def test_a_tab_inside_a_string_is_not_an_error():
-    assert lex("language 1\nscene \"a\tb\"\n").errors == ()
+    assert lex("scene \"a\tb\"\n").errors == ()
 
 
 def test_line_endings_crlf_is_read_as_lf_and_a_lone_cr_is_refused():
-    lf = lex('language 1\nscene "x"\n')
-    crlf = lex('language 1\r\nscene "x"\r\n')
+    lf = lex('scene "x"\n')
+    crlf = lex('scene "x"\r\n')
     assert [(t.kind, t.text) for t in lf.tokens] == [(t.kind, t.text) for t in crlf.tokens]
     assert crlf.errors == ()
-    lone = lex('language 1\rscene "x"\n')
+    lone = lex('scene "x"\rbody B\n')
     (error,) = lone.errors
-    assert (error.code, error.primary.line, error.primary.first, error.primary.last) == ("E102", 1, 11, 11)
+    assert (error.code, error.primary.line, error.primary.first, error.primary.last) == ("E102", 1, 10, 10)
 
 
 def test_a_byte_order_mark_at_the_start_is_skipped():
-    result = lex('﻿language 1\nscene "x"\n')
+    result = lex('﻿scene "x"\n')
     assert result.errors == ()
-    assert (result.tokens[0].text, result.tokens[0].span.start_col) == ("language", 1)
+    assert (result.tokens[0].text, result.tokens[0].span.start_col) == ("scene", 1)
 
 
 def test_the_bad_escape_is_reported_and_the_string_stays_a_token():
-    result = lex('language 1\nparam tilt = 1 as "the plank\\\'s lift"\n')
+    result = lex('param tilt = 1 as "the plank\\\'s lift"\n')
     (error,) = result.errors
     assert error.code == "E105"
     assert [t.text for t in result.tokens if t.kind is K.STRING] == ['"the plank\\\'s lift"']

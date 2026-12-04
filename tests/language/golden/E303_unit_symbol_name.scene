@@ -1,3 +1,2 @@
-language 1
 scene "Example"
 let g = 9.8 m/s^2

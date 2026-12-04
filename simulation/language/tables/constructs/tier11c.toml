@@ -44,7 +44,6 @@ phase = 3
 once = false
 tier = "11c"
 assumption = "A11.35"
-since = 1
 calls = [
   { method = "add_field_grid", build = "simulation.language.engine_values.grid_cells", build_args = { count = "cells" }, build_param = "cells", args = { name = "name", cells = "cells", cell = "cell", courant = "courant", boundary = "boundary", origin = "origin" } },
 ]
@@ -75,7 +74,6 @@ phase = 3
 once = false
 tier = "11c"
 assumption = "A11.37"
-since = 1
 calls = [
   { method = "add_field_source", build = "simulation.language.engine_values.place_tuple", build_args = { place = "place" }, build_param = "at", args = { name = "name", grid = "grid", kind = "kind", at = "place", component = "component", amplitude = "amplitude", angular_frequency = "angular_frequency", phase = "phase", width = "width", delay = "delay" } },
 ]
@@ -105,7 +103,6 @@ phase = 3
 once = false
 tier = "11c"
 assumption = "A11.42"
-since = 1
 calls = [
   { method = "add_probe", build = "simulation.language.engine_values.place_tuple", build_args = { place = "place" }, build_param = "at", args = { name = "name", grid = "grid", at = "place" } },
 ]
@@ -131,7 +128,6 @@ phase = 3
 once = false
 tier = "11c"
 assumption = "A11.43"
-since = 1
 calls = [
   { method = "add_driven_charge", args = { name = "name", charge = "charge", path = "path" } },
 ]
@@ -157,7 +153,6 @@ phase = 2
 once = true
 tier = "11c"
 assumption = "A11.49"
-since = 1
 calls = [
   { method = "set_field_formulation", args = { kind = "formulation" } },
 ]
@@ -173,7 +168,6 @@ phase = 2
 once = true
 tier = "11c"
 assumption = "A13.25"
-since = 1
 calls = [
   { method = "set_speed_of_light", args = { c = "speed" } },
 ]

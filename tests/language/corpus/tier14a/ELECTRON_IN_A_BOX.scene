@@ -1,4 +1,3 @@
-language 1
 scene "An electron in a box: the levels scale as 1 over the box's width squared"
 axes 1
 tier 14a

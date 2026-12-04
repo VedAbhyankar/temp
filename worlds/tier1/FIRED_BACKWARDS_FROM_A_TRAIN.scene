@@ -1,4 +1,3 @@
-language 1
 scene "Fired backwards from a train"
   description "A cannon on a train at 25 m/s fires one ball backwards at 25 m/s, which goes straight up and down for the platform, and one forwards, which lands 100 m on: velocities add."
   follow "Ball fired backwards"

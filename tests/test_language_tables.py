@@ -1,6 +1,6 @@
-"""Sprint B1 of docs/project/plans/language_spec.md (section 12.2): the tables of version 1 read from their TOML files.
+"""Sprint B1 of docs/project/plans/language_spec.md (section 12.2): the tables read from their TOML files.
 
-The check: tables.load(1) gives version 1's 45 keywords (L9), the token forms of L7 in L7's order, the 32 units of
+The check: tables.load() gives the 44 keywords (L9), the token forms of L7 in L7's order, the 32 units of
 L12 with their dimensions, angle exponents, kinds and scales as exact fractions where exact, and the 12 functions of
 S17; a row with a field missing is refused with its file and line.
 """
@@ -17,7 +17,7 @@ from simulation.language.tables import TableError
 TABLES = Path(tables.TABLES)
 
 KEYWORDS_L9 = frozenset("""
-language scene part tier let param sweep include bend model watch stop ask evidence compare find laws film shot caption still
+scene part tier let param sweep include bend model watch stop ask evidence compare find laws film shot caption still
 on off from to at when with as by in over where within reaches meets max min each between and against
 dataset quoted exactly
 """.split())
@@ -98,12 +98,12 @@ def _lex_first(tokens, text):
 
 @pytest.fixture(scope="module")
 def real():
-    return tables.load(1)
+    return tables.load()
 
 
-def test_version_1_has_the_45_keywords_of_L9(real):
+def test_the_44_keywords_of_L9(real):
     assert real.keywords == KEYWORDS_L9
-    assert len(real.keywords) == 45
+    assert len(real.keywords) == 44
 
 
 def test_the_token_classes_are_L7s_in_L7s_order(real):
@@ -179,17 +179,12 @@ def test_the_twelve_functions_of_S17_with_their_arguments_tiers_and_assumptions(
     assert set(real.functions) == set(FUNCTIONS_S17) | FUNCTIONS_ADDED
     for name in FUNCTIONS_ADDED:
         function = real.functions[name]
-        assert function.since == 1 and function.by and function.result and function.tier, name
+        assert function.by and function.result and function.tier, name
     for name, (arguments, tier, assumption) in FUNCTIONS_S17.items():
         function = real.functions[name]
         assert tuple(argument.name for argument in function.args) == arguments, name
         assert function.tier == tier and function.assumption == assumption, name
-        assert function.since == 1 and function.by and function.result, name
-
-
-def test_version_0_has_no_rows_and_is_refused():
-    with pytest.raises(TableError):
-        tables.load(0)
+        assert function.by and function.result, name
 
 
 def _copy_tables(destination):
@@ -207,13 +202,13 @@ def test_a_row_with_a_field_missing_is_refused_with_its_file_and_line(tmp_path):
     _copy_tables(tmp_path)
     units = tmp_path / "units.toml"
     _edit(units, 'name = "ps"\nname_text = "the picosecond"\ndimension = { time = 1 }\nangle = 0\nkind = "exact"\n'
-                 'scale = "1/1000000000000"\nsource = "the SI prefix pico, 10^-12, exact"\nsince = 1\n',
+                 'scale = "1/1000000000000"\nsource = "the SI prefix pico, 10^-12, exact"\n',
           'name = "ps"\nname_text = "the picosecond"\ndimension = { time = 1 }\nangle = 0\nkind = "exact"\n'
-          'scale = "1/1000000000000"\nsince = 1\n')
+          'scale = "1/1000000000000"\n')
     # the [[unit]] header sits on the line above the row's first field, so its 1-based line is that field's index
     line = units.read_text(encoding="utf-8").split("\n").index('name = "ps"')
     with pytest.raises(TableError) as error:
-        tables.load(1, directory=tmp_path)
+        tables.load(directory=tmp_path)
     message = str(error.value)
     assert f"{units}:{line}:" in message
     assert "'ps'" in message and "'source'" in message
@@ -232,17 +227,17 @@ def test_a_bad_unit_row_is_refused_with_its_line(tmp_path, old, new, what):
     units = tmp_path / "units.toml"
     _edit(units, old, new)
     with pytest.raises(TableError) as error:
-        tables.load(1, directory=tmp_path)
+        tables.load(directory=tmp_path)
     assert f"{units}:" in str(error.value) and what in str(error.value)
 
 
 def test_a_keyword_that_is_also_a_unit_is_refused(tmp_path):
     _copy_tables(tmp_path)
     lexicon = tmp_path / "lexicon.toml"
-    lexicon.write_text(lexicon.read_text(encoding="utf-8") + '\n[[keyword]]\nword = "m"\nsince = 1\n',
+    lexicon.write_text(lexicon.read_text(encoding="utf-8") + '\n[[keyword]]\nword = "m"\n',
                        encoding="utf-8")
     with pytest.raises(TableError, match="D3"):
-        tables.load(1, directory=tmp_path)
+        tables.load(directory=tmp_path)
 
 
 def test_a_missing_function_field_is_refused_at_its_header(tmp_path):
@@ -253,5 +248,5 @@ def test_a_missing_function_field_is_refused_at_its_header(tmp_path):
     header = next(i for i, line in enumerate(lines) if line == "[[function]]" and i > 0
                   and lines[i + 1] == 'name = "exp"') + 1
     with pytest.raises(TableError) as error:
-        tables.load(1, directory=tmp_path)
+        tables.load(directory=tmp_path)
     assert f"{functions}:{header}:" in str(error.value) and "'by'" in str(error.value)

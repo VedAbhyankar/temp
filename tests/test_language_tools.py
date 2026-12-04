@@ -43,7 +43,7 @@ GOLDEN_GAPS = {
     "E104_indent_depth": "E221: v is no construct of the language (its row is not built, B17)",
     "E107_beyond_binary64": "the help reads 'a value within the range'; the .out reads 'write a value within binary64's "
                             "range; space and time hold no infinite values.', and the message lacks the final period",
-    "E201_header_first": "the help lacks the final period the .out gives ('move the scene line to line 2.')",
+    "E201_header_first": "the help lacks the final period the .out gives ('move the scene line to the top.')",
     "E202_part_stop": "the part's help text and its line's wording differ from the .out",
     "E203_watch_colon": "E305: Ball is named but not declared in the golden's elided lines (FRAGMENT_ELIDED has no entry)",
     "E204_evidence_value": "the message or help of E204 differs from the .out",
@@ -163,7 +163,7 @@ def test_check_golden_case_matches_its_out(scene, capsys, monkeypatch):
 def test_every_accepted_program_checks_clean(scene, capsys):
     code, out = _run(capsys, "check", *_accepted_args(scene), scene)
     assert code == 0, out
-    assert out.rstrip("\n").endswith(": language 1, 0 errors.") or ": language 1, 0 errors." in out
+    assert out.rstrip("\n").endswith(": 0 errors.") or ": 0 errors." in out
 
 
 def test_check_clean_program_prints_its_record(capsys):
@@ -171,13 +171,13 @@ def test_check_clean_program_prints_its_record(capsys):
     code, out = _run(capsys, "check", scene)
     assert code == 0
     lines = out.splitlines()
-    assert lines[0].endswith(": language 1, 0 errors.")
+    assert lines[0].endswith(": 0 errors.")
     assert any(line.startswith("  tier ") for line in lines)
     assert any(line.startswith("  axes ") for line in lines)
 
 
 def test_check_prints_errors_sorted_and_stops_at_fifty(tmp_path, capsys):
-    body = "language 1\nscene \"Example\"\nstop at 1 s\n" + "let a = 1 m\n" * 60
+    body = "scene \"Example\"\nstop at 1 s\n" + "let a = 1 m\n" * 60
     path = tmp_path / "many.scene"
     path.write_text(body, encoding="utf-8")
     code, out = _run(capsys, "check", path)
@@ -221,7 +221,7 @@ def test_check_from_the_command_line_matches_the_golden_text():
 
 def test_checks_run_after_a_parse_error_and_both_are_reported(tmp_path, capsys):
     path = tmp_path / "both.scene"
-    path.write_text('language 1\nscene "Example"\nstop at 1 s\nlet a = 1 m\nlet a = 2 m\nbody\n', encoding="utf-8")
+    path.write_text('scene "Example"\nstop at 1 s\nlet a = 1 m\nlet a = 2 m\nbody\n', encoding="utf-8")
     code, out = _run(capsys, "check", path)
     assert code == 1
     assert ": error E301:" in out
@@ -230,7 +230,7 @@ def test_checks_run_after_a_parse_error_and_both_are_reported(tmp_path, capsys):
 
 def test_a_compiler_failure_is_E901_on_the_first_line_and_exit_two(tmp_path, capsys, monkeypatch):
     path = tmp_path / "boom.scene"
-    path.write_text('language 1\nscene "Example"\nstop at 1 s\n', encoding="utf-8")
+    path.write_text('scene "Example"\nstop at 1 s\n', encoding="utf-8")
 
     def boom(*args, **kwargs):
         raise KeyError("boom")
@@ -248,7 +248,7 @@ def _write(tmp_path, text: str) -> Path:
     return path
 
 
-UNCANONICAL = 'language 1\n\nscene "Example"\nstop at 1 s\n\n\n\n'
+UNCANONICAL = '\nscene "Example"\nstop at 1 s\n\n\n\n'
 
 
 def test_fmt_check_exits_one_where_the_file_is_not_canonical(tmp_path, capsys):
@@ -280,7 +280,7 @@ def test_fmt_rewrites_then_is_idempotent(tmp_path, capsys):
 
 
 def test_fmt_leaves_a_syntax_error_program_as_written(tmp_path, capsys):
-    path = _write(tmp_path, "language 1\nscene \"Example\"\nlet = 3\n")  # a name left out: a syntax error (E2xx)
+    path = _write(tmp_path, "scene \"Example\"\nlet = 3\n")  # a name left out: a syntax error (E2xx)
     before = path.read_text(encoding="utf-8")
     code, out = _run(capsys, "fmt", path)
     assert code == 1

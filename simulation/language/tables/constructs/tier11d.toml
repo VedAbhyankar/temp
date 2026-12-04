@@ -39,7 +39,6 @@ phase = 3
 once = false
 tier = "11d"
 assumption = "A11.77"
-since = 1
 calls = [
   { method = "add_optical_table", args = { name = "name", axes = "axes", ambient = "ambient", size = "size" } },
 ]
@@ -64,7 +63,6 @@ phase = 3
 once = false
 tier = "11d"
 assumption = "A11.59"
-since = 1
 calls = [
   { method = "add_ray", args = { table = "table", name = "name", start = "start", direction = "direction", split = "split" } },
 ]
@@ -93,7 +91,6 @@ phase = 3
 once = false
 tier = "11d"
 assumption = "A11.59"
-since = 1
 calls = [
   { method = "add_beam", args = { table = "table", name = "name", start = "start", direction = "direction", width = "width", count = "count", split = "split" } },
 ]
@@ -125,7 +122,6 @@ phase = 3
 once = false
 tier = "11d"
 assumption = "A11.72"
-since = 1
 calls = [
   { method = "add_lens", args = { table = "table", name = "name", centre = "centre", first_radius = "first_radius", second_radius = "second_radius", thickness = "thickness", aperture = "aperture", medium_ = "medium" } },
 ]
@@ -157,7 +153,6 @@ phase = 3
 once = false
 tier = "11d"
 assumption = "A11.72"
-since = 1
 calls = [
   { method = "add_mirror", args = { table = "table", name = "name", centre = "centre", normal = "normal", reach = "reach", radius = "radius" } },
 ]
@@ -183,7 +178,6 @@ phase = 3
 once = false
 tier = "11d"
 assumption = "A11.53"
-since = 1
 calls = [
   { method = "add_driven_charge", args = { name = "name", charge = "charge", path = "path" } },
 ]
@@ -214,7 +208,6 @@ phase = 3
 once = false
 tier = "11d"
 assumption = "A11.73"
-since = 1
 calls = [
   { method = "add_prism", args = { table = "table", name = "name", centre = "centre", side = "side", apex = "apex", medium_ = "medium" } },
 ]
@@ -244,7 +237,6 @@ phase = 3
 once = false
 tier = "11d"
 assumption = "A11.73"
-since = 1
 calls = [
   { method = "add_slab", args = { table = "table", name = "name", centre = "centre", width = "width", height = "height", medium_ = "medium" } },
 ]
@@ -273,7 +265,6 @@ phase = 3
 once = false
 tier = "11d"
 assumption = "A11.73"
-since = 1
 calls = [
   { method = "add_drop", args = { table = "table", name = "name", centre = "centre", radius = "radius", medium_ = "medium" } },
 ]
@@ -304,7 +295,6 @@ phase = 3
 once = false
 tier = "11d"
 assumption = "A11.80"
-since = 1
 calls = [
   { method = "add_hot_road", args = { table = "table", name = "name", road_celsius = "road_celsius", air_celsius = "air_celsius", thickness = "thickness", top = "top", length = "length", layers = "layers" } },
 ]
@@ -337,7 +327,6 @@ phase = 3
 once = false
 tier = "11d"
 assumption = "A11.86"
-since = 1
 calls = [
   { method = "add_fermat_path", args = { table = "table", name = "name", start = "start", end = "finish", point = "point", along = "along", first_speed = "first_speed", second_speed = "second_speed" } },
 ]
@@ -367,7 +356,6 @@ phase = 4
 once = false
 tier = "11d"
 assumption = "A11.71"
-since = 1
 calls = [
   { method = "set_optics_what_if", args = { table = "name", what = "what", on = "state" } },
 ]
@@ -385,7 +373,6 @@ phase = 3
 once = false
 tier = "11d"
 assumption = "A11.82"
-since = 1
 calls = [
   { method = "add_wave_bench", args = { name = "name" } },
 ]
@@ -408,7 +395,6 @@ phase = 3
 once = false
 tier = "11d"
 assumption = "A11.70"
-since = 1
 calls = [
   { method = "add_slit", args = { bench = "bench", name = "name", width = "width", wavelength = "wavelength", distance = "distance", half_screen = "half_screen" } },
 ]
@@ -438,7 +424,6 @@ phase = 3
 once = false
 tier = "11d"
 assumption = "A11.70"
-since = 1
 calls = [
   { method = "add_double_slit", build = "simulation.language.engine_values.one_list", build_args = { value = "wavelength" }, build_param = "wavelengths", args = { bench = "bench", name = "name", separation = "separation", width = "width", distance = "distance", half_screen = "half_screen" } },
 ]
@@ -468,7 +453,6 @@ phase = 3
 once = false
 tier = "11d"
 assumption = "A11.70"
-since = 1
 calls = [
   { method = "add_disc", args = { bench = "bench", name = "name", radius = "radius", wavelength = "wavelength", distance = "distance", half_screen = "half_screen" } },
 ]
@@ -499,7 +483,6 @@ phase = 3
 once = false
 tier = "11d"
 assumption = "A11.59"
-since = 1
 calls = [
   { method = "add_gap", build = "simulation.language.engine_values.one_list", build_args = { value = "read" }, build_param = "gaps", args = { bench = "bench", name = "name", block = "block_medium", gap = "gap_medium", angle = "angle", wavelength = "wavelength", widest = "widest" } },
 ]
@@ -529,7 +512,6 @@ phase = 3
 once = false
 tier = "11d"
 assumption = "A11.76"
-since = 1
 calls = [
   { method = "add_plates", build = "simulation.language.engine_values.one_list", build_args = { value = "frequency" }, build_param = "frequencies", args = { bench = "bench", name = "name", separation = "separation", highest = "highest" } },
 ]
@@ -558,7 +540,6 @@ phase = 3
 once = false
 tier = "11d"
 assumption = "A11.68"
-since = 1
 calls = [
   { method = "add_film_wedge", build = "simulation.language.engine_values.one_list", build_args = { value = "wavelength" }, build_param = "wavelengths", args = { bench = "bench", name = "name", film = "film", thickest = "thickest", incident = "incident", substrate = "substrate" } },
 ]
@@ -588,7 +569,6 @@ phase = 3
 once = false
 tier = "11d"
 assumption = "A11.69"
-since = 1
 calls = [
   { method = "add_newtons_rings", build = "simulation.language.engine_values.one_list", build_args = { value = "wavelength" }, build_param = "wavelengths", args = { bench = "bench", name = "name", radius_of_curvature = "radius_of_curvature", glass = "glass", count = "count" } },
 ]
@@ -619,7 +599,6 @@ phase = 3
 once = false
 tier = "11d"
 assumption = "A11.68"
-since = 1
 calls = [
   { method = "add_coating", args = { bench = "bench", name = "name", coating = "layer", glass = "glass", design_wavelength = "design_wavelength", shortest = "shortest", longest = "longest", incident = "incident" } },
 ]

@@ -1,4 +1,3 @@
-language 1
 scene "A racket flips over its middle axis"
   description "A racket spun about the axis across its strings turns its face over every half period of its polhode; its angular momentum stays fixed in space."
   follow Racket

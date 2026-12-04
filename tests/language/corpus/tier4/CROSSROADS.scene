@@ -1,4 +1,3 @@
-language 1
 scene "A crash at a crossroads"
   description "A 1000 kg car going east at 20 m/s and a 1500 kg van going north at 10 m/s lock together and slide off at 10 m/s, 37 degrees north of east."
   follow "Eastbound car"

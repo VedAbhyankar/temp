@@ -1,2 +1,2 @@
-E703_parts_cycle.scene:3:9-9: error E703: the parts include one another: a, b, a.
+E703_parts_cycle.scene:2:9-9: error E703: the parts include one another: a, b, a.
   help: break the cycle.

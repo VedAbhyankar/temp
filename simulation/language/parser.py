@@ -219,18 +219,11 @@ class _Parser:
     def program(self) -> S.File:
         first = 0
         lead = self.comments_at(first)
-        version = None
-        if self.at(K.KEYWORD, "language"):
-            self.advance()
-            number = self.expect(K.NUMBER, "version", "an integer")
-            newline = self.newline("version")
-            trailing, _ = self.line_comments(newline)
-            version = S.Version(number=number, comments=trailing, span=self.node_span(first))
         if self.at(K.KEYWORD, "part"):
             body = self.part_file()
         else:
             body = self.scene_file()
-        return S.File(version=version, body=body, comments=lead, span=self.node_span(0))
+        return S.File(body=body, comments=lead, span=self.node_span(0))
 
     def part_file(self) -> S.PartFile:
         first = self.pos
@@ -254,7 +247,7 @@ class _Parser:
         else:
             token = self.peek()
             message = (
-                'a scene file opens with its header, scene "title", after the version line; '
+                'a scene file opens with its header, scene "title"; '
                 f"found {describe(token)}."
             )
             self.errors.append(errors.Error("E201", self.err_span(self.pos, self.pos), message, _help("E201")))

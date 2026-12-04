@@ -10,8 +10,7 @@ from types import SimpleNamespace
 from mathematics.quantity import Dimension
 from simulation.language import check, lower, parser, printer
 
-PROGRAM = """language 1
-scene "ends"
+PROGRAM = """scene "ends"
 axes 2
 tier 1
 step 0.001 s

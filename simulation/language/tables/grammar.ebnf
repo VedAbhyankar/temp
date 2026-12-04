@@ -1,5 +1,4 @@
-file          = version ( scene_file | part_file ) EOF ;
-version       = "language" INTEGER NEWLINE ;
+file          = ( scene_file | part_file ) EOF ;
 scene_file    = header { statement } ;
 part_file     = "part" STRING NEWLINE { statement } ;
 header        = "scene" STRING NEWLINE [ block ] ;          (* the block holds the annotations, section 2.7 *)

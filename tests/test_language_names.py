@@ -16,7 +16,7 @@ from simulation.language import errors, names, parser
 ROOT = Path(__file__).resolve().parents[1]
 ACCEPTED = ROOT / "tests" / "language" / "accepted"
 GOLDEN = ROOT / "tests" / "language" / "golden"
-HEADER = 'language 1\nscene "Example"\n'
+HEADER = 'scene "Example"\n'
 
 
 class _Elided:
@@ -56,9 +56,9 @@ def test_a_watch_label_declared_twice_is_E301_at_the_second_with_the_first_as_a_
     text = HEADER + "body Ball\n  x 20 m\nwatch landing: Ball.y reaches 0 m\nwatch landing: Ball.y reaches 1 m\n"
     found, _ = run(text)
     error = only(found, "E301")
-    assert (error.primary.line, error.primary.first, error.primary.last) == (6, 7, 13)
-    assert error.message == "landing is declared twice, as a watch at line 5 and as a watch at line 6."
-    assert [(s.line, s.first, s.last, s.label) for s in error.secondary] == [(5, 7, 13, "first declared here")]
+    assert (error.primary.line, error.primary.first, error.primary.last) == (5, 7, 13)
+    assert error.message == "landing is declared twice, as a watch at line 4 and as a watch at line 5."
+    assert [(s.line, s.first, s.last, s.label) for s in error.secondary] == [(4, 7, 13, "first declared here")]
     assert error.help == "give the second watch its own label, such as landing_1m."
 
 
@@ -66,7 +66,7 @@ def test_a_body_and_a_let_share_one_namespace():
     text = HEADER + "let Ball = 2 m\nbody Ball\n  x 0 m\n"
     found, _ = run(text)
     assert "E301" in codes(found)
-    assert only(found, "E301").message.startswith("Ball is declared twice, as a let at line 3 and as a body at line 4")
+    assert only(found, "E301").message.startswith("Ball is declared twice, as a let at line 2 and as a body at line 3")
 
 
 def test_a_forces_name_is_per_body_so_two_bodies_may_share_it_and_a_let_may_not_be_shadowed():
@@ -102,7 +102,7 @@ def test_a_declared_name_is_in_the_table_with_its_kind_and_owner():
 def test_a_unit_symbol_cannot_name_a_let_E303():
     found, _ = run(HEADER + "let g = 9.8 m/s^2\n")
     error = only(found, "E303")
-    assert (error.primary.line, error.primary.first, error.primary.last) == (3, 5, 5)
+    assert (error.primary.line, error.primary.first, error.primary.last) == (2, 5, 5)
     assert error.message == "g is the symbol of the gram, a unit, and cannot name a let."
     assert error.help == "choose another name, such as g0 or pull; a unit's symbol is reserved in the language."
 
@@ -126,7 +126,7 @@ def test_an_undeclared_name_is_E305_and_the_help_names_the_nearest_declared_name
     text = HEADER + "let speed = 2 m/s\nlet twice = spead * 2\n"
     found, _ = run(text)
     error = only(found, "E305")
-    assert (error.primary.line, error.primary.first, error.primary.last) == (4, 13, 17)
+    assert (error.primary.line, error.primary.first, error.primary.last) == (3, 13, 17)
     assert error.message == "spead is no name this program declares."
     assert error.help == "declare a body spead, or name one the program declares: speed."
 
@@ -156,7 +156,7 @@ def test_stop_when_names_a_body_E306():
     text = HEADER + "body Ball\n  x 0 m\nstop when Ball\n"
     found, _ = run(text)
     error = only(found, "E306")
-    assert (error.primary.line, error.primary.first, error.primary.last) == (5, 11, 14)
+    assert (error.primary.line, error.primary.first, error.primary.last) == (4, 11, 14)
     assert error.message == "stop when waits for a watch, and Ball is a body."
     assert error.help == ("name a watch's label: watch landing: Ball.y reaches 0 m, then stop when landing.")
 
@@ -174,7 +174,7 @@ def test_a_body_has_no_member_named_in_a_reading_E307_with_the_members_listed():
     text = HEADER + "body Ball\n  x (0, 20) m\nwatch landing: Ball.q reaches 0 m\n"
     found, _ = run(text)
     error = only(found, "E307")
-    assert (error.primary.line, error.primary.first, error.primary.last) == (5, 21, 21)
+    assert (error.primary.line, error.primary.first, error.primary.last) == (4, 21, 21)
     assert error.message == "Ball is a body, and a body has no member q."
     assert error.help.startswith("the members of a body: x, y, z, v and a")
 
@@ -214,7 +214,7 @@ def test_a_cycle_of_three_lets_is_E310_and_names_the_cycle_in_order():
     text = HEADER + "let u1 = u2 + 1 m\nlet u2 = u3 + 1 m\nlet u3 = u1 + 1 m\n"
     found, _ = run(text)
     error = only(found, "E310")
-    assert (error.primary.line, error.primary.first, error.primary.last) == (3, 10, 11)
+    assert (error.primary.line, error.primary.first, error.primary.last) == (2, 10, 11)
     assert error.message == ("the lets u1, u2 and u3 are defined through each other: "
                              "u1 uses u2, u2 uses u3, u3 uses u1.")
     assert error.help == "give one of them a value that uses none of them."
@@ -246,7 +246,7 @@ def accepted_programs():
     return sorted(ACCEPTED.glob("*.scene"))
 
 
-FRAGMENT = 'language 1\nscene "Example"\n'
+FRAGMENT = 'scene "Example"\n'
 
 
 def undeclared_names(found):

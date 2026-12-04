@@ -1,4 +1,3 @@
-language 1
 scene "A push added to gravity"
   description "A ball let go from 100 m falls at -9.82 m/s^2; 6 m/s^2 added at 3 s slows it to -3.82 m/s^2, and it lands at 4.71 s."
   follow Ball

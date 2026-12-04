@@ -13,7 +13,6 @@ construct above it.
 
 <!-- include: 06_error_tier_too_low.scene -->
 ```scene
-language 1
 scene "A polar vector on Tier 0"
 
 tier 0
@@ -31,9 +30,9 @@ stop at 1 s
 <!-- run: check 06_error_tier_too_low.scene -->
 ```console
 $ python tools/world.py check tests/language/tutorial/06_error_tier_too_low.scene
-tests/language/tutorial/06_error_tier_too_low.scene:6:6-6: error E502: this scene stands on Tier 0, and axes 2 needs Tier 1 (A1.14).
+tests/language/tutorial/06_error_tier_too_low.scene:5:6-6: error E502: this scene stands on Tier 0, and axes 2 needs Tier 1 (A1.14).
   help: write tier 1, or leave axes 2 out.
-tests/language/tutorial/06_error_tier_too_low.scene:11:5-25: error E502: this scene stands on Tier 0, and polar(20 m/s, 45 deg) needs Tier 1 (A1.14).
+tests/language/tutorial/06_error_tier_too_low.scene:10:5-25: error E502: this scene stands on Tier 0, and polar(20 m/s, 45 deg) needs Tier 1 (A1.14).
   help: write tier 1, or leave polar(20 m/s, 45 deg) out.
 tests/language/tutorial/06_error_tier_too_low.scene: 2 errors.
 ```
@@ -47,7 +46,6 @@ record notes it.
 
 <!-- include: 06_defaults_only.scene -->
 ```scene
-language 1
 scene "A scene with only what it needs to say"
 
 axes 1
@@ -141,7 +139,6 @@ surface. The model error records what that costs: the first term the model leave
 
 <!-- include: 06_drop_with_model_error.scene -->
 ```scene
-language 1
 scene "A ball dropped from 20 m, with its model error"
 
 tier 0
@@ -191,7 +188,6 @@ A0.17 says time steps forward. The program below throws a ball up at 14.7 m/s an
 
 <!-- include: 06_throw_forward.scene -->
 ```scene
-language 1
 scene "A ball thrown up, run forward for 1.5 s"
 
 tier 0
@@ -224,7 +220,6 @@ the ground where it started.
 
 <!-- include: 06_throw_backward.scene -->
 ```scene
-language 1
 scene "The same ball run backward from where it ended"
 
 tier 0
@@ -271,7 +266,6 @@ A bend names an assumption the language knows. A made-up id is E503.
 
 <!-- include: 06_error_bend_not_one.scene -->
 ```scene
-language 1
 scene "A bend that is not one"
 
 tier 0
@@ -289,7 +283,7 @@ stop at 1 s
 <!-- run: check 06_error_bend_not_one.scene -->
 ```console
 $ python tools/world.py check tests/language/tutorial/06_error_bend_not_one.scene
-tests/language/tutorial/06_error_bend_not_one.scene:6:6-10: error E503: A99.1 is no assumption a scene may bend.
+tests/language/tutorial/06_error_bend_not_one.scene:5:6-10: error E503: A99.1 is no assumption a scene may bend.
   help: the bendable assumptions are A0.2, A0.8, A0.17, A0.44, A1.3, A1.5, ...; python tools/world.py bends lists each with its statement and its value.
 tests/language/tutorial/06_error_bend_not_one.scene: 1 errors.
 ```
@@ -298,7 +292,6 @@ A bend takes the values its assumption allows. A0.17 takes a word, and any other
 
 <!-- include: 06_error_bend_value.scene -->
 ```scene
-language 1
 scene "A bend with a value it cannot take"
 
 tier 0
@@ -316,7 +309,7 @@ stop at 1 s
 <!-- run: check 06_error_bend_value.scene -->
 ```console
 $ python tools/world.py check tests/language/tutorial/06_error_bend_value.scene
-tests/language/tutorial/06_error_bend_value.scene:6:12-19: error E504: the bend of A0.17 takes a word, one of forward or backward; found a word, sideways.
+tests/language/tutorial/06_error_bend_value.scene:5:12-19: error E504: the bend of A0.17 takes a word, one of forward or backward; found a word, sideways.
   help: write A0.17's value as a word, one of forward or backward.
 tests/language/tutorial/06_error_bend_value.scene: 1 errors.
 ```
@@ -330,11 +323,10 @@ E503, tiers, rule S33.
   message: the id written is no assumption a scene may bend.
   help: the bendable ids, `world.py bends`
 Refused, E503_unknown_bend.scene:
-  language 1
   scene "Example"
   bend A99.1 on
 It prints:
-  E503_unknown_bend.scene:3:6-10: error E503: A99.1 is no assumption a scene may bend.
+  E503_unknown_bend.scene:2:6-10: error E503: A99.1 is no assumption a scene may bend.
     help: the bendable assumptions are A0.2, A0.8, A0.17, A0.44, A1.3, A1.5, ...; python tools/world.py bends lists
     each with its statement and its value.
 ```
@@ -346,7 +338,6 @@ It prints:
 
 <!-- include: 06_exercise_1_answer.scene -->
 ```scene
-language 1
 scene "Exercise 1: a ball thrown up on the Moon, run backward"
 
 tier 0
@@ -378,7 +369,6 @@ forward, since the acceleration acts the same way in both directions of time.
 
 <!-- include: 06_exercise_2_answer.scene -->
 ```scene
-language 1
 scene "Exercise 2: the same cart with its defaults written out"
 
 tier 0

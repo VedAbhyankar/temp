@@ -1,4 +1,3 @@
-language 1
 scene "Leibniz's living force"
   description "One pound fallen four feet and four pounds fallen one foot, in the Earth's pull: their m v stand as 1 : 2, their m v^2 are equal."
   follow "A: one pound from four feet"

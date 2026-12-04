@@ -1,4 +1,3 @@
-language 1
 scene "Skaters pull on a rope"
   description "50 kg and 100 kg, 10 m apart, pull on a rope with 30 N: they meet 6.667 m from the light one's start, after 4.714 s."
   follow "Light skater"

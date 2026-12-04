@@ -1,4 +1,3 @@
-language 1
 scene "Dominoes on ice skate"
   description "A domino pushed at 1 m/s along frictionless ice strikes the next, and the row skates off together upright: with no friction to hold a domino's foot, nothing tips it over."
   follow "Domino 4"

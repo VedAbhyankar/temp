@@ -1,4 +1,3 @@
-language 1
 scene "Cavendish weighs the Earth"
   description "A 1 kg ball 8.85 inches from Cavendish's 158 kg leaden weight is drawn toward it at 2.09e-7 m/s^2; set beside the Earth's pull that weighs the Earth: 5.513 times water today, against the 5.48 Cavendish found in 1798."
   follow Ball

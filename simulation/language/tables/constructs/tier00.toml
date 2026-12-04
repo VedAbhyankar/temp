@@ -4,7 +4,7 @@
 # needs (D28). Each row: word; forms (section 2.8's signatures with each hole named by its slot); slots, each with
 # its type, required, and its default with the default's assumption (S36); phase (I3); once (S53); tier and
 # assumption; calls (W1 templates: method, args as slot names or constants, and the condition when, unless, if);
-# since; say (T4); example (T10).
+# say (T4); example (T10).
 #
 # Open points, left as the specification gives them (see the sprint's report):
 #  - integrator: its words symplectic_euler and velocity_verlet need tier 5 (S30, A5.7), listed in slots.integrator.words
@@ -26,7 +26,6 @@ phase = 2
 once = true
 tier = "0"
 assumption = "A1.14"
-since = 1
 # set_axes is made only where N is not 1 (W3, K1, B23): the call's `not_if` reads the slot's value, which the default fills.
 calls = [
   { method = "set_axes", args = { axes = "axes" }, when = "axes", not_if = { axes = "1" } },
@@ -42,7 +41,6 @@ phase = 2
 once = true
 tier = "0"
 assumption = "A0.15"
-since = 1
 calls = [
   { method = "set_step_size", args = { dt = "step" }, when = "step" },
 ]
@@ -57,7 +55,6 @@ phase = 2
 once = true
 tier = "0"
 assumption = "A5.7"
-since = 1
 calls = [
   { method = "set_integrator", args = { method = "integrator" }, when = "integrator" },
 ]
@@ -75,7 +72,6 @@ phase = 2
 once = true
 tier = "0"
 assumption = "A5.27"
-since = 1
 # The block's lines `centred on` (the planet's centre at the origin's height below, A5.46), `turning on` (it spins at its
 # sidereal rate, A5.45) and `oblateness 2` (its J2, A5.46) are slots of tier 5; the Scene takes the first two as set_planet's
 # keywords and the third as the call set_oblateness, made after it (the template order is the call order).
@@ -97,7 +93,6 @@ phase = 5
 once = false
 tier = "0"
 assumption = "A0.26"
-since = 1
 # Two templates as the force row of I6 gives: one without an end, one with it (schedule_acceleration's until).
 calls = [
   { method = "schedule_acceleration", args = { object_id = "body", time = "start", a = "value" }, unless = "end" },
@@ -115,7 +110,6 @@ phase = 2
 once = false
 tier = "0"
 assumption = "A0.46"
-since = 1
 calls = [
   { method = "set_clock_register", args = { tick = "tick", fraction_bits = "places" }, when = "tick" },
 ]
@@ -163,7 +157,6 @@ phase = 3
 once = false
 tier = "0"
 assumption = "A0.14"
-since = 1
 # S32's choice by the deciding property. add_object is the case with none of rate, gm or mass (see the open points).
 # K8: a body with a shape is made by add_rigid_body alone (the mass templates are `unless` the shape); its shape is
 # built by the shape's builder (build_param names the Scene's `shape` argument), one template per shape.
@@ -195,7 +188,6 @@ phase = 4
 once = true
 tier = "0"
 assumption = "A0.34"
-since = 1
 calls = [
   { method = "set_hue", args = { object_id = "owner", hue = "hue" } },
 ]
@@ -215,7 +207,6 @@ phase = 5
 once = false
 tier = "0"
 assumption = "A0.50"
-since = 1
 calls = [
   { method = "rest_when", args = { object_id = "body", watch = "watch" } },
 ]

@@ -1,4 +1,3 @@
-language 1
 scene "Symplectic Euler drops a ball"
   description "The same fall under symplectic Euler: it runs ahead of the true ball by 1/2 g t dt, 4.9 m at 10 s, its energy 48.02 J low, inside its declared range."
   follow Ball

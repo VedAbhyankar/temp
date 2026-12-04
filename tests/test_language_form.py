@@ -152,9 +152,8 @@ def test_the_empty_form_round_trips():
 
 def test_form_keys_are_in_the_order_of_i1():
     obj = json.loads(F.form_to_json(example_form()))
-    assert list(obj) == ["version", "source", "header", "tier", "axes", "params", "member", "calls", "watches",
+    assert list(obj) == ["source", "header", "tier", "axes", "params", "member", "calls", "watches",
                          "questions", "defaults", "film"]
-    assert obj["version"] == 1
 
 
 def test_the_form_is_equal_when_its_parsed_json_is_equal():

@@ -43,7 +43,7 @@ SHOWS = (
 # The annotations of section 2.7, in K5's order (group 2).
 ANNOTATIONS = ("description", "follow", "view", "show", "strobe", "scale", "stacked", "steps", "saved", "no_evidence")
 
-# The groups of K5. Group 1 holds the version line and the header (or the part's title), printed in one group.
+# The groups of K5. Group 1 holds the header (or the part's title), printed in one group.
 TIERS, INCLUDES, LETS, BENDS, SETTINGS, MODEL, DECLARATIONS, THINGS, WATCHES, STOP, QUESTIONS, FILM = range(3, 15)
 FILM_ORDER = {S.Film: 0, S.Shot: 1, S.Caption: 2, S.Still: 3}  # K5 group 14: the film's line, its shots, captions, stills
 PHASE_GROUP = {1: BENDS, 2: SETTINGS, 3: DECLARATIONS, 4: THINGS, 5: THINGS}
@@ -56,9 +56,9 @@ class PrinterError(ValueError):
 
 
 @functools.lru_cache(maxsize=None)
-def _lexicon(version):
+def _lexicon():
     """The words a bare name may not be (S2) and the identifier form of L7, from the tables of one version."""
-    loaded = tables.load(version)
+    loaded = tables.load()
     reserved = frozenset(loaded.keywords) | frozenset(loaded.units) | frozenset(loaded.functions)
     identifier = next(cls.pattern for cls in loaded.tokens if cls.name == "identifier")
     return reserved, identifier
@@ -157,10 +157,10 @@ def value_text(value):
 class _Writer:
     """The printer's state: the construct table and the words of the version's lexicon."""
 
-    def __init__(self, constructs, version):
+    def __init__(self, constructs):
         self.constructs = constructs
         self.table_order = {id(row): position for position, row in enumerate(constructs.rows)}
-        self.reserved, self.identifier = _lexicon(version)
+        self.reserved, self.identifier = _lexicon()
 
     # ---- names, numbers, units and values (K3, K4, K6) -------------------------------------------------------------
 
@@ -593,8 +593,6 @@ class _Writer:
 
     def program(self, tree):
         lines = self.comments(tree.comments, 0)
-        lines += self.comments(tree.version.comments, 0)
-        lines.append("language " + tree.version.number.text)
         body = tree.body
         lines += self.comments(body.comments, 0)
         if isinstance(body, S.SceneFile):
@@ -618,5 +616,5 @@ def write_program(tree, constructs):
 
     `constructs` is the construct table (tables.load_constructs): each construct's phase and the order of its
     block's properties come from it; a word it does not hold is a PrinterError."""
-    writer = _Writer(constructs, int(tree.version.number.text))
+    writer = _Writer(constructs)
     return writer.program(tree)

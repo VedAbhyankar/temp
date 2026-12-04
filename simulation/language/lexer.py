@@ -2,8 +2,8 @@
 
 ``lex(text, file)`` gives a program's tokens (syntax.Token, with spans of syntax.Span, E1), the trivia of each token
 (the comments of L3, each attached to the token after it, or to the line before it at the end of a block) and the
-lexical errors as errors.Error records (E101 to E106, E108 and E109). The lexer reads the tables of version 1
-(tables.load(1)): the token classes of L7 in their order, the keywords of L9 and the units of L12.
+lexical errors as errors.Error records (E102 to E106, E108). The lexer reads the tables
+(tables.load()): the token classes of L7 in their order, the keywords of L9 and the units of L12.
 
 The lexer takes the next character after an error, and the line's other tokens stand (E3). Indentation follows L5 and
 counts the spaces before a line's first token; a tab is refused (E103) and not counted.
@@ -40,7 +40,6 @@ OPERATOR_KINDS = {
 # is trivia.
 MUNCH_CLASSES = ("ASSUMPTION", "NUMBER", "LABEL", "identifier", "operator")
 
-_INTEGER = re.compile(r"[0-9]+")
 _LABEL_NUMBER = re.compile(r"[0-9]+")
 
 
@@ -67,7 +66,7 @@ class Lexed:
 
 def lex(text: str, file: str = "program.scene") -> Lexed:
     """The tokens, trivia and lexical errors of a program's text, reported against the file's name."""
-    return _Lexer(text, file, tables.load(1)).run()
+    return _Lexer(text, file, tables.load()).run()
 
 
 class _Lexer:
@@ -86,7 +85,6 @@ class _Lexer:
         self.errors: list[errors.Error] = []
         self.stack = [0]
         self.last_newline: int | None = None
-        self.version_checked = False
 
     # ---- the program --------------------------------------------------------------------------------------------
 
@@ -146,7 +144,6 @@ class _Lexer:
             return
         first = tokens[0]
         first_span = syntax.Span(number, first[3], number, first[4])
-        self._version(number, tokens, first_span)
         self._label_check(number, tokens)
         self._indentation(number, indent, first_span)
         for item in items:
@@ -337,33 +334,6 @@ class _Lexer:
                     help=f"put a space between the number and its unit: {digits} {text[len(digits):]}.",
                 )
             )
-
-    def _version(self, number: int, tokens: list, first_span: syntax.Span) -> None:
-        """E101 on the first token-bearing line that is not `language N`; E109 when N is not 1 (L1)."""
-        if self.version_checked:
-            return
-        self.version_checked = True
-        if not (tokens[0][1] is TokenKind.KEYWORD and tokens[0][2] == "language"):
-            self.errors.append(
-                errors.Error(
-                    code="E101",
-                    primary=errors.Span(self.file, number, first_span.start_col, first_span.end_col),
-                    message="the program does not state its version.",
-                    help='write "language 1" as its first line.',
-                )
-            )
-            return
-        if len(tokens) >= 2 and tokens[1][1] is TokenKind.NUMBER and _INTEGER.fullmatch(tokens[1][2]):
-            written = tokens[1][2]
-            if int(written) != 1:
-                self.errors.append(
-                    errors.Error(
-                        code="E109",
-                        primary=errors.Span(self.file, number, tokens[1][3], tokens[1][4]),
-                        message=f"this compiler reads version 1, and the program states version {written}.",
-                        help='write "language 1", the version this compiler reads.',
-                    )
-                )
 
     # ---- indentation (L5) ----------------------------------------------------------------------------------------
 

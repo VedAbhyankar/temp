@@ -1,4 +1,3 @@
-language 1
 scene "One torque, three shapes"
   description "1 N m on a disc, a square and a rod of 6 kg each turns them at 1.33, 1 and 2 rad/s^2: the farther the mass from the centre, the larger I and the slower the turning."
   follow Square

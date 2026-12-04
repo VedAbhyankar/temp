@@ -45,7 +45,6 @@ phase = 3
 once = false
 tier = "12"
 assumption = "A12.23"
-since = 1
 calls = [
   { method = "add_gas", args = { name = "name", count = "count", size = "size", temperature = "temperature", mass = "mass", diameter = "diameter", seed = "seed", low = "low" } },
 ]
@@ -74,7 +73,6 @@ phase = 4
 once = false
 tier = "12"
 assumption = "A12.17"
-since = 1
 calls = [
   { method = "set_gas_wall", args = { name = "name", wall = "wall", kind = "kind", temperature = "temperature" } },
 ]
@@ -95,7 +93,6 @@ phase = 4
 once = false
 tier = "12"
 assumption = "A12.34"
-since = 1
 calls = [
   { method = "set_gas_hole", args = { name = "name", wall = "wall", low = "low", high = "high" } },
 ]
@@ -115,7 +112,6 @@ phase = 4
 once = false
 tier = "12"
 assumption = "A12.94"
-since = 1
 calls = [
   { method = "set_gas_piston", args = { name = "name", wall = "wall", stretches = "stretches" } },
 ]
@@ -134,7 +130,6 @@ phase = 4
 once = true
 tier = "12"
 assumption = "A12.8"
-since = 1
 calls = [
   { method = "set_gas_snapshots", args = { name = "name", spacing = "spacing" } },
 ]
@@ -157,7 +152,6 @@ phase = 3
 once = false
 tier = "12"
 assumption = "A12.89"
-since = 1
 calls = [
   { method = "add_brownian_grains", args = { name = "name", count = "count", radius = "radius", temperature = "temperature", viscosity = "viscosity", interval = "interval", density = "density", liquid_density = "liquid_density", seed = "seed" } },
 ]
@@ -196,7 +190,6 @@ phase = 3
 once = false
 tier = "12"
 assumption = "A12.101"
-since = 1
 calls = [
   { method = "add_einstein_pairs", args = { name = "name", light_count = "light_count", size = "size", temperature = "temperature", light_mass = "light_mass", light_diameter = "light_diameter", heavy_mass = "heavy_mass", heavy_diameter = "heavy_diameter", force = "force", step = "tick", settle = "settle", duration = "duration", start = "start", pairs = "pairs", seed = "seed", stored = "stored" } },
 ]
@@ -235,7 +228,6 @@ phase = 3
 once = false
 tier = "12"
 assumption = "A12.77"
-since = 1
 calls = [
   { method = "add_einstein_solids", args = { name = "name", first = "first", second = "second", quanta_first = "quanta_first", quanta_second = "quanta_second", tick_time = "tick_time", seed = "seed", hops = "hops" } },
 ]
@@ -260,7 +252,6 @@ phase = 3
 once = false
 tier = "12"
 assumption = "A12.75"
-since = 1
 calls = [
   { method = "add_heat_engine", args = { name = "name", cycle = "cycle", hot = "hot", cold = "cold", size_from = "size_from", size_to = "size_to", piston_speed = "piston_speed", count = "count", mass = "mass", seed = "seed" } },
 ]
@@ -280,7 +271,6 @@ phase = 3
 once = false
 tier = "12"
 assumption = "A12.78"
-since = 1
 calls = [
   { method = "add_kac_ring", args = { name = "name", sites = "sites", marked_share = "marked_share", tick_time = "tick_time", seed = "seed" } },
 ]
@@ -305,7 +295,6 @@ phase = 3
 once = false
 tier = "12"
 assumption = "A12.63"
-since = 1
 calls = [
   { method = "add_spin_lattice", args = { name = "name", side = "side", temperature = "temperature", axes = "axes", field = "field", algorithm = "algorithm", seed = "seed", start = "start", sweep_time = "sweep_time", settle = "settle" } },
 ]
@@ -327,7 +316,6 @@ phase = 3
 once = false
 tier = "12"
 assumption = "A12.83"
-since = 1
 calls = [
   { method = "add_szilard_engine", args = { name = "name", temperature = "temperature", length = "length", piston_speed = "piston_speed", erase = "erase", seed = "seed", mass = "mass" } },
 ]
@@ -348,7 +336,6 @@ phase = 3
 once = false
 tier = "12"
 assumption = "A12.79"
-since = 1
 calls = [
   { method = "add_urns", args = { name = "name", count = "count", in_first = "in_first", tick_time = "tick_time", seed = "seed", moves = "moves" } },
 ]
@@ -368,7 +355,6 @@ phase = 3
 once = false
 tier = "12"
 assumption = "A12.80"
-since = 1
 calls = [
   { method = "add_van_der_waals", args = { name = "name", temperature = "temperature", volume = "volume", legs = "legs", tick_time = "tick_time" } },
 ]

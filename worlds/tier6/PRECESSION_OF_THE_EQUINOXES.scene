@@ -1,4 +1,3 @@
-language 1
 scene "The precession of the equinoxes"
   description "The Sun and the Moon pull on the Earth's bulge, and its spin axis turns round the ecliptic's pole, against the turn, at about 50 arcseconds a year."
   follow Earth

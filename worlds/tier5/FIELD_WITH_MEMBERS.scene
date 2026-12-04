@@ -1,4 +1,3 @@
-language 1
 scene "A field acts on its members alone"
   description "Two balls thrown level at 3 m/s: the one registered to the Earth's pull falls 19.64 m in 2 s; the one taken out of the pull's set flies straight on at its height."
   follow "Ball in the field"

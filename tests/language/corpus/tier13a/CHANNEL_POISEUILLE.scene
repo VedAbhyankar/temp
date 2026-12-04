@@ -1,4 +1,3 @@
-language 1
 scene "Poiseuille flow in a channel with an inflow and an outflow"
 axes 1
 tier 13a

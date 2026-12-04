@@ -1,4 +1,3 @@
-language 1
 scene "Newton's constant grows: the orbit draws in"
   description "In a universe whose G grows as exp(0.02 t / 1 s), a 1 kg body on a circular orbit 1 m from a 10¹⁰ kg body draws in as G grows, keeping r G: by 20 s G is 1.49 times its start and the body circles at 0.669 m, within 0.2% of 1 m × exp(-0.4), its year down from 7.69 s to 3.46 s."
   follow "Light body"

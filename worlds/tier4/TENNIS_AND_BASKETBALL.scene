@@ -1,4 +1,3 @@
-language 1
 scene "A tennis ball bounces off a basketball"
   description "A 0.06 kg tennis ball at 10 m/s strikes a 0.54 kg basketball at rest: it bounces back at 8 m/s, and the basketball moves off at 2 m/s."
   follow "Tennis ball"

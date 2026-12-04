@@ -1,4 +1,3 @@
-language 1
 scene "Three bodies on a figure eight"
   description "Chenciner and Montgomery's three equal bodies chase one another round one figure eight, and are back where they began after 6.33 s."
   follow "Body C"

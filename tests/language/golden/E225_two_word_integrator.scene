@@ -1,4 +1,3 @@
-language 1
 scene "Example"
 integrator velocity verlet
 stop at 1 s

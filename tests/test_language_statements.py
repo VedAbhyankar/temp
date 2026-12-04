@@ -16,7 +16,7 @@ from simulation.language import errors, names, parser, statements, tables
 ROOT = Path(__file__).resolve().parents[1]
 ACCEPTED = ROOT / "tests" / "language" / "accepted"
 GOLDEN = ROOT / "tests" / "language" / "golden"
-HEADER = 'language 1\nscene "Example"\n'
+HEADER = 'scene "Example"\n'
 TWO_AXES = HEADER + "axes 2\n"
 FILE = "program.scene"
 
@@ -75,16 +75,6 @@ def test_the_members_of_S6_are_the_table_members():
     assert readings.members("body")["charge"].tier == "11a"
 
 
-def test_a_row_missing_its_since_is_refused_with_the_name_of_the_field(tmp_path):
-    (tmp_path / "readings.toml").write_text(
-        '[[reading]]\nowner = "body"\nmember = "x"\nshape = "vector"\naxes = true\n'
-        'dimension = { length = 1 }\nangle = 0\ntier = "0"\nsource = "s"\n',
-        encoding="utf-8",
-    )
-    with pytest.raises(tables.TableError, match="since"):
-        tables.load_readings(directory=tmp_path)
-
-
 # ---- S20: a watch's condition --------------------------------------------------------------------------------------
 
 
@@ -96,7 +86,7 @@ def test_a_watch_reaching_a_target_of_the_readings_type_is_accepted():
 def test_E401_at_a_watch_target_of_another_type_names_both_types():
     found = check(TWO_AXES + "body Ball\n  x (0, 20) m\nwatch landing: Ball.y reaches 1 s\n")
     error = only(found, "E401")
-    assert (error.primary.line, error.primary.first, error.primary.last) == (6, 31, 33)
+    assert (error.primary.line, error.primary.first, error.primary.last) == (5, 31, 33)
     assert error.message == "Ball.y is a length, and the target 1 s is a time."
     assert error.help == "watch for a place: Ball.y reaches 0 m."
 
@@ -107,7 +97,7 @@ def test_E401_at_a_watch_target_of_another_type_names_both_types():
 def test_a_moment_that_is_a_length_is_E407_at_its_span():
     found = check(HEADER + "ask Ball.v at 3 m\n")
     error = only(found, "E407")
-    assert (error.primary.line, error.primary.first, error.primary.last) == (3, 15, 17)
+    assert (error.primary.line, error.primary.first, error.primary.last) == (2, 15, 17)
     assert error.message == "a moment is a time or an event, and 3 m is a length."
     assert error.help == "write a time, such as 3 s, or a watch's label."
 
@@ -122,7 +112,7 @@ def test_at_each_below_the_top_of_an_ask_is_E408_at_the_sample():
     found = check(TWO_AXES + "body Ball\n  x (0, 20) m\nwatch top: Ball.y max\n"
                   "compare Ball.y at each top with 3 m\n")
     error = only(found, "E408")
-    assert (error.primary.line, error.primary.first, error.primary.last) == (7, 16, 26)
+    assert (error.primary.line, error.primary.first, error.primary.last) == (6, 16, 26)
     assert error.message == "at each stands at the top of an ask"
     assert error.help == "ask READING at each EVENT"
 
@@ -144,7 +134,7 @@ def test_an_expression_over_events_is_typed_as_a_time():
 def test_E414_for_a_word_that_is_no_switch_at_its_span():
     found = check(HEADER + "ask Muon.proper_time at arrival with step off\n")
     error = only(found, "E414")
-    assert (error.primary.line, error.primary.first, error.primary.last) == (3, 38, 41)
+    assert (error.primary.line, error.primary.first, error.primary.last) == (2, 38, 41)
     assert error.message == "step is no switch, so the variant cannot turn it off."
 
 
@@ -176,7 +166,7 @@ def test_E416_at_a_tolerance_of_another_dimension_names_the_goal():
             "watch landing: Ball.x reaches 0 m\nask range = Ball.x at landing\n"
             "find elevation where range = 35 m within 1 s\n")
     error = only(check(text), "E416")
-    assert (error.primary.line, error.primary.first, error.primary.last) == (8, 42, 44)
+    assert (error.primary.line, error.primary.first, error.primary.last) == (7, 42, 44)
     assert error.message == "the tolerance 1 s is a time, and the goal range = 35 m is a length."
     assert error.help == "give the tolerance in the goal's dimension: within 1 cm."
 
@@ -194,7 +184,7 @@ def test_a_tolerance_of_the_goals_dimension_is_accepted():
 def test_E417_for_a_basis_that_is_none_of_the_three():
     found = check(HEADER + 'model error "truncation" 1 cm by "guess" from "book"\n')
     error = only(found, "E417")
-    assert (error.primary.line, error.primary.first, error.primary.last) == (3, 34, 40)
+    assert (error.primary.line, error.primary.first, error.primary.last) == (2, 34, 40)
     assert error.message == '"guess" is no basis of a model error.'
 
 
@@ -209,7 +199,7 @@ def test_a_model_error_with_a_known_basis_is_accepted():
 def test_E413_for_a_law_the_laws_table_does_not_check():
     found = check(HEADER + "laws energy nonsense\n")
     error = only(found, "E413")
-    assert (error.primary.line, error.primary.first, error.primary.last) == (3, 13, 20)
+    assert (error.primary.line, error.primary.first, error.primary.last) == (2, 13, 20)
     assert error.message == "laws takes one of momentum, energy, angular_momentum; found nonsense."
 
 

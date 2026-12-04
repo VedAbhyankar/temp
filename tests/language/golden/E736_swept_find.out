@@ -1,2 +1,2 @@
-E736_swept_find.scene:5:6-14: error E736: find searches elevation, which a sweep varies.
+E736_swept_find.scene:4:6-14: error E736: find searches elevation, which a sweep varies.
   help: find over a param no sweep varies.

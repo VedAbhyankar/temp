@@ -1,4 +1,3 @@
-language 1
 scene "Newton's cannon"
   description "Shots fired level from a mountain 100 km high in the Earth's pull: 3 km/s lands 467 km away and 6 km/s 1341 km away, while 7.9 km/s falls round the Earth and 11.2 km/s, above the 11.1 km/s of escape there, leaves it."
   follow "Shot at 7900 m/s"

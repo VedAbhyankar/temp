@@ -1,4 +1,3 @@
-language 1
 scene "Three spins in the GHZ state, four settings run by run"
 axes 1
 tier 14c

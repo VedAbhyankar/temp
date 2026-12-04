@@ -1,4 +1,3 @@
-language 1
 scene "A superball in a closed box"
   description "A superball with e = 1 thrown inside a box of four walls on the Earth bounces off floor, walls and ceiling, and its energy stays where it began."
   follow Superball

@@ -1,4 +1,3 @@
-language 1
 scene "Uranus wanders and Neptune is found"
   description "Uranus fitted to its places to 1820 strays 158 arcseconds by 1845; an unseen planet on a circle, fitted to the strays, lies 1.2 degrees from where Galle found Neptune for a circle of 30 AU and 12.5 degrees for Le Verrier's 36.154 AU."
   follow Uranus

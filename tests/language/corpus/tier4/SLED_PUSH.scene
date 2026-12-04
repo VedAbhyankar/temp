@@ -1,4 +1,3 @@
-language 1
 scene "An impulse moves a sled"
   description "200 N for 2 s on a 20 kg sled is an impulse of 400 N s, and the sled goes on at 20 m/s: the impulse is the change of momentum."
   follow Sled

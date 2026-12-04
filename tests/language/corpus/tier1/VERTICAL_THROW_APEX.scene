@@ -1,4 +1,3 @@
-language 1
 scene "A ball thrown straight up, at its apex"
   description "Thrown straight up at 20 m/s: at 2.0366 s the top, 20.366 m up, where the velocity's direction has no value; 0.4 ms later the ball is falling."
   follow "Ball"

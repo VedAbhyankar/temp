@@ -36,14 +36,14 @@ METHODS = {  # each row's Scene method, and the parameters it takes
 
 @pytest.fixture(scope="module")
 def table():
-    return tables.load_constructs(1, CONSTRUCTS)
+    return tables.load_constructs(CONSTRUCTS)
 
 
 def _program(text):
     """The top-level constructs of an example (its own header is added), each with its property lines as its block."""
-    lines = _lines("language 1\n" + text + "\n")
+    lines = _lines(text + "\n")
     tops = []
-    for depth, tokens in lines[1:]:
+    for depth, tokens in lines:
         if depth == 0:
             tops.append([tokens, []])
         else:
@@ -53,7 +53,7 @@ def _program(text):
 
 def _lowered(setup, line):
     """The calls a program lowers to: its header, the setting it needs, a body Ball, then the construct line."""
-    text = ("language 1\nscene \"Tier 3\"\naxes 2\ntier 3\nstep 0.001 s\n" + setup +
+    text = ("scene \"Tier 3\"\naxes 2\ntier 3\nstep 0.001 s\n" + setup +
             "\nbody Ball\n  mass 1.0 kg\n  x (0.0, 0.0) m\n  v (0.0, 0.0) m/s\n" + line + "\nstop at 1.0 s\n")
     return [(call.method, call.phase, tuple(sorted(call.args))) for call in lower.lower(text, file="tier3.scene").calls]
 
@@ -64,7 +64,7 @@ def test_the_four_rows_load_from_the_tier3_file_with_their_tier_assumption_phase
     for word in TIER3:
         row = table.top[word]
         assert "tier03.toml" in row.where, (word, row.where)
-        assert row.tier == "3" and row.since == 1, word
+        assert row.tier == "3", word
         assert row.assumption == ASSUMPTIONS[word], word
         assert row.phase == PHASES[word], word
         assert row.once is ONCE[word], word

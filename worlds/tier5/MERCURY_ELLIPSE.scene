@@ -1,4 +1,3 @@
-language 1
 scene "Mercury's ellipse"
   description "Mercury from perihelion, 46.0 million km at 58.98 km/s, swings out to 69.8 million km at 38.9 km/s and back in 88 days: Kepler's laws from Newton's."
   follow Mercury

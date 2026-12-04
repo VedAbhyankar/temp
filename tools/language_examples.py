@@ -13,8 +13,7 @@ The specification is docs/project/plans/language_spec.md. Two kinds of example a
   program's own name, to NAME.out. NAME is the code and a word or two of its rule (SLUGS below); a code with
   several cases carries a letter after it (E401a to E401d).
 
-A program that begins with "..." stands for the two lines `language 1` and `scene "Example"`, as the
-specification says (L1). Running the extraction again changes no file (Q4): the files are written from the
+A program that begins with "..." stands for the line `scene "Example"`. Running the extraction again changes no file (Q4): the files are written from the
 specification's text alone, and the files no example names are removed, except a sprint's own golden cases
 (SPRINT_CASES), which the sprint that adds them keeps.
 """
@@ -49,7 +48,6 @@ ERROR_RE = re.compile(r"^(\S+\.scene):\d+:\d+(-\d+)?: error (E\d+)")
 # (code, rule id) -> the golden case's name. The rule id is the paragraph the example sits in;
 # the illustration of section 4.2 (E5) is the last one.
 SLUGS = {
-    ("E101", "L1"): "E101_version_line",
     ("E102", "L2"): "E102_micro_sign",
     ("E103", "L4"): "E103_tab_indent",
     ("E104", "L5"): "E104_indent_depth",
@@ -146,8 +144,8 @@ def rule_before(lines, index):
 
 
 def starts_program(body):
-    """A program opens with the version line (L1) or with the '...' that stands for it."""
-    return body[0] == "..." or body[0] == "language 1"
+    """A program opens with its header (`scene "..."` or `part "..."`) or with the '...' that stands for it."""
+    return body[0] == "..." or body[0].startswith(('scene "', 'part "'))
 
 
 def marked_accepted(lines, end):
@@ -159,9 +157,9 @@ def marked_accepted(lines, end):
 
 
 def expand(body):
-    """The program text, with the leading '...' written out as the two lines every program needs (L1)."""
+    """The program text, with the leading '...' written out as the header line."""
     if body and body[0] == "...":
-        body = ['language 1', 'scene "Example"'] + body[1:]
+        body = ['scene "Example"'] + body[1:]
     return "\n".join(body) + "\n"
 
 

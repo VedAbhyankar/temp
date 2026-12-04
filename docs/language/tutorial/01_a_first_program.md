@@ -11,7 +11,6 @@ in `tests/language/tutorial/`. The tool is `tools/world.py`.
 
 <!-- include: 01_first_drop.scene -->
 ```scene
-language 1
 scene "A ball dropped from 20 m"
 
 tier 0
@@ -104,7 +103,6 @@ first whose height is surely below it, 2.020 s. A shorter step narrows both the 
 
 <!-- include: 01_drop_coarse_step.scene -->
 ```scene
-language 1
 scene "A ball dropped from 20 m, in steps of 0.01 s"
 
 tier 0
@@ -134,7 +132,6 @@ A step ten times longer gives a window ten times wider.
 
 <!-- include: 01_drop_fine_step.scene -->
 ```scene
-language 1
 scene "A ball dropped from 20 m, in steps of 0.0002 s"
 
 tier 0
@@ -174,7 +171,6 @@ A watch gives a moment. An `ask` line gives a value the run holds at some moment
 
 <!-- include: 01_drop_asked.scene -->
 ```scene
-language 1
 scene "A ball dropped from 20 m, and three questions"
 
 tier 0
@@ -258,7 +254,6 @@ nothing; `fmt` rewrites the file in place.
 
 <!-- include: 01_untidy.scene -->
 ```scene
-language 1
 scene "A ball dropped from 20 m"
 axes 2
 tier 0
@@ -278,7 +273,6 @@ $ python tools/world.py fmt --diff tests/language/tutorial/01_untidy.scene
 --- tests/language/tutorial/01_untidy.scene
 +++ tests/language/tutorial/01_untidy.scene (canonical)
 @@ -1,12 +1,17 @@
- language 1
  scene "A ball dropped from 20 m"
 +
 +tier 0
@@ -352,7 +346,6 @@ The second is a program with no stop.
 
 <!-- include: 01_error_no_stop.scene -->
 ```scene
-language 1
 scene "A ball dropped from 20 m"
 
 tier 0
@@ -372,7 +365,7 @@ watch landing: Ball.y reaches 0.0 m
 <!-- run: check 01_error_no_stop.scene -->
 ```console
 $ python tools/world.py check tests/language/tutorial/01_error_no_stop.scene
-tests/language/tutorial/01_error_no_stop.scene:15:1-35: error E604: the program has no stop, so its run would go on to the run's limit of 2 000 000 steps (A0.33).
+tests/language/tutorial/01_error_no_stop.scene:14:1-35: error E604: the program has no stop, so its run would go on to the run's limit of 2 000 000 steps (A0.33).
   help: write stop at a time, such as stop at 3 s, or stop when a watch fires.
 tests/language/tutorial/01_error_no_stop.scene: 1 errors.
 ```
@@ -392,7 +385,6 @@ The answers are programs: `01_exercise_1_answer.scene` and `01_exercise_2_answer
 
 <!-- include: 01_exercise_1_answer.scene -->
 ```scene
-language 1
 scene "Exercise 1: dropped from 45 m"
 
 tier 0
@@ -422,7 +414,6 @@ By hand, sqrt(2 × 45 m / 9.82022 m/s²) = 3.0273 s, inside the range.
 
 <!-- include: 01_exercise_2_answer.scene -->
 ```scene
-language 1
 scene "Exercise 2: dropped from 20 m on the Moon"
 
 tier 0

@@ -1,4 +1,3 @@
-language 1
 scene "A cradle that gains energy"
   description "A Newton's cradle of five discs in a universe where restitution may pass 1, set at 1.1: the last disc leaves at 1.2155 m/s from a striker at 1 m/s, the others recoil and strike again, and the row's energy grows while its momentum stays 1 kg m/s."
   follow "Disc 5"

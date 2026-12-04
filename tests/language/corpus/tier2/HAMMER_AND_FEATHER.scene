@@ -1,4 +1,3 @@
-language 1
 scene "The hammer and the feather on the Moon"
   description "Apollo 15's drop: a 1.32 kg hammer, a 0.03 kg feather and a 6 t elephant let go from 1.6 m in the Moon's real pull land together at 1.40363 s."
   follow Feather

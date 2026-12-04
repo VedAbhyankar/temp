@@ -158,7 +158,7 @@ let c = dot(p, p)
 ```
 
 ```
-p.scene:6:9-17: error E450: E has the taxicab metric under the bend of A1.3, and that metric has no inner product.
+p.scene:5:9-17: error E450: E has the taxicab metric under the bend of A1.3, and that metric has no inner product.
   help: norm(p) gives the taxicab length; a dot product needs Euclid's metric (leave the bend out).
 ```
 
@@ -305,7 +305,7 @@ let L[_i] = I[_i, _j] * I[_j, _k]
 ```
 
 ```
-l.scene:3:13-33: error E456: the free indices of the right-hand side are _i, _k, and the left-hand side names _i.
+l.scene:2:13-33: error E456: the free indices of the right-hand side are _i, _k, and the left-hand side names _i.
   help: write let L[_i, _k] = ..., or contract _k with another factor.
 ```
 
@@ -483,7 +483,7 @@ let turned = R * up
 ```
 
 ```
-spin.scene:7:14-19: error E460: Spin carries SU(2), and R is an element of SO(3); SO(3) has no representation of
+spin.scene:6:14-19: error E460: Spin carries SU(2), and R is an element of SO(3); SO(3) has no representation of
   spin one half.
   help: lift the rotation to SU(2): lift(R, sign = 1) * up; the two lifts differ by the sign of the state.
 ```
@@ -559,7 +559,7 @@ let F: tensor (_, _) on spacetime T antisymmetric = ((0, -1 V/m, 0, 0), (1 V/m, 
 ```
 
 ```
-f.scene:5:58-63: error E461: the component F[_0, _1] is in V/m, and the factor rule asks T: the base unit T m^2
+f.scene:4:58-63: error E461: the component F[_0, _1] is in V/m, and the factor rule asks T: the base unit T m^2
   times m^-1 for each of the two lower indices, the chart lab giving ct and x in m.
   help: divide the electric field by c: -1 V/m / c is -3.3356409519815204e-9 T.
 ```
@@ -708,7 +708,7 @@ symmetry translation along (1, 0)
 ```
 
 ```
-kepler.scene:12:1-33: error E464: the scene is not invariant under translation along (1, 0): the fixed body Sun
+kepler.scene:11:1-33: error E464: the scene is not invariant under translation along (1, 0): the fixed body Sun
   (line 7, A5.27) holds its place under every translation.
   help: leave the statement out, or leave out ideal fixed Sun, so that the pair is translated whole.
 ```
@@ -809,7 +809,7 @@ laws runge_lenz
 ```
 
 ```
-cube.scene:4:6-15: error E465: runge_lenz is conserved only under the inverse square, and the bend of A5.3 to the
+cube.scene:3:6-15: error E465: runge_lenz is conserved only under the inverse square, and the bend of A5.3 to the
   power 3 breaks its symmetry, the hidden SO(4) of the Kepler problem.
   help: ask the Runge-Lenz vector as a reading (ask Mercury.runge_lenz at each perihelion) to watch it turn.
 ```
@@ -829,7 +829,6 @@ uniform motion, E = γ k e / b² along y with b = 1 m, and B = v × E / c² alon
 field, A11.43).
 
 ```
-language 1
 scene "The field tensor of a proton at 0.6 c"
   no_evidence "a check of the field tensor's type and invariants against Heaviside's closed form; its one measured input, the magnetic constant, sets every range"
 tier 13b
@@ -892,7 +891,6 @@ Hydrogen's Hamiltonian, with the proton held fixed at the origin (A14b.2), acts 
 three axes. Its two lowest levels of angular momentum 0 and 1 give the Lyman-alpha line.
 
 ```
-language 1
 scene "Lyman-alpha from hydrogen's 1s and 2p levels"
 tier 14b
 axes 3
@@ -960,7 +958,6 @@ A beam of spin-one-half atoms prepared spin up along z is turned by an element o
 A second part of the program prepares two spins in the singlet and reads their CHSH figure.
 
 ```
-language 1
 scene "A spin-one-half beam turned by SU(2)"
 tier 14c
 axes 3
@@ -1025,7 +1022,6 @@ program states the chart, its metric and its domain, and lets the geodesic law m
 `spacetime schwarzschild` (U-35) is a prelude definition whose expansion is this chart and this law (T-1).
 
 ```
-language 1
 scene "Mercury on a geodesic of the Sun's field"
 tier 15b
 axes 3

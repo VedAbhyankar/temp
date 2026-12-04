@@ -1,4 +1,3 @@
-language 1
 scene "A flyby cannot capture"
   description "A visitor meets the Earth on a hyperbola, the two bodies alone: its energy and angular momentum stay those of its start, fix the conic (e = 1.171) and send it away."
   follow Visitor

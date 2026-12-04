@@ -1,4 +1,3 @@
-language 1
 scene "A wheel spun up"
   description "A valve on a 0.336 m wheel spun up at 4 rad/s² from rest: a tangential part of 1.344 m/s² throughout, a normal part of 134.4 m/s² at 5 s."
   follow "Valve"

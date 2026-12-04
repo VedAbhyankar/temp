@@ -12,7 +12,6 @@ holds every value the readings allow.
 
 <!-- include: 07_expressions_over_readings.scene -->
 ```scene
-language 1
 scene "Expressions over readings: a launch"
 
 tier 1
@@ -64,7 +63,6 @@ the one chapter 1 asked for.
 
 <!-- include: 07_compare_with_formula.scene -->
 ```scene
-language 1
 scene "The run against t = sqrt(2h/g)"
 
 tier 0
@@ -97,7 +95,6 @@ The run agrees with the formula, and the gap is 0. A comparison with a wrong val
 
 <!-- include: 07_compare_disagree.scene -->
 ```scene
-language 1
 scene "The run against a wrong formula"
 
 tier 0
@@ -133,7 +130,6 @@ The two sides of a `compare` have one type.
 
 <!-- include: 07_error_compare_units.scene -->
 ```scene
-language 1
 scene "Two sides of one comparison, a time and a length"
 
 tier 0
@@ -157,7 +153,7 @@ compare landing.time with 20 m
 <!-- run: check 07_error_compare_units.scene -->
 ```console
 $ python tools/world.py check tests/language/tutorial/07_error_compare_units.scene
-tests/language/tutorial/07_error_compare_units.scene:19:27-30: error E409: the two sides differ in type: s and m
+tests/language/tutorial/07_error_compare_units.scene:18:27-30: error E409: the two sides differ in type: s and m
   help: one type for both; / 1 rad where an angle is read as a number
 tests/language/tutorial/07_error_compare_units.scene: 1 errors.
 ```
@@ -180,7 +176,6 @@ on the Earth and sets the landing time against the record.
 
 <!-- include: 07_st_pauls.scene -->
 ```scene
-language 1
 scene "Newton's fall of 220 feet at St Paul's, without the air"
 
 tier 0
@@ -225,7 +220,6 @@ prediction against that record is 2.1 standard uncertainties away.
 
 <!-- include: 07_st_pauls_wide_record.scene -->
 ```scene
-language 1
 scene "The same fall against a record with a wider uncertainty"
 
 tier 0
@@ -266,7 +260,6 @@ Earth's surface, 4.9037 m, and prints it with no σ.
 
 <!-- include: 07_newtons_moon_test.scene -->
 ```scene
-language 1
 scene "A body's fall in the first second, at the Earth's surface"
 
 tier 0
@@ -312,7 +305,6 @@ a `compare`.
 
 <!-- include: 07_error_evidence_value.scene -->
 ```scene
-language 1
 scene "Evidence against a bare number"
 axes 2
 tier 0
@@ -332,7 +324,7 @@ stop when landing
 <!-- run: check 07_error_evidence_value.scene -->
 ```console
 $ python tools/world.py check tests/language/tutorial/07_error_evidence_value.scene
-tests/language/tutorial/07_error_evidence_value.scene:14:53-57: error E204: evidence sets a prediction against a dataset record; found a value.
+tests/language/tutorial/07_error_evidence_value.scene:13:53-57: error E204: evidence sets a prediction against a dataset record; found a value.
   help: dataset KEY "label", or compare
 tests/language/tutorial/07_error_evidence_value.scene: 1 errors.
 ```
@@ -345,7 +337,6 @@ help lists the labels the dataset does hold; the first line is quoted.
 
 <!-- include: 07_error_unknown_label.scene -->
 ```scene
-language 1
 scene "A record the dataset does not hold"
 axes 2
 tier 0
@@ -365,7 +356,7 @@ stop when landing
 <!-- run: check 07_error_unknown_label.scene ::first 1 -->
 ```console
 $ python tools/world.py check tests/language/tutorial/07_error_unknown_label.scene
-tests/language/tutorial/07_error_unknown_label.scene:14:53-103: error E712: the dataset ST_PAULS has no measurement "Exp. 99, a globe that never fell"
+tests/language/tutorial/07_error_unknown_label.scene:13:53-103: error E712: the dataset ST_PAULS has no measurement "Exp. 99, a globe that never fell"
 ```
 
 ## Exercises
@@ -377,7 +368,6 @@ tests/language/tutorial/07_error_unknown_label.scene:14:53-103: error E712: the 
 
 <!-- include: 07_exercise_1_answer.scene -->
 ```scene
-language 1
 scene "Exercise 1: the Earth's drop against the Moon's formula"
 
 tier 0
@@ -408,7 +398,6 @@ $ python tools/world.py run tests/language/tutorial/07_exercise_1_answer.scene
 
 <!-- include: 07_exercise_2_answer.scene -->
 ```scene
-language 1
 scene "Exercise 2: the fall of 220 feet against the air globe"
 
 tier 0

@@ -1,4 +1,3 @@
-language 1
 scene "Three integrators, one pendulum"
 axes 1
 tier 10

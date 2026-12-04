@@ -1,4 +1,3 @@
-language 1
 scene "Rocket: burn, then coast"
   description "The engine gives 29.82 m/s^2 for 10 s against the pull of -9.82 m/s^2, a climb at 20 m/s^2; then the pull alone: up to 3036.6 m at 30.366 s, down at 55.235 s."
   follow "Rocket"

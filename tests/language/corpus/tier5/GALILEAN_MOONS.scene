@@ -1,4 +1,3 @@
-language 1
 scene "Jupiter's moons keep the third law"
   description "Io, Europa, Ganymede and Callisto circle Jupiter in 1.77, 3.55, 7.15 and 16.69 days: the four observers of Newton's table found the distances the third law gives from the periods, and each moon weighs Jupiter at 1/1047 of the Sun, where Newton found 1/1067."
   follow Io

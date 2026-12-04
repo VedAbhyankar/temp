@@ -1,4 +1,3 @@
-language 1
 scene "Example"
 let c_p = 4186 J/(kg K)
 let k = 0.1 1/s

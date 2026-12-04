@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ACCEPTED = ROOT / "tests" / "language" / "accepted"
 GOLDEN = ROOT / "tests" / "language" / "golden"
 CONSTRUCTS = ROOT / "simulation" / "language" / "tables" / "constructs"
-HEADER = 'language 1\nscene "Example"\n'
+HEADER = 'scene "Example"\n'
 FILE = "program.scene"
 STANCE_CODES = {"E419", "E420", "E422", "E501", "E502", "E503", "E504"}
 PHASES = {"E419": "types", "E420": "types", "E422": "types", "E501": "tiers", "E502": "tiers", "E503": "tiers",
@@ -81,7 +81,7 @@ def test_a_stated_tier_above_the_one_needed_is_accepted_and_both_are_recorded():
 def test_a_stated_tier_that_is_no_label_is_E501_at_the_label_with_the_nearest_labels():
     result, _ = run(HEADER + "tier 99\nbody Ball\n  x (0, 0) m\n")
     error = only(result, "E501")
-    assert span_of(error) == (3, 6, 7)
+    assert span_of(error) == (2, 6, 7)
     assert error.message == "99 is no tier of the ladder."
     assert error.help.startswith("the nearest labels: ")
     assert "9" in error.help
@@ -90,25 +90,25 @@ def test_a_stated_tier_that_is_no_label_is_E501_at_the_label_with_the_nearest_la
 def test_a_construct_above_a_stated_tier_is_E502_at_its_phrase_with_the_tier_and_assumption():
     result, _ = run(HEADER + "tier 4\nbody Ball\n  x (0, 0) m\nintegrator velocity_verlet\n")
     error = only(result, "E502")
-    assert span_of(error) == (6, 12, 26)
+    assert span_of(error) == (5, 12, 26)
     assert error.message == "this scene stands on Tier 4, and integrator velocity_verlet needs Tier 5 (A5.7)."
     assert error.help == "write tier 5, or leave integrator velocity_verlet out."
 
 
 def test_every_construct_above_the_stated_tier_is_reported_each_at_its_span(tmp_path):
-    table = tables.load_constructs(1, tables.CONSTRUCTS)  # K6: the collisions row of Tier 4's file is built
+    table = tables.load_constructs(tables.CONSTRUCTS)  # K6: the collisions row of Tier 4's file is built
     text = HEADER + "tier 4\ncollisions contact\nbody Ball\n  x (0, 0) m\nintegrator velocity_verlet\n"
     result, _ = run(text, table=table)
     assert [error.code for error in result.errors] == ["E502", "E502"]
-    assert span_of(result.errors[0]) == (4, 12, 18)
+    assert span_of(result.errors[0]) == (3, 12, 18)
     assert result.errors[0].message == "this scene stands on Tier 4, and collisions contact needs Tier 7 (A7.1)."
-    assert span_of(result.errors[1]) == (7, 12, 26)
+    assert span_of(result.errors[1]) == (6, 12, 26)
 
 
 def test_a_function_above_the_stated_tier_is_E502_at_the_call():
     result, _ = run(HEADER + "tier 0\nbody Ball\n  x (0, 0) m\n  v polar(20 m/s, 45 deg)\n")
     error = only(result, "E502")
-    assert span_of(error) == (6, 5, 25)
+    assert span_of(error) == (5, 5, 25)
     assert error.message == "this scene stands on Tier 0, and polar(20 m/s, 45 deg) needs Tier 1 (A1.14)."
 
 
@@ -129,7 +129,7 @@ def test_a_program_with_a_mass_and_no_tier_line_needs_the_mass_tier():
 def test_a_bend_naming_no_bendable_assumption_is_E503_with_the_bendable_ids():
     result, _ = run(HEADER + "bend A99.1 on\n")
     error = only(result, "E503")
-    assert span_of(error) == (3, 6, 10)
+    assert span_of(error) == (2, 6, 10)
     assert error.message == "A99.1 is no assumption a scene may bend."
     assert error.help.startswith("the bendable assumptions are A0.2, A0.8, A0.17, A0.44, A1.3, A1.5, ...; ")
 
@@ -137,7 +137,7 @@ def test_a_bend_naming_no_bendable_assumption_is_E503_with_the_bendable_ids():
 def test_a_bend_is_read_at_the_tier_of_its_assumption():
     result, _ = run(HEADER + "tier 6\nbend A7.6 0 to 2\n")
     error = only(result, "E502")
-    assert span_of(error) == (4, 6, 9)
+    assert span_of(error) == (3, 6, 9)
     assert error.message == "this scene stands on Tier 6, and bend A7.6 needs Tier 7 (A7.6)."
 
 
@@ -150,7 +150,7 @@ def test_a_bend_written_in_its_form_is_accepted():
 def test_a_bend_whose_form_is_not_the_assumptions_is_E504_at_the_phrase():
     result, _ = run(HEADER + "tier 7\nbend A7.6 on\n")
     error = only(result, "E504")
-    assert span_of(error) == (4, 11, 12)
+    assert span_of(error) == (3, 11, 12)
     assert error.message == "the bend of A7.6 takes a range, L to U; found a switch, on."
     assert error.help == "write A7.6's value as a range, L to U."
 
@@ -187,16 +187,16 @@ def test_a_program_with_no_vector_has_one_axis():
 def test_vectors_of_two_counts_are_E419_at_the_first_with_the_other_as_a_secondary_span():
     result, _ = run(HEADER + "axes 3\nbody Ball\n  x (0, 0, 0) m\n  v polar(20 m/s, 45 deg)\n")
     error = only(result, "E419")
-    assert span_of(error) == (5, 5, 15)
+    assert span_of(error) == (4, 5, 15)
     assert error.primary.label == "3 components"
-    assert [(s.line, s.first, s.last, s.label) for s in error.secondary] == [(6, 5, 25, "2 components")]
+    assert [(s.line, s.first, s.last, s.label) for s in error.secondary] == [(5, 5, 25, "2 components")]
     assert error.message == "the program's vectors have different counts of components."
 
 
 def test_a_stated_axes_that_the_vectors_do_not_have_is_E420_at_the_count():
     result, _ = run(HEADER + "axes 3\nbody Ball\n  x (0, 0) m\n")
     error = only(result, "E420")
-    assert span_of(error) == (3, 6, 6)
+    assert span_of(error) == (2, 6, 6)
     assert error.message == "the program states 3 axes, and its vectors have 2 components."
     assert error.help == "write axes 2, the count its vectors have, or vectors of 3 components."
 
