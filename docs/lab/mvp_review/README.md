@@ -33,7 +33,7 @@ has two slow frames of 25.
   13.34 s.
 - LAUNCH_45's description gives the calculator's figures (10.18 m at 1.440 s, 40.73 m at 2.880 s), so its film's title
   card agrees with its end card; the film was re-rendered.
-- The Line view's axis and lanes stand a little below the canvas's middle instead of at its foot; the plane's title
+- The Line view's axis and lanes stand a little below the canvas's middle, off its foot; the plane's title
   keeps clear of a "y (Mm)" axis title; a stop time is written in eight figures (2360590.6 s, not 2.36059e+06 s).
 - Rows marked open and fixed by later commits are marked so with the commit.
 
