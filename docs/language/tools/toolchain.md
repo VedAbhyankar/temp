@@ -120,7 +120,7 @@ python tools/world.py render FILE.world --out DIR [--seconds 10] [--fps 30] [--s
   headless.
 - `render` films the run through `tools/film.py`'s recorder. Until the language has film statements, the shot is one:
   the `plane` layout (every body in the plane of its first two axes, with its trail, at one scale; a line scene draws its
-  axis upward) over the run's whole clock, 10 s of film at 30 fps. DIR gets `film.mp4`, `stills/` (one at the middle, one
+  axis upward) over the run's whole clock, 10 s of film at 60 fps. DIR gets `film.mp4`, `stills/` (one at the middle, one
   at the end), `run.log`, the artifact and a `README.md`.
 
 `run FILE.scene` and `open FILE.scene` keep working: they check and lower the source in memory, the same steps that

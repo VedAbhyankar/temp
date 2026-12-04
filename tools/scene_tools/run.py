@@ -167,20 +167,31 @@ def family_table(rows, sources) -> str:
 
 
 def watch_lines(result, form) -> list:
-    """Each watch's window (W6), one line a watch (T8)."""
+    """Each watch's firings (W6), one line a firing (T8); a watch that never fires has one line saying so."""
     lines = []
     for watch in form.watches:
-        lines.append("  " + watch_line(result, watch.label))
+        lines.extend("  " + line for line in watch_line(result, watch.label))
     return lines
 
 
-def watch_line(result, label: str) -> str:
-    """A watch's window: the stretch of time its event surely lies in (W6), or E802 where it never fires."""
-    answer = A.answer(result, A.Window(A.Event(label)))
-    if answer.error is not None:
-        return f"{label} never fires in this run."
-    return f"{label} fires at {quantity_text(answer.value)}, proven." if answer.label == "proven" else \
-        f"{label} fires at {quantity_text(answer.value)}, estimated."
+def watch_line(result, label: str) -> list:
+    """A watch's windows: for each firing, the stretch of time the event surely lies in (W6), or one line where it
+    never fires. A watch that fires once is named plainly; one that fires again numbers each firing (`label[2]`)."""
+    first = A.answer(result, A.Window(A.Event(label)))
+    if first.error is not None:
+        return [f"{label} never fires in this run."]
+    answers = [first]
+    while True:
+        more = A.answer(result, A.Window(A.Event(label, len(answers) + 1)))
+        if more.error is not None:
+            break
+        answers.append(more)
+    lines = []
+    for number, answer in enumerate(answers, start=1):
+        name = label if len(answers) == 1 else f"{label}[{number}]"
+        how = "proven" if answer.label == "proven" else "estimated"
+        lines.append(f"{name} fires at {quantity_text(answer.value)}, {how}.")
+    return lines
 
 
 def answer_lines(answered, sources) -> list:

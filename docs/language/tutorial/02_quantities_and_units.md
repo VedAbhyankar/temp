@@ -213,14 +213,12 @@ stop when landing
 ```console
 $ python tools/world.py run tests/language/tutorial/02_ends_mass.scene
 02_ends_mass.scene: run to stop when landing.
-  landing fires at 2.029 s (1.8249999999999993 to 2.2330000000000005), proven.
+  landing fires at 2.019 s (2.0179999999999994 to 2.0200000000000009), proven.
 ```
 
-`mass 0.9 to 1.1 kg` is the range 1.0 kg ± 0.1 kg. The window is wide, 1.825 s to 2.233 s, and a free fall does not
-depend on the mass. The compiler computes the pull on the ball and divides by the ball's mass, and a range divided by
-the same range is not 1: it is every ratio of a mass in the range to another mass in the range. The answer is proven
-and pessimistic. A range that has to be narrow needs inputs whose ranges are narrow, and a body of a pulled scene
-should keep its mass exact.
+`mass 0.9 to 1.1 kg` is the range 1.0 kg ± 0.1 kg. The window is as narrow as with an exact mass, 2.018 s to 2.020 s,
+because a free fall does not depend on the mass: a field's pull is added as an acceleration, and the mass does not divide
+out of a weight. Where inertia itself is bent (A2.21) the force path is taken and the mass range widens the window.
 
 The ends are written lower first. A range with its ends the wrong way round is refused.
 

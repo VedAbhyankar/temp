@@ -2,7 +2,7 @@
 
 The film is the program's `film`, `shot`, `caption` and `still` statements (section 3.9 of
 docs/project/plans/language_spec.md), or, for a program with none, the default: one plane shot over the whole run, 10 s,
-30 fps. The directory gets film.mp4, stills/, run.log, README.md and a copy of the program, as tools/film.py writes them
+60 fps. The directory gets film.mp4, stills/, run.log, README.md and a copy of the program, as tools/film.py writes them
 for a script: the same recorder (viz/film/recorder.py), the same README.
 
 The work is `render_form(form, out)`, a function of a form alone: `render FILE` is the thin command around it, and the
