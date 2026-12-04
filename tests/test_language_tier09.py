@@ -94,7 +94,7 @@ def test_each_row_carries_its_phase_tier_assumption_and_once(table, word):
     assert row.phase == PHASES[word], word
     assert row.tier == "9" and row.assumption == ASSUMPTIONS[word], word
     assert row.once is False and row.built
-    assert row.say and row.example and row.forms and row.calls
+    assert row.example and row.forms and row.calls
 
 
 @pytest.mark.parametrize("word", TIER9_WORDS)

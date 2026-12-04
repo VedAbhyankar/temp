@@ -68,7 +68,7 @@ def test_the_four_rows_load_from_the_tier3_file_with_their_tier_assumption_phase
         assert row.assumption == ASSUMPTIONS[word], word
         assert row.phase == PHASES[word], word
         assert row.once is ONCE[word], word
-        assert row.built and row.say and row.example, word
+        assert row.built and row.example, word
     assert {word for word, r in table.top.items() if "tier03.toml" in r.where} == set(TIER3)
 
 

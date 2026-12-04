@@ -77,7 +77,7 @@ def test_the_k11_rows_are_in_the_tier8_file_with_their_tier_phase_once_and_assum
     for word in K11_WORDS:
         row = _row(table, word)
         assert row.owner is None and row.tier == "8", word
-        assert row.built and row.say and row.example, word
+        assert row.built and row.example, word
         assert row.phase == PHASES[word], (word, row.phase)
         assert row.once is ONCE[word], word
         assert row.assumption == ASSUMPTIONS[word], (word, row.assumption)

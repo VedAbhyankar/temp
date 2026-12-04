@@ -39,7 +39,6 @@ calls = [
   { method = "schedule_force", args = { object_id = "body", time = "start", name = "name", force = "value" }, when = "start", phase = 5 },
   { method = "schedule_force", args = { object_id = "body", time = "end", name = "name", force = "none" }, when = "end", phase = 5 },
 ]
-say = "the body {body} is pushed by {value} under the force {name}"
 example = "force push on Cart = (200.0, 0.0) N from 0 s to 2.0 s"
 
 [[construct]]
@@ -62,7 +61,6 @@ calls = [
   { method = "schedule_force_pair", args = { first_id = "first", second_id = "second", time = "start", name = "name", force = "value" }, when = "start", phase = 5 },
   { method = "schedule_force_pair", args = { first_id = "first", second_id = "second", time = "end", name = "name", force = "none" }, when = "end", phase = 5 },
 ]
-say = "the pair {name} pushes {first} by {value} and {second} by its reaction"
 example = "pair spring between Cart and Car = (6.0, 0.0) N from 0 s to 1.0 s"
 
 [[construct]]
@@ -77,7 +75,6 @@ assumption = "A2.18"
 calls = [
   { method = "set_third_law", args = { on = "switch" } },
 ]
-say = "Newton's third law for pushes between two bodies is {switch}"
 example = "third_law off"
 
 [[construct]]
@@ -93,5 +90,4 @@ assumption = "A2.20"
 calls = [
   { method = "set_frame", args = { rider_id = "body", turning = "turning" } },
 ]
-say = "the scene is read in the frame of {body}, turning {turning}"
 example = "frame Cart turning on"

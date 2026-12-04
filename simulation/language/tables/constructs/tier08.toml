@@ -2,7 +2,7 @@
 # the joints in their two forms (distance and hinge), the rope, the pulley, and the solver's settings (iterations,
 # warm_starting, position_correction, error_frame) and rest_age (A8.15, A8.13, A8.26, A7.7, A8.6, A8.7, A8.22, A8.24).
 # A row lives in the file of the earliest tier it needs (D28). Each row: word; forms; slots, each with its type, required
-# and default; phase (I3); once (S53); tier and assumption; calls (W1 templates); say (T4); example (T10).
+# and default; phase (I3); once (S53); tier and assumption; calls (W1 templates); example (T10).
 #
 # The anchor (K11; the brief's reading of section 2.8's `<anchor>`): an anchor is a body with an offset. A form writes it
 # as `<first> [ on <first_offset> ]`: the slot `first` is the body (`ref body`), and `first_offset` the place from its
@@ -52,8 +52,6 @@ calls = [
   { method = "add_distance_joint", args = { name = "name", first_id = "first", anchor_first = "first at first_offset", second_id = "second", anchor_second = "second at second_offset", length = "length" }, if = { form = "distance" } },
   { method = "add_revolute_joint", args = { name = "name", first_id = "first", pivot = "first at first_offset", second_id = "second" }, if = { form = "hinge" } },
 ]
-say = "the joint {name} joins {first} to {second}"
-slot_say = { length = "the joint's length is {length}" }
 example = '''
 joint Rod distance between "Link 1" and "Link 2" on (0.0, 0.1) m
   length 0.1 m
@@ -78,8 +76,6 @@ assumption = "A8.13"
 calls = [
   { method = "add_rope", args = { name = "name", first_id = "first", anchor_first = "first at first_offset", second_id = "second", anchor_second = "second at second_offset", length = "length" } },
 ]
-say = "the rope {name} holds {first} and {second} apart, and pulls only"
-slot_say = { length = "the rope's length is {length}" }
 example = '''
 rope Cord between "Link 4" and "Link 5"
   length 0.2 m
@@ -104,8 +100,6 @@ assumption = "A8.26"
 calls = [
   { method = "add_pulley", args = { name = "name", first_id = "first", anchor_first = "first at first_offset", second_id = "second", anchor_second = "second at second_offset", axle = "axle", radius = "radius" } },
 ]
-say = "the pulley {name} carries a string from {first} to {second}"
-slot_say = { axle = "the axle is {axle}", radius = "the radius is {radius}" }
 example = '''
 pulley Over between "Mass 1" and "Mass 2"
   axle (0.0, 2.0) m
@@ -123,7 +117,6 @@ assumption = "A7.7"
 calls = [
   { method = "set_iterations", args = { count = "count" } },
 ]
-say = "the solver makes {count} passes a step"
 example = "iterations 8"
 
 [[construct]]
@@ -137,7 +130,6 @@ assumption = "A8.6"
 calls = [
   { method = "set_warm_starting", args = { on = "state" } },
 ]
-say = "warm starting is {state}"
 example = "warm_starting on"
 
 [[construct]]
@@ -155,8 +147,6 @@ assumption = "A8.7"
 calls = [
   { method = "set_position_correction", args = { kind = "kind", fraction = "fraction", slop = "slop" } },
 ]
-say = "the position correction is {kind}"
-slot_say = { fraction = "the Baumgarte fraction is {fraction}", slop = "the slop is {slop}" }
 example = "position_correction projection"
 
 [[construct]]
@@ -170,7 +160,6 @@ assumption = "A8.22"
 calls = [
   { method = "set_error_frame", args = { kind = "frame" } },
 ]
-say = "a joint island carries its error in the {frame} frame"
 example = "error_frame lohner"
 
 [[construct]]
@@ -187,5 +176,4 @@ assumption = "A8.24"
 calls = [
   { method = "set_rest_age", args = { first_id = "first", second_id = "second", seconds = "age" } },
 ]
-say = "{first} and {second} have been at rest for {age} when the run begins"
 example = 'rest_age between "Block" and Floor for 2.0 s'

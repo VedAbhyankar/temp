@@ -233,7 +233,7 @@ def test_a_construct_whose_phrase_fails_is_not_checked_further(table):
 
 def test_a_form_whose_hole_names_no_slot_of_its_row_is_refused():
     row = tables.ConstructRow(word="body", owner=None, forms=("body <name>",), slots={}, block=(), phase=1,
-                              once=False, tier="0", assumption="none", calls=(), built=True, say=None,
+                              once=False, tier="0", assumption="none", calls=(), built=True,
                               example=None, where="x.toml:1")
     table = tables.ConstructTable(rows=(row,), top={"body": row}, properties={})
     with pytest.raises(signatures.FormError, match="the slot 'name', which the row's slots do not name"):

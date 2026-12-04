@@ -2,13 +2,13 @@
 # I6, D28): the system with its integrator and step (K13), the twin (K13), and the phase cloud and the Poincare section
 # (K14). A row lives in the file of the earliest tier it needs (D28). Each row: word; forms; slots, each with its type,
 # required, and its default with the default's assumption (S36); phase (I3); once (S53); tier and assumption; calls (W1
-# templates); say (T4); example (T10).
+# templates); example (T10).
 #
 # Open points, K13 and K14 (the sprint's report):
 #  - system: the start (q) and its rate (q_dot) are two properties, `start` and `start_rate`, each a list of
 #    coordinates (type `coordinates`, no unit: a catalogue system's coordinates carry their own units, angles or
 #    lengths, and the Scene checks them). The Scene takes them as one pair (q, q_dot); the builder
-#    simulation.language.builders.start_state makes that pair from the two properties (W1's `build`, with `build_as`
+#    simulation.language.engine_values.start_state makes that pair from the two properties (W1's `build`, with `build_as`
 #    naming the parameter it fills).
 #  - system: `integrator` is required. The Scene's default method depends on the system (A10.9 or A10.7 by H's form),
 #    so a default written here would put a method the Scene does not use on every system; the author states it.
@@ -41,11 +41,9 @@ once = false
 tier = "10"
 assumption = "A10.17"
 calls = [
-  { method = "add_lagrangian_system", build = "simulation.language.builders.start_state", build_args = { q = "start", rate = "start_rate" }, build_as = "start", args = { name = "name", kind = "kind" } },
+  { method = "add_lagrangian_system", build = "simulation.language.engine_values.start_state", build_args = { q = "start", rate = "start_rate" }, build_as = "start", args = { name = "name", kind = "kind" } },
   { method = "set_system_integrator", args = { name = "name", method = "integrator", dt = "step" } },
 ]
-say = "the system {name} moves by its {kind} equations, its integrator {integrator}"
-slot_say = { start = "{owner} starts at {start}", start_rate = "{owner}'s rates start at {start_rate}", step = "{owner} steps by {step}" }
 example = "system Pendulum pendulum\n  start 0.5 rad\n  start_rate 0.0 rad/s\n  integrator rk4"
 
 [[construct]]
@@ -62,8 +60,6 @@ assumption = "A10.20"
 calls = [
   { method = "add_twin", args = { name = "name", of = "system", coordinate = "coordinate", offset = "offset" } },
 ]
-say = "the twin {name} is a copy of {system}, started {offset} away in coordinate {coordinate}"
-slot_say = { coordinate = "the coordinate is number {coordinate}", offset = "the offset is {offset}" }
 example = "twin Twin of Pendulum\n  coordinate 0\n  offset 0.000000001"
 
 [[construct]]
@@ -82,8 +78,6 @@ assumption = "A10.19"
 calls = [
   { method = "add_phase_cloud", args = { name = "name", of = "system", spread_q = "spread_q", spread_p = "spread_p", count = "count", coordinate = "coordinate" } },
 ]
-say = "the cloud {name} holds {count} states about {system}, an ellipse of half-axes {spread_q} and {spread_p}"
-slot_say = { spread_q = "the spread in q is {spread_q}", spread_p = "the spread in p is {spread_p}", count = "the cloud has {count} states", coordinate = "the coordinate is number {coordinate}" }
 example = "phase_cloud Cloud of Pendulum\n  spread_q 0.2\n  spread_p 0.6\n  count 64"
 
 [[construct]]
@@ -102,8 +96,6 @@ assumption = "A10.14"
 calls = [
   { method = "add_section", args = { name = "name", system = "system", coordinate = "coordinate", value = "value", upward = "upward", period = "period" } },
 ]
-say = "the section {name} cuts {system} where coordinate {coordinate} is {value}"
-slot_say = { coordinate = "the coordinate is number {coordinate}", value = "the surface is at {value}", upward = "the crossings are upward {upward}", period = "the period is {period}" }
 example = "section Cut of Pendulum\n  coordinate 0\n  value 0.0\n  upward on"
 
 # The rows of the action (milestone A1 of docs/project/plans/action_language.md): a world written as mechanics writes
@@ -123,8 +115,6 @@ once = true
 tier = "10"
 assumption = "A10.1"
 calls = []
-say = "the world is {theory}: newtonian (Galilean relativity, absolute time, action at a distance, A5), special (m c^2 (1 - 1/gamma) for each particle) or adaptive (placed on the grid by its states and handed between them mid-run)"
-slot_say = { precision = "the run resolves a share {precision} of its quantities: a theory holds while its leading correction stays below it" }
 example = "theory newtonian"
 
 [[construct]]
@@ -141,8 +131,6 @@ tier = "10"
 assumption = "A10.1"
 calls = []
 declares = "body"
-say = "the particle {name} of mass {mass}: a place in the scene's axes, 1/2 m |v|^2 in the action"
-slot_say = { mass = "{owner}'s mass is {mass}", place = "{owner} starts at {place}", velocity = "{owner} starts moving at {velocity}", place_by = "{owner}'s place is {place_by}, a function of the coordinates and t" }
 example = "particle Bob\n  mass 1 kg\n  place (0.6 m, -0.8 m)\n  velocity (0 m/s, 0 m/s)"
 
 [[construct]]
@@ -156,7 +144,6 @@ tier = "10"
 assumption = "A10.1"
 calls = []
 declares = "body"
-say = "the anchor {name} is fixed at {place}"
 example = "anchor Pivot\n  place (0 m, 0 m)"
 
 [[construct]]
@@ -171,8 +158,6 @@ tier = "10"
 assumption = "A10.17"
 calls = []
 declares = "body"
-say = "the generalized coordinate {name}, an angle"
-slot_say = { start = "{owner} starts at {start}", rate = "{owner}'s rate starts at {rate}" }
 example = "coordinate theta\n  start 0.6 rad\n  rate 0 rad/s"
 
 [[construct]]
@@ -186,7 +171,6 @@ once = false
 tier = "10"
 assumption = "A10.1"
 calls = []
-say = "the constraint {name} holds {left} = {right}, eliminated by a generalized coordinate"
 example = "particle Bob\n  mass 1 kg\n  place (0.6 m, -0.8 m)\n  velocity (0 m/s, 0 m/s)\nanchor Pivot\n  place (0 m, 0 m)\nconstraint rod distance(Bob, Pivot) = 1 m"
 
 [[construct]]
@@ -199,7 +183,6 @@ once = false
 tier = "10"
 assumption = "A10.15"
 calls = []
-say = "the potential {name} is U = {energy}, of the places and t alone"
 example = "particle Bob\n  mass 1 kg\n  place (0.6 m, -0.8 m)\n  velocity (0 m/s, 0 m/s)\nanchor Pivot\n  place (0 m, 0 m)\npotential spring 1/2 * 40 N/m * (distance(Bob, Pivot) - 1 m)^2"
 
 [[construct]]
@@ -212,7 +195,6 @@ once = false
 tier = "10"
 assumption = "A10.1"
 calls = []
-say = "the term {name} adds {term} to L, of the places, the velocities and t"
 example = "particle Bob\n  mass 1 kg\n  place (0.6 m, -0.8 m)\n  velocity (0 m/s, 0 m/s)\nanchor Pivot\n  place (0 m, 0 m)\nlagrangian magnetic 0.5 kg/s * (Bob.x * Bob.v.y - Bob.y * Bob.v.x)"
 
 [[construct]]
@@ -226,8 +208,6 @@ once = false
 tier = "10"
 assumption = "A10.1"
 calls = []
-say = "the Rayleigh function {name} is R = {rate}: non-variational, the Lagrange-d'Alembert principle, E falls at 2R"
-slot_say = { into = "the energy {name} takes from the motion goes into {into}'s internal energy U" }
 example = "particle Bob\n  mass 1 kg\n  place (0.6 m, -0.8 m)\n  velocity (0 m/s, 0 m/s)\nanchor Pivot\n  place (0 m, 0 m)\ndissipation drag 1/2 * 0.3 kg/s * dot(Bob.v, Bob.v)"
 
 [[construct]]
@@ -244,6 +224,4 @@ tier = "10"
 assumption = "A19.8"
 calls = []
 declares = "body"
-say = "the subsystem {name}, a lumped body in equilibrium of heat capacity {capacity}, at {temperature}: its temperature rises by the energy it takes over C"
-slot_say = { capacity = "{owner}'s heat capacity is {capacity}", temperature = "{owner} starts at {temperature}", relaxation = "{owner}'s internal relaxation time is {relaxation}", grain = "{owner} is coarse-grained to {grain}" }
 example = "subsystem Floor\n  capacity 45 J/K\n  temperature 293.15 K"

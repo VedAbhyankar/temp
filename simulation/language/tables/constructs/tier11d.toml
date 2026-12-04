@@ -42,8 +42,6 @@ assumption = "A11.77"
 calls = [
   { method = "add_optical_table", args = { name = "name", axes = "axes", ambient = "ambient", size = "size" } },
 ]
-say = "the optical table {name} of {axes} axes, in {ambient}, its edge {size} about the origin"
-slot_say = { axes = "{name} has {axes} axes", ambient = "{name}'s ambient medium is {ambient}", size = "{name}'s edge is {size} about the origin" }
 example = '''
 optical_table "Bench"
   axes 2
@@ -66,8 +64,6 @@ assumption = "A11.59"
 calls = [
   { method = "add_ray", args = { table = "table", name = "name", start = "start", direction = "direction", split = "split" } },
 ]
-say = "the ray {name} on {table} runs from {start} along {direction}"
-slot_say = { start = "{name}'s ray starts at {start}", direction = "{name}'s ray runs along {direction}", split = "{name}'s ray splits by Fresnel's weights" }
 example = '''
 optical_table "Bench"
   axes 2
@@ -94,8 +90,6 @@ assumption = "A11.59"
 calls = [
   { method = "add_beam", args = { table = "table", name = "name", start = "start", direction = "direction", width = "width", count = "count", split = "split" } },
 ]
-say = "the beam {name} on {table}: {count} parallel rays across {width}, from {start} along {direction}"
-slot_say = { start = "{name}'s beam is centred on {start}", direction = "{name}'s beam runs along {direction}", width = "{name}'s beam is {width} across", count = "{name}'s beam has {count} rays", split = "{name}'s rays split by Fresnel's weights" }
 example = '''
 optical_table "Bench"
   axes 2
@@ -125,8 +119,6 @@ assumption = "A11.72"
 calls = [
   { method = "add_lens", args = { table = "table", name = "name", centre = "centre", first_radius = "first_radius", second_radius = "second_radius", thickness = "thickness", aperture = "aperture", medium_ = "medium" } },
 ]
-say = "the lens {name} on {table}, centred at {centre}, its faces of radii {first_radius} and {second_radius}"
-slot_say = { centre = "{name}'s lens is centred at {centre}", first_radius = "{name}'s first face has radius {first_radius}", second_radius = "{name}'s second face has radius {second_radius}", thickness = "{name}'s lens is {thickness} thick", aperture = "{name}'s lens has an aperture of {aperture}", medium = "{name}'s lens is made of {medium}" }
 example = '''
 optical_table "Bench"
   axes 2
@@ -156,8 +148,6 @@ assumption = "A11.72"
 calls = [
   { method = "add_mirror", args = { table = "table", name = "name", centre = "centre", normal = "normal", reach = "reach", radius = "radius" } },
 ]
-say = "the mirror {name} on {table} at {centre}, facing {normal}, reaching {reach} either side"
-slot_say = { centre = "{name}'s mirror is at {centre}", normal = "{name}'s mirror faces {normal}", reach = "{name}'s mirror reaches {reach} either side", radius = "{name}'s mirror is curved, radius {radius}" }
 example = '''
 optical_table "Bench"
   axes 2
@@ -181,8 +171,6 @@ assumption = "A11.53"
 calls = [
   { method = "add_driven_charge", args = { name = "name", charge = "charge", path = "path" } },
 ]
-say = "the driven charge {name} carries {charge} along the path {path}, its field retarded from its own past"
-slot_say = { charge = "it carries {charge}", path = "it moves along {path}" }
 example = '''
 path "Lap"
   kind constant_acceleration
@@ -211,8 +199,6 @@ assumption = "A11.73"
 calls = [
   { method = "add_prism", args = { table = "table", name = "name", centre = "centre", side = "side", apex = "apex", medium_ = "medium" } },
 ]
-say = "the prism {name} on {table}, its base centred at {centre}, its sides {side} long, its apex {apex}"
-slot_say = { centre = "{name}'s base is centred at {centre}", side = "{name}'s equal sides are {side} long", apex = "{name}'s apex angle is {apex}", medium = "{name}'s prism is made of {medium}" }
 example = '''
 optical_table "Bench"
   axes 2
@@ -240,8 +226,6 @@ assumption = "A11.73"
 calls = [
   { method = "add_slab", args = { table = "table", name = "name", centre = "centre", width = "width", height = "height", medium_ = "medium" } },
 ]
-say = "the slab {name} on {table}, centred at {centre}, {width} wide and {height} high"
-slot_say = { centre = "{name}'s slab is centred at {centre}", width = "{name}'s slab is {width} wide", height = "{name}'s slab is {height} high", medium = "{name}'s slab is made of {medium}" }
 example = '''
 optical_table "Bench"
   axes 2
@@ -268,8 +252,6 @@ assumption = "A11.73"
 calls = [
   { method = "add_drop", args = { table = "table", name = "name", centre = "centre", radius = "radius", medium_ = "medium" } },
 ]
-say = "the drop {name} on {table}, centred at {centre} with radius {radius}"
-slot_say = { centre = "{name}'s drop is centred at {centre}", radius = "{name}'s drop has radius {radius}", medium = "{name}'s drop is {medium}" }
 example = '''
 optical_table "Bench"
   axes 2
@@ -298,8 +280,6 @@ assumption = "A11.80"
 calls = [
   { method = "add_hot_road", args = { table = "table", name = "name", road_celsius = "road_celsius", air_celsius = "air_celsius", thickness = "thickness", top = "top", length = "length", layers = "layers" } },
 ]
-say = "the hot road {name} on {table}: the road at {road_celsius} degrees Celsius, its air at {air_celsius}, over {length}"
-slot_say = { road_celsius = "{name}'s road is at {road_celsius} degrees Celsius", air_celsius = "{name}'s air is at {air_celsius} degrees Celsius", thickness = "{name}'s air is cooler from {thickness} up", top = "{name}'s air reaches {top}", length = "{name}'s road is {length} long", layers = "{name}'s air is read in {layers} layers" }
 example = '''
 optical_table "Bench"
   axes 2
@@ -330,8 +310,6 @@ assumption = "A11.86"
 calls = [
   { method = "add_fermat_path", args = { table = "table", name = "name", start = "start", end = "finish", point = "point", along = "along", first_speed = "first_speed", second_speed = "second_speed" } },
 ]
-say = "the path of least time {name} on {table}, from {start} to {finish} across the boundary through {point}"
-slot_say = { start = "{name}'s path starts at {start}", finish = "{name}'s path ends at {finish}", point = "{name}'s boundary passes through {point}", along = "{name}'s boundary runs along {along}", first_speed = "{name}'s speed on the start's side is {first_speed}", second_speed = "{name}'s speed on the end's side is {second_speed}" }
 example = '''
 optical_table "Bench"
   axes 2
@@ -359,8 +337,6 @@ assumption = "A11.71"
 calls = [
   { method = "set_optics_what_if", args = { table = "name", what = "what", on = "state" } },
 ]
-say = "{name} bends a law: {what} is {state}"
-slot_say = { what = "{name} bends {what}", state = "{name}'s bend is {state}" }
 example = '''
 what_if negative_index on
 '''
@@ -376,8 +352,6 @@ assumption = "A11.82"
 calls = [
   { method = "add_wave_bench", args = { name = "name" } },
 ]
-say = "the wave bench {name}, its steady patterns read on the scene's clock"
-slot_say = {  }
 example = '''
 wave_bench "Bench"
 '''
@@ -398,8 +372,6 @@ assumption = "A11.70"
 calls = [
   { method = "add_slit", args = { bench = "bench", name = "name", width = "width", wavelength = "wavelength", distance = "distance", half_screen = "half_screen" } },
 ]
-say = "the slit {name} on {table}, {width} wide, lit at {wavelength}, its screen {distance} behind"
-slot_say = { width = "{name}'s slit is {width} wide", wavelength = "{name}'s light is at {wavelength}", distance = "{name}'s screen is {distance} behind", half_screen = "{name}'s screen reaches {half_screen} either side" }
 example = '''
 wave_bench "Bench"
 
@@ -427,8 +399,6 @@ assumption = "A11.70"
 calls = [
   { method = "add_double_slit", build = "simulation.language.engine_values.one_list", build_args = { value = "wavelength" }, build_param = "wavelengths", args = { bench = "bench", name = "name", separation = "separation", width = "width", distance = "distance", half_screen = "half_screen" } },
 ]
-say = "the double slit {name} on {table}, slits {separation} apart, each {width} wide, lit at {wavelength}"
-slot_say = { separation = "{name}'s slits are {separation} apart", width = "{name}'s slits are {width} wide", wavelength = "{name}'s light is at {wavelength}", distance = "{name}'s screen is {distance} behind", half_screen = "{name}'s screen reaches {half_screen} either side" }
 example = '''
 wave_bench "Bench"
 
@@ -456,8 +426,6 @@ assumption = "A11.70"
 calls = [
   { method = "add_disc", args = { bench = "bench", name = "name", radius = "radius", wavelength = "wavelength", distance = "distance", half_screen = "half_screen" } },
 ]
-say = "the disc {name} on {table}, of radius {radius}, lit at {wavelength}, its screen {distance} behind"
-slot_say = { radius = "{name}'s disc has radius {radius}", wavelength = "{name}'s light is at {wavelength}", distance = "{name}'s screen is {distance} behind", half_screen = "{name}'s screen reaches {half_screen} either side" }
 example = '''
 wave_bench "Bench"
 
@@ -486,8 +454,6 @@ assumption = "A11.59"
 calls = [
   { method = "add_gap", build = "simulation.language.engine_values.one_list", build_args = { value = "read" }, build_param = "gaps", args = { bench = "bench", name = "name", block = "block_medium", gap = "gap_medium", angle = "angle", wavelength = "wavelength", widest = "widest" } },
 ]
-say = "the gap {name} on {table}: two {block_medium} blocks with a {gap_medium} gap, light at {angle} rad, to {widest}"
-slot_say = { block_medium = "{name}'s blocks are {block_medium}", gap_medium = "{name}'s gap is {gap_medium}", angle = "{name}'s light is at {angle} rad", wavelength = "{name}'s light is at {wavelength}", read = "{name} reads the gap {read}", widest = "{name}'s widest gap is {widest}" }
 example = '''
 wave_bench "Bench"
 
@@ -515,8 +481,6 @@ assumption = "A11.76"
 calls = [
   { method = "add_plates", build = "simulation.language.engine_values.one_list", build_args = { value = "frequency" }, build_param = "frequencies", args = { bench = "bench", name = "name", separation = "separation", highest = "highest" } },
 ]
-say = "the plates {name} on {table}, {separation} apart, read at {frequency}, to {highest}"
-slot_say = { separation = "{name}'s plates are {separation} apart", frequency = "{name}'s frequency read is {frequency}", highest = "{name}'s frequencies run up to {highest}" }
 example = '''
 wave_bench "Bench"
 
@@ -543,8 +507,6 @@ assumption = "A11.68"
 calls = [
   { method = "add_film_wedge", build = "simulation.language.engine_values.one_list", build_args = { value = "wavelength" }, build_param = "wavelengths", args = { bench = "bench", name = "name", film = "film", thickest = "thickest", incident = "incident", substrate = "substrate" } },
 ]
-say = "the film wedge {name} on {table}: a {film} film, thinnest at its top, to {thickest}, lit at {wavelength}"
-slot_say = { film = "{name}'s film is {film}", wavelength = "{name}'s light is at {wavelength}", thickest = "{name}'s film is {thickest} thick at its thickest", incident = "{name}'s film has {incident} on top", substrate = "{name}'s film lies on {substrate}" }
 example = '''
 wave_bench "Bench"
 
@@ -572,8 +534,6 @@ assumption = "A11.69"
 calls = [
   { method = "add_newtons_rings", build = "simulation.language.engine_values.one_list", build_args = { value = "wavelength" }, build_param = "wavelengths", args = { bench = "bench", name = "name", radius_of_curvature = "radius_of_curvature", glass = "glass", count = "count" } },
 ]
-say = "Newton's rings {name} on {table}: a convex face of radius {radius_of_curvature}, lit at {wavelength}"
-slot_say = { radius_of_curvature = "{name}'s convex face has radius {radius_of_curvature}", wavelength = "{name}'s light is at {wavelength}", glass = "{name}'s glass is {glass}", count = "{name} draws {count} dark rings" }
 example = '''
 wave_bench "Bench"
 
@@ -602,8 +562,6 @@ assumption = "A11.68"
 calls = [
   { method = "add_coating", args = { bench = "bench", name = "name", coating = "layer", glass = "glass", design_wavelength = "design_wavelength", shortest = "shortest", longest = "longest", incident = "incident" } },
 ]
-say = "the coating {name} on {table}: a quarter-wave {layer} layer on {glass}, thick for {design_wavelength}"
-slot_say = { layer = "{name}'s layer is {layer}", glass = "{name}'s glass is {glass}", design_wavelength = "{name}'s layer is thick for {design_wavelength}", shortest = "{name}'s wavelengths start at {shortest}", longest = "{name}'s wavelengths end at {longest}", incident = "{name}'s light comes through {incident}" }
 example = '''
 wave_bench "Bench"
 

@@ -61,7 +61,7 @@ def test_the_table_loads_with_the_four_tier2_rows(table):
     for word in TIER2_WORDS:
         row = table.top[word]
         assert row.tier == "2", word
-        assert row.built and row.say and row.example, word
+        assert row.built and row.example, word
         assert row.phase == ROW_PHASE[word], word
 
 

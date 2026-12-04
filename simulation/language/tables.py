@@ -304,7 +304,7 @@ def _function(row, where):
 CONSTRUCTS = TABLES / "constructs"
 _CONSTRUCT_FILE = re.compile(r"tier[0-9]+[a-z]?\.toml")
 _CONSTRUCT_REQUIRED = ("word", "forms", "slots", "phase", "once", "tier", "assumption", "calls")
-_CONSTRUCT_OPTIONAL = ("owner", "block", "built", "say", "example", "slot_say", "declares", "form_tiers")
+_CONSTRUCT_OPTIONAL = ("owner", "block", "built", "example", "declares", "form_tiers")
 PHASES_OF_I3 = (1, 6)
 
 
@@ -327,10 +327,8 @@ class ConstructRow:
     assumption: str
     calls: tuple
     built: bool
-    say: str | None
     example: str | None
     where: str
-    slot_say: dict = field(default_factory=dict)  # a property's sentence by slot (B27, T4.3): "{owner}'s mass is {mass}."
     declares: str | None = None  # the kind of the name the row declares, where it is not the word (K9: static declares a body)
     form_tiers: tuple = ()  # K6: the (tier, assumption) of each form, where the forms need different tiers (see need_of)
 
@@ -457,17 +455,11 @@ def _construct(row, where):
                                  f"{PHASES_OF_I3[1]} (I3)")
 
     built = _bool(row["built"], where, what, "built") if "built" in row else True
-    say = _text(row["say"], where, what, "say") if "say" in row else None
     example = _text(row["example"], where, what, "example") if "example" in row else None
-    slot_say = {}
-    for slot, text in dict(row.get("slot_say", {})).items():
-        if slot not in slots:
-            raise TableError(f"{where}: {what}: slot_say names {slot!r}, which is no slot of the row")
-        slot_say[slot] = _text(text, where, what, f"slot_say.{slot}")
     declares = _text(row["declares"], where, what, "declares", _IDENTIFIER) if "declares" in row else None
     form_tiers = _form_tiers(row, where, what, forms)
     return ConstructRow(word, owner, tuple(forms), dict(slots), tuple(block), phase, once, tier, assumption,
-                        tuple(calls), built, say, example, where, slot_say, declares, form_tiers)
+                        tuple(calls), built, example, where, declares, form_tiers)
 
 
 def _form_tiers(row, where, what, forms):
