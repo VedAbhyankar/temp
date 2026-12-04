@@ -18,7 +18,7 @@ At t = 1 s, it has fallen 4.9 m (y = 15.09 m) and moves down at 9.82 m/s.
 
 At t = 2 s, it is 0.37 m above the ground, moving at 19.64 m/s. It fell 14.7 m in this second, three times the 4.9 m of the first.
 
-At t = 2.019 s, it reaches the ground at 19.83 m/s and the run stops. The watch places the landing between 2.018 s and 2.020 s, around the calculator's 2.018 s.
+At t = 2.019 s the watch notices the landing and the run stops. It places the landing between 2.018 s and 2.020 s, around the calculator's 2.018 s, where the ball moves at 19.82 m/s.
 
 ### What it shows
 
