@@ -1,6 +1,8 @@
 scene "A bead on a turning hoop"
-axes 3
+
 tier 10
+
+axes 3
 step 0.001 s
 planet earth
 theory newtonian
@@ -11,4 +13,5 @@ coordinate theta
 particle Bead
   mass 0.05 kg
   place_by (0.2 m * sin(theta) * cos(10 rad/s * t), -0.2 m * cos(theta), 0.2 m * sin(theta) * sin(10 rad/s * t))
+
 stop at 2 s

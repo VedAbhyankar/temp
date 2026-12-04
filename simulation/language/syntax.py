@@ -15,7 +15,7 @@ equality (K2): two trees that differ only in where their text stands are equal.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields, is_dataclass
 from enum import Enum
 from typing import Optional, Union
 
@@ -30,6 +30,28 @@ class Span:
     start_col: int
     end_line: int
     end_col: int
+
+
+def join(first: Span, last: Span) -> Span:
+    """The span from the start of `first` to the end of `last`."""
+    return Span(first.start_line, first.start_col, last.end_line, last.end_col)
+
+
+def text(lines, span: Span) -> str:
+    """The text a span covers on its first line, as written."""
+    return lines[span.start_line - 1][span.start_col - 1 : span.end_col]
+
+
+def walk(value, skip=()):
+    """Every node under value, depth first, the value first. Tuples and lists are opened; a node of a class in `skip`
+    is left out with all the nodes under it."""
+    if isinstance(value, (tuple, list)):
+        for item in value:
+            yield from walk(item, skip)
+    elif is_dataclass(value) and not isinstance(value, type) and not isinstance(value, skip):
+        yield value
+        for f in fields(value):
+            yield from walk(getattr(value, f.name), skip)
 
 
 class TokenKind(Enum):

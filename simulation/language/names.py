@@ -72,22 +72,15 @@ class Resolution:
 
 def _children(node):
     """The dataclass nodes under a node, in field order; tokens, spans and the unit and record subtrees are left out."""
+    def under(value):
+        if isinstance(value, tuple):
+            for item in value:
+                yield from under(item)
+        elif dataclasses.is_dataclass(value) and not isinstance(value, (type, *_SKIP)):
+            yield value
+
     for field in dataclasses.fields(node):
-        yield from _nodes(getattr(node, field.name))
-
-
-def _nodes(value):
-    if isinstance(value, tuple):
-        for item in value:
-            yield from _nodes(item)
-    elif dataclasses.is_dataclass(value) and not isinstance(value, type) and not isinstance(value, _SKIP):
-        yield value
-
-
-def _walk(node):
-    yield node
-    for child in _children(node):
-        yield from _walk(child)
+        yield from under(getattr(node, field.name))
 
 
 def _bare(expr):
@@ -117,26 +110,11 @@ def _a(kind: str) -> str:
     return ("an " if kind[:1] in "aeiou" else "a ") + kind
 
 
-def _span(file, span, label=None):
-    last = span.end_col if span.end_line == span.start_line else span.start_col
-    return errors.Span(file, span.start_line, span.start_col, last, label)
-
-
-def _edit_distance(a, b):
-    previous = list(range(len(b) + 1))
-    for i, ca in enumerate(a, 1):
-        current = [i]
-        for j, cb in enumerate(b, 1):
-            current.append(min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + (ca != cb)))
-        previous = current
-    return previous[-1]
-
-
 def _hint(expr):
     """The number and unit of the first value in an expression, written together (`1m` for `reaches 1 m`)."""
     if expr is None:
         return "2"
-    for node in _walk(expr):
+    for node in S.walk(expr, _SKIP):
         if isinstance(node, S.Primary) and node.number is not None:
             text = node.number.text
             if node.unit is not None and node.unit.product is not None:
@@ -211,7 +189,7 @@ class _Names:
 
     def _nearest(self, name):
         candidates = [n for (owner, n) in self.decls if owner is None]
-        close = [(_edit_distance(name, c), c) for c in candidates]
+        close = [(errors.edit_distance(name, c), c) for c in candidates]
         close = [(d, c) for d, c in close if d <= 2]
         return min(close)[1] if close else None
 
@@ -221,10 +199,10 @@ class _Names:
             help_text = f"declare a {kind} {token.text}."
         else:
             help_text = f"declare a {kind} {token.text}, or name one the program declares: {near}."
-        self.report("E305", _span(self.file, token.span), f"{token.text} is no name this program declares.", help_text)
+        self.report("E305", errors.Span.of(self.file, token.span), f"{token.text} is no name this program declares.", help_text)
 
     def wrong_kind(self, token, decl, expected, message, help_text):
-        span = _span(self.file, token.span)
+        span = errors.Span.of(self.file, token.span)
         self.report("E306", span, message.format(name=token.text, kind=decl.kind), help_text)
 
     # ---- declarations (S2, S4) ---------------------------------------------------------------------------------
@@ -239,11 +217,11 @@ class _Names:
             if owner is None:  # a force of one body may repeat (S56); the names of one namespace may not
                 help_text = f"give the second {kind} its own label, such as {token.text}_{hint or 2}."
                 self.report(
-                    "E301", _span(self.file, token.span),
+                    "E301", errors.Span.of(self.file, token.span),
                     f"{token.text} is declared twice, as a {previous.kind} at line {previous.span.start_line} and as "
                     f"a {kind} at line {token.span.start_line}.",
                     help_text,
-                    [_span(self.file, previous.span, "first declared here")],
+                    [errors.Span.of(self.file, previous.span, "first declared here")],
                 )
             return
         self.decls[key] = Declaration(kind, token.text, token.span, owner)
@@ -255,15 +233,15 @@ class _Names:
             return
         name = token.text
         if name in self.lexicon.keywords:
-            self.report("E302", _span(self.file, token.span),
+            self.report("E302", errors.Span.of(self.file, token.span),
                         f"{name} is a keyword and cannot name {_a(kind)}.", None)
         elif name in self.lexicon.units:
-            self.report("E303", _span(self.file, token.span),
+            self.report("E303", errors.Span.of(self.file, token.span),
                         f"{name} is the symbol of {self.lexicon.units[name].name_text}, a unit, and cannot name "
                         f"a {kind}.",
                         f"choose another name, such as {name}0 or pull; a unit's symbol is reserved in the language.")
         elif name in self.lexicon.functions:
-            self.report("E304", _span(self.file, token.span),
+            self.report("E304", errors.Span.of(self.file, token.span),
                         f"{name} is a function and cannot name {_a(kind)}.", None)
 
     # ---- references (S3, S5, S6) -------------------------------------------------------------------------------
@@ -316,7 +294,7 @@ class _Names:
     def axis_check(self, head, token):
         if token.text in AXIS_NAMES[:self.axes]:
             return
-        span = _span(self.file, token.span)
+        span = errors.Span.of(self.file, token.span)
         last = AXIS_NAMES[self.axes - 1]
         self.report(
             "E308", span,
@@ -328,7 +306,7 @@ class _Names:
         vector_members, scalar_members = _body_members()
         first = steps[0]
         if first.kind is K.NUMBER:
-            self.report("E307", _span(self.file, first.span),
+            self.report("E307", errors.Span.of(self.file, first.span),
                         f"{head.text} is a body, and a body has no index [{first.text}].", self.body_help())
             return
         name = first.text
@@ -343,7 +321,7 @@ class _Names:
             return
         if name == "theta" and len(steps) == 1:  # A1: the angle of an action world's particle held by a rod
             return  # (Bob.theta); on a Scene body the run refuses it, E801, as a coordinate it does not hold
-        self.report("E307", _span(self.file, first.span),
+        self.report("E307", errors.Span.of(self.file, first.span),
                     f"{head.text} is a body, and a body has no member {name}.", self.body_help())
 
     def body_help(self):
@@ -353,7 +331,7 @@ class _Names:
         first = steps[0]
         if first.kind is K.NUMBER or first.text in _readings().members("event"):
             return
-        self.report("E307", _span(self.file, first.span),
+        self.report("E307", errors.Span.of(self.file, first.span),
                     f"{head.text} is a watch's event, and an event has no member {first.text}.",
                     "the members of an event: time, and an index [k].")
 
@@ -401,7 +379,7 @@ class _Names:
         value_text = _text_of(value, self.lines)
         if name is not None and value_text is not None:
             help_text = f"ask for it: ask {name} = {value_text}."
-        self.report("E309", _span(self.file, node.span),
+        self.report("E309", errors.Span.of(self.file, node.span),
                     f"{text} is known after the run, and a {slot} holds a value fixed before it.", help_text)
 
     def primary(self, node, model):
@@ -448,7 +426,7 @@ class _Names:
                 item = item.alternative
             if isinstance(item, S.Construct) and item.word.text == "axes" and item.phrase.items:
                 value = item.phrase.items[0].expression
-                for node in _walk(value) if value is not None else ():
+                for node in S.walk(value, _SKIP) if value is not None else ():
                     if isinstance(node, S.Primary) and node.number is not None:
                         if node.number.text.isdigit():
                             self.axes = int(node.number.text)
@@ -648,7 +626,7 @@ class _Names:
                 message = f"the lets {listing} are defined through each other: {pairs}."
                 help_text = "give one of them a value that uses " + ("neither." if len(members) == 2 else "none of them.")
             span = self.edges[members[0]][members[1] if len(members) > 1 else members[0]]
-            self.report("E310", _span(self.file, span), message, help_text)
+            self.report("E310", errors.Span.of(self.file, span), message, help_text)
 
         def visit(name):
             state[name] = 1

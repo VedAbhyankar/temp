@@ -1,33 +1,18 @@
-"""Sprint B18b of docs/project/plans/language_spec.md (section 12.2): the language's statements typed, S20 to S29, and the
-readings of S6 typed from tables/readings.toml.
+"""The types of the statements (S20 to S29) and of the readings (S6, tables/readings.toml).
 
-check(tree, file=..., source=..., resolution=...) reads a parsed program and its names (names.resolve, which already
-gives E305 to E310 and so is not repeated here) and reports, at their spans:
-
-- E401 at a watch's target (S20, `reaches`) and at a stop's time (S22), where the types differ;
-- E407 at a moment that is neither a time nor an event (S21), E408 at `at each` below the top of an ask (S21);
-- E409 where a compare's two sides, or a find's goal and target, differ in type (S26, S27);
-- E413 for a law the laws table does not check (S29);
-- E414 for a variant whose word is no switch (S24);
-- E415 where an evidence's prediction and record differ in dimension (S25);
-- E416 where a find's tolerance differs from the goal or is not above zero (S27);
-- E417 for a model error's basis that is none of the three (S28).
-
-A reading is typed by its table row (S7: its value is a value of the run, so only its type is known here). A case the
-specification does not decide, or a name without a value, is Undecided: it is listed in `Checked.undecided` and reports
-nothing, so the checker never guesses (the sprint's rule).
-
-Standard library and the sibling modules of simulation/language only.
+check() reports E401 (a watch's target or a stop's time of another type), E407 (a moment that is no time and no event),
+E408 (`at each` below the top of an ask), E409 (the two sides of a compare), E413 (a law the laws table does not
+check), E414 (a variant that is no switch), E415 (an evidence's prediction and record of other dimensions) and E417
+(a model error's basis). A case the specification does not decide is listed in `undecided` and reports nothing.
 """
 
 from __future__ import annotations
 
-import dataclasses
 from dataclasses import dataclass
 from functools import lru_cache
 
 from mathematics.quantity import Dimension
-from simulation.language import errors, evaluate, names, records, syntax, tables, types
+from simulation.language import errors, evaluate, names, records, tables, types
 from simulation.language import syntax as S
 from simulation.language.syntax import TokenKind as K
 
@@ -86,11 +71,6 @@ def _dimension(exponents) -> Dimension:
     return Dimension(length=length, time=time, mass=mass, temperature=temperature, current=current)
 
 
-def _span(file, span, label=None) -> errors.Span:
-    last = span.end_col if span.end_line == span.start_line else span.start_col
-    return errors.Span(file, span.start_line, span.start_col, last, label)
-
-
 def _kind(t) -> str:
     """The kind of a type as a message writes it: `a length`, `a time`, or the unit for any other quantity."""
     if isinstance(t, types.QuantityType):
@@ -128,7 +108,7 @@ class _Checker:
     def report(self, code, span, message, help_text=None):
         if help_text is None:
             help_text = errors.CODES[code]["help"]
-        self.found.append(errors.Error(code, _span(self.file, span), message, help_text, ()))
+        self.found.append(errors.Error(code, errors.Span.of(self.file, span), message, help_text, ()))
 
     def text(self, span) -> str:
         """The source text a span stands for, as written (E1: the operands as written)."""
@@ -241,7 +221,7 @@ class _Checker:
 
     def samples(self, alt):
         top = self.ask_top(alt)
-        for node in _walk(alt):
+        for node in S.walk(alt, (S.Token, S.Span)):
             if not isinstance(node, S.Sample) or node.moment is None:
                 continue
             if node.moment.event is not None:
@@ -434,12 +414,12 @@ class _Checker:
     def compare(self, alt):
         left, right = self.value(alt.left), self.value(alt.right)
         if self.known(left) and self.known(right) and not _same(left.type, right.type):
-            self.found.append(types._e409(left.type, right.type, _span(self.file, alt.right.span)))
+            self.found.append(types._e409(left.type, right.type, errors.Span.of(self.file, alt.right.span)))
 
     def evidence(self, alt):
         prediction = self.value(alt.prediction)
         record = records.record(alt.record.key.text, _label(alt.record.label.text),
-                                span=_span(self.file, alt.record.span))
+                                span=errors.Span.of(self.file, alt.record.span))
         if isinstance(record, errors.Error):
             self.found.append(record)  # E711 and E712 are the records' (B15c), whatever the prediction is (B15c)
             return
@@ -485,20 +465,3 @@ def _as_expr(postfix: S.Postfix) -> S.Expr:
     unary = S.Unary(minus=None, operand=power, comments=(), span=span)
     term = S.Term(first=unary, rest=(), comments=(), span=span)
     return S.Expr(first=term, rest=(), comments=(), span=span)
-
-
-def _walk(node):
-    """Every syntax node under a node, the node first, in field order; tokens and spans are leaves."""
-    yield node
-    for field in dataclasses.fields(node):
-        value = getattr(node, field.name)
-        for child in _items(value):
-            yield from _walk(child)
-
-
-def _items(value):
-    if isinstance(value, tuple):
-        for item in value:
-            yield from _items(item)
-    elif dataclasses.is_dataclass(value) and not isinstance(value, (S.Token, S.Span)):
-        yield value

@@ -66,7 +66,6 @@ def example_form():
         tier=F.Tier(stated="0", needed="0", uses=(F.TierUse("spring", "drop.scene:9:1-20", "5", "A5.1"),)),
         axes=2,
         params=(F.Param("height", ball, "20 m +- 0.5 m"),),
-        member={"height": F.QuantityValue(20.0, 20.0, 20.0, (1, 0, 0, 0, 0), 0)},
         calls=(
             example_call(),
             F.Call("schedule_force", 5, "force", "drop.scene:10:1-30", {
@@ -152,7 +151,7 @@ def test_the_empty_form_round_trips():
 
 def test_form_keys_are_in_the_order_of_i1():
     obj = json.loads(F.form_to_json(example_form()))
-    assert list(obj) == ["source", "header", "tier", "axes", "params", "member", "calls", "watches",
+    assert list(obj) == ["source", "header", "tier", "axes", "params", "calls", "watches",
                          "questions", "defaults", "film"]
 
 
@@ -277,7 +276,7 @@ def test_a_missing_key_in_a_form_is_refused():
         F.decode_form(obj)
 
 
-def test_another_version_is_refused():
+def test_a_key_of_no_form_is_refused():
     obj = json.loads(F.form_to_json(example_form()))
     obj["version"] = 2
     with pytest.raises(ValueError):

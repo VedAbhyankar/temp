@@ -1,17 +1,9 @@
-"""The counts and the defaults of a program (sprint B20, docs/project/plans/language_spec.md sections 3.6, 3.8 and 12.2).
+"""The counts and the default records of a program (S28, S35, S36, S50 to S56).
 
-counts: the repeated-statement rules S50 to S56 and the label of a model error (S28), with E601 to E608 and E610 at their
-spans, and E605 (S36), a required slot with no value and no default (counts).
-defaults_of: the default records of S35 and S36, read from the construct table: each slot a row the program's tier
-admits leaves unstated, where the slot has a default and an assumption (K2: a slot whose default rests on no assumption
-records none; K1: the assumption stands on the slot). A once row the program leaves out records its settings; a row that
-repeats records each instance's unstated slots, with the instance's owner (its body or path).
-force_spans: the forces of S56 read from their lines, each start and end with its range (a start written with a range
-keeps it), the spans the overlap check of E608 reads.
-
-E601 is not reached: the parser refuses a second `scene` line with E200 (B11, tested there), so the tree holds one
-header. A program's tier is its tier line (S51), or else the highest tier of the rows it uses (approximately S30's tier
-needed: a planet's word carries no tier in the table, so `planet earth` adds nothing here).
+counts() reports the repeated-statement rules (E601 to E608, E610) and a required slot with no value and no default
+(E605). defaults_of() gives the default records: each slot of a row the program's tier admits that the program leaves
+unstated, where the slot has a default and an assumption. force_spans() reads each force's start and end, for the
+overlap check of E608. A program's tier is its tier line (S51), else the highest tier of the rows it uses.
 """
 
 from __future__ import annotations
@@ -65,11 +57,6 @@ class ForceSpan:
 # ---- spans and text ---------------------------------------------------------------------------------------------------
 
 
-def _span(file, span) -> errors.Span:
-    last = span.end_col if span.end_line == span.start_line else span.start_col
-    return errors.Span(file, span.start_line, span.start_col, last)
-
-
 def _slice(lines, span) -> str:
     if span.start_line != span.end_line:
         return " ".join(lines[span.start_line - 1 : span.end_line])
@@ -103,11 +90,7 @@ def _bind(row, construct):
 def _owner(bound, lines) -> str:
     """The name an instance is known by: its `name` slot as written."""
     items = bound["name"]
-    return _slice(lines, _join(items[0].span, items[-1].span))
-
-
-def _join(first, last) -> S.Span:
-    return S.Span(first.start_line, first.start_col, last.end_line, last.end_col)
+    return _slice(lines, S.join(items[0].span, items[-1].span))
 
 
 def _kind(construct) -> str | None:
@@ -149,10 +132,10 @@ def counts(tree, *, file: str, source: str, table) -> list:
 
     tiers = [a for a in statements if isinstance(a, S.Tier)]
     for extra in tiers[1:]:
-        found.append(errors.Error("E602", _span(file, extra.span), "the program has a second tier line", "keep one"))
+        found.append(errors.Error("E602", errors.Span.of(file, extra.span), "the program has a second tier line", "keep one"))
     stops = [a for a in statements if isinstance(a, S.Stop)]
     for extra in stops[1:]:
-        found.append(errors.Error("E603", _span(file, extra.span), "the program has a second stop", "keep one"))
+        found.append(errors.Error("E603", errors.Span.of(file, extra.span), "the program has a second stop", "keep one"))
     if isinstance(tree.body, S.SceneFile) and not stops:
         last = max(i for i, line in enumerate(lines, 1) if line.strip())
         found.append(errors.Error(
@@ -162,13 +145,13 @@ def counts(tree, *, file: str, source: str, table) -> list:
 
     films = [a for a in statements if isinstance(a, S.Film)]
     for extra in films[1:]:
-        found.append(errors.Error("E611", _span(file, extra.span), "the program has a second film line", "keep one"))
+        found.append(errors.Error("E611", errors.Span.of(file, extra.span), "the program has a second film line", "keep one"))
 
     labels: set = set()
     for model in statements:
         if isinstance(model, S.ModelError):
             if model.label.text in labels:
-                found.append(errors.Error("E610", _span(file, model.span),
+                found.append(errors.Error("E610", errors.Span.of(file, model.span),
                                           f"the model error {model.label.text} is stated twice", "one line a label"))
             labels.add(model.label.text)
 
@@ -179,7 +162,7 @@ def counts(tree, *, file: str, source: str, table) -> list:
             continue
         if row.once:
             if construct.word.text in settings:
-                found.append(errors.Error("E606", _span(file, construct.word.span),
+                found.append(errors.Error("E606", errors.Span.of(file, construct.word.span),
                                           f"the setting {construct.word.text} is stated twice", "keep one"))
             settings.add(construct.word.text)
         bound = _bind(row, construct)
@@ -193,7 +176,7 @@ def counts(tree, *, file: str, source: str, table) -> list:
             if any(child.word.text == name for child in _children(construct)):
                 continue
             found.append(errors.Error(
-                "E605", _span(file, construct.word.span), f"{name} of {construct.word.text} has no value and no default",
+                "E605", errors.Span.of(file, construct.word.span), f"{name} of {construct.word.text} has no value and no default",
                 f"write the value of {name}"))
         found.extend(_repeated_properties(construct, file, lines, table))
 
@@ -216,7 +199,7 @@ def _repeated_properties(construct, file, lines, table) -> list:
         if prop is not None and not prop.once:
             continue  # a repeatable property (K6: a rocket's stages, each a stage of its own)
         if word in seen:
-            found.append(errors.Error("E607", _span(file, child.word.span), f"{owner} has two {word} lines", "keep one"))
+            found.append(errors.Error("E607", errors.Span.of(file, child.word.span), f"{owner} has two {word} lines", "keep one"))
         seen.add(word)
     return found
 

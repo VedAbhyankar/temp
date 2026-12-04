@@ -1,32 +1,13 @@
-"""Sprint B23 of docs/project/plans/language_spec.md (section 12.2): the lowering of a checked program to its intermediate
-form (I1 to I3, W1 to W3, K1 to K3).
+"""The lowering of a checked program to its intermediate form (I1 to I3, W1 to W3, K1 to K3).
 
-lower(text) parses a program, checks it with every pass (names, the tiers and the axes, the statements, the slots and
-the counts), and, where it has no error, lowers it to a form.Form: one list of Scene calls in six phases (I3), each
-call a method of the Scene's interface with its arguments by parameter name, the causes and spans the program wrote,
-and the default records of defaults.py. A construct lowers by its row of the construct table (W2): each call template
-whose condition holds makes one call, its arguments the slots' values, the stated ones with their causes and spans, the
-unstated ones with their defaults (K1, K2, K3). A watch, a stop, a bend, a model error and a law lower by W3. A program's
-questions (ask, compare, evidence, find) are the form's `questions`, which sprint B25 writes; they lower to no call here.
+lower(text) parses and checks a program and, where it has no error, gives a form.Form: Scene calls in six phases, each
+with its arguments by parameter name, their causes and spans, and the default records of defaults.py. A construct
+lowers by its row of the construct table: each call template whose condition holds makes one call. An unstated slot
+takes its default; an unstated slot with no default is left to the Scene. A watch, a stop, a bend, a model error and a
+law lower by W3. The questions lower to the form's `questions` and make no call.
 
-The calls of a phase stand in the printer's groups (K5, I3), and within a group in the program's order, except that a
-call moves after the calls that make the names it refers to, and no further (a stable topological order), so a force
-written above its body is made after the body (D9).
-
-Choices of this sprint, each recorded where the text is read:
-- a template's argument that names an unstated slot with no default is omitted, so the Scene's own default takes it
-  (the radius of a body); an unstated slot with a default takes that default, with its record's index where a record exists;
-- the constant "none" lowers to the word none (Word("none")), which the run turns into Python's None (W2);
-- a template's `not_if` reads a slot's value, stated or defaulted, and makes the call unless the slot holds the word
-  (K1's `axes` made only where N is not 1), and `unless_any` makes it where none of the listed slots is stated (K2);
-- a template's `build` and `build_args` give the argument `path` a Build value (K3), the builder and its arguments.
-
-Includes (W1): an include is replaced by its part's lines in place, the part read after its hash is checked against
-worlds/scene.lock (S45); each line of the result keeps its file and line for the spans. A construct
-whose row is `built = false` is refused with E224 (W11). A watch extreme (`watch W: B.y max`) lowers to watch_extremum
-(B33, D26).
-
-Standard library and the sibling modules of simulation/language only.
+Within a phase the calls keep the printer's groups (K5) and the program's order, except that a call moves after the
+calls that make the names it reads (D9). A construct whose row is `built = false` is E224 (W11).
 """
 
 from __future__ import annotations
@@ -164,7 +145,7 @@ def _flatten(text, *, file, folder, root):
                 binding = bound[st.alternative.name.text].value.span
                 if target.start_line != target.end_line or binding.start_line != binding.end_line:
                     raise NotLowered(f"the binding of {st.alternative.name.text}: a value over two lines")
-                edits[target.start_line] = (target, _text_of(main, binding))
+                edits[target.start_line] = (target, S.text(main, binding))
         for number in range(start, len(lines) + 1):
             line = lines[number - 1]
             if number in edits:
@@ -176,10 +157,6 @@ def _flatten(text, *, file, folder, root):
     flat.extend(main[cursor - 1:])
     origin.extend((file, n) for n in range(cursor, len(main) + 1))
     return "\n".join(flat), tuple(origin), tuple(parts)
-
-
-def _text_of(lines, span):
-    return lines[span.start_line - 1][span.start_col - 1:span.end_col]
 
 
 class _Elided:
@@ -298,11 +275,6 @@ def _reads(node) -> bool:
         return any(_reads(getattr(node, field.name)) for field in dataclasses.fields(node)
                    if field.name not in ("span", "comments"))
     return False
-
-
-def _join(first: S.Span, last: S.Span) -> S.Span:
-    """The span from the start of `first` to the end of `last`, on one line (E1)."""
-    return S.Span(first.start_line, first.start_col, last.end_line, last.end_col)
 
 
 def _scalar(question):
@@ -545,7 +517,7 @@ class _Lowering:
         result = self._term_question(expr.first)
         for op, term in expr.rest:
             right = self._term_question(term)
-            result = F.Question("arith", self._span_text(_join(expr.first.span, term.span)), None,
+            result = F.Question("arith", self._span_text(S.join(expr.first.span, term.span)), None,
                                 {"op": F.Word(op.text), "left": _scalar(result), "right": _scalar(right)})
         return result
 
@@ -556,7 +528,7 @@ class _Lowering:
         result = self._unary_question(term.first)
         for op, factor in term.rest:
             right = self._unary_question(factor)
-            result = F.Question("arith", self._span_text(_join(term.first.span, factor.span)), None,
+            result = F.Question("arith", self._span_text(S.join(term.first.span, factor.span)), None,
                                 {"op": F.Word(op.text), "left": _scalar(result), "right": _scalar(right)})
         return result
 

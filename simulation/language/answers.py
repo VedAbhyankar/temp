@@ -1,44 +1,22 @@
-"""Sprint B25 of docs/project/plans/language_spec.md (section 12.2): the answers of W6 to W9, read from a run's record.
+"""The answers of W6 to W9, read from the record of a run.
 
-A question is one of the classes below, written by the caller or lowered from a program's text (B25b: from_form reads
-the form's Question, which lower.py writes). answer_questions(run, form) answers every question of a form, in the
-program's order. answer(run, question) gives an Answer: its value (a range, a list of ranges, a Comparison, or an
-agreement), its label ("estimated" where the World estimates the run, else "proven"), and where the run cannot answer,
-its errors.Error of E802 at the question's span (W6), the other answers standing.
+answer_questions(run, form) answers each question of a form in the program's order. answer(run, question) gives an
+Answer: its value (a range, a list of ranges, a Comparison or an Agreement), its label ("estimated" where the World
+estimates the run, else "proven"), or E802 at the question's span where the run cannot answer.
 
-- B25b (section 12.5, B25): a moment or an event past the run's stop is E802, naming the stop; the stop is the step
-  end that detected the crossing for the nominal run, and no quadratic is carried past it. A window reaching past the
-  stop (by a step, or by the spread of an uncertain input's landing times) takes the Scene's proven state window over
-  the whole window for the part past the stop.
-
-- A reading at a time inside a step is the step's quadratic in time (A0.15): x(tau) = x_k + v_k tau + a_k tau^2 / 2 and
-  v(tau) = v_k + a_k tau, from the trace's samples at the step's ends, each with its range; at a sample's moment it is
-  the sample.
-- A reading at an event is its hull over the event's window (the stretch the event surely lies in), the same quadratic
-  over each step the window meets, with the vertex where it lies inside.
-- `at each E` is the list of those hulls, one per occurrence; `E[k].time` is the k-th window as a range.
-- `R max` and `R min` take, over each step, the extreme of its quadratic (at an end, or at the vertex where the vertex
-  lies inside the step), then the extreme of those over the steps. The vertex of a step lies at tau = -v_k / a_k.
-- A variant (W7) runs the form again with a switch set (the caller's make_run) and answers on that run.
-- compare (W8) is proven: the two sides agree when their ranges overlap (for vectors, every component), else the gap
-  between the nearest ends.
-- evidence (W9) is simulation.data.compare of the prediction and the dataset's measurement, with the model error the
-  program gives (the label of a `model error` line of the run's scene): agrees within 3 sigma, in tension to 5,
-  disagrees beyond.
-- An expression over readings (W6, B25b's next sprint) is a tree: each reading is answered by the rules above, its
-  range taken, and the engine's operations (evaluate.combine_values, negate_value, power_value, call_value) are applied
-  to the ranges. Two readings of one body at one moment are independent ranges: the answer then holds every value the
-  readings allow, which can be wider than the dependent truth (the sound choice; a reading's range is its own).
-
-Standard library and the sibling modules of simulation/language, mathematics/, and the simulation's own modules
-(readings, data, datasets) only. Conventions: docs/guides/data.md; the reading's rules: A0.15 (docs/project/plans/
-language_spec.md section 7.4).
+- A reading at a time inside a step is the step's quadratic (A0.15): x = x_k + v_k tau + a_k tau^2 / 2. At an event it
+  is the hull of that quadratic over the event's window, the vertex included where it lies inside a step.
+- `R max` and `R min` take the extreme of each step's quadratic, then the extreme over the steps.
+- A moment or a window past the stop is E802, which names the stop.
+- compare (W8) agrees where the ranges overlap (every component), else it gives the gap.
+- evidence (W9) is simulation.data.compare of the prediction and the record, with the program's model error.
+- An expression over readings applies the engine's operations to the ranges of its readings. Two readings are
+  independent ranges, so the answer can be wider than the dependent truth.
 """
 
 from __future__ import annotations
 
 import bisect
-import re
 from dataclasses import dataclass, field
 
 from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, DimensionError, Quantity
@@ -51,7 +29,6 @@ E802_SPAN = errors.Span("program.scene", 1, 1, 1)  # the span a caller gives; qu
 AXES = {"x": 0, "y": 1, "z": 2}
 ROLES = {"x": (METRE, "x"), "v": (METRE_PER_SECOND, "v"), "a": (METRE_PER_SECOND_SQUARED, "a")}
 HELP_E802 = "the stop, the event or the index to change"
-_SPAN = re.compile(r"^(.+):(\d+):(\d+)-(\d+)$")  # E1 as text: FILE:LINE:FIRST-LAST (I5)
 
 
 # ---- the questions ---------------------------------------------------------------------------------------------------
@@ -269,7 +246,7 @@ def answer_questions(run, form, records=None) -> list:
 
 def from_form(question: F.Question, records=None):
     """The question of the form (I5, written by lower.py) as the class this module answers (W6, W8)."""
-    args, span = question.args, _span(question.span)
+    args, span = question.args, errors.Span.parse(question.span)
     if question.kind == "literal":
         return Constant(_engine_value(args["value"]), span)
     if question.kind == "arith":
@@ -307,14 +284,6 @@ def _engine_value(value):
     if isinstance(value, F.Vector):
         return Vector(*(component.to_quantity() for component in value.components))
     return value.to_quantity()
-
-
-def _span(text: str) -> errors.Span:
-    """A span of the form, FILE:LINE:FIRST-LAST (E1), as the errors module keeps it."""
-    match = _SPAN.match(text)
-    if match is None:
-        raise ValueError(f"a span is FILE:LINE:FIRST-LAST, not {text!r} (E1)")
-    return errors.Span(match.group(1), int(match.group(2)), int(match.group(3)), int(match.group(4)))
 
 
 def _past_stop(run, what: str, last: float) -> str:
@@ -544,7 +513,6 @@ def _vertex(row, t0, role, t1):
     tau_nominal = -row["v"].value / a_nominal
     if not 0.0 < tau_nominal < (t1 - t0):
         return None
-    tau = Quantity(tau_nominal, SECOND)
     moment = t0 + tau_nominal
     value = row["x"] - row["v"] * row["v"] / (row["a"] * 2.0)  # x_k - v_k^2 / (2 a_k), the vertex's value (A0.15)
     return moment, value

@@ -41,22 +41,10 @@ class DatasetRecord:
     type: RecordType
 
 
-def _edits(a: str, b: str) -> int:
-    """The Levenshtein distance of two strings: the fewest insertions, deletions and substitutions turning one into
-    the other (standard library only)."""
-    previous = list(range(len(b) + 1))
-    for i, x in enumerate(a, start=1):
-        current = [i]
-        for j, y in enumerate(b, start=1):
-            current.append(min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + (x != y)))
-        previous = current
-    return previous[-1]
-
-
 def _nearest_keys(key: str) -> list[str]:
     """The keys of the catalogue nearest to KEY, by edits, ties in the catalogue's order, at most NEAREST_KEYS."""
     keys = [dataset.key for dataset in datasets.DATASETS]
-    ranked = sorted(keys, key=lambda name: (_edits(key, name), keys.index(name)))
+    ranked = sorted(keys, key=lambda name: (errors.edit_distance(key, name), keys.index(name)))
     return ranked[:NEAREST_KEYS]
 
 

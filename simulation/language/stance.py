@@ -14,7 +14,6 @@ table. A scene with no vector has one axis, and a stated axes count stands for t
 
 from __future__ import annotations
 
-import dataclasses
 import re
 from dataclasses import dataclass
 from functools import lru_cache
@@ -85,32 +84,10 @@ def _bendable_ids() -> list:
     return sorted(bends, key=lambda key: (ladder.position(bends[key].tier), _numeric_key(key)))
 
 
-def _distance(a: str, b: str) -> int:
-    """The Levenshtein distance of two labels."""
-    previous = list(range(len(b) + 1))
-    for i, x in enumerate(a, 1):
-        current = [i]
-        for j, y in enumerate(b, 1):
-            current.append(min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + (x != y)))
-        previous = current
-    return previous[-1]
-
-
 def _nearest_labels(label: str) -> str:
     """The three labels nearest to a text that is no label, in the ladder's order."""
-    ranked = sorted(range(len(ladder.LABELS)), key=lambda i: (_distance(label, ladder.LABELS[i]), i))[:3]
+    ranked = sorted(range(len(ladder.LABELS)), key=lambda i: (errors.edit_distance(label, ladder.LABELS[i]), i))[:3]
     return ", ".join(ladder.LABELS[i] for i in sorted(ranked))
-
-
-def _nodes(value):
-    """Every syntax node under value, depth first."""
-    if isinstance(value, (tuple, list)):
-        for item in value:
-            yield from _nodes(item)
-    elif dataclasses.is_dataclass(value) and not isinstance(value, type):
-        yield value
-        for field in dataclasses.fields(value):
-            yield from _nodes(getattr(value, field.name))
 
 
 def _text(lines, span: S.Span) -> str:
@@ -223,7 +200,7 @@ class _Stance:
         or a call whose result is V(n, ...)."""
         vectors = []
         exempt = self._tuple_members()
-        for node in _nodes(self.tree):
+        for node in S.walk(self.tree):
             if not isinstance(node, S.Primary):
                 continue
             if node.items and len(node.items) >= 2 and node.span not in exempt:
@@ -243,9 +220,9 @@ class _Stance:
         for row in self.table.top.values():
             words.update(name for name, spec in row.slots.items() if spec["type"].startswith(("tuples ", "floats ")))
         spans = set()
-        for node in _nodes(self.tree):
+        for node in S.walk(self.tree):
             if isinstance(node, S.Construct) and node.word.text in words:
-                spans.update(inner.span for inner in _nodes(node.phrase) if isinstance(inner, S.Primary))
+                spans.update(inner.span for inner in S.walk(node.phrase) if isinstance(inner, S.Primary))
         return spans
 
     def bends(self) -> None:

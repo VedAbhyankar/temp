@@ -1,42 +1,14 @@
-"""How the new compiler prints a number: a range's three numbers as decimals (K3), and the coherent unit of
-a value with no cause (K4). Standard library and mathematics/ only, as in every module of simulation/.
+"""How the compiler prints a number: the three numbers of a range (K3) and the coherent unit of a value (K4).
 
-K3. A value with no cause prints its value as repr writes it (the shortest decimal that rounds to the
-binary64 number, Python's float repr). When its range is the value alone and that decimal is exact,
-nothing follows; when the range is the value alone and the decimal is not exact, `(exactly)` follows
-(`0.1 (exactly)`), since the ends form would print a lower end above its upper end. Otherwise the ends
-follow in the form `V (L to U)`:
+K3. A value prints as repr writes it. A range of no width whose decimal is not exact prints `V (exactly)`. Any other
+range prints `V (L to U)`: L is the shortest decimal that rounds down to the lower end, U the shortest that rounds up
+to the upper end. Read back with directed rounding, L and U give the same two binary64 numbers. The search for L takes,
+for k = 1, 2, ..., the least multiple of 10^(e - k + 1) at or above the end (e its decade); the first that lies below
+the next binary64 number is the shortest decimal. The arithmetic is exact (Fraction). A zero end prints with its sign.
 
-  L is the shortest decimal in [lower, next(lower)), the decimals that round down to lower;
-  U is the shortest decimal in (previous(upper), upper], the decimals that round up to upper.
-
-Reading L with rounding down and U with rounding up (both directed, by one rounding from the exact decimal)
-gives back lower and upper exactly: a decimal d lies in [lower, next(lower)) iff the largest binary64 at or
-below d is lower, and a decimal d lies in (previous(upper), upper] iff the smallest binary64 at or above d is
-upper. So a print and a read give the same three numbers and a cycle widens nothing.
-
-Why a search and not repr for the ends: repr returns the shortest decimal that rounds to a number under
-round-to-nearest, and the ends need the decimals on one side of an endpoint under directed rounding. For a
-positive lower end x (the case L of a positive x; the others are mirrored), with a = x and b = next(x), the
-search takes, for k = 1, 2, ..., the candidate c = ceil(a / u) u, where u = 10^(e - k + 1) and e is the decade
-of a (10^e <= a < 10^(e+1)). Proof that c finds the shortest decimal when one exists: a decimal d >= a with at
-most k significant digits has decade e' >= e, so d is a multiple of 10^(e' - k + 1), which is a multiple of u;
-hence d >= c, and any d in [a, b) gives c <= d < b. So the first k at which c < b is the fewest significant
-digits, and c is the nearest such decimal to a. The upper end is the mirror: the largest multiple of u at or
-below b, with b the decade of the upper end, and it must exceed previous(upper). Ties between equally short
-decimals go to the one nearest the endpoint, as the example requires (0.29999999999999994 is the 17-digit
-decimal nearest lower). The arithmetic is exact (Fraction), so subnormals and the largest finite numbers
-need no special case; next(max) is infinite and the search has no upper bound there.
-
-Signed zeros: an end equal to zero prints as repr writes it, `-0.0` or `0.0`, since a bare 0 would read back
-with the wrong sign and the round trip is bit for bit.
-
-K4. A value with no cause prints in the coherent SI unit of its dimension (scale 1, so no conversion rounds it):
-the named unit for N, J, W, C, V, T, otherwise the base units in the order kg, m, s, A, K, the units with positive
-powers above one slash and the rest below it: a single unit below with no parenthesis (`m/s^2`), several in a
-parenthesis (`kg/(m s^2)`), and `1/` where none stands above (`1/(m s)`) (D4). Negative powers are accepted on
-input only. An angle exponent k is the power of `rad`, written after the SI units (`m rad/s`, as types.py writes it);
-an angle with no dimension is `rad`. A dimensionless value with no angle has no unit (the empty string).
+K4. A value prints in the coherent SI unit of its dimension: N, J, W, C, V or T where one is named, else kg, m, s, A,
+K with the positive powers above one slash (`m/s^2`, `kg/(m s^2)`, `1/(m s)`). An angle exponent is the power of rad,
+written after the SI units (`m rad/s`).
 """
 
 import math

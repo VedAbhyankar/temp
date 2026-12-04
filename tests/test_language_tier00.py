@@ -133,7 +133,8 @@ def test_the_table_loads_with_the_tier0_rows(table):
     # K8 re-opens the body row (logged): its properties shape, angle and omega are rows of tier06.toml, and K15's
     # charge a row of tier11a.toml
     assert {key for key in table.properties if key[0] in TIER0_WORDS} == {("body", "shape"), ("body", "angle"),
-                                                                          ("body", "omega"), ("body", "charge"), ("body", "lifetime"), ("body", "drag")}
+                                                                          ("body", "omega"), ("body", "charge"), ("body", "lifetime"), ("body", "drag"),
+                                                                          ("body", "colour")}
     for word in TIER0_WORDS:
         row = table.top[word]
         assert row.tier == "0", word
@@ -153,7 +154,7 @@ def test_the_body_row_has_its_seven_slots_with_their_types_and_defaults(table):
     for word in ("mass", "gm", "radius", "rate"):
         assert "default" not in row.slots[word], word
         assert row.slots[word]["required"] is False, word
-    assert row.block == ("shape", "angle", "omega", "charge", "lifetime", "drag") and row.owner is None  # re-openings of K8, K15, K10, K3
+    assert row.block == ("shape", "angle", "omega", "charge", "lifetime", "drag", "colour") and row.owner is None  # re-openings of K8, K15, K10, K3
 
 
 @pytest.mark.parametrize(("word", "tier", "assumption"), [
@@ -260,8 +261,7 @@ def test_each_body_call_is_chosen_by_its_deciding_property(table):
         found.append((call["method"], *condition))
     assert found == [("add_object", "unless_any", ("mass", "gm", "rate")), ("add_rate_object", "when", "rate"),
                      ("add_body", "unless", "shape"), ("add_body", "unless", "shape"),
-                     ("add_rigid_body", "when", "shape"), ("add_rigid_body", "when", "shape"),
-                     ("add_rigid_body", "when", "shape"), ("add_rigid_body", "when", "shape")]
+                     *[("add_rigid_body", "when", "shape")] * 6]  # disc, box, dumbbell, ring, ball, lumped_rod
 
 
 def test_the_integrator_words_are_one_identifier_each_and_the_engine_s_methods(table):

@@ -93,6 +93,23 @@ class Span:
         if self.label is not None and not self.label:
             raise ValueError("a span's label, when given, is not empty")
 
+    @classmethod
+    def parse(cls, text: str) -> "Span":
+        """A span read from its text, FILE:LINE:FIRST-LAST (E1, I5)."""
+        head, _, columns = text.rpartition(":")
+        file, _, line = head.rpartition(":")
+        first, _, last = columns.partition("-")
+        if not (file and line.isdigit() and first.isdigit() and last.isdigit()):
+            raise ValueError(f"a span is FILE:LINE:FIRST-LAST, not {text!r} (E1)")
+        return cls(file, int(line), int(first), int(last))
+
+    @classmethod
+    def of(cls, file: str, span, label: str | None = None) -> "Span":
+        """The span of a syntax span: its first line, from its first column to its last (to its first column where it
+        runs over several lines)."""
+        last = span.end_col if span.end_line == span.start_line else span.start_col
+        return cls(file, span.start_line, span.start_col, last, label)
+
 
 @dataclass(frozen=True)
 class Error:
@@ -118,6 +135,17 @@ class Error:
     @property
     def phase(self) -> str:
         return CODES[self.code]["phase"]
+
+
+def edit_distance(a: str, b: str) -> int:
+    """The Levenshtein distance of two texts: the fewest insertions, deletions and substitutions."""
+    previous = list(range(len(b) + 1))
+    for i, x in enumerate(a, 1):
+        current = [i]
+        for j, y in enumerate(b, 1):
+            current.append(min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + (x != y)))
+        previous = current
+    return previous[-1]
 
 
 def sort_key(error: Error) -> tuple[str, int, int, int]:

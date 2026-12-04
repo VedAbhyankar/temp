@@ -1,20 +1,9 @@
-"""Build sprint B10 of docs/project/plans/language_spec.md (section 12.2): the expressions and units of sections 2.5
-and 2.6.
+"""The parser of the expressions and units (sections 2.5 and 2.6).
 
-``parse_expression(tokens, start)`` reads the expression of section 2.5 that begins at the token index ``start`` of a
-lexer.lex result, and ``parse_unit(tokens, start)`` the unit of section 2.6 that stands there; each gives the nodes of
-syntax.py. The parser reads by index with no backtracking: a production's first token decides it (section 2.10). A
-NAME that begins an expression is parsed from the NAME's own index, so the left-factored forms expr_after_name and
-expr_not_name are the same expression, and the statements' parser (B11) calls these functions where it needs them.
-
-The errors are those of sections 2.5 and 2.6: E214 (a unit that reads two ways), E215 (a number after a quantity),
-E217 (an exponent that is no integer literal) and E218 (a unit after a name, a string, a call, a reading or a power).
-Each carries its span (E1) and is kept in the result, and the parse goes on after it (E3). A production that no token
-begins gives the node None and no error, and a production that fails gives the node None with the index of the token
-where it failed (`failed_at`), where the statements' parser reports E200 (section 4.4).
-
-A node's comments are those of the token it begins (L3), and only the node the function returns carries them, so a
-comment is kept once. Standard library, syntax.py, errors.py and lexer.py only.
+parse_expression(tokens, start) reads the expression that begins at token `start`; parse_unit(tokens, start) reads the
+unit. The first token decides each production; there is no backtracking. The errors are E214, E215, E217 and E218;
+the parse goes on after each (E3). A production that fails gives None and the index where it failed (`failed_at`),
+where the statements' parser reports E200. Only the returned node carries the comments of its first token (L3).
 """
 
 from __future__ import annotations

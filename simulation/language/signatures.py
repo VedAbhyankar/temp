@@ -1,17 +1,9 @@
-"""Sprint B17 of docs/project/plans/language_spec.md (section 12.2): the matcher of the construct table (section 2.8, I6).
+"""The matcher of the construct table (section 2.8, I6).
 
-A form is a signature of the table's file read into a production: its word first, then literals (words, `=`, `,`),
-holes and `[ ]` for an option and `{ }` for a repetition. In the file a hole names its slot (`<start>`), and the slot's
-type stands in the row's `slots` (I6); the signatures of section 2.8 are the same forms written by slot type, which is
-the manual's notation; the file names the slot. A slot whose type begins `word:` takes one of the word sequences the type lists
-(`word: explicit_euler | velocity_verlet`); every other slot takes one phrase item. A word is one identifier (note 161):
-a word slot takes one token, and the old two-word spelling `velocity verlet` is E225, found by check.py. The matcher
-checks no type: that is B18a's.
-
-derive() matches a form's phrase items, the phrase of the generic form (G8), in the form's order, and binds each hole
-to the items it took, by its slot's name. check() reports E220 (no form of the word derives the phrase), E221 (the word
-is no construct, with the nearest construct word) and E222 (a block's property the word does not have), each from the
-construct table.
+A form is a signature of the table read into a production: its word, then literals (words, `=`, `,`), holes (`<slot>`),
+`[ ]` for an option and `{ }` for a repetition. A `word:` slot takes one of the words its type lists; any other slot
+takes one phrase item. derive() binds each hole to the items it takes. check() reports E220 (no form derives the
+phrase), E221 (no construct has the word) and E222 (a property the word does not have). The matcher checks no type.
 """
 
 from __future__ import annotations
@@ -218,27 +210,12 @@ def derive(form, items, word_slots=None):
     return None
 
 
-def _distance(a, b):
-    previous = list(range(len(b) + 1))
-    for i, ca in enumerate(a, 1):
-        current = [i]
-        for j, cb in enumerate(b, 1):
-            current.append(min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + (ca != cb)))
-        previous = current
-    return previous[-1]
-
-
 def nearest_word(word, words):
     """The word of `words` at the least edit distance from `word`; ties go to the earlier in alphabetical order."""
     candidates = sorted(words)
     if not candidates:
         return None
-    return min(candidates, key=lambda other: (_distance(word, other), other))
-
-
-def _span(file, span):
-    last = span.end_col if span.end_line == span.start_line else span.start_col
-    return errors.Span(file, span.start_line, span.start_col, last)
+    return min(candidates, key=lambda other: (errors.edit_distance(word, other), other))
 
 
 def _forms(row):
@@ -292,7 +269,7 @@ def check(construct, table, file):
     if row is None:
         near = nearest_word(word, table.top)
         help_text = f"the nearest construct word is {near}" if near else "the table holds no construct"
-        return [errors.Error("E221", _span(file, construct.word.span), f"{word} is no construct of the language",
+        return [errors.Error("E221", errors.Span.of(file, construct.word.span), f"{word} is no construct of the language",
                              help_text)]
     if _match_forms(row, construct.phrase.items) is None:
         return [_no_form(word, row, construct.phrase.span, file)]
@@ -304,7 +281,7 @@ def check(construct, table, file):
 
 
 def _no_form(word, row, span, file):
-    return errors.Error("E220", _span(file, span), f"the phrase matches no form of {word}",
+    return errors.Error("E220", errors.Span.of(file, span), f"the phrase matches no form of {word}",
                         f"{word}'s forms: " + "; ".join(row.forms))
 
 
@@ -313,7 +290,7 @@ def _check_property(child, owner, table, file):
     prop = table.properties.get((owner.word, word))
     if prop is None:
         listed = ", ".join(owner.block) if owner.block else "none"
-        return [errors.Error("E222", _span(file, child.word.span), f"a {owner.word} has no property {word}",
+        return [errors.Error("E222", errors.Span.of(file, child.word.span), f"a {owner.word} has no property {word}",
                              f"{owner.word}'s properties: {listed}")]
     if _match_forms(prop, child.phrase.items) is None:
         return [_no_form(word, prop, child.phrase.span, file)]
