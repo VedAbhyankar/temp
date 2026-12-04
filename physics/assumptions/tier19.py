@@ -1,7 +1,7 @@
 """The assumptions of Tier 19's stars. Their ids run from A19.1. Each states where it is enforced and where it is
 checked, in Tier 0's form."""
 
-from physics.assumptions.tier0 import Assumption
+from physics.assumptions.tier0 import Assumption, NoBend
 
 _PKG = "physics.stars"
 _T = "tests/test_tier19_assumptions.py::test_"
@@ -88,6 +88,27 @@ ASSUMPTIONS = (
             "tests/test_tier19_main_sequence.py::test_a_mass_radius_exponent_outside_its_range_is_refused",
             "tests/test_tier19_main_sequence.py::test_the_solar_mass_exponent_is_a_labelled_estimate_between_the_two_opacities",
         ],
+    ),
+    Assumption(
+        "A19.7",
+        "A limit of the tree of theories holds below the radius of its expansion",
+        "Each edge of the tree of theories (physics/theories/tree.py) is a truncated theory: its small parameters (v/c, "
+        "|U|/(m c^2), hbar t/(m L^2), m/M, h/R, v/c_s, 1/sqrt(N), Kn) are read from a run's states as labelled "
+        "estimates, and the leading correction is reported beside each. The walk from a node to the root refuses, on "
+        "its line, a parameter whose largest value reaches the radius of its expansion, where the successive terms stop "
+        "decreasing (docs/guides/data.md, item 72): 1 for v/c, 1/2 for |U|/(m c^2) (A15a.1), 1 for the rest.",
+        ["physics.theories.tree.walk"],
+        [
+            "tests/test_theory_tree.py::test_a_newtonian_particle_past_the_speed_of_light_is_refused_by_a19_7",
+            "tests/test_theory_tree.py::test_the_ball_drop_walks_to_the_root_with_every_correction_small",
+        ],
+        kind="idealisation",
+        limit="Margin: the parameter over its radius. Past it the first omitted term is as large as the term it corrects "
+        "(Blanchet 2014, Living Rev. Relativity 17, 2, section 1.2).",
+        bend=NoBend("the radius is where the expansion stops converging, a fact of the series and not a value to set"),
+        lift="held",
+        shown_by=("none yet",),
+        book="none yet",
     ),
 )
 

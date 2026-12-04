@@ -16,6 +16,7 @@
     python tools/world.py find FILE        run the search of a find statement (W10), its cells in a record
     python tools/world.py render FILE --out DIR   render the program's film (the film statements, or the default film) (T12)
     python tools/world.py principles FILE  the principles report: symmetries and what they keep, invariance, the regime
+    python tools/world.py theory FILE      the theory of the tree a world fits, edge by edge (--precision METRES)
 
 Each command is the module tools/scene_tools/COMMAND.py. The writer of a preset as a program (`write`) is retired (K1).
 The exit status is 0 when the work is done, 1 when a program holds an error, and 2 when the command line is malformed
@@ -34,7 +35,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 
 COMMANDS = ("check", "fmt", "lower", "explain", "bends", "pin", "compile", "link", "build", "render", "run", "ask", "open", "find",
-            "principles")
+            "principles", "theory")
 
 
 def main(argv=None) -> int:
