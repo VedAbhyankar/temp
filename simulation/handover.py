@@ -78,6 +78,25 @@ def _reading(system, phase, start=None):
     return reading
 
 
+def readings(system, phase, start):
+    """Each particle's own reading at a phase, as _reading's with the start's places given, but of that particle
+    alone: its speed, its mass, the distance it has moved from its start and its planet's pull (A4: each particle of
+    an adaptive world is a subsystem of its own on axis one)."""
+    s = system.to_state(phase)
+    q, v, t = [_float(x) for x in s.q], [_float(x) for x in s.q_dot], _float(s.t)
+    places, speeds = _places_and_speeds(system, q, v, t)
+    p = system.p(False)
+    out = []
+    for k, (x, u) in enumerate(zip(places, speeds)):
+        reach = math.dist(x, start[k]) if k < len(start) else 0.0
+        reading = {"speed": u, "time": t, "mass": abs(_float(getattr(p, system.masses[k]))), "extent": reach or None,
+                   "potential": 0.0}
+        if hasattr(p, "gm"):
+            reading["potential"] = _float(p.gm) / (_float(p.radius) + (x[1] if len(x) > 1 else x[0]))
+        out.append(reading)
+    return out
+
+
 def _start_places(record):
     system, phase = record.system, record.history[0][1]
     s = system.to_state(phase)

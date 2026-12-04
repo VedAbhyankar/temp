@@ -49,11 +49,21 @@ def run(argv) -> int:
         print(outcome.text)
         return outcome.status
     lines = show.run_lines(name, outcome.result, outcome.form, outcome.answered, outcome.sources)
+    lines += forced_lines(outcome, path)
     print("\n".join(lines))
     if args.json:
         record = {"program": name, "stop": outcome.result.stop, "status": outcome.status, "lines": lines}
         Path(args.json).write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return outcome.status
+
+
+def forced_lines(outcome, path):
+    """A4, god mode: a forced theory's stretches outside its domain and the error accepted there (regime)."""
+    from simulation.language import principles, regime
+    if outcome.form is None or outcome.result is None or path.suffix == ".world":
+        return []
+    world = principles.world_of(path.read_text(encoding="utf-8"), path)
+    return regime.out_of_domain(outcome.form, world, outcome.result.scene)
 
 
 def artifact_refusal(path: Path, strict: bool):
