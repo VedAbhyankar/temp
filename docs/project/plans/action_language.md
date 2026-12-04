@@ -301,3 +301,9 @@ D3. Coulomb's friction is set-valued at rest (A19.10), stepped event-driven, not
     force held through the stop, so the balance keeps order four. FRICTION_HEATS_FLOOR (spring now 50 N/m, run to
     2 s) turns four times and sticks at x = 0.00406651 m at 1.0849 s, 7.5e-13 m from the closed form. The sheet's U
     is the mechanical loss to 6.4e-11 J. The balance closes: 6.1e-14 +- 1.8e-13 J, ratio 15.3 (order 4: 16).
+D4. Special-relativistic stepping holds any potential of the rows; the defect was in the implicit midpoint's stop
+    test. It compared each Newton correction to the largest |z| over q and p together, so a momentum of 1e6 kg m/s
+    beside a place of 1 m was held to the place's rounding and never converged. The test is now relative within
+    each block, q and p. SPRING_PAST_POINT_THREE_C (1 kg, 1e17 N/m, A = 1 m) hands up at v/c = 0.2, down near the
+    turn and up again, with its force kept. Its peak 0.766253 c matches gamma = 1 + E/(m c^2) from the handover's
+    (q, p) to 1e-6. Against the exact start it differs by 7e-5: the Newtonian stretch's model error, within the share.

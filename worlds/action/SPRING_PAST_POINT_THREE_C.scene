@@ -1,0 +1,18 @@
+scene "A spring past 0.3 c"
+  description "A 1 kg mass on a spring of 1e17 N/m, pulled 1 m and let go. Newton's law gives a peak speed of 1.05 c. The world starts Newtonian, hands up to special relativity at v/c = 0.2, keeps the spring's force, and hands down near each turn. Its peak speed is 0.766 c, where gamma = 1 + k A^2/(2 m c^2)."
+  no_evidence "an idealized spring with the scenario's own numbers"
+
+tier 10
+
+axes 2
+step 1e-11 s
+theory adaptive
+  precision 0.01
+
+particle Bob
+  mass 1 kg
+  place (1 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+potential spring 1 / 2 * 1e17 N/m * dot(Bob, Bob)
+
+stop at 2e-8 s
