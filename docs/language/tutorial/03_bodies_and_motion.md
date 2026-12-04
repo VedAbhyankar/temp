@@ -100,11 +100,9 @@ pulled_lands  2.0185 s  2.0180  2.0190  proven
 told_lands    2.021 s   2.020   2.022   proven
 ```
 
-The two bodies fall for nearly the same time. The told body's acceleration is 9.8 m/s² and the pulled body's is
-9.82022 m/s², so the told body lands about 0.002 s later: sqrt(2 × 20 m / 9.8 m/s²) = 2.0203 s against 2.0182 s.
+The two bodies fall for nearly the same time. The told body's acceleration is 9.8 m/s². The pulled body's is 9.82022 m/s². Thus the told body lands about 0.002 s later: sqrt(2 × 20 m / 9.8 m/s²) = 2.0203 s against 2.0182 s.
 The windows of the two are two steps apart. The planet's
-pull is the real pull. A stated acceleration is a number the author chose, and a program that wants the Earth's pull
-writes `surface_pull(earth)` in the `a` of a body or puts the body on `planet earth` with a mass.
+pull is the real pull. A stated acceleration is a number that the author chose. For the Earth's pull, write `surface_pull(earth)` in the `a` of a body, or put the body on `planet earth` with a mass.
 
 ## Two axes
 
@@ -201,14 +199,12 @@ vx      14.14213562373095 m/s  14.14213562373093  14.14213562373097  proven
 vy      -14.14 m/s             -14.17             -14.11             proven
 ```
 
-The horizontal velocity stays at 20 m/s × cos 45° = 14.1421 m/s. The vertical velocity at the landing is the launch's
-vertical velocity reversed, about −14.14 m/s; its range is wide because the landing moment has a window of three steps
-and the velocity changes by 9.82 m/s each second.
+The horizontal velocity stays at 20 m/s × cos 45° = 14.1421 m/s. The vertical velocity at the landing is the launch's vertical velocity reversed, about −14.14 m/s. Its range is wide: the landing moment has a window of three steps, and the velocity changes by 9.82 m/s each second.
 
 ## Vectors in lets
 
 A `let` may hold a vector. The operations are the ones the mathematics allows: a sum of vectors of one kind, a vector
-times a number, `norm`, `dot` and `cross`. A product of two vectors has no single meaning and is refused.
+times a number, `norm`, `dot` and `cross`. A product of two vectors has no single meaning, so the checker refuses it.
 
 <!-- include: 03_vector_lets.scene -->
 ```scene

@@ -163,7 +163,7 @@ landing  2.02 s  1.99  2.04  proven
 The ball starts anywhere from 19.5 m to 20.5 m, and the answer holds every fall time that start allows. The window
 of chapter 1, 2.018 s to 2.020 s, has grown to 1.992 s to 2.045 s.
 
-`(quoted)` marks a number as a quoted measurement: its range is half a unit in the last place written. 20 has its last place in the ones, so `20 m (quoted)` is 20 m ± 0.5 m.
+`(quoted)` marks a number as a quoted measurement. Its range is half a unit in the last place written. The last place of 20 is the ones, so `20 m (quoted)` is 20 m ± 0.5 m.
 
 <!-- include: 02_quoted_height.scene -->
 ```scene
@@ -230,11 +230,9 @@ watch    t      low  high  label
 landing  2.1 s  1.8  2.3   proven
 ```
 
-`mass 0.9 to 1.1 kg` is the range 1.0 kg ± 0.1 kg. The window is as narrow as with an exact mass, 2.018 s to 2.020 s,
-because a free fall does not depend on the mass: a field's pull is added as an acceleration, and the mass does not divide
-out of a weight. Where inertia itself is bent (A2.21) the force path is taken and the mass range widens the window.
+`mass 0.9 to 1.1 kg` is the range 1.0 kg ± 0.1 kg. The window is as narrow as with an exact mass, 2.018 s to 2.020 s. A free fall does not depend on the mass. The engine adds a field's pull as an acceleration, so no mass divides out of a weight. Where inertia itself is bent (A2.21) the force path is taken and the mass range widens the window.
 
-The ends are written lower first. A range with its ends the wrong way round is refused.
+Write the lower end first. The checker refuses a range with its ends the wrong way round.
 
 <!-- include: 02_error_ends_backwards.scene -->
 ```scene
@@ -383,7 +381,7 @@ range   40.73 m  40.72  40.74  proven
 The ranges agree to the last digit. The program is in Tier 1 because a launch needs two axes and a vector (chapter 6
 explains tiers).
 
-An angle with no unit is refused.
+The checker refuses an angle with no unit.
 
 <!-- include: 02_error_bare_angle.scene -->
 ```scene

@@ -34,8 +34,7 @@ caption at 3 s "It falls under the Earth's pull and lands 40.7 m away."
 still at 3 s
 ```
 
-`film` sets the frame rate and the size of the frame in pixels, both optional: a film that states none is rendered at 60
-frames a second and 1920 by 1080 pixels. A `shot` runs the scene's clock from its `from` to its `to`, both times of the
+`film` sets the frame rate and the size of the frame in pixels. Both are optional. A film that states neither has 60 frames a second and 1920 by 1080 pixels. A `shot` runs the scene's clock from its `from` to its `to`, both times of the
 scene with their units, in as many seconds of film as `seconds` gives. This shot runs the clock from 0 s to 2.9 s in 6
 seconds of film, so the film plays the flight at about half speed. A `caption` begins at a time of the film and stays
 until the next one. A `still` saves a picture at a time of the film.
@@ -73,16 +72,10 @@ python tools/world.py render tests/language/tutorial/08_film_of_a_launch.scene -
 ```
 
 The directory holds `film.mp4`, a `stills/` folder with a picture at each still, `run.log`, a copy of the program, and
-a `README.md`. The README records the commit, the command, the readings at the end of the run, the assumptions the
-scene may bend and the rule each follows, and what the pictures show. Every number in the film and in the README is the
-simulation's reading, rounded for display to the digits the view's span can show; the shading of a body and the colour of a path are pictures.
+a `README.md`. The README records the commit, the command and the readings at the end of the run. It also gives the assumptions that the scene can bend, with the rule of each, and what the pictures show. Each number in the film and in the README is a reading of the simulation. The view rounds it to the digits that its span can show. The shading of a body and the colour of a path are pictures only.
 
 A program with no `shot` is shown by one `plane` shot over the whole run, in 10 seconds of film. The statement
-`film fps 24` alone, or no film statement at all, is enough to render a run. The plane is drawn on white, framed to the
-whole of the motion; each frame is placed at its own time between the scene's recorded steps, so the motion is smooth
-whatever the scene's `step` is, and a film with no `fps` runs at 60 frames a second. The film opens with a title card
-(the scene's title and description) and closes with an end card (what stopped the run and each body's last place and
-speed); the shot fades in from the card and out to it, and the times of `caption` and `still` count the shots' own time and leave the cards out.
+`film fps 24` alone, or no film statement at all, is enough to render a run. The renderer draws the plane on white and frames the whole motion. It puts each frame at its own time between the recorded steps of the scene. Thus the motion is smooth for each `step`. A film with no `fps` runs at 60 frames a second. The film opens with a title card: the title and the description of the scene. It closes with an end card: what stopped the run, and the last place and speed of each body. The shot fades in from the card and out to it. The times of `caption` and `still` count only the time of the shots. The cards add no time.
 
 A film that is already a Python script of `tools/film.py` is written the same way: its preset is the program, its
 `SHOTS` are the statements. The launch of this chapter is `films/launch_45.py` and `worlds/films/LAUNCH_45.scene`, and
@@ -160,13 +153,11 @@ tests/language/tutorial/08_error_caption_outside.scene:18:12-14: error E431: the
 tests/language/tutorial/08_error_caption_outside.scene: 1 errors.
 ```
 
-The other refusals are a layout that is no layout of the list (E413), a time that is no time (E401), a frame rate or a
-number of seconds that is not above zero (E430) and a second `film` line (E611).
+The compiler also refuses these: a layout that is not in the list (E413); a time that is not a time (E401); a frame rate or a number of seconds that is not more than zero (E430); a second `film` line (E611).
 
 ## Exercises
 
-1. Write the launch of this chapter as two shots, the rise to 1.44 s and the fall after it, each 4 seconds of film,
-   with a caption for each and a still at the start of the second.
+1. Write the launch of this chapter as two shots: the rise to 1.44 s and the fall after it, each 4 seconds of film. Give each shot a caption, and put a still at the start of the second.
 2. Render the launch with no shot at all, at 24 frames a second, and a still at 5 s of the film.
 
 ### Answers

@@ -138,8 +138,7 @@ answer                            value     low  high   label
 the run against a guess of 2.5 s  disagree  gap  0.381  proven
 ```
 
-The gap is the distance between the nearest ends of the two ranges: 2.4 s is the lower end of the guess and 2.020 s the
-upper end of the run, 0.38 s apart.
+The gap is the distance between the nearest ends of the two ranges. 2.4 s is the lower end of the guess. 2.020 s is the upper end of the run. They are 0.38 s apart.
 
 The two sides of a `compare` have one type.
 
@@ -314,8 +313,7 @@ verdict    prediction    record               σ  sep/σ  model  combined  evide
 undecided  4.91008211 m  4.903671086086448 m  -  -      -      -         Newton's pull at the surface
 ```
 
-The prediction, 4.905 m with a range of 4.900 m to 4.910 m, holds the record, and the compiler reports the difference
-between them as a range: −0.0034 m to 0.0064 m. The verdict is "undecided", since a figure with no σ gives no
+The prediction, 4.905 m with a range of 4.900 m to 4.910 m, holds the record. The compiler reports the difference between them as a range: −0.0034 m to 0.0064 m. The verdict is "undecided", since a figure with no σ gives no
 standard uncertainty to measure a separation in (A0.40).
 
 ## The errors

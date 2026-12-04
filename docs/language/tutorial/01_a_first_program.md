@@ -36,10 +36,8 @@ The file has the lines of every program, in the order the language asks for them
   Tier 0 up; chapter 6 returns to it.
 - `axes 2` makes space a plane: every place and every velocity has two components, x then y.
 - `step 0.001 s` is the length of one step of the clock. The run advances the world one step at a time.
-- `planet earth` puts the scene on the Earth: every body with a mass feels the Earth's pull, G M / r² toward its
-  centre, with y the height above the ground.
-- `body Ball` declares a body named Ball. The indented lines under it are its properties: a place `x` of 0.0 m across
-  and 20.0 m up, a velocity `v` of zero, and a mass of 1.0 kg, which registers the ball to the planet's pull. The fall
+- `planet earth` puts the scene on the Earth. Each body with a mass feels the Earth's pull, G M / r² toward its centre. y is the height above the ground.
+- `body Ball` declares a body named Ball. The indented lines under it are its properties: a place `x` of 0.0 m across and 20.0 m up, a velocity `v` of zero, and a mass of 1.0 kg. The mass puts the ball under the planet's pull. The fall
   does not depend on the mass; chapter 3 drops a body without one. A number carries its unit, and a vector carries one unit
   after the closing bracket for both components.
 - `watch landing: Ball.y reaches 0.0 m` is a question the run asks as it goes: when does the height of Ball, its y
@@ -154,9 +152,7 @@ landing  2.0183 s  2.0182  2.0184  proven
 ```
 
 A step five times shorter gives a narrower window, and the run takes five times the steps. Each range holds the
-fall time of a body that starts at rest 20 m up and falls under the pull of the Earth. Calculation by hand: the pull at
-the surface that `planet earth` uses is 9.82022 m/s² (the next section asks the program for it), and
-t = sqrt(2h/g) = sqrt(2 × 20 m / 9.82022 m/s²) = 2.0182 s. This value is in each range above.
+fall time of a body that starts at rest 20 m up and falls under the pull of the Earth. Calculation by hand: the pull at the surface that `planet earth` uses is 9.82022 m/s². The next section asks the program for it. Then t = sqrt(2h/g) = sqrt(2 × 20 m / 9.82022 m/s²) = 2.0182 s. This value is in each range above.
 
 The pull is the planet's real pull, and a program never writes 9.8. A scene that needs a stated acceleration writes it
 as a property of a body, and chapter 3 shows the two side by side.
@@ -209,8 +205,7 @@ pull       9.82022335 m/s^2  9.82022329  9.82022341  proven
 ```
 
 The speed is negative because y points up. Its range is wider than the moment's, since the ball's speed changes by
-about 9.8 m/s each second and the moment is known to a step. The pull is 9.82022 m/s², with a radius of 6 × 10⁻⁸ m/s²,
-and the speed at landing, g t = 9.82022 × 2.0182 = 19.82 m/s, lies in its range.
+about 9.8 m/s each second and the moment is known to a step. The pull is 9.82022 m/s², with a radius of 6 × 10⁻⁸ m/s². The speed at landing, g t = 9.82022 × 2.0182 = 19.82 m/s, is in its range.
 
 ## Formatting
 
@@ -348,5 +343,4 @@ watch    t         low     high    label
 landing  4.9625 s  4.9620  4.9630  proven
 ```
 
-The Moon's pull at its surface is about a sixth of the Earth's, so the fall takes about the square root of six times
-as long: 4.963 s / 2.019 s = 2.46, and the square root of 6 is 2.45.
+The Moon's pull at its surface is about a sixth of the Earth's. Thus the fall takes about the square root of six times as long: 4.963 s / 2.019 s = 2.46, and the square root of 6 is 2.45.
