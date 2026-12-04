@@ -197,6 +197,28 @@ nodes the engine implements are stepped; the root is stated, not stepped.
    units, steps, conventions: no claim about nature); fitted laws (A0.45, A0.50, A7.6, A7.23, A8.1, A8.3, A8.24,
    A9.27) are marked not derived from the root. m/M is read only where the source is a planet of the registry.
 
+## 7. Milestone A4: mixed worlds and the map of validity (owner, 2026-12-04)
+
+A node's **domain of validity** is the region of state space where every edge above it has its leading correction
+below the run's precision: D(node) = { state : ε_e(state) < precision for each edge e from the node up }. The domains
+and their boundaries (the edges of validity) make a map over state space; a world's run traces a path through it.
+
+- **Subsystems at their own nodes.** A mixed world declares subsystems (bodies, a gas, a floor, a field); the compiler
+  places each at the lowest node whose domain holds its states, on both axes (fundamental limits; coarse-graining).
+- **Crossing an edge mid-run.** The runtime watches each subsystem's small parameters; when one nears its edge the
+  subsystem hands over to the node above, by a stated state map (Newtonian momentum to relativistic momentum; a
+  continuum cell to particles by sampling, lossy and labelled), with hysteresis so it does not flap; it may hand back
+  down when the parameter falls. Precedent: adaptive resolution in molecular dynamics (AdResS, Praprotnik, Delle Site
+  and Kremer 2005), hybrid DSMC–Navier–Stokes solvers, the heterogeneous multiscale method (E and Engquist 2003).
+- **Couplings.** A coupling between subsystems at different nodes takes the theory of their lowest common ancestor
+  in the tree and conserves energy and momentum across the interface; where no ancestor gives the coupling
+  derivably (classical with quantum: QM/MM, Warshel and Levitt 1976, couples them by an approximation), it is
+  labelled an approximation with its own model error.
+- **Out of domain.** A program may force a node (god mode); the compiler reports the intervals of the run that lie
+  outside that node's domain and the error accepted there.
+- **Output.** A validity map per run: for each subsystem, its node over time, each edge crossed and its margin, as a
+  terse table from `world.py theory --map` and a band under the sandbox's time bar.
+
 ## Decisions (milestone A, part C, 2026-12-04, item 94)
 
 C1. The doubled Richardson estimate of an action watch's event (decision 15) is replaced. The undoubled window was
