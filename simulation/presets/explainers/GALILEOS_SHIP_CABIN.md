@@ -4,21 +4,44 @@ Salviati, in Galileo's *Dialogo* of 1632 (Second Day, pp. 180 to 182), says that
 
 ### The calculator's answer
 
-A jumper's place on the deck is his place on the shore less the ship's: x_deck = x_shore − u t. A jump forward and a jump aft at the same speed relative to the deck cover equal distances on the deck, whatever u: the ship's u t is subtracted from both.
+A jumper's place on the deck is his place on the shore less the ship's:
+
+$$ x_{deck} = x_{shore} − ut $$
+
+A jump forward and a jump aft at the same speed $w$ relative to the deck cover equal distances on the deck, whatever $u$:
+
+$$
+x_{deck, forward} = (u + w)t − ut = wt
+x_{deck, aft} = (u − w)t − ut = −wt
+$$
+
+the ship's $ut$ subtracted from both.
 
 ### In the scene
 
-Three bodies on one line start together at 0 m: the Mark on the deck at 5 m/s, the ship's speed; "Jumper, forward" at 7 m/s and "Jumper, aft" at 3 m/s, jumps of 2 m/s relative to the deck. The run stops at 0.8 s, a jump's hang time. The step is 1 ms.
+Three bodies on one line start together at $x = 0$: the Mark on the deck at 5 m/s, the ship's speed; "Jumper, forward" at 7 m/s and "Jumper, aft" at 3 m/s, jumps of 2 m/s relative to the deck. The run stops at 0.8 s, a jump's hang time. The step is 1 ms.
 
 ### Look
 
+::: figure run
+mark: 0.4 | t = 0.4 s: 2.8, 2.0 and 1.2 m
+caption: The three bodies' positions against time seen from the shore, read from the run: the mark's line between the two jumpers', which fan out from it symmetrically, $±1.6 m$ at 0.8 s.
+:::
+
 At t = 0.4 s, the forward jumper is at 2.8 m, the aft one at 1.2 m and the mark at 2.0 m: ±0.8 m from the mark.
 
-At t = 0.8 s, the forward jumper is at 5.6 m, the aft one at 2.4 m and the mark at 4.0 m. On the deck the jumps are +1.6 m and −1.6 m, equal; from the shore they are 5.6 m and 2.4 m, unequal.
+At t = 0.8 s, the forward jumper is at 5.6 m, the aft one at 2.4 m and the mark at 4.0 m. On the deck and from the shore:
+
+$$
+deck: 5.6 − 4.0 = +1.6 m,  2.4 − 4.0 = −1.6 m
+shore: 5.6 m,  2.4 m
+$$
+
+equal on the deck, unequal from the shore.
 
 ### What it shows
 
-The ship's uniform motion is invisible in the cabin because it shifts every body in the cabin by the same u t: relative to the deck, the two jumps are mirror images (A1.13 subtracts the velocities). Only the shore sees the ship's share.
+The ship's uniform motion is invisible in the cabin because it shifts every body in the cabin by the same $ut$: relative to the deck, the two jumps are mirror images (A1.13 subtracts the velocities). Only the shore sees the ship's share.
 
 ### Try
 
