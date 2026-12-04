@@ -59,18 +59,24 @@ def states_of(world, scene, names, most=400):
                  for k in range(min(most, len(history)))] if len(history) > 1 else history
         p = system.p(False)
         mass = sum(_float(getattr(p, name)) for name in system.masses) or None
-        rows, points = [], []
+        rows, points, heights = [], [], []
         for t, phase, _h in picks:
             s = system.to_state(phase)
             q, v, tf = [_float(x) for x in s.q], [_float(x) for x in s.q_dot], _float(s.t)
             places, speeds = _places_and_speeds(system, q, v, tf)
             points.extend(places)
+            heights.append(min((x[1] if len(x) > 1 else x[0]) for x in places) if places else 0.0)
             u = _float(system.potential_energy(q, tf))
             rows.append({"time": tf, "speed": max(speeds, default=0.0), "potential": abs(u) / mass if mass else None,
                          "mass": mass})
         extent = _extent(points)
-        for row in rows:
+        planet = next((t.data["planet"].text for t in getattr(world, "terms", ()) if t.kind == "planet field"), None)
+        gm, radius = (_float(PLANETS[planet][0]), _float(PLANETS[planet][1])) if planet in PLANETS else (None, None)
+        for row, height in zip(rows, heights):
             row["extent"] = extent
+            if gm is not None:  # the planet's own pull: its |U|/m from the centre, not from the surface's zero
+                row.update(potential=gm / (radius + height), source_mass=gm / _float(G), height=height,
+                           radius=radius)
         return rows
     planet = scene.planet if scene is not None and not callable(scene.planet) else None
     gm, radius = (PLANETS[planet] if planet in PLANETS else (None, None))
@@ -224,3 +230,146 @@ def for_program(path, precision=None):
     else:
         basis = "given"
     return infer(world, states, precision, basis), checked
+
+
+def table(rows):
+    """Rows of cells as aligned columns, two spaces apart."""
+    rows = [[str(c) for c in r] for r in rows]
+    widths = [max(len(r[i]) for r in rows if i < len(r)) for i in range(max(len(r) for r in rows))]
+    return "\n".join("  ".join(c.ljust(widths[i]) for i, c in enumerate(r)).rstrip() for r in rows)
+
+
+def validity_map(scene, world):
+    """The validity map of a run (milestone A4): each stretch of the world's run in one theory, with its margin at
+    the stretch's end, and each handover's crossing, edge, parameter, correction, share, margins and state map."""
+    record = scene.lagrangian_component().records.get("world") if scene is not None else None
+    if record is None:
+        return "map: no action world"
+    if not record.validity:  # one theory throughout: each subsystem's fixed place and the couplings
+        from simulation.language import principles
+        return "\n".join(principles.subsystem_lines(world, scene)) if (world.subsystems or record.ledger) else \
+            f"map: one theory throughout, {world.theory}; no handover (a world of `theory adaptive` hands over)"
+    who = ",".join(p.name for p in world.particles) or "world"
+    rows, start = [["subsystem", "theory", "from s", "to s", "margin at end"]], 0.0
+    for k, (t, theory, margin) in enumerate(record.validity):
+        last = k == len(record.validity) - 1
+        if last or record.validity[k + 1][1] != theory:
+            rows.append([who, theory, f"{start:.6g}", f"{t:.6g}",
+                         "no term read" if margin == math.inf else f"{margin:.4g}"])
+            start = t
+    lines = [table(rows)]
+    for h in record.handovers:
+        m0, m1 = h["margins"]
+        lines.append(table([
+            ["crossing", f"t {h['t']:.6g} s", f"step {h['step'][0]:.6g}..{h['step'][1]:.6g} s", "estimate"],
+            ["edge", f"{h['from']} -> {h['to']}", f"{h['symbol'] or '-'} {h['beta']:.4g}" if h["symbol"] else "-", ""],
+            ["correction", f"{h['correction']:.4g}" if h["correction"] is not None else "-", f"share {h['share']:g}",
+             f"margin {m0:.4g} -> {m1:.4g}"],
+            ["map", h["map"], f"p x {1.0 / math.sqrt(1.0 - h['beta'] ** 2):.6g}" if h["to"] == tree.SPECIAL
+             else "", ""]]))
+    return "\n".join(lines)
+
+
+def map_for_program(path):
+    """(text, checked): check and run a program, and its validity map."""
+    from simulation.language import action, pipeline, principles, run as language_run
+    path = Path(path)
+    text = path.read_text(encoding="utf-8")
+    checked = pipeline.check(text, file=str(path))
+    if checked.errors or checked.form is None:
+        return None, checked
+    form, world = action.through(checked.form)
+    if isinstance(world, str):
+        world = principles.world_of(text, path)
+    result = language_run.run(form)
+    return validity_map(result.scene, world), checked
+
+
+def _with_theory(form, theory):
+    """The form with its action world's theory replaced (a world of the action's rows), or None where it has none."""
+    import json
+    from dataclasses import replace
+    from simulation.language import form as F
+    calls = list(form.calls)
+    for k, call in enumerate(calls):
+        if call.method != "add_action_system":
+            continue
+        build = call.args["system"].value
+        world = json.loads(build.args["text"].text)
+        world["theory"] = theory
+        text = F.Text(json.dumps(world))
+        system = F.Argument(F.Build(build.builder, dict(build.args, text=text)))
+        calls[k] = replace(call, args=dict(call.args, system=system))
+        return replace(form, calls=tuple(calls))
+    return None
+
+
+def _track(scene):
+    """[(t, [place per particle])] of the action world's run, floats."""
+    record = scene.lagrangian_component().records["world"]
+    system, out = record.system, []
+    for t, phase, _h in record.history:
+        s = system.to_state(phase)
+        q = [_float(x) for x in s.q]
+        out.append((t, [[_float(c) for c in (x.components if hasattr(x, "components") else (x,))]
+                        for x in system.places_of(q, _float(s.t), system.p(False))]))
+    return out
+
+
+def _apart(a, b):
+    """The largest distance between the same particle's places in two runs, over their common samples (m)."""
+    worst = 0.0
+    for (_t, xs), (_u, ys) in zip(a, b):
+        for x, y in zip(xs, ys):
+            worst = max(worst, math.sqrt(sum((p - q) ** 2 for p, q in zip(x, y))))
+    return worst
+
+
+def verify_for_program(path, precision=None):
+    """(text, checked): run the program in every candidate theory the engine steps it in (an action world: Newtonian
+    and special-relativistic; a Scene body: Newtonian alone), measure each neighbour pair's largest distance apart, and
+    pick the lowest theory whose measured difference from the next is within the precision; the estimated model error
+    (infer's, the leading corrections times the extent) beside the measured one."""
+    from simulation.language import action, pipeline, principles, run as language_run
+    path = Path(path)
+    text = path.read_text(encoding="utf-8")
+    checked = pipeline.check(text, file=str(path))
+    if checked.errors or checked.form is None:
+        return None, checked
+    form, world = action.through(checked.form)
+    if isinstance(world, str):
+        world = principles.world_of(text, path)
+    base = language_run.run(form)
+    states = states_of(world, base.scene, base.names)
+    if precision is None:
+        precision, basis = precision_of(base.scene, base.names, states)
+    else:
+        basis = "given"
+    extent = max((s.get("extent") or 0.0 for s in states), default=0.0)
+    candidates = [tree.NEWTONIAN, tree.SPECIAL]
+    runs = {}
+    for theory in candidates:
+        varied = _with_theory(form, theory)
+        if varied is not None:
+            runs[theory] = _track(language_run.run(varied).scene)
+    rows = [["theory", "stepped", "measured m", "estimated m", "vs"]]
+    chosen = None
+    for k, theory in enumerate(candidates):
+        upper = candidates[k + 1] if k + 1 < len(candidates) else None
+        steps = tree.judge(theory, states)
+        estimate = max((_error(s, extent) or 0.0 for s in steps if s.parent and s.term.parameter.key == "v/c"),
+                       default=0.0)
+        measured = (_apart(runs[theory], runs[upper]) if theory in runs and upper in runs else None)
+        rows.append([tree.SHORT[theory], "yes" if theory in runs or (theory == tree.NEWTONIAN) else "no",
+                     "-" if measured is None else f"{measured:.3g}", f"{estimate:.3g}" if upper else "-",
+                     tree.SHORT[upper] if upper else "-"])
+        if chosen is None and (theory in runs or theory == tree.NEWTONIAN):
+            if measured is not None and measured <= precision:
+                chosen = theory
+            elif measured is None and (upper not in runs):
+                chosen = theory  # no stepped neighbour above: the lowest stepped theory, by its estimate alone
+    lines = [table(rows), "observable  each particle's place over the run (momenta and energies differ apart from it)",
+             f"precision  {precision:.3g} m  {basis}",
+             f"chosen     {tree.SHORT[chosen] if chosen else 'none stepped'}"
+             + ("  (by measurement)" if chosen in runs and len(runs) > 1 else "  (by estimate: no stepped neighbour)")]
+    return "\n".join(lines), checked

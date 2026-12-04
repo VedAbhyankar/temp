@@ -108,6 +108,7 @@ class ActionWorld:
     form: object = None  # the form the world was read from (Tiers 0 and 1), or None
     coordinates: tuple = ()  # the generalized coordinates the program names: (name, start, rate) each
     constants: tuple = ()  # the constants of the expression trees, form values, {"c": k} the k-th
+    precision: object = None  # an adaptive world's precision share (A4), a float
     subsystems: tuple = ()  # Parts of kind "subsystem": a body coarse-grained to a lumped one, with its C and T
 
     def particle(self, name):
@@ -398,7 +399,7 @@ def encode(world: ActionWorld) -> str:
         "anchors": [{"name": a.name, "place": value(a.place)} for a in world.anchors],
         "terms": [part(p) for p in world.terms], "constraints": [part(p) for p in world.constraints],
         "nonvariational": [part(p) for p in world.nonvariational],
-        "subsystems": [part(p) for p in world.subsystems],
+        "subsystems": [part(p) for p in world.subsystems], "precision": world.precision,
     })
 
 
@@ -422,7 +423,7 @@ def decode(text: str) -> ActionWorld:
         tuple(part(p) for p in obj["nonvariational"]), (), tuple(obj["bends"]), None,
         tuple((c["name"], value(c["start"]), value(c["rate"])) for c in obj.get("coordinates", [])),
         tuple(value(c) for c in obj.get("constants", [])),
-        tuple(part(p) for p in obj.get("subsystems", [])))
+        obj.get("precision"), tuple(part(p) for p in obj.get("subsystems", [])))
 
 
 # ---- the action's own rows -------------------------------------------------------------------------------------------
@@ -455,6 +456,7 @@ class _Rows:
         self.terms, self.constraints, self.nonvariational, self.bends = [], [], [], []
         self.subsystems = {}
         self.theory, self.planet, self.first = "newtonian", None, None
+        self.precision = None
 
     # -- helpers
     def error(self, code, span, message, help_text=None):
@@ -525,6 +527,11 @@ class _Rows:
 
     def _theory(self, node, stated):
         self.theory = self.name(stated.get("theory")) or "newtonian"
+        share = self.value(stated.get("precision", ()))
+        self.precision = None if share is None else float(share.value)
+        if self.theory == "adaptive" and self.precision is None:
+            self.error("E447", node.phrase.span, "an adaptive world needs its precision, the share of its quantities "
+                       "the run resolves", "write `theory adaptive` with a block `precision 1e-3`")
 
     def _anchor(self, node, stated):
         pass  # read with the particles, in world()
@@ -820,7 +827,7 @@ class _Rows:
             subsystems.append(Part("subsystem", n, (), data))
         return ActionWorld(self.theory, self.axes, tuple(particles), anchors, tuple(terms), tuple(self.constraints),
                            tuple(self.nonvariational), (), tuple(self.bends), None, coordinates,
-                           tuple(self.constants), tuple(subsystems))
+                           tuple(self.constants), self.precision, tuple(subsystems))
 
 
 def _quantity_value(q):

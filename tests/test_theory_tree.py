@@ -57,3 +57,12 @@ def test_every_assumption_of_tiers_0_1_2_and_10_has_a_place_on_the_tree():
         if kind == mapping.LIMIT:
             child, parent = target
             assert tree.NODES[child].parent == parent
+
+
+def test_verify_measures_the_fast_particle_newtonian_and_the_ball_drop_by_estimate():
+    from simulation.language import regime
+    text, _ = regime.verify_for_program("tests/language/fixtures/FAST_PARTICLE.scene")
+    assert "chosen     Newtonian  (by measurement)" in text
+    assert any(line.split()[:4] == ["Newtonian", "yes", "0", "9.37"] for line in text.splitlines())
+    text, _ = regime.verify_for_program("worlds/tier0/BALL_DROP.scene")
+    assert "(by estimate: no stepped neighbour)" in text

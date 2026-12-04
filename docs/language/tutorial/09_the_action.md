@@ -46,7 +46,7 @@ The planet's pull becomes a term of U on the bob.
 <!-- run: check 09_rod_pendulum.scene -->
 ```console
 $ python tools/world.py check tests/language/tutorial/09_rod_pendulum.scene
-tests/language/tutorial/09_rod_pendulum.scene: language 1, 0 errors.
+tests/language/tutorial/09_rod_pendulum.scene: 0 errors.
   tier 10, stated; the constructs need tier 10.
   axes 2; 5 calls: phase 2, 3; phase 3, 1; phase 6, 1.
   watches: none.
@@ -54,7 +54,7 @@ tests/language/tutorial/09_rod_pendulum.scene: language 1, 0 errors.
     kind none, the Scene's default (A4.4)
     turning off, the Scene's default (A6.13)
     switch off, the Scene's default (A5.1)
-    integrator explicit_euler, the Scene's default (A5.7)
+    integrator stormer_verlet, the world's own: H = T(p) + U(q) with M constant (A10.9)
     metric euclidean, the Scene's default (A1.3)
     solver tier_7, the Scene's default (A7.5)
 ```
@@ -67,22 +67,36 @@ $ python tools/world.py principles tests/language/tutorial/09_rod_pendulum.scene
 The theory
   newtonian: Galilean relativity, absolute time (A0.1), action at a distance (A5.1); the motion is the path that makes the action stationary (A10.1).
 Symmetries and what they keep (Noether)
-  the world: a shift in time: promised; keeps E = T + U, the energy; -7.85617939 at the start, -7.856179505 at the end (drift 1.5e-08 of it)
-  the world: a shift of the angle Bob.theta: broken; the momentum conjugate to Bob.theta is not kept
+  the world: a shift in time leaves L unchanged by its form (promised, A10.6), so it keeps E = T + U, the energy: -7.85617939 at the start, -7.856179505 at the end (drift 1.5e-08 of it)
+  the world: a shift of the angle Bob.theta changes L, so the momentum conjugate to Bob.theta is not kept
 The framework's invariance
   the world: the planet, a field held fixed, breaks translations and boosts: an idealization whose small parameter is m/M
 Well-posedness
   every mass is positive: the kinetic term is positive definite
+Constraints
+  a holonomic constraint: rod: |Bob - Pivot| = l, eliminated by the angle Bob.theta; ideal, it does no work in a virtual displacement (d'Alembert)
 The non-variational parts
-  a holonomic constraint: rod: |Bob - Pivot| = l, eliminated by the angle Bob.theta; ideal, it does no work (d'Alembert)
+  none: the world is variational whole
 The regime
-  v/c at most 6.61e-09 over the states read: Newtonian kinematics, its model error of order (v/c)^2 = 4.4e-17
-  earth: G M / (R c^2) = 6.96e-10, a weak field (general relativity's correction of that order); m/M = 1.67e-25, the planet held still
-  the steps: Stormer-Verlet or the implicit midpoint rule, variational (Marsden and West 2001); Richardson's estimate in the Systems panel
+  theory     Newtonian
+  precision  2.95e-06 m, the step's reach, the largest |a| dt^2/2 over the run (dt = 0.001 s)
+  Newtonian: m/M ≤ 1.7e-25, so the correction is 1.7e-25 (2e-25 m over 1.22 m), below the 2.9e-06 m precision [an idealization within the node]
+  Newtonian: h/R ≤ 1.6e-07, so the correction is 3.1e-07 (3.8e-07 m over 1.22 m), below the 2.9e-06 m precision [an idealization within the node]
+  Newtonian: v/c ≤ 6.6e-09, so the correction is 1.1e-17 (1.3e-17 m over 1.22 m), below the 2.9e-06 m precision [Newtonian to post-Newtonian]
+  Newtonian: |U|/(m c^2) ≤ 7e-10, so the correction is of order 7e-10 (8.5e-10 m over 1.22 m), below the 2.9e-06 m precision [Newtonian to post-Newtonian]
+  Newtonian: |U|/(m c^2) ≤ 7e-10, so the correction is of order 4.8e-19 (5.9e-19 m over 1.22 m), below the 2.9e-06 m precision [post-Newtonian to classical fields]
+  Newtonian: v/c ≤ 6.6e-09, so the correction is of order 1.9e-33 (2.3e-33 m over 1.22 m), below the 2.9e-06 m precision [post-Newtonian to classical fields]
+  Newtonian: hbar t/(m L^2) ≤ 1.4e-34, so the correction is 7.1e-35 (8.7e-35 m over 1.22 m), below the 2.9e-06 m precision [classical fields to the Core Theory]
+  the steps: Stormer-Verlet, variational (Marsden and West 2001): H = T(p) + U(q), M constant; Richardson's estimate in the Systems panel
 The assumptions
-  principles: A10.1 A system is its coordinates and L = T - U; A10.6 A symmetry is promised by L's form; A10.15 Interactions in a Lagrangian act at once; A0.1 One clock for everything (spec A4); A1.1 Space is a vector space (spec A1)
-  limits: A5.1 Gravitation acts instantly at a distance (spec A5); A0.15 Acceleration is constant through a step
-  idealizations: A0.13 A point on a line; A0.3 The system is closed (spec A7); A2.1 Mass is conserved (spec A9)
+  principles: A10.1 A system is its coordinates and L = T - U; A0.1 One clock for everything (spec A4); A0.4 Motion is deterministic (spec A8); A1.1 Space is a vector space (spec A1); A2.2 Mass is inertia, a surely positive number of kilograms; A10.6 A symmetry is promised by L's form; A10.4 L is quadratic in the velocities; constraints are holonomic; A5.3 Gravitation is G m1 m2 over r squared; A5.4 A force is the negative gradient of its potential
+  limits: A5.1 Gravitation acts instantly at a distance (spec A5); A10.15 Interactions in a Lagrangian act at once
+  idealizations: A2.1 Mass is conserved (spec A9); A0.3 The system is closed (spec A7)
+  the steps: stormer-verlet (A10.9 Stormer-Verlet only for a separable H; A10.7 A symplectic step is checked)
+  idealization: Bob, a point in a plane: no size, shape or spin
+  idealization: the planet held still and its pull felt at once (A5.1), its small parameters in the regime above
+  idealization: Pivot held fixed, of infinite mass
+  closed in energy, not in momentum: Pivot and the planet, held still, is a static field that does no work over the run, and takes the momentum the bodies lose
   idealization: a rod is rigid, so a push travels along it at once (an infinite speed of sound)
 ```
 
@@ -114,8 +128,8 @@ stop at 1 s
 <!-- run: check 09_rod_too_long.scene -->
 ```console
 $ python tools/world.py check tests/language/tutorial/09_rod_too_long.scene
-tests/language/tutorial/09_rod_too_long.scene:13:12-43: error E444: Bob does not start on the constraint: |r| = 1 ± 4.5e-16 m against 1.2 ± 2.7e-16 m, r . v = 0 m^2/s
-  help: start the particle at the rod's length from its anchor, moving across the rod
+tests/language/tutorial/09_rod_too_long.scene:13:12-43: error E444: Bob does not start on the constraint: |r| = 1 ± 4.5e-16 m against 1.2 ± 2.7e-16 m, r . v = 0 m^2/s.
+  help: start the particle at the rod's length from its anchor, moving across the rod.
 tests/language/tutorial/09_rod_too_long.scene: 1 errors.
 ```
 
@@ -152,23 +166,37 @@ $ python tools/world.py principles tests/language/tutorial/09_turning_hoop.scene
 The theory
   newtonian: Galilean relativity, absolute time (A0.1), action at a distance (A5.1); the motion is the path that makes the action stationary (A10.1).
 Symmetries and what they keep (Noether)
-  the world: a shift in time: evidence; keeps h, the Jacobi integral (not E: the constraint moves); -0.1091654544 at the start, -0.1091653602 at the end (drift 8.6e-07 of it)
-  the world: a shift of the angle theta: broken; the momentum conjugate to theta is not kept
-  the world: E = T + U is not kept, -0.06319568499 J at the start and 0.08376180639 J at the end: the constraint moves, and what holds it to its motion does work on the body
+  the world: a shift in time leaves L unchanged at every state judged (evidence, A10.13), so it keeps h, the Jacobi integral (not E: the constraint moves): -0.1091654544 at the start, -0.1091653602 at the end (drift 8.6e-07 of it)
+  the world: a shift of the angle theta changes L, so the momentum conjugate to theta is not kept
+  the world: E = T + U is not kept, -0.06319568499 J at the start and 0.08376180639 J at the end: the constraint moves, and the motor that moves Bead's constraint (its place_by holds t) does work on the body
 The framework's invariance
   the world: the planet, a field held fixed, breaks translations and boosts: an idealization whose small parameter is m/M
 Well-posedness
   every mass is positive: the kinetic term is positive definite
+Constraints
+  Bead's place_by: a holonomic constraint written by its coordinates; it moves with t (rheonomic), so its motor does work and h, not E, is kept
 The non-variational parts
   none: the world is variational whole
 The regime
-  v/c at most 6.77e-09 over the states read: Newtonian kinematics, its model error of order (v/c)^2 = 4.6e-17
-  earth: G M / (R c^2) = 6.96e-10, a weak field (general relativity's correction of that order); m/M = 8.37e-27, the planet held still
-  the steps: Stormer-Verlet or the implicit midpoint rule, variational (Marsden and West 2001); Richardson's estimate in the Systems panel
+  theory     Newtonian
+  precision  1.92e-05 m, the step's reach, the largest |a| dt^2/2 over the run (dt = 0.001 s)
+  Newtonian: m/M ≤ 8.4e-27, so the correction is 8.4e-27 (4.7e-27 m over 0.565 m), below the 1.9e-05 m precision [an idealization within the node]
+  Newtonian: h/R ≤ 2.8e-08, so the correction is 5.5e-08 (3.1e-08 m over 0.565 m), below the 1.9e-05 m precision [an idealization within the node]
+  Newtonian: v/c ≤ 6.8e-09, so the correction is 1.1e-17 (6.5e-18 m over 0.565 m), below the 1.9e-05 m precision [Newtonian to post-Newtonian]
+  Newtonian: |U|/(m c^2) ≤ 7e-10, so the correction is of order 7e-10 (3.9e-10 m over 0.565 m), below the 1.9e-05 m precision [Newtonian to post-Newtonian]
+  Newtonian: |U|/(m c^2) ≤ 7e-10, so the correction is of order 4.8e-19 (2.7e-19 m over 0.565 m), below the 1.9e-05 m precision [post-Newtonian to classical fields]
+  Newtonian: v/c ≤ 6.8e-09, so the correction is of order 2.1e-33 (1.2e-33 m over 0.565 m), below the 1.9e-05 m precision [post-Newtonian to classical fields]
+  Newtonian: hbar t/(m L^2) ≤ 1.3e-32, so the correction is 6.6e-33 (3.7e-33 m over 0.565 m), below the 1.9e-05 m precision [classical fields to the Core Theory]
+  the steps: the implicit midpoint rule, variational (Marsden and West 2001): M depends on q; Richardson's estimate in the Systems panel
 The assumptions
-  principles: A10.1 A system is its coordinates and L = T - U; A10.6 A symmetry is promised by L's form; A10.15 Interactions in a Lagrangian act at once; A0.1 One clock for everything (spec A4); A1.1 Space is a vector space (spec A1)
-  limits: A5.1 Gravitation acts instantly at a distance (spec A5); A0.15 Acceleration is constant through a step
-  idealizations: A0.13 A point on a line; A0.3 The system is closed (spec A7); A2.1 Mass is conserved (spec A9)
+  principles: A10.1 A system is its coordinates and L = T - U; A0.1 One clock for everything (spec A4); A0.4 Motion is deterministic (spec A8); A1.1 Space is a vector space (spec A1); A2.2 Mass is inertia, a surely positive number of kilograms; A10.6 A symmetry is promised by L's form; A10.4 L is quadratic in the velocities; constraints are holonomic; A5.3 Gravitation is G m1 m2 over r squared; A5.4 A force is the negative gradient of its potential
+  limits: A5.1 Gravitation acts instantly at a distance (spec A5); A10.15 Interactions in a Lagrangian act at once
+  idealizations: A2.1 Mass is conserved (spec A9)
+  the steps: implicit-midpoint (A10.8 An implicit step is proven by Krawczyk's test; A10.7 A symplectic step is checked)
+  idealization: Bead, a point in space: no size, shape or spin
+  an open system: the motor that moves Bead's constraint (its place_by holds t) does work on Bead, so the energy of the bodies is not kept
+  idealization: the planet held still and its pull felt at once (A5.1), its small parameters in the regime above
+  idealization: a place_by is an ideal holonomic constraint: the wire is frictionless and does no work in a virtual displacement (d'Alembert)
 ```
 
 The report says it: h is kept to the step's error, and E = T + U moves, by the motor's work. The verdict is "evidence"
@@ -210,29 +238,140 @@ $ python tools/world.py principles tests/language/tutorial/09_damped_oscillator.
 The theory
   newtonian: Galilean relativity, absolute time (A0.1), action at a distance (A5.1); the motion is the path that makes the action stationary (A10.1).
 Symmetries and what they keep (Noether)
-  the world: a shift in time: promised by L alone, broken by the Rayleigh force; keeps nothing: E falls (see below); 0.16 at the start, 4.977791508e-05 at the end (drift 1 of it)
-  the world: a translation along x: broken; the momentum along x is not kept
-  the world: a translation along y: broken; the momentum along y is not kept
-  the world: a turn about the anchor: evidence; keeps the angular momentum; 0 at the start, -0 at the end (drift 0)
+  the world: a shift in time leaves L unchanged by its form (promised, A10.6), but the Rayleigh force breaks it, so it keeps nothing: E falls (below): 0.16 at the start, 4.977791508e-05 at the end (drift 1 of it)
+  the world: a translation along x changes L, so the momentum along x is not kept
+  the world: a translation along y changes L, so the momentum along y is not kept
+  the world: a turn about the anchor leaves L unchanged at every state judged (evidence, A10.13), so it keeps the angular momentum: 0 at the start, -0 at the end (drift 0)
   the world: E falls from 0.16 J to 4.977791508e-05 J, by 0.15995 J; the integral of 2R dt over the run is 0.15995 J (the trapezoid rule on 400 states): the Rayleigh force takes 2R of power (Lagrange-d'Alembert)
 The framework's invariance
   the world: an anchor, a field held fixed, breaks translations and boosts: an idealization whose small parameter is m/M
 Well-posedness
   every mass is positive: the kinetic term is positive definite
   the world: a central potential U ~ r^2 about the anchor: Bertrand's theorem gives closed bound orbits (n = -1 or 2)
+Constraints
+  none: every particle is free
 The non-variational parts
-  dissipation: drag. lowers E at the rate 2R (R quadratic in the velocities); breaks the time shift's promise and every momentum it touches
+  dissipation: drag. lowers E at P = q_dot . dR/dq_dot (2R where R is quadratic in the velocities, R where it is of degree one); breaks the time shift's promise and every momentum it touches; the energy goes into the surroundings
 The regime
-  v/c at most 2.3e-09 over the states read: Newtonian kinematics, its model error of order (v/c)^2 = 5.3e-18
-  the steps: RK4 (a Rayleigh force is not variational); Richardson's estimate in the Systems panel
+  theory     Newtonian
+  precision  1.6e-06 m, the step's reach, the largest |a| dt^2/2 over the run (dt = 0.001 s)
+  Newtonian: m/M not read
+  Newtonian: h/R not read
+  Newtonian: v/c ≤ 2.3e-09, so the correction is 1.3e-18 (4.6e-19 m over 0.346 m), below the 1.6e-06 m precision [Newtonian to post-Newtonian]
+  Newtonian: |U|/(m c^2) ≤ 3.6e-18, so the correction is of order 3.6e-18 (1.2e-18 m over 0.346 m), below the 1.6e-06 m precision [Newtonian to post-Newtonian]
+  Newtonian: |U|/(m c^2) ≤ 3.6e-18, so the correction is of order 1.3e-35 (4.4e-36 m over 0.346 m), below the 1.6e-06 m precision [post-Newtonian to classical fields]
+  Newtonian: v/c ≤ 2.3e-09, so the correction is of order 2.8e-35 (9.7e-36 m over 0.346 m), below the 1.6e-06 m precision [post-Newtonian to classical fields]
+  Newtonian: hbar t/(m L^2) ≤ 1.8e-32, so the correction is 8.8e-33 (3.1e-33 m over 0.346 m), below the 1.6e-06 m precision [classical fields to the Core Theory]
+  the steps: RK4, not variational: a variational step would drop the Rayleigh force or needs a positive M; Richardson's estimate in the Systems panel
 The assumptions
-  principles: A10.1 A system is its coordinates and L = T - U; A10.6 A symmetry is promised by L's form; A10.15 Interactions in a Lagrangian act at once; A0.1 One clock for everything (spec A4); A1.1 Space is a vector space (spec A1)
-  limits: A5.1 Gravitation acts instantly at a distance (spec A5); A0.15 Acceleration is constant through a step
-  idealizations: A0.13 A point on a line; A0.3 The system is closed (spec A7); A2.1 Mass is conserved (spec A9)
+  principles: A10.1 A system is its coordinates and L = T - U; A0.1 One clock for everything (spec A4); A0.4 Motion is deterministic (spec A8); A1.1 Space is a vector space (spec A1); A2.2 Mass is inertia, a surely positive number of kilograms; A10.6 A symmetry is promised by L's form; A10.4 L is quadratic in the velocities; constraints are holonomic
+  limits: A10.15 Interactions in a Lagrangian act at once
+  idealizations: A2.1 Mass is conserved (spec A9)
+  the steps: rk4 (A10.10 Truncation is estimated, and proven for a linear system)
+  idealization: Block, a point in a plane: no size, shape or spin
+  an open system: the Rayleigh force, the drag of a medium outside the bodies, does work on the bodies, so the energy of the bodies is not kept
+  idealization: Wall held fixed, of infinite mass
 ```
 
 L alone would keep E; the Rayleigh force breaks that promise, and the report checks the books: the fall of E over the
 run against the integral of 2R dt, which is the power the force takes when R is quadratic in the velocities.
+
+## The tree of theories
+
+Newtonian mechanics is a limit: of special relativity as v/c goes to 0, of general relativity as the field weakens, of
+the quantum theory as hbar goes to 0. Each limit drops a term, and the first term it drops is the model error of the
+cheaper theory. `theory FILE` reads the run's states, computes each limit's small parameter, and names the cheapest
+theory whose every dropped term, times the motion's extent, stays below the length the run resolves.
+
+<!-- include: 09_fast_particle.scene -->
+```scene
+scene "A fast particle"
+  description "A 1 kg particle at half the speed of light, coasting for a microsecond."
+  no_evidence "a made-up particle that tests the tree of theories"
+
+tier 10
+
+axes 2
+step 0.0000001 s
+theory newtonian
+
+particle Probe
+  mass 1 kg
+  place (0 m, 0 m)
+  velocity (149896229 m/s, 0 m/s)
+
+stop at 0.000001 s
+```
+
+<!-- run: theory 09_fast_particle.scene -->
+```console
+$ python tools/world.py theory tests/language/tutorial/09_fast_particle.scene
+the theory: special-relativistic (special-relativistic mechanics)
+the precision: 3.33e-14 m, the binary64 resolution of the motion's extent, extent x 2^-52
+  not Newtonian: v/c reaches 0.5, so its correction 0.062 of the motion's 150 m is 9.4 m, above the 3.3e-14 m precision; special-relativistic is needed
+  not post-Newtonian: v/c reaches 0.5, so its correction 0.062 of the motion's 150 m is 9.4 m, above the 3.3e-14 m precision; special-relativistic is needed
+  special-relativistic: |U|/(m c^2) ≤ 0, so the correction is of order 0 (0 m over 150 m), below the 3.3e-14 m precision [special-relativistic to classical fields]
+  special-relativistic: hbar t/(m L^2) ≤ 4.7e-45, so the correction is 2.3e-45 (3.5e-43 m over 150 m), below the 3.3e-14 m precision [classical fields to the Core Theory]
+warning: the program names Newtonian, cheaper than special-relativistic: it accepts an error of 9.4 m, above the 3.3e-14 m precision
+```
+
+At half the speed of light the kinetic energy's first relativistic term, (v/c)^2/4 of 1/2 m v^2, is 6 % of it: the
+estimate rules Newton out. `--verify` runs the program in each theory the engine steps it in and measures them apart.
+
+<!-- run: theory --verify 09_fast_particle.scene -->
+```console
+$ python tools/world.py theory --verify tests/language/tutorial/09_fast_particle.scene
+theory                stepped  measured m  estimated m  vs
+Newtonian             yes      0           9.37         special-relativistic
+special-relativistic  yes      -           -            -
+observable  each particle's place over the run (momenta and energies differ apart from it)
+precision  3.33e-14 m  the binary64 resolution of the motion's extent, extent x 2^-52
+chosen     Newtonian  (by measurement)
+```
+
+The coasting particle's place is v t in both theories, so the measured difference is 0 m: the estimate bounds the
+energy's correction, and a place that never accelerates never feels it.
+
+A world written `theory adaptive` with a `precision` share is stepped in the cheapest theory whose domain holds its
+state, and handed up an edge mid-run where the dropped term reaches the share. A probe pushed by a constant force starts
+Newtonian and crosses to special relativity where (v/c)^2/4 reaches 1 %, at v/c = 0.2.
+
+<!-- include: 09_probe.scene -->
+```scene
+scene "A probe pushed past 0.3 c"
+  description "A 1000 kg probe pushed from rest by a constant 1e11 N in empty space: it starts Newtonian, and where (v/c)^2/4 reaches the run's precision share of 1 % it is handed over to special relativity, whose momentum gamma m v grows without bound while v stays below c; at 3 s it moves at 0.707 c, where Newton's law would have reached c."
+  no_evidence "an idealized probe with the scenario's own numbers: a constant force in the frame of the start, no exhaust, no gravity"
+
+tier 10
+
+axes 2
+step 0.001 s
+theory adaptive
+  precision 0.01
+
+particle Probe
+  mass 1000 kg
+  place (0 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+potential push dot((-1e11 N, 0 N), Probe)
+
+stop at 3 s
+```
+
+<!-- run: theory --map 09_probe.scene -->
+```console
+$ python tools/world.py theory --map tests/language/tutorial/09_probe.scene
+subsystem  theory                from s  to s  margin at end
+Probe      newtonian             0       0.6   0.9986
+Probe      special_relativistic  0.6     3     no term read
+crossing    t 0.599586 s                                       step 0.599..0.6 s  estimate
+edge        newtonian -> special_relativistic                  v/c 0.2001
+correction  0.01001                                            share 0.01         margin 1.002 -> 0.9986
+map         x and v carry over; p = m v becomes p = gamma m v  p x 1.02065
+```
+
+The places and velocities carry over at the crossing; the momentum is recomputed, gamma m v in place of m v. After it,
+d(gamma m v)/dt = F holds the probe below c: at 3 s it moves at 0.709 c, where Newton's law would have reached c.
 
 ## The rows, and what each refuses
 

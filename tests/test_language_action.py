@@ -168,3 +168,23 @@ def test_the_grid_places_couplings_at_their_lowest_common_ancestor():
     assert not mixed.derivable and "not derivable" in mixed.note
     assert not grid.domain(newton).holds({"speed": 0.3 * tree.C}, 1e-6)
     assert grid.domain(newton).holds({"speed": 1.0}, 1e-6)
+
+
+def test_the_probe_hands_over_from_newtonian_to_special_relativistic():
+    import math
+    from simulation.language import pipeline, regime, run as language_run
+    path = ROOT / "worlds/action/PROBE_PAST_POINT_THREE_C.scene"
+    checked = pipeline.check(path.read_text(), file=str(path))
+    made = language_run.run(checked.form)
+    record = made.scene.lagrangian_component().records["world"]
+    (h,) = record.handovers
+    assert (h["from"], h["to"]) == ("newtonian", "special_relativistic")
+    assert h["margins"][0] > 1.0 >= h["margins"][1] and abs(h["beta"] - 0.2) < 1e-3  # (v/c)^2/4 = 0.01
+    # after it, d(gamma m v)/dt = F: p(3 s) = gamma(v at the handover) m v + F (3 s - t_step)
+    v = 6e7
+    p_expected = 1000 * v / math.sqrt(1 - (v / 299792458.0) ** 2) + 1e11 * (3.0 - h["step"][1])
+    assert abs(float(record.phase.p[0]) - p_expected) < 1e-6 * p_expected
+    assert record.system.to_state(record.phase).q_dot[0] < 299792458.0
+    text = regime.validity_map(made.scene, __import__("simulation.language.principles", fromlist=["x"]).world_of(
+        path.read_text(), path))
+    assert "newtonian -> special_relativistic" in text and "margin 1.002 -> 0.9986" in text

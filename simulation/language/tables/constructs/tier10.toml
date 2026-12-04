@@ -116,13 +116,15 @@ example = "section Cut of Pendulum\n  coordinate 0\n  value 0.0\n  upward on"
 [[construct]]
 word = "theory"
 forms = ["theory <theory>"]
-slots.theory = { type = "word: newtonian", required = true, assumption = "A10.1", words = { newtonian = { tier = "10", assumption = "A10.1", engine = "newtonian" } } }
+slots.theory = { type = "word: newtonian | special | adaptive", required = true, assumption = "A10.1", words = { newtonian = { tier = "10", assumption = "A10.1", engine = "newtonian" }, special = { tier = "10", assumption = "A0.1", engine = "special_relativistic" }, adaptive = { tier = "10", assumption = "A19.9", engine = "adaptive" } } }
+slots.precision = { type = "quantity 1", required = false, assumption = "A19.9" }
 phase = 2
 once = true
 tier = "10"
 assumption = "A10.1"
 calls = []
-say = "the world is {theory}: Galilean relativity, absolute time, action at a distance (A5)"
+say = "the world is {theory}: newtonian (Galilean relativity, absolute time, action at a distance, A5), special (m c^2 (1 - 1/gamma) for each particle) or adaptive (placed on the grid by its states and handed between them mid-run)"
+slot_say = { precision = "the run resolves a share {precision} of its quantities: a theory holds while its leading correction stays below it" }
 example = "theory newtonian"
 
 [[construct]]

@@ -1,0 +1,18 @@
+scene "A probe pushed past 0.3 c"
+  description "A 1000 kg probe pushed from rest by a constant 1e11 N in empty space: it starts Newtonian, and where (v/c)^2/4 reaches the run's precision share of 1 % it is handed over to special relativity, whose momentum gamma m v grows without bound while v stays below c; at 3 s it moves at 0.707 c, where Newton's law would have reached c."
+  no_evidence "an idealized probe with the scenario's own numbers: a constant force in the frame of the start, no exhaust, no gravity"
+
+tier 10
+
+axes 2
+step 0.001 s
+theory adaptive
+  precision 0.01
+
+particle Probe
+  mass 1000 kg
+  place (0 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+potential push dot((-1e11 N, 0 N), Probe)
+
+stop at 3 s

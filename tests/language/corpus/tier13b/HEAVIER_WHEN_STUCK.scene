@@ -1,21 +1,21 @@
 scene "Two balls that stick weigh 2.5 kg"
-axes 2
+
 tier 13b
+
+axes 2
 step 1e-10 s
-relativity on
 collisions stick
+relativity on
 
 body Left
-  mass 1.0 kg
-  radius 0.1 m
   x (-1.0, 0.0) m
   v (179875474.8 m/s +- 0.00000004 m/s, 0.0 m/s)
-
-body Right
   mass 1.0 kg
   radius 0.1 m
+body Right
   x (1.0, 0.0) m
   v (-179875474.8 m/s +- 0.00000004 m/s, 0.0 m/s)
+  mass 1.0 kg
+  radius 0.1 m
 
 stop at 1e-08 s
-
