@@ -140,6 +140,17 @@ Each choice the plan left open, taken by the lane with its reason; the owner may
 14. The principles report derives its assumptions from the world (particles and axes, fields, constraints moving or
     fixed, the integrator the run used, the non-variational parts); A0.3 is listed only for a world nothing outside
     drives, and an open system names what does work on it.
+15. A watch on an action world's particle (`Bob.x`, `Bob.v.x`) or a rod's angle (`Bob.theta`) makes the same call as
+    a body's, watch_position or watch_velocity, with an ActionPart for the body (simulation/action_watches.py). Its
+    event is found on each substep's quintic of Hermite's form; its window is Richardson's estimate from runs at h,
+    h/2 and h/4 (decision C1), labelled an estimate (A10.10, A10.14).
+16. ROD_PENDULUM watches `Bob.v.x reaches 0 m/s`, not `Bob.x reaches -0.6 m`: at its turning point x touches -0.6 m
+    without crossing it, and the step's error decides whether the run reaches it at all (it does not, by 1e-7 m).
+    The velocity crosses zero there, cleanly. Its window, 1.02908951280 to 1.02908951330 s, holds the half period of
+    its own L (the radial pull: 1.0290895130421 s, RK4 at 1e-3 and 5e-4 s agreeing to 7e-13 s); a uniform pull's
+    1.0290897 s is another L and lies outside it.
+17. `world.py check` on an action world names its own integrator in place of the Scene's default (A10.9); the
+    principles report lists constraints under their own heading: ideal, they are variational (d'Alembert).
 
 
 ## 6. Milestones A2 and A3 (owner, 2026-12-04: focus on the language and get it done)
@@ -162,3 +173,76 @@ derived from the root. `theory` names a node (inferred where the program names n
 from the node to the root, computing each edge's small parameter from the run with its leading correction, and
 refuses where a parameter is not small. The assumption registry's ids map onto the edges and idealizations. Only the
 nodes the engine implements are stepped; the root is stated, not stepped.
+
+## Decisions (milestone A3, 2026-12-04, item 94)
+
+1. Where the tree lives: `physics/theories/` (tree.py, mapping.py), declared Tier 19, the top of the ladder, since its
+   nodes name every tier up to the Core Theory; the run's readings and the inference are `simulation/language/regime.py`,
+   the command `tools/world.py theory FILE`. Reason: the layers (physics reads no run; the simulation reads both).
+2. The refusal rule is the model error's (docs/guides/data.md, item 72); no threshold enters it: a limit is refused where its
+   parameter reaches the radius of its expansion, where the terms stop decreasing (v/c at 1; |U|/(m c^2) at 1/2, the
+   horizon of A15a.1; the rest at 1), on the line of the new A19.7. Below it the walk reports the leading correction.
+   So a Newtonian particle at 0.5 c is reported with its (v/c)^2/4 = 6 % correction, and one past c is refused.
+3. Which theory a run needs is infer's question: the cheapest node (Newtonian, post-Newtonian, special-relativistic,
+   quantum mechanics, classical fields, the Core Theory) whose every term to the root has its correction, times the
+   motion's extent, below the run's precision. The precision: the widest range of a body's place at the stop; else the
+   step's reach, the largest |a| dt^2/2; else the binary64 resolution of the extent. `--precision` overrides it.
+4. The weak-field parameter is |U|/(m c^2), the binding energy over the rest energy, read from the system's potential;
+   it is G M/(r c^2) for gravity and needs no reading of G M from a term written by hand.
+5. The classical limit's parameter is hbar t/(m L^2), a wave packet as wide as the motion's extent L spreading over the
+   run (Feynman and Hibbs 1965, problem 3-1); hbar/S with S = m v L vanishes at rest and fails at a turning point.
+6. The parameters and corrections are labelled estimates in binary64 at nominal values; a coefficient of order one
+   where no source computes it is printed "of order". The tree judges the regime; the run's own ranges stay proven.
+7. Mapping: an assumption is a limit (an edge), an idealization, a principle, or the engine's method (arithmetic,
+   units, steps, conventions: no claim about nature); fitted laws (A0.45, A0.50, A7.6, A7.23, A8.1, A8.3, A8.24,
+   A9.27) are marked not derived from the root. m/M is read only where the source is a planet of the registry.
+
+## 7. Milestone A4: mixed worlds and the map of validity (owner, 2026-12-04)
+
+A node's **domain of validity** is the region of state space where every edge above it has its leading correction
+below the run's precision: D(node) = { state : ε_e(state) < precision for each edge e from the node up }. The domains
+and their boundaries (the edges of validity) make a map over state space; a world's run traces a path through it.
+
+- **Subsystems at their own nodes.** A mixed world declares subsystems (bodies, a gas, a floor, a field); the compiler
+  places each at the lowest node whose domain holds its states, on both axes (fundamental limits; coarse-graining).
+- **Crossing an edge mid-run.** The runtime watches each subsystem's small parameters; when one nears its edge the
+  subsystem hands over to the node above, by a stated state map (Newtonian momentum to relativistic momentum; a
+  continuum cell to particles by sampling, lossy and labelled), with hysteresis so it does not flap; it may hand back
+  down when the parameter falls. Precedent: adaptive resolution in molecular dynamics (AdResS, Praprotnik, Delle Site
+  and Kremer 2005), hybrid DSMC–Navier–Stokes solvers, the heterogeneous multiscale method (E and Engquist 2003).
+- **Couplings.** A coupling between subsystems at different nodes takes the theory of their lowest common ancestor
+  in the tree and conserves energy and momentum across the interface; where no ancestor gives the coupling
+  derivably (classical with quantum: QM/MM, Warshel and Levitt 1976, couples them by an approximation), it is
+  labelled an approximation with its own model error.
+- **Out of domain.** A program may force a node (god mode); the compiler reports the intervals of the run that lie
+  outside that node's domain and the error accepted there.
+- **Output.** A validity map per run: for each subsystem, its node over time, each edge crossed and its margin, as a
+  terse table from `world.py theory --map` and a band under the sandbox's time bar.
+
+## Decisions (milestone A, part C, 2026-12-04, item 94)
+
+C1. The doubled Richardson estimate of an action watch's event (decision 15) is replaced. The undoubled window was
+    centred at the main run's time with half-width the estimated error, which puts the truth on the window's edge, so
+    any higher term put it outside (5e-10 s on ROD_PENDULUM). Now the system also runs at h/4 (the quarter run, kept
+    only for an action world); each run's event time t1, t2, t4 is found on its own substep's quintic; the order-p term
+    is eliminated twice, R_a from (t1, t2) and R_b from (t2, t4); the event is reported at R_b with the window
+    |R_a - R_b| plus the widest interpolation estimate. Derivation: with e_a - e_b = R_a - R_b and |e_b| <= |e_a|/2
+    (the order-r term, r = p + 2 for a symmetric step, falls by 2^r), |e_b| <= |R_a - R_b|. The asymptotic range is
+    checked on the leading term, (t2 - t1)/(t4 - t2) >= 2, else the window is infinite. No factor. A proven bound
+    (Verlet's local truncation by interval Taylor remainders, accumulated by the step map's Lipschitz constant) was
+    weighed and left: its growth factor exp(L t) widens ROD_PENDULUM's window to about 1e-5 s, and the a priori
+    enclosure of each step for a general action world is a sprint of its own; it stays open.
+C2. The two axes live in `physics/theories/grid.py` beside the tree: axis one is the tree read as a graph (Newtonian
+    has two parents, post-Newtonian and, gravity off, special-relativistic, by (v/c)^2/4), axis two the grain
+    (particles; continuum by Kn^2 and 1/sqrt(N); lumped by tau/t, Incropera's lumped capacitance). A place is a pair;
+    its domain of validity is every term above it on both axes, its margin the precision share over the largest
+    correction (A4's predicate); a coupling lives at the lowest common ancestor, and one that meets only at the Core
+    Theory (classical with quantum) is flagged not derivable. STATE_MAPS hold the map across Newtonian <-> special
+    for A4's handover. The tree's own infer is unchanged. Reason: A4's runtime needs a predicate per place and a
+    lowest common ancestor; the tree's single parent could not give Newtonian -> special.
+C3. Surface: `subsystem NAME` (capacity, temperature, relaxation, grain lumped) and a `dissipation`'s block slot
+    `into NAME`. The motion is the implicit subsystem at (theory, particles). Reason: no new grammar; a block slot.
+C4. The energy a dissipation takes, P = q_dot . dR/dq_dot by one dual, is integrated per run (h, h/2, h/4) by the
+    trapezoid with Euler-Maclaurin's end correction (order four, as RK4); T = T0 + U/C; P >= 0 checked on A19.8's
+    line every substep; the balance E0 - E - U closes by C1's Richardson rule. FRICTION_HEATS_FLOOR stops at 0.4 s,
+    before the block's first turn, where Coulomb's force flips and a step that holds the kink loses its order.

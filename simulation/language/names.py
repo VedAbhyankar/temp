@@ -341,6 +341,8 @@ class _Names:
             return
         if name in scalar_members or name in vector_members:
             return
+        if name == "theta" and len(steps) == 1:  # A1: the angle of an action world's particle held by a rod
+            return  # (Bob.theta); on a Scene body the run refuses it, E801, as a coordinate it does not hold
         self.report("E307", _span(self.file, first.span),
                     f"{head.text} is a body, and a body has no member {name}.", self.body_help())
 

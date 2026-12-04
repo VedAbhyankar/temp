@@ -21,6 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 
+import book_math  # noqa: E402
 from figlib import page, plots  # noqa: E402
 from simulation import presets, readings, run_cache  # noqa: E402
 from simulation.presets.preset import EXPLAINERS  # noqa: E402
@@ -58,6 +59,7 @@ article.preset h4 { font-family: var(--font-mono); font-size: 0.78rem; font-weig
 article.preset h5, article.preset h6 { font-size: 1rem; margin: 1.2rem 0 0.4rem; }
 .charts { margin: 1rem 0; }
 .charts figcaption { margin: 0.3rem 0 0; }
+details figure { margin: 1.2rem 0 1.4rem; }
 figure { margin: 0; }
 .run { font-family: var(--font-mono); font-size: 0.78rem; }
 .refused { color: var(--refuse); font-family: var(--font-mono); }
@@ -68,6 +70,13 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; }
 details pre { overflow-x: auto; background: var(--code-bg); padding: 0.7rem 0.9rem; border-radius: 4px; }
 details h4 { margin-top: 1.2rem; }
 article.preset > table, details table { display: block; overflow-x: auto; margin: 1rem 0; }
+math { font-family: "STIX Two Math", "Cambria Math", "Latin Modern Math", "STIX Two Text", serif; }
+.equation { text-align: center; margin: 0.9rem 0; overflow-x: auto; }
+.equation math { font-size: 1.1em; }
+details table.align, table.align { display: table; width: auto; margin: 0.9rem auto; border: 0; background: none; font-size: 1.1em; }
+table.align td { border: 0; padding: 0.12rem 0; background: none; vertical-align: baseline; }
+table.align td.lhs { text-align: right; }
+table.align td.rhs { text-align: left; }
 """
 
 
@@ -90,20 +99,78 @@ def family_presets(tier):
 
 # --- a small Markdown to HTML (the subset the explainers and walkthroughs use) -------------------------
 
+MATH_SPAN = re.compile(r"(?<!\\)\$([^$\n]+)\$")
+
+
 def inline(text):
+    """A line of Markdown as HTML: $...$ set as mathematics (tools/book_math.py), code, bold, italic, preset links."""
+    maths = []
+
+    def keep(found):
+        maths.append(book_math.mathml(found.group(1), display=False))
+        return f"\x00{len(maths) - 1}\x00"
+
+    text = MATH_SPAN.sub(keep, text)
     text = html.escape(text)
     text = re.sub(r"`([^`]+)`", r"<code>\1</code>", text)
     text = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", text)
     text = re.sub(r"(?<![\w*])\*([^*\n]+)\*(?![\w*])", r"<em>\1</em>", text)
-    return re.sub(r"\[([^\]]+)\]\(preset:([A-Z0-9_]+)\)", r'<a href="#\2">\1</a>', text)
+    text = re.sub(r"\[([^\]]+)\]\(preset:([A-Z0-9_]+)\)", r'<a href="#\2">\1</a>', text)
+    return re.sub("\x00(\\d+)\x00", lambda found: maths[int(found.group(1))], text)
 
 
-def markdown(source, shift=0):
-    """HTML for a Markdown text: headings (shifted down `shift` levels), paragraphs, lists, fences, tables."""
+RELATION = re.compile(r"[=≤≥<>≈≠⇔⇒∝≡]")
+
+
+def _split_at_relation(line):
+    """(left side, the relation and what follows) of one line of a derivation, split at its first relation sign outside
+    brackets; a line that opens with a relation has an empty left side."""
+    depth = 0
+    for i, char in enumerate(line):
+        depth += char in "([{" and 1 or (char in ")]}" and -1 or 0)
+        if depth == 0 and RELATION.match(char):
+            return line[:i].strip(), line[i:].strip()
+    return "", line.strip()
+
+
+def display_math(lines):
+    """A display block: one line centred on its own; several lines a derivation, aligned at their relation signs."""
+    lines = [line.strip() for line in lines if line.strip()]
+    if len(lines) == 1:
+        return f'<div class="equation">{book_math.mathml(lines[0])}</div>'
+    rows = []
+    for line in lines:
+        left, right = _split_at_relation(line)
+        cell = lambda text: book_math.mathml(text, display=False).replace("<math ", "<math displaystyle=\"true\" ", 1) if text else ""  # noqa: E731
+        rows.append(f'<tr><td class="lhs">{cell(left)}</td><td class="rhs">{cell(right)}</td></tr>')
+    return '<table class="align" role="presentation">' + "".join(rows) + "</table>"
+
+
+def markdown(source, shift=0, figure=None):
+    """HTML for a Markdown text: headings (shifted down `shift` levels), paragraphs, lists, fences, tables, display
+    mathematics, and figures (a block ::: figure KIND ... :::, drawn by `figure(kind, lines)`; left out without one)."""
     out, lines, i = [], source.split("\n"), 0
     while i < len(lines):
         line = lines[i]
-        if line.startswith("```"):
+        if line.startswith("::: figure"):
+            j = i + 1
+            while j < len(lines) and lines[j].strip() != ":::":
+                j += 1
+            if figure is not None:
+                out.append(figure(line.split()[2], lines[i + 1 : j]))
+            i = j + 1
+        elif line.strip().startswith("$$"):
+            one = line.strip()
+            if len(one) > 4 and one.endswith("$$"):  # $$ an equation $$ on one line
+                out.append(display_math([one[2:-2]]))
+                i += 1
+                continue
+            j = i + 1
+            while j < len(lines) and not lines[j].strip().startswith("$$"):
+                j += 1
+            out.append(display_math(lines[i + 1 : j]))
+            i = j + 1
+        elif line.startswith("```"):
             j = i + 1
             while j < len(lines) and not lines[j].startswith("```"):
                 j += 1
@@ -132,7 +199,7 @@ def markdown(source, shift=0):
         elif line.strip():
             para = [line]
             i += 1
-            while i < len(lines) and lines[i].strip() and not re.match(r"(#{1,6} |```|\||\s*([-*]|\d+\.) )", lines[i]):
+            while i < len(lines) and lines[i].strip() and not re.match(r"(#{1,6} |```|\$\$|::: |\||\s*([-*]|\d+\.) )", lines[i]):
                 para.append(lines[i])
                 i += 1
             out.append("<p>" + inline(" ".join(para)) + "</p>")
@@ -176,11 +243,14 @@ def thin(points):
     return out if out[-1] == points[-1] else out + [points[-1]]
 
 
-def figures_of(scene, key):
-    """The responsive figures of a run: position against time and velocity against time, one curve a body."""
+def figures_of(scene, key, skip=()):
+    """The responsive figures of a run: position against time and velocity against time, one curve a body; a quantity
+    in `skip` is drawn by the explainer's own figure instead."""
     bodies = run_columns(scene)
     out = []
     for stems, unit, name, shown in ((("x", "y", "z"), "m", "position", "m"), (("v", "v_x", "v_y", "v_z"), "m_per_s", "velocity", "m/s")):
+        if name in skip:
+            continue
         curves, tmin, tmax, reach = [], 0.0, 0.0, 0.0
         for k, (body, cols) in enumerate(bodies.items()):
             heads = [f"{stem}_{unit}" for stem in stems if f"{stem}_{unit}" in cols]
@@ -220,7 +290,158 @@ def figures_of(scene, key):
                    "where it has one; dashed: the calculator's closed form).")
         out.append(page.figure(plots.graph, caption, curves, xlim=(tmin, tmax), ylim=(lo - pad, hi + pad), xticks=xt, yticks=yt,
                                xlabel="time, s", ylabel=f"{name}, {shown}"))
-    return out + vector_figures(key, history_series(bodies))
+    return out + vector_figures(key, history_series(bodies), skip)
+
+
+# --- the explainers' own figures: ::: figure KIND, its lines "name: value", ended by ::: -------------------
+
+def _fields(lines):
+    """[(name, [the value's parts split at |])] of a figure block's lines, in order."""
+    out = []
+    for line in lines:
+        if ":" in line:
+            name, value = line.split(":", 1)
+            out.append((name.strip(), [part.strip() for part in value.split("|")]))
+    return out
+
+
+def _meta(fields):
+    return {n: "|".join(v) for n, v in fields}
+
+
+def _at(times, values, t):
+    """The value at time t, read between the run's two rows either side of it."""
+    for k in range(1, len(times)):
+        if times[k] >= t:
+            t0, t1, v0, v1 = times[k - 1], times[k], values[k - 1], values[k]
+            return v0 if t1 == t0 else v0 + (v1 - v0) * (t - t0) / (t1 - t0)
+    return values[-1]
+
+
+def page_ink(k):
+    return ("range", "truth", "pass", "refuse", "#6b33a6", "#0d6577")[k % 6]
+
+
+def run_figure(scene, key, fields):
+    """The run's position or velocity against time, each body a curve, with the explainer's marks: at each marked time a
+    dashed line and a dot on every curve, named in the legend."""
+    meta = _meta(fields)
+    want = meta.get("quantity", "position")
+    stems, unit, shown = {"position": (("x", "y", "z"), "m", "m"), "velocity": (("v", "v_x", "v_y", "v_z"), "m_per_s", "m/s")}[want]
+    only = [v[0] for n, v in fields if n == "body"]
+    curves, series = [], []
+    for k, (body, cols) in enumerate(run_columns(scene).items()):
+        heads = [f"{stem}_{unit}" for stem in stems if f"{stem}_{unit}" in cols and any(v is not None for v in cols[f"{stem}_{unit}"])]
+        if not heads or (only and body not in only):
+            continue
+        head = max(heads, key=lambda h: max(v for v in cols[h] if v is not None) - min(v for v in cols[h] if v is not None))
+        times, values = cols["time_s"], cols[head]
+        series.append((times, values))
+        curves.append(dict(pts=thin(list(zip(times, values))), ink=page_ink(k), label=body))
+        calc = cols.get(f"calculator_{head}")
+        if meta.get("calculator") == "yes" and calc and any(v is not None for v in calc):
+            curves.append(dict(pts=thin([(t, v) for t, v in zip(times, calc) if v is not None]), ink="ink",
+                               label=f"{body}, calculator", dash="4 3"))
+    ts = [t for times, _ in series for t in times]
+    vs = [v for _, values in series for v in values]
+    lo, hi = _span(min(vs), max(vs))
+    points = []
+    for n, parts in fields:
+        if n != "mark":
+            continue
+        t = float(parts[0])
+        curves.append(dict(pts=[(t, lo), (t, hi)], ink="ink-3", dash="3 3", label="", key=False))
+        at = [_at(times, values, t) for times, values in series]
+        points.append(dict(pts=[(t, v, v, v) for v in at], ink="ink-2", label=parts[1] if len(parts) > 1 else f"t = {parts[0]} s"))
+    tmin, tmax = min(ts), max(ts)
+    return page.figure(plots.graph, inline(meta["caption"]), curves, points=points, xlim=(tmin, tmax), ylim=(lo, hi),
+                       xticks=plots.nice_ticks(tmin, tmax, 4, " s"), yticks=plots.nice_ticks(lo, hi, 4),
+                       xlabel="time, s", ylabel=f"{want}, {shown}")
+
+
+def _ranges_drawing(rows, *, unit, xlabel, width=560, caption="Ranges on a line"):
+    """Each row a range drawn as a thick bar from its low end to its high end, or a value drawn as a dot, on one shared
+    axis; the rows named on the left."""
+    from figlib._draw import Frame, dots, finish, line
+
+    names = [r[0] for r in rows]
+    left = min(0.5 * width, 0.62 * 11 * max(len(nm) for nm in names) + 18)
+    values = [v for r in rows for v in r[1:]]
+    lo, hi = _span(min(values), max(values))
+    height = 18 + 34 * len(rows) + 14 + 44
+    frame = Frame(left, 18, width - left - 30, 34 * len(rows) + 14, (lo, hi), (len(rows) + 0.5, 0.5))
+    xt = plots.nice_ticks(lo, hi, 3 if width < 500 else 4, f" {unit}" if unit else "")
+    yt = [(k + 1, nm) for k, nm in enumerate(names)]
+    out = [frame.axes(xt, yt, xlabel, "")]
+    for k, r in enumerate(rows):
+        y, ink = k + 1, page_ink(k)
+        if len(r) == 3 and r[2] != r[1]:
+            out.append(line(frame, [(r[1], y), (r[2], y)], ink, 7.0))
+        else:
+            out.append(dots(frame, [(r[1], y)], ink, 5.0))
+    return finish(width, height, caption, "".join(out))
+
+
+def ranges_figure(fields):
+    """Ranges and values on one line: each "range: name | low | high" a bar, each "point: name | value" a dot."""
+    rows = [[parts[0]] + [float(x) for x in parts[1:]] for n, parts in fields if n in ("range", "point")]
+    meta = _meta(fields)
+    return page.figure(_ranges_drawing, inline(meta["caption"]), rows, unit=meta.get("unit", ""), xlabel=meta.get("xlabel", ""))
+
+
+def plot_figure(fields):
+    """Curves given by expressions in x ("curve: name | expression | from | to [| dash]") and measured points ("point:
+    name | x | y [| uncertainty]"), on axes named by "xlabel" and "ylabel"."""
+    import math
+
+    meta = _meta(fields)
+    curves, groups = [], {}
+    for n, parts in fields:
+        if n == "curve":
+            name, expression, a, b = parts[0], parts[1], float(parts[2]), float(parts[3])
+            xs = [a + (b - a) * k / 160 for k in range(161)]
+            pts = [(x, eval(expression, {"__builtins__": {}, "math": math}, {"x": x})) for x in xs]  # noqa: S307
+            curves.append(dict(pts=pts, ink=page_ink(len(curves)), label=name, dash=parts[4] if len(parts) > 4 else None))
+        elif n == "point":
+            x, y = float(parts[1]), float(parts[2])
+            err = float(parts[3]) if len(parts) > 3 else 0.0
+            groups.setdefault(parts[0], []).append((x, y, y - err, y + err))
+    points = [dict(pts=pts, ink=page_ink(len(curves) + k), label=name) for k, (name, pts) in enumerate(groups.items())]
+    xs = [p[0] for c in curves for p in c["pts"]] + [p[0] for d in points for p in d["pts"]]
+    ys = [p[1] for c in curves for p in c["pts"]] + [v for d in points for p in d["pts"] for v in p[2:]]
+    xlo, xhi = _span(min(xs), max(xs))
+    ylo, yhi = _span(min(ys), max(ys))
+    return page.figure(plots.graph, inline(meta["caption"]), curves, points=points, xlim=(xlo, xhi), ylim=(ylo, yhi),
+                       xticks=plots.nice_ticks(xlo, xhi, 4, " " + meta["xunit"] if meta.get("xunit") else ""), yticks=plots.nice_ticks(ylo, yhi, 4),
+                       xlabel=meta.get("xlabel", "x"), ylabel=meta.get("ylabel", "y"))
+
+
+def explainer_figure(scene, key):
+    """The figure-drawing function markdown() is handed for one preset's explainer."""
+
+    def draw(kind, lines):
+        fields = _fields(lines)
+        try:
+            if kind == "run":
+                return run_figure(scene, key, fields)
+            if kind == "ranges":
+                return ranges_figure(fields)
+            if kind == "plot":
+                return plot_figure(fields)
+            raise ValueError(f"no figure of kind {kind}")
+        except Exception as error:  # a figure that cannot be drawn is named on the page
+            return f"<p class='refused'>The figure ({kind}) could not be drawn: {html.escape(str(error))[:300]}</p>"
+
+    return draw
+
+
+def explainer_skips(text):
+    """The quantities whose run figure the explainer draws itself (::: figure run, quantity: ...)."""
+    skips = set()
+    for block in re.findall(r"^::: figure run\n(.*?)^:::$", text, flags=re.S | re.M):
+        found = re.search(r"^quantity: (\w+)", block, flags=re.M)
+        skips.add(found.group(1) if found else "position")
+    return skips
 
 
 # --- the figures of a body of two or three axes ----------------------------------------------------------
@@ -253,7 +474,7 @@ def _span(lo, hi, floor=1.0):
     return lo - pad, hi + pad
 
 
-def vector_figures(key, series):
+def vector_figures(key, series, skip=()):
     """The path of each body in the plane (y against x), then each component of position and of velocity against time."""
     out = []
     plane = [(label, list(zip(pos["x"], pos["y"]))) for label, _, pos, _ in series if "x" in pos and "y" in pos
@@ -269,6 +490,8 @@ def vector_figures(key, series):
                                xlabel="x, m", ylabel="y, m"))
     for label, times, pos, vel in series:  # one figure per body and quantity: a body's axes, one curve each
         for data, name, shown in ((pos, "position", "m"), (vel, "velocity", "m/s")):
+            if name in skip:  # the explainer draws this quantity itself
+                continue
             curves = [dict(pts=list(zip(times, data[axis])), ink=INKS[a], label=axis)
                       for a, axis in enumerate(COMPONENTS) if axis in data and max(data[axis]) - min(data[axis]) > 1e-9]
             tmin, tmax = (min(times), max(times)) if times else (0.0, 0.0)
@@ -333,9 +556,12 @@ def build(tier):
             count += 1
             body.append(f'<article class="preset" id="{p.key}"><h3>{html.escape(p.name)}</h3><p>{inline(p.description)}</p>'
                         f'<p class="muted">Open it: <code>python3 -m viz --preset {p.key}</code></p>')
+            ex = EXPLAINERS / f"{p.key}.md"
+            text = explainer_with_program(p) if ex.exists() else ""
+            scene = None
             try:
                 scene, steps = run_cache.preset_run(p)
-                figs = figures_of(scene, p.key)
+                figs = figures_of(scene, p.key, explainer_skips(text))
                 if not figs:
                     lacking.append(f"{p.key}: the run gave no position or velocity curve to draw (no body of one axis with a changing value)")
                 body.append('<div class="charts">' + "".join(figs) + "</div>" + events_table(scene))
@@ -343,9 +569,9 @@ def build(tier):
             except Exception as error:  # a run that fails is listed on the page
                 lacking.append(f"{p.key}: the run failed ({type(error).__name__}: {error})")
                 body.append(f"<p class='refused'>The run failed: {html.escape(str(error))[:300]}</p>")
-            ex = EXPLAINERS / f"{p.key}.md"
             if ex.exists():
-                body.append("<details open><summary>Explainer</summary>" + markdown(explainer_with_program(p), 2) + "</details>")
+                drawn = explainer_figure(scene, p.key) if scene is not None else None
+                body.append("<details open><summary>Explainer</summary>" + markdown(text, 2, drawn) + "</details>")
             else:
                 lacking.append(f"{p.key}: no explainer file")
             if p.key in walk:

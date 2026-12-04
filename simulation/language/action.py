@@ -108,6 +108,7 @@ class ActionWorld:
     form: object = None  # the form the world was read from (Tiers 0 and 1), or None
     coordinates: tuple = ()  # the generalized coordinates the program names: (name, start, rate) each
     constants: tuple = ()  # the constants of the expression trees, form values, {"c": k} the k-th
+    subsystems: tuple = ()  # Parts of kind "subsystem": a body coarse-grained to a lumped one, with its C and T
 
     def particle(self, name):
         return next(p for p in self.particles if p.name == name)
@@ -233,6 +234,28 @@ def calls(world: ActionWorld) -> tuple:
             out.append(F.Call("step_by_action", made.phase, made.word, made.span,
                               {"object_id": F.Argument(F.Reference("body", particle.name))}))
     return tuple(out)
+
+
+def with_its_integrator(form: F.Form) -> F.Form:
+    """A form of the action's rows with its integrator default as the world steps it: the Scene's integrator steps
+    bodies, and the world is a system stepped by its own (A10.9: Stormer-Verlet for a separable H, the implicit
+    midpoint rule otherwise, RK4 for a Rayleigh function or an indefinite M)."""
+    call = next((c for c in form.calls if c.method == "add_action_system"), None)
+    if call is None:
+        return form
+    from simulation import lagrangian_systems
+    try:
+        system = action_world.build(call.args["system"].value.args["text"].text)
+    except ValueError:  # a world with no degree of freedom (a fragment) has nothing to step; the run says so
+        return form
+    method = getattr(system, "method", None) or lagrangian_systems.default_method(system)
+    why = {"stormer-verlet": "H = T(p) + U(q) with M constant", "implicit-midpoint": "M depends on q",
+           "rk4": "a Rayleigh force or a negative mass, which a variational step cannot take"}.get(method, "")
+    defaults = tuple(
+        replace(d, value=method, assumption="A10.9", sentence=f"integrator {method.replace('-', '_')}, the world's "
+                f"own: {why}") if d.slot == "integrator" else d
+        for d in form.defaults)
+    return replace(form, defaults=defaults)
 
 
 def through(form: F.Form):
@@ -375,6 +398,7 @@ def encode(world: ActionWorld) -> str:
         "anchors": [{"name": a.name, "place": value(a.place)} for a in world.anchors],
         "terms": [part(p) for p in world.terms], "constraints": [part(p) for p in world.constraints],
         "nonvariational": [part(p) for p in world.nonvariational],
+        "subsystems": [part(p) for p in world.subsystems],
     })
 
 
@@ -397,12 +421,14 @@ def decode(text: str) -> ActionWorld:
         tuple(part(p) for p in obj["terms"]), tuple(part(p) for p in obj["constraints"]),
         tuple(part(p) for p in obj["nonvariational"]), (), tuple(obj["bends"]), None,
         tuple((c["name"], value(c["start"]), value(c["rate"])) for c in obj.get("coordinates", [])),
-        tuple(value(c) for c in obj.get("constants", [])))
+        tuple(value(c) for c in obj.get("constants", [])),
+        tuple(part(p) for p in obj.get("subsystems", [])))
 
 
 # ---- the action's own rows -------------------------------------------------------------------------------------------
 
-ACTION_WORDS = ("theory", "particle", "anchor", "coordinate", "constraint", "potential", "lagrangian", "dissipation")
+ACTION_WORDS = ("theory", "particle", "anchor", "coordinate", "constraint", "potential", "lagrangian", "dissipation",
+                "subsystem")
 FUNCTIONS = ("distance", "dot", "norm", "sin", "cos", "sqrt", "exp", "log")
 ENERGY = (2, -2, 1, 0, 0)  # J, as a form value's five exponents (length, time, mass, temperature, current)
 POWER = (2, -3, 1, 0, 0)  # W, a Rayleigh function's
@@ -427,6 +453,7 @@ class _Rows:
         self.errors, self.constants = [], []
         self.particles, self.anchors, self.coordinates = {}, {}, {}
         self.terms, self.constraints, self.nonvariational, self.bends = [], [], [], []
+        self.subsystems = {}
         self.theory, self.planet, self.first = "newtonian", None, None
 
     # -- helpers
@@ -487,7 +514,7 @@ class _Rows:
                 self.planet = planet if planet not in (None, "none") else None
             if word in ACTION_WORDS and self.first is None:
                 self.first = statement
-            if word in ("particle", "anchor", "coordinate"):
+            if word in ("particle", "anchor", "coordinate", "subsystem"):
                 stated = self.bound(node)
                 getattr(self, word + "s")[self.name(stated.get("name"))] = (node, stated)
         for statement in statements:
@@ -566,6 +593,18 @@ class _Rows:
 
     def _dissipation(self, node, stated):
         self.term(node, stated, "rate", "dissipation", POWER, velocities=True)
+        into = self.name(stated.get("into"))
+        if into is None or not self.nonvariational:
+            return
+        if into not in self.subsystems:
+            self.error("E440", stated["@into"].span, f"{into} is no subsystem of this world",
+                       "name a `subsystem` row's body")
+            return
+        last = self.nonvariational[-1]
+        self.nonvariational[-1] = replace(last, bodies=(into,), data=dict(last.data, into=F.Text(into)))
+
+    def _subsystem(self, node, stated):
+        pass  # read with the particles, in world()
 
     def term(self, node, stated, slot, kind, dimension, velocities):
         name = self.name(stated.get("name"))
@@ -772,9 +811,16 @@ class _Rows:
         terms = list(self.terms)
         if self.planet is not None:
             terms.append(Part("planet field", f"the pull of {self.planet}", data={"planet": F.Text(self.planet)}))
+        subsystems = []
+        for n, (_node, s) in self.subsystems.items():
+            data = {"grain": F.Text(self.name(s.get("grain")) or "lumped")}
+            for slot in ("capacity", "temperature", "relaxation"):
+                if slot in s:
+                    data[slot] = self.form_value(self.value(s[slot]))
+            subsystems.append(Part("subsystem", n, (), data))
         return ActionWorld(self.theory, self.axes, tuple(particles), anchors, tuple(terms), tuple(self.constraints),
                            tuple(self.nonvariational), (), tuple(self.bends), None, coordinates,
-                           tuple(self.constants))
+                           tuple(self.constants), tuple(subsystems))
 
 
 def _quantity_value(q):

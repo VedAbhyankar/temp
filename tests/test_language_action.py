@@ -107,3 +107,64 @@ def test_ball_drop_steps_by_its_action_and_lands_in_the_closed_forms_step():
     assert abs(float(scene.time.value) - 2.019) < 1e-9  # the step the closed form lands in (2.018 s)
     v = readings.reading_of(scene, body.id).v.components[1]
     assert v.lower <= -19.8269 + 1e-4 and v.upper >= -19.8269 - 1e-4
+
+
+def test_a_watch_on_an_action_particle_fires_at_the_rod_pendulums_half_period():
+    from simulation.language import answers as A, pipeline, run as language_run
+    path = ROOT / "worlds/action/ROD_PENDULUM.scene"
+    checked = pipeline.check(path.read_text(), file=str(path))
+    assert any(d.slot == "integrator" and d.value == "stormer-verlet" for d in checked.form.defaults)
+    made = language_run.run(checked.form)
+    assert made.stopped
+    answer = A.answer(made, A.Window(A.Event("turn")))
+    assert answer.label == "estimated"
+    # the half period of this world's own L (the radial pull) by RK4 at h = 1e-3 s and 5e-4 s, which agree to 7e-13 s:
+    # 1.0290895130421 s; Richardson's window from runs at h, h/2, h/4, no factor (A10.10)
+    assert answer.value.lower <= 1.0290895130421 <= answer.value.upper
+    assert answer.value.upper - answer.value.lower < 1e-9
+
+
+def test_a_name_the_run_lacks_is_a_sentence():
+    from simulation.language import pipeline, run as language_run
+    text = (ROOT / "worlds/action/SPRING_PAIR.scene").read_text().replace(
+        "stop at 10 s", "watch w: Light.theta reaches 0 rad\nstop when w")
+    checked = pipeline.check(text, file="pair")
+    made = language_run.run(checked.form)
+    assert made.errors and made.errors[0].code == "E801"
+    assert made.errors[0].message == "the run holds no coordinate named Light.theta, so this line cannot reach it."
+
+
+def test_the_rod_is_listed_under_constraints_not_the_non_variational_parts():
+    from simulation.language import principles
+    world = principles.world_of((ROOT / "worlds/action/ROD_PENDULUM.scene").read_text(), "rod")
+    sections = dict(principles.report(world))
+    assert any("holonomic constraint" in line for line in sections["Constraints"])
+    assert not any("holonomic" in line for line in sections["The non-variational parts"])
+
+
+def test_friction_heats_the_sheet_and_the_balance_closes():
+    import math
+    from simulation import subsystems
+    from simulation.language import pipeline, run as language_run
+    path = ROOT / "worlds/action/FRICTION_HEATS_FLOOR.scene"
+    made = language_run.run(pipeline.check(path.read_text(), file=str(path)).form)
+    found = subsystems.report(made.scene.lagrangian_component().records["world"])
+    sheet = found["subsystems"][0]
+    assert found["closed"] and found["least_power"] > 0.0 and sheet["entropy"] > 0.0
+    # the closed form: x(t) = -x_f + x_f cos wt + (v0/w) sin wt, x_f = mu g/w^2, and U = mu m g x(0.4 s)
+    g = 398600441522203.8 / 6371008.8**2
+    x_f = 0.3 * g / 4.0
+    x = -x_f + x_f * math.cos(0.8) + math.sin(0.8)
+    assert abs(sheet["u"] - 0.3 * 0.5 * g * x) < 1e-9
+    assert abs(sheet["t"] - (293.15 + sheet["u"] / 8.97)) < 1e-12
+
+
+def test_the_grid_places_couplings_at_their_lowest_common_ancestor():
+    from physics.theories import grid, tree
+    newton, special = grid.Place(tree.NEWTONIAN), grid.Place(tree.SPECIAL)
+    assert grid.lca(newton, special) == special
+    assert grid.lca(newton, grid.Place(tree.NEWTONIAN, grid.LUMPED)) == newton
+    mixed = grid.Coupling("field", "x", ("a", "b"), (newton, grid.Place(tree.QUANTUM_MECHANICS)))
+    assert not mixed.derivable and "not derivable" in mixed.note
+    assert not grid.domain(newton).holds({"speed": 0.3 * tree.C}, 1e-6)
+    assert grid.domain(newton).holds({"speed": 1.0}, 1e-6)

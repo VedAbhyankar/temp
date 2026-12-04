@@ -109,6 +109,7 @@ from physics.rotation.body import RigidBody
 from mathematics.units_rotation import NEWTON_METRE, RADIAN_PER_SECOND
 from physics.collision.static import StaticBody
 from physics.constraints.friction import ReposeLaw, SaturatingRepose
+from simulation import action_watches
 from simulation import constraints as holding
 from simulation.data import ModelError
 from physics.oscillation import air_drag, driving
@@ -782,6 +783,7 @@ class Scene(
         self._trackers = {}
         self._refusals = []  # (watch, IndeterminateError) the calculator met, for the window to show (A0.11)
         self._occurrences = {}
+        self._action_watches = []  # A10.14: watches on the parts of an action world (simulation/action_watches.py)
         self._calculator_moments = {}
         self._stop = None
         self._rests = []  # (object id, watch): the body comes to rest where the watch fires (rest_when)
@@ -4728,11 +4730,15 @@ class Scene(
 
     def watch_position(self, object_id, x, axis=None):
         """When does the body reach position x (on `axis`, in two or three axes)?"""
+        if isinstance(object_id, action_watches.ActionPart):  # a particle or coordinate of an action world
+            return self._add_action_watch("position", object_id, x, axis)
         target = require(x, METRE, "a position")
         return self._add_watch(Watch("position", [object_id], target, self._watched_axis(axis)))
 
     def watch_velocity(self, object_id, v, axis=None):
         """When does the body reach velocity v (on `axis`, in two or three axes)?"""
+        if isinstance(object_id, action_watches.ActionPart):
+            return self._add_action_watch("velocity", object_id, v, axis)
         target = require(v, METRE_PER_SECOND, "a velocity")
         return self._add_watch(Watch("velocity", [object_id], target, self._watched_axis(axis)))
 
@@ -4774,6 +4780,43 @@ class Scene(
         if not isinstance(axis, int) or not 0 <= axis < self._axes:
             raise ValueError(f"this scene has {self._axes} axes; there is no axis {axis!r}")
         return axis
+
+    def _add_action_watch(self, kind, part, target, axis):
+        """A10.14: a watch on a particle's place or velocity, or a coordinate, of an action world; its events found
+        on the step's interpolant, each window an estimate (simulation/action_watches.py)."""
+        self._lagrangian.get(part.system)  # a system that is there
+        if part.coordinate is None:
+            require(target, METRE if kind == "position" else METRE_PER_SECOND, f"a {kind}")
+        value = target.value if hasattr(target, "value") else target
+        axis = self._watched_axis(axis) if part.coordinate is None else None
+        watch = action_watches.ActionWatch(kind, part, value, axis)
+        self._action_watches.append(watch)
+        self._occurrences[watch] = []
+        logger.info("watch: %s", watch)
+        return watch
+
+    def _action_watch_step(self, starts):
+        """A10.14: the events of the action worlds' watches crossed in the step just taken."""
+        noticed = []
+        for watch in self._action_watches:
+            record = self._lagrangian.get(watch.part.system)
+            start = starts.get(watch.part.system)
+            if start is None:
+                continue
+            system = record.system
+            runs = record.spans or [[start, record.phase]]
+            found = action_watches.crossing(system, watch, [[system.to_state(x) for x in run] for run in runs],
+                                            record.method)
+            if found is None:
+                continue
+            window, came, reason = found
+            number = len(self._occurrences[watch]) + 1
+            occurrence = Occurrence(watch, number, self._time, {}, 1 if came > 0.0 else -1)
+            occurrence.window = window
+            occurrence.reason = reason
+            self._occurrences[watch].append(occurrence)
+            noticed.append(occurrence)
+        return noticed
 
     def _add_watch(self, watch):
         for object_id in watch.object_ids:
@@ -4853,7 +4896,7 @@ class Scene(
         validation (all watches' in order of watch, or one watch's)."""
         if watch is not None:
             return list(self._occurrences[watch])
-        return [o for w in self._watches for o in self._occurrences[w]]
+        return [o for w in self._watches + self._action_watches for o in self._occurrences[w]]
 
     def calculator_moments(self, watch):
         """The calculator's moments for a watch so far: (time, {id: (x, v)})."""
@@ -5006,7 +5049,7 @@ class Scene(
         logger.info("stop_at_time: %s", time)
 
     def stop_when(self, watch):
-        if watch not in self._watches:
+        if watch not in self._watches and watch not in self._action_watches:
             raise ValueError(f"{watch} is not one of this scene's watches")
         self._stop = watch
         logger.info("stop_when: %s", watch)
@@ -5022,7 +5065,7 @@ class Scene(
             require(limit, SECOND, "a time limit")
         stop = self._stop
         backward = self._runs_backward()  # A0.17 bent: the clock counts down, and a stop lies below now
-        if stop is not None and not isinstance(stop, Watch) and (
+        if stop is not None and not isinstance(stop, (Watch, action_watches.ActionWatch)) and (
             stop.upper >= self._time.lower if backward else stop.lower <= self._time.upper
         ):
             logger.warning("run: the stop %s is not after now, %s: no step reaches it (A0.33)",
@@ -5251,8 +5294,11 @@ class Scene(
                 growing.at(self._time)
             if self._em is not None:  # A11.49: the grids catch up with the scene's clock
                 self._em.advance(self._time.value)
+            acted = []
             if not self._lookahead:
+                starts = {name: r.phase for name, r in self._lagrangian.records.items()}
                 self._lagrangian.step(self)  # A10.17: each system on the scene's clock
+                acted = self._action_watch_step(starts) if self._action_watches else []
             if not aristotle:  # A2.3: Aristotle's step bounds its own weight's change
                 self._bound_planet_model(planet_bodies, was, world)
             noticed = self._watch_step(before)
@@ -5275,7 +5321,7 @@ class Scene(
                     self._finish(occurrence)
                 for occurrence in noticed:
                     self._come_to_rest(occurrence)  # A0.50: after its window is proven
-            self._stopped = self._stop_reached(before, noticed)
+            self._stopped = self._stop_reached(before, noticed + acted)
             return noticed
         except generalized.SystemError as reason:  # A10.3, A10.8, A10.9: a system refuses
             raise ValidationError(str(reason)) from reason
@@ -5365,7 +5411,7 @@ class Scene(
     def _stop_reached(self, before, noticed):
         if self._stop is None:
             return False
-        if isinstance(self._stop, Watch):
+        if isinstance(self._stop, (Watch, action_watches.ActionWatch)):
             return any(o.watch is self._stop for o in noticed)
         if self._runs_backward():  # A0.17 bent: time falls to the stop
             return self._time.lower <= self._stop.upper < before.lower
