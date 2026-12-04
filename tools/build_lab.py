@@ -59,6 +59,7 @@ article.preset h4 { font-family: var(--font-mono); font-size: 0.78rem; font-weig
 article.preset h5, article.preset h6 { font-size: 1rem; margin: 1.2rem 0 0.4rem; }
 .charts { margin: 1rem 0; }
 .charts figcaption { margin: 0.3rem 0 0; }
+details figure { margin: 1.2rem 0 1.4rem; }
 figure { margin: 0; }
 .run { font-family: var(--font-mono); font-size: 0.78rem; }
 .refused { color: var(--refuse); font-family: var(--font-mono); }
@@ -289,7 +290,7 @@ def figures_of(scene, key, skip=()):
                    "where it has one; dashed: the calculator's closed form).")
         out.append(page.figure(plots.graph, caption, curves, xlim=(tmin, tmax), ylim=(lo - pad, hi + pad), xticks=xt, yticks=yt,
                                xlabel="time, s", ylabel=f"{name}, {shown}"))
-    return out + vector_figures(key, history_series(bodies))
+    return out + vector_figures(key, history_series(bodies), skip)
 
 
 # --- the explainers' own figures: ::: figure KIND, its lines "name: value", ended by ::: -------------------
@@ -353,7 +354,7 @@ def run_figure(scene, key, fields):
         at = [_at(times, values, t) for times, values in series]
         points.append(dict(pts=[(t, v, v, v) for v in at], ink="ink-2", label=parts[1] if len(parts) > 1 else f"t = {parts[0]} s"))
     tmin, tmax = min(ts), max(ts)
-    return page.figure(plots.graph, meta["caption"], curves, points=points, xlim=(tmin, tmax), ylim=(lo, hi),
+    return page.figure(plots.graph, inline(meta["caption"]), curves, points=points, xlim=(tmin, tmax), ylim=(lo, hi),
                        xticks=plots.nice_ticks(tmin, tmax, 4, " s"), yticks=plots.nice_ticks(lo, hi, 4),
                        xlabel="time, s", ylabel=f"{want}, {shown}")
 
@@ -385,7 +386,7 @@ def ranges_figure(fields):
     """Ranges and values on one line: each "range: name | low | high" a bar, each "point: name | value" a dot."""
     rows = [[parts[0]] + [float(x) for x in parts[1:]] for n, parts in fields if n in ("range", "point")]
     meta = _meta(fields)
-    return page.figure(_ranges_drawing, meta["caption"], rows, unit=meta.get("unit", ""), xlabel=meta.get("xlabel", ""))
+    return page.figure(_ranges_drawing, inline(meta["caption"]), rows, unit=meta.get("unit", ""), xlabel=meta.get("xlabel", ""))
 
 
 def plot_figure(fields):
@@ -410,8 +411,8 @@ def plot_figure(fields):
     ys = [p[1] for c in curves for p in c["pts"]] + [v for d in points for p in d["pts"] for v in p[2:]]
     xlo, xhi = _span(min(xs), max(xs))
     ylo, yhi = _span(min(ys), max(ys))
-    return page.figure(plots.graph, meta["caption"], curves, points=points, xlim=(xlo, xhi), ylim=(ylo, yhi),
-                       xticks=plots.nice_ticks(xlo, xhi, 4, meta.get("xunit", "")), yticks=plots.nice_ticks(ylo, yhi, 4),
+    return page.figure(plots.graph, inline(meta["caption"]), curves, points=points, xlim=(xlo, xhi), ylim=(ylo, yhi),
+                       xticks=plots.nice_ticks(xlo, xhi, 4, " " + meta["xunit"] if meta.get("xunit") else ""), yticks=plots.nice_ticks(ylo, yhi, 4),
                        xlabel=meta.get("xlabel", "x"), ylabel=meta.get("ylabel", "y"))
 
 
@@ -428,7 +429,7 @@ def explainer_figure(scene, key):
             if kind == "plot":
                 return plot_figure(fields)
             raise ValueError(f"no figure of kind {kind}")
-        except Exception as error:  # a figure that cannot be drawn is named on the page, not hidden
+        except Exception as error:  # a figure that cannot be drawn is named on the page
             return f"<p class='refused'>The figure ({kind}) could not be drawn: {html.escape(str(error))[:300]}</p>"
 
     return draw
@@ -473,7 +474,7 @@ def _span(lo, hi, floor=1.0):
     return lo - pad, hi + pad
 
 
-def vector_figures(key, series):
+def vector_figures(key, series, skip=()):
     """The path of each body in the plane (y against x), then each component of position and of velocity against time."""
     out = []
     plane = [(label, list(zip(pos["x"], pos["y"]))) for label, _, pos, _ in series if "x" in pos and "y" in pos
@@ -489,6 +490,8 @@ def vector_figures(key, series):
                                xlabel="x, m", ylabel="y, m"))
     for label, times, pos, vel in series:  # one figure per body and quantity: a body's axes, one curve each
         for data, name, shown in ((pos, "position", "m"), (vel, "velocity", "m/s")):
+            if name in skip:  # the explainer draws this quantity itself
+                continue
             curves = [dict(pts=list(zip(times, data[axis])), ink=INKS[a], label=axis)
                       for a, axis in enumerate(COMPONENTS) if axis in data and max(data[axis]) - min(data[axis]) > 1e-9]
             tmin, tmax = (min(times), max(times)) if times else (0.0, 0.0)
