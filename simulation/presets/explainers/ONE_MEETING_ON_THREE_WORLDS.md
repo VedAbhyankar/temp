@@ -69,3 +69,5 @@ $$ ½ × 1.67 m/s² × (1 s)² = 0.8 m $$
 Each world is a still sphere with a uniform pull over the 20 m (A0.14) and no air; Jupiter has no ground at all at the level of its 1 bar surface.
 
 ### Sources
+
+NASA Space Science Data Coordinated Archive, *Moon Fact Sheet* (surface gravity 1.62 m/s²); JPL Solar System Dynamics, the planetary satellite physical parameters (JUP365's G M of Jupiter, 126686531.9 ± 0.42 km³ s⁻²) and the planetary physical parameters (Jupiter's equatorial radius, 71492 ± 4 km, citing Archinal et al. 2018), both retrieved 2026-10-21, giving 24.7865 ± 0.0084 m/s²; NASA's *Jupiter Fact Sheet* (last updated 2 October 2024) prints 25.92 m/s² as its mean gravity at 1 bar, a different definition, and is not the source of the pull; MIT 8.01 Fall 1999 (Lewin), Lec. 2 (motion under constant acceleration) and Lec. 4 (free-falling reference frames).
