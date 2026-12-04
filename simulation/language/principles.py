@@ -181,6 +181,13 @@ def symmetries(world, system, states):
     at the run's states and at a generic probe beside the start."""
     rows = []
     judged = list(states) + [_probe(states[0])]
+    for term in world.terms:  # a scheduled field acts from its moment: judge L while it acts as well
+        if term.kind == "scheduled field":
+            start = term.data["time"].to_quantity()
+            until = term.data.get("until")
+            end = until.to_quantity() if hasattr(until, "to_quantity") else start + Quantity(2.0, SECOND)
+            q, v, _t = _probe(states[0])
+            judged.append((q, v, 0.5 * (start + end)))
     scheduled = any(t.kind == "scheduled field" for t in world.terms)
     moving = _places_move(system, states[0])
     verdict = noether.BROKEN if scheduled else noether.verdict(system, noether.TimeShift(), judged)
@@ -238,6 +245,7 @@ def report(world, scene=None, names=None):
     sections.append(("The theory", [f"{theory}: Galilean relativity, absolute time (A0.1), action at a distance "
                                     "(A5.1); the motion is the path that makes the action stationary (A10.1)."]))
     groups = _groups(world, scene, names)
+    impacted = {p.bodies[0] for p in world.nonvariational if p.kind == "impact" and p.bodies}
     lines = []
     invariance = []
     for label, system, states in groups:
@@ -248,6 +256,10 @@ def report(world, scene=None, names=None):
                 continue
             if len(states) == 1:
                 lines.append(f"{label}: {name}: {verdict}; keeps {kept}, {_shown(a)} at the start")
+                continue
+            if isinstance(a, Quantity) and label in impacted:
+                lines.append(f"{label}: {name}: {verdict}; keeps {kept}, {_shown(a)} at the start, until the impact at "
+                             "its watch takes it (non-variational)")
                 continue
             if isinstance(a, Quantity):
                 from mathematics.quantity import agrees
