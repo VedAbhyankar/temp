@@ -58,18 +58,24 @@ def states_of(world, scene, names, most=400):
                  for k in range(min(most, len(history)))] if len(history) > 1 else history
         p = system.p(False)
         mass = sum(_float(getattr(p, name)) for name in system.masses) or None
-        rows, points = [], []
+        rows, points, heights = [], [], []
         for t, phase, _h in picks:
             s = system.to_state(phase)
             q, v, tf = [_float(x) for x in s.q], [_float(x) for x in s.q_dot], _float(s.t)
             places, speeds = _places_and_speeds(system, q, v, tf)
             points.extend(places)
+            heights.append(min((x[1] if len(x) > 1 else x[0]) for x in places) if places else 0.0)
             u = _float(system.potential_energy(q, tf))
             rows.append({"time": tf, "speed": max(speeds, default=0.0), "potential": abs(u) / mass if mass else None,
                          "mass": mass})
         extent = _extent(points)
-        for row in rows:
+        planet = next((t.data["planet"].text for t in getattr(world, "terms", ()) if t.kind == "planet field"), None)
+        gm, radius = (_float(PLANETS[planet][0]), _float(PLANETS[planet][1])) if planet in PLANETS else (None, None)
+        for row, height in zip(rows, heights):
             row["extent"] = extent
+            if gm is not None:  # the planet's own pull: its |U|/m from the centre, not from the surface's zero
+                row.update(potential=gm / (radius + height), source_mass=gm / _float(G), height=height,
+                           radius=radius)
         return rows
     planet = scene.planet if scene is not None and not callable(scene.planet) else None
     gm, radius = (PLANETS[planet] if planet in PLANETS else (None, None))

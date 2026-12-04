@@ -301,7 +301,7 @@ def report(world, scene=None, names=None):
     sections.append(("The non-variational parts", _nonvariational(world)))
     if world.subsystems or any("into" in part.data for part in world.nonvariational):
         sections.append(("Subsystems and couplings", subsystem_lines(world, scene)))
-    sections.append(("The regime", _regime(world, groups)))
+    sections.append(("The regime", _regime(world, groups, scene, names)))
     sections.append(("The assumptions", _assumptions(world, groups, scene)))
     return sections
 
@@ -440,27 +440,22 @@ def _constraints(world):
     return lines or ["none: every particle is free"]
 
 
-def _regime(world, groups):
+def _regime(world, groups, scene=None, names=None):
+    """The tree's inference over the run's states (simulation/language/regime.py: infer, then walk from the node it
+    picks to the root), and the steps; at the start alone (the sandbox's Guide, no run) the walk is left to the run."""
+    from simulation.language import regime
     lines = []
-    speeds = []
-    for _label, system, states in groups:
-        record = None if world.form is not None else system_record(groups)
-        for q, v, t in (states if record is None else _picks(record, 200)):
-            speeds.extend(_speeds(system, q, v, t))
-    if speeds and max(speeds) == 0.0:
-        lines.append("v/c = 0 at the start, which is at rest: the run's speeds are read by tools/world.py principles")
-    elif speeds:
-        lines.append(f"v/c at most {max(speeds) / C:.3g} over the states read: Newtonian kinematics, its model error "
-                     f"of order (v/c)^2 = {(max(speeds) / C) ** 2:.2g}")
-    planet = next((t for t in world.terms if t.kind == "planet field"), None)
-    if planet is not None:
-        name = planet.data["planet"].text
-        gm, radius = PLANETS[name]
-        weak = _float(gm) / (_float(radius) * C * C)
-        mass = max((_float(p.mass.to_quantity()) for p in world.particles if p.mass is not None), default=0.0)
-        big = _float(gm) / _float(G)
-        lines.append(f"{name}: G M / (R c^2) = {weak:.3g}, a weak field (general relativity's correction of that "
-                     f"order); m/M = {mass / big:.3g}, the planet held still")
+    if scene is None:
+        lines.append("the tree's walk reads the run's states: tools/world.py principles or theory")
+    else:
+        states = regime.states_of(world, scene, names)
+        precision, basis = regime.precision_of(scene, names, states)
+        inference = regime.infer(world, states, precision, basis)
+        lines.append(f"theory     {regime.tree.SHORT[inference.node]}")
+        lines.append(f"precision  {precision:.3g} m, {basis}")
+        lines.extend(inference.lines)
+        if inference.warning:
+            lines.append(f"warning: {inference.warning}")
     if world.form is not None:
         lines.append(f"the steps: {integrator(world, groups, _SCENE.get('scene'))[0]}")
     else:
