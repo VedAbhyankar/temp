@@ -80,7 +80,9 @@ class Clock:
         self._timer.start()
         self.refresh()
         record = self.preview_record
-        if self._playhead is None and record is not None and record.read_s > RECORDED_READ and self._wants_recorded():
+        if self._playhead is None and record is not None and not self._step_cost and self._recorded_ok():
+            self._advance(1)  # what a step costs is known at the click, so the first frame need not find it out
+        if self._playhead is None and record is not None and (record.read_s > RECORDED_READ or self._step_cost) and self._wants_recorded():
             self._enter_recorded()  # a scene that is dear to read plays from the recording from the click on
             self._draw_recorded()  # its first frame is drawn here, at the click, where the first drawing's cost is not a hitch
 
