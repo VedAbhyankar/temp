@@ -1,4 +1,3 @@
-language 1
 scene "Skaters push apart with the third law off"
   description "The same 200 N push for 0.5 s, on the heavy skater alone: it leaves at 1 m/s, the light one stays put, and the pair gains 100 kg m/s from nothing."
   follow "Heavy skater"

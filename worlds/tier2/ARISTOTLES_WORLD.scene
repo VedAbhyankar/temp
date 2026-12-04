@@ -1,4 +1,3 @@
-language 1
 scene "Aristotle's world: a thrown stone falls straight down"
   description "In Aristotle's world, v = F / R in a medium of 10 kg/s: stones of 1 kg and 2 kg thrown at 10 m/s across and 10 m/s up lose the throw at once and fall straight down at 0.982 and 1.964 m/s, equal distances in equal times; Galileo's folio 107v gives d as t^2.01, and refutes the law by 278 standard deviations."
   follow "Heavy stone"

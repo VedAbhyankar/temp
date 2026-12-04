@@ -1,4 +1,3 @@
-language 1
 scene "An apple in a falling elevator"
   description "An elevator and an apple fall from 100 m in the Earth's real pull, read from the elevator: the apple floats, its weight balanced by the frame's force -m A, and drifts up 2.3 micrometres in a second, the tide."
   follow Apple

@@ -1,0 +1,25 @@
+scene "Friction heats the floor"
+  description "A 0.5 kg block on a spring of 50 N/m slides at 2 m/s over an aluminium sheet with a friction coefficient of 0.3. The Rayleigh function mu m g |v| takes energy from the motion and puts it into the sheet, whose temperature rises by dU/C. Friction is set-valued at rest: the block turns four times and sticks where the spring pulls less than mu m g. The energy balance closes over the run."
+  no_evidence "an idealized block with the scenario's own numbers: the sheet's support balances the planet's pull, Coulomb's law of friction with one coefficient (a fitted law), a sheet of 10 g at one temperature"
+
+tier 10
+
+axes 2
+step 0.001 s
+theory newtonian
+
+particle Block
+  mass 0.5 kg
+  place (0 m, 0 m)
+  velocity (2 m/s, 0 m/s)
+anchor Wall
+  place (-1 m, 0 m)
+potential spring 1 / 2 * 50 N/m * (distance(Block, Wall) - 1 m)^2
+subsystem Sheet
+  capacity 8.97 J/K
+  temperature 293.15 K
+  relaxation 0.0103 s
+dissipation friction 0.3 * 0.5 kg * surface_pull(earth) * norm(Block.v)
+  into Sheet
+
+stop at 2 s

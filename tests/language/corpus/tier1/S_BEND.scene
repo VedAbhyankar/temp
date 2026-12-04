@@ -1,4 +1,3 @@
-language 1
 scene "An S-bend"
   description "A road y = 20 sin(πx/100) m driven at 15 m/s along: the curvature is -0.01974/m at the first crest, zero at 100 m, and +0.01974/m at the second."
   follow "Car"

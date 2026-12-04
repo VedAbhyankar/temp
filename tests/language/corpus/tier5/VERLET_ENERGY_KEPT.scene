@@ -1,4 +1,3 @@
-language 1
 scene "Verlet keeps the ball's energy"
   description "Tier 3's trigger answered: the 1 kg ball dropped from 490 m at 0.1 s steps keeps its 4802 J to rounding under velocity Verlet, where forward Euler gained 48.02 J."
   follow Ball

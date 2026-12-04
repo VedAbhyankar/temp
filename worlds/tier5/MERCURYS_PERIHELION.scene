@@ -1,4 +1,3 @@
-language 1
 scene "Mercury's perihelion, the first hint"
   description "The planets turn Mercury's perihelion 530.1 arcseconds a century in Newton's law, Clemence 531.5; with the equinox's 5025.6 that leaves 44 of the observed 5599.7 unexplained, 68 standard uncertainties out: the trigger to Tier 15b."
   follow Mercury

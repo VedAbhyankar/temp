@@ -1,4 +1,3 @@
-language 1
 scene "Energy of a dropped ball"
   description "The spec's first Tier 3 scenario: 2 kg dropped from 20 m on the Earth keeps its 392.81 J, kinetic plus potential, at every step, and lands with all of it as kinetic energy."
   follow Ball

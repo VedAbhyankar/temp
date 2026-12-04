@@ -695,7 +695,7 @@ def check(tree, *, file="program.scene", sources, env=None, names=None, table=No
     name, so that a let or a param in a count slot is typed by its value; a name with no value here is undecided.
     table is the construct table (tables.load_constructs by default)."""
     constructs = table if table is not None else tables.load_constructs()
-    loaded = tables.load(1)
+    loaded = tables.load()
     axes = _axes(tree, sources, file, constructs)
     kinds = {} if names is None else {name: declared.kind for (_, name), declared in names.declarations.items()}
     checker = _Checker(file, sources, dict(env or {}), constructs, loaded.units, loaded.functions, axes, kinds)

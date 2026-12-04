@@ -1,4 +1,3 @@
-language 1
 scene "A circle in a taxicab world"
   description "A circle of radius 10 m in the taxicab metric is a diamond of circumference 80 m, four times its diameter; a body round it, kicked at its corners every 2 s, moves at 10 m/s taxicab on every side and has no acceleration between the corners."
   follow Stone

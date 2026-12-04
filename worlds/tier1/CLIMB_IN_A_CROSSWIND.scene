@@ -1,4 +1,3 @@
-language 1
 scene "Climbing in a crosswind"
   description "Climbing at (0, 3, 40) m/s through air drifting at 9 m/s across: 41.110 m/s over the ground, and 300 m up at 100 s, 900 m downwind."
   follow Plane

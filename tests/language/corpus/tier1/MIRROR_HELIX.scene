@@ -1,4 +1,3 @@
-language 1
 scene "A helix and its mirror image"
   description "A right-handed helix of radius 0.5 m climbing at 0.6 m/s, and its mirror image climbing down: the triple product of each triad is +4.8 m³/s⁶ and −4.8 m³/s⁶."
   follow "Right helix"

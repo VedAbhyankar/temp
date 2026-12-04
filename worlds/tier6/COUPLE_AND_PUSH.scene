@@ -1,4 +1,3 @@
-language 1
 scene "A couple and a push"
   description "Two 1 N thrusters at the ends of a 2 m plank: pointed opposite ways they spin it in place at 3 rad/s after 3 s, its centre fixed; pointed the same way they move another plank at 1 m/s without turning it."
   follow "Plank turned by a couple"

@@ -1,4 +1,3 @@
-language 1
 scene "A spacecraft docks"
   description "1000 kg: 500 N for 10 s, a 20 s coast at 5 m/s, 500 N back for 10 s: at rest 150 m on at 40 s."
   follow Spacecraft

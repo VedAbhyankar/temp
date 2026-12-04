@@ -2,21 +2,14 @@
 
     python tools/language_tutorial.py refresh [CHAPTER ...]   rewrite each chapter's quoted programs and outputs
     python tools/language_tutorial.py check [CHAPTER ...]     list every quotation that differs from its run, exit 1 if any
-    python tools/language_tutorial.py find FILE               the search of the program's `find` statement (W10)
-    python tools/language_tutorial.py sweep FILE              every member of the program's sweeps, run and answered (W1)
 
 A chapter (`docs/language/tutorial/NN_name.md`) holds two kinds of block, each opened by a comment line:
 
-    <!-- include: 01_first_drop.scene -->      the next fenced block is that program, from tests/language/tutorial/
-    <!-- run: check 01_first_drop.scene -->    the next fenced block is the command and its output
+    <!-- include: 01_first_drop.scene -->        the next fenced block is that program, from tests/language/tutorial/
+    <!-- run: stage check 01_first_drop.scene --> the next fenced block is the command and its output
 
-A `run` comment names a command of tools/world.py (check, run, explain, ask, bends, fmt) or of this tool (find,
-sweep) and its arguments, split as a shell splits them. `ask FILE --each | E1 ; E2` feeds the expressions E1 and E2 on
-the standard input, one a line; a trailing `::first N` keeps the first N lines of the output. A comment `<!-- waits: BRANCH -->` before either marks a block whose program needs a
-branch not yet merged; `check` lists such a block as waiting and does not run it.
-
-`find` and `sweep` are answered by this tool in the tutorial's own form; tools/world.py also has `find`, and runs a
-sweep as a table with `run`. Standard library and simulation/language only; run from the repository's root.
+A `run` comment names a command of tools/world.py and its arguments, split as a shell splits them. A trailing
+`::first N` keeps the first N lines of the output. Standard library only; run from the repository's root.
 """
 
 from __future__ import annotations
@@ -80,20 +73,14 @@ def program_text(name: str) -> str:
 
 
 def command_of(argument: str):
-    """The argument of a `run` marker as (the shown command, the argv, the standard input): `ask FILE --each | A ; B`
-    reads A and B, one a line, from the standard input."""
+    """The argument of a `run` marker as (the shown command, the argv, the standard input)."""
     stdin = None
     argument = argument.split(" ::first ")[0]
-    if " | " in argument:
-        argument, expressions = argument.split(" | ", 1)
-        stdin = "\n".join(part.strip() for part in expressions.split(";")) + "\n"
     words = shlex.split(argument)
     verb, rest = words[0], words[1:]
     rest = [f"tests/language/tutorial/{w}" if w.endswith(".scene") else w for w in rest]
-    tool = "tools/language_tutorial.py" if verb in ("find", "sweep") else "tools/world.py"
+    tool = "tools/world.py"
     shown = "python " + tool + " " + " ".join(shlex.quote(w) if " " in w else w for w in [verb, *rest])
-    if stdin is not None:
-        shown = "printf '" + stdin.replace("\n", "\\n") + "' | " + shown
     return shown, [sys.executable, str(ROOT / tool), verb, *rest], stdin
 
 
@@ -133,19 +120,9 @@ def programs() -> list:
     return sorted(p.name for p in PROGRAMS.glob("*.scene"))
 
 
-def verb_of(name: str) -> str:
-    """The command that runs a program: `sweep` or `find` where it holds that statement, else `run`."""
-    text = program_text(name)
-    for verb in ("sweep", "find"):
-        if "_error_" not in name and any(line.startswith(verb + " ") for line in text.split("\n")):
-            return verb
-    return "run"
-
-
 def status_of(name: str):
     """(exit status, output) of a program's command; the status is 1 for a program that holds an error."""
-    argv = [sys.executable, str(ROOT / ("tools/language_tutorial.py" if verb_of(name) != "run" else "tools/world.py")),
-            verb_of(name), f"tests/language/tutorial/{name}"]
+    argv = [sys.executable, str(ROOT / "tools/world.py"), "run", f"tests/language/tutorial/{name}"]
     try:
         done = subprocess.run(argv, capture_output=True, text=True, cwd=ROOT, timeout=TIMEOUT)
         return done.returncode, done.stdout + done.stderr
@@ -203,67 +180,12 @@ def chapter_files(names) -> list:
     return sorted(p for p in CHAPTERS.glob("[0-9][0-9]_*.md"))
 
 
-# find and sweep -----------------------------------------------------------------------------------------------
-
-def find_command(argv) -> int:
-    from simulation.language import search
-    path = Path(argv[0])
-    try:
-        found = search.find(path.read_text(encoding="utf-8"), file=argv[0], folder=path.parent)
-    except search.SearchError as refusal:
-        from simulation.language import errors
-        print(f"find: {refusal}")
-        for error in refusal.errors:
-            print(errors.format_error(error, {argv[0]: tuple(path.read_text(encoding="utf-8").split("\n"))}))
-        return 1
-    lines = search.report_lines(found)
-    if "--record" in argv:
-        shown = lines
-    else:  # the header, the cells that meet the goal and the cells still open; the others are counted
-        shown = lines[:1] + [line for line, cell in zip(lines[1:], found.cells)
-                             if cell.status in (search.MEETS, search.OPEN)]
-        counts = {}
-        for cell in found.cells:
-            counts[cell.status] = counts.get(cell.status, 0) + 1
-        shown.append("cells by status: " + ", ".join(f"{n} {status}" for status, n in sorted(counts.items())) + ".")
-    for line in shown:
-        print(line)
-    return 0
-
-
-def sweep_command(argv) -> int:
-    from simulation.language import answers, errors, lower, tables
-    from simulation.language import run as runner
-    from scene_tools import run as tools_run
-    path = Path(argv[0])
-    text = path.read_text(encoding="utf-8")
-    sources = {argv[0]: tuple(text.split("\n"))}
-    found = list(lower.diagnose(text, file=argv[0], table=tables.load_constructs(), folder=path.parent, root=ROOT))
-    if found:
-        print(errors.format_report(sorted(found, key=errors.sort_key), sources))
-        return 1
-    members = lower.lower_family(text, file=argv[0], folder=path.parent, root=ROOT)
-    print(f"{path.name}: {len(members)} members.")
-    for key, form in members:
-        result = runner.run(form)
-        print(f"{key}: run to {result.stop}.")
-        for line in tools_run.watch_lines(result, form):
-            print(line)
-        for line in tools_run.answer_lines(answers.answer_questions(result, form), sources):
-            print(line)
-    return 0
-
-
 def main(argv) -> int:
     if not argv:
         print(__doc__)
         return 2
     verb, rest = argv[0], argv[1:]
     sys.path.insert(0, str(ROOT / "tools"))
-    if verb == "find":
-        return find_command(rest)
-    if verb == "sweep":
-        return sweep_command(rest)
     if verb == "refresh":
         for path in chapter_files(rest):
             print(f"{path.name}: {refresh(path)} quotations refreshed.")

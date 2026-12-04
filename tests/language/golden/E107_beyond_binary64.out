@@ -1,2 +1,2 @@
-E107_beyond_binary64.scene:3:11-17: error E107: 1e400 m is beyond binary64's largest number, 1.7976931348623157e308 m (A0.2).
+E107_beyond_binary64.scene:2:11-17: error E107: 1e400 m is beyond binary64's largest number, 1.7976931348623157e308 m (A0.2).
   help: write a value within binary64's range; space and time hold no infinite values.

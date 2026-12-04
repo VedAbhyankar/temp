@@ -465,11 +465,6 @@ class _Names:
             self.let(alt)
         elif isinstance(alt, S.Param):
             self.param(alt)
-        elif isinstance(alt, S.Sweep):
-            self.ref(alt.name, ("param",), message="{name} is a {kind}, and a sweep takes a param.",
-                     help_text="sweep a param the program declares.")
-            for value in (alt.first, *alt.rest, alt.end, alt.step):
-                self.expr(value)
         elif isinstance(alt, S.Include):
             for binding in alt.bindings:
                 self.expr(binding.value, ("param", None, None))
@@ -487,11 +482,6 @@ class _Names:
         elif isinstance(alt, S.Compare):
             self.expr(alt.left)
             self.expr(alt.right)
-        elif isinstance(alt, S.Find):
-            self.ref(alt.name, ("param",), message="{name} is a {kind}, and find searches a param.",
-                     help_text="search a param the program declares.")
-            for value in (alt.quantity, alt.target, alt.tolerance):
-                self.expr(value)
         elif isinstance(alt, S.ModelError):
             self.expr(alt.value)
         elif isinstance(alt, S.Shot):

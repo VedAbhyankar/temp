@@ -1,4 +1,3 @@
-language 1
 scene "Galileo's own roots on folio 116v"
   description "The five roots Galileo wrote for folio 116v, each placed as the range of the values that cut to it, from n to n + 1 punti: each range holds the exact root of the folio's own inputs."
   follow "Root 1306 punti"

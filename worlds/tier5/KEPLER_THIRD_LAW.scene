@@ -1,4 +1,3 @@
-language 1
 scene "Kepler's third law, the six planets"
   description "The six planets Kepler knew, each started at its perihelion from JPL's elements, circle the Sun: Mercury is back at its start after 88 days. Kepler's 1619 periods and JPL's follow a^(3/2), and Jupiter's period is 0.045% shorter than the law without its own mass gives, 22.8 standard deviations."
   follow Mercury

@@ -1,4 +1,3 @@
-language 1
 scene "Two masses on a spring in space"
   description "1 kg and 2 kg joined by a spring of 20 N/m, far from every pull: every translation and the turn are symmetries, so the momentum and the angular momentum are kept, and L is Galilean invariant."
   no_evidence "an idealized pair with the scenario's own numbers: a massless spring obeying Hooke's law, nothing else in the world"

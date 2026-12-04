@@ -1,4 +1,3 @@
-language 1
 scene "A corner sends a ball back"
   description "A ball at (2, −1) m/s strikes the two walls of a right-angled corner and leaves at (−2, 1) m/s, 9 cm beside its own path: each wall reverses one component of the velocity."
   follow Ball

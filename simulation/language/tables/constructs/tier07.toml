@@ -1,7 +1,7 @@
 # The construct rows of Tier 7 (sprint K9 of docs/project/plans/language_spec.md, sections 12.3 and 12.5; I6, D28): the
 # static body (A7.1), friction between two bodies (A8.3) and the solver (A7.5, A8.20). Each row: word; forms (section
 # 2.8's signatures with each hole named by its slot); slots, each with its type, required, and its default with the
-# default's assumption (S36); phase (I3); once (S53); tier and assumption; calls (W1 templates); since; say (T4);
+# default's assumption (S36); phase (I3); once (S53); tier and assumption; calls (W1 templates);
 # example (T10); declares (the kind the row's name takes, where it is not the word).
 #
 # Open points, left as the brief and the specification give them (see the sprint's report):
@@ -41,7 +41,6 @@ phase = 3
 once = false
 tier = "7"
 assumption = "A7.1"
-since = 1
 declares = "body"
 block = ["shape"]
 # add_static_body(name, x, shape, orientation): the static body's shape is its property (owner static, below), built by
@@ -50,8 +49,6 @@ calls = [
   { method = "add_static_body", args = { name = "name", x = "x", orientation = "angle" }, when = "shape", if = { shape = "disc" }, build = "physics.rotation.shapes.Disc", build_args = { radius = "disc_radius" }, build_param = "shape" },
   { method = "add_static_body", args = { name = "name", x = "x", orientation = "angle" }, when = "shape", if = { shape = "box" }, build = "physics.rotation.shapes.Box", build_args = { width = "box_width", height = "box_height" }, build_param = "shape" },
 ]
-say = "a static body named {name}, a floor or a wall that never moves"
-slot_say = { x = "{owner} stands at {x}", angle = "{owner} is turned by {angle}" }
 example = "static Floor\n  shape box 4.0 m by 1.0 m\n  x (0.0, -0.5) m"
 
 [[construct]]
@@ -65,10 +62,7 @@ phase = 3
 once = true
 tier = "7"
 assumption = "A7.1"
-since = 1
 calls = []
-say = "its shape is the outline a contact meets (A7.1)"
-slot_say = { disc_radius = "a disc of radius {disc_radius}", box_width = "a box {box_width} wide", box_height = "{box_height} high" }
 example = "static Floor\n  shape box 4.0 m by 1.0 m\n  x (0.0 m, -0.5 m)"
 
 [[construct]]
@@ -82,12 +76,9 @@ phase = 4
 once = false
 tier = "8"
 assumption = "A8.3"
-since = 1
 calls = [
   { method = "set_friction", args = { first = "first", second = "second", static = "static", kinetic = "kinetic" } },
 ]
-say = "{first} and {second} rub: static friction {static}, kinetic friction {kinetic}"
-slot_say = { static = "{owner}'s static coefficient is {static}", kinetic = "{owner}'s kinetic coefficient is {kinetic}" }
 example = "friction between Floor and Ball\n  static 0.5\n  kinetic 0.4"
 
 [[construct]]
@@ -98,9 +89,7 @@ phase = 2
 once = true
 tier = "7"
 assumption = "A7.5"
-since = 1
 calls = [
   { method = "set_solver", args = { kind = "solver" }, when = "solver" },
 ]
-say = "the scene's solver is {solver}"
 example = "solver tier_8"

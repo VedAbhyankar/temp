@@ -1,4 +1,3 @@
-language 1
 scene "Each bounce a quarter as high"
   description "The same ball with e = 0.5 rises to 0.25 m, then 0.0625 m, then 0.0156 m: each bounce keeps half the speed and a quarter of the height, h' = e² h."
   follow Ball

@@ -1,4 +1,3 @@
-language 1
 scene "A satellite under forward Euler"
   description "The same satellite under forward Euler, the known-bad baseline: every step adds energy, and in three turns it spirals out to 15 800 km. At 8820 s the Assumptions panel flags the World's error estimate as untrusted, its premise failed, while the ranges, by then 40 000 km wide, still hold the true circle."
   follow Satellite

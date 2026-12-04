@@ -43,7 +43,7 @@ SHOWS = (
 # The annotations of section 2.7, in K5's order (group 2).
 ANNOTATIONS = ("description", "follow", "view", "show", "strobe", "scale", "stacked", "steps", "saved", "no_evidence")
 
-# The groups of K5. Group 1 holds the version line and the header (or the part's title), printed in one group.
+# The groups of K5. Group 1 holds the header (or the part's title), printed in one group.
 TIERS, INCLUDES, LETS, BENDS, SETTINGS, MODEL, DECLARATIONS, THINGS, WATCHES, STOP, QUESTIONS, FILM = range(3, 15)
 FILM_ORDER = {S.Film: 0, S.Shot: 1, S.Caption: 2, S.Still: 3}  # K5 group 14: the film's line, its shots, captions, stills
 PHASE_GROUP = {1: BENDS, 2: SETTINGS, 3: DECLARATIONS, 4: THINGS, 5: THINGS}
@@ -56,9 +56,9 @@ class PrinterError(ValueError):
 
 
 @functools.lru_cache(maxsize=None)
-def _lexicon(version):
+def _lexicon():
     """The words a bare name may not be (S2) and the identifier form of L7, from the tables of one version."""
-    loaded = tables.load(version)
+    loaded = tables.load()
     reserved = frozenset(loaded.keywords) | frozenset(loaded.units) | frozenset(loaded.functions)
     identifier = next(cls.pattern for cls in loaded.tokens if cls.name == "identifier")
     return reserved, identifier
@@ -95,7 +95,7 @@ def _names_used(node, found):
 @dataclass(frozen=True)
 class _Entry:
     """A statement of the program in its place: its group (K5), its sub-order within the group, its program order,
-    its lines, and for a let, a param or a sweep, the name it declares and the names it uses (K5, group 5)."""
+    its lines, and for a let or a param, the name it declares and the names it uses (K5, group 5)."""
 
     group: int
     sub: int
@@ -157,10 +157,10 @@ def value_text(value):
 class _Writer:
     """The printer's state: the construct table and the words of the version's lexicon."""
 
-    def __init__(self, constructs, version):
+    def __init__(self, constructs):
         self.constructs = constructs
         self.table_order = {id(row): position for position, row in enumerate(constructs.rows)}
-        self.reserved, self.identifier = _lexicon(version)
+        self.reserved, self.identifier = _lexicon()
 
     # ---- names, numbers, units and values (K3, K4, K6) -------------------------------------------------------------
 
@@ -387,12 +387,6 @@ class _Writer:
                 + " in [" + self.expr(alt.low) + ", " + self.expr(alt.high) + "]"
             )
             return text + (" as " + alt.label.text if alt.label is not None else "")
-        if isinstance(alt, S.Sweep):
-            if alt.end is not None:
-                rest = " over " + self.expr(alt.first) + " to " + self.expr(alt.end) + " by " + self.expr(alt.step)
-            else:
-                rest = " over " + ", ".join(self.expr(e) for e in (alt.first,) + alt.rest)
-            return "sweep " + self.ident(alt.name) + rest
         if isinstance(alt, S.Include):
             text = "include " + self.ident(alt.name)
             if alt.bindings:
@@ -425,11 +419,6 @@ class _Writer:
         if isinstance(alt, S.Compare):
             text = "compare " + self.expr(alt.left) + " with " + self.expr(alt.right)
             return text + (" as " + alt.label.text if alt.label is not None else "")
-        if isinstance(alt, S.Find):
-            return (
-                "find " + self.ident(alt.name) + " where " + self.expr(alt.quantity) + " = "
-                + self.expr(alt.target) + " within " + self.expr(alt.tolerance)
-            )
         if isinstance(alt, S.Film):
             text = "film"
             if alt.fps is not None:
@@ -528,12 +517,12 @@ class _Writer:
         lead = len(lines)
         lines.append(self.single(alt))
         group = {
-            S.Tier: TIERS, S.Include: INCLUDES, S.Let: LETS, S.Param: LETS, S.Sweep: LETS, S.Bend: BENDS,
+            S.Tier: TIERS, S.Include: INCLUDES, S.Let: LETS, S.Param: LETS, S.Bend: BENDS,
             S.ModelError: MODEL, S.Laws: MODEL, S.Watch: WATCHES, S.Stop: STOP,
-            S.Ask: QUESTIONS, S.Evidence: QUESTIONS, S.Compare: QUESTIONS, S.Find: QUESTIONS,
+            S.Ask: QUESTIONS, S.Evidence: QUESTIONS, S.Compare: QUESTIONS,
             S.Film: FILM, S.Shot: FILM, S.Caption: FILM, S.Still: FILM,
         }[type(alt)]
-        declares = alt.name.text if isinstance(alt, (S.Let, S.Param, S.Sweep)) else None
+        declares = alt.name.text if isinstance(alt, (S.Let, S.Param)) else None
         uses = set()
         if group == LETS:
             _names_used(alt, uses)
@@ -541,7 +530,7 @@ class _Writer:
         return _Entry(group, sub, index, tuple(lines), declares, frozenset(uses), lead)
 
     def in_name_order(self, lets):
-        """The lets, params and sweeps: each after the names it uses, the rest in the program's order (K5, group 5).
+        """The lets and params: each after the names it uses, the rest in the program's order (K5, group 5).
         A statement moves only as far as its names need, so the earliest statement that is ready goes next (I3)."""
         declared = {}
         for position, entry in enumerate(lets):
@@ -555,7 +544,7 @@ class _Writer:
         while remaining:
             ready = [position for position in remaining if needs[position] <= done]
             if not ready:
-                raise PrinterError("the lets, params and sweeps name one another in a cycle (E310)")
+                raise PrinterError("the lets and params name one another in a cycle (E310)")
             position = ready[0]
             remaining.remove(position)
             done.add(position)
@@ -593,8 +582,6 @@ class _Writer:
 
     def program(self, tree):
         lines = self.comments(tree.comments, 0)
-        lines += self.comments(tree.version.comments, 0)
-        lines.append("language " + tree.version.number.text)
         body = tree.body
         lines += self.comments(body.comments, 0)
         if isinstance(body, S.SceneFile):
@@ -618,5 +605,5 @@ def write_program(tree, constructs):
 
     `constructs` is the construct table (tables.load_constructs): each construct's phase and the order of its
     block's properties come from it; a word it does not hold is a PrinterError."""
-    writer = _Writer(constructs, int(tree.version.number.text))
+    writer = _Writer(constructs)
     return writer.program(tree)

@@ -4,7 +4,7 @@ table, optics.
 K19: the optical table with its ray, beam, lens and mirror, and the driven charge. K20: the prism, slab, drop, hot road,
 Fermat's path and the what-if. K21: the wave bench with its slit, double slit, disc, gap and plates. K22: the film wedge,
 Newton's rings and the coating. The file simulation/language/tables/constructs/tier11d.toml loads with these rows, each
-with its forms, slots, phase, once, tier, assumption, calls, say, slot_say and example (I6).
+with its forms, slots, phase, once, tier, assumption, calls and example (I6).
 
 The elements are top-level constructs on their table or bench (`ray <name> on <table>`, the K18 precedent of field_source):
 a block element's own name would be overwritten by its owner's in lower.py's _owned. Only what_if is a block line of its
@@ -35,19 +35,19 @@ PROPERTY_OWNER = {"what_if": "optical_table"}  # a block line of its table, with
 ON = {**{word: "table" for word in OPTICS}, **{word: "bench" for word in BENCH}}  # the slot that names the owner
 LIST_BUILT = ("double_slit", "gap", "plates", "film_wedge", "newtons_rings")  # the Scene's tuples, one value stated
 CORPUS_PROGRAMS = 23
-PROGRAM_HEADER = 'language 1\nscene "Example"\naxes 2\ntier 11d\n'
+PROGRAM_HEADER = 'scene "Example"\naxes 2\ntier 11d\n'
 
 
 @pytest.fixture(scope="module")
 def table():
-    return tables.load_constructs(1, CONSTRUCTS)
+    return tables.load_constructs(CONSTRUCTS)
 
 
 def _program(text):
     """The top-level constructs of an example, each with its block lines as its block."""
-    lines = _lines("language 1\n" + text + "\n")
+    lines = _lines(text + "\n")
     tops = []
-    for depth, tokens in lines[1:]:
+    for depth, tokens in lines:
         if depth == 0:
             tops.append([tokens, []])
         else:
@@ -76,10 +76,10 @@ def test_the_tier11d_rows_are_in_the_tier11d_file_with_their_fields(table):
     for word in ROWS:
         row = _row(table, word)
         assert "tier11d.toml" in row.where, (word, row.where)
-        assert row.tier == "11d" and row.since == 1, word
+        assert row.tier == "11d", word
         assert row.phase == (4 if word == "what_if" else 3), word
         assert row.once is False, word
-        assert row.built and row.say and row.example and row.calls, word
+        assert row.built and row.example and row.calls, word
         assert row.assumption.startswith("A11."), word
 
 

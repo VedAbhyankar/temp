@@ -1,4 +1,3 @@
-language 1
 scene "The Moon at half the distance"
   description "The Moon at 192200 km: its tide grows eightfold, to 4.3 m, and the Sun's share of a spring tide falls from 0.46 to 0.06 of the Moon's."
   follow Earth

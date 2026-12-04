@@ -1,10 +1,6 @@
-"""`pin [PART ...] [--check]` (T7): writes worlds/scene.lock, the SHA-256 hash of each part's bytes (D20, E702).
-
-A part is a .scene file under worlds/ whose first statement after the version line is `part`. `pin` writes every part's
-entry; `pin PART ...` pins the parts named (a name or a path) and keeps the other entries. For each entry it changes,
-it prints the old and the new hash and the programs of worlds/ and tests/language/corpus that include the part, so the
-runs the change reaches are read again. `pin --check` writes nothing and exits 1 where the lock and the parts differ: an
-entry with no part, a part with no entry, or a hash that differs. The compiler reads the lock; `pin` is its one writer.
+"""`pin [PART ...] [--check]` writes worlds/scene.lock: the SHA-256 hash of each part under worlds/. With PART names,
+it pins those parts and keeps the other entries. For each changed entry, it prints the old and the new hash and the
+programs that include the part. `--check` writes nothing and exits 1 if the lock and the parts differ.
 """
 
 from __future__ import annotations

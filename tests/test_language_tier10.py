@@ -37,7 +37,7 @@ CALLS = {  # the Scene method each row's calls name, and the parameters it takes
     "section": ("add_section",),
 }
 SYSTEM_CONTEXT = "system Pendulum pendulum\n  start 0.5 rad\n  start_rate 0.0 rad/s\n  integrator rk4\n"
-HEADER = 'language 1\nscene "Tier 10 check"\naxes 1\ntier 10\nstep 0.01 s\n'
+HEADER = 'scene "Tier 10 check"\naxes 1\ntier 10\nstep 0.01 s\n'
 STOP = "stop at 1 s\n"  # every program states its stop (E604); the arrival's own program stops at its watch
 
 
@@ -47,14 +47,14 @@ def _stopped(text):
 
 @pytest.fixture(scope="module")
 def table():
-    return tables.load_constructs(10, CONSTRUCTS)
+    return tables.load_constructs(CONSTRUCTS)
 
 
 def _program(text):
     """The top-level constructs of an example, each with its property lines as its block."""
-    lines = _lines("language 1\n" + text + "\n")
+    lines = _lines(text + "\n")
     tops = []
-    for depth, tokens in lines[1:]:
+    for depth, tokens in lines:
         if depth == 0:
             tops.append([tokens, []])
         else:
@@ -70,11 +70,11 @@ def test_the_four_rows_are_in_the_tier10_file_with_their_tier_assumption_phase_a
     for word in TIER10_WORDS:
         row = table.top[word]
         assert "tier10.toml" in row.where, (word, row.where)
-        assert row.tier == "10" and row.since == 1, word
+        assert row.tier == "10", word
         assert row.assumption.startswith("A10."), (word, row.assumption)
         assert row.phase == PHASE, word
         assert row.once is False, word
-        assert row.built and row.say and row.example, word
+        assert row.built and row.example, word
 
 
 def test_the_forms_are_the_signatures_of_section_2_8(table):
@@ -137,7 +137,7 @@ def test_each_call_names_a_method_of_the_scene_and_takes_its_arguments(table, wo
 
 def test_the_system_s_start_is_the_builder_s_pair_of_its_two_properties(table):
     call = table.top["system"].calls[0]
-    assert call["build"] == "simulation.language.builders.start_state"
+    assert call["build"] == "simulation.language.engine_values.start_state"
     assert call["build_args"] == {"q": "start", "rate": "start_rate"}
     assert call["build_as"] == "start" and call["args"] == {"name": "name", "kind": "kind"}
 
@@ -146,7 +146,7 @@ def test_a_system_lowers_to_its_pair_and_its_integrator(table):
     form = lower.lower(HEADER + SYSTEM_CONTEXT + STOP, file="example.scene")
     system = [call for call in form.calls if call.method == "add_lagrangian_system"][0]
     assert isinstance(system.args["start"].value, F.Build)
-    assert system.args["start"].value.builder == "simulation.language.builders.start_state"
+    assert system.args["start"].value.builder == "simulation.language.engine_values.start_state"
     integrator = [call for call in form.calls if call.method == "set_system_integrator"][0]
     assert integrator.args["method"].value.word == "rk4"
 

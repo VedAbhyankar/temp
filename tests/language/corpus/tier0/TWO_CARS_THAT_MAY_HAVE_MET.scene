@@ -1,4 +1,3 @@
-language 1
 scene "Two cars that may have met"
   description "Two cars at 3 m/s, five metres apart, each speed given a range of 0.05 m/s: the ranges cannot decide the meeting until the gap's range reaches zero, and the watch refuses."
   follow "Car behind"

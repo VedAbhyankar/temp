@@ -1,4 +1,3 @@
-language 1
 scene "A fast particle"
   description "A 1 kg particle at half the speed of light, coasting for a microsecond."
   no_evidence "a made-up particle that tests the tree of theories"

@@ -1,4 +1,3 @@
-language 1
 scene "One wind, a light and a heavy ball"
   description "A 1 N wind on 0.5 kg and 5 kg balls dropped from 20 m: both land at 2.0182 s, the light one 4.073 m downwind, ten times as far."
   follow "0.5 kg ball"

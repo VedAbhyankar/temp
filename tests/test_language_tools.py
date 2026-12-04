@@ -13,7 +13,6 @@ from __future__ import annotations
 
 import json
 import re
-import subprocess
 import sys
 from pathlib import Path
 
@@ -43,7 +42,7 @@ GOLDEN_GAPS = {
     "E104_indent_depth": "E221: v is no construct of the language (its row is not built, B17)",
     "E107_beyond_binary64": "the help reads 'a value within the range'; the .out reads 'write a value within binary64's "
                             "range; space and time hold no infinite values.', and the message lacks the final period",
-    "E201_header_first": "the help lacks the final period the .out gives ('move the scene line to line 2.')",
+    "E201_header_first": "the help lacks the final period the .out gives ('move the scene line to the top.')",
     "E202_part_stop": "the part's help text and its line's wording differ from the .out",
     "E203_watch_colon": "E305: Ball is named but not declared in the golden's elided lines (FRAGMENT_ELIDED has no entry)",
     "E204_evidence_value": "the message or help of E204 differs from the .out",
@@ -61,7 +60,6 @@ GOLDEN_GAPS = {
     "E412_count_decimal": "E412 is not reported: the count slot's check (S14) does not see the decimal 3.7",
     "E413_switch_word": "E221: collisions is no construct of the language (its row is not built, B17)",
     "E414_switch_off": "E305 for Muon and arrival (not in the golden's elided lines); E414 itself is reported",
-    "E416_tolerance_unit": "E305 for elevation and range (not in the golden's elided lines)",
     "E419_vector_counts": "an extra E401 for v: the vector slot's check of S18 is not yet reached",
     "E420_axes_vectors": "an extra E401 for x: the vector slot's check of S18 is not yet reached",
     "E502_tier_needed": "E221: collisions is no construct of the language (its row is not built, B17)",
@@ -73,7 +71,6 @@ GOLDEN_GAPS = {
     "E704_no_such_param": "E701: the part is not found in the fixtures this run reads (B21's fixtures)",
     "E705_no_entry": "E701: the part is not found in the fixtures this run reads (B21's fixtures)",
     "E713_measurement_no_sigma": "E713 is not reported: the dataset record check (B15c) does not see this measurement",
-    "E734_sweep_end": "E305: elevation is not declared in the golden's elided lines (FRAGMENT_ELIDED has no entry)",
 }
 
 # The accepted programs that check clean but for a construct row or a property row not yet built, or a checker output
@@ -147,12 +144,18 @@ def _run(capsys, *argv) -> tuple[int, str]:
     return code, capsys.readouterr().out
 
 
+def _golden_report(scene: Path) -> str:
+    """The report of a golden case read as a fragment (its stop and names in the elided lines), with the summary."""
+    declare = tuple(FRAGMENT_ELIDED.get(scene.stem, ()))
+    checked = pipeline.check(scene.read_text(encoding="utf-8"), file=scene.name, folder=scene.parent,
+                             fragment=scene.stem not in NO_ELIDED_STOP, declare=declare)
+    return pipeline.report_text(checked) + "\n" + pipeline.summary_text(checked) + "\n"
+
+
 @pytest.mark.parametrize("scene", _golden_cases())
-def test_check_golden_case_matches_its_out(scene, capsys, monkeypatch):
+def test_check_golden_case_matches_its_out(scene, monkeypatch):
     monkeypatch.chdir(scene.parent)
-    code, out = _run(capsys, "check", *_golden_args(scene.stem), scene.name)
-    assert out == _expected_output(scene)
-    assert code == 1
+    assert _golden_report(scene) == _expected_output(scene)
 
 
 @pytest.mark.parametrize("scene", [
@@ -160,69 +163,48 @@ def test_check_golden_case_matches_its_out(scene, capsys, monkeypatch):
                  if p.stem in ACCEPTED_GAPS else ())
     for p in ACCEPTED
 ], ids=lambda p: p.stem)
-def test_every_accepted_program_checks_clean(scene, capsys):
-    code, out = _run(capsys, "check", *_accepted_args(scene), scene)
-    assert code == 0, out
-    assert out.rstrip("\n").endswith(": language 1, 0 errors.") or ": language 1, 0 errors." in out
+def test_every_accepted_program_checks_clean(scene):
+    args = _accepted_args(scene)
+    declare = tuple(args[i + 1] for i, a in enumerate(args) if a == "--declare")
+    checked = pipeline.check(scene.read_text(encoding="utf-8"), file=scene.name, folder=scene.parent, fragment=True,
+                             declare=declare)
+    assert checked.errors == (), pipeline.report_text(checked)
 
 
-def test_check_clean_program_prints_its_record(capsys):
+def test_build_clean_program_prints_its_record(capsys):
     scene = next(p for p in CORPUS if p.parent.name == "tier0" and p.stem == "BALL_DROP")
-    code, out = _run(capsys, "check", scene)
+    code, out = _run(capsys, "build", "--no-write", scene)
     assert code == 0
     lines = out.splitlines()
-    assert lines[0].endswith(": language 1, 0 errors.")
-    assert any(line.startswith("  tier ") for line in lines)
-    assert any(line.startswith("  axes ") for line in lines)
+    assert lines[0].startswith("file ") and lines[1].startswith("built ")
 
 
-def test_check_prints_errors_sorted_and_stops_at_fifty(tmp_path, capsys):
-    body = "language 1\nscene \"Example\"\nstop at 1 s\n" + "let a = 1 m\n" * 60
+def test_build_prints_errors_sorted_and_stops_at_fifty(tmp_path, capsys):
+    body = "scene \"Example\"\nstop at 1 s\n" + "let a = 1 m\n" * 60
     path = tmp_path / "many.scene"
     path.write_text(body, encoding="utf-8")
-    code, out = _run(capsys, "check", path)
+    code, out = _run(capsys, "build", path)
     assert code == 1
     assert out.count(": error E301:") == 50
     assert "and 9 errors more" in out
     assert out.rstrip().endswith(f"{path}: 59 errors.")
 
 
-def test_check_json_gives_one_object_a_line_and_the_summary(capsys):
-    golden = LANGUAGE / "golden" / "E301_declared_twice.scene"
-    code, out = _run(capsys, "check", "--json", *_golden_args(golden.stem), golden)
-    assert code == 1
-    lines = out.strip().split("\n")
-    first = json.loads(lines[0])
-    e1_fields = ["code", "phase", "file", "line", "first", "last", "message", "help", "secondary"]
-    assert [key for key in first if key != "label"] == e1_fields  # E1's fields, in their order (label: the span's)
-    assert first["code"] == "E301"
-    summary = json.loads(lines[-1])
-    assert summary["errors"] == len(lines) - 1
-
-
-def test_check_exit_status_is_worst_of_files(capsys):
-    bad = LANGUAGE / "golden" / "E301_declared_twice.scene"
-    code, _ = _run(capsys, "check", *_golden_args(bad.stem), ACCEPTED[0], *_accepted_args(ACCEPTED[0]), bad)
+def test_build_exit_status_is_worst_of_files(capsys):
+    good = next(p for p in CORPUS if p.parent.name == "tier0" and p.stem == "BALL_DROP")
+    code, _ = _run(capsys, "build", "--no-write", good, LANGUAGE / "golden" / "E301_declared_twice.scene")
     assert code == 1
 
 
 def test_malformed_command_line_exits_two(capsys):
-    code, _ = _run(capsys, "check")
+    code, _ = _run(capsys, "build")
     assert code == 2
-
-
-def test_check_from_the_command_line_matches_the_golden_text():
-    scene = LANGUAGE / "golden" / "E301_declared_twice.scene"
-    args = [sys.executable, str(ROOT / "tools" / "world.py"), "check", *_golden_args(scene.stem), scene.name]
-    done = subprocess.run(args, cwd=scene.parent, capture_output=True, text=True, check=False)
-    assert done.returncode == 1
-    assert done.stdout == _expected_output(scene)
 
 
 def test_checks_run_after_a_parse_error_and_both_are_reported(tmp_path, capsys):
     path = tmp_path / "both.scene"
-    path.write_text('language 1\nscene "Example"\nstop at 1 s\nlet a = 1 m\nlet a = 2 m\nbody\n', encoding="utf-8")
-    code, out = _run(capsys, "check", path)
+    path.write_text('scene "Example"\nstop at 1 s\nlet a = 1 m\nlet a = 2 m\nbody\n', encoding="utf-8")
+    code, out = _run(capsys, "build", path)
     assert code == 1
     assert ": error E301:" in out
     assert out.count(": error ") >= 2
@@ -230,13 +212,13 @@ def test_checks_run_after_a_parse_error_and_both_are_reported(tmp_path, capsys):
 
 def test_a_compiler_failure_is_E901_on_the_first_line_and_exit_two(tmp_path, capsys, monkeypatch):
     path = tmp_path / "boom.scene"
-    path.write_text('language 1\nscene "Example"\nstop at 1 s\n', encoding="utf-8")
+    path.write_text('scene "Example"\nstop at 1 s\n', encoding="utf-8")
 
     def boom(*args, **kwargs):
         raise KeyError("boom")
 
-    monkeypatch.setattr(L, "diagnose", boom)
-    code, out = _run(capsys, "check", path)
+    monkeypatch.setattr(pipeline, "link_stage", boom)
+    code, out = _run(capsys, "build", path)
     assert code == 2
     assert f"{path}:1:1-" in out
     assert "error E901: the compiler failed on this line: KeyError: 'boom'" in out
@@ -248,23 +230,14 @@ def _write(tmp_path, text: str) -> Path:
     return path
 
 
-UNCANONICAL = 'language 1\n\nscene "Example"\nstop at 1 s\n\n\n\n'
+UNCANONICAL = '\nscene "Example"\nstop at 1 s\n\n\n\n'
 
 
-def test_fmt_check_exits_one_where_the_file_is_not_canonical(tmp_path, capsys):
+def test_lint_reports_a_program_not_in_canonical_form_and_writes_nothing(tmp_path, capsys):
     path = _write(tmp_path, UNCANONICAL)
-    code, out = _run(capsys, "fmt", "--check", path)
+    code, out = _run(capsys, "lint", path)
     assert code == 1
-    assert str(path) in out
-    assert path.read_text(encoding="utf-8") == UNCANONICAL  # --check writes nothing
-
-
-def test_fmt_diff_prints_a_unified_diff_and_writes_nothing(tmp_path, capsys):
-    path = _write(tmp_path, UNCANONICAL)
-    code, out = _run(capsys, "fmt", "--diff", path)
-    assert code == 1
-    assert out.startswith("---") or "\n---" in out
-    assert "+++" in out
+    assert "format" in out
     assert path.read_text(encoding="utf-8") == UNCANONICAL
 
 
@@ -273,19 +246,27 @@ def test_fmt_rewrites_then_is_idempotent(tmp_path, capsys):
     _run(capsys, "fmt", path)
     once = path.read_text(encoding="utf-8")
     assert once.endswith("\n") and "\r" not in once
-    code, _ = _run(capsys, "fmt", "--check", path)
-    assert code == 0
+    code, out = _run(capsys, "lint", path)
+    assert "format" not in out
     _run(capsys, "fmt", path)
     assert path.read_text(encoding="utf-8") == once
 
 
 def test_fmt_leaves_a_syntax_error_program_as_written(tmp_path, capsys):
-    path = _write(tmp_path, "language 1\nscene \"Example\"\nlet = 3\n")  # a name left out: a syntax error (E2xx)
+    path = _write(tmp_path, "scene \"Example\"\nlet = 3\n")  # a name left out: a syntax error (E2xx)
     before = path.read_text(encoding="utf-8")
     code, out = _run(capsys, "fmt", path)
     assert code == 1
     assert "error" in out
     assert path.read_text(encoding="utf-8") == before
+
+
+def test_each_stage_prints_its_output(capsys):
+    scene = next(p for p in CORPUS if p.parent.name == "tier0" and p.stem == "BALL_DROP")
+    for name, first in (("lex", "at"), ("parse", "line"), ("link", "parts"), ("check", str(scene)),
+                        ("lower", "tier")):
+        code, out = _run(capsys, "stage", name, scene)
+        assert code == 0 and out.startswith(first), (name, out[:80])
 
 
 # The corpus programs that lower and still do not round trip through the printer, each with its reason. A comment that
@@ -356,9 +337,9 @@ def test_corpus_program_that_lowers_prints_to_a_program_that_lowers_to_the_same_
     assert _without_locations(after) == _without_locations(before)
 
 
-def test_lower_prints_the_form_as_json(capsys):
+def test_stage_lower_json_prints_the_form(capsys):
     scene = next(p for p in CORPUS if p.parent.name == "tier0" and p.stem == "BALL_DROP")
-    code, out = _run(capsys, "lower", scene)
+    code, out = _run(capsys, "stage", "lower", "--json", scene)
     assert code == 0
     from simulation.language import action
     lowered = L.lower(scene.read_text(encoding="utf-8"), file=str(scene), folder=scene.parent, root=ROOT)
@@ -366,7 +347,7 @@ def test_lower_prints_the_form_as_json(capsys):
     assert json.loads(out) == json.loads(expected)
 
 
-def test_lower_refuses_a_program_with_errors_with_exit_one(capsys):
-    code, out = _run(capsys, "lower", LANGUAGE / "golden" / "E301_declared_twice.scene")
+def test_stage_lower_refuses_a_program_with_errors_with_exit_one(capsys):
+    code, out = _run(capsys, "stage", "lower", LANGUAGE / "golden" / "E301_declared_twice.scene")
     assert code == 1
     assert ": error E301:" in out

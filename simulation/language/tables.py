@@ -1,8 +1,7 @@
-"""The tables of the scene language, version 1: the lexicon (L7, L9), the unit table (L12) and the function table (S17).
+"""The tables of the scene language: the lexicon (L7, L9), the unit table (L12) and the function table (S17).
 
 The tables are data, TOML files in tables/, read with the standard library's tomllib (section 6.2 of
-docs/project/plans/language_spec.md). load(version) returns the rows whose `since` is at most the version: a
-version adds rows and removes none. A row that misses a field the table names, holds a field it does not name, or
+docs/project/plans/language_spec.md). A row that misses a field the table names, holds a field it does not name, or
 holds a value of the wrong form is refused with its file and line (TableError). The checks are on the table alone:
 the scales are exact fractions, the kinds are the three of I7, the token classes come in L7's order, and no name is
 at once a keyword, a unit and a function (D3). The types the function table names, the engine functions named by
@@ -14,7 +13,7 @@ exponent is zero, as I7's example writes a velocity with only its length and tim
 
 import re
 import tomllib
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
 
@@ -29,11 +28,11 @@ _SCALE = re.compile(r"[0-9]+(/[0-9]+)?")
 _ASSUMPTION = re.compile(r"none|A[0-9]+[a-z]?(\.[0-9]+)+")
 _TIER = re.compile(r"[0-9]+[a-z]?")
 
-_LEXICON_ROW_FIELDS = {"keyword": ("word", "since"), "token": ("name", "form", "examples", "since")}
-_UNIT_BASE_FIELDS = ("name", "name_text", "dimension", "angle", "kind", "source", "since")
+_LEXICON_ROW_FIELDS = {"keyword": ("word",), "token": ("name", "form", "examples")}
+_UNIT_BASE_FIELDS = ("name", "name_text", "dimension", "angle", "kind", "source")
 _UNIT_KIND_FIELDS = {"exact": ("scale",), "enclosure": ("by",), "measured": ("dataset", "label")}
 _ALL_UNIT_KIND_FIELDS = tuple(field for fields in _UNIT_KIND_FIELDS.values() for field in fields)
-_FUNCTION_FIELDS = ("name", "args", "result", "by", "tier", "assumption", "since")
+_FUNCTION_FIELDS = ("name", "args", "result", "by", "tier", "assumption")
 _FUNCTION_OPTIONAL = ("example",)  # the reference's example of a call (tools/language_docs.py checks it and shows its value)
 
 
@@ -49,7 +48,6 @@ class TokenClass:
     form: str
     pattern: re.Pattern
     examples: tuple
-    since: int
 
 
 @dataclass(frozen=True)
@@ -67,7 +65,6 @@ class Unit:
     dataset: str | None
     label: str | None
     source: str
-    since: int
 
 
 @dataclass(frozen=True)
@@ -84,24 +81,20 @@ class Function:
     by: str
     tier: str
     assumption: str
-    since: int
 
 
 @dataclass(frozen=True)
 class Tables:
-    """The tables of one version: its keywords, its token classes in L7's order, its units and its functions."""
+    """The tables: the keywords, its token classes in L7's order, its units and its functions."""
 
-    version: int
     keywords: frozenset
     tokens: tuple
     units: dict
     functions: dict
 
 
-def load(version=1, directory=TABLES):
-    """The tables of a version, read from the TOML files of `directory`; TableError on any refused row."""
-    if not isinstance(version, int) or isinstance(version, bool) or version < 1:
-        raise TableError(f"a language version is a whole number from 1, not {version!r}")
+def load(directory=TABLES):
+    """The tables, read from the TOML files of `directory`; TableError on any refused row."""
     directory = Path(directory)
     lexicon = _read(directory / "lexicon.toml", ("keyword", "token"))
     units = _read(directory / "units.toml", ("unit",))
@@ -112,7 +105,7 @@ def load(version=1, directory=TABLES):
         word = _keyword(row, where)
         if word in keywords:
             raise TableError(f"{where}: the keyword {word!r} is already listed")
-        keywords[word] = row["since"]
+        keywords[word] = True
     tokens = tuple(_token(row, where) for row, where in _rows(lexicon, "token"))
     names = tuple(token.name for token in tokens)
     if names != TOKEN_CLASSES:
@@ -138,7 +131,7 @@ def load(version=1, directory=TABLES):
             raise TableError(f"{where}: the function {function.name!r} is already listed")
         function_rows[function.name] = function
 
-    # D3: a bare name may not be a keyword, a unit of the version's table or a function's name.
+    # D3: a bare name may not be a keyword, a unit or a function's name.
     owner = {}
     for name, kind in [(w, "keyword") for w in keywords] + [(u, "unit") for u in unit_rows] + \
             [(f, "function") for f in function_rows]:
@@ -147,11 +140,10 @@ def load(version=1, directory=TABLES):
         owner[name] = kind
 
     return Tables(
-        version=version,
-        keywords=frozenset(w for w, since in keywords.items() if since <= version),
-        tokens=tuple(token for token in tokens if token.since <= version),
-        units={n: u for n, u in unit_rows.items() if u.since <= version},
-        functions={n: f for n, f in function_rows.items() if f.since <= version},
+        keywords=frozenset(keywords),
+        tokens=tokens,
+        units=unit_rows,
+        functions=function_rows,
     )
 
 
@@ -222,14 +214,12 @@ def _int(value, where, what, field, minimum=None):
 
 def _keyword(row, where):
     _fields(row, where, "a keyword", _LEXICON_ROW_FIELDS["keyword"])
-    _int(row["since"], where, "a keyword", "since", minimum=1)
     return _text(row["word"], where, "a keyword", "word", _IDENTIFIER)
 
 
 def _token(row, where):
     _fields(row, where, "a token class", _LEXICON_ROW_FIELDS["token"])
     name = _text(row["name"], where, "a token class", "name")
-    since = _int(row["since"], where, f"token class {name!r}", "since", minimum=1)
     try:
         pattern = re.compile(_text(row["form"], where, f"token class {name!r}", "form"))
     except re.error as error:
@@ -241,7 +231,7 @@ def _token(row, where):
         _text(example, where, f"token class {name!r}", "examples")
         if not pattern.fullmatch(example):
             raise TableError(f"{where}: token class {name!r}: the example {example!r} does not match its form")
-    return TokenClass(name, row["form"], pattern, tuple(examples), since)
+    return TokenClass(name, row["form"], pattern, tuple(examples))
 
 
 def _unit(row, where):
@@ -279,8 +269,7 @@ def _unit(row, where):
         dataset = _text(row["dataset"], where, what, "dataset")
         label = _text(row["label"], where, what, "label")
     source = _text(row["source"], where, what, "source")
-    since = _int(row["since"], where, what, "since", minimum=1)
-    return Unit(name, name_text, exponents, angle, kind, scale, by, dataset, label, source, since)
+    return Unit(name, name_text, exponents, angle, kind, scale, by, dataset, label, source)
 
 
 def _function(row, where):
@@ -307,7 +296,6 @@ def _function(row, where):
         _text(row["by"], where, what, "by", _DOTTED),
         _text(row["tier"], where, what, "tier", _TIER),
         _text(row["assumption"], where, what, "assumption", _ASSUMPTION),
-        _int(row["since"], where, what, "since", minimum=1),
     )
 
 
@@ -315,8 +303,8 @@ def _function(row, where):
 
 CONSTRUCTS = TABLES / "constructs"
 _CONSTRUCT_FILE = re.compile(r"tier[0-9]+[a-z]?\.toml")
-_CONSTRUCT_REQUIRED = ("word", "forms", "slots", "phase", "once", "tier", "assumption", "calls", "since")
-_CONSTRUCT_OPTIONAL = ("owner", "block", "built", "say", "example", "slot_say", "declares", "form_tiers")
+_CONSTRUCT_REQUIRED = ("word", "forms", "slots", "phase", "once", "tier", "assumption", "calls")
+_CONSTRUCT_OPTIONAL = ("owner", "block", "built", "example", "declares", "form_tiers", "semantics", "constraints")
 PHASES_OF_I3 = (1, 6)
 
 
@@ -338,14 +326,13 @@ class ConstructRow:
     tier: str
     assumption: str
     calls: tuple
-    since: int
     built: bool
-    say: str | None
     example: str | None
     where: str
-    slot_say: dict = field(default_factory=dict)  # a property's sentence by slot (B27, T4.3): "{owner}'s mass is {mass}."
     declares: str | None = None  # the kind of the name the row declares, where it is not the word (K9: static declares a body)
     form_tiers: tuple = ()  # K6: the (tier, assumption) of each form, where the forms need different tiers (see need_of)
+    semantics: str | None = None  # the reference's prose of what the row does, where no Scene call says it
+    constraints: str | None = None  # the reference's prose of the rules the compiler and the run apply to the row
 
     def need_of(self, form_index=None):
         """The (tier, assumption) a use of this row needs: the row's own, or that of its matched form where the forms
@@ -357,20 +344,17 @@ class ConstructRow:
 
 @dataclass(frozen=True)
 class ConstructTable:
-    """The construct rows of one version: all of them in file order, the top-level ones by word, and the properties
+    """The construct rows: all of them in file order, the top-level ones by word, and the properties
     by (owner word, word)."""
 
-    version: int
     rows: tuple
     top: dict
     properties: dict
 
 
-def load_constructs(version=1, directory=CONSTRUCTS):
-    """The construct table of a version, read from the files tierNN.toml of `directory`; TableError on any refused
+def load_constructs(directory=CONSTRUCTS):
+    """The construct table, read from the files tierNN.toml of `directory`; TableError on any refused
     row, or on a property whose owner does not list it in its block (or a block word with no property row)."""
-    if not isinstance(version, int) or isinstance(version, bool) or version < 1:
-        raise TableError(f"a language version is a whole number from 1, not {version!r}")
     directory = Path(directory)
     if not directory.is_dir():
         raise TableError(f"{directory}: no folder of constructs")
@@ -405,9 +389,8 @@ def load_constructs(version=1, directory=CONSTRUCTS):
             if not any(row.word in other.block for other in owners):
                 raise TableError(f"{row.where}: the property {row.word!r} names the owner {row.owner!r}, which does "
                                  f"not list it in its block")
-    kept = tuple(row for row in rows if row.since <= version)
+    kept = tuple(rows)
     return ConstructTable(
-        version=version,
         rows=kept,
         top={row.word: row for row in kept if row.owner is None},
         properties={(row.owner, row.word): row for row in kept if row.owner is not None},
@@ -473,19 +456,14 @@ def _construct(row, where):
                 raise TableError(f"{where}: {what}: 'calls.phase' is {call['phase']}, and the phases are 1 to "
                                  f"{PHASES_OF_I3[1]} (I3)")
 
-    since = _int(row["since"], where, what, "since", minimum=1)
     built = _bool(row["built"], where, what, "built") if "built" in row else True
-    say = _text(row["say"], where, what, "say") if "say" in row else None
     example = _text(row["example"], where, what, "example") if "example" in row else None
-    slot_say = {}
-    for slot, text in dict(row.get("slot_say", {})).items():
-        if slot not in slots:
-            raise TableError(f"{where}: {what}: slot_say names {slot!r}, which is no slot of the row")
-        slot_say[slot] = _text(text, where, what, f"slot_say.{slot}")
     declares = _text(row["declares"], where, what, "declares", _IDENTIFIER) if "declares" in row else None
     form_tiers = _form_tiers(row, where, what, forms)
+    semantics = _text(row["semantics"], where, what, "semantics") if "semantics" in row else None
+    constraints = _text(row["constraints"], where, what, "constraints") if "constraints" in row else None
     return ConstructRow(word, owner, tuple(forms), dict(slots), tuple(block), phase, once, tier, assumption,
-                        tuple(calls), since, built, say, example, where, slot_say, declares, form_tiers)
+                        tuple(calls), built, example, where, declares, form_tiers, semantics, constraints)
 
 
 def _form_tiers(row, where, what, forms):
@@ -510,7 +488,7 @@ def _form_tiers(row, where, what, forms):
 READINGS = TABLES / "readings.toml"
 READING_OWNERS = ("body", "event", "system")
 READING_SHAPES = ("vector", "quantity", "index")
-_READING_FIELDS = ("owner", "member", "shape", "axes", "tier", "source", "since")
+_READING_FIELDS = ("owner", "member", "shape", "axes", "tier", "source")
 _READING_TYPED = ("dimension", "angle")
 _READING_TIER = re.compile(r"[0-9]+[a-z]?")
 
@@ -528,14 +506,12 @@ class Reading:
     angle: int | None
     tier: str
     source: str
-    since: int
 
 
 @dataclass(frozen=True)
 class Readings:
-    """The readings of one version, in the file's order."""
+    """The readings, in the file's order."""
 
-    version: int
     rows: tuple
 
     def members(self, owner: str) -> dict:
@@ -543,7 +519,7 @@ class Readings:
         return {row.member: row for row in self.rows if row.owner == owner}
 
 
-def load_readings(version=1, directory=TABLES):
+def load_readings(directory=TABLES):
     """The readings of S6 read from readings.toml; TableError on any refused row (the same checks as the units)."""
     table = _read(Path(directory) / "readings.toml", ("reading",))
     rows, seen = [], {}
@@ -553,9 +529,8 @@ def load_readings(version=1, directory=TABLES):
         if key in seen:
             raise TableError(f"{where}: the reading {reading.owner} {reading.member!r} is already listed")
         seen[key] = where
-        if reading.since <= version:
-            rows.append(reading)
-    return Readings(version, tuple(rows))
+        rows.append(reading)
+    return Readings(tuple(rows))
 
 
 def _reading(row, where):
@@ -584,5 +559,4 @@ def _reading(row, where):
         angle = _int(row["angle"], where, what, "angle")
     tier = _text(row["tier"], where, what, "tier", _READING_TIER)
     source = _text(row["source"], where, what, "source")
-    since = _int(row["since"], where, what, "since", minimum=1)
-    return Reading(owner, member, shape, row["axes"], dimension, angle, tier, source, since)
+    return Reading(owner, member, shape, row["axes"], dimension, angle, tier, source)

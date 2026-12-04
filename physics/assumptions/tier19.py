@@ -110,6 +110,57 @@ ASSUMPTIONS = (
         shown_by=("none yet",),
         book="none yet",
     ),
+    Assumption(
+        "A19.8",
+        "Dissipation passes energy into a subsystem and produces entropy",
+        "A Rayleigh function R takes the power P = q_dot . dR/dq_dot from the motion (Lagrange-d'Alembert, dE/dt = -P) "
+        "and puts it into the internal energy U of the subsystem its row names, a lumped body of constant heat capacity "
+        "C whose temperature is T0 + U/C; P >= 0 is checked at every substep, so the entropy produced, dU/T, is never "
+        "negative; the balance E0 - E - sum U = 0 is checked by Richardson's rule over runs at h, h/2 and h/4.",
+        ["simulation.subsystems.Ledger.add", "simulation.subsystems.report"],
+        ["tests/test_language_action.py::test_friction_heats_the_sheet_and_the_balance_closes"],
+        kind="idealisation",
+        limit="Margin: the sheet's internal relaxation time over the run's (lumped capacitance; Incropera and DeWitt "
+        "2002, section 5.1), and 1/sqrt(N) of its atoms.",
+        bend=NoBend("the second law is not a parameter of the engine"),
+        lift="held",
+        shown_by=("worlds/action/FRICTION_HEATS_FLOOR.scene",),
+        book="none yet",
+    ),    Assumption(
+        "A19.9",
+        "A world is stepped in the cheapest theory whose domain holds its state",
+        "An adaptive world starts in the cheapest theory of axis one whose domain of validity holds its start (every "
+        "leading correction above it below the program's precision share) and is handed up the binding edge where its "
+        "margin falls to 1, down where the theory below holds again with its correction falling; the phase-space point "
+        "(q, p) carries over and the new theory derives the velocities (physics/theories/grid.py STATE_MAPS).",
+        ["simulation.handover.check", "simulation.handover.start_theory"],
+        ["tests/test_language_action.py::test_the_probe_hands_over_from_newtonian_to_special_relativistic"],
+        kind="idealisation",
+        limit="Margin: the precision share over the largest leading correction, (v/c)^2/4 for Newtonian -> special.",
+        bend=NoBend("the handover follows the precision the program states"),
+        lift="held",
+        shown_by=("worlds/action/PROBE_PAST_POINT_THREE_C.scene",),
+        book="none yet",
+    ),
+    Assumption(
+        "A19.10",
+        "Coulomb's friction is set-valued at rest and isotropic",
+        "A Rayleigh function positively homogeneous of degree one in q_dot (mu N |v|) has at rest the set of forces "
+        "dR(0), every g with g . w <= R(w). The world steps event-driven: a slip is smooth; a stop is found by "
+        "root-finding on the step's length and q_dot set to zero there; it sticks where the other forces f satisfy "
+        "f . w <= R(w), w the would-be motion, and slips along w otherwise. The test reads dR(0) along one direction, "
+        "so R must be isotropic (c |v| in Cartesian coordinates); an anisotropic R of degree one is refused at build.",
+        ["simulation.action_world._coulomb", "simulation.action_world.ActionSystem.coulomb_substep",
+         "simulation.action_world.ActionSystem.unstick"],
+        ["tests/test_language_action.py::test_friction_heats_the_sheet_and_the_balance_closes"],
+        kind="idealisation",
+        limit="One coefficient for static and kinetic friction, and no creep or stick-slip memory (Popov, Contact "
+        "Mechanics and Friction, 2nd ed., 2017, chapter 10). More than 15 stops in one substep is refused (chatter).",
+        bend=NoBend("Coulomb's law is a fitted law; another law is another Rayleigh row"),
+        lift="held",
+        shown_by=("worlds/action/FRICTION_HEATS_FLOOR.scene",),
+        book="none yet",
+    ),
 )
 
 TIER = 19  # the tier that first makes these assumptions (item 111: discovered by simulation/registry.py)

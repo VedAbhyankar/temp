@@ -1,18 +1,16 @@
-file          = version ( scene_file | part_file ) EOF ;
-version       = "language" INTEGER NEWLINE ;
+file          = ( scene_file | part_file ) EOF ;
 scene_file    = header { statement } ;
 part_file     = "part" STRING NEWLINE { statement } ;
 header        = "scene" STRING NEWLINE [ block ] ;          (* the block holds the annotations, section 2.7 *)
 
-statement     = tier | let | param | sweep | include | bend | model_error | laws
-              | watch | stop | ask | evidence | compare | find
+statement     = tier | let | param | include | bend | model_error | laws
+              | watch | stop | ask | evidence | compare
               | film | shot | caption | still
               | construct ;
 
 tier          = "tier" ( INTEGER | LABEL ) NEWLINE ;
 let           = "let" NAME "=" expr NEWLINE ;
 param         = "param" NAME "=" expr "in" "[" expr "," expr "]" [ "as" STRING ] NEWLINE ;
-sweep         = "sweep" NAME "over" expr ( { "," expr } | "to" expr "by" expr ) NEWLINE ;
 include       = "include" NAME [ "with" binding { "," binding } ] NEWLINE ;
 binding       = NAME "=" expr ;
 bend          = "bend" ASSUMPTION phrase NEWLINE ;
@@ -37,7 +35,6 @@ ask_body      = NAME ( "=" expr | expr_after_name ) | expr_not_name ;
 variant       = "with" NAME ( "on" | "off" ) ;
 evidence      = "evidence" STRING ":" expr "against" record [ "with" "model" STRING ] NEWLINE ;
 compare       = "compare" expr "with" expr [ "as" STRING ] NEWLINE ;
-find          = "find" NAME "where" expr "=" expr "within" expr NEWLINE ;
 
 construct     = NAME phrase NEWLINE [ block ] ;
 block         = INDENT construct { construct } DEDENT ;

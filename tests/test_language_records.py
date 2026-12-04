@@ -129,7 +129,7 @@ def test_the_golden_E713_message_begins_with_the_clause_the_records_give():
     text = (GOLDEN / "E713_measurement_no_sigma.out").read_text(encoding="utf-8")
     label = "the Moon's mass, Book III"  # the golden's own label; its dataset is not in the catalogue
     # The golden names its scene file E713_measurement_no_sigma.scene where the spec's example names moon.scene.
-    assert text.startswith("E713_measurement_no_sigma.scene:4:8-59: error E713: ")
+    assert text.startswith("E713_measurement_no_sigma.scene:3:8-59: error E713: ")
     assert f'the measurement "{label}" was printed with no uncertainty' in " ".join(text.split())
 
 
@@ -140,7 +140,7 @@ def test_the_golden_E713_dataset_is_not_in_the_catalogue_so_the_records_give_E71
 
 def test_the_golden_E713_span_is_the_dataset_expression_of_its_line():
     scene = (GOLDEN / "E713_measurement_no_sigma.scene").read_text(encoding="utf-8").splitlines()
-    line = scene[3]
+    line = scene[2]
     assert line[7:59] == 'dataset NEWTON_PRINCIPIA "the Moon\'s mass, Book III"'
 
 

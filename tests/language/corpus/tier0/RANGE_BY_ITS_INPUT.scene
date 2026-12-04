@@ -1,4 +1,3 @@
-language 1
 scene "Range by its input"
   description "Four carts with the same place and speed and accelerations of 2 m/s^2 with ranges of 0, 0.05, 0.1 and 0.2 m/s^2: the band's radius at 5 s grows in step with that range."
   follow "Cart, a +-0"

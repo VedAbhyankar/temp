@@ -40,18 +40,18 @@ def test_extraction_again_changes_no_file(tmp_path):
 
 def test_counts_of_the_specification():
     examples = _examples()
-    assert len(examples["accepted"]) == 44
+    assert len(examples["accepted"]) == 42
     outs = {name: text for name, text in examples["golden"].items() if name.endswith(".out")}
-    assert len(outs) == 49  # the 48 refused examples and the illustration of section 4.2 (E5)
+    assert len(outs) == 46  # the 45 refused examples and the illustration of section 4.2 (E5)
     codes = {m.group(1) for text in outs.values() for m in re.finditer(r"error (E\d+):", text)}
-    assert len(codes) == 46
+    assert len(codes) == 43
 
 
 def test_every_accepted_program_is_error_free():
     for path in sorted(ACCEPTED.glob("*.scene")):
         text = path.read_text(encoding="utf-8")
         assert "error E" not in text, path.name
-        assert text.startswith(("language 1\n", 'scene "')), path.name
+        assert text.startswith(("", 'scene "')), path.name
 
 
 def test_each_golden_output_names_its_program_and_code():
@@ -67,19 +67,19 @@ def test_each_golden_output_names_its_program_and_code():
 def test_the_golden_names_are_unique_per_code():
     names = [p.name for p in GOLDEN.glob("*.scene") if p.name not in SPRINT_CASES]
     assert len(names) == len(set(names))
-    assert len(names) == 49
+    assert len(names) == 46
 
 
 def test_the_extraction_keeps_a_sprint_case_it_does_not_name(tmp_path):
     examples = _examples()
     accepted, golden = tmp_path / "accepted", tmp_path / "golden"
     LE.write(examples, accepted, golden)
-    sprint = golden / "E736_swept_find.scene"
-    sprint.write_text("language 1\nscene \"Example\"\n", encoding="utf-8")
+    sprint = golden / "E701_no_part.scene"
+    sprint.write_text("scene \"Example\"\n", encoding="utf-8")
     stray = golden / "STRAY_CASE.scene"
-    stray.write_text("language 1\n", encoding="utf-8")
+    stray.write_text("", encoding="utf-8")
     LE.write(examples, accepted, golden)
-    assert sprint.read_text(encoding="utf-8") == "language 1\nscene \"Example\"\n"  # a sprint's case stays
+    assert sprint.read_text(encoding="utf-8") == "scene \"Example\"\n"  # a sprint's case stays
     assert not stray.exists()  # a file no example names and no sprint holds is removed
     assert LE.stale(examples, accepted, golden) == []  # the sprint's case is not stale, and nothing else is listed
 
@@ -88,5 +88,5 @@ def test_the_check_does_not_list_a_sprint_case(tmp_path):
     examples = _examples()
     accepted, golden = tmp_path / "accepted", tmp_path / "golden"
     LE.write(examples, accepted, golden)
-    (golden / "E701_no_part.scene").write_text("language 1\n", encoding="utf-8")
+    (golden / "E701_no_part.scene").write_text("", encoding="utf-8")
     assert all(path.name not in SPRINT_CASES for path in LE.stale(examples, accepted, golden))

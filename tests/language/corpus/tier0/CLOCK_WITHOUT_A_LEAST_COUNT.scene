@@ -1,4 +1,3 @@
-language 1
 scene "A clock without a least count"
   description "A register that keeps a tenth of a second as the real number it is has no lag: the Patriot's gate holds for ever, and the 575.5 m of the 100th hour is the price of 23 binary places."
   follow "Range gate"

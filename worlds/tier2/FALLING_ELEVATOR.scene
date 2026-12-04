@@ -1,4 +1,3 @@
-language 1
 scene "The falling elevator"
   description "Einstein's elevator: a cab, its passenger and an apple fall 78.6 m in 4 s in the Earth's real pull, and the apple stays beside the passenger to within micrometres."
   follow Apple

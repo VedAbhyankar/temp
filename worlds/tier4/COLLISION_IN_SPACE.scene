@@ -1,4 +1,3 @@
-language 1
 scene "A collision in space"
   description "A thrown ball strikes a floating ball of equal mass off centre in three dimensions: the floating ball leaves along the line of centres at 3 m/s, and the two leave at right angles."
   follow "Floating ball"

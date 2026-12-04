@@ -56,12 +56,12 @@ ENGINE_ANCHOR_CASES = ((0.0, 0.1), (-0.25, 0.0))
 
 @pytest.fixture(scope="module")
 def table():
-    return tables.load_constructs(1, CONSTRUCTS)
+    return tables.load_constructs(CONSTRUCTS)
 
 
 def _example_program(example):
     """A program that declares the bodies of the examples and then the example's constructs."""
-    header = ["language 1", 'scene "K11 example"', "axes 2", "tier 8", "step 0.001 s", "planet earth"]
+    header = ['scene "K11 example"', "axes 2", "tier 8", "step 0.001 s", "planet earth"]
     bodies = []
     for name in BODIES:
         bodies.append(f'body "{name}"\n  mass 1.0 kg\n  x (0.0, 0.0) m\n  v (0.0, 0.0) m/s')
@@ -76,8 +76,8 @@ def test_the_k11_rows_are_in_the_tier8_file_with_their_tier_phase_once_and_assum
     assert {word for word, row in table.top.items() if "tier08.toml" in row.where} == set(K11_WORDS)
     for word in K11_WORDS:
         row = _row(table, word)
-        assert row.owner is None and row.since == 1 and row.tier == "8", word
-        assert row.built and row.say and row.example, word
+        assert row.owner is None and row.tier == "8", word
+        assert row.built and row.example, word
         assert row.phase == PHASES[word], (word, row.phase)
         assert row.once is ONCE[word], word
         assert row.assumption == ASSUMPTIONS[word], (word, row.assumption)
@@ -210,7 +210,7 @@ class _Made:
 @pytest.mark.parametrize("offset", ENGINE_ANCHOR_CASES)
 def test_an_anchor_is_the_body_s_place_as_made_plus_the_offset(table, offset):
     text = (
-        "language 1\nscene \"anchor\"\naxes 2\ntier 8\nstep 0.001 s\nplanet earth\n"
+        "scene \"anchor\"\naxes 2\ntier 8\nstep 0.001 s\nplanet earth\n"
         'body "Link 1"\n  mass 1.0 kg\n  x (1.0, 2.0) m\n  v (0.0, 0.0) m/s\n'
         'body "Link 2"\n  mass 1.0 kg\n  x (3.0, 4.0) m\n  v (0.0, 0.0) m/s\n'
         f'joint Rod distance between "Link 1" and "Link 2" on ({offset[0]}, {offset[1]}) m\n'

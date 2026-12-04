@@ -1,4 +1,3 @@
-language 1
 scene "The weight's work, by two paths"
   description "2 kg dropped and 2 kg thrown level at 10 m/s, both from 20 m: the weight does 392.81 J, the potential energy lost, on each."
   follow "Thrown ball"

@@ -1,0 +1,18 @@
+scene "A probe pushed past 0.3 c, held Newtonian"
+  description "The probe of PROBE_PAST_POINT_THREE_C with its theory forced to Newtonian (god mode): Newton's law reaches c at 3 s; the map reports the stretch outside the Newtonian domain, where (v/c)^2/4 passes the share of 1 %, and the error accepted there against the adaptive run."
+  no_evidence "an idealized probe with the scenario's own numbers: a constant force in the frame of the start, no exhaust, no gravity"
+
+tier 10
+
+axes 2
+step 0.001 s
+theory newtonian
+  precision 0.01
+
+particle Probe
+  mass 1000 kg
+  place (0 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+potential push dot((-1e11 N, 0 N), Probe)
+
+stop at 3 s

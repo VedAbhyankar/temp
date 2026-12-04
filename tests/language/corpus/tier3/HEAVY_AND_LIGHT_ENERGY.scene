@@ -1,4 +1,3 @@
-language 1
 scene "Heavy and light, one speed"
   description "2 kg and 10 kg dropped from 20 m: the weight does 392.81 J on one and 1964.04 J on the other, and both land at 19.819 m/s."
   follow "10 kg ball"

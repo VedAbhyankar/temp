@@ -1,2 +1,2 @@
-E442_velocity_in_a_potential.scene:12:27-31: error E442: a potential is a function of the places and t alone (A10.15), not of Bob.v.
+E442_velocity_in_a_potential.scene:11:27-31: error E442: a potential is a function of the places and t alone (A10.15), not of Bob.v.
   help: a velocity enters a `lagrangian` term or a `dissipation`.

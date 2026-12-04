@@ -1,4 +1,3 @@
-language 1
 scene "Example"
 axes 2
 let omega = 3 rad/s

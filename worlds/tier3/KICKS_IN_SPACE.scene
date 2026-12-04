@@ -1,4 +1,3 @@
-language 1
 scene "Kicks in three directions"
   description "0.45 kg kicked at 20 m/s, up 30, 45 and 60 degrees and turned 0, 30 and -45 degrees: each lands at 20 m/s, with the 90 J it was kicked with."
   follow "Kick turned 30 degrees"

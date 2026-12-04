@@ -1,4 +1,3 @@
-language 1
 scene "A fall from the Moon's distance"
   description "A probe at rest 384 400 km out falls straight toward the Earth: halfway in 3.97 days, and at the geostationary radius in 4.78 days, moving at 4.1 km/s."
   follow Probe

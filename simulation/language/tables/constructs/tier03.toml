@@ -2,7 +2,7 @@
 # bath (heat_bath) of docs/project/plans/language_spec.md, sections 2.8, 12.3 and 12.5 (sprint K5; I6, D28). A row lives
 # in the file of the earliest tier it needs (D28). Each row: word; forms; slots, each with its type, required, and its
 # default with the default's assumption (S36); phase (I3); once (S53); tier and assumption; calls (W1 templates: method,
-# args as slot names or constants, and the condition when, unless, if); since; say (T4); example (T10).
+# args as slot names or constants, and the condition when, unless, if); example (T10).
 #
 # Open points, the sprint's report (K5):
 #  - switch's field is a word, not `<field>` as a declared name (`ref field`): no construct of Tiers 0 to 3 declares a
@@ -28,12 +28,10 @@ phase = 2
 once = true
 tier = "3"
 assumption = "A2.14"
-since = 1
 # set_gravity takes the uniform field as one vector (A2.14); the call is made whenever the row is stated.
 calls = [
   { method = "set_gravity", args = { field = "g" } },
 ]
-say = "the uniform field of the scene is {g}"
 example = "gravity (0.0, -9.8) m/s^2"
 
 [[construct]]
@@ -46,13 +44,11 @@ phase = 5
 once = false
 tier = "3"
 assumption = "A5.15"
-since = 1
 # Two templates as accelerate's: set_field_on without a moment, schedule_field with one (A5.15).
 calls = [
   { method = "set_field_on", args = { name = "field", on = "state" }, unless = "time" },
   { method = "schedule_field", args = { name = "field", time = "time", on = "state" }, when = "time" },
 ]
-say = "the field {field} is turned {state}"
 example = "switch planet off from 3.0 s"
 
 [[construct]]
@@ -64,11 +60,9 @@ phase = 4
 once = false
 tier = "3"
 assumption = "A5.15"
-since = 1
 calls = [
   { method = "unregister", args = { name = "field", object_id = "body" } },
 ]
-say = "{body} is taken out of the field {field}"
 example = "unregister Ball from planet"
 
 [[construct]]
@@ -79,9 +73,7 @@ phase = 2
 once = true
 tier = "3"
 assumption = "A3.13"
-since = 1
 calls = [
   { method = "set_heat_bath", args = { capacity = "capacity" } },
 ]
-say = "the heat of the scene warms a bath of heat capacity {capacity}"
 example = "heat_bath 26469.7 J/K"

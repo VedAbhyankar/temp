@@ -1,4 +1,3 @@
-language 1
 scene "Heights as the squares of the times"
   description "Galileo: balls dropped from 4.9 m, 19.6 m and 44.1 m land at 1, 2 and 3 s."
   follow "Ball from 44.1 m"

@@ -1,4 +1,3 @@
-language 1
 scene "Equal gliders exchange velocities"
   description "Two 1 kg gliders meeting head on at 3 m/s and −1 m/s leave at −1 m/s and 3 m/s: equal masses in an elastic collision exchange velocities."
   follow "Left glider"

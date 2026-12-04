@@ -1,16 +1,6 @@
-"""`render FILE --out DIR` (T12, note 153): checks a program, runs it and renders its film.
-
-The film is the program's `film`, `shot`, `caption` and `still` statements (section 3.9 of
-docs/project/plans/language_spec.md), or, for a program with none, the default: one plane shot over the whole run, 10 s,
-60 fps. The directory gets film.mp4, stills/, run.log, README.md and a copy of the program, as tools/film.py writes them
-for a script: the same recorder (viz/film/recorder.py), the same README.
-
-The work is `render_form(form, out)`, a function of a form alone: `render FILE` is the thin command around it, and the
-toolchain's `render FILE.world` calls it on the form its artifact holds. Computes no physics: the film is drawn from the
-scene's readings.
-
-Exit status: 0 when the film is written, 1 when the program holds an error, 2 when the command line is malformed or
-the program cannot be rendered (a sweep: a film shows one run).
+"""`render FILE --out DIR` checks a program (or reads a FILE.world), runs it and renders its film: the `film`, `shot`,
+`caption` and `still` statements, or one plane shot over the run. DIR gets film.mp4, stills/, run.log, README.md and a
+copy of the program. Exit status: 0 written; 1 an error in the program; 2 the command line is wrong.
 """
 
 from __future__ import annotations
@@ -170,9 +160,6 @@ def run(argv) -> int:
         print(pipeline.report_text(checked))
         print(pipeline.summary_text(checked))
         return 1
-    if checked.family:
-        print(f"render: {args.file}: a program with sweeps is a family of runs, and a film shows one.", file=sys.stderr)
-        return 2
     if checked.form is None:
         print(f"render: {args.file}: not lowered yet: {checked.lowering}.", file=sys.stderr)
         return 2

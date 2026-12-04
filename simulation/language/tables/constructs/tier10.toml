@@ -2,13 +2,13 @@
 # I6, D28): the system with its integrator and step (K13), the twin (K13), and the phase cloud and the Poincare section
 # (K14). A row lives in the file of the earliest tier it needs (D28). Each row: word; forms; slots, each with its type,
 # required, and its default with the default's assumption (S36); phase (I3); once (S53); tier and assumption; calls (W1
-# templates); since; say (T4); example (T10).
+# templates); example (T10).
 #
 # Open points, K13 and K14 (the sprint's report):
 #  - system: the start (q) and its rate (q_dot) are two properties, `start` and `start_rate`, each a list of
 #    coordinates (type `coordinates`, no unit: a catalogue system's coordinates carry their own units, angles or
 #    lengths, and the Scene checks them). The Scene takes them as one pair (q, q_dot); the builder
-#    simulation.language.builders.start_state makes that pair from the two properties (W1's `build`, with `build_as`
+#    simulation.language.engine_values.start_state makes that pair from the two properties (W1's `build`, with `build_as`
 #    naming the parameter it fills).
 #  - system: `integrator` is required. The Scene's default method depends on the system (A10.9 or A10.7 by H's form),
 #    so a default written here would put a method the Scene does not use on every system; the author states it.
@@ -40,13 +40,10 @@ phase = 3
 once = false
 tier = "10"
 assumption = "A10.17"
-since = 1
 calls = [
-  { method = "add_lagrangian_system", build = "simulation.language.builders.start_state", build_args = { q = "start", rate = "start_rate" }, build_as = "start", args = { name = "name", kind = "kind" } },
+  { method = "add_lagrangian_system", build = "simulation.language.engine_values.start_state", build_args = { q = "start", rate = "start_rate" }, build_as = "start", args = { name = "name", kind = "kind" } },
   { method = "set_system_integrator", args = { name = "name", method = "integrator", dt = "step" } },
 ]
-say = "the system {name} moves by its {kind} equations, its integrator {integrator}"
-slot_say = { start = "{owner} starts at {start}", start_rate = "{owner}'s rates start at {start_rate}", step = "{owner} steps by {step}" }
 example = "system Pendulum pendulum\n  start 0.5 rad\n  start_rate 0.0 rad/s\n  integrator rk4"
 
 [[construct]]
@@ -60,12 +57,9 @@ phase = 3
 once = false
 tier = "10"
 assumption = "A10.20"
-since = 1
 calls = [
   { method = "add_twin", args = { name = "name", of = "system", coordinate = "coordinate", offset = "offset" } },
 ]
-say = "the twin {name} is a copy of {system}, started {offset} away in coordinate {coordinate}"
-slot_say = { coordinate = "the coordinate is number {coordinate}", offset = "the offset is {offset}" }
 example = "twin Twin of Pendulum\n  coordinate 0\n  offset 0.000000001"
 
 [[construct]]
@@ -81,12 +75,9 @@ phase = 3
 once = false
 tier = "10"
 assumption = "A10.19"
-since = 1
 calls = [
   { method = "add_phase_cloud", args = { name = "name", of = "system", spread_q = "spread_q", spread_p = "spread_p", count = "count", coordinate = "coordinate" } },
 ]
-say = "the cloud {name} holds {count} states about {system}, an ellipse of half-axes {spread_q} and {spread_p}"
-slot_say = { spread_q = "the spread in q is {spread_q}", spread_p = "the spread in p is {spread_p}", count = "the cloud has {count} states", coordinate = "the coordinate is number {coordinate}" }
 example = "phase_cloud Cloud of Pendulum\n  spread_q 0.2\n  spread_p 0.6\n  count 64"
 
 [[construct]]
@@ -102,12 +93,9 @@ phase = 3
 once = false
 tier = "10"
 assumption = "A10.14"
-since = 1
 calls = [
   { method = "add_section", args = { name = "name", system = "system", coordinate = "coordinate", value = "value", upward = "upward", period = "period" } },
 ]
-say = "the section {name} cuts {system} where coordinate {coordinate} is {value}"
-slot_say = { coordinate = "the coordinate is number {coordinate}", value = "the surface is at {value}", upward = "the crossings are upward {upward}", period = "the period is {period}" }
 example = "section Cut of Pendulum\n  coordinate 0\n  value 0.0\n  upward on"
 
 # The rows of the action (milestone A1 of docs/project/plans/action_language.md): a world written as mechanics writes
@@ -120,15 +108,24 @@ example = "section Cut of Pendulum\n  coordinate 0\n  value 0.0\n  upward on"
 [[construct]]
 word = "theory"
 forms = ["theory <theory>"]
-slots.theory = { type = "word: newtonian", required = true, assumption = "A10.1", words = { newtonian = { tier = "10", assumption = "A10.1", engine = "newtonian" } } }
+slots.theory = { type = "word: newtonian | special | adaptive", required = true, assumption = "A10.1", words = { newtonian = { tier = "10", assumption = "A10.1", engine = "newtonian" }, special = { tier = "10", assumption = "A0.1", engine = "special_relativistic" }, adaptive = { tier = "10", assumption = "A19.9", engine = "adaptive" } } }
+slots.precision = { type = "quantity 1", required = false, assumption = "A19.9" }
 phase = 2
 once = true
 tier = "10"
 assumption = "A10.1"
-since = 1
 calls = []
-say = "the world is {theory}: Galilean relativity, absolute time, action at a distance (A5)"
-example = "theory newtonian"
+semantics = """
+Names the theory that steps the world of the action's rows. `newtonian` steps each particle with the kinetic term 1/2 m v^2. `special` steps each particle with m c^2 beta^2/(1 + sqrt(1 - beta^2)), beta = v/c.
+A forced theory (`newtonian` or `special`) keeps its theory for the full run. After the run, the tools read the margin of each particle in the domain of that theory at each step. The margin is the share over the largest leading correction of the edges above the theory. `world.py run` and `world.py theory --map` give each stretch where the margin is 1 or less. They give the error that the run accepts there: the largest distance between places and between speeds, measured against the same program as `theory adaptive`.
+`adaptive` builds the world in each stepped theory. Each particle is a subsystem of its own. Each particle starts in the cheapest theory whose domain holds its start. After each step, the run reads the margin of each particle. Where the margin falls to 1 or less, the particle goes up the binding edge to its parent. Where the theory below holds again and its correction falls over the step, the particle goes down. The other particles stay where they are. At a handover, the places q and the canonical momenta p carry over, and the new theory derives the velocities. The run logs each handover: the time (an estimate), the edge, the parameter, the correction, the share, the margins and the jump of H.
+A row that joins particles in different theories is a coupling. The coupling lives at the lowest common ancestor of their theories. `world.py theory --map` checks the balance across the coupling: the third law, the impulse that each particle takes through it, the total momentum against the outside impulse, and H in each stretch.
+`precision` is the share: the largest relative correction that the run accepts. It is a relative precision, because the absolute precision of a run is not known before the run.
+"""
+constraints = """
+`theory adaptive` needs `precision` (E447). Special-relativistic stepping holds free particles in Cartesian coordinates only: a constraint, a coordinate or a `place_by` in a special or adaptive world is refused. A potential row is an action at a distance (spec A5). In a coupling at special relativity, it is an approximation of the retarded field.
+"""
+example = "particle Probe\n  mass 1000 kg\n  place (0 m, 0 m)\n  velocity (0 m/s, 0 m/s)\npotential push dot((-1e11 N, 0 N), Probe)\ntheory adaptive\n  precision 0.01"
 
 [[construct]]
 word = "particle"
@@ -142,11 +139,8 @@ phase = 3
 once = false
 tier = "10"
 assumption = "A10.1"
-since = 1
 calls = []
 declares = "body"
-say = "the particle {name} of mass {mass}: a place in the scene's axes, 1/2 m |v|^2 in the action"
-slot_say = { mass = "{owner}'s mass is {mass}", place = "{owner} starts at {place}", velocity = "{owner} starts moving at {velocity}", place_by = "{owner}'s place is {place_by}, a function of the coordinates and t" }
 example = "particle Bob\n  mass 1 kg\n  place (0.6 m, -0.8 m)\n  velocity (0 m/s, 0 m/s)"
 
 [[construct]]
@@ -158,10 +152,8 @@ phase = 3
 once = false
 tier = "10"
 assumption = "A10.1"
-since = 1
 calls = []
 declares = "body"
-say = "the anchor {name} is fixed at {place}"
 example = "anchor Pivot\n  place (0 m, 0 m)"
 
 [[construct]]
@@ -174,11 +166,8 @@ phase = 3
 once = false
 tier = "10"
 assumption = "A10.17"
-since = 1
 calls = []
 declares = "body"
-say = "the generalized coordinate {name}, an angle"
-slot_say = { start = "{owner} starts at {start}", rate = "{owner}'s rate starts at {rate}" }
 example = "coordinate theta\n  start 0.6 rad\n  rate 0 rad/s"
 
 [[construct]]
@@ -191,9 +180,7 @@ phase = 3
 once = false
 tier = "10"
 assumption = "A10.1"
-since = 1
 calls = []
-say = "the constraint {name} holds {left} = {right}, eliminated by a generalized coordinate"
 example = "particle Bob\n  mass 1 kg\n  place (0.6 m, -0.8 m)\n  velocity (0 m/s, 0 m/s)\nanchor Pivot\n  place (0 m, 0 m)\nconstraint rod distance(Bob, Pivot) = 1 m"
 
 [[construct]]
@@ -205,9 +192,7 @@ phase = 3
 once = false
 tier = "10"
 assumption = "A10.15"
-since = 1
 calls = []
-say = "the potential {name} is U = {energy}, of the places and t alone"
 example = "particle Bob\n  mass 1 kg\n  place (0.6 m, -0.8 m)\n  velocity (0 m/s, 0 m/s)\nanchor Pivot\n  place (0 m, 0 m)\npotential spring 1/2 * 40 N/m * (distance(Bob, Pivot) - 1 m)^2"
 
 [[construct]]
@@ -219,9 +204,7 @@ phase = 3
 once = false
 tier = "10"
 assumption = "A10.1"
-since = 1
 calls = []
-say = "the term {name} adds {term} to L, of the places, the velocities and t"
 example = "particle Bob\n  mass 1 kg\n  place (0.6 m, -0.8 m)\n  velocity (0 m/s, 0 m/s)\nanchor Pivot\n  place (0 m, 0 m)\nlagrangian magnetic 0.5 kg/s * (Bob.x * Bob.v.y - Bob.y * Bob.v.x)"
 
 [[construct]]
@@ -229,11 +212,43 @@ word = "dissipation"
 forms = ["dissipation <name> <rate>"]
 slots.name = { type = "text", required = true }
 slots.rate = { type = "expression", required = true, assumption = "A10.1" }
+slots.into = { type = "text", required = false, assumption = "A19.8" }
 phase = 3
 once = false
 tier = "10"
 assumption = "A10.1"
-since = 1
 calls = []
-say = "the Rayleigh function {name} is R = {rate}: non-variational, the Lagrange-d'Alembert principle, E falls at 2R"
-example = "particle Bob\n  mass 1 kg\n  place (0.6 m, -0.8 m)\n  velocity (0 m/s, 0 m/s)\nanchor Pivot\n  place (0 m, 0 m)\ndissipation drag 1/2 * 0.3 kg/s * dot(Bob.v, Bob.v)"
+semantics = """
+Adds a Rayleigh function R(q, q_dot, t) to the world. R is a power, in W. The motion follows Lagrange-d'Alembert: the force -dR/dq_dot acts on each coordinate. The power that the motion loses is P = q_dot . dR/dq_dot.
+With a block `into NAME`, the subsystem NAME takes that energy: dU = P dt, and its temperature is T = T0 + U/C. Without `into`, the surroundings take the energy.
+Each run (h, h/2, h/4) integrates P by the trapezoid with the end correction of Euler-Maclaurin (order four). The principles report gives U, T and the entropy C ln(T/T0) of each subsystem. It gives the balance E0 - E - U at h, h/2 and h/4, with the window of Richardson.
+Where R is homogeneous of degree one in q_dot (Coulomb's friction), the run steps it event-driven. At each stop, the run sets q_dot to 0. The particle sticks while the force is in the set dR(0) (A19.10).
+"""
+constraints = """
+The rate is a power, W (E441). It is a function of the places, the velocities and t. `into` names a `subsystem` of the world (E440). At each substep, the run checks P >= 0 (A19.8): a Rayleigh function that gives energy to the motion is refused. A world with a dissipation is stepped by RK4. A homogeneous R of degree one is isotropic, R = c |v|, or it is refused (A19.10).
+"""
+example = "particle Bob\n  mass 1 kg\n  place (0.6 m, -0.8 m)\n  velocity (0 m/s, 0 m/s)\nanchor Pivot\n  place (0 m, 0 m)\nsubsystem Air\n  capacity 1000 J/K\n  temperature 293.15 K\ndissipation drag 1/2 * 0.3 kg/s * dot(Bob.v, Bob.v)\n  into Air"
+
+[[construct]]
+word = "subsystem"
+forms = ["subsystem <name>"]
+slots.name = { type = "text", required = true }
+slots.grain = { type = "word: lumped", required = false, default = "lumped", assumption = "A19.8", words = { lumped = { tier = "10", assumption = "A19.8", engine = "lumped" } } }
+slots.capacity = { type = "quantity J/K", required = true, assumption = "A19.8" }
+slots.temperature = { type = "quantity K", required = true, assumption = "A19.8" }
+slots.relaxation = { type = "quantity s", required = false, assumption = "A19.8" }
+phase = 3
+once = false
+tier = "10"
+assumption = "A19.8"
+calls = []
+declares = "body"
+semantics = """
+Declares a subsystem: a body that the world does not step as particles. The only grain now is `lumped`, a body in equilibrium with one temperature. `capacity` is its heat capacity C. `temperature` is its start temperature T0. `relaxation` is its internal relaxation time tau.
+A `dissipation` with `into NAME` gives the subsystem its energy. The temperature is T = T0 + U/C.
+The subsystem has a place on the grid of theories: the theory of the world on axis one, and its grain on axis two. The coupling between the motion and the subsystem lives at their lowest common ancestor.
+"""
+constraints = """
+The capacity is in J/K and the temperature in K. The lumped grain holds while tau/t is below the precision (Incropera's lumped capacitance).
+"""
+example = "subsystem Floor\n  capacity 45 J/K\n  temperature 293.15 K"

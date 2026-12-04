@@ -1,4 +1,3 @@
-language 1
 scene "A drone hovers, climbs, and climbs on"
   description "2 kg on rotors set to its weight at 10 m, 19.640 N, hovers there; 5 N more for 2 s lifts it to 5 m/s; its weight again and it climbs on at 5 m/s, 25 m up at 6 s."
   follow Drone

@@ -18,8 +18,8 @@ NEWLINE and goes to the line's node; a comment before an indented block is on it
 `end_comments`. A name node holds its text without quotes (S2, expressions.quoted_name).
 
 The recovery (E4, E5; build sprint B12) is panic mode: an error is reported once at its span, the line is skipped to its
-NEWLINE and a block the line opens to its DEDENT, and an unexpected indent skips its whole block. A let, param, sweep or
-find that a fault leaves out, and a top-level construct, still declare the name read before the fault (`ParsedProgram.
+NEWLINE and a block the line opens to its DEDENT, and an unexpected indent skips its whole block. A let or param
+that a fault leaves out, and a top-level construct, still declare the name read before the fault (`ParsedProgram.
 declared`). A broken header is reported and the statements after it are read.
 """
 
@@ -38,8 +38,8 @@ from simulation.language.syntax import TokenKind as K
 
 # The statements' keywords (section 2.2) and the words of section 2.7's annotations, which a part file holds not (E202).
 STATEMENT_WORDS = (
-    "tier", "let", "param", "sweep", "include", "bend", "model", "laws", "watch", "stop", "ask", "evidence", "compare",
-    "find", "film", "shot", "caption", "still",
+    "tier", "let", "param", "include", "bend", "model", "laws", "watch", "stop", "ask", "evidence", "compare",
+    "film", "shot", "caption", "still",
 )
 FILM_WORDS = ("film", "shot", "caption", "still")  # presentation statements, which a part file holds not (E202)
 ANNOTATIONS = ("description", "follow", "view", "show", "strobe", "scale", "stacked", "steps", "saved", "no_evidence")
@@ -219,18 +219,11 @@ class _Parser:
     def program(self) -> S.File:
         first = 0
         lead = self.comments_at(first)
-        version = None
-        if self.at(K.KEYWORD, "language"):
-            self.advance()
-            number = self.expect(K.NUMBER, "version", "an integer")
-            newline = self.newline("version")
-            trailing, _ = self.line_comments(newline)
-            version = S.Version(number=number, comments=trailing, span=self.node_span(first))
         if self.at(K.KEYWORD, "part"):
             body = self.part_file()
         else:
             body = self.scene_file()
-        return S.File(version=version, body=body, comments=lead, span=self.node_span(0))
+        return S.File(body=body, comments=lead, span=self.node_span(0))
 
     def part_file(self) -> S.PartFile:
         first = self.pos
@@ -254,7 +247,7 @@ class _Parser:
         else:
             token = self.peek()
             message = (
-                'a scene file opens with its header, scene "title", after the version line; '
+                'a scene file opens with its header, scene "title"; '
                 f"found {describe(token)}."
             )
             self.errors.append(errors.Error("E201", self.err_span(self.pos, self.pos), message, _help("E201")))
@@ -296,14 +289,14 @@ class _Parser:
 
     def left_out(self, start: int, fault: int, top: bool) -> None:
         """E5: a statement a fault leaves out still declares the name the parser read before the fault. Those are a
-        let, a param, a sweep and a find (the name after the keyword), and a top-level construct (its first word after
+        let and a param (the name after the keyword), and a top-level construct (its first word after
         the construct's word, `body Ball`); a name is read when it lies between the statement's start and the fault."""
         first = start + 1
         if first >= fault or first >= len(self.tokens):
             return
         token = self.tokens[start]
         name = self.tokens[first]
-        if token.kind is K.KEYWORD and token.text in ("let", "param", "sweep", "find"):
+        if token.kind is K.KEYWORD and token.text in ("let", "param"):
             if name.kind is K.NAME:
                 self.declared.append(name)
         elif top and token.kind is K.NAME:
@@ -324,7 +317,7 @@ class _Parser:
             construct = self.construct()
             return S.Statement(alternative=construct, comments=(), span=self.node_span(start))
         if token.kind is K.KEYWORD and token.text in STATEMENT_WORDS:
-            if part and token.text in ("tier", "stop", "sweep", "include") + FILM_WORDS:
+            if part and token.text in ("tier", "stop", "include") + FILM_WORDS:
                 tail = "; the scene that includes it says when it ends." if token.text == "stop" else "."
                 self.part_holds(token, token.text, tail)
             lead = self.comments_at(start)
@@ -337,7 +330,7 @@ class _Parser:
         raise _Fail(start, "statement", [f'"{word}"' for word in STATEMENT_WORDS] + ["NAME"])
 
     def part_holds(self, token: Token, word: str, tail: str) -> None:
-        """E202 at the word: a part file holds no scene, tier, stop, sweep, include or annotation (G3). The line is
+        """E202 at the word: a part file holds no scene, tier, stop, include or annotation (G3). The line is
         still read, so the errors after it are kept (E3)."""
         message = f"a part holds no {word}{tail}"
         span = errors.Span(self.file, token.span.start_line, token.span.start_col, token.span.end_col)
@@ -378,26 +371,6 @@ class _Parser:
             self.advance()
             label = self.string("param")
         return S.Param(name=name, value=value, low=low, high=high, label=label, comments=(),
-                       span=self.node_span(first))
-
-    def st_sweep(self) -> S.Sweep:
-        first = self.pos
-        self.advance()
-        name = self.name("sweep")
-        self.expect_kw("over", "sweep")
-        head = self.value("sweep", word="to")
-        rest: list = []
-        end = step = None
-        if self.at(K.KEYWORD, "to"):
-            self.advance()
-            end = self.value("sweep")
-            self.expect_kw("by", "sweep")
-            step = self.value("sweep")
-        else:
-            while self.at(K.COMMA):
-                self.advance()
-                rest.append(self.value("sweep"))
-        return S.Sweep(name=name, first=head, rest=tuple(rest), end=end, step=step, comments=(),
                        span=self.node_span(first))
 
     def st_include(self) -> S.Include:
@@ -661,19 +634,6 @@ class _Parser:
             self.advance()
             label = self.string("compare")
         return S.Compare(left=left, right=right, label=label, comments=(), span=self.node_span(first))
-
-    def st_find(self) -> S.Find:
-        first = self.pos
-        self.advance()
-        name = self.name("find")
-        self.expect_kw("where", "find")
-        quantity = self.value("find")
-        self.expect(K.EQUALS, "find", '"="')
-        target = self.value("find", word="within")
-        self.expect_kw("within", "find")
-        tolerance = self.value("find")
-        return S.Find(name=name, quantity=quantity, target=target, tolerance=tolerance, comments=(),
-                      span=self.node_span(first))
 
     # ---- the generic construct (section 2.4) --------------------------------------------------------------------
 

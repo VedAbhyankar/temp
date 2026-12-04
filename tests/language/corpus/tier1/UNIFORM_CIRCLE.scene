@@ -1,4 +1,3 @@
-language 1
 scene "Uniform circular motion"
   description "A stone on a 2 m circle at 3 rad/s: 6 m/s, and an acceleration of 18 m/s² = v²/r toward the centre, turning with it."
   follow "Stone"

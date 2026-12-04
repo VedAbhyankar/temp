@@ -4,7 +4,7 @@
 # needs (D28). Each row: word; forms (section 2.8's signatures with each hole named by its slot); slots, each with
 # its type, required, and its default with the default's assumption (S36); phase (I3); once (S53); tier and
 # assumption; calls (W1 templates: method, args as slot names or constants, and the condition when, unless, if);
-# since; say (T4); example (T10).
+# example (T10).
 #
 # Open points, left as the specification gives them (see the sprint's report):
 #  - integrator: its words symplectic_euler and velocity_verlet need tier 5 (S30, A5.7), listed in slots.integrator.words
@@ -26,12 +26,10 @@ phase = 2
 once = true
 tier = "0"
 assumption = "A1.14"
-since = 1
 # set_axes is made only where N is not 1 (W3, K1, B23): the call's `not_if` reads the slot's value, which the default fills.
 calls = [
   { method = "set_axes", args = { axes = "axes" }, when = "axes", not_if = { axes = "1" } },
 ]
-say = "the scene's number of axes is {axes}"
 example = "axes 2"
 
 [[construct]]
@@ -42,11 +40,9 @@ phase = 2
 once = true
 tier = "0"
 assumption = "A0.15"
-since = 1
 calls = [
   { method = "set_step_size", args = { dt = "step" }, when = "step" },
 ]
-say = "each step advances the time by {step}"
 example = "step 0.001 s"
 
 [[construct]]
@@ -57,11 +53,9 @@ phase = 2
 once = true
 tier = "0"
 assumption = "A5.7"
-since = 1
 calls = [
   { method = "set_integrator", args = { method = "integrator" }, when = "integrator" },
 ]
-say = "the bodies move by the {integrator} integrator"
 example = "integrator velocity_verlet"
 
 [[construct]]
@@ -75,7 +69,6 @@ phase = 2
 once = true
 tier = "0"
 assumption = "A5.27"
-since = 1
 # The block's lines `centred on` (the planet's centre at the origin's height below, A5.46), `turning on` (it spins at its
 # sidereal rate, A5.45) and `oblateness 2` (its J2, A5.46) are slots of tier 5; the Scene takes the first two as set_planet's
 # keywords and the third as the call set_oblateness, made after it (the template order is the call order).
@@ -83,7 +76,6 @@ calls = [
   { method = "set_planet", args = { planet = "planet", turning = "turning", centred = "centred" }, when = "planet" },
   { method = "set_oblateness", args = { degree = "oblateness" }, when = "oblateness" },
 ]
-say = "the scene stands on {planet}"
 example = "planet earth"
 
 [[construct]]
@@ -97,13 +89,11 @@ phase = 5
 once = false
 tier = "0"
 assumption = "A0.26"
-since = 1
 # Two templates as the force row of I6 gives: one without an end, one with it (schedule_acceleration's until).
 calls = [
   { method = "schedule_acceleration", args = { object_id = "body", time = "start", a = "value" }, unless = "end" },
   { method = "schedule_acceleration", args = { object_id = "body", time = "start", a = "value", until = "end" }, when = "end" },
 ]
-say = "an added acceleration of {value} acts on {body} from {start}, to {end}"
 example = "accelerate Ball by 6.0 m/s^2 from 3.0 s"
 
 [[construct]]
@@ -115,11 +105,9 @@ phase = 2
 once = false
 tier = "0"
 assumption = "A0.46"
-since = 1
 calls = [
   { method = "set_clock_register", args = { tick = "tick", fraction_bits = "places" }, when = "tick" },
 ]
-say = "the clock register holds the time in ticks of {tick}, cut after {places} binary places"
 example = "clock register 0.1 s places 23"
 
 # The body (K2; S31, S32, S36, E423). Its properties x, v, a, mass, gm, radius and rate are slots of the row, since
@@ -163,7 +151,6 @@ phase = 3
 once = false
 tier = "0"
 assumption = "A0.14"
-since = 1
 # S32's choice by the deciding property. add_object is the case with none of rate, gm or mass (see the open points).
 # K8: a body with a shape is made by add_rigid_body alone (the mass templates are `unless` the shape); its shape is
 # built by the shape's builder (build_param names the Scene's `shape` argument), one template per shape.
@@ -179,8 +166,6 @@ calls = [
   { method = "add_rigid_body", args = { name = "name", x = "x", v = "v", mass = "mass", orientation = "angle", omega = "omega" }, when = "shape", if = { shape = "ball" }, build = "physics.rotation.shapes.Ball", build_args = { radius = "ball_radius" }, build_param = "shape" },
   { method = "add_rigid_body", args = { name = "name", x = "x", v = "v", mass = "mass", orientation = "angle", omega = "omega" }, when = "shape", if = { shape = "lumped_rod" }, build = "physics.rotation.shapes.LumpedRod", build_args = { length = "rod_length", count = "rod_count" }, build_param = "shape" },
 ]
-say = "A body named {name}."
-slot_say = { x = "{owner} starts at {x}", v = "{owner} moves at {v}", a = "{owner} accelerates at {a}", mass = "{owner}'s mass is {mass}", radius = "{owner}'s radius is {radius}", rate = "{owner}'s rate is {rate}" }
 example = "body Ball\n  x 0 m\n  v 2 m/s"
 
 # The body's colour (A0.34: an authoring fact, which the physics never reads), a property row of the body (I6): a hue
@@ -195,11 +180,9 @@ phase = 4
 once = true
 tier = "0"
 assumption = "A0.34"
-since = 1
 calls = [
   { method = "set_hue", args = { object_id = "owner", hue = "hue" } },
 ]
-say = "{owner} is drawn at hue {hue}"
 example = "body Ball\n  colour 30 deg"
 
 # A body that comes to rest where a watch fires (A0.50; Scene.rest_when): the end of that body's flight at its landing,
@@ -215,9 +198,7 @@ phase = 5
 once = false
 tier = "0"
 assumption = "A0.50"
-since = 1
 calls = [
   { method = "rest_when", args = { object_id = "body", watch = "watch" } },
 ]
-say = "{body} comes to rest from the moment {watch} fires, and the other bodies run on"
 example = "body Ball\n  x 1.0 m\n  v -1.0 m/s\n\nwatch w1: Ball.x reaches 0.0 m\n\nrest Ball from w1"

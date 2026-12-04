@@ -3,7 +3,7 @@
 The file simulation/language/tables/constructs/tier13b.toml loads with four rows: relativity (Einstein's or Newton's
 mechanics), gravity_at_light_speed (each pull carried at c), event (a named point of spacetime) and light_clock (two
 mirrors with a flash between them). Each row carries its forms, slots, phase, once, tier, assumption, calls, say,
-slot_say and example (I6). Every row's example matches its form through signatures.check; every call names a method of
+example (I6). Every row's example matches its form through signatures.check; every call names a method of
 the Scene whose parameters it takes; every example lowers to the calls of its row. The readings proper_time and lifetime
 are rows of readings.toml already, and this module checks that they are there.
 
@@ -37,19 +37,19 @@ CORPUS_PROGRAMS = 16
 # The Scene calls that the corpus's "# not yet:" lines name for the K10 words (the lines are comments until the words land).
 K10_CORPUS_METHODS = {"add_event", "add_light_clock", "set_gravity_at_light_speed"}
 
-HEADER = 'language 1\nscene "Example"\naxes 2\ntier 13b\n'
+HEADER = 'scene "Example"\naxes 2\ntier 13b\n'
 
 
 @pytest.fixture(scope="module")
 def table():
-    return tables.load_constructs(1, CONSTRUCTS)
+    return tables.load_constructs(CONSTRUCTS)
 
 
 def _program(text):
     """The top-level constructs of an example (its own header is added), each with its property lines as its block."""
-    lines = _lines("language 1\n" + text + "\n")
+    lines = _lines(text + "\n")
     tops = []
-    for depth, tokens in lines[1:]:
+    for depth, tokens in lines:
         if depth == 0:
             tops.append([tokens, []])
         else:
@@ -65,18 +65,12 @@ def test_the_tier13b_rows_are_in_the_tier13b_file_with_their_fields(table):
     for word in TIER13B_WORDS:
         row = table.top[word]
         assert "tier13b.toml" in row.where, (word, row.where)
-        assert row.tier == "13b" and row.assumption == ASSUMPTIONS[word] and row.since == 1, word
+        assert row.tier == "13b" and row.assumption == ASSUMPTIONS[word], word
         assert row.phase == PHASES[word] and row.once is ONCE.get(word, False), word
-        assert row.built and row.say and row.example, word
+        assert row.built and row.example, word
         assert row.calls, word
         assert row.block == (), word
 
-
-def test_every_block_slot_has_its_slot_say(table):
-    for word in TIER13B_WORDS:
-        row = table.top[word]
-        block_slots = set(row.slots) - set(signatures.hole_names(row))
-        assert block_slots <= set(row.slot_say), (word, sorted(block_slots - set(row.slot_say)))
 
 
 def test_the_settings_default_to_off_and_the_default_makes_no_call(table):

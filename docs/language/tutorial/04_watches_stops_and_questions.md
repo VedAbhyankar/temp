@@ -12,7 +12,6 @@ lies in (chapter 1), and its label names that moment elsewhere in the program.
 
 <!-- include: 04_top_of_a_throw.scene -->
 ```scene
-language 1
 scene "The top of a throw, three ways"
 
 tier 0
@@ -42,13 +41,18 @@ watch `ground` fires when its height is back to 0.0 m, and the run stops there.
 <!-- run: run 04_top_of_a_throw.scene -->
 ```console
 $ python tools/world.py run tests/language/tutorial/04_top_of_a_throw.scene
-04_top_of_a_throw.scene: run to stop when ground.
-  stalled fires at 1.4965000000000002 s (1.4959999999999996 to 1.4970000000000007), proven.
-  ground fires at 2.9945 s (2.992999999999999 to 2.9960000000000008), proven.
-  time_of_top = 1.4965000000000002 s (1.4959999999999996 to 1.4970000000000007), proven.
-  height_at_top = 11.009632124660508 m (11.002267765248221 to 11.016996484072794), proven.
-  highest = 11.0096459806381 m (11.002295477203405 to 11.016996484072794), proven.
-  lowest_speed = -14.71156893822346 m/s (-14.711569115315 to -14.711568761131919), proven.
+program  04_top_of_a_throw.scene
+stop     stop when ground
+
+watch    t         low     high    label
+stalled  1.4965 s  1.4960  1.4970  proven
+ground   2.994 s   2.993   2.996   proven
+
+answer         value            low          high         label
+time_of_top    1.4965 s         1.4960       1.4970       proven
+height_at_top  11.010 m         11.002       11.017       proven
+highest        11.010 m         11.002       11.017       proven
+lowest_speed   -14.7115689 m/s  -14.7115691  -14.7115688  proven
 ```
 
 Four questions follow the watches.
@@ -67,7 +71,6 @@ A watch may ask for the extreme of a reading itself: `watch peak: Ball.x max` fi
 
 <!-- include: 04_watch_extreme.scene -->
 ```scene
-language 1
 scene "A watch on the top of a throw"
 
 tier 0
@@ -91,10 +94,15 @@ ask when_peak = peak.time
 <!-- run: run 04_watch_extreme.scene -->
 ```console
 $ python tools/world.py run tests/language/tutorial/04_watch_extreme.scene
-04_watch_extreme.scene: run to stop when ground.
-  peak fires at 1.4969109635896405 s (1.4969109545766377 to 1.4969109726026432), proven.
-  ground fires at 2.9945 s (2.992999999999999 to 2.9960000000000008), proven.
-  when_peak = 1.4969109635896405 s (1.4969109545766377 to 1.4969109726026432), proven.
+program  04_watch_extreme.scene
+stop     stop when ground
+
+watch   t              low          high         label
+peak    1.496910964 s  1.496910955  1.496910973  proven
+ground  2.994 s        2.993        2.996        proven
+
+answer     value          low          high         label
+when_peak  1.496910964 s  1.496910955  1.496910973  proven
 ```
 
 The window, 1.8 × 10⁻⁸ s wide, is about a fifty-thousandth of the step. The run locates an extreme by the quadratic of the step
@@ -107,7 +115,6 @@ their places. A police car at rest accelerates at 3 m/s² after a speeder that m
 
 <!-- include: 04_chase.scene -->
 ```scene
-language 1
 scene "A police car and a speeder"
 
 tier 0
@@ -137,9 +144,14 @@ Quoted names let a body's name hold a space: `"Police car"`. A quoted name and a
 <!-- run: run 04_chase.scene -->
 ```console
 $ python tools/world.py run tests/language/tutorial/04_chase.scene
-04_chase.scene: run to stop when caught.
-  caught fires at 20.009999999999998 s (19.989999999999992 to 20.030000000000004), proven.
-  distance = 599.7000000000003 m (598.4999999999629 to 600.9000000000377), proven.
+program  04_chase.scene
+stop     stop when caught
+
+watch   t        low    high   label
+caught  20.01 s  19.99  20.03  proven
+
+answer    value  low  high  label
+distance  600 m  598  601   proven
 ```
 
 By hand, ½ × 3 m/s² × t² = 30 m/s × t gives t = 20 s and a place of 600 m. The windows hold both: 20.01 s (19.99 to 20.03) and 599.7 m (598.5 to 600.9).
@@ -155,7 +167,6 @@ A scene that only needs the state at a time stops there.
 
 <!-- include: 04_stop_at_a_time.scene -->
 ```scene
-language 1
 scene "Thrown up, and stopped at 2 s"
 
 tier 0
@@ -177,9 +188,12 @@ ask velocity = Ball.v.x at 2 s
 <!-- run: run 04_stop_at_a_time.scene -->
 ```console
 $ python tools/world.py run tests/language/tutorial/04_stop_at_a_time.scene
-04_stop_at_a_time.scene: run to stop at 2 s.
-  height = 9.794798435845674 m (9.789888294604368 to 9.79970857708698), proven.
-  velocity = -4.940446703321267 m/s (-4.940446821579141 to -4.9404465850633921), proven.
+program  04_stop_at_a_time.scene
+stop     stop at 2 s
+
+answer    value           low         high        label
+height    9.795 m         9.790       9.800       proven
+velocity  -4.9404467 m/s  -4.9404468  -4.9404466  proven
 ```
 
 A run with no watch prints no watch line. The two questions are the height at 1 s and the velocity at 2 s, and 2 s is
@@ -192,7 +206,6 @@ is the list of the velocities at each firing, and `five[1].time` is the moment o
 
 <!-- include: 04_crossing_twice.scene -->
 ```scene
-language 1
 scene "A ball passes 5 m going up and coming down"
 
 tier 0
@@ -217,39 +230,21 @@ ask second_time = five[2].time
 <!-- run: run 04_crossing_twice.scene -->
 ```console
 $ python tools/world.py run tests/language/tutorial/04_crossing_twice.scene
-04_crossing_twice.scene: run to stop at 3 s.
-  five[1] fires at 0.391 s (0.38999999999999991 to 0.3920000000000001), proven.
-  five[2] fires at 2.6035000000000004 s (2.6019999999999995 to 2.605000000000001), proven.
-  speeds = [10.870112892852514 m/s (10.850472422970392 to 10.889753362734637), -10.852221161020989 m/s (-10.881681985106984 to -10.822760336934993)], proven.
-  first_time = 0.391 s (0.38999999999999991 to 0.3920000000000001), proven.
-  second_time = 2.6035000000000004 s (2.6019999999999995 to 2.605000000000001), proven.
+program  04_crossing_twice.scene
+stop     stop at 3 s
+
+watch    t        low    high   label
+five[1]  0.391 s  0.390  0.392  proven
+five[2]  2.604 s  2.602  2.605  proven
+
+answer       value                    low    high   label
+speeds       [10.87 m/s, -10.85 m/s]                proven
+first_time   0.391 s                  0.390  0.392  proven
+second_time  2.604 s                  2.602  2.605  proven
 ```
 
 The list has two entries: +10.87 m/s going up and −10.85 m/s coming down. By hand, v = ±sqrt(14.7² − 2 × 9.82022 × 5 m) =
 ±10.86 m/s. The index counts from 1.
-
-## The command that asks
-
-`world.py ask FILE EXPRESSION` runs the program once and answers one expression, as an `ask` line of the program
-would. The expression may use every name the program declares.
-
-<!-- run: ask 04_top_of_a_throw.scene "Ball.x at 1 s" -->
-```console
-$ python tools/world.py ask tests/language/tutorial/04_top_of_a_throw.scene 'Ball.x at 1 s'
-  Ball.x at 1 s = 9.794798435845674 m (9.789888294604368 to 9.79970857708698), proven.
-```
-
-`--each` reads expressions one a line from the standard input and answers them all on the same run.
-
-<!-- run: ask 04_top_of_a_throw.scene --each | Ball.x at 1 s ; Ball.v.x at 1 s ; Ball.x at stalled -->
-```console
-$ printf 'Ball.x at 1 s\nBall.v.x at 1 s\nBall.x at stalled\n' | python tools/world.py ask tests/language/tutorial/04_top_of_a_throw.scene --each
-  Ball.x at 1 s = 9.794798435845674 m (9.789888294604368 to 9.79970857708698), proven.
-  Ball.v.x at 1 s = 4.879776648339499 m/s (4.87977658921019 to 4.879776707468808), proven.
-  Ball.x at stalled = 11.009632124660508 m (11.002267765248221 to 11.016996484072794), proven.
-```
-
-A blank line and a line that starts with `#` are skipped.
 
 ## A reading in a backward run
 
@@ -258,7 +253,6 @@ run below, which stops at -1.5 s, reads the ball's height at -1.5 s.
 
 <!-- include: 04_backward_moment.scene -->
 ```scene
-language 1
 scene "A moment of a backward run"
 
 tier 0
@@ -281,8 +275,11 @@ ask height = Ball.x at (-1.5 s)
 <!-- run: run 04_backward_moment.scene -->
 ```console
 $ python tools/world.py run tests/language/tutorial/04_backward_moment.scene
-04_backward_moment.scene: run to stop at -1.5 s.
-  height = 0.014730335027489555 m (0.007365100992533666 to 0.022095569062445443), proven.
+program  04_backward_moment.scene
+stop     stop at -1.5 s
+
+answer  value    low    high   label
+height  0.015 m  0.007  0.022  proven
 ```
 
 The ball starts at the state the throw of 14.7 m/s reaches at 1.5 s, near its top, and runs back 1.5 s. The closed
@@ -297,7 +294,6 @@ range, and prints the components as a vector. The program below asks the velocit
 
 <!-- include: 04_vector_reading.scene -->
 ```scene
-language 1
 scene "A vector read at the landing"
 
 tier 1
@@ -320,9 +316,14 @@ ask landing_velocity = Ball.v at landing
 <!-- run: run 04_vector_reading.scene -->
 ```console
 $ python tools/world.py run tests/language/tutorial/04_vector_reading.scene
-04_vector_reading.scene: run to stop when landing.
-  landing fires at 2.8815 s (2.8799999999999991 to 2.8830000000000008), proven.
-  landing_velocity = (14.14213562373095 m/s (14.142135623730927 to 14.142135623730972), -14.140107629051576 m/s (-14.169568469575605 to -14.110646788527547)), proven.
+program  04_vector_reading.scene
+stop     stop when landing
+
+watch    t        low    high   label
+landing  2.881 s  2.880  2.883  proven
+
+answer            value                                low                          high                         label
+landing_velocity  (14.14213562373095 m/s, -14.14 m/s)  (14.14213562373093, -14.17)  (14.14213562373097, -14.11)  proven
 ```
 
 ## The errors the questions meet
@@ -332,7 +333,6 @@ this question lies past the stop.
 
 <!-- include: 04_error_past_the_stop.scene -->
 ```scene
-language 1
 scene "A question past the stop"
 
 tier 0
@@ -354,10 +354,13 @@ ask late = Ball.x at 9 s
 <!-- run: run 04_error_past_the_stop.scene -->
 ```console
 $ python tools/world.py run tests/language/tutorial/04_error_past_the_stop.scene
-04_error_past_the_stop.scene: run to stop when landing.
-  landing fires at 2.021 s (2.0199999999999992 to 2.0220000000000006), proven.
-  tests/language/tutorial/04_error_past_the_stop.scene:17:12-24: error E802: the run cannot answer this question: the moment 9 s is past the stop at 2.021 s (stop when landing)
-    help: the stop, the event or the index to change
+program  04_error_past_the_stop.scene
+stop     stop when landing
+
+watch    t        low    high   label
+landing  2.021 s  2.020  2.022  proven
+tests/language/tutorial/04_error_past_the_stop.scene:16:12-24: error E802: the run cannot answer this question: the moment 9 s is past the stop at 2.021 s (stop when landing)
+  help: the stop, the event or the index to change
 ```
 
 The watch's line prints, then the error. The exit status of the run is 1. The fix is to stop later or to ask earlier.
@@ -366,7 +369,6 @@ A watch that never fires gives E802 for each question about its moment.
 
 <!-- include: 04_error_never_fires.scene -->
 ```scene
-language 1
 scene "A watch that never fires"
 
 tier 0
@@ -388,17 +390,19 @@ ask arrival = ceiling.time
 <!-- run: run 04_error_never_fires.scene -->
 ```console
 $ python tools/world.py run tests/language/tutorial/04_error_never_fires.scene
-04_error_never_fires.scene: run to stop at 1 s.
-  ceiling never fires in this run.
-  tests/language/tutorial/04_error_never_fires.scene:17:15-26: error E802: the run cannot answer this question: the event ceiling never occurs in the run
-    help: the stop, the event or the index to change
+program  04_error_never_fires.scene
+stop     stop at 1 s
+
+watch    t      low  high  label
+ceiling  never
+tests/language/tutorial/04_error_never_fires.scene:16:15-26: error E802: the run cannot answer this question: the event ceiling never occurs in the run
+  help: the stop, the event or the index to change
 ```
 
 A label is followed by a colon.
 
 <!-- include: 04_error_label_colon.scene -->
 ```scene
-language 1
 scene "A watch with no colon"
 axes 1
 tier 0
@@ -412,10 +416,10 @@ watch landing Ball.x reaches 0.0 m
 stop when landing
 ```
 
-<!-- run: check 04_error_label_colon.scene -->
+<!-- run: stage check 04_error_label_colon.scene -->
 ```console
-$ python tools/world.py check tests/language/tutorial/04_error_label_colon.scene
-tests/language/tutorial/04_error_label_colon.scene:11:15-18: error E203: in a watch, a label is followed by a colon; found Ball after the label landing.
+$ python tools/world.py stage check tests/language/tutorial/04_error_label_colon.scene
+tests/language/tutorial/04_error_label_colon.scene:10:15-18: error E203: in a watch, a label is followed by a colon; found Ball after the label landing.
   help: watch LABEL: READING ...
 tests/language/tutorial/04_error_label_colon.scene: 1 errors.
 ```
@@ -424,7 +428,6 @@ A target has its reading's unit.
 
 <!-- include: 04_error_target_time.scene -->
 ```scene
-language 1
 scene "A place watched against a time"
 
 tier 0
@@ -441,10 +444,10 @@ watch landing: Ball.x reaches 1.0 s
 stop when landing
 ```
 
-<!-- run: check 04_error_target_time.scene -->
+<!-- run: stage check 04_error_target_time.scene -->
 ```console
-$ python tools/world.py check tests/language/tutorial/04_error_target_time.scene
-tests/language/tutorial/04_error_target_time.scene:13:31-35: error E401: Ball.x is a length, and the target 1.0 s is a time.
+$ python tools/world.py stage check tests/language/tutorial/04_error_target_time.scene
+tests/language/tutorial/04_error_target_time.scene:12:31-35: error E401: Ball.x is a length, and the target 1.0 s is a time.
   help: watch for a place: Ball.x reaches 0 m.
 tests/language/tutorial/04_error_target_time.scene: 1 errors.
 ```
@@ -453,7 +456,6 @@ A program has one stop.
 
 <!-- include: 04_error_two_stops.scene -->
 ```scene
-language 1
 scene "Two stops"
 
 tier 0
@@ -471,10 +473,10 @@ stop when landing
 stop at 5 s
 ```
 
-<!-- run: check 04_error_two_stops.scene -->
+<!-- run: stage check 04_error_two_stops.scene -->
 ```console
-$ python tools/world.py check tests/language/tutorial/04_error_two_stops.scene
-tests/language/tutorial/04_error_two_stops.scene:16:1-11: error E603: the program has a second stop
+$ python tools/world.py stage check tests/language/tutorial/04_error_two_stops.scene
+tests/language/tutorial/04_error_two_stops.scene:15:1-11: error E603: the program has a second stop
   help: keep one
 tests/language/tutorial/04_error_two_stops.scene: 1 errors.
 ```
@@ -484,7 +486,6 @@ named like a keyword is refused at the keyword (E302), and the rest of the progr
 
 <!-- include: 04_error_keyword_name.scene -->
 ```scene
-language 1
 scene "A name that is a keyword"
 axes 1
 tier 0
@@ -499,10 +500,10 @@ ask when = landing.time
 stop when landing
 ```
 
-<!-- run: check 04_error_keyword_name.scene -->
+<!-- run: stage check 04_error_keyword_name.scene -->
 ```console
-$ python tools/world.py check tests/language/tutorial/04_error_keyword_name.scene
-tests/language/tutorial/04_error_keyword_name.scene:12:5-8: error E302: when is a keyword and cannot name an ask.
+$ python tools/world.py stage check tests/language/tutorial/04_error_keyword_name.scene
+tests/language/tutorial/04_error_keyword_name.scene:11:5-8: error E302: when is a keyword and cannot name an ask.
   help: another name, or quote it
 tests/language/tutorial/04_error_keyword_name.scene: 1 errors.
 ```
@@ -516,7 +517,6 @@ The error points at the keyword. A different label, such as `arrival`, removes i
 
 <!-- include: 04_exercise_1_answer.scene -->
 ```scene
-language 1
 scene "Exercise 1: the top and the landing of a 45 degree launch"
 
 tier 1
@@ -542,19 +542,23 @@ ask range = Ball.x at landing
 <!-- run: run 04_exercise_1_answer.scene -->
 ```console
 $ python tools/world.py run tests/language/tutorial/04_exercise_1_answer.scene
-04_exercise_1_answer.scene: run to stop when landing.
-  top fires at 1.4405000000000001 s (1.4399999999999996 to 1.4410000000000007), proven.
-  landing fires at 2.8815 s (2.8799999999999991 to 2.8830000000000008), proven.
-  apex_height = 10.190133377872517 m (10.183051921446966 to 10.197214834298067), proven.
-  apex_distance = 20.364675298172674 m (20.350533162547663 to 20.378817433797685), proven.
-  range = 40.72935059634505 m (40.68692418946818 to 40.77177700322192), proven.
+program  04_exercise_1_answer.scene
+stop     stop when landing
+
+watch    t         low     high    label
+top      1.4405 s  1.4400  1.4410  proven
+landing  2.881 s   2.880   2.883   proven
+
+answer         value     low     high    label
+apex_height    10.190 m  10.183  10.197  proven
+apex_distance  20.36 m   20.35   20.38   proven
+range          40.73 m   40.69   40.77   proven
 ```
 
 The top's height is v_y²/2g = (14.142)² / (2 × 9.82022) = 10.18 m, and the distance to the top is half the range.
 
 <!-- include: 04_exercise_2_answer.scene -->
 ```scene
-language 1
 scene "Exercise 2: the ball at 10 m, up and down"
 
 tier 0
@@ -578,11 +582,16 @@ ask coming_down = ten[2].time
 <!-- run: run 04_exercise_2_answer.scene -->
 ```console
 $ python tools/world.py run tests/language/tutorial/04_exercise_2_answer.scene
-04_exercise_2_answer.scene: run to stop at 3 s.
-  ten[1] fires at 1.044 s (1.0419999999999996 to 1.0460000000000004), proven.
-  ten[2] fires at 1.951 s (1.9479999999999996 to 1.9540000000000006), proven.
-  going_up = 1.044 s (1.0419999999999996 to 1.0460000000000004), proven.
-  coming_down = 1.951 s (1.9479999999999996 to 1.9540000000000006), proven.
+program  04_exercise_2_answer.scene
+stop     stop at 3 s
+
+watch   t        low    high   label
+ten[1]  1.044 s  1.042  1.046  proven
+ten[2]  1.951 s  1.948  1.954  proven
+
+answer       value    low    high   label
+going_up     1.044 s  1.042  1.046  proven
+coming_down  1.951 s  1.948  1.954  proven
 ```
 
 By hand, 14.7 t − ½ × 9.82022 t² = 10 gives t = 1.045 s and 1.949 s, each inside its window.

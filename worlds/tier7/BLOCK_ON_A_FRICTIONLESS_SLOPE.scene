@@ -1,4 +1,3 @@
-language 1
 scene "A block slides off a frictionless slope"
   description "A 1 kg block set at rest on a slope tilted 30° slides away at g sin 30° = 4.91 m/s²: a contact that only pushes along its normal cannot hold it. Tier 8's second trigger."
   follow Block

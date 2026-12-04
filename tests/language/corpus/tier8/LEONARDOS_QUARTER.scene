@@ -1,44 +1,42 @@
-language 1
 scene "Leonardo's quarter, on his table"
-axes 2
+
 tier 8
+
+axes 2
 step 0.001 s
 planet earth
 collisions contact
-restitution 0.0
 
 static Table
   shape box 8.0 m by 1.0 m
   x (0.0, -0.5) m
-
-# not yet: set_surface('obj1', 'wood')
-# not yet: set_friction('wood', 'wood')
+  # not yet: set_surface('obj1', 'wood')
+  # not yet: set_friction('wood', 'wood')
 body "Flat, 0.50 kg"
-  mass 2.075 kg
   shape box 0.2 m by 0.1 m
   x (-2.0, 0.05) m
   v (0.0, 0.0) m/s
-
-# not yet: set_surface('obj2', 'wood')
-# not yet: field_at()
-force "the hanger's weight" on "Flat, 0.50 kg" = (4.91011159876028495 N +- 0.00000002956412495 N, 0.0 N)
-body "Flat, 0.60 kg"
   mass 2.075 kg
+  # not yet: set_surface('obj2', 'wood')
+  # not yet: field_at()
+body "Flat, 0.60 kg"
   shape box 0.2 m by 0.1 m
   x (0.0, 0.05) m
   v (0.0, 0.0) m/s
-
-# not yet: set_surface('obj3', 'wood')
-# not yet: field_at()
-force "the hanger's weight" on "Flat, 0.60 kg" = (5.892133918512922 N +- 0.000000035476951 N, 0.0 N)
-body "On end, 0.60 kg"
   mass 2.075 kg
+  # not yet: set_surface('obj3', 'wood')
+  # not yet: field_at()
+body "On end, 0.60 kg"
   shape box 0.1 m by 0.2 m
   x (2.0, 0.1) m
   v (0.0, 0.0) m/s
+  mass 2.075 kg
+  # not yet: set_surface('obj4', 'wood')
+  # not yet: field_at()
 
-# not yet: set_surface('obj4', 'wood')
-# not yet: field_at()
+restitution 0.0
+force "the hanger's weight" on "Flat, 0.50 kg" = (4.91011159876028495 N +- 0.00000002956412495 N, 0.0 N)
+force "the hanger's weight" on "Flat, 0.60 kg" = (5.892133918512922 N +- 0.000000035476951 N, 0.0 N)
 force "the hanger's weight" on "On end, 0.60 kg" = (5.8921338260288155 N +- 0.0000000354769515 N, 0.0 N)
-stop at 0.6 s
 
+stop at 0.6 s

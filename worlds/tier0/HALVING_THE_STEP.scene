@@ -1,4 +1,3 @@
-language 1
 scene "Halving the time step"
   description "The spec's third scenario: the same drop at 0.1 s and 0.05 s steps lands at different moments."
   follow Ball

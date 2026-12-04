@@ -9,7 +9,6 @@ A scene of one axis has places and velocities that are single quantities. A ball
 
 <!-- include: 03_thrown_up.scene -->
 ```scene
-language 1
 scene "A ball thrown straight up"
 
 tier 0
@@ -42,11 +41,16 @@ is back at 0.0 m, and the stop ends the run at the second. `Ball.x max` is the g
 <!-- run: run 03_thrown_up.scene -->
 ```console
 $ python tools/world.py run tests/language/tutorial/03_thrown_up.scene
-03_thrown_up.scene: run to stop when ground.
-  top fires at 1.4965000000000002 s (1.4959999999999996 to 1.4970000000000007), proven.
-  ground fires at 2.9945 s (2.992999999999999 to 2.9960000000000008), proven.
-  height = 11.009632124660508 m (11.002267765248221 to 11.016996484072794), proven.
-  highest = 11.0096459806381 m (11.002295477203405 to 11.016996484072794), proven.
+program  03_thrown_up.scene
+stop     stop when ground
+
+watch   t         low     high    label
+top     1.4965 s  1.4960  1.4970  proven
+ground  2.994 s   2.993   2.996   proven
+
+answer   value     low     high    label
+height   11.010 m  11.002  11.017  proven
+highest  11.010 m  11.002  11.017  proven
 ```
 
 The height at the top (`Ball.x at top`, 11.0096 m) and the greatest height (`Ball.x max`, 11.0096 m) agree. By hand,
@@ -59,7 +63,6 @@ mass moves by the `a` it is given. Two bodies of one scene show both.
 
 <!-- include: 03_two_ways_to_fall.scene -->
 ```scene
-language 1
 scene "Two ways to fall"
 
 tier 0
@@ -89,9 +92,12 @@ vector, and the planet does not act on it. The watches give the two landing mome
 <!-- run: run 03_two_ways_to_fall.scene -->
 ```console
 $ python tools/world.py run tests/language/tutorial/03_two_ways_to_fall.scene
-03_two_ways_to_fall.scene: run to stop at 3.0 s.
-  pulled_lands fires at 2.019 s (2.0179999999999994 to 2.0200000000000009), proven.
-  told_lands fires at 2.021 s (2.0199999999999992 to 2.0220000000000006), proven.
+program  03_two_ways_to_fall.scene
+stop     stop at 3.0 s
+
+watch         t         low     high    label
+pulled_lands  2.0185 s  2.0180  2.0190  proven
+told_lands    2.021 s   2.020   2.022   proven
 ```
 
 The two bodies fall for nearly the same time. The told body's acceleration is 9.8 m/s² and the pulled body's is
@@ -111,7 +117,6 @@ one scene and asks where each lands.
 
 <!-- include: 03_polar_and_components.scene -->
 ```scene
-language 1
 scene "One launch written two ways"
 
 tier 1
@@ -140,11 +145,16 @@ ask components_range = Components.x at components_lands
 <!-- run: run 03_polar_and_components.scene -->
 ```console
 $ python tools/world.py run tests/language/tutorial/03_polar_and_components.scene
-03_polar_and_components.scene: run to stop when polar_lands.
-  polar_lands fires at 2.8815 s (2.8799999999999991 to 2.8830000000000008), proven.
-  components_lands fires at 2.8815 s (2.8799999999999991 to 2.8830000000000008), proven.
-  polar_range = 40.72935059634505 m (40.68692418946818 to 40.77177700322192), proven.
-  components_range = 40.72935059634505 m (40.68692418946818 to 40.77177700322192), proven.
+program  03_polar_and_components.scene
+stop     stop when polar_lands
+
+watch             t        low    high   label
+polar_lands       2.881 s  2.880  2.883  proven
+components_lands  2.881 s  2.880  2.883  proven
+
+answer            value    low    high   label
+polar_range       40.73 m  40.69  40.77  proven
+components_range  40.73 m  40.69  40.77  proven
 ```
 
 The two bodies land at the same moment and the same place. The ranges agree to the last digit. The program stops when
@@ -157,7 +167,6 @@ Readings take one component at a time. The next program reads a launch's velocit
 
 <!-- include: 03_vector_readings.scene -->
 ```scene
-language 1
 scene "A launch read in components"
 
 tier 1
@@ -181,10 +190,15 @@ ask vy = Ball.v.y at landing
 <!-- run: run 03_vector_readings.scene -->
 ```console
 $ python tools/world.py run tests/language/tutorial/03_vector_readings.scene
-03_vector_readings.scene: run to stop when landing.
-  landing fires at 2.8815 s (2.8799999999999991 to 2.8830000000000008), proven.
-  vx = 14.14213562373095 m/s (14.142135623730927 to 14.142135623730972), proven.
-  vy = -14.140107629051576 m/s (-14.169568469575605 to -14.110646788527547), proven.
+program  03_vector_readings.scene
+stop     stop when landing
+
+watch    t        low    high   label
+landing  2.881 s  2.880  2.883  proven
+
+answer  value                  low                high               label
+vx      14.14213562373095 m/s  14.14213562373093  14.14213562373097  proven
+vy      -14.14 m/s             -14.17             -14.11             proven
 ```
 
 The horizontal velocity stays at 20 m/s × cos 45° = 14.1421 m/s. The vertical velocity at the landing is the launch's
@@ -198,7 +212,6 @@ times a number, `norm`, `dot` and `cross`. A product of two vectors has no singl
 
 <!-- include: 03_vector_lets.scene -->
 ```scene
-language 1
 scene "Vectors in lets: a throw from a moving cart"
 
 tier 1
@@ -229,9 +242,14 @@ two vectors.
 <!-- run: run 03_vector_lets.scene -->
 ```console
 $ python tools/world.py run tests/language/tutorial/03_vector_lets.scene
-03_vector_lets.scene: run to stop when landing.
-  landing fires at 1.7645 s (1.7629999999999995 to 1.7660000000000004), proven.
-  range = 14.10399999999933 m (14.079999999997373 to 14.128000000001286), proven.
+program  03_vector_lets.scene
+stop     stop when landing
+
+watch    t        low    high   label
+landing  1.764 s  1.763  1.766  proven
+
+answer  value    low    high   label
+range   14.10 m  14.08  14.13  proven
 ```
 
 The sum is (3 + 5, 8.66) m/s, so the ball covers about 8 m/s × 1.7645 s = 14.1 m.
@@ -243,7 +261,6 @@ refused at each vector.
 
 <!-- include: 03_error_axes.scene -->
 ```scene
-language 1
 scene "Axes that disagree with the vectors"
 
 tier 1
@@ -258,16 +275,16 @@ body Ball
 stop at 1 s
 ```
 
-<!-- run: check 03_error_axes.scene -->
+<!-- run: stage check 03_error_axes.scene -->
 ```console
-$ python tools/world.py check tests/language/tutorial/03_error_axes.scene
-tests/language/tutorial/03_error_axes.scene:10:5-21: error E419: the program's vectors have different counts of components.
-  10 |   x (0.0, 0.0, 0.0) m
+$ python tools/world.py stage check tests/language/tutorial/03_error_axes.scene
+tests/language/tutorial/03_error_axes.scene:9:5-21: error E419: the program's vectors have different counts of components.
+   9 |   x (0.0, 0.0, 0.0) m
      |     ----------------- 3 components
-  11 |   v polar(20 m/s, 45 deg)
+  10 |   v polar(20 m/s, 45 deg)
      |     --------------------- 2 components
   help: write every vector with the scene's axes: (0, 0) m in a plane, or a vector of 3 for space.
-tests/language/tutorial/03_error_axes.scene:11:5-25: error E401: a v is a vector of 3 components in m/s, and polar(20 m/s, 45 deg) is a vector of 2 components in m/s.
+tests/language/tutorial/03_error_axes.scene:10:5-25: error E401: a v is a vector of 3 components in m/s, and polar(20 m/s, 45 deg) is a vector of 2 components in m/s.
   help: write the v as 3 components in metres per second, such as (0, 0, 0) m/s.
 tests/language/tutorial/03_error_axes.scene: 2 errors.
 ```
@@ -279,7 +296,6 @@ A name that a program never declared is E305.
 
 <!-- include: 03_error_unknown_name.scene -->
 ```scene
-language 1
 scene "A watch on a body that is not there"
 
 tier 0
@@ -296,10 +312,10 @@ watch landing: Stone.x reaches 0.0 m
 stop when landing
 ```
 
-<!-- run: check 03_error_unknown_name.scene -->
+<!-- run: stage check 03_error_unknown_name.scene -->
 ```console
-$ python tools/world.py check tests/language/tutorial/03_error_unknown_name.scene
-tests/language/tutorial/03_error_unknown_name.scene:13:16-20: error E305: Stone is no name this program declares.
+$ python tools/world.py stage check tests/language/tutorial/03_error_unknown_name.scene
+tests/language/tutorial/03_error_unknown_name.scene:12:16-20: error E305: Stone is no name this program declares.
   help: declare a body Stone.
 tests/language/tutorial/03_error_unknown_name.scene: 1 errors.
 ```
@@ -308,7 +324,6 @@ An acceleration in a unit that is not an acceleration is E401.
 
 <!-- include: 03_error_wrong_unit_acceleration.scene -->
 ```scene
-language 1
 scene "An acceleration in the wrong unit"
 
 tier 0
@@ -324,10 +339,10 @@ body Ball
 stop at 1 s
 ```
 
-<!-- run: check 03_error_wrong_unit_acceleration.scene -->
+<!-- run: stage check 03_error_wrong_unit_acceleration.scene -->
 ```console
-$ python tools/world.py check tests/language/tutorial/03_error_wrong_unit_acceleration.scene
-tests/language/tutorial/03_error_wrong_unit_acceleration.scene:12:5-12: error E401: an a is in m/s^2, and -9.8 m/s is a quantity in m/s.
+$ python tools/world.py stage check tests/language/tutorial/03_error_wrong_unit_acceleration.scene
+tests/language/tutorial/03_error_wrong_unit_acceleration.scene:11:5-12: error E401: an a is in m/s^2, and -9.8 m/s is a quantity in m/s.
   help: write the a in metres per square second, such as 0.9 m/s^2.
 tests/language/tutorial/03_error_wrong_unit_acceleration.scene: 1 errors.
 ```
@@ -336,7 +351,6 @@ A product of two vectors is E404.
 
 <!-- include: 03_error_vector_product.scene -->
 ```scene
-language 1
 scene "A product of two vectors"
 
 tier 1
@@ -355,10 +369,10 @@ body Ball
 stop at 1 s
 ```
 
-<!-- run: check 03_error_vector_product.scene -->
+<!-- run: stage check 03_error_vector_product.scene -->
 ```console
-$ python tools/world.py check tests/language/tutorial/03_error_vector_product.scene
-tests/language/tutorial/03_error_vector_product.scene:8:14-14: error E404: this product of vectors has no single meaning.
+$ python tools/world.py stage check tests/language/tutorial/03_error_vector_product.scene
+tests/language/tutorial/03_error_vector_product.scene:7:14-14: error E404: this product of vectors has no single meaning.
   help: write the dot product, the cross product or the norm instead.
 tests/language/tutorial/03_error_vector_product.scene: 1 errors.
 ```
@@ -367,7 +381,6 @@ A name that is a unit's symbol cannot name a let. `m` is the metre.
 
 <!-- include: 03_error_unit_name.scene -->
 ```scene
-language 1
 scene "A let named like a unit"
 axes 1
 tier 0
@@ -381,10 +394,10 @@ body Ball
 stop at 1 s
 ```
 
-<!-- run: check 03_error_unit_name.scene -->
+<!-- run: stage check 03_error_unit_name.scene -->
 ```console
-$ python tools/world.py check tests/language/tutorial/03_error_unit_name.scene
-tests/language/tutorial/03_error_unit_name.scene:6:5-5: error E303: m is the symbol of the metre, a unit, and cannot name a let.
+$ python tools/world.py stage check tests/language/tutorial/03_error_unit_name.scene
+tests/language/tutorial/03_error_unit_name.scene:5:5-5: error E303: m is the symbol of the metre, a unit, and cannot name a let.
   help: choose another name, such as m0 or pull; a unit's symbol is reserved in the language.
 tests/language/tutorial/03_error_unit_name.scene: 1 errors.
 ```
@@ -396,7 +409,6 @@ checker refuses a body that has both at the second property, at the `a` (E423).
 
 <!-- include: 03_error_mass_and_a.scene -->
 ```scene
-language 1
 scene "A body with a mass and an acceleration of its own"
 
 tier 2
@@ -412,10 +424,10 @@ body Ball
 stop at 1 s
 ```
 
-<!-- run: check 03_error_mass_and_a.scene -->
+<!-- run: stage check 03_error_mass_and_a.scene -->
 ```console
-$ python tools/world.py check tests/language/tutorial/03_error_mass_and_a.scene
-tests/language/tutorial/03_error_mass_and_a.scene:12:3-6: error E423: Ball has a mass, and a body with a mass is moved by its forces and fields.
+$ python tools/world.py stage check tests/language/tutorial/03_error_mass_and_a.scene
+tests/language/tutorial/03_error_mass_and_a.scene:11:3-6: error E423: Ball has a mass, and a body with a mass is moved by its forces and fields.
   help: leave the acceleration out and write a force, or leave the mass out; a body without a mass takes an a.
 tests/language/tutorial/03_error_mass_and_a.scene: 1 errors.
 ```
@@ -429,7 +441,6 @@ tests/language/tutorial/03_error_mass_and_a.scene: 1 errors.
 
 <!-- include: 03_exercise_1_answer.scene -->
 ```scene
-language 1
 scene "Exercise 1: thrown up at 14.7 m/s on the Moon"
 
 tier 0
@@ -452,16 +463,20 @@ ask height = Ball.x at top
 <!-- run: run 03_exercise_1_answer.scene -->
 ```console
 $ python tools/world.py run tests/language/tutorial/03_exercise_1_answer.scene
-03_exercise_1_answer.scene: run to stop when top.
-  top fires at 9.0505 s (9.049999999999996 to 9.051000000000003), proven.
-  height = 66.52855575371534 m (66.52120107413372 to 66.53591043329696), proven.
+program  03_exercise_1_answer.scene
+stop     stop when top
+
+watch  t         low     high    label
+top    9.0505 s  9.0500  9.0510  proven
+
+answer  value     low     high    label
+height  66.529 m  66.521  66.536  proven
 ```
 
 v₀²/2g_moon = (14.7)² / (2 × 1.62) is near 66.5 m, six times the Earth's top.
 
 <!-- include: 03_exercise_2_answer.scene -->
 ```scene
-language 1
 scene "Exercise 2: a launch at 30 degrees written in components"
 
 tier 1
@@ -490,18 +505,22 @@ ask components_range = Components.x at components_lands
 <!-- run: run 03_exercise_2_answer.scene -->
 ```console
 $ python tools/world.py run tests/language/tutorial/03_exercise_2_answer.scene
-03_exercise_2_answer.scene: run to stop at 2 s.
-  polar_lands fires at 1.0195 s (1.018 to 1.0210000000000003), proven.
-  components_lands fires at 1.0195 s (1.018 to 1.0210000000000003), proven.
-  polar_range = 8.816138610525377 m (8.790157848411254 to 8.842119372639499), proven.
-  components_range = 8.816138610525377 m (8.790157848411254 to 8.842119372639499), proven.
+program  03_exercise_2_answer.scene
+stop     stop at 2 s
+
+watch             t        low    high   label
+polar_lands       1.020 s  1.018  1.021  proven
+components_lands  1.020 s  1.018  1.021  proven
+
+answer            value   low   high  label
+polar_range       8.82 m  8.79  8.84  proven
+components_range  8.82 m  8.79  8.84  proven
 ```
 
 The two ranges are equal, 8.816 m, and the formula v² sin 2θ / g = 100 × 0.866 / 9.82022 = 8.82 m agrees.
 
 <!-- include: 03_exercise_3_answer.scene -->
 ```scene
-language 1
 scene "Exercise 3: the same throw from a cart moving the other way"
 
 tier 1
@@ -527,9 +546,14 @@ ask range = Ball.x at landing
 <!-- run: run 03_exercise_3_answer.scene -->
 ```console
 $ python tools/world.py run tests/language/tutorial/03_exercise_3_answer.scene
-03_exercise_3_answer.scene: run to stop when landing.
-  landing fires at 1.7645 s (1.7629999999999995 to 1.7660000000000004), proven.
-  range = 3.5259999999998324 m (3.5199999999993433 to 3.5320000000003215), proven.
+program  03_exercise_3_answer.scene
+stop     stop when landing
+
+watch    t        low    high   label
+landing  1.764 s  1.763  1.766  proven
+
+answer  value    low    high   label
+range   3.526 m  3.520  3.532  proven
 ```
 
 The ball's horizontal velocity is −3 + 5 = 2 m/s, and it lands 3.5 m from the start, 10.6 m nearer than it did with

@@ -1,4 +1,3 @@
-language 1
 scene "Skaters pushing apart"
   description "100 N between a 50 kg and a 100 kg skater for 1 s: equal and opposite pushes do 100 J and 50 J of work."
   follow "Light skater"

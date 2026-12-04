@@ -26,11 +26,9 @@ phase = 2
 once = true
 tier = "4"
 assumption = "A4.6"
-since = 1
 calls = [
   { method = "set_collisions", args = { kind = "kind" }, when = "kind" },
 ]
-say = "the bodies collide by {kind}"
 example = "collisions elastic"
 
 [[construct]]
@@ -49,13 +47,11 @@ once = false
 tier = "4"
 assumption = "A4.6"
 form_tiers = [{ tier = "4", assumption = "A4.6" }, { tier = "7", assumption = "A7.23" }, { tier = "7", assumption = "A7.6" }]
-since = 1
 calls = [
   { method = "set_pair_restitution", args = { first_id = "first", second_id = "second", e = "e" }, when = "first" },
   { method = "set_restitution", args = { e = "e" }, unless_any = ["first", "coefficient"] },
   { method = "set_restitution", args = {}, when = "coefficient", build = "physics.collision.restitution.SpeedLaw", build_args = { coefficient = "coefficient", exponent = "exponent", unit = "unit", lowest = "lowest", highest = "highest" }, build_param = "e" },
 ]
-say = "the restitution is {e}"
 example = "restitution 0.5"
 
 [[construct]]
@@ -73,12 +69,9 @@ phase = 3
 once = false
 tier = "4"
 assumption = "A4.13"
-since = 1
 calls = [
   { method = "add_rocket", args = { name = "name", x = "x", v = "v", payload = "payload", direction = "direction", radius = "radius" } },
 ]
-say = "a rocket {name}, its payload {payload}, its engine along {direction}"
-slot_say = { x = "{owner} starts at {x}", v = "{owner} moves at {v}", payload = "{owner}'s payload is {payload}", direction = "{owner}'s engine points along {direction}", radius = "{owner}'s radius is {radius}" }
 example = "rocket Probe\n  payload 1 kg\n  direction (0.0, 1.0)\n  stage\n    dry_mass 0.5 kg\n    propellant 0.5 kg\n    flow 0.1 kg/s\n    exhaust_speed 2000 m/s"
 
 # The stage (A4.14): a rocket's stage, its four quantities as slots; the rocket's name is its rocket_id, the stage's
@@ -96,11 +89,9 @@ phase = 4
 once = false
 tier = "4"
 assumption = "A4.14"
-since = 1
 calls = [
   { method = "add_stage", args = { rocket_id = "name", dry_mass = "dry_mass", propellant = "propellant", flow = "flow", exhaust_speed = "exhaust_speed" } },
 ]
-say = "a stage of {dry_mass} dry and {propellant} propellant, burning at {flow}, its exhaust at {exhaust_speed}"
 example = "stage\n  dry_mass 0.5 kg\n  propellant 0.5 kg\n  flow 0.1 kg/s\n  exhaust_speed 2000 m/s"
 
 # The turning of the thrust (A4.13): in a plane, the thrust's direction at `angle` at t = 0, turning at `rate`.
@@ -115,9 +106,7 @@ phase = 4
 once = true
 tier = "4"
 assumption = "A4.13"
-since = 1
 calls = [
   { method = "set_thrust_turning", args = { rocket_id = "name", angle = "angle", rate = "rate" } },
 ]
-say = "the thrust starts at {angle} and turns at {rate}"
 example = "thrust_turning 1.6304 rad by -1.4184 rad/s"

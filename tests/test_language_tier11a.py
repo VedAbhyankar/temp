@@ -33,7 +33,7 @@ ASSUMPTIONS = {"electrostatics": "A11.3", "charge_magnetism": "A11.13", "share_c
 # The examples that need bodies declared before them (the matcher and the lowering read names, D9).
 PREREQUISITES = {"share_charge": "body Ball\n  mass 1.0 kg\nbody Plate\n  mass 1.0 kg\n"}
 # The Scene calls of each row, by the method each row's template names (W1), with the parameters the Scene takes.
-PROGRAM_HEADER = 'language 1\nscene "Example"\naxes 2\ntier 11a\n'
+PROGRAM_HEADER = 'scene "Example"\naxes 2\ntier 11a\n'
 CORPUS_PROGRAMS = 24  # the Tier 11a programs of tests/language/corpus/tier11a
 CORPUS_SWITCH_LINES = 8  # the electrostatics lines of those programs, counted by the last test of this file
 # Programs the corpus refuses on its own account: each states two stop lines, which E603 refuses.
@@ -44,14 +44,14 @@ WAITING: dict = {}  # Millikan's drop waited on Tier 2's force (K4), which is bu
 
 @pytest.fixture(scope="module")
 def table():
-    return tables.load_constructs(1, CONSTRUCTS)
+    return tables.load_constructs(CONSTRUCTS)
 
 
 def _program(text):
     """The top-level constructs of an example (its own header is added), each with its property lines as its block."""
-    lines = _lines("language 1\n" + text + "\n")
+    lines = _lines(text + "\n")
     tops = []
-    for depth, tokens in lines[1:]:
+    for depth, tokens in lines:
         if depth == 0:
             tops.append([tokens, []])
         else:
@@ -63,9 +63,9 @@ def test_the_tier11a_rows_are_in_the_tier11a_file_with_their_fields(table):
     for word in TIER11A_WORDS:
         row = table.top[word]
         assert "tier11a.toml" in row.where, (word, row.where)
-        assert row.tier == "11a" and row.assumption == ASSUMPTIONS[word] and row.since == 1, word
+        assert row.tier == "11a" and row.assumption == ASSUMPTIONS[word], word
         assert row.phase == PHASES[word], word
-        assert row.built and row.say and row.example, word
+        assert row.built and row.example, word
         assert row.calls, word
         assert row.block == (), word
 

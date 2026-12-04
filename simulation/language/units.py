@@ -78,7 +78,7 @@ def _unit_power(node: syntax.UnitPower, table: dict, sign: int) -> tuple:
 def unit_parts(unit: syntax.Unit, table: dict) -> tuple:
     """The (row, power) pairs of a written unit: the product above the slash with sign +1, the part below with -1.
 
-    `table` maps a unit's name to its row (tables.load(version).units). A reciprocal's ONE is the identity and gives
+    `table` maps a unit's name to its row (tables.load().units). A reciprocal's ONE is the identity and gives
     no part of its own."""
     parts = []
     if unit.product is not None:

@@ -138,7 +138,7 @@ class _Stance:
     def __init__(self, tree, file: str, lines: list, table):
         self.file, self.lines = file, lines
         self.table = table
-        self.functions = tables.load(1).functions
+        self.functions = tables.load().functions
         self.found: list = []
         self.needs: list = []
         self.statements = [statement.alternative for statement in tree.body.statements]
@@ -260,7 +260,7 @@ class _Stance:
                     "E503", _err_span(self.file, self.lines, statement.assumption.span),
                     f"{key} is no assumption a scene may bend.",
                     f"the bendable assumptions are {', '.join(_bendable_ids()[:_BENDABLE_SHOWN])}, ...; "
-                    "python tools/world.py bends lists each with its statement and its value.",
+                    "physics/assumptions/ lists each with its statement and its value.",
                 )
                 continue
             bend = bends[key]

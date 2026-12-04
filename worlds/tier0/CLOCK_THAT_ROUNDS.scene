@@ -1,4 +1,3 @@
-language 1
 scene "A clock that rounds"
   description "A register that rounds a tenth of a second to the nearest of 23 binary places runs ahead by a quarter of the cut register's lag: after 100 hours the range gate leads the Scud by 143.887 m, where the cut register's trails it by 575.546 m."
   follow "Range gate"

@@ -1,4 +1,3 @@
-language 1
 scene "A ping-pong ball on a basketball"
   description "A ping-pong ball riding on a basketball, both dropped 1 m onto a very heavy body in the Earth's real pull: the basketball's rebound meets the ping-pong ball head on and sends it up at nearly three times the speed, to nearly nine times the height."
   follow "Ping-pong ball"

@@ -1,4 +1,3 @@
-language 1
 scene "Where potential energy is zero"
   description "2 kg falling 20 m above the origin and 2 kg falling 20 m below it: their potential energies stay 392 J apart, and each loses the same 392 J."
   follow "Ball below the origin"

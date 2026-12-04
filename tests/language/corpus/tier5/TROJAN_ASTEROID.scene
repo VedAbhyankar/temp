@@ -1,4 +1,3 @@
-language 1
 scene "A Trojan asteroid"
   description "An asteroid 60 degrees ahead of Jupiter, at the Lagrange point L4, keeps its place for a Jupiter year, at 60.05 degrees; one set 90 degrees ahead on the same circle drifts 2 degrees back toward Jupiter and 6 million km outward."
   follow "Trojan at L4"

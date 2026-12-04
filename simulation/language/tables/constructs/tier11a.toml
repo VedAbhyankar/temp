@@ -27,11 +27,9 @@ phase = 2
 once = true
 tier = "11a"
 assumption = "A11.3"
-since = 1
 calls = [
   { method = "set_electrostatics", args = { on = "electrostatics" }, when = "electrostatics" },
 ]
-say = "Coulomb's law between charged bodies is {electrostatics}"
 example = "electrostatics off"
 
 [[construct]]
@@ -42,11 +40,9 @@ phase = 2
 once = true
 tier = "11a"
 assumption = "A11.13"
-since = 1
 calls = [
   { method = "set_magnetism_between_charges", args = { on = "charge_magnetism" }, when = "charge_magnetism" },
 ]
-say = "each moving charge's magnetic field acts on the others: {charge_magnetism}"
 example = "charge_magnetism on"
 
 [[construct]]
@@ -58,11 +54,9 @@ phase = 4
 once = false
 tier = "11a"
 assumption = "A11.1"
-since = 1
 calls = [
   { method = "share_charge", args = { first_id = "first", second_id = "second" } },
 ]
-say = "{first} and {second} touch, and each takes half their total charge"
 example = "share_charge between Ball and Plate"
 
 [[construct]]
@@ -74,11 +68,9 @@ phase = 3
 once = false
 tier = "11a"
 assumption = "A11.4"
-since = 1
 calls = [
   { method = "add_uniform_electric_field", args = { name = "name", field = "field" } },
 ]
-say = "the uniform electric field {name} is {field}"
 example = "electric_field Plates = (0.0, -1000.0) V/m"
 
 [[construct]]
@@ -90,11 +82,9 @@ phase = 3
 once = false
 tier = "11a"
 assumption = "A11.4"
-since = 1
 calls = [
   { method = "add_uniform_magnetic_field", args = { name = "name", field = "field" } },
 ]
-say = "the uniform magnetic field {name} is {field}"
 example = "magnetic_field Coils = 0.01 T"
 
 # The body's charge (K15; A11.1), a property row of the body (I6): its call takes the body's name as object_id (W2).
@@ -107,11 +97,9 @@ phase = 4
 once = true
 tier = "11a"
 assumption = "A11.1"
-since = 1
 calls = [
   { method = "set_charge", args = { object_id = "owner", charge = "charge" } },
 ]
-say = "{owner} carries the charge {charge}"
 example = "body Ball\n  charge 1e-06 C"
 
 [[construct]]
@@ -124,11 +112,9 @@ phase = 3
 once = false
 tier = "11a"
 assumption = "A11.3"
-since = 1
 calls = [
   { method = "add_point_charge", args = { name = "name", at = "place", charge = "charge" } },
 ]
-say = "the point charge {name} sits at {place}, with the charge {charge}"
 example = "point_charge Corner\n  place (0.0, 0.0) m\n  charge 1e-06 C"
 
 [[construct]]
@@ -142,11 +128,9 @@ phase = 3
 once = false
 tier = "11a"
 assumption = "A11.3"
-since = 1
 calls = [
   { method = "add_shell", args = { name = "name", centre = "centre", radius = "radius", charge = "charge" } },
 ]
-say = "the charged shell {name} has its centre at {centre}, radius {radius} and charge {charge}"
 example = "shell Cap\n  centre (0.0, 0.0) m\n  radius 0.5 m\n  charge 1e-09 C"
 
 [[construct]]
@@ -161,11 +145,9 @@ phase = 3
 once = false
 tier = "11a"
 assumption = "A11.9"
-since = 1
 calls = [
   { method = "add_wire", args = { name = "name", start = "start", end = "end", current = "current", radius = "radius" } },
 ]
-say = "the straight wire {name} runs from {start} to {end}, carrying {current}, of radius {radius}"
 example = "wire Long\n  start (0.0, 0.0) m\n  end (0.0, 10.0) m\n  current 10.0 A\n  radius 0.001 m"
 
 [[construct]]
@@ -180,11 +162,9 @@ phase = 3
 once = false
 tier = "11a"
 assumption = "A11.9"
-since = 1
 calls = [
   { method = "add_loop", args = { name = "name", centre = "centre", radius = "radius", current = "current", axis = "axis" } },
 ]
-say = "the circular loop {name} has its centre at {centre}, radius {radius} and current {current}"
 example = "loop Coil\n  centre (0.0, 0.0) m\n  radius 0.1 m\n  current 2.0 A"
 
 [[construct]]
@@ -197,11 +177,9 @@ phase = 3
 once = false
 tier = "11a"
 assumption = "A11.11"
-since = 1
 calls = [
   { method = "add_magnet", args = { name = "name", at = "place", moment = "moment" } },
 ]
-say = "the magnet {name} is a point dipole at {place}, with the moment {moment}"
 example = "magnet Dipole\n  place (0.0, 0.0) m\n  moment 2.2e5 A m^2"
 
 [[construct]]
@@ -214,9 +192,7 @@ phase = 3
 once = false
 tier = "11a"
 assumption = "A11.18"
-since = 1
 calls = [
   { method = "add_monopole", args = { name = "name", at = "place", strength = "strength" } },
 ]
-say = "the magnetic pole {name} sits at {place}, with the strength {strength}"
 example = "monopole Pole\n  place (0.0, 0.0) m\n  strength 1.0 A m"

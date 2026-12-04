@@ -1,4 +1,3 @@
-language 1
 scene "Ships passing"
   description "Two ships at 6 m/s on opposite courses 30 m apart: level along x at 10 s, 60 m out, and still 30 m apart."
   follow "Ship B"

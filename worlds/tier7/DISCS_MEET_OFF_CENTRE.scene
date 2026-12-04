@@ -1,4 +1,3 @@
-language 1
 scene "Two discs meet off centre"
   description "A spinning disc at 2 m/s strikes a disc at rest 0.1 m off centre with e = 1: the pair keeps its momentum, its angular momentum and its energy, and each keeps its spin, since the push passes through both centres."
   follow "Disc at rest"

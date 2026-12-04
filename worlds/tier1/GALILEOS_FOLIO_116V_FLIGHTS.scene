@@ -1,4 +1,3 @@
-language 1
 scene "Galileo's folio 116v: balls off the table, sliding and rolling"
   description "Galileo's balls from 300 to 1000 punti, off a table 828 punti high under Earth's pull: the sliding law omits the rotation, and the rolling law, which his ball obeyed, is the comparison's."
   follow "Rolls from 1000"

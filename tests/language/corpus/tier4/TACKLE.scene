@@ -1,4 +1,3 @@
-language 1
 scene "A head-on tackle"
   description "A 100 kg runner at 3 m/s and a 75 kg tackler at −4 m/s have no momentum between them: they collide, hold on, and stop dead, all 1050 J of kinetic energy gone."
   follow Runner

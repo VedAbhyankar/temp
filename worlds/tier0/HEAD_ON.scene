@@ -1,4 +1,3 @@
-language 1
 scene "Two trains closing head-on"
   description "300 m apart at 20 m/s and 10 m/s toward each other: they meet at 10 s, 200 m from the first's start."
   follow "Eastbound train"

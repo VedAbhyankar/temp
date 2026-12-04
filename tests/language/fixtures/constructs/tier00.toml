@@ -11,7 +11,6 @@ once = true
 tier = "0"
 assumption = "none"
 calls = [ { method = "set_integrator", args = { method = "method" } } ]
-since = 1
 
 [[construct]]
 word = "body"
@@ -23,7 +22,6 @@ once = false
 tier = "0"
 assumption = "none"
 calls = [ { method = "add_body", args = { name = "name" } } ]
-since = 1
 
 [[construct]]
 word = "x"
@@ -36,4 +34,3 @@ once = true
 tier = "0"
 assumption = "none"
 calls = [ { method = "set_position", args = { value = "value" } } ]
-since = 1

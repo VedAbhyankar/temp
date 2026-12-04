@@ -1,4 +1,4 @@
-"""The tokens and the syntax tree of the scene language, version 1 (language_spec.md, sections 1.2 and 2.2 to 2.6).
+"""The tokens and the syntax tree of the scene language (language_spec.md, sections 1.2 and 2.2 to 2.6).
 
 A token is its kind, its text as written and its span. A tree node is a frozen dataclass with one class for each of the
 49 productions of sections 2.2 to 2.6 that have a node, named in CamelCase from the production's name. The two
@@ -76,19 +76,9 @@ class Token:
 
 @dataclass(frozen=True)
 class File:
-    """file = version ( scene_file | part_file ) EOF ;"""
+    """file = ( scene_file | part_file ) EOF ;"""
 
-    version: Optional[Version]  # None where the first line is no version line (E101 from the lexer)
     body: Union[SceneFile, PartFile]
-    comments: tuple[str, ...]
-    span: Span = field(compare=False)
-
-
-@dataclass(frozen=True)
-class Version:
-    """version = "language" INTEGER NEWLINE ;"""
-
-    number: Token
     comments: tuple[str, ...]
     span: Span = field(compare=False)
 
@@ -125,11 +115,11 @@ class Header:
 
 @dataclass(frozen=True)
 class Statement:
-    """statement = tier | let | param | sweep | include | bend | model_error | laws | watch | stop | ask | evidence |
-    compare | find | film | shot | caption | still | construct ;"""
+    """statement = tier | let | param | include | bend | model_error | laws | watch | stop | ask | evidence |
+    compare | film | shot | caption | still | construct ;"""
 
     alternative: Union[
-        Tier, Let, Param, Sweep, Include, Bend, ModelError, Laws, Watch, Stop, Ask, Evidence, Compare, Find,
+        Tier, Let, Param, Include, Bend, ModelError, Laws, Watch, Stop, Ask, Evidence, Compare,
         Film, Shot, Caption, Still, Construct
     ]
     comments: tuple[str, ...]
@@ -164,21 +154,6 @@ class Param:
     low: Expr
     high: Expr
     label: Optional[Token]
-    comments: tuple[str, ...]
-    span: Span = field(compare=False)
-
-
-@dataclass(frozen=True)
-class Sweep:
-    """sweep = "sweep" NAME "over" expr ( { "," expr } | "to" expr "by" expr ) NEWLINE ;
-
-    The list form keeps its first value in `first` and the rest in `rest`; the range form keeps `end` and `step`."""
-
-    name: Token
-    first: Expr
-    rest: tuple[Expr, ...]
-    end: Optional[Expr]
-    step: Optional[Expr]
     comments: tuple[str, ...]
     span: Span = field(compare=False)
 
@@ -404,18 +379,6 @@ class Compare:
     left: Expr
     right: Expr
     label: Optional[Token]
-    comments: tuple[str, ...]
-    span: Span = field(compare=False)
-
-
-@dataclass(frozen=True)
-class Find:
-    """find = "find" NAME "where" expr "=" expr "within" expr NEWLINE ;"""
-
-    name: Token
-    quantity: Expr
-    target: Expr
-    tolerance: Expr
     comments: tuple[str, ...]
     span: Span = field(compare=False)
 

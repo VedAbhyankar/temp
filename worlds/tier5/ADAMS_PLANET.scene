@@ -1,4 +1,3 @@
-language 1
 scene "Adams's planet, run as printed"
   description "Adams's planet of October 1845 lies 1.84 degrees ahead of Galle's place, his second of September 1846 2.56 degrees ahead; run with Uranus from 1690 they leave 14.8 and 12.2 arcseconds rms, Le Verrier's 9.8."
   follow "Adams's planet (1845)"

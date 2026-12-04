@@ -1,4 +1,3 @@
-language 1
 scene "Huygens: the fall through half the radius"
   description "Eleven circles in three sweeps (a = 9, 4.5 and 2.25 m/s^2 at one speed; 0.5 to 8 m/s^2 at one radius; 1, 2 and 4 m/s^2 at one period), and a body falling 1 m: at 6 m/s and 1 m down after 1/3 s, the speed of the ball on the circle of radius 2 m at 3 rad/s, where a = 18 m/s^2."
   follow "Ball, radius 2 m at 3 rad/s"

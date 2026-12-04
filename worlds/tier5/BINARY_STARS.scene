@@ -1,4 +1,3 @@
-language 1
 scene "Binary stars"
   description "Two suns 1 AU apart circle their common centre at 21 064 m/s, once every 258 days."
   follow "Star A"

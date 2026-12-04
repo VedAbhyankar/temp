@@ -1,4 +1,3 @@
-language 1
 scene "A satellite under symplectic Euler"
   description "The same satellite under symplectic Euler: its orbit wobbles 3% in and out and its energy oscillates within each turn, with no drift from turn to turn."
   follow Satellite

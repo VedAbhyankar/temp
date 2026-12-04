@@ -1,2 +1,2 @@
-E731_value_outside_range.scene:3:19-24: error E731: elevation's value, 85 deg, lies outside its range, 10 deg to 80 deg.
+E731_value_outside_range.scene:2:19-24: error E731: elevation's value, 85 deg, lies outside its range, 10 deg to 80 deg.
   help: give a value within the range, or widen the range.

@@ -1,4 +1,3 @@
-language 1
 scene "A point on a rolling wheel"
   description "A valve on a wheel rolling at 6.72 m/s: at the top 13.44 m/s and ρ = 4R = 1.344 m; at the ground it stops, and ρ shrinks to zero."
   follow "Valve"

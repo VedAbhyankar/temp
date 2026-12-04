@@ -1,4 +1,3 @@
-language 1
 scene "A sun-synchronous orbit"
   description "A circular orbit 700 km above the equator, tilted to 98.19 degrees so that J2 turns its node east at 0.9856 degrees a day, keeping pace with the mean Sun: the orbit faces the Sun the same way all year."
   follow Satellite

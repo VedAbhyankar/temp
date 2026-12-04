@@ -3,7 +3,7 @@
 The file simulation/language/tables/constructs/tier11c.toml loads with six rows: field_grid, field_source and probe (the
 Yee grid, its sources and probes, on a line of one axis), moving_charge (a driven point charge on a path), field_formulation
 and speed_of_light (the settings of the fields). Each row carries its forms, slots, phase, once, tier, assumption, calls,
-say, slot_say and example (I6). Every row's example matches its form through signatures.check; every call names a method
+example (I6). Every row's example matches its form through signatures.check; every call names a method
 of the Scene whose parameters it takes; every example lowers to the calls of its row. The field grid's boundary has no
 default (the ruling of section 12.5, part 3, item 4): a program that leaves it out is refused with E605.
 
@@ -44,14 +44,14 @@ K18_CORPUS_METHODS = {"add_field_grid", "add_field_source", "add_probe", "add_dr
 
 @pytest.fixture(scope="module")
 def table():
-    return tables.load_constructs(1, CONSTRUCTS)
+    return tables.load_constructs(CONSTRUCTS)
 
 
 def _program(text):
     """The top-level constructs of an example (its own header is added), each with its property lines as its block."""
-    lines = _lines("language 1\n" + text + "\n")
+    lines = _lines(text + "\n")
     tops = []
-    for depth, tokens in lines[1:]:
+    for depth, tokens in lines:
         if depth == 0:
             tops.append([tokens, []])
         else:
@@ -59,7 +59,7 @@ def _program(text):
     return tuple(_construct(tokens, [_construct(child) for child in children]) for tokens, children in tops)
 
 
-HEADER = 'language 1\nscene "Example"\naxes 1\ntier 11c\n'
+HEADER = 'scene "Example"\naxes 1\ntier 11c\n'
 
 
 def _lowered(table, example):
@@ -70,24 +70,18 @@ def test_the_tier11c_rows_are_in_the_tier11c_file_with_their_fields(table):
     for word in TIER11C_WORDS:
         row = table.top[word]
         assert "tier11c.toml" in row.where, (word, row.where)
-        assert row.tier == "11c" and row.assumption == ASSUMPTIONS[word] and row.since == 1, word
+        assert row.tier == "11c" and row.assumption == ASSUMPTIONS[word], word
         assert row.phase == PHASES[word] and row.once is ONCE.get(word, False), word
-        assert row.built and row.say and row.example, word
+        assert row.built and row.example, word
         assert row.calls, word
         assert row.block == (), word
 
-
-def test_every_block_slot_has_its_slot_say(table):
-    for word in TIER11C_WORDS:
-        row = table.top[word]
-        block_slots = set(row.slots) - set(signatures.hole_names(row))
-        assert block_slots <= set(row.slot_say), (word, sorted(block_slots - set(row.slot_say)))
 
 
 def test_the_boundary_has_no_default_and_its_absence_is_refused_with_E605(table):
     boundary = table.top["field_grid"].slots["boundary"]
     assert boundary["required"] is True and "default" not in boundary
-    text = 'language 1\nscene "E"\naxes 1\ntier 11c\nfield_grid "Line"\n  cells 200\n  cell 0.01 m\n  stop at 1e-3 s\n'
+    text = 'scene "E"\naxes 1\ntier 11c\nfield_grid "Line"\n  cells 200\n  cell 0.01 m\n  stop at 1e-3 s\n'
     found = defaults.counts(parse(text), file="example.scene", source=text, table=table)
     codes = [(error.code, error.message) for error in found]
     assert ("E605", "boundary of field_grid has no value and no default") in codes, codes

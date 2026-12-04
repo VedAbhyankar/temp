@@ -1,4 +1,3 @@
-language 1
 scene "A negative mass chases a positive one"
   description "In a universe whose masses may be negative, a body of -10¹⁰ kg and one of +10¹⁰ kg start at rest 1 m apart. The positive mass is pushed away and the negative mass pulled after it; both speed up at 0.667 m/s², to 6.67 m/s in 10 s, 1 m apart throughout, their momentum and energy kept at zero."
   follow "Positive mass"

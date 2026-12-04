@@ -3,7 +3,7 @@
 K17: bar_on_rails (a bar sliding on rails, A11.20), copper_tube (a tube of eddy rings, A11.29), ring (a closed round
 wire, A11.22), carry_magnet (a point magnet carried by a body, A11.11) and lenz_sign (the sign of Lenz's law, A11.21).
 The file simulation/language/tables/constructs/tier11b.toml loads with these rows, each with its forms, slots, phase,
-once, tier, assumption, calls, say, slot_say and example (I6). Every row's example matches its form through
+once, tier, assumption, calls and example (I6). Every row's example matches its form through
 signatures.check; every call names a method of the Scene whose parameters it takes; every example lowers to the calls of
 its row; and the Tier 11b corpus checks and lowers. The corpus's K17 lines are comments ("not yet"), so the corpus
 programs lower without them; the same lines written as real constructs are tested below.
@@ -35,7 +35,7 @@ PREREQUISITES = {
     "copper_tube": ("body Magnet\n  mass 0.006 kg\n"
                     "carry_magnet Moment\n  moment 2.2e5 A m^2\n  carried_by Magnet\n"),
 }
-PROGRAM_HEADER = 'language 1\nscene "Example"\naxes 2\ntier 11b\n'
+PROGRAM_HEADER = 'scene "Example"\naxes 2\ntier 11b\n'
 CORPUS_PROGRAMS = 6
 # The K17 words the corpus names in its comments (its "not yet" lines); each comment's first word is one of these.
 CORPUS_NOT_YET = {"bar_on_rails", "carry_magnet", "add_bar_on_rails", "add_copper_tube", "add_ring", "drive_ring",
@@ -46,14 +46,14 @@ WAITING: dict = {}
 
 @pytest.fixture(scope="module")
 def table():
-    return tables.load_constructs(1, CONSTRUCTS)
+    return tables.load_constructs(CONSTRUCTS)
 
 
 def _program(text):
     """The top-level constructs of an example (its own header is added), each with its property lines as its block."""
-    lines = _lines("language 1\n" + text + "\n")
+    lines = _lines(text + "\n")
     tops = []
-    for depth, tokens in lines[1:]:
+    for depth, tokens in lines:
         if depth == 0:
             tops.append([tokens, []])
         else:
@@ -65,9 +65,9 @@ def test_the_tier11b_rows_are_in_the_tier11b_file_with_their_fields(table):
     for word in TIER11B_WORDS:
         row = table.top[word]
         assert "tier11b.toml" in row.where, (word, row.where)
-        assert row.tier == "11b" and row.assumption == ASSUMPTIONS[word] and row.since == 1, word
+        assert row.tier == "11b" and row.assumption == ASSUMPTIONS[word], word
         assert row.phase == PHASES[word], word
-        assert row.built and row.say and row.example, word
+        assert row.built and row.example, word
         assert row.calls, word
         assert row.block == (), word
 
@@ -222,7 +222,7 @@ def test_a_copper_tube_takes_its_extent_as_the_pair_the_scene_takes(table):
 def test_a_pair_slot_refuses_one_value_and_a_wrong_unit():
     from simulation.language import pipeline
 
-    base = 'language 1\nscene "T"\naxes 2\ntier 11b\nbody Magnet\n  mass 0.006 kg\n  x (0.0, 1.0) m\n'
+    base = 'scene "T"\naxes 2\ntier 11b\nbody Magnet\n  mass 0.006 kg\n  x (0.0, 1.0) m\n'
     base += "carry_magnet Moment\n  moment 2.2e5 A m^2\n  carried_by Magnet\n"
     tube = "copper_tube Pipe\n  magnet Moment\n  inner 0.01 m\n  outer 0.012 m\n  extent {}\nstop at 1 s\n"
     for written in ("0.5 m", "0.5 s and 1 s"):

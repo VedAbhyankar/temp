@@ -1,4 +1,3 @@
-language 1
 scene "A chase at equal speeds"
   description "Achilles and a tortoise both at 10 m/s, the tortoise 100 m ahead: the gap never closes, and the meeting watch has no moment."
   follow Achilles

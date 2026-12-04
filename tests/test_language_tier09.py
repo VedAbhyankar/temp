@@ -38,21 +38,21 @@ CALLS = {"chain": ["add_chain"], "slinky": ["add_slinky"], "contact_spring": ["a
          "dashpot": ["add_dashpot"], "drive": ["set_driving_force"], "string": ["add_string"], "pluck": ["pluck"]}
 PAIRS = ("fixed and fixed", "fixed and free", "free and fixed", "free and free", "periodic and periodic")
 FILE = "example.scene"
-HEADER = 'language 1\nscene "Tier 9 example"\naxes 2\ntier 9\nstep 0.001 s\nintegrator velocity_verlet\n'
+HEADER = 'scene "Tier 9 example"\naxes 2\ntier 9\nstep 0.001 s\nintegrator velocity_verlet\n'
 BODIES = 'body Ball\n  mass 1.0 kg\n  x (0.0, 1.0) m\n\nbody Pin\n  mass 1.0 kg\n  x (1.0, 1.0) m\n\n'
 REGISTERED = {entry.id for module in (physics_tier9, simulation_tier9) for entry in module.ASSUMPTIONS}
 
 
 @pytest.fixture(scope="module")
 def table():
-    return tables.load_constructs(1, CONSTRUCTS)
+    return tables.load_constructs(CONSTRUCTS)
 
 
 def _program(text):
     """The top-level constructs of an example, each with its property lines as its block (as test_language_tier00)."""
-    lines = _lines("language 1\n" + text + "\n")
+    lines = _lines(text + "\n")
     tops = []
-    for depth, tokens in lines[1:]:
+    for depth, tokens in lines:
         if depth == 0:
             tops.append([tokens, []])
         else:
@@ -93,8 +93,8 @@ def test_each_row_carries_its_phase_tier_assumption_and_once(table, word):
     row = table.top[word]
     assert row.phase == PHASES[word], word
     assert row.tier == "9" and row.assumption == ASSUMPTIONS[word], word
-    assert row.once is False and row.since == 1 and row.built
-    assert row.say and row.example and row.forms and row.calls
+    assert row.once is False and row.built
+    assert row.example and row.forms and row.calls
 
 
 @pytest.mark.parametrize("word", TIER9_WORDS)

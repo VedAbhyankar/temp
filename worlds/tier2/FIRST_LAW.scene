@@ -1,4 +1,3 @@
-language 1
 scene "No net force, no change"
   description "A puck with no force on it and a sled held by two equal ropes keep their velocities exactly; when one rope lets go at 5 s, the sled speeds up at 2 m/s^2."
   follow Sled

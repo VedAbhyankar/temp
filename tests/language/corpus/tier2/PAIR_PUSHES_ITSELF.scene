@@ -1,4 +1,3 @@
-language 1
 scene "A pair that pushes itself along"
   description "With the third law off, two 50 kg carts each push the other forward with 100 N: both speed up at 2 m/s^2, together, and the pair gains 200 kg m/s every second."
   follow "Rear cart"

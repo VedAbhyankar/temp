@@ -1,4 +1,3 @@
-language 1
 scene "Symplectic Euler: a kick, then a drift"
   description "The same square carried by symplectic Euler: a vertical shear, then a horizontal one, each keeping the area; after 25 steps the area is the start's to 1 part in 10^15."
   follow Glider

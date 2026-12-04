@@ -1,4 +1,3 @@
-language 1
 scene "The stop shot"
   description "A 0.17 kg billiard ball at 2 m/s strikes an identical ball at rest head on: it stops dead, and the other leaves at 2 m/s, momentum and kinetic energy both kept."
   follow "Cue ball"

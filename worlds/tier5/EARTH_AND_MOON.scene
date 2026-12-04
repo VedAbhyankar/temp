@@ -1,4 +1,3 @@
-language 1
 scene "The Earth and the Moon"
   description "The Moon circles the Earth in 27.28 days while the Earth swings round their common centre, 4670 km from its own, and the pair drifts on at 12.44 m/s."
   follow Moon

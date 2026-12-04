@@ -1,4 +1,3 @@
-language 1
 scene "Capture by drag"
   description "The visitor of the flyby, now in a thin medium that drags it back with 0.001 kg/s: it loses 1.5 MJ/kg on its pass by the Earth and is left bound, the lost energy turned to heat."
   follow Visitor

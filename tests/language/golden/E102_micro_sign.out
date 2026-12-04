@@ -1,2 +1,2 @@
-E102_micro_sign.scene:4:12-12: error E102: the character 'µ' (U+00B5) is not part of the language outside a string or a comment.
+E102_micro_sign.scene:3:12-12: error E102: the character 'µ' (U+00B5) is not part of the language outside a string or a comment.
   help: write the micro prefix as u: 3 um.

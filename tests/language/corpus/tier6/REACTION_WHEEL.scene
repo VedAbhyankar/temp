@@ -1,4 +1,3 @@
-language 1
 scene "A satellite turns itself"
   description "A motor inside a 750 kg satellite spins a 0.5 kg m^2 wheel up with 0.5 N m: in 56 s the wheel reaches 56 rad/s one way and the satellite turns 89.8 degrees the other, their angular momentum still zero."
   follow Satellite

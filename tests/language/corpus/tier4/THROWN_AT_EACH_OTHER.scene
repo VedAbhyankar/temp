@@ -1,4 +1,3 @@
-language 1
 scene "Balls thrown at each other"
   description "A basketball and a softball thrown at each other on the Earth collide in the air: the basketball drops straight down and the softball flies back at 10 m/s. The collision keeps momentum; the Earth's pull changes it between collisions."
   follow Softball

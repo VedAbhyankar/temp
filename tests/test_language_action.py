@@ -31,8 +31,7 @@ def test_launch_45_equations_agree_with_the_scene():
     assert rows and all(ok for *_rest, ok in rows)
 
 
-BASE = """language 1
-scene "x"
+BASE = """scene "x"
 axes 2
 tier 10
 step 0.001 s
@@ -119,8 +118,10 @@ def test_a_watch_on_an_action_particle_fires_at_the_rod_pendulums_half_period():
     assert made.stopped
     answer = A.answer(made, A.Window(A.Event("turn")))
     assert answer.label == "estimated"
-    # the half period of this world's own L, by RK4 at h = 1e-4 s: 1.02908951 s (a uniform pull gives 1.0290897 s)
-    assert answer.value.lower <= 1.02908951 <= answer.value.upper
+    # the half period of this world's own L (the radial pull) by RK4 at h = 1e-3 s and 5e-4 s, which agree to 7e-13 s:
+    # 1.0290895130421 s; Richardson's window from runs at h, h/2, h/4, no factor (A10.10)
+    assert answer.value.lower <= 1.0290895130421 <= answer.value.upper
+    assert answer.value.upper - answer.value.lower < 1e-9
 
 
 def test_a_name_the_run_lacks_is_a_sentence():
@@ -139,3 +140,113 @@ def test_the_rod_is_listed_under_constraints_not_the_non_variational_parts():
     sections = dict(principles.report(world))
     assert any("holonomic constraint" in line for line in sections["Constraints"])
     assert not any("holonomic" in line for line in sections["The non-variational parts"])
+
+
+def test_friction_heats_the_sheet_and_the_balance_closes():
+    import math
+    from simulation import subsystems
+    from simulation.language import pipeline, run as language_run
+    path = ROOT / "worlds/action/FRICTION_HEATS_FLOOR.scene"
+    made = language_run.run(pipeline.check(path.read_text(), file=str(path)).form)
+    found = subsystems.report(made.scene.lagrangian_component().records["world"])
+    sheet = found["subsystems"][0]
+    assert found["closed"] and found["least_power"] >= 0.0 and sheet["entropy"] > 0.0
+    # the closed form (A19.10): half-swings about -s x_f, x_f = mu g/w^2, s the direction; it sticks where k |x| <= mu m g
+    g = 398600441522203.8 / 6371008.8**2
+    m, k, mu, w = 0.5, 50.0, 0.3, 10.0
+    x_f, x, v, turns = mu * g / w**2, 0.0, 2.0, 0
+    while True:
+        s = 1.0 if v > 0 else -1.0
+        x, v, turns = -s * x_f + s * math.hypot(x + s * x_f, v / w), 0.0, turns + 1
+        if k * abs(x) <= mu * m * g:
+            break
+        v = -s * 1e-300  # at rest, about to move back
+    record = made.scene.lagrangian_component().records["world"]
+    assert turns == 4 and abs(float(record.phase.q[0]) - x) < 1e-11 and float(record.phase.p[0]) == 0.0
+    assert abs(sheet["u"] - (0.5 * m * 2.0**2 - 0.5 * k * x * x)) < 1e-9  # the mechanical loss is the sheet's U
+    assert abs(sheet["t"] - (293.15 + sheet["u"] / 8.97)) < 1e-12
+
+
+def test_the_grid_places_couplings_at_their_lowest_common_ancestor():
+    from physics.theories import grid, tree
+    newton, special = grid.Place(tree.NEWTONIAN), grid.Place(tree.SPECIAL)
+    assert grid.lca(newton, special) == special
+    assert grid.lca(newton, grid.Place(tree.NEWTONIAN, grid.LUMPED)) == newton
+    mixed = grid.Coupling("field", "x", ("a", "b"), (newton, grid.Place(tree.QUANTUM_MECHANICS)))
+    assert not mixed.derivable and "not derivable" in mixed.note
+    assert not grid.domain(newton).holds({"speed": 0.3 * tree.C}, 1e-6)
+    assert grid.domain(newton).holds({"speed": 1.0}, 1e-6)
+
+
+def test_the_probe_hands_over_from_newtonian_to_special_relativistic():
+    import math
+    from simulation.language import pipeline, regime, run as language_run
+    path = ROOT / "worlds/action/PROBE_PAST_POINT_THREE_C.scene"
+    checked = pipeline.check(path.read_text(), file=str(path))
+    made = language_run.run(checked.form)
+    record = made.scene.lagrangian_component().records["world"]
+    (h,) = record.handovers
+    assert (h["from"], h["to"]) == ("newtonian", "special_relativistic")
+    assert h["margins"][0] > 1.0 >= h["margins"][1] and abs(h["beta"] - 0.2) < 1e-3  # (v/c)^2/4 = 0.01
+    # (q, p) carry over: p = F t in both theories, so the handover keeps it and v drops by 1/sqrt(1 + beta^2)
+    assert abs(h["v_after"] / h["v_before"] - 1.0 / math.sqrt(1.0 + h["beta"] ** 2)) < 1e-12
+    c, force, mass = 299792458.0, 1e11, 1000.0
+    t = float(record.phase.t)
+    exact = force * t / math.sqrt(mass**2 + (force * t / c) ** 2)  # the exact solution from rest, constant force
+    vs = [float(record.system.to_state(ph).q_dot[0]) for ph in (record.phase, record.shadow, record.quarter)]
+    # the window: Richardson's |R_a - R_b| (C1) plus the rounding of 3000 steps, n eps |v|
+    c1 = 2.0**2 - 1.0
+    r_a, r_b = vs[1] + (vs[1] - vs[0]) / c1, vs[2] + (vs[2] - vs[1]) / c1
+    window = abs(r_a - r_b) + 3000 * 2.0**-52 * abs(vs[0])
+    assert abs(vs[0] - exact) <= window and abs(vs[0] / c - 0.70735) < 1e-5
+    assert abs(float(record.phase.p[0]) - force * t) < 1e-12 * force * t
+    text = regime.validity_map(made.scene, __import__("simulation.language.principles", fromlist=["x"]).world_of(
+        path.read_text(), path))
+    assert "newtonian -> special_relativistic" in text and "margin 1.002 -> 0.9986" in text and "p x 1 " in text
+
+
+def test_two_probes_on_a_spring_cross_alone_and_the_spring_keeps_the_balance():
+    from simulation.language import pipeline, principles, regime, run as language_run
+    path = ROOT / "worlds/action/PROBES_ON_A_SPRING.scene"
+    made = language_run.run(pipeline.check(path.read_text(), file=str(path)).form)
+    record = made.scene.lagrangian_component().records["world"]
+    assert [(h["subsystem"], h["from"], h["to"]) for h in record.handovers] == [
+        ("Lead", "newtonian", "special_relativistic")]
+    assert record.system.kinds == ("special_relativistic", "newtonian")
+    text = regime.validity_map(made.scene, principles.world_of(path.read_text(), path))
+    assert "Trailer    newtonian             0       3" in text
+    assert "at special-relativistic, particles (lowest common ancestor)" in text and "sum of forces 0 " in text
+    jump = record.handovers[0]
+    assert abs(jump["energy"][1] - jump["energy"][0]) <= 0.01 * jump["kinetic"]  # within the share: model error
+    p = [float(x) for x in record.phase.p]
+    assert abs(p[0] + p[2] - 1e11 * 3.0) < 1e-12 * 3e11  # sum p = F t: the spring moves momentum, never makes it
+
+
+def test_a_forced_newtonian_probe_reports_its_stretch_out_of_domain():
+    from simulation.language import regime
+    text, _ = regime.map_for_program(ROOT / "worlds/action/PROBE_FORCED_NEWTONIAN.scene")
+    assert "domain  Newtonian forced; share 0.01 (given)" in text
+    assert "Probe      Newtonian  0.6     3" in text and "7.711e+07" in text
+
+
+def test_a_spring_hands_over_with_its_force_and_peaks_below_c():
+    import math
+    from simulation.language import pipeline, run as language_run
+    path = ROOT / "worlds/action/SPRING_PAST_POINT_THREE_C.scene"
+    made = language_run.run(pipeline.check(path.read_text(), file=str(path)).form)
+    record = made.scene.lagrangian_component().records["world"]
+    edges = [(h["from"], h["to"]) for h in record.handovers]
+    assert edges == [("newtonian", "special_relativistic"), ("special_relativistic", "newtonian"),
+                     ("newtonian", "special_relativistic")]
+    c = 299792458.0
+    peak = max(abs(float(record.system.variants["special_relativistic"].to_state(ph).q_dot[0]))
+               for _, ph, _ in record.history[100:1100])  # within the first special-relativistic stretch
+    # special relativity's energy from the handover on: gamma m c^2 at the centre = sqrt(m^2 c^4 + p^2 c^2) + k x^2/2
+    t1 = record.handovers[0]["step"][1]
+    _, ph, _ = next(e for e in record.history if abs(e[0] - t1) < 1e-15)
+    q, p = [float(x) for x in ph.q], [float(x) for x in ph.p]
+    gamma = math.sqrt(1.0 + sum(x * x for x in p) / c**2) + 0.5 * 1e17 * sum(x * x for x in q) / c**2
+    assert abs(peak / c - math.sqrt(1.0 - 1.0 / gamma**2)) < 1e-6
+    # against the exact start (A = 1 m from rest) the Newtonian stretch's model error shows, within the share 0.01
+    exact = math.sqrt(1.0 - 1.0 / (1.0 + 0.5e17 / c**2) ** 2)
+    assert 1e-5 < abs(peak / c - exact) < 0.01 * exact

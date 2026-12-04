@@ -11,7 +11,6 @@ in `tests/language/tutorial/`. The tool is `tools/world.py`.
 
 <!-- include: 01_first_drop.scene -->
 ```scene
-language 1
 scene "A ball dropped from 20 m"
 
 tier 0
@@ -32,8 +31,6 @@ stop when landing
 
 The file has the lines of every program, in the order the language asks for them.
 
-- `language 1` states the version of the language. A program says which language it is written in, so a later version
-  of the compiler reads the file by the rules it was written to. The line comes first.
 - `scene "A ball dropped from 20 m"` opens the scene and gives it a title.
 - `tier 0` names the physics the scene stands on. A tier is one step of a ladder of physics, from the kinematics of
   Tier 0 up; chapter 6 returns to it.
@@ -53,58 +50,49 @@ A line is one statement, and an indent is two spaces. A `#` starts a comment tha
 
 ## Checking
 
-`check` reads the program and reports every error it holds, with no run.
+`stage check` runs the stages lex, parse, link and check. It reports every error in the program. It does not run
+the program.
 
-<!-- run: check 01_first_drop.scene -->
+<!-- run: stage check 01_first_drop.scene -->
 ```console
-$ python tools/world.py check tests/language/tutorial/01_first_drop.scene
-tests/language/tutorial/01_first_drop.scene: language 1, 0 errors.
-  tier 0, stated; the constructs need tier 0.
-  axes 2; 6 calls: phase 2, 3; phase 3, 1; phase 5, 1; phase 6, 1.
-  watches: landing.
-  defaults:
-    integrator explicit_euler, the Scene's default (A5.7)
+$ python tools/world.py stage check tests/language/tutorial/01_first_drop.scene
+tests/language/tutorial/01_first_drop.scene: 0 errors.
 ```
 
-The first line says the program is written in language 1 and holds 0 errors. The lines under it are the record of
-what the compiler understood.
-
-- `tier 0, stated; the constructs need tier 0` means the program names Tier 0 and nothing in it needs a later tier.
-- `axes 2; 6 calls: ...` counts the building calls the program turns into, in the phases the Scene builds in.
-- `watches: landing` lists the watches.
-- `defaults:` lists each choice the program left unstated and the compiler made for it. The integrator, the rule
-  that advances the bodies one step, is explicit Euler unless the program says another, and the line cites the
-  assumption (A5.7) that licenses the choice. Chapter 6 reads these records at length.
-
-The exit status of `check` is 0 for a program with no error and 1 for a program with one.
+The exit status is 0 for a program with no error and 1 for a program with an error. `build` runs the same stages,
+then lower, and prints the record of the program: the tier, the axes, the Scene calls by phase, the watches and the
+defaults. A default is a setting that the program does not state. The integrator, the rule that advances the bodies
+one step, is explicit Euler unless the program states another. The record cites the assumption (A5.7) for this
+default. Chapter 6 shows the defaults. `docs/language/stages.md` shows the output of each stage.
 
 ## Running
 
 <!-- run: run 01_first_drop.scene -->
 ```console
 $ python tools/world.py run tests/language/tutorial/01_first_drop.scene
-01_first_drop.scene: run to stop when landing.
-  landing fires at 2.019 s (2.0179999999999994 to 2.0200000000000009), proven.
+program  01_first_drop.scene
+stop     stop when landing
+
+watch    t         low     high    label
+landing  2.0185 s  2.0180  2.0190  proven
 ```
 
-The run prints one line for the program and one for each watch. Read the watch's line from left to right.
+The run prints the program, its stop, and one row for each watch.
 
-- `landing fires at 2.019 s` is the middle of the answer: the watch noticed the ball at 0.0 m at about 2.019 s.
-- `(2.0179999999999994 to 2.0200000000000009)` is its range. The range holds the moment the model's ball reaches
-  0.0 m. Each end is rounded outward to the nearest binary64 number beyond it, so the true values stay inside the
-  range and the ends show the rounding of the machine: 2.0179999999999994 is a hair below 2.018 and 2.0200000000000009 a hair above 2.020.
-- `proven` says that the program's own arithmetic proves the range. Every operation of the run rounds outward and the
-  integrator's truncation in each step is added to the range, so the range holds the moment for the model the program
-  states. A label of `estimated` would say a bound inside the engine is an estimate.
+- `t` is the middle of the range of the moment at which the watch fires.
+- `low` and `high` are the ends of that range. The range holds the moment at which the model's ball reaches 0.0 m.
+  The run keeps each end as a binary64 number, rounded outward. The table prints each number to the place of the
+  leading digit of the radius, so the two ends differ in their last digit.
+- `proven` means that the arithmetic of the run proves the range. Each operation rounds outward, and the truncation
+  error of the integrator in each step is added to the range. `estimated` means that a bound in the engine is an
+  estimate.
 
-The range's width, 0.002 s, is two steps of the clock. The height at each step carries a range of its own, ½ g t dt =
-0.0099 m either side near the ground, and the ball falls 0.0198 m in a step there, so one step boundary has a height
-range that holds 0.0 m. The window runs from the last boundary whose height is surely above the ground, 2.018 s, to the
-first whose height is surely below it, 2.020 s. A shorter step narrows both the height's range and the window.
+The width of the range is set by the step of the clock. The height at each step has a range of its own. The window
+runs from the last step at which the height is surely above the ground to the first step at which it is surely below
+the ground. A shorter step makes both ranges narrower.
 
 <!-- include: 01_drop_coarse_step.scene -->
 ```scene
-language 1
 scene "A ball dropped from 20 m, in steps of 0.01 s"
 
 tier 0
@@ -126,15 +114,17 @@ stop when landing
 <!-- run: run 01_drop_coarse_step.scene -->
 ```console
 $ python tools/world.py run tests/language/tutorial/01_drop_coarse_step.scene
-01_drop_coarse_step.scene: run to stop when landing.
-  landing fires at 2.02 s (2.0099999999999994 to 2.0300000000000006), proven.
+program  01_drop_coarse_step.scene
+stop     stop when landing
+
+watch    t        low    high   label
+landing  2.015 s  2.010  2.020  proven
 ```
 
-A step ten times longer gives a window ten times wider.
+A step ten times longer gives a wider window.
 
 <!-- include: 01_drop_fine_step.scene -->
 ```scene
-language 1
 scene "A ball dropped from 20 m, in steps of 0.0002 s"
 
 tier 0
@@ -156,14 +146,17 @@ stop when landing
 <!-- run: run 01_drop_fine_step.scene -->
 ```console
 $ python tools/world.py run tests/language/tutorial/01_drop_fine_step.scene
-01_drop_fine_step.scene: run to stop when landing.
-  landing fires at 2.0184 s (2.0182 to 2.0186000000000006), proven.
+program  01_drop_fine_step.scene
+stop     stop when landing
+
+watch    t         low     high    label
+landing  2.0183 s  2.0182  2.0184  proven
 ```
 
-A step five times shorter than the first program's narrows the range to 0.0004 s, and the run takes five times the
-steps. Each of the three ranges holds the fall time of a body that starts at rest 20 m up and falls under the Earth's
-pull. By hand: the pull at the Earth's surface that `planet earth` uses is 9.82022 m/s² (the next section asks the
-program for it), and t = sqrt(2h/g) = sqrt(2 × 20 m / 9.82022 m/s²) = 2.0182 s, inside every range above.
+A step five times shorter gives a narrower window, and the run takes five times the steps. Each range holds the
+fall time of a body that starts at rest 20 m up and falls under the pull of the Earth. Calculation by hand: the pull at
+the surface that `planet earth` uses is 9.82022 m/s² (the next section asks the program for it), and
+t = sqrt(2h/g) = sqrt(2 × 20 m / 9.82022 m/s²) = 2.0182 s. This value is in each range above.
 
 The pull is the planet's real pull, and a program never writes 9.8. A scene that needs a stated acceleration writes it
 as a property of a body, and chapter 3 shows the two side by side.
@@ -174,7 +167,6 @@ A watch gives a moment. An `ask` line gives a value the run holds at some moment
 
 <!-- include: 01_drop_asked.scene -->
 ```scene
-language 1
 scene "A ball dropped from 20 m, and three questions"
 
 tier 0
@@ -204,61 +196,29 @@ on. A label before `=` names the answer.
 <!-- run: run 01_drop_asked.scene -->
 ```console
 $ python tools/world.py run tests/language/tutorial/01_drop_asked.scene
-01_drop_asked.scene: run to stop when landing.
-  landing fires at 2.019 s (2.0179999999999994 to 2.0200000000000009), proven.
-  fall_time = 2.019 s (2.0179999999999994 to 2.0200000000000009), proven.
-  speed = -19.81712770546006 m/s (-19.836768819296096 to -19.797486591624022), proven.
-  pull = 9.820223351660761 m/s^2 (9.820223292532532 to 9.82022341078899), proven.
+program  01_drop_asked.scene
+stop     stop when landing
+
+watch    t         low     high    label
+landing  2.0185 s  2.0180  2.0190  proven
+
+answer     value             low         high        label
+fall_time  2.0185 s          2.0180      2.0190      proven
+speed      -19.817 m/s       -19.827     -19.807     proven
+pull       9.82022335 m/s^2  9.82022329  9.82022341  proven
 ```
 
 The speed is negative because y points up. Its range is wider than the moment's, since the ball's speed changes by
 about 9.8 m/s each second and the moment is known to a step. The pull is 9.82022 m/s², with a radius of 6 × 10⁻⁸ m/s²,
 and the speed at landing, g t = 9.82022 × 2.0182 = 19.82 m/s, lies in its range.
 
-A single question can be put to a program without editing it. `ask` runs the program once and answers an expression.
-
-<!-- run: ask 01_first_drop.scene "Ball.y at 1 s" -->
-```console
-$ python tools/world.py ask tests/language/tutorial/01_first_drop.scene 'Ball.y at 1 s'
-  Ball.y at 1 s = 15.094827978889056 m (15.089917781596733 to 15.099738176181379), proven.
-```
-
-## Reading the program back
-
-`explain` reads a program that checks as sentences, one a line, and lists what the compiler chose where the program
-said nothing.
-
-<!-- run: explain 01_first_drop.scene -->
-```console
-$ python tools/world.py explain tests/language/tutorial/01_first_drop.scene
-01_first_drop.scene, written in language 1.
-  line 2   The scene is called "A ball dropped from 20 m".
-  line 4   The scene stands on Tier 0.
-  line 6   The scene's number of axes is 2.
-  line 7   Each step advances the time by 0.001 s, exact.
-  line 8   The scene stands on earth.
-  line 10  A body named Ball.
-  line 11  Ball starts at (0.0, 20.0) m.
-  line 12  Ball moves at (0.0, 0.0) m/s.
-  line 13  Ball's mass is 1.0 kg, exact.
-  line 15  A watch named landing fires when Ball.y reaches 0.0 m.
-  line 17  The run stops when landing fires.
-Left to the language:
-  integrator explicit_euler, the Scene's default (A5.7).
-The scene stands on Tier 0, as stated; each construct it holds needs Tier 0.
-```
-
-The sentences are the way to confirm that a program says what its author meant. The part under "Left to the
-language" is the list of defaults.
-
 ## Formatting
 
-The compiler has one canonical form of a program. `fmt --diff` shows how a program differs from it and writes
-nothing; `fmt` rewrites the file in place.
+The compiler has one canonical form of a program. `lint` reports a program that is not in canonical form. `fmt`
+rewrites the file in place.
 
 <!-- include: 01_untidy.scene -->
 ```scene
-language 1
 scene "A ball dropped from 20 m"
 axes 2
 tier 0
@@ -272,87 +232,23 @@ watch landing: Ball.y reaches 0.0 m
 stop when landing
 ```
 
-<!-- run: fmt --diff 01_untidy.scene -->
+<!-- run: lint 01_untidy.scene -->
 ```console
-$ python tools/world.py fmt --diff tests/language/tutorial/01_untidy.scene
---- tests/language/tutorial/01_untidy.scene
-+++ tests/language/tutorial/01_untidy.scene (canonical)
-@@ -1,12 +1,17 @@
- language 1
- scene "A ball dropped from 20 m"
-+
-+tier 0
-+
- axes 2
--tier 0
- step 0.001 s
- planet earth
-+
- body Ball
-- mass 1.0 kg
-- v (0.0, 0.0) m/s
-- x (0.0, 20.0) m
-+  x (0.0, 20.0) m
-+  v (0.0, 0.0) m/s
-+  mass 1.0 kg
-+
- watch landing: Ball.y reaches 0.0 m
-+
- stop when landing
+$ python tools/world.py lint tests/language/tutorial/01_untidy.scene
+where                                      kind     finding
+tests/language/tutorial/01_untidy.scene:2  format   not in canonical form (world.py fmt)
+tests/language/tutorial/01_untidy.scene    default  integrator explicit euler: the Scene's default (A5.7)
 ```
 
 The canonical form puts the tier right after the scene's title, groups each kind of statement, and puts a body's
 properties in a fixed order. Every program in this tutorial is in canonical form except this one.
 
-## The errors a newcomer meets first
+## A refused program
 
-Two refusals greet nearly everyone. The first is a program that does not state its version.
-
-<!-- include: 01_error_no_version.scene -->
-```scene
-scene "A ball dropped from 20 m"
-axes 2
-tier 0
-step 0.001 s
-planet earth
-
-body Ball
-  mass 1.0 kg
-  x (0.0, 20.0) m
-  v (0.0, 0.0) m/s
-
-watch landing: Ball.y reaches 0.0 m
-stop when landing
-```
-
-<!-- run: check 01_error_no_version.scene -->
-```console
-$ python tools/world.py check tests/language/tutorial/01_error_no_version.scene
-tests/language/tutorial/01_error_no_version.scene:1:1-5: error E101: the program does not state its version.
-  help: write "language 1" as its first line.
-tests/language/tutorial/01_error_no_version.scene: 1 errors.
-```
-
-The message names the code, `E101`, the line, the columns and the fix. The code's page gives the rule behind it.
-
-<!-- run: explain E101 -->
-```console
-$ python tools/world.py explain E101
-E101, lexical, rule L1.
-  message: the program does not state its version
-  help: write "language 1" as its first line
-Refused, E101_version_line.scene:
-  scene "A fall"
-It prints:
-  E101_version_line.scene:1:1-5: error E101: the program does not state its version.
-    help: write "language 1" as its first line.
-```
-
-The second is a program with no stop.
+A program must have a stop.
 
 <!-- include: 01_error_no_stop.scene -->
 ```scene
-language 1
 scene "A ball dropped from 20 m"
 
 tier 0
@@ -369,10 +265,10 @@ body Ball
 watch landing: Ball.y reaches 0.0 m
 ```
 
-<!-- run: check 01_error_no_stop.scene -->
+<!-- run: stage check 01_error_no_stop.scene -->
 ```console
-$ python tools/world.py check tests/language/tutorial/01_error_no_stop.scene
-tests/language/tutorial/01_error_no_stop.scene:15:1-35: error E604: the program has no stop, so its run would go on to the run's limit of 2 000 000 steps (A0.33).
+$ python tools/world.py stage check tests/language/tutorial/01_error_no_stop.scene
+tests/language/tutorial/01_error_no_stop.scene:14:1-35: error E604: the program has no stop, so its run would go on to the run's limit of 2 000 000 steps (A0.33).
   help: write stop at a time, such as stop at 3 s, or stop when a watch fires.
 tests/language/tutorial/01_error_no_stop.scene: 1 errors.
 ```
@@ -392,7 +288,6 @@ The answers are programs: `01_exercise_1_answer.scene` and `01_exercise_2_answer
 
 <!-- include: 01_exercise_1_answer.scene -->
 ```scene
-language 1
 scene "Exercise 1: dropped from 45 m"
 
 tier 0
@@ -414,15 +309,17 @@ stop when landing
 <!-- run: run 01_exercise_1_answer.scene -->
 ```console
 $ python tools/world.py run tests/language/tutorial/01_exercise_1_answer.scene
-01_exercise_1_answer.scene: run to stop when landing.
-  landing fires at 3.028 s (3.0269999999999993 to 3.0290000000000008), proven.
+program  01_exercise_1_answer.scene
+stop     stop when landing
+
+watch    t         low     high    label
+landing  3.0275 s  3.0270  3.0280  proven
 ```
 
 By hand, sqrt(2 × 45 m / 9.82022 m/s²) = 3.0273 s, inside the range.
 
 <!-- include: 01_exercise_2_answer.scene -->
 ```scene
-language 1
 scene "Exercise 2: dropped from 20 m on the Moon"
 
 tier 0
@@ -444,8 +341,11 @@ stop when landing
 <!-- run: run 01_exercise_2_answer.scene -->
 ```console
 $ python tools/world.py run tests/language/tutorial/01_exercise_2_answer.scene
-01_exercise_2_answer.scene: run to stop when landing.
-  landing fires at 4.963 s (4.961999999999999 to 4.964000000000001), proven.
+program  01_exercise_2_answer.scene
+stop     stop when landing
+
+watch    t         low     high    label
+landing  4.9625 s  4.9620  4.9630  proven
 ```
 
 The Moon's pull at its surface is about a sixth of the Earth's, so the fall takes about the square root of six times

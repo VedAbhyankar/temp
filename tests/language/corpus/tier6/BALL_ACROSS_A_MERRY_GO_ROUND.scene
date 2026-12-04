@@ -1,4 +1,3 @@
-language 1
 scene "A ball across a merry-go-round"
   description "A ball slides straight across a merry-go-round turning at 1 rad/s; read from the ride, it curves, pushed by no force, until the centrifugal and Coriolis forces are counted."
   follow Ball

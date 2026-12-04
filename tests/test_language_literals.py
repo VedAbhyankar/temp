@@ -27,7 +27,7 @@ from simulation.language import errors, evaluate, numbers, syntax, tables, types
 
 FILE = "scene.scene"
 LINE = 3
-TABLE = tables.load(1).units
+TABLE = tables.load().units
 MAX = sys.float_info.max
 LEAST = 2.0**-1074
 

@@ -7,6 +7,8 @@ arguments, and the Scene takes what it returns. The builder is named by its dott
 
 import math
 
+from mathematics.quantity import Quantity
+
 
 def word_pair(first, second):
     """The pair of a string's two ends, as the Scene takes it (A9.10): fixed, free or periodic at each end."""
@@ -114,3 +116,16 @@ def orbiters(**given):
             made.append(Orbiter(given[f"{prefix}_name"], given[f"{prefix}_gm"], given[f"{prefix}_radius"],
                                 given[f"{prefix}_rate"]))
     return made
+
+
+def _coordinates(value) -> list:
+    """One coordinate or a list of them, as the Scene takes a system's coordinates: a list of quantities."""
+    if isinstance(value, Quantity):
+        return [value]
+    return list(value)
+
+
+def start_state(q, rate) -> tuple:
+    """The start of a system in generalized coordinates (A10.17): (q, q_dot), each a list with one quantity per
+    coordinate. `q` and `rate` are the program's `start` and `start_rate` lists (Tier 10, sprint K13)."""
+    return _coordinates(q), _coordinates(rate)

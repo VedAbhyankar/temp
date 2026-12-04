@@ -37,7 +37,6 @@ once = true
 tier = "0"
 assumption = "A1.14"
 calls = [ { method = "set_axes", args = { axes = "axes" }, when = "axes" } ]
-since = 1
 
 [[construct]]
 word = "step"
@@ -49,7 +48,6 @@ once = true
 tier = "0"
 assumption = "none"
 calls = [ { method = "set_step_size", args = { time = "time" } } ]
-since = 1
 
 [[construct]]
 word = "integrator"
@@ -61,7 +59,6 @@ once = true
 tier = "0"
 assumption = "none"
 calls = [ { method = "set_integrator", args = { method = "method" } } ]
-since = 1
 
 [[construct]]
 word = "body"
@@ -73,7 +70,6 @@ once = false
 tier = "0"
 assumption = "none"
 calls = [ { method = "add_body", args = { name = "name" } } ]
-since = 1
 """
 
 PROPERTY = """
@@ -88,7 +84,6 @@ once = true
 tier = "0"
 assumption = "none"
 calls = [ {{ method = "set_{word}", args = {{ value = "value" }} }} ]
-since = 1
 """
 
 FORCE = """
@@ -102,7 +97,6 @@ once = false
 tier = "0"
 assumption = "none"
 calls = [ { method = "set_force", args = { name = "name" } } ]
-since = 1
 """
 
 
@@ -114,7 +108,7 @@ def table(tmp_path):
                            ("mass", "mass"))
     ) + FORCE
     (tmp_path / "tier00.toml").write_text(text, encoding="utf-8")
-    return tables.load_constructs(1, directory=tmp_path)
+    return tables.load_constructs(directory=tmp_path)
 
 
 # ---- builders: the trees of checked programs, by hand --------------------------------------------------------------
@@ -267,8 +261,7 @@ def program(statements, *, title="Test", annotations=None, comments=(), header_c
     header = node(S.Header, title=tok(TokenKind.STRING, f'"{title}"'), annotations=annotations,
                   comments=header_comments)
     scene = node(S.SceneFile, header=header, statements=tuple(statements), comments=())
-    version = node(S.Version, number=tok(TokenKind.NUMBER, "1"))
-    return node(S.File, version=version, body=scene, comments=comments)
+    return node(S.File, body=scene, comments=comments)
 
 
 def write(tree, table):
@@ -288,7 +281,7 @@ def test_the_example_of_K2_prints_exactly(table):
                      e(X(qty("0 s"))), c("to"), e(X(qty("2 s"))))
     tree = program([stmt(cart), stmt(push), stop_at("3 s")], title="One push")
     expected = (
-        'language 1\n'
+        ''
         'scene "One push"\n'
         '\n'
         'body Cart\n'
@@ -323,7 +316,7 @@ def test_the_statements_stand_in_the_groups_of_K5(table):
     tier = stmt(node(S.Tier, label=tok(TokenKind.NUMBER, "0")))
     tree = program([stop_at("3 s"), watch, force, body, step, tier, let("pull", X(qty("9.8 m/s^2")))], title="Scrambled")
     expected = (
-        'language 1\n'
+        ''
         'scene "Scrambled"\n'
         '\n'
         'tier 0\n'
@@ -352,7 +345,7 @@ def test_a_let_moves_after_the_names_it_uses_and_no_further(table):
         let("a", X(qty("3 m"))),
     ])
     lines = write(tree, table).splitlines()
-    assert lines[3:] == ["let b = 1 m", "let a = 3 m", "let k = a"]
+    assert lines[2:] == ["let b = 1 m", "let a = 3 m", "let k = a"]
 
 
 def test_settings_of_the_frame_stand_in_the_table_order_not_the_program_order(table):
@@ -361,7 +354,7 @@ def test_settings_of_the_frame_stand_in_the_table_order_not_the_program_order(ta
         stmt(construct("integrator", w("velocity_verlet"))),
         stmt(construct("step", e(X(qty("0.01 s"))))),
     ])
-    assert write(tree, table).splitlines()[3:] == ["step 0.01 s", "integrator velocity_verlet"]
+    assert write(tree, table).splitlines()[2:] == ["step 0.01 s", "integrator velocity_verlet"]
 
 
 def test_a_cycle_of_names_is_refused(table):
@@ -396,7 +389,7 @@ def test_operators_calls_and_powers_lay_out_as_K6_gives(table):
         let("r", X(nm("Rod"), reading=(member("end"),))),
         let("p", expr(term(U(nm("a")), "/", U(nm("b"))), "-", term(U(qty("3")))))
     ])
-    assert write(tree, table).splitlines()[3:] == [
+    assert write(tree, table).splitlines()[2:] == [
         "let v = polar(20 m/s, 45 deg) + -2^2 * dt",
         "let w = (2 m)^-1",
         "let r = Rod.end",
@@ -413,7 +406,7 @@ def test_units_print_as_written_with_degrees_as_deg(table):
         let("e", X(qty("45 degrees"))),
         let("f", X(qty("3750 mph"))),
     ])
-    assert write(tree, table).splitlines()[3:] == [
+    assert write(tree, table).splitlines()[2:] == [
         "let a = 3 m/s^2",
         "let b = 2 kg/(m s^2)",
         "let k = 0.5 1/s",
@@ -437,7 +430,7 @@ def test_uncertainties_print_in_their_three_forms(table):
                            uncertainty=node(S.Uncertainty, plus_minus=None, number=None, unit=None, quoted=None,
                                             low=tok(TokenKind.NUMBER, "0.9"), high=tok(TokenKind.NUMBER, "1.1"))))),
     ])
-    assert write(tree, table).splitlines()[3:] == [
+    assert write(tree, table).splitlines()[2:] == [
         "let u = 0.17 kg +- 0.5 g",
         "let t = 2.02 s (quoted)",
         "let x = 1 m (0.9 to 1.1)",
@@ -464,7 +457,7 @@ def test_samples_watches_and_asks_lay_out_as_their_grammar(table):
                                                         moment=None, comments=())), comments=()),
         label=None, variant=None))
     tree = program([watch_top, watch_max, ask_each, sample_max])
-    assert write(tree, table).splitlines()[3:] == [
+    assert write(tree, table).splitlines()[2:] == [
         "watch top: Ball.v.y reaches 0 m/s",
         "watch Ball.x max",
         "",
@@ -476,8 +469,6 @@ def test_samples_watches_and_asks_lay_out_as_their_grammar(table):
 def test_questions_print_with_their_labels_and_variants(table):
     compare = stmt(node(S.Compare, left=X(nm("Ball"), reading=(member("x"),)),
                         right=X(qty("3 m")), label=tok(TokenKind.STRING, '"check"')))
-    find = stmt(node(S.Find, name=tok(TokenKind.NAME, "launch"), quantity=X(nm("range")), target=X(qty("35 m")),
-                     tolerance=X(qty("1 cm"))))
     swing_difference = expr(
         term(U(nm("swing"), reading=(index("2"), member("time")))),
         "-",
@@ -488,10 +479,9 @@ def test_questions_print_with_their_labels_and_variants(table):
                                             expression=None, comments=()), label=None,
                            variant=node(S.Variant, switch=tok(TokenKind.NAME, "relativity"),
                                         state=tok(TokenKind.KEYWORD, "off"), comments=())))
-    tree = program([compare, find, ask_period])
-    assert write(tree, table).splitlines()[3:] == [
+    tree = program([compare, ask_period])
+    assert write(tree, table).splitlines()[2:] == [
         'compare Ball.x with 3 m as "check"',
-        "find launch where range = 35 m within 1 cm",
         "ask period = 2 * (swing[2].time - swing[1].time) with relativity off",
     ]
 
@@ -507,7 +497,7 @@ def test_the_annotations_stand_in_K5_order_and_show_words_in_SHOWS_order(table):
         construct("follow", w("Ball")),
     )
     tree = program([], title="T", annotations=annotations)
-    assert write(tree, table) == 'language 1\nscene "T"\n  follow Ball\n  view vertical\n  show position, forces\n  stacked\n'
+    assert write(tree, table) == 'scene "T"\n  follow Ball\n  view vertical\n  show position, forces\n  stacked\n'
 
 
 def test_the_show_words_are_the_presets_SHOWS():
@@ -523,9 +513,9 @@ def test_a_part_file_holds_its_title_and_its_params_with_no_header(table):
                  low=X(group(X(qty("1.4e11")), X(qty("0")), unit_text="m")),
                  high=X(group(X(qty("1.6e11")), X(qty("0")), unit_text="m")), label=None, comments=())
     part = node(S.PartFile, title=tok(TokenKind.STRING, '"The Earth"'), statements=(stmt(place),), comments=())
-    tree = node(S.File, version=node(S.Version, number=tok(TokenKind.NUMBER, "1")), body=part, comments=())
+    tree = node(S.File, body=part, comments=())
     assert write(tree, table) == (
-        'language 1\n'
+        ''
         'part "The Earth"\n'
         '\n'
         'param place = (1.496e11, 0) m in [(1.4e11, 0) m, (1.6e11, 0) m]\n'
@@ -543,7 +533,7 @@ def test_a_comment_stays_with_its_statement_when_K5_moves_it(table):
     lines = write(program([stop, body]), table).splitlines()
     # the stop stands after the body's block, and L3 reads a comment before a dedent as that block's end comment, so
     # the stop's own comment is printed there, indented, to read back to the same text (see the tests of L3 below)
-    assert lines[3:] == ["# the ball", "body Ball", "  # where it starts", "  x 1 m", "  # the end", "", "stop at 3 s"]
+    assert lines[2:] == ["# the ball", "body Ball", "  # where it starts", "  x 1 m", "  # the end", "", "stop at 3 s"]
 
 
 def test_a_comment_before_a_block_stays_before_its_first_construct(table):
@@ -553,12 +543,12 @@ def test_a_comment_before_a_block_stays_before_its_first_construct(table):
         comments=("# the properties",),
     )))
     lines = write(program([body]), table).splitlines()
-    assert lines[3:] == ["body Ball", "  # the properties", "  x 1 m", "  mass 2 kg"]
+    assert lines[2:] == ["body Ball", "  # the properties", "  x 1 m", "  mass 2 kg"]
 
 
 def test_a_file_and_header_comment_stand_before_their_lines(table):
     tree = program([stop_at("3 s")], comments=("# file",), header_comments=("# header",))
-    assert write(tree, table).splitlines()[:3] == ["# file", "language 1", "# header"]
+    assert write(tree, table).splitlines()[:2] == ["# file", "# header"]
 
 
 # ---- S2: names quoted where reserved ------------------------------------------------------------------------------
@@ -571,7 +561,7 @@ def test_a_bare_name_is_quoted_only_where_a_keyword_unit_or_function_holds_it(ta
         stmt(construct("body", e(X(nm("at"))))),
         let("x", expr(term(U(nm("m"))), "*", term(U(qty("2"))))),
     ])
-    assert write(tree, table).splitlines()[3:] == [
+    assert write(tree, table).splitlines()[2:] == [
         'let x = "m" * 2',
         "",
         'body "A"',
@@ -587,7 +577,7 @@ def test_a_quoted_string_keeps_its_quotes_as_a_name_or_a_text(table):
         stmt(construct("body", e(X(quoted('"Cue ball"'))))),
         let("y", X(quoted('"Ball"'))),
     ])
-    assert write(tree, table).splitlines()[3:] == [
+    assert write(tree, table).splitlines()[2:] == [
         'let y = "Ball"',
         "",
         'body "Ball"',
@@ -599,8 +589,8 @@ def test_a_quoted_name_keeps_its_escapes_and_a_text_stays_as_written(table):
     tree = program([stmt(construct("body", e(X(quoted('"the \\"long\\" plank"')))))],
                    title='the \\"big\\" plank')
     lines = write(tree, table).splitlines()
-    assert lines[1] == 'scene "the \\"big\\" plank"'
-    assert lines[3] == 'body "the \\"long\\" plank"'
+    assert lines[0] == 'scene "the \\"big\\" plank"'
+    assert lines[2] == 'body "the \\"long\\" plank"'
 
 
 # ---- The round trip, now that the parser (B11) is in ------------------------------------------------------------
@@ -635,8 +625,7 @@ def test_print_of_parse_of_print_is_print_on_every_accepted_program(path, table)
 
 # ---- K7 and L3: a comment at column 0 after a block is the block's end comment --------------------------------------
 
-MOVED_AFTER_A_BLOCK = """language 1
-scene "T"
+MOVED_AFTER_A_BLOCK = """scene "T"
 
 body Ball
   x 1 m
@@ -678,7 +667,7 @@ def test_comments_after_a_block_stay_in_the_order_they_were_written(table):
 
 
 def test_a_statement_comment_after_the_header_annotations_prints_stable(table):
-    text = 'language 1\nscene "T"\n  show position\n\n# the step\nstep 0.01 s\n'
+    text = 'scene "T"\n  show position\n\n# the step\nstep 0.01 s\n'
     once, twice = _print_twice(text, table)
     assert once == twice
 
@@ -756,7 +745,7 @@ def test_K4_an_angle_with_a_dimension_prints_the_radian_after_the_base_units(tab
 
 
 def test_K4_the_units_printed_are_units_of_the_table(table):
-    units = tables.load(1).units
+    units = tables.load().units
     for name in ("N", "m", "s", "kg", "rad", "A", "K"):
         assert name in units, name
 
@@ -823,14 +812,13 @@ once = false
 tier = "0"
 assumption = "none"
 calls = [ { method = "add_body", args = { name = "name" } } ]
-since = 1
 """
 
 
 @pytest.fixture
 def slot_table(tmp_path):
     (tmp_path / "tier00.toml").write_text(SLOT_TABLE, encoding="utf-8")
-    return tables.load_constructs(1, directory=tmp_path)
+    return tables.load_constructs(directory=tmp_path)
 
 
 def test_a_block_property_that_is_a_slot_of_its_owner_takes_the_slots_order(slot_table):

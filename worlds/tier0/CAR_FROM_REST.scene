@@ -1,4 +1,3 @@
-language 1
 scene "Car accelerating from rest"
   description "The spec's second scenario: 2 m/s^2 for 10 s gives 20 m/s and 100 m."
   follow Car

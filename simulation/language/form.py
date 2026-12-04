@@ -1,4 +1,4 @@
-"""The intermediate form of the scene language, version 1 (language_spec.md section 6, I1 to I5): plain data with
+"""The intermediate form of the scene language (language_spec.md section 6, I1 to I5): plain data with
 no Scene in it, and its JSON.
 
 A checked program lowers to one Form (I1). Its calls are Scene method calls with their arguments by parameter name
@@ -18,13 +18,11 @@ Standard library and mathematics/quantity only: this module imports no Scene and
 """
 
 import json
-import math
 import re
 from dataclasses import dataclass, field
 
 from mathematics.quantity import Dimension, Quantity
 
-VERSION = 1  # I1: the language version
 PHASES = (1, 2, 3, 4, 5, 6)  # I3
 _SPAN = re.compile(r"^(.+):(\d+):(\d+)-(\d+)$")  # E1 as text: FILE:LINE:FIRST-LAST (I5)
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
@@ -480,7 +478,6 @@ class Form:
     tier: Tier = field(default_factory=Tier)
     axes: int = 1  # S34
     params: tuple = ()  # Param each
-    member: dict = field(default_factory=dict)  # for a member of a sweep's family (W3): param name -> value
     calls: tuple = ()  # Call each, in the order made (I3)
     watches: tuple = ()  # Watch each
     questions: tuple = ()  # Question each, in the program's order (W6 to W10)
@@ -509,7 +506,6 @@ def _decode_header_item(obj):
 def encode_form(f):
     """The form as one JSON-ready object, its keys in the order of I1."""
     return {
-        "version": VERSION,
         "source": _encode_source(f.source),
         "header": {name: _encode_header_item(v) for name, v in f.header.items()},
         "tier": {
@@ -523,7 +519,6 @@ def encode_form(f):
         "params": [
             {"name": p.name, "value": encode_value(p.value), "text": p.text} for p in f.params
         ],
-        "member": {name: encode_value(v) for name, v in f.member.items()},
         "calls": [encode_call(c) for c in f.calls],
         "watches": [{"label": w.label, "call": w.call} for w in f.watches],
         "questions": [encode_question(q) for q in f.questions],
@@ -590,10 +585,8 @@ def _decode_source(obj):
 
 def decode_form(obj):
     """The form read back from its JSON object, every key checked (ValueError where it is not a form)."""
-    _keys(obj, ("version", "source", "header", "tier", "axes", "params", "member", "calls", "watches", "questions",
+    _keys(obj, ("source", "header", "tier", "axes", "params", "calls", "watches", "questions",
                 "defaults", "film"), "a form")
-    if obj["version"] != VERSION:
-        raise ValueError(f"this reader reads version {VERSION} of the language, not {obj['version']!r}")
     t = obj["tier"]
     _keys(t, ("stated", "needed", "uses"), "a tier")
     tier = Tier(
@@ -607,7 +600,6 @@ def decode_form(obj):
         tier=tier,
         axes=obj["axes"],
         params=tuple(Param(p["name"], decode_value(p["value"]), p["text"]) for p in _each(obj["params"], "params")),
-        member={name: decode_value(v) for name, v in obj["member"].items()},
         calls=tuple(decode_call(c) for c in _each(obj["calls"], "calls")),
         watches=tuple(Watch(w["label"], w["call"]) for w in _each(obj["watches"], "watches")),
         questions=tuple(decode_question(q) for q in _each(obj["questions"], "questions")),
@@ -626,7 +618,7 @@ def _each(items, what):
 
 
 def form_to_json(form, indent=None):
-    """The form's JSON text (I5). `world.py lower` prints it with indent 2."""
+    """The form's JSON text (I5). `world.py stage lower --json` prints it with indent 2."""
     return json.dumps(encode_form(form), indent=indent, ensure_ascii=False)
 
 

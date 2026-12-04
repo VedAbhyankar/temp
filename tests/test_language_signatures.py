@@ -68,7 +68,7 @@ def _block(*constructs):
 
 @pytest.fixture(scope="module")
 def table():
-    return tables.load_constructs(1, FIXTURES)
+    return tables.load_constructs(FIXTURES)
 
 
 def _force_form():
@@ -233,9 +233,9 @@ def test_a_construct_whose_phrase_fails_is_not_checked_further(table):
 
 def test_a_form_whose_hole_names_no_slot_of_its_row_is_refused():
     row = tables.ConstructRow(word="body", owner=None, forms=("body <name>",), slots={}, block=(), phase=1,
-                              once=False, tier="0", assumption="none", calls=(), since=1, built=True, say=None,
+                              once=False, tier="0", assumption="none", calls=(), built=True,
                               example=None, where="x.toml:1")
-    table = tables.ConstructTable(version=1, rows=(row,), top={"body": row}, properties={})
+    table = tables.ConstructTable(rows=(row,), top={"body": row}, properties={})
     with pytest.raises(signatures.FormError, match="the slot 'name', which the row's slots do not name"):
         signatures.check(_construct("body", _items(("w", "Cart"))), table, "s")
 
@@ -258,7 +258,7 @@ def test_a_row_with_a_field_missing_is_refused_with_its_file_and_line(tmp_path):
                                  "once = true\ntier = \"0\"\nassumption = \"none\"\n"
                                  "calls = [ { method = \"set_integrator\"", 1))
     with pytest.raises(tables.TableError, match=r"tier00\.toml:\d+: construct 'integrator' has no field 'phase'"):
-        tables.load_constructs(1, folder)
+        tables.load_constructs(folder)
 
 
 def test_a_form_that_does_not_begin_with_its_word_is_refused(tmp_path):
@@ -266,7 +266,7 @@ def test_a_form_that_does_not_begin_with_its_word_is_refused(tmp_path):
     path = folder / "tier02.toml"
     path.write_text(path.read_text().replace('forms = ["force', 'forms = ["step'))
     with pytest.raises(tables.TableError, match="does not begin with the word 'force'"):
-        tables.load_constructs(1, folder)
+        tables.load_constructs(folder)
 
 
 def test_a_property_whose_owner_does_not_list_it_is_refused(tmp_path):
@@ -274,7 +274,7 @@ def test_a_property_whose_owner_does_not_list_it_is_refused(tmp_path):
     path = folder / "tier00.toml"
     path.write_text(path.read_text().replace('block = ["x"]', "block = []"))
     with pytest.raises(tables.TableError, match="names the owner 'body', which does not list it"):
-        tables.load_constructs(1, folder)
+        tables.load_constructs(folder)
 
 
 def test_a_block_word_without_a_property_row_is_refused(tmp_path):
@@ -282,7 +282,7 @@ def test_a_block_word_without_a_property_row_is_refused(tmp_path):
     path = folder / "tier00.toml"
     path.write_text(path.read_text().replace('block = ["x"]', 'block = ["y"]'))
     with pytest.raises(tables.TableError, match="lists the property 'y', which has no row"):
-        tables.load_constructs(1, folder)
+        tables.load_constructs(folder)
 
 
 def test_two_rows_of_one_word_are_refused(tmp_path):
@@ -291,4 +291,4 @@ def test_two_rows_of_one_word_are_refused(tmp_path):
     original = path.read_text()
     path.write_text(original + "\n" + original)
     with pytest.raises(tables.TableError, match="the construct 'force' is already listed"):
-        tables.load_constructs(1, folder)
+        tables.load_constructs(folder)

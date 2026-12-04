@@ -24,12 +24,10 @@ phase = 2
 once = true
 tier = "5"
 assumption = "A5.1"
-since = 1
 # set_gravitation(on) turns the pull on or off (A5.8); the default off is no call.
 calls = [
   { method = "set_gravitation", args = { on = "switch" }, when = "switch" },
 ]
-say = "the bodies with a mass pull one another: gravitation {switch} (A5.8)"
 example = "gravitation on"
 
 [[construct]]
@@ -47,15 +45,12 @@ phase = 3
 once = false
 tier = "9"
 assumption = "A9.1"
-since = 1
 # add_spring takes the second body or the anchor (A9.1); the rest length is the distance between the ends now when unstated.
 # The block's properties are the two rows below, owner spring (I6, as the path's kind).
 calls = [
   { method = "add_spring", args = { name = "name", first_id = "first", second_id = "second", stiffness = "stiffness", rest_length = "rest_length", cubic = "cubic" }, when = "second" },
   { method = "add_spring", args = { name = "name", first_id = "first", anchor = "point", stiffness = "stiffness", rest_length = "rest_length", cubic = "cubic" }, when = "point" },
 ]
-say = "the spring {name} joins {first} and its other end, stiffness {stiffness}"
-slot_say = { stiffness = "its stiffness is {stiffness}", rest_length = "its rest length is {rest_length}", cubic = "its cubic stiffness is {cubic}" }
 example = '''
 body Dog
   x (0.0, 0.0) m
@@ -82,9 +77,7 @@ phase = 3
 once = true
 tier = "9"
 assumption = "A9.1"
-since = 1
 calls = []
-say = "the stiffness is {stiffness}"
 example = "stiffness 10.0 N/m"
 
 [[construct]]
@@ -96,9 +89,7 @@ phase = 3
 once = true
 tier = "9"
 assumption = "A9.1"
-since = 1
 calls = []
-say = "the rest length is {rest_length}"
 example = "rest_length 1.0 m"
 
 # The cubic term of a stiffening spring, F = -k x - c x^3 (A9.1: the Scene's add_spring takes `cubic`, a stiffness in N/m^3).
@@ -111,9 +102,7 @@ phase = 3
 once = true
 tier = "9"
 assumption = "A9.1"
-since = 1
 calls = []
-say = "the cubic stiffness is {cubic}"
 example = "cubic 10000.0 N/m^3"
 
 [[construct]]
@@ -124,11 +113,9 @@ phase = 4
 once = false
 tier = "9"
 assumption = "A9.17"
-since = 1
 calls = [
   { method = "remove_spring", args = { name = "name" }, when = "name" },
 ]
-say = "the spring {name} is taken away"
 example = "remove_spring Leash"
 
 [[construct]]
@@ -140,12 +127,10 @@ phase = 2
 once = false
 tier = "5"
 assumption = "A5.12"
-since = 1
 # set_formulation(name, formulation): the force is the cause, or the negative gradient of the potential (A5.12).
 calls = [
   { method = "set_formulation", args = { name = "field", formulation = "formulation" }, when = "formulation" },
 ]
-say = "the field {field} acts by its {formulation} formulation"
 example = "formulation gravitation potential"
 
 # The patch of starting states carried by an integrator (A5.44; Scene.show_phase_patch, phase_patch.py): a reading drawn
@@ -166,9 +151,7 @@ phase = 4
 once = false
 tier = "5"
 assumption = "A5.44"
-since = 1
 calls = [
   { method = "show_phase_patch", args = { body_id = "body", half_place = "half_place", half_momentum = "half_momentum", method = "method", step = "step", steps = "steps" } },
 ]
-say = "a patch of {body}'s starting states is carried by the map, drawn beside the run"
 example = "body Glider\n  mass 1.0 kg\n  x (0.1 m, 0.0 m)\n\nphase_patch Glider"

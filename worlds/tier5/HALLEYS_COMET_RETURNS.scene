@@ -1,4 +1,3 @@
-language 1
 scene "Halley's comet returns"
   description "Halley's own orbit of 1682 (Synopsis, 1705) run to 1759: under the Sun alone it returns 1758 Sep 16.3, his 76 years; with the planets 1757 Sep 15.8, their pull counted twice; shot to his 1607 perihelion as Clairaut worked, 1758 Dec 23.5; the orbit fitted later returns Mar 10.4, beside the Mar 13.06 observed and Clairaut's 13 April."
   follow "Halley's comet"

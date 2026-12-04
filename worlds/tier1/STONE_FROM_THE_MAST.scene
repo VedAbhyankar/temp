@@ -1,4 +1,3 @@
-language 1
 scene "A stone from the masthead of a moving ship"
   description "A ship at 5 m/s, a stone let go from a 20 m mast: it falls for 2.018 s and lands at the mast's foot, 10.09 m along the shore from where it was let go."
   follow "Stone from the masthead"

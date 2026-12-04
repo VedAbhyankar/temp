@@ -3,7 +3,7 @@
 K23: the gas with its wall, hole, piston and snapshots (properties owned by the gas), the Brownian grains, Einstein's pairs
 and Einstein's solids. K24: the heat engine, Kac's ring, the spin lattice, Szilard's engine, Ehrenfest's urns and the van
 der Waals fluid. The file simulation/language/tables/constructs/tier12.toml loads with these rows, each with its forms,
-slots, phase, once, tier, assumption, calls, say, slot_say and example (I6). A property with calls is owned by its gas
+slots, phase, once, tier, assumption, calls and example (I6). A property with calls is owned by its gas
 (K6's rocket precedent), so its example is read inside a gas of its own.
 
 Every row's example matches its form through signatures.check; every call names a method of the Scene whose parameters
@@ -40,18 +40,18 @@ ASSUMPTIONS = {"gas": "A12.23", "wall": "A12.17", "hole": "A12.34", "piston": "A
 ONCE = {"snapshots": True}
 # The gas every property example is read in: its required slots, each stated (the seed is required, E605).
 GAS = 'gas "Argon"\n  count 400\n  size (1.0, 1.0) m\n  temperature 300.0 K\n  mass 6.6e-26 kg\n  diameter 3.4e-10 m\n  seed 7\n'
-PROGRAM_HEADER = 'language 1\nscene "Example"\naxes 2\ntier 12\n'
+PROGRAM_HEADER = 'scene "Example"\naxes 2\ntier 12\n'
 CORPUS_PROGRAMS = 52  # the Tier 12 programs of tests/language/corpus/tier12, each waiting on its rows (the comments)
 @pytest.fixture(scope="module")
 def table():
-    return tables.load_constructs(1, CONSTRUCTS)
+    return tables.load_constructs(CONSTRUCTS)
 
 
 def _program(text):
     """The top-level constructs of an example, each with its property lines as its block."""
-    lines = _lines("language 1\n" + text + "\n")
+    lines = _lines(text + "\n")
     tops = []
-    for depth, tokens in lines[1:]:
+    for depth, tokens in lines:
         if depth == 0:
             tops.append([tokens, []])
         else:
@@ -79,9 +79,9 @@ def _lowered(table, word, example=None):
 def test_the_tier12_rows_are_in_the_tier12_file_with_their_fields(table, word):
     row = _row(table, word)
     assert "tier12.toml" in row.where, (word, row.where)
-    assert row.tier == "12" and row.assumption == ASSUMPTIONS[word] and row.since == 1, word
+    assert row.tier == "12" and row.assumption == ASSUMPTIONS[word], word
     assert row.phase == PHASES[word], word
-    assert row.built and row.say and row.example and row.calls, word
+    assert row.built and row.example and row.calls, word
     assert row.once is ONCE.get(word, False), word
 
 

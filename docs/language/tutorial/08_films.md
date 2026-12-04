@@ -11,7 +11,6 @@ The program below is chapter 3's launch with a film. The first lines are the lau
 
 <!-- include: 08_film_of_a_launch.scene -->
 ```scene
-language 1
 scene "A launch, filmed"
 
 tier 1
@@ -52,44 +51,17 @@ draws a scene of its own kind, and the layout of a gas does not draw a ball.
 
 The checker reads the statements back, as it reads every statement.
 
-<!-- run: check 08_film_of_a_launch.scene -->
+<!-- run: stage check 08_film_of_a_launch.scene -->
 ```console
-$ python tools/world.py check tests/language/tutorial/08_film_of_a_launch.scene
-tests/language/tutorial/08_film_of_a_launch.scene: language 1, 0 errors.
-  tier 1, stated; the constructs need tier 1.
-  axes 2; 5 calls: phase 2, 2; phase 3, 1; phase 5, 1; phase 6, 1.
-  watches: landing.
-  film: 1 shot, 2 captions, 1 still, 30 fps, 1280 x 720.
-  defaults:
-    integrator explicit_euler, the Scene's default (A5.7)
-    metric euclidean, the Scene's default (A1.3)
-    planet none, the Scene's default (A5.27)
+$ python tools/world.py stage check tests/language/tutorial/08_film_of_a_launch.scene
+tests/language/tutorial/08_film_of_a_launch.scene: 0 errors.
 ```
 
-<!-- run: explain 08_film_of_a_launch.scene -->
+<!-- run: build --no-write 08_film_of_a_launch.scene -->
 ```console
-$ python tools/world.py explain tests/language/tutorial/08_film_of_a_launch.scene
-08_film_of_a_launch.scene, written in language 1.
-  line 2   The scene is called "A launch, filmed".
-  line 4   The scene stands on Tier 1.
-  line 6   The scene's number of axes is 2.
-  line 7   Each step advances the time by 0.001 s, exact.
-  line 9   A body named Ball.
-  line 10  Ball starts at (0.0, 0.0) m.
-  line 11  Ball moves at polar(20 m/s, 45 deg).
-  line 12  Ball accelerates at (0.0 m/s^2, -surface_pull(earth)).
-  line 14  A watch named landing fires when Ball.y reaches 0.0 m.
-  line 16  The run stops when landing fires.
-  line 18  The film is made at 30 frames a second and 1280 by 720 pixels.
-  line 19  A shot of the layout plane runs the clock from 0 s to 2.9 s in 6 seconds of film.
-  line 20  The film says "A ball leaves the ground at 20 m/s, 45 degrees above the horizontal." from 0 s of its time.
-  line 21  The film says "It falls under the Earth's pull and lands 40.7 m away." from 3 s of its time.
-  line 22  The film saves a still at 3 s of its time.
-Left to the language:
-  integrator explicit_euler, the Scene's default (A5.7).
-  metric euclidean, the Scene's default (A1.3).
-  planet none, the Scene's default (A5.27).
-The scene stands on Tier 1, as stated; each construct it holds needs Tier 1.
+$ python tools/world.py build --no-write tests/language/tutorial/08_film_of_a_launch.scene
+file   tests/language/tutorial/08_film_of_a_launch.scene
+built  checked, not written
 ```
 
 ## Rendering it
@@ -128,7 +100,6 @@ A shot's `from` is before its `to`. The program below runs the clock backwards.
 
 <!-- include: 08_error_shot_backwards.scene -->
 ```scene
-language 1
 scene "A shot run backwards"
 
 tier 1
@@ -148,10 +119,10 @@ stop when landing
 shot layout plane from 2.9 s to 0 s seconds 6
 ```
 
-<!-- run: check 08_error_shot_backwards.scene -->
+<!-- run: stage check 08_error_shot_backwards.scene -->
 ```console
-$ python tools/world.py check tests/language/tutorial/08_error_shot_backwards.scene
-tests/language/tutorial/08_error_shot_backwards.scene:18:24-28: error E428: the shot runs the clock from 2.9 s to 0 s, and 2.9 s is not before 0 s.
+$ python tools/world.py stage check tests/language/tutorial/08_error_shot_backwards.scene
+tests/language/tutorial/08_error_shot_backwards.scene:17:24-28: error E428: the shot runs the clock from 2.9 s to 0 s, and 2.9 s is not before 0 s.
   help: write the shot's from before its to
 tests/language/tutorial/08_error_shot_backwards.scene: 1 errors.
 ```
@@ -161,7 +132,6 @@ has ended (E429). A caption or a still must lie inside the film, from 0 s to the
 
 <!-- include: 08_error_caption_outside.scene -->
 ```scene
-language 1
 scene "A caption after the film"
 
 tier 1
@@ -182,10 +152,10 @@ shot layout plane from 0 s to 2.9 s seconds 6
 caption at 7 s "The ball has landed."
 ```
 
-<!-- run: check 08_error_caption_outside.scene -->
+<!-- run: stage check 08_error_caption_outside.scene -->
 ```console
-$ python tools/world.py check tests/language/tutorial/08_error_caption_outside.scene
-tests/language/tutorial/08_error_caption_outside.scene:19:12-14: error E431: the caption at 7 s lies outside the film, which lasts 6 s.
+$ python tools/world.py stage check tests/language/tutorial/08_error_caption_outside.scene
+tests/language/tutorial/08_error_caption_outside.scene:18:12-14: error E431: the caption at 7 s lies outside the film, which lasts 6 s.
   help: put the caption from 0 s to 6 s of the film's time.
 tests/language/tutorial/08_error_caption_outside.scene: 1 errors.
 ```
@@ -203,7 +173,6 @@ number of seconds that is not above zero (E430) and a second `film` line (E611).
 
 <!-- include: 08_exercise_1_answer.scene -->
 ```scene
-language 1
 scene "Exercise 1: the rise and the fall as two shots"
 
 tier 1
@@ -230,7 +199,6 @@ still at 4 s
 
 <!-- include: 08_exercise_2_answer.scene -->
 ```scene
-language 1
 scene "Exercise 2: a launch with the default film at 24 frames a second"
 
 tier 1
@@ -251,18 +219,10 @@ film fps 24
 still at 5 s
 ```
 
-<!-- run: check 08_exercise_2_answer.scene -->
+<!-- run: stage check 08_exercise_2_answer.scene -->
 ```console
-$ python tools/world.py check tests/language/tutorial/08_exercise_2_answer.scene
-tests/language/tutorial/08_exercise_2_answer.scene: language 1, 0 errors.
-  tier 1, stated; the constructs need tier 1.
-  axes 2; 5 calls: phase 2, 2; phase 3, 1; phase 5, 1; phase 6, 1.
-  watches: landing.
-  film: 0 shots, 0 captions, 1 still, 24 fps, 1920 x 1080, the default shot.
-  defaults:
-    integrator explicit_euler, the Scene's default (A5.7)
-    metric euclidean, the Scene's default (A1.3)
-    planet none, the Scene's default (A5.27)
+$ python tools/world.py stage check tests/language/tutorial/08_exercise_2_answer.scene
+tests/language/tutorial/08_exercise_2_answer.scene: 0 errors.
 ```
 
 The second program has no shot, so the check reports the default shot: the whole run in 10 seconds of film.

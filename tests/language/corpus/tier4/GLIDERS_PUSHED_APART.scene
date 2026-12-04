@@ -1,4 +1,3 @@
-language 1
 scene "Gliders pushed apart from rest"
   description "1 kg and 2 kg gliders at rest are pushed apart by 60 N for 0.1 s: they leave at −6 m/s and 3 m/s, and the total momentum stays zero."
   follow "Light glider"

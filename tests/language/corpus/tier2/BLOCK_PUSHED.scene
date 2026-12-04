@@ -1,4 +1,3 @@
-language 1
 scene "Blocks pushed by 5 N and 10 N"
   description "1 kg under 5 N reaches 10 m/s after 2 s, 10 m on; under 10 N, twice the acceleration, it reaches 10 m/s after 1 s."
   follow Block

@@ -45,12 +45,9 @@ phase = 3
 once = false
 tier = "12"
 assumption = "A12.23"
-since = 1
 calls = [
   { method = "add_gas", args = { name = "name", count = "count", size = "size", temperature = "temperature", mass = "mass", diameter = "diameter", seed = "seed", low = "low" } },
 ]
-say = "the gas {name} of {count} discs in a box of {size}, at {temperature}, drawn from the seed {seed}"
-slot_say = { count = "{owner} holds {count} discs", size = "{owner}'s box is {size}", temperature = "{owner} is at {temperature}", mass = "{owner}'s discs weigh {mass}", diameter = "{owner}'s discs are {diameter} across", seed = "{owner} is drawn from the seed {seed}", low = "{owner}'s box starts at {low}" }
 example = '''
 gas "Argon"
   count 400
@@ -74,12 +71,9 @@ phase = 4
 once = false
 tier = "12"
 assumption = "A12.17"
-since = 1
 calls = [
   { method = "set_gas_wall", args = { name = "name", wall = "wall", kind = "kind", temperature = "temperature" } },
 ]
-say = "the {wall} of {name} is {kind}"
-slot_say = { temperature = "{owner}'s wall is kept at {temperature}" }
 example = "wall left_wall thermal\n  temperature 400.0 K"
 
 # The hole in a wall (A12.34): an opening from `low` to `high` on the wall's other axes, from the gas's corner.
@@ -95,12 +89,9 @@ phase = 4
 once = false
 tier = "12"
 assumption = "A12.34"
-since = 1
 calls = [
   { method = "set_gas_hole", args = { name = "name", wall = "wall", low = "low", high = "high" } },
 ]
-say = "{name} has a hole in its {wall}, from {low} to {high}"
-slot_say = { wall = "{owner}'s hole is in the {wall}", low = "{owner}'s hole starts at {low}", high = "{owner}'s hole ends at {high}" }
 example = "hole\n  wall right_wall\n  low 0.4 m\n  high 0.6 m"
 
 # The piston (A12.94): a wall that moves inward through its stretches, [(duration, speed)].
@@ -115,12 +106,9 @@ phase = 4
 once = false
 tier = "12"
 assumption = "A12.94"
-since = 1
 calls = [
   { method = "set_gas_piston", args = { name = "name", wall = "wall", stretches = "stretches" } },
 ]
-say = "the {wall} of {name} is a piston, moving through {stretches}"
-slot_say = { wall = "{owner}'s piston is the {wall}", stretches = "{owner}'s piston moves through {stretches}" }
 example = "piston\n  wall left_wall\n  stretches (1.0 s, 20.0 m/s)"
 
 # The snapshots (A12.8): a snapshot of the speeds every `spacing` from the settling time on.
@@ -134,11 +122,9 @@ phase = 4
 once = true
 tier = "12"
 assumption = "A12.8"
-since = 1
 calls = [
   { method = "set_gas_snapshots", args = { name = "name", spacing = "spacing" } },
 ]
-say = "{name} takes its snapshots every {spacing}"
 example = "snapshots 2e-9 s"
 
 [[construct]]
@@ -157,12 +143,9 @@ phase = 3
 once = false
 tier = "12"
 assumption = "A12.89"
-since = 1
 calls = [
   { method = "add_brownian_grains", args = { name = "name", count = "count", radius = "radius", temperature = "temperature", viscosity = "viscosity", interval = "interval", density = "density", liquid_density = "liquid_density", seed = "seed" } },
 ]
-say = "the grains {name}: {count} of radius {radius}, in a liquid of viscosity {viscosity} at {temperature}, each marked every {interval}"
-slot_say = { count = "{owner} holds {count} grains", radius = "{owner}'s grains have radius {radius}", temperature = "{owner} is in a liquid at {temperature}", viscosity = "{owner}'s liquid has viscosity {viscosity}", interval = "{owner}'s places are marked every {interval}", density = "{owner}'s grains have density {density}", liquid_density = "{owner}'s liquid has density {liquid_density}", seed = "{owner} is drawn from the seed {seed}" }
 example = '''
 brownian_grains "Gamboge"
   count 100
@@ -196,12 +179,9 @@ phase = 3
 once = false
 tier = "12"
 assumption = "A12.101"
-since = 1
 calls = [
   { method = "add_einstein_pairs", args = { name = "name", light_count = "light_count", size = "size", temperature = "temperature", light_mass = "light_mass", light_diameter = "light_diameter", heavy_mass = "heavy_mass", heavy_diameter = "heavy_diameter", force = "force", step = "tick", settle = "settle", duration = "duration", start = "start", pairs = "pairs", seed = "seed", stored = "stored" } },
 ]
-say = "Einstein's pairs {name}: {pairs} pairs of runs of one heavy disc among {light_count} light discs, driven by {force}"
-slot_say = { light_count = "{owner} has {light_count} light discs", size = "{owner}'s box is {size}", temperature = "{owner} is at {temperature}", light_mass = "{owner}'s light discs weigh {light_mass}", light_diameter = "{owner}'s light discs are {light_diameter} across", heavy_mass = "{owner}'s heavy disc weighs {heavy_mass}", heavy_diameter = "{owner}'s heavy disc is {heavy_diameter} across", force = "{owner}'s driven runs feel {force}", tick = "{owner}'s impulses come every {tick}", settle = "{owner}'s runs settle for {settle}", duration = "{owner}'s displacement is sampled for {duration}", start = "{owner}'s heavy disc starts at {start}", pairs = "{owner} has {pairs} pairs", seed = "{owner} is drawn from the seed {seed}", stored = "{owner} replays the stored run {stored}" }
 example = '''
 einstein_pairs "Heavy disc"
   light_count 400
@@ -235,12 +215,9 @@ phase = 3
 once = false
 tier = "12"
 assumption = "A12.77"
-since = 1
 calls = [
   { method = "add_einstein_solids", args = { name = "name", first = "first", second = "second", quanta_first = "quanta_first", quanta_second = "quanta_second", tick_time = "tick_time", seed = "seed", hops = "hops" } },
 ]
-say = "two Einstein solids {name}: {first} and {second} oscillators holding {quanta_first} and {quanta_second} quanta"
-slot_say = { first = "{owner}'s first solid has {first} oscillators", second = "{owner}'s second solid has {second} oscillators", quanta_first = "{owner}'s first solid holds {quanta_first} quanta", quanta_second = "{owner}'s second solid holds {quanta_second} quanta", tick_time = "{owner} hops once every {tick_time}", seed = "{owner} is drawn from the seed {seed}", hops = "{owner} offers {hops} hops a tick" }
 example = "einstein_solids \"Two solids\"\n  first 3\n  second 2\n  quanta_first 4\n  quanta_second 2\n  seed 9"
 
 [[construct]]
@@ -260,12 +237,9 @@ phase = 3
 once = false
 tier = "12"
 assumption = "A12.75"
-since = 1
 calls = [
   { method = "add_heat_engine", args = { name = "name", cycle = "cycle", hot = "hot", cold = "cold", size_from = "size_from", size_to = "size_to", piston_speed = "piston_speed", count = "count", mass = "mass", seed = "seed" } },
 ]
-say = "the heat engine {name} works {cycle} between {hot} and {cold}, its piston moving at {piston_speed}"
-slot_say = { cycle = "{owner} works the {cycle} cycle", hot = "{owner}'s hot bath is at {hot}", cold = "{owner}'s cold bath is at {cold}", size_from = "{owner}'s piston starts at length {size_from}", size_to = "{owner}'s piston ends at length {size_to}", piston_speed = "{owner}'s piston moves at {piston_speed}", count = "{owner} holds {count} molecules", mass = "{owner}'s molecules weigh {mass}", seed = "{owner} is drawn from the seed {seed}" }
 example = "heat_engine \"Carnot engine\"\n  cycle carnot\n  hot 400.0 K\n  cold 300.0 K\n  size_from 0.1 m\n  size_to 0.2 m\n  piston_speed 0.5 m/s\n  count 400\n  seed 1"
 
 [[construct]]
@@ -280,12 +254,9 @@ phase = 3
 once = false
 tier = "12"
 assumption = "A12.78"
-since = 1
 calls = [
   { method = "add_kac_ring", args = { name = "name", sites = "sites", marked_share = "marked_share", tick_time = "tick_time", seed = "seed" } },
 ]
-say = "Kac's ring {name} of {sites} sites, each edge marked with the chance {marked_share}"
-slot_say = { sites = "{owner} has {sites} sites", marked_share = "{owner}'s edges are marked with the chance {marked_share}", tick_time = "{owner} ticks every {tick_time}", seed = "{owner} is drawn from the seed {seed}" }
 example = "kac_ring \"Ring of 20\"\n  sites 20\n  marked_share 0.3\n  seed 4"
 
 [[construct]]
@@ -305,12 +276,9 @@ phase = 3
 once = false
 tier = "12"
 assumption = "A12.63"
-since = 1
 calls = [
   { method = "add_spin_lattice", args = { name = "name", side = "side", temperature = "temperature", axes = "axes", field = "field", algorithm = "algorithm", seed = "seed", start = "start", sweep_time = "sweep_time", settle = "settle" } },
 ]
-say = "the spin lattice {name}: {side} spins to a side, at the reduced temperature {temperature}, swept by {algorithm}"
-slot_say = { side = "{owner} has {side} spins to a side", temperature = "{owner} is at the reduced temperature {temperature}", axes = "{owner} has {axes} axes", field = "{owner} sits in the reduced field {field}", algorithm = "{owner} is swept by {algorithm}", start = "{owner} starts {start}", seed = "{owner} is drawn from the seed {seed}", sweep_time = "{owner} is swept every {sweep_time}", settle = "{owner} leaves its first {settle} sweeps out of the averages" }
 example = "spin_lattice \"Square, 4 x 4\"\n  side 4\n  temperature 2.269\n  seed 2"
 
 [[construct]]
@@ -327,12 +295,9 @@ phase = 3
 once = false
 tier = "12"
 assumption = "A12.83"
-since = 1
 calls = [
   { method = "add_szilard_engine", args = { name = "name", temperature = "temperature", length = "length", piston_speed = "piston_speed", erase = "erase", seed = "seed", mass = "mass" } },
 ]
-say = "Szilard's engine {name}: one molecule in a cylinder of {length}, at {temperature}, its partition moving at {piston_speed}; the memory wiped: {erase}"
-slot_say = { temperature = "{owner}'s bath is at {temperature}", length = "{owner}'s cylinder is {length} long", piston_speed = "{owner}'s partition moves at {piston_speed}", erase = "{owner}'s demon wipes its memory: {erase}", seed = "{owner} is drawn from the seed {seed}", mass = "{owner}'s molecule weighs {mass}" }
 example = "szilard_engine \"A demon paid nothing\"\n  temperature 300.0 K\n  length 1.0 m\n  piston_speed 2.5 m/s\n  erase off\n  seed 6"
 
 [[construct]]
@@ -348,12 +313,9 @@ phase = 3
 once = false
 tier = "12"
 assumption = "A12.79"
-since = 1
 calls = [
   { method = "add_urns", args = { name = "name", count = "count", in_first = "in_first", tick_time = "tick_time", seed = "seed", moves = "moves" } },
 ]
-say = "Ehrenfest's urns {name}: {count} balls, {in_first} of them in the first urn, {moves} moving a tick"
-slot_say = { count = "{owner} has {count} balls", in_first = "{owner} starts with {in_first} balls in the first urn", tick_time = "{owner} ticks every {tick_time}", seed = "{owner} is drawn from the seed {seed}", moves = "{owner} moves {moves} balls a tick" }
 example = "urns \"10 balls\"\n  count 10\n  in_first 10\n  seed 8"
 
 [[construct]]
@@ -368,10 +330,7 @@ phase = 3
 once = false
 tier = "12"
 assumption = "A12.80"
-since = 1
 calls = [
   { method = "add_van_der_waals", args = { name = "name", temperature = "temperature", volume = "volume", legs = "legs", tick_time = "tick_time" } },
 ]
-say = "the van der Waals fluid {name} at the reduced temperature {temperature} and volume {volume}, taken along {legs}"
-slot_say = { temperature = "{owner} is at the reduced temperature {temperature}", volume = "{owner} is at the reduced volume {volume}", legs = "{owner} is taken along {legs}", tick_time = "{owner} is read every {tick_time}" }
 example = "van_der_waals \"Through boiling\"\n  temperature 0.9\n  volume 0.5\n  legs (10.0 s, 0.9, 0.5)"

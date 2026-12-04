@@ -31,6 +31,7 @@ from physics.analytical.coordinates import Coordinates, PhaseState, State
 from physics.analytical.lagrangian import LagrangianSystem
 from mathematics.linear import SingularMassError
 from physics.analytical.section import PoincareSection
+from simulation import handover, subsystems
 
 READS_METRIC = ("central power",)  # A1.3: the kinds whose pull measures by the universe's metric
 UNIVERSE_KEYS = {"metric": "A1.3", "exponent": "A5.3"}  # a central pull's laws, as bent (A0.43)
@@ -50,7 +51,7 @@ class Record:
     shadow at half the substep, and what each step logged."""
 
     __slots__ = (
-        "name", "kind", "parameters", "system", "start", "method", "dt", "phase", "shadow",
+        "name", "kind", "parameters", "system", "start", "method", "dt", "phase", "shadow", "quarter", "spans", "ledger", "validity", "handovers",
         "history", "twin_of", "offset", "symplectic", "kept_start", "promises", "steps", "mass",
         "universe", "e_start",
     )  # fmt: skip
@@ -66,8 +67,16 @@ class Record:
     def restart(self):
         """Back to the start: the state, the shadow and the logs (A0.24)."""
         q, q_dot = self.start
+        variants = getattr(self.system, "variants", None)
+        if variants:  # A4: an adaptive world starts in the theory its start lies in (simulation/handover.py)
+            self.system = variants[self.system.start_theory]
+            if self.system.method is None and self.method in ("stormer-verlet", "implicit-midpoint"):
+                self.method = default_method(self.system)
+        self.validity, self.handovers = [], []  # A4: (t, theory, margin) each step; each handover's log
         self.phase = self.system.to_phase(State(q, q_dot, 0.0))
-        self.shadow = self.phase
+        self.shadow = self.quarter = self.phase
+        self.spans = None  # a world of the action's rows: each run's substep states over the last step (A10.10)
+        self.ledger = subsystems.Ledger() if getattr(self.system, "parts", ()) else None  # A19.8: the energy taken
         self.mass = None
         if self.method == "stormer-verlet":  # A10.9: M checked constant once, then kept
             self.mass = integrators.separable_mass(self.system, list(q), 0.0)
@@ -84,6 +93,16 @@ class Record:
 
     def hamiltonian(self, phase):
         return self.system.hamiltonian(phase.q, phase.p, phase.t)
+
+    def retheory(self):
+        """A4: after a handover, the integrator the new theory's H admits (A10.9) and its mass matrix."""
+        self.method = self.system.method or default_method(self.system)
+        self.mass = None
+        if self.method == "stormer-verlet":
+            self.mass = integrators.separable_mass(self.system, list(self.system.to_state(self.phase).q), 0.0)
+        # A4.8: each theory keeps its own H; the kept quantities are judged from the crossing on, and H's jump there,
+        # the edge's model error, is logged with the handover (simulation/handover.py) and shown in the map
+        self.kept_start = self.kept_now()
 
     def kept_now(self, phase=None):
         """Noether's quantity for each symmetry, at the state now (or `phase`), in floats."""
@@ -321,18 +340,35 @@ class Systems:
         for record in self.records.values():
             n, h = _substeps(span, record.dt)
             cuts = [c for c in self.sections.values() if c.of == record.name]
+            spans = [[record.phase]] if getattr(record.system, "probed", False) and record.twin_of is None else None
+            step_start = record.phase
             try:
                 for _ in range(n):
                     before = record.phase
                     record.phase = _one(record, before, h)
+                    if spans is not None:
+                        spans[0].extend(_events(record) + [record.phase])
                     record.steps += 1
                     for cut in cuts:  # A10.14: each crossing with its window
                         self._cross(record, cut, before)
                     if record.steps % SYMPLECTIC_EVERY == 0:
                         record.symplectic = self._symplectic(record, before, h)
                 if record.twin_of is None:  # A10.10: a shadow at half the substep, twins aside
+                    shadow = [record.shadow]
                     for _ in range(2 * n):
                         record.shadow = _one(record, record.shadow, 0.5 * h)
+                        shadow.extend(_events(record) + [record.shadow])
+                if spans is not None:  # A10.10: an action world's watches also need a run at a quarter of it
+                    quarter = [record.quarter]
+                    for _ in range(4 * n):
+                        record.quarter = _one(record, record.quarter, 0.25 * h)
+                        quarter.extend(_events(record) + [record.quarter])
+                    spans += [shadow, quarter]
+                record.spans = spans
+                if spans is not None and record.ledger is not None:  # A19.8: dissipation into the subsystems
+                    record.ledger.add(record.system, spans)
+                if getattr(record.system, "variants", None) and record.twin_of is None:  # A4: up or down an edge
+                    handover.check(record, step_start)
             except (
                 integrators.UnsolvedStepError,
                 SingularMassError,
@@ -620,7 +656,19 @@ def _one(record, phase, h):
     if method == "implicit-midpoint":
         return integrators.implicit_midpoint(system, phase, h)
     step = integrators.STEPS[method]
+    if getattr(system, "coulomb", False):  # A19.10: event-driven through each stop of Coulomb's friction
+        *system.events, end = system.coulomb_substep(step, phase, h)
+        return end
     return system.to_phase(step(system, system.to_state(phase), h))
+
+
+def _events(record):
+    """The stops inside the substep just taken (A19.10), cleared."""
+    found = getattr(record.system, "events", None)
+    if not found:
+        return []
+    record.system.events = []
+    return found
 
 
 def _eccentricity(record):

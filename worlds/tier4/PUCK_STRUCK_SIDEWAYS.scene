@@ -1,4 +1,3 @@
-language 1
 scene "A puck struck sideways"
   description "A 0.17 kg puck at 10 m/s is struck sideways by 340 N for 5 ms, an impulse of 1.7 N s: it leaves at 10 m/s sideways too, at 45 degrees."
   follow Puck

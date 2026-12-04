@@ -32,7 +32,6 @@ phase = 4
 once = false
 tier = "2"
 assumption = "A2.12"
-since = 1
 # Its three templates (section 2.8): set_force from the start; from a start, schedule_force at the start, and at the end
 # schedule_force with none (the end of the span). The schedules are phase 5 of I3, the set call phase 4 (K4 ruling).
 calls = [
@@ -40,7 +39,6 @@ calls = [
   { method = "schedule_force", args = { object_id = "body", time = "start", name = "name", force = "value" }, when = "start", phase = 5 },
   { method = "schedule_force", args = { object_id = "body", time = "end", name = "name", force = "none" }, when = "end", phase = 5 },
 ]
-say = "the body {body} is pushed by {value} under the force {name}"
 example = "force push on Cart = (200.0, 0.0) N from 0 s to 2.0 s"
 
 [[construct]]
@@ -56,7 +54,6 @@ phase = 4
 once = false
 tier = "2"
 assumption = "A2.18"
-since = 1
 # set_force_pair sets the push on the first body and its reaction on the second (A2.18); with the third law off, the
 # first alone (A2.19). Its schedule is schedule_force_pair, phase 5, at the start and at the end (none, both ends).
 calls = [
@@ -64,7 +61,6 @@ calls = [
   { method = "schedule_force_pair", args = { first_id = "first", second_id = "second", time = "start", name = "name", force = "value" }, when = "start", phase = 5 },
   { method = "schedule_force_pair", args = { first_id = "first", second_id = "second", time = "end", name = "name", force = "none" }, when = "end", phase = 5 },
 ]
-say = "the pair {name} pushes {first} by {value} and {second} by its reaction"
 example = "pair spring between Cart and Car = (6.0, 0.0) N from 0 s to 1.0 s"
 
 [[construct]]
@@ -75,12 +71,10 @@ phase = 1
 once = true
 tier = "2"
 assumption = "A2.18"
-since = 1
 # set_third_law is a bend of A2.19 (A0.43), phase 1 of I3; it is made for the stated switch (a required slot).
 calls = [
   { method = "set_third_law", args = { on = "switch" } },
 ]
-say = "Newton's third law for pushes between two bodies is {switch}"
 example = "third_law off"
 
 [[construct]]
@@ -92,10 +86,8 @@ phase = 4
 once = true
 tier = "2"
 assumption = "A2.20"
-since = 1
 # set_frame reads the rider body and its turning switch (A2.20, A6.13); it is set once in a program.
 calls = [
   { method = "set_frame", args = { rider_id = "body", turning = "turning" } },
 ]
-say = "the scene is read in the frame of {body}, turning {turning}"
 example = "frame Cart turning on"

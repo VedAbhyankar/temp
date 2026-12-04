@@ -1,4 +1,3 @@
-language 1
 scene "Example"
 tier 7
 collisions contact

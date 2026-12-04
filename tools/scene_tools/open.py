@@ -1,13 +1,6 @@
-"""`open FILE` (the sandbox): checks a program of the new language, then opens the sandbox with it, as
-`python -m viz --program FILE` does. A program that holds an error prints its errors as `check` prints them and does not
-open (exit 1); a program the compiler cannot check or lower yet gives its reason (exit 2). `--run` runs it to its stop on
-opening; `--screenshot PATH` saves the window to PATH and exits (QT_QPA_PLATFORM=offscreen works).
-
-`open FILE.world` opens the sandbox from a linked artifact (the toolchain's last step) with no source file: the scene
-is built from the artifact's form, as it is from a program's. A damaged artifact exits 2; an artifact of another engine is
-warned of and opens.
-
-Standard library, simulation/language and, for the window, viz/ (which reads the simulation only).
+"""`open FILE` checks a program (or reads a FILE.world) and opens the sandbox with it. A program with an error prints
+its errors and does not open (exit 1). `--run` runs it to its stop. `--screenshot PATH` saves the window to PATH and
+exits (QT_QPA_PLATFORM=offscreen works).
 """
 
 from __future__ import annotations

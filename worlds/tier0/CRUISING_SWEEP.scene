@@ -1,4 +1,3 @@
-language 1
 scene "Cruising at five speeds"
   description "Five carts at 2, 5, 10, 20 and 40 m/s from the origin, each resting where it reaches 100 m: they arrive at 100 / v, so doubling the speed halves the time."
   follow "Cart 2 m/s"

@@ -18,13 +18,12 @@ from simulation.scene import Scene
 ROOT = Path(__file__).resolve().parents[1]
 ACCEPTED = ROOT / "tests" / "language" / "accepted"
 GOLDEN = ROOT / "tests" / "language" / "golden"
-HEADER = 'language 1\nscene "Example"\n'
+HEADER = 'scene "Example"\n'
 FILE = "program.scene"
 TABLE = tables.load_constructs()
 COUNT_CODES = ("E601", "E602", "E603", "E604", "E605", "E606", "E607", "E608", "E610")
 
-W4 = """language 1
-scene "Ball dropped from 20 m"
+W4 = """scene "Ball dropped from 20 m"
 tier 0
 step 1 ms
 planet earth
@@ -74,7 +73,7 @@ def test_a_second_header_is_refused_at_its_line_with_E601():
 def test_a_second_tier_line_is_refused_at_its_span_with_E602():
     text = HEADER + "tier 0\ntier 0\nbody Ball\n  x 1 m\nstop at 3 s\n"
     error = only(counts(text), "E602")
-    assert (error.primary.line, error.primary.first, error.primary.last) == (4, 1, 6)
+    assert (error.primary.line, error.primary.first, error.primary.last) == (3, 1, 6)
     assert error.message == "the program has a second tier line"
     assert error.help == "keep one"
 
@@ -83,7 +82,7 @@ def test_a_second_stop_is_refused_at_its_span_with_E603():
     text = HEADER + "body Ball\n  x 1 m\nstop at 3 s\nstop at 4 s\n"
     found = counts(text)
     error = only(found, "E603")
-    assert (error.primary.line, error.primary.first, error.primary.last) == (6, 1, 11)
+    assert (error.primary.line, error.primary.first, error.primary.last) == (5, 1, 11)
     assert error.message == "the program has a second stop"
     assert "E604" not in [e.code for e in found]
 
@@ -91,13 +90,13 @@ def test_a_second_stop_is_refused_at_its_span_with_E603():
 def test_a_program_with_no_stop_is_refused_at_its_last_line_with_E604():
     text = HEADER + "body Ball\n  x 1 m\n  a -9.8 m/s^2\n"
     error = only(counts(text), "E604")
-    assert (error.primary.line, error.primary.first, error.primary.last) == (5, 1, 14)
+    assert (error.primary.line, error.primary.first, error.primary.last) == (4, 1, 14)
     assert error.message == ("the program has no stop, so its run would go on to the run's limit of 2 000 000 steps "
                              "(A0.33).")
 
 
 def test_a_part_has_no_stop_and_is_not_refused_with_E604():
-    text = 'language 1\npart "Half"\nbody Ball\n  x 1 m\n'
+    text = 'part "Half"\nbody Ball\n  x 1 m\n'
     assert "E604" not in [e.code for e in counts(text)]
 
 
@@ -109,13 +108,13 @@ def test_a_required_slot_with_no_default_and_no_value_is_refused_with_E605(tmp_p
         '[[construct]]\nword = "push"\nforms = ["push <name>"]\n'
         'slots.name = { type = "text", required = true }\n'
         'slots.value = { type = "vector N", required = true }\n'
-        'phase = 3\nonce = false\ntier = "0"\nassumption = "A0.14"\nsince = 1\ncalls = []\n',
+        'phase = 3\nonce = false\ntier = "0"\nassumption = "A0.14"\ncalls = []\n',
         encoding="utf-8",
     )
     table = tables.load_constructs(directory=tmp_path)
-    error = only(counts("language 1\nscene \"E\"\npush Cart\nstop at 3 s\n", table=table), "E605")
+    error = only(counts("scene \"E\"\npush Cart\nstop at 3 s\n", table=table), "E605")
     assert error.message == "value of push has no value and no default"
-    assert (error.primary.line, error.primary.first) == (3, 1)
+    assert (error.primary.line, error.primary.first) == (2, 1)
 
 
 # ---- E606 to E608 and E610: settings, properties, forces and model errors -------------------------------------------
@@ -123,13 +122,13 @@ def test_a_required_slot_with_no_default_and_no_value_is_refused_with_E605(tmp_p
 
 def test_a_once_setting_stated_twice_is_refused_at_its_word_with_E606():
     error = only(counts(HEADER + "axes 2\naxes 2\nbody Ball\n  x 1 m\nstop at 3 s\n"), "E606")
-    assert (error.primary.line, error.primary.first, error.primary.last) == (4, 1, 4)
+    assert (error.primary.line, error.primary.first, error.primary.last) == (3, 1, 4)
     assert error.message == "the setting axes is stated twice"
 
 
 def test_a_property_stated_twice_is_refused_at_its_word_with_E607():
     error = only(counts(HEADER + "body Ball\n  x 1 m\n  x 2 m\nstop at 3 s\n"), "E607")
-    assert (error.primary.line, error.primary.first, error.primary.last) == (5, 3, 3)
+    assert (error.primary.line, error.primary.first, error.primary.last) == (4, 3, 3)
     assert error.message == "Ball has two x lines"
     assert error.help == "keep one"
 
@@ -137,7 +136,7 @@ def test_a_property_stated_twice_is_refused_at_its_word_with_E607():
 def test_a_model_error_label_stated_twice_is_refused_with_E610():
     text = HEADER + 'model error "L" 1 m by "m" from "s"\nmodel error "L" 2 m by "m" from "s"\nstop at 3 s\n'
     error = only(counts(text), "E610")
-    assert error.primary.line == 4
+    assert error.primary.line == 3
     assert error.message == 'the model error "L" is stated twice'
 
 
