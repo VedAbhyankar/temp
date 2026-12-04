@@ -416,6 +416,18 @@ def plot_figure(fields):
                        xlabel=meta.get("xlabel", "x"), ylabel=meta.get("ylabel", "y"))
 
 
+def vectors_figure(fields):
+    """Vectors added tip to tail ("vector: name | x | y", in order), their sum drawn from the first tail ("sum: name");
+    "unit" names the scale bar's unit, "components: yes" dashes the sum's components."""
+    from figlib import mechanics
+
+    meta = _meta(fields)
+    vectors = [dict(label=parts[0], value=(float(parts[1]), float(parts[2])), ink=page_ink(k))
+               for k, (n, parts) in enumerate((n, p) for n, p in fields if n == "vector")]
+    return page.figure(mechanics.vector_sum, inline(meta["caption"]), vectors, unit=meta.get("unit", "m"),
+                       resultant_label=meta.get("sum"), parallelogram=meta.get("components") == "yes")
+
+
 def explainer_figure(scene, key):
     """The figure-drawing function markdown() is handed for one preset's explainer."""
 
@@ -428,6 +440,8 @@ def explainer_figure(scene, key):
                 return ranges_figure(fields)
             if kind == "plot":
                 return plot_figure(fields)
+            if kind == "vectors":
+                return vectors_figure(fields)
             raise ValueError(f"no figure of kind {kind}")
         except Exception as error:  # a figure that cannot be drawn is named on the page
             return f"<p class='refused'>The figure ({kind}) could not be drawn: {html.escape(str(error))[:300]}</p>"

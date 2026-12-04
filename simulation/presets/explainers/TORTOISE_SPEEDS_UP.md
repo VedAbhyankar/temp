@@ -4,13 +4,27 @@ Achilles runs at 10 m/s from the origin. A tortoise starts 100 m ahead at 1 m/s 
 
 ### The calculator's answer
 
-The gap, tortoise less Achilles, is 100 − 9t + 0.05t² m. It is zero where t² − 180t + 2000 = 0: t = 90 ∓ √6100 s, at 11.8975 s and 168.1025 s. The gap is positive before the first root, negative between them and positive after the second.
+The gap, tortoise less Achilles, in metres and seconds, is
+
+$$
+d(t) = 100 + t + 0.05t² − 10t = 100 − 9t + 0.05t²
+d(t) = 0 ⇔ t² − 180t + 2000 = 0
+⇔ t = 90 ∓ √6100 = 11.8975 or 168.1025
+$$
+
+The gap is positive before the first root, negative between them and positive after the second.
 
 ### In the scene
 
 Achilles at the origin at 10 m/s; the Tortoise at 100 m at 1 m/s with 0.1 m/s². One meeting watch; the run stops at 200 s. The step is 1 ms.
 
 ### Look
+
+::: figure run
+mark: 11.8975 | t = 11.8975 s: first meeting
+mark: 90 | t = 90 s: Achilles's widest lead
+caption: The two positions against time, read from the run: Achilles's straight line and the tortoise's parabola cross twice, at 11.8975 s and 168.1025 s. Between the crossings Achilles leads, by most at 90 s, where the parabola's slope equals his 10 m/s.
+:::
 
 At t = 10 s, Achilles is at 100 m and the tortoise at 115 m, now at 2 m/s.
 
@@ -24,11 +38,23 @@ At t = 200 s, the run stops: Achilles at 2000 m, the tortoise at 2300 m and 21 m
 
 ### What it shows
 
-The tortoise's acceleration bends its x–t line into a parabola, which crosses Achilles's straight line twice. Both roots of the quadratic are meetings, and the gap is widest in Achilles's favour at t = 90 s, where the two speeds are equal.
+The tortoise's acceleration bends its $x$–$t$ line into a parabola, which crosses Achilles's straight line twice. Both roots of the quadratic are meetings, and the gap is widest in Achilles's favour where its rate is zero:
+
+$$
+d′(t) = −9 + 0.1t = 0
+⇔ t = 90 s
+$$
+
+where the two speeds are equal.
 
 ### Try
 
-Set the tortoise's acceleration to 0.2 m/s²: the meetings move to 12.98 s and 77.02 s, the roots of 0.1t² − 9t + 100 = 0.
+Set the tortoise's acceleration to 0.2 m/s²: the meetings move to the roots of
+
+$$
+0.1t² − 9t + 100 = 0
+⇔ t = 12.98 s or t = 77.02 s
+$$
 
 ### Where the model stops
 

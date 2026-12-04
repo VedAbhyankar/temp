@@ -4,21 +4,44 @@ Two runners start together. A runs at 10.00 m/s and B at 10.03 m/s, each speed k
 
 ### The calculator's answer
 
-t = L / v over each speed's range: A finishes between 9.995 and 10.005 s, B between 9.965 and 9.975 s. The ranges do not overlap, so B wins by 0.020 to 0.040 s. A watch can only report that verdict if its window, widened by the step, stays apart from the other's.
+$t = L/v$ over each speed's range:
+
+$$
+t_A = 100 m / (10.00 ± 0.005 m/s) ∈ [9.995 s, 10.005 s]
+t_B = 100 m / (10.03 ± 0.005 m/s) ∈ [9.965 s, 9.975 s]
+$$
+
+The ranges do not overlap, so B wins by 0.020 to 0.040 s. A watch can only report that verdict if its window, widened by the step, stays apart from the other's.
 
 ### In the scene
 
-A at 10.00 ± 0.005 m/s and B at 10.03 ± 0.005 m/s start at the origin, each with a watch at 100 m; the run stops when A finishes. The step is 0.01 s.
+A at $10.00 ± 0.005 m/s$ and B at $10.03 ± 0.005 m/s$ start at the origin, each with a watch at 100 m; the run stops when A finishes. The step is 0.01 s.
 
 ### Look
 
-At t = 9.97 s, B crosses 100 m, the watch placing it at 9.970 ± 0.011 s.
+At t = 9.97 s, B crosses 100 m, the watch placing it at $9.970 ± 0.011 s$.
 
-At t = 10.00 s, A crosses, at 10.000 ± 0.011 s. B's window ends at 9.980 s and A's begins at 9.990 s, 0.010 s later: B wins.
+At t = 10.00 s, A crosses, at $10.000 ± 0.011 s$. B's window ends at 9.980 s and A's begins at 9.990 s, 0.010 s later: B wins.
+
+::: figure ranges
+unit: s
+xlabel: finish, s
+range: B, step 0.01 s | 9.959 | 9.981
+range: A, step 0.01 s | 9.989 | 10.011
+range: B, step 0.05 s | 9.949 | 10.001
+range: A, step 0.05 s | 9.949 | 10.051
+caption: The two finishes on a line of time, as the watches place them: at a step of 0.01 s the windows stand 0.010 s apart and B wins; at 0.05 s they overlap and the run names no winner.
+:::
 
 ### What it shows
 
-Here the ranges decide the verdict. Each finish is a stretch of time, set by the speeds' least counts and the step, and a winner exists only while the two stretches stay apart. At a step of 0.001 s the windows are 9.9705 ± 0.0056 s and 10.0005 ± 0.0056 s, still apart; at 0.05 s they are 9.975 ± 0.026 s and 10.000 ± 0.051 s, which overlap, and the run cannot name a winner.
+Here the ranges decide the verdict. Each finish is a stretch of time, set by the speeds' least counts and the step, and a winner exists only while the two stretches stay apart:
+
+| step, s | B's window, s | A's window, s | verdict |
+|---|---|---|---|
+| 0.001 | 9.9705 ± 0.0056 | 10.0005 ± 0.0056 | B wins |
+| 0.01 | 9.970 ± 0.011 | 10.000 ± 0.011 | B wins |
+| 0.05 | 9.975 ± 0.026 | 10.000 ± 0.051 | none |
 
 ### Try
 
