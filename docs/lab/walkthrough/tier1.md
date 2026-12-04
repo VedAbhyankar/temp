@@ -1,19 +1,21 @@
 # Tier 1 in the sandbox: motion in a plane and in space
 
-Tier 0 ended with a ball thrown at 20 m/s and 45° up from level ground. It lands 40.8 m away, and Tier 0 could run its motion only as two bodies on two lines, one for along and one for up, neither of them the ball. Tier 1 gives each body a position, a velocity and an acceleration that are vectors, in a scene of two axes (x along, y up) or three (z across), and launches that ball as one body. This walkthrough takes the eighteen Tier 1 presets in an order where each builds on the last: the launch itself, the independence of the axes, the shape of the path, targets, accelerations along no axis, a change of acceleration mid-flight, relative motion, and last the third axis. It then builds a launch by hand and ends with what Tier 1 cannot do. At every moment that matters it sets the number worked by hand beside the number the sandbox prints. The physics is argued in `docs/notes/tier_notes/tier1.md`; each preset's explainer gives its own moments in more detail.
+Tier 0 ended with a ball thrown at 20 m/s and 45° up from level ground. It lands 40.7 m away, and Tier 0 could run its motion only as two bodies on two lines, one for along and one for up, neither of them the ball. Tier 1 gives each body a position, a velocity and an acceleration that are vectors, in a scene of two axes (x along, y up) or three (z across), and launches that ball as one body. This walkthrough takes the Tier 1 presets in an order where each builds on the last: the launch itself, the independence of the axes, the shape of the path, targets, accelerations along no axis, a change of acceleration mid-flight, relative motion, the third axis, Galileo's ship, motion along a curve, handedness, worlds with other laws and the norms of a plane. It then builds a launch by hand and ends with what Tier 1 cannot do. At every moment that matters it sets the number worked by hand beside the number the run prints. The physics is argued in `docs/notes/tier_notes/tier1.md`; each preset's explainer, in the Guide beside the view, gives its own moments.
 
 ## Terms
 
 The walkthroughs' fixed terms are defined in `docs/lab/walkthrough/tier0.md` and used here as there: *the sandbox*, a preset and *its explainer*, *the simulation*, a step and *dt*, *the calculator*, a range and *agrees*, *the declared error*, *a watch*, an event and *its window*, validated. Every Tier 1 body is still *a body without a mass*: its acceleration is given directly. Tier 1 adds these. *A vector* is one number per axis, each with its own range; each of those numbers is *a component*, written x and y for a position, v_x and v_y for a velocity, a_x and a_y for an acceleration. *A plane* is a scene of two axes and a solid scene one of three. *Relative motion* is one body's velocity and position less another's: the first body as the second sees it.
 
+Near the ground every preset here takes the Earth's pull at its surface, `surface_pull(earth)`, g_R = G M / R² = 9.820223 m/s², held constant over the flight. Each program states the model error of that choice beside its answers: the first omitted term, 2 g_R h / R for a climb of h and g_R d / R for the pull's turning over a distance d.
+
 ## Reading the numbers
 
-Text in `code` is copied from the sandbox, exactly as it prints it, read from a run of the preset at the moment named; numbers outside code are worked by hand. A vector is written component by component, each component with its range: `(7.07106781 ± 1e-13, 5.84851781 ± 0.0025) m`. The Readings give each component to 9 significant digits and its radius to 2; the Body panel's readout gives 12 digits; the Events table gives the moment noticed and the window to 7 digits and the calculator's moment to 9; the line beneath it gives each body's ranges over the window to 8 digits, axis by axis; the Relative motion tab gives 12 digits.
+Text in `code` is copied from the window, or from the run of the preset's program at the moment named (`python tools/run_preset.py KEY --at 0.5 1`), which prints the numbers the Readings show; numbers outside code are worked by hand. A vector is written component by component, each component with its range: `(7.07107, 5.84599 ± 0.0025) m`. The run gives each component to 6 significant digits, and its radius to 2 where the range reaches the last figure shown (half a unit of it or more); a smaller range is left out of the readout and kept in the record and the tooltips (note 166). A range that holds zero is written `|x| ≤ 0.026`; an event's window is written as its midpoint and half-width, `1.4405 ± 0.00051 s`, the interval 1.43999 to 1.44101 s. The Readings, Events, Relative motion, Body, Graphs and Compare panels open from Panels at the right of the top bar.
 
 ## The path
 
 1. A ball as one body in a plane: [Ball launched at 45 degrees](preset:LAUNCH_45)
-2. The axes are independent: [One upward speed, two speeds along](preset:SAME_UPWARD_SPEED), [Rolled off a table, and dropped](preset:ROLLED_OFF_A_TABLE)
+2. The axes are independent: [One upward speed, two speeds along](preset:SAME_UPWARD_SPEED), [Rolled off a table, and dropped](preset:ROLLED_OFF_A_TABLE), [Components of a launch](preset:PROJECTILE_IN_COMPONENTS)
 3. The shape of the path: [Galileo's semi-parabola](preset:SEMI_PARABOLA), [Angles that land together](preset:COMPLEMENTARY_ANGLES)
 4. A launch from a height: [Thrown from a cliff](preset:CLIFF_LAUNCH)
 5. A target at a given x, and a watch along x: [Thrown at a wall](preset:THROWN_AT_A_WALL), [The monkey and the hunter](preset:MONKEY_AND_HUNTER)
@@ -23,287 +25,274 @@ Text in `code` is copied from the sandbox, exactly as it prints it, read from a 
 9. A third axis, and the solid view: [A kick turned to the side](preset:KICK_TO_THE_SIDE), [Climbing in a crosswind](preset:CLIMB_IN_A_CROSSWIND)
 10. A launch built by hand, and the pointer
 11. Galileo's ship, put on rails: [Catch on a train and on the platform](preset:CATCH_ON_A_TRAIN), [Fired backwards from a train](preset:FIRED_BACKWARDS_FROM_A_TRAIN), [One ball, two trains](preset:ONE_BALL_TWO_TRAINS)
-12. The limit: one push, a cart and a car
+12. Motion along a curve: T, N and the osculating circle
+13. A stone let go from a mast
+14. Galileo's folio 116v
+15. Handedness
+16. Worlds with other laws
+17. Projectiles with air, a cannon, and the norms of a circle
+18. Two norms, a taxicab circle, and circles of Huygens
+19. The limit: one push, a cart and a car
 
 ## 1. A ball as one body in a plane: [Ball launched at 45 degrees](preset:LAUNCH_45)
 
 ### Load it
 
-Press Presets at the left of the top bar and choose Tier 1, Ball launched at 45 degrees, or start the sandbox on it with `python3 -m viz --preset LAUNCH_45`. The status bar says `Loaded Ball launched at 45 degrees.` and the title becomes `Physics engine sandbox: Tier 1, vector kinematics: Ball launched at 45 degrees`. This is the spec's first Tier 1 scenario.
+Press Presets at the left of the top bar and choose Tier 1, Ball launched at 45 degrees, or start the sandbox on it with `python3 -m viz --preset LAUNCH_45`. The top bar names the scene, `Ball launched at 45 degrees`, with the line `Tier 1, vector kinematics · 20 m/s at 45 degrees: 10.19 m up at 1.440 s, and down 40.76 m away at 2.882 s.` This is the spec's first Tier 1 scenario.
 
 ### What is on screen
 
-The track of Tier 0 gives way to the plane, titled `x (m) along, y (m) up: one scale on both axes`, so a circle stays a circle and an angle drawn is the angle meant. The ground, y = 0, is a solid line labelled `ground, y = 0: nothing stops a body here`. The ball sits at the origin with its velocity arrow, and with the ball selected a caption under the title reads `Ball: x = 0 m, y = 0 m;  v_x = 14.142 m/s, v_y = 14.142 m/s, speed 20 m/s`. A watch on y is drawn as a level dashed line, labelled with its question. The Readings table now gives every vector component by component:
+`2D` is chosen at the right of the top bar, and the track of Tier 0 gives way to the plane, x (m) along the bottom and y (m) up the left, drawn to one scale on both axes, so a circle stays a circle and an angle drawn is the angle meant; a bar at the bottom right marks 10 m. The ground, y = 0, is shaded and labelled `ground, y = 0: nothing stops a body here`, and a dashed line along it carries the watch's label, `Ball reaches y = 0 m`. The ball sits at the origin, labelled `Ball`, with its velocity arrow, whose scale the legend gives: `20 m/s: velocity`. The Guide beside the view shows the explainer and, below it, the program `worlds/tier1/LAUNCH_45.scene`.
 
-| Body | position (x, y) | velocity (v_x, v_y) | acceleration (a_x, a_y) | calculator (x, y) | agrees | speed \|v\| |
-|---|---|---|---|---|---|---|
-| Ball | `(0, 0) m` | `(14.1421356 ± 5.1e-15, 14.1421356 ± 5.3e-15) m/s` | `(0, -9.8 ± 8.9e-16) m/s^2` | `(0, 0) m` | `yes` | `20 ± 1.7e-14 m/s` |
-
-The table has a column for the calculator's velocity too, and the lengths of all three vectors, `length |x|`, `speed |v|` and `length |a|`. By hand, the preset gives the velocity as `polar(20 m/s, 45°)`, (20 cos 45°, 20 sin 45°) = (14.1421356, 14.1421356) m/s. The engine sums sin and cos from their series with proven ranges (A1.8), which is where the ± 5.1e-15 and ± 5.3e-15 come from. The length is √(2 × 14.1421356²) = √400 = 20 m/s. Select the ball and the Body panel's readout lists each component on a row of its own, `v_x` `14.1421356237 ± 5.1e-15 m/s` and `v_y` `14.1421356237 ± 5.3e-15 m/s`, then `speed |v|` `20 ± 1.7e-14 m/s`, the calculator's position and velocity, and the telemetry the body reports. The Watches panel lists `Ball reaches v_y = 0 m/s` and `Ball reaches y = 0 m   (the scene stops here)`: in a plane every question names its axis (A1.15).
+The program gives the velocity as `polar(20 m/s, 45 deg)` and the acceleration as `(0.0 m/s^2, -surface_pull(earth))`. By hand, (20 cos 45°, 20 sin 45°) = (14.1421356, 14.1421356) m/s, of length √(2 × 14.1421356²) = √400 = 20 m/s. The run gives `v = (14.1421, 14.1421) m/s`. The engine sums sin and cos from their series with proven ranges (A1.8); their radii, near 2 × 10⁻¹⁴ m/s, lie far below the sixth figure, so the readout leaves them out. The two watches ask `Ball.v.y reaches 0.0 m/s` and `Ball.y reaches 0.0 m`: in a plane every question names its axis (A1.15).
 
 ### One step
 
-Press Step. Forward Euler steps each axis on its own (A1.5), as Tier 0 steps one line. Along x there is no acceleration: x ← 0 + 14.1421356 × 0.001 = 0.0141421356 m, and the step is the exact motion. Up, y ← 0 + 14.1421356 × 0.001 = 0.0141421356 m and v_y ← 14.1421356 − 9.8 × 0.001 = 14.1323356 m/s, while the true height is 0.0141421356 − 4.9 × 0.001² = 0.0141372356 m. Euler declares the gap, ½ × 9.8 × 0.001² = 4.9 × 10⁻⁶ m, on y alone (A1.7). The sandbox: position `(0.0141421356 ± 7.2e-18, 0.0141421356 ± 4.9e-6) m`, velocity `(14.1421356 ± 5.1e-15, 14.1323356 ± 5.6e-15) m/s`, calculator `(0.0141421356 ± 7.2e-18, 0.0141372356 ± 7.8e-18) m`. The x range is rounding alone.
+Press Step. Forward Euler steps each axis on its own (A1.5), as Tier 0 steps one line. Along x there is no acceleration: x ← 0 + 14.1421356 × 0.001 = 0.0141421 m, and the step is the exact motion. Up, y ← 0 + 14.1421356 × 0.001 = 0.0141421 m and v_y ← 14.1421356 − 9.820223 × 0.001 = 14.1323154 m/s, while the true height is 0.0141421356 − ½ × 9.820223 × 0.001² = 0.0141372 m. Euler declares the gap, 4.9 × 10⁻⁶ m, on y alone (A1.7). The run: `x = (0.0141421, 0.0141421 ± 5e-6) m`, `v = (14.1421, 14.1323) m/s`, calculator `(0.0141421, 0.0141372) m`. Only y carries a range in the readout: x is exact to the figures shown.
 
-At t = 0.5 s, press Play, or step on to 0.5 s. By hand, x = 14.1421356 × 0.5 = 7.0710678 m and y = 7.0710678 − 4.9 × 0.25 = 5.8460678 m; Euler's height runs above it by ½ × 9.8 × 0.5 × 0.001 = 0.00245 m, to 5.8485178 m. The sandbox: `(7.07106781 ± 1e-13, 5.84851781 ± 0.0025) m` against the calculator's `(7.07106781 ± 3.4e-15, 5.84606781 ± 4.5e-15) m`. The velocity is `(14.1421356 ± 5.1e-15, 9.24213562 ± 1.3e-13) m/s` and its length `16.8942911 ± 1.6e-13 m/s`: √(200 + 9.2421356²) = √285.417 = 16.894 m/s. The caption follows: `Ball: x = 7.07107 m, y = 5.84852 m;  v_x = 14.142 m/s, v_y = 9.2421 m/s, speed 16.894 m/s`.
+At t = 0.5 s, by hand, x = 14.1421356 × 0.5 = 7.07107 m and y = 7.0710678 − 4.9101115 × 0.25 = 5.84354 m; Euler's height runs above it by ½ × 9.820223 × 0.5 × 0.001 = 0.00246 m, to 5.84599 m. The run: `(7.07107, 5.84599 ± 0.0025) m` against the calculator's `(7.07107, 5.84354) m`. The velocity is `(14.1421, 9.23202) m/s`, of length √(200 + 9.23202²) = 16.889 m/s.
 
-At t = 1.444 s, by hand, v_y = 14.1421356 − 9.8t is zero at t = 1.4430751 s, at height v_y²/(2g) = 200/19.6 = 10.2040816 m and 14.1421356 × 1.4430751 = 20.4081633 m along. At 1.444 s the Readings give v_y `-0.00906437627 ± 3.1e-13 m/s`, nominally past zero, so the top is noticed in the step ending here. The Events row:
+### The top
 
-| Event | # | noticed at | proven window | calculator | verdict |
-|---|---|---|---|---|---|
-| `Ball reaches v_y = 0 m/s` | `1` | `1.444 ± 2.4e-16 s` | `1.443 to 1.444 s` | `1.44307506 ± 7.9e-16 s` | `validated` |
+By hand, v_y = 14.1421356 − 9.820223 t is zero at t = 1.440103 s, at height v_y²/(2g) = 200/19.640446 = 10.18307 m and 14.1421356 × 1.440103 = 20.36614 m along. At 1.441 s the run gives v_y `-0.00880623 ± 8.6e-8 m/s`, nominally past zero, so the top is noticed in the step ending there, and Panels > Events lists `Ball reaches v_y = 0 m/s` with the window `1.4405 ± 0.00051 s`, validated: 1.43999 to 1.44101 s, which holds 1.440103 s. The ball is then at `(20.3788, 10.1901 ± 0.0071) m`, against the calculator's `(20.3788, 10.1831) m`. At the top it still moves along at 14.1421 m/s, the smallest speed of its flight.
 
-Select the row, and the line beneath the table gives the ball's ranges over the window, axis by axis: `Ball: position over the window x 20.407102 to 20.421244 m, y 10.204076 to 10.21823 m; calculator x = 20.4081633 ± 1.9e-14 m, y = 10.2040816 ± 3.2e-14 m; velocity over the window v_x 14.142136 to 14.142136 m/s, v_y -0.0090643763 to 0.00073562373 m/s`. The box holds the calculator's top. At the top the ball still moves along at 14.142 m/s, the smallest speed of its flight.
-
-At t = 2 s, by hand, x = 28.2842712 m and y = 28.2842712 − 19.6 = 8.6842712 m; Euler is 0.0098 m high. The sandbox: `(28.2842712 ± 1.6e-12, 8.69407125 ± 0.0098) m` against `(28.2842712 ± 1.4e-14, 8.68427125 ± 2.1e-14) m`, falling at v_y `-5.45786438 ± 4e-13 m/s`.
+At t = 2 s, by hand, x = 28.28427 m and y = 28.2842712 − 19.640446 = 8.64383 m; Euler is 0.0098 m high. The run: `(28.2843, 8.65364 ± 0.0099) m` against `(28.2843, 8.64382) m`, falling at v_y `-5.49831 m/s`.
 
 ### Run to the stop
 
-Press Run to stop: `Stopped when Ball reaches y = 0 m; the clock reads 2.888 ± 4.7e-16 s.` By hand, the ball is back at y = 0 at twice the time of the top, 2.8861501 s, at R = v² sin 2θ / g = 400/9.8 = 40.8163265 m, moving at (14.1421, −14.1421) m/s. The row reads `Ball reaches y = 0 m`, noticed `2.888 ± 4.7e-16 s`, window `2.886 to 2.889 s`, calculator `2.88615013 ± 2.3e-15 s`, `validated`; over the window the ball is at x `40.814203 to 40.85663 m`, which holds 40.816 m, and v_y `-14.170064 to -14.140664 m/s`, which holds −14.1421 m/s. The Readings show where the step past the ground left it, `(40.8424877 ± 3.3e-12, -0.0120267187 ± 0.014) m`: 14.1421356 × 2.888 = 40.8424877 m along.
+Choose Run > Run to stop. The status bar says `Stopped when Ball reaches y = 0 m; the clock reads 2.882 s.`, and the Guide marks its last moment: `At t = 2.882 s, it lands 40.76 m along, falling at 14.16 m/s, and the run stops.` By hand, the ball is back at y = 0 at twice the time of the top, 2.880207 s, at R = v² sin 2θ / g = 400/9.820223 = 40.7323 m, moving at (14.1421, −14.1421) m/s. The event `Ball reaches y = 0 m` has the window `2.8815 ± 0.0016 s`, validated: 2.8799 to 2.8831 s, which holds 2.880207 s. The ball stands where the step past the ground left it, `(40.7576, |x| ≤ 0.026) m`, 14.1421356 × 2.882 = 40.7576 m along, falling at `-14.1597 m/s`. Euler's lag of 0.0141 m in height is why the landing is noticed a step and a half after the true one.
 
-### The strobe
-
-The preset marks the ball every 0.25 s, each mark at the place the record holds for that moment: (3.53553, 3.23051), (7.07107, 5.84852), (10.6066, 7.85403), … (21.2132, 10.1956), … (38.8909, 1.8481) m, to six digits: equal steps of 3.5355 m along, as a constant v_x gives, and heights that rise and fall by a parabola.
+The strobe marks the ball every 0.25 s at the place the record holds for that moment: equal steps of 3.5355 m along, as a constant v_x gives, and heights that rise and fall by a parabola.
 
 ### Compare
 
-The Compare panel's field holds `0.01, 0.001`. Press Run comparison:
-
-| step | stopped at | event | noticed at | proven window | calculator | verdict |
-|---|---|---|---|---|---|---|
-| `0.01 ± 8.7e-19 s` | `2.9 ± 4e-16 s` | `Ball reaches v_y = 0 m/s` | `1.45 ± 2e-16 s` | `1.44 to 1.45 s` | `1.44307506 ± 7.9e-16 s` | `validated` |
-| `0.01 ± 8.7e-19 s` | `2.9 ± 4e-16 s` | `Ball reaches y = 0 m` | `2.9 ± 4e-16 s` | `2.88 to 2.91 s` | `2.88615013 ± 2.3e-15 s` | `validated` |
-| `0.001 ± 1.1e-19 s` | `2.888 ± 4.7e-16 s` | `Ball reaches v_y = 0 m/s` | `1.444 ± 2.4e-16 s` | `1.443 to 1.444 s` | `1.44307506 ± 7.9e-16 s` | `validated` |
-| `0.001 ± 1.1e-19 s` | `2.888 ± 4.7e-16 s` | `Ball reaches y = 0 m` | `2.888 ± 4.7e-16 s` | `2.886 to 2.889 s` | `2.88615013 ± 2.3e-15 s` | `validated` |
-
-The error table gives the height error at each run's end: `0.1421 m`, `± 0.1421 m`, `10.04×` at 10 ms, and `0.0141512 m`, `± 0.0141512 m`, `1×` at 1 ms. By hand, ½·g·t·dt is ½ × 9.8 × 2.9 × 0.01 = 0.1421 m and ½ × 9.8 × 2.888 × 0.001 = 0.0141512 m: Tier 0's first-order error, now on the one axis that accelerates.
+The program's line `steps 0.01 s, 0.001 s` fills the Compare panel's field with `0.01, 0.001`; Run comparison runs the scene at each step. At 10 ms the top is noticed at 1.445 s in a window of 1.44 to 1.45 s, and the landing at 2.9 s in 2.88 to 2.91 s, both proven; at 1 ms, the windows above. Euler's height error at each run's end is ½·g·t·dt: ½ × 9.820223 × 2.9 × 0.01 = 0.1424 m at 10 ms and ½ × 9.820223 × 2.882 × 0.001 = 0.01415 m at 1 ms, ten times smaller for a step ten times smaller. It is Tier 0's first-order error, now on the one axis that accelerates.
 
 ### What it shows
 
-One body, two motions: along, steady at 14.142 m/s; up, Tier 0's thrown ball. Neither reads the other, and together they draw a parabola, y = x − 0.0245x².
+One body, two motions: along, steady at 14.1421 m/s; up, Tier 0's thrown ball. Neither reads the other, and together they draw a parabola, y = x − 0.02455x².
 
 ## 2. The axes are independent: [One upward speed, two speeds along](preset:SAME_UPWARD_SPEED), [Rolled off a table, and dropped](preset:ROLLED_OFF_A_TABLE), [Components of a launch](preset:PROJECTILE_IN_COMPONENTS)
 
 ### [One upward speed, two speeds along](preset:SAME_UPWARD_SPEED)
 
-Load it (`--preset SAME_UPWARD_SPEED`). A slow ball and a fast ball leave the origin at (5, 14.7) and (25, 14.7) m/s, the spec's second Tier 1 scenario. Up, both are Tier 0's ball thrown at 14.7 m/s: by hand at the top at 1.5 s, 14.7²/19.6 = 11.025 m up, and back at 3 s.
+Load it (`--preset SAME_UPWARD_SPEED`). A slow ball and a fast ball leave the origin at (5, 14.7) and (25, 14.7) m/s, the spec's second Tier 1 scenario. Up, both are Tier 0's ball thrown at 14.7 m/s: by hand at the top at 14.7/9.820223 = 1.496911 s, 14.7²/19.640446 = 11.00230 m up, and back at 2.993822 s, the slow ball 14.9691 m out and the fast one 74.8456 m.
 
-At t = 1.5 s, both rows read y `11.03235 ± 0.0074` m (Euler high by ½ × 9.8 × 1.5 × 0.001 = 0.00735 m), and both v_y read `-2.41858616e-13 ± 3.2e-13 m/s`, zero within rounding. Along, the slow ball is at `7.5 ± 1.4e-13` m and the fast one at `37.5 ± 1.4e-12` m: 5 × 1.5 and 25 × 1.5.
+At t = 1.497 s, both rows read y `11.0096 ± 0.0074 m`, against the calculator's `11.0023 m` (Euler high by ½ × 9.820223 × 1.497 × 0.001 = 0.00735 m), and both v_y read `-0.000874357 ± 8.9e-8 m/s`, a step past the top. Along, the slow ball is at `7.485 m` and the fast one at `37.425 m`: 5 × 1.497 and 25 × 1.497.
 
-At t = 3.001 s, both landings are noticed in one step: `Slow ball reaches y = 0 m` and `Fast ball reaches y = 0 m`, each `3.001 ± 5e-16 s`, window `2.999 to 3.003 s`, calculator `3 ± 8.9e-16 s`, `validated`. Over the window the slow ball is at x `14.995 to 15.015 m` and the fast one at `74.975 to 75.075 m`, holding 15 m and 75 m. The status bar: `Stopped when Fast ball reaches y = 0 m; the clock reads 3.001 ± 5e-16 s.` The strobe, every 0.5 s, marks the fast ball at (12.5, 6.12745), (25, 9.8049), (37.5, 11.0323), (50, 9.8098), (62.5, 6.13725) and (75, 0.0147) m, its recorded places to six digits. The two balls' heights are one and the same binary64 number at every step, ranges and all: the y axis never reads the x axis (A1.5).
+The status bar: `Stopped when Fast ball reaches y = 0 m; the clock reads 2.995 s.` Both landings are noticed in one step, each with the window `2.9945 ± 0.0016 s`, validated: 2.9929 to 2.9961 s, which holds 2.993822 s. At the stop the slow ball is at `(14.975, |x| ≤ 0.018) m` and the fast one at `(74.875, |x| ≤ 0.018) m`, both falling at `-14.7116 m/s`. The two balls' heights are one and the same binary64 number at every step, ranges and all: the y axis never reads the x axis (A1.5).
 
 ### [Rolled off a table, and dropped](preset:ROLLED_OFF_A_TABLE)
 
-Load it. A ball rolls off a table 1.225 m high at 3 m/s as another is let go from its edge. Both are stepped every 0.1 ms, the clock line reading `step = 0.0001 ± 6.8e-21 s`: the whole fall lasts half a second, and a step this fine keeps Euler's lag to a fiftieth of a percent of the drop. By hand both fall as y = 1.225 − 4.9t² and reach the floor at 0.5 s, the rolled one 1.5 m out.
+Load it. A ball rolls off a table 1.225 m high at 3 m/s as another is let go from its edge. Both are stepped every 0.1 ms: the whole fall lasts half a second, and a step this fine keeps Euler's lag to a fiftieth of a percent of the drop. By hand both fall as y = 1.225 − 4.9101115 t² and reach the floor at √(2 × 1.225 / 9.820223) = 0.499485 s, the rolled one 3 × 0.499485 = 1.49845 m out.
 
-At t = 0.25 s, both read y `0.9188725 ± 0.00012` m: by hand 1.225 − 4.9 × 0.0625 = 0.91875 m, and Euler's ½ × 9.8 × 0.25 × 0.0001 = 0.0001225 m above it. The rolled ball is at x `0.75 ± 5e-14` m.
+At t = 0.25 s, both read y `0.918241 ± 0.00013 m`: by hand 1.225 − 4.9101115 × 0.0625 = 0.918118 m, the calculator's `0.918118 m`, and Euler's ½ × 9.820223 × 0.25 × 0.0001 = 0.000123 m above it. The rolled ball is at x `0.75 m`.
 
-At t = 0.5001 s, both landings: noticed `0.5001 ± 6.9e-17 s`, window `0.4999 to 0.5002 s`, calculator `0.5 ± 2.2e-16 s`, `validated`. Over the window the rolled ball is at x `1.4997 to 1.5006 m` and the dropped one at `0 to 0 m`. The strobe, every 0.1 s, marks both balls at the same recorded heights, 1.17605, 1.0291, 0.784147, 0.441196 and 0.000245 m, the rolled one at 0.3, 0.6, 0.9, 1.2 and 1.5 m along. Moving along does not keep a ball up.
+The scene stops at `0.4996 s`. Both landings have the window `0.4995 ± 0.00011 s`, validated, which holds 0.499485 s. The rolled ball is at `(1.4988, -0.000319351 ± 0.00025) m` and the dropped one at `(0, -0.000319351 ± 0.00025) m`, both falling at `-4.90618 m/s`. The strobe, every 0.1 s, marks both balls at the same heights, the rolled one 0.3 m farther along at each mark. Moving along does not keep a ball up.
 
 ### [Components of a launch](preset:PROJECTILE_IN_COMPONENTS)
 
-Load it (`python3 -m viz --preset PROJECTILE_IN_COMPONENTS`). A ball leaves the ground at v = (15, 20) m/s under a = (0, -9.820223) m/s^2, stepped every 0.001 s. The scene opens with the velocity and the acceleration as arrows, and with x-t and y-t beside the path. The vector bar's Components button draws each arrow resolved along x and y from its tail, with dotted lines to the tip, and the selected ball's components are named.
+Load it (`python3 -m viz --preset PROJECTILE_IN_COMPONENTS`). A ball leaves the ground at v = (15, 20) m/s under a = (0, −9.820223) m/s², stepped every 0.001 s. The program's line `show displacement, velocity, acceleration, components, time_graphs` opens the scene with the velocity and the acceleration as arrows (legend `50 m/s: velocity`, `10 m/s²: acceleration`), the displacement from the start as a third, each arrow resolved along x and y from its tail and labelled with its components (Show > Components along the axes), and the graphs x (m) and y (m) against time beside the path, under the title `components of the place against time` (Show > x-t and y-t beside the path).
 
-At t = 1 s the ball reads `(15 ± 9e-13, 15.0948 ± 0.005) m` and `v = (15, 10.1798 ± 6e-8) m/s`, against the calculator's `(15 ± 7.2e-15, 15.0899 ± 3e-8) m`. The rise is Tier 0's thrown ball: y = 20t - 4.9101115t^2, and by hand at 1 s, 20 - 4.9101115 = 15.0898885 m, with v_y = 20 - 9.820223 = 10.179777 m/s. The velocity arrow's components are 15 m/s along and 10.18 m/s up, and its length is √(15² + 10.1798²) = 18.13 m/s. The acceleration arrow points straight down at every moment, and its length stays 9.820223 m/s^2.
+At t = 1 s the ball reads `(15, 15.0948 ± 0.005) m` and `v = (15, 10.1798) m/s`, against the calculator's `(15, 15.0899) m`. The rise is Tier 0's thrown ball: y = 20t − 4.9101115t², and by hand at 1 s, 20 − 4.9101115 = 15.0898885 m, with v_y = 20 − 9.820223 = 10.179777 m/s. The velocity arrow's components are 15 m/s along and 10.18 m/s up, and its length is √(15² + 10.1798²) = 18.13 m/s. The acceleration arrow points straight down at every moment, and its length stays 9.820223 m/s².
 
-At t = 2 s the ball reads `(30 ± 4.4e-12, 20.3694 ± 0.0099) m` and `v = (15, 0.359553 ± 1.2e-7) m/s`, against the calculator's `(30 ± 1.5e-14, 20.3596 ± 1.2e-7) m`. By hand the top falls at 20/9.820223 = 2.036613 s, and the watch `Ball reaches v_y = 0 m/s` is validated at `2.0365 ± 0.00051 s`, a window that holds it. The top is 20²/(2 × 9.820223) = 20.366 m high. There the velocity arrow lies along x, with length 15 m/s, the least speed of the flight.
+At t = 2 s the ball reads `(30, 20.3694 ± 0.0099) m` and `v = (15, 0.359553) m/s`, against the calculator's `(30, 20.3596) m`. By hand the top falls at 20/9.820223 = 2.036613 s, and the watch `Ball reaches v_y = 0 m/s` is validated with the window `2.0365 ± 0.00051 s`, which holds it. The top is 20²/(2 × 9.820223) = 20.366 m high. There the velocity arrow lies along x, with length 15 m/s, the least speed of the flight.
 
-At t = 3 s the ball reads `(45 ± 1.1e-11, 15.8237 ± 0.015) m` and `v = (15, -9.46067 ± 1.8e-7) m/s`, against the calculator's `(45 ± 1.5e-14, 15.809 ± 2.7e-7) m`. The Δr button, with the start box set to 1 s, draws the arrow from the ball's place at 1 s to its place at 3 s. The run prints no number for that arrow, so the stage gives none.
+At t = 3 s the ball reads `(45, 15.8237 ± 0.015) m` and `v = (15, -9.46067) m/s`, against the calculator's `(45, 15.809) m`. The Guide's moment there sets the start of Δr at 1 s: the arrow runs from the ball's place then to its place now, (30, 0.73) m, beside r, which runs from the origin to (45, 15.8) m.
 
-At the stop, `Stopped when Ball reaches y = 0 m: t = 4.075 ± 1.8e-15 s`. The ball reads `x = (61.125 ± 1.9e-11, |y| ≤ 0.036) m` and `v = (15, -20.0174 ± 2.5e-7) m/s`, and the event `Ball reaches y = 0 m` is validated with the window `4.0745 ± 0.0016 s`, which holds the calculator's root. The x-t graph is a straight line of slope 15 m/s, and the y-t graph a parabola peaking near 2.04 s. Read together at one moment, they give one point of the path: x-t gives the place along, and y-t the place up.
+The status bar: `Stopped when Ball reaches y = 0 m; the clock reads 4.075 s.` The ball reads `(61.125, |x| ≤ 0.036) m` and `v = (15, -20.0174) m/s`, the displacement's label `Δr_x = 61.125 m`, and the event `Ball reaches y = 0 m` is validated with the window `4.0745 ± 0.0016 s`, which holds the calculator's 2 × 2.036613 = 4.073226 s. The x-t graph is a straight line of slope 15 m/s, and the y-t graph a parabola peaking near 2.04 s. Read together at one moment, they give one point of the path: x-t gives the place along, and y-t the place up.
 
 ## 3. The shape of the path: [Galileo's semi-parabola](preset:SEMI_PARABOLA), [Angles that land together](preset:COMPLEMENTARY_ANGLES)
 
 ### [Galileo's semi-parabola](preset:SEMI_PARABOLA)
 
-Load it. A ball leaves a 44.1 m tower moving level at 10 m/s, marked once a second by the strobe. By hand, it covers 10 m along each second while it falls 4.9, 19.6 and 44.1 m by 1, 2 and 3 s, so y = 44.1 − 0.049x².
+Load it. A ball leaves a 44.1 m tower moving level at 10 m/s, marked once a second by the strobe. By hand, it covers 10 m along each second while it falls 4.91011, 19.6404 and 44.1 m by 1, 2 and 2.99691 s, so y = 44.1 − 0.0491011x².
 
-At t = 1 s, `(10 ± 1.7e-13, 39.2049 ± 0.0049) m` against `(10 ± 1.3e-15, 39.2 ± 7e-15) m`.
+At t = 1 s, `(10, 39.1948 ± 0.005) m` against the calculator's `(10, 39.1899) m`.
 
-At t = 2 s, `(20 ± 9.3e-13, 24.5098 ± 0.0098) m` against `(20 ± 2.6e-15, 24.5 ± 1e-14) m`: twice as far along, four times as far down.
+At t = 2 s, `(20, 24.4694 ± 0.0099) m` against `(20, 24.4596) m`: twice as far along, four times as far down.
 
-At t = 3.001 s, `Ball reaches y = 0 m`, noticed `3.001 ± 5e-16 s`, window `2.999 to 3.002 s`, calculator `3 ± 1.1e-15 s`, `validated`; x over the window `29.99 to 30.02 m`, holding 30 m. The strobe marks it at (10, 39.2049), (20, 24.5098) and (30, 0.0147) m, its recorded places: equal steps along and drops of 4.8951, 14.6951 and 24.4951 m, Tier 0's odd numbers 1 : 3 : 5 laid on their side.
+The scene stops at `2.998 s`. By hand the ball lands at √(2 × 44.1 / 9.820223) = 2.996909 s, 29.9691 m out; the event `Ball reaches y = 0 m` has the window `2.997 ± 0.0011 s`, validated, which holds it. The ball stands at `(29.98, -0.0173829 ± 0.015) m`, a step past the ground. The strobe marks it at 10 and 20 m along, and the drops second by second are 4.91011, 14.7303 and 24.5506 m by hand: Tier 0's odd numbers 1 : 3 : 5 laid on their side.
 
 ### [Angles that land together](preset:COMPLEMENTARY_ANGLES)
 
-Load it. Five balls leave the origin together at 20 m/s, at 15°, 30°, 45°, 60° and 75°, stepped every 0.5 ms (`step = 0.0005 ± 5.4e-20 s`). By hand, a ball at θ stays up for T = 2v sin θ / g and lands R = v² sin 2θ / g away:
+Load it. Five balls leave the origin together at 20 m/s, at 15°, 30°, 45°, 60° and 75°, stepped every 0.5 ms. By hand, a ball at θ stays up for T = 2v sin θ / g and lands R = v² sin 2θ / g away. The program's `rest` lines hold each of the first four at its landing until the last lands:
 
-| angle | T, by hand | R, by hand | the sandbox's landing | x over the window |
+| angle | T, by hand | R, by hand | the event's window | where it rests |
 |---|---|---|---|---|
-| 15° | 1.0564 s | 20.408 m | `1.057 ± 2e-16 s`, window `1.056 to 1.0575 s` | `20.400353 to 20.429331 m` |
-| 30° | 2.0408 s | 35.348 m | `2.0415 ± 2.7e-16 s`, window `2.0405 to 2.042 s` | `35.342497 to 35.368477 m` |
-| 45° | 2.8862 s | 40.816 m | `2.887 ± 3.6e-16 s`, window `2.886 to 2.8875 s` | `40.814203 to 40.835417 m` |
-| 60° | 3.5348 s | 35.348 m | `3.5355 ± 5.9e-16 s`, window `3.5345 to 3.536 s` | `35.345 to 35.36 m` |
-| 75° | 3.9426 s | 20.408 m | `3.9435 ± 5.7e-16 s`, window `3.9425 to 3.944 s` | `20.407882 to 20.415646 m` |
+| 15° | 1.054229 s | 20.3661 m | `1.05475 ± 0.00076 s` | `(20.3762 ± 0.015, \|x\| ≤ 0.0066) m` |
+| 30° | 2.036614 s | 35.2752 m | `2.03725 ± 0.00076 s` | `(35.2862 ± 0.013, \|x\| ≤ 0.014) m` |
+| 45° | 2.880207 s | 40.7323 m | `2.88075 ± 0.00076 s` | `(40.74 ± 0.011, \|x\| ≤ 0.019) m` |
+| 60° | 3.527518 s | 35.2752 m | `3.52825 ± 0.00076 s` | `(35.2825 ± 0.0076, \|x\| ≤ 0.026) m` |
+| 75° | 3.934435 s | 20.3661 m | `3.93475 ± 0.00076 s` | `(20.3691, \|x\| ≤ 0.011) m` |
 
-Every one is `validated`. Since sin 2θ = sin(180° − 2θ), 15° and 75° land at one place, and so do 30° and 60°.
+Every event is validated, every window holds its T, and every resting place holds its R. Since sin 2θ = sin(180° − 2θ), 15° and 75° land at one place, and so do 30° and 60°.
 
-At t = 0.5 s, the 15° ball is near the top of its low arc, at `(9.65925826 ± 2.7e-13, 1.36441545 ± 0.0012) m`: by hand 19.3185 × 0.5 = 9.6593 m along and 5.1764 × 0.5 − 1.225 = 1.3632 m up, Euler 0.0012 m above that. The 75° ball is at `(2.58819045 ± 5.5e-14, 8.43548326 ± 0.0012) m`, high and barely along.
+At t = 0.5 s, the 15° ball is near the top of its low arc, at `(9.65926, 1.36189 ± 0.0013) m`: by hand 19.3185 × 0.5 = 9.65926 m along and 5.17638 × 0.5 − 4.9101115 × 0.25 = 1.36066 m up, the calculator's `1.36066 m`, Euler 0.0012 m above it. The 75° ball is at `(2.58819, 8.43296 ± 0.0013) m`, high and barely along.
 
-The scene stops at the last landing: `Stopped when 75 degrees reaches y = 0 m; the clock reads 3.9435 ± 5.7e-16 s.` Nothing stopped the others at the ground. The 15° ball reads `(76.1825699 ± 1.6e-11, -55.7781224 ± 0.0097) m`, 55.78 m below its launch.
+The scene stops at the last landing: `Stopped when 75 degrees reaches y = 0 m; the clock reads 3.935 s.`, with the 75° ball a step past the ground at `(20.3691, |x| ≤ 0.011) m`.
 
 ## 4. A launch from a height: [Thrown from a cliff](preset:CLIFF_LAUNCH)
 
 Load it. A ball leaves the top of a 30 m cliff at 15 m/s, 30° above level: (12.9903811, 7.5) m/s.
 
-At t = 0.766 s, by hand it stops rising at 7.5/9.8 = 0.7653061 s, at 30 + 7.5²/19.6 = 32.8699 m, 12.9903811 × 0.7653061 = 9.9416 m out. The Events row: `Ball reaches v_y = 0 m/s`, noticed `0.766 ± 8.5e-17 s`, window `0.765 to 0.766 s`, calculator `0.765306122 ± 4.6e-16 s`, `validated`; over the window x `9.9376415 to 9.9506319 m` and y `32.869894 to 32.877404 m`.
+By hand it stops rising at 7.5/9.820223 = 0.763730 s, at 30 + 7.5²/19.640446 = 32.8640 m, 12.9903811 × 0.763730 = 9.92115 m out. The event `Ball reaches v_y = 0 m/s` has the window `0.7635 ± 0.00051 s`, validated, which holds it. At 0.764 s the ball is at `(9.92465, 32.8677 ± 0.0038) m`, against the calculator's `(9.92465, 32.864) m`, moving up at `-0.00265064 ± 4.6e-8 m/s`, just past the top.
 
-At t = 2 s, `(25.9807621 ± 5.3e-13, 25.4098 ± 0.0098) m`: by hand 30 + 15 − 19.6 = 25.4 m, below the clifftop now, falling at v_y = 7.5 − 19.6 = −12.1 m/s, which the Readings give as `-12.1 ± 4e-13 m/s`.
+At t = 2 s, `(25.9808, 25.3694 ± 0.0099) m`: by hand 30 + 15 − 19.640446 = 25.35955 m, below the clifftop now, falling at v_y = 7.5 − 19.640446 = −12.14045 m/s, which the run gives as `-12.1404 m/s`.
 
-At t = 3.356 s, by hand the ball reaches y = 0 when 30 + 7.5t − 4.9t² = 0, at t = (7.5 + √(7.5² + 4 × 4.9 × 30))/9.8 = (7.5 + 25.3821)/9.8 = 3.3553143 s, 43.5868 m out. The row: noticed `3.356 ± 5.6e-16 s`, window `3.355 to 3.357 s`, calculator `3.35531432 ± 1.8e-15 s`, `validated`, x over the window `43.582728 to 43.608709 m`, v_y `-25.3986 to -25.379 m/s`. The quadratic's other root, −1.8247 s, is a moment of the same parabola run backward, as at Tier 0's ledge.
+By hand the ball reaches y = 0 when 30 + 7.5t − 4.9101115t² = 0, at t = (7.5 + √(7.5² + 4 × 4.9101115 × 30))/9.820223 = 3.350837 s, 43.5287 m out. The scene stops at `3.352 s`; the event `Ball reaches y = 0 m` has the window `3.3515 ± 0.0016 s`, validated, which holds it. The ball is at `(43.5438, |x| ≤ 0.03) m`, falling at `-25.4174 m/s`. The quadratic's other root, −1.823377 s, is a moment of the same parabola run backward, as at Tier 0's ledge.
 
 ## 5. A target at a given x, and a watch along x: [Thrown at a wall](preset:THROWN_AT_A_WALL), [The monkey and the hunter](preset:MONKEY_AND_HUNTER)
 
-A watch on x asks when along; the reading on y then says where up. In the Watches panel, Axis offers `x` and `y`, y first, since heights are watched most.
+A watch on x asks when along; the reading on y then says where up. The watch form, Watches in the Events panel, names the axis of each question.
 
 ### [Thrown at a wall](preset:THROWN_AT_A_WALL)
 
-Load it. The ball leaves the ground at (5, 14.7) m/s toward a wall 10 m away. The wall is a watch, `Ball reaches x = 10 m   (the scene stops here)`, drawn as an upright dashed line; a second watch asks for the top. By hand it reaches the wall when 5t = 10, at 2 s, at y = 14.7 × 2 − 4.9 × 4 = 9.8 m, moving at v_y = −4.9 m/s.
+Load it. The ball leaves the ground at (5, 14.7) m/s toward a wall 10 m away. The wall is a watch, `Ball.x reaches 10.0 m`, drawn as an upright dashed line, and the scene stops at it; a second watch asks for the top. By hand it reaches the wall when 5t = 10, at 2 s, at y = 14.7 × 2 − 4.9101115 × 4 = 9.75955 m, moving at v_y = 14.7 − 19.640446 = −4.94045 m/s.
 
-At t = 1 s, `(5 ± 8.7e-14, 9.8049 ± 0.0049) m`.
+At t = 1 s, `(5, 9.7948 ± 0.005) m`.
 
-At t = 1.5 s, the top: noticed `1.5 ± 1.9e-16 s`, window `1.499 to 1.501 s`, calculator `1.5 ± 3.4e-16 s`, `validated`, with x `7.495 to 7.505 m` and y `11.024994 to 11.039706 m` over the window: the top comes 2.5 m short of the wall.
+The top comes at 1.496911 s by hand, 11.0023 m up and 7.48456 m along; the event `Ball reaches v_y = 0 m/s` has the window `1.4965 ± 0.00051 s`, validated, and at 1.497 s the ball is at `(7.485, 11.0096 ± 0.0074) m`: the top comes 2.5 m short of the wall.
 
-At t = 2 s, the wall: `Ball reaches x = 10 m`, noticed `2 ± 2.6e-16 s`, window `1.999 to 2.001 s`, calculator `2 s`, `validated`; over the window y `9.7950939 to 9.8244865 m` and v_y `-4.9098 to -4.8902 m/s`, surely falling. The wall stops nothing: step on and x passes 10 m.
+The scene stops at the wall, `2 s`, the event `Ball reaches x = 10 m` with the window `2 ± 0.0011 s`, validated. The ball is at `(10, 9.76937 ± 0.0099) m`, against the calculator's `(10, 9.75955) m`, moving at v_y `-4.94045 m/s`, surely falling.
 
 ### [The monkey and the hunter](preset:MONKEY_AND_HUNTER)
 
-Load it. A dart leaves the origin at (20, 10) m/s, aimed at a monkey hanging at (20, 10) m, which lets go at the shot. Both fall at 9.8 m/s². Both are stepped every 0.1 ms. The one watch asks when they line up along x; no watch looks at the heights.
+Load it. A dart leaves the origin at (20, 10) m/s, aimed at a monkey hanging at (20, 10) m, which lets go at the shot. Both fall at 9.820223 m/s². Both are stepped every 0.1 ms. The one watch asks when they line up along x, `Dart meets Monkey on x`; no watch looks at the heights. The program's `show gap, relative_velocity, velocity` draws the arrow from the dart to the monkey, `B − A`, and the relative velocity, `v_B − v_A`, beside each body's velocity.
 
 ### The Relative motion tab
 
-In a plane the Readings dock has two tabs, Bodies and Relative motion. Choose Relative motion, then The motion of `Dart` seen from `Monkey`. The note reads `The first body's velocity minus the second's, and its position minus the second's.` At t = 0: `relative v_x` `20 m/s`, `relative v_y` `10 m/s`, `speed` `22.360679775 ± 1.8e-15 m/s`, `relative x` `-20 m`, `relative y` `-10 m`, `distance` `22.360679775 ± 1.8e-15 m`. By hand, (20, 10) − (0, 0) = (20, 10) m/s, √500 = 22.3607 m/s; the dart is (−20, −10) m from the monkey.
+In a plane the Readings panel has the tab Relative motion beside Bodies, with the line The motion of `Dart` seen from `Monkey`: the dart's velocity less the monkey's, and its position less the monkey's. At t = 0, by hand, (20, 10) − (0, 0) = (20, 10) m/s, of length √500 = 22.3607 m/s, and the dart is (−20, −10) m from the monkey, 22.3607 m away.
 
-At t = 0.5 s, by hand the line of aim is 5 m up at x = 10 m, and the dart has fallen 1.225 m below it, to 3.775 m; the monkey has fallen the same 1.225 m from its branch, to 8.775 m. The Bodies tab: the dart `(10 ± 1.3e-12, 3.775245 ± 0.00025) m`, the monkey `(20, 8.775245 ± 0.00025) m`, each Euler's 0.000245 m above the calculator. The Relative motion tab: `relative v_x` `20 m/s`, `relative v_y` `10 ± 1.7e-12 m/s`, `relative x` `-10 ± 1.3e-12 m`, `relative y` `-5 ± 0.00049 m`, `distance` `11.1803398875 ± 0.00044 m`. Seen from the monkey the dart has no acceleration: it is halfway along the straight 22.36 m line, moving at the launch velocity.
+At t = 0.5 s, by hand the line of aim is 5 m up at x = 10 m, and the dart has fallen 4.9101115 × 0.25 = 1.22753 m below it, to 3.77247 m; the monkey has fallen the same 1.22753 m from its branch, to 8.77247 m. The run: the dart at `(10, 3.77272 ± 0.00025) m`, the monkey at `(20, 8.77272 ± 0.00025) m`, each Euler's 0.00025 m above the calculator. Seen from the monkey the dart is at (−10, −5) m, 11.1803 m away, moving at (20, 10) m/s: it has no acceleration, and it is halfway along the straight 22.36 m line, moving at the launch velocity.
 
-At t = 1.0001 s, the status bar: `Stopped when Dart meets Monkey along x; the clock reads 1.0001 ± 1.3e-16 s.` By hand, 20t = 20 at 1 s, when both are 10 − 4.9 = 5.1 m up. The row: `Dart meets Monkey along x`, noticed `1.0001 ± 1.3e-16 s`, window `0.9999 to 1.0001 s`, calculator `1 s`, `validated`. The line beneath gives both bodies: the dart at y `5.0999799 to 5.1010001 m` and the monkey at y `5.0990199 to 5.1019599 m`, each holding 5.1 m and each other. The relative position now reads `relative x` `0.00199999999979 ± 5.6e-12 m` and `relative y` `0.000999999999635 ± 0.00098 m`: one 0.1 ms step past the meeting at the relative velocity, (20, 10) × 0.0001 = (0.002, 0.001) m.
+The status bar: `Stopped when Dart meets Monkey along x; the clock reads 1.0001 s.` By hand, 20t = 20 at 1 s, when both are 10 − 4.9101115 = 5.08989 m up. The event has the window `1 ± 0.00011 s`, validated. The dart is at `(20.002, 5.0904 ± 0.0005) m` and the monkey at `(20, 5.0894 ± 0.0005) m`, each range holding 5.08989 m. Seen from the monkey the dart is at (0.002, 0.001) m: one 0.1 ms step past the meeting at the relative velocity, (20, 10) × 0.0001 = (0.002, 0.001) m.
 
 ## 6. Accelerations along no axis: [Galileo's chords](preset:GALILEOS_CHORDS), [Acceleration at a slant](preset:SLANTED_ACCELERATION)
 
 ### [Galileo's chords](preset:GALILEOS_CHORDS)
 
-Load it. Three balls leave the top of a vertical circle 19.6 m tall at rest: one down the diameter, and two down chords 30° and 60° from the vertical, each given the acceleration along its chord, g cos θ. Select Chord 30 degrees from the vertical: the Body panel reads `a_x` `4.24352447854 ± 5.4e-15 m/s^2`, `a_y` `-7.35 ± 8e-15 m/s^2` and `length |a|` `8.48704895709 ± 2e-14 m/s^2`. By hand, 9.8 cos 30° = 8.48705 m/s², pointing 60° below level: (8.48705 cos 60°, −8.48705 sin 60°) = (4.24352, −7.35) m/s². By hand every chord takes the same time: the chord is 19.6 cos θ long, so 19.6 cos θ = ½ × 9.8 cos θ × t², and t = 2 s.
+Load it. Three balls leave the top of a vertical circle 19.6 m tall at rest: one down the diameter, and two down chords 30° and 60° from the vertical, each given the acceleration along its chord, g cos θ, written in the program as `polar(surface_pull(earth) * cos(30 deg), -60 deg)`. By hand, 9.820223 cos 30° = 8.50456 m/s², pointing 60° below level: (8.50456 cos 60°, −8.50456 sin 60°) = (4.25228, −7.36517) m/s². By hand every chord takes the same time: the chord is 19.6 cos θ long, so 19.6 cos θ = ½ × 9.820223 cos θ × t², and t = √(2 × 19.6 / 9.820223) = 1.997940 s.
 
-At t = 1 s, each ball has covered a quarter of its chord. The diameter ball reads `(0, 14.7049 ± 0.0049) m`; the 30° ball `(2.11964048 ± 0.0021, 15.928675 ± 0.0037) m` against the calculator's `(2.12176224 ± 3.2e-15, 15.925 ± 7.2e-15) m`; the 60° ball `(2.11964048 ± 0.0021, 18.376225 ± 0.0012) m` against `(2.12176224 ± 3.3e-15, 18.375 ± 5.2e-15) m`. By hand ½·a·t² is (2.12176, −3.675) m on the 30° chord. From rest Euler moves ½·a·t·(t − dt), 0.999 of that, on every axis alike, so each ball lags by the same 0.1% of the way it has come.
+At t = 1 s, each ball has covered a quarter of its chord. The diameter ball reads `(0, 14.6948 ± 0.005) m`; the 30° ball `(2.12401 ± 0.0022, 15.9211 ± 0.0037) m` against the calculator's `(2.12614, 15.9174) m`, moving at `(4.25228, -7.36517) m/s`; the 60° ball `(2.12401 ± 0.0022, 18.3737 ± 0.0013) m` against `(2.12614, 18.3725) m`. By hand ½·a·t² is (2.12614, −3.68258) m on the 30° chord. From rest Euler moves ½·a·t·(t − dt), 0.999 of that, on every axis alike, so each ball lags by the same 0.1% of the way it has come.
 
-At t = 2.001 s, all three ends are noticed in one step, each at `2.001 ± 3.7e-16 s` in the window `1.999 to 2.002 s`, `validated` against calculators of `2 ± 8.6e-16 s`, `2 ± 5e-15 s` and `2 ± 7.3e-15 s`. Over the window the 30° ball is at x `8.4700807 to 8.5040321 m` and y `4.8705844 to 4.9293899 m`, holding (8.487, 4.9) m, and the 60° ball at y `14.690195 to 14.709797 m`. The strobe marks the 30° ball at (0.52938, 18.6831), (2.11964, 15.9287), (4.77078, 11.3368) and (8.48281, 4.90735) m, its recorded places, on one straight line: from rest under a constant acceleration a body moves along that acceleration, whatever its direction.
+The scene stops at `1.999 s`. All three ends are noticed in one step, each with the window `1.998 ± 0.0011 s`, validated, which holds 1.997940 s. The 30° ball is at `(8.49181 ± 0.0043, 4.89175 ± 0.0074) m`, a step past the chord's end at (19.6 cos 30° sin 30°, 4.9) = (8.48705, 4.9) m. The strobe marks it every 0.5 s on one straight line: from rest under a constant acceleration a body moves along that acceleration, whatever its direction.
 
 ### [Acceleration at a slant](preset:SLANTED_ACCELERATION)
 
-Load it. A ball leaves the origin at (10, 14.7) m/s with a = (−5, −9.8) m/s², which slants back as well as down: `length |a|` reads `11.001818 ± 3.1e-15 m/s^2`, √(25 + 96.04). By hand each axis is a Tier 0 motion of its own: x = 10t − 2.5t², y = 14.7t − 4.9t².
+Load it. A ball leaves the origin at (10, 14.7) m/s with a = (−5, −9.820223) m/s², which slants back as well as down, of length √(25 + 9.820223²) = 11.0198 m/s². By hand each axis is a Tier 0 motion of its own: x = 10t − 2.5t², y = 14.7t − 4.9101115t².
 
-At t = 1 s, `(7.5025 ± 0.0025, 9.8049 ± 0.0049) m` against `(7.5, 9.8) m`. Each axis declares its own error: ½ × 5 × 1 × 0.001 = 0.0025 m along, ½ × 9.8 × 1 × 0.001 = 0.0049 m up. Along, the ball slows, so Euler runs ahead there.
+At t = 1 s, `(7.5025 ± 0.0026, 9.7948 ± 0.005) m` against `(7.5, 9.78989) m`. Each axis declares its own error: ½ × 5 × 1 × 0.001 = 0.0025 m along, ½ × 9.820223 × 1 × 0.001 = 0.0049 m up. Along, the ball slows, so Euler runs ahead there.
 
-At t = 1.5 s, the top: `Ball reaches v_y = 0 m/s`, `1.5 ± 1.9e-16 s`, window `1.499 to 1.501 s`, `validated`; over the window x `9.3724969 to 9.3850031 m` and y `11.024994 to 11.039706 m`, holding (9.375, 11.025) m. By hand x = 15 − 5.625 = 9.375 m: the ball still moves forward, at 2.5 m/s.
+The top comes at 1.496911 s by hand, where x = 14.96911 − 2.5 × 1.496911² = 9.36725 m and v_x = 10 − 5 × 1.496911 = 2.51544 m/s: the ball still moves forward. The event `Ball reaches v_y = 0 m/s` has the window `1.4965 ± 0.00051 s`, validated; at 1.497 s the ball is at `(9.37122 ± 0.0038, 11.0096 ± 0.0074) m`, moving along at `2.515 m/s`.
 
-At t = 2 s, farthest along: `Ball reaches v_x = 0 m/s`, `2 ± 2.6e-16 s`, window `1.999 to 2.001 s`, calculator `2 s`, `validated`, x over the window `9.9999969 to 10.010003 m`. By hand x = 20 − 10 = 10 m.
+Farthest along: `Ball reaches v_x = 0 m/s` with the window `2 ± 0.0011 s`, validated. By hand x = 20 − 10 = 10 m; at 2 s the run gives `(10.005 ± 0.0051, 9.76937 ± 0.0099) m`, v_x `|x| ≤ 1.1e-12 m/s`.
 
-At t = 2.5 s, `(9.38125 ± 0.0063, 6.13725 ± 0.012) m` against `(9.375 ± 7.3e-15, 6.125 ± 2.2e-14) m`, moving at `(-2.5 ± 5e-13, -9.8 ± 5.2e-13) m/s`: coming back.
+At t = 2.5 s, `(9.38125 ± 0.0063, 6.07408 ± 0.013) m` against `(9.375, 6.0618) m`, moving at `(-2.5, -9.85056) m/s`: coming back.
 
-At t = 3.001 s, the landing: `3.001 ± 5e-16 s`, window `2.999 to 3.003 s`, calculator `3 ± 8.9e-16 s`, `validated`, x over the window `7.4849769 to 7.5199931 m` and v_x `-5.015 to -4.995 m/s`. By hand x = 30 − 22.5 = 7.5 m: 2.5 m short of its farthest point. The path is a parabola whose axis lies along a, tilted back.
+The scene stops at `2.995 s`. By hand it lands at 2 × 1.496911 = 2.993822 s, at x = 29.93822 − 2.5 × 2.993822² = 7.53079 m: 2.47 m short of its farthest point. The event `Ball reaches y = 0 m` has the window `2.9945 ± 0.0016 s`, validated; the ball is at `(7.53242 ± 0.0075, |x| ≤ 0.018) m`, moving back at `-4.975 m/s`. The path is a parabola whose axis lies along a, tilted back.
 
 ## 7. A change of acceleration mid-flight: [A sideways burn](preset:SIDEWAYS_BURN)
 
-Load it. A probe glides at (10, 0) m/s, stepped every 1 ms. Select it: the Body panel's Scheduled changes of acceleration table lists one row, `2 s` `adds (0, 2) m/s^2 until 7 s; total (0, 2) m/s^2`: the burn adds to the probe's acceleration of (0, 0) from 2 s and ends at 7 s. In a plane a change is typed component by component in the fields under the table, beside its from t and its optional until t, and Add change adds it.
+Load it. A probe glides at (10, 0) m/s, stepped every 1 ms. The program schedules a burn, `accelerate Probe by (0.0 m/s^2, 2.0 m/s^2) from 2.0 s to 7.0 s`: it adds to the probe's acceleration of (0, 0) from 2 s and ends at 7 s. Select the probe: the Body panel's section Scheduled changes of acceleration lists it, `adds (0, 2) m/s^2 until 7 s; total (0, 2) m/s^2`. Under the table a change is typed component by component in adds, beside its from t = and its optional until t =, and Add change adds it.
 
-At t = 2 s, `(20 ± 9.3e-13, 0) m`, and the acceleration now reads `(0, 2) m/s^2`: the change took effect at the step that reached 2 s, and the calculator began a new stretch there (A0.32).
+At t = 2 s, `(20, 0) m` at `(10, 0) m/s`: the change takes effect at the step that reaches 2 s, and the calculator begins a new stretch there (A0.32).
 
-At t = 3 s, by hand, y = (t − 2)² = 1 m and v_y = 2 m/s; Euler lags by ½ × 2 × 1 × 0.001 = 0.001 m. The sandbox: `(30 ± 2.5e-12, 0.999 ± 0.001) m` against `(30 ± 9e-15, 1 ± 1.3e-15) m`; the speed `10.198039 ± 2.3e-15 m/s`, √104.
+At t = 3 s, by hand, y = (t − 2)² = 1 m and v_y = 2 m/s; Euler lags by ½ × 2 × 1 × 0.001 = 0.001 m. The run: `(30, 0.999 ± 0.0011) m` against `(30, 1) m`, moving at `(10, 2) m/s`, of speed √104 = 10.198 m/s.
 
-At t = 4.501 s, `Probe reaches v_y = 5 m/s`, noticed `4.501 ± 7.3e-16 s`, window `4.499 to 4.501 s`, calculator `4.5 ± 2.6e-16 s`, `validated`; over the window y `6.2400027 to 6.2550013 m`, holding 2.5² = 6.25 m.
+`Probe reaches v_y = 5 m/s` has the window `4.5 ± 0.0011 s`, validated; by hand 2 × (t − 2) = 5 at 4.5 s, at y = 2.5² = 6.25 m. At 4.501 s the probe is at `(45.01, 6.2525 ± 0.0026) m`.
 
-At t = 7 s, `(70 ± 1.2e-11, 24.995 ± 0.005) m`, acceleration `(0, 0) m/s^2`, speed `14.1421356 ± 1.9e-12 m/s`: (10, 10) m/s, turned 45° from where it began.
+At t = 7 s, `(70, 24.995 ± 0.0051) m` at `(10, 10) m/s`: turned 45° from where it began, at 14.1421 m/s.
 
-At t = 12 s, `Stopped at t = 12 s; the clock reads 12 ± 1.6e-15 s.` The probe is at `(120 ± 3.8e-11, 74.995 ± 0.005) m` against `(120, 75)` m. Euler's 0.005 m was all made during the burn; with no acceleration it adds nothing.
+The status bar: `Stopped at t = 12 s; the clock reads 12 s.` The probe is at `(120, 74.995 ± 0.0051) m` against the calculator's `(120, 75) m`. Euler's 0.005 m was all made during the burn; with no acceleration it adds nothing.
 
 ## 8. Velocities that add, and the Relative motion tab: [Crossing a river](preset:RIVER_CROSSING), [Crossing straight over](preset:CROSSING_STRAIGHT_OVER), [Rain seen from a moving car](preset:RAIN_AND_CAR), [Thrown up from a moving cart](preset:BALL_FROM_A_MOVING_CART), [Ships passing](preset:PASSING_SHIPS)
 
-Five presets of velocities that add. Each body without acceleration moves with a velocity that forward Euler carries exactly, so its ranges are rounding alone, about 10⁻¹² m at these times. The Relative motion tab takes one body as the reference and gives the other's position and velocity from it, each as the difference of the two readings.
+Five presets of velocities that add. A body without acceleration moves with a velocity that forward Euler carries exactly, so its ranges are rounding alone, about 10⁻¹² m at these times, far below the sixth figure: the readout prints its place with no range. The Relative motion tab of the Readings panel takes one body as the reference, The motion of one body seen from another, and gives the first body's position and velocity less the second's.
 
 ### [Crossing a river](preset:RIVER_CROSSING)
 
-Load it (`python3 -m viz --preset RIVER_CROSSING`). A boat heads straight across a river 100 m wide at 4 m/s through the water, in a 3 m/s current, and a float drifts with the current. Over the ground the boat moves at (3, 4) m/s, a speed of 5 m/s by hand. Seen from the float, the boat's velocity is (0, 4) m/s at every moment.
+Load it (`python3 -m viz --preset RIVER_CROSSING`). A boat heads straight across a river 100 m wide at 4 m/s through the water, in a 3 m/s current, and a float drifts with the current. Over the ground the boat moves at (3, 4) m/s, a speed of 5 m/s by hand. Seen from the float, the boat's velocity is (3, 4) − (3, 0) = (0, 4) m/s at every moment.
 
-At t = 1 s the float reads `(3 ± 1.6e-14, 0) m` and the boat `(3 ± 1.6e-14, 4 ± 2.9e-14) m`. At t = 10 s the float reads `(30 ± 1.8e-12, 0) m` and the boat `(30 ± 1.8e-12, 40 ± 3.2e-12) m`, with the calculator's `(30 ± 1.1e-14, 40 ± 1.5e-14) m` for the boat. Seen from the float at 10 s, the boat's place reads `(0 ± 2.3e-12, 39.999999999999325 ± 3.2e-12) m`, at a distance of `39.999999999999325 ± 3.2e-12 m`: straight across.
+At t = 1 s the float reads `(3, 0) m` and the boat `(3, 4) m`. At t = 10 s the float reads `(30, 0) m` and the boat `(30, 40) m`, the calculator's places as well. Seen from the float at 10 s, the boat is at (0, 40) m, 40 m away: straight across.
 
-At t = 25 s the boat reaches y = 100 m. The watch `Boat reaches y = 100 m` is validated with the window `25 ± 0.011 s`, and the float reads `(75 ± 1.5e-11, 0) m` and the boat `(75 ± 1.5e-11, 100 ± 1.3e-11) m`. By hand 4t = 100 at t = 25 s, and the current carries the boat 3 × 25 = 75 m downstream.
+The status bar: `Stopped when Boat reaches y = 100 m; the clock reads 25 s.` The event `Boat reaches y = 100 m` has the window `25 ± 0.011 s`, validated; the float reads `(75, 0) m` and the boat `(75, 100) m`. By hand 4t = 100 at t = 25 s, and the current carries the boat 3 × 25 = 75 m downstream.
 
 ### [Crossing straight over](preset:CROSSING_STRAIGHT_OVER)
 
-Load it. The same river, with the boat heading upstream at (-3, 4) m/s through the water, so over the ground it moves at (0, 4) m/s. At t = 10 s the boat reads `(0, 40 ± 3.2e-12) m` and the float `(30 ± 1.8e-12, 0) m`. Seen from the float at 10 s, the boat's place reads `(-30 ± 1.8e-12, 40 ± 3.2e-12) m`, at a distance of `50 ± 2.9e-12 m`, and its velocity reads `(-3 ± 0, 4 ± 0) m/s`, a speed of `5 ± 0 m/s`.
+Load it. The same river, with the boat heading upstream at (−3, 4) m/s through the water, so over the ground it moves at (0, 4) m/s. At t = 10 s the boat reads `(0, 40) m` and the float `(30, 0) m`. Seen from the float at 10 s, the boat is at (−30, 40) m, 50 m away, moving at (−3, 4) m/s, a speed of 5 m/s.
 
-At t = 25 s the boat reaches y = 100 m, validated with the window `25 ± 0.011 s`, and reads `(0, 100 ± 1.3e-11) m`. Its x stays at 0 m through the crossing. The float is at 75 m downstream, so at the far bank the boat stands 75 m upstream of the float. Both crossings take 25 s, since the 4 m/s across sets the time in both.
+At t = 25 s the boat reaches y = 100 m, the window `25 ± 0.011 s`, validated, and reads `(0, 100) m`. Its x stays at 0 m through the crossing. The float is at `(75, 0) m`, so at the far bank the boat stands 75 m upstream of the float. Both crossings take 25 s, since the 4 m/s across sets the time in both.
 
 ### [Rain seen from a moving car](preset:RAIN_AND_CAR)
 
-Load it. Rain falls at (0, -8) m/s, and a car drives at (6, 0) m/s from x = 0 m. The raindrop starts at (37.5, 50) m. The Relative motion tab reads the drop's velocity from the car as `(-6 ± 0, -8 ± 0) m/s`, a speed of `10 ± 0 m/s`. Choose the Raindrop seen from the Car in the Relative motion tab.
+Load it. Rain falls at (0, −8) m/s, and a car drives at (6, 0) m/s from x = 0 m. The raindrop starts at (37.5, 50) m. A third body, `Drop seen from the car`, starts at the drop's place with the drop's velocity less the car's, (−6, −8) m/s, of speed 10 m/s by hand: its path is the slant streak the driver sees on the side window, drawn beside the drop's vertical fall. The step is 0.01 s.
 
-At t = 1 s the drop reads `(37.5, 42 ± 7.2e-13) m` and the car `(6 ± 3.1e-14, 0) m`. At t = 3 s the drop reads `(37.5, 26 ± 1.9e-12) m` and the car `(18 ± 2.6e-13, 0) m`. From the car, at t = 3 s, the drop reads `(19.5 ± 2.6e-13, 26 ± 1.9e-12) m`, at a distance of `32.5 ± 1.6e-12 m`.
+At t = 1 s the drop reads `(37.5, 42) m`, the car `(6, 0) m` and the drop as the car sees it `(31.5, 42) m`. At t = 3 s the drop reads `(37.5, 26) m`, the car `(18, 0) m` and the seen drop `(19.5, 26) m`: the drop's place less the car's, 32.5 m from the car by hand, √(19.5² + 26²). The Relative motion tab, The motion of `Raindrop` seen from `Car`, gives the same difference at every moment.
 
-The drop reaches y = 0 m at t = 6.25 s. The watch `Raindrop reaches y = 0 m` is validated with the window `6.25 ± 0.011 s`. By hand the car is then at 6 × 6.25 = 37.5 m, so the drop lands where the car was at that moment. The run's stop at 6.26 s reads the drop at `(37.5, -0.08 ± 2.4e-12) m`.
+The drop reaches y = 0 m at t = 6.25 s by hand. The event `Raindrop reaches y = 0 m` has the window `6.25 ± 0.011 s`, validated. By hand the car is then at 6 × 6.25 = 37.5 m, so the drop lands where the car is at that moment. The run stops at `6.26 s`, with the drop at `(37.5, -0.08) m`, the car at `(37.56, 0) m` and the seen drop at `(-0.06, -0.08) m`, a step past the meeting.
 
 ### [Thrown up from a moving cart](preset:BALL_FROM_A_MOVING_CART)
 
 Load it. A cart rolls at (2, 0) m/s and a ball is thrown straight up from it at 9.8 m/s as the cart sees it, so the ball's velocity over the ground starts at (2, 9.8) m/s. The scene steps every 0.0005 s.
 
-At t = 0.5 s the cart reads `(1 ± 7.4e-14, 0) m` and the ball `(1 ± 7.4e-14, 3.6737 ± 0.0013) m`, against the calculator's `(1 ± 4.5e-16, 3.67247 ± 7.4e-9) m`. By hand 9.8 × 0.5 - 4.9101115 × 0.25 = 3.67247 m, so the run's height is the true one within its range. Seen from the cart, the ball's velocity reads `(0 ± 0, 4.889888324 ± 3e-08) m/s`, and its distance `3.673699609 ± 0.0012 m`, straight above it.
+At t = 0.5 s the cart reads `(1, 0) m` and the ball `(1, 3.6737 ± 0.0013) m`, against the calculator's `(1, 3.67247) m`. By hand 9.8 × 0.5 − 4.9101115 × 0.25 = 3.67247 m, which the run's range holds. Seen from the cart, the ball is at (0, 3.6737) m, straight above it, moving at (0, 4.88989) m/s.
 
-At t = 1 s the ball reads `(2 ± 2.3e-13, 4.89234 ± 0.0025) m` and `v = (2, -0.0202234 ± 6e-8) m/s`, a velocity just below zero. The top is the watch `Ball reaches v_y = 0 m/s`, validated with the window `0.99775 ± 0.00026 s`. By hand the top comes at 9.8/9.820223 = 0.997739 s after the throw, at a height of 9.8²/(2 × 9.820223) = 4.88989 m.
+At t = 1 s the ball reads `(2, 4.89234 ± 0.0025) m` and `v = (2, -0.0202234 ± 6e-8) m/s`, a velocity just below zero. The top is the watch `Ball reaches v_y = 0 m/s`, validated with the window `0.99775 ± 0.00026 s`. By hand the top comes at 9.8/9.820223 = 0.997941 s after the throw, at a height of 9.8²/(2 × 9.820223) = 4.88989 m.
 
-At the landing the stop reads `t = 1.9965 ± 6.7e-16 s`. The watch `Ball reaches y = 0 m` is validated with the window `1.99625 ± 0.00076 s`. The cart and the ball both read `x = 3.993 ± 1.2e-12 m` at the stop, by hand 2 × 1.9965 = 3.993 m. The two move along x as one body, so a watch along x for them would never answer.
+The status bar: `Stopped when Ball reaches y = 0 m; the clock reads 1.9965 s.` The watch `Ball reaches y = 0 m` is validated with the window `1.99625 ± 0.00076 s`, which holds 2 × 0.997941 = 1.995882 s. The cart and the ball both read x = `3.993` m at the stop, by hand 2 × 1.9965 = 3.993 m: the ball comes down in the cart. The two move along x as one body, so a watch along x for them would never answer.
 
 ### [Ships passing](preset:PASSING_SHIPS)
 
-Load it. Ship A at (0, 0) m steams at (6, 0) m/s and Ship B at (120, 30) m at (-6, 0) m/s, on opposite courses. One watch asks when they are level along x, and the scene stops at 20 s. Choose Ship B seen from Ship A in the Relative motion tab. From Ship A, Ship B's velocity reads `(-12 ± 0, 0 ± 0) m/s`, a speed of `12 ± 0 m/s`.
+Load it. Ship A at (0, 0) m steams at (6, 0) m/s and Ship B at (120, 30) m at (−6, 0) m/s, on opposite courses. One watch asks when they are level along x, and the scene stops at 20 s. Seen from Ship A, Ship B moves at (−12, 0) m/s, a speed of 12 m/s.
 
-At t = 1 s Ship A reads `(6 ± 3.1e-14, 0) m` and Ship B `(114 ± 1.5e-12, 30) m`. At t = 6.26 s Ship A reads `(37.56 ± 1.1e-12, 0) m` and Ship B `(82.44 ± 8.9e-12, 30) m`. At t = 5 s the place from Ship A reads `(60 ± 7.4e-12, 30 ± 0) m`, at a distance of `67.08203932 ± 6.6e-12 m`.
+At t = 1 s Ship A reads `(6, 0) m` and Ship B `(114, 30) m`. At t = 5 s, `(30, 0) m` and `(90, 30) m`: seen from Ship A, Ship B is at (60, 30) m, √(60² + 30²) = 67.082 m away.
 
-At t = 10 s the watch `Ship A meets Ship B along x` is validated with the window `10 ± 0.011 s`. Both read `60 ± 3.6e-12 m` and `60 ± 1.4e-11 m` along x. At t = 10 s the place reads `(-3.034017482e-12 ± 1.7e-11, 30 ± 0) m`, at a distance of `30 ± 7.1e-15 m`: the two are still 30 m apart across, and a watch along an axis asks about one component.
+The watch `Ship A meets Ship B along x` is validated with the window `10 ± 0.011 s`. At t = 10 s Ship A reads `(60, 0) m` and Ship B `(60, 30) m`: seen from Ship A, Ship B is at (0, 30) m, still 30 m away across. A watch along an axis asks about one component.
 
-At the stop, `Stopped at t = 20 s`, Ship A reads `(120 ± 1.8e-11, 0) m` and Ship B `(|x| ≤ 2.1e-11, 30) m`, so Ship B is at x = 0 m, by hand 120 - 6 × 20 = 0 m.
+The status bar: `Stopped at t = 20 s; the clock reads 20 s.` Ship A reads `(120, 0) m` and Ship B `(|x| ≤ 2.1e-11, 30) m`: by hand 120 − 6 × 20 = 0 m, and the range of the sum of 2000 steps of −0.06 m holds it.
 
 ## 9. A third axis, and the solid view: [A kick turned to the side](preset:KICK_TO_THE_SIDE), [Climbing in a crosswind](preset:CLIMB_IN_A_CROSSWIND)
 
 ### [A kick turned to the side](preset:KICK_TO_THE_SIDE)
 
-Load it. The scene has three axes, and the solid view replaces the plane: x along, y up, z across, drawn orthographically over a grid on the ground, titled `x (m) along, y (m) up, z (m) across: drawn orthographically`. Each body drops a line to the ground and leaves a shadow of its path. Drag empty space to turn the view; Shift-drag pans; the buttons face it Front x–y, Top x–z or Side z–y, or back to Turned, and Side views shows three small views at once (View > Solid view has the same). With the turned kick selected the caption reads `Kick turned 30 degrees: x = 0 m, y = 0 m, z = 0 m;  speed 20 m/s`.
+Load it. The scene has three axes, `3D` is chosen in the top bar, and the solid view replaces the plane: x along, y up, z across, drawn orthographically over a grid on the ground, under the line `x (m) along, y (m) up, z (m) across: drawn orthographically`; the foot of the view names the angle of sight, `azimuth 30°, elevation 20°`. Each body drops a line to the ground and leaves a shadow of its path. Drag empty space to turn the view and Shift-drag to pan; the buttons above the view face it `Front x–y`, `Top x–z` or `Side z–y`, or back to `Turned`, and `Side views` adds three small views beside it, `from above: x, z`, `from the front: x, y` and `from the side: z, y`.
 
-In three axes the Body panel types a velocity as a speed, an elevation above the level and an azimuth turned from x toward z, through the engine's `spherical`. The turned kick's readout: `v_x` `12.2474487139 ± 8.6e-15 m/s`, `v_y` `14.1421356237 ± 5.3e-15 m/s`, `v_z` `7.07106781187 ± 5.7e-15 m/s`, `speed |v|` `20 ± 2.7e-14 m/s`. By hand (20 cos 45° cos 30°, 20 sin 45°, 20 cos 45° sin 30°) = (12.2474, 14.1421, 7.0711) m/s.
+The program types the turned kick's velocity as `(20 m/s * (cos(45 deg) * cos(30 deg)), 20 m/s * sin(45 deg), 20 m/s * (cos(45 deg) * sin(30 deg)))`: a speed, an elevation above the level and an azimuth turned from x toward z. The run gives `v = (12.2474, 14.1421, 7.07107) m/s`; by hand (20 cos 45° cos 30°, 20 sin 45°, 20 cos 45° sin 30°) = (12.2474, 14.1421, 7.07107) m/s, of length 20 m/s.
 
-At t = 1 s, both kicks are `9.24703562 ± 0.0049` m up; the straight one is at `(14.1421356 ± 3e-13, 9.24703562 ± 0.0049, 0) m` and the turned one at `(12.2474487 ± 2.2e-13, 9.24703562 ± 0.0049, 7.07106781 ± 1.5e-13) m`, both `length |x|` `16.8969721 ± 0.0054 m`.
+At t = 1 s, both kicks are `9.23693 ± 0.005` m up, by hand 14.1421356 − 4.9101115 = 9.23202 m with Euler's 0.0049 m above it; the straight one is at `(14.1421, 9.23693 ± 0.005, 0) m` and the turned one at `(12.2474, 9.23693 ± 0.005, 7.07107) m`.
 
-At t = 2.888 s, both landings in one step, each at `2.888 ± 4.7e-16 s`, window `2.886 to 2.889 s`, calculator `2.88615013 ± 2.3e-15 s`, `validated`. Over the window the turned kick is at x `35.346137 to 35.382879 m` and z `20.407102 to 20.428315 m`, holding (40.816 cos 30°, 40.816 sin 30°) = (35.348, 20.408) m. At the stop both read `length |x|` `40.8424895 ± 1.3e-5 m`: turning the kick turns where it lands and leaves how far.
+The status bar: `Stopped when Kick turned 30 degrees reaches y = 0 m; the clock reads 2.882 s.` Both landings are noticed in one step, each with the window `2.8815 ± 0.0016 s`, validated, which holds 2.880207 s. The straight kick is at `(40.7576, |x| ≤ 0.026, 0) m` and the turned one at `(35.2971, |x| ≤ 0.026, 20.3788) m`, by hand (40.7576 cos 30°, 40.7576 sin 30°) and of length √(35.2971² + 20.3788²) = 40.7576 m: turning the kick turns where it lands and leaves how far.
 
 ### [Climbing in a crosswind](preset:CLIMB_IN_A_CROSSWIND)
 
-Load it. A plane flies at (0, 3, 40) m/s through air that drifts at (9, 0, 0) m/s; a balloon drifts with the air. Over the ground the plane moves at (9, 3, 40) m/s, by hand √1690 = 41.110 m/s, which the Readings give as `41.1096096 ± 3.6e-15 m/s`. The step is 0.1 s, and with no acceleration it costs nothing.
+Load it. A plane flies at (0, 3, 40) m/s through air that drifts at (9, 0, 0) m/s; a balloon drifts with the air. Over the ground the plane moves at (9, 3, 40) m/s, by hand √1690 = 41.1096 m/s. The step is 0.1 s, and with no acceleration it costs nothing.
 
-At t = 50 s, `Plane reaches z = 2000 m`, `50 ± 6.2e-15 s`, window `49.9 to 50.1 s`, calculator `50 s`, `validated`. The plane is at `(450 ± 6.2e-12, 150 ± 1.8e-12, 2000 ± 2.5e-13) m`. From the balloon: `relative v_x` `0 m/s`, `relative v_y` `3 m/s`, `relative v_z` `40 m/s`, `speed` `40.1123422403 ± 3.6e-15 m/s`, `distance` `2005.61711201 ± 8.9e-13 m`.
+The event `Plane reaches z = 2000 m` has the window `50 ± 0.11 s`, validated. At 50 s the plane is at `(450, 150, 2000) m` and the balloon at `(450, 0, 0) m`. From the balloon the plane is at (0, 150, 2000) m, 2005.617 m away, moving at (0, 3, 40) m/s, of speed √1609 = 40.1123 m/s.
 
-At t = 100 s, `Stopped when Plane reaches y = 300 m; the clock reads 100 ± 1.2e-14 s.` The plane is at `(900 ± 1.8e-11, 300 ± 7.5e-12, 4000 ± 5e-13) m`, 900 m downwind; from the balloon it is `0 ± 3.5e-11 m` along x and `4011.23422403 ± 2.4e-12 m` away. The wind carries both, and from the balloon the drift vanishes.
-
+The status bar: `Stopped when Plane reaches y = 300 m; the clock reads 100 s.`, the event's window `100 ± 0.11 s`. The plane is at `(900, 300, 4000) m`, 900 m downwind, and the balloon at `(900, 0, 0) m`: from the balloon the plane is at (0, 300, 4000) m, 4011.234 m away. The wind carries both, and from the balloon the drift vanishes.
 ## 10. A launch built by hand, and the pointer
 
 ### The launch
 
-File > New scene > A plane, 2 axes (or the scene toolbar's New scene): the status bar says `A new scene of 2 axes: add a body to it.` and the title `Physics engine sandbox: Tier 1, vector kinematics`. Type `0.001` into the run bar's step field. In the Objects panel press Add body (its tooltip: `A body whose acceleration is given, as at Tiers 0 and 1`): `Body 1` appears at `(0, 0) m`, at rest. In the Body panel type `Ball` in Name. In Speed, direction type `20` and `45` and press Set: the velocity becomes `(14.1421356 ± 5.1e-15, 14.1421356 ± 5.3e-15) m/s` and its length `20 ± 1.7e-14 m/s`, the preset's numbers. Type `-9.8` into the second field of Acceleration, a_y, and press Return; a_x stays exactly as it was. In the Watches panel choose Body `Ball`, Question `reaches a position`, Axis `y`, Value `0`, press Add watch, then select it and press Stop at this: `Ball reaches y = 0 m   (the scene stops here)`. Run to stop: `Stopped when Ball reaches y = 0 m; the clock reads 2.888 ± 4.7e-16 s.`, the event `2.888 ± 4.7e-16 s` in `2.886 to 2.889 s`, `validated`, x over the window `40.814203 to 40.85663 m`. The preset is these calls, made in a row.
+Press New at the left of the top bar and choose A plane, 2 axes: the status bar says `A new scene of 2 axes: add a body to it.` Type `0.001` into the run bar's step field. Open Panels > Body and press Add above the Bodies list (its tooltip: `Add a body whose acceleration is given; the arrow beside it offers a body with a mass`): a body appears at `(0, 0) m`, at rest. Type `Ball` in Name. In Speed, direction type `20` and `45` and press Set: the velocity becomes `(14.1421, 14.1421) m/s`, the preset's. Type `-9.820223` into the second field of Acceleration, a_y, and press Return; a_x stays exactly as it was. In Panels > Events, under Watches, choose Body `Ball`, Question `reaches a position`, Axis `y`, Value `0`, press Add watch, then select it and press Stop at this. Choose Run > Run to stop: `Stopped when Ball reaches y = 0 m; the clock reads 2.882 s.`, the event in the window `2.8815 ± 0.0016 s`, validated, the ball at `(40.7576, |x| ≤ 0.026) m`. The preset is these calls, made in a row; its program writes the pull as `-surface_pull(earth)`, the same 9.820223 m/s².
 
-Text the scene cannot take is refused and nothing changes: `twenty` typed into v_x gives `The velocity refused: could not convert string to float: 'twenty'`, and `45 degrees` typed as the direction gives `The velocity refused: could not convert string to float: '45 degrees'`.
+Text the scene cannot take, `twenty` typed into v_x or `45 degrees` typed as the direction, is refused, and nothing changes.
 
 ### The pointer
 
 The foot of the plane names what the pointer does: `Drag a body to move it, a ring to set its arrow; Alt-drag draws a velocity; right-click adds or removes a body`.
 
 - Press on a body to select it, and drag it to move it. The drag types the position to the decimal place one pixel spans and makes the Body panel's call; drag the ball to (2, 1) m and the Readings show `(2, 1) m` beside a calculator that starts its stretch there too. A drag during play pauses it: `Paused while a body is dragged; Play goes on from the edit.`
-- The selected body carries a ring at the tip of its velocity arrow, and with View > Acceleration arrows on, one at the tip of its acceleration arrow. Drag a ring and the arrow's tip follows the pointer, setting that vector. Drag the velocity ring until v_x reads 10: the velocity becomes `(10, 14.1421356 ± 5.3e-15) m/s` and the speed `17.3205081 ± 1.3e-14 m/s`, √(100 + 200). A short arrow's ring sits beside the body, where it can be taken.
+- The selected body carries a ring at the tip of its velocity arrow, and with Show > Acceleration arrows on, one at the tip of its acceleration arrow. Drag a ring and the arrow's tip follows the pointer, setting that vector. Drag the velocity ring until v_x reads 10: the velocity becomes (10, 14.1421) m/s and the speed √(100 + 200) = 17.3205 m/s. A short arrow's ring sits beside the body, where it can be taken.
 - Alt-drag (Option-drag on a Mac) from a body draws its velocity from the body to the pointer.
-- Right-click a body: the menu offers `Set Ball at rest`, `Remove Ball`, `Add a body at (0, 0) m` and `Add a body with a mass of 1 kg at (0, 0) m`. Set Ball at rest makes the velocity `(0, 0) m/s`, keeping the acceleration `(0, -9.8 ± 8.9e-16) m/s^2`. Right-click empty plane and the menu offers a body at that place, the place written as the view reads it: `Add a body at (9.38, 6.25) m`. The second entry, a body with a mass, belongs to Tier 2.
+- Right-click a body: the menu offers `Set Ball at rest`, `Remove Ball`, and a body without a mass or with a mass of 1 kg at the place clicked, `Add a body at (...) m` and `Add a body with a mass of 1 kg at (...) m`, the place written as the view reads it. Set Ball at rest makes the velocity (0, 0) m/s and keeps the acceleration (0, −9.820223) m/s². The body with a mass belongs to Tier 2.
 
-The wheel zooms the plane, dragging empty ground pans it, and a double-click (or F) fits it again. View > Velocity arrows and Acceleration arrows show or hide each kind; the legend gives each arrow's scale.
+The wheel zooms the plane, dragging empty ground pans it, and a double-click, or Fit in the run bar, fits it again. Show > Velocity arrows and Acceleration arrows show or hide each kind; the legend gives each arrow's scale.
 
 ### The graphs
 
-In a plane the graphs plot one component against time. The list above them, Graphs of the component, offers x and y and starts on y; choose x and the graphs read x (m), v_x (m/s) and a_x (m/s²).
+In a plane the graphs plot one component against time. The list above them, component, offers x and y and starts on y; choose x and the graphs read x, v_x and a_x against time.
 
 ## 11. Galileo's ship, put on rails: [Catch on a train and on the platform](preset:CATCH_ON_A_TRAIN), [Fired backwards from a train](preset:FIRED_BACKWARDS_FROM_A_TRAIN), [One ball, two trains](preset:ONE_BALL_TWO_TRAINS)
 

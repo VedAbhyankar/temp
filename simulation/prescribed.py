@@ -11,7 +11,7 @@ Derivation: docs/notes/tier_notes/tier1.md, "Curvilinear motion".
 import math
 
 from mathematics.quantity import IndeterminateError, Quantity, SECOND
-from physics.kinematics import curvilinear
+from physics.kinematics import curvilinear, guides
 from mathematics.vector import AxisCountError, Vector
 
 PALETTE = ("#c0392b", "#7d3c98", "#1f618d", "#117a65", "#b9770e")
@@ -155,8 +155,9 @@ def _figure(value, figure):
 
 
 def trace(scene, entry):
-    """The path's places at TRACE_SAMPLES moments from 0 to the horizon, as plain numbers."""
-    horizon = scene.path_horizon()
+    """The path's places at TRACE_SAMPLES moments from 0 to the horizon, as plain numbers. A still guide curve has
+    no rate and no clock: its horizon is the span of its own definition, the whole curve at once."""
+    horizon = guides.span(entry.path) if entry.still else scene.path_horizon()
     if entry._trace is None or entry._trace[0] != horizon:
         def place(t):
             return [c.value for c in entry.path.position(Quantity(t, SECOND))]

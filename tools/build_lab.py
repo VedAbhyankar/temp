@@ -64,10 +64,18 @@ figure { margin: 0; }
 details { margin: 1rem 0; max-width: var(--wide); border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); padding: 0 1rem; }
 details[open] { padding-bottom: 0.4rem; }
 summary { cursor: pointer; font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); padding: 0.7rem 0; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; }
 details pre { overflow-x: auto; background: var(--code-bg); padding: 0.7rem 0.9rem; border-radius: 4px; }
 details h4 { margin-top: 1.2rem; }
 article.preset > table, details table { display: block; overflow-x: auto; margin: 1rem 0; }
 """
+
+
+def reason_sentence(reason):
+    """A preset's no_evidence reason as one sentence: capitalised, its colons as semicolons, a full stop at its end."""
+    text = reason.strip().replace(": ", "; ")
+    text = text[:1].upper() + text[1:]
+    return text if text.endswith((".", "?")) else text + "."
 
 
 def family_presets(tier):
@@ -347,7 +355,7 @@ def build(tier):
             if getattr(p, "evidence", None) is None:
                 reason = getattr(p, "no_evidence", None)
                 if reason:  # a stated reason: no measurement belongs to this preset
-                    body.append(f"<p class='muted'>No measurement belongs to this preset: {inline(reason)}</p>")
+                    body.append(f"<p class='muted'>No measurement belongs to this preset. {inline(reason_sentence(reason))}</p>")
                 else:
                     lacking.append(f"{p.key}: no evidence (a measurement beside the theory's prediction)")
             body.append("</article>")

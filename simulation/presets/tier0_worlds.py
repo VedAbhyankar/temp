@@ -93,7 +93,7 @@ def _implied_unit(scene, model="least count"):
     the punto Drake's range, a the run's acceleration of the folio's ball."""
     body = next(o for o in scene.objects() if o.name == FOLIO_PLANE)
     scale = folio_fit(model)
-    return sqrt(decimal("2", DIMENSIONLESS) * scale * PUNTO_RANGE / body.particle.a)
+    return sqrt(decimal("2", DIMENSIONLESS) * scale * PUNTO_RANGE / body.phases[0].a)  # the plane's own pull: the ball's present a is 0 once it has stopped at the foot
 
 
 def _plane_evidence(scene):

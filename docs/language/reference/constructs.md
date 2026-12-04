@@ -838,8 +838,6 @@ Slots:
 | centre | circle, polygon | vector m | L | yes | none | none | A1.20 | 1 |
 | radius | circle, cycloid, helix, polygon | quantity m | L | yes | none | none | A1.20 | 1 |
 | phase | circle, polygon | quantity angle | angle | no | zero | phase zero, the Scene's default (A1.9). | A1.9 | 1 |
-| rate | circle, cycloid, helix | quantity rad/s | T^-1 angle | yes | none | none | A1.20 | 1 |
-| rate_change | circle | quantity rad/s^2 | T^-2 angle | no | zero | rate_change zero, the Scene's default (A1.20). | A1.20 | 1 |
 | x | constant_acceleration | vector m | L | yes | none | none | A1.20 | 1 |
 | v | constant_acceleration | vector m/s | L T^-1 | yes | none | none | A1.20 | 1 |
 | a | constant_acceleration | vector m/s^2 | L T^-2 | yes | none | none | A1.20 | 1 |
@@ -854,11 +852,11 @@ Slots:
 
 Scene calls:
 
-- `Scene.add_curve(name=name, pole=pole)`, its object built by `physics.kinematics.curvilinear.circle(centre=centre, radius=radius, phase=phase, rate=rate, rate_change=rate_change)`, made where kind is circle.
+- `Scene.add_curve(name=name, pole=pole)`, its object built by `physics.kinematics.guides.circle(centre=centre, radius=radius, phase=phase)`, made where kind is circle.
 - `Scene.add_curve(name=name, pole=pole)`, its object built by `physics.kinematics.curvilinear.constant_acceleration(x0=x, v0=v, a0=a)`, made where kind is constant_acceleration.
-- `Scene.add_curve(name=name, pole=pole)`, its object built by `physics.kinematics.curvilinear.cycloid(start=start, radius=radius, rate=rate)`, made where kind is cycloid.
+- `Scene.add_curve(name=name, pole=pole)`, its object built by `physics.kinematics.guides.cycloid(start=start, radius=radius)`, made where kind is cycloid.
 - `Scene.add_curve(name=name, pole=pole)`, its object built by `physics.kinematics.curvilinear.sine(start=start, speed_along=speed, amplitude=amplitude, wavenumber=wavenumber)`, made where kind is sine.
-- `Scene.add_curve(name=name, pole=pole)`, its object built by `physics.kinematics.helix.helix(radius=radius, rate=rate, climb=climb)`, made where kind is helix.
+- `Scene.add_curve(name=name, pole=pole)`, its object built by `physics.kinematics.guides.helix(radius=radius, climb=climb)`, made where kind is helix.
 - `Scene.add_curve(name=name, pole=pole)`, its object built by `physics.kinematics.polygon.polygon_path(centre=centre, radius=radius, period=period, n=kicks)`, made where kind is polygon.
 
 The explainer says: "the curve {name}, a still guide drawn in closed form, with no rider".
@@ -871,7 +869,6 @@ curve Stone
   centre (0.0, 0.0) m
   radius 2.0 m
   phase 0.0 rad
-  rate 3.0 rad/s
 
 curve Ball
   kind constant_acceleration
@@ -883,7 +880,6 @@ curve Rim
   kind cycloid
   start (0.0, 1.0) m
   radius 1.0 m
-  rate 2.0 rad/s
 
 curve "Road"
   kind sine
@@ -895,8 +891,7 @@ curve "Road"
 curve "Right helix"
   kind helix
   radius 0.5 m
-  rate 2.0 rad/s
-  climb 0.6 m/s
+  climb 0.3 m/s
 
 curve "Four kicks"
   kind polygon
@@ -914,7 +909,6 @@ The checker holds no error in it. The explainer reads it as:
 - The centre is (0.0, 0.0) m.
 - The radius is 2.0 m.
 - The phase is 0.0 rad.
-- The rate is 3.0 rad/s.
 - The curve Ball, a still guide drawn in closed form, with no rider.
 - The curve is a constant_acceleration.
 - The start is at (0.0, 0.0) m.
@@ -924,7 +918,6 @@ The checker holds no error in it. The explainer reads it as:
 - The curve is a cycloid.
 - The start is (0.0, 1.0) m.
 - The radius is 1.0 m.
-- The rate is 2.0 rad/s.
 - The curve Road, a still guide drawn in closed form, with no rider.
 - The curve is a sine.
 - The start is (0.0, 0.0) m.
@@ -934,8 +927,7 @@ The checker holds no error in it. The explainer reads it as:
 - The curve Right helix, a still guide drawn in closed form, with no rider.
 - The curve is a helix.
 - The radius is 0.5 m.
-- The rate is 2.0 rad/s.
-- The climb is 0.6 m/s.
+- The climb is 0.3 m/s.
 - The curve Four kicks, a still guide drawn in closed form, with no rider.
 - The curve is a polygon.
 - The centre is (0.0, 0.0) m.

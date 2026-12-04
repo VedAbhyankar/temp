@@ -181,7 +181,7 @@ class EnergyGraph(QWidget):
         painter.setPen(QPen(QColor(START_COLOUR), 1.6, Qt.PenStyle.DashLine))
         painter.drawLine(QPointF(rect.left(), y), QPointF(rect.right(), y))
         if labelled:
-            text = f"E at the start, {figure_text(self.start, 8)}"
+            text = f"E at the start, {figure_text(self.start, 8, terse=True)}"
             wide = painter.fontMetrics().horizontalAdvance(text)
             above = y - 4 if y - 16 > rect.top() + 34 else y + 14
             painter.drawText(QPointF(rect.right() - wide - 8, above), text)
