@@ -407,12 +407,19 @@ class VectorArrows:
         x = max(LEFT_BAND + 4.0, min(x, device.width() - wide - 2.0))
         y = max(2.0, min(y, device.height() - high - 22.0))
         place = QRectF(x, y, wide, high)
+        ground = getattr(self, "_ground_band_top", lambda: None)()
+        if ground is not None and place.bottom() > ground - 2.0:  # the ground's band is no place for a tag: above its line
+            y = ground - 2.0 - high
+            place.moveTop(y)
         for shift in (1, -1, 2, -2, 3, -3):  # the nearest free row above or below, kept beside its tip
             if not any(place.intersects(taken) for taken in self._names):
                 break
             place.moveTop(y + shift * high)
-        while any(place.intersects(taken) for taken in self._names):
-            place.translate(0.0, high)
+            if ground is not None and place.bottom() > ground - 2.0:
+                place.moveTop(y - abs(shift) * high)
+        step = high if ground is None else -high  # a tag over the ground climbs, else it goes down
+        while any(place.intersects(taken) for taken in self._names) and place.top() > 0.0 and place.top() < device.height():
+            place.translate(0.0, step)
         self._names.append(place)
         edge = QColor(colour)
         edge.setAlpha(150)

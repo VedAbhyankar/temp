@@ -48,8 +48,9 @@ from viz import theme
 from viz.body_drawing import chip
 from viz.formatting import body_label, figure_text, number, value_with_range
 from viz import watch_labels
+from viz.graph_view import GraphView
 from viz.plane_axes import BOTTOM_BAND, PlaneAxes
-from viz.projection import PAD, PlaneProjection, fitted_plane, visible_runs
+from viz.projection import PAD, bounds_of, PlaneProjection, fitted_plane, visible_runs
 from viz.space_view import BODY, SpaceView, dynamics_line, values_of
 from viz.trail_cache import TrailCache
 
@@ -77,6 +78,8 @@ class PlaneView(PlaneAxes, SpaceView):
             "Wheel to zoom, drag empty ground to pan, double-click to fit; drag a body to "
             "move it, a ring to set its arrow; right-click to add a body"
         )
+        self.graph = GraphView()  # y(t) and v_y(t) of a motion along one axis, in a column beside it (never shown itself)
+        self.graph.show_slopes = False
         self._trails = TrailCache()  # each body's path, projected and clipped once and extended (viz.trail_cache)
 
     # --- the environment's potential and field ---------------------------------------
@@ -94,22 +97,60 @@ class PlaneView(PlaneAxes, SpaceView):
         super().resizeEvent(event)
         self.region_changed.emit()
 
+    COLUMN_FROM = 760  # the least width of a view that keeps a column for the graphs
+
+    def _straight(self):
+        """Whether every body moves along one upright line (x never changes): a fall, a throw straight up."""
+        if self.AXES != 2 or not self._bodies or self.drawn_in is not None or not self.graph._traces:
+            return False
+        found = bounds_of(self._points())
+        if found is None:
+            return False
+        (x_low, x_high), (y_low, y_high) = found[:2]
+        return y_high - y_low > 0.0 and x_high - x_low <= 1e-9 * (y_high - y_low)
+
+    def _column(self):
+        """The width of the column at the right that holds the run's y(t) and v_y(t), for a motion along one
+        upright line, where the scene's own width would be bare; none otherwise."""
+        if self.width() < self.COLUMN_FROM or not self._straight():
+            return 0
+        return int(min(480, 0.42 * self.width()))
+
+    def _drawn_width(self):
+        return self.width() - self._column()
+
+    def _draw_column(self, painter, ink):
+        """The graphs' column: paper over the grid, the plots in the bodies' colours with the watches' moments."""
+        column = self._column()
+        if not column:
+            return
+        left = float(self.width() - column)
+        painter.fillRect(QRectF(left, 0.0, column, self.height()), self.palette().base())
+        painter.setPen(QPen(self._quiet(ink, 90), 1.0))
+        painter.drawLine(QPointF(left, 0.0), QPointF(left, self.height()))
+        names = ("x", "v") if self.graph.speed_changes() else ("x",)
+        area = QRectF(left + 64, 112.0, column - 64 - 16, self.height() - 112.0 - BOTTOM_BAND - 40)
+        painter.save()
+        painter.setFont(theme.font(painter.font(), "label"))
+        self.graph.paint_plots(painter, area, names, ink)
+        painter.restore()
+
     def projection(self):
         """Where the view draws the scene now: fitted to it, or as zoomed and panned."""
         if self._view is None:
             bounds = self.world_bounds()
-            fitted = fitted_plane(bounds, self.width(), self.height(), MARGIN, self._y_stretch)
+            fitted = fitted_plane(bounds, self._drawn_width(), self.height(), MARGIN, self._y_stretch)
             (_, _), (low, high) = bounds
             low += PAD * (high - low) / (1.0 + 2.0 * PAD)  # what the scene occupies, without the fit's padding
             if self.has_ground and abs(low) <= 0.02 * (high - low) and self.AXES == 2:
                 # everything stands on the ground (y = 0): the ground sits GROUND_ROOM pixels above the bottom edge and the
                 # room that is left lies above the path, none of it below the ground
                 fitted = PlaneProjection(fitted.centre_x, low + (0.5 * self.height() - GROUND_ROOM) / (fitted.scale * self._y_stretch),
-                                         fitted.scale, self.width(), self.height(), self._y_stretch)  # fmt: skip
+                                         fitted.scale, self._drawn_width(), self.height(), self._y_stretch)  # fmt: skip
             return fitted
         view = self._view
         return PlaneProjection(
-            view.centre_x, view.centre_y, view.scale, self.width(), self.height(), self._y_stretch
+            view.centre_x, view.centre_y, view.scale, self._drawn_width(), self.height(), self._y_stretch
         )
 
     def set_y_stretch(self, stretch):
@@ -136,7 +177,7 @@ class PlaneView(PlaneAxes, SpaceView):
         projection = self.projection()
         painter.setFont(theme.font(painter.font(), "label"))
         self._begin_paint()
-        self._reserve_legend(painter, ink, self.width() - 8, 4)
+        self._reserve_legend(painter, ink, self._drawn_width() - 8, 4)
         scales = self._overlay_scales()
         self._draw_potential(painter, projection.to_screen, scales)
         step = self._tick_step(projection)
@@ -155,7 +196,8 @@ class PlaneView(PlaneAxes, SpaceView):
         self._draw_ground_tag(painter)  # after the bodies: clear of their names, discs and arrows
         self._draw_frame(painter, projection, ink, step)
         self._draw_titles(painter, ink)
-        self._draw_arrow_legend(painter, ink, self.width() - 8, 4)
+        self._draw_column(painter, ink)
+        self._draw_arrow_legend(painter, ink, self._drawn_width() - 8, 4)
         self._draw_overlay_legend(painter, ink, scales, self.width())
         self._draw_hint(painter, ink, self._left + 12)
         self._draw_hovered(painter, ink)
@@ -189,10 +231,17 @@ class PlaneView(PlaneAxes, SpaceView):
                 x += spacing
             painter.setPen(QPen(QColor(theme.GROUND_LINE), 1.75))
             painter.drawLine(QPointF(0.0, ground), QPointF(self.width(), ground))
-            text = "ground, y = 0: nothing stops a body here"
+            text = "ground, y = 0 (no contact before Tier 7)"
             if any("static" in body for body in self._bodies):
                 text = "ground, y = 0: only a static body stops a body"
             self._ground_tag = (text, ground)  # placed once the discs are known (_draw_ground_tag)
+
+    def _ground_band_top(self):
+        """The pixel row of the ground's line where a ground is drawn and on screen, else None: a label stays above it."""
+        if not self.has_ground:
+            return None
+        row = self.projection().to_screen(0.0, 0.0)[1]
+        return row if 0.0 < row < self.height() else None
 
     def _draw_ground_tag(self, painter):
         """The ground's tag, below its line at the first place along it clear of every label, disc and
@@ -208,7 +257,7 @@ class PlaneView(PlaneAxes, SpaceView):
         for row in range(4):
             top = ground + 12 + row * (high + 4)
             x = float(left)
-            while x + wide < self.width() - 8:
+            while x + wide < self._drawn_width() - 8:
                 place = QRectF(x, top, wide, high)
                 if top + high < self.height() - BOTTOM_BAND and not any(
                     place.adjusted(-2, -2, 2, 2).intersects(taken) for taken in self._names + shafts

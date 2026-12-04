@@ -112,9 +112,11 @@ class Refresh:
         traces, calculator, overlays = self._graph_data(samples)
         self.graphs.show_state(traces, calculator, snapshot["events"], now,
                                max(self.horizon, now), self.selected, overlays)  # fmt: skip
-        if axes == 1:  # the line's own x(t), v(t) above it
-            self.track.graph.show_state(traces, calculator, snapshot["events"], now,
-                                        max(self.horizon, now), self.selected, overlays)  # fmt: skip
+        for mini in (self.track.graph, self.plane.graph):  # the line's x(t), v(t) above it; the plane's column
+            if mini is self.plane.graph:
+                mini.set_component(None if axes == 1 else AXIS_NAMES[self.graph_axis])
+            mini.show_state(traces, calculator, snapshot["events"], now,
+                            max(self.horizon, now), self.selected, overlays)  # fmt: skip
         self.bodies_panel.refresh(snapshot["objects"], self.selected, axes)
         body = next((b for b in snapshot["objects"] if b["id"] == self.selected), None)
         self._mark_body_tab(body)
