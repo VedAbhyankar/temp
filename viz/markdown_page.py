@@ -82,7 +82,8 @@ def inline(text):
 
 def _math(text):
     """Mathematics written in Unicode, set in the serif, its x_M subscripts lowered."""
-    shown = _SUBSCRIPT.sub(r"\1<sub>\2</sub>", html.escape(text.strip(), quote=False))
+    shown = re.sub(r"_\{([^}]*)\}", r"<sub>\1</sub>", html.escape(text.strip(), quote=False))
+    shown = _SUBSCRIPT.sub(r"\1<sub>\2</sub>", shown)
     shown = re.sub(r"\^\{([^}]*)\}|\^([−\-]?\w+)", lambda m: f"<sup>{m.group(1) or m.group(2)}</sup>", shown)
     return f'<span style="font-family: {SERIF};">{shown}</span>'
 
