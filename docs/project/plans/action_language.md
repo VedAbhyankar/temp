@@ -141,3 +141,26 @@ derived from the root. `theory` names a node (inferred where the program names n
 from the node to the root, computing each edge's small parameter from the run with its leading correction, and
 refuses where a parameter is not small. The assumption registry's ids map onto the edges and idealizations. Only the
 nodes the engine implements are stepped; the root is stated, not stepped.
+
+## Decisions (milestone A3, 2026-12-04, item 94)
+
+1. Where the tree lives: `physics/theories/` (tree.py, mapping.py), declared Tier 19, the top of the ladder, since its
+   nodes name every tier up to the Core Theory; the run's readings and the inference are `simulation/language/regime.py`,
+   the command `tools/world.py theory FILE`. Reason: the layers (physics reads no run; the simulation reads both).
+2. The refusal rule is the model error's (docs/guides/data.md, item 72), not a threshold: a limit is refused where its
+   parameter reaches the radius of its expansion, where the terms stop decreasing (v/c at 1; |U|/(m c^2) at 1/2, the
+   horizon of A15a.1; the rest at 1), on the line of the new A19.7. Below it the walk reports the leading correction.
+   So a Newtonian particle at 0.5 c is reported with its (v/c)^2/4 = 6 % correction, and one past c is refused.
+3. Which theory a run needs is infer's question: the cheapest node (Newtonian, post-Newtonian, special-relativistic,
+   quantum mechanics, classical fields, the Core Theory) whose every term to the root has its correction, times the
+   motion's extent, below the run's precision. The precision: the widest range of a body's place at the stop; else the
+   step's reach, the largest |a| dt^2/2; else the binary64 resolution of the extent. `--precision` overrides it.
+4. The weak-field parameter is |U|/(m c^2), the binding energy over the rest energy, read from the system's potential;
+   it is G M/(r c^2) for gravity and needs no reading of G M from a term written by hand.
+5. The classical limit's parameter is hbar t/(m L^2), a wave packet as wide as the motion's extent L spreading over the
+   run (Feynman and Hibbs 1965, problem 3-1); hbar/S with S = m v L vanishes at rest and fails at a turning point.
+6. The parameters and corrections are labelled estimates in binary64 at nominal values; a coefficient of order one
+   where no source computes it is printed "of order". The tree judges the regime; the run's own ranges stay proven.
+7. Mapping: an assumption is a limit (an edge), an idealization, a principle, or the engine's method (arithmetic,
+   units, steps, conventions: no claim about nature); fitted laws (A0.45, A0.50, A7.6, A7.23, A8.1, A8.3, A8.24,
+   A9.27) are marked not derived from the root. m/M is read only where the source is a planet of the registry.
