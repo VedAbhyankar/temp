@@ -110,16 +110,6 @@ def _a(kind: str) -> str:
     return ("an " if kind[:1] in "aeiou" else "a ") + kind
 
 
-def _edit_distance(a, b):
-    previous = list(range(len(b) + 1))
-    for i, ca in enumerate(a, 1):
-        current = [i]
-        for j, cb in enumerate(b, 1):
-            current.append(min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + (ca != cb)))
-        previous = current
-    return previous[-1]
-
-
 def _hint(expr):
     """The number and unit of the first value in an expression, written together (`1m` for `reaches 1 m`)."""
     if expr is None:
@@ -199,7 +189,7 @@ class _Names:
 
     def _nearest(self, name):
         candidates = [n for (owner, n) in self.decls if owner is None]
-        close = [(_edit_distance(name, c), c) for c in candidates]
+        close = [(errors.edit_distance(name, c), c) for c in candidates]
         close = [(d, c) for d, c in close if d <= 2]
         return min(close)[1] if close else None
 

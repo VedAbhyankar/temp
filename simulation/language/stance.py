@@ -84,20 +84,9 @@ def _bendable_ids() -> list:
     return sorted(bends, key=lambda key: (ladder.position(bends[key].tier), _numeric_key(key)))
 
 
-def _distance(a: str, b: str) -> int:
-    """The Levenshtein distance of two labels."""
-    previous = list(range(len(b) + 1))
-    for i, x in enumerate(a, 1):
-        current = [i]
-        for j, y in enumerate(b, 1):
-            current.append(min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + (x != y)))
-        previous = current
-    return previous[-1]
-
-
 def _nearest_labels(label: str) -> str:
     """The three labels nearest to a text that is no label, in the ladder's order."""
-    ranked = sorted(range(len(ladder.LABELS)), key=lambda i: (_distance(label, ladder.LABELS[i]), i))[:3]
+    ranked = sorted(range(len(ladder.LABELS)), key=lambda i: (errors.edit_distance(label, ladder.LABELS[i]), i))[:3]
     return ", ".join(ladder.LABELS[i] for i in sorted(ranked))
 
 

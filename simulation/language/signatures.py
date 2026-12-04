@@ -210,22 +210,12 @@ def derive(form, items, word_slots=None):
     return None
 
 
-def _distance(a, b):
-    previous = list(range(len(b) + 1))
-    for i, ca in enumerate(a, 1):
-        current = [i]
-        for j, cb in enumerate(b, 1):
-            current.append(min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + (ca != cb)))
-        previous = current
-    return previous[-1]
-
-
 def nearest_word(word, words):
     """The word of `words` at the least edit distance from `word`; ties go to the earlier in alphabetical order."""
     candidates = sorted(words)
     if not candidates:
         return None
-    return min(candidates, key=lambda other: (_distance(word, other), other))
+    return min(candidates, key=lambda other: (errors.edit_distance(word, other), other))
 
 
 def _forms(row):

@@ -206,14 +206,6 @@ def measurement_back(record: dict):
 # ---- link ----------------------------------------------------------------------------------------------------------
 
 
-def _span(text: str) -> errors.Span:
-    """A span of the form, FILE:LINE:FIRST-LAST, as the errors module keeps it."""
-    head, _, columns = text.rpartition(":")
-    file, _, line = head.rpartition(":")
-    first, _, last = columns.partition("-")
-    return errors.Span(file, int(line), int(first), int(last))
-
-
 def link(obj: dict, *, root: Path = ROOT, engine: Optional[dict] = None) -> tuple:
     """(artifact, errors) of an object. Each external that does not resolve is one error of its own code (E706, E707,
     E715); with any, the artifact is None. `root` holds worlds/scene.lock."""
@@ -238,13 +230,13 @@ def link(obj: dict, *, root: Path = ROOT, engine: Optional[dict] = None) -> tupl
             records.append(record_json(need["key"], need["label"]))
         except KeyError:
             found.append(errors.Error(
-                "E715", _span(need["span"]), f"the record dataset {need['key']} \"{need['label']}\" is not in "
+                "E715", errors.Span.parse(need["span"]), f"the record dataset {need['key']} \"{need['label']}\" is not in "
                 "simulation/datasets.", errors.CODES["E715"]["help"]))
     known = tables.load().functions
     for need in obj["externals"]["functions"]:
         if need["name"] not in known:
             found.append(errors.Error(
-                "E707", _span(need["span"]), f"the function {need['name']} is not in the engine's function table.",
+                "E707", errors.Span.parse(need["span"]), f"the function {need['name']} is not in the engine's function table.",
                 errors.CODES["E707"]["help"]))
     if found:
         return None, sorted(found, key=errors.sort_key)

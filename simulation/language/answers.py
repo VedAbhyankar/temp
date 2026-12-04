@@ -17,7 +17,6 @@ estimates the run, else "proven"), or E802 at the question's span where the run 
 from __future__ import annotations
 
 import bisect
-import re
 from dataclasses import dataclass, field
 
 from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, DimensionError, Quantity
@@ -30,7 +29,6 @@ E802_SPAN = errors.Span("program.scene", 1, 1, 1)  # the span a caller gives; qu
 AXES = {"x": 0, "y": 1, "z": 2}
 ROLES = {"x": (METRE, "x"), "v": (METRE_PER_SECOND, "v"), "a": (METRE_PER_SECOND_SQUARED, "a")}
 HELP_E802 = "the stop, the event or the index to change"
-_SPAN = re.compile(r"^(.+):(\d+):(\d+)-(\d+)$")  # E1 as text: FILE:LINE:FIRST-LAST (I5)
 
 
 # ---- the questions ---------------------------------------------------------------------------------------------------
@@ -248,7 +246,7 @@ def answer_questions(run, form, records=None) -> list:
 
 def from_form(question: F.Question, records=None):
     """The question of the form (I5, written by lower.py) as the class this module answers (W6, W8)."""
-    args, span = question.args, _span(question.span)
+    args, span = question.args, errors.Span.parse(question.span)
     if question.kind == "literal":
         return Constant(_engine_value(args["value"]), span)
     if question.kind == "arith":
@@ -286,14 +284,6 @@ def _engine_value(value):
     if isinstance(value, F.Vector):
         return Vector(*(component.to_quantity() for component in value.components))
     return value.to_quantity()
-
-
-def _span(text: str) -> errors.Span:
-    """A span of the form, FILE:LINE:FIRST-LAST (E1), as the errors module keeps it."""
-    match = _SPAN.match(text)
-    if match is None:
-        raise ValueError(f"a span is FILE:LINE:FIRST-LAST, not {text!r} (E1)")
-    return errors.Span(match.group(1), int(match.group(2)), int(match.group(3)), int(match.group(4)))
 
 
 def _past_stop(run, what: str, last: float) -> str:
