@@ -307,3 +307,14 @@ D4. Special-relativistic stepping holds any potential of the rows; the defect wa
     each block, q and p. SPRING_PAST_POINT_THREE_C (1 kg, 1e17 N/m, A = 1 m) hands up at v/c = 0.2, down near the
     turn and up again, with its force kept. Its peak 0.766253 c matches gamma = 1 + E/(m c^2) from the handover's
     (q, p) to 1e-6. Against the exact start it differs by 7e-5: the Newtonian stretch's model error, within the share.
+
+## Decisions (milestone A4, part C, 2026-12-05, item 94)
+
+A4.6. Out of domain (god mode). A program that names `theory newtonian` or `theory special` forces that node. After
+      the run, each particle's margin in the forced node's domain is read at every step (handover.readings: the
+      particle's own speed, mass, reach and pull), at the program's `precision` where it states one, else at the share
+      1e-3, labelled "default". A stretch is a run of steps with margin <= 1. Where a stretch exists, the same program
+      runs as `theory adaptive` at the same share, and the error accepted is the largest distance apart of the
+      particle's places and of its speeds, sample by sample, within the stretch: a measurement, not an estimate.
+      `world.py theory --map` and `world.py run` print it. PROBE_FORCED_NEWTONIAN: outside from 0.6 s to 3 s,
+      7.71e7 m and 8.79e7 m/s apart at the end (Newton's v passes c at 3 s, where the margin reads 0).

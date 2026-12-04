@@ -281,11 +281,13 @@ def map_for_program(path):
     if isinstance(world, str):
         world = principles.world_of(text, path)
     result = language_run.run(form)
-    return validity_map(result.scene, world), checked
+    forced = out_of_domain(form, world, result.scene)
+    return "\n".join([validity_map(result.scene, world)] + forced), checked
 
 
-def _with_theory(form, theory):
-    """The form with its action world's theory replaced (a world of the action's rows), or None where it has none."""
+def _with_theory(form, theory, precision=None):
+    """The form with its action world's theory replaced (a world of the action's rows), and its precision where one is
+    given, or None where it has none."""
     import json
     from dataclasses import replace
     from simulation.language import form as F
@@ -296,6 +298,8 @@ def _with_theory(form, theory):
         build = call.args["system"].value
         world = json.loads(build.args["text"].text)
         world["theory"] = theory
+        if precision is not None:
+            world["precision"] = precision
         text = F.Text(json.dumps(world))
         system = F.Argument(F.Build(build.builder, dict(build.args, text=text)))
         calls[k] = replace(call, args=dict(call.args, system=system))
@@ -372,3 +376,73 @@ def verify_for_program(path, precision=None):
              f"chosen     {tree.SHORT[chosen] if chosen else 'none stepped'}"
              + ("  (by measurement)" if chosen in runs and len(runs) > 1 else "  (by estimate: no stepped neighbour)")]
     return "\n".join(lines), checked
+
+
+FORCED_SHARE = 1e-3  # the share a forced world's domain is read at where its program states no precision (A4.6)
+FORCED = {"newtonian": tree.NEWTONIAN, "special": tree.SPECIAL, "special_relativistic": tree.SPECIAL}
+
+
+def _sample(record, phase):
+    """[(place, speed)] of each particle at a phase of a record, floats."""
+    from simulation import handover
+    system = record.system
+    s = system.to_state(phase)
+    places, speeds = handover._places_and_speeds(system, [_float(x) for x in s.q], [_float(x) for x in s.q_dot],
+                                                 _float(s.t))
+    return list(zip(places, speeds))
+
+
+def out_of_domain(form, world, scene):
+    """A4, god mode: where a program forces a theory (`theory newtonian` or `theory special`), each particle's
+    stretches of the run outside that theory's domain (its margin at or below 1, read each step at the program's
+    `precision`, else FORCED_SHARE), and the error accepted there, measured against the same program run as
+    `theory adaptive` at the same share: the largest distance apart of the particle's places and the largest
+    difference of its speeds within each stretch. Lines, or [] where the world is adaptive or not an action world."""
+    from simulation import handover
+    from simulation.language import run as language_run
+    if isinstance(world, str) or world is None or getattr(world, "theory", None) not in FORCED or scene is None:
+        return []
+    record = scene.lagrangian_component().records.get("world")
+    if record is None or record.validity:
+        return []
+    node = FORCED[world.theory]
+    share = world.precision if world.precision is not None else FORCED_SHARE
+    basis = "given" if world.precision is not None else "default"
+    names = [p.name for p in world.particles] or ["world"]
+    start = handover._start_places(record)
+    per = []  # each sample: [(margin, symbol)] a particle
+    for _t, phase, _h in record.history:
+        row = []
+        for reading in handover.readings(record.system, phase, start):
+            m, bound = handover.margin(node, reading, share)
+            row.append((m, bound.term.parameter.symbol if bound else None))
+        per.append(row)
+    stretches = []  # (particle index, first sample, last sample)
+    for k in range(len(names)):
+        first = None
+        for i, row in enumerate(per):
+            out = k < len(row) and row[k][0] <= 1.0
+            if out and first is None:
+                first = i
+            if first is not None and (not out or i == len(per) - 1):
+                stretches.append((k, first, i if out else i - 1))
+                first = None
+    head = f"domain  {tree.SHORT[node]} forced; share {share:g} ({basis})"
+    if not stretches:
+        least = min((r[0] for row in per for r in row), default=math.inf)
+        return [head, f"domain  holds throughout; least margin {least:.4g}"]
+    adaptive = language_run.run(_with_theory(form, "adaptive", share)).scene
+    other = adaptive.lagrangian_component().records["world"]
+    rows = [["subsystem", "outside", "from s", "to s", "least margin", "places apart m", "speeds apart m/s"]]
+    for k, a, b in stretches:
+        apart = speeds = 0.0
+        for i in range(a, b + 1):
+            if i >= len(other.history):
+                break
+            mine, theirs = _sample(record, record.history[i][1]), _sample(other, other.history[i][1])
+            apart = max(apart, math.dist(mine[k][0], theirs[k][0]))
+            speeds = max(speeds, abs(mine[k][1] - theirs[k][1]))
+        least = min(per[i][k] for i in range(a, b + 1))
+        rows.append([names[k], tree.SHORT[node], f"{record.history[a][0]:.6g}", f"{record.history[b][0]:.6g}",
+                     f"{least[0]:.4g} ({least[1]})", f"{apart:.4g}", f"{speeds:.4g}"])
+    return [head, table(rows), "measured  against `theory adaptive` at the same share, sample by sample"]
