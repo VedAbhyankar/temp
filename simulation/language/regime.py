@@ -22,6 +22,7 @@ from pathlib import Path
 
 from physics.gravitation.units import G, PLANETS
 from physics.theories import tree
+from simulation.language.table import columns, keys, num
 
 
 def _float(x):
@@ -114,7 +115,7 @@ def precision_of(scene, names, states):
             if len(trace.time):
                 widest = max([widest] + [trace.radii("x", i)[-1] for i in range(trace.axes)])
     if widest > 0.0:
-        return widest, "the widest range of a body's place at the stop"
+        return widest, "widest place range at stop"
     record = scene.lagrangian_component().records.get("world") if scene is not None else None
     if record is not None and len(record.history) > 2:
         dt = record.history[1][0] - record.history[0][0]
@@ -125,25 +126,39 @@ def precision_of(scene, names, states):
             a = system.accelerations([_float(x) for x in s.q], [_float(x) for x in s.q_dot], _float(s.t))
             reach = max(reach, 0.5 * math.sqrt(sum(_float(c) ** 2 for c in a)) * dt * dt)
         if reach > 0.0:
-            return reach, f"the step's reach, the largest |a| dt^2/2 over the run (dt = {dt:g} s)"
+            return reach, f"step reach max |a| dt²/2, dt = {dt:g} s"
     extent = max((s.get("extent") or 0.0 for s in states), default=0.0)
-    return extent * 2.0**-52, "the binary64 resolution of the motion's extent, extent x 2^-52"
+    return extent * 2.0**-52, "binary64 resolution, extent × 2^-52"
 
 
 class Inference:
-    """The theory a run fits: the node, the precision and its basis, the lines that say why, and a warning (or
-    None) where the program names a cheaper theory."""
+    """The theory a run fits: the node, the precision and its basis, one row a term (the edge or idealization, the
+    parameter, its largest value, the correction and its error in metres), the cheaper nodes ruled out, and a warning
+    (or None) where the program names a cheaper theory."""
 
-    __slots__ = ("node", "precision", "basis", "lines", "warning")
+    __slots__ = ("node", "precision", "basis", "rows", "ruled_out", "warning")
 
-    def __init__(self, node, precision, basis, lines, warning):
-        self.node, self.precision, self.basis, self.lines, self.warning = node, precision, basis, lines, warning
+    def __init__(self, node, precision, basis, rows, ruled_out, warning):
+        self.node, self.precision, self.basis = node, precision, basis
+        self.rows, self.ruled_out, self.warning = rows, ruled_out, warning
+
+    @property
+    def lines(self):
+        """The rows and the ruled-out nodes as short lines: `not N: p = x`, `edge: p ≤ x, error e m`."""
+        out = [f"not {name}: {p} reaches {num(x, 3)}" for name, p, x, _why in self.ruled_out]
+        return out + [f"{edge}: {p} ≤ {num(x)}, error {num(e)} m" for edge, p, x, _c, e in self.rows]
 
     def text(self):
-        head = [f"the theory: {tree.SHORT[self.node]} ({tree.NODES[self.node].name})",
-                f"the precision: {self.precision:.3g} m, {self.basis}"]
-        return "\n".join(head + [f"  {line}" for line in self.lines] + ([f"warning: {self.warning}"]
-                                                                         if self.warning else []))
+        out = keys([("theory", tree.SHORT[self.node]), ("precision", f"{num(self.precision)} m  ({self.basis})")])
+        if self.rows:
+            out += columns(("edge", "param", "max", "correction", "error"),
+                           [(edge, p, num(x), num(c), f"{num(e)} m") for edge, p, x, c, e in self.rows])
+        if self.ruled_out:
+            out += columns(("ruled out", "param", "max", "why"),
+                           [(name, p, num(x), why) for name, p, x, why in self.ruled_out])
+        if self.warning:
+            out += keys([("warning", self.warning)])
+        return "\n".join(out)
 
 
 def _error(step, extent):
@@ -155,9 +170,9 @@ def _error(step, extent):
 
 def infer(world, states, precision, basis="given"):
     """The cheapest node of the tree (tree.ORDER) whose every term up to the root has its leading correction, as a
-    length over the motion's extent, below `precision` (metres), with the lines that say why."""
+    length over the motion's extent, below `precision` (metres)."""
     extent = max((s.get("extent") or 0.0 for s in states), default=0.0)
-    lines, chosen, errors_of, ruled_out = [], None, {}, []
+    rows, chosen, errors_of, ruled_out = [], None, {}, []
     for node in tree.ORDER:
         steps = tree.judge(node, states)
         failing = [s for s in steps if s.parent and (s.breaks or (_error(s, extent) or 0.0) >= precision)]
@@ -166,35 +181,24 @@ def infer(world, states, precision, basis="given"):
         if failing:
             worst = max(failing, key=lambda s: math.inf if s.breaks else _error(s, extent))
             p = worst.term.parameter
-            why = (f"past the radius {p.radius:g} of its expansion" if worst.breaks else
-                   f"its correction {worst.correction:.2g} of the motion's {extent:.3g} m is "
-                   f"{_error(worst, extent):.2g} m, above the {precision:.2g} m precision")
-            ruled_out.append((node, f"not {tree.SHORT[node]}: {p.symbol} reaches {worst.largest:.3g}, so {why}"))
+            why = (f"> radius {num(p.radius)}" if worst.breaks else
+                   f"error {num(_error(worst, extent))} m > {num(precision)} m")
+            ruled_out.append((tree.SHORT[node], p.symbol, worst.largest, why))
             continue
         chosen = node
         for s in steps:
             if s.largest is None:
-                lines.append(f"{tree.SHORT[node]}: {s.term.parameter.symbol} not read")
-                continue
-            size = _error(s, extent)
-            within = "below" if size < precision else "ABOVE"
-            lines.append(f"{tree.SHORT[node]}: {s.term.parameter.symbol} ≤ {s.largest:.2g}, so the correction is "
-                         f"{'' if s.term.exact else 'of order '}{s.correction:.2g} ({size:.2g} m over "
-                         f"{extent:.3g} m), {within} the {precision:.2g} m precision"
-                         + (f" [{tree.SHORT[s.child]} to {tree.SHORT[s.parent]}]" if s.parent else
-                            " [an idealization within the node" + ("]" if size < precision else
-                                                                   ": drop it, the theory stays]")))
+                continue  # a parameter the run does not read says nothing
+            edge = (f"{tree.SHORT[s.child]}→{tree.SHORT[s.parent]}" if s.parent else f"{tree.SHORT[node]} (ideal.)")
+            rows.append((edge, s.term.parameter.symbol, s.largest, s.correction, _error(s, extent)))
         break
     if chosen is None:
         chosen = tree.CORE
-        lines.append("no stepped theory holds the run: only the Core Theory, which is only stated")
-    lines[:0] = [f"{line}; {tree.SHORT[chosen]} is needed" for _node, line in ruled_out]
     warning = None
     named = tree.NAMES.get(str(getattr(world, "theory", "") or "").lower())
     if named in tree.ORDER and tree.ORDER.index(named) < tree.ORDER.index(chosen):
-        warning = (f"the program names {tree.SHORT[named]}, cheaper than {tree.SHORT[chosen]}: it accepts an error "
-                   f"of {errors_of[named]:.2g} m, above the {precision:.2g} m precision")
-    return Inference(chosen, precision, basis, lines, warning)
+        warning = (f"program names {tree.SHORT[named]}; error {num(errors_of[named])} m > {num(precision)} m")
+    return Inference(chosen, precision, basis, rows, ruled_out, warning)
 
 
 def walk_lines(node, states):
@@ -218,5 +222,5 @@ def for_program(path, precision=None):
     if precision is None:
         precision, basis = precision_of(result.scene, result.names, states)
     else:
-        basis = "given on the command line"
+        basis = "given"
     return infer(world, states, precision, basis), checked

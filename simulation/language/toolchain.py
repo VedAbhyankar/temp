@@ -100,6 +100,16 @@ def compile_text(text: str, *, file: str, folder=None, root=pipeline.ROOT) -> tu
                      "externals": externals(checked.form)}
 
 
+def build_text(text: str, *, file: str, folder=None, root=pipeline.ROOT) -> tuple:
+    """(Checked, artifact, link errors) of a program: lex to lower, then the externals resolved (link). The artifact
+    is None where the program or the link holds an error."""
+    checked, obj = compile_text(text, file=file, folder=folder, root=root)
+    if obj is None:
+        return checked, None, ()
+    artifact, problems = link(obj, root=root)
+    return checked, artifact, tuple(problems)
+
+
 def dumps(document: dict) -> str:
     """The text of an object or an artifact: two spaces of indent, keys in the order they were built, one trailing
     newline. The same document gives the same text."""

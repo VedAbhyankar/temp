@@ -75,27 +75,23 @@ def test_the_golden_objects_are_the_ones_the_compiler_makes_now():
         assert toolchain.dumps(obj) == (GOLDEN / f"{name}.form.json").read_text(encoding="utf-8"), name
 
 
-def test_a_link_with_an_unresolved_external_writes_no_file(tmp_path, capsys):
-    target = tmp_path / "gone.world"
-    source = GOLDEN / "E715_record_gone.form.json"
-    assert world.main(["link", str(source), "-o", str(target), "--root", str(FIXTURE)]) == 1
-    assert not target.exists()
-    assert "error E715" in capsys.readouterr().out
+def test_a_link_with_an_unresolved_external_gives_no_artifact():
+    obj = toolchain.loads((GOLDEN / "E715_record_gone.form.json").read_text(encoding="utf-8"), "object")
+    artifact, problems = toolchain.link(obj, root=FIXTURE)
+    assert artifact is None and [p.code for p in problems] == ["E715"]
 
 
-def test_a_part_whose_hash_the_lock_does_not_hold_is_refused(tmp_path):
-    source = GOLDEN / "E706_part_changed.form.json"
-    assert world.main(["link", str(source), "-o", str(tmp_path / "x.world"), "--root", str(FIXTURE)]) == 1
-    assert not (tmp_path / "x.world").exists()
+def test_a_part_whose_hash_the_lock_does_not_hold_is_refused():
+    obj = toolchain.loads((GOLDEN / "E706_part_changed.form.json").read_text(encoding="utf-8"), "object")
+    artifact, problems = toolchain.link(obj, root=FIXTURE)
+    assert artifact is None and "E706" in [p.code for p in problems]
 
 
 def test_a_program_with_an_error_writes_no_object(tmp_path, capsys):
     bad = tmp_path / "BAD.scene"
     bad.write_text('scene "Bad"\naxes 2\nbody Ball\n  mass 1 kg\n  x (0, 20) m\nstop when landing\n')
-    assert world.main(["compile", str(bad)]) == 1
-    assert not (tmp_path / "BAD.form.json").exists()
-    assert "error E" in capsys.readouterr().out
     assert world.main(["build", str(bad)]) == 1
+    assert "error E" in capsys.readouterr().out
     assert not (tmp_path / "BAD.world").exists()
 
 
@@ -110,12 +106,6 @@ def test_building_twice_gives_the_same_bytes(tmp_path):
     second = build(BALL_DROP, tmp_path, "second.world")
     assert first.read_bytes() == second.read_bytes()
     assert first.read_bytes().endswith(b"}\n")
-
-
-def test_compile_then_link_is_build(tmp_path):
-    assert world.main(["compile", str(BALL_DROP), "-o", str(tmp_path / "b.form.json")]) == 0
-    assert world.main(["link", str(tmp_path / "b.form.json"), "-o", str(tmp_path / "linked.world")]) == 0
-    assert (tmp_path / "linked.world").read_bytes() == build(BALL_DROP, tmp_path, "built.world").read_bytes()
 
 
 def test_the_artifact_holds_the_form_the_records_and_the_stamp(tmp_path):
@@ -162,7 +152,7 @@ def test_a_stamp_of_another_engine_warns_and_strict_refuses(tmp_path, capsys):
     document["engine"]["engine_sha256"] = "0" * 64
     artifact.write_text(toolchain.dumps(document), encoding="utf-8")
     assert world.main(["run", str(artifact)]) == 0
-    assert "built by another engine" in capsys.readouterr().err
+    assert "other engine" in capsys.readouterr().err
     assert world.main(["run", str(artifact), "--strict"]) == 2
     assert "refused" in capsys.readouterr().err
 

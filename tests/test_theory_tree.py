@@ -23,13 +23,13 @@ def test_every_node_climbs_to_the_core_theory_and_every_term_has_a_source():
 def test_the_ball_drop_walks_to_the_root_with_every_correction_small():
     inference, _ = regime.for_program("worlds/tier0/BALL_DROP.scene")
     assert inference.node == tree.NEWTONIAN and inference.warning is None
-    assert any("v/c ≤ 6.6e-08" in line for line in inference.lines)
+    assert any("v/c ≤ 6.6e-8" in line for line in inference.lines)
 
 
 def test_the_kepler_world_is_newtonian_within_its_step():
     inference, _ = regime.for_program("worlds/action/KEPLER_ORBIT.scene")
     assert inference.node == tree.NEWTONIAN
-    assert any("v/c ≤ 2.7e-05" in line for line in inference.lines)
+    assert any("v/c ≤ 2.7e-5" in line for line in inference.lines)
 
 
 def test_a_particle_at_half_the_speed_of_light_is_judged_special_relativistic():

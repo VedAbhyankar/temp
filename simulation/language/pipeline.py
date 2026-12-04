@@ -1,45 +1,143 @@
-"""Sprint B26 of docs/project/plans/language_spec.md (section 12.2): the pipeline the commands of tools/world.py run.
+"""The stages of the scene language. Each stage takes the output of the stage before it (docs/language/stages.md).
 
-check(text) gives a program's errors (E1, E3): the parse's, the expansion's (parts, params, sweeps: expand.expand) and
-the checks of lower.diagnose (names, tiers and axes, values, slots and calls, statements, counts), run on the partial
-tree after a parse error (E3.3). A program with no error gives its form, or the reason its lowering waits for. A
-failure of the compiler itself is E901 (E7), printed on the program's first line, and the exit status is 2.
+    stage    input                          output
+    lex      program text                   tokens, lexical errors                         lexer.Lexed
+    parse    program text                   syntax tree, syntax errors                     parser.ParsedProgram
+    link     syntax tree                    parts in place, names resolved, link errors    Linked
+    check    linked program                 errors of types, units, tiers, assumptions     tuple of errors.Error
+    lower    checked program                intermediate form (Scene calls, action IR)     form.Form
+    run      form                           run to the stop, answers                       Ran
 
-A fragment is an example of the specification (B16): its stop and its undeclared names lie in the lines its `...`
-stands for. With `fragment`, E604 (no stop) is not reported, since those lines hold the stop; with `declare`, the names
-given are declared by those lines, as tests/test_language_names.py declares them. Nothing else is suppressed.
+lint is apart from the chain: it reads a program with no error and gives what is legal but looks wrong (Lint each).
 
-format_text(text) is the canonical text of a program (K1 to K9) or None where the parse holds an error (T3).
+check(text) runs lex to lower in one call and returns Checked: every error of the first four stages, sorted by span,
+and the form where there is no error. The checks run on the partial tree after a parse error, so one call reports the
+errors of every line. A failure of the compiler is E901 on the first line of the program.
+
+A fragment (an example of the specification whose `...` stands for lines) is checked with `fragment` (E604, no stop,
+is not reported) or `declare` (the names the elided lines declare).
 
 Standard library and the sibling modules of simulation/language only.
 """
 
 from __future__ import annotations
 
+import difflib
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
 
-from simulation.language import action, errors, expand, form as F, lower, parser, printer, tables
+from simulation.language import action, errors, expand, form as F, lexer, lower, names, parser, printer, tables
 
 ROOT = Path(__file__).resolve().parents[2]
-FAILED = "the program has an error, so it is not lowered"
-FRAGMENT_REASON = ("the program is a fragment: its stop and its declared names lie in the lines its `...` stands for, "
-                   "so it is checked and not lowered")
-SUPPRESSED_BY_FRAGMENT = ("E604",)  # the stop: a fragment's stop lies in the elided lines (B16)
+STAGES = ("lex", "parse", "link", "check", "lower", "run")
+FAILED = "the program has an error"
+FRAGMENT_REASON = "a fragment is checked and not lowered"
+SUPPRESSED_BY_FRAGMENT = ("E604",)
+
+
+# ---- lex and parse --------------------------------------------------------------------------------------------------
+
+
+def lex_stage(text: str, file: str) -> lexer.Lexed:
+    """Text to tokens (L1 to L11)."""
+    return lexer.lex(text, file=file)
+
+
+def parse_stage(text: str, file: str) -> parser.ParsedProgram:
+    """Text to the syntax tree (sections 2.2 to 2.7). The parser lexes the text itself."""
+    return parser.parse_program(text, path=file)
+
+
+# ---- link -------------------------------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Linked:
+    """A parsed program with its includes replaced by the parts' statements (each part checked against
+    worlds/scene.lock) and its names resolved.
+
+    flat: the text with the parts in place; origin: (file, line) of each line of flat; parts: F.Source of each part;
+    parsed: the parse of flat; resolution: names.Resolution; errors: the parse's, the parts' and the names' errors."""
+
+    file: str
+    text: str
+    flat: str
+    origin: Optional[tuple]
+    parts: tuple
+    parsed: parser.ParsedProgram
+    resolution: Optional[names.Resolution]
+    errors: tuple
+    expansion: object = None
+
+
+def link_stage(text: str, *, file: str, folder: Optional[Path] = None, root: Optional[Path] = ROOT,
+               parsed: Optional[parser.ParsedProgram] = None, table=None, elided=()) -> Linked:
+    """Parse to linked: includes resolved against worlds/scene.lock (E701 to E705), names resolved (E301 to E310)."""
+    folder = Path(file).parent if folder is None else Path(folder)
+    table = table if table is not None else tables.load_constructs()
+    parsed = parsed if parsed is not None else parse_stage(text, file)
+    expansion = expand.expand(text, file=file, folder=folder, root=root)
+    found = list(parsed.errors) + list(expansion.errors)
+    if parsed.tree is None:
+        return Linked(file, text, text, None, (), parsed, None, _sorted(found), expansion)
+    flat, origin, parts, program = text, None, (), parsed
+    if not (parsed.errors or expansion.errors):
+        flat, origin, parts = lower._flatten(text, file=file, folder=folder, root=root)
+        program = parser.parse_program(flat, path=file)
+        if program.tree is None:
+            return Linked(file, text, flat, origin, parts, program, None, _sorted(found + list(program.errors)),
+                          expansion)
+    declared = tuple(program.declared) + tuple(lower._Elided(name) for name in elided)
+    resolution = names.resolve(program.tree, file=file, source=flat, constructs=table, declared=declared)
+    return Linked(file, text, flat, origin, parts, program, resolution, _sorted(found + list(resolution.errors)),
+                  expansion)
+
+
+# ---- check, lower ----------------------------------------------------------------------------------------------
+
+
+def _lowering(linked: Linked, table, elided=()):
+    return lower._Lowering(linked.parsed, linked.text, linked.file, table, linked.flat, linked.origin, linked.parts,
+                           elided=elided)
+
+
+def check_stage(linked: Linked, *, table=None, elided=()) -> tuple:
+    """Linked to the errors of types, units, slots, statements, counts, tiers, axes and assumptions (the link's
+    errors not repeated)."""
+    if linked.parsed.tree is None:
+        return ()
+    table = table if table is not None else tables.load_constructs()
+    found = _lowering(linked, table, elided).checks(strict=False)
+    return _sorted(e for e in found if e not in linked.errors)
+
+
+def lower_stage(linked: Linked, *, table=None):
+    """A checked program to its form: the Scene calls in their order (I1 to I3); Tiers 0 and 1 pass through the action
+    IR (action.through). A program with sweeps gives a family: one (key, form) per member."""
+    table = table if table is not None else tables.load_constructs()
+    if lower.has_sweep(linked.text, file=linked.file):
+        return lower.lower_family(linked.text, file=linked.file, table=table,
+                                  folder=Path(linked.file).parent, root=ROOT)
+    form = _lowering(linked, table).form()
+    form, _world = action.through(form)
+    return form
+
+
+# ---- the front end in one call ------------------------------------------------------------------------------------
 
 
 @dataclass(frozen=True)
 class Checked:
-    """A program's report: its errors in the order of their spans, the sources of the files they name, its form where
-    it lowers (else None, with the reason in `lowering`)."""
+    """lex to lower in one call: the errors by span, the sources of the files they name, the form (None where the
+    program has an error, with the reason in `lowering`), and a sweep's family."""
 
     file: str
     errors: tuple
     sources: dict = field(default_factory=dict)
     form: Optional[F.Form] = None
     lowering: str = ""
-    family: tuple = ()  # a program with sweeps: one (key, form) per member (lower.lower_family, W1)
+    family: tuple = ()
 
     @property
     def compiler_failed(self) -> bool:
@@ -48,45 +146,38 @@ class Checked:
 
 def check(text: str, *, file: str, folder: Optional[Path] = None, root: Optional[Path] = ROOT,
           fragment: bool = False, declare: tuple = ()) -> Checked:
-    """The report of a program read from `file`: parts and params are read from `folder` (the file's own folder by
-    default) and the lock from `root`. See the module's notes for `fragment` and `declare`."""
+    """Run lex, parse, link, check and lower on a program read from `file`. Parts are read from `folder` (the file's
+    folder by default) and the lock from `root`."""
     folder = Path(file).parent if folder is None else Path(folder)
     table = tables.load_constructs()
     sources = {file: tuple(text.split("\n"))}
     try:
-        found = list(lower.diagnose(text, file=file, table=table, folder=folder, root=root, elided=tuple(declare)))
-        if any(error.primary.file != file for error in found):
-            sources.update(expand.expand(text, file=file, folder=folder, root=root).sources)
+        linked = link_stage(text, file=file, folder=folder, root=root, table=table, elided=tuple(declare))
+        found = list(linked.errors) + list(check_stage(linked, table=table, elided=tuple(declare)))
+        if any(error.primary.file != file for error in found) and linked.expansion is not None:
+            sources.update(linked.expansion.sources)
         if fragment:
             found = [error for error in found if error.code not in SUPPRESSED_BY_FRAGMENT]
-        found = sorted(dict.fromkeys(found), key=errors.sort_key)
+        found = _sorted(found)
         if found:
-            return Checked(file, tuple(found), sources, None, FAILED)
+            return Checked(file, found, sources, None, FAILED)
         if fragment or declare:
             return Checked(file, (), sources, None, FRAGMENT_REASON)
-        return _lowered(text, file, folder, root, table, sources)
-    except Exception as exc:  # the compiler's own failure: E901, the program's first line (E7)
-        return Checked(file, (_compiler_error(file, text, exc),), sources, None, "the compiler failed")
-
-
-def _lowered(text, file, folder, root, table, sources) -> Checked:
-    if lower.has_sweep(text, file=file):
         try:
-            family = lower.lower_family(text, file=file, table=table, folder=folder, root=root)
+            lowered = lower_stage(linked, table=table)
         except lower.LowerError as refusal:
             return Checked(file, tuple(refusal.errors), sources, None, FAILED)
         except lower.NotLowered as waiting:
             return Checked(file, (), sources, None, str(waiting))
-        return Checked(file, (), sources, None, "", family)
-    try:
-        lowered = lower.lower(text, file=file, table=table, folder=folder, root=root)
-    except lower.LowerError as refusal:
-        return Checked(file, tuple(refusal.errors), sources, None, FAILED)
-    except lower.NotLowered as waiting:
-        return Checked(file, (), sources, None, str(waiting))
-    lowered, _world = action.through(lowered)  # A1: Tiers 0 and 1 run through the action IR, bit for bit today's calls
-    lowered = action.with_its_integrator(lowered)  # A1: a world of the action's rows names the step it is taken by
-    return Checked(file, (), sources, lowered, "")
+        if isinstance(lowered, tuple):
+            return Checked(file, (), sources, None, "", lowered)
+        return Checked(file, (), sources, lowered, "")
+    except Exception as exc:  # the compiler's own failure: E901 on the first line
+        return Checked(file, (_compiler_error(file, text, exc),), sources, None, "the compiler failed")
+
+
+def _sorted(found) -> tuple:
+    return tuple(sorted(dict.fromkeys(found), key=errors.sort_key))
 
 
 def _compiler_error(file: str, text: str, exc: BaseException) -> errors.Error:
@@ -97,53 +188,59 @@ def _compiler_error(file: str, text: str, exc: BaseException) -> errors.Error:
 
 
 def report_text(checked: Checked) -> str:
-    """The error block of a report (E1, E3): every error in the text form, then `and N errors more` past 50."""
+    """The errors in the text form of E1; past 50, `and N errors more`."""
     return errors.format_report(checked.errors, checked.sources)
 
 
 def summary_text(checked: Checked) -> str:
-    """The summary line that check prints after the errors (T2): `FILE: 0 errors.` or `FILE: N errors.`"""
-    if checked.errors:
-        return f"{checked.file}: {len(checked.errors)} errors."
-    return f"{checked.file}: 0 errors."
+    """`FILE: N errors.`"""
+    return f"{checked.file}: {len(checked.errors)} errors."
 
 
 def record_lines(checked: Checked) -> list:
-    """The summary of a program with no error (T2): the tier, the axes, the calls by phase, the watches, and the
-    default records (S35), each with its assumption. A program that does not lower says why, in a line."""
+    """A program with no error as key-value lines: tier, axes, calls by phase, watches, film, defaults."""
+    from simulation.language.table import columns, keys
     if checked.family:
-        keys = ", ".join(key for key, _form in checked.family)
-        return [f"  a family of {len(checked.family)} members (sweep): {keys}."]
+        return keys([("family", ", ".join(key for key, _form in checked.family))])
     form = checked.form
     if form is None:
-        return [f"  not lowered: {checked.lowering}."] if checked.lowering else []
-    stated = form.tier.stated is not None
-    lines = [f"  tier {form.tier.stated if stated else form.tier.needed}"
-             f"{', stated' if stated else ', not stated'}; the constructs need tier {form.tier.needed}.",
-             f"  axes {form.axes}; {len(form.calls)} calls: " + "; ".join(
-                 f"phase {phase}, {sum(1 for c in form.calls if c.phase == phase)}"
-                 for phase in sorted({c.phase for c in form.calls})) + "."]
-    labels = ", ".join(w.label for w in form.watches)
-    lines.append(f"  watches: {labels or 'none'}.")
+        return keys([("lowered", f"no: {checked.lowering}")]) if checked.lowering else []
+    stated = form.tier.stated
+    phases = " ".join(f"{phase}:{sum(1 for c in form.calls if c.phase == phase)}"
+                      for phase in sorted({c.phase for c in form.calls}))
+    pairs = [("tier", f"{stated if stated is not None else '-'} (needs {form.tier.needed})"),
+             ("axes", form.axes), ("calls", f"{len(form.calls)}  by phase {phases}"),
+             ("watches", " ".join(w.label for w in form.watches) or "-")]
     if form.film is not None:
         film = form.film
-
-        def count(n, word):
-            return f"{n} {word}{'' if n == 1 else 's'}"
-
-        size = "{} x {}".format(*film.size) if film.size is not None else "1920 x 1080"
-        lines.append(f"  film: {count(len(film.shots), 'shot')}, {count(len(film.captions), 'caption')}, "
-                     f"{count(len(film.stills), 'still')}, {film.fps if film.fps is not None else 60} fps, {size}"
-                     f"{'' if film.shots else ', the default shot'}.")
+        size = "{}x{}".format(*film.size) if film.size is not None else "1920x1080"
+        pairs.append(("film", f"{len(film.shots)} shots, {len(film.captions)} captions, {len(film.stills)} stills, "
+                              f"{film.fps if film.fps is not None else 60} fps, {size}"))
+    lines = keys(pairs)
     if form.defaults:
-        lines.append("  defaults:")
-        lines.extend(f"    {d.sentence} ({d.assumption})" for d in form.defaults)
+        lines += ["defaults"] + ["  " + line for line in
+                                 columns(None, [(d.slot if d.slot == d.construct else f"{d.construct}.{d.slot}", _plain(d.value), d.assumption)
+                                                for d in form.defaults])]
     return lines
+
+
+def _plain(value) -> str:
+    for name in ("word", "text", "n"):
+        if hasattr(value, name):
+            return str(getattr(value, name))
+    if hasattr(value, "on"):
+        return "on" if value.on else "off"
+    if hasattr(value, "value"):
+        return repr(value.value)
+    return str(value)
+
+
+# ---- the canonical form and lint -------------------------------------------------------------------------------
 
 
 def format_text(text: str, file: str = "program.scene") -> Optional[str]:
     """The canonical text of a program (K1 to K9), or None where its parse holds an error or the printer refuses its
-    tree (PrinterError: a word the table does not hold)."""
+    tree."""
     parsed = parser.parse_program(text, path=file)
     if parsed.errors or parsed.tree is None:
         return None
@@ -152,3 +249,57 @@ def format_text(text: str, file: str = "program.scene") -> Optional[str]:
     except printer.PrinterError:
         return None
 
+
+@dataclass(frozen=True)
+class Lint:
+    """A finding of lint: its kind, its line (0 for the whole file), and what it found."""
+
+    kind: str
+    line: int
+    text: str
+
+
+def lint(text: str, *, file: str, folder: Optional[Path] = None) -> tuple:
+    """What is legal but looks wrong, in a program with no error:
+    format: a line the canonical form writes differently (the first such line);
+    default: a setting the program leaves to the Scene's default (integrator, metric, ...), with its assumption;
+    unused: a let, param or watch that no statement reads."""
+    checked = check(text, file=file, folder=folder)
+    if checked.errors:
+        return ()
+    found = []
+    canonical = format_text(text, file)
+    if canonical is not None and canonical != text:
+        diff = difflib.SequenceMatcher(None, text.split("\n"), canonical.split("\n"))
+        first = next((op for op in diff.get_opcodes() if op[0] != "equal"), None)
+        if first is not None:
+            found.append(Lint("format", first[1] + 1, "not in canonical form (world.py fmt)"))
+    if checked.form is not None:
+        for d in checked.form.defaults:
+            found.append(Lint("default", 0, f"{d.construct} {_plain(d.value)}: the Scene's default ({d.assumption})"))
+    found.extend(_unused(text, file))
+    return tuple(found)
+
+
+def _unused(text: str, file: str) -> list:
+    """The lets, params and watches that no other line names."""
+    import re
+    parsed = parser.parse_program(text, path=file)
+    if parsed.tree is None:
+        return []
+    from simulation.language import syntax as S
+    lines = text.split("\n")
+    out = []
+    for statement in parsed.tree.body.statements:
+        alt = statement.alternative
+        if isinstance(alt, (S.Let, S.Param)):
+            name, kind = alt.name.text, "let" if isinstance(alt, S.Let) else "param"
+        elif isinstance(alt, S.Watch) and alt.rest is not None and alt.rest.target is not None:
+            name, kind = alt.head.text, "watch"
+        else:
+            continue
+        own = statement.span.start_line
+        pattern = re.compile(rf"(?<![\w.]){re.escape(name)}(?!\w)")
+        if not any(pattern.search(line.split("#", 1)[0]) for n, line in enumerate(lines, start=1) if n != own):
+            out.append(Lint("unused", own, f"{kind} {name} is not read"))
+    return out
