@@ -527,6 +527,8 @@ class SandboxWindow(
         for law in self.law_checks:
             scene.set_law_check(law, True)
         self._warned = set()
+        self._refusal_note = ""  # a refusal met in the last scene is not this one's (A0.11)
+        self.last_error = ""
         self.selected = None
         self.strobe = None
         self.comparisons = []
