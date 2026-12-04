@@ -132,7 +132,7 @@ def record_lines(checked: Checked) -> list:
 
         size = "{} x {}".format(*film.size) if film.size is not None else "1920 x 1080"
         lines.append(f"  film: {count(len(film.shots), 'shot')}, {count(len(film.captions), 'caption')}, "
-                     f"{count(len(film.stills), 'still')}, {film.fps if film.fps is not None else 30} fps, {size}"
+                     f"{count(len(film.stills), 'still')}, {film.fps if film.fps is not None else 60} fps, {size}"
                      f"{'' if film.shots else ', the default shot'}.")
     if form.defaults:
         lines.append("  defaults:")

@@ -213,7 +213,8 @@ def evidence_lines(answer) -> list:
     if sigma is None:
         lines.append(record + ", printed with no uncertainty (no sigma).")
     else:
-        lines.append(record + f" +- {quantity_text(sigma)} (one standard uncertainty).")
+        lines.append(f"    record {measurement.label}: {_measured_text(measurement.value, sigma)}"
+                     " (one standard uncertainty).")
     lines.append(f"    source: {measurement.source.citation}, {measurement.source.where}.")
     if comparison.separation is None:
         gap = comparison.prediction - measurement.value
@@ -223,10 +224,34 @@ def evidence_lines(answer) -> list:
         lines.append(f"    separation {comparison.separation:.4g} standard uncertainties"
                      f" (at least {comparison.least:.4g}).")
     if comparison.model_error is not None:
-        lines.append(f"    model error {quantity_text(comparison.model_error.size)}"
+        lines.append(f"    model error {_estimate_text(comparison.model_error.size, 2)}"
                      f" ({comparison.model_error.basis}); combined with the sigma: "
-                     f"{quantity_text(comparison.combined)}.")
+                     f"{_estimate_text(comparison.combined, 2)}.")
     return lines
+
+
+def _unit_of(q) -> str:
+    unit = numbers.coherent_unit(q.dimension, angle=getattr(q, "angle", 0))
+    return "" if unit in ("", "1") else f" {unit}"
+
+
+def _estimate_text(q, digits: int) -> str:
+    """An estimate (a model error, a combination with one): its value to `digits` significant figures and its unit,
+    never "exactly": the size is a labelled estimate, and the figures past its digits mean nothing."""
+    return f"{float(f'{q.value:.{digits}g}')!r}{_unit_of(q)}"
+
+
+def _measured_text(value, sigma) -> str:
+    """A measured value as `value +- sigma`: the sigma to two significant figures, the value to the sigma's last
+    figure (the least count it supports)."""
+    s = float(f"{sigma.value:.2g}")
+    if s == 0.0:
+        return f"{_estimate_text(value, 6)} +- {_estimate_text(sigma, 2)}"
+    from math import floor, log10
+    place = 1 - int(floor(log10(s)))
+    v = round(value.value, place)
+    text = f"{v:.{max(place, 0)}f}"
+    return f"{text}{_unit_of(value)} +- {s:.{max(place, 0)}f}{_unit_of(sigma)}"
 
 
 def value_text(value) -> str:
