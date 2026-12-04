@@ -38,6 +38,7 @@ from physics.analytical.lagrangian import LagrangianSystem
 from physics.analytical.potentials import planet_pull
 from physics.gravitation.units import PLANETS
 from mathematics.quantity import agrees as quantities_agree
+from simulation import action_world
 from simulation.language import errors, evaluate, form as F, signatures
 from simulation.language import syntax as S
 
@@ -48,6 +49,8 @@ APPARATUS_CALLS = ("set_step_size", "set_axes", "carry_model_error", "watch_posi
                    "watch_meeting", "stop_when", "stop_at_time", "set_clock_register", "bend", "set_integrator")
 FIELD_CALLS = ("set_planet", "schedule_acceleration")
 NONVARIATIONAL_CALLS = ("rest_when",)
+STEP_BY_ACTION = True  # the bodies with a mass step by their action (A10.9); tools/language_parity.py turns it off
+# for the side it compares against, today's closed forms
 ACTION_TIERS = ("0", "1")  # the tiers whose programs lower through the IR in A1 (section 5)
 
 
@@ -162,6 +165,8 @@ def from_form(form: F.Form) -> ActionWorld:
             body = _ref_name(_value(call, "object_id"))
             nonvariational.append(Part("impact", f"{body} comes to rest where its watch fires (a perfectly inelastic "
                                        "impact)", (body,), {}, index))
+        elif method == "step_by_action":  # the action's own step, made again from the world (calls)
+            continue
         elif method in APPARATUS_CALLS:
             apparatus.append(Part("apparatus", method, origin=index))
             if method == "bend":
@@ -219,8 +224,14 @@ def calls(world: ActionWorld) -> tuple:
             if call.method == "add_object":
                 args["a"] = replace(args["a"], value=field_of[particle.name].data["a"])
             out.append(replace(call, args=args))
-        else:
+        elif call.method != "step_by_action":  # made again below, from the world
             out.append(call)
+    for particle in world.free if STEP_BY_ACTION else ():  # a body with a mass steps by its action's Stormer-Verlet (A10.9); a body with no
+        # mass, its acceleration given, keeps the closed form: a zero-degree-of-freedom constraint x(t), exact
+        if particle.mass is not None and particle.place is not None and particle.velocity is not None:
+            made = form.calls[particle.origin]
+            out.append(F.Call("step_by_action", made.phase, made.word, made.span,
+                              {"object_id": F.Argument(F.Reference("body", particle.name))}))
     return tuple(out)
 
 
@@ -301,26 +312,8 @@ def _vector(value, axes):
 
 
 def _single(name, axes, params, uniform, scheduled, pulled):
-    """One particle's system: q its place's components; U = -m a . x for a uniform field (per unit mass, m = 1), minus
-    m a_k . x for each scheduled field while it acts, plus the planet's pull (A5.27)."""
-    coordinates = Coordinates(*((f"{name}.{AXIS_NAMES[i]}", METRE) for i in range(axes)))
-
-    def places(q, t, p):
-        return [numbers.vector(*q[:axes])]
-
-    def potential(q, t, p):
-        x = _place_vector(q, 0, axes)
-        total = 0.0 * (p.m * _dot(x, x) * p.per_s2)  # a zero of the kind and dimension of an energy
-        if uniform:
-            total = total - p.m * _dot(p.a, x)
-        for k in range(scheduled):
-            if _acts(t, getattr(p, f"from{k}"), getattr(p, f"until{k}", None)):
-                total = total - p.m * _dot(getattr(p, f"a{k}"), x)
-        if pulled:
-            total = total + planet_pull(p.m, x, p.gm, p.radius)
-        return total
-
-    return LagrangianSystem(coordinates, params, potential, places=places, masses=("m",), name=name)
+    """One particle's system (simulation/action_world.py, particle_system), the one the Scene steps a body by."""
+    return action_world.particle_system(name, axes, params, uniform, scheduled, pulled)
 
 
 def _dot(a, b):

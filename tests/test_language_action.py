@@ -93,3 +93,18 @@ def test_the_turning_hoops_assumptions_are_read_from_its_world():
     assert "an open system: the motor" in text
     assert "A0.3" not in text and "A0.13" not in text and "A0.15" not in text
     assert "a point in space" in text and "implicit-midpoint" in text
+
+
+def test_ball_drop_steps_by_its_action_and_lands_in_the_closed_forms_step():
+    from simulation import readings
+    from simulation.language import pipeline, run as language_run
+    path = ROOT / "worlds/tier0/BALL_DROP.scene"
+    checked = pipeline.check(path.read_text(), file=str(path))
+    assert any(c.method == "step_by_action" for c in checked.form.calls)
+    made = language_run.run(checked.form)
+    scene = made.scene
+    body = next(iter(scene.objects()))
+    assert scene.stepped_by_action(body.id)
+    assert abs(float(scene.time.value) - 2.019) < 1e-9  # the step the closed form lands in (2.018 s)
+    v = readings.reading_of(scene, body.id).v.components[1]
+    assert v.lower <= -19.8269 + 1e-4 and v.upper >= -19.8269 - 1e-4

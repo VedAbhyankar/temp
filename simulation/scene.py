@@ -415,6 +415,13 @@ def _down(value):
     return math.nextafter(value, -math.inf)
 
 
+def _widened(q, d):
+    """A quantity whose ranges are widened by d on each side, rounded outward (A0.8, A5.6)."""
+    if d == 0.0:
+        return q
+    return _quantity.Quantity.from_ends(q.value, _down(q.lower - d), _up(q.upper + d), q.dimension)
+
+
 def _closing_time(gap, speed, size, pull, near):
     """The longest time, in seconds, a gap of `gap` metres takes to close (A4.4, item 108).
 
@@ -789,6 +796,7 @@ class Scene(
         self._joined = set()  # A4.9: the pairs a "stick" joined, each moving as one body
         self._held_pulls = {}  # A4.4: each body's acceleration held over a contact step, a range
         self._integrator = "explicit euler"
+        self._action_bodies = {}  # A10.9: id -> [its action's system, its acceleration at the step's start]
         self._fields = {}  # name -> engine field (A5.15)
         self._members = {}  # name -> set of the ids of the bodies registered to it
         self._on = {}  # name -> whether the field acts
@@ -2123,12 +2131,64 @@ class Scene(
         """The bodies with a mass, in the order they were added."""
         return [o for o in self._objects.values() if o.mass is not None]
 
+    def step_by_action(self, object_id):
+        """A10.9: step a body with a mass by Stormer-Verlet, the variational step of its action
+        L = 1/2 m |v|^2 - U (simulation/action_world.py, particle_system), U the planet's pull
+        (A5.27); its accelerations are the Euler-Lagrange equations' by nested duals (A10.2), in
+        the proven arithmetic. Each step's truncation, h^2/6 |a1 - a0| in place and h/6 |a1 - a0|
+        in velocity, is added to its ranges, an estimate (A5.6). Chosen before a run."""
+        from simulation import action_world
+        obj = self._objects[object_id]
+        if self._steps:
+            raise ValueError("a body's step is chosen before a run (A10.9)")
+        if obj.mass is None:
+            raise ValueError(f"{obj.name} has no mass: its closed form steps it exactly (A10.9)")
+        if self._on.get("gravitation") or self._acts_on("uniform field", obj):
+            raise ValueError(f"{obj.name} feels a field its action does not hold yet: the planet's pull "
+                             "alone is in it (A10.9)")
+        axes = self.axes
+        params = {"m": obj.mass, "per_s2": _quantity.Quantity(1.0, _quantity.DIMENSIONLESS
+                                                               / (_quantity.SECOND * _quantity.SECOND))}
+        pulled = self._acts_on("planet", obj)
+        if pulled:
+            params["gm"], params["radius"] = PLANETS[self.planet]
+        system = action_world.particle_system(obj.name, axes, params, False, 0, pulled)
+        self._action_bodies[object_id] = [system, None]
+        self._world = None
+        logger.info("step_by_action: %s", object_id)
+
+    def stepped_by_action(self, object_id):
+        """Whether the body steps by its action's Stormer-Verlet (A10.9)."""
+        return object_id in self._action_bodies
+
+    def _action_step(self, obj):
+        """One Stormer-Verlet step of a body held by its action (A10.9), its truncation estimated (A5.6)."""
+        held = self._action_bodies[obj.id]
+        system, h, t = held[0], self._step_size, self._time
+        if self._forces_on(obj, weight=False):  # A10.9: the action holds the planet's pull alone
+            raise ValueError(f"{obj.name} has a force its action does not hold (A10.9)")
+        x, v = obj.particle.x, obj.particle.v
+        line = not hasattr(x, "components")
+        q, w = ([x], [v]) if line else (list(x.components), list(v.components))
+        a0 = held[1] or system.accelerations(q, w, t)
+        q1 = [qi + h * wi + (0.5 * h * h) * ai for qi, wi, ai in zip(q, w, a0)]
+        a1 = system.accelerations(q1, w, t + h)  # U holds no velocity: q_ddot reads the place alone
+        w1 = [wi + (0.5 * h) * (ai + bi) for wi, ai, bi in zip(w, a0, a1)]
+        jump = [abs(bi.value - ai.value) + ai.radius + bi.radius for ai, bi in zip(a0, a1)]
+        h_ = abs(float(h.value))
+        q1 = [_widened(c, h_ * h_ / 6.0 * d) for c, d in zip(q1, jump)]  # A5.6: an estimate
+        w1 = [_widened(c, h_ / 6.0 * d) for c, d in zip(w1, jump)]
+        held[1] = a1
+        obj.particle.x = q1[0] if line else Vector(*q1)
+        obj.particle.v = w1[0] if line else Vector(*w1)
+
     def _world_bodies(self):
         """The bodies with a mass Tier 5's World steps: every one no spring holds (A9.17)."""
         return [
             o
             for o in self._massive_bodies()
             if not self._oscillation.holds(o.id) and not self._charges.holds(o.id)
+            and o.id not in self._action_bodies  # A10.9: its action's Stormer-Verlet steps it
         ]  # A11.12: a charge is stepped by Boris
 
     def _pulling_environment(self, bodies):
@@ -5077,7 +5137,8 @@ class Scene(
         bends.negative_mass_reach(self)  # A2.2: where a negative mass is taken, and where refused
         if self._at_start() and not self._lookahead:  # A5.16: the laws are checked from here
             self._laws_start, self._law_breaks = self._system_totals(), {}
-        planet_bodies = [o for o in self._world_bodies() if self._acts_on("planet", o)]
+        held = [self._objects[i] for i in self._action_bodies]  # A10.9: their closed forms bounded too
+        planet_bodies = [o for o in self._world_bodies() + held if self._acts_on("planet", o)]
         ground_turns = self.planet_turning is not None and not self._fields["planet"].centred
         if planet_bodies and ground_turns:  # A5.30, A5.45: a centred planet's scene is
             # inertial about its centre and its bodies need no term; the ground's refuses
@@ -5129,6 +5190,10 @@ class Scene(
                 if held is not None:  # A8.10: the constraints' torque acts through the step
                     obj.particle.apply_torque(held)
                 clock_start = self._gravity_clock_start(obj)  # A15a.5: the clock and the pull, this step
+                if obj.id in self._action_bodies and not aristotle:  # A10.9: its action's step
+                    self._action_step(obj)
+                    self._gravity_clock_end(obj, clock_start)
+                    continue
                 if obj.mass is not None:
                     if aristotle:  # A2.3 bent: the speed follows the force, v = F / R
                         self._aristotle_step(obj, medium)
@@ -5269,7 +5334,8 @@ class Scene(
             margin = a.axis_sizes() * (dt * dt)
             span = [between(p, q) for p, q in zip(_parts(x0), _parts(x1))]  # axis by axis (A1.17)
             region = _whole(span, self._axes).widened_by(margin)
-            if not world:  # the step took the pull at x0: what it left out, on the body's ranges
+            if not world and obj.id not in self._action_bodies:  # the step took the pull at x0: what
+                # it left out, on the body's ranges; Stormer-Verlet reads the pull at both ends (A10.9)
                 within = planet.variation(region, x0, self.metric)
                 obj.particle.x = x1.widened_by(within * (0.5 * dt * dt))
                 obj.particle.v = obj.particle.v.widened_by(within * dt)
@@ -5308,8 +5374,8 @@ class Scene(
             if not (agrees(particle.x, x) and agrees(particle.v, v)):  # A0.29, A0.9: ranges overlap
                 raise ValidationError(
                     f"{obj.name} at t = {self._time}: "
-                    f"simulated x = {particle.x}, v = {particle.v}; "
-                    f"calculator x = {x}, v = {v}: the declared error ranges do not overlap"
+                    f"simulated x = {particle.x!r}, v = {particle.v!r}; "
+                    f"calculator x = {x!r}, v = {v!r}: the declared error ranges do not overlap"
                 )
             if obj.shape is not None:  # A6.11: its turning, against the turning calculator
                 theta, omega = obj.spins[-1].state(self._time)

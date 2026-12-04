@@ -9,7 +9,7 @@ through the action IR (`simulation/language/action.py`). The pipeline runs each 
 | call | in the action |
 |---|---|
 | `add_object` | a particle per unit mass, and a uniform-field term L = 1/2 \|v\|^2 + a . x (the closed form steps it exactly) |
-| `add_body` | a particle of its mass, pulled by the planet's term where the scene has one |
+| `add_body` | a particle of its mass, pulled by the planet's term where the scene has one; stepped by Störmer–Verlet on its action (`step_by_action`) |
 | `set_planet` | a field term, U = the planet's pull on each body with a mass (A5.27) |
 | `schedule_acceleration` | a scheduled field term: L holds t, so the time shift is broken at the switch |
 | `add_path`, `add_curve` | a prescribed path, a holonomic constraint that leaves the body no degree of freedom |
@@ -30,6 +30,47 @@ through the action IR (`simulation/language/action.py`). The pipeline runs each 
 - At the start of every one of the 94 runs the Euler-Lagrange accelerations of each group, by nested duals in the
   proven arithmetic, agree with the Scene's acceleration within their ranges.
 - `python tools/world.py principles FILE` reports on each of the 94; no program is left on today's path.
+
+## The action drives the steps (2026-12-04, A1 step B2)
+
+A body with a mass now steps by its action: the lowering adds `step_by_action(BODY)` for it, and the Scene advances
+it by Störmer–Verlet, the variational step of L = 1/2 m |v|^2 - U, whose accelerations are the Euler-Lagrange
+equations of `simulation/action_world.py`'s `particle_system` by nested duals, in the proven arithmetic (A10.9). Each
+step's truncation, h^2/6 |a1 - a0| in place and h/6 |a1 - a0| in velocity, is added to the ranges as an estimate
+(A5.6). A body with no mass and its acceleration given keeps the exact closed form: its motion is a prescribed x(t),
+a constraint that leaves it no degree of freedom, and the closed form is the exact solution of its Euler-Lagrange
+equation. A prescribed path is likewise fully constrained and stays as it is. Three programs have bodies with a mass:
+BALL_DROP, STONE_FROM_THE_MAST and GALILEOS_FOLIO_116V_FLIGHTS.
+
+Parity is now "equal run within ranges" (`tools/language_parity.py --action`): the preset's side steps by today's
+closed forms, the program's by the action, and each body's place and velocity after 20 steps, each watch's event (its
+window of one step overlapping the other's, the states there) and the final states must agree within their ranges.
+Seven batches, each under 3 minutes:
+
+- Tier 0: 42 of 42 equal.
+- Tier 1: 41 equal, 6 "equal run, calls differ", 5 "readings differ".
+
+The 11 that are not "equal" are the 11 of the record above, each a call the program makes otherwise than its preset
+(add_curve against add_path, a body's x or a, a stop's time, a schedule in place of a body). None comes from the
+action: the 3 programs with a mass are equal in their runs except GALILEOS_FOLIO_116V_FLIGHTS, whose program starts
+"Slides from 828" 0.1 m from the preset's (x = 0.139 m against 0.039 m), the difference of the calls. Six of the
+earlier 11 now read "equal run": compared within their ranges, their runs agree where the bits did not.
+
+What changes in the readings. The landing step is the same in all three (BALL_DROP lands in the step ending at
+2.019 s, as before), and the velocity there agrees (-19.8269 m/s). The ranges narrow: BALL_DROP's place at the stop is
+-0.015283 m ± 1.7e-7 m against the old (0, |y| ≤ 0.016 m), whose width was forward Euler's declared error; Störmer–
+Verlet's nominal value agrees with an RK4 reference at dt = 1e-6 s to 4e-13 m/s. STONE_FROM_THE_MAST's horizontal speed
+falls from 5 to 4.99998 m/s over the flight: the planet's pull is radial, and 10 m from the plumb line it has a
+horizontal part g x / R, read by both paths.
+
+A defect found on the way: the closed form's bound for the planet's pull (A5.28) was gathered only for the World's
+bodies, so a body held by another stepper had its calculator unbounded; the bound now covers the action's bodies too,
+and the Verlet body is checked against it every step (A0.29).
+
+The sandbox sweep (`tools/sandbox_sweep.py`) on BALL_DROP, STONE_FROM_THE_MAST, GALILEOS_FOLIO_116V_FLIGHTS,
+LEDGE_THROW, THROWN_UP, LAUNCH_45, CHASE, ROCKET, RAIN_AND_CAR and HEAD_ON: all play and stay in view; the three with
+a mass cost as before (worst frame 19, 6 and 40 ms with the action against 20, 5 and 37 ms with the closed forms; the
+ten bodies of GALILEOS_FOLIO_116V_FLIGHTS had one stall on both paths). A run of BALL_DROP takes 2.3 s against 2.1 s.
 
 ## What does not fit yet
 

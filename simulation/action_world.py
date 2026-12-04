@@ -56,6 +56,51 @@ def value_of(obj):
     return quantity(obj)
 
 
+def particle_system(name, axes, params, uniform, scheduled, pulled):
+    """One particle's system: q its place's components; U = -m a . x for a uniform field (per unit mass, m = 1), minus
+    m a_k . x for each scheduled field while it acts, plus the planet's pull (A5.27)."""
+    coordinates = Coordinates(*((f"{name}.{AXIS_NAMES[i]}", METRE) for i in range(axes)))
+
+    def places(q, t, p):
+        return [numbers.vector(*q[:axes])]
+
+    def potential(q, t, p):
+        x = _place_vector(q, 0, axes)
+        total = 0.0 * (p.m * _dot(x, x) * p.per_s2)  # a zero of the kind and dimension of an energy
+        if uniform:
+            total = total - p.m * _dot(p.a, x)
+        for k in range(scheduled):
+            if _acts(t, getattr(p, f"from{k}"), getattr(p, f"until{k}", None)):
+                total = total - p.m * _dot(getattr(p, f"a{k}"), x)
+        if pulled:
+            total = total + planet_pull(p.m, x, p.gm, p.radius)
+        return total
+
+    return LagrangianSystem(coordinates, params, potential, places=places, masses=("m",), name=name)
+
+
+def _place_vector(q, offset, axes):
+    return numbers.vector(*q[offset:offset + axes]) if axes > 1 else q[offset]
+
+
+def _dot(a, b):
+    return a.dot(b) if hasattr(a, "dot") else a * b
+
+
+def _middle(x):
+    while hasattr(x, "value") and not isinstance(x, (float, int)):
+        x = x.value
+    return float(x)
+
+
+def _acts(t, start, until):
+    """Whether a scheduled field acts at t (A0.26): from its moment on, until its end if it has one."""
+    now = _middle(t)
+    if now < _middle(start):
+        return False
+    return until is None or now < _middle(until)
+
+
 class ActionSystem(LagrangianSystem):
     """A LagrangianSystem made from a world of the action's rows, with its start, its integrator, its Rayleigh function
     (or None) and the world it was read from (for the principles report)."""

@@ -120,3 +120,24 @@ Each choice the plan left open, taken by the lane with its reason; the owner may
    promises in the Systems panel are judged at the same probe.
 9. Tiers 0 and 1 readings are compared as quantities with their ranges (E at the start against E at the stop); a
    body's state after an impact at its watch is not compared.
+
+## Decisions (milestone A1, part B, 2026-12-04, item 94)
+
+10. Decision 1 is replaced: a body with a mass in Tiers 0 and 1 steps by Störmer–Verlet on its action (`step_by_action`,
+    A10.9), the accelerations from `action_world.particle_system`'s Euler-Lagrange equations in the proven arithmetic.
+    A body with no mass and a given a(t), and a prescribed path, keep the exact closed form: each is a constraint that
+    leaves zero degrees of freedom, so nothing is left for an integrator to find. Reason: the action drives the motion
+    wherever there is motion to find; where the motion is given, the closed form is the exact solution.
+11. The Verlet body stays a Scene body (watches, readings, evidence and the calculator's check unchanged) rather than a
+    Tier 10 system in the Lagrangian component. Reason: the watches and the evidence read bodies; the step costs
+    one proven Euler-Lagrange evaluation (0.4 ms), against 20 ms a step for the Scene's World with velocity Verlet,
+    which carries its ranges by sensitivities.
+12. The truncation of each Verlet step is an estimate added to the ranges, h^2/6 |a1 - a0| in place and h/6 |a1 - a0| in
+    velocity (A5.6), not a proven bound. Reason: Verlet's local error is O(h^3) times the change of the pull, and
+    these overstate it; the calculator's proven A5.28 bound checks the body every step.
+13. Parity under `--action` is "equal run within ranges" (`compare_readings_within`): the preset side runs with
+    `action.STEP_BY_ACTION` off, the program side with it on.
+14. The principles report derives its assumptions from the world (particles and axes, fields, constraints moving or
+    fixed, the integrator the run used, the non-variational parts); A0.3 is listed only for a world nothing outside
+    drives, and an open system names what does work on it.
+

@@ -475,11 +475,15 @@ def integrator(world, groups, scene):
         return method, {"stormer-verlet": ("A10.9", "A10.7"), "implicit-midpoint": ("A10.8", "A10.7"),
                         "rk4": ("A10.10",), "forward-euler": ("A10.10",)}.get(method, ())
     massive = any(p.mass is not None for p in world.free)
-    stepped = getattr(scene, "integrator", None) if scene is not None else ("velocity verlet" if massive else None)
+    held = bool(getattr(scene, "_action_bodies", None)) if scene is not None else massive and action.STEP_BY_ACTION
+    if massive and held:
+        return ("Stormer-Verlet, the variational step of L = T - U, for the bodies with a mass (its truncation "
+                "estimated, A5.6); the exact closed form for the bodies with no mass, a zero-degree-of-freedom "
+                "x(t)", ("A10.9", "A5.6", "A0.18"))
     planet = any(t.kind == "planet field" for t in world.terms)
+    stepped = getattr(scene, "integrator", None) if scene is not None else None
     if massive and stepped and stepped != "explicit euler":
-        return (f"{stepped} for the bodies with a mass (Stormer-Verlet, the variational step of L = T - U), the "
-                "closed form for the bodies with no mass", ("A5.5", "A5.6", "A0.18"))
+        return f"{stepped} for the bodies with a mass, the closed form for the rest", ("A5.5", "A5.6", "A0.18")
     if massive and planet:
         return ("the closed form of the planet's pull held over each step, its error bounded (A5.28)",
                 ("A0.15", "A0.18"))
