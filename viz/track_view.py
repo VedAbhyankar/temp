@@ -168,9 +168,20 @@ class TrackView(QWidget):
         if self.vertical:
             spacing = min(110.0, max(28.0, (self.width() - 2 * MARGIN - 80) / count))
             return MARGIN + 70 + spacing * (index + 0.5)
-        axis = self.height() - MARGIN
-        spacing = min(60.0, max(22.0, (axis - 30) / count))
-        return axis - 34 - spacing * index
+        axis = self._axis_y()
+        return axis - 34 - self._spacing() * index
+
+    def _spacing(self):
+        """The distance between the lanes stacked above a line drawn across."""
+        count = max(1, len(self._bodies))
+        return min(60.0, max(22.0, (self.height() - MARGIN - 30) / count))
+
+    def _axis_y(self):
+        """The pixel of a line drawn across: the line with its lanes above it stands a little below the
+        canvas's middle, under the watches' labels, so the canvas's height is shared above and below it."""
+        foot = self.height() - MARGIN
+        band = 34 + self._spacing() * max(1, len(self._bodies))
+        return min(foot, max(0.5 * self.height() + 0.5 * band, band + 150.0))
 
     def _point(self, along, across):
         return QPointF(across, along) if self.vertical else QPointF(along, across)
@@ -208,7 +219,7 @@ class TrackView(QWidget):
 
     def _draw_axis(self, painter, ink, quiet):
         low, high = self.visible_range()
-        axis = MARGIN + 34 if self.vertical else self.height() - MARGIN
+        axis = MARGIN + 34 if self.vertical else self._axis_y()
         painter.setPen(QPen(ink, 1.5))
         painter.drawLine(
             self._point(self.to_screen(low), axis), self._point(self.to_screen(high), axis)
@@ -290,7 +301,7 @@ class TrackView(QWidget):
             if self.vertical:
                 painter.drawLine(QPointF(MARGIN + 34, along), QPointF(self.width() - 6, along))
             else:
-                painter.drawLine(QPointF(along, 6), QPointF(along, self.height() - MARGIN))
+                painter.drawLine(QPointF(along, 6), QPointF(along, self._axis_y()))
         taken = [
             self._body_label(metrics, i, b)[3].adjusted(-3, -2, 3, 2)
             for i, b in enumerate(self._bodies)
@@ -299,7 +310,7 @@ class TrackView(QWidget):
             left = MARGIN + 34
             field = QRectF(left, 4, self.width() - left - 4, self.height() - MARGIN - 6)
         else:
-            field = QRectF(4, 24, self.width() - 8, 0.55 * (self.height() - MARGIN) - 20)  # below the title
+            field = QRectF(4, 24, self.width() - 8, 0.55 * self._axis_y() - 20)  # below the title
 
         def slots(along, wide, high):
             if self.vertical:  # level lines: labels at the right edge, above the line, then below

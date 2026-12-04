@@ -20,7 +20,7 @@ At t = 1.4401 s, it is at the top, 10.19 m up and 20.4 m along, moving sideways 
 
 At t = 2 s, it is 28.28 m along and 8.65 m up, falling at 5.50 m/s.
 
-At t = 2.882 s, it lands 40.76 m along, falling at 14.16 m/s, and the run stops.
+At t = 2.882 s, the run stops at the step past the ground: the ball is 40.76 m along, falling at 14.16 m/s. The watch places the landing between 2.880 s and 2.883 s, around the calculator's 2.880 s at 40.73 m and 14.14 m/s.
 
 ### What it shows
 

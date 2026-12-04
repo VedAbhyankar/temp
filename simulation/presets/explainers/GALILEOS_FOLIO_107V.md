@@ -26,7 +26,7 @@ At t = 3.308 s, 1192 punti, at 6.015 beats.
 
 At t = 3.856 s, 1620 punti, at 7.011 beats.
 
-At t = 4.394 s, 2104 punti, at 7.989 beats; at 4.4 s the run stops with the ball at 1.983 m, moving at 0.90 m/s. Every passage falls within 0.015 beats of a whole beat.
+At t = 4.394 s, the ball passes 2104 punti, at 7.989 beats; at 4.4 s the run stops with the ball at 1.983 m, moving at 0.90 m/s. Every passage falls within 0.015 beats of a whole beat.
 
 ### What it shows
 

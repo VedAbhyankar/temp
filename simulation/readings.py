@@ -186,7 +186,7 @@ def stop_label(scene):
         return "none"
     if isinstance(stop, Watch):
         return f"when {watch_label(scene, stop)}"
-    return f"at t = {stop.value:g} {stop.dimension}"
+    return f"at t = {stop.value:.8g} {stop.dimension}"  # eight figures, as the clock: no 2.36059e+06 s
 
 
 @state_cached
