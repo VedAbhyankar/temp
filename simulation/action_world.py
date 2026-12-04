@@ -47,6 +47,13 @@ def quantity(obj):
                               Dimension(length, time, mass=mass, temperature=temperature, current=current))
 
 
+def _number(x):
+    """The float at the bottom of a Jet, a Dual or a Quantity."""
+    while not isinstance(x, (float, int)):
+        x = x.value
+    return float(x)
+
+
 def value_of(obj):
     """A quantity or a vector of them from the JSON of a form value."""
     if obj is None:
@@ -105,9 +112,10 @@ class ActionSystem(LagrangianSystem):
     """A LagrangianSystem made from a world of the action's rows, with its start, its integrator, its Rayleigh function
     (or None) and the world it was read from (for the principles report)."""
 
-    def __init__(self, *args, rayleigh=None, world=None, start=None, method=None, **kwargs):
+    def __init__(self, *args, rayleigh=None, world=None, start=None, method=None, parts=(), **kwargs):
         super().__init__(*args, **kwargs)
         self.rayleigh, self.world, self.start, self.method = rayleigh, world, start, method
+        self.parts = tuple(parts)  # (the subsystem it heats or None, its Rayleigh function) for each dissipation
         self.probed = True  # its symmetries are judged at a generic state beside the start too (A10.6)
 
     def accelerations(self, q, q_dot, t, route=None):
@@ -146,6 +154,25 @@ class ActionSystem(LagrangianSystem):
             return super().velocities(q, p, t)
         mass, offset = self.mass_and_offset(q, t)
         return linear.general_solve(mass, [pi - bi for pi, bi in zip(p, offset)])
+
+    def powers(self, q, q_dot, t):
+        """[(the subsystem or None, P)]: the power each Rayleigh function takes from the motion, P = q_dot . dR/dq_dot
+        (Lagrange-d'Alembert: dE/dt = -P), by one dual along q_dot itself, floats or nested duals as given."""
+        p = self.p(False)
+        out = []
+        for into, part in self.parts:
+            tag = numbers.new_tag(False)
+            out.append((into, numbers.slope(part(q, [numbers.seeded(v, v, tag) for v in q_dot], t, p), tag)))
+        return out
+
+    def power_rates(self, q, q_dot, t):
+        """[(the subsystem or None, P, dP/dt)] along the motion: the state seeded by its own rates (q_dot, q_ddot, 1)."""
+        a = [_number(x) for x in self.accelerations(list(q), list(q_dot), t)]
+        tag = numbers.new_tag(False)
+        qs = [numbers.seeded(x, v, tag) for x, v in zip(q, q_dot)]
+        vs = [numbers.seeded(v, ai, tag) for v, ai in zip(q_dot, a)]
+        return [(into, _number(pw), _number(numbers.slope(pw, tag)))
+                for into, pw in self.powers(qs, vs, numbers.seeded(t, 1.0, tag))]
 
     def rayleigh_value(self, q, q_dot, t):
         """R at the state (zero where the world has none)."""
@@ -206,7 +233,8 @@ def build(text):
         params["gm"], params["radius"] = PLANETS[planet]
     params["joule"] = Quantity(1.0, Dimension(2, -2, mass=1))  # the zero of an energy is 0 J
     params["watt"] = Quantity(1.0, Dimension(2, -3, mass=1))  # the zero of a Rayleigh function is 0 W
-    rayleighs = [t["data"]["tree"]["tree"] for t in world["nonvariational"] if t["kind"] == "dissipation"]
+    dissipations = [t for t in world["nonvariational"] if t["kind"] == "dissipation"]
+    rayleighs = [t["data"]["tree"]["tree"] for t in dissipations]
     context = _Context(names, anchor_index, coordinate_index, makers, axes)
 
     def places(q, t, p):
@@ -246,11 +274,18 @@ def build(text):
                 total = total + evaluate(tree, env)
             return total
 
+    def one(tree):
+        def part(q, q_dot, t, p):
+            here = places(q, t, p)
+            return evaluate(tree, context.env(q, t, p, here, _velocities(places, q, q_dot, t, p)))
+        return part
+
+    parts = [((d["data"].get("into") or {}).get("text"), one(d["data"]["tree"]["tree"])) for d in dissipations]
     negative = any(quantity(p["mass"]).upper < 0.0 for p in world["particles"])
     method = "rk4" if rayleigh is not None or negative else None  # a variational step needs a positive M (A10.9)
     return ActionSystem(Coordinates(*coordinates), params, potential, places=places, masses=tuple(masses),
                         kinetic=kinetic, name=world.get("name", "the world"), rayleigh=rayleigh, world=world,
-                        start=(start_q, start_rate), method=method)
+                        start=(start_q, start_rate), method=method, parts=parts)
 
 
 class _Context:

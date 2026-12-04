@@ -141,3 +141,31 @@ def test_the_rod_is_listed_under_constraints_not_the_non_variational_parts():
     sections = dict(principles.report(world))
     assert any("holonomic constraint" in line for line in sections["Constraints"])
     assert not any("holonomic" in line for line in sections["The non-variational parts"])
+
+
+def test_friction_heats_the_sheet_and_the_balance_closes():
+    import math
+    from simulation import subsystems
+    from simulation.language import pipeline, run as language_run
+    path = ROOT / "worlds/action/FRICTION_HEATS_FLOOR.scene"
+    made = language_run.run(pipeline.check(path.read_text(), file=str(path)).form)
+    found = subsystems.report(made.scene.lagrangian_component().records["world"])
+    sheet = found["subsystems"][0]
+    assert found["closed"] and found["least_power"] > 0.0 and sheet["entropy"] > 0.0
+    # the closed form: x(t) = -x_f + x_f cos wt + (v0/w) sin wt, x_f = mu g/w^2, and U = mu m g x(0.4 s)
+    g = 398600441522203.8 / 6371008.8**2
+    x_f = 0.3 * g / 4.0
+    x = -x_f + x_f * math.cos(0.8) + math.sin(0.8)
+    assert abs(sheet["u"] - 0.3 * 0.5 * g * x) < 1e-9
+    assert abs(sheet["t"] - (293.15 + sheet["u"] / 8.97)) < 1e-12
+
+
+def test_the_grid_places_couplings_at_their_lowest_common_ancestor():
+    from physics.theories import grid, tree
+    newton, special = grid.Place(tree.NEWTONIAN), grid.Place(tree.SPECIAL)
+    assert grid.lca(newton, special) == special
+    assert grid.lca(newton, grid.Place(tree.NEWTONIAN, grid.LUMPED)) == newton
+    mixed = grid.Coupling("field", "x", ("a", "b"), (newton, grid.Place(tree.QUANTUM_MECHANICS)))
+    assert not mixed.derivable and "not derivable" in mixed.note
+    assert not grid.domain(newton).holds({"speed": 0.3 * tree.C}, 1e-6)
+    assert grid.domain(newton).holds({"speed": 1.0}, 1e-6)

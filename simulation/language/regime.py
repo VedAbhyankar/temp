@@ -74,7 +74,7 @@ def states_of(world, scene, names, most=400):
     planet = scene.planet if scene is not None and not callable(scene.planet) else None
     gm, radius = (PLANETS[planet] if planet in PLANETS else (None, None))
     for key, body in (names or {}).items():
-        if key[0] != "body":
+        if key[0] != "body" or hasattr(body, "system"):
             continue
         body_id = getattr(body, "id", body)
         samples = _body_states(scene, body_id)
@@ -109,7 +109,7 @@ def precision_of(scene, names, states):
     """(metres, basis): the length the run resolves (see the module's docstring for the order of the bases)."""
     widest = 0.0
     for key, body in (names or {}).items():
-        if key[0] == "body":
+        if key[0] == "body" and not hasattr(body, "system"):  # an action world's particle has no trace of its own
             trace = scene.trace(getattr(body, "id", body))
             if len(trace.time):
                 widest = max([widest] + [trace.radii("x", i)[-1] for i in range(trace.axes)])

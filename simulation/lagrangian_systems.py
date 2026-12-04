@@ -31,6 +31,7 @@ from physics.analytical.coordinates import Coordinates, PhaseState, State
 from physics.analytical.lagrangian import LagrangianSystem
 from mathematics.linear import SingularMassError
 from physics.analytical.section import PoincareSection
+from simulation import subsystems
 
 READS_METRIC = ("central power",)  # A1.3: the kinds whose pull measures by the universe's metric
 UNIVERSE_KEYS = {"metric": "A1.3", "exponent": "A5.3"}  # a central pull's laws, as bent (A0.43)
@@ -50,7 +51,7 @@ class Record:
     shadow at half the substep, and what each step logged."""
 
     __slots__ = (
-        "name", "kind", "parameters", "system", "start", "method", "dt", "phase", "shadow", "quarter", "spans",
+        "name", "kind", "parameters", "system", "start", "method", "dt", "phase", "shadow", "quarter", "spans", "ledger",
         "history", "twin_of", "offset", "symplectic", "kept_start", "promises", "steps", "mass",
         "universe", "e_start",
     )  # fmt: skip
@@ -69,6 +70,7 @@ class Record:
         self.phase = self.system.to_phase(State(q, q_dot, 0.0))
         self.shadow = self.quarter = self.phase
         self.spans = None  # a world of the action's rows: each run's substep states over the last step (A10.10)
+        self.ledger = subsystems.Ledger() if getattr(self.system, "parts", ()) else None  # A19.8: the energy taken
         self.mass = None
         if self.method == "stormer-verlet":  # A10.9: M checked constant once, then kept
             self.mass = integrators.separable_mass(self.system, list(q), 0.0)
@@ -346,6 +348,8 @@ class Systems:
                         quarter.append(record.quarter)
                     spans += [shadow, quarter]
                 record.spans = spans
+                if spans is not None and record.ledger is not None:  # A19.8: dissipation into the subsystems
+                    record.ledger.add(record.system, spans)
             except (
                 integrators.UnsolvedStepError,
                 SingularMassError,

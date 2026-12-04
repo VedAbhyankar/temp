@@ -299,6 +299,8 @@ def report(world, scene=None, names=None):
     sections.append(("Well-posedness", _posedness(world, groups)))
     sections.append(("Constraints", _constraints(world)))
     sections.append(("The non-variational parts", _nonvariational(world)))
+    if world.subsystems or any("into" in part.data for part in world.nonvariational):
+        sections.append(("Subsystems and couplings", subsystem_lines(world, scene)))
     sections.append(("The regime", _regime(world, groups)))
     sections.append(("The assumptions", _assumptions(world, groups, scene)))
     return sections
@@ -368,13 +370,53 @@ def _central_power(world, system, state):
 def _nonvariational(world):
     lines = []
     for p in world.nonvariational:
-        effect = {"dissipation": "lowers E at the rate 2R (R quadratic in the velocities); breaks the time shift's "
-                                 "promise and every momentum it touches",
+        into = p.data.get("into")
+        effect = {"dissipation": "lowers E at P = q_dot . dR/dq_dot (2R where R is quadratic in the velocities, R "
+                                 "where it is of degree one); breaks the time shift's promise and every momentum it "
+                                 "touches; the energy goes into " + (into.text if into is not None else
+                                                                     "the surroundings"),
                   "impact": "takes the body's momentum and kinetic energy at the event; no symmetry survives it",
                   "rate law": "a first-order law v = k x has no Lagrangian of the form T - U; the body is outside "
                               "the action"}.get(p.kind, "")
         lines.append(f"{p.kind}: {p.label}" + ("; the body is outside the action" if "Lagrangian" in p.label else f". {effect}"))
     return lines or ["none: the world is variational whole"]
+
+
+def subsystem_lines(world, scene):
+    """Each subsystem's place on the grid and its state after the run, each coupling's place, and the balance."""
+    from physics.theories import grid
+    from simulation import subsystems
+    theory = world.theory if world.theory in grid.tree.NODES else grid.tree.NEWTONIAN
+    mechanics = grid.Place(theory, grid.PARTICLES)
+    lines = [f"motion           {mechanics.name()}"]
+    places = {"motion": mechanics}
+    for part in world.subsystems:
+        places[part.label] = grid.Place(theory, part.data["grain"].text)
+        lines.append(f"{part.label:<16} {places[part.label].name()}")
+    for part in world.nonvariational:
+        into = part.data.get("into")
+        if into is None:
+            continue
+        coupling = grid.Coupling("dissipation", part.label, ("motion", into.text),
+                                 (mechanics, places.get(into.text, mechanics)))
+        lines.append(f"{part.label:<16} motion -> {into.text}, {coupling.note}; a fitted law where its coefficient is "
+                     "measured (A19.8)")
+    record = scene.lagrangian_component().records.get("world") if scene is not None else None
+    found = subsystems.report(record) if record is not None else None
+    if found is None:
+        return lines
+    for row in found["subsystems"]:
+        n = grid.particles_of_a_solid(row["capacity"])
+        tau = f"{row['relaxation'] / record.phase.t:.2g}" if row["relaxation"] and record.phase.t else "not read"
+        lines += [f"{row['name']}.U          {row['u']:.6g} J",
+                  f"{row['name']}.T          {row['t0']:.6g} K -> {row['t']:.8g} K (dT = U/C = {row['u'] / row['capacity']:.4g} K)",
+                  f"{row['name']}.S          +{row['entropy']:.4g} J/K >= 0 (least P {found['least_power']:.3g} W)",
+                  f"{row['name']}.grain      tau/t {tau}; 1/sqrt(N) {1 / math.sqrt(n):.2g} (N = C/3k_B, Dulong-Petit)"]
+    r = found["residuals"]
+    lines += [f"E0 - E - U       {r[0]:.3g} J at h; {r[1]:.3g} at h/2; {r[2]:.3g} at h/4",
+              f"balance          {'closed' if found['closed'] else 'NOT closed'}: extrapolated {found['extrapolated']:.2g} "
+              f"+- {found['window']:.2g} J (order {found['order']}, ratio {found['ratio']:.3g}), an estimate (A19.8)"]
+    return lines
 
 
 def _constraints(world):

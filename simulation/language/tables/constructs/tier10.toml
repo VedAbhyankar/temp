@@ -229,6 +229,7 @@ word = "dissipation"
 forms = ["dissipation <name> <rate>"]
 slots.name = { type = "text", required = true }
 slots.rate = { type = "expression", required = true, assumption = "A10.1" }
+slots.into = { type = "text", required = false, assumption = "A19.8" }
 phase = 3
 once = false
 tier = "10"
@@ -236,4 +237,24 @@ assumption = "A10.1"
 since = 1
 calls = []
 say = "the Rayleigh function {name} is R = {rate}: non-variational, the Lagrange-d'Alembert principle, E falls at 2R"
+slot_say = { into = "the energy {name} takes from the motion goes into {into}'s internal energy U" }
 example = "particle Bob\n  mass 1 kg\n  place (0.6 m, -0.8 m)\n  velocity (0 m/s, 0 m/s)\nanchor Pivot\n  place (0 m, 0 m)\ndissipation drag 1/2 * 0.3 kg/s * dot(Bob.v, Bob.v)"
+
+[[construct]]
+word = "subsystem"
+forms = ["subsystem <name>"]
+slots.name = { type = "text", required = true }
+slots.grain = { type = "word: lumped", required = false, default = "lumped", assumption = "A19.8", words = { lumped = { tier = "10", assumption = "A19.8", engine = "lumped" } } }
+slots.capacity = { type = "quantity J/K", required = true, assumption = "A19.8" }
+slots.temperature = { type = "quantity K", required = true, assumption = "A19.8" }
+slots.relaxation = { type = "quantity s", required = false, assumption = "A19.8" }
+phase = 3
+once = false
+tier = "10"
+assumption = "A19.8"
+since = 1
+calls = []
+declares = "body"
+say = "the subsystem {name}, a lumped body in equilibrium of heat capacity {capacity}, at {temperature}: its temperature rises by the energy it takes over C"
+slot_say = { capacity = "{owner}'s heat capacity is {capacity}", temperature = "{owner} starts at {temperature}", relaxation = "{owner}'s internal relaxation time is {relaxation}", grain = "{owner} is coarse-grained to {grain}" }
+example = "subsystem Floor\n  capacity 45 J/K\n  temperature 293.15 K"

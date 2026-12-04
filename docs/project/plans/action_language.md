@@ -232,3 +232,17 @@ C1. The doubled Richardson estimate of an action watch's event (decision 15) is 
     (Verlet's local truncation by interval Taylor remainders, accumulated by the step map's Lipschitz constant) was
     weighed and left: its growth factor exp(L t) widens ROD_PENDULUM's window to about 1e-5 s, and the a priori
     enclosure of each step for a general action world is a sprint of its own; it stays open.
+C2. The two axes live in `physics/theories/grid.py` beside the tree: axis one is the tree read as a graph (Newtonian
+    has two parents, post-Newtonian and, gravity off, special-relativistic, by (v/c)^2/4), axis two the grain
+    (particles; continuum by Kn^2 and 1/sqrt(N); lumped by tau/t, Incropera's lumped capacitance). A place is a pair;
+    its domain of validity is every term above it on both axes, its margin the precision share over the largest
+    correction (A4's predicate); a coupling lives at the lowest common ancestor, and one that meets only at the Core
+    Theory (classical with quantum) is flagged not derivable. STATE_MAPS hold the map across Newtonian <-> special
+    for A4's handover. The tree's own infer is unchanged. Reason: A4's runtime needs a predicate per place and a
+    lowest common ancestor; the tree's single parent could not give Newtonian -> special.
+C3. Surface: `subsystem NAME` (capacity, temperature, relaxation, grain lumped) and a `dissipation`'s block slot
+    `into NAME`. The motion is the implicit subsystem at (theory, particles). Reason: no new grammar; a block slot.
+C4. The energy a dissipation takes, P = q_dot . dR/dq_dot by one dual, is integrated per run (h, h/2, h/4) by the
+    trapezoid with Euler-Maclaurin's end correction (order four, as RK4); T = T0 + U/C; P >= 0 checked on A19.8's
+    line every substep; the balance E0 - E - U closes by C1's Richardson rule. FRICTION_HEATS_FLOOR stops at 0.4 s,
+    before the block's first turn, where Coulomb's force flips and a step that holds the kink loses its order.
