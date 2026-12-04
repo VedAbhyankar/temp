@@ -118,7 +118,7 @@ def lower_stage(linked: Linked, *, table=None):
     table = table if table is not None else tables.load_constructs()
     form = _lowering(linked, table).form()
     form, _world = action.through(form)
-    return form
+    return action.with_its_integrator(form)  # A10.9: a world of the action's rows names the step it is taken by
 
 
 # ---- the front end in one call ------------------------------------------------------------------------------------

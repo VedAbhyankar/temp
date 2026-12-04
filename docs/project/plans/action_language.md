@@ -340,3 +340,7 @@ A4.9. The sandbox's band (viz/theory_band.py) sits under the run bar, one 12 px 
       shows the edge, the parameter's value, the correction against the share and the margin across the step;
       hovering a stretch shows its theory and its margin at its end. It reads simulation.handover.band(scene) and
       hides where no system hands over.
+A4.10. ROD_PENDULUM's watch test failed on main from the code, not the expectation: the stage split (pipeline's
+      lower_stage) dropped action.with_its_integrator, so a world of the action's rows kept the Scene's default
+      integrator name (explicit Euler) in its form while the world was stepped by its own. Restored in lower_stage.
+      The watch's window holds the world's own half period, 1.0290895130 s, and is under 1e-9 s wide.
