@@ -20,8 +20,10 @@ a constraint between them.
 <!-- include: 09_rod_pendulum.scene -->
 ```scene
 scene "A pendulum made by a rod"
-axes 2
+
 tier 10
+
+axes 2
 step 0.001 s
 planet earth
 theory newtonian
@@ -33,6 +35,7 @@ particle Bob
 anchor Pivot
   place (0 m, 0 m)
 constraint rod distance(Bob, Pivot) = 1 m
+
 stop at 2 s
 ```
 
@@ -131,8 +134,10 @@ of the time. A bead slides on a hoop of radius 0.2 m that a motor turns about it
 <!-- include: 09_turning_hoop.scene -->
 ```scene
 scene "A bead on a turning hoop"
-axes 3
+
 tier 10
+
+axes 3
 step 0.001 s
 planet earth
 theory newtonian
@@ -143,6 +148,7 @@ coordinate theta
 particle Bead
   mass 0.05 kg
   place_by (0.2 m * sin(theta) * cos(10 rad/s * t), -0.2 m * cos(theta), 0.2 m * sin(theta) * sin(10 rad/s * t))
+
 stop at 2 s
 ```
 
@@ -201,8 +207,10 @@ function R, here R = 1/2 b |v|^2, and the row's name marks it: `dissipation`.
 <!-- include: 09_damped_oscillator.scene -->
 ```scene
 scene "A damped oscillator"
-axes 2
+
 tier 10
+
+axes 2
 step 0.001 s
 theory newtonian
 
@@ -212,8 +220,9 @@ particle Block
   velocity (0 m/s, 0 m/s)
 anchor Wall
   place (0 m, 0 m)
-potential spring 1/2 * 8 N/m * distance(Block, Wall)^2
-dissipation drag 1/2 * 0.4 kg/s * dot(Block.v, Block.v)
+potential spring 1 / 2 * 8 N/m * distance(Block, Wall)^2
+dissipation drag 1 / 2 * 0.4 kg/s * dot(Block.v, Block.v)
+
 stop at 10 s
 ```
 
