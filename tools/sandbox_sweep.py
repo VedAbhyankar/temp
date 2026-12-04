@@ -292,7 +292,9 @@ def main(argv=None):
     keys = args.keys or preset_keys(tuple(args.tier))
     if args.part:
         index, parts = (int(n) for n in args.part.split("/"))
-        keys = keys[index::parts]
+        if not 1 <= index <= parts:
+            parser.error("--part I/N counts I from 1 to N")
+        keys = keys[index - 1::parts]  # 1/N starts at the first preset: N parts cover every one
     for key in keys:
         try:
             row = sweep_one(app, window, key, args.frames, args.immediate, args.zoomed)
