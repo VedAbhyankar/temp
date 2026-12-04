@@ -63,11 +63,12 @@ class ActionSystem(LagrangianSystem):
     def __init__(self, *args, rayleigh=None, world=None, start=None, method=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.rayleigh, self.world, self.start, self.method = rayleigh, world, start, method
+        self.probed = True  # its symmetries are judged at a generic state beside the start too (A10.6)
 
     def accelerations(self, q, q_dot, t, route=None):
         """q_ddot from M q_ddot = f - dR/dq_dot: the Euler-Lagrange equations with the Rayleigh function's force, each
         derivative by nested duals (A10.2)."""
-        if self.rayleigh is None:
+        if self.rayleigh is None and not self.indefinite:
             return super().accelerations(q, q_dot, t, route)
         route = route or ("places" if self.from_places else "lagrangian")
         if route == "places":
@@ -77,12 +78,29 @@ class ActionSystem(LagrangianSystem):
         proven = numbers.is_proven(q)
         dims = self._dims(q, q_dot, proven)
         p = self.p(proven)
-        for i in range(len(q)):
+        for i in range(len(q) if self.rayleigh is not None else 0):
             tag = numbers.new_tag(proven)
             v = list(q_dot)
             v[i] = numbers.seeded(v[i], self._unit(proven), tag)
             right[i] = right[i] - numbers.slope(self.rayleigh(q, v, t, p), tag, dims["v"][i])
-        return linear.solve(mass, right)
+        return self._solve(mass, right)
+
+    @property
+    def indefinite(self):
+        """Whether a mass is negative (A2.2 bent): M is then indefinite, solved by elimination with nonzero pivots
+        in place of L D L^T, which takes a positive-definite M (A10.3)."""
+        p = self.p(False)
+        return any(getattr(p, name) < 0.0 for name in self.masses)
+
+    def _solve(self, mass, right):
+        return linear.general_solve(mass, right) if self.indefinite else linear.solve(mass, right)
+
+    def velocities(self, q, p, t):
+        """q_dot = M^-1 (p - b), M indefinite where a mass is negative (A2.2 bent)."""
+        if not self.indefinite:
+            return super().velocities(q, p, t)
+        mass, offset = self.mass_and_offset(q, t)
+        return linear.general_solve(mass, [pi - bi for pi, bi in zip(p, offset)])
 
     def rayleigh_value(self, q, q_dot, t):
         """R at the state (zero where the world has none)."""
@@ -183,7 +201,8 @@ def build(text):
                 total = total + evaluate(tree, env)
             return total
 
-    method = "rk4" if rayleigh is not None else None
+    negative = any(quantity(p["mass"]).upper < 0.0 for p in world["particles"])
+    method = "rk4" if rayleigh is not None or negative else None  # a variational step needs a positive M (A10.9)
     return ActionSystem(Coordinates(*coordinates), params, potential, places=places, masses=tuple(masses),
                         kinetic=kinetic, name=world.get("name", "the world"), rayleigh=rayleigh, world=world,
                         start=(start_q, start_rate), method=method)

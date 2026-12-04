@@ -199,6 +199,13 @@ def symmetries(world, system, states):
         verdict = noether.verdict(system, family, judged)
         a, b = _drift(system, family, states)
         rows.append((family.name, verdict, f"the momentum along {action.AXIS_NAMES[axis]}", a, b))
+    for i, (name, dimension) in enumerate(zip(system.coordinates.names, system.coordinates.dimensions)):
+        if dimension == METRE:
+            continue  # a place's component: its translation is judged above
+        shift = noether.Shift(i, f"a shift of the angle {name}")
+        verdict = noether.verdict(system, shift, judged)
+        a, b = _drift(system, shift, states)
+        rows.append((shift.name, verdict, f"the momentum conjugate to {name}", a, b))
     if world.axes >= 2:
         anchors = [a for a in world.anchors]
         centre = None
@@ -251,6 +258,10 @@ def report(world, scene=None, names=None):
             share = abs(b - a) / max(abs(a), 1e-300) if a != 0.0 else abs(b - a)
             lines.append(f"{label}: {name}: {verdict}; keeps {kept}; {a:.10g} at the start, {b:.10g} at the end "
                          f"(drift {share:.2g}{' of it' if a != 0.0 else ''})")
+        if len(states) > 1 and _places_move(system, states[0]):
+            e0, e1 = _energy(system, states[0]), _energy(system, states[-1])
+            lines.append(f"{label}: E = T + U is not kept, {e0:.10g} J at the start and {e1:.10g} J at the end: "
+                         "the constraint moves, and what holds it to its motion does work on the body")
         translations = [v for n, v, *_ in found if n.startswith("a translation")]
         if translations and all(v != noether.BROKEN for v in translations):
             invariance.append(f"{label}: every translation is kept and T = 1/2 m |v|^2: L is Galilean invariant "
@@ -354,7 +365,9 @@ def _regime(world, groups):
         record = None if world.form is not None else system_record(groups)
         for q, v, t in (states if record is None else _picks(record, 200)):
             speeds.extend(_speeds(system, q, v, t))
-    if speeds:
+    if speeds and max(speeds) == 0.0:
+        lines.append("v/c = 0 at the start, which is at rest: the run's speeds are read by tools/world.py principles")
+    elif speeds:
         lines.append(f"v/c at most {max(speeds) / C:.3g} over the states read: Newtonian kinematics, its model error "
                      f"of order (v/c)^2 = {(max(speeds) / C) ** 2:.2g}")
     planet = next((t for t in world.terms if t.kind == "planet field"), None)

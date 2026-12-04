@@ -1,0 +1,18 @@
+language 1
+scene "A damped oscillator"
+  description "A 0.5 kg block on a spring of 8 N/m with a drag of 0.4 kg/s, on a level air table: the Rayleigh function R = 1/2 b |v|^2 is not part of the action, and E falls at 2R."
+  no_evidence "an idealized oscillator with the scenario's own numbers: the table's support balances the planet's pull, a drag proportional to the speed"
+axes 2
+tier 10
+step 0.001 s
+theory newtonian
+
+particle Block
+  mass 0.5 kg
+  place (0.2 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+anchor Wall
+  place (0 m, 0 m)
+potential spring 1/2 * 8 N/m * distance(Block, Wall)^2
+dissipation drag 1/2 * 0.4 kg/s * dot(Block.v, Block.v)
+stop at 10 s

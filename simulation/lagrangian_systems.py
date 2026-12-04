@@ -73,7 +73,12 @@ class Record:
             self.mass = integrators.separable_mass(self.system, list(q), 0.0)
         self.history = [(0.0, self.phase, self.hamiltonian(self.phase))]
         self.symplectic, self.steps = None, 0
-        self.promises = noether.promised_quantities(self.system, [(q, q_dot, 0.0)])
+        judged = [(q, q_dot, 0.0)]
+        if getattr(self.system, "probed", False):  # a world of the action's rows: also a generic state beside the
+            # start, so a symmetry the start holds by its place alone (a body on an axis) is not promised (A10.6)
+            judged.append(([x + 0.37 * (i + 1) for i, x in enumerate(q)],
+                           [v + 0.23 * (i + 1) for i, v in enumerate(q_dot)], 0.41))
+        self.promises = noether.promised_quantities(self.system, judged)
         self.kept_start = self.kept_now()
         self.e_start = _e(self, self.phase)
 
