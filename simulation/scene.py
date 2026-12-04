@@ -4804,16 +4804,16 @@ class Scene(
             if start is None:
                 continue
             system = record.system
-            shadow = system.to_state(record.shadow) if record.shadow is not None else None
-            found = action_watches.crossing(system, watch, system.to_state(start), system.to_state(record.phase),
-                                            shadow)
+            runs = record.spans or [[start, record.phase]]
+            found = action_watches.crossing(system, watch, [[system.to_state(x) for x in run] for run in runs],
+                                            record.method)
             if found is None:
                 continue
-            window, came = found
+            window, came, reason = found
             number = len(self._occurrences[watch]) + 1
             occurrence = Occurrence(watch, number, self._time, {}, 1 if came > 0.0 else -1)
             occurrence.window = window
-            occurrence.reason = "an estimate: the cubic's distance from the quintic's root (A10.14)"
+            occurrence.reason = reason
             self._occurrences[watch].append(occurrence)
             noticed.append(occurrence)
         return noticed

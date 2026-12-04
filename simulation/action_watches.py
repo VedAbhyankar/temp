@@ -5,13 +5,22 @@ A particle of an action world is no Scene body: its place is a function of the s
 same call, watch_position, with an ActionPart in place of the body's id, and the Scene hands it here.
 
 A watch is the zero of a reading g(q, q_dot, t) - target: a particle's place or velocity on an axis, or a coordinate
-or its rate. At the end of each of the Scene's steps the reading is taken at the system's states before and after;
-where its sign changes the event lies in the step. It is found on the step's interpolant of Hermite's form, order
-five, which matches q, q_dot and q_ddot at both ends (physics/analytical/section.py): the reading at the quintic's
-state, its root by bisection. Its window is the distance to the root found on the cubic, which matches q and q_dot
-alone, an estimate of the cubic's error that bounds the quintic's by the factor h^2 the orders differ by; to it is
-added the integrator's error, Richardson's estimate from the shadow run at half the substep (A10.10), as a time.
-Each window is labelled an estimate (A10.14).
+or its rate. After each of the Scene's steps the reading is taken at the states of the step's substeps; where its sign
+changes the event lies in that substep. It is found on the substep's interpolant of Hermite's form, order five, which
+matches q, q_dot and q_ddot at both ends (physics/analytical/section.py): the reading at the quintic's state, its
+root by bisection; the root on the cubic, which matches q and q_dot alone, is an estimate of the quintic's error
+(A10.14).
+
+The integrator's error in the event time is Richardson's (A10.10). The system runs three times, at its substep h, at
+h/2 (the shadow) and at h/4 (the quarter run), and each run's event time is found as above: t1, t2, t4. An integrator
+of order p has t_h = t* + C h^p + D h^r + ..., with r = p + 2 for a symmetric step (Stormer-Verlet, the implicit
+midpoint rule: its expansion holds even powers alone) and r = p + 1 otherwise. Eliminating C from two runs gives
+R_a = t2 + (t2 - t1)/(2^p - 1) and R_b = t4 + (t4 - t2)/(2^p - 1), each in error by a term of order r. Where the
+errors are in their asymptotic range, |e_b| <= |e_a|/2 (the order-r term falls by 2^r between the pairs), and then
+|e_b| <= |R_a - R_b|: from e_a - e_b = R_a - R_b, |e_a| <= |R_a - R_b| + |e_a|/2, so |e_a| <= 2 |R_a - R_b| and
+|e_b| <= |e_a|/2 <= |R_a - R_b|. The event is reported at R_b, its window |R_a - R_b| plus the widest of the three
+interpolation estimates, labelled an estimate. The asymptotic range is checked on the leading term, the measured ratio
+(t2 - t1)/(t4 - t2) at least 2; below it the window is infinite and says so. No factor enters the window.
 
 Standard library, mathematics/ and physics/.
 """
@@ -22,10 +31,10 @@ import math
 
 from mathematics import numbers
 from mathematics.quantity import SECOND, Quantity
-from physics.analytical import section
+from physics.analytical import integrators, section
 
 
-SAFETY = 2.0  # Richardson's estimate doubled: on ROD_PENDULUM's half period it fell 5e-10 s short of an RK4 reference
+SYMMETRIC = ("stormer-verlet", "implicit-midpoint")  # A10.10: steps whose error expansion holds even powers alone
 
 
 class ActionPart:
@@ -87,36 +96,101 @@ def reading(system, watch, q, q_dot, t):
     return _float(parts[watch.axis or 0]) - watch.target
 
 
-def crossing(system, watch, before, after, shadow=None):
-    """(t, window) of the event between two States of the system h apart (floats), or None where the reading keeps
-    its sign through the step. With `shadow`, the state at the step's end of the run at half the substep, the window
-    also holds the integrator's error: Richardson's estimate of the reading's error, 4/3 of its difference from the
-    shadow's (an order-two step), times SAFETY for the terms past h^2, over the reading's rate (A10.10)."""
-    g0 = reading(system, watch, before.q, before.q_dot, before.t)
-    g1 = reading(system, watch, after.q, after.q_dot, after.t)
-    if g0 == 0.0 or (g0 < 0.0) == (g1 < 0.0) and g1 != 0.0:
-        return None
-    h = after.t - before.t
+def _ends(system, before, after):
+    """Each coordinate's (q0, v0, a0, q1, v1, a1) over one substep, for Hermite's interpolants."""
     a0 = [_float(x) for x in system.accelerations(list(before.q), list(before.q_dot), before.t)]
     a1 = [_float(x) for x in system.accelerations(list(after.q), list(after.q_dot), after.t)]
-    ends = [(before.q[k], before.q_dot[k], a0[k], after.q[k], after.q_dot[k], a1[k]) for k in range(len(before.q))]
+    return [(before.q[k], before.q_dot[k], a0[k], after.q[k], after.q_dot[k], a1[k]) for k in range(len(before.q))]
+
+
+def _bisect(f, lo, hi):
+    """The root of f between lo and hi, where f changes sign, by bisection."""
+    rising = f(lo) < f(hi)
+    for _ in range(section.BISECTIONS):
+        mid = 0.5 * (lo + hi)
+        if (f(mid) < 0.0) == rising:
+            lo = mid
+        else:
+            hi = mid
+    return 0.5 * (lo + hi)
+
+
+def _event_on(system, watch, before, after, lo=0.0, hi=1.0):
+    """(t, interpolation width, g at the substep's start) of the event on the substep before to after, its root
+    sought in s from lo to hi (beyond [0, 1] the polynomials are carried past the substep's ends), or None where the
+    reading keeps its sign there."""
+    h = after.t - before.t
+    ends = _ends(system, before, after)
 
     def fine(s):
-        q = [section._quintic(e, h, s) for e in ends]
-        v = [section._quintic_rate(e, h, s) for e in ends]
-        return reading(system, watch, q, v, before.t + s * h)
+        return reading(system, watch, [section._quintic(e, h, s) for e in ends],
+                       [section._quintic_rate(e, h, s) for e in ends], before.t + s * h)
 
     def coarse(s):
-        q = [section._cubic(e, h, s) for e in ends]
-        v = [e[1] + s * (e[4] - e[1]) for e in ends]
-        return reading(system, watch, q, v, before.t + s * h)
+        return reading(system, watch, [section._cubic(e, h, s) for e in ends],
+                       [e[1] + s * (e[4] - e[1]) for e in ends], before.t + s * h)
 
-    s_fine, s_coarse = section._root(fine), section._root(coarse)
-    t = before.t + s_fine * h
-    width = abs(s_fine - s_coarse) * h  # A10.14: an estimate of the quintic's error, by the cubic's
-    if shadow is not None:  # A10.10: the integrator's error in the reading, as a time
-        rate = (g1 - g0) / h
-        error = abs(g1 - reading(system, watch, shadow.q, shadow.q_dot, shadow.t)) * 4.0 / 3.0 * SAFETY
-        width = width + (error / abs(rate) if rate != 0.0 else math.inf)
+    f_lo, f_hi = fine(lo), fine(hi)
+    if f_lo == 0.0:  # at the substep's start: the substep before holds it, as its end
+        return None
+    if (f_lo < 0.0) == (f_hi < 0.0) and f_hi != 0.0:
+        return None
+    s_fine = _bisect(fine, lo, hi)
+    c_lo, c_hi = coarse(lo), coarse(hi)
+    s_coarse = _bisect(coarse, lo, hi) if (c_lo < 0.0) != (c_hi < 0.0) or c_hi == 0.0 else math.inf
+    return before.t + s_fine * h, abs(s_fine - s_coarse) * h, f_lo  # A10.14: the cubic's distance, an estimate
+
+
+def _event_near(system, watch, states, near):
+    """The event of one run (its substep states over the Scene's step) nearest the time `near`: on a substep where
+    the reading changes sign; else on the first or the last substep's polynomials carried one substep past its end,
+    where a run's event falls just outside the Scene's step. None where neither holds one."""
+    found = []
+    for before, after in zip(states, states[1:]):
+        hit = _event_on(system, watch, before, after)
+        if hit is not None:
+            found.append(hit)
+    if not found and len(states) > 1:
+        for hit in (_event_on(system, watch, states[0], states[1], -1.0, 0.0),
+                    _event_on(system, watch, states[-2], states[-1], 1.0, 2.0)):
+            if hit is not None:
+                found.append(hit)
+    return min(found, key=lambda e: abs(e[0] - near)) if found else None
+
+
+def crossing(system, watch, runs, method):
+    """(window, g at the start, reason) of the event in the Scene's step just taken, or None where the main run's
+    reading keeps its sign through it. `runs` holds the substep states (floats) of the main run and, where the system
+    has them, its runs at half and a quarter of the substep; `method` names the integrator (its order and whether
+    its step is symmetric). The window is Richardson's estimate of the module's docstring, labelled an estimate."""
+    main = runs[0]
+    hits = [hit for hit in (_event_on(system, watch, b, a) for b, a in zip(main, main[1:])) if hit is not None]
+    if not hits:
+        return None
+    t1, width1, g0 = hits[0]
+    if len(runs) < 3:
+        t, width = t1, width1
+        reason = "an estimate: the cubic's distance from the quintic's root (A10.14); no runs at h/2 and h/4"
+    else:
+        others = [_event_near(system, watch, states, t1) for states in runs[1:3]]
+        if None in others:
+            t, width = t1, math.inf
+            reason = "no estimate: a run at h/2 or h/4 holds no event near the main run's (A10.10)"
+        else:
+            (t2, width2, _), (t4, width4, _) = others
+            p = integrators.ORDERS[method]
+            c = 2.0**p - 1.0
+            r_a, r_b = t2 + (t2 - t1) / c, t4 + (t4 - t2) / c  # A10.10: the order-p term eliminated
+            ratio = abs(t2 - t1) / abs(t4 - t2) if t4 != t2 else math.inf
+            t = r_b
+            interpolation = max(width1, width2, width4)
+            if ratio >= 2.0:  # A10.10: the leading term falls at least by half, so |e_b| <= |R_a - R_b|
+                width = abs(r_a - r_b) + interpolation
+                reason = (f"an estimate: Richardson's from runs at h, h/2, h/4 (order {p} measured "
+                          f"{math.log2(ratio):.2f}), and the cubic's distance from the quintic's root (A10.10, A10.14)")
+            else:
+                width = math.inf
+                reason = (f"no estimate: the step's error is not in its asymptotic range, (t2 - t1)/(t4 - t2) = "
+                          f"{ratio:.3g} < 2 (A10.10)")
     width = max(width, 4.0 * math.ulp(t))
-    return Quantity.from_ends(t, t - width, t + width, SECOND), g0
+    return Quantity.from_ends(t, t - width, t + width, SECOND), g0, reason

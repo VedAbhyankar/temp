@@ -119,8 +119,10 @@ def test_a_watch_on_an_action_particle_fires_at_the_rod_pendulums_half_period():
     assert made.stopped
     answer = A.answer(made, A.Window(A.Event("turn")))
     assert answer.label == "estimated"
-    # the half period of this world's own L, by RK4 at h = 1e-4 s: 1.02908951 s (a uniform pull gives 1.0290897 s)
-    assert answer.value.lower <= 1.02908951 <= answer.value.upper
+    # the half period of this world's own L (the radial pull) by RK4 at h = 1e-3 s and 5e-4 s, which agree to 7e-13 s:
+    # 1.0290895130421 s; Richardson's window from runs at h, h/2, h/4, no factor (A10.10)
+    assert answer.value.lower <= 1.0290895130421 <= answer.value.upper
+    assert answer.value.upper - answer.value.lower < 1e-9
 
 
 def test_a_name_the_run_lacks_is_a_sentence():

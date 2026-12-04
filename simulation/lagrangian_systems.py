@@ -50,7 +50,7 @@ class Record:
     shadow at half the substep, and what each step logged."""
 
     __slots__ = (
-        "name", "kind", "parameters", "system", "start", "method", "dt", "phase", "shadow",
+        "name", "kind", "parameters", "system", "start", "method", "dt", "phase", "shadow", "quarter", "spans",
         "history", "twin_of", "offset", "symplectic", "kept_start", "promises", "steps", "mass",
         "universe", "e_start",
     )  # fmt: skip
@@ -67,7 +67,8 @@ class Record:
         """Back to the start: the state, the shadow and the logs (A0.24)."""
         q, q_dot = self.start
         self.phase = self.system.to_phase(State(q, q_dot, 0.0))
-        self.shadow = self.phase
+        self.shadow = self.quarter = self.phase
+        self.spans = None  # a world of the action's rows: each run's substep states over the last step (A10.10)
         self.mass = None
         if self.method == "stormer-verlet":  # A10.9: M checked constant once, then kept
             self.mass = integrators.separable_mass(self.system, list(q), 0.0)
@@ -321,18 +322,30 @@ class Systems:
         for record in self.records.values():
             n, h = _substeps(span, record.dt)
             cuts = [c for c in self.sections.values() if c.of == record.name]
+            spans = [[record.phase]] if getattr(record.system, "probed", False) and record.twin_of is None else None
             try:
                 for _ in range(n):
                     before = record.phase
                     record.phase = _one(record, before, h)
+                    if spans is not None:
+                        spans[0].append(record.phase)
                     record.steps += 1
                     for cut in cuts:  # A10.14: each crossing with its window
                         self._cross(record, cut, before)
                     if record.steps % SYMPLECTIC_EVERY == 0:
                         record.symplectic = self._symplectic(record, before, h)
                 if record.twin_of is None:  # A10.10: a shadow at half the substep, twins aside
+                    shadow = [record.shadow]
                     for _ in range(2 * n):
                         record.shadow = _one(record, record.shadow, 0.5 * h)
+                        shadow.append(record.shadow)
+                if spans is not None:  # A10.10: an action world's watches also need a run at a quarter of it
+                    quarter = [record.quarter]
+                    for _ in range(4 * n):
+                        record.quarter = _one(record, record.quarter, 0.25 * h)
+                        quarter.append(record.quarter)
+                    spans += [shadow, quarter]
+                record.spans = spans
             except (
                 integrators.UnsolvedStepError,
                 SingularMassError,

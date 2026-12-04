@@ -142,14 +142,13 @@ Each choice the plan left open, taken by the lane with its reason; the owner may
     drives, and an open system names what does work on it.
 15. A watch on an action world's particle (`Bob.x`, `Bob.v.x`) or a rod's angle (`Bob.theta`) makes the same call as
     a body's, watch_position or watch_velocity, with an ActionPart for the body (simulation/action_watches.py). Its
-    event is found on the step's quintic of Hermite's form; its window is the cubic's distance from the quintic's root
-    plus Richardson's estimate of the integrator's error from the half-substep shadow, doubled, labelled an estimate
-    (A10.10, A10.14). Reason: the system steps in floats; on ROD_PENDULUM the undoubled estimate fell 5e-10 s short
-    of an RK4 reference of the world's own L.
+    event is found on each substep's quintic of Hermite's form; its window is Richardson's estimate from runs at h,
+    h/2 and h/4 (decision C1), labelled an estimate (A10.10, A10.14).
 16. ROD_PENDULUM watches `Bob.v.x reaches 0 m/s`, not `Bob.x reaches -0.6 m`: at its turning point x touches -0.6 m
     without crossing it, and the step's error decides whether the run reaches it at all (it does not, by 1e-7 m).
-    The velocity crosses zero there, cleanly. Its window, 1.0290883 to 1.0290899 s, holds both the half period of
-    its own L (the radial pull: 1.02908951 s) and of a uniform pull (1.0290897 s).
+    The velocity crosses zero there, cleanly. Its window, 1.02908951280 to 1.02908951330 s, holds the half period of
+    its own L (the radial pull: 1.0290895130421 s, RK4 at 1e-3 and 5e-4 s agreeing to 7e-13 s); a uniform pull's
+    1.0290897 s is another L and lies outside it.
 17. `world.py check` on an action world names its own integrator in place of the Scene's default (A10.9); the
     principles report lists constraints under their own heading: ideal, they are variational (d'Alembert).
 
@@ -197,3 +196,17 @@ nodes the engine implements are stepped; the root is stated, not stepped.
 7. Mapping: an assumption is a limit (an edge), an idealization, a principle, or the engine's method (arithmetic,
    units, steps, conventions: no claim about nature); fitted laws (A0.45, A0.50, A7.6, A7.23, A8.1, A8.3, A8.24,
    A9.27) are marked not derived from the root. m/M is read only where the source is a planet of the registry.
+
+## Decisions (milestone A, part C, 2026-12-04, item 94)
+
+C1. The doubled Richardson estimate of an action watch's event (decision 15) is replaced. The undoubled window was
+    centred at the main run's time with half-width the estimated error, which puts the truth on the window's edge, so
+    any higher term put it outside (5e-10 s on ROD_PENDULUM). Now the system also runs at h/4 (the quarter run, kept
+    only for an action world); each run's event time t1, t2, t4 is found on its own substep's quintic; the order-p term
+    is eliminated twice, R_a from (t1, t2) and R_b from (t2, t4); the event is reported at R_b with the window
+    |R_a - R_b| plus the widest interpolation estimate. Derivation: with e_a - e_b = R_a - R_b and |e_b| <= |e_a|/2
+    (the order-r term, r = p + 2 for a symmetric step, falls by 2^r), |e_b| <= |R_a - R_b|. The asymptotic range is
+    checked on the leading term, (t2 - t1)/(t4 - t2) >= 2, else the window is infinite. No factor. A proven bound
+    (Verlet's local truncation by interval Taylor remainders, accumulated by the step map's Lipschitz constant) was
+    weighed and left: its growth factor exp(L t) widens ROD_PENDULUM's window to about 1e-5 s, and the a priori
+    enclosure of each step for a general action world is a sprint of its own; it stays open.
