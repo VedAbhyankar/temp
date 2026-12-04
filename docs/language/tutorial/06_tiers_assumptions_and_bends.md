@@ -327,7 +327,7 @@ tests/language/tutorial/06_error_bend_value.scene: 1 errors.
 ```console
 $ python tools/world.py explain E503
 E503, tiers, rule S33.
-  message: A is no assumption a scene may bend
+  message: the id written is no assumption a scene may bend.
   help: the bendable ids, `world.py bends`
 Refused, E503_unknown_bend.scene:
   language 1

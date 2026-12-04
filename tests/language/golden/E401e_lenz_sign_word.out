@@ -1,2 +1,0 @@
-E401e_lenz_sign_word.scene:4:11-12: error E401: a sign is a number with no unit, and on is a word.
-  help: write the sign as a number, such as 0.9.

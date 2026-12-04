@@ -267,7 +267,7 @@ tests/language/tutorial/03_error_axes.scene:10:5-21: error E419: the program's v
   11 |   v polar(20 m/s, 45 deg)
      |     --------------------- 2 components
   help: write every vector with the scene's axes: (0, 0) m in a plane, or a vector of 3 for space.
-tests/language/tutorial/03_error_axes.scene:11:5-25: error E401: a v is a vector of 3 components in m/s, or a place in m/s, and polar(20 m/s, 45 deg) is a vector of 2 components in m/s.
+tests/language/tutorial/03_error_axes.scene:11:5-25: error E401: a v is a vector of 3 components in m/s, and polar(20 m/s, 45 deg) is a vector of 2 components in m/s.
   help: write the v as 3 components in metres per second, such as (0, 0, 0) m/s.
 tests/language/tutorial/03_error_axes.scene: 2 errors.
 ```
@@ -358,8 +358,8 @@ stop at 1 s
 <!-- run: check 03_error_vector_product.scene -->
 ```console
 $ python tools/world.py check tests/language/tutorial/03_error_vector_product.scene
-tests/language/tutorial/03_error_vector_product.scene:8:14-14: error E404: this product of vectors has no single meaning
-  help: dot, cross or norm
+tests/language/tutorial/03_error_vector_product.scene:8:14-14: error E404: this product of vectors has no single meaning.
+  help: write the dot product, the cross product or the norm instead.
 tests/language/tutorial/03_error_vector_product.scene: 1 errors.
 ```
 
