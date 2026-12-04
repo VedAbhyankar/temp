@@ -1,0 +1,18 @@
+language 1
+scene "A Kepler orbit about the Earth"
+  description "A 1000 kg satellite 7000 km from the Earth's centre at 8 km/s: the pull -G M m / r keeps the angular momentum, and Bertrand's theorem closes the orbit."
+  no_evidence "an idealized orbit with the scenario's own numbers: the Earth a point held still, no drag, no oblateness"
+axes 2
+tier 10
+step 1 s
+theory newtonian
+
+particle Satellite
+  mass 1000 kg
+  place (7000000 m, 0 m)
+  velocity (0 m/s, 8000 m/s)
+anchor Earth
+  place (0 m, 0 m)
+let GM = 398600441800000 m^3/s^2
+potential gravity 1000 kg * -GM / distance(Satellite, Earth)
+stop at 16000 s

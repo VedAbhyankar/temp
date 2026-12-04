@@ -1,0 +1,17 @@
+language 1
+scene "An orbit under an inverse-cube pull"
+  description "The pull of a centre falling as 1/r^3, the law of a space of four axes: Bertrand's theorem allows no closed orbit, and the satellite spirals in."
+  no_evidence "an alternate universe: gravitation in our space falls as 1/r^2"
+axes 2
+tier 10
+step 0.001 s
+theory newtonian
+
+particle Satellite
+  mass 1 kg
+  place (1 m, 0 m)
+  velocity (0 m/s, 0.99 m/s)
+anchor Centre
+  place (0 m, 0 m)
+potential pull 1 J m^2 * -1/2 / distance(Satellite, Centre)^2
+stop at 6.5 s
