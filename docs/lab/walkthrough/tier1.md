@@ -300,29 +300,27 @@ The Relative motion tab of section 8 reads one body from another. Three presets 
 
 ### [Catch on a train and on the platform](preset:CATCH_ON_A_TRAIN)
 
-Load it (`python3 -m viz --preset CATCH_ON_A_TRAIN`). Six bodies stepped every 0.001 s. On the platform, a thrower and a catcher 4 m apart at rest, and a ball lobbed at (4, 4.91) m/s. On the train, the same three, the people at (30, 0) m/s and the ball at (34, 4.91) m/s, the train's velocity plus the same lob. Each ball falls under a = (0, -9.82) m/s^2. Choose the train's ball seen from the train's thrower in the Relative motion tab.
+Load it (`python3 -m viz --preset CATCH_ON_A_TRAIN`). Six bodies stepped every 0.001 s. On the platform, a thrower and a catcher 4 m apart at rest, and a ball lobbed at (4, 4.91) m/s. On the train, the same three, the people at (30, 0) m/s and the ball at (34, 4.91) m/s, the train's velocity plus the same lob. Each ball falls under the Earth's pull, a = (0, −9.820223) m/s². By hand each lob comes down at 2 × 4.91/9.820223 = 0.999977 s, 4 × 0.999977 = 3.99991 m from its thrower.
 
-At t = 1 s the platform's ball reads `(4 ± 3e-13, |x| ≤ 0.0099) m` and `v = (4, -4.91 ± 2.4e-13) m/s`, and the train's ball reads `(34 ± 2.3e-12, |x| ≤ 0.0099) m`. The two catchers read `(4, 0) m` and `(34 ± 2.5e-12, 0) m`, so each ball is at its catcher's hand. By hand the lob's height is 4.91 × 1 - 4.91 × 1 = 0 m at 1 s, and the watch `Ball on the platform meets Catcher on the platform along x` is validated at `1 ± 0.0011 s`. The train's watch is validated at the same window. Seen from its thrower at 1 s, the train's ball reads `(4 ± 4e-12, 0.00491 ± 0.0049) m` at `(4 ± 0, -4.91 ± 2.3e-13) m/s`, and the platform's ball reads `(4 ± 2.9e-13, 0.00491 ± 0.0049) m` at the same velocity: the same catch in both trains.
+At t = 1 s the platform's ball reads `(4, |x| ≤ 0.0098) m` and `v = (4, -4.91022) m/s`, and the train's ball reads `(34, |x| ≤ 0.0098) m` at `(34, -4.91022) m/s`. The two catchers read `(4, 0) m` and `(34, 0) m`, so each ball is at its catcher's hand. Seen from its thrower, the train's ball is at (34, 0) − (30, 0) = (4, 0) m, moving at (4, −4.91022) m/s: the platform's ball's place and velocity, number for number.
 
-At the stop, t = 1.2 s, the platform's ball reads `(4.8 ± 3e-13, -1.17251 ± 0.0059) m` and the train's `(40.8 ± 3.7e-12, -1.17251 ± 0.0059) m`. Both balls have the same height, the same velocity relative to their throwers, and the same catch. By hand the lob's height at 1.2 s is 4.91 × 1.2 - 4.91 × 1.44 = -1.1784 m, which the calculator reads as `-1.1784 ± 9.8e-15 m`.
+The status bar: `Stopped when Ball on the train meets Catcher on the train along x; the clock reads 1.001 s.` Both watches, `Ball on the platform meets Catcher on the platform along x` and `Ball on the train meets Catcher on the train along x`, are validated with the window `1 ± 0.0011 s`. The platform's ball reads `(4.004, |x| ≤ 0.0051) m` and the train's `(34.034, |x| ≤ 0.0051) m`, both falling at `-4.92004` m/s, against the calculator's height `-0.00502681 ± 3e-8 m`. Both balls have the same height, the same velocity relative to their throwers, and the same catch.
 
 ### [Fired backwards from a train](preset:FIRED_BACKWARDS_FROM_A_TRAIN)
 
-Load it (`python3 -m viz --preset FIRED_BACKWARDS_FROM_A_TRAIN`). A cannon on a train at (25, 0) m/s and two balls at its muzzle: one fired backwards, at (0, 9.82) m/s over the ground, which is the train's velocity plus a shot of (-25, 9.82) m/s, and one fired forwards, at (50, 9.82) m/s.
+Load it (`python3 -m viz --preset FIRED_BACKWARDS_FROM_A_TRAIN`). A cannon on a train at (25, 0) m/s and two balls at its muzzle: one fired backwards, at (0, 9.82) m/s over the ground, which is the train's velocity plus a shot of (−25, 9.82) m/s, and one fired forwards, at (50, 9.82) m/s. Both fall at 9.82 m/s², the preset's round figure.
 
-At t = 1 s the cannon reads `(25 ± 1.4e-12, 0) m`, the backward ball `(0, 4.91491 ± 0.005) m` and the forward ball `(50 ± 2.7e-12, 4.91491 ± 0.005) m`, against the calculator's `(0, 4.91 ± 1.2e-14) m` and `(50 ± 2.9e-14, 4.91 ± 1.2e-14) m`. Both balls rise over the ground with the same height, and the backward one is above the point where it was fired. Seen from the cannon at 1 s, the backward ball reads `(-25 ± 1.3e-12, 4.91491 ± 0.0049) m` at `(-25 ± 0, -4.6729981e-14 ± 4.5e-13) m/s`.
+At t = 1 s the cannon reads `(25, 0) m`, the backward ball `(0, 4.91491 ± 0.005) m` and the forward ball `(50, 4.91491 ± 0.005) m`, both at the top, v_y `|x| ≤ 5e-13 m/s`. By hand 9.82 − 4.91 = 4.91 m, with Euler's 0.0049 m above it. Over the ground the backward ball goes straight up above the point where it was fired. Seen from the cannon it is at (−25, 4.91491) m, moving at (−25, 0) m/s.
 
-At t = 2 s the cannon reads `(50 ± 7.5e-12, 0) m`, and both balls are back at y = 0 m by hand, since 2 × 9.82/9.82 = 2 s. The backward ball reads `(0, |x| ≤ 0.02) m` and the forward one `(100 ± 1.5e-11, |x| ≤ 0.02) m`. Both events, `Ball fired backwards reaches y = 0 m` and `Ball fired forwards reaches y = 0 m`, are validated with the window `2.001 ± 0.0021 s`.
-
-At the stop, t = 2.2 s, the backward ball reads `(0, -2.1496 ± 0.011) m` and the forward one `(110 ± 1.8e-11, -2.1496 ± 0.011) m`, with velocities `(0, -11.784) m/s` and `(50, -11.784) m/s`. By hand the height at 2.2 s is 9.82 × 2.2 - 4.91 × 2.2² = -2.1604 m, so the run's value is inside its range. The balls fall below the ground because nothing in the preset stops them.
+The status bar: `Stopped when Ball fired forwards reaches y = 0 m; the clock reads 2.001 s.` By hand both balls are back at y = 0 at 2 × 9.82/9.82 = 2 s; both events, `Ball fired backwards reaches y = 0 m` and `Ball fired forwards reaches y = 0 m`, are validated with the window `2.001 ± 0.0021 s`. The backward ball reads `(0, |x| ≤ 0.0099) m` and the forward one `(100.05, |x| ≤ 0.0099) m`, both falling at `-9.82982` m/s, while the cannon is at `(50.025, 0) m`: seen from the cannon the two balls land 50.025 m behind and ahead of it, the shot's 25 m/s × 2.001 s.
 
 ### [One ball, two trains](preset:ONE_BALL_TWO_TRAINS)
 
-Load it (`python3 -m viz --preset ONE_BALL_TWO_TRAINS`). Two throwers side by side, both at (10, 0) m/s at the toss: the steady one has no acceleration, and the speeding one has a = (2, 0) m/s^2. One ball is tossed at (10, 4.91) m/s from a point beneath the steady thrower, and both trains move at 10 m/s when it leaves.
+Load it (`python3 -m viz --preset ONE_BALL_TWO_TRAINS`). Two throwers side by side, both at (10, 0) m/s at the toss: the steady one has no acceleration, and the speeding one has a = (2, 0) m/s². One ball is tossed at (10, 4.91) m/s from a point beneath the steady thrower, and falls at 9.82 m/s².
 
-At t = 1 s the steady thrower reads `(10 ± 8e-13, 0) m` and the speeding one `(10.999 ± 0.0011, 0) m` with velocity `(12 ± 1.8e-12, 0) m/s`, against the calculator's `(11, 0) m`. The ball reads `(10 ± 8e-13, |x| ≤ 0.0099) m` with velocity `(10, -4.91 ± 2.4e-13) m/s`, so it lands beneath the steady thrower. By hand the speeding thrower is 2 × 1²/2 = 1 m ahead of the steady one's place, with the same velocity at the toss.
+At t = 1 s the steady thrower reads `(10, 0) m` and the speeding one `(10.999 ± 0.0011, 0) m` with velocity `(12, 0) m/s`, against the calculator's `(11, 0) m`. The ball reads `(10, |x| ≤ 0.0099) m` with velocity `(10, -4.91) m/s`, beneath the steady thrower. By hand the speeding thrower is ½ × 2 × 1² = 1 m ahead of the steady one, with the same velocity at the toss.
 
-The Events row `Ball reaches y = 0 m` is validated with the window `1.001 ± 0.0021 s`, and the scene stops at t = 1.001 s. The steady thrower reads `(10.01 ± 8.1e-13, 0) m`, the speeding one `(11.011 ± 0.0011, 0) m` with velocity `(12.002 ± 1.8e-12, 0) m/s`, and the ball `(10.01 ± 8.1e-13, |x| ≤ 0.005) m` with velocity `(10, -4.91982 ± 2.4e-13) m/s`. Seen from the speeding thrower at 1.001 s, the ball reads `(-1.001 ± 0.001, -1.864480792e-14 ± 0.0049) m` at `(-2.002 ± 1.8e-12, -4.91982 ± 2.3e-13) m/s`. In the speeding train the ball moves as if pushed backwards by 2 m/s^2: the edge of Galileo's principle, and Tier 2's first law.
+The event `Ball reaches y = 0 m` is validated with the window `1.001 ± 0.0021 s`, and the scene stops at `1.001 s`. The steady thrower reads `(10.01, 0) m`, the speeding one `(11.011 ± 0.0011, 0) m` at `(12.002, 0) m/s`, and the ball `(10.01, |x| ≤ 0.005) m` at `(10, -4.91982) m/s`. Seen from the speeding thrower the ball is at (10.01 − 11.011, 0) = (−1.001, 0) m, moving at (−2.002, −4.91982) m/s. In the speeding train the ball moves as if pushed backwards by 2 m/s²: the edge of Galileo's principle, and Tier 2's first law.
 
 ## 12. Motion along a curve: T, N and the osculating circle: [Uniform circular motion](preset:UNIFORM_CIRCLE), [A wheel spun up](preset:WHEEL_SPUN_UP), [A car speeding up through a bend](preset:CAR_THROUGH_A_BEND), [The projectile decomposed](preset:PROJECTILE_DECOMPOSED), [A point on a rolling wheel](preset:CYCLOID_CUSP), [The Moon's centripetal acceleration](preset:MOON_CENTRIPETAL), [The Moon's centripetal acceleration, from Newton's law](preset:MOON_CENTRIPETAL_AS_NEWTON), [Newton's polygon](preset:NEWTONS_POLYGON), [Huygens's De vi centrifuga](preset:HUYGENS_CENTRIFUGA), [An S-bend](preset:S_BEND)
 
@@ -330,37 +328,37 @@ On a curve the velocity turns, so the acceleration has two parts. T is the unit 
 
 ### [Uniform circular motion](preset:UNIFORM_CIRCLE)
 
-Load it (`python3 -m viz --preset UNIFORM_CIRCLE`). A stone goes round a circle of radius 2 m with θ' = 3 ± 2.7e-14 1/s, so the speed is 6 m/s. The run stops at 2.1 s.
+Load it (`python3 -m viz --preset UNIFORM_CIRCLE`). A stone goes round a circle of radius 2 m with θ' = 3 1/s, so the speed is 6 m/s. The run stops at 2.1 s.
 
-At 2.1 s the stone reads `r = (1.99972 ± 6.3e-15, 0.0336278 ± 5.4e-15) m`, `v = (-0.100883 ± 2.4e-14, 5.99915 ± 8e-15) m/s` and `a = (-17.9975 ± 5.7e-14, -0.30265 ± 4.9e-14) m/s^2`. The speed reads `6 ± 9.8e-15 m/s`, and T reads `(-0.0168139 ± 4.1e-15, 0.999859 ± 2.8e-15)`. The tangential dv/dt reads `|x| ≤ 1.3e-13 m/s^2` and the normal v²/ρ reads `18 ± 1.2e-13 m/s^2`. The osculating circle has `ρ = 2 ± 1.9e-14 m` and its centre at the pole, `|x| ≤ 4.5e-14 m`. About the pole, `a_r = -18 ± 1.9e-13 m/s^2` and `a_θ` reads `|x| ≤ 8.3e-14 m/s^2`. The whole acceleration points at the centre, and its tangential part is zero.
+At 2.1 s the stone reads `r = (1.99972, 0.0336278) m`, `v = (-0.100883, 5.99915) m/s` and `a = (-17.9975, -0.30265) m/s^2`. The speed reads `6 m/s`, and T reads `(-0.0168139, 0.999859)`. The tangential dv/dt reads `|x| ≤ 1.3e-13 m/s^2` and the normal v²/ρ reads `18 m/s^2`. The osculating circle has `ρ = 2 m` and its centre at the pole, `|x| ≤ 4.5e-14 m`. About the pole, `a_r = -18 m/s^2` and `a_θ` reads `|x| ≤ 8.3e-14 m/s^2`. The whole acceleration points at the centre, and its tangential part is zero.
 
 ### [A wheel spun up](preset:WHEEL_SPUN_UP)
 
 Load it (`python3 -m viz --preset WHEEL_SPUN_UP`). A valve sits on the rim of a wheel of radius 0.336 m, and the wheel's angle speeds up from rest. The run stops at 5 s.
 
-At 1 s the pole reads `θ' = 4 ± 6.4e-14 1/s`, `a_r = -5.376 ± 5.8e-14 m/s^2` and `a_θ = 1.344 ± 4.2e-14 m/s^2`. The angular acceleration is 4 rad/s², and a_θ = rθ'' is 0.336 × 4 = 1.344 m/s².
+At 1 s the pole reads `θ' = 4 1/s`, `a_r = -5.376 m/s^2` and `a_θ = 1.344 m/s^2`. The angular acceleration is 4 rad/s², and a_θ = rθ'' is 0.336 × 4 = 1.344 m/s².
 
-At the stop, 5 s, the valve reads `r = (0.324229 ± 1.7e-14, -0.088158 ± 1.7e-14) m`, `v = (1.76316 ± 3.4e-13, 6.48457 ± 9.9e-14) m/s` and `a = (-129.339 ± 7e-12, 36.5601 ± 6.6e-12) m/s^2`. The speed reads `6.72 ± 1.9e-13 m/s`, and the pole reads `θ' = 20 ± 4.2e-12 1/s`. The tangential dv/dt is `1.344 ± 1.7e-11 m/s^2`, and the normal v²/ρ is `134.4 ± 1.6e-11 m/s^2`. The curvature is `2.97619 ± 5.1e-13 1/m`, so ρ = 0.336 m, the rim's radius.
+At the stop, 5 s, the valve reads `r = (0.324229, -0.088158) m`, `v = (1.76316, 6.48457) m/s` and `a = (-129.339, 36.5601) m/s^2`. The speed reads `6.72 m/s`, and the pole reads `θ' = 20 1/s`. The tangential dv/dt is `1.344 m/s^2`, and the normal v²/ρ is `134.4 m/s^2`. The curvature is `2.97619 1/m`, so ρ = 0.336 m, the rim's radius.
 
 ### [A car speeding up through a bend](preset:CAR_THROUGH_A_BEND)
 
 Load it (`python3 -m viz --preset CAR_THROUGH_A_BEND`). A car goes round a bend of radius 120 m and speeds up along the path. The run stops at 9 s.
 
-At 1 s the pole reads `θ' = 0.1125 ± 6.6e-16 1/s`, `a_r = -1.51875 ± 9.8e-15 m/s^2` and `a_θ = 1.5 ± 9.8e-15 m/s^2`. The radial part is -rθ'², the centripetal acceleration, and the tangential part is the 1.5 m/s² the car gains each second.
+At 1 s the pole reads `θ' = 0.1125 1/s`, `a_r = -1.51875 m/s^2` and `a_θ = 1.5 m/s^2`. The radial part is -rθ'², the centripetal acceleration, and the tangential part is the 1.5 m/s² the car gains each second.
 
-At the stop, 9 s, the car reads `r = (118.379 ± 1.8e-13, 100.343 ± 1.3e-13) m`, `v = (4.17702 ± 3.6e-14, 25.1556 ± 4e-14) m/s` and `a = (-5.09985 ± 1.6e-14, 2.36736 ± 8.5e-15) m/s^2`. The speed reads `25.5 ± 5.4e-14 m/s`, T reads `(0.163805 ± 1.7e-15, 0.986493 ± 3.7e-15)`, and the tangential dv/dt is `1.5 ± 2.9e-14 m/s^2`. The normal v²/ρ is `5.41875 ± 4e-14 m/s^2`, and ρ = 120 ± 1.4e-12 m, the curvature `0.00833333 ± 9.4e-17 1/m`. The pole reads `θ' = 0.2125 ± 1.6e-15 1/s`.
+At the stop, 9 s, the car reads `r = (118.379, 100.343) m`, `v = (4.17702, 25.1556) m/s` and `a = (-5.09985, 2.36736) m/s^2`. The speed reads `25.5 m/s`, T reads `(0.163805, 0.986493)`, and the tangential dv/dt is `1.5 m/s^2`. The normal v²/ρ is `5.41875 m/s^2`, and ρ = 120 m, the curvature `0.00833333 1/m`. The pole reads `θ' = 0.2125 1/s`.
 
 ### [The projectile decomposed](preset:PROJECTILE_DECOMPOSED)
 
-Load it (`python3 -m viz --preset PROJECTILE_DECOMPOSED`). A ball thrown at 20 m/s and 45° up from level ground, as in Tier 1's first launch. The run stops at 2.886 s.
+Load it (`python3 -m viz --preset PROJECTILE_DECOMPOSED`). The launch of section 1, 20 m/s at 45° up from level ground, run as a path of constant acceleration, (0, −9.820223) m/s², so every reading is the formula's. The run stops at `2.88 s`, just short of the landing at 2.880207 s.
 
-At the stop the ball reads `r = (40.8142 ± 8.6e-14, -0.0820971 ± 2.5e-7) m`, `v = (14.1421 ± 2.4e-14, -14.199 ± 1.8e-7) m/s` and `a = (0, -9.82022 ± 6e-8) m/s^2`. The speed reads `20.0403 ± 1.3e-7 m/s`. T reads `(0.705686 ± 4.3e-9, -0.708525 ± 1.3e-8)` and N reads `(-0.708525 ± 3e-8, -0.705686 ± 4.8e-8)`. The tangential dv/dt is `6.95787 ± 1.7e-7 m/s^2` and the normal v²/ρ is `6.92999 ± 8.4e-8 m/s^2`. The osculating circle has `ρ = 57.9528 ± 1.4e-6 m`, its curvature `0.0172554 ± 4.2e-10 1/m`, and its centre at `(-0.246787 ± 2.8e-6, -40.9786 ± 4e-6) m`. About the pole, `a_r = 0.0197532 ± 6e-8 m/s^2` and `a_θ = -9.8202 ± 6e-8 m/s^2`.
+At the stop the ball reads `r = (40.7294, 0.00292031 ± 2.5e-7) m`, `v = (14.1421, -14.1401) m/s` and `a = (0, -9.82022) m/s^2`. The speed reads `19.9986 m/s`, T `(0.707157, -0.707056)` and N `(-0.707056, -0.707157)`: the path runs 45° down, and N is T turned a quarter turn toward the inside of the curve. The tangential dv/dt is `6.94345 m/s^2` and the normal v²/ρ `6.94444 m/s^2`: at 45° the downward pull splits into two near-equal parts, g/√2 = 6.94397 m/s² each by hand. The osculating circle has `rho = 57.5917 m` and its centre at `(0.00876031 ± 2.7e-6, -40.7235) m`; by hand ρ = v²/(g cos 45°) = 19.9986² / 6.94444 = 57.592 m. At the top the same split gives no tangential part and ρ = 14.1421²/9.820223 = 20.366 m, the radius of the parabola's tightest turn.
 
 ### [A point on a rolling wheel](preset:CYCLOID_CUSP)
 
-Load it (`python3 -m viz --preset CYCLOID_CUSP`). A point on the rim of a rolling wheel traces a cycloid. At t = 0 it stands at the cusp, where the speed is zero. The run reads `v = (|x| ≤ 4.1e-14, |x| ≤ 3e-14) m/s` and `a = (|x| ≤ 1.4e-13, 134.4 ± 1.8e-13) m/s^2`, and the sandbox refuses the split: "the speed |x| ≤ 5e-14 m/s may be zero: T is undefined there (A1.21)".
+Load it (`python3 -m viz --preset CYCLOID_CUSP`). A point on the rim of a rolling wheel traces a cycloid. At t = 0 it stands at the cusp, where the speed is zero. The run reads `v = (|x| ≤ 4.1e-14, |x| ≤ 3e-14) m/s` and `a = (|x| ≤ 1.4e-13, 134.4) m/s^2`, and the sandbox refuses the split: "the speed |x| ≤ 5e-14 m/s may be zero: T is undefined there (A1.21)".
 
-At the stop, 0.628 s, the point reads `r = (4.2223 ± 7.2e-15, 6.81821e-6 ± 5.6e-16) m`, `v = (0.000136364 ± 1.1e-13, -0.0428102 ± 9.6e-14) m/s` and `a = (-0.856205 ± 1.5e-12, 134.397 ± 2.3e-13) m/s^2`. The speed reads `0.0428105 ± 9.6e-14 m/s`, and T reads `(0.0031853 ± 2.5e-12, -0.999995 ± 4.4e-12)`. The tangential dv/dt is `-134.399 ± 5.9e-10 m/s^2`, the normal v²/ρ is `0.428105 ± 3.4e-10 m/s^2`, and the curvature `233.588 ± 1.9e-7 1/m` gives ρ = `0.00428105 ± 3.4e-12 m`. Near the cusp the osculating circle is almost a point.
+At the stop, 0.628 s, the point reads `r = (4.2223, 6.81821e-6) m`, `v = (0.000136364, -0.0428102) m/s` and `a = (-0.856205, 134.397) m/s^2`. The speed reads `0.0428105 m/s`, and T reads `(0.0031853, -0.999995)`. The tangential dv/dt is `-134.399 m/s^2`, the normal v²/ρ is `0.428105 m/s^2`, and the curvature `233.588 1/m` gives ρ = `0.00428105 m`. Near the cusp the osculating circle is almost a point.
 
 ### [The Moon's centripetal acceleration](preset:MOON_CENTRIPETAL)
 
@@ -372,7 +370,7 @@ At the stop the Moon reads `r = (3.84399e8 ± 5.5e4, 1.02839e6 ± 4.6e3) m`, `v 
 
 Load it (`python3 -m viz --preset MOON_CENTRIPETAL_AS_NEWTON`). The same clock, the same 2361600 s stop.
 
-At the stop the Moon reads `r = (3.82317e8 ± 1.8e-6, 1.03797e6 ± 1.4e-6) m`, `v = (-2.76279 ± 4.9e-12, 1017.62 ± 2.3e-12) m/s` and `a = (-0.00270861 ± 1.5e-17, -7.35375e-6 ± 9.7e-18) m/s^2`. The speed reads `1017.62 ± 2.4e-12 m/s`, and the osculating circle has `ρ = 3.82319e8 ± 5.7e-6 m`. About the pole, `r = 3.82319e8 ± 2e-6 m` and `a_r = -0.00270862 ± 4.2e-17 m/s^2`. The first Moon preset reads `r = 3.844e8 ± 5.5e4 m` and `a_r = -0.00272333 ± 1.2e-6 m/s^2`, so the two orbits differ in radius and in speed. The explainer gives the cause of the difference.
+At the stop the Moon reads `r = (3.82317e8, 1.03797e6) m`, `v = (-2.76279, 1017.62) m/s` and `a = (-0.00270861, -7.35375e-6) m/s^2`. The speed reads `1017.62 m/s`, and the osculating circle has `ρ = 3.82319e8 m`. About the pole, `r = 3.82319e8 m` and `a_r = -0.00270862 m/s^2`. The first Moon preset reads `r = 3.844e8 ± 5.5e4 m` and `a_r = -0.00272333 ± 1.2e-6 m/s^2`, so the two orbits differ in radius and in speed. The explainer gives the cause of the difference.
 
 ### [Newton's polygon](preset:NEWTONS_POLYGON)
 
@@ -382,15 +380,15 @@ At the stop the 48-kick path reads `r = (3.84333e8 ± 5.3e4, 1.02546e6 ± 4.6e3)
 
 ### [Huygens's De vi centrifuga](preset:HUYGENS_CENTRIFUGA)
 
-Load it (`python3 -m viz --preset HUYGENS_CENTRIFUGA`). A ball goes round a circle of radius 1 m, and a stone is let fall beside it. The run stops at 2.01 s.
+Load it (`python3 -m viz --preset HUYGENS_CENTRIFUGA`). A ball goes round a circle of radius 1 m at the speed a stone gains falling half the radius, and a stone is let fall 0.5 m beside it. Both take Huygens's own g, the program's `9.809375000000001 m/s^2 (9.794731249999995 to 9.824018750000006)`, from his fall of 15 Rhineland feet 7½ inches in one second. By hand the stone's fall lasts √(2 × 0.5 / 9.809375) = 0.319286 s and ends at √9.809375 = 3.13199 m/s, the ball's speed.
 
-At the stop the ball reads `r = (0.999927 ± 0.0048, 0.0121187 ± 0.0048) m`, `v = (-0.0379556 ± 0.015, 3.13176 ± 0.0026) m/s` and `a = (-9.80865 ± 0.061, -0.118877 ± 0.047) m/s^2`. The speed reads `3.13199 ± 0.0027 m/s`. The normal v²/ρ is `9.80938 ± 0.079 m/s^2`, with ρ = `1 ± 0.0098 m`, so the centripetal acceleration is the same whether it is read from v²/ρ or from the circle's curvature. The stone reads `x = (2, -19.3056 ± 0.04) m` and `v = (0, -19.7168 ± 0.03) m/s`.
+The status bar: `Stopped when Stone let fall reaches y = 0 m; the clock reads 0.32 s.`, the event's window `0.32 ± 0.0011 s`, validated, which holds 0.319286 s. The stone reads `(2, |x| ≤ 0.003) m` at `(0, -3.139 ± 0.0047) m/s`, which holds 3.13199 m/s. The ball reads speed `3.13199 ± 0.0054 m/s`, normal v²/ρ `9.80938 ± 0.056 m/s^2` and `rho = 1 ± 0.0092 m`: the centripetal acceleration of a body moving at the speed of a fall through half the radius is g itself, Huygens's theorem. The run's evidence line sets half g t² at the Earth's pull, `4.91011`, against Huygens's fall in one second, `4.90469 ± none (unknown)`: with no stated uncertainty the verdict reads `undecided`.
 
 ### [An S-bend](preset:S_BEND)
 
 Load it (`python3 -m viz --preset S_BEND`). A car drives along a sine-shaped road at 15 m/s along x. The run stops at 13.34 s.
 
-At the stop the car reads `r = (200.1 ± 5.7e-14, 0.0628317 ± 1.3e-13) m`, `v = (15, 9.42473 ± 7e-14) m/s` and `a = (0, -0.0139528 ± 2.8e-14) m/s^2`. The speed reads `17.7151 ± 4.3e-14 m/s`, and T reads `(0.846734 ± 2.3e-15, 0.532016 ± 5e-15)`. The tangential dv/dt is `-0.00742312 ± 1.5e-14 m/s^2` and the normal v²/ρ is `0.0118143 ± 2.4e-14 m/s^2`. The curvature is `-3.76461e-5 ± 7.5e-17 1/m`, so the osculating circle has `ρ = 26563.2 ± 5.3e-8 m`, with its centre at `(14332.1 ± 7.7e-8, -22491.9 ± 1.6e-7) m`.
+At the stop the car reads `r = (200.1, 0.0628317) m`, `v = (15, 9.42473) m/s` and `a = (0, -0.0139528) m/s^2`. The speed reads `17.7151 m/s`, and T reads `(0.846734, 0.532016)`. The tangential dv/dt is `-0.00742312 m/s^2` and the normal v²/ρ is `0.0118143 m/s^2`. The curvature is `-3.76461e-5 1/m`, so the osculating circle has `ρ = 26563.2 m`, with its centre at `(14332.1, -22491.9) m`.
 
 ## 13. A stone let go from a mast: [Stone from the mast](preset:STONE_FROM_THE_MAST)
 
@@ -398,31 +396,29 @@ Galileo's ship, with a stone let fall from its masthead. The stone keeps the shi
 
 ### [Stone from the mast](preset:STONE_FROM_THE_MAST)
 
-Load it (`python3 -m viz --preset STONE_FROM_THE_MAST`). A ship sails at 5 m/s, and a stone is let go from the masthead at (0, 20) m with the ship's velocity. The Earth's pull acts under the scene (`scene.set_planet("earth")`). A watch asks when the stone reaches y = 0 m, and the scene stops at 2.5 s.
+Load it (`python3 -m viz --preset STONE_FROM_THE_MAST`). A ship sails at 5 m/s, and a stone is let go from the masthead at (0, 20) m with the ship's velocity. The scene stands on the Earth (`planet earth`), so the stone's acceleration is the planet's pull at its height. The foot of the mast is a path that runs from (0, 0) m at 5 m/s. A watch asks when the stone reaches y = 0 m, and the scene stops there.
 
-At the start the stone reads `x = (0, 20) m` and `v = (5, 0) m/s`, and the mast's foot, a path, runs from (0, 0) m at 5 m/s. The system's mechanical energy reads `208.904 ± 1.3e-6 J`, and its angular momentum `-100 kg m^2/s`.
+At the start the stone reads `x = (0, 20) m` and `v = (5, 0) m/s`. The system line gives its mechanical energy, `208.904 J`, and its angular momentum about the origin, `-100 kg m^2/s`.
 
-The watch `Stone from the masthead reaches y = 0 m` is validated with the window `2.019 ± 0.0011 s`, and the explainer's calculator gives the landing at 2.01822 s, inside that window. The stone lands 10.09 m along, by hand 5 × 2.01822 = 10.0912 m, and the foot has moved the same distance.
+By hand the stone lands at √(2 × 20 / 9.82022) = 2.01822 s, 5 × 2.01822 = 10.0911 m along. The status bar: `Stopped when Stone from the masthead reaches y = 0 m; the clock reads 2.019 s.`, the event's window `2.019 ± 0.0011 s`, validated, which holds it. The stone reads `x = (10.095, |x| ≤ 0.016) m` and `v = (4.99998, -19.8269) m/s`, and the foot `r = (10.095, 0) m`: the stone lands at the foot of the mast. Its v_x has lost 2 × 10⁻⁵ m/s because the pull points at the Earth's centre, which lies a hair behind the stone once it has moved 10 m along.
 
-At the stop, 2.5 s, the stone reads `x = (12.5 ± 3.7e-8, -10.6758 ± 0.013) m` and `v = (4.99998 ± 2e-8, -24.5505 ± 9.2e-7) m/s`. The foot reads `x = (12.5 ± 5.4e-15, 0) m`. The two places agree along x to 4e-8 m, so the stone lands under the foot. The system's mechanical energy reads `209.024 ± 0.13 J`, against its start.
-
-The system's momentum and angular momentum are not kept. The run reads `law momentum: changes, as the environment allows, from t = 0.001 ± 2.2e-19 s`, and the same for angular momentum, because the planet's pull acts from outside the stone. The energy law is kept, since the pull's force is the negative gradient of its energy.
+The mechanical energy reads `209.001 ± 0.098 J` against its start, kept, since the pull is the negative gradient of its energy. The momentum and the angular momentum read `changes, as the environment allows, from t = 0.001 s`: the planet pulls from outside the stone.
 
 The Relative motion tab needs two bodies, and the foot is a path, so the run gives no relative reading for this scene.
 
 ## 14. Galileo's folio 116v: [Galileo's folio 116v flights](preset:GALILEOS_FOLIO_116V_FLIGHTS)
 
-Galileo's folio 116v gives the distances of bodies that slide and bodies that roll down a plane from several heights. Ten bodies are set on the plane here, five sliding and five rolling, and the run reads each one's place and velocity against the folio's distances.
+On folio 116v Galileo let a ball roll down an inclined plane from heights of 1000, 828, 800, 600 and 300 punti, off a table, and recorded how far from the table's foot it landed. Ten bodies leave the table edge here, five at the speed a body sliding without friction from each height would have, and five at the speed of a rolling ball, slower by √(1 + k) with k = 2/5 for a solid sphere. The run reads each landing against the folio's distance.
 
 ### [Galileo's folio 116v flights](preset:GALILEOS_FOLIO_116V_FLIGHTS)
 
-Load it (`python3 -m viz --preset GALILEOS_FOLIO_116V_FLIGHTS`). Five bodies slide and five roll, starting from heights of 1000, 828, 800, 600 and 300 punti. The run stops at 0.45 s.
+Load it (`python3 -m viz --preset GALILEOS_FOLIO_116V_FLIGHTS`). Every body leaves the edge, 0.77832 m up, level: the one from 1000 punti at `(4.29675, 0) m/s` sliding and `(3.63141, 0) m/s` rolling, 4.29675/√1.4 = 3.63141 m/s by hand.
 
-At 0.2 s the body that slides from 1000 reads `x = (0.859349 ± 2.7e-9, 0.582407 ± 0.0005) m` and `v = (4.29675 ± 1.4e-8, -1.96404 ± 3.7e-8) m/s`.
+At 0.2 s the body that slides from 1000 reads `x = (0.859349, 0.582407 ± 0.0005) m` and `v = (4.29675, -1.96404) m/s`, and the one that rolls `x = (0.726283, 0.582407 ± 0.0005) m`: one height for both, since the fall does not read the speed along.
 
-Every body reaches y = 0 m at the same moment. The watch for each reads `window 0.3985 ± 0.00051 s`, validated, for all ten. At the stop, 0.45 s, the body that slides from 1000 reads `x = (1.93354 ± 6.4e-9, -0.214873 ± 0.0012) m` and `v = (4.29674 ± 1.5e-8, -4.4191 ± 8.8e-8) m/s`. At 0.45 s the ten bodies share one height and one vertical velocity, `y = -0.214873 ± 0.0012 m` and `v_y = -4.4191 ± 8.8e-8 m/s`.
+By hand every body falls the 0.77832 m in √(2 × 0.77832 / 9.820223) = 0.398138 s. The run stops at `0.3985 s`, and every event has the window `0.3985 ± 0.00051 s`, validated. The body that slides from 1000 lands at `x = (1.71225, |x| ≤ 0.0015) m`, by hand 4.29675 × 0.398138 = 1.71070 m, and the one that rolls at `(1.44712, |x| ≤ 0.0015) m`.
 
-The evidence lines set each body's distance against the folio's. For the body that slides from 1000 the model gives `d = sqrt(4 h H) = 1819.89`, against Folio 116v's `1500 ± 21.1`, a distance of 15.14 sigma in the measurement's own sigma. The law omits the rotation, and the difference of the sliding and rolling landings, `281.80`, is carried as its model error: combined with the measured sigma, `sqrt(21.1² + 281.8²) = 282.59`, the separation is 1.13 sigma, and the sandbox's verdict reads "agrees" beside it (the rule: 3 sigma agree, 5 sigma disagree, read in the combined sigma, which the sandbox names). The stage quotes both as the run gives them. For the body that rolls from 1000, the model gives `d = sqrt(4 h H / (1 + k)) = 1538.09`, against `1500 ± 21.1`, a distance of 1.80 sigma.
+The evidence lines set each distance, scaled to punti, against the folio's. For the body that slides from 1000 the model gives `d = sqrt(4 h H)`, `1819.89`, against Folio 116v's `1500 ± 21.1`; its model error, the rotation the slide omits, is combined with the measured σ, and the line reads `1.13 sigma, agrees`. For the body that rolls from 1000, `d = sqrt(4 h H / (1 + k))` gives `1538.09`, `1.80 sigma, agrees`. Two rolling heights stand apart: 828 at `3.16 sigma, in tension` and 300 at `3.77 sigma, in tension` (the rule: 3σ agree, 5σ disagree).
 
 ## 15. Handedness: [Right-hand wheel](preset:RIGHT_HAND_WHEEL), [Mirror helix](preset:MIRROR_HELIX), [A left-handed world](preset:LEFT_HANDED_WORLD), [Galileo's flat cross product](preset:FLAT_CROSS_PRODUCT), [Handedness sweep](preset:HANDEDNESS_SWEEP)
 
@@ -432,29 +428,29 @@ A plane has two senses of turning, and a helix in space has two as well. The fla
 
 Load it (`python3 -m viz --preset RIGHT_HAND_WHEEL`). A valve on a circle of radius 0.5 m starts at (0.5, 0) m moving at (0, 1) m/s, with a = (-2, 0) m/s² pulling it to the centre. Its curvature is 2 1/m. By hand the flat cross product at the start is r_x v_y - r_y v_x = 0.5 × 1 - 0 = 0.5 m²/s, positive, so the valve turns counterclockwise. The run stops at 3 s.
 
-At 3 s the valve reads `r = (0.480085 ± 1.7e-15, -0.139708 ± 1.4e-15, 0) m`, `v = (0.279415 ± 2.8e-15, 0.96017 ± 3.3e-15, 0) m/s` and `a = (-1.92034 ± 6.5e-15, 0.558831 ± 5.6e-15, 0) m/s^2`. The speed reads `1 ± 4.3e-15 m/s`, T reads `(0.279415 ± 4e-15, 0.96017 ± 7.4e-15, 0)`, and the curvature `2 ± 4.2e-14 1/m`.
+At 3 s the valve reads `r = (0.480085, -0.139708, 0) m`, `v = (0.279415, 0.96017, 0) m/s` and `a = (-1.92034, 0.558831, 0) m/s^2`. The speed reads `1 m/s`, T reads `(0.279415, 0.96017, 0)`, and the curvature `2 1/m`.
 
 ### [Mirror helix](preset:MIRROR_HELIX)
 
-Load it (`python3 -m viz --preset MIRROR_HELIX`). Two valves start at (0.5, 0, 0) m with v = (0, 1, 0.6) m/s and v = (0, 1, -0.6) m/s. Each has the same speed, 1.16619 ± 4.5e-16 m/s, and the same curvature, 1.47059 ± 2.3e-15 1/m. The first climbs a right-handed helix, and the second the mirror image of it. The run stops at 3 s.
+Load it (`python3 -m viz --preset MIRROR_HELIX`). Two valves start at (0.5, 0, 0) m with v = (0, 1, 0.6) m/s and v = (0, 1, -0.6) m/s. Each has the same speed, 1.16619 m/s, and the same curvature, 1.47059 1/m. The first climbs a right-handed helix, and the second the mirror image of it. The run stops at 3 s.
 
-At 3 s the right-handed valve reads `r = (0.480085 ± 1.7e-15, -0.139708 ± 1.4e-15, 1.8 ± 1.2e-15) m` and `v = (0.279415 ± 2.8e-15, 0.96017 ± 3.3e-15, 0.6 ± 1.2e-16) m/s`, with T = `(0.239597 ± 3.3e-15, 0.823339 ± 5.7e-15, 0.514496 ± 2e-15)`. The mirror valve reads `r = (0.480085 ± 1.7e-15, -0.139708 ± 1.4e-15, -1.8 ± 1.2e-15) m` and `v = (0.279415 ± 2.8e-15, 0.96017 ± 3.3e-15, -0.6 ± 1.2e-16) m/s`, with T = `(0.239597 ± 3.3e-15, 0.823339 ± 5.7e-15, -0.514496 ± 2e-15)`. The two places are mirror images across the plane z = 0, and the two T vectors differ only in their z components.
+At 3 s the right-handed valve reads `r = (0.480085, -0.139708, 1.8) m` and `v = (0.279415, 0.96017, 0.6) m/s`, with T = `(0.239597, 0.823339, 0.514496)`. The mirror valve reads `r = (0.480085, -0.139708, -1.8) m` and `v = (0.279415, 0.96017, -0.6) m/s`, with T = `(0.239597, 0.823339, -0.514496)`. The two places are mirror images across the plane z = 0, and the two T vectors differ only in their z components.
 
 ### [A left-handed world](preset:LEFT_HANDED_WORLD)
 
-Load it (`python3 -m viz --preset LEFT_HANDED_WORLD`). The valve of the right-hand wheel, set in a world whose frame is left-handed. At 3 s the valve reads the same numbers as the right-hand wheel to every digit printed: `r = (0.480085 ± 1.7e-15, -0.139708 ± 1.4e-15, 0) m`, `v = (0.279415 ± 2.8e-15, 0.96017 ± 3.3e-15, 0) m/s`, with speed `1 ± 4.3e-15 m/s` and curvature `2 ± 4.2e-14 1/m`. The frame's handedness changes no reading of the motion here.
+Load it (`python3 -m viz --preset LEFT_HANDED_WORLD`). The valve of the right-hand wheel, set in a world whose frame is left-handed. At 3 s the valve reads the same numbers as the right-hand wheel to every digit printed: `r = (0.480085, -0.139708, 0) m`, `v = (0.279415, 0.96017, 0) m/s`, with speed `1 m/s` and curvature `2 1/m`. The frame's handedness changes no reading of the motion here.
 
 ### [Galileo's flat cross product](preset:FLAT_CROSS_PRODUCT)
 
 Load it (`python3 -m viz --preset FLAT_CROSS_PRODUCT`). A ball thrown from (4, 3) m at (-2, 6) m/s, under the Earth's pull, stopped when it reaches y = 0 m. At the start its flat cross product is 4 × 6 - 3 × (-2) = 30 m²/s by hand, positive.
 
-At the stop, 1.604 ± 4.5e-16 s, the ball reads `x = (0.792 ± 4.5e-13, |x| ≤ 0.0089) m` and `v = (-2, -9.75164 ± 9.5e-8) m/s`. The watch `Ball reaches y = 0 m` is validated with the window `1.604 ± 0.0011 s`. By hand, with the ball's place at the stop, its flat cross product is 0.792 × (-9.75164) - 0 × (-2) = -7.7233 m²/s, negative. The sign has changed, since the ball's velocity has turned past the direction of its place.
+At the stop, 1.604 s, the ball reads `x = (0.792, |x| ≤ 0.0089) m` and `v = (-2, -9.75164) m/s`. The watch `Ball reaches y = 0 m` is validated with the window `1.604 ± 0.0011 s`. By hand, with the ball's place at the stop, its flat cross product is 0.792 × (-9.75164) - 0 × (-2) = -7.7233 m²/s, negative. The sign has changed, since the ball's velocity has turned past the direction of its place.
 
 ### [Handedness sweep](preset:HANDEDNESS_SWEEP)
 
-Load it (`python3 -m viz --preset HANDEDNESS_SWEEP`). Four valves start at (0.5, 0) m on circles of radius 0.5 m, turning at 2, -2, 4 and -4 rad/s. Their starting speeds are 1, 1, 2 and 2 m/s, and their curvatures 2 1/m. The run stops at 0.786 s.
+Load it (`python3 -m viz --preset HANDEDNESS_SWEEP`). Four valves start at (0.5, 0, 0) m on circles of radius 0.5 m, turning at 2, −2, 4 and −4 rad/s. Their speeds are 1, 1, 2 and 2 m/s, and their curvatures 2 1/m. The run stops at 0.786 s.
 
-At the stop the valve turning at 2 rad/s reads `r = (-0.000601836 ± 4e-16, 0.5 ± 6.2e-16) m`, `v = (-0.999999 ± 1.3e-15, -0.00120367 ± 8e-16) m/s` and `a = (0.00240735 ± 1.6e-15, -2 ± 2.5e-15) m/s^2`. The valve turning at 4 rad/s reads `r = (-0.499999 ± 3.2e-15, -0.00120367 ± 3.4e-15) m`, `v = (0.00481469 ± 1.4e-14, -1.99999 ± 1.3e-14) m/s` and `a = (7.99998 ± 5e-14, 0.0192588 ± 5.3e-14) m/s^2`, with speed `2 ± 1.3e-14 m/s`. Each valve's speed is set by its rate: r θ' = 0.5 × 2 = 1 m/s at 2 rad/s, and 0.5 × 4 = 2 m/s at 4 rad/s.
+At the stop the valve turning at 2 rad/s reads `r = (-0.000601836, 0.5, 0) m`, `v = (-0.999999, -0.00120367, 0) m/s` and `a = (0.00240735, -2, 0) m/s^2`, and the one at −2 rad/s `r = (-0.000601836, -0.5, 0) m`: its mirror image across the x axis, a quarter turn the other way. The valve at 4 rad/s reads `r = (-0.499999, -0.00120367, 0) m`, `v = (0.00481469, -1.99999, 0) m/s` and `a = (7.99998, 0.0192588, 0) m/s^2`, with speed `2 m/s`. Each valve's speed is set by its rate: r θ' = 0.5 × 2 = 1 m/s at 2 rad/s, and 0.5 × 4 = 2 m/s at 4 rad/s; the sign of the rate sets the sense of turning and leaves every length alone.
 
 ## 16. Worlds with other laws: [Speeds that do not add](preset:SPEEDS_THAT_DO_NOT_ADD), [A world where the axes talk](preset:A_WORLD_WHERE_THE_AXES_TALK)
 
@@ -462,19 +458,19 @@ Each preset here bends one law of Tier 1 and runs the same motion under the bent
 
 ### [Speeds that do not add](preset:SPEEDS_THAT_DO_NOT_ADD)
 
-Load it (`python3 -m viz --preset SPEEDS_THAT_DO_NOT_ADD`). Four ships on one line: A at 60 m/s east, B at 60 m/s west, C at 6 m/s east and D at 6 m/s west. Galileo's subtraction gives B's speed seen from A as 120 m/s, and the speed limit of this world is 100 m/s, so the subtraction is bent by the Lorentz rule (A1.13), as the explainer's formula gives: (u - v)/(1 - uv/c'²) with c'² = 10 000 m²/s².
+Load it (`python3 -m viz --preset SPEEDS_THAT_DO_NOT_ADD`). Four ships on parallel lines: A at 60 m/s east, B at 60 m/s west, C at 6 m/s east and D at 6 m/s west. The program's `bend A1.13 100.0 m/s` gives this world a limiting speed of 100 m/s, and one ship's velocity seen from another follows the rule (u − v)/(1 − uv/c'²) with c'² = 10 000 m²/s² in place of Galileo's subtraction.
 
-At 1 s, A reads `x = (60 ± 4.4e-13, 0) m` and B `x = (440 ± 5.7e-12, 30) m`, with C at `(6 ± 3.1e-14, 100) m` and D at `(494 ± 5.7e-12, 130) m`. At 4 s, A reads `x = (240 ± 6.9e-12, 0) m`, B `x = (260 ± 2.3e-11, 30) m`, C `x = (24 ± 5.4e-13, 100) m`, and D `x = (476 ± 2.3e-11, 130) m`. The run stops at 4 s.
+At 1 s, A reads `x = (60, 0) m`, B `(440, 30) m`, C `(6, 100) m` and D `(494, 130) m`. The run stops at `6 s`, with A at `(360, 0) m`, B `(140, 30) m`, C `(36, 100) m` and D `(464, 130) m`: each ship's own motion is Tier 1's, unbent.
 
-Seen from A, B's velocity reads `(-88.23529412 ± 2.7e-13, 0 ± 0) m/s`, with speed `88.23529412 ± 2.8e-13 m/s`, where Galileo's subtraction gives 120 m/s. Seen from C, D's velocity reads `(-11.95695496 ± 1.6e-14, 0 ± 0) m/s`, with speed `11.95695496 ± 1.8e-14 m/s`, where Galileo's gives 12 m/s. The slower pair differs from Galileo's answer by less than 0.05 m/s, and the faster pair by 31.8 m/s.
+By hand, B seen from A moves at (−60 − 60)/(1 + 3600/10 000) = −88.2353 m/s, where Galileo's subtraction gives −120 m/s, and D seen from C at −12/1.0036 = −11.9570 m/s, where Galileo's gives −12 m/s. The top bar's line gives the same two readings, `88.24 m/s` and `11.957`. The slower pair differs from Galileo's answer by less than 0.05 m/s, and the faster pair by 31.8 m/s.
 
 ### [A world where the axes talk](preset:A_WORLD_WHERE_THE_AXES_TALK)
 
-Load it (`python3 -m viz --preset A_WORLD_WHERE_THE_AXES_TALK`). A ball thrown at 20 m/s and 45 degrees, in a plane whose axes are coupled by a rate k = 0.1 per second: each step adds -k v_y to the horizontal velocity. The Earth's pull acts on y as before, and a watch on y stops the run where the ball lands. The explainer's cubic for x uses this coupling, and Huygens's hypothesis, that the two axes do not impede each other, is the one this world breaks (A1.5).
+Load it (`python3 -m viz --preset A_WORLD_WHERE_THE_AXES_TALK`). A ball thrown at 20 m/s and 45°, in a plane whose axes are coupled, `bend A1.5 0.1 1/s`: the horizontal acceleration is −0.1 per second times the vertical velocity. The Earth's pull acts on y as before, and a watch on y stops the run where the ball lands. Huygens's hypothesis, that the two axes do not impede each other, is the one this world breaks (A1.5). By hand v_x = 14.1421 − 0.1 y, since the integral of v_y is y: the ball slows along as it climbs and regains its speed as it comes down.
 
-At 1 s the ball reads `x = (13.6009 ± 0.0071, 9.28113 ± 0.05) m` and `v = (13.214 ± 0.005, 4.32191 ± 6e-8) m/s`. The calculator's uncoupled path gives `x = (13.5987 ± 9.9e-10, 9.23202 ± 3e-8) m`. The horizontal velocity has fallen from 14.1421 m/s to 13.214 m/s, while the uncoupled one stays at 14.1421 m/s.
+At 1 s the ball reads `x = (13.5989 ± 0.00071, 9.23693 ± 0.005) m` and `v = (13.2184 ± 0.0005, 4.32191) m/s`; by hand v_x = 14.1421 − 0.1 × 9.23202 = 13.2189 m/s, which the range holds. The calculator's path gives `(13.5987, 9.23202) m`. Up, nothing changed: y is section 1's.
 
-At the stop, 2.9 s, the ball reads `x = (39.0365 ± 0.031, |x| ≤ 0.29) m` and `v = (14.1561 ± 0.015, -14.3365 ± 1.8e-7) m/s`. The calculator reads `x = (39.0572 ± 2.5e-8, -0.281846 ± 2.5e-7) m`, which the run's range holds. The watch `Ball reaches y = 0 m` is validated with the window `2.895 ± 0.016 s`, and that window holds the landing.
+The status bar: `Stopped when Ball reaches y = 0 m; the clock reads 2.882 s.`, the event's window `2.8815 ± 0.0016 s`, validated, the flight time of section 1. The ball reads `x = (38.8003 ± 0.0031, |x| ≤ 0.026) m` and `v = (14.1433 ± 0.0015, -14.1597) m/s`, against the calculator's `(38.8023, -0.0253795 ± 2.5e-7) m`: v_x is back at 14.1421 m/s, and the range has fallen from 40.7576 m to 38.80 m.
 
 ## 17. Projectiles with air, a cannon, and the norms of a circle: [Vertical throw's apex](preset:VERTICAL_THROW_APEX), [A shot with the air's drag](preset:AIR_PREVIEW), [Galileo's cannon on the tower](preset:GALILEOS_CANNON_ON_THE_TOWER), [A long shot](preset:LONG_SHOT), [A Babylonian diagonal](preset:YBC_7289_DIAGONAL), [Norms around the circle](preset:NORMS_AROUND_THE_CIRCLE)
 
@@ -489,24 +485,24 @@ At the stop, 2.037 s, the ball reads `x = (0, 20.3761 ± 0.011) m` and `v = (0, 
 
 Load it (`python3 -m viz --preset AIR_PREVIEW`). The launch of section 1 at 20 m/s and 45 degrees, with a quadratic drag of k = 0.005 per metre added. The run stops when the ball reaches y = 0 m.
 
-The watch `Ball reaches v_y = 0 m/s` is validated at `1.3345 ± 0.00051 s`, and `Ball reaches y = 0 m` at `2.7185 ± 0.0016 s`. At the landing the ball reads `x = (34.1073 ± 0.0016, |x| ≤ 0.022) m` and `v = (11.042 ± 2.7e-12, -13.0905 ± 1.7e-7) m/s`. Without drag the same launch lands at 40.8 m (Tier 0's launch of the ball), so the drag takes 6.7 m off the range.
+The watch `Ball reaches v_y = 0 m/s` is validated at `1.3345 ± 0.00051 s`, and `Ball reaches y = 0 m` at `2.7185 ± 0.0016 s`. At the landing the ball reads `x = (34.1073 ± 0.0016, |x| ≤ 0.022) m` and `v = (11.042, -13.0905) m/s`. Without drag the same launch lands at 40.73 m (section 1), so the drag takes 6.6 m off the range.
 
 The run carries the drag's model error as `1.19 (first omitted term)`. That error is as large as the effect it measures, so the stage reads the landing as a preview.
 ### [Galileo's cannon on the tower](preset:GALILEOS_CANNON_ON_THE_TOWER)
 
 Load it (`python3 -m viz --preset GALILEOS_CANNON_ON_THE_TOWER`). Four shots leave a tower 50 m high, each with a horizontal speed set by its label in braccia: `177.713 ± 5.2 m/s` for 1000 braccia, `710.854 ± 21 m/s` for 4000, `1066.28 ± 32 m/s` for 6000, and `1777.13 ± 52 m/s` for 10000. The horizontal speed is 0.177713 m/s per braccia in each case, by hand 177.713/1000. The run stops when the 10000 shot reaches y = 0 m, at 3.192 s.
 
-At the stop each shot reads the same vertical velocity, `v_y = -31.3462 ± 1.9e-7 m/s`, since they fall the same 50 m. The landing is at the same moment for each shot, and the watch for the 1000 and 4000 shots is validated at the window `3.192 ± 0.0011 s`.
+At the stop each shot reads the same vertical velocity, `v_y = -31.3462 m/s`, since they fall the same 50 m. The landing is at the same moment for each shot, and the watch for the 1000 and 4000 shots is validated at the window `3.192 ± 0.0011 s`.
 
 The four shots land at `x = (567.261 ± 17, |x| ≤ 0.029) m` for 1000 braccia, `2269.05 ± 67 m` for 4000, `3403.57 ± 1e2 m` for 6000, and `5672.61 ± 1.7e2 m` for 10000. The ranges are proportional to the horizontal speeds, since the time of fall is the same for all four.
 
 ### [A long shot](preset:LONG_SHOT)
 
-Load it (`python3 -m viz --preset LONG_SHOT`). Three shots at 45 degrees, to 1 km, 10 km and 100 km. Their launch speeds, read from the run, are `70.0722 ± 2.2e-7 m/s` along each axis for the 1 km shot, `221.588 ± 6.7e-7 m/s` for the 10 km shot and `700.722 ± 2.2e-6 m/s` for the 100 km shot. The run stops at 150 s, after each shot has landed.
+Load it (`python3 -m viz --preset LONG_SHOT`). Three shots at 45°, aimed at 1 km, 10 km and 100 km in the uniform field. The program's `rest` lines hold each shot at its landing.
 
-The watches for the three shots are validated at `14.2715 ± 0.0016 s`, `45.1295 ± 0.0016 s` and `142.71 ± 0.0016 s`. By hand, 70.0722 × 14.2715 = 1000.0 m, and 700.722 × 142.71 = 100 000 m, so each shot lands at its range.
+The three events have the windows `14.2715 ± 0.0016 s`, `45.1295 ± 0.0016 s` and `142.71 ± 0.0016 s`, validated. By hand a shot to R lands after √(2R/g): √(2000/9.820223) = 14.2711 s, 45.1290 s and 142.711 s. The run stops at `142.711 s`: the 1 km shot rests at `(1000.04 ± 0.11, |x| ≤ 0.22) m`, the 10 km one at `(10000.1 ± 0.34, |x| ≤ 0.64) m`, and the 100 km one stands at `(100001, |x| ≤ 0.73) m`.
 
-At the stop the 1 km shot reads `x = (10510.8 ± 3.2e-5, -99965.9 ± 0.74) m` with `v = (70.0722 ± 2.2e-7, -1402.96 ± 9.1e-6) m/s`, and the 100 km shot `x = (105108 ± 0.00032, -5368.49 ± 0.74) m`. The run has no ground, so each shot continues below y = 0 m. The model error for the 1 km shot's top is `0.000771`, the first omitted term of the planet's pull expanded about its surface.
+The model errors grow with the range: the field's turning over the shot, g_R d / R, is `0.00154` m/s² for the 1 km shot, `0.0154` for 10 km and `0.154` for 100 km, and the uniform field over each shot's top `0.000771`, `0.00771` and `0.0771`. At 100 km the turning error is 1.6% of g: the uniform field's answer there carries a model error larger than any of its numerical ranges.
 
 ### [A Babylonian diagonal](preset:YBC_7289_DIAGONAL)
 
@@ -518,7 +514,7 @@ The clay tablet's number, 42;25,35, is 42 + 25/60 + 35/3600 = 42.42638889 in dec
 
 Load it (`python3 -m viz --preset NORMS_AROUND_THE_CIRCLE`). Seven bodies start at the origin, each at 10 m/s, headed at 0, 15, 30, 45, 60, 75 and 90 degrees. The run stops at 1 s.
 
-At 1 s the bodies read `x = (10 ± 7.3e-14, 0) m` at heading 0, `(9.65926 ± 4.1e-14, 2.58819 ± 2.3e-14) m` at 15, `(8.66025 ± 5.7e-14, 5 ± 4.3e-14) m` at 30, `(7.07107 ± 5.7e-14, 7.07107 ± 5.6e-14) m` at 45, `(5 ± 4.3e-14, 8.66025 ± 5.7e-14) m` at 60, `(2.58819 ± 2.7e-14, 9.65926 ± 4.5e-14) m` at 75, and `(|x| ≤ 1.1e-14, 10 ± 7.3e-14) m` at 90. Each place lies on the circle of radius 10 m, so each has the same Euclidean norm.
+At 1 s the bodies read `x = (10, 0) m` at heading 0, `(9.65926, 2.58819) m` at 15, `(8.66025, 5) m` at 30, `(7.07107, 7.07107) m` at 45, `(5, 8.66025) m` at 60, `(2.58819, 9.65926) m` at 75, and `(|x| ≤ 1.1e-14, 10) m` at 90. Each place lies on the circle of radius 10 m, so each has the same Euclidean norm.
 
 The velocities match the positions, since the bodies move straight out at constant speed. The stage reads the norms of the places, and their Euclidean lengths of 10 m are all equal. The taxicab norm, in section 18, reads each place by the sum of its two coordinates.
 
@@ -530,35 +526,35 @@ Five presets of the families of Tier 1: a path measured by a second norm, a circ
 
 Load it (`python3 -m viz --preset TWO_NORMS_AT_ONCE`). Body A starts at the origin at (6, 0) m/s, and body B at (30, 40) m at (0, -8) m/s. The run stops at 5 s.
 
-At the stop A reads `x = (30 ± 1.2e-11, 0) m` and B `x = (30, |x| ≤ 9e-12) m`. The two meet at (30, 0) m. The watch `A reaches x = 30 m` is validated with the window `5 ± 0.0011 s`, and the watch `B reaches y = 0 m` with the same window. By hand 6 × 5 = 30 m and 40 - 8 × 5 = 0 m, so each body's own watch is met at the same moment.
+At the stop A reads `x = (30, 0) m` and B `x = (30, |x| ≤ 9e-12) m`. The two meet at (30, 0) m. The watch `A reaches x = 30 m` is validated with the window `5 ± 0.0011 s`, and the watch `B reaches y = 0 m` with the same window. By hand 6 × 5 = 30 m and 40 - 8 × 5 = 0 m, so each body's own watch is met at the same moment.
 
 ### [Taxicab circle](preset:TAXICAB_CIRCLE)
 
 Load it (`python3 -m viz --preset TAXICAB_CIRCLE`). A stone on a path set in the taxicab metric, where distances are |x| + |y| (A1.3 bent to the taxicab norm). It starts at (10, 0) m with v = (-5, 5) m/s and the speed 10 m/s measured in this norm. The run stops at 8 s.
 
-At the start T reads `(-0.5 ± 8.9e-16, 0.5 ± 8.9e-16)`, and the tangential and normal parts of the acceleration are zero: the path is straight along each side. At 8 s the stone reads `r = (10 ± 2e-14, |x| ≤ 1.8e-14) m` with v = (-5 ± 3.6e-15, 5 ± 6.3e-15) m/s, so it is back at its start after one circuit of the taxicab circle. The pole reads `θ' = 0.5 ± 3.8e-15 1/s`.
+At the start T reads `(-0.5, 0.5)`, and the tangential and normal parts of the acceleration are zero: the path is straight along each side. At 8 s the stone reads `r = (10, |x| ≤ 1.8e-14) m` with v = (−5, 5) m/s, so it is back at its start after one circuit of the taxicab circle. The pole reads `θ' = 0.5 1/s`.
 
 ### [Huygens's theorems on circles](preset:HUYGENS_THEOREMS_ON_CIRCLES)
 
-Load it (`python3 -m viz --preset HUYGENS_THEOREMS_ON_CIRCLES`). Three bodies move at 3 m/s on circles of radius 1, 2 and 4 m, and a faller is dropped from (5, 0) m. The circles' accelerations read `a = (-9, 0) m/s^2` at radius 1 m, `(-4.5, 0) m/s^2` at radius 2 m and `(-2.25, 0) m/s^2` at radius 4 m, each with normal v²/ρ equal to its own v²/r, so the same speed on a smaller circle gives a larger acceleration.
+Load it (`python3 -m viz --preset HUYGENS_THEOREMS_ON_CIRCLES`). Ten paths on circles about (0, 4) m and a faller let go from (5.5, 5) m with a = (0, −18) m/s². At the start, three bodies at 3 m/s on radii 1, 2 and 4 m read `a = (-9, 0) m/s^2`, `(-4.5, 0) m/s^2` and `(-2.25, 0) m/s^2`: at one speed the acceleration goes as 1/r. Four on radius 2 m at 1, 2, 3 and 4 m/s read `(-0.5, 0)`, `(-2, 0)`, `(-4.5, 0)` and `(-8, 0) m/s^2`: on one circle it goes as v². Three of one period, 2π s, on radii 1, 2 and 4 m read `(-1, 0)`, `(-2, 0)` and `(-4, 0) m/s^2`: at one period it goes as r. Each normal v²/ρ equals its own v²/r.
 
-The faller's Events row reads `Faller reaches v_y = -6 m/s` validated at `0.3335 ± 0.00051 s`, and the stop at `Faller reaches y = -1 m` at `t = 0.334 ± 1.2e-16 s`. At the stop the faller reads `x = (5, -1.001 ± 0.0031) m` and `v = (0, -6.012 ± 1.5e-13) m/s`, against the calculator's `x = (5, -1.004 ± 8.9e-16) m`. The window `0.334 ± 0.0011 s` holds that landing.
+The last path, a ball on radius 2 m at 3 rad/s, reads `a = (-18, 0) m/s^2`, and the faller falls at that acceleration. By hand it gains 6 m/s, the ball's speed, after falling v²/(2a) = 1 m, half the radius, at t = 1/3 s. The event `Faller reaches v_y = -6 m/s` has the window `0.3335 ± 0.00051 s`, and the stop `Faller reaches y = 4 m` the window `0.334 ± 0.0011 s`, both validated. At the stop, `0.334 s`, the faller reads `x = (5.5, 3.999 ± 0.0031) m` and `v = (0, -6.012) m/s`, against the calculator's `(5.5, 3.996) m`.
 
 ### [Acceleration off the centre](preset:ACCELERATION_OFF_CENTRE)
 
 Load it (`python3 -m viz --preset ACCELERATION_OFF_CENTRE`). A rim point on a circle of radius 2 m, at rest at (2, 0) m with a = (0, 2) m/s² at the start. Its speed is zero there, so the sandbox refuses the split: T is undefined where the speed may be zero (A1.21). The run stops at 3 s.
 
-At 3 s the point reads `r = (-0.421592 ± 1e-14, -1.95506 ± 4.3e-15) m`, `v = (5.86518 ± 3.9e-14, -1.26477 ± 3.2e-14) m/s` and `a = (5.74938 ± 1.1e-13, 17.174 ± 7.2e-14) m/s^2`. The speed reads `6 ± 4.6e-14 m/s`, and T reads `(0.97753 ± 1.4e-14, -0.210796 ± 7e-15)`. The tangential dv/dt is `2 ± 3.1e-13 m/s^2`, and the normal v²/ρ is `18 ± 3.7e-13 m/s^2`. About the pole, `r = 2 ± 6.7e-15 m` and `θ' = 3 ± 4.9e-14 1/s`.
+At 3 s the point reads `r = (-0.421592, -1.95506) m`, `v = (5.86518, -1.26477) m/s` and `a = (5.74938, 17.174) m/s^2`. The speed reads `6 m/s`, and T reads `(0.97753, -0.210796)`. The tangential dv/dt is `2 m/s^2`, and the normal v²/ρ is `18 m/s^2`. About the pole, `r = 2 m` and `θ' = 3 1/s`.
 
 ### [A cycloid's evolute](preset:CYCLOID_EVOLUTE)
 
-Load it (`python3 -m viz --preset CYCLOID_EVOLUTE`). A point on the rim of a cycloid, starting at rest. Its acceleration at the start is `a = (|x| ≤ 1.1e-15, 1 ± 1e-15) m/s^2`, and its speed is zero, so T is undefined there (A1.21). The run stops at 3.1416 s.
+Load it (`python3 -m viz --preset CYCLOID_EVOLUTE`). A point on the rim of a cycloid, starting at rest. Its acceleration at the start is `a = (|x| ≤ 1.1e-15, 1) m/s^2`, and its speed is zero, so T is undefined there (A1.21). The run stops at 3.1416 s.
 
-At the stop the point reads `r = (3.14241 ± 4e-15, 2 ± 1.4e-15) m`, `v = (2 ± 3.8e-15, -0.000407346 ± 3.6e-15) m/s` and `a = (-0.000407346 ± 2.6e-15, -1 ± 1.3e-15) m/s^2`. The speed reads `2 ± 4.3e-15 m/s`, and T reads `(1 ± 4.3e-15, -0.000203673 ± 1.8e-15)`. The tangential dv/dt is `-0.000203673 ± 4.2e-15 m/s^2`, and the normal v²/ρ is `1 ± 5.5e-15 m/s^2`. About the pole, `r = 3.72488 ± 4.9e-15 m`, `r' = 1.68703 ± 1e-14 m/s` and `θ' = -0.288386 ± 2.5e-15 1/s`.
+At the stop the point reads `r = (3.14241, 2) m`, `v = (2, -0.000407346) m/s` and `a = (-0.000407346, -1) m/s^2`. The speed reads `2 m/s`, and T reads `(1, -0.000203673)`. The tangential dv/dt is `-0.000203673 m/s^2`, and the normal v²/ρ is `1 m/s^2`. About the pole, `r = 3.72488 m`, `r' = 1.68703 m/s` and `θ' = -0.288386 1/s`.
 
 ## 19. The limit: one push, a cart and a car
 
-Push a 20 kg shopping cart and a 1000 kg car with the same 200 N for 2 s. The cart reaches 20 m/s and the car 0.4 m/s. Tier 1 can run that motion if it is told the two accelerations. Build it: New scene > A plane, 2 axes, step `0.001`; Add body, name it `Cart`, type the acceleration (10, 0) and add the change (−10, 0) from `2` s, which brings the sum to (0, 0); add `Car` at (0, 4) m with acceleration (0.2, 0), and add (−0.2, 0) to it also from 2 s; set the stop to `3` s and run. The status bar: `Stopped at t = 3 s; the clock reads 3 ± 3.9e-16 s.` The cart reads `(39.99 ± 0.01, 0) m` at `(20 ± 9.3e-13, 0) m/s` and the car `(0.7998 ± 0.0002, 4) m` at `(0.4 ± 2.2e-14, 0) m/s`. By hand 10 × 2 = 20 m/s and ½ × 10 × 4 + 20 = 40 m; 0.2 × 2 = 0.4 m/s and 0.4 + 0.4 = 0.8 m. Every number is right, and the scene had to be told the 10 and the 0.2. Nothing in it says why one push moves the cart fifty times faster: the Body panel of a body without a mass has no field for a mass or a push, and Tier 1's units are lengths and times alone.
+Push a 20 kg shopping cart and a 1000 kg car with the same 200 N for 2 s. The cart reaches 20 m/s and the car 0.4 m/s. Tier 1 can run that motion if it is told the two accelerations. Build it: New scene > A plane, 2 axes, step `0.001`; Add body, name it `Cart`, type the acceleration (10, 0) and add the change (−10, 0) from `2` s, which brings the sum to (0, 0); add `Car` at (0, 4) m with acceleration (0.2, 0), and add (−0.2, 0) to it also from 2 s; set the stop to `3` s and run. The status bar: `Stopped at t = 3 s; the clock reads 3 s.` The cart reads `(39.99 ± 0.01, 0) m` at `(20, 0) m/s` and the car `(0.7998 ± 0.0002, 4) m` at `(0.4, 0) m/s`. By hand 10 × 2 = 20 m/s and ½ × 10 × 4 + 20 = 40 m; 0.2 × 2 = 0.4 m/s and 0.4 + 0.4 = 0.8 m. Every number is right, and the scene had to be told the 10 and the 0.2. Nothing in it says why one push moves the cart fifty times faster: the Body panel of a body without a mass has no field for a mass or a push, and Tier 1's units are lengths and times alone.
 
 `tests/test_tier1_pushed_cart.py` asks Tier 1 for the push and fails in Tier 1's vocabulary: its particle has no `apply_force` and no mass to divide by. It is marked as an expected failure, strictly. Run it:
 
