@@ -29,14 +29,14 @@ def is_vector(figure):
     return figure is not None and "components" in figure
 
 
-def _value_text(part, digits, ranges=True):
+def _value_text(part, digits, ranges=True, terse=False):
     if part["radius"] == 0.0 or not ranges:
         return number(part["value"], digits)
     value, radius = part["value"], part["radius"]
     if radius > abs(value):  # the range holds zero and outweighs the midpoint (owner note 42)
         bound = max(abs(value - radius), abs(value + radius))
         return f"|x| ≤ {number(rounded_up(bound), 2)}"
-    if not _reaches_last_figure(value, radius, digits):  # owner note 166: a range only where it changes a conclusion
+    if terse and not _reaches_last_figure(value, radius, digits):  # owner note 166: a range only where it changes a conclusion
         return number(value, digits)
     return f"{number(value, digits)} ± {number(rounded_up(radius), 2)}"
 
@@ -51,10 +51,11 @@ def _reaches_last_figure(value, radius, digits):
     return radius >= 0.5 * last
 
 
-def value_with_range(part, digits=6):
+def value_with_range(part, digits=6, terse=True):
     """One component or scalar part's value with its range, no unit: '20 ± 1e-12'. The
-    labels on the view use it, so a reading on screen carries its range (figure_text's rule)."""
-    return _value_text(part, digits)
+    labels on the view use it, so they write the range only where it reaches the last figure shown
+    (terse; `terse=False` writes every range)."""
+    return _value_text(part, digits, True, terse)
 
 
 NAMED_UNITS = {
@@ -85,19 +86,21 @@ def _unit_text(figure):
     return "" if figure["unit"] == "1" else f" {unit_symbol(figure['unit'])}"
 
 
-def figure_text(figure, digits=6, unit=None, ranges=True):
+def figure_text(figure, digits=6, unit=None, ranges=True, terse=False):
     """'2.021 ± 0.001 s': a figure's value, its error range, its unit. A
     vector's: '(40.8 ± 1e-12, 0 ± 3e-13) m', each component with its range.
     `unit` names the unit where its dimension alone would name it wrongly: a
     torque is kg m^2/s^2 as a joule is, and is written "N m"; an angular
-    velocity, "rad/s". With `ranges` False, the values alone: '(40.8, 0) m'."""
+    velocity, "rad/s". With `ranges` False, the values alone: '(40.8, 0) m'. With `terse` True (the
+    labels drawn in the views), a range is written only where it reaches the last figure shown (owner
+    note 166); the panel tables keep every range."""
     if figure is None:
         return "-"
     named = _unit_text(figure) if unit is None else f" {unit}"
     if is_vector(figure):
-        parts = ", ".join(_value_text(part, digits, ranges) for part in figure["components"])
+        parts = ", ".join(_value_text(part, digits, ranges, terse) for part in figure["components"])
         return f"({parts}){named}"
-    return f"{_value_text(figure, digits, ranges)}{named}"
+    return f"{_value_text(figure, digits, ranges, terse)}{named}"
 
 
 def _range_of(part, digits):

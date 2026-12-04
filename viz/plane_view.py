@@ -432,7 +432,7 @@ class PlaneView(PlaneAxes, SpaceView):
             f"y{prime} = {value_with_range(xp[1], 6)} m;  "
             f"v_x{prime} = {value_with_range(vp[0], 5)} m/s, "
             f"v_y{prime} = {value_with_range(vp[1], 5)} m/s, "
-            f"speed {figure_text(body['v']['magnitude'], 5)}",
+            f"speed {figure_text(body['v']['magnitude'], 5, terse=True)}",
             ink,
         )
         if "mass" in body:
