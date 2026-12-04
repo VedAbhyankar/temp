@@ -15,6 +15,7 @@
     python tools/world.py open FILE        check a program, then open the sandbox with it (--run, --screenshot PATH); a .world too
     python tools/world.py find FILE        run the search of a find statement (W10), its cells in a record
     python tools/world.py render FILE --out DIR   render the program's film (the film statements, or the default film) (T12)
+    python tools/world.py principles FILE  the principles report: symmetries and what they keep, invariance, the regime
 
 Each command is the module tools/scene_tools/COMMAND.py. The writer of a preset as a program (`write`) is retired (K1).
 The exit status is 0 when the work is done, 1 when a program holds an error, and 2 when the command line is malformed
@@ -32,7 +33,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 
-COMMANDS = ("check", "fmt", "lower", "explain", "bends", "pin", "compile", "link", "build", "render", "run", "ask", "open", "find")
+COMMANDS = ("check", "fmt", "lower", "explain", "bends", "pin", "compile", "link", "build", "render", "run", "ask", "open", "find",
+            "principles")
 
 
 def main(argv=None) -> int:

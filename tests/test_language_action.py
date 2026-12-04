@@ -75,3 +75,11 @@ def test_a_rod_pendulum_lowers_to_one_action_system():
 def test_each_refusal_of_the_action_rows_has_its_code():
     for want in ("E440", "E441", "E442", "E444", "E446"):
         assert {e.code for e in _check(want).errors} == {want}, want
+
+
+def test_the_principles_of_launch_45_keep_e_and_the_momentum_across_the_field():
+    from simulation.language import principles
+    sections, _checked = principles.for_program(ROOT / "worlds/tier1/LAUNCH_45.scene")
+    lines = dict(sections)["Symmetries and what they keep (Noether)"]
+    assert any("translation along x: promised" in line for line in lines)
+    assert any("translation along y: broken" in line for line in lines)

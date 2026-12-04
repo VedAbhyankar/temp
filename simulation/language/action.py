@@ -382,7 +382,7 @@ def encode(world: ActionWorld) -> str:
         "anchors": [{"name": a.name, "place": value(a.place)} for a in world.anchors],
         "terms": [part(p) for p in world.terms], "constraints": [part(p) for p in world.constraints],
         "nonvariational": [part(p) for p in world.nonvariational],
-    }, sort_keys=True)
+    })
 
 
 def decode(text: str) -> ActionWorld:

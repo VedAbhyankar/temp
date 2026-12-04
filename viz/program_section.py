@@ -9,8 +9,38 @@ and the simulation only, so the sandbox and tools/build_lab.py both use it.
 from pathlib import Path
 
 from simulation import presets
+from simulation.language import principles
 
 SOURCES = "### Sources"
+
+
+def principles_section(path):
+    """The section "Principles" of a program: its principles report read from its action (section 3 of
+    docs/project/plans/action_language.md), judged at the start; `python tools/world.py principles FILE` checks each
+    verdict over the run. An empty text where the program has an error or the action does not hold it."""
+    path = Path(path)
+    try:
+        world = principles.world_of(path.read_text(encoding="utf-8"), path)
+        sections = None if world is None else principles.report(world)
+    except Exception:  # noqa: BLE001 - the Guide shows what it can; a fault here leaves the section out
+        return ""
+    if not sections:
+        return ""
+    body = "\n\n".join(f"**{title}.** " + " ".join(f"{line}." if not line.endswith(".") else line
+                                                    for line in lines) for title, lines in sections)
+    return (f"### Principles\n\nRead from the world's action, each symmetry judged at the start "
+            f"(`python tools/world.py principles {path.name}` checks it over the run).\n\n{body}\n\n")
+
+
+def with_principles(text, path):
+    """`text` with the section "Principles" before its sources (or at its end)."""
+    section = principles_section(path)
+    if not section or "### Principles" in text:
+        return text
+    at = text.find(SOURCES)
+    if at < 0:
+        return f"{text.rstrip()}\n\n{section.rstrip()}\n"
+    return f"{text[:at]}{section}{text[at:]}"
 
 
 def has_program(preset):

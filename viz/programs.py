@@ -17,7 +17,7 @@ from simulation.language import toolchain
 from simulation import presets, readings
 from simulation.language.scene_program import scene_program
 from simulation.presets.preset import Preset
-from viz.program_section import explainer_with_program
+from viz.program_section import explainer_with_program, with_principles
 
 FILTER = "Scene programs (*.scene);;All files (*)"
 
@@ -101,6 +101,7 @@ class Programs:
         self.pause()
         preset = Preset.from_record(path, built.record, built.scene, text)
         _explain_as_its_preset(preset, path)
+        preset.explainer = with_principles(preset.explainer or "", path)  # read from the world's action
         return self._install_program(path, built.scene, preset, text)
 
     def _install_program(self, path, scene, preset, text):
