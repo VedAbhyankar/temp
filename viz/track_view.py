@@ -20,6 +20,7 @@ from PySide6.QtGui import QBrush, QColor, QFont, QPainter, QPen
 from PySide6.QtWidgets import QMenu, QToolTip, QWidget
 
 from viz import watch_labels
+from viz.graph_view import GraphView
 from viz.formatting import number, ticks, typed, value_with_range
 
 MARGIN = 46  # pixels between the widget's edge and the drawn line's ends
@@ -88,6 +89,8 @@ class TrackView(QWidget):
         self._range = None  # (low, high) in metres once a person zooms or pans
         self._drag = None
         self._grab = None  # the body being dragged: its id, where it began, the range held
+        self.graph = GraphView()  # the run's x(t) and v(t), drawn in the room above the line (never shown itself)
+        self.graph.show_slopes = False
         self.overlays = []  # drawn over the line: each overlay's paint_track(painter, track)
 
     # --- data -------------------------------------------------------------------------
@@ -166,10 +169,22 @@ class TrackView(QWidget):
         beside an upright line, stacked just above a line drawn across."""
         count = max(1, len(self._bodies))
         if self.vertical:
-            spacing = min(110.0, max(28.0, (self.width() - 2 * MARGIN - 80) / count))
+            spacing = min(110.0, max(28.0, (self._room() - 2 * MARGIN - 80) / count))
             return MARGIN + 70 + spacing * (index + 0.5)
         axis = self._axis_y()
         return axis - 34 - self._spacing() * index
+
+    def _room(self):
+        """The width the lanes of an upright line share: all of it, or the left part where the graphs stand
+        at the right (wide canvases only)."""
+        if self.vertical and self.graph._traces and self.width() >= 700:
+            return 0.62 * self.width()
+        return self.width()
+
+    def _right_edge(self):
+        """Where an upright line's watch lines and labels end: the canvas's edge, or the graphs' left."""
+        area = self.graph_area()
+        return self.width() - 6 if area is None else area.left() - 14
 
     def _spacing(self):
         """The distance between the lanes stacked above a line drawn across."""
@@ -201,6 +216,7 @@ class TrackView(QWidget):
         quiet = QColor(ink)
         quiet.setAlpha(110)
         self._draw_axis(painter, ink, quiet)
+        self._draw_graph(painter, ink)
         self._draw_watches(painter, quiet)
         for overlay in self.overlays:
             if hasattr(overlay, "paint_track"):
@@ -216,6 +232,38 @@ class TrackView(QWidget):
                 self.rect(), Qt.AlignmentFlag.AlignCenter, "No bodies: add one, or load a preset."
             )
         painter.end()
+
+    LABELS = 92  # pixels above the lanes kept for the watches' labels
+    LEAST_GRAPH = 90  # the least height of a plot worth drawing
+
+    def graph_area(self):
+        """The room the run's graphs take: across the line, from the title down to the watches' labels
+        above the lanes; beside an upright line, right of its lanes. None where it is too small."""
+        if not self._bodies or not self.graph._traces:
+            return None
+        if self.vertical:
+            if self._room() >= self.width():
+                return None
+            left = self._room() + 24
+            return QRectF(left, 40, self.width() - left - 16, self.height() - 40 - MARGIN - 40)
+        band = 34 + self._spacing() * max(1, len(self._bodies))
+        bottom = self._axis_y() - band - self.LABELS
+        area = QRectF(70, 30, self.width() - 70 - 16, bottom - 34)
+        return area if area.height() >= self.LEAST_GRAPH + 20 else None
+
+    def _draw_graph(self, painter, ink):
+        """x(t) above the line, and v(t) under it when a speed changes, with the bodies' colours, the
+        calculator's dashes and each watch's moment marked (the events of the graphs' own panel)."""
+        area = self.graph_area()
+        if area is None:
+            return
+        names = ("x", "v") if self.graph.speed_changes() and area.height() >= 2 * self.LEAST_GRAPH + 40 else ("x",)
+        painter.save()
+        font = QFont(painter.font())
+        font.setPointSizeF(max(7.0, font.pointSizeF() - 1))
+        painter.setFont(font)
+        self.graph.paint_plots(painter, area.adjusted(0, 0, 0, -18), names, ink)
+        painter.restore()
 
     def _draw_axis(self, painter, ink, quiet):
         low, high = self.visible_range()
@@ -299,22 +347,27 @@ class TrackView(QWidget):
         painter.setPen(pen)
         for along in self._watch_lines:
             if self.vertical:
-                painter.drawLine(QPointF(MARGIN + 34, along), QPointF(self.width() - 6, along))
+                painter.drawLine(QPointF(MARGIN + 34, along), QPointF(self._right_edge(), along))
             else:
-                painter.drawLine(QPointF(along, 6), QPointF(along, self._axis_y()))
+                graph = self.graph_area()
+                painter.drawLine(QPointF(along, 6 if graph is None else graph.bottom() + 6), QPointF(along, self._axis_y()))
         taken = [
             self._body_label(metrics, i, b)[3].adjusted(-3, -2, 3, 2)
             for i, b in enumerate(self._bodies)
         ]
         if self.vertical:
             left = MARGIN + 34
-            field = QRectF(left, 4, self.width() - left - 4, self.height() - MARGIN - 6)
+            field = QRectF(left, 4, self._right_edge() - left - 4, self.height() - MARGIN - 6)
         else:
-            field = QRectF(4, 24, self.width() - 8, 0.55 * self._axis_y() - 20)  # below the title
+            band = 34 + self._spacing() * max(1, len(self._bodies))
+            if self.graph_area() is None:
+                field = QRectF(4, 24, self.width() - 8, 0.55 * self._axis_y() - 20)  # below the title
+            else:  # the graphs above, the labels between them and the lanes
+                field = QRectF(4, self._axis_y() - band - self.LABELS, self.width() - 8, self.LABELS - 4)
 
         def slots(along, wide, high):
             if self.vertical:  # level lines: labels at the right edge, above the line, then below
-                left = self.width() - 6 - wide
+                left = self._right_edge() - wide
                 for k in range(40):
                     yield QRectF(left, along - high - 2 - k * (high + 1), wide, high)
                     yield QRectF(left, along + 2 + k * (high + 1), wide, high)
