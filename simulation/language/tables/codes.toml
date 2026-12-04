@@ -694,3 +694,60 @@ phase = "types"
 rule = "K3"
 message = "the ends of R are written backwards: LOW is above HIGH"
 help = "the lower end first, then the upper: LOW to HIGH UNIT, with LOW at most HIGH"
+
+
+[[code]]
+code = "E440"
+phase = "types"
+rule = "action A1"
+message = "NAME is no particle, anchor, coordinate or function of an action's expression"
+help = "name a particle, an anchor, a coordinate, the time t, or one of distance, dot, norm, sin, cos, sqrt, exp, log"
+
+[[code]]
+code = "E441"
+phase = "types"
+rule = "action A1"
+message = "the term NAME has the dimension D, not an energy (a potential, a lagrangian) or a power (a dissipation)"
+help = "a potential and a lagrangian term are energies, J; a Rayleigh function is a power, W"
+
+[[code]]
+code = "E442"
+phase = "types"
+rule = "action A1, A10.15"
+message = "a potential, a constraint or a place is a function of the places and t alone, not of a velocity"
+help = "a velocity enters a `lagrangian` term or a `dissipation`"
+
+[[code]]
+code = "E443"
+phase = "types"
+rule = "action A1"
+message = "the particle NAME needs a place or a place_by, one of them"
+help = "write `place` and `velocity`, or `place_by` of the coordinates and t"
+
+[[code]]
+code = "E444"
+phase = "types"
+rule = "action A1"
+message = "the particle does not start on its constraint"
+help = "start the particle at the rod's length from its anchor, moving across the rod"
+
+[[code]]
+code = "E445"
+phase = "types"
+rule = "action A1"
+message = "no rule eliminates this constraint yet"
+help = "A1 eliminates distance(P, A) = l in a plane by an angle; or write the particle's place_by of a coordinate"
+
+[[code]]
+code = "E446"
+phase = "types"
+rule = "action A1, A2.2"
+message = "a negative mass: the kinetic term is not positive definite and the energy has no floor (ill-posed)"
+help = "give the mass a positive value, or bend A2.2 to run the alternate universe where masses may be negative"
+
+[[code]]
+code = "E447"
+phase = "types"
+rule = "action A1"
+message = "an action's expression holds what it cannot: a sample, a record, a member other than v and the axes"
+help = "write one expression of the places, the velocities (in a lagrangian or a dissipation) and t"

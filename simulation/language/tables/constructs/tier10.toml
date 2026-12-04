@@ -109,3 +109,131 @@ calls = [
 say = "the section {name} cuts {system} where coordinate {coordinate} is {value}"
 slot_say = { coordinate = "the coordinate is number {coordinate}", value = "the surface is at {value}", upward = "the crossings are upward {upward}", period = "the period is {period}" }
 example = "section Cut of Pendulum\n  coordinate 0\n  value 0.0\n  upward on"
+
+# The rows of the action (milestone A1 of docs/project/plans/action_language.md): a world written as mechanics writes
+# it, a configuration space, an action on it, constraints and the parts that are not variational. The rows make no
+# Scene call each: the lowering gathers them into one ActionWorld (simulation/language/action.py) and makes one call,
+# add_action_system, whose LagrangianSystem the Scene steps by Tier 10's integrators (A10.17). An expression slot holds
+# an expression of the particles' places and velocities (Bob, Bob.v), the anchors, the coordinates and the time t,
+# checked and kept by simulation/language/action.py (codes E440 to E447).
+
+[[construct]]
+word = "theory"
+forms = ["theory <theory>"]
+slots.theory = { type = "word: newtonian", required = true, assumption = "A10.1", words = { newtonian = { tier = "10", assumption = "A10.1", engine = "newtonian" } } }
+phase = 2
+once = true
+tier = "10"
+assumption = "A10.1"
+since = 1
+calls = []
+say = "the world is {theory}: Galilean relativity, absolute time, action at a distance (A5)"
+example = "theory newtonian"
+
+[[construct]]
+word = "particle"
+forms = ["particle <name>"]
+slots.name = { type = "text", required = true }
+slots.mass = { type = "quantity kg", required = true, assumption = "A10.1" }
+slots.place = { type = "vector m", required = false, assumption = "A10.1" }
+slots.velocity = { type = "vector m/s", required = false, assumption = "A10.1" }
+slots.place_by = { type = "expression", required = false, assumption = "A10.1" }
+phase = 3
+once = false
+tier = "10"
+assumption = "A10.1"
+since = 1
+calls = []
+declares = "body"
+say = "the particle {name} of mass {mass}: a place in the scene's axes, 1/2 m |v|^2 in the action"
+slot_say = { mass = "{owner}'s mass is {mass}", place = "{owner} starts at {place}", velocity = "{owner} starts moving at {velocity}", place_by = "{owner}'s place is {place_by}, a function of the coordinates and t" }
+example = "particle Bob\n  mass 1 kg\n  place (0.6 m, -0.8 m)\n  velocity (0 m/s, 0 m/s)"
+
+[[construct]]
+word = "anchor"
+forms = ["anchor <name>"]
+slots.name = { type = "text", required = true }
+slots.place = { type = "vector m", required = true, assumption = "A10.1" }
+phase = 3
+once = false
+tier = "10"
+assumption = "A10.1"
+since = 1
+calls = []
+declares = "body"
+say = "the anchor {name} is fixed at {place}"
+example = "anchor Pivot\n  place (0 m, 0 m)"
+
+[[construct]]
+word = "coordinate"
+forms = ["coordinate <name>"]
+slots.name = { type = "text", required = true }
+slots.start = { type = "quantity angle", required = true, assumption = "A10.17" }
+slots.rate = { type = "quantity rad/s", required = true, assumption = "A10.17" }
+phase = 3
+once = false
+tier = "10"
+assumption = "A10.17"
+since = 1
+calls = []
+declares = "body"
+say = "the generalized coordinate {name}, an angle"
+slot_say = { start = "{owner} starts at {start}", rate = "{owner}'s rate starts at {rate}" }
+example = "coordinate theta\n  start 0.6 rad\n  rate 0 rad/s"
+
+[[construct]]
+word = "constraint"
+forms = ["constraint <name> <left> = <right>"]
+slots.name = { type = "text", required = true }
+slots.left = { type = "expression", required = true, assumption = "A10.1" }
+slots.right = { type = "expression", required = true, assumption = "A10.1" }
+phase = 3
+once = false
+tier = "10"
+assumption = "A10.1"
+since = 1
+calls = []
+say = "the constraint {name} holds {left} = {right}, eliminated by a generalized coordinate"
+example = "constraint rod distance(Bob, Pivot) = 1 m"
+
+[[construct]]
+word = "potential"
+forms = ["potential <name> <energy>"]
+slots.name = { type = "text", required = true }
+slots.energy = { type = "expression", required = true, assumption = "A10.15" }
+phase = 3
+once = false
+tier = "10"
+assumption = "A10.15"
+since = 1
+calls = []
+say = "the potential {name} is U = {energy}, of the places and t alone"
+example = "potential spring 1/2 * 40 N/m * (distance(Bob, Pivot) - 1 m)^2"
+
+[[construct]]
+word = "lagrangian"
+forms = ["lagrangian <name> <term>"]
+slots.name = { type = "text", required = true }
+slots.term = { type = "expression", required = true, assumption = "A10.1" }
+phase = 3
+once = false
+tier = "10"
+assumption = "A10.1"
+since = 1
+calls = []
+say = "the term {name} adds {term} to L, of the places, the velocities and t"
+example = "lagrangian magnetic 0.5 kg/s * (Bob.x * Bob.v.y - Bob.y * Bob.v.x)"
+
+[[construct]]
+word = "dissipation"
+forms = ["dissipation <name> <rate>"]
+slots.name = { type = "text", required = true }
+slots.rate = { type = "expression", required = true, assumption = "A10.1" }
+phase = 3
+once = false
+tier = "10"
+assumption = "A10.1"
+since = 1
+calls = []
+say = "the Rayleigh function {name} is R = {rate}: non-variational, the Lagrange-d'Alembert principle, E falls at 2R"
+example = "dissipation drag 1/2 * 0.3 kg/s * dot(Bob.v, Bob.v)"

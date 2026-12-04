@@ -594,6 +594,8 @@ class _Names:
                 continue
             if slot_type.startswith(("word:", "word pair:")):  # K13: a word pair's words are words and declare no name
                 continue
+            if slot_type == "expression":  # the action's rows: their names are resolved by action.py (E230 to E237)
+                continue
             if slot_type.startswith("ref "):
                 token = _item_name(item)
                 if token is not None:
