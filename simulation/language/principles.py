@@ -32,11 +32,6 @@ from simulation.language import action
 
 C = 299792458.0  # m/s, exact (SI 2019)
 SAMPLES = 6  # states of the run at which each symmetry is judged
-REGISTRY_IDS = {
-    "principles": ("A10.1", "A10.6", "A10.15", "A0.1", "A1.1"),
-    "limits": ("A5.1", "A0.15"),
-    "idealizations": ("A0.13", "A0.3", "A2.1"),
-}
 
 
 def _float(x):
@@ -197,7 +192,7 @@ def symmetries(world, system, states):
         kept = "nothing: the field switches at its moment, a jump of L in t"
     if any(p.kind == "dissipation" for p in world.nonvariational):
         verdict = f"{verdict} by L alone, broken by the Rayleigh force"
-        kept = "nothing: E falls (see below)"
+        kept = "nothing: E falls (below)"
     rows.append(("a shift in time", verdict, kept, a, b))
     for axis in range(world.axes):
         family, any_free = _translation(system, axis, world.axes)
@@ -245,35 +240,39 @@ def report(world, scene=None, names=None):
     sections.append(("The theory", [f"{theory}: Galilean relativity, absolute time (A0.1), action at a distance "
                                     "(A5.1); the motion is the path that makes the action stationary (A10.1)."]))
     groups = _groups(world, scene, names)
+    _SCENE["scene"] = scene
     impacted = {p.bodies[0] for p in world.nonvariational if p.kind == "impact" and p.bodies}
     lines = []
     invariance = []
     for label, system, states in groups:
         found = symmetries(world, system, states)
         for name, verdict, kept, a, b in found:
+            said = _said(name, verdict)
             if verdict == noether.BROKEN:
-                lines.append(f"{label}: {name}: broken; {kept} is not kept")
+                lines.append(f"{label}: {said}: " + kept.split(": ", 1)[1] if kept.startswith("nothing: ") else
+                             f"{label}: {said}, so {kept} is not kept")
                 continue
             if len(states) == 1:
-                lines.append(f"{label}: {name}: {verdict}; keeps {kept}, {_shown(a)} at the start")
+                lines.append(f"{label}: {said}, so it keeps {kept}: {_shown(a)} at the start")
                 continue
             if isinstance(a, Quantity) and label in impacted:
-                lines.append(f"{label}: {name}: {verdict}; keeps {kept}, {_shown(a)} at the start, until the impact at "
+                lines.append(f"{label}: {said}, so it keeps {kept}: {_shown(a)} at the start, until the impact at "
                              "its watch takes it (non-variational)")
                 continue
             if isinstance(a, Quantity):
                 from mathematics.quantity import agrees
                 same = "agree within their ranges" if agrees(a, b) else "DISAGREE beyond their ranges"
-                lines.append(f"{label}: {name}: {verdict}; keeps {kept}; {_shown(a)} at the start, {_shown(b)} at "
+                lines.append(f"{label}: {said}, so it keeps {kept}: {_shown(a)} at the start, {_shown(b)} at "
                              f"the stop: they {same}")
                 continue
             share = abs(b - a) / max(abs(a), 1e-300) if a != 0.0 else abs(b - a)
-            lines.append(f"{label}: {name}: {verdict}; keeps {kept}; {a:.10g} at the start, {b:.10g} at the end "
+            lines.append(f"{label}: {said}, so it keeps {kept}: {a:.10g} at the start, {b:.10g} at the end "
                          f"(drift {share:.2g}{' of it' if a != 0.0 else ''})")
         if len(states) > 1 and _places_move(system, states[0]):
             e0, e1 = _energy(system, states[0]), _energy(system, states[-1])
+            who = "; ".join(what for what, _whom in drivers(world)) or "what holds the constraint to its motion"
             lines.append(f"{label}: E = T + U is not kept, {e0:.10g} J at the start and {e1:.10g} J at the end: "
-                         "the constraint moves, and what holds it to its motion does work on the body")
+                         f"the constraint moves, and {who} does work on the body")
         translations = [v for n, v, *_ in found if n.startswith("a translation")]
         if translations and all(v != noether.BROKEN for v in translations):
             invariance.append(f"{label}: every translation is kept and T = 1/2 m |v|^2: L is Galilean invariant "
@@ -300,8 +299,20 @@ def report(world, scene=None, names=None):
     sections.append(("Well-posedness", _posedness(world, groups)))
     sections.append(("The non-variational parts", _nonvariational(world)))
     sections.append(("The regime", _regime(world, groups)))
-    sections.append(("The assumptions", _assumptions(world)))
+    sections.append(("The assumptions", _assumptions(world, groups, scene)))
     return sections
+
+
+def _said(name, verdict):
+    """A symmetry's verdict as a clause: promised by L's form (A10.6), evidence at the states judged (A10.13), or
+    broken; a suffix after the verdict (a Rayleigh force) is kept."""
+    head, _, rest = verdict.partition(" ")
+    tail = ", but the Rayleigh force breaks it" if "Rayleigh" in rest else (f" ({rest})" if rest else "")
+    if head == noether.PROMISED:
+        return f"{name} leaves L unchanged by its form (promised, A10.6){tail}"
+    if head == noether.EVIDENCE:
+        return f"{name} leaves L unchanged at every state judged (evidence, A10.13){tail}"
+    return f"{name} changes L{tail}"
 
 
 def _posedness(world, groups):
@@ -361,10 +372,11 @@ def _nonvariational(world):
                   "impact": "takes the body's momentum and kinetic energy at the event; no symmetry survives it",
                   "rate law": "a first-order law v = k x has no Lagrangian of the form T - U; the body is outside "
                               "the action"}.get(p.kind, "")
-        lines.append(f"{p.kind}: {p.label}. {effect}")
+        lines.append(f"{p.kind}: {p.label}" + ("; the body is outside the action" if "Lagrangian" in p.label else f". {effect}"))
     for p in world.constraints:
         if p.kind == "prescribed path":
-            lines.append(f"a prescribed path: {p.label}; its driver supplies the energy, so nothing is kept for it")
+            lines.append(f"a prescribed path: {p.label}; zero degrees of freedom, its motion given and not found "
+                         "from the action, and its driver supplies the energy it needs")
         else:
             lines.append(f"a holonomic constraint: {p.label}; ideal, it does no work (d'Alembert)")
     return lines or ["none: the world is variational whole"]
@@ -392,16 +404,18 @@ def _regime(world, groups):
         lines.append(f"{name}: G M / (R c^2) = {weak:.3g}, a weak field (general relativity's correction of that "
                      f"order); m/M = {mass / big:.3g}, the planet held still")
     if world.form is not None:
-        lines.append("the steps: Tiers 0 and 1 step a uniform field in closed form (exact) and the planet by the "
-                     "scene's integrator, its error the run's estimate")
+        lines.append(f"the steps: {integrator(world, groups, _SCENE.get('scene'))[0]}")
     else:
-        method = "RK4 (a Rayleigh force is not variational)" if world.nonvariational else \
-            "Stormer-Verlet or the implicit midpoint rule, variational (Marsden and West 2001)"
-        lines.append(f"the steps: {method}; Richardson's estimate in the Systems panel")
+        method, _ids = integrator(world, groups, None)
+        why = {"rk4": "RK4, not variational: a variational step would drop the Rayleigh force or needs a positive M",
+               "stormer-verlet": "Stormer-Verlet, variational (Marsden and West 2001): H = T(p) + U(q), M constant",
+               "implicit-midpoint": "the implicit midpoint rule, variational (Marsden and West 2001): M depends on q"}
+        lines.append(f"the steps: {why.get(method, method)}; Richardson's estimate in the Systems panel")
     return lines
 
 
 _RECORD = {}
+_SCENE = {}
 
 
 def system_record(groups):
@@ -421,20 +435,111 @@ def _speeds(system, q, v, t):
     return out
 
 
-def _assumptions(world):
-    ids = dict(REGISTRY_IDS)
-    extra = []
-    if any(t.kind == "planet field" for t in world.terms):
-        extra.append(("limits", "A5.27"))
-    if any(p.mass is not None and p.mass.to_quantity().upper < 0 for p in world.particles):
-        extra.append(("principles", "A2.2"))
+def _holds_t(tree):
+    """Whether an expression tree of the action's rows holds the time."""
+    if isinstance(tree, dict):
+        return "t" in tree or any(_holds_t(v) for v in tree.values())
+    if isinstance(tree, list):
+        return any(_holds_t(v) for v in tree)
+    return False
+
+
+def drivers(world):
+    """[(what, on whom)]: what outside the bodies does work on them, read from the world: a constraint that moves (a
+    place_by that holds t, driven by a motor), a prescribed path, a field switched on at a moment, a Rayleigh force."""
+    found = []
+    for particle in world.particles:
+        if particle.held == "by" and _holds_t(particle.data.get("tree")):
+            found.append((f"the motor that moves {particle.name}'s constraint (its place_by holds t)", particle.name))
+    for term in world.terms:
+        if term.kind == "scheduled field":
+            found.append((f"the field switched on at its moment ({term.label})", term.bodies[0]))
+    for part in world.nonvariational:
+        if part.kind == "dissipation":
+            found.append(("the Rayleigh force, the drag of a medium outside the bodies,", ", ".join(part.bodies) or
+                          "the bodies"))
+    return found
+
+
+def integrator(world, groups, scene):
+    """(name, registry ids) of the method that steps the world's free bodies."""
+    if world.form is None:
+        record = _RECORD.get("world")
+        method = getattr(record, "method", None) or (getattr(groups[0][1], "method", None) if groups else None)
+        if method is None and groups:
+            from simulation import lagrangian_systems
+            system = groups[0][1]
+            method = "rk4" if system.rayleigh is not None or system.indefinite else \
+                lagrangian_systems.default_method(system)
+        method = method or "stormer-verlet"
+        return method, {"stormer-verlet": ("A10.9", "A10.7"), "implicit-midpoint": ("A10.8", "A10.7"),
+                        "rk4": ("A10.10",), "forward-euler": ("A10.10",)}.get(method, ())
+    massive = any(p.mass is not None for p in world.free)
+    stepped = getattr(scene, "integrator", None) if scene is not None else ("velocity verlet" if massive else None)
+    planet = any(t.kind == "planet field" for t in world.terms)
+    if massive and stepped and stepped != "explicit euler":
+        return (f"{stepped} for the bodies with a mass (Stormer-Verlet, the variational step of L = T - U), the "
+                "closed form for the bodies with no mass", ("A5.5", "A5.6", "A0.18"))
+    if massive and planet:
+        return ("the closed form of the planet's pull held over each step, its error bounded (A5.28)",
+                ("A0.15", "A0.18"))
+    return "the closed form of a constant acceleration (exact)", ("A0.15", "A0.18")
+
+
+def _assumptions(world, groups=(), scene=None):
+    """The assumptions the run relies on, derived from the world: its particles, axes, fields, constraints, integrator
+    and non-variational parts, each by its registry id where the registry has one."""
+    principles_, limits, idealizations, notes = ["A10.1", "A0.1", "A0.4", "A1.1"], [], [], []
+    masses = [p for p in world.particles if p.mass is not None]
+    planet = any(t.kind == "planet field" for t in world.terms)
+    potentials = [t for t in world.terms if t.kind in ("potential", "lagrangian")]
+    if masses and not any("A2.2" in b for b in world.bends):
+        principles_.append("A2.2")
+    if groups:
+        principles_.append("A10.6")
+    if world.form is None or world.constraints:
+        principles_.append("A10.4")
+    if planet:
+        principles_ += ["A5.3", "A5.4"]
+        limits.append("A5.1")
+    if planet or potentials or len(masses) > 1:
+        limits.append("A10.15")
+    method, ids = integrator(world, groups, scene)
+    if world.axes == 1:
+        idealizations.append("A0.13")
+    if all(p.mass is None or p.mass.to_quantity().lower > 0 for p in masses):
+        idealizations.append("A2.1")
+    driven = drivers(world)
+    if not driven and not any(p.kind in ("impact", "rate law") for p in world.nonvariational):
+        idealizations.append("A0.3")
     lines = []
-    for group in ("principles", "limits", "idealizations"):
-        chosen = list(ids[group]) + [i for g, i in extra if g == group]
-        named = [f"{i} {_title(i)}" for i in chosen if _title(i)]
-        lines.append(f"{group}: " + "; ".join(named))
+    for group, chosen in (("principles", principles_), ("limits", limits), ("idealizations", idealizations)):
+        named = [f"{i} {_title(i)}" for i in dict.fromkeys(chosen) if _title(i)]
+        if named:
+            lines.append(f"{group}: " + "; ".join(named))
+    lines.append(f"the steps: {method} (" + "; ".join(f"{i} {_title(i)}" for i in ids if _title(i)) + ")")
+    shape = {1: "a point on a line", 2: "a point in a plane", 3: "a point in space"}.get(world.axes,
+                                                                                     f"a point in {world.axes} axes")
+    free = [p.name for p in world.particles if p.held != "path"]
+    if free:
+        each = "each " if len(free) > 1 else ""
+        lines.append(f"idealization: {', '.join(free)}, {each}{shape}: no size, shape or spin")
+    for what, whom in driven:
+        lines.append(f"an open system: {what} does work on {whom}, so the energy of the bodies is not kept")
+    if planet:
+        lines.append("idealization: the planet held still and its pull felt at once (A5.1), its small parameters "
+                     "in the regime above")
+    if world.anchors:
+        lines.append(f"idealization: {', '.join(a.name for a in world.anchors)} held fixed, of infinite mass")
+    held = [a.name for a in world.anchors] + (["the planet"] if planet else [])
+    if held and "A0.3" in idealizations:
+        lines.append(f"closed in energy, not in momentum: {' and '.join(held)}, held still, is a static field that "
+                     "does no work over the run, and takes the momentum the bodies lose")
     if any(c.kind == "rod" for c in world.constraints):
         lines.append("idealization: a rod is rigid, so a push travels along it at once (an infinite speed of sound)")
+    if any(p.held == "by" for p in world.particles):
+        lines.append("idealization: a place_by is an ideal holonomic constraint: the wire is frictionless and does "
+                     "no work in a virtual displacement (d'Alembert)")
     return lines
 
 

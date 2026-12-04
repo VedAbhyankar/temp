@@ -81,5 +81,15 @@ def test_the_principles_of_launch_45_keep_e_and_the_momentum_across_the_field():
     from simulation.language import principles
     sections, _checked = principles.for_program(ROOT / "worlds/tier1/LAUNCH_45.scene")
     lines = dict(sections)["Symmetries and what they keep (Noether)"]
-    assert any("translation along x: promised" in line for line in lines)
-    assert any("translation along y: broken" in line for line in lines)
+    assert any("translation along x leaves L unchanged by its form (promised" in line for line in lines)
+    assert any("translation along y changes L" in line for line in lines)
+
+
+def test_the_turning_hoops_assumptions_are_read_from_its_world():
+    from simulation.language import principles
+    world = principles.world_of((ROOT / "worlds/action/TURNING_HOOP.scene").read_text(), "hoop")
+    lines = dict(principles.report(world))["The assumptions"]
+    text = "\n".join(lines)
+    assert "an open system: the motor" in text
+    assert "A0.3" not in text and "A0.13" not in text and "A0.15" not in text
+    assert "a point in space" in text and "implicit-midpoint" in text
