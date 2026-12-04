@@ -19,7 +19,7 @@ Standard library and mathematics/quantity only: this module imports no Scene and
 
 import json
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 
 from mathematics.quantity import Dimension, Quantity
 
@@ -143,17 +143,7 @@ class Record:
 
 
 def _encode_quantity(q):
-    return {
-        "quantity": [repr(q.value), repr(q.lower), repr(q.upper)],
-        "dimension": list(q.dimension),
-        "angle": q.angle,
-    }
-
-
-def _decode_float(s):
-    if not isinstance(s, str):
-        raise ValueError(f"a binary64 number is written as a string (I5), not {s!r}")
-    return float(s)
+    return {"quantity": [repr(q.value), repr(q.lower), repr(q.upper)], "dimension": list(q.dimension), "angle": q.angle}
 
 
 def _decode_quantity(obj):
@@ -161,35 +151,53 @@ def _decode_quantity(obj):
     ends = obj["quantity"]
     if not isinstance(ends, list) or len(ends) != 3:
         raise ValueError(f"a quantity holds its value, lower and upper ends, not {ends!r} (I4)")
-    value, lower, upper = (_decode_float(s) for s in ends)
-    return QuantityValue(value, lower, upper, tuple(obj["dimension"]), obj["angle"])
+    if not all(isinstance(e, str) for e in ends):
+        raise ValueError(f"a binary64 number is written as a string (I5), not {ends!r}")
+    return QuantityValue(*(float(e) for e in ends), tuple(obj["dimension"]), obj["angle"])
+
+
+def _reference(obj, what="a reference"):
+    kind, name = _keys(obj, ("kind", "name"), what)
+    return Reference(kind, name)
+
+
+def _checked(value, ok, rule):
+    if not ok:
+        raise ValueError(f"{rule}, not {value!r}")
+    return value
+
+
+# Each kind of value (I4): its class, its JSON key, its JSON, and the value read back from the JSON under its key.
+_KINDS = (
+    (Text, "text", lambda v: v.text, Text),
+    (Count, "count", lambda v: v.n, lambda o: Count(_checked(o, _is_int(o), "a count is an integer"))),
+    (Switch, "switch", lambda v: "on" if v.on else "off",
+     lambda o: Switch(_checked(o, o in ("on", "off"), "a switch is on or off") == "on")),
+    (Word, "word", lambda v: v.word, Word),
+    (Reference, "reference", lambda v: {"kind": v.kind, "name": v.name}, _reference),
+    (Vector, "vector", lambda v: [_encode_quantity(c) for c in v.components],
+     lambda o: Vector(tuple(_decode_quantity(c) for c in o))),
+    (Pair, "pair", lambda v: {"low": _encode_quantity(v.low), "high": _encode_quantity(v.high)},
+     lambda o: Pair(*(_decode_quantity(x) for x in _keys(o, ("low", "high"), "a pair")))),
+    (Record, "record", lambda v: {"key": v.key, "label": v.label, "quantity": _encode_quantity(v.quantity)},
+     lambda o: Record(*_keys(o, ("key", "label"), "a record", ("quantity",)), _decode_quantity(o["quantity"]))),
+    (Build, "build", lambda v: {"builder": v.builder, "args": {n: encode_value(x) for n, x in v.args.items()}},
+     lambda o: Build(*_keys(o, ("builder",), "a build", ("args",)), {n: decode_value(x) for n, x in o["args"].items()})),
+    (Anchor, "anchor",
+     lambda v: {"reference": {"kind": v.reference.kind, "name": v.reference.name},
+                "offset": None if v.offset is None else encode_value(v.offset)},
+     lambda o: Anchor(_reference(_keys(o, ("reference", "offset"), "an anchor")[0], "an anchor's reference"),
+                      None if o["offset"] is None else decode_value(o["offset"]))),
+)
 
 
 def encode_value(v):
     """The JSON object of a value (I4): one key naming its kind."""
     if isinstance(v, QuantityValue):
         return _encode_quantity(v)
-    if isinstance(v, Text):
-        return {"text": v.text}
-    if isinstance(v, Count):
-        return {"count": v.n}
-    if isinstance(v, Switch):
-        return {"switch": "on" if v.on else "off"}
-    if isinstance(v, Word):
-        return {"word": v.word}
-    if isinstance(v, Reference):
-        return {"reference": {"kind": v.kind, "name": v.name}}
-    if isinstance(v, Vector):
-        return {"vector": [_encode_quantity(c) for c in v.components]}
-    if isinstance(v, Pair):
-        return {"pair": {"low": _encode_quantity(v.low), "high": _encode_quantity(v.high)}}
-    if isinstance(v, Record):
-        return {"record": {"key": v.key, "label": v.label, "quantity": _encode_quantity(v.quantity)}}
-    if isinstance(v, Build):
-        return {"build": {"builder": v.builder, "args": {name: encode_value(x) for name, x in v.args.items()}}}
-    if isinstance(v, Anchor):
-        offset = None if v.offset is None else encode_value(v.offset)
-        return {"anchor": {"reference": {"kind": v.reference.kind, "name": v.reference.name}, "offset": offset}}
+    for cls, key, encode, _ in _KINDS:
+        if isinstance(v, cls):
+            return {key: encode(v)}
     raise TypeError(f"not a value of I4: {v!r}")
 
 
@@ -200,57 +208,33 @@ def decode_value(obj):
     kind = next(iter(obj))
     if kind == "quantity":
         return _decode_quantity(obj)
-    if kind == "text":
-        _keys(obj, ("text",), "a text")
-        return Text(obj["text"])
-    if kind == "count":
-        _keys(obj, ("count",), "a count")
-        if not _is_int(obj["count"]):
-            raise ValueError(f"a count is an integer, not {obj['count']!r}")
-        return Count(obj["count"])
-    if kind == "switch":
-        _keys(obj, ("switch",), "a switch")
-        if obj["switch"] not in ("on", "off"):
-            raise ValueError(f"a switch is on or off, not {obj['switch']!r}")
-        return Switch(obj["switch"] == "on")
-    if kind == "word":
-        _keys(obj, ("word",), "a word")
-        return Word(obj["word"])
-    if kind == "reference":
-        _keys(obj, ("reference",), "a reference")
-        _keys(obj["reference"], ("kind", "name"), "a reference")
-        return Reference(obj["reference"]["kind"], obj["reference"]["name"])
-    if kind == "vector":
-        _keys(obj, ("vector",), "a vector")
-        return Vector(tuple(_decode_quantity(c) for c in obj["vector"]))
-    if kind == "pair":
-        _keys(obj, ("pair",), "a pair")
-        _keys(obj["pair"], ("low", "high"), "a pair")
-        return Pair(_decode_quantity(obj["pair"]["low"]), _decode_quantity(obj["pair"]["high"]))
-    if kind == "record":
-        _keys(obj, ("record",), "a record")
-        r = obj["record"]
-        _keys(r, ("key", "label", "quantity"), "a record")
-        return Record(r["key"], r["label"], _decode_quantity(r["quantity"]))
-    if kind == "build":
-        _keys(obj, ("build",), "a build")
-        _keys(obj["build"], ("builder", "args"), "a build")
-        return Build(obj["build"]["builder"], {name: decode_value(x) for name, x in obj["build"]["args"].items()})
-    if kind == "anchor":
-        _keys(obj, ("anchor",), "an anchor")
-        _keys(obj["anchor"], ("reference", "offset"), "an anchor")
-        ref = obj["anchor"]["reference"]
-        _keys(ref, ("kind", "name"), "an anchor's reference")
-        offset = obj["anchor"]["offset"]
-        return Anchor(Reference(ref["kind"], ref["name"]), None if offset is None else decode_value(offset))
+    for _, key, _, decode in _KINDS:
+        if kind == key:
+            _keys(obj, (key,), f"a {key}")
+            return decode(obj[key])
     raise ValueError(f"a value's kind is one of the I4 kinds, not {kind!r}")
 
 
-def _keys(obj, expected, what):
-    """The object's keys are exactly the expected ones (any other key is refused)."""
-    if not isinstance(obj, dict) or set(obj) != set(expected):
+def _keys(obj, expected, what, extra=()):
+    """The object's keys are exactly `expected` and `extra` (any other key is refused); the values of `expected`."""
+    every = tuple(expected) + tuple(extra)
+    if not isinstance(obj, dict) or set(obj) != set(every):
         found = sorted(obj) if isinstance(obj, dict) else obj
-        raise ValueError(f"{what} has the keys {sorted(expected)}, not {found!r}")
+        raise ValueError(f"{what} has the keys {sorted(every)}, not {found!r}")
+    return [obj[k] for k in expected]
+
+
+def _encode_fields(obj, values=()):
+    """A dataclass as a JSON object: its fields in order, those named in `values` encoded as I4 values."""
+    return {f.name: encode_value(getattr(obj, f.name)) if f.name in values else getattr(obj, f.name)
+            for f in fields(obj)}
+
+
+def _decode_fields(cls, obj, what, values=()):
+    """A dataclass read back from its JSON object, its keys checked; the fields named in `values` are I4 values."""
+    names = [f.name for f in fields(cls)]
+    _keys(obj, names, what)
+    return cls(*(decode_value(obj[n]) if n in values else obj[n] for n in names))
 
 
 # --- calls (I2) and the form (I1) --------------------------------------------------------------------------------------
@@ -297,33 +281,20 @@ def _encode_arg(a):
     return obj
 
 
-def _decode_arg(obj):
-    if not isinstance(obj, dict) or "value" not in obj or not set(obj) <= {"value", "cause", "span", "default"}:
-        raise ValueError(f"an argument holds value, and cause, span or default, not {obj!r} (I2)")
-    return Argument(
-        decode_value(obj["value"]), obj.get("cause"), obj.get("span"), obj.get("default")
-    )
+def _decode_arg(a):
+    if not isinstance(a, dict) or "value" not in a or not set(a) <= {"value", "cause", "span", "default"}:
+        raise ValueError(f"an argument holds value, and cause, span or default, not {a!r} (I2)")
+    return Argument(decode_value(a["value"]), a.get("cause"), a.get("span"), a.get("default"))
 
 
 def encode_call(c):
-    return {
-        "method": c.method,
-        "phase": c.phase,
-        "word": c.word,
-        "span": c.span,
-        "args": {name: _encode_arg(a) for name, a in c.args.items()},
-    }
+    return {"method": c.method, "phase": c.phase, "word": c.word, "span": c.span,
+            "args": {name: _encode_arg(a) for name, a in c.args.items()}}
 
 
 def decode_call(obj):
-    _keys(obj, ("method", "phase", "word", "span", "args"), "a call")
-    return Call(
-        obj["method"],
-        obj["phase"],
-        obj["word"],
-        obj["span"],
-        {name: _decode_arg(a) for name, a in obj["args"].items()},
-    )
+    method, phase, word, span, args = _keys(obj, ("method", "phase", "word", "span", "args"), "a call")
+    return Call(method, phase, word, span, {name: _decode_arg(a) for name, a in args.items()})
 
 
 @dataclass(frozen=True)
@@ -458,14 +429,13 @@ def _encode_film(f):
 def _decode_film(obj):
     if obj is None:
         return None
-    _keys(obj, ("fps", "size", "shots", "captions", "stills"), "a film")
+    fps, size, shots, captions, stills = _keys(obj, ("fps", "size", "shots", "captions", "stills"), "a film")
     return Film(
-        obj["fps"], tuple(obj["size"]) if obj["size"] is not None else None,
+        fps, tuple(size) if size is not None else None,
         tuple(Shot(s["layout"], decode_value(s["from"]), decode_value(s["to"]), s["seconds"], _check_span(s["span"]))
-              for s in _each(obj["shots"], "shots")),
-        tuple(Caption(decode_value(c["at"]), c["text"], _check_span(c["span"]))
-              for c in _each(obj["captions"], "captions")),
-        tuple(Still(decode_value(s["at"]), _check_span(s["span"])) for s in _each(obj["stills"], "stills")),
+              for s in _each(shots, "shots")),
+        tuple(Caption(decode_value(c["at"]), c["text"], _check_span(c["span"])) for c in _each(captions, "captions")),
+        tuple(Still(decode_value(s["at"]), _check_span(s["span"])) for s in _each(stills, "stills")),
     )
 
 
@@ -491,47 +461,19 @@ class Form:
             raise ValueError(f"a scene has one or more axes (S34), not {self.axes!r}")
 
 
-def _encode_header_item(v):
-    if isinstance(v, tuple):
-        return [encode_value(x) for x in v]
-    return encode_value(v)
-
-
-def _decode_header_item(obj):
-    if isinstance(obj, list):
-        return tuple(decode_value(x) for x in obj)
-    return decode_value(obj)
-
-
 def encode_form(f):
     """The form as one JSON-ready object, its keys in the order of I1."""
     return {
         "source": _encode_source(f.source),
-        "header": {name: _encode_header_item(v) for name, v in f.header.items()},
-        "tier": {
-            "stated": f.tier.stated,
-            "needed": f.tier.needed,
-            "uses": [
-                {"word": u.word, "span": u.span, "tier": u.tier, "assumption": u.assumption} for u in f.tier.uses
-            ],
-        },
+        "header": {name: [encode_value(x) for x in v] if isinstance(v, tuple) else encode_value(v)
+                   for name, v in f.header.items()},
+        "tier": {"stated": f.tier.stated, "needed": f.tier.needed, "uses": [_encode_fields(u) for u in f.tier.uses]},
         "axes": f.axes,
-        "params": [
-            {"name": p.name, "value": encode_value(p.value), "text": p.text} for p in f.params
-        ],
+        "params": [_encode_fields(p, ("value",)) for p in f.params],
         "calls": [encode_call(c) for c in f.calls],
-        "watches": [{"label": w.label, "call": w.call} for w in f.watches],
+        "watches": [_encode_fields(w) for w in f.watches],
         "questions": [encode_question(q) for q in f.questions],
-        "defaults": [
-            {
-                "construct": d.construct,
-                "slot": d.slot,
-                "value": encode_value(d.value),
-                "assumption": d.assumption,
-                "sentence": d.sentence,
-            }
-            for d in f.defaults
-        ],
+        "defaults": [_encode_fields(d, ("value",)) for d in f.defaults],
         "film": _encode_film(f.film),
     }
 
@@ -555,58 +497,43 @@ def _decode_operand(obj):
 
 def encode_question(q):
     """One question's JSON object: its kind, span, label and operands, in that order (I5, B25b)."""
-    return {
-        "kind": q.kind,
-        "span": _check_span(q.span),
-        "label": q.label,
-        "args": {name: _encode_operand(v) for name, v in q.args.items()},
-    }
+    return {"kind": q.kind, "span": _check_span(q.span), "label": q.label,
+            "args": {name: _encode_operand(v) for name, v in q.args.items()}}
 
 
 def decode_question(obj):
     """One question read back from its JSON object, every key checked (ValueError where it is not a question)."""
-    _keys(obj, ("kind", "span", "label", "args"), "a question")
-    if not isinstance(obj["kind"], str):
-        raise ValueError(f"a question's kind is a word, not {obj['kind']!r}")
-    return Question(obj["kind"], _check_span(obj["span"]), obj["label"],
-                    {name: _decode_operand(v) for name, v in obj["args"].items()})
+    kind, span, label, args = _keys(obj, ("kind", "span", "label", "args"), "a question")
+    if not isinstance(kind, str):
+        raise ValueError(f"a question's kind is a word, not {kind!r}")
+    return Question(kind, _check_span(span), label, {name: _decode_operand(v) for name, v in args.items()})
 
 
 def _encode_source(s):
-    obj = {"path": s.path, "sha256": s.sha256}
-    obj["parts"] = [_encode_source(p) for p in s.parts]
-    return obj
+    return {"path": s.path, "sha256": s.sha256, "parts": [_encode_source(p) for p in s.parts]}
 
 
 def _decode_source(obj):
-    _keys(obj, ("path", "sha256", "parts"), "a source")
-    return Source(obj["path"], obj["sha256"], tuple(_decode_source(p) for p in obj["parts"]))
+    path, sha, parts = _keys(obj, ("path", "sha256", "parts"), "a source")
+    return Source(path, sha, tuple(_decode_source(p) for p in parts))
 
 
 def decode_form(obj):
     """The form read back from its JSON object, every key checked (ValueError where it is not a form)."""
-    _keys(obj, ("source", "header", "tier", "axes", "params", "calls", "watches", "questions",
-                "defaults", "film"), "a form")
-    t = obj["tier"]
-    _keys(t, ("stated", "needed", "uses"), "a tier")
-    tier = Tier(
-        t["stated"],
-        t["needed"],
-        tuple(TierUse(u["word"], u["span"], u["tier"], u["assumption"]) for u in _each(t["uses"], "uses")),
-    )
+    _keys(obj, ("source", "header", "tier", "axes", "params", "calls", "watches", "questions", "defaults", "film"),
+          "a form")
+    stated, needed, uses = _keys(obj["tier"], ("stated", "needed", "uses"), "a tier")
     return Form(
         source=_decode_source(obj["source"]),
-        header={name: _decode_header_item(v) for name, v in obj["header"].items()},
-        tier=tier,
+        header={name: tuple(decode_value(x) for x in v) if isinstance(v, list) else decode_value(v)
+                for name, v in obj["header"].items()},
+        tier=Tier(stated, needed, tuple(_decode_fields(TierUse, u, "a tier use") for u in _each(uses, "uses"))),
         axes=obj["axes"],
-        params=tuple(Param(p["name"], decode_value(p["value"]), p["text"]) for p in _each(obj["params"], "params")),
+        params=tuple(_decode_fields(Param, p, "a param", ("value",)) for p in _each(obj["params"], "params")),
         calls=tuple(decode_call(c) for c in _each(obj["calls"], "calls")),
-        watches=tuple(Watch(w["label"], w["call"]) for w in _each(obj["watches"], "watches")),
+        watches=tuple(_decode_fields(Watch, w, "a watch") for w in _each(obj["watches"], "watches")),
         questions=tuple(decode_question(q) for q in _each(obj["questions"], "questions")),
-        defaults=tuple(
-            Default(d["construct"], d["slot"], decode_value(d["value"]), d["assumption"], d["sentence"])
-            for d in _each(obj["defaults"], "defaults")
-        ),
+        defaults=tuple(_decode_fields(Default, d, "a default", ("value",)) for d in _each(obj["defaults"], "defaults")),
         film=_decode_film(obj["film"]),
     )
 
