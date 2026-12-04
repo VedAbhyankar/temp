@@ -15,7 +15,7 @@ coarse-grained, so a place on the grid is a pair (theory, grain).
   whose ancestor is the Core Theory alone (classical with quantum) is not derivable from a stepped theory and is
   flagged so (QM/MM couples them by an approximation: Warshel and Levitt, J. Mol. Biol. 103, 227, 1976).
 - STATE_MAPS: for an edge a subsystem may cross mid-run, the stated map of its state, so a runtime can hand it up or
-  down (milestone A4).
+  down (milestone A4): the action's (q, p) carry over, and the velocities are derived.
 
 Standard library and mathematics/ only, with the sibling tree.
 """
@@ -219,23 +219,26 @@ class Coupling:
         return f"Coupling({self.kind!r}, {self.between}, {self.place!r})"
 
 
-# The maps of a subsystem's state across an edge, for a runtime that hands it over mid-run (milestone A4): each the
-# map in words and a function of a state dict ("mass", kg; "velocity", m/s, a list) giving the readings of the theory
-# it goes to. The place and the velocity are one event's in both theories, so they carry over; the momentum is
-# recomputed.
+# The maps of a subsystem's state across an edge, for a runtime that hands it over mid-run (milestone A4). The rule:
+# the action's phase-space point (q, p) carries over, and the velocities are derived by the new theory's Legendre
+# transform. The canonical momentum is continuous at the crossing: under one force both theories obey dp/dt = F
+# (Hamilton's equation, p = F t from rest in each), so p is one quantity in both, while v = dH/dp is the theory's own.
+# Keeping v instead would make p jump by gamma. Each map is the map in words and a function of a state dict ("mass",
+# kg; "momentum", kg m/s, a list) giving the readings of the theory it goes to.
 def _to_special(state):
-    v = state["velocity"]
-    gamma = 1.0 / math.sqrt(1.0 - sum(c * c for c in v) / (tree.C * tree.C))
-    return dict(state, momentum=[gamma * state["mass"] * c for c in v], gamma=gamma)
+    """v = p / sqrt(m^2 + |p|^2/c^2), the inverse of p = gamma m v (Landau and Lifshitz, Fields, section 9)."""
+    p, m = state["momentum"], state["mass"]
+    scale = math.sqrt(m * m + sum(c * c for c in p) / (tree.C * tree.C))
+    return dict(state, velocity=[c / scale for c in p], gamma=scale / m)
 
 
 def _to_newtonian(state):
-    return dict(state, momentum=[state["mass"] * c for c in state["velocity"]], gamma=1.0)
+    return dict(state, velocity=[c / state["mass"] for c in state["momentum"]], gamma=1.0)
 
 
 STATE_MAPS = {
-    (tree.NEWTONIAN, tree.SPECIAL): ("x and v carry over; p = m v becomes p = gamma m v", _to_special),
-    (tree.SPECIAL, tree.NEWTONIAN): ("x and v carry over; p = gamma m v becomes p = m v", _to_newtonian),
+    (tree.NEWTONIAN, tree.SPECIAL): ("q and p carry over; v = p/sqrt(m^2 + p^2/c^2)", _to_special),
+    (tree.SPECIAL, tree.NEWTONIAN): ("q and p carry over; v = p/m", _to_newtonian),
 }
 
 

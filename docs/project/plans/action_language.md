@@ -258,8 +258,7 @@ A4.2. Hand up where the margin falls to 1, along a binding edge whose parent the
       action). Hand down where the theory below holds again with its correction falling over the step: the falling
       condition is the hysteresis, no band enters. The crossing time is the margin's linear interpolation over the
       step, an estimate; the handover itself acts at the step's end.
-A4.3. The state map keeps x and v (one event in both theories) and recomputes p by the new Lagrangian, so p jumps by
-      gamma: x 1.02065 at v/c = 0.2 on PROBE_PAST_POINT_THREE_C, and E by the correction the share allowed.
+A4.3. (Replaced by D1.) The state map kept x and v and recomputed p, so p jumped by gamma (x 1.02065 at v/c = 0.2).
 A4.4. The special-relativistic kinetic term is m c^2 beta^2/(1 + sqrt(1 - beta^2)) (no cancellation at small v); its
       Legendre transform is inverted in closed form, v = p/sqrt(m^2 + p^2/c^2), so special stepping holds free
       particles alone in Cartesian coordinates (a constraint or a coordinate is refused); it steps by the implicit
@@ -278,3 +277,12 @@ C6. The 12 corpus programs of Tiers 5, 8, 13b and 15a that failed print-and-relo
     the source's order of its constructs and of one phase's calls, which carry no meaning between independent
     settings. The programs are written in canonical form (fmt), so printing them is the identity; the printer is
     unchanged. Left open: the printer folds a trailing `# not yet` comment into the body block above it.
+
+## Decisions (milestone A4, part B, 2026-12-04, item 94)
+
+D1. The handover maps phase space: each run's (q, p) carries over and the new theory derives v (grid.STATE_MAPS).
+    Reason: the canonical momentum is continuous. Under one force both theories obey dp/dt = F, so p = F t in each.
+    Up the edge v = p/sqrt(m^2 + p^2/c^2), so v drops by 1/sqrt(1 + beta^2): x 0.980555 at v/c = 0.2001 on
+    PROBE_PAST_POINT_THREE_C. Its final v/c is 0.707351, within 8e-6 m/s of the exact v = F t/sqrt(m^2 + (F t/c)^2);
+    the window is Richardson's |R_a - R_b| (0 here: implicit midpoint is exact for p under a constant force) plus the
+    rounding of n steps, n eps |v| (1.4e-4 m/s). The Newtonian stretch has no error in p, so the map loses nothing.

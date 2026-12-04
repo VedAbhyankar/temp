@@ -180,11 +180,18 @@ def test_the_probe_hands_over_from_newtonian_to_special_relativistic():
     (h,) = record.handovers
     assert (h["from"], h["to"]) == ("newtonian", "special_relativistic")
     assert h["margins"][0] > 1.0 >= h["margins"][1] and abs(h["beta"] - 0.2) < 1e-3  # (v/c)^2/4 = 0.01
-    # after it, d(gamma m v)/dt = F: p(3 s) = gamma(v at the handover) m v + F (3 s - t_step)
-    v = 6e7
-    p_expected = 1000 * v / math.sqrt(1 - (v / 299792458.0) ** 2) + 1e11 * (3.0 - h["step"][1])
-    assert abs(float(record.phase.p[0]) - p_expected) < 1e-6 * p_expected
-    assert record.system.to_state(record.phase).q_dot[0] < 299792458.0
+    # (q, p) carry over: p = F t in both theories, so the handover keeps it and v drops by 1/sqrt(1 + beta^2)
+    assert abs(h["v_after"] / h["v_before"] - 1.0 / math.sqrt(1.0 + h["beta"] ** 2)) < 1e-12
+    c, force, mass = 299792458.0, 1e11, 1000.0
+    t = float(record.phase.t)
+    exact = force * t / math.sqrt(mass**2 + (force * t / c) ** 2)  # the exact solution from rest, constant force
+    vs = [float(record.system.to_state(ph).q_dot[0]) for ph in (record.phase, record.shadow, record.quarter)]
+    # the window: Richardson's |R_a - R_b| (C1) plus the rounding of 3000 steps, n eps |v|
+    c1 = 2.0**2 - 1.0
+    r_a, r_b = vs[1] + (vs[1] - vs[0]) / c1, vs[2] + (vs[2] - vs[1]) / c1
+    window = abs(r_a - r_b) + 3000 * 2.0**-52 * abs(vs[0])
+    assert abs(vs[0] - exact) <= window and abs(vs[0] / c - 0.70735) < 1e-5
+    assert abs(float(record.phase.p[0]) - force * t) < 1e-12 * force * t
     text = regime.validity_map(made.scene, __import__("simulation.language.principles", fromlist=["x"]).world_of(
         path.read_text(), path))
-    assert "newtonian -> special_relativistic" in text and "margin 1.002 -> 0.9986" in text
+    assert "newtonian -> special_relativistic" in text and "margin 1.002 -> 0.9986" in text and "p x 1 " in text

@@ -6,8 +6,9 @@ and after each of the Scene's steps its state is read against that domain: the m
 largest leading correction of the edges above it, here (v/c)^2/4, the first relativistic term of the kinetic energy.
 Where the margin falls to 1 or below, the world is handed up the binding edge, to its parent; where the theory below
 holds the state again with its correction falling over the step, it is handed down. The state map is the edge's
-(grid.STATE_MAPS): the places and velocities are one event's in both theories and carry over; each run's momenta
-(main, shadow, quarter) are recomputed from them by the new Lagrangian. Every handover is logged with the step that
+(grid.STATE_MAPS): each run's phase-space point (main, shadow, quarter), the places q and the canonical momenta p,
+carries over, and the velocities are derived by the new theory. Under one force both theories obey dp/dt = F, so p is
+continuous at the crossing; v drops by 1/sqrt(1 + (v/c)^2) going up. Every handover is logged with the step that
 holds the crossing (a term binding on two edges, Newtonian to post-Newtonian and to special, goes to the one the
 engine steps), the crossing's time by the margin's linear interpolation over the step, an estimate, and the
 margins at the step's ends.
@@ -23,7 +24,6 @@ from __future__ import annotations
 import math
 
 from mathematics import numbers
-from physics.analytical.coordinates import State
 from physics.theories import grid, tree
 
 
@@ -64,16 +64,12 @@ def start_theory(system, share):
 
 
 def _swap(record, theory):
-    """Hand the record's system to `theory`: each run's (q, q_dot) carried over, its momenta recomputed."""
-    old, new = record.system, record.system.variants[theory]
-    for slot in ("phase", "shadow", "quarter"):
-        phase = getattr(record, slot)
-        if phase is None:
-            continue
-        s = old.to_state(phase)
-        setattr(record, slot, new.to_phase(State(list(s.q), list(s.q_dot), s.t)))
-    record.system = new
+    """Hand the record's system to `theory`: each run's (q, p) carried over, its velocities derived by the new theory
+    (grid.STATE_MAPS). Returns the largest speed before and after (m/s)."""
+    before = _reading(record.system, record.phase)["speed"]
+    record.system = record.system.variants[theory]
     record.retheory()
+    return before, _reading(record.system, record.phase)["speed"]
 
 
 def check(record, before):
@@ -106,11 +102,11 @@ def check(record, before):
     else:
         crossing = t1
     edge = (current, target)
-    words = grid.STATE_MAPS.get(edge, ("x and v carry over", None))[0]
+    words = grid.STATE_MAPS.get(edge, ("q and p carry over", None))[0]
     entry = {"t": crossing, "step": (t0, t1), "from": current, "to": target, "speed": now["speed"],
              "beta": now["speed"] / tree.C, "margins": (m0, m1), "share": share,
              "correction": None if bound is None else bound.correction,
              "symbol": None if bound is None else bound.term.parameter.symbol, "map": words}
-    _swap(record, target)
+    entry["v_before"], entry["v_after"] = _swap(record, target)
     record.handovers.append(entry)
     return entry
