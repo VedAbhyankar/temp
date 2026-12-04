@@ -16,7 +16,7 @@ At t = 1 h, the clock is 0.86 ms ahead and the gate 1.44 m ahead of the Scud; th
 
 At t = 20 h, 17.2 ms and 28.8 m ahead; the cut's 68.7 ms and 115.1 m behind.
 
-At t = 100 h, 85.8 ms and 143.9 m ahead; the cut's 343.3 ms and 575.5 m behind. The position readings, printed to six figures at 6.03504 × 10⁸ m, hide the gap; the register's lag reading shows it.
+At t = 100 h, the clock is 85.8 ms and the gate 143.9 m ahead; PATRIOT_CLOCK's cut is 343.3 ms and 575.5 m behind. The position readings, printed to six figures at 6.03504 × 10⁸ m, hide the gap; the register's lag reading shows it.
 
 ### What it shows
 

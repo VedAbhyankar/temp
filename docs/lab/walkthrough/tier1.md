@@ -38,7 +38,7 @@ Text in `code` is copied from the window, or from the run of the preset's progra
 
 ### Load it
 
-Press Presets at the left of the top bar and choose Tier 1, Ball launched at 45 degrees, or start the sandbox on it with `python3 -m viz --preset LAUNCH_45`. The top bar names the scene, `Ball launched at 45 degrees`, with the line `Tier 1, vector kinematics · 20 m/s at 45 degrees: 10.19 m up at 1.440 s, and down 40.76 m away at 2.882 s.` This is the spec's first Tier 1 scenario.
+Press Presets at the left of the top bar and choose Tier 1, Ball launched at 45 degrees, or start the sandbox on it with `python3 -m viz --preset LAUNCH_45`. The top bar names the scene, `Ball launched at 45 degrees`, with the line `Tier 1, vector kinematics · 20 m/s at 45 degrees: 10.18 m up at 1.440 s, and down 40.73 m away at 2.880 s.` This is the spec's first Tier 1 scenario.
 
 ### What is on screen
 
@@ -60,7 +60,7 @@ At t = 2 s, by hand, x = 28.28427 m and y = 28.2842712 − 19.640446 = 8.64383 m
 
 ### Run to the stop
 
-Choose Run > Run to stop. The status bar says `Stopped when Ball reaches y = 0 m; the clock reads 2.882 s.`, and the Guide marks its last moment: `At t = 2.882 s, it lands 40.76 m along, falling at 14.16 m/s, and the run stops.` By hand, the ball is back at y = 0 at twice the time of the top, 2.880207 s, at R = v² sin 2θ / g = 400/9.820223 = 40.7323 m, moving at (14.1421, −14.1421) m/s. The event `Ball reaches y = 0 m` has the window `2.8815 ± 0.0016 s`, validated: 2.8799 to 2.8831 s, which holds 2.880207 s. The ball stands where the step past the ground left it, `(40.7576, |x| ≤ 0.026) m`, 14.1421356 × 2.882 = 40.7576 m along, falling at `-14.1597 m/s`. Euler's lag of 0.0141 m in height is why the landing is noticed a step and a half after the true one.
+Choose Run > Run to stop. The status bar says `Stopped when Ball reaches y = 0 m; the clock reads 2.882 s.`, and the Guide marks its last moment: `At t = 2.882 s, the run stops at the step past the ground: the ball is 40.76 m along, falling at 14.16 m/s.` By hand, the ball is back at y = 0 at twice the time of the top, 2.880207 s, at R = v² sin 2θ / g = 400/9.820223 = 40.7323 m, moving at (14.1421, −14.1421) m/s. The event `Ball reaches y = 0 m` has the window `2.8815 ± 0.0016 s`, validated: 2.8799 to 2.8831 s, which holds 2.880207 s. The ball stands where the step past the ground left it, `(40.7576, |x| ≤ 0.026) m`, 14.1421356 × 2.882 = 40.7576 m along, falling at `-14.1597 m/s`. Euler's lag of 0.0141 m in height is why the landing is noticed a step and a half after the true one.
 
 The strobe marks the ball every 0.25 s at the place the record holds for that moment: equal steps of 3.5355 m along, as a constant v_x gives, and heights that rise and fall by a parabola.
 

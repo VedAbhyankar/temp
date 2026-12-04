@@ -22,7 +22,7 @@ At t = 48 h, 0.1648 s; 276.3 m.
 
 At t = 72 h, 0.2472 s; 414.4 m.
 
-At t = 100 h, 0.3433 s, and the gate 575.5 m behind the Scud, which has flown 6 × 10⁸ m from the ground. The status bar gives the register's own reading, 359 999.6567 s.
+At t = 100 h, the register lags 0.3433 s and the gate stands 575.5 m behind the Scud, which has flown 6 × 10⁸ m from the ground. The status bar gives the register's own reading, 359 999.6567 s.
 
 ### What it shows
 

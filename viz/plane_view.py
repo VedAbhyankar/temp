@@ -412,7 +412,9 @@ class PlaneView(PlaneAxes, SpaceView):
             )
         top = 4
         if title is not None:  # the plain plane's axes are titled by its frame
-            self._backed_text(painter, QRectF(self._left + 4, 4, 640, 16), title, ink)
+            # past the y axis's own title, "y (Mm)", which is wider than the numbers' band
+            left = max(self._left + 4, 3 + painter.fontMetrics().horizontalAdvance("y (Mm)") + 14)
+            self._backed_text(painter, QRectF(left, 4, 640, 16), title, ink)
             top = 20
         body = self._selected_body()
         if body is None or not self.show_values:
