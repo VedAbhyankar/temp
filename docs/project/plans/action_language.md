@@ -349,3 +349,20 @@ A4.11. The reference's entries for `theory`, `dissipation` and `subsystem` carry
       its headings, written in ASD-STE100 sentences; the specification gives 5.15 to 5.17 in its own form. Left open:
       E447 is emitted for an adaptive world with no precision, and the error table names E447 for another refusal
       (an expression the action cannot hold); one of them needs its own code.
+
+## Decisions (milestone A2, 2026-12-05, item 94)
+
+A2.1. The principles report has a section "Phase space (Hamilton)". It gives H = p . q_dot - L at p = dL/dq_dot and
+      says whether H = E: H = E where the places hold no t; on a moving constraint H is the Jacobi integral and E is
+      not kept (TURNING_HOOP: H = -0.1091654544 J kept to 3.6e-10, E from -0.0632 J to -0.0610 J). After a run of a
+      world of the action's rows it measures, at the start, the Scene's substep map: max |Phi^T Omega Phi - Omega|
+      against a labelled rounding estimate 4 (2n)^2 EPS max(1, |Phi|)^2, and det Phi - 1. Liouville: a loop of 32
+      states about the start (half-axes 1e-3 of the start's scale in q1 and p1, the p scale at least sqrt(2 M11 |H|)),
+      carried 200 substeps or the run's count. The polygon's own area moves by O(N^-2) as the loop bends, so the
+      report gives the change of the curve's area by Richardson's rule on the change itself (loops of every point,
+      every 2nd and every 4th) and bounds it by that rule's own error plus count x 16 EPS of the area, an estimate.
+      Hoop: change -1e-9 of the area, bound 1.5e-8; the damped oscillator (RK4): -0.15, "falls". The Guide (no run)
+      gives H and H = E and points to tools/world.py principles for the rest.
+A2.2. The report's figures go through table.num and table.span: a quantity with a range prints "value [low, high]"
+      to the range's leading figure; one with no width and a float print 10 significant digits with no exponent
+      padding. The Guide's "-1e+11 (+- 0)" is gone.

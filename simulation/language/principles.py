@@ -28,7 +28,7 @@ from physics.analytical import noether
 from physics.analytical.coordinates import State
 from physics.gravitation.units import G, PLANETS
 from simulation import readings
-from simulation.language import action
+from simulation.language import action, table
 
 C = 299792458.0  # m/s, exact (SI 2019)
 SAMPLES = 6  # states of the run at which each symmetry is judged
@@ -124,9 +124,15 @@ def _drift(system, symmetry, states):
 
 
 def _shown(x):
+    """A figure of the report: a quantity with a range as its value and ends, each to the place of the range's leading
+    figure (table.span); a quantity with no width, or a float of the run, in 10 significant digits, the exponent
+    without padding (table.num): -1e11 where the Guide wrote "-1e+11 (+- 0)"."""
     if isinstance(x, Quantity):
-        return f"{x.value:.10g} (+- {x.radius:.2g})"
-    return f"{_float(x):.10g}"
+        if x.radius > 0 and math.isfinite(x.radius):
+            value, low, high = table.span(x.lower, x.value, x.upper)
+            return f"{value} [{low}, {high}]"
+        return table.num(float(x.value), 10)
+    return table.num(_float(x), 10)
 
 
 def _energy(system, state):
@@ -266,12 +272,12 @@ def report(world, scene=None, names=None):
                              f"the stop: they {same}")
                 continue
             share = abs(b - a) / max(abs(a), 1e-300) if a != 0.0 else abs(b - a)
-            lines.append(f"{label}: {said}, so it keeps {kept}: {a:.10g} at the start, {b:.10g} at the end "
-                         f"(drift {share:.2g}{' of it' if a != 0.0 else ''})")
+            lines.append(f"{label}: {said}, so it keeps {kept}: {_shown(a)} at the start, {_shown(b)} at the end "
+                         f"(drift {table.num(share)}{' of it' if a != 0.0 else ''})")
         if len(states) > 1 and _places_move(system, states[0]):
             e0, e1 = _energy(system, states[0]), _energy(system, states[-1])
             who = "; ".join(what for what, _whom in drivers(world)) or "what holds the constraint to its motion"
-            lines.append(f"{label}: E = T + U is not kept, {e0:.10g} J at the start and {e1:.10g} J at the end: "
+            lines.append(f"{label}: E = T + U is not kept, {_shown(e0)} J at the start and {_shown(e1)} J at the end: "
                          f"the constraint moves, and {who} does work on the body")
         translations = [v for n, v, *_ in found if n.startswith("a translation")]
         if translations and all(v != noether.BROKEN for v in translations):
@@ -291,11 +297,13 @@ def report(world, scene=None, names=None):
             dense = _picks(record, 400)
             energies = [_energy(system, s) for s in dense]
             work = _rayleigh_work(system, dense)
-            lines.append(f"{label}: E falls from {energies[0]:.10g} J to {energies[-1]:.10g} J, by "
-                         f"{energies[0] - energies[-1]:.6g} J; the integral of 2R dt over the run is {work:.6g} J "
+            lines.append(f"{label}: E falls from {_shown(energies[0])} J to {_shown(energies[-1])} J, by "
+                         f"{table.num(energies[0] - energies[-1], 6)} J; the integral of 2R dt over the run is "
+                         f"{table.num(work, 6)} J "
                          "(the trapezoid rule on 400 states): the Rayleigh force takes 2R of power (Lagrange-d'Alembert)")
     sections.append(("Symmetries and what they keep (Noether)", lines or ["no system with degrees of freedom"]))
     sections.append(("The framework's invariance", invariance or ["no free particle"]))
+    sections.append(("Phase space (Hamilton)", phase_space(world, groups, scene)))
     sections.append(("Well-posedness", _posedness(world, groups)))
     sections.append(("Constraints", _constraints(world)))
     sections.append(("The non-variational parts", _nonvariational(world)))
@@ -304,6 +312,97 @@ def report(world, scene=None, names=None):
     sections.append(("The regime", _regime(world, groups, scene, names)))
     sections.append(("The assumptions", _assumptions(world, groups, scene)))
     return sections
+
+
+# ---- phase space (milestone A2) --------------------------------------------------------------------------------------
+
+EPS = 2.0 ** -52  # the binary64 spacing at 1
+CLOUD_POINTS = 32  # the cloud's loop: an even count of at least 8, so Richardson's rule has every other point (A10.19)
+CLOUD_STEPS = 200  # steps the cloud is carried, or the run's own count where it is shorter
+CLOUD_SPREAD = 1e-3  # the cloud's half-axes as a share of the start's scale in q and in p: a small region
+
+
+def _floats(xs):
+    return [_float(x) for x in xs]
+
+
+def phase_space(world, groups, scene=None):
+    """Lines of the section "Phase space (Hamilton)": H from the Legendre transform and whether H = E; for a world of
+    the action's rows after a run, the step's symplectic defect (integrators.symplectic_defect, A10.7) and Liouville's
+    theorem on a small cloud of starting states (cloud.PhaseCloud, A10.19)."""
+    from physics.analytical import integrators
+    lines = []
+    record = _RECORD.get("world") if world.form is None and scene is not None else None
+    for label, system, states in groups:
+        if not getattr(system, "coordinates", None):
+            continue
+        q, v, t = _floats(states[0][0]), _floats(states[0][1]), _float(states[0][2])
+        p = _floats(system.momenta(q, v, t))
+        h = _float(system.hamiltonian(q, p, t))
+        e = _energy(system, states[0])
+        lines.append(f"{label}: H(q, p) = p . q_dot - L at p = dL/dq_dot, the Legendre transform of L (A10.5)")
+        if _places_move(system, states[0]):
+            lines.append(f"{label}: H is the Jacobi integral T2 - T0 + U; E = T + U differs from it, since the places hold t. "
+                         f"At the "
+                         f"start H = {_shown(h)} J, E = {_shown(e)} J")
+        else:
+            lines.append(f"{label}: H = T + U = E: the places hold no t and T is quadratic in q_dot. At the start "
+                         f"H = {_shown(h)} J")
+        if len(states) > 1:
+            q1, v1, t1 = _floats(states[-1][0]), _floats(states[-1][1]), _float(states[-1][2])
+            h1 = _float(system.hamiltonian(q1, _floats(system.momenta(q1, v1, t1)), t1))
+            share = abs(h1 - h) / max(abs(h), 1e-300)
+            kept = "kept" if not any(part.kind == "dissipation" for part in world.nonvariational) else "not kept"
+            lines.append(f"{label}: H at the stop {_shown(h1)} J, drift {table.num(share)} of it ({kept})")
+    if record is None:
+        if lines:
+            lines.append("the step's symplectic defect and Liouville's cloud are measured over the run of a world of "
+                         "the action's rows: tools/world.py principles FILE")
+        return lines or ["no system with degrees of freedom"]
+    from simulation import lagrangian_systems
+    _n, dt = lagrangian_systems._substeps(_float(scene.step_size), record.dt)  # the substep the Scene takes (A10.17)
+    system, phase = record.system, record.history[0][1]
+    step = integrators.phase_step(system, record.method, dt, record.mass)
+    jacobian = integrators.step_jacobian(step, phase)
+    n2 = len(jacobian)
+    largest = max(abs(_float(x)) for row in jacobian for x in row)
+    defect = max(abs(_float(x)) for row in integrators.symplectic_defect(jacobian) for x in row)
+    ratio = _float(integrators.area_ratio(jacobian))
+    # a labelled estimate of the rounding in a defect entry: a sum of n products of two entries, each entry carried
+    # through ~2n operations at relative EPS, so (2n)^2 EPS |Phi|^2 with a factor 4 for the Newton tolerance
+    bound = 4.0 * n2 * n2 * EPS * max(1.0, largest) ** 2
+    symplectic = defect <= bound
+    lines.append(f"the step: {record.method}, h = {table.num(dt, 6)} s. Symplectic defect max |Phi^T Omega Phi - "
+                 f"Omega| = {table.num(defect)} at the start, against rounding {table.num(bound)} (estimate): "
+                 + ("symplectic (A10.7)" if symplectic else "NOT symplectic") + f"; det Phi - 1 = {table.num(ratio - 1)}")
+    count = min(CLOUD_STEPS, max(1, len(record.history) - 1))
+    m00 = abs(_float(system.mass_and_offset(list(phase.q), phase.t)[0][0][0]))
+    q_scale = max(abs(_float(phase.q[0])), 1.0)
+    p_scale = max(abs(_float(phase.p[0])), math.sqrt(2.0 * m00 * max(abs(h), abs(e), 1e-300)))
+    try:
+        from physics.analytical.cloud import PhaseCloud
+        cloud = PhaseCloud.disc(phase, CLOUD_SPREAD * q_scale, CLOUD_SPREAD * p_scale, CLOUD_POINTS)
+        end = cloud
+        for _ in range(count):
+            end = end.stepped(step)
+    except (ValueError, ArithmeticError) as reason:
+        lines.append(f"Liouville's cloud: not carried ({reason})")
+        return lines
+    a0, a1 = cloud.invariant(), end.invariant()
+    # the polygon through N points misses the curve's area by O(N^-2) at each end; Richardson's rule on the change
+    # itself, from the loops of every point, every 2nd and every 4th, gives the change of the curve's area and the
+    # size of its own error (A10.19): c* = c_N + (c_N - c_N/2) / 3, its error |c*_N - c*_N/2|
+    c = [end.invariant(k) - cloud.invariant(k) for k in (1, 2, 4)]
+    fine, coarse = c[0] + (c[0] - c[1]) / 3.0, c[1] + (c[1] - c[2]) / 3.0
+    allowed = abs(fine - coarse) + count * 16.0 * EPS * abs(a0)
+    verdict = ("kept within the bound (Liouville)" if abs(fine) <= allowed else
+               "falls: the Rayleigh force contracts phase space" if fine < 0 and record.method == "rk4" else
+               "NOT kept within the bound")
+    lines.append(f"Liouville: a loop of {CLOUD_POINTS} states about the start in (q1, p1), carried {count} steps: "
+                 f"area {_shown(a0)} J s -> {_shown(a1)} J s; the curve's change by Richardson's rule "
+                 f"{table.num(fine / abs(a0))} of it, bound {table.num(allowed / abs(a0))} (the rule's own error + "
+                 f"{count} x 16 EPS, an estimate): {verdict}")
+    return lines
 
 
 def _said(name, verdict):
