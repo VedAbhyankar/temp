@@ -40,7 +40,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 
-from simulation.language import check, defaults, errors, evaluate, expand, expressions, form as F, lexer, names
+from simulation.language import action, check, defaults, errors, evaluate, expand, expressions, form as F, lexer, names
 from simulation.language import parser, signatures, stance, statements, tables, types
 from simulation.language import syntax as S
 
@@ -408,6 +408,11 @@ class _Lowering:
         found += list(statements.check(self.tree, file=self.file, source=self.flat,
                                        resolution=self.resolution).errors)
         found += defaults.counts(self.tree, file=self.file, source=self.flat, table=self.table)
+        self.world = None
+        if action.has_rows(self.tree):  # the action's rows: one ActionWorld, checked by action.py (E230 to E237)
+            self.world, refused = action.rows(self.tree, file=self.file, sources=self.sources, table=self.table,
+                                              axes=self.axes, env=self.env)
+            found += list(refused)
         return sorted(dict.fromkeys(found), key=errors.sort_key)
 
     def form(self) -> F.Form:
@@ -419,6 +424,11 @@ class _Lowering:
         pending: list = []
         for index, statement in enumerate(self.statements):
             pending.extend(self._statement(index, statement))
+        if self.world is not None:  # the action's rows lower to one call, at the first row's place (phase 3)
+            first = next(i for i, st in enumerate(self.statements) if isinstance(st.alternative, S.Construct)
+                         and st.alternative.word.text in action.ACTION_WORDS)
+            call = action.rows_call(self.world, self._span_text(self.statements[first].span))
+            pending.append(_Pending(call, 3, GROUP_OF_PHASE[3], first, ("system", "world")))
         ordered = _ordered(pending)
         watches = tuple(F.Watch(item.label, position) for position, item in enumerate(ordered) if item.label)
         return F.Form(

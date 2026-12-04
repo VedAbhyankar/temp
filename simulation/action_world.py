@@ -1,0 +1,295 @@
+"""A world written with the action's rows, as the Scene steps it (docs/project/plans/action_language.md, milestone A1).
+
+The scene language lowers such a world to its ActionWorld, written as JSON text (simulation/language/action.py); `build`
+reads it into an ActionSystem, a LagrangianSystem (A10.1) whose coordinates, places and potential are made from the
+world's particles, anchors, constraints and terms, and the Scene steps it by Tier 10's integrators (A10.17):
+
+- a free particle has its place's components as coordinates;
+- a particle held by a rod to an anchor, |P - A| = l in a plane, has one angle from straight down (the constraint is
+  eliminated, not enforced: the place is A + l (sin theta, -cos theta));
+- a particle whose place the program writes as a function of the coordinates and t has none of its own;
+- the potential is the sum of the world's potential terms and of the planet's pull on every particle (A5.27);
+- a `lagrangian` term adds to L, so T is then L's velocity part by hand, the places still drawn;
+- a Rayleigh function R (Lagrange-d'Alembert, non-variational) adds the generalized force -dR/dq_dot to the
+  Euler-Lagrange equations; such a system is stepped by RK4, since a variational step would drop it.
+
+An expression of the action's rows is a tree of plain data (the lowering's `tree`): {"c": k} the k-th constant,
+{"place": P}, {"vel": P}, {"coord": q}, {"t": 1}, {"op": "+-*/", "a", "b"}, {"neg": x}, {"pow": x, "n": k},
+{"part": x, "i": axis}, {"call": name, "args": [...]}. It is evaluated in either arithmetic, floats or quantities,
+with the duals of mathematics.numbers carried through, so the Euler-Lagrange equations come by nested duals (A10.2).
+
+Standard library, mathematics/ and physics/.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+
+from mathematics import linear
+from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Dimension, Quantity
+from mathematics.vector import Vector
+from mathematics import numbers
+from physics.analytical.coordinates import Coordinates
+from physics.analytical.lagrangian import LagrangianSystem
+from physics.analytical.potentials import planet_pull
+from physics.gravitation.units import PLANETS
+
+AXIS_NAMES = ("x", "y", "z", "w")
+FUNCTIONS = ("distance", "dot", "norm", "sin", "cos", "sqrt", "exp", "log")
+
+
+def quantity(obj):
+    """A quantity from the JSON of a form value (I4): its three binary64 numbers and its dimension."""
+    value, lower, upper = (float(x) for x in obj["quantity"])
+    length, time, mass, temperature, current = obj["dimension"]
+    return Quantity.from_ends(value, lower, upper,
+                              Dimension(length, time, mass=mass, temperature=temperature, current=current))
+
+
+def value_of(obj):
+    """A quantity or a vector of them from the JSON of a form value."""
+    if obj is None:
+        return None
+    if "vector" in obj:
+        return Vector(*(quantity(c) for c in obj["vector"]))
+    return quantity(obj)
+
+
+class ActionSystem(LagrangianSystem):
+    """A LagrangianSystem made from a world of the action's rows, with its start, its integrator, its Rayleigh function
+    (or None) and the world it was read from (for the principles report)."""
+
+    def __init__(self, *args, rayleigh=None, world=None, start=None, method=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.rayleigh, self.world, self.start, self.method = rayleigh, world, start, method
+
+    def accelerations(self, q, q_dot, t, route=None):
+        """q_ddot from M q_ddot = f - dR/dq_dot: the Euler-Lagrange equations with the Rayleigh function's force, each
+        derivative by nested duals (A10.2)."""
+        if self.rayleigh is None:
+            return super().accelerations(q, q_dot, t, route)
+        route = route or ("places" if self.from_places else "lagrangian")
+        if route == "places":
+            mass, right = self._places_equations(q, q_dot, t)
+        else:
+            mass, right = self._lagrangian_equations(q, q_dot, t)
+        proven = numbers.is_proven(q)
+        dims = self._dims(q, q_dot, proven)
+        p = self.p(proven)
+        for i in range(len(q)):
+            tag = numbers.new_tag(proven)
+            v = list(q_dot)
+            v[i] = numbers.seeded(v[i], self._unit(proven), tag)
+            right[i] = right[i] - numbers.slope(self.rayleigh(q, v, t, p), tag, dims["v"][i])
+        return linear.solve(mass, right)
+
+    def rayleigh_value(self, q, q_dot, t):
+        """R at the state (zero where the world has none)."""
+        if self.rayleigh is None:
+            return 0.0
+        return self.rayleigh(q, q_dot, t, self.p(numbers.is_proven(q)))
+
+
+def build(text):
+    """The ActionSystem of a world's JSON text (simulation/language/action.encode)."""
+    world = json.loads(text)
+    axes = world["axes"]
+    params, coordinates, start_q, start_rate = {}, [], [], []
+    constants = [value_of(c) for c in world.get("constants", [])]
+    for k, c in enumerate(constants):
+        params[f"c{k}"] = c
+    anchors = {a["name"]: value_of(a["place"]) for a in world["anchors"]}
+    for k, (name, place) in enumerate(anchors.items()):
+        params[f"anchor{k}"] = place
+    anchor_index = {name: k for k, name in enumerate(anchors)}
+    rods = {c["bodies"][0]: c for c in world["constraints"] if c["kind"] == "rod"}
+    makers = []  # one function a particle: (q, t, p, env) -> its place
+    masses = []
+    for k, particle in enumerate(world["particles"]):
+        name = particle["name"]
+        params[f"m{k}"] = quantity(particle["mass"])
+        masses.append(f"m{k}")
+        place, velocity = value_of(particle["place"]), value_of(particle["velocity"])
+        if particle["held"] == "by":
+            makers.append(_by(particle["data"]["tree"]["tree"]))
+        elif name in rods:
+            rod = rods[name]
+            anchor = anchor_index[rod["data"]["anchor"]["text"]]
+            length = rod["data"]["length"]["tree"]
+            offset = len(coordinates)
+            coordinates.append((f"{name}.theta", DIMENSIONLESS))
+            theta, rate = _rod_start(place, velocity, anchors[rod["data"]["anchor"]["text"]])
+            start_q.append(theta)
+            start_rate.append(rate)
+            makers.append(_rod(offset, anchor, length))
+        else:
+            offset = len(coordinates)
+            for i in range(axes):
+                coordinates.append((f"{name}.{AXIS_NAMES[i]}", METRE))
+                start_q.append(place[i] if axes > 1 else place)
+                start_rate.append(velocity[i] if axes > 1 else velocity)
+            makers.append(_free(offset, axes))
+    for c in world.get("coordinates", []):
+        coordinates.append((c["name"], DIMENSIONLESS))
+        start_q.append(quantity(c["start"]))
+        start_rate.append(quantity(c["rate"]))
+    names = {p["name"]: k for k, p in enumerate(world["particles"])}
+    coordinate_index = {name: i for i, (name, _) in enumerate(coordinates)}
+    potentials = [t["data"]["tree"]["tree"] for t in world["terms"] if t["kind"] == "potential"]
+    extras = [t["data"]["tree"]["tree"] for t in world["terms"] if t["kind"] == "lagrangian"]
+    planet = next((t["data"]["planet"]["text"] for t in world["terms"] if t["kind"] == "planet field"), None)
+    if planet is not None:
+        params["gm"], params["radius"] = PLANETS[planet]
+    params["joule"] = Quantity(1.0, Dimension(2, -2, mass=1))  # the zero of an energy is 0 J
+    params["watt"] = Quantity(1.0, Dimension(2, -3, mass=1))  # the zero of a Rayleigh function is 0 W
+    rayleighs = [t["data"]["tree"]["tree"] for t in world["nonvariational"] if t["kind"] == "dissipation"]
+    context = _Context(names, anchor_index, coordinate_index, makers, axes)
+
+    def places(q, t, p):
+        return [maker(q, t, p, context) for maker in makers]
+
+    def potential(q, t, p):
+        total = 0.0 * p.joule
+        here = places(q, t, p)
+        env = context.env(q, t, p, here, None)
+        for tree in potentials:
+            total = total + evaluate(tree, env)
+        if planet is not None:
+            for name, x in zip(masses, here):
+                total = total + planet_pull(getattr(p, name), x, p.gm, p.radius)
+        return total
+
+    kinetic = None
+    if extras:
+        def kinetic(q, q_dot, t, p):
+            here = places(q, t, p)
+            moving = _velocities(places, q, q_dot, t, p)
+            total = 0.0 * p.joule
+            for name, v in zip(masses, moving):
+                total = total + 0.5 * getattr(p, name) * v.dot(v)
+            env = context.env(q, t, p, here, moving)
+            for tree in extras:
+                total = total + evaluate(tree, env)
+            return total
+
+    rayleigh = None
+    if rayleighs:
+        def rayleigh(q, q_dot, t, p):
+            here = places(q, t, p)
+            env = context.env(q, t, p, here, _velocities(places, q, q_dot, t, p))
+            total = 0.0 * p.watt
+            for tree in rayleighs:
+                total = total + evaluate(tree, env)
+            return total
+
+    method = "rk4" if rayleigh is not None else None
+    return ActionSystem(Coordinates(*coordinates), params, potential, places=places, masses=tuple(masses),
+                        kinetic=kinetic, name=world.get("name", "the world"), rayleigh=rayleigh, world=world,
+                        start=(start_q, start_rate), method=method)
+
+
+class _Context:
+    def __init__(self, names, anchors, coordinates, makers, axes):
+        self.names, self.anchors, self.coordinates, self.makers, self.axes = names, anchors, coordinates, makers, axes
+
+    def env(self, q, t, p, places, velocities):
+        return {"q": q, "t": t, "p": p, "places": places, "velocities": velocities, "context": self}
+
+
+def _free(offset, axes):
+    def place(q, t, p, context):
+        return numbers.vector(*q[offset:offset + axes])
+    return place
+
+
+def _rod(offset, anchor, length):
+    def place(q, t, p, context):
+        theta = q[offset]
+        return getattr(p, f"anchor{anchor}") + evaluate(length, {"p": p}) * numbers.vector(numbers.sin(theta),
+                                                                                          -numbers.cos(theta))
+    return place
+
+
+def _by(tree):
+    def place(q, t, p, context):
+        return evaluate(tree, context.env(q, t, p, None, None))
+    return place
+
+
+def _rod_start(place, velocity, anchor):
+    """The angle from straight down and its rate of a place and velocity on a rod: theta = atan2(r_x, -r_y),
+    theta_dot = (r_x v_y - r_y v_x) / |r|^2, as quantities (the check of the start is the lowering's, E234)."""
+    r = place - anchor
+    rx, ry = r[0], r[1]
+    theta = Quantity(math.atan2(rx.value, -ry.value), DIMENSIONLESS)
+    rate = (rx * velocity[1] - ry * velocity[0]) / (rx * rx + ry * ry)
+    return theta, Quantity(rate.value, DIMENSIONLESS / SECOND)
+
+
+def _velocities(places, q, q_dot, t, p):
+    """Each particle's velocity, by one seed along (q_dot, 1): x(q + s q_dot, t + s), whose slope in s is x_dot."""
+    proven = numbers.is_proven(q)
+    tag = numbers.new_tag(proven)
+    one = Quantity(1.0, DIMENSIONLESS) if proven else 1.0
+    qs = [numbers.seeded(x, v, tag) for x, v in zip(q, q_dot)]
+    ts = numbers.seeded(t, one, tag)
+    return [numbers.slope(x, tag, SECOND if proven else None) for x in places(qs, ts, p)]
+
+
+def evaluate(tree, env):
+    """The value of an expression tree in the environment's arithmetic (see the module's text)."""
+    if "c" in tree:
+        return getattr(env["p"], f"c{tree['c']}")
+    if "place" in tree:
+        name = tree["place"]
+        context = env["context"]
+        if name in context.anchors:
+            return getattr(env["p"], f"anchor{context.anchors[name]}")
+        places = env["places"]
+        if places is None:
+            k = context.names[name]
+            return context.makers[k](env["q"], env["t"], env["p"], context)
+        return places[context.names[name]]
+    if "vel" in tree:
+        return env["velocities"][env["context"].names[tree["vel"]]]
+    if "coord" in tree:
+        return env["q"][env["context"].coordinates[tree["coord"]]]
+    if "t" in tree:
+        return env["t"]
+    if "neg" in tree:
+        return -evaluate(tree["neg"], env)
+    if "pow" in tree:
+        base, n = evaluate(tree["pow"], env), tree["n"]
+        out = base
+        for _ in range(abs(n) - 1):
+            out = out * base
+        if n == 0:
+            return base / base
+        return 1.0 / out if n < 0 else out
+    if "part" in tree:
+        return evaluate(tree["part"], env)[tree["i"]]
+    if "vec" in tree:
+        return numbers.vector(*(evaluate(c, env) for c in tree["vec"]))
+    if "op" in tree:
+        a, b = evaluate(tree["a"], env), evaluate(tree["b"], env)
+        op = tree["op"]
+        if op == "+":
+            return a + b
+        if op == "-":
+            return a - b
+        if op == "*":
+            return b * a if isinstance(b, (Vector, numbers.Arrow)) and not isinstance(a, (Vector, numbers.Arrow)) \
+                else a * b
+        return a / b
+    if "call" in tree:
+        args = [evaluate(a, env) for a in tree["args"]]
+        name = tree["call"]
+        if name == "distance":
+            return numbers.length(args[0] - args[1])
+        if name == "norm":
+            return numbers.length(args[0])
+        if name == "dot":
+            return args[0].dot(args[1])
+        return getattr(numbers, name)(args[0])
+    raise ValueError(f"not an expression tree of the action: {tree!r}")

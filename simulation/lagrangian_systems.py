@@ -164,6 +164,19 @@ class Systems:
         self.records[name] = Record(name, "typed", dict(parameters), system, start)
         return self.records[name]
 
+    def add_built(self, name, system, kind="action"):
+        """A system built elsewhere (a world of the action's rows, simulation.action_world): its own start and, where
+        it names one, its own integrator (RK4 for a Rayleigh function, which a variational step would drop)."""
+        if name in self.records:
+            raise ValueError(f"a system named {name!r} is already in the scene")
+        start = _start(system, *system.start)
+        record = Record(name, kind, dict(system.parameters), system, start)
+        if getattr(system, "method", None):
+            record.method = system.method
+            record.restart()
+        self.records[name] = record
+        return record
+
     def set_start(self, name, q, q_dot):
         """A10.21: a new start, typed or dragged; the run begins again from it."""
         record = self.get(name)

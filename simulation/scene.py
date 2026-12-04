@@ -2898,6 +2898,14 @@ class Scene(
         logger.info("add_typed_system: %s, by %s", name, record.method)
         return record
 
+    def add_action_system(self, name, system):
+        """A10.17, A10.1: a world written with the action's rows (simulation.action_world.ActionSystem), its
+        Lagrangian built from its particles, constraints and terms, stepped on the scene's clock."""
+        self._norm_refuses("a system in generalized coordinates")  # A1.26
+        record = self._lagrangian.add_built(name, system)
+        logger.info("add_action_system: %s, by %s", name, record.method)
+        return record
+
     def set_system_start(self, name, q, q_dot):
         """A10.21: a new start for a system, typed or dragged; its twins move with it."""
         self._lagrangian.set_start(name, q, q_dot)

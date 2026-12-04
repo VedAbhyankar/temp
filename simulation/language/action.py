@@ -37,7 +37,9 @@ from physics.analytical.coordinates import Coordinates
 from physics.analytical.lagrangian import LagrangianSystem
 from physics.analytical.potentials import planet_pull
 from physics.gravitation.units import PLANETS
-from simulation.language import form as F
+from mathematics.quantity import agrees as quantities_agree
+from simulation.language import errors, evaluate, form as F, signatures
+from simulation.language import syntax as S
 
 AXIS_NAMES = ("x", "y", "z", "w")
 # The calls of Tiers 0 and 1 and what each is in the action (section 1 of the plan).
@@ -68,6 +70,7 @@ class Particle:
     mass: object = None
     held: str = ""
     origin: int = -1  # the index of the form's call it came from; -1 for a row of the action's own
+    data: dict = field(default_factory=dict)  # held "by": {"tree": {"tree": its place's expression tree}}
 
 
 @dataclass(frozen=True)
@@ -100,6 +103,8 @@ class ActionWorld:
     apparatus: tuple = ()
     bends: tuple = ()  # the assumptions the program bends (an alternate universe), by id
     form: object = None  # the form the world was read from (Tiers 0 and 1), or None
+    coordinates: tuple = ()  # the generalized coordinates the program names: (name, start, rate) each
+    constants: tuple = ()  # the constants of the expression trees, form values, {"c": k} the k-th
 
     def particle(self, name):
         return next(p for p in self.particles if p.name == name)
@@ -371,7 +376,9 @@ def encode(world: ActionWorld) -> str:
     return json.dumps({
         "theory": world.theory, "axes": world.axes, "bends": list(world.bends),
         "particles": [{"name": p.name, "place": value(p.place), "velocity": value(p.velocity), "mass": value(p.mass),
-                       "held": p.held} for p in world.particles],
+                       "held": p.held, "data": dict(p.data)} for p in world.particles],
+        "coordinates": [{"name": n, "start": value(a), "rate": value(b)} for n, a, b in world.coordinates],
+        "constants": [value(c) for c in world.constants],
         "anchors": [{"name": a.name, "place": value(a.place)} for a in world.anchors],
         "terms": [part(p) for p in world.terms], "constraints": [part(p) for p in world.constraints],
         "nonvariational": [part(p) for p in world.nonvariational],
@@ -391,8 +398,425 @@ def decode(text: str) -> ActionWorld:
 
     return ActionWorld(
         obj["theory"], obj["axes"],
-        tuple(Particle(p["name"], value(p["place"]), value(p["velocity"]), value(p["mass"]), p["held"])
-              for p in obj["particles"]),
+        tuple(Particle(p["name"], value(p["place"]), value(p["velocity"]), value(p["mass"]), p["held"],
+                       data=p.get("data", {})) for p in obj["particles"]),
         tuple(Anchor(a["name"], value(a["place"])) for a in obj["anchors"]),
         tuple(part(p) for p in obj["terms"]), tuple(part(p) for p in obj["constraints"]),
-        tuple(part(p) for p in obj["nonvariational"]), (), tuple(obj["bends"]))
+        tuple(part(p) for p in obj["nonvariational"]), (), tuple(obj["bends"]), None,
+        tuple((c["name"], value(c["start"]), value(c["rate"])) for c in obj.get("coordinates", [])),
+        tuple(value(c) for c in obj.get("constants", [])))
+
+
+# ---- the action's own rows -------------------------------------------------------------------------------------------
+
+ACTION_WORDS = ("theory", "particle", "anchor", "coordinate", "constraint", "potential", "lagrangian", "dissipation")
+FUNCTIONS = ("distance", "dot", "norm", "sin", "cos", "sqrt", "exp", "log")
+ENERGY = (2, -2, 1, 0, 0)  # J, as a form value's five exponents (length, time, mass, temperature, current)
+POWER = (2, -3, 1, 0, 0)  # W, a Rayleigh function's
+
+
+def _construct(statement):
+    alt = statement.alternative
+    return alt if isinstance(alt, S.Construct) else None
+
+
+def has_rows(tree) -> bool:
+    """Whether a program states a row of the action's own."""
+    return any(_construct(s) is not None and _construct(s).word.text in ACTION_WORDS for s in tree.body.statements)
+
+
+class _Rows:
+    """The reading of a program's action rows into an ActionWorld, with the errors E440 to E447 at their spans."""
+
+    def __init__(self, tree, file, sources, table, axes, env):
+        self.tree, self.file, self.sources, self.table, self.axes = tree, file, sources, table, axes
+        self.env = env or {}
+        self.errors, self.constants = [], []
+        self.particles, self.anchors, self.coordinates = {}, {}, {}
+        self.terms, self.constraints, self.nonvariational, self.bends = [], [], [], []
+        self.theory, self.planet, self.first = "newtonian", None, None
+
+    # -- helpers
+    def error(self, code, span, message, help_text=None):
+        last = span.end_col if span.end_line == span.start_line else span.start_col
+        where = errors.Span(self.file, span.start_line, span.start_col, last)
+        self.errors.append(errors.Error(code, where, message, help_text or errors.CODES[code]["help"]))
+
+    def value(self, items):
+        """The value of a phrase's one expression (a quantity or a vector), or None after an error the checker
+        reports."""
+        exprs = [item.expression for item in items if item.expression is not None]
+        if len(exprs) != 1:
+            return None
+        outcome = evaluate.expression(exprs[0], file=self.file, sources=self.sources, env=self.env)
+        return None if outcome.errors else outcome.value
+
+    @staticmethod
+    def form_value(value):
+        if isinstance(value, Vector):
+            return F.Vector(tuple(_quantity_value(c) for c in value.components))
+        return _quantity_value(value)
+
+    def bound(self, node):
+        row = self.table.top[node.word.text]
+        matched = signatures._match_forms(row, node.phrase.items)
+        stated = {} if matched is None else {b.name: b.items for b in matched[1]}
+        if node.block is not None:
+            for child in node.block.constructs:
+                stated[child.word.text] = child.phrase.items
+                stated["@" + child.word.text] = child
+        return stated
+
+    @staticmethod
+    def name(items):
+        for item in items or ():
+            if item.word is not None:
+                return item.word.text
+            if item.expression is not None:
+                return None
+        return None
+
+    # -- reading
+    def read(self):
+        statements = self.tree.body.statements
+        for statement in statements:  # the names first, so an expression may name a later row's
+            alt = statement.alternative
+            if isinstance(alt, S.Bend):
+                self.bends.append(alt.assumption.text)
+            node = _construct(statement)
+            if node is None:
+                continue
+            word = node.word.text
+            if word == "planet":
+                planet = self.name(node.phrase.items)
+                self.planet = planet if planet not in (None, "none") else None
+            if word in ACTION_WORDS and self.first is None:
+                self.first = statement
+            if word in ("particle", "anchor", "coordinate"):
+                stated = self.bound(node)
+                getattr(self, word + "s")[self.name(stated.get("name"))] = (node, stated)
+        for statement in statements:
+            node = _construct(statement)
+            if node is not None and node.word.text in ACTION_WORDS:
+                getattr(self, "_" + node.word.text)(node, self.bound(node))
+        return self
+
+    def _theory(self, node, stated):
+        self.theory = self.name(stated.get("theory")) or "newtonian"
+
+    def _anchor(self, node, stated):
+        pass  # read with the particles, in world()
+
+    def _coordinate(self, node, stated):
+        pass
+
+    def _particle(self, node, stated):
+        name = self.name(stated.get("name"))
+        has_place, has_by = "place" in stated, "place_by" in stated
+        if has_place == has_by:
+            self.error("E443", node.word.span, f"the particle {name} needs a place or a place_by, one of them",
+                       "write `place (x, y) m` and `velocity`, or `place_by (...)` of the coordinates and t")
+        mass = self.value(stated.get("mass", ()))
+        if isinstance(mass, Quantity) and mass.upper < 0.0 and "A2.2" not in self.bends:  # A2.2: mass is positive
+            self.error("E446", (stated["@mass"] if "@mass" in stated else node.word).span,
+                       f"the particle {name} has the mass {mass}: the kinetic term 1/2 m |v|^2 is not positive "
+                       "definite, so the energy has no floor and the world is ill-posed (A2.2)")
+        if has_by:
+            self.particles[name][1]["#tree"] = self.compile_items(stated["place_by"], velocities=False,
+                                                                  what="a place")
+
+    def _constraint(self, node, stated):
+        name = self.name(stated.get("name"))
+        left = self.compile_items(stated.get("left", ()), velocities=False, what="a constraint")
+        right = self.compile_items(stated.get("right", ()), velocities=False, what="a constraint")
+        if left is None or right is None:
+            return
+        rule = None
+        if left.get("call") == "distance" and len(left["args"]) == 2 and "c" in right:
+            a, b = (arg.get("place") for arg in left["args"])
+            if a in self.particles and b in self.anchors and self.axes == 2:
+                rule = (a, b)
+            elif b in self.particles and a in self.anchors and self.axes == 2:
+                rule = (b, a)
+        if rule is None:
+            self.error("E445", node.phrase.span, f"no rule eliminates the constraint {name} yet",
+                       "A1 eliminates distance(P, A) = l, a particle P and an anchor A in a plane, by an angle; "
+                       "or write the particle's place_by of a coordinate")
+            return
+        particle, anchor = rule
+        self.constraints.append(Part("rod", f"{name}: |{particle} - {anchor}| = l, eliminated by the angle "
+                                     f"{particle}.theta", (particle,), {"anchor": F.Text(anchor), "length": {"tree": right}}))
+        self.check_on_rod(node, particle, anchor, self.constants[right["c"]])
+
+    def check_on_rod(self, node, particle, anchor, length):
+        """E444: the start lies on the rod, |r| = l within the ranges, and moves across it, r . v = 0."""
+        _p_node, p_stated = self.particles[particle]
+        _a_node, a_stated = self.anchors[anchor]
+        place, velocity = self.value(p_stated.get("place", ())), self.value(p_stated.get("velocity", ()))
+        centre = self.value(a_stated.get("place", ()))
+        if not all(isinstance(v, Vector) for v in (place, velocity, centre)):
+            return
+        r = place - centre
+        across = r.dot(velocity)
+        if not quantities_agree(r.magnitude(), length.to_quantity()) or not quantities_agree(across, 0.0 * across):
+            self.error("E444", node.phrase.span, f"{particle} does not start on the constraint: |r| = "
+                       f"{r.magnitude()} against {length.to_quantity()}, r . v = {across}",
+                       "start the particle at the rod's length from its anchor, moving across the rod")
+
+    def _potential(self, node, stated):
+        self.term(node, stated, "energy", "potential", ENERGY, velocities=False)
+
+    def _lagrangian(self, node, stated):
+        self.term(node, stated, "term", "lagrangian", ENERGY, velocities=True)
+
+    def _dissipation(self, node, stated):
+        self.term(node, stated, "rate", "dissipation", POWER, velocities=True)
+
+    def term(self, node, stated, slot, kind, dimension, velocities):
+        name = self.name(stated.get("name"))
+        tree = self.compile_items(stated.get(slot, ()), velocities=velocities, what=f"a {kind}")
+        if tree is None:
+            return
+        found = self.dimension_of(tree)
+        if found is not None and found != dimension:
+            unit = "a power, W" if dimension == POWER else "an energy, J"
+            self.error("E441", node.phrase.span, f"the {kind} {name} has the dimension {_dim_text(found)}, not "
+                       f"{_dim_text(dimension)}", f"a {kind} is {unit}")
+            return
+        part = Part(kind, name, (), {"tree": {"tree": tree}})
+        (self.nonvariational if kind == "dissipation" else self.terms).append(part)
+
+    # -- expressions
+    def compile_items(self, items, *, velocities, what):
+        exprs = [item.expression for item in items if item.expression is not None]
+        words = [item.word for item in items if item.word is not None]
+        if len(exprs) == 1 and not words:
+            return self.compile(exprs[0], velocities, what)
+        if len(words) == 1 and not exprs:  # a lone name, `Bob`
+            return self.leaf(words[0], velocities, what)
+        if items:
+            self.error("E447", items[0].span, f"{what} holds one expression", "write one expression of the places and t")
+        return None
+
+    def free(self, node):
+        """Whether an expression names a particle, an anchor, a coordinate or the time."""
+        if isinstance(node, S.Primary):
+            if node.name is not None and node.arguments is None:
+                text = node.name.text
+                # a name no let, param or planet gives is the world's (or E440 where it is no name of it)
+                return text not in self.env and text not in evaluate.PLANET_WORDS
+            if node.arguments is not None:
+                return any(self.free(a.expression or a.assigned) for a in node.arguments.items)
+            return any(self.free(i) for i in node.items)
+        if isinstance(node, (S.Expr, S.Term)):
+            return self.free(node.first) or any(self.free(t) for _op, t in node.rest)
+        if isinstance(node, S.Unary):
+            return self.free(node.operand)
+        if isinstance(node, S.Power):
+            return self.free(node.base)
+        if isinstance(node, S.Postfix):
+            return self.free(node.primary)
+        if isinstance(node, S.Component):
+            return self.free(node.low)
+        return False
+
+    def constant(self, node, kind):
+        loaded = evaluate._loaded()
+        ctx = evaluate._Context(self.file, self.sources, dict(self.env), loaded.units, loaded.functions, None)
+        outcome = getattr(evaluate, "_" + kind)(node, ctx)
+        if outcome.errors or outcome.value is None:
+            self.errors.extend(outcome.errors)
+            return None
+        self.constants.append(self.form_value(outcome.value))
+        return {"c": len(self.constants) - 1}
+
+    def compile(self, node, velocities, what):
+        kind = {S.Expr: "expr", S.Term: "term", S.Unary: "unary", S.Power: "power", S.Postfix: "postfix",
+                S.Primary: "primary"}[type(node)]
+        if not self.free(node):
+            return self.constant(node, kind)
+        if isinstance(node, (S.Expr, S.Term)):
+            out = self.compile(node.first, velocities, what)
+            for op, rest in node.rest:
+                right = self.compile(rest, velocities, what)
+                if out is None or right is None:
+                    return None
+                out = {"op": op.text, "a": out, "b": right}
+            return out
+        if isinstance(node, S.Unary):
+            inner = self.compile(node.operand, velocities, what)
+            if inner is None or node.minus is None:
+                return inner
+            return {"neg": inner}
+        if isinstance(node, S.Power):
+            base = self.compile(node.base, velocities, what)
+            if node.exponent is None or base is None:
+                return base
+            n = int(node.exponent.value.text) * (-1 if node.exponent.minus is not None else 1)
+            return {"pow": base, "n": n}
+        if isinstance(node, S.Postfix):
+            if node.sample is not None:
+                self.error("E447", node.span, f"{what} holds no sample of the run", "write the place, not a reading")
+                return None
+            if node.reading.steps:
+                return self.reading(node, velocities, what)
+            return self.compile(node.primary, velocities, what)
+        if node.name is not None and node.arguments is None:
+            return self.leaf(node.name, velocities, what)
+        if node.name is not None:
+            fn = node.name.text
+            if fn not in FUNCTIONS:
+                self.error("E440", node.name.span, f"{fn} is no function of an action's expression",
+                           "the functions: " + ", ".join(FUNCTIONS))
+                return None
+            args = [self.compile(a.expression or a.assigned, velocities, what) for a in node.arguments.items]
+            return None if any(a is None for a in args) else {"call": fn, "args": args}
+        if node.items:
+            parts = [self.compile(i.low if isinstance(i, S.Component) else i, velocities, what) for i in node.items]
+            if any(p is None for p in parts):
+                return None
+            return parts[0] if len(parts) == 1 else {"vec": parts}
+        return self.constant(node, "primary")
+
+    def leaf(self, token, velocities, what):
+        name = token.text
+        if name == "t":
+            return {"t": 1}
+        if name in self.coordinates:
+            return {"coord": name}
+        if name in self.particles or name in self.anchors:
+            return {"place": name}
+        self.error("E440", token.span, f"{name} is no particle, anchor or coordinate of this world",
+                   "name a particle, an anchor, a coordinate or the time t")
+        return None
+
+    def reading(self, node, velocities, what):
+        head = node.primary.name
+        steps = [s.text for s in node.reading.steps]
+        if head is None or head.text not in self.particles:
+            self.error("E447", node.span, f"{what} reads members of particles alone", "write Bob.v or Bob.x")
+            return None
+        if steps[0] == "v":
+            if not velocities:
+                self.error("E442", node.span, f"{what} is a function of the places and t alone (A10.15), not of "
+                           f"{head.text}.v", "a velocity enters a `lagrangian` term or a `dissipation`")
+                return None
+            base, rest = {"vel": head.text}, steps[1:]
+        else:
+            base, rest = {"place": head.text}, steps
+        for step in rest:
+            if step not in AXIS_NAMES[:self.axes]:
+                self.error("E447", node.span, f"{head.text} has no member {step} in an action's expression",
+                           "the members: v, and the axes x, y, z")
+                return None
+            base = {"part": base, "i": AXIS_NAMES.index(step)}
+        return base
+
+    def dimension_of(self, tree):
+        """The dimension of a tree, by its parts: a place is m, a velocity m/s, a coordinate 1, t s; None where it
+        has no one dimension (a sum of two)."""
+        def dims(x):
+            if "c" in x:
+                return tuple(_qdim(self.constants[x["c"]]))
+            if "part" in x:
+                return dims(_root(x))
+            if "place" in x:
+                return (1, 0, 0, 0, 0)
+            if "vel" in x:
+                return (1, -1, 0, 0, 0)
+            if "coord" in x:
+                return (0, 0, 0, 0, 0)
+            if "t" in x:
+                return (0, 1, 0, 0, 0)
+            if "neg" in x:
+                return dims(x["neg"])
+            if "pow" in x:
+                d = dims(x["pow"])
+                return None if d is None else tuple(e * x["n"] for e in d)
+            if "vec" in x:
+                return dims(x["vec"][0])
+            if "op" in x:
+                a, b = dims(x["a"]), dims(x["b"])
+                if a is None or b is None:
+                    return None
+                if x["op"] in "+-":
+                    return a if a == b else None
+                sign = 1 if x["op"] == "*" else -1
+                return tuple(p + sign * q for p, q in zip(a, b))
+            if "call" in x:
+                args = [dims(a) for a in x["args"]]
+                if None in args:
+                    return None
+                if x["call"] in ("distance", "norm"):
+                    return args[0]
+                if x["call"] == "dot":
+                    return tuple(p + q for p, q in zip(args[0], args[1]))
+                if x["call"] == "sqrt":
+                    return tuple(e // 2 for e in args[0])
+                return (0, 0, 0, 0, 0)
+            return None
+        return dims(tree)
+
+    # -- the world
+    def world(self) -> ActionWorld:
+        particles = []
+        for name, (_node, stated) in self.particles.items():
+            mass = self.value(stated.get("mass", ()))
+            place, velocity = self.value(stated.get("place", ())), self.value(stated.get("velocity", ()))
+            ruled = any(c.bodies == (name,) for c in self.constraints)
+            held = "by" if "place_by" in stated else ("rule" if ruled else "")
+            particles.append(Particle(name, None if place is None else self.form_value(place),
+                                      None if velocity is None else self.form_value(velocity),
+                                      None if mass is None else self.form_value(mass), held,
+                                      data={"tree": {"tree": stated["#tree"]}} if held == "by" else {}))
+        anchors = tuple(Anchor(n, self.form_value(self.value(s.get("place", ()))))
+                        for n, (_node, s) in self.anchors.items())
+        coordinates = tuple((n, self.form_value(self.value(s.get("start", ()))),
+                             self.form_value(self.value(s.get("rate", ()))))
+                            for n, (_node, s) in self.coordinates.items())
+        terms = list(self.terms)
+        if self.planet is not None:
+            terms.append(Part("planet field", f"the pull of {self.planet}", data={"planet": F.Text(self.planet)}))
+        return ActionWorld(self.theory, self.axes, tuple(particles), anchors, tuple(terms), tuple(self.constraints),
+                           tuple(self.nonvariational), (), tuple(self.bends), None, coordinates,
+                           tuple(self.constants))
+
+
+def _quantity_value(q):
+    d = q.dimension
+    return F.QuantityValue(float(q.value), float(q.lower), float(q.upper),
+                           (d.length, d.time, d.mass, d.temperature, d.current), 0)
+
+
+def _root(x):
+    while "part" in x:
+        x = x["part"]
+    return x
+
+
+def _qdim(value):
+    if isinstance(value, F.Vector):
+        return value.components[0].dimension
+    return value.dimension
+
+
+def _dim_text(d):
+    names = ("m", "s", "kg", "K", "A")
+    parts = [f"{n}^{e}" if e != 1 else n for n, e in zip(names, d) if e]
+    return " ".join(parts) or "1"
+
+
+def rows(tree, *, file, sources, table, axes, env=None):
+    """(world, errors): the ActionWorld of a program's action rows, or None with the errors E440 to E447."""
+    reader = _Rows(tree, file, sources, table, axes, env).read()
+    if reader.errors:
+        return None, tuple(reader.errors)
+    return reader.world(), ()
+
+
+def rows_call(world, span) -> F.Call:
+    """The one Scene call of a world of the action's rows: add_action_system, its system built from the world's JSON
+    by simulation.action_world.build (W1's `build`)."""
+    system = F.Build("simulation.action_world.build", {"text": F.Text(encode(world))})
+    return F.Call("add_action_system", 3, "particle", span, {"name": F.Argument(F.Text("world")),
+                                                              "system": F.Argument(system)})

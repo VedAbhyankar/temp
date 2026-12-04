@@ -2094,6 +2094,14 @@ it refuses for a reason the checker can see; each E901 found is a missing rule.
 | E429 | types | S61 | the shot starts at S, before the shot before it ends at E | start the shot at E or later: a film runs its clock forward |
 | E430 | types | S62 | the film's N is not above zero | write N above zero |
 | E431 | types | S63 | the C at T lies outside the film, which lasts L s | put it inside the film, from 0 s to L s |
+| E440 | types | action A1 | NAME is no particle, anchor, coordinate or function of an action's expression | name a particle, an anchor, a coordinate, t or a function of the action |
+| E441 | types | action A1 | the term NAME has the dimension D, not an energy or a power | a potential and a lagrangian are energies, J; a dissipation is a power, W |
+| E442 | types | action A1, A10.15 | a potential, a constraint or a place is of the places and t alone, not of a velocity | a velocity enters a lagrangian term or a dissipation |
+| E443 | types | action A1 | the particle NAME needs a place or a place_by, one of them | write place and velocity, or place_by |
+| E444 | types | action A1 | the particle does not start on its constraint | start it at the rod's length, moving across the rod |
+| E445 | types | action A1 | no rule eliminates this constraint yet | distance(P, A) = l in a plane, or a place_by of a coordinate |
+| E446 | types | action A1, A2.2 | a negative mass: the kinetic term is not positive definite (ill-posed) | a positive mass, or bend A2.2 |
+| E447 | types | action A1 | an action's expression holds a sample, a record or a member other than v and the axes | one expression of the places, velocities and t |
 | E501 | tiers | S30 | T is no tier of the ladder | the nearest labels |
 | E502 | tiers | S30 | this scene stands on Tier T, and C needs Tier T' (A) | tier T', or leave C out |
 | E503 | tiers | S33 | A is no assumption a scene may bend | the bendable ids, `world.py bends` |
