@@ -150,7 +150,7 @@ example = "clock register 0.1 s places 23"
 [[construct]]
 word = "body"
 forms = ["body <name>"]
-block = ["shape", "angle", "omega", "charge", "lifetime", "drag"]  # K8: the properties of tier06.toml; K15: tier11a.toml's charge; K10: tier13b.toml's lifetime, K3's drag from tier09.toml (a logged re-opening of this row, 2026-12-02: the body's block gains the word, A13.20)
+block = ["shape", "angle", "omega", "charge", "lifetime", "drag", "colour"]  # K8: the properties of tier06.toml; K15: tier11a.toml's charge; K10: tier13b.toml's lifetime, K3's drag from tier09.toml (a logged re-opening of this row, 2026-12-02: the body's block gains the word, A13.20)
 slots.name = { type = "text", required = true }
 slots.x = { type = "vector m", required = false, default = "zero", assumption = "none" }
 slots.v = { type = "vector m/s", required = false, default = "zero", assumption = "none" }
@@ -182,6 +182,25 @@ calls = [
 say = "A body named {name}."
 slot_say = { x = "{owner} starts at {x}", v = "{owner} moves at {v}", a = "{owner} accelerates at {a}", mass = "{owner}'s mass is {mass}", radius = "{owner}'s radius is {radius}", rate = "{owner}'s rate is {rate}" }
 example = "body Ball\n  x 0 m\n  v 2 m/s"
+
+# The body's colour (A0.34: an authoring fact, which the physics never reads), a property row of the body (I6): a hue
+# angle round the colour wheel (0 deg red, 120 deg green, 240 deg blue), so bodies that are related take hues in order
+# (a ramp from one to the next).
+[[construct]]
+word = "colour"
+owner = "body"
+forms = ["colour <hue>"]
+slots.hue = { type = "quantity rad", required = true }
+phase = 4
+once = true
+tier = "0"
+assumption = "A0.34"
+since = 1
+calls = [
+  { method = "set_hue", args = { object_id = "owner", hue = "hue" } },
+]
+say = "{owner} is drawn at hue {hue}"
+example = "body Ball\n  colour 30 deg"
 
 # A body that comes to rest where a watch fires (A0.50; Scene.rest_when): the end of that body's flight at its landing,
 # the other bodies run on. It is no contact force (a floor is Tier 7's, A7.1) and nothing is pushed: the body keeps the

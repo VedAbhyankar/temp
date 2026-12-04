@@ -4353,6 +4353,16 @@ class Scene(
         self._objects[object_id].color = color  # A0.34: an authoring fact
         logger.info("set_color: %s %s", object_id, color)
 
+    def set_hue(self, object_id, hue):
+        """The body's colour as a hue angle (A0.34, an authoring fact): the hue of an HSV colour of full
+        saturation and 0.85 value, a quarter turn from red to green and so on round the wheel, so bodies named in order
+        take colours in order."""
+        require(hue, DIMENSIONLESS, "a hue")
+        import colorsys
+
+        red, green, blue = colorsys.hsv_to_rgb((float(hue.value) / (2.0 * math.pi)) % 1.0, 0.85, 0.85)
+        self.set_color(object_id, "#{:02X}{:02X}{:02X}".format(round(255 * red), round(255 * green), round(255 * blue)))
+
     def set_position(self, object_id, x):
         self._edit(object_id, "x", self._checked(x, METRE, "a position x"))
 
