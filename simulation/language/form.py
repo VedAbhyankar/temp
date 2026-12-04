@@ -1,4 +1,4 @@
-"""The intermediate form of the scene language, version 1 (language_spec.md section 6, I1 to I5): plain data with
+"""The intermediate form of the scene language (language_spec.md section 6, I1 to I5): plain data with
 no Scene in it, and its JSON.
 
 A checked program lowers to one Form (I1). Its calls are Scene method calls with their arguments by parameter name
@@ -24,7 +24,6 @@ from dataclasses import dataclass, field
 
 from mathematics.quantity import Dimension, Quantity
 
-VERSION = 1  # I1: the language version
 PHASES = (1, 2, 3, 4, 5, 6)  # I3
 _SPAN = re.compile(r"^(.+):(\d+):(\d+)-(\d+)$")  # E1 as text: FILE:LINE:FIRST-LAST (I5)
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
@@ -509,7 +508,6 @@ def _decode_header_item(obj):
 def encode_form(f):
     """The form as one JSON-ready object, its keys in the order of I1."""
     return {
-        "version": VERSION,
         "source": _encode_source(f.source),
         "header": {name: _encode_header_item(v) for name, v in f.header.items()},
         "tier": {
@@ -590,10 +588,8 @@ def _decode_source(obj):
 
 def decode_form(obj):
     """The form read back from its JSON object, every key checked (ValueError where it is not a form)."""
-    _keys(obj, ("version", "source", "header", "tier", "axes", "params", "member", "calls", "watches", "questions",
+    _keys(obj, ("source", "header", "tier", "axes", "params", "member", "calls", "watches", "questions",
                 "defaults", "film"), "a form")
-    if obj["version"] != VERSION:
-        raise ValueError(f"this reader reads version {VERSION} of the language, not {obj['version']!r}")
     t = obj["tier"]
     _keys(t, ("stated", "needed", "uses"), "a tier")
     tier = Tier(

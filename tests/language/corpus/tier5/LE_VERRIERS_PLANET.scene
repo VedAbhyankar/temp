@@ -1,4 +1,3 @@
-language 1
 scene "Le Verrier's planet, run as printed"
   description "Le Verrier's elements of 31 August 1846 give his printed 326 deg 32' within a minute of arc and meet Galle's planet within 0.89 degrees; run with Uranus from 1690 they take its stray from 16.9 to 9.8 arcseconds rms."
   follow "Le Verrier's planet"

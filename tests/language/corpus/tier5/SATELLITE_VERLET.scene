@@ -1,4 +1,3 @@
-language 1
 scene "A satellite under velocity Verlet"
   description "A 1000 kg satellite 765 km up circles the Earth every 6000 s; stepped once a minute by velocity Verlet it keeps its circle and its energy for three orbits."
   follow Satellite

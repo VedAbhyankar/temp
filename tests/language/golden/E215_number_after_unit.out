@@ -1,2 +1,2 @@
-E215_number_after_unit.scene:3:22-23: error E215: a number after a quantity begins its reciprocal unit, as in 1/s; found 23.
+E215_number_after_unit.scene:2:22-23: error E215: a number after a quantity begins its reciprocal unit, as in 1/s; found 23.
   help: separate the two values with the signature's word: clock register 0.1 s places 23.

@@ -133,7 +133,7 @@ def scene_program(scene, title="A scene of my own"):
         lines.append(f"stop at {_value(stop)}")
     elif stop is not None and id(stop) in labels:
         lines.append(f"stop when {labels[id(stop)]}")
-    head = ["language 1", f'scene "{title}"', f"axes {scene.axes}", ""]
+    head = [f'scene "{title}"', f"axes {scene.axes}", ""]
     text = "\n".join(head + lines) + "\n"
     parsed = parser.parse_program(text, path="scene.scene")
     if parsed.errors or parsed.tree is None:

@@ -1,4 +1,3 @@
-language 1
 scene "A taxicab orbit, its force a potential's gradient"
   description "The same moon in taxicab space, its force -grad of -G M m / (|dx| + |dy|): energy is kept, but the force leaves the line to the planet and the angular momentum swings between 21.5 and 36.7 kg m^2/s over its saved 73 s run."
   follow Moon

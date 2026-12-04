@@ -27,7 +27,6 @@ phase = 2
 once = true
 tier = "11a"
 assumption = "A11.3"
-since = 1
 calls = [
   { method = "set_electrostatics", args = { on = "electrostatics" }, when = "electrostatics" },
 ]
@@ -42,7 +41,6 @@ phase = 2
 once = true
 tier = "11a"
 assumption = "A11.13"
-since = 1
 calls = [
   { method = "set_magnetism_between_charges", args = { on = "charge_magnetism" }, when = "charge_magnetism" },
 ]
@@ -58,7 +56,6 @@ phase = 4
 once = false
 tier = "11a"
 assumption = "A11.1"
-since = 1
 calls = [
   { method = "share_charge", args = { first_id = "first", second_id = "second" } },
 ]
@@ -74,7 +71,6 @@ phase = 3
 once = false
 tier = "11a"
 assumption = "A11.4"
-since = 1
 calls = [
   { method = "add_uniform_electric_field", args = { name = "name", field = "field" } },
 ]
@@ -90,7 +86,6 @@ phase = 3
 once = false
 tier = "11a"
 assumption = "A11.4"
-since = 1
 calls = [
   { method = "add_uniform_magnetic_field", args = { name = "name", field = "field" } },
 ]
@@ -107,7 +102,6 @@ phase = 4
 once = true
 tier = "11a"
 assumption = "A11.1"
-since = 1
 calls = [
   { method = "set_charge", args = { object_id = "owner", charge = "charge" } },
 ]
@@ -124,7 +118,6 @@ phase = 3
 once = false
 tier = "11a"
 assumption = "A11.3"
-since = 1
 calls = [
   { method = "add_point_charge", args = { name = "name", at = "place", charge = "charge" } },
 ]
@@ -142,7 +135,6 @@ phase = 3
 once = false
 tier = "11a"
 assumption = "A11.3"
-since = 1
 calls = [
   { method = "add_shell", args = { name = "name", centre = "centre", radius = "radius", charge = "charge" } },
 ]
@@ -161,7 +153,6 @@ phase = 3
 once = false
 tier = "11a"
 assumption = "A11.9"
-since = 1
 calls = [
   { method = "add_wire", args = { name = "name", start = "start", end = "end", current = "current", radius = "radius" } },
 ]
@@ -180,7 +171,6 @@ phase = 3
 once = false
 tier = "11a"
 assumption = "A11.9"
-since = 1
 calls = [
   { method = "add_loop", args = { name = "name", centre = "centre", radius = "radius", current = "current", axis = "axis" } },
 ]
@@ -197,7 +187,6 @@ phase = 3
 once = false
 tier = "11a"
 assumption = "A11.11"
-since = 1
 calls = [
   { method = "add_magnet", args = { name = "name", at = "place", moment = "moment" } },
 ]
@@ -214,7 +203,6 @@ phase = 3
 once = false
 tier = "11a"
 assumption = "A11.18"
-since = 1
 calls = [
   { method = "add_monopole", args = { name = "name", at = "place", strength = "strength" } },
 ]

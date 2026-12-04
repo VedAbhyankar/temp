@@ -1,4 +1,3 @@
-language 1
 scene "A car's power"
   description "2000 N on a 1000 kg car for 10 s: its power, F . v, grows with its speed to 40 kW, and the 200 kJ of work is the kinetic energy it gains."
   follow Car

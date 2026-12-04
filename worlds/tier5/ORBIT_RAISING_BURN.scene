@@ -1,4 +1,3 @@
-language 1
 scene "An orbit-raising burn"
   description "A satellite in a low orbit fires 23 kN forward for 100 s, 2300 m/s more speed, and coasts out to 41 894 km on the far side: the first half of a transfer to geostationary orbit."
   follow Satellite

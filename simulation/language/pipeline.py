@@ -102,10 +102,10 @@ def report_text(checked: Checked) -> str:
 
 
 def summary_text(checked: Checked) -> str:
-    """The summary line that check prints after the errors (T2): `FILE: language 1, 0 errors.` or `FILE: N errors.`"""
+    """The summary line that check prints after the errors (T2): `FILE: 0 errors.` or `FILE: N errors.`"""
     if checked.errors:
         return f"{checked.file}: {len(checked.errors)} errors."
-    return f"{checked.file}: language 1, 0 errors."
+    return f"{checked.file}: 0 errors."
 
 
 def record_lines(checked: Checked) -> list:
@@ -152,7 +152,3 @@ def format_text(text: str, file: str = "program.scene") -> Optional[str]:
     except printer.PrinterError:
         return None
 
-
-def is_language_1(text: str) -> bool:
-    """A program is the new language's when its first line is `language 1` (the switch of section 11.3 reads it)."""
-    return text.split("\n", 1)[0].strip() == "language 1"

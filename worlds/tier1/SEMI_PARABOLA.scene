@@ -1,4 +1,3 @@
-language 1
 scene "Galileo's semi-parabola"
   description "Level at 10 m/s from 44.1 m: 10 and 20 m along as it falls 4.91 and 19.64 m, as the squares of the times; down 29.97 m out at 2.997 s."
   follow Ball

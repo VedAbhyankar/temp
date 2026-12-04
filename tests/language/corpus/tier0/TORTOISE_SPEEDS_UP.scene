@@ -1,4 +1,3 @@
-language 1
 scene "The tortoise speeds up"
   description "Achilles at 10 m/s and a tortoise 100 m ahead at 1 m/s gaining 0.1 m/s^2: the gap's equation is a quadratic with two roots: Achilles catches the tortoise at 11.90 s, and it passes him at 168.10 s."
   follow "Tortoise"

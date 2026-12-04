@@ -3,7 +3,7 @@
 # tube of eddy rings braking a magnet, A11.29), ring (a closed round wire, A11.22), carry_magnet (a point magnet carried
 # by a body, A11.11) and lenz_sign (the sign of Lenz's law, A11.21). A row lives in the file of the earliest tier it
 # needs (D28): every row here is Tier 11b. Each row: word; forms (section 2.8's signatures, each hole named by its slot);
-# slots, each with its type and required; phase (I3); once (S53); tier and assumption; calls (W1 templates); since; say
+# slots, each with its type and required; phase (I3); once (S53); tier and assumption; calls (W1 templates); say
 # (T4); slot_say for every block slot (T4); example (T10).
 #
 # Open points (K17; the sprint's report):
@@ -42,7 +42,6 @@ phase = 3
 once = false
 tier = "11b"
 assumption = "A11.20"
-since = 1
 calls = [
   { method = "add_bar_on_rails", args = { name = "name", body_id = "body", length = "length", field = "field", resistance = "resistance", axis = "axis" } },
 ]
@@ -66,7 +65,6 @@ phase = 3
 once = false
 tier = "11b"
 assumption = "A11.11"
-since = 1
 declares = "magnet"
 calls = [
   { method = "carry_magnet", args = { name = "name", moment = "moment", carried_by = "carried_by" } },
@@ -93,7 +91,6 @@ phase = 3
 once = false
 tier = "11b"
 assumption = "A11.29"
-since = 1
 calls = [
   { method = "add_copper_tube", args = { name = "name", magnet = "magnet", inner = "inner", outer = "outer", conductivity = "conductivity", axis = "axis", extent = "extent" } },
 ]
@@ -119,7 +116,6 @@ phase = 3
 once = false
 tier = "11b"
 assumption = "A11.22"
-since = 1
 calls = [
   { method = "add_ring", args = { name = "name", centre = "centre", radius = "radius", wire_radius = "wire_radius", resistivity = "resistivity", axis = "axis" } },
 ]
@@ -140,7 +136,6 @@ phase = 2
 once = true
 tier = "11b"
 assumption = "A11.21"
-since = 1
 calls = [
   { method = "set_lenz_sign", args = { sign = "sign" } },
 ]

@@ -1,4 +1,3 @@
-language 1
 scene "Poinsot's polhodes"
   description "Three bodies of moments 1, 2 and 3 kg m², each with |L| = 1: spun near the least and greatest axes they keep near them; near the middle one the spin swings far away."
   follow "Near the middle axis"

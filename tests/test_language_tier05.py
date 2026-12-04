@@ -31,7 +31,7 @@ METHODS = {"gravitation": "set_gravitation", "spring": "add_spring", "remove_spr
 
 @pytest.fixture(scope="module")
 def table():
-    return tables.load_constructs(1, CONSTRUCTS)
+    return tables.load_constructs(CONSTRUCTS)
 
 
 def test_the_four_rows_are_in_the_tier05_file_with_their_tier_assumption_and_phase(table):
@@ -39,7 +39,7 @@ def test_the_four_rows_are_in_the_tier05_file_with_their_tier_assumption_and_pha
         row = table.top[word]
         assert "tier05.toml" in row.where, word
         assert (row.tier, row.assumption) == TIERS[word], word
-        assert row.since == 1 and row.built and row.say and row.example, word
+        assert row.built and row.say and row.example, word
         assert row.block == (("stiffness", "rest_length", "cubic") if word == "spring" else ()), word
         assert row.owner is None, word
     assert table.properties[("spring", "stiffness")].tier == "9"
@@ -134,7 +134,7 @@ def test_gravitation_on_and_off_lower_to_set_gravitation_with_the_switch(table):
     from simulation.language import form as F
 
     for word, value in (("on", True), ("off", False)):
-        text = f'language 1\nscene "pull"\naxes 2\ntier 5\ngravitation {word}\nstop at 1.0 s\n'
+        text = f'scene "pull"\naxes 2\ntier 5\ngravitation {word}\nstop at 1.0 s\n'
         form = lower.lower(text, file="pull.scene", table=table)
         calls = [call for call in form.calls if call.method == "set_gravitation"]
         assert len(calls) == 1, word
@@ -144,7 +144,7 @@ def test_gravitation_on_and_off_lower_to_set_gravitation_with_the_switch(table):
 def test_formulation_lowers_to_set_formulation_with_its_field_and_word(table):
     from simulation.language import form as F
 
-    text = 'language 1\nscene "law"\naxes 2\ntier 5\nformulation gravitation potential\nstop at 1.0 s\n'
+    text = 'scene "law"\naxes 2\ntier 5\nformulation gravitation potential\nstop at 1.0 s\n'
     calls = [call for call in lower.lower(text, file="law.scene", table=table).calls
              if call.method == "set_formulation"]
     assert len(calls) == 1

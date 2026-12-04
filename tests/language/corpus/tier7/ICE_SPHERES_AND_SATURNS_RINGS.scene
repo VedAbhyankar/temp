@@ -1,4 +1,3 @@
-language 1
 scene "Ice spheres in Saturn's rings"
   description "An ice sphere of 2.75 cm falls 1.27 µm onto ice: its first impact is 0.5 cm/s, and each rebound's e is read against Bridges, Hatzes and Lin's e = 0.32 u^(-0.24)."
   follow "Ice sphere"

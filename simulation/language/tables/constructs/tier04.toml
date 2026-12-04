@@ -26,7 +26,6 @@ phase = 2
 once = true
 tier = "4"
 assumption = "A4.6"
-since = 1
 calls = [
   { method = "set_collisions", args = { kind = "kind" }, when = "kind" },
 ]
@@ -49,7 +48,6 @@ once = false
 tier = "4"
 assumption = "A4.6"
 form_tiers = [{ tier = "4", assumption = "A4.6" }, { tier = "7", assumption = "A7.23" }, { tier = "7", assumption = "A7.6" }]
-since = 1
 calls = [
   { method = "set_pair_restitution", args = { first_id = "first", second_id = "second", e = "e" }, when = "first" },
   { method = "set_restitution", args = { e = "e" }, unless_any = ["first", "coefficient"] },
@@ -73,7 +71,6 @@ phase = 3
 once = false
 tier = "4"
 assumption = "A4.13"
-since = 1
 calls = [
   { method = "add_rocket", args = { name = "name", x = "x", v = "v", payload = "payload", direction = "direction", radius = "radius" } },
 ]
@@ -96,7 +93,6 @@ phase = 4
 once = false
 tier = "4"
 assumption = "A4.14"
-since = 1
 calls = [
   { method = "add_stage", args = { rocket_id = "name", dry_mass = "dry_mass", propellant = "propellant", flow = "flow", exhaust_speed = "exhaust_speed" } },
 ]
@@ -115,7 +111,6 @@ phase = 4
 once = true
 tier = "4"
 assumption = "A4.13"
-since = 1
 calls = [
   { method = "set_thrust_turning", args = { rocket_id = "name", angle = "angle", rate = "rate" } },
 ]

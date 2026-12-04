@@ -1,4 +1,3 @@
-language 1
 scene "Gravity loss"
   description "Two rockets burn 700 of their 1 000 kg in 70 s at 2 500 m/s: in free space one gains 3 010 m/s; climbing from the ground the other loses about g t = 687 m/s of it to the Earth's pull, a little less as the pull weakens with height."
   follow "Against the Earth's pull"

@@ -44,7 +44,7 @@ SCENE_TOOLS = ROOT / "tools" / "scene_tools"
 COMMAND = "python tools/language_docs.py"
 WORLD_COMMAND = "python tools/world.py"
 
-HEADER = 'language 1\nscene "Example"\n'
+HEADER = 'scene "Example"\n'
 STOP = "stop at 1 s\n"
 DIMENSION_SYMBOLS = (("mass", "M"), ("length", "L"), ("time", "T"), ("current", "I"), ("temperature", "Θ"))
 COMMANDS = ("check", "fmt", "lower", "explain", "bends", "pin", "compile", "link", "build", "render", "run", "ask")
@@ -108,7 +108,7 @@ def _bodies(*names) -> str:
 
 def _example_of(word: str) -> str:
     """Another construct's own example, where an example refers to what it declares (a system, a string)."""
-    return tables.load_constructs(1).top[word].example.rstrip("\n") + "\n\n"
+    return tables.load_constructs().top[word].example.rstrip("\n") + "\n\n"
 
 
 CONTEXT.update({
@@ -140,7 +140,7 @@ def _checked(body: str, label: str, *, stop: bool = True, waiting: dict | None =
 
 
 def _units() -> dict:
-    return tables.load(1).units
+    return tables.load().units
 
 
 def _exponents(unit_text: str, units: dict):
@@ -230,7 +230,7 @@ def _construct_section(row, owner_row, units: dict, example: Checked | None, exa
     out.append("Syntax:\n")
     out.append(_fence("\n".join(row.forms)))
     out.append(f"Phase {row.phase}, {'at most once' if row.once else 'any number of times'}. The row needs tier "
-               f"{row.tier}, and the assumption {row.assumption} introduces it (version {row.since}).\n")
+               f"{row.tier}, and the assumption {row.assumption} introduces it.\n")
     slot_rows = []
     kinds = any("kinds" in slot for slot in row.slots.values())
     for name, slot in row.slots.items():
@@ -280,14 +280,14 @@ def _construct_section(row, owner_row, units: dict, example: Checked | None, exa
 
 
 def constructs_page() -> str:
-    table = tables.load_constructs(1)
+    table = tables.load_constructs()
     units = _units()
     properties = {(owner, word): row for (owner, word), row in table.properties.items()}
     out = [f"# The constructs\n\n{_banner(REFERENCE / 'constructs.md')}"]
     out.append("Each construct is a line that begins with its word. A construct's slots are the values it takes; its "
                "properties are the lines of its block. The table of constructs is "
                "`simulation/language/tables/constructs/`, one file a tier.\n")
-    out.append("Each example is checked as a whole program: the header `language 1` and `scene \"Example\"` comes "
+    out.append("Each example is checked as a whole program: the header `scene \"Example\"` comes "
                "first and `stop at 1 s` last. The explainer's lines below the example are the checker's own reading "
                "of it, and its header and stop lines are part of that reading.\n")
     out.append("## Index\n")
@@ -333,7 +333,7 @@ def _example_value(example: str) -> str:
 
 
 def functions_page() -> str:
-    loaded = tables.load(1)
+    loaded = tables.load()
     with (TABLES / "functions.toml").open("rb") as handle:
         rows = {row["name"]: row for row in tomllib.load(handle)["function"]}
     out = [f"# The functions\n\n{_banner(REFERENCE / 'functions.md')}"]
@@ -349,7 +349,7 @@ def functions_page() -> str:
         out.append(_fence(f"{name}({', '.join(arg.name for arg in function.args)}) -> {function.result}"))
         out.append(_table(["Argument", "Type"], [[arg.name, arg.type] for arg in function.args]))
         out.append(f"The result is `{function.result}`. The engine function is `{function.by}`. The row needs tier "
-                   f"{function.tier}; the assumption is {function.assumption}; the version is {function.since}.\n")
+                   f"{function.tier}; the assumption is {function.assumption}.\n")
         if "example" in row:
             value = _example_value(row["example"])
             checked = _checked(f"let answer = {row['example']}", f"function_{name}")
@@ -372,7 +372,7 @@ def _factor(row_unit) -> str:
 
 
 def units_page() -> str:
-    table = tables.load(1)
+    table = tables.load()
     out = [f"# The units\n\n{_banner(REFERENCE / 'units.md')}"]
     out.append("Each unit is a symbol with its dimension, its angle exponent and its factor to the coherent SI unit. "
                "A factor is exact (a rational), enclosed (an irrational factor with a proven range), or measured "

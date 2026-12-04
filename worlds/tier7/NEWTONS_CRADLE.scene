@@ -1,4 +1,3 @@
-language 1
 scene "A Newton's cradle of discs"
   description "Five 1 kg discs in a row, 2 mm apart: the first, at 1 m/s, stops dead, and the last leaves at 1 m/s. Equal masses at e = 1 swap their velocities, one pair at a time down the row."
   follow "Disc 5"

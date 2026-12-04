@@ -1,4 +1,3 @@
-language 1
 scene "Three stacked boxes drift"
   description "Three 1 kg boxes stacked on a floor should rest. Solved one contact at a time with no memory between steps, the top box sinks 0.5 mm and tilts in 0.2 s, and the ranges grow until the run can no longer place the boxes: Tier 8's trigger."
   follow "Box 3"

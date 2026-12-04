@@ -1,4 +1,3 @@
-language 1
 scene "Two stages against one"
   description "The same 9 000 kg of propellant and 900 kg of structure lift 1 000 kg: in one stage to 5 241 m/s, in two, the first's 720 kg dropped at its burnout, to 6 020 m/s."
   follow "Two stages"

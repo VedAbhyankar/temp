@@ -1,4 +1,3 @@
-language 1
 scene "A ball off a wall"
   description "Two 0.2 kg balls meet a wall at 2 m/s, 30° from its normal: the one with e = 1 leaves at 30°, the one with e = 0.5 at 49.1°, its speed across the wall halved and its speed along the wall kept."
   follow "Soft ball"

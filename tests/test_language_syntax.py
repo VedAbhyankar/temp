@@ -49,10 +49,10 @@ def _class_name(production):
 
 def test_the_spec_gives_52_productions_of_which_50_have_nodes():
     productions = _productions()
-    assert len(productions) == 56  # 52, then the film's four (film, shot, caption, still: section 3.9)
-    assert len({name for name, _ in productions}) == 56
+    assert len(productions) == 55  # 52, the film's four (section 3.9), less the version line
+    assert len({name for name, _ in productions}) == 55
     assert [name for name, parser_only in productions if parser_only] == ["expr_after_name", "expr_not_name"]
-    assert len(_node_productions()) == 54
+    assert len(_node_productions()) == 53
 
 
 def test_every_node_production_has_a_frozen_dataclass_node():
@@ -80,7 +80,7 @@ def test_no_node_class_without_a_production():
 
 def test_node_count_equals_node_production_count():
     nodes = [p for p in _node_productions() if hasattr(syntax, _class_name(p))]
-    assert len(nodes) == len(_node_productions()) == 54
+    assert len(nodes) == len(_node_productions()) == 53
 
 
 def test_every_node_carries_its_comments():

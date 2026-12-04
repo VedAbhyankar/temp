@@ -1,2 +1,2 @@
-E308_no_such_axis.scene:6:21-21: error E308: z is no axis of this scene, which has two axes, x and y (A1.14).
+E308_no_such_axis.scene:5:21-21: error E308: z is no axis of this scene, which has two axes, x and y (A1.14).
   help: watch Ball.y, or give the scene three axes.

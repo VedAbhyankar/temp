@@ -1,4 +1,3 @@
-language 1
 scene "Rain seen from a moving car"
   description "Rain falling at 8 m/s comes at 10 m/s, slanting, to a car doing 6 m/s."
   follow "Raindrop"

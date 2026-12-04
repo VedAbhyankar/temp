@@ -1,4 +1,3 @@
-language 1
 scene "The pull switched on mid-flight"
   description "A 1 kg ball thrown up at 10 m/s with the Earth's pull switched off; the pull comes on 1 s later, 10 m up, and the ball comes back down past its start at 17.2 m/s: 98.2 J more than it left with, made where the law changed with time."
   follow Ball

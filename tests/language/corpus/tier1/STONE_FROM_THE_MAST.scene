@@ -1,4 +1,3 @@
-language 1
 scene "A stone from the masthead of a moving ship"
   description "A ship at 5 m/s, a stone let go from a 20 m mast: it lands at the mast's foot in the ship's frame, and ahead of the shore's point under the mast in the shore's. Galileo's own figures are not given."
   follow "Stone from the masthead"

@@ -24,7 +24,6 @@ phase = 2
 once = true
 tier = "5"
 assumption = "A5.1"
-since = 1
 # set_gravitation(on) turns the pull on or off (A5.8); the default off is no call.
 calls = [
   { method = "set_gravitation", args = { on = "switch" }, when = "switch" },
@@ -47,7 +46,6 @@ phase = 3
 once = false
 tier = "9"
 assumption = "A9.1"
-since = 1
 # add_spring takes the second body or the anchor (A9.1); the rest length is the distance between the ends now when unstated.
 # The block's properties are the two rows below, owner spring (I6, as the path's kind).
 calls = [
@@ -82,7 +80,6 @@ phase = 3
 once = true
 tier = "9"
 assumption = "A9.1"
-since = 1
 calls = []
 say = "the stiffness is {stiffness}"
 example = "stiffness 10.0 N/m"
@@ -96,7 +93,6 @@ phase = 3
 once = true
 tier = "9"
 assumption = "A9.1"
-since = 1
 calls = []
 say = "the rest length is {rest_length}"
 example = "rest_length 1.0 m"
@@ -111,7 +107,6 @@ phase = 3
 once = true
 tier = "9"
 assumption = "A9.1"
-since = 1
 calls = []
 say = "the cubic stiffness is {cubic}"
 example = "cubic 10000.0 N/m^3"
@@ -124,7 +119,6 @@ phase = 4
 once = false
 tier = "9"
 assumption = "A9.17"
-since = 1
 calls = [
   { method = "remove_spring", args = { name = "name" }, when = "name" },
 ]
@@ -140,7 +134,6 @@ phase = 2
 once = false
 tier = "5"
 assumption = "A5.12"
-since = 1
 # set_formulation(name, formulation): the force is the cause, or the negative gradient of the potential (A5.12).
 calls = [
   { method = "set_formulation", args = { name = "field", formulation = "formulation" }, when = "formulation" },
@@ -166,7 +159,6 @@ phase = 4
 once = false
 tier = "5"
 assumption = "A5.44"
-since = 1
 calls = [
   { method = "show_phase_patch", args = { body_id = "body", half_place = "half_place", half_momentum = "half_momentum", method = "method", step = "step", steps = "steps" } },
 ]

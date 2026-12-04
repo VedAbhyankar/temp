@@ -1,4 +1,3 @@
-language 1
 scene "The parking orbit's node"
   description "Apollo 11's parking orbit about an oblate Earth: J2's pull toward the equator's bulge turns the orbit's node west at 7.60 degrees a day, 0.84 degrees between insertion and the burn to the Moon; about a sphere it stays put."
   follow Satellite

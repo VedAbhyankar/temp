@@ -1,4 +1,3 @@
-language 1
 scene "Baron Munchhausen heaves his horse up"
   description "Falling, the Baron heaves his horse up with 6000 N for 0.2 s: the horse rises, the Baron is hurled down, and their centre of mass falls exactly as the stone beside them."
   follow Horse

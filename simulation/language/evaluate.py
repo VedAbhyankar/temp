@@ -381,7 +381,7 @@ def literal(number, unit, uncertainty, *, file: str, table: dict):
     """The literal of a NUMBER token with its written unit and uncertainty (syntax.Primary's number, unit and
     uncertainty), as a Literal, or the errors.Error record of E107, E402 or E424 that refuses it.
 
-    table maps the unit names to their rows (tables.load(1).units). A case the specification does not decide, or a
+    table maps the unit names to their rows (tables.load().units). A case the specification does not decide, or a
     measured unit, raises types.Undecided."""
     try:
         return _literal(number, unit, uncertainty, file, table)
@@ -478,7 +478,7 @@ class _Context:
 
 @functools.lru_cache(maxsize=1)
 def _loaded():
-    return tables.load(1)
+    return tables.load()
 
 
 def expression(expr, *, file: str, sources: Mapping[str, Sequence[str]], env: Mapping[str, Outcome] | None = None,

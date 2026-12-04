@@ -1,2 +1,2 @@
-E732_member_outside.scene:4:30-35: error E732: the member 90 deg lies outside elevation's range, 10 deg to 80 deg.
+E732_member_outside.scene:3:30-35: error E732: the member 90 deg lies outside elevation's range, 10 deg to 80 deg.
   help: give members within the range, or widen the range.

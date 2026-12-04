@@ -1,2 +1,2 @@
-E407_moment_type.scene:3:15-17: error E407: a moment is a time or an event, and 3 m is a length.
+E407_moment_type.scene:2:15-17: error E407: a moment is a time or an event, and 3 m is a length.
   help: write a time, such as 3 s, or a watch's label.

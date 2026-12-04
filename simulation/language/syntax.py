@@ -1,4 +1,4 @@
-"""The tokens and the syntax tree of the scene language, version 1 (language_spec.md, sections 1.2 and 2.2 to 2.6).
+"""The tokens and the syntax tree of the scene language (language_spec.md, sections 1.2 and 2.2 to 2.6).
 
 A token is its kind, its text as written and its span. A tree node is a frozen dataclass with one class for each of the
 49 productions of sections 2.2 to 2.6 that have a node, named in CamelCase from the production's name. The two
@@ -76,19 +76,9 @@ class Token:
 
 @dataclass(frozen=True)
 class File:
-    """file = version ( scene_file | part_file ) EOF ;"""
+    """file = ( scene_file | part_file ) EOF ;"""
 
-    version: Optional[Version]  # None where the first line is no version line (E101 from the lexer)
     body: Union[SceneFile, PartFile]
-    comments: tuple[str, ...]
-    span: Span = field(compare=False)
-
-
-@dataclass(frozen=True)
-class Version:
-    """version = "language" INTEGER NEWLINE ;"""
-
-    number: Token
     comments: tuple[str, ...]
     span: Span = field(compare=False)
 

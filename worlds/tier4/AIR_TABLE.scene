@@ -1,4 +1,3 @@
-language 1
 scene "Four pucks on an air table"
   description "Four pucks of unequal masses collide four times; through every collision the table's total momentum stays (0.2, 0.25) kg m/s and its kinetic energy 0.2875 J."
   follow "Puck C"

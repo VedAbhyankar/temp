@@ -1,4 +1,3 @@
-language 1
 scene "The Moon's free libration"
   description "The Moon's long axis swings about the line to the Earth by 1.296 arcseconds, its period set by gamma = (B - A)/C, beside the 1056.13 days of the laser data."
   follow Moon

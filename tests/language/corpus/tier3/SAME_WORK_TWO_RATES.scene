@@ -1,4 +1,3 @@
-language 1
 scene "One work, two powers"
   description "5 N for 2 s and 20 N for 0.5 s each do 50 J on 1 kg: the same work, done four times as fast by the second push."
   follow "Fast push"

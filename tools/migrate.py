@@ -1,4 +1,4 @@
-"""The migration of a tier's presets to their programs in language 1 (language_spec.md M2 to M5, sprint B38).
+"""The migration of a tier's presets to their programs (language_spec.md M2 to M5, sprint B38).
 
     python tools/migrate.py --tier T [--keys K ...] [--out DIR] [--check]
 
@@ -249,7 +249,7 @@ def _angle_of(kind):
 @functools.lru_cache(maxsize=None)
 def _reserved():
     """The words a bare name may not be (S2): the keywords, the units and the functions of version 1."""
-    loaded = tables.load(1)
+    loaded = tables.load()
     return frozenset(loaded.keywords) | frozenset(loaded.units) | frozenset(loaded.functions)
 
 
@@ -521,7 +521,7 @@ def _program(preset, scene, calls):
         if getattr(result, "id", None) is not None and isinstance(getattr(result, "name", None), str):
             names[result.id] = result.name
     title = preset.name.replace("\\", "\\\\").replace('"', '\\"')
-    lines = ["language 1", f'scene "{title}"'] + _annotations(preset) + [
+    lines = [f'scene "{title}"'] + _annotations(preset) + [
         f"axes {scene.axes}", f"tier {preset.tier}", f"step {_quantity(scene.step_size)}"]
     missing, pending, body, entries = [], [], [], []
     statements = _Statements(scene.axes, names)

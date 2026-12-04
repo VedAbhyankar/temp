@@ -1,4 +1,3 @@
-language 1
 scene "The Moon's centripetal acceleration"
   description "384 400 km from the Earth, once round in 27.3217 days: 1.0232 km/s and 2.7233 mm/s² toward the Earth."
   follow "Moon"

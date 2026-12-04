@@ -1,4 +1,3 @@
-language 1
 scene "The deck jump at five ship speeds"
   description "Five ships at 0, 2, 5, 10 and 20 m/s, each with two jumpers at 2 m/s either side of it: the deck jumps stay at 1.6 m while the shore jumps change with the ship."
   follow "Mark, ship 0 m/s"

@@ -1,4 +1,3 @@
-language 1
 scene "The same wheel in a left-handed world"
   description "The wheel of the right-hand rule with A1.27 bent to a left-handed world: the same motion, its r × v and ω of −0.5 m²/s and −2 rad/s along the axle."
   follow "Valve"

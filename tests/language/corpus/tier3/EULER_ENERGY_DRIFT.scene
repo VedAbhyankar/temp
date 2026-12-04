@@ -1,4 +1,3 @@
-language 1
 scene "Euler's energy drift"
   description "The spec's second: 1 kg dropped from 490 m has 48.02 J more than it started with after 10 s of 0.1 s steps, and 0.4802 J more at 1 ms steps: 1/2 m g^2 t dt."
   follow Ball

@@ -1,4 +1,3 @@
-language 1
 scene "Two balls in, two balls out"
   description "Newton's cradle laid flat: two 0.1 kg balls at 1 m/s strike three at rest, a millimetre apart; two balls leave at 1 m/s, the only outcome that keeps 0.2 kg m/s of momentum and 0.1 J of kinetic energy at once."
   follow "Ball 5"

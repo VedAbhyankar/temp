@@ -1,4 +1,3 @@
-language 1
 scene "Rømer times light by Io's eclipses"
   description "From 1 August to 9 November 1676 the Earth draws away from Jupiter by over an astronomical unit, and Io's eclipses, seen by light that must cross that distance, fall behind: about 10 minutes, as Romer predicted and saw. The report's \"twenty two\" across the Earth's orbit, minutes as Huygens read it in 1690, is 16.6 today."
   follow Earth

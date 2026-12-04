@@ -1,4 +1,3 @@
-language 1
 scene "Skaters push apart"
   description "50 kg and 100 kg push apart with 200 N for 0.5 s, one push, equal and opposite: -2 m/s and +1 m/s."
   follow "Light skater"

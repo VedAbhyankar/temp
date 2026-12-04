@@ -1,4 +1,3 @@
-language 1
 scene "Crossing straight over"
   description "Heading upstream at (-3, 4) m/s through a 3 m/s current: straight across 100 m in 25 s, at 5 m/s as seen from a float."
   follow Boat

@@ -1,4 +1,3 @@
-language 1
 scene "Tides under an inverse cube"
   description "Gravitation bent to 1 / r³ (A5.3): the tide falls as 1 / d⁴, the Moon raises 1.2 cm and the Sun 14 µm, and spring and neap tides are the same."
   follow Earth

@@ -12,7 +12,6 @@ units.
 
 <!-- include: 02_units_mixed.scene -->
 ```scene
-language 1
 scene "Dropped from 0.02 km"
 
 tier 0
@@ -47,7 +46,6 @@ A `let` names a quantity and keeps its type. The name stands wherever the quanti
 
 <!-- include: 02_lets.scene -->
 ```scene
-language 1
 scene "Named values: a let holds a quantity"
 
 tier 0
@@ -91,7 +89,6 @@ A number written as `20.0 m` is exact: its range is the single value 20 m. The p
 
 <!-- include: 02_exact_height.scene -->
 ```scene
-language 1
 scene "Dropped from exactly 20 m"
 
 tier 0
@@ -124,7 +121,6 @@ to write one.
 
 <!-- include: 02_ranged_height.scene -->
 ```scene
-language 1
 scene "Dropped from 20 m, known to half a metre"
 
 tier 0
@@ -157,7 +153,6 @@ of chapter 1, 2.018 s to 2.020 s, has grown to 1.992 s to 2.045 s.
 
 <!-- include: 02_quoted_height.scene -->
 ```scene
-language 1
 scene "Dropped from 20 m, as it was quoted"
 
 tier 0
@@ -190,7 +185,6 @@ The ends form `LOW to HIGH UNIT` writes the range by its two ends. A mass slot r
 
 <!-- include: 02_ends_mass.scene -->
 ```scene
-language 1
 scene "A mass known by its ends"
 
 tier 0
@@ -224,7 +218,6 @@ The ends are written lower first. A range with its ends the wrong way round is r
 
 <!-- include: 02_error_ends_backwards.scene -->
 ```scene
-language 1
 scene "The ends written backwards"
 
 tier 0
@@ -246,7 +239,7 @@ stop when landing
 <!-- run: check 02_error_ends_backwards.scene -->
 ```console
 $ python tools/world.py check tests/language/tutorial/02_error_ends_backwards.scene
-tests/language/tutorial/02_error_ends_backwards.scene:13:8-20: error E427: the ends of mass are written backwards: 1.1 is above 0.9
+tests/language/tutorial/02_error_ends_backwards.scene:12:8-20: error E427: the ends of mass are written backwards: 1.1 is above 0.9
   help: the lower end first, then the upper: LOW to HIGH UNIT, with LOW at most HIGH
 tests/language/tutorial/02_error_ends_backwards.scene: 1 errors.
 ```
@@ -259,7 +252,6 @@ components, as it does to any vector.
 
 <!-- include: 02_ends_in_a_vector.scene -->
 ```scene
-language 1
 scene "The ends form inside a vector"
 
 tier 0
@@ -297,7 +289,6 @@ at the same angle, once in degrees and once in radians.
 
 <!-- include: 02_angle_degrees.scene -->
 ```scene
-language 1
 scene "Thrown at 45 degrees"
 
 tier 1
@@ -328,7 +319,6 @@ $ python tools/world.py run tests/language/tutorial/02_angle_degrees.scene
 
 <!-- include: 02_angle_radians.scene -->
 ```scene
-language 1
 scene "Thrown at 0.7853981633974483 rad"
 
 tier 1
@@ -364,7 +354,6 @@ An angle with no unit is refused.
 
 <!-- include: 02_error_bare_angle.scene -->
 ```scene
-language 1
 scene "An angle with no unit"
 
 tier 1
@@ -386,7 +375,7 @@ stop when landing
 <!-- run: check 02_error_bare_angle.scene -->
 ```console
 $ python tools/world.py check tests/language/tutorial/02_error_bare_angle.scene
-tests/language/tutorial/02_error_bare_angle.scene:12:19-20: error E405: polar takes an angle, and 45 is a number with no unit
+tests/language/tutorial/02_error_bare_angle.scene:11:19-20: error E405: polar takes an angle, and 45 is a number with no unit
   help: give polar an angle
 tests/language/tutorial/02_error_bare_angle.scene: 1 errors.
 ```
@@ -400,7 +389,6 @@ A mass in seconds is E401.
 
 <!-- include: 02_error_mass_in_seconds.scene -->
 ```scene
-language 1
 scene "A ball with a mass in seconds"
 
 tier 0
@@ -422,7 +410,7 @@ stop when landing
 <!-- run: check 02_error_mass_in_seconds.scene -->
 ```console
 $ python tools/world.py check tests/language/tutorial/02_error_mass_in_seconds.scene
-tests/language/tutorial/02_error_mass_in_seconds.scene:13:8-12: error E401: a mass is in kg, and 1.0 s is a time.
+tests/language/tutorial/02_error_mass_in_seconds.scene:12:8-12: error E401: a mass is in kg, and 1.0 s is a time.
   help: write the mass in kilograms, such as 1.0 kg.
 tests/language/tutorial/02_error_mass_in_seconds.scene: 1 errors.
 ```
@@ -434,7 +422,6 @@ A number joined to its unit with no space is E106.
 
 <!-- include: 02_error_no_space.scene -->
 ```scene
-language 1
 scene "A height with no space"
 axes 2
 tier 0
@@ -453,7 +440,7 @@ stop when landing
 <!-- run: check 02_error_no_space.scene -->
 ```console
 $ python tools/world.py check tests/language/tutorial/02_error_no_space.scene
-tests/language/tutorial/02_error_no_space.scene:10:13-15: error E106: "20m" joins a number to a letter.
+tests/language/tutorial/02_error_no_space.scene:9:13-15: error E106: "20m" joins a number to a letter.
   help: put a space between the number and its unit: 20 m.
 tests/language/tutorial/02_error_no_space.scene: 1 errors.
 ```
@@ -462,7 +449,6 @@ A sum of two different kinds is E409.
 
 <!-- include: 02_error_sum.scene -->
 ```scene
-language 1
 scene "A sum of a length and a time"
 
 tier 0
@@ -486,7 +472,7 @@ stop when landing
 <!-- run: check 02_error_sum.scene -->
 ```console
 $ python tools/world.py check tests/language/tutorial/02_error_sum.scene
-tests/language/tutorial/02_error_sum.scene:6:21-21: error E409: the two sides differ in type: m and s
+tests/language/tutorial/02_error_sum.scene:5:21-21: error E409: the two sides differ in type: m and s
   help: one type for both; / 1 rad where an angle is read as a number
 tests/language/tutorial/02_error_sum.scene: 1 errors.
 ```
@@ -495,7 +481,6 @@ A range of the wrong kind is E402. The radius of a mass must be a mass.
 
 <!-- include: 02_error_radius.scene -->
 ```scene
-language 1
 scene "A radius of the wrong kind"
 
 tier 0
@@ -517,7 +502,7 @@ stop when landing
 <!-- run: check 02_error_radius.scene -->
 ```console
 $ python tools/world.py check tests/language/tutorial/02_error_radius.scene
-tests/language/tutorial/02_error_radius.scene:13:8-22: error E402: the radius is in m, and the value in kg
+tests/language/tutorial/02_error_radius.scene:12:8-22: error E402: the radius is in m, and the value in kg
   help: the radius in the value's dimension
 tests/language/tutorial/02_error_radius.scene: 1 errors.
 ```
@@ -527,7 +512,6 @@ brackets.
 
 <!-- include: 02_error_slash.scene -->
 ```scene
-language 1
 scene "A speed with an ambiguous unit"
 axes 2
 tier 0
@@ -548,7 +532,7 @@ stop when landing
 <!-- run: check 02_error_slash.scene -->
 ```console
 $ python tools/world.py check tests/language/tutorial/02_error_slash.scene
-tests/language/tutorial/02_error_slash.scene:8:12-17: error E214: kg/m s reads two ways, kg s/m or kg/(m s).
+tests/language/tutorial/02_error_slash.scene:7:12-17: error E214: kg/m s reads two ways, kg s/m or kg/(m s).
   help: write kg/(m s), or kg s/m; a slash takes the one unit or the parenthesised product after it.
 tests/language/tutorial/02_error_slash.scene: 1 errors.
 ```
@@ -557,7 +541,6 @@ A program with two faults reports both, in the order of their lines, and counts 
 
 <!-- include: 02_error_two_faults.scene -->
 ```scene
-language 1
 scene "Two faults in one program"
 
 tier 0
@@ -579,9 +562,9 @@ stop when landing
 <!-- run: check 02_error_two_faults.scene -->
 ```console
 $ python tools/world.py check tests/language/tutorial/02_error_two_faults.scene
-tests/language/tutorial/02_error_two_faults.scene:11:5-20: error E403: the components of this vector differ in type
+tests/language/tutorial/02_error_two_faults.scene:10:5-20: error E403: the components of this vector differ in type
   help: one type for every component; / 1 rad where an angle is read as a number
-tests/language/tutorial/02_error_two_faults.scene:13:8-12: error E401: a mass is in kg, and 1.0 s is a time.
+tests/language/tutorial/02_error_two_faults.scene:12:8-12: error E401: a mass is in kg, and 1.0 s is a time.
   help: write the mass in kilograms, such as 1.0 kg.
 tests/language/tutorial/02_error_two_faults.scene: 2 errors.
 ```
@@ -609,7 +592,6 @@ The answers are `02_exercise_1_answer.scene`, `02_exercise_2_answer.scene` and `
 
 <!-- include: 02_exercise_1_answer.scene -->
 ```scene
-language 1
 scene "Exercise 1: dropped from 20 m known to 2 cm"
 
 tier 0
@@ -639,7 +621,6 @@ A radius of 2 cm gives a window of 2.017 s to 2.021 s, close to the exact one.
 
 <!-- include: 02_exercise_2_answer.scene -->
 ```scene
-language 1
 scene "Exercise 2: a ball rolled off a 20 m cliff at 36 km/h"
 
 tier 0
@@ -673,7 +654,6 @@ cliff's foot.
 
 <!-- include: 02_exercise_3_answer.scene -->
 ```scene
-language 1
 scene "Exercise 3: the drop from a height written in kilometres and centimetres"
 
 tier 0

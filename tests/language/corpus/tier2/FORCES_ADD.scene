@@ -1,4 +1,3 @@
-language 1
 scene "Forces add as vectors"
   description "3 N east and 4 N north give 1 kg 5 m/s^2 toward (3, 4); add 5 N back along that line and the ring stays where it is."
   follow Box

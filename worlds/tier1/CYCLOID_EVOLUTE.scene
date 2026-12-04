@@ -1,4 +1,3 @@
-language 1
 scene "The cycloid's radius of curvature"
   description "The arch of a cycloid of radius 1 m: its radius of curvature is 4 sin(θ/2) m, zero at the cusp, 2.828 m at θ = π/2, and 4 m at the top, where the centre of curvature is 2 m below the arch."
   follow Rim

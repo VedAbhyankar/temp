@@ -1,4 +1,3 @@
-language 1
 scene "A Kepler orbit about the Earth"
   description "A 1000 kg satellite 7000 km from the Earth's centre at 8 km/s: the pull -G M m / r keeps the angular momentum, and Bertrand's theorem closes the orbit."
   no_evidence "an idealized orbit with the scenario's own numbers: the Earth a point held still, no drag, no oblateness"

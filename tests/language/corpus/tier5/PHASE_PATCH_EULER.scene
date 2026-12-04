@@ -1,4 +1,3 @@
-language 1
 scene "Forward Euler swells phase space"
   description "A square of a glider's starting states carried by forward Euler at h w = 0.25: each step multiplies its area by 1 + h^2 w^2 = 1.0625, 4.552 times after 25 steps."
   follow Glider

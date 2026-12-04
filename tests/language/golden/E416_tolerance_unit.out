@@ -1,2 +1,2 @@
-E416_tolerance_unit.scene:5:42-44: error E416: the tolerance 1 s is a time, and the goal range = 35 m is a length.
+E416_tolerance_unit.scene:4:42-44: error E416: the tolerance 1 s is a time, and the goal range = 35 m is a length.
   help: give the tolerance in the goal's dimension: within 1 cm.

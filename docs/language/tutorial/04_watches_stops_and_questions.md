@@ -12,7 +12,6 @@ lies in (chapter 1), and its label names that moment elsewhere in the program.
 
 <!-- include: 04_top_of_a_throw.scene -->
 ```scene
-language 1
 scene "The top of a throw, three ways"
 
 tier 0
@@ -67,7 +66,6 @@ A watch may ask for the extreme of a reading itself: `watch peak: Ball.x max` fi
 
 <!-- include: 04_watch_extreme.scene -->
 ```scene
-language 1
 scene "A watch on the top of a throw"
 
 tier 0
@@ -107,7 +105,6 @@ their places. A police car at rest accelerates at 3 m/s² after a speeder that m
 
 <!-- include: 04_chase.scene -->
 ```scene
-language 1
 scene "A police car and a speeder"
 
 tier 0
@@ -155,7 +152,6 @@ A scene that only needs the state at a time stops there.
 
 <!-- include: 04_stop_at_a_time.scene -->
 ```scene
-language 1
 scene "Thrown up, and stopped at 2 s"
 
 tier 0
@@ -192,7 +188,6 @@ is the list of the velocities at each firing, and `five[1].time` is the moment o
 
 <!-- include: 04_crossing_twice.scene -->
 ```scene
-language 1
 scene "A ball passes 5 m going up and coming down"
 
 tier 0
@@ -258,7 +253,6 @@ run below, which stops at -1.5 s, reads the ball's height at -1.5 s.
 
 <!-- include: 04_backward_moment.scene -->
 ```scene
-language 1
 scene "A moment of a backward run"
 
 tier 0
@@ -297,7 +291,6 @@ range, and prints the components as a vector. The program below asks the velocit
 
 <!-- include: 04_vector_reading.scene -->
 ```scene
-language 1
 scene "A vector read at the landing"
 
 tier 1
@@ -332,7 +325,6 @@ this question lies past the stop.
 
 <!-- include: 04_error_past_the_stop.scene -->
 ```scene
-language 1
 scene "A question past the stop"
 
 tier 0
@@ -356,7 +348,7 @@ ask late = Ball.x at 9 s
 $ python tools/world.py run tests/language/tutorial/04_error_past_the_stop.scene
 04_error_past_the_stop.scene: run to stop when landing.
   landing fires at 2.021 s (2.0199999999999992 to 2.0220000000000006), proven.
-  tests/language/tutorial/04_error_past_the_stop.scene:17:12-24: error E802: the run cannot answer this question: the moment 9 s is past the stop at 2.021 s (stop when landing)
+  tests/language/tutorial/04_error_past_the_stop.scene:16:12-24: error E802: the run cannot answer this question: the moment 9 s is past the stop at 2.021 s (stop when landing)
     help: the stop, the event or the index to change
 ```
 
@@ -366,7 +358,6 @@ A watch that never fires gives E802 for each question about its moment.
 
 <!-- include: 04_error_never_fires.scene -->
 ```scene
-language 1
 scene "A watch that never fires"
 
 tier 0
@@ -390,7 +381,7 @@ ask arrival = ceiling.time
 $ python tools/world.py run tests/language/tutorial/04_error_never_fires.scene
 04_error_never_fires.scene: run to stop at 1 s.
   ceiling never fires in this run.
-  tests/language/tutorial/04_error_never_fires.scene:17:15-26: error E802: the run cannot answer this question: the event ceiling never occurs in the run
+  tests/language/tutorial/04_error_never_fires.scene:16:15-26: error E802: the run cannot answer this question: the event ceiling never occurs in the run
     help: the stop, the event or the index to change
 ```
 
@@ -398,7 +389,6 @@ A label is followed by a colon.
 
 <!-- include: 04_error_label_colon.scene -->
 ```scene
-language 1
 scene "A watch with no colon"
 axes 1
 tier 0
@@ -415,7 +405,7 @@ stop when landing
 <!-- run: check 04_error_label_colon.scene -->
 ```console
 $ python tools/world.py check tests/language/tutorial/04_error_label_colon.scene
-tests/language/tutorial/04_error_label_colon.scene:11:15-18: error E203: in a watch, a label is followed by a colon; found Ball after the label landing.
+tests/language/tutorial/04_error_label_colon.scene:10:15-18: error E203: in a watch, a label is followed by a colon; found Ball after the label landing.
   help: watch LABEL: READING ...
 tests/language/tutorial/04_error_label_colon.scene: 1 errors.
 ```
@@ -424,7 +414,6 @@ A target has its reading's unit.
 
 <!-- include: 04_error_target_time.scene -->
 ```scene
-language 1
 scene "A place watched against a time"
 
 tier 0
@@ -444,7 +433,7 @@ stop when landing
 <!-- run: check 04_error_target_time.scene -->
 ```console
 $ python tools/world.py check tests/language/tutorial/04_error_target_time.scene
-tests/language/tutorial/04_error_target_time.scene:13:31-35: error E401: Ball.x is a length, and the target 1.0 s is a time.
+tests/language/tutorial/04_error_target_time.scene:12:31-35: error E401: Ball.x is a length, and the target 1.0 s is a time.
   help: watch for a place: Ball.x reaches 0 m.
 tests/language/tutorial/04_error_target_time.scene: 1 errors.
 ```
@@ -453,7 +442,6 @@ A program has one stop.
 
 <!-- include: 04_error_two_stops.scene -->
 ```scene
-language 1
 scene "Two stops"
 
 tier 0
@@ -474,7 +462,7 @@ stop at 5 s
 <!-- run: check 04_error_two_stops.scene -->
 ```console
 $ python tools/world.py check tests/language/tutorial/04_error_two_stops.scene
-tests/language/tutorial/04_error_two_stops.scene:16:1-11: error E603: the program has a second stop
+tests/language/tutorial/04_error_two_stops.scene:15:1-11: error E603: the program has a second stop
   help: keep one
 tests/language/tutorial/04_error_two_stops.scene: 1 errors.
 ```
@@ -484,7 +472,6 @@ named like a keyword is refused at the keyword (E302), and the rest of the progr
 
 <!-- include: 04_error_keyword_name.scene -->
 ```scene
-language 1
 scene "A name that is a keyword"
 axes 1
 tier 0
@@ -502,7 +489,7 @@ stop when landing
 <!-- run: check 04_error_keyword_name.scene -->
 ```console
 $ python tools/world.py check tests/language/tutorial/04_error_keyword_name.scene
-tests/language/tutorial/04_error_keyword_name.scene:12:5-8: error E302: when is a keyword and cannot name an ask.
+tests/language/tutorial/04_error_keyword_name.scene:11:5-8: error E302: when is a keyword and cannot name an ask.
   help: another name, or quote it
 tests/language/tutorial/04_error_keyword_name.scene: 1 errors.
 ```
@@ -516,7 +503,6 @@ The error points at the keyword. A different label, such as `arrival`, removes i
 
 <!-- include: 04_exercise_1_answer.scene -->
 ```scene
-language 1
 scene "Exercise 1: the top and the landing of a 45 degree launch"
 
 tier 1
@@ -554,7 +540,6 @@ The top's height is v_y²/2g = (14.142)² / (2 × 9.82022) = 10.18 m, and the di
 
 <!-- include: 04_exercise_2_answer.scene -->
 ```scene
-language 1
 scene "Exercise 2: the ball at 10 m, up and down"
 
 tier 0

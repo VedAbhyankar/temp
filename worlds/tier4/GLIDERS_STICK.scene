@@ -1,4 +1,3 @@
-language 1
 scene "Gliders that stick"
   description "The spec's scenario: 2 kg at 3 m/s sticks to 1 kg at rest, and the pair moves on at 2 m/s; momentum is kept, and kinetic energy falls from 9 J to 6 J."
   follow "Light glider"

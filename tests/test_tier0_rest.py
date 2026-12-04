@@ -61,8 +61,7 @@ def test_a_line_rests_at_its_event_and_a_reset_sets_it_flying_again():
 
 
 def test_the_program_says_it_as_rest_from_a_watch():
-    text = """language 1
-scene "Two flights"
+    text = """scene "Two flights"
 axes 2
 tier 1
 step 0.001 s

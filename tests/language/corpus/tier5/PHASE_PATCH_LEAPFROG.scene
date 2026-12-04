@@ -1,4 +1,3 @@
-language 1
 scene "The leapfrog: half kick, drift, half kick"
   description "The same square carried by velocity Verlet as three shears, K(1/2) D(1) K(1/2): the area kept at every stage, and the energy held within 1.6% for good."
   follow Glider

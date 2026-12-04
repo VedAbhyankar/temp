@@ -1,4 +1,3 @@
-language 1
 scene "Cruising on a lattice"
   description "On a lattice of 1 mm cells with a tick of 1 ms, a speed is a whole number of cells a tick: 10 m/s and 1 m/s exist, and 0.5 m/s, half a cell a tick, is refused. The fast body reaches 100 m in 10 s and rests there, the slow one in 100 s."
   follow Fast

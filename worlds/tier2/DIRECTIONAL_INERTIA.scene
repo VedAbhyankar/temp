@@ -1,4 +1,3 @@
-language 1
 scene "Inertia that depends on direction"
   description "In a universe whose inertia along y is 1.5 times that along x, three 1 kg bodies are pushed with 1 N: along x at 1 m/s², along y at 0.667 m/s², and the one pushed at 45 degrees accelerates at 33.7 degrees. Drever's nuclear precession bounds the anisotropy below 5e-23."
   follow "At 45 degrees"

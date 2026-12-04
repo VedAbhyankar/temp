@@ -1,4 +1,3 @@
-language 1
 scene "A bowling ball and a pin"
   description "A 6 kg ball at 5 m/s strikes a 1.5 kg pin at rest: the ball goes on at 3 m/s and the pin flies off at 8 m/s, faster than the ball ever went."
   follow Pin

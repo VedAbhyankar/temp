@@ -1,4 +1,3 @@
-language 1
 scene "Foucault's pendulum on a turntable, in three axes"
   description "A 2.4 m pendulum over a turntable spinning at 0.3 rad/s: its plane stays fixed on the ground and turns at -0.3 rad/s on the turntable, a straight swing there and a twisting plane here, drawn with time up so the twist can be turned in the hand."
   follow Bob

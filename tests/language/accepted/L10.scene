@@ -1,3 +1,2 @@
-language 1
 scene "Example"
 param tilt = 1 deg in [0 deg, 5 deg] as "the plank's \"lift\""

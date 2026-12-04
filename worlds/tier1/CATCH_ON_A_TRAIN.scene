@@ -1,4 +1,3 @@
-language 1
 scene "Catch on a train and on the platform"
   description "The same lob, 4 m forward and 4.91 m/s up, thrown on a train at 30 m/s and on the platform: both balls reach their catchers at 1 s, the train's 34 m along the track."
   follow "Ball on the train"

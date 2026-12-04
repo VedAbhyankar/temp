@@ -1,4 +1,3 @@
-language 1
 scene "A cut shot"
   description "The spec's scenario in a plane: a cue ball strikes an identical ball off centre, and the two leave at right angles, the object ball along the line of centres."
   follow "Object ball"

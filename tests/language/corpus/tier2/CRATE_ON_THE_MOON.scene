@@ -1,4 +1,3 @@
-language 1
 scene "A crate on the Moon"
   description "10 kg weighs 16.24 N on the Moon, yet 50 N still gives it 5 m/s^2, as on the Earth; from 5 m it lands at 2.4813 s."
   follow "Pushed crate"

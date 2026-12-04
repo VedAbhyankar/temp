@@ -138,7 +138,7 @@ class _Stance:
     def __init__(self, tree, file: str, lines: list, table):
         self.file, self.lines = file, lines
         self.table = table
-        self.functions = tables.load(1).functions
+        self.functions = tables.load().functions
         self.found: list = []
         self.needs: list = []
         self.statements = [statement.alternative for statement in tree.body.statements]

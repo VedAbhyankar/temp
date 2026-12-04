@@ -1,4 +1,3 @@
-language 1
 scene "The speed-dependent e beside e = 0.4"
   description "Two ice spheres dropped from one height: the law's e falls as each impact is faster, and the constant 0.4 keeps every bounce at the same fraction, so the heights differ."
   follow "Speed-dependent e"

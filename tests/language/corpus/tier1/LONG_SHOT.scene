@@ -1,4 +1,3 @@
-language 1
 scene "A long shot: the field's turning"
   description "Level shots at 45 degrees to 1, 10 and 100 km in the uniform field: the field's turning over the ground carries an error that grows with the range."
   follow "Shot to 100 km"

@@ -1,4 +1,3 @@
-language 1
 scene "Newton's polygon: kicks at equal intervals"
   description "Four kicks toward the Earth per turn, 6, 12, 24 and 48, on the Moon's circle: each polygon's gap from the circle lies within its model error R(ωΔt)²/8, and its triangles from the centre are equal."
   follow "6 kicks a turn"

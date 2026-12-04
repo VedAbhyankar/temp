@@ -17,8 +17,7 @@ reads [32.31, 36.20] m and holds both runs, the check below at the step of 0.001
 from simulation.language import answers, pipeline, search
 from simulation.language import run as runner
 
-PROGRAM = """language 1
-scene "Ball launched at an elevation, the range searched"
+PROGRAM = """scene "Ball launched at an elevation, the range searched"
 axes 2
 tier 1
 step 0.001 s

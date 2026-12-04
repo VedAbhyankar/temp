@@ -1,4 +1,3 @@
-language 1
 scene "Example"
 param gap = 5 in [0, 31]
 param rate = 5 in [0, 31]

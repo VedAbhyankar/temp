@@ -37,7 +37,7 @@ CALLS = {  # the Scene method each row's calls name, and the parameters it takes
     "section": ("add_section",),
 }
 SYSTEM_CONTEXT = "system Pendulum pendulum\n  start 0.5 rad\n  start_rate 0.0 rad/s\n  integrator rk4\n"
-HEADER = 'language 1\nscene "Tier 10 check"\naxes 1\ntier 10\nstep 0.01 s\n'
+HEADER = 'scene "Tier 10 check"\naxes 1\ntier 10\nstep 0.01 s\n'
 STOP = "stop at 1 s\n"  # every program states its stop (E604); the arrival's own program stops at its watch
 
 
@@ -47,14 +47,14 @@ def _stopped(text):
 
 @pytest.fixture(scope="module")
 def table():
-    return tables.load_constructs(10, CONSTRUCTS)
+    return tables.load_constructs(CONSTRUCTS)
 
 
 def _program(text):
     """The top-level constructs of an example, each with its property lines as its block."""
-    lines = _lines("language 1\n" + text + "\n")
+    lines = _lines(text + "\n")
     tops = []
-    for depth, tokens in lines[1:]:
+    for depth, tokens in lines:
         if depth == 0:
             tops.append([tokens, []])
         else:
@@ -70,7 +70,7 @@ def test_the_four_rows_are_in_the_tier10_file_with_their_tier_assumption_phase_a
     for word in TIER10_WORDS:
         row = table.top[word]
         assert "tier10.toml" in row.where, (word, row.where)
-        assert row.tier == "10" and row.since == 1, word
+        assert row.tier == "10", word
         assert row.assumption.startswith("A10."), (word, row.assumption)
         assert row.phase == PHASE, word
         assert row.once is False, word

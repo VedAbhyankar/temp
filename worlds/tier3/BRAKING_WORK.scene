@@ -1,4 +1,3 @@
-language 1
 scene "Braking: work taken away"
   description "5000 N of braking on a 1000 kg car doing 20 m/s: the brakes do -200 kJ of work over 40 m in 4 s, all its kinetic energy."
   follow Car

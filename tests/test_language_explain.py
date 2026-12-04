@@ -20,7 +20,7 @@ from simulation.language import tables  # noqa: E402
 
 CORPUS = ROOT / "tests" / "language" / "corpus"
 W4 = (
-    'language 1\nscene "Ball dropped from 20 m"\ntier 0\nstep 1 ms\nplanet earth\nbody Ball\n'
+    'scene "Ball dropped from 20 m"\ntier 0\nstep 1 ms\nplanet earth\nbody Ball\n'
     "  mass 0.5 kg\n  x 20 m\nwatch landing: Ball.x reaches 0 m\nstop when landing\nask landing.time\n"
 )
 
@@ -71,7 +71,7 @@ def test_corpus_programs_have_a_sentence_for_every_line(name):
 
 
 def test_a_program_with_an_error_is_not_explained():
-    explanation, checked = E.explain("language 1\nscene \"x\"\nmass 3 kg\n", file="bad.scene")
+    explanation, checked = E.explain("scene \"x\"\nmass 3 kg\n", file="bad.scene")
     assert explanation is None and checked.errors
 
 

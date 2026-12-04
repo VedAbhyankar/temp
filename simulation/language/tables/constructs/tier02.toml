@@ -32,7 +32,6 @@ phase = 4
 once = false
 tier = "2"
 assumption = "A2.12"
-since = 1
 # Its three templates (section 2.8): set_force from the start; from a start, schedule_force at the start, and at the end
 # schedule_force with none (the end of the span). The schedules are phase 5 of I3, the set call phase 4 (K4 ruling).
 calls = [
@@ -56,7 +55,6 @@ phase = 4
 once = false
 tier = "2"
 assumption = "A2.18"
-since = 1
 # set_force_pair sets the push on the first body and its reaction on the second (A2.18); with the third law off, the
 # first alone (A2.19). Its schedule is schedule_force_pair, phase 5, at the start and at the end (none, both ends).
 calls = [
@@ -75,7 +73,6 @@ phase = 1
 once = true
 tier = "2"
 assumption = "A2.18"
-since = 1
 # set_third_law is a bend of A2.19 (A0.43), phase 1 of I3; it is made for the stated switch (a required slot).
 calls = [
   { method = "set_third_law", args = { on = "switch" } },
@@ -92,7 +89,6 @@ phase = 4
 once = true
 tier = "2"
 assumption = "A2.20"
-since = 1
 # set_frame reads the rider body and its turning switch (A2.20, A6.13); it is set once in a program.
 calls = [
   { method = "set_frame", args = { rider_id = "body", turning = "turning" } },

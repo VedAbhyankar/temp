@@ -20,8 +20,7 @@ from simulation.language import film as film_module  # noqa: E402
 from simulation.language import form as F  # noqa: E402
 from simulation.language import pipeline  # noqa: E402
 
-BODY = """language 1
-scene "A launch, filmed"
+BODY = """scene "A launch, filmed"
 
 tier 1
 
@@ -83,7 +82,7 @@ def test_the_printer_writes_the_film_last_and_the_program_is_stable():
 
 
 def test_a_part_holds_no_film_statement():
-    part = 'language 1\npart "A part"\nfilm fps 30\n'
+    part = 'part "A part"\nfilm fps 30\n'
     found = pipeline.check(part, file="part.scene").errors
     assert [e.code for e in found] == ["E202"]
 

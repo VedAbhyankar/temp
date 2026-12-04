@@ -1,4 +1,3 @@
-language 1
 scene "Newton's third law switched off"
   description "Two pairs of pucks, 2 kg and 1 kg, pushed apart for 1 s by 6 N: the honest pair's momentum stays zero and its centre of mass stays put; the pair whose push acts on one puck alone gains 6 kg m/s and drives itself away at 2 m/s."
   follow "Light puck, one-sided pair"

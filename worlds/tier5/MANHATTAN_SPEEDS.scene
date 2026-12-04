@@ -1,4 +1,3 @@
-language 1
 scene "Speeds by the Manhattan norm"
   description "In a universe whose distances are Euclid's and whose vector lengths are Manhattan's, a 1 kg body on a circular orbit keeps its Euclidean speed of 0.817 m/s, yet its speed reads 0.817 m/s heading north and 1.155 m/s heading north-west, and its kinetic energy doubles from 0.334 J to 0.667 J with no work done."
   follow "Turning body"

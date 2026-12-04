@@ -16,8 +16,7 @@ from registry_checks import ROOT  # noqa: E402
 from simulation.language import run as R  # noqa: E402
 
 EXAMPLES = ROOT / "worlds" / "examples"
-BROKEN = """language 1
-scene "Broken"
+BROKEN = """scene "Broken"
 axes 2
 body Ball
   mass 1 kg
@@ -69,7 +68,7 @@ def test_a_refused_program_keeps_the_scene_and_names_the_error(window, tmp_path)
     broken.write_text(BROKEN, encoding="utf-8")
     assert not window.open_program(broken)
     assert window.scene is shown
-    assert window.last_error.startswith(f"{broken}:7:11-17: error E305: landing is no name this program declares.")
+    assert window.last_error.startswith(f"{broken}:6:11-17: error E305: landing is no name this program declares.")
     assert "help: declare a watch landing." in window.last_error
 
 
@@ -86,12 +85,6 @@ def test_the_record_reads_the_program_without_running_it():
     assert built.record.stop == "stop when landing"
     assert built.scene.time.value == 0  # made, not run
 
-
-def test_a_file_without_the_language_line_is_not_the_new_language():
-    from simulation.language.pipeline import is_language_1
-
-    assert is_language_1("language 1\nscene \"x\"\n")
-    assert not is_language_1("scene \"x\"\nlanguage 1\n")
 
 
 def test_a_presets_own_program_opens_with_its_explainer_and_the_program_below_it(window):

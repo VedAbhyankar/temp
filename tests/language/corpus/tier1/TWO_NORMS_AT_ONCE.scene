@@ -1,4 +1,3 @@
-language 1
 scene "Two norms at once"
   description "Two bodies 50 m apart closing at 10 m/s: the taxicab norm of their relative velocity reads 14 m/s, the Euclid distance falls at 10 m/s, and both are at (30, 0) m at 5 s."
   follow "A"

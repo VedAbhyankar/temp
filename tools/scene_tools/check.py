@@ -34,7 +34,7 @@ def run(argv) -> int:
             for line in errors.format_json(checked.errors):
                 print(line)
             _shown, rest = errors.select(checked.errors)
-            print(json.dumps({"file": name, "errors": len(checked.errors), "rest": rest, "language": 1},
+            print(json.dumps({"file": name, "errors": len(checked.errors), "rest": rest},
                              ensure_ascii=False))
             continue
         if checked.errors:

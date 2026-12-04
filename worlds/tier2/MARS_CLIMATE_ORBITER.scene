@@ -1,4 +1,3 @@
-language 1
 scene "Mars Climate Orbiter: pounds read as newtons"
   description "Thruster impulses written in lbf s and read as N s pass every dimension check, since both are impulses: the craft as navigated gains 1/4.448 of the velocity the craft as flown gains."
   follow "As flown: the file's figures in lbf s"

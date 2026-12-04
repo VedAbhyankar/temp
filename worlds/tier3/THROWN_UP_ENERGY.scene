@@ -1,4 +1,3 @@
-language 1
 scene "Energy of a ball thrown up"
   description "1 kg thrown up at 14.7 m/s on the Earth: its 108.045 J is all potential at the top, 11.002 m up at 1.497 s, and all kinetic again when it is back at 2.994 s."
   follow Ball

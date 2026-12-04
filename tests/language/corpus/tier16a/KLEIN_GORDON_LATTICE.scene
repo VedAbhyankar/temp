@@ -1,4 +1,3 @@
-language 1
 scene "A Klein-Gordon field on a grid: the group velocity fails at k dx near 1"
 axes 1
 tier 16a

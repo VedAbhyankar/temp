@@ -1,4 +1,3 @@
-language 1
 scene "A glancing hit whose impulses are no pair"
   description "In a universe whose contact impulses are no pair, a cue ball at 2 m/s strikes an object ball half a ball off centre and takes back half the impulse it gives: the two balls part at 60 degrees, where every billiard table shows 90, and the pair gains 0.196 kg m/s and 0.227 J."
   follow "Object ball"

@@ -1,7 +1,7 @@
 # The construct rows of Tier 7 (sprint K9 of docs/project/plans/language_spec.md, sections 12.3 and 12.5; I6, D28): the
 # static body (A7.1), friction between two bodies (A8.3) and the solver (A7.5, A8.20). Each row: word; forms (section
 # 2.8's signatures with each hole named by its slot); slots, each with its type, required, and its default with the
-# default's assumption (S36); phase (I3); once (S53); tier and assumption; calls (W1 templates); since; say (T4);
+# default's assumption (S36); phase (I3); once (S53); tier and assumption; calls (W1 templates); say (T4);
 # example (T10); declares (the kind the row's name takes, where it is not the word).
 #
 # Open points, left as the brief and the specification give them (see the sprint's report):
@@ -41,7 +41,6 @@ phase = 3
 once = false
 tier = "7"
 assumption = "A7.1"
-since = 1
 declares = "body"
 block = ["shape"]
 # add_static_body(name, x, shape, orientation): the static body's shape is its property (owner static, below), built by
@@ -65,7 +64,6 @@ phase = 3
 once = true
 tier = "7"
 assumption = "A7.1"
-since = 1
 calls = []
 say = "its shape is the outline a contact meets (A7.1)"
 slot_say = { disc_radius = "a disc of radius {disc_radius}", box_width = "a box {box_width} wide", box_height = "{box_height} high" }
@@ -82,7 +80,6 @@ phase = 4
 once = false
 tier = "8"
 assumption = "A8.3"
-since = 1
 calls = [
   { method = "set_friction", args = { first = "first", second = "second", static = "static", kinetic = "kinetic" } },
 ]
@@ -98,7 +95,6 @@ phase = 2
 once = true
 tier = "7"
 assumption = "A7.5"
-since = 1
 calls = [
   { method = "set_solver", args = { kind = "solver" }, when = "solver" },
 ]

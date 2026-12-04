@@ -27,8 +27,7 @@ ROW_PHASE = {"force": 4, "pair": 4, "third_law": 1, "frame": 4}
 SCHEDULE_PHASE = 5  # I3: schedule_force and schedule_force_pair stand in phase 5
 CORPUS_LINES = {"force": 37, "pair": 10, "third_law": 2, "frame": 1}  # the Tier 2 corpus, counted per word
 
-PROGRAM = """language 1
-scene "Pushed cart"
+PROGRAM = """scene "Pushed cart"
 axes 2
 tier 2
 step 0.001 s
@@ -54,14 +53,14 @@ stop at 3.0 s
 
 @pytest.fixture(scope="module")
 def table():
-    return tables.load_constructs(2, CONSTRUCTS)
+    return tables.load_constructs(CONSTRUCTS)
 
 
 def test_the_table_loads_with_the_four_tier2_rows(table):
     assert {word for word, row in table.top.items() if "tier02.toml" in row.where} == set(TIER2_WORDS)
     for word in TIER2_WORDS:
         row = table.top[word]
-        assert row.tier == "2" and row.since == 1, word
+        assert row.tier == "2", word
         assert row.built and row.say and row.example, word
         assert row.phase == ROW_PHASE[word], word
 

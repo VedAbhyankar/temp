@@ -1,4 +1,3 @@
-language 1
 scene "Collisions that break momentum"
   description "In a universe whose collisions are no pair, the cue ball takes back half the impulse it gives: the pair gains 0.227 kg m/s at each collision, and the energy it gains is 0.302 J seen from the table and -0.151 J seen riding with the cue ball."
   follow "Object ball, table"

@@ -1,4 +1,3 @@
-language 1
 scene "Galileo's inclined plane, the Third Day"
   description "Drake's plane of folio 107v (60 in 2100 punti) beside the Third Day's plank of 12 braccia lifted 1 and 2: the folio's eight distances under Chapter 2's models agree with constant acceleration (in tension at three readings under the least count alone) and disagree with a uniform speed."
   follow "Ball, plank lifted 1 cubit"

@@ -31,7 +31,6 @@ phase = 2
 once = true
 tier = "13b"
 assumption = "A13.19"
-since = 1
 # set_relativity(on) chooses Einstein's mechanics (True) or Newton's (False) before a run; the default off is no call.
 calls = [
   { method = "set_relativity", args = { on = "relativity" }, when = "relativity" },
@@ -48,7 +47,6 @@ phase = 2
 once = true
 tier = "13b"
 assumption = "A13.30"
-since = 1
 # set_gravity_at_light_speed(on) makes each body's pull travel at c (A13.30); the default off is no call.
 calls = [
   { method = "set_gravity_at_light_speed", args = { on = "gravity_at_light_speed" }, when = "gravity_at_light_speed" },
@@ -67,7 +65,6 @@ phase = 3
 once = false
 tier = "13b"
 assumption = "A13.21"
-since = 1
 calls = [
   { method = "add_event", args = { name = "name", t = "time", place = "place" } },
 ]
@@ -90,7 +87,6 @@ phase = 3
 once = false
 tier = "13b"
 assumption = "A13.28"
-since = 1
 calls = [
   { method = "add_light_clock", args = { name = "name", at = "place", across = "across", velocity = "velocity" } },
 ]
@@ -114,7 +110,6 @@ phase = 4
 once = true
 tier = "13b"
 assumption = "A13.20"
-since = 1
 calls = [
   { method = "set_lifetime", args = { object_id = "owner", tau = "lifetime" } },
 ]

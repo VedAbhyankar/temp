@@ -1,4 +1,3 @@
-language 1
 scene "Balls that pass through"
   description "The stop shot with collisions off: the cue ball passes through the object ball at 0.25 s and runs on at 2 m/s, as every body did before Tier 4."
   follow "Cue ball"

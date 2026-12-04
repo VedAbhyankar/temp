@@ -21,8 +21,7 @@ from mathematics.vector import Vector
 from simulation.language import errors, evaluate, expressions, lexer, syntax, tables, types
 
 FILE = "scene.scene"
-VERSION_LINE = "language 1\n"  # the expression of each test stands on line 2
-TABLE = tables.load(1).units
+TABLE = tables.load().units
 LENGTH = types.QuantityType(Dimension(length=1), 0)
 TIME = types.QuantityType(Dimension(time=1), 0)
 SPEED = types.QuantityType(Dimension(length=1, time=-1), 0)
@@ -32,9 +31,9 @@ ANGLE = types.QuantityType(Dimension(), 1)
 
 def expr_nodes(src: str) -> syntax.Expr:
     """The tree of the expression written as src: the lexer's tokens read by B10's parse_expression (section 2.5)."""
-    lexed = lexer.lex(VERSION_LINE + src, FILE)  # a program's first line states its version (E101)
+    lexed = lexer.lex(src, FILE)
     assert not lexed.errors, lexed.errors
-    start = next(i for i, token in enumerate(lexed.tokens) if token.span.start_line == 2)
+    start = next(i for i, token in enumerate(lexed.tokens) if token.span.start_line == 1)
     parsed = expressions.parse_expression(lexed.tokens, start, file=FILE, trivia=lexed.trivia)
     assert parsed.node is not None and not parsed.errors, parsed
     assert lexed.tokens[parsed.end].kind in (syntax.TokenKind.NEWLINE, syntax.TokenKind.EOF), src
@@ -43,7 +42,7 @@ def expr_nodes(src: str) -> syntax.Expr:
 
 def ev(src: str, env=None):
     """The Outcome of the expression written as src, in one walk."""
-    sources = {FILE: [VERSION_LINE.strip(), src]}
+    sources = {FILE: [src]}
     return evaluate.expression(expr_nodes(src), file=FILE, sources=sources, env=env)
 
 
@@ -339,7 +338,7 @@ def test_a_reading_is_undecided_because_it_needs_a_run():
     term = syntax.Term(first=unary, rest=(), comments=(), span=postfix.span)
     tree = syntax.Expr(first=term, rest=(), comments=(), span=postfix.span)
     with pytest.raises(types.Undecided):
-        evaluate.expression(tree, file=FILE, sources={FILE: ["language 1", "2 m"]})
+        evaluate.expression(tree, file=FILE, sources={FILE: ["2 m"]})
 
 
 def test_angle_is_the_engines_angle_between_two_vectors():
@@ -358,7 +357,7 @@ def test_the_exactly_form_is_read_as_a_value_with_no_width():
 
 @functools.lru_cache(maxsize=None)
 def _functions_table() -> dict:
-    return tables.load(1).functions
+    return tables.load().functions
 
 
 def test_every_row_of_the_function_table_has_a_rule_the_walk_can_give_a_type():

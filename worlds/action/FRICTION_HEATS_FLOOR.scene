@@ -1,4 +1,3 @@
-language 1
 scene "Friction heats the floor"
   description "A 0.5 kg block on a spring of 2 N/m slides at 2 m/s over an aluminium sheet with a friction coefficient of 0.3: the Rayleigh function mu m g |v| takes energy from the motion and puts it into the sheet, whose temperature rises by dU/C; the energy balance closes in the run."
   no_evidence "an idealized block with the scenario's own numbers: the sheet's support balances the planet's pull, Coulomb's law of friction with one coefficient (a fitted law), a sheet of 10 g at one temperature"

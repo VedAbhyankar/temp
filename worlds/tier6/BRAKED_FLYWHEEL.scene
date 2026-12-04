@@ -1,4 +1,3 @@
-language 1
 scene "A braked flywheel"
   description "A 20 kg flywheel of radius 0.3 m at 50 rad/s, braked by 9 N m, slows at 10 rad/s^2 and stops after 5 s; at 4.5 s it turns at 5 rad/s."
   follow Flywheel

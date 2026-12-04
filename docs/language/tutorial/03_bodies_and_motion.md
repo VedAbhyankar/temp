@@ -9,7 +9,6 @@ A scene of one axis has places and velocities that are single quantities. A ball
 
 <!-- include: 03_thrown_up.scene -->
 ```scene
-language 1
 scene "A ball thrown straight up"
 
 tier 0
@@ -59,7 +58,6 @@ mass moves by the `a` it is given. Two bodies of one scene show both.
 
 <!-- include: 03_two_ways_to_fall.scene -->
 ```scene
-language 1
 scene "Two ways to fall"
 
 tier 0
@@ -111,7 +109,6 @@ one scene and asks where each lands.
 
 <!-- include: 03_polar_and_components.scene -->
 ```scene
-language 1
 scene "One launch written two ways"
 
 tier 1
@@ -157,7 +154,6 @@ Readings take one component at a time. The next program reads a launch's velocit
 
 <!-- include: 03_vector_readings.scene -->
 ```scene
-language 1
 scene "A launch read in components"
 
 tier 1
@@ -198,7 +194,6 @@ times a number, `norm`, `dot` and `cross`. A product of two vectors has no singl
 
 <!-- include: 03_vector_lets.scene -->
 ```scene
-language 1
 scene "Vectors in lets: a throw from a moving cart"
 
 tier 1
@@ -243,7 +238,6 @@ refused at each vector.
 
 <!-- include: 03_error_axes.scene -->
 ```scene
-language 1
 scene "Axes that disagree with the vectors"
 
 tier 1
@@ -261,13 +255,13 @@ stop at 1 s
 <!-- run: check 03_error_axes.scene -->
 ```console
 $ python tools/world.py check tests/language/tutorial/03_error_axes.scene
-tests/language/tutorial/03_error_axes.scene:10:5-21: error E419: the program's vectors have different counts of components.
+tests/language/tutorial/03_error_axes.scene:9:5-21: error E419: the program's vectors have different counts of components.
   10 |   x (0.0, 0.0, 0.0) m
      |     ----------------- 3 components
   11 |   v polar(20 m/s, 45 deg)
      |     --------------------- 2 components
   help: write every vector with the scene's axes: (0, 0) m in a plane, or a vector of 3 for space.
-tests/language/tutorial/03_error_axes.scene:11:5-25: error E401: a v is a vector of 3 components in m/s, and polar(20 m/s, 45 deg) is a vector of 2 components in m/s.
+tests/language/tutorial/03_error_axes.scene:10:5-25: error E401: a v is a vector of 3 components in m/s, and polar(20 m/s, 45 deg) is a vector of 2 components in m/s.
   help: write the v as 3 components in metres per second, such as (0, 0, 0) m/s.
 tests/language/tutorial/03_error_axes.scene: 2 errors.
 ```
@@ -279,7 +273,6 @@ A name that a program never declared is E305.
 
 <!-- include: 03_error_unknown_name.scene -->
 ```scene
-language 1
 scene "A watch on a body that is not there"
 
 tier 0
@@ -299,7 +292,7 @@ stop when landing
 <!-- run: check 03_error_unknown_name.scene -->
 ```console
 $ python tools/world.py check tests/language/tutorial/03_error_unknown_name.scene
-tests/language/tutorial/03_error_unknown_name.scene:13:16-20: error E305: Stone is no name this program declares.
+tests/language/tutorial/03_error_unknown_name.scene:12:16-20: error E305: Stone is no name this program declares.
   help: declare a body Stone.
 tests/language/tutorial/03_error_unknown_name.scene: 1 errors.
 ```
@@ -308,7 +301,6 @@ An acceleration in a unit that is not an acceleration is E401.
 
 <!-- include: 03_error_wrong_unit_acceleration.scene -->
 ```scene
-language 1
 scene "An acceleration in the wrong unit"
 
 tier 0
@@ -327,7 +319,7 @@ stop at 1 s
 <!-- run: check 03_error_wrong_unit_acceleration.scene -->
 ```console
 $ python tools/world.py check tests/language/tutorial/03_error_wrong_unit_acceleration.scene
-tests/language/tutorial/03_error_wrong_unit_acceleration.scene:12:5-12: error E401: an a is in m/s^2, and -9.8 m/s is a quantity in m/s.
+tests/language/tutorial/03_error_wrong_unit_acceleration.scene:11:5-12: error E401: an a is in m/s^2, and -9.8 m/s is a quantity in m/s.
   help: write the a in metres per square second, such as 0.9 m/s^2.
 tests/language/tutorial/03_error_wrong_unit_acceleration.scene: 1 errors.
 ```
@@ -336,7 +328,6 @@ A product of two vectors is E404.
 
 <!-- include: 03_error_vector_product.scene -->
 ```scene
-language 1
 scene "A product of two vectors"
 
 tier 1
@@ -358,7 +349,7 @@ stop at 1 s
 <!-- run: check 03_error_vector_product.scene -->
 ```console
 $ python tools/world.py check tests/language/tutorial/03_error_vector_product.scene
-tests/language/tutorial/03_error_vector_product.scene:8:14-14: error E404: this product of vectors has no single meaning.
+tests/language/tutorial/03_error_vector_product.scene:7:14-14: error E404: this product of vectors has no single meaning.
   help: write the dot product, the cross product or the norm instead.
 tests/language/tutorial/03_error_vector_product.scene: 1 errors.
 ```
@@ -367,7 +358,6 @@ A name that is a unit's symbol cannot name a let. `m` is the metre.
 
 <!-- include: 03_error_unit_name.scene -->
 ```scene
-language 1
 scene "A let named like a unit"
 axes 1
 tier 0
@@ -384,7 +374,7 @@ stop at 1 s
 <!-- run: check 03_error_unit_name.scene -->
 ```console
 $ python tools/world.py check tests/language/tutorial/03_error_unit_name.scene
-tests/language/tutorial/03_error_unit_name.scene:6:5-5: error E303: m is the symbol of the metre, a unit, and cannot name a let.
+tests/language/tutorial/03_error_unit_name.scene:5:5-5: error E303: m is the symbol of the metre, a unit, and cannot name a let.
   help: choose another name, such as m0 or pull; a unit's symbol is reserved in the language.
 tests/language/tutorial/03_error_unit_name.scene: 1 errors.
 ```
@@ -396,7 +386,6 @@ checker refuses a body that has both at the second property, at the `a` (E423).
 
 <!-- include: 03_error_mass_and_a.scene -->
 ```scene
-language 1
 scene "A body with a mass and an acceleration of its own"
 
 tier 2
@@ -415,7 +404,7 @@ stop at 1 s
 <!-- run: check 03_error_mass_and_a.scene -->
 ```console
 $ python tools/world.py check tests/language/tutorial/03_error_mass_and_a.scene
-tests/language/tutorial/03_error_mass_and_a.scene:12:3-6: error E423: Ball has a mass, and a body with a mass is moved by its forces and fields.
+tests/language/tutorial/03_error_mass_and_a.scene:11:3-6: error E423: Ball has a mass, and a body with a mass is moved by its forces and fields.
   help: leave the acceleration out and write a force, or leave the mass out; a body without a mass takes an a.
 tests/language/tutorial/03_error_mass_and_a.scene: 1 errors.
 ```
@@ -429,7 +418,6 @@ tests/language/tutorial/03_error_mass_and_a.scene: 1 errors.
 
 <!-- include: 03_exercise_1_answer.scene -->
 ```scene
-language 1
 scene "Exercise 1: thrown up at 14.7 m/s on the Moon"
 
 tier 0
@@ -461,7 +449,6 @@ v₀²/2g_moon = (14.7)² / (2 × 1.62) is near 66.5 m, six times the Earth's to
 
 <!-- include: 03_exercise_2_answer.scene -->
 ```scene
-language 1
 scene "Exercise 2: a launch at 30 degrees written in components"
 
 tier 1
@@ -501,7 +488,6 @@ The two ranges are equal, 8.816 m, and the formula v² sin 2θ / g = 100 × 0.86
 
 <!-- include: 03_exercise_3_answer.scene -->
 ```scene
-language 1
 scene "Exercise 3: the same throw from a cart moving the other way"
 
 tier 1

@@ -11,7 +11,6 @@ program uses, and the range is what a sweep or a search may vary.
 
 <!-- include: 05_param_launch.scene -->
 ```scene
-language 1
 scene "A launch whose angle is a param"
 
 tier 1
@@ -51,7 +50,6 @@ A value outside its range is refused at the value.
 
 <!-- include: 05_error_outside_range.scene -->
 ```scene
-language 1
 scene "A param outside its range"
 
 tier 1
@@ -71,7 +69,7 @@ stop at 1 s
 <!-- run: check 05_error_outside_range.scene -->
 ```console
 $ python tools/world.py check tests/language/tutorial/05_error_outside_range.scene
-tests/language/tutorial/05_error_outside_range.scene:6:19-24: error E731: elevation's value, 85 deg, lies outside its range, 10 deg to 80 deg.
+tests/language/tutorial/05_error_outside_range.scene:5:19-24: error E731: elevation's value, 85 deg, lies outside its range, 10 deg to 80 deg.
   help: give a value within the range, or widen the range.
 tests/language/tutorial/05_error_outside_range.scene: 1 errors.
 ```
@@ -83,7 +81,6 @@ stands for a family of worlds, one a member, and the answer is one run each.
 
 <!-- include: 05_sweep_launch.scene -->
 ```scene
-language 1
 scene "The range at three angles"
 
 tier 1
@@ -132,7 +129,6 @@ A step that does not divide the span is refused, with the member it fails on.
 
 <!-- include: 05_error_sweep_step.scene -->
 ```scene
-language 1
 scene "A sweep step that does not divide"
 
 tier 1
@@ -153,7 +149,7 @@ stop at 1 s
 <!-- run: check 05_error_sweep_step.scene -->
 ```console
 $ python tools/world.py check tests/language/tutorial/05_error_sweep_step.scene
-tests/language/tutorial/05_error_sweep_step.scene:7:22-47: error E734: 10 deg to 80 deg by 15 deg does not end on 80 deg: (80 - 10) / 15 is 4.666...
+tests/language/tutorial/05_error_sweep_step.scene:6:22-47: error E734: 10 deg to 80 deg by 15 deg does not end on 80 deg: (80 - 10) / 15 is 4.666...
   help: choose a step that divides the span, such as 10 deg or 14 deg, or write the members as a list.
 tests/language/tutorial/05_error_sweep_step.scene: 1 errors.
 ```
@@ -184,7 +180,6 @@ tolerance. The tolerance has the unit of the target.
 
 <!-- include: 05_find_range.scene -->
 ```scene
-language 1
 scene "The angle for a range of 35 m"
 
 tier 1
@@ -232,7 +227,6 @@ A target the throw cannot reach gives no cell that meets.
 
 <!-- include: 05_find_out_of_reach.scene -->
 ```scene
-language 1
 scene "A range the throw cannot reach"
 
 tier 1
@@ -275,7 +269,6 @@ of the search.
 
 <!-- include: 05_exercise_1_answer.scene -->
 ```scene
-language 1
 scene "Exercise 1: the range at three launch speeds"
 
 tier 1
@@ -318,7 +311,6 @@ speed.
 
 <!-- include: 05_exercise_2_answer.scene -->
 ```scene
-language 1
 scene "Exercise 2: the angle for a range of 30 m"
 
 tier 1

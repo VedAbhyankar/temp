@@ -1,4 +1,3 @@
-language 1
 scene "Spring and neap tides"
   description "The Sun, the Earth and the Moon over a synodic month: Newton's equilibrium range is 0.78 m at new and full Moon and 0.29 m at the quarters; beside the equilibrium range at each gauge's latitude, Honolulu reads 0.84 of it, Midway 0.63 and the Bay of Fundy's mouth 20.8 times."
   follow Earth

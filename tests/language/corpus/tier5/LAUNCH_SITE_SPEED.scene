@@ -1,4 +1,3 @@
-language 1
 scene "The pad's eastward speed"
   description "Pad 39A at 28.447 degrees, 6 373.27 km from the Earth's centre, carried east by the Earth's turning at Omega r cos(latitude) = 408.63 m/s, against the record's 408.65 m/s at liftoff; in the Earth's frame the pad is at rest."
   follow "Pad 39A"

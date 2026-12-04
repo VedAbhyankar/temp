@@ -1,4 +1,3 @@
-language 1
 scene "The right-hand rule on a wheel"
   description "A valve on a 0.5 m wheel turning at 2 rad/s counterclockwise seen from +z: its r × v is 0.5 m²/s along the axle, and ω = r × v / r² is 2 rad/s along +z."
   follow Valve

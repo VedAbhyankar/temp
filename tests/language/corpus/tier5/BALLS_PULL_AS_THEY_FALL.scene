@@ -1,4 +1,3 @@
-language 1
 scene "Two balls pull as they fall"
   description "Two 1 t balls 1 m apart fall 20 m on the Earth: their pull on each other moves each a seventh of a micrometre toward the other, and the Earth's pull, leaning toward its centre, eleven times as far."
   follow "Right ball"
