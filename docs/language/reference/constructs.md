@@ -19,6 +19,7 @@ Each example is checked as a whole program: the header `language 1` and `scene "
 - [`rest`](#rest)
 - [`metric`](#metric)
 - [`path`](#path)
+- [`curve`](#curve)
 - [`force`](#force)
 - [`pair`](#pair)
 - [`third_law`](#third_law)
@@ -817,6 +818,170 @@ Words, each with the tier that needs it:
 The explainer says: "the path is a {kind}, read at the scene's clock".
 
 The example of `path` above sets this property.
+
+
+## `curve`
+
+Syntax:
+
+```
+curve <name>
+```
+
+Phase 3, any number of times. The row needs tier 1, and the assumption A1.20 introduces it (version 1).
+
+Slots:
+
+| Slot | Applies to | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|---|
+| name | all | text | none | yes | none | none | A1.20 | 1 |
+| centre | circle, polygon | vector m | L | yes | none | none | A1.20 | 1 |
+| radius | circle, cycloid, helix, polygon | quantity m | L | yes | none | none | A1.20 | 1 |
+| phase | circle, polygon | quantity angle | angle | no | zero | phase zero, the Scene's default (A1.9). | A1.9 | 1 |
+| rate | circle, cycloid, helix | quantity rad/s | T^-1 angle | yes | none | none | A1.20 | 1 |
+| rate_change | circle | quantity rad/s^2 | T^-2 angle | no | zero | rate_change zero, the Scene's default (A1.20). | A1.20 | 1 |
+| x | constant_acceleration | vector m | L | yes | none | none | A1.20 | 1 |
+| v | constant_acceleration | vector m/s | L T^-1 | yes | none | none | A1.20 | 1 |
+| a | constant_acceleration | vector m/s^2 | L T^-2 | yes | none | none | A1.20 | 1 |
+| start | cycloid, sine | vector m | L | yes | none | none | A1.20 | 1 |
+| speed | sine | quantity m/s | L T^-1 | yes | none | none | A1.20 | 1 |
+| amplitude | sine | quantity m | L | yes | none | none | A1.20 | 1 |
+| wavenumber | sine | quantity 1/m | L^-1 | yes | none | none | A1.20 | 1 |
+| climb | helix | quantity m/s | L T^-1 | yes | none | none | A1.20 | 1 |
+| kicks | polygon | count | dimensionless | yes | none | none | A1.20 | 1 |
+| period | polygon | quantity s | T | yes | none | none | A1.20 | 1 |
+| pole | circle, constant_acceleration, cycloid, sine, helix, polygon | vector m | L | no | origin | pole origin, the Scene's default (A1.25). | A1.25 | 1 |
+
+Scene calls:
+
+- `Scene.add_curve(name=name, pole=pole)`, its object built by `physics.kinematics.curvilinear.circle(centre=centre, radius=radius, phase=phase, rate=rate, rate_change=rate_change)`, made where kind is circle.
+- `Scene.add_curve(name=name, pole=pole)`, its object built by `physics.kinematics.curvilinear.constant_acceleration(x0=x, v0=v, a0=a)`, made where kind is constant_acceleration.
+- `Scene.add_curve(name=name, pole=pole)`, its object built by `physics.kinematics.curvilinear.cycloid(start=start, radius=radius, rate=rate)`, made where kind is cycloid.
+- `Scene.add_curve(name=name, pole=pole)`, its object built by `physics.kinematics.curvilinear.sine(start=start, speed_along=speed, amplitude=amplitude, wavenumber=wavenumber)`, made where kind is sine.
+- `Scene.add_curve(name=name, pole=pole)`, its object built by `physics.kinematics.helix.helix(radius=radius, rate=rate, climb=climb)`, made where kind is helix.
+- `Scene.add_curve(name=name, pole=pole)`, its object built by `physics.kinematics.polygon.polygon_path(centre=centre, radius=radius, period=period, n=kicks)`, made where kind is polygon.
+
+The explainer says: "the curve {name}, a still guide drawn in closed form, with no rider".
+
+Example, the construct's own example:
+
+```scene
+curve Stone
+  kind circle
+  centre (0.0, 0.0) m
+  radius 2.0 m
+  phase 0.0 rad
+  rate 3.0 rad/s
+
+curve Ball
+  kind constant_acceleration
+  x (0.0, 0.0) m
+  v (14.1, 14.1) m/s
+  a (0.0, -9.8) m/s^2
+
+curve Rim
+  kind cycloid
+  start (0.0, 1.0) m
+  radius 1.0 m
+  rate 2.0 rad/s
+
+curve "Road"
+  kind sine
+  start (0.0, 0.0) m
+  speed 2.0 m/s
+  amplitude 0.5 m
+  wavenumber 1.0 1/m
+
+curve "Right helix"
+  kind helix
+  radius 0.5 m
+  rate 2.0 rad/s
+  climb 0.6 m/s
+
+curve "Four kicks"
+  kind polygon
+  centre (0.0, 0.0) m
+  radius 10.0 m
+  period 8.0 s
+  kicks 4
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The curve Stone, a still guide drawn in closed form, with no rider.
+- The curve is a circle.
+- The centre is (0.0, 0.0) m.
+- The radius is 2.0 m.
+- The phase is 0.0 rad.
+- The rate is 3.0 rad/s.
+- The curve Ball, a still guide drawn in closed form, with no rider.
+- The curve is a constant_acceleration.
+- The start is at (0.0, 0.0) m.
+- The start velocity is (14.1, 14.1) m/s.
+- The acceleration is (0.0, -9.8) m/s^2.
+- The curve Rim, a still guide drawn in closed form, with no rider.
+- The curve is a cycloid.
+- The start is (0.0, 1.0) m.
+- The radius is 1.0 m.
+- The rate is 2.0 rad/s.
+- The curve Road, a still guide drawn in closed form, with no rider.
+- The curve is a sine.
+- The start is (0.0, 0.0) m.
+- The speed along is 2.0 m/s.
+- The amplitude is 0.5 m.
+- The wavenumber is 1.0 1/m.
+- The curve Right helix, a still guide drawn in closed form, with no rider.
+- The curve is a helix.
+- The radius is 0.5 m.
+- The rate is 2.0 rad/s.
+- The climb is 0.6 m/s.
+- The curve Four kicks, a still guide drawn in closed form, with no rider.
+- The curve is a polygon.
+- The centre is (0.0, 0.0) m.
+- The radius is 10.0 m.
+- The period is 8.0 s.
+- The number of kicks is 4.
+- The run stops at 1 s.
+
+
+## `curve kind`
+
+A property of `curve`, written in its block.
+
+Syntax:
+
+```
+kind circle
+kind constant_acceleration
+kind cycloid
+kind sine
+kind helix
+kind polygon
+```
+
+Phase 3, at most once. The row needs tier 1, and the assumption A1.20 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| kind | word: circle \| constant_acceleration \| cycloid \| sine \| helix \| polygon | none | yes | none | none | A1.20 | 1 |
+
+Words, each with the tier that needs it:
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| kind | circle | 1 | A1.20 |
+| kind | constant_acceleration | 1 | A1.20 |
+| kind | cycloid | 1 | A1.20 |
+| kind | sine | 1 | A1.20 |
+| kind | helix | 1 | A1.20 |
+| kind | polygon | 1 | A1.32 |
+
+The explainer says: "the curve is a {kind}".
+
+The example of `curve` above sets this property.
 
 
 ## `force`

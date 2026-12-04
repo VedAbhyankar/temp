@@ -49,11 +49,12 @@ from viz.body_drawing import chip
 from viz.formatting import body_label, figure_text, number, value_with_range
 from viz import watch_labels
 from viz.plane_axes import BOTTOM_BAND, PlaneAxes
-from viz.projection import PlaneProjection, fitted_plane, visible_runs
+from viz.projection import PAD, PlaneProjection, fitted_plane, visible_runs
 from viz.space_view import BODY, SpaceView, dynamics_line, values_of
 from viz.trail_cache import TrailCache
 
 MARGIN = 40  # pixels between the widget's edge and a fitted view's content
+GROUND_ROOM = 90  # pixels below the ground of a fitted view standing on it: its tag, names and the scale bar
 SOIL_DEPTH = 260  # pixels below the ground over which the soil's tint fades
 HATCH = (12.0, 6.0)  # pixels: the ground's hatch strokes, their spacing and their length
 STATIC_ALPHA = 90  # a static body's fill, its colour faded (Tier 7)
@@ -96,7 +97,16 @@ class PlaneView(PlaneAxes, SpaceView):
     def projection(self):
         """Where the view draws the scene now: fitted to it, or as zoomed and panned."""
         if self._view is None:
-            return fitted_plane(self.world_bounds(), self.width(), self.height(), MARGIN, self._y_stretch)
+            bounds = self.world_bounds()
+            fitted = fitted_plane(bounds, self.width(), self.height(), MARGIN, self._y_stretch)
+            (_, _), (low, high) = bounds
+            low += PAD * (high - low) / (1.0 + 2.0 * PAD)  # what the scene occupies, without the fit's padding
+            if self.has_ground and abs(low) <= 0.02 * (high - low) and self.AXES == 2:
+                # everything stands on the ground (y = 0): the ground sits GROUND_ROOM pixels above the bottom edge and the
+                # room that is left lies above the path, none of it below the ground
+                fitted = PlaneProjection(fitted.centre_x, low + (0.5 * self.height() - GROUND_ROOM) / (fitted.scale * self._y_stretch),
+                                         fitted.scale, self.width(), self.height(), self._y_stretch)  # fmt: skip
+            return fitted
         view = self._view
         return PlaneProjection(
             view.centre_x, view.centre_y, view.scale, self.width(), self.height(), self._y_stretch

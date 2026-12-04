@@ -79,7 +79,7 @@ AXES_MADE = ("frame", "axes")
 
 NONE = "none"  # the constant that lowers to Python's None (W2), as the word none in the form
 AXIS_INDEX = {"x": 0, "y": 1, "z": 2}  # the Scene's axis numbers (scene._watched_axis)
-MAKERS = ("add_body", "add_object", "add_rate_object", "add_rigid_body", "add_path", "add_static_body",  # names
+MAKERS = ("add_body", "add_object", "add_rate_object", "add_rigid_body", "add_path", "add_curve", "add_static_body",  # names
           "add_point_charge", "add_shell", "add_wire", "add_loop", "add_magnet", "add_monopole",  # K16's sources
           "add_uniform_electric_field", "add_uniform_magnetic_field",  # K15's uniform fields
           "add_ring", "add_bar_on_rails", "add_copper_tube", "carry_magnet",  # K17: induction's named things

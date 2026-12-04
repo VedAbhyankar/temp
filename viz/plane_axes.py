@@ -30,7 +30,10 @@ MINOR = 5  # minor ticks to a major one
 
 def si_prefix(step):
     """(factor, prefix) for a tick step: the largest SI prefix whose factor `step` reaches, so
-    the step is written as 1 to 999 of it. A step beyond the table's ends takes the end's."""
+    the step is written as 1 to 999 of it. A step beyond the table's ends takes the end's. A step
+    from 1 cm to 1 m stays in metres (0.5, 0.05: labels of 3 or 4 digits, not 500 mm and 50 mm)."""
+    if 1e-2 * (1.0 - 1e-9) <= step < 1.0 * (1.0 - 1e-9):
+        return 1.0, ""
     for factor, prefix in SI_PREFIXES:
         if step >= factor * (1.0 - 1e-9):
             return factor, prefix

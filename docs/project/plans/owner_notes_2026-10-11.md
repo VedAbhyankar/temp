@@ -867,3 +867,6 @@ Put by the coordinating session from `docs/notes/rigor/tier7_audit.md`, `tier8_a
      universe validated against physical principles, not against tiers and assumption ids. The owner finds the
      assumption registry's organisation confusing. The coordinator's proposal is in the conversation of the day and
      waits for the owner's word before it changes the roadmap.
+171. The owner, 2026-12-04: start the language of the action in parallel: a limited tier coverage, but a fully
+     functioning, fully transformed language on the new mechanism. The plan is docs/project/plans/action_language.md
+     (milestone A1: Tiers 0 and 1 through the action IR, a principles report, six showcase worlds).

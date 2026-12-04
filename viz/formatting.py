@@ -36,7 +36,19 @@ def _value_text(part, digits, ranges=True):
     if radius > abs(value):  # the range holds zero and outweighs the midpoint (owner note 42)
         bound = max(abs(value - radius), abs(value + radius))
         return f"|x| ≤ {number(rounded_up(bound), 2)}"
+    if not _reaches_last_figure(value, radius, digits):  # owner note 166: a range only where it changes a conclusion
+        return number(value, digits)
     return f"{number(value, digits)} ± {number(rounded_up(radius), 2)}"
+
+
+def _reaches_last_figure(value, radius, digits):
+    """Whether a range of `radius` reaches the last of the `digits` significant figures written for `value`
+    (half a unit of it or more); a smaller range is noise at that precision. The full range stays in the
+    tooltips and the readings."""
+    if value == 0.0:
+        return True  # the range is the only figure there is
+    last = 10.0 ** (math.floor(math.log10(abs(value))) - digits + 1)
+    return radius >= 0.5 * last
 
 
 def value_with_range(part, digits=6):
