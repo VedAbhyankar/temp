@@ -455,6 +455,22 @@ $ python tools/world.py lower tests/language/corpus/tier0/BALL_DROP.scene
           }
         }
       }
+    },
+    {
+      "method": "step_by_action",
+      "phase": 3,
+      "word": "body",
+      "span": "tests/language/corpus/tier0/BALL_DROP.scene:11:1-1",
+      "args": {
+        "object_id": {
+          "value": {
+            "reference": {
+              "kind": "body",
+              "name": "Ball"
+            }
+          }
+        }
+      }
     }
   ],
   "watches": [
@@ -830,7 +846,7 @@ A real invocation, with its output and exit status:
 ```text
 $ python tools/world.py run tests/language/corpus/tier0/BALL_DROP.scene
 BALL_DROP.scene: run to stop when w1.
-  w1 fires at 2.019 s (2.0179999999999994 to 2.0200000000000009), proven.
+  w1 fires at 2.0185 s (2.0179999999999994 to 2.0190000000000005), proven.
   evidence "Law of fall: height fallen as t^2 from rest": agrees, proven.
     prediction 2.0.
     record Riccioli 1651, the power of the time in h = c n^b: 1.992 +- 0.059 (one standard uncertainty).
@@ -866,6 +882,6 @@ A real invocation, with its output and exit status:
 
 ```text
 $ python tools/world.py ask tests/language/corpus/tier0/BALL_DROP.scene 'Ball.y at 1 s'
-  Ball.y at 1 s = 15.094827978889056 m (15.089917781596733 to 15.099738176181379), proven.
+  Ball.y at 1 s = 15.089917890487754 m (15.089917850209302 to 15.089917930766207), proven.
 [exit 0]
 ```

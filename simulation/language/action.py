@@ -235,6 +235,28 @@ def calls(world: ActionWorld) -> tuple:
     return tuple(out)
 
 
+def with_its_integrator(form: F.Form) -> F.Form:
+    """A form of the action's rows with its integrator default as the world steps it: the Scene's integrator steps
+    bodies, and the world is a system stepped by its own (A10.9: Stormer-Verlet for a separable H, the implicit
+    midpoint rule otherwise, RK4 for a Rayleigh function or an indefinite M)."""
+    call = next((c for c in form.calls if c.method == "add_action_system"), None)
+    if call is None:
+        return form
+    from simulation import lagrangian_systems
+    try:
+        system = action_world.build(call.args["system"].value.args["text"].text)
+    except ValueError:  # a world with no degree of freedom (a fragment) has nothing to step; the run says so
+        return form
+    method = getattr(system, "method", None) or lagrangian_systems.default_method(system)
+    why = {"stormer-verlet": "H = T(p) + U(q) with M constant", "implicit-midpoint": "M depends on q",
+           "rk4": "a Rayleigh force or a negative mass, which a variational step cannot take"}.get(method, "")
+    defaults = tuple(
+        replace(d, value=method, assumption="A10.9", sentence=f"integrator {method.replace('-', '_')}, the world's "
+                f"own: {why}") if d.slot == "integrator" else d
+        for d in form.defaults)
+    return replace(form, defaults=defaults)
+
+
 def through(form: F.Form):
     """(form, world): the form whose calls the action makes, and its world; (form, reason) where the IR does not hold
     the program yet, the form unchanged."""

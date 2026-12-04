@@ -140,6 +140,18 @@ Each choice the plan left open, taken by the lane with its reason; the owner may
 14. The principles report derives its assumptions from the world (particles and axes, fields, constraints moving or
     fixed, the integrator the run used, the non-variational parts); A0.3 is listed only for a world nothing outside
     drives, and an open system names what does work on it.
+15. A watch on an action world's particle (`Bob.x`, `Bob.v.x`) or a rod's angle (`Bob.theta`) makes the same call as
+    a body's, watch_position or watch_velocity, with an ActionPart for the body (simulation/action_watches.py). Its
+    event is found on the step's quintic of Hermite's form; its window is the cubic's distance from the quintic's root
+    plus Richardson's estimate of the integrator's error from the half-substep shadow, doubled, labelled an estimate
+    (A10.10, A10.14). Reason: the system steps in floats; on ROD_PENDULUM the undoubled estimate fell 5e-10 s short
+    of an RK4 reference of the world's own L.
+16. ROD_PENDULUM watches `Bob.v.x reaches 0 m/s`, not `Bob.x reaches -0.6 m`: at its turning point x touches -0.6 m
+    without crossing it, and the step's error decides whether the run reaches it at all (it does not, by 1e-7 m).
+    The velocity crosses zero there, cleanly. Its window, 1.0290883 to 1.0290899 s, holds both the half period of
+    its own L (the radial pull: 1.02908951 s) and of a uniform pull (1.0290897 s).
+17. `world.py check` on an action world names its own integrator in place of the Scene's default (A10.9); the
+    principles report lists constraints under their own heading: ideal, they are variational (d'Alembert).
 
 
 ## 6. Milestones A2 and A3 (owner, 2026-12-04: focus on the language and get it done)

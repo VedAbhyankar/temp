@@ -27,6 +27,7 @@ from dataclasses import dataclass, field
 
 from mathematics.vector import Vector
 from simulation import readings
+from simulation import action_watches
 from simulation.language import errors, form as F, pipeline
 from simulation.scene import Scene
 
@@ -85,6 +86,9 @@ def make_calls(form: F.Form, *, scene_factory=Scene) -> Made:
             failed = _failed(scene, names, returned, call, failure, passed, form)
             return Made(scene, names, tuple(returned), failed)
         returned.append(result)
+        if call.method == "add_action_system":  # A1: its particles are named as bodies, its coordinates by name
+            for part in action_watches.parts(result):
+                names[(part.kind, part.name)] = part
         if call.method == "add_lagrangian_system" and isinstance(call.args["name"].value, F.Text):
             # a system (Tier 10) is kept by its name in the Scene, which the twin, the cloud and the section take
             names[("system", call.args["name"].value.text)] = call.args["name"].value.text
@@ -235,8 +239,12 @@ def _failed(scene, names, returned, call, failure, passed, form, where=None) -> 
     else:
         span = _parse(where)
     ids = readings.assumptions_behind(failure)
+    message = str(failure) or repr(failure)
+    key = failure.args[0] if isinstance(failure, KeyError) and failure.args else None
+    if isinstance(key, tuple) and len(key) == 2 and all(isinstance(k, str) for k in key):  # a name the run lacks
+        message = f"the run holds no {key[0]} named {key[1]}, so this line cannot reach it."
     if ids:
-        error = errors.Error("E801", span, str(failure) or repr(failure), _help(ids))
+        error = errors.Error("E801", span, message, _help(ids))
     else:
         error = errors.Error("E901", span, f"the compiler failed on this line: {type(failure).__name__}: {failure}",
                              "report it; the program may be correct")
