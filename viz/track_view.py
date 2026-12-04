@@ -32,11 +32,11 @@ HINT = "Drag a body along the line to move it; right-click to add a body, or to 
 
 def _supported(part, digits):
     """The figures a reading's range supports: from its leading digit down to the leading digit of its radius (the
-    last figure a range of that radius can tell), never fewer than `digits`, at most 12."""
+    last figure a range of that radius can tell), never fewer than `digits`, at most 9: a label's figures, the Readings panel keeps the rest."""
     value, radius = abs(part["value"]), part.get("radius", 0.0)
     if value == 0.0 or radius <= 0.0:
         return digits
-    return max(digits, min(12, math.floor(math.log10(value)) - math.floor(math.log10(radius)) + 1))
+    return max(digits, min(9, math.floor(math.log10(value)) - math.floor(math.log10(radius)) + 1))
 
 
 def _shown(part, digits):

@@ -202,6 +202,8 @@ class PathOverlay:
                     painter.drawEllipse(point, 3.2, 3.2)
             painter.setBrush(Qt.BrushStyle.NoBrush)
         at = view._point(projection, values(row["r"]))
+        if row["v"] is not None and hasattr(view, "_reserve_velocity"):
+            view._reserve_velocity(projection, at, {"v": row["v"]})  # the place's tag keeps clear of the velocity arrow
         if getattr(view, "show_position", False) and count <= CROWD:  # r from the origin, as a body's is; a crowd
             # of riders (the sides of a square) keeps its names and leaves r to the bodies
             place = values(row["r"])

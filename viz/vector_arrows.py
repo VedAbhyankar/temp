@@ -206,6 +206,22 @@ class VectorArrows:
         )
         return offset
 
+    def _reserve_velocity(self, projection, point, body):
+        """The velocity arrow's place is kept clear of the labels drawn before it (a place's or a gap's tag),
+        which would lie under it: its shaft's box joins the places names avoid."""
+        if not self.show_velocity:
+            return
+        figure, size = body["v"], body["v"]["magnitude"]["value"]
+        if self.equal_arrows and not self.dragging():
+            per_unit = EQUAL / size if size > 0.0 and math.isfinite(size) else 0.0
+        else:
+            per_unit = self._arrow_scale(self._speed_reference)
+        if not per_unit:
+            return
+        dx, dy = projection.offset(*values_of(figure))
+        tip = QPointF(point.x() + dx * per_unit, point.y() + dy * per_unit)
+        self._names.append(QRectF(point, tip).normalized().adjusted(-5, -5, 5, 5))
+
     def _selected_name(self):
         body = self._selected_body()
         return None if body is None else body["name"]
@@ -430,6 +446,7 @@ class VectorArrows:
         forces, when shown and it has a mass, the net force beneath; its acceleration,
         dashed, when chosen; and its velocity over them all. The selected body carries
         its rings. Its place and displacement, when chosen, are drawn beneath them all."""
+        self._reserve_velocity(projection, point, body)
         self._draw_places(painter, projection, body)
         self._draw_relative(painter, projection, body)
         if self.show_forces:
