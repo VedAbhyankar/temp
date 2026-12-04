@@ -4,11 +4,31 @@ Zeno cuts Achilles's catch-up into endless stages, each a tenth of the one befor
 
 ### The calculator's answer
 
-Achilles at 10 m/s starts at 0 m; the tortoise at 1 m/s at 100 m. The stage gaps are 100, 10, 1, 0.1, 0.01 and 0.001 m; the next, 0.1 mm, is a tenth of a cell and has no place on the lattice. In cells, Achilles gains 9 cells a tick on a gap of 100 000: after 11 111 ticks the gap is 1 cell, and one tick later it is −8. They never share a cell, and the meeting falls in the tick from 11.111 s to 11.112 s, which holds 100/9 = 11.1111 s.
+Achilles at 10 m/s starts at $x = 0$; the tortoise at 1 m/s at 100 m. The stage gaps are 100, 10, 1, 0.1, 0.01 and 0.001 m; the next, 0.1 mm, is a tenth of a cell and has no place on the lattice. In cells, Achilles gains 9 cells a tick on a gap of 100 000:
+
+$$
+gap(n) = 100 000 − 9n cells
+gap(11 111) = 1 cell
+gap(11 112) = −8 cells
+$$
+
+They never share a cell, and the meeting falls in the tick from 11.111 s to 11.112 s, which holds $100/9 s = 11.1111 s$.
+
+::: figure plot
+xlabel: tick, n
+ylabel: gap, cells
+curve: gap(n) = 100 000 − 9n | 100000 - 9*x | 11108 | 11112.6 | 4 3
+point: the lattice's gaps | 11108 | 28
+point: the lattice's gaps | 11109 | 19
+point: the lattice's gaps | 11110 | 10
+point: the lattice's gaps | 11111 | 1
+point: the lattice's gaps | 11112 | -8
+caption: The gap in cells over the last ticks before the passing. On the lattice it exists only at whole ticks, the dots, and jumps from +1 to −8 cells; the dashed line of the continuum crosses zero between them, at $n = 11 111.1$.
+:::
 
 ### In the scene
 
-One axis, cell 1 mm, step 1 ms. Achilles at 0 m at 10 m/s, the Tortoise at 100 m at 1 m/s, and a meeting watch that stops the run.
+One axis, cell 1 mm, step 1 ms. Achilles at $x = 0$ at 10 m/s, the Tortoise at 100 m at 1 m/s, and a meeting watch that stops the run.
 
 ### Look
 
