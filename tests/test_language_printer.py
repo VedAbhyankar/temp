@@ -469,8 +469,6 @@ def test_samples_watches_and_asks_lay_out_as_their_grammar(table):
 def test_questions_print_with_their_labels_and_variants(table):
     compare = stmt(node(S.Compare, left=X(nm("Ball"), reading=(member("x"),)),
                         right=X(qty("3 m")), label=tok(TokenKind.STRING, '"check"')))
-    find = stmt(node(S.Find, name=tok(TokenKind.NAME, "launch"), quantity=X(nm("range")), target=X(qty("35 m")),
-                     tolerance=X(qty("1 cm"))))
     swing_difference = expr(
         term(U(nm("swing"), reading=(index("2"), member("time")))),
         "-",
@@ -481,10 +479,9 @@ def test_questions_print_with_their_labels_and_variants(table):
                                             expression=None, comments=()), label=None,
                            variant=node(S.Variant, switch=tok(TokenKind.NAME, "relativity"),
                                         state=tok(TokenKind.KEYWORD, "off"), comments=())))
-    tree = program([compare, find, ask_period])
+    tree = program([compare, ask_period])
     assert write(tree, table).splitlines()[2:] == [
         'compare Ball.x with 3 m as "check"',
-        "find launch where range = 35 m within 1 cm",
         "ask period = 2 * (swing[2].time - swing[1].time) with relativity off",
     ]
 

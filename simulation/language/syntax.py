@@ -115,11 +115,11 @@ class Header:
 
 @dataclass(frozen=True)
 class Statement:
-    """statement = tier | let | param | sweep | include | bend | model_error | laws | watch | stop | ask | evidence |
-    compare | find | film | shot | caption | still | construct ;"""
+    """statement = tier | let | param | include | bend | model_error | laws | watch | stop | ask | evidence |
+    compare | film | shot | caption | still | construct ;"""
 
     alternative: Union[
-        Tier, Let, Param, Sweep, Include, Bend, ModelError, Laws, Watch, Stop, Ask, Evidence, Compare, Find,
+        Tier, Let, Param, Include, Bend, ModelError, Laws, Watch, Stop, Ask, Evidence, Compare,
         Film, Shot, Caption, Still, Construct
     ]
     comments: tuple[str, ...]
@@ -154,21 +154,6 @@ class Param:
     low: Expr
     high: Expr
     label: Optional[Token]
-    comments: tuple[str, ...]
-    span: Span = field(compare=False)
-
-
-@dataclass(frozen=True)
-class Sweep:
-    """sweep = "sweep" NAME "over" expr ( { "," expr } | "to" expr "by" expr ) NEWLINE ;
-
-    The list form keeps its first value in `first` and the rest in `rest`; the range form keeps `end` and `step`."""
-
-    name: Token
-    first: Expr
-    rest: tuple[Expr, ...]
-    end: Optional[Expr]
-    step: Optional[Expr]
     comments: tuple[str, ...]
     span: Span = field(compare=False)
 
@@ -394,18 +379,6 @@ class Compare:
     left: Expr
     right: Expr
     label: Optional[Token]
-    comments: tuple[str, ...]
-    span: Span = field(compare=False)
-
-
-@dataclass(frozen=True)
-class Find:
-    """find = "find" NAME "where" expr "=" expr "within" expr NEWLINE ;"""
-
-    name: Token
-    quantity: Expr
-    target: Expr
-    tolerance: Expr
     comments: tuple[str, ...]
     span: Span = field(compare=False)
 

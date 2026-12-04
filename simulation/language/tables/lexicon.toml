@@ -20,9 +20,6 @@ word = "let"
 word = "param"
 
 [[keyword]]
-word = "sweep"
-
-[[keyword]]
 word = "include"
 
 [[keyword]]
@@ -45,9 +42,6 @@ word = "evidence"
 
 [[keyword]]
 word = "compare"
-
-[[keyword]]
-word = "find"
 
 [[keyword]]
 word = "laws"
@@ -96,12 +90,6 @@ word = "in"
 
 [[keyword]]
 word = "over"
-
-[[keyword]]
-word = "where"
-
-[[keyword]]
-word = "within"
 
 [[keyword]]
 word = "reaches"

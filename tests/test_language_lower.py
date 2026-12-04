@@ -221,7 +221,7 @@ def test_the_corpus_of_tiers_0_and_1_lowers(path):
     assert F.form_from_json(F.form_to_json(form)) == form
 
 
-# ---- B23b: the tier letters, a bend's range, the includes and the sweeps (W1, W3) -----------------------------------
+# ---- B23b: the tier letters, a bend's range, the includes (W1, W3) -----------------------------------
 
 def test_a_tier_with_a_letter_lowers_to_its_label():
     form = lower.lower('scene "Example"\ntier 11a\nstop at 1 s\n', file=FILE)
@@ -265,27 +265,3 @@ def test_an_include_whose_hash_is_not_pinned_gives_E702_before_any_lowering():
     with pytest.raises(lower.LowerError) as raised:
         lower.lower(text, file=FILE, folder=FIXTURES / "E702" / "worlds", root=FIXTURES / "E702")
     assert [e.code for e in raised.value.errors] == ["E702"]
-
-
-def test_a_program_with_a_sweep_lowers_to_one_form_per_member():
-    text = ('scene "Example"\naxes 2\nparam elevation = 45 deg in [10 deg, 80 deg]\n'
-            'sweep elevation over 10 deg to 30 deg by 10 deg\nbody Ball\n  mass 1 kg\n  x (0 m, 0 m)\n'
-            '  v polar(20 m/s, elevation)\nstop at 1 s\n')
-    members = lower.lower_family(text, file="program.scene")
-    assert [key for key, _ in members] == [
-        "program[elevation=10 deg]", "program[elevation=20 deg]", "program[elevation=30 deg]"]
-    angles = [form.member["elevation"].value for _, form in members]
-    assert angles == pytest.approx([math.radians(d) for d in (10, 20, 30)], rel=1e-15)
-    speeds = [value([c for c in form.calls if c.method == "add_body"][0], "v").components[0].value
-              for _, form in members]
-    assert speeds == pytest.approx([20 * math.cos(math.radians(d)) for d in (10, 20, 30)])
-    assert all(c.args["v"].cause == "polar(20 m/s, elevation)" for _, form in members
-               for c in form.calls if c.method == "add_body")
-    assert all(F.form_from_json(F.form_to_json(form)) == form for _, form in members)
-
-
-def test_lower_names_lower_family_for_a_program_with_a_sweep():
-    text = ('scene "Example"\nparam gap = 1 m in [0 m, 2 m]\nsweep gap over 0 m to 2 m by 1 m\n'
-            'stop at 1 s\n')
-    with pytest.raises(ValueError, match="lower_family"):
-        lower.lower(text, file=FILE)

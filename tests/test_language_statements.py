@@ -158,26 +158,6 @@ def test_E409_when_the_two_sides_of_a_compare_differ_in_type():
     assert error.message == "the two sides differ in type: m/s and m"
 
 
-# ---- S27: find -----------------------------------------------------------------------------------------------------
-
-
-def test_E416_at_a_tolerance_of_another_dimension_names_the_goal():
-    text = (HEADER + "param elevation = 45 deg in [10 deg, 80 deg]\nbody Ball\n  x 0 m\n"
-            "watch landing: Ball.x reaches 0 m\nask range = Ball.x at landing\n"
-            "find elevation where range = 35 m within 1 s\n")
-    error = only(check(text), "E416")
-    assert (error.primary.line, error.primary.first, error.primary.last) == (7, 42, 44)
-    assert error.message == "the tolerance 1 s is a time, and the goal range = 35 m is a length."
-    assert error.help == "give the tolerance in the goal's dimension: within 1 cm."
-
-
-def test_a_tolerance_of_the_goals_dimension_is_accepted():
-    text = (HEADER + "param elevation = 45 deg in [10 deg, 80 deg]\nbody Ball\n  x 0 m\n"
-            "watch landing: Ball.x reaches 0 m\nask range = Ball.x at landing\n"
-            "find elevation where range = 35 m within 1 cm\n")
-    assert codes(check(text)) == []
-
-
 # ---- S28: model errors ---------------------------------------------------------------------------------------------
 
 

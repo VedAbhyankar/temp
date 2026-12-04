@@ -41,12 +41,7 @@ def run(argv) -> int:
         print("\n".join(show.error_lines(found, sources, args.file)))
         return 1 if found else 0
     if args.name == "lower":
-        form = pipeline.lower_stage(linked)
-        members = form if isinstance(form, tuple) else ((None, form),)
-        for key, member in members:
-            if key is not None:
-                print(f"member {key}")
-            print("\n".join(show.lower_lines(member, args.json)))
+        print("\n".join(show.lower_lines(pipeline.lower_stage(linked), args.json)))
         return 0
     return run_command.run([args.file])
 

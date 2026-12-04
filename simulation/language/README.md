@@ -54,6 +54,7 @@ constructs of each tier (`tables/constructs/`) and the error codes (`tables/code
 | `ask` command | `run` prints every answer. |
 | `bends` command | The assumptions registry (`physics/assumptions/`) lists each bend. |
 | `builders.py` | Merged into `engine_values.py` (one module of builders). |
+| `sweep` and `find` (statements; keywords `sweep`, `find`, `where`, `within`), `search.py`, `world.py find`, the family of forms (`lower_family`, the form's `member` key), E416, E732 to E736 | No preset used them. A series of runs is a series of programs. A param stays a named value with its range. `tools/sandbox_sweep.py` is a developer tool, not part of the language. |
 
 ## Decisions (item 94)
 

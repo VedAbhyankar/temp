@@ -1,2 +1,0 @@
-E733_product_bound.scene:5:7-10: error E733: the sweeps give 1024 members, above 1000.
-  help: give fewer members: a larger step, or fewer values.

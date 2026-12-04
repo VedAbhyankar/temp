@@ -1,6 +1,6 @@
 """Sprint B1 of docs/project/plans/language_spec.md (section 12.2): the tables read from their TOML files.
 
-The check: tables.load() gives the 44 keywords (L9), the token forms of L7 in L7's order, the 32 units of
+The check: tables.load() gives the 40 keywords (L9), the token forms of L7 in L7's order, the 32 units of
 L12 with their dimensions, angle exponents, kinds and scales as exact fractions where exact, and the 12 functions of
 S17; a row with a field missing is refused with its file and line.
 """
@@ -17,8 +17,8 @@ from simulation.language.tables import TableError
 TABLES = Path(tables.TABLES)
 
 KEYWORDS_L9 = frozenset("""
-scene part tier let param sweep include bend model watch stop ask evidence compare find laws film shot caption still
-on off from to at when with as by in over where within reaches meets max min each between and against
+scene part tier let param include bend model watch stop ask evidence compare laws film shot caption still
+on off from to at when with as by in over reaches meets max min each between and against
 dataset quoted exactly
 """.split())
 
@@ -103,7 +103,7 @@ def real():
 
 def test_the_44_keywords_of_L9(real):
     assert real.keywords == KEYWORDS_L9
-    assert len(real.keywords) == 44
+    assert len(real.keywords) == 40
 
 
 def test_the_token_classes_are_L7s_in_L7s_order(real):

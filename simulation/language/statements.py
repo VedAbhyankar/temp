@@ -297,8 +297,6 @@ class _Checker:
             self.compare(alt)
         elif isinstance(alt, S.Evidence):
             self.evidence(alt)
-        elif isinstance(alt, S.Find):
-            self.find(alt)
         elif isinstance(alt, S.ModelError):
             self.model_error(alt)
         elif isinstance(alt, S.Laws):
@@ -456,31 +454,6 @@ class _Checker:
                     f"the prediction is in {types._written(prediction.type)}, and the record in "
                     f"{types._written(wanted)}.",
                     "a prediction of the record's dimension")
-
-    def find(self, alt):
-        goal, target = self.value(alt.quantity), self.value(alt.target)
-        tolerance = self.value(alt.tolerance)
-        if self.known(goal) and self.known(target) and not _same(goal.type, target.type):
-            self.found.append(types._e409(goal.type, target.type, _span(self.file, alt.target.span)))
-            return
-        if not (self.known(goal) and self.known(tolerance)):
-            return
-        if not _same(tolerance.type, goal.type):
-            self.tolerance_refused(alt, tolerance, goal, "")
-        elif isinstance(tolerance.type, types.QuantityType) and tolerance.value is not None \
-                and not tolerance.value.value > 0:
-            self.tolerance_refused(alt, tolerance, goal, "not above zero")
-
-    def tolerance_refused(self, alt, tolerance, goal, why):
-        goal_text = self.text_between(alt.quantity.span, alt.target.span)
-        if why:
-            message = (f"the tolerance {self.text(alt.tolerance.span)} is {why}, and the goal {goal_text} is "
-                       f"{_kind(goal.type)}.")
-        else:
-            message = (f"the tolerance {self.text(alt.tolerance.span)} is {_kind(tolerance.type)}, and the goal "
-                       f"{goal_text} is {_kind(goal.type)}.")
-        self.report("E416", alt.tolerance.span, message,
-                    f"give the tolerance in the goal's dimension: within 1 cm." if not why else None)
 
     def model_error(self, alt):
         from simulation.data import MODEL_BASES  # the data module's bases (A0.40, DATA.md)

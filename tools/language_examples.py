@@ -32,8 +32,8 @@ GOLDEN = ROOT / "tests" / "language" / "golden"
 SPRINT_CASES = frozenset(
     f"{stem}.{ext}"
     for stem in (
-        "E701_no_part", "E703_parts_cycle", "E704_no_such_param", "E705_no_entry", "E732_member_outside",
-        "E733_product_bound", "E735_swept_twice", "E736_swept_find", "E427_ends_backwards",
+        "E701_no_part", "E703_parts_cycle", "E704_no_such_param", "E705_no_entry",
+        "E427_ends_backwards",
         "E225_two_word_integrator", "E440_no_such_name", "E441_not_an_energy", "E442_velocity_in_a_potential",
         "E443_no_place", "E444_off_the_rod", "E445_no_rule", "E446_negative_mass", "E447_a_sample",
         "E401e_lenz_sign_word", "E401f_lenz_sign_unit",
@@ -80,13 +80,11 @@ SLUGS = {
     ("E401", "S20"): "E401c_target_time",
     ("E407", "S21"): "E407_moment_type",
     ("E414", "S24"): "E414_switch_off",
-    ("E416", "S27"): "E416_tolerance_unit",
     ("E502", "S30"): "E502_tier_needed",
     ("E423", "S32"): "E423_mass_and_force",
     ("E503", "S33"): "E503_unknown_bend",
     ("E419", "S34"): "E419_vector_counts",
     ("E731", "S40"): "E731_value_outside_range",
-    ("E734", "S42"): "E734_sweep_end",
     ("E702", "S45"): "E702_part_hash",
     ("E604", "S52"): "E604_no_stop",
     ("E608", "S56"): "E608_force_set_twice",

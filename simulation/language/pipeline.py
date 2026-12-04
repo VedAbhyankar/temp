@@ -114,11 +114,8 @@ def check_stage(linked: Linked, *, table=None, elided=()) -> tuple:
 
 def lower_stage(linked: Linked, *, table=None):
     """A checked program to its form: the Scene calls in their order (I1 to I3); Tiers 0 and 1 pass through the action
-    IR (action.through). A program with sweeps gives a family: one (key, form) per member."""
+    IR (action.through)."""
     table = table if table is not None else tables.load_constructs()
-    if lower.has_sweep(linked.text, file=linked.file):
-        return lower.lower_family(linked.text, file=linked.file, table=table,
-                                  folder=Path(linked.file).parent, root=ROOT)
     form = _lowering(linked, table).form()
     form, _world = action.through(form)
     return form
@@ -130,14 +127,13 @@ def lower_stage(linked: Linked, *, table=None):
 @dataclass(frozen=True)
 class Checked:
     """lex to lower in one call: the errors by span, the sources of the files they name, the form (None where the
-    program has an error, with the reason in `lowering`), and a sweep's family."""
+    program has an error, with the reason in `lowering`)."""
 
     file: str
     errors: tuple
     sources: dict = field(default_factory=dict)
     form: Optional[F.Form] = None
     lowering: str = ""
-    family: tuple = ()
 
     @property
     def compiler_failed(self) -> bool:
@@ -169,8 +165,6 @@ def check(text: str, *, file: str, folder: Optional[Path] = None, root: Optional
             return Checked(file, tuple(refusal.errors), sources, None, FAILED)
         except lower.NotLowered as waiting:
             return Checked(file, (), sources, None, str(waiting))
-        if isinstance(lowered, tuple):
-            return Checked(file, (), sources, None, "", lowered)
         return Checked(file, (), sources, lowered, "")
     except Exception as exc:  # the compiler's own failure: E901 on the first line
         return Checked(file, (_compiler_error(file, text, exc),), sources, None, "the compiler failed")
@@ -200,8 +194,6 @@ def summary_text(checked: Checked) -> str:
 def record_lines(checked: Checked) -> list:
     """A program with no error as key-value lines: tier, axes, calls by phase, watches, film, defaults."""
     from simulation.language.table import columns, keys
-    if checked.family:
-        return keys([("family", ", ".join(key for key, _form in checked.family))])
     form = checked.form
     if form is None:
         return keys([("lowered", f"no: {checked.lowering}")]) if checked.lowering else []

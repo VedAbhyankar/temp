@@ -19,13 +19,11 @@ from simulation.language import run as R
 
 
 class Outcome:
-    """A run's outcome: status, the text of an error (empty when it ran), the run, the form, the answers, the sources,
-    and a sweep's rows (key, answers, errors)."""
+    """A run's outcome: status, the text of an error (empty when it ran), the run, the form, the answers, the sources."""
 
-    def __init__(self, status, text="", result=None, form=None, answered=None, sources=None, family=None):
+    def __init__(self, status, text="", result=None, form=None, answered=None, sources=None):
         self.status, self.text = status, text
         self.result, self.form, self.answered, self.sources = result, form, answered, sources or {}
-        self.family = family
 
 
 def run(argv) -> int:
@@ -49,9 +47,6 @@ def run(argv) -> int:
         name = path.name
     if outcome.text:
         print(outcome.text)
-        return outcome.status
-    if outcome.family is not None:
-        print("\n".join(show.family_lines(outcome.family, outcome.sources)))
         return outcome.status
     lines = show.run_lines(name, outcome.result, outcome.form, outcome.answered, outcome.sources)
     print("\n".join(lines))
@@ -97,8 +92,6 @@ def execute(text: str, *, file: str, folder=None) -> Outcome:
         return Outcome(2, errors.format_report(checked.errors, checked.sources), sources=sources)
     if checked.errors:
         return Outcome(1, "\n".join(show.error_lines(checked.errors, checked.sources, file)), sources=sources)
-    if checked.family:
-        return family_outcome(checked.family, sources)
     if checked.form is None:
         return Outcome(2, f"run: {file}: {checked.lowering}.", sources=sources)
     result = R.run(checked.form)
@@ -108,16 +101,3 @@ def execute(text: str, *, file: str, folder=None) -> Outcome:
     answered = A.answer_questions(result, checked.form)
     return Outcome(1 if any(a.error is not None for a in answered) else 0, "", result, checked.form, answered, sources)
 
-
-def family_outcome(family, sources) -> Outcome:
-    rows, status = [], 0
-    for key, form in family:
-        result = R.run(form)
-        if not result.ok:
-            status = 1
-            rows.append((key, None, [errors.format_error(error, sources) for error in result.errors]))
-            continue
-        answered = A.answer_questions(result, form)
-        status = status or int(any(answer.error is not None for answer in answered))
-        rows.append((key, answered, []))
-    return Outcome(status, "", sources=sources, family=rows)

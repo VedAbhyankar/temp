@@ -18,7 +18,6 @@ Standard library and mathematics/quantity only: this module imports no Scene and
 """
 
 import json
-import math
 import re
 from dataclasses import dataclass, field
 
@@ -479,7 +478,6 @@ class Form:
     tier: Tier = field(default_factory=Tier)
     axes: int = 1  # S34
     params: tuple = ()  # Param each
-    member: dict = field(default_factory=dict)  # for a member of a sweep's family (W3): param name -> value
     calls: tuple = ()  # Call each, in the order made (I3)
     watches: tuple = ()  # Watch each
     questions: tuple = ()  # Question each, in the program's order (W6 to W10)
@@ -521,7 +519,6 @@ def encode_form(f):
         "params": [
             {"name": p.name, "value": encode_value(p.value), "text": p.text} for p in f.params
         ],
-        "member": {name: encode_value(v) for name, v in f.member.items()},
         "calls": [encode_call(c) for c in f.calls],
         "watches": [{"label": w.label, "call": w.call} for w in f.watches],
         "questions": [encode_question(q) for q in f.questions],
@@ -588,7 +585,7 @@ def _decode_source(obj):
 
 def decode_form(obj):
     """The form read back from its JSON object, every key checked (ValueError where it is not a form)."""
-    _keys(obj, ("source", "header", "tier", "axes", "params", "member", "calls", "watches", "questions",
+    _keys(obj, ("source", "header", "tier", "axes", "params", "calls", "watches", "questions",
                 "defaults", "film"), "a form")
     t = obj["tier"]
     _keys(t, ("stated", "needed", "uses"), "a tier")
@@ -603,7 +600,6 @@ def decode_form(obj):
         tier=tier,
         axes=obj["axes"],
         params=tuple(Param(p["name"], decode_value(p["value"]), p["text"]) for p in _each(obj["params"], "params")),
-        member={name: decode_value(v) for name, v in obj["member"].items()},
         calls=tuple(decode_call(c) for c in _each(obj["calls"], "calls")),
         watches=tuple(Watch(w["label"], w["call"]) for w in _each(obj["watches"], "watches")),
         questions=tuple(decode_question(q) for q in _each(obj["questions"], "questions")),

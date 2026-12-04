@@ -1,2 +1,0 @@
-scene "Example"
-find elevation where range = 35 m within 1 s
