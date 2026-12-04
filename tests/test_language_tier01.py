@@ -62,7 +62,7 @@ def test_the_metric_row_is_in_the_tier1_file_with_its_tier_assumption_and_phase(
     assert row.built and row.say and row.example
     assert row.forms == ("metric <metric>",)
     assert row.block == () and row.owner is None
-    assert {word for word, r in table.top.items() if "tier01.toml" in r.where} == {"metric", "path"}
+    assert {word for word, r in table.top.items() if "tier01.toml" in r.where} == {"metric", "path", "curve"}
 
 
 def test_the_metric_slot_defaults_to_euclidean_and_lists_the_words_with_their_tiers(table):

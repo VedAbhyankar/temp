@@ -31,7 +31,7 @@ from simulation.language import errors, form as F, pipeline
 from simulation.scene import Scene
 
 NONE = "none"  # the word that lowers to Python's None (B23, section 12.5)
-MAKERS = ("add_body", "add_object", "add_rate_object", "add_rigid_body", "add_path", "add_static_body",
+MAKERS = ("add_body", "add_object", "add_rate_object", "add_rigid_body", "add_path", "add_curve", "add_static_body",
           "add_string", "add_rocket")  # the calls that declare a name
 # The calls whose thing the Scene keeps by the name given: the kind a reference to it holds (`ref magnet`, `ref field_grid`)
 NAMED_BY_THEIR_NAME = {"add_field_grid": "field_grid", "add_ring": "ring", "add_bar_on_rails": "bar_on_rails",
@@ -99,7 +99,7 @@ def make_calls(form: F.Form, *, scene_factory=Scene) -> Made:
         if call.method in NAMED_BY_THEIR_NAME and isinstance(call.args["name"].value, F.Text):
             # a thing the Scene keeps by its own name is named by it: a grid (K18), a ring, a bar, a tube, a magnet (K17)
             names[(NAMED_BY_THEIR_NAME[call.method], call.args["name"].value.text)] = call.args["name"].value.text
-        if call.method == "add_path" and isinstance(call.args["name"].value, F.Text):
+        if call.method in ("add_path", "add_curve") and isinstance(call.args["name"].value, F.Text):
             # K18: a path is named by the object add_path returned (a body too, below), which a moving charge holds
             names[("path", call.args["name"].value.text)] = result
         if position in labels:

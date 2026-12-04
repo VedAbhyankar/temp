@@ -126,9 +126,11 @@ class PathOverlay:
         axes = getattr(view, "AXES", 2)
         rows = [row for row in self.rows if len(values(row["r"])) == axes]
         if self.part == "path":
-            self._fold_references(view, rows)
+            self._fold_references(view, [row for row in rows if not row.get("still")])
             view._path_lines = [self._trace_polygon(projection, view, row) for row in rows]  # names keep clear of them
         for row in rows:
+            if row.get("still") and self.part != "path":
+                continue  # a still guide curve (`curve`) is the line alone: no rider, no T, N or ρ
             if axes == 3 and self.part == "circle":
                 continue  # each view draws the paths of its own axes; in space the circle is not drawn
             getattr(self, f"_draw_{self.part}")(painter, projection, view, row, ink, len(rows))
@@ -186,6 +188,19 @@ class PathOverlay:
         painter.setPen(QPen(colour, theme.TRAIL_WIDTH - 0.5, Qt.PenStyle.SolidLine,
                             Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))  # fmt: skip
         painter.drawPolyline(trace)
+        if row.get("still"):
+            return
+        marks = getattr(view, "_strobe", {}).get(row["name"], [])  # the strobe's flashes along the path, as a body's
+        if marks:
+            rim = QColor(colour)
+            rim.setAlpha(190)
+            painter.setPen(QPen(rim, 1.2))
+            painter.setBrush(QBrush(theme.colour(theme.PAPER, 235)))
+            for mark in marks:
+                point = view._point(projection, mark)
+                if view._on_screen(point):
+                    painter.drawEllipse(point, 3.2, 3.2)
+            painter.setBrush(Qt.BrushStyle.NoBrush)
         at = view._point(projection, values(row["r"]))
         if getattr(view, "show_position", False) and count <= CROWD:  # r from the origin, as a body's is; a crowd
             # of riders (the sides of a square) keeps its names and leaves r to the bodies
@@ -247,7 +262,10 @@ class PathOverlay:
             return
         colour, style, label = PARTS[part]
         text = f"{label} = {row[size_key]['value']:.4g} m/s²"
-        arrow(painter, view._point(projection, at), unit, length, colour, style, text, getattr(view, "_names", None))
+        start = view._point(projection, at)
+        if part == "along" and view.show_velocity:  # (dv/dt) T lies on the line of v: set it 5 px to one side, both seen
+            start = QPointF(start.x() - 5.0 * unit.y(), start.y() + 5.0 * unit.x())
+        arrow(painter, start, unit, length, colour, style, text, getattr(view, "_names", None))
 
     def _draw_along(self, painter, projection, view, row, ink, count=1):
         self._part_arrow(painter, projection, view, row, "along", "tangential", count)

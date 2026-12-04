@@ -1,5 +1,5 @@
 """The readings a frame's handedness reads (A1.27): the scene's own axes and their triple
-product, a body's turning about its pole as ω = r × v / r² along the axle, and a helix's
+product, a body's turning about its pole as ω = r × v / r² along the axle (for a helix, r and v across the axle), and a helix's
 triad with its triple product. Each takes the scene's cross product (Scene.cross), so a bent
 universe changes exactly what the cross product gives and nothing else: a product of two
 cross products, or a measured length or angle, reads the same in either handedness.
@@ -49,10 +49,17 @@ def turning(scene, name, t=None):
     entry = scene.prescribed_paths()[name]
     state = scene.path_state(name, t)
     r = state.r - entry.pole  # the place seen from the pole, the wheel's centre
-    cross = scene.cross(r, state.v)  # A1.27: the scene's cross product, its sign by the bend
+    v = state.v
+    if entry.path.kind == "helix" and r.axes == 3:
+        # a helix turns about its axle, the z axis through the pole: ω is taken about the axle point at
+        # the body's height (the climb along z neither turns nor lies off the axle), so r and v are
+        # their parts across the axle
+        r = Vector3(r[0], r[1], Quantity(0.0, r[2].dimension))
+        v = Vector3(v[0], v[1], Quantity(0.0, v[2].dimension))
+    cross = scene.cross(r, v)  # A1.27: the scene's cross product, its sign by the bend
     squared = r.dot(r)
     omega = cross * (Quantity(1.0) / squared)  # 1 / r², a dimension of 1 / m²: ω is in 1/s
-    return {"r": r, "v": state.v, "cross": cross, "omega": omega, "vector": _along_z(omega),
+    return {"r": r, "v": v, "cross": cross, "omega": omega, "vector": _along_z(omega),
             "pole": entry.pole, "handedness": NAMES[scene.handedness]}  # fmt: skip
 
 
@@ -120,6 +127,8 @@ def snapshot(scene, figure, t=None, states=None):
     here = frame(scene)
     vectors = []
     for name, entry in scene.prescribed_paths().items():
+        if entry.still:  # a guide curve has no rider to turn
+            continue
         try:
             turned = turning(scene, name, t)
         except ArithmeticError:  # a body at its pole has no r² to divide by: nothing to read

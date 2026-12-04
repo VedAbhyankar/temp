@@ -357,6 +357,10 @@ class Refresh:
             else:
                 marks[body.id] = [columns[0][i] if line else tuple(c[i] for c in columns)
                                   for i in found]  # fmt: skip
+        if not framed and not line:
+            for name in self.scene.prescribed_paths():  # a rider on a prescribed path has no trace of steps: its
+                # places at the strobe moments come from the path itself (A1.25), drawn by the path overlay
+                marks[name] = self.scene.path_marks(name, self.strobe)
         return marks
 
     def _paths(self, framed=False):

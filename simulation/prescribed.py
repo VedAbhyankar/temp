@@ -24,10 +24,11 @@ SHORTEST_HORIZON = 1.0  # s: the trace of a path in a scene with no stopping tim
 class PrescribedPath:
     """A path in the scene: its name, the engine's Path, its pole and its colour."""
 
-    __slots__ = ("name", "path", "pole", "color", "_trace", "_state")
+    __slots__ = ("name", "path", "pole", "color", "still", "_trace", "_state")
 
-    def __init__(self, name, path, pole, color):
+    def __init__(self, name, path, pole, color, still=False):
         self.name, self.path, self.pole, self.color = name, path, pole, color
+        self.still = still  # a guide curve (`curve`): drawn as a fixed line, with no rider
         self._trace = None  # (horizon, [[x, y(, z)], ...])
         self._state = None  # (the moment's value and ends, the path's state there): the last state read
 
@@ -71,7 +72,7 @@ def _path_in_axes(name, prescribed, axes, horizon):
         lambda t: _to_axes(old.state(t).a, axes, f"{what}'s acceleration at {t}"),
         lambda order, t0, t1: old.bound(order, t0, t1),
     )
-    return PrescribedPath(name, path, _to_axes(prescribed.pole, axes, f"{what}'s pole"), prescribed.color)
+    return PrescribedPath(name, path, _to_axes(prescribed.pole, axes, f"{what}'s pole"), prescribed.color, prescribed.still)
 
 
 class PrescribedMixin:
@@ -92,6 +93,13 @@ class PrescribedMixin:
         if not hasattr(self, "_prescribed"):
             self._prescribed = {}
         return self._prescribed
+
+    def add_curve(self, name, path, pole=None, color=None):
+        """A still guide curve: the engine Path `path` drawn as a fixed line, with no rider on it (A1.25). It is
+        a path of the scene, so its closed form, trace and readings are the path's; the view draws the line alone."""
+        entry = self.add_path(name, path, pole, color)
+        entry.still = True
+        return entry
 
     def add_path(self, name, path, pole=None, color=None):
         """A body moved along `path`, an engine Path, read at the scene's clock (A1.25).
@@ -126,6 +134,13 @@ class PrescribedMixin:
     def path_state(self, name, t=None):
         """The path's r, v and a at the scene's time, or at `t` (A1.25)."""
         return self._prescribed_paths()[name].state(self.time if t is None else t)
+
+    def path_marks(self, name, interval, limit=2000):
+        """The path's places at 0, `interval`, 2 `interval`, ... up to the scene's time now (plain numbers per
+        axis, in metres), for the strobe: a rider on a prescribed path leaves no trace of steps (A1.25)."""
+        now = self.time.value
+        count = min(int(now / interval + 1e-9) + 1, limit)
+        return [[c.value for c in self.path_state(name, Quantity(k * interval, SECOND)).r] for k in range(count)]
 
     def path_horizon(self):
         """The time a path's trace runs to: the scene's stopping time, or the time now."""
@@ -199,7 +214,7 @@ def rows(scene, figure, t=None, with_trace=True):
     for name, entry in scene.prescribed_paths().items():
         state = scene.path_state(name, t)
         row = {"name": name, "color": entry.color, "kind": entry.path.kind,
-               "pole": figure(entry.pole), "time": figure(state.t)}  # fmt: skip
+               "pole": figure(entry.pole), "time": figure(state.t), "still": entry.still}  # fmt: skip
         if with_trace:
             row["trace"] = trace(scene, entry)
         found.append(row | split_row(state, entry.pole, figure, scene.norm))
