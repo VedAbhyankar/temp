@@ -4,7 +4,30 @@ Newton took the Moon's distance and month from the astronomers of his day and th
 
 ### The calculator's answer
 
-Newton computes with 60 Earth semidiameters (*Principia*, Book III, Prop. 4), each Picard's radius, 123 249 600 Paris feet over 2π = 6.3720 × 10⁶ m, so a = 3.8232 × 10⁸ m. His month, 27 d 7 h 43 min, is T = 2 360 580 s. Then v = 2πa/T = 1017.62 m/s and v²/a = 4π²a/T² = 2.7086 mm/s² toward the Earth.
+Newton computes with 60 Earth semidiameters (*Principia*, Book III, Prop. 4), each Picard's radius, his circumference of 123 249 600 Paris feet, $4.0037 × 10⁷ m$, over $2π$:
+
+$$
+R⊕ = 4.0037 × 10⁷ m / 2π = 6.3720 × 10⁶ m
+a = 60 R⊕ = 3.8232 × 10⁸ m
+$$
+
+His month, 27 d 7 h 43 min, and the motion on the circle:
+
+$$
+T = 27 × 86 400 s + 7 × 3600 s + 43 × 60 s = 2 360 580 s
+v = 2πa/T = 1017.62 m/s
+v²/a = 4π²a/T² = 2.7086 mm/s²
+$$
+
+toward the Earth.
+
+::: figure ranges
+xlabel: acceleration toward the Earth, mm/s²
+point: Newton, 60 | 2.7086
+point: Newton, 60½ | 2.7312
+range: modern | 2.7229 | 2.7237
+caption: Newton's two figures beside the modern circle's range of MOON_CENTRIPETAL: 0.54 % low at 60 semidiameters, 0.29 % high at 60½. Newton's own figures carry no uncertainty.
+:::
 
 ### In the scene
 
@@ -12,15 +35,21 @@ A prescribed path, the Moon, on a circle of 60 semidiameters about the Earth at 
 
 ### Look
 
-At $t = 0 s$, the Moon is 3.823 × 10⁸ m out, moving at 1017.62 m/s at right angles to the line to the Earth; its acceleration, 2.7086 mm/s², points at the Earth.
+At $t = 0 s$, the Moon is $3.823 × 10⁸ m$ out, moving at 1017.62 m/s at right angles to the line to the Earth; its acceleration, 2.7086 mm/s², points at the Earth.
 
-At $t = 590400 s$, one step past the quarter turn, the Moon is at the top of the circle, moving along −x; its acceleration has turned with it to point down at the Earth, the same 2.7086 mm/s².
+At $t = 590400 s$, one step past the quarter turn, the Moon is at the top of the circle, moving along $−x$; its acceleration has turned with it to point down at the Earth, the same 2.7086 mm/s².
 
-At $t = 2361600 s$, 1020 s past one revolution, the Moon is 1.04 × 10⁶ m past its start, the 1020 s at 1017.62 m/s, and the run stops.
+At $t = 2361600 s$, 1020 s past one revolution, the Moon is $1.04 × 10⁶ m$ past its start, and the run stops:
+
+$$ 1020 s × 1017.62 m/s = 1.04 × 10⁶ m $$
 
 ### What it shows
 
-Newton's Moon falls 1.354 mm from the straight line each second while moving sideways at 1 km/s, and the fall keeps it on the circle. His figures, without any law of gravitation, give the Moon's acceleration within 1 % of the modern one; the comparison with g/60² that made it a law is Tier 5's Moon test.
+Newton's Moon falls from the straight line each second by
+
+$$ ½ × 2.7086 mm/s² × (1 s)² = 1.354 mm $$
+
+while moving sideways at 1 km/s, and the fall keeps it on the circle. His figures, without any law of gravitation, give the Moon's acceleration within 1 % of the modern one; the comparison with $g/60²$ that made it a law is Tier 5's Moon test.
 
 ### Try
 
@@ -28,7 +57,14 @@ Set the Moon at 60½ semidiameters, Newton's correction of Tycho (`newton_distan
 
 ### The measurement
 
-Against the modern circle of MOON_CENTRIPETAL, 2.7233 ± 0.0004 mm/s² from the NASA fact sheet's distance and period, Newton's 2.7086 mm/s² is 0.54 % low, and his corrected 60½ semidiameters 0.29 % high. Newton lists five distances, from Tycho's 56½ to 60⅖ semidiameters, and gives none an uncertainty, so the comparison has no σ and its verdict is undecided; the spread of his own list, 7 %, is thirteen times the 0.54 % difference.
+Against the modern circle of MOON_CENTRIPETAL, 2.7233 ± 0.0004 mm/s² from the NASA fact sheet's distance and period:
+
+$$
+(2.7086 − 2.7233) / 2.7233 = −0.54 %
+(2.7312 − 2.7233) / 2.7233 = +0.29 %
+$$
+
+Newton lists five distances, from Tycho's 56½ to 60⅖ semidiameters, and gives none an uncertainty, so the comparison has no σ and its verdict is undecided; the spread of his own list, 7 %, is thirteen times the 0.54 % difference.
 
 ### Where the model stops
 
