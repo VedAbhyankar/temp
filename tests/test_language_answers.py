@@ -18,6 +18,7 @@ from simulation import data, presets, readings
 from simulation.language import answers as A
 from simulation.language import errors, lower
 from simulation.language import run as R
+from simulation.language import form as F
 from simulation.language.form import form_from_json, form_to_json
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -34,6 +35,31 @@ def _bits_of(value):
 def _run(name, folder=CORPUS):
     text = (folder / f"{name}.scene").read_text(encoding="utf-8")
     return R.run(lower.lower(text, file=f"{name}.scene"))
+
+
+def _q(text, name="BALL_DROP"):
+    """The form's question of `ask q = TEXT` written into the corpus program (I5), as the run answers it."""
+    program = (CORPUS / f"{name}.scene").read_text(encoding="utf-8").rstrip("\n") + f"\nask q = {text}\n"
+    return next(q for q in lower.lower(program, file=f"{name}.scene").questions if q.label == "q")
+
+
+def _compare(left, right):
+    """The form's question of `compare LEFT with RIGHT` written into BALL_DROP."""
+    program = (CORPUS / "BALL_DROP.scene").read_text(encoding="utf-8").rstrip("\n") + \
+        f'\ncompare {left} with {right} as "q"\n'
+    return next(q for q in lower.lower(program, file="BALL_DROP.scene").questions if q.label == "q")
+
+
+def _evidence(prediction, model=None):
+    """BALL_DROP's evidence question with its prediction, dataset ANY "a figure" and model replaced (the test patches
+    datasets.find)."""
+    form = lower.lower((CORPUS / "BALL_DROP.scene").read_text(encoding="utf-8"), file="BALL_DROP.scene")
+    question = next(q for q in form.questions if q.kind == "evidence")
+    args = {**question.args, "prediction": prediction, "key": F.Text("ANY"), "label": F.Text("a figure")}
+    args.pop("model")
+    if model is not None:
+        args["model"] = F.Text(model)
+    return F.Question("evidence", question.span, None, args)
 
 
 def _bits(q):
@@ -69,19 +95,19 @@ def test_a_reading_inside_a_step_is_the_steps_quadratic(ball_drop):
     tau = t - times[k]
     x, v, a = (trace.column(role, 1)[k] for role in ("x", "v", "a"))
     expected = x + v * tau + a * tau * tau * 0.5
-    got = A.answer(ball_drop, A.At(A.Component("Ball", "x", 1), t)).value
+    got = A.answer(ball_drop, _q(f"Ball.y at {t!r} s")).value
     assert got.value == expected
 
 
 def test_a_reading_at_a_sample_is_the_sample(ball_drop):
     trace = ball_drop.scene.trace(ball_drop.names[("body", "Ball")])
     t = trace.time[500]
-    got = A.answer(ball_drop, A.At(A.Component("Ball", "v", 1), t)).value
+    got = A.answer(ball_drop, _q(f"Ball.v.y at {t!r} s")).value
     assert got.value == trace.column("v", 1)[500]
 
 
 def test_a_reading_outside_the_run_is_E802(ball_drop):
-    error = A.answer(ball_drop, A.At(A.Component("Ball", "x", 1), 9.0)).error
+    error = A.answer(ball_drop, _q("Ball.y at 9 s")).error
     assert error.code == "E802"
     assert error.message.startswith("the run cannot answer this question: the moment 9 s is past the stop")
     assert "stop when w1" in error.message
@@ -93,7 +119,7 @@ def test_a_reading_outside_the_run_is_E802(ball_drop):
 
 def test_the_landing_time_is_the_preset_window_bit_for_bit(ball_drop):
     """BALL_DROP's landing: the run's window of w1 is the preset's own, bit for bit (2.019 s, 2.02 s to 2.018 s)."""
-    answer = A.answer(ball_drop, A.Window(A.Event("w1")))
+    answer = A.answer(ball_drop, A.window("w1"))
     assert answer.ok
     assert _bits(answer.value) == _bits(_preset_window("BALL_DROP"))
     assert answer.value.lower < 2.019 < answer.value.upper
@@ -101,26 +127,26 @@ def test_the_landing_time_is_the_preset_window_bit_for_bit(ball_drop):
 
 def test_the_velocity_at_landing_is_the_hull_over_the_window(ball_drop):
     """The velocity at landing carries the step's range: it holds the trace's last sample, and the window's ends."""
-    answer = A.answer(ball_drop, A.At(A.Component("Ball", "v", 1), A.Event("w1")))
+    answer = A.answer(ball_drop, _q("Ball.v.y at w1"))
     assert answer.ok
     trace = ball_drop.scene.trace(ball_drop.names[("body", "Ball")])
     assert answer.value.lower <= trace.column("v", 1)[-1] <= answer.value.upper
 
 
 def test_at_each_is_one_hull_per_occurrence(ball_drop):
-    answers = A.answer(ball_drop, A.AtEach(A.Component("Ball", "v", 1), "w1"))
+    answers = A.answer(ball_drop, _q("Ball.v.y at each w1"))
     assert answers.ok and len(answers.value) == 1
-    assert _bits(answers.value[0]) == _bits(A.answer(ball_drop, A.At(A.Component("Ball", "v", 1), A.Event("w1"))).value)
+    assert _bits(answers.value[0]) == _bits(A.answer(ball_drop, _q("Ball.v.y at w1")).value)
 
 
 def test_an_event_that_never_occurs_is_E802(ball_drop):
-    error = A.answer(ball_drop, A.Window(A.Event("w9"))).error
+    error = A.answer(ball_drop, A.window("w9")).error
     assert error.code == "E802"
     assert "there is no watch 'w9' in the program" in error.message
 
 
 def test_an_occurrence_beyond_the_count_is_E802(ball_drop):
-    error = A.answer(ball_drop, A.Window(A.Event("w1", k=2))).error
+    error = A.answer(ball_drop, _q("w1[2].time")).error
     assert error.code == "E802"
     assert "occurs 1 times; there is no occurrence 2" in error.message
 
@@ -129,7 +155,7 @@ def test_an_occurrence_beyond_the_count_is_E802(ball_drop):
 
 
 def test_max_gives_the_top_of_a_thrown_ball_holding_v0_squared_over_2gR(thrown_up):
-    top = A.answer(thrown_up, A.Extreme(A.Component("Ball", "x", 0), "max")).value
+    top = A.answer(thrown_up, _q("Ball.x max", "THROWN_UP")).value
     g = -thrown_up.scene.trace(thrown_up.names[("body", "Ball")]).column("a", 0)[0]  # the pull at the start (g_R)
     assert top.lower <= 14.7 * 14.7 / (2.0 * g) <= top.upper
     assert abs(top.value - 11.0) < 0.02  # the preset's "stops 11.00 m up"
@@ -138,17 +164,17 @@ def test_max_gives_the_top_of_a_thrown_ball_holding_v0_squared_over_2gR(thrown_u
 def test_max_is_the_vertex_at_the_stop_of_the_rise(thrown_up):
     """The top lies at 1.5 s, the velocity's zero: the run's max is above every sample of the rise."""
     trace = thrown_up.scene.trace(thrown_up.names[("body", "Ball")])
-    top = A.answer(thrown_up, A.Extreme(A.Component("Ball", "x", 0), "max")).value
+    top = A.answer(thrown_up, _q("Ball.x max", "THROWN_UP")).value
     assert top.value >= max(trace.column("x", 0))
 
 
 def test_min_over_the_steps_of_a_velocity(thrown_up):
-    low = A.answer(thrown_up, A.Extreme(A.Component("Ball", "v", 0), "min")).value
+    low = A.answer(thrown_up, _q("Ball.v.x min", "THROWN_UP")).value
     assert low.lower <= -14.7 <= low.upper or abs(low.value + 14.7) < 0.05
 
 
 def test_min_of_the_height_is_the_start_or_the_landing(thrown_up):
-    low = A.answer(thrown_up, A.Extreme(A.Component("Ball", "x", 0), "min")).value
+    low = A.answer(thrown_up, _q("Ball.x min", "THROWN_UP")).value
     assert abs(low.value) < 1e-9 or low.lower <= 0.0 <= low.upper
 
 
@@ -162,40 +188,21 @@ def test_min_of_the_height_is_the_start_or_the_landing(thrown_up):
 ])
 def test_an_event_time_is_the_preset_window_bit_for_bit(name, key, watch):
     run = _run(name)
-    answer = A.answer(run, A.Window(A.Event(watch)))
+    answer = A.answer(run, A.window(watch))
     assert answer.ok, answer.error
     assert _bits(answer.value) == _bits(_preset_window(key, int(watch[1:]) - 1))
-
-
-# ---- W7: the variants -----------------------------------------------------------------------------------------------
-
-
-def test_a_variant_answers_on_its_own_run_and_is_labelled(ball_drop):
-    text = (CORPUS / "BALL_DROP.scene").read_text(encoding="utf-8")
-
-    def make_run(switch, on):
-        step = "0.0005 s" if on else "0.001 s"
-        return R.run(lower.lower(text.replace("step 0.001 s", f"step {step}"), file="BALL_DROP.scene"))
-
-    fine = A.variant(make_run, A.Variant(A.Window(A.Event("w1")), "step", True))
-    coarse = A.variant(make_run, A.Variant(A.Window(A.Event("w1")), "step", False))
-    assert fine.variant == "step on" and coarse.variant == "step off"
-    assert fine.run is not coarse.run
-    assert fine.value.lower < 2.019 < fine.value.upper
 
 
 # ---- W8: compare ----------------------------------------------------------------------------------------------------
 
 
 def test_compare_agrees_when_the_ranges_overlap(ball_drop):
-    same = A.Component("Ball", "x", 1)
-    answer = A.answer(ball_drop, A.Compare(A.At(same, 1.0), A.At(same, 1.0)))
+    answer = A.answer(ball_drop, _compare("Ball.y at 1.0 s", "Ball.y at 1.0 s"))
     assert answer.value.verdict == "agree" and answer.value.gap == 0.0
 
 
 def test_compare_disagrees_with_the_gap_between_the_nearest_ends(ball_drop):
-    y = A.Component("Ball", "x", 1)
-    answer = A.answer(ball_drop, A.Compare(A.At(y, 1.0), A.At(y, 2.0)))
+    answer = A.answer(ball_drop, _compare("Ball.y at 1.0 s", "Ball.y at 2.0 s"))
     assert answer.value.verdict == "disagree"
     assert answer.value.gap > 0.0
 
@@ -215,17 +222,16 @@ def _measurement(value, sigma):
 def test_evidence_verdicts_are_in_sigma(ball_drop, monkeypatch, centre, sigma, verdict):
     measurement = _measurement(centre, float(sigma))
     monkeypatch.setattr(A.datasets, "find", lambda key: {"a figure": measurement})
-    got = A.answer(ball_drop, A.Evidence("drop", A.Window(A.Event("w1")), "ANY", "a figure")).value
+    got = A.answer(ball_drop, _evidence(A.window("w1"))).value
     assert got.verdict == verdict
-    assert got.verdict == data.compare("drop", A.answer(ball_drop, A.Window(A.Event("w1"))).value, measurement).verdict
+    assert got.verdict == data.compare("drop", A.answer(ball_drop, A.window("w1")).value, measurement).verdict
 
 
 def test_evidence_with_a_model_error_combines_in_quadrature(ball_drop, monkeypatch):
     measurement = _measurement("2.0", 0.0005)
     monkeypatch.setattr(A.datasets, "find", lambda key: {"a figure": measurement})
     ball_drop.scene.carry_model_error("drop model", Quantity(0.0005, SECOND), "first omitted term", "a test")
-    got = A.answer(ball_drop, A.Evidence("drop", A.Window(A.Event("w1")), "ANY", "a figure",
-                                         "drop model")).value
+    got = A.answer(ball_drop, _evidence(A.window("w1"), "drop model")).value
     assert got.combined is not None
     assert abs(got.combined.value - (0.0005 ** 2 + 0.0005 ** 2) ** 0.5) < 1e-15
 
@@ -233,23 +239,22 @@ def test_evidence_with_a_model_error_combines_in_quadrature(ball_drop, monkeypat
 def test_evidence_names_a_model_label_the_program_does_not_hold_as_E802(ball_drop, monkeypatch):
     measurement = _measurement("2.0", 0.0005)
     monkeypatch.setattr(A.datasets, "find", lambda key: {"a figure": measurement})
-    error = A.answer(ball_drop, A.Evidence("drop", A.Window(A.Event("w1")), "ANY", "a figure", "no such")).error
+    error = A.answer(ball_drop, _evidence(A.window("w1"), "no such")).error
     assert error.code == "E802" and "no such" in error.message
 
 
 def test_evidence_with_no_sigma_is_undecided(ball_drop, monkeypatch):
     measurement = Measurement("a figure", decimal("2.0", SECOND), None, "test source")
     monkeypatch.setattr(A.datasets, "find", lambda key: {"a figure": measurement})
-    got = A.answer(ball_drop, A.Evidence("drop", A.Window(A.Event("w1")), "ANY", "a figure")).value
+    got = A.answer(ball_drop, _evidence(A.window("w1"))).value
     assert got.verdict == "undecided"
 
 
 def test_an_expression_over_readings_holds_every_value_the_readings_allow(ball_drop):
     """`20 m - Ball.y at 1 s` (W6): the constant less the reading's range, so the answer's ends are 20 m less the
     reading's ends, and its nominal is 20 m less the reading's nominal."""
-    y1 = A.At(A.Component("Ball", "x", 1), 1.0)
-    fall = A.answer(ball_drop, A.Arith("-", A.Constant(decimal("20", METRE)), y1))
-    reading = A.answer(ball_drop, y1).value
+    fall = A.answer(ball_drop, _q("20 m - Ball.y at 1.0 s"))
+    reading = A.answer(ball_drop, _q("Ball.y at 1.0 s")).value
     assert fall.ok and fall.label == "proven"
     assert fall.value.lower == pytest.approx(20.0 - reading.upper, abs=0.0)
     assert fall.value.upper == pytest.approx(20.0 - reading.lower, abs=0.0)
@@ -257,10 +262,12 @@ def test_an_expression_over_readings_holds_every_value_the_readings_allow(ball_d
 
 
 def test_an_expression_over_readings_refused_by_the_arithmetic_is_E406(ball_drop):
-    y1 = A.At(A.Component("Ball", "x", 1), 1.0)
-    error = A.answer(ball_drop, A.Arith("/", A.Constant(decimal("1", METRE)), A.Constant(decimal("0", METRE)))).error
+    """The check refuses such an expression in a program's text; the run refuses a form that holds one."""
+    def arith(op, left, right):
+        return F.Question("arith", left.span, None, {"op": F.Word(op), "left": left, "right": right})
+    error = A.answer(ball_drop, arith("/", _q("1 m"), _q("0 m"))).error
     assert error.code == "E406"
-    mismatch = A.answer(ball_drop, A.Arith("+", y1, A.Constant(decimal("1", SECOND)))).error
+    mismatch = A.answer(ball_drop, arith("+", _q("Ball.y at 1.0 s"), _q("1 s"))).error
     assert mismatch.code == "E406"
 
 
@@ -268,13 +275,13 @@ def test_an_expression_over_readings_refused_by_the_arithmetic_is_E406(ball_drop
 
 
 def test_E802_keeps_the_other_answers_standing(ball_drop):
-    good = A.answer(ball_drop, A.Window(A.Event("w1")))
-    bad = A.answer(ball_drop, A.Window(A.Event("w9")))
+    good = A.answer(ball_drop, A.window("w1"))
+    bad = A.answer(ball_drop, A.window("w9"))
     assert good.ok and bad.error.code == "E802"
 
 
 def test_E802_is_the_table_error(ball_drop):
-    error = A.answer(ball_drop, A.Window(A.Event("w9"))).error
+    error = A.answer(ball_drop, A.window("w9")).error
     assert isinstance(error, errors.Error)
     assert error.help == "the stop, the event or the index to change"
     assert error.message.startswith("the run cannot answer this question: ")
@@ -301,27 +308,13 @@ ASKS = {
     "CRUISING": "ask arrival = w1.time\nask at_end = Bike.x at w1\n",
 }
 
-B25B_OBJECTS = {
-    "BALL_DROP": {
-        "landing": A.Window(A.Event("w1")),
-        "v_landing": A.At(A.Component("Ball", "v", 1), A.Event("w1")),
-        "v_each": A.AtEach(A.Component("Ball", "v", 1), "w1"),
-        "y_1": A.At(A.Component("Ball", "x", 1), 1.0),
-        "top": A.Extreme(A.Component("Ball", "x", 1), "max"),
-        "low": A.Extreme(A.Component("Ball", "v", 1), "min"),
-    },
-    "THROWN_UP": {
-        "t_top": A.Window(A.Event("w1")),
-        "top": A.Extreme(A.Component("Ball", "x", 0), "max"),
-        "low": A.Extreme(A.Component("Ball", "v", 0), "min"),
-        "t_land": A.Window(A.Event("w2")),
-    },
-    "LEDGE_THROW": {"t_top": A.Window(A.Event("w1")), "t_land": A.Window(A.Event("w2"))},
-    "BRAKING_CAR": {"halt": A.Window(A.Event("w1")), "far": A.Extreme(A.Component("Car", "x", 0), "max")},
-    "CRUISING": {
-        "arrival": A.Window(A.Event("w1")),
-        "at_end": A.At(A.Component("Bike", "x", 0), A.Event("w1")),
-    },
+B25B_OBJECTS = {  # each question as the form's own (I5), answered on a run of the program without its asks
+    "BALL_DROP": {"landing": ("w1.time",), "v_landing": ("Ball.v.y at w1",), "v_each": ("Ball.v.y at each w1",),
+                  "y_1": ("Ball.y at 1 s",), "top": ("Ball.y max",), "low": ("Ball.v.y min",)},
+    "THROWN_UP": {"t_top": ("w1.time",), "top": ("Ball.x max",), "low": ("Ball.v.x min",), "t_land": ("w2.time",)},
+    "LEDGE_THROW": {"t_top": ("w1.time",), "t_land": ("w2.time",)},
+    "BRAKING_CAR": {"halt": ("w1.time",), "far": ("Car.x max",)},
+    "CRUISING": {"arrival": ("w1.time",), "at_end": ("Bike.x at w1",)},
 }
 
 # (program, question, the preset, the preset's watch index): the event's time against the preset's own window
@@ -351,13 +344,13 @@ def test_the_text_of_a_program_has_its_questions_in_the_form():
 
 
 @pytest.mark.parametrize("name", sorted(ASKS))
-def test_the_text_answer_equals_the_python_answer_bit_for_bit(name):
+def test_the_answer_with_the_asks_equals_the_answer_on_a_run_without_them(name):
     _, text = _text_answers(name)
     python_run = _run(name)
-    for label, question in B25B_OBJECTS[name].items():
+    for label, (written,) in B25B_OBJECTS[name].items():
         got = text[label]
         assert got.ok, got.error
-        want = A.answer(python_run, question)
+        want = A.answer(python_run, _q(written, name))
         assert _bits_of(got.value) == _bits_of(want.value), label
         assert got.label == want.label
 
@@ -389,7 +382,7 @@ def test_a_text_event_before_the_stop_is_answered_over_the_stretch_the_run_holds
     no quadratic is carried past the stop (section 12.5, B25). The velocity at landing holds the last sample."""
     run, text = _text_answers("BALL_DROP")
     trace = run.scene.trace(run.names[("body", "Ball")])
-    assert trace.time[-1] < A.answer(run, A.Window(A.Event("w1"))).value.upper
+    assert trace.time[-1] < A.answer(run, A.window("w1")).value.upper
     hull = text["v_landing"].value
     assert hull.lower <= trace.column("v", 1)[-1] <= hull.upper
 

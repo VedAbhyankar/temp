@@ -1,6 +1,6 @@
 """The types of the statements (S20 to S29) and of the readings (S6, tables/readings.toml).
 
-check() reports E401 (a watch's target or a stop's time of another type), E407 (a moment that is no time and no event),
+The job reports E401 (a watch's target or a stop's time of another type), E407 (a moment that is no time and no event),
 E408 (`at each` below the top of an ask), E409 (the two sides of a compare), E413 (a law the laws table does not
 check), E414 (a variant that is no switch), E415 (an evidence's prediction and record of other dimensions) and E417
 (a model error's basis). A case the specification does not decide is listed in `undecided` and reports nothing.
@@ -8,7 +8,6 @@ check), E414 (a variant that is no switch), E415 (an evidence's prediction and r
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 from functools import lru_cache
 
 from mathematics.quantity import Dimension
@@ -27,31 +26,6 @@ DIMENSION_NAMES = {  # the kind a message gives a type of its dimension (S21, E4
     (0, 0, 1, 1, 0): "a charge",
     (0, 0, 0, 0, 0): "a number",
 }
-
-
-@dataclass(frozen=True)
-class Checked:
-    """The statements' errors, sorted by span (E3), and the cases the sprint leaves undecided, each with its line."""
-
-    errors: tuple
-    undecided: tuple
-
-
-def check(tree, *, file: str = "program.scene", source: str | None = None, resolution=None) -> Checked:
-    """The errors of the statements of a parsed program (tree is the File of parser.parse_program)."""
-    lines = source.split("\n") if source is not None else []
-    if resolution is None:
-        resolution = names.resolve(tree, file=file, source=source)
-    checker = _Checker(file, lines, resolution, _scene_axes(tree, file))
-    checker.run(tree)
-    return Checked(tuple(sorted(checker.found, key=errors.sort_key)), tuple(checker.undecided))
-
-
-def _scene_axes(tree, file) -> int:
-    """The scene's axis count (A1.14, S36): the names' count, read from the `axes` line of the program."""
-    counter = names._Names(file, None, tables.load(), tables.load_constructs())
-    counter.axes_count(tree)
-    return counter.axes
 
 
 @lru_cache(maxsize=1)
@@ -83,25 +57,20 @@ def _kind(t) -> str:
     return f"a vector of {t.n} components"
 
 
-def _same(a, b) -> bool:
-    return a == b
+class Statements:
+    """The job of the walk (check.py) for S20 to S29 and S60 to S64: the readings' types, the moments, and each
+    statement's own rules. The names' values are the walk's; an ask's label joins them for the later statements."""
 
-
-class _Checker:
-    """The walk over one program: the readings' types, the environment of lets, params and asks, and the statements."""
-
-    def __init__(self, file, lines, resolution, axes):
-        self.file = file
-        self.lines = lines
-        self.resolution = resolution
-        self.decls = resolution.declarations
-        self.axes = axes
-        self.found: list = []
-        self.undecided: list = []
-        self.env: dict = {}
-        self.sources = {file: lines}
+    def __init__(self, walk):
+        self.file, self.lines, self.sources = walk.file, walk.lines, walk.sources
+        self.decls = walk.resolution.declarations
+        self.axes = walk.resolution.axes
+        self.found, self.undecided = walk.found, walk.undecided
+        self.env = {name: out for name, out in walk.env.items() if out.type is not types.ERROR}
         self.members = _readings().members("body")
         self.events = _readings().members("event")
+        self.film_length, self.previous_end, self.film_shots = 0.0, None, False
+        self.later: list = []  # the captions and stills, judged once the film's length is known
 
     # ---- errors and text -----------------------------------------------------------------------------------------
 
@@ -113,9 +82,6 @@ class _Checker:
     def text(self, span) -> str:
         """The source text a span stands for, as written (E1: the operands as written)."""
         return self.lines[span.start_line - 1][span.start_col - 1 : span.end_col]
-
-    def text_between(self, first, last) -> str:
-        return self.lines[first.start_line - 1][first.start_col - 1 : last.end_col]
 
     def undecide(self, span, why):
         self.undecided.append(f"{self.file}:{span.start_line}: {why}")
@@ -190,32 +156,26 @@ class _Checker:
 
     # ---- the walk ------------------------------------------------------------------------------------------------
 
-    def run(self, tree):
-        body = tree.body if isinstance(tree, S.File) else tree  # a File holds its scene or its part
-        alternatives = [getattr(node, "alternative", node) for node in body.statements]
-        self.environment(alternatives)
-        for alt in alternatives:
-            self.samples(alt)
-        for alt in alternatives:
-            self.statement(alt)
-        self.film(alternatives)
-
-    def environment(self, alternatives):
-        """The values the names of lets and params take, before the statements: lets in the order of their uses (S8),
-        params as written. Their own errors are other sprints' (B15b, B18a) and are not reported here."""
-        params = [alt for alt in alternatives if isinstance(alt, S.Param)]
-        lets = {alt.name.text: alt for alt in alternatives if isinstance(alt, S.Let)}
-        for alt in params:
-            out = self.value(alt.value, report=False)
-            if self.known(out):
-                self.env[alt.name.text] = out
-        for name in self.resolution.lets:
-            alt = lets.get(name)
-            if alt is None:
-                continue
-            out = self.value(alt.value, report=False)
-            if self.known(out):
-                self.env[name] = out
+    def visit(self, alt):
+        self.samples(alt)
+        if isinstance(alt, S.Watch):
+            self.watch(alt)
+        elif isinstance(alt, S.Stop):
+            self.stop(alt)
+        elif isinstance(alt, S.Ask):
+            self.ask(alt)
+        elif isinstance(alt, S.Compare):
+            self.compare(alt)
+        elif isinstance(alt, S.Evidence):
+            self.evidence(alt)
+        elif isinstance(alt, S.ModelError):
+            self.model_error(alt)
+        elif isinstance(alt, S.Laws):
+            self.laws(alt)
+        elif isinstance(alt, (S.Film, S.Shot)):
+            self.film(alt)
+        elif isinstance(alt, (S.Caption, S.Still)):
+            self.later.append(alt)
 
     # ---- moments and `at each` (S21), over every sample of every statement -----------------------------------------
 
@@ -266,22 +226,6 @@ class _Checker:
 
     # ---- the statements ------------------------------------------------------------------------------------------
 
-    def statement(self, alt):
-        if isinstance(alt, S.Watch):
-            self.watch(alt)
-        elif isinstance(alt, S.Stop):
-            self.stop(alt)
-        elif isinstance(alt, S.Ask):
-            self.ask(alt)
-        elif isinstance(alt, S.Compare):
-            self.compare(alt)
-        elif isinstance(alt, S.Evidence):
-            self.evidence(alt)
-        elif isinstance(alt, S.ModelError):
-            self.model_error(alt)
-        elif isinstance(alt, S.Laws):
-            self.laws(alt)
-
     def watch(self, alt):
         """The watch's reading and its condition (S20), with the head and steps read as names reads them."""
         if alt.rest is None:
@@ -296,7 +240,7 @@ class _Checker:
         target = self.value(condition.expr)
         if not self.known(target) or reading is types.ERROR:
             return
-        if not _same(reading, target.type):
+        if reading != target.type:
             written = self.reading_text(head, steps)
             self.report(
                 "E401", condition.expr.span,
@@ -329,55 +273,56 @@ class _Checker:
             return None
         return out.value.value
 
-    def film(self, alternatives):
+    def film(self, alt):
         """The film's statements: S60 (a shot's clock runs from before to), S61 (the clock runs forward from shot to
-        shot), S62 (a frame rate, a size and a shot's seconds above zero), S63 (a caption and a still inside the film),
-        and the layout's word (S15)."""
+        shot), S62 (a frame rate, a size and a shot's seconds above zero) and the layout's word (S15)."""
         from simulation.language import film as film_module
 
-        previous_end, length = None, 0.0
-        shots = [a for a in alternatives if isinstance(a, S.Shot)]
-        for alt in alternatives:
-            if isinstance(alt, S.Film):
-                for token, name in ((alt.fps, "frame rate"), (alt.width, "width"), (alt.height, "height")):
-                    if token is not None and int(token.text) == 0:
-                        self.report("E430", token.span, f"the film's {name} is not above zero.",
-                                    f"write a {name} above zero.")
-        for alt in shots:
-            word = alt.layout.text
-            if word not in film_module.LAYOUTS:
-                self.report("E413", alt.layout.span,
-                            f"layout takes one of {', '.join(film_module.LAYOUTS)}; found {word}.")
-            start = self.film_time(alt.start, "a shot's from")
-            end = self.film_time(alt.end, "a shot's to")
-            if start is not None and end is not None:
-                if not start < end:
-                    self.report("E428", alt.start.span,
-                                f"the shot runs the clock from {self.text(alt.start.span)} to "
-                                f"{self.text(alt.end.span)}, and {self.text(alt.start.span)} is not before "
-                                f"{self.text(alt.end.span)}.")
-                if previous_end is not None and start < previous_end - 1e-15 * max(abs(start), 1e-300):
-                    self.report("E429", alt.start.span,
-                                f"the shot starts at {self.text(alt.start.span)}, before the shot before it ends at "
-                                f"{previous_end:g} s.", f"start the shot at {previous_end:g} s or later: a film runs its "
-                                "clock forward.")
-                previous_end = end
-            seconds = float(alt.seconds.text)
-            if not seconds > 0:
-                self.report("E430", alt.seconds.span, "the film's seconds of a shot is not above zero.",
-                            "write the seconds of the shot above zero, such as seconds 8.")
-            length += seconds
-        if not shots:
-            length = film_module.DEFAULT_SECONDS
-        for alt in alternatives:
-            if isinstance(alt, (S.Caption, S.Still)):
-                what = "a caption's at" if isinstance(alt, S.Caption) else "a still's at"
-                at = self.film_time(alt.at, what)
-                if at is not None and not 0.0 <= at <= length:
-                    kind = "caption" if isinstance(alt, S.Caption) else "still"
-                    self.report("E431", alt.at.span,
-                                f"the {kind} at {self.text(alt.at.span)} lies outside the film, which lasts "
-                                f"{length:g} s.", f"put the {kind} from 0 s to {length:g} s of the film's time.")
+        if isinstance(alt, S.Film):
+            for token, name in ((alt.fps, "frame rate"), (alt.width, "width"), (alt.height, "height")):
+                if token is not None and int(token.text) == 0:
+                    self.report("E430", token.span, f"the film's {name} is not above zero.",
+                                f"write a {name} above zero.")
+            return
+        self.film_shots = True
+        word = alt.layout.text
+        if word not in film_module.LAYOUTS:
+            self.report("E413", alt.layout.span,
+                        f"layout takes one of {', '.join(film_module.LAYOUTS)}; found {word}.")
+        start = self.film_time(alt.start, "a shot's from")
+        end = self.film_time(alt.end, "a shot's to")
+        if start is not None and end is not None:
+            if not start < end:
+                self.report("E428", alt.start.span,
+                            f"the shot runs the clock from {self.text(alt.start.span)} to "
+                            f"{self.text(alt.end.span)}, and {self.text(alt.start.span)} is not before "
+                            f"{self.text(alt.end.span)}.")
+            previous_end = self.previous_end
+            if previous_end is not None and start < previous_end - 1e-15 * max(abs(start), 1e-300):
+                self.report("E429", alt.start.span,
+                            f"the shot starts at {self.text(alt.start.span)}, before the shot before it ends at "
+                            f"{previous_end:g} s.", f"start the shot at {previous_end:g} s or later: a film runs its "
+                            "clock forward.")
+            self.previous_end = end
+        seconds = float(alt.seconds.text)
+        if not seconds > 0:
+            self.report("E430", alt.seconds.span, "the film's seconds of a shot is not above zero.",
+                        "write the seconds of the shot above zero, such as seconds 8.")
+        self.film_length += seconds
+
+    def finish(self):
+        """S63: a caption and a still inside the film."""
+        from simulation.language import film as film_module
+
+        length = self.film_length if self.film_shots else film_module.DEFAULT_SECONDS
+        for alt in self.later:
+            what = "a caption's at" if isinstance(alt, S.Caption) else "a still's at"
+            at = self.film_time(alt.at, what)
+            if at is not None and not 0.0 <= at <= length:
+                kind = "caption" if isinstance(alt, S.Caption) else "still"
+                self.report("E431", alt.at.span,
+                            f"the {kind} at {self.text(alt.at.span)} lies outside the film, which lasts "
+                            f"{length:g} s.", f"put the {kind} from 0 s to {length:g} s of the film's time.")
 
     def stop(self, alt):
         if alt.at is None:
@@ -413,7 +358,7 @@ class _Checker:
 
     def compare(self, alt):
         left, right = self.value(alt.left), self.value(alt.right)
-        if self.known(left) and self.known(right) and not _same(left.type, right.type):
+        if self.known(left) and self.known(right) and left.type != right.type:
             self.found.append(types._e409(left.type, right.type, errors.Span.of(self.file, alt.right.span)))
 
     def evidence(self, alt):

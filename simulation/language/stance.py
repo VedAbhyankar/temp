@@ -38,18 +38,6 @@ _E419_HELP = "write every vector with the scene's axes: (0, 0) m in a plane, or 
 
 
 @dataclass(frozen=True)
-class Checked:
-    """The errors of the tiers, bends and axes (E1); the tier the program needs (S30), the tier it stands on (the stated
-    tier, or the needed one with none), its axes (S34); and what the checker leaves undecided, as the messages say."""
-
-    errors: tuple
-    needed: str
-    tier: str
-    axes: int
-    undecided: tuple = ()
-
-
-@dataclass(frozen=True)
 class _Need:
     """One tier a span needs: the tier, its assumption, the text it is named by (E502's C) and the span it is at."""
 
@@ -109,149 +97,131 @@ def _phrase_span(node: S.Construct) -> S.Span:
     return node.phrase.span if node.phrase.items else node.word.span
 
 
-class _Stance:
-    """The walk of one program: its needs, its vectors, its stated axes, its view and its bends."""
+class Tiers:
+    """The job of the walk (check.py) for S30 to S34: the tier each node needs, the vectors, the stated axes, the views
+    and the bends. finish() judges them over the whole program and sets the walk's axes, needed and tier."""
 
-    def __init__(self, tree, file: str, lines: list, table):
-        self.file, self.lines = file, lines
-        self.table = table
-        self.functions = tables.load().functions
-        self.found: list = []
-        self.needs: list = []
-        self.statements = [statement.alternative for statement in tree.body.statements]
-        self.tree = tree
-        self.planet_on = self._planet_on()
-        self.stated_axes, self.axes_span = self._stated_axes()
+    def __init__(self, walk):
+        self.walk = walk
+        self.file, self.lines, self.table = walk.file, walk.lines, walk.table
+        self.functions = walk.functions
+        self.needs: list = []  # (_Need, exempt on a planet)
+        self.vectors: list = []
+        self.exempt: set = set()
+        self.tuple_words = {name for row in self.table.top.values() for name, spec in row.slots.items()
+                            if spec["type"].startswith(("tuples ", "floats "))}
+        self.views_written: list = []
+        self.stated, self.tier_seen, self.planet_on = None, False, False
+        self.stated_axes, self.axes_span, self.axes_subject = None, None, None
 
     def error(self, code, span, message, help_text, secondary=()):
-        self.found.append(errors.Error(code, span, message, help_text, tuple(secondary)))
+        self.walk.found.append(errors.Error(code, span, message, help_text, tuple(secondary)))
 
-    def need(self, tier, assumption: str, subject: str, span: S.Span) -> None:
+    def need(self, tier, assumption: str, subject: str, span: S.Span, planet_exempt: bool = False) -> None:
         """A span that needs a tier; the tier is a label of the ladder (the registry's bends give whole numbers)."""
-        self.needs.append(_Need(ladder.key(tier), assumption, subject, span))
-
-    def _constructs(self):
-        return [statement for statement in self.statements if isinstance(statement, S.Construct)]
+        self.needs.append((_Need(ladder.key(tier), assumption, subject, span), planet_exempt))
 
     def _phrase_text(self, node: S.Construct) -> str:
         return _text(self.lines, node.phrase.span) if node.phrase.items else ""
 
-    def _planet_on(self) -> bool:
-        """A scene that stands on a planet other than none (S31)."""
-        for node in self._constructs():
-            if node.word.text == "planet" and self._phrase_text(node) not in PLANET_OFF:
-                return True
-        return False
+    def annotation(self, node: S.Construct) -> None:
+        if node.word.text == "view" and node.phrase.items and node.phrase.items[0].word is not None:
+            self.views_written.append(node.phrase.items[0].word)
 
-    def _stated_axes(self):
-        """The count of the axes line and its span, or (None, None) where no axes line gives a whole number."""
-        for node in self._constructs():
-            if node.word.text == "axes" and node.phrase.items and node.phrase.items[0].expression is not None:
-                expression = node.phrase.items[0].expression
-                written = _text(self.lines, expression.span)
-                if _DIGITS.fullmatch(written):
-                    return int(written), expression.span
-        return None, None
+    def visit(self, alt) -> None:
+        if isinstance(alt, S.Tier) and not self.tier_seen:
+            self.tier_seen = True
+            self.stated = self.tier_statement(alt.label)
+        elif isinstance(alt, S.Bend):
+            self.bend(alt)
+        elif isinstance(alt, S.Construct):
+            self.construct(alt)
 
-    def constructs(self) -> None:
-        """The tiers of the top-level constructs, their words, their properties and their functions (S30)."""
-        for node in self._constructs():
-            row = self.table.top.get(node.word.text)
-            if row is None:
-                continue
-            subject = f"{node.word.text} {self._phrase_text(node)}".strip()
-            span = _phrase_span(node)
-            if row.form_tiers:  # K6: the matched form's tier (restitution's pair and number forms)
-                index = signatures.form_index(row, node.phrase.items)
-                if index is not None:
-                    self.need(*row.need_of(index), subject, span)
-            elif row.tier:
-                self.need(row.tier, row.assumption, subject, span)
-            phrase = self._phrase_text(node)
-            for slot in row.slots.values():
-                words = slot.get("words", {})
-                if phrase in words:
-                    self.need(words[phrase]["tier"], words[phrase]["assumption"], subject, span)
-            if node.block is not None:
-                for child in node.block.constructs:
-                    self._property(row, child)
-            if node.word.text == "axes" and self.stated_axes is not None and self.stated_axes > 1 and not self.planet_on:
-                self.need("1", "A1.14", subject, span)  # a count above one needs Tier 1 (A1.14, tier00.toml's note)
+    def construct(self, node: S.Construct) -> None:
+        """The tiers of a top-level construct, its words, its properties (S30); the planet (S31); the axes line."""
+        word, phrase = node.word.text, self._phrase_text(node)
+        if word == "planet" and phrase not in PLANET_OFF:
+            self.planet_on = True
+        if word == "axes" and self.stated_axes is None and node.phrase.items \
+                and node.phrase.items[0].expression is not None:
+            expression = node.phrase.items[0].expression
+            if _DIGITS.fullmatch(_text(self.lines, expression.span)):
+                self.stated_axes, self.axes_span = int(_text(self.lines, expression.span)), expression.span
+                self.axes_subject = (f"{word} {phrase}".strip(), _phrase_span(node))
+        for inner in S.walk(node):  # K23: a tuple of a list is no vector of the scene's axes
+            if isinstance(inner, S.Construct) and inner.word.text in self.tuple_words:
+                self.exempt.update(p.span for p in S.walk(inner.phrase) if isinstance(p, S.Primary))
+        row = self.table.top.get(word)
+        if row is None:
+            return
+        subject = f"{word} {phrase}".strip()
+        span = _phrase_span(node)
+        if row.form_tiers:  # K6: the matched form's tier (restitution's pair and number forms)
+            index = signatures.form_index(row, node.phrase.items)
+            if index is not None:
+                self.need(*row.need_of(index), subject, span)
+        elif row.tier:
+            self.need(row.tier, row.assumption, subject, span)
+        for slot in row.slots.values():
+            words = slot.get("words", {})
+            if phrase in words:
+                self.need(words[phrase]["tier"], words[phrase]["assumption"], subject, span)
+        if node.block is not None:
+            for child in node.block.constructs:
+                self._property(row, child)
 
     def _property(self, row, child: S.Construct) -> None:
         word = child.word.text
-        if self.planet_on and word == "mass":
-            return  # S31: the planet's pull is the ground, and a planet's bodies need no tier for their mass
+        exempt = word == "mass"  # S31: the planet's pull is the ground, and a planet's bodies need no tier for their mass
         subject = f"{word} {self._phrase_text(child)}".strip()
         span = _phrase_span(child)
         prop = self.table.properties.get((row.word, word))
         slot = row.slots.get(word, {})
         if prop is not None and prop.tier:
-            self.need(prop.tier, prop.assumption, subject, span)
+            self.need(prop.tier, prop.assumption, subject, span, exempt)
         if "tier" in slot:
-            self.need(slot["tier"], slot.get("assumption", "none"), subject, span)
+            self.need(slot["tier"], slot.get("assumption", "none"), subject, span, exempt)
         words = slot.get("words", {})
         phrase = self._phrase_text(child)
         if phrase in words:
-            self.need(words[phrase]["tier"], words[phrase]["assumption"], subject, span)
+            self.need(words[phrase]["tier"], words[phrase]["assumption"], subject, span, exempt)
 
-    def functions_and_vectors(self):
-        """Every call of a function of the table (S30), and every vector (S34): a grouping of two or more expressions,
-        or a call whose result is V(n, ...)."""
-        vectors = []
-        exempt = self._tuple_members()
-        for node in S.walk(self.tree):
-            if not isinstance(node, S.Primary):
-                continue
-            if node.items and len(node.items) >= 2 and node.span not in exempt:
-                vectors.append((len(node.items), node.span))
-            if node.name is not None and node.arguments is not None and node.name.text in self.functions:
-                row = self.functions[node.name.text]
-                self.need(row.tier, row.assumption, _text(self.lines, node.span), node.span)
-                match = _VECTOR_RESULT.match(row.result)
-                if match:
-                    vectors.append((int(match.group(1)), node.span))
-        return sorted(vectors, key=lambda vector: (vector[1].start_line, vector[1].start_col))
+    def primary(self, node: S.Primary) -> None:
+        """A call of a function of the table (S30), and a vector (S34): a grouping of two or more expressions, or a
+        call whose result is V(n, ...). A primary of a tuple slot (K23) is no vector of the scene's axes."""
+        if node.items and len(node.items) >= 2 and node.span not in self.exempt:
+            self.vectors.append((len(node.items), node.span))
+        if node.name is not None and node.arguments is not None and node.name.text in self.functions:
+            row = self.functions[node.name.text]
+            self.need(row.tier, row.assumption, _text(self.lines, node.span), node.span)
+            match = _VECTOR_RESULT.match(row.result)
+            if match:
+                self.vectors.append((int(match.group(1)), node.span))
 
-    def _tuple_members(self) -> set:
-        """The spans of the primaries written in a tuple slot (`stretches (1.0 s, 20.0 m/s)`, K23): a tuple of a list is
-        no vector of the scene's axes, so S34 does not count its members."""
-        words = set()
-        for row in self.table.top.values():
-            words.update(name for name, spec in row.slots.items() if spec["type"].startswith(("tuples ", "floats ")))
-        spans = set()
-        for node in S.walk(self.tree):
-            if isinstance(node, S.Construct) and node.word.text in words:
-                spans.update(inner.span for inner in S.walk(node.phrase) if isinstance(inner, S.Primary))
-        return spans
-
-    def bends(self) -> None:
-        """Each bend names a registered assumption (E503) and has its form (E504); each needs its tier (S33)."""
+    def bend(self, statement: S.Bend) -> None:
+        """A bend names a registered assumption (E503) and has its form (E504); it needs its tier (S33)."""
         bends = _bends()
-        for statement in self.statements:
-            if not isinstance(statement, S.Bend):
-                continue
-            key = statement.assumption.text
-            if key not in bends:
-                self.error(
-                    "E503", _err_span(self.file, self.lines, statement.assumption.span),
-                    f"{key} is no assumption a scene may bend.",
-                    f"the bendable assumptions are {', '.join(_bendable_ids()[:_BENDABLE_SHOWN])}, ...; "
-                    "physics/assumptions/ lists each with its statement and its value.",
-                )
-                continue
-            bend = bends[key]
-            self.need(bend.tier, key, f"bend {key}", statement.assumption.span)
-            if bend.kind == "per axis":
-                continue  # undecided: the per-axis form is not read yet (see the report)
-            text = _text(self.lines, statement.phrase.span)
-            if not self._fits(bend, text):
-                form = self._form(bend)
-                self.error(
-                    "E504", _err_span(self.file, self.lines, statement.phrase.span),
-                    f"the bend of {key} takes {form}; found {self._found(text)}.",
-                    f"write {key}'s value as {form}.",
-                )
+        key = statement.assumption.text
+        if key not in bends:
+            self.error(
+                "E503", _err_span(self.file, self.lines, statement.assumption.span),
+                f"{key} is no assumption a scene may bend.",
+                f"the bendable assumptions are {', '.join(_bendable_ids()[:_BENDABLE_SHOWN])}, ...; "
+                "physics/assumptions/ lists each with its statement and its value.",
+            )
+            return
+        bend = bends[key]
+        self.need(bend.tier, key, f"bend {key}", statement.assumption.span)
+        if bend.kind == "per axis":
+            return  # undecided: the per-axis form is not read yet (see the report)
+        text = _text(self.lines, statement.phrase.span)
+        if not self._fits(bend, text):
+            form = self._form(bend)
+            self.error(
+                "E504", _err_span(self.file, self.lines, statement.phrase.span),
+                f"the bend of {key} takes {form}; found {self._found(text)}.",
+                f"write {key}'s value as {form}.",
+            )
 
     @staticmethod
     def _fits(bend, text: str) -> bool:
@@ -293,12 +263,8 @@ class _Stance:
             kind = "a phrase"
         return f"{kind}, {text}"
 
-    def tier_statement(self) -> str | None:
+    def tier_statement(self, label) -> str | None:
         """The stated tier, or None: a label that is no label of the ladder is E501 (S30)."""
-        labels = [statement for statement in self.statements if isinstance(statement, S.Tier)]
-        if not labels:
-            return None
-        label = labels[0].label
         key = ladder.key(label.text)
         if key in ladder.LABELS:
             return key
@@ -308,6 +274,18 @@ class _Stance:
             f"the nearest labels: {_nearest_labels(key)}.",
         )
         return None
+
+    def finish(self) -> None:
+        """The needs against the stated tier (E502), the axes (E419, E420), the views (E422); sets the walk's axes,
+        needed and tier."""
+        if self.axes_subject is not None and self.stated_axes > 1 and not self.planet_on:
+            self.need("1", "A1.14", *self.axes_subject)  # a count above one needs Tier 1 (A1.14, tier00.toml's note)
+        self.needs = [need for need, exempt in self.needs if not (exempt and self.planet_on)]
+        self.vectors.sort(key=lambda vector: (vector[1].start_line, vector[1].start_col))
+        axes = self.axes(self.vectors)
+        needed = self.tier_needs(self.stated)
+        self.views(axes)
+        self.walk.axes, self.walk.needed, self.walk.tier = axes, needed, self.stated or needed
 
     def tier_needs(self, stated: str | None) -> str:
         """The tier the program needs, and E502 at each construct above the stated tier (S30)."""
@@ -358,14 +336,7 @@ class _Stance:
 
     def views(self, axes: int) -> None:
         """A view that does not show a scene of the axes (E422, S34)."""
-        header = getattr(self.tree.body, "header", None)
-        annotations = getattr(header, "annotations", None)
-        if annotations is None:
-            return
-        for node in annotations.constructs:
-            if node.word.text != "view" or not node.phrase.items or node.phrase.items[0].word is None:
-                continue
-            word = node.phrase.items[0].word
+        for word in self.views_written:
             if word.text not in VIEWS or axes in VIEWS[word.text]:
                 continue
             shows = [view for view, counts in VIEWS.items() if axes in counts] + [ALWAYS_VIEW]
@@ -374,20 +345,3 @@ class _Stance:
                 f"the view {word.text} does not show a scene of {axes} axes.",
                 f"the views for {axes} axes: {_listed(shows)}.",
             )
-
-
-def check(tree, *, file: str = "program.scene", source: str, table=None) -> Checked:
-    """The tiers, bends and axes of a parsed program (tree is the File of parser.parse_program), with its source text.
-
-    table is the construct table (tables.load_constructs by default)."""
-    lines = source.split("\n")
-    stance = _Stance(tree, file, lines, table if table is not None else tables.load_constructs())
-    stated = stance.tier_statement()
-    stance.constructs()
-    vectors = stance.functions_and_vectors()
-    stance.bends()
-    axes = stance.axes(vectors)
-    needed = stance.tier_needs(stated)
-    stance.views(axes)
-    found = sorted(stance.found, key=errors.sort_key)
-    return Checked(tuple(found), needed, stated or needed, axes)

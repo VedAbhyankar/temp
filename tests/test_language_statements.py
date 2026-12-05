@@ -11,7 +11,10 @@ from pathlib import Path
 
 import pytest
 
-from simulation.language import errors, names, parser, statements, tables
+from types import SimpleNamespace
+
+from simulation.language import check as check_stage
+from simulation.language import errors, names, parser, tables
 
 ROOT = Path(__file__).resolve().parents[1]
 ACCEPTED = ROOT / "tests" / "language" / "accepted"
@@ -19,14 +22,15 @@ GOLDEN = ROOT / "tests" / "language" / "golden"
 HEADER = 'scene "Example"\n'
 TWO_AXES = HEADER + "axes 2\n"
 FILE = "program.scene"
+OTHER_JOBS = {"E419", "E420", "E422", "E501", "E502", "E503", "E504"} | {f"E6{n:02}" for n in range(100)}  # the tiers', the counts'
 
 
 def check(text, file=FILE):
     """The statements' errors and undecided cases of a program, after the parser and the names."""
     parsed = parser.parse_program(text, path=file)
     assert parsed.tree is not None, parsed.errors
-    resolution = names.resolve(parsed.tree, file=file, source=text, declared=parsed.declared)
-    return statements.check(parsed.tree, file=file, source=text, resolution=resolution)
+    found = check_stage.check(parsed.tree, file=file, source=text, declared=parsed.declared)
+    return SimpleNamespace(errors=tuple(e for e in found.errors if e.code not in OTHER_JOBS), undecided=found.undecided)
 
 
 def only(found, code):
@@ -223,7 +227,7 @@ def test_golden_case_gives_its_out_file(path):
     code = path.name.split("_")[0]
     parsed = parser.parse_program(text, path=path.name)
     resolution = names.resolve(parsed.tree, file=path.name, source=text, declared=parsed.declared)
-    checked = statements.check(parsed.tree, file=path.name, source=text, resolution=resolution)
+    checked = check_stage.check(parsed.tree, file=path.name, source=text, resolution=resolution)
     own = [e for e in list(parsed.errors) + list(resolution.errors) + list(checked.errors) if e.code == code]
     rendered = errors.format_report(sorted(own, key=errors.sort_key), {path.name: text.split("\n")})
     assert rendered.strip() == path.with_suffix(".out").read_text(encoding="utf-8").strip()

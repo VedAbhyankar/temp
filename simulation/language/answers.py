@@ -1,8 +1,9 @@
 """The answers of W6 to W9, read from the record of a run.
 
-answer_questions(run, form) answers each question of a form in the program's order. answer(run, question) gives an
-Answer: its value (a range, a list of ranges, a Comparison or an Agreement), its label ("estimated" where the World
-estimates the run, else "proven"), or E802 at the question's span where the run cannot answer.
+answer_questions(run, form) answers each question of a form in the program's order. answer(run, question) reads one
+question of the form (form.Question, I5) and gives an Answer: its value (a range, a list of ranges, a Comparison or
+an Agreement), its label ("estimated" where the World estimates the run, else "proven"), or E802 at the question's
+span where the run cannot answer.
 
 - A reading at a time inside a step is the step's quadratic (A0.15): x = x_k + v_k tau + a_k tau^2 / 2. At an event it
   is the hull of that quadratic over the event's window, the vertex included where it lies inside a step.
@@ -18,6 +19,7 @@ from __future__ import annotations
 
 import bisect
 from dataclasses import dataclass, field
+from typing import NamedTuple
 
 from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, DimensionError, Quantity
 from mathematics.vector import Vector
@@ -25,160 +27,25 @@ from simulation import data, datasets, readings
 from simulation.language import errors, evaluate
 from simulation.language import form as F
 
-E802_SPAN = errors.Span("program.scene", 1, 1, 1)  # the span a caller gives; questions carry their own when they have one
 AXES = {"x": 0, "y": 1, "z": 2}
 ROLES = {"x": (METRE, "x"), "v": (METRE_PER_SECOND, "v"), "a": (METRE_PER_SECOND_SQUARED, "a")}
 HELP_E802 = "the stop, the event or the index to change"
 
 
-# ---- the questions ---------------------------------------------------------------------------------------------------
-
-
-@dataclass(frozen=True)
-class Component:
-    """A reading of a body: its position "x", velocity "v" or acceleration "a", on an axis (Ball.y is ("x", 1))."""
+class _Of(NamedTuple):
+    """The reading a question names: a body's position "x", velocity "v" or acceleration "a", on an axis."""
 
     body: str
-    role: str = "x"
-    axis: int = 0
-    span: object = E802_SPAN
-
-
-@dataclass(frozen=True)
-class Event:
-    """A watch's label, and the k-th occurrence (from 1): E[k]."""
-
-    label: str
-    k: int = 1
-    span: object = E802_SPAN
-
-
-@dataclass(frozen=True)
-class At:
-    """A reading at a moment: a time in seconds, or an event (its window's hull)."""
-
-    of: Component
-    moment: object  # a float (seconds) or an Event
-    span: object = E802_SPAN
-
-
-@dataclass(frozen=True)
-class VectorAt:
-    """A vector reading at a moment (`B.v at M`): one At per axis, in the axes' order; its value is a Vector of them."""
-
-    parts: tuple
-    span: object = E802_SPAN
-
-
-@dataclass(frozen=True)
-class AtEach:
-    """`R at each E`: the reading at each occurrence of the event."""
-
-    of: Component
-    label: str
-    span: object = E802_SPAN
-
-
-@dataclass(frozen=True)
-class Extreme:
-    """`R max` or `R min` over the run."""
-
-    of: Component
-    kind: str  # "max" or "min"
-    span: object = E802_SPAN
-
-
-@dataclass(frozen=True)
-class Window:
-    """`E[k].time`: the k-th occurrence's window as a range."""
-
-    event: Event
-    span: object = E802_SPAN
-
-
-@dataclass(frozen=True)
-class Compare:
-    """`compare A with B` (W8)."""
-
-    left: object
-    right: object
-    span: object = E802_SPAN
-
-
-@dataclass(frozen=True)
-class Constant:
-    """A part of an expression with no reading in it: its engine value (a quantity or a vector), exact."""
-
-    value: object
-    span: object = E802_SPAN
-
-
-@dataclass(frozen=True)
-class Arith:
-    """`left OP right` for + - * / over readings and constants (W6); op is the operator's text."""
-
-    op: str
-    left: object
-    right: object
-    span: object = E802_SPAN
-
-
-@dataclass(frozen=True)
-class Negate:
-    """`-of` over readings and constants (W6)."""
-
-    of: object
-    span: object = E802_SPAN
-
-
-@dataclass(frozen=True)
-class Power:
-    """`of ^ exponent` over readings and constants (W6); the exponent is an integer as the program writes it."""
-
-    of: object
-    exponent: int
-    span: object = E802_SPAN
-
-
-@dataclass(frozen=True)
-class Call:
-    """A function of the function table over readings and constants (W6): its name, its arguments in the table's order."""
-
-    name: str
-    args: tuple
-    span: object = E802_SPAN
-
-
-@dataclass(frozen=True)
-class Evidence:
-    """`evidence "THEORY": P against dataset KEY "L" [with model "M"]` (W9): model_label names a `model error` line of
-    the program, or is None."""
-
-    theory: str
-    prediction: object
-    key: str
-    label: str
-    model_label: str | None = None
-    span: object = E802_SPAN
-    measurement: object = None  # the record as a linked artifact carries it; None reads simulation/datasets
-
-
-@dataclass(frozen=True)
-class Variant:
-    """`P with S on|off` (W7): the question answered on the run made with the switch set."""
-
-    question: object
-    switch: str
-    on: bool
+    role: str
+    axis: int
 
 
 @dataclass
 class Answer:
-    """A question's answer: value, its label ("proven" or "estimated"), the variant it holds, its run, its error (E802)."""
+    """A question's answer: value, its label ("proven" or "estimated"), its run, its error (E802)."""
 
     value: object = None
     label: str = "proven"
-    variant: str | None = None
     run: object = None
     error: object = None
     details: dict = field(default_factory=dict)
@@ -212,71 +79,34 @@ class _Refused(Exception):
 # ---- the entry point ---------------------------------------------------------------------------------------------------
 
 
-def answer(run, question) -> Answer:
-    """The answer to one question of a run (W6 to W9). A question the run cannot answer is E802; the others stand."""
+def window(label: str, k: int = 1, span: str = "program.scene:1:1-1") -> F.Question:
+    """The question `label[k].time`: the k-th occurrence's window (W6), as the form writes it."""
+    return F.Question("window", span, None, {"event": F.Reference("watch", label), "k": F.Count(k)})
+
+
+def answer(run, question: F.Question, records=None) -> Answer:
+    """The answer to one question of the form (I5) on a run (W6 to W9). A question the run cannot answer is E802; the
+    others stand. `records` maps (key, label) to the measurement a linked artifact holds; without it a record is read
+    from simulation/datasets."""
     try:
-        return _answer(run, question)
+        return _answer(run, question, records)
     except _Cannot as reason:
-        span = getattr(question, "span", E802_SPAN)
-        error = errors.Error("E802", span, f"the run cannot answer this question: {reason}", HELP_E802)
+        error = errors.Error("E802", errors.Span.parse(question.span), f"the run cannot answer this question: {reason}",
+                             HELP_E802)
         return Answer(error=error, run=run)
     except _Refused as refusal:
         return Answer(error=refusal.error, run=run)
 
 
-def variant(make_run, question: Variant) -> Answer:
-    """A variant (W7): make_run(switch, on) gives the run of the form with the switch set; the answer is on that run."""
-    other = make_run(question.switch, question.on)
-    inner = answer(other, question.question)
-    inner.variant = f"{question.switch} {'on' if question.on else 'off'}"
-    return inner
-
-
 def answer_questions(run, form, records=None) -> list:
-    """Every question of a form, answered on its run (B25b), in the program's order; each Answer carries its ask's name.
-    `records` maps (key, label) to the measurement a linked artifact holds; without it a record is read from
-    simulation/datasets."""
+    """Every question of a form, answered on its run (B25b), in the program's order; each Answer carries its ask's
+    name."""
     answers = []
     for question in form.questions:
-        got = answer(run, from_form(question, records))
+        got = answer(run, question, records)
         got.name = question.label
         answers.append(got)
     return answers
-
-
-def from_form(question: F.Question, records=None):
-    """The question of the form (I5, written by lower.py) as the class this module answers (W6, W8)."""
-    args, span = question.args, errors.Span.parse(question.span)
-    if question.kind == "literal":
-        return Constant(_engine_value(args["value"]), span)
-    if question.kind == "arith":
-        return Arith(args["op"].word, from_form(args["left"], records), from_form(args["right"], records), span)
-    if question.kind == "negate":
-        return Negate(from_form(args["of"], records), span)
-    if question.kind == "power":
-        return Power(from_form(args["of"], records), args["exponent"].n, span)
-    if question.kind == "call":
-        return Call(args["name"].word, tuple(from_form(arg, records) for arg in args["args"]), span)
-    if question.kind == "evidence":
-        model = args["model"].text if "model" in args else None
-        return Evidence(args["theory"].text, from_form(args["prediction"], records), args["key"].text, args["label"].text,
-                        model, span, (records or {}).get((args["key"].text, args["label"].text)))
-    if question.kind == "window":
-        return Window(Event(args["event"].name, args["k"].n, span), span)
-    if question.kind == "compare":
-        return Compare(from_form(args["left"], records), from_form(args["right"], records), span)
-    if question.kind == "vector":
-        return VectorAt(tuple(from_form(part, records) for part in args["parts"]), span)
-    of = Component(args["body"].name, args["role"].word, AXES[args["axis"].word], span)
-    if question.kind == "extreme":
-        return Extreme(of, args["kind"].word, span)
-    if question.kind == "at_each":
-        return AtEach(of, args["event"].name, span)
-    if question.kind == "at":
-        if "event" in args:
-            return At(of, Event(args["event"].name, 1, span), span)
-        return At(of, args["time"].to_quantity(), span)
-    raise TypeError(f"a question of the kind {question.kind!r} is not answered here (W6 to W8)")
 
 
 def _engine_value(value):
@@ -292,23 +122,21 @@ def _past_stop(run, what: str, last: float) -> str:
     return f"{what} is past the stop at {last:g} s{named}"
 
 
-def _answer(run, question) -> Answer:
-    if isinstance(question, Compare):
-        return _compare(run, question)
-    if isinstance(question, Evidence):
-        return _evidence(run, question)
-    if isinstance(question, Variant):
-        raise TypeError("a variant needs the form's other run: call variant(make_run, question) (W7)")
-    if isinstance(question, VectorAt):
-        return _vector(run, question)
+def _answer(run, question, records) -> Answer:
+    if question.kind == "compare":
+        return _compare(run, question, records)
+    if question.kind == "evidence":
+        return _evidence(run, question, records)
+    if question.kind == "vector":
+        return _vector(run, question, records)
     value, label = _value(run, question)
     return Answer(value=value, label=label, run=run)
 
 
-def _vector(run, question: VectorAt) -> Answer:
+def _vector(run, question, records) -> Answer:
     """A vector reading: each axis's reading (answer), its values as a Vector; the first axis's error stands for all
     (E802), and the label is estimated where any axis's is."""
-    parts = [answer(run, part) for part in question.parts]
+    parts = [answer(run, part, records) for part in question.args["parts"]]
     for part in parts:
         if part.error is not None:
             return Answer(error=part.error, run=run)
@@ -317,61 +145,50 @@ def _vector(run, question: VectorAt) -> Answer:
 
 
 def _value(run, question):
-    if isinstance(question, Constant):
-        return question.value, "proven"
-    if isinstance(question, (Arith, Negate, Power, Call)):
+    args, kind = question.args, question.kind
+    if kind == "literal":
+        return _engine_value(args["value"]), "proven"
+    if kind in ("arith", "negate", "power", "call"):
         return _expression(run, question)
-    scene = run.scene
-    label = "estimated" if readings.world_estimate(scene) is not None else "proven"
-    if isinstance(question, At):
-        if isinstance(question.moment, Event):
-            occurrence = _occurrence(run, question.moment)
-            return _hull(run, question.of, _span_of(occurrence), occurrence), label
-        return _at(run, question.of, _seconds(question.moment)), label
-    if isinstance(question, AtEach):
-        occurrences = _occurrences(run, question.label)
-        return [_hull(run, question.of, _span_of(o), o) for o in occurrences], label
-    if isinstance(question, Extreme):
-        return _extreme(run, question.of, question.kind), label
-    if isinstance(question, (Window, Event)):
-        event = question.event if isinstance(question, Window) else question
-        occurrence = _occurrence(run, event)
+    label = "estimated" if readings.world_estimate(run.scene) is not None else "proven"
+    if kind == "window":
+        occurrence = _occurrence(run, args["event"].name, args["k"].n)
         if hasattr(occurrence.watch, "part"):  # an action world's watch: its window is an estimate (A10.14)
             label = "estimated"
         return occurrence.window, label
-    raise TypeError(f"a question of the kind {type(question).__name__} is not answered here (W6 to W9)")
+    of = _Of(args["body"].name, args["role"].word, AXES[args["axis"].word])
+    if kind == "at":
+        if "event" in args:
+            occurrence = _occurrence(run, args["event"].name, 1)
+            return _hull(run, of, _span_of(occurrence), occurrence), label
+        return _at(run, of, args["time"].to_quantity().value), label
+    if kind == "at_each":
+        return [_hull(run, of, _span_of(o), o) for o in _occurrences(run, args["event"].name)], label
+    if kind == "extreme":
+        return _extreme(run, of, args["kind"].word), label
+    raise TypeError(f"a question of the kind {kind!r} is not answered here (W6 to W9)")
 
 
 def _expression(run, question):
     """An expression over readings (W6): each operand's range, then the engine's operation on the ranges (evaluate's
     operations), the label "estimated" where an operand is. A refusal of the engine's arithmetic is E406 at the
     expression's span (S19)."""
-    if isinstance(question, Arith):
-        parts = [_value(run, question.left), _value(run, question.right)]
-
-        def compute():
-            return evaluate.combine_values(question.op, parts[0][0], parts[1][0])
-    elif isinstance(question, Negate):
-        parts = [_value(run, question.of)]
-
-        def compute():
-            return evaluate.negate_value(parts[0][0])
-    elif isinstance(question, Power):
-        parts = [_value(run, question.of)]
-
-        def compute():
-            return evaluate.power_value(parts[0][0], question.exponent)
-    else:
-        parts = [_value(run, arg) for arg in question.args]
-
-        def compute():
-            return evaluate.call_value(question.name, [value for value, _ in parts])
+    args, kind = question.args, question.kind
+    operands = (args["left"], args["right"]) if kind == "arith" else args["args"] if kind == "call" else (args["of"],)
+    parts = [_value(run, operand) for operand in operands]
+    values = [value for value, _ in parts]
     label = "estimated" if any(part_label == "estimated" for _, part_label in parts) else "proven"
     try:
-        return compute(), label
+        if kind == "arith":
+            return evaluate.combine_values(args["op"].word, *values), label
+        if kind == "negate":
+            return evaluate.negate_value(values[0]), label
+        if kind == "power":
+            return evaluate.power_value(values[0], args["exponent"].n), label
+        return evaluate.call_value(args["name"].word, values), label
     except (ArithmeticError, ValueError, DimensionError) as refusal:
         raise _Refused(errors.Error(
-            code="E406", primary=question.span,
+            code="E406", primary=errors.Span.parse(question.span),
             message=f"the engine's arithmetic refuses this expression: {refusal}",
             help=errors.CODES["E406"]["help"],
         )) from None
@@ -387,7 +204,7 @@ def _body_id(run, name):
         raise _Cannot(f"there is no body {name!r} in the run") from missing
 
 
-def _samples(run, component: Component):
+def _samples(run, component: _Of):
     """The body's trace, its times, and the (x, v, a) of its axis at each sample, each a Quantity with its range."""
     scene = run.scene
     trace = scene.trace(_body_id(run, component.body))
@@ -551,12 +368,6 @@ def _extreme(run, component, kind):
     return best
 
 
-def _seconds(moment):
-    if isinstance(moment, Quantity):
-        return moment.value
-    return float(moment)
-
-
 # ---- events ----------------------------------------------------------------------------------------------------------
 
 
@@ -568,21 +379,16 @@ def _occurrences(run, label):
     return run.scene.occurrences(watch)
 
 
-def _window(run, event: Event):
-    """E[k].time: the k-th occurrence's window as a range (W6)."""
-    return _occurrence(run, event).window
-
-
-def _occurrence(run, event: Event):
+def _occurrence(run, label: str, k: int):
     """The k-th occurrence of the event, with a proven window (W6)."""
-    occurrences = _occurrences(run, event.label)
+    occurrences = _occurrences(run, label)
     if not occurrences:
-        raise _Cannot(f"the event {event.label} never occurs in the run")
-    if event.k > len(occurrences):
-        raise _Cannot(f"{event.label} occurs {len(occurrences)} times; there is no occurrence {event.k}")
-    occurrence = occurrences[event.k - 1]
+        raise _Cannot(f"the event {label} never occurs in the run")
+    if k > len(occurrences):
+        raise _Cannot(f"{label} occurs {len(occurrences)} times; there is no occurrence {k}")
+    occurrence = occurrences[k - 1]
     if occurrence.window is None:
-        raise _Cannot(f"the window of {event.label} occurrence {event.k} is not proven")
+        raise _Cannot(f"the window of {label} occurrence {k} is not proven")
     return occurrence
 
 
@@ -596,9 +402,9 @@ def _span_of(occurrence):
 # ---- W8 and W9 -------------------------------------------------------------------------------------------------------
 
 
-def _compare(run, question: Compare) -> Answer:
+def _compare(run, question, records) -> Answer:
     """compare (W8): the verdict is proven from the two sides' ranges; it is labelled estimated where either side is."""
-    left, right = _answer(run, question.left), _answer(run, question.right)
+    left, right = _answer(run, question.args["left"], records), _answer(run, question.args["right"], records)
     label = "estimated" if "estimated" in (left.label, right.label) else "proven"
     return Answer(value=_agreement(left.value, right.value), label=label, run=run)
 
@@ -616,38 +422,43 @@ def _parts(value):
     return value.components if isinstance(value, Vector) else (value,)
 
 
-def evidence_row(run, question: Evidence):
-    """The row of an `evidence` line (W9) as a preset's evidence function gives it: (theory, prediction, measurement)
-    and, where the line has `with model`, the model error of the run's scene named by the label as a fourth
+def _model(run, question):
+    """The model error a `with model` clause names, from the run's scene; None without the clause (E802 where the scene
+    holds no such label)."""
+    if "model" not in question.args:
+        return None
+    label, models = question.args["model"].text, run.scene.model_errors()
+    if label not in models:
+        raise _Cannot(f"there is no model error {label!r} in the program")
+    return models[label]
+
+
+def evidence_row(run, question, records=None):
+    """The row of an `evidence` question (W9) as a preset's evidence function gives it: (theory, prediction,
+    measurement) and, where the line has `with model`, the model error of the run's scene named by the label as a fourth
     (`Preset.evidence`, `readings.evidence_rows`). A label the scene does not hold is E802 (_Cannot)."""
-    prediction, _ = _value(run, question.prediction)
-    measurement = datasets.find(question.key)[question.label]
-    if question.model_label is None:
-        return (question.theory, prediction, measurement)
-    models = run.scene.model_errors()
-    if question.model_label not in models:
-        raise _Cannot(f"there is no model error {question.model_label!r} in the program")
-    return (question.theory, prediction, measurement, models[question.model_label])
+    return _row(run, question, records)[0]
 
 
-def _evidence(run, question: Evidence) -> Answer:
+def _row(run, question, records):
+    args = question.args
+    prediction, label = _value(run, args["prediction"])
+    key, record = args["key"].text, args["label"].text
+    measurement = (records or {}).get((key, record)) or datasets.find(key)[record]
+    model = _model(run, question)
+    row = (args["theory"].text, prediction, measurement)
+    return (row if model is None else row + (model,)), label
+
+
+def _evidence(run, question, records) -> Answer:
     """evidence (W9, S25): the prediction's range against the dataset's measurement, through simulation.data.compare.
     The model error is the run's scene's, named by its label (`with model`); a label the program does not hold is E802."""
-    prediction, label = _value(run, question.prediction)
-    measurement = question.measurement
-    if measurement is None:
-        measurement = datasets.find(question.key)[question.label]
-    model = None
-    if question.model_label is not None:
-        models = run.scene.model_errors()
-        if question.model_label not in models:
-            raise _Cannot(f"there is no model error {question.model_label!r} in the program")
-        model = models[question.model_label]
+    (theory, prediction, measurement, *model), label = _row(run, question, records)
     try:
-        comparison = data.compare(question.theory, prediction, measurement, model)
+        comparison = data.compare(theory, prediction, measurement, model[0] if model else None)
     except DimensionError as refusal:  # S25: the prediction, the record and the model error share one dimension
         raise _Refused(errors.Error(
-            code="E415", primary=question.span,
+            code="E415", primary=errors.Span.parse(question.span),
             message=f"the prediction is in {prediction.dimension}, and the record in {measurement.value.dimension}"
                     f" (or its model error): {refusal}",
             help=errors.CODES["E415"]["help"],

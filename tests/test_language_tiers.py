@@ -14,7 +14,9 @@ from pathlib import Path
 
 import pytest
 
-from simulation.language import check, errors, names, parser, stance, statements, tables
+from types import SimpleNamespace
+
+from simulation.language import check, errors, names, parser, tables
 
 ROOT = Path(__file__).resolve().parents[1]
 ACCEPTED = ROOT / "tests" / "language" / "accepted"
@@ -40,11 +42,11 @@ def run(text, file=FILE, table=None):
     program = parser.parse_program(text, path=file)
     assert program.tree is not None, program.errors
     resolution = names.resolve(program.tree, file=file, source=text, declared=program.declared)
-    found = list(program.errors) + list(resolution.errors)
-    found += list(statements.check(program.tree, file=file, source=text, resolution=resolution).errors)
-    found += list(check.check(program.tree, file=file, sources={file: text.split("\n")}, names=resolution).errors)
-    result = stance.check(program.tree, file=file, source=text, table=table)
-    return result, found + list(result.errors)
+    result = check.check(program.tree, file=file, source=text, table=table, resolution=resolution)
+    found = list(program.errors) + list(resolution.errors) + list(result.errors)
+    stance_only = SimpleNamespace(errors=tuple(e for e in result.errors if e.code in STANCE_CODES), needed=result.needed,
+                                  tier=result.tier, axes=result.axes)
+    return stance_only, found
 
 
 def only(result, code):

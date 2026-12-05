@@ -22,7 +22,7 @@ import pytest
 from mathematics.quantity import METRE
 from mathematics.vector import Vector
 
-from simulation.language import defaults, engine_values, lower, run, signatures, tables
+from simulation.language import check, defaults, engine_values, lower, run, signatures, tables
 from simulation.language.syntax import TokenKind
 from simulation.scene import Scene
 from tests.test_language_defaults import parse
@@ -82,7 +82,7 @@ def test_the_boundary_has_no_default_and_its_absence_is_refused_with_E605(table)
     boundary = table.top["field_grid"].slots["boundary"]
     assert boundary["required"] is True and "default" not in boundary
     text = 'scene "E"\naxes 1\ntier 11c\nfield_grid "Line"\n  cells 200\n  cell 0.01 m\n  stop at 1e-3 s\n'
-    found = defaults.counts(parse(text), file="example.scene", source=text, table=table)
+    found = check.check(parse(text), file="example.scene", source=text, table=table).errors
     codes = [(error.code, error.message) for error in found]
     assert ("E605", "boundary of field_grid has no value and no default") in codes, codes
 

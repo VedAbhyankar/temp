@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 
 from physics.rotation import shapes
-from simulation.language import lower, signatures, tables
+from simulation.language import lower, pipeline, signatures, tables
 from simulation.scene import Scene
 from tests.test_language_tier00 import _checkable, _construct, _lines
 
@@ -213,12 +213,12 @@ def test_a_body_without_a_shape_has_no_turning_default():
 
 
 def test_a_shape_without_a_mass_is_refused_with_e423_at_the_shape():
-    errors = lower.diagnose(_program_of("body Bare\n  shape ring 0.3 m"), file=FILE)
+    errors = pipeline.check(_program_of("body Bare\n  shape ring 0.3 m"), file=FILE).errors
     assert [error.code for error in errors] == ["E423"], errors
 
 
 def test_an_angle_without_a_shape_is_refused_with_e423():
-    errors = lower.diagnose(_program_of("body Dot\n  mass 1.0 kg\n  angle 0.5 rad"), file=FILE)
+    errors = pipeline.check(_program_of("body Dot\n  mass 1.0 kg\n  angle 0.5 rad"), file=FILE).errors
     assert [error.code for error in errors] == ["E423"], errors
 
 
@@ -237,4 +237,4 @@ def test_each_tier6_corpus_program_lowers_or_waits_for_a_word_of_a_later_sprint(
 
 def test_the_program_that_waited_on_force_checks_now():
     text = (CORPUS / "COUPLE_AND_PUSH.scene").read_text(encoding="utf-8")
-    assert list(lower.diagnose(text, file="COUPLE_AND_PUSH.scene")) == []
+    assert list(pipeline.check(text, file="COUPLE_AND_PUSH.scene").errors) == []

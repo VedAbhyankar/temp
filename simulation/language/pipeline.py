@@ -8,12 +8,14 @@ failure of the compiler is E901 on the first line. A fragment (a specification e
 
 from __future__ import annotations
 
+import dataclasses
 import difflib
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
 
-from simulation.language import action, errors, expand, form as F, lexer, lower, names, parser, printer, tables
+from simulation.language import action, check as check_module, errors, expand, form as F, lexer, lower, names, parser
+from simulation.language import printer, tables
 
 ROOT = Path(__file__).resolve().parents[2]
 STAGES = ("lex", "parse", "link", "check", "lower", "run")
@@ -57,6 +59,14 @@ class Linked:
     expansion: object = None
 
 
+@dataclass(frozen=True)
+class _Elided:
+    """A name that the lines a fragment's `...` stands for declare: a name token with no span (B16, B26)."""
+
+    text: str
+    span: object = None
+
+
 def link_stage(text: str, *, file: str, folder: Optional[Path] = None, root: Optional[Path] = ROOT,
                parsed: Optional[parser.ParsedProgram] = None, table=None, elided=()) -> Linked:
     """Parse to linked: includes resolved against worlds/scene.lock (E701 to E705), names resolved (E301 to E310)."""
@@ -74,7 +84,7 @@ def link_stage(text: str, *, file: str, folder: Optional[Path] = None, root: Opt
         if program.tree is None:
             return Linked(file, text, flat, origin, parts, program, None, _sorted(found + list(program.errors)),
                           expansion)
-    declared = tuple(program.declared) + tuple(lower._Elided(name) for name in elided)
+    declared = tuple(program.declared) + tuple(_Elided(name) for name in elided)
     resolution = names.resolve(program.tree, file=file, source=flat, constructs=table, declared=declared)
     return Linked(file, text, flat, origin, parts, program, resolution, _sorted(found + list(resolution.errors)),
                   expansion)
@@ -83,26 +93,23 @@ def link_stage(text: str, *, file: str, folder: Optional[Path] = None, root: Opt
 # ---- check, lower ----------------------------------------------------------------------------------------------
 
 
-def _lowering(linked: Linked, table, elided=()):
-    return lower._Lowering(linked.parsed, linked.text, linked.file, table, linked.flat, linked.origin, linked.parts,
-                           elided=elided)
-
-
-def check_stage(linked: Linked, *, table=None, elided=()) -> tuple:
-    """Linked to the errors of types, units, slots, statements, counts, tiers, axes and assumptions (the link's
-    errors not repeated)."""
-    if linked.parsed.tree is None:
-        return ()
+def check_stage(linked: Linked, *, table=None) -> check_module.Checked:
+    """Linked to the check stage's result: the errors of types, units, slots, statements, counts, tiers, axes and
+    assumptions (the link's errors not repeated), the values, the axes and the tier, in one walk (check.py)."""
     table = table if table is not None else tables.load_constructs()
-    found = _lowering(linked, table, elided).checks(strict=False)
-    return _sorted(e for e in found if e not in linked.errors)
+    if linked.parsed.tree is None:
+        return check_module.Checked((), {}, (), 1, "0", "0")
+    checked = check_module.check(linked.parsed.tree, file=linked.file, source=linked.flat, table=table,
+                                 resolution=linked.resolution)
+    return dataclasses.replace(checked, errors=tuple(e for e in checked.errors if e not in linked.errors))
 
 
-def lower_stage(linked: Linked, *, table=None):
+def lower_stage(linked: Linked, *, table=None, checked=None):
     """A checked program to its form: the Scene calls in their order (I1 to I3); Tiers 0 and 1 pass through the action
     IR (action.through)."""
     table = table if table is not None else tables.load_constructs()
-    form = _lowering(linked, table).form()
+    checked = checked if checked is not None else check_stage(linked, table=table)
+    form = lower._Lowering(linked, checked, table).form()
     form, _world = action.through(form)
     return action.with_its_integrator(form)  # A10.9: a world of the action's rows names the step it is taken by
 
@@ -135,7 +142,8 @@ def check(text: str, *, file: str, folder: Optional[Path] = None, root: Optional
     sources = {file: tuple(text.split("\n"))}
     try:
         linked = link_stage(text, file=file, folder=folder, root=root, table=table, elided=tuple(declare))
-        found = list(linked.errors) + list(check_stage(linked, table=table, elided=tuple(declare)))
+        checked = check_stage(linked, table=table)
+        found = list(linked.errors) + list(checked.errors)
         if any(error.primary.file != file for error in found) and linked.expansion is not None:
             sources.update(linked.expansion.sources)
         if fragment:
@@ -146,7 +154,7 @@ def check(text: str, *, file: str, folder: Optional[Path] = None, root: Optional
         if fragment or declare:
             return Checked(file, (), sources, None, FRAGMENT_REASON)
         try:
-            lowered = lower_stage(linked, table=table)
+            lowered = lower_stage(linked, table=table, checked=checked)
         except lower.LowerError as refusal:
             return Checked(file, tuple(refusal.errors), sources, None, FAILED)
         except lower.NotLowered as waiting:
