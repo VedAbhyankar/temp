@@ -4,19 +4,37 @@ Two pucks float in deep space, a 2 kg puck and a 1 kg puck 1 m from it, with a c
 
 ### The calculator's answer
 
-With the third law, the light puck gets +6 N and the heavy one −6 N for 1 s: accelerations of +6 and −3 m/s², velocities after the push of +6 and −3 m/s. Their momenta, 1 × 6 = +6 and 2 × (−3) = −6 kg m/s, sum to zero, as they did at rest, and their centre of mass stays at (2 × 0 + 1 × 1)/3 = 1/3 m all the way. With the push on the light puck alone, it reaches 6 m/s as before, the heavy puck stays at rest, and the pair's momentum grows to 6 kg m/s in 1 s with nothing pushed the other way. Its centre of mass accelerates at 6/3 = 2 m/s² for the second the push lasts and then moves on at 2 m/s: it is 1/3 + 1 + 4 = 5⅓ m along at 3 s. The pair has propelled itself.
+With the third law, the light puck gets +6 N and the heavy one −6 N for 1 s: accelerations of +6 and −3 m/s², velocities after the push of +6 and −3 m/s. Their momenta, $1 kg × 6 m/s = +6$ and $2 kg × (−3 m/s) = −6 kg m/s$, sum to zero, as they did at rest, and their centre of mass stays at
+
+$$
+X = \frac{2 × 0 + 1 × 1}{3} m = \frac13 m
+$$
+
+all the way. With the push on the light puck alone, it reaches 6 m/s as before, the heavy puck stays at rest, and the pair's momentum grows to 6 kg m/s in 1 s with nothing pushed the other way. Its centre of mass accelerates at $6 N / 3 kg = 2 m/s²$ for the second the push lasts and then moves on at 2 m/s:
+
+$$
+X(3 s) = \frac13 m + \tfrac12 × 2 m/s² × (1 s)² + 2 m/s × 2 s = 5\tfrac13 m
+$$
+
+The pair has propelled itself.
+
+::: figure run
+quantity: position
+mark: 3 | t = 3 s: light puck 16 m
+caption: The pucks' positions against time, read from the run: in the honest pair the two curves part about a centre of mass that stays at $\tfrac13 m$; in the one-sided pair the heavy puck stays at rest and the light puck's line carries the centre away at 2 m/s.
+:::
 
 ### In the scene
 
-A flat scene with no field, stepped every 0.01 s. The honest pair, a 2 kg and a 1 kg puck at (0, 2) and (1, 2) m, carries a pair of forces named *spring*: (6, 0) N on the light puck and (−6, 0) N on the heavy one, set together and scheduled to end together at 1 s (A2.15). The one-sided pair, the same pucks at (0, −2) and (1, −2) m, carries a force *spring* of (6, 0) N on the light puck alone, scheduled to end at 1 s. The scene stops at 3 s.
+A flat scene with no field, stepped every 0.01 s by Störmer–Verlet on the action. The honest pair, a 2 kg and a 1 kg puck at (0, 2) and (1, 2) m, carries a pair of forces named *spring*: (6, 0) N on the light puck and (−6, 0) N on the heavy one, set together and scheduled to end together at 1 s (A2.15). The one-sided pair, the same pucks at (0, −2) and (1, −2) m, carries a force *spring* of (6, 0) N on the light puck alone, scheduled to end at 1 s. The scene stops at 3 s.
 
 ### Look
 
 At t = 0.01 s, after the first step the system's momentum reads (0.06, 0) kg m/s, all of it the one-sided pair's. The Environment panel's Laws table reads momentum *changes, as the environment allows*, from 0.01 s, because named forces act besides the fields: the scene promises no conservation law while forces are given from outside, and the run shows the law failing at its first step.
 
-At t = 1 s, the pushes end. The honest light puck is at (3.97 ± 0.03, 2) m moving at 6 m/s, the honest heavy one at (−1.485 ± 0.015, 2) m moving at −3 m/s (the calculator: 4 and −1.5 m; the ranges are forward Euler's lag, ½ a t dt). The one-sided light puck is at (3.97 ± 0.03, −2) m at 6 m/s; its partner has not moved. The system's momentum is (6 ± 5.1e-14, 0) kg m/s, its kinetic energy 45 J: 27 J in the honest pair, 18 J in the other.
+At t = 1 s, the pushes end. The honest light puck is at (4, 2) m moving at 6 m/s, the honest heavy one at (−1.5, 2) m moving at −3 m/s, the calculator's 4 and −1.5 m, each within $5 × 10^{-14} m$. The one-sided light puck is at (4, −2) m at 6 m/s; its partner has not moved. The system's momentum is (6, 0) kg m/s, its kinetic energy 45 J: 27 J in the honest pair, 18 J in the other.
 
-At t = 3 s, the honest pucks are at −7.485 ± 0.015 m and 15.97 ± 0.03 m: their centre of mass, (2 × (−7.485) + 1 × 15.97)/3, is 1/3 m, where it began, to the last digit, since Euler's lags on the two pucks are in the ratio of their accelerations and cancel in the weighted sum. The one-sided pair's centre is at (2 × 0 + 15.97)/3 = 5.32 ± 0.01 m, holding the calculator's 5⅓ m, and moving at 2 m/s.
+At t = 3 s, the honest pucks are at −7.5 m and 16 m: their centre of mass, $(2 × (−7.5) + 1 × 16)/3$, is $\tfrac13 m$, where it began. The one-sided pair's centre is at $(2 × 0 + 16)/3 = 5\tfrac13 m$, the calculator's, to rounding (16/3 m ± 1 × 10⁻¹³ m), and moving at 2 m/s.
 
 ### What it shows
 

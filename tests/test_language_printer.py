@@ -504,7 +504,11 @@ def test_the_show_words_are_the_presets_SHOWS():
     from simulation.presets.preset import SHOWS as PRESET_SHOWS
 
     # The presets label `time graphs` with a space; the language writes the word time_graphs (section 2.7).
-    assert printer.SHOWS == tuple(word.replace(" ", "_") for word in PRESET_SHOWS)
+    # The presets' last two shows, the phase portrait and the section, are drawn by the sandbox: the language names
+    # the others, in the presets' order.
+    named = tuple(word.replace(" ", "_") for word in PRESET_SHOWS)
+    assert printer.SHOWS == named[: len(printer.SHOWS)]
+    assert named[len(printer.SHOWS) :] == ("phase_portrait", "section")
 
 
 def test_a_part_file_holds_its_title_and_its_params_with_no_header(table):

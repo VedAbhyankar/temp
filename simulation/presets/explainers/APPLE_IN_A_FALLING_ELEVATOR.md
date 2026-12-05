@@ -4,25 +4,31 @@ An elevator's cable snaps 100 m above the ground, and an apple lets go 1.5 m abo
 
 ### The calculator's answer
 
-The scene steps in its own frame, fixed to the ground, where both bodies fall: at 100 m the Earth pulls with g = G M / r² = 9.81993 m/s², and after 1 s each moves at 9.82 m/s and has dropped 4.9 m. The passenger reads the scene from the elevator. Her coordinates are x' = x − X, with X the elevator's place. Differentiating twice gives a' = a − A: the apple's acceleration less the elevator's. Multiply by m and use a = F / m:
+The scene steps in its own frame, fixed to the ground, where both bodies fall: at 100 m the Earth pulls with $g = GM/r² = 9.81993 m/s²$, and after 1 s each moves at 9.82 m/s and has dropped 4.9 m. The passenger reads the scene from the elevator. Her coordinates are $x' = x − X$, with $X$ the elevator's place. Differentiating twice gives $a' = a − A$: the apple's acceleration less the elevator's. Multiply by $m$ and use $a = F/m$:
 
-m a' = F − m A.
+$$
+m a' = F − m A
+$$
 
-In her frame the second law holds once one force more is counted, the frame force −m A. For the apple it is 0.2 kg × 9.82 m/s² = 1.964 N upward, and it cancels the weight. She sees a' = 0 and a body with no net force on it: the first law holds there again.
+In her frame the second law holds once one force more is counted, the frame force $−m A$. For the apple it is $0.2 kg × 9.82 m/s² = 1.964 N$ upward, and it cancels the weight. She sees a' = 0 and a body with no net force on it: the first law holds there again.
 
-Almost. The apple is 1.5 m higher, farther from the Earth's centre, where the pull is weaker. g(r) = G M / r² falls by 2 g Δh / R over a height Δh, so the apple's own acceleration is smaller than the elevator's by 2 × 9.81993 × 1.5 / 6.371 × 10⁶ = 4.624 × 10⁻⁶ m/s². In the elevator the apple accelerates upward at that rate, away from the floor. It is the tide: the frame force −m A is the same on every body, and the Earth's pull is not.
+Almost. The apple is 1.5 m higher, farther from the Earth's centre, where the pull is weaker. $g(r) = GM/r²$ falls by $2gΔh/R$ over a height $Δh$, so the apple's own acceleration is smaller than the elevator's:
+
+$$
+\frac{2 g Δh}{R} = \frac{2 × 9.81993 m/s² × 1.5 m}{6.371 × 10⁶ m} = 4.624 × 10⁻⁶ m/s²
+$$ In the elevator the apple accelerates upward at that rate, away from the floor. It is the tide: the frame force −m A is the same on every body, and the Earth's pull is not.
 
 ### In the scene
 
-A flat scene, x across and y up, on the Earth (`set_planet("earth")`), stepped every 1 ms. The Elevator, 1000 kg, starts at rest at (0, 100) m and the Apple, 0.2 kg, at rest at (0, 101.5) m. One call reads the scene from a frame riding the elevator (`set_frame`, A2.20): its origin at the elevator's centre, its axes parallel to the scene's. After every step the scene checks the first law's verdict in that frame: each body's acceleration there, less the forces counted there over its mass, must hold zero within its ranges, or the step fails (A2.20). The scene stops at 1 s.
+A flat scene, x across and y up, on the Earth (`set_planet("earth")`), stepped every 1 ms by Störmer–Verlet on the action, whose position and velocity carry rounding ranges near $10^{-8} m$. The Elevator, 1000 kg, starts at rest at (0, 100) m and the Apple, 0.2 kg, at rest at (0, 101.5) m. One call reads the scene from a frame riding the elevator (`set_frame`, A2.20): its origin at the elevator's centre, its axes parallel to the scene's. After every step the scene checks the first law's verdict in that frame: each body's acceleration there, less the forces counted there over its mass, must hold zero within its ranges, or the step fails (A2.20). The scene stops at 1 s.
 
 ### Look
 
 The Frame tab lists every body as the elevator reads it.
 
-At t = 0.5 s, in the scene's frame the elevator is at (0, 98.775 ± 0.0025) m, moving at 4.90996 m/s downward. In the elevator's frame the apple is at (0, 1.5 ± 0.0049) m. Its real force reads (0, −1.96398) N, its weight; the frame's force reads (0, 1.96398) N. Its acceleration there reads (0, 4.62396 × 10⁻⁶ ± 2 × 10⁻⁷) m/s²: the tide, by hand 4.624 × 10⁻⁶. Its velocity there is (0, 2.31198 × 10⁻⁶ ± 2.4 × 10⁻⁷) m/s, the tide's acceleration times 0.5 s. What the forces leave unexplained, (0, 2.2 × 10⁻¹⁶ ± 4 × 10⁻⁷) m/s², holds zero: the laws hold.
+At t = 0.5 s, in the scene's frame the elevator is at (0, 98.7725 ± 1 × 10⁻⁸) m, moving at 4.90996 m/s downward. In the elevator's frame the apple is at (0, 1.5000006 ± 2 × 10⁻⁸) m, 0.578 µm above where it began. Its real force reads (0, −1.96398) N, its weight; the frame's force reads (0, 1.96398) N. Its acceleration there reads (0, 4.62396 × 10⁻⁶) m/s²: the tide, by hand $4.624 × 10⁻⁶ m/s²$. Its velocity there is (0, 2.31198 × 10⁻⁶ ± 8 × 10⁻⁸) m/s, the tide's acceleration times 0.5 s. What the forces leave unexplained holds zero within its range: the laws hold.
 
-At t = 1 s, both bodies move at 9.81992 m/s downward and have fallen 4.9 m. In the elevator the apple is still at (0, 1.5 ± 0.0098) m, and rises away from the floor at (0, 4.62396 × 10⁻⁶ ± 6.1 × 10⁻⁷) m/s. The 2.3 µm it has risen lies far inside its place's range, 9.8 mm, which Euler's declared error sets; its velocity, read from the state now, shows the tide plainly. The elevator reads itself at rest at its own origin, its weight 9819.93 N and its frame force cancelling.
+At t = 1 s, both bodies move at 9.81992 m/s downward and have fallen 4.91 m. In the elevator the apple is at (0, 1.5000023 ± 8 × 10⁻⁸) m, risen $½ a t² = 2.312 µm$ away from the floor, and moves at (0, 4.62396 × 10⁻⁶ ± 1.6 × 10⁻⁷) m/s, the tide's acceleration times 1 s. The rise lies well outside its range, 0.08 µm, so the run resolves it. The elevator reads itself at rest at its own origin, its weight 9819.93 N and its frame force cancelling.
 
 ### What it shows
 

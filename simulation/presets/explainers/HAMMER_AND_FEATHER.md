@@ -4,19 +4,37 @@ At the end of the third moonwalk of Apollo 15, on 2 August 1971, David Scott hel
 
 ### The calculator's answer
 
-The Moon pulls each body with a force in proportion to its mass, F = m g, where g is the Moon's pull per kilogram at its surface, G M / R² = 4.9028001 × 10¹² m³/s² / (1 737 400 m)² = 1.62422 m/s². Each body resists with the same mass, so its acceleration is a = F/m = g, and the mass cancels. All three fall the 1.6 m in t = √(2 × 1.6 / 1.62422) = 1.40363 s, landing at 2.2798 m/s. Their weights differ by a factor of two hundred thousand: 2.14396 N on the 1.32 kg hammer, 0.0487265 N on the 0.03 kg feather, 9745.3 N on the elephant.
+The Moon pulls each body with a force in proportion to its mass, $F = m g$, where $g$ is the Moon's pull per kilogram at its surface:
+
+$$
+g = \frac{GM}{R²} = \frac{4.9028001 × 10¹² m³/s²}{(1\,737\,400 m)²} = 1.62422 m/s²
+$$
+
+Each body resists with the same mass, so its acceleration is $a = F/m = g$, and the mass cancels. All three fall the 1.6 m in
+
+$$
+t = \sqrt{\frac{2h}{g}} = \sqrt{\frac{2 × 1.6 m}{1.62422 m/s²}} = 1.40363 s
+$$
+
+landing at 2.2798 m/s.
+
+::: figure run
+quantity: position
+mark: 0.5 | t = 0.5 s: 1.39697 m
+caption: The three bodies' heights against time, read from the run: one curve, since the mass cancels from the fall, $y = h − ½ g t²$.
+::: Their weights differ by a factor of two hundred thousand: 2.14396 N on the 1.32 kg hammer, 0.0487265 N on the 0.03 kg feather, 9745.3 N on the elephant.
 
 ### In the scene
 
-A flat scene standing on the Moon, its real pull, G M / r² toward its centre 1 737 400 m below the origin (`set_planet("moon")`, A5.27), stepped every millisecond by forward Euler. The Hammer (1.32 kg), the Feather (0.03 kg) and the Elephant (6000 kg) start at rest 1.6 m up, side by side. The hammer's and the feather's masses and the height are the figures of the mission's report; the elephant is the thought experiment's. A watch asks when each reaches the ground, y = 0; the scene stops at 1.5 s.
+A flat scene standing on the Moon, its real pull, $GM/r²$ toward its centre 1 737 400 m below the origin (`set_planet("moon")`, A5.27), stepped every millisecond by Störmer–Verlet on the action. The Hammer (1.32 kg), the Feather (0.03 kg) and the Elephant (6000 kg) start at rest 1.6 m up, side by side. The hammer's and the feather's masses and the height are the figures of the mission's report; the elephant is the thought experiment's. A watch asks when each reaches the ground, y = 0; the scene stops at 1.5 s.
 
 ### Look
 
 At t = 0 s, the Inspector reads the weights: hammer (0, −2.14396) N, feather (0, −0.0487265) N, elephant (0, −9745.3) N. The feather and the elephant, off the line to the Moon's centre, are pulled very slightly toward it along x as well: 8.4 × 10⁻⁹ N and 0.017 N.
 
-At t = 0.5 s, all three read 1.39738 ± 0.00041 m up, moving at −0.812108 m/s (the calculator: 1.39697 m). The heights agree to every printed digit.
+At t = 0.5 s, all three read 1.39697 ± 1.7 × 10⁻⁸ m up, moving at −0.812108 m/s, the calculator's 1.39697 m. The heights agree to every printed digit.
 
-At t = 1.405 s, all three landings are noticed in one step, each window from 1.403 to 1.405 s holding the calculator's 1.40363 s, each validated. Each body over its window lies within 0.0003 ± 0.0034 m of the ground, falling at 2.2804 ± 0.0016 m/s.
+At t = 1.4035 s, all three landings are noticed in one step, each window from 1.403 to 1.404 s holding the calculator's 1.40363 s, each validated. Each body over its window runs from 1.4 mm above the ground to 0.8 mm below it, falling at 2.2788 to 2.2804 m/s.
 
 ### What it shows
 
@@ -24,7 +42,7 @@ Galileo's result, derived: every body falls alike because the mass that a pull a
 
 ### Try
 
-Give the feather a named force of (0, −0.000487) N, 1% of its weight, as if its gravitational mass were 1% larger: it lands at 1.39667 s by the calculator, noticed at 1.398 s, 7 ms before the hammer. Move the scene to the Earth with `scene.set_planet("earth")` in place of the Moon: all three land together again, at 0.57084 s.
+Give the feather a named force of (0, −0.000487) N, 1% of its weight, as if its gravitational mass were 1% larger: it lands at 1.39667 s by the calculator, noticed at 1.397 s, 7 ms before the hammer's 1.404 s. Move the scene to the Earth with `scene.set_planet("earth")` in place of the Moon: all three land together again, at 0.57084 s by the calculator, noticed at 0.571 s.
 
 ### Sources
 

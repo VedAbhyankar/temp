@@ -55,10 +55,16 @@ $ python tools/world.py principles tests/language/tutorial/09_rod_pendulum.scene
 The theory
   newtonian: Galilean relativity, absolute time (A0.1), action at a distance (A5.1); the motion is the path that makes the action stationary (A10.1).
 Symmetries and what they keep (Noether)
-  the world: a shift in time leaves L unchanged by its form (promised, A10.6), so it keeps E = T + U, the energy: -7.85617939 at the start, -7.856179505 at the end (drift 1.5e-08 of it)
+  the world: a shift in time leaves L unchanged by its form (promised, A10.6), so it keeps E = T + U, the energy: -7.85617939 at the start, -7.856179505 at the end (drift 1.5e-8 of it)
   the world: a shift of the angle Bob.theta changes L, so the momentum conjugate to Bob.theta is not kept
 The framework's invariance
   the world: the planet, a field held fixed, breaks translations and boosts: an idealization whose small parameter is m/M
+Phase space (Hamilton)
+  the world: H(q, p) = p . q_dot - L at p = dL/dq_dot, the Legendre transform of L (A10.5)
+  the world: H = T + U = E: the places hold no t and T is quadratic in q_dot. At the start H = -7.85617939 J
+  the world: H at the stop -7.856179505 J, drift 1.5e-8 of it (kept)
+  the step: stormer-verlet, h = 0.001 s. Symplectic defect max |Phi^T Omega Phi - Omega| = 0 at the start, against rounding 3.6e-15 (estimate): symplectic (A10.7); det Phi - 1 = 0
+  Liouville: a loop of 32 states about the start in (q1, p1), carried 200 steps: area 1.237303957e-5 J s -> 1.237303957e-5 J s; the curve's change by Richardson's rule -7.8e-13 of it, bound 1.1e-11 (the rule's own error + 200 x 16 EPS, an estimate): kept within the bound (Liouville)
 Well-posedness
   every mass is positive: the kinetic term is positive definite
 Constraints
@@ -95,7 +101,7 @@ along it at once.
 
 The start must lie on the constraint. The compiler refuses a rod 1.2 m long with the bob 1 m from the pivot.
 
-<!-- include: 09_rod_too_long.scene -->
+<!-- include: 09_error_rod_too_long.scene -->
 ```scene
 scene "A rod too long"
 axes 2
@@ -113,12 +119,12 @@ constraint rod distance(Bob, Pivot) = 1.2 m
 stop at 1 s
 ```
 
-<!-- run: stage check 09_rod_too_long.scene -->
+<!-- run: stage check 09_error_rod_too_long.scene -->
 ```console
-$ python tools/world.py stage check tests/language/tutorial/09_rod_too_long.scene
-tests/language/tutorial/09_rod_too_long.scene:13:12-43: error E444: Bob does not start on the constraint: |r| = 1 ± 4.5e-16 m against 1.2 ± 2.7e-16 m, r . v = 0 m^2/s.
+$ python tools/world.py stage check tests/language/tutorial/09_error_rod_too_long.scene
+tests/language/tutorial/09_error_rod_too_long.scene:13:12-43: error E444: Bob does not start on the constraint: |r| = 1 ± 4.5e-16 m against 1.2 ± 2.7e-16 m, r . v = 0 m^2/s.
   help: start the particle at the rod's length from its anchor, moving across the rod.
-tests/language/tutorial/09_rod_too_long.scene: 1 errors.
+tests/language/tutorial/09_error_rod_too_long.scene: 1 errors.
 ```
 
 ## A bead on a turning hoop
@@ -156,11 +162,17 @@ $ python tools/world.py principles tests/language/tutorial/09_turning_hoop.scene
 The theory
   newtonian: Galilean relativity, absolute time (A0.1), action at a distance (A5.1); the motion is the path that makes the action stationary (A10.1).
 Symmetries and what they keep (Noether)
-  the world: a shift in time leaves L unchanged at every state judged (evidence, A10.13), so it keeps h, the Jacobi integral (not E: the constraint moves): -0.1091654544 at the start, -0.1091653602 at the end (drift 8.6e-07 of it)
+  the world: a shift in time leaves L unchanged at every state judged (evidence, A10.13), so it keeps h, the Jacobi integral (not E: the constraint moves): -0.1091654544 at the start, -0.1091653602 at the end (drift 8.6e-7 of it)
   the world: a shift of the angle theta changes L, so the momentum conjugate to theta is not kept
   the world: E = T + U is not kept, -0.06319568499 J at the start and 0.08376180639 J at the end: the constraint moves, and the motor that moves Bead's constraint (its place_by holds t) does work on the body
 The framework's invariance
   the world: the planet, a field held fixed, breaks translations and boosts: an idealization whose small parameter is m/M
+Phase space (Hamilton)
+  the world: H(q, p) = p . q_dot - L at p = dL/dq_dot, the Legendre transform of L (A10.5)
+  the world: H is the Jacobi integral T2 - T0 + U; E = T + U differs from it, since the places hold t. At the start H = -0.1091654544 J, E = -0.06319568499 J
+  the world: H at the stop -0.1091653602 J, drift 8.6e-7 of it (kept)
+  the step: implicit-midpoint, h = 0.001 s. Symplectic defect max |Phi^T Omega Phi - Omega| = 0 at the start, against rounding 3.6e-15 (estimate): symplectic (A10.7); det Phi - 1 = -2.2e-16
+  Liouville: a loop of 32 states about the start in (q1, p1), carried 200 steps: area 6.522713712e-8 J s -> 6.522713535e-8 J s; the curve's change by Richardson's rule -1e-9 of it, bound 1.5e-8 (the rule's own error + 200 x 16 EPS, an estimate): kept within the bound (Liouville)
 Well-posedness
   every mass is positive: the kinetic term is positive definite
 Constraints
@@ -226,13 +238,19 @@ $ python tools/world.py principles tests/language/tutorial/09_damped_oscillator.
 The theory
   newtonian: Galilean relativity, absolute time (A0.1), action at a distance (A5.1); the motion is the path that makes the action stationary (A10.1).
 Symmetries and what they keep (Noether)
-  the world: a shift in time leaves L unchanged by its form (promised, A10.6), but the Rayleigh force breaks it, so it keeps nothing: E falls (below): 0.16 at the start, 4.977791508e-05 at the end (drift 1 of it)
+  the world: a shift in time leaves L unchanged by its form (promised, A10.6), but the Rayleigh force breaks it, so it keeps nothing: E falls (below): 0.16 at the start, 4.977791508e-5 at the end (drift 1 of it)
   the world: a translation along x changes L, so the momentum along x is not kept
   the world: a translation along y changes L, so the momentum along y is not kept
   the world: a turn about the anchor leaves L unchanged at every state judged (evidence, A10.13), so it keeps the angular momentum: 0 at the start, -0 at the end (drift 0)
-  the world: E falls from 0.16 J to 4.977791508e-05 J, by 0.15995 J; the integral of 2R dt over the run is 0.15995 J (the trapezoid rule on 400 states): the Rayleigh force takes 2R of power (Lagrange-d'Alembert)
+  the world: E falls from 0.16 J to 4.977791508e-5 J, by 0.15995 J; the integral of 2R dt over the run is 0.15995 J (the trapezoid rule on 400 states): the Rayleigh force takes 2R of power (Lagrange-d'Alembert)
 The framework's invariance
   the world: an anchor, a field held fixed, breaks translations and boosts: an idealization whose small parameter is m/M
+Phase space (Hamilton)
+  the world: H(q, p) = p . q_dot - L at p = dL/dq_dot, the Legendre transform of L (A10.5)
+  the world: H = T + U = E: the places hold no t and T is quadratic in q_dot. At the start H = 0.16 J
+  the world: H at the stop 4.977791508e-5 J, drift 1 of it (not kept)
+  the step: rk4, h = 0.001 s. Symplectic defect max |Phi^T Omega Phi - Omega| = 0.0008 at the start, against rounding 1.4e-14 (estimate): NOT symplectic; det Phi - 1 = -0.0016
+  Liouville: a loop of 32 states about the start in (q1, p1), carried 200 steps: area 1.248578061e-6 J s -> 1.06396804e-6 J s; the curve's change by Richardson's rule -0.15 of it, bound 0.00011 (the rule's own error + 200 x 16 EPS, an estimate): falls: the Rayleigh force contracts phase space
 Well-posedness
   every mass is positive: the kinetic term is positive definite
   the world: a central potential U ~ r^2 about the anchor: Bertrand's theorem gives closed bound orbits (n = -1 or 2)
@@ -349,10 +367,11 @@ $ python tools/world.py theory --map tests/language/tutorial/09_probe.scene
 subsystem  theory                from s  to s  margin at end
 Probe      newtonian             0       0.6   0.9986 (v/c)
 Probe      special_relativistic  0.6     3     8.79e+51 (hbar t/(m L^2))
-crossing    t 0.599586 s                                   step 0.599..0.6 s  estimate
+crossing    Probe at t 0.599586 s                          step 0.599..0.6 s  estimate
 edge        newtonian -> special_relativistic              v/c 0.2001
 correction  0.01001                                        share 0.01         margin 1.002 -> 0.9986
 map         q and p carry over; v = p/sqrt(m^2 + p^2/c^2)  p x 1              v x 0.980555
+H           0 -> -1.76727e+16 J                            jump -1.767e+16 J  0.009818 of p^2/2m (the edge's model error)
 ```
 
 The places and the momentum carry over at the crossing: under one force, p = F t in both theories. The new theory
