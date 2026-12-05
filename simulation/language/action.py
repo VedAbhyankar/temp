@@ -15,8 +15,9 @@ A program lowers to one ActionWorld:
   carried as they stand.
 
 Two lowerings leave the IR. `calls` gives the Scene calls: a term the engine already steps exactly (a uniform field in
-closed form, the planet's field by its own law) lowers to the engine's call with the term's data, so a Tier 0 or 1
-program run through the IR is bit for bit today's run (tools/language_parity.py --action); a world written with the
+closed form, the planet's field by its own law) lowers to the engine's call with the term's data; a body with a mass
+steps by its action (`step_by_action`), Tier 2's given forces as potentials uniform in space, -F . x, read from the
+Scene over each step (tools/language_parity.py --action compares the runs within ranges); a world written with the
 action's own rows lowers to one `add_action_system` call, stepped by Tier 10's integrators. `systems` gives the
 LagrangianSystem of each independent group of particles (physics.analytical.lagrangian, A10.1), whose Euler-Lagrange
 equations, by nested duals, are checked against the Scene's accelerations (`equations_agree`) and read by the
@@ -46,12 +47,20 @@ AXIS_NAMES = ("x", "y", "z", "w")
 # The calls of Tiers 0 and 1 and what each is in the action (section 1 of the plan).
 PARTICLE_CALLS = ("add_object", "add_body", "add_rate_object", "add_path", "add_curve")
 APPARATUS_CALLS = ("set_step_size", "set_axes", "carry_model_error", "watch_position", "watch_velocity",
-                   "watch_meeting", "stop_when", "stop_at_time", "set_clock_register", "bend", "set_integrator")
+                   "watch_meeting", "stop_when", "stop_at_time", "set_clock_register", "bend", "set_integrator",
+                   "set_frame", "set_third_law")
+# Tier 2: a force given as a vector acts the same at every place, the gradient of U = -F . x (A2.12): a potential
+# term, with t where it is scheduled; a pair is -F . (x1 - x2), a potential of the relative place (A2.15).
+FORCE_CALLS = ("set_force", "schedule_force", "set_force_pair", "schedule_force_pair")
+# Tier 2's bends that leave the body outside L = 1/2 m |v|^2 - U: Aristotle's v = F/k (A2.3), a first-order law;
+# a directional inertia (A2.21), T = 1/2 v . M v with a tensor M the body's step does not hold. Their bodies keep the
+# engine's step, labelled.
+UNSTEPPED_BENDS = ("A2.3", "A2.21")
 FIELD_CALLS = ("set_planet", "schedule_acceleration")
 NONVARIATIONAL_CALLS = ("rest_when",)
 STEP_BY_ACTION = True  # the bodies with a mass step by their action (A10.9); tools/language_parity.py turns it off
 # for the side it compares against, today's closed forms
-ACTION_TIERS = ("0", "1")  # the tiers whose programs lower through the IR in A1 (section 5)
+ACTION_TIERS = ("0", "1", "2")  # the tiers whose programs lower through the IR (section 5; Tier 2 in A5)
 
 
 class NotAction(Exception):
@@ -139,10 +148,10 @@ def _ref_name(value):
 
 
 def from_form(form: F.Form) -> ActionWorld:
-    """The action of a Tier 0 or Tier 1 program from its form: every call is a particle, a term, a constraint, a
+    """The action of a program of Tiers 0 to 2 from its form: every call is a particle, a term, a constraint, a
     non-variational part or apparatus. NotAction names the first call that is none of these."""
     if str(form.tier.needed) not in ACTION_TIERS and str(form.tier.stated) not in ACTION_TIERS:
-        raise NotAction(f"tier {form.tier.stated or form.tier.needed}: A1 lowers Tiers 0 and 1 (section 5)")
+        raise NotAction(f"tier {form.tier.stated or form.tier.needed}: the IR lowers Tiers 0 to 2 (section 5, A5)")
     particles, terms, constraints, nonvariational, apparatus, bends = [], [], [], [], [], []
     for index, call in enumerate(form.calls):
         method = call.method
@@ -163,6 +172,8 @@ def from_form(form: F.Form) -> ActionWorld:
             body = _ref_name(_value(call, "object_id"))
             data = {k: a.value for k, a in call.args.items() if k != "object_id"}
             terms.append(Part("scheduled field", f"a field added to {body}'s from a moment", (body,), data, index))
+        elif method in FORCE_CALLS:
+            terms.append(_force_part(call, index))
         elif method in NONVARIATIONAL_CALLS:
             body = _ref_name(_value(call, "object_id"))
             nonvariational.append(Part("impact", f"{body} comes to rest where its watch fires (a perfectly inelastic "
@@ -172,12 +183,60 @@ def from_form(form: F.Form) -> ActionWorld:
         elif method in APPARATUS_CALLS:
             apparatus.append(Part("apparatus", method, origin=index))
             if method == "bend":
-                bends.append(_text(_value(call, "assumption")) or _text(_value(call, "rule")) or "a bend")
+                bends.append(_text(_value(call, "assumption")) or _text(_value(call, "assumption_id"))
+                             or _text(_value(call, "rule")) or "a bend")
+            if method == "set_third_law" and not getattr(_value(call, "on"), "on", True):
+                bends.append("A2.19")  # the third law off: a pair acts on its first body alone
         else:
             raise NotAction(f"the call {method} (from `{call.word}`) has no place in the action yet")
+    if "A2.19" in bends:
+        terms = [_one_sided(t) if t.kind == "pair force" else t for t in terms]
+    for bend in UNSTEPPED_BENDS:
+        if bend in bends:
+            nonvariational.append(_unstepped(bend, particles))
     theory = "galilean" if bends else "newtonian"
     return ActionWorld(theory, form.axes, tuple(particles), (), tuple(terms), tuple(constraints),
                        tuple(nonvariational), tuple(apparatus), tuple(str(b) for b in bends), form)
+
+
+def _force_part(call, index):
+    """A Tier 2 force as a potential term: a given force on one body, U = -F . x, or a pair, U = -F . (x1 - x2)
+    (A2.12, A2.15); scheduled, it holds the moment it begins (A0.26) and L holds t. A force `none` ends the one of its
+    name."""
+    method = call.method
+    pair = method.endswith("_pair")
+    if pair:
+        bodies = (_ref_name(_value(call, "first_id")), _ref_name(_value(call, "second_id")))
+    else:
+        bodies = (_ref_name(_value(call, "object_id")),)
+    force = _value(call, "force")
+    data = {"name": _value(call, "name"), "force": None if isinstance(force, F.Word) else force,
+            "time": _value(call, "time") if method.startswith("schedule") else None}
+    name = _text(data["name"])
+    when = "" if data["time"] is None else f" from {data['time'].value:g} s"
+    if data["force"] is None:
+        what = f"the force {name!r} ends{when}"
+    elif pair:
+        what = f"the pair {name!r}{when}: U = -F . ({bodies[0]} - {bodies[1]}), a potential of the relative place"
+    else:
+        what = f"the force {name!r} on {bodies[0]}{when}: U = -F . x, uniform in space"
+    return Part("pair force" if pair else "given force", what, bodies, data, index)
+
+
+def _one_sided(part):
+    """A pair with the third law off (A2.19): the force on its first body alone, U = -F . x1."""
+    label = part.label.replace(f"U = -F . ({part.bodies[0]} - {part.bodies[1]}), a potential of the relative place",
+                               f"on {part.bodies[0]} alone (third law off, A2.19): U = -F . x")
+    return replace(part, kind="one-sided pair force", label=label)
+
+
+def _unstepped(bend, particles):
+    named = tuple(p.name for p in particles if p.mass is not None)
+    if bend == "A2.3":
+        return Part("first-order law", "Aristotle's law, v = F/k (A2.3 bent): a first-order law with no Lagrangian of "
+                    "the form T - U; the engine's step moves the bodies", named, {})
+    return Part("directional inertia", "a directional inertia (A2.21 bent): T = 1/2 v . M v with a tensor M, a "
+                "kinetic term the IR does not hold yet; the engine's step moves the bodies", named, {})
 
 
 def _particle(call, index):
@@ -228,7 +287,8 @@ def calls(world: ActionWorld) -> tuple:
             out.append(replace(call, args=args))
         elif call.method != "step_by_action":  # made again below, from the world
             out.append(call)
-    for particle in world.free if STEP_BY_ACTION else ():  # a body with a mass steps by its action's Stormer-Verlet (A10.9); a body with no
+    unstepped = any(b in world.bends for b in UNSTEPPED_BENDS)
+    for particle in world.free if STEP_BY_ACTION and not unstepped else ():  # a body with a mass steps by its action's Stormer-Verlet (A10.9); a body with no
         # mass, its acceleration given, keeps the closed form: a zero-degree-of-freedom constraint x(t), exact
         if particle.mass is not None and particle.place is not None and particle.velocity is not None:
             made = form.calls[particle.origin]
@@ -303,10 +363,22 @@ def systems(world: ActionWorld) -> tuple:
     """The LagrangianSystem of each group of free particles of a world read from a form. Tier 0 and 1 bodies do not
     interact, so the action separates: each particle is its own group, L_k = 1/2 m |v|^2 - U_k (per unit mass where
     the body has no mass). A rate law and a path have no Lagrangian of this form and are left out (labelled)."""
+    if any(b in world.bends for b in UNSTEPPED_BENDS):
+        return ()  # A2.3, A2.21 bent: the bodies follow no L = 1/2 m |v|^2 - U (labelled among the non-variational)
     axes = world.axes
     planet = _planet_terms(world)
     groups = []
+    joined = _joined(world)
+    done = set()
     for particle in world.free:
+        if particle.name in done:
+            continue
+        if particle.name in joined:
+            group = _forced_group(world, joined[particle.name], planet)
+            done.update(joined[particle.name])
+            if group is not None:
+                groups.append(group)
+            continue
         q = _components(particle.place, axes)
         q_dot = _components(particle.velocity, axes)
         if q is None or q_dot is None:
@@ -328,6 +400,66 @@ def systems(world: ActionWorld) -> tuple:
         groups.append(Group((particle.name,), _single(particle.name, axes, params, uniform is not None,
                                                      len(scheduled), pulled), q, q_dot))
     return tuple(groups)
+
+
+FORCE_KINDS = ("given force", "pair force", "one-sided pair force")
+
+
+def _joined(world):
+    """{name: the names of its group}: the particles a Tier 2 force acts on, joined where a pair acts on both (third
+    law on), in the order of the world's particles."""
+    order = [p.name for p in world.free]
+    owner = {}
+    for term in world.terms:
+        if term.kind not in FORCE_KINDS:
+            continue
+        acted = term.bodies if term.kind == "pair force" else term.bodies[:1]
+        merged = set(acted)
+        for name in acted:
+            merged |= owner.get(name, {name})
+        for name in merged:
+            owner[name] = merged
+    return {name: tuple(n for n in order if n in members) for name, members in owner.items() if name in order}
+
+
+def _forced_group(world, names, planet):
+    """The group of particles joined by Tier 2's forces: action_world.forced_system with each force's schedule."""
+    axes = world.axes
+    particles = {p.name: p for p in world.free}
+    q, q_dot = [], []
+    params = {"per_s2": Quantity(1.0, DIMENSIONLESS / (SECOND * SECOND))}
+    for k, name in enumerate(names):
+        particle = particles[name]
+        if particle.mass is None or particle.place is None or particle.velocity is None:
+            return None
+        q += list(_components(particle.place, axes))
+        q_dot += list(_components(particle.velocity, axes))
+        params[f"m{k}"] = particle.mass.to_quantity()
+    keyed = {}
+    for term in world.terms:
+        if term.kind not in FORCE_KINDS or term.bodies[0] not in names:
+            continue
+        key = (term.bodies, _text(term.data["name"]))
+        if key not in keyed:
+            index = names.index
+            signs = [(index(term.bodies[0]), 1)]
+            if term.kind == "pair force":
+                signs.append((index(term.bodies[1]), -1))
+            keyed[key] = (signs, [])
+        keyed[key][1].append(term)
+    forces = []
+    for j, (signs, terms) in enumerate(keyed.values()):
+        for e, term in enumerate(terms):
+            if term.data["force"] is not None:
+                params[f"f{j}_{e}"] = _vector(term.data["force"], axes)
+            if term.data["time"] is not None:
+                params[f"t{j}_{e}"] = term.data["time"].to_quantity()
+        forces.append((signs, len(terms)))
+    pulled = planet is not None
+    if pulled:
+        params["gm"], params["radius"] = planet
+    system = action_world.forced_system(names, axes, params, forces, pulled)
+    return Group(tuple(names), system, tuple(q), tuple(q_dot))
 
 
 def _vector(value, axes):
@@ -366,12 +498,15 @@ def equations_agree(world: ActionWorld, scene, names) -> list:
     """For each group, the Euler-Lagrange accelerations at the start (by nested duals, in the proven arithmetic) beside
     the Scene's acceleration of the body then: [(name, from the action, from the Scene, agree)]."""
     rows = []
+    axes = world.axes
     for group in systems(world):
         found = group.system.accelerations(list(group.q), list(group.q_dot), Quantity(0.0, SECOND))
-        body = names.get(("body", group.names[0]))
-        engine = scene.acceleration_now(getattr(body, "id", body))
-        action = Vector(*found) if len(found) > 1 else found[0]
-        rows.append((group.names[0], action, engine, bool(agrees(action, engine))))
+        for k, name in enumerate(group.names):
+            body = names.get(("body", name))
+            engine = scene.acceleration_now(getattr(body, "id", body))
+            part = found[k * axes:(k + 1) * axes] if len(group.names) > 1 else found
+            action = Vector(*part) if len(part) > 1 else part[0]
+            rows.append((name, action, engine, bool(agrees(action, engine))))
     return rows
 
 

@@ -65,13 +65,15 @@ def _groups(world, scene, names):
     for group in action.systems(world):
         start = (list(group.q), list(group.q_dot), Quantity(0.0, SECOND))
         states = [start]
-        body = names.get(("body", group.names[0])) if names else None
-        if scene is not None and body is not None:
-            end = readings.reading_of(scene, getattr(body, "id", body))
-            x = list(end.x.components) if hasattr(end.x, "components") else [end.x]
-            v = list(end.v.components) if hasattr(end.v, "components") else [end.v]
+        bodies = [names.get(("body", name)) if names else None for name in group.names]
+        if scene is not None and all(body is not None for body in bodies):
+            x, v = [], []
+            for body in bodies:  # a group of Tier 2 holds every particle a pair joins, in the group's order
+                end = readings.reading_of(scene, getattr(body, "id", body))
+                x += list(end.x.components) if hasattr(end.x, "components") else [end.x]
+                v += list(end.v.components) if hasattr(end.v, "components") else [end.v]
             states.append((x, v, Quantity(_float(scene.time), SECOND)))
-        found.append((group.names[0], group.system, states))
+        found.append((" and ".join(group.names), group.system, states))
     return found
 
 
@@ -183,19 +185,20 @@ def symmetries(world, system, states):
     rows = []
     judged = list(states) + [_probe(states[0])]
     for term in world.terms:  # a scheduled field acts from its moment: judge L while it acts as well
-        if term.kind == "scheduled field":
+        if term.kind == "scheduled field" or _switched(term):
             start = term.data["time"].to_quantity()
             until = term.data.get("until")
             end = until.to_quantity() if hasattr(until, "to_quantity") else start + Quantity(2.0, SECOND)
             q, v, _t = _probe(states[0])
             judged.append((q, v, 0.5 * (start + end)))
-    scheduled = any(t.kind == "scheduled field" for t in world.terms)
+    scheduled = any(t.kind == "scheduled field" or _switched(t) for t in world.terms)
     moving = _places_move(system, states[0])
     verdict = noether.BROKEN if scheduled else noether.verdict(system, noether.TimeShift(), judged)
     a, b = _drift(system, noether.TimeShift(), states)
     kept = "E = T + U, the energy" if not moving else "h, the Jacobi integral (not E: the constraint moves)"
     if scheduled:
-        kept = "nothing: the field switches at its moment, a jump of L in t"
+        what = "field" if any(t.kind == "scheduled field" for t in world.terms) else "force"
+        kept = f"nothing: the {what} switches at its moment, a jump of L in t"
     if any(p.kind == "dissipation" for p in world.nonvariational):
         verdict = f"{verdict} by L alone, broken by the Rayleigh force"
         kept = "nothing: E falls (below)"
@@ -228,6 +231,11 @@ def symmetries(world, system, states):
     return rows
 
 
+def _switched(term):
+    """Whether a Tier 2 force term holds t: set or ended at a moment (A0.26)."""
+    return term.kind in action.FORCE_KINDS and term.data.get("time") is not None
+
+
 def _places_move(system, state):
     """Whether the places hold t (a rheonomic constraint): h and E then differ."""
     q, v, t = ([_float(x) for x in state[0]], [_float(x) for x in state[1]], _float(state[2]))
@@ -243,8 +251,12 @@ def report(world, scene=None, names=None):
     """The sections of the principles report, each (title, [lines])."""
     sections = []
     theory = world.theory + (f"; bends {', '.join(world.bends)} (an alternate universe)" if world.bends else "")
+    outside = [b for b in action.UNSTEPPED_BENDS if b in world.bends]
+    motion = ("the motion is the path that makes the action stationary (A10.1)." if not outside else
+              f"with {', '.join(outside)} bent the bodies follow no stationary action: the engine steps them, and the "
+              "sections below list them as outside the action.")
     sections.append(("The theory", [f"{theory}: Galilean relativity, absolute time (A0.1), action at a distance "
-                                    "(A5.1); the motion is the path that makes the action stationary (A10.1)."]))
+                                    f"(A5.1); {motion}"]))
     groups = _groups(world, scene, names)
     _SCENE["scene"] = scene
     impacted = {p.bodies[0] for p in world.nonvariational if p.kind == "impact" and p.bodies}
@@ -283,6 +295,14 @@ def report(world, scene=None, names=None):
         if translations and all(v != noether.BROKEN for v in translations):
             invariance.append(f"{label}: every translation is kept and T = 1/2 m |v|^2: L is Galilean invariant "
                               "(a boost changes it by a total time derivative; the centre of mass moves uniformly)")
+        elif any(t.kind in ("given force", "one-sided pair force") and t.bodies[0] in label.split(" and ")
+                 for t in world.terms):
+            source = "a push with no reaction (third law off, A2.19)" if any(
+                t.kind == "one-sided pair force" and t.bodies[0] in label.split(" and ") for t in world.terms) \
+                else "a force from outside"
+            invariance.append(f"{label}: {source}, uniform in space (U = -F . x), breaks the translation "
+                              "along it and keeps the others; a boost changes L by F . u t, a total time derivative, "
+                              "so L stays Galilean invariant")
         elif any(t.kind == "uniform field" for t in world.terms) and label in [t.bodies[0] for t in world.terms
                                                                                 if t.bodies]:
             invariance.append(f"{label}: a uniform field breaks the translation along it and keeps the others; a "
@@ -302,7 +322,7 @@ def report(world, scene=None, names=None):
                          f"{table.num(work, 6)} J "
                          "(the trapezoid rule on 400 states): the Rayleigh force takes 2R of power (Lagrange-d'Alembert)")
     sections.append(("Symmetries and what they keep (Noether)", lines or ["no system with degrees of freedom"]))
-    sections.append(("The framework's invariance", invariance or ["no free particle"]))
+    sections.append(("The framework's invariance", invariance or ["no free particle the action holds"]))
     sections.append(("Phase space (Hamilton)", phase_space(world, groups, scene)))
     sections.append(("Well-posedness", _posedness(world, groups)))
     sections.append(("Constraints", _constraints(world)))
@@ -384,9 +404,12 @@ def phase_space(world, groups, scene=None):
         if len(states) > 1:
             q1, v1, t1 = _floats(states[-1][0]), _floats(states[-1][1]), _float(states[-1][2])
             h1 = _float(system.hamiltonian(q1, _floats(system.momenta(q1, v1, t1)), t1))
-            share = abs(h1 - h) / max(abs(h), 1e-300)
+            share = abs(h1 - h) / abs(h) if h != 0.0 else None
             kept = "kept" if not any(part.kind == "dissipation" for part in world.nonvariational) else "not kept"
-            lines.append(f"{label}: H at the stop {_shown(h1)} J, drift {table.num(share)} of it ({kept})")
+            if any(t.kind == "scheduled field" or _switched(t) for t in world.terms):
+                kept = "not kept: L holds t where a force or a field switches"
+            drift = f"drift {table.num(share)} of it" if share is not None else f"change {table.num(h1 - h)} J from 0"
+            lines.append(f"{label}: H at the stop {_shown(h1)} J, {drift} ({kept})")
     if record is None:
         if lines:
             lines.append("the step's symplectic defect and Liouville's cloud are measured over the run of a world of "
@@ -639,6 +662,10 @@ def drivers(world):
     for term in world.terms:
         if term.kind == "scheduled field":
             found.append((f"the field switched on at its moment ({term.label})", term.bodies[0]))
+        elif term.kind == "given force" and term.data.get("force") is not None:
+            found.append((f"a push from outside the bodies ({term.label})", term.bodies[0]))
+        elif term.kind == "one-sided pair force" and term.data.get("force") is not None:
+            found.append((f"a push with no reaction ({term.label})", term.bodies[0]))
     for part in world.nonvariational:
         if part.kind == "dissipation":
             found.append(("the Rayleigh force, the drag of a medium outside the bodies,", ", ".join(part.bodies) or

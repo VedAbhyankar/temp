@@ -2154,8 +2154,9 @@ class Scene(
         pulled = self._acts_on("planet", obj)
         if pulled:
             params["gm"], params["radius"] = PLANETS[self.planet]
-        system = action_world.particle_system(obj.name, axes, params, False, 0, pulled)
-        self._action_bodies[object_id] = [system, None]
+        params["f"] = Vector.zero(axes, NEWTON) if axes > 1 else _quantity.Quantity(0.0, NEWTON)
+        system = action_world.particle_system(obj.name, axes, params, False, 0, pulled, forced=True)
+        self._action_bodies[object_id] = [system, None, None, params, pulled]
         self._world = None
         logger.info("step_by_action: %s", object_id)
 
@@ -2166,9 +2167,19 @@ class Scene(
     def _action_step(self, obj):
         """One Stormer-Verlet step of a body held by its action (A10.9), its truncation estimated (A5.6)."""
         held = self._action_bodies[obj.id]
+        if self._constraints.force_on(obj.id):  # A10.9: the action holds the planet's pull and the given forces
+            raise ValueError(f"{obj.name} has a constraint's force its action does not hold (A10.9)")
+        given = [f for f in obj.forces.values() if f is not None]  # A2.12: the named forces, as set for this step
+        total = held[3]["f"] * 0.0
+        for f in given:
+            total = total + f
+        key = tuple((c.value, c.radius) for c in total) if hasattr(total, "components") else (total.value, total.radius)
+        if key != held[2]:  # A2.12, A0.26: a force set or ended; -f . x is the body's U over the step
+            from simulation import action_world
+            held[3] = dict(held[3], f=total)
+            held[0] = action_world.particle_system(obj.name, self.axes, held[3], False, 0, held[4], forced=True)
+            held[1], held[2] = None, key
         system, h, t = held[0], self._step_size, self._time
-        if self._forces_on(obj, weight=False):  # A10.9: the action holds the planet's pull alone
-            raise ValueError(f"{obj.name} has a force its action does not hold (A10.9)")
         x, v = obj.particle.x, obj.particle.v
         line = not hasattr(x, "components")
         q, w = ([x], [v]) if line else (list(x.components), list(v.components))

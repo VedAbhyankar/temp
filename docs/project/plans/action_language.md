@@ -426,3 +426,22 @@ A5.4. Machine-printed pi: DRIVEN_PENDULUM and the tutorial's 02_angle_radians (`
       MOON_LIBRATION's `tilt 6.283185307179587e-06 rad (exactly)` and the frozen corpus copies stay: they are the
       preset's own binary64 values, printed by the translator, and `exactly` is their contract with the preset's
       parity; `pi` carries a range.
+A5.5. Tier 2 lowers through the IR (ACTION_TIERS 0 to 2). A force given as a vector is uniform in space, so it is
+      the gradient of U = -F . x: a potential term, not a non-variational one. A scheduled force is the same term with
+      t in L (A0.26): Lagrange's equations of L(q, q_dot, t) give m a = F(t), so the push in time is variational too;
+      the time shift is broken and the report says so. Reason: a force is non-variational only where no U(q, t)
+      gives it (drag, a force of the velocity); Tier 2's programs hold no such force, so no Rayleigh or
+      Lagrange–d'Alembert term enters yet. A pair is U = -F . (x1 - x2), of the relative place; with the third law
+      off (A2.19) it is -F . x1.
+A5.6. The Scene steps a body by its action with f, the sum of its named forces, read at the step's start and held
+      over it (A0.26), as -f . x in its particle system (`particle_system(..., forced=True)`); a change of f makes
+      the system again. The Scene keeps the bookkeeping of forces (names, schedules, pairs, the third law); the IR's
+      terms give the report's systems (`action_world.forced_system`) and the check of the accelerations at the start.
+      A constraint's force on such a body is refused (A10.9).
+A5.7. A2.3 (Aristotle's v = F/k) and A2.21 (a directional inertia) bent leave the bodies to the engine's step: the
+      first is a first-order law with no L = T - U, the second a tensor T the IR does not hold yet. Each is a labelled
+      part, and the report says the bodies follow no stationary action. A defect on the way: the IR read a bend's id
+      from `assumption`, and the bend call names it `assumption_id`, so every bend read "a bend".
+A5.8. Parity: 25 presets, 18 equal, 7 "readings differ"; each difference is explained in
+      docs/lab/language_cutover.md (five are one step of motion at a watch the preset's wider range fires one step
+      later; two are evidence figures that the action's narrower ranges move in the last bits).

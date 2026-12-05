@@ -74,9 +74,11 @@ def value_of(obj):
     return quantity(obj)
 
 
-def particle_system(name, axes, params, uniform, scheduled, pulled):
+def particle_system(name, axes, params, uniform, scheduled, pulled, forced=False):
     """One particle's system: q its place's components; U = -m a . x for a uniform field (per unit mass, m = 1), minus
-    m a_k . x for each scheduled field while it acts, plus the planet's pull (A5.27)."""
+    m a_k . x for each scheduled field while it acts, plus the planet's pull (A5.27); `forced`, minus f . x for the
+    sum f of the body's given forces over the step (Tier 2, A2.12: a force uniform in space is the gradient of
+    -f . x, so it is variational)."""
     coordinates = Coordinates(*((f"{name}.{AXIS_NAMES[i]}", METRE) for i in range(axes)))
 
     def places(q, t, p):
@@ -90,11 +92,49 @@ def particle_system(name, axes, params, uniform, scheduled, pulled):
         for k in range(scheduled):
             if _acts(t, getattr(p, f"from{k}"), getattr(p, f"until{k}", None)):
                 total = total - p.m * _dot(getattr(p, f"a{k}"), x)
+        if forced:
+            total = total - _dot(p.f, x)
         if pulled:
             total = total + planet_pull(p.m, x, p.gm, p.radius)
         return total
 
     return LagrangianSystem(coordinates, params, potential, places=places, masses=("m",), name=name)
+
+
+def forced_system(names, axes, params, forces, pulled):
+    """Particles joined by Tier 2's given forces (A2.12, A2.15), one system: q the places' components in the order of
+    `names`, particle k of mass params m{k}. `forces` is a list of (signs, count): signs [(k, s)] gives the force's
+    term -s F(t) . x_k on each particle it acts on (a pair, third law on: (first, +1) and (second, -1), so U =
+    -F . (x1 - x2), a potential of the relative place; one end alone where the third law is off, A2.19); F(t) is the
+    value of the last of its `count` entries whose moment t{j}_{e} has come (params f{j}_{e}, a vector in N, or
+    missing where the entry ends the force; t{j}_{e} missing where the entry acts from the start, A0.26). The planet
+    pulls each particle where `pulled` (A5.27)."""
+    coordinates = Coordinates(*((f"{name}.{AXIS_NAMES[i]}", METRE) for name in names for i in range(axes)))
+    count = len(names)
+
+    def places(q, t, p):
+        return [numbers.vector(*q[k * axes:(k + 1) * axes]) for k in range(count)]
+
+    def potential(q, t, p):
+        xs = [_place_vector(q, k * axes, axes) for k in range(count)]
+        total = 0.0 * (p.m0 * _dot(xs[0], xs[0]) * p.per_s2)  # a zero of the kind and dimension of an energy
+        for j, (signs, entries) in enumerate(forces):
+            now = None
+            for e in range(entries):
+                start = getattr(p, f"t{j}_{e}", None)
+                if start is None or _middle(t) >= _middle(start):
+                    now = getattr(p, f"f{j}_{e}", None)
+            if now is None:
+                continue
+            for k, sign in signs:
+                total = total - sign * _dot(now, xs[k])
+        if pulled:
+            for k in range(count):
+                total = total + planet_pull(getattr(p, f"m{k}"), xs[k], p.gm, p.radius)
+        return total
+
+    return LagrangianSystem(coordinates, params, potential, places=places,
+                            masses=tuple(f"m{k}" for k in range(count)), name=" and ".join(names))
 
 
 def _place_vector(q, offset, axes):

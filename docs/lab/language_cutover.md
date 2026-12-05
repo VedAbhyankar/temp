@@ -76,3 +76,47 @@ ten bodies of GALILEOS_FOLIO_116V_FLIGHTS had one stall on both paths). A run of
 
 Nothing of Tiers 0 and 1. The later tiers lower as before (`action.through` gives the reason: "A1 lowers Tiers 0 and 1"),
 and follow tier by tier.
+
+## Tier 2 through the action (2026-12-05, milestone A5)
+
+Every program of Tier 2 that needs Tier 2 or less lowers through the action IR. DIRECTIONAL_INERTIA needs Tier 5
+(its `integrator velocity_verlet`) and keeps today's path.
+
+| call | in the action |
+|---|---|
+| `set_force` | a potential term U = -F . x: the force is uniform in space, so it is the gradient of U (A2.12) |
+| `schedule_force` | the same term from its moment (A0.26); L holds t, so the time shift is broken at the switch |
+| `set_force_pair`, `schedule_force_pair` | a potential of the relative place, U = -F . (x1 - x2) (A2.15); the translations are kept |
+| `set_third_law off` | the bend A2.19: a pair acts on its first body alone, U = -F . x1; the translation along F is broken |
+| `bend A2.3` | non-variational: Aristotle's v = F/k, a first-order law; the engine steps the bodies |
+| `set_frame` | apparatus: the frame the scene is read in; the scene steps in its own inertial frame (A2.10) |
+
+A body with a mass steps by Störmer–Verlet on L = 1/2 m |v|^2 - U. U holds the planet's pull and -f . x, with f the sum
+of the body's named forces over the step, read from the Scene at the step's start (A0.26). Where f changes, the
+body's system is made again and a0 is evaluated again. A force uniform in space and constant over the step adds a
+constant acceleration, which Störmer–Verlet steps exactly. Drag and other forces of the velocity do not occur in
+Tier 2's programs; no Rayleigh or Lagrange–d'Alembert term is needed yet.
+
+The principles report joins the particles that one pair acts on into one group (`action._joined`), so the momentum
+of the pair is judged as one quantity.
+
+### Parity (`python tools/language_parity.py --tier 2 --action`)
+
+25 presets, one batch: 18 equal, 7 "readings differ". Every one lowers through the IR, and at the start the
+Euler-Lagrange accelerations agree with the Scene's in all 25.
+
+| program | what differs | why |
+|---|---|---|
+| CANNON_PUSH | a body's state at event 1 | event step (below) |
+| CROSSWIND_KICK | a body's state at event 0 | event step: v_y -14.1499 m/s at 2.881 s against -14.1597 m/s at 2.882 s; only the first is in the crossing step's range |
+| FORCES_ADD | a body's state at event 0 | event step: x reaches 6 m at t = 2 s exactly; the action reads 6.0000000000000515 ± 1.1e-12 m at 2.000 s, the preset 6.003 ± 0.003 m at 2.001 s |
+| HAMMER_AND_FEATHER | a body's state at event 0 | event step: y -0.00084 m against -0.00198 ± 0.00114 m |
+| MASSES_ON_ONE_PATH | a body's state at event 0 | event step |
+| MASSES_FALL_TOGETHER | an evidence prediction: 0 against 2^-53 | the action divides m g by m in binary64; the closed form uses g itself (A2.7), so its difference of the falls is 0 exactly. 1.1e-16 is one rounding |
+| CRATE_ON_THE_MOON | an evidence range's lower end: 41.5395 against 41.5398 | the action's ranges are narrower, so the lower end rises |
+
+Event step. At the step where the body crosses the watch's target, the preset's step carries a range of 1e-3 m to
+2e-2 m. The range holds the target, so the preset's watch fires one step later. The action's range at that step is
+1e-12 m to 1e-6 m, and its watch fires in the crossing step. The two windows overlap, so the tool accepts the event
+times. The tool then compares the bodies' states at the two events, one step apart, and these differ by one step of
+motion. The action's event is the correct one in each case checked (CROSSWIND_KICK, FORCES_ADD).

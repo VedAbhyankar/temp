@@ -130,7 +130,7 @@ def test_a_watch_on_an_action_particle_fires_at_the_rod_pendulums_half_period():
     from simulation.language import answers as A, pipeline, run as language_run
     path = ROOT / "worlds/action/ROD_PENDULUM.scene"
     checked = pipeline.check(path.read_text(), file=str(path))
-    assert any(d.slot == "integrator" and d.value == "stormer-verlet" for d in checked.form.defaults)
+    assert any(d.slot == "integrator" and getattr(d.value, "word", d.value) == "stormer-verlet" for d in checked.form.defaults)
     made = language_run.run(checked.form)
     assert made.stopped
     answer = A.answer(made, A.window("turn"))
