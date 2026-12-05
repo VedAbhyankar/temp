@@ -307,7 +307,7 @@ class Refresh:
             view = self.phase_view
             focus = None if self.preset is None else self.preset.focus
             kept = None if getattr(self, "_slow_due_now", True) else self.phase_view._model
-            self.phase_view.show_state(phase_view.model(self.scene, focus, kept))
+            self.phase_view.show_state(phase_view.model(self.scene, focus, kept, self.phase_view.panel))
         if self.views.currentWidget() is not view:
             self.views.setCurrentWidget(view)
         self.vertical_action.setEnabled(axes == 1)

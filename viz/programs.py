@@ -48,6 +48,17 @@ def _explain_as_its_preset(made, path):
         setattr(made, name, getattr(preset, name))
 
 
+def _header_shows(text, path):
+    """The words of a program's header `show` line, as Preset.shows holds them (an underscore read as a space)."""
+    from simulation.language import pipeline
+    form = pipeline.check(text, file=str(path)).form
+    header = getattr(form, "header", None) or {}
+    if "show" not in header:
+        return ()
+    items = header["show"] if isinstance(header["show"], (tuple, list)) else (header["show"],)
+    return tuple(item.word.replace("_", " ") for item in items if hasattr(item, "word"))
+
+
 class Programs:
     """The window's File > Open program and Save as program."""
 
@@ -101,6 +112,8 @@ class Programs:
         self.pause()
         preset = Preset.from_record(path, built.record, built.scene, text)
         _explain_as_its_preset(preset, path)
+        if not preset.shows:  # A2: the header's `show` of a program that is no preset (show phase_portrait, section)
+            preset.shows = _header_shows(text, path)
         preset.explainer = with_principles(preset.explainer or "", path)  # read from the world's action
         return self._install_program(path, built.scene, preset, text)
 

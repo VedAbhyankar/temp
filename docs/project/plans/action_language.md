@@ -376,3 +376,18 @@ A2.3. A `hamiltonian NAME expr` row writes the kinetic part as H(q, p, t); `p(q)
       a failing world stops with E801. A coordinate starts from `start` and `rate`; p follows. The report compares
       dH/dp and -dH/dq of the H written with the compiler's at the start (PENDULUM_BY_HAMILTONIAN: 0 and 0). That
       world turns back in [1.0290895128, 1.0290895133] s, the window of ROD_PENDULUM.
+A2.4. A world of a `hamiltonian` row steps Hamilton's equations from H itself (ActionSystem.hamiltonian, velocities,
+      phase_velocity: one seed a component); the Legendre transform to L stays for the momenta at the start and for
+      the report. Reason: the run logs H every step, and through L it cost 21 ms a step on DRIVEN_PENDULUM; direct,
+      2.6 ms (1.8 ms with the masses' own T). d2H/dp_i dp_j is taken only where one additive term holds both momenta.
+A2.5. `show phase_portrait` and `show section` are header words (Preset.SHOWS; a program that is no preset reads them
+      from its header, viz/programs.py). Each gives the one panel the phase view's whole area. The portrait's grid
+      and the separatrix are simulation.action_world.portrait: the saddles are sought on the curve q_dot = 0 within
+      2 pi of the path for an angle (three widths of it otherwise), where p_dot passes from - to +, each by 60
+      bisections; the nearest on each side of the path and any inside it are kept, the range widened to hold them and
+      the separatrix's widest p (H quadratic about p*). The section is simulation.action_world.section_points: the
+      stroboscopic map of a world whose every cos(omega t) or sin(omega t) has one omega, the run's own states at
+      t = k T where T is a whole number of steps to 1e-6 (else refused with the reason); an angle wrapped to
+      [-pi, pi). Both are read in simulation/, drawn in viz/. These sit in action_world.py, inside this lane's files;
+      lagrangian_systems.phase keeps its own grid. Screenshots: docs/language/screenshots/show_phase_portrait.png
+      (ROD_PENDULUM: separatrix H = 9.82202 J through +-pi), show_section.png.
