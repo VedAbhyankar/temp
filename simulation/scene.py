@@ -2145,9 +2145,9 @@ class Scene(
             raise ValueError("a body's step is chosen before a run (A10.9)")
         if obj.mass is None:
             raise ValueError(f"{obj.name} has no mass: its closed form steps it exactly (A10.9)")
-        if self._on.get("gravitation") or self._acts_on("uniform field", obj):
-            raise ValueError(f"{obj.name} feels a field its action does not hold yet: the planet's pull "
-                             "alone is in it (A10.9)")
+        if self._on.get("gravitation"):
+            raise ValueError(f"{obj.name} feels gravitation, which its action does not hold yet: the planet's pull "
+                             "and a uniform field are in it (A10.9)")
         axes = self.axes
         params = {"m": obj.mass, "per_s2": _quantity.Quantity(1.0, _quantity.DIMENSIONLESS
                                                                / (_quantity.SECOND * _quantity.SECOND))}
@@ -2174,15 +2174,20 @@ class Scene(
         for f in given:
             total = total + f
         pulled = self._acts_on("planet", obj)
+        field = self._fields["uniform field"].g if self._acts_on("uniform field", obj) else None  # A2.14: U = -m g . x
         key = (tuple((c.value, c.radius) for c in total) if hasattr(total, "components") else (total.value, total.radius),
-               (obj.mass.value, obj.mass.radius), pulled and self.planet)
-        if key != held[2]:  # A2.12, A0.26: a force set or ended, the mass or the planet changed: the body's U and T anew
+               (obj.mass.value, obj.mass.radius), pulled and self.planet,
+               None if field is None else tuple((c.value, c.radius) for c in field))
+        if key != held[2]:  # A2.12, A0.26, A5.15: a force set or ended, the mass changed, a field switched: U and T anew
             from simulation import action_world
             held[3] = dict(held[3], f=total, m=obj.mass)
-            held[3].pop("gm", None), held[3].pop("radius", None)
+            held[3].pop("gm", None), held[3].pop("radius", None), held[3].pop("a", None)
             if pulled:
                 held[3]["gm"], held[3]["radius"] = PLANETS[self.planet]
-            held[0] = action_world.particle_system(obj.name, self.axes, held[3], False, 0, pulled, forced=True)
+            if field is not None:
+                held[3]["a"] = field
+            held[0] = action_world.particle_system(obj.name, self.axes, held[3], field is not None, 0, pulled,
+                                                   forced=True)
             held[1], held[2], held[4] = None, key, pulled
         system, h, t = held[0], self._step_size, self._time
         x, v = obj.particle.x, obj.particle.v

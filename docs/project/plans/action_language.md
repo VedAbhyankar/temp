@@ -449,3 +449,22 @@ A5.9. The presets of Tier 2 step their bodies with a mass by the action, so thei
       under a force constant over a step (Euler's lag 1/2 a h t is gone; docs/lab/language_cutover.md lists them).
       The tests' expectations that held Euler's figures are updated, each with the reason on its line; the thirteen
       explainers that name Euler are left to the explainers' lane.
+
+## Decisions (milestone A6, Tier 3 through the action, 2026-12-05, item 94)
+
+A6.1. Tier 3 lowers through the IR (ACTION_TIERS 0 to 3). `set_gravity` is U = -m g . x on each body with a mass
+      (A2.14). A field switched at a moment (`set_field_on`, `schedule_field`; the planet or the uniform field) is its
+      term within a window of t (params pull_from, pull_until; a_from, a_until), so L holds t and dH/dt = -dL/dt is
+      the work of the switch (A5.15). A field on in two windows is NotAction: no program of Tiers 0 to 3 needs it.
+      The Scene's action step reads the uniform field each step, beside the planet and the given forces; a body in a
+      uniform field is no longer refused by `step_by_action`. The tests' figures that were Euler's lag carry the tag
+      A6.1 on their lines. Where a run stops at a watch, the action's narrow range no longer holds the figure at the
+      crossing, so those tests compare the weight's work with the change of T at the stop (A3.11).
+A6.2. A program that names its integrator (`integrator explicit_euler`) keeps the engine's step for its bodies; the
+      action gives its equations and its report. Reason: EULER_ENERGY_DRIFT's subject is forward Euler's drift, which
+      the action's step does not have. The program now states the integrator it shows.
+A6.3. The principles report has a section "Work and energy" for a program of today's rows with a body with a mass: the
+      terms of L that hold t and their windows, E of each group at the start and the stop with the cause of its change,
+      and each body's work by each force against its change of T (readings.work_done, A3.11). A field switch is a
+      driver of the open system and breaks the time shift. The report named a uniform field "an anchor"; it names it a uniform field now.
+A6.4. Parity: 21 presets, 13 equal, 8 "readings differ", each the event step of A5.8 (docs/lab/language_cutover.md).

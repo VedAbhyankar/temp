@@ -141,3 +141,78 @@ CANNON_PUSH, CART_AND_CAR, DOCKING, FALLING_ELEVATOR, FIRST_LAW, FORCES_ADD, HAM
 THIRD_LAW_SWITCHED_OFF, WEIGHED_WITHOUT_WEIGHT). The explainers' lane reads their figures again from runs.
 Two defects found on the way: a body's mass set after `step_by_action` was not read by its step, and a removed body
 stayed in the action's list; both are fixed in `simulation/scene.py`.
+
+## Tier 3 through the action (2026-12-05, milestone A6)
+
+Every program of Tier 3 that needs Tier 3 or less lowers through the action IR. JOULES_PADDLE needs Tier 9 (its
+`drag` and `heat_bath`) and keeps today's path.
+
+| call | in the action |
+|---|---|
+| `set_gravity` | a potential term U = -m g . x on each body with a mass (A2.14) |
+| `set_field_on`, `schedule_field` | the planet or the uniform field acts in a window of t (A5.15); L holds t, and dH/dt = -dL/dt is the work of the switch. A field on in two windows is refused (NotAction) |
+| `set_integrator` | apparatus; where a program names its integrator, the engine's step moves its bodies (A6.2) |
+
+The Scene's action step reads the uniform field at the start of each step, as it reads the planet and the given
+forces. A switch makes the body's system again.
+
+EULER_ENERGY_DRIFT now states `integrator explicit_euler`. Its subject is forward Euler's drift, 1/2 m g^2 t h. The
+action keeps E for this world, so the program names the step it shows.
+
+### The principles report: work and energy
+
+A new section, "Work and energy", is given for each program of Tiers 0 to 3 with a body with a mass:
+
+- where L holds no t: the time shift keeps E = T + U. A force uniform in space and constant is a term -F . x of U.
+- where L holds t (a force set or ended at a moment, a field switched): the terms and their windows, and dH/dt = -dL/dt.
+- after a run: E of each group at the start and at the stop, with the cause of the change; the work of each force on
+  each body against the change of T (A3.11).
+
+Three programs read:
+
+| program | what the report says |
+|---|---|
+| PULL_SWITCHED_ON_MID_FLIGHT | time shift broken (the planet acts from 1 s); E from 50 J to 148.2021 J, the work of the switch; the weight's work 98.29111 J against the change of T 98.29111 J |
+| SAME_WORK_TWO_RATES | the pushes end at 0.5 s and 2 s; each E from 0 J to 50 J; each push's work 50.000000000 J, the change of T the same |
+| EULER_ENERGY_DRIFT | L holds no t, so E is kept; the run's E goes from 4802 J to 4850.02 J: forward Euler's drift, named as the program's own step |
+
+Two faults found on the way: the report took a field switched at a moment for a field held constant (the time shift
+"promised"), and it named "an anchor" for a uniform field. Both are corrected.
+
+### Parity (`python tools/language_parity.py --tier 3 --action`)
+
+21 presets, four batches: 13 equal, 8 "readings differ". Each lowers through the IR, and at the start the
+Euler-Lagrange accelerations agree with the Scene's in all 21. The 8 differ by the event step of Tier 2: the preset's
+wider range fires its watch one step later, so the bodies' states at the two events are one step of motion apart.
+
+| program | what differs | why |
+|---|---|---|
+| THROWN_UP_ENERGY | state at event 1 | event step: v_y -14.70168 against -14.71150 m/s (g h = 0.0098 m/s) |
+| LAUNCH_ENERGY | state at event 1 | event step |
+| SAME_SPEED_ANY_DIRECTION | state at event 1 | event step |
+| KICKS_IN_SPACE | state at event 0 | event step |
+| DRONE_CLIMB | state at event 1 | event step |
+| LEIBNIZ_LIVING_FORCE | state at event 0 | event step |
+| PULL_SWITCHED_ON_MID_FLIGHT | state at event 1 | event step: v_y -17.22156 against -17.23138 m/s |
+| CRASH_AS_A_FALL | state at event 3 | event step: v_y -55.56100 against -55.58064 m/s, two steps of 1 ms |
+
+### What changes in the presets' readings
+
+The bodies with a mass now step by the action. The figures move to the exact ones under a force constant over a step,
+and the ranges narrow from Euler's declared error to the action's estimate (A5.6):
+
+| preset | before (Euler) | now (the action) |
+|---|---|---|
+| BLOCK_WORK | push's work 49.975 +- 0.025 J; x 9.995 m | 50 J +- 1e-11 J; x 10 m |
+| DROP_ENERGY | E at the stop 392.8272 J; drift 0.0195 J | 392.8077 J; drift 5e-9 J |
+| CAR_POWER | the drive's work 1998, 49990, 199980 J | 2000, 50000, 200000 J |
+| BRAKING_WORK | the brakes' work -200050 J | -200000 J |
+| ROCKET_WORK | the thrust's work 1517.22 J | 1517.98 J, the calculator's |
+| DRONE_CLIMB | the thrust's work 197.303 J | 197.40151 J |
+| PUSH_APART | the pushes' work 99.9 J and 49.95 J | 100 J and 50 J |
+| ZERO_OF_POTENTIAL | the weight's work 392.076 J at the stop | 392.27 J, 14 mm past -20 m |
+
+Where a run stops at a watch, the stop is the step past the crossing. The weight's work at the stop is then the change
+of T there (0.0247 J on THROWN_UP_ENERGY's round trip). Euler's range held the figure at the crossing; the action's
+range does not, so those tests compare the work with the change of T. The tests' lines carry the tag A6.1. The Tier 3
+explainers that name Euler's figures are left to the explainers' lane.

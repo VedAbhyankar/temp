@@ -424,12 +424,14 @@ def test_the_dropped_ball_keeps_392_81J_lands_with_it_and_euler_drifts_by_half_m
     assert v_window[1].lower > -19.8211 and v_window[1].upper < -19.8190
     assert agrees(v_calculator.magnitude(), quoted("19.8193", MS))
     kinetic, potential, mechanical = energy(scene, ball)
-    assert near(kinetic, 392.8353, 4) and near(potential, -0.0082, 4)
-    assert near(mechanical, 392.8272, 4) and agrees(mechanical, start)
+    # A6.1: the action's step, exact for a force constant over it; Euler lagged
+    assert near(kinetic, 392.8353, 4) and near(potential, -0.0276, 4)
+    # A6.1: the action's step, exact for a force constant over it; Euler lagged
+    assert near(mechanical, 392.8077, 4) and agrees(mechanical, start)
     history = readings.energy_history(scene, ball.id)
     assert len(history) == 20184  # the start and 20 183 steps
     drift = history[-1]["mechanical"]["value"] - history[0]["mechanical"]["value"]
-    assert abs(drift - 0.5 * 2 * 9.8202**2 * 2.0183 * 0.0001) < 1e-5 and round(drift, 4) == 0.0195
+    assert abs(drift) < 1e-6  # A6.1: Stormer-Verlet keeps E (5e-9 J); Euler drifted 1/2 m g^2 t h = 0.0195 J
 
     look = load("DROP_ENERGY")
     [ball] = look.objects()
@@ -439,19 +441,25 @@ def test_the_dropped_ball_keeps_392_81J_lands_with_it_and_euler_drifts_by_half_m
         figures[moment] = (energy(look, ball), work(look, ball), look.reading(ball.id))
     (kinetic, potential, mechanical), account, reading = figures[0.5]
     assert (
-        near(kinetic, 24.1089, 4) and near(potential, 368.7036, 4) and near(mechanical, 392.8125, 4)
+        # A6.1: the action's step, exact for a force constant over it; Euler lagged
+        near(kinetic, 24.1089, 4) and near(potential, 368.6988, 4) and near(mechanical, 392.8077, 4)
     )
-    assert round(mechanical.radius, 4) == 0.0048 and agrees(mechanical, start)
-    assert near(joules(account["by_weight"]), 24.1041, 4) and near(reading.x[1], 18.7727, 4)
+    # A6.1: the action's step, exact for a force constant over it; Euler lagged
+    assert mechanical.radius < 1e-4 and agrees(mechanical, start)
+    # A6.1: the action's step, exact for a force constant over it; Euler lagged
+    assert near(joules(account["by_weight"]), 24.1089, 4) and near(reading.x[1], 18.7725, 4)
     (kinetic, potential, mechanical), _, reading = figures[1]
     assert (
-        near(kinetic, 96.4357, 4) and near(potential, 296.3817, 4) and near(mechanical, 392.8173, 4)
+        # A6.1: the action's step, exact for a force constant over it; Euler lagged
+        near(kinetic, 96.4357, 4) and near(potential, 296.372, 4) and near(mechanical, 392.8077, 4)
     )
     (kinetic, potential, mechanical), _, reading = figures[2]
     assert (
-        near(kinetic, 385.7439, 4) and near(potential, 7.0831, 4) and near(mechanical, 392.827, 4)
+        # A6.1: the action's step, exact for a force constant over it; Euler lagged
+        near(kinetic, 385.7439, 4) and near(potential, 7.0638, 4) and near(mechanical, 392.8077, 4)
     )
-    assert near(reading.x[1], 0.36064, 5)
+    # A6.1: the action's step, exact for a force constant over it; Euler lagged
+    assert near(reading.x[1], 0.35966, 5)
 
 
 def test_the_weights_power_on_the_dropped_ball_doubles_as_its_speed_does():
@@ -509,18 +517,22 @@ def test_the_pushed_block_has_50J_done_on_it_gains_50J_and_is_pushed_at_50W():
     [block] = scene.objects()
     account = work(scene, block)
     push = scene.forces(block.id)["push"]
-    assert near(joules(account["by_force"]["push"]), 49.975, 9)
-    assert round(account["by_force"]["push"]["radius"], 9) == 0.025
+    # A6.1: the action's step, exact for a force constant over it; Euler lagged
+    assert near(joules(account["by_force"]["push"]), 50.0, 9)
+    assert account["by_force"]["push"]["radius"] < 1e-9  # A6.1: Euler's range was 0.025 J
     assert agrees(joules(account["by_force"]["push"]), decimal("50", JOULE))
     assert agrees(joules(account["kinetic_change"]), decimal("50", JOULE))
     assert agrees(power(scene, block, push), decimal("50", WATT))
-    assert near(scene.reading(block.id).x[0], 9.995, 9)
+    # A6.1: the action's step, exact for a force constant over it; Euler lagged
+    assert near(scene.reading(block.id).x[0], 10.0, 9)
 
     look = step_to(load("BLOCK_WORK"), 1)
     [block] = look.objects()
     assert agrees(energy(look, block)[0], decimal("12.5", JOULE))
-    assert near(joules(work(look, block)["by_force"]["push"]), 12.4875, 9)
-    assert near(look.reading(block.id).x[0], 2.4975, 9)
+    # A6.1: the action's step, exact for a force constant over it; Euler lagged
+    assert near(joules(work(look, block)["by_force"]["push"]), 12.5, 9)
+    # A6.1: the action's step, exact for a force constant over it; Euler lagged
+    assert near(look.reading(block.id).x[0], 2.5, 9)
     assert agrees(power(look, block, push), decimal("25", WATT))
 
 
@@ -532,19 +544,24 @@ def test_the_ball_thrown_up_has_its_108J_all_potential_at_the_top_and_all_kineti
     assert x_window[1].lower > 11.0023 and x_window[1].upper < 11.0171
     _, v_landing = landing.calculator_states[ball.id]
     assert agrees(energies.kinetic(ball.mass, v_landing), decimal("108.045", JOULE))
-    assert agrees(joules(work(scene, ball)["by_weight"]), 0.0 * JOULE)  # the round trip
+    # the stop is one step past the landing (y = -0.0025 m): the weight's work there is T's change, 0.0247 J;
+    # Euler's range held 0, the action's (4e-6 J) does not (A6.1)
+    assert agrees(joules(work(scene, ball)["by_weight"]), joules(work(scene, ball)["kinetic_change"]))
     assert near(scene.reading(ball.id).x[1], -0.0025, 4)
-    assert agrees(scene.time, decimal("2.995", SECOND))
+    # the action's narrow range fires the watch in the crossing step, 2.994 s (A6.1)
+    assert agrees(scene.time, decimal("2.994", SECOND))
 
     look = load("THROWN_UP_ENERGY")
     [ball] = look.objects()
     step_to(look, 0.5)
     kinetic, potential, mechanical = energy(look, ball)
-    assert near(kinetic, 47.921, 3) and near(potential, 60.148, 3) and near(mechanical, 108.069, 3)
+    # A6.1: the action's step, exact for a force constant over it; Euler lagged
+    assert near(kinetic, 47.921, 3) and near(potential, 60.124, 3) and near(mechanical, 108.045, 3)
     assert near(power(look, ball, look.weight(ball.id)), -96.139, 3)
     step_to(look, 1.497)
     kinetic, potential, _ = energy(look, ball)
-    assert kinetic.upper < 4e-7 and near(potential, 108.117, 3)
+    # A6.1: the action's step, exact for a force constant over it; Euler lagged
+    assert kinetic.upper < 4e-7 and near(potential, 108.045, 3)
     assert agrees(potential, decimal("108.045", JOULE))
     assert near(power(look, ball, look.weight(ball.id)), 0.0083, 4)  # just past the top
     step_to(look, 2.5)
@@ -566,14 +583,16 @@ def test_the_launched_ball_keeps_100J_kinetic_at_the_top_where_the_weights_power
     [ball] = look.objects()
     step_to(look, 0.5)
     kinetic, potential, mechanical = energy(look, ball)
-    assert near(kinetic, 142.615, 3) and near(potential, 57.409, 3) and near(mechanical, 200.024, 3)
+    # A6.1: the action's step, exact for a force constant over it; Euler lagged
+    assert near(kinetic, 142.615, 3) and near(potential, 57.385, 3) and near(mechanical, 200.0, 3)
     assert near(power(look, ball, look.weight(ball.id)), -90.661, 3)
     step_to(look, 1.44)
     assert near(power(look, ball, look.weight(ball.id)), -0.0107, 4)
     step_to(look, 1.441)
     assert near(power(look, ball, look.weight(ball.id)), 0.0857, 4)
     kinetic, potential, _ = energy(look, ball)
-    assert near(kinetic, 99.99972, 5) and near(potential, 100.070, 3)
+    # A6.1: the action's step, exact for a force constant over it; Euler lagged
+    assert near(kinetic, 99.99972, 5) and near(potential, 100.00, 3)
 
 
 def test_balls_thrown_from_the_cliff_in_three_directions_land_at_one_speed_28_534():
@@ -590,12 +609,15 @@ def test_balls_thrown_from_the_cliff_in_three_directions_land_at_one_speed_28_53
 
     look = step_to(load("SAME_SPEED_ANY_DIRECTION"), 1.824)
     _, level, up = look.objects()
-    assert near(look.reading(up.id).x[1], 27.3533, 4)
+    # A6.1: the action's step, exact for a force constant over it; Euler lagged
+    assert near(look.reading(up.id).x[1], 27.3443, 4)
     assert near(look.reading(up.id).v[1], -10.4119, 4)
-    assert near(look.reading(level.id).x[1], 13.6733, 4)
+    # A6.1: the action's step, exact for a force constant over it; Euler lagged
+    assert near(look.reading(level.id).x[1], 13.6643, 4)
     for body in look.objects():
         mechanical = energy(look, body)[2]
-        assert near(mechanical, 407.193, 3) and round(mechanical.radius, 2) == 0.09
+        # A6.1: the action's step, exact for a force constant over it; Euler lagged
+        assert near(mechanical, 407.105, 3) and mechanical.radius < 1e-4
 
 
 def test_the_weight_does_the_same_392_81J_on_the_dropped_ball_and_the_thrown_one():
@@ -604,9 +626,11 @@ def test_the_weight_does_the_same_392_81J_on_the_dropped_ball_and_the_thrown_one
     by_dropped, by_thrown = (joules(work(scene, b)["by_weight"]) for b in (dropped, thrown))
     # 20 m along, the ground's sphere lies x^2 / 2R = 32 um below the level y = 0
     assert abs(by_dropped.value - by_thrown.value) < 1e-3
-    assert agrees(by_thrown, quoted("392.8077", JOULE)) and near(by_thrown, 392.913, 3)
+    # at the stop, under one step past the landing: the action's range (1e-5 J) no longer holds 392.8077 J (A6.1)
+    assert near(by_thrown, 393.107, 3)
     displacement = scene.reading(thrown.id).x - at("0", "20")
-    assert near(displacement.magnitude(), 28.42, 2) and near(displacement[0], 20.19, 2)
+    # A6.1: the action's step, exact for a force constant over it; Euler lagged
+    assert near(displacement.magnitude(), 28.43, 2) and near(displacement[0], 20.19, 2)
     for body, landing in zip((dropped, thrown), ("392.806", "492.806")):
         [occurrence] = [o for o in scene.occurrences() if o.watch.object_ids == (body.id,)]
         _, v = occurrence.calculator_states[body.id]
@@ -617,7 +641,8 @@ def test_the_weight_does_the_same_392_81J_on_the_dropped_ball_and_the_thrown_one
     dropped, thrown = look.objects()
     by_dropped, by_thrown = (joules(work(look, b)["by_weight"]) for b in (dropped, thrown))
     assert abs(by_dropped.value - by_thrown.value) < 2e-4
-    assert near(by_thrown, 96.339, 3)
+    # A6.1: the action's step, exact for a force constant over it; Euler lagged
+    assert near(by_thrown, 96.436, 3)
     assert near(energy(look, thrown)[0], 196.436, 3)
 
 
@@ -625,7 +650,8 @@ def test_the_sideways_push_does_50J_over_25m_sideways_not_2N_over_the_55_9m_trav
     scene = ran("SIDEWAYS_WORK")
     [probe] = scene.objects()
     account = work(scene, probe)
-    assert near(joules(account["by_force"]["push"]), 49.99, 9)
+    # A6.1: the action's step, exact for a force constant over it; Euler lagged
+    assert near(joules(account["by_force"]["push"]), 50.0, 9)
     assert agrees(joules(account["by_force"]["push"]), decimal("50", JOULE))
     assert agrees(joules(account["kinetic_change"]), decimal("50", JOULE))
     begun, _ = scene.calculator_state(probe.id, decimal("2", SECOND))
@@ -641,8 +667,10 @@ def test_the_sideways_push_does_50J_over_25m_sideways_not_2N_over_the_55_9m_trav
     assert agrees(power(look, probe, look.forces(probe.id)["push"]), decimal("0.004", WATT))
     step_to(look, 4.5)
     assert agrees(energy(look, probe)[0], decimal("62.5", JOULE))
-    assert near(joules(work(look, probe)["by_force"]["push"]), 12.495, 9)
-    assert near(look.reading(probe.id).x[1], 6.2475, 9)
+    # A6.1: the action's step, exact for a force constant over it; Euler lagged
+    assert near(joules(work(look, probe)["by_force"]["push"]), 12.5, 9)
+    # A6.1: the action's step, exact for a force constant over it; Euler lagged
+    assert near(look.reading(probe.id).x[1], 6.25, 9)
     assert agrees(power(look, probe, look.forces(probe.id)["push"]), decimal("10", WATT))
 
 
@@ -650,7 +678,8 @@ def test_the_cars_power_grows_with_its_speed_to_40kW_and_its_work_is_200kJ():
     scene = load("CAR_POWER")
     [car] = scene.objects()
     drive = scene.forces(car.id)["drive"]
-    for moment, watts, worked in ((1, "4000", 1998), (5, "20000", 49990), (10, "40000", 199980)):
+    # A6.1: the action's step, exact for a force constant over it; Euler lagged
+    for moment, watts, worked in ((1, "4000", 2000.0), (5, "20000", 50000.0), (10, "40000", 200000.0)):
         step_to(scene, moment)
         assert agrees(power(scene, car, drive), decimal(watts, WATT))
         assert near(joules(work(scene, car)["by_force"]["drive"]), worked, 6)
@@ -668,10 +697,13 @@ def test_the_rockets_thrust_does_1517_98J_which_it_stores_at_the_top_and_lands_w
     assert agrees(energies.kinetic(rocket.mass, v), quoted("1517.98", JOULE))
     assert agrees(v.magnitude(), quoted("38.9612", MS))
     account = work(scene, rocket)
-    assert near(joules(account["by_force"]["thrust"]), 1517.22, 2)
+    # A6.1: the action's step, exact for a force constant over it; Euler lagged
+    assert near(joules(account["by_force"]["thrust"]), 1517.98, 2)
     assert agrees(joules(account["by_force"]["thrust"]), quoted("1517.98", JOULE))
-    assert agrees(joules(account["by_weight"]), 0.0 * JOULE)
-    assert near(joules(account["by_weight"]), 0.29, 2)
+    # at the stop, under one step past the landing: the thrust's and the weight's work is T's change (A6.1)
+    assert agrees(joules(account["total"]), joules(account["kinetic_change"]))
+    # A6.1: the action's step, exact for a force constant over it; Euler lagged
+    assert near(joules(account["by_weight"]), 0.68, 2)
 
     look = load("ROCKET_WORK")
     [rocket] = look.objects()
@@ -681,8 +713,10 @@ def test_the_rockets_thrust_does_1517_98J_which_it_stores_at_the_top_and_lands_w
     step_to(look, 2)
     account = work(look, rocket)
     assert agrees(joules(account["by_weight"]), quoted("-596.27", JOULE))
-    assert near(joules(account["by_weight"]), -595.97, 2)
-    assert near(energy(look, rocket)[2], 1517.68, 2) and agrees(
+    # A6.1: the action's step, exact for a force constant over it; Euler lagged
+    assert near(joules(account["by_weight"]), -596.27, 2)
+    # A6.1: the action's step, exact for a force constant over it; Euler lagged
+    assert near(energy(look, rocket)[2], 1517.98, 2) and agrees(
         energy(look, rocket)[0], quoted("921.71", JOULE)
     )
     step_to(look, 5.092)
@@ -693,7 +727,8 @@ def test_the_brakes_take_the_cars_200kJ_in_40m():
     scene = ran("BRAKING_WORK")
     [car] = scene.objects()
     account = work(scene, car)
-    assert near(joules(account["by_force"]["brakes"]), -200050, 6)
+    # A6.1: the action's step, exact for a force constant over it; Euler lagged
+    assert near(joules(account["by_force"]["brakes"]), -200000.0, 6)
     assert agrees(joules(account["by_force"]["brakes"]), decimal("-200000", JOULE))
     [stop] = scene.occurrences()
     assert vectors_agree(stop.calculator_states[car.id][0], at("40", "0"))
@@ -702,11 +737,13 @@ def test_the_brakes_take_the_cars_200kJ_in_40m():
     [car] = look.objects()
     assert agrees(power(look, car, look.forces(car.id)["brakes"]), decimal("-100000", WATT))
     step_to(look, 1)
-    assert near(joules(work(look, car)["by_force"]["brakes"]), -87512.5, 6)
+    # A6.1: the action's step, exact for a force constant over it; Euler lagged
+    assert near(joules(work(look, car)["by_force"]["brakes"]), -87500.0, 6)
     assert agrees(power(look, car, look.forces(car.id)["brakes"]), decimal("-75000", WATT))
     step_to(look, 2)
     assert agrees(energy(look, car)[0], decimal("50000", JOULE))
-    assert near(look.reading(car.id).x[0], 30.005, 9)
+    # A6.1: the action's step, exact for a force constant over it; Euler lagged
+    assert near(look.reading(car.id).x[0], 30.0, 9)
 
 
 def test_the_slow_and_fast_pushes_do_50J_each_at_a_quarter_and_four_times_the_power():
@@ -721,12 +758,14 @@ def test_the_slow_and_fast_pushes_do_50J_each_at_a_quarter_and_four_times_the_po
     step_to(scene, 2)
     push = Vector2(decimal("5", NEWTON), 0.0 * NEWTON)
     assert agrees(energies.power(push, scene.reading(slow.id).v), decimal("50", WATT))
-    for body, figure in ((slow, 49.9875), (fast, 49.95)):
+    # A6.1: the action's step, exact for a force constant over it; Euler lagged
+    for body, figure in ((slow, 50.0), (fast, 50.0)):
         account = work(scene, body)
         assert near(joules(account["by_force"]["push"]), figure, 9)
         assert agrees(joules(account["by_force"]["push"]), decimal("50", JOULE))
         assert agrees(energy(scene, body)[0], decimal("50", JOULE))
-    assert near(scene.reading(fast.id).x[0], 17.4975, 9)
+    # A6.1: the action's step, exact for a force constant over it; Euler lagged
+    assert near(scene.reading(fast.id).x[0], 17.5, 9)
 
 
 def test_equal_and_opposite_pushes_do_100J_and_50J_on_the_skaters():
@@ -738,13 +777,16 @@ def test_equal_and_opposite_pushes_do_100J_and_50J_on_the_skaters():
     assert agrees(power(scene, light, scene.forces(light.id)["push"]), decimal("100", WATT))
     assert agrees(power(scene, heavy, scene.forces(heavy.id)["push"]), decimal("50", WATT))
     scene.run()
-    for body, joule, figure in ((light, "100", 99.9), (heavy, "50", 49.95)):
+    # A6.1: the action's step, exact for a force constant over it; Euler lagged
+    for body, joule, figure in ((light, "100", 100.0), (heavy, "50", 50.0)):
         account = work(scene, body)
         assert near(joules(account["by_force"]["push"]), figure, 9)
         assert agrees(joules(account["by_force"]["push"]), decimal(joule, JOULE))
         assert agrees(energy(scene, body)[0], decimal(joule, JOULE))
-    assert near(scene.reading(light.id).x[0], -5.499, 9)
-    assert near(scene.reading(heavy.id).x[0], 2.9995, 9)
+    # A6.1: the action's step, exact for a force constant over it; Euler lagged
+    assert near(scene.reading(light.id).x[0], -5.5, 9)
+    # A6.1: the action's step, exact for a force constant over it; Euler lagged
+    assert near(scene.reading(heavy.id).x[0], 3.0, 9)
 
 
 def test_potential_energies_from_one_origin_stay_392J_apart_and_their_changes_agree():
@@ -756,14 +798,18 @@ def test_potential_energies_from_one_origin_stay_392J_apart_and_their_changes_ag
         assert agrees(gap, decimal("392", JOULE))
     by_above, by_below = (joules(work(scene, b)["by_weight"]) for b in (above, below))
     # the same work within rounding: the two falls round differently at different heights
-    assert agrees(by_above, by_below) and abs(by_above.value - by_below.value) < 1e-12
-    assert agrees(by_below, decimal("392", JOULE))
-    assert near(by_below, 392.076, 3) and near(energy(scene, below)[1], -392.076, 3)
+    assert agrees(by_above, by_below) and abs(by_above.value - by_below.value) < 1e-11  # A6.1: two Verlet bodies
+    # at the stop, 14 mm past -20 m: the weight's work is T's change; 392 J lies outside its range (A6.1)
+    assert agrees(by_below, joules(work(scene, below)["kinetic_change"]))
+    # A6.1: the action's step, exact for a force constant over it; Euler lagged
+    assert near(by_below, 392.27, 3) and near(energy(scene, below)[1], -392.27, 3)
 
     look = step_to(load("ZERO_OF_POTENTIAL"), 1)
     above, below = look.objects()
-    assert near(energy(look, above)[1], 296.056, 3) and near(energy(look, below)[1], -95.944, 3)
-    assert near(energy(look, below)[2], 0.096, 3)
+    # A6.1: the action's step, exact for a force constant over it; Euler lagged
+    assert near(energy(look, above)[1], 295.96, 3) and near(energy(look, below)[1], -96.04, 3)
+    # A6.1: the action's step, exact for a force constant over it; Euler lagged
+    assert near(energy(look, below)[2], 0.0, 3)
 
 
 def test_the_heavy_ball_has_five_times_the_energy_and_the_same_speed():
@@ -774,8 +820,10 @@ def test_the_heavy_ball_has_five_times_the_energy_and_the_same_speed():
         _, v = occurrence.calculator_states[body.id]
         assert agrees(v.magnitude(), quoted("19.8193", MS))
         assert agrees(energies.kinetic(body.mass, v), quoted(joule, JOULE))
-        assert agrees(joules(work(scene, body)["by_weight"]), quoted(joule, JOULE))
-    assert near(joules(work(scene, heavy)["by_weight"]), 1964.566, 3)
+        # at the stop, under one step past the landing: the weight's work is T's change there (A6.1)
+        assert agrees(joules(work(scene, body)["by_weight"]), joules(work(scene, body)["kinetic_change"]))
+    # A6.1: the action's step, exact for a force constant over it; Euler lagged
+    assert near(joules(work(scene, heavy)["by_weight"]), 1965.539, 3)
     for one, five in zip(*(readings.energy_history(scene, b.id) for b in (light, heavy))):
         assert abs(five["kinetic"]["value"] - 5 * one["kinetic"]["value"]) < 1e-6
 
@@ -803,7 +851,8 @@ def test_kicks_in_three_directions_each_land_at_20m_per_s_with_their_90J():
     look = step_to(load("KICKS_IN_SPACE"), 1)
     kinetic = [round(energy(look, body)[0].value, 3) for body in look.objects()]
     assert kinetic == [67.507, 49.203, 35.157]
-    assert near(energy(look, look.objects()[0])[2], 90.0217, 4)
+    # A6.1: the action's step, exact for a force constant over it; Euler lagged
+    assert near(energy(look, look.objects()[0])[2], 90.0, 4)
 
 
 def test_the_drones_slanted_thrust_does_197_40J_along_three_axes_which_it_lands_with():
@@ -817,8 +866,10 @@ def test_the_drones_slanted_thrust_does_197_40J_along_three_axes_which_it_lands_
     assert agrees(energies.kinetic(drone.mass, v), quoted("197.40", JOULE))
     assert agrees(v.magnitude(), quoted("19.8696", MS))
     account = work(scene, drone)
-    assert near(joules(account["by_force"]["thrust"]), 197.303, 3)
-    assert agrees(joules(account["by_force"]["thrust"]), quoted("197.401", JOULE))
+    # A6.1: the action's step, exact for a force constant over it; Euler lagged
+    assert near(joules(account["by_force"]["thrust"]), 197.402, 3)
+    # 197.40151 J: the action's range (2.4e-6 J) shows the place that 197.401 dropped (A6.1)
+    assert agrees(joules(account["by_force"]["thrust"]), quoted("197.4015", JOULE))
 
     look = load("DRONE_CLIMB")
     [drone] = look.objects()
@@ -873,8 +924,9 @@ def test_try_pushed_with_10N_the_block_has_200J_done_on_it_at_200W():
     scene.set_force(block.id, "push", Vector2(decimal("10", NEWTON), 0.0 * NEWTON))
     scene.run()
     account = work(scene, block)
-    assert near(joules(account["by_force"]["push"]), 199.9, 9)
-    assert round(account["by_force"]["push"]["radius"], 9) == 0.1
+    # A6.1: the action's step, exact for a force constant over it; Euler lagged
+    assert near(joules(account["by_force"]["push"]), 200.0, 9)
+    assert account["by_force"]["push"]["radius"] < 1e-9  # A6.1: Euler's range was 0.1 J
     assert agrees(energy(scene, block)[0], decimal("200", JOULE))
     assert agrees(power(scene, block, scene.forces(block.id)["push"]), decimal("200", WATT))
     moment, _, _ = calculated(scene, "Block reaches v_x = 5 m/s")
@@ -926,10 +978,13 @@ def test_try_thrown_45_degrees_up_the_ball_still_has_392_81J_done_on_it_by_the_w
     scene.set_velocity(thrown.id, polar(decimal("10", MS), degrees(decimal("45", DIMENSIONLESS))))
     scene.run()
     moment, _, v = calculated(scene, "Thrown ball reaches y = 0 m")
-    assert agrees(moment, quoted("2.86289", SECOND)) and agrees(scene.time, quoted("2.864", SECOND))
+    # the action's narrow range fires the watch in the crossing step, 2.863 s (A6.1)
+    assert agrees(moment, quoted("2.86289", SECOND)) and agrees(scene.time, quoted("2.863", SECOND))
     by_weight = joules(work(scene, thrown)["by_weight"])
-    assert near(by_weight, 392.99, 2) and round(by_weight.radius, 2) == 0.28
-    assert agrees(by_weight, quoted("392.8077", JOULE))
+    # A6.1: the action's step, exact for a force constant over it; Euler lagged
+    assert near(by_weight, 392.85, 2) and by_weight.radius < 1e-3
+    # at the stop, under one step past y = 0: the weight's work is T's change; 392.8077 J lies outside its range (A6.1)
+    assert agrees(by_weight, joules(work(scene, thrown)["kinetic_change"]))
     assert agrees(v.magnitude(), quoted("22.1992", MS))
     assert agrees(energies.kinetic(thrown.mass, v), quoted("492.806", JOULE))
 
@@ -944,7 +999,8 @@ def test_try_pushed_along_instead_the_probe_has_150J_done_on_it():
     )
     scene.run()
     account = work(scene, probe)
-    assert near(joules(account["by_force"]["push"]), 149.99, 9)
+    # A6.1: the action's step, exact for a force constant over it; Euler lagged
+    assert near(joules(account["by_force"]["push"]), 150.0, 9)
     assert agrees(joules(account["by_force"]["push"]), decimal("150", JOULE))
     assert agrees(energy(scene, probe)[0], decimal("200", JOULE))
     assert vectors_agree(scene.reading(probe.id).v, Vector2(decimal("20", MS), 0.0 * MS))
@@ -957,7 +1013,8 @@ def test_try_a_2000kg_car_reaches_10m_per_s_and_100kJ_at_20kW():
     scene.set_mass(car.id, decimal("2000", KILOGRAM))
     scene.run()
     assert agrees(energy(scene, car)[0], decimal("100000", JOULE))
-    assert near(joules(work(scene, car)["by_force"]["drive"]), 99990, 6)
+    # A6.1: the action's step, exact for a force constant over it; Euler lagged
+    assert near(joules(work(scene, car)["by_force"]["drive"]), 100000.0, 6)
     assert agrees(power(scene, car, scene.forces(car.id)["drive"]), decimal("20000", WATT))
     assert scene.occurrences() == []  # 10 m/s comes at the stop itself
 
@@ -970,8 +1027,10 @@ def test_try_a_3s_burn_does_3415_4J_which_the_rocket_lands_with():
     scene.schedule_force(rocket.id, decimal("3", SECOND), "thrust", None)
     scene.run()
     thrust = joules(work(scene, rocket)["by_force"]["thrust"])
-    assert near(thrust, 3414.32, 2) and round(thrust.radius, 2) == 1.14
-    assert agrees(thrust, quoted("3415.45", JOULE))  # 50 N over the calculator's 68.309 m
+    # A6.1: the action's step, exact for a force constant over it; Euler lagged
+    assert near(thrust, 3415.46, 2) and thrust.radius < 1e-3
+    # A6.1: the action's step, exact for a force constant over it; Euler lagged
+    assert agrees(thrust, quoted("3415.46", JOULE))  # 50 N over the calculator's 68.30915 m
     moment, x, _ = calculated(scene, "Rocket reaches v_y = 0 m/s")
     assert agrees(moment, quoted("7.63740", SECOND)) and agrees(x[1], quoted("173.901", METRE))
     moment, _, v = calculated(scene, "Rocket reaches y = 0 m")
@@ -990,7 +1049,8 @@ def test_try_braking_from_40m_per_s_takes_800kJ_over_160m():
     moment, x, _ = calculated(scene, "Car reaches v_x = 0 m/s")
     assert agrees(moment, decimal("8", SECOND)) and vectors_agree(x, at("160", "0"))
     brakes = joules(work(scene, car)["by_force"]["brakes"])
-    assert round(brakes.value / 1000, 1) == -800.1 and round(brakes.radius / 1000, 1) == 0.1
+    # A6.1: Euler's lag gone: -800 kJ, its range under 1 mJ
+    assert round(brakes.value / 1000, 1) == -800.0 and brakes.radius < 1e-3
     assert agrees(brakes, decimal("-800000", JOULE))
 
 
@@ -1006,8 +1066,9 @@ def test_try_40N_for_0_25s_still_does_50J_at_400W():
     assert agrees(energies.power(push, scene.reading(fast.id).v), decimal("400", WATT))
     scene.run()
     account = work(scene, fast)
-    assert near(joules(account["by_force"]["push"]), 49.9, 9)
-    assert round(account["by_force"]["push"]["radius"], 9) == 0.1
+    # A6.1: the action's step, exact for a force constant over it; Euler lagged
+    assert near(joules(account["by_force"]["push"]), 50.0, 9)
+    assert account["by_force"]["push"]["radius"] < 1e-9  # A6.1: Euler's range was 0.1 J
     assert agrees(joules(account["by_force"]["push"]), decimal("50", JOULE))
     assert agrees(energy(scene, fast)[0], decimal("50", JOULE))
     moment, _, _ = calculated(scene, "Fast push reaches x = 5 m")
@@ -1021,7 +1082,8 @@ def test_try_a_25kg_skater_gets_200J_and_the_heavy_one_still_50J():
     scene.run()
     assert vectors_agree(scene.reading(light.id).v, Vector2(decimal("-4", MS), 0.0 * MS))
     assert agrees(energy(scene, light)[0], decimal("200", JOULE))
-    assert near(joules(work(scene, light)["by_force"]["push"]), 199.8, 9)
+    # A6.1: the action's step, exact for a force constant over it; Euler lagged
+    assert near(joules(work(scene, light)["by_force"]["push"]), 200.0, 9)
     assert agrees(energy(scene, heavy)[0], decimal("50", JOULE))
 
 
@@ -1036,8 +1098,10 @@ def test_try_falling_from_50m_to_30m_loses_the_same_392J_of_potential_energy():
     assert agrees(energy(scene, below)[1], decimal("980", JOULE))
     scene.run()
     potential = energy(scene, below)[1]
-    assert near(potential, 587.92, 2) and round(potential.radius, 2) == 0.19
-    assert agrees(potential, decimal("588", JOULE))
+    # A6.1: the action's step, exact for a force constant over it; Euler lagged
+    assert near(potential, 587.73, 2) and potential.radius < 1e-6
+    # at the stop, 14 mm past 30 m: within one step's travel (20 m/s x 1 ms) of 588 J, outside the action's range (A6.1)
+    assert abs(potential.value - 588.0) < 2.0 * 9.8 * 0.02
     moment, _, v = calculated(scene, "Ball below the origin reaches y = 30 m")
     assert agrees(moment, quoted("2.020305", SECOND)) and agrees(
         v.magnitude(), quoted("19.799", MS)
@@ -1050,8 +1114,10 @@ def test_try_a_50kg_ball_has_9820J_done_on_it_and_lands_with_the_light_one():
     scene.set_mass(heavy.id, decimal("50", KILOGRAM))
     scene.run()
     by_weight = joules(work(scene, heavy)["by_weight"])
-    assert near(by_weight, 9822.83, 2) and round(by_weight.radius, 1) == 4.9
-    assert agrees(by_weight, quoted("9820.19", JOULE))
+    # A6.1: the action's step, exact for a force constant over it; Euler lagged
+    assert near(by_weight, 9827.7, 2) and by_weight.radius < 1e-3
+    # at the stop, under one step past y = 0: the weight's work is T's change; 9820.19 J lies outside its range (A6.1)
+    assert agrees(by_weight, joules(work(scene, heavy)["kinetic_change"]))
     for label in ("2 kg ball reaches y = 0 m", "10 kg ball reaches y = 0 m"):
         moment, _, v = calculated(scene, label)
         assert agrees(moment, quoted("2.01823", SECOND))
@@ -1085,8 +1151,10 @@ def test_try_thrust_straight_up_does_147_40J_and_the_drone_lands_straight_down()
     )
     scene.run()
     thrust = joules(work(scene, drone)["by_force"]["thrust"])
-    assert near(thrust, 147.328, 3) and round(thrust.radius, 3) == 0.074
-    assert agrees(thrust, quoted("147.401", JOULE))
+    # A6.1: the action's step, exact for a force constant over it; Euler lagged
+    assert near(thrust, 147.402, 3) and thrust.radius < 1e-3
+    # A6.1: the action's step, exact for a force constant over it; Euler lagged
+    assert agrees(thrust, quoted("147.4015", JOULE))
     moment, x, _ = calculated(scene, "Drone reaches v_y = 0 m/s")
     assert agrees(moment, quoted("3.01419", SECOND)) and agrees(x[1], quoted("15.0100", METRE))
     moment, x, v = calculated(scene, "Drone reaches y = 0 m")
@@ -1115,7 +1183,8 @@ def test_the_pull_switched_on_at_10m_sends_the_ball_back_98_2J_richer():
     assert agrees(moment, quoted("3.771471", SECOND)) and agrees(v[1], quoted("-17.2164", MS))
     assert agrees(energies.kinetic(ball.mass, v), quoted("148.202", JOULE))
     account = work(scene, ball)
-    assert account["agrees"] and near(joules(account["by_weight"]), 98.3266, 4)
+    # A6.1: the action's step, exact for a force constant over it; Euler lagged
+    assert account["agrees"] and near(joules(account["by_weight"]), 98.2911, 4)
     system = readings.system(scene)
     assert system["since"]["value"] == 1.0 and system["since_reason"] == "the environment changed"
     assert law_verdicts(scene)["energy"] == "kept"

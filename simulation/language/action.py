@@ -56,11 +56,14 @@ FORCE_CALLS = ("set_force", "schedule_force", "set_force_pair", "schedule_force_
 # a directional inertia (A2.21), T = 1/2 v . M v with a tensor M the body's step does not hold. Their bodies keep the
 # engine's step, labelled.
 UNSTEPPED_BENDS = ("A2.3", "A2.21")
-FIELD_CALLS = ("set_planet", "schedule_acceleration")
+FIELD_CALLS = ("set_planet", "schedule_acceleration", "set_gravity", "set_field_on", "schedule_field")
+# Tier 3: a field switched on or off at a moment (A5.15) is its term within a window of t; L holds t there, and the
+# switch does the work dH/dt = -dL/dt (A3.10). The fields a switch may name, and the key of each window's params.
+SWITCHED_FIELDS = {"planet": "pull", "uniform field": "a"}
 NONVARIATIONAL_CALLS = ("rest_when",)
 STEP_BY_ACTION = True  # the bodies with a mass step by their action (A10.9); tools/language_parity.py turns it off
 # for the side it compares against, today's closed forms
-ACTION_TIERS = ("0", "1", "2")  # the tiers whose programs lower through the IR (section 5; Tier 2 in A5)
+ACTION_TIERS = ("0", "1", "2", "3")  # the tiers whose programs lower through the IR (section 5; Tier 2 in A5, 3 in A6)
 
 
 class NotAction(Exception):
@@ -148,10 +151,11 @@ def _ref_name(value):
 
 
 def from_form(form: F.Form) -> ActionWorld:
-    """The action of a program of Tiers 0 to 2 from its form: every call is a particle, a term, a constraint, a
+    """The action of a program of Tiers 0 to 3 from its form: every call is a particle, a term, a constraint, a
     non-variational part or apparatus. NotAction names the first call that is none of these."""
     if str(form.tier.needed) not in ACTION_TIERS and str(form.tier.stated) not in ACTION_TIERS:
-        raise NotAction(f"tier {form.tier.stated or form.tier.needed}: the IR lowers Tiers 0 to 2 (section 5, A5)")
+        raise NotAction(f"tier {form.tier.stated or form.tier.needed}: the IR lowers Tiers 0 to "
+                        f"{ACTION_TIERS[-1]} (section 5, A5, A6)")
     particles, terms, constraints, nonvariational, apparatus, bends = [], [], [], [], [], []
     for index, call in enumerate(form.calls):
         method = call.method
@@ -168,6 +172,22 @@ def from_form(form: F.Form) -> ActionWorld:
             else:
                 terms.append(Part("planet field", f"the pull of {planet}", data={"planet": F.Text(planet)},
                                   origin=index))
+        elif method == "set_gravity":
+            g = _value(call, "field")
+            if g is None or isinstance(g, F.Word):
+                apparatus.append(Part("setting", method, data={}, origin=index))
+            else:
+                terms.append(Part("gravity field", "a uniform field g on every body with a mass: U = -m g . x (A2.14)",
+                                  data={"g": g}, origin=index))
+        elif method in ("set_field_on", "schedule_field"):
+            name = _text(_value(call, "name"))
+            if name not in SWITCHED_FIELDS:
+                raise NotAction(f"the field {name!r} switched at a moment has no window in the action yet")
+            on = getattr(_value(call, "on"), "on", True)
+            time = _value(call, "time") if method == "schedule_field" else None
+            when = "at the start" if time is None else f"from {time.value:g} s"
+            terms.append(Part("field switch", f"the {name} switched {'on' if on else 'off'} {when}: L holds t (A5.15)",
+                              data={"name": name, "on": on, "time": time}, origin=index))
         elif method == "schedule_acceleration":
             body = _ref_name(_value(call, "object_id"))
             data = {k: a.value for k, a in call.args.items() if k != "object_id"}
@@ -191,6 +211,8 @@ def from_form(form: F.Form) -> ActionWorld:
             raise NotAction(f"the call {method} (from `{call.word}`) has no place in the action yet")
     if "A2.19" in bends:
         terms = [_one_sided(t) if t.kind == "pair force" else t for t in terms]
+    for name in SWITCHED_FIELDS:
+        _window(terms, name)  # NotAction where a field is on in more than one window
     for bend in UNSTEPPED_BENDS:
         if bend in bends:
             nonvariational.append(_unstepped(bend, particles))
@@ -215,7 +237,7 @@ def _force_part(call, index):
     name = _text(data["name"])
     when = "" if data["time"] is None else f" from {data['time'].value:g} s"
     if data["force"] is None:
-        what = f"the force {name!r} ends{when}"
+        what = f"the force {name!r} ends{when.replace(' from ', ' at ')}"
     elif pair:
         what = f"the pair {name!r}{when}: U = -F . ({bodies[0]} - {bodies[1]}), a potential of the relative place"
     else:
@@ -287,7 +309,7 @@ def calls(world: ActionWorld) -> tuple:
             out.append(replace(call, args=args))
         elif call.method != "step_by_action":  # made again below, from the world
             out.append(call)
-    unstepped = any(b in world.bends for b in UNSTEPPED_BENDS)
+    unstepped = any(b in world.bends for b in UNSTEPPED_BENDS) or named_integrator(world) is not None
     for particle in world.free if STEP_BY_ACTION and not unstepped else ():  # a body with a mass steps by its action's Stormer-Verlet (A10.9); a body with no
         # mass, its acceleration given, keeps the closed form: a zero-degree-of-freedom constraint x(t), exact
         if particle.mass is not None and particle.place is not None and particle.velocity is not None:
@@ -295,6 +317,15 @@ def calls(world: ActionWorld) -> tuple:
             out.append(F.Call("step_by_action", made.phase, made.word, made.span,
                               {"object_id": F.Argument(F.Reference("body", particle.name))}))
     return tuple(out)
+
+
+def named_integrator(world):
+    """The integrator a program names in its own row, or None. A program that names one (EULER_ENERGY_DRIFT: forward
+    Euler's drift is its subject) keeps the engine's step for its bodies; the action still gives its equations and
+    its report (decision A6.2)."""
+    form = world.form
+    call = next((c for c in form.calls if c.method == "set_integrator"), None) if form is not None else None
+    return None if call is None else _text(_value(call, "method"))
 
 
 def with_its_integrator(form: F.Form) -> F.Form:
@@ -354,6 +385,52 @@ def _place_vector(q, offset, axes):
     return numbers.vector(*q[offset:offset + axes]) if axes > 1 else q[offset]
 
 
+def _window(terms, name):
+    """The window of t in which a field switched at moments acts (A5.15): (from, until) as quantities, None at an
+    open end; (None, None) where it is never switched; None where it is never on. A field on in more than one window
+    has no term of one window yet (NotAction)."""
+    switches = [t for t in terms if t.kind == "field switch" and t.data["name"] == name]
+    if not switches:
+        return None, None
+    on = True
+    changes = []
+    for term in switches:
+        if term.data["time"] is None:
+            on = term.data["on"]
+        else:
+            changes.append((term.data["time"].to_quantity(), term.data["on"]))
+    changes.sort(key=lambda c: c[0].value)
+    start, until, windows = (None if on else False), None, 0
+    state = on
+    for moment, now in changes:
+        if now and not state:
+            start = moment
+        elif state and not now:
+            until = moment
+            windows += 1
+        state = now
+    if state:
+        windows += 1
+    if windows > 1:
+        raise NotAction(f"the {name} is on in {windows} windows of t; the action holds one")
+    if windows == 0:
+        return None
+    return start, until
+
+
+def _windowed(world, params, name):
+    """Puts a switched field's window into a system's params; False where the field is never on."""
+    found = _window(world.terms, name)
+    if found is None:
+        return False
+    key = SWITCHED_FIELDS[name]
+    if found[0] is not None:
+        params[f"{key}_from"] = found[0]
+    if found[1] is not None:
+        params[f"{key}_until"] = found[1]
+    return True
+
+
 def _planet_terms(world):
     found = [t for t in world.terms if t.kind == "planet field"]
     return PLANETS[found[0].data["planet"].text] if found else None
@@ -394,7 +471,12 @@ def systems(world: ActionWorld) -> tuple:
             params[f"from{k}"] = term.data["time"].to_quantity()
             if isinstance(term.data.get("until"), F.QuantityValue):
                 params[f"until{k}"] = term.data["until"].to_quantity()
-        pulled = planet is not None and particle.mass is not None
+        gravity = next((t for t in world.terms if t.kind == "gravity field"), None)
+        if gravity is not None and particle.mass is not None and uniform is None and _windowed(world, params,
+                                                                                               "uniform field"):
+            params["a"] = _vector(gravity.data["g"], axes)  # A2.14: U = -m g . x
+            uniform = gravity
+        pulled = planet is not None and particle.mass is not None and _windowed(world, params, "planet")
         if pulled:
             params["gm"], params["radius"] = planet
         groups.append(Group((particle.name,), _single(particle.name, axes, params, uniform is not None,
@@ -455,10 +537,14 @@ def _forced_group(world, names, planet):
             if term.data["time"] is not None:
                 params[f"t{j}_{e}"] = term.data["time"].to_quantity()
         forces.append((signs, len(terms)))
-    pulled = planet is not None
+    pulled = planet is not None and _windowed(world, params, "planet")
     if pulled:
         params["gm"], params["radius"] = planet
-    system = action_world.forced_system(names, axes, params, forces, pulled)
+    gravity = next((t for t in world.terms if t.kind == "gravity field"), None)
+    uniform = gravity is not None and _windowed(world, params, "uniform field")
+    if uniform:
+        params["a"] = _vector(gravity.data["g"], axes)  # A2.14
+    system = action_world.forced_system(names, axes, params, forces, pulled, uniform)
     return Group(tuple(names), system, tuple(q), tuple(q_dot))
 
 

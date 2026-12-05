@@ -78,7 +78,9 @@ def particle_system(name, axes, params, uniform, scheduled, pulled, forced=False
     """One particle's system: q its place's components; U = -m a . x for a uniform field (per unit mass, m = 1), minus
     m a_k . x for each scheduled field while it acts, plus the planet's pull (A5.27); `forced`, minus f . x for the
     sum f of the body's given forces over the step (Tier 2, A2.12: a force uniform in space is the gradient of
-    -f . x, so it is variational)."""
+    -f . x, so it is variational). Tier 3 (A5.15): a field switched at a moment acts within its window, params
+    a_from and a_until for the uniform field, pull_from and pull_until for the planet, each missing where it is open;
+    L then holds t, and dH/dt = -dL/dt is the work of the switch."""
     coordinates = Coordinates(*((f"{name}.{AXIS_NAMES[i]}", METRE) for i in range(axes)))
 
     def places(q, t, p):
@@ -87,28 +89,38 @@ def particle_system(name, axes, params, uniform, scheduled, pulled, forced=False
     def potential(q, t, p):
         x = _place_vector(q, 0, axes)
         total = 0.0 * (p.m * _dot(x, x) * p.per_s2)  # a zero of the kind and dimension of an energy
-        if uniform:
+        if uniform and _within(t, p, "a"):
             total = total - p.m * _dot(p.a, x)
         for k in range(scheduled):
             if _acts(t, getattr(p, f"from{k}"), getattr(p, f"until{k}", None)):
                 total = total - p.m * _dot(getattr(p, f"a{k}"), x)
         if forced:
             total = total - _dot(p.f, x)
-        if pulled:
+        if pulled and _within(t, p, "pull"):
             total = total + planet_pull(p.m, x, p.gm, p.radius)
         return total
 
     return LagrangianSystem(coordinates, params, potential, places=places, masses=("m",), name=name)
 
 
-def forced_system(names, axes, params, forces, pulled):
+def _within(t, p, key):
+    """Whether a field switched at moments (A5.15) acts at t: params {key}_from and {key}_until, each optional."""
+    start, until = getattr(p, f"{key}_from", None), getattr(p, f"{key}_until", None)
+    if start is None and until is None:
+        return True
+    now = _middle(t)
+    return (start is None or now >= _middle(start)) and (until is None or now < _middle(until))
+
+
+def forced_system(names, axes, params, forces, pulled, uniform=False):
     """Particles joined by Tier 2's given forces (A2.12, A2.15), one system: q the places' components in the order of
     `names`, particle k of mass params m{k}. `forces` is a list of (signs, count): signs [(k, s)] gives the force's
     term -s F(t) . x_k on each particle it acts on (a pair, third law on: (first, +1) and (second, -1), so U =
     -F . (x1 - x2), a potential of the relative place; one end alone where the third law is off, A2.19); F(t) is the
     value of the last of its `count` entries whose moment t{j}_{e} has come (params f{j}_{e}, a vector in N, or
     missing where the entry ends the force; t{j}_{e} missing where the entry acts from the start, A0.26). The planet
-    pulls each particle where `pulled` (A5.27)."""
+    pulls each particle where `pulled` (A5.27), and a uniform field g (params a, A2.14) where `uniform`, each within
+    its window (pull_from, pull_until; a_from, a_until)."""
     coordinates = Coordinates(*((f"{name}.{AXIS_NAMES[i]}", METRE) for name in names for i in range(axes)))
     count = len(names)
 
@@ -128,9 +140,12 @@ def forced_system(names, axes, params, forces, pulled):
                 continue
             for k, sign in signs:
                 total = total - sign * _dot(now, xs[k])
-        if pulled:
+        if pulled and _within(t, p, "pull"):
             for k in range(count):
                 total = total + planet_pull(getattr(p, f"m{k}"), xs[k], p.gm, p.radius)
+        if uniform and _within(t, p, "a"):
+            for k in range(count):
+                total = total - getattr(p, f"m{k}") * _dot(p.a, xs[k])
         return total
 
     return LagrangianSystem(coordinates, params, potential, places=places,

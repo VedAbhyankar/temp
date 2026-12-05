@@ -197,7 +197,7 @@ def symmetries(world, system, states):
     a, b = _drift(system, noether.TimeShift(), states)
     kept = "E = T + U, the energy" if not moving else "h, the Jacobi integral (not E: the constraint moves)"
     if scheduled:
-        what = "field" if any(t.kind == "scheduled field" for t in world.terms) else "force"
+        what = "field" if any(t.kind in ("scheduled field", "field switch") for t in world.terms) else "force"
         kept = f"nothing: the {what} switches at its moment, a jump of L in t"
     if any(p.kind == "dissipation" for p in world.nonvariational):
         verdict = f"{verdict} by L alone, broken by the Rayleigh force"
@@ -232,8 +232,8 @@ def symmetries(world, system, states):
 
 
 def _switched(term):
-    """Whether a Tier 2 force term holds t: set or ended at a moment (A0.26)."""
-    return term.kind in action.FORCE_KINDS and term.data.get("time") is not None
+    """Whether a term holds t: a Tier 2 force set or ended at a moment (A0.26), a field switched at a moment (A5.15)."""
+    return term.kind in action.FORCE_KINDS + ("field switch",) and term.data.get("time") is not None
 
 
 def _places_move(system, state):
@@ -303,8 +303,9 @@ def report(world, scene=None, names=None):
             invariance.append(f"{label}: {source}, uniform in space (U = -F . x), breaks the translation "
                               "along it and keeps the others; a boost changes L by F . u t, a total time derivative, "
                               "so L stays Galilean invariant")
-        elif any(t.kind == "uniform field" for t in world.terms) and label in [t.bodies[0] for t in world.terms
-                                                                                if t.bodies]:
+        elif any(t.kind == "gravity field" for t in world.terms) or (
+                any(t.kind == "uniform field" for t in world.terms)
+                and label in [t.bodies[0] for t in world.terms if t.bodies]):
             invariance.append(f"{label}: a uniform field breaks the translation along it and keeps the others; a "
                               "boost changes L by a total time derivative, so the field is Galilean invariant (all "
                               "bodies fall alike in it)")
@@ -323,6 +324,8 @@ def report(world, scene=None, names=None):
                          "(the trapezoid rule on 400 states): the Rayleigh force takes 2R of power (Lagrange-d'Alembert)")
     sections.append(("Symmetries and what they keep (Noether)", lines or ["no system with degrees of freedom"]))
     sections.append(("The framework's invariance", invariance or ["no free particle the action holds"]))
+    if world.form is not None and any(p.mass is not None for p in world.free):
+        sections.append(("Work and energy", work_and_energy(world, groups, scene, names)))
     sections.append(("Phase space (Hamilton)", phase_space(world, groups, scene)))
     sections.append(("Well-posedness", _posedness(world, groups)))
     sections.append(("Constraints", _constraints(world)))
@@ -332,6 +335,77 @@ def report(world, scene=None, names=None):
     sections.append(("The regime", _regime(world, groups, scene, names)))
     sections.append(("The assumptions", _assumptions(world, groups, scene)))
     return sections
+
+
+# ---- work and energy (Tier 3, decision A6.3) ----------------------------------------------------------------------
+
+
+def _q(found):
+    """A figure of readings (value, radius) as a Quantity of no dimension, for the report's figures."""
+    return Quantity(found["value"], DIMENSIONLESS, found["radius"])
+
+
+def _windows_of(world):
+    """[(label, from, until)]: the terms of L that hold t, each with its window (A0.26, A5.15)."""
+    found = []
+    for term in world.terms:
+        if (_switched(term) and term.kind != "field switch") or term.kind == "scheduled field":
+            found.append(term.label)
+    for name in action.SWITCHED_FIELDS:
+        window = action._window(world.terms, name)
+        if window is not None and (window[0] is not None or window[1] is not None):
+            start, until = window
+            when = (f"from {_shown(start)} s" if start is not None else "from the start") + (
+                f" to {_shown(until)} s" if until is not None else "")
+            found.append(f"the {name} acts {when}")
+    return found
+
+
+def work_and_energy(world, groups, scene=None, names=None):
+    """Tier 3 read from the action. E = T + U is kept where L holds no t (the time shift, Noether); a term of L that
+    holds t (a force or a field switched at a moment) changes H by dH/dt = -dL/dt, and that change is the work of
+    what switched it. After a run: each body's work by each force against its change of T (A3.11, the work-energy
+    theorem), and each group's E at the start and the stop."""
+    lines = []
+    held_t = _windows_of(world)
+    if held_t:
+        lines.append("L holds t in: " + "; ".join(held_t) + ". There dH/dt = -dL/dt: H changes by the work of what "
+                     "switches the term, and E = T + U is not kept (decision A5.5)")
+    else:
+        lines.append("L holds no t: the time shift keeps E = T + U (Noether); a force uniform in space and constant "
+                     "is a term -F . x of U, so its work is a change of U and E stays the same")
+    named = action.named_integrator(world)
+    if scene is None or names is None:
+        lines.append("the work of each force and the balance of E are read over a run (tools/world.py principles)")
+        return lines
+    for label, system, states in groups:
+        if len(states) > 1:
+            e0, e1 = _energy(system, states[0]), _energy(system, states[-1])
+            what = ("the terms that hold t did that work" if held_t else
+                    "forward Euler's drift, 1/2 m g^2 t h for a uniform field: the step is not variational"
+                    if named is not None and abs(e1 - e0) > 1e-9 * max(abs(e0), 1.0) else "kept, as Noether says")
+            lines.append(f"{label}: E = T + U of L (with -F . x for the given forces) from {_shown(e0)} J at the "
+                         f"start to {_shown(e1)} J at the stop, change {table.num(e1 - e0, 6)} J: {what}")
+    for particle in world.free:
+        if particle.mass is None:
+            continue
+        body = names.get(("body", particle.name))
+        if body is None:
+            continue
+        try:
+            account = readings.work_done(scene, getattr(body, "id", body))
+        except (ValueError, KeyError, IndexError):
+            continue
+        parts = [f"{name} {_shown(_q(w))} J" for name, w in account["by_force"].items()]
+        if account["by_weight"] is not None:
+            parts.append(f"the weight {_shown(_q(account['by_weight']))} J")
+        if not parts:
+            continue
+        verdict = "they agree within their ranges" if account["agrees"] else "they DISAGREE beyond their ranges"
+        lines.append(f"{particle.name}: work since {table.num(account['since']['value'], 6)} s: {', '.join(parts)}; "
+                     f"total {_shown(_q(account['total']))} J against the change of T {_shown(_q(account['kinetic_change']))}"
+                     f" J: {verdict} (the work-energy theorem, A3.11)")
+    return lines
 
 
 # ---- phase space (milestone A2) --------------------------------------------------------------------------------------
@@ -406,6 +480,8 @@ def phase_space(world, groups, scene=None):
             h1 = _float(system.hamiltonian(q1, _floats(system.momenta(q1, v1, t1)), t1))
             share = abs(h1 - h) / abs(h) if h != 0.0 else None
             kept = "kept" if not any(part.kind == "dissipation" for part in world.nonvariational) else "not kept"
+            if action.named_integrator(world) is not None:
+                kept = f"kept by L; the drift is the program's own step, {action.named_integrator(world)}"
             if any(t.kind == "scheduled field" or _switched(t) for t in world.terms):
                 kept = "not kept: L holds t where a force or a field switches"
             drift = f"drift {table.num(share)} of it" if share is not None else f"change {table.num(h1 - h)} J from 0"
@@ -662,6 +738,8 @@ def drivers(world):
     for term in world.terms:
         if term.kind == "scheduled field":
             found.append((f"the field switched on at its moment ({term.label})", term.bodies[0]))
+        elif _switched(term) and term.kind == "field switch":
+            found.append((f"the switch of the field at its moment ({term.label})", "the bodies"))
         elif term.kind == "given force" and term.data.get("force") is not None:
             found.append((f"a push from outside the bodies ({term.label})", term.bodies[0]))
         elif term.kind == "one-sided pair force" and term.data.get("force") is not None:
@@ -687,6 +765,10 @@ def integrator(world, groups, scene):
         return method, {"stormer-verlet": ("A10.9", "A10.7"), "implicit-midpoint": ("A10.8", "A10.7"),
                         "rk4": ("A10.10",), "forward-euler": ("A10.10",)}.get(method, ())
     massive = any(p.mass is not None for p in world.free)
+    named = action.named_integrator(world)
+    if massive and named is not None:  # A6.2: the program's own step is its subject
+        return (f"{named}, the program's own integrator, for the bodies with a mass: the method is the program's "
+                "subject, so the action gives the equations and the report, and the engine gives the step", ("A5.5", "A5.6", "A0.18"))
     held = bool(getattr(scene, "_action_bodies", None)) if scene is not None else massive and action.STEP_BY_ACTION
     if massive and held:
         return ("Stormer-Verlet, the variational step of L = T - U, for the bodies with a mass (its truncation "
