@@ -495,3 +495,41 @@ A6.8. A `let` in a world of the action's rows whose value names t, a particle, a
 A6.9. The action's step gives the Scene's contact plan (A4.4) the hull of a0 and a1 as the body's acceleration over
       the step. Parity of Tier 4: 31 presets, 29 equal, 2 "readings differ" (THROWN_AT_EACH_OTHER, the event step;
       STACKED_BALL_DROP, where the action's 1.7809 s is the closed form's and Euler's bounce lags by 0.6 ms).
+
+## Decisions (milestone A7, Tiers 5 and 6 through the action, 2026-12-06, item 94)
+
+A7.1. Tier 5 lowers through the IR (ACTION_TIERS 0 to 5). Gravitation between bodies (`set_gravitation on`) is one
+      pair potential -G m_i m_j / r for each pair in its field; a body given by its G M (A5.43) gives k_j m_i, and its
+      mass is G M / G, as the Scene takes it. The term holds the bends: the power of distance (A5.3, U = -S/r (R/r)^(n-2)
+      / (n - 1), R = 1 m), four axes (A1.14, n = d - 1), G that grows (A5.2, S exp(rate t), L holds t) and the metric
+      (A1.3). A centred planet is U = -G M m / |x|. `unregister` takes a body out of the planet, the uniform field or
+      gravitation. Not held yet (NotAction): a turning planet, an oblate one (A5.46, J2), a speed by a norm other than
+      Euclid's (A1.26). Every Tier 5 program names velocity_verlet but four; velocity Verlet is Stormer-Verlet, the
+      variational step of this L, so the World keeps the step of the bodies in gravitation or round a centred planet,
+      and the report says so. Reason: the World's step is already the action's discrete equations; a second N-body
+      step would give the same figures.
+A7.2. Gravitation given as a force (`formulation gravitation force`) in a metric other than Euclid's points along
+      the metric's unit direction, which is not -grad of -G m1 m2 / r: no U gives it. It is a labelled non-variational
+      part and the IR gives no system for its bodies (TAXICAB_ORBIT_BY_FORCE). By potential, the same world is
+      variational (TAXICAB_ORBIT_BY_POTENTIAL).
+A7.3. The principles report has a section "Orbits (Kepler)": the law and its power; Bertrand's verdict (r^-1:
+      closed; r^-2: Cotes's spirals; another power: the pericentre precesses; a metric other than Euclid's: no turn
+      symmetry); the total angular momentum at the start and the stop; for U ~ 1/r in Euclid's metric, the Runge-Lenz
+      vector over mu k of each body about the heaviest (its length the eccentricity, the turn of its direction where
+      e > 1e-3), kept for two bodies and perturbed for more; the weak-field edge G M/(r c^2) and v/c at the start, and
+      Einstein's pericentre advance 6 pi G M/(c^2 a (1 - e^2)) as the Newtonian orbit's model error (note 72). The
+      regime's |U|/(m c^2) now reads the pull of the other bodies (it read 0). A Noether kept quantity skips a
+      coordinate the change does not move (an exact zero of another dimension).
+A7.4. Tier 6 lowers through the IR (ACTION_TIERS 0 to 6). A rigid body in a plane (`add_rigid_body`) has q = (x, y,
+      theta) and T = 1/2 m |v|^2 + 1/2 I theta_dot^2, I from its shape (A6.2). A torque about the fixed axis normal to
+      the plane is the gradient of U = -tau theta, so it is variational (A6.10). The engine's turning calculator keeps
+      the step: under a constant torque its closed form is exact, as Stormer-Verlet is. The check at the start compares
+      theta_ddot with the Scene's alpha beside the place's acceleration; a turn about the origin moves theta with the
+      places, so its kept quantity is m x x v + I w.
+A7.5. A body turning in space (`add_body_in_space`) has its orientation in SO(3) and T = 1/2 Omega . I Omega. The
+      report derives Euler's equations from the action: Lagrange's equations in the chart R = R0 exp([phi]x), Omega =
+      J(phi) phi_dot, J = 1 - 1/2 [phi]x + 1/6 [phi]x^2, by nested duals at phi = 0 (Euler-Poincare), beside Euler's
+      I Omega_dot = -Omega x I Omega. The engine's RK4 sub-step keeps the run (A6.18). The report gives L in space and E
+      from the run's record, kept for a free body and not kept under the orbiters' gravity gradient, and the axis
+      verdict: the middle moment unstable with sigma = Omega sqrt((I2 - I1)(I3 - I2)/(I1 I3)) and the run's flips;
+      the smallest or largest stable with its nutation rate. The Foucault pendulums (stated Tier 9) keep today's path.

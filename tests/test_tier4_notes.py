@@ -149,7 +149,11 @@ def test_every_tier_4_preset_shows_a_scenario_in_the_coverage_table():
     start = notes.find(COVERAGE)
     table = notes[start : notes.find("\n#", start + len(COVERAGE))]
     shown = set(re.findall(r"\]\(preset:([A-Z0-9_]+)\)", table))
-    assert shown == {preset.key for preset in tier4()}
+    # Every Tier 4 preset has its row. The table also keeps the Tier 4 scenarios whose presets moved to the tier of
+    # what they need (THE_EARTH_RECOILS to Tier 5, gravitation; NEWTONS_PENDULUM_COLLISIONS to Tier 7, shapes): each
+    # such row names a preset that exists.
+    assert {preset.key for preset in tier4()} <= shown
+    assert shown <= {preset.key for preset in presets.ALL}
 
 
 def test_the_notes_name_the_trigger_test_and_it_exists():

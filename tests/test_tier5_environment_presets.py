@@ -37,7 +37,7 @@ def test_the_ball_out_of_the_earths_pull_flies_level_and_the_one_in_it_falls_19_
     scene = presets.load(presets.find_preset("FIELD_WITH_MEMBERS"))
     assert scene.run()
     inside, outside = scene.objects()
-    assert abs(scene.reading(inside.id).x[1].value - 0.3695) < 1e-4  # Euler's, 9.8 mm high
+    assert abs(scene.reading(inside.id).x[1].value - 0.3597) < 1e-4  # A7.1: the action's step, the closed form's figure; Euler's 0.3695 lagged 9.8 mm
     assert abs(scene.reading(inside.id).calculator_x[1].value - 0.3597) < 1e-4
     assert abs(scene.reading(outside.id).x[1].value - 15.0) < 1e-9
     assert [row["verdict"] for row in readings.laws(scene)][0] == "kept"
@@ -48,6 +48,6 @@ def test_the_ball_goes_straight_on_once_the_field_is_off_and_every_law_holds_fro
     assert scene.run()
     [ball] = scene.objects()
     x, calculated = scene.reading(ball.id).x, scene.reading(ball.id).calculator_x
-    assert abs(x[0].value - 10.0) < 1e-5 and abs(x[1].value - 11.0098) < 1e-4
+    assert abs(x[0].value - 10.0) < 1e-5 and abs(x[1].value - 11.0073) < 1e-4  # A7.1: the action's step; Euler's 11.0098 lagged 2.5 mm
     assert abs(calculated[1].value - 11.0073) < 1e-4  # 3.67247 + 1.5 x 4.88989 m
     assert all(row["verdict"] == "kept" for row in readings.laws(scene))
