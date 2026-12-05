@@ -1,23 +1,22 @@
 # The plan from Tier 15 onward
 
-Written 2026-10-12 by the coordinating session from the owner's decisions of that day
-(`owner_notes_2026-10-11.md`, items 66 and 67). It replaces the "where to stop" of `archive/beyond_tier_13.md` (sections 12
-and 13) and the timing of `architecture.md` (section 8). Tiers 14a to 15d keep their detailed plans in
-`archive/beyond_tier_13.md`.
+Written 2026-10-12 by the coordinating session from the owner's decisions of that day (`owner_notes_2026-10-11.md`,
+items 66 and 67). It replaces the "where to stop" of `archive/beyond_tier_13.md` (sections 12 and 13) and the timing of
+`architecture.md` (section 8). Tiers 14a to 15d keep their detailed plans in `archive/beyond_tier_13.md`.
 
 ## Three phases
 
-1. Phase A: the initial design carried to its limits. Pure Python with the standard library, every number a proven
-   range or a labelled estimate, every tier opened by its failing trigger. It runs until every scenario that design can
-   model is built.
-2. Phase R: the restructuring. It comes when Phase A's remaining scenarios are blocked by speed or size, or when the
-   owner calls it. The three engines are separated, the mathematics engine gains a numerical backend (numpy, and other
-   libraries where they pay), and the algorithms are replaced by better-ordered ones.
-3. Phase B: what only the restructured engine reaches: realistic live simulations, fluids at scale, many-body
-   quantum mechanics, small lattice gauge theory, cosmology's full spectra.
+1. Phase A: the initial design carried to its limits. Pure Python with the standard library. Each number is a proven
+   range or an estimate with a label. A failing trigger opens each tier. It runs until the project builds each scenario
+   that the design can model.
+2. Phase R: the restructuring. It starts when speed or size blocks the last scenarios of Phase A, or when the owner
+   calls it. The three engines separate. The mathematics engine gets a numerical backend (numpy, and other libraries
+   where they pay). Algorithms of a better order replace the old ones.
+3. Phase B is what only the restructured engine reaches. Examples are live simulations, fluids at scale, many-body
+   quantum mechanics, small lattice gauge theory and the full spectra of cosmology.
 
-Tasks in every phase are sprints of 5 to 10 minutes, at most seven agents at once (`.claude/skills/delegation/SKILL.md`).
-Merges go in tier order: 13a, 14a to 14e, 15a to 15d, 16, 17, 18, 19.
+Tasks in every phase are sprints of 5 to 10 minutes, at most seven agents at once
+(`.claude/skills/delegation/SKILL.md`). Merges go in tier order: 13a, 14a to 14e, 15a to 15d, 16, 17, 18, 19.
 
 ## Phase A
 
@@ -48,9 +47,9 @@ number on small grids. Data: Stokes drag on a sphere, the lid-driven cavity at R
 
 ### Tier 16: relativistic quantum mechanics
 
-16a the Klein–Gordon and Dirac equations in one dimension on a grid (zitterbewegung, the Klein paradox); 16b
-hydrogen's fine structure from the exact Dirac levels, set against the measured lines, with the Lamb shift left as
-the residual 17b explains; 16c the Thomas precession and the spin–orbit coupling, joining 13b and 14c.
+16a: the Klein–Gordon and Dirac equations in one dimension on a grid (zitterbewegung, the Klein paradox). Tier 16b: the
+fine structure of hydrogen from the exact Dirac levels, against the measured lines. The Lamb shift is the residual that
+17b explains. Tier 16c: the Thomas precession and the spin–orbit coupling, which join 13b and 14c.
 
 ### Tier 17: quantum fields
 
@@ -63,10 +62,11 @@ the residual 17b explains; 16c the Thomas precession and the spin–orbit coupli
 
 ### Tier 18: cosmology
 
-18a the Friedmann equations and the expansion's history, fitted to the supernova distances, with the Hubble tension
-stated; 18b Big Bang nucleosynthesis as a reaction network, deuterium and helium against the observed abundances;
-18c recombination (Saha's equation, then Peebles's three-level atom), the CMB's black body and the sound horizon;
-18d the linear growth of structure and the Jeans scale. Data: Pantheon+, Planck 2018, FIRAS, the BBN compilations.
+18a: the Friedmann equations and the history of the expansion, fitted to the supernova distances, with the Hubble
+tension. Tier 18b: Big Bang nucleosynthesis as a reaction network, with deuterium and helium against the observed
+abundances. Tier 18c: recombination (Saha's equation, then Peebles's three-level atom), the black body of the CMB and
+the sound horizon. Tier 18d: the linear growth of structure and the Jeans scale. Data: Pantheon+, Planck 2018, FIRAS,
+the BBN compilations.
 
 ### Tier 19: stars
 
@@ -76,30 +76,30 @@ helioseismic sound speed, stellar spectra and the H–R diagram.
 
 ### Where Phase A ends
 
-Each of these is written as a scenario that fails on time or memory in pure Python. They are the triggers of the
+Each of these is a scenario that fails on time or memory in pure Python. They are the triggers of the
 restructuring, the way a failing scenario opens a tier:
 
 - a two-dimensional flow at Reynolds number 1000 on a 256 × 256 grid, and any three-dimensional flow;
 - Schrödinger's equation in two or three dimensions at useful resolution;
-- a four-dimensional lattice gauge theory (SU(2) or SU(3) on 8⁴ and up);
+- a lattice gauge theory in four dimensions (SU(2) or SU(3) on 8⁴ and up);
 - N-body systems of more than about a thousand bodies over long times;
 - the CMB's angular power spectrum (the Boltzmann hierarchy);
 - relativity's numerical evolution beyond spherical symmetry;
 - a three-dimensional scene running live at sixty frames a second.
-- a cylinder's drag in the channel at a blockage of 1/32 or less, on sixteen places per diameter (phase A slice 25,
-  tier 13a.5): about an hour a run in pure Python, and the one case that tests Lamb's formula, since at the
-  blockages that run in minutes the walls dominate (the ratio to Lamb's unbounded value is 7 at 1/4).
+- the drag of a cylinder in the channel at a blockage of 1/32 or less, on sixteen places per diameter (phase A slice 25,
+  tier 13a.5). A run takes about an hour in pure Python. It is the one case that tests Lamb's formula. At the blockages
+  that run in minutes the walls dominate (the ratio to Lamb's value is 7 at 1/4).
 
 ## Phase R: the restructuring
 
-1. The three engines (`architecture.md`, stages 0 to 3): `mathematics/`, `physics/`, `simulation/`, with `viz/` and
-   `tools/` as the interfaces, and the tier as a module constant.
-2. Backends for the mathematics engine. `reference` is today's code: pure Python, proven ranges. `numeric` is numpy,
-   and where they pay, scipy's sparse solvers and FFT, with numba or a compiled extension weighed for the hottest
-   loops. Both keep one interface, a scene chooses its backend, and a test runs every numerical result against the
-   reference on small cases.
-3. Rigour at scale. The numerical backend states its error by rounding analysis (the γ_n bound for n operations),
-   by verified enclosures for linear systems (Rump's methods) and by residual bounds, or by a labelled estimate. It
+1. The three engines (`architecture.md`, stages 0 to 3): `mathematics/`, `physics/` and `simulation/`. `viz/` and
+   `tools/` are the interfaces, and the tier is a module constant.
+2. Backends for the mathematics engine. `reference` is today's code: pure Python, proven ranges. `numeric` is numpy, and
+   the sparse solvers and FFT of scipy where they pay. For the hottest loops, weigh numba or a compiled extension. Both
+   keep one interface, and a scene chooses its backend. A test compares each numerical result with the reference on
+   small cases.
+3. Rigour at scale. The numerical backend states its error by rounding analysis (the γ_n bound for n operations). It
+   also uses verified enclosures for linear systems (Rump's methods), residual bounds, or an estimate with a label. It
    never returns a silent float.
 4. The mathematical optimisations: algorithms of better order. FFT and spectral methods. Multigrid and conjugate
    gradients for Poisson's equation and the pressure. Barnes–Hut and the fast multipole method for gravity. Adaptive
@@ -110,21 +110,22 @@ restructuring, the way a failing scenario opens a tier:
 6. The platforms: Pyodide (numpy runs under it). The scene language (item 57). A live-simulation runtime with a
    real-time budget per frame and rendering decoupled from the physics step.
 7. CLAUDE.md rule 1 amended at the start of Phase R: the reference engine stays in the standard library. The numerical
-   backend may use numpy and the other libraries this section names; viz is unchanged.
+   backend can use numpy and the other libraries of this section. Viz does not change.
 
-8. The port to a compiled language (the owner's item 85, 2026-10-14). After the restructuring, the engines are mapped to
-   an efficient compiled language such as C++ and optimised hard, the code itself kept easy for a person to read (names,
-   structure and vector notation as the theory writes them, in the code as well as the docstrings). Dimensions move into
-   the type system, checked at compile time at no cost when the program runs. Ranges use the hardware's directed
-   rounding in place of the error-free transformations Python needs. A run-time check is reduced or removed only where a
-   proof or the type system makes it redundant, with the proof cited where the check stood, and every other check kept
-   (item 74).
+8. The port to a compiled language (the owner's item 85, 2026-10-14). After the restructuring, the engines move to a
+   fast compiled language such as C++, with hard optimisation. The code stays easy to read. It keeps the names, the
+   structure and the vector notation of the theory, in the code and in the docstrings. Dimensions move into the type
+   system, checked at compile time at no cost when the program runs.
 
-   The Python reference engine stays the oracle: every compiled result is tested against it on small cases. Order and
-   scope to be planned when Phase R's stages 1 to 7 stand.
+   Ranges use the hardware's directed rounding in place of the error-free transformations Python needs. Remove a
+   run-time check only where a proof or the type system makes it redundant. Cite the proof where the check stood, and
+   keep each other check (item 74).
 
-Estimate: two to three weeks of agent time in sprints for stages 1 to 7, with a merge freeze per stage; stage 8 is
-planned when they stand.
+   The Python reference engine stays the oracle. A test compares each compiled result with it on small cases. Plan the
+   order and the scope when stages 1 to 7 of Phase R stand.
+
+Estimate: two to three weeks of agent time in sprints for stages 1 to 7, with a merge freeze per stage. Plan stage 8
+when they stand.
 
 ## Phase B
 
@@ -142,9 +143,9 @@ planned when they stand.
 
 Each a world, judged against a measurement, built once the numerical backend and the live runtime stand:
 
-- Wind and weather: the atmosphere's flow on a turning sphere (shallow water, then a layered model), the Coriolis force,
-  Rossby waves, the trade winds and the jet stream against reanalysis. Wind over a hill and in a city's streets. A
-  hurricane's spiral and its pressure profile against measured storms. Sea and land breezes.
+- Wind and weather: the flow of the atmosphere on a turning sphere (shallow water, then a layered model). The Coriolis
+  force, Rossby waves, the trade winds and the jet stream, against reanalysis. Wind over a hill and in a city's streets.
+  A hurricane's spiral and its pressure profile against measured storms. Sea and land breezes.
 - Air on bodies: lift and stall of a wing against wind-tunnel polars. The vortex street behind a cylinder against
   Strouhal's number; a sail. A wind turbine against Betz's limit. A thrown ball's curve (Magnus) against measured
   pitches.
@@ -163,9 +164,8 @@ Each a world, judged against a measurement, built once the numerical backend and
 
 ## Worlds
 
-The objective at the end of the project, and the rules for presets and lessons that start in Phase A, are in
-`worlds.md` (item 69): worlds written in a total world language, played back by a local player, measured by the
-benchmark worlds W1 to W8.
+`worlds.md` (item 69) gives the goal at the end of the project, and the rules for presets and lessons from Phase A on.
+The goal is worlds in a total world language, played by a local player, and measured by the benchmark worlds W1 to W8.
 
 ## Schedule
 
