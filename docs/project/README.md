@@ -1,16 +1,19 @@
 # docs/project
 
-How the project is run: its plans, the reviews of finished work, the sources and the reference style guides.
+This folder tells how the project runs: its plans, its stops, its sources and the reference style guides.
 
-- `plans/`: the plans that say what to build next, `status.md` (where each tier stands), `architecture.md` (the layout of the engines), `decisions.md`, and the owner's notes (`owner_notes_<date>.md`). `plans/archive/` holds the finished plans, with their text as written.
-- `reviews/`: one review per file, of finished work.
-- `sources/`: `TO_READ.md`, the register of sources still to read, and `UNVERIFIED.md`, the claims without a checked source, written by `tools/unverified_sources.py`.
+- `plans/`: the plans, `status.md` (the state of each tier and the open work), `decisions.md` and the owner's notes
+  (`owner_notes_<date>.md`). `plans/README.md` is the index. `plans/archive/` keeps the finished plans and the
+  reviews, with their text as written.
+- `depth.md` and `stop.md`: what "finished" means for each kind of work, and the procedure of a stop.
+- `stops/`: the worklist, the specs and the review notes of each stop.
+- `mathematics_map.md`: each mathematical object of the book, the module that builds it and its proof.
+- `sources/`: `TO_READ.md`, the figures still to read, and `UNVERIFIED.md`, the claims with no checked source.
+  `tools/unverified_sources.py` writes `UNVERIFIED.md`.
 - `reference/`: the owner's reference style guides, quoted as given.
 
-Reading order: `plans/status.md`, then `plans/architecture.md`, then the plan of the tier in hand.
+Read `plans/status.md` first, then `plans/roadmap.md`, then the plan of the work in hand.
 
-Ideas the project rests on:
-
-- A plan says what is to be built. The tier's lesson in `docs/notes/tier_notes/` says what was built.
-- A finished plan moves to `plans/archive/`.
-- A source is read in full before a claim cites it (`docs/guides/research-guide.md`).
+- A plan tells what to build. The lesson of a tier in `docs/notes/tier_notes/` tells what the tier does.
+- When a plan is finished, move it to `plans/archive/`.
+- Read a source in full before a claim cites it (`docs/guides/research-guide.md`).

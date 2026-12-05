@@ -1,20 +1,22 @@
 # The CI workflow change for the fast suite (for the owner)
 
-`.github/workflows/tests.yml` cannot be pushed from the agents' token (it lacks the `workflow` scope), so the change
-below is applied by hand. Until it is, CI still passes: the eight shards run `-m "not slow"`, and the three slow jobs
-run the files they name with `-m slow`. What CI does not run until the change is made is the tests this branch moved to
-the nightly set in files the slow jobs do not name (`tests/conftest.py`, the tables `NIGHTLY_SAMPLE` and
-`NIGHTLY_TESTS`). The nightly set runs on the owner's machine as `tools/night_suite.py -m slow` (`tools/README.md`, "The
-suite by day and by night"), so every test still runs. The change below puts it in CI as well.
+The token of the agents cannot push `.github/workflows/tests.yml` (it has no `workflow` scope), so the owner applies the
+change below by hand. Until it is, CI still passes: the eight shards run `-m "not slow"`, and the three slow jobs run
+the files they name with `-m slow`. Until the change, CI does not run the tests that moved to the nightly set in files
+that the slow jobs do not name. `tests/conftest.py` lists them in the tables `NIGHTLY_SAMPLE` and `NIGHTLY_TESTS`. The
+nightly set runs on the owner's machine as `tools/night_suite.py -m slow` (`tools/README.md`, "The suite by day and by
+night"), so every test still runs. The change below puts it in CI as well.
 
 ## What changes
 
-1. The `tests` job (eight shards of `tools/test_parallel.py --shard I/8 -m "not slow"`) stays as it is. The default suite is
-   about 100 CPU minutes against 13 CPU hours, so each shard takes a few minutes and `timeout-minutes: 60` may fall to 30. The shards are
-   dealt by `tools/test_durations.json`, which this branch replaced with the default suite's measured seconds.
-2. The jobs `slow` and `slow-runs` leave the push workflow and go to a new scheduled workflow, `.github/workflows/nightly.yml`, so that a push
-   waits for neither. The slow set is about 12 CPU hours, and a hosted runner takes six hours at most, so it runs in shards of the
-   files of tests/ that hold slow tests, with the lessons file dealt out by position (`PREVIEW_SHARD`, which `tests/conftest.py` applies to every slow test of the run):
+1. The `tests` job (eight shards of `tools/test_parallel.py --shard I/8 -m "not slow"`) stays as it is. The default
+   suite takes about 100 CPU minutes, against 13 CPU hours before. Each shard takes a few minutes, so `timeout-minutes:
+   60` can go to 30. The shards are dealt by `tools/test_durations.json`, which this branch replaced with the default
+   suite's measured seconds.
+2. The jobs `slow` and `slow-runs` move from the push workflow to a new scheduled workflow,
+   `.github/workflows/nightly.yml`. A push then waits for neither. The slow set takes about 12 CPU hours, and a hosted
+   runner stops at six hours. So the slow set runs in shards of the test files that hold slow tests. `PREVIEW_SHARD`
+   deals the lessons file out by position (`tests/conftest.py`):
 
 ```yaml
 # The tests marked slow (the previews of every linked preset, the saved runs, the Tier 14a sweeps,

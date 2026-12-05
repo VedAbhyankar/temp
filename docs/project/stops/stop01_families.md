@@ -1,6 +1,8 @@
 # Stop 1: the families of Tiers 0 and 1
 
-Each topic's six members (`docs/project/depth.md`, "A topic's worlds"): the preset that is each member, or "missing" with its reason. A cell may name more than one preset, or a preset of a later tier that shows the member. Written 2026-11-30 from `docs/notes/tier_notes/tier0.md` and `tier1.md` and the registry.
+Each topic's six members (`docs/project/depth.md`, "A topic's worlds"): the preset that is each member, or "missing"
+with its reason. A cell may name more than one preset, or a preset of a later tier that shows the member. Written
+2026-11-30 from `docs/notes/tier_notes/tier0.md` and `tier1.md` and the registry.
 
 | Tier | Topic | Base case | Historical apparatus | Sweep | Coupled effect | Breakdown | Alternate universe |
 |---|---|---|---|---|---|---|---|
@@ -19,38 +21,44 @@ Each topic's six members (`docs/project/depth.md`, "A topic's worlds"): the pres
 | T1 | Curvature and evolutes | `S_BEND` | `CYCLOID_EVOLUTE` (T1-12; the Latin proposition is to be read) | `CAR_THROUGH_A_BEND` | later: Tier 2 (the friction a bend needs) | `CYCLOID_CUSP` | `TAXICAB_CIRCLE` (T1-09) |
 | T1 | Handedness | `RIGHT_HAND_WHEEL` | later: a reading (Hamilton's quaternions or Gibbs's vector analysis) | `HANDEDNESS_SWEEP` (T1-13) | `MIRROR_HELIX` | `FLAT_CROSS_PRODUCT` | `LEFT_HANDED_WORLD` |
 
-Cells filled: 75 of 84 (14 topics of six), counted at the Stop 1 integration of the build, explainer and rigour branches
-(2026-11-30: a cell counts when it names a built Tier 0 or Tier 1 preset; the nine unfilled cells are the spec-only,
-"later" and Tier 2-or-later ones, and before the integration the count was 54). The build of the bends (2026-11-30)
-filled the alternate universes of constant speed (in Tier 0 itself; `ARISTOTLES_WORLD` is Tier 2's), the chase,
-measurement, the arithmetic of ranges and projectiles, and added a second to constant acceleration's, which
-`SPEED_PROPORTIONAL_TO_DISTANCE` already filled. Before the second sprint of Stop 1 the count was 48. That sprint added
-SPEEDS_THAT_DO_NOT_ADD (the alternate universe of relative velocity) and rebuilt GALILEOS_INCLINED_PLANE on folio 107v's
-recorded distances (its cell is unchanged). Launch angle's sweep cell is COMPLEMENTARY_ANGLES (15 to 75 degrees, the
-maximum at 45). The table already counted it.
+Cells filled: 75 of 84 (14 topics of six), counted at the integration of Stop 1 on 2026-11-30. A cell counts when it
+names a built preset of Tier 0 or Tier 1. The nine empty cells have a spec only, are for later, or belong to Tier 2 or
+later. Before the integration the count was 54. The build of the bends (2026-11-30) filled the alternate universes of
+constant speed, the chase, measurement, the arithmetic of ranges and projectiles.
+
+The one of constant speed is in Tier 0 (`ARISTOTLES_WORLD` is in Tier 2). It also added a second universe to constant
+acceleration, beside `SPEED_PROPORTIONAL_TO_DISTANCE`. Before the second sprint of Stop 1 the count was 48. That sprint
+added SPEEDS_THAT_DO_NOT_ADD (the alternate universe of relative velocity). It built GALILEOS_INCLINED_PLANE again on
+the distances of folio 107v (its cell does not change).
+
+Launch angle's sweep cell is COMPLEMENTARY_ANGLES (15 to 75 degrees, the maximum at 45). The table already counted it.
 
 ## What is missing, and why
 
 - Alternate universes of Tier 0 and the projectile: built, each bend registered where its check stands (A0.2, A0.8,
   A0.17, A0.44, A1.5; `docs/notes/tier_notes/tier0.md` entries 37 to 40, `tier1.md` entry 36). The paragraph that
-  follows is what stood before the build. Speeds that do not add (A1.13) is now bendable, but it is Tier 1's assumption
-  and read by a relative velocity, which needs two axes, so it fills the Tier 1 cell. Time that steps backward (A0.17,
-  A0.35) needs the scene's clock, its watches' windows and the particle's step to accept a negative step together (the
-  particle's check is in `physics/kinematics/line_particle.py`, the scene's in `simulation/scene.py`
-  `_checked_step_size`). A clock register that rounds another way (A0.46) and a lattice for Zeno's race (A0.13) need
-  their bends written where the checks stand. None of the three is built.
+  follows is what stood before the build. Speeds that do not add (A1.13) can now bend. It is an assumption of Tier 1,
+  and a relative velocity reads it with two axes. So it fills the cell of Tier 1.
+
+  Time that steps backward (A0.17, A0.35) needs a negative step in three places. They are the clock of the scene, the
+  windows of its watches and the step of the particle. The checks are in `physics/kinematics/line_particle.py` and in
+  `_checked_step_size` of `simulation/scene.py`. A clock register that rounds another way (A0.46) and a lattice for
+  Zeno's race (A0.13) need their bends written where the checks stand. Nobody has built the three yet.
 - Projectile: coupled effect (the air, CANNON_RANGE_TABLE) and breakdown (LONG_SHOT, the range past the field's turning)
   are Tier 9's drag and Tier 5's planet. Named in `tier1.md`, no preset built.
-- The arithmetic of ranges has no preset of its own: every run's readings carry their ranges, and HALVING_THE_STEP shows the step's.
+- The arithmetic of ranges has no preset of its own: every run's readings carry their ranges, and HALVING_THE_STEP shows
+  the step's.
 - Historical apparatus not built in these tiers: Galileo's two pendulums (First Day, pp. 84 to 85) and Huygens's seconds
   pendulum need a restoring force (Tier 9 and Stop 5). Newton's St Paul's drops (Book II, Prop. 40, Exp. 13) need drag
-  (NEWTONS_DROPS_FROM_ST_PAULS is Tier 2's). Galileo's folio 116v exists as GALILEOS_FOLIO_116V_FLIGHTS and its source
-  is not read in the original (Ms. Gal. 72 at the Museo Galileo is to be tried or listed for the owner). Kater's
-  pendulum is Tier 6's.
+  (NEWTONS_DROPS_FROM_ST_PAULS is Tier 2's). GALILEOS_FOLIO_116V_FLIGHTS shows Galileo's folio 116v, but nobody has read
+  its source in the original. Try Ms. Gal. 72 at the Museo Galileo, or list it for the owner. Kater's pendulum is Tier
+  6's.
 - The sweeps, couples and breakdowns of the metric, evolutes and handedness topics are named missing in the table.
 
 Specs, 2026-11-30: `docs/project/stops/stop01_specs.md` holds a spec for each cell marked "spec" above (T0-nn and T1-nn
 are its numbers). A cell marked "later" waits for the tier or the reading named. Before this sprint 35 cells read
-"missing" (49 of 84 filled). After it, 31 of those 35 have a spec or a preset (30 specs and the existing
-`SPEEDS_THAT_DO_NOT_ADD`), and four have none: constant speed's historical apparatus and handedness's (readings),
-curvature's coupled effect (Tier 2), and the arithmetic of ranges' alternate universe (an owner decision).
+"missing" (49 of 84 filled). After it, 31 of those 35 have a spec or a preset (30 specs and `SPEEDS_THAT_DO_NOT_ADD`).
+Four have none.
+
+They are the historical apparatus of constant speed and of handedness (readings) and the coupled effect of curvature
+(Tier 2). The fourth is the alternate universe of the arithmetic of ranges (the owner decides).
