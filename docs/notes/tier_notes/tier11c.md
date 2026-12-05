@@ -181,8 +181,8 @@ $$
 
 the scheme's exact relation, wave by wave (Taflove and Hagness, ch. 4). For every k to give a real $\omega, S \sigma$
 must stay at most 1, and $\sigma^2$ reaches d on the d-axis grid's shortest diagonal wave: $S \le 1/\sqrt{d}$ (A11.36).
-The scene judges the condition on the exact value of the float S, in integers, and refuses a step past it. The float $S
-= n/m$ satisfies it when $n^2 d \le m^2$, a comparison of whole numbers with no rounding in it. So every float at or
+The scene judges the condition on the exact value of the float S, in integers, and refuses a step past it. The float
+$S = n/m$ satisfies it when $n^2 d \le m^2$, a comparison of whole numbers with no rounding in it. So every float at or
 below the limit is accepted: 0.7071067811865475 on a plane, and 0.5773502691896257 in space, where the float nearest
 $1/\sqrt{3}$ lies above the limit and is refused.
 
@@ -216,11 +216,11 @@ then at most
 
     Σⱼ cⱼ min(2, n dt (c|kⱼ| − ωⱼ)) + 2 Σ (the waves beyond the grid's band) + (the pulse's images),
 
-with $c_j$ the pulse's wave sizes, known in closed form, and $c|k| - \omega$ bounded above through $\asin(x) \ge x +
-x^3/6$ (`dispersion.pulse_error_bound`). On a line of 200 cells, a pulse 4 cells wide after 150 steps at $S = 0.5$ has
-its largest error 0.0258 against a proven bound of 0.0587. On a plane of $32 \times 32$ cells the bound holds the same
-way (A11.38). The pulse must start from rest: the grid's B lives half a step before E, and `start_at_rest` sets it to
-S/2 times the curl of E. So that each wave is symmetric about $t = 0$.
+with $c_j$ the pulse's wave sizes, known in closed form, and $c|k| - \omega$ bounded above through
+$\asin(x) \ge x + x^3/6$ (`dispersion.pulse_error_bound`). On a line of 200 cells, a pulse 4 cells wide after 150 steps
+at $S = 0.5$ has its largest error 0.0258 against a proven bound of 0.0587. On a plane of $32 \times 32$ cells the bound
+holds the same way (A11.38). The pulse must start from rest: the grid's B lives half a step before E, and
+`start_at_rest` sets it to S/2 times the curl of E. So that each wave is symmetric about $t = 0$.
 
 ### What cannot be proven, practically
 
@@ -233,11 +233,11 @@ cells a metre (A11.38).
 ### Rounding
 
 The grid holds floats. Each half-step's rounding is at most $\gamma_7$ (1 + 4S) times the largest value it reads, per
-value. The scheme then carries each error without growth beyond a fixed factor: the discrete energy $W = \frac{1}{2}
-(|E^n|^2 + c B^{n-}\frac{1}{2} \cdot c B^{n+}\frac{1}{2})$ is kept exactly in vacuum and between walls, and lies within
-$(1 \mp S\sqrt{d})$ times the plain energy. So an error's size grows at most by $\kappa = \sqrt{(1 + S\sqrt{d})/(1 -
-S√d)}$ over any number of steps, and by $1 + 2S\sqrt{d}$ across a lone half-step. Multiplying inside the root by $1 +
-S\sqrt{d}$ gives
+value. The scheme then carries each error without growth beyond a fixed factor: the discrete energy
+$W = \frac{1}{2} (|E^n|^2 + c B^{n-}\frac{1}{2} \cdot c B^{n+}\frac{1}{2})$ is kept exactly in vacuum and between walls,
+and lies within $(1 \mp S\sqrt{d})$ times the plain energy. So an error's size grows at most by
+$\kappa = \sqrt{(1 + S\sqrt{d})/(1 - S√d)}$ over any number of steps, and by $1 + 2S\sqrt{d}$ across a lone half-step.
+Multiplying inside the root by $1 + S\sqrt{d}$ gives
 
 $$
 \kappa = (1 + S\sqrt{d})/\sqrt{1 - S^2d},
@@ -344,17 +344,17 @@ flux is 20.685 mW/m². Two driven charges $\pm0.1 \mu C$ swinging $\pm5$ mm at 1
 flux of their Liénard–Wiechert fields, averaged over 16 moments of a period at 10 m, agrees with 20.685 mW/m² within 2%.
 The $\omega^4$ is why the sky is blue: air's molecules, driven by sunlight, radiate $(700/450)^4 = 5.855$ times more at
 450 nm than at 700 nm. In [a dipole radiates at 100 MHz](preset:DIPOLE_RADIATES) the push on a 1 nC watcher at 10 m
-broadside has amplitude 3.9431 nN, 0.12% below the far zone's 3.948 nN: the near field's share at $\omega R / c =
-20.96$, 3.9434 nN by the full dipole field.
+broadside has amplitude 3.9431 nN, 0.12% below the far zone's 3.948 nN: the near field's share at
+$\omega R / c = 20.96$, 3.9434 nN by the full dipole field.
 
-On a plane the antenna is a line of current. Its wave falls as $1/\sqrt{r}$ ([A line antenna radiates at 100
-MHz](preset:RADIO_ANTENNA_RADIATES)). For 1 A at 100 MHz the field 2 m away is $\mu_0 \omega I/4$ times the Hankel
-function's size at $k r = 4.1917$, 76.67 V/m. The grid's run reads an amplitude of 78.81 V/m over its last period, 2.8%
-high, an estimate's gap. Its parts, also estimates: on a grid of $260 \times 260$ cells, whose edge sends nothing back
-to the probe by 40 ns, the same period reads 81.76 V/m, the wave 40 ns after an abrupt switch-on not yet steady. The
-absorbing edge 1.5 m beyond the probe, which returns 0.76% of a pulse of the wave's width (an estimate on a plane),
-lowers it by 2.95 V/m. A layer twice as deep reads 78.34 V/m. With the electric loss alone the edge returned 32.71% and
-the probe read 73.2 V/m, 4.5% low.
+On a plane the antenna is a line of current. Its wave falls as $1/\sqrt{r}$
+([A line antenna radiates at 100 MHz](preset:RADIO_ANTENNA_RADIATES)). For 1 A at 100 MHz the field 2 m away is
+$\mu_0 \omega I/4$ times the Hankel function's size at $k r = 4.1917$, 76.67 V/m. The grid's run reads an amplitude of
+78.81 V/m over its last period, 2.8% high, an estimate's gap. Its parts, also estimates: on a grid of $260 \times 260$
+cells, whose edge sends nothing back to the probe by 40 ns, the same period reads 81.76 V/m, the wave 40 ns after an
+abrupt switch-on not yet steady. The absorbing edge 1.5 m beyond the probe, which returns 0.76% of a pulse of the wave's
+width (an estimate on a plane), lowers it by 2.95 V/m. A layer twice as deep reads 78.34 V/m. With the electric loss
+alone the edge returned 32.71% and the probe read 73.2 V/m, 4.5% low.
 
 Between conducting walls the same waves stand still. In [a cavity's standing wave at 2.447 GHz](preset:CAVITY_STANDING_WAVE) a sheet driven at the resonance of a 245 mm line makes four hot spots of E 61.25 mm apart, alternating in sign, with zero at the cold spots between and c B largest there, and $c = 2 \times 0.06125 m \times 2.447285$ GHz.
 
@@ -375,8 +375,8 @@ toward $q_2$. Their exact fields give the forces on them:
 | Magnetic | $\beta^2 \gamma F_0 = 2.5945$ mN along −y | none: $q_1$'s B is zero on its own line of motion |
 
 The sum, (−3.6373, −2.5945) mN, is surely not zero: the third law in its strong form fails. The drivers hold the
-velocities, so the charges' momentum is fixed. The forces' sum flows out of the field, whose momentum $\epsilon_0 \int E
-\times B$ dV changes at +(3.6373, 2.5945) mN, and the total is kept.
+velocities, so the charges' momentum is fixed. The forces' sum flows out of the field, whose momentum
+$\epsilon_0 \int E \times B$ dV changes at +(3.6373, 2.5945) mN, and the total is kept.
 
 The integral is worked over all space (`field_momentum.interaction_momentum_rate`). The product $E_1 \times B_2$ is
 singular as 1/r² at both charges. So a partition of unity, $w_1 = r_2^2/(r_1^2 + r_2^2)$ and $w_2 = 1 - w_1$, gives each
@@ -429,9 +429,9 @@ The grid holds floats, so `EnergyAccount` keeps the sum with a proven tolerance 
 most $2 r \Sigma\lVert k\rVert$, each with its own rounding. An absorbing edge drinks energy and counts what it drank,
 the energy radiated out of the region. So the account closes there too (A11.44; "The layer's reflection, measured"). In
 [RADIO_ANTENNA_RADIATES](preset:RADIO_ANTENNA_RADIATES) at 40 ns the driver has given $4.57644 \mu J$ for each metre of
-the wire, the plane holds $1.73320 \mu J/m$ and the edge has drunk $2.84324 \mu J/m$. The remainder is $5 \times
-10^{-21}$ J/m, within $3.2 \times 10^{-11}$ J/m. A current left out of the account, or a law switched off, shows at
-once: the first breaks it, the second withdraws the claim.
+the wire, the plane holds $1.73320 \mu J/m$ and the edge has drunk $2.84324 \mu J/m$. The remainder is
+$5 \times 10^{-21}$ J/m, within $3.2 \times 10^{-11}$ J/m. A current left out of the account, or a law switched off,
+shows at once: the first breaks it, the second withdraws the claim.
 
 ## The layer's reflection, measured
 
@@ -496,9 +496,9 @@ $(1 \mp S\sqrt{d})$ of the plain energy, as W does, so the rounding's carrying f
 
 The layer counts what it takes, $\alpha$ (F′ + F)² at each of its places and half-steps (`yee.Absorbed`). Poynting's
 account then reads W − $W_0$ + work + drunk = 0 in exact arithmetic. The floats hold it within a bound from the rounding
-radius r: each F′ + F is within 2r + u|F′ + F| of its exact value. So the count is within $4r \Sigma \alpha|F' + F| +
-8r^2 \Sigma \alpha$ plus its own rounding (A11.44). Before, the account held in a layer whenever its remainder lay below
-the bound, a one-sided test that the drink, inferred from the remainder, always passed.
+radius r: each F′ + F is within 2r + u|F′ + F| of its exact value. So the count is within
+$4r \Sigma \alpha|F' + F| + 8r^2 \Sigma \alpha$ plus its own rounding (A11.44). Before, the account held in a layer
+whenever its remainder lay below the bound, a one-sided test that the drink, inferred from the remainder, always passed.
 
 ### The measurement
 
@@ -582,9 +582,9 @@ that $V^2 = G M/r$, and let the pull travel at $c_g$ in the frame of their centr
 and $m_1V/M$. While the news crosses r, in r/$c_g$, $m_2$ moves on by $m_1V r/(M c_g)$ across the line. So the pull on
 $m_1$, of size $F = G m_1m_2/r^2$, turns by $m_1V/(M c_g)$ and gains a part F $m_1V/(M c_g)$ along $m_1$'s motion.
 
-Its power on $m_1$ is that part times $m_1$'s speed $m_2V/M$. The power on $m_2$ is the same. So the orbit's energy $E =
--G m_1m_2/(2r)$ grows at dE/$\mathrm{dt} = 2$ F $m_1m_2V^2/(M^2 c_g)$. With dE/$\mathrm{dt} = (G m_1m_2/(2r^2))$ dr/dt
-this is dr/$\mathrm{dt} = 4$ $m_1m_2V^2/(M^2 c_g)$, and over one period $2\pi r/V$ the separation grows by
+Its power on $m_1$ is that part times $m_1$'s speed $m_2V/M$. The power on $m_2$ is the same. So the orbit's energy
+$E = -G m_1m_2/(2r)$ grows at dE/$\mathrm{dt} = 2$ F $m_1m_2V^2/(M^2 c_g)$. With dE/$\mathrm{dt} = (G m_1m_2/(2r^2))$
+dr/dt this is dr/$\mathrm{dt} = 4$ $m_1m_2V^2/(M^2 c_g)$, and over one period $2\pi r/V$ the separation grows by
 
 $$
 \Delta r/r = 8\pi m_1m_2 V/(M^2 c_g),
@@ -647,27 +647,28 @@ domain there, and the retarded formulation holds them.
 
 ### The look-back, run
 
-Three presets run the three limits beside the models that act at once. [A push down a long rod takes
-time](preset:PUSH_A_LONG_ROD) strikes a chain of fifty masses over 5 m at $c_s = 5$ m/s beside a rigid rod of the same
-mass; `readings.propagation` reads the chain's crossing ratio and its bound $\Delta v L/c_s$ on the far ends, and flags
-the rigid rod's assumption A7.21 (the notes above use $a \Delta v$ of 0.1 m/s for their 0.1 m; the preset's centre of
-mass moves at 0.001 m/s, so its bound is 0.001 m, the same ratio). [Gravitation as news at light's
-speed](preset:GRAVITY_AT_LIGHT_SPEED) reads the binary's crossing ratio, the retarded pull'$s 4\pi v/c$, and sets
-Newton's pull, a pull to the retarded place and general relativity's waves beside Laplace's bound of $7 \times 10^6$ c,
-read in his *Traité*, and GW170817's limit, read in its paper (`simulation/datasets/gravity_speed.py`). The retarded
-pull meets Laplace's bound by analogy, his model being the fluid's. [The far charge hears late](preset:RETARDED_NEWS)
-reads the electromagnetic force between driven charges in the retarded formulation: nothing before $1 m/c = 3.33564$ ns,
-then the pulse of the start's acceleration. The grid's fields are drawn in the sandbox as E and c B layers, a colour map
-and arrows on the plane (the Fields page and the Show menu's "Fields"), as [PAINT_B_WATCH_E](preset:PAINT_B_WATCH_E)
-plays: the share of the field held as E and as B trades as the rings spread.
+Three presets run the three limits beside the models that act at once.
+[A push down a long rod takes time](preset:PUSH_A_LONG_ROD) strikes a chain of fifty masses over 5 m at $c_s = 5$ m/s
+beside a rigid rod of the same mass; `readings.propagation` reads the chain's crossing ratio and its bound
+$\Delta v L/c_s$ on the far ends, and flags the rigid rod's assumption A7.21 (the notes above use $a \Delta v$ of 0.1
+m/s for their 0.1 m; the preset's centre of mass moves at 0.001 m/s, so its bound is 0.001 m, the same ratio).
+[Gravitation as news at light's speed](preset:GRAVITY_AT_LIGHT_SPEED) reads the binary's crossing ratio, the retarded
+pull'$s 4\pi v/c$, and sets Newton's pull, a pull to the retarded place and general relativity's waves beside Laplace's
+bound of $7 \times 10^6$ c, read in his *Traité*, and GW170817's limit, read in its paper
+(`simulation/datasets/gravity_speed.py`). The retarded pull meets Laplace's bound by analogy, his model being the
+fluid's. [The far charge hears late](preset:RETARDED_NEWS) reads the electromagnetic force between driven charges in the
+retarded formulation: nothing before $1 m/c = 3.33564$ ns, then the pulse of the start's acceleration. The grid's fields
+are drawn in the sandbox as E and c B layers, a colour map and arrows on the plane (the Fields page and the Show menu's
+"Fields"), as [PAINT_B_WATCH_E](preset:PAINT_B_WATCH_E) plays: the share of the field held as E and as B trades as the
+rings spread.
 
 ## Without Maxwell's current
 
-The displacement current is the term that makes influence travel. A scene may remove it: `scene.bend("A11.33", "no
-displacement current")` (A0.43). Ampère's law then fixes B by the currents at each instant, only the instantaneous
-formulation holds. A retarded or grid field is refused with the bend named. In
-[WITHOUT_DISPLACEMENT_CURRENT](preset:WITHOUT_DISPLACEMENT_CURRENT) a charge 1 m from a watcher starts to move at $t =
-0$, speeding up to 0.1 c within 1 ns.
+The displacement current is the term that makes influence travel. A scene may remove it:
+`scene.bend("A11.33", "no displacement current")` (A0.43). Ampère's law then fixes B by the currents at each instant,
+only the instantaneous formulation holds. A retarded or grid field is refused with the bend named. In
+[WITHOUT_DISPLACEMENT_CURRENT](preset:WITHOUT_DISPLACEMENT_CURRENT) a charge 1 m from a watcher starts to move at
+$t = 0$, speeding up to 0.1 c within 1 ns.
 
 At 1 ns the watcher is pushed −134.675 pN along y, 2.33564 ns before light could have told it. In our universe its push
 has no y part until the news arrives at 3.33564 ns, and at 3.4 ns it is −3.05632 nN, the start's radiation arriving
@@ -676,11 +677,11 @@ energy law, since Poynting's theorem needs both curls.
 
 ## What light at 10 m/s would do
 
-([What if light crawled at 10 m/s](preset:SLOW_LIGHT_UNIVERSE).) Keep $\mu_0$ as measured and make $\epsilon_0 =
-1/(\mu_0 c^2)$ with $c = 10$ m/s. A sheet switched on at $t = 0$ reaches a charge 5 m away at 0.5 s. Its field there is
-$-\mu_0 c K/2$ = $-6.2832 \times 10^{-6}$ V/m for 1 A/m: the run reads $-6.22774 \times 10^{-6}$ V/m at 1 s, settling
-behind a front smeared by $S = 0.5$. In our universe a metre takes light 3.3 ns, far below any time a hand measures.
-That is why Coulomb's and Ampère's laws passed for instantaneous for a century.
+([What if light crawled at 10 m/s](preset:SLOW_LIGHT_UNIVERSE).) Keep $\mu_0$ as measured and make
+$\epsilon_0 = 1/(\mu_0 c^2)$ with $c = 10$ m/s. A sheet switched on at $t = 0$ reaches a charge 5 m away at 0.5 s. Its
+field there is $-\mu_0 c K/2$ = $-6.2832 \times 10^{-6}$ V/m for 1 A/m: the run reads $-6.22774 \times 10^{-6}$ V/m at 1
+s, settling behind a front smeared by $S = 0.5$. In our universe a metre takes light 3.3 ns, far below any time a hand
+measures. That is why Coulomb's and Ampère's laws passed for instantaneous for a century.
 
 ## Reference
 
@@ -734,16 +735,16 @@ Tier 11c is closed. Each change made to it since is logged here.
    11d data branch (cc9a9d1), where the two datasets met.
 
 2. The largest float under the Courant limit (2026-10-07). `YeeGrid((10, 10), 0.01, 0.7071067811865475)` stopped with a
-   math domain error. The check of A11.36 accepted the float, which lies below $1/\sqrt{2}$ by the exact comparison $n^2
-   d \le m^2$, but `GridRounding` then formed $1 - S\sqrt{d}$ in floats from $S\sqrt{d}$ rounded up, 1.0000000000000002,
-   and took the root of a negative number. $\kappa$ is now $(1 + S\sqrt{d})/\sqrt{1 - S^2d}$, its divisor from the exact
-   gap (m² − $n^2 d$)/m² (`grid_rounding.courant_bounds`), positive for every float below the limit. The check itself
-   moved to `yee.checked_courant`, which also takes S as a range: wholly at or below the limit it is accepted, wholly
-   above it or straddling it refused, with the reason (A11.36, A11.39). `yee.courant_limit(d)` returned $1/\sqrt{d}$
-   rounded to nearest, and in space that float, 0.5773502691896258, lies above $1/\sqrt{3}$ and the grid refused it. It
-   now returns the largest float the check accepts, judged the same exact way: 1.0, 0.7071067811865475 and
-   0.5773502691896257. $\kappa$ is bounded upward through both of its roundings. A grid's reading shows it
-   (`rounding_growth`).
+   math domain error. The check of A11.36 accepted the float, which lies below $1/\sqrt{2}$ by the exact comparison
+   $n^2 d \le m^2$, but `GridRounding` then formed $1 - S\sqrt{d}$ in floats from $S\sqrt{d}$ rounded up,
+   1.0000000000000002, and took the root of a negative number. $\kappa$ is now $(1 + S\sqrt{d})/\sqrt{1 - S^2d}$, its
+   divisor from the exact gap (m² − $n^2 d$)/m² (`grid_rounding.courant_bounds`), positive for every float below the
+   limit. The check itself moved to `yee.checked_courant`, which also takes S as a range: wholly at or below the limit
+   it is accepted, wholly above it or straddling it refused, with the reason (A11.36, A11.39). `yee.courant_limit(d)`
+   returned $1/\sqrt{d}$ rounded to nearest, and in space that float, 0.5773502691896258, lies above $1/\sqrt{3}$ and
+   the grid refused it. It now returns the largest float the check accepts, judged the same exact way: 1.0,
+   0.7071067811865475 and 0.5773502691896257. $\kappa$ is bounded upward through both of its roundings. A grid's reading
+   shows it (`rounding_growth`).
 3. Two charges at one place (2026-10-07). Two driven charges at one place stopped the force reading with an
    IndeterminateError from inside the square root: $R^2 = 0$, or a range of R² reaching below zero, met `calculus.sqrt`.
    A point charge's field has no value at its own place. So the reading is now refused there by `retarded._apart` with a
@@ -764,12 +765,12 @@ Tier 11c is closed. Each change made to it since is logged here.
    is re-read: 78.81 V/m at 2 m, 2.8% high, and $4.57644 \mu J/m$ given. A grid of $260 \times 260$ cells with no return
    by 40 ns reads 81.76 V/m. So the layer's return lowers the reading by 2.95 V/m (review, 2026-10-07).
 
-5. $\asin$ stops at $\pi/2$ and names A11.38 in its refusal (2026-10-13, rigour sweep S3). `dispersion.asin(Quantity(1.0
-   - 2**-53))` never returned: its upper end was raised until $\sin$(high) ≥ x.upper was proven, and past $\pi/2$ the
-   sine falls, so the proof never came. On [0, $\pi/2$] the sine rises, so $\sin$(low) ≤ x.lower proves low $\le
-   \asin$(x.lower) and $\sin$(high) ≥ x.upper proves high $\ge \asin$(x.upper). A high past $\pi/2$ is an upper bound of
-   $\asin$ on [0, 1] already. Each end now moves by 4, 16, 64, ... units in the last place. The upper end stops at
-   $(\pi/2)$.upper from `mathematics.angles.PI`, the lower at 0.
+5. $\asin$ stops at $\pi/2$ and names A11.38 in its refusal (2026-10-13, rigour sweep S3).
+   `dispersion.asin(Quantity(1.0 - 2**-53))` never returned: its upper end was raised until $\sin$(high) ≥ x.upper was
+   proven, and past $\pi/2$ the sine falls, so the proof never came. On [0, $\pi/2$] the sine rises, so $\sin$(low) ≤
+   x.lower proves low $\le \asin$(x.lower) and $\sin$(high) ≥ x.upper proves high $\ge \asin$(x.upper). A high past
+   $\pi/2$ is an upper bound of $\asin$ on [0, 1] already. Each end now moves by 4, 16, 64, ... units in the last place.
+   The upper end stops at $(\pi/2)$.upper from `mathematics.angles.PI`, the lower at 0.
 
    An end not proven in 30 moves is set there. Each loop ends within 30 moves (near 1 the moves reach $\pi/2$ sooner,
    $4^{30}$ ulp$(1) = 2^8$). The range holds $\asin(x)$ for every x in [0, 1). The refusal of x outside [0, 1) names

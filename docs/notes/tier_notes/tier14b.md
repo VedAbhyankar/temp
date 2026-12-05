@@ -33,11 +33,11 @@ $$
 
 
 Its local error is O($h^6$), its global error O($h^4$). The first step, $j = 1$, needs $u_0$ (1 - $h^2$ $f_0 / 12$) with
-$u_0 = 0$ and $f_0$ infinite at the origin. Its limit is $u_0$ - $(h^2/12)(f u)_0 = 2$ $h^2/12$, since $(f u)_0 =
-u'$'$(0) = -2$ from the Frobenius series $u = r - r^2$ + .... Taken as zero, the term costs two orders: the branch's
-first runs had that defect and converged at order 2 (audit D1, `docs/notes/rigor/archive/tier14b_audit.md`). With it,
-the ground state's error is -1.5e-9 hartree at $h = 0.02$ and -9.8e-11 at $h = 0.01$, a ratio of 15.2, the order 4 the
-method claims.
+$u_0 = 0$ and $f_0$ infinite at the origin. Its limit is $u_0$ - $(h^2/12)(f u)_0 = 2$ $h^2/12$, since
+$(f u)_0 = u'$'$(0) = -2$ from the Frobenius series $u = r - r^2$ + .... Taken as zero, the term costs two orders: the
+branch's first runs had that defect and converged at order 2 (audit D1, `docs/notes/rigor/archive/tier14b_audit.md`).
+With it, the ground state's error is -1.5e-9 hartree at $h = 0.02$ and -9.8e-11 at $h = 0.01$, a ratio of 15.2, the
+order 4 the method claims.
 
 Literature: Numerov, Mon. Not. R. Astron. Soc. 84, 592 (1924); Numerov's method is in Press et al., Numerical Recipes,
 section 17.4 (verify the section number).
@@ -78,10 +78,10 @@ hartree.
 
 ## The Balmer lines
 
-With the run's levels eps_n (hartree, infinite nucleus), the reduced mass scales them by mu/$m_e$, mu/$m_e = 1/(1 +
-m_e/m_p)$, $m_p/m_e = 1836.152$ 673 43 (CODATA 2018, Rev. Mod. Phys. 93, 025010). The line from n to 2 has 1/lambda_vac
-= 2 $R_M$ (eps_n - eps_2), $R_M = R_{\inf}$ mu/$m_e$, $R_{\inf} = 10$ 973 731.568 160 $m^{-1}$ (CODATA 2018). Air: Edlen
-(1966), Metrologia 2, 71, as NIST ASD gives air wavelengths.
+With the run's levels eps_n (hartree, infinite nucleus), the reduced mass scales them by mu/$m_e$,
+mu/$m_e = 1/(1 + m_e/m_p)$, $m_p/m_e = 1836.152$ 673 43 (CODATA 2018, Rev. Mod. Phys. 93, 025010). The line from n to 2
+has 1/lambda_vac = 2 $R_M$ (eps_n - eps_2), $R_M = R_{\inf}$ mu/$m_e$, $R_{\inf} = 10$ 973 731.568 160 $m^{-1}$ (CODATA
+2018). Air: Edlen (1966), Metrologia 2, 71, as NIST ASD gives air wavelengths.
 
 NIST comparison: the observed air wavelengths 656.279(3), 486.135(5) and 434.0472(6) nm are read from the record
 `BALMER_AIR` (`simulation/datasets/hydrogen_lines.py`), retrieved from the ASD on 2026-10-12 and saved with it.
@@ -357,17 +357,18 @@ Tier 11a: not re-opened. This slice changes no code of tier 11a, and the plan's 
 
 [The 1s cloud](preset:ORBITAL_1S) draws |ψ|² of the 1s state on a plane through the nucleus: a disc with no node, its
 density the same in every direction. [The 2p_z cloud](preset:ORBITAL_2PZ) has two lobes along the z axis with a node on
-the plane z = 0; [the 2p_x cloud](preset:ORBITAL_2PX) is the same pair turned onto the x axis, and [the 2p_y
-cloud](preset:ORBITAL_2PY) lies along y, so the xz-plane shows nothing. [The 3d_z2 cloud](preset:ORBITAL_3DZ2) has no
-radial node, its radial function's n − l − 1 being 0, and its angular part two cones. The orbital runs print only the
-position of their single body at the origin. So the clouds are the picture, drawn from the wave functions.
+the plane z = 0; [the 2p_x cloud](preset:ORBITAL_2PX) is the same pair turned onto the x axis, and
+[the 2p_y cloud](preset:ORBITAL_2PY) lies along y, so the xz-plane shows nothing. [The 3d_z2 cloud](preset:ORBITAL_3DZ2)
+has no radial node, its radial function's n − l − 1 being 0, and its angular part two cones. The orbital runs print only
+the position of their single body at the origin. So the clouds are the picture, drawn from the wave functions.
 
 [H2+: two protons share one electron](preset:H2PLUS_LCAO) shows the LCAO energy of the two 1s orbitals against the
-separation of the protons. Its run prints only the body's position at the origin. [Zeeman base
-case](preset:ZEEMAN_BASE_CASE) reads the Bohr magneton from the record, e h / 4π m_e = 9.27401e-24 against the CODATA
-2022 value 9.27401e-24 ± 2.9e-33 (standard): 0.01σ, agrees. [H-alpha in one tesla](preset:ZEEMAN_HALPHA_TRIPLET) shows
-the normal triplet and its polarisations at one tesla, and [the field sweep from 0 to 5 T](preset:ZEEMAN_FIELD_SWEEP)
-shows the triplet's step linear in the field, with the breakdown to the Paschen-Back limit at the higher fields.
+separation of the protons. Its run prints only the body's position at the origin.
+[Zeeman base case](preset:ZEEMAN_BASE_CASE) reads the Bohr magneton from the record, e h / 4π m_e = 9.27401e-24 against
+the CODATA 2022 value 9.27401e-24 ± 2.9e-33 (standard): 0.01σ, agrees.
+[H-alpha in one tesla](preset:ZEEMAN_HALPHA_TRIPLET) shows the normal triplet and its polarisations at one tesla, and
+[the field sweep from 0 to 5 T](preset:ZEEMAN_FIELD_SWEEP) shows the triplet's step linear in the field, with the
+breakdown to the Paschen-Back limit at the higher fields.
 
 ## Helium by a variational estimate (14b.4)
 

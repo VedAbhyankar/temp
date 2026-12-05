@@ -20,8 +20,8 @@ torques, checks their turning every step against its own calculator, and draws e
 ### In
 
 Angular position, velocity and acceleration. A shape for a body, and its moment of inertia about its centre: a disc
-$\frac{1}{2} m r^2, a$ box $m (w^2 + h^2)/12, a$ thin rod $m L^2/12, a$ dumbbell $m L^2/4$. About a parallel axis, $I +
-m d^2$. Torque, $\tau  = r \times  F$. Angular acceleration $\alpha  = \tau  / I$.
+$\frac{1}{2} m r^2, a$ box $m (w^2 + h^2)/12, a$ thin rod $m L^2/12, a$ dumbbell $m L^2/4$. About a parallel axis,
+$I + m d^2$. Torque, $\tau  = r \times  F$. Angular acceleration $\alpha  = \tau  / I$.
 
 Angular momentum $I \omega$, kept with no torque, and about a point the orbital part (x − P) × m v beside it. Rotational
 kinetic energy $\frac{1}{2} I \omega^2. A$ pull from far away acting on each lump of a body. So that a pull that differs
@@ -99,9 +99,9 @@ $$
 $$
 
 so $\mathrm{d}L/\mathrm{d}t = \Sigma  d_i \times  m_i a_i$. Each $m_i a_i$ is the net force on lump i (the second law),
-the force from outside $F_i$ plus the pushes $f_{ji}$ of the other lumps. A pair of lumps contributes $d_i \times
-f_{ji} + d_j \times  f_{ij} = (d_i - d_j) \times  f_{ji}$, by the third law $f_{ij} = -f_{ji}$. This is zero when the
-push lies along the line between the two lumps. So
+the force from outside $F_i$ plus the pushes $f_{ji}$ of the other lumps. A pair of lumps contributes
+$d_i \times  f_{ji} + d_j \times  f_{ij} = (d_i - d_j) \times  f_{ji}$, by the third law $f_{ij} = -f_{ji}$. This is
+zero when the push lies along the line between the two lumps. So
 
 $$
 I d\omega /\mathrm{d}t = \Sigma  d_i \times  F_i = \tau,
@@ -121,11 +121,11 @@ The range of the derivation, each idealization named with its limit:
 ### Stepping a turn
 
 Each step turns the body as Tier 0 moved it (A6.4). Forward Euler turns it at the spin the step began with, $\theta$ ←
-$\theta  + \omega  \mathrm{d}t$, then $\omega$ ← $\omega  + \alpha  \mathrm{d}t$, and leaves out $\frac{1}{2} \alpha
-\mathrm{d}t^2$, which it declares in the angle's range. Symplectic Euler updates $\omega$ first and declares as much.
-Velocity Verlet turns it by $\omega  \mathrm{d}t + \frac{1}{2} \alpha  \mathrm{d}t^2$, exact under a torque constant
-through the step. A wheel driven by 5 N m for 2 s lags the true 20 rad by Euler's $\frac{1}{2} \alpha  t \mathrm{d}t =
-0.01 \mathrm{rad}$, declared.
+$\theta  + \omega  \mathrm{d}t$, then $\omega$ ← $\omega  + \alpha  \mathrm{d}t$, and leaves out
+$\frac{1}{2} \alpha  \mathrm{d}t^2$, which it declares in the angle's range. Symplectic Euler updates $\omega$ first and
+declares as much. Velocity Verlet turns it by $\omega  \mathrm{d}t + \frac{1}{2} \alpha  \mathrm{d}t^2$, exact under a
+torque constant through the step. A wheel driven by 5 N m for 2 s lags the true 20 rad by Euler's
+$\frac{1}{2} \alpha  t \mathrm{d}t = 0.01 \mathrm{rad}$, declared.
 
 ### A pull that turns
 
@@ -134,12 +134,12 @@ centre. So a distant mass pulls it with no torque. A dumbbell's two lumps are pu
 nearer the planet. The difference turns it: the torque is $\Sigma  r_i \times  F_i$, the sum over the lumps of each
 one's offset from the centre crossed with its pull.
 
-A lump sits at a fixed place r in the body's own frame. The body's angle $\theta$ turns it to $R(\theta) r = r \cos
-\theta  + r\perp  \sin  \theta$, where $r\perp  = (-r_y, r_x)$ is r turned a quarter turn counterclockwise. The
-dumbbell's lumps sit at (±L/2, 0): for $L = 100 \mathrm{m}$ at θ = 45°, the first is at $50 \mathrm{m} \times  (\cos
-45\circ, \sin  45\circ) = (35.355, 35.355) m$ from the centre. With the planet fixed, every pull points at the planet's
-centre. So the dumbbell's angular momentum about that centre, $I \omega$ plus (x − X) × m v, is kept (A6.7): the spin
-the planet gives it comes out of its orbit.
+A lump sits at a fixed place r in the body's own frame. The body's angle $\theta$ turns it to
+$R(\theta) r = r \cos  \theta  + r\perp  \sin  \theta$, where $r\perp  = (-r_y, r_x)$ is r turned a quarter turn
+counterclockwise. The dumbbell's lumps sit at (±L/2, 0): for $L = 100 \mathrm{m}$ at θ = 45°, the first is at
+$50 \mathrm{m} \times  (\cos  45\circ, \sin  45\circ) = (35.355, 35.355) m$ from the centre. With the planet fixed,
+every pull points at the planet's centre. So the dumbbell's angular momentum about that centre, $I \omega$ plus (x − X)
+× m v, is kept (A6.7): the spin the planet gives it comes out of its orbit.
 
 The engine steps such a body by velocity Verlet in its place and its angle together, and declares an estimate of its
 error from a run at half the step, as Tier 5 does (A6.8).
@@ -153,8 +153,8 @@ A body turning with no torque keeps turning at the same rate, as a body moving w
 ### Torque is the cause of a change of spin
 
 $\alpha  = \tau  / I. A$ motor's torque spins a wheel up ([A motor spins a wheel](preset:MOTOR_SPINS_A_WHEEL)). A
-brake's slows a flywheel to rest in the time $I \omega  / \tau$, its angular momentum over the torque ([A braked
-flywheel](preset:BRAKED_FLYWHEEL)).
+brake's slows a flywheel to rest in the time $I \omega  / \tau$, its angular momentum over the torque
+([A braked flywheel](preset:BRAKED_FLYWHEEL)).
 
 ### The moment of inertia is the rotational mass, and depends on the shape
 
@@ -234,17 +234,17 @@ Multiplied by m, the second law in the turning frame needs four forces more:
 
 Each is proportional to the mass, and none has a reaction. `physics/rotation/frames.py` computes a' both ways: `motion` by the product rule, the first line, and `forces` by the collected formula. `scene.set_frame(ride, turning=True)` reads the scene from a frame turning with a rigid body (A6.13), and after every step the two must agree within their ranges, or the step fails naming A6.13. A mistake in any one term, a Coriolis force with the wrong factor or the wrong sign, fails it.
 
-In [A ball across a merry-go-round](preset:BALL_ACROSS_A_MERRY_GO_ROUND) the ball reaches the centre at 1 s. There x' $=
-0$ and only the Coriolis force acts: $2 \times  0.5 \times  1 \times  2 = 2 \mathrm{N}$, an acceleration of $4
-\mathrm{m}/\mathrm{s}^2$, read as $(-3.36588, -2.16121) m/\mathrm{s}^2$. At 2 s the ride has turned 2 rad. The ball, on
-the far edge at (2, 0) m in the scene, reads x' $= 2 (\cos  2, -\sin  2) = (-0.832294, -1.81859) m$, moving at
+In [A ball across a merry-go-round](preset:BALL_ACROSS_A_MERRY_GO_ROUND) the ball reaches the centre at 1 s. There x'
+$= 0$ and only the Coriolis force acts: $2 \times  0.5 \times  1 \times  2 = 2 \mathrm{N}$, an acceleration of
+$4 \mathrm{m}/\mathrm{s}^2$, read as $(-3.36588, -2.16121) m/\mathrm{s}^2$. At 2 s the ride has turned 2 rad. The ball,
+on the far edge at (2, 0) m in the scene, reads x' $= 2 (\cos  2, -\sin  2) = (-0.832294, -1.81859) m$, moving at
 (−2.65089, −0.986301) m/s. The centrifugal force reads $(-0.416147, -0.909297) N, 0.5 \times  1^2 \times  x$'.
 
-What the four forces leave unexplained reads $(0 \pm  4.4 \times  10^{-14}, 0 \pm  5.2 \times  10^{-14})
-m/\mathrm{s}^2$. Uncounted, it is the whole of a', $4 \mathrm{m}/\mathrm{s}^2$ at 1 s, and the verdict fails. A motor of
-400 N m spins the ride up at 1 rad/s² (its I is $\frac{1}{2} \times  200 \times  2^2 = 400 \mathrm{kg} \mathrm{m}^2)$,
-and the Euler force joins in. The check holds at every step. The sandbox draws the plane from the frame chosen in the
-Frame tab, as an observer riding the body sees it.
+What the four forces leave unexplained reads
+$(0 \pm  4.4 \times  10^{-14}, 0 \pm  5.2 \times  10^{-14}) m/\mathrm{s}^2$. Uncounted, it is the whole of a',
+$4 \mathrm{m}/\mathrm{s}^2$ at 1 s, and the verdict fails. A motor of 400 N m spins the ride up at 1 rad/s² (its I is
+$\frac{1}{2} \times  200 \times  2^2 = 400 \mathrm{kg} \mathrm{m}^2)$, and the Euler force joins in. The check holds at
+every step. The sandbox draws the plane from the frame chosen in the Frame tab, as an observer riding the body sees it.
 
 Every body's place, velocity and acceleration are read there (`simulation.frames.drawn`), its path as the frame stood at
 each sample, x'(t) = Rᵀ(θ(t)) (x(t) − X(t)) (`simulation.frames.path`), and its forces along the frame's axes, $R^T F$,
@@ -268,16 +268,18 @@ menu's, as in the plane view. The view computes no motion. Refs: Kleppner and Ko
 ch. 9; Arnold, Mathematical Methods of Classical Mechanics, ch. 1.
 
 
-The Earth is such a ride. Its spin, Ω = 7.292115 × 10⁻⁵ rad/s (IERS Conventions, 2010, Table 1.2), has a share $\Omega
-\sin  \lambda$ about the local vertical at latitude $\lambda$, which turns the horizontal plane. A pendulum swinging in
-a plane fixed among the stars is read from a floor turning under it. Its plane turns at $-\Omega  \sin  \lambda$. Read
-from the floor, its bearing turns at (x' × v') / |x'|², and for a swing through the centre, $x \times  v = 0$, this is
-$-\omega$ exactly. [Foucault's pendulum on the turning Earth](preset:FOUCAULT_PENDULUM_AT_BLUMENAU) sets a 2.4 m
-pendulum with a 7 kg bob at Blumenau, 26.9208° S, as E.
+The Earth is such a ride. Its spin, Ω = 7.292115 × 10⁻⁵ rad/s (IERS Conventions, 2010, Table 1.2), has a share
+$\Omega  \sin  \lambda$ about the local vertical at latitude $\lambda$, which turns the horizontal plane. A pendulum
+swinging in a plane fixed among the stars is read from a floor turning under it. Its plane turns at
+$-\Omega  \sin  \lambda$. Read from the floor, its bearing turns at (x' × v') / |x'|², and for a swing through the
+centre, $x \times  v = 0$, this is $-\omega$ exactly.
+[Foucault's pendulum on the turning Earth](preset:FOUCAULT_PENDULUM_AT_BLUMENAU) sets a 2.4 m pendulum with a 7 kg bob
+at Blumenau, 26.9208° S, as E.
 
 Scatena and V. A. Cammarosano ran it in 2026. The string's pull for small swings is m g / L per metre, a spring of zero
-rest length (Tier 9's element). At 0.5 s its bearing turns at $3.30157 \times  10^{-5} \pm  4.6 \times  10^{-7}
-\mathrm{rad}/\mathrm{s}, 6.81 \pm  0.10$ degrees an hour, anticlockwise.
+rest length (Tier 9's element). At 0.5 s its bearing turns at
+$3.30157 \times  10^{-5} \pm  4.6 \times  10^{-7} \mathrm{rad}/\mathrm{s}, 6.81 \pm  0.10$ degrees an hour,
+anticlockwise.
 
 Their four runs read 6.8, 6.8, 7.0 and 7.1 ± 0.3, and the prediction agrees with each, the farthest at $0.97\sigma$. The
 Coriolis acceleration is small, $1.1 \times  10^{-5} \mathrm{m}/\mathrm{s}^2$. The check still sees it: the verdict's
@@ -287,8 +289,9 @@ $(1.3 \times  10^{-10}, -1.13318 \times  10^{-5}) m/\mathrm{s}^2$ left unexplain
 the Comptes rendus' scan (32, 135-138), prints the sine law, "the Earth's angular motion in the same time multiplied by
 the sine of the latitude".
 
-No rate in degrees an hour. [Foucault's 11 m pendulum at the Paris
-Observatory](preset:FOUCAULT_PENDULUM_AT_THE_OBSERVATOIRE) sets the law at $48\circ  50' 11'' N$: the floor turns at
+No rate in degrees an hour.
+[Foucault's 11 m pendulum at the Paris Observatory](preset:FOUCAULT_PENDULUM_AT_THE_OBSERVATOIRE) sets the law at
+$48\circ  50' 11'' N$: the floor turns at
 
 $$
 \Omega  \sin  \lambda  = 5.48975 \times  10^{-5} \mathrm{rad}/\mathrm{s},
@@ -370,9 +373,9 @@ $$
 
 and the arithmetic-geometric mean M lies between its two iterates at every step, so its range is proven (A6.20). The
 differences $2E I_3 - L^2, L^2 - 2E I_1$ and $2E I_2 - L^2$ are written as sums of terms of one sign, so they carry no
-cancellation. Beside it stand the growth rate about the middle axis, $\lambda  = \Omega  \sqrt{(I_2 - I_1)(I_3 -
-I_2)/(I_1 I_3)}$, the small swing of a moon, $2\pi  / (n \sqrt{3\gamma})$. The averaged precession of an oblate planet,
-$-(3/2) \Sigma  (G M / a^3) (C - A)/(C \omega) \cos  \epsilon$.
+cancellation. Beside it stand the growth rate about the middle axis,
+$\lambda  = \Omega  \sqrt{(I_2 - I_1)(I_3 - I_2)/(I_1 I_3)}$, the small swing of a moon, $2\pi  / (n \sqrt{3\gamma})$.
+The averaged precession of an oblate planet, $-(3/2) \Sigma  (G M / a^3) (C - A)/(C \omega) \cos  \epsilon$.
 
 #### A pull on a body with a shape
 
@@ -438,8 +441,8 @@ observer faces the swing, which is clockwise seen from above in the northern hem
 narrow ellipse turns by itself, at a rate that grows with the ellipse's width. A push from a hand would start one, which
 the burnt thread avoids. The support turns with the Earth, and Foucault argues in the note that the wire, free to turn
 in its steel block, passes no turning to the swing. In modern form: the plane turns at $-\Omega  \sin  \lambda$ in the
-floor's frame, the reading of [Foucault's 11 m pendulum at the Paris
-Observatory](preset:FOUCAULT_PENDULUM_AT_THE_OBSERVATOIRE).
+floor's frame, the reading of
+[Foucault's 11 m pendulum at the Paris Observatory](preset:FOUCAULT_PENDULUM_AT_THE_OBSERVATOIRE).
 
 The Earth's spin $\Omega$ itself is measured. The IERS's $7.292115 \times  10^{-5} \mathrm{rad}/\mathrm{s}$ is $2\pi$ over the stellar day, 86 164.0989 s, the time the Earth takes to turn once against the distant quasars (the sidereal day, 86 164.0905 s, is measured against the moving equinox). Very-long-baseline interferometry, radio telescopes on several continents timing the same quasar's signal, follows that turning to fractions of a millisecond a day, and finds the day itself changing by a millisecond or two over years, as the tides and the Earth's core move (IERS Conventions 2010, chapter 1, <https://iers-conventions.obspm.fr/content/chapter1/icc1.pdf>).
 
@@ -468,21 +471,23 @@ Arecibo sent it pulses and sorted the echoes by their delay, which gives the dis
 by their Doppler shift, which gives its speed toward the telescope: a picture in delay and Doppler, day after day. R. S.
 Hudson and S.
 
-J. Ostro fitted a shape and a spin to the pictures ([*Science* 270, 84–86,
-1995](https://doi.org/10.1126/science.270.5233.84)): a body 4.60 × 2.40 × 1.92 km, turning about its long axis every
-5.41 days while that axis swings round the angular momentum every 7.35 days on average, the tumble of [Toutatis
-tumbles](preset:TOUTATIS_TUMBLES). The abstract gives no uncertainties, and the paper's text was not reached.
+J. Ostro fitted a shape and a spin to the pictures
+([*Science* 270, 84–86, 1995](https://doi.org/10.1126/science.270.5233.84)): a body 4.60 × 2.40 × 1.92 km, turning about
+its long axis every 5.41 days while that axis swings round the angular momentum every 7.35 days on average, the tumble
+of [Toutatis tumbles](preset:TOUTATIS_TUMBLES). The abstract gives no uncertainties, and the paper's text was not
+reached.
 
 The Moon's free libration is measured by lunar laser ranging: since 1969 observatories have timed laser pulses returned
 by the reflectors that Apollo 11, 14 and 15 and two Soviet Lunokhods left on the surface, to a few centimetres in 385
-000 km. The Moon's turning about its axis wobbles in that record, and N. Rambaux and J. G. Williams ([*Celestial
-Mechanics and Dynamical Astronomy* 109, 85–100, 2011](https://doi.org/10.1007/s10569-010-9314-2)) separate the free
-swing in longitude, 1056.13 days with an amplitude of $1.296''$, which [The Moon's free
-libration](preset:MOON_LIBRATION) computes as 1051.70 days from the measured $(B - A)/C = (227.7317 \pm  0.0042) \times
-10^{-6}$ of GRAIL and laser ranging (J.
+000 km. The Moon's turning about its axis wobbles in that record, and N. Rambaux and J. G. Williams
+([*Celestial Mechanics and Dynamical Astronomy* 109, 85–100, 2011](https://doi.org/10.1007/s10569-010-9314-2)) separate
+the free swing in longitude, 1056.13 days with an amplitude of $1.296''$, which
+[The Moon's free libration](preset:MOON_LIBRATION) computes as 1051.70 days from the measured
+$(B - A)/C = (227.7317 \pm  0.0042) \times  10^{-6}$ of GRAIL and laser ranging (J.
 
-G. Williams and others, [*Journal of Geophysical Research: Planets* 119, 1546,
-2014](https://doi.org/10.1002/2013JE004559)). Rambaux and Williams print no uncertainty for the period.
+G. Williams and others,
+[*Journal of Geophysical Research: Planets* 119, 1546, 2014](https://doi.org/10.1002/2013JE004559)). Rambaux and
+Williams print no uncertainty for the period.
 
 ## Assumptions
 
@@ -534,11 +539,11 @@ Blumenau, 26.9208° S, in four runs, and found its plane turning at 6.8, 6.8, 7.
 standard uncertainty of 0.3 degrees an hour, the standard deviation between turns over the square root of their number
 (Revista Brasileira de Ensino de Física 48, e20260135, 2026, Table 5).
 
-Newton's laws read on the turning Earth predict $\Omega  \sin  \lambda  = 7.292115 \times  10^{-5} \times  \sin
-26.9208\circ  = 3.30157 \times  10^{-5} \mathrm{rad}/\mathrm{s}, 6.81$ degrees an hour, its range from the run's places.
-Against each run the prediction lies 0.03, 0.03, 0.63 and $0.97\sigma$ away: agrees, four times ([Foucault's pendulum on
-the turning Earth](preset:FOUCAULT_PENDULUM_AT_BLUMENAU), its evidence rows; A0.40). Foucault's own Paris figure of 1851
-enters when its text is read (docs/project/sources/TO_READ.md).
+Newton's laws read on the turning Earth predict
+$\Omega  \sin  \lambda  = 7.292115 \times  10^{-5} \times  \sin  26.9208\circ  = 3.30157 \times  10^{-5} \mathrm{rad}/\mathrm{s}, 6.81$
+degrees an hour, its range from the run's places. Against each run the prediction lies 0.03, 0.03, 0.63 and $0.97\sigma$
+away: agrees, four times ([Foucault's pendulum on the turning Earth](preset:FOUCAULT_PENDULUM_AT_BLUMENAU), its evidence
+rows; A0.40). Foucault's own Paris figure of 1851 enters when its text is read (docs/project/sources/TO_READ.md).
 
 Tier 5's trigger, measured: the Moon turns once on its axis in 655.720 h and goes round the Earth in 27.3217 days,
 655.721 h (D. R. Williams, Moon Fact Sheet, NSSDCA). The torque of a pull that varies across a body, which Tier 6
@@ -606,9 +611,9 @@ marked as an expected failure, strictly. Contact points and impulses at them are
   rolling needs friction (Tier 8) and whose gyroscopes need rotation in three axes.
   <https://archive.org/details/MIT8.01F99>
 - MIT 8.01 Fall 1999 (Lewin), Lecture 3, "Vectors - Dot Products - Cross Products - 3D Kinematics": the cross product, shown there and built here when torque needed it. <https://archive.org/details/MIT8.01F99>
-- MIT 18.06 Linear Algebra, Spring 2010, Gilbert Strang: the rotation of the plane as a linear map, $R(\theta) = [[\cos
-  \theta, -\sin  \theta ], [\sin  \theta, \cos  \theta ]]$, composing by adding angles. The spec's source for Tier 6,
-  read here through the turned vector $R(\theta) r$ of A6.6 and the frame's $R^T$ of A6.13.
+- MIT 18.06 Linear Algebra, Spring 2010, Gilbert Strang: the rotation of the plane as a linear map,
+  $R(\theta) = [[\cos  \theta, -\sin  \theta ], [\sin  \theta, \cos  \theta ]]$, composing by adding angles. The spec's
+  source for Tier 6, read here through the turned vector $R(\theta) r$ of A6.6 and the frame's $R^T$ of A6.13.
   <https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/>
 - Nilson Souto, "Video Game Physics Tutorial", Toptal, Part I, "An Introduction to Rigid Body Dynamics": the rigid
   body's state, its angle and its spin. The torque from a force at a point, told as the same pipeline Tier 7 builds on.
@@ -640,9 +645,9 @@ Tier 6 was closed. Each change made to it since is logged here, in a commit of i
    derivation in the code. A6.13 adds `physics/rotation/frames.py` (`seen`, `motion` by the product rule, `forces`),
    `Scene.set_frame(rider, turning=True)`, the turning rows of `simulation/frames.py` and its check.
 
-   The "turning with it" box of the Frame tab. Presets: [A ball across a
-   merry-go-round](preset:BALL_ACROSS_A_MERRY_GO_ROUND), [Foucault's pendulum on the turning
-   Earth](preset:FOUCAULT_PENDULUM_AT_BLUMENAU).
+   The "turning with it" box of the Frame tab. Presets:
+   [A ball across a merry-go-round](preset:BALL_ACROSS_A_MERRY_GO_ROUND),
+   [Foucault's pendulum on the turning Earth](preset:FOUCAULT_PENDULUM_AT_BLUMENAU).
 2. A body turning in three axes (2026-10-08, the historical presets, B4). The spec's "3D rotation stays out until a 3D
    scenario is written" is met by Toutatis and the precession of the equinoxes. The failing test was the racket's flip
    (`tests/test_tier6_space.py`). A6.15 to A6.21 add `physics/rotation/space.py`, `closed_form_space.py`,

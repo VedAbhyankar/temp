@@ -7,9 +7,10 @@ Scene, the sandbox views and the remaining presets are later slices.
 ## The trigger
 
 The trigger that opens 14a is Davisson and Germer's. A beam of classical particles (Tiers 1, 2 and 7) carries no
-wavelength. A particle that meets a rigid facet leaves it along the mirror image of its velocity, $v' = v - 2 (v \cdot
-n) n$ (Tier 1's `reflect`), and scaling v by a speed scales v′ by the same factor. So the direction is the same at every
-energy. A surface of facets can send classical particles into maxima, but none of them moves with the voltage.
+wavelength. A particle that meets a rigid facet leaves it along the mirror image of its velocity,
+$v' = v - 2 (v \cdot n) n$ (Tier 1's `reflect`), and scaling v by a speed scales v′ by the same factor. So the direction
+is the same at every energy. A surface of facets can send classical particles into maxima, but none of them moves with
+the voltage.
 
 Davisson and Germer's beams move. In the {100}-azimuth a beam near grazing rose from colatitude 85° at 32.0 V to 60° at
 42.5 V (Phys. Rev. 30, 705 (1927), Table II, p. 725). The strongest beam lies at 50° for 54 V in the {111}-azimuth. Its
@@ -153,17 +154,18 @@ $$
 $$
 
 
-The left side is tridiagonal, with diagonal $1 + i \tau (\hbar^2/m \mathrm{dx}^2 + V_j)$ and off-diagonal $i \tau
-(-\hbar^2/2m \mathrm{dx}^2)$. The system is solved by the Thomas algorithm (Thomas, 1949; Press et al., Numerical
-Recipes, §2.4): a forward sweep divides each row by its pivot and eliminates the lower band, then a back substitution
-runs from the last point to the first. The solver is `thomas_solve` in `physics/quantum/waves/schrodinger.py`. It is
-tested against dense elimination with partial pivoting on a random complex system of 12 rows (agreement to $10^{-13}$).
+The left side is tridiagonal, with diagonal $1 + i \tau (\hbar^2/m \mathrm{dx}^2 + V_j)$ and off-diagonal
+$i \tau (-\hbar^2/2m \mathrm{dx}^2)$. The system is solved by the Thomas algorithm (Thomas, 1949; Press et al.,
+Numerical Recipes, §2.4): a forward sweep divides each row by its pivot and eliminates the lower band, then a back
+substitution runs from the last point to the first. The solver is `thomas_solve` in
+`physics/quantum/waves/schrodinger.py`. It is tested against dense elimination with partial pivoting on a random complex
+system of 12 rows (agreement to $10^{-13}$).
 
-Why the norm is kept. For a Hermitian H, the matrix $U = (1 + i \tau H)^{-1} (1 - i \tau H)$ is unitary: $U\dagger U =
-1$ holds whenever $H = H\dagger$. So in exact arithmetic the norm $\int|\psi|^2 \mathrm{dx}$ is unchanged by each step,
-for any dt and any V. The explicit step $\psi - i (\mathrm{dt}/\hbar) H \psi$ does not keep the norm. Its norm changes
-by $(\mathrm{dt}/\hbar)^2 \langle H\psi|H\psi$⟩ per step, since the cross terms cancel when $\langle\psi|H\psi$⟩ is
-real.
+Why the norm is kept. For a Hermitian H, the matrix $U = (1 + i \tau H)^{-1} (1 - i \tau H)$ is unitary:
+$U\dagger U = 1$ holds whenever $H = H\dagger$. So in exact arithmetic the norm $\int|\psi|^2 \mathrm{dx}$ is unchanged
+by each step, for any dt and any V. The explicit step $\psi - i (\mathrm{dt}/\hbar) H \psi$ does not keep the norm. Its
+norm changes by $(\mathrm{dt}/\hbar)^2 \langle H\psi|H\psi$⟩ per step, since the cross terms cancel when
+$\langle\psi|H\psi$⟩ is real.
 
 For the packet at $\mathrm{dt} = t_s / 500$ the explicit step changes the norm by $7.5 \times 10^{-7}$ in one step,
 against a budget of $7.8 \times 10^{-14}$, while the Crank-Nicolson step changes it by $4 \times 10^{-16}$. The test
@@ -178,21 +180,22 @@ Rounding. In binary64 the norm drifts by rounding only. The budget for one step 
 with $u = 2^{-53}$, from n terms in the norm's sum and about 48 rounded operations at each point of the step (A14a.2).
 It is an estimate from the count. Each counted operation is taken at its worst.
 
-But a proven bound on the solve's forward error also carries the condition number of $1 + i \tau H$, $\sqrt{1 + (\tau
-E_{\max})^2}$ with $E_{\max} = 2\hbar^2/(m \mathrm{dx}^2)$ the grid's largest energy, and the count leaves it out. $\tau
-E_{\max}$ is 0.4 and 0.8 on the packet's two grids and 25 and 51 on the box's. The measured drifts lie below the
-estimate on all of them, since the rounding errors of a step do not all add in one direction. `evolve` checks each step
-against it and refuses the step that breaks it (`StepBudgetError`). The measured drift in the presets is far below the
-budget: after 1000 steps on 301 points the norm is off by $2.9 \times 10^{-14}$, and after 2000 steps on 601 points by
-$3.7 \times 10^{-13}$. The budget per step on those grids is $7.8 \times 10^{-14}$ and $1.4 \times 10^{-13}$.
+But a proven bound on the solve's forward error also carries the condition number of $1 + i \tau H$,
+$\sqrt{1 + (\tau E_{\max})^2}$ with $E_{\max} = 2\hbar^2/(m \mathrm{dx}^2)$ the grid's largest energy, and the count
+leaves it out. $\tau E_{\max}$ is 0.4 and 0.8 on the packet's two grids and 25 and 51 on the box's. The measured drifts
+lie below the estimate on all of them, since the rounding errors of a step do not all add in one direction. `evolve`
+checks each step against it and refuses the step that breaks it (`StepBudgetError`). The measured drift in the presets
+is far below the budget: after 1000 steps on 301 points the norm is off by $2.9 \times 10^{-14}$, and after 2000 steps
+on 601 points by $3.7 \times 10^{-13}$. The budget per step on those grids is $7.8 \times 10^{-14}$ and
+$1.4 \times 10^{-13}$.
 
 ## Readings of a wave
 
-The probability density is $|\psi|^2$, and every reading is a Riemann sum with the spacing dx: the norm $\int|\psi|^2
-\mathrm{dx}$, the mean place $\langle x\rangle = \int x|\psi|^2 \mathrm{dx}$ / norm, the spread $\sigma_x$ =
-$\sqrt{\langle (x - \langle x\rangle)^2\rangle}$ with the second moment summed about the mean in two passes. The overlap
-$\langle a|b\rangle = \int a$* b dx. The packet's spread is $\sigma_x$. A wave of norm two is refused at the start
-(A14a.1), since its probability would not integrate to one (`require_unit_norm`).
+The probability density is $|\psi|^2$, and every reading is a Riemann sum with the spacing dx: the norm
+$\int|\psi|^2 \mathrm{dx}$, the mean place $\langle x\rangle = \int x|\psi|^2 \mathrm{dx}$ / norm, the spread $\sigma_x$
+= $\sqrt{\langle (x - \langle x\rangle)^2\rangle}$ with the second moment summed about the mean in two passes. The
+overlap $\langle a|b\rangle = \int a$* b dx. The packet's spread is $\sigma_x$. A wave of norm two is refused at the
+start (A14a.1), since its probability would not integrate to one (`require_unit_norm`).
 
 ## The method and its error
 
@@ -271,8 +274,8 @@ $$
 The run starts from the grid's own stationary state, the discrete sine $\sin(n \pi (j+1) / (M+1))$, normalized. That
 state is an exact eigenvector of the discrete Hamiltonian. So the run's phase after half a period of the first level is
 set by the discrete energy alone. The energy read from the phase is compared with $E_n$. Coarse: $M = 99$ interior
-points, $\mathrm{dt} = T_1 / 500$. Fine: $M = 199$ points, $\mathrm{dt} = T_1 / 1000$, with $T_1 = 2\pi \hbar / E_1 =
-1.1 \times 10^{-14}$ s.
+points, $\mathrm{dt} = T_1 / 500$. Fine: $M = 199$ points, $\mathrm{dt} = T_1 / 1000$, with
+$T_1 = 2\pi \hbar / E_1 = 1.1 \times 10^{-14}$ s.
 
 | n | closed form, eV | coarse, eV | fine, eV | extrapolated, eV | declared error, eV | relative error of extrapolation |
 |---|---|---|---|---|---|---|
@@ -281,18 +284,18 @@ points, $\mathrm{dt} = T_1 / 500$. Fine: $M = 199$ points, $\mathrm{dt} = T_1 / 
 | 3 | 3.38427 | 3.378175 | 3.382744 | 3.384268 | $1.5 \times 10^{-3}$ | $-1.2 \times 10^{-6}$ |
 
 All three levels agree with the closed form inside the declared error. The first level's coarse error is 4 times its
-fine error to within 5 per cent. The grid's own discrete energy for $n = 1$ differs from $E_1$ by the factor $1 - (\pi
-\mathrm{dx} / L)^2/12 = 1 - 8.2 \times 10^{-5}$ on the coarse grid, which is the error the extrapolation removes. The
-test is
+fine error to within 5 per cent. The grid's own discrete energy for $n = 1$ differs from $E_1$ by the factor
+$1 - (\pi \mathrm{dx} / L)^2/12 = 1 - 8.2 \times 10^{-5}$ on the coarse grid, which is the error the extrapolation
+removes. The test is
 `tests/test_tier14a_presets.py::test_the_box_levels_agree_with_n_squared_pi_squared_hbar_squared_over_2_m_L_squared`.
 
 ### Tunnelling through a barrier
 
 A packet of mean energy $E = 1$ eV meets a rectangular barrier of height $V_0 = 3$ eV and width $a = 0.2$ nm, centred on
-the origin. The packet starts at $x = -12$ nm with $\sigma_0 = 1$ nm, moves right with mean momentum $\hbar k_0$, $k_0 =
-\sqrt{2\mathrm{mE}}/\hbar = 5.12$ nm⁻¹. The run ends at $2.64 t_s = 45.6$ fs, after the packet has passed the barrier
-and the reflected part has left it. The closed form for a plane wave of energy E < $V_0$ (Griffiths, ch. 2, the finite
-square barrier) is
+the origin. The packet starts at $x = -12$ nm with $\sigma_0 = 1$ nm, moves right with mean momentum $\hbar k_0$,
+$k_0 = \sqrt{2\mathrm{mE}}/\hbar = 5.12$ nm⁻¹. The run ends at $2.64 t_s = 45.6$ fs, after the packet has passed the
+barrier and the reflected part has left it. The closed form for a plane wave of energy E < $V_0$ (Griffiths, ch. 2, the
+finite square barrier) is
 
 
 $$
@@ -302,9 +305,10 @@ $$
 
 At $E = 1$ eV, $\kappa a = 1.45$ and $T = 0.18002$. A packet is a superposition of plane waves, each with its own T. At
 late times the transmitted part is the superposition of the incident components, each multiplied by its own transmission
-amplitude. So its norm is the average of T over the packet's momentum distribution, weighted by $|\phi(k)|^2 \propto
-\exp(-2\sigma_0^2(k - k_0)^2)$ (a Gaussian of width $\sigma_k = 1 / 2\sigma_0 = 0.5$ nm⁻¹). The packet's T is therefore
-not T(E) at its mean energy: the energy spread of the packet, 0.195 eV at $\sigma_0 = 1$ nm, shifts the average.
+amplitude. So its norm is the average of T over the packet's momentum distribution, weighted by
+$|\phi(k)|^2 \propto \exp(-2\sigma_0^2(k - k_0)^2)$ (a Gaussian of width $\sigma_k = 1 / 2\sigma_0 = 0.5$ nm⁻¹). The
+packet's T is therefore not T(E) at its mean energy: the energy spread of the packet, 0.195 eV at $\sigma_0 = 1$ nm,
+shifts the average.
 
 The average is a sum over $k_0 \pm 6 \sigma_k$, 600 trapezoid intervals against 1200. The sum's error is an estimate
 (A0.40): the difference of the two sums, $1.2 \times 10^{-13}$ (the trapezoid rule's error on a Gaussian falls faster
@@ -404,10 +408,10 @@ Checks, each with its known answer (printed by the tests and by the script in th
   i|·½ + |1 − i|·½ + ¼ = √2 + ¼ = 1.6642135623730951. The printed radius is 1.6642135623730954, which is that value
   rounded up by 3 × 10⁻¹⁶, as the outward rounding of the range arithmetic allows.
 - The norm of the 301-point packet ψⱼ = exp(−x²/2)(cos kx + i sin kx), dx = 0.1, k = 0.7, is √π = 1.7724538509055160 up
-  to the sum's truncation, which is exponentially small for a Gaussian. Its range is [1.77245385090551,
-  1.77245385090556], width 5.4 × 10⁻¹⁴ (relative 3.1 × 10⁻¹⁴). It holds the exact sum of the stored squares,
-  1.7724538509055161, and the 60-digit decimal value. The width comes from about ten rounded operations on each of 301
-  terms.
+  to the sum's truncation, which is exponentially small for a Gaussian. Its range is
+  [1.77245385090551, 1.77245385090556], width 5.4 × 10⁻¹⁴ (relative 3.1 × 10⁻¹⁴). It holds the exact sum of the stored
+  squares, 1.7724538509055161, and the 60-digit decimal value. The width comes from about ten rounded operations on each
+  of 301 terms.
 - 200 random pairs of discs, each with three exact points inside, have their exact products and sums inside the enclosures, checked by rational arithmetic (`Fraction`), so no tolerance enters.
 
 What the enclosure does not cover. The disc holds the value of the operation on the binary64 amplitudes it is given. The
@@ -591,9 +595,9 @@ Checks.
 
 - Nine points, four steps, τE_max = 0.5: after each step the squared ℓ² error against the exact rational evolution, in Fraction, is below r_k² (`test_the_carried_radius_encloses_each_steps_error_against_the_exact_discrete_evolution`).
 - The packet of 201 points after 1000 steps (the presets' grid and dt): the carried radius is 1.07 × 10⁻⁷ (ℓ²), at 1
-  step 6.0 × 10⁻¹¹, at 10 steps 9.8 × 10⁻¹⁰, at 100 steps 1.0 × 10⁻⁸. The norm's range is [0.999999999998683,
-  1.000000000001310], width 2.6 × 10⁻¹². It holds the exact initial norm squared, 1, in Fraction. The nominal float
-  norm, 0.999999999999992, lies inside it.
+  step 6.0 × 10⁻¹¹, at 10 steps 9.8 × 10⁻¹⁰, at 100 steps 1.0 × 10⁻⁸. The norm's range is
+  [0.999999999998683, 1.000000000001310], width 2.6 × 10⁻¹². It holds the exact initial norm squared, 1, in Fraction.
+  The nominal float norm, 0.999999999999992, lies inside it.
 
 The test of 1000 steps takes about 100 seconds, since each step forms its residual in discs.
 

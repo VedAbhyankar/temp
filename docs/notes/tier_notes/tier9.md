@@ -68,10 +68,11 @@ $\cosh\sqrt{|k|/m}\,t$. In a universe that allows it ([Springs that push away](p
 on −100 N/m nudged 1 mm is 74.2099 mm out at 0.5 s, its energy kept at $-5\times10^{-5}\,\mathrm{J}$ the whole way.
 Matter that holds a shape sits at minima of its energy, so its springs pull back.
 
-A negative mass on a positive spring has the same $k/m$ below zero. In [A negative mass on a spring runs
-away](preset:NEGATIVE_MASS_ON_A_SPRING), a universe that bends A2.2, a −1 kg block on 100 N/m let go 1 mm out runs away
-as $1\ \mathrm{mm}\cdot\cosh 10t$, 74.2 mm by 0.5 s, its kinetic energy −0.275 J beside the spring's +0.275 J, the sum
-kept at $5\times10^{-5}\,\mathrm{J}$. $\omega_0 = \sqrt{k/m}$ has no real value. So the scene gives it no calculator.
+A negative mass on a positive spring has the same $k/m$ below zero. In
+[A negative mass on a spring runs away](preset:NEGATIVE_MASS_ON_A_SPRING), a universe that bends A2.2, a −1 kg block on
+100 N/m let go 1 mm out runs away as $1\ \mathrm{mm}\cdot\cosh 10t$, 74.2 mm by 0.5 s, its kinetic energy −0.275 J
+beside the spring's +0.275 J, the sum kept at $5\times10^{-5}\,\mathrm{J}$. $\omega_0 = \sqrt{k/m}$ has no real value.
+So the scene gives it no calculator.
 
 ### The spring
 
@@ -108,9 +109,9 @@ $$x = \frac{F_0}{2m\omega_0}\,t\sin\omega_0 t,$$
 by $F_0/(2m\omega_0) = 0.05$ m each second.
 
 Off resonance, at $\Omega = 8$ rad/s, the drive and the swing drift in and out of step: the swing beats, within
-$2F_0/\bigl(m(\omega_0^2 - \Omega^2)\bigr) = 0.0556$ m, once every $2\pi/(\omega_0 - \Omega) = \pi$ s. [Driven at its
-own frequency](preset:RESONANCE) runs both. The drives' work and the blocks' energy agree within their ranges (A9.4,
-A9.18).
+$2F_0/\bigl(m(\omega_0^2 - \Omega^2)\bigr) = 0.0556$ m, once every $2\pi/(\omega_0 - \Omega) = \pi$ s.
+[Driven at its own frequency](preset:RESONANCE) runs both. The drives' work and the blocks' energy agree within their
+ranges (A9.4, A9.18).
 
 ### Resonance's counterfeit
 
@@ -211,8 +212,8 @@ The shapes are orthogonal, so a state's share in each mode is its projection. Th
 closed form, is the chain's calculator (A9.16).
 
 A thin bar is such a chain with $ka = EA$ and $m/a = \rho A$. So its sound travels at $v = \sqrt{E/\rho}$, the bar
-speed: 5200 ± 50 m/s for mild steel (CRC Handbook, V_ext, its printed precision read as a rectangular bound, $\sigma =
-28.9$ m/s).
+speed: 5200 ± 50 m/s for mild steel (CRC Handbook, V_ext, its printed precision read as a rectangular bound,
+$\sigma = 28.9$ m/s).
 
 [A pulse along a chain](preset:CHAIN_WAVE_SPEED) builds chains of 10 and 25 masses over 5 m with $ka = 25$ N and $\mu = 1$ kg/m: the push crosses at 5.34 and 5.04 m/s, nearer the continuum's 5 m/s the finer the chain.
 
@@ -233,8 +234,8 @@ $$t_c = \sqrt{\frac{M}{3k}}.$$
 
 The time does not depend on $g$. The pull stretches the slinky in proportion to $g$ and drives the front's lump in proportion to $g$, and the two cancel. With the slinky's lowest period hanging, $T_0 = 4\sqrt{M/k}$, the collapse time is $T_0/\sqrt{48}$.
 
-[A slinky dropped on the Moon](preset:SLINKY_ON_THE_MOON) takes Cross and Wheatland's plastic slinky, 48.7 g with $T_0 =
-1.77$ s, to the Moon: it hangs a sixth as long as on the Earth. Its bottom waits 0.25525 ± 0.00025 s, holding
+[A slinky dropped on the Moon](preset:SLINKY_ON_THE_MOON) takes Cross and Wheatland's plastic slinky, 48.7 g with
+$T_0 = 1.77$ s, to the Moon: it hangs a sixth as long as on the Earth. Its bottom waits 0.25525 ± 0.00025 s, holding
 $T_0/\sqrt{48} = 0.255477$ s, against the 0.27 ± 0.01 s filmed on the Earth, $1.45\,\sigma$ apart: they agree.
 
 The rigid body as a limit, with its error proven. Take a uniform bar of length $L$, mass $M$, sound speed $c$, and the crossing time $\tau = L/c$. Its displacement $u(s, t)$ obeys the wave equation
@@ -414,10 +415,10 @@ $$u_j^{n+1} = u_{j+1}^{n} + u_{j-1}^{n} - u_j^{n-1},$$
 
 two copies of the start running apart one node a step (A9.8, A9.9). The string's displacements are floats with one rounding radius, which at $r = 1$ grows by at most one rounding a step.
 
-Plucked at $p$, its shape is a sum of harmonics $\sin(n\pi x/L)$, each with the weight $\sin(n\pi p/L)/n^2$. [A string
-plucked at a fifth](preset:PLUCKED_AT_A_FIFTH): a 0.65 m string plucked at $L/5$ keeps its 5th, 10th and 15th harmonics
-silent. Every node keeps to d'Alembert's solution. Its slopes are read every step, and outside $|\partial u/\partial x|
-\le 0.1$ the linear wave equation is flagged (A9.11).
+Plucked at $p$, its shape is a sum of harmonics $\sin(n\pi x/L)$, each with the weight $\sin(n\pi p/L)/n^2$.
+[A string plucked at a fifth](preset:PLUCKED_AT_A_FIFTH): a 0.65 m string plucked at $L/5$ keeps its 5th, 10th and 15th
+harmonics silent. Every node keeps to d'Alembert's solution. Its slopes are read every step, and outside
+$|\partial u/\partial x| \le 0.1$ the linear wave equation is flagged (A9.11).
 
 ## The simulation
 
@@ -643,11 +644,11 @@ program states `tier 9`.
 - Tier 9 (2026-10-13, the rigour sweep S5 of `docs/notes/rigor/archive/elementary_functions_audit.md`, D5): A9.5, exp
   proves its spread without libm. `functions.exp` bounded the spread of $e^r$ over the range $\rho$ of $r$ with
   `math.expm1`, whose accuracy IEEE 754 leaves to the platform. Now $e^{m \pm \rho}$ lies within $e^m(e^\rho - 1)$ of
-  $e^m$, $e^m$ is at most the upper end of the partial sum plus its tail. The mean value theorem gives $e^\rho - 1 =
-  \rho\,e^\xi \le \rho U$ for some $\xi$ in $[0, \rho]$, with $U \ge e^\rho$ from the module's own exp at the exact
-  point $\rho$ (radius zero, so the recursion ends there). The roundings fall within the margin of $2^{-50}$ in
-  `widened_by`. `tests/test_tier9_functions.py::test_exp_spread_uses_no_libm` refuses `math.expm1` and holds $e^{0.1}$
-  and $e^{0.5}$ to 60 decimal places of precision.
+  $e^m$, $e^m$ is at most the upper end of the partial sum plus its tail. The mean value theorem gives
+  $e^\rho - 1 = \rho\,e^\xi \le \rho U$ for some $\xi$ in $[0, \rho]$, with $U \ge e^\rho$ from the module's own exp at
+  the exact point $\rho$ (radius zero, so the recursion ends there). The roundings fall within the margin of $2^{-50}$
+  in `widened_by`. `tests/test_tier9_functions.py::test_exp_spread_uses_no_libm` refuses `math.expm1` and holds
+  $e^{0.1}$ and $e^{0.5}$ to 60 decimal places of precision.
 - Tier 9 (2026-10-19, slice 26, the passage from discrete to continuous, `docs/project/plans/discrete_to_continuous.md`,
   section 3, item 2): A9.32, a chain of N masses as a string at long wavelengths. The chain's frequency 2 sqrt(K/m)
   sin(k a/2) falls short of the string's c k by (k a)^2/24 - (k a)^4/1920 + (k a)^6/322560 - ..., the first omitted term

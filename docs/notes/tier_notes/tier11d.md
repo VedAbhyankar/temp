@@ -62,8 +62,9 @@ $$
 
 
 and its first-order term, for n close to 1, is the thin-sheet result: $\sqrt{1 + x}$ and 1 + x/2 differ by at most
-$x^2/8$. So the simplified formula agrees with the general one within (n − 1)²/2, $3.7 \times 10^{-8}$ for air at $n - 1
-= 2.7 \times 10^{-4}$. In a dense medium the neighbours' near fields add Lorentz's correction, and the law becomes
+$x^2/8$. So the simplified formula agrees with the general one within (n − 1)²/2, $3.7 \times 10^{-8}$ for air at
+$n - 1 = 2.7 \times 10^{-4}$. In a dense medium the neighbours' near fields add Lorentz's correction, and the law
+becomes
 
 $$
 (n^2 - 1)/(n^2 + 2) = N \alpha/(3 \epsilon_0),
@@ -118,8 +119,8 @@ Water's index comes from the IAPWS formulation of 1997 (D11d.7), a Lorentz–Lor
 wavelength: at 20 °C and 589.3 nm it gives 1.333349 against vacuum and, divided by air's index, 1.33299 against air, the
 tabulated 1.3330. The release states $1.5 \times 10^{-5}$ as the largest departure of the validated data from 400 to 700
 nm. The engine carries it as the range of every water index. Air's index comes from the modified Edlén equation
-(D11d.9): 1.000272 at 20 °C, 101 325 Pa and 589.3 nm, with a range of $1.9 \times 10^{-7}$, Edlén against Ciddor $(1.6
-\times 10^{-7})$ plus Birch and Downs'$s 3 \times 10^{-8}$. Each figure keeps the uncertainty its source gives.
+(D11d.9): 1.000272 at 20 °C, 101 325 Pa and 589.3 nm, with a range of $1.9 \times 10^{-7}$, Edlén against Ciddor
+$(1.6 \times 10^{-7})$ plus Birch and Downs'$s 3 \times 10^{-8}$. Each figure keeps the uncertainty its source gives.
 
 ### Two speeds
 
@@ -200,9 +201,9 @@ amplitude and the phase in one complex number. Two waves meeting at a point add 
 complex coefficient. A `Complex` is a pair of quantities of one dimension, each with its own range (A11.58), and
 $e^{(i\theta)} = \cos \theta + i \sin \theta$ comes from Tier 1's series.
 
-The check is Euler's: the engine'$s e^{(i\pi)}$ is $(-1 \pm 2.2 \times 10^{-15}) + i (2.3 \times 10^{-16} \pm 1.1 \times
-10^{-15})$, which holds −1. A square root whose range reaches across the negative real axis, the cut where the root
-jumps sign, is undecided and refused.
+The check is Euler's: the engine'$s e^{(i\pi)}$ is
+$(-1 \pm 2.2 \times 10^{-15}) + i (2.3 \times 10^{-16} \pm 1.1 \times 10^{-15})$, which holds −1. A square root whose
+range reaches across the negative real axis, the cut where the root jumps sign, is undecided and refused.
 
 ## Crests that keep in step
 
@@ -247,8 +248,8 @@ and at $n = 1.5$ to 19.471° (`fresnel.snell`, its range $1.4 \times 10^{-13}$ d
 Ptolemy's pairs for air into water (D11d.1, A. M. Smith's translation of the Optics, Book V, Table V.1) stand below
 beside Snell's law with water's index against air, $1.33299 \pm 1.5 \times 10^{-5}$ at 20 °C and 589.3 nm (D11d.7).
 Smith states the table's accuracy as "to within around half a degree". Read as a bound a on a rectangular distribution,
-it gives $\sigma = a$/$\sqrt{3} = 0.289^\circ$ (DATA.md). The predictions are read from [Ptolemy's table of
-refraction](preset:PTOLEMY_AGAINST_SNELL), whose eight rays enter water at Ptolemy's incidences:
+it gives $\sigma = a$/$\sqrt{3} = 0.289^\circ$ (DATA.md). The predictions are read from
+[Ptolemy's table of refraction](preset:PTOLEMY_AGAINST_SNELL), whose eight rays enter water at Ptolemy's incidences:
 
 | Incidence | Ptolemy | Snell, $n = 1.33299$ | Ptolemy − Snell | Separation | Verdict | Each pair's own index |
 |---|---|---|---|---|---|---|
@@ -401,8 +402,8 @@ and the engine's crossing gives 3.5 within its range (`tests/test_tier11d_rays.p
 A ray is a point and a unit direction, each with proven ranges. It runs straight in a uniform medium. Its next surface
 is the nearest proven hit among flat pieces (segments in a plane, discs in space) and round ones (circles and spheres,
 or a lens's cap). For a sphere of radius R the hits lie at $t = b \mp \sqrt{b^2 - q}$, with b = (centre − start) · d and
-q = |start − centre|² − R². At the hit, with N the unit normal facing the ray, $\cos i = -d \cdot N$ and $\eta =
-n_1/n_2$, Snell's law in vector form follows from the two parts of the direction.
+q = |start − centre|² − R². At the hit, with N the unit normal facing the ray, $\cos i = -d \cdot N$ and
+$\eta = n_1/n_2$, Snell's law in vector form follows from the two parts of the direction.
 
 The part along the surface scales by $\eta$, since $n_1 \sin i = n_2 \sin$ t. The part along the normal becomes $\cos$
 t:
@@ -627,17 +628,17 @@ exact for one layer (A11.68). For many layers the engine multiplies each layer's
 
 A soap film, $n = 1.33$ in air: the top face flips the reflection (air to water, $r_{12}$ < 0) and the bottom face does
 not ($r_{23}$ > 0). A film far thinner than a wavelength reflects its two waves nearly opposite. They cancel: at 550 nm
-a film 5 nm thick reflects 0.048%, the black film at the top of a draining soap bubble. At a quarter wave, $d =
-\lambda/(4n) = 103$ nm, the path difference 2nd = $\lambda/2$ and the flip together put the two in step: 7.71%. At a
-half wave, 206 nm, they cancel again: 0.0011%. Without the half-wave flip the thinnest film would reflect most and the
+a film 5 nm thick reflects 0.048%, the black film at the top of a draining soap bubble. At a quarter wave,
+$d = \lambda/(4n) = 103$ nm, the path difference 2nd = $\lambda/2$ and the flip together put the two in step: 7.71%. At
+a half wave, 206 nm, they cancel again: 0.0011%. Without the half-wave flip the thinnest film would reflect most and the
 top of the film would shine.
 
 [A soap film: bands by thickness, a black top](preset:SOAP_FILM_COLOURS) reads the film of water in air at three
 colours. A quarter wave, $\lambda/4n$, is 83.98 nm thick for 450 nm, 103.02 nm for 550 nm and 122.03 nm for 650 nm.
 There each colour reflects most, 0.0807, 0.0788 and 0.0776: by hand, at 550 nm, ((1 − n²)/(1 + n²))² with $n = 1.3343$
-against the air gives 0.0788. A tenth of a quarter wave reflects 0.0021, and zero thickness $1.8 \times 10^{-14} \pm 2
-\times 10^{-14}$, zero within its range: the black top. Its what-if, the half-wave flip removed, makes the top reflect
-0.0788.
+against the air gives 0.0788. A tenth of a quarter wave reflects 0.0021, and zero thickness
+$1.8 \times 10^{-14} \pm 2 \times 10^{-14}$, zero within its range: the black top. Its what-if, the half-wave flip
+removed, makes the top reflect 0.0788.
 
 ### A coating that cancels the reflection
 
@@ -789,9 +790,9 @@ $$
 
 
 the next term of order $\beta^4$, smaller by a factor near $\beta^2$, $10^{-8}$. Michelson and Morley's arms were folded
-to a light path of about 11 m, $2 \times 10^7$ wavelengths of yellow light. The Earth's orbital speed gives $\beta =
-10^{-4}$: $\Delta N = 0.400$ fringe, their own figure (`interference.ether_fringe_shift`, its range $3 \times 10^{-8}$
-fringe).
+to a light path of about 11 m, $2 \times 10^7$ wavelengths of yellow light. The Earth's orbital speed gives
+$\beta = 10^{-4}$: $\Delta N = 0.400$ fringe, their own figure (`interference.ether_fringe_shift`, its range
+$3 \times 10^{-8}$ fringe).
 
 They found "the actual displacement was certainly less than the twentieth part of this, and probably less than the
 fortieth part" (Am. J. Sci. 34, 333 (1887), the RELATIVITY dataset). Each is an upper limit with its confidence in the
@@ -910,9 +911,9 @@ $$
 
 swinging between nearly 0 and nearly 4 as the hole holds an even or odd number of Fresnel zones. A hole of 1 mm radius seen from 1 m at 500 nm holds two zones, $a^2/(\lambda z) = 2$, and its centre is dark: $2.7 \times 10^{-12}$.
 
-Ray optics puts the disc's shadow wholly dark. The Fresnel number of Arago's disc at 1 m in yellow light, $a^2/(\lambda
-L) = 1.8$, is far from the large values where rays hold. The ray model's failure there is the wave theory's first
-spectacular success.
+Ray optics puts the disc's shadow wholly dark. The Fresnel number of Arago's disc at 1 m in yellow light,
+$a^2/(\lambda L) = 1.8$, is far from the large values where rays hold. The ray model's failure there is the wave
+theory's first spectacular success.
 
 [Poisson's refutation: the bright spot in a shadow](preset:POISSONS_SPOT) sets Arago's disc, 1 mm in radius, in light of 589.3 nm, the screen 1 m behind. Fresnel's integral on the axis reads $1 \pm 3 \times 10^{-5}$ of the open wave's intensity, the closed form $z^2/(z^2 + a^2)$ 0.999999, the ray model 0. At the shadow's edge the integral gives 0.298. The Fresnel number is 1.6969.
 
@@ -951,8 +952,8 @@ $$
 
 
 The second form is Fraunhofer's way of measuring an index: set the prism at least deviation, read $D_{\min}$. The index
-follows with no other measurement. The engine inverts its own $D_{\min} = 42.93596^\circ$ for a 64° prism of $n =
-1.516315$ back to 1.51631.
+follows with no other measurement. The engine inverts its own $D_{\min} = 42.93596^\circ$ for a 64° prism of
+$n = 1.516315$ back to 1.51631.
 
 In 1666 Newton let sunlight through a hole into a dark room and through a prism of refracting angle 64°, turned until the image stood still, the posture in which "the Refractions of the Light at the two Sides of the refracting Angle, that is, at the Entrance of the Rays into the Prism, and at their going out of it, were equal to one another", and cast the image on paper 18½ feet away (D11d.2, Opticks, Book I, Part I, Experiment 3). The image was about 2⅛ inches broad and 10¼ inches long, its sides straight for about 8 inches. The breadth less the hole's quarter inch subtends $1.875/222 = 0.0084$ rad, 0.48°, which Newton reads as the Sun's own disc, half a degree: the round Sun drawn out into a spectrum. The length less the breadth spreads the colours over 8.125/222 rad = 2.10°. Near least deviation dD/
 
@@ -1094,13 +1095,14 @@ $$
 
 ### The mirage
 
-Air over a sunlit road is hottest, thinnest and of lowest index at the ground. [A road that looks
-wet](preset:MIRAGE_ON_A_HOT_ROAD) holds air at 50 °C at the road rising linearly to 30 °C at 10 cm and uniform above, in
-eight strata each with n² linear in height between the modified Edlén equation's indices at its edges, for dry air at
-101 325 Pa and 589.3 nm (A11.80). The equation gives 1.000247 at the road and 1.000263 above: a rise of $1.63503 \times
-10^{-5}$ across the layer. The equation's own error, $1.9 \times 10^{-7}$, is common to the two temperatures and scales
-their difference by at most $7 \times 10^{-4}$ of itself. So the rise carries a range of $10^{-16}$ from the arithmetic
-and that scale beside it. A ray grazing the layer curves with radius $n/(\mathrm{dn}/\mathrm{dy}) = 6117.7$ m.
+Air over a sunlit road is hottest, thinnest and of lowest index at the ground.
+[A road that looks wet](preset:MIRAGE_ON_A_HOT_ROAD) holds air at 50 °C at the road rising linearly to 30 °C at 10 cm
+and uniform above, in eight strata each with n² linear in height between the modified Edlén equation's indices at its
+edges, for dry air at 101 325 Pa and 589.3 nm (A11.80). The equation gives 1.000247 at the road and 1.000263 above: a
+rise of $1.63503 \times 10^{-5}$ across the layer. The equation's own error, $1.9 \times 10^{-7}$, is common to the two
+temperatures and scales their difference by at most $7 \times 10^{-4}$ of itself. So the rise carries a range of
+$10^{-16}$ from the arithmetic and that scale beside it. A ray grazing the layer curves with radius
+$n/(\mathrm{dn}/\mathrm{dy}) = 6117.7$ m.
 
 A ray from the uniform air heading down at $\theta_0$ turns back if its turning point n_top $\cos \theta_0$ lies above the road's index. The steepest ray turned back has $\cos \theta_0 = n$_road/n_top, $\theta_0 = \sqrt{2 \Delta n/n}$ to first order: 0.3276°. From an eye 1.5 m up, a ray at that angle would meet the road $1.5 m/\tan 0.3276^\circ = 262.3$ m ahead. The run sends four rays from the eye:
 
@@ -1176,9 +1178,9 @@ Five rays of starlight 30 mm wide at 0.5° to the axis are traced exactly throug
 [The compound microscope](preset:COMPOUND_MICROSCOPE) holds an objective of radii 10.336 mm and 4 mm thick, 10.715 mm
 focal length by the lensmaker's formula. An eyepiece of radii 25.84 mm, 26.053 mm focal length, 101.1 mm apart. A
 specimen 12.5 mm before the objective images at 1/(1/10.715 − 1/12.5) mm = 75.0 mm, enlarged 6.00 times and inverted, at
-the eyepiece's focus. The eyepiece adds $N/f_e = 250/26.053 = 9.60$ for an eye whose nearest distinct vision is $N =
-0.25$ m (a convention), and the magnification is $M = -57.6$. Four rays leave one point of the specimen, 0.2 mm above
-the axis, at −2°, −1°, 1° and 2°.
+the eyepiece's focus. The eyepiece adds $N/f_e = 250/26.053 = 9.60$ for an eye whose nearest distinct vision is
+$N = 0.25$ m (a convention), and the magnification is $M = -57.6$. Four rays leave one point of the specimen, 0.2 mm
+above the axis, at −2°, −1°, 1° and 2°.
 
 They leave the eyepiece between 2.339° and 2.874°, within 0.53° of one another: nearly parallel, an image at infinity
 for a relaxed eye. Their spread is the system's aberrations, which the paraxial matrix leaves out, for rays leaving the

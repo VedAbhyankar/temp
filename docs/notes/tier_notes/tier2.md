@@ -55,17 +55,17 @@ A passenger on the speeding train who took it for an inertial frame would see ev
 
 ### Where it holds
 
-The ground is an inertial frame only nearly. The Earth turns once a sidereal day, $\omega  = 7.292 \times  10^{-5}
-\mathrm{rad}/\mathrm{s}$. So a place on the equator accelerates toward the axis at $\omega^2R = (7.292 \times  10^{-5}
-\mathrm{s}^{-1})^2 \times  6 378 137 \mathrm{m} = 0.0339 \mathrm{m}/\mathrm{s}^2, 0.35$% of the pull of gravity.
-Foucault's pendulum (1851) turns its plane of swing with the Earth's turning. A ball dropped 20 m at the equator lands
-about $\frac{1}{3} \omega  g t^3 = 2.0 \mathrm{mm}$ east of the point below it.
+The ground is an inertial frame only nearly. The Earth turns once a sidereal day,
+$\omega  = 7.292 \times  10^{-5} \mathrm{rad}/\mathrm{s}$. So a place on the equator accelerates toward the axis at
+$\omega^2R = (7.292 \times  10^{-5} \mathrm{s}^{-1})^2 \times  6 378 137 \mathrm{m} = 0.0339 \mathrm{m}/\mathrm{s}^2, 0.35$%
+of the pull of gravity. Foucault's pendulum (1851) turns its plane of swing with the Earth's turning. A ball dropped 20
+m at the equator lands about $\frac{1}{3} \omega  g t^3 = 2.0 \mathrm{mm}$ east of the point below it.
 
 The scene takes its frame as inertial and leaves this out. It is a fifth of the 9.9 mm that forward Euler declares on
 that drop at $\mathrm{d}t = 1 \mathrm{ms}$. The Earth's orbit adds $5.9 \times  10^{-3} \mathrm{m}/\mathrm{s}^2$ toward
 the Sun, shared by everything near the Earth and so invisible in a laboratory, as Section 4 explains. The law also holds
-only for speeds far below the speed of light: Tier 13b replaces m v by $\gamma  m v$, with $\gamma  - 1 \approx
-v^2/(2c^2) = 5 \times  10^{-9}$ at the Earth's orbital speed of 30 km/s.
+only for speeds far below the speed of light: Tier 13b replaces m v by $\gamma  m v$, with
+$\gamma  - 1 \approx  v^2/(2c^2) = 5 \times  10^{-9}$ at the Earth's orbital speed of 30 km/s.
 
 ## 2. The second law: mass and force, defined by pushing
 
@@ -83,8 +83,8 @@ $$ m_2/m_1 = -\Delta{}v_1/\Delta{}v_2. $$ {#eq:mach}
 
 Choose one body as the standard, 1 kg, and push every other body against it: each body's mass follows from velocities
 alone, a ruler and a clock. Force is then defined with it, as the mass times the acceleration, {{ref:eq:second-law}}.
-The newton is the force that gives 1 kg an acceleration of $1 \mathrm{m}/\mathrm{s}^2$: $1 \mathrm{N} = 1 \mathrm{kg}
-\mathrm{m}/\mathrm{s}^2$.
+The newton is the force that gives 1 kg an acceleration of $1 \mathrm{m}/\mathrm{s}^2$:
+$1 \mathrm{N} = 1 \mathrm{kg} \mathrm{m}/\mathrm{s}^2$.
 
 Definitions cannot be wrong. The law's content is what nature adds to them, in three facts.
 
@@ -103,11 +103,11 @@ to weigh in. Spring A pushes a standard kilogram and an unknown body with 10 N f
 −1.351351351 m/s. Spring B pushes the same two with 40 N for 0.25 s: 10 and −2.702702703 m/s, twice as fast. Both ratios
 are 3.7, to within $1.1 \times  10^{-14}$: the unknown body has 3.7 kg, whatever the spring. Spring C pushes the 3.7 kg
 body against a second unknown and finds a ratio of 2. Spring D pushes that second unknown against a standard kilogram
-and finds $7.4 = 3.7 \times  2$. {{ref:fig:mass}} draws all four pushes. [One push, a cart and a
-car](preset:CART_AND_CAR) answers Tier 1's trigger: 200 N gives the 20 kg cart $10 \pm  1.2 \times  10^{-15}
-\mathrm{m}/\mathrm{s}^2$, the range since 1/20 has no exact binary64 value, and the 1000 kg car 0.2 m/s². [Blocks pushed
-by 5 N and 10 N](preset:BLOCK_PUSHED), the spec's first scenario, brings a 1 kg block to 10 m/s in 2 s, and twice the
-push to 20 m/s.
+and finds $7.4 = 3.7 \times  2$. {{ref:fig:mass}} draws all four pushes.
+[One push, a cart and a car](preset:CART_AND_CAR) answers Tier 1's trigger: 200 N gives the 20 kg cart
+$10 \pm  1.2 \times  10^{-15} \mathrm{m}/\mathrm{s}^2$, the range since 1/20 has no exact binary64 value, and the 1000
+kg car 0.2 m/s². [Blocks pushed by 5 N and 10 N](preset:BLOCK_PUSHED), the spec's first scenario, brings a 1 kg block to
+10 m/s in 2 s, and twice the push to 20 m/s.
 
 ::: figure mass
 {{svg:tier2.mass_by_pushing}} Mass by pushing, from a run of `WEIGHED_WITHOUT_WEIGHT`. Left: the velocities along x of
@@ -239,10 +239,10 @@ bends the pair a collision makes (`MOMENTUM_FROM_NOWHERE`).
 
 The scene can bend the third law itself, before a run: `scene.set_third_law(False)`, the third law box in the sandbox's
 toolbar (A2.19). A push set as a pair then acts on its first body alone. Collisions, contacts and gravitation keep their
-pairs. The step's check applies the bent law: a reaction found on the second body fails the step. [Skaters push apart
-with the third law off](preset:SKATERS_WITHOUT_THE_THIRD_LAW) gives the heavy skater, 100 kg, the same 200 N for 0.5 s
-as `SKATERS_PUSH_APART`. It leaves at 1 m/s and reaches 2.74987 ± 0.00013 m at 2 s, against the calculator's 2.75 m,
-while the light skater stays put.
+pairs. The step's check applies the bent law: a reaction found on the second body fails the step.
+[Skaters push apart with the third law off](preset:SKATERS_WITHOUT_THE_THIRD_LAW) gives the heavy skater, 100 kg, the
+same 200 N for 0.5 s as `SKATERS_PUSH_APART`. It leaves at 1 m/s and reaches 2.74987 ± 0.00013 m at 2 s, against the
+calculator's 2.75 m, while the light skater stays put.
 
 The pair carries $(100 \pm  5.6 \times  10^{-12}, 0) \mathrm{kg} \mathrm{m}/\mathrm{s}$, the push's impulse, 200 N × 0.5
 s, with nothing to cancel it. [A pair that pushes itself along](preset:PAIR_PUSHES_ITSELF) lets two 50 kg carts, 1 m
@@ -270,9 +270,9 @@ none does.
   spreading at a finite speed would change the Moon's orbit, and from the Moon's observed motion concluded that the
   speed must be at least a hundred million times light's. In 2017 the neutron-star merger GW170817 sent its
   gravitational waves and its gamma rays across some 130 million light years. They arrived 1.74 ± 0.05 s apart, which
-  bounds the speed of gravity to within $-3 \times  10^{-15}$ and $+7 \times  10^{-16}$ of the speed of light ([Abbott
-  et al., 2017](https://doi.org/10.3847/2041-8213/aa920c)). Laplace's argument fails because general relativity's pull,
-  though delayed, points almost exactly at where the source is now.
+  bounds the speed of gravity to within $-3 \times  10^{-15}$ and $+7 \times  10^{-16}$ of the speed of light
+  ([Abbott et al., 2017](https://doi.org/10.3847/2041-8213/aa920c)). Laplace's argument fails because general
+  relativity's pull, though delayed, points almost exactly at where the source is now.
 - Between two moving electric charges the forces are unequal: each feels the other's field as it was when the field left
   it. The momentum the two bodies lose is carried by the field (Tier 11c's retarded fields).
 
@@ -320,10 +320,10 @@ is $(1.4 \pm  6.6) \times  10^{-16}$ at the start, zero within its rounding. The
 Newton's pendulums give an upper limit, $|\eta | < 0.001$, his thousandth part, printed with no confidence
 (`docs/guides/data.md`): the prediction, $1.4 \times  10^{-13}$ of the limit, is allowed. The MICROSCOPE satellite
 (Touboul et al., 2022) compared a titanium and a platinum mass falling together round the Earth for two and a half years
-and measured $\eta  = (-1.5 \pm  2.3 \pm  1.5) \times  10^{-15}$, statistical and systematic, $\pm  2.75 \times
-10^{-15}$ as one standard uncertainty: the prediction lies 0.6 standard uncertainties away and agrees, a statistical
-verdict. [Heavy and light fall together](preset:MASSES_FALL_TOGETHER), the spec's second scenario, drops a 10 g marble,
-a 2 kg ball and a 10 kg ball from 20 m: their heights are bit for bit equal at every step.
+and measured $\eta  = (-1.5 \pm  2.3 \pm  1.5) \times  10^{-15}$, statistical and systematic,
+$\pm  2.75 \times  10^{-15}$ as one standard uncertainty: the prediction lies 0.6 standard uncertainties away and
+agrees, a statistical verdict. [Heavy and light fall together](preset:MASSES_FALL_TOGETHER), the spec's second scenario,
+drops a 10 g marble, a 2 kg ball and a 10 kg ball from 20 m: their heights are bit for bit equal at every step.
 
 ::: figure falls
 {{svg:tier2.equal_falls}} The mass that weighs against the mass that resists, on a scale of powers of ten. Each bar
@@ -350,22 +350,24 @@ passenger the apple, let go, stays where it was: nothing inside a freely falling
 vanished from it. Einstein (1907) made this the principle of equivalence and built general relativity on it.
 
 The Earth's real pull shows its limit. The pull points at the Earth's centre and weakens with height, so across the cab
-it differs. An apple 0.8 m to the side of the passenger is pulled toward the passenger by $g d/r = 1.233 \times  10^{-6}
-\mathrm{m}/\mathrm{s}^2$, since the two pulls point at one centre, and over 4 s it comes $\frac{1}{2} \times  1.233
-\times  10^{-6} \times  4^2 \mathrm{m} = 9.86$ µm nearer. One 1 m above is pulled less, by $2gh/r = 3.083 \times
-10^{-6} \mathrm{m}/\mathrm{s}^2$, and drifts 24.7 µm up. These *tidal* accelerations are what no falling frame removes.
+it differs. An apple 0.8 m to the side of the passenger is pulled toward the passenger by
+$g d/r = 1.233 \times  10^{-6} \mathrm{m}/\mathrm{s}^2$, since the two pulls point at one centre, and over 4 s it comes
+$\frac{1}{2} \times  1.233 \times  10^{-6} \times  4^2 \mathrm{m} = 9.86$ µm nearer. One 1 m above is pulled less, by
+$2gh/r = 3.083 \times  10^{-6} \mathrm{m}/\mathrm{s}^2$, and drifts 24.7 µm up. These *tidal* accelerations are what no
+falling frame removes.
 
-The scene measures the sideways one to a few nanometres. [An apple in a falling
-elevator](preset:APPLE_IN_A_FALLING_ELEVATOR) reads the fall from the cab itself, a frame riding the elevator
-(`set_frame`, A2.20). There each body reads $x' = x - X$ and $a' = a - A$. The second law holds once the frame force −m
-A is counted on every body, $m a' = F - m A$. For the 0.2 kg apple the frame force, (0, 1.96398) N, cancels its weight,
-(0, −1.96398) N, and what the forces leave unexplained, checked after every step, holds zero within its range. The
-apple, 1.5 m above the floor, rises away from it at $4.62396 \times  10^{-6} \mathrm{m}/\mathrm{s}^2$, the vertical
-tide.
+The scene measures the sideways one to a few nanometres.
+[An apple in a falling elevator](preset:APPLE_IN_A_FALLING_ELEVATOR) reads the fall from the cab itself, a frame riding
+the elevator (`set_frame`, A2.20). There each body reads $x' = x - X$ and $a' = a - A$. The second law holds once the
+frame force −m A is counted on every body, $m a' = F - m A$. For the 0.2 kg apple the frame force, (0, 1.96398) N,
+cancels its weight, (0, −1.96398) N, and what the forces leave unexplained, checked after every step, holds zero within
+its range. The apple, 1.5 m above the floor, rises away from it at $4.62396 \times  10^{-6} \mathrm{m}/\mathrm{s}^2$,
+the vertical tide.
 
-By hand $2 g \Delta{}h/R = 2 \times  9.81993 \times  1.5 / 6.371 \times  10^6 = 4.624 \times  10^{-6}
-\mathrm{m}/\mathrm{s}^2$. Untick the frame's forces in the Frame tab and the laws fail at once: the unexplained
-acceleration reads $(0, 9.81993) m/\mathrm{s}^2$, the elevator's −A.
+By hand
+$2 g \Delta{}h/R = 2 \times  9.81993 \times  1.5 / 6.371 \times  10^6 = 4.624 \times  10^{-6} \mathrm{m}/\mathrm{s}^2$.
+Untick the frame's forces in the Frame tab and the laws fail at once: the unexplained acceleration reads
+$(0, 9.81993) m/\mathrm{s}^2$, the elevator's −A.
 
 ::: figure elevator
 {{svg:tier2.falling_elevator}}
@@ -398,8 +400,8 @@ $m_p/m_i$ is the same for every body,  {#eq:weak-equivalence}
 $m_a/m_p$ is the same for every body.  {#eq:active-passive}
 
 The first is the *weak equivalence principle*, tested by letting bodies of different matter fall side by side. Its
-measure is the Eötvös ratio {{ref:eq:eotvos}}. The second is the third law for gravitation. Body 1 pulls body 2 with $G
-m_a1 m_p2/r^2$, and body 2 pulls body 1 with $G m_a2 m_p1/r^2$. The two are equal, as {{ref:eq:third-law}} asks, only
+measure is the Eötvös ratio {{ref:eq:eotvos}}. The second is the third law for gravitation. Body 1 pulls body 2 with
+$G m_a1 m_p2/r^2$, and body 2 pulls body 1 with $G m_a2 m_p1/r^2$. The two are equal, as {{ref:eq:third-law}} asks, only
 when $m_a1/m_p1 = m_a2/m_p2$. Otherwise the pair feels a net force along the line between them,
 
 $$ F_{12} + F_{21} = (G m_p1 m_p2/r^2) (m_a2/m_p2 - m_a1/m_p1) \hat{r}_{12}, $$ {#eq:active-passive-net}
@@ -445,8 +447,8 @@ it as a bound and gives no confidence. So it enters the FALLING dataset as an up
 (`docs/guides/data.md`). Its limit is the equality of the two lengths, measured to the centres of oscillation and equal
 only as closely as the gold could be placed. Bessel, 145 years later, put Newton's thousandth in his own units: "fast
 eine halbe Pariser Linie in der Länge des Secundenpendels", almost half a Paris line, 1 mm, in the length of the seconds
-pendulum, which no mechanical means of Newton's day could make equal in two pendulums. In modern form: η(gold, wood) $<
-10^{-3}, a$ bound on {{ref:eq:weak-equivalence}}.
+pendulum, which no mechanical means of Newton's day could make equal in two pendulums. In modern form: η(gold, wood)
+$< 10^{-3}, a$ bound on {{ref:eq:weak-equivalence}}.
 
 ### Bessel's pendulums (1832)
 
@@ -482,11 +484,11 @@ Bessel's table on p. 414 gives, for each run, the change of the seconds pendulum
 
 All his runs together give one length, 440.8154 lines, and "es findet sich nirgends ein Unterschied, welcher den sechszigtausendsten Theil des Ganzen betrüge": nowhere a difference reaching the sixty-thousandth part of the whole that could not be put down to the unavoidable errors of the runs.
 
-The reduction: the seconds pendulum has a period of 2 s, so by {{ref:eq:pendulum-ratio}} its length is $L = (m_p/m_i) g
-(1 \mathrm{s})^2/\pi^2. A$ substance whose ratio differs by $\epsilon$ has a seconds pendulum longer by $\epsilon  L$.
-One sixty-thousandth of 440.8154 lines is 0.0073 lines, 0.017 mm. Single runs scatter beyond it, to 0.0103 lines for
-brass. The other substances' runs lie within the brass runs' own scatter: the sixty-thousandth is Bessel's judgement of
-a difference between substances that the runs' unavoidable errors could not hide.
+The reduction: the seconds pendulum has a period of 2 s, so by {{ref:eq:pendulum-ratio}} its length is
+$L = (m_p/m_i) g (1 \mathrm{s})^2/\pi^2. A$ substance whose ratio differs by $\epsilon$ has a seconds pendulum longer by
+$\epsilon  L$. One sixty-thousandth of 440.8154 lines is 0.0073 lines, 0.017 mm. Single runs scatter beyond it, to
+0.0103 lines for brass. The other substances' runs lie within the brass runs' own scatter: the sixty-thousandth is
+Bessel's judgement of a difference between substances that the runs' unavoidable errors could not hide.
 
 The result is $|\eta | < 1/60 000 = 1.7 \times  10^{-5}$ for twelve substances, two of them from space: sixty times
 sharper than Newton's bound. Bessel gives no probable error for it. So the dataset holds it as an upper limit with no
@@ -495,19 +497,19 @@ inside to a simple one was in doubt. In modern form: $\eta  < 1.7 \times  10^{-5
 
 ### g, measured
 
-Bessel's experiment is also a measurement of g. His 440.8154 lines are 0.994404 m, and $g = \pi^2 L/(1 \mathrm{s})^2 =
-9.81437 \mathrm{m}/\mathrm{s}^2$ at Königsberg, latitude $54\circ  43'$. The pendulum was the instrument for g from
-Huygens to the twentieth century. Kater's reversible pendulum (1818) removed the unknown centre of oscillation by
-swinging one bar from two knife-edges until the periods agreed. Today an absolute gravimeter drops a corner-cube mirror
-in a vacuum and follows its fall with a laser interferometer against an atomic clock, and finds g at a site to about $2
-\times  10^{-8} \mathrm{m}/\mathrm{s}^2 (T.
+Bessel's experiment is also a measurement of g. His 440.8154 lines are 0.994404 m, and
+$g = \pi^2 L/(1 \mathrm{s})^2 = 9.81437 \mathrm{m}/\mathrm{s}^2$ at Königsberg, latitude $54\circ  43'$. The pendulum
+was the instrument for g from Huygens to the twentieth century. Kater's reversible pendulum (1818) removed the unknown
+centre of oscillation by swinging one bar from two knife-edges until the periods agreed. Today an absolute gravimeter
+drops a corner-cube mirror in a vacuum and follows its fall with a laser interferometer against an atomic clock, and
+finds g at a site to about $2 \times  10^{-8} \mathrm{m}/\mathrm{s}^2 (T.
 
 M$. Niebauer and others, [*Metrologia* 32, 159, 1995](https://doi.org/10.1088/0026-1394/32/3/004)): Tier 0's $x = x_0 +
-v_0t + \frac{1}{2} g t^2$, fitted to hundreds of places along one fall. The engine's Earth is a sphere that does not
-turn, given by its $G M = 3.986 004 418(8) \times  10^{14} \mathrm{m}^3/s^2$, found from the orbits of satellites ([IERS
-Conventions 2010](https://www.iers.org/IERS/EN/Publications/TechnicalNotes/tn36), Table 1.1). Its mean radius 6 371
-008.8 m ([Geodetic Reference System 1980](https://doi.org/10.1007/s001900050278)). So its pull at the ground is $G M/R^2
-= 9.82022 \mathrm{m}/\mathrm{s}^2 (A5.27)$.
+v_0t + \frac{1}{2} g
+t^2$, fitted to hundreds of places along one fall. The engine's Earth is a sphere that does not turn, given by its $G M
+= 3.986 004 418(8) \times  10^{14}
+\mathrm{m}^3/s^2$, found from the orbits of satellites ([IERS Conventions 2010](https://www.iers.org/IERS/EN/Publications/TechnicalNotes/tn36), Table 1.1). Its mean radius 6 371 008.8 m ([Geodetic Reference System 1980](https://doi.org/10.1007/s001900050278)). So its pull at the ground is $G
+M/R^2 = 9.82022 \mathrm{m}/\mathrm{s}^2 (A5.27)$.
 
 Bessel's $9.81437 \mathrm{m}/\mathrm{s}^2$ is the pull less the turning Earth's centrifugal part, at a latitude where
 the flattened Earth's surface lies nearer its centre than the sphere's: both effects the engine's sphere leaves out.
@@ -518,11 +520,12 @@ Loránd Eötvös asked whether substances differ in $m_p/m_i$ at the level of pa
 
 $$ \beta  = \omega^2 R \cos  \lambda  \sin  \lambda  / g. $$ {#eq:eotvos-angle}
 
-At Budapest, λ = 47.5°, this is $(7.292 \times  10^{-5} \mathrm{s}^{-1})^2 \times  6.371 \times  10^6 \mathrm{m} \times
-0.6756 \times  0.7373 / 9.81 \mathrm{m}/\mathrm{s}^2 = 1.72 \times  10^{-3} \mathrm{rad}$. Two bodies whose ratios
-differ by $\Delta \kappa  = \Delta (m_p/m_i)$ hang along verticals that differ by about $\beta  \Delta \kappa$. Hung
-from the two ends of a horizontal beam pointing east and west, each feels a part of its weight along the north–south
-line that the other does not share. The beam is twisted about its fibre by a torque in proportion to $\Delta \kappa$.
+At Budapest, λ = 47.5°, this is
+$(7.292 \times  10^{-5} \mathrm{s}^{-1})^2 \times  6.371 \times  10^6 \mathrm{m} \times  0.6756 \times  0.7373 / 9.81 \mathrm{m}/\mathrm{s}^2 = 1.72 \times  10^{-3} \mathrm{rad}$.
+Two bodies whose ratios differ by $\Delta \kappa  = \Delta (m_p/m_i)$ hang along verticals that differ by about
+$\beta  \Delta \kappa$. Hung from the two ends of a horizontal beam pointing east and west, each feels a part of its
+weight along the north–south line that the other does not share. The beam is twisted about its fibre by a torque in
+proportion to $\Delta \kappa$.
 
 The instrument is a torsion balance: a light beam on a fine fibre, one sample at one end of the beam and the other hung
 21.2 cm below the other end, inside a case that shields it from air currents and from the observer's warmth, the beam's
@@ -551,11 +554,11 @@ The results appeared as R. v. Eötvös, D. Pekár and E. Fekete, [*Annalen der P
 | Tallow against copper | −6 ± 2 |
 
 The authors read the table as equality to within a few parts in $10^9$. Fischbach averages the eleven pairs, adds their
-scatter, $1.4 \times  10^{-9}$, in quadrature to each pair's error, $2 \times  10^{-9}$, and finds $\Delta \kappa  =
-(-1.9 \pm  2.4) \times  10^{-9}$: $0.8\sigma$ from zero, the FALLING dataset's figure. Only four of the eleven pairs lie
-within their error of zero, and water against copper lies $5\sigma$ from it. In 1986 Fischbach and his colleagues found
-that $\Delta \kappa$ followed the difference of the pairs' baryon number per unit mass and proposed a "fifth force".
-Experiments built to find it found none.
+scatter, $1.4 \times  10^{-9}$, in quadrature to each pair's error, $2 \times  10^{-9}$, and finds
+$\Delta \kappa  = (-1.9 \pm  2.4) \times  10^{-9}$: $0.8\sigma$ from zero, the FALLING dataset's figure. Only four of
+the eleven pairs lie within their error of zero, and water against copper lies $5\sigma$ from it. In 1986 Fischbach and
+his colleagues found that $\Delta \kappa$ followed the difference of the pairs' baryon number per unit mass and proposed
+a "fifth force". Experiments built to find it found none.
 
 The likeliest cause is the pull of masses near the balance and its gradients, which the four readings remove only in
 part (G. Tóth, [arXiv 1803.04720](https://arxiv.org/abs/1803.04720)). The torsion balance itself survived as the best
@@ -569,8 +572,8 @@ Dicke ([*Annals of Physics* 26, 442, 1964](https://doi.org/10.1016/0003-4916%286
 place of the Earth's. A balance of aluminium and gold, fixed in the laboratory, is turned with respect to the Sun by the
 Earth's rotation once a day. So a violation shows as a twist with a period of 24 h, far from the slow drifts of the
 balance. The Eöt-Wash group in Seattle turned the balance itself on a turntable, in the Earth's pull, and found
-η(beryllium, titanium) $= (0.3 \pm  1.8) \times  10^{-13} (S$. Schlamminger and others, [*Physical Review Letters* 100,
-041101, 2008](https://doi.org/10.1103/PhysRevLett.100.041101)).
+η(beryllium, titanium) $= (0.3 \pm  1.8) \times  10^{-13} (S$. Schlamminger and others,
+[*Physical Review Letters* 100, 041101, 2008](https://doi.org/10.1103/PhysRevLett.100.041101)).
 
 MICROSCOPE took the test to orbit, where a body falls without end. The satellite was launched from Kourou on 25 April
 2016 into a Sun-synchronous orbit, carrying two differential accelerometers, each holding two concentric hollow
@@ -581,11 +584,11 @@ differ.
 
 The difference turns with the Earth's direction seen from the satellite, at the sum of its orbital and spin frequencies,
 a frequency the satellite's own disturbances avoid. The mission gathered five months of science data, two thirds on the
-test pair, and ended on 18 October 2018. The authors' result is η(Ti, Pt) = [−1.5 ± 2.3 (stat) ± 1.5 (syst)] $\times
-10^{-15} (P$. Touboul and others, [*Physical Review Letters* 129, 121102,
-2022](https://doi.org/10.1103/PhysRevLett.129.121102)). We add the two uncertainties in quadrature, $(-1.5 \pm  2.75)
-\times  10^{-15}$ as one standard uncertainty ([JCGM 100:2008](https://www.bipm.org/en/committees/jc/jcgm/publications),
-§5.1.2).
+test pair, and ended on 18 October 2018. The authors' result is η(Ti, Pt) = [−1.5 ± 2.3 (stat) ± 1.5 (syst)]
+$\times  10^{-15} (P$. Touboul and others,
+[*Physical Review Letters* 129, 121102, 2022](https://doi.org/10.1103/PhysRevLett.129.121102)). We add the two
+uncertainties in quadrature, $(-1.5 \pm  2.75) \times  10^{-15}$ as one standard uncertainty
+([JCGM 100:2008](https://www.bipm.org/en/committees/jc/jcgm/publications), §5.1.2).
 
 The value lies $0.55\sigma$ from zero. The systematic part comes mostly from the instrument's temperature. The reference
 pair, of one material, sets how large a false signal can be.
@@ -594,14 +597,14 @@ pair, of one material, sets how large a false signal can be.
 
 ### The active mass against the passive
 
-{{ref:eq:active-passive}} is tested by the pull a body makes. L. B. Kreuzer ([*Physical Review* 169, 1007,
-1968](https://doi.org/10.1103/PhysRev.169.1007)) moved a solid cylinder of Teflon, rich in fluorine, through a liquid
-rich in bromine, mixed to the same density, beside a torsion balance. The liquid's passive mass density matches the
-Teflon's, so where the cylinder sits makes no difference to the pull on the balance unless fluorine and bromine differ
-in active mass per passive mass.
+{{ref:eq:active-passive}} is tested by the pull a body makes. L. B. Kreuzer
+([*Physical Review* 169, 1007, 1968](https://doi.org/10.1103/PhysRev.169.1007)) moved a solid cylinder of Teflon, rich
+in fluorine, through a liquid rich in bromine, mixed to the same density, beside a torsion balance. The liquid's passive
+mass density matches the Teflon's, so where the cylinder sits makes no difference to the pull on the balance unless
+fluorine and bromine differ in active mass per passive mass.
 
-The balance saw no change as the cylinder moved: the two ratios agree to within 5 parts in $10^5 (C. M$. Will, [*Living
-Reviews in Relativity* 17, 4, 2014](https://doi.org/10.12942/lrr-2014-4), §3.7.3).
+The balance saw no change as the cylinder moved: the two ratios agree to within 5 parts in $10^5 (C. M$. Will,
+[*Living Reviews in Relativity* 17, 4, 2014](https://doi.org/10.12942/lrr-2014-4), §3.7.3).
 
 D. F. Bartlett and D. Van Buren ([*Physical Review Letters* 57, 21, 1986](https://doi.org/10.1103/PhysRevLett.57.21))
 used the Moon. Its iron-rich mantle is offset by about 10 km from its aluminium-rich crust, toward the Earth and about
@@ -661,11 +664,11 @@ Two billiard balls on a collision course. Tier 2 moves each under any force it i
 
 Tier 1's trigger could not be written: a newton is $a \mathrm{kg}\cdot{}m/\mathrm{s}^2$, and Tier 0's dimensions were
 length and time alone. Tier 0's `Dimension` now carries a third exponent, mass, a logged re-opening of Tier 0
-(`tier0.md`, *Re-openings*, item 2). The kilogram and the newton themselves are named in Tier 2's package: `KILOGRAM =
-Dimension(mass=1)` and `NEWTON = KILOGRAM * METRE_PER_SECOND_SQUARED`, printed `kg m/s^2` (A2.2). A mass and a length
-can no more be added than a length and a time. Every role checks its dimension: a force where an acceleration belongs,
-or a field given in newtons, raises `DimensionError`. A field is in $m/\mathrm{s}^2$, which is the same dimension as
-N/kg: the newtons per kilogram of mass it pulls with.
+(`tier0.md`, *Re-openings*, item 2). The kilogram and the newton themselves are named in Tier 2's package:
+`KILOGRAM = Dimension(mass=1)` and `NEWTON = KILOGRAM * METRE_PER_SECOND_SQUARED`, printed `kg m/s^2` (A2.2). A mass and
+a length can no more be added than a length and a time. Every role checks its dimension: a force where an acceleration
+belongs, or a field given in newtons, raises `DimensionError`. A field is in $m/\mathrm{s}^2$, which is the same
+dimension as N/kg: the newtons per kilogram of mass it pulls with.
 
 #### $a = F\cdot (1/m)$, with its range
 
@@ -714,12 +717,13 @@ These laws hold in a frame that is not itself accelerating (Lewin, Lecture 6). T
 
 #### Inertia, mass and weight
 
-A newton is $a \mathrm{kg} \mathrm{m}/\mathrm{s}^2$. A pound-force is $0.45359237 \mathrm{kg} \times  9.80665
-\mathrm{m}/\mathrm{s}^2 = 4.4482216 \mathrm{N}$: both are forces, of one dimension, at two scales. On 23 September 1999
-the Mars Climate Orbiter was lost because thruster impulses written in lbf s were read as N s, each entering the
-navigation at 1/4.448 of its size. [Mars Climate Orbiter: pounds read as newtons](preset:MARS_CLIMATE_ORBITER) gives two
-1000 kg craft four firings built from the same file figure, 1: the craft as flown, in lbf s, moves at 0.0177929 m/s
-after them. The craft as navigated, in N s, at 0.004 m/s. The force check takes both (A0.5).
+A newton is $a \mathrm{kg} \mathrm{m}/\mathrm{s}^2$. A pound-force is
+$0.45359237 \mathrm{kg} \times  9.80665 \mathrm{m}/\mathrm{s}^2 = 4.4482216 \mathrm{N}$: both are forces, of one
+dimension, at two scales. On 23 September 1999 the Mars Climate Orbiter was lost because thruster impulses written in
+lbf s were read as N s, each entering the navigation at 1/4.448 of its size.
+[Mars Climate Orbiter: pounds read as newtons](preset:MARS_CLIMATE_ORBITER) gives two 1000 kg craft four firings built
+from the same file figure, 1: the craft as flown, in lbf s, moves at 0.0177929 m/s after them. The craft as navigated,
+in N s, at 0.004 m/s. The force check takes both (A0.5).
 
 The board's figures are 226 km aimed for and 57 km reconstructed, against 80 km survivable. The count and size of the
 firings are not in its report, and the preset's are chosen.
@@ -737,9 +741,9 @@ M d^2X/\mathrm{d}t^2 = \Sigma_k m_k a_k = \Sigma_k F_k + \Sigma_k \Sigma_{j\ne{}
 $$
 
 The double sum takes every pair twice, once as $F_{\mathrm{kj}}$ and once as $F_{\mathrm{jk}}$. The third law cancels
-each: $\Sigma_k \Sigma_{j\ne{}k} F_{\mathrm{kj}} = \Sigma_{k<j} (F_{\mathrm{kj}} + F_{\mathrm{jk}}) = 0$. So $M
-d^2X/\mathrm{d}t^2 = \Sigma_k F_k$: the centre of mass moves as one body of mass M under the outside forces alone, and
-with none it moves at a steady velocity. The total momentum $P = \Sigma  m_k v_k = M$ dX/dt is then constant. The
+each: $\Sigma_k \Sigma_{j\ne{}k} F_{\mathrm{kj}} = \Sigma_{k<j} (F_{\mathrm{kj}} + F_{\mathrm{jk}}) = 0$. So
+$M d^2X/\mathrm{d}t^2 = \Sigma_k F_k$: the centre of mass moves as one body of mass M under the outside forces alone,
+and with none it moves at a steady velocity. The total momentum $P = \Sigma  m_k v_k = M$ dX/dt is then constant. The
 cancellation needs the forces of a pair at one instant.
 
 It says nothing about their direction. So it keeps momentum and says nothing of angular momentum, which also needs each
@@ -782,10 +786,10 @@ So a wind of 1 N blows a 0.5 kg ball ten times as far as a 5 kg one while both f
 The planet's pull at a place r from its centre is $g(r) = -(G M/r^2) \hat{r}$. Two bodies at heights differing by h
 along the same radius are pulled by $G M/r^2$ and $G M/(r + h)^2$, whose difference is $2 G M h/r^3 = 2 g h/r$ to first
 order in h/r. Two bodies at one height, a distance d apart across the radius, are pulled along two directions that meet
-at the centre, at an angle d/r. So each pull has a part toward the other of g d/r. With $g = 9.8199
-\mathrm{m}/\mathrm{s}^2$ at the cab's start, $r = 6 371 108.8 \mathrm{m}, h = 1 \mathrm{m}$ and $d = 0.8 \mathrm{m}$,
-these are $3.083 \times  10^{-6}$ and $1.233 \times  10^{-6} \mathrm{m}/\mathrm{s}^2$, and over 4 s they move the apple
-$\frac{1}{2} a t^2 = 24.7$ µm up and 9.86 µm inward.
+at the centre, at an angle d/r. So each pull has a part toward the other of g d/r. With
+$g = 9.8199 \mathrm{m}/\mathrm{s}^2$ at the cab's start, $r = 6 371 108.8 \mathrm{m}, h = 1 \mathrm{m}$ and
+$d = 0.8 \mathrm{m}$, these are $3.083 \times  10^{-6}$ and $1.233 \times  10^{-6} \mathrm{m}/\mathrm{s}^2$, and over 4
+s they move the apple $\frac{1}{2} a t^2 = 24.7$ µm up and 9.86 µm inward.
 
 #### Frames that accelerate, and the turning Earth
 
@@ -797,12 +801,14 @@ $$
 a = a' + 2 \omega  \times  v' + \omega  \times  (\omega  \times  r),
 $$
 
-so in the turning frame a body's acceleration reads $a' = a - \omega  \times  (\omega  \times  r) - 2 \omega  \times
-v'$. The second term is the centrifugal acceleration, $\omega^2$ times the distance from the axis, pointing away from
-it. The third is the Coriolis acceleration, across the body's velocity in the turning frame.
+so in the turning frame a body's acceleration reads
+$a' = a - \omega  \times  (\omega  \times  r) - 2 \omega  \times  v'$. The second term is the centrifugal acceleration,
+$\omega^2$ times the distance from the axis, pointing away from it. The third is the Coriolis acceleration, across the
+body's velocity in the turning frame.
 
-The Earth turns once a sidereal day, 86 164.1 s, so $\omega  = 2\pi /86 164.1 \mathrm{s} = 7.292 \times  10^{-5}
-\mathrm{rad}/\mathrm{s}$. On the equator, $R = 6 378 137 \mathrm{m}$ from the axis, the centrifugal acceleration is
+The Earth turns once a sidereal day, 86 164.1 s, so
+$\omega  = 2\pi /86 164.1 \mathrm{s} = 7.292 \times  10^{-5} \mathrm{rad}/\mathrm{s}$. On the equator,
+$R = 6 378 137 \mathrm{m}$ from the axis, the centrifugal acceleration is
 $\omega^2R = 0.0339 \mathrm{m}/\mathrm{s}^2. A$ ball dropped from rest falls at $v' = g t$ straight down, and on the
 equator $\omega$ points north, at right angles to that fall. So the Coriolis acceleration has the size $2\omega  g t$
 and points east. Starting from rest, the eastward velocity after t is $\omega  g t^2$, and the eastward drift
@@ -819,14 +825,14 @@ On 17 August 2017 the gravitational waves of the neutron-star merger GW170817 an
 
 #### Why a mass is positive
 
-A2.2 takes every mass to be surely positive. The alternate universe of re-openings 7 and 8 bends it (`scene.bend("A2.2",
-"either")`). Its runs show what our universe would lose. Three roles of a mass are told apart first, since the evidence
-bears on each differently. The inertial mass $m_i$ resists a push, $F = m_i a$.
+A2.2 takes every mass to be surely positive. The alternate universe of re-openings 7 and 8 bends it
+(`scene.bend("A2.2", "either")`). Its runs show what our universe would lose. Three roles of a mass are told apart
+first, since the evidence bears on each differently. The inertial mass $m_i$ resists a push, $F = m_i a$.
 
-The passive gravitational mass $m_p$ feels a field, $F = m_p g$. The active gravitational mass $m_a$ makes one, $g = -G
-m_a \hat{r} / r^2$. Newton's single mass is all three at once. Hermann Bondi ([Reviews of Modern Physics 29, 423,
-1957](https://doi.org/10.1103/RevModPhys.29.423)) let each take either sign, and kept one case whole: a body whose one
-mass is negative in all three roles.
+The passive gravitational mass $m_p$ feels a field, $F = m_p g$. The active gravitational mass $m_a$ makes one,
+$g = -G m_a \hat{r} / r^2$. Newton's single mass is all three at once. Hermann Bondi
+([Reviews of Modern Physics 29, 423, 1957](https://doi.org/10.1103/RevModPhys.29.423)) let each take either sign, and
+kept one case whole: a body whose one mass is negative in all three roles.
 
 The fall tests the ratio of two of the roles. A body in a field moves at $a = F / m_i = (m_p / m_i) g. E$ötvös-type
 experiments compare that ratio for bodies of different matter. MICROSCOPE found the platinum and titanium masses' ratios
@@ -839,8 +845,8 @@ antihydrogen ([Anderson et al., Nature 621, 716, 2023](https://doi.org/10.1038/s
 one-signed mass's +1 at $1.21\sigma$, agrees. A fall cannot exclude Bondi's negative mass: with $m_p = m_i = -|m|$ the
 ratio is +1.
 
-The body falls at g like any other. On the Earth its weight m g points up, its inertia is negative, and $a = (-|m| g) /
-(-|m|) = g$.
+The body falls at g like any other. On the Earth its weight m g points up, its inertia is negative, and
+$a = (-|m| g) / (-|m|) = g$.
 
 A push tests the sign of $m_i$ alone. A body pushed along +x with $m_i > 0$ moves along +x. With $m_i$ < 0 it moves
 along −x. Every measured inertial mass, from the electron's 9.1093837015(28) × 10⁻³¹ kg (CODATA 2018) to the Sun's, has
@@ -853,24 +859,25 @@ taken positive, G = 6.67430(15) × 10⁻¹¹ m³ kg⁻¹ s⁻² (CODATA 2018): a
 Bondi's own argument concerns stability, and the runs show it three ways.
 
 1. The runaway pair. Newton's law gives the force on $m_+$ from $m_-$ as $-G m_+ m_- \hat{r} / r^2$, along $\hat{r}$
-   from $m_-$ to $m_+$. The force on $m_-$ its opposite. Each acceleration is its force times 1 / m, so $a_+ = a_- = G
-   |m| / r^2 \hat{r}$: both move the same way, the gap fixed. [A negative mass chases a positive
-   one](preset:NEGATIVE_MASS_RUNAWAY), with $|m| = 10^{10} \mathrm{kg}$ at 1 m, runs at $0.66743
-   \mathrm{m}/\mathrm{s}^2$ and reads at 10 s both bodies at 6.6743 ± 0.00045 m/s, still 1 m apart, the momentum $(0 \pm
-   9 \times  10^6) \mathrm{kg} \mathrm{m}/\mathrm{s}$ and the energy $6.6743 \times  10^9 \pm  1.2 \times  10^8
-   \mathrm{J}$, both kept. Momentum is kept since $m_- v$ points against v.
+   from $m_-$ to $m_+$. The force on $m_-$ its opposite. Each acceleration is its force times 1 / m, so
+   $a_+ = a_- = G |m| / r^2 \hat{r}$: both move the same way, the gap fixed.
+   [A negative mass chases a positive one](preset:NEGATIVE_MASS_RUNAWAY), with $|m| = 10^{10} \mathrm{kg}$ at 1 m, runs
+   at $0.66743 \mathrm{m}/\mathrm{s}^2$ and reads at 10 s both bodies at 6.6743 ± 0.00045 m/s, still 1 m apart, the
+   momentum $(0 \pm  9 \times  10^6) \mathrm{kg} \mathrm{m}/\mathrm{s}$ and the energy
+   $6.6743 \times  10^9 \pm  1.2 \times  10^8 \mathrm{J}$, both kept. Momentum is kept since $m_- v$ points against v.
 
    Energy is kept since $\frac{1}{2} m_- v^2$ is negative. In Newton's mechanics the pair passes the speed of light
-   after $(2.998 \times  10^8 \mathrm{m}/\mathrm{s}) / (0.66743 \mathrm{m}/\mathrm{s}^2) = 4.49 \times  10^8
-   \mathrm{s}$, about 14 years. In Bondi's general relativity it approaches c in hyperbolic motion. [Forward's
-   negative-matter drive](preset:FORWARD_DRIVE) runs the pair with its masses unequal.
+   after
+   $(2.998 \times  10^8 \mathrm{m}/\mathrm{s}) / (0.66743 \mathrm{m}/\mathrm{s}^2) = 4.49 \times  10^8 \mathrm{s}$,
+   about 14 years. In Bondi's general relativity it approaches c in hyperbolic motion.
+   [Forward's negative-matter drive](preset:FORWARD_DRIVE) runs the pair with its masses unequal.
 2. The spring. A mass on a spring of stiffness k obeys m ẍ $= -k x$, so ẍ $= -(k / m) x$. For m > 0 this is $x = x_0 \cos (\sqrt{k / m} t)$, held near rest. For m < 0 it is ẍ $= +(k / |m|) x$, solved by $x = x_0 \cosh (\sqrt{k / |m|} t)$: the restoring force drives the body away. [A negative mass on a spring runs away](preset:NEGATIVE_MASS_ON_A_SPRING), $k = 100 \mathrm{N}/\mathrm{m}, |m| = 1 \mathrm{kg}$ and $x_0 = 0.001 \mathrm{m}$, reads the negative block's stretch at 0.5 s as $0.0742099 \mathrm{m}, x_0 \cosh  5 = 0.0742099 \mathrm{m}$, while the positive block beside it sits at $0.000283662 \mathrm{m}, x_0 \cos  5$. The system's energy, $9.99312 \times  10^{-5} \pm  4.8 \times  10^{-7} \mathrm{J}$ against $1 \times  10^{-4} \mathrm{J}$ at the start, is kept: the spring's energy grows to 0.275356 J and the block's kinetic energy, negative, falls to match. Matter held by springs of this kind would have no rest to settle in.
-3. The collision. Elastic collision's laws, derived in Tier 4 with no use of a mass's sign, give $v_1 = ((m_1 - m_2) u_1
-   + 2 m_2 u_2) / (m_1 + m_2). [A$ negative mass strikes a positive one](preset:NEGATIVE_MASS_COLLISION): −1 kg at 1 m/s
-   on +2 kg at rest leaves at −3 m/s and the struck body at −2 m/s, toward the striker. The run reads both, the momentum
-   $-1 \pm  4.8 \times  10^{-14} \mathrm{kg} \mathrm{m}/\mathrm{s}$ and the energy $-0.5 \pm  1.2 \times  10^{-13}
-   \mathrm{J}$, kept. The contact pulls the two together. Where $m_1 + m_2 = 0$ the formula divides by zero and no
-   outcome exists. The engine refuses the pair (A2.2).
+3. The collision. Elastic collision's laws, derived in Tier 4 with no use of a mass's sign, give
+   $v_1 = ((m_1 - m_2) u_1 + 2 m_2 u_2) / (m_1 + m_2). [A$ negative mass strikes a positive
+   one](preset:NEGATIVE_MASS_COLLISION): −1 kg at 1 m/s on +2 kg at rest leaves at −3 m/s and the struck body at −2 m/s,
+   toward the striker. The run reads both, the momentum $-1 \pm  4.8 \times  10^{-14} \mathrm{kg} \mathrm{m}/\mathrm{s}$
+   and the energy $-0.5 \pm  1.2 \times  10^{-13} \mathrm{J}$, kept. The contact pulls the two together. Where
+   $m_1 + m_2 = 0$ the formula divides by zero and no outcome exists. The engine refuses the pair (A2.2).
 
 Each case keeps every conservation law and loses the floor of energy. A pair of +m and −m costs zero energy and zero
 momentum to make, so empty space has no reason to stay empty, and matter has no lowest state. General relativity
@@ -1097,8 +1104,8 @@ Cost on this machine: a step of a two-axis Tier 2 particle under one force about
 #### A defect, found here and fixed in Tier 0
 
 A drone hovering, its rotors' thrust balancing its weight, could not be stepped at first. Neither 9.8 nor 19.6 has an
-exact binary64 value. So a 2 kg body's weight in $(0, -9.8) m/\mathrm{s}^2$, plus a thrust of (0, 19.6) N, sums to $(0,
-0) \pm  3.6\cdot 10^{-15} \mathrm{N}$: zero, with a range on both sides of zero. Euler's truncation bound
+exact binary64 value. So a 2 kg body's weight in $(0, -9.8) m/\mathrm{s}^2$, plus a thrust of (0, 19.6) N, sums to
+$(0, 0) \pm  3.6\cdot 10^{-15} \mathrm{N}$: zero, with a range on both sides of zero. Euler's truncation bound
 $\frac{1}{2}\cdot |a|\cdot \mathrm{d}t^2$ then had a range reaching below zero, and `Quantity.widened_by` refused it
 with `ValueError: an error bound cannot be negative`. Tier 0's `Particle1D` failed alike.
 
@@ -1112,9 +1119,9 @@ the acceleration may be zero within its range (A0.11), and logs that it cannot a
 
 Presets set Tier 2's laws beside what was measured (`simulation/datasets/falling.py`, `collisions.py`, `moon_gravity.py`; A0.40).
 
-Heavy and light fall together. [Heavy and light fall together](preset:MASSES_FALL_TOGETHER) reads the Eötvös ratio $\eta
-= 2 |a_1 - a_2| / |a_1 + a_2|$ of its marble and its 10 kg ball, each body's weight over its mass and the pull at its
-place: Newton's law gives 0, to the float's rounding. Beside it stand two measurements. Newton hung equal weights of
+Heavy and light fall together. [Heavy and light fall together](preset:MASSES_FALL_TOGETHER) reads the Eötvös ratio
+$\eta  = 2 |a_1 - a_2| / |a_1 + a_2|$ of its marble and its 10 kg ball, each body's weight over its mass and the pull at
+its place: Newton's law gives 0, to the float's rounding. Beside it stand two measurements. Newton hung equal weights of
 gold and of wood, and of seven other substances, in two equal boxes on threads of 11 feet, and saw them swing together.
 A difference "less than the thousandth part of the whole" would have shown (Principia, 1729, Book III, Proposition VI):
 an upper limit of 0.001, with no stated confidence. MICROSCOPE let a platinum mass of 0.401706 kg and a titanium mass of
@@ -1131,30 +1138,31 @@ MICROSCOPE's unequal masses it gives $\eta  = 0.2868$, which disagrees by $10^{1
 The third law. Newton let pendulums of ten feet swing into one another after descents of 8, 12 and 16 feet and found the
 changes of motion equal and opposite "without an error of 3 inches" (the Scholium after the Laws). Read as a share of
 the least descent, 3 inches in 8 feet, it bounds the changes' imbalance $|\Delta{}p_1 + \Delta{}p_2| / |\Delta{}p_1|$
-below 1/32. The reading is this dataset's, and Newton states no confidence. [Skaters push
-apart](preset:SKATERS_PUSH_APART) gives 0 and is allowed. With the third law off, [the same
-push](preset:SKATERS_WITHOUT_THE_THIRD_LAW) gives 1 and [the pair that pushes itself](preset:PAIR_PUSHES_ITSELF) 2, both
-excluded. Before a run the share is read from the forces, after it from the changes of motion.
+below 1/32. The reading is this dataset's, and Newton states no confidence.
+[Skaters push apart](preset:SKATERS_PUSH_APART) gives 0 and is allowed. With the third law off,
+[the same push](preset:SKATERS_WITHOUT_THE_THIRD_LAW) gives 1 and
+[the pair that pushes itself](preset:PAIR_PUSHES_ITSELF) 2, both excluded. Before a run the share is read from the
+forces, after it from the changes of motion.
 
 The Moon's pull. [A crate on the Moon](preset:CRATE_ON_THE_MOON) sets the pull of the Moon's sphere beside Apollo 17's
 traverse gravimeter (`simulation/datasets/moon_gravity.py`; A0.40). The gravimeter's reading at the lunar module's site,
 tied to a known gravity on the Earth, was 162 694.6 mgal with "an uncertainty of +-5 mgal" (M. Talwani and others,
 "Traverse Gravimeter Experiment", Apollo 17 Preliminary Science Report, NASA SP-330, 1973, chapter 13; the report's text
-read in the PDF at the Washington University PDS Geosciences node), $1.626946 \mathrm{m}/\mathrm{s}^2$ with $\sigma  = 5
-\times  10^{-5} \mathrm{m}/\mathrm{s}^2$. The kind of uncertainty is unstated and is read as a standard one. A second
-value after the third moonwalk, 162 701.5 mgal, the authors do not adopt. $G M/r^2$ for the engine's G M and mean radius
-gives $1.62421 \mathrm{m}/\mathrm{s}^2$ at the mean sphere.
+read in the PDF at the Washington University PDS Geosciences node), $1.626946 \mathrm{m}/\mathrm{s}^2$ with
+$\sigma  = 5 \times  10^{-5} \mathrm{m}/\mathrm{s}^2$. The kind of uncertainty is unstated and is read as a standard
+one. A second value after the third moonwalk, 162 701.5 mgal, the authors do not adopt. $G M/r^2$ for the engine's G M
+and mean radius gives $1.62421 \mathrm{m}/\mathrm{s}^2$ at the mean sphere.
 
 The lunar module stood 2626.1 ± 4.9 m below that sphere: its distance from the Moon's centre of mass is 1,734,773.9 m
 (I. Haase and others, *Earth and Space Science* 6, 59 to 95, 2019, Table 3, row LM, from a terrain model tied to the
 Lunar Orbiter Laser Altimeter; the radius's $\sigma, 1.64 \mathrm{m}$, combines the paper's 1 m altimeter accuracy and
-1.3 m terrain scatter in quadrature, and the range spans $3\sigma)$. The report's own free-air gradient, $2 \mathrm{g}/r
-= 0.19$ mgal/m (the report prints two digits, so the range is half a unit either side, 0.185 to 0.195 mgal/m; the
-unrounded $2 G M/r^3$ is 0.1865 mgal/m, inside it), carries the pull to the site: $1.62921 \mathrm{m}/\mathrm{s}^2$. The
-range, 1.62902 to $1.62939 \mathrm{m}/\mathrm{s}^2$, adds the gradient's curvature $(g x^2 (3 - 2x)/(1 - x)^2, x$ the
-depth over the radius, $1.1 \times  10^{-5} \mathrm{m}/\mathrm{s}^2)$ and the planet's turning left out. The measurement
-lies $2.26 \times  10^{-3} \mathrm{m}/\mathrm{s}^2$ below the nominal pull, $45.2\sigma$, and $41.5\sigma$ from the
-nearest value the range allows: disagrees.
+1.3 m terrain scatter in quadrature, and the range spans $3\sigma)$. The report's own free-air gradient,
+$2 \mathrm{g}/r = 0.19$ mgal/m (the report prints two digits, so the range is half a unit either side, 0.185 to 0.195
+mgal/m; the unrounded $2 G M/r^3$ is 0.1865 mgal/m, inside it), carries the pull to the site:
+$1.62921 \mathrm{m}/\mathrm{s}^2$. The range, 1.62902 to $1.62939 \mathrm{m}/\mathrm{s}^2$, adds the gradient's
+curvature $(g x^2 (3 - 2x)/(1 - x)^2, x$ the depth over the radius, $1.1 \times  10^{-5} \mathrm{m}/\mathrm{s}^2)$ and
+the planet's turning left out. The measurement lies $2.26 \times  10^{-3} \mathrm{m}/\mathrm{s}^2$ below the nominal
+pull, $45.2\sigma$, and $41.5\sigma$ from the nearest value the range allows: disagrees.
 
 The 0.14 percent between them is what a sphere leaves out, the Moon's mass anomalies and flattening (A5.27). No source
 for their separate sizes is read. An earlier version of this row widened the range by relief figures quoted from memory;
@@ -1322,8 +1330,8 @@ Tier 2 is closed. Each change made to it since is logged here, in a commit of it
 
    II, ch. 26): $q_2 = 1 \mu{}C$ at the origin moving along y at $10^6 \mathrm{m}/\mathrm{s}, q_1 = 1 \mu{}C$ at (−1, 0)
    m moving along x at $10^6 \mathrm{m}/\mathrm{s}$, toward $q_2. q_1$'s field at $q_2$ is zero, since $v_1$ points
-   along the line between them; $q_2$'s field at $q_1$ points across the plane, and $q_1$ feels $k q_1 q_2 \beta_1
-   \beta_2/d^2 = 8.98755 \times  10^{-3} \mathrm{N} \times  1.1127 \times  10^{-5} = 1.0001 \times  10^{-7} \mathrm{N}$
+   along the line between them; $q_2$'s field at $q_1$ points across the plane, and $q_1$ feels
+   $k q_1 q_2 \beta_1 \beta_2/d^2 = 8.98755 \times  10^{-3} \mathrm{N} \times  1.1127 \times  10^{-5} = 1.0001 \times  10^{-7} \mathrm{N}$
    along −y. One force is zero and the other is not, and neither lies along the line. The scene makes these forces as no
    pair. Where a charge moves in another's magnetic field (`Scene.set_magnetism_between_charges`), it withholds momentum
    and angular momentum and names A11.13 (`simulation.charges.Charges.withheld`, which cites A2.18). The statement of
@@ -1366,8 +1374,8 @@ Tier 2 is closed. Each change made to it since is logged here, in a commit of it
    `bends.negative_mass_reach` refuses a step where a negative mass has a radius or a shape, or meets springs, charges,
    joints, a frame or relativity, whose checks keep masses positive. The bend withdraws no law: gravitation's forces
    stay a pair, so momentum, energy and angular momentum are still promised and checked. Preset, in Tier 5's lesson
-   since the chase needs gravitation between bodies: [A negative mass chases a positive
-   one](preset:NEGATIVE_MASS_RUNAWAY), its fall set beside ALPHA-g's antihydrogen.
+   since the chase needs gravitation between bodies:
+   [A negative mass chases a positive one](preset:NEGATIVE_MASS_RUNAWAY), its fall set beside ALPHA-g's antihydrogen.
 
 8. Every check of a mass reads the bend (2026-10-08, the alternate universes). Re-opening 7 made A2.2 bendable where a
    body steps, and left the rest of the engine on our universe's rule: `checked_mass(mass)` defaulted to positive
@@ -1389,18 +1397,19 @@ Tier 2 is closed. Each change made to it since is logged here, in a commit of it
    (`tests/test_simulation_universe.py::test_the_worlds_energy_and_a_lump_of_springs_read_the_bend`).
 
    A pair of +m and −m that collides has no outcome: the momentum line gives $v_1 - v_2 = u_1 - u_2$, the energy line
-   $v_1 - v_2 = -(u_1 - u_2)$. The scene's spring calculator gives no closed form for a negative mass, since $\omega_0 =
-   \sqrt{k / m}$ has no real value, and the stepper runs it. `negative_mass_reach` now refuses charges, joints, a frame
-   riding a body and relativity alone. Tier 6's body turning in three axes (`SpinningBody`, `Ellipsoid.moments`,
-   `InertiaTensor.oblate`), merged later, takes the signs too and refuses a negative mass by name, its principal moments
-   $m (b^2 + c^2) / 5$ then negative. The propagation table's widening of an orbit, $8\pi  m_1 m_2 v / ((m_1 + m_2)^2
-   c)$, is withheld beside a negative mass, which keeps no body on a circle
+   $v_1 - v_2 = -(u_1 - u_2)$. The scene's spring calculator gives no closed form for a negative mass, since
+   $\omega_0 = \sqrt{k / m}$ has no real value, and the stepper runs it. `negative_mass_reach` now refuses charges,
+   joints, a frame riding a body and relativity alone. Tier 6's body turning in three axes (`SpinningBody`,
+   `Ellipsoid.moments`, `InertiaTensor.oblate`), merged later, takes the signs too and refuses a negative mass by name,
+   its principal moments $m (b^2 + c^2) / 5$ then negative. The propagation table's widening of an orbit,
+   $8\pi  m_1 m_2 v / ((m_1 + m_2)^2 c)$, is withheld beside a negative mass, which keeps no body on a circle
    (`tests/test_simulation_universe.py::test_the_propagation_table_gives_no_orbit_widening_beside_a_negative_mass`). Our
    universe refuses exactly what it refused before: the default signs at each function are `"positive"`.
 
-   Presets: [A negative mass chases a positive one](preset:NEGATIVE_MASS_RUNAWAY) (Bondi 1957), [Forward's
-   negative-matter drive, its masses unequal](preset:FORWARD_DRIVE) (Forward 1990), [A negative mass strikes a positive
-   one](preset:NEGATIVE_MASS_COLLISION), [A negative mass on a spring runs away](preset:NEGATIVE_MASS_ON_A_SPRING).
+   Presets: [A negative mass chases a positive one](preset:NEGATIVE_MASS_RUNAWAY) (Bondi 1957),
+   [Forward's negative-matter drive, its masses unequal](preset:FORWARD_DRIVE) (Forward 1990),
+   [A negative mass strikes a positive one](preset:NEGATIVE_MASS_COLLISION),
+   [A negative mass on a spring runs away](preset:NEGATIVE_MASS_ON_A_SPRING).
 9. Aristotle's law checks its medium (2026-10-14, the rigour sweep, `docs/notes/rigor/archive/tier2_4_audit.md` D2).
    `closed_form.aristotle_velocity` divided by R with neither its dimension nor its bounds checked: a plain number 2
    gave a "velocity" in newtons, and $10^9 \mathrm{kg}/\mathrm{s}$, above `THICKEST`, was accepted. It now calls
@@ -1411,9 +1420,9 @@ Tier 2 is closed. Each change made to it since is logged here, in a commit of it
 12. The anisotropic acceleration with each input once (2026-10-15, the rigour sweep, G1, Sprint 9).
     `closed_form.acceleration` computed $a_y$ as $F_y - F_y \delta /(1 + \delta)$, so $F_y$ and $\delta$ each entered
     twice. It now computes $(F_\perp  + (F_y / (1 + \delta))$ ŷ) / m, with $F_\perp$ the components other than y's, and
-    each input once. On the test's boxes $(F_y 2 \pm  0.1 \mathrm{N}, \delta  0.5 \pm  0.01, m 2 \pm  0.01 \mathrm{kg})
-    a_y$'s width fell from 0.158 to about $0.10 \mathrm{m}/\mathrm{s}^2$, the exact hull's width. $a_x$ is bit for bit
-    as before. `DIRECTIONAL_INERTIA` reads the same figures. Its calculator radius moves in the sixteenth digit (1.2e-15
-    to 8.9e-16 m). Checked by
+    each input once. On the test's boxes
+    $(F_y 2 \pm  0.1 \mathrm{N}, \delta  0.5 \pm  0.01, m 2 \pm  0.01 \mathrm{kg}) a_y$'s width fell from 0.158 to about
+    $0.10 \mathrm{m}/\mathrm{s}^2$, the exact hull's width. $a_x$ is bit for bit as before. `DIRECTIONAL_INERTIA` reads
+    the same figures. Its calculator radius moves in the sixteenth digit (1.2e-15 to 8.9e-16 m). Checked by
     `tests/test_tier2_dynamics.py::test_the_anisotropic_acceleration_holds_each_input_once_within_one_point_oh_one_of_the_hull`,
     failing on main at the width assertion.

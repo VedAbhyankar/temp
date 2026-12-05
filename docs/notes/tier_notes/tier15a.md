@@ -4,9 +4,9 @@
 
 Two clocks stand 22.5 m apart in the Earth's field, and each counts its own time. Tier 13b's clocks tick at a rate set
 by speed alone, so these two tick alike. In 1960 Pound and Rebka sent gamma rays up the tower of Harvard's Jefferson
-Laboratory, then down it. They measured the shift of their frequency each way. The weak field gives $2.46 \times
-10^{-15}$ of the frequency each way. They printed the difference of the two directions, twice the one-way shift, $(5.13
-\pm 0.51) \times 10^{-15}$.
+Laboratory, then down it. They measured the shift of their frequency each way. The weak field gives
+$2.46 \times 10^{-15}$ of the frequency each way. They printed the difference of the two directions, twice the one-way
+shift, $(5.13 \pm 0.51) \times 10^{-15}$.
 
 Its ratio to the prediction, $+1.05 \pm 0.10$ (Phys. Rev. Lett. 4, 337 (1960); the trace goes through Mester's IHP 2006
 lecture and arXiv:2604.23250, and nobody has yet read the page). Turning the path round cancels every shift that keeps
@@ -81,10 +81,10 @@ $$
 $$
 
 
-and light climbing to a higher potential arrives at a lower frequency. The remainder R is at most $(m^2(1 + m)k +
-2m^2)/\sqrt{1 - 2m}$, with m the larger of |$u_1$| and |$u_2$| and $k = (1 - 2m)^{(-3/2)}$. Each rate is 1 + u + $R_i$
-with $|R_i| \le (m^2/2)k$ by Taylor's theorem. The ratio's first-order part leaves the two remainders, the product
-$u_1(u_2 - u_1)$ and the remainder times ($u_2$ - $u_1$), over $\sqrt{1 + 2u_1}$ ≥ $\sqrt{1 - 2m}$.
+and light climbing to a higher potential arrives at a lower frequency. The remainder R is at most
+$(m^2(1 + m)k + 2m^2)/\sqrt{1 - 2m}$, with m the larger of |$u_1$| and |$u_2$| and $k = (1 - 2m)^{(-3/2)}$. Each rate is
+1 + u + $R_i$ with $|R_i| \le (m^2/2)k$ by Taylor's theorem. The ratio's first-order part leaves the two remainders, the
+product $u_1(u_2 - u_1)$ and the remainder times ($u_2$ - $u_1$), over $\sqrt{1 + 2u_1}$ ≥ $\sqrt{1 - 2m}$.
 `clock_rate_ratio_bound` returns it; for the tower it is $1.5 \times 10^{-18}$, second order in $\Phi/c^2$. The preset
 carries it in the range of the shift.
 
@@ -103,8 +103,8 @@ $$
 |\sqrt{1 + 2u} - (1 + u)| \le (u^2/2)(1 - 2|u|)^{(-3/2)},
 $$
 
-with $u = \Phi/c^2$ (A15a.3). For the Earth's surface, $u = -6.96 \times 10^{-10}$ and the bound is $2.4 \times
-10^{-19}$.
+with $u = \Phi/c^2$ (A15a.3). For the Earth's surface, $u = -6.96 \times 10^{-10}$ and the bound is
+$2.4 \times 10^{-19}$.
 
 The fractional shift of two clocks at rest is $(\Phi_2 - \Phi_1)/c^2$, and the engine returns that shift
 itself. The ratio 1 + shift keeps only binary64's digits: at the scale of $2.5 \times 10^{-15}$ the sum rounds
@@ -155,11 +155,11 @@ component only, at the order $\Phi/c^2$.
 in a relativistic scene that stands on the Earth, and runs them 1 s. Its readings, both ways together
 as the paper prints them:
 
-- Special relativity alone (Tier 13b's clocks, no weak field): a shift of 0 within the scene's own clock bound, $\pm 4.5
-  \times 10^{-15}$, against $(5.13 \pm 0.51) \times 10^{-15}$. The row prints "agrees", $1.2\sigma$, because the bound
-  is wider than the shift. It holds the weak field'$s 4.9169 \times 10^{-15}$ as well as zero. So the flat model's range
-  cannot decide, and the row is no test. The weak field plays no part in that width. Open: Tier 13b's audit, Sprint 20,
-  narrows the scene's clock width until the row discriminates.
+- Special relativity alone (Tier 13b's clocks, no weak field): a shift of 0 within the scene's own clock bound,
+  $\pm 4.5 \times 10^{-15}$, against $(5.13 \pm 0.51) \times 10^{-15}$. The row prints "agrees", $1.2\sigma$, because
+  the bound is wider than the shift. It holds the weak field'$s 4.9169 \times 10^{-15}$ as well as zero. So the flat
+  model's range cannot decide, and the row is no test. The weak field plays no part in that width. Open: Tier 13b's
+  audit, Sprint 20, narrows the scene's clock width until the row discriminates.
 - Tier 15a's weak field: 2(Φ_top $- \Phi$_bottom)/$c^2 = 4.9169 \times 10^{-15}$, its range carrying the
   first-order bound $2 \times 1.5 \times 10^{-18}$. The verdict is "agrees", $0.42\sigma$.
 - Pound and Rebka's ratio, $1.05 \pm 0.10$, against 1: "agrees", $0.5\sigma$. Pound and Snider's ratio,
@@ -174,13 +174,13 @@ planet's pull comes from the record ( $G M = 3.986004418 \times 10^{14}$ $m^3/s^
 one day. The satellite stays on the orbit to within 1.0 km (the step's error at 60 s) and turns 2.0055 times.
 
 - Tier 13b's speed alone gives the following, with the ground clock turning on the equator as the reference. The first
-  term is $8.345 \times 10^{-11}$ of the time. The ground's term is $1.2034 \times 10^{-12}$ less. The result is $7.109
-  \mu s a$ day, the satellite ahead. A clock held still in space, which does not turn, gives $7.21 \mu s$.
+  term is $8.345 \times 10^{-11}$ of the time. The ground's term is $1.2034 \times 10^{-12}$ less. The result is
+  $7.109 \mu s a$ day, the satellite ahead. A clock held still in space, which does not turn, gives $7.21 \mu s$.
 - Tier 15a's height and speeds give the following, from the path integrals, with the ground clock on the equator at
-  Ashby'$s a_1 = 6$ 378 137 m, turning at $\omega_E a_1 = 465.1$ m/s. The net is $4.46096 \times 10^{-10}$, $38.543 \mu
-  s a$ day ahead. The range is proven $(M = 0)$ and holds the rounding alone. The height's share is $5.28378 \times
-  10^{-10}$, $45.652 \mu s a$ day. The satellite's speed takes $7.213 \mu s$. The ground clock's speed gives back $0.104
-  \mu s$.
+  Ashby'$s a_1 = 6$ 378 137 m, turning at $\omega_E a_1 = 465.1$ m/s. The net is $4.46096 \times 10^{-10}$,
+  $38.543 \mu s a$ day ahead. The range is proven $(M = 0)$ and holds the rounding alone. The height's share is
+  $5.28378 \times 10^{-10}$, $45.652 \mu s a$ day. The satellite's speed takes $7.213 \mu s$. The ground clock's speed
+  gives back $0.104 \mu s$.
 - Ashby's rate offset (Living Rev. Relativ. 6, 1 (2003), equation 35) is $4.4647 \times 10^{-10}$, $38.575 \mu s a$ day,
   set against a clock on the geoid. The 15a net is $0.032 \mu s a$ day short of it, $3.75 \times 10^{-13}$. This is the
   Earth's quadrupole term in Ashby's geoid potential, $3.764 \times 10^{-13}$ (equation 18). The point mass of A15a.2

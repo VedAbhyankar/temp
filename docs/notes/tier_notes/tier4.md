@@ -43,13 +43,13 @@ proved in 1918 that each symmetry of the laws keeps a quantity: the sameness of 
 Their sameness in space keeps momentum. The third law is what the sameness of space requires of forces that act at once
 (*The physics*, "Momentum from the sameness of space").
 
-[The Earth rises to meet a falling ball](preset:THE_EARTH_RECOILS) makes the Earth a body of the scene, $5.9722 \times
-10^{24} \mathrm{kg}$, with gravitation between bodies switched on, and drops a 1 kg ball onto it from 10 m. The ball
-reaches the ground at 1.428 s, one step after the 1.42710 s worked by hand, moving at −14.0233 ± 0.00095 m/s. The Earth
-moves at $2.3481 \times  10^{-24} \pm  1.6 \times  10^{-28} \mathrm{m}/\mathrm{s}$ upward, and $5.9722 \times  10^{24}
-\mathrm{kg} \times  2.3481 \times  10^{-24} \mathrm{m}/\mathrm{s} = 14.0233 \mathrm{kg} \mathrm{m}/\mathrm{s}$: the
-system's momentum reads $(0, -7 \times  10^{-15} \pm  0.0019) \mathrm{kg} \mathrm{m}/\mathrm{s}$. The Laws table reads
-it *kept*, "every acting field pulls in equal and opposite pairs".
+[The Earth rises to meet a falling ball](preset:THE_EARTH_RECOILS) makes the Earth a body of the scene,
+$5.9722 \times  10^{24} \mathrm{kg}$, with gravitation between bodies switched on, and drops a 1 kg ball onto it from 10
+m. The ball reaches the ground at 1.428 s, one step after the 1.42710 s worked by hand, moving at −14.0233 ± 0.00095
+m/s. The Earth moves at $2.3481 \times  10^{-24} \pm  1.6 \times  10^{-28} \mathrm{m}/\mathrm{s}$ upward, and
+$5.9722 \times  10^{24} \mathrm{kg} \times  2.3481 \times  10^{-24} \mathrm{m}/\mathrm{s} = 14.0233 \mathrm{kg} \mathrm{m}/\mathrm{s}$:
+the system's momentum reads $(0, -7 \times  10^{-15} \pm  0.0019) \mathrm{kg} \mathrm{m}/\mathrm{s}$. The Laws table
+reads it *kept*, "every acting field pulls in equal and opposite pairs".
 
 ### What breaks without it
 
@@ -72,18 +72,19 @@ $$
 J = 2u m_1 m_2/(m_1 + \lambda  m_2) = 0.453333 \mathrm{kg} \mathrm{m}/\mathrm{s}
 $$
 
-and leaves at 2.66667 m/s. The cue ball rolls on at 0.666667 m/s. The pair gains $(1 - \lambda) J = 0.226667 \mathrm{kg}
-\mathrm{m}/\mathrm{s}$ at the collision, from nowhere. Its kinetic energy goes from 0.34 J to 0.642222 J, a gain of
-0.302222 J. A second pair runs the same collision as a frame riding with the cue ball at $w = 2 \mathrm{m}/\mathrm{s}$
-sees it.
+and leaves at 2.66667 m/s. The cue ball rolls on at 0.666667 m/s. The pair gains
+$(1 - \lambda) J = 0.226667 \mathrm{kg} \mathrm{m}/\mathrm{s}$ at the collision, from nowhere. Its kinetic energy goes
+from 0.34 J to 0.642222 J, a gain of 0.302222 J. A second pair runs the same collision as a frame riding with the cue
+ball at $w = 2 \mathrm{m}/\mathrm{s}$ sees it.
 
-There the energy falls by 0.151111 J: the two frames differ by $w \cdot  \Delta{}P = 2 \mathrm{m}/\mathrm{s} \times
-0.226667 \mathrm{kg} \mathrm{m}/\mathrm{s}$, as Tier 3's $\Delta{}K' = \Delta{}K - w \cdot  \Delta{}P$ says. Where a
-collision makes momentum, whether it keeps energy depends on who watches. Energy kept in every frame, which Galileo's
-relativity asks, requires $\Delta{}P = 0$: momentum's conservation, from energy's and relativity's together. Huygens ran
-this argument in the 1650s, below. The same bend reaches Tier 7's contact points: in [A glancing hit whose impulses are
-no pair](preset:GLANCING_HIT_WITHOUT_THE_THIRD_LAW) a cue ball strikes an object ball half a ball off centre, and the
-two part at 60°.
+There the energy falls by 0.151111 J: the two frames differ by
+$w \cdot  \Delta{}P = 2 \mathrm{m}/\mathrm{s} \times  0.226667 \mathrm{kg} \mathrm{m}/\mathrm{s}$, as Tier 3's
+$\Delta{}K' = \Delta{}K - w \cdot  \Delta{}P$ says. Where a collision makes momentum, whether it keeps energy depends on
+who watches. Energy kept in every frame, which Galileo's relativity asks, requires $\Delta{}P = 0$: momentum's
+conservation, from energy's and relativity's together. Huygens ran this argument in the 1650s, below. The same bend
+reaches Tier 7's contact points: in
+[A glancing hit whose impulses are no pair](preset:GLANCING_HIT_WITHOUT_THE_THIRD_LAW) a cue ball strikes an object ball
+half a ball off centre, and the two part at 60°.
 
 The pool player's 90° rule is the third law's fingerprint: momentum kept closes the triangle $m v = m v_1 + m v_2$, and
 energy kept makes it a right triangle.
@@ -120,8 +121,8 @@ momentum the body gains:
 
 $$ J = \int  F \mathrm{d}t = \Delta{}p. $$ {#eq:impulse}
 
-Summed over a system, the internal impulses cancel in pairs. The centre of mass, $X = \Sigma  m_k x_k / M$ with $M =
-\Sigma  m_k$, moves as one body of mass M acted on by the outside forces alone:
+Summed over a system, the internal impulses cancel in pairs. The centre of mass, $X = \Sigma  m_k x_k / M$ with
+$M = \Sigma  m_k$, moves as one body of mass M acted on by the outside forces alone:
 
 $$ M d^2X/\mathrm{d}t^2 = \Sigma  F_{\mathrm{external}}. $$ {#eq:centre-of-mass}
 
@@ -138,20 +139,20 @@ them, level with their centre of mass at 2.8 m.
 
 During the heave the horse accelerates upward at $6000/500 - 9.82 = 2.18 \mathrm{m}/\mathrm{s}^2$. The Baron downward at
 $6000/80 + 9.82 = 84.82 \mathrm{m}/\mathrm{s}^2$. At 0.6 s the horse is at 2.43411 ± 0.0022 m, the Baron at −7.70719 ±
-0.01 m, hurled into the swamp. Their centre of mass at $(500 \times  2.43411 - 80 \times  7.70719)/580 = 1.03531
-\mathrm{m}$, falling at 5.89213 m/s: the stone's place and speed to the last digit, {{ref:fig:centre}}. The tale needs a
-universe where internal forces do not come in pairs.
+0.01 m, hurled into the swamp. Their centre of mass at
+$(500 \times  2.43411 - 80 \times  7.70719)/580 = 1.03531 \mathrm{m}$, falling at 5.89213 m/s: the stone's place and
+speed to the last digit, {{ref:fig:centre}}. The tale needs a universe where internal forces do not come in pairs.
 
 Tier 2 builds it: in [Skaters push apart with the third law off](preset:SKATERS_WITHOUT_THE_THIRD_LAW) a push acts on
 one body alone. The pair's centre of mass accelerates from rest to 0.67 m/s, the pair gaining 100 kg m/s from nothing.
 
 ### The numbers
 
-[An impulse moves a sled](preset:SLED_PUSH): 200 N for 2 s gives a 20 kg sled 400 N s. It goes on at 20 m/s. [A puck
-struck sideways](preset:PUCK_STRUCK_SIDEWAYS): 340 N for 5 ms gives 1.7 N s across the puck's motion. It turns through
-45° and its forward motion is untouched. The same impulse can come from a large force briefly or a small one for longer.
-A 75 kg passenger stopped from 15 m/s receives 1125 N s whatever stops her: a dashboard in 5 ms pushes with 225 kN, an
-airbag that takes 0.1 s with 11.25 kN.
+[An impulse moves a sled](preset:SLED_PUSH): 200 N for 2 s gives a 20 kg sled 400 N s. It goes on at 20 m/s.
+[A puck struck sideways](preset:PUCK_STRUCK_SIDEWAYS): 340 N for 5 ms gives 1.7 N s across the puck's motion. It turns
+through 45° and its forward motion is untouched. The same impulse can come from a large force briefly or a small one for
+longer. A 75 kg passenger stopped from 15 m/s receives 1125 N s whatever stops her: a dashboard in 5 ms pushes with 225
+kN, an airbag that takes 0.1 s with 11.25 kN.
 
 ### Where it holds
 
@@ -184,19 +185,20 @@ meeting at $u_1$ and $u_2$ are seen from a boat moving at $(u_1 + u_2)/2$ as mee
 exchange their speeds, and back on the shore they have exchanged their velocities.
 
 That is {{ref:eq:elastic}} for $m_1 = m_2$. The stop shot of the opening: [The stop shot](preset:STOP_SHOT) collides at
-0.2216 s and leaves the cue ball at $(0 \pm  1.5 \times  10^{-15}, 0) m/\mathrm{s}$ and the object ball at $(2 \pm  1.5
-\times  10^{-15}, 0) m/\mathrm{s}$. For unequal masses the same two principles, momentum and kinetic energy kept, give
-{{ref:eq:elastic}} in full (*The physics*, "The elastic collision, solved").
+0.2216 s and leaves the cue ball at $(0 \pm  1.5 \times  10^{-15}, 0) m/\mathrm{s}$ and the object ball at
+$(2 \pm  1.5 \times  10^{-15}, 0) m/\mathrm{s}$. For unequal masses the same two principles, momentum and kinetic energy
+kept, give {{ref:eq:elastic}} in full (*The physics*, "The elastic collision, solved").
 
-Momentum and kinetic energy together decide even how many bodies move. [Two balls in, two balls
-out](preset:CRADLE_TWO_IN_TWO_OUT) lays Newton's cradle flat: two 0.1 kg balls at 1 m/s strike three at rest. They bring
-0.2 kg m/s and 0.1 J. If n balls leave together at u, momentum asks $n \times  0.1 \times  u = 0.2$ and their energy is
-then 0.2/n J, which is 0.1 J only for $n = 2$. In the run six collisions in 3 ms hand the two velocities down the row,
-and Balls 4 and 5 leave at 1 m/s, the other three at rest within $2 \times  10^{-14} \mathrm{m}/\mathrm{s}$,
-{{ref:fig:cradle}}. [A ping-pong ball on a basketball](preset:STACKED_BALL_DROP) shows what a heavy body does to a light
-one coming the other way: dropped 1 m together in the Earth's real pull, the basketball rebounds from the floor at 4.43
-m/s into the ping-pong ball, still falling at 4.43 m/s, and {{ref:eq:elastic}} sends the light ball up at v (3M − m)/(M
-+ m), almost three times the speed. The run reads $13.2181 \pm  7.4 \times  10^{-7} \mathrm{m}/\mathrm{s}$.
+Momentum and kinetic energy together decide even how many bodies move.
+[Two balls in, two balls out](preset:CRADLE_TWO_IN_TWO_OUT) lays Newton's cradle flat: two 0.1 kg balls at 1 m/s strike
+three at rest. They bring 0.2 kg m/s and 0.1 J. If n balls leave together at u, momentum asks
+$n \times  0.1 \times  u = 0.2$ and their energy is then 0.2/n J, which is 0.1 J only for $n = 2$. In the run six
+collisions in 3 ms hand the two velocities down the row, and Balls 4 and 5 leave at 1 m/s, the other three at rest
+within $2 \times  10^{-14} \mathrm{m}/\mathrm{s}$, {{ref:fig:cradle}}.
+[A ping-pong ball on a basketball](preset:STACKED_BALL_DROP) shows what a heavy body does to a light one coming the
+other way: dropped 1 m together in the Earth's real pull, the basketball rebounds from the floor at 4.43 m/s into the
+ping-pong ball, still falling at 4.43 m/s, and {{ref:eq:elastic}} sends the light ball up at v (3M − m)/(M + m), almost
+three times the speed. The run reads $13.2181 \pm  7.4 \times  10^{-7} \mathrm{m}/\mathrm{s}$.
 
 The ping-pong ball tops out at 9.15583 ± 0.00088 m, nearly nine times the height it fell from. The positions carry 0.22
 mm of Euler's declared error into the collision, and none of it reaches the speeds: the collision acts along the
@@ -224,9 +226,9 @@ bodies, one at rest, his sixth rule sends the striker back with ¾ of its speed 
 bodies head on at unequal speeds his third sends both the faster's way at the mean speed. Newton tested the question
 with pendulums of ten feet, in the Scholium after his Laws of Motion (1687), and found "always, without an error of 3
 inches" in chords of at least 8 feet, that the two changes of motion were equal and opposite: an imbalance of 0, with a
-stated maximum of 1/32 of the motion, a standard uncertainty of 0.018 (A0.40). [Newton's pendulum
-collisions](preset:NEWTONS_PENDULUM_COLLISIONS) runs his three worked cases, equal balls with 9 and 0, 12 and −6, 14 and
-5 parts of motion, the first two as balls of wool with his measured restitution of 5 to 9.
+stated maximum of 1/32 of the motion, a standard uncertainty of 0.018 (A0.40).
+[Newton's pendulum collisions](preset:NEWTONS_PENDULUM_COLLISIONS) runs his three worked cases, equal balls with 9 and
+0, 12 and −6, 14 and 5 parts of motion, the first two as balls of wool with his measured restitution of 5 to 9.
 
 They leave with 2 and 7, −2 and 8, 5 and 14 parts, the run's velocities (0.2 ± 0.0025, 0.7 ± 0.0025), (−0.2 ± 0.01, 0.8
 ± 0.01) and (0.5 ± 0.011, 1.4 ± 0.011) m/s. Set beside the measurement, Newton's rule agrees in all three cases.
@@ -237,11 +239,11 @@ collision, each gave rules that keep momentum with its direction.
 
 ::: figure rules
 {{svg:tier4.newton_and_descartes}} Newton's pendulums against two rules of collision, from NEWTONS_PENDULUM_COLLISIONS's
-evidence. For each of Newton's three cases, the imbalance of the two changes of motion, $(\Delta{}p_A +
-\Delta{}p_B)/p_A$, by Newton's rule (equal and opposite changes) and by Descartes's (size times speed kept), beside
-Newton's measurement, 0 with a standard uncertainty of 0.018, its $3\sigma$ and $5\sigma$ bands shaded. Newton's rule
-agrees in all three. Descartes's disagrees at $83.1\sigma$ and $55.4\sigma$ where one ball comes back, and agrees where
-both move one way.
+evidence. For each of Newton's three cases, the imbalance of the two changes of motion,
+$(\Delta{}p_A + \Delta{}p_B)/p_A$, by Newton's rule (equal and opposite changes) and by Descartes's (size times speed
+kept), beside Newton's measurement, 0 with a standard uncertainty of 0.018, its $3\sigma$ and $5\sigma$ bands shaded.
+Newton's rule agrees in all three. Descartes's disagrees at $83.1\sigma$ and $55.4\sigma$ where one ball comes back, and
+agrees where both move one way.
 :::
 
 ::: figure rules-applet
@@ -266,11 +268,12 @@ from the ideal (Tier 9). Momentum is kept through all of it. What changes is how
 ### Newton's pendulums, in full
 
 The rules of collision reached the Royal Society from three men within weeks of one another: John Wallis on 26 November
-1668, Christopher Wren on 17 December, and Christiaan Huygens early in 1669 ([*Philosophical Transactions* 3,
-864–868](https://doi.org/10.1098/rstl.1668.0064) and [4, 925–928](https://doi.org/10.1098/rstl.1669.0010)). Wren's paper
-says his theory was "verified by many experiments, made by himself and that other excellent mathematician M. Rook before
-the said Society", with balls hung as pendulums. Newton repeated the test with more care. The Scholium after the Laws of
-Motion tells it step by step (Motte's translation of 1729, pp. 32–36, read in the scan at
+1668, Christopher Wren on 17 December, and Christiaan Huygens early in 1669
+([*Philosophical Transactions* 3, 864–868](https://doi.org/10.1098/rstl.1668.0064) and
+[4, 925–928](https://doi.org/10.1098/rstl.1669.0010)). Wren's paper says his theory was "verified by many experiments,
+made by himself and that other excellent mathematician M. Rook before the said Society", with balls hung as pendulums.
+Newton repeated the test with more care. The Scholium after the Laws of Motion tells it step by step (Motte's
+translation of 1729, pp. 32–36, read in the scan at
 <https://archive.org/details/bim_eighteenth-century_principia-english-th_newton-sir-isaac_1729_1>).
 
 The setup: two bodies A and B hung "by the parallel and equal strings", ten feet long, touching at the bottom of their swings. A body let go from a place on its arc reaches the bottom with a speed fixed by the arc. Newton measured each speed by the chord of the arc it fell or rose through, "for it is a proposition well known to Geometers, that the velocity of a pendulous body in the lowest point is as the chord of the arc which it has described in its descent". The proposition, in modern form: a bob on a string of length L let go at an angle $\theta$ from the vertical falls a height
@@ -390,11 +393,11 @@ for equal parcels it telescopes, $\Delta{}m \Sigma  (1/m_(k+1) - 1/m_k) = \Delta
 ### What breaks without it
 
 A rocket of fixed mass, as [The model rocket](preset:MODEL_ROCKET) of Tier 2 flies, accelerates uniformly while its
-thrust lasts. A real one accelerates harder as it lightens. The difference grows with the mass ratio. In [Tsiolkovsky's
-rockets of 1903](preset:TSIOLKOVSKY_1903) the rocket with ten times its own mass of propellant ends at 13 668 m/s. At a
-fixed mass of 11 kg the same thrust, 28 500 N, for 2 s gives 5 182 m/s. And without the exhaust's momentum booked, the
-system's momentum is not kept: the Laws table counts the parcels and the dropped stages (A4.13, A4.14). Only then holds
-the momentum of [Two stages against one](preset:TWO_STAGES) at every step.
+thrust lasts. A real one accelerates harder as it lightens. The difference grows with the mass ratio. In
+[Tsiolkovsky's rockets of 1903](preset:TSIOLKOVSKY_1903) the rocket with ten times its own mass of propellant ends at 13
+668 m/s. At a fixed mass of 11 kg the same thrust, 28 500 N, for 2 s gives 5 182 m/s. And without the exhaust's momentum
+booked, the system's momentum is not kept: the Laws table counts the parcels and the dropped stages (A4.13, A4.14). Only
+then holds the momentum of [Two stages against one](preset:TWO_STAGES) at every step.
 
 ### Where it holds
 
@@ -405,10 +408,10 @@ out (A4.13). The rocket is a point: its turning, the slosh of its propellant and
 The outside force F is constant over each step; [Gravity loss](preset:GRAVITY_LOSS) sets the Earth's real pull beside
 free space and derives the loss, between $g_0 t_b - (2 g_0/R)\int{}y \mathrm{d}t$ and $g_0 t_b.
 
-A$ stage drops at one velocity (A4.14), with no push of its own; [Two stages against one](preset:TWO_STAGES) derives
-what dropping it gains. Speeds stay far below the speed of light: Ackeret's relativistic rocket (1946) keeps $\Delta{}v$
-below c whatever the mass ratio, a matter for Tier 13b. The air's drag is left out: [Goddard's first liquid-fuelled
-flight](preset:GODDARD_1926) estimates it at about 10% of the thrust that the record of 16 March 1926 asks for.
+A$ stage drops at one velocity (A4.14), with no push of its own; [Two stages against one](preset:TWO_STAGES) derives what dropping it gains. Speeds stay far below the speed of light: Ackeret's relativistic rocket (1946) keeps $\Delta{}v$
+below c whatever the mass ratio, a matter for Tier 13b. The air's drag is left out:
+[Goddard's first liquid-fuelled flight](preset:GODDARD_1926) estimates it at about 10% of the thrust that the record of
+16 March 1926 asks for.
 
 The rest of these notes is reference: the scope, the mathematics (a body that sheds mass among it), the physics worked in full, the simulation, the assumptions, the measured results, what was left out, the departures from the spec, the trigger to leave, the concepts and their code, and the literature.
 
@@ -416,10 +419,10 @@ The rest of these notes is reference: the scope, the mathematics (a body that sh
 
 Descartes's law of collision, of 1644, is the other law a collision of two bodies on a line may follow. It keeps a
 scalar, the quantity of motion (size times speed, with no direction, art. 40), and says nothing of direction beyond what
-the rules themselves give. Our universe keeps the vector momentum instead (A4.3). The bend A4.16 (`scene.bend("A4.16",
-"descartes")`, or the A4.16 group of the sandbox's Universe panel) gives the Scene Descartes's law on the line of
-centres. The engine's rules are in `physics/momentum/descartes.py`. The scene's branch is `Scene._collide`, with
-`_descartes_after`.
+the rules themselves give. Our universe keeps the vector momentum instead (A4.3). The bend A4.16
+(`scene.bend("A4.16", "descartes")`, or the A4.16 group of the sandbox's Universe panel) gives the Scene Descartes's law
+on the line of centres. The engine's rules are in `physics/momentum/descartes.py`. The scene's branch is
+`Scene._collide`, with `_descartes_after`.
 
 #### The rules
 
@@ -530,9 +533,9 @@ Two discs colliding off centre with the cloth gripping at the contact: the struc
 #### Momentum and the newton second
 
 A body's momentum is its mass times its velocity, $p = m v (A4.1)$. It is a vector with the velocity's direction. Its
-unit is the kilogram metre per second, which is also the newton second: a newton is $a \mathrm{kg}
-\mathrm{m}/\mathrm{s}^2$, so N s = kg m/s (`NEWTON_SECOND`). A 20 kg cart at 3 m/s carries (60, 0) kg m/s. The total
-momentum of several bodies is the vector sum of theirs.
+unit is the kilogram metre per second, which is also the newton second: a newton is
+$a \mathrm{kg} \mathrm{m}/\mathrm{s}^2$, so N s = kg m/s (`NEWTON_SECOND`). A 20 kg cart at 3 m/s carries (60, 0) kg
+m/s. The total momentum of several bodies is the vector sum of theirs.
 
 #### Impulse
 
@@ -594,9 +597,9 @@ gain is c L exactly, L the left sum.
 
 The motion between parcels. The calculator follows the stepped body with a constant acceleration $a_k = (T + m_k g)/m_k$
 through each step. The continuous rocket's acceleration along d is ṁ $c/m(t)$, with $m(t)$ falling through the step. At
-a time t in step k, the stepped gain since the start is $c (L_(k-1)$ + ṁ $(t - t_k)/m_k)$ and the continuous one is $c
-(\ln (m_0/m_k) + \ln (m_k/m(t)))$. Each step's piece obeys ṁ$(t - t_k)/m_k \le  \ln (m_k/m(t)) \le$ ṁ$(t - t_k)/m(t)
-\le$ ṁ$(t - t_k)/m_(k+1)$, the bracket's inequality on the part of the interval swept, so
+a time t in step k, the stepped gain since the start is $c (L_(k-1)$ + ṁ $(t - t_k)/m_k)$ and the continuous one is
+$c (\ln (m_0/m_k) + \ln (m_k/m(t)))$. Each step's piece obeys ṁ$(t - t_k)/m_k \le  \ln (m_k/m(t)) \le$
+ṁ$(t - t_k)/m(t) \le$ ṁ$(t - t_k)/m_(k+1)$, the bracket's inequality on the part of the interval swept, so
 
 $$
 0 \le  (v_c(t) - v_k(t)) \cdot  d \le  c (R_k - L_k),
@@ -637,8 +640,8 @@ their total momentum, (0.2, 0.25) kg m/s, through all of them ([Four pucks on an
 ##### A force from outside changes the total by its impulse
 
 Two balls thrown at each other on the Earth keep their momentum in the collision. The Earth's pull takes 7.856 N s of
-upward momentum from the pair every second, before and after ([Balls thrown at each
-other](preset:THROWN_AT_EACH_OTHER)).
+upward momentum from the pair every second, before and after
+([Balls thrown at each other](preset:THROWN_AT_EACH_OTHER)).
 
 ##### Kinetic energy is kept only in an elastic collision
 
@@ -660,10 +663,10 @@ $$
 U(x_1 + a, \ldots, x_n + a) = U(x_1, \ldots, x_n)
 $$
 
-for all a. Differentiating with respect to a at $a = 0$ by the chain rule gives $\Sigma_k \nabla_k U = 0$, so $\Sigma_k
-F_k = 0$ and dP/$\mathrm{d}t = 0$. For two bodies U depends on $x_1 - x_2$ alone, so $\nabla_1U = -\nabla_2U$: the third
-law follows. A field fixed in space, the planet's pull from a centre that is no body, depends on the bodies' places
-themselves, and moving them changes it. The bodies' momentum is then not kept (`THE_EARTH_RECOILS`, Try).
+for all a. Differentiating with respect to a at $a = 0$ by the chain rule gives $\Sigma_k \nabla_k U = 0$, so
+$\Sigma_k F_k = 0$ and dP/$\mathrm{d}t = 0$. For two bodies U depends on $x_1 - x_2$ alone, so $\nabla_1U = -\nabla_2U$:
+the third law follows. A field fixed in space, the planet's pull from a centre that is no body, depends on the bodies'
+places themselves, and moving them changes it. The bodies' momentum is then not kept (`THE_EARTH_RECOILS`, Try).
 
 This is the spatial half of Noether's theorem (Noether, 1918). The temporal half, energy, is Tier 3's.
 
@@ -696,9 +699,9 @@ u' = ((m - M)(-v) + 2 M v)/(M + m) = v (3M - m)/(M + m) = 2.98208 v
 $$
 
 and the heavy one $v (M - 3\mathrm{m})/(M + m) = 0.98208 v$. As $m/M \to  0$ the factor tends to 3: in the heavy ball's
-frame the light one arrives at 2v and leaves at 2v. The heavy ball moves at v. The light ball climbs $u'^2/2\mathrm{g},
-2.98208^2 = 8.89$ times as high as it fell. With the speeds the run reached, 4.43187 m/s up and 4.43383 m/s down, the
-formula gives 13.2181 m/s.
+frame the light one arrives at 2v and leaves at 2v. The heavy ball moves at v. The light ball climbs
+$u'^2/2\mathrm{g}, 2.98208^2 = 8.89$ times as high as it fell. With the speeds the run reached, 4.43187 m/s up and
+4.43383 m/s down, the formula gives 13.2181 m/s.
 
 #### Descartes's rules, computed
 
@@ -723,10 +726,10 @@ and $0\sigma$ away (A0.40, `simulation.data.compare`).
 
 The ball and the Earth pull each other with $G M m/r^2$ along the line between them, equal and opposite (A2.18). With G
 = 6.67430 × 10⁻¹¹ m³ kg⁻¹ s⁻² (CODATA $2018), M = 5.9722 \times  10^{24} \mathrm{kg}$ and $r = 6 371 018.8 \mathrm{m}$
-at the start, the ball's acceleration is $9.82024 \mathrm{m}/\mathrm{s}^2$ and the Earth's m/M of it, $1.644 \times
-10^{-24} \mathrm{m}/\mathrm{s}^2$. The ball falls 10 m in $\sqrt{20/9.82024} = 1.42710 \mathrm{s}$. The Earth rises by
-$10 \mathrm{m} \times  m/M = 1.67 \times  10^{-24} \mathrm{m}$ in the same time, its centre of mass and the ball's
-together staying put.
+at the start, the ball's acceleration is $9.82024 \mathrm{m}/\mathrm{s}^2$ and the Earth's m/M of it,
+$1.644 \times  10^{-24} \mathrm{m}/\mathrm{s}^2$. The ball falls 10 m in $\sqrt{20/9.82024} = 1.42710 \mathrm{s}$. The
+Earth rises by $10 \mathrm{m} \times  m/M = 1.67 \times  10^{-24} \mathrm{m}$ in the same time, its centre of mass and
+the ball's together staying put.
 
 ##### A collision with a negative mass
 
@@ -735,8 +738,8 @@ mass $m_1 + m_2$ in their denominator. In [A negative mass strikes a positive on
 kg body at 1 m/s strikes 2 kg at rest. Both move off along −x, at 3 m/s and 2 m/s, the momentum −1 kg m/s and the energy
 −0.5 J kept. The contact's impulse pulls the two together.
 
-Masses that sum to zero have no outcome: the momentum gives $v_1 - v_2 = u_1 - u_2$ and the energy $v_1 - v_2 = -(u_1 -
-u_2)$. The closed form refuses the pair (A2.2).
+Masses that sum to zero have no outcome: the momentum gives $v_1 - v_2 = u_1 - u_2$ and the energy
+$v_1 - v_2 = -(u_1 - u_2)$. The closed form refuses the pair (A2.2).
 
 ### The simulation
 
@@ -1009,16 +1012,17 @@ Tier 4 is closed. Each change made to it since is logged here, in a commit of it
    A static body takes no impulse. So a point with one keeps $\lambda  = 1$. An uncertain $\lambda$ widens both bodies'
    velocities to the ends of its range (`declared.reaction_spread`): $j = (1 + e) \mathrm{max}(-u, 0)/K$ falls as
    $\lambda$ grows and $\lambda  j$ rises. So each share's range is reached at $\lambda$'s ends. The contact's check
-   reads the bend: no law is promised, and an island of moving bodies must change its momentum by $(1 - \lambda) \Sigma
-   j n$, or the step fails (A7.17).
+   reads the bend: no law is promised, and an island of moving bodies must change its momentum by
+   $(1 - \lambda) \Sigma  j n$, or the step fails (A7.17).
 
-   Tier 8's friction and joints solve their rows as pairs, and refuse a bent $\lambda$. Preset: [A glancing hit whose
-   impulses are no pair](preset:GLANCING_HIT_WITHOUT_THE_THIRD_LAW).
-4. The line of centres made once (2026-10-09; the review of [A ping-pong ball on a
-   basketball](preset:STACKED_BALL_DROP), merged at 0772025b). `collisions.elastic` wrote $v_1' = v_1 - (2m_2/(m_1 +
-   m_2)) ((v_1 - v_2) \cdot  d/d \cdot  d) d$, with $d = x_1 - x_2$ in four places. Range arithmetic bounds each
-   operation for every value its operands allow, each operand on its own. So a quantity used four times is counted four
-   times as if it were four independent quantities: the dependency problem of interval arithmetic (R. E. Moore, R.
+   Tier 8's friction and joints solve their rows as pairs, and refuse a bent $\lambda$. Preset:
+   [A glancing hit whose impulses are no pair](preset:GLANCING_HIT_WITHOUT_THE_THIRD_LAW).
+4. The line of centres made once (2026-10-09; the review of
+   [A ping-pong ball on a basketball](preset:STACKED_BALL_DROP), merged at 0772025b). `collisions.elastic` wrote
+   $v_1' = v_1 - (2m_2/(m_1 + m_2)) ((v_1 - v_2) \cdot  d/d \cdot  d) d$, with $d = x_1 - x_2$ in four places. Range
+   arithmetic bounds each operation for every value its operands allow, each operand on its own. So a quantity used four
+   times is counted four times as if it were four independent quantities: the dependency problem of interval arithmetic
+   (R. E. Moore, R.
 
    B. Kearfott and M. J. Cloud, *Introduction to Interval Analysis*, SIAM 2009). In the stacked balls d is vertical and
    0.14 m long, each place known to 0.22 mm of Euler's declared error.
@@ -1044,18 +1048,18 @@ $$
 n_i - n_{0i} = -(1 - \cos  \theta) n_{0i} + D\perp_i/|d|, |n_i - n_{0i}| \le  (s^2/2) |n_{0i}| + P_i/(|d_0| - R),
 $$
 
-using 1 − cos θ = 1 − 1/√(1 + tan² θ) ≤ tan² θ/2 (as $1/\sqrt{1 + x} \ge  1 - x/2$ for $x \ge  0)$ and $|d| \ge  |d_0| -
-R$. Each $n_{0i}$ is $d_{0i}/|d_0|$ worked with its rounding's range, and the bound is worked in the same arithmetic,
-every step rounded outward, its upper end added to $n_{0i}$'s radius (`Vector.widened_by`). So n's range holds d/|d| for
-every d the ranges allow. A radius along the line enters only through $|d_0| - R$, which only scales the turn. A radius
-across it turns the line, at first order.
+using 1 − cos θ = 1 − 1/√(1 + tan² θ) ≤ tan² θ/2 (as $1/\sqrt{1 + x} \ge  1 - x/2$ for $x \ge  0)$ and
+$|d| \ge  |d_0| - R$. Each $n_{0i}$ is $d_{0i}/|d_0|$ worked with its rounding's range, and the bound is worked in the
+same arithmetic, every step rounded outward, its upper end added to $n_{0i}$'s radius (`Vector.widened_by`). So n's
+range holds d/|d| for every d the ranges allow. A radius along the line enters only through $|d_0| - R$, which only
+scales the turn. A radius across it turns the line, at first order.
 
 Where $|d_0| - R$ may be zero or less the centres may coincide and the line may point anywhere: each component of n is
 then 0 ± 1, which holds every unit vector, and the run goes on, the width of the velocities after the collision showing
 that the line was not known (A4.5, amended). Then $(v_1 - v_2) \cdot  n$ and the products with n are each one operation
-of the range arithmetic on enclosures, so the velocities' ranges hold the exact velocities for every $v_1, v_2, x_1,
-x_2$ the ranges allow. The test `test_the_line_of_centres_holds_every_direction_its_places_allow` checks it at nine
-points of a box of d in a plane: its corners, the middles of its sides and its centre.
+of the range arithmetic on enclosures, so the velocities' ranges hold the exact velocities for every
+$v_1, v_2, x_1, x_2$ the ranges allow. The test `test_the_line_of_centres_holds_every_direction_its_places_allow` checks
+it at nine points of a box of d in a plane: its corners, the middles of its sides and its centre.
 
 In the stacked balls d is (0 exactly, −0.14 m ± 0.22 mm): $R = 0.22 \mathrm{mm}$, every $P_j$ is zero, $s = 0$, and n is
 (0, −1) within its rounding. The ping-pong ball now leaves at $13.2181 \pm  7.4 \times  10^{-7} \mathrm{m}/\mathrm{s}$,
@@ -1088,9 +1092,9 @@ Tier 7's impulse solver makes its own normal and is not changed here; what would
    `add_stage`, `set_thrust_direction` and `set_thrust_turning` (`simulation/rockets.py`, A4.15), the parcels and
    stages' momentum booked in the system's total and in the Laws table, which withdraws energy and angular momentum
    while a rocket has stages. Tests: `tests/test_tier4_rocket.py`, `tests/test_tier4_rocket_presets.py`. Presets:
-   [Tsiolkovsky's rockets of 1903](preset:TSIOLKOVSKY_1903), [Two stages against one](preset:TWO_STAGES), [Gravity
-   loss](preset:GRAVITY_LOSS), [Goddard's first liquid-fuelled flight](preset:GODDARD_1926). The sandbox draws each
-   rocket's mass against time in a Mass graph beside Energy.
+   [Tsiolkovsky's rockets of 1903](preset:TSIOLKOVSKY_1903), [Two stages against one](preset:TWO_STAGES),
+   [Gravity loss](preset:GRAVITY_LOSS), [Goddard's first liquid-fuelled flight](preset:GODDARD_1926). The sandbox draws
+   each rocket's mass against time in a Mass graph beside Energy.
 
    Its Rockets page (`viz/rockets_panel.py`) lists each rocket's mass, stage, thrust and speed gained against its
    bracket, and adds a rocket, adds a stage and points a thrust, each by the Scene's own call. The diary's three figures
@@ -1105,12 +1109,13 @@ quotients. The simulation layer, which may read Tier 9, gives the logarithm besi
 
 7. The logarithm's bracket on positive masses (2026-10-14, the rigour sweep, `docs/notes/rigor/archive/tier2_4_audit.md` D5). The bracket $\Sigma  \mathrm{d}m/m_k \le  \ln (m_0/m_N) \le  \Sigma  \mathrm{d}m/m_(k+1)$ rests on 1/m falling over each interval $[m_(k+1), m_k]$ within the positive masses (the audit, section 4.5), and `rocket.log_bracket` checked only the earlier mass of each pair: (2 kg, −1 kg) returned the crossed ends 1.5 and −3. Every mass is now required in kilograms and surely positive, on a line citing A4.13, the message naming A4.13 and A2.2. The bracket of (2 kg, 1 kg) still holds ln 2.
 8. The collision mass factors with each mass once (2026-10-15, the rigour sweep, G2 and G3, Sprint 10). `elastic` took
-   $2 \lambda  m2 / (m1 + \lambda  m2)$ and $2 m1 / (m1 + \lambda  m2)$ and `stuck` took $(m1 v1 + \lambda  m2 v2) / (m1
-   + \lambda  m2)$, each mass twice. Where $\lambda  m2$ is surely nonzero they are now $2 / (1 + m1 / (\lambda  m2)), 2
-   / (1 + \lambda  m2 / m1)$ and $v2 + (v1 - v2) / (1 + \lambda  m2 / m1)$, each mass once (section 4.3). Where $\lambda
-   m2$'s range holds zero the present forms stay. For $m1 = 1 \pm  0.01 \mathrm{kg}, m2 = 3 \pm  0.01 \mathrm{kg}$ the
-   elastic factor's width fell from 0.025 to about $0.010 \mathrm{m}/s.$ `STOP_SHOT`, `GLIDERS_STICK`, `REAR_END` and
-   NEWTONS_PENDULUM_COLLISIONS print the same readings before and after. Checked by
+   $2 \lambda  m2 / (m1 + \lambda  m2)$ and $2 m1 / (m1 + \lambda  m2)$ and `stuck` took
+   $(m1 v1 + \lambda  m2 v2) / (m1 + \lambda  m2)$, each mass twice. Where $\lambda  m2$ is surely nonzero they are now
+   $2 / (1 + m1 / (\lambda  m2)), 2 / (1 + \lambda  m2 / m1)$ and $v2 + (v1 - v2) / (1 + \lambda  m2 / m1)$, each mass
+   once (section 4.3). Where $\lambda  m2$'s range holds zero the present forms stay. For
+   $m1 = 1 \pm  0.01 \mathrm{kg}, m2 = 3 \pm  0.01 \mathrm{kg}$ the elastic factor's width fell from 0.025 to about
+   $0.010 \mathrm{m}/s.$ `STOP_SHOT`, `GLIDERS_STICK`, `REAR_END` and NEWTONS_PENDULUM_COLLISIONS print the same
+   readings before and after. Checked by
    `tests/test_tier4_momentum.py::test_the_collision_mass_factors_hold_each_mass_once_within_one_point_oh_one_of_the_hull`,
    failing on main.
 9. The bracket's terms with each mass once (2026-10-15, the rigour sweep, G4, Sprint 11). `log_bracket` wrote each term
@@ -1156,13 +1161,13 @@ quotients. The simulation layer, which may read Tier 9, gives the logarithm besi
 
     Where the ranges leave it open, the pair is re-stepped from the step's start at dt/2, dt/4 and on, Euler's sub-steps
     under the pull held over the step, and decided on each sub-step's ranges. The cap: at $h = \mathrm{d}t/2^k$ each
-    place gathers Euler's $\frac{1}{2}|a| h^2$ per sub-step, $E/2^k$ over the step with $E = \frac{1}{2}(|a_1| + |a_2|)
-    \mathrm{d}t^2$, while the inputs' own ranges $\rho_0$ at the step's start do not narrow. Past K =
-    ⌈$\log_2(E/\rho_0)$⌉ halvings the gap's range lies within a factor two of its floor $\rho_0$, and the inputs decide.
-    K is at most 12. Past the cap the moment is bracketed on both sides, $\tau$ in [−A, T], A the longest time the gap's
-    range takes to close: places that touch exactly, the gap's range within the rounding the steps have gathered
-    $(2^{-52}$ per step of the places' size, an estimate of that rounding), are decided as touching, a labelled estimate
-    (A0.27): the ranges leave the touch open.
+    place gathers Euler's $\frac{1}{2}|a| h^2$ per sub-step, $E/2^k$ over the step with
+    $E = \frac{1}{2}(|a_1| + |a_2|) \mathrm{d}t^2$, while the inputs' own ranges $\rho_0$ at the step's start do not
+    narrow. Past K = ⌈$\log_2(E/\rho_0)$⌉ halvings the gap's range lies within a factor two of its floor $\rho_0$, and
+    the inputs decide. K is at most 12. Past the cap the moment is bracketed on both sides, $\tau$ in [−A, T], A the
+    longest time the gap's range takes to close: places that touch exactly, the gap's range within the rounding the
+    steps have gathered $(2^{-52}$ per step of the places' size, an estimate of that rounding), are decided as touching,
+    a labelled estimate (A0.27): the ranges leave the touch open.
 
     The reading at the step's end may be early by up to A, under $3 \times  10^{-14} \mathrm{s}$ in the billiard runs. A
     contact surely made within the next step is resolved now, the reading covering both outcomes and the collided
@@ -1174,41 +1179,41 @@ quotients. The simulation layer, which may read Tier 9, gives the logarithm besi
     `STACKED_BALL_DROP`'s floor bounce is covered, its moment within a window of 0.1001 ms (twice the basketball's 0.22
     mm over 4.43 m/s): the basketball leaves at 4.43262 ± 0.00099 m/s, 2 g times half the window.
 
-    The ping-pong ball at 13.2167 ± 0.0020 m/s, 1.99104 times that, inside the audit's $3.91 \times  10^{-3}
-    \mathrm{m}/\mathrm{s}$ for a moment anywhere in the step. Its midpoint fell by $1.4 \times  10^{-3}
-    \mathrm{m}/\mathrm{s}$ from 13.2181, where the step's end stood for the contact. `AIR_TABLE`'s four oblique contacts
-    carry the turning of the line of centres within the bracket: Puck B leaves at $(-0.764704, 0.0588213) \pm  4.5
-    \times  10^{-6} \mathrm{m}/\mathrm{s}$ where main read $(-0.765519, 0.0597238) \pm  7.5 \times  10^{-12}
-    \mathrm{m}/\mathrm{s}, 8 \times  10^{-4} \mathrm{m}/\mathrm{s}$ away, the model error main left out (audit section
-    4.4, case 2). Through the chain Puck C ends at ± 0.0024 m/s. CROSSROADS's sticking pair ends at ± 1 mm in place, the
-    $\tau  w$ and $\tau  \Delta$ terms. Checked by `tests/test_tier4_momentum.py` (the re-stepping, the exact touch and
-    the covered branch) and
+    The ping-pong ball at 13.2167 ± 0.0020 m/s, 1.99104 times that, inside the audit's
+    $3.91 \times  10^{-3} \mathrm{m}/\mathrm{s}$ for a moment anywhere in the step. Its midpoint fell by
+    $1.4 \times  10^{-3} \mathrm{m}/\mathrm{s}$ from 13.2181, where the step's end stood for the contact. `AIR_TABLE`'s
+    four oblique contacts carry the turning of the line of centres within the bracket: Puck B leaves at
+    $(-0.764704, 0.0588213) \pm  4.5 \times  10^{-6} \mathrm{m}/\mathrm{s}$ where main read
+    $(-0.765519, 0.0597238) \pm  7.5 \times  10^{-12} \mathrm{m}/\mathrm{s}, 8 \times  10^{-4} \mathrm{m}/\mathrm{s}$
+    away, the model error main left out (audit section 4.4, case 2). Through the chain Puck C ends at ± 0.0024 m/s.
+    CROSSROADS's sticking pair ends at ± 1 mm in place, the $\tau  w$ and $\tau  \Delta$ terms. Checked by
+    `tests/test_tier4_momentum.py` (the re-stepping, the exact touch and the covered branch) and
     `tests/test_tier4_presets.py::test_the_ping_pong_ball_leaves_at_nearly_three_times_the_speed_of_the_fall`.
 14. A contact decided inside the step, before A5.47 refuses its end (2026-12-01,
     `docs/project/plans/archive/contact_in_step.md`). A body falling onto a sphere under its pull, collisions on, was
     refused by A5.47 (Principia I, Props. 70-73) at Verlet's second kick, before its contact was decided: Newton's
     cannon's 3 km/s shot stopped at t = 156 s with 0 collisions. Where A5.47 refuses the World's step and the scene
-    collides a pair, `Scene._contact_step` retakes the step from its start under an acceleration held as the range [-B,
-    B] on each axis, $B_i = \sum_j G m_j / s_{ij}^2$, $s_{ij}$ the radii's sum for a colliding pair (before the contact
-    the centres are no nearer) and $|d_0|/2$ for every other pair, proven by continuity where $|d_0| - |v_i - v_j| T -
-    \tfrac12 (B_i + B_j) T^2 \ge |d_0|/2$ with $T = 2 \Delta t$ (a covering contact lies within one step ahead). A5.47
-    kept where that least separation reaches a radius. Since $a(s)$ lies in the convex range at every $s$ before the
-    contact, $x(t) \in x_0 + v_0 t + \tfrac12 t^2 [-B, B]$ holds exactly.
+    collides a pair, `Scene._contact_step` retakes the step from its start under an acceleration held as the range
+    [-B, B] on each axis, $B_i = \sum_j G m_j / s_{ij}^2$, $s_{ij}$ the radii's sum for a colliding pair (before the
+    contact the centres are no nearer) and $|d_0|/2$ for every other pair, proven by continuity where
+    $|d_0| - |v_i - v_j| T - \tfrac12 (B_i + B_j) T^2 \ge |d_0|/2$ with $T = 2 \Delta t$ (a covering contact lies within
+    one step ahead). A5.47 kept where that least separation reaches a radius. Since $a(s)$ lies in the convex range at
+    every $s$ before the contact, $x(t) \in x_0 + v_0 t + \tfrac12 t^2 [-B, B]$ holds exactly.
 
     The pull is not read inside a radius. The contact plan (re-opening 13) decides on that state unchanged, through
-    `Scene._held_pull`. `Collision.places` holds each body's place at the moment of contact, $x_0 + v_0 s + \tfrac12 a
-    s^2$ over $s = \Delta t - \tau$. A "stick" joins the pair (`Scene._joined`): one velocity, the total momentum at the
-    step's end over the total mass, one acceleration $(m_1 a_1 + m_2 a_2)/(m_1 + m_2)$ from every other force. The field
-    omits their mutual pull and its A5.47 check (`Gravitation.by_stuck_pairs`), since on each member the pull and the
-    surface's push cancel. The cannon's shot lands at $t \in [156.4874, 156.5019]$ s (RK4 reference 156.4938 s) at (466
-    631 ± 23, 6 353 888 ± 20) m, and rests on the surface for 100 s with no refusal.
+    `Scene._held_pull`. `Collision.places` holds each body's place at the moment of contact,
+    $x_0 + v_0 s + \tfrac12 a s^2$ over $s = \Delta t - \tau$. A "stick" joins the pair (`Scene._joined`): one velocity,
+    the total momentum at the step's end over the total mass, one acceleration $(m_1 a_1 + m_2 a_2)/(m_1 + m_2)$ from
+    every other force. The field omits their mutual pull and its A5.47 check (`Gravitation.by_stuck_pairs`), since on
+    each member the pull and the surface's push cancel. The cannon's shot lands at $t \in [156.4874, 156.5019]$ s (RK4
+    reference 156.4938 s) at (466 631 ± 23, 6 353 888 ± 20) m, and rests on the surface for 100 s with no refusal.
 
     With collisions off, A5.47 refuses as before. Left out: a narrower box from the tidal bound $2 G M L/\rho^3$, the
     spin and friction of a glancing stick, a stuck pair parting. Extended (2026-12-01, plan items 6 and 7): a contact
-    decided after the World's step, which keeps no start, logs each place from the step's end back over its moment, $x -
-    v\tau + \tfrac12 \tau^2 a$ (the film's 6 km/s shot, decided "covering", had logged none). And a joined World holds
-    its start's ranges in the sensitivity's enclosure, unseeded, since seeding them made 21 inputs and 231 curvatures a
-    kick, against 2 for a free step (15.5 s a step against 1.1 s under cProfile at t = 158 s). A resting step now takes
-    the curvatures of a free one.
+    decided after the World's step, which keeps no start, logs each place from the step's end back over its moment,
+    $x - v\tau + \tfrac12 \tau^2 a$ (the film's 6 km/s shot, decided "covering", had logged none). And a joined World
+    holds its start's ranges in the sensitivity's enclosure, unseeded, since seeding them made 21 inputs and 231
+    curvatures a kick, against 2 for a free step (15.5 s a step against 1.1 s under cProfile at t = 158 s). A resting
+    step now takes the curvatures of a free one.
 
     The 3 km/s landing is unchanged bit for bit.

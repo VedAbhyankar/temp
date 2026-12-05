@@ -9,8 +9,8 @@ refuses (A7.19).
 
 A second scene fails as plainly. A steel block set at rest on a steel slope tilted 30° should stay put: a handbook gives
 0.74 for the coefficient of static friction of mild steel on mild steel. A block on such a slope stays on any slope up
-to atan 0.74 = 36.5°. Tier 7's contact can only push along its normal (A7.5). So the block slides away at $g \sin
-30\circ  = 4.91011 \mathrm{m}/\mathrm{s}^2 ([A$ block slides off a frictionless
+to atan 0.74 = 36.5°. Tier 7's contact can only push along its normal (A7.5). So the block slides away at
+$g \sin  30\circ  = 4.91011 \mathrm{m}/\mathrm{s}^2 ([A$ block slides off a frictionless
 slope](preset:BLOCK_ON_A_FRICTIONLESS_SLOPE)).
 
 The stack asks for a memory, the slope for a law of friction. Both answers rest on one idea that Tier 7 already used
@@ -57,11 +57,11 @@ makes Tier 7's operations in Tier 7's order: Tier 7's contact is the limit of Ti
 
 ## A memory
 
-A box resting on another needs the same impulse every step: its weight times the step, $m g \mathrm{d}t = 0.00982022 N
-s$ for a 1 kg box at 1 ms. Tier 7 starts each step's passes from zero. Ten passes of Gauss–Seidel over the stack's six
-points close the gap geometrically and leave part of it open. In the first step the floor's corners receive 0.01151 and
-0.01297 N s where each needs 0.0147303 N s. The first corner, solved first, takes less than the second, so the box
-turns.
+A box resting on another needs the same impulse every step: its weight times the step,
+$m g \mathrm{d}t = 0.00982022 N s$ for a 1 kg box at 1 ms. Tier 7 starts each step's passes from zero. Ten passes of
+Gauss–Seidel over the stack's six points close the gap geometrically and leave part of it open. In the first step the
+floor's corners receive 0.01151 and 0.01297 N s where each needs 0.0147303 N s. The first corner, solved first, takes
+less than the second, so the box turns.
 
 The physical fact is that a resting contact's force persists. Warm starting uses it: each point starts its solve from
 the impulse it held at the end of the step before, matched to the same point by the features that made it (the
@@ -105,13 +105,14 @@ on a stack whose rows couple strongly. A memory gains it once and keeps it.
 The solve runs on nominal values; the ranges are worked out beside it (A8.8). A velocity after the solve is widened by:
 
 - the ranges it had before, carried through the solve's derivative along its own run, each clamp as it fell;
-- what the passes leave undone, closed by one Newton step to the exact solution of the rows that act, $A \mathrm{d}z =
-  -r$ with $A = J M^{-1} \mathrm{J}^T$. Where two points and their friction repeat one another, A has no inverse. The
-  step is taken with $A + \delta{}I, \delta  a 1e-9$ share of its largest diagonal entry: the change of velocity it
-  gives is unique in the limit;
-- the spread of each row's direction over the geometries the ranges allow, projected by $I - M^{-1} \mathrm{J}^T
-  \mathrm{A}^{-1} J. A$ box resting flat on a floor rests at any tilt its range allows. So the rows that act take back
-  the part of the spread they hold. Only the part no row holds, a sideways push where nothing grips, remains;
+- what the passes leave undone, closed by one Newton step to the exact solution of the rows that act,
+  $A \mathrm{d}z = -r$ with $A = J M^{-1} \mathrm{J}^T$. Where two points and their friction repeat one another, A has
+  no inverse. The step is taken with $A + \delta{}I, \delta  a 1e-9$ share of its largest diagonal entry: the change of
+  velocity it gives is unique in the limit;
+- the spread of each row's direction over the geometries the ranges allow, projected by
+  $I - M^{-1} \mathrm{J}^T \mathrm{A}^{-1} J. A$ box resting flat on a floor rests at any tilt its range allows. So the
+  rows that act take back the part of the spread they hold. Only the part no row holds, a sideways push where nothing
+  grips, remains;
 - a coefficient's own range, and a sticking point that broke loose within the step, $(\mu_s - \mu_k) P_n$ along its row.
 
 Two lessons came from the stack. A range of 1e-16 carried through the passes as a quantity doubles at each of sixty
@@ -136,15 +137,15 @@ force over the mass.
 
 The pull is known to $g_r = 5.9e-8 \mathrm{m}/\mathrm{s}^2$, the range of the Earth's G M and radius. The carried force
 is the last impulse over dt. It is known to $m (e_(n-1) + e_(n-2)) / \mathrm{d}t$, the residual the passes left in the
-last two solves (A8.10). So $a_n$ carries the range $g_r + \epsilon_n / \mathrm{d}t$, with $\epsilon_n = e_(n-1) +
-e_(n-2)$. The planet's pull also varies over the region the step covers, by $\mathrm{d}g_n$.
+last two solves (A8.10). So $a_n$ carries the range $g_r + \epsilon_n / \mathrm{d}t$, with
+$\epsilon_n = e_(n-1) + e_(n-2)$. The planet's pull also varies over the region the step covers, by $\mathrm{d}g_n$.
 
 The step adds $\frac{1}{2} \mathrm{d}g_n \mathrm{d}t^2 (A5.28)$; $\mathrm{d}g_n$ holds the pull's own range twice, once
 at each end, $2 g_r$. The pull's gradient, at most $2 \mathrm{g} / R = 3.1e-6 \mathrm{s}^{-2}$ on the Earth, over the
-region's reach, which the test checks stays under 1 cm at every step: $\mathrm{d}g_n \le  2 g_r + 3.1e-8
-\mathrm{m}/\mathrm{s}^2$. The solve then declares the step's whole error, half the step's change of velocity times dt,
-and adds what Euler did not already declare (A8.8). The change of velocity runs from the start's range, $w_(n-1)$, to
-the solve's, $w_n$. Summed over N steps:
+region's reach, which the test checks stays under 1 cm at every step:
+$\mathrm{d}g_n \le  2 g_r + 3.1e-8 \mathrm{m}/\mathrm{s}^2$. The solve then declares the step's whole error, half the
+step's change of velocity times dt, and adds what Euler did not already declare (A8.8). The change of velocity runs from
+the start's range, $w_(n-1)$, to the solve's, $w_n$. Summed over N steps:
 
 $$
 R_N = R_0 + \Sigma_(n=1..N) [ \mathrm{d}t w_(n-1) + \frac{1}{2} (|a_n| + g_r + \epsilon_n / \mathrm{d}t) \mathrm{d}t^2 + \frac{1}{2} \mathrm{d}g_n \mathrm{d}t^2
@@ -175,9 +176,9 @@ else, step by step (the bound holds at each of the 1000 steps).
 
 The first derivation came out below the run, 3.80e-5 m against 4.12e-5 m. The difference lay in the steps where the
 force's range was large. There the engine was wrong. The solve subtracted what Euler had declared as the lower end of
-|a|'s range, $|a| - a_r$, and where a's range holds zero that lower end is below zero: at step $3, a = 0.17 \pm  4.0
-\mathrm{m}/\mathrm{s}^2$, and the subtraction added 1.9e-6 m. Euler's step widens the place by the upper end, $(|a| +
-a_r) \mathrm{d}t^2 / 2$.
+|a|'s range, $|a| - a_r$, and where a's range holds zero that lower end is below zero: at step
+$3, a = 0.17 \pm  4.0 \mathrm{m}/\mathrm{s}^2$, and the subtraction added 1.9e-6 m. Euler's step widens the place by the
+upper end, $(|a| + a_r) \mathrm{d}t^2 / 2$.
 
 The solve now subtracts exactly that (`declared._declared`, A8.8). The run's range fell from 4.12e-5 m to 2.876e-5 m.
 
@@ -201,8 +202,9 @@ with friction to stop the creep, would have the first settling alone.
 
 The force a constraint gives a body acts on it through the next step, $F_n = P_n / \mathrm{d}t (A8.10)$. At rest the
 exact force holds the weight, m g. The solve at step n starts from the velocity the last solve left, whose error from
-the exact one is $e_(n-1)$. Its impulse takes that error back as it holds the weight: $P_n = -m g \mathrm{d}t + m (e_n -
-e_(n-1))$. So $F_n$ is known to $m (|e_n| + |e_(n-1)|) / \mathrm{d}t$, the passes' residual of two steps.
+the exact one is $e_(n-1)$. Its impulse takes that error back as it holds the weight:
+$P_n = -m g \mathrm{d}t + m (e_n - e_(n-1))$. So $F_n$ is known to $m (|e_n| + |e_(n-1)|) / \mathrm{d}t$, the passes'
+residual of two steps.
 
 Each |e| is at most what the passes left undone, closed by the Newton step above. The force was first declared to
 $|e_n|$ alone. The held stretches (A8.19) showed it: on a 60° slope with $\mu_s = 2$ the residual swings between
@@ -442,12 +444,13 @@ $$
 a = g \sin  \theta  / (1 + k), F = m g \sin  \theta  k / (1 + k).
 $$
 
-The friction must lie in Coulomb's wedge, $F \le  \mu_s m g \cos  \theta$, so rolling needs $\mu_s \ge  \tan  \theta  k
-/ (1 + k)$: on 30°, 0.165 for a ball $(k = 2/5), 0.192$ for a disc $(k = 1/2)$ and 0.289 for a ring $(k = 1)$. Below
-that the body skids. The contact point does not move, so static friction does no work, and energy gives the same law: a
-fall $h = s \sin  \theta$ feeds the motion and the spin, $m g h = \frac{1}{2} m v^2 (1 + k)$, so $v^2 = 2 (g \sin
-\theta  / (1 + k)) s$, the speed of a body at the constant acceleration above. The mass and the radius cancel. In [A
-ball, a disc and a ring race down a 30° ramp](preset:ROLLING_RACE) three 1 kg steel rollers of radius 0.1 m reach
+The friction must lie in Coulomb's wedge, $F \le  \mu_s m g \cos  \theta$, so rolling needs
+$\mu_s \ge  \tan  \theta  k / (1 + k)$: on 30°, 0.165 for a ball $(k = 2/5), 0.192$ for a disc $(k = 1/2)$ and 0.289 for
+a ring $(k = 1)$. Below that the body skids. The contact point does not move, so static friction does no work, and
+energy gives the same law: a fall $h = s \sin  \theta$ feeds the motion and the spin,
+$m g h = \frac{1}{2} m v^2 (1 + k)$, so $v^2 = 2 (g \sin  \theta  / (1 + k)) s$, the speed of a body at the constant
+acceleration above. The mass and the radius cancel. In
+[A ball, a disc and a ring race down a 30° ramp](preset:ROLLING_RACE) three 1 kg steel rollers of radius 0.1 m reach
 17.5361, 16.3671 and 12.2753 m/s after 5 s.
 
 The closed forms at $g = 9.82022 \mathrm{m}/\mathrm{s}^2$ give 17.5361, 16.3670 and 12.2753 m/s. The disc's last 2.3e-5
@@ -514,9 +517,9 @@ $$
 Friction turns 2/7 of the energy of a ball struck without spin into heat. In [A cue ball slides, then rolls](preset:CUE_BALL_SLIDES_THEN_ROLLS) a 0.17 kg ball at 2 m/s on cloth at $\mu  = 0.2$ rolls from 0.290945 s at 1.42857 ± 0.0056 m/s, after 0.4988 m, its angular momentum about the origin kept at $-0.0097155 \mathrm{kg} \mathrm{m}^2/s$ and 0.097142 J of its 0.34 J gone to heat. A flat disc, $I = \frac{1}{2} m R^2$, would keep 2/3.
 
 The same law runs the player's spin shots. A blow between two balls passes through both centres and leaves the spins
-alone. The cue ball stops at it, nearly. Its spin, turned into motion by the cloth, decides where it goes. In [Follow,
-stun and draw](preset:FOLLOW_STUN_DRAW) three cue balls meet object balls at 1.5 m/s with $e = 0.95$: rolling, the cue
-ball follows at 0.453253 ± 0.11 m/s (the formula's 0.455357).
+alone. The cue ball stops at it, nearly. Its spin, turned into motion by the cloth, decides where it goes. In
+[Follow, stun and draw](preset:FOLLOW_STUN_DRAW) three cue balls meet object balls at 1.5 m/s with $e = 0.95$: rolling,
+the cue ball follows at 0.453253 ± 0.11 m/s (the formula's 0.455357).
 
 Sliding without spin, it stays at 0.0281535 ± 0.11 m/s (0.0267857). With backspin, it draws back at −0.400418 ± 0.11 m/s
 (−0.401786). The ranges are Tier 8's estimates for lasting contacts, wide enough at 1 ms steps to hold the stun ball's
@@ -549,16 +552,17 @@ whose place is known to a, the line's turn is a / L and the term is v a / L, alo
 turns with the bob's. That part is real, and it does not add up from step to step. The next solve projects the velocity
 onto the joint's tangent, $S = I - P$. A vector along the joint goes to zero under S.
 
-The ranges are kept per axis. The carry used $\Sigma_j |S_{ij}| r_j$: a radial part r d, written per axis as $r (|d_x|,
-|d_y|)$, comes out of |S| as $2 |d_x d_y| r$ across the joint. So each step added $(v / L) a \sin  2\phi$ to the
-velocity's range across the joint, with no factor dt. The place gained dt times that. The two ranges then grew as $\exp
-(t \sqrt{v \sin  2\phi  / (L \mathrm{d}t)})$: at $v = 2 \mathrm{m}/\mathrm{s}, 45 a$ second, the run's own 58.
+The ranges are kept per axis. The carry used $\Sigma_j |S_{ij}| r_j$: a radial part r d, written per axis as
+$r (|d_x|, |d_y|)$, comes out of |S| as $2 |d_x d_y| r$ across the joint. So each step added $(v / L) a \sin  2\phi$ to
+the velocity's range across the joint, with no factor dt. The place gained dt times that. The two ranges then grew as
+$\exp (t \sqrt{v \sin  2\phi  / (L \mathrm{d}t)})$: at $v = 2 \mathrm{m}/\mathrm{s}, 45 a$ second, the run's own 58.
 
-The fix carries that part as the vector it is (A8.8). The solve keeps each joint row's part, $u_p = M^{-1} \mathrm{J}^T
-\mathrm{A}^{-1} e_p$ times the row's reach, signed, beside the widths it declares. The next solve takes the parts out of
-each range and carries them by S as vectors, $|S u_p|$, the rest by |S| as before. The proof that this holds every error
-the box held: the error the term makes is $\sigma  u_p$ for some $\sigma$ in [−1, 1], since $|dJ_p w$'| is at most the
-reach. Between two solves an error is carried unchanged (the step adds widths, and the solve's own changes are nominal).
+The fix carries that part as the vector it is (A8.8). The solve keeps each joint row's part,
+$u_p = M^{-1} \mathrm{J}^T \mathrm{A}^{-1} e_p$ times the row's reach, signed, beside the widths it declares. The next
+solve takes the parts out of each range and carries them by S as vectors, $|S u_p|$, the rest by |S| as before. The
+proof that this holds every error the box held: the error the term makes is $\sigma  u_p$ for some $\sigma$ in [−1, 1],
+since $|dJ_p w$'| is at most the reach. Between two solves an error is carried unchanged (the step adds widths, and the
+solve's own changes are nominal).
 
 So the error at the next solve is a part of width at most $r - \Sigma  |u_p|$ plus $\Sigma  \sigma_p u_p$, and S maps it
 to S(part) $+ \Sigma  \sigma_p S u_p. A$ range narrower than the width declared has been set since by an edit or another
@@ -581,9 +585,9 @@ $$
 so |dᵢ − d₀ᵢ| ≤ s² |d₀ᵢ| + s |t₀ᵢ| (`joints.direction_range`,
 tested against 25 corner and edge gaps of each of 200 random ranges).
 
-With both, the same disc swung past the bottom ([A pendulum on a joint, released from
-level](preset:PENDULUM_FROM_LEVEL)), its ranges per axis ±0.0018 m at 0.3 s and ±0.021 m at 0.5 s. A 5° swing ran to
-2.114 s, one period, and refused.
+With both, the same disc swung past the bottom
+([A pendulum on a joint, released from level](preset:PENDULUM_FROM_LEVEL)), its ranges per axis ±0.0018 m at 0.3 s and
+±0.021 m at 0.5 s. A 5° swing ran to 2.114 s, one period, and refused.
 
 ### Why the ranges per axis still grew
 
@@ -591,8 +595,8 @@ The growth was first put down to Moore's wrapping effect: a box per axis around 
 $\omega  = v / L$ grows by about $1 + \omega  \mathrm{d}t a$ step, as e to the angle swept. The runs rule it out. The 5°
 swing sweeps about 0.35 rad in the period it lasts, yet its x range grew from 3.42e-4 m at 0.5 s to 0.295 m at 2.0 s, a
 factor of 9.4 every half second, 4.48 a second. And the swing from level grew twelvefold from 0.3 s to 0.5 s, sweeping
-0.73 rad. Printed step by step, the swing from level's terms at step 300 (θ = 65° from the vertical, $v = 2.89
-\mathrm{m}/\mathrm{s})$ show where it comes from:
+0.73 rad. Printed step by step, the swing from level's terms at step 300 (θ = 65° from the vertical,
+$v = 2.89 \mathrm{m}/\mathrm{s})$ show where it comes from:
 
 | Term at step 300 | Size | What it is |
 |---|---|---|
@@ -603,17 +607,18 @@ factor of 9.4 every half second, 4.48 a second. And the swing from level grew tw
 | the last step's part along the rod, v a / L, carried by the new I − P onto the turned tangent | 2.05e-5 m/s a step | the velocity's range across the rod |
 
 The last two are one error. Write the bob's true place a distance a along the tangent t from the nominal one. So the
-true rod's outward direction is $d + \epsilon  t, \epsilon  = a / L$. Linearised, the solve's velocity after, $(I - d
-d^T) w^+$, changes by $\delta{}w' = (I - d d^T) \delta{}w^+ - \epsilon  (w^+ \cdot  t) d - \epsilon  (w^+ \cdot  d) t$.
-The part along the rod, $-\epsilon  v d$, is the table's last line: the next step's I − P, about a rod turned by $\omega
-\mathrm{d}t$, carries it onto the tangent as $+\epsilon  v \omega  \mathrm{d}t t = +(v^2 / L)(a / L) \mathrm{d}t t$.
+true rod's outward direction is $d + \epsilon  t, \epsilon  = a / L$. Linearised, the solve's velocity after,
+$(I - d d^T) w^+$, changes by
+$\delta{}w' = (I - d d^T) \delta{}w^+ - \epsilon  (w^+ \cdot  t) d - \epsilon  (w^+ \cdot  d) t$. The part along the
+rod, $-\epsilon  v d$, is the table's last line: the next step's I − P, about a rod turned by $\omega  \mathrm{d}t$,
+carries it onto the tangent as $+\epsilon  v \omega  \mathrm{d}t t = +(v^2 / L)(a / L) \mathrm{d}t t$.
 
-The part across, $-\epsilon  (w^+ \cdot  d) t$, is the push across the rod; $w^+ \cdot  d = (v^2 / L + g \cos  \theta)
-\mathrm{d}t$ is the outward speed the drift and the pull gave the bob before the solve. So the push is $-(v^2 / L + g
-\cos  \theta)(a / L) \mathrm{d}t t$. Added, the $v^2$ parts cancel, and the tangential error obeys $\delta{}u$' $=
-\delta{}u - (g \cos  \theta  / L) a \mathrm{d}t$: the pendulum's own variational equation, a'' $= -(g / L) \cos  \theta
-a$, whose solutions oscillate at $\sqrt{g / L} = 3.13 a$ second. Declared as widths, each by its size, the two add,
-$\delta{}u$'
+The part across, $-\epsilon  (w^+ \cdot  d) t$, is the push across the rod;
+$w^+ \cdot  d = (v^2 / L + g \cos  \theta) \mathrm{d}t$ is the outward speed the drift and the pull gave the bob before
+the solve. So the push is $-(v^2 / L + g \cos  \theta)(a / L) \mathrm{d}t t$. Added, the $v^2$ parts cancel, and the
+tangential error obeys $\delta{}u$' $= \delta{}u - (g \cos  \theta  / L) a \mathrm{d}t$: the pendulum's own variational
+equation, a'' $= -(g / L) \cos  \theta  a$, whose solutions oscillate at $\sqrt{g / L} = 3.13 a$ second. Declared as
+widths, each by its size, the two add, $\delta{}u$'
 
 $$
 = \delta{}u + (2 v^2 / L + g \cos  \theta)(a / L) \mathrm{d}t,
@@ -638,8 +643,8 @@ is a square frame, orthogonal, and r a box in it. It holds the error's part alon
 the nominal ones both move on. L restores the velocity's part across the joints, which follows the places: a true body
 on its joint moves along it, $J(q$*) w* $= 0$, so $J \delta{}w = -J$ ŵ − H δq − (second order), H δq = (dJ $\delta{}q)$
 ŵ. The $n_k$ are the parts across the joints that follow no error: the joint's gap C, the curvature beyond first order,
-a gap g + D having |g + D| − |g| − d · D between 0 and $|D|^2 / (2 (|g| - |D|))$, and the second-order rate, $d = g /
-|g|$ having second derivatives below $3 / |g|^2$.
+a gap g + D having |g + D| − |g| − d · D between 0 and $|D|^2 / (2 (|g| - |D|))$, and the second-order rate,
+$d = g / |g|$ having second derivatives below $3 / |g|^2$.
 
 One step maps the error, to first order, by $D = \Pi  [[I, \mathrm{d}t I], [G, (I - P) + \mathrm{d}t G]]$: the drift,
 the solve at the drifted places with its derivative G in them (checked against central differences of the solve, to
@@ -662,17 +667,17 @@ $$
 
 and Dunkl and Williams's inequality
 $|g / |g| - h / |h|| \le  2 |g - h| / (|g| + |h|) (C. F$. Dunkl and K. S. Williams, American Mathematical Monthly 71, 1964,
-53) bounds the pull's part across the rod by $|E| \le  |z| \Sigma  (|v| + |\Delta{}v|) \mathrm{d}t / (2 L - \delta), |z|
-    / \mathrm{d}t$ the pull at its mean over the step. At the bottom of the swing from level that is 6.5e-5 m/s a step.
-    The run shows it is real: with it left out, the range at 0.6 s is 2.7 mm. The true bob lies 3.66 mm from the nominal
-    one.
+53) bounds the pull's part across the rod by
+    $|E| \le  |z| \Sigma  (|v| + |\Delta{}v|) \mathrm{d}t / (2 L - \delta), |z| / \mathrm{d}t$ the pull at its mean over
+    the step. At the bottom of the swing from level that is 6.5e-5 m/s a step. The run shows it is real: with it left
+    out, the range at 0.6 s is 2.7 mm. The true bob lies 3.66 mm from the nominal one.
 
-With $B = [D L Q$, the generators], a Householder factorisation $B = Q' R, B$'s columns ordered by their reach $|B_j|
-r_j$, turns the frame: $Q'$'s first column follows the longest direction of the set, and $r' = |Q'^T B| r$. The frame is
-kept in (places, $\tau$ velocities), $\tau  = \sqrt{L / g} = 0.32 \mathrm{s}$ for a 1 m pendulum, where the swing's
-error turns as a rotation. In metres and metres per second it turns along an ellipse, and a square frame wraps it. Every
-float is rounded up, the frame's departure from a right angle $\lVert Q'^T Q' - I\rVert$ is added to $r'$. Each axis's
-range is the smaller of $|L Q'| r' + \Sigma  |n_k| c_k$ and the box around B.
+With $B = [D L Q$, the generators], a Householder factorisation $B = Q' R, B$'s columns ordered by their reach
+$|B_j| r_j$, turns the frame: $Q'$'s first column follows the longest direction of the set, and $r' = |Q'^T B| r$. The
+frame is kept in (places, $\tau$ velocities), $\tau  = \sqrt{L / g} = 0.32 \mathrm{s}$ for a 1 m pendulum, where the
+swing's error turns as a rotation. In metres and metres per second it turns along an ellipse, and a square frame wraps
+it. Every float is rounded up, the frame's departure from a right angle $\lVert Q'^T Q' - I\rVert$ is added to $r'$.
+Each axis's range is the smaller of $|L Q'| r' + \Sigma  |n_k| c_k$ and the box around B.
 
 The ranges are first-order estimates. The true error after the step is D e + the step's own error + terms beyond first
 order. Each term lies in the set, with two approximations. D is taken at the nominal state. Lohner (1987) and Nedialkov
@@ -706,8 +711,8 @@ where the 5° swing refuses at 1.944 s with each row's turn within the step decl
 The ranges per axis left out a term that Lohner's frame carried: the row turns while its impulse acts. The solve applies
 each row's impulse along the row at the drifted places $q^+ = q + \mathrm{d}t w$, and keeps its rate there. The true
 force acts along the row as it turns through the step. The true velocity after keeps the row at the step's true end. A
-pinned bar 1 m long, released level, shows both at its first step. The pin's lever arm turns by $\frac{1}{2} \alpha
-\mathrm{d}t^2 = 7.35e-6 \mathrm{rad}$ within the step
+pinned bar 1 m long, released level, shows both at its first step. The pin's lever arm turns by
+$\frac{1}{2} \alpha  \mathrm{d}t^2 = 7.35e-6 \mathrm{rad}$ within the step
 
 $$
 (\alpha  = m g (L / 2) / I_{\mathrm{pin}} = 14.7 \mathrm{rad}/\mathrm{s}^2),
@@ -727,8 +732,8 @@ $$
 |x(s) - x^+| \le  |\Delta{}v| (s - t) + |v_0| (t + \mathrm{d}t - s),
 $$
 
-with $|\Delta{}v|$ the largest change of velocity within the step. Its mean over the step is at most $(|v_0| +
-|\Delta{}v|) \mathrm{d}t / 2$. Its largest value $\mathrm{max}(|v_0|, |\Delta{}v|) \mathrm{d}t$. At the end,
+with $|\Delta{}v|$ the largest change of velocity within the step. Its mean over the step is at most
+$(|v_0| + |\Delta{}v|) \mathrm{d}t / 2$. Its largest value $\mathrm{max}(|v_0|, |\Delta{}v|) \mathrm{d}t$. At the end,
 $x_{\mathrm{end}} - x^+ = \int  (v - v_0)$ du $= \Delta{}v \mathrm{d}t / 2$ for a force steady through the step, the
 widening A8.8 declares on the place. The orientation follows the same three bounds with $\omega . A$ point at an offset
 r moves by at most $|\Delta{}x| + |r| |\Delta \theta |$, since a turn by $\phi$ moves r by at most $|r| |\phi |$.
@@ -744,12 +749,12 @@ Each kind of row turns in its own way:
   it (A7.10). A fresh contact's rows are already widened by the drift, over every state the step passes through.
 - A lever arm r × d changes by at most $|\Delta{}r| + |r| |\Delta{}d|$.
 
-The two effects enter `declared.geometric` beside the spread over the ranges. The impulse's error is $E = \int  M^{-1}
-(J(s) - J^+)^T \lambda (s) \mathrm{d}s$. Taken at its mean pull, $\lambda  = P / \mathrm{d}t$, it is at most $(|P| +
-|\delta{}P|)$ times the mean of $|J(s) - J^+|$, with $|\delta{}P| = |\Delta{}J w'| / K$ the change the rate's reach
-makes in the impulse. A body that starts from rest on a level rod has $P = 0$ at its first step, and $\delta{}P$ carries
-the whole term there. The rows that act take back the part of E along themselves, $I - M^{-1} \mathrm{J}^T
-\mathrm{A}^{-1} \mathrm{J}$, as they take back the spread.
+The two effects enter `declared.geometric` beside the spread over the ranges. The impulse's error is
+$E = \int  M^{-1} (J(s) - J^+)^T \lambda (s) \mathrm{d}s$. Taken at its mean pull, $\lambda  = P / \mathrm{d}t$, it is
+at most $(|P| + |\delta{}P|)$ times the mean of $|J(s) - J^+|$, with $|\delta{}P| = |\Delta{}J w'| / K$ the change the
+rate's reach makes in the impulse. A body that starts from rest on a level rod has $P = 0$ at its first step, and
+$\delta{}P$ carries the whole term there. The rows that act take back the part of E along themselves,
+$I - M^{-1} \mathrm{J}^T \mathrm{A}^{-1} \mathrm{J}$, as they take back the spread.
 
 The rate at the end adds $-M^{-1} \mathrm{J}^T \mathrm{A}^{-1} \Delta{}J_{\mathrm{end}} w'$, with
 $\Delta{}J_{\mathrm{end}}$ the row's turn over the place's own error, $\Delta{}v \mathrm{d}t / 2$. The turn needs
@@ -858,15 +863,15 @@ inertia the same weights would fall at $0.0972 \mathrm{m}/\mathrm{s}^2, a$ third
 
 Amontons loaded his blocks and measured the pull with springs (D8.1). The hanger over a wheel is the later classroom
 form of his law. A block of mass m on a table, pulled by a string over the wheel from its right face horizontally to the
-wheel's leftmost point, and by a hanger of mass W below the wheel's rightmost point. Its friction is $\mu_s = \mu_k =
-\mu$, Amontons's third. At rest the block holds while $W g \le  \mu  m g$.
+wheel's leftmost point, and by a hanger of mass W below the wheel's rightmost point. Its friction is
+$\mu_s = \mu_k = \mu$, Amontons's third. At rest the block holds while $W g \le  \mu  m g$.
 
 So the threshold is $W_{\mathrm{th}} = \mu  m$, whatever the contact's area, since the engine's law takes friction as
-$\mu$ times the normal force (A8.1). Sliding, the block and hanger share one tension T, with $(m + W) a = W g - \mu  m
-g$. So a = g (W − μ m) / (m + W). [Amontons's block and hanger, his third](preset:AMONTONS_STRING_AND_WEIGHT) shows the
-law in a run: a 0.34 kg hanger slides the 1 kg block at 0.0488576 ± 0.000021 m/s after 1 s, against the calculator's
-0.0488571 m/s, and in the same scene a 0.332 kg hanger holds the block, the threshold of one third of its mass whatever
-its width.
+$\mu$ times the normal force (A8.1). Sliding, the block and hanger share one tension T, with
+$(m + W) a = W g - \mu  m g$. So a = g (W − μ m) / (m + W).
+[Amontons's block and hanger, his third](preset:AMONTONS_STRING_AND_WEIGHT) shows the law in a run: a 0.34 kg hanger
+slides the 1 kg block at 0.0488576 ± 0.000021 m/s after 1 s, against the calculator's 0.0488571 m/s, and in the same
+scene a 0.332 kg hanger holds the block, the threshold of one third of its mass whatever its width.
 
 ### The runs
 
@@ -883,10 +888,10 @@ Figures are illustrative where marked; Atwood's own apparatus is not yet traced.
 | same, $W = 0.335 \mathrm{kg}, 0.5 \mathrm{s}$, widths 0.2 and 0.05 m | 0.0061303 m/s | 0.0061300 m/s | agree |
 
 Illustrative figures of `ATWOODS_MACHINE`: masses 0.51 kg and 0.50 kg. A brass wheel of 5 cm radius and 1 cm thickness,
-$M = 8500 \mathrm{kg}/\mathrm{m}^3 \times  \pi  R^2 \times  0.01 \mathrm{m} = 0.66759 \mathrm{kg}, I / R^2 = M / 2 =
-0.33380 \mathrm{kg}$; $g = 9.82022 \mathrm{m}/\mathrm{s}^2 (A5.27)$. The constraint's length: at every step of the 2 s
-run the string's length range contains $L = 2 \mathrm{m}$, and at 2 s it is ±0.033 m, a width of 0.065 m. The projection
-holds the nominal length to $4.4 \times  10^{-16} \mathrm{m}$. At 1 ms the forces the run reports are the closed form's:
+$M = 8500 \mathrm{kg}/\mathrm{m}^3 \times  \pi  R^2 \times  0.01 \mathrm{m} = 0.66759 \mathrm{kg}, I / R^2 = M / 2 = 0.33380 \mathrm{kg}$;
+$g = 9.82022 \mathrm{m}/\mathrm{s}^2 (A5.27)$. The constraint's length: at every step of the 2 s run the string's length
+range contains $L = 2 \mathrm{m}$, and at 2 s it is ±0.033 m, a width of 0.065 m. The projection holds the nominal
+length to $4.4 \times  10^{-16} \mathrm{m}$. At 1 ms the forces the run reports are the closed form's:
 $T_1 = 4.97105 \mathrm{N}$ on the heavy weight and $T_2 = 4.94665 \mathrm{N}$ on the light one, upward.
 
 The wheel's torque $R (T_1 - T_2) = 0.00121966 N m$ against $I a / R = 0.0012197 N m$. The range carries the bodies'
@@ -1090,9 +1095,9 @@ docs/notes/UNIVERSES.md).
 
 [A universe whose sliding friction pushes](preset:FRICTION_THAT_PUSHES) admits $\mu_k = -0.2. A$ block shoved at 1 m/s
 on a flat floor speeds up at $0.2 \mathrm{g} = 1.96404 \mathrm{m}/\mathrm{s}^2$, to 2.96405 ± 0.0039 m/s after a second.
-The ledger books −3.89278 J of heat, the block's gain in kinetic energy, $\frac{1}{2} (2.96404^2 - 1^2) = 3.89277
-\mathrm{J}$, from nowhere. Friction against the sliding is what makes a rubbing contact a one-way door, motion into
-heat: the second law at a contact.
+The ledger books −3.89278 J of heat, the block's gain in kinetic energy,
+$\frac{1}{2} (2.96404^2 - 1^2) = 3.89277 \mathrm{J}$, from nowhere. Friction against the sliding is what makes a rubbing
+contact a one-way door, motion into heat: the second law at a contact.
 
 [A universe whose sliding grips harder than rest](preset:STATIC_BELOW_KINETIC) admits $\mu_s = 0.7$ below $\mu_k = 0.9$.
 On a 40° slope rest cannot hold the block (it needs 6.31232 N, rest gives 5.26591 N), and sliding would stop it at once
@@ -1144,10 +1149,10 @@ atan $\mu_s$ rest, above it a slide at an acceleration of at least zero.
    m/s in the step ending at 0.4514 s, and stood at 13.30 m/s a step later. At $e = 1.2$ the speed went from 5.32 to
    15.07 m/s, at $e = 0.8$ from 3.55 to 11.52 m/s. The contact began within the bounce's step.
 
-   Its impulse, (1 + e) m u = 4.43 N s at $e = 1$, was carried into the next step as a force, $P / \mathrm{d}t = 22 200
-   N (A8.10)$, and as a warm start. The disc had left the floor's margin. So no solve of the next step took that force
-   out. It added $P / m = 8.87 \mathrm{m}/\mathrm{s}$ in 0.2 ms. The calculator's cross-check refused at 0.4518 s (15.07
-   against 24.82 m/s at $e = 1.2)$.
+   Its impulse, (1 + e) m u = 4.43 N s at $e = 1$, was carried into the next step as a force,
+   $P / \mathrm{d}t = 22 200 N (A8.10)$, and as a warm start. The disc had left the floor's margin. So no solve of the
+   next step took that force out. It added $P / m = 8.87 \mathrm{m}/\mathrm{s}$ in 0.2 ms. The calculator's cross-check
+   refused at 0.4518 s (15.07 against 24.82 m/s at $e = 1.2)$.
 
    A8.6's check did not, since it asked only whether the pair had touched the step before. The check now stands on the
    line of the warm start, `ContactConstraint.warm`: a point that is fresh or separating $(u_0 > 0)$ starts from none,
@@ -1185,9 +1190,9 @@ atan $\mu_s$ rest, above it a slide at an acceleration of at least zero.
 4. A round body leaves a convex corner (2026-10-11, A8.25): *The leave rule (A8.25), and what remains*.
 5. A round body's rows act at its rim (2026-10-11, A8.23). A 1 cm ball rolling at 1.84 m/s off a 0.7 m table reached the
    floor at 3.7 m/s, 3.4 mm deep after its step. The rows took the manifold's point, the overlap's midpoint, as where
-   they act, $R - d/2 = 8.28 \mathrm{mm}$ from the centre. So the friction row read the rolling point's speed as $v +
-   \omega  (R - d/2) = 1.8397 - 184.065 \times  0.00828 = 0.316 \mathrm{m}/\mathrm{s}, a$ slide. Its impulse of −0.116 N
-   s left the ball at 1.72333 m/s and −208.158 rad/s, rolling ever after on a radius of 8.28 mm.
+   they act, $R - d/2 = 8.28 \mathrm{mm}$ from the centre. So the friction row read the rolling point's speed as
+   $v + \omega  (R - d/2) = 1.8397 - 184.065 \times  0.00828 = 0.316 \mathrm{m}/\mathrm{s}, a$ slide. Its impulse of
+   −0.116 N s left the ball at 1.72333 m/s and −208.158 rad/s, rolling ever after on a radius of 8.28 mm.
 
    The fresh contact's arm in the ranges, the point less the centre, carried the centre's range twice. Its spread over
    the spin of 184 rad/s gave ±0.34 m/s and ±86 rad/s in the landing's step, ±0.97 m/s and ±160 rad/s after. Re-opening
@@ -1198,8 +1203,8 @@ atan $\mu_s$ rest, above it a slide at an acceleration of at least zero.
    (`tests/test_tier8_folio_shelf.py`). `CHAIN_OF_JOINTS`, `LADDER_SLIPS`, `STACK_OF_TEN`, `BALL_BOUNCES_BACK` and
    `CUE_BALL_SLIDES_THEN_ROLLS` print byte for byte as before; `ROLLING_RACE`'s end is unchanged, its logged impulses'
    ranges moving at 1e-19; `FOLLOW_STUN_DRAW`'s follow cue ball, which strikes the object ball 0.15 mm deep, ends at
-   0.453253 m/s where it read 0.453283: its angular momentum about the cloth, kept from the blow on, gives $(5 v - 2 R
-   \omega)/7 = 0.453254 \mathrm{m}/\mathrm{s}$, which the run now meets to 1e-6.
+   0.453253 m/s where it read 0.453283: its angular momentum about the cloth, kept from the blow on, gives
+   $(5 v - 2 R \omega)/7 = 0.453254 \mathrm{m}/\mathrm{s}$, which the run now meets to 1e-6.
 
 ### Galileo's folio 116v, at the table's edge
 
@@ -1225,10 +1230,10 @@ $$
 $$
 
 which is R: the corner branch is taken, the disc's distance is R within its range. The corner's normal $n = g / |g|$ is
-the first quantity with a range it cannot shed. Its direction range is the gap's range over the distance, $2.9e-3 /
-0.00999 = \pm 0.29 \mathrm{rad}, a$ division by a distance of order R. In the same step the spin's range goes from ±0.31
-to ±191 rad/s. The velocity's from ±2.4e-3 to ±0.26 m/s: the corner row, with arm −R n (A8.23) and its normal of ±0.29
-rad, is the first row to act with this range.
+the first quantity with a range it cannot shed. Its direction range is the gap's range over the distance,
+$2.9e-3 / 0.00999 = \pm 0.29 \mathrm{rad}, a$ division by a distance of order R. In the same step the spin's range goes
+from ±0.31 to ±191 rad/s. The velocity's from ±2.4e-3 to ±0.26 m/s: the corner row, with arm −R n (A8.23) and its normal
+of ±0.29 rad, is the first row to act with this range.
 
 The rolling row's spin inherits it. Before 0.598 s the same ±0.28 rad angle is present in the gap's ranges. But no row
 uses it, so the spin's range stays at 0.31. The jump is therefore the corner row's activation. No growth of the range
@@ -1258,8 +1263,8 @@ exists only when $h \le  0.7 R$. Galileo's drops are 0.28 to 0.94 m and a ball o
 so N is negative as the ball reaches the corner: the ball leaves the edge at once, with its centre at R above the corner
 and horizontal speed v, and flies with its spin, the spin unchanged, as no torque acts in the air. A pivot about the
 edge, with N reaching zero at some angle, does not occur for these drops: it needs a ball whose radius exceeds 1.4 times
-the drop. The inertia does not enter the condition itself: friction acts along the tangent, so the radial equation $m
-v^2/R = m g \cos  \theta  - N$ holds for a sliding block, a rolling disc and a rolling ball alike.
+the drop. The inertia does not enter the condition itself: friction acts along the tangent, so the radial equation
+$m v^2/R = m g \cos  \theta  - N$ holds for a sliding block, a rolling disc and a rolling ball alike.
 
 The condition for leaving is $v^2 > g R \cos  \theta$ at that instant. The inertia enters through $v(\theta)$ alone, the
 10/7 above. A8.25 ends the contact at the first step boundary after the centre passes the corner's vertical, late by at
@@ -1321,8 +1326,9 @@ abstract of the Italian National Institute for Astrophysics (INAF, 2023, indico.
 
 Drake (1973, Isis 64), Hill (1988, Isis 79) and Naylor (1980, Isis 71) remain to be consulted. The punto, 0.94 mm (Drake
 1990, p. 10), with his other reading of 29/30 mm 0.027 mm away, sets the drawing's scale alone. Galileo's distances
-carry no uncertainty. Their scatter about $d = c h^{1/2}$ with c fitted is 1.41 % with four degrees of freedom, $\sigma
-= 11.3$ to 21.1 punti (DATA.md, rule 3), which tests a coefficient set from elsewhere and cannot test the power ½.
+carry no uncertainty. Their scatter about $d = c h^{1/2}$ with c fitted is 1.41 % with four degrees of freedom,
+$\sigma  = 11.3$ to 21.1 punti (DATA.md, rule 3), which tests a coefficient set from elsewhere and cannot test the power
+½.
 
 | h (punti) | Galileo | rolling run | $\sqrt{20hH/7}$ | $\sigma$ from it | sliding run | $\sqrt{4hH}$ | $\sigma$ from it |
 |---|---|---|---|---|---|---|---|
@@ -1342,8 +1348,8 @@ would give. The sliding law disagrees with all five. The folio's power, 0.5152 �
 The five comparisons are not five independent tests. Their $\sigma$ is the fit's residual scatter, an estimate from four
 degrees of freedom and itself uncertain by about $1/\sqrt{8}, 35$ %. So a separation of k such $\sigma$ is weaker than k
 standard uncertainties: 3.77 of them carry the two-sided chance of $2.3\sigma$ under Student's t with four degrees of
-freedom. The quantity the scatter can test is the coefficient c of $d = c h^{1/2}$, common to the five. Fitted, $c =
-46.994 \mathrm{punti}^{1/2}$, its $\sigma$ estimated from the scatter as $s/\sqrt{5} = 0.63$ %.
+freedom. The quantity the scatter can test is the coefficient c of $d = c h^{1/2}$, common to the five. Fitted,
+$c = 46.994 \mathrm{punti}^{1/2}$, its $\sigma$ estimated from the scatter as $s/\sqrt{5} = 0.63$ %.
 
 The rolling law with $H = 828$ punti gives $\sqrt{20 H / 7} = 48.639, 3.50$ % above, 5.5 such $\sigma  (2.8\sigma$ under
 Student's t). The sliding law $\sqrt{4 H} = 57.550, 32$ of them. With the table at 828 punti the rolling law matches the

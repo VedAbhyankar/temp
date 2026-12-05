@@ -5,15 +5,15 @@
 The deflection of starlight at the limb is the preset [SUN_BENDS_LIGHT](preset:SUN_BENDS_LIGHT).
 
 Tier 15b's geodesics have no null orbit. The only value the engine could state for a ray grazing the Sun was Soldner's
-(1801): a massive particle at speed c under Newton's law, $2GM/(c^2 b) = 0.8756$ arcseconds at $b = R_{\mathrm{sun}} =
-6.957 \times 10^8 \mathrm{m}$. Measured values: Sobral $1.98$ and Príncipe $1.61$ arcseconds, with probable errors of
-$0.12$ and $0.30$, standard uncertainties $0.178$ and $0.445$ by $\sigma = \mathrm{PE}/0.6745$ (Dyson, Eddington and
-Davidson, Phil. Trans. R.
+(1801): a massive particle at speed c under Newton's law, $2GM/(c^2 b) = 0.8756$ arcseconds at
+$b = R_{\mathrm{sun}} = 6.957 \times 10^8 \mathrm{m}$. Measured values: Sobral $1.98$ and Príncipe $1.61$ arcseconds,
+with probable errors of $0.12$ and $0.30$, standard uncertainties $0.178$ and $0.445$ by $\sigma = \mathrm{PE}/0.6745$
+(Dyson, Eddington and Davidson, Phil. Trans. R.
 
-Soc. A 220, 291, 1920, section 39, p. 331, read 2026-10-18; DOI 10.1098/rsta.1920.0009); VLBI, $\gamma = 0.99983 \pm
-0.00045$ (Lambert and Le Poncin-Lafitte, A&A 499, 331, 2009, DOI 10.1051/0004-6361/200911714). Soldner disagrees with
-Sobral ($6.2\sigma$) and VLBI beyond $5\sigma$. It agrees with Príncipe at $1.7\sigma$. So that plate alone does not
-exclude it.
+Soc. A 220, 291, 1920, section 39, p. 331, read 2026-10-18; DOI 10.1098/rsta.1920.0009); VLBI,
+$\gamma = 0.99983 \pm 0.00045$ (Lambert and Le Poncin-Lafitte, A&A 499, 331, 2009, DOI 10.1051/0004-6361/200911714).
+Soldner disagrees with Sobral ($6.2\sigma$) and VLBI beyond $5\sigma$. It agrees with Príncipe at $1.7\sigma$. So that
+plate alone does not exclude it.
 
 ## The null orbit
 
@@ -46,11 +46,12 @@ step-doubling estimate and the gap to the series, $2.5 \times 10^{-10}$ arcsecon
 
 VLBI measures $\gamma$, the factor in $\delta = (1 + \gamma)/2 \times 4$GM/($c^2 b$) to first order. The run is set
 beside it through its own $\gamma$, $2(\delta - \delta_2)/\delta_1 - 1$ (`deflection.ppn_gamma`), with $\delta_1$ and
-$\delta_2$ the first- and second-order terms at the run's radius. So no radius enters: the run'$s \gamma$ is $1 - 2.9
-\times 10^{-10}$, an estimate, $0.4\sigma$ above $0.99983 \pm 0.00045$. Soldner'$s \gamma$ is 0, $2222\sigma$ below. As
-a deflection at the IAU radius the same comparison reads $(1 + \gamma)/2 \times 1.751190 + 0.000011 = 1.75105 \pm
-0.00039$ arcseconds, with the run at 1.75120, $0.4\sigma$ above. The earlier $2.2\sigma$ came from setting the run at
-$6.957 \times 10^8$ m against $(1 + \gamma)/2 \times 1.7505$, a value for a radius near $6.960 \times 10^8$ m.
+$\delta_2$ the first- and second-order terms at the run's radius. So no radius enters: the run'$s \gamma$ is
+$1 - 2.9 \times 10^{-10}$, an estimate, $0.4\sigma$ above $0.99983 \pm 0.00045$. Soldner'$s \gamma$ is 0, $2222\sigma$
+below. As a deflection at the IAU radius the same comparison reads
+$(1 + \gamma)/2 \times 1.751190 + 0.000011 = 1.75105 \pm 0.00039$ arcseconds, with the run at 1.75120, $0.4\sigma$
+above. The earlier $2.2\sigma$ came from setting the run at $6.957 \times 10^8$ m against
+$(1 + \gamma)/2 \times 1.7505$, a value for a radius near $6.960 \times 10^8$ m.
 
 ## Assumptions
 
@@ -129,11 +130,12 @@ Earth at 1 AU, the probe at 6 AU, $b = 1.6$ R_sun (the geometry from the brief, 
 
 Klioner and Zschocke (2010, Class. Quantum Grav. 27, 075015, DOI 10.1088/0264-9381/27/7/075015; arXiv:1001.2133, read in
 full) write the coordinate time of one leg, with R the chord between the endpoints, x1 and x0 their distances from the
-Sun and $d = |x1 \times x0|/R$ the chord's distance from the Sun, as $c\tau = R + (1 + \gamma) m \log[(x1 + x0 + R)/(x1
-+ x0 - R)]$ $- ½(1 + \gamma)^2 m^2 R(R^2 - (x1 - x0)^2)/|x1 \times x0|^2 + O(m^3)$, m = GM/c² (their eq. 72). Their
-enhanced term is negative: $-0.012058 \mu s$ in the round trip at $d = 1.112 \times 10^9$ m, which lies 680 km inside b.
-The first-order $\log$ at d exceeds the one at b by $+0.024093 \mu s$. The two sum to $+0.012035 \mu s$, the run's
-second-order term at $b (0.012042 \mu s)$ to 8 ps.
+Sun and $d = |x1 \times x0|/R$ the chord's distance from the Sun, as
+$c\tau = R + (1 + \gamma) m \log[(x1 + x0 + R)/(x1 + x0 - R)]$
+$- ½(1 + \gamma)^2 m^2 R(R^2 - (x1 - x0)^2)/|x1 \times x0|^2 + O(m^3)$, m = GM/c² (their eq. 72). Their enhanced term is
+negative: $-0.012058 \mu s$ in the round trip at $d = 1.112 \times 10^9$ m, which lies 680 km inside b. The first-order
+$\log$ at d exceeds the one at b by $+0.024093 \mu s$. The two sum to $+0.012035 \mu s$, the run's second-order term at
+$b (0.012042 \mu s)$ to 8 ps.
 
 Their eq. 72 with the chord's d gives $255.735793 \mu s$ against the run'$s 255.735969 \mu s$, 0.18 ns apart. The sign
 of the enhanced term is the sign of their eq. 72 in d; the engine's second-order term is a difference against the

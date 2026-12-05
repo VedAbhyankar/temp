@@ -213,10 +213,10 @@ For u > 0 the step is $c_i' = (1 - C) c_i + C c$_{i-1}: each place's dye stays w
 downstream with weight C. Read as a distribution of the dye over places, one step adds a two-point displacement, 0 with
 weight 1 - C and dx with weight C. Its weights sum to one, so the mass is kept.
 
-Its mean is $C \mathrm{dx} = u \mathrm{dt}$, so the centre moves at u. Its variance is $C \mathrm{dx}^2 - (C
-\mathrm{dx})^2 = C$ (1 - C) dx². On a periodic grid with the dye off the seam the variances of the steps add. So the
-variance grows at $C (1 - C) \mathrm{dx}^2 / \mathrm{dt} = 2$ D_num per unit time, with D_num = u dx (1 - C) / 2 for
-every profile and every C in [0, 1], to every order.
+Its mean is $C \mathrm{dx} = u \mathrm{dt}$, so the centre moves at u. Its variance is
+$C \mathrm{dx}^2 - (C \mathrm{dx})^2 = C$ (1 - C) dx². On a periodic grid with the dye off the seam the variances of the
+steps add. So the variance grows at $C (1 - C) \mathrm{dx}^2 / \mathrm{dt} = 2$ D_num per unit time, with D_num = u dx
+(1 - C) / 2 for every profile and every C in [0, 1], to every order.
 
 ### Operator splitting (labelled)
 
@@ -531,11 +531,11 @@ The arrows are drawn by viz/flow_view.py beside the other systems. The vortex ha
 refused for it. The cavity refuses a step past its explicit bound (A13a.2.2).
 
 [The Taylor–Green vortex, projected](preset:TAYLOR_GREEN_PROJECTED) reads the divergence before and after each
-projection from its run: 0.19 s⁻¹ before, $9.4 \times 10^{-13}$ s⁻¹ after, at every tick. [The lid-driven cavity at Re =
-100](preset:LID_DRIVEN_CAVITY) runs on 24 by 24 places to the steady criterion at 7.63 s. Its centreline's least u is
-−0.18678 at $y = 0.4850$, 0.0241 above Ghia's −0.21090 (UNVERIFIED: the table was recorded from memory and the paper not
-opened). The three-grid Richardson limit of the record, −0.21369 at observed order 0.872, is the comparison the notes
-above make. The first-order error of one grid is the 0.0241.
+projection from its run: 0.19 s⁻¹ before, $9.4 \times 10^{-13}$ s⁻¹ after, at every tick.
+[The lid-driven cavity at Re = 100](preset:LID_DRIVEN_CAVITY) runs on 24 by 24 places to the steady criterion at 7.63 s.
+Its centreline's least u is −0.18678 at $y = 0.4850$, 0.0241 above Ghia's −0.21090 (UNVERIFIED: the table was recorded
+from memory and the paper not opened). The three-grid Richardson limit of the record, −0.21369 at observed order 0.872,
+is the comparison the notes above make. The first-order error of one grid is the 0.0241.
 
 ## 13a.3: Poiseuille flow in a channel (re-opening of 13a)
 

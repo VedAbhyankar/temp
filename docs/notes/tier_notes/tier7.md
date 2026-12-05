@@ -97,9 +97,9 @@ Faces that tie within the ranges for the reference, and are not parallel, would 
 
 A frictionless surface can only push along its normal: a push with a part along the surface would be friction. The push
 lasts far shorter than a step. So it is taken whole, as an impulse $J = j n$ at the point p, on the second body, and −j
-n on the first: Newton's third law, at one point. Each body's material at p moves at $v + \omega  r\perp$, where $r = p
-- x$ is the point's offset from the body's centre and $r\perp  = (-r_y, r_x)$ is r turned a quarter turn. The closing
-speed is the part of the difference along n,
+n on the first: Newton's third law, at one point. Each body's material at p moves at $v + \omega  r\perp$, where
+$r = p - x$ is the point's offset from the body's centre and $r\perp  = (-r_y, r_x)$ is r turned a quarter turn. The
+closing speed is the part of the difference along n,
 
 $$
 u = n \cdot  v_b + (r_b \times  n) \omega_b - n \cdot  v_a - (r_a \times  n) \omega_a,
@@ -174,10 +174,10 @@ and the run reads 2.0625 J before and 1.50001 ± 0.016 J after.
 
 In [A rod struck at its centre and off it](preset:ROD_STRUCK_OFF_CENTRE) two 1 kg pucks at 1 m/s strike two 1 kg rods, 1
 m by 5 cm, with $I = (0.0025 + 1)/12 = 0.0835417 \mathrm{kg} \mathrm{m}^2$, at $e = 1$. At the centre $r \times  n = 0$:
-the puck stops and the rod slides at 1 m/s without turning. At $d = 0.45 \mathrm{m}$ off centre, $K = 1 + 1 + d^2/I =
-4.42394$ and $j = 2 / K = 0.452086 N s$: the rod slides at 0.452086 m/s and turns at 2.43517 rad/s, clockwise. The puck
-goes on at 0.547914 m/s. The run's readings are these, ± 0.00011. The 0.5 J is shared, 0.150 J to the puck, 0.102 J to
-the rod's sliding and 0.248 J to its turning.
+the puck stops and the rod slides at 1 m/s without turning. At $d = 0.45 \mathrm{m}$ off centre,
+$K = 1 + 1 + d^2/I = 4.42394$ and $j = 2 / K = 0.452086 N s$: the rod slides at 0.452086 m/s and turns at 2.43517 rad/s,
+clockwise. The puck goes on at 0.547914 m/s. The run's readings are these, ± 0.00011. The 0.5 J is shared, 0.150 J to
+the puck, 0.102 J to the rod's sliding and 0.248 J to its turning.
 
 #### The numbers, in a row
 
@@ -195,12 +195,12 @@ where a law the contact must keep is broken (A7.17).
 ### A body that never moves
 
 A floor is the limit of a body of infinite mass and moment of inertia: $1/m = 1/I = 0$, so it drops out of K, and no
-impulse moves it (A7.8). It stands outside the system, and its push changes the system's momentum: in [A ball bounces
-back to its height](preset:BALL_BOUNCES_BACK) the ball's momentum turns from −2.21642 to +2.21642 kg m/s at the first
-bounce, from the floor's impulse of 4.43285 N s, 2 m u. In [A superball in a closed box](preset:SUPERBALL_IN_A_BOX) the
-walls' normals are level and the floor's and ceiling's upright. So the walls change $v_x$ alone and the floor and
-ceiling $v_y$ alone. At $e = 1$ the ball's mechanical energy reads 2.09583 ± 0.2 J after nine contacts against 2.09101 J
-at the start.
+impulse moves it (A7.8). It stands outside the system, and its push changes the system's momentum: in
+[A ball bounces back to its height](preset:BALL_BOUNCES_BACK) the ball's momentum turns from −2.21642 to +2.21642 kg m/s
+at the first bounce, from the floor's impulse of 4.43285 N s, 2 m u. In
+[A superball in a closed box](preset:SUPERBALL_IN_A_BOX) the walls' normals are level and the floor's and ceiling's
+upright. So the walls change $v_x$ alone and the floor and ceiling $v_y$ alone. At $e = 1$ the ball's mechanical energy
+reads 2.09583 ± 0.2 J after nine contacts against 2.09101 J at the start.
 
 The scene's Laws table no longer promises momentum or angular momentum where a static body can push. No longer promises
 energy where a pair with e below 1 can meet (A7.18).
@@ -209,9 +209,9 @@ energy where a pair with e below 1 can meet (A7.18).
 
 A box lying flat on a floor touches at two points. A stack of three boxes at six. Each point's impulse changes the
 closing speed at the others. Sequential impulses take the points one after another, each time applying the change of
-impulse that brings that point's closing speed to its target, −e times its closing speed before the solve: dj $= (b - u)
-/ K$, with the point's total impulse P kept at zero or above, P ← max(P + dj, 0). Only the change of P applied (Catto's
-accumulated impulse).
+impulse that brings that point's closing speed to its target, −e times its closing speed before the solve: dj
+$= (b - u) / K$, with the point's total impulse P kept at zero or above, P ← max(P + dj, 0). Only the change of P
+applied (Catto's accumulated impulse).
 
 This is the Gauss–Seidel iteration on the points' equations, and it converges over many passes. Tier 7 makes ten passes
 a step, box2d-lite's count, and keeps no memory from the step before (A7.7). What each point's closing speed still lacks
@@ -250,10 +250,10 @@ The penetration is left as it is: an impulse changes velocities, and moving a bo
 
 #### The numbers
 
-The discs' contact is proven, its velocities after carrying ±0.0069 m/s: the line of centres can turn by $2 \times  2
-\mathrm{m}/\mathrm{s} \times  0.1 \mathrm{ms} / 0.2 \mathrm{m} = 0.002 \mathrm{rad}$ in the step, and the impulse with
-it. The ball's first bounce is estimated: its height carries forward Euler's declared ±0.44 mm, more than the 0.05 mm it
-went into the floor. So the ranges cannot say it touched within this step.
+The discs' contact is proven, its velocities after carrying ±0.0069 m/s: the line of centres can turn by
+$2 \times  2 \mathrm{m}/\mathrm{s} \times  0.1 \mathrm{ms} / 0.2 \mathrm{m} = 0.002 \mathrm{rad}$ in the step, and the
+impulse with it. The ball's first bounce is estimated: its height carries forward Euler's declared ±0.44 mm, more than
+the 0.05 mm it went into the floor. So the ranges cannot say it touched within this step.
 
 ### The contact step
 
@@ -277,16 +277,16 @@ In [A box lands on its corner](preset:BOX_LANDS_ON_A_CORNER) the floor pushes at
 
 A push travels through a solid as a wave at the speed of sound. Along a thin bar the wave moves at $\sqrt{E/\rho}$, the
 stiffness over the density. In a body wide compared with the wave's length, at the faster bulk speed. For iron the CRC
-Handbook's table of the speed of sound gives 5960 m/s in bulk and 5200 m/s along a thin rod. A push takes $1 \mathrm{m}
-/ 5200 \mathrm{m}/\mathrm{s} = 0.19 \mathrm{ms}$ to cross a 1 m bar.
+Handbook's table of the speed of sound gives 5960 m/s in bulk and 5200 m/s along a thin rod. A push takes
+$1 \mathrm{m} / 5200 \mathrm{m}/\mathrm{s} = 0.19 \mathrm{ms}$ to cross a 1 m bar.
 
 (A figure of 0.17 ms for the same bar takes the bulk speed, 1 m / 5960 m/s; a bar thinner than the wave is long carries
 the slower extensional wave.) A contact between two balls lasts as long as the balls take to squash and spring back.
 Hertz's theory of elastic contact gives its duration as $t = 2.87 (m$*² / (R* E*² $V))^{1/5}$, with m* and R* the
 reduced mass and radius and E* the reduced stiffness (Johnson, *Contact Mechanics*, §11.1). For two steel balls 25 mm
-across meeting at 1 m/s, with the handbook's typical $E = 2.0 \times  10^{11} \mathrm{Pa}, \nu  = 0.3$ and $\rho  = 7850
-\mathrm{kg}/\mathrm{m}^3$, it is $7.7 \times  10^{-5} \mathrm{s}$, about 0.08 ms. Sound crosses one ball in $25
-\mathrm{mm} / 5960 \mathrm{m}/\mathrm{s} = 4$ µs, twenty times faster.
+across meeting at 1 m/s, with the handbook's typical $E = 2.0 \times  10^{11} \mathrm{Pa}, \nu  = 0.3$ and
+$\rho  = 7850 \mathrm{kg}/\mathrm{m}^3$, it is $7.7 \times  10^{-5} \mathrm{s}$, about 0.08 ms. Sound crosses one ball
+in $25 \mathrm{mm} / 5960 \mathrm{m}/\mathrm{s} = 4$ µs, twenty times faster.
 
 #### What the idealisation changes
 
@@ -295,10 +295,10 @@ with the velocities the impulse gives. For a row of touching bodies it changes t
 balls the blow is a wave that spreads as it runs down the row. The end balls drift: the last leaves a little slower than
 the first arrived, the next to last follows it slowly.
 
-The first does not quite stop (Herrmann and Seitz, 1982). The engine's [A Newton's cradle of
-discs](preset:NEWTONS_CRADLE) leaves 2 mm gaps between its discs. So the blow passes as four separate contacts, each one
-an instant. Touching rigid discs would be a stack of simultaneous contacts, which sequential impulses solve one point at
-a time. A real billiard break spreads its impulse through the rack in the same way.
+The first does not quite stop (Herrmann and Seitz, 1982). The engine's
+[A Newton's cradle of discs](preset:NEWTONS_CRADLE) leaves 2 mm gaps between its discs. So the blow passes as four
+separate contacts, each one an instant. Touching rigid discs would be a stack of simultaneous contacts, which sequential
+impulses solve one point at a time. A real billiard break spreads its impulse through the rack in the same way.
 
 #### Where the delay comes back
 
@@ -309,8 +309,8 @@ Tier 9 gives springs, and a body built of masses and springs carries a push at a
 #### The law
 
 A ball dropped onto a floor rises after the bounce to $e^2$ of its height, h' $= e^2 h$. Derived from energy: falling
-through h it meets the floor at u with $\frac{1}{2} u^2 = g h$. It leaves at e u and rises until $\frac{1}{2} (e u)^2 =
-g h$', so h' $= e^2 h$.
+through h it meets the floor at u with $\frac{1}{2} u^2 = g h$. It leaves at e u and rises until
+$\frac{1}{2} (e u)^2 = g h$', so h' $= e^2 h$.
 
 #### In the Earth's 1/r potential
 
@@ -334,8 +334,8 @@ and the two formulas differ by 0.03 µm on the first bounce's 0.25 m. At $e = 1$
 
 In [Each bounce a quarter as high](preset:BALL_BOUNCES_LOWER) the ball's lowest point tops at 0.2503 ± 0.0027 m, 0.0627
 ± 0.0048 m and 0.0156 ± 0.0061 m: each range holds the 1/r prediction, 0.25, 0.0625 and 0.015625 m less a few hundredths
-of a micrometre. The difference between the two predictions is a hundred thousand times smaller than each range. In [A
-ball bounces back to its height](preset:BALL_BOUNCES_BACK), with $e = 1$, the tops come at 1.10089 ± 0.0044 m and
+of a micrometre. The difference between the two predictions is a hundred thousand times smaller than each range. In
+[A ball bounces back to its height](preset:BALL_BOUNCES_BACK), with $e = 1$, the tops come at 1.10089 ± 0.0044 m and
 1.10177 ± 0.012 m for the centre, each holding 1.1 m. The run creeps up 0.9 mm a bounce, forward Euler's energy drift
 (Tier 3), declared in the ranges. On the Moon the same ball tops at the same heights, 0.2502, 0.0626 and 0.0156 m, at
 1.665, 2.498 and 2.916 s: the times scale by
@@ -348,20 +348,20 @@ and g cancels from the heights ([The same bounce on the Moon](preset:BALL_BOUNCE
 
 #### A universe whose restitution passes 1
 
-A contact with e above 1 gives back more speed than it met. In [A ball bounces higher each
-time](preset:BALL_BOUNCES_HIGHER) a 0.5 kg ball dropped from 1 m onto a floor with $e = 1.2$ rises to 1.44 m, then 2.07
-m: each contact gives it 44% more kinetic energy, $e^2 - 1$, from nowhere. The work an impulse does at a point is j
-times the mean of the closing speeds before and after. With e > 1 that work is positive. So the floor would be a source
-of energy, which no passive body is.
+A contact with e above 1 gives back more speed than it met. In
+[A ball bounces higher each time](preset:BALL_BOUNCES_HIGHER) a 0.5 kg ball dropped from 1 m onto a floor with $e = 1.2$
+rises to 1.44 m, then 2.07 m: each contact gives it 44% more kinetic energy, $e^2 - 1$, from nowhere. The work an
+impulse does at a point is j times the mean of the closing speeds before and after. With e > 1 that work is positive. So
+the floor would be a source of energy, which no passive body is.
 
 #### A universe whose contacts are no pair
 
 A pool player's 90° rule, two equal balls parting at right angles after a hit without spin, is the third law's
-fingerprint: momentum kept closes the triangle $m v = m v_1 + m v_2$, and energy kept makes it a right triangle. In [A
-glancing hit whose impulses are no pair](preset:GLANCING_HIT_WITHOUT_THE_THIRD_LAW) the universe bends A4.3 so that the
-cue ball takes back half the impulse it gives at the contact point. A half-ball hit at 2 m/s sends the object ball off
-at 2.31 m/s and the cue ball at 1.15 m/s, 60° apart. The pair gains 0.196 kg m/s and 0.227 J. A frame riding at 2 m/s
-sees 0.113 J lost.
+fingerprint: momentum kept closes the triangle $m v = m v_1 + m v_2$, and energy kept makes it a right triangle. In
+[A glancing hit whose impulses are no pair](preset:GLANCING_HIT_WITHOUT_THE_THIRD_LAW) the universe bends A4.3 so that
+the cue ball takes back half the impulse it gives at the contact point. A half-ball hit at 2 m/s sends the object ball
+off at 2.31 m/s and the cue ball at 1.15 m/s, 60° apart. The pair gains 0.196 kg m/s and 0.227 J. A frame riding at 2
+m/s sees 0.113 J lost.
 
 ### The break
 
@@ -423,11 +423,11 @@ $$
 so $v_c = 0.32^{1/0.24} \mathrm{cm}/\mathrm{s} = 0.00867 \mathrm{cm}/\mathrm{s} = 8.67e-5 \mathrm{m}/\mathrm{s}$, computed in the engine from the printed constants.
 
 The range of e. The impact's speed is a range [v_lo, v_hi] (its radius is the uncertainty of the closing speed). The law
-falls with v, so the least e the range allows is at its greatest speed and the greatest at its least: $e_{\mathrm{lo}} =
-e(v_{\mathrm{hi}}), e_{\mathrm{hi}} = e(v_{\mathrm{lo}})$. Each is taken at the corners of the constants' box, C and p
-each at its range's two ends: e is monotone in C at each speed, and in p at each speed (the sign of the derivative
-depends on the speed, and the corner that gives the extreme is found at each end). So the least over the box is at a
-corner.
+falls with v, so the least e the range allows is at its greatest speed and the greatest at its least:
+$e_{\mathrm{lo}} = e(v_{\mathrm{hi}}), e_{\mathrm{hi}} = e(v_{\mathrm{lo}})$. Each is taken at the corners of the
+constants' box, C and p each at its range's two ends: e is monotone in C at each speed, and in p at each speed (the sign
+of the derivative depends on the speed, and the corner that gives the extreme is found at each end). So the least over
+the box is at a corner.
 
 Each float bound is widened by $2^{-40}$ relative, the margin the binary64 power carries. A bound outside [0, 1] is
 clipped there. Where the speed range leaves the stated speeds, the monotony bounds only: below the lowest stated speed
@@ -436,9 +436,9 @@ speed. The restitution the solver reads is then a Quantity like the constant cas
 into the declared ranges (A7.9, A7.10) and the step's flags (A7.23). The solve runs on the nominal velocities (A7.9).
 
 So the speed the law is read at is the nominal closing speed, and e's range carries the constants' half units. The
-velocities' own ranges reach the result through the solve's slope: a rebound at $e(v) v$ changes with v at the rate $d(e
-v)/\mathrm{d}v = e + v$ de/$\mathrm{d}v = e (1 - p)$ where the law falls, below the rate e of a constant e. So the bound
-of A7.9 written for a constant e holds the law's rebound too.
+velocities' own ranges reach the result through the solve's slope: a rebound at $e(v) v$ changes with v at the rate
+$d(e v)/\mathrm{d}v = e + v$ de/$\mathrm{d}v = e (1 - p)$ where the law falls, below the rate e of a constant e. So the
+bound of A7.9 written for a constant e holds the law's rebound too.
 
 Where the law is read. The solver reads e at each contact point. A point's closing speed before the solve, u0, gives its
 $v_n = -u0$, and `restitution_at` returns e for that point. A pair with two points therefore takes two restitutions if
@@ -449,12 +449,12 @@ keeps the constant.
 
 What the data give. The constants are Paper I's (Bridges, Hatzes and Lin, "Structure, stability and evolution of
 Saturn's rings", Nature 309, 333, 1984), as Hatzes, Bridges and Lin (1988, §1, p. 1092) quote them: spheres of 2.75 cm
-radius with an uncontrolled surface crystal structure, at T ~ 170 K and atmospheric pressure, give $e(u) = 0.32
-u^{-0.24}$ for u > 0.05 cm/s. Paper II (§3.5, Fig. 14) finds the power law again for frosted spheres at about $120
-\mathrm{K}, e = 0.48 u^{-0.20}$, and concludes that Paper I's law holds "for ice spheres covered with a layer of frost
-and at temperatures ~200 K". Reviews write the 1984 law as $e = (v/v_c)^{-0.234}$ with v_c = 0.0077 cm/s (Tiscareno
-2013, §4.2, eq. 15, arXiv:1112.3305). Since $0.0077^{0.234} = 0.320$, that form has the same C with the exponent to
-three figures.
+radius with an uncontrolled surface crystal structure, at T ~ 170 K and atmospheric pressure, give
+$e(u) = 0.32 u^{-0.24}$ for u > 0.05 cm/s. Paper II (§3.5, Fig. 14) finds the power law again for frosted spheres at
+about $120 \mathrm{K}, e = 0.48 u^{-0.20}$, and concludes that Paper I's law holds "for ice spheres covered with a layer
+of frost and at temperatures ~200 K". Reviews write the 1984 law as $e = (v/v_c)^{-0.234}$ with v_c = 0.0077 cm/s
+(Tiscareno 2013, §4.2, eq. 15, arXiv:1112.3305). Since $0.0077^{0.234} = 0.320$, that form has the same C with the
+exponent to three figures.
 
 At 0.05 cm/s it gives 0.645 where $0.32 u^{-0.24}$ gives 0.657. The Nature text is not open. So the engine takes the
 exponent Paper II prints, 0.24, and $v_c$ is 0.0087 cm/s. The scatter of the runs about the fit is not printed as a
@@ -486,12 +486,12 @@ fall below 0.05 cm/s, the law's stated range. The bounds are then [law(0.05 cm/s
 middle, 0.82, which the run would take at each of the later impacts. The run stops there, and the preset's explainer
 states the reason.
 
-The second: the same sphere on the floor, with the scene's law, beside a sphere whose pair with the floor is $e = 0.4
-(a$ pair's own restitution, A7.14). Step 1 µs, stopped at 1.15 ms. The constant sphere's impacts 0.5008, 0.1994, 0.0803
-and 0.0327 cm/s. Its rebound heights 0.2043, 0.0324, 0.0053 and 0.0009 µm, a ratio of 0.16 (0.161, 0.159, 0.164, 0.170
-with the rounding of the heights). The law sphere's rebounds 0.1823, 0.0411, 0.0136 and 0.0059 µm, with ratios 0.144,
-0.225, 0.331 and 0.434. The first bounce differs by the ratio of $e^2 (0.378^2$ and $0.4^2, 0.89)$. The sequence after
-it is not geometric.
+The second: the same sphere on the floor, with the scene's law, beside a sphere whose pair with the floor is
+$e = 0.4 (a$ pair's own restitution, A7.14). Step 1 µs, stopped at 1.15 ms. The constant sphere's impacts 0.5008,
+0.1994, 0.0803 and 0.0327 cm/s. Its rebound heights 0.2043, 0.0324, 0.0053 and 0.0009 µm, a ratio of 0.16 (0.161, 0.159,
+0.164, 0.170 with the rounding of the heights). The law sphere's rebounds 0.1823, 0.0411, 0.0136 and 0.0059 µm, with
+ratios 0.144, 0.225, 0.331 and 0.434. The first bounce differs by the ratio of $e^2 (0.378^2$ and $0.4^2, 0.89)$. The
+sequence after it is not geometric.
 
 The step. A flight that leaves the floor at speed v lasts 2v/g: 385 µs after the first impact, 82 µs at 0.04 cm/s. So a
 step of 1 µs cuts each flight into tens of steps or more. A contact is found up to a step late, when the speed has grown
@@ -638,21 +638,22 @@ law of squares is in tension at $3.9\sigma$. The tension rests on the first entr
 Without the first entry it is $2.0076 \pm  0.0048, 1.6\sigma . A$ rule of a speed in proportion to the distance run,
 which Galileo first held, gives no power law at all, since from rest it never starts.
 
-The bounce's coefficient of restitution. [A ball bounces back to its height](preset:BALL_BOUNCES_BACK), [Each bounce a
-quarter as high](preset:BALL_BOUNCES_LOWER) and [The same bounce on the Moon](preset:BALL_BOUNCES_ON_THE_MOON) set the
-scene's e beside real balls (`simulation/datasets/bounces.py`, `ball_limits.py`; `simulation/presets/bounce_drag.py`;
-A0.40). Martin Allen and Bruce Allen (arXiv:2202.03034v2, 2024, Tables I and II) dropped a basketball at 15 internal
-pressures and a tennis ball at 7 temperatures from 2.05 m onto a floor, read the rebound height from phone video, and
-printed ε = √(rebound height / release height) with each figure's estimated uncertainty. The kind is not stated; their
-χ² (Eq. 15) weights each residual by the square of it and gives 13.4 for the fifteen basketball points and 3.3 for the
-seven tennis points, which counts residuals in standard deviations. So it is read as a standard uncertainty. The
-basketball runs from 0.407 ± 0.009 at 14.7 psi to 0.869 ± 0.018 at 27.7 psi, the tennis ball from 0.447 ± 0.023 at 251 K
-to 0.813 ± 0.004 at 353 K.
+The bounce's coefficient of restitution. [A ball bounces back to its height](preset:BALL_BOUNCES_BACK),
+[Each bounce a quarter as high](preset:BALL_BOUNCES_LOWER) and
+[The same bounce on the Moon](preset:BALL_BOUNCES_ON_THE_MOON) set the scene's e beside real balls
+(`simulation/datasets/bounces.py`, `ball_limits.py`; `simulation/presets/bounce_drag.py`; A0.40). Martin Allen and Bruce
+Allen (arXiv:2202.03034v2, 2024, Tables I and II) dropped a basketball at 15 internal pressures and a tennis ball at 7
+temperatures from 2.05 m onto a floor, read the rebound height from phone video, and printed ε = √(rebound height /
+release height) with each figure's estimated uncertainty. The kind is not stated; their χ² (Eq. 15) weights each
+residual by the square of it and gives 13.4 for the fifteen basketball points and 3.3 for the seven tennis points, which
+counts residuals in standard deviations. So it is read as a standard uncertainty. The basketball runs from 0.407 ± 0.009
+at 14.7 psi to 0.869 ± 0.018 at 27.7 psi, the tennis ball from 0.447 ± 0.023 at 251 K to 0.813 ± 0.004 at 353 K.
 
 The balls fell through air, so the $\epsilon$ read lies below the e of a vacuum, which is what the scene's e is. The
-prediction is the range from a drag bound up to e (decisions 9). The drag is $\kappa  v^2, \kappa  = \rho  A C/(2
-\mathrm{m})$, with a small constant part $a_0$. A ball dropped from h reaches $\epsilon^2 = \ln (1 + e^2 ((g - a_0)/(g +
-a_0))(1 - \exp (-2 \kappa  h)))/(2 \kappa  h)$. The paper names no mass or size.
+prediction is the range from a drag bound up to e (decisions 9). The drag is
+$\kappa  v^2, \kappa  = \rho  A C/(2 \mathrm{m})$, with a small constant part $a_0$. A ball dropped from h reaches
+$\epsilon^2 = \ln (1 + e^2 ((g - a_0)/(g + a_0))(1 - \exp (-2 \kappa  h)))/(2 \kappa  h)$. The paper names no mass or
+size.
 
 So the bound takes the largest, lightest ball the rules allow (FIBA's size 7: 770 mm, 580 g; ITF's type 3 tennis ball:
 73.0 mm, 56.0 g), the densest room air $(1.2930 \mathrm{kg}/\mathrm{m}^3$, the CRC Handbook as quoted), Maxwell's
@@ -680,11 +681,12 @@ pressure and temperature.
   Tier 7's solver (Tier 9's contact springs carry it, in [Rigid against deformable](preset:RIGID_AGAINST_DEFORMABLE) and
   [A cradle of steel balls](preset:STEEL_CRADLE)). Newton's pendulums on threads, since Tier 8's distance joints widen
   their ranges past use within 0.3 s at 1 ms steps ([Newton's ten-foot pendulums](preset:NEWTONS_PENDULUMS) gives each
-  pair its speed from the chord instead). Negative mass colliding is done, with A2.2 bent ([A negative mass strikes a
-  positive one](preset:NEGATIVE_MASS_COLLISION)). Two equal and opposite masses give $K = 1/m - 1/m = 0$ and the impulse
-  $j = -(1 + e) u / K$ no value, and are refused. Billiards and the break are done ([The break](preset:THE_BREAK), [A
-  cue ball slides, then rolls](preset:CUE_BALL_SLIDES_THEN_ROLLS)), and so is the universe whose collisions keep
-  momentum and lose angular momentum ([Pushes on two lines](preset:PUSHES_ON_TWO_LINES), re-opening 4).
+  pair its speed from the chord instead). Negative mass colliding is done, with A2.2 bent
+  ([A negative mass strikes a positive one](preset:NEGATIVE_MASS_COLLISION)). Two equal and opposite masses give
+  $K = 1/m - 1/m = 0$ and the impulse $j = -(1 + e) u / K$ no value, and are refused. Billiards and the break are done
+  ([The break](preset:THE_BREAK), [A cue ball slides, then rolls](preset:CUE_BALL_SLIDES_THEN_ROLLS)), and so is the
+  universe whose collisions keep momentum and lose angular momentum ([Pushes on two lines](preset:PUSHES_ON_TWO_LINES),
+  re-opening 4).
 - A spatial grid or tree for the broad phase: no scene is slow without it.
 - The contact normal made once with its range. Tier 4's re-opening 4 (`tier4.md`) bounds the unit normal of two point
   masses by the angle the line of centres may turn, so the positions' ranges enter once. Tier 7's discs still make n =
@@ -711,11 +713,11 @@ pressure and temperature.
 
 `tests/test_tier7_stacking.py` asks Tier 7 for what it cannot do. Three 1 kg boxes, 0.4 m by 0.2 m, stand one on another
 on a floor on the Earth with $e = 0$, and should rest there for good. Tier 7 solves each step's contacts afresh, one
-point after another for ten passes, with no memory of the step before ([Three stacked boxes
-drift](preset:THREE_BOX_STACK)). Measured at 1 ms steps, in 200 steps the top box sinks 0.506 mm and tilts 1.207 mrad,
-every box turning from the first step, since the first point of each pair is solved before the second. And each step's
-contact, declared as a new impact found a step late, widens the ranges until at step 246 they can no longer place Box
-2's outline and the step refuses (A7.19).
+point after another for ten passes, with no memory of the step before
+([Three stacked boxes drift](preset:THREE_BOX_STACK)). Measured at 1 ms steps, in 200 steps the top box sinks 0.506 mm
+and tilts 1.207 mrad, every box turning from the first step, since the first point of each pair is solved before the
+second. And each step's contact, declared as a new impact found a step late, widens the ranges until at step 246 they
+can no longer place Box 2's outline and the step refuses (A7.19).
 
 The test asks for warm starting, the impulses of the step before kept and applied first, and for the top box to rest
 within a hundredth of a millimetre for a second. It fails with Tier 7's vocabulary, a scene having no warm starting to

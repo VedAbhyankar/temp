@@ -6,13 +6,13 @@ Each joint carried a violation that the step corrected by moving the bobs. Each 
 drifted at its joints by more than the test allowed (`tests/test_tier9_double_pendulum.py`). A third rod would have
 tripled the page of forces.
 
-Tier 10 writes the same pendulum as one function. Its coordinates are the two angles, its places $x_1 = \ell (\sin
-\theta_1, -\cos  \theta_1)$ and $x_2 = x_1 + \ell (\sin  \theta_2, -\cos  \theta_2)$, its potential the planet's pull on
-each bob, and from $L = T - U$ the engine takes every derivative by nested dual numbers, exact within its range. The
-rods' pulls never appear: the constraint lives in the coordinates. Stepped by RK4 at 1 ms for 20 s, the pendulum keeps
-its energy within $10^{-9}$ of its swing's. Its slow mode swings at 2.39845 rad/s less the amplitude's own correction,
-$1.04 \times  10^{-4}$ of it (`tests/test_tier10_lagrangian.py`, Tier 9's trigger in Tier 10's vocabulary). A triple
-pendulum is three lines of places.
+Tier 10 writes the same pendulum as one function. Its coordinates are the two angles, its places
+$x_1 = \ell (\sin  \theta_1, -\cos  \theta_1)$ and $x_2 = x_1 + \ell (\sin  \theta_2, -\cos  \theta_2)$, its potential
+the planet's pull on each bob, and from $L = T - U$ the engine takes every derivative by nested dual numbers, exact
+within its range. The rods' pulls never appear: the constraint lives in the coordinates. Stepped by RK4 at 1 ms for 20
+s, the pendulum keeps its energy within $10^{-9}$ of its swing's. Its slow mode swings at 2.39845 rad/s less the
+amplitude's own correction, $1.04 \times  10^{-4}$ of it (`tests/test_tier10_lagrangian.py`, Tier 9's trigger in Tier
+10's vocabulary). A triple pendulum is three lines of places.
 
 The question this tier answers: is there one rule from which every motion follows, in whatever coordinates suit it, and what does that rule say a body cannot do?
 
@@ -61,10 +61,10 @@ $\partial{}L/\partial$ẋ $= m$ ẋ and $\partial{}L/\partial{}x = -\nabla{}U$. 
 Newton's second law. The engine checks this limit every step for two bodies in mutual gravitation, their accelerations
 equal to Tier 5's within their ranges (`tests/test_tier10_newton_limit.py`).
 
-Why must the sign be minus? Write $L = T + U$ for a ball near the ground, $U = m g y$: the equation becomes m ÿ $= +m
-g$. The ball falls up at $9.82022 \mathrm{m}/\mathrm{s}^2$. The minus sign is what makes a potential's slope a force
-pointing downhill. The engine keeps $L = T + U$ as a flagged what-if (A10.1), a system of sign −1. The scene runs it: a
-pendulum with $L = T + U$ let go at 5° swings away from the bottom (`tests/test_simulation_systems.py`).
+Why must the sign be minus? Write $L = T + U$ for a ball near the ground, $U = m g y$: the equation becomes m ÿ
+$= +m g$. The ball falls up at $9.82022 \mathrm{m}/\mathrm{s}^2$. The minus sign is what makes a potential's slope a
+force pointing downhill. The engine keeps $L = T + U$ as a flagged what-if (A10.1), a system of sign −1. The scene runs
+it: a pendulum with $L = T + U$ let go at 5° swings away from the bottom (`tests/test_simulation_systems.py`).
 
 ### The action of a path
 
@@ -76,17 +76,17 @@ $$
 
 with M the mass and K the curvature of U along the path. The first-order term is zero because q is a true path. For a
 ball in a pull $g, K = 0$ and the change is $m \pi^2 \epsilon^2/(4\tau) > 0$: the true path is a minimum. 1 kg thrown up
-for 1 s and wiggled by 10 cm gains 0.0246740 J s. In the planet's real pull, whose strength falls with height, $U'' = -2
-G M m/r^3$ adds $-U'' \epsilon^2 \tau /4 = 7.7 \times  10^{-9} J s$, and Simpson's rule with its Richardson estimate
-finds both within 10⁻⁹ (`physics/analytical/action.py`, `tests/test_tier10_section.py`). For a small swing, $M = m
-\ell^2$ and $K = m g \ell$, the change is $(m \ell^2 \epsilon^2 \tau /4)(\pi^2/\tau^2 - \omega^2)$: positive while
-$\tau$ is shorter than $\pi /\omega$, half a period, and negative past it.
+for 1 s and wiggled by 10 cm gains 0.0246740 J s. In the planet's real pull, whose strength falls with height,
+$U'' = -2 G M m/r^3$ adds $-U'' \epsilon^2 \tau /4 = 7.7 \times  10^{-9} J s$, and Simpson's rule with its Richardson
+estimate finds both within 10⁻⁹ (`physics/analytical/action.py`, `tests/test_tier10_section.py`). For a small swing,
+$M = m \ell^2$ and $K = m g \ell$, the change is $(m \ell^2 \epsilon^2 \tau /4)(\pi^2/\tau^2 - \omega^2)$: positive
+while $\tau$ is shorter than $\pi /\omega$, half a period, and negative past it.
 
-A 1 m pendulum at rest wiggled by 0.01 rad over 0.5 s gains $3.70728 \times  10^{-4} J s$. Over 1.5 s it loses $2.03763
-\times  10^{-4} J s$. The true path is then a saddle of S: the principle is one of stationary action, and "least" holds
-only for short spans (Jacobi's condition). In the planet's pull, $U = -G M m/r$ with $r^2 = \ell^2 + R^2 - 2R\ell  \cos
-\theta$, so $m \ell^2 \omega^2 = G M m R \ell /(R - \ell)^3$: the pull's slant across the swing adds $\ell /R$ to
-$\omega^2, 1.9 \times  10^{-11} J s$ here, and the run resolves it.
+A 1 m pendulum at rest wiggled by 0.01 rad over 0.5 s gains $3.70728 \times  10^{-4} J s$. Over 1.5 s it loses
+$2.03763 \times  10^{-4} J s$. The true path is then a saddle of S: the principle is one of stationary action, and
+"least" holds only for short spans (Jacobi's condition). In the planet's pull, $U = -G M m/r$ with
+$r^2 = \ell^2 + R^2 - 2R\ell  \cos  \theta$, so $m \ell^2 \omega^2 = G M m R \ell /(R - \ell)^3$: the pull's slant
+across the swing adds $\ell /R$ to $\omega^2, 1.9 \times  10^{-11} J s$ here, and the run resolves it.
 
 ### The equations by dual numbers
 
@@ -107,27 +107,28 @@ reaches zero refuses the state (A10.3), as at a cycloid's cusp, where a bead has
 ### Coordinates of your choosing
 
 The constraint of a rod or a wire never enters as a force. A bead on a hoop of radius R, turned at $\Omega$ about its
-upright diameter, has one coordinate $\theta$ from the bottom. Its place $(R \sin  \theta  \cos  \Omega{}t, -R \cos
-\theta, R \sin  \theta  \sin  \Omega{}t)$ moves with t. Its L is $\frac{1}{2} m R^2(\dot{\theta}^2 + \Omega^2 \sin^2
-\theta) - U(\theta)$: the hoop's turning adds a term that pushes the bead out from the axis. Held still on the hoop the
-bead feels $U_{\mathrm{eff}} = -m g R \cos  \theta  - \frac{1}{2} m R^2 \Omega^2 \sin^2 \theta$, whose slope vanishes at
-the bottom and, once $\Omega^2 > g/R$, at $\cos  \theta_0 = g/(R \Omega^2)$.
+upright diameter, has one coordinate $\theta$ from the bottom. Its place
+$(R \sin  \theta  \cos  \Omega{}t, -R \cos  \theta, R \sin  \theta  \sin  \Omega{}t)$ moves with t. Its L is
+$\frac{1}{2} m R^2(\dot{\theta}^2 + \Omega^2 \sin^2 \theta) - U(\theta)$: the hoop's turning adds a term that pushes the
+bead out from the axis. Held still on the hoop the bead feels
+$U_{\mathrm{eff}} = -m g R \cos  \theta  - \frac{1}{2} m R^2 \Omega^2 \sin^2 \theta$, whose slope vanishes at the bottom
+and, once $\Omega^2 > g/R$, at $\cos  \theta_0 = g/(R \Omega^2)$.
 
 Below $\sqrt{g/R} = 4.43175 \mathrm{rad}/\mathrm{s}$ for $R = 0.5 \mathrm{m}$ the bottom is the one rest. Above, it
 becomes a hilltop and two valleys appear at $\pm \theta_0, a$ pitchfork. At Ω = 6 rad/s, θ₀ = 56.937° and the bead
-swings about it at Ω sin θ₀ = 5.0284 rad/s (`tests/test_tier10_catalog.py`, [A bead climbs a spinning
-hoop](preset:BEAD_ON_A_SPINNING_HOOP)).
+swings about it at Ω sin θ₀ = 5.0284 rad/s (`tests/test_tier10_catalog.py`,
+[A bead climbs a spinning hoop](preset:BEAD_ON_A_SPINNING_HOOP)).
 
 Coordinates may also turn. The scene's frame stays inertial (A2.10, restated in this tier). A system may still name its
 places in axes that turn, a turntable's or the ground of a turning planet. The engine reads those places into the
-inertial frame before it writes T (A10.12). With y the place in the turning axes, ẋ = R(ẏ $+ \Omega  \times  y)$, so $T
-= \frac{1}{2} m |$ẏ$|^2 + m$ ẏ $\cdot  (\Omega  \times  y) + \frac{1}{2} m |\Omega  \times  y|^2$.
+inertial frame before it writes T (A10.12). With y the place in the turning axes, ẋ = R(ẏ $+ \Omega  \times  y)$, so
+$T = \frac{1}{2} m |$ẏ$|^2 + m$ ẏ $\cdot  (\Omega  \times  y) + \frac{1}{2} m |\Omega  \times  y|^2$.
 
 The Euler–Lagrange equations turn the middle term into the Coriolis force $-2 m \Omega$ × ẏ and the last into the
 centrifugal pull $-m \Omega  \times  (\Omega  \times  y)$: no fictitious force is typed, and nothing in the engine knows
-the words. On the Earth's ground at latitude $\phi, x$ east, y up and z north, the axes seen from the stars are up $=
-(\cos  \phi  \cos  \Omega{}t, \cos  \phi  \sin  \Omega{}t, \sin  \phi)$, east $= (-\sin  \Omega{}t, \cos  \Omega{}t, 0)$
-and north
+the words. On the Earth's ground at latitude $\phi, x$ east, y up and z north, the axes seen from the stars are up
+$= (\cos  \phi  \cos  \Omega{}t, \cos  \phi  \sin  \Omega{}t, \sin  \phi)$, east
+$= (-\sin  \Omega{}t, \cos  \Omega{}t, 0)$ and north
 
 $$
 = (-\sin  \phi  \cos  \Omega{}t, -\sin  \phi  \sin  \Omega{}t, \cos  \phi),
@@ -141,14 +142,15 @@ pendulum hangs along the plumb line. So the latitude that sets the turning is th
 $\Omega  \sin  \phi_a$ gives 11.3251° an hour. The run, fitted over seven swings, gives 11.3166° an hour.
 
 One correction accounts for the difference within one part in $10^5$. Let go from rest on the turning floor, the bob
-carries the floor's motion about the vertical. So it swings on a thin ellipse of minor axis $b = \Omega  \sin  \phi_a
-a/\omega$, whose axis turns back at (3/8) ω a b/L² (Airy): −0.0752% at a = 3 m (`tests/test_tier10_frames.py`,
-[Foucault's pendulum in the Panthéon](preset:FOUCAULT_PANTHEON)). The momentum conjugate to the bob's east coordinate
-reads 8577.3 kg m/s while the bob is at rest: $\partial{}L/\partial$ẋ holds the ground's own motion, $\Omega  R \cos
-\phi  = 306.33 \mathrm{m}/\mathrm{s}$. A canonical momentum is not m ẋ.
+carries the floor's motion about the vertical. So it swings on a thin ellipse of minor axis
+$b = \Omega  \sin  \phi_a a/\omega$, whose axis turns back at (3/8) ω a b/L² (Airy): −0.0752% at a = 3 m
+(`tests/test_tier10_frames.py`, [Foucault's pendulum in the Panthéon](preset:FOUCAULT_PANTHEON)). The momentum conjugate
+to the bob's east coordinate reads 8577.3 kg m/s while the bob is at rest: $\partial{}L/\partial$ẋ holds the ground's
+own motion, $\Omega  R \cos  \phi  = 306.33 \mathrm{m}/\mathrm{s}$. A canonical momentum is not m ẋ.
 
-A ball dropped 20 m at Paris lands 1.2923 mm east of the plumb line, $(2\sqrt{2}/3) \Omega  \cos  \phi_a
-h^{3/2}/\sqrt{g}$, and 34.3 mm south of the point straight below on the sphere's radius, falling along the plumb line.
+A ball dropped 20 m at Paris lands 1.2923 mm east of the plumb line,
+$(2\sqrt{2}/3) \Omega  \cos  \phi_a h^{3/2}/\sqrt{g}$, and 34.3 mm south of the point straight below on the sphere's
+radius, falling along the plumb line.
 
 The plumb line's latitude. A latitude as a place states it, the Panthéon's 48.8462° N among them, is geodetic: the angle between the equator's plane and the normal to the reference ellipsoid, which the plumb line follows to within the local deflection of the vertical, a few seconds of arc that the scene leaves out. It is not the angle of the radius from the Earth's centre, the geocentric latitude $\phi$. The scene's Earth is a sphere of G M and R turning at $\Omega$, and on it the two differ by the centrifugal pull alone. In the meridian plane, with s outward from the axis and z along it, the pull at the ground is
 
@@ -162,8 +164,8 @@ $$
 \tan  \phi_a = g \sin  \phi /((g - \Omega^2 R) \cos  \phi) = \tan  \phi /(1 - q), q = \Omega^2 R/g = \Omega^2 R^3/(G M) = 0.00344980.
 $$
 
-The tilt $\delta  = \phi_a - \phi$ from the radius follows by the tangent of a difference: $\tan  \delta  = (\tan
-\phi_a - \tan  \phi)/(1 + \tan  \phi_a \tan  \phi) = \Omega^2 R \sin  \phi  \cos  \phi /(g - \Omega^2 R \cos^2 \phi)$,
+The tilt $\delta  = \phi_a - \phi$ from the radius follows by the tangent of a difference:
+$\tan  \delta  = (\tan  \phi_a - \tan  \phi)/(1 + \tan  \phi_a \tan  \phi) = \Omega^2 R \sin  \phi  \cos  \phi /(g - \Omega^2 R \cos^2 \phi)$,
 the form the tests use. At small $q, \delta  \approx  q \sin  \phi  \cos  \phi$. The scene therefore stands at φ =
 arctan((1 − q) tan φ_a) = 48.748068°, where δ = 0.098132° and the plumb line points to 48.8462° (A10.12,
 `physics/analytical/frames.py`, `on_turning_planet`, which carries $\cos  \phi$ and $\sin  \phi$ as $\cos  \phi_a$ and
@@ -171,10 +173,10 @@ $(1 - q) \sin  \phi_a$ over their length, with no arctangent).
 
 Why the plumb line's latitude and not the geocentric one. Both of the tier's effects read the vertical. The plane of a
 pendulum hanging along the plumb line turns at $\Omega$'s share along it, $\Omega  \sin  \phi_a. A$ dropped body falls
-along the plumb line, and Coriolis's force turns its downward velocity east by $\Omega$'s share across it, $\Omega  \cos
-\phi_a$. Had the sphere stood at the geocentric 48.8462°, its plumb line would point to 48.9443°: the plane would turn
-0.150% fast, at 11.3335° an hour with Airy's share. The fall land 0.196% short, at 1.28978 mm. Those numbers are a
-sphere's, read at the wrong place.
+along the plumb line, and Coriolis's force turns its downward velocity east by $\Omega$'s share across it,
+$\Omega  \cos  \phi_a$. Had the sphere stood at the geocentric 48.8462°, its plumb line would point to 48.9443°: the
+plane would turn 0.150% fast, at 11.3335° an hour with Airy's share. The fall land 0.196% short, at 1.28978 mm. Those
+numbers are a sphere's, read at the wrong place.
 
 What the sphere leaves out. The real Earth is flattened, 1/f = 298.25642 ± 0.00001 (IERS Conventions 2010, table 1.1;
 `simulation/datasets/constants.py`). On its ellipsoid the geocentric latitude of a point at geodetic $\phi_a$ is
@@ -192,31 +194,32 @@ A cycloid shows a coordinate's power the other way. On $x = R(\theta  + \sin  \t
 
 ### A Lagrangian typed in the sandbox
 
-A system need not come from the catalogue. `scene.add_typed_system(name, coordinates, parameters, kinetic, potential,
-start)` takes T and U as text: arithmetic, a whole power written ^, and sin, cos, sqrt, exp and log, over the
-coordinates, their rates written $\mathrm{name}_{\mathrm{dot}}$, the parameters and t (`physics/analytical/typed.py`).
-The text is read by recursive descent into a tree, once. No character of it is run as Python, and anything outside the
-grammar is refused with its place. Evaluating the tree is the engine's own arithmetic. So a typed T carries dual numbers
-and ranges as a catalogue entry does (A10.2).
+A system need not come from the catalogue.
+`scene.add_typed_system(name, coordinates, parameters, kinetic, potential, start)` takes T and U as text: arithmetic, a
+whole power written ^, and sin, cos, sqrt, exp and log, over the coordinates, their rates written
+$\mathrm{name}_{\mathrm{dot}}$, the parameters and t (`physics/analytical/typed.py`). The text is read by recursive
+descent into a tree, once. No character of it is run as Python, and anything outside the grammar is refused with its
+place. Evaluating the tree is the engine's own arithmetic. So a typed T carries dual numbers and ranges as a catalogue
+entry does (A10.2).
 
 U is parsed over the coordinates, the parameters and t alone. So a velocity typed into U is refused: interactions act at
-once and no U bends a path by its velocity (A10.15). The spring pendulum typed by hand, T = ½ m (ṙ² $+ r^2
-\dot{\theta}^2)$ and U its spring plus the planet's pull at the bob, gives the catalogue's accelerations equal in floats
-to rounding and with overlapping ranges in the proven arithmetic, and the two step together in a scene to 10⁻¹² m
+once and no U bends a path by its velocity (A10.15). The spring pendulum typed by hand, T = ½ m (ṙ²
+$+ r^2 \dot{\theta}^2)$ and U its spring plus the planet's pull at the bob, gives the catalogue's accelerations equal in
+floats to rounding and with overlapping ranges in the proven arithmetic, and the two step together in a scene to 10⁻¹² m
 (`tests/test_tier10_typed.py`).
 
 ### Equilibria and normal modes
 
 A system at rest at q has $L = L_0(q) = -U_{\mathrm{eff}}(q)$. An equilibrium solves $\partial{}L_0/\partial{}q = 0$.
 The engine finds it by Newton's method and proves it with Krawczyk's test: $K(X) = y - Y F(y) + (I - Y F'(X))(X - y)$
-lying inside the box X proves one zero of F in X, unique there (A10.8). About an equilibrium, with $K =
--\partial^2L_0/\partial{}q^2$ and M the mass matrix, small motions solve M ẍ $= -K x$, and $x = a \cos  \omega{}t$
+lying inside the box X proves one zero of F in X, unique there (A10.8). About an equilibrium, with
+$K = -\partial^2L_0/\partial{}q^2$ and M the mass matrix, small motions solve M ẍ $= -K x$, and $x = a \cos  \omega{}t$
 solves them where $\det (K - \omega^2 M) = 0$. The engine finds each root in floats and proves it: the determinant,
 worked in quantities at the two ends of a narrow bracket, has surely opposite signs there.
 
-The double pendulum's roots are $(2 \mp  \sqrt{2}) g/\ell$, the slow mode 2.39845 rad/s with $\theta_2 = \sqrt{2}
-\theta_1$ and the fast 5.79037 rad/s with $\theta_2 = -\sqrt{2} \theta_1$. The triple pendulum's are $\lambda  g/\ell$
-with
+The double pendulum's roots are $(2 \mp  \sqrt{2}) g/\ell$, the slow mode 2.39845 rad/s with
+$\theta_2 = \sqrt{2} \theta_1$ and the fast 5.79037 rad/s with $\theta_2 = -\sqrt{2} \theta_1$. The triple pendulum's
+are $\lambda  g/\ell$ with
 
 $$
 \lambda^3 - 9\lambda^2 + 18\lambda  - 6 = 0, 2.02064, 4.74661
@@ -231,8 +234,8 @@ Noether's theorem in three lines. Let a family of changes $q \to  G_\epsilon (q)
 $0 = \delta{}L$ − dF/$\mathrm{d}t = \partial{}L/\partial{}q \cdot  \delta{}q + \partial{}L/\partial \dot{q} \cdot  \delta \dot{q}$ − dF/$\mathrm{d}t = d/\mathrm{d}t (\partial{}L/\partial \dot{q} \cdot  \delta{}q)$ − dF/dt,
 
 using the Euler–Lagrange equations for $\partial{}L/\partial{}q$. So $Q = p \cdot  \delta{}q - F$ is kept. A shift of
-one coordinate keeps its momentum. A turn keeps angular momentum. A shift in time keeps the energy function $h = \Sigma
-\dot{q}_i \partial{}L/\partial \dot{q}_i - L$.
+one coordinate keeps its momentum. A turn keeps angular momentum. A shift in time keeps the energy function
+$h = \Sigma  \dot{q}_i \partial{}L/\partial \dot{q}_i - L$.
 
 The engine decides a symmetry by the slope of L along it, one dual seed in $\epsilon$, worked in the proven arithmetic:
 exactly zero is a promise by L's form. A slope that agrees with zero within its range is evidence at the states checked.
@@ -249,12 +252,12 @@ vector is promised nothing.
 
 A body 1% faster than the circular orbit spirals out: in 15 s h holds to $10^{-13} \mathrm{J}$ and $p_\phi$ to its last
 digit, while the eccentricity vector grows from 0.0201 to 0.5806 and turns more than once. The Laws table carries each
-system's rows, and names A5.3 on the row it withdrew ([A broken symmetry loses its
-law](preset:NOETHER_WITH_A_BENT_LAW)).
+system's rows, and names A5.3 on the row it withdrew
+([A broken symmetry loses its law](preset:NOETHER_WITH_A_BENT_LAW)).
 
 In the scene, each system's Noether table lists every symmetry, its verdict. Its quantity at the start and now, read
-against Richardson's estimate of the run's truncation (A10.18). On the fast hoop Jacobi's integral moves $6.9 \times
-10^{-7} \mathrm{J}$ in 5 s, as large as its estimate: kept within the declared error.
+against Richardson's estimate of the run's truncation (A10.18). On the fast hoop Jacobi's integral moves
+$6.9 \times  10^{-7} \mathrm{J}$ in 5 s, as large as its estimate: kept within the declared error.
 
 ### Phase space and the Hamiltonian
 
@@ -266,29 +269,29 @@ years: the implicit midpoint rule holds H within $1.3 \times  10^{-6} \mathrm{J}
 through 25 years, where RK4's H climbs 0.034 J the first year and 1.663 J in fifty. The symplectic step keeps H and
 still turns the perihelion 0.142° a year by its own $h^2$ error, 44 times the real turning, 0.00323° a year, which the
 other planets cause. RK4, of order $h^4$, turns it 0.00335° in fifty years. A band in H is one guarantee among several.
-The step must still be small enough that its error does not touch the quantity asked for ([The Earth's orbit in
-Hamilton's form](preset:KEPLER_IN_HAMILTONS_FORM)).
+The step must still be small enough that its error does not touch the quantity asked for
+([The Earth's orbit in Hamilton's form](preset:KEPLER_IN_HAMILTONS_FORM)).
 
 Hamilton's flow keeps area in phase space: its velocity $(\partial{}H/\partial{}p, -\partial{}H/\partial{}q)$ has
 divergence $\partial^2H/\partial{}q\partial{}p - \partial^2H/\partial{}p\partial{}q = 0$, since the mixed derivatives of
-one function are equal (Liouville). A step that keeps area too, a symplectic step, has a Jacobian $\Phi$ with $\Phi^T
-\Omega  \Phi  = \Omega$. The engine checks that defect entry by entry in the proven arithmetic (A10.7). Störmer–Verlet
-is symplectic for a separable H with a constant mass matrix (A10.9). The implicit midpoint rule for any H, its Jacobian
-the Cayley transform at the proven midpoint.
+one function are equal (Liouville). A step that keeps area too, a symplectic step, has a Jacobian $\Phi$ with
+$\Phi^T \Omega  \Phi  = \Omega$. The engine checks that defect entry by entry in the proven arithmetic (A10.7).
+Störmer–Verlet is symplectic for a separable H with a constant mass matrix (A10.9). The implicit midpoint rule for any
+H, its Jacobian the Cayley transform at the proven midpoint.
 
-A loop of 64 pendulum states about a release at 60°, stepped at $\omega  h = 0.1$, keeps its area under Verlet to $3.8
-\times  10^{-5}$ of 0.376386 J s in 100 steps. Under forward Euler it grows 1.858 times ([A cloud of states keeps its
-area](preset:LIOUVILLE_BLOB)).
+A loop of 64 pendulum states about a release at 60°, stepped at $\omega  h = 0.1$, keeps its area under Verlet to
+$3.8 \times  10^{-5}$ of 0.376386 J s in 100 steps. Under forward Euler it grows 1.858 times
+([A cloud of states keeps its area](preset:LIOUVILLE_BLOB)).
 
-Area kept is why a symplectic step keeps H in a band. For a linear oscillator one Verlet step keeps $\tilde{H} =
-p^2/(2\mathrm{m}) + \frac{1}{2} k (1 - (\omega  h/2)^2) q^2$ exactly, and H lies within a share $(\omega  h)^2/(4 -
-(\omega  h)^2)$ of it for every step (A10.10, `bands.py`, proven). For a nonlinear system backward error analysis gives
-the same picture with an estimated band: the step is the flow, to $O(h^5)$ in one step, of $\tilde{H} = H + h^2 H_2$
-with $H_2 = \frac{1}{12} V''(v, v) - \frac{1}{24} F \cdot M^{-1}F$, $v = M^{-1}p$ and $F = -\nabla V$
-(`bands.verlet_shadow`, A10.10, re-opened 2026-10-19 for the book's Interlude D, which derives it). On the 60° pendulum
-$\tilde{H}$ departs by $2.4 \times 10^{-5}$ of $H_0$ at 0.05 s and $1.5 \times 10^{-6}$ at 0.025 s, the order $h^4$,
-where $H$ departs by 0.56 % and 0.14 % (`tests/test_tier10_shadow.py`). A 1 m pendulum at 60°, stepped every 0.05 s:
-forward Euler's H passes the top within 5 s.
+Area kept is why a symplectic step keeps H in a band. For a linear oscillator one Verlet step keeps
+$\tilde{H} = p^2/(2\mathrm{m}) + \frac{1}{2} k (1 - (\omega  h/2)^2) q^2$ exactly, and H lies within a share
+$(\omega  h)^2/(4 - (\omega  h)^2)$ of it for every step (A10.10, `bands.py`, proven). For a nonlinear system backward
+error analysis gives the same picture with an estimated band: the step is the flow, to $O(h^5)$ in one step, of
+$\tilde{H} = H + h^2 H_2$ with $H_2 = \frac{1}{12} V''(v, v) - \frac{1}{24} F \cdot M^{-1}F$, $v = M^{-1}p$ and
+$F = -\nabla V$ (`bands.verlet_shadow`, A10.10, re-opened 2026-10-19 for the book's Interlude D, which derives it). On
+the 60° pendulum $\tilde{H}$ departs by $2.4 \times 10^{-5}$ of $H_0$ at 0.05 s and $1.5 \times 10^{-6}$ at 0.025 s, the
+order $h^4$, where $H$ departs by 0.56 % and 0.14 % (`tests/test_tier10_shadow.py`). A 1 m pendulum at 60°, stepped
+every 0.05 s: forward Euler's H passes the top within 5 s.
 
 RK4 loses $1.43 \times 10^{-4}$ of $H_0$ every 50 s, its error growing with the time. Verlet's H stays within 0.56% of
 $H_0$, its band not growing ([Three integrators, one pendulum](preset:HAMILTONIAN_KEPT)). The double pendulum's mass
@@ -300,10 +303,10 @@ $h^2$ over $10^5$ steps (`tests/test_tier10_implicit.py`).
 Two double pendulums let go at 120°, one $10^{-9} \mathrm{rad}$ further round, move as one for seconds and then part:
 $1.22 \times  10^{-8}$ apart at $2 \mathrm{s}, 3.77 \times  10^{-4}$ at 10 s, 1.04 at 15 s. From 2 s to 10 s the
 separation grew by $e^{1.29 \times  8}$: the largest Lyapunov exponent, $\lambda  = 1.29 \mathrm{s}^{-1}$, read from the
-run. Benettin's method with renormalization reads $1.27 \mathrm{s}^{-1}$ at 5 ms (A10.11). The horizon $\ln
-(10^9)/\lambda  = 16 \mathrm{s}$. Each factor of ten in the start's precision buys $\ln  10/\lambda  = 1.8 \mathrm{s}$
-more of prediction ([Twin double pendulums part](preset:DOUBLE_PENDULUM_TWINS)). Released at 10° the same pendulum is
-regular and its $\lambda$ tends to zero.
+run. Benettin's method with renormalization reads $1.27 \mathrm{s}^{-1}$ at 5 ms (A10.11). The horizon
+$\ln (10^9)/\lambda  = 16 \mathrm{s}$. Each factor of ten in the start's precision buys
+$\ln  10/\lambda  = 1.8 \mathrm{s}$ more of prediction ([Twin double pendulums part](preset:DOUBLE_PENDULUM_TWINS)).
+Released at 10° the same pendulum is regular and its $\lambda$ tends to zero.
 
 Poincaré's section makes the difference visible. Mark the state each time the upper rod passes straight down moving to
 the right, $\theta_1 = 0$ mod $2\pi$ with $\dot{\theta}_1 > 0$, and plot the lower rod's $(\theta_2, p_2). H$ is kept,
@@ -317,8 +320,8 @@ Its window is the distance to the cubic's root, an estimate of the cubic's error
 17 marks over the whole circle of $\theta_2$ and $p_2$ from −5.12 to $8.08 \mathrm{kg} \mathrm{m}^2/s$, its twin 75.3
 away. The section map keeps area, as the flow does: a triangle of three marks $10^{-3}$ apart, carried round once, keeps
 its area to $-3.65 \times  10^{-4}, a$ share proportional to its size. Extrapolated twice to zero size it is kept to
-$-4.7 \times  10^{-8}$ within its estimate 1.4 × 10⁻⁶ (`tests/test_tier10_section.py`, [Chaos measured on Poincaré's
-sections](preset:DOUBLE_PENDULUM_SECTIONS)).
+$-4.7 \times  10^{-8}$ within its estimate 1.4 × 10⁻⁶ (`tests/test_tier10_section.py`,
+[Chaos measured on Poincaré's sections](preset:DOUBLE_PENDULUM_SECTIONS)).
 
 The run's own truncation estimate grows at the same rate, 0.0024 rad at 10 s. Each run is an exact motion of the step's
 map, whose spreading of nearby states tends to the flow's as the step shrinks.
@@ -346,8 +349,8 @@ Jupiter, the restricted problem's places are named in the turning axes (A10.12),
 kept (A10.5). The points are where $U_{\mathrm{eff}} = U - \frac{1}{2} m \Omega^2 |y|^2$ is stationary: L4, proven by
 Krawczyk's test, lies at 60° from Jupiter seen from the Sun within $10^{-9}$ degree (`tests/test_tier10_frames.py`), and
 L1, found the same way, 0.0667 a short of Jupiter. A body at rest at L4 stays at 60.0000° for 474.5 years. One let go
-20° ahead swings on a tadpole between 44.455° and 80.244° in about 150 years, the small-swing theory's $T_J/\sqrt{27\mu
-/4} = 147.8$ years lengthened by the width of the swing.
+20° ahead swings on a tadpole between 44.455° and 80.244° in about 150 years, the small-swing theory's
+$T_J/\sqrt{27\mu /4} = 147.8$ years lengthened by the width of the swing.
 
 Its mean lead is 64.281°. One let go at L4's angle 2% farther out falls behind, rounds the far side of the Sun on a
 horseshoe, and after 216 years passes within 0.0305 a of Jupiter, where its run's estimate grows past trust.
@@ -370,14 +373,14 @@ Every $U(q, t)$ of Tier 10 depends on the coordinates at one moment: a pull acts
 
 A system lives in the scene by name (A10.17): `scene.add_lagrangian_system(name, kind, start, parameters)`, the kind
 from the catalogue (pendulum, double, triple and spring pendulums, a bead on a hoop, a cycloid or a line, a body about a
-centre pulling as $r^{-n})$. It steps on the scene's one clock by its own integrator, `set_system_integrator(name,
-method, dt)`, in equal substeps no longer than dt. The default is Störmer–Verlet where H is separable and the implicit
-midpoint rule elsewhere. A shadow run at half the substep gives Richardson's estimate of each coordinate's truncation
-(A10.10), and every hundredth step the step's Jacobian is checked symplectic in the proven arithmetic (A10.7).
-`add_twin` starts a copy a set offset away (A10.20); `add_phase_cloud` a loop of states (A10.19); `set_lagrangian_sign`
-the what-if $L = T + U (A10.1)$; `set_system_start` a new start (A10.21). The readings: `readings.lagrangian_systems`,
-`symmetries` (the Noether table), `twins`, `clouds` and `phase` (the path in (q, p) with H on a grid for the contours).
-`tools/run_preset.py` prints them all.
+centre pulling as $r^{-n})$. It steps on the scene's one clock by its own integrator,
+`set_system_integrator(name, method, dt)`, in equal substeps no longer than dt. The default is Störmer–Verlet where H is
+separable and the implicit midpoint rule elsewhere. A shadow run at half the substep gives Richardson's estimate of each
+coordinate's truncation (A10.10), and every hundredth step the step's Jacobian is checked symplectic in the proven
+arithmetic (A10.7). `add_twin` starts a copy a set offset away (A10.20); `add_phase_cloud` a loop of states (A10.19);
+`set_lagrangian_sign` the what-if $L = T + U (A10.1)$; `set_system_start` a new start (A10.21). The readings:
+`readings.lagrangian_systems`, `symmetries` (the Noether table), `twins`, `clouds` and `phase` (the path in (q, p) with
+H on a grid for the contours). `tools/run_preset.py` prints them all.
 
 `add_section(name, system, coordinate, value, upward, period)` cuts a system's run by a surface, every crossing a point
 with its window (A10.14), read by `readings.section`; `readings.trajectory` gives a run step by step.
@@ -469,11 +472,11 @@ at 90°. The difference Tier 10 makes is the error's form, no violation and no p
 ## The trigger to leave
 
 `tests/test_tier10_charged_pith_balls.py`, two strict expected failures in Tier 10's vocabulary. Two 1 g balls on 0.5 m
-threads from one point, each given 50 nC, would hang apart where $\tan  \theta  = F/(m g), F = k q^2/(2\ell  \sin
-\theta)^2$: each thread at 7.5499°, the balls 0.13139 m apart, pushed by 1.3016 mN. Tier 10's L of the pair holds masses
-and the planet's pull. Its one equilibrium, proven by Krawczyk's test, hangs both threads straight down. And two bodies
-at one place with opposite velocities get the same push from any $U(q, t)$, where a magnetic field bends them opposite
-ways. Tier 11a adds charge, Coulomb's law and the Lorentz force.
+threads from one point, each given 50 nC, would hang apart where
+$\tan  \theta  = F/(m g), F = k q^2/(2\ell  \sin  \theta)^2$: each thread at 7.5499°, the balls 0.13139 m apart, pushed
+by 1.3016 mN. Tier 10's L of the pair holds masses and the planet's pull. Its one equilibrium, proven by Krawczyk's
+test, hangs both threads straight down. And two bodies at one place with opposite velocities get the same push from any
+$U(q, t)$, where a magnetic field bends them opposite ways. Tier 11a adds charge, Coulomb's law and the Lorentz force.
 
 ## Concepts and code
 

@@ -68,9 +68,9 @@ The length of a vector is Pythagoras's, the Euclidean metric of flat space (A1.3
 
 A ball rolled off a table at 3 m/s and a ball dropped from its edge at the same moment land together. The rolled one
 lands 1.5 m out. The horizontal motion is uniform. The vertical is Tier 0's fall. Each goes on as if the other were
-absent. Under a constant acceleration a, integrating $a = \mathrm{d}v/\mathrm{d}t$ and then $v =
-\mathrm{d}x/\mathrm{d}t$ from the start gives Tier 0's {{ref:eq:0/velocity}} and {{ref:eq:0/position}} on every axis at
-once:
+absent. Under a constant acceleration a, integrating $a = \mathrm{d}v/\mathrm{d}t$ and then
+$v = \mathrm{d}x/\mathrm{d}t$ from the start gives Tier 0's {{ref:eq:0/velocity}} and {{ref:eq:0/position}} on every
+axis at once:
 
 $$ v(t) = v_0 + a t, x(t) = x_0 + v_0t + \frac{1}{2}at^2. $$ {#eq:motion}
 
@@ -148,14 +148,14 @@ Rolled off a table, and dropped, as a flash would catch them every 0.05 s. The p
 ### The numbers
 
 [Rolled off a table, and dropped](preset:ROLLED_OFF_A_TABLE) lands both balls in one step, their windows holding the
-calculator's √(2 × 1.225 m / 9.82022 m/s²) = 0.4995 s. The rolled ball lands 3 m/s × 0.4995 s = 1.4985 m out. [One
-upward speed, two speeds along](preset:SAME_UPWARD_SPEED) launches two balls up at 14.7 m/s, one at 5 m/s along and one
-at 25 m/s: their heights are bit for bit equal at every step. Both land at the calculator's 2 × 14.7 / 9.82022 = 2.9938
-s, 14.969 m and 74.846 m away. [Ball launched at 45 degrees](preset:LAUNCH_45), the spec's first scenario, tops out at
-14.1421 / 9.82022 = 1.440102 s at (20.366, 10.183) m and lands 40.732 m away at 2.88021 s, on the Earth's surface pull.
-A parabola fitted through three points of its run holds every other point to 10⁻⁹ m. [Angles that land
-together](preset:COMPLEMENTARY_ANGLES) launches five balls at 20 m/s: 15° and 75° land together 20.366 m out, 30° and
-60° 35.275 m out, and 45° farthest, 40.732 m ({{ref:fig:angles}}).
+calculator's √(2 × 1.225 m / 9.82022 m/s²) = 0.4995 s. The rolled ball lands 3 m/s × 0.4995 s = 1.4985 m out.
+[One upward speed, two speeds along](preset:SAME_UPWARD_SPEED) launches two balls up at 14.7 m/s, one at 5 m/s along and
+one at 25 m/s: their heights are bit for bit equal at every step. Both land at the calculator's 2 × 14.7 / 9.82022 =
+2.9938 s, 14.969 m and 74.846 m away. [Ball launched at 45 degrees](preset:LAUNCH_45), the spec's first scenario, tops
+out at 14.1421 / 9.82022 = 1.440102 s at (20.366, 10.183) m and lands 40.732 m away at 2.88021 s, on the Earth's surface
+pull. A parabola fitted through three points of its run holds every other point to 10⁻⁹ m.
+[Angles that land together](preset:COMPLEMENTARY_ANGLES) launches five balls at 20 m/s: 15° and 75° land together 20.366
+m out, 30° and 60° 35.275 m out, and 45° farthest, 40.732 m ({{ref:fig:angles}}).
 
 ::: figure angles
 {{svg:tier1.complementary}} Angles that land together. Left: the calculator's paths at 20 m/s, under the Earth's surface
@@ -168,10 +168,11 @@ gives at every whole degree, a curve of $\sin  2\theta$, with its top at 45°, 4
 
 Suppose a ball's speed along the ground slowed its fall, as many before Galileo held. Then the faster of the two balls
 in `SAME_UPWARD_SPEED` would land later. A gun fired level would keep its bullet in the air longer than a bullet dropped
-beside it. In the sandbox the axes can be coupled by hand: give the fast ball a vertical acceleration of $-8
-\mathrm{m}/\mathrm{s}^2$ in place of $-9.8 \mathrm{m}/\mathrm{s}^2$, and by {{ref:eq:flight}} it lands at $2 \times
-14.7/8 = 3.675 \mathrm{s}$, after its partner, $25 \times  3.675 = 91.9 \mathrm{m}$ out. Nothing in nature has been
-found to do this for falling bodies near the ground, to the precision of every test of the parabola since Galileo's.
+beside it. In the sandbox the axes can be coupled by hand: give the fast ball a vertical acceleration of
+$-8 \mathrm{m}/\mathrm{s}^2$ in place of $-9.8 \mathrm{m}/\mathrm{s}^2$, and by {{ref:eq:flight}} it lands at
+$2 \times  14.7/8 = 3.675 \mathrm{s}$, after its partner, $25 \times  3.675 = 91.9 \mathrm{m}$ out. Nothing in nature
+has been found to do this for falling bodies near the ground, to the precision of every test of the parabola since
+Galileo's.
 
 ### Where it holds
 
@@ -196,10 +197,10 @@ on board, with one clock for both. Differentiating once and again with respect t
 $$ v' = v - u, a' = a. $$ {#eq:galilean-rates}
 
 Velocities add as vectors (A1.13): a ball thrown forward at (4, 4.91) m/s on a train doing (30, 0) m/s moves at (34,
-4.91) m/s over the ground. Accelerations are the same in both frames, and so is every relative position, since $x_1' -
-x_2' = (x_1 - u t) - (x_2 - u t) = x_1 - x_2$. Any motion described by its acceleration and the relative places of
-bodies is therefore described the same way on board and ashore. The stone let go from the mast, which shares the ship's
-velocity when released, falls to the foot of the mast.
+4.91) m/s over the ground. Accelerations are the same in both frames, and so is every relative position, since
+$x_1' - x_2' = (x_1 - u t) - (x_2 - u t) = x_1 - x_2$. Any motion described by its acceleration and the relative places
+of bodies is therefore described the same way on board and ashore. The stone let go from the mast, which shares the
+ship's velocity when released, falls to the foot of the mast.
 
 ### The numbers
 
@@ -208,9 +209,9 @@ Over the ground the train's ball flies 34 m at 34.35 m/s. The platform's flies 4
 each is at (2, 1.229955 ± 0.0025) m at 0.5 s and (4, 0.00491 ± 0.0049) m at 1 s. Both catches are validated in one
 window, 0.999 to 1.001 s, holding 1 s. [Fired backwards from a train](preset:FIRED_BACKWARDS_FROM_A_TRAIN) adds a shot
 of (−25, 9.82) m/s to a train's (25, 0) m/s: for the ground the ball has no horizontal velocity at all and rises and
-falls on the spot, its x exactly 0 m at every step, while the cannon moves 50 m away. [Thrown up from a moving
-cart](preset:BALL_FROM_A_MOVING_CART) is the stone from the mast: thrown straight up at 9.8 m/s from a cart doing 2 m/s,
-it lands back in the cart at 2 s, 4 m along.
+falls on the spot, its x exactly 0 m at every step, while the cannon moves 50 m away.
+[Thrown up from a moving cart](preset:BALL_FROM_A_MOVING_CART) is the stone from the mast: thrown straight up at 9.8 m/s
+from a cart doing 2 m/s, it lands back in the cart at 2 s, 4 m along.
 
 ::: figure train
 {{svg:tier1.train_catch}} One lob, 4 m forward and 4.91 m/s up, thrown on a train at 30 m/s and on the platform, stepped
@@ -226,8 +227,8 @@ Suppose a body thrown on the train kept the velocity of the throw alone, (4, 4.9
 
 $$ t = \sqrt{2h/g} $$ {#eq:fall}
 
-that a fall from a height h takes, and land behind the mast's foot by the distance the ship sails meanwhile, $u
-\sqrt{2h/g}$: from a 20 m mast at $5 \mathrm{m}/\mathrm{s}, 5 \times  \sqrt{2 \times  20/9.82} = 10.1 \mathrm{m}$
+that a fall from a height h takes, and land behind the mast's foot by the distance the ship sails meanwhile,
+$u \sqrt{2h/g}$: from a 20 m mast at $5 \mathrm{m}/\mathrm{s}, 5 \times  \sqrt{2 \times  20/9.82} = 10.1 \mathrm{m}$
 behind. A sailor could measure the ship's speed with a stone and a tape. The ship's motion would no longer be relative:
 there would be one frame, the one whose stones fall at the foot of the mast, singled out from all others.
 
@@ -254,10 +255,10 @@ $$ a' = a - a_f. $$ {#eq:accelerating}
 [One ball, two trains](preset:ONE_BALL_TWO_TRAINS) tosses a ball straight up beside two trains moving at 10 m/s, one
 steady and one speeding up at $2 \mathrm{m}/\mathrm{s}^2$. The ball comes back to hand height at 1 s, 10 m along: in the
 steady passenger's hand, and 1 m behind the speeding one, whose Relative motion tab reads the ball at (−1.001 ± 0.001, 0
-± 0.0049) m. Seen from the speeding train the ball moved with an acceleration of $(0, -9.82) - (2, 0) = (-2, -9.82)
-m/\mathrm{s}^2$, by {{ref:eq:accelerating}}, as if pushed backwards by something that is not there. Over the 1 s of its
-flight that push carries it $\frac{1}{2} \times  2 \times  1^2 = 1 \mathrm{m}$ back. A frame that accelerates is told
-from a steady one by experiment: Galileo's principle has an edge.
+± 0.0049) m. Seen from the speeding train the ball moved with an acceleration of
+$(0, -9.82) - (2, 0) = (-2, -9.82) m/\mathrm{s}^2$, by {{ref:eq:accelerating}}, as if pushed backwards by something that
+is not there. Over the 1 s of its flight that push carries it $\frac{1}{2} \times  2 \times  1^2 = 1 \mathrm{m}$ back. A
+frame that accelerates is told from a steady one by experiment: Galileo's principle has an edge.
 
 ::: figure trains
 {{svg:tier1.two_trains}}
@@ -315,11 +316,11 @@ and the acceleration the same limit taken of v: $a = \mathrm{d}v/\mathrm{d}t = d
 $$ d\hat{e}_r/\mathrm{d}t = \dot{\theta} \hat{e}_\theta, d\hat{e}_\theta /\mathrm{d}t = -\dot{\theta} \hat{e}_r, $$ {#eq:turning-basis}
 
 so $v = R \dot{\theta} \hat{e}_\theta$ and $a = R \ddot{\theta} \hat{e}_\theta  - R \dot{\theta}^2 \hat{e}_r$. At
-$\omega  = 3 \mathrm{rad}/\mathrm{s}$: $v = 6 \mathrm{m}/\mathrm{s}$ along $\hat{e}_\theta$, and $a = -18
-\mathrm{m}/\mathrm{s}^2$ along $\hat{e}_r, 18 \mathrm{m}/\mathrm{s}^2$ toward the centre ([Uniform circular
-motion](preset:UNIFORM_CIRCLE)). The engine writes each path's r, v and a in closed form, each derivative worked by hand
-from the one before, and evaluates them in its interval arithmetic. So every value carries a proven range (A1.20): at
-0.5 s the stone's acceleration is $(-1.27327, -17.9549) \pm  5e-15 \mathrm{m}/\mathrm{s}^2$.
+$\omega  = 3 \mathrm{rad}/\mathrm{s}$: $v = 6 \mathrm{m}/\mathrm{s}$ along $\hat{e}_\theta$, and
+$a = -18 \mathrm{m}/\mathrm{s}^2$ along $\hat{e}_r, 18 \mathrm{m}/\mathrm{s}^2$ toward the centre
+([Uniform circular motion](preset:UNIFORM_CIRCLE)). The engine writes each path's r, v and a in closed form, each
+derivative worked by hand from the one before, and evaluates them in its interval arithmetic. So every value carries a
+proven range (A1.20): at 0.5 s the stone's acceleration is $(-1.27327, -17.9549) \pm  5e-15 \mathrm{m}/\mathrm{s}^2$.
 
 ### The moving frame: T and N
 
@@ -327,10 +328,10 @@ Along any path that is moving, $v \ne  0$, the direction of motion is the unit t
 
 $$ T = (1/v) v, v = |v|, $$ {#eq:tangent}
 
-and $v = v T$. Differentiating the product, a = (dv/dt) T + v (dT/dt). T has length one at every moment, so $T \cdot  T
-= 1$, and differentiating, $2 T \cdot (\mathrm{d}T/\mathrm{d}t) = 0$: dT/dt is at right angles to T. Its size measures
-how fast the direction turns. Let s be the distance along the path, $\mathrm{d}s/\mathrm{d}t = v$, and $\phi$ the angle
-of T.
+and $v = v T$. Differentiating the product, a = (dv/dt) T + v (dT/dt). T has length one at every moment, so
+$T \cdot  T = 1$, and differentiating, $2 T \cdot (\mathrm{d}T/\mathrm{d}t) = 0$: dT/dt is at right angles to T. Its
+size measures how fast the direction turns. Let s be the distance along the path, $\mathrm{d}s/\mathrm{d}t = v$, and
+$\phi$ the angle of T.
 
 Then $|dT/d\phi | = 1$ and the curvature is $\kappa  = d\phi /\mathrm{d}s$, the turn per metre. The radius of curvature
 is $\rho  = 1/\kappa$, the radius of the circle that fits the path best at that point, the osculating circle. With N the
@@ -347,8 +348,8 @@ $$ a = (\mathrm{d}v/\mathrm{d}t) T + (v^2/\rho) N. $$ {#eq:intrinsic}
 The first part, the tangential acceleration, changes the speed. The second, the normal acceleration, turns the velocity
 and changes no speed. T and N form a frame that moves with the body: a change of representation from the fixed
 components $(a_x, a_y)$ to the components (a · T, a · N) along a basis that turns as the body goes. N is differentiated
-in the same way, $\mathrm{d}N/\mathrm{d}t = -(v/\rho) T$, which is {{ref:eq:turning-basis}} again with $\dot{\theta} =
-v/\rho$.
+in the same way, $\mathrm{d}N/\mathrm{d}t = -(v/\rho) T$, which is {{ref:eq:turning-basis}} again with
+$\dot{\theta} = v/\rho$.
 
 The engine takes each part from v and a alone (`physics/kinematics/curvilinear.py`, `intrinsic`):
 
@@ -360,13 +361,13 @@ $$
 v \times  a = v T \times  ((\mathrm{d}v/\mathrm{d}t) T + (v^2/\rho) N) = (v^3/\rho) T \times  N,
 $$
 
-and $|T \times  N| = 1$. In a plane v × a is a number. Its sign says which way the path turns: the signed curvature $(v
-\times  a)/v^3$ is positive when the path turns counterclockwise. Two cases refuse a part. Where the speed's range holds
-zero there is no direction of motion, so T, N and $\rho$ are refused (A1.21).
+and $|T \times  N| = 1$. In a plane v × a is a number. Its sign says which way the path turns: the signed curvature
+$(v \times  a)/v^3$ is positive when the path turns counterclockwise. Two cases refuse a part. Where the speed's range
+holds zero there is no direction of motion, so T, N and $\rho$ are refused (A1.21).
 
-Where the normal part's range holds zero the path is straight to first order there: N has no direction, and $\rho  =
-1/\kappa$ is unbounded above, infinite at an exact inflection, where the osculating circle becomes the tangent line. The
-curvature, finite and passing through zero, is reported in its place, and N and $\rho$ are not (A1.22).
+Where the normal part's range holds zero the path is straight to first order there: N has no direction, and
+$\rho  = 1/\kappa$ is unbounded above, infinite at an exact inflection, where the osculating circle becomes the tangent
+line. The curvature, finite and passing through zero, is reported in its place, and N and $\rho$ are not (A1.22).
 
 #### Uniform circular motion, from the general form
 
@@ -395,21 +396,22 @@ $$
 $$ \mathrm{d}v/\mathrm{d}t = -g \sin  \theta, v^2/\rho  = g \cos  \theta, \rho  = v^2/(g \cos  \theta). $$ {#eq:projectile-split}
 
 At the apex $\theta  = 0, v = v_x$, and ρ = vₓ²/g. [The projectile decomposed](preset:PROJECTILE_DECOMPOSED), 20 m/s at
-45°: at launch $\mathrm{d}v/\mathrm{d}t = -6.92965 \mathrm{m}/\mathrm{s}^2$ and v²/ρ = 6.92965 m/s², g sin 45° and $g
-\cos  45\circ, \rho  = 57.72 \mathrm{m}$. At 1.443 s, the step nearest the apex at $1.443075 \mathrm{s}, v^2/\rho  = 9.8
-\mathrm{m}/\mathrm{s}^2$ and $\rho  = 20.408 \mathrm{m} = (14.1421 \mathrm{m}/\mathrm{s})^2/(9.8
-\mathrm{m}/\mathrm{s}^2)$. The engine's test holds $\rho$ at the exact apex against $v_x^2/g$. The normal part at four
-moments against $g v_x/v$, every one within the ranges.
+45°: at launch $\mathrm{d}v/\mathrm{d}t = -6.92965 \mathrm{m}/\mathrm{s}^2$ and v²/ρ = 6.92965 m/s², g sin 45° and
+$g \cos  45\circ, \rho  = 57.72 \mathrm{m}$. At 1.443 s, the step nearest the apex at
+$1.443075 \mathrm{s}, v^2/\rho  = 9.8 \mathrm{m}/\mathrm{s}^2$ and
+$\rho  = 20.408 \mathrm{m} = (14.1421 \mathrm{m}/\mathrm{s})^2/(9.8 \mathrm{m}/\mathrm{s}^2)$. The engine's test holds
+$\rho$ at the exact apex against $v_x^2/g$. The normal part at four moments against $g v_x/v$, every one within the
+ranges.
 
 #### The cusp, where the frame fails
 
 A point on the rim of a rolling wheel traces a cycloid. With the hub at $h(t)$ moving at $R\omega$ and the point turning
-about it, $r = h + R \hat{e}(\phi), \phi  = -\omega{}t - \pi /2$. Because the hub's velocity is constant, $a =
-R\omega^2$ toward the hub, always. The speed is $2R\omega  |\sin (\omega{}t/2)|$ and the radius of curvature $4R |\sin
-(\omega{}t/2)|. [A$ point on a rolling wheel](preset:CYCLOID_CUSP), $R = 0.336 \mathrm{m}$ at 20 rad/s: at the top,
-13.44 m/s and $\rho  = 1.344 \mathrm{m}$. At 0.314 s, 0.16 ms before the ground, 0.0214 m/s and $\rho  = 2.14
-\mathrm{mm}$, with $\mathrm{d}v/\mathrm{d}t = -134.4 \mathrm{m}/\mathrm{s}^2$ and $v^2/\rho  = 0.214
-\mathrm{m}/\mathrm{s}^2$.
+about it, $r = h + R \hat{e}(\phi), \phi  = -\omega{}t - \pi /2$. Because the hub's velocity is constant,
+$a = R\omega^2$ toward the hub, always. The speed is $2R\omega  |\sin (\omega{}t/2)|$ and the radius of curvature
+$4R |\sin (\omega{}t/2)|. [A$ point on a rolling wheel](preset:CYCLOID_CUSP), $R = 0.336 \mathrm{m}$ at 20 rad/s: at the
+top, 13.44 m/s and $\rho  = 1.344 \mathrm{m}$. At 0.314 s, 0.16 ms before the ground, 0.0214 m/s and
+$\rho  = 2.14 \mathrm{mm}$, with $\mathrm{d}v/\mathrm{d}t = -134.4 \mathrm{m}/\mathrm{s}^2$ and
+$v^2/\rho  = 0.214 \mathrm{m}/\mathrm{s}^2$.
 
 At the ground the speed is 1e-14 ± 1e-14 m/s and the split is refused. As $v \to  0, \rho  = v^2/a_n \to  0$ while |a|
 stays $134.4 \mathrm{m}/\mathrm{s}^2$: a cusp. T has no value there: just before the cusp the point moves straight down,
@@ -417,12 +419,12 @@ $T \to$ −ŷ, and just after straight up, $T \to$ +ŷ. So no one direction of m
 
 #### An S-bend, where the curvature changes sign
 
-On the road y = A sin(kx) driven at u along x, κ = −Ak²u³ sin(kut)/v³. [An S-bend](preset:S_BEND), $A = 20 \mathrm{m}, k
-= \pi /100$ per metre, $u = 15 \mathrm{m}/\mathrm{s}$: at the first crest, 3.34 s, the signed curvature is −0.019739 /m
-(a right turn, $\rho = 50.66$ m, $v^2/\rho = 4.44129$ m/s²). At 6.67 s, just past the crossing at $x = 100 \mathrm{m}$,
-it is $+1.88 \times 10^{-5}$ /m, $\rho = 53$ km. At the second crest, +0.0197392 /m. N flips sides at the crossing,
-where it is undefined, and $\rho$ grows without bound on either side, infinite at the crossing itself. The signed
-curvature passes smoothly through zero. The run reports it there, its range holding zero.
+On the road y = A sin(kx) driven at u along x, κ = −Ak²u³ sin(kut)/v³. [An S-bend](preset:S_BEND),
+$A = 20 \mathrm{m}, k = \pi /100$ per metre, $u = 15 \mathrm{m}/\mathrm{s}$: at the first crest, 3.34 s, the signed
+curvature is −0.019739 /m (a right turn, $\rho = 50.66$ m, $v^2/\rho = 4.44129$ m/s²). At 6.67 s, just past the crossing
+at $x = 100 \mathrm{m}$, it is $+1.88 \times 10^{-5}$ /m, $\rho = 53$ km. At the second crest, +0.0197392 /m. N flips
+sides at the crossing, where it is undefined, and $\rho$ grows without bound on either side, infinite at the crossing
+itself. The signed curvature passes smoothly through zero. The run reports it there, its range holding zero.
 
 ### The polar components
 
@@ -430,16 +432,16 @@ About a pole O in a plane, a place is $r = r \hat{e}_r$ with $r = |r|$ and $\hat
 
 $$ v = \dot{r} \hat{e}_r + r \dot{\theta} \hat{e}_\theta, \quad a = (\ddot{r} - r \dot{\theta}^2) \hat{e}_r + (r \ddot{\theta} + 2 \dot{r} \dot{\theta}) \hat{e}_\theta. $$ {#eq:polar}
 
-The radial part $a_r = \ddot{r} - r \dot{\theta}^2$ holds the circle's $-r\dot{\theta}^2$. The transverse part $a_\theta
-= r \ddot{\theta} + 2 \dot{r} \dot{\theta}$ holds the term $2 \dot{r} \dot{\theta}$, which appears whenever the distance
-and the angle change together. The engine takes $\dot{r} = v \cdot \hat{r}$, $\dot{\theta} = (r \times v)/r^2$,
-$\ddot{r} = (v \cdot v + r \cdot a - \dot{r}^2)/r$ and $\ddot{\theta} = (r \times a)/r^2 - 2 \dot{r} \dot{\theta}/r$,
-and forms $a_r$ and $a_\theta$ from them (`polar_split`), in a plane and away from the pole (A1.23). On a circle about
-the pole they are the intrinsic split again with $N = -\hat{e}_r$: the wheel at 2.5 s reads $a_r = -33.6$ m/s²,
-$a_\theta = 1.344$ m/s². A body moving in a straight line at a steady 6 m/s past the pole has $a = 0$, and still
-$\ddot{r}$ and $\ddot{\theta}$ are each nonzero: at 3 s, 30 m before and 10 m beside the pole, the engine finds
-$\ddot{r} > 0$ and $\ddot{\theta} < 0$, and $a_r$ and $a_\theta$ each agree with zero, the terms cancelling within their
-ranges.
+The radial part $a_r = \ddot{r} - r \dot{\theta}^2$ holds the circle's $-r\dot{\theta}^2$. The transverse part
+$a_\theta = r \ddot{\theta} + 2 \dot{r} \dot{\theta}$ holds the term $2 \dot{r} \dot{\theta}$, which appears whenever
+the distance and the angle change together. The engine takes $\dot{r} = v \cdot \hat{r}$,
+$\dot{\theta} = (r \times v)/r^2$, $\ddot{r} = (v \cdot v + r \cdot a - \dot{r}^2)/r$ and
+$\ddot{\theta} = (r \times a)/r^2 - 2 \dot{r} \dot{\theta}/r$, and forms $a_r$ and $a_\theta$ from them (`polar_split`),
+in a plane and away from the pole (A1.23). On a circle about the pole they are the intrinsic split again with
+$N = -\hat{e}_r$: the wheel at 2.5 s reads $a_r = -33.6$ m/s², $a_\theta = 1.344$ m/s². A body moving in a straight line
+at a steady 6 m/s past the pole has $a = 0$, and still $\ddot{r}$ and $\ddot{\theta}$ are each nonzero: at 3 s, 30 m
+before and 10 m beside the pole, the engine finds $\ddot{r} > 0$ and $\ddot{\theta} < 0$, and $a_r$ and $a_\theta$ each
+agree with zero, the terms cancelling within their ranges.
 
 ### Velocity and acceleration from a sampled path
 
@@ -452,9 +454,9 @@ engine adds them to each axis's range. The quantities count the rounding of the 
 Rounding grows as h shrinks: each place carries about $\epsilon |r|, \epsilon  = 2^{-53}$, and dividing by 2h makes it
 $\epsilon |r|/h$.
 
-The total, $M_3h^2/6 + \epsilon |r|/h$, is least near h* $= (3\epsilon |r|/M_3)^{1/3}$. For the stone at $0.5
-\mathrm{s}, |r| = 2 \mathrm{m}$ and $M_3 = R\omega^3 = 54 \mathrm{m}/\mathrm{s}^3$, so h* $\approx  2 \times  10^{-6}
-\mathrm{s}$. The engine's ranges show it:
+The total, $M_3h^2/6 + \epsilon |r|/h$, is least near h* $= (3\epsilon |r|/M_3)^{1/3}$. For the stone at
+$0.5 \mathrm{s}, |r| = 2 \mathrm{m}$ and $M_3 = R\omega^3 = 54 \mathrm{m}/\mathrm{s}^3$, so h*
+$\approx  2 \times  10^{-6} \mathrm{s}$. The engine's ranges show it:
 
 | h (s) | $M_3h^2/6 (m/\mathrm{s})$ | range of v's x component (m/s) | true error of the bare difference (m/s) | range of a's x component $(m/\mathrm{s}^2)$ |
 |---|---|---|---|---|
@@ -465,9 +467,9 @@ The total, $M_3h^2/6 + \epsilon |r|/h$, is least near h* $= (3\epsilon |r|/M_3)^
 | $10^{-8}$ | $9 \times  10^{-16}$ | $6.11 \times  10^{-8}$ | $2.09 \times  10^{-8}$ | 14 |
 
 At large h the declared truncation is the error, nearly to the digit. At small h rounding dominates, and the second
-difference, which divides by $h^2$, is ruined first: its best spacing, $(48\epsilon |r|/M_4)^{1/4}$ with $M_4 =
-R\omega^4 = 162 \mathrm{m}/\mathrm{s}^4$, is about $10^{-4}$ s. A bare difference without the truncation's widening
-misses the true velocity: at $h = 0.01 \mathrm{s}$ it is 0.0009 m/s off, outside its rounding range
+difference, which divides by $h^2$, is ruined first: its best spacing, $(48\epsilon |r|/M_4)^{1/4}$ with
+$M_4 = R\omega^4 = 162 \mathrm{m}/\mathrm{s}^4$, is about $10^{-4}$ s. A bare difference without the truncation's
+widening misses the true velocity: at $h = 0.01 \mathrm{s}$ it is 0.0009 m/s off, outside its rounding range
 (`tests/test_tier1_curvilinear.py`).
 
 ### History: Huygens, and Newton's polygon
@@ -502,8 +504,9 @@ divided by the radii, $v^2/r$, and Corollary 6 notes that if the periods are as 
 the squares of the radii. In modern terms Newton's polygon is the limit {{ref:eq:velocity-limit}} taken geometrically.
 His centripetal force per unit mass is the normal acceleration $v^2/\rho$ of {{ref:eq:intrinsic}}. What makes it a force
 is Tier 2's. [The Moon's centripetal acceleration](preset:MOON_CENTRIPETAL): at 384 400 km and a sidereal month of
-27.3217 d (the NASA fact sheet's figures, with their least counts), 1023.16 ± 0.14 m/s and $2.72333 \pm  0.0011
-\mathrm{mm}/\mathrm{s}^2$ toward the Earth, the figure Newton set beside the fall of a stone (Book III, Prop. 4).
+27.3217 d (the NASA fact sheet's figures, with their least counts), 1023.16 ± 0.14 m/s and
+$2.72333 \pm  0.0011 \mathrm{mm}/\mathrm{s}^2$ toward the Earth, the figure Newton set beside the fall of a stone (Book
+III, Prop. 4).
 
 #### In the simulation
 
@@ -579,16 +582,16 @@ acceleration is $2.00 \mathrm{m}/\mathrm{s}^2$ toward the hub, $R\omega^2. [A$ h
 image](preset:MIRROR_HELIX) climbs at ±0.6 m/s: at 3 s the right-handed helix is at (0.480, −0.140, 1.8) m and its
 triple product is $+4.8 \mathrm{m}^3/s^6$, the value $c R^2 \omega^5 = 0.6 \times  0.25 \times  32$.
 
-The mirror image, at $z = -1.8 \mathrm{m}$, reads $-4.8 \mathrm{m}^3/s^6$, with the same a and j. [The same wheel in a
-left-handed world](preset:LEFT_HANDED_WORLD) is the wheel with A1.27 bent before the run: the same motion, at (0.480,
-−0.140, 0) m with $v = (0.279, 0.960, 0) m/\mathrm{s}$. Its r × v and $\omega$ read $(0, 0, -0.5) m^2/s$ and (0, 0, −2)
-rad/s. The frame's triple product reads −1.
+The mirror image, at $z = -1.8 \mathrm{m}$, reads $-4.8 \mathrm{m}^3/s^6$, with the same a and j.
+[The same wheel in a left-handed world](preset:LEFT_HANDED_WORLD) is the wheel with A1.27 bent before the run: the same
+motion, at (0.480, −0.140, 0) m with $v = (0.279, 0.960, 0) m/\mathrm{s}$. Its r × v and $\omega$ read
+$(0, 0, -0.5) m^2/s$ and (0, 0, −2) rad/s. The frame's triple product reads −1.
 
 [The cross product in a plane](preset:FLAT_CROSS_PRODUCT) has no axis of its own in two axes. For a ball at (4, 3) m
-with $v = (-2, 6) m/\mathrm{s}$, the single component $r_x v_y - r_y v_x$ is $30 \mathrm{m}^2/s$ at 0 s. The vector $(0,
-0, 30) m^2/s$ is drawn out of the plane beside it. Its rate is $r \times  a = -39.2 \mathrm{m}^2/s^2$ at the start. At
-the landing, 1.60577 s by the calculator, the ball is at $x = 0.788 \mathrm{m}$ moving at (−2.00, −9.74) m/s. The scalar
-is $-7.68 \mathrm{m}^2/s$, since it has passed through zero.
+with $v = (-2, 6) m/\mathrm{s}$, the single component $r_x v_y - r_y v_x$ is $30 \mathrm{m}^2/s$ at 0 s. The vector
+$(0, 0, 30) m^2/s$ is drawn out of the plane beside it. Its rate is $r \times  a = -39.2 \mathrm{m}^2/s^2$ at the start.
+At the landing, 1.60577 s by the calculator, the ball is at $x = 0.788 \mathrm{m}$ moving at (−2.00, −9.74) m/s. The
+scalar is $-7.68 \mathrm{m}^2/s$, since it has passed through zero.
 
 What a left-handed world changes, and what it does not. A quantity defined by one cross product is an axial vector:
 $\omega$, the angular momentum $L = r \times  m v, r \times  v$. The magnetic field B of the Lorentz force q v × B. A
@@ -623,10 +626,10 @@ $|R_n(x)| \le  |x|^{n+1}/(n+1)$!.  {#eq:remainder}
 That bound is the size of the first term left out. So the range is widened by it. An uncertain angle widens the result
 by its own radius, since $|\sin  a - \sin  b| \le  |a - b|$ and likewise for cos (the mean value theorem: their
 derivatives are at most 1 in size) (A1.8). For sin over an interval the radius is not added. sin rises and falls between
-its extrema, $\pi/2 + 2k\pi$ where it is 1 and $-\pi/2 + 2k\pi$ where it is $-1$, so over $[L, U]$ its range is $[\sin
-L, \sin U]$ widened to the ends' own enclosures, with ±1 exactly wherever an extremum may lie inside (the proof is in
-the docstring of `angles.sin`). Over $[1.0135, 1.7948]$, which holds $\pi/2$, the range is $[\sin 1.0135, 1] =
-[0.848688, 1]$.
+its extrema, $\pi/2 + 2k\pi$ where it is 1 and $-\pi/2 + 2k\pi$ where it is $-1$, so over $[L, U]$ its range is
+$[\sin L, \sin U]$ widened to the ends' own enclosures, with ±1 exactly wherever an extremum may lie inside (the proof
+is in the docstring of `angles.sin`). Over $[1.0135, 1.7948]$, which holds $\pi/2$, the range is
+$[\sin 1.0135, 1] = [0.848688, 1]$.
 
 Main gave $[0.5955, 1.3768]$, a top beyond what sin can reach (the sine of the interval, a re-opening of Tier 1 under
 the rigour sweep's backlog, 2026-10-21). Two hundred random intervals, each sampled at 2001 points, hold their sampled
@@ -669,8 +672,8 @@ Eliminating $t_n = x_n/v_x$,
 
 $$ y = -g x^2 / (2v_x^2) + (v_y/v_x + g \mathrm{d}t / (2v_x)) x. $$ {#eq:euler-path}
 
-That is the same curvature as the true path, $-g/(2v_x^2)$, with the slope at the launch raised by $g
-\mathrm{d}t/(2v_x)$. A test fits a parabola through three points of a run and finds every other point on it to within
+That is the same curvature as the true path, $-g/(2v_x^2)$, with the slope at the launch raised by
+$g \mathrm{d}t/(2v_x)$. A test fits a parabola through three points of a run and finds every other point on it to within
 $10^{-9} \mathrm{m}$. The curvature $-g/(2v_x^2)$ to within $10^{-12}$.
 
 ::: figure euler-path
@@ -889,8 +892,8 @@ cites the assumption back by its id. Tests fail if an entry names missing code o
 cite its entry, or if an entry is missing here. The registries in `physics/assumptions/tier1.py` and
 `simulation/assumptions.py` (`TIER1_ASSUMPTIONS`) are authoritative. Tier 0's assumptions all still hold (`tier0.md`).
 
-A1.1–A1.3 are the spec's Foundational Assumptions Registry entries that first hold at Tier 1. A1.3's $\mathrm{dot}(v, v)
-\ge  0$ is stated through the length, since there is no dot product yet (A1.6).
+A1.1–A1.3 are the spec's Foundational Assumptions Registry entries that first hold at Tier 1. A1.3's
+$\mathrm{dot}(v, v) \ge  0$ is stated through the length, since there is no dot product yet (A1.6).
 
 | Id | Title | Statement | Enforced by |
 |---|---|---|---|
@@ -1096,9 +1099,9 @@ Tier 1 is closed. Each change made to it since is logged here, in a commit of it
    `radii()` the vector of their radii, as exact quantities. `axis_sizes()` is the vector of the components' sizes,
    $|a_i|$, each keeping its range: Euler's truncation, $\frac{1}{2}|a_i|\mathrm{d}t^2$ on each axis (A1.7), is written
    `0.5 * a.axis_sizes() * dt * dt`, the same arithmetic in the same order as before, so Tier 1's step is still Tier 0's
-   on each axis, bit for bit (A1.5). `polar` and `spherical` now read as a length times a unit vector, $L (\cos  \theta,
-   \sin  \theta)$. Their ranges hold the exact vector as before, and may differ from the old ones in the last bit. None
-   of the four is a product of two vectors, so A1.6 stands.
+   on each axis, bit for bit (A1.5). `polar` and `spherical` now read as a length times a unit vector,
+   $L (\cos  \theta, \sin  \theta)$. Their ranges hold the exact vector as before, and may differ from the old ones in
+   the last bit. None of the four is a product of two vectors, so A1.6 stands.
 5. A vector's operations keep its kind (2026-10-06, when Tier 13b opened). Tier 13b measures spacetime with its own
    vector, `FourVector(Vector)`, an event (ct, x) or a momentum (E/c, p), whose Euclidean length and dot product are
    refused, since neither is the same in two frames. Every operation of `Vector` built its result as `Vector(...)`. So
@@ -1122,15 +1125,15 @@ Tier 1 is closed. Each change made to it since is logged here, in a commit of it
    range counted k times. Reduction by whole turns is Tier 1's mathematics. So it moves to `mathematics/angles.py`, and
    Tier 6 imports it from there (Tier 7 still imports it through Tier 6).
 
-   The series still refuse an angle beyond 8 rad: a caller reduces first. A test takes cos 10 through two turns, $10 -
-   4\pi  = -2.56637 \mathrm{rad}$, and sin 1000 through 159, each range holding the exact value.
+   The series still refuse an angle beyond 8 rad: a caller reduces first. A test takes cos 10 through two turns,
+   $10 - 4\pi  = -2.56637 \mathrm{rad}$, and sin 1000 through 159, each range holding the exact value.
 8. The cross product in space (2026-10-06, when Tier 11a opened). The Lorentz force on a moving charge is q v × B. A
    charge gyrating in a coil's field, a helix along a bottle's axis, a compass needle under a wire all leave the plane.
    `Vector.cross` of two vectors in space gives the vector $(a_y b_z - a_z b_y, a_z b_x - a_x b_z, a_x b_y - a_y b_x)$:
    at right angles to both, its size the area of the parallelogram they span, its sense by the right-hand rule,
-   $\hat{x}$ × ŷ = ẑ. Each product's and each difference's rounding is counted (A0.8). The flat product, $a_x b_y - a_y
-   b_x$, is the third component of the product in space of the same two vectors set in the plane $z = 0$, so Tier 6's
-   torque is unchanged.
+   $\hat{x}$ × ŷ = ẑ. Each product's and each difference's rounding is counted (A0.8). The flat product,
+   $a_x b_y - a_y b_x$, is the third component of the product in space of the same two vectors set in the plane $z = 0$,
+   so Tier 6's torque is unchanged.
 
    A test of two hundred random pairs holds the exact answer in every range. The product dotted with either factor
    agrees with zero. A1.6 now names the product in space.
@@ -1141,8 +1144,9 @@ Tier 1 is closed. Each change made to it since is logged here, in a commit of it
    acceleration". `physics/kinematics/curvilinear.py` adds paths prescribed in closed form, $r(t)$ with v and a as exact
    derivatives (A1.20). The intrinsic split $a = (\mathrm{d}v/\mathrm{d}t) T + (v^2/\rho) N$ with the unit tangent, the
    unit normal, the curvature and the centre of curvature, refused at a stop (A1.21) and, for N and $\rho$, where the
-   path does not surely turn (A1.22). The polar split $a_r = \ddot{r} - r\dot{\theta}^2, a_\theta  = r\ddot{\theta} +
-   2$ṙ$\dot{\theta}$ in a plane away from the pole (A1.23).
+   path does not surely turn (A1.22). The polar split
+   $a_r = \ddot{r} - r\dot{\theta}^2, a_\theta  = r\ddot{\theta} + 2$ṙ$\dot{\theta}$ in a plane away from the pole
+   (A1.23).
 
    And central differences from sampled places with their truncation declared (A1.24). The split uses the dot and the
    cross products Tier 1 already holds; `tests/test_architecture.py` records both names for the new file (`REOPENED`).
@@ -1174,9 +1178,9 @@ Tier 1 is closed. Each change made to it since is logged here, in a commit of it
     collision.
 
     The parts whose speeds are Euclid's by their physics, the contacts of rigid and static bodies, a charge's speed over
-    c, Einstein's mechanics and the systems, refuse a bent norm, both ways. The bound on a planet's turning left out, $2
-    \Omega  |v|$, keeps Euclid's |v|, since it bounds a cross product. With the norm bent, energy is withdrawn wherever
-    a velocity can turn: the derivation is below, and the preset MANHATTAN_SPEEDS runs it.
+    c, Einstein's mechanics and the systems, refuse a bent norm, both ways. The bound on a planet's turning left out,
+    $2 \Omega  |v|$, keeps Euclid's |v|, since it bounds a cross product. With the norm bent, energy is withdrawn
+    wherever a velocity can turn: the derivation is below, and the preset MANHATTAN_SPEEDS runs it.
 
     The work-energy theorem holds for one norm only. With m dv/dt = F, d(½ m v · v)/dt = m v · dv/dt = F · v, the power, so ½ m v · v changes by the work done. For the Manhattan norm, d(½ m |v|₁²)/dt = m |v|₁ Σ sgn(vᵢ) dvᵢ/dt, which is F · v for every force only when v lies along an axis. A body on a circular orbit at speed v, F · v = 0, reads ½ m v² heading along an axis and ½ m ($\sqrt{2}$ v)² = m v² heading between two: its kinetic energy doubles with no work done. Only a norm that comes from an inner product, |v|² = v · v, makes the theorem hold for every direction, and of the norms in the plane only Euclid's, up to a constant factor, is left unchanged by every rotation.
 11. `Vector.map` (2026-10-08, the vector audit, row 4). Tier 5's `UniformField.given` rebuilt a vector from its
@@ -1223,12 +1227,12 @@ Tier 1 is closed. Each change made to it since is logged here, in a commit of it
     turn, R = −0.5 m included. The triple product v · (a × j) holds c R² ω⁵ (tests/test_tier1_handedness.py).
 16. The square of a range, used by the length (2026-10-15, the rigour sweep, audit D1, sprint 1). `Vector.magnitude`
     squared each component by `component * component`, whose first-order radius for (2 ± 1) m gave [−1, 9] m², cut at
-    zero: the length of (2 ± 1, 0) m read [0, 3] m, though every value of x in [1, 3] has |x| ≥ 1. For x in [v − r, v +
-    r] the triangle inequality gives | |x| − |v| | ≤ |x − v| ≤ r, so |x| lies in [max(0, |v| − r), |v| + r], and t ↦ t²
-    rising on t ≥ 0 gives x² in [max(0, |v| − r)², (|v| + r)²]. `_square(c)` in `vector.py` reads the range's own ends l
-    and u (Tier 0 stores both since F12b): t ↦ t² falls on t ≤ 0 and rises on t ≥ 0, so x² lies in [l², u²] for l ≥ 0,
-    in [u², l²] for u ≤ 0 and in [0, max(l², u²)] otherwise, each end squared as the outward-rounded product of two
-    exact quantities. The nominal value v · v is held between them. The range is built with Tier 0's
+    zero: the length of (2 ± 1, 0) m read [0, 3] m, though every value of x in [1, 3] has |x| ≥ 1. For x in
+    [v − r, v + r] the triangle inequality gives | |x| − |v| | ≤ |x − v| ≤ r, so |x| lies in [max(0, |v| − r), |v| + r],
+    and t ↦ t² rising on t ≥ 0 gives x² in [max(0, |v| − r)², (|v| + r)²]. `_square(c)` in `vector.py` reads the range's
+    own ends l and u (Tier 0 stores both since F12b): t ↦ t² falls on t ≤ 0 and rises on t ≥ 0, so x² lies in [l², u²]
+    for l ≥ 0, in [u², l²] for u ≤ 0 and in [0, max(l², u²)] otherwise, each end squared as the outward-rounded product
+    of two exact quantities. The nominal value v · v is held between them. The range is built with Tier 0's
     `Quantity.from_ends`, which keeps that nominal value where `between` would move it to the midpoint. On a range
     symmetric about its nominal value this is the triangle-inequality form above.
 
@@ -1241,11 +1245,11 @@ Tier 1 is closed. Each change made to it since is logged here, in a commit of it
 17. Lengths cut at zero for every metric (2026-10-15, the rigour sweep, audit G3, sprint 2). The cut of a sum of squares
     at zero lived in `Vector.magnitude` alone. The Chebyshev length, the largest size, reached 5.6e-16 m below zero for
     (0 ± 1, 0 ± 1) m, because `largest` builds a first-order radius round the midpoint of the tops. A sum of sizes and a
-    largest size are at least zero. The intersection of an enclosure with [0, ∞) is an enclosure. `_nonnegative(q)` in
-    `vector.py` returns a range at or above zero as it is, bit for bit, and cuts one that rounding took below zero to
-    [0, U] with `Quantity.from_ends` (the nominal value stays where it was; U/2 is not used), refusing one surely below
-    zero as a bug in the enclosure (A1.3). `Metric.length` applies it to the Manhattan sum and the Chebyshev largest
-    when the result is a plain `Quantity`.
+    largest size are at least zero. The intersection of an enclosure with
+    [0, ∞) is an enclosure. `_nonnegative(q)` in `vector.py` returns a range at or above zero as it is, bit for bit, and cuts one that rounding took below zero to [0, U]
+    with `Quantity.from_ends` (the nominal value stays where it was; U/2 is not used), refusing one surely below zero as
+    a bug in the enclosure (A1.3). `Metric.length` applies it to the Manhattan sum and the Chebyshev largest when the
+    result is a plain `Quantity`.
 
     A quantity carrying Tier 5's slope passes unchanged. `Vector.magnitude` uses the same function in place of its own
     cut. The audit's Manhattan example, "about −2", does not reproduce on `main`: `abs` of a range holding zero already
@@ -1256,8 +1260,8 @@ Tier 1 is closed. Each change made to it since is logged here, in a commit of it
     Manhattan and Chebyshev norms, though every component of a unit vector lies in [−1, 1]: for Euclid's norm u_i² ≤ Σ
     u_j², for Manhattan's |u_i| ≤ Σ |u_j|, for Chebyshev's |u_i| ≤ max |u_j|, each |u| = 1. `_within_unit(q)` in
     `metric.py` intersects a plain quantity with [−1, 1] through `Quantity.from_ends` (the nominal value clamped into
-    the result), and `Metric.direction` maps it over the result's components. So the direction is `(v *
-    (1/|v|)).map(_within_unit)`. An intersection that comes out empty raises with A1.3 named on the line, since an
+    the result), and `Metric.direction` maps it over the result's components. So the direction is
+    `(v * (1/|v|)).map(_within_unit)`. An intersection that comes out empty raises with A1.3 named on the line, since an
     enclosure of a unit vector's part cannot miss [−1, 1]. A quantity carrying a slope passes unchanged, so Tier 5's
     slope numbers are untouched.
 19. The Euclidean unit vector's exact hull. A1.28 (2026-10-15, the rigour sweep, audit G2, sprint 4). The direction
@@ -1271,10 +1275,10 @@ Tier 1 is closed. Each change made to it since is logged here, in a commit of it
     (re-opening 16). `Metric.direction` uses it for the Euclidean metric whenever no root is passed in and every
     component is a plain quantity.
 
-    Tier 5's slope-carrying forces keep the old route. The direction of (1 ± 0.1, 0) m now has its x-part at [1 − 1e-15,
-    1]. That of (3 ± 0.01, 4 ± 0.01) m holds (0.6, 0.8) with widths 0.0045 and 0.0034. Where p ≤ 0 ≤ q and s₀ = 0 the
-    box holds the zero vector, which points nowhere. A1.28, "a direction needs a vector surely away from zero", is
-    registered for it and the direction is refused with `IndeterminateError` naming A1.28 on the line.
+    Tier 5's slope-carrying forces keep the old route. The direction of (1 ± 0.1, 0) m now has its x-part at
+    [1 − 1e-15, 1]. That of (3 ± 0.01, 4 ± 0.01) m holds (0.6, 0.8) with widths 0.0045 and 0.0034. Where p ≤ 0 ≤ q and
+    s₀ = 0 the box holds the zero vector, which points nowhere. A1.28, "a direction needs a vector surely away from
+    zero", is registered for it and the direction is refused with `IndeterminateError` naming A1.28 on the line.
 20. The polar split by its direct forms (2026-10-15, the rigour sweep, audit G1, sprint 6). The polar split took a_r =
     r̈ − r θ̇² and a_θ = r θ̈ + 2 ṙ θ̇ from the derivatives of r, each its own chain of ranges, so on the circle R = 2 ±
     0.001 m, θ₀ = 0.3, ω = 1.5 ± 0.001 rad/s, α = 0.2 rad/s², t = 0.7 s the radial part was 4.0 times as wide as its
@@ -1301,8 +1305,8 @@ Tier 1 is closed. Each change made to it since is logged here, in a commit of it
     determinant wait for their sprints. The test: I − 2 n ⊗ n applied to (1, 2, 3) m holds the exact mirror image, in
     Fractions of the binary64 inputs, and agrees with `handedness.reflect`.
 
-    The sprint's failure before the change: the module did not exist (`ModuleNotFoundError: No module named
-    'mathematics.matrix'`). A1.29 is registered.
+    The sprint's failure before the change: the module did not exist
+    (`ModuleNotFoundError: No module named 'mathematics.matrix'`). A1.29 is registered.
 22. The determinant (2026-10-15, the rigour sweep, audit G8, sprint 13). A matrix's determinant is the volume its
     columns span, and for three columns u, v, w it is the triple product u · (v × w), the sign of re-opening 12's
     handedness. `Matrix.determinant()` expands along the first row, det M = Σ_j (−1)^j M_0j det(minor), each product and
@@ -1340,17 +1344,17 @@ Tier 1 is closed. Each change made to it since is logged here, in a commit of it
     So A − σI is positive definite and λ_min(A) > σ.upper (Sylvester's criterion). The test: 2 − $\sqrt{2}$, the exact
     least eigenvalue of [[2, 1, 0], [1, 2, 1], [0, 1, 2]] to 80 digits, bounds the returned 0.5 and 0.51 from below, and
     σ = 0.6, or a range for σ reaching it, is refused. A diagonal matrix's bound is its least entry, and a zero pivot is
-    refused. A non-symmetric pair is refused. The sprint's failure before the change: `AttributeError: 'Matrix' object
-    has no attribute 'least_eigenvalue_bound'`.
+    refused. A non-symmetric pair is refused. The sprint's failure before the change:
+    `AttributeError: 'Matrix' object has no attribute 'least_eigenvalue_bound'`.
 
     Citation: Golub and Van Loan, Matrix Computations, Cholesky factorisation: section reference unverified.
 25. The root-free factorisation (2026-10-15, the rigour sweep, audit G8, sprint 15b). The Cholesky factor of sprint 15
-    takes square roots of its pivots. So a matrix in 1/kg, such as Tier 7's A = J M⁻¹ Jᵀ, is refused: `DimensionError:
-    1/kg has no square root among dimensions`. `Matrix.ldl_shifted(σ)` factors B = A − σI = L D Lᵀ with L unit lower
-    triangular and dimensionless, and D's pivots d_j = B_jj − Σ L_jk² d_k of the matrix's dimension, each by Tier 0's
-    ranges, so no root is taken. Each pivot must lie wholly above zero (A1.31). `least_eigenvalue_bound` now factors
-    this way, so it accepts a dimensioned matrix and returns σ's upper end in its dimension. Λ_min(A) > σ.upper by the
-    congruence x · B' x = Σ d'_j (L'ᵀx)_j² > 0. The tests: a per-kilogram matrix whose least eigenvalue is 2 −
+    takes square roots of its pivots. So a matrix in 1/kg, such as Tier 7's A = J M⁻¹ Jᵀ, is refused:
+    `DimensionError: 1/kg has no square root among dimensions`. `Matrix.ldl_shifted(σ)` factors B = A − σI = L D Lᵀ with
+    L unit lower triangular and dimensionless, and D's pivots d_j = B_jj − Σ L_jk² d_k of the matrix's dimension, each
+    by Tier 0's ranges, so no root is taken. Each pivot must lie wholly above zero (A1.31). `least_eigenvalue_bound` now
+    factors this way, so it accepts a dimensioned matrix and returns σ's upper end in its dimension. Λ_min(A) > σ.upper
+    by the congruence x · B' x = Σ d'_j (L'ᵀx)_j² > 0. The tests: a per-kilogram matrix whose least eigenvalue is 2 −
     $\sqrt{2}$ per kilogram (80 digits) is bounded by 0.5 per kilogram and σ = 0.6 per kilogram is refused.
 
     The pivots' product holds det(A − 0.5 I), an exact Fraction of the binary64 entries. The failure before the change:
@@ -1366,8 +1370,8 @@ Tier 1 is closed. Each change made to it since is logged here, in a commit of it
 
     It is refused, with A1.30 on the line, only where the two miss. For a matrix larger than three by three the
     expansion stands. The test: the hull encloses the 512 Fraction corners and is within 1 % of their exact width. The
-    expansion is more than three times that width. The failure before the change: `AttributeError: 'Matrix' object has
-    no attribute 'determinant_hull'`.
+    expansion is more than three times that width. The failure before the change:
+    `AttributeError: 'Matrix' object has no attribute 'determinant_hull'`.
 27. Galileo's folio 116v, sliding and rolling (pass 1, P4): held from `main` at review (2026-10-16). The rolling law's
     landings are set beside Galileo's distances without the rolling idealisation's own model error (the ball in a
     groove, the bend from the ramp to the table, rolling resistance). The 1000-punti row lies 3.8 standard errors from
@@ -1378,8 +1382,8 @@ Tier 1 is closed. Each change made to it since is logged here, in a commit of it
     10.09 m ahead on the shore. The figures are chosen. Galileo's Dialogue gives none.
 
     The preset is `STONE_FROM_THE_MAST`, in `simulation/presets/tier1_mast.py`, with its test
-    `tests/test_tier1_mast.py`. The failure before: no preset drops a stone from a mast, and `ModuleNotFoundError:
-    simulation.presets.tier1_mast`.
+    `tests/test_tier1_mast.py`. The failure before: no preset drops a stone from a mast, and
+    `ModuleNotFoundError: simulation.presets.tier1_mast`.
 29. The model error of Galilean addition (2026-10-15, pass 1, P6). Galilean addition u + v is the first term of
     Einstein's w = (u + v)/(1 + uv/c²). The omitted term is (u + v) uv/c². `physics/kinematics/galilean.py` gives
     `galilean_model_error(u, v, c)`, the size |u + v||u||v|/c² with c passed in, exact (the SI record), refused where a
@@ -1437,12 +1441,13 @@ Tier 1 is closed. Each change made to it since is logged here, in a commit of it
     ± 0.00051 and ± 0.0011. The ranges moved by the rounding of the vector changes (P9 to P11). The moments of the
     Moon's and the cusp's remaining figures reproduce.
 
-35. A1.13 made bendable: a limiting speed (2026-11-30, Stop 1; `simulation/bends.py`, `simulation/readings.py`, [Speeds
-    that do not add: a limiting speed](preset:SPEEDS_THAT_DO_NOT_ADD)). Tier 1 registered no bend of its velocity law.
-    So the family of relative velocity had no alternate universe. A1.13 now registers the parameter "limiting speed c'":
-    0 m/s is our universe (Galileo's subtraction, with no limit on the result). A speed surely above 0 m/s composes the
-    velocities by Lorentz's law for that limit (`physics/relativity/special/lorentz.relative_velocity`, Tier 13a's
-    A13.11), said in the explainer to be a preview of Tier 13a.
+35. A1.13 made bendable: a limiting speed (2026-11-30, Stop 1; `simulation/bends.py`, `simulation/readings.py`,
+    [Speeds that do not add: a limiting speed](preset:SPEEDS_THAT_DO_NOT_ADD)). Tier 1 registered no bend of its
+    velocity law. So the family of relative velocity had no alternate universe. A1.13 now registers the parameter
+    "limiting speed c'": 0 m/s is our universe (Galileo's subtraction, with no limit on the result). A speed surely
+    above 0 m/s composes the velocities by Lorentz's law for that limit
+    (`physics/relativity/special/lorentz.relative_velocity`, Tier 13a's A13.11), said in the explainer to be a preview
+    of Tier 13a.
 
     The check is on its line in `readings.relative` (A1.13): `scene.rule("A1.13")` chooses between
     `vector_calculator.relative_velocity` and the Lorentz composition. A body at or above the limit is refused by A13.4.
@@ -1454,13 +1459,13 @@ Tier 1 is closed. Each change made to it since is logged here, in a commit of it
     reads 120 / 1.36 m/s for two ships at 60 m/s. A ship above the limit is refused.
 
 36. A1.5 made bendable: axes that talk (2026-11-30, Stop 1; `physics/kinematics/vector_particle.py`,
-    `vector_closed_form.py`, `simulation/scene.py`, `simulation/bends.py`; [A world where the axes
-    talk](preset:A_WORLD_WHERE_THE_AXES_TALK)). A1.5 listed the step and the calculator as its enforcement and no bend.
-    The bend is a coupling k in 1/s: 0 is our universe and a plain rate of either sign couples the first axis to the
-    second by a_x = a_x - k v_y. On the Euler step's line in `Particle.step(dt, coupling)`, the first axis's
-    acceleration takes -k v_y. The step declares its own error: with a_y constant the jerk is -k a_y, so x gains |k a_y|
-    dt^3 / 6 beyond the 0.5 |a| dt^2 of A0.16 and v_x gains |k a_y| dt^2 / 2 a step (the Euler step of v_x is no longer
-    exact).
+    `vector_closed_form.py`, `simulation/scene.py`, `simulation/bends.py`;
+    [A world where the axes talk](preset:A_WORLD_WHERE_THE_AXES_TALK)). A1.5 listed the step and the calculator as its
+    enforcement and no bend. The bend is a coupling k in 1/s: 0 is our universe and a plain rate of either sign couples
+    the first axis to the second by a_x = a_x - k v_y. On the Euler step's line in `Particle.step(dt, coupling)`, the
+    first axis's acceleration takes -k v_y. The step declares its own error: with a_y constant the jerk is -k a_y, so x
+    gains |k a_y| dt^3 / 6 beyond the 0.5 |a| dt^2 of A0.16 and v_x gains |k a_y| dt^2 / 2 a step (the Euler step of v_x
+    is no longer exact).
 
     The calculator `coupled_position_at` and `coupled_velocity_at` carry the cubic: x = x0 + v0 t + a t^2 / 2 - k (v_y0
     t^2 / 2 + a_y t^3 / 6). The Scene's phase carries k, a body of one axis, with a mass, or of three axes is refused
@@ -1468,12 +1473,12 @@ Tier 1 is closed. Each change made to it since is logged here, in a commit of it
     ours). The language writes the rate as `rad/s`, the unit of its other rates. Our universe is unchanged bit for bit
     (`tools/compare_runs.py`): with k = 0 nothing reads the coupling. Checked by `tests/test_stop01_bends.py`: the range
     40.732, 39.755, 38.777 and 36.822 m at k = 0, 0.05, 0.1 and 0.2 per second, validated.
-37. Two norms at once (2026-11-30, Stop 1; `simulation/presets/tier1_families.py`, [Two norms at
-    once](preset:TWO_NORMS_AT_ONCE)). A1.3 (the distance) and A1.26 (the length of a vector) were both Euclid's and both
-    bendable. This preset bends A1.26 alone to the taxicab norm, |v_x| + |v_y|, and keeps the distance Euclid's. Nothing
-    new is registered: `readings.relative` already reads the speed by A1.26 and the distance by A1.3. Checked by the
-    preset's test in `tests/test_tier1_presets.py`: two bodies 50 m apart with relative velocity (6, 8) m/s read a
-    relative speed of 14 m/s (taxicab) while the distance falls at 10 m/s, and meet at (30, 0) m at 5 s.
+37. Two norms at once (2026-11-30, Stop 1; `simulation/presets/tier1_families.py`,
+    [Two norms at once](preset:TWO_NORMS_AT_ONCE)). A1.3 (the distance) and A1.26 (the length of a vector) were both
+    Euclid's and both bendable. This preset bends A1.26 alone to the taxicab norm, |v_x| + |v_y|, and keeps the distance
+    Euclid's. Nothing new is registered: `readings.relative` already reads the speed by A1.26 and the distance by A1.3.
+    Checked by the preset's test in `tests/test_tier1_presets.py`: two bodies 50 m apart with relative velocity (6, 8)
+    m/s read a relative speed of 14 m/s (taxicab) while the distance falls at 10 m/s, and meet at (30, 0) m at 5 s.
 
 ## Methods and proofs
 

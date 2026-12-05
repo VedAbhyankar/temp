@@ -6,9 +6,9 @@ This file holds the presets' lesson, "The presets", and the section "Re-openings
 
 ## The presets
 
-Six worlds of this tier are presets. Each runs to its stop. Its run prints every figure below (`python
-tools/run_preset.py KEY`). The run prints each quantity in base units. kg m² s⁻² is the joule. kg m² s⁻³ A⁻¹ is the
-volt. kg m² s⁻² A⁻¹ is the weber.
+Six worlds of this tier are presets. Each runs to its stop. Its run prints every figure below
+(`python tools/run_preset.py KEY`). The run prints each quantity in base units. kg m² s⁻² is the joule. kg m² s⁻³ A⁻¹ is
+the volt. kg m² s⁻² A⁻¹ is the weber.
 
 In [A magnet through a ring: the EMF is -dΦ/dt](preset:MAGNET_THROUGH_A_RING) the magnet moves through the ring at 1 m/s
 from x = 0.15 m. At 0.3 s it is at x = −0.15 m. The ring carries I = 0.00416471 ± 2.1e-06 A, with EMF = 7.1529e-06 ±

@@ -50,14 +50,14 @@ first postulate. A body's own clock, its proper time $\tau$, advances by $d\tau 
 
 The mirrors stay L apart in the ground's frame. A boost along v changes the part of a displacement along v and leaves
 the part across it as it was (the Lorentz transformation below). So a clock whose mirrors lie across its motion keeps
-its length. The engine's `LightClock` takes mirrors at any angle to the motion (A13.28). [Two light clocks, one
-moving](preset:LIGHT_CLOCK) runs a 1 m clock at rest beside one at 0.6 c: 6.67128 ns a tick against 8.33910 ns. In 55 ns
-the first ticks 8 times and the second 6.
+its length. The engine's `LightClock` takes mirrors at any angle to the motion (A13.28).
+[Two light clocks, one moving](preset:LIGHT_CLOCK) runs a 1 m clock at rest beside one at 0.6 c: 6.67128 ns a tick
+against 8.33910 ns. In 55 ns the first ticks 8 times and the second 6.
 
 The moving clock's sixth tick, at 50.0346 ns, is the event at which its own mirror's clock has aged six ticks of the
-resting clock, 40.0277 ns. The ticks are 6.6712819 ns and 8.3391024 ns with ranges of $4 \times 10^{-25}$ s and $1
-\times 10^{-23}$ s. The moving flash's speed is $2.9979246 \times 10^8$ m/s within $6 \times 10^{-7}$ m/s, c (`python
-tools/run_preset.py LIGHT_CLOCK`).
+resting clock, 40.0277 ns. The ticks are 6.6712819 ns and 8.3391024 ns with ranges of $4 \times 10^{-25}$ s and
+$1 \times 10^{-23}$ s. The moving flash's speed is $2.9979246 \times 10^8$ m/s within $6 \times 10^{-7}$ m/s, c
+(`python tools/run_preset.py LIGHT_CLOCK`).
 
 `scene.add_light_clock(name, at, across, velocity)` makes the two mirrors bodies of the scene, and
 `scene.light_clock(name)` builds the clock from their starts and the scene's speed of light each time it is read. Drag a
@@ -86,10 +86,10 @@ $0.3\sigma$ away. Newton's single clock predicts $2.197 \mu s$, over a thousand 
 ## Length contracts along the motion
 
 [Muons from Mount Washington reach the sea](preset:MOUNT_WASHINGTON_MUONS) reads one event in two frames. Frisch and
-Smith counted 563 muons an hour at 0.9952 c on Mount Washington, 1907 m up. The ground's clocks give the fall $6.39176
-\mu s$. The muon's clock, at $\gamma = 10.2185$, gives $0.62551 \mu s$, and $e^{(-0.62551/2.19698)} = 0.752$ of the
-muons survive: 423.5 an hour, where one clock for all would leave 30.7. In the muon's frame the muon is at rest and the
-mountain moves up at 0.9952 c.
+Smith counted 563 muons an hour at 0.9952 c on Mount Washington, 1907 m up. The ground's clocks give the fall
+$6.39176 \mu s$. The muon's clock, at $\gamma = 10.2185$, gives $0.62551 \mu s$, and $e^{(-0.62551/2.19698)} = 0.752$ of
+the muons survive: 423.5 an hour, where one clock for all would leave 30.7. In the muon's frame the muon is at rest and
+the mountain moves up at 0.9952 c.
 
 The muon'$s 0.62551 \mu s$ carries the sea level 186.62 m. So the mountain is $1907 m/\gamma$ tall in that frame. A
 length along the motion is shorter by $\gamma$. A length across it is unchanged.
@@ -104,11 +104,11 @@ Three predictions stand beside it:
 | Frisch and Smith, 1963: $\exp(-1907 m/(\gamma c \tau))$, $\gamma = 8.4 \pm 2$, $\tau = 2.211 \mu s$ | 0.638 to 0.758 | agrees, $0.57\sigma$ |
 | Einstein at a constant 0.9952 c, the scene's muon | 0.751954 | agrees, $1.43\sigma$ |
 
-Their own prediction of 1963 is the theory of its day run as they made it: the mean life then known, $2.211 \pm 0.003
-\mu s$. An effective $\gamma$ lowered from 10.2 to allow for the muons slowing from 10.2 to 6.8 rest energies in the
-air. Its $\pm 2$ they call "essentially only guessed at". The scene's muon keeps 0.9952 c all the way down, which is why
-its share lies a little above the measured one. The measured dilation factor, $8.8 \pm 0.8$, is $1.77\sigma$ from
-$\gamma = 10.2185$, a statistical error the authors call "probably an underestimate".
+Their own prediction of 1963 is the theory of its day run as they made it: the mean life then known,
+$2.211 \pm 0.003 \mu s$. An effective $\gamma$ lowered from 10.2 to allow for the muons slowing from 10.2 to 6.8 rest
+energies in the air. Its $\pm 2$ they call "essentially only guessed at". The scene's muon keeps 0.9952 c all the way
+down, which is why its share lies a little above the measured one. The measured dilation factor, $8.8 \pm 0.8$, is
+$1.77\sigma$ from $\gamma = 10.2185$, a statistical error the authors call "probably an underestimate".
 
 The modern measurement holds the muons at one speed. Bailey and colleagues stored muons at
 $\gamma = 29.33$ in CERN's ring in 1977 and timed their decays: $64.419 \pm 0.058 \mu s$ for $\mu^{+}$ and
@@ -190,18 +190,18 @@ and $\Delta x' = \gamma \Delta x$: the moments
 differ, and the rod's rest length is $\gamma$ times its length in the frame where it moves. A rod of
 rest length $L_0$ is $L_0/\gamma$ long in a frame where it moves along its length.
 
-[A 20 m pole inside a 10 m barn](preset:BARN_AND_POLE) carries a pole of rest length 20 m at $\gamma = 2$, $v =
-0.8660254$ c, into a barn 10 m long. The pole is two bodies, its ends, 10 m apart in the barn's frame. Its front reaches
-the far door, 10 m in, at $10 m/v = 38.516664$ ns, the moment its rear reaches the near door. Both watches fire within
-the step 38.0 to 39.0 ns, each validated. Two named events, the doors shutting at that moment, are read in the pole's
-frame by `scene.events(v)`: the near door shuts at $t' = 77.033328$ ns at $x' = -20$ m, the far door at 19.258332 ns at
-$x' = 0$.
+[A 20 m pole inside a 10 m barn](preset:BARN_AND_POLE) carries a pole of rest length 20 m at $\gamma = 2$,
+$v = 0.8660254$ c, into a barn 10 m long. The pole is two bodies, its ends, 10 m apart in the barn's frame. Its front
+reaches the far door, 10 m in, at $10 m/v = 38.516664$ ns, the moment its rear reaches the near door. Both watches fire
+within the step 38.0 to 39.0 ns, each validated. Two named events, the doors shutting at that moment, are read in the
+pole's frame by `scene.events(v)`: the near door shuts at $t' = 77.033328$ ns at $x' = -20$ m, the far door at 19.258332
+ns at $x' = 0$.
 
-They are $\gamma v (10 m)/c^2 = 57.775$ ns apart, at the pole's two ends, 20 m apart, each range below $2 \times
-10^{-21}$ s and $5 \times 10^{-13}$ m (`python tools/run_preset.py BARN_AND_POLE --frame "Pole's front"`). The barn's
-frame has the doors shut together on a 10 m pole. The pole's frame has the far door shut on its front first. The barn, 5
-m long, run 15 m along the pole before the near door shuts behind the rear. The interval between the two shuttings is
-spacelike, and `scene.order` marks their order "depends on the frame" (A13.22).
+They are $\gamma v (10 m)/c^2 = 57.775$ ns apart, at the pole's two ends, 20 m apart, each range below
+$2 \times 10^{-21}$ s and $5 \times 10^{-13}$ m (`python tools/run_preset.py BARN_AND_POLE --frame "Pole's front"`). The
+barn's frame has the doors shut together on a 10 m pole. The pole's frame has the far door shut on its front first. The
+barn, 5 m long, run 15 m along the pole before the near door shuts behind the rear. The interval between the two
+shuttings is spacelike, and `scene.order` marks their order "depends on the frame" (A13.22).
 
 Each frame is right about its own simultaneity. The paradox is the assumption that both share one.
 
@@ -458,9 +458,9 @@ Born (1909) asked what rigid could mean in relativity. Herglotz and Noether (191
 element's proper distance to its neighbours has, a uniform rotation aside, the freedom of one point's world line. A
 rigid body in a relativistic scene raises, naming A7.21 and Tier 9's chain (`scene.add_chain`), whose push crosses at
 $a\sqrt{k/m}$. [A kilometre of steel pushed at one end](preset:PUSHED_STEEL_ROD) is that chain in a Newtonian scene, 20
-masses 52.6 m apart with $a\sqrt{k/m} = 5200$ m/s, beside a rigid rod of the same mass: the far end moves at $L/c_s =
-0.1923$ s, where light would have taken $3.336 \mu s$ and the rigid rod took no time. Relativity asks $c_s$ < c of every
-material, $E/\rho$ < c². Steel's $c_s/c$ is $1.73 \times 10^{-5}$.
+masses 52.6 m apart with $a\sqrt{k/m} = 5200$ m/s, beside a rigid rod of the same mass: the far end moves at
+$L/c_s = 0.1923$ s, where light would have taken $3.336 \mu s$ and the rigid rod took no time. Relativity asks $c_s$ < c
+of every material, $E/\rho$ < c². Steel's $c_s/c$ is $1.73 \times 10^{-5}$.
 
 A spring is a body (A13.15). Tier 9's massless spring is the limit of a spring whose own mass is zero, and with no mass
 its sound speed is infinite. A relativistic scene refuses a spring, a dashpot, a chain and a slinky, and names the chain
@@ -492,11 +492,12 @@ taken to have moved uniformly at its start velocity.
 sideways in 100 s, a what if, with the Earth at rest one astronomical unit away (149 597 870 700 m, exact). The news
 takes $d/c = 499.004784$ s. Until then the Earth's sideways velocity is exactly zero. After the news of the whole move
 has passed the pull leans by $2.5 \times 10^7/1.496 \times 10^{11} = 1.671 \times 10^{-4}$ rad, a sideways pull of
-$9.910 \times 10^{-7}$ m/s². At 1500 s the Earth moves sideways at $9.400 \times 10^{-4}$ m/s. Its twin, [Newton's Earth
-hears it at once](preset:SUNS_MOVE_FELT_AT_ONCE), already moves sideways at $4.46 \times 10^{-5}$ m/s at 100 s and at
-$1.432 \times 10^{-3}$ m/s at 1500 s. The two pulls' leans have one shape, shifted by the 499 s of the news. So the two
-velocities differ by 499 s of the sideways pull, $499 \times 9.910 \times 10^{-7} = 4.945 \times 10^{-4}$ m/s. The runs
-differ by $4.92 \times 10^{-4}$ m/s, within their ranges $(\pm 9 \times 10^{-6} m/s)$.
+$9.910 \times 10^{-7}$ m/s². At 1500 s the Earth moves sideways at $9.400 \times 10^{-4}$ m/s. Its twin,
+[Newton's Earth hears it at once](preset:SUNS_MOVE_FELT_AT_ONCE), already moves sideways at $4.46 \times 10^{-5}$ m/s at
+100 s and at $1.432 \times 10^{-3}$ m/s at 1500 s. The two pulls' leans have one shape, shifted by the 499 s of the
+news. So the two velocities differ by 499 s of the sideways pull,
+$499 \times 9.910 \times 10^{-7} = 4.945 \times 10^{-4}$ m/s. The runs differ by $4.92 \times 10^{-4}$ m/s, within their
+ranges $(\pm 9 \times 10^{-6} m/s)$.
 
 The pull toward the retarded place is a model. Its limits are named with it. For a source at rest before and after a
 move, both the pull before the news and the pull after it are Newton's, toward the old place and the new, and general
@@ -544,8 +545,8 @@ source's present place, extrapolated from its retarded place and velocity, as He
 charge points at the charge's present place. For an accelerated source the extrapolation takes in the acceleration too.
 So the aberration cancels beyond first order in v/c. The remainder is of the order of the radiation reaction of
 gravitational waves (Carlip, 2000). The speed of gravity's changes was measured in 2017: the waves of GW170817 and the
-gamma rays of its merger arrived 1.74 ± 0.05 s apart after 130 million years. So the two speeds differ by at most $3
-\times 10^{-15}$ of c.
+gamma rays of its merger arrived 1.74 ± 0.05 s apart after 130 million years. So the two speeds differ by at most
+$3 \times 10^{-15}$ of c.
 
 Electromagnetism already travels at c in Tier 11c's retarded fields and grid. The three
 refusals complete the table of every force the engine has: contact at the speed of sound,
@@ -567,8 +568,9 @@ leaves out $1 - 1/\gamma$ of $\gamma m v$. His kinetic energy ½ m v² leaves ou
 of $(\gamma - 1) m c^2$, 0.28 at 0.6 c. His one clock runs ahead of a moving one by $\gamma - 1$.
 
 A Newtonian scene's readings declare each body's model error from its recorded velocities and the moment it passed the
-scene's model tolerance, $10^{-3}$ unless the scene sets another (A13.19). In [Galileo's
-universe](preset:GALILEOS_UNIVERSE) the electron is flagged at 0.08 ns, at 0.0469 c, the first step past the tolerance.
+scene's model tolerance, $10^{-3}$ unless the scene sets another (A13.19). In
+[Galileo's universe](preset:GALILEOS_UNIVERSE) the electron is flagged at 0.08 ns, at 0.0469 c, the first step past the
+tolerance.
 
 At everyday speeds the bound is far below every printed digit: a car at 30 m/s has
 
@@ -701,9 +703,9 @@ Tier 13b is closed. Each change made to it since is logged here, in a commit of 
 1. $\exp$ proves its slope and its floor without libm (2026-10-14, the rigour sweep S6 of
    `docs/notes/rigor/archive/elementary_functions_audit.md`, D5). `functions.exp` bounded the slope of $2^k e^r$ over
    the range of r by `math.exp(|r| + ρ + 1e-12)` and the range below e^−700 by `0.5 math.exp(−700)`, resting on a libm
-   whose accuracy IEEE 754 leaves to the platform, with a bare margin of 1e-12. Over the range of r the slope is $2^k
-   e^{\xi} \le 2^k e$^(|r_mid$| + \rho$). The sum is rounded once, so its next float up lies at or above it. That point
-   lies below 0.36, where the series at an exact point bounds $e^{\xi}$ with no reduction. The series is called
+   whose accuracy IEEE 754 leaves to the platform, with a bare margin of 1e-12. Over the range of r the slope is
+   $2^k e^{\xi} \le 2^k e$^(|r_mid$| + \rho$). The sum is rounded once, so its next float up lies at or above it. That
+   point lies below 0.36, where the series at an exact point bounds $e^{\xi}$ with no reduction. The series is called
    directly: the worker's first version called `exp_upper` there.
 
    An exact point within an ulp of $(k + ½) \ln$ 2, such as 659.5295423027883, sent it between k and k + 1 without end

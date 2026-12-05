@@ -45,9 +45,9 @@ The check on its line refuses a lattice with no site or with a spacing that is n
 Mode $n$ has the Hamiltonian $H_n = p^2/(2m) + \tfrac12 m\omega_n^2 x^2$, with $m$ and $x$ the mode's effective mass and
 amplitude. Its levels are $E_j = (j + \tfrac12)\hbar\omega_n$ for $j = 0, 1, 2, \dots$, from the ladder of raising and
 lowering operators: a ladder of steps $\hbar\omega$, with the lowest step half a step above zero. Its ground state has
-energy $\tfrac12\hbar\omega_n$, and in that state $\langle p^2/(2m)\rangle = \langle\tfrac12 m\omega^2 x^2\rangle =
-\tfrac14\hbar\omega_n$. So the half is shared equally between kinetic and potential energy. Classically the same mode at
-rest has zero energy. The half is the quantum part.
+energy $\tfrac12\hbar\omega_n$, and in that state
+$\langle p^2/(2m)\rangle = \langle\tfrac12 m\omega^2 x^2\rangle = \tfrac14\hbar\omega_n$. So the half is shared equally
+between kinetic and potential energy. Classically the same mode at rest has zero energy. The half is the quantum part.
 
 The field is the sum of these modes. Its vacuum, the state with every $j = 0$, holds
 
@@ -116,11 +116,12 @@ $$
 \cot x = \frac{1}{x} - \frac{x}{3} - \frac{x^3}{45} - \frac{2x^5}{945} - \cdots
 $$
 
-at $x = \theta/2$ gives $\tfrac12\cot(\theta/2) = 1/\theta - \theta/12 - \theta^3/720 - \theta^5/30240 - \cdots$, so $S
-= 1/\theta - \tfrac12 - \theta/12 - \theta^3/720 - \theta^5/30240 - \cdots$, term for term the Euler–Maclaurin result.
-The bulk and surface are exact. The Casimir part is $-(\hbar c/a)(\tfrac12\cot(\theta/2) - 1/\theta)$ with no remainder
-left out. Its relative deviation from $-\pi\hbar c/(24L)$ is $\theta^2/60 + \theta^4/2520 + \cdots$. The second term is
-$1.5 \times 10^{-12}$ at $N = 200$, so $\pi^2/(240M^2)$ is the deviation to far below the radii of the table.
+at $x = \theta/2$ gives $\tfrac12\cot(\theta/2) = 1/\theta - \theta/12 - \theta^3/720 - \theta^5/30240 - \cdots$, so
+$S = 1/\theta - \tfrac12 - \theta/12 - \theta^3/720 - \theta^5/30240 - \cdots$, term for term the Euler–Maclaurin
+result. The bulk and surface are exact. The Casimir part is $-(\hbar c/a)(\tfrac12\cot(\theta/2) - 1/\theta)$ with no
+remainder left out. Its relative deviation from $-\pi\hbar c/(24L)$ is $\theta^2/60 + \theta^4/2520 + \cdots$. The
+second term is $1.5 \times 10^{-12}$ at $N = 200$, so $\pi^2/(240M^2)$ is the deviation to far below the radii of the
+table.
 
 The bulk and surface are subtracted in closed form, `casimir.bulk_and_surface`, and the Casimir energy is $E_0$ less them. No fit enters. The leading term is $-\pi\hbar c/(24L)$, exactly; the remainder is $\theta^3/720$ relative to $\theta/12$, that is $\theta^2/60 = \pi^2/(240M^2)$ of the leading term.
 
@@ -250,9 +251,9 @@ be read and redone before a comparison of this tier's own.
 
 ## Slice 24: a massive field, periodic ends, and the sphere–plate sum
 
-Trigger, in this tier's vocabulary: the field is massless with Dirichlet ends. So its Casimir energy is $-\pi\hbar
-c/(24L)$ and no other. Three things have no code: the same field with a mass $m$, whose energy depends on $mL$. The
-chain with periodic ends, whose energy is $-\pi\hbar c/(6L)$. And Lamoreaux's sphere beside a plate.
+Trigger, in this tier's vocabulary: the field is massless with Dirichlet ends. So its Casimir energy is
+$-\pi\hbar c/(24L)$ and no other. Three things have no code: the same field with a mass $m$, whose energy depends on
+$mL$. The chain with periodic ends, whose energy is $-\pi\hbar c/(6L)$. And Lamoreaux's sphere beside a plate.
 
 The tests are in `tests/test_tier17a_massive_and_plates.py` (failing, then passing) and `tests/test_tier17a_massive.py`.
 Code: `physics/fields/massive.py`, `bessel.py`, `sphere_plate.py`. Assumptions A17a.2 to A17a.5 are registered. A17a.1
@@ -277,8 +278,8 @@ $$E_D(L, m) = -\frac{\hbar c\,\mu}{2\pi}\sum_{p \ge 1}\frac{K_1(2p\mu L)}{p}, \q
 $K_1$ is evaluated as $K_1(x) = \int_0^\infty e^{-x\cosh t}\cosh t\,dt$ by the trapezoidal rule with step $0.1$
 (`bessel.k1`). Its discretisation error is below $10^{-30}$ relative for $10^{-6} \le x \le 28$, an estimate from the
 strip $|\mathrm{Im}\,t| < \pi/2$ (Trefethen and Weideman 2014, unread). At larger $x$ the integrand is close to a
-Gaussian of width $1/\sqrt{x}$. A fixed step loses accuracy: $2\times10^{-9}$ relative at $x = 100$, $10^{-2}$ at $x =
-400$. Above $x = 28$ the step is $0.1\sqrt{28/x}$, which holds the Gaussian estimate $2e^{-2\pi^2/(xh^2)}$ below
+Gaussian of width $1/\sqrt{x}$. A fixed step loses accuracy: $2\times10^{-9}$ relative at $x = 100$, $10^{-2}$ at
+$x = 400$. Above $x = 28$ the step is $0.1\sqrt{28/x}$, which holds the Gaussian estimate $2e^{-2\pi^2/(xh^2)}$ below
 $10^{-30}$. The binary64 rounding of a sum of $n$ terms is of order $n u$, with $u = 2^{-53}$.
 
 ### The massless limit, and the mass's linear term

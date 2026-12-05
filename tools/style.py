@@ -634,6 +634,16 @@ def protect_split(text):
 
 
 
+def _wrap(text, width, initial, subsequent):
+    """Wrap `text` at `width` without a break inside link text, a code span or math."""
+    def keep(m):
+        return m.group(0).replace(" ", "\x00")
+    guarded = re.sub(r"\[[^\]\n]*\]|`[^`]*`|\$[^$]*\$", keep, text)
+    lines = textwrap.wrap(guarded, width=width, initial_indent=initial, subsequent_indent=subsequent,
+                          break_long_words=False, break_on_hyphens=False)
+    return [l.replace("\x00", " ") for l in lines]
+
+
 def _ste_rewrap(lines, width=120):
     """Rewrap each prose block of `lines` that has a line over `width` columns."""
     new = list(lines)
@@ -646,8 +656,7 @@ def _ste_rewrap(lines, width=120):
         body = " ".join(l.strip() for l in chunk)
         body = body[len(marker.strip()):].lstrip() if marker else body
         cont = indent + " " * len(marker)
-        new[start:end] = textwrap.wrap(body, width=width, initial_indent=indent + marker, subsequent_indent=cont,
-                                       break_long_words=False, break_on_hyphens=False)
+        new[start:end] = _wrap(body, width, indent + marker, cont)
     return new
 
 
@@ -776,8 +785,7 @@ def ste_split(paths):
             for pi, ptext in enumerate(paras):
                 if pi:
                     out.append("")
-                out += textwrap.wrap(ptext, width=120, initial_indent=(indent + marker) if pi == 0 else cont,
-                                     subsequent_indent=cont, break_long_words=False, break_on_hyphens=False)
+                out += _wrap(ptext, 120, (indent + marker) if pi == 0 else cont, cont)
             new[start:end] = out
         p.write_text("\n".join(new), encoding="utf-8")
     return 0

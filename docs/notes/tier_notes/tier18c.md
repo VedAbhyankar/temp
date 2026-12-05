@@ -54,11 +54,11 @@ takes the model as free of error, and here the model itself fails.
 ## The presets
 
 [Recombination in Saha's equilibrium](preset:RECOMBINATION_SAHA) (the base case: the flow of two galaxies, run to the
-cosmic time of Saha's half-ionisation, 253 kyr). Also [The breakdown: Saha's z against Planck's
-z_*](preset:RECOMBINATION_BREAKDOWN) (the same flow, run to Planck's z_*, 372 kyr). Its explainer sets Saha's
-half-ionisation and tau = 1 beside z_*, with the gaps in redshift, 279.1 and 201.1. It gives no σ verdict, because the
-gap is the model's breakdown. Both are in `simulation/presets/tier18c.py`, their explainers in
-`simulation/presets/explainers/`, their code checked against the scene by tests/test_tier18c_presets.py.
+cosmic time of Saha's half-ionisation, 253 kyr). Also
+[The breakdown: Saha's z against Planck's z_*](preset:RECOMBINATION_BREAKDOWN) (the same flow, run to Planck's z_*, 372
+kyr). Its explainer sets Saha's half-ionisation and tau = 1 beside z_*, with the gaps in redshift, 279.1 and 201.1. It
+gives no σ verdict, because the gap is the model's breakdown. Both are in `simulation/presets/tier18c.py`, their
+explainers in `simulation/presets/explainers/`, their code checked against the scene by tests/test_tier18c_presets.py.
 
 Not yet: Peebles's three-level atom (the Lyman-alpha term that the breakdown lacks), the explainer's x_e curve as a
 sandbox control. The book's and guide's pages for this tier.

@@ -116,12 +116,13 @@ has one solution through each start (the Picard–Lindelöf theorem). Speed in p
 His rolling balls on inclines, timed by the weight of water from a vessel, gave distances as the squares of the times.
 The true law does make speed a function of distance, by {{ref:eq:timeless}}: $v = \sqrt{2ax}$ from rest. That law can
 start because $\sqrt{x}$ has no Lipschitz bound at zero: $\mathrm{d}x/\mathrm{d}t = \sqrt{2ax}$ from $x = 0$ has a
-second solution beside $x = 0$, namely $x = \frac{1}{2}at^2$, the fall itself, since then $\mathrm{d}x/\mathrm{d}t = at
-= \sqrt{2a \times \frac{1}{2}at^2}$. Galileo's argument rules out a speed in proportion to the distance, and leaves the
-square root standing. [A speed in proportion to the distance](preset:SPEED_PROPORTIONAL_TO_DISTANCE) runs the rule, put
-by Sagredo in the dialogue, as a body whose velocity is k x (A0.45): with $k = 1/\mathrm{s}$, a ball let go from rest at
-0 m stays at 0 m, a range of radius zero, for all 3 s. A ball nudged 1 mm reaches 20.0555 mm, its range 20.0253 to
-20.0856 mm holding $e^3$ mm = 20.0855 mm.
+second solution beside $x = 0$, namely $x = \frac{1}{2}at^2$, the fall itself, since then
+$\mathrm{d}x/\mathrm{d}t = at = \sqrt{2a \times \frac{1}{2}at^2}$. Galileo's argument rules out a speed in proportion to
+the distance, and leaves the square root standing.
+[A speed in proportion to the distance](preset:SPEED_PROPORTIONAL_TO_DISTANCE) runs the rule, put by Sagredo in the
+dialogue, as a body whose velocity is k x (A0.45): with $k = 1/\mathrm{s}$, a ball let go from rest at 0 m stays at 0 m,
+a range of radius zero, for all 3 s. A ball nudged 1 mm reaches 20.0555 mm, its range 20.0253 to 20.0856 mm holding
+$e^3$ mm = 20.0855 mm.
 
 A ball under Galileo's $1 \mathrm{m}/\mathrm{s}^2$ is at 4.4985 ± 0.0015 m.
 
@@ -159,19 +160,19 @@ Differentiating once and twice with respect to the one time:
 $$ v' = v - u, a' = a. $$ {#eq:galilean-rates}
 
 Velocities add (and subtract): a mouse running at 2 m/s along a deck that moves at 5 m/s moves at 7 m/s along the quay.
-Accelerations are the same in both. Any statement about where bodies are relative to each other, $x_1 - x_2 = x_1' -
-x_2'$, is the same in both, and so is the moment at which two bodies meet. A law of motion that speaks only of
-accelerations and relative places therefore reads the same on the deck as on the quay. No observation can tell them
-apart.
+Accelerations are the same in both. Any statement about where bodies are relative to each other,
+$x_1 - x_2 = x_1' - x_2'$, is the same in both, and so is the moment at which two bodies meet. A law of motion that
+speaks only of accelerations and relative places therefore reads the same on the deck as on the quay. No observation can
+tell them apart.
 
 ### The numbers
 
-[A chase on a moving deck](preset:CHASE_ON_A_MOVING_DECK) runs one chase twice. On the quay a cat starts from rest at $1
-\mathrm{m}/\mathrm{s}^2$ after a mouse running at 2 m/s. They are level when $\frac{1}{2}t^2 = 2t$, at 4 s and 8 m. On a
-deck moving at 5 m/s the same chase, seen from the quay, has the cat at $5t + \frac{1}{2}t^2$ and the mouse at 7t: the
-5t cancels, and they are level at 4 s again, 28 m along the quay. At 2 s the sandbox reads the deck cat at 11.99 ± 0.01
-m and the mast at 10 m: 1.99 m along the deck, the quay cat's 1.99 ± 0.01 m exactly. Both meetings are validated in one
-window, 3.99 to 4.03 s, holding 4 s.
+[A chase on a moving deck](preset:CHASE_ON_A_MOVING_DECK) runs one chase twice. On the quay a cat starts from rest at
+$1 \mathrm{m}/\mathrm{s}^2$ after a mouse running at 2 m/s. They are level when $\frac{1}{2}t^2 = 2t$, at 4 s and 8 m.
+On a deck moving at 5 m/s the same chase, seen from the quay, has the cat at $5t + \frac{1}{2}t^2$ and the mouse at 7t:
+the 5t cancels, and they are level at 4 s again, 28 m along the quay. At 2 s the sandbox reads the deck cat at 11.99 ±
+0.01 m and the mast at 10 m: 1.99 m along the deck, the quay cat's 1.99 ± 0.01 m exactly. Both meetings are validated in
+one window, 3.99 to 4.03 s, holding 4 s.
 
 ::: figure chase
 {{svg:tier0.chase_two_frames}} One chase in two frames. Left, seen from the quay: the deck's places, each a fixed $x'$,
@@ -211,9 +212,9 @@ has no acceleration in it at all: each sees the other move at a steady velocity.
 [One meeting on three worlds](preset:ONE_MEETING_ON_THREE_WORLDS) drops a ball from 20 m as a second is thrown up at 20
 m/s, on the Earth, the Moon and Jupiter, given −9.82, −1.62 and $-24.79 \mathrm{m}/\mathrm{s}^2$. Their gap is 20 − 20t
 metres on every world, 10.000 m at 0.5 s on all three. All three meetings come at 1 s, each validated in a window
-holding the calculator's 1 s. Only the place differs: 15.09, 19.19 and 7.607 m up, 20 − ½g in each case. [A dropped ball
-and a thrown ball meet](preset:DROPPED_AND_THROWN) is the same scene on the Earth alone, stepped every 0.1 ms: both
-balls run high by one Euler lag, so their gap is exact.
+holding the calculator's 1 s. Only the place differs: 15.09, 19.19 and 7.607 m up, 20 − ½g in each case.
+[A dropped ball and a thrown ball meet](preset:DROPPED_AND_THROWN) is the same scene on the Earth alone, stepped every
+0.1 ms: both balls run high by one Euler lag, so their gap is exact.
 
 ::: figure worlds
 {{svg:tier0.three_worlds}} One meeting on three worlds. Left: the dropped ball (solid) and the thrown one (dashed) on
@@ -262,11 +263,12 @@ inside it.
 ### The numbers
 
 [Car accelerating from rest](preset:CAR_FROM_REST) reads 99.990 ± 0.010 m at 10 s under $2 \mathrm{m}/\mathrm{s}^2$,
-stepped every millisecond, against the calculator's 100 m: Euler's lag, $\frac{1}{2} \times  2 \times  10 \times  0.001
-= 0.010 \mathrm{m}$, is the declared radius exactly. [Euler's error, step by step](preset:EULER_ERROR_GROWS) draws the
-error in the Error tab and compares four step sizes: at 10 s it is −1, −0.5, −0.1 and −0.01 m for $\mathrm{d}t = 0.1,
-0.05, 0.01$ and 0.001 s, in proportion to dt. [Halving the time step](preset:HALVING_THE_STEP) moves the dropped ball's
-noticed landing from 2.10 s to 2.05 s. Both windows hold the calculator's 2.0182 s.
+stepped every millisecond, against the calculator's 100 m: Euler's lag,
+$\frac{1}{2} \times  2 \times  10 \times  0.001 = 0.010 \mathrm{m}$, is the declared radius exactly.
+[Euler's error, step by step](preset:EULER_ERROR_GROWS) draws the error in the Error tab and compares four step sizes:
+at 10 s it is −1, −0.5, −0.1 and −0.01 m for $\mathrm{d}t = 0.1, 0.05, 0.01$ and 0.001 s, in proportion to dt.
+[Halving the time step](preset:HALVING_THE_STEP) moves the dropped ball's noticed landing from 2.10 s to 2.05 s. Both
+windows hold the calculator's 2.0182 s.
 
 ::: figure first-order
 {{svg:tier0.euler_first_order}}
@@ -284,12 +286,12 @@ and the very first step fails its check.
 A clock is a run of steps too. Its arithmetic carries the same risk. The Patriot battery at Dhahran counted tenths of a
 second and held 1/10 in a register of 23 binary places, $\lfloor 2^{23}/10 \rfloor/2^{23} = 0.1 \times (1 - 2^{-20})$ s
 (A0.44). Each tick lost $0.1 \times  2^{-20} = 9.54 \times  10^{-8} \mathrm{s}$, and after n ticks the register's time
-lagged by $n \times  0.1 \times  2^{-20} \mathrm{s}$, with no range that shows the lag. [The Patriot's clock at
-Dhahran](preset:PATRIOT_CLOCK) keeps such a register beside the exact clock (A0.46): after 1, 8, 20, 48, 72 and 100
-hours it lags 0.00343, 0.0274658, 0.0686646, 0.164795, 0.247192 and 0.343323 s, every row of the GAO's Appendix II
-(0.0034 to 0.3433 s) to the digit printed. A Scud at the report's 3750 mph covers 575.5 m in the last of these. The
-engine's clock computes $t = n \mathrm{d}t$ as a product with a range, and carries $\pm  4.5 \times  10^{-11}
-\mathrm{s}$ after a hundred hours of tenths.
+lagged by $n \times  0.1 \times  2^{-20} \mathrm{s}$, with no range that shows the lag.
+[The Patriot's clock at Dhahran](preset:PATRIOT_CLOCK) keeps such a register beside the exact clock (A0.46): after 1, 8,
+20, 48, 72 and 100 hours it lags 0.00343, 0.0274658, 0.0686646, 0.164795, 0.247192 and 0.343323 s, every row of the
+GAO's Appendix II (0.0034 to 0.3433 s) to the digit printed. A Scud at the report's 3750 mph covers 575.5 m in the last
+of these. The engine's clock computes $t = n \mathrm{d}t$ as a product with a range, and carries
+$\pm  4.5 \times  10^{-11} \mathrm{s}$ after a hundred hours of tenths.
 
 A run of steps also places an event in time with a proof. The landing is noticed at the end of the first step whose
 nominal height is below zero (A0.27). Motion is continuous, so the true landing lies after the last step boundary at
@@ -365,14 +367,14 @@ lbf s + 1 N s = 5.44822 kg m/s is correct, since each quantity holds its value i
 wrong sum of bare figures, a 1 written in lbf s read as 1 N s and added to another 1 N s, 2 N s where 5.44822 N s was
 meant: both sums are impulses.
 
-The two units differ in scale. The pound-force is the weight of one pound under standard gravity, $1 \mathrm{lbf} =
-0.45359237 \mathrm{kg} \times  9.80665 \mathrm{m}/\mathrm{s}^2 = 4.4482216152605 \mathrm{N}$, both factors exact by
-definition (NIST SP 811). On 23 September 1999 the Mars Climate Orbiter was lost: a ground program wrote the impulses of
-its thruster firings in lbf s, the interface named N s. The navigation read each at 1/4.448 of its size. The board
-printed the factor as 4.45 and reconstructed the first periapsis at 57 km, against the 226 km aimed for and the 80 km
-the craft could survive (Mishap Investigation Board 1999, pp. 13 and 14; printed without uncertainties, so each stands
-as a statement). [Mars Climate Orbiter: pounds read as newtons](preset:MARS_CLIMATE_ORBITER) runs the mix on two craft
-fed the same file figures: after four firings their velocities stand as 4.44822 to 1.
+The two units differ in scale. The pound-force is the weight of one pound under standard gravity,
+$1 \mathrm{lbf} = 0.45359237 \mathrm{kg} \times  9.80665 \mathrm{m}/\mathrm{s}^2 = 4.4482216152605 \mathrm{N}$, both
+factors exact by definition (NIST SP 811). On 23 September 1999 the Mars Climate Orbiter was lost: a ground program
+wrote the impulses of its thruster firings in lbf s, the interface named N s. The navigation read each at 1/4.448 of its
+size. The board printed the factor as 4.45 and reconstructed the first periapsis at 57 km, against the 226 km aimed for
+and the 80 km the craft could survive (Mishap Investigation Board 1999, pp. 13 and 14; printed without uncertainties, so
+each stands as a statement). [Mars Climate Orbiter: pounds read as newtons](preset:MARS_CLIMATE_ORBITER) runs the mix on
+two craft fed the same file figures: after four firings their velocities stand as 4.44822 to 1.
 
 The dimension check (A0.5) passed every thrust. A unit's scale catches such a mix. A dimension cannot: a figure carries
 the unit it was written in, and enters a value in SI only through its conversion written out, as the punto and the
@@ -381,10 +383,10 @@ pound-force do in these presets.
 ##### Error ranges
 
 The arithmetic is IEEE 754 binary64, rounding to nearest, ties to even, checked when the engine loads. For a sum the
-exact rounding error e comes from Knuth's TwoSum ($s + e = a + b$ exactly). For a product from Dekker's TwoProduct ($p +
-e = ab$ exactly, for operands between $2^{-450}$ and $2^{450}$). A quotient and a square root are exact when the result
-times the divisor, or squared, gives the operand back exactly, and are otherwise bounded by half a unit in the last
-place. The operands' radii spread through:
+exact rounding error e comes from Knuth's TwoSum ($s + e = a + b$ exactly). For a product from Dekker's TwoProduct
+($p + e = ab$ exactly, for operands between $2^{-450}$ and $2^{450}$). A quotient and a square root are exact when the
+result times the divisor, or squared, gives the operand back exactly, and are otherwise bounded by half a unit in the
+last place. The operands' radii spread through:
 
 - a ± b: $r = |e| + r_a + r_b$
 - a·b: $r = |e| + |a|\cdot{}r_b + |b|\cdot{}r_a + r_a\cdot{}r_b$
@@ -405,9 +407,9 @@ the gap to its binary value as its range: zero when binary holds it, as it holds
 through `quoted("2.02", unit)`, standing for 2.015 to 2.025.
 
 A moment known only to lie between two others is `between(a, b)`. One number is one number: a quantity less itself is
-exactly zero. The same decimal written twice is one quantity (A0.20). Without that, two bodies given $-9.8
-\mathrm{m}/\mathrm{s}^2$ would differ in acceleration by $0 \pm  1.8 \times  10^{-15} \mathrm{m}/\mathrm{s}^2$. The
-calculator could not tell their gap's motion from a parabola.
+exactly zero. The same decimal written twice is one quantity (A0.20). Without that, two bodies given
+$-9.8 \mathrm{m}/\mathrm{s}^2$ would differ in acceleration by $0 \pm  1.8 \times  10^{-15} \mathrm{m}/\mathrm{s}^2$.
+The calculator could not tell their gap's motion from a parabola.
 
 The engine, run as this chapter is built: the decimal 0.1 s carries the gap to its binary value. A length and a time
 cannot be added. A product's range counts its rounding; == between two quantities is refused. Three tenths of a second
@@ -448,17 +450,17 @@ In the normal range: Let $R \ge  0$ be the exact value of a formula of nonnegati
 value computed with k roundings to nearest, no result below $2^{-1022}$. Rounding to nearest gives y ≤ fl(y)(1 + u), u =
 2⁻⁵³ (Higham 2002, *Accuracy and Stability of Numerical Algorithms*, 2nd ed., eq. 2.5). By induction over the formula,
 $R \le  x(1 + u)^k$: a sum or product of terms each at most its computed value times $(1 + u)^i$ is at most the rounded
-result times (1 + u) to the total count. Now `_up(x)` is the float above fl(fl(x·G) + T), with $G = 1 + 8u$ and $T =
-2^{-1072}$. Let $z = fl(x\cdot{}G) \ge  x\cdot{}G/(1 + u)$.
+result times (1 + u) to the total count. Now `_up(x)` is the float above fl(fl(x·G) + T), with $G = 1 + 8u$ and
+$T = 2^{-1072}$. Let $z = fl(x\cdot{}G) \ge  x\cdot{}G/(1 + u)$.
 
-When T is below half an ulp of $z$, $fl(z + T) = z$. The step up adds $\mathrm{ulp}(z) \ge  u\cdot{}z$, so `_up(x)` $\ge
-z(1 + u) \ge  x\cdot{}G$. Since $(1 + u)^7 \le 1 + 7u + 22u^2 < 1 + 8u = G$, `_up(x)` ≥ x(1 + u)⁷ ≥ R for k ≤ 7. For k =
-8, (1 + u)⁸ = 1 + 8u + 28u² + … > G and the inequality fails: seven is the count this proof gives.
+When T is below half an ulp of $z$, $fl(z + T) = z$. The step up adds $\mathrm{ulp}(z) \ge  u\cdot{}z$, so `_up(x)`
+$\ge  z(1 + u) \ge  x\cdot{}G$. Since $(1 + u)^7 \le 1 + 7u + 22u^2 < 1 + 8u = G$, `_up(x)` ≥ x(1 + u)⁷ ≥ R for k ≤ 7.
+For k = 8, (1 + u)⁸ = 1 + 8u + 28u² + … > G and the inequality fails: seven is the count this proof gives.
 
 Below the normal range: A sum or difference whose result is subnormal is exact. A product whose result is subnormal or
-zero has an absolute error at most $2^{-1075}$. With $m \le  7$ such products whose errors feed sums only, $R \le  (x +
-m\cdot 2^{-1075})(1 + u)^k$. Two cases for $z = fl(x\cdot{}G)$, by whether $T = 8\cdot 2^{-1075}$ is below half an ulp
-of z, that is, whether $z \ge  2^{-1018}$.
+zero has an absolute error at most $2^{-1075}$. With $m \le  7$ such products whose errors feed sums only,
+$R \le  (x + m\cdot 2^{-1075})(1 + u)^k$. Two cases for $z = fl(x\cdot{}G)$, by whether $T = 8\cdot 2^{-1075}$ is below
+half an ulp of z, that is, whether $z \ge  2^{-1018}$.
 
 - $z < 2^{-1018}$ (T at least half an ulp of z). Let $w = fl(z + T) \ge  z + T - \mathrm{ulp}(w)/2$. The float above w
   is w + ulp(w), so `_up(x)` $\ge  z + T + \mathrm{ulp}(w)/2$. And $z \ge  x\cdot{}G - \mathrm{ulp}(z)/2$, with
@@ -585,8 +587,8 @@ The presets (`simulation/presets/`), each built by the Scene's public calls alon
 19. [The Patriot's clock at Dhahran](preset:PATRIOT_CLOCK): a tenth of a second chopped to 23 binary places, beside the GAO's table
 20. [Galileo's folio 107v, in punti](preset:GALILEOS_FOLIO_107V): the folio's eight distances, in his punti and beats
 21. [A speed in proportion to the distance](preset:SPEED_PROPORTIONAL_TO_DISTANCE): the rate law $v = k x$, which never leaves rest
-22. [A push added to gravity](preset:ADDED_ACCELERATION): a change adds $6 \mathrm{m}/\mathrm{s}^2$ to a ball's $-9.8
-    \mathrm{m}/\mathrm{s}^2$ at 3 s. The ball lands at 4.71 s, falling at 35.9 m/s
+22. [A push added to gravity](preset:ADDED_ACCELERATION): a change adds $6 \mathrm{m}/\mathrm{s}^2$ to a ball's
+    $-9.8 \mathrm{m}/\mathrm{s}^2$ at 3 s. The ball lands at 4.71 s, falling at 35.9 m/s
 
 Between them they use every kind of watch, several bodies, scheduled changes and a stop at a time (`tests/test_simulation_presets.py`).
 
@@ -718,11 +720,11 @@ Each is stated here with its reason, per the operating instructions.
 
 ### The trigger to leave
 
-`tests/test_tier0_thrown_ball.py` asks Tier 0 for a ball thrown at 20 m/s, 45° up, to land 40.8 m away $(R = v^2\cdot
-\sin  2\theta  / g)$. It is written in Tier 0's vocabulary and fails with it: a `Particle1D` refuses a position that is
-a pair of lengths. It is marked as an expected failure, strictly. Tier 0 is closed and `Particle1D` never changes. So
-the test stays an expected failure, the record of what Tier 0 cannot do, and Tier 1 answers it in its own vocabulary
-(`tests/test_tier1_projectile.py`).
+`tests/test_tier0_thrown_ball.py` asks Tier 0 for a ball thrown at 20 m/s, 45° up, to land 40.8 m away
+$(R = v^2\cdot \sin  2\theta  / g)$. It is written in Tier 0's vocabulary and fails with it: a `Particle1D` refuses a
+position that is a pair of lengths. It is marked as an expected failure, strictly. Tier 0 is closed and `Particle1D`
+never changes. So the test stays an expected failure, the record of what Tier 0 cannot do, and Tier 1 answers it in its
+own vocabulary (`tests/test_tier1_projectile.py`).
 
 Were it ever to pass, or to fail another way, the strict mark would turn that into a failure to look at. Two particles
 on one clock could carry the two motions side by side, one along the ground at a steady speed and one up and down: that
@@ -767,13 +769,13 @@ makes one.
 - Galileo Galilei, *Dialogue Concerning the Two Chief World Systems* (1632), Second Day: Salviati's cabin below decks, the principle of relativity behind `CHASE_ON_A_MOVING_DECK`. Galileo's refutation of a speed in proportion to the distance fallen is in *Two New Sciences*, Third Day, in the discussion of the definition of naturally accelerated motion, before its Theorem I.
 - NASA Space Science Data Coordinated Archive, *Moon Fact Sheet* (nssdc.gsfc.nasa.gov/planetary/factsheet/): surface gravity 1.62 m/s².
 - JPL Solar System Dynamics: JUP365's G M of Jupiter (ssd.jpl.nasa.gov/sats/phys_par/sep.html) and Jupiter's equatorial
-  radius (ssd.jpl.nasa.gov/planets/phys_par.html), retrieved 2026-10-21. The pull $G M / R^2 = 24.7865 \pm 0.0084
-  \mathrm{m}/\mathrm{s}^2$ of `ONE_MEETING_ON_THREE_WORLDS`. NASA's *Jupiter Fact Sheet* (last updated 2 October 2024)
-  prints 25.92 m/s² as its mean gravity at 1 bar, a different definition, and is not the source of the pull. The same
-  sheet prints the acceleration at 1 bar as 23.12 m/s² at the equator and 27.01 m/s² at the pole: the record's still
-  sphere omits Jupiter's turning and flattening, and stands 1.67 m/s² above the equatorial figure, a model error named
-  beside the pull. A scene does not stand on Jupiter (`set_planet` refuses it), since the record holds no sidereal rate
-  for it.
+  radius (ssd.jpl.nasa.gov/planets/phys_par.html), retrieved 2026-10-21. The pull
+  $G M / R^2 = 24.7865 \pm 0.0084 \mathrm{m}/\mathrm{s}^2$ of `ONE_MEETING_ON_THREE_WORLDS`. NASA's *Jupiter Fact Sheet*
+  (last updated 2 October 2024) prints 25.92 m/s² as its mean gravity at 1 bar, a different definition, and is not the
+  source of the pull. The same sheet prints the acceleration at 1 bar as 23.12 m/s² at the equator and 27.01 m/s² at the
+  pole: the record's still sphere omits Jupiter's turning and flattening, and stands 1.67 m/s² above the equatorial
+  figure, a model error named beside the pull. A scene does not stand on Jupiter (`set_planet` refuses it), since the
+  record holds no sidereal rate for it.
 
 - Mars Climate Orbiter Mishap Investigation Board, *Phase I Report*, NASA, 10 November 1999, pp. 6, 7, 13 and 14 (llis.nasa.gov/llis_lib/pdf/1009464main1_0641-mr.pdf): the impulses in lbf s, the factor 4.45, the periapses of 226, 110, 80 and 57 km; B. N. Taylor and A. Thompson, *Guide for the Use of the International System of Units (SI)*, NIST SP 811 (2008), the pound and standard gravity exact: `MARS_CLIMATE_ORBITER`, `simulation/datasets/mars_climate_orbiter.py`.
 - U.S. General Accounting Office, *Patriot Missile Defense: Software Problem Led to System Failure at Dhahran, Saudi Arabia*, GAO/IMTEC-92-26 (1992), Appendix II, p. 15 (the time lost and the range gate's shift by hours of running) and pp. 5–6 (the Scud's speed); R. Skeel, "Roundoff Error and the Patriot Missile", *SIAM News* 25, no. 4 (1992), p. 11 (the register's $0.1 \times (1 - 2^{-20})$): `PATRIOT_CLOCK`, `simulation/datasets/patriot.py`.
@@ -803,17 +805,17 @@ Tier 0 is closed. Each change made to it since is logged here, in a commit of it
    rounding, 19.6 N up against a 2 kg body's weight, leave an acceleration whose range straddles zero. Euler's bound,
    $0.5\cdot |a|\cdot \mathrm{d}t^2$, is never negative. But its range then reached below zero, and `widened_by` refused
    it: the step raised `ValueError`, and no body could hover. `widened_by` now refuses only a bound surely below zero,
-   and grows the radius by the bound's upper end, as it always did. A test steps a body whose acceleration is $0 \pm
-   10^{-12} \mathrm{m}/\mathrm{s}^2$ for 100 steps and finds the exact motion, for the acceleration at both ends of its
-   range and at zero, inside the ranges at every step (A0.16).
+   and grows the radius by the bound's upper end, as it always did. A test steps a body whose acceleration is
+   $0 \pm  10^{-12} \mathrm{m}/\mathrm{s}^2$ for 100 steps and finds the exact motion, for the acceleration at both ends
+   of its range and at zero, inside the ranges at every step (A0.16).
 4. A figure's half unit, the same on every machine (2026-10-06, found when the suite first ran on Linux). `quoted()`
    gives a figure half a unit of its last digit, $\frac{1}{2} \times  10^{\mathrm{place}}$, and took
    $10^{\mathrm{place}}$ from `10.0**place`, the platform's `pow()`. The C standard asks no correct rounding of `pow()`,
-   and Linux's C library returns 10.0**23 as 0x1.52d02c7e14af7p+76, one ulp above the nearest number to $10^{23},
-   0x1.52d02c7e14af6p+76$. So `quoted("8.27e25", SECOND)` had one radius on the Mac and another on Linux, the guide's
-   JavaScript port (which rounds $10^{\mathrm{place}}$ correctly) agreed with the first alone. The bound itself rested
-   on how well a library rounds. `_power_of_ten` now converts the exact integer $10^{\mathrm{place}}$, or the exact
-   ratio 1 / 10^−place, to binary64 in one correct rounding. The rounding is at most half an ulp of
+   and Linux's C library returns 10.0**23 as 0x1.52d02c7e14af7p+76, one ulp above the nearest number to
+   $10^{23}, 0x1.52d02c7e14af6p+76$. So `quoted("8.27e25", SECOND)` had one radius on the Mac and another on Linux, the
+   guide's JavaScript port (which rounds $10^{\mathrm{place}}$ correctly) agreed with the first alone. The bound itself
+   rested on how well a library rounds. `_power_of_ten` now converts the exact integer $10^{\mathrm{place}}$, or the
+   exact ratio 1 / 10^−place, to binary64 in one correct rounding. The rounding is at most half an ulp of
    $10^{\mathrm{place}}$; $\frac{1}{2} \times  10^{\mathrm{place}}$ is exact in binary64 from there, and rounding it up
    one step adds an ulp of the half, which is the whole of that rounding: the half unit is held on every machine
    (A0.10).
@@ -925,10 +927,10 @@ Tier 0 is closed. Each change made to it since is logged here, in a commit of it
 
     So a width just above a decimal was written as that decimal. `written_range` now keeps the midpoint's digits,
     computes the distance $\delta$ between the written midpoint and the value as exact rationals, and writes the radius
-    as the smallest two-digit decimal at least $r + \delta$. For x in $[v - r, v + r], |x - m'| \le  r + \delta  \le
-    r'$. The bound of $|x| \le  B$ is the larger of |v − r| and |v + r| in exact rationals, and `rounded_up` compares
-    the decimal it writes with the width in exact rationals. A0.8 is cited on the line of each comparison. No arithmetic
-    changed; only the text did.
+    as the smallest two-digit decimal at least $r + \delta$. For x in
+    $[v - r, v + r], |x - m'| \le  r + \delta  \le  r'$. The bound of $|x| \le  B$ is the larger of |v − r| and |v + r|
+    in exact rationals, and `rounded_up` compares the decimal it writes with the width in exact rationals. A0.8 is cited
+    on the line of each comparison. No arithmetic changed; only the text did.
 
     A radius held exactly at a decimal's binary64 value now writes one step up: binary64(1e-05) and binary64(0.1) lie
     above the decimals 1e-05 and 0.1. So they write "1.1e-05" and "0.11". A midpoint rounded off in its sixth figure
@@ -938,13 +940,13 @@ Tier 0 is closed. Each change made to it since is logged here, in a commit of it
 
 15. A discriminant that may be negative is refused (2026-10-13, rigour sweep sprint F3, owner's decision O4,
     `docs/notes/rigor/archive/tier0_quantity_audit.md`, section 3). The calculator returned one root when its
-    discriminant's range held zero and reached below it: $x_0 = 0 \mathrm{m}, v_0 = 1 \pm  0.01 \mathrm{m}/\mathrm{s}, a
-    = -1 \mathrm{m}/\mathrm{s}^2, x = 0.5 \mathrm{m}$ gave [1 ± 0.15 s], although at $v_0 = 0.99 \mathrm{m}/\mathrm{s}$
-    the body turns back at 0.490 m, short of 0.5 m. Such a range is consistent with no root and with a root. So the
-    calculator cannot decide whether the body reaches the place. `closed_form._real_roots` now raises
-    `IndeterminateError` naming A0.11 when the discriminant's lower end is below zero and its upper end at or above it.
-    A lower end of exactly 0.0 proves the exact discriminant at least zero, and keeps the one range about the vertex
-    that holds every root.
+    discriminant's range held zero and reached below it:
+    $x_0 = 0 \mathrm{m}, v_0 = 1 \pm  0.01 \mathrm{m}/\mathrm{s}, a = -1 \mathrm{m}/\mathrm{s}^2, x = 0.5 \mathrm{m}$
+    gave [1 ± 0.15 s], although at $v_0 = 0.99 \mathrm{m}/\mathrm{s}$ the body turns back at 0.490 m, short of 0.5 m.
+    Such a range is consistent with no root and with a root. So the calculator cannot decide whether the body reaches
+    the place. `closed_form._real_roots` now raises `IndeterminateError` naming A0.11 when the discriminant's lower end
+    is below zero and its upper end at or above it. A lower end of exactly 0.0 proves the exact discriminant at least
+    zero, and keeps the one range about the vertex that holds every root.
 
     An exact zero, value and radius both 0, gives the vertex. A0.11's statement now lists a discriminant that may be
     negative. The Scene's watches catch the refusal and show no calculator moment for that watch, as for every A0.11
@@ -953,8 +955,8 @@ Tier 0 is closed. Each change made to it since is logged here, in a commit of it
 
 16. A quantity holds its value and both proven ends (2026-10-15, rigour sweep sprint F12b, owner's item 75,
     `docs/notes/rigor/archive/tier0_quantity_audit.md`, section 3, F12). A range kept as a value and a radius loses its
-    lower end when that end lies below about u times its upper end: exp(0 ± 50) spans $e^{-50}$ to $e^{50}$, and as $1
-    \pm  e^{50}$ its lower end rounds to below zero. `Quantity` now stores three slots, `value`, `lower` and `upper`,
+    lower end when that end lies below about u times its upper end: exp(0 ± 50) spans $e^{-50}$ to $e^{50}$, and as
+    $1 \pm  e^{50}$ its lower end rounds to below zero. `Quantity` now stores three slots, `value`, `lower` and `upper`,
     with lower $\le$ exact $\le$ upper and lower $\le$ value $\le$ upper. `radius` is derived, max(value − lower, upper
     − value), each difference rounded up by the sign of its exact TwoSum error. The constructor keeps its signature and
     stores value ∓ radius rounded outward; `Quantity.from_ends(value, lower, upper, dimension)` builds one from its ends
@@ -967,10 +969,10 @@ Tier 0 is closed. Each change made to it since is logged here, in a commit of it
     binary64's grid. So a radius below one step of the value's grid becomes one step (the decimal 14.7, ±0.89e-15
     before, is ±1.8e-15). An operation built from the value and the radius rounds each end outward once more.
 
-    The agm of 1 and 1/2 widens from under 2e-15 to 3.6e-15, ln 2 from under 1e-15 to 2.2e-15, and 14.7 m/s over $9.8
-    \mathrm{m}/\mathrm{s}^2$ in binary, whose exact ratio lies 1.8e-16 below 1.5, can no longer be told from 1.5 by its
-    range. A million additions take 1.1 times as long, a million products 1.5 times. The constructor and every result
-    built from a value and a radius refuse an end past binary64, naming A0.2. So no stored end is infinite:
+    The agm of 1 and 1/2 widens from under 2e-15 to 3.6e-15, ln 2 from under 1e-15 to 2.2e-15, and 14.7 m/s over
+    $9.8 \mathrm{m}/\mathrm{s}^2$ in binary, whose exact ratio lies 1.8e-16 below 1.5, can no longer be told from 1.5 by
+    its range. A million additions take 1.1 times as long, a million products 1.5 times. The constructor and every
+    result built from a value and a radius refuse an end past binary64, naming A0.2. So no stored end is infinite:
     `Quantity(1e308, METRE, radius=1e308)` raises OverflowError. The audit's first test, exp(0 ± 50) with its lower end
     above zero, waits for F12e, where the exponential reads the ends.
 
@@ -989,10 +991,10 @@ Tier 0 is closed. Each change made to it since is logged here, in a commit of it
     and the upper end the greatest. `Quantity.__truediv__` takes its ends from the four corners of x/y for a divisor
     with 0 outside [lb, ub].
 
-    A divisor whose ends hold zero is refused naming A0.11, as before. The test is now `other.lower <= 0.0 <=
-    other.upper` on the ends, in place of $|b| \le$ radius. So a divisor whose radius reached zero while its ends did
-    not is divided. The refusal's message names A0.11. Each corner quotient is rounded one step outward on both sides,
-    unless $q\cdot{}b = a$ exactly by TwoProduct.
+    A divisor whose ends hold zero is refused naming A0.11, as before. The test is now
+    `other.lower <= 0.0 <= other.upper` on the ends, in place of $|b| \le$ radius. So a divisor whose radius reached
+    zero while its ends did not is divided. The refusal's message names A0.11. Each corner quotient is rounded one step
+    outward on both sides, unless $q\cdot{}b = a$ exactly by TwoProduct.
 
     The nominal values are the float operations, bit for bit (A0.4), and lie in the box, hence in [lower, upper].
     Dimensions multiply and divide as before. A quantity times or over a Dimension keeps its stored ends, since a unit
@@ -1027,10 +1029,10 @@ Tier 0 is closed. Each change made to it since is logged here, in a commit of it
     returns the lesser lower end and the greater upper end unrounded, with the midpoint clamped into them as its nominal
     value. `widened_by` moves the lower end down and the upper end up by the bound's upper end, each rounded outward by
     TwoSum's error sign. `written_range` takes the stored ends (`lower`, `upper` arguments; without them value ∓ radius)
-    and writes the least two-digit half-width at or above max(upper $- m', m'$ − lower) in integer ratios. The $|x| \le
-    B$ form from max(|lower|, |upper|); `Quantity.__format__` and `Vector.__format__` pass the ends. The guide's port
-    (`docs/lab/guide/quantity.js`) does the same for `sqrt`, `between`, `widenedBy` and the text. Its `realRoots`
-    refuses a discriminant that may be negative as F3 does (the port had lagged by that).
+    and writes the least two-digit half-width at or above max(upper $- m', m'$ − lower) in integer ratios. The
+    $|x| \le  B$ form from max(|lower|, |upper|); `Quantity.__format__` and `Vector.__format__` pass the ends. The
+    guide's port (`docs/lab/guide/quantity.js`) does the same for `sqrt`, `between`, `widenedBy` and the text. Its
+    `realRoots` refuses a discriminant that may be negative as F3 does (the port had lagged by that).
 
     Checked by five tests in `tests/test_tier0_units_and_margins.py`, written first: the root of a nearly-down-to-zero
     range, the hull's stored $2^{-106}$, the widening, 2000 random boxes whose roots hold the exact root of each end in
@@ -1070,10 +1072,10 @@ Tier 0 is closed. Each change made to it since is logged here, in a commit of it
     by `tests/test_tier0_records.py`: `simulation.data.measured is records.measured` and the other names by identity. A
     record built in the engine keeps its source, value, uncertainty and convention and is read back by `Dataset` and
     `compare`. The constants the engine reads sit in one CODATA 2022 record beside it (owner's item 97 (1)):
-    `CODATA_2022`, with each measured figure's NIST page as its source (the magnetic constant $\mu_0$ with $\sigma  =
-    2.0 \times  10^{-16} \mathrm{N}/\mathrm{A}^2$, the electron and proton masses, the dalton, the fine-structure
-    constant), `CODATA_2022_DEFINED` for the exact SI constants (e, h, c), and `CODATA_2018_MU0` as a historical record.
-    Tier 11a's $\mu_0$, masses and speed of light are read from it.
+    `CODATA_2022`, with each measured figure's NIST page as its source (the magnetic constant $\mu_0$ with
+    $\sigma  = 2.0 \times  10^{-16} \mathrm{N}/\mathrm{A}^2$, the electron and proton masses, the dalton, the
+    fine-structure constant), `CODATA_2022_DEFINED` for the exact SI constants (e, h, c), and `CODATA_2018_MU0` as a
+    historical record. Tier 11a's $\mu_0$, masses and speed of light are read from it.
 
     The record's masses need the kilogram, so `test_architecture.py` names `mass` for `records.py` among its recorded
     exceptions (the mass exponent of re-opening 2, named as a keyword of `Dimension`). Checked by
@@ -1087,10 +1089,11 @@ Tier 0 is closed. Each change made to it since is logged here, in a commit of it
     assumption. Each now calls `_quantity_argument`, which raises TypeError naming the function, the argument and A0.10:
     a bare number reads as exact and dimensionless. The root, the overlap or the span of it answers a question about no
     unit (A0.5). `widened_by`'s refusal of a bound surely below zero names A0.16 in its message as well as in its
-    docstring. Two gaps of Q36 close: `Dimension.__truediv__` with a Quantity returns (1 / q) * dimension, so `METRE /
-    Quantity(2.0)` is 0.5 m and carries q's refusals (a divisor whose range holds zero is refused naming A0.11);
-    `Quantity.__pos__` returns the quantity. Checked by `test_the_functions_of_quantities_refuse_a_bare_number_by_name`
-    and `test_a_unit_over_a_quantity_and_the_plus_of_a_quantity`, written first: AttributeError ('float' object has no
+    docstring. Two gaps of Q36 close: `Dimension.__truediv__` with a Quantity returns (1 / q) * dimension, so
+    `METRE / Quantity(2.0)` is 0.5 m and carries q's refusals (a divisor whose range holds zero is refused naming
+    A0.11); `Quantity.__pos__` returns the quantity. Checked by
+    `test_the_functions_of_quantities_refuse_a_bare_number_by_name` and
+    `test_a_unit_over_a_quantity_and_the_plus_of_a_quantity`, written first: AttributeError ('float' object has no
     attribute 'dimension') and TypeError (unsupported operand type(s) for /: 'Dimension' and 'Quantity').
 
 22. Inputs mean what they say, at the edges (2026-10-15, rigour sweep sprint F8,
@@ -1174,16 +1177,17 @@ Tier 0 is closed. Each change made to it since is logged here, in a commit of it
     written first (`DID NOT RAISE TypeError`). The guide's port raises the same in `toFloat`.
 
 26. Comparisons decided by the ranges (2026-10-16, rigour sweep sprint F5, owner's item 76,
-    `docs/notes/rigor/archive/tier0_quantity_audit.md`, section 3, Q19, Q20, Q42). `Quantity(1.0, radius=1.0) <
-    Quantity(1.5)` returned True from the nominal values, although members of the first range lie on both sides of 1.5,
-    and `Quantity(1.0) < "a"` named `None` in its refusal, because the operand was overwritten before the message. `<`,
-    `<=`, `>` and `>=` now return True when every member of the first range stands in the relation to every member of
-    the second, False when none does, and raise IndeterminateError naming A0.11 otherwise: for a < b, a.upper < b.lower
-    decides True and `a.lower >= b.upper` decides False. The other three relations are the same with the strict and weak
-    inequalities exchanged or the operands swapped. The ends are compared as stored, since comparing floats rounds
-    nothing. Exact quantities compare as numbers do, ties included. The refusal for a bare non-number keeps the operand
-    and names A0.10. `nominally_below(a, b)` keeps the midpoint comparison as a named, labelled estimate (A0.27), for
-    the places the simulation notices an event by the nominal values it steps.
+    `docs/notes/rigor/archive/tier0_quantity_audit.md`, section 3, Q19, Q20, Q42).
+    `Quantity(1.0, radius=1.0) < Quantity(1.5)` returned True from the nominal values, although members of the first
+    range lie on both sides of 1.5, and `Quantity(1.0) < "a"` named `None` in its refusal, because the operand was
+    overwritten before the message. `<`, `<=`, `>` and `>=` now return True when every member of the first range stands
+    in the relation to every member of the second, False when none does, and raise IndeterminateError naming A0.11
+    otherwise: for a < b, a.upper < b.lower decides True and `a.lower >= b.upper` decides False. The other three
+    relations are the same with the strict and weak inequalities exchanged or the operands swapped. The ends are
+    compared as stored, since comparing floats rounds nothing. Exact quantities compare as numbers do, ties included.
+    The refusal for a bare non-number keeps the operand and names A0.10. `nominally_below(a, b)` keeps the midpoint
+    comparison as a named, labelled estimate (A0.27), for the places the simulation notices an event by the nominal
+    values it steps.
 
     The scout ran every test file on a copy with the strict rule: four test sites compared ranges that overlap by
     construction (a clock at its limit, a ball at the ground, a car against the calculator, balls below zero after a
@@ -1213,9 +1217,10 @@ Tier 0 is closed. Each change made to it since is logged here, in a commit of it
 28. One named check for every refusal (2026-10-16, creative mode, sprint C1, `docs/project/plans/creative_mode.md`,
     sections 1 to 3). A refusal was a bare `raise` in each tier, with its assumption id in a comment or a message when
     the author remembered it. So no code could ask which assumption a failure came from. No mode could let a run go on
-    past a check. `mathematics/enforcement.py` holds the check, `enforce(assumption_id, holds, message,
-    error=ValueError, *, lift=HELD)`, with `holds` True, False or `UNDECIDED`. A True returns True. `UNDECIDED`, the
-    third answer of a decision by ranges (item 76), raises `IndeterminateError` naming the id and A0.11 in every mode.
+    past a check. `mathematics/enforcement.py` holds the check,
+    `enforce(assumption_id, holds, message, error=ValueError, *, lift=HELD)`, with `holds` True, False or `UNDECIDED`. A
+    True returns True. `UNDECIDED`, the third answer of a decision by ranges (item 76), raises `IndeterminateError`
+    naming the id and A0.11 in every mode.
 
     A False raises `error(f"{message} ({id})")` with `assumption_ids == (id,)`. Inside a `with lifting(ledger):` block,
     where the check's kind is one of `INPUT`, `PRECONDITION` or `EVENT` and the ledger lifts the id for that kind, the
@@ -1223,11 +1228,11 @@ Tier 0 is closed. Each change made to it since is logged here, in a commit of it
     our rule. `lifting` is a class with `__enter__` and `__exit__`, restoring on a raise as well, and `lifting(None)`
     pushes our universe inside a creative block. The module list it keeps is plain Python, since `contextvars` and
     `threading` fail the architecture test. `DimensionError` and `IndeterminateError` moved to this module, which
-    imports nothing, and `quantity.py` re-exports them, so `quantity.IndeterminateError is
-    enforcement.IndeterminateError` and every `except` and import keeps working. `UNDECIDED` has no truth value:
-    `bool(UNDECIDED)` raises, and a condition that is none of True, False or `UNDECIDED` is a TypeError. So a truthy
-    stand-in cannot pass as a decision. Checked by `tests/test_tier0_enforcement.py`, written first (`ImportError:
-    cannot import name 'enforcement'`).
+    imports nothing, and `quantity.py` re-exports them, so
+    `quantity.IndeterminateError is enforcement.IndeterminateError` and every `except` and import keeps working.
+    `UNDECIDED` has no truth value: `bool(UNDECIDED)` raises, and a condition that is none of True, False or `UNDECIDED`
+    is a TypeError. So a truthy stand-in cannot pass as a decision. Checked by `tests/test_tier0_enforcement.py`,
+    written first (`ImportError: cannot import name 'enforcement'`).
 
     The registry entry, A0.49, and A0.4's amended statement follow in sprint C3.
 
@@ -1274,8 +1279,8 @@ Tier 0 is closed. Each change made to it since is logged here, in a commit of it
     A0.49 states it. The plan numbered its never-lifted exponential id A0.48, which is the float refusal (sprint F4).
     The renumbering is entry 33. Checked by `test_an_assumption_is_liftable_only_once_a_sprint_has_classified_it` and
     `test_the_one_named_check_and_the_one_thread_are_assumption_a0_49` in `tests/test_tier0_assumptions.py`, and
-    `test_no_module_imports_a_thread_or_process_library` in `tests/test_architecture.py`, written first (`'Assumption'
-    object has no attribute 'liftable'`, `KeyError: 'A0.49'`, and the neptune import).
+    `test_no_module_imports_a_thread_or_process_library` in `tests/test_architecture.py`, written first
+    (`'Assumption' object has no attribute 'liftable'`, `KeyError: 'A0.49'`, and the neptune import).
 
 32. A refusal raised by the one check names its id to the sandbox (2026-10-16, creative mode, sprint C4,
     `docs/project/plans/creative_mode.md`, section 4). `readings.assumptions_behind` found the ids a refusal enforces by
@@ -1326,14 +1331,14 @@ Tier 0 is closed. Each change made to it since is logged here, in a commit of it
     line's (`tests/test_stop01_line_in_space.py`, and the sweep of all 22 in the Stop 1 report). The bodies with a mass
     or a shape still need two or three axes (A2.17, A6.9, A7.12).
 
-36. The Third Day's plank (2026-11-30, Stop 1; `tier0_worlds.py`; revised the same day). [Galileo's inclined plane, the
-    Third Day](preset:GALILEOS_INCLINED_PLANE) runs the apparatus of Two New Sciences, Third Day, pp. 178 to 179 (Crew
-    and de Salvio, 1914): a plank of 12 cubits lifted one and two cubits. The sliding ball's acceleration is g h / L
-    (sin θ = h / L). Rolling's 5/7 is Tier 6's. The first version set the run's (t/T)² beside the Third Day's own
-    claims, with a cubit of 0.5 m and a pulse of 1 s, both chosen without a source, and so tested the run's arithmetic
-    and left the plank untested. The preset now carries the cubit as the Florentine braccio's range, 0.5506 m (the
-    braccio da terra; Vergara Caffarelli 2005, p. 7: 550.63 mm) to 0.5836 m (the braccio fiorentino of the Tuscan tables
-    of 1877), a labelled range whose sources were read as search summaries.
+36. The Third Day's plank (2026-11-30, Stop 1; `tier0_worlds.py`; revised the same day).
+    [Galileo's inclined plane, the Third Day](preset:GALILEOS_INCLINED_PLANE) runs the apparatus of Two New Sciences,
+    Third Day, pp. 178 to 179 (Crew and de Salvio, 1914): a plank of 12 cubits lifted one and two cubits. The sliding
+    ball's acceleration is g h / L (sin θ = h / L). Rolling's 5/7 is Tier 6's. The first version set the run's (t/T)²
+    beside the Third Day's own claims, with a cubit of 0.5 m and a pulse of 1 s, both chosen without a source, and so
+    tested the run's arithmetic and left the plank untested. The preset now carries the cubit as the Florentine
+    braccio's range, 0.5506 m (the braccio da terra; Vergara Caffarelli 2005, p. 7: 550.63 mm) to 0.5836 m (the braccio
+    fiorentino of the Tuscan tables of 1877), a labelled range whose sources were read as search summaries.
 
     Only the plank's seconds depend on it, as its square root. The pulse is gone: no figure depends on it. A third body
     is Drake's plane of folio 107v (2100 punti, lifted 60; the punto 0.94 to 29/30 mm, Drake's two readings), with a
@@ -1346,13 +1351,13 @@ Tier 0 is closed. Each change made to it since is logged here, in a commit of it
     and is undecided. A rolling ball, Tier 6's, implies 0.560 s. No assumption is added or changed.
 
 37. A0.2 made bendable: a lattice (2026-11-30, Stop 1; `mathematics/lattice.py`, `physics/kinematics/line_particle.py`,
-    `simulation/bends.py`; [Cruising on a lattice](preset:CRUISING_ON_A_LATTICE), [Zeno's race on a
-    lattice](preset:ZENO_ON_A_LATTICE)). A0.2 listed no check beyond the step. The bend "cell" is 0 m in our universe
-    (continuous) or a length surely above 0 m. On the Euler step's line in `Particle1D.step`, `enforce("A0.2", ...)`
-    requires the place, v dt and a dt^2 each to be a whole number of cells (`lattice.whole_cells`: the range of length /
-    cell holds an integer, so the ranges' outward rounding never refuses a whole number of cells); `Scene.add_object`
-    refuses a place or a velocity off the lattice at the call, "only whole cells a tick exist (A0.2 bent)". The lattice
-    holds the bodies of one axis and no mass.
+    `simulation/bends.py`; [Cruising on a lattice](preset:CRUISING_ON_A_LATTICE),
+    [Zeno's race on a lattice](preset:ZENO_ON_A_LATTICE)). A0.2 listed no check beyond the step. The bend "cell" is 0 m
+    in our universe (continuous) or a length surely above 0 m. On the Euler step's line in `Particle1D.step`,
+    `enforce("A0.2", ...)` requires the place, v dt and a dt^2 each to be a whole number of cells
+    (`lattice.whole_cells`: the range of length / cell holds an integer, so the ranges' outward rounding never refuses a
+    whole number of cells); `Scene.add_object` refuses a place or a velocity off the lattice at the call, "only whole
+    cells a tick exist (A0.2 bent)". The lattice holds the bodies of one axis and no mass.
 
     Our universe keeps its refusals: a cell that may be zero or negative is refused by the bend (A0.43), and with the
     cell at 0 m every real place is admitted (`tests/test_stop01_bends.py`). The 100 000 steps of CRUISING_ON_A_LATTICE
@@ -1369,22 +1374,23 @@ Tier 0 is closed. Each change made to it since is logged here, in a commit of it
     one axis or with a mass: those steps run forward only. Our universe's refusal stays, tested.
 
 39. A0.44 made bendable: a register that rounds or keeps (2026-11-30, Stop 1; `mathematics/register.py` `held`,
-    `rounded_to_nearest`; [A clock that rounds](preset:CLOCK_THAT_ROUNDS), [A clock without a least
-    count](preset:CLOCK_WITHOUT_A_LEAST_COUNT)). The register's cut was the only rule; `held(quantity, places, rule)`
-    chooses between "chop" (ours), "nearest" (a half going away from zero, refused where a range spans a half tick as a
-    cut's is refused where it spans a tick) and "exact" (no places lost). In 23 places a tenth is 838860.8 ticks: the
-    cut lags 9.5367e-08 s a tick, the rounding leads 2.3842e-08 s a tick, a fourth as far and of the other sign. The
-    exact register has no lag. The gate's error at 100 h is 575.546 m behind, 143.887 m ahead and 0 m. In
-    CLOCK_WITHOUT_A_LEAST_COUNT the register line stays (23 places, used by no cut), where the spec had none, since the
-    lag reads a register's tick.
+    `rounded_to_nearest`; [A clock that rounds](preset:CLOCK_THAT_ROUNDS),
+    [A clock without a least count](preset:CLOCK_WITHOUT_A_LEAST_COUNT)). The register's cut was the only rule;
+    `held(quantity, places, rule)` chooses between "chop" (ours), "nearest" (a half going away from zero, refused where
+    a range spans a half tick as a cut's is refused where it spans a tick) and "exact" (no places lost). In 23 places a
+    tenth is 838860.8 ticks: the cut lags 9.5367e-08 s a tick, the rounding leads 2.3842e-08 s a tick, a fourth as far
+    and of the other sign. The exact register has no lag. The gate's error at 100 h is 575.546 m behind, 143.887 m ahead
+    and 0 m. In CLOCK_WITHOUT_A_LEAST_COUNT the register line stays (23 places, used by no cut), where the spec had
+    none, since the lag reads a register's tick.
 
 40. A0.8 made bendable: ranges that are not rounded outward (2026-11-30, Stop 1; `mathematics/quantity.py`
-    `outward_rounding`, `simulation/scene.py` `step`, `simulation/bends.py`; [Ranges that miss the
-    truth](preset:RANGES_THAT_MISS)). The arithmetic of ranges is the topic whose alternate universe the specs left to
-    the owner (note 94: the coordinating session decided to build it as the spec's section 5 proposes). A0.8 is enforced
-    in `quantity.py` by every `nextafter`, by the radius's growth `_up` and by the rounding bound `_half_ulp`. Each now
-    reads one switch, `outward_rounding(on)`, which is on in our universe and off in a universe that bends A0.8. The
-    Scene reads its universe's rule on the line of `Scene.step` and steps in that arithmetic.
+    `outward_rounding`, `simulation/scene.py` `step`, `simulation/bends.py`;
+    [Ranges that miss the truth](preset:RANGES_THAT_MISS)). The arithmetic of ranges is the topic whose alternate
+    universe the specs left to the owner (note 94: the coordinating session decided to build it as the spec's section 5
+    proposes). A0.8 is enforced in `quantity.py` by every `nextafter`, by the radius's growth `_up` and by the rounding
+    bound `_half_ulp`. Each now reads one switch, `outward_rounding(on)`, which is on in our universe and off in a
+    universe that bends A0.8. The Scene reads its universe's rule on the line of `Scene.step` and steps in that
+    arithmetic.
 
     With the switch off, a sum's or a product's ends are where the float arithmetic put them and no rounding error is
     counted. A body at 1 m/s stepped by 0.1 s reaches x = [1.3, 1.3000000000000003] m at 13 steps: the exact 1.3 lies
@@ -1401,11 +1407,11 @@ Tier 0 is closed. Each change made to it since is logged here, in a commit of it
     watch's kind reads "position maximum" and so on, with no target.
 
     A position's extremum lies where its velocity is zero. The step's quadratic places the vertex at $t = t_0 - v_0/a$
-    (A0.15). The vertex is the watch's moment when it falls in the step just taken, $t_{\mathrm{before}} < t \le
-    t_{\mathrm{now}}$, and is noticed at that step's end. Its window is the vertex's range, from the ranges of $v_0$ and
-    $a$, widened by the velocity's model error as a velocity watch's moment is (A5.28). Its value is the hull of the
-    height over the window: the height at the window's two ends and at the vertex, widened by the chord's bulge
-    $|a|\,w^2/8$, where $w$ is the window's width.
+    (A0.15). The vertex is the watch's moment when it falls in the step just taken,
+    $t_{\mathrm{before}} < t \le t_{\mathrm{now}}$, and is noticed at that step's end. Its window is the vertex's range,
+    from the ranges of $v_0$ and $a$, widened by the velocity's model error as a velocity watch's moment is (A5.28). Its
+    value is the hull of the height over the window: the height at the window's two ends and at the vertex, widened by
+    the chord's bulge $|a|\,w^2/8$, where $w$ is the window's width.
 
     A velocity's extremum has no closed-form moment: it lies where the acceleration changes sign, at a step's end, which
     the crossing machinery of A0.28 locates. Its value is the velocity's hull over the window that crossing proves. It
@@ -1413,8 +1419,8 @@ Tier 0 is closed. Each change made to it since is logged here, in a commit of it
     `Occurrence`, None for every other watch. A ball thrown up at 20 m/s on the Earth's surface pull has its top at 2.04
     s, in the step that ends there.
 
-    The window $[2.0366135436, 2.0366135682]$ s holds the calculator's $v_0/g_R = 2.0366135559$ s, with radius $1.2
-    \times 10^{-8}$ s. The value $[20.3661349459, 20.3661361722]$ m holds $v_0^2/(2 g_R) = 20.3661355590$ m. Under
+    The window $[2.0366135436, 2.0366135682]$ s holds the calculator's $v_0/g_R = 2.0366135559$ s, with radius
+    $1.2 \times 10^{-8}$ s. The value $[20.3661349459, 20.3661361722]$ m holds $v_0^2/(2 g_R) = 20.3661355590$ m. Under
     relativity the call is refused, since its closed-form moments are not built there. No assumption is added: the
     extremum rests on A0.15, cited on the line of the vertex and tested by `tests/test_tier0_extremum.py`. The
     velocity's window rests on A0.28.
@@ -1967,9 +1973,9 @@ other scene's lattice is read on the one thread.
 
 A run stops at one event. A scene of several flights has several landings: the 15 degree ball of COMPLEMENTARY_ANGLES
 lands at 1.05 s, the 75 degree ball at 3.93 s. A run that stops at the last lets the first fall on to 55 m below the
-ground. Tier 1 has no floor (a static body is Tier 7's, A7.1). So the landing is an idealization of the scene: `rest
-BODY from WATCH` (`Scene.rest_when`) says that from the moment the watch fires the body keeps the place the event's
-window proves (A0.28), with no velocity and no acceleration, and the others run on.
+ground. Tier 1 has no floor (a static body is Tier 7's, A7.1). So the landing is an idealization of the scene:
+`rest BODY from WATCH` (`Scene.rest_when`) says that from the moment the watch fires the body keeps the place the
+event's window proves (A0.28), with no velocity and no acceleration, and the others run on.
 
 The body is edited by hand at that moment as `set_acceleration`, `set_velocity` and `set_position` do (A0.25, A0.26). So
 its calculator begins a stretch of rest there and its own watches begin again from now (A0.36). A body with a mass is

@@ -92,9 +92,9 @@ A gauge transformation with a function $\alpha$ on the sites, $\theta_\mu(x) \to
 ## The mean plaquette in two dimensions, derived
 
 The plaquette angles of a torus satisfy one identity: summed over the sites they telescope to zero, $\sum_x P(x) = 0$
-exactly. In a gauge with a maximal tree of links (any $\alpha$ can set $\theta$ to zero on a tree), the $V =
-\text{side}^2$ plaquettes are free except for that identity. The two holonomies round the torus integrate to a constant.
-So the plaquettes decouple, the weight factorises over them, and
+exactly. In a gauge with a maximal tree of links (any $\alpha$ can set $\theta$ to zero on a tree), the
+$V = \text{side}^2$ plaquettes are free except for that identity. The two holonomies round the torus integrate to a
+constant. So the plaquettes decouple, the weight factorises over them, and
 
 $$
 Z_V = (2\pi)^{V-1} \sum_{n \in \mathbb{Z}} I_n(\beta)^V,
@@ -112,9 +112,9 @@ lattice's value. The difference $\langle \operatorname{Re} U_P\rangle_V - I_1/I_
 infinite-volume value on a torus of $V$ sites. It is not taken from a source: it is computed from the exact form, with
 the tails bounded.
 
-The orders beyond $N$ are bounded by $I_n \le (\beta/2)^{n} e^{\beta^2/4}/n!$, and $\sum_{n \in \mathbb{Z}} I_n =
-e^\beta$ (the generating function $e^{(\beta/2)(t+1/t)} = \sum_n I_n t^n$ at $t = 1$). So each tail is at most $B^{V-1}
-e^\beta$ with $B$ that bound at $|n| = N+1$. Both are in the code as ranges.
+The orders beyond $N$ are bounded by $I_n \le (\beta/2)^{n} e^{\beta^2/4}/n!$, and
+$\sum_{n \in \mathbb{Z}} I_n = e^\beta$ (the generating function $e^{(\beta/2)(t+1/t)} = \sum_n I_n t^n$ at $t = 1$). So
+each tail is at most $B^{V-1} e^\beta$ with $B$ that bound at $|n| = N+1$. Both are in the code as ranges.
 
 The Bessel functions are the power series of `bessel.py`, cut where the next term is below $2^{-60}$ of the sum, the tail at most that last term. They agree with a 60-digit decimal summation of the same series in the tests.
 
@@ -299,12 +299,12 @@ leading order, whose loop corrections are its model error and are not computed h
 
 ### Gauge covariance
 
-The gauge function $\alpha(x)$ acts as $\varphi_x \to \varphi_x + \alpha(x)$ and $\theta_\mu(x) \to \theta_\mu(x) +
-\alpha(x) - \alpha(x+\mu)$, the convention of u1_lattice. The hop's angle is unchanged, since the $\alpha$ terms cancel.
-So the action is invariant in exact arithmetic. The check on an 8 by 8 configuration (seed 5) moves every link and
-scalar, by up to 5.8 and 5.5 rad. The printed change of the action is zero to the last bit of the sum: each plaquette's
-cosine moves by up to $2 \times 10^{-15}$, below the spacing of the sum. The tests hold the action to $10^{-12}$ per
-site on 4 by 4 and 5 by 5 configurations.
+The gauge function $\alpha(x)$ acts as $\varphi_x \to \varphi_x + \alpha(x)$ and
+$\theta_\mu(x) \to \theta_\mu(x) + \alpha(x) - \alpha(x+\mu)$, the convention of u1_lattice. The hop's angle is
+unchanged, since the $\alpha$ terms cancel. So the action is invariant in exact arithmetic. The check on an 8 by 8
+configuration (seed 5) moves every link and scalar, by up to 5.8 and 5.5 rad. The printed change of the action is zero
+to the last bit of the sum: each plaquette's cosine moves by up to $2 \times 10^{-15}$, below the spacing of the sum.
+The tests hold the action to $10^{-12}$ per site on 4 by 4 and 5 by 5 configurations.
 
 ### Elitzur's zero
 
@@ -375,8 +375,8 @@ $(1 + I_2(1)/I_0(1))/2 - (I_1(1)/I_0(1))^2 = 0.354$, so the offset is $-0.0056$)
 The plaquette $\cos P$ is even under charge conjugation ($\theta \to -\theta$, $\varphi \to -\varphi$, so $P \to -P$),
 while the photon's field strength, $\sin P$ at leading order, is odd: this channel is not the photon's. A photon
 correlator would use $\sin P$ or the plaquette angle summed over a time slice. The record's plaquette cosh fit (A17c.11)
-is refused at $\kappa \geq 1$, since its minimum lies at the edge of the mass grid. At $\kappa = 0.5$ it returns $0.31
-\pm 0.08$, a rate read from values that do not decay in the data. No photon mass and no plaquette-channel rate is
+is refused at $\kappa \geq 1$, since its minimum lies at the edge of the mass grid. At $\kappa = 0.5$ it returns
+$0.31 \pm 0.08$, a rate read from values that do not decay in the data. No photon mass and no plaquette-channel rate is
 claimed.
 
 The 8 by 8 torus does not resolve a decay of the plaquette channel at $\beta = 1$.

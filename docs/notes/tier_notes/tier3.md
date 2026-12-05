@@ -32,28 +32,29 @@ The theorem is the second law, dotted with the velocity and added up over the mo
 
 $$ F \cdot  v = m (\mathrm{d}v/\mathrm{d}t) \cdot  v = d(\frac{1}{2} m v \cdot  v)/\mathrm{d}t. $$ {#eq:net-power}
 
-The right side is the rate the kinetic energy $K = \frac{1}{2} m v \cdot  v$ changes, since $d(v \cdot  v)/\mathrm{d}t =
-2 v \cdot  \mathrm{d}v/\mathrm{d}t$. The left side, F · v, is the rate the force does work: over a time dt the body
-moves $\mathrm{d}x = v \mathrm{d}t$. The force does $F \cdot  \mathrm{d}x = F \cdot  v \mathrm{d}t$. Adding up over the
-motion from $t_0$ to $t_1$ gives {{ref:eq:work-energy}}. The dot product picks out the part of the force along the
-motion. A force at right angles to the velocity does no work at that moment: it turns the motion and leaves the speed as
-it was. [Work done by a sideways push](preset:SIDEWAYS_WORK) shows it: a 2 N push across a 1 kg probe gliding at 10 m/s
-does 50 J in 5 s, 2 N over the 25 m the probe moves along the push, while the probe travels 55.9 m in all.
+The right side is the rate the kinetic energy $K = \frac{1}{2} m v \cdot  v$ changes, since
+$d(v \cdot  v)/\mathrm{d}t = 2 v \cdot  \mathrm{d}v/\mathrm{d}t$. The left side, F · v, is the rate the force does work:
+over a time dt the body moves $\mathrm{d}x = v \mathrm{d}t$. The force does
+$F \cdot  \mathrm{d}x = F \cdot  v \mathrm{d}t$. Adding up over the motion from $t_0$ to $t_1$ gives
+{{ref:eq:work-energy}}. The dot product picks out the part of the force along the motion. A force at right angles to the
+velocity does no work at that moment: it turns the motion and leaves the speed as it was.
+[Work done by a sideways push](preset:SIDEWAYS_WORK) shows it: a 2 N push across a 1 kg probe gliding at 10 m/s does 50
+J in 5 s, 2 N over the 25 m the probe moves along the push, while the probe travels 55.9 m in all.
 
 ### The numbers
 
 [Work on a pushed block](preset:BLOCK_WORK), the spec's third scenario: 5 N on a 1 kg block for 2 s moves it 10 m. So
-the push does $5 \mathrm{N} \times  10 \mathrm{m} = 50 \mathrm{J}$. The block reaches $10 \mathrm{m}/\mathrm{s},
-\frac{1}{2} \times  1 \mathrm{kg} \times  (10 \mathrm{m}/\mathrm{s})^2 = 50 \mathrm{J}$. The run's work is 49.75 J at
-its nominal value, with a range that holds 50 J: forward Euler moves the block at the velocity each step begins with. So
-it lags the calculator by ½ a t dt and the work counted from its displacement is short by F × ½ a t dt, an error it
-declares (A1.7, A3.10). [A crash as a fall](preset:CRASH_AS_A_FALL) answers the opening question in the Earth's real
-pull.
+the push does $5 \mathrm{N} \times  10 \mathrm{m} = 50 \mathrm{J}$. The block reaches
+$10 \mathrm{m}/\mathrm{s}, \frac{1}{2} \times  1 \mathrm{kg} \times  (10 \mathrm{m}/\mathrm{s})^2 = 50 \mathrm{J}$. The
+run's work is 49.75 J at its nominal value, with a range that holds 50 J: forward Euler moves the block at the velocity
+each step begins with. So it lags the calculator by ½ a t dt and the work counted from its displacement is short by F ×
+½ a t dt, an error it declares (A1.7, A3.10). [A crash as a fall](preset:CRASH_AS_A_FALL) answers the opening question
+in the Earth's real pull.
 
 A car falling from rest gains the kinetic energy $\frac{1}{2} m v^2$ that the pull's work gives it, m g h near the
-ground, so $v^2 = 2 g h$. With $g = 9.82022 \mathrm{m}/\mathrm{s}^2$ at the ground, 100 km/h, 27.7778 m/s, needs $h =
-39.287 \mathrm{m}$; 200 km/h needs 157.146 m, four times as high. In the scene the cars, dropped from 39.29 m and 157.15
-m, reach the ground at 2.828772 s and 5.657469 s, both landings validated, with the 578 751 J and 2 314 815 J of
+ground, so $v^2 = 2 g h$. With $g = 9.82022 \mathrm{m}/\mathrm{s}^2$ at the ground, 100 km/h, 27.7778 m/s, needs
+$h = 39.287 \mathrm{m}$; 200 km/h needs 157.146 m, four times as high. In the scene the cars, dropped from 39.29 m and
+157.15 m, reach the ground at 2.828772 s and 5.657469 s, both landings validated, with the 578 751 J and 2 314 815 J of
 potential energy they started with. The time of the fall, $\sqrt{2h/g}$, doubles while the height quadruples: energy
 answers "how fast at the bottom" without the time. {{ref:fig:speed-twice}} draws both falls.
 
@@ -64,10 +65,10 @@ The speed counts twice, from a run of `CRASH_AS_A_FALL` in the Earth's real pull
 
 ### Seen from a train
 
-Kinetic energy depends on the frame it is measured in, and so does work. [Work seen from a
-train](preset:WORK_SEEN_FROM_A_TRAIN) gives two 2 kg balls the same 100 N push for 0.2 s, one thrown on a platform and
-one on a train running at 30 m/s. Each ball gains 10 m/s. The platform's ball moves 1 m during the push. So the push
-does 100 J on it. It gains $\frac{1}{2} \times  2 \times  10^2 = 100 \mathrm{J}$.
+Kinetic energy depends on the frame it is measured in, and so does work.
+[Work seen from a train](preset:WORK_SEEN_FROM_A_TRAIN) gives two 2 kg balls the same 100 N push for 0.2 s, one thrown
+on a platform and one on a train running at 30 m/s. Each ball gains 10 m/s. The platform's ball moves 1 m during the
+push. So the push does 100 J on it. It gains $\frac{1}{2} \times  2 \times  10^2 = 100 \mathrm{J}$.
 
 The train's ball moves $30 \times  0.2 + 1 = 7 \mathrm{m}$ during the same push. So the push does 700 J. It gains
 $\frac{1}{2} \times  2 \times  (40^2 - 30^2) = 700 \mathrm{J}$. The theorem holds in both cases, with two different
@@ -78,12 +79,13 @@ The work and the kinetic energy gained both change by the same amount:
 $$ W' = W - u \cdot  \Delta{}p, \Delta{}K' = \Delta{}K - u \cdot  \Delta{}p, $$ {#eq:work-frames}
 
 where $\Delta{}p = \int  F \mathrm{d}t$ is the change of the ball's mass times its velocity, 20 kg m/s here (Tier 4
-names it momentum). So $u \cdot  \Delta{}p = 30 \mathrm{m}/\mathrm{s} \times  20 \mathrm{kg} \mathrm{m}/\mathrm{s} = 600
-\mathrm{J}$: the train's ball, seen from the train, gains 100 J. The 600 J comes from the train. The thrower stands on
-it, the ball pushes back on the thrower's hand with 100 N, and the floor takes that push. The train, 40 t, moves 6 m
-forward against it during the throw and gives up 599.995 J. The pair of forces between ball and train does $700 -
-599.995 = 100.005 \mathrm{J}$ in all, the same in every frame: a pair's work depends only on how far its two bodies move
-relative to each other. {{ref:fig:frames}} sets out the accounts.
+names it momentum). So
+$u \cdot  \Delta{}p = 30 \mathrm{m}/\mathrm{s} \times  20 \mathrm{kg} \mathrm{m}/\mathrm{s} = 600 \mathrm{J}$: the
+train's ball, seen from the train, gains 100 J. The 600 J comes from the train. The thrower stands on it, the ball
+pushes back on the thrower's hand with 100 N, and the floor takes that push. The train, 40 t, moves 6 m forward against
+it during the throw and gives up 599.995 J. The pair of forces between ball and train does
+$700 - 599.995 = 100.005 \mathrm{J}$ in all, the same in every frame: a pair's work depends only on how far its two
+bodies move relative to each other. {{ref:fig:frames}} sets out the accounts.
 
 ::: figure frames
 {{svg:tier3.work_in_two_frames}}
@@ -110,9 +112,9 @@ with M the total mass. A rigid body that turns carries $\frac{1}{2} I \omega^2$ 
 ## 2. Potential energy: work that depends only on where the path ends
 
 A ball dropped from 20 m and a ball thrown level from 20 m travel different paths. The weight does the same work on
-both. In a uniform field g, the weight m g is constant. So its work over any path from $x_0$ to $x_1$ is $m g \cdot
-(x_1 - x_0)$: with g pointing down, $-m g \Delta{}y$, the drop times the weight, whatever the path. Work that depends
-only on the ends of the path can be written as the loss of a *potential energy*, a function of place alone:
+both. In a uniform field g, the weight m g is constant. So its work over any path from $x_0$ to $x_1$ is
+$m g \cdot  (x_1 - x_0)$: with g pointing down, $-m g \Delta{}y$, the drop times the weight, whatever the path. Work
+that depends only on the ends of the path can be written as the loss of a *potential energy*, a function of place alone:
 
 $$ U(x) = -m g \cdot  (x - x_{\mathrm{ref}}), W = U(x_0) - U(x_1), $$ {#eq:potential}
 
@@ -137,10 +139,10 @@ exactly by dual numbers (Tier 5). [The weight's work, by two paths](preset:WORK_
 Earth's real pull and throws another level from the same height. The weight does 392.913 ± 0.39 J on each, holding the
 potential energy lost, $m G M (1/R - 1/(R + h)) = 392.8077 \mathrm{J}$.
 
-The two works differ by 0.6 mJ, since 20 m along the Earth's ground curves down by $x^2/2R = 32$ µm. [Energy of a ball
-thrown up](preset:THROWN_UP_ENERGY) turns its 108.045 J of kinetic energy into potential energy at the top, 108.117 ±
-0.14 J at 1.497 s, and back again; [One speed, any direction](preset:SAME_SPEED_ANY_DIRECTION) throws three balls from a
-cliff at one speed in three directions. All three land at one speed.
+The two works differ by 0.6 mJ, since 20 m along the Earth's ground curves down by $x^2/2R = 32$ µm.
+[Energy of a ball thrown up](preset:THROWN_UP_ENERGY) turns its 108.045 J of kinetic energy into potential energy at the
+top, 108.117 ± 0.14 J at 1.497 s, and back again; [One speed, any direction](preset:SAME_SPEED_ANY_DIRECTION) throws
+three balls from a cliff at one speed in three directions. All three land at one speed.
 
 ### What breaks without it
 
@@ -193,10 +195,11 @@ statement that the laws keep no calendar.
 
 [The pull switched on mid-flight](preset:PULL_SWITCHED_ON_MID_FLIGHT) changes the law at one moment. A 1 kg ball is
 thrown up at 10 m/s with the Earth's pull switched off, and climbs at a steady 10 m/s with 50 J of kinetic energy. At 1
-s, 10 m up, the pull comes on (A5.15): the place 10 m up, whose potential energy was zero, now has $m \phi  = 98.2021
-\mathrm{J}$, and $\partial{}U/\partial{}t$ is a jump of 98.2021 J at the ball. The ball tops out at 15.0915 m at
-2.018310 s and passes its starting height at 3.771471 s moving at 17.2164 m/s, with $\frac{1}{2} \times  1 \times
-17.2164^2 = 148.202 \mathrm{J}$ of kinetic energy: 98.2 J more than it was thrown with. Both events are validated.
+s, 10 m up, the pull comes on (A5.15): the place 10 m up, whose potential energy was zero, now has
+$m \phi  = 98.2021 \mathrm{J}$, and $\partial{}U/\partial{}t$ is a jump of 98.2021 J at the ball. The ball tops out at
+15.0915 m at 2.018310 s and passes its starting height at 3.771471 s moving at 17.2164 m/s, with
+$\frac{1}{2} \times  1 \times  17.2164^2 = 148.202 \mathrm{J}$ of kinetic energy: 98.2 J more than it was thrown with.
+Both events are validated.
 
 The work–energy theorem holds throughout: the work account reads 98.33 ± 0.27 J done by the weight, which acted only
 after 1 s, against 98.46 J of kinetic energy gained, and the two agree. The Laws table judges energy over each stretch
@@ -217,18 +220,19 @@ from 1 s on.
 
 ::: figure switch-applet
 {{applet:tier3.pull_switched_on}} Choose the moment the pull comes on and the speed of the throw. The ball climbs at its
-throw speed until then. From then on its mechanical energy is kept. It returns to its starting height at $\sqrt{v_0^2 +
-2 g v_0 t_{\mathrm{on}}}$, worked with its range by the port of the engine's arithmetic, the pull taken as uniform at
-the ground's $9.82022 \mathrm{m}/\mathrm{s}^2$ over these 15 m (it varies by $3.1 \times  10^{-6}$ of itself per metre).
-Only a pull on from the start returns the ball at the speed it was thrown.
+throw speed until then. From then on its mechanical energy is kept. It returns to its starting height at
+$\sqrt{v_0^2 + 2 g v_0 t_{\mathrm{on}}}$, worked with its range by the port of the engine's arithmetic, the pull taken
+as uniform at the ground's $9.82022 \mathrm{m}/\mathrm{s}^2$ over these 15 m (it varies by $3.1 \times  10^{-6}$ of
+itself per metre). Only a pull on from the start returns the ball at the speed it was thrown.
 :::
 
 ### Where it holds
 
 In the engine the environment is the same through each stretch of a run. The Laws table checks energy over each (A5.16).
 The integrator must respect the symmetry too. Forward Euler moves a body at the velocity each step begins with, and run
-backward it does not retrace its path. Under a constant pull its energy climbs by $\frac{1}{2} m g^2 t \mathrm{d}t,
-48.02 \mathrm{J}$ in 10 s at dt = 0.1 s ([Euler's energy drift](preset:EULER_ENERGY_DRIFT), {{ref:fig:drift}}).
+backward it does not retrace its path. Under a constant pull its energy climbs by
+$\frac{1}{2} m g^2 t \mathrm{d}t, 48.02 \mathrm{J}$ in 10 s at dt = 0.1 s
+([Euler's energy drift](preset:EULER_ENERGY_DRIFT), {{ref:fig:drift}}).
 
 That is this tier's trigger to leave, and Tier 5's symplectic integrators answer it. In nature, energy is kept wherever
 the laws keep no calendar, once every store of it is counted: heat (Tier 12, Joule's paddle wheel), the energy that is
@@ -251,18 +255,18 @@ to zero at every step: the engine declares the drift it makes. Its energy still 
 ### m v and $m v^2$: the clay that told them apart
 
 Leibniz's *Brevis demonstratio* of 1686 (Reference, *Perpetual motion, and why the potential energy of a weight is m g
-h*) set two measures of a motion against each other: Descartes's quantity of motion, m v, and Leibniz's living force, $m
-v^2$. The argument was settled at the bench by Willem 's Gravesande, in Leiden around 1722, and Émilie du Châtelet told
-his experiment in her *Institutions de physique* ([1740, Chapter XXI, §584, pp.
-441–442](https://archive.org/details/institutionsdeph00duch)). In Mariotte's machine, a frame for letting balls fall or
-swing onto a target, he fixed a ball of potter's clay and struck it in turn with two copper balls: one of mass 3 at
-speed 1, one of mass 1 at speed 3, in units of his choosing. The two carry the same quantity of motion, $3 \times  1 = 1
-\times  3$. The dent made by the light, fast ball "fut toujours beaucoup plus grand", was always much larger, than the
-dent of the heavy, slow one.
+h*) set two measures of a motion against each other: Descartes's quantity of motion, m v, and Leibniz's living force,
+$m v^2$. The argument was settled at the bench by Willem 's Gravesande, in Leiden around 1722, and Émilie du Châtelet
+told his experiment in her *Institutions de physique*
+([1740, Chapter XXI, §584, pp. 441–442](https://archive.org/details/institutionsdeph00duch)). In Mariotte's machine, a
+frame for letting balls fall or swing onto a target, he fixed a ball of potter's clay and struck it in turn with two
+copper balls: one of mass 3 at speed 1, one of mass 1 at speed 3, in units of his choosing. The two carry the same
+quantity of motion, $3 \times  1 = 1 \times  3$. The dent made by the light, fast ball "fut toujours beaucoup plus
+grand", was always much larger, than the dent of the heavy, slow one.
 
 Their living forces are $1 \times  3^2 = 9$ and $3 \times  1^2 = 3$. The clay, which a ball deforms by pushing through
-it, measures the work the ball can do before it stops: by the work–energy theorem {{ref:eq:work-energy}}, $\frac{1}{2} m
-v^2$.
+it, measures the work the ball can do before it stops: by the work–energy theorem {{ref:eq:work-energy}},
+$\frac{1}{2} m v^2$.
 
 He then hung the clay ball free on a thread and let the two copper balls strike it at the same moment from opposite
 sides. The clay ball did not move. The two copper balls stopped in it, "également enfoncées", equally sunk. Here the
@@ -278,8 +282,8 @@ The momenta of bodies that stop together sum to zero.
 
 ### Joule's paddle wheel: energy kept when heat is counted
 
-A body that strikes clay stops. Its $\frac{1}{2} m v^2$ seems lost. James Joule measured where it goes ([*Philosophical
-Transactions* 140, 61–82, 1850](https://doi.org/10.1098/rstl.1850.0004), read in the scan at
+A body that strikes clay stops. Its $\frac{1}{2} m v^2$ seems lost. James Joule measured where it goes
+([*Philosophical Transactions* 140, 61–82, 1850](https://doi.org/10.1098/rstl.1850.0004), read in the scan at
 <https://archive.org/details/philtrans00608634>). His question: does a given amount of work always make the same amount
 of heat?
 
@@ -313,11 +317,11 @@ $$
 = 772.692 \times  1.355 818 \mathrm{J} = 1047.6 \mathrm{J},
 $$
 
-and a pound of water warmed by 1 °F is 453.592 37 g warmed by 5/9 K, 251.996 g K, so Joule's figure is $1047.6
-\mathrm{J} / 251.996 g K = 4.157 \mathrm{J}/(g K)$. Water's specific heat near 14 °C, the middle of his 55° to 60 °F, is
-about 4.186 J/(g K), so Joule is 0.7% low. His five series, of water, mercury and cast iron, ran from 772.692 to 776.045
-foot-pounds in vacuo, a spread of 0.4%, smaller than that gap. He gave no uncertainty, so the comparison stays undecided
-(`docs/guides/data.md`). In modern form: heat is energy, the joule its unit.
+and a pound of water warmed by 1 °F is 453.592 37 g warmed by 5/9 K, 251.996 g K, so Joule's figure is
+$1047.6 \mathrm{J} / 251.996 g K = 4.157 \mathrm{J}/(g K)$. Water's specific heat near 14 °C, the middle of his 55° to
+60 °F, is about 4.186 J/(g K), so Joule is 0.7% low. His five series, of water, mercury and cast iron, ran from 772.692
+to 776.045 foot-pounds in vacuo, a spread of 0.4%, smaller than that gap. He gave no uncertainty, so the comparison
+stays undecided (`docs/guides/data.md`). In modern form: heat is energy, the joule its unit.
 
 The energy of {{ref:eq:noether}} is kept once the water's heat is counted with the weights' m g h. Tier 12 counts it.
 
@@ -384,12 +388,12 @@ The rest, $m g h - \frac{1}{2} m v^2$, is the heat the drag makes. It is Joule's
 $\frac{1}{2} m v^2$ away. The drag's heat is Tier 9's account (A9.18). The bath and its rise are Tier 3's first
 re-opening (A3.12, A3.13).
 
-Joule's units come first. His foot-pound is a pound's weight at Oak Field, Manchester, raised a foot: $0.3048 \mathrm{m}
-\times  0.45359237 \mathrm{kg} \times  9.81374 \mathrm{m}/\mathrm{s}^2$, the normal gravity of GRS80 at 53.45° N,
-1.356798 J. Twenty falls' 6067.114 ft lb are 8231.85 J. The water's 97470.2 grains are 6.31596 kg as weighed in air,
-6.32371 kg after Joule's own reduction to a vacuum $(773.640/772.692 = 1.0012269)$. Water's specific heat at 59 °F is
-the British thermal unit over a pound and 5/9 K, 1054.80 J/(0.45359237 kg × 5/9 K) = 4185.78 J/(kg K) (NIST SP 811). So
-the bath's C is 26469.7 J/K, and the rise
+Joule's units come first. His foot-pound is a pound's weight at Oak Field, Manchester, raised a foot:
+$0.3048 \mathrm{m} \times  0.45359237 \mathrm{kg} \times  9.81374 \mathrm{m}/\mathrm{s}^2$, the normal gravity of GRS80
+at 53.45° N, 1.356798 J. Twenty falls' 6067.114 ft lb are 8231.85 J. The water's 97470.2 grains are 6.31596 kg as
+weighed in air, 6.32371 kg after Joule's own reduction to a vacuum $(773.640/772.692 = 1.0012269)$. Water's specific
+heat at 59 °F is the British thermal unit over a pound and 5/9 K, 1054.80 J/(0.45359237 kg × 5/9 K) = 4185.78 J/(kg K)
+(NIST SP 811). So the bath's C is 26469.7 J/K, and the rise
 
 $$
 \Delta{}T = 8231.85 \mathrm{J} / 26469.7 \mathrm{J}/\mathrm{K} = 0.310993 \mathrm{K} = 0.559787 \circ{}F,
@@ -408,12 +412,12 @@ and C both unchanged, $\Delta{}T = \Delta (Q_c / C) = 0$: caloric has no source 
 ### The run
 
 [Joule's paddle-wheel, 1849](preset:JOULES_PADDLE) holds one body for the weights less the rollers' friction, the
-26.1954 kg whose fall of 63 in in the Earth's pull at the floor, $9.82022 \mathrm{m}/\mathrm{s}^2$, less $\frac{1}{2}
-(0.061468 \mathrm{m}/\mathrm{s})^2$, does one fall's corrected 411.593 J. Two weights of about 29 lb are 26.3 kg. The
-paddles are a drag of 4185.01 kg/s, m g over 2.42 in/s, which brings the weights to their steady speed in $m/b = 6.26
-\mathrm{ms}$, twelve steps of 0.5 ms. The weights reach the floor at 26.0392 ± 0.00025 s with 411.602 ± 0.081 J of heat
-made, the calculator's 411.593 J and 0.0030 J for the 11.6 µm they fall past the floor before the step that notices it.
-The ledger of heat and mechanical energy is kept.
+26.1954 kg whose fall of 63 in in the Earth's pull at the floor, $9.82022 \mathrm{m}/\mathrm{s}^2$, less
+$\frac{1}{2} (0.061468 \mathrm{m}/\mathrm{s})^2$, does one fall's corrected 411.593 J. Two weights of about 29 lb are
+26.3 kg. The paddles are a drag of 4185.01 kg/s, m g over 2.42 in/s, which brings the weights to their steady speed in
+$m/b = 6.26 \mathrm{ms}$, twelve steps of 0.5 ms. The weights reach the floor at 26.0392 ± 0.00025 s with 411.602 ±
+0.081 J of heat made, the calculator's 411.593 J and 0.0030 J for the 11.6 µm they fall past the floor before the step
+that notices it. The ledger of heat and mechanical energy is kept.
 
 The bath rises 0.0155499 K a fall. Twenty falls give $0.559797 \pm  0.00011 \circ{}F, 3.13\sigma$ below Joule's. Every
 value the run's range allows lies beyond $3.03\sigma$: the verdict, statistical, is tension, the calculator's
@@ -432,8 +436,8 @@ weights' kinetic energy (dashed) stays at 0.0495 J throughout. The right-hand sc
 over the bath's heat capacity, 15.55 mK at the floor.
 :::
 
-The figure draws one fall's energy along its path: the potential energy above the floor falls in a straight line at $m g
-v = 15.81 \mathrm{W}$, the heat in the water rises in its mirror image, the kinetic energy stays at 0.0495 J. The
+The figure draws one fall's energy along its path: the potential energy above the floor falls in a straight line at
+$m g v = 15.81 \mathrm{W}$, the heat in the water rises in its mirror image, the kinetic energy stays at 0.0495 J. The
 right-hand scale reads the heat as the water's rise, 15.55 mK at the floor.
 
 ### What it shows, and its limits
@@ -610,12 +614,12 @@ In 1686 Leibniz set one pound fallen four feet beside four pounds fallen one foo
 So each arrives able to do the same. [Leibniz's living force](preset:LEIBNIZ_LIVING_FORCE) drops them in the Earth's
 pull, 0.45359237 kg from 1.2192 m and 1.81436948 kg from 0.3048 m. Both landings are validated, at 0.249151 s for B and
 0.498301 s for A. Four times the height gives twice the speed, $\sqrt{2gh} = 4.89343$ and 2.44671 m/s. So the quantities
-of motion m v stand as 2.21962 to 4.43924 kg m/s, 1 : 2, and the products $m v^2$ are both $10.8616 \mathrm{kg}
-\mathrm{m}^2/s^2$, twice m g h.
+of motion m v stand as 2.21962 to 4.43924 kg m/s, 1 : 2, and the products $m v^2$ are both
+$10.8616 \mathrm{kg} \mathrm{m}^2/s^2$, twice m g h.
 
-The run reads 4.8944 and 2.4472 m/s at the steps that notice the landings, 0.05 ms late, and $10.866 \mathrm{kg}
-\mathrm{m}^2/s^2$ for both. Descartes's measure differs between the two. Leibniz's *vis viva* agrees, and the
-work–energy theorem says why.
+The run reads 4.8944 and 2.4472 m/s at the steps that notice the landings, 0.05 ms late, and
+$10.866 \mathrm{kg} \mathrm{m}^2/s^2$ for both. Descartes's measure differs between the two. Leibniz's *vis viva*
+agrees, and the work–energy theorem says why.
 
 ### The simulation
 

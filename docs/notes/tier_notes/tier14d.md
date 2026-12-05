@@ -116,10 +116,10 @@ $$
 $$
 
 
-Its root is x* = $2.821439372122\ldots$ This root is a number. It fixes the peak in frequency at $\nu$_peak = x* kT/$h =
-2.821439$ kT/h. Newton's method on $f(x) = 3(1 - e^{(-x)}) - x$, with $f'(x) = 3e^{(-x)} - 1$, starting from $x = 3$,
-converges to it in a handful of steps. The engine stops when a step is below $10^{-15}$ and gives the root's range from
-the residual.
+Its root is x* = $2.821439372122\ldots$ This root is a number. It fixes the peak in frequency at $\nu$_peak = x*
+kT/$h = 2.821439$ kT/h. Newton's method on $f(x) = 3(1 - e^{(-x)}) - x$, with $f'(x) = 3e^{(-x)} - 1$, starting from
+$x = 3$, converges to it in a handful of steps. The engine stops when a step is below $10^{-15}$ and gives the root's
+range from the residual.
 
 The peak in wavelength is a different point of the same spectrum. Because
 
@@ -190,9 +190,9 @@ has a pressure of 1.12e20 Pa, and gravity demands a mean pressure of 1.30e22 Pa:
 115, and would need 1.2e9 K to hold the star up. The Fermi gas's degeneracy pressure does not depend on the temperature:
 at the star's mean density the non-relativistic formula gives 1.66e22 Pa. But there $p_F = 1.12$ $m_e c$, beyond that
 formula's expansion (it converges for $p_F$ < $m_e c$, audit section 4.1). The exact pressure, Chandrasekhar's P(x) by
-Simpson's rule on $(8\pi/3h^3)\int p^3v$ dp (an estimate; its sum with half the panels differs by $1.4 \times
-10^{-14}$), is $1.216 \times 10^{22}$ Pa, 0.938 of the demand, the same order (the demand is a uniform sphere's, itself
-a model, audit D3).
+Simpson's rule on $(8\pi/3h^3)\int p^3v$ dp (an estimate; its sum with half the panels differs by
+$1.4 \times 10^{-14}$), is $1.216 \times 10^{22}$ Pa, 0.938 of the demand, the same order (the demand is a uniform
+sphere's, itself a model, audit D3).
 
 The derivation is in the docstring of `physics/quantum/statistics/fermions.py`. Electrons are spin-1/2: two per cell
 h³ in momentum space, so $n = 8\pi p_F^3$ / (3h³) and $p_F = \hbar(3\pi^2n)^{(1/3)}$. The pressure integral $P = (8\pi / 3h^3) \int p^3 v$ dp
@@ -212,9 +212,9 @@ hydrogen mass is not the mass per electron of a carbon and oxygen core. The lite
 D13).
 
 The non-relativistic $n = 3/2$ polytrope gives $R = 0.012687$ R_sun for 1.018 M_sun, 1.567 times the measured radius. A
-polytrope's radius for a given mass is set by its equation of state. The electrons of a star this heavy have $p_F
-\approx m_e c$. So the non-relativistic pressure overstates the pressure at a given density and the star is more compact
-than the estimate. At the mean density $p_F = 1.12$ $m_e c$, and more at the centre.
+polytrope's radius for a given mass is set by its equation of state. The electrons of a star this heavy have
+$p_F \approx m_e c$. So the non-relativistic pressure overstates the pressure at a given density and the star is more
+compact than the estimate. At the mean density $p_F = 1.12$ $m_e c$, and more at the centre.
 
 So the non-relativistic polytrope is applied outside its range and is expected to fail. No verdict is set beside the
 measured radius: where the expansion has broken down the comparison has no meaning (DATA.md). The 1.567 is the size of
@@ -296,10 +296,10 @@ In an isotropic harmonic trap of mean angular frequency $\bar\omega$ the density
 Both critical temperatures are computed from the zeta enclosures of `mathematics/zeta.py`. $\zeta(3/2)$ lies in $[2.6123753328, 2.6123753645]$ (width $3.2 \times 10^{-8}$, 1e5 terms; the integral-test tail bounds the rest), and $\zeta(3)$ in $[1.2020569027, 1.2020569037]$ (width $1.0 \times 10^{-9}$, 1e3 terms). The rounding of the partial sum is bounded by $(N+3)u(1.01)$ relative, $u = 2^{-53}$, and the tails by $4u$ each, outward.
 
 The numbers, as computed: For $^{87}$Rb (mass $86.909180529(6)$ u, read from the AME 2020 row of the saved table, with
-3σ carried) at $n = 10^{20} \mathrm{m}^{-3}$, $T_c = 398.33069$ nK, with range $398.330689$ to $398.330694$ nK (width $1
-\times 10^{-8}$ relative). At half $T_c$ the box's condensate fraction is $0.6464466094$ (range $0.6464466073$ to
-$0.6464466116$). For $10^5$ atoms at $\bar\omega = 2\pi \times 100$ Hz, $T_c = 209.5$ nK. The trap fraction at $T =
-T_c/2$ is $0.875$ exactly. The ratio $\hbar\bar\omega/kT_c$ is $0.0225$ there, below the derived bound of A14d.4.
+3σ carried) at $n = 10^{20} \mathrm{m}^{-3}$, $T_c = 398.33069$ nK, with range $398.330689$ to $398.330694$ nK (width
+$1 \times 10^{-8}$ relative). At half $T_c$ the box's condensate fraction is $0.6464466094$ (range $0.6464466073$ to
+$0.6464466116$). For $10^5$ atoms at $\bar\omega = 2\pi \times 100$ Hz, $T_c = 209.5$ nK. The trap fraction at
+$T = T_c/2$ is $0.875$ exactly. The ratio $\hbar\bar\omega/kT_c$ is $0.0225$ there, below the derived bound of A14d.4.
 
 Not yet: The Anderson et al. 1995 comparison ($^{87}$Rb, $T_c$ near 170 nK, Science 269, 198, DOI
 10.1126/science.269.5221.198): its figures are to read from the paper. No record holds them. So the comparison waits for

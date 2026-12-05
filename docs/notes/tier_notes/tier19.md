@@ -101,17 +101,18 @@ With $\mu = 0.6135$ and the Sun's uniform-ball pressure, $T_c = 7.04 \times 10^6
 
 The standard model's centre (Table 5) is $T_c = 15.696 \times 10^6$ K, $\rho_c = 152.7$ g cm⁻³ $= 1.527 \times 10^5$ kg/m³ and $P_c = 2.342 \times 10^{17}$ erg cm⁻³ $= 2.342 \times 10^{16}$ Pa, printed to five, four and four digits with no uncertainty: model values, set beside the polytrope as statements.
 
-The caption prints $T_c$ in $10^7$ K and $\rho_c$ in $10^2$ g cm⁻³. The ideal gas at the centre's own $\mu_c$ gives $P =
-\rho_c kT_c/(\mu_c m_u) = 2.331 \times 10^{16}$ Pa with $10^6$ K and g cm⁻³, 0.5 per cent from the printed $P_c$. A
+The caption prints $T_c$ in $10^7$ K and $\rho_c$ in $10^2$ g cm⁻³. The ideal gas at the centre's own $\mu_c$ gives
+$P = \rho_c kT_c/(\mu_c m_u) = 2.331 \times 10^{16}$ Pa with $10^6$ K and g cm⁻³, 0.5 per cent from the printed $P_c$. A
 pressure a thousand times off with the caption's units. So the caption's powers of ten are misprints.
 
 The index 3 at the zero-age $\mu$ gives 0.766 of the standard $T_c$, 0.50 of its $\rho_c$ ($7.64 \times 10^4$ kg/m³) and
 0.53 of its $P_c$ ($1.24 \times 10^{16}$ Pa). At today's central $\mu_c$ its $T_c$ is 1.068 of the standard value. The
 Sun lies between the two ends.
 
-The radiation pressure at the centre is $aT^4/3$. The check A19.1 states it as a share of the gas pressure: $4.6 \times
-10^{-3}$ for the uniform ball, $9.6 \times 10^{-4}$ for the index 1.5, and $4.2 \times 10^{-4}$ for the index 3. The gas
-is ideal to a few parts in a thousand. So the model holds without radiation pressure entering the equation of state.
+The radiation pressure at the centre is $aT^4/3$. The check A19.1 states it as a share of the gas pressure:
+$4.6 \times 10^{-3}$ for the uniform ball, $9.6 \times 10^{-4}$ for the index 1.5, and $4.2 \times 10^{-4}$ for the
+index 3. The gas is ideal to a few parts in a thousand. So the model holds without radiation pressure entering the
+equation of state.
 
 ## The virial estimate as a cross-check
 
@@ -167,9 +168,9 @@ The uncertainty of $L_{\mathrm{Edd}}$ is $G$'s relative range, carried in the `Q
 
 The polytrope with $n = 3$ and the Lane–Emden equation (4) describe hydrostatic equilibrium and the gas law, and nothing more. Two physical processes are missing, and the calculator's numbers carry their effects:
 
-- Energy transport. Equilibrium does not fix how the luminosity leaves the star: the energy equation $dL/dr = 4\pi
-  r^2\rho\,\varepsilon$ (nuclear generation $\varepsilon$). The temperature gradient, which is radiative (set by
-  $\kappa$ and $L$) or convective (set by the adiabat). A polytrope fixes $P(\rho)$ and so fixes the temperature
+- Energy transport. Equilibrium does not fix how the luminosity leaves the star: the energy equation
+  $dL/dr = 4\pi r^2\rho\,\varepsilon$ (nuclear generation $\varepsilon$). The temperature gradient, which is radiative
+  (set by $\kappa$ and $L$) or convective (set by the adiabat). A polytrope fixes $P(\rho)$ and so fixes the temperature
   gradient implicitly, with no link to $L$. The index 3 has $P \propto \rho^{4/3}$ throughout, Eddington's
   constant-$\beta$ stratification, which is not the adiabat of the gas ($\gamma = 5/3$).
 - Composition gradients. $\mu$ in (5) is constant here. In the Sun the hydrogen fraction falls towards the centre as
@@ -319,10 +320,10 @@ Both presets are calculator presets: one body at rest, stopped after one second,
 
 The polytrope of 19.1 has no source of energy. Two things are added on the pp chain of Tier 14e.3 and on Eddington's standard model. The lifetime is $t = f \varepsilon M c^2 / L$, with $\varepsilon$ = `NET_MEV` / ($4 m_p c^2$) = $0.0071224$ from the pp chain's net energy (A14e.7) and the burnt fraction $f$ in $[0.07, 0.12]$, the burnt hydrogen's share of the star's mass (A19.4, a labelled estimate; Kippenhahn, Weigert and Weiss 2012, the main-sequence chapter, to read). For the Sun this gives 7.4 to 12.6 Gyr at the present luminosity.
 
-The mass scaling is $a(\beta) = (4 - \beta)/(4 - 3\beta)$, derived in `physics/stars/main_sequence.py` from $L = (1 -
-\beta) L_{\mathrm{Edd}}$ and Eddington's quartic $(1 - \beta)/\beta^4 \propto \mu^4 M^2$ (A19.5). The exponent runs from
-1 in the radiation limit to 3 in the gas limit. For the Sun $1 - \beta$ is $2.6e-5$ and $a = 2.9998$. So a solar-type
-star's luminosity goes as $M$ cubed in this model.
+The mass scaling is $a(\beta) = (4 - \beta)/(4 - 3\beta)$, derived in `physics/stars/main_sequence.py` from
+$L = (1 - \beta) L_{\mathrm{Edd}}$ and Eddington's quartic $(1 - \beta)/\beta^4 \propto \mu^4 M^2$ (A19.5). The exponent
+runs from 1 in the radiation limit to 3 in the gas limit. For the Sun $1 - \beta$ is $2.6e-5$ and $a = 2.9998$. So a
+solar-type star's luminosity goes as $M$ cubed in this model.
 
 Not in this slice: the Kramers opacity's exponent (the radiative homology's radius dependence is not closed here). The
 comparison with the binaries of Torres, Andersen and Gimenez (2010), whose masses and luminosities are to read. The

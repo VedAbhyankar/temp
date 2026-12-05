@@ -54,8 +54,8 @@ The ranges are the 27 corners of the 3 sigma box of z_*, Omega_b h^2 and T0. The
 - The mu from Saha's x_e at z_* (x_e = 0.0038) is 1.220760. Saha's x_e is not the gas's. 18c puts Saha's tau = 1 at
   1291, above z_*, so Saha recombines too early. Its x_e at z_* is a lower bound on the true one. The true x_e lies in
   [0.0038, 1], and mu between 0.636365 (hydrogen fully ionised) and 1.220760 (`molecular_weight_bounds`). The
-  after-decoupling c_s then lies in [5788.6, 8017.4] m/s (`sound_speed_after_bounds`), and M_J, as mu^(-3/2), in [7.1e5,
-  1.9e6] solar masses.
+  after-decoupling c_s then lies in [5788.6, 8017.4] m/s (`sound_speed_after_bounds`), and M_J, as mu^(-3/2), in
+  [7.1e5, 1.9e6] solar masses.
 
   That one-sided interval is the model error of the figures above, until someone reads the true x_e at z_*. It is wider
   than the 3 sigma box of the inputs.
@@ -71,9 +71,9 @@ baryons alone: dark matter's Jeans scale is not in this engine.
 ## The presets
 
 [Growth of structure](preset:GROWTH_BASE) runs the two hosts of the growth case, with the system's momentum, energy and
-angular momentum kept at their starts. Its growth values are the ones read above. [The Jeans scale at
-decoupling](preset:JEANS_DECOUPLING) runs to t = 1.1742296e13 ± 0.002 s, the decoupling epoch the preset names. The
-breakdown preset of Tier 18c stops at the same printed time. So the two runs agree on the epoch.
+angular momentum kept at their starts. Its growth values are the ones read above.
+[The Jeans scale at decoupling](preset:JEANS_DECOUPLING) runs to t = 1.1742296e13 ± 0.002 s, the decoupling epoch the
+preset names. The breakdown preset of Tier 18c stops at the same printed time. So the two runs agree on the epoch.
 
 ## What is open
 

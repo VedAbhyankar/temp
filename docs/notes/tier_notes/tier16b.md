@@ -16,9 +16,9 @@ The splitting is $0.3659\ \mathrm{cm^{-1}}$, about 11 GHz. The same $n = 2$ leve
 Lyman-alpha line, and the doublet is the fine structure of that level.
 
 The run [HYDROGEN_FINE_STRUCTURE](preset:HYDROGEN_FINE_STRUCTURE) draws the $n = 2$ and $n = 3$ levels as Schrödinger,
-Dirac and Dirac with $a_e$ give them, with NIST's splittings beside them. The reader sees Schrödinger's zero lie $7
-\times 10^5$ standard uncertainties from NIST's 10 969 MHz. Dirac plus $a_e$ agree with it, while Dirac alone is short
-by 1692 standard uncertainties.
+Dirac and Dirac with $a_e$ give them, with NIST's splittings beside them. The reader sees Schrödinger's zero lie
+$7 \times 10^5$ standard uncertainties from NIST's 10 969 MHz. Dirac plus $a_e$ agree with it, while Dirac alone is
+short by 1692 standard uncertainties.
 
 ## Sommerfeld's formula and Dirac's levels
 
@@ -88,8 +88,8 @@ E(2P_{3/2}) - E(2P_{1/2}) = -mc^2\,\frac{\alpha^4}{16}\left(\frac18 - \frac58\ri
 $$
 
 The $\alpha^2$ term cancels, and so does the $3/(4n)$ part, because both levels share $n$. The splitting at this order
-is $mc^2\alpha^4/32$, with $m$ replaced by the reduced mass $\mu$ (A16b.1): $\mu c^2\alpha^4/32 = 10\,943.32$ MHz $=
-0.3650300\ \mathrm{cm^{-1}}$.
+is $mc^2\alpha^4/32$, with $m$ replaced by the reduced mass $\mu$ (A16b.1): $\mu c^2\alpha^4/32 = 10\,943.32$ MHz
+$= 0.3650300\ \mathrm{cm^{-1}}$.
 
 The exact Dirac value with $\mu$, from the closed form, is $0.3650421\ \mathrm{cm^{-1}}$ (10 943.69 MHz). The two differ
 by $1.2 \times 10^{-5}\ \mathrm{cm^{-1}}$, a relative $3.3 \times 10^{-5}$. That relative difference is of order
@@ -116,8 +116,8 @@ Dirac equation gives $g_s = 2$ exactly, and $a_e$ is the measured departure from
 sound at this order. The anomaly accounts for 25.353 MHz of the 25.361 MHz.
 
 The remainder, −7.9 kHz, has the size that the outside terms should have. These are the recoil and radiative terms that
-A16b.1 and A16b.3 bound, of scale $\alpha(Z\alpha)^6\,mc^2/n^3 = 5.7 \times 10^{-7}\ \mathrm{cm^{-1}}$ (17 kHz) at $n =
-2$.
+A16b.1 and A16b.3 bound, of scale $\alpha(Z\alpha)^6\,mc^2/n^3 = 5.7 \times 10^{-7}\ \mathrm{cm^{-1}}$ (17 kHz) at
+$n = 2$.
 
 The recoil scale $(m/M)^2\alpha^4\,mc^2 = 3.5 \times 10^{-6}\ \mathrm{cm^{-1}}$ (104 kHz). The check in
 `check_recoil_scale` refuses any residual beyond their sum.
@@ -140,9 +140,9 @@ motion. $-1/2$ comes from Thomas precession. The two add to $(g_s - 1)/2$. With 
 $g_s = 2(1 + a_e)$ it is $1 + 2a_e$.
 
 For the Coulomb potential, $V = -\alpha\hbar c/r$, so $(1/r)(dV/dr) = \alpha\hbar c/r^3$. For $l = 1$, the expectation
-value of $1/r^3$ is $1/(n^3 l(l + 1/2)(l + 1)\,a^3) = 1/(24\,a^3)$ at $n = 2$, with the Bohr radius $a = \hbar/(\mu
-c\alpha)$. The orbit's $\mathbf{L}\cdot\mathbf{S}$ differs between $j = 3/2$ and $j = 1/2$ by $(3/2)\hbar^2$. The
-spin–orbit splitting is then
+value of $1/r^3$ is $1/(n^3 l(l + 1/2)(l + 1)\,a^3) = 1/(24\,a^3)$ at $n = 2$, with the Bohr radius
+$a = \hbar/(\mu c\alpha)$. The orbit's $\mathbf{L}\cdot\mathbf{S}$ differs between $j = 3/2$ and $j = 1/2$ by
+$(3/2)\hbar^2$. The spin–orbit splitting is then
 
 $$
 (g_s - 1)\,\frac{\alpha^4\mu^3c^2}{32\,m^2},

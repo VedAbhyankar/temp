@@ -9,8 +9,8 @@ $$
 $$
 
 For the electron, Dirac's equation fixes $g = 2$, so its anomaly $a_e = (g - 2)/2$ is zero. Measurement disagrees. Fan,
-Myers, Sukra and Gabrielse (Phys. Rev. Lett. 130, 071801, 2023, eq. 6) print $g/2$ = 1.001 159 652 180 59 (13) [0.13
-ppt], so $a_e$ = 0.001 159 652 180 59 with a standard uncertainty of 1.3e-13. The figure and its source are in
+Myers, Sukra and Gabrielse (Phys. Rev. Lett. 130, 071801, 2023, eq. 6) print $g/2$ = 1.001 159 652 180 59 (13)
+[0.13 ppt], so $a_e$ = 0.001 159 652 180 59 with a standard uncertainty of 1.3e-13. The figure and its source are in
 `simulation/datasets/electron_anomaly.py` and in `docs/guides/data.md`.
 
 Measured against $a_e = 0$, the figure is 8.9e9 sigma away. The trigger is that gap.
@@ -141,9 +141,9 @@ The specification's Literature Map has no row for quantum electrodynamics, so th
 equation or page. The lecture-level pointers that rule 7 asks for are not available, and the owner should name a text
 for this tier.
 
-Each preset here is a world to run. The sections above do not link them: [The electron's $g - 2$: the QED series to
-order 3 beside Fan's 2023 measurement](preset:ELECTRON_ANOMALY); [Kusch and Foley, 1948: the anomaly found by the atomic
-beam](preset:KUSCH_FOLEY_1948); [The Klein-Nishina cross-section against the photon's
-energy](preset:KLEIN_NISHINA_SWEEP); [Thomson's cross-section breaks down by half at the electron's rest
-energy](preset:THOMSON_BREAKDOWN); [A universe with ten times the fine-structure constant: the anomaly's series still
-converges](preset:ALPHA_TEN_TIMES).
+Each preset here is a world to run. The sections above do not link them:
+[The electron's $g - 2$: the QED series to order 3 beside Fan's 2023 measurement](preset:ELECTRON_ANOMALY);
+[Kusch and Foley, 1948: the anomaly found by the atomic beam](preset:KUSCH_FOLEY_1948);
+[The Klein-Nishina cross-section against the photon's energy](preset:KLEIN_NISHINA_SWEEP);
+[Thomson's cross-section breaks down by half at the electron's rest energy](preset:THOMSON_BREAKDOWN);
+[A universe with ten times the fine-structure constant: the anomaly's series still converges](preset:ALPHA_TEN_TIMES).

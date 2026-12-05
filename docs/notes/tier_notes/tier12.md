@@ -49,13 +49,13 @@ $$
 0.02 (\lambda = 4.72 \mathrm{nm}, \sigma = 0.34 \mathrm{nm}).
 $$
 
-This is the defocusing of Sinai's billiards, where a beam reflected from a disc of radius R spreads by $1 + 2\ell/(R
-\cos \phi)$, and Krylov's estimate of 1950 for a gas. In a gas the error, once in two discs, goes on with whichever of
-them meets first, at twice one disc's rate. So the leading error grows by about $(2\lambda/\sigma)^2 = 770$ for each
-collision per disc. The reversals of [Loschmidt's gas run backwards](preset:REVERSED_GAS) measure $e^{(6.99 \pm 0.32)} =
-1081$ for each collision per disc, the estimate 1.05 standard errors below. The fitted line starts at e^$-32.4 = 9
-\times 10^{-15}$ of a diameter, a few roundings, and reaches a diameter after $32.4/6.99 = 4.6$ collisions per disc, the
-horizon of the gas.
+This is the defocusing of Sinai's billiards, where a beam reflected from a disc of radius R spreads by
+$1 + 2\ell/(R \cos \phi)$, and Krylov's estimate of 1950 for a gas. In a gas the error, once in two discs, goes on with
+whichever of them meets first, at twice one disc's rate. So the leading error grows by about $(2\lambda/\sigma)^2 = 770$
+for each collision per disc. The reversals of [Loschmidt's gas run backwards](preset:REVERSED_GAS) measure
+$e^{(6.99 \pm 0.32)} = 1081$ for each collision per disc, the estimate 1.05 standard errors below. The fitted line
+starts at e^$-32.4 = 9 \times 10^{-15}$ of a diameter, a few roundings, and reaches a diameter after $32.4/6.99 = 4.6$
+collisions per disc, the horizon of the gas.
 
 The ranges grow faster than the error they bound: half the places are lost by 2.4 collisions per disc, and 5 in 100
 remain at 4.8. A range is also given up when it grows past the cells' margin, half a cell less a diameter: 0.895 nm, 2.6
@@ -114,8 +114,8 @@ counts, one from the kicks on the walls and one from the meetings. A fault in ei
 20 to 50 meetings per disc before its window opens, from random sequential addition (A12.23), which starts the discs
 with no lattice to relax.
 
-The readings' block averages reach their plateau (A12.6). The area is the right one for the ideal gas, where $P V = N k
-T$ holds exactly on the reach (A12.33).
+The readings' block averages reach their plateau (A12.6). The area is the right one for the ideal gas, where
+$P V = N k T$ holds exactly on the reach (A12.33).
 
 Henderson's model error (A12.19). The virial series of hard discs is known to its tenth coefficient and estimated to its
 eighteenth (N. Clisby and B. M. McCoy, 2006, as tabulated by J.
@@ -159,8 +159,8 @@ with L' the side the centres reach (A12.35). The share is of order $\eta \sigma/
 Runs at four packings and two counts settle it. Each counts the centres in the middle of the box, four diameters in from
 each wall, every 0.1 to 4 ps, and block-averages the count (A12.6). Columns: $\eta$ on N/L'². Z on N/V with its standard
 error, against Henderson's Z there. S to first order against the share the middle's count measures; the middle's
-packing; $P/(\rho k T)$ at the middle's density, its error joining the pressure's and the density's through $Z + \eta
-Z'$, against Henderson's there.
+packing; $P/(\rho k T)$ at the middle's density, its error joining the pressure's and the density's through
+$Z + \eta Z'$, against Henderson's there.
 
 | $\eta$ of the box | N | $\eta$ on N/L'² | Z on N/V | Henderson | gap, $\sigma$ | s, first order | s, counted | $\eta$, middle | $P/(\rho k T)$, middle | Henderson | gap, $\sigma$ |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -206,11 +206,11 @@ helical slots, and found "very good" agreement with a Maxwellian oven (R. C. Mil
 (1955)).
 
 The atoms through the aperture carry the flux, weighted by v. Those through the selector a further factor v, so in space
-their density goes as $v^4 e^{(-m v^2/2\mathrm{kT})}$, with its peak at $\sqrt{4\mathrm{kT}/m}$. [Atoms leaving an oven
-through a hole](preset:MILLER_KUSCH_BEAM) runs 400 thallium atoms between walls at 870 K with an opening 8 nm square,
-narrower than the 40 nm free path: by 2 ns the 283 atoms that left agree with the flux, $v^3 e^{(-m v^2/2\mathrm{kT})}$
-(χ² = 9.96 at 10 degrees), and disagree with the spread inside $(\chi^2 = 52.09)$. The next section sets the beam beside
-Miller and Kusch's measured points.
+their density goes as $v^4 e^{(-m v^2/2\mathrm{kT})}$, with its peak at $\sqrt{4\mathrm{kT}/m}$.
+[Atoms leaving an oven through a hole](preset:MILLER_KUSCH_BEAM) runs 400 thallium atoms between walls at 870 K with an
+opening 8 nm square, narrower than the 40 nm free path: by 2 ns the 283 atoms that left agree with the flux,
+$v^3 e^{(-m v^2/2\mathrm{kT})}$ (χ² = 9.96 at 10 degrees), and disagree with the spread inside $(\chi^2 = 52.09)$. The
+next section sets the beam beside Miller and Kusch's measured points.
 
 ### Miller and Kusch's beam, 1955
 
@@ -274,10 +274,10 @@ A steam engine burns coal, and some of the coal's heat leaves as work on a pisto
 ### The first law along a leg
 
 A gas of N molecules, each with f quadratic terms in its energy (f = 1 for a molecule moving along one axis, 3 for an
-atom in space, 5 for a molecule of air), holds $U = (f/2) N k T$ and obeys $P V = N k T$. Here $k = 1.380649 \times
-10^{-23}$ J/K is Boltzmann's constant, exact since 2019, and V is a length, an area or a volume as the gas has 1, 2 or 3
-axes. A leg of a cycle is quasi-static when it passes through equilibrium states. So that P and T are defined at every
-moment. Along such a leg the first law reads
+atom in space, 5 for a molecule of air), holds $U = (f/2) N k T$ and obeys $P V = N k T$. Here
+$k = 1.380649 \times 10^{-23}$ J/K is Boltzmann's constant, exact since 2019, and V is a length, an area or a volume as
+the gas has 1, 2 or 3 axes. A leg of a cycle is quasi-static when it passes through equilibrium states. So that P and T
+are defined at every moment. Along such a leg the first law reads
 
 
 $$
@@ -302,8 +302,9 @@ The engine's functions `cycles.isothermal`, `adiabatic`, `isochoric` and `isobar
 
 Suppose an engine E between the same two baths had an efficiency $\eta_E$ above a reversible engine R'$s \eta_R$. Run R
 backwards as a refrigerator: it takes work W from outside and delivers heat $W/\eta_R$ to the hot bath. Let E take
-exactly that heat from the hot bath. E delivers $\eta_E W/\eta_R$ > W of work, which pays for R and leaves $\eta_E
-W/\eta_R - W$ over. The hot bath is unchanged; the cold bath has lost that much heat, all of it turned into work.
+exactly that heat from the hot bath. E delivers $\eta_E W/\eta_R$ > W of work, which pays for R and leaves
+$\eta_E W/\eta_R - W$ over. The hot bath is unchanged; the cold bath has lost that much heat, all of it turned into
+work.
 
 Kelvin's statement of the second law forbids this: no cycle turns heat from one bath wholly into work. So no engine
 beats a reversible one, every reversible engine between two baths has the same efficiency, and it depends on the two
@@ -332,9 +333,9 @@ argon atoms with a piston that moves at a finite speed (A12.73, A12.75). The ato
 the piston, moving at u, an atom rebounds as from a moving mirror, $v' = 2u - v$, and does work ½ m (v² − v'²) on it. At
 the end wall it rebounds, or, if the wall is a bath, leaves with a velocity drawn at the bath's temperature.
 
-Each rebound's energy is booked as work or heat. So the first law is kept rebound by rebound: in [An engine made of
-molecules](preset:CARNOT_ENGINE) dU and Q − W both read $1.116090336 \times 10^{-19}$ J after four turns and some $10^6$
-rebounds, within a rounding bound of $1.1 \times 10^{-29}$ J.
+Each rebound's energy is booked as work or heat. So the first law is kept rebound by rebound: in
+[An engine made of molecules](preset:CARNOT_ENGINE) dU and Q − W both read $1.116090336 \times 10^{-19}$ J after four
+turns and some $10^6$ rebounds, within a rounding bound of $1.1 \times 10^{-29}$ J.
 
 Two equal atoms that meet on a line exchange velocities. The set of velocities after the meeting is the set before it.
 So a gas of point atoms on a line is the same with collisions and without, labels aside: the ideal gas with $f = 1$
@@ -342,10 +343,11 @@ So a gas of point atoms on a line is the same with collisions and without, label
 adiabat of $\gamma = 3$, from the molecules' own motion. The test `test_a_slow_stroke_keeps_t_l_squared_in_one_axis`
 halves the length at a thousandth of the thermal speed and reads the temperature multiplied by 4.00.
 
-Between 600 K and 300 K, with the piston at 1.75 m/s, 0.7 percent of the atoms' thermal speed $\sqrt{\mathrm{kT}_c/m} =
-250$ m/s, the four turns average an efficiency of $0.477 \pm 0.009$, which agrees with Carnot's 0.5 at 2.55 standard
-errors. The atoms lag the bath: on the hot isotherm each atom loses 2mu v at every rebound from the receding piston. The
-gas expands a little below 600 K. On the cold isotherm it is compressed a little above 300 K.
+Between 600 K and 300 K, with the piston at 1.75 m/s, 0.7 percent of the atoms' thermal speed
+$\sqrt{\mathrm{kT}_c/m} = 250$ m/s, the four turns average an efficiency of $0.477 \pm 0.009$, which agrees with
+Carnot's 0.5 at 2.55 standard errors. The atoms lag the bath: on the hot isotherm each atom loses 2mu v at every rebound
+from the receding piston. The gas expands a little below 600 K. On the cold isotherm it is compressed a little above 300
+K.
 
 ### Slow and fast
 
@@ -393,12 +395,12 @@ it carries. With air'$s \gamma = 1.4$ the same ratio gives 0.24.
 
 ### A universe where molecules never meet
 
-Collisions do more than scatter: they share energy among the axes. [A universe where molecules never
-meet](preset:ENGINE_WITHOUT_COLLISIONS) runs Carnot's cycle cut for argon in space, $\gamma = 5/3$, with atoms that pass
-through one another. The piston changes only the motion along its axis. So the adiabatic expansion by 2.83 cools that
-motion by a factor 8, to 75 K, and leaves the motion across the axis at 600 K. The baths then meet a gas far from their
-own temperatures. After its first turn the engine takes in about $8 \times 10^{-18}$ J of work a turn and warms both
-baths: it has become a heater.
+Collisions do more than scatter: they share energy among the axes.
+[A universe where molecules never meet](preset:ENGINE_WITHOUT_COLLISIONS) runs Carnot's cycle cut for argon in space,
+$\gamma = 5/3$, with atoms that pass through one another. The piston changes only the motion along its axis. So the
+adiabatic expansion by 2.83 cools that motion by a factor 8, to 75 K, and leaves the motion across the axis at 600 K.
+The baths then meet a gas far from their own temperatures. After its first turn the engine takes in about
+$8 \times 10^{-18}$ J of work a turn and warms both baths: it has become a heater.
 
 In our universe a gas compressed along one axis shares the energy with the other axes within a few collision times.
 Equipartition, and with it $\gamma = 5/3$ for argon and the closing of Carnot's cycle, is the collisions' work.
@@ -422,8 +424,8 @@ W the number of microstates. Why a logarithm, and why should W grow?
 ### Why entropy is a logarithm
 
 Two independent systems with $W_1$ and $W_2$ arrangements have $W_1 W_2$ together. Entropy is meant to add, like energy,
-for two systems side by side. The logarithm is the function that turns the product into a sum, $\ln(W_1W_2) = \ln W_1 +
-\ln$ $W_2$. The factor k turns the count into joules per kelvin.
+for two systems side by side. The logarithm is the function that turns the product into a sum,
+$\ln(W_1W_2) = \ln W_1 + \ln$ $W_2$. The factor k turns the count into joules per kelvin.
 
 ### Two solids that share their energy
 
@@ -474,9 +476,9 @@ difference (black − white)/N of −$0.8^t$, falling to zero for ever.
 
 [Kac's ring: an arrow, and its return](preset:KAC_RING) reads −0.800 at $t = 1$, as the count gives, −0.550 at $t = 3$
 beside −0.512, and wanders within a few hundredths of zero from $t = 20$. At $t = 2000$ every ball has crossed each of
-the 200 marks once, an even number of changes: every ball is white again. [Kac's ring run
-backwards](preset:KAC_RING_BACKWARDS) turns every ball round at $t = 100$, its entropy within 0.2 of its largest value
-1382.27. At $t = 200$ every ball is white, exactly.
+the 200 marks once, an even number of changes: every ball is white again.
+[Kac's ring run backwards](preset:KAC_RING_BACKWARDS) turns every ball round at $t = 100$, its entropy within 0.2 of its
+largest value 1382.27. At $t = 200$ every ball is white, exactly.
 
 The count fails because it forgets. After a few ticks a ball's colour depends on the marks it has crossed. The marks it
 will cross next are the same marks the balls ahead of it crossed: colour and mark are correlated. Boltzmann's count
@@ -624,9 +626,9 @@ Perrin's grains at their thermal speed it is below $10^{-5}$ (A12.85). The secon
 kicks with zero mean, each lasting a molecular time. Both come from the same molecules, and equilibrium ties them
 together.
 
-Einstein's argument puts the grains in a field, a force f on each from a potential U. The field drives a drift, $n
-f/\zeta$ grains through a unit area each second. The grains' spreading drives a diffusion back, −D dn/dx. In equilibrium
-the two cancel:
+Einstein's argument puts the grains in a field, a force f on each from a potential U. The field drives a drift,
+$n f/\zeta$ grains through a unit area each second. The grains' spreading drives a diffusion back, −D dn/dx. In
+equilibrium the two cancel:
 
 
 $$
@@ -704,15 +706,15 @@ On a line, $\sqrt{2/\pi} = 0.7979$. In space, $\sqrt{8/3\pi} = 0.9213$. More axe
 room within a sphere of radius R grows as $R^d$.
 
 [Perrin's grains, marked every 30 s](preset:PERRINS_RINGS) holds 500 grains of 0.367 µm in water of 1.0 mPa s at 293.15
-K, chosen. By hand: $\zeta = 6.918 \times 10^{-9}$ kg/s, $D = 5.851 \times 10^{-13}$ $m^2/s$, $\langle x^2\rangle =
-35.10$ µm² an axis at 30 s. After one interval, 500 displacements as Perrin had, the run reads $\langle x^2\rangle =
-37.76 \pm 1.7$ µm², 1.55 standard errors away. Its rings agree with Gauss's law (χ² = 7.80 on 8 degrees). After ten
-intervals, 5000 displacements: $35.63 \pm 0.52$ µm², and $N_A = 5.93 \pm 0.086 \times 10^{23}$ against the SI'$s
-6.02214076 \times 10^{23}$, agreeing at 1.03 standard errors. [Chaudesaigues's grains on one
-axis](preset:CHAUDESAIGUES_ON_A_LINE) follows 2000 grains for two minutes: the mean square grows through 54.7, 109.4,
-164.0 and 218.7 µm², in proportion to t, and reads $53.90 \pm 0.88$ µ$m^2 a$ step against 54.68. [The same grains in
-space](preset:BROWNIAN_GRAINS_IN_SPACE) reads $35.20 \pm 0.29$ µm² an axis from 10 000 displacements. Its first ring
-holds 2 percent of them, where a plane's holds 6.
+K, chosen. By hand: $\zeta = 6.918 \times 10^{-9}$ kg/s, $D = 5.851 \times 10^{-13}$ $m^2/s$,
+$\langle x^2\rangle = 35.10$ µm² an axis at 30 s. After one interval, 500 displacements as Perrin had, the run reads
+$\langle x^2\rangle = 37.76 \pm 1.7$ µm², 1.55 standard errors away. Its rings agree with Gauss's law (χ² = 7.80 on 8
+degrees). After ten intervals, 5000 displacements: $35.63 \pm 0.52$ µm², and $N_A = 5.93 \pm 0.086 \times 10^{23}$
+against the SI'$s 6.02214076 \times 10^{23}$, agreeing at 1.03 standard errors.
+[Chaudesaigues's grains on one axis](preset:CHAUDESAIGUES_ON_A_LINE) follows 2000 grains for two minutes: the mean
+square grows through 54.7, 109.4, 164.0 and 218.7 µm², in proportion to t, and reads $53.90 \pm 0.88$ µ$m^2 a$ step
+against 54.68. [The same grains in space](preset:BROWNIAN_GRAINS_IN_SPACE) reads $35.20 \pm 0.29$ µm² an axis from 10
+000 displacements. Its first ring holds 2 percent of them, where a plane's holds 6.
 
 ### Against Perrin
 
@@ -741,11 +743,11 @@ $6.02 \times 10^{23}$ within its counting error.
 ### A universe whose liquid does not kick
 
 [Grains no molecule kicks](preset:GRAINS_NO_MOLECULE_KICKS) bends A12.90: the liquid's molecules pass through each
-grain, so no kick and no drag. Each grain keeps the velocity it was drawn with at 293.15 K, $\sqrt{\mathrm{kT}/m} =
-4.04$ mm/s an axis for $m = 2.485 \times 10^{-16}$ kg, and flies 12 cm an axis in 30 s. The mean square grows as t²,
-nine times over in three intervals. Read by Einstein's relation, the run'$s \langle x^2$⟩ of $1.58 \times 10^{10}$ µm²
-counts $1.3 \times 10^{15}$ atoms in a mole. Perrin's slow wandering of a few micrometres is the signature of a liquid
-made of molecules.
+grain, so no kick and no drag. Each grain keeps the velocity it was drawn with at 293.15 K,
+$\sqrt{\mathrm{kT}/m} = 4.04$ mm/s an axis for $m = 2.485 \times 10^{-16}$ kg, and flies 12 cm an axis in 30 s. The mean
+square grows as t², nine times over in three intervals. Read by Einstein's relation, the run'$s \langle x^2$⟩ of
+$1.58 \times 10^{10}$ µm² counts $1.3 \times 10^{15}$ atoms in a mole. Perrin's slow wandering of a few micrometres is
+the signature of a liquid made of molecules.
 
 ### Einstein's relation in the gas
 
@@ -852,18 +854,18 @@ $$
 adds a share $V^2/(8 s^2)$ to the drag at speed V. The next −$V^4/(192 s^4)$: the mobility read at a drift V is low by
 that share (`kinetic.drag_rise`, checked against the rim's integral by quadrature). The formula assumes each meeting is
 the molecule's first with the disc, uncorrelated with the gas's other molecules: a free path long beside a (the Knudsen
-number $\lambda/a$ large), a thin gas. A disc much heavier than a molecule. None holds exactly here, so Epstein'$s
-\zeta$ is an estimate. The run reads how far off it is.
+number $\lambda/a$ large), a thin gas. A disc much heavier than a molecule. None holds exactly here, so
+Epstein'$s \zeta$ is an estimate. The run reads how far off it is.
 
 #### In the run
 
 [Einstein's relation: the wandering and the drift](preset:EINSTEINS_RELATION) puts a disc of ten argon masses and radius
-0.85 nm among 521 argon-like discs of radius 0.17 nm in a box 24 nm by 19.7 nm (packing 0.100) at 273.15 K, $k T =
-3.7712 \times 10^{-21}$ J. By hand, with $a = 1.02$ nm and $n = 1.10195 \times 10^{18}$ m⁻², Epstein'$s \zeta = 8.912
-\times 10^{-14}$ kg/s, $D = 4.231 \times 10^{-8}$ $m^2/s$ and a memory $M/\zeta = 7.44$ ps. At 6 pN the drift is 67.3
-m/s. The drag's rise there $V^2/(8s^2) = 0.0099$. In 120 pairs of runs, each sampled every picosecond for 60 ps after 10
-ps of settling, the run reads $D = 5.189 \pm 0.39 \times 10^{-8}$ $m^2/s$ and $\mu = 1.2997 \pm 0.078 \times 10^{13}$
-s/kg over the window from 20 ps to 60 ps, so
+0.85 nm among 521 argon-like discs of radius 0.17 nm in a box 24 nm by 19.7 nm (packing 0.100) at 273.15 K,
+$k T = 3.7712 \times 10^{-21}$ J. By hand, with $a = 1.02$ nm and $n = 1.10195 \times 10^{18}$ m⁻²,
+Epstein'$s \zeta = 8.912 \times 10^{-14}$ kg/s, $D = 4.231 \times 10^{-8}$ $m^2/s$ and a memory $M/\zeta = 7.44$ ps. At
+6 pN the drift is 67.3 m/s. The drag's rise there $V^2/(8s^2) = 0.0099$. In 120 pairs of runs, each sampled every
+picosecond for 60 ps after 10 ps of settling, the run reads $D = 5.189 \pm 0.39 \times 10^{-8}$ $m^2/s$ and
+$\mu = 1.2997 \pm 0.078 \times 10^{13}$ s/kg over the window from 20 ps to 60 ps, so
 
 
 $$
@@ -871,10 +873,10 @@ D/(\mu k T) = 1.059 \pm 0.099,
 $$
 
 
-0.59 standard errors from 1: agrees. The sigma is statistical, the jackknife over the pairs. The drag, $1/\mu = 7.69 \pm
-0.46 \times 10^{-14}$ kg/s, is 0.863 of Epstein's, 2.6 standard errors below it: the light discs' free path, 0.944 nm,
-is no longer than a, a light disc that has met the heavy one meets it again. The heavy disc is ten masses. So the
-estimate misses by about 14 percent, while the relation holds within its 10 percent.
+0.59 standard errors from 1: agrees. The sigma is statistical, the jackknife over the pairs. The drag,
+$1/\mu = 7.69 \pm 0.46 \times 10^{-14}$ kg/s, is 0.863 of Epstein's, 2.6 standard errors below it: the light discs' free
+path, 0.944 nm, is no longer than a, a light disc that has met the heavy one meets it again. The heavy disc is ten
+masses. So the estimate misses by about 14 percent, while the relation holds within its 10 percent.
 
 Of the three, the mass ratio alone has a closed form: in the first Chapman–Enskog approximation the reduced mass mM/(m +
 M) takes the place of m, which lowers $\zeta$ by $\sqrt{M/(M + m)} = 0.953$. The rest, a measured drag 0.905 of that,
@@ -986,9 +988,9 @@ Knudsen's. The run reads only slabs two free paths from either wall.
 
 [Heat across a gas, at two densities](preset:FOURIERS_LAW) runs 330 and 165 discs, packings 0.010 and 0.005, in boxes
 150 nm by 20 nm, for 12 ns. In the denser gas the slab beside the hot wall reads 394.6 K, 55 K below the wall. The slab
-beside the cold wall 191.7 K, 42 K above it. Between, the interior falls from 362.3 to 247.7 K. The flux is $0.01702 \pm
-0.0012$ W/m and $\kappa = 1.098 \pm 0.086 \times 10^{-11}$ W/K at 300 K, 0.55 standard errors from Chapman and Enskog'$s
-1.145 \pm 0.10$.
+beside the cold wall 191.7 K, 42 K above it. Between, the interior falls from 362.3 to 247.7 K. The flux is
+$0.01702 \pm 0.0012$ W/m and $\kappa = 1.098 \pm 0.086 \times 10^{-11}$ W/K at 300 K, 0.55 standard errors from Chapman
+and Enskog'$s 1.145 \pm 0.10$.
 
 The thinner gas gives $0.93 \pm 0.12$, 1.74 standard errors from $1.145 \pm 0.069$. The two agree with each other at 1.2
 standard errors: half the molecules, the same conductivity.
@@ -1035,10 +1037,10 @@ news of the push crosses it.
 
 A disc that meets a wall moving at u along its normal n leaves as from a moving mirror, $v' = v + 2(u - v\cdot n)n$. Its
 kinetic energy changes by ½m(v'² − v²). That change is the wall's work on it. Booked rebound by rebound, the gas's
-energy rises by the work, $\mathrm{dU} = W$, the first law with no heat. In [A piston slow and
-slammed](preset:PISTON_SLOW_AND_SLAMMED) a dense gas took $W = 6.715517398 \times 10^{-19}$ J and gained the same to a
-rounding bound of $2.6 \times 10^{-30}$ J (A12.94). The wall moves on a path fixed in advance, inside the box, and packs
-the gas at most to the fluid's end, a packing of 0.69 for discs (A12.94).
+energy rises by the work, $\mathrm{dU} = W$, the first law with no heat. In
+[A piston slow and slammed](preset:PISTON_SLOW_AND_SLAMMED) a dense gas took $W = 6.715517398 \times 10^{-19}$ J and
+gained the same to a rounding bound of $2.6 \times 10^{-30}$ J (A12.94). The wall moves on a path fixed in advance,
+inside the box, and packs the gas at most to the fluid's end, a packing of 0.69 for discs (A12.94).
 
 ### The adiabat of hard bodies
 
@@ -1106,19 +1108,20 @@ $$
 For points these are $\gamma$kT/m and kT/m. For the channels of [Newton against Laplace](preset:NEWTON_AGAINST_LAPLACE), 264 discs of argon's mass at a packing of 0.0524 and 273.15 K, $Z = 1.114$, $c = 375.46$ m/s and $c_T = 265.32$ m/s.
 
 A piston at $u = 100$ m/s drives a front faster than c. Across a steady front mass, momentum and energy are kept
-(Rankine 1870, Hugoniot 1887): $\rho_0s = \rho_1(s - u)$, $P_1 = P_0 + \rho_0$su. The energy per mass rises by $½(P_0 +
-P_1)(1/\rho_0 - 1/\rho_1)$. With Henderson's Z the front runs at $s = 467.93$ m/s. With the temperature held in place of
-the energy, Newton's, at 326.43 m/s. The root is bracketed by [c, c + 4u] and bisected (A12.96). To first order $s = c +
-\beta u/2$, $\beta = 1 + (\rho/c)\partial c/\partial\rho$ along the adiabat, $(\gamma + 1)/2$ for points.
+(Rankine 1870, Hugoniot 1887): $\rho_0s = \rho_1(s - u)$, $P_1 = P_0 + \rho_0$su. The energy per mass rises by
+$½(P_0 + P_1)(1/\rho_0 - 1/\rho_1)$. With Henderson's Z the front runs at $s = 467.93$ m/s. With the temperature held in
+place of the energy, Newton's, at 326.43 m/s. The root is bracketed by [c, c + 4u] and bisected (A12.96). To first order
+$s = c + \beta u/2$, $\beta = 1 + (\rho/c)\partial c/\partial\rho$ along the adiabat, $(\gamma + 1)/2$ for points.
 
 Twelve channels pushed at once, the far wall's pressure averaged, read the arrival of the step's middle by the impulse balance: a step from $p_0$ to $p_2$ at t* inside a window gives $\int(p - p_0)\mathrm{dt} = (p_2 - p_0)$(t_late − t*). Its standard error comes from leaving out each channel in turn (A12.97). The front ran at $452.7 \pm 16.6$ m/s: $0.9 \sigma$ beyond Laplace's range, agreeing; $7.6 \sigma$ beyond Newton's, disagreeing. Less the push's share, $s - c = 92.4$ m/s, the small pulse's speed is $360 \pm 17$ m/s, against $c = 375.46$ m/s.
 
 ### Against the air and the argon of the laboratory
 
-Newton's own figures (air 1/870 of water, quicksilver 13⅔ times water, the barometer at 30 inches) give a uniform air $H
-= 356$ 700 inches high. His pendulum of two seconds a swing, 39⅕ inches long, gives $g = \pi^2L/s^2$, so $c_T =
-\sqrt{\mathrm{gH}} = \pi\sqrt{\mathrm{HL}}/s = 978.96$ feet a second, his 979 (A12.98). The 1142 feet he quotes came to
-him with no uncertainty, so the comparison is undecided. Run with dry air at 0 °C, $P/\rho = 101$ 325 Pa / 1.2929 kg/m³:
+Newton's own figures (air 1/870 of water, quicksilver 13⅔ times water, the barometer at 30 inches) give a uniform air
+$H = 356$ 700 inches high. His pendulum of two seconds a swing, 39⅕ inches long, gives $g = \pi^2L/s^2$, so
+$c_T = \sqrt{\mathrm{gH}} = \pi\sqrt{\mathrm{HL}}/s = 978.96$ feet a second, his 979 (A12.98). The 1142 feet he quotes
+came to him with no uncertainty, so the comparison is undecided. Run with dry air at 0 °C, $P/\rho = 101$ 325 Pa /
+1.2929 kg/m³:
 
 | Theory | Prediction | Moll and van Beek, 1823, $332.05 \pm 0.33$ m/s | Hardy, Telfair and Pielemeier, 1942, $331.44 \pm 0.05$ m/s |
 |---|---|---|---|
@@ -1134,18 +1137,18 @@ dry air's argon raises $\gamma$ by 0.0015, oxygen's vibration lowers it by some 
 moves c² by about $10^{-3}$ (A12.98).
 
 In argon, Moldover's resonator measured $307.82491 \pm 0.00023$ m/s at 273.16 K and zero pressure;
-$\sqrt{5\mathrm{kT}/3m}$ gives 307.8251 m/s, $0.7 \sigma$, and Newton'$s \sqrt{\mathrm{kT}/m}$ misses by $3 \times 10^5
-\sigma$. Boltzmann's constant was fixed in 2019 from acoustic resonators of this kind. So the agreement to 1 part per
-million is partly by construction; $\gamma = 5/3$ against $\gamma = 1$ is decided outright.
+$\sqrt{5\mathrm{kT}/3m}$ gives 307.8251 m/s, $0.7 \sigma$, and Newton'$s \sqrt{\mathrm{kT}/m}$ misses by
+$3 \times 10^5 \sigma$. Boltzmann's constant was fixed in 2019 from acoustic resonators of this kind. So the agreement
+to 1 part per million is partly by construction; $\gamma = 5/3$ against $\gamma = 1$ is decided outright.
 
 ### Newton's universe in a narrow tube
 
-Newton's assumption comes true where the heat of a squeeze can leave in time. [Sound in a narrow
-tube](preset:SOUND_IN_A_NARROW_TUBE) gives the channels long walls held at 273.15 K (A12.17). Within the 130 ps the
-front takes, a disc crosses the 8 nm width about three times. The walls draw off 79 to 91 percent of the pistons' work,
-the books now $\mathrm{dU} = W + Q$ within $2.6 \times 10^{-31}$ J. The gases end at 297 to 331 K, against 510 to 543 K
-in the adiabatic channels. The front's speed, $401.6 \pm 43.9$ m/s, agrees with both theories at eight seeds: the
-smaller step leaves the arrival less certain.
+Newton's assumption comes true where the heat of a squeeze can leave in time.
+[Sound in a narrow tube](preset:SOUND_IN_A_NARROW_TUBE) gives the channels long walls held at 273.15 K (A12.17). Within
+the 130 ps the front takes, a disc crosses the 8 nm width about three times. The walls draw off 79 to 91 percent of the
+pistons' work, the books now $\mathrm{dU} = W + Q$ within $2.6 \times 10^{-31}$ J. The gases end at 297 to 331 K,
+against 510 to 543 K in the adiabatic channels. The front's speed, $401.6 \pm 43.9$ m/s, agrees with both theories at
+eight seeds: the smaller step leaves the arrival less certain.
 
 The heat decides what the speed cannot: the gas behind the push stays within 60 K of its start, the condition of
 Newton's sound. Kirchhoff (1868) found the same in air: the speed falls toward $\sqrt{P/\rho}$ as a tube narrows to the
@@ -1282,8 +1285,8 @@ them: pick a site, propose to flip it, accept with chance $\min(1, e^{(-\Delta E
 to another then equals the flow back when each state is weighted by $e^{(-E/\mathrm{kT})}$: detailed balance, and the
 chain spends in each state Boltzmann's share (A12.64). Successive states are correlated, so a mean's standard error is
 √(2 τ var/n), $\tau$ the integrated correlation time (A12.62). On a lattice small enough every state can be counted, and
-[every state counted](preset:ISING_EVERY_STATE_COUNTED) sets Metropolis beside the count on $a 4 \times 4$ square and $a
-2 \times 2 \times 2$ cube: eight averages, each agreeing, the largest separation 1.66 standard errors.
+[every state counted](preset:ISING_EVERY_STATE_COUNTED) sets Metropolis beside the count on $a 4 \times 4$ square and
+$a 2 \times 2 \times 2$ cube: eight averages, each agreeing, the largest separation 1.66 standard errors.
 
 ### Below, at and above t_c
 
@@ -1321,14 +1324,14 @@ is 2/3 for an ordered lattice and 0 for a disordered one, and at $t_c$, where th
 [A chain of spins never orders](preset:ISING_CHAIN_NEVER_ORDERS): one wall between domains costs 2J and can sit at any
 of N bonds, a free energy 2J − kT $\ln$ N, negative at any T once N is large (Peierls). A ring of 256 at kT/$J = 0.8$
 reads an energy $-0.8496 \pm 0.0018$ against the transfer matrix'$s -\tanh(1.25) = -0.848284$, and no magnetization. In
-two axes a wall is a line whose cost grows with its length, and the square orders. [Spins in three
-axes](preset:ISING_IN_SPACE): no exact solution exists in space. Ferrenberg, Xu and Landau's clusters on cubes up to
-$1024^3$ place the cube's $t_c$ at kT/$J = 4.511523$, 25 percent below Weiss's 6. Three cubes of $16^3$ read Binder'$s U
-= 0.6655 \pm 0.0001$ at kT/$J = 4$, ordered, $0.442 \pm 0.022$ at $t_c$, 1.1 standard errors from the cube's own U* =
-0.4655 (Hasenbusch, 2010), and $-0.15 \pm 0.12$ at 5, disordered. [Spins in four axes](preset:ISING_FOUR_AXES): the
-four-axis lattice orders below kT_$c/J = 6.680$ (Lundow and Markström's computed $K_c = 0.1496947$), 16.5 percent below
-Weiss's 8. Weiss's error falls from 43 percent in a plane to 25 in space to 16.5 in four axes: the more neighbours, the
-better their average stands for each.
+two axes a wall is a line whose cost grows with its length, and the square orders.
+[Spins in three axes](preset:ISING_IN_SPACE): no exact solution exists in space. Ferrenberg, Xu and Landau's clusters on
+cubes up to $1024^3$ place the cube's $t_c$ at kT/$J = 4.511523$, 25 percent below Weiss's 6. Three cubes of $16^3$ read
+Binder'$s U = 0.6655 \pm 0.0001$ at kT/$J = 4$, ordered, $0.442 \pm 0.022$ at $t_c$, 1.1 standard errors from the cube's
+own U* = 0.4655 (Hasenbusch, 2010), and $-0.15 \pm 0.12$ at 5, disordered. [Spins in four axes](preset:ISING_FOUR_AXES):
+the four-axis lattice orders below kT_$c/J = 6.680$ (Lundow and Markström's computed $K_c = 0.1496947$), 16.5 percent
+below Weiss's 8. Weiss's error falls from 43 percent in a plane to 25 in space to 16.5 in four axes: the more
+neighbours, the better their average stands for each.
 
 ## Universes bent
 
@@ -1336,8 +1339,8 @@ Three of Tier 12's assumptions are switches on the Scene (Scene.bend), each chec
 
 [A gas whose molecules never meet](preset:MOLECULES_NEVER_MEET) bends A12.3: 400 argon discs started at one speed, 337.2
 m/s, pass through one another. After a nanosecond and 4052 events, none of them a meeting, every disc still moves at
-337.2 m/s. The speeds set against Maxwell and Boltzmann give $\chi^2 = 144$ 000 on 20 degrees. Yet the pressure reads $Z
-= 1.0018 \pm 0.0160$ and the temperature is 273.15 K: pressure and temperature are means over motion and need no
+337.2 m/s. The speeds set against Maxwell and Boltzmann give $\chi^2 = 144$ 000 on 20 degrees. Yet the pressure reads
+$Z = 1.0018 \pm 0.0160$ and the temperature is 273.15 K: pressure and temperature are means over motion and need no
 collisions. The spread of speeds is the collisions' work. In our universe the same discs reach Maxwell's spread within a
 few collision times ([one speed becomes a spread](preset:MAXWELL_BOLTZMANN_FROM_ONE_SPEED)).
 

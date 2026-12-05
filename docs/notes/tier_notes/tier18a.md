@@ -57,13 +57,13 @@ $$
 D_C(z) = c\int_0^z \frac{dz'}{H(z')}.
 $$
 
-For flat space ($\Omega_k = 0$) the transverse comoving distance $D_M$ equals $D_C$. Otherwise $D_M =
-(c/H_0)\,S_k\bigl(\int dz/E\bigr)$ with $E = H/H_0$ and $S_k$ the sine, the identity or the sinh, per the sign of
+For flat space ($\Omega_k = 0$) the transverse comoving distance $D_M$ equals $D_C$. Otherwise
+$D_M = (c/H_0)\,S_k\bigl(\int dz/E\bigr)$ with $E = H/H_0$ and $S_k$ the sine, the identity or the sinh, per the sign of
 $\Omega_k$.
 
 The luminosity distance is defined by flux: a source's flux falls as $L/(4\pi d_L^2)$. The photon energies redshift by
-$(1+z)$. Their arrival rate is slowed by $(1+z)$. So the flux is smaller by $(1+z)^2$ than in a static space: $d_L =
-(1+z)\,D_M$. For flat space,
+$(1+z)$. Their arrival rate is slowed by $(1+z)$. So the flux is smaller by $(1+z)^2$ than in a static space:
+$d_L = (1+z)\,D_M$. For flat space,
 
 $$
 d_L(z) = (1+z)\,c\int_0^z \frac{dz'}{H(z')}.
@@ -207,15 +207,16 @@ factor $a(t)$ that the scene integrates from the Friedmann equation. So that the
 Sitter and accelerates in flat $\Lambda$CDM. A light ray crossing the scene accumulates the redshift and the luminosity
 distance that the calculator now gives as integrals.
 
-The world version runs in the Scene: [the expanding universe, a grid of comoving galaxies seen from one corner, from z =
-3 to today](preset:EXPANDING_UNIVERSE). The reader sees the grid grow from 62.5 Mpc between neighbours at $z = 3$ to 250
-Mpc today, with the readings beside it: each galaxy's proper distance, its recession speed $H d$. The travel time of the
-light it emits. The run marks the turn from deceleration to acceleration as an event, at $z = 0.631$ and 7.70 Gyr after
-the big bang, where the recession speed of the far galaxy is least (62 770 km/s). Each galaxy is a body on a prescribed
-path, $a(t)$ times its comoving position, so the sandbox draws it.
+The world version runs in the Scene:
+[the expanding universe, a grid of comoving galaxies seen from one corner, from z = 3 to today](preset:EXPANDING_UNIVERSE).
+The reader sees the grid grow from 62.5 Mpc between neighbours at $z = 3$ to 250 Mpc today, with the readings beside it:
+each galaxy's proper distance, its recession speed $H d$. The travel time of the light it emits. The run marks the turn
+from deceleration to acceleration as an event, at $z = 0.631$ and 7.70 Gyr after the big bang, where the recession speed
+of the far galaxy is least (62 770 km/s). Each galaxy is a body on a prescribed path, $a(t)$ times its comoving
+position, so the sandbox draws it.
 
-The family of universes in the same grid, each a preset: [Einstein–de Sitter, the matter-only universe that decelerates
-for ever](preset:EXPANDING_EINSTEIN_DE_SITTER), [$\Omega_\Lambda = 0.5$, where the turn comes at $z =
-0.26$](preset:EXPANDING_LAMBDA_HALF), and [$\Omega_\Lambda = 0.9$, where it comes at $z =
-1.62$](preset:EXPANDING_LAMBDA_NINETY). Each runs from $z = 3$ to today on the same clock. The figures are read from its
-run.
+The family of universes in the same grid, each a preset:
+[Einstein–de Sitter, the matter-only universe that decelerates for ever](preset:EXPANDING_EINSTEIN_DE_SITTER),
+[$\Omega_\Lambda = 0.5$, where the turn comes at $z = 0.26$](preset:EXPANDING_LAMBDA_HALF), and
+[$\Omega_\Lambda = 0.9$, where it comes at $z = 1.62$](preset:EXPANDING_LAMBDA_NINETY). Each runs from $z = 3$ to today
+on the same clock. The figures are read from its run.

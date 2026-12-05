@@ -227,10 +227,10 @@ Mermin's argument (Mermin 1990). A local model gives each spin predetermined val
 
 because each y_j appears twice and y_j² = 1. Quantum mechanics gives the three −1 values, whose product is −1, against XXX = +1. No assignment of the six values matches all four: `ghz.local_assignments_fitting` enumerates the 2⁶ = 64 assignments and finds none (the test `test_no_local_assignment_matches_the_four_products_in_a_single_run`). Eight of the 64 match the three products XYY, YXY and YYX, so the failure is exactly the one product XXX.
 
-Mermin's sum. M = XXX − XYY − YXY − YYX has quantum expectation 1 + 3 = 4, with the range [3.9999999999999987,
-4.0000000000000036] read from the disc arithmetic. Locally, with a, b, c, d the four values, the sum a − b − c − d is
-even, because four terms of ±1 sum to an even number, so it lies in {−4, −2, 0, 2}. The value 4 needs a = 1 and b = c =
-d = −1, whose product is −1. The identity bcd = a forbids it.
+Mermin's sum. M = XXX − XYY − YXY − YYX has quantum expectation 1 + 3 = 4, with the range
+[3.9999999999999987, 4.0000000000000036] read from the disc arithmetic. Locally, with a, b, c, d the four values, the
+sum a − b − c − d is even, because four terms of ±1 sum to an even number, so it lies in {−4, −2, 0, 2}. The value 4
+needs a = 1 and b = c = d = −1, whose product is −1. The identity bcd = a forbids it.
 
 So the local bound is 2, which `ghz.local_mermin_bound` attains by enumeration. Quantum 4 against local 2 is the same
 kind of gap as CHSH's 2√2 against 2, with no sampling: every number is exact. (Mermin's sum is the GHZ form of the Bell

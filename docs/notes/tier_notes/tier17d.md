@@ -41,10 +41,10 @@ Table 17d (`physics/fields/standard_model/fermions.py`) lists each species with 
 
 The angle has one value at tree level and several once the loops enter, one per scheme. PDG 2026 (Table 10.2) lists the
 on-shell $1 - m_W^2/m_Z^2 = 0.22342$, the $\overline{\mathrm{MS}}$ 0.23122 at $m_Z$ and the effective leptonic 0.23154.
-The effective angle is defined by the couplings at the Z pole, $g_V/g_A = 1 - 4\lvert
-Q\rvert\sin^2\theta_{\mathrm{eff}}$, the form the widths take. The loops left over sit in a common factor $\rho$ that
-cancels in ratios of widths. The input is therefore the effective angle as LEP and SLD measured it from the asymmetries,
-$\sin^2\theta_{\mathrm{eff}} = 0.23153 \pm 0.00016$ (arXiv:hep-ex/0509008, eq. 7.11).
+The effective angle is defined by the couplings at the Z pole,
+$g_V/g_A = 1 - 4\lvert Q\rvert\sin^2\theta_{\mathrm{eff}}$, the form the widths take. The loops left over sit in a
+common factor $\rho$ that cancels in ratios of widths. The input is therefore the effective angle as LEP and SLD
+measured it from the asymmetries, $\sin^2\theta_{\mathrm{eff}} = 0.23153 \pm 0.00016$ (arXiv:hep-ex/0509008, eq. 7.11).
 
 The choice moves the total: $\Gamma_Z$ at tree level is 2480.5 MeV with it, 2481.3 MeV with the $\overline{\mathrm{MS}}$ angle, and 2502.4 MeV with the on-shell one, whose 0.0081 lower value carries the top quark's $\Delta\rho$ into the couplings. A change of 0.00016 in $\sin^2\theta_{\mathrm{eff}}$ moves $\Gamma_Z$ by 0.4 MeV.
 
@@ -177,8 +177,8 @@ The project's Literature Map (the specification) has no entry for Tier 17, so no
 Trigger, in 17d's vocabulary: the standard model's three neutrinos are massless (`fermions.py`, NEUTRINO_MASS = 0). So a
 flavour superposition has the same flavour content at every distance and the vacuum probability of a change is zero. The
 Daya Bay far hall sees the electron antineutrino flux fall: $R = 0.940 \pm 0.011$ (stat) $\pm 0.004$ (syst) (Daya Bay
-collaboration, Phys. Rev. Lett. 108, 171803 (2012), arXiv:1203.1669, abstract read), a disappearance of $0.060 \pm
-0.012$, $5.1\sigma$ from the massless prediction of zero (`tests/test_tier17d_oscillation.py`).
+collaboration, Phys. Rev. Lett. 108, 171803 (2012), arXiv:1203.1669, abstract read), a disappearance of
+$0.060 \pm 0.012$, $5.1\sigma$ from the massless prediction of zero (`tests/test_tier17d_oscillation.py`).
 
 Derivation (`physics/fields/standard_model/oscillation.py`, docstring). Mass states $\nu_1$, $\nu_2$, flavour states $|\nu_a\rangle = \cos \theta \, |\nu_1\rangle + \sin \theta \, |\nu_2\rangle$, $|\nu_b\rangle = -\sin \theta \, |\nu_1\rangle + \cos \theta \, |\nu_2\rangle$. Plane waves of one momentum $p$ have energies $E_i \approx pc + m_i^2 c^4/(2pc)$ (A17d.8). The amplitude after $L = ct$ is $A(a \to b) = \sum_i U_{ai}^* U_{bi} \exp(-iE_i L/\hbar c)$, so the mass-dependent phase difference is $\Delta\varphi = \Delta m^2 c^4 L/(2\hbar c E)$, and $|A|^2 = \sin^2 2\theta \sin^2(\Delta\varphi/2)$:
 
@@ -189,17 +189,17 @@ The constant $K = 10^{-6}/(4\hbar c [\mathrm{eV} \cdot \mathrm{m}])$ comes from 
 The Daya Bay figure. $\sin^2 2\theta_{13} = 0.092 \pm 0.016$ (stat) $\pm 0.005$ (syst), a rate-only fit in a three-neutrino framework (the abstract, read). The two uncertainties combine in quadrature, $\sigma = 0.016763$; the range is three σ either side, $[0.0417, 0.1423]$.
 
 The far hall, at the point $(L, E) = (1.65 \pm 0.05 \mathrm{km}, 4 \pm 1 \mathrm{MeV})$. The baseline and the energy are
-illustrative values (the brief's "about"). Their widths are labelled estimates, to read against the paper. The $\Delta
-m^2_{31}$ is not read here: the PDG review's text did not come through (the fetched PDF was compressed bytes), so no
-value is recorded. At the illustrative atmospheric splitting $\Delta m^2 = 2.5 \times 10^{-3} \mathrm{eV}^2$ (to read),
-$\Delta = 1.30652$, the disappearance at the point is $0.0857$ and the survival $P_{ee} = 0.9143$, with the range
+illustrative values (the brief's "about"). Their widths are labelled estimates, to read against the paper. The
+$\Delta m^2_{31}$ is not read here: the PDG review's text did not come through (the fetched PDF was compressed bytes),
+so no value is recorded. At the illustrative atmospheric splitting $\Delta m^2 = 2.5 \times 10^{-3} \mathrm{eV}^2$ (to
+read), $\Delta = 1.30652$, the disappearance at the point is $0.0857$ and the survival $P_{ee} = 0.9143$, with the range
 $[0.6994, 0.9905]$ from the $\sin^2 2\theta_{13}$ box and the widths of $L$ and $E$.
 
 The range is proven but loose: $\Delta$ runs over $[1.0135, 1.7948]$, and Tier 1's sine of that interval reaches 1.454.
 With $|\sin \Delta| \le 1$ the disappearance is at most the upper end of $\sin^2 2\theta_{13}$, 0.1423. So the survival
 is at least 0.8577, and over the interval $\sin^2 \Delta$ is at least $\sin^2(1.0135) = 0.7207$. So the survival is at
-most 0.9699 (a reading of the bounds; the code does not yet apply them). Across the band $\Delta m^2 \in [2.0, 3.0]
-\times 10^{-3} \mathrm{eV}^2$ the survival at the point runs 0.9312 to 0.9080.
+most 0.9699 (a reading of the bounds; the code does not yet apply them). Across the band
+$\Delta m^2 \in [2.0, 3.0] \times 10^{-3} \mathrm{eV}^2$ the survival at the point runs 0.9312 to 0.9080.
 
 The observed $R = 0.940$ is a flux average over the reactor spectrum and the baselines, where the figure above is the
 point value. The gap between 0.914 and 0.940 is that averaging and the solar term, both model errors (A17d.9).

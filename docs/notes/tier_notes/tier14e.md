@@ -100,12 +100,12 @@ here: each row's uncertainty is the formula's error, about 3 MeV, beside a measu
 rows' total uncertainties are nearly equal, and weighting by the measured $\sigma$ alone would hand the fit to the few
 most precise nuclides. The residuals' standard deviation, with $2484 - 5 = 2479$ degrees of freedom, is 3.316 MeV in B:
 the formula's standard uncertainty, 3.316 MeV / A in B/A, which enters each comparison in quadrature with the measured
-$\sigma$ (A0.40). Then ⁵⁶Fe lies $0.36\sigma$ from the formula, ⁶²Ni $0.59\sigma$, ²³⁵$U 1.23\sigma$ and ²³⁸$U
-1.56\sigma$, and ²⁰⁸Pb $3.07\sigma$, in tension.
+$\sigma$ (A0.40). Then ⁵⁶Fe lies $0.36\sigma$ from the formula, ⁶²Ni $0.59\sigma$, ²³⁵$U 1.23\sigma$ and
+²³⁸$U 1.56\sigma$, and ²⁰⁸Pb $3.07\sigma$, in tension.
 
 The five nuclei belong to the fitted set. So the verdict says whether a nucleus is typical of the formula's scatter;
-²⁰⁸Pb, doubly magic $(Z = 82, N = 126)$, is bound 10.2 MeV more than the formula gives. The formula is fitted for $A \ge
-16$ only (A14e.2), and it has no shell term. The shell effects are the next section's business, and the Po-210
+²⁰⁸Pb, doubly magic $(Z = 82, N = 126)$, is bound 10.2 MeV more than the formula gives. The formula is fitted for
+$A \ge 16$ only (A14e.2), and it has no shell term. The shell effects are the next section's business, and the Po-210
 discussion below.
 
 ## Gamow's tunnelling
@@ -196,12 +196,12 @@ The model is not exact. Its residuals, $\log_{10}$ of model over measured half-l
 | ²³⁸U | 4.2699 | +0.294 |
 | ²⁴²Pu | 4.9842 | −0.006 |
 
-The half-lives run over 24.2 decades, from ²¹²Po's 294.4 ns to ²³²Th's 14.0 Gy, $2.9 \times 10^{-7}$ s to $4.4 \times
-10^{17}$ s, $\log_{10}$ t½ from −6.53 to +17.65. Fourteen emitters lie within 0.34 decades, and the RMS of their
-residuals is 0.18 decades. Over all fifteen the RMS is 0.36, and with one fitted parameter, fourteen degrees of freedom,
-the residuals' standard deviation is 0.378 decades: the model's standard uncertainty in $\log_{10}$ t½. The comparison
-is made in decades, where the model's error lives. The measured $\sigma$ carried to the logarithm, $\sigma/(t \ln 10)$,
-is below $10^{-3}$ decades.
+The half-lives run over 24.2 decades, from ²¹²Po's 294.4 ns to ²³²Th's 14.0 Gy, $2.9 \times 10^{-7}$ s to
+$4.4 \times 10^{17}$ s, $\log_{10}$ t½ from −6.53 to +17.65. Fourteen emitters lie within 0.34 decades, and the RMS of
+their residuals is 0.18 decades. Over all fifteen the RMS is 0.36, and with one fitted parameter, fourteen degrees of
+freedom, the residuals' standard deviation is 0.378 decades: the model's standard uncertainty in $\log_{10}$ t½. The
+comparison is made in decades, where the model's error lives. The measured $\sigma$ carried to the logarithm,
+$\sigma/(t \ln 10)$, is below $10^{-3}$ decades.
 
 The two enter in quadrature (A0.40). Each emitter is judged against the model fitted to the other fourteen, with their
 scatter: a member's own residual inside the scatter would shrink its distance. Fourteen emitters agree, within
