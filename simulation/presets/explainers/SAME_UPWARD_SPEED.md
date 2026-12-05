@@ -4,11 +4,34 @@ Two balls are thrown from one spot with the same upward speed, 14.7 m/s, one mov
 
 ### The calculator's answer
 
-Neither. Up, both are one thrown ball: y = 14.7t − 4.910t², topping out 11.00 m up at 1.497 s and back down at 2.994 s. The motion along sets where each lands and has no say in when: the slow ball at 5 × 2.994 = 14.97 m, the fast one at 25 × 2.994 = 74.85 m.
+Neither. Up, both are one thrown ball:
+
+$$
+y = 14.7t − 4.910t²
+t_{top} = 14.7/9.820 s = 1.497 s,   y_{top} = 14.7²/(2 × 9.820) m = 11.00 m
+T = 2 t_{top} = 2.994 s
+$$
+
+The motion along sets where each lands and has no say in when:
+
+$$
+x_{slow} = 5 m/s × 2.994 s = 14.97 m
+x_{fast} = 25 m/s × 2.994 s = 74.85 m
+$$
+
+::: figure plot
+xlabel: x, m
+ylabel: y, m
+path: slow ball, 5 m/s along | 5*t | 14.7*t - 4.910*t*t | 0 | 2.994
+path: fast ball, 25 m/s along | 25*t | 14.7*t - 4.910*t*t | 0 | 2.994
+point: the tops at 1.5 s | 7.5 | 11.00
+point: the tops at 1.5 s | 37.5 | 11.00
+caption: The two paths from the formulas: one height at every moment, the tops side by side at 11.00 m, the landings 14.97 m and 74.85 m out at the same 2.994 s.
+:::
 
 ### In the scene
 
-The Slow ball and the Fast ball leave the origin at (5, 14.7) and (25, 14.7) m/s with the Earth's surface pull. Watches mark each landing. The step is 1 ms.
+The Slow ball and the Fast ball leave the origin at $(5, 14.7)$ and $(25, 14.7) m/s$ with the Earth's surface pull. Watches mark each landing. The step is 1 ms.
 
 ### Look
 
