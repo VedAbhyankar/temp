@@ -226,8 +226,20 @@ def walkthrough_sections(tier):
 
 # --- the figures read from a run ------------------------------------------------------------------------
 
+_COLUMNS = {}
+
+
 def run_columns(scene):
-    """{body name: {column heading: [values]}} read from the run's history, the CSV the sandbox writes."""
+    """{body name: {column heading: [values]}} read from the run's history, the CSV the sandbox writes; read once a
+    scene, as the history's calculator columns are slow to recompute and the page reads them for several figures."""
+    kept = _COLUMNS.get(id(scene))
+    if kept is not None and kept[0] is scene:
+        return kept[1]
+    _COLUMNS[id(scene)] = (scene, _read_columns(scene))
+    return _COLUMNS[id(scene)][1]
+
+
+def _read_columns(scene):
     rows = list(csv.DictReader(io.StringIO(readings.history_csv(scene))))
     bodies = {}
     for row in rows:
