@@ -44,7 +44,8 @@ $$
 \Omega_k = 1 - \Omega_r - \Omega_m - \Omega_\Lambda.
 $$
 
-The code states this in `densities()`: when a density is not given, the universe is flat, and the four densities are checked to sum to one.
+The code states this in `densities()`: when a density is not given, the universe is flat. The four densities are checked
+to sum to one.
 
 The $\Lambda$ term is not a Newtonian pull of the matter. It is the one piece of the equation the shell does not give, and the trigger's data are what distinguish it.
 
@@ -56,9 +57,13 @@ $$
 D_C(z) = c\int_0^z \frac{dz'}{H(z')}.
 $$
 
-For flat space ($\Omega_k = 0$) the transverse comoving distance $D_M$ equals $D_C$; otherwise $D_M = (c/H_0)\,S_k\bigl(\int dz/E\bigr)$ with $E = H/H_0$ and $S_k$ the sine, the identity or the sinh, per the sign of $\Omega_k$.
+For flat space ($\Omega_k = 0$) the transverse comoving distance $D_M$ equals $D_C$. Otherwise $D_M =
+(c/H_0)\,S_k\bigl(\int dz/E\bigr)$ with $E = H/H_0$ and $S_k$ the sine, the identity or the sinh, per the sign of
+$\Omega_k$.
 
-The luminosity distance is defined by flux: a source's flux falls as $L/(4\pi d_L^2)$. The photon energies redshift by $(1+z)$, and their arrival rate is slowed by $(1+z)$, so the flux is smaller by $(1+z)^2$ than in a static space: $d_L = (1+z)\,D_M$. For flat space,
+The luminosity distance is defined by flux: a source's flux falls as $L/(4\pi d_L^2)$. The photon energies redshift by
+$(1+z)$. Their arrival rate is slowed by $(1+z)$. So the flux is smaller by $(1+z)^2$ than in a static space: $d_L =
+(1+z)\,D_M$. For flat space,
 
 $$
 d_L(z) = (1+z)\,c\int_0^z \frac{dz'}{H(z')}.
@@ -108,21 +113,32 @@ $$
 
 with the abstract's value; with Table 2's $67.36 \pm 0.54$, 4.85$\sigma$.
 
-Under the convention of `docs/guides/data.md` (A0.40): a comparison agrees if some allowed value lies within 3$\sigma$, disagrees if every allowed value lies beyond 5$\sigma$, and is in tension between. At 4.9$\sigma$ the two figures are in tension, short of disagreement: the value lies between the two thresholds. Five sigma is the threshold physics asks before it calls a discovery, and the tension does not reach it. The tension is a statistical statement about two measurements, each of which carries its own systematic errors.
+Under the convention of `docs/guides/data.md` (A0.40): a comparison agrees if some allowed value lies within 3$\sigma$,
+disagrees if every allowed value lies beyond 5$\sigma$, and is in tension between. At 4.9$\sigma$ the two figures are in
+tension, short of disagreement: the value lies between the two thresholds. Five sigma is the threshold physics asks
+before it calls a discovery. The tension does not reach it. The tension is a statistical statement about two
+measurements, each of which carries its own systematic errors.
 
 ## Sources
 
 - E. Hubble, 'A relation between distance and radial velocity among extra-galactic nebulae', PNAS 15, 168–173 (1929), DOI 10.1073/pnas.15.3.168 (checked by Crossref, 2026-10-12).
 - A. Friedmann, 'Über die Krümmung des Raumes', Zeitschrift für Physik 10, 377–386 (1922), DOI 10.1007/BF01332580 (checked by Crossref).
-- G. Lemaître, 'Un univers homogène de masse constante et de rayon croissant', Annales de la Société scientifique de Bruxelles A47, 49–59 (1927). Not on Crossref. Its English translation, 'A homogeneous universe of constant mass and increasing radius accounting for the radial velocity of extra-galactic nebulae', MNRAS 91, 483–490 (1931), DOI 10.1093/mnras/91.5.483, is checked by Crossref; the 1927 original is cited on that translation's authority.
+- G. Lemaître, 'Un univers homogène de masse constante et de rayon croissant', Annales de la Société scientifique de
+  Bruxelles A47, 49–59 (1927). Not on Crossref. Its English translation, 'A homogeneous universe of constant mass and
+  increasing radius accounting for the radial velocity of extra-galactic nebulae', MNRAS 91, 483–490 (1931), DOI
+  10.1093/mnras/91.5.483, is checked by Crossref. The 1927 original is cited on that translation's authority.
 - A. G. Riess et al., 'Observational evidence from supernovae for an accelerating universe and a cosmological constant', AJ 116, 1009–1038 (1998), DOI 10.1086/300499 (checked by Crossref).
 - S. Perlmutter et al., 'Measurements of Ω and Λ from 42 high-redshift supernovae', ApJ 517, 565–586 (1999), DOI 10.1086/307221 (checked by Crossref).
 - Planck 2018: N. Aghanim et al., A&A 641, A6 (2020), DOI 10.1051/0004-6361/201833910; arXiv:1807.06209 (text read 2026-10-12).
 - SH0ES: A. G. Riess et al., ApJL 934, L7 (2022), DOI 10.3847/2041-8213/ac5c5b; arXiv:2112.04510 (text read 2026-10-12).
-- D. Valcin, J. L. Bernal, R. Jimenez, L. Verde and B. D. Wandelt, 'Inferring the Age of the Universe with Globular Clusters', JCAP 12 (2020) 002, DOI 10.1088/1475-7516/2020/12/002, arXiv:2007.06594 (abstract read 2026-10-12).
+- D. Valcin, J. L. Bernal, R. Jimenez, L.
+
+  Verde and B. D. Wandelt, 'Inferring the Age of the Universe with Globular Clusters', JCAP 12 (2020) 002, DOI
+  10.1088/1475-7516/2020/12/002, arXiv:2007.06594 (abstract read 2026-10-12).
 - D. Brout et al., 'The Pantheon+ Analysis: Cosmological Constraints', ApJ 938, 110 (2022), DOI 10.3847/1538-4357/ac8e04, arXiv:2202.04077 (abstract read 2026-10-12).
 - Distances: D. W. Hogg, 'Distance measures in cosmology', arXiv:astro-ph/9905116 (1999), the formulas for $D_C$, $D_M$ and $d_L$. Not checked in this session (unverified).
-- The IAU constants: IAU 2012 Resolution B2 and IAU 2015 Resolution B2, as restated in Prsa et al., AJ 152, 41 (2016), arXiv:1605.09788 (checked 2026-10-12); the iau.org PDFs returned 404 this session.
+- The IAU constants: IAU 2012 Resolution B2 and IAU 2015 Resolution B2, as restated in Prsa et al., AJ 152, 41 (2016),
+  arXiv:1605.09788 (checked 2026-10-12). The iau.org PDFs returned 404 this session.
 
 ## The supernovae: the Pantheon+SH0ES fit
 
@@ -141,9 +157,16 @@ Flat $\Lambda$CDM, $\Omega_m$ scanned in steps of 0.05, then 0.005 about the min
 - $\Omega_m = 0.349$, with $\Delta\chi^2 = 1$ at 0.330 and 0.368 ($\sigma = 0.019$).
 - $\chi^2_{\min} = 684.6$. The interval's $\Delta\chi^2 = 1$ holds 68.3% for one free parameter, $\Omega_m$, with the offset marginalised.
 - The Einstein–de Sitter universe ($\Omega_m = 1$) has $\chi^2 = 1336.9$, $\Delta\chi^2 = 652.3$. It is a point of the flat family, one parameter fewer, so $\Delta\chi^2$ follows $\chi^2$ with one degree of freedom: $\sqrt{652.3} = 25.5\sigma$, excluded. The parabola's $\sigma$ would put it at 34$\sigma$; so far from the minimum $\chi^2$ is no parabola, and the $\Delta\chi^2$ figure stands.
-- The empty universe ($\Omega_m = \Omega_\Lambda = 0$, Milne's open space) has $\chi^2 = 721.1$, $\Delta\chi^2 = 36.5$ against the flat minimum. It is outside the flat family, so that $\Delta\chi^2$ has no fixed number of degrees of freedom. In the family with $\Omega_m$ and $\Omega_\Lambda$ both free, whose minimum is $\chi^2 = 684.14$ near $\Omega_m = 0.30$, $\Omega_\Lambda = 0.59$ (a grid of steps 0.004 and 0.006), Milne is a point two parameters down: $\Delta\chi^2 = 36.9$, probability $\exp(-36.9/2) = 1\times10^{-8}$, 5.7$\sigma$, excluded.
+- The empty universe ($\Omega_m = \Omega_\Lambda = 0$, Milne's open space) has $\chi^2 = 721.1$, $\Delta\chi^2 = 36.5$
+  against the flat minimum. It is outside the flat family. So that $\Delta\chi^2$ has no fixed number of degrees of
+  freedom. In the family with $\Omega_m$ and $\Omega_\Lambda$ both free, whose minimum is $\chi^2 = 684.14$ near
+  $\Omega_m = 0.30$, $\Omega_\Lambda = 0.59$ (a grid of steps 0.004 and 0.006), Milne is a point two parameters down:
+  $\Delta\chi^2 = 36.9$, probability $\exp(-36.9/2) = 1\times10^{-8}$, 5.7$\sigma$, excluded.
 - The 1 590 rows hold 1 473 distinct supernovae; 117 rows repeat a supernova seen by a second survey. The diagonal errors count each row as independent, which narrows $\sigma$ (A18.2).
-- The published value (Brout et al. 2022, arXiv:2202.04077, abstract, read 2026-10-12): $\Omega_m = 0.334 \pm 0.018$ from SNe Ia alone, flat $\Lambda$CDM. Both fits use the same supernovae, so the difference, +0.015, is no test and has no $\sigma$ of its own: it is what the published fit's covariance and its treatment of repeated supernovae change, 0.8 of either fit's $\sigma$. This sprint does not compute the covariance's share.
+- The published value (Brout et al. 2022, arXiv:2202.04077, abstract, read 2026-10-12): $\Omega_m = 0.334 \pm 0.018$
+  from SNe Ia alone, flat $\Lambda$CDM. Both fits use the same supernovae. So the difference, +0.015, is no test and has
+  no $\sigma$ of its own: it is what the published fit's covariance and its treatment of repeated supernovae change, 0.8
+  of either fit's $\sigma$. This sprint does not compute the covariance's share.
 - $\chi^2/\mathrm{dof} = 0.43$ with the diagonal errors. It is not a goodness-of-fit claim: the release's covariance changes the error budget, and the fit does not use it.
 
 ## The calculator presets
@@ -152,20 +175,47 @@ Three presets set the calculator's figures beside a run. Each world is a Hubble 
 
 [The supernovae's Hubble diagram: the residuals against three models](preset:SUPERNOVAE_ACCELERATE) makes the trigger's test quantitative. The reader sees the 1 590 Pantheon+SH0ES residuals binned in redshift, after the common offset is removed. Einstein–de Sitter's residuals climb smoothly from −0.14 to +0.51 mag, a curve that flat $\Lambda$CDM removes: every flat $\Lambda$CDM bin lies within 1.6$\sigma$. Milne's empty universe is within 0.04 mag up to $z = 1.5$ and lies 0.26 mag off above it, on seven supernovae.
 
-The fitted $\Omega_m$ is 0.349, with the interval 0.330 to 0.368, and the matter-only universe lies $\Delta\chi^2 = 652$ from the minimum. This matters because the decelerating universe is excluded by the data themselves: no value Einstein–de Sitter has no free parameter of shape, and the offset, its one free number, cannot bend its curve.
+The fitted $\Omega_m$ is 0.349, with the interval 0.330 to 0.368. The matter-only universe lies $\Delta\chi^2 = 652$
+from the minimum. This matters because the decelerating universe is excluded by the data themselves: no value
+Einstein–de Sitter has no free parameter of shape. The offset, its one free number, cannot bend its curve.
 
-[The age of the universe for Planck's parameters, Einstein–de Sitter and SH0ES's $H_0$](preset:AGE_OF_THE_UNIVERSE) sets the age each $H_0$ implies, with $\sigma$ propagated from the $H_0$ and $\Omega_m$. Planck's parameters give 13.795 ± 0.142 Gyr (Planck prints 13.797 ± 0.023, narrower for its $H_0$–$\Omega_m$ correlation); SH0ES's $H_0$ with Planck's $\Omega_m$ gives 12.722 ± 0.199 Gyr; Einstein–de Sitter gives 9.677 Gyr at Planck's $H_0$ and 8.925 Gyr at SH0ES's.
+[The age of the universe for Planck's parameters, Einstein–de Sitter and SH0ES's $H_0$](preset:AGE_OF_THE_UNIVERSE) sets
+the age each $H_0$ implies, with $\sigma$ propagated from the $H_0$ and $\Omega_m$. Planck's parameters give 13.795 ±
+0.142 Gyr (Planck prints 13.797 ± 0.023, narrower for its $H_0$–$\Omega_m$ correlation). SH0ES's $H_0$ with Planck's
+$\Omega_m$ gives 12.722 ± 0.199 Gyr. Einstein–de Sitter gives 9.677 Gyr at Planck's $H_0$ and 8.925 Gyr at SH0ES's.
 
-Planck's age and the SH0ES-$H_0$ age are both outputs of flat $\Lambda$CDM, so neither measures the other: their ratio is the ratio of the $H_0$, the tension restated. The measurement is the oldest globular clusters' age of the universe, 13.5 (+0.16 −0.14 stat., ± 0.5 sys.) Gyr (Valcin et al. 2020), which needs no cosmological model; with $\sigma = 0.522$ Gyr both $\Lambda$CDM ages agree (0.57$\sigma$ and 1.49$\sigma$) and the matter-only ages fall 7.32$\sigma$ and 8.76$\sigma$ short. This matters because a matter-only universe at either measured $H_0$ is younger than its oldest stars.
+Planck's age and the SH0ES-$H_0$ age are both outputs of flat $\Lambda$CDM, so neither measures the other: their ratio
+is the ratio of the $H_0$, the tension restated. The measurement is the oldest globular clusters' age of the universe,
+13.5 (+0.16 −0.14 stat., ± 0.5 sys.) Gyr (Valcin et al. 2020), which needs no cosmological model. With $\sigma = 0.522$
+Gyr both $\Lambda$CDM ages agree (0.57$\sigma$ and 1.49$\sigma$) and the matter-only ages fall 7.32$\sigma$ and
+8.76$\sigma$ short. This matters because a matter-only universe at either measured $H_0$ is younger than its oldest
+stars.
 
 [The Hubble tension: Planck's $H_0$ and SH0ES's $H_0$ in $\sigma$](preset:HUBBLE_TENSION) takes the difference $73.04 - 67.36 = 5.68$ km s⁻¹ Mpc⁻¹ and divides it by the two uncertainties in quadrature, 1.17. The result is 4.85$\sigma$, in tension, short of five.
 
-The two $H_0$ measure different things: Planck's is inferred from the acoustic scale of the microwave background under flat $\Lambda$CDM, SH0ES's from nearby distances, Cepheids calibrating supernovae, with the model entering only through a low-redshift series of the distance law. This matters because the difference is a test of the flat $\Lambda$CDM model at the level of its Hubble constant, and the result does not yet decide it.
+The two $H_0$ measure different things: Planck's is inferred from the acoustic scale of the microwave background under
+flat $\Lambda$CDM, SH0ES's from nearby distances, Cepheids calibrating supernovae, with the model entering only through
+a low-redshift series of the distance law. This matters because the difference is a test of the flat $\Lambda$CDM model
+at the level of its Hubble constant. The result does not yet decide it.
 
 ## An expanding scene
 
-The three presets are calculators: their scenes hold free galaxies in the empty universe's flow, and every figure of the expansion's history comes from the integrals. `docs/project/plans/worlds.md`, section 6, asks that a preset be a world first. The world version is built: comoving galaxies in the Scene, placed by comoving coordinates and moved by a scale factor $a(t)$ that the scene integrates from the Friedmann equation, so that the run itself decelerates in Einstein–de Sitter and accelerates in flat $\Lambda$CDM, and a light ray crossing the scene accumulates the redshift and the luminosity distance that the calculator now gives as integrals.
+The three presets are calculators: their scenes hold free galaxies in the empty universe's flow. Every figure of the
+expansion's history comes from the integrals. `docs/project/plans/worlds.md`, section 6, asks that a preset be a world
+first. The world version is built: comoving galaxies in the Scene, placed by comoving coordinates and moved by a scale
+factor $a(t)$ that the scene integrates from the Friedmann equation. So that the run itself decelerates in Einstein–de
+Sitter and accelerates in flat $\Lambda$CDM. A light ray crossing the scene accumulates the redshift and the luminosity
+distance that the calculator now gives as integrals.
 
-The world version runs in the Scene: [the expanding universe, a grid of comoving galaxies seen from one corner, from z = 3 to today](preset:EXPANDING_UNIVERSE). The reader sees the grid grow from 62.5 Mpc between neighbours at $z = 3$ to 250 Mpc today, with the readings beside it: each galaxy's proper distance, its recession speed $H d$, and the travel time of the light it emits. The run marks the turn from deceleration to acceleration as an event, at $z = 0.631$ and 7.70 Gyr after the big bang, where the recession speed of the far galaxy is least (62 770 km/s). Each galaxy is a body on a prescribed path, $a(t)$ times its comoving position, so the sandbox draws it.
+The world version runs in the Scene: [the expanding universe, a grid of comoving galaxies seen from one corner, from z =
+3 to today](preset:EXPANDING_UNIVERSE). The reader sees the grid grow from 62.5 Mpc between neighbours at $z = 3$ to 250
+Mpc today, with the readings beside it: each galaxy's proper distance, its recession speed $H d$. The travel time of the
+light it emits. The run marks the turn from deceleration to acceleration as an event, at $z = 0.631$ and 7.70 Gyr after
+the big bang, where the recession speed of the far galaxy is least (62 770 km/s). Each galaxy is a body on a prescribed
+path, $a(t)$ times its comoving position, so the sandbox draws it.
 
-The family of universes in the same grid, each a preset: [Einstein–de Sitter, the matter-only universe that decelerates for ever](preset:EXPANDING_EINSTEIN_DE_SITTER), [$\Omega_\Lambda = 0.5$, where the turn comes at $z = 0.26$](preset:EXPANDING_LAMBDA_HALF), and [$\Omega_\Lambda = 0.9$, where it comes at $z = 1.62$](preset:EXPANDING_LAMBDA_NINETY). Each runs from $z = 3$ to today on the same clock, and the figures are read from its run.
+The family of universes in the same grid, each a preset: [Einstein–de Sitter, the matter-only universe that decelerates
+for ever](preset:EXPANDING_EINSTEIN_DE_SITTER), [$\Omega_\Lambda = 0.5$, where the turn comes at $z =
+0.26$](preset:EXPANDING_LAMBDA_HALF), and [$\Omega_\Lambda = 0.9$, where it comes at $z =
+1.62$](preset:EXPANDING_LAMBDA_NINETY). Each runs from $z = 3$ to today on the same clock. The figures are read from its
+run.

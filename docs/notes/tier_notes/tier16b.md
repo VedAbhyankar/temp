@@ -58,7 +58,9 @@ The first term $\alpha^2/(2n^2)$ is the Bohr energy of Tier 14b, a function of $
 
 ## The $n = 2$ splitting
 
-The figures of this lesson are the engine's closed forms in binary64: estimates, each splitting a difference of energies about $10^5$ times larger, so its rounding stays below $10^{-10}$ of it, far below the last digit shown, and the distances in $\sigma$ statistical (A0.40).
+The figures of this lesson are the engine's closed forms in binary64: estimates, each splitting a difference of energies
+about $10^5$ times larger. So its rounding stays below $10^{-10}$ of it, far below the last digit shown. The distances
+in $\sigma$ statistical (A0.40).
 
 For $n = 2$, the two levels $2P_{3/2}$ and $2P_{1/2}$ have $\delta = 2$ and $\delta = 1$. The $\alpha^4$ bracket is $(1/\delta - 3/8)$: $1/8$ for $\delta = 2$ and $5/8$ for $\delta = 1$. The difference is
 
@@ -72,7 +74,11 @@ The exact Dirac value with $\mu$, from the closed form, is $0.3650421\ \mathrm{c
 
 ## The residual budget
 
-The table reads each term in the splitting $2P_{3/2} - 2P_{1/2}$ against NIST's $0.3658881\ \mathrm{cm^{-1}}$. Its standard uncertainty is $5 \times 10^{-7}\ \mathrm{cm^{-1}}$, or 14.99 kHz, from the two level uncertainties the ASD prints ($3 \times 10^{-7}$ and $4 \times 10^{-7}\ \mathrm{cm^{-1}}$) added in quadrature; their correlation is not printed, so this is an estimate. The residual is the theory less NIST. Three agree within the standard uncertainty; five disagree.
+The table reads each term in the splitting $2P_{3/2} - 2P_{1/2}$ against NIST's $0.3658881\ \mathrm{cm^{-1}}$. Its
+standard uncertainty is $5 \times 10^{-7}\ \mathrm{cm^{-1}}$, or 14.99 kHz, from the two level uncertainties the ASD
+prints ($3 \times 10^{-7}$ and $4 \times 10^{-7}\ \mathrm{cm^{-1}}$) added in quadrature. Their correlation is not
+printed, so this is an estimate. The residual is the theory less NIST. Three agree within the standard uncertainty; five
+disagree.
 
 | Theory | Splitting | Residual against NIST | In standard uncertainties |
 |---|---|---|---|
@@ -80,7 +86,15 @@ The table reads each term in the splitting $2P_{3/2} - 2P_{1/2}$ against NIST's 
 | Dirac, with $\mu$ (A16b.1) | 0.3650421 $\mathrm{cm^{-1}}$ = 10 943.69 MHz | −25.361 MHz (−8.46 × 10⁻⁴ $\mathrm{cm^{-1}}$) | −1692 σ |
 | Dirac plus $a_e$ (A16b.3) | 0.3658878 $\mathrm{cm^{-1}}$ = 10 969.04 MHz | −7.9 kHz (−2.6 × 10⁻⁷ $\mathrm{cm^{-1}}$) | −0.53 σ |
 
-The Dirac residual of −25.361 MHz comes from the electron's magnetic anomaly, $a_e = 1.15965 \times 10^{-3}$ (Fan, Myers, Sukra and Gabrielse 2023, Tier 0's record `G_FACTOR_ANOMALY`, read by Tiers 16b and 17b alike). The Dirac equation gives $g_s = 2$ exactly, and $a_e$ is the measured departure from that value; the equation itself is sound at this order. The anomaly accounts for 25.353 MHz of the 25.361 MHz. What is left, −7.9 kHz, is of the size the outside terms are expected to have: the recoil and radiative terms that A16b.1 and A16b.3 bound, of scale $\alpha(Z\alpha)^6\,mc^2/n^3 = 5.7 \times 10^{-7}\ \mathrm{cm^{-1}}$ (17 kHz) at $n = 2$, and the recoil scale $(m/M)^2\alpha^4\,mc^2 = 3.5 \times 10^{-6}\ \mathrm{cm^{-1}}$ (104 kHz). The check in `check_recoil_scale` refuses any residual beyond their sum.
+The Dirac residual of −25.361 MHz comes from the electron's magnetic anomaly, $a_e = 1.15965 \times 10^{-3}$ (Fan,
+Myers, Sukra and Gabrielse 2023, Tier 0's record `G_FACTOR_ANOMALY`, read by Tiers 16b and 17b alike). The Dirac
+equation gives $g_s = 2$ exactly, and $a_e$ is the measured departure from that value. The equation itself is sound at
+this order. The anomaly accounts for 25.353 MHz of the 25.361 MHz. What is left, −7.9 kHz, is of the size the outside
+terms are expected to have: the recoil and radiative terms that A16b.1 and A16b.3 bound, of scale
+$\alpha(Z\alpha)^6\,mc^2/n^3 = 5.7 \times 10^{-7}\ \mathrm{cm^{-1}}$ (17 kHz) at $n = 2$.
+
+The recoil scale $(m/M)^2\alpha^4\,mc^2 = 3.5 \times 10^{-6}\ \mathrm{cm^{-1}}$ (104 kHz). The check in
+`check_recoil_scale` refuses any residual beyond their sum.
 
 The run [HYDROGEN_RESIDUAL_BUDGET](preset:HYDROGEN_RESIDUAL_BUDGET) reads this table one line at a time, with each line's figure from the engine. The reader sees the −25.361 MHz of Dirac's residual, then the anomaly's +25.353 MHz take it to −7.9 kHz, which is −0.53 standard uncertainties and inside the recoil and QED scales of 104 kHz and 17 kHz.
 
@@ -106,7 +120,9 @@ $$
 \frac{a_e\,\alpha^4\mu^3c^2}{16\,m^2} = 25.353\ \mathrm{MHz}.
 $$
 
-At $l = 1$ the other two terms of the Pauli reduction do not split the doublet: the relativistic kinetic correction depends on $n$ and $l$ alone, and the Darwin term acts only on states with $l = 0$. The whole order-$\alpha^4$ splitting of $2P$ is the spin–orbit term's, so the anomaly's $2a_e$ is the entire anomaly correction at this order.
+At $l = 1$ the other two terms of the Pauli reduction do not split the doublet: the relativistic kinetic correction
+depends on $n$ and $l$ alone. The Darwin term acts only on states with $l = 0$. The whole order-$\alpha^4$ splitting of
+$2P$ is the spin–orbit term's. So the anomaly's $2a_e$ is the entire anomaly correction at this order.
 
 The same factor, scaled by $8/n^3$, gives the $n = 3$ doublet its anomaly of 7.512 MHz. The run [HYDROGEN_FINE_STRUCTURE](preset:HYDROGEN_FINE_STRUCTURE) shows Dirac plus $a_e$ at $n = 3$ at 3250.090 MHz, 9.9 kHz above the ASD's 3P levels. The reader sees that row marked undecided, since the lines query prints no uncertainty for those levels.
 
@@ -116,7 +132,9 @@ In Dirac's levels, $2S_{1/2}$ and $2P_{1/2}$ are one level: both have $n = 2$ an
 
 The measured shift is 1057.845 MHz (Lundeen and Pipkin 1981, as CODATA quotes it, 1057.845(9) MHz). Lamb and Retherford (1947) found it by microwave methods in 1947, the first measurement that the 2S and 2P levels differ. The ASD's levels give $2S_{1/2} - 2P_{1/2} = 0.0352860\ \mathrm{cm^{-1}} = 1057.847$ MHz, within 0.24 of the measurement's uncertainty.
 
-The residual is the whole shift, 1057.845 MHz: Dirac's levels cannot give it. The radiative corrections (the electron's self-energy and the vacuum polarisation) shift the s states more than the p states, and they are not in the Dirac equation. They are Tier 17b's work, and `lamb_residual_mhz` holds the residual until then.
+The residual is the whole shift, 1057.845 MHz: Dirac's levels cannot give it. The radiative corrections (the electron's
+self-energy and the vacuum polarisation) shift the s states more than the p states. They are not in the Dirac equation.
+They are Tier 17b's work, and `lamb_residual_mhz` holds the residual until then.
 
 The run [LAMB_SHIFT_RESIDUAL](preset:LAMB_SHIFT_RESIDUAL) shows Dirac's zero beside the measured 1057.845 MHz and the ASD's 1057.847 MHz. The reader sees both rows marked "disagrees", at 117 538 and 117 620 standard uncertainties, and the ASD's value 0.24 standard uncertainties from the measurement.
 
@@ -130,7 +148,9 @@ Lamb, W. E. and Retherford, R. C., 1947, Fine structure of the hydrogen atom by 
 
 Lundeen, S. R. and Pipkin, F. M., 1981, Measurement of the Lamb shift in hydrogen, n = 2, Physical Review Letters 46, 232–235, doi:10.1103/PhysRevLett.46.232 (checked against Crossref; the value is as CODATA quotes it, the text not read).
 
-Kramida, A., 2010, A critical compilation of experimental data on spectral lines and energy levels of hydrogen, deuterium, and tritium, Atomic Data and Nuclear Data Tables 96, 586–644, doi:10.1016/j.adt.2010.05.001 (checked against Crossref); NIST Atomic Spectra Database, version 5.12, H I.
+Kramida, A., 2010, A critical compilation of experimental data on spectral lines and energy levels of hydrogen,
+deuterium, and tritium, Atomic Data and Nuclear Data Tables 96, 586–644, doi:10.1016/j.adt.2010.05.001 (checked against
+Crossref). NIST Atomic Spectra Database, version 5.12, H I.
 
 Eides, M. I., Grotch, H. and Shelyuto, V. A., 2001, Physics Reports 342, 63 (the recoil and radiative scales; the DOI was not checked).
 
@@ -138,4 +158,8 @@ Tiesinga, E. et al., 2021, CODATA recommended values of the fundamental physical
 
 ## What is not in the tier
 
-The recoil coefficient beyond the reduced mass, the radiative corrections (the Lamb shift and the $\alpha(Z\alpha)^6$ terms), the hyperfine structure, and the derivation of $a_e$ are not in Tier 16b. The assumptions that bound them are A16b.1 (reduced mass, recoil bounded), A16b.2 (levels depend on $n$ and $j$ alone) and A16b.3 (the anomaly at leading order, as measured). Their registry is `physics/assumptions/tier16b.py`; Tier 16a's four assumptions are registered beside them in `docs/notes/ASSUMPTIONS.md`.
+The recoil coefficient beyond the reduced mass, the radiative corrections (the Lamb shift and the $\alpha(Z\alpha)^6$
+terms), the hyperfine structure. The derivation of $a_e$ are not in Tier 16b. The assumptions that bound them are A16b.1
+(reduced mass, recoil bounded), A16b.2 (levels depend on $n$ and $j$ alone) and A16b.3 (the anomaly at leading order, as
+measured). Their registry is `physics/assumptions/tier16b.py`. Tier 16a's four assumptions are registered beside them in
+`docs/notes/ASSUMPTIONS.md`.

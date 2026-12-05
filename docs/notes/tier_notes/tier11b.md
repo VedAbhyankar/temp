@@ -1,24 +1,42 @@
 # Tier 11b: induction
 
-This file holds the presets' lesson, "The presets", and the section "Re-openings"; the tier's derivations, which the modules of
-`physics/electromagnetism/induction/` cite by section name, are in `docs/project/plans/archive/tier11b.md` and `docs/notes/rigor/archive/tier11b_audit.md`
-until they are written here.
+This file holds the presets' lesson, "The presets", and the section "Re-openings". The tier's derivations, which the
+modules of `physics/electromagnetism/induction/` cite by section name, are in `docs/project/plans/archive/tier11b.md`
+and `docs/notes/rigor/archive/tier11b_audit.md` until they are written here.
 
 ## The presets
 
-Six worlds of this tier are presets. Each is run to its stop, and every figure below is printed by its run (`python tools/run_preset.py KEY`). The run prints each quantity in base units: kg m² s⁻² is the joule, kg m² s⁻³ A⁻¹ the volt, and kg m² s⁻² A⁻¹ the weber.
+Six worlds of this tier are presets. Each is run to its stop. Every figure below is printed by its run (`python
+tools/run_preset.py KEY`). The run prints each quantity in base units: kg m² s⁻² is the joule, kg m² s⁻³ A⁻¹ the volt,
+and kg m² s⁻² A⁻¹ the weber.
 
-In [A magnet through a ring: the EMF is -dΦ/dt](preset:MAGNET_THROUGH_A_RING) the magnet moves through the ring at 1 m/s from x = 0.15 m. At 0.3 s it is at x = −0.15 m, and the ring carries I = 0.00416471 ± 2.1e-06 A, with EMF = 7.1529e-06 ± 3.6e-12 kg m²/(s³ A) and flux 3.97384e-07 ± 4.7e-13 kg m²/(s² A). The ledger prints the work by the pushes as −2.02163e-06 ± 4e-12, the field gain as 2.31118e-12 ± 3.9e-15 and the heat as |x| ≤ 4e-05, and its gap, |x| ≤ 3.8e-05, is kept.
+In [A magnet through a ring: the EMF is -dΦ/dt](preset:MAGNET_THROUGH_A_RING) the magnet moves through the ring at 1 m/s
+from x = 0.15 m. At 0.3 s it is at x = −0.15 m. The ring carries I = 0.00416471 ± 2.1e-06 A, with EMF = 7.1529e-06 ±
+3.6e-12 kg m²/(s³ A) and flux 3.97384e-07 ± 4.7e-13 kg m²/(s² A). The ledger prints the work by the pushes as
+−2.02163e-06 ± 4e-12, the field gain as 2.31118e-12 ± 3.9e-15 and the heat as |x| ≤ 4e-05. Its gap, |x| ≤ 3.8e-05, is
+kept.
 
 In [Faraday's ring, 1831: a pulse at make and at break](preset:FARADAYS_RING_1831) the battery's coil and the galvanometer's coil are coupled. At 0.004 s the battery's coil carries I = 6.64862e-06 A and the galvanometer's I = 6.24587e-06 A. The sources supply 6.96485e-07 ± 4e-13 kg m²/s² and the heat is 6.96105e-07 ± 1.7e-13 kg m²/s²; the gap, 3.79434e-10 ± 8.5e-17, is kept.
 
 In [A magnet in a copper pipe falls slowly](preset:COPPER_PIPE_BRAKE) the magnet, its moment 0.7115 A m² from Levin's measured face field of 393 mT (`stack_moment(1)`), falls from y = 1.7 m and reaches y = 0 at t = 19.044 ± 7.2e-15 s, at v = −0.0893097 ± 3.5e-6 m/s. The pipe's heat is 0.100156 ± 0.00076 kg m²/s². The run marks the energy and momentum laws as changing, as the environment allows, because the eddy brake is a named force that acts besides the fields. The landing event is not validated: its window, 19.044 ± 0.0021 s, does not hold the calculator's moment. The historical passage time of 22.9 s has no stated uncertainty, so the evidence row reads undecided.
 
-In [One, two and three magnets in the pipe: where the point dipole fails](preset:COPPER_PIPE_STACKS) one, two and three magnets are released side by side at x = −0.05, 0 and 0.05 m, each a point dipole of the moment its own measured face field gives. At 3 s the single magnet is at y = 1.43288 ± 9.1e-05 m with v = −0.0893096 ± 5.5e-07 m/s, the pair at y = 1.5683 ± 4.5e-05 m with v = −0.0439641 ± 5.4e-07 m/s, and the trio at y = 1.60685 ± 3.2e-05 m with v = −0.0310839 ± 5.4e-07 m/s. The point-dipole rows read 19.0349, 38.6679 and 54.6907 s against the historical 22.9, 26.7 and 23.7 s; each is undecided, as no uncertainty is stated for the historical times. The stack's heat is 0.0477223 ± 0.00036 kg m²/s², and its energy and momentum laws are marked as changing, as above.
+In [One, two and three magnets in the pipe: where the point dipole fails](preset:COPPER_PIPE_STACKS) one, two and three
+magnets are released side by side at x = −0.05, 0 and 0.05 m, each a point dipole of the moment its own measured face
+field gives. At 3 s the single magnet is at y = 1.43288 ± 9.1e-05 m with v = −0.0893096 ± 5.5e-07 m/s, the pair at y =
+1.5683 ± 4.5e-05 m with v = −0.0439641 ± 5.4e-07 m/s. The trio at y = 1.60685 ± 3.2e-05 m with v = −0.0310839 ± 5.4e-07
+m/s. The point-dipole rows read 19.0349, 38.6679 and 54.6907 s against the historical 22.9, 26.7 and 23.7 s. Each is
+undecided, as no uncertainty is stated for the historical times. The stack's heat is 0.0477223 ± 0.00036 kg m²/s². Its
+energy and momentum laws are marked as changing, as above.
 
-In [A bar on rails slows as its current heats the circuit](preset:BAR_ON_RAILS) the bar starts at 2 m/s. At 0.2 s it is at x = 0.173133 ± 8.7e-05 m with v = 0.270671 ± 1.4e-13 m/s, against the calculator's x = 0.173046 m, which lies at the window's lower edge. The circuit's heat is 0.196442 ± 4.2e-07 kg m²/s², and the ledger's gap, |x| ≤ 1.8e-13, is kept. The run marks the energy and momentum laws as changing, as the environment allows, from t = 0.0002 s.
+In [A bar on rails slows as its current heats the circuit](preset:BAR_ON_RAILS) the bar starts at 2 m/s. At 0.2 s it is
+at x = 0.173133 ± 8.7e-05 m with v = 0.270671 ± 1.4e-13 m/s, against the calculator's x = 0.173046 m, which lies at the
+window's lower edge. The circuit's heat is 0.196442 ± 4.2e-07 kg m²/s². The ledger's gap, |x| ≤ 1.8e-13, is kept. The
+run marks the energy and momentum laws as changing, as the environment allows, from t = 0.0002 s.
 
-In [A world with Lenz's law reversed: the current runs away](preset:LENZ_REVERSED), which bends Lenz's law (A11.21), the magnet moving at 1 m/s reaches x = 0.147 ± 4.2e-15 m at 0.003 s. The ring's current has grown to I = −1.11814e+06 ± 1.5e+04 A, and its field energy to 166592 ± 4.7e+03 kg m²/s². The ledger reads BROKEN, with a gap of −333184 ± 4e+04 kg m²/s².
+In [A world with Lenz's law reversed: the current runs away](preset:LENZ_REVERSED), which bends Lenz's law (A11.21), the
+magnet moving at 1 m/s reaches x = 0.147 ± 4.2e-15 m at 0.003 s. The ring's current has grown to I = −1.11814e+06 ±
+1.5e+04 A. Its field energy to 166592 ± 4.7e+03 kg m²/s². The ledger reads BROKEN, with a gap of −333184 ± 4e+04 kg
+m²/s².
 
 ## Re-openings
 
@@ -32,12 +50,13 @@ $$
 -v \times  B = (v \cdot  \nabla)A - \nabla (v \cdot  A),
 $$
 
-so the code lacked $-\nabla (v \cdot  A)$, the field of the scalar potential $\phi  = v \cdot  A$, which is that of an electric dipole
-$p = v \times  m/c^2$. The omitted order is $(v/c)^2$, from B taken as the rest field carried along (no $\gamma$, no contraction),
-inside the quasi-static model error $(3/2)\epsilon^2$ that A11.26 carries (the audit's section 4.5 and sprint 5). Both fields
-have the curl $-\partial{}B/\partial{}t$, and ∮$\nabla \phi$ · dl $= 0$, so every circulation, EMF and curl is unchanged;
-the field at a place and the push q E on a charge were wrong. At (0, 3, 2) cm for $m = 1 A m^2$ along z and $v = 1 \mathrm{m}/\mathrm{s}$
-along x the engine gave (0, 2.13e-3, 0) V/m; the field is (0, −1.64e-4, −2.95e-3) V/m.
+so the code lacked $-\nabla (v \cdot  A)$, the field of the scalar potential $\phi  = v \cdot  A$, which is that of an
+electric dipole $p = v \times  m/c^2$. The omitted order is $(v/c)^2$, from B taken as the rest field carried along (no
+$\gamma$, no contraction), inside the quasi-static model error $(3/2)\epsilon^2$ that A11.26 carries (the audit's
+section 4.5 and sprint 5). Both fields have the curl $-\partial{}B/\partial{}t$, and ∮$\nabla \phi$ · dl $= 0$. So every
+circulation, EMF and curl is unchanged. The field at a place and the push q E on a charge were wrong. At (0, 3, 2) cm
+for $m = 1 A m^2$ along z and $v = 1 \mathrm{m}/\mathrm{s}$ along x the engine gave (0, 2.13e-3, 0) V/m. The field is
+(0, −1.64e-4, −2.95e-3) V/m.
 
 `CarriedMagnet.electric_at` now returns $(v \cdot  \nabla)A - \nabla (v \cdot  A)$, the second term by `calculus.gradient`. A11.25's text
 adds the statement. Test: `tests/test_tier11b_induced_field.py::test_a_carried_magnets_field_is_minus_v_cross_b_not_only_v_grad_a`.
@@ -60,11 +79,14 @@ uniform magnetization's own check. The record LEVIN_2006 now cites section III a
 count (its last printed digit; the paper gives no σ), and adds the three fields, the measured speeds 7.4, 6.4 and
 7.2 × 10⁻² m/s and the paper's model speeds 7.3, 5.8 and 6.9 × 10⁻² m/s, labelled as a model's output.
 
-The runs: one magnet passes the pipe in 19.04 s (26.04 s before; the time scales as p², 26.04 × (0.7115/0.8322)² =
-19.03 s), against the measured 22.9 s; the stacks at 3 s give 19.03, 38.67 and 54.69 s (26.04, 52.07 and 78.11 s
-before), against 22.9, 26.7 and 23.7 s. The point dipole's failure for the stacks stands; the paper's two-monopole
-model, its eq. (13), evaluated in `tools/book_figures/ch18.py` (`levin_model`), gives 23.35, 29.18 and 24.49 s with
-the wall thin at the inner radius, and 15.92, 21.16 and 18.59 s with the wall cut into shells. The engine's brake
-stays the point dipole of `eddy.drag_coefficient_of_wall`; the two-pole model lives in the book's figure script, a
-labelled estimate (Simpson's rule, its step error unbounded). The comparisons are undecided (A0.40).
-Ref: Y. Levin, F. L. da Silveira and F. B. Rizzato, Am. J. Phys. 74, 815 (2006), arXiv physics/0603270v2.
+The runs: one magnet passes the pipe in 19.04 s (26.04 s before; the time scales as p², 26.04 × (0.7115/0.8322)² = 19.03
+s), against the measured 22.9 s. The stacks at 3 s give 19.03, 38.67 and 54.69 s (26.04, 52.07 and 78.11 s before),
+against 22.9, 26.7 and 23.7 s. The point dipole's failure for the stacks stands. The paper's two-monopole model, its eq.
+(13), evaluated in `tools/book_figures/ch18.py` (`levin_model`), gives 23.35, 29.18 and 24.49 s with the wall thin at
+the inner radius, and 15.92, 21.16 and 18.59 s with the wall cut into shells.
+
+The engine's brake stays the point dipole of `eddy.drag_coefficient_of_wall`. The two-pole model lives in the book's
+figure script, a labelled estimate (Simpson's rule, its step error unbounded). The comparisons are undecided (A0.40).
+Ref: Y. Levin, F.
+
+L. da Silveira and F. B. Rizzato, Am. J. Phys. 74, 815 (2006), arXiv physics/0603270v2.

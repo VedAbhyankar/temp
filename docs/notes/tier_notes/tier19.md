@@ -20,7 +20,9 @@ $$
 \frac{dm}{dr} = 4\pi r^2\rho. \tag{2}
 $$
 
-These are the two equations of structure. Gravity is Tier 5's $G$ (A5.2); the star's gravity at each radius is the gravity of the mass inside it, which is Tier 5's shell theorem, so no uniform $g$ is assumed. At the Sun's surface the same law gives $g = GM_\odot/R_\odot^2 = 274$ m/s².
+These are the two equations of structure. Gravity is Tier 5's $G$ (A5.2). The star's gravity at each radius is the
+gravity of the mass inside it, which is Tier 5's shell theorem, so no uniform $g$ is assumed. At the Sun's surface the
+same law gives $g = GM_\odot/R_\odot^2 = 274$ m/s².
 
 Eliminating $m$, by multiplying (1) by $r^2/\rho$, differentiating in $r$ and using (2):
 
@@ -68,9 +70,14 @@ For $n = 3$, $\xi_1 = 6.896849$ and $\omega_3 = 2.018236$, so $\rho_c/\bar\rho =
 
 Eddington (1926, The Internal Constitution of the Stars, ch. VI) reached the index 3 from radiative equilibrium: if the share $\beta$ of the pressure carried by the gas is the same at every radius (which holds when the opacity times $L(r)/m(r)$ is constant), then $P_{\mathrm{gas}} = \beta P$ and $P_{\mathrm{rad}} = (1 - \beta)P = aT^4/3$ together give $P = K\rho^{4/3}$ with $K$ fixed by $\beta$ and $\mu$.
 
-The index 3 is therefore not an adiabat: the star's temperature gradient is radiative, and $P \propto \rho^{4/3}$ is the stratification that a constant $\beta$ imposes. The index-3 polytrope is a star whose pressure is set by its density alone, $P = K\rho^{4/3}$. The Sun's core is not a polytrope in detail; the model is kept as the standard first model because its mass, radius and central pressure follow in closed form from the Lane–Emden solution.
+The index 3 is therefore not an adiabat: the star's temperature gradient is radiative, and $P \propto \rho^{4/3}$ is the
+stratification that a constant $\beta$ imposes. The index-3 polytrope is a star whose pressure is set by its density
+alone, $P = K\rho^{4/3}$. The Sun's core is not a polytrope in detail. The model is kept as the standard first model
+because its mass, radius and central pressure follow in closed form from the Lane–Emden solution.
 
-The index 1.5 ($\gamma = 5/3$, a monatomic ideal gas) has $\xi_1 = 3.6538$ and $\omega = 2.7141$; its density ratio is 5.99 and its central temperature $7.58 \times 10^6$ K. The index 3 model's central pressure is 92.6 times the uniform ball's, its density ratio 54.18 times the mean: the star is far more concentrated than a uniform ball.
+The index 1.5 ($\gamma = 5/3$, a monatomic ideal gas) has $\xi_1 = 3.6538$ and $\omega = 2.7141$. Its density ratio is
+5.99 and its central temperature $7.58 \times 10^6$ K. The index 3 model's central pressure is 92.6 times the uniform
+ball's, its density ratio 54.18 times the mean: the star is far more concentrated than a uniform ball.
 
 ## The ideal gas and the mean molecular weight
 
@@ -94,11 +101,17 @@ With $\mu = 0.6135$ and the Sun's uniform-ball pressure, $T_c = 7.04 \times 10^6
 
 The standard model's centre (Table 5) is $T_c = 15.696 \times 10^6$ K, $\rho_c = 152.7$ g cm⁻³ $= 1.527 \times 10^5$ kg/m³ and $P_c = 2.342 \times 10^{17}$ erg cm⁻³ $= 2.342 \times 10^{16}$ Pa, printed to five, four and four digits with no uncertainty: model values, set beside the polytrope as statements.
 
-The caption prints $T_c$ in $10^7$ K and $\rho_c$ in $10^2$ g cm⁻³; the ideal gas at the centre's own $\mu_c$ gives $P = \rho_c kT_c/(\mu_c m_u) = 2.331 \times 10^{16}$ Pa with $10^6$ K and g cm⁻³, 0.5 per cent from the printed $P_c$, and a pressure a thousand times off with the caption's units, so the caption's powers of ten are misprints.
+The caption prints $T_c$ in $10^7$ K and $\rho_c$ in $10^2$ g cm⁻³. The ideal gas at the centre's own $\mu_c$ gives $P =
+\rho_c kT_c/(\mu_c m_u) = 2.331 \times 10^{16}$ Pa with $10^6$ K and g cm⁻³, 0.5 per cent from the printed $P_c$. A
+pressure a thousand times off with the caption's units. So the caption's powers of ten are misprints.
 
-The index 3 at the zero-age $\mu$ gives 0.766 of the standard $T_c$, 0.50 of its $\rho_c$ ($7.64 \times 10^4$ kg/m³) and 0.53 of its $P_c$ ($1.24 \times 10^{16}$ Pa); at today's central $\mu_c$ its $T_c$ is 1.068 of the standard value. The Sun lies between the two ends.
+The index 3 at the zero-age $\mu$ gives 0.766 of the standard $T_c$, 0.50 of its $\rho_c$ ($7.64 \times 10^4$ kg/m³) and
+0.53 of its $P_c$ ($1.24 \times 10^{16}$ Pa). At today's central $\mu_c$ its $T_c$ is 1.068 of the standard value. The
+Sun lies between the two ends.
 
-The radiation pressure at the centre is $aT^4/3$, and the check A19.1 states it as a share of the gas pressure: $4.6 \times 10^{-3}$ for the uniform ball, $9.6 \times 10^{-4}$ for the index 1.5, and $4.2 \times 10^{-4}$ for the index 3. The gas is ideal to a few parts in a thousand, so the model holds without radiation pressure entering the equation of state.
+The radiation pressure at the centre is $aT^4/3$. The check A19.1 states it as a share of the gas pressure: $4.6 \times
+10^{-3}$ for the uniform ball, $9.6 \times 10^{-4}$ for the index 1.5, and $4.2 \times 10^{-4}$ for the index 3. The gas
+is ideal to a few parts in a thousand. So the model holds without radiation pressure entering the equation of state.
 
 ## The virial estimate as a cross-check
 
@@ -120,7 +133,8 @@ $$
 \frac{\kappa L}{4\pi r^2 c} = \frac{GM}{r^2}, \qquad\text{so}\qquad L_{\mathrm{Edd}} = \frac{4\pi GMc}{\kappa}, \tag{6}
 $$
 
-which does not depend on $r$ (Eddington 1926). A star brighter than $L_{\mathrm{Edd}}$ would blow off its outer layers, and a star of mass $M$ and opacity $\kappa$ cannot be brighter than (6) in steady state with this opacity alone.
+which does not depend on $r$ (Eddington 1926). A star brighter than $L_{\mathrm{Edd}}$ would blow off its outer layers.
+A star of mass $M$ and opacity $\kappa$ cannot be brighter than (6) in steady state with this opacity alone.
 
 ### The opacity of electron scattering
 
@@ -130,9 +144,15 @@ $$
 \kappa = \frac{\sigma_T}{\mu_e m_u} = \frac{\sigma_T(1 + X)}{2m_u} = 0.04006\ \mathrm{m^2/kg} \times \frac{1 + X}{2} = 0.020031\,(1 + X)\ \mathrm{m^2/kg},
 $$
 
-with $\mu_e = 2/(1 + X)$ the mass per electron in units of $m_u$. The standard rounding is 0.2 cm²/g, that is 0.02 m²/kg, giving $\kappa = 0.02\,(1 + X)$ m²/kg (A19.2). The rounding is 0.16 per cent; counting hydrogen at its atomic mass 1.00794 u and metals at their own $Z/A$ moves $\kappa$ by up to 0.8 per cent more, so the form is within 0.7 per cent of the full count for any $X$ with $Z \le 0.05$, and the code carries a bound of 1 per cent in $L_{\mathrm{Edd}}$'s range.
+with $\mu_e = 2/(1 + X)$ the mass per electron in units of $m_u$. The standard rounding is 0.2 cm²/g, that is 0.02
+m²/kg, giving $\kappa = 0.02\,(1 + X)$ m²/kg (A19.2). The rounding is 0.16 per cent. Counting hydrogen at its atomic
+mass 1.00794 u and metals at their own $Z/A$ moves $\kappa$ by up to 0.8 per cent more. So the form is within 0.7 per
+cent of the full count for any $X$ with $Z \le 0.05$. The code carries a bound of 1 per cent in $L_{\mathrm{Edd}}$'s
+range.
 
-Free-free and bound-free absorption (by electrons passing ions, and by the inner electrons of the metals) add to $\kappa$: in the Sun's core they exceed electron scattering. Electron scattering alone is the smallest opacity a fully ionised gas has, so (6) with it is the largest luminosity, an upper bound; A19.2 names the choice.
+Free-free and bound-free absorption (by electrons passing ions, and by the inner electrons of the metals) add to
+$\kappa$: in the Sun's core they exceed electron scattering. Electron scattering alone is the smallest opacity a fully
+ionised gas has, so (6) with it is the largest luminosity, an upper bound. A19.2 names the choice.
 
 ### The numbers
 
@@ -147,14 +167,26 @@ The uncertainty of $L_{\mathrm{Edd}}$ is $G$'s relative range, carried in the `Q
 
 The polytrope with $n = 3$ and the Lane–Emden equation (4) describe hydrostatic equilibrium and the gas law, and nothing more. Two physical processes are missing, and the calculator's numbers carry their effects:
 
-- Energy transport. Equilibrium does not fix how the luminosity leaves the star: the energy equation $dL/dr = 4\pi r^2\rho\,\varepsilon$ (nuclear generation $\varepsilon$), and the temperature gradient, which is radiative (set by $\kappa$ and $L$) or convective (set by the adiabat). A polytrope fixes $P(\rho)$ and so fixes the temperature gradient implicitly, with no link to $L$. The index 3 has $P \propto \rho^{4/3}$ throughout, Eddington's constant-$\beta$ stratification, which is not the adiabat of the gas ($\gamma = 5/3$).
-- Composition gradients. $\mu$ in (5) is constant here. In the Sun the hydrogen fraction falls towards the centre as helium is made, so $\mu$ rises there from 0.61 to 0.85, and the temperature for a given pressure and density rises with it. The standard model includes this; the two ends computed above, $1.203 \times 10^7$ K and $1.676 \times 10^7$ K, bracket its $1.5696 \times 10^7$ K.
+- Energy transport. Equilibrium does not fix how the luminosity leaves the star: the energy equation $dL/dr = 4\pi
+  r^2\rho\,\varepsilon$ (nuclear generation $\varepsilon$). The temperature gradient, which is radiative (set by
+  $\kappa$ and $L$) or convective (set by the adiabat). A polytrope fixes $P(\rho)$ and so fixes the temperature
+  gradient implicitly, with no link to $L$. The index 3 has $P \propto \rho^{4/3}$ throughout, Eddington's
+  constant-$\beta$ stratification, which is not the adiabat of the gas ($\gamma = 5/3$).
+- Composition gradients. $\mu$ in (5) is constant here. In the Sun the hydrogen fraction falls towards the centre as
+  helium is made, so $\mu$ rises there from 0.61 to 0.85. The temperature for a given pressure and density rises with
+  it. The standard model includes this. The two ends computed above, $1.203 \times 10^7$ K and $1.676 \times 10^7$ K,
+  bracket its $1.5696 \times 10^7$ K.
 
-The polytrope is therefore a model of the equilibrium of a self-gravitating gas, and a check of the sizes of the quantities; the Sun's interior is not a polytrope in detail.
+The polytrope is therefore a model of the equilibrium of a self-gravitating gas. A check of the sizes of the quantities.
+The Sun's interior is not a polytrope in detail.
 
 ## Saha's ionisation and the Balmer lines
 
-The Balmer lines are strongest in the stars of class A. Payne (1925, p. 86) reports the maximum "in the neighborhood of Class A0"; Menzel had placed it at A3, and Payne thought no significant maximum could be derived, the intensity falling off rapidly beyond A5. Boltzmann's law (Tier 12) has the share of neutral atoms in the second level, $g_2\exp(-E_2/kT)/U_0$, rising with $T$ through the whole range, so excitation alone gives no peak. Saha (1920, 1921) supplied the factor that falls: the ionisation of the neutral atoms, which rises steeply with $T$.
+The Balmer lines are strongest in the stars of class A. Payne (1925, p. 86) reports the maximum "in the neighborhood of
+Class A0". Menzel had placed it at A3, and Payne thought no significant maximum could be derived, the intensity falling
+off rapidly beyond A5. Boltzmann's law (Tier 12) has the share of neutral atoms in the second level,
+$g_2\exp(-E_2/kT)/U_0$, rising with $T$ through the whole range, so excitation alone gives no peak. Saha (1920, 1921)
+supplied the factor that falls: the ionisation of the neutral atoms, which rises steeply with $T$.
 
 For $\mathrm{H} \rightleftharpoons \mathrm{p} + \mathrm{e}$ in equilibrium, with the electron density $n_e$,
 
@@ -164,7 +196,10 @@ $$
 
 with $g_p = 1$, $\chi = 13.598$ eV (the Rydberg energy with the reduced mass, CODATA 2018), and the factor 2 the electron's spin (its free-particle phase space). The neutral atom's partition function $U_0 = \sum 2n^2\exp(-E_n/kT)$ takes the ground state's weight 2 and the excited levels.
 
-Equation (7) is Boltzmann's law applied to a state whose electron is free. Set an atom in its ground state, of weight $g_1 = 2$, beside the same atom ionised, the proton of weight $g_p = 1$ and the electron with momentum in $d^3p$ and position in $d^3x$. The ionised state lies higher by $\chi + p^2/(2m_e)$, and its number of states is $2\,d^3x\,d^3p/h^3$: one per cell $h^3$ of phase space, times 2 for the spin. Boltzmann's law gives the ratio of the two populations as
+Equation (7) is Boltzmann's law applied to a state whose electron is free. Set an atom in its ground state, of weight
+$g_1 = 2$, beside the same atom ionised, the proton of weight $g_p = 1$ and the electron with momentum in $d^3p$ and
+position in $d^3x$. The ionised state lies higher by $\chi + p^2/(2m_e)$. Its number of states is $2\,d^3x\,d^3p/h^3$:
+one per cell $h^3$ of phase space, times 2 for the spin. Boltzmann's law gives the ratio of the two populations as
 
 $$
 \frac{n_p(p)}{n_1} = \frac{2g_p}{g_1}\exp\left(-\frac{\chi + p^2/(2m_e)}{kT}\right)\frac{d^3x\,d^3p}{h^3}.
@@ -186,17 +221,26 @@ $$
 
 Equation (9) is the product that the trigger asks for: the Boltzmann share times Saha's neutral fraction. It rises from zero, falls once $f$ does, and has a maximum. At $P_e = 20$ N/m² the maximum is at 9870 K with $N_2/N_{\mathrm{total}} = 8.74 \times 10^{-6}$.
 
-The value 20 N/m² is illustrative, and a model atmosphere sets its range: in the ATLAS9 model of Castelli and Kurucz (2003) for $T_{\mathrm{eff}} = 9750$ K, $\log g = 4.0$ (cgs) and solar composition, $P_e = n_e kT$ runs from 8 N/m² at a Rosseland optical depth of 0.1 to 51 N/m² at depth 1, and is about 38 N/m² at depth 2/3 (computed here from the grid file's $n_e$ and $T$, the depth integrated from its opacity column).
+The value 20 N/m² is illustrative. A model atmosphere sets its range: in the ATLAS9 model of Castelli and Kurucz (2003)
+for $T_{\mathrm{eff}} = 9750$ K, $\log g = 4.0$ (cgs) and solar composition, $P_e = n_e kT$ runs from 8 N/m² at a
+Rosseland optical depth of 0.1 to 51 N/m² at depth 1, and is about 38 N/m² at depth 2/3 (computed here from the grid
+file's $n_e$ and $T$, the depth integrated from its opacity column).
 
 The peak moves with $P_e$: 8790 K at 2 N/m², 9190 K at 5, 9520 K at 10, 9870 K at 20, 10 370 K at 50, and near 11 230 K at 200 N/m², above the range A19.3 admits (the scan refuses it). Across the model's photospheric range, 8 to 51 N/m², the peak lies between 9410 K and 10 390 K, and at 38 N/m² (depth 2/3) it is at 10 220 K.
 
-The class A0 dwarf has $T_{\mathrm{eff}} = 9700$ K in Pecaut and Mamajek's sequence (2013, Table 5; the 2022 version of the table, B9.5V 10 400 K and A1V 9300 K beside it, so about ±350 K for one subtype), and the model's peak at 20 N/m² lies 170 K above it, within one subtype. Boltzmann alone rises by a factor of 10.9 from 9000 K to 11 000 K, and $f$ falls from 0.76 to 0.07 across the same window.
+The class A0 dwarf has $T_{\mathrm{eff}} = 9700$ K in Pecaut and Mamajek's sequence (2013, Table 5; the 2022 version of
+the table, B9.5V 10 400 K and A1V 9300 K beside it, so about ±350 K for one subtype). The model's peak at 20 N/m² lies
+170 K above it, within one subtype. Boltzmann alone rises by a factor of 10.9 from 9000 K to 11 000 K, and $f$ falls
+from 0.76 to 0.07 across the same window.
 
 ### The partition function's cut (A19.3)
 
 $U_0$ diverges as the levels are summed without limit: each term tends to $2n^2\exp(-\chi/kT)$. The model cuts the sum at $n = 10$ (HYDROGEN_LEVEL_CUT), which stands for the dissolution of the highest levels by the fields of the ions.
 
-The check doubles the cut: at 9870 K the change in $U_0$ from $n = 10$ to $n = 20$ is $3.0 \times 10^{-4}$, and the calculator refuses any temperature where it exceeds $2 \times 10^{-3}$, above 11 200 K. The cut is a model's choice, since the full sum has no limit, and its effect is shown: below 11 200 K a cut at 20 in place of 10 moves $U_0$ by less than $2 \times 10^{-3}$, and moves the peak at 20 N/m² by less than 5 K (9870 K with either cut).
+The check doubles the cut: at 9870 K the change in $U_0$ from $n = 10$ to $n = 20$ is $3.0 \times 10^{-4}$. The
+calculator refuses any temperature where it exceeds $2 \times 10^{-3}$, above 11 200 K. The cut is a model's choice,
+since the full sum has no limit. Its effect is shown: below 11 200 K a cut at 20 in place of 10 moves $U_0$ by less than
+$2 \times 10^{-3}$, and moves the peak at 20 N/m² by less than 5 K (9870 K with either cut).
 
 The continuum lowering that sets the physical cut is not computed here. Its size is that of the Inglis and Teller estimate, $\log_{10} n_e = 23.26 - 7.5\log_{10} n_{\max}$ with $n_e$ in cm⁻³: at $n_e = 1.5 \times 10^{14}$ cm⁻³, the electron density at the peak, the last discrete level is near $n = 16$.
 
@@ -204,13 +248,22 @@ The continuum lowering that sets the physical cut is not computed here. Its size
 
 Saha (1920, 1921) wrote the ionisation of an atom in a stellar atmosphere as a chemical equilibrium, the reaction isochore with the electron as one of the reacting gases, and read the spectral sequence as a sequence of temperature: a line appears or vanishes as its atom's stage of ionisation is filled or emptied. He fixed the temperatures by the marginal appearance of the lines and took the atmosphere's pressure as an assumed value.
 
-Fowler and Milne (1923) turned the argument round: the temperature at which a line is strongest depends on the electron pressure and not on the element's abundance, so the maxima of the lines fix the temperature scale and the pressures of the reversing layer, which came out far lower than Saha had taken. Payne (1925) measured the lines across the sequence, set the temperature scale from the maxima on Fowler and Milne's theory, and read the abundances from the marginal appearances. The ionisation equation is Saha's; the maximum method, and the pressures, are Fowler and Milne's; the survey and the abundances are Payne's. (Fowler and Milne 1923 is cited from its record; its text was not read.)
+Fowler and Milne (1923) turned the argument round: the temperature at which a line is strongest depends on the electron
+pressure and not on the element's abundance. So the maxima of the lines fix the temperature scale and the pressures of
+the reversing layer, which came out far lower than Saha had taken. Payne (1925) measured the lines across the sequence,
+set the temperature scale from the maxima on Fowler and Milne's theory, and read the abundances from the marginal
+appearances. The ionisation equation is Saha's. The maximum method, and the pressures, are Fowler and Milne's.
+
+The survey and the abundances are Payne's. (Fowler and Milne 1923 is cited from its record; its text was not read.)
 
 ### Payne's abundances
 
 Payne's relative abundances are the reciprocals of the fractional concentrations at which an element's lines first appear, the marginal appearance (p. 184). Her Table XXVIII prints the logarithm of the relative abundance, $a_r$: hydrogen 11, helium 8.3, silicon 4.8, calcium 4.8 (the H value from the page image, the others from the text).
 
-Her comment on the two elements whose lines are the most persistent is on p. 188: "The enormous abundance derived for these elements in the stellar atmosphere is almost certainly not real." The scale is her own, and $a_r$ is not a mass fraction; the modern hydrogen mass fraction is $X_{\mathrm{init}} = 0.7077$ (Bahcall et al. 2001, Table 5), the value the Sun's polytrope uses.
+Her comment on the two elements whose lines are the most persistent is on p. 188: "The enormous abundance derived for
+these elements in the stellar atmosphere is almost certainly not real." The scale is her own, and $a_r$ is not a mass
+fraction. The modern hydrogen mass fraction is $X_{\mathrm{init}} = 0.7077$ (Bahcall et al. 2001, Table 5), the value
+the Sun's polytrope uses.
 
 ## In the simulation
 
@@ -218,13 +271,14 @@ Both presets are calculator presets: one body at rest, stopped after one second,
 
 - [The Sun as a polytrope](preset:SUN_AS_A_POLYTROPE): the uniform ball, $n = 1.5$ and $n = 3$, central density, pressure and temperature, against the standard model.
 - [Eddington's limit](preset:EDDINGTON_LIMIT): $L_{\mathrm{Edd}}$ for the Sun and for 100 solar masses, beside the Sun's luminosity.
-- [The Balmer lines' peak](preset:BALMER_PEAK): the $n = 2$ share of hydrogen against the temperature, Boltzmann's share alone beside it, and the peak at 9870 K with Saha's neutral fraction.
+- [The Balmer lines' peak](preset:BALMER_PEAK): the $n = 2$ share of hydrogen against the temperature, Boltzmann's share
+  alone beside it. The peak at 9870 K with Saha's neutral fraction.
 
 ## Re-openings (owner ruling note 125)
 
 1. Saha's equation moved to Tier 14d (its first step). The module `physics/stars/saha.py` was at first a re-export shim:
-   every name its callers import is read from `physics.quantum.statistics.saha`, and no figure changes (BALMER_PEAK
-   and the Tier 19 tests give the same values to the last digit, checked before and after).
+   every name its callers import is read from `physics.quantum.statistics.saha`. No figure changes (BALMER_PEAK and the
+   Tier 19 tests give the same values to the last digit, checked before and after).
 2. The stellar functions (Boltzmann's n = 2 share, the Balmer share N_2 / N_total and its peak, and Payne's abundances)
    return to this module from the shim, which is replaced: the module imports the law from Tier 14d and keeps only what
    is a star's. The callers import each name from the module it lives in (note 125); no figure changes.
@@ -245,23 +299,38 @@ Both presets are calculator presets: one body at rest, stopped after one second,
 - Prsa, A. et al. (2016), "Nominal values for selected solar and planetary quantities", The Astronomical Journal 152, 41, for the IAU 2015 solar constants (`physics/stars/units.py`).
 - Saha, M. N. (1920), "Ionization in the solar chromosphere", Philosophical Magazine 40, 472–488, doi:10.1080/14786441008636148. Confirmed in Crossref; the text was not read.
 - Saha, M. N. (1921), "On a physical theory of stellar spectra", Proceedings of the Royal Society A 99, 135–153, doi:10.1098/rspa.1921.0029; read in the scan at <https://archive.org/details/philtrans09879780>, pp. 139–140 as printed.
-- Payne, C. H. (1925), Stellar Atmospheres, Harvard Observatory Monographs 1; read in the scan at <https://archive.org/details/in.ernet.dli.2015.212833>: Table XXVIII at p. 184 (the page image), the quotations at pp. 86 and 188 (the text layer, whose page marks are OCR).
+- Payne, C. H. (1925), Stellar Atmospheres, Harvard Observatory Monographs 1. Read in the scan at
+  <https://archive.org/details/in.ernet.dli.2015.212833>: Table XXVIII at p. 184 (the page image), the quotations at pp.
+  86 and 188 (the text layer, whose page marks are OCR).
 - Inglis, D. R. and Teller, E. (1939), "Ionic depression of series limits in one-electron spectra", The Astrophysical Journal 90, 439, doi:10.1086/144118, for the estimate of the last discrete level. Confirmed in Crossref; the text was not read.
 - Fowler, R. H. and Milne, E. A. (1923), "The intensities of absorption lines in stellar spectra, and the temperatures and pressures in the reversing layers of stars", Monthly Notices of the Royal Astronomical Society 83, 403–424, doi:10.1093/mnras/83.7.403. Confirmed in Crossref; the text was not read.
 - Castelli, F. and Kurucz, R. L. (2003), "New grids of ATLAS9 model atmospheres", IAU Symposium 210, A20, arXiv:astro-ph/0405087; the model ap00t9750g40k2odfnew.dat read from the grid at <https://wwwuser.oats.inaf.it/fiorella.castelli/grids/gridp00k2odfnew/> for $P_e$ against depth.
-- Pecaut, M. J. and Mamajek, E. E. (2013), "Intrinsic colors, temperatures, and bolometric corrections of pre-main sequence stars", The Astrophysical Journal Supplement Series 208, 9, arXiv:1307.2657, Table 5; read in its updated form, version 2022.04.16, archived on 2026-10-17 as `simulation/datasets/files/EEM_dwarf_UBVIJHK_colors_Teff_2026-10-17.txt` (from <https://www.pas.rochester.edu/~emamajek/EEM_dwarf_UBVIJHK_colors_Teff.txt>); the record STELLAR_TYPES reads A0V 9700 K from it.
+- Pecaut, M. J. and Mamajek, E. E. (2013), "Intrinsic colors, temperatures, and bolometric corrections of pre-main
+  sequence stars", The Astrophysical Journal Supplement Series 208, 9, arXiv:1307.2657, Table 5. Read in its updated
+  form, version 2022.04.16, archived on 2026-10-17 as
+  `simulation/datasets/files/EEM_dwarf_UBVIJHK_colors_Teff_2026-10-17.txt` (from
+  <https://www.pas.rochester.edu/~emamajek/EEM_dwarf_UBVIJHK_colors_Teff.txt>). The record STELLAR_TYPES reads A0V 9700
+  K from it.
 - Tiesinga, E. et al. (2021), "CODATA recommended values of the fundamental physical constants: 2018", Reviews of Modern Physics 93, 025010, for $\chi$ and the electron and proton masses (`physics/stars/saha.py`).
-- The Sun's luminosity, $3.828 \times 10^{26}$ W, and the 100 solar-mass luminosity of $10^6 L_\odot$ are as stated in `physics/stars/units.py` and the preset explainer; the latter is illustrative and unsourced.
+- The Sun's luminosity, $3.828 \times 10^{26}$ W, and the 100 solar-mass luminosity of $10^6 L_\odot$ are as stated in
+  `physics/stars/units.py` and the preset explainer. The latter is illustrative and unsourced.
 
 ## 19.2 The main sequence's lifetime and mass scaling (slice 6)
 
 The polytrope of 19.1 has no source of energy. Two things are added on the pp chain of Tier 14e.3 and on Eddington's standard model. The lifetime is $t = f \varepsilon M c^2 / L$, with $\varepsilon$ = `NET_MEV` / ($4 m_p c^2$) = $0.0071224$ from the pp chain's net energy (A14e.7) and the burnt fraction $f$ in $[0.07, 0.12]$, the burnt hydrogen's share of the star's mass (A19.4, a labelled estimate; Kippenhahn, Weigert and Weiss 2012, the main-sequence chapter, to read). For the Sun this gives 7.4 to 12.6 Gyr at the present luminosity.
 
-The mass scaling is $a(\beta) = (4 - \beta)/(4 - 3\beta)$, derived in `physics/stars/main_sequence.py` from $L = (1 - \beta) L_{\mathrm{Edd}}$ and Eddington's quartic $(1 - \beta)/\beta^4 \propto \mu^4 M^2$ (A19.5). The exponent runs from 1 in the radiation limit to 3 in the gas limit; for the Sun $1 - \beta$ is $2.6e-5$ and $a = 2.9998$, so a solar-type star's luminosity goes as $M$ cubed in this model.
+The mass scaling is $a(\beta) = (4 - \beta)/(4 - 3\beta)$, derived in `physics/stars/main_sequence.py` from $L = (1 -
+\beta) L_{\mathrm{Edd}}$ and Eddington's quartic $(1 - \beta)/\beta^4 \propto \mu^4 M^2$ (A19.5). The exponent runs from
+1 in the radiation limit to 3 in the gas limit. For the Sun $1 - \beta$ is $2.6e-5$ and $a = 2.9998$. So a solar-type
+star's luminosity goes as $M$ cubed in this model.
 
-Not in this slice: the Kramers opacity's exponent (the radiative homology's radius dependence is not closed here); the comparison with the binaries of Torres, Andersen and Gimenez (2010), whose masses and luminosities are to read; the Sun's past luminosity in the lifetime.
+Not in this slice: the Kramers opacity's exponent (the radiative homology's radius dependence is not closed here). The
+comparison with the binaries of Torres, Andersen and Gimenez (2010), whose masses and luminosities are to read. The
+Sun's past luminosity in the lifetime.
 
-Literature: Eddington, The Internal Constitution of the Stars (1926), the standard model; Kippenhahn, Weigert and Weiss, Stellar Structure and Evolution (2012), the main-sequence lifetime (to read); Torres, Andersen and Giménez, Astronomy and Astrophysics Review 18, 67 (2010), the mass–luminosity data (to read).
+Literature: Eddington, The Internal Constitution of the Stars (1926), the standard model. Kippenhahn, Weigert and Weiss,
+Stellar Structure and Evolution (2012), the main-sequence lifetime (to read). Torres, Andersen and Giménez, Astronomy
+and Astrophysics Review 18, 67 (2010), the mass–luminosity data (to read).
 
 ### 19.2, second sprint: the Kramers exponent and the solar-mass estimate
 

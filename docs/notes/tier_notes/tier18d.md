@@ -7,8 +7,8 @@ presets: `simulation/presets/tier18d.py` (GROWTH_BASE, JEANS_DECOUPLING) with ex
 ## Trigger
 
 Tier 18a's H(z) is the smooth expansion and says nothing about a small overdensity. In an Einstein-de Sitter universe
-(Omega_m = 1) a fractional overdensity delta grows as a, exactly; in 18a's flat LambdaCDM it grows by the rate
-f = d ln D / d ln a, which is close to Omega_m(a)^0.55.
+(Omega_m = 1) a fractional overdensity delta grows as a, exactly. In 18a's flat LambdaCDM it grows by the rate f = d ln
+D / d ln a, which is close to Omega_m(a)^0.55.
 
 ## The equation
 
@@ -51,12 +51,12 @@ M_J = 1.4032e36 kg [1.3923, 1.4143] e36 kg (7.1e5 solar masses). The Jeans lengt
 
 The ranges are the 27 corners of the 3 sigma box of z_*, Omega_b h^2 and T0. The model errors are carried beside them:
 
-- The mu from Saha's x_e at z_* (x_e = 0.0038) is 1.220760. Saha's x_e is not the gas's: 18c puts Saha's tau = 1 at 1291,
-  above z_*, so Saha recombines too early and its x_e at z_* is a lower bound on the true one. The true x_e lies in
-  [0.0038, 1], and mu between 0.636365 (hydrogen fully ionised) and 1.220760 (`molecular_weight_bounds`). The
-  after-decoupling c_s then lies in [5788.6, 8017.4] m/s (`sound_speed_after_bounds`), and M_J, as mu^(-3/2), in
-  [7.1e5, 1.9e6] solar masses. That one-sided interval is the model error of the figures above, until the true x_e at
-  z_* is read; it is wider than the 3 sigma box of the inputs.
+- The mu from Saha's x_e at z_* (x_e = 0.0038) is 1.220760. Saha's x_e is not the gas's: 18c puts Saha's tau = 1 at
+  1291, above z_*, so Saha recombines too early and its x_e at z_* is a lower bound on the true one. The true x_e lies
+  in [0.0038, 1], and mu between 0.636365 (hydrogen fully ionised) and 1.220760 (`molecular_weight_bounds`). The
+  after-decoupling c_s then lies in [5788.6, 8017.4] m/s (`sound_speed_after_bounds`), and M_J, as mu^(-3/2), in [7.1e5,
+  1.9e6] solar masses. That one-sided interval is the model error of the figures above, until the true x_e at z_* is
+  read. It is wider than the 3 sigma box of the inputs.
 - The adiabatic law's first omitted term (the residual coupling of the gas to the photons after decoupling) is not
   computed: to read.
 
@@ -68,7 +68,10 @@ alone: dark matter's Jeans scale is not in this engine.
 
 ## The presets
 
-[Growth of structure](preset:GROWTH_BASE) runs the two hosts of the growth case, with the system's momentum, energy and angular momentum kept at their starts, and its growth values are the ones read above. [The Jeans scale at decoupling](preset:JEANS_DECOUPLING) runs to t = 1.1742296e13 ± 0.002 s, the decoupling epoch the preset names; the breakdown preset of Tier 18c stops at the same printed time, so the two runs agree on the epoch.
+[Growth of structure](preset:GROWTH_BASE) runs the two hosts of the growth case, with the system's momentum, energy and
+angular momentum kept at their starts. Its growth values are the ones read above. [The Jeans scale at
+decoupling](preset:JEANS_DECOUPLING) runs to t = 1.1742296e13 ± 0.002 s, the decoupling epoch the preset names. The
+breakdown preset of Tier 18c stops at the same printed time. So the two runs agree on the epoch.
 
 ## What is open
 
@@ -79,7 +82,9 @@ alone: dark matter's Jeans scale is not in this engine.
 
 ## Literature
 
-- Jeans, J. H. (1902), Phil. Trans. R. Soc. A 199, 1 (to read).
+- Jeans, J. H. (1902), Phil. Trans. R.
+
+  Soc. A 199, 1 (to read).
 - Lifshitz, E. M. (1946), J. Phys. (USSR) 10, 116 (to read).
 - Peebles, P. J. E. (1980), The Large-Scale Structure of the Universe (Princeton), the growth and the photon-baryon sound
   speed (to read: section numbers not yet taken).

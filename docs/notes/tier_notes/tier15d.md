@@ -8,10 +8,11 @@ ApJ 829, 55 (2016), doi:10.3847/0004-637X/829/1/55; arXiv:1606.02744, read 2026-
 the period decreases. The intrinsic period derivative, after the Galactic correction, is
 $(-2.398 \pm 0.004) \times 10^{-12}$ (Section 4.1, eq. 15).
 
-In Tier 5's vocabulary the trigger is this. A two-body orbit under Newton's gravity conserves its energy
-−G M m / (2a), so its semi-major axis a is constant, and by Kepler's third law $P = 2\pi \sqrt{a^3 / G M}$ its
-period is constant. A Tier 5 run predicts dP/$\mathrm{dt} = 0$ exactly. The measurement is $600 \sigma$ from zero. The test
-is `tests/test_tier15d_inspiral.py`, and its first case states this premise.
+In Tier 5's vocabulary the trigger is this. A two-body orbit under Newton's gravity conserves its energy −G M m / (2a).
+So its semi-major axis a is constant, and by Kepler's third law $P = 2\pi \sqrt{a^3 / G M}$ its period is constant. A
+Tier 5 run predicts dP/$\mathrm{dt} = 0$ exactly. The measurement is $600 \sigma$ from zero.
+
+The test is `tests/test_tier15d_inspiral.py`. Its first case states this premise.
 
 Tier 15d passes the trigger: its prediction, with the pulsar's masses, period and eccentricity, agrees
 with the measurement within $3\sigma$ (A0.40). Its test is the second case of that file.
@@ -55,9 +56,10 @@ $$
 \bar{h}_{\mathrm{ij}} = (4G / (c^4 r)) \int T_{\mathrm{ij}}(t - r/c, x') d^3x'.
 $$
 
-3. Conservation of the energy-momentum tensor, $\partial_{\mu} T^{\mu}\nu = 0$, turns the integral of T_ij into the second
-   time derivative of the mass quadrupole: $\int T$^ij $d^3x = (1/2c^2) d^2/\mathrm{dt}^2 \int T^{00}$ $x^i x^j d^3x$. In the slow limit
-   $T^{00} = \rho c^2$, so that is ½ $d^2I$_ij/dt² with I_ij = $\Sigma m x_i x_j$ (Newtonian), and h̄_ij = $(2G / (c^4 r))$ Ï_ij.
+3. Conservation of the energy-momentum tensor, $\partial_{\mu} T^{\mu}\nu = 0$, turns the integral of T_ij into the
+   second time derivative of the mass quadrupole: $\int T$^ij $d^3x = (1/2c^2) d^2/\mathrm{dt}^2 \int T^{00}$ $x^i x^j
+   d^3x$. In the slow limit $T^{00} = \rho c^2$. So that is ½ $d^2I$_ij/dt² with I_ij = $\Sigma m x_i x_j$ (Newtonian),
+   and h̄_ij = $(2G / (c^4 r))$ Ï_ij.
 4. Take the transverse-traceless part of the wave. Its amplitude is h^TT_ij = $(2G / (c^4 r))$ Ï_ij^TT.
 5. The power carried away is $P = (G / 5c^5)$ ⟨ dddot{Q}_ij dddot{Q}_ij ⟩ with the traceless quadrupole
    Q_ij = I_ij $- \delta$_ij I_kk / 3 (the Einstein quadrupole formula; Landau and Lifshitz, The Classical Theory of
@@ -94,9 +96,9 @@ $$
 $$
 
 
-$\dot{\omega}$ fixes $M = 2.82836$ M_⊙ to a relative $1.5 \times 10^{-6}$; $\gamma$ then fixes $m_c = 1.39050$ M_⊙ to 0.001, and
-$m_p = M - m_c$, so the errors of $m_p$ and $m_c$ are equal and opposite. Since Ṗ_$b \propto m_p m_c M^{(-1/3)}$, a shift $\delta$ of
-$m_c$ at fixed M moves $\ln$|Ṗ_b| by
+$\dot{\omega}$ fixes $M = 2.82836$ M_⊙ to a relative $1.5 \times 10^{-6}$; $\gamma$ then fixes $m_c = 1.39050$ M_⊙ to
+0.001, and $m_p = M - m_c$. So the errors of $m_p$ and $m_c$ are equal and opposite. Since Ṗ_$b \propto m_p m_c
+M^{(-1/3)}$, a shift $\delta$ of $m_c$ at fixed M moves $\ln$|Ṗ_b| by
 
 $$
 (1/m_c - 1/m_p) \delta = 0.024 \delta;
@@ -104,13 +106,12 @@ $$
 
 for independent masses each would move it by about $0.6 \delta$. T_⊙ cancels: $\dot{\omega}$ gives T_$\odot M$, and $\gamma$ the ratio $m_c/M$.
 
-The engine's prediction, propagated from $\dot{\omega}$, $\gamma$, $P_b$ and e (`timing_period_derivative`), is
-Ṗ_$b = -2.40263 \times 10^{-12}$ with a standard uncertainty of $0.000056 \times 10^{-12}$, a range of three standard
+The engine's prediction, propagated from $\dot{\omega}$, $\gamma$, $P_b$ and e (`timing_period_derivative`), is Ṗ_$b =
+-2.40263 \times 10^{-12}$ with a standard uncertainty of $0.000056 \times 10^{-12}$, a range of three standard
 uncertainties, $\pm 0.00017 \times 10^{-12}$: the paper's printed $-2.40263 \pm 0.00005$ (Section 5, eq. 22). The four
-measurables are taken as independent (an estimate: their covariances are not printed; the paper's Monte Carlo
-over them gives 0.00005). Propagating the printed masses as independent instead gives $-2.40210 \pm 0.00200$: the
-masses' rounding to 0.001 drops 0.00038 M_⊙ from the sum, and the independent errors overstate the
-uncertainty 36 times.
+measurables are taken as independent (an estimate: their covariances are not printed; the paper's Monte Carlo over them
+gives 0.00005). Propagating the printed masses as independent instead gives $-2.40210 \pm 0.00200$: the masses' rounding
+to 0.001 drops 0.00038 M_⊙ from the sum. The independent errors overstate the uncertainty 36 times.
 
 The measurement is $-2.398 \pm 0.004 \times 10^{-12}$: the separation is $1.16 \sigma$ at the combined $\sigma$, within $3\sigma$, so the
 verdict is "agrees" (A0.40). The ratio of measured to predicted from the printed figures is $0.9981 \pm 0.0017$;
@@ -121,17 +122,18 @@ The preset HULSE_TAYLOR_DECAY runs the orbit and sets the prediction beside the 
 
 ## Sources and what was not read
 
-- arXiv:1606.02744 (Weisberg and Huang): read as a PDF on 2026-10-12. The masses, $P_b$, e, $\dot{\omega}$, $\gamma$ (Table 2 heads
-  its column ms but prints 0.004307, the value in seconds), the observed and intrinsic period derivatives, the ratio, and the printed prediction are as printed there. Its journal
-  volume, ApJ 829, 55, and DOI are confirmed by Crossref.
+- arXiv:1606.02744 (Weisberg and Huang): read as a PDF on 2026-10-12. The masses, $P_b$, e, $\dot{\omega}$, $\gamma$
+  (Table 2 heads its column ms but prints 0.004307, the value in seconds), the observed and intrinsic period
+  derivatives, the ratio. The printed prediction are as printed there. Its journal volume, ApJ 829, 55, and DOI are
+  confirmed by Crossref.
 - Peters and Mathews, Phys. Rev. 131, 435–440 (1963), doi:10.1103/PhysRev.131.435, confirmed by Crossref. Its text
   was not read: the formula for the averaged power is cited as Peters and Mathews' result.
 - Peters, Phys. Rev. 136, B1224–B1232 (1964), doi:10.1103/PhysRev.136.B1224, confirmed by Crossref. Its text was
   not read: the orbit average f(e) and the period derivative are cited to it as the orbit-averaged results.
 - Landau and Lifshitz, §110, and the linearised derivation in steps 1 to 5: from the standard text, unread
   in this sprint.
-- Figure 3 of Weisberg and Huang (the orbital decay against time, the points and the curve) is not read
-  numerically; the preset's cumulative shift is stated as the prediction only.
+- Figure 3 of Weisberg and Huang (the orbital decay against time, the points and the curve) is not read numerically. The
+  preset's cumulative shift is stated as the prediction only.
 
 ## The chirp: the leading-order sweep of a circular inspiral
 
@@ -174,16 +176,17 @@ on 2026-10-12 and confirmed by Crossref:
 - The source-frame chirp mass 28.1 solar masses is computed here from Table I's masses; the paper does not print it.
 - "Over 0.2 s" for the rise from 35 to 150 Hz, with no interval.
 
-Leading order from 35 Hz: $\tau = 0.165$ s, one standard uncertainty 0.016 s, range $\pm 0.049$ s, from the inputs alone.
-No $\sigma$ verdict against the printed 0.2 s: the figure has no interval, spans 35 to 150 Hz where $\tau$ spans 35 Hz to coalescence, and the leading order's truncation at 35 Hz is as large as the figure (below). The row is undecided.
+Leading order from 35 Hz: $\tau = 0.165$ s, one standard uncertainty 0.016 s, range $\pm 0.049$ s, from the inputs
+alone. No $\sigma$ verdict against the printed 0.2 s: the figure has no interval, spans 35 to 150 Hz where $\tau$ spans
+35 Hz to coalescence. The leading order's truncation at 35 Hz is as large as the figure (below). The row is undecided.
 
 ### Where the leading order stops (A15d.3)
 
-The expansion parameter is $v = (\pi G M f/c^3)^{(1/3)}$. For a sweep that takes only 𝓜, v uses the equal-mass total mass
-$M = 4^{(3/5)}$ 𝓜; for unequal masses it is larger, so the bound is applied too late. Blanchet's review of
-post-Newtonian theory (arXiv:1310.1528v5, 2024, a revision of Living Reviews in Relativity 17, 2, 2014; read
-2026-10-12) gives the frequency as a series in the dimensionless time to coalescence, $x(\tau)$, in its section on the
-phase and frequency evolution:
+The expansion parameter is $v = (\pi G M f/c^3)^{(1/3)}$. For a sweep that takes only 𝓜, v uses the equal-mass total
+mass $M = 4^{(3/5)}$ 𝓜. For unequal masses it is larger. So the bound is applied too late. Blanchet's review of
+post-Newtonian theory (arXiv:1310.1528v5, 2024, a revision of Living Reviews in Relativity 17, 2, 2014; read 2026-10-12)
+gives the frequency as a series in the dimensionless time to coalescence, $x(\tau)$, in its section on the phase and
+frequency evolution:
 
 
 $$
@@ -207,9 +210,9 @@ $$
 v \le \sqrt{0.1/3.865} = 0.161,
 $$
 
-where the 1.5PN term is −0.084. The 10 % is a stated
-choice, open for the owner to confirm. A caller may widen the bound, by name, up to BREAKDOWN_V_OVER_C =
-$1/\sqrt{3.865} = 0.509$, where the 1PN term equals the leading term; no bound above it is accepted.
+where the 1.5PN term is −0.084. The 10 % is a stated choice, open for the owner to confirm. A caller may widen the
+bound, by name, up to BREAKDOWN_V_OVER_C = $1/\sqrt{3.865} = 0.509$, where the 1PN term equals the leading term. No
+bound above it is accepted.
 
 For GW150914 the controlled bound falls at 3.8 Hz and the widest at 120.9 Hz. At 35 Hz, $v = 0.337$: the 1PN term is
 +0.44 of the leading term and the 1.5PN term −0.77. The partial sums of $\tau(35 \mathrm{Hz})$ are 0.165 s, 0.237 s and 0.111 s.
@@ -224,20 +227,22 @@ The preset GW150914_CHIRP runs the binary's orbit at 35 Hz and sets the sweep's 
 
 Source: Blanchet, Living Rev. Relativ. 17, 2 (2014), arXiv:1310.1528. The energy flux, from the paragraph "At long last,
 adding all pieces together", is F = (32/5) nu^2 x^5 [1 + (-1247/336 - 35 nu/12) x + 4 pi x^(3/2)]. The circular-orbit
-energy after eq. (373), Sect. 3.2.5, is E = -(mu c^2 gamma/2)[1 + (-7/4 + nu/4) gamma], and Kepler's law gives
-x = gamma[1 + (-1 + nu/3) gamma]; together E = -(mu c^2 x/2)[1 - (3/4 + nu/12) x]. Then dx/dt = -F/(dE/dx) gives
-df/dt = leading x [1 - (743/336 + 11 nu/4) x + 4 pi x^(3/2)]. The exact-fraction check is in
-tests/test_tier15d_waveform.py. The sign of the 1PN term is minus, the tail plus.
+energy after eq. (373), Sect. 3.2.5, is E = -(mu c^2 gamma/2)[1 + (-7/4 + nu/4) gamma], and Kepler's law gives x =
+gamma[1 + (-1 + nu/3) gamma]. Together E = -(mu c^2 x/2)[1 - (3/4 + nu/12) x]. Then dx/dt = -F/(dE/dx) gives df/dt =
+leading x [1 - (743/336 + 11 nu/4) x + 4 pi x^(3/2)]. The exact-fraction check is in tests/test_tier15d_waveform.py. The
+sign of the 1PN term is minus, the tail plus.
 
-The code is physics/relativity/general/waveform.py. The limits follow A15d.3's criterion on the time to coalescence: each
-omitted term at most 10 % of the kept terms. The leading order holds to x = 0.0259 (3.8 Hz for GW150914's total mass).
-The 1PN order holds to its tail's 10 % limit, 5.09 Hz for GW150914. The 1.5PN order's 10 % limit needs its omitted 2PN
-term, which the code does not hold; it is refused from 6.43 Hz, where the tail's size in τ reaches the 1PN term's and the
-series stops decreasing (docs/guides/data.md). The explainer [GW150914_TRACK](preset:GW150914_TRACK) gives the numbers: at 35 Hz the 1PN term is -0.329 and the
-tail +0.482; at 150 Hz -0.868 and +2.067. The post-Newtonian series cannot describe GW150914's detected band: every order
-is refused above 6.43 Hz, and the band needs the full theory (numerical relativity, Phase B).
+The code is physics/relativity/general/waveform.py. The limits follow A15d.3's criterion on the time to coalescence:
+each omitted term at most 10 % of the kept terms. The leading order holds to x = 0.0259 (3.8 Hz for GW150914's total
+mass). The 1PN order holds to its tail's 10 % limit, 5.09 Hz for GW150914. The 1.5PN order's 10 % limit needs its
+omitted 2PN term, which the code does not hold.
+
+It is refused from 6.43 Hz, where the tail's size in τ reaches the 1PN term's and the series stops decreasing
+(docs/guides/data.md). The explainer [GW150914_TRACK](preset:GW150914_TRACK) gives the numbers: at 35 Hz the 1PN term is
+-0.329 and the tail +0.482; at 150 Hz -0.868 and +2.067. The post-Newtonian series cannot describe GW150914's detected
+band: every order is refused above 6.43 Hz. The band needs the full theory (numerical relativity, Phase B).
 
 GW170817 (source frame, total 2.74 solar masses and component range 1.17 to 1.60 from the abstract of arXiv:1710.05832,
-read through its abstract only) holds to 98 Hz at leading order and 131 Hz at 1PN, and the 1.5PN order is refused from 165 to 168 Hz. The total's
-printed uncertainty, +0.04 and −0.01 solar masses, moves the limits by −1.4 % to +0.4 %. Its redshift correction is
-to read.
+read through its abstract only) holds to 98 Hz at leading order and 131 Hz at 1PN. The 1.5PN order is refused from 165
+to 168 Hz. The total's printed uncertainty, +0.04 and −0.01 solar masses, moves the limits by −1.4 % to +0.4 %. Its
+redshift correction is to read.

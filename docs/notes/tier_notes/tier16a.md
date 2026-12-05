@@ -52,7 +52,9 @@ $$
 \rho = \frac{i\hbar}{2mc^2}\left(\psi^*\,\partial_t\psi - \psi\,\partial_t\psi^*\right).
 $$
 
-For $\psi = e^{-iEt/\hbar}$ it gives $\rho = (E/mc^2)\lvert\psi\rvert^2$, which is positive for $E > 0$ and negative for $E < 0$. The density is not positive for every solution, and this is the first sign that the equation describes a single particle only for one sign of the energy. The field is complex (A16a.2).
+For $\psi = e^{-iEt/\hbar}$ it gives $\rho = (E/mc^2)\lvert\psi\rvert^2$, which is positive for $E > 0$ and negative for
+$E < 0$. The density is not positive for every solution. This is the first sign that the equation describes a single
+particle only for one sign of the energy. The field is complex (A16a.2).
 
 ### The leapfrog scheme
 
@@ -200,7 +202,8 @@ At $p = 0$ the position oscillates at $2mc^2/\hbar$ with the amplitude $\hbar/2m
 
 ### The packet's numbers
 
-Every figure of this section and of the Klein step's is computed in binary64 floats and Python's `complex` and is an estimate; no range is proven for it (`docs/notes/rigor/archive/tier16a_audit.md`, "For the gate").
+Every figure of this section and of the Klein step's is computed in binary64 floats and Python's `complex` and is an
+estimate. No range is proven for it (`docs/notes/rigor/archive/tier16a_audit.md`, "For the gate").
 
 The packet is a Gaussian of width $\sigma = 6$, centred at $L/2$ on a periodic grid of 192 points over $L = 96$, with spinor $(1,1)/\sqrt{2}$ and no projection. The sampling is 61 times from 0 to 30. The measured values are:
 
@@ -221,7 +224,9 @@ $$
 
 with $f_p$ the Fourier coefficients of the packet's envelope, reproduces the measured frequency 2.00645 and amplitude 0.47886 to the printed digits.
 
-The frequency peak lies below the weighted mean of $2E$, since each mode's amplitude falls as $p$ grows, and the mode sum shows the same peak. That mode sum was computed in a scratch script outside the repository; its function and test are not yet in the code.
+The frequency peak lies below the weighted mean of $2E$, since each mode's amplitude falls as $p$ grows. The mode sum
+shows the same peak. That mode sum was computed in a scratch script outside the repository. Its function and test are
+not yet in the code.
 
 ## The Klein step
 
@@ -285,7 +290,10 @@ with weights from the modes of positive momentum, and it equals 0.1474.
 
 ### The convergence study
 
-The free step is exact in each mode, so two errors remain: the splitting of the potential from the free step, which falls with $dt$, and the grid's representation of the sharp step, which falls with $dx$. The table gives the measured $R$ at $t = 40$ for each pair, with the packet's width $\sigma = 3$, its carrier $\sqrt{3}$ and the step's height and place fixed. The step is sharp at every $dx$: $V = 0$ at the grid point $x = 48$ and $V = V_0$ at each point to its right.
+The free step is exact in each mode. So two errors remain: the splitting of the potential from the free step, which
+falls with $dt$. The grid's representation of the sharp step, which falls with $dx$. The table gives the measured $R$ at
+$t = 40$ for each pair, with the packet's width $\sigma = 3$, its carrier $\sqrt{3}$ and the step's height and place
+fixed. The step is sharp at every $dx$: $V = 0$ at the grid point $x = 48$ and $V = V_0$ at each point to its right.
 
 | $dx$ | $dt = 0.2$ | $dt = 0.1$ | $dt = 0.05$ | $dt = 0.025$ | $\bar R - R$ ($dt = 0.025$) |
 |---|---|---|---|---|---|
@@ -297,7 +305,10 @@ The free step is exact in each mode, so two errors remain: the splitting of the 
 
 The prediction is $\bar R = 0.147441$. The splitting error is of second order in $dt$: at $dx = 0.25$ it falls by 3.6 and then 3.9 as $dt$ halves from 0.1 to 0.0125, and in the $dt = 0.025$ column it is below $3 \times 10^{-6}$ in every row from $dx = 0.25$ down.
 
-Its constant grows as $dx$ falls, since the commutator of the sharp step with the free step reaches the grid's highest wavenumbers; at $dt = 0.2$ the grids with $dx \le 0.0625$ are outside the regime. In the $dt = 0.025$ column the gap $\bar R - R$ falls by 3.37, 3.84, 3.94 and 3.97 as $dx$ halves: the grid error is of second order in $dx$, and the coarsest grid is not yet in that regime.
+Its constant grows as $dx$ falls, since the commutator of the sharp step with the free step reaches the grid's highest
+wavenumbers. At $dt = 0.2$ the grids with $dx \le 0.0625$ are outside the regime. In the $dt = 0.025$ column the gap
+$\bar R - R$ falls by 3.37, 3.84, 3.94 and 3.97 as $dx$ halves: the grid error is of second order in $dx$. The coarsest
+grid is not yet in that regime.
 
 Richardson's rule with the order 2,
 
@@ -309,13 +320,24 @@ gives 0.14294 from $dx = 0.5$ and 0.25, 0.14715 from 0.25 and 0.125, 0.14742 fro
 
 A second representation of the step, with $V_0/2$ at the grid point $x = 48$, converges to the same value from above: $R = 0.19018$, 0.15777, 0.15000 and 0.14808 at $dx = 0.25$ to 0.03125, gaps falling by 4.1, 4.0 and 4.0, and the extrapolation 0.147440. The limit does not depend on how the grid samples the step.
 
-The packet's energy spread is resolved by the study. The single-energy value is $R(2) = (7 - 3\sqrt{5})/2 = 0.145898$, and the packet's average $\bar R$ lies 0.0015 above it, since $R(E)$ falls as $E$ rises and the spread samples the curve on both sides. The extrapolation agrees with $\bar R$ to $10^{-6}$ and differs from $R(2)$ by 1500 times that.
+The packet's energy spread is resolved by the study. The single-energy value is $R(2) = (7 - 3\sqrt{5})/2 = 0.145898$.
+The packet's average $\bar R$ lies 0.0015 above it, since $R(E)$ falls as $E$ rises and the spread samples the curve on
+both sides. The extrapolation agrees with $\bar R$ to $10^{-6}$ and differs from $R(2)$ by 1500 times that.
 
-The packet holds no negative energy at the start, since each mode is projected onto $P_+$; the negative-energy states it reaches on the right of the step are the transmitted wave itself, whose share is $T$.
+The packet holds no negative energy at the start, since each mode is projected onto $P_+$. The negative-energy states it
+reaches on the right of the step are the transmitted wave itself, whose share is $T$.
 
-The study ran a copy of `klein.scatter` written with fast transforms, outside the repository, so its table cannot be reproduced from the repository and stands as an estimate until the copy is added (open); at $dx = 0.25$ and $0.5$ it gives the module's values to the printed digits. The order 2 is observed in the table. It is not derived here, and no bound on the grid error is claimed: the grid samples a step, and the spinor's derivative jumps there, so the spectral sums converge only algebraically.
+The study ran a copy of `klein.scatter` written with fast transforms, outside the repository. So its table cannot be
+reproduced from the repository and stands as an estimate until the copy is added (open). At $dx = 0.25$ and $0.5$ it
+gives the module's values to the printed digits. The order 2 is observed in the table. It is not derived here, and no
+bound on the grid error is claimed: the grid samples a step, and the spinor's derivative jumps there. So the spectral
+sums converge only algebraically.
 
-The test `test_the_extrapolated_reflection_of_a_dirac_packet_matches_the_formula` runs the module at $dx = 0.25$ and $0.125$ with $dt = 0.1$, extrapolates with the order 2 and checks the result against $\bar R$. With $dt = 0.1$ the splitting adds $1.4 \times 10^{-4}$ at $dx = 0.25$ and $2 \times 10^{-5}$ at $dx = 0.125$. The study puts the extrapolation from this pair $2.8 \times 10^{-4}$ below $\bar R$ (an estimate, the next term of the grid error), and the test allows three times that. It is marked slow: with the naive transforms the two runs take about two minutes.
+The test `test_the_extrapolated_reflection_of_a_dirac_packet_matches_the_formula` runs the module at $dx = 0.25$ and
+$0.125$ with $dt = 0.1$, extrapolates with the order 2 and checks the result against $\bar R$. With $dt = 0.1$ the
+splitting adds $1.4 \times 10^{-4}$ at $dx = 0.25$ and $2 \times 10^{-5}$ at $dx = 0.125$. The study puts the
+extrapolation from this pair $2.8 \times 10^{-4}$ below $\bar R$ (an estimate, the next term of the grid error). The
+test allows three times that. It is marked slow: with the naive transforms the two runs take about two minutes.
 
 ## Literature
 
@@ -327,6 +349,8 @@ The sources below are the ones the tier cites. Each is marked with its status. C
 - Schrödinger, E. (1930), "Über die kräftefreie Bewegung in der relativistischen Quantenmechanik", Sitzungsberichte der Preussischen Akademie der Wissenschaften, Physikalisch-mathematische Klasse 24, 418–428. Unverified: no Crossref record was found, and the original was not read.
 - Klein, O. (1929), "Die Reflexion von Elektronen an einem Potentialsprung nach der relativistischen Dynamik von Dirac", Zeitschrift für Physik 53, 157–165, doi:10.1007/BF01339716. Crossref confirms the record. It is the source of the Klein step section above.
 
-The spec's Literature Map entry for Tier 16a was not found in the repository copy of the Tiered Build Specification, so the course, instructor and lecture references that CLAUDE.md rule 7 asks for are not yet given. The sources above follow the sprint brief.
+The spec's Literature Map entry for Tier 16a was not found in the repository copy of the Tiered Build Specification. So
+the course, instructor and lecture references that CLAUDE.md rule 7 asks for are not yet given. The sources above follow
+the sprint brief.
 
 The presets of this tier that the sections above do not link, each a world to run: [A Dirac packet trembles at two mc squared over hbar](preset:ZITTERBEWEGUNG); [Klein's step: an electron leaks through a barrier higher than its energy](preset:KLEIN_STEP_1929); [Klein's step against its height: the reflection never goes to zero](preset:KLEIN_STEP_SWEEP); [A Klein-Gordon field on a grid: the group velocity fails at k dx near 1](preset:KLEIN_GORDON_LATTICE); [A Dirac particle of the muon's mass trembles 207 times faster and 207 times less](preset:MUON_ZITTERBEWEGUNG).

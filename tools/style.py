@@ -3,7 +3,7 @@
     python3 tools/style.py scan      every tracked text file; exit 1 on a hit, each listed as file:line
     python3 tools/style.py ste [--summary] PATH...   Simplified Technical English breaks: file, line, rule, sentence
     python3 tools/style.py ste --raw PATH...         each break with the raw sentence as written
-    python3 tools/style.py ste-apply PAIRS.json      apply {"FILE": [[OLD, NEW], ...]}; rewraps changed blocks
+    python3 tools/style.py ste-apply PAIRS.json [BASEDIR]  apply {"FILE": [[OLD, NEW], ...]}; rewraps changed blocks
     python3 tools/style.py ste-split PATH...         mechanical pass: split at semicolons, split paragraphs over 6
 
 The scan finds:
@@ -30,6 +30,8 @@ over two lines is found. The rule follows UniverseBuilder's tools/checks/style.p
 import re
 import subprocess
 import sys
+import textwrap
+import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -648,6 +650,57 @@ def _ste_rewrap(lines, width=120):
     return new
 
 
+_SUBJECT_START = (
+    "the", "a", "an", "it", "its", "this", "that", "these", "those", "each", "every", "no", "all", "both", "we",
+    "they", "he", "she", "there", "one", "two", "three", "his", "her", "their", "our", "any", "some", "both", "only",
+)
+
+
+def clause_split(text):
+    """Split a sentence at ', and|but|so ' when a subject starts the next clause and both sides are 6 words or more.
+    Skips code spans, math, brackets and quotes."""
+    out, depth, code, quote, math, last = [], 0, False, False, False, 0
+    cuts = []
+    for k, ch in enumerate(text):
+        if ch == "`":
+            code = not code
+        elif ch == "$":
+            math = not math
+        elif code or math:
+            continue
+        elif ch in "([":
+            depth += 1
+        elif ch in ")]":
+            depth = max(0, depth - 1)
+        elif ch == '"':
+            quote = not quote
+        elif ch == "," and depth == 0 and not quote:
+            m = re.match(r", (and|but|so) ([A-Za-z]+)", text[k:])
+            if m and m.group(2).lower() in _SUBJECT_START:
+                cuts.append((k, k + m.end(1), m.group(1)))
+    res, prev, cap = "", 0, False
+    for k, e, conj in cuts:
+        left = text[prev:k]
+        right_sent = re.split(r"[.!?]\s", text[e:])[0]
+        left_sent = re.split(r"[.!?:]\s", text[:k])[-1]
+        if len(STE_WORD.findall(left_sent)) >= 6 and len(STE_WORD.findall(right_sent)) >= 6:
+            seg = text[prev:k]
+            if cap:
+                seg = seg[:1].upper() + seg[1:]
+            res += seg + "."
+            if conj == "and":
+                res += " "
+                cap = True
+            else:
+                res += " " + conj.capitalize() + " "
+                cap = False
+            prev = e + 1
+    seg = text[prev:]
+    if cap:
+        seg = seg[:1].upper() + seg[1:]
+    return res + seg
+
+
 def ste_raw(paths):
     """Each break with the sentence as written (no markup cleaned): [rules] file:line sentence."""
     total = 0
@@ -670,11 +723,13 @@ def ste_raw(paths):
     return 1 if total else 0
 
 
-def ste_apply(pairs_file):
-    """Apply {"FILE": [[OLD, NEW], ...]}: OLD matches with any run of whitespace; changed blocks are rewrapped."""
+def ste_apply(pairs_file, base=""):
+    """Apply {"FILE": [[OLD, NEW], ...]}: OLD matches with any run of whitespace; changed blocks are rewrapped.
+    FILE is read under `base` when one is given."""
     pairs = json.loads(Path(pairs_file).read_text(encoding="utf-8"))
     done = missing = 0
     for name, items in pairs.items():
+        name = str(Path(base) / name)
         text = Path(name).read_text(encoding="utf-8")
         for old, new in items:
             pat = r"\s+".join(re.escape(w) for w in old.split())
@@ -707,7 +762,7 @@ def ste_split(paths):
             sents = _ste_sentences(_ste_clean(body))
             procedural = kind == "item" and marker[:1].isdigit()
             long_ = any("length" in _ste_sentence_rules(x, procedural) for x in sents)
-            body2 = protect_split(body) if long_ else body
+            body2 = clause_split(protect_split(body)) if long_ else body
             raw = [x for x in re.split(r"(?<=[.!?])\s+(?=[A-Z\"(])", body2) if x]
             if len(_ste_sentences(_ste_clean(body2))) > 6 and len(raw) > 6:
                 paras = [" ".join(raw[j:j + 5]) for j in range(0, len(raw), 5)]
@@ -733,8 +788,8 @@ def main(argv):
         if "--raw" in argv:
             return ste_raw([a for a in argv[2:] if a != "--raw"])
         return ste_main(argv[2:])
-    if argv[1:2] == ["ste-apply"] and len(argv) == 3:
-        return ste_apply(argv[2])
+    if argv[1:2] == ["ste-apply"] and len(argv) in (3, 4):
+        return ste_apply(argv[2], argv[3] if len(argv) == 4 else "")
     if argv[1:2] == ["ste-split"]:
         return ste_split(argv[2:])
     if argv[1:] != ["scan"]:
