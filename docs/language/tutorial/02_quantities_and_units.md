@@ -308,6 +308,10 @@ tracks the angle apart from a plain number: a radian is not the number 1.
 `polar(20 m/s, 45 deg)` builds a velocity vector from a length and a direction. The two programs below launch a ball
 at the same angle, once in degrees and once in radians.
 
+The constant `pi` is a number. Write it without parentheses. Its value is binary64 `math.pi` with half a unit in the
+last place on each side, so its range holds pi. A unit follows a number, not a name, so write `pi * 0.25 rad` for a
+quarter turn of a half circle, and `pi * 1 rad/s` for an angular speed.
+
 <!-- include: 02_angle_degrees.scene -->
 ```scene
 scene "Thrown at 45 degrees"
@@ -345,7 +349,7 @@ range   40.73 m  40.72  40.74  proven
 
 <!-- include: 02_angle_radians.scene -->
 ```scene
-scene "Thrown at 0.7853981633974483 rad"
+scene "Thrown at pi/4 rad, a quarter of pi"
 
 tier 1
 
@@ -355,7 +359,7 @@ planet earth
 
 body Ball
   x (0.0, 0.0) m
-  v polar(20 m/s, 0.7853981633974483 rad)
+  v polar(20 m/s, pi * 0.25 rad)
   mass 1.0 kg
 
 watch landing: Ball.y reaches 0.0 m

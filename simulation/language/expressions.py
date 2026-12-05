@@ -17,6 +17,16 @@ from simulation.language import syntax as S
 from simulation.language.syntax import Span, Token
 from simulation.language.syntax import TokenKind as K
 
+_CONSTANTS = []
+
+
+def _constants():
+    """The function table's constants, read once (a bare `pi` is the call pi())."""
+    if not _CONSTANTS:
+        from simulation.language import tables  # read at the first name, so the parser imports no table at load
+        _CONSTANTS.append(tables.constant_names())
+    return _CONSTANTS[0]
+
 _INTEGER = re.compile(r"[0-9]+")
 _QUOTE_ESCAPE = re.compile(r'\\(["\\])')
 
@@ -278,6 +288,8 @@ class _Parser:
             first = self.pos
             self.advance()
             arguments = self.arguments() if self.at(K.LPAREN) else None
+            if arguments is None and token.text in _constants():  # a constant (`pi`): a call with no arguments
+                arguments = S.Arguments(items=(), comments=(), span=token.span)
             return self.make_primary(first, name=token, arguments=arguments)
         if token.kind is K.STRING:  # a quoted name (S2): its name node holds its text without quotes
             first = self.pos

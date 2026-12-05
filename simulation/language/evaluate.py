@@ -990,7 +990,7 @@ def _call_type(name: str, arg_types: list):
         return types.VectorType(2, arg_types[0].dimension, arg_types[0].angle)
     if name == "sqrt":
         return types.QuantityType(arg_types[0].dimension.root(), arg_types[0].angle // 2)
-    if name in ("sin", "cos", "tan", "exp", "log", "riccioli_drag_shift"):
+    if name in ("sin", "cos", "tan", "exp", "log", "riccioli_drag_shift", "pi"):  # pi: a constant, a number
         return types.QuantityType(Dimension(), 0)
     if name in ("norm", "hull"):
         return types.QuantityType(arg_types[0].dimension, arg_types[0].angle)

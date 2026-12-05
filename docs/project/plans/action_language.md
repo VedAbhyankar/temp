@@ -409,3 +409,20 @@ A5.1. An action watch has no object ids: it names an ActionPart. `readings.watch
       gives the unit from the kind (m, m/s; a coordinate has dimension 1). Before, a world with an action watch
       (ROD_PENDULUM) stopped the sandbox with an IndexError; now 14 of 14 action worlds open
       (tools/screenshot.py sandbox FILE stop).
+A5.2. `pi` is a constant: a row of functions.toml with no arguments, `constant = true` and a `source` (binary64
+      math.pi, +- half an ulp, mathematics.angles.PI). The parser reads a bare constant as a call with no
+      arguments, so the checker's names and types need no change (names.py and check.py are another lane's), and
+      the printer writes it bare. A unit follows a number, not a name: `pi * 1 rad/s`. The reference has a table
+      "Constants"; the specification gives it under S17.
+A5.3. A reusable expression is a `let`: a let of the program's own numbers (`let omega = pi * 1 rad/s`,
+      `let inertia = bob * length^2`) serves in every action row, and a let's name alone fills a block slot
+      (`mass bob`; action.py read only an expression there before). A let that names t or a particle is refused
+      (E305) by names.py, which this lane does not edit; DRIVEN_PENDULUM's three shaking rows are one row,
+      `pull * cos(omega * t) * (0.005 m * Small.x + 0.06 m * Middle.x + 0.3 m * Large.x)`, the same field summed.
+      Its run differs from the old program in the last bit (5e-14 in p at 10 s, the sum reassociated); the section's
+      spreads read 0.113 J, 1.52 J and 23.7 J (from -4.22 J to 19.5 J), as the description states. Left open for
+      the checker's lane: a let of t and the places.
+A5.4. Machine-printed pi: DRIVEN_PENDULUM and the tutorial's 02_angle_radians (`pi * 0.25 rad`) are rewritten.
+      MOON_LIBRATION's `tilt 6.283185307179587e-06 rad (exactly)` and the frozen corpus copies stay: they are the
+      preset's own binary64 values, printed by the translator, and `exactly` is their contract with the preset's
+      parity; `pi` carries a range.

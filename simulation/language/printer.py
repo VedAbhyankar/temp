@@ -228,6 +228,9 @@ class _Writer:
                 text += " " + self.uncertainty(primary.uncertainty)
             return text
         if primary.name is not None:
+            if primary.arguments is not None and not primary.arguments.items and \
+                    primary.arguments.span == primary.name.span:  # a constant, written bare (`pi`)
+                return primary.name.text
             if primary.arguments is not None:
                 # A call: the name of a function is the call's name, bare (NAME [arguments], section 2.5).
                 return primary.name.text + "(" + ", ".join(self.argument(a) for a in primary.arguments.items) + ")"

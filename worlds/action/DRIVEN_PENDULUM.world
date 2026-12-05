@@ -1,13 +1,13 @@
 {
   "kind": "artifact",
   "engine": {
-    "commit": "f50d74513edbc6f97984ebd1700c1da1ac02fa72",
-    "engine_sha256": "b85d05ad5e4ce438cb6242ccc77bca2a29ba9066ddd21d1329eaa8516c1dc82a"
+    "commit": "a40bf92d245225a3ed3b9af461e222e8b823df1e",
+    "engine_sha256": "da873fc21e49be6efc28927782a834bb2714a7a1b1fd2163a7dd9ffbe08139fb"
   },
   "form": {
     "source": {
       "path": "worlds/action/DRIVEN_PENDULUM.scene",
-      "sha256": "e88e0b5c165f59b9f237e12de3513b29be3b9432a6b6332c2320f3e2e14270c6",
+      "sha256": "0708bf99df62f2b426f650fbe22ccb0ef6d227963395328c21ccb8fc53b049af",
       "parts": []
     },
     "header": {
@@ -36,33 +36,21 @@
         },
         {
           "word": "coordinate",
-          "span": "worlds/action/DRIVEN_PENDULUM.scene:13:1-1",
-          "tier": "10",
-          "assumption": "A10.17"
-        },
-        {
-          "word": "coordinate",
-          "span": "worlds/action/DRIVEN_PENDULUM.scene:16:1-1",
-          "tier": "10",
-          "assumption": "A10.17"
-        },
-        {
-          "word": "coordinate",
           "span": "worlds/action/DRIVEN_PENDULUM.scene:19:1-1",
           "tier": "10",
           "assumption": "A10.17"
         },
         {
-          "word": "particle",
+          "word": "coordinate",
           "span": "worlds/action/DRIVEN_PENDULUM.scene:22:1-1",
           "tier": "10",
-          "assumption": "A10.1"
+          "assumption": "A10.17"
         },
         {
-          "word": "particle",
+          "word": "coordinate",
           "span": "worlds/action/DRIVEN_PENDULUM.scene:25:1-1",
           "tier": "10",
-          "assumption": "A10.1"
+          "assumption": "A10.17"
         },
         {
           "word": "particle",
@@ -71,26 +59,26 @@
           "assumption": "A10.1"
         },
         {
+          "word": "particle",
+          "span": "worlds/action/DRIVEN_PENDULUM.scene:31:1-1",
+          "tier": "10",
+          "assumption": "A10.1"
+        },
+        {
+          "word": "particle",
+          "span": "worlds/action/DRIVEN_PENDULUM.scene:34:1-1",
+          "tier": "10",
+          "assumption": "A10.1"
+        },
+        {
           "word": "hamiltonian",
-          "span": "worlds/action/DRIVEN_PENDULUM.scene:31:1-121",
+          "span": "worlds/action/DRIVEN_PENDULUM.scene:37:1-106",
           "tier": "10",
           "assumption": "A10.5"
         },
         {
           "word": "potential",
-          "span": "worlds/action/DRIVEN_PENDULUM.scene:32:1-112",
-          "tier": "10",
-          "assumption": "A10.15"
-        },
-        {
-          "word": "potential",
-          "span": "worlds/action/DRIVEN_PENDULUM.scene:33:1-113",
-          "tier": "10",
-          "assumption": "A10.15"
-        },
-        {
-          "word": "potential",
-          "span": "worlds/action/DRIVEN_PENDULUM.scene:34:1-110",
+          "span": "worlds/action/DRIVEN_PENDULUM.scene:38:1-98",
           "tier": "10",
           "assumption": "A10.15"
         }
@@ -172,7 +160,7 @@
                 "builder": "simulation.action_world.build",
                 "args": {
                   "text": {
-                    "text": "{\"theory\": \"newtonian\", \"axes\": 2, \"bends\": [], \"particles\": [{\"name\": \"Small\", \"place\": null, \"velocity\": null, \"mass\": {\"quantity\": [\"1.0\", \"1.0\", \"1.0\"], \"dimension\": [0, 0, 1, 0, 0], \"angle\": 0}, \"held\": \"by\", \"data\": {\"tree\": {\"tree\": {\"vec\": [{\"op\": \"*\", \"a\": {\"c\": 0}, \"b\": {\"call\": \"sin\", \"args\": [{\"coord\": \"small\"}]}}, {\"op\": \"*\", \"a\": {\"c\": 1}, \"b\": {\"call\": \"cos\", \"args\": [{\"coord\": \"small\"}]}}]}}}}, {\"name\": \"Middle\", \"place\": null, \"velocity\": null, \"mass\": {\"quantity\": [\"1.0\", \"1.0\", \"1.0\"], \"dimension\": [0, 0, 1, 0, 0], \"angle\": 0}, \"held\": \"by\", \"data\": {\"tree\": {\"tree\": {\"vec\": [{\"op\": \"*\", \"a\": {\"c\": 2}, \"b\": {\"call\": \"sin\", \"args\": [{\"coord\": \"middle\"}]}}, {\"op\": \"*\", \"a\": {\"c\": 3}, \"b\": {\"call\": \"cos\", \"args\": [{\"coord\": \"middle\"}]}}]}}}}, {\"name\": \"Large\", \"place\": null, \"velocity\": null, \"mass\": {\"quantity\": [\"1.0\", \"1.0\", \"1.0\"], \"dimension\": [0, 0, 1, 0, 0], \"angle\": 0}, \"held\": \"by\", \"data\": {\"tree\": {\"tree\": {\"vec\": [{\"op\": \"*\", \"a\": {\"c\": 4}, \"b\": {\"call\": \"sin\", \"args\": [{\"coord\": \"large\"}]}}, {\"op\": \"*\", \"a\": {\"c\": 5}, \"b\": {\"call\": \"cos\", \"args\": [{\"coord\": \"large\"}]}}]}}}}], \"coordinates\": [{\"name\": \"small\", \"start\": {\"quantity\": [\"2.5\", \"2.5\", \"2.5\"], \"dimension\": [0, 0, 0, 0, 0], \"angle\": 0}, \"rate\": {\"quantity\": [\"0.0\", \"0.0\", \"0.0\"], \"dimension\": [0, -1, 0, 0, 0], \"angle\": 0}}, {\"name\": \"middle\", \"start\": {\"quantity\": [\"2.5\", \"2.5\", \"2.5\"], \"dimension\": [0, 0, 0, 0, 0], \"angle\": 0}, \"rate\": {\"quantity\": [\"0.0\", \"0.0\", \"0.0\"], \"dimension\": [0, -1, 0, 0, 0], \"angle\": 0}}, {\"name\": \"large\", \"start\": {\"quantity\": [\"2.5\", \"2.5\", \"2.5\"], \"dimension\": [0, 0, 0, 0, 0], \"angle\": 0}, \"rate\": {\"quantity\": [\"0.0\", \"0.0\", \"0.0\"], \"dimension\": [0, -1, 0, 0, 0], \"angle\": 0}}], \"constants\": [{\"quantity\": [\"1.0\", \"1.0\", \"1.0\"], \"dimension\": [1, 0, 0, 0, 0], \"angle\": 0}, {\"quantity\": [\"-1.0\", \"-1.0\", \"-1.0\"], \"dimension\": [1, 0, 0, 0, 0], \"angle\": 0}, {\"quantity\": [\"1.0\", \"1.0\", \"1.0\"], \"dimension\": [1, 0, 0, 0, 0], \"angle\": 0}, {\"quantity\": [\"-1.0\", \"-1.0\", \"-1.0\"], \"dimension\": [1, 0, 0, 0, 0], \"angle\": 0}, {\"quantity\": [\"1.0\", \"1.0\", \"1.0\"], \"dimension\": [1, 0, 0, 0, 0], \"angle\": 0}, {\"quantity\": [\"-1.0\", \"-1.0\", \"-1.0\"], \"dimension\": [1, 0, 0, 0, 0], \"angle\": 0}, {\"quantity\": [\"2.0\", \"2.0\", \"2.0\"], \"dimension\": [2, 0, 1, 0, 0], \"angle\": 0}, {\"quantity\": [\"2.0\", \"2.0\", \"2.0\"], \"dimension\": [2, 0, 1, 0, 0], \"angle\": 0}, {\"quantity\": [\"2.0\", \"2.0\", \"2.0\"], \"dimension\": [2, 0, 1, 0, 0], \"angle\": 0}, {\"quantity\": [\"1.0\", \"1.0\", \"1.0\"], \"dimension\": [0, 0, 1, 0, 0], \"angle\": 0}, {\"quantity\": [\"0.005\", \"0.004999999999999999\", \"0.005000000000000001\"], \"dimension\": [1, 0, 0, 0, 0], \"angle\": 0}, {\"quantity\": [\"9.869604401089358\", \"9.869604401089354\", \"9.869604401089362\"], \"dimension\": [0, -2, 0, 0, 0], \"angle\": 0}, {\"quantity\": [\"3.141592653589793\", \"3.1415926535897927\", \"3.1415926535897936\"], \"dimension\": [0, -1, 0, 0, 0], \"angle\": 0}, {\"quantity\": [\"1.0\", \"1.0\", \"1.0\"], \"dimension\": [0, 0, 1, 0, 0], \"angle\": 0}, {\"quantity\": [\"0.06\", \"0.05999999999999999\", \"0.060000000000000005\"], \"dimension\": [1, 0, 0, 0, 0], \"angle\": 0}, {\"quantity\": [\"9.869604401089358\", \"9.869604401089354\", \"9.869604401089362\"], \"dimension\": [0, -2, 0, 0, 0], \"angle\": 0}, {\"quantity\": [\"3.141592653589793\", \"3.1415926535897927\", \"3.1415926535897936\"], \"dimension\": [0, -1, 0, 0, 0], \"angle\": 0}, {\"quantity\": [\"1.0\", \"1.0\", \"1.0\"], \"dimension\": [0, 0, 1, 0, 0], \"angle\": 0}, {\"quantity\": [\"0.3\", \"0.29999999999999993\", \"0.30000000000000004\"], \"dimension\": [1, 0, 0, 0, 0], \"angle\": 0}, {\"quantity\": [\"9.869604401089358\", \"9.869604401089354\", \"9.869604401089362\"], \"dimension\": [0, -2, 0, 0, 0], \"angle\": 0}, {\"quantity\": [\"3.141592653589793\", \"3.1415926535897927\", \"3.1415926535897936\"], \"dimension\": [0, -1, 0, 0, 0], \"angle\": 0}], \"anchors\": [], \"terms\": [{\"kind\": \"hamiltonian\", \"label\": \"kinetic\", \"bodies\": [], \"data\": {\"tree\": {\"tree\": {\"op\": \"+\", \"a\": {\"op\": \"+\", \"a\": {\"op\": \"/\", \"a\": {\"pow\": {\"mom\": \"small\"}, \"n\": 2}, \"b\": {\"c\": 6}}, \"b\": {\"op\": \"/\", \"a\": {\"pow\": {\"mom\": \"middle\"}, \"n\": 2}, \"b\": {\"c\": 7}}}, \"b\": {\"op\": \"/\", \"a\": {\"pow\": {\"mom\": \"large\"}, \"n\": 2}, \"b\": {\"c\": 8}}}}}}, {\"kind\": \"potential\", \"label\": \"shake_small\", \"bodies\": [], \"data\": {\"tree\": {\"tree\": {\"op\": \"*\", \"a\": {\"op\": \"*\", \"a\": {\"op\": \"*\", \"a\": {\"op\": \"*\", \"a\": {\"c\": 9}, \"b\": {\"c\": 10}}, \"b\": {\"c\": 11}}, \"b\": {\"call\": \"cos\", \"args\": [{\"op\": \"*\", \"a\": {\"c\": 12}, \"b\": {\"t\": 1}}]}}, \"b\": {\"part\": {\"place\": \"Small\"}, \"i\": 0}}}}}, {\"kind\": \"potential\", \"label\": \"shake_middle\", \"bodies\": [], \"data\": {\"tree\": {\"tree\": {\"op\": \"*\", \"a\": {\"op\": \"*\", \"a\": {\"op\": \"*\", \"a\": {\"op\": \"*\", \"a\": {\"c\": 13}, \"b\": {\"c\": 14}}, \"b\": {\"c\": 15}}, \"b\": {\"call\": \"cos\", \"args\": [{\"op\": \"*\", \"a\": {\"c\": 16}, \"b\": {\"t\": 1}}]}}, \"b\": {\"part\": {\"place\": \"Middle\"}, \"i\": 0}}}}}, {\"kind\": \"potential\", \"label\": \"shake_large\", \"bodies\": [], \"data\": {\"tree\": {\"tree\": {\"op\": \"*\", \"a\": {\"op\": \"*\", \"a\": {\"op\": \"*\", \"a\": {\"op\": \"*\", \"a\": {\"c\": 17}, \"b\": {\"c\": 18}}, \"b\": {\"c\": 19}}, \"b\": {\"call\": \"cos\", \"args\": [{\"op\": \"*\", \"a\": {\"c\": 20}, \"b\": {\"t\": 1}}]}}, \"b\": {\"part\": {\"place\": \"Large\"}, \"i\": 0}}}}}, {\"kind\": \"planet field\", \"label\": \"the pull of earth\", \"bodies\": [], \"data\": {\"planet\": {\"text\": \"earth\"}}}], \"constraints\": [], \"nonvariational\": [], \"subsystems\": [], \"precision\": null}"
+                    "text": "{\"theory\": \"newtonian\", \"axes\": 2, \"bends\": [], \"particles\": [{\"name\": \"Small\", \"place\": null, \"velocity\": null, \"mass\": {\"quantity\": [\"1.0\", \"1.0\", \"1.0\"], \"dimension\": [0, 0, 1, 0, 0], \"angle\": 0}, \"held\": \"by\", \"data\": {\"tree\": {\"tree\": {\"vec\": [{\"op\": \"*\", \"a\": {\"c\": 0}, \"b\": {\"call\": \"sin\", \"args\": [{\"coord\": \"small\"}]}}, {\"op\": \"*\", \"a\": {\"c\": 1}, \"b\": {\"call\": \"cos\", \"args\": [{\"coord\": \"small\"}]}}]}}}}, {\"name\": \"Middle\", \"place\": null, \"velocity\": null, \"mass\": {\"quantity\": [\"1.0\", \"1.0\", \"1.0\"], \"dimension\": [0, 0, 1, 0, 0], \"angle\": 0}, \"held\": \"by\", \"data\": {\"tree\": {\"tree\": {\"vec\": [{\"op\": \"*\", \"a\": {\"c\": 2}, \"b\": {\"call\": \"sin\", \"args\": [{\"coord\": \"middle\"}]}}, {\"op\": \"*\", \"a\": {\"c\": 3}, \"b\": {\"call\": \"cos\", \"args\": [{\"coord\": \"middle\"}]}}]}}}}, {\"name\": \"Large\", \"place\": null, \"velocity\": null, \"mass\": {\"quantity\": [\"1.0\", \"1.0\", \"1.0\"], \"dimension\": [0, 0, 1, 0, 0], \"angle\": 0}, \"held\": \"by\", \"data\": {\"tree\": {\"tree\": {\"vec\": [{\"op\": \"*\", \"a\": {\"c\": 4}, \"b\": {\"call\": \"sin\", \"args\": [{\"coord\": \"large\"}]}}, {\"op\": \"*\", \"a\": {\"c\": 5}, \"b\": {\"call\": \"cos\", \"args\": [{\"coord\": \"large\"}]}}]}}}}], \"coordinates\": [{\"name\": \"small\", \"start\": {\"quantity\": [\"2.5\", \"2.5\", \"2.5\"], \"dimension\": [0, 0, 0, 0, 0], \"angle\": 0}, \"rate\": {\"quantity\": [\"0.0\", \"0.0\", \"0.0\"], \"dimension\": [0, -1, 0, 0, 0], \"angle\": 0}}, {\"name\": \"middle\", \"start\": {\"quantity\": [\"2.5\", \"2.5\", \"2.5\"], \"dimension\": [0, 0, 0, 0, 0], \"angle\": 0}, \"rate\": {\"quantity\": [\"0.0\", \"0.0\", \"0.0\"], \"dimension\": [0, -1, 0, 0, 0], \"angle\": 0}}, {\"name\": \"large\", \"start\": {\"quantity\": [\"2.5\", \"2.5\", \"2.5\"], \"dimension\": [0, 0, 0, 0, 0], \"angle\": 0}, \"rate\": {\"quantity\": [\"0.0\", \"0.0\", \"0.0\"], \"dimension\": [0, -1, 0, 0, 0], \"angle\": 0}}], \"constants\": [{\"quantity\": [\"1.0\", \"1.0\", \"1.0\"], \"dimension\": [1, 0, 0, 0, 0], \"angle\": 0}, {\"quantity\": [\"-1.0\", \"-1.0\", \"-1.0\"], \"dimension\": [1, 0, 0, 0, 0], \"angle\": 0}, {\"quantity\": [\"1.0\", \"1.0\", \"1.0\"], \"dimension\": [1, 0, 0, 0, 0], \"angle\": 0}, {\"quantity\": [\"-1.0\", \"-1.0\", \"-1.0\"], \"dimension\": [1, 0, 0, 0, 0], \"angle\": 0}, {\"quantity\": [\"1.0\", \"1.0\", \"1.0\"], \"dimension\": [1, 0, 0, 0, 0], \"angle\": 0}, {\"quantity\": [\"-1.0\", \"-1.0\", \"-1.0\"], \"dimension\": [1, 0, 0, 0, 0], \"angle\": 0}, {\"quantity\": [\"2.0\", \"2.0\", \"2.0\"], \"dimension\": [2, 0, 1, 0, 0], \"angle\": 0}, {\"quantity\": [\"2.0\", \"2.0\", \"2.0\"], \"dimension\": [2, 0, 1, 0, 0], \"angle\": 0}, {\"quantity\": [\"2.0\", \"2.0\", \"2.0\"], \"dimension\": [2, 0, 1, 0, 0], \"angle\": 0}, {\"quantity\": [\"9.869604401089358\", \"9.869604401089354\", \"9.869604401089362\"], \"dimension\": [0, -2, 1, 0, 0], \"angle\": 0}, {\"quantity\": [\"3.141592653589793\", \"3.1415926535897927\", \"3.1415926535897936\"], \"dimension\": [0, -1, 0, 0, 0], \"angle\": 0}, {\"quantity\": [\"0.005\", \"0.004999999999999999\", \"0.005000000000000001\"], \"dimension\": [1, 0, 0, 0, 0], \"angle\": 0}, {\"quantity\": [\"0.06\", \"0.05999999999999999\", \"0.060000000000000005\"], \"dimension\": [1, 0, 0, 0, 0], \"angle\": 0}, {\"quantity\": [\"0.3\", \"0.29999999999999993\", \"0.30000000000000004\"], \"dimension\": [1, 0, 0, 0, 0], \"angle\": 0}], \"anchors\": [], \"terms\": [{\"kind\": \"hamiltonian\", \"label\": \"kinetic\", \"bodies\": [], \"data\": {\"tree\": {\"tree\": {\"op\": \"+\", \"a\": {\"op\": \"+\", \"a\": {\"op\": \"/\", \"a\": {\"pow\": {\"mom\": \"small\"}, \"n\": 2}, \"b\": {\"c\": 6}}, \"b\": {\"op\": \"/\", \"a\": {\"pow\": {\"mom\": \"middle\"}, \"n\": 2}, \"b\": {\"c\": 7}}}, \"b\": {\"op\": \"/\", \"a\": {\"pow\": {\"mom\": \"large\"}, \"n\": 2}, \"b\": {\"c\": 8}}}}}}, {\"kind\": \"potential\", \"label\": \"shake\", \"bodies\": [], \"data\": {\"tree\": {\"tree\": {\"op\": \"*\", \"a\": {\"op\": \"*\", \"a\": {\"c\": 9}, \"b\": {\"call\": \"cos\", \"args\": [{\"op\": \"*\", \"a\": {\"c\": 10}, \"b\": {\"t\": 1}}]}}, \"b\": {\"op\": \"+\", \"a\": {\"op\": \"+\", \"a\": {\"op\": \"*\", \"a\": {\"c\": 11}, \"b\": {\"part\": {\"place\": \"Small\"}, \"i\": 0}}, \"b\": {\"op\": \"*\", \"a\": {\"c\": 12}, \"b\": {\"part\": {\"place\": \"Middle\"}, \"i\": 0}}}, \"b\": {\"op\": \"*\", \"a\": {\"c\": 13}, \"b\": {\"part\": {\"place\": \"Large\"}, \"i\": 0}}}}}}}, {\"kind\": \"planet field\", \"label\": \"the pull of earth\", \"bodies\": [], \"data\": {\"planet\": {\"text\": \"earth\"}}}], \"constraints\": [], \"nonvariational\": [], \"subsystems\": [], \"precision\": null}"
                   }
                 }
               }
@@ -184,7 +172,7 @@
         "method": "stop_at_time",
         "phase": 6,
         "word": "stop",
-        "span": "worlds/action/DRIVEN_PENDULUM.scene:36:1-14",
+        "span": "worlds/action/DRIVEN_PENDULUM.scene:40:1-14",
         "args": {
           "time": {
             "value": {
@@ -203,7 +191,7 @@
               "angle": 0
             },
             "cause": "120 s",
-            "span": "worlds/action/DRIVEN_PENDULUM.scene:36:9-13"
+            "span": "worlds/action/DRIVEN_PENDULUM.scene:40:9-13"
           }
         }
       }

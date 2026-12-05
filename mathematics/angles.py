@@ -30,6 +30,11 @@ LARGEST_ANGLE = 8.0  # rad: the series is summed unreduced, its rounding growing
 NEGLIGIBLE_TERM = 1e-20  # the series stops at the first term below this
 
 
+def pi():
+    """π: math.pi with half an ulp, a range that holds π (the language's constant `pi`)."""
+    return PI
+
+
 def degrees(angle):
     """An angle given in degrees, as radians (A1.9)."""
     require(angle, DIMENSIONLESS, "an angle in degrees")
