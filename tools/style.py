@@ -309,6 +309,7 @@ STE_WORDS = {
 STE_FILLER = ["basically", "simply", "note that", "it is important to", "in fact", "of course", "clearly",
               "obviously", "essentially", "actually", "just"]
 STE_ADJ = {  # a participle that acts as an adjective or a name, not a passive verb
+    "gone", "labelled", "unchanged", "undecided", "unverified", "unresolved", "unstated", "unmeasured", "unaffected", "unbroken",
     "based", "closed", "open", "given", "fixed", "bounded", "unbounded", "connected", "related", "supposed",
     "used", "named", "called", "scaled", "coupled", "damped", "driven", "isolated", "equal", "tired",
     "excited", "interested", "limited", "unlimited", "complete", "completed", "finished", "defined",

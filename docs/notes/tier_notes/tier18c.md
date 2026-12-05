@@ -36,22 +36,25 @@ A0.40):
 
 ## The optical depth and last scattering
 
-tau(z) = integral of n_e sigma_T c / ((1 + z) H) dz. Here n_e = x_e n_H (Saha, A18.6), sigma_T = 8 pi r_e^2 / 3 from
-Tier 17b's `thomson_cross_section`, and H(z) is that of flat LambdaCDM with radiation at Planck's central H_0 and
+tau(z) = integral of n_e sigma_T c / ((1 + z) H) dz. Here n_e = x_e n_H (Saha, A18.6). Also sigma_T = 8 pi r_e^2 / 3
+from Tier 17b's `thomson_cross_section`. H(z) is that of flat LambdaCDM with radiation at Planck's central H_0 and
 Omega_m (Table 2). Simpson's rule in s = ln(1 + z), 400 panels, with Richardson's error (3.4e-6 in tau at the centre).
-The redshift where tau = 1 is z = 1291.06, range [1286.54, 1295.54] over the 3 sigma boxes of the three inputs and of
-H_0 = 67.36 +- 0.54 and Omega_m = 0.3153 +- 0.0073 (Table 2, the column of z_*; the range takes the two as independent,
-which widens it). tau falls as H rises, so the two corners (low H_0, low Omega_m) and (high, high) bound it (A18.6). It
-is a labelled estimate of last scattering (a visibility threshold, which differs from the peak of the visibility
-function). It lies 201.1 above z_* = 1089.92 in redshift, at least 195.9 across the ranges.
 
-That gap is the breakdown of the model (A18.4). So no verdict in standard uncertainties is drawn: such a verdict takes
-the model as free of error, and here the model itself fails.
+The redshift where tau = 1 is z = 1291.06, range [1286.54, 1295.54]. The range covers the 3 sigma boxes of the three
+inputs, of H_0 = 67.36 +- 0.54 and of Omega_m = 0.3153 +- 0.0073 (Table 2, the column of z_*). The range takes the last
+two as independent, which widens it. tau falls as H rises. So the two corners (low H_0, low Omega_m) and (high, high)
+bound it (A18.6). It is a labelled estimate of last scattering (a visibility threshold, which differs from the peak of
+the visibility function).
+
+It lies 201.1 above z_* = 1089.92 in redshift, at least 195.9 across the ranges.
+
+That gap is the breakdown of the model (A18.4). So the text draws no verdict in standard uncertainties. Such a verdict
+takes the model as free of error, and here the model itself fails.
 
 ## The presets
 
 [Recombination in Saha's equilibrium](preset:RECOMBINATION_SAHA) (the base case: the flow of two galaxies, run to the
-cosmic time of Saha's half-ionisation, 253 kyr) and [The breakdown: Saha's z against Planck's
+cosmic time of Saha's half-ionisation, 253 kyr). Also [The breakdown: Saha's z against Planck's
 z_*](preset:RECOMBINATION_BREAKDOWN) (the same flow, run to Planck's z_*, 372 kyr). Its explainer sets Saha's
 half-ionisation and tau = 1 beside z_*, with the gaps in redshift, 279.1 and 201.1. It gives no σ verdict, because the
 gap is the model's breakdown. Both are in `simulation/presets/tier18c.py`, their explainers in
