@@ -695,3 +695,10 @@ phase = "types"
 rule = "action A1"
 message = "an action's expression holds what it cannot: a sample, a record, a member other than v and the axes"
 help = "write one expression of the places, the velocities (in a lagrangian or a dissipation) and t"
+
+[[code]]
+code = "E448"
+phase = "types"
+rule = "action A4"
+message = "an adaptive world needs its precision, the share of its quantities the run resolves"
+help = "write `theory adaptive` with a block `precision 1e-3`"

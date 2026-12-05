@@ -532,7 +532,7 @@ class _Rows:
         share = self.value(stated.get("precision", ()))
         self.precision = None if share is None else float(share.value)
         if self.theory == "adaptive" and self.precision is None:
-            self.error("E447", node.phrase.span, "an adaptive world needs its precision, the share of its quantities "
+            self.error("E448", node.phrase.span, "an adaptive world needs its precision, the share of its quantities "
                        "the run resolves", "write `theory adaptive` with a block `precision 1e-3`")
 
     def _anchor(self, node, stated):

@@ -398,3 +398,7 @@ A2.6. worlds/action/DRIVEN_PENDULUM.scene: three 1 m pendulums, each pivot moved
       From the run: each energy at the section spreads by 0.11 J, 1.5 J and 24 J; the third passes the separatrix
       m g l = 9.82 J (from -4.2 J to 19.5 J) and turns over. The sign sits in the drive's phase since a phrase does
       not open with a negated factor. Screenshot: docs/language/screenshots/DRIVEN_PENDULUM.png.
+A2.7. E447 keeps the expression the action cannot hold (a sample, a record, a member other than v and the axes, more
+      than one expression). An adaptive world with no `precision` is E448 (types, action A4), with its row in
+      codes.toml and language_spec.md 4.4 and the golden tests/language/golden/E448_adaptive_without_precision; the
+      specification's 5.15 names E448. The table holds 100 codes.
