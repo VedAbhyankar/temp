@@ -213,7 +213,7 @@ class Preset:
             from simulation.presets.saved_runs import SAVED_RUNS
 
             saved = SAVED_RUNS[text_of(header["saved"])]
-        rows = [answers.from_form(q) for q in form.questions if q.kind == "evidence"]
+        rows = [q for q in form.questions if q.kind == "evidence"]
         evidence = None
         if rows:
 

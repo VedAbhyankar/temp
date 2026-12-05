@@ -15,10 +15,40 @@ physics. There is one language. A program has no version line.
 | lex | text | tokens, E102 to E108 | `lexer.py`, `syntax.py` |
 | parse | text | syntax tree, E200 to E218 | `parser.py`, `expressions.py` |
 | link | tree | parts in place (checked against `worlds/scene.lock`), names resolved, E301 to E310, E701 to E705 | `expand.py`, `names.py` |
-| check | linked program | errors of types, units, slots, tiers, assumptions, counts, records | `check.py`, `statements.py`, `stance.py`, `defaults.py`, `signatures.py`, `evaluate.py`, `types.py`, `units.py`, `numbers.py`, `records.py` |
+| check | linked program | errors of types, units, slots, tiers, assumptions, counts, records, in one walk | `check.py`, `statements.py`, `stance.py`, `defaults.py`, `signatures.py`, `evaluate.py`, `types.py`, `units.py`, `numbers.py`, `records.py` |
 | lower | checked program | the form (Scene calls in six phases); Tiers 0 and 1 through the action IR | `lower.py`, `form.py`, `action.py`, `engine_values.py` |
 | run | form | the run to the stop, the answers | `run.py`, `answers.py` |
 | lint | program with no error | format, default and unused findings | `pipeline.py` |
+
+## The check stage: one walk (2026-12-05)
+
+The check stage walks the linked tree one time. It visits the header's annotations, then each statement in the order
+of the program. It sends each node to four jobs. It sends each primary below the node to the jobs that read
+primaries.
+
+| Job | Module | Per node | At the end |
+|---|---|---|---|
+| names | `names.py` (link stage) | not repeated: the check stage reads the link's resolution | - |
+| tiers and assumptions | `stance.py`, `Tiers` | the tier of each construct, word, property, function and bend; E501, E503, E504; the vectors; the stated axes; the planet | E502 against the stated tier; E419, E420 (the axes); E422 (the views) |
+| types and units | `check.py`, `Slots` | the type and the unit of each slot value; E401, E402, E412, E413, E418, E222, E225, E423, E427; E425, E426 at each call | the vector slots against the axes |
+| statements | `statements.py`, `Statements` | the readings, the moments, the watches, the stop, the asks, compare, evidence, the model errors, the laws, the shots; E401, E407 to E409, E413 to E415, E417, E428 to E430 | E431 (the captions and stills against the film's length) |
+| counts | `defaults.py`, `Counts` | E602, E603, E605, E606, E607, E610, E611; the forces' spans | E604 (no stop); E608 (overlapping forces) |
+| lint findings | `pipeline.lint` | not in the walk: lint reads a program with no error | - |
+
+A job that needs a fact of the whole program (the stated tier, the axes, the stop, the film's length) records the
+node and judges it at the end. The values of the lets and params are found before the walk, each when its names
+have values. The action's rows are checked by `action.py` after the walk.
+
+Each stage hands one record to the next stage:
+
+| From | To | Record | Fields |
+|---|---|---|---|
+| link | check | `pipeline.Linked` | the flat text, the origin of each line, the parts, the parse, the resolution (with the axes line's count), the errors |
+| check | lower | `check.Checked` | the errors, the values (env), the names whose value is undecided, the axes, the tier needed and the tier stated, the action's world |
+| lower | run | `form.Form` | the calls, the watches, the questions, the defaults, the film |
+| run | answers | the run and `form.questions` | `answers.answer` reads each `form.Question` (its kind and its arguments) as it is |
+
+The lower stage does not check again. It refuses a program with an undecided value (`NotLowered`).
 
 `pipeline.py` defines the stages (`lex_stage` to `lower_stage`, `lint`) and `check`, which runs lex to lower in one
 call. `printer.py` writes the canonical form. `toolchain.py` writes and reads `FILE.world`. `table.py` formats the
@@ -64,3 +94,5 @@ constructs of each tier (`tables/constructs/`) and the error codes (`tables/code
 | Link holds the include expansion and the name resolution; dataset records and functions resolve at build. | Link needs only the tree and the lock. Records need the datasets, which a `.world` carries. |
 | Lint reports `default` findings but they do not set exit status 1. | Most programs leave the integrator to the Scene. The finding is information. |
 | The run output prints a range's value and ends to the place of the radius's leading figure (`table.span`, the rule of `viz/formatting.py`); the evidence label is the last column, in full. | The ends are then told apart in few digits. The full binary64 ends stay in the run and in `--json` of the form. |
+| The check stage is one walk over the tree. It takes the names from the link stage. The lower stage takes the check's record. | Before, the checker walked the tree in five passes, resolved the names two times, and the lower stage ran all checks again. |
+| `answers.py` reads the form's questions. Its own classes of questions are removed, with the variant (W7). | The classes copied `form.Question`. The variant is not lowered, so no form holds one. |

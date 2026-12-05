@@ -19,8 +19,8 @@ from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 
-from simulation.language import action, check, defaults, errors, evaluate, expand, expressions, form as F, lexer, names
-from simulation.language import parser, signatures, stance, statements, tables, types
+from simulation.language import action, check, defaults, errors, evaluate, expand, expressions, form as F, lexer
+from simulation.language import parser, signatures, statements, tables, types
 from simulation.language import syntax as S
 
 GROUP_OF_PHASE = {1: 6, 2: 7, 3: 9, 4: 10, 5: 10}  # K5's groups: the bends, the settings, the declarations, the schedules
@@ -94,22 +94,19 @@ class _Pending:
 
 
 def lower(text, *, file="program.scene", table=None, folder=None, root=None) -> F.Form:
-    """The intermediate form of a program (I1). Its includes are read from `folder`, then from worlds/parts/ under
-    `root` (S44). Raises LowerError with the checks' errors, or with E224."""
-    table = table if table is not None else tables.load_constructs()
-    _parse(text, file)
-    expansion = expand.expand(text, file=file, folder=Path(folder) if folder is not None else Path("."), root=root)
-    if expansion.errors:  # the parts' hashes (E702, E705) and the includes (E701) are the expansion's (S44, S45)
-        raise LowerError(expansion.errors)
-    flat, origin, parts = _flatten(text, file=file, folder=folder, root=root)
-    return _Lowering(_parse(flat, file), text, file, table, flat, origin, parts).form()
+    """The intermediate form of a program (I1), before the action IR. Its includes are read from `folder`, then from
+    worlds/parts/ under `root` (S44). Raises LowerError with the errors of the link and the check, or with E224."""
+    from simulation.language import pipeline
 
-
-def _parse(text, file):
-    parsed = parser.parse_program(text, path=file)
-    if parsed.errors or parsed.tree is None:
-        raise LowerError(parsed.errors)
-    return parsed
+    linked = pipeline.link_stage(text, file=file, folder=Path(folder) if folder is not None else Path("."), root=root,
+                                 table=table)
+    for first in (linked.parsed.errors, linked.expansion.errors):  # the parse's, then the parts' (S44, S45)
+        if first:
+            raise LowerError(first)
+    checked = pipeline.check_stage(linked, table=table)
+    if linked.errors or checked.errors:
+        raise LowerError(sorted(dict.fromkeys(linked.errors + checked.errors), key=errors.sort_key))
+    return _Lowering(linked, checked, table if table is not None else tables.load_constructs()).form()
 
 
 def _flatten(text, *, file, folder, root):
@@ -157,38 +154,6 @@ def _flatten(text, *, file, folder, root):
     flat.extend(main[cursor - 1:])
     origin.extend((file, n) for n in range(cursor, len(main) + 1))
     return "\n".join(flat), tuple(origin), tuple(parts)
-
-
-class _Elided:
-    """A name that the lines a fragment's `...` stands for declare: a name token, as resolve's `declared` takes them
-    (ParsedProgram.declared), with no span of its own (B16, B26)."""
-
-    def __init__(self, text):
-        self.text = text
-        self.span = None
-
-
-def diagnose(text, *, file="program.scene", table=None, folder=None, root=None, elided=()) -> tuple:
-    """The errors of a program without lowering it (E3), sorted by span: the parse's, the expansion's (parts, params,
-    sweeps), and the checks of _Lowering.checks. The checks run on the partial tree after a parse error (E3.3), and on
-    the program with its parts in place when the expansion holds none. A value the checker leaves undecided is passed
-    over. `elided` are the names a fragment's `...` stands for (B16)."""
-    table = table if table is not None else tables.load_constructs()
-    parsed = parser.parse_program(text, path=file)
-    expansion = expand.expand(text, file=file, folder=Path(folder) if folder is not None else Path("."), root=root)
-    found = list(parsed.errors) + list(expansion.errors)
-    if parsed.tree is None:
-        return tuple(sorted(dict.fromkeys(found), key=errors.sort_key))
-    if parsed.errors or expansion.errors:
-        flat, origin, parts, program = text, None, (), parsed
-    else:
-        flat, origin, parts = _flatten(text, file=file, folder=folder, root=root)
-        program = parser.parse_program(flat, path=file)
-        if program.tree is None:
-            return tuple(sorted(dict.fromkeys(found + list(program.errors)), key=errors.sort_key))
-    lowering = _Lowering(program, text, file, table, flat, origin, parts, elided=elided)
-    found += lowering.checks(strict=False)
-    return tuple(sorted(dict.fromkeys(found), key=errors.sort_key))
 
 
 def _ordered(pending) -> list:
@@ -295,56 +260,31 @@ def _unquote(token):
 class _Lowering:
     """The lowering of one parsed program: its checks, its values, and its calls in order."""
 
-    def __init__(self, parsed, text: str, file: str, table, flat=None, origin=None, parts=(), elided=()):
-        self.tree = parsed.tree
-        self.declared = tuple(parsed.declared) + tuple(_Elided(name) for name in elided)  # a fragment's elided names
-        self.text = text  # the program as written: its hash is the form's source (I1)
-        self.file = file
-        self.flat = text if flat is None else flat  # the program with its parts in place (W1)
-        self.origin = origin  # the file and line of each line of the flat text, counted from 1
-        self.parts = tuple(parts)
+    def __init__(self, linked, checked, table):
+        self.tree = linked.parsed.tree
+        self.text = linked.text  # the program as written: its hash is the form's source (I1)
+        self.file = linked.file
+        self.flat = linked.flat  # the program with its parts in place (W1)
+        self.origin = linked.origin  # the file and line of each line of the flat text, counted from 1
+        self.parts = tuple(linked.parts)
         self.lines = self.flat.split("\n")
-        self.sources = {file: tuple(self.lines)}
+        self.sources = {self.file: tuple(self.lines)}
         self.table = table
         self.units = tables.load().units
         self.statements = tuple(self.tree.body.statements)
-        self.env: dict = {}
-        self.axes = 1
+        self.checked = checked
+        self.env = dict(checked.env)
+        self.axes = checked.axes
+        self.world = checked.world
+        self.resolution = linked.resolution
         self.records: tuple = ()
-        self.resolution = None
-        self.stanced = None
 
     # ---- the form -----------------------------------------------------------------------------------------------
 
-    def checks(self, *, strict: bool = True) -> list:
-        """The errors of every check (E1), sorted by span and given once each: the names, the tiers and axes, the
-        values, the slots and calls, the statements and the counts. Sets the program's axes, its resolution and its
-        stance. With strict True a value the checker leaves undecided raises NotLowered, as the lowering needs; with
-        False it is passed over, as the check command needs."""
-        self.resolution = names.resolve(self.tree, file=self.file, source=self.flat, constructs=self.table,
-                                        declared=self.declared)
-        self.stanced = stance.check(self.tree, file=self.file, source=self.flat, table=self.table)
-        self.axes = self.stanced.axes
-        found = list(self.resolution.errors) + list(self.stanced.errors)
-        found += self._values(self.resolution, strict)
-        checked = check.check(self.tree, file=self.file, sources=self.sources, env=self.env, names=self.resolution,
-                              table=self.table)
-        found += list(checked.errors)
-        found += list(statements.check(self.tree, file=self.file, source=self.flat,
-                                       resolution=self.resolution).errors)
-        found += defaults.counts(self.tree, file=self.file, source=self.flat, table=self.table)
-        self.world = None
-        if action.has_rows(self.tree):  # the action's rows: one ActionWorld, checked by action.py (E230 to E237)
-            self.world, refused = action.rows(self.tree, file=self.file, sources=self.sources, table=self.table,
-                                              axes=self.axes, env=self.env)
-            found += list(refused)
-        return sorted(dict.fromkeys(found), key=errors.sort_key)
-
     def form(self) -> F.Form:
-        found = self.checks()
-        if found:
-            raise LowerError(found)
-        stanced = self.stanced
+        if self.checked.pending:
+            raise NotLowered(f"{', '.join(self.checked.pending)}: the value is undecided before the run, so the lowering "
+                             "cannot give it")
         self.records = defaults.defaults_of(self.tree, file=self.file, source=self.flat, table=self.table)
         pending: list = []
         for index, statement in enumerate(self.statements):
@@ -359,7 +299,7 @@ class _Lowering:
         return F.Form(
             source=F.Source(self.file, _sha256(self.text), self.parts),
             header=self._header(),
-            tier=self._tier(stanced),
+            tier=self._tier(),
             axes=self.axes,
             params=self._params(),
             calls=tuple(item.call for item in ordered),
@@ -394,30 +334,6 @@ class _Lowering:
             else:
                 stills.append(F.Still(time(alt.at), span))
         return F.Film(fps, size, tuple(shots), tuple(captions), tuple(stills))
-
-    def _values(self, resolution, strict: bool = True) -> list:
-        """The lets and params, each evaluated once its names have values (the lets in their order of use, E310 aside)."""
-        pending = {}
-        for statement in self.statements:
-            alt = statement.alternative
-            if isinstance(alt, (S.Let, S.Param)):
-                pending[alt.name.text] = alt
-        errs: list = []
-        progress = True
-        while pending and progress:
-            progress = False
-            for name, alt in list(pending.items()):
-                try:
-                    outcome = evaluate.expression(alt.value, file=self.file, sources=self.sources, env=self.env)
-                except types.Undecided:
-                    continue
-                self.env[name] = outcome
-                errs.extend(outcome.errors)
-                del pending[name]
-                progress = True
-        if pending and strict:
-            raise NotLowered(f"{', '.join(pending)}: the value is undecided before the run, so the lowering cannot give it")
-        return errs
 
     # ---- spans and text -------------------------------------------------------------------------------------------
 
@@ -1163,12 +1079,12 @@ class _Lowering:
             return self._value(outcome)
         return F.Word(self._item_text(item))
 
-    def _tier(self, stanced) -> F.Tier:
+    def _tier(self) -> F.Tier:
         stated = None
         for statement in self.statements:
             if isinstance(statement.alternative, S.Tier):
                 stated = statement.alternative.label.text  # a label of the ladder (S30), `5` or `11a`; E501 otherwise
-        needed = stanced.needed or "0"
+        needed = self.checked.needed or "0"
         uses = []
         for statement in self.statements:
             alt = statement.alternative

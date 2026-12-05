@@ -36,12 +36,13 @@ def run(argv) -> int:
     if args.name == "link":
         print("\n".join(show.link_lines(linked)))
         return 0
-    found = pipeline.check_stage(linked)
+    checked = pipeline.check_stage(linked)
+    found = checked.errors
     if args.name == "check" or found:
         print("\n".join(show.error_lines(found, sources, args.file)))
         return 1 if found else 0
     if args.name == "lower":
-        print("\n".join(show.lower_lines(pipeline.lower_stage(linked), args.json)))
+        print("\n".join(show.lower_lines(pipeline.lower_stage(linked, checked=checked), args.json)))
         return 0
     return run_command.run([args.file])
 

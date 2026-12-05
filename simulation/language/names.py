@@ -68,6 +68,7 @@ class Resolution:
     declarations: dict
     lets: tuple
     errors: tuple
+    axes: int = DEFAULT_AXES  # the count of the `axes` line (A1.14), the axes a reading is typed in (S6)
 
 
 def _children(node):
@@ -676,4 +677,5 @@ def resolve(tree, *, file="program.scene", source=None, lexicon=None, constructs
         declarations=dict(names.decls),
         lets=lets,
         errors=tuple(sorted(names.found, key=errors.sort_key)),
+        axes=names.axes,
     )

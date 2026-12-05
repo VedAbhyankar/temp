@@ -16,6 +16,8 @@ from pathlib import Path
 
 import pytest
 
+from types import SimpleNamespace
+
 from simulation.language import check, errors, evaluate, names, parser, tables
 from simulation.language import syntax as S
 
@@ -24,6 +26,7 @@ ACCEPTED = ROOT / "tests" / "language" / "accepted"
 GOLDEN = ROOT / "tests" / "language" / "golden"
 CONSTRUCTS = ROOT / "simulation" / "language" / "tables" / "constructs"
 SLOT_CODES = {"E401", "E412", "E413", "E418"}
+OTHER_JOBS = {"E419", "E420", "E422", "E501", "E502", "E503", "E504"} | {f"E6{n:02}" for n in range(100)}
 
 SYNTHETIC = '''
 [[construct]]
@@ -69,21 +72,19 @@ def synthetic_table(tmp_path_factory):
 def run(text, table=None, file="program.scene"):
     parsed = parser.parse_program(text, path=file)
     assert parsed.tree is not None and not parsed.errors, [e.message for e in parsed.errors]
-    return check.check(parsed.tree, file=file, sources={file: text.split("\n")}, table=table)
+    return _slots(check.check(parsed.tree, file=file, source=text, table=table))
 
 
 def run_with_names(text, file="program.scene"):
     """The check of a program with its lets and params valued (evaluate.expression) and its names resolved (B16)."""
     parsed = parser.parse_program(text, path=file)
     assert parsed.tree is not None and not parsed.errors, [e.message for e in parsed.errors]
-    sources = {file: text.split("\n")}
-    env = {}
-    for statement in parsed.tree.body.statements:
-        node = statement.alternative
-        if isinstance(node, (S.Let, S.Param)):
-            env[node.name.text] = evaluate.expression(node.value, file=file, sources=sources)
-    resolution = names.resolve(parsed.tree, file=file, source=text)
-    return check.check(parsed.tree, file=file, sources=sources, env=env, names=resolution)
+    return _slots(check.check(parsed.tree, file=file, source=text))
+
+
+def _slots(found):
+    """The check stage's errors less the tiers' and the counts' (a short program has no stop)."""
+    return SimpleNamespace(errors=tuple(e for e in found.errors if e.code not in OTHER_JOBS), undecided=found.undecided)
 
 
 def codes(result):
@@ -346,7 +347,7 @@ def test_an_accepted_program_has_no_slot_error(path):
     text = path.read_text(encoding="utf-8")
     parsed = parser.parse_program(text, path=path.name)
     assert parsed.tree is not None, path.name
-    result = check.check(parsed.tree, file=path.name, sources={path.name: text.split("\n")})
+    result = check.check(parsed.tree, file=path.name, source=text)
     assert set(codes(result)) & SLOT_CODES == set(), [e.message for e in result.errors]
 
 
@@ -378,7 +379,6 @@ def test_a_golden_case_of_these_codes_gives_its_out_file(out):
     text = scene.read_text(encoding="utf-8")
     parsed = parser.parse_program(text, path=scene.name)
     assert parsed.tree is not None
-    found = list(parsed.errors) + list(check.check(parsed.tree, file=scene.name,
-                                                   sources={scene.name: text.split("\n")}).errors)
+    found = list(parsed.errors) + list(_slots(check.check(parsed.tree, file=scene.name, source=text)).errors)
     report = errors.format_report(sorted(found, key=errors.sort_key), {scene.name: text.split("\n")}) + "\n"
     assert report == out.read_text(encoding="utf-8")

@@ -1,9 +1,9 @@
 """The counts and the default records of a program (S28, S35, S36, S50 to S56).
 
-counts() reports the repeated-statement rules (E601 to E608, E610) and a required slot with no value and no default
-(E605). defaults_of() gives the default records: each slot of a row the program's tier admits that the program leaves
-unstated, where the slot has a default and an assumption. force_spans() reads each force's start and end, for the
-overlap check of E608. A program's tier is its tier line (S51), else the highest tier of the rows it uses.
+Counts, a job of the check stage's walk (check.py), reports the repeated-statement rules (E601 to E608, E610, E611)
+and a required slot with no value and no default (E605); it reads each force's start and end for the overlap check
+of E608. defaults_of() gives the default records: each slot of a row the program's tier admits that the program
+leaves unstated, where the slot has a default and an assumption. A program's tier is its tier line (S51), else the highest tier of the rows it uses.
 """
 
 from __future__ import annotations
@@ -123,51 +123,51 @@ def _program_tier(tree, table) -> tuple[int, str]:
 # ---- the counts -------------------------------------------------------------------------------------------------------
 
 
-def counts(tree, *, file: str, source: str, table) -> list:
-    """The count errors of a program: E602, E603, E604 (a scene with no stop, at its last line), E605, E606, E607, E608
-    and E610, each at its span with the words of the error table (S50 to S56, S28)."""
-    lines = source.split("\n")
-    statements = [s.alternative for s in tree.body.statements]
-    found: list = []
+class Counts:
+    """The job of the walk (check.py) for the counts: E602, E603, E604 (a scene with no stop, at its last line), E605,
+    E606, E607, E608, E610 and E611, each at its span with the words of the error table (S50 to S56, S28)."""
 
-    tiers = [a for a in statements if isinstance(a, S.Tier)]
-    for extra in tiers[1:]:
-        found.append(errors.Error("E602", errors.Span.of(file, extra.span), "the program has a second tier line", "keep one"))
-    stops = [a for a in statements if isinstance(a, S.Stop)]
-    for extra in stops[1:]:
-        found.append(errors.Error("E603", errors.Span.of(file, extra.span), "the program has a second stop", "keep one"))
-    if isinstance(tree.body, S.SceneFile) and not stops:
-        last = max(i for i, line in enumerate(lines, 1) if line.strip())
-        found.append(errors.Error(
-            "E604", errors.Span(file, last, 1, len(lines[last - 1].rstrip())),
-            "the program has no stop, so its run would go on to the run's limit of 2 000 000 steps (A0.33).",
-            "write stop at a time, such as stop at 3 s, or stop when a watch fires."))
+    def __init__(self, walk):
+        self.walk, self.file, self.lines, self.table = walk, walk.file, walk.lines, walk.table
+        self.seen = {"tier": 0, "stop": 0, "film": 0}
+        self.labels: set = set()
+        self.settings: set = set()
+        self.forces: list = []
 
-    films = [a for a in statements if isinstance(a, S.Film)]
-    for extra in films[1:]:
-        found.append(errors.Error("E611", errors.Span.of(file, extra.span), "the program has a second film line", "keep one"))
+    def add(self, code, span, message, help_text):
+        self.walk.found.append(errors.Error(code, span, message, help_text))
 
-    labels: set = set()
-    for model in statements:
-        if isinstance(model, S.ModelError):
-            if model.label.text in labels:
-                found.append(errors.Error("E610", errors.Span.of(file, model.span),
-                                          f"the model error {model.label.text} is stated twice", "one line a label"))
-            labels.add(model.label.text)
+    def visit(self, alt):
+        for kind, cls, code in (("tier", S.Tier, "E602"), ("stop", S.Stop, "E603"), ("film", S.Film, "E611")):
+            if isinstance(alt, cls):
+                self.seen[kind] += 1
+                if self.seen[kind] > 1:
+                    word = "stop" if kind == "stop" else f"{kind} line"
+                    self.add(code, errors.Span.of(self.file, alt.span), f"the program has a second {word}", "keep one")
+        if isinstance(alt, S.ModelError):
+            if alt.label.text in self.labels:
+                self.add("E610", errors.Span.of(self.file, alt.span),
+                         f"the model error {alt.label.text} is stated twice", "one line a label")
+            self.labels.add(alt.label.text)
+        if isinstance(alt, S.Construct):
+            self.construct(alt)
 
-    settings: set = set()
-    for construct in _constructs(tree):
-        row = table.top.get(construct.word.text)
+    def construct(self, construct):
+        if construct.word.text == _FORCE:
+            span = _force(construct, self.file, self.lines)
+            if span is not None:
+                self.forces.append(span)
+        row = self.table.top.get(construct.word.text)
         if row is None:
-            continue
+            return
         if row.once:
-            if construct.word.text in settings:
-                found.append(errors.Error("E606", errors.Span.of(file, construct.word.span),
-                                          f"the setting {construct.word.text} is stated twice", "keep one"))
-            settings.add(construct.word.text)
+            if construct.word.text in self.settings:
+                self.add("E606", errors.Span.of(self.file, construct.word.span),
+                         f"the setting {construct.word.text} is stated twice", "keep one")
+            self.settings.add(construct.word.text)
         bound = _bind(row, construct)
         if bound is None:
-            continue  # E220 is the matcher's (signatures.check)
+            return  # E220 is the matcher's (signatures.check)
         for name, slot in row.slots.items():
             if not slot.get("required") or "default" in slot or name in bound or name in signatures.hole_names(row):
                 continue
@@ -175,13 +175,18 @@ def counts(tree, *, file: str, source: str, table) -> list:
                 continue
             if any(child.word.text == name for child in _children(construct)):
                 continue
-            found.append(errors.Error(
-                "E605", errors.Span.of(file, construct.word.span), f"{name} of {construct.word.text} has no value and no default",
-                f"write the value of {name}"))
-        found.extend(_repeated_properties(construct, file, lines, table))
+            self.add("E605", errors.Span.of(self.file, construct.word.span),
+                     f"{name} of {construct.word.text} has no value and no default", f"write the value of {name}")
+        self.walk.found.extend(_repeated_properties(construct, self.file, self.lines, self.table))
 
-    found.extend(_overlapping_forces(force_spans(tree, file=file, source=source), file))
-    return found
+    def finish(self):
+        lines = self.lines
+        if isinstance(self.walk.tree.body, S.SceneFile) and not self.seen["stop"]:
+            last = max(i for i, line in enumerate(lines, 1) if line.strip())
+            self.add("E604", errors.Span(self.file, last, 1, len(lines[last - 1].rstrip())),
+                     "the program has no stop, so its run would go on to the run's limit of 2 000 000 steps (A0.33).",
+                     "write stop at a time, such as stop at 3 s, or stop when a watch fires.")
+        self.walk.found.extend(_overlapping_forces(self.forces, self.file))
 
 
 def _repeated_properties(construct, file, lines, table) -> list:
@@ -227,19 +232,6 @@ def _overlapping_forces(spans, file) -> list:
 
 
 # ---- the forces of S56 -------------------------------------------------------------------------------------------------
-
-
-def force_spans(tree, *, file: str, source: str) -> list:
-    """The forces of the program read from their lines (S56): `force NAME on BODY = VALUE from START [to END]`. A force
-    whose from-to phrase is not as written (no `to`, or no `from`) is left out."""
-    lines = source.split("\n")
-    out = []
-    for construct in _constructs(tree):
-        if construct.word.text == _FORCE:
-            span = _force(construct, file, lines)
-            if span is not None:
-                out.append(span)
-    return out
 
 
 def _force(construct, file, lines):
