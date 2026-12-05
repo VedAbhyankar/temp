@@ -134,6 +134,44 @@ class ActionSystem(LagrangianSystem):
         self.coulomb = False  # A19.10: R positively homogeneous of degree one in q_dot, stepped event-driven
         self.slip = None  # A19.10: the slip's direction d (floats) while a piece is stepped, else None
         self.events = []  # A19.10: the states at each stop inside the substeps just taken, for the runs' spans
+        self.rows_hamiltonian = None  # A2: (q, p, t, params) -> the `hamiltonian` rows' H, or None
+
+    # -- A2: a world written as H(q, p): Hamilton's equations from H itself, one seed a component (A10.2, A10.5)
+    def hamiltonian(self, q, p, t):
+        if self.rows_hamiltonian is None:
+            return super().hamiltonian(q, p, t)
+        par = self.p(numbers.is_proven(q))
+        return self.rows_hamiltonian(q, p, t, par) + self.sign * self.potential(q, t, par)
+
+    def velocities(self, q, p, t):
+        """q_dot = dH/dp; the potential holds no p."""
+        if self.rows_hamiltonian is None:
+            return super().velocities(q, p, t)
+        proven = numbers.is_proven(q)
+        par = self.p(proven)
+        one = Quantity(1.0, DIMENSIONLESS) if proven else 1.0
+        found = []
+        for i in range(len(p)):
+            tag = numbers.new_tag(proven)
+            ps = list(p)
+            ps[i] = numbers.seeded(ps[i], one, tag)
+            found.append(numbers.slope(self.rows_hamiltonian(q, ps, t, par), tag,
+                                       par.action.dimension if proven else None))
+        return found
+
+    def phase_velocity(self, q, p, t):
+        """(dH/dp, -dH/dq)."""
+        if self.rows_hamiltonian is None:
+            return super().phase_velocity(q, p, t)
+        proven = numbers.is_proven(q)
+        one = Quantity(1.0, DIMENSIONLESS) if proven else 1.0
+        forces = []
+        for i in range(len(q)):
+            tag = numbers.new_tag(proven)
+            qs = list(q)
+            qs[i] = numbers.seeded(qs[i], one, tag)
+            forces.append(-numbers.slope(self.hamiltonian(qs, p, t), tag, q[i].dimension if proven else None))
+        return self.velocities(q, p, t), forces
 
     def accelerations(self, q, q_dot, t, route=None):
         """q_ddot from M q_ddot = f - dR/dq_dot: the Euler-Lagrange equations with the Rayleigh function's force, each
@@ -409,12 +447,13 @@ def _build(world, theory):
     by_hand = None
     if hamiltonians:
         def rows_h(q, momenta, t, p):
-            env = context.env(q, t, p, places(q, t, p), None)
+            env = context.env(q, t, p, None, None)  # a place the row names is made when it is read
             env["momenta"] = momenta
             total = 0.0 * p.joule
             for tree in hamiltonians:
                 total = total + evaluate(tree, env)
             return total
+        rows_h.joined = _joined(hamiltonians, coordinate_index)
         by_hand = _legendre(rows_h)
 
     if extras or special or hamiltonians:
@@ -489,6 +528,36 @@ def _build(world, theory):
     return made
 
 
+def _terms(tree):
+    """The additive terms of a tree: its sums and differences opened, a negation kept with its term."""
+    if "op" in tree and tree["op"] in "+-":
+        return _terms(tree["a"]) + _terms(tree["b"])
+    if "neg" in tree:
+        return _terms(tree["neg"])
+    return [tree]
+
+
+def _momenta_in(tree):
+    if isinstance(tree, dict):
+        found = {tree["mom"]} if "mom" in tree else set()
+        for value in tree.values():
+            found |= _momenta_in(value)
+        return found
+    if isinstance(tree, list):
+        return set().union(*(_momenta_in(v) for v in tree)) if tree else set()
+    return set()
+
+
+def _joined(trees, coordinate_index):
+    """The pairs (i, j), i < j, of momenta some one additive term of H holds together: elsewhere d2H/dp_i dp_j = 0."""
+    pairs = set()
+    for tree in trees:
+        for term in _terms(tree):
+            held = sorted(coordinate_index[name] for name in _momenta_in(term))
+            pairs |= {(a, b) for a in held for b in held if a < b}
+    return pairs
+
+
 def _h_parts(rows_h, q, t, p):
     """(H0, g, K) of the rows' H at p = 0: its value, dH/dp and d2H/dp2, by one and two nested seeds (A10.2)."""
     proven = numbers.is_proven(q)
@@ -507,6 +576,9 @@ def _h_parts(rows_h, q, t, p):
     k = [[None] * n for _ in range(n)]
     for i in range(n):
         for j in range(i, n):
+            if j != i and (i, j) not in getattr(rows_h, "joined", {(i, j)}):  # no term holds both: K_ij = 0
+                k[i][j] = k[j][i] = 0.0 * (p.joule / (p.action * p.action))
+                continue
             inner, outer = numbers.new_tag(proven), numbers.new_tag(proven)
             ps = list(base)
             ps[i] = numbers.seeded(zero, one, inner)
