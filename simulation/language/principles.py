@@ -126,16 +126,13 @@ def _drift(system, symmetry, states):
 
 
 def _shown(x, digits: int = 6):
-    """A figure of the report. A quantity with a range: its value to the place of the range's leading figure
-    (table.span), trailing zeros dropped, then +- the larger distance to an end (one figure); a quantity with no
+    """A figure of the report. A quantity with a range: its value as the shortest decimal inside the range
+    (table.shortest), then +- the larger distance to an end (one figure); a quantity with no
     width, or a float of the run, in `digits` significant digits (table.num)."""
     if isinstance(x, Quantity):
         if x.radius > 0 and math.isfinite(x.radius):
-            value, low, high = table.span(x.lower, x.value, x.upper)
-            value = value.replace(".e", "e")
-            if "." in value and "e" not in value:
-                value = value.rstrip("0").rstrip(".")
-            reach = max(float(x.value) - float(x.lower), float(x.upper) - float(x.value))
+            value = table.shortest(float(x.lower), float(x.value), float(x.upper))
+            reach = max(float(value) - float(x.lower), float(x.upper) - float(value))  # from the figure printed
             return f"{value} +-{table.num(reach, 1)}"
         return table.num(float(x.value), digits)
     return table.num(_float(x), digits)
