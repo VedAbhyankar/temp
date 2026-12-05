@@ -12,11 +12,11 @@ A plane with A1.26 bent to the taxicab norm and A1.3 left Euclid's. Watches mark
 
 ### Look
 
-At t = 0 s, the gap reads 50 m and the relative speed 14 m/s.
+At $t = 0 s$, the gap reads 50 m and the relative speed 14 m/s.
 
-At t = 2.5 s, A is at (15, 0) m and B at (30, 20) m: the gap is 25 m, fallen 25 m in 2.5 s, 10 m/s, while the relative speed still reads 14 m/s.
+At $t = 2.5 s$, A is at (15, 0) m and B at (30, 20) m: the gap is 25 m, fallen 25 m in 2.5 s, 10 m/s, while the relative speed still reads 14 m/s.
 
-At t = 5 s, both bodies are at (30, 0) m.
+At $t = 5 s$, both bodies are at (30, 0) m.
 
 ### What it shows
 

@@ -12,15 +12,15 @@ A prescribed path, the Car, on the sine road from the origin. The readings show 
 
 ### Look
 
-At t = 0 s, the car crosses the centre line at 17.72 m/s with no acceleration: curvature zero, and the sandbox shows no N and no ρ (A1.22).
+At $t = 0 s$, the car crosses the centre line at 17.72 m/s with no acceleration: curvature zero, and the sandbox shows no N and no ρ (A1.22).
 
-At t = 3.34 s, at the first crest, (50.1, 20.0) m: the car turns right with κ = −0.0197 /m, ρ = 50.66 m, and 4.44 m/s² across the road.
+At $t = 3.34 s$, at the first crest, (50.1, 20.0) m: the car turns right with κ = −0.0197 /m, ρ = 50.66 m, and 4.44 m/s² across the road.
 
-At t = 6.67 s, just past the crossing at x = 100 m, κ = +1.9 × 10⁻⁵ /m: ρ = 53 km, and the osculating circle has swung to the other side.
+At $t = 6.67 s$, just past the crossing at x = 100 m, κ = +1.9 × 10⁻⁵ /m: ρ = 53 km, and the osculating circle has swung to the other side.
 
-At t = 10 s, at the second crest, (150, −20) m: the car turns left, κ = +0.0197 /m, the same 4.44 m/s² across.
+At $t = 10 s$, at the second crest, (150, −20) m: the car turns left, κ = +0.0197 /m, the same 4.44 m/s² across.
 
-At t = 13.34 s, the car is back on the centre line at x = 200 m, one whole wave from the start, at 17.72 m/s; just past the crossing the acceleration is nearly gone, 0.012 m/s² across and −0.007 m/s² along, and the run stops.
+At $t = 13.34 s$, the car is back on the centre line at x = 200 m, one whole wave from the start, at 17.72 m/s; just past the crossing the acceleration is nearly gone, 0.012 m/s² across and −0.007 m/s² along, and the run stops.
 
 ### What it shows
 

@@ -24,11 +24,11 @@ The Car starts at $x = 0$ at rest with $a = 2 m/s²$, stepped every 0.1 s. A wat
 
 ### Look
 
-At t = 1 s, the car reads 0.9 m against the true 1 m, and 2 m/s, exact. The Error tab reads −0.1 m.
+At $t = 1 s$, the car reads 0.9 m against the true 1 m, and 2 m/s, exact. The Error tab reads −0.1 m.
 
-At t = 5.1 s, the 25 m mark is noticed one step late: at 5 s Euler's car is still 0.5 m short, at 24.5 m.
+At $t = 5.1 s$, the 25 m mark is noticed one step late: at 5 s Euler's car is still 0.5 m short, at 24.5 m.
 
-At t = 10 s, the car reads 99 m against the true 100 m, at exactly 20 m/s. The error line has fallen straight to −1 m, and the band the engine declares for each step's error has its edge on the zero line throughout: the declared error is the error itself (A0.16).
+At $t = 10 s$, the car reads 99 m against the true 100 m, at exactly 20 m/s. The error line has fallen straight to −1 m, and the band the engine declares for each step's error has its edge on the zero line throughout: the declared error is the error itself (A0.16).
 
 ::: figure plot
 xlabel: time, s

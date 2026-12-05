@@ -38,13 +38,13 @@ mark: 0.2492 | t = 0.2492 s: B lands
 caption: The two bodies' heights against time, read from the run: two copies of one parabola, B's starting a quarter as high. B lands at 0.2492 s, when A has fallen the same 0.3048 m; A lands at 0.4984 s, twice the time for four times the height.
 :::
 
-At t = 0.2492 s, B lands, in the window
+At $t = 0.2492 s$, B lands, in the window
 
 $$ 0.2491 s ≤ t ≤ 0.2493 s $$
 
 that holds the calculator's 0.249151 s: validated. At the step that notices it B moves at 2.4472 m/s, the speed 0.05 ms after landing, 0.02 % above $√(2gh) = 2.44671 m/s$. Its momentum is $1.81437 × 2.4472 = 4.4401 kg m/s$. A is still 0.914 m up, moving at the same 2.4472 m/s: both have fallen 0.3048 m.
 
-At t = 0.4984 s, A lands, in a window 0.4983 to 0.4985 s holding the calculator's 0.498301 s. It moves at 4.8944 m/s at the step that notices it, 0.02 % above 4.89343 m/s for the same reason. From the readings:
+At $t = 0.4984 s$, A lands, in a window 0.4983 to 0.4985 s holding the calculator's 0.498301 s. It moves at 4.8944 m/s at the step that notices it, 0.02 % above 4.89343 m/s for the same reason. From the readings:
 
 $$
 m_A v_A = 0.45359 × 4.8944 = 2.2201 kg m/s = ½ m_B v_B

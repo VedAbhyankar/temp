@@ -46,11 +46,11 @@ mark: 10 | t = 10 s: four firings done
 caption: The two craft's velocities against time, read from the run: four steps up each, one per firing, As flown's 4.44822 times as tall as As navigated's. At 10 s they stand at 0.0177929 and 0.004 m/s.
 :::
 
-At t = 2 s, one firing is done. As flown moves at 0.00444822 m/s, as navigated at 0.001 m/s: the ratio is 4.44822.
+At $t = 2 s$, one firing is done. As flown moves at 0.00444822 m/s, as navigated at 0.001 m/s: the ratio is 4.44822.
 
-At t = 4 s, two firings are done. 0.00889644 m/s against 0.002 m/s; the craft are 0.0133447 m and 0.003 m along.
+At $t = 4 s$, two firings are done. 0.00889644 m/s against 0.002 m/s; the craft are 0.0133447 m and 0.003 m along.
 
-At t = 10 s, four firings are done. As flown moves at 0.0177929 m/s and is 0.0978609 m along; as navigated, 0.004 m/s and 0.022 m. Each firing of 1 s at acceleration $a$ adds $a/2$ over the firing and $a$ times the seconds left after it, so the place at 10 s is
+At $t = 10 s$, four firings are done. As flown moves at 0.0177929 m/s and is 0.0978609 m along; as navigated, 0.004 m/s and 0.022 m. Each firing of 1 s at acceleration $a$ adds $a/2$ over the firing and $a$ times the seconds left after it, so the place at 10 s is
 
 $$ x(10 s) = (8.5 + 6.5 + 4.5 + 2.5) a × 1 s² = 22a × 1 s² $$
 

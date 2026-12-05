@@ -26,9 +26,9 @@ mark: 10 | t = 10 s: Fast at 100 m
 caption: The two bodies' positions against time, read from the run: two straight lines of slope 10 and 1 m/s, Fast's ending flat at its mark from 10 s. At this scale the lattice's jumps of 10 and 1 cells are too fine to see.
 :::
 
-At t = 10 s, the fast body crosses 100 m, its place having moved in jumps of 10 cells, and rests there.
+At $t = 10 s$, the fast body crosses 100 m, its place having moved in jumps of 10 cells, and rests there.
 
-At t = 100 s, the slow body crosses 100 m. The velocity column has read 10 m/s, 1 m/s and, once the fast body rests, 0 m/s: whole cells a tick, and nothing between.
+At $t = 100 s$, the slow body crosses 100 m. The velocity column has read 10 m/s, 1 m/s and, once the fast body rests, 0 m/s: whole cells a tick, and nothing between.
 
 ### What it shows
 

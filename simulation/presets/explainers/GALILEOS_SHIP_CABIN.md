@@ -28,9 +28,9 @@ mark: 0.4 | t = 0.4 s: 2.8, 2.0 and 1.2 m
 caption: The three bodies' positions against time seen from the shore, read from the run: the mark's line between the two jumpers', which fan out from it symmetrically, $±1.6 m$ at 0.8 s.
 :::
 
-At t = 0.4 s, the forward jumper is at 2.8 m, the aft one at 1.2 m and the mark at 2.0 m: ±0.8 m from the mark.
+At $t = 0.4 s$, the forward jumper is at 2.8 m, the aft one at 1.2 m and the mark at 2.0 m: ±0.8 m from the mark.
 
-At t = 0.8 s, the forward jumper is at 5.6 m, the aft one at 2.4 m and the mark at 4.0 m. On the deck and from the shore:
+At $t = 0.8 s$, the forward jumper is at 5.6 m, the aft one at 2.4 m and the mark at 4.0 m. On the deck and from the shore:
 
 $$
 deck: 5.6 − 4.0 = +1.6 m,  2.4 − 4.0 = −1.6 m

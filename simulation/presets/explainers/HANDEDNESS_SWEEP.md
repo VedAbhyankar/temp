@@ -12,11 +12,11 @@ Four paths of kind `helix` at radius 0.5 m with no climb, a circle each, at +2, 
 
 ### Look
 
-At t = 0 s, the four valves start together at (0.5, 0, 0) m, moving at (0, 1, 0), (0, −1, 0), (0, 2, 0) and (0, −2, 0) m/s.
+At $t = 0 s$, the four valves start together at (0.5, 0, 0) m, moving at (0, 1, 0), (0, −1, 0), (0, 2, 0) and (0, −2, 0) m/s.
 
-At t = 0.3927 s, an eighth of a turn at 2 rad/s, the ±2 rad/s valves stand mirror-wise at (0.35, ±0.35, 0) m, their x velocities equal and their y velocities opposite. The ±4 rad/s valves have turned a quarter, to (0, ±0.5, 0) m.
+At $t = 0.3927 s$, an eighth of a turn at 2 rad/s, the ±2 rad/s valves stand mirror-wise at (0.35, ±0.35, 0) m, their x velocities equal and their y velocities opposite. The ±4 rad/s valves have turned a quarter, to (0, ±0.5, 0) m.
 
-At t = 0.7854 s, a quarter turn at 2 rad/s, the +2 valve is at (0, 0.5, 0) m and the −2 valve at (0, −0.5, 0) m, both moving at −1 m/s along x, both accelerating at 2 m/s² toward the hub.
+At $t = 0.7854 s$, a quarter turn at 2 rad/s, the +2 valve is at (0, 0.5, 0) m and the −2 valve at (0, −0.5, 0) m, both moving at −1 m/s along x, both accelerating at 2 m/s² toward the hub.
 
 ### What it shows
 

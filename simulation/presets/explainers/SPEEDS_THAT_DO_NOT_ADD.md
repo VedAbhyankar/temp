@@ -12,11 +12,11 @@ A plane with A1.13 bent to a limit of 100 m/s. Ships A and B pass at 60 m/s east
 
 ### Look
 
-At t = 0 s, A seen from B moves at 88.24 m/s, against Galileo's 120 m/s; C seen from D at 11.957 m/s, against 12.
+At $t = 0 s$, A seen from B moves at 88.24 m/s, against Galileo's 120 m/s; C seen from D at 11.957 m/s, against 12.
 
-At t = 2 s, the ships have moved 120 m and 12 m, and every relative reading is the same: the velocities are constant.
+At $t = 2 s$, the ships have moved 120 m and 12 m, and every relative reading is the same: the velocities are constant.
 
-At t = 4.17 s, A and B are level, 30 m apart across, and at t = 6 s, 220 m past each other along x, the run stops with the readings as at the start.
+At $t = 4.17 s$, A and B are level, 30 m apart across, and at $t = 6 s$, 220 m past each other along x, the run stops with the readings as at the start.
 
 ### What it shows
 

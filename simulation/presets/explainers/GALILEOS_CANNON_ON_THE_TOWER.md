@@ -12,11 +12,11 @@ Four shots leave a muzzle 50 m up, each at its own horizontal speed, with the Ea
 
 ### Look
 
-At t = 0 s, the four shots leave the muzzle at 178, 711, 1066 and 1777 m/s: arrows differing tenfold from one point.
+At $t = 0 s$, the four shots leave the muzzle at 178, 711, 1066 and 1777 m/s: arrows differing tenfold from one point.
 
-At t = 1.6 s, the four shots are at one height, 37.44 m, 12.56 m below the muzzle, ½g(1.6 s)², in one level row while their horizontal spread grows.
+At $t = 1.6 s$, the four shots are at one height, 37.44 m, 12.56 m below the muzzle, ½g(1.6 s)², in one level row while their horizontal spread grows.
 
-At t = 3.192 s, all four land together, at the stone's 3.191 s: at 567, 2269, 3404 and 5673 m from the tower's foot, each to ±2.9 %, the braccio's own uncertainty.
+At $t = 3.192 s$, all four land together, at the stone's 3.191 s: at 567, 2269, 3404 and 5673 m from the tower's foot, each to ±2.9 %, the braccio's own uncertainty.
 
 ### What it shows
 

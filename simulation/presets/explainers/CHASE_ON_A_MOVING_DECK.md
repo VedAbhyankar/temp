@@ -36,15 +36,15 @@ mark: 4.01 | t = 4.01 s: both meetings
 caption: All five bodies' positions against time, read from the run, seen from the quay. The deck pair's curves are the quay pair's with the mast's line $5t$ added; each pair crosses at the same moment, 4.01 s.
 :::
 
-At t = 2 s, the mast is at 10 m. Less the mast, the deck cat is 1.99 m and its mouse 4 m along the deck; on the quay the cat reads 1.99 m and its mouse 4 m. The two chases agree to the last digit.
+At $t = 2 s$, the mast is at 10 m. Less the mast, the deck cat is 1.99 m and its mouse 4 m along the deck; on the quay the cat reads 1.99 m and its mouse 4 m. The two chases agree to the last digit.
 
-At t = 4.01 s, both cats draw level in the same step, each meeting placed in
+At $t = 4.01 s$, both cats draw level in the same step, each meeting placed in
 
 $$ 3.99 s ≤ t ≤ 4.03 s $$
 
 the quay cat at 8.02 m, the deck cat at 28.07 m, $28.07 − 20.05 = 8.02 m$ ahead of the mast.
 
-At t = 5 s, both cats have passed their mice: on the quay the cat reads 12.475 m and its mouse 10 m; on the deck, less the mast's 25 m, the same 12.475 m and 10 m.
+At $t = 5 s$, both cats have passed their mice: on the quay the cat reads 12.475 m and its mouse 10 m; on the deck, less the mast's 25 m, the same 12.475 m and 10 m.
 
 ### What it shows
 

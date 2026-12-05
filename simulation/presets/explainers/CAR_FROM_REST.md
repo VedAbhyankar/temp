@@ -34,13 +34,13 @@ mark: 5 | t = 5 s: 25 m
 caption: The car's position against time, read from the run: the parabola $x = ½at²$, through 1 m at 1 s, 25 m at 5 s and 100 m at 10 s.
 :::
 
-At t = 0 s, the car stands at $x = 0$.
+At $t = 0 s$, the car stands at $x = 0$.
 
-At t = 1 s, $x = 1 m$ and $v = 2 m/s$.
+At $t = 1 s$, $x = 1 m$ and $v = 2 m/s$.
 
-At t = 5 s, $x = 25 m$ and $v = 10 m/s$: five times the time, twenty-five times the distance.
+At $t = 5 s$, $x = 25 m$ and $v = 10 m/s$: five times the time, twenty-five times the distance.
 
-At t = 10 s, $x = 100 m$ and $v = 20 m/s$, and the run stops. The simulation reads 99.99 m: each 1 ms step moves the car at the speed the step began with, and the shortfall sums to
+At $t = 10 s$, $x = 100 m$ and $v = 20 m/s$, and the run stops. The simulation reads 99.99 m: each 1 ms step moves the car at the speed the step began with, and the shortfall sums to
 
 $$ ½ a t dt = ½ × 2 m/s² × 10 s × 0.001 s = 1 cm $$
 

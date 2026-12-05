@@ -12,11 +12,11 @@ x runs downstream, y across. The Float drifts from the origin at (3, 0) m/s; the
 
 ### Look
 
-At t = 0 s, boat and float leave the origin together.
+At $t = 0 s$, boat and float leave the origin together.
 
-At t = 10 s, the boat is at (30, 40) m and the float at (30, 0) m: the boat is straight across from the float, 40 m out.
+At $t = 10 s$, the boat is at (30, 40) m and the float at (30, 0) m: the boat is straight across from the float, 40 m out.
 
-At t = 25 s, the boat reaches the far bank 75 m downstream, still straight across from the float, and the run stops.
+At $t = 25 s$, the boat reaches the far bank 75 m downstream, still straight across from the float, and the run stops.
 
 ### What it shows
 

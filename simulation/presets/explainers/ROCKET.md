@@ -38,13 +38,13 @@ mark: 30.365 | t = 30.365 s: the top, v = 0
 caption: The rocket's velocity against time, read from the run: two straight lines, slope $+20 m/s²$ through the burn and $−9.82 m/s²$ after, with a corner at burnout. The area above the axis is the height gained, 3037 m; the area below it, to the return at 55.24 s, the same height lost.
 :::
 
-At t = 10 s, the engine cuts out with the rocket 1 km up at 200 m/s.
+At $t = 10 s$, the engine cuts out with the rocket 1 km up at 200 m/s.
 
-At t = 20 s, it is at 2508 m, still climbing at 101.8 m/s.
+At $t = 20 s$, it is at 2508 m, still climbing at 101.8 m/s.
 
-At t = 30.4 s, it is at the top, 3037 m, its velocity just turned to −0.33 m/s; the watch places the top at 30.365 s.
+At $t = 30.4 s$, it is at the top, 3037 m, its velocity just turned to −0.33 m/s; the watch places the top at 30.365 s.
 
-At t = 55.24 s, it is back at the pad, falling at 244.3 m/s, and the run stops.
+At $t = 55.24 s$, it is back at the pad, falling at 244.3 m/s, and the run stops.
 
 ::: figure run
 mark: 10 | t = 10 s: burnout, 1000 m

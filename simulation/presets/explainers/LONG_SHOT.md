@@ -12,11 +12,11 @@ Three shots leave the origin at their speeds and 45° with the Earth's surface p
 
 ### Look
 
-At t = 14.27 s, the 1 km shot lands 1000 m out. The 10 km shot is 2.16 km up, the 100 km shot 9 km up.
+At $t = 14.27 s$, the 1 km shot lands 1000 m out. The 10 km shot is 2.16 km up, the 100 km shot 9 km up.
 
-At t = 45.13 s, the 10 km shot lands 10 km out. The 100 km shot is still climbing, 21.6 km up.
+At $t = 45.13 s$, the 10 km shot lands 10 km out. The 100 km shot is still climbing, 21.6 km up.
 
-At t = 142.71 s, the 100 km shot lands 100 km out, falling at 991 m/s. It rose to 25 km, a quarter of its range, where the air's pressure is about 2.5 kPa: above some 97 % of the atmosphere.
+At $t = 142.71 s$, the 100 km shot lands 100 km out, falling at 991 m/s. It rose to 25 km, a quarter of its range, where the air's pressure is about 2.5 kPa: above some 97 % of the atmosphere.
 
 ### What it shows
 

@@ -55,21 +55,21 @@ mark: 4.394 | t = 4.394 s: 2104 punti
 caption: The ball's distance down the plane against time, read from the run: the parabola of the folio's $k$, with three of the eight watched passages marked; each falls within 0.015 beats of a whole beat.
 :::
 
-At t = 0.542 s, the ball passes 32 punti, at 0.985 beats.
+At $t = 0.542 s$, the ball passes 32 punti, at 0.985 beats.
 
-At t = 1.093 s, 130 punti, at 1.987 beats.
+At $t = 1.093 s$, 130 punti, at 1.987 beats.
 
-At t = 1.654 s, 298 punti, at 3.007 beats.
+At $t = 1.654 s$, 298 punti, at 3.007 beats.
 
-At t = 2.197 s, 526 punti, at 3.995 beats.
+At $t = 2.197 s$, 526 punti, at 3.995 beats.
 
-At t = 2.750 s, 824 punti, at 5.000 beats.
+At $t = 2.750 s$, 824 punti, at 5.000 beats.
 
-At t = 3.308 s, 1192 punti, at 6.015 beats.
+At $t = 3.308 s$, 1192 punti, at 6.015 beats.
 
-At t = 3.856 s, 1620 punti, at 7.011 beats.
+At $t = 3.856 s$, 1620 punti, at 7.011 beats.
 
-At t = 4.394 s, the ball passes 2104 punti, at 7.989 beats; at 4.4 s the run stops with the ball at 1.983 m, moving at 0.90 m/s. Every passage falls within 0.015 beats of a whole beat.
+At $t = 4.394 s$, the ball passes 2104 punti, at 7.989 beats; at 4.4 s the run stops with the ball at 1.983 m, moving at 0.90 m/s. Every passage falls within 0.015 beats of a whole beat.
 
 ### What it shows
 

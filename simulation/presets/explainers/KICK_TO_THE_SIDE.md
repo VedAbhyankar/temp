@@ -12,11 +12,11 @@ Three axes: x along, y up, z across. The Straight kick and the Kick turned 30 de
 
 ### Look
 
-At t = 0 s, both leave the origin, the turned kick moving 7.07 m/s across.
+At $t = 0 s$, both leave the origin, the turned kick moving 7.07 m/s across.
 
-At t = 2.88 s, both are a hair above the ground at the same height: the straight kick at (40.73, 0, 0) m, the turned one at (35.27, 0, 20.36) m.
+At $t = 2.88 s$, both are a hair above the ground at the same height: the straight kick at (40.73, 0, 0) m, the turned one at (35.27, 0, 20.36) m.
 
-At t = 2.8815 s, both land in the same step, the straight kick at 40.75 m and the turned one at (35.29, 0, 20.38) m, and the run stops; the exact landing, 2v sin 45°/g = 2.880 s, lies in the watch's bracket, 2.880 to 2.883 s.
+At $t = 2.8815 s$, both land in the same step, the straight kick at 40.75 m and the turned one at (35.29, 0, 20.38) m, and the run stops; the exact landing, 2v sin 45°/g = 2.880 s, lies in the watch's bracket, 2.880 to 2.883 s.
 
 ### What it shows
 

@@ -30,11 +30,11 @@ Two balls on the rate law $v = kx$ with $k = 1/s$ (A0.45): Sagredo's ball from r
 caption: The three balls' positions against time, read from the run: Galileo's parabola climbs to 4.50 m at 3 s, while both of Sagredo's balls stay pressed to zero at this scale, the one from rest exactly so.
 :::
 
-At t = 1 s, Sagredo's ball from rest is at 0 m exactly. The nudged ball is at 2.72 mm; Galileo's ball is at 0.50 m.
+At $t = 1 s$, Sagredo's ball from rest is at 0 m exactly. The nudged ball is at 2.72 mm; Galileo's ball is at 0.50 m.
 
-At t = 2 s, the first is still at 0 m, the nudged ball at 7.38 mm, Galileo's at 2.00 m.
+At $t = 2 s$, the first is still at 0 m, the nudged ball at 7.38 mm, Galileo's at 2.00 m.
 
-At t = 3 s, the first is still at 0 m, the nudged ball at
+At $t = 3 s$, the first is still at 0 m, the nudged ball at
 
 $$ 20.06 ± 0.031 mm $$
 

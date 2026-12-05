@@ -34,7 +34,7 @@ Four carts at $0.0 ± 0.01 m$, moving at $3.0 ± 0.05 m/s$, with $a = 2.0 m/s²$
 
 ### Look
 
-At t = 5 s, the four bands stand side by side around 40 m, with half-widths of 0.27, 0.9, 1.6 and 2.8 m; the speeds' half-widths, $0.05 m/s + 5 s × r_a$, are 0.05, 0.3, 0.55 and 1.05 m/s.
+At $t = 5 s$, the four bands stand side by side around 40 m, with half-widths of 0.27, 0.9, 1.6 and 2.8 m; the speeds' half-widths, $0.05 m/s + 5 s × r_a$, are 0.05, 0.3, 0.55 and 1.05 m/s.
 
 ### What it shows
 

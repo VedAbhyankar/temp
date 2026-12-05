@@ -12,11 +12,11 @@ Three balls start at rest at the top. Down the diameter has (0, −9.82) m/s²; 
 
 ### Look
 
-At t = 0 s, the three balls are together at the top, at rest.
+At $t = 0 s$, the three balls are together at the top, at rest.
 
-At t = 1 s, the diameter ball has fallen 4.9 m; the 30° ball is at (2.12, 15.92) m and the 60° ball at (2.12, 18.37) m. In the calculator the three lie at every moment on one circle through the top, ½gt² across.
+At $t = 1 s$, the diameter ball has fallen 4.9 m; the 30° ball is at (2.12, 15.92) m and the 60° ball at (2.12, 18.37) m. In the calculator the three lie at every moment on one circle through the top, ½gt² across.
 
-At t = 1.998 s, all three reach the big circle together: the diameter ball at the bottom, the 30° ball at (8.49, 4.89) m and the 60° ball at (8.49, 14.70) m, moving at 19.6, 17.0 and 9.8 m/s.
+At $t = 1.998 s$, all three reach the big circle together: the diameter ball at the bottom, the 30° ball at (8.49, 4.89) m and the 60° ball at (8.49, 14.70) m, moving at 19.6, 17.0 and 9.8 m/s.
 
 ### What it shows
 

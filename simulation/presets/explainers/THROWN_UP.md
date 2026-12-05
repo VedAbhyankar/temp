@@ -37,17 +37,17 @@ mark: 2 | t = 2 s: 9.76 m, falling
 caption: The ball's height against time, read from the run: one parabola, symmetric about the top at 1.497 s, back at the hand at 2.994 s.
 :::
 
-At t = 1 s, the ball is at 9.79 m, still rising at 4.88 m/s.
+At $t = 1 s$, the ball is at 9.79 m, still rising at 4.88 m/s.
 
-At t = 1.5 s, it has just passed the top, 11.00 m (reached at 1.497 s), its velocity turned to −0.03 m/s.
+At $t = 1.5 s$, it has just passed the top, 11.00 m (reached at 1.497 s), its velocity turned to −0.03 m/s.
 
-At t = 2 s, it is at 9.76 m, falling at 4.94 m/s. The motion is symmetric about the top, so 2 s mirrors
+At $t = 2 s$, it is at 9.76 m, falling at 4.94 m/s. The motion is symmetric about the top, so 2 s mirrors
 
 $$ 2 × 1.497 s − 2 s = 0.994 s $$
 
 a few centimetres lower and a little faster than at 1 s.
 
-At t = 2.994 s, it is back at the hand, falling at 14.70 m/s, and the run stops.
+At $t = 2.994 s$, it is back at the hand, falling at 14.70 m/s, and the run stops.
 
 ### What it shows
 

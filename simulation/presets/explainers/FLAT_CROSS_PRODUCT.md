@@ -12,9 +12,9 @@ A Ball thrown from (4, 3) m at (−2, 6) m/s with the Earth's surface pull. The 
 
 ### Look
 
-At t = 0 s, r = (4, 3) m and v = (−2, 6) m/s: r × v = 4 × 6 − 3 × (−2) = 30 m²/s, drawn out of the page toward the viewer. It starts falling at r × a = 4 × (−9.82) = −39.3 m²/s².
+At $t = 0 s$, r = (4, 3) m and v = (−2, 6) m/s: r × v = 4 × 6 − 3 × (−2) = 30 m²/s, drawn out of the page toward the viewer. It starts falling at r × a = 4 × (−9.82) = −39.3 m²/s².
 
-At t = 1.604 s, the ball lands at (0.79, 0) m moving at (−2, −9.75) m/s, and the run stops. r × v = 0.79 × (−9.75) = −7.7 m²/s, into the page: it changed sign in flight, when r and v lined up and their parallelogram collapsed.
+At $t = 1.604 s$, the ball lands at (0.79, 0) m moving at (−2, −9.75) m/s, and the run stops. r × v = 0.79 × (−9.75) = −7.7 m²/s, into the page: it changed sign in flight, when r and v lined up and their parallelogram collapsed.
 
 ### What it shows
 

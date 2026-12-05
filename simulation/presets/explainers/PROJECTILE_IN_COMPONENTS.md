@@ -12,11 +12,11 @@ The Ball leaves the origin at (15, 20) m/s with the Earth's surface pull. Watche
 
 ### Look
 
-At t = 1 s, the ball is at (15, 15.09) m. The velocity arrow's components are 15 m/s along and 10.18 m/s up; x(t) is a straight line and y(t) a curve still rising.
+At $t = 1 s$, the ball is at (15, 15.09) m. The velocity arrow's components are 15 m/s along and 10.18 m/s up; x(t) is a straight line and y(t) a curve still rising.
 
-At t = 2.04 s, the ball is at the top, (30.6, 20.37) m: the velocity arrow lies along x, its up component gone, and the slope of y(t) is zero while x(t) keeps its slope of 15 m/s.
+At $t = 2.04 s$, the ball is at the top, (30.6, 20.37) m: the velocity arrow lies along x, its up component gone, and the slope of y(t) is zero while x(t) keeps its slope of 15 m/s.
 
-At t = 3 s, the ball is at (45, 15.82) m, moving at 17.7 m/s, 32° below level. With the start at 1 s, Δr runs from the ball's place then to its place now, (30, 0.73) m; r runs from the origin to (45, 15.8) m. The two arrows differ.
+At $t = 3 s$, the ball is at (45, 15.82) m, moving at 17.7 m/s, 32° below level. With the start at 1 s, Δr runs from the ball's place then to its place now, (30, 0.73) m; r runs from the origin to (45, 15.8) m. The two arrows differ.
 
 ### What it shows
 

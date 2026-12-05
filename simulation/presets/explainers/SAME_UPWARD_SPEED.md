@@ -12,11 +12,11 @@ The Slow ball and the Fast ball leave the origin at (5, 14.7) and (25, 14.7) m/s
 
 ### Look
 
-At t = 0 s, both leave the origin rising at 14.7 m/s.
+At $t = 0 s$, both leave the origin rising at 14.7 m/s.
 
-At t = 1.5 s, both are at the top, 11.00 m up, the slow ball 7.5 m along, the fast one 37.5 m.
+At $t = 1.5 s$, both are at the top, 11.00 m up, the slow ball 7.5 m along, the fast one 37.5 m.
 
-At t = 2.995 s, the first step past the landing at 2.994 s, both are down together, at 14.98 m and 74.88 m, and the run stops.
+At $t = 2.995 s$, the first step past the landing at 2.994 s, both are down together, at 14.98 m and 74.88 m, and the run stops.
 
 ### What it shows
 

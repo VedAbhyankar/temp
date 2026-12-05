@@ -12,11 +12,11 @@ The Car moves along at 6 m/s; a Raindrop falls from (37.5, 50) m at 8 m/s. A thi
 
 ### Look
 
-At t = 0 s, seen from the car the drop is 62.5 m away and closes at 10 m/s along the slant.
+At $t = 0 s$, seen from the car the drop is 62.5 m away and closes at 10 m/s along the slant.
 
-At t = 3 s, the car is at 18 m and the drop 26 m up. From the car the drop is at (19.5, 26) m = 3.25 × (6, 8), where the Drop seen from the car stands: on the same slanting line, coming in.
+At $t = 3 s$, the car is at 18 m and the drop 26 m up. From the car the drop is at (19.5, 26) m = 3.25 × (6, 8), where the Drop seen from the car stands: on the same slanting line, coming in.
 
-At t = 6.26 s, the drop lands at 37.5 m along, where the car was at 6.25 s, and the run stops with the car 6 cm past it.
+At $t = 6.26 s$, the drop lands at 37.5 m along, where the car was at 6.25 s, and the run stops with the car 6 cm past it.
 
 ### What it shows
 

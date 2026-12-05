@@ -12,9 +12,9 @@ Ten balls, each named for its height and whether it slides or rolls, leave one t
 
 ### Look
 
-At t = 0 s, the 1000-punti sliding ball leaves at 4.30 m/s and the rolling one at 3.63 m/s: the rolling ball keeps 2/7 of its energy in spin.
+At $t = 0 s$, the 1000-punti sliding ball leaves at 4.30 m/s and the rolling one at 3.63 m/s: the rolling ball keeps 2/7 of its energy in spin.
 
-At t = 0.3981 s, all ten land together, at the fall time of 0.398 s. The rolling balls land 842, 1191, 1376, 1400 and 1538 punti from the table's foot for the heights 300, 600, 800, 828 and 1000 punti; the sliding ones 997, 1410, 1628, 1656 and 1820 punti. Galileo's folio gives 800, 1172, 1328, 1340 and 1500.
+At $t = 0.3981 s$, all ten land together, at the fall time of 0.398 s. The rolling balls land 842, 1191, 1376, 1400 and 1538 punti from the table's foot for the heights 300, 600, 800, 828 and 1000 punti; the sliding ones 997, 1410, 1628, 1656 and 1820 punti. Galileo's folio gives 800, 1172, 1328, 1340 and 1500.
 
 ### What it shows
 

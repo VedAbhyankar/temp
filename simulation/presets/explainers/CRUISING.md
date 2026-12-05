@@ -19,11 +19,11 @@ mark: 10 | t = 10 s: 50 m, halfway
 caption: The bike's position against time, read from the run: a straight line of slope 5 m/s, through 50 m at 10 s and 100 m at the end.
 :::
 
-At t = 0 s, the bike is at $x = 0$, moving at 5 m/s.
+At $t = 0 s$, the bike is at $x = 0$, moving at 5 m/s.
 
-At t = 10 s, it is at 50 m, halfway, at the same 5 m/s.
+At $t = 10 s$, it is at 50 m, halfway, at the same 5 m/s.
 
-At t = 20.01 s, the step that crosses the mark ends and the run stops, with the bike at 100.05 m. The watch places the crossing in
+At $t = 20.01 s$, the step that crosses the mark ends and the run stops, with the bike at 100.05 m. The watch places the crossing in
 
 $$ 19.99 s ≤ t ≤ 20.01 s $$
 
