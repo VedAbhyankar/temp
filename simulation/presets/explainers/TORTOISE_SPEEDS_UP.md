@@ -26,15 +26,15 @@ mark: 90 | t = 90 s: Achilles's widest lead
 caption: The two positions against time, read from the run: Achilles's straight line and the tortoise's parabola cross twice, at 11.8975 s and 168.1025 s. Between the crossings Achilles leads, by most at 90 s, where the parabola's slope equals his 10 m/s.
 :::
 
-At t = 10 s, Achilles is at 100 m and the tortoise at 115 m, now at 2 m/s.
+At $t = 10 s$, Achilles is at 100 m and the tortoise at 115 m, now at 2 m/s.
 
-At t = 11.8975 s, Achilles catches it at 118.98 m, the tortoise moving at 2.19 m/s.
+At $t = 11.8975 s$, Achilles catches it at 118.98 m, the tortoise moving at 2.19 m/s.
 
-At t = 100 s, Achilles leads, at 1000 m to the tortoise's 700 m; the tortoise has passed his 10 m/s and is closing at 1 m/s.
+At $t = 100 s$, Achilles leads, at 1000 m to the tortoise's 700 m; the tortoise has passed his 10 m/s and is closing at 1 m/s.
 
-At t = 168.1025 s, the tortoise, now at 17.81 m/s, passes Achilles at 1681 m.
+At $t = 168.1025 s$, the tortoise, now at 17.81 m/s, passes Achilles at 1681 m.
 
-At t = 200 s, the run stops: Achilles at 2000 m, the tortoise at 2300 m and 21 m/s.
+At $t = 200 s$, the run stops: Achilles at 2000 m, the tortoise at 2300 m and 21 m/s.
 
 ### What it shows
 

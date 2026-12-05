@@ -30,11 +30,11 @@ mark: -1 | t = −1 s: 15.10 m
 caption: The ball's height against time, read from the backward run (solid), from $t = 0$ back to $−2 s$, beside the calculator's motion (dashed). The two parabolas end 0.0098 m apart at $−2 s$.
 :::
 
-At t = 0 s, the ball is at 20.37 m, moving up at 0.36 m/s, near its top.
+At $t = 0 s$, the ball is at 20.37 m, moving up at 0.36 m/s, near its top.
 
-At t = −1 s, it is back at 15.10 m, moving at 10.18 m/s, a second earlier along the throw.
+At $t = −1 s$, it is back at 15.10 m, moving at 10.18 m/s, a second earlier along the throw.
 
-At t = −2 s, the run stops with the ball at 0.0196 m and 20 m/s. The calculator's backward motion ends at 0.0098 m: the loop in the phase portrait fails to close by 2 cm.
+At $t = −2 s$, the run stops with the ball at 0.0196 m and 20 m/s. The calculator's backward motion ends at 0.0098 m: the loop in the phase portrait fails to close by 2 cm.
 
 ::: figure plot
 xlabel: velocity, m/s

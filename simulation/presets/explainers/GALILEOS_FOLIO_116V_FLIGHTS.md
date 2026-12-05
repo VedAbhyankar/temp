@@ -4,7 +4,40 @@ On folio 116v Galileo released a ball on a ramp from five heights, 300 to 1000 p
 
 ### The calculator's answer
 
-Energy at the table's edge: a ball descending h keeps m g h = ½ m v² (1 + k), with k = I / (m r²): k = 0 for a sliding body, k = 2/5 for a rolling solid sphere, so v² = 2gh or (10/7) gh. Leaving the edge level, it falls H = 828 punti = 0.778 m in √(2H/g) = 0.398 s and lands d = √(4hH / (1 + k)) out: g and the punto cancel. The rolling landing is √(5/7) = 0.845 of the sliding one at every height.
+Energy at the table's edge: a ball descending $h$ keeps its energy, part of it in spin, with $k = I/(m r²)$:
+
+$$
+m g h = ½ m v² (1 + k)
+v² = 2gh / (1 + k)
+$$
+
+$k = 0$ for a sliding body, $k = 2/5$ for a rolling solid sphere, so $v² = 2gh$ or $(10/7) gh$. Leaving the edge level, it falls $H = 828 punti = 0.778 m$ in
+
+$$ t_f = √(2H/g) = 0.398 s $$
+
+and lands
+
+$$
+d = v t_f = √(2gh/(1 + k) × 2H/g)
+  = √(4hH / (1 + k))
+$$
+
+out: $g$ and the punto cancel. At every height the rolling landing is a fixed part of the sliding one:
+
+$$ d_{roll} / d_{slide} = √(1/(1 + 2/5)) = √(5/7) = 0.845 $$
+
+::: figure plot
+xlabel: release height h, punti
+ylabel: landing distance d, punti
+curve: sliding, d = √(4hH) | math.sqrt(4*x*828) | 250 | 1050
+curve: rolling, d = √(4hH/(7/5)) | math.sqrt(4*x*828/1.4) | 250 | 1050 | 4 3
+point: folio 116v | 300 | 800
+point: folio 116v | 600 | 1172
+point: folio 116v | 800 | 1328
+point: folio 116v | 828 | 1340
+point: folio 116v | 1000 | 1500
+caption: The two laws against the release height, with H = 828 punti, and Galileo's five distances: all below both curves, nearer the rolling one, 2 to 5 % short of it.
+:::
 
 ### In the scene
 
@@ -12,9 +45,15 @@ Ten balls, each named for its height and whether it slides or rolls, leave one t
 
 ### Look
 
-At t = 0 s, the 1000-punti sliding ball leaves at 4.30 m/s and the rolling one at 3.63 m/s: the rolling ball keeps 2/7 of its energy in spin.
+At $t = 0 s$, the 1000-punti sliding ball leaves at 4.30 m/s and the rolling one at 3.63 m/s: the rolling ball keeps $k/(1 + k) = 2/7$ of its energy in spin.
 
-At t = 0.3981 s, all ten land together, at the fall time of 0.398 s. The rolling balls land 842, 1191, 1376, 1400 and 1538 punti from the table's foot for the heights 300, 600, 800, 828 and 1000 punti; the sliding ones 997, 1410, 1628, 1656 and 1820 punti. Galileo's folio gives 800, 1172, 1328, 1340 and 1500.
+At $t = 0.3981 s$, all ten land together, at the fall time of 0.398 s:
+
+| height, punti | 300 | 600 | 800 | 828 | 1000 |
+|---|---|---|---|---|---|
+| rolling, punti | 842 | 1191 | 1376 | 1400 | 1538 |
+| sliding, punti | 997 | 1410 | 1628 | 1656 | 1820 |
+| folio 116v, punti | 800 | 1172 | 1328 | 1340 | 1500 |
 
 ### What it shows
 

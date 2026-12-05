@@ -8,8 +8,8 @@ What it reads:
 - letters are variables, set in italic; sin, cos, lim and the other names in FUNCTIONS
   are upright; a word of three letters or more, or one of WORDS between spaces, is
   text ("for", "on");
-- a number, or a power of ten, followed by a space and a unit (m, s, m/s², kg, ft) sets the unit
-  upright;
+- a number, or a power of ten, followed by a space and a unit (m, cm, s, m/s², kg, km/h, MeV) sets the
+  unit upright, prefix and symbol alike, and so does a bracket of numbers, (3, 4) m/s;
 - subscripts and superscripts in Unicode (x₀, t², 2⁻¹⁰²²), or written x_n, x_{n+1},
   2^−50, 2^{k+1}; a prime, x′ or x', is a superscript, and so is the star of t* or R*;
 - a fraction written tight, dx/dt or (u + v)/(1 + uv/c²), takes the run of symbols
@@ -34,9 +34,12 @@ FUNCTIONS = {
     "arctan", "sinh", "cosh", "tanh", "fl", "ulp",
 }  # fmt: skip
 WORDS = {"if", "or", "in", "to", "as", "at", "on", "by", "of", "is", "so", "an", "and"}
-UNITS = re.compile(
-    r"(?:kg|rad|Hz|Pa|ft|m|s|N|J|W)(?:[²³]|⁻¹|⁻²)?(?:[ /·](?:kg|rad|ft|m|s|N|J|W)(?:[²³]|⁻¹|⁻²)?)*"
-)
+_POWER = r"(?:⁻?[¹²³⁴⁵⁶⁷⁸⁹])?"
+# SI units with their prefixes (km, mm, μs, MeV), and the few others the notes use (ft, km/h, yr); a bare g or h is
+# left out of the first place, as 2 g h is a product of variables, and allowed after a stroke (km/h, m/yr)
+_SI = r"(?:[kMGTmμnpf]?(?:m|s|N|J|W|Hz|Pa|eV|V|A|K|C|T|rad|L|mol|Ω)|cm|kg|ft|au|ly|pc|°C|°)"
+_AFTER = r"(?:" + _SI[3:-1] + r"|g|h|min|d|yr)"
+UNITS = re.compile(_SI + _POWER + r"(?:[ /·]" + _AFTER + _POWER + r")*")
 SUBSCRIPTS = dict(zip("₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ₐₑₒₓₕₖₗₘₙₚₛₜᵢⱼᵣᵤᵥ", "0123456789+−=()aeoxhklmnpstijruv"))
 SUPERSCRIPTS = dict(zip("⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁿⁱᵏᵀᵃᵇᶜᵈᵉᶠᵍʰʲˡᵐᵒᵖʳˢᵗᵘᵛʷˣʸᶻ",
                         "0123456789+−=()nikTabcdefghjlmoprstuvwxyz"))  # fmt: skip
@@ -103,13 +106,26 @@ def _tokens(text):
 def _unit_at(text, i, out):
     """The unit written at text[i], one space after a number ("9.8 m/s²"), or None."""
     powered = len(out) >= 2 and out[-1].kind == "script" and out[-1].text == "sup" and out[-2].kind == "mn"
-    if not out or (out[-1].kind != "mn" and not powered) or text[i - 2 : i - 1] == " ":  # 9.8 m, 10⁻¹¹ m³
+    closed = bool(out) and out[-1].text in (")", "]") and _numbers_in_bracket(out)  # (12.99, 7.5) m/s, √(3² + 4²) m
+    if not out or (out[-1].kind != "mn" and not powered and not closed) or text[i - 2 : i - 1] == " ":  # 9.8 m, 10⁻¹¹ m³
         return None
     match = UNITS.match(text, i)
     if not match:
         return None
     after = text[match.end() : match.end() + 1]
     return match.group(0) if after in ("", " ", ",", ".", ";", ":", ")", "]", "×", "·") else None
+
+
+def _numbers_in_bracket(out):
+    """Whether the bracket that out closes holds a number: (3, 4) m and (4t, 4.91t²) m take a unit, (a + b) m does not."""
+    depth = 0
+    for node in reversed(out):
+        depth += (node.text in (")", "]")) - (node.text in ("(", "["))
+        if node.kind == "mn" and node.text not in ("2", "3"):
+            return True
+        if depth == 0:
+            return False
+    return False
 
 
 def _run(text, i, alphabet):
@@ -449,14 +465,10 @@ def _join(nodes):
 def _unit_ml(unit):
     """A unit, "kg m/s²", upright: each symbol, its power, the strokes and spaces between."""
     out = []
-    for match in re.finditer(r"([A-Za-z]+)([²³]|⁻¹|⁻²)?|(/)|( )|(·)", unit):
+    for match in re.finditer(r"([A-Za-zμΩ°]+)(⁻?[¹²³⁴⁵⁶⁷⁸⁹])?|(/)|( )|(·)", unit):
         symbol, power, stroke, space, dot = match.groups()
         if symbol:
-            mi = (
-                f'<mi mathvariant="normal">{symbol}</mi>'
-                if len(symbol) == 1
-                else f"<mi>{symbol}</mi>"
-            )
+            mi = f'<mi mathvariant="normal">{symbol}</mi>'
             if power:
                 digits = "".join(SUPERSCRIPTS[c] for c in power).replace("−", "&#x2212;")
                 mi = f"<msup>{mi}<mn>{digits}</mn></msup>"

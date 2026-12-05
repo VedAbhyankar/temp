@@ -1,0 +1,9 @@
+scene "Example"
+axes 1
+tier 10
+theory adaptive
+particle Probe
+  mass 1 kg
+  place 0 m
+  velocity 0 m/s
+stop at 1 s

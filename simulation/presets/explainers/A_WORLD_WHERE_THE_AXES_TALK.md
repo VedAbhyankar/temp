@@ -23,9 +23,9 @@ A plane with A1.5 bent to $k = 0.1$ per second. The Ball leaves the origin at 20
 
 ### Look
 
-At t = 1.44 s, the ball is at its top, 10.19 m up and 19.39 m out, its horizontal speed down from 14.14 to 13.12 m/s: while the ball rises, $v_y > 0$ pushes it back. The height is our universe's 10.18 m to within the 7 mm of the step's error.
+At $t = 1.44 s$, the ball is at its top, 10.19 m up and 19.39 m out, its horizontal speed down from 14.14 to 13.12 m/s: while the ball rises, $v_y > 0$ pushes it back. The height is our universe's 10.18 m to within the 7 mm of the step's error.
 
-At t = 2.882 s, the ball is just past the landing, which the watch places at $2.8815 ± 0.0015 s$ around the calculator's 2.8802 s. On the way down the push reversed and gave back the horizontal speed: the ball lands at 14.14 m/s across, its launch value, 38.80 m out. The calculator's range at 2.880 s is 38.78 m, 1.95 m short of our universe's 40.73 m.
+At $t = 2.882 s$, the ball is just past the landing, which the watch places at $2.8815 ± 0.0015 s$ around the calculator's 2.8802 s. On the way down the push reversed and gave back the horizontal speed: the ball lands at 14.14 m/s across, its launch value, 38.80 m out. The calculator's range at 2.880 s is 38.78 m, 1.95 m short of our universe's 40.73 m.
 
 ::: figure plot
 xlabel: x, m

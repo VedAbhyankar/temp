@@ -4,7 +4,39 @@ In the Second Day of the *Dialogo* (1632, p. 148) a levelled gun on a tower fire
 
 ### The calculator's answer
 
-A level shot's height follows the fall alone, y = H − ½gt², whatever its horizontal speed. From a muzzle at H = 50 m every shot, and the dropped stone, lands at t = √(2H/g) = 3.191 s. A shot of n braccia must leave at n braccio / 3.191 s: 178, 711, 1066 and 1777 m/s with the braccio's midpoint, 0.5671 m.
+A level shot starts with no vertical velocity, so its height follows the fall alone, whatever its horizontal speed $u$:
+
+$$
+x = ut,   y = H − ½gt²
+$$
+
+From a muzzle at $H = 50 m$, with $g = 9.82 m/s²$, every shot and the dropped stone land at
+
+$$ t = √(2H/g) = √(2 × 50 m / 9.82 m/s²) = 3.191 s $$
+
+A shot of $n$ braccia must leave at
+
+$$
+u = n × 0.5671 m / 3.191 s
+  = 178, 711, 1066, 1777 m/s   for n = 1000, 4000, 6000, 10 000
+$$
+
+with the braccio's midpoint, 0.5671 m.
+
+::: figure plot
+xlabel: x, m
+ylabel: y, m
+path: 1000 braccia | 177.7*t | 50 - 4.91*t*t | 0 | 3.191
+path: 4000 braccia | 710.9*t | 50 - 4.91*t*t | 0 | 3.191
+path: 6000 braccia | 1066.3*t | 50 - 4.91*t*t | 0 | 3.191
+path: 10 000 braccia | 1777.2*t | 50 - 4.91*t*t | 0 | 3.191
+path: the dropped stone | 0*t | 50 - 4.91*t*t | 0 | 3.191 | 4 3
+point: at 1.6 s, one row | 284.3 | 37.44
+point: at 1.6 s, one row | 1137.4 | 37.44
+point: at 1.6 s, one row | 1706.1 | 37.44
+point: at 1.6 s, one row | 2843.5 | 37.44
+caption: The four shots and the stone, from the formulas: at 1.6 s all are 37.44 m up in one level row, and all reach the ground at 3.191 s, at 567, 2269, 3404 and 5673 m.
+:::
 
 ### In the scene
 
@@ -12,11 +44,17 @@ Four shots leave a muzzle 50 m up, each at its own horizontal speed, with the Ea
 
 ### Look
 
-At t = 0 s, the four shots leave the muzzle at 178, 711, 1066 and 1777 m/s: arrows differing tenfold from one point.
+At $t = 0 s$, the four shots leave the muzzle at 178, 711, 1066 and 1777 m/s: arrows differing tenfold from one point.
 
-At t = 1.6 s, the four shots are at one height, 37.44 m, 12.56 m below the muzzle, ½g(1.6 s)², in one level row while their horizontal spread grows.
+At $t = 1.6 s$, the four shots are at one height, in one level row while their horizontal spread grows:
 
-At t = 3.192 s, all four land together, at the stone's 3.191 s: at 567, 2269, 3404 and 5673 m from the tower's foot, each to ±2.9 %, the braccio's own uncertainty.
+$$ y = 50 m − ½ × 9.82 m/s² × (1.6 s)² = 37.44 m $$
+
+12.56 m below the muzzle.
+
+At $t = 3.192 s$, all four land together, at the stone's 3.191 s: at 567, 2269, 3404 and 5673 m from the tower's foot, each to ±2.9 %, the braccio's own uncertainty,
+
+$$ 0.0165 m / 0.5671 m = 2.9 % $$
 
 ### What it shows
 

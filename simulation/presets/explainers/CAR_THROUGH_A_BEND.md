@@ -37,11 +37,11 @@ A prescribed path, the Car, entering the bend at the origin heading along $x$, t
 
 ### Look
 
-At t = 0 s, the car enters at 12 m/s. Its acceleration is $(1.5, 1.2) m/s²$: 1.5 along the road, 1.2 toward the centre. The osculating circle is the bend itself, $ρ = 120 m$.
+At $t = 0 s$, the car enters at 12 m/s. Its acceleration is $(1.5, 1.2) m/s²$: 1.5 along the road, 1.2 toward the centre. The osculating circle is the bend itself, $ρ = 120 m$.
 
-At t = 4 s, the car is at $(57.5, 14.7) m$ doing 18 m/s. The along part is still 1.5 m/s²; the across part has grown to 2.7 m/s², by $(18/12)² = 2.25$.
+At $t = 4 s$, the car is at $(57.5, 14.7) m$ doing 18 m/s. The along part is still 1.5 m/s²; the across part has grown to 2.7 m/s², by $(18/12)² = 2.25$.
 
-At t = 9 s, the car is at $(118.4, 100.3) m$ doing 25.5 m/s. The across part is 5.42 m/s², and the acceleration points mostly across the road.
+At $t = 9 s$, the car is at $(118.4, 100.3) m$ doing 25.5 m/s. The across part is 5.42 m/s², and the acceleration points mostly across the road.
 
 ### What it shows
 

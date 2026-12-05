@@ -32,13 +32,13 @@ mark: 3 | t = 3 s: 35.82 m
 caption: The ball's height against time, read from the run, with the strobe's marks each second. The drops between marks are 4.91, 14.73, 24.55 and 34.37 m, as 1 : 3 : 5 : 7; the run ends at 4 s, 1.46 m above the ground.
 :::
 
-At t = 1 s, the ball is at 75.09 m, 4.91 m down.
+At $t = 1 s$, the ball is at 75.09 m, 4.91 m down.
 
-At t = 2 s, it is at 60.37 m: 14.73 m in the second second, three times the first.
+At $t = 2 s$, it is at 60.37 m: 14.73 m in the second second, three times the first.
 
-At t = 3 s, it is at 35.82 m: 24.55 m in the third, five times.
+At $t = 3 s$, it is at 35.82 m: 24.55 m in the third, five times.
 
-At t = 4 s, it is 1.46 m above the ground, falling at 39.28 m/s: 34.37 m in the fourth, seven times. The run stops. The strobe marks spread down the screen in the odd numbers.
+At $t = 4 s$, it is 1.46 m above the ground, falling at 39.28 m/s: 34.37 m in the fourth, seven times. The run stops. The strobe marks spread down the screen in the odd numbers.
 
 ### What it shows
 

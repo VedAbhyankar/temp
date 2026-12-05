@@ -19,6 +19,8 @@ SHOWS = (
     "handedness",
     "error graph",
     "compare steps",
+    "phase portrait",
+    "section",
 )  # fmt: skip  what the vector views can be told to draw
 
 

@@ -25,11 +25,11 @@ mark: 10 | t = 10 s: 100 m and 200 m
 caption: The two runners' positions against time, read from the run: two parallel straight lines, 100 m apart at every moment. Parallel lines have no crossing, and the watch fires no event.
 :::
 
-At t = 0 s, Achilles is at $x = 0$ and the tortoise at 100 m.
+At $t = 0 s$, Achilles is at $x = 0$ and the tortoise at 100 m.
 
-At t = 10 s, Achilles is at 100 m, where the tortoise started, and the tortoise at 200 m.
+At $t = 10 s$, Achilles is at 100 m, where the tortoise started, and the tortoise at 200 m.
 
-At t = 30 s, Achilles is at 300 m and the tortoise at 400 m. The watch has fired no event.
+At $t = 30 s$, Achilles is at 300 m and the tortoise at 400 m. The watch has fired no event.
 
 ### What it shows
 

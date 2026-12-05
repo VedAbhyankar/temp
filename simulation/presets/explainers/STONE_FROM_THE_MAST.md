@@ -12,9 +12,9 @@ The Earth's real pull is on. The Ship's mast foot is a path moving at 5 m/s from
 
 ### Look
 
-At t = 0 s, the stone and the foot move together at 5 m/s, the stone 20 m above.
+At $t = 0 s$, the stone and the foot move together at 5 m/s, the stone 20 m above.
 
-At t = 2.019 s, the stone reaches the deck at x = 10.095 m, where the foot is, falling at 19.83 m/s, and the run stops.
+At $t = 2.019 s$, the stone reaches the deck at x = 10.095 m, where the foot is, falling at 19.83 m/s, and the run stops.
 
 ### What it shows
 

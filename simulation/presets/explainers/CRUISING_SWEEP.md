@@ -25,11 +25,11 @@ mark: 2.5 | t = 2.5 s: the 40 m/s cart arrives
 caption: The five carts' positions against time, read from the run: five straight lines from the origin, steeper for faster carts, each turning flat at 100 m at its arrival.
 :::
 
-At t = 2.5 s, the 40 m/s cart reaches 100 m and rests there; the others stand at 50, 25, 12.5 and 5 m, each in proportion to its speed.
+At $t = 2.5 s$, the 40 m/s cart reaches 100 m and rests there; the others stand at 50, 25, 12.5 and 5 m, each in proportion to its speed.
 
-At t = 5 s, the 20 m/s cart arrives; at 10 s the 10 m/s cart; at 20 s the 5 m/s cart.
+At $t = 5 s$, the 20 m/s cart arrives; at 10 s the 10 m/s cart; at 20 s the 5 m/s cart.
 
-At t = 50.01 s, the 2 m/s cart arrives and the run stops, the five carts side by side at the 100 m line.
+At $t = 50.01 s$, the 2 m/s cart arrives and the run stops, the five carts side by side at the 100 m line.
 
 ### What it shows
 

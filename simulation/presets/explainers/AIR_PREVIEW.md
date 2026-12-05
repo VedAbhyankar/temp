@@ -31,13 +31,13 @@ sum: a
 caption: The ball's acceleration at launch, tip to tail: the drag, 2.0 m/s² straight back along the 45° velocity, then the pull, 9.82 m/s² down. On the way up both slow the rise.
 :::
 
-At t = 0 s, the drag is $(−1.41, −1.41) m/s²$, 2.0 m/s² straight back along the velocity.
+At $t = 0 s$, the drag is $(−1.41, −1.41) m/s²$, 2.0 m/s² straight back along the velocity.
 
-At t = 1.3342 s, the ball reaches its top, 9.23 m up and 17.7 m out: earlier and lower than the vacuum ball's 1.44 s and 10.18 m, since on the way up the drag adds to gravity. Its horizontal speed is down from 14.14 to 12.54 m/s.
+At $t = 1.3342 s$, the ball reaches its top, 9.23 m up and 17.7 m out: earlier and lower than the vacuum ball's 1.44 s and 10.18 m, since on the way up the drag adds to gravity. Its horizontal speed is down from 14.14 to 12.54 m/s.
 
-At t = 1.5 s, the ball is falling, and the drag's vertical part now pushes up against the weight.
+At $t = 1.5 s$, the ball is falling, and the drag's vertical part now pushes up against the weight.
 
-At t = 2.717 s, the ball lands 34.1 m out, moving at $(11.0, −13.1) m/s$. It comes down steeper than it went up:
+At $t = 2.717 s$, the ball lands 34.1 m out, moving at $(11.0, −13.1) m/s$. It comes down steeper than it went up:
 
 $$ arctan(13.1/11.0) = 50° $$
 

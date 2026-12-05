@@ -12,11 +12,11 @@ A prescribed path, the Stone, on a circle of 2 m about the origin at 3 rad/s. Th
 
 ### Look
 
-At t = 0 s, the stone is at (2, 0) m moving at 6 m/s along y; its acceleration, (−18, 0) m/s², points at the centre.
+At $t = 0 s$, the stone is at (2, 0) m moving at 6 m/s along y; its acceleration, (−18, 0) m/s², points at the centre.
 
-At t = 0.5 s, it is at (0.14, 2.00) m, nearly a quarter turn on: the acceleration is still 18 m/s², turned with the stone to point at the centre, and the osculating circle is the path itself.
+At $t = 0.5 s$, it is at (0.14, 2.00) m, nearly a quarter turn on: the acceleration is still 18 m/s², turned with the stone to point at the centre, and the osculating circle is the path itself.
 
-At t = 2.1 s, after one turn and 0.017 rad more, every reading is as at the start.
+At $t = 2.1 s$, after one turn and 0.017 rad more, every reading is as at the start.
 
 ### What it shows
 

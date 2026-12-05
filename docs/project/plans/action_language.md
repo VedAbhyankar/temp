@@ -376,3 +376,29 @@ A2.3. A `hamiltonian NAME expr` row writes the kinetic part as H(q, p, t); `p(q)
       a failing world stops with E801. A coordinate starts from `start` and `rate`; p follows. The report compares
       dH/dp and -dH/dq of the H written with the compiler's at the start (PENDULUM_BY_HAMILTONIAN: 0 and 0). That
       world turns back in [1.0290895128, 1.0290895133] s, the window of ROD_PENDULUM.
+A2.4. A world of a `hamiltonian` row steps Hamilton's equations from H itself (ActionSystem.hamiltonian, velocities,
+      phase_velocity: one seed a component); the Legendre transform to L stays for the momenta at the start and for
+      the report. Reason: the run logs H every step, and through L it cost 21 ms a step on DRIVEN_PENDULUM; direct,
+      2.6 ms (1.8 ms with the masses' own T). d2H/dp_i dp_j is taken only where one additive term holds both momenta.
+A2.5. `show phase_portrait` and `show section` are header words (Preset.SHOWS; a program that is no preset reads them
+      from its header, viz/programs.py). Each gives the one panel the phase view's whole area. The portrait's grid
+      and the separatrix are simulation.action_world.portrait: the saddles are sought on the curve q_dot = 0 within
+      2 pi of the path for an angle (three widths of it otherwise), where p_dot passes from - to +, each by 60
+      bisections; the nearest on each side of the path and any inside it are kept, the range widened to hold them and
+      the separatrix's widest p (H quadratic about p*). The section is simulation.action_world.section_points: the
+      stroboscopic map of a world whose every cos(omega t) or sin(omega t) has one omega, the run's own states at
+      t = k T where T is a whole number of steps to 1e-6 (else refused with the reason); an angle wrapped to
+      [-pi, pi). Both are read in simulation/, drawn in viz/. These sit in action_world.py, inside this lane's files;
+      lagrangian_systems.phase keeps its own grid. Screenshots: docs/language/screenshots/show_phase_portrait.png
+      (ROD_PENDULUM: separatrix H = 9.82202 J through +-pi), show_section.png.
+A2.6. worlds/action/DRIVEN_PENDULUM.scene: three 1 m pendulums, each pivot moved as X = -A cos(pi rad/s t) (T = 2 s,
+      near the free period), A = 5 mm, 6 cm, 30 cm, written as one `hamiltonian` row in the pivot's frame, the
+      shaking a potential m A omega^2 cos(omega t) x; start 2.5 rad at rest; step 5 ms (T = 400 steps; omega h =
+      0.016, Stormer-Verlet's energy error ~ (omega h)^2/24 = 1e-5 of E, below the structures shown), 60 periods.
+      From the run: each energy at the section spreads by 0.11 J, 1.5 J and 24 J; the third passes the separatrix
+      m g l = 9.82 J (from -4.2 J to 19.5 J) and turns over. The sign sits in the drive's phase since a phrase does
+      not open with a negated factor. Screenshot: docs/language/screenshots/DRIVEN_PENDULUM.png.
+A2.7. E447 keeps the expression the action cannot hold (a sample, a record, a member other than v and the axes, more
+      than one expression). An adaptive world with no `precision` is E448 (types, action A4), with its row in
+      codes.toml and language_spec.md 4.4 and the golden tests/language/golden/E448_adaptive_without_precision; the
+      specification's 5.15 names E448. The table holds 100 codes.

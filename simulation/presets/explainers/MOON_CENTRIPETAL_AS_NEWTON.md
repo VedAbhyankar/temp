@@ -12,11 +12,11 @@ A prescribed path, the Moon, on a circle of 60 semidiameters about the Earth at 
 
 ### Look
 
-At t = 0 s, the Moon is 3.823 × 10⁸ m out, moving at 1017.62 m/s at right angles to the line to the Earth; its acceleration, 2.7086 mm/s², points at the Earth.
+At $t = 0 s$, the Moon is 3.823 × 10⁸ m out, moving at 1017.62 m/s at right angles to the line to the Earth; its acceleration, 2.7086 mm/s², points at the Earth.
 
-At t = 590400 s, one step past the quarter turn, the Moon is at the top of the circle, moving along −x; its acceleration has turned with it to point down at the Earth, the same 2.7086 mm/s².
+At $t = 590400 s$, one step past the quarter turn, the Moon is at the top of the circle, moving along −x; its acceleration has turned with it to point down at the Earth, the same 2.7086 mm/s².
 
-At t = 2361600 s, 1020 s past one revolution, the Moon is 1.04 × 10⁶ m past its start, the 1020 s at 1017.62 m/s, and the run stops.
+At $t = 2361600 s$, 1020 s past one revolution, the Moon is 1.04 × 10⁶ m past its start, the 1020 s at 1017.62 m/s, and the run stops.
 
 ### What it shows
 

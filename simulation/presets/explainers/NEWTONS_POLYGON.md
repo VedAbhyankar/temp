@@ -12,11 +12,11 @@ Four bodies on polygons of 6, 12, 24 and 48 kicks per turn of the Moon's circle 
 
 ### Look
 
-At t = 0 s, the five bodies stand on the circle at (3.844 × 10⁸, 0) m. Each polygon's first side is a little slower than the circle's 1023.2 m/s: 977.0, 1011.5, 1020.2 and 1022.4 m/s.
+At $t = 0 s$, the five bodies stand on the circle at (3.844 × 10⁸, 0) m. Each polygon's first side is a little slower than the circle's 1023.2 m/s: 977.0, 1011.5, 1020.2 and 1022.4 m/s.
 
-At t = 396000 s, just past the 6-kick body's first kick at 60° round, its velocity has turned from 120° to 180°, its speed still 977.0 m/s. It is 1.25 × 10⁶ m inside the circle, on the next chord.
+At $t = 396000 s$, just past the 6-kick body's first kick at 60° round, its velocity has turned from 120° to 180°, its speed still 977.0 m/s. It is 1.25 × 10⁶ m inside the circle, on the next chord.
 
-At t = 2361600 s, the run's last step, 1005 s past the month, every body has closed its polygon and started again along its first side: the 6-kick body 4.9 × 10⁵ m inside the circle, the others 2.6 × 10⁵, 1.3 × 10⁵ and 6.6 × 10⁴ m inside it.
+At $t = 2361600 s$, the run's last step, 1005 s past the month, every body has closed its polygon and started again along its first side: the 6-kick body 4.9 × 10⁵ m inside the circle, the others 2.6 × 10⁵, 1.3 × 10⁵ and 6.6 × 10⁴ m inside it.
 
 ### What it shows
 

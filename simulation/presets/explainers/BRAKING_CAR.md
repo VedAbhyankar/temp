@@ -33,11 +33,11 @@ mark: 2.5 | t = 2.5 s: half the time, 15 m/s
 caption: The car's velocity against time, read from the run: a straight line from 30 m/s to zero at 5 s. The area under it is the distance: the triangle's whole, $½ × 5 s × 30 m/s = 75 m$; the trapezium of the first 2.5 s, 56.25 m; the small triangle of the last 2.5 s, 18.75 m.
 :::
 
-At t = 1 s, the car is 27 m on, doing 24 m/s.
+At $t = 1 s$, the car is 27 m on, doing 24 m/s.
 
-At t = 3 s, it is 63 m on, doing 12 m/s: 60 % of the time gone, 84 % of the distance.
+At $t = 3 s$, it is 63 m on, doing 12 m/s: 60 % of the time gone, 84 % of the distance.
 
-At t = 5 s, the velocity reaches zero 75 m from the start, and the run stops.
+At $t = 5 s$, the velocity reaches zero 75 m from the start, and the run stops.
 
 ### What it shows
 

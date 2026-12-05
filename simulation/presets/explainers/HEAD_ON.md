@@ -25,11 +25,11 @@ mark: 5 | t = 5 s: 100 m and 250 m
 caption: The two trains' positions against time, read from the run: two straight lines, slopes $+20 m/s$ and $−10 m/s$, crossing at 10 s and 200 m, where the run stops.
 :::
 
-At t = 0 s, the trains are 300 m apart.
+At $t = 0 s$, the trains are 300 m apart.
 
-At t = 5 s, the eastbound train is at 100 m and the westbound at 250 m: 150 m apart, half the gap gone in half the time.
+At $t = 5 s$, the eastbound train is at 100 m and the westbound at 250 m: 150 m apart, half the gap gone in half the time.
 
-At t = 10 s, both reach 200 m and the run stops.
+At $t = 10 s$, both reach 200 m and the run stops.
 
 ### What it shows
 

@@ -4,7 +4,7 @@ A bicycle wheel on a stand is spun up from rest at a steady 4 rad/s². How does 
 
 ### The calculator's answer
 
-The valve sits at R = 0.336 m, a 700×25c wheel's rim and tyre (ISO 5775's 622 mm bead seat plus about 25 mm each side). Its rate is θ̇ = αt, its speed Rαt. The part along the path is dv/dt = Rα = 1.344 m/s² at every moment; the part across it is v²/ρ = Rα²t², growing as t²: 5.376 m/s² at 1 s, 33.6 at 2.5 s, 134.4 at 5 s. The two are equal at t = 0.5 s, where the acceleration points 45° off the hub.
+The valve sits at R = 0.336 m, a 700×25c wheel's rim and tyre (ISO 5775's 622 mm bead seat plus about 25 mm each side). Its rate is θ̇ = αt, its speed Rαt. The part along the path is dv/dt = Rα = 1.344 m/s² at every moment; the part across it is v²/ρ = Rα²t², growing as t²: 5.376 m/s² at 1 s, 33.6 at 2.5 s, 134.4 at 5 s. The two are equal at $t = 0.5 s$, where the acceleration points 45° off the hub.
 
 ### In the scene
 
@@ -12,13 +12,13 @@ A prescribed path, the Valve, on a circle of 0.336 m about the hub, from rest. T
 
 ### Look
 
-At t = 0 s, the valve is at rest, accelerating at 1.344 m/s² along the way it will move. With no motion there is no direction of motion, and the sandbox refuses the split into T and N (A1.21); about the hub, a_θ = 1.344 m/s² and a_r = 0.
+At $t = 0 s$, the valve is at rest, accelerating at 1.344 m/s² along the way it will move. With no motion there is no direction of motion, and the sandbox refuses the split into T and N (A1.21); about the hub, a_θ = 1.344 m/s² and a_r = 0.
 
-At t = 1 s, the valve moves at 1.344 m/s; the across part, 5.376 m/s², is four times the along part.
+At $t = 1 s$, the valve moves at 1.344 m/s; the across part, 5.376 m/s², is four times the along part.
 
-At t = 2.5 s, at 3.36 m/s, the across part is 33.6 m/s²; about the hub a_r = −33.6 and a_θ = 1.344 m/s², the same split, since on a circle N = −ê_r.
+At $t = 2.5 s$, at 3.36 m/s, the across part is 33.6 m/s²; about the hub a_r = −33.6 and a_θ = 1.344 m/s², the same split, since on a circle N = −ê_r.
 
-At t = 5 s, at 6.72 m/s, the across part is 134.4 m/s², a hundred times the along part, and the acceleration points almost at the hub.
+At $t = 5 s$, at 6.72 m/s, the across part is 134.4 m/s², a hundred times the along part, and the acceleration points almost at the hub.
 
 ### What it shows
 

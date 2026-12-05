@@ -19,9 +19,9 @@ A at $10.00 ± 0.005 m/s$ and B at $10.03 ± 0.005 m/s$ start at the origin, eac
 
 ### Look
 
-At t = 9.97 s, B crosses 100 m, the watch placing it at $9.970 ± 0.011 s$.
+At $t = 9.97 s$, B crosses 100 m, the watch placing it at $9.970 ± 0.011 s$.
 
-At t = 10.00 s, A crosses, at $10.000 ± 0.011 s$. B's window ends at 9.980 s and A's begins at 9.990 s, 0.010 s later: B wins.
+At $t = 10.00 s$, A crosses, at $10.000 ± 0.011 s$. B's window ends at 9.980 s and A's begins at 9.990 s, 0.010 s later: B wins.
 
 ::: figure ranges
 unit: s

@@ -12,11 +12,11 @@ A prescribed path, the Ball, r = v₀t + ½at² with v₀ = (14.14, 14.14) m/s a
 
 ### Look
 
-At t = 0 s, the ball leaves at 20 m/s. The 9.82 m/s² of gravity splits into −6.94 m/s² along the path, slowing the ball, and 6.94 m/s² across it, bending the path; ρ = 57.60 m.
+At $t = 0 s$, the ball leaves at 20 m/s. The 9.82 m/s² of gravity splits into −6.94 m/s² along the path, slowing the ball, and 6.94 m/s² across it, bending the path; ρ = 57.60 m.
 
-At t = 1.44 s, the ball is at the top, 10.18 m up, moving level at 14.14 m/s. The along part is zero, the across part all of g, and ρ = 20.37 m: the tightest bend of the flight.
+At $t = 1.44 s$, the ball is at the top, 10.18 m up, moving level at 14.14 m/s. The along part is zero, the across part all of g, and ρ = 20.37 m: the tightest bend of the flight.
 
-At t = 2.880 s, the ball is 3 mm above the ground, 0.2 ms before it lands at 40.73 m, moving at 20.00 m/s; the along part is +6.94 m/s², now speeding it up, and ρ = 57.59 m, the launch's figures mirrored about the apex.
+At $t = 2.880 s$, the ball is 3 mm above the ground, 0.2 ms before it lands at 40.73 m, moving at 20.00 m/s; the along part is +6.94 m/s², now speeding it up, and ρ = 57.59 m, the launch's figures mirrored about the apex.
 
 ### What it shows
 

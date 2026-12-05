@@ -5,6 +5,9 @@
   the simulation's grid, the level of the run's own H drawn darker, and each cloud.
 - Poincare's section: the points where the run crossed the section, in (q, p) of the next
   coordinate, each shaded by the run's energy then.
+- A program's `show phase_portrait` or `show section` (milestone A2) gives that one panel the whole view: the
+  portrait with the separatrix through each saddle (simulation.action_world.portrait), the section of a driven world
+  sampled at each drive period (simulation.action_world.section_points), one small panel a coordinate.
 - The phase space in 3D: the path through (q_1, q_2, p_1) (or (q, p, t) for one coordinate)
   with the section's points on their plane, turned by dragging.
 
@@ -19,7 +22,7 @@ from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import QWidget
 
-from simulation import readings
+from simulation import action_world, readings
 from viz.formatting import number
 
 MARGIN = 46
@@ -27,10 +30,12 @@ LEVELS = 9  # contours of H drawn on the phase portrait
 TRAIL = 4000  # points of a path drawn at most; longer paths are thinned evenly
 PATH = QColor("#1f4e9a")
 SECTION = QColor("#a23b2a")
+SEPARATRIX = QColor("#c0392b")
+PANELS = ("phase portrait", "section")  # the panels a program's `show` may give the whole view
 FAINT = QColor("#9aa4b1")
 
 
-def model(scene, focus=None, kept=None):
+def model(scene, focus=None, kept=None, panel=None):
     """What the view shows, read from simulation.readings: the focus system's row, its phase
     plane, its sections, its trajectory, and its twins. None with no system.
 
@@ -44,7 +49,7 @@ def model(scene, focus=None, kept=None):
     row = next((r for r in rows if r["name"] == focus), rows[0])
     name = row["name"]
     if kept is not None and kept["row"]["name"] == name and row["time"] >= kept["row"]["time"]:
-        heavy = {key: kept[key] for key in ("phase", "sections", "trajectory")}
+        heavy = {key: kept.get(key) for key in ("phase", "sections", "trajectory", "strobe")}
     else:
         cuts = [
             readings.section(scene, cut)
@@ -53,6 +58,10 @@ def model(scene, focus=None, kept=None):
         ]
         heavy = {"phase": readings.phase(scene, name, 0), "sections": cuts,
                  "trajectory": readings.trajectory(scene, name)}  # fmt: skip
+        record = scene.lagrangian_component().records[name]
+        if panel == "phase portrait":  # A2: the grid wide enough for the separatrix
+            heavy["phase"] = dict(heavy["phase"], **action_world.portrait(record))
+        heavy["strobe"] = action_world.section_points(record) if panel == "section" else None
     return {
         "row": row,
         "others": [r["name"] for r in rows if r["name"] != name],
@@ -73,6 +82,7 @@ class PhaseView(QWidget):
         self._turn = (0.6, 0.35)  # the 3D panel's yaw and pitch, radians
         self._grab = None
         self._trail = []  # the focus system's places as shown, for its trace (no physics)
+        self.panel = None  # A2: "phase portrait" or "section" gives that panel the whole view; None, all four
 
     def overlay_shown(self):
         """The phase panels carry no field overlay."""
@@ -129,6 +139,14 @@ class PhaseView(QWidget):
         if self._model is None:
             painter.setPen(ink)
             painter.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, "No systems in the scene")
+            painter.end()
+            return
+        if self.panel in PANELS:  # A2: one panel, the whole view
+            whole = QRectF(MARGIN + 10, 30, self.width() - 2 * MARGIN - 20, self.height() - 70)
+            if self.panel == "phase portrait":
+                self._portrait(painter, whole, ink)
+            else:
+                self._strobe(painter, whole, ink)
             painter.end()
             return
         boxes = self._boxes()
@@ -197,6 +215,19 @@ class PhaseView(QWidget):
                 level = low + (high - low) * k / (LEVELS + 1)
                 _contour(painter, box, frame, grid, level, QPen(FAINT, 1))
             _contour(painter, box, frame, grid, self._model["row"]["hamiltonian"], QPen(ink, 1.5))
+            for q, p, level in phase.get("separatrix") or ():  # A2: the separatrix through each saddle
+                pen = QPen(SEPARATRIX, 2)
+                pen.setStyle(Qt.PenStyle.DashLine)
+                _contour(painter, box, frame, grid, level, pen)
+                painter.setPen(QPen(SEPARATRIX, 2))
+                point = _map(box, frame, q, p)
+                painter.drawLine(point + QPointF(-5, -5), point + QPointF(5, 5))
+                painter.drawLine(point + QPointF(-5, 5), point + QPointF(5, -5))
+            if phase.get("separatrix"):
+                level = phase["separatrix"][0][2]
+                painter.setPen(SEPARATRIX)
+                painter.drawText(QPointF(box.right() - 330, box.top() - 6),
+                                 f"separatrix (dashed): H = {number(level, 6)} J, saddles marked x")
         _line(painter, box, frame, _thinned(phase["path"]), QPen(PATH, 1.5))
         for cloud in phase["clouds"]:
             loop = cloud.get("loop") or []
@@ -236,6 +267,34 @@ class PhaseView(QWidget):
             painter.setBrush(_shade(share))
             painter.drawEllipse(_map(box, frame, q, p), 2.5, 2.5)
         painter.setBrush(Qt.BrushStyle.NoBrush)
+
+    def _strobe(self, painter, box, ink):
+        """A2: the section of a driven world, the state at each drive period, one small panel a coordinate."""
+        strobe = self._model.get("strobe")
+        if not strobe or strobe.get("refused"):
+            why = strobe["refused"] if strobe else "the world has no one drive period cos(omega t)"
+            self._title(painter, box, f"Poincare's section: none ({why})", ink)
+            painter.setPen(QPen(FAINT, 1))
+            painter.drawRect(box)
+            return
+        names, points = strobe["names"], strobe["points"]
+        count = len(names)
+        gap = MARGIN + 14.0
+        width = (box.width() - gap * (count - 1)) / count
+        side = min(width, box.height() - 40)
+        self._title(painter, box, f"Poincare's section: the state at t = k T, T = {number(strobe['period'], 6)} s, "
+                                  f"{len(points[0])} periods; each coordinate across, its momentum up", ink)
+        p_all = [p for column in points for _, p in column]
+        span = max(abs(min(p_all)), abs(max(p_all))) * 1.08 or 1.0
+        for k, name in enumerate(names):
+            panel = QRectF(box.left() + k * (width + gap), box.top() + 24, side, side)
+            frame = (-math.pi, math.pi, -span, span)
+            _axes(painter, panel, frame, ink, name, f"p_{name}")
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(PATH)
+            for q, p in points[k]:
+                painter.drawEllipse(_map(panel, frame, q, p), 2.2, 2.2)
+            painter.setBrush(Qt.BrushStyle.NoBrush)
 
     def _space(self, painter, box, ink):
         path = self._model["trajectory"]

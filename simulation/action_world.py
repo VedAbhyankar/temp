@@ -134,6 +134,44 @@ class ActionSystem(LagrangianSystem):
         self.coulomb = False  # A19.10: R positively homogeneous of degree one in q_dot, stepped event-driven
         self.slip = None  # A19.10: the slip's direction d (floats) while a piece is stepped, else None
         self.events = []  # A19.10: the states at each stop inside the substeps just taken, for the runs' spans
+        self.rows_hamiltonian = None  # A2: (q, p, t, params) -> the `hamiltonian` rows' H, or None
+
+    # -- A2: a world written as H(q, p): Hamilton's equations from H itself, one seed a component (A10.2, A10.5)
+    def hamiltonian(self, q, p, t):
+        if self.rows_hamiltonian is None:
+            return super().hamiltonian(q, p, t)
+        par = self.p(numbers.is_proven(q))
+        return self.rows_hamiltonian(q, p, t, par) + self.sign * self.potential(q, t, par)
+
+    def velocities(self, q, p, t):
+        """q_dot = dH/dp; the potential holds no p."""
+        if self.rows_hamiltonian is None:
+            return super().velocities(q, p, t)
+        proven = numbers.is_proven(q)
+        par = self.p(proven)
+        one = Quantity(1.0, DIMENSIONLESS) if proven else 1.0
+        found = []
+        for i in range(len(p)):
+            tag = numbers.new_tag(proven)
+            ps = list(p)
+            ps[i] = numbers.seeded(ps[i], one, tag)
+            found.append(numbers.slope(self.rows_hamiltonian(q, ps, t, par), tag,
+                                       par.action.dimension if proven else None))
+        return found
+
+    def phase_velocity(self, q, p, t):
+        """(dH/dp, -dH/dq)."""
+        if self.rows_hamiltonian is None:
+            return super().phase_velocity(q, p, t)
+        proven = numbers.is_proven(q)
+        one = Quantity(1.0, DIMENSIONLESS) if proven else 1.0
+        forces = []
+        for i in range(len(q)):
+            tag = numbers.new_tag(proven)
+            qs = list(q)
+            qs[i] = numbers.seeded(qs[i], one, tag)
+            forces.append(-numbers.slope(self.hamiltonian(qs, p, t), tag, q[i].dimension if proven else None))
+        return self.velocities(q, p, t), forces
 
     def accelerations(self, q, q_dot, t, route=None):
         """q_ddot from M q_ddot = f - dR/dq_dot: the Euler-Lagrange equations with the Rayleigh function's force, each
@@ -409,12 +447,13 @@ def _build(world, theory):
     by_hand = None
     if hamiltonians:
         def rows_h(q, momenta, t, p):
-            env = context.env(q, t, p, places(q, t, p), None)
+            env = context.env(q, t, p, None, None)  # a place the row names is made when it is read
             env["momenta"] = momenta
             total = 0.0 * p.joule
             for tree in hamiltonians:
                 total = total + evaluate(tree, env)
             return total
+        rows_h.joined = _joined(hamiltonians, coordinate_index)
         by_hand = _legendre(rows_h)
 
     if extras or special or hamiltonians:
@@ -489,6 +528,36 @@ def _build(world, theory):
     return made
 
 
+def _terms(tree):
+    """The additive terms of a tree: its sums and differences opened, a negation kept with its term."""
+    if "op" in tree and tree["op"] in "+-":
+        return _terms(tree["a"]) + _terms(tree["b"])
+    if "neg" in tree:
+        return _terms(tree["neg"])
+    return [tree]
+
+
+def _momenta_in(tree):
+    if isinstance(tree, dict):
+        found = {tree["mom"]} if "mom" in tree else set()
+        for value in tree.values():
+            found |= _momenta_in(value)
+        return found
+    if isinstance(tree, list):
+        return set().union(*(_momenta_in(v) for v in tree)) if tree else set()
+    return set()
+
+
+def _joined(trees, coordinate_index):
+    """The pairs (i, j), i < j, of momenta some one additive term of H holds together: elsewhere d2H/dp_i dp_j = 0."""
+    pairs = set()
+    for tree in trees:
+        for term in _terms(tree):
+            held = sorted(coordinate_index[name] for name in _momenta_in(term))
+            pairs |= {(a, b) for a in held for b in held if a < b}
+    return pairs
+
+
 def _h_parts(rows_h, q, t, p):
     """(H0, g, K) of the rows' H at p = 0: its value, dH/dp and d2H/dp2, by one and two nested seeds (A10.2)."""
     proven = numbers.is_proven(q)
@@ -507,6 +576,9 @@ def _h_parts(rows_h, q, t, p):
     k = [[None] * n for _ in range(n)]
     for i in range(n):
         for j in range(i, n):
+            if j != i and (i, j) not in getattr(rows_h, "joined", {(i, j)}):  # no term holds both: K_ij = 0
+                k[i][j] = k[j][i] = 0.0 * (p.joule / (p.action * p.action))
+                continue
             inner, outer = numbers.new_tag(proven), numbers.new_tag(proven)
             ps = list(base)
             ps[i] = numbers.seeded(zero, one, inner)
@@ -705,3 +777,149 @@ def evaluate(tree, env):
             return args[0].dot(args[1])
         return getattr(numbers, name)(args[0])
     raise ValueError(f"not an expression tree of the action: {tree!r}")
+
+
+# ---- A2: what the sandbox's phase panels read of a run (no physics in viz) -------------------------------------------
+
+STROBE_SHARE = 1e-6  # A10.14: a drive period is a whole number of steps where T/h is within this of an integer
+
+
+def _drive_rates(tree, constants, found):
+    """Each omega of a cos(omega t) or sin(omega t) in a tree, omega a constant (floats, rad/s)."""
+    if isinstance(tree, dict):
+        if tree.get("call") in ("cos", "sin"):
+            arg = tree["args"][0]
+            if arg.get("op") == "*":
+                pair = (arg["a"], arg["b"])
+                for a, b in (pair, pair[::-1]):
+                    if "c" in a and "t" in b:
+                        found.append(float(_number(constants[a["c"]])))
+        for value in tree.values():
+            _drive_rates(value, constants, found)
+    elif isinstance(tree, list):
+        for value in tree:
+            _drive_rates(value, constants, found)
+    return found
+
+
+def drive_period(system):
+    """T = 2 pi / omega where every periodic factor of t in the world's rows has one omega; else None."""
+    world = getattr(system, "world", None)
+    if not world:
+        return None
+    constants = [value_of(c) for c in world.get("constants", [])]
+    rates = []
+    for term in world["terms"]:
+        if "tree" in term.get("data", {}):
+            _drive_rates(term["data"]["tree"]["tree"], constants, rates)
+    if not rates or max(rates) - min(rates) > 1e-12 * max(rates):
+        return None
+    return 2.0 * math.pi / rates[0]
+
+
+def _wrapped(q):
+    return (q + math.pi) % (2.0 * math.pi) - math.pi
+
+
+def section_points(record):
+    """A2, `show section`: the stroboscopic section of a periodically driven world, its state at t = k T, each
+    coordinate (an angle wrapped to [-pi, pi)) against its momentum. The states are the run's own, where T is a whole
+    number of steps; else the reason it is refused. None where the world has no one drive period."""
+    period = drive_period(record.system)
+    if period is None or len(record.history) < 2:
+        return None
+    h = record.history[1][0] - record.history[0][0]
+    steps = period / h
+    if abs(steps - round(steps)) > STROBE_SHARE * steps:  # A10.14: the section reads the run's own states
+        return {"period": period, "refused": f"the drive period {period:.6g} s is no whole number of steps of "
+                                             f"{h:.6g} s"}
+    every = round(steps)
+    names = list(record.system.coordinates.names)
+    angles = [d == DIMENSIONLESS for d in record.system.coordinates.dimensions]
+    points = [[] for _ in names]
+    for k in range(0, len(record.history), every):
+        _t, phase, _h = record.history[k]
+        for i in range(len(names)):
+            q = float(phase.q[i])
+            points[i].append((_wrapped(q) if angles[i] else q, float(phase.p[i])))
+    return {"period": period, "names": names, "points": points, "phase_error": abs(steps - every) * h,
+            "refused": None}
+
+
+def _rest(system, q, t):
+    """The momenta of rest, p* = dL/dq_dot at q_dot = 0."""
+    return list(system.momenta(q, [0.0] * len(q), t))
+
+
+def portrait(record, coordinate=0, cells=40, scan=400):
+    """A2, `show phase_portrait`: H on a grid of (q_i, p_i), the others held at their values now, wide enough for the
+    run's path and the separatrix where one exists. A separatrix passes through a saddle: a state of rest
+    (q_dot = 0, p_dot = 0) where p_dot grows with q (an unstable equilibrium, M > 0). The saddles are sought on the
+    curve q_dot = 0 by the sign of p_dot, within 2 pi of the path for an angle (three widths of it otherwise), each
+    by bisection; the nearest on each side of the path, and any inside it, are kept, and their H are the levels."""
+    system, now = record.system, record.phase
+    t, i = now.t, coordinate
+    path = [(ph.q[i], ph.p[i]) for _, ph, _ in record.history]
+    lo, hi = min(q for q, _ in path), max(q for q, _ in path)
+    angle = system.coordinates.dimensions[i] == DIMENSIONLESS
+    reach = 2.0 * math.pi if angle else 3.0 * max(hi - lo, 1e-9)
+    base = list(now.q)
+
+    def at(x):
+        q = list(base)
+        q[i] = x
+        return q
+
+    def force(x):
+        q = at(x)
+        return system.phase_velocity(q, _rest(system, q, t), t)[1][i]
+
+    saddles = []
+    xs = [lo - reach + (hi - lo + 2.0 * reach) * k / scan for k in range(scan + 1)]
+    values = [force(x) for x in xs]
+    for (a, fa), (b, fb) in zip(zip(xs, values), zip(xs[1:], values[1:])):
+        if fa < 0.0 <= fb:  # p_dot from - to +: a saddle
+            for _ in range(60):
+                m = 0.5 * (a + b)
+                if force(m) < 0.0:
+                    a = m
+                else:
+                    b = m
+            saddles.append(0.5 * (a + b))
+    below = [s for s in saddles if s < lo]
+    above = [s for s in saddles if s > hi]
+    kept = [s for s in saddles if lo <= s <= hi] + ([max(below)] if below else []) + ([min(above)] if above else [])
+    levels = []
+    for s in kept:
+        rest = _rest(system, at(s), t)
+        levels.append((s, float(rest[i]), float(system.hamiltonian(at(s), rest, t))))
+    q_lo, q_hi = min([lo] + [s for s, _, _ in levels]), max([hi] + [s for s, _, _ in levels])
+    p_lo, p_hi = min(p for _, p in path), max(p for _, p in path)
+    if levels:  # the separatrix's widest momentum on the q range: H quadratic in p about p*, its curvature K
+        top = max(level for _, _, level in levels)
+        for k in range(cells + 1):
+            q = at(q_lo + (q_hi - q_lo) * k / cells)
+            rest = _rest(system, q, t)
+            h0 = float(system.hamiltonian(q, rest, t))
+            step = max(abs(float(rest[i])), 1.0) * 1e-3
+            up, down = list(rest), list(rest)
+            up[i], down[i] = rest[i] + step, rest[i] - step
+            curve = (float(system.hamiltonian(q, up, t)) - 2.0 * h0 + float(system.hamiltonian(q, down, t))) / step ** 2
+            if curve > 0.0 and top > h0:
+                wide = math.sqrt(2.0 * (top - h0) / curve)
+                p_lo, p_hi = min(p_lo, float(rest[i]) - wide), max(p_hi, float(rest[i]) + wide)
+    pad_q, pad_p = 0.06 * ((q_hi - q_lo) or 1.0), 0.08 * ((p_hi - p_lo) or 1.0)
+    q_lo, q_hi, p_lo, p_hi = q_lo - pad_q, q_hi + pad_q, p_lo - pad_p, p_hi + pad_p
+    grid = []
+    for a in range(cells + 1):
+        row = []
+        for b in range(cells + 1):
+            q, p = at(q_lo + (q_hi - q_lo) * a / cells), list(now.p)
+            p[i] = p_lo + (p_hi - p_lo) * b / cells
+            try:
+                row.append(float(system.hamiltonian(q, p, t)))
+            except (ValueError, ArithmeticError):  # A10.3: no H where the mass matrix fails
+                row.append(None)
+        grid.append(row)
+    return {"coordinate": system.coordinates.names[i], "path": path, "q_range": (q_lo, q_hi),
+            "p_range": (p_lo, p_hi), "hamiltonian": grid, "separatrix": levels}

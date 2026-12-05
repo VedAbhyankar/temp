@@ -4,19 +4,40 @@ The right-hand rule is a convention: the axes could have been chosen left-handed
 
 ### The calculator's answer
 
-In a left-handed world x × y = −z, so every cross product the scene reads changes sign. Axial vectors, those defined by one cross product (r × v, ω = r × v / r², angular momentum, the magnetic field), change sign; polar vectors (places, velocities, accelerations, forces) keep theirs. Lengths and angles come from dot products and norms, which the bend leaves alone (A1.27).
+In a left-handed world
+
+$$ x̂ × ŷ = −ẑ $$
+
+so every cross product the scene reads changes sign. Axial vectors, those defined by one cross product ($r × v$, $ω = r × v / r²$, angular momentum, the magnetic field), change sign; polar vectors (places, velocities, accelerations, forces) keep theirs. Lengths and angles come from dot products and norms, which the bend leaves alone (A1.27). For the valve at the start:
+
+$$
+r × v = (0.5, 0, 0) m × (0, 1, 0) m/s
+      = (0, 0, +0.5) m²/s   right-handed
+      = (0, 0, −0.5) m²/s   left-handed
+ω = r × v / r² = (0, 0, −0.5) / 0.25 rad/s = (0, 0, −2) rad/s
+$$
+
+::: figure plot
+xlabel: x, m
+ylabel: y, m
+path: the valve's circle, counterclockwise | 0.5*math.cos(t) | 0.5*math.sin(t) | 0 | 6.0
+point: the valve at 0, 0.786 and 3 s | 0.5 | 0
+point: the valve at 0, 0.786 and 3 s | 0 | 0.5
+point: the valve at 0, 0.786 and 3 s | 0.48 | -0.14
+caption: The wheel in the plane z = 0, the same in both worlds: the valve's places at 0, 0.786 and 3 s are one set of numbers. Only the axle's name differs, +z by the right hand and −z by the left.
+:::
 
 ### In the scene
 
-The wheel of RIGHT_HAND_WHEEL, a valve 0.5 m from the hub turning at 2 rad/s in the plane z = 0, with A1.27 bent to left-handed before the run. The run stops at 3 s. The step is 1 ms.
+The wheel of RIGHT_HAND_WHEEL, a valve 0.5 m from the hub turning at 2 rad/s in the plane $z = 0$, with A1.27 bent to left-handed before the run. The run stops at 3 s. The step is 1 ms.
 
 ### Look
 
-At t = 0 s, the valve is at (0.5, 0, 0) m moving at (0, 1, 0) m/s, as in our world. The scene reads r × v = (0, 0, −0.5) m²/s and ω = (0, 0, −2) rad/s, the reverse of ours.
+At $t = 0 s$, the valve is at $(0.5, 0, 0) m$ moving at $(0, 1, 0) m/s$, as in our world. The scene reads $r × v = (0, 0, −0.5) m²/s$ and $ω = (0, 0, −2) rad/s$, the reverse of ours.
 
-At t = 0.786 s, a quarter turn on, the valve is at (0, 0.5, 0) m moving at (−1, 0, 0) m/s, accelerating at 2 m/s² toward the hub: the same numbers as in the right-handed world.
+At $t = 0.786 s$, a quarter turn on, the valve is at $(0, 0.5, 0) m$ moving at $(−1, 0, 0) m/s$, accelerating at 2 m/s² toward the hub: the same numbers as in the right-handed world.
 
-At t = 3 s, the run stops with the valve at (0.48, −0.14, 0) m, still the right-handed wheel's place, and r × v still reads −0.5 m²/s.
+At $t = 3 s$, the run stops with the valve at $(0.48, −0.14, 0) m$, still the right-handed wheel's place, and $r × v$ still reads $−0.5 m²/s$.
 
 ### What it shows
 

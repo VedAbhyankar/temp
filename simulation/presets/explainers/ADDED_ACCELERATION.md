@@ -32,19 +32,19 @@ mark: 3 | t = 3 s: the push begins
 caption: The ball's velocity against time, read from the run: a straight line of slope $−9.82 m/s²$ to 3 s, then of slope $−3.82 m/s²$ to the landing at 4.707 s. The line bends at 3 s and does not jump.
 :::
 
-At t = 1 s, the ball has fallen 4.9 m and moves down at 9.82 m/s: gravity alone.
+At $t = 1 s$, the ball has fallen 4.9 m and moves down at 9.82 m/s: gravity alone.
 
-At t = 3 s, it is at 55.8 m, falling at 29.46 m/s; the push switches on, and the acceleration reading changes from −9.82 to −3.82 m/s².
+At $t = 3 s$, it is at 55.8 m, falling at 29.46 m/s; the push switches on, and the acceleration reading changes from −9.82 to −3.82 m/s².
 
-At t = 3.5 s, it is at 40.6 m, falling at 31.37 m/s: the half second added
+At $t = 3.5 s$, it is at 40.6 m, falling at 31.37 m/s: the half second added
 
 $$ 3.820 m/s² × 0.5 s = 1.91 m/s $$
 
 where gravity alone would have added 4.91 m/s.
 
-At t = 4.5 s, it is 7.3 m up at 35.19 m/s.
+At $t = 4.5 s$, it is 7.3 m up at 35.19 m/s.
 
-At t = 4.707 s, it reaches the ground at 35.98 m/s and the run stops, the landing placed in
+At $t = 4.707 s$, it reaches the ground at 35.98 m/s and the run stops, the landing placed in
 
 $$ 4.705 s ≤ t ≤ 4.707 s $$
 

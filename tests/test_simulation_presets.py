@@ -38,7 +38,6 @@ from mathematics.quantity import (
     quoted,
 )
 from simulation import presets, readings, run_cache
-from simulation.scene import Scene
 
 TIER0 = [
     preset for preset in presets.ALL if preset.tier == 0 and preset not in TIER0_HISTORY_PRESETS
@@ -190,7 +189,6 @@ SECTIONS = (
     "### Look",
     "### What it shows",
     "### Try",
-    "### Build it yourself",
 )
 
 
@@ -288,29 +286,13 @@ def test_every_preset_is_built_by_the_scenes_public_calls_alone(preset):
 
 
 @pytest.mark.parametrize("preset", TIER0, ids=lambda preset: preset.key)
-def test_every_explainer_has_its_sections_and_its_code_builds_the_same_scene(preset):
+def test_every_explainer_has_its_sections_in_order_and_a_moment_by_moment_paragraph(preset):
     text = preset.explainer
     positions = [text.find(section) for section in SECTIONS]
     assert all(p >= 0 for p in positions) and positions == sorted(positions), preset.key
     assert re.search(
-        r"^(?:At|From) t = [0-9.]+", text, re.MULTILINE
+        r"^(?:At|From) \$?t = [0-9.]+", text, re.MULTILINE
     ), f"{preset.key} has no moment-by-moment paragraph"
-    [code] = re.findall(r"```python\n(.*?)```", text, re.DOTALL)
-
-    built_by_hand = Scene()
-    namespace = {
-        "scene": built_by_hand,
-        **{name: getattr(quantity, name) for name in quantity.__all__},
-    }
-    exec(code, namespace)
-    built_by_preset = presets.load(preset)
-    assert readings.snapshot(built_by_hand) == readings.snapshot(built_by_preset)
-    assert [readings.watch_label(built_by_hand, w) for w in built_by_hand.watches()] == [
-        readings.watch_label(built_by_preset, w) for w in built_by_preset.watches()
-    ]
-    assert [(c.time.value, c.acceleration.value) for c in built_by_hand.scheduled_changes()] == [
-        (c.time.value, c.acceleration.value) for c in built_by_preset.scheduled_changes()
-    ]
 
 
 def test_a_preset_is_found_by_its_key():

@@ -31,11 +31,11 @@ mark: 10 | t = 10 s: the widest gap, 150 m
 caption: The two cars' positions against time, read from the run: the speeder's straight line and the police car's parabola leave each other at $t = 0$ and meet again at 20 s, 600 m. The vertical gap between them is widest at 10 s, where the parabola's slope equals the line's.
 :::
 
-At t = 0 s, the cars are side by side, the police car at rest.
+At $t = 0 s$, the cars are side by side, the police car at rest.
 
-At t = 10 s, the speeder is at 300 m and the police car at 150 m, doing 30 m/s: the gap of 150 m is at its widest, and from here the police car gains.
+At $t = 10 s$, the speeder is at 300 m and the police car at 150 m, doing 30 m/s: the gap of 150 m is at its widest, and from here the police car gains.
 
-At t = 20.01 s, the police car draws level at 600.3 m, doing 60.03 m/s, and the run stops. The watch places the meeting in
+At $t = 20.01 s$, the police car draws level at 600.3 m, doing 60.03 m/s, and the run stops. The watch places the meeting in
 
 $$ 19.99 s ≤ t ≤ 20.03 s $$
 

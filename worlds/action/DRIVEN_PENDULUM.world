@@ -1,0 +1,278 @@
+{
+  "kind": "artifact",
+  "engine": {
+    "commit": "f50d74513edbc6f97984ebd1700c1da1ac02fa72",
+    "engine_sha256": "b85d05ad5e4ce438cb6242ccc77bca2a29ba9066ddd21d1329eaa8516c1dc82a"
+  },
+  "form": {
+    "source": {
+      "path": "worlds/action/DRIVEN_PENDULUM.scene",
+      "sha256": "e88e0b5c165f59b9f237e12de3513b29be3b9432a6b6332c2320f3e2e14270c6",
+      "parts": []
+    },
+    "header": {
+      "title": {
+        "text": "A pendulum driven past chaos"
+      },
+      "description": {
+        "text": "Three pendulums of 1 m, each pivot shaken sideways as X = -A cos(pi rad/s t), the period 2 s near the free period: A = 5 mm, 6 cm and 30 cm. Each is written as H(theta, p) in the pivot's frame, where the shaking is the field m A omega^2 cos(omega t) along x. The section samples each at every 2 s, 60 periods: a closed curve for 5 mm, its energy E = p^2/(2 m l^2) - m g l cos(theta) spread by 0.11 J; a wider, doubled curve for 6 cm, spread by 1.5 J; a scattered sea for 30 cm, spread by 24 J, from -4.2 J past the separatrix m g l = 9.82 J to 19.5 J, the pendulum turning over."
+      },
+      "no_evidence": {
+        "text": "an idealized pendulum with the scenario's own numbers: a rigid massless rod, no air, a pivot moved exactly"
+      },
+      "show": {
+        "word": "section"
+      }
+    },
+    "tier": {
+      "stated": "10",
+      "needed": "10",
+      "uses": [
+        {
+          "word": "theory",
+          "span": "worlds/action/DRIVEN_PENDULUM.scene:11:1-17",
+          "tier": "10",
+          "assumption": "A10.1"
+        },
+        {
+          "word": "coordinate",
+          "span": "worlds/action/DRIVEN_PENDULUM.scene:13:1-1",
+          "tier": "10",
+          "assumption": "A10.17"
+        },
+        {
+          "word": "coordinate",
+          "span": "worlds/action/DRIVEN_PENDULUM.scene:16:1-1",
+          "tier": "10",
+          "assumption": "A10.17"
+        },
+        {
+          "word": "coordinate",
+          "span": "worlds/action/DRIVEN_PENDULUM.scene:19:1-1",
+          "tier": "10",
+          "assumption": "A10.17"
+        },
+        {
+          "word": "particle",
+          "span": "worlds/action/DRIVEN_PENDULUM.scene:22:1-1",
+          "tier": "10",
+          "assumption": "A10.1"
+        },
+        {
+          "word": "particle",
+          "span": "worlds/action/DRIVEN_PENDULUM.scene:25:1-1",
+          "tier": "10",
+          "assumption": "A10.1"
+        },
+        {
+          "word": "particle",
+          "span": "worlds/action/DRIVEN_PENDULUM.scene:28:1-1",
+          "tier": "10",
+          "assumption": "A10.1"
+        },
+        {
+          "word": "hamiltonian",
+          "span": "worlds/action/DRIVEN_PENDULUM.scene:31:1-121",
+          "tier": "10",
+          "assumption": "A10.5"
+        },
+        {
+          "word": "potential",
+          "span": "worlds/action/DRIVEN_PENDULUM.scene:32:1-112",
+          "tier": "10",
+          "assumption": "A10.15"
+        },
+        {
+          "word": "potential",
+          "span": "worlds/action/DRIVEN_PENDULUM.scene:33:1-113",
+          "tier": "10",
+          "assumption": "A10.15"
+        },
+        {
+          "word": "potential",
+          "span": "worlds/action/DRIVEN_PENDULUM.scene:34:1-110",
+          "tier": "10",
+          "assumption": "A10.15"
+        }
+      ]
+    },
+    "axes": 2,
+    "params": [],
+    "calls": [
+      {
+        "method": "set_axes",
+        "phase": 2,
+        "word": "axes",
+        "span": "worlds/action/DRIVEN_PENDULUM.scene:8:1-7",
+        "args": {
+          "axes": {
+            "value": {
+              "count": 2
+            },
+            "cause": "2",
+            "span": "worlds/action/DRIVEN_PENDULUM.scene:8:6-6"
+          }
+        }
+      },
+      {
+        "method": "set_step_size",
+        "phase": 2,
+        "word": "step",
+        "span": "worlds/action/DRIVEN_PENDULUM.scene:9:1-13",
+        "args": {
+          "dt": {
+            "value": {
+              "quantity": [
+                "0.005",
+                "0.004999999999999999",
+                "0.005000000000000001"
+              ],
+              "dimension": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ],
+              "angle": 0
+            },
+            "cause": "0.005 s",
+            "span": "worlds/action/DRIVEN_PENDULUM.scene:9:6-12"
+          }
+        }
+      },
+      {
+        "method": "set_planet",
+        "phase": 2,
+        "word": "planet",
+        "span": "worlds/action/DRIVEN_PENDULUM.scene:10:1-13",
+        "args": {
+          "planet": {
+            "value": {
+              "word": "earth"
+            },
+            "span": "worlds/action/DRIVEN_PENDULUM.scene:10:8-12"
+          }
+        }
+      },
+      {
+        "method": "add_action_system",
+        "phase": 3,
+        "word": "particle",
+        "span": "worlds/action/DRIVEN_PENDULUM.scene:11:1-17",
+        "args": {
+          "name": {
+            "value": {
+              "text": "world"
+            }
+          },
+          "system": {
+            "value": {
+              "build": {
+                "builder": "simulation.action_world.build",
+                "args": {
+                  "text": {
+                    "text": "{\"theory\": \"newtonian\", \"axes\": 2, \"bends\": [], \"particles\": [{\"name\": \"Small\", \"place\": null, \"velocity\": null, \"mass\": {\"quantity\": [\"1.0\", \"1.0\", \"1.0\"], \"dimension\": [0, 0, 1, 0, 0], \"angle\": 0}, \"held\": \"by\", \"data\": {\"tree\": {\"tree\": {\"vec\": [{\"op\": \"*\", \"a\": {\"c\": 0}, \"b\": {\"call\": \"sin\", \"args\": [{\"coord\": \"small\"}]}}, {\"op\": \"*\", \"a\": {\"c\": 1}, \"b\": {\"call\": \"cos\", \"args\": [{\"coord\": \"small\"}]}}]}}}}, {\"name\": \"Middle\", \"place\": null, \"velocity\": null, \"mass\": {\"quantity\": [\"1.0\", \"1.0\", \"1.0\"], \"dimension\": [0, 0, 1, 0, 0], \"angle\": 0}, \"held\": \"by\", \"data\": {\"tree\": {\"tree\": {\"vec\": [{\"op\": \"*\", \"a\": {\"c\": 2}, \"b\": {\"call\": \"sin\", \"args\": [{\"coord\": \"middle\"}]}}, {\"op\": \"*\", \"a\": {\"c\": 3}, \"b\": {\"call\": \"cos\", \"args\": [{\"coord\": \"middle\"}]}}]}}}}, {\"name\": \"Large\", \"place\": null, \"velocity\": null, \"mass\": {\"quantity\": [\"1.0\", \"1.0\", \"1.0\"], \"dimension\": [0, 0, 1, 0, 0], \"angle\": 0}, \"held\": \"by\", \"data\": {\"tree\": {\"tree\": {\"vec\": [{\"op\": \"*\", \"a\": {\"c\": 4}, \"b\": {\"call\": \"sin\", \"args\": [{\"coord\": \"large\"}]}}, {\"op\": \"*\", \"a\": {\"c\": 5}, \"b\": {\"call\": \"cos\", \"args\": [{\"coord\": \"large\"}]}}]}}}}], \"coordinates\": [{\"name\": \"small\", \"start\": {\"quantity\": [\"2.5\", \"2.5\", \"2.5\"], \"dimension\": [0, 0, 0, 0, 0], \"angle\": 0}, \"rate\": {\"quantity\": [\"0.0\", \"0.0\", \"0.0\"], \"dimension\": [0, -1, 0, 0, 0], \"angle\": 0}}, {\"name\": \"middle\", \"start\": {\"quantity\": [\"2.5\", \"2.5\", \"2.5\"], \"dimension\": [0, 0, 0, 0, 0], \"angle\": 0}, \"rate\": {\"quantity\": [\"0.0\", \"0.0\", \"0.0\"], \"dimension\": [0, -1, 0, 0, 0], \"angle\": 0}}, {\"name\": \"large\", \"start\": {\"quantity\": [\"2.5\", \"2.5\", \"2.5\"], \"dimension\": [0, 0, 0, 0, 0], \"angle\": 0}, \"rate\": {\"quantity\": [\"0.0\", \"0.0\", \"0.0\"], \"dimension\": [0, -1, 0, 0, 0], \"angle\": 0}}], \"constants\": [{\"quantity\": [\"1.0\", \"1.0\", \"1.0\"], \"dimension\": [1, 0, 0, 0, 0], \"angle\": 0}, {\"quantity\": [\"-1.0\", \"-1.0\", \"-1.0\"], \"dimension\": [1, 0, 0, 0, 0], \"angle\": 0}, {\"quantity\": [\"1.0\", \"1.0\", \"1.0\"], \"dimension\": [1, 0, 0, 0, 0], \"angle\": 0}, {\"quantity\": [\"-1.0\", \"-1.0\", \"-1.0\"], \"dimension\": [1, 0, 0, 0, 0], \"angle\": 0}, {\"quantity\": [\"1.0\", \"1.0\", \"1.0\"], \"dimension\": [1, 0, 0, 0, 0], \"angle\": 0}, {\"quantity\": [\"-1.0\", \"-1.0\", \"-1.0\"], \"dimension\": [1, 0, 0, 0, 0], \"angle\": 0}, {\"quantity\": [\"2.0\", \"2.0\", \"2.0\"], \"dimension\": [2, 0, 1, 0, 0], \"angle\": 0}, {\"quantity\": [\"2.0\", \"2.0\", \"2.0\"], \"dimension\": [2, 0, 1, 0, 0], \"angle\": 0}, {\"quantity\": [\"2.0\", \"2.0\", \"2.0\"], \"dimension\": [2, 0, 1, 0, 0], \"angle\": 0}, {\"quantity\": [\"1.0\", \"1.0\", \"1.0\"], \"dimension\": [0, 0, 1, 0, 0], \"angle\": 0}, {\"quantity\": [\"0.005\", \"0.004999999999999999\", \"0.005000000000000001\"], \"dimension\": [1, 0, 0, 0, 0], \"angle\": 0}, {\"quantity\": [\"9.869604401089358\", \"9.869604401089354\", \"9.869604401089362\"], \"dimension\": [0, -2, 0, 0, 0], \"angle\": 0}, {\"quantity\": [\"3.141592653589793\", \"3.1415926535897927\", \"3.1415926535897936\"], \"dimension\": [0, -1, 0, 0, 0], \"angle\": 0}, {\"quantity\": [\"1.0\", \"1.0\", \"1.0\"], \"dimension\": [0, 0, 1, 0, 0], \"angle\": 0}, {\"quantity\": [\"0.06\", \"0.05999999999999999\", \"0.060000000000000005\"], \"dimension\": [1, 0, 0, 0, 0], \"angle\": 0}, {\"quantity\": [\"9.869604401089358\", \"9.869604401089354\", \"9.869604401089362\"], \"dimension\": [0, -2, 0, 0, 0], \"angle\": 0}, {\"quantity\": [\"3.141592653589793\", \"3.1415926535897927\", \"3.1415926535897936\"], \"dimension\": [0, -1, 0, 0, 0], \"angle\": 0}, {\"quantity\": [\"1.0\", \"1.0\", \"1.0\"], \"dimension\": [0, 0, 1, 0, 0], \"angle\": 0}, {\"quantity\": [\"0.3\", \"0.29999999999999993\", \"0.30000000000000004\"], \"dimension\": [1, 0, 0, 0, 0], \"angle\": 0}, {\"quantity\": [\"9.869604401089358\", \"9.869604401089354\", \"9.869604401089362\"], \"dimension\": [0, -2, 0, 0, 0], \"angle\": 0}, {\"quantity\": [\"3.141592653589793\", \"3.1415926535897927\", \"3.1415926535897936\"], \"dimension\": [0, -1, 0, 0, 0], \"angle\": 0}], \"anchors\": [], \"terms\": [{\"kind\": \"hamiltonian\", \"label\": \"kinetic\", \"bodies\": [], \"data\": {\"tree\": {\"tree\": {\"op\": \"+\", \"a\": {\"op\": \"+\", \"a\": {\"op\": \"/\", \"a\": {\"pow\": {\"mom\": \"small\"}, \"n\": 2}, \"b\": {\"c\": 6}}, \"b\": {\"op\": \"/\", \"a\": {\"pow\": {\"mom\": \"middle\"}, \"n\": 2}, \"b\": {\"c\": 7}}}, \"b\": {\"op\": \"/\", \"a\": {\"pow\": {\"mom\": \"large\"}, \"n\": 2}, \"b\": {\"c\": 8}}}}}}, {\"kind\": \"potential\", \"label\": \"shake_small\", \"bodies\": [], \"data\": {\"tree\": {\"tree\": {\"op\": \"*\", \"a\": {\"op\": \"*\", \"a\": {\"op\": \"*\", \"a\": {\"op\": \"*\", \"a\": {\"c\": 9}, \"b\": {\"c\": 10}}, \"b\": {\"c\": 11}}, \"b\": {\"call\": \"cos\", \"args\": [{\"op\": \"*\", \"a\": {\"c\": 12}, \"b\": {\"t\": 1}}]}}, \"b\": {\"part\": {\"place\": \"Small\"}, \"i\": 0}}}}}, {\"kind\": \"potential\", \"label\": \"shake_middle\", \"bodies\": [], \"data\": {\"tree\": {\"tree\": {\"op\": \"*\", \"a\": {\"op\": \"*\", \"a\": {\"op\": \"*\", \"a\": {\"op\": \"*\", \"a\": {\"c\": 13}, \"b\": {\"c\": 14}}, \"b\": {\"c\": 15}}, \"b\": {\"call\": \"cos\", \"args\": [{\"op\": \"*\", \"a\": {\"c\": 16}, \"b\": {\"t\": 1}}]}}, \"b\": {\"part\": {\"place\": \"Middle\"}, \"i\": 0}}}}}, {\"kind\": \"potential\", \"label\": \"shake_large\", \"bodies\": [], \"data\": {\"tree\": {\"tree\": {\"op\": \"*\", \"a\": {\"op\": \"*\", \"a\": {\"op\": \"*\", \"a\": {\"op\": \"*\", \"a\": {\"c\": 17}, \"b\": {\"c\": 18}}, \"b\": {\"c\": 19}}, \"b\": {\"call\": \"cos\", \"args\": [{\"op\": \"*\", \"a\": {\"c\": 20}, \"b\": {\"t\": 1}}]}}, \"b\": {\"part\": {\"place\": \"Large\"}, \"i\": 0}}}}}, {\"kind\": \"planet field\", \"label\": \"the pull of earth\", \"bodies\": [], \"data\": {\"planet\": {\"text\": \"earth\"}}}], \"constraints\": [], \"nonvariational\": [], \"subsystems\": [], \"precision\": null}"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "method": "stop_at_time",
+        "phase": 6,
+        "word": "stop",
+        "span": "worlds/action/DRIVEN_PENDULUM.scene:36:1-14",
+        "args": {
+          "time": {
+            "value": {
+              "quantity": [
+                "120.0",
+                "120.0",
+                "120.0"
+              ],
+              "dimension": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ],
+              "angle": 0
+            },
+            "cause": "120 s",
+            "span": "worlds/action/DRIVEN_PENDULUM.scene:36:9-13"
+          }
+        }
+      }
+    ],
+    "watches": [],
+    "questions": [],
+    "defaults": [
+      {
+        "construct": "collisions",
+        "slot": "kind",
+        "value": {
+          "word": "none"
+        },
+        "assumption": "A4.4",
+        "sentence": "kind none, the Scene's default"
+      },
+      {
+        "construct": "frame",
+        "slot": "turning",
+        "value": {
+          "switch": "off"
+        },
+        "assumption": "A6.13",
+        "sentence": "turning off, the Scene's default"
+      },
+      {
+        "construct": "gravitation",
+        "slot": "switch",
+        "value": {
+          "switch": "off"
+        },
+        "assumption": "A5.1",
+        "sentence": "switch off, the Scene's default"
+      },
+      {
+        "construct": "integrator",
+        "slot": "integrator",
+        "value": {
+          "word": "stormer-verlet"
+        },
+        "assumption": "A10.9",
+        "sentence": "integrator stormer_verlet, the world's own: H = T(p) + U(q) with M constant"
+      },
+      {
+        "construct": "metric",
+        "slot": "metric",
+        "value": {
+          "word": "euclidean"
+        },
+        "assumption": "A1.3",
+        "sentence": "metric euclidean, the Scene's default"
+      },
+      {
+        "construct": "solver",
+        "slot": "solver",
+        "value": {
+          "word": "tier 7"
+        },
+        "assumption": "A7.5",
+        "sentence": "solver tier_7, the Scene's default"
+      }
+    ],
+    "film": null
+  },
+  "externals": {
+    "parts": [],
+    "records": [],
+    "functions": []
+  },
+  "parts": [],
+  "records": []
+}

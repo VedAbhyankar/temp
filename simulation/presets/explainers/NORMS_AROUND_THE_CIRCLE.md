@@ -12,9 +12,9 @@ Seven bodies at the origin, launched by `polar(10 m/s, θ)` at 0°, 15°, …, 9
 
 ### Look
 
-At t = 0 s, seven arrows of one length fan out from one point in steps of 15°.
+At $t = 0 s$, seven arrows of one length fan out from one point in steps of 15°.
 
-At t = 1 s, the bodies stand on one circle of radius 10 m: (10, 0), (9.66, 2.59), (8.66, 5.00), (7.07, 7.07), (5.00, 8.66), (2.59, 9.66) and (0, 10) m. Each reads a speed of 10.000 m/s.
+At $t = 1 s$, the bodies stand on one circle of radius 10 m: (10, 0), (9.66, 2.59), (8.66, 5.00), (7.07, 7.07), (5.00, 8.66), (2.59, 9.66) and (0, 10) m. Each reads a speed of 10.000 m/s.
 
 ### What it shows
 

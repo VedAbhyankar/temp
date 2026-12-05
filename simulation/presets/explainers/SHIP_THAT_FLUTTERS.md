@@ -25,9 +25,9 @@ mark: 0.4 | t = 0.4 s: the mark at 2.04 m
 caption: The three bodies' positions against time seen from the shore, read from the run: the mark's line now bends upward, a parabola, and the jumpers' straight lines no longer lie symmetrically about it.
 :::
 
-At t = 0.4 s, the mark has reached 2.04 m and 5.2 m/s. From the mark, the forward jumper is +0.76 m away and the aft one −0.84 m.
+At $t = 0.4 s$, the mark has reached 2.04 m and 5.2 m/s. From the mark, the forward jumper is +0.76 m away and the aft one −0.84 m.
 
-At t = 0.8 s, the mark is at 4.16 m and 5.4 m/s. On the deck:
+At $t = 0.8 s$, the mark is at 4.16 m and 5.4 m/s. On the deck:
 
 $$
 5.6 − 4.16 = +1.44 m

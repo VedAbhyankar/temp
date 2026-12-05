@@ -19,7 +19,7 @@ Five ships, each a Mark at speed $u$ with two jumpers at $u + 2$ and $u − 2$ m
 
 ### Look
 
-At t = 0.8 s, on every ship the forward jumper stands 1.6 m ahead of its mark and the aft one 1.6 m behind. Measured from the shore:
+At $t = 0.8 s$, on every ship the forward jumper stands 1.6 m ahead of its mark and the aft one 1.6 m behind. Measured from the shore:
 
 | $u$, m/s | 0 | 2 | 5 | 10 | 20 |
 |---|---|---|---|---|---|
