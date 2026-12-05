@@ -11,9 +11,9 @@ changes once made, as a vector does not (A1.11). The reflection of Tier 1's hand
 I - 2 n ⊗ n. Entries are Tier 0 quantities, so every product and sum carries its proven range
 (A0.8). Only the operations the audit's sprints need are here: the action, the outer product,
 sums and scaling, the determinant, the transpose, the product and the shifted Cholesky factor
-(docs/notes/rigor/tier1_vectors_audit.md, section 6).
+(docs/notes/rigor/archive/tier1_vectors_audit.md, section 6).
 
-Derivation: docs/notes/tier_notes/tier1.md, re-openings 21 to 24; docs/notes/rigor/tier1_vectors_audit.md, section 5.
+Derivation: docs/notes/tier_notes/tier1.md, re-openings 21 to 24; docs/notes/rigor/archive/tier1_vectors_audit.md, section 5.
 """
 
 TIER = (1, "")  # the tier that introduced this module

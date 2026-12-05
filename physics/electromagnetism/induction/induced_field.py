@@ -173,7 +173,7 @@ class CarriedMagnet:
     instantaneous potential of its charge density. The second term is a gradient, so its curl
     is zero: the first term alone and the sum both have the curl -dB/dt, and every circulation
     and EMF is the first term's; the force q E on a charge near the magnet carries both
-    (docs/notes/rigor/tier11b_audit.md, section 4.4, D1). Each partial is a dual's slope, exact
+    (docs/notes/rigor/archive/tier11b_audit.md, section 4.4, D1). Each partial is a dual's slope, exact
     within the ranges of the arithmetic (A5.18)."""
 
     def __init__(self, dipole, velocity):

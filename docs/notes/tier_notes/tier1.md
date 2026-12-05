@@ -939,7 +939,7 @@ sin θ (b cos θ + a/2)), and
 So |first omitted term| = a b |T| / c² ≤ |u + v| |u| |v| / c², with equality for collinear velocities: the size
 returned is the model error at every angle, and exact on a line.
 
-Derivation: docs/notes/rigor/tier1_vectors_audit.md, the owner's note of pass 1, P6; docs/notes/tier_notes/tier1.md, re-opening 29.
+Derivation: docs/notes/rigor/archive/tier1_vectors_audit.md, the owner's note of pass 1, P6; docs/notes/tier_notes/tier1.md, re-opening 29.
 ```
 
 ### `galilean.py`, galilean_model_error

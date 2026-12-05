@@ -291,7 +291,7 @@ Exponential. For z = (c, r) with c = re + i im, exp(c) = e^re (cos im + i sin im
 
 Phase factor. `expi(θ)` for a range θ: |e^(ix) − e^(iy)| ≤ |x − y| (a chord is no longer than its arc), so the disc has centre e^(iθ₀) at the nominal θ₀, its radius θ's radius plus the centre's half-widths.
 
-Choice of the elementary functions. The complex exponential takes Tier 12's exp and Tier 1's sin and cos, both proven ranges and both earlier than 14a, so that no sixth copy is made. The audit of the elementary functions (`docs/notes/rigor/elementary_functions_audit.md`) lists five exponentials on `main`; this slice uses one of them, and a later sweep may unify the copies.
+Choice of the elementary functions. The complex exponential takes Tier 12's exp and Tier 1's sin and cos, both proven ranges and both earlier than 14a, so that no sixth copy is made. The audit of the elementary functions (`docs/notes/rigor/archive/elementary_functions_audit.md`) lists five exponentials on `main`; this slice uses one of them, and a later sweep may unify the copies.
 
 Checks with known answers (the script run in the session and the tests):
 

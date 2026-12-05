@@ -45,7 +45,7 @@ The module holds, besides `enforce`:
 - `lifting(ledger)`, a context manager written as a class (`__enter__` pushes the ledger on a module list,
   `__exit__` pops it, on a raise as well); `lifting(None)` pushes our universe.
 
-The proof of `decide`, extending F5's (`docs/notes/rigor/tier0_quantity_audit.md`, F5). Every member a' of a lies in
+The proof of `decide`, extending F5's (`docs/notes/rigor/archive/tier0_quantity_audit.md`, F5). Every member a' of a lies in
 [a.lower, a.upper], every member b' of b in [b.lower, b.upper] (A0.8). For `<`: if a.upper < b.lower, every a' ≤
 a.upper < b.lower ≤ b', so a' < b' for every pair: True. If a.lower ≥ b.upper, every a' ≥ a.lower ≥ b.upper ≥ b', so
 no pair has a' < b': False. Otherwise a.lower < b.upper and a.upper ≥ b.lower, and both a pair with a' < b' (a.lower
@@ -307,7 +307,7 @@ the kind named per line and "Waits for C1 and C2"):
 
 | Sprint | Lines | Amendment |
 |---|---|---|
-| Tier 1, Sprint 9 (`docs/notes/rigor/tier1_vectors_audit.md`, D5) | vector.py, metric.py, closed_form.py, particle.py, handedness.py, curvilinear.py | each `raise` becomes `enforce(id, decide(...) or the boolean, message, error, lift=kind)`; `AxisCountError` keeps its class as `error`; every A1.2 line is `HELD` |
+| Tier 1, Sprint 9 (`docs/notes/rigor/archive/tier1_vectors_audit.md`, D5) | vector.py, metric.py, closed_form.py, particle.py, handedness.py, curvilinear.py | each `raise` becomes `enforce(id, decide(...) or the boolean, message, error, lift=kind)`; `AxisCountError` keeps its class as `error`; every A1.2 line is `HELD` |
 | Tiers 2 to 4, Sprint 1 (`tier2_4_audit.md`, D9) | closed_form.py:35, 57, 70, 118; `checked_vector`'s callers; particle.py, frames.py, pairs.py, momentum.py, descartes.py; scene.py:383, 3155 | the same; `checked_vector(..., assumption)` passes the id to `enforce`; scene.py:3155 is example 3 |
 | Tier 6, Sprint 2 (`tier6_audit.md`, D9) | shapes.py, closed_form.py, body.py, turning.py, space.py, closed_form_space.py, scene.py:4418 | the same; A6.20's lines are `HELD` |
 | Functions S7 (`elementary_functions_audit.md`) | `quantity.sqrt`, rate_law.py:31, 37 | `sqrt`'s two lines become one call, `enforce("A0.11", decide(q, ">=", zero), ..., ValueError)`, `zero` the exact zero of q's dimension: `UNDECIDED` raises `IndeterminateError` inside `enforce`, False raises `ValueError`; `HELD`; `rate_law` the same with A0.2 (`OverflowError`) and A0.48 |

@@ -64,7 +64,7 @@ def _mercury_evidence(scene):
     residual = MERCURY_PERIHELION["Mercury's perihelion advance not explained by the planets"]  # A15b.3
     run, radius, floor = _advances()
     # The radii below are estimates (A15b.4): the step-doubling estimate and the twin's floor, held in a range's
-    # field with no proof of enclosure (docs/notes/rigor/tier15b_audit.md, D5); each row's name labels its width.
+    # field with no proof of enclosure (docs/notes/rigor/archive/tier15b_audit.md, D5); each row's name labels its width.
     return [
         ("Tier 15b, the Schwarzschild orbit, from the run (its width an estimate, A15b.4)",
          Quantity(run, DIMENSIONLESS, radius=radius), residual),  # fmt: skip

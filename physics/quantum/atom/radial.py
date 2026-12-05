@@ -13,7 +13,7 @@ with error O(h^4).
 
 The first step, j = 1, needs u_0 (1 - h^2 f_0 / 12) with u_0 = 0 and f_0 infinite: the product's
 limit is u_0 - (h^2 / 12) (f u)_0, and (f u)_0 = u''(0) = -2 from the Frobenius series, so the term
-is 2 h^2 / 12. Without it the method falls to order 2 (docs/notes/rigor/tier14b_audit.md, D1).
+is 2 h^2 / 12. Without it the method falls to order 2 (docs/notes/rigor/archive/tier14b_audit.md, D1).
 
 Bracket: the scan's interval [a, b] over which the float sign of u(r_max) changes, at h = H with a
 wall at r_max. It is no proven enclosure (audit D2): the signs are floats with no rounding bound,

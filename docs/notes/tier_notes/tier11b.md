@@ -1,7 +1,7 @@
 # Tier 11b: induction
 
 This file holds the presets' lesson, "The presets", and the section "Re-openings"; the tier's derivations, which the modules of
-`physics/electromagnetism/induction/` cite by section name, are in `docs/project/plans/archive/tier11b.md` and `docs/notes/rigor/tier11b_audit.md`
+`physics/electromagnetism/induction/` cite by section name, are in `docs/project/plans/archive/tier11b.md` and `docs/notes/rigor/archive/tier11b_audit.md`
 until they are written here.
 
 ## The presets
@@ -41,7 +41,7 @@ along x the engine gave (0, 2.13e-3, 0) V/m; the field is (0, −1.64e-4, −2.9
 
 `CarriedMagnet.electric_at` now returns $(v \cdot  \nabla)A - \nabla (v \cdot  A)$, the second term by `calculus.gradient`. A11.25's text
 adds the statement. Test: `tests/test_tier11b_induced_field.py::test_a_carried_magnets_field_is_minus_v_cross_b_not_only_v_grad_a`.
-Proof: `docs/notes/rigor/tier11b_audit.md`, section 4.4.
+Proof: `docs/notes/rigor/archive/tier11b_audit.md`, section 4.4.
 
 ### 2026-10-20: the copper pipe's moment from Levin's measured field (review of book/ch18)
 

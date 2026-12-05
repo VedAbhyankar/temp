@@ -340,7 +340,7 @@ Thomson's tables of 1897 and the geomagnetic field at Copenhagen in 1820 are unr
 ### Re-openings
 
 - atan2 refuses a range across the negative x axis (A11.10), rigour sweep S1.
-- atan's series counts the rounding of each coefficient 1/n (D2 of `docs/notes/rigor/tier11a_audit.md`, Tier 11a sprint 1):
+- atan's series counts the rounding of each coefficient 1/n (D2 of `docs/notes/rigor/archive/tier11a_audit.md`, Tier 11a sprint 1):
   `_atan_term` divides the power by n, and Tier 0's division widens the quotient by half an ulp unless it is exact,
   where the series multiplied by the rounded float 1/n as if it were exact (A11.10, A0.8).
 

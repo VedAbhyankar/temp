@@ -41,7 +41,7 @@ NANOMETRE = 1e-9  # m
 # Every figure these runs return is computed in binary64 floats and Python's complex, and is a labelled estimate with no proven
 # range (rigor_sweep.md, rule 1; owner item 110: complex stays until mathematics_advanced.md 2.1 replaces
 # it). Its size is the run's declared error where one is returned (Richardson's, A0.40), else the rounding of the
-# step, bounded in docs/notes/rigor/tier14a_audit.md section 4; each returned dict carries this label under "estimate".
+# step, bounded in docs/notes/rigor/archive/tier14a_audit.md section 4; each returned dict carries this label under "estimate".
 ESTIMATE = ("the truncation error is Richardson's estimate on two grids (A0.40); each reading is a range over the "
             "carried l2 radius of evolve_bounded (A14a.2), with its ends rounded outward (A0.8)")
 MASS = ELECTRON_MASS.value  # kg, CODATA 2018

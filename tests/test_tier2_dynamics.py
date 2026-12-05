@@ -266,7 +266,7 @@ def test_a_body_at_rest_read_in_turning_coordinates_breaks_the_first_law_until_i
         assert frames.holds(frames.unexplained(seen, centrifugal + coriolis, mass))
 
 
-# The rigour sweep, docs/notes/rigor/tier2_4_audit.md, sprints 2 to 4.
+# The rigour sweep, docs/notes/rigor/archive/tier2_4_audit.md, sprints 2 to 4.
 
 
 def test_aristotles_law_checks_its_medium():
@@ -315,7 +315,7 @@ def test_the_anisotropic_acceleration_holds_each_input_once_within_one_point_oh_
     of the corners of F_y / ((1 + δ) m) over F_y in 2 ± 0.1 N (F_y = 2.0 is the binary64
     value, the radius 0.1 is binary64 too), δ in 0.5 ± 0.01, m in 2 ± 0.01 kg, the ends taken
     exactly in Fraction; the function is monotone in each input, so the corners are the hull.
-    Proof: docs/notes/rigor/tier2_4_audit.md section 4.1."""
+    Proof: docs/notes/rigor/archive/tier2_4_audit.md section 4.1."""
     from fractions import Fraction
     from itertools import product
 

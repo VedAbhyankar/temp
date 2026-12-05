@@ -519,13 +519,18 @@ def _ste_paths(paths):
             yield p
 
 
+# Records kept with their text as written: the book has its own style, an archived file and the owner's notes are
+# records, and the reference style guides are quoted verbatim.
+STE_SKIP = ("docs/book/", "/archive/", "owner_notes_", "docs/project/reference/")
+
+
 def ste_main(args):
     """Print each STE break as a table; with `--summary`, the counts per rule and per directory."""
     summary = "--summary" in args
     paths = [a for a in args if a != "--summary"]
     per_rule, per_dir, total = {}, {}, 0
     for p in _ste_paths(paths):
-        if "docs/book/" in p.as_posix():
+        if any(part in p.as_posix() for part in STE_SKIP):
             continue
         for line, rule, sent in ste_file(p.as_posix(), p.read_text(encoding="utf-8", errors="replace")):
             total += 1

@@ -169,7 +169,8 @@ The format of `CLAUDE.md` rule 6, in the word style: `tier<N>: <capability>`, th
 
 ## Simplified Technical English
 
-Every Markdown file outside `docs/book/` follows ASD-STE100. Run `python tools/style.py ste PATH...` to list each
+Every Markdown file outside `docs/book/` follows ASD-STE100. The records keep their text as written: the owner's notes,
+the files in an `archive/` folder and the reference style guides in `docs/project/reference/`. Run `python tools/style.py ste PATH...` to list each
 sentence that breaks a rule that a tool can measure. Add `--summary` for the counts per rule and per directory.
 Fix only the sentences the tool lists.
 

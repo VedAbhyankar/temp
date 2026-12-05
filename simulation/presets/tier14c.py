@@ -25,7 +25,7 @@ SINGLET_SEED = 1964  # the year of Bell's inequality
 LOCAL_SEED = 1969  # the year of the CHSH form
 Z = Vector3(Quantity(0.0), Quantity(0.0), Quantity(1.0))
 # The singlet's CHSH value at the standard angles, 2 sqrt 2, as Tier 0's proven range: the ideal state with ideal
-# readout, a model whose error for Hensen's apparatus is not carried (docs/notes/rigor/tier14c_audit.md, D12, open).
+# readout, a model whose error for Hensen's apparatus is not carried (docs/notes/rigor/archive/tier14c_audit.md, D12, open).
 TWO_ROOT_TWO = decimal("2", DIMENSIONLESS) * sqrt(decimal("2", DIMENSIONLESS))
 HENSEN = "CHSH S, electron spins 1.3 km apart (Hensen et al., 2015)"
 GHZ_SEED = 1989  # the year of Greenberger, Horne, Shimony and Zeilinger's GHZ argument (to read)

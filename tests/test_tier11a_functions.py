@@ -1,5 +1,5 @@
 """Tier 11a: atan and atan2 with proven ranges (functions.py), against values computed to 60 digits
-and more; atan's series counts 1/n's rounding (D2 of docs/notes/rigor/tier11a_audit.md, sprint 1).
+and more; atan's series counts 1/n's rounding (D2 of docs/notes/rigor/archive/tier11a_audit.md, sprint 1).
 """
 
 from decimal import Decimal, localcontext

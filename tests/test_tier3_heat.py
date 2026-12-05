@@ -86,7 +86,7 @@ def test_each_history_explainer_has_its_sections_and_the_guide_shows_its_program
 
 
 def test_a_heat_capacity_is_surely_positive():
-    """Rigour sweep, docs/notes/rigor/tier2_4_audit.md sprint 6 (D6): a mass or a specific heat
+    """Rigour sweep, docs/notes/rigor/archive/tier2_4_audit.md sprint 6 (D6): a mass or a specific heat
     whose range reaches zero or below is refused, naming A3.12."""
     from mathematics.quantity import Quantity
 

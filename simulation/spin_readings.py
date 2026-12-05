@@ -11,7 +11,7 @@ Each reading is a plain dict of floats, with the seed and the model, so a run is
 from its readings alone. The counts are exact integers; every fraction, correlation, S and sigma
 is computed in floats and is a labelled estimate (ESTIMATE): the sigmas are the observed
 fractions' binomial spreads, the statistical estimate of docs/guides/data.md, and no range is proven
-(docs/notes/rigor/tier14c_audit.md, D3 and D13).
+(docs/notes/rigor/archive/tier14c_audit.md, D3 and D13).
 """
 
 import math

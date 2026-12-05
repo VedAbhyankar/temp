@@ -44,7 +44,7 @@ TAYLOR_GREEN_PEAK = 1.0  # m/s: the vortex's speed at its peak, max |sin x cos y
 TAYLOR_GREEN_COURANT = 0.5  # the default step: a Courant number of one half at the peak (A13a.1.1)
 PER_SECOND = DIMENSIONLESS / SECOND  # 1/s: a divergence
 # Every figure a flow reads is computed in floats and is a labelled estimate (rigor_sweep.md,
-# rule 1; docs/notes/rigor/tier13a_audit.md, D1): the radius a velocity carries is its last rounding alone. Its error is the
+# rule 1; docs/notes/rigor/archive/tier13a_audit.md, D1): the radius a velocity carries is its last rounding alone. Its error is the
 # grid's, first order in h, near 0.02 m/s at the cavity's centreline minimum at N = 24 (the Richardson record of
 # tests/test_tier13a_cavity.py), and the face-to-centre mean adds an O(h^2) interpolation error.
 ESTIMATE = (
