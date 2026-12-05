@@ -1,8 +1,8 @@
 # Papers the project's work could become
 
 Listed as the stops produce the material (owner note 150). Each entry names the kind of paper, its material in the
-repository, its state, and the venue of its kind. The owner decides which to pursue; none is written before its
-material is complete.
+repository, its state, and the venue of its kind. The owner decides which to write. Write a paper only when its material
+is complete.
 
 | Paper | Kind | Material | State |
 | --- | --- | --- | --- |

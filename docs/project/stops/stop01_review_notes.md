@@ -1,7 +1,7 @@
 # Stop 1: notes for the review
 
-Findings the build sprints reported and left for the stop's Opus review (`docs/project/stop.md`, step 13). Each names
-the preset or module, what was found, and what the review decides.
+Findings the build sprints reported and left for the stop's Opus review (`docs/project/stop.md`, step 13). Each row
+names the preset or module, the finding, and the decision of the review.
 
 | Preset or module | Finding | For the review | fixed in |
 | --- | --- | --- | --- |

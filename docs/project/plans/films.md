@@ -2,11 +2,10 @@
 
 Written 2026-10-19 by the coordinating session from the owner's note of that day (item 124).
 
-The first two films came from scripts that took one engine class each (`HardDiscGas`, `YeeGrid`) and did the
-rest themselves: the scene's setup, the charges' paths, the charge-conserving deposit, the shock radius, the
-Sedov–Taylor fit, the energy books and the drawing. The owner's point: a film is the first form of the scripting
-language of item 57, a scene stated in the project's own calls, so a film's script should hold nothing but those
-calls and the shots. Everything else goes into the project, each piece in its layer.
+The first two films came from scripts that took one engine class each (`HardDiscGas`, `YeeGrid`). The scripts did the
+rest: the setup, the paths, the deposit, the shock radius, the Sedov–Taylor fit, the energy books and the drawing. The
+owner's point: a film is the first form of the scripting language of item 57, a scene in the project's own calls. So the
+script of a film holds only those calls and the shots. Everything else goes into the project, each piece in its layer.
 
 ## 1. The layers
 
@@ -22,21 +21,21 @@ calls and the shots. Everything else goes into the project, each piece in its la
 A Python file of two parts, and nothing else:
 
 1. the scene: Scene calls, or a preset's key and the calls that change it;
-2. the shots: the span of the scene's clock, the frame rate, the layout (which views and readings, where), the
-   captions and their times.
+2. the shots: the span of the clock, the frame rate, the layout, and the captions with their times.
 
-`python tools/film.py <script> --out <dir>` runs the scene on its clock, asks the viz layer for each frame, and writes
-into `<dir>` the film, the stills at the shots' marks, the run's log, the script itself and a README with the commit,
-the command, the readings at the end and the assumptions in force. The directory goes where the owner asks
-(`~/Desktop/renderings/<date>_<name>/` for now). A script stays short. A film that needs a line of physics in its script
-has found a missing call, and the call is added to the project.
+`python tools/film.py <script> --out <dir>` runs the scene on its clock and asks the viz layer for each frame. It writes
+the film, the stills at the marks of the shots, the log, the script and a README into `<dir>`. The README gives the
+commit, the command, the readings at the end and the assumptions in force. The directory goes where the owner asks
+(`~/Desktop/renderings/<date>_<name>/` for now). A script stays short.
+
+If a script needs a line of physics, the project lacks a call. Add the call to the project.
 
 ## 3. The theme
 
-Films are drawn dark (the cinematic look the owner chose for them, 2026-10-19). The sandbox keeps dark text on white.
-Brightness on a log scale with its range stated, tint by a sign, bloom, glowing bodies with trails, captions in a light
-face, readouts in a fixed face. A picture that illustrates (a glow, a trail) is labelled as such in the README, the
-readings are the measurement.
+Films have a dark ground (the look that the owner chose for them, 2026-10-19). The sandbox keeps dark text on white.
+Brightness on a log scale with its range, tint by a sign, and bloom. Glowing bodies with trails, captions in a light
+face, and readouts in a fixed face. The README labels each picture that only illustrates (a glow, a trail). The readings
+are the measurement.
 
 ## 4. The sprints
 
@@ -50,27 +49,25 @@ readings are the measurement.
 
 ## Renderings: the films that show what the engine can do
 
-A running list of films to make, kept with `films.md`, which holds their pipeline and form: a script of Scene calls or a
-preset key, a layout in `viz/film/` that draws readings, the physics in `engine/`. Each film is rendered by
-`tools/film.py` into `~/Desktop/renderings/<date>_<name>/` with its script, log, stills and README. Ideas are added here
-as they come. A film made moves to the table at the end.
+This is the list of films to make. The sections above give their pipeline and form: a script of Scene calls or a preset
+key, and a layout in `viz/film/` that draws readings. `tools/film.py` renders each film into
+`~/Desktop/renderings/<date>_<name>/` with its script, log, stills and README. Add ideas here as they come. A film made
+moves to the table at the end.
 
 ### What a film of this project shows that another engine's would not
 
-1. The number on screen is the run's, with its range. A readout is a proven range or a labelled estimate, read
-   from the run, beside the historical measurement with its σ and the verdict (agrees within 3σ, disagrees beyond 5σ).
+1. The number on screen is the run's, with its range. A readout is a proven range or an estimate with a label, from the
+   run. It stands beside the historical measurement with its σ and the verdict (agrees within 3σ, disagrees beyond 5σ).
    A film can end on that verdict.
-2. A law is a switch. The same world side by side with a law bent (inverse-cube gravity, four axes, negative
-   mass, restitution above 1, a world without the displacement current), so the viewer sees why our universe's
-   laws are what they are.
+2. A law is a switch. The same world beside one with a bent law (inverse-cube gravity, four axes, negative mass,
+   restitution above 1, no displacement current). The viewer sees why the laws of our universe are what they are.
 3. Idealisations named and relaxed. A rigid body that moves at once against one that waits for sound. A pull that acts
    at once against one that arrives at c.
 4. Exactness as spectacle. Event-driven gases where every collision is at its exact moment, and proven ranges
-   that grow until the proof gives out. The moment where certainty ends is drawn.
-5. History restaged. The apparatus as built, the figures as recorded, the run beside them: Halley's return,
-   Neptune found from Uranus's drift, Foucault's pendulum, Millikan's drops, Joule's paddle.
-6. Two terms read apart. Where a law is a sum (the bound field and the light, kinetic and potential energy,
-   heat and work), the film draws the parts in their own colours from the law's own terms.
+   that grow until the proof gives out. The film draws the moment where certainty ends.
+5. History restaged. The apparatus as built and the figures as recorded, with the run beside them. Examples: Halley's
+   return, Neptune from the drift of Uranus, Foucault's pendulum, Millikan's drops, Joule's paddle.
+6. Two terms read apart. Where a law is a sum (kinetic and potential energy, heat and work), each term has its own colour.
 
 ### Flagships, in the order to make them
 
@@ -95,7 +92,8 @@ The flagships above, then one or more for every tier, so the gallery covers the 
 
 - Tier 0. The range as a picture: a body on a line with its proven band, binary64 and the range arithmetic side by side.
   The Patriot clock's drift to its 0.34 s (`PATRIOT_CLOCK`).
-- Tier 1. Norms as worlds: a circle under the taxicab and the maximum norms, the same orbit in each (`MANHATTAN_SPEEDS`).
+- Tier 1. Norms as worlds: a circle under the taxicab and the maximum norms, the same orbit in each
+  (`MANHATTAN_SPEEDS`).
 - Tier 2. Newton's laws bent: negative mass on a spring, direction-dependent inertia, Aristotle's world, in panels.
 - Tier 3. The energy ledger: a roller coaster with drag, its kinetic, potential and heat as flowing bars; Joule's
   paddle warming the water (`JOULES_PADDLE`).
@@ -133,7 +131,7 @@ The flagships above, then one or more for every tier, so the gallery covers the 
   Davidson's plates.
 - Tier 15d. The chirp (flagship 9).
 - Tier 16a. Klein's step and zitterbewegung, the packet's two parts.
-- Tier 16b. Hydrogen's levels splitting as α is turned up in other universes.
+- Tier 16b. The levels of hydrogen split as α goes up in other universes.
 - Tier 17a. The Casimir plates, the modes counted between and outside.
 - Tier 17b. The electron's anomaly order by order, the digits locking against Fan 2023.
 - Tier 17c. Domains (flagship 11).
@@ -144,8 +142,8 @@ The flagships above, then one or more for every tier, so the gallery covers the 
 
 ### Across tiers
 
-- A5 relaxed. Three panels: contact at the speed of sound (the slinky), gravity at c (the Sun's pull arriving
-  late), electromagnetism by retarded fields (the pair), each beside its instantaneous twin.
+- A5 relaxed. Three panels, each beside its instantaneous twin. They show contact at the speed of sound, gravity at c
+  and retarded fields.
 - Our universe and its neighbours. A reel of every alternate universe in the presets, each with the law it bends.
 - The verdict reel. Every comparison with history in the project, each as a run beside its measurement, ending on
   its σ.
