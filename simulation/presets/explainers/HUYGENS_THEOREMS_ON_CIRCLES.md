@@ -4,17 +4,60 @@ Huygens printed five theorems on the force that keeps a body on a circle (*Horol
 
 ### The calculator's answer
 
-On a circle the acceleration is v²/r = ω²r, with ω = v/r and period T = 2π/ω. Three sweeps follow:
+On a circle, with $ω = v/r$ and period $T = 2π/ω$:
 
-- one speed, 3 m/s, on radii 1, 2 and 4 m: 9, 4.5 and 2.25 m/s², falling as the radius grows (Theorem II);
-- one radius, 2 m, at speeds 1, 2, 3 and 4 m/s: 0.5, 2, 4.5 and 8 m/s², the square of the speed (Theorem III);
-- one period, 2π s, on radii 1, 2 and 4 m: 1, 2 and 4 m/s², growing with the radius (Theorem I).
+$$ a = v²/r = ω²r = 4π²r/T² $$
 
-The fall: a body falling from rest at 18 m/s² through h = 1 m, half the radius of a 2 m circle, reaches v = √(2 × 18 × 1) = 6 m/s in 1/3 s. A ball on that circle at 3 rad/s moves at 6 m/s with v²/r = 18 m/s², the faller's own acceleration (Theorem V).
+Three sweeps follow, each holding one quantity fixed:
+
+| sweep | held | varied | $a$, m/s² | theorem |
+|---|---|---|---|---|
+| $a = v²/r$ | $v = 3 m/s$ | $r$ = 1, 2, 4 m | 9, 4.5, 2.25 | II, falls as $r$ grows |
+| $a = v²/r$ | $r = 2 m$ | $v$ = 1, 2, 3, 4 m/s | 0.5, 2, 4.5, 8 | III, as $v²$ |
+| $a = 4π²r/T²$ | $T = 2π s$ | $r$ = 1, 2, 4 m | 1, 2, 4 | I, grows as $r$ |
+
+::: figure plot
+xlabel: radius r, m
+ylabel: acceleration a, m/s²
+curve: one speed, 3 m/s: a = 9/r | 9/x | 0.9 | 4.2
+curve: one period, 2π s: a = r | x | 0.9 | 4.2 | 4 3
+point: the run's circles | 1 | 9
+point: the run's circles | 2 | 4.5
+point: the run's circles | 4 | 2.25
+point: the run's circles | 1 | 1
+point: the run's circles | 2 | 2
+point: the run's circles | 4 | 4
+caption: Theorems II and I on one pair of axes: at one speed the acceleration falls as 1/r, at one period it grows as r. The dots are the run's six circles of those sweeps.
+:::
+
+::: figure plot
+xlabel: speed v, m/s
+ylabel: acceleration a, m/s²
+curve: r = 2 m: a = v²/2 | x*x/2 | 0 | 4.3
+point: the run's circles | 1 | 0.5
+point: the run's circles | 2 | 2
+point: the run's circles | 3 | 4.5
+point: the run's circles | 4 | 8
+caption: Theorem III: on one radius, 2 m, the acceleration grows as the square of the speed, the run's four circles on the parabola.
+:::
+
+The fall: a body falling from rest at 18 m/s² through $h = 1 m$, half the radius of a 2 m circle, reaches
+
+$$
+v = √(2 × 18 m/s² × 1 m) = 6 m/s
+t = v / a = 6/18 s = 1/3 s
+$$
+
+A ball on that circle at 3 rad/s moves at the same speed, with the faller's own acceleration (Theorem V):
+
+$$
+v = ωr = 3 rad/s × 2 m = 6 m/s
+v²/r = 36/2 m/s² = 18 m/s²
+$$
 
 ### In the scene
 
-Eleven prescribed circles about one centre, (0, 4) m, the largest standing on the ground, the three sweeps and the Ball of Theorem V (2 m at 3 rad/s), and the Faller at (5.5, 5) m, level with the Ball's circle's top, with (0, −18) m/s². Watches mark the Faller at 6 m/s and 1 m down; the run stops at the second. The step is 1 ms.
+Eleven prescribed circles about one centre, $(0, 4) m$, the largest standing on the ground, the three sweeps and the Ball of Theorem V (2 m at 3 rad/s), and the Faller at $(5.5, 5) m$, level with the Ball's circle's top, with $(0, −18) m/s²$. Watches mark the Faller at 6 m/s and 1 m down; the run stops at the second. The step is 1 ms.
 
 ### Look
 
