@@ -290,3 +290,78 @@ potential shake drive * sway
 ```
 
 Its system's JSON is the same as before, byte for byte, so its run is the same.
+
+## Tier 5 through the action (2026-12-06, milestone A7)
+
+Every program of Tier 5 that states Tier 5 lowers through the action IR, but four: LAUNCH_SITE_SPEED (a turning
+planet), PARKING_ORBIT_NODE_DRIFT and SUN_SYNCHRONOUS_ORBIT (the J2 term) and MANHATTAN_SPEEDS (A1.26). The six
+programs that state Tier 9 (drag, springs, phase patches) keep today's path.
+
+| call | in the action |
+|---|---|
+| `set_gravitation on` | a pair potential -G m_i m_j / r for each pair in the field (A5.8); k_j m_i for a body given by its G M (A5.43) |
+| `bend A5.3 n`, `bend A1.14 4` | the power of distance: U = -S/r (R/r)^(n-2) / (n - 1); in four axes n = 3 |
+| `bend A5.2 rate` | G grows as exp(rate t): L holds t |
+| `set_metric` | the distance by the metric (A1.3); by force, a metric other than Euclid's is non-variational (A7.2) |
+| `set_planet ... centred on` | U = -G M m / \|x\| |
+| `unregister B from F` | no term of F in B's U; F is the planet, the uniform field or gravitation |
+| `set_formulation`, `show_phase_patch` | apparatus |
+
+The bodies in gravitation step by the World with the integrator the program names. 60 of 64 programs name velocity
+Verlet, which is Stormer-Verlet, the action's variational step (A7.1).
+
+### Parity (`--action`)
+
+58 presets lower through the IR; at the start the Euler-Lagrange accelerations agree with the Scene's in all 58. The
+calls and the snapshot after 20 steps were compared for all 62 presets with a program (quick script; a full run of
+INVERSE_CUBE_SPIRAL takes 9 minutes): 55 equal. The full runs of FIELD_WITH_MEMBERS, FIELD_TURNED_OFF and
+INVERSE_CUBE_SPIRAL are equal within their ranges.
+
+| program | what differs | why |
+|---|---|---|
+| FIELD_WITH_MEMBERS, FIELD_TURNED_OFF | the 20-step snapshot in the last bits | no integrator named: the action's step, the closed form's figure, against Euler (below); the full runs agree within their ranges |
+| TIDAL_FIELD_ROUND_THE_EARTH | call 3: `set_gravity` against the preset's `set_gravitation` | the program's own order, the same without the action |
+
+### What changes in the presets' readings
+
+| preset | before (Euler) | now (the action) |
+|---|---|---|
+| FIELD_WITH_MEMBERS | the ball in the field at 0.3695 m at 2 s | 0.3597 m: Euler lagged 9.8 mm |
+| FIELD_TURNED_OFF | the ball at 11.0098 m | 11.0073 m: Euler lagged 2.5 mm |
+
+The tests' lines carry the tag A7.1.
+
+### The principles report: orbits
+
+| program | what the report says |
+|---|---|
+| MERCURY_ELLIPSE | Bertrand: closed; L 8.95588e38 kg m^2/s kept (drift 3.4e-16); e 0.205388 at both ends, its direction turns 13.4 arcseconds (the step's); G M/(r c^2) 3.21e-8; Einstein's advance 0.104 arcseconds an orbit, the model error |
+| INVERSE_CUBE_SPIRAL | the pull 1/r^3 (A5.3 bent); Cotes's spirals; L 0.8088 kg m^2/s kept (drift 1.4e-15) |
+| BINARY_STARS | e 6.4e-6 (a circle: no pericentre to read); G M/(r c^2) 1.97e-8; the advance 0.0768 arcseconds an orbit |
+
+## Tier 6 through the action (2026-12-06, milestone A7)
+
+Every program that states Tier 6 lowers through the IR. The three Foucault pendulums state Tier 9 and keep today's
+path.
+
+| call | in the action |
+|---|---|
+| `add_rigid_body` | q = (x, y, theta), T = 1/2 m \|v\|^2 + 1/2 I theta_dot^2, I from the shape (A6.2) |
+| `set_torque` | U = -tau theta: a torque about a fixed axis is variational (A6.10) |
+| `add_body_in_space` | an orientation in SO(3), T = 1/2 Omega . I Omega; the orbiters' gravity gradient a potential of the orientation and t |
+
+The engine keeps the steps: the turning calculator's closed form is exact under a constant torque; a body in space
+steps by RK4 sub-steps (A6.18).
+
+### Parity (`--action`)
+
+15 presets: 15 equal (11 full runs, 4 by calls and the 20-step snapshot). At the start theta_ddot agrees with the
+Scene's alpha in every planar body.
+
+### The principles report: rotation
+
+| program | what the report says |
+|---|---|
+| TENNIS_RACKET_FLIP | Euler's equations from the action agree with Euler's own; L and E kept (drift 4.7e-10, 2.1e-11); the middle axis unstable, sigma 10.51 1/s; 4 flips, the first at 0.569 s |
+| PRECESSION_OF_THE_EQUINOXES | L not kept under the Sun's and the Moon's gravity gradient (it turns 9.8e-5 of itself over the run); the largest axis stable, its free nutation 2.395e-7 rad/s (Euler's 304 days) |
+| COUPLE_AND_PUSH | the couple's U = -tau theta breaks the angle's shift: I w goes from 0 to 6 kg m^2/s; the push through the centre keeps the angle's momentum |
