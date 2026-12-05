@@ -72,6 +72,12 @@ def _groups(world, scene, names):
                 end = readings.reading_of(scene, getattr(body, "id", body))
                 x += list(end.x.components) if hasattr(end.x, "components") else [end.x]
                 v += list(end.v.components) if hasattr(end.v, "components") else [end.v]
+                if group.system.inertias:  # Tier 6 (decision A7.4): the angle and its rate
+                    turning = scene.turning_of(getattr(body, "id", body))
+                    x.append(Quantity.from_ends(turning["orientation"].value, turning["orientation"].lower,
+                                                turning["orientation"].upper, DIMENSIONLESS))
+                    v.append(Quantity.from_ends(turning["omega"].value, turning["omega"].lower,
+                                                turning["omega"].upper, group.q_dot[2].dimension))
             states.append((x, v, Quantity(_float(scene.time), SECOND)))
         found.append((" and ".join(group.names), group.system, states))
     return found
@@ -106,7 +112,11 @@ def _turn(system, centre, anchored=False):
         for i, j in pairs:
             dx, dy = q[i] - cx, q[j] - cy
             out[i], out[j] = cx + c * dx - s * dy, cy + s * dx + c * dy
+        for i in turned:  # Tier 6 (decision A7.4): a rigid body's angle turns with its place
+            out[i] = q[i] + eps * (Quantity(1.0, DIMENSIONLESS) if p.proven else 1.0)
         return out
+
+    turned = [i for i, n in enumerate(names) if n.endswith(".theta")]
 
     return noether.Family("a turn about the anchor" if anchored else "a turn about the origin", change), bool(pairs)
 
@@ -125,16 +135,35 @@ def _drift(system, symmetry, states):
     return at(states[0]), at(states[-1])
 
 
-def _shown(x):
-    """A figure of the report: a quantity with a range as its value and ends, each to the place of the range's leading
-    figure (table.span); a quantity with no width, or a float of the run, in 10 significant digits, the exponent
-    without padding (table.num): -1e11 where the Guide wrote "-1e+11 (+- 0)"."""
+def _shown(x, digits: int = 6):
+    """A figure of the report. A quantity with a range: its value as the shortest decimal inside the range
+    (table.shortest), then +- the larger distance to an end (one figure); a quantity with no
+    width, or a float of the run, in `digits` significant digits (table.num)."""
     if isinstance(x, Quantity):
         if x.radius > 0 and math.isfinite(x.radius):
-            value, low, high = table.span(x.lower, x.value, x.upper)
-            return f"{value} [{low}, {high}]"
-        return table.num(float(x.value), 10)
-    return table.num(_float(x), 10)
+            value = table.shortest(float(x.lower), float(x.value), float(x.upper))
+            reach = max(float(value) - float(x.lower), float(x.upper) - float(value))  # from the figure printed
+            return f"{value} +-{table.num(reach, 1)}"
+        return table.num(float(x.value), digits)
+    return table.num(_float(x), digits)
+
+
+def section(title, *blocks):
+    """One section of the report: its title and its blocks of aligned lines (table.keys or table.columns), the
+    blocks one after the other, an empty block left out. Every section is built here, so every one looks the same."""
+    return (title, [line for block in blocks for line in block])
+
+
+class _Header(str):
+    """The header line of a table: printed as any line, told apart by markdown()."""
+
+
+def _table(header, rows):
+    """table.columns, with an empty cell as - and no lines where there are no rows."""
+    if not rows:
+        return []
+    lines = table.columns(header, [["-" if str(c) == "" else c for c in row] for row in rows])
+    return [_Header(lines[0])] + lines[1:]
 
 
 def _energy(system, state):
@@ -195,13 +224,13 @@ def symmetries(world, system, states):
     moving = _places_move(system, states[0])
     verdict = noether.BROKEN if scheduled else noether.verdict(system, noether.TimeShift(), judged)
     a, b = _drift(system, noether.TimeShift(), states)
-    kept = "E = T + U, the energy" if not moving else "h, the Jacobi integral (not E: the constraint moves)"
+    kept = "E" if not moving else "h (Jacobi; not E: the constraint moves)"
     if scheduled:
         what = "field" if any(t.kind in ("scheduled field", "field switch") for t in world.terms) else "force"
-        kept = f"nothing: the {what} switches at its moment, a jump of L in t"
+        kept = f"nothing: the {what} switches at its moment, L jumps in t"
     if any(p.kind == "dissipation" for p in world.nonvariational):
         verdict = f"{verdict} by L alone, broken by the Rayleigh force"
-        kept = "nothing: E falls (below)"
+        kept = "nothing: E falls, Rayleigh force"
     rows.append(("a shift in time", verdict, kept, a, b))
     for axis in range(world.axes):
         family, any_free = _translation(system, axis, world.axes)
@@ -209,14 +238,14 @@ def symmetries(world, system, states):
             continue
         verdict = noether.verdict(system, family, judged)
         a, b = _drift(system, family, states)
-        rows.append((family.name, verdict, f"the momentum along {action.AXIS_NAMES[axis]}", a, b))
+        rows.append((family.name, verdict, f"p_{action.AXIS_NAMES[axis]}", a, b))
     for i, (name, dimension) in enumerate(zip(system.coordinates.names, system.coordinates.dimensions)):
         if dimension == METRE:
             continue  # a place's component: its translation is judged above
         shift = noether.Shift(i, f"a shift of the angle {name}")
         verdict = noether.verdict(system, shift, judged)
         a, b = _drift(system, shift, states)
-        rows.append((shift.name, verdict, f"the momentum conjugate to {name}", a, b))
+        rows.append((shift.name, verdict, f"p_{name}", a, b))
     if world.axes >= 2:
         anchors = [a for a in world.anchors]
         centre = None
@@ -227,7 +256,7 @@ def symmetries(world, system, states):
         if any_pair:
             verdict = noether.verdict(system, family, judged)
             a, b = _drift(system, family, states)
-            rows.append((family.name, verdict, "the angular momentum", a, b))
+            rows.append((family.name, verdict, "J (angular momentum)", a, b))
     return rows
 
 
@@ -254,16 +283,33 @@ def _places_move(system, state):
 # ---- the report ------------------------------------------------------------------------------------------------------
 
 
+def _verdict(verdict):
+    """A symmetry's verdict as a cell: promised by L's form (A10.6), evidence at the states judged (A10.13), or
+    broken; a suffix after the verdict (a Rayleigh force) is kept."""
+    head, _, rest = verdict.partition(" ")
+    tail = " + Rayleigh breaks it" if "Rayleigh" in rest else (f" ({rest})" if rest else "")
+    if head == noether.PROMISED:
+        return f"promised A10.6{tail}"
+    if head == noether.EVIDENCE:
+        return f"evidence A10.13{tail}"
+    return f"broken{tail}"
+
+
+def _name(symmetry):
+    return symmetry[2:] if symmetry.startswith("a ") else symmetry
+
+
 def report(world, scene=None, names=None):
     """The sections of the principles report, each (title, [lines])."""
     sections = []
-    theory = world.theory + (f"; bends {', '.join(world.bends)} (an alternate universe)" if world.bends else "")
     outside = [b for b in action.UNSTEPPED_BENDS if b in world.bends]
-    motion = ("the motion is the path that makes the action stationary (A10.1)." if not outside else
-              f"with {', '.join(outside)} bent the bodies follow no stationary action: the engine steps them, and the "
-              "sections below list them as outside the action.")
-    sections.append(("The theory", [f"{theory}: Galilean relativity, absolute time (A0.1), action at a distance "
-                                    f"(A5.1); {motion}"]))
+    pairs = [("theory", world.theory), ("relativity", "Galilean, absolute time (A0.1)"),
+             ("interaction", "action at a distance (A5.1)"),
+             ("motion", "stationary action (A10.1)" if not outside else
+              f"engine-stepped, outside the action: {', '.join(outside)} bent")]
+    if world.bends:
+        pairs.insert(1, ("bends", f"{', '.join(world.bends)} (an alternate universe)"))
+    sections.append(section("The theory", table.keys(pairs)))
     groups = _groups(world, scene, names)
     _SCENE["scene"] = scene
     impacted = {p.bodies[0] for p in world.nonvariational if p.kind == "impact" and p.bodies}
@@ -271,76 +317,80 @@ def report(world, scene=None, names=None):
     if scene is not None and hasattr(scene, "collisions"):  # Tier 4: a body an impact took (A4.10)
         _HIT.update(scene.get_object(i).name for found in scene.collisions() for i in found.object_ids)
         impacted |= _HIT
-    lines = []
+    rows = []
     invariance = []
     for label, system, states in groups:
         found = symmetries(world, system, states)
         for name, verdict, kept, a, b in found:
-            said = _said(name, verdict)
+            said, symmetry = _verdict(verdict), _name(name)
             if verdict == noether.BROKEN:
-                lines.append(f"{label}: {said}: " + kept.split(": ", 1)[1] if kept.startswith("nothing: ") else
-                             f"{label}: {said}, so {kept} is not kept")
+                if kept.startswith("nothing: "):
+                    rows.append((label, symmetry, said, "-", "", "", "", kept.split(": ", 1)[1]))
+                else:
+                    rows.append((label, symmetry, said, f"not {kept}", "", "", "", ""))
                 continue
             if len(states) == 1:
-                lines.append(f"{label}: {said}, so it keeps {kept}: {_shown(a)} at the start")
+                rows.append((label, symmetry, said, kept, _shown(a), "", "", "at the start"))
                 continue
             if isinstance(a, Quantity) and label in impacted:
                 where = "an impact takes it" if label in _HIT else "the impact at its watch takes it"
-                lines.append(f"{label}: {said}, so it keeps {kept}: {_shown(a)} at the start, until {where} "
-                             "(non-variational)")
+                rows.append((label, symmetry, said, kept, _shown(a), "", "", f"until {where} (non-variational)"))
                 continue
             if isinstance(a, Quantity):
                 from mathematics.quantity import agrees
-                same = "agree within their ranges" if agrees(a, b) else "DISAGREE beyond their ranges"
-                lines.append(f"{label}: {said}, so it keeps {kept}: {_shown(a)} at the start, {_shown(b)} at "
-                             f"the stop: they {same}")
+                rows.append((label, symmetry, said, kept, _shown(a), _shown(b), "",
+                             "agree" if agrees(a, b) else "DISAGREE beyond ranges"))
                 continue
             share = abs(b - a) / max(abs(a), 1e-300) if a != 0.0 else abs(b - a)
-            lines.append(f"{label}: {said}, so it keeps {kept}: {_shown(a)} at the start, {_shown(b)} at the end "
-                         f"(drift {table.num(share)}{' of it' if a != 0.0 else ''})")
+            rows.append((label, symmetry, said, kept, _shown(a), _shown(b),
+                         table.num(share) if a != 0.0 else f"abs {table.num(share)}", ""))
         if len(states) > 1 and _places_move(system, states[0]):
             e0, e1 = _energy(system, states[0]), _energy(system, states[-1])
             who = "; ".join(what for what, _whom in drivers(world)) or "what holds the constraint to its motion"
-            lines.append(f"{label}: E = T + U is not kept, {_shown(e0)} J at the start and {_shown(e1)} J at the end: "
-                         f"the constraint moves, and {who} does work on the body")
+            rows.append((label, "E = T + U", "not kept", "E", _shown(e0), _shown(e1), "",
+                         f"the constraint moves; {who} does work"))
         translations = [v for n, v, *_ in found if n.startswith("a translation")]
         if translations and all(v != noether.BROKEN for v in translations):
-            invariance.append(f"{label}: every translation is kept and T = 1/2 m |v|^2: L is Galilean invariant "
-                              "(a boost changes it by a total time derivative; the centre of mass moves uniformly)")
+            invariance.append((label, "yes", "-", "all translations kept, T = 1/2 m |v|^2; boost adds a total "
+                               "time derivative; centre of mass uniform"))
         elif any(t.kind in ("given force", "one-sided pair force") and t.bodies[0] in label.split(" and ")
                  for t in world.terms):
-            source = "a push with no reaction (third law off, A2.19)" if any(
+            source = "push with no reaction (A2.19)" if any(
                 t.kind == "one-sided pair force" and t.bodies[0] in label.split(" and ") for t in world.terms) \
-                else "a force from outside"
-            invariance.append(f"{label}: {source}, uniform in space (U = -F . x), breaks the translation "
-                              "along it and keeps the others; a boost changes L by F . u t, a total time derivative, "
-                              "so L stays Galilean invariant")
+                else "force from outside"
+            invariance.append((label, "yes", "translation along the force", f"{source}; U = -F . x; boost adds F . u t, "
+                               "a total time derivative"))
         elif any(t.kind == "gravity field" for t in world.terms) or (
                 any(t.kind == "uniform field" for t in world.terms)
                 and label in [t.bodies[0] for t in world.terms if t.bodies]):
-            invariance.append(f"{label}: a uniform field breaks the translation along it and keeps the others; a "
-                              "boost changes L by a total time derivative, so the field is Galilean invariant (all "
-                              "bodies fall alike in it)")
+            invariance.append((label, "yes", "translation along the field", "boost adds a total time derivative; "
+                               "all bodies fall alike"))
         else:
-            held = "the planet" if any(t.kind == "planet field" for t in world.terms) else "an anchor"
-            invariance.append(f"{label}: {held}, a field held fixed, breaks translations and boosts: an "
-                              "idealization whose small parameter is m/M")
+            held = "planet" if any(t.kind == "planet field" for t in world.terms) else "anchor"
+            invariance.append((label, "no", "translations, boosts", f"{held} held fixed; idealization, small "
+                               "parameter m/M"))
         if any(p.kind == "dissipation" for p in world.nonvariational) and "world" in _RECORD and scene is not None:
             record = scene.lagrangian_component().records["world"]
             dense = _picks(record, 400)
             energies = [_energy(system, s) for s in dense]
             work = _rayleigh_work(system, dense)
-            lines.append(f"{label}: E falls from {_shown(energies[0])} J to {_shown(energies[-1])} J, by "
-                         f"{table.num(energies[0] - energies[-1], 6)} J; the integral of 2R dt over the run is "
-                         f"{table.num(work, 6)} J "
-                         "(the trapezoid rule on 400 states): the Rayleigh force takes 2R of power (Lagrange-d'Alembert)")
-    sections.append(("Symmetries and what they keep (Noether)", lines or ["no system with degrees of freedom"]))
-    sections.append(("The framework's invariance", invariance or ["no free particle the action holds"]))
+            rows.append((label, "Rayleigh work", "non-variational", "E", _shown(energies[0]), _shown(energies[-1]),
+                         "", f"E falls {table.num(energies[0] - energies[-1], 6)} J; int 2R dt = "
+                             f"{table.num(work, 6)} J (trapezoid, 400 states)"))
+    header = ("body", "symmetry", "verdict", "keeps", "start", "stop", "drift", "note")
+    sections.append(section("Symmetries and what they keep (Noether)",
+                            _table(header, rows) or ["none: no system with degrees of freedom"]))
+    sections.append(section("The framework's invariance", _table(("body", "Galilean", "breaks", "note"), invariance)
+                            or ["none: no free particle the action holds"]))
     if world.form is not None and any(p.mass is not None for p in world.free):
         sections.append(("Work and energy", work_and_energy(world, groups, scene, names)))
     if any(p.kind in ("impact law", "variable mass") for p in world.nonvariational) or any(
             t.kind == "pair force" for t in world.terms):  # Tier 4: impacts, pairs and recoil (A6.6)
         sections.append(("Impacts and momentum", impacts(world, scene, names)))
+    if world.form is not None and (action.in_gravitation(world) or action._centred(world)):  # Tier 5 (decision A7.3)
+        sections.append(("Orbits (Kepler)", orbits(world, groups)))
+    if any("rigid" in p.data or "spin" in p.data for p in world.particles):  # Tier 6 (decisions A7.4, A7.5)
+        sections.append(("Rotation (Euler)", rotation(world, groups, scene)))
     sections.append(("Phase space (Hamilton)", phase_space(world, groups, scene)))
     sections.append(("Well-posedness", _posedness(world, groups)))
     sections.append(("Constraints", _constraints(world)))
@@ -352,7 +402,242 @@ def report(world, scene=None, names=None):
     return sections
 
 
+# ---- rotation (Tier 6, decisions A7.4 and A7.5) -------------------------------------------------------------------
+
+
+def rotation(world, groups, scene=None):
+    """Lines of the section "Rotation (Euler)": for a rigid body in a plane its T, its torques as -tau theta and its
+    angular momentum about the origin, m x x v + I w; for a body turning in space Euler's equations from the action
+    (decision A7.5) beside Euler's own at the start, L in space and E kept or not, and the axis-stability verdict."""
+    lines = []
+    for label, system, states in groups:
+        if not system.inertias:
+            continue
+        torques = [t for t in world.terms if t.kind == "given torque" and t.bodies[0] == label]
+        inertia = _float(getattr(system.p(False), "I"))
+        lines.append(f"{label}: q = (x, y, theta), T = 1/2 m |v|^2 + 1/2 I theta_dot^2 with I = "
+                     f"{table.num(inertia, 6)} kg m^2 from its shape (A6.2)"
+                     + (f"; its torque{'s' if len(torques) > 1 else ''} about a fixed axis, U = -tau theta, "
+                        "variational (A6.10)" if torques else "; no torque"))
+        if len(states) > 1:
+            ends = []
+            for q, v, _t in (states[0], states[-1]):
+                qf, vf = [_float(c) for c in q], [_float(c) for c in v]
+                m = _float(getattr(system.p(False), "m"))
+                ends.append(m * (qf[0] * vf[1] - qf[1] * vf[0]) + inertia * vf[2])
+            pushed = any(t.kind == "given force" and t.bodies[0] == label for t in world.terms)
+            kept = ("a force from outside acts; its moment about the origin decides" if pushed else
+                    "kept: no torque and no force from outside")
+            lines.append(f"{label}: the angular momentum m x x v + I w about the origin, {table.num(ends[0], 6)} "
+                         f"kg m^2/s at the start, {table.num(ends[1], 6)} at the stop"
+                         + (": changed by the torque's angular impulse" if torques else f" ({kept})"))
+    for particle in world.particles:
+        if "spin" not in particle.data:
+            continue
+        lines.extend(_spin_lines(world, particle, scene))
+    return lines or ["no rigid body"]
+
+
+def _spin_lines(world, particle, scene):
+    from simulation import action_world
+    from simulation.bodies_in_space import sign_changes
+    name = particle.name
+    held = scene.system(name) if scene is not None else None
+    if held is None:
+        return [f"{name}: a rigid body in space; Euler's equations and its record are read after a run"]
+    body = held.body
+    moments = [_float(i) for i in body.tensor.moments]
+    omega = [_float(w) for w in held.start[1]]
+    chart = action_world.euler_chart_system(name, moments)
+    found = [_float(a) for a in chart.accelerations([0.0, 0.0, 0.0], omega, 0.0)]
+    euler = [(moments[1] - moments[2]) / moments[0] * omega[1] * omega[2],
+             (moments[2] - moments[0]) / moments[1] * omega[2] * omega[0],
+             (moments[0] - moments[1]) / moments[2] * omega[0] * omega[1]]
+    scale = max(max(abs(e) for e in euler), 1e-300)
+    gap = max(abs(a - b) for a, b in zip(found, euler)) / scale
+    lines = [f"{name}: its orientation a rotation (SO(3)), T = 1/2 Omega . I Omega, I = diag("
+             + ", ".join(table.num(i, 6) for i in moments) + ") kg m^2 on its principal axes (A6.16)",
+             f"{name}: Euler's equations from the action: Lagrange's equations in the chart R0 exp([phi]x) at phi = 0 "
+             "(Euler-Poincare) give Omega_dot = (" + ", ".join(table.num(a, 6) for a in found) + ") rad/s^2 at the "
+             f"start; Euler's I Omega_dot = -Omega x I Omega gives ("
+             + ", ".join(table.num(e, 6) for e in euler) + f"): they differ by {table.num(gap, 2)} of the largest"
+             + (" (a free spin about a principal axis: both zero)" if scale == 1e-300 else "")]
+    rec = held.record
+    l0, l1 = rec["L"][0], rec["L"][-1]
+    size = max(math.sqrt(sum(c * c for c in l0)), 1e-300)
+    drift_l = math.sqrt(sum((a - b) ** 2 for a, b in zip(l0, l1))) / size
+    e0, e1 = rec["energy"][0], rec["energy"][-1]
+    drift_e = abs(e1 - e0) / max(abs(e0), 1e-300)
+    if held.free:
+        lines.append(f"{name}: no torque, so space's rotation symmetry keeps L in space and the time shift keeps E "
+                     f"(Noether): |L| = {table.num(size, 6)} kg m^2/s, drift {table.num(drift_l, 2)}; E = "
+                     f"{table.num(e0, 6)} J, drift {table.num(drift_e, 2)} over the run (the RK4 sub-step's, A6.18)")
+    else:
+        lines.append(f"{name}: its orbiters' gravity gradient is a torque (a potential of the orientation that holds "
+                     f"t as they move), so L in space is not kept: it turns by {table.num(drift_l, 3)} of its size "
+                     "over the run (the precession), and E changes by "
+                     f"{table.num(drift_e, 3)} of itself")
+    order = sorted(range(3), key=lambda k: moments[k])
+    spin = max(range(3), key=lambda k: abs(omega[k]))
+    if abs(omega[spin]) == 0.0:
+        return lines
+    small, middle, large = (moments[k] for k in order)
+    w = abs(omega[spin])
+    if spin == order[1] and small < middle < large:
+        rate = w * math.sqrt((middle - small) * (large - middle) / (small * large))
+        flips = sign_changes(held, spin)
+        lines.append(f"{name}: the spin is about the axis of the middle moment, which is unstable (Euler; the tennis "
+                     f"racket theorem): a small wobble grows as exp(sigma t), sigma = Omega sqrt((I2 - I1)(I3 - I2) / "
+                     f"(I1 I3)) = {table.num(rate, 4)} 1/s; the run's spin about that axis changes sign {len(flips)} "
+                     "times" + (f", first at {table.num(_float(flips[0]), 4)} s" if flips else ""))
+    else:
+        a, b = (moments[k] for k in range(3) if k != spin)
+        i0 = moments[spin]
+        product = (i0 - a) * (i0 - b) / (a * b)
+        which = "smallest" if spin == order[0] else "largest"
+        if product > 0.0:
+            lines.append(f"{name}: the spin is about the axis of the {which} moment, which is stable: a small wobble "
+                         f"nutates at Omega sqrt((I - Ia)(I - Ib) / (Ia Ib)) = {table.num(w * math.sqrt(product), 4)} "
+                         "rad/s and stays small")
+        else:
+            lines.append(f"{name}: two moments are equal: a symmetric top, its wobble precesses steadily")
+    return lines
+
+
+# ---- orbits (Tier 5, decision A7.3) -------------------------------------------------------------------------------
+
+
+C_LIGHT = 299792458.0  # m/s, exact by the SI's definition of the metre (1983)
+
+
+def _cross(a, b):
+    """a x b of two places in 2 or 3 axes: the z component alone in a plane (a vector there)."""
+    if len(a) == 2:
+        return [a[0] * b[1] - a[1] * b[0]]
+    return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+
+
+def _eccentricity(r, v, k, mu):
+    """The Runge-Lenz vector over mu k, e = (v x (r x v)) mu / k - r / |r|, of the relative place r and velocity v of
+    a pair with U = -k / r and reduced mass mu: its length the eccentricity, its direction the pericentre's."""
+    size = math.sqrt(sum(c * c for c in r))
+    rv = _cross(r, v)
+    if len(r) == 2:
+        vxl = [v[1] * rv[0], -v[0] * rv[0]]
+    else:
+        vxl = _cross(v, rv)
+    return [mu * a / k - b / size for a, b in zip(vxl, r)]
+
+
+def _pairs_of(world, group_names):
+    """[(name, mass, strength k_i: G M, or G m)] of a group's members in gravitation, in the group's order."""
+    from physics.gravitation.units import G
+    out = []
+    for name in group_names:
+        p = world.particle(name)
+        m = _float(p.mass.to_quantity())
+        k = _float(p.data["gm"].to_quantity()) if "gm" in p.data else _float(G) * m
+        out.append((name, m, k))
+    return out
+
+
+def orbits(world, groups):
+    """Lines of the section "Orbits (Kepler)": the law and Bertrand's verdict, the angular momentum, the Runge-Lenz
+    vector where U ~ 1/r, and the weak-field edge of the tree read from the run (the start and the stop)."""
+    power, metric, rate = action.gravitation_law(world)
+    lines = []
+    n = 1 - power  # U ~ r^n
+    lines.append(f"the law: U = -G m_i m_j / r{'' if power == 2 else f' (R/r)^{power - 2} / {power - 1}'} for each "
+                 f"pair, a pull 1/r^{power} (A5.3{', bent' if power != 2 else ''}); the distance by the {metric} metric"
+                 + ("; G grows as exp(rate t) (A5.2 bent): L holds t, so E is not kept" if rate is not None else ""))
+    if metric != "euclidean":
+        lines.append(f"the {metric} metric has no turn that keeps distances: L has no rotation symmetry, so the angular "
+                     "momentum is not kept (Noether); Bertrand's theorem does not apply")
+    elif power == 2:
+        lines.append("U ~ r^-1: by Bertrand's theorem (1873) every bound orbit of two bodies closes, an ellipse "
+                     "(Kepler's first law); the extra symmetry keeps the Runge-Lenz vector, the pericentre fixed")
+    else:
+        lines.append(f"U ~ r^{n}: by Bertrand's theorem no bound orbit closes" + (
+            "; for the inverse-cube pull (n = -2) the centrifugal term L^2/(2 mu r^2) has the same power as U, so an "
+            "orbit with L^2 < 2 mu k spirals in (Cotes's spirals, 1722)" if power == 3 else
+            "; the pericentre precesses") + (f"; in {world.axes} axes Gauss's law gives this power (Ehrenfest 1917)"
+                                             if world.axes > 3 else ""))
+    for label, system, states in groups:
+        names = label.split(" and ")
+        members = [m for m in _pairs_of(world, names) if m[0] in action.in_gravitation(world)]
+        if len(states) < 2 or not members:
+            continue
+        axes = world.axes
+        ends = []
+        for q, v, _t in (states[0], states[-1]):
+            xs = [[_float(c) for c in q[i * axes:(i + 1) * axes]] for i in range(len(names))]
+            vs = [[_float(c) for c in v[i * axes:(i + 1) * axes]] for i in range(len(names))]
+            ends.append((xs, vs))
+        masses = [_float(world.particle(nm).mass.to_quantity()) for nm in names]
+        total = []
+        for xs, vs in ends:
+            parts = [_cross(x, [m * c for c in w]) for x, w, m in zip(xs, vs, masses)]
+            total.append([sum(p[i] for p in parts) for i in range(len(parts[0]))])
+        a, b = total
+        size = max(math.sqrt(sum(c * c for c in a)), 1e-300)
+        drift = math.sqrt(sum((x - y) ** 2 for x, y in zip(a, b))) / size
+        kept = metric == "euclidean" and not any(t.kind in ("planet field", "gravity field", "given force")
+                                                 for t in world.terms if not t.bodies or t.bodies[0] in names) \
+            or action._centred(world)
+        lines.append(f"{label}: the angular momentum sum m x x v about the origin, {_vec(a)} kg m^2/s at the start, "
+                     f"{_vec(b)} at the stop (drift {table.num(drift)} of it): "
+                     + ("kept, U holds the distances alone (rotation symmetry)" if kept else
+                        "not kept by L: a field held fixed or the metric breaks the turn"))
+        if power != 2 or metric != "euclidean" or rate is not None:
+            continue
+        heaviest = max(range(len(names)), key=lambda i: masses[i])
+        for i in range(len(names)):
+            if i == heaviest or names[i] not in [m[0] for m in members]:
+                continue
+            k = dict((m[0], m[2]) for m in members)[names[heaviest]] * masses[i]
+            mu = masses[i] * masses[heaviest] / (masses[i] + masses[heaviest])
+            k_pair = k  # U = -k / r for the pair (A5.43: the heavier's G M times the lighter's mass)
+            found = []
+            for xs, vs in ends:
+                r = [p - c for p, c in zip(xs[i], xs[heaviest])]
+                w = [p - c for p, c in zip(vs[i], vs[heaviest])]
+                e = _eccentricity(r, w, k_pair, mu)
+                dist = math.sqrt(sum(c * c for c in r))
+                energy = 0.5 * mu * sum(c * c for c in w) - k_pair / dist
+                found.append((e, dist, math.sqrt(sum(c * c for c in w)), energy))
+            (e0, r0, v0, en0), (e1, _r1, _v1, _en1) = found
+            ecc0, ecc1 = math.sqrt(sum(c * c for c in e0)), math.sqrt(sum(c * c for c in e1))
+            two = len(names) == 2
+            turn = math.degrees(math.atan2(e1[1], e1[0]) - math.atan2(e0[1], e0[0])) if ecc0 > 1e-3 else None  # a near circle has no pericentre to read
+            if turn is not None:
+                turn = (turn + 180.0) % 360.0 - 180.0
+            said = (f"{names[i]} about {names[heaviest]}: the Runge-Lenz vector over mu k, length the eccentricity "
+                    f"{table.num(ecc0, 6)} at the start, {table.num(ecc1, 6)} at the stop")
+            if turn is not None:
+                said += f"; its direction turns {table.num(turn * 3600.0, 4)} arcseconds"
+            said += (": kept by the pair's 1/r symmetry, the drift the step's" if two else
+                     ": not kept, the other bodies perturb the pair")
+            lines.append(said)
+            gm = k_pair / masses[i] * (masses[i] + masses[heaviest]) / masses[heaviest]
+            phi = gm / (r0 * C_LIGHT ** 2)
+            line = (f"{names[i]} about {names[heaviest]}: the weak-field edge (Newtonian to post-Newtonian) at the start, "
+                    f"G M/(r c^2) = {table.num(phi, 3)} (M the pair's mass) and v/c = {table.num(v0 / C_LIGHT, 3)}")
+            if en0 < 0.0 and ecc0 < 1.0:
+                semi = -k_pair / (2.0 * en0)
+                advance = 6.0 * math.pi * gm / (C_LIGHT ** 2 * semi * (1.0 - ecc0 ** 2))
+                line += (f"; the first omitted term, Einstein's pericentre advance 6 pi G M/(c^2 a (1 - e^2)) at "
+                         f"a = {table.num(semi, 6)} m, is {table.num(math.degrees(advance) * 3600.0, 3)} arcseconds an "
+                         "orbit, a model error of the Newtonian orbit (note 72)")
+            lines.append(line)
+    return lines
+
+
+def _vec(xs):
+    return xs and (table.num(xs[0], 6) if len(xs) == 1 else "(" + ", ".join(table.num(x, 6) for x in xs) + ")")
+
+
 # ---- work and energy (Tier 3, decision A6.3) ----------------------------------------------------------------------
+
 
 
 def _q(found):
@@ -381,28 +666,27 @@ def work_and_energy(world, groups, scene=None, names=None):
     holds t (a force or a field switched at a moment) changes H by dH/dt = -dL/dt, and that change is the work of
     what switched it. After a run: each body's work by each force against its change of T (A3.11, the work-energy
     theorem), and each group's E at the start and the stop."""
-    lines = []
     held_t = _windows_of(world)
     if held_t:
-        lines.append("L holds t in: " + "; ".join(held_t) + ". There dH/dt = -dL/dt: H changes by the work of what "
-                     "switches the term, and E = T + U is not kept (decision A5.5)")
+        law = table.keys([("t in L", "; ".join(held_t)),
+                          ("law", "dH/dt = -dL/dt: the work of what switches the term; E = T + U not kept (A5.5)")])
     else:
-        lines.append("L holds no t: the time shift keeps E = T + U (Noether); a force uniform in space and constant "
-                     "is a term -F . x of U, so its work is a change of U and E stays the same")
+        law = table.keys([("t in L", "none"),
+                          ("law", "time shift keeps E = T + U (Noether); constant uniform F is -F . x in U, "
+                                  "its work a change of U")])
     named = action.named_integrator(world)
     if scene is None or names is None:
-        lines.append("the work of each force and the balance of E are read over a run (tools/world.py principles)")
-        return lines
+        return section("", law, table.keys([("run", "work and E balance read over a run: tools/world.py principles")]))[1]
+    balance, work = [], []
     for label, system, states in groups:
         if len(states) > 1:
             e0, e1 = _energy(system, states[0]), _energy(system, states[-1])
-            what = ("the terms that hold t did that work" if held_t else
-                    "forward Euler's drift, 1/2 m g^2 t h for a uniform field: the step is not variational"
+            what = ("work of the terms that hold t" if held_t else
+                    "forward Euler drift, 1/2 m g^2 t h in a uniform field; step not variational"
                     if named is not None and abs(e1 - e0) > 1e-9 * max(abs(e0), 1.0) else
-                    "kept between impacts; the impact law took the change (non-variational, below)" if _hit(label)
-                    else "kept, as Noether says")
-            lines.append(f"{label}: E = T + U of L (with -F . x for the given forces) from {_shown(e0)} J at the "
-                         f"start to {_shown(e1)} J at the stop, change {table.num(e1 - e0, 6)} J: {what}")
+                    "kept between impacts; the impact law took it (non-variational)" if _hit(label)
+                    else "kept (Noether)")
+            balance.append((label, _shown(e0), _shown(e1), table.num(e1 - e0, 6), what))
     for particle in world.free:
         if particle.mass is None:
             continue
@@ -413,16 +697,19 @@ def work_and_energy(world, groups, scene=None, names=None):
             account = readings.work_done(scene, getattr(body, "id", body))
         except (ValueError, KeyError, IndexError):
             continue
-        parts = [f"{name} {_shown(_q(w))} J" for name, w in account["by_force"].items()]
+        since = table.num(account["since"]["value"], 6)
+        parts = [(name, _shown(_q(w))) for name, w in account["by_force"].items()]
         if account["by_weight"] is not None:
-            parts.append(f"the weight {_shown(_q(account['by_weight']))} J")
+            parts.append(("weight", _shown(_q(account["by_weight"]))))
         if not parts:
             continue
-        verdict = "they agree within their ranges" if account["agrees"] else "they DISAGREE beyond their ranges"
-        lines.append(f"{particle.name}: work since {table.num(account['since']['value'], 6)} s: {', '.join(parts)}; "
-                     f"total {_shown(_q(account['total']))} J against the change of T {_shown(_q(account['kinetic_change']))}"
-                     f" J: {verdict} (the work-energy theorem, A3.11)")
-    return lines
+        verdict = "agree" if account["agrees"] else "DISAGREE beyond ranges"
+        for name, value in parts:
+            work.append((particle.name, since, f"W {name}", value, ""))
+        work.append((particle.name, since, "W total", _shown(_q(account["total"])), ""))
+        work.append((particle.name, since, "dT", _shown(_q(account["kinetic_change"])), f"{verdict} (A3.11)"))
+    return section("", law, _table(("body", "E start J", "E stop J", "dE J", "note"), balance),
+                   _table(("body", "since s", "term", "J", "work-energy theorem"), work))[1]
 
 
 # ---- impacts and momentum (Tier 4, decision A6.6) ------------------------------------------------------------------
@@ -438,41 +725,39 @@ def impacts(world, scene=None, names=None):
     the total momentum is kept across it by translation symmetry (the impulse is equal and opposite, A4.3, A4.5), and
     T is lost by the stated restitution. After a run: each impact from the scene's log (A4.10), and the total momentum
     and the centre of mass at the start and the stop."""
-    lines = []
+    law = []
     for part in world.nonvariational:
         if part.kind == "impact law":
             e = part.data["e"]
-            lost = ("T is kept (e = 1)" if e == 1.0 else
-                    "T falls by (1 - e^2) mu |v_n|^2 / 2 with mu = m1 m2 / (m1 + m2) and v_n the closing speed")
-            lines.append(f"each pair of bodies with a radius: the unilateral constraint |x1 - x2| >= r1 + r2 and "
-                         f"Newton's law of impact, e = {e:g}, a fitted law ({FITTED_NOTE}); the impulse is equal and "
-                         f"opposite along the line of centres, so the pair's total momentum is kept by translation "
-                         f"symmetry (A4.3, A4.5); {lost}")
+            law += [("law", f"|x1-x2| >= r1+r2, Newton's impact law, e = {e:g} (fitted: {FITTED_NOTE})"),
+                    ("P", "kept: equal and opposite impulse along the line of centres (A4.3, A4.5)"),
+                    ("T", "kept (e = 1)" if e == 1.0 else
+                     "falls (1 - e^2) mu v_n^2 / 2, mu = m1 m2 / (m1 + m2), v_n the closing speed")]
         elif part.kind == "variable mass":
-            lines.append(f"{part.label}")
+            law.append(("law", f"{part.label}"))
     pairs = {(t.bodies, _text_of_name(t)) for t in world.terms if t.kind == "pair force"}
     for bodies, name in sorted(pairs):
-        lines.append(f"the pair {name!r} on {bodies[0]} and {bodies[1]}: U = -F . (x1 - x2) holds the relative place "
-                     "alone, so a translation of both keeps L and their total momentum (the third law, A2.15); the "
-                     f"recoil: {bodies[0]}'s momentum change is minus {bodies[1]}'s")
+        law.append(("pair", f"{name!r} on {bodies[0]}, {bodies[1]}: U = -F . (x1 - x2); P kept, recoil "
+                            f"dp({bodies[0]}) = -dp({bodies[1]}) (A2.15)"))
     if "A4.16" in world.bends:
-        lines.append("A4.16 bent: Descartes's rules of impact replace Newton's; they keep the quantity m |v| in place of the "
-                     "vector m v, so the total momentum is not kept across an impact")
+        law.append(("A4.16 bent", "Descartes's rules keep m |v| in place of m v: P lost across an impact"))
     if "A4.3" in world.bends:
-        lines.append("A4.3 bent: the reaction is a share of the action, so the impulses are not equal and opposite "
-                     "and the total momentum is not kept across an impact (no translation symmetry)")
+        law.append(("A4.3 bent", "reaction a share of the action: impulses not equal and opposite, P not kept"))
+    lines = table.keys(law)
     if scene is None:
-        lines.append("each impact's momentum and T are read from a run (tools/world.py principles)")
-        return lines
+        return lines + table.keys([("run", "impacts and P read over a run: tools/world.py principles")])
+    events = []
     for found in scene.collisions():
-        who = " and ".join(scene.get_object(i).name for i in found.object_ids)
-        kept = "kept" if found.momentum_kept else "NOT kept"
+        who = " + ".join(scene.get_object(i).name for i in found.object_ids)
         loss = found.kinetic_before - found.kinetic_after
-        lines.append(f"t = {_shown(found.time)} s, {who}, {found.kind}: total momentum {_vector_shown(found.momentum_before)}"
-                     f" before, {_vector_shown(found.momentum_after)} after ({kept}); T {_shown(found.kinetic_before)} J"
-                     f" before, {_shown(found.kinetic_after)} J after, lost {_shown(loss)} J")
-    if not scene.collisions():
-        lines.append("no impact in the run")
+        events.append((_shown(found.time), who, found.kind, _vector_shown(found.momentum_before),
+                       _vector_shown(found.momentum_after), "kept" if found.momentum_kept else "NOT kept",
+                       _shown(found.kinetic_before), _shown(found.kinetic_after), _shown(loss)))
+    if events:
+        lines += _table(("t s", "bodies", "kind", "P before", "P after", "P", "T before J", "T after J", "T lost J"),
+                        events)
+    else:
+        lines += table.keys([("impacts", "none in the run")])
     massive = [p for p in world.particles if p.mass is not None and p.velocity is not None]
     total = scene.total_momentum()
     if massive and total is not None:
@@ -485,13 +770,12 @@ def impacts(world, scene=None, names=None):
             mass = m if mass is None else mass + m
         outside = [t for t in world.terms if t.kind in ("planet field", "gravity field", "given force",
                                                           "one-sided pair force")]
-        why = ("kept: no force from outside, and each impact and each pair keeps it" if not outside else
-               "changed by the impulse of the forces from outside (" + ", ".join(sorted({t.kind for t in outside}))
-               + ")")
-        lines.append(f"the total momentum: {_vector_shown(start)} kg m/s at the start, {_vector_shown(total)} kg m/s "
-                     f"at the stop: {why}")
-        lines.append(f"the centre of mass moves at P/M = {_vector_shown(start * (1.0 / mass))} m/s at the start, "
-                     f"{_vector_shown(total * (1.0 / mass))} m/s at the stop (M = {_shown(mass)} kg)")
+        why = ("kept: no force from outside" if not outside else
+               "changed by outside forces: " + ", ".join(sorted({t.kind for t in outside})))
+        lines += _table(("total", "start", "stop", "unit", "note"),
+                        [("P", _vector_shown(start), _vector_shown(total), "kg m/s", why),
+                         ("v_cm = P/M", _vector_shown(start * (1.0 / mass)), _vector_shown(total * (1.0 / mass)),
+                          "m/s", f"M = {_shown(mass)} kg")])
     return lines
 
 
@@ -539,10 +823,10 @@ def _by_hand(label, system, q, p, t):
 
     def gap(a, b):
         return max(abs(x - _float(y)) for x, y in zip(a, b)) / max(max(abs(x) for x in a), 1e-300)
-    return [f"{label}: H(q, p, t) written by hand, the `hamiltonian` row plus the potential rows and the planet's "
-            "pull; the compiler steps L = p . q_dot - H at q_dot = dH/dp, its Legendre transform (A10.5)",
-            f"{label}: at the start, q_dot = dH/dp and p_dot = -dH/dq from the H written agree with the compiler's "
-            f"to {table.num(gap(direct_q, q_dot))} and {table.num(gap(direct_p, p_dot))} of their size"]
+    return [("H", f"{label}: written by hand (the `hamiltonian` row + potential rows + planet's pull); the compiler "
+                  "steps L = p . q_dot - H at q_dot = dH/dp (A10.5)"),
+            ("hand vs compiler", f"{label}: q_dot = dH/dp to {table.num(gap(direct_q, q_dot))}, p_dot = -dH/dq to "
+                                 f"{table.num(gap(direct_p, p_dot))} of their size")]
 
 
 def phase_space(world, groups, scene=None):
@@ -550,7 +834,7 @@ def phase_space(world, groups, scene=None):
     the action's rows after a run, the step's symplectic defect (integrators.symplectic_defect, A10.7) and Liouville's
     theorem on a small cloud of starting states (cloud.PhaseCloud, A10.19)."""
     from physics.analytical import integrators
-    lines = []
+    notes, rows = [], []
     record = _RECORD.get("world") if world.form is None and scene is not None else None
     for label, system, states in groups:
         if not getattr(system, "coordinates", None):
@@ -560,16 +844,10 @@ def phase_space(world, groups, scene=None):
         h = _float(system.hamiltonian(q, p, t))
         e = _energy(system, states[0])
         if getattr(system, "rows_hamiltonian", None) is not None:
-            lines.extend(_by_hand(label, system, q, p, t))
-        else:
-            lines.append(f"{label}: H(q, p) = p . q_dot - L at p = dL/dq_dot, the Legendre transform of L (A10.5)")
-        if _places_move(system, states[0]):
-            lines.append(f"{label}: H is the Jacobi integral T2 - T0 + U; E = T + U differs from it, since the places hold t. "
-                         f"At the "
-                         f"start H = {_shown(h)} J, E = {_shown(e)} J")
-        else:
-            lines.append(f"{label}: H = T + U = E: the places hold no t and T is quadratic in q_dot. At the start "
-                         f"H = {_shown(h)} J")
+            notes.extend(_by_hand(label, system, q, p, t))
+        what = (f"Jacobi T2 - T0 + U; E = {_shown(e)} J differs: the places hold t"
+                if _places_move(system, states[0]) else "= T + U = E: no t in the places, T quadratic in q_dot")
+        row = [label, _shown(h), "", "", "", what]
         if len(states) > 1:
             q1, v1, t1 = _floats(states[-1][0]), _floats(states[-1][1]), _float(states[-1][2])
             h1 = _float(system.hamiltonian(q1, _floats(system.momenta(q1, v1, t1)), t1))
@@ -581,13 +859,17 @@ def phase_space(world, groups, scene=None):
                 kept = "not kept: L holds t where a force or a field switches"
             elif _hit(label):
                 kept = "kept between impacts; an impact changes it"
-            drift = f"drift {table.num(share)} of it" if share is not None else f"change {table.num(h1 - h)} J from 0"
-            lines.append(f"{label}: H at the stop {_shown(h1)} J, {drift} ({kept})")
+            row[2] = _shown(h1)
+            row[3] = table.num(share) if share is not None else f"abs {table.num(h1 - h)}"
+            row[4] = kept
+        rows.append(row)
+    lines = []
+    if rows:
+        lines += table.keys([("H", "p . q_dot - L at p = dL/dq_dot, Legendre transform of L (A10.5)")])
+    lines += table.keys(notes)
+    lines += _table(("body", "H start J", "H stop J", "drift", "kept", "H is"), rows)
     if record is None:
-        if lines:
-            lines.append("the step's symplectic defect and Liouville's cloud are measured over the run of a world of "
-                         "the action's rows: tools/world.py principles FILE")
-        return lines or ["no system with degrees of freedom"]
+        return lines or ["none: no system with degrees of freedom"]
     from simulation import lagrangian_systems
     _n, dt = lagrangian_systems._substeps(_float(scene.step_size), record.dt)  # the substep the Scene takes (A10.17)
     system, phase = record.system, record.history[0][1]
@@ -601,9 +883,11 @@ def phase_space(world, groups, scene=None):
     # through ~2n operations at relative EPS, so (2n)^2 EPS |Phi|^2 with a factor 4 for the Newton tolerance
     bound = 4.0 * n2 * n2 * EPS * max(1.0, largest) ** 2
     symplectic = defect <= bound
-    lines.append(f"the step: {record.method}, h = {table.num(dt, 6)} s. Symplectic defect max |Phi^T Omega Phi - "
-                 f"Omega| = {table.num(defect)} at the start, against rounding {table.num(bound)} (estimate): "
-                 + ("symplectic (A10.7)" if symplectic else "NOT symplectic") + f"; det Phi - 1 = {table.num(ratio - 1)}")
+    lines += table.keys([("step", f"{record.method}, h = {table.num(dt, 6)} s"),
+                         ("defect", f"max |Phi^T Omega Phi - Omega| = {table.num(defect)} at the start; rounding "
+                                    f"{table.num(bound)} (estimate): " + ("symplectic (A10.7)" if symplectic else
+                                                                          "NOT symplectic")),
+                         ("det Phi - 1", table.num(ratio - 1))])
     count = min(CLOUD_STEPS, max(1, len(record.history) - 1))
     m00 = abs(_float(system.mass_and_offset(list(phase.q), phase.t)[0][0][0]))
     q_scale = max(abs(_float(phase.q[0])), 1.0)
@@ -615,7 +899,7 @@ def phase_space(world, groups, scene=None):
         for _ in range(count):
             end = end.stepped(step)
     except (ValueError, ArithmeticError) as reason:
-        lines.append(f"Liouville's cloud: not carried ({reason})")
+        lines += table.keys([("Liouville", f"cloud not carried ({reason})")])
         return lines
     a0, a1 = cloud.invariant(), end.invariant()
     # the polygon through N points misses the curve's area by O(N^-2) at each end; Richardson's rule on the change
@@ -627,49 +911,36 @@ def phase_space(world, groups, scene=None):
     verdict = ("kept within the bound (Liouville)" if abs(fine) <= allowed else
                "falls: the Rayleigh force contracts phase space" if fine < 0 and record.method == "rk4" else
                "NOT kept within the bound")
-    lines.append(f"Liouville: a loop of {CLOUD_POINTS} states about the start in (q1, p1), carried {count} steps: "
-                 f"area {_shown(a0)} J s -> {_shown(a1)} J s; the curve's change by Richardson's rule "
-                 f"{table.num(fine / abs(a0))} of it, bound {table.num(allowed / abs(a0))} (the rule's own error + "
-                 f"{count} x 16 EPS, an estimate): {verdict}")
+    lines += table.keys([("Liouville", f"loop of {CLOUD_POINTS} states about the start in (q1, p1), {count} steps: "
+                                       f"area {_shown(a0)} -> {_shown(a1)} J s; Richardson change "
+                                       f"{table.num(fine / abs(a0))} of it, bound {table.num(allowed / abs(a0))} "
+                                       f"(rule's error + {count} x 16 EPS, estimate): {verdict}")])
     return lines
 
 
-def _said(name, verdict):
-    """A symmetry's verdict as a clause: promised by L's form (A10.6), evidence at the states judged (A10.13), or
-    broken; a suffix after the verdict (a Rayleigh force) is kept."""
-    head, _, rest = verdict.partition(" ")
-    tail = ", but the Rayleigh force breaks it" if "Rayleigh" in rest else (f" ({rest})" if rest else "")
-    if head == noether.PROMISED:
-        return f"{name} leaves L unchanged by its form (promised, A10.6){tail}"
-    if head == noether.EVIDENCE:
-        return f"{name} leaves L unchanged at every state judged (evidence, A10.13){tail}"
-    return f"{name} changes L{tail}"
-
-
 def _posedness(world, groups):
-    lines = []
+    pairs = []
     masses = [(p.name, p.mass.to_quantity()) for p in world.particles if p.mass is not None]
     negative = [n for n, m in masses if m.upper < 0.0]
     if negative:
-        lines.append(f"{', '.join(negative)}: a negative mass, so the kinetic term is not positive definite and E has "
-                     "no floor: ill-posed; with a positive partner the pair runs away together (Bondi 1957)")
+        pairs.append(("ill-posed", f"{', '.join(negative)}: negative mass, T not positive definite, E has no floor; "
+                                   "with a positive partner the pair runs away together (Bondi 1957)"))
     else:
-        lines.append("every mass is positive: the kinetic term is positive definite" if masses else
-                     "the bodies have no mass: their Lagrangian is per unit mass, T = 1/2 |v|^2")
+        pairs.append(("masses", "all positive: T positive definite" if masses else
+                      "none: L per unit mass, T = 1/2 |v|^2"))
     for label, system, states in groups:
         power = _central_power(world, system, states[0])
         if power is not None:
             n = power
             closed = abs(n + 1.0) < 1e-6 or abs(n - 2.0) < 1e-6
-            lines.append(f"{label}: a central potential U ~ r^{n:.4g} about the anchor: Bertrand's theorem "
-                         + ("gives closed bound orbits (n = -1 or 2)" if closed else
-                            "gives no closed orbits: a bound orbit precesses" + ("; at n = -2 (an inverse-cube "
-                                                                                  "force) it spirals in or out"
-                                                                                  if abs(n + 2.0) < 1e-6 else "")))
+            pairs.append(("Bertrand", f"{label}: U ~ r^{n:.4g} about the anchor: "
+                          + ("closed bound orbits (n = -1 or 2)" if closed else
+                             "no closed orbits, a bound orbit precesses" + ("; n = -2 (inverse cube) spirals in or out"
+                                                                            if abs(n + 2.0) < 1e-6 else ""))))
             if abs(n + 2.0) < 1e-6:
-                lines.append("Ehrenfest (1917): in a space of d axes Gauss's law gives a force 1/r^(d-1); for d = 4, "
-                             "the inverse cube, no orbit is stable, one reason space has three axes")
-    return lines
+                pairs.append(("Ehrenfest 1917", "d axes give a force 1/r^(d-1) (Gauss); d = 4, the inverse cube: no "
+                                                 "stable orbit, one reason for three axes"))
+    return table.keys(pairs)
 
 
 def _central_power(world, system, state):
@@ -696,23 +967,26 @@ def _central_power(world, system, state):
 
 
 def _nonvariational(world):
-    lines = []
+    rows = []
     for p in world.nonvariational:
         into = p.data.get("into")
-        effect = {"dissipation": "lowers E at P = q_dot . dR/dq_dot (2R where R is quadratic in the velocities, R "
-                                 "where it is of degree one); breaks the time shift's promise and every momentum it "
-                                 "touches; the energy goes into " + (into.text if into is not None else
-                                                                     "the surroundings"),
-                  "impact": "takes the body's momentum and kinetic energy at the event; no symmetry survives it",
-                  "impact law": "acts at the unilateral constraint alone; between impacts the bodies follow L. The "
-                                "impulse is equal and opposite along the line of centres, so the total momentum is "
-                                "kept across it; T is kept for e = 1 and falls for e < 1 (below)",
-                  "variable mass": "the rocket's momentum and the exhaust's together are kept (A4.13); the rocket "
-                                   "alone is an open system",
-                  "rate law": "a first-order law v = k x has no Lagrangian of the form T - U; the body is outside "
-                              "the action"}.get(p.kind, "")
-        lines.append(f"{p.kind}: {p.label}" + ("; the body is outside the action" if "Lagrangian" in p.label else f". {effect}"))
-    return lines or ["none: the world is variational whole"]
+        effect = {"dissipation": "dE/dt = -q_dot . dR/dq_dot (2R for R quadratic, R for degree one); breaks the time "
+                                 "shift and the momenta it touches; E goes into " + (into.text if into is not None
+                                                                                      else "the surroundings"),
+                  "impact": "takes p and T at the event; no symmetry survives it",
+                  "impact law": "acts at the unilateral constraint alone, L between impacts; impulse equal and "
+                                "opposite, P kept; T kept for e = 1, falls for e < 1",
+                  "variable mass": "rocket + exhaust momentum kept (A4.13); the rocket alone is open",
+                  "rate law": "v = k x has no L = T - U: outside the action"}.get(p.kind, "")
+        label = p.label
+        if p.kind == "impact law":
+            e = p.data["e"]
+            label = f"|x1-x2| = r1+r2, Newton e = {e:g}" + (", the bodies stick" if e == 0.0 else "") + \
+                " (fitted, A4.8; P kept A4.10)"
+        elif "Lagrangian" in label:
+            effect = "outside the action"
+        rows.append((p.kind, label, effect))
+    return _table(("kind", "what", "effect"), rows) or table.keys([("none", "the world is variational whole")])
 
 
 def subsystem_lines(world, scene):
@@ -721,83 +995,84 @@ def subsystem_lines(world, scene):
     from simulation import subsystems
     theory = world.theory if world.theory in grid.tree.NODES else grid.tree.NEWTONIAN
     mechanics = grid.Place(theory, grid.PARTICLES)
-    lines = [f"motion           {mechanics.name()}"]
+    pairs = [("motion", mechanics.name())]
     places = {"motion": mechanics}
     for part in world.subsystems:
         places[part.label] = grid.Place(theory, part.data["grain"].text)
-        lines.append(f"{part.label:<16} {places[part.label].name()}")
+        pairs.append((part.label, places[part.label].name()))
     for part in world.nonvariational:
         into = part.data.get("into")
         if into is None:
             continue
         coupling = grid.Coupling("dissipation", part.label, ("motion", into.text),
                                  (mechanics, places.get(into.text, mechanics)))
-        lines.append(f"{part.label:<16} motion -> {into.text}, {coupling.note}; a fitted law where its coefficient is "
-                     "measured (A19.8)")
+        pairs.append((part.label, f"motion -> {into.text}, {coupling.note}; fitted where its coefficient is "
+                                  "measured (A19.8)"))
     record = scene.lagrangian_component().records.get("world") if scene is not None else None
     found = subsystems.report(record) if record is not None else None
     if found is None:
-        return lines
+        return table.keys(pairs)
     for row in found["subsystems"]:
         n = grid.particles_of_a_solid(row["capacity"])
-        tau = f"{row['relaxation'] / record.phase.t:.2g}" if row["relaxation"] and record.phase.t else "not read"
-        lines += [f"{row['name']}.U          {row['u']:.6g} J",
-                  f"{row['name']}.T          {row['t0']:.6g} K -> {row['t']:.8g} K (dT = U/C = {row['u'] / row['capacity']:.4g} K)",
-                  f"{row['name']}.S          +{row['entropy']:.4g} J/K >= 0 (least P {found['least_power']:.3g} W)",
-                  f"{row['name']}.grain      tau/t {tau}; 1/sqrt(N) {1 / math.sqrt(n):.2g} (N = C/3k_B, Dulong-Petit)"]
+        tau = table.num(row["relaxation"] / record.phase.t) if row["relaxation"] and record.phase.t else "not read"
+        pairs += [(f"{row['name']}.U", f"{table.num(row['u'], 6)} J"),
+                  (f"{row['name']}.T", f"{table.num(row['t0'], 6)} K -> {table.num(row['t'], 8)} K "
+                                       f"(dT = U/C = {table.num(row['u'] / row['capacity'], 4)} K)"),
+                  (f"{row['name']}.S", f"+{table.num(row['entropy'], 4)} J/K >= 0 (least P "
+                                       f"{table.num(found['least_power'], 3)} W)"),
+                  (f"{row['name']}.grain", f"tau/t {tau}; 1/sqrt(N) {table.num(1 / math.sqrt(n))} "
+                                           "(N = C/3k_B, Dulong-Petit)")]
     r = found["residuals"]
-    lines += [f"E0 - E - U       {r[0]:.3g} J at h; {r[1]:.3g} at h/2; {r[2]:.3g} at h/4",
-              f"balance          {'closed' if found['closed'] else 'NOT closed'}: extrapolated {found['extrapolated']:.2g} "
-              f"+- {found['window']:.2g} J (order {found['order']}, ratio {found['ratio']:.3g}), an estimate (A19.8)"]
-    return lines
+    pairs += [("E0 - E - U", f"{table.num(r[0], 3)} J at h; {table.num(r[1], 3)} at h/2; {table.num(r[2], 3)} at h/4"),
+              ("balance", f"{'closed' if found['closed'] else 'NOT closed'}: extrapolated "
+                          f"{table.num(found['extrapolated'])} +- {table.num(found['window'])} J (order "
+                          f"{found['order']}, ratio {table.num(found['ratio'], 3)}), estimate (A19.8)")]
+    return table.keys(pairs)
 
 
 def _constraints(world):
     """The constraints, each variational: an ideal holonomic constraint does no work in a virtual displacement
     (d'Alembert), so it enters the action by eliminating coordinates; one that moves with t keeps h, not E."""
-    lines = []
+    rows = []
     for p in world.constraints:
         if p.kind == "prescribed path":
-            lines.append(f"a prescribed path: {p.label}; zero degrees of freedom, its motion given and not found "
-                         "from the action, and its driver supplies the energy it needs")
+            rows.append(("prescribed path", p.label, "motion given rather than found; zero dof; the driver supplies the "
+                                                    "energy"))
         else:
-            tail = "" if "eliminated" in p.label else ", and is eliminated by its coordinate"
-            lines.append(f"a holonomic constraint: {p.label}; ideal, it does no work in a virtual displacement "
-                         f"(d'Alembert){tail}")
+            tail = "" if "eliminated" in p.label else "; eliminated by its coordinate"
+            rows.append(("holonomic", p.label, f"ideal: no work in a virtual displacement (d'Alembert){tail}"))
     for particle in world.particles:
         if particle.held == "by":
             moving = _holds_t(particle.data.get("tree"))
-            lines.append(f"{particle.name}'s place_by: a holonomic constraint written by its coordinates"
-                         + ("; it moves with t (rheonomic), so its motor does work and h, not E, is kept"
-                            if moving else "; fixed (scleronomic), it does no work"))
-    return lines or ["none: every particle is free"]
+            rows.append(("holonomic", f"{particle.name}'s place_by", "moves with t (rheonomic): the motor does work, "
+                         "h kept, not E" if moving else "fixed (scleronomic): no work"))
+    return _table(("kind", "what", "effect"), rows) or table.keys([("none", "every particle is free")])
 
 
 def _regime(world, groups, scene=None, names=None):
     """The tree's inference over the run's states (simulation/language/regime.py: infer, then walk from the node it
     picks to the root), and the steps; at the start alone (the sandbox's Guide, no run) the walk is left to the run."""
     from simulation.language import regime
-    lines = []
+    pairs, walk = [], []
     if scene is None:
-        lines.append("the tree's walk reads the run's states: tools/world.py principles or theory")
+        pairs.append(("regime walk", "read from a run: tools/world.py principles or theory"))
     else:
         states = regime.states_of(world, scene, names)
         precision, basis = regime.precision_of(scene, names, states)
         inference = regime.infer(world, states, precision, basis)
-        lines.append(f"theory     {regime.tree.SHORT[inference.node]}")
-        lines.append(f"precision  {precision:.3g} m, {basis}")
-        lines.extend(inference.lines)
+        pairs += [("theory", regime.tree.SHORT[inference.node]), ("precision", f"{table.num(precision)} m, {basis}")]
+        walk = list(inference.lines)
         if inference.warning:
-            lines.append(f"warning: {inference.warning}")
+            walk.append(f"warning: {inference.warning}")
     if world.form is not None:
-        lines.append(f"the steps: {integrator(world, groups, _SCENE.get('scene'))[0]}")
+        pairs.append(("steps", integrator(world, groups, _SCENE.get("scene"))[0]))
     else:
         method, _ids = integrator(world, groups, None)
-        why = {"rk4": "RK4, not variational: a variational step would drop the Rayleigh force or needs a positive M",
+        why = {"rk4": "RK4 (non-variational): a variational step drops the Rayleigh force or needs a positive M",
                "stormer-verlet": "Stormer-Verlet, variational (Marsden and West 2001): H = T(p) + U(q), M constant",
-               "implicit-midpoint": "the implicit midpoint rule, variational (Marsden and West 2001): M depends on q"}
-        lines.append(f"the steps: {why.get(method, method)}; Richardson's estimate in the Systems panel")
-    return lines
+               "implicit-midpoint": "implicit midpoint, variational (Marsden and West 2001): M depends on q"}
+        pairs.append(("steps", f"{why.get(method, method)}; Richardson's estimate in the Systems panel"))
+    return table.keys(pairs) + walk
 
 
 _RECORD = {}
@@ -836,19 +1111,19 @@ def drivers(world):
     found = []
     for particle in world.particles:
         if particle.held == "by" and _holds_t(particle.data.get("tree")):
-            found.append((f"the motor that moves {particle.name}'s constraint (its place_by holds t)", particle.name))
+            found.append((f"motor of {particle.name}'s place_by (holds t)", particle.name))
     for term in world.terms:
         if term.kind == "scheduled field":
-            found.append((f"the field switched on at its moment ({term.label})", term.bodies[0]))
+            found.append((f"field switched at its moment ({term.label})", term.bodies[0]))
         elif _switched(term) and term.kind == "field switch":
-            found.append((f"the switch of the field at its moment ({term.label})", "the bodies"))
+            found.append((f"field switch at its moment ({term.label})", "the bodies"))
         elif term.kind == "given force" and term.data.get("force") is not None:
-            found.append((f"a push from outside the bodies ({term.label})", term.bodies[0]))
+            found.append((f"push from outside ({term.label})", term.bodies[0]))
         elif term.kind == "one-sided pair force" and term.data.get("force") is not None:
-            found.append((f"a push with no reaction ({term.label})", term.bodies[0]))
+            found.append((f"push with no reaction ({term.label})", term.bodies[0]))
     for part in world.nonvariational:
         if part.kind == "dissipation":
-            found.append(("the Rayleigh force, the drag of a medium outside the bodies,", ", ".join(part.bodies) or
+            found.append(("Rayleigh force, drag of a medium outside", ", ".join(part.bodies) or
                           "the bodies"))
     return found
 
@@ -868,22 +1143,25 @@ def integrator(world, groups, scene):
                         "rk4": ("A10.10",), "forward-euler": ("A10.10",)}.get(method, ())
     massive = any(p.mass is not None for p in world.free)
     named = action.named_integrator(world)
+    if massive and named is not None and named.replace("_", " ") == "velocity verlet":  # decision A7.1
+        return ("velocity verlet, the program's own integrator, for the bodies with a mass: it is Stormer-Verlet, the "
+                "variational step of L = T - U (Marsden and West 2001), so the engine's World steps the action's own "
+                "discrete equations", ("A5.5", "A5.6", "A10.9"))
     if massive and named is not None:  # A6.2: the program's own step is its subject
-        return (f"{named}, the program's own integrator, for the bodies with a mass: the method is the program's "
-                "subject, so the action gives the equations and the report, and the engine gives the step", ("A5.5", "A5.6", "A0.18"))
+        return (f"{named}, the program's own, for bodies with a mass (the method is its subject; the engine gives "
+                "the step)", ("A5.5", "A5.6", "A0.18"))
     held = bool(getattr(scene, "_action_bodies", None)) if scene is not None else massive and action.STEP_BY_ACTION
     if massive and held:
-        return ("Stormer-Verlet, the variational step of L = T - U, for the bodies with a mass (its truncation "
-                "estimated, A5.6); the exact closed form for the bodies with no mass, a zero-degree-of-freedom "
-                "x(t)", ("A10.9", "A5.6", "A0.18"))
+        return ("Stormer-Verlet, variational for L = T - U, bodies with a mass (truncation estimated, A5.6); exact "
+                "x(t) for bodies with no mass", ("A10.9", "A5.6", "A0.18"))
     planet = any(t.kind == "planet field" for t in world.terms)
     stepped = getattr(scene, "integrator", None) if scene is not None else None
     if massive and stepped and stepped != "explicit euler":
-        return f"{stepped} for the bodies with a mass, the closed form for the rest", ("A5.5", "A5.6", "A0.18")
+        return f"{stepped} for bodies with a mass, closed form for the rest", ("A5.5", "A5.6", "A0.18")
     if massive and planet:
-        return ("the closed form of the planet's pull held over each step, its error bounded (A5.28)",
+        return ("closed form of the planet's pull held over each step, error bounded (A5.28)",
                 ("A0.15", "A0.18"))
-    return "the closed form of a constant acceleration (exact)", ("A0.15", "A0.18")
+    return "closed form of a constant acceleration (exact)", ("A0.15", "A0.18")
 
 
 def _assumptions(world, groups=(), scene=None):
@@ -902,6 +1180,11 @@ def _assumptions(world, groups=(), scene=None):
     if planet:
         principles_ += ["A5.3", "A5.4"]
         limits.append("A5.1")
+    if world.form is not None and action.in_gravitation(world):  # Tier 5 (decision A7.3)
+        principles_ += ["A5.3", "A5.4", "A5.12"]
+        limits.append("A5.1")
+        if any("gm" in p.data for p in world.particles):
+            principles_.append("A5.43")
     if planet or potentials or len(masses) > 1:
         limits.append("A10.15")
     method, ids = integrator(world, groups, scene)
@@ -912,35 +1195,32 @@ def _assumptions(world, groups=(), scene=None):
     driven = drivers(world)
     if not driven and not any(p.kind in ("impact", "rate law") for p in world.nonvariational):
         idealizations.append("A0.3")
-    lines = []
-    for group, chosen in (("principles", principles_), ("limits", limits), ("idealizations", idealizations)):
-        named = [f"{i} {_title(i)}" for i in dict.fromkeys(chosen) if _title(i)]
-        if named:
-            lines.append(f"{group}: " + "; ".join(named))
-    lines.append(f"the steps: {method} (" + "; ".join(f"{i} {_title(i)}" for i in ids if _title(i)) + ")")
+    rows = []
+    for group, chosen in (("principle", principles_), ("limit", limits), ("idealization", idealizations)):
+        rows += [(group, i, _title(i)) for i in dict.fromkeys(chosen) if _title(i)]
+    rows.append(("steps", " ".join(i for i in ids if _title(i)) or "-", method.split(",")[0]))
     shape = {1: "a point on a line", 2: "a point in a plane", 3: "a point in space"}.get(world.axes,
                                                                                      f"a point in {world.axes} axes")
     free = [p.name for p in world.particles if p.held != "path"]
     if free:
-        each = "each " if len(free) > 1 else ""
-        lines.append(f"idealization: {', '.join(free)}, {each}{shape}: no size, shape or spin")
+        rows.append(("idealization", "-", f"{', '.join(free)}: {'each ' if len(free) > 1 else ''}{shape}, no size, "
+                                          "shape or spin"))
     for what, whom in driven:
-        lines.append(f"an open system: {what} does work on {whom}, so the energy of the bodies is not kept")
+        rows.append(("open system", "-", f"{what} does work on {whom}: the bodies' energy not kept"))
     if planet:
-        lines.append("idealization: the planet held still and its pull felt at once (A5.1), its small parameters "
-                     "in the regime above")
+        rows.append(("idealization", "A5.1", "planet held still, its pull felt at once; small parameters in the regime"))
     if world.anchors:
-        lines.append(f"idealization: {', '.join(a.name for a in world.anchors)} held fixed, of infinite mass")
+        rows.append(("idealization", "-", f"{', '.join(a.name for a in world.anchors)} held fixed, infinite mass"))
     held = [a.name for a in world.anchors] + (["the planet"] if planet else [])
     if held and "A0.3" in idealizations:
-        lines.append(f"closed in energy, not in momentum: {' and '.join(held)}, held still, is a static field that "
-                     "does no work over the run, and takes the momentum the bodies lose")
+        rows.append(("closed in E", "-", f"{' and '.join(held)}, held still: a static field, no work over the run; "
+                                         "it takes the momentum the bodies lose"))
     if any(c.kind == "rod" for c in world.constraints):
-        lines.append("idealization: a rod is rigid, so a push travels along it at once (an infinite speed of sound)")
+        rows.append(("idealization", "-", "rod rigid: a push travels at once (infinite speed of sound)"))
     if any(p.held == "by" for p in world.particles):
-        lines.append("idealization: a place_by is an ideal holonomic constraint: the wire is frictionless and does "
-                     "no work in a virtual displacement (d'Alembert)")
-    return lines
+        rows.append(("idealization", "-", "place_by an ideal holonomic constraint: frictionless, no work in a "
+                                          "virtual displacement (d'Alembert)"))
+    return _table(("kind", "id", "assumption"), rows)
 
 
 def text(sections) -> str:
@@ -948,6 +1228,30 @@ def text(sections) -> str:
     for title, lines in sections:
         out.append(title)
         out.extend(f"  {line}" for line in lines)
+    return "\n".join(out)
+
+
+def markdown(sections) -> str:
+    """The report for a Markdown pane (the sandbox's Guide): a title in bold, then each run of lines with the same
+    count of cells (cells are told apart by two spaces) as a table, its first line the header."""
+    import re
+    out = []
+    for title, lines in sections:
+        out.append(f"**{title}**\n")
+        runs = []
+        for line in lines:
+            cells = [c.replace("|", "\\|") for c in re.split(r"  +", line.strip())]
+            head = isinstance(line, _Header)
+            if runs and not head and len(runs[-1][1][0]) == len(cells):
+                runs[-1][1].append(cells)
+            else:
+                runs.append((head, [cells]))
+        for head, run in runs:
+            width = len(run[0])
+            out.append("| " + " | ".join(run[0] if head else [" "] * width) + " |")
+            out.append("|" + "---|" * width)
+            out.extend("| " + " | ".join(row) + " |" for row in (run[1:] if head else run))
+            out.append("")
     return "\n".join(out)
 
 

@@ -108,9 +108,13 @@ def kept_quantity(system, symmetry, q, q_dot, t):
     if isinstance(symmetry, TimeShift):
         return system.energy_function(q, q_dot, t)
     momenta = system.momenta(q, q_dot, t)
-    total = None
+    total, zero = None, None
     for m, d in zip(momenta, variation(system, symmetry, q, t)):
+        if _exact_zero(d):  # a coordinate the change does not move (an angle under a shift): it adds nothing
+            zero = m * d if zero is None else zero
+            continue
         total = m * d if total is None else total + m * d
+    total = zero if total is None else total
     if isinstance(symmetry, Family) and symmetry.gauge is not None:
         total = total - symmetry.gauge(list(q), t, system.p(is_proven(q)))
     return total
@@ -152,3 +156,9 @@ def promised_quantities(system, states, symmetries=None):
     symmetries = list(symmetries or [])
     every = [TimeShift()] + [Shift(i) for i in range(len(system.coordinates))] + symmetries
     return [(s, verdict(system, s, states)) for s in every]
+
+
+def _exact_zero(x):
+    """Whether a variation is exactly zero, a range of no width at 0: its term adds nothing to the kept quantity."""
+    value, radius = (x.value, x.radius) if isinstance(x, Quantity) else (x, 0.0)
+    return value == 0.0 and radius == 0.0

@@ -80,6 +80,7 @@ def states_of(world, scene, names, most=400):
         return rows
     planet = scene.planet if scene is not None and not callable(scene.planet) else None
     gm, radius = (PLANETS[planet] if planet in PLANETS else (None, None))
+    pulls = _pair_pulls(world, scene, names)  # Tier 5 (decision A7.3): each body's |U|/m from the others, per sample
     for key, body in (names or {}).items():
         if key[0] != "body" or hasattr(body, "system"):
             continue
@@ -96,8 +97,50 @@ def states_of(world, scene, names, most=400):
             if gm is not None:  # the planet's own pull, never a uniform field, so h/R is not read
                 height = x[1] if len(x) > 1 else x[0]
                 row.update(potential=_float(gm) / (_float(radius) + height), source_mass=_float(gm) / _float(G))
+            if body_id in pulls:  # decision A7.3: the weak-field edge reads the pull of the other bodies, sum G m_j / r_ij
+                found = pulls[body_id]
+                k = min(range(len(found)), key=lambda i: abs(found[i][0] - t))
+                row["potential"] = row["potential"] + found[k][1]
             states.append(row)
     return states
+
+
+def _pair_pulls(world, scene, names, most=400):
+    """{body id: [(t, sum over the others of G m_j / r_ij, the largest such m_j)]} for the bodies in Tier 5's
+    gravitation (decision A7.3), at most `most` samples each; {} where the world has no gravitation between bodies."""
+    from simulation.language import action
+    members = action.in_gravitation(world) if getattr(world, "form", None) is not None else ()
+    if len(members) < 2 or scene is None:
+        return {}
+    ids = {name: getattr(names.get(("body", name)), "id", names.get(("body", name))) for name in members}
+    if any(i is None for i in ids.values()):
+        return {}
+    samples = {name: _body_states(scene, i) for name, i in ids.items()}
+    strengths = {}
+    for name, i in ids.items():
+        obj = scene.get_object(i)
+        given = getattr(obj, "gm", None)
+        strengths[name] = (_float(given) if given is not None else _float(G) * _float(obj.mass), _float(obj.mass))
+    count = min(len(s) for s in samples.values())
+    picks = range(count) if count <= most else [round(k * (count - 1) / (most - 1)) for k in range(most)]
+    out = {}
+    for name, i in ids.items():
+        rows = []
+        for k in picks:
+            t, x = samples[name][k][0], samples[name][k][1]
+            total, heaviest = 0.0, 0.0
+            for other in members:
+                if other == name:
+                    continue
+                y = samples[other][k][1]
+                r = math.sqrt(sum((a - b) ** 2 for a, b in zip(x, y)))
+                if r > 0.0:
+                    total += strengths[other][0] / r
+                    heaviest = max(heaviest, strengths[other][1])
+            rows.append((t, total, heaviest))
+        out[i] = rows
+    return out
+
 
 
 def _places_and_speeds(system, q, v, t):
@@ -185,7 +228,7 @@ def infer(world, states, precision, basis="given"):
         errors_of[node] = max((math.inf if s.breaks else _error(s, extent) or 0.0 for s in steps if s.parent),
                               default=0.0)
         if failing:
-            worst = max(failing, key=lambda s: math.inf if s.breaks else _error(s, extent))
+            worst = max(failing, key=lambda s: math.inf if s.breaks else _error(s, extent) or 0.0)
             p = worst.term.parameter
             why = (f"> radius {num(p.radius)}" if worst.breaks else
                    f"error {num(_error(worst, extent))} m > {num(precision)} m")

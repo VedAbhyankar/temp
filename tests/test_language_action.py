@@ -80,8 +80,8 @@ def test_the_principles_of_launch_45_keep_e_and_the_momentum_across_the_field():
     from simulation.language import principles
     sections, _checked = principles.for_program(ROOT / "worlds/tier1/LAUNCH_45.scene")
     lines = dict(sections)["Symmetries and what they keep (Noether)"]
-    assert any("translation along x leaves L unchanged by its form (promised" in line for line in lines)
-    assert any("translation along y changes L" in line for line in lines)
+    assert any("translation along x" in line and "promised A10.6" in line for line in lines)
+    assert any("translation along y" in line and "broken" in line for line in lines)
 
 
 def test_the_turning_hoops_assumptions_are_read_from_its_world():
@@ -89,7 +89,7 @@ def test_the_turning_hoops_assumptions_are_read_from_its_world():
     world = principles.world_of((ROOT / "worlds/action/TURNING_HOOP.scene").read_text(), "hoop")
     lines = dict(principles.report(world))["The assumptions"]
     text = "\n".join(lines)
-    assert "an open system: the motor" in text
+    assert "open system" in text and "motor of Bead's place_by" in text
     assert "A0.3" not in text and "A0.13" not in text and "A0.15" not in text
     assert "a point in space" in text and "implicit-midpoint" in text
 
@@ -98,7 +98,7 @@ def test_the_turning_hoops_hamiltonian_is_the_jacobi_integral_not_e():
     from simulation.language import principles
     world = principles.world_of((ROOT / "worlds/action/TURNING_HOOP.scene").read_text(), "hoop")
     text = "\n".join(dict(principles.report(world))["Phase space (Hamilton)"])
-    assert "H is the Jacobi integral T2 - T0 + U; E = T + U differs from it" in text
+    assert "Jacobi T2 - T0 + U; E = " in text and "differs" in text
     assert "+-" not in text and "e+" not in text
 
 
@@ -106,7 +106,7 @@ def test_the_rod_pendulums_step_is_symplectic_and_its_cloud_keeps_its_area():
     from simulation.language import principles
     sections, _checked = principles.for_program(ROOT / "worlds/action/ROD_PENDULUM.scene")
     text = "\n".join(dict(sections)["Phase space (Hamilton)"])
-    assert "H = T + U = E" in text
+    assert "= T + U = E" in text
     assert "symplectic (A10.7)" in text
     assert "kept within the bound (Liouville)" in text
 
@@ -179,7 +179,7 @@ def test_the_rod_is_listed_under_constraints_not_the_non_variational_parts():
     from simulation.language import principles
     world = principles.world_of((ROOT / "worlds/action/ROD_PENDULUM.scene").read_text(), "rod")
     sections = dict(principles.report(world))
-    assert any("holonomic constraint" in line for line in sections["Constraints"])
+    assert any("holonomic" in line for line in sections["Constraints"])
     assert not any("holonomic" in line for line in sections["The non-variational parts"])
 
 
