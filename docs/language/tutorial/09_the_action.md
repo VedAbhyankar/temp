@@ -53,27 +53,36 @@ The principles report reads the world's action and checks each claim over the ru
 ```console
 $ python tools/world.py principles tests/language/tutorial/09_rod_pendulum.scene
 The theory
-  newtonian: Galilean relativity, absolute time (A0.1), action at a distance (A5.1); the motion is the path that makes the action stationary (A10.1).
+  theory       newtonian
+  relativity   Galilean, absolute time (A0.1)
+  interaction  action at a distance (A5.1)
+  motion       stationary action (A10.1)
 Symmetries and what they keep (Noether)
-  the world: a shift in time leaves L unchanged by its form (promised, A10.6), so it keeps E = T + U, the energy: -7.85617939 at the start, -7.856179505 at the end (drift 1.5e-8 of it)
-  the world: a shift of the angle Bob.theta changes L, so the momentum conjugate to Bob.theta is not kept
+  body       symmetry                      verdict         keeps            start     stop      drift   note
+  the world  shift in time                 promised A10.6  E                -7.85618  -7.85618  1.5e-8  -
+  the world  shift of the angle Bob.theta  broken          not p_Bob.theta  -         -         -       -
 The framework's invariance
-  the world: the planet, a field held fixed, breaks translations and boosts: an idealization whose small parameter is m/M
+  body       Galilean  breaks                note
+  the world  no        translations, boosts  planet held fixed; idealization, small parameter m/M
 Phase space (Hamilton)
-  the world: H(q, p) = p . q_dot - L at p = dL/dq_dot, the Legendre transform of L (A10.5)
-  the world: H = T + U = E: the places hold no t and T is quadratic in q_dot. At the start H = -7.85617939 J
-  the world: H at the stop -7.856179505 J, drift 1.5e-8 of it (kept)
-  the step: stormer-verlet, h = 0.001 s. Symplectic defect max |Phi^T Omega Phi - Omega| = 0 at the start, against rounding 3.6e-15 (estimate): symplectic (A10.7); det Phi - 1 = 0
-  Liouville: a loop of 32 states about the start in (q1, p1), carried 200 steps: area 1.237303957e-5 J s -> 1.237303957e-5 J s; the curve's change by Richardson's rule -7.8e-13 of it, bound 1.1e-11 (the rule's own error + 200 x 16 EPS, an estimate): kept within the bound (Liouville)
+  H  p . q_dot - L at p = dL/dq_dot, Legendre transform of L (A10.5)
+  body       H start J  H stop J  drift   kept  H is
+  the world  -7.85618   -7.85618  1.5e-8  kept  = T + U = E: no t in the places, T quadratic in q_dot
+  step         stormer-verlet, h = 0.001 s
+  defect       max |Phi^T Omega Phi - Omega| = 0 at the start; rounding 3.6e-15 (estimate): symplectic (A10.7)
+  det Phi - 1  0
+  Liouville  loop of 32 states about the start in (q1, p1), 200 steps: area 1.2373e-5 -> 1.2373e-5 J s; Richardson change -7.8e-13 of it, bound 1.1e-11 (rule's error + 200 x 16 EPS, estimate): kept within the bound (Liouville)
 Well-posedness
-  every mass is positive: the kinetic term is positive definite
+  masses  all positive: T positive definite
 Constraints
-  a holonomic constraint: rod: |Bob - Pivot| = l, eliminated by the angle Bob.theta; ideal, it does no work in a virtual displacement (d'Alembert)
+  kind       what                                                       effect
+  holonomic  rod: |Bob - Pivot| = l, eliminated by the angle Bob.theta  ideal: no work in a virtual displacement (d'Alembert)
 The non-variational parts
-  none: the world is variational whole
+  none  the world is variational whole
 The regime
   theory     Newtonian
-  precision  2.95e-06 m, step reach max |a| dt²/2, dt = 0.001 s
+  precision  2.9e-6 m, step reach max |a| dt²/2, dt = 0.001 s
+  steps      Stormer-Verlet, variational (Marsden and West 2001): H = T(p) + U(q), M constant; Richardson's estimate in the Systems panel
   Newtonian (ideal.): m/M ≤ 1.7e-25, error 2e-25 m
   Newtonian (ideal.): h/R ≤ 1.6e-7, error 3.8e-7 m
   Newtonian→post-Newtonian: v/c ≤ 6.6e-9, error 1.3e-17 m
@@ -81,17 +90,27 @@ The regime
   post-Newtonian→classical fields: |U|/(m c^2) ≤ 7e-10, error 5.9e-19 m
   post-Newtonian→classical fields: v/c ≤ 6.6e-9, error 2.3e-33 m
   classical fields→the Core Theory: hbar t/(m L^2) ≤ 1.4e-34, error 8.7e-35 m
-  the steps: Stormer-Verlet, variational (Marsden and West 2001): H = T(p) + U(q), M constant; Richardson's estimate in the Systems panel
 The assumptions
-  principles: A10.1 A system is its coordinates and L = T - U; A0.1 One clock for everything (spec A4); A0.4 Motion is deterministic (spec A8); A1.1 Space is a vector space (spec A1); A2.2 Mass is inertia, a surely positive number of kilograms; A10.6 A symmetry is promised by L's form; A10.4 L is quadratic in the velocities; constraints are holonomic; A5.3 Gravitation is G m1 m2 over r squared; A5.4 A force is the negative gradient of its potential
-  limits: A5.1 Gravitation acts instantly at a distance (spec A5); A10.15 Interactions in a Lagrangian act at once
-  idealizations: A2.1 Mass is conserved (spec A9); A0.3 The system is closed (spec A7)
-  the steps: stormer-verlet (A10.9 Stormer-Verlet only for a separable H; A10.7 A symplectic step is checked)
-  idealization: Bob, a point in a plane: no size, shape or spin
-  idealization: the planet held still and its pull felt at once (A5.1), its small parameters in the regime above
-  idealization: Pivot held fixed, of infinite mass
-  closed in energy, not in momentum: Pivot and the planet, held still, is a static field that does no work over the run, and takes the momentum the bodies lose
-  idealization: a rod is rigid, so a push travels along it at once (an infinite speed of sound)
+  kind          id           assumption
+  principle     A10.1        A system is its coordinates and L = T - U
+  principle     A0.1         One clock for everything (spec A4)
+  principle     A0.4         Motion is deterministic (spec A8)
+  principle     A1.1         Space is a vector space (spec A1)
+  principle     A2.2         Mass is inertia, a surely positive number of kilograms
+  principle     A10.6        A symmetry is promised by L's form
+  principle     A10.4        L is quadratic in the velocities; constraints are holonomic
+  principle     A5.3         Gravitation is G m1 m2 over r squared
+  principle     A5.4         A force is the negative gradient of its potential
+  limit         A5.1         Gravitation acts instantly at a distance (spec A5)
+  limit         A10.15       Interactions in a Lagrangian act at once
+  idealization  A2.1         Mass is conserved (spec A9)
+  idealization  A0.3         The system is closed (spec A7)
+  steps         A10.9 A10.7  stormer-verlet
+  idealization  -            Bob: a point in a plane, no size, shape or spin
+  idealization  A5.1         planet held still, its pull felt at once; small parameters in the regime
+  idealization  -            Pivot held fixed, infinite mass
+  closed in E   -            Pivot and the planet, held still: a static field, no work over the run; it takes the momentum the bodies lose
+  idealization  -            rod rigid: a push travels at once (infinite speed of sound)
 ```
 
 A shift in time leaves L as it was, so Noether's theorem keeps the energy E = T + U, and the run keeps it to the step's
@@ -160,28 +179,37 @@ and the work the motor does on the bead enters it. L still holds no t of its own
 ```console
 $ python tools/world.py principles tests/language/tutorial/09_turning_hoop.scene
 The theory
-  newtonian: Galilean relativity, absolute time (A0.1), action at a distance (A5.1); the motion is the path that makes the action stationary (A10.1).
+  theory       newtonian
+  relativity   Galilean, absolute time (A0.1)
+  interaction  action at a distance (A5.1)
+  motion       stationary action (A10.1)
 Symmetries and what they keep (Noether)
-  the world: a shift in time leaves L unchanged at every state judged (evidence, A10.13), so it keeps h, the Jacobi integral (not E: the constraint moves): -0.1091654544 at the start, -0.1091653602 at the end (drift 8.6e-7 of it)
-  the world: a shift of the angle theta changes L, so the momentum conjugate to theta is not kept
-  the world: E = T + U is not kept, -0.06319568499 J at the start and 0.08376180639 J at the end: the constraint moves, and the motor that moves Bead's constraint (its place_by holds t) does work on the body
+  body       symmetry                  verdict          keeps                                    start       stop       drift   note
+  the world  shift in time             evidence A10.13  h (Jacobi; not E: the constraint moves)  -0.109165   -0.109165  8.6e-7  -
+  the world  shift of the angle theta  broken           not p_theta                              -           -          -       -
+  the world  E = T + U                 not kept         E                                        -0.0631957  0.0837618  -       the constraint moves; motor of Bead's place_by (holds t) does work
 The framework's invariance
-  the world: the planet, a field held fixed, breaks translations and boosts: an idealization whose small parameter is m/M
+  body       Galilean  breaks                note
+  the world  no        translations, boosts  planet held fixed; idealization, small parameter m/M
 Phase space (Hamilton)
-  the world: H(q, p) = p . q_dot - L at p = dL/dq_dot, the Legendre transform of L (A10.5)
-  the world: H is the Jacobi integral T2 - T0 + U; E = T + U differs from it, since the places hold t. At the start H = -0.1091654544 J, E = -0.06319568499 J
-  the world: H at the stop -0.1091653602 J, drift 8.6e-7 of it (kept)
-  the step: implicit-midpoint, h = 0.001 s. Symplectic defect max |Phi^T Omega Phi - Omega| = 0 at the start, against rounding 3.6e-15 (estimate): symplectic (A10.7); det Phi - 1 = -2.2e-16
-  Liouville: a loop of 32 states about the start in (q1, p1), carried 200 steps: area 6.522713712e-8 J s -> 6.522713535e-8 J s; the curve's change by Richardson's rule -1e-9 of it, bound 1.5e-8 (the rule's own error + 200 x 16 EPS, an estimate): kept within the bound (Liouville)
+  H  p . q_dot - L at p = dL/dq_dot, Legendre transform of L (A10.5)
+  body       H start J  H stop J   drift   kept  H is
+  the world  -0.109165  -0.109165  8.6e-7  kept  Jacobi T2 - T0 + U; E = -0.0631957 J differs: the places hold t
+  step         implicit-midpoint, h = 0.001 s
+  defect       max |Phi^T Omega Phi - Omega| = 0 at the start; rounding 3.6e-15 (estimate): symplectic (A10.7)
+  det Phi - 1  -2.2e-16
+  Liouville  loop of 32 states about the start in (q1, p1), 200 steps: area 6.52271e-8 -> 6.52271e-8 J s; Richardson change -1e-9 of it, bound 1.5e-8 (rule's error + 200 x 16 EPS, estimate): kept within the bound (Liouville)
 Well-posedness
-  every mass is positive: the kinetic term is positive definite
+  masses  all positive: T positive definite
 Constraints
-  Bead's place_by: a holonomic constraint written by its coordinates; it moves with t (rheonomic), so its motor does work and h, not E, is kept
+  kind       what             effect
+  holonomic  Bead's place_by  moves with t (rheonomic): the motor does work, h kept, not E
 The non-variational parts
-  none: the world is variational whole
+  none  the world is variational whole
 The regime
   theory     Newtonian
-  precision  1.92e-05 m, step reach max |a| dt²/2, dt = 0.001 s
+  precision  1.9e-5 m, step reach max |a| dt²/2, dt = 0.001 s
+  steps      implicit midpoint, variational (Marsden and West 2001): M depends on q; Richardson's estimate in the Systems panel
   Newtonian (ideal.): m/M ≤ 8.4e-27, error 4.7e-27 m
   Newtonian (ideal.): h/R ≤ 2.8e-8, error 3.1e-8 m
   Newtonian→post-Newtonian: v/c ≤ 6.8e-9, error 6.5e-18 m
@@ -189,16 +217,25 @@ The regime
   post-Newtonian→classical fields: |U|/(m c^2) ≤ 7e-10, error 2.7e-19 m
   post-Newtonian→classical fields: v/c ≤ 6.8e-9, error 1.2e-33 m
   classical fields→the Core Theory: hbar t/(m L^2) ≤ 1.3e-32, error 3.7e-33 m
-  the steps: the implicit midpoint rule, variational (Marsden and West 2001): M depends on q; Richardson's estimate in the Systems panel
 The assumptions
-  principles: A10.1 A system is its coordinates and L = T - U; A0.1 One clock for everything (spec A4); A0.4 Motion is deterministic (spec A8); A1.1 Space is a vector space (spec A1); A2.2 Mass is inertia, a surely positive number of kilograms; A10.6 A symmetry is promised by L's form; A10.4 L is quadratic in the velocities; constraints are holonomic; A5.3 Gravitation is G m1 m2 over r squared; A5.4 A force is the negative gradient of its potential
-  limits: A5.1 Gravitation acts instantly at a distance (spec A5); A10.15 Interactions in a Lagrangian act at once
-  idealizations: A2.1 Mass is conserved (spec A9)
-  the steps: implicit-midpoint (A10.8 An implicit step is proven by Krawczyk's test; A10.7 A symplectic step is checked)
-  idealization: Bead, a point in space: no size, shape or spin
-  an open system: the motor that moves Bead's constraint (its place_by holds t) does work on Bead, so the energy of the bodies is not kept
-  idealization: the planet held still and its pull felt at once (A5.1), its small parameters in the regime above
-  idealization: a place_by is an ideal holonomic constraint: the wire is frictionless and does no work in a virtual displacement (d'Alembert)
+  kind          id           assumption
+  principle     A10.1        A system is its coordinates and L = T - U
+  principle     A0.1         One clock for everything (spec A4)
+  principle     A0.4         Motion is deterministic (spec A8)
+  principle     A1.1         Space is a vector space (spec A1)
+  principle     A2.2         Mass is inertia, a surely positive number of kilograms
+  principle     A10.6        A symmetry is promised by L's form
+  principle     A10.4        L is quadratic in the velocities; constraints are holonomic
+  principle     A5.3         Gravitation is G m1 m2 over r squared
+  principle     A5.4         A force is the negative gradient of its potential
+  limit         A5.1         Gravitation acts instantly at a distance (spec A5)
+  limit         A10.15       Interactions in a Lagrangian act at once
+  idealization  A2.1         Mass is conserved (spec A9)
+  steps         A10.8 A10.7  implicit-midpoint
+  idealization  -            Bead: a point in space, no size, shape or spin
+  open system   -            motor of Bead's place_by (holds t) does work on Bead: the bodies' energy not kept
+  idealization  A5.1         planet held still, its pull felt at once; small parameters in the regime
+  idealization  -            place_by an ideal holonomic constraint: frictionless, no work in a virtual displacement (d'Alembert)
 ```
 
 The report says it: h is kept to the step's error, and E = T + U moves, by the motor's work. The verdict is "evidence" and not "promised". In these axes the t of cos(Omega t) and sin(Omega t) cancels in T only within rounding. The check reports what it found.
@@ -236,45 +273,60 @@ A `potential` is a function of the places and t only, and its dimension must be 
 ```console
 $ python tools/world.py principles tests/language/tutorial/09_damped_oscillator.scene
 The theory
-  newtonian: Galilean relativity, absolute time (A0.1), action at a distance (A5.1); the motion is the path that makes the action stationary (A10.1).
+  theory       newtonian
+  relativity   Galilean, absolute time (A0.1)
+  interaction  action at a distance (A5.1)
+  motion       stationary action (A10.1)
 Symmetries and what they keep (Noether)
-  the world: a shift in time leaves L unchanged by its form (promised, A10.6), but the Rayleigh force breaks it, so it keeps nothing: E falls (below): 0.16 at the start, 4.977791508e-5 at the end (drift 1 of it)
-  the world: a translation along x changes L, so the momentum along x is not kept
-  the world: a translation along y changes L, so the momentum along y is not kept
-  the world: a turn about the anchor leaves L unchanged at every state judged (evidence, A10.13), so it keeps the angular momentum: 0 at the start, -0 at the end (drift 0)
-  the world: E falls from 0.16 J to 4.977791508e-5 J, by 0.15995 J; the integral of 2R dt over the run is 0.15995 J (the trapezoid rule on 400 states): the Rayleigh force takes 2R of power (Lagrange-d'Alembert)
+  body       symmetry               verdict                              keeps                             start  stop        drift  note
+  the world  shift in time          promised A10.6 + Rayleigh breaks it  nothing: E falls, Rayleigh force  0.16   4.97779e-5  1      -
+  the world  translation along x    broken                               not p_x                           -      -           -      -
+  the world  translation along y    broken                               not p_y                           -      -           -      -
+  the world  turn about the anchor  evidence A10.13                      J (angular momentum)              0      -0          abs 0  -
+  the world  Rayleigh work          non-variational                      E                                 0.16   4.97779e-5  -      E falls 0.15995 J; int 2R dt = 0.15995 J (trapezoid, 400 states)
 The framework's invariance
-  the world: an anchor, a field held fixed, breaks translations and boosts: an idealization whose small parameter is m/M
+  body       Galilean  breaks                note
+  the world  no        translations, boosts  anchor held fixed; idealization, small parameter m/M
 Phase space (Hamilton)
-  the world: H(q, p) = p . q_dot - L at p = dL/dq_dot, the Legendre transform of L (A10.5)
-  the world: H = T + U = E: the places hold no t and T is quadratic in q_dot. At the start H = 0.16 J
-  the world: H at the stop 4.977791508e-5 J, drift 1 of it (not kept)
-  the step: rk4, h = 0.001 s. Symplectic defect max |Phi^T Omega Phi - Omega| = 0.0008 at the start, against rounding 1.4e-14 (estimate): NOT symplectic; det Phi - 1 = -0.0016
-  Liouville: a loop of 32 states about the start in (q1, p1), carried 200 steps: area 1.248578061e-6 J s -> 1.06396804e-6 J s; the curve's change by Richardson's rule -0.15 of it, bound 0.00011 (the rule's own error + 200 x 16 EPS, an estimate): falls: the Rayleigh force contracts phase space
+  H  p . q_dot - L at p = dL/dq_dot, Legendre transform of L (A10.5)
+  body       H start J  H stop J    drift  kept      H is
+  the world  0.16       4.97779e-5  1      not kept  = T + U = E: no t in the places, T quadratic in q_dot
+  step         rk4, h = 0.001 s
+  defect       max |Phi^T Omega Phi - Omega| = 0.0008 at the start; rounding 1.4e-14 (estimate): NOT symplectic
+  det Phi - 1  -0.0016
+  Liouville  loop of 32 states about the start in (q1, p1), 200 steps: area 1.24858e-6 -> 1.06397e-6 J s; Richardson change -0.15 of it, bound 0.00011 (rule's error + 200 x 16 EPS, estimate): falls: the Rayleigh force contracts phase space
 Well-posedness
-  every mass is positive: the kinetic term is positive definite
-  the world: a central potential U ~ r^2 about the anchor: Bertrand's theorem gives closed bound orbits (n = -1 or 2)
+  masses    all positive: T positive definite
+  Bertrand  the world: U ~ r^2 about the anchor: closed bound orbits (n = -1 or 2)
 Constraints
-  none: every particle is free
+  none  every particle is free
 The non-variational parts
-  dissipation: drag. lowers E at P = q_dot . dR/dq_dot (2R where R is quadratic in the velocities, R where it is of degree one); breaks the time shift's promise and every momentum it touches; the energy goes into the surroundings
+  kind         what  effect
+  dissipation  drag  dE/dt = -q_dot . dR/dq_dot (2R for R quadratic, R for degree one); breaks the time shift and the momenta it touches; E goes into the surroundings
 The regime
   theory     Newtonian
-  precision  1.6e-06 m, step reach max |a| dt²/2, dt = 0.001 s
+  precision  1.6e-6 m, step reach max |a| dt²/2, dt = 0.001 s
+  steps      RK4 (non-variational): a variational step drops the Rayleigh force or needs a positive M; Richardson's estimate in the Systems panel
   Newtonian→post-Newtonian: v/c ≤ 2.3e-9, error 4.6e-19 m
   Newtonian→post-Newtonian: |U|/(m c^2) ≤ 3.6e-18, error 1.2e-18 m
   post-Newtonian→classical fields: |U|/(m c^2) ≤ 3.6e-18, error 4.4e-36 m
   post-Newtonian→classical fields: v/c ≤ 2.3e-9, error 9.7e-36 m
   classical fields→the Core Theory: hbar t/(m L^2) ≤ 1.8e-32, error 3.1e-33 m
-  the steps: RK4, not variational: a variational step would drop the Rayleigh force or needs a positive M; Richardson's estimate in the Systems panel
 The assumptions
-  principles: A10.1 A system is its coordinates and L = T - U; A0.1 One clock for everything (spec A4); A0.4 Motion is deterministic (spec A8); A1.1 Space is a vector space (spec A1); A2.2 Mass is inertia, a surely positive number of kilograms; A10.6 A symmetry is promised by L's form; A10.4 L is quadratic in the velocities; constraints are holonomic
-  limits: A10.15 Interactions in a Lagrangian act at once
-  idealizations: A2.1 Mass is conserved (spec A9)
-  the steps: rk4 (A10.10 Truncation is estimated, and proven for a linear system)
-  idealization: Block, a point in a plane: no size, shape or spin
-  an open system: the Rayleigh force, the drag of a medium outside the bodies, does work on the bodies, so the energy of the bodies is not kept
-  idealization: Wall held fixed, of infinite mass
+  kind          id      assumption
+  principle     A10.1   A system is its coordinates and L = T - U
+  principle     A0.1    One clock for everything (spec A4)
+  principle     A0.4    Motion is deterministic (spec A8)
+  principle     A1.1    Space is a vector space (spec A1)
+  principle     A2.2    Mass is inertia, a surely positive number of kilograms
+  principle     A10.6   A symmetry is promised by L's form
+  principle     A10.4   L is quadratic in the velocities; constraints are holonomic
+  limit         A10.15  Interactions in a Lagrangian act at once
+  idealization  A2.1    Mass is conserved (spec A9)
+  steps         A10.10  rk4
+  idealization  -       Block: a point in a plane, no size, shape or spin
+  open system   -       Rayleigh force, drag of a medium outside does work on the bodies: the bodies' energy not kept
+  idealization  -       Wall held fixed, infinite mass
 ```
 
 L alone would keep E. The Rayleigh force breaks that promise, and the report checks the balance. It compares the fall of E over the run with the integral of 2R dt: the power that the force takes when R is quadratic in the velocities.
