@@ -4,21 +4,30 @@ A 2 kg drone's rotors push up with its weight at 10 m, in the Earth's real pull.
 
 ### The calculator's answer
 
-At 10 m the Earth's pull is 9.82019 m/s², so the drone weighs 2 × 9.82019 = 19.6404 N, and its rotors are set to push exactly that, the weight read from the scene and turned round (`hold = -scene.weight(drone.id)`). Up to 2 s the rotors and the weight cancel: no net force, no acceleration, and the drone stays at 10 m, at rest. From 2 s the net force is 5 N up, a = 5/2 = 2.5 m/s²: it reaches 2.5 m/s at t = 3 s, 11.25 m up, and 5 m/s at 4 s, 15 m up. Then the rotors push its weight at 10 m again, and by the first law it keeps its 5 m/s: 25 m up at 6 s. Up there the pull is weaker than at 10 m, by 2h/R of itself for each height h above 10 m, so the rotors push 3 × 10⁻⁵ N more than its weight at 15 m and 9 × 10⁻⁵ N more at 25 m: the drone gains 6 × 10⁻⁵ m/s in the last 2 s.
+At 10 m the Earth's pull is $9.82019 m/s²$, so the drone weighs $2 kg × 9.82019 m/s² = 19.6404 N$, and its rotors are set to push exactly that, the weight read from the scene and turned round (`hold = -scene.weight(drone.id)`). Up to 2 s the rotors and the weight cancel: no net force, no acceleration, and the drone stays at 10 m, at rest. From 2 s the net force is 5 N up, $a = 5 N / 2 kg = 2.5 m/s²$:
+
+$$
+\begin{aligned}
+t = 3 s &: \; v = 2.5 m/s, \quad y = 10 m + ½ × 2.5 m/s² × (1 s)² = 11.25 m\\
+t = 4 s &: \; v = 5 m/s, \quad y = 10 m + ½ × 2.5 m/s² × (2 s)² = 15 m
+\end{aligned}
+$$
+
+Then the rotors push its weight at 10 m again, and by the first law it keeps its 5 m/s: 25 m up at 6 s. Up there the pull is weaker than at 10 m, by $2h/R$ of itself for each height $h$ above 10 m, so the rotors push 3 × 10⁻⁵ N more than its weight at 15 m and 9 × 10⁻⁵ N more at 25 m: the drone gains 6 × 10⁻⁵ m/s in the last 2 s.
 
 ### In the scene
 
-A flat scene, stepped every 1 ms, standing on the Earth: its real pull, G M / r² toward its centre below the origin. The Drone, 2 kg, a body with a mass (its acceleration is the net force over its mass), starts at (0, 10) m, at rest, with a named force "rotors" of its weight turned round, (0, 19.6404) N, scheduled to become 5 N more at 2 s and (0, 19.6404) N again at 4 s. A watch asks when v_y reaches 2.5 m/s. The scene stops at t = 6 s. The Earth does not turn here (A5.27). Its turning would add at most Ω² r + 2 Ω |v| = 0.0346 m/s² to a body's acceleration, 0.35% of its pull, at 5 m/s, the fastest a body moves; the ranges are the model's and leave it out.
+A flat scene, stepped every 1 ms by Störmer–Verlet on the action, standing on the Earth: its real pull, $GM/r²$ toward its centre below the origin. The Drone, 2 kg, a body with a mass (its acceleration is the net force over its mass), starts at (0, 10) m, at rest, with a named force "rotors" of its weight turned round, (0, 19.6404) N, scheduled to become 5 N more at 2 s and (0, 19.6404) N again at 4 s. A watch asks when v_y reaches 2.5 m/s. The scene stops at t = 6 s. The Earth does not turn here (A5.27). Its turning would add at most Ω² r + 2 Ω |v| = 0.0346 m/s² to a body's acceleration, 0.35% of its pull, at 5 m/s, the fastest a body moves; the ranges are the model's and leave it out.
 
 ### Look
 
 At t = 1 s, the drone is at (0, 10) m, within 1.2 × 10⁻⁷ m, at rest. Its net force reads (0, 0) ± 2.4 × 10⁻⁷ N: the rotors' push and the weight are one number with opposite signs, and the weight carries the range of the Earth's G M, six parts in a billion (three standard uncertainties), so the sum is zero with a range on both sides of it. The calculator will not say when the velocity reaches 2.5 m/s while the acceleration may be zero (A0.11), and the log records the refusal.
 
-At t = 3 s, the 2.5 m/s is noticed, an event. Its window runs from 2.999 s to 3.000 s and holds the calculator's 3 s, so the event is validated: its window holds the calculator's moment for it. Over it the drone is between 11.245 and 11.25 m up, which holds 11.25 m.
+At t = 3 s, the 2.5 m/s is noticed, an event. Its window runs from 2.999 s to 3.000 s and holds the calculator's 3 s, so the event is validated: its window holds the calculator's moment for it. Over it the drone is between 11.2475 and 11.25 m up, which holds 11.25 m.
 
-At t = 4 s, 14.9975 ± 0.0025 m up against the calculator's 15 m, moving at 5.00001 m/s: Euler lags a body that speeds up, by exactly the error it declares. The rotors push its weight at 10 m again; at 15 m that leaves a net force of 3.08 × 10⁻⁵ N up.
+At t = 4 s, 15 m up, the calculator's, moving at 5.00001 m/s: the step is exact for the 5 N held through it, and the 10⁻⁵ m/s over 5 m/s is the pull weakening on the climb. The rotors push its weight at 10 m again; at 15 m that leaves a net force of 3.08 × 10⁻⁵ N up.
 
-At t = 6 s, 24.9976 ± 0.0025 m up against the calculator's 25 m, at 5.00007 m/s. The net force has grown to 9.25 × 10⁻⁵ N up as the pull weakened with the climb. The scene stops.
+At t = 6 s, 25.000077 ± 2.9 × 10⁻⁶ m up, 77 µm above the calculator's 25 m, at 5.00007 m/s: the pull weakened on the climb, and the drone gained the speed that 77 µm needs. The net force has grown to 9.25 × 10⁻⁵ N up as the pull weakened with the climb. The scene stops.
 
 ### What it shows
 
