@@ -318,7 +318,86 @@ would shall should may might must do does did done has have had which who whom w
 than into onto over under between through each every all any some more most less least very also only both
 either neither such same other another about above below up down out off again once here there""".split())
 STE_VERBISH = re.compile(r"(?:ed|ing|ly|es)$")
-STE_WORD = re.compile(r"[A-Za-z][A-Za-z'-]*")
+STE_WORD = re.compile(r"[^\W\d_][\w'-]*")
+# Words that end a noun run: prepositions, numerals, adverbs and the common verbs in -s that the suffix test misses.
+STE_NOT_NOUN = set("""after before per against along beside besides within since across near apart inside outside
+past away forward still now alone toward towards around behind beyond until while because though although whether
+upon via among onto unless one two three four five six seven eight nine ten first second third own cannot yet
+already even just ever never always often too much many few reads holds keeps stays runs falls turns stops needs
+returns adds sets shows ends gives takes makes puts gets moves acts starts pulls meets sits fits says tells calls
+counts lists leaves keeps lets uses builds finds draws writes means grows drops hits rises lands spins works heads
+points itself themselves et al free relative real exact new old full whole same main next last other use lie lies
+move act last lasts lift lifts fall follow follows give take make keep hold run read stay need show set add turn
+stop start pull meet sit fit tell call count list leave let build find draw write mean grow drop hit rise land spin
+work point see go goes come comes put get pass agree agrees depend depends apply applies carry carries hang hung push
+reach reaches cross crosses fix fixes match matches check checks load loads open opens lift wherever whenever
+small large long short thin thick wide narrow high low lower upper steady ideal uniform generic positive negative
+single double simple almost closer opposite nearly well de la le les des du der die das und van von si sur dans
+ad per choose switch return press drag select click type compare plot nevertheless elsewhere otherwise struck
+wound held found built kept left gave drew came went took rose fell grew threw knew saw wrote ran sat stood began
+brought taught thought caught sought meant felt arrive arrives fuse""".split())
+# Unit symbols and placeholders: not words of the sentence.
+STE_UNITS = set("""m s kg km mm cm nm um g mg n j w k v a c pa hz rad sr mol ms ns us ps h min mpc kpc pc au ly ev
+kev mev gev tev t x y z dx dt dv de ln log sin cos tan exp""".split())
+
+
+def _ste_named_terms():
+    """The named terms of the guide (physics terms and the project's own), as lower-case word tuples: the
+    noun-cluster rule counts each as one word."""
+    try:
+        text = (ROOT / "docs" / "guides" / "project-style.md").read_text(encoding="utf-8")
+    except OSError:
+        return set()
+    m = re.search(r"^Named terms[^:]*:(.*?)(?:\n\n|\Z)", text, re.M | re.S)
+    terms = re.findall(r"`([^`]+)`", m.group(1)) if m else []
+    return {tuple(STE_WORD.findall(x.lower())) for x in terms if STE_WORD.findall(x)}
+
+
+STE_TERMS = _ste_named_terms()
+STE_TERMS_SINGLE = {t[0] for t in STE_TERMS if len(t) == 1}
+STE_TERMS_MULTI = sorted((t for t in STE_TERMS if len(t) > 1), key=len, reverse=True)
+
+
+def _ste_units(words):
+    """The words of a sentence as units for the noun-cluster rule: a named term of several words, or a run of
+    capitalized words inside the sentence (a title or a proper name), is one unit."""
+    low = [w.lower() for w in words]
+    out, i = [], 0
+    while i < len(words):
+        for t in STE_TERMS_MULTI:
+            if tuple(low[i:i + len(t)]) == t:
+                out.append(" ".join(words[i:i + len(t)]))
+                i += len(t)
+                break
+        else:
+            j = i
+            while i > 0 and j < len(words) and words[j][:1].isupper() and len(words[j]) > 1:
+                j += 1
+            if j - i > 1:
+                out.append(" ".join(words[i:j]))
+                i = j
+            else:
+                out.append(words[i])
+                i += 1
+    return out
+
+
+def _ste_is_noun(w):
+    """Whether a unit can be part of a noun run."""
+    lw = w.lower()
+    if " " in w:
+        return True
+    if lw in STE_STOP or lw in STE_NOT_NOUN or lw in STE_UNITS or len(lw) == 1 or lw.endswith(("'s", "'")):
+        return False
+    if lw in STE_TERMS_SINGLE:
+        return True
+    if re.fullmatch(STE_IRREG, lw) or re.search(r"(?:wards?|where|wise)$|-$|\d", lw):
+        return False
+    if len(lw) < 3 or re.search(r"[a-z][A-Z]", w):  # a symbol written in plain text: uA, rx
+        return False
+    if re.search(r"[^su]s$", lw):  # a word in -s can be a verb: it ends the run uncounted
+        return False
+    return not STE_VERBISH.search(lw)
 
 
 def _ste_paragraphs(text):
@@ -374,6 +453,7 @@ def _ste_clean(par):
     par = re.sub(r"(`+).+?\1", " X ", par)
     par = re.sub(r"\$\$.*?\$\$|\$[^$]*\$", " X ", par)
     par = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", par)
+    par = re.sub(r"https?://\S+|\S*/\S+|\b\w+\.(?:py|md|html|json|csv|txt|js|css)\b", " X ", par)
     return re.sub(r"[*_]{1,2}", "", par)
 
 
@@ -398,9 +478,16 @@ def _ste_sentence_rules(sent, procedural):
     for filler in STE_FILLER:
         if re.search(rf"\b{re.escape(filler)}\b", low):
             found.append(f"filler:{filler}")
-    run = 0
-    for w in words[1:] + [""]:
-        if w and w.lower() not in STE_STOP and not STE_VERBISH.search(w.lower()):
+    run, units = 0, []
+    if re.search(r"\bet al\b|\bdoi\b|\b(?:1[5-9]|20)\d\d\b", sent):  # a citation names a work: its title is a name
+        sent = ""
+    if "=" in sent or "|" in sent:  # a formula or a table row in plain text
+        sent = ""
+    sent = re.sub(r'"[^"]*"|“[^”]*”|«[^»]*»', ",", sent)  # a quotation keeps its source's words
+    for k, part in enumerate(re.split(r"[,;:()\[\]—–→←]|\s-\s", sent)):  # punctuation ends a noun run
+        units += _ste_units(STE_WORD.findall(part))[1 if k == 0 else 0:] + [""]
+    for w in units:
+        if w and _ste_is_noun(w):
             run += 1
             if run > 3:
                 found.append("nouns")

@@ -204,4 +204,17 @@ The rules:
 Technical terms of physics are approved words (`momentum`, `Lagrangian`, `restitution`). So are the project's own
 named terms (`Scene`, `World`, `Tier`, `preset`). The tool does not read code blocks, code spans, math, tables,
 quotations and front matter. A participle that names a state ("a closed system", "a fixed point") is an adjective.
-The noun-cluster rule is an estimate: the tool flags a run of 4 words that are not function words or verbs.
+The noun-cluster rule is an estimate: the tool flags a run of 4 nouns. It does not count function words, verbs,
+numerals, unit symbols, single letters, possessives, paths and links. A run of capitalized words inside a sentence
+is one name. A named term of several words is one noun.
+
+Named terms (the noun-cluster rule counts each as one word): `kinetic energy`, `potential energy`,
+`mechanical energy`, `total energy`, `energy drift`, `angular momentum`, `linear momentum`, `moment of inertia`,
+`centre of mass`, `coefficient of restitution`, `spring constant`, `free fall`, `escape speed`, `orbital speed`,
+`time step`, `step size`, `rigid body`, `point mass`, `inertial frame`, `reference frame`, `gravitational field`,
+`electric field`, `magnetic field`, `speed of light`, `speed of sound`, `harmonic oscillator`,
+`simple harmonic motion`, `phase space`, `equation of motion`, `Hubble constant`, `dark energy`, `dark matter`,
+`black hole`, `event horizon`, `special relativity`, `general relativity`, `quantum mechanics`, `wave function`,
+`proven enclosure`, `least count`, `standard uncertainty`, `model error`, `rigour sweep`, `sliding window`,
+`Laws table`, `tier notes`, `owner notes`, `owner note`, `sandbox control`, `world language`, `Phase A`, `Phase R`,
+`Phase B`, `Lewin Lecture`, `momentum`, `Lagrangian`, `restitution`, `Scene`, `World`, `Tier`, `preset`, `sandbox`.
