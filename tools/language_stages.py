@@ -13,6 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = ROOT / "docs" / "language" / "stages.md"
 PROGRAM = "worlds/tier0/BALL_DROP.scene"
+ROD = "worlds/action/ROD_PENDULUM.scene"  # a world of the action's own rows, shown at the action stage
 LEX_LINES = 24
 
 STAGES = (
@@ -33,10 +34,18 @@ STAGES = (
      "records.py, evaluate.py",
      "Check gives every value its type and unit. It checks each slot against the construct table, each tier against "
      "the tier the program states, and each bend against the assumptions registry. No output means no error."),
+    ("action", "the checked program", "the ActionWorld: the coordinates, the terms of L, the constraints, the "
+     "non-variational parts, the Euler-Lagrange equations, the integrator", "simulation/language/action.py, "
+     "action_view.py, simulation/action_world.py",
+     "The action stage reads the program as mechanics states it: a configuration space, an action on it and "
+     "constraints. Each body is a particle, and each field, force and spring is a term of L. The stage labels each "
+     "part that no term of L gives as non-variational. It eliminates each holonomic constraint by a generalized "
+     "coordinate. It writes the Euler-Lagrange equations where the terms have a known form, else M, Q and q'' at "
+     "the start. Lower makes the Scene calls from this world."),
     ("lower", "the checked program", "the form: the Scene calls in phase order, the watches, the questions, the "
      "defaults (`--json` gives the whole form)", "simulation/language/lower.py, form.py, action.py",
-     "Lower turns each construct into Scene calls through the construct table. Tier 0 and Tier 1 programs pass "
-     "through the action IR (action.through). The calls run in six phases: settings, bodies, links, forces, "
+     "Lower turns each construct into Scene calls through the construct table. The programs of Tiers 0 to 9 pass "
+     "through the action IR (action.through) where the IR holds them. The calls run in six phases: settings, bodies, links, forces, "
      "watches, stop."),
     ("run", "the form", "the run to the stop: each watch's time with its range, each answer, each evidence",
      "simulation/language/run.py, answers.py",
@@ -54,7 +63,7 @@ def _out(*args) -> str:
 def page() -> str:
     source = (ROOT / PROGRAM).read_text(encoding="utf-8").rstrip("\n")
     out = ["# The stages", "",
-           "A program passes through six stages. Each stage takes the output of the stage before it. An error stops "
+           "A program passes through seven stages. Each stage takes the output of the stage before it. An error stops "
            "the chain after the stage that finds it.", "",
            "| Stage | Input | Output | Code |", "|---|---|---|---|"]
     out += [f"| {name} | {inp} | {outp} | {code} |" for name, inp, outp, code, _ in STAGES]
@@ -77,7 +86,12 @@ def page() -> str:
             shown = "\n".join(lines[:LEX_LINES + 1])
         out += [f"## {number}. {name}", "", text, "", f"`python tools/world.py stage {name} {PROGRAM}`{note}:", "",
                 "```text", shown, "```", ""]
-    out += ["## 7. lint", "",
+        if name == "action":
+            rod = (ROOT / ROD).read_text(encoding="utf-8").rstrip("\n")
+            out += [f"The same stage on `{ROD}`. A rod holds the bob, so the world keeps one angle:", "", "```scene", rod,
+                    "```", "", f"`python tools/world.py stage action {ROD}`:", "", "```text",
+                    _out("stage", "action", ROD), "```", ""]
+    out += ["## 8. lint", "",
             "Lint reports three kinds of finding. `format`: a line that the canonical form writes differently. "
             "`default`: a setting that the program leaves to the Scene's default, with its assumption. "
             "`unused`: a let, param or watch that no other line reads. A `format` or `unused` finding gives exit "

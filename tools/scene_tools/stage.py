@@ -1,4 +1,5 @@
-"""`stage NAME FILE` prints the output of one stage: lex, parse, link, check, lower (`--json` prints the whole form)
+"""`stage NAME FILE` prints the output of one stage: lex, parse, link, check, action (the ActionWorld
+as tables), lower (`--json` prints the whole form)
 or run. The stages before NAME run first. An error stops the chain and is printed. See docs/language/stages.md.
 """
 
@@ -9,7 +10,7 @@ from pathlib import Path
 
 from scene_tools import run as run_command
 from scene_tools import show
-from simulation.language import pipeline
+from simulation.language import action_view, lower, pipeline
 
 
 def run(argv) -> int:
@@ -41,6 +42,20 @@ def run(argv) -> int:
     if args.name == "check" or found:
         print("\n".join(show.error_lines(found, sources, args.file)))
         return 1 if found else 0
+    if args.name == "action":
+        try:
+            world = pipeline.action_stage(linked, checked=checked)
+        except lower.LowerError as refusal:
+            print("\n".join(show.error_lines(refusal.errors, sources, args.file)))
+            return 1
+        except lower.NotLowered as waiting:
+            print(f"not lowered: {waiting}")
+            return 1
+        if isinstance(world, str):
+            print(f"not through the action: {world}")
+            return 0
+        print("\n".join(action_view.lines(world)))
+        return 0
     if args.name == "lower":
         print("\n".join(show.lower_lines(pipeline.lower_stage(linked, checked=checked), args.json)))
         return 0
