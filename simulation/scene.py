@@ -2173,12 +2173,17 @@ class Scene(
         total = held[3]["f"] * 0.0
         for f in given:
             total = total + f
-        key = tuple((c.value, c.radius) for c in total) if hasattr(total, "components") else (total.value, total.radius)
-        if key != held[2]:  # A2.12, A0.26: a force set or ended; -f . x is the body's U over the step
+        pulled = self._acts_on("planet", obj)
+        key = (tuple((c.value, c.radius) for c in total) if hasattr(total, "components") else (total.value, total.radius),
+               (obj.mass.value, obj.mass.radius), pulled and self.planet)
+        if key != held[2]:  # A2.12, A0.26: a force set or ended, the mass or the planet changed: the body's U and T anew
             from simulation import action_world
-            held[3] = dict(held[3], f=total)
-            held[0] = action_world.particle_system(obj.name, self.axes, held[3], False, 0, held[4], forced=True)
-            held[1], held[2] = None, key
+            held[3] = dict(held[3], f=total, m=obj.mass)
+            held[3].pop("gm", None), held[3].pop("radius", None)
+            if pulled:
+                held[3]["gm"], held[3]["radius"] = PLANETS[self.planet]
+            held[0] = action_world.particle_system(obj.name, self.axes, held[3], False, 0, pulled, forced=True)
+            held[1], held[2], held[4] = None, key, pulled
         system, h, t = held[0], self._step_size, self._time
         x, v = obj.particle.x, obj.particle.v
         line = not hasattr(x, "components")
@@ -4398,6 +4403,7 @@ class Scene(
             self._frame = None
         self._rests = [(i, w) for i, w in self._rests if i != object_id]
         self._rested.pop(object_id, None)
+        self._action_bodies.pop(object_id, None)  # A10.9: a removed body is stepped by nothing
         del self._objects[object_id]
         del self._traces[object_id]
         self._contacts.removed(object_id)

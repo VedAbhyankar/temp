@@ -351,11 +351,14 @@ def test_the_cannonball_pushed_for_one_step_moves_as_the_launched_ball_does_1cm_
     assert launched.mass is None and ball.mass is not None
 
     scene.step()  # the push's one step
-    assert scene.forces(ball.id) == {}  # the push is over: only the weight is left
-    assert vectors_agree(scene.net_force(ball.id), weight)
+    assert scene.forces(ball.id) == {}  # the push is over: only the weight is left, where the ball now is
+    assert vectors_agree(scene.net_force(ball.id), scene.weight(ball.id))
     pushed, given = scene.reading(ball.id), scene.reading(launched.id)
-    assert vectors_agree(pushed.v, given.v)  # the launched ball's velocity at 1 ms
-    assert all(c.value == 0.0 for c in pushed.x)  # Euler moved it at its start velocity, none
+    # the launched ball's velocity at 1 ms, but for the planet's pull toward its centre over the cm the pushed ball
+    # moved in the step: g x / R h and 2 g y / R h, about 1e-11 m/s
+    assert all(abs(p.value - g.value) < 3e-11 for p, g in zip(pushed.v, given.v))
+    # Stormer-Verlet moves it 1/2 a h^2 in the push's step (A10.9), as the calculator does (Euler moved it none)
+    assert agrees(pushed.x[1], pushed.calculator_x[1])
     # The calculator: 1 cm up the barrel, at half the launched ball's average speed.
     assert agrees(pushed.calculator_x[0], given.calculator_x[0] * 0.5)
     assert agrees(pushed.calculator_x.magnitude(), quoted("0.0100", METRE))
@@ -524,7 +527,8 @@ def test_the_drone_hovers_at_10m_then_climbs_on_at_5m_per_s_a_little_faster_as_t
     assert net.lower < 0.0 < net.upper  # its weight turned round: zero within G M's range
     scene.run()
     reading = scene.reading(drone.id)
-    assert agrees(reading.x[1], decimal("25", METRE)) and agrees(
+    # 7.7e-5 m past 25 m: the pull weakens as it climbs (Stormer-Verlet's range, 2.9e-6 m, no longer holds 25 m)
+    assert abs(reading.x[1].value - 25.000077) < 1e-6 and agrees(
         reading.v[1], quoted("5.00007", MS)
     )
     assert agrees(reading.calculator_x[1], decimal("25", METRE))
@@ -731,7 +735,8 @@ def try_hover(scene):
     reading = scene.reading(drone.id)
     assert scene.occurrences() == []  # the 2.5 m/s watch is never answered
     assert agrees(reading.calculator_x[1], decimal("-5", METRE))
-    assert agrees(reading.x[1], decimal("-5", METRE))
+    # 7.7e-5 m past -5 m, as the climb's: Stormer-Verlet's range (2.9e-6 m) no longer holds -5 m
+    assert abs(reading.x[1].value + 5.000077) < 1e-6
     assert agrees(reading.v[1], quoted("-5.00007", MS))  # its weight at 10 m held, deeper down
 
 
@@ -765,7 +770,8 @@ def test_a_one_sided_push_drives_its_pair_while_the_honest_pair_keeps_its_centre
     assert abs(pair_centre(scene, *honest).value - third.value) < 1e-12  # Euler's lags cancel
     centre = pair_centre(scene, *one_sided)
     assert agrees(centre, decimal("16", METRE) / decimal("3", DIMENSIONLESS))
-    assert abs(centre.value - 5.3233333) < 1e-6 and abs(centre.radius - 0.01) < 1e-9
+    # Stormer-Verlet steps a force constant over the step exactly (A10.9): 16/3 m, not Euler's lagged 5.32333 m
+    assert abs(centre.value - 16.0 / 3.0) < 1e-12 and centre.radius < 1e-9
     momentum = law_rows(scene)["momentum"]
     assert momentum["verdict"] == "changes, as the environment allows" and not momentum["expected"]
     assert abs(momentum["broken_at"]["value"] - 0.01) < 1e-12
@@ -794,7 +800,8 @@ def test_the_mass_ratio_is_the_inverse_ratio_of_the_velocities_whatever_the_spri
     ):
         assert agrees(scene.reading(named[name].id).v[0], decimal(speed, MS)), name
     standard = scene.reading(named["Standard kilogram, spring A"].id)
-    assert abs(standard.x[0].value - 9.225) < 1e-9 and abs(standard.x[0].radius - 0.025) < 1e-9
+    # Stormer-Verlet steps a force constant over the step exactly (A10.9): 9.25 m, not Euler's 9.225 +- 0.025 m
+    assert abs(standard.x[0].value - 9.25) < 1e-9 and standard.x[0].radius < 1e-9
     assert agrees(standard.calculator_x[0], decimal("9.25", METRE))
     assert "spring" in force_pairs(loaded("WEIGHED_WITHOUT_WEIGHT"))
 
@@ -822,7 +829,7 @@ def test_the_apple_floats_beside_the_passenger_but_for_the_tides():
     seen = readings.relative(scene, of=named["Apple"].id, seen_from=named["Passenger"].id)
     position = [c["value"] for c in seen["position"]["components"]]
     velocity = seen["velocity"]["components"]
-    assert abs(position[0] - 0.79999014) < 1e-8 and abs(position[1] - 1.00002465) < 1e-8
+    assert abs(position[0] - 0.79999014) < 1e-8 and abs(position[1] - 1.00002466) < 1e-8
     assert abs(velocity[0]["value"] + 4.93226e-6) < 1e-11
     assert velocity[1]["value"] - velocity[1]["radius"] > 0.0  # drifting up, clear of zero
     assert agrees(scene.reading(named["Cab"].id).calculator_x[1], quoted("21.4407", METRE))
@@ -878,8 +885,9 @@ def try_hammer_and_feather(scene):
     scene.run()
     hammer, early, _ = scene.occurrences()
     assert agrees(early.calculator, quoted("1.39667", SECOND))
-    assert early.noticed.value == pytest.approx(1.398) and hammer.noticed.value == pytest.approx(
-        1.405
+    # the step ending at 1.397 s holds the calculator's 1.39667 s; the action's narrow range fires there
+    assert early.noticed.value == pytest.approx(1.397) and hammer.noticed.value == pytest.approx(
+        1.404
     )
     scene = loaded("HAMMER_AND_FEATHER")
     scene.set_planet("earth")
@@ -895,7 +903,8 @@ def try_falling_elevator(scene):
     )
     scene.run()
     seen = readings.relative(scene, of=named["Apple"].id, seen_from=named["Passenger"].id)
-    assert abs(seen["position"]["components"][1]["value"] - 0.21481) < 1e-5
+    # 1.00002466 m less 1/2 (0.0982 m/s^2) (4 s)^2: exact under Stormer-Verlet (Euler lagged to 0.21481 m)
+    assert abs(seen["position"]["components"][1]["value"] - 0.21442) < 1e-5
     assert abs(seen["velocity"]["components"][1]["value"] + 0.39279) < 1e-5
     scene = loaded("FALLING_ELEVATOR")
     named = bodies(scene)

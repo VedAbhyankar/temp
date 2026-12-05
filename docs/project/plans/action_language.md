@@ -445,3 +445,7 @@ A5.7. A2.3 (Aristotle's v = F/k) and A2.21 (a directional inertia) bent leave th
 A5.8. Parity: 25 presets, 18 equal, 7 "readings differ"; each difference is explained in
       docs/lab/language_cutover.md (five are one step of motion at a watch the preset's wider range fires one step
       later; two are evidence figures that the action's narrower ranges move in the last bits).
+A5.9. The presets of Tier 2 step their bodies with a mass by the action, so their figures move to the exact ones
+      under a force constant over a step (Euler's lag 1/2 a h t is gone; docs/lab/language_cutover.md lists them).
+      The tests' expectations that held Euler's figures are updated, each with the reason on its line; the thirteen
+      explainers that name Euler are left to the explainers' lane.

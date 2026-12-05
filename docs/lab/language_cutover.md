@@ -120,3 +120,24 @@ Event step. At the step where the body crosses the watch's target, the preset's 
 1e-12 m to 1e-6 m, and its watch fires in the crossing step. The two windows overlap, so the tool accepts the event
 times. The tool then compares the bodies' states at the two events, one step apart, and these differ by one step of
 motion. The action's event is the correct one in each case checked (CROSSWIND_KICK, FORCES_ADD).
+
+### What changes in the presets' readings
+
+The presets of Tier 2 are built from their programs, so their bodies with a mass now step by the action. Under a
+force constant over the step, Störmer–Verlet is exact, and forward Euler lagged by 1/2 a h t. The figures move:
+
+| preset | before (Euler) | now (the action) |
+|---|---|---|
+| WEIGHED_WITHOUT_WEIGHT | standard kilogram at 9.225 ± 0.025 m | 9.25 m ± 1e-13 m, the calculator's |
+| THIRD_LAW_SWITCHED_OFF | one-sided pair's centre 5.32333 ± 0.01 m | 16/3 m ± 1e-13 m |
+| FALLING_ELEVATOR (try) | apple 0.21481 m above the passenger | 0.21442 m |
+| CANNON_PUSH | the ball does not move in the push's step | it moves 1/2 a h^2 = 1 cm, the calculator's |
+| HOVER | 25 m inside the range | 25.000077 m ± 2.9e-6 m: the pull weakens as it climbs |
+| MASSES_FALL_TOGETHER | coarse landing noticed at 2.03 s | 2.02 s, the step that holds 2.019 s |
+| HAMMER_AND_FEATHER (try) | 1.398 s and 1.405 s | 1.397 s and 1.404 s |
+
+Thirteen explainers of Tier 2 name Euler or its lag (APPLE_IN_A_FALLING_ELEVATOR, ARISTOTLES_WORLD, BLOCK_PUSHED,
+CANNON_PUSH, CART_AND_CAR, DOCKING, FALLING_ELEVATOR, FIRST_LAW, FORCES_ADD, HAMMER_AND_FEATHER, HOVER,
+THIRD_LAW_SWITCHED_OFF, WEIGHED_WITHOUT_WEIGHT). The explainers' lane reads their figures again from runs.
+Two defects found on the way: a body's mass set after `step_by_action` was not read by its step, and a removed body
+stayed in the action's list; both are fixed in `simulation/scene.py`.
