@@ -391,3 +391,10 @@ A2.5. `show phase_portrait` and `show section` are header words (Preset.SHOWS; a
       [-pi, pi). Both are read in simulation/, drawn in viz/. These sit in action_world.py, inside this lane's files;
       lagrangian_systems.phase keeps its own grid. Screenshots: docs/language/screenshots/show_phase_portrait.png
       (ROD_PENDULUM: separatrix H = 9.82202 J through +-pi), show_section.png.
+A2.6. worlds/action/DRIVEN_PENDULUM.scene: three 1 m pendulums, each pivot moved as X = -A cos(pi rad/s t) (T = 2 s,
+      near the free period), A = 5 mm, 6 cm, 30 cm, written as one `hamiltonian` row in the pivot's frame, the
+      shaking a potential m A omega^2 cos(omega t) x; start 2.5 rad at rest; step 5 ms (T = 400 steps; omega h =
+      0.016, Stormer-Verlet's energy error ~ (omega h)^2/24 = 1e-5 of E, below the structures shown), 60 periods.
+      From the run: each energy at the section spreads by 0.11 J, 1.5 J and 24 J; the third passes the separatrix
+      m g l = 9.82 J (from -4.2 J to 19.5 J) and turns over. The sign sits in the drive's phase since a phrase does
+      not open with a negated factor. Screenshot: docs/language/screenshots/DRIVEN_PENDULUM.png.
