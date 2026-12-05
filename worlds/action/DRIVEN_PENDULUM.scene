@@ -10,6 +10,12 @@ step 0.005 s
 planet earth
 theory newtonian
 
+let length = 1 m
+let bob = 1 kg
+let omega = pi * 1 rad/s
+let pull = bob * omega^2
+let inertia = bob * length^2
+
 coordinate small
   start 2.5 rad
   rate 0 rad/s
@@ -20,17 +26,15 @@ coordinate large
   start 2.5 rad
   rate 0 rad/s
 particle Small
-  mass 1 kg
-  place_by (1 m * sin(small), -1 m * cos(small))
+  mass bob
+  place_by (length * sin(small), -length * cos(small))
 particle Middle
-  mass 1 kg
-  place_by (1 m * sin(middle), -1 m * cos(middle))
+  mass bob
+  place_by (length * sin(middle), -length * cos(middle))
 particle Large
-  mass 1 kg
-  place_by (1 m * sin(large), -1 m * cos(large))
-hamiltonian kinetic p(small)^2 / (2 * 1 kg * 1 m^2) + p(middle)^2 / (2 * 1 kg * 1 m^2) + p(large)^2 / (2 * 1 kg * 1 m^2)
-potential shake_small 1 kg * 0.005 m * (3.141592653589793 rad/s)^2 * cos(3.141592653589793 rad/s * t) * Small.x
-potential shake_middle 1 kg * 0.06 m * (3.141592653589793 rad/s)^2 * cos(3.141592653589793 rad/s * t) * Middle.x
-potential shake_large 1 kg * 0.3 m * (3.141592653589793 rad/s)^2 * cos(3.141592653589793 rad/s * t) * Large.x
+  mass bob
+  place_by (length * sin(large), -length * cos(large))
+hamiltonian kinetic p(small)^2 / (2 * inertia) + p(middle)^2 / (2 * inertia) + p(large)^2 / (2 * inertia)
+potential shake pull * cos(omega * t) * (0.005 m * Small.x + 0.06 m * Middle.x + 0.3 m * Large.x)
 
 stop at 120 s

@@ -23,6 +23,17 @@ assumption = "none"
 example = "sqrt(4 m^2)"
 
 [[function]]
+name = "pi"
+args = []
+result = "Q(1, 0)"
+by = "mathematics.angles.pi"
+tier = "0"
+assumption = "none"
+constant = true
+source = "the ratio of a circle's circumference to its diameter; binary64 math.pi = 3.141592653589793 with half an ulp (2.2e-16) each side, a range that holds pi (IEEE 754-2019, round to nearest; mathematics.angles.PI)"
+example = "pi"
+
+[[function]]
 name = "sin"
 args = [ { name = "theta", type = "Q(1, 1)" } ]
 result = "Q(1, 0)"

@@ -22,3 +22,12 @@ A call is checked against the signature (rule S17). The engine function `by` com
 | `turning_model_error(d, p)` | d: Q(m, 0), p: word of the planets of uniform_field.PLANETS | Q(m s^-2, 0) | `simulation.uniform_field.turning_model_error` | 0 | A0.14 |
 | `hull(a, b)` | a: Q(D, k), b: Q(D, k) | Q(D, k) | `mathematics.quantity.between` | 0 | A0.21 |
 | `riccioli_drag_shift()` |  | Q(1, 0) | `simulation.datasets.timed_falls.riccioli_drag_shift_quantity` | 0 | A0.40 |
+
+
+## Constants
+
+A constant is a row of the function table with no arguments and `constant = true`. Write its name without parentheses. A unit follows a number, not a name: write `pi * 1 rad/s`.
+
+| Constant | Type | Engine value | Source |
+|---|---|---|---|
+| `pi` | Q(1, 0) | `mathematics.angles.pi` | the ratio of a circle's circumference to its diameter; binary64 math.pi = 3.141592653589793 with half an ulp (2.2e-16) each side, a range that holds pi (IEEE 754-2019, round to nearest; mathematics.angles.PI) |

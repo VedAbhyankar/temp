@@ -472,6 +472,10 @@ class _Rows:
         """The value of a phrase's one expression (a quantity or a vector), or None after an error the checker
         reports."""
         exprs = [item.expression for item in items if item.expression is not None]
+        words = [item.word for item in items if item.word is not None]
+        if not exprs and len(words) == 1 and words[0].text in self.env:  # a let's name alone: `mass bob`
+            bound = self.env[words[0].text]
+            return None if bound.errors else bound.value
         if len(exprs) != 1:
             return None
         outcome = evaluate.expression(exprs[0], file=self.file, sources=self.sources, env=self.env)

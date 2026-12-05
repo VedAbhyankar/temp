@@ -203,12 +203,17 @@ def constructs_page() -> str:
 def functions_page() -> str:
     loaded = tables.load()
     rows = [[f"`{name}({', '.join(a.name for a in f.args)})`", ", ".join(f"{a.name}: {a.type}" for a in f.args),
-             f.result, f"`{f.by}`", f.tier, f.assumption] for name, f in loaded.functions.items()]
+             f.result, f"`{f.by}`", f.tier, f.assumption] for name, f in loaded.functions.items() if not f.constant]
+    constants = [[f"`{name}`", f.result, f"`{f.by}`", f.source] for name, f in loaded.functions.items() if f.constant]
     return "\n".join(["# Functions\n", _banner(),
                       "A call is checked against the signature (rule S17). The engine function `by` computes the "
                       "value (rule S19). `Q(D, k)` is a quantity of dimension D and angle exponent k. "
                       "`V(n, D, k)` is a vector of n components. Source: `simulation/language/tables/functions.toml`.\n",
-                      _table(["Function", "Arguments", "Result", "Engine function", "Tier", "Assumption"], rows)])
+                      _table(["Function", "Arguments", "Result", "Engine function", "Tier", "Assumption"], rows),
+                      "\n## Constants\n",
+                      "A constant is a row of the function table with no arguments and `constant = true`. Write its "
+                      "name without parentheses. A unit follows a number, not a name: write `pi * 1 rad/s`.\n",
+                      _table(["Constant", "Type", "Engine value", "Source"], constants)])
 
 
 def _factor(unit) -> str:

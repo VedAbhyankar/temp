@@ -33,7 +33,7 @@ _UNIT_BASE_FIELDS = ("name", "name_text", "dimension", "angle", "kind", "source"
 _UNIT_KIND_FIELDS = {"exact": ("scale",), "enclosure": ("by",), "measured": ("dataset", "label")}
 _ALL_UNIT_KIND_FIELDS = tuple(field for fields in _UNIT_KIND_FIELDS.values() for field in fields)
 _FUNCTION_FIELDS = ("name", "args", "result", "by", "tier", "assumption")
-_FUNCTION_OPTIONAL = ("example",)  # the reference's example of a call (tools/language_docs.py checks it and shows its value)
+_FUNCTION_OPTIONAL = ("example", "constant", "source")  # the reference's example of a call (tools/language_docs.py checks it and shows its value)
 
 
 class TableError(ValueError):
@@ -81,6 +81,8 @@ class Function:
     by: str
     tier: str
     assumption: str
+    constant: bool = False  # a constant: a function of no arguments, written bare (`pi`), no parentheses
+    source: str = ""  # a constant's reference
 
 
 @dataclass(frozen=True)
@@ -296,7 +298,24 @@ def _function(row, where):
         _text(row["by"], where, what, "by", _DOTTED),
         _text(row["tier"], where, what, "tier", _TIER),
         _text(row["assumption"], where, what, "assumption", _ASSUMPTION),
+        _constant(row, where, what, arguments),
+        _text(row["source"], where, what, "source") if "source" in row else "",
     )
+
+
+def _constant(row, where, what, arguments):
+    """Whether a function row is a constant: `constant = true` with no arguments and a source."""
+    constant = row.get("constant", False)
+    if not isinstance(constant, bool):
+        raise TableError(f"{where}: {what}: 'constant' is true or false")
+    if constant and (arguments or "source" not in row):
+        raise TableError(f"{where}: {what}: a constant takes no arguments and gives its source")
+    return constant
+
+
+def constant_names():
+    """The names of the function table's constants (`pi`): the parser reads each bare name as a call."""
+    return frozenset(name for name, row in load().functions.items() if row.constant)
 
 
 # ---- The construct table (I6, D28): one file a tier under tables/constructs/ --------------------------------------

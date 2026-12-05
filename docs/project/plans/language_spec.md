@@ -1303,6 +1303,14 @@ result's type. Version 1's functions:
 | `angle(u, w)` | u : V(n, D₁, k₁), w : V(n, D₂, k₂) | Q(1, 1) | 11d |
 | `surface_pull(p)` | p : Word(the planets of `uniform_field.PLANETS`) | Q(m s⁻², 0) | 0 (A5.27) |
 
+A constant is a row with no arguments and `constant = true`, and with a `source`. Write its name without parentheses;
+the parser reads a bare constant as a call with no arguments. A unit follows a number, not a name, so `pi * 1 rad/s`
+is an angular speed. Version 1 has one constant:
+
+| Constant | Result | Value | Source |
+|---|---|---|---|
+| `pi` | Q(1, 0) | binary64 `math.pi`, ± half an ulp: the range holds π | `mathematics.angles.PI` |
+
 A wrong argument is refused with the argument's span and the type wanted (E405): the review's `sqrt(2 m)` and
 `cos(2 m)` received a fix about positions (probes V11, V12). A trigonometric function of a dimensionless number is
 refused, since its argument is an angle (D6).
