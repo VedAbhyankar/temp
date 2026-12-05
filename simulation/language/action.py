@@ -69,8 +69,8 @@ IMPACT_LAWS = {"elastic": 1.0, "stick": 0.0}
 ROCKET_CALLS = ("add_stage", "set_thrust_turning")
 STEP_BY_ACTION = True  # the bodies with a mass step by their action (A10.9); tools/language_parity.py turns it off
 # for the side it compares against, today's closed forms
-ACTION_TIERS = ("0", "1", "2", "3", "4", "5", "6")  # the tiers whose programs lower through the IR (section 5;
-# Tier 2 in A5, 3 and 4 in A6, 5 and 6 in A7)
+ACTION_TIERS = ("0", "1", "2", "3", "4", "5", "6", "7")  # the tiers whose programs lower through the IR (section 5;
+# Tier 2 in A5, 3 and 4 in A6, 5 to 7 in A7)
 # Tier 5 (decision A7.1): gravitation between bodies is a sum of pair potentials -G m_i m_j / r over the bodies in its field.
 # The bends the IR holds in that term: the power of distance (A5.3), four axes (A1.14, the power d - 1), G that grows
 # (A5.2, L holds t), the metric (A1.3). A norm other than Euclid's in the kinetic term (A1.26) and an oblate or a
@@ -252,8 +252,25 @@ def from_form(form: F.Form) -> ActionWorld:
                 apparatus.append(Part("setting", method, data={}, origin=index))
             elif kind in IMPACT_LAWS:
                 nonvariational.append(_impact_law(kind, index))
+            elif kind == "contact":  # Tier 7 (decision A7.6): shapes in contact, a unilateral constraint
+                nonvariational.append(Part("contact law", "contacts of shapes: the gap g(q) >= 0 between two outlines "
+                                           "(the separating axis test, A7.3), a unilateral constraint; at a contact an "
+                                           "impulse along the normal changes v and w (A7.5) by Newton's restitution e, "
+                                           "a fitted law (A7.6), the pairs solved by sequential impulses (A7.7, a "
+                                           "method); no friction: the impulse has no tangential part", (), {}, index))
             else:
-                raise NotAction(f"collisions {kind}: a contact of shapes is Tier 7's, outside the action yet")
+                raise NotAction(f"collisions {kind}: no contact law of that name in the action")
+        elif method == "add_static_body":  # Tier 7 (decision A7.6): a body held still, of infinite mass (A7.8)
+            name = _text(_value(call, "name"))
+            particles.append(Particle(name, _value(call, "x"), None, None, "static", index,
+                                      {"shape": _value(call, "shape")}))
+            constraints.append(Part("held still", f"{name}: a static body, its place and angle fixed (A7.8); a "
+                                    "contact with it takes momentum out of the bodies", (name,), {}, index))
+        elif method in ("set_restitution", "set_pair_restitution"):
+            bodies = tuple(_ref_name(_value(call, k)) for k in ("first_id", "second_id")
+                           if _value(call, k) is not None)
+            apparatus.append(Part("restitution", method, bodies, {"e": _value(call, "e")}, index))
+
         elif method == "add_rocket":
             name = _text(_value(call, "name"))
             particles.append(Particle(name, _value(call, "x"), _value(call, "v"), _value(call, "payload"), "rocket",

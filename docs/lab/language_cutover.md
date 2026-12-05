@@ -365,3 +365,32 @@ Scene's alpha in every planar body.
 | TENNIS_RACKET_FLIP | Euler's equations from the action agree with Euler's own; L and E kept (drift 4.7e-10, 2.1e-11); the middle axis unstable, sigma 10.51 1/s; 4 flips, the first at 0.569 s |
 | PRECESSION_OF_THE_EQUINOXES | L not kept under the Sun's and the Moon's gravity gradient (it turns 9.8e-5 of itself over the run); the largest axis stable, its free nutation 2.395e-7 rad/s (Euler's 304 days) |
 | COUPLE_AND_PUSH | the couple's U = -tau theta breaks the angle's shift: I w goes from 0 to 6 kg m^2/s; the push through the centre keeps the angle's momentum |
+
+## Tier 7 through the action (2026-12-06, milestone A7)
+
+Every program of Tier 7 lowers through the IR, and NEWTONS_PENDULUM_COLLISIONS (Tier 4's corpus) with them.
+
+| call | in the action |
+|---|---|
+| `collisions contact` | a unilateral constraint g(q) >= 0 between outlines; an impulse along the normal by Newton's restitution (fitted, A7.6), sequential impulses (A7.7) |
+| `restitution e`, `restitution between A and B with e` | the impact law's e, for every contact or for one pair |
+| `static_body` | a particle held still, its place and angle fixed (A7.8) |
+| `bend A7.6`, `bend A7.5`, `bend A4.3` | e above 1 (energy grows), pushes on two lines, a reaction that is a share of the action (P not kept) |
+
+No program of Tier 7 has friction. Coulomb's set-valued law (A19.10, event-driven) is the action's friction law, and
+it enters with Tier 8.
+
+### Parity (`--action`)
+
+22 presets with a program: 22 equal by the calls and the 20-step snapshot; the full runs of BALL_BOUNCES_BACK,
+DISCS_MEET_OFF_CENTRE and THREE_RESTITUTIONS are equal. At the start the Euler-Lagrange accelerations agree with the
+Scene's in all 22, and in NEWTONS_PENDULUM_COLLISIONS and THE_EARTH_RECOILS of Tier 4's corpus. The engine keeps the
+steps, so no preset's figures change.
+
+### The principles report: contacts
+
+| program | what the report says |
+|---|---|
+| THREE_RESTITUTIONS | e = 1, 0.5 and 0 for the three pairs; T 2 J goes to 2 J, 1 J and 0.67 J at 1 ms; P (2, 0) kg m/s kept by each pair |
+| BALL_BOUNCES_BACK | three bounces on the floor: P changed (the floor takes it), T 4.92 J kept at each; the planet's pull changes P between them |
+| CRADLE_THAT_GAINS | e = 1.1 (A7.6 bent): T grows by (e^2 - 1) mu v_n^2 / 2 at each contact |

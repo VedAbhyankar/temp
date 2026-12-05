@@ -21,6 +21,7 @@ Standard library, mathematics/, physics/, the simulation's readings and the sibl
 from __future__ import annotations
 
 import math
+from dataclasses import replace
 from pathlib import Path
 
 from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Quantity
@@ -316,6 +317,8 @@ def report(world, scene=None, names=None):
     _HIT.clear()
     if scene is not None and hasattr(scene, "collisions"):  # Tier 4: a body an impact took (A4.10)
         _HIT.update(scene.get_object(i).name for found in scene.collisions() for i in found.object_ids)
+        if hasattr(scene, "contacts"):  # Tier 7 (decision A7.6): a body a contact took
+            _HIT.update(scene.get_object(i).name for found in scene.contacts() for i in found.moving_ids)
         impacted |= _HIT
     rows = []
     invariance = []
@@ -391,6 +394,8 @@ def report(world, scene=None, names=None):
         sections.append(("Orbits (Kepler)", orbits(world, groups)))
     if any("rigid" in p.data or "spin" in p.data for p in world.particles):  # Tier 6 (decisions A7.4, A7.5)
         sections.append(("Rotation (Euler)", rotation(world, groups, scene)))
+    if any(p.kind == "contact law" for p in world.nonvariational):  # Tier 7 (decision A7.6)
+        sections.append(("Contacts (unilateral constraints)", contacts(world, scene, names)))
     sections.append(("Phase space (Hamilton)", phase_space(world, groups, scene)))
     sections.append(("Well-posedness", _posedness(world, groups)))
     sections.append(("Constraints", _constraints(world)))
@@ -400,6 +405,56 @@ def report(world, scene=None, names=None):
     sections.append(("The regime", _regime(world, groups, scene, names)))
     sections.append(("The assumptions", _assumptions(world, groups, scene)))
     return sections
+
+
+# ---- contacts (Tier 7, decision A7.6) -----------------------------------------------------------------------------
+
+
+def contacts(world, scene=None, names=None):
+    """Lines of the section "Contacts (unilateral constraints)": the constraint and its impact law, each restitution
+    the program sets with what it does to T, what keeps or breaks the total momentum, the friction law, and after a
+    run each contact of the Scene's log and the total momentum (as Tier 4's impacts)."""
+    law = [("constraint", "g(q) >= 0, the gap between two outlines (A7.1, A7.3); at g = 0 an impulse along the normal "
+                          "at the contact point, which changes v and w (A7.5): non-variational")]
+    rest = [p for p in world.apparatus if p.kind == "restitution"]
+    if not rest:
+        law.append(("e", "the Scene's default, by Newton's law of impact (A7.6, fitted)"))
+    for part in rest:
+        e = part.data["e"]
+        value = e.to_quantity().value if hasattr(e, "to_quantity") else None
+        who = " and ".join(part.bodies) if part.bodies else "every contact"
+        effect = ("T kept" if value == 1.0 else "the bodies stay together (T falls by mu v_n^2 / 2)" if value == 0.0
+                  else "T grows by (e^2 - 1) mu v_n^2 / 2: an alternate universe (A7.6 bent), energy from nowhere"
+                  if value is not None and value > 1.0 else "T falls by (1 - e^2) mu v_n^2 / 2")
+        law.append(("e", f"{who}: e = {table.num(value, 6) if value is not None else e}, fitted (A7.6): {effect}"))
+    static = [p.name for p in world.particles if p.held == "static"]
+    law.append(("P", ("kept across a contact of two free bodies: equal and opposite impulses (A4.3)"
+                      + (f"; {', '.join(static)}, held still (A7.8), takes the momentum of a contact with it"
+                         if static else ""))))
+    if "A4.3" in world.bends:
+        law.append(("A4.3 bent", "reaction a share of the action: impulses not equal and opposite, P not kept"))
+    law.append(("friction", "none: the impulse has no tangential part, so a sliding contact keeps its tangential "
+                            "velocity; Coulomb's set-valued law (A19.10, event-driven, as FRICTION_HEATS_FLOOR) is "
+                            "Tier 8's"))
+    law.append(("idealization", "rigid outlines: a contact lasts no time (an infinite speed of sound, A4.5); "
+                                "sequential impulses, a fixed number of passes (A7.7), a method"))
+    lines = table.keys(law)
+    if scene is not None and hasattr(scene, "contacts"):  # the Scene's contact log (A7.17), island by island
+        rows = []
+        for found in scene.contacts():
+            who = " + ".join(scene.get_object(i).name for i in list(found.moving_ids) + list(found.static_ids))
+            kept = ", ".join(f"{law_} {'kept' if found.kept[law_] else 'changed'}"
+                             + ("" if found.expected[law_] or not found.kept[law_] else "")
+                             for law_ in ("momentum", "angular momentum", "energy") if found.expected[law_]
+                             or not found.kept[law_])
+            rows.append((_shown(found.time), who, _vector_shown(found.before["momentum"]),
+                         _vector_shown(found.after["momentum"]), _shown(found.before["energy"]),
+                         _shown(found.after["energy"]), kept))
+        if rows:
+            shown = rows if len(rows) <= 12 else rows[:10] + [("...", f"{len(rows) - 10} more", "", "", "", "", "")]
+            lines += _table(("t s", "bodies", "P before", "P after", "T before J", "T after J", "laws"), shown)
+            return lines + impacts(replace(world, nonvariational=()), scene, names)[1:]
+    return lines + impacts(replace(world, nonvariational=()), scene, names)
 
 
 # ---- rotation (Tier 6, decisions A7.4 and A7.5) -------------------------------------------------------------------
@@ -1201,7 +1256,8 @@ def _assumptions(world, groups=(), scene=None):
     rows.append(("steps", " ".join(i for i in ids if _title(i)) or "-", method.split(",")[0]))
     shape = {1: "a point on a line", 2: "a point in a plane", 3: "a point in space"}.get(world.axes,
                                                                                      f"a point in {world.axes} axes")
-    free = [p.name for p in world.particles if p.held != "path"]
+    free = [p.name for p in world.particles if p.held not in ("path", "static")]
+
     if free:
         rows.append(("idealization", "-", f"{', '.join(free)}: {'each ' if len(free) > 1 else ''}{shape}, no size, "
                                           "shape or spin"))

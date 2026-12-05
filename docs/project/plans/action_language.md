@@ -582,3 +582,18 @@ A7.5. A body turning in space (`add_body_in_space`) has its orientation in SO(3)
       from the run's record, kept for a free body and not kept under the orbiters' gravity gradient, and the axis
       verdict: the middle moment unstable with sigma = Omega sqrt((I2 - I1)(I3 - I2)/(I1 I3)) and the run's flips;
       the smallest or largest stable with its nutation rate. The Foucault pendulums (stated Tier 9) keep today's path.
+
+## Decisions (milestone A7, Tier 7 through the action, 2026-12-06, item 94)
+
+A7.6. Tier 7 lowers through the IR (ACTION_TIERS 0 to 7). `collisions contact` is a unilateral constraint g(q) >= 0,
+      the gap between two outlines (A7.1, A7.3), with an impulse along the normal at the contact point (A7.5) by
+      Newton's restitution, a fitted law (A7.6), solved by sequential impulses (A7.7, a method): a labelled
+      non-variational part. `restitution` and `restitution between` are its e, each read by the report; e > 1 (A7.6
+      bent) is said to add energy. A static body is a particle held "static" with a constraint that fixes it (A7.8);
+      a contact with it takes momentum out of the bodies. No Tier 7 program has friction: the impulse has no
+      tangential part. Coulomb's set-valued law, event-driven (A19.10, D3, FRICTION_HEATS_FLOOR), is the law the
+      action holds for friction, and it enters with Tier 8. The rigid bodies keep the engine's step (A7.4) and its
+      contact solve. The principles report has a section "Contacts (unilateral constraints)": the constraint, each e
+      with what it does to T, what keeps or breaks P, the friction, the idealizations, and the Scene's contact log
+      (A7.17), the first ten islands with P and T before and after and the laws each kept; a body a contact took has
+      its Noether lines "kept between contacts", as Tier 4's impacts.
