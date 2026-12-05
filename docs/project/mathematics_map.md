@@ -11,9 +11,15 @@ Every module entry was found by grep in this checkout (`mathematics/`, `physics/
 - Module today: the file and the names that build it. `missing` means no module builds it. `partial` means some of it is built (the part named is what exists).
 - Proof: where the proof lives. `tier-notes tierN.md, §X` is a section of `docs/notes/tier_notes/tierN.md`. `book NN` is the chapter, `App. A` is `docs/book/src/appendix-a-the-engines-arithmetic.md`, `App. B` is `docs/book/src/appendix-b-numerical-methods-a-compendium.md`. `no proof` means no section of a tier note or of the book presents a proof. A citation of an assumption id in a docstring is not a proof; it is listed as `no proof (cites A…)`.
 - Proven ranges: `yes` when the result is an enclosure that holds the exact value; `exact` for dimensions and combinatorial values; `no` for binary64 floats and labelled estimates; `partial` where only some of the object carries a range.
-- Stop: the stop of the march that must build or complete it. `done` means built with what the book needs. `M2` is Stops 2 to 3 (Tiers 2 to 5), `M3` is Stops 4 to 9 (Tiers 6 to 13b), `M4` is Stops 10 to 16 (Tiers 13a to 19). The exact stop number inside each M-row is set by the roadmap's own listing; where this map gives only the M-row, the number is to be read there.
+- Stop: the stop of the march that must build or complete it. `done` means built with what the book needs. `M2` is Stops
+  2 to 3 (Tiers 2 to 5), `M3` is Stops 4 to 9 (Tiers 6 to 13b), `M4` is Stops 10 to 16 (Tiers 13a to 19). The exact stop
+  number inside each M-row is set by the roadmap's own listing. Where this map gives only the M-row, the number is to be
+  read there.
 
-Counts use the module and proof columns: a row whose module starts with `missing` is missing; one whose module starts with `partial` is partial; one whose proof starts with `no proof` is built without proof; every other row is built with proof. Rows that are built but live in `physics/` are counted as built, and the move into `mathematics/` is named in the stop column.
+Counts use the module and proof columns: a row whose module starts with `missing` is missing. One whose module starts
+with `partial` is partial. One whose proof starts with `no proof` is built without proof. Every other row is built with
+proof. Rows that are built but live in `physics/` are counted as built, and the move into `mathematics/` is named in the
+stop column.
 
 ## 1. Numbers, ranges and the arithmetic
 
@@ -202,7 +208,8 @@ Counts use the module and proof columns: a row whose module starts with `missing
 
 ## Counts
 
-The table has 145 rows. Some objects appear in two sections (the Lorentz group as matrices and as a group, the quaternions as a type and as a group), so the rows count entries; distinct objects are fewer.
+The table has 145 rows. Some objects appear in two sections (the Lorentz group as matrices and as a group, the
+quaternions as a type and as a group), so the rows count entries. Distinct objects are fewer.
 
 | Status | Rows |
 | --- | --- |
@@ -261,7 +268,11 @@ The Laplacian is built twice in `physics/` (`physics/quantum/waves/grid.py`, `ph
 
 ## Partial rows to complete
 
-The 14 partial rows, each with the part that exists: the bounded series tails and the Taylor remainder (M2); the Legendre nodes, the Krawczyk test for the midpoint step, the variation of an action, the Noether families and the group actions (M3); the general Legendre functions and Y_lm, the d-axis exterior derivative, the geodesic equation, the eigenvectors and the spectral decomposition, SU(2) and its exponential, and the distributions as named functions and the grid as a shared type (M4). Each is in its row.
+The 14 partial rows, each with the part that exists: the bounded series tails and the Taylor remainder (M2). The
+Legendre nodes, the Krawczyk test for the midpoint step, the variation of an action, the Noether families and the group
+actions (M3). The general Legendre functions and Y_lm, the d-axis exterior derivative, the geodesic equation, the
+eigenvectors and the spectral decomposition, SU(2) and its exponential, and the distributions as named functions and the
+grid as a shared type (M4). Each is in its row.
 
 ## Duplicates to fold into one named function
 
@@ -271,11 +282,16 @@ The 14 partial rows, each with the part that exists: the bounded series tails an
 - The tensor product and the expectation value are built in `mathematics/operators.py` and again in `physics/quantum/spin/two_spin.py`.
 - The jackknife is built in `mathematics/montecarlo.py` and again in `physics/thermodynamics/einstein.py`.
 - The Lorentz boosts are built in `physics/quantum/thomas/groups.py` and `physics/relativity/special/lorentz.py`.
-- The integrators (forward Euler, RK4, Størmer–Verlet, implicit midpoint) live in `physics/analytical/integrators.py` and are used by `physics/rotation/space.py` and `physics/gravitation/`; they move to `mathematics/` with their proofs at Phase R.
+- The integrators (forward Euler, RK4, Størmer–Verlet, implicit midpoint) live in `physics/analytical/integrators.py`
+  and are used by `physics/rotation/space.py` and `physics/gravitation/`. They move to `mathematics/` with their proofs
+  at Phase R.
 
 ## Method and limits
 
 - Each module and name was found by grep in this checkout (`mathematics/`, `physics/`, `simulation/`). Each "missing" row is a name with no hit, checked by grep, and the duplicates above were found the same way.
-- Proofs were located by the section headings of `docs/notes/tier_notes/` and the chapters of `docs/book/src/`, and by grep for the assumption ids the docstrings cite. A docstring that cites an id is listed as `no proof (cites …)`. No proof was read in full for this map, so a "built with proof" row means a tier note or chapter has a section on the object; the proof itself was not checked.
+- Proofs were located by the section headings of `docs/notes/tier_notes/` and the chapters of `docs/book/src/`, and by
+  grep for the assumption ids the docstrings cite. A docstring that cites an id is listed as `no proof (cites …)`. No
+  proof was read in full for this map, so a "built with proof" row means a tier note or chapter has a section on the
+  object. The proof itself was not checked.
 - The tier notes are in `docs/notes/tier_notes/`; `CLAUDE.md` names `docs/tier_notes/`, which does not exist in this checkout.
 - The stop numbers inside each M-row are the roadmap's; this map gives only the M-row where the roadmap does not number the stop.

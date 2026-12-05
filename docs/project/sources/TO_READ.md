@@ -75,34 +75,36 @@ min" is corrected to three degrees).
 Works the book cites that have not yet been read in full at the place cited, with what each is cited for. Each
 entry leaves this list when the passage is read and recorded in the chapter's research dossier (`docs/book/dossiers/`).
 
-- Marshall Clagett, *Nicole Oresme and the Medieval Geometry of Qualities and Motions* (University of Wisconsin
-  Press, 1968), the edition and translation of Oresme's *De configurationibus qualitatum et motuum*: Oresme's
-  figure and proof of the mean speed theorem, and the treatise's date (Chapter 2, §2.7). No free copy found
-  (archive.org search, 2026-11-22); the chapter states only what O'Connor and Robertson's MacTutor page gives.
+- Marshall Clagett, *Nicole Oresme and the Medieval Geometry of Qualities and Motions* (University of Wisconsin Press,
+  1968), the edition and translation of Oresme's *De configurationibus qualitatum et motuum*: Oresme's figure and proof
+  of the mean speed theorem, and the treatise's date (Chapter 2, §2.7). No free copy found (archive.org search,
+  2026-11-22). The chapter states only what O'Connor and Robertson's MacTutor page gives.
 
-- IEEE Std 754-2019, *IEEE Standard for Floating-Point Arithmetic*: binary64's format, rounding to nearest ties to
-  even, the default (Chapter 1, §1.2; Interlude A). Behind a paywall at standards.ieee.org. Tried 2026-10-07: IEEE
-  Xplore's page (doi 10.1109/IEEESTD.2019.8766229) gave the fetch tool no text; the default is stated by Kahan's notes
-  (read) and the list of the five rounding functions by Boldo, Graillat and Muller (read); the standard's own clause
-  is unread.
-- N. J. Higham, *Accuracy and Stability of Numerical Algorithms*, 2nd ed. (SIAM, 2002), chap. 2 (the standard model)
-  and chap. 4 (summation, compensated summation) (Chapter 1, §1.2; Interlude A). Tried 2026-10-07: the author's page
-  gives the edition (xxx+680 pp.) but its table of contents and preface did not load; SIAM's pages sit behind a bot
-  check; a full scan on a university course page was found and not used.
-- R. E. Moore, *Interval Analysis* (Prentice-Hall, 1966): the dependency problem and the inclusion property
-  (Chapter 1, §1.7 and §1.11; Interlude A). Tried 2026-10-07: no open scan on archive.org. Its date and its place
-  as the usual start of interval analysis are read in E. R. Hansen's bibliography (reliable-computing.org).
+- IEEE Std 754-2019, *IEEE Standard for Floating-Point Arithmetic*: binary64's format, rounding to nearest ties to even,
+  the default (Chapter 1, §1.2; Interlude A). Behind a paywall at standards.ieee.org. Tried 2026-10-07: IEEE Xplore's
+  page (doi 10.1109/IEEESTD.2019.8766229) gave the fetch tool no text. The default is stated by Kahan's notes (read) and
+  the list of the five rounding functions by Boldo, Graillat and Muller (read). The standard's own clause is unread.
+- N. J. Higham, *Accuracy and Stability of Numerical Algorithms*, 2nd ed. (SIAM, 2002), chap. 2 (the standard model) and
+  chap. 4 (summation, compensated summation) (Chapter 1, §1.2; Interlude A). Tried 2026-10-07: the author's page gives
+  the edition (xxx+680 pp.) but its table of contents and preface did not load.
+
+  SIAM's pages sit behind a bot check. A full scan on a university course page was found and not used.
+- R. E. Moore, *Interval Analysis* (Prentice-Hall, 1966): the dependency problem and the inclusion property (Chapter 1,
+  §1.7 and §1.11; Interlude A). Tried 2026-10-07: no open scan on archive.org. Its date and its place as the usual start
+  of interval analysis are read in E.
+
+  R. Hansen's bibliography (reliable-computing.org).
 - R. E. Moore, "The dawning", *Reliable Computing* 5 (1999), 423–424: Moore's own account of conceiving interval
   arithmetic in the spring of 1958, which Chapter 1 (§1.7) gives as Hansen reports it.
 - C. Méray, "Remarques sur la nature des quantités définies par la condition de servir de limites à des variables
   données" (1869): Chapter 1 (§1.6) gives its date and place through MacTutor.
-- The scans of *Mathematische Annalen* 5 (1872; Cantor, pp. 123–132) and of the *Journal für die reine und
-  angewandte Mathematik* 74 (1872; Heine, pp. 172–188) and 77 (1874; Cantor, pp. 258–262): read on 2026-10-07 as
-  OCR text (Chapter 1, §1.6); the URLs of the scans were not recorded and are to be recorded in
-  `docs/book/dossiers/01.md` when the pages are next opened.
+- The scans of *Mathematische Annalen* 5 (1872; Cantor, pp. 123–132) and of the *Journal für die reine und angewandte
+  Mathematik* 74 (1872; Heine, pp. 172–188) and 77 (1874; Cantor, pp. 258–262): read on 2026-10-07 as OCR text (Chapter
+  1, §1.6). The URLs of the scans were not recorded and are to be recorded in `docs/book/dossiers/01.md` when the pages
+  are next opened.
 - MIT 8.01, Fall 1999, Walter Lewin, Lecture 1: the apple dropped from 3.000 m and 1.500 m (Chapter 1, §1.4). The
-  course's own summary of the lecture, read, says it ("He confirms this conclusion by dropping an apple from 3.000 m
-  and 1.500 m with an uncertainty in each of 3 mm. He then shows why his 'prediction' was a cheat"); the recording
+  course's own summary of the lecture, read, says it ("He confirms this conclusion by dropping an apple from 3.000 m and
+  1.500 m with an uncertainty in each of 3 mm. He then shows why his 'prediction' was a cheat"). The recording
   (archive.org/details/MIT8.01F99, 01.mp4) has no transcript and has not been watched.
 - Stillman Drake, "The Role of Music in Galileo's Experiments", *Scientific American* 232, no. 6 (1975), 98–104,
   and *Galileo at Work* (University of Chicago Press, 1978), pp. 86–91: the reading of folio 107v. The first distance
@@ -183,12 +185,11 @@ Works the book cites that have not yet been read at the place cited, with what e
 
 ## Tier 11b (`docs/project/plans/archive/tier11b.md`, the register D11b.1 to D11b.9, and D11b.10 added)
 
-Traced on 2026-10-06 by web search; every fetch (arXiv, Project Gutenberg) was blocked. Entered in `INDUCTION`:
-D11b.1 (Faraday's First Series, its DOI 10.1098/rstl.1832.0006 and the ring's six inches), D11b.5 (Weber and
-Kohlrausch's ratio as Maxwell quoted it), D11b.9 (Kerst's 2.3 MeV), and D11b.10, added: Levin, da Silveira and
-Rizzato, *Am. J. Phys.* 74, 815 (2006), a copper pipe 1.7 m long, 7.85 mm in radius, its wall 1.9 mm, and the times
-of passage of one, two and three 6 g neodymium magnets, 22.9 s, 26.7 s and 23.7 s, each printed with no
-uncertainty.
+Traced on 2026-10-06 by web search. Every fetch (arXiv, Project Gutenberg) was blocked. Entered in `INDUCTION`: D11b.1
+(Faraday's First Series, its DOI 10.1098/rstl.1832.0006 and the ring's six inches), D11b.5 (Weber and Kohlrausch's ratio
+as Maxwell quoted it), D11b.9 (Kerst's 2.3 MeV), and D11b.10, added: Levin, da Silveira and Rizzato, *Am. J. Phys.* 74,
+815 (2006), a copper pipe 1.7 m long, 7.85 mm in radius, its wall 1.9 mm, and the times of passage of one, two and three
+6 g neodymium magnets, 22.9 s, 26.7 s and 23.7 s, each printed with no uncertainty.
 
 | Id | What is missing | Why it is unread | Where it is needed |
 |---|---|---|---|
@@ -205,12 +206,14 @@ uncertainty.
 ## Tier 11c (`docs/project/plans/archive/tier11c.md`, the register D11c.1 to D11c.12)
 
 Entered in `LIGHT_SPEED` (`simulation/datasets/light_speed.py`): D11c.1, D11c.4 and D11c.5 as search summaries quote
-them; D11c.2 and D11c.3 from Fizeau's and Foucault's own pages, read on 2026-10-07 (Fizeau's figure in leagues and his
-apparatus in `LIGHT_SPEED_APPARATUS`); and D11c.7, Evenson et al.'s 299 792 456.2 (1.1) m/s, confirmed from the abstract (NIST, tf.nist.gov/general/pdf/312.pdf)
-on 2026-10-07. Entered in `GRAVITY_SPEED` (`simulation/datasets/gravity_speed.py`), read on 2026-10-07: D11c.8 in
-Laplace's *Traité* IV (1805), Livre X, no. 22, pp. 325-326, in the scan at archive.org (traitdemcaniquec04lapl), where
-7 × 10⁶ c is the speed that would make up the Moon's whole secular equation and his stated bound is 10⁸ c; D11c.9 in
-Abbott et al. (2017), section 4.1, eq. (1), p. 6, from its arXiv copy (export.arxiv.org/pdf/1710.05834).
+them. D11c.2 and D11c.3 from Fizeau's and Foucault's own pages, read on 2026-10-07 (Fizeau's figure in leagues and his
+apparatus in `LIGHT_SPEED_APPARATUS`). And D11c.7, Evenson et al.'s 299 792 456.2 (1.1) m/s, confirmed from the abstract
+(NIST, tf.nist.gov/general/pdf/312.pdf) on 2026-10-07. Entered in `GRAVITY_SPEED`
+(`simulation/datasets/gravity_speed.py`), read on 2026-10-07: D11c.8 in Laplace's *Traité* IV (1805), Livre X, no. 22,
+pp. 325-326, in the scan at archive.org (traitdemcaniquec04lapl), where 7 × 10⁶ c is the speed that would make up the
+Moon's whole secular equation and his stated bound is 10⁸ c. D11c.9 in Abbott et al.
+
+(2017), section 4.1, eq. (1), p. 6, from its arXiv copy (export.arxiv.org/pdf/1710.05834).
 
 | Id | What is missing | Why it is unread | Where it is needed |
 |---|---|---|---|
@@ -231,7 +234,16 @@ Abbott et al. (2017), section 4.1, eq. (1), p. 6, from its arXiv copy (export.ar
 - D11d.9: Edlén's formula for air (1966); the mirage runs on a chosen profile until it is read.
 - D11d.10: Foucault (1850) and Fizeau and Breguet (1850), light slower in water.
 - D11d.11: magnesium fluoride's index, for the coating.
-- Wave bench (`simulation/wave_bench.py`), figures its presets lack: NEWTONS_RINGS, the wavelength of Newton's light and the radius of his lens; YOUNGS_DOUBLE_SLIT, the separation and the screen distance of Young's own slits (the Bakerian Lecture of 1802 and his *Course of Lectures*, 1807); POISSONS_SPOT, Arago's wavelength, disc distance and the observed brightness of the spot (Fresnel, *Œuvres* vol. 1, Note I, and Arago's report of 1819); LIGHT_TUNNELS, Newton's two-prism observation of light crossing a gap in the *Opticks* and a modern measured share against gap width; SOAP_FILM_COLOURS, the index of a soap solution and a measured reflection spectrum of a draining film; ANTI_REFLECTION_COATING, a measured reflectance of a magnesium fluoride layer on crown glass and Dodge's accuracy; CHERENKOV_CONE, Cherenkov's angle measured in a liquid (1930s) and the Frank and Tamm intensity; WAVEGUIDE_CUTOFF, a measured cutoff of parallel plates; LIFEGUARD_FERMAT, none (a thought experiment).
+- Wave bench (`simulation/wave_bench.py`), figures its presets lack: NEWTONS_RINGS, the wavelength of Newton's light and
+  the radius of his lens. YOUNGS_DOUBLE_SLIT, the separation and the screen distance of Young's own slits (the Bakerian
+  Lecture of 1802 and his *Course of Lectures*, 1807). POISSONS_SPOT, Arago's wavelength, disc distance and the observed
+  brightness of the spot (Fresnel, *Œuvres* vol. 1, Note I, and Arago's report of 1819). LIGHT_TUNNELS, Newton's
+  two-prism observation of light crossing a gap in the *Opticks* and a modern measured share against gap width.
+  SOAP_FILM_COLOURS, the index of a soap solution and a measured reflection spectrum of a draining film.
+
+  ANTI_REFLECTION_COATING, a measured reflectance of a magnesium fluoride layer on crown glass and Dodge's accuracy.
+  CHERENKOV_CONE, Cherenkov's angle measured in a liquid (1930s) and the Frank and Tamm intensity. WAVEGUIDE_CUTOFF, a
+  measured cutoff of parallel plates. LIFEGUARD_FERMAT, none (a thought experiment).
 
 ## Tier 11a (`docs/project/plans/archive/tier11a.md`, the register D11a.1 to D11a.15)
 
@@ -268,28 +280,28 @@ two rows were closed as below. Left:
   statements.
 - D11d.7: water's density at 0 °C and 0.1 MPa, to check `water()` against Table 3's 1.334344.
 - D11d.9: Edlén's 1966 paper itself; the dataset uses Birch and Downs's update as NIST prints it.
-- D11d.10: Fizeau and Breguet (1850), traced on 2026-10-07 to *C. R.* 30, 562–563: an announcement of the
-  apparatus (water 3 m, air 2.25 m, mirror 12 mm) with no result; their apparatus is in the OPTICS
-  dataset. Foucault's *C. R.* 55, 501 and 792 (1862) and Fizeau's *C. R.* 29, 90 (1849) are in `LIGHT_SPEED`.
-  Foucault's 1850 note prints no ratio of deviations ("sensiblement proportionnelles aux indices"), so no
-  row compares the water delay with a number.
-  Michelson's measured ratio of the speed in air to the speed in water is unread. His paper "On the velocity of
-  light in carbon disulphide and water" was sought on 2026-10-07 by a text search of the Internet Archive's scans of
-  the British Association's Reports for 1884 (Montreal) and 1885 (Aberdeen), and found in neither. Until it is read,
-  LIGHT_SLOWER_IN_WATER has no evidence row.
+- D11d.10: Fizeau and Breguet (1850), traced on 2026-10-07 to *C. R.* 30, 562–563: an announcement of the apparatus
+  (water 3 m, air 2.25 m, mirror 12 mm) with no result. Their apparatus is in the OPTICS dataset. Foucault's *C. R.* 55,
+  501 and 792 (1862) and Fizeau's *C.
+
+  R.* 29, 90 (1849) are in `LIGHT_SPEED`. Foucault's 1850 note prints no ratio of deviations ("sensiblement
+  proportionnelles aux indices"), so no row compares the water delay with a number. Michelson's measured ratio of the
+  speed in air to the speed in water is unread. His paper "On the velocity of light in carbon disulphide and water" was
+  sought on 2026-10-07 by a text search of the Internet Archive's scans of the British Association's Reports for 1884
+  (Montreal) and 1885 (Aberdeen), and found in neither. Until it is read, LIGHT_SLOWER_IN_WATER has no evidence row.
 - Michelson's carbon disulphide, read on 2026-10-07 and left out of every dataset: *Report of the British Association*
-  (Montreal, 1884), p. 654, https://archive.org/details/cihm_05877. A tube 2 feet long, the mirror at about 300 turns
-  a second, a deflection of 1 1/2 mm; "The ratio of the velocity in the liquid to that in air was found to be as one
-  to 1.75. The theoretical value is the refractive index of the liquid, or 1.65". A turning mirror times a pulse, so
-  the 1.75 is a group index, n_g = n − λ dn/dλ. The figure he set beside it is the phase index n, about 1.63 to 1.65.
-  He prints no uncertainty: entered, it is `simulation.data.stated`, its verdict undecided. It waits for a preset on
-  group velocity or on carbon disulphide, with a traced dispersion formula for the liquid from which the engine's
-  `indices.group_index` computes n_g at a stated wavelength; the engine has none yet.
+  (Montreal, 1884), p. 654, https://archive.org/details/cihm_05877. A tube 2 feet long, the mirror at about 300 turns a
+  second, a deflection of 1 1/2 mm; "The ratio of the velocity in the liquid to that in air was found to be as one to
+  1.75. The theoretical value is the refractive index of the liquid, or 1.65". A turning mirror times a pulse, so the
+  1.75 is a group index, n_g = n − λ dn/dλ. The figure he set beside it is the phase index n, about 1.63 to 1.65. He
+  prints no uncertainty: entered, it is `simulation.data.stated`, its verdict undecided. It waits for a preset on group
+  velocity or on carbon disulphide, with a traced dispersion formula for the liquid from which the engine's
+  `indices.group_index` computes n_g at a stated wavelength. The engine has none yet.
 - D11d.11: magnesium fluoride's index, traced on 2026-10-07 to Dodge, *Appl. Opt.* 23, 1980 (1984), Table I
   (the constants, from the publisher's abstract page); `mgf2()` holds them. Dodge's stated accuracy and
   Table II's indices are unread (the full text is behind the publisher), so the formula carries no spread.
-- Snell's own figures: his manuscript is lost, and Huygens's and Vossius's accounts of it carry no table
-  that a search reached; left out, with Ibn Sahl's. Ptolemy's table stands as the refraction table.
+- Snell's own figures: his manuscript is lost, and Huygens's and Vossius's accounts of it carry no table that a search
+  reached. Left out, with Ibn Sahl's. Ptolemy's table stands as the refraction table.
 - Fizeau's league of 25 to the degree: his 1849 note does not define it, so his 70948 stays in leagues,
   unconverted, and no comparison uses it.
 - Michelson and Morley's 1886 "possible error" of ±.02 (see the Tier 13b table above): the wikisource text
@@ -321,7 +333,11 @@ two rows were closed as below. Left:
 
 ## The book, Part III (Chapters 7 to 9, Interlude B)
 
-Sources the chapters cite whose passage was not read when they were written (`docs/book/dossiers/07.md` to `09.md`, `intb.md`). On 2026-10-07 the rest were traced and removed from this list (Westfall, the Principia's propositions, Cavendish's table, Newton's letter to Bentley, CODATA's section on G, Kepler's title pages, Richardson 1911, Bruns, Poincaré's memoir, Moore's title, Chenciner and Montgomery's figure, Maskelyne, Hutton, Siskind and Pearlmutter); what remains was tried and not reached.
+Sources the chapters cite whose passage was not read when they were written (`docs/book/dossiers/07.md` to `09.md`,
+`intb.md`). On 2026-10-07 the rest were traced and removed from this list (Westfall, the Principia's propositions,
+Cavendish's table, Newton's letter to Bentley, CODATA's section on G, Kepler's title pages, Richardson 1911, Bruns,
+Poincaré's memoir, Moore's title, Chenciner and Montgomery's figure, Maskelyne, Hutton, Siskind and Pearlmutter). What
+remains was tried and not reached.
 
 | Chapter | What is missing | Source to read |
 |---|---|---|
@@ -332,16 +348,23 @@ Sources the chapters cite whose passage was not read when they were written (`do
 
 ## The book, Chapter 10 (`docs/book/dossiers/10.md`)
 
-Traced on 2026-10-07 by fetching the sources themselves where they are open (Euler Archive, the Internet Archive, HAL, OpenAlex abstracts, Crossref); what remains was out of reach.
+Traced on 2026-10-07 by fetching the sources themselves where they are open (Euler Archive, the Internet Archive, HAL,
+OpenAlex abstracts, Crossref). What remains was out of reach.
 
 - Hudson and Ostro, *Science* 270, 84–86 (1995): the uncertainties of the periods (5.41 and 7.35 days) and of the dimensions (4.60 × 2.40 × 1.92 km). The abstract, read through OpenAlex, gives the values and calls 7.35 days "average for long-axis precession", but no uncertainties; science.org answered 403.
-- Bracewell and Garriott, *Nature* 182, 760–762 (20 September 1958): the account of Explorer 1's tumble and its timing after launch. Nature's page gives only the bibliographic data and the references (Munro and White, *Nature* 181, 104 (1958), among them); the PDF is paid. Wikipedia's account of Bracewell (the first explanation, 1958–59, of the spin instability by the Poinsot motion of a non-rigid body with internal friction) and Efroimsky's review (arXiv astro-ph/9911072) agree with the chapter's statement of the cause.
+- Bracewell and Garriott, *Nature* 182, 760–762 (20 September 1958): the account of Explorer 1's tumble and its timing
+  after launch. Nature's page gives only the bibliographic data and the references (Munro and White, *Nature* 181, 104
+  (1958), among them). The PDF is paid. Wikipedia's account of Bracewell (the first explanation, 1958–59, of the spin
+  instability by the Poinsot motion of a non-rigid body with internal friction) and Efroimsky's review (arXiv
+  astro-ph/9911072) agree with the chapter's statement of the cause.
 - Euler, E292, *Mémoires de l'Académie des sciences de Berlin* 14 (1765), pp. 154–193: the place of the equations in it (the Euler Archive confirms the pages, written 1751, and that it shows every body to have a set of three principal axes; the PDF answered 403).
 - Segner, *Specimen theoriae turbinum* (1755): the proof of three free axes. No scan found; Youschkevitch's Dictionary of Scientific Biography entry gives the title, Halle, 1755, and that Segner introduced the three principal axes.
 
 ## The book, Chapter 11 (`docs/book/dossiers/11.md`)
 
-Traced on 2026-10-07 by fetching the sources themselves where they are open (the ITF's technical booklet through the fetch tool, the Internet Archive for Crelle's *Journal*, Stanford for Boyd and Vandenberghe, Cornell's course page for Gottschalk, Lin and Manocha); what remains was out of reach.
+Traced on 2026-10-07 by fetching the sources themselves where they are open (the ITF's technical booklet through the
+fetch tool, the Internet Archive for Crelle's *Journal*, Stanford for Boyd and Vandenberghe, Cornell's course page for
+Gottschalk, Lin and Manocha). What remains was out of reach.
 
 - Bridges, Hatzes and Lin, *Nature* 309, 333–335 (1984): the coefficients of restitution of ice against speed, with their scatter. Only the abstract (preliminary results; the coefficient of ice particles at the impact speeds of Saturn's rings) was read; Heißelmann et al. (arXiv 1106.4760) give the range 1.5 × 10⁻⁴ to 2 × 10⁻² m/s and an exponential fall of e with speed. "Close to 1 at the lowest speeds" is unchecked.
 - Johnson, *Contact Mechanics* (1985), §11.1: Hertz's duration of impact, the constant 2.87, as printed. The book was not found open. The constant checks against Hertz's own 1882 factor (2 × 1.4716 = 2.9432, with the maximum approach (15/16)^{2/5} of the Hertz theory, 2.9432 × (15/16)^{2/5} = 2.868).
@@ -351,7 +374,9 @@ Traced on 2026-10-07 by fetching the sources themselves where they are open (the
 
 Traced on 2026-10-07; the GUM and the VIM read in full, these left untraced.
 
-- Stigler, *The History of Statistics* (Harvard University Press, 1986), p. 242: Bessel's naming of the probable error in 1815, read only in Verduin's chronology that cites it; and Bessel's own paper that first uses "wahrscheinliche Fehler".
+- Stigler, *The History of Statistics* (Harvard University Press, 1986), p. 242: Bessel's naming of the probable error
+  in 1815, read only in Verduin's chronology that cites it. And Bessel's own paper that first uses "wahrscheinliche
+  Fehler".
 - Birge, "The Calculation of Errors by the Method of Least Squares", *Phys. Rev.* 40, 207–227 (1932): the ratio as Birge defines it and his wording; read only in Crossref's record and in Bodnar and Eriksson's attribution.
 - Birge, "Probable Values of the General Physical Constants", *Rev. Mod. Phys.* 1, 1–73 (1929): content, read only in Crossref's record.
 - Legendre, *Nouvelles méthodes* (Paris, 1805), pp. 72–75, in the French original: read only in Ruger and Walker's translation.
@@ -374,7 +399,9 @@ Traced on 2026-10-07; Euler's chapter (in Bruce's translation), Hairer, Lubich a
 (in the preprint) and Cox on the arithmetic-geometric mean read; these left untraced.
 
 - W. Kutta, "Beitrag zur näherungsweisen Integration totaler Differentialgleichungen", *Z. Math. Phys.* 46 (1901): the date and the method, unread.
-- J. P. Boris, "Relativistic plasma simulation-optimization of a hybrid code", *Proc. Fourth Conf. Num. Sim. Plasmas* (1970), 3–67: read only as later bibliographies cite it.
+- J. P. Boris, "Relativistic plasma simulation-optimization of a hybrid code", *Proc. Fourth Conf. Num.
+
+  Sim. Plasmas* (1970), 3–67: read only as later bibliographies cite it.
 - W. K. Clifford, "Preliminary Sketch of Biquaternions", *Proc. London Math. Soc.* 4, 381–395: the paper, and its date (1873 in Delphenich, November 1871 as the volume's first date in Crossref).
 - L. F. Richardson (1911) and Richardson and Gaunt (1927): the pages where the extrapolation is set out (as Chapter 8's entry).
 - The original papers read only in Crossref's records: Verlet 1967, Runge 1895, Courant, Friedrichs and Lewy 1928, Alder and Wainwright 1959, Krawczyk 1969, Baumgarte 1972, Metropolis et al. 1953, Wolff 1989, Flyvbjerg and Petersen 1989, Benettin et al. 1980, Wengert 1964.
@@ -399,13 +426,29 @@ search summary, and each stays out of the datasets and out of every comparison u
 
 ## Tier 12, Miller and Kusch's atomic beams (D12.14, `simulation/datasets/miller_kusch.py`)
 
-The paper (R. C. Miller and P. Kusch, "Velocity Distributions in Potassium and Thallium Atomic Beams", *Phys. Rev.* 99, 1314–1321 (1955)) could not be read on 2026-10-07: the APS page, its PDF and the Semantic Scholar record are closed to this tool, and no open copy was found. The figure in the dataset is a scan of it as reproduced in P. J. Llanos, J. K. Miller and G. R. Hintz, arXiv:1312.0166 (2013), Figure 6, top, digitised (51 points, runs 97 and 99). Out of the datasets until the paper is read:
+The paper (R. C. Miller and P. Kusch, "Velocity Distributions in Potassium and Thallium Atomic Beams", *Phys. Rev.* 99,
+1314–1321 (1955)) could not be read on 2026-10-07: the APS page, its PDF and the Semantic Scholar record are closed to
+this tool, and no open copy was found.
 
-- The oven temperature of each run (runs 97 and 99) and its uncertainty. The plan's 870 K and 944 K for thallium came from secondary summaries and are unverified; the arXiv paper says only "an oven to 900 Celsius" for the potassium and thallium experiments, which no primary reading confirms. The comparison in MILLER_KUSCH_1955 needs no temperature, since the reduced velocity V takes the speed of the intensity maximum as its unit; it leaves the temperature untested.
+The figure in the dataset is a scan of it as reproduced in P. J. Llanos, J. K. Miller and G.
+
+R. Hintz, arXiv:1312.0166 (2013), Figure 6, top, digitised (51 points, runs 97 and 99). Out of the datasets until the
+paper is read:
+
+- The oven temperature of each run (runs 97 and 99) and its uncertainty. The plan's 870 K and 944 K for thallium came
+  from secondary summaries and are unverified. The arXiv paper says only "an oven to 900 Celsius" for the potassium and
+  thallium experiments, which no primary reading confirms. The comparison in MILLER_KUSCH_1955 needs no temperature,
+  since the reduced velocity V takes the speed of the intensity maximum as its unit. It leaves the temperature untested.
 - The slit's dimensions (the "oven slits designed to closely approximate the ideal aperture"), the rotor's length, radius, slot width and pitch, and its rates (the secondary says "up to 4000 rpm"); the detector.
 - The paper's own table of intensities, its error bars or its statement of precision, and the figure's number in the paper. The dataset's sigma is the scatter of the digitised points about a smooth curve, with the reading errors added.
-- What V is reduced by: the figure's axis puts the maximum at 1.0, and the abstract speaks of 0.3 to 2.5 times "the most probable velocity in the oven"; the paper's definition of V is unread.
-- The deviation from the deduced distribution, and its cause. The secondary quotes the paper: "It is seen that the largest discrepancies occur on the high velocity side of the maximum, where there is a small excess of atoms in the experimental distribution. It should be noted that the experimental points could be plotted with the high velocity side matched to the theoretical curve." The brief for this work spoke of a deviation at low speeds attributed to collisions near the slit; no source read attributes it to collisions near the slit, and the paper's wording on the low side, and on any collisions near the slit, is unread. The potassium data and the paper's other figures are unread too.
+- What V is reduced by: the figure's axis puts the maximum at 1.0, and the abstract speaks of 0.3 to 2.5 times "the most
+  probable velocity in the oven". The paper's definition of V is unread.
+- The deviation from the deduced distribution, and its cause. The secondary quotes the paper: "It is seen that the
+  largest discrepancies occur on the high velocity side of the maximum, where there is a small excess of atoms in the
+  experimental distribution. It should be noted that the experimental points could be plotted with the high velocity
+  side matched to the theoretical curve." The brief for this work spoke of a deviation at low speeds attributed to
+  collisions near the slit. No source read attributes it to collisions near the slit, and the paper's wording on the low
+  side, and on any collisions near the slit, is unread. The potassium data and the paper's other figures are unread too.
 
 ## Tier 5, Newton's world (`docs/project/plans/archive/scenarios.md`)
 
@@ -441,8 +484,8 @@ pp. 343-344; Carlip (2000), p. 1; the abstract of GW170817. Left untraced:
 - J. J. Thomson's drawing of the kink in the field of a stopped charge, which summaries credit to him: unnamed in
   the chapter until read.
 - The compression speed of steel, 5900 m/s (D11c.10): a primary table (Kaye and Laby).
-- Jackson, *Classical Electrodynamics*, 3rd ed., §6.7 and chap. 14, and Feynman, *Lectures*, vol. 2, §18-4: cited in
-  the further reading as Tier 11c's notes cite them; their sections unread in this session.
+- Jackson, *Classical Electrodynamics*, 3rd ed., §6.7 and chap. 14, and Feynman, *Lectures*, vol. 2, §18-4: cited in the
+  further reading as Tier 11c's notes cite them. Their sections unread in this session.
 
 ## The book, Chapter 22 (`docs/book/dossiers/22.md`)
 
@@ -451,7 +494,13 @@ pp. 343-344; Carlip (2000), p. 1; the abstract of GW170817. Left untraced:
 - E. Zermelo, Annalen der Physik 57 (1896) 485: read through Uffink.
 - R. Clausius, Annalen der Physik 125 (1865) 353–400: read in Hirst's translation of 1867.
 - J. C. Maxwell, *Theory of Heat*, first edition (London, 1871): the 1872 New York printing read; the first edition's date is untraced.
-- L. Szilard, Z. Phys. 53 (1929) 840: read in the English translation of 1964 (Behavioral Science 9, 301), the German unread. R. Landauer, IBM J. Res. Dev. 5 (1961) 183: read in the 2000 reprint. C. H. Bennett, Int. J. Theor. Phys. 21 (1982) 905: read through Maroney's SEP entry. A. Bérut et al., Nature 483 (2012) 187: the abstract only.
+- L. Szilard, Z. Phys. 53 (1929) 840: read in the English translation of 1964 (Behavioral Science 9, 301), the German
+  unread. R. Landauer, IBM J.
+
+  Res. Dev. 5 (1961) 183: read in the 2000 reprint. C. H. Bennett, Int.
+
+  J. Theor. Phys. 21 (1982) 905: read through Maroney's SEP entry. A. Bérut et al., Nature 483 (2012) 187: the abstract
+  only.
 - P. and T. Ehrenfest, Phys. Z. 8 (1907) 311; M. Kac, Bull. AMS 53 (1947) 1002, and *Probability and Related Topics in Physical Sciences* (1959), chap. III: the urns, the mean recurrence time and the ring, attributed as the tier's literature map gives them.
 - A. Einstein, Annalen der Physik 17 (1905) 549: read in Cowper's translation; Einstein's solid (Annalen 22, 1907) unread.
 - L. S. Ornstein on the grain's memory (Proc. Amsterdam, 1917–1919): unread.
@@ -483,7 +532,10 @@ Internet Archive's scan, and the Philosophical Transactions in the archive's OCR
 - L. Euler, "Sur la vibration des cordes" (E140), Mém. Berlin 4 (1750) 69–85: only the Euler Archive's record read; the paper and Struik's partial translation (*A Source Book in Mathematics*, 1969, 357–359) to read.
 - J. le R. d'Alembert, the "Suite" of the Recherches, Histoire de l'Académie de Berlin, année 1747, pp. 220 and after (pp. 230–232 in Aubin's excerpt): unread; the printing year of the volume (1749 or 1750) to fix from the title page.
 - M. G. Calkin, "Motion of a falling spring", Am. J. Phys. 61, 261–264 (1993): read through Cross and Wheatland's account (Sec. III B).
-- H. C. Hardy, D. Telfair and W. H. Pielemeier, J. Acoust. Soc. Am. 13, 226 (1942): the abstract only; whether ± 0.05 m/s is a standard uncertainty (already D9-era note in `simulation/datasets/sound.py`).
+- H. C. Hardy, D. Telfair and W. H.
+
+  Pielemeier, J. Acoust. Soc. Am. 13, 226 (1942): the abstract only; whether ± 0.05 m/s is a standard uncertainty
+  (already D9-era note in `simulation/datasets/sound.py`).
 - The Paris Academy's 1738 measurement that Laplace cites (337.18 m/s at 6 °C, his figure): its own report unread.
 - The CRC Handbook's table of sound speeds: the edition and page (D9.15).
 - The 1846 American edition of Motte's Principia: its publisher, read from the title page of the scan.
@@ -509,7 +561,9 @@ Traced on 2026-10-07: Newton's figures in Props. 36–37 (the 1846 Motte text) a
 ## Billiards (`simulation/presets/tier7_billiards.py`)
 
 - G.-G. Coriolis, *Théorie mathématique des effets du jeu de billard* (Paris: Carilian-Goeury, 1835): the first mathematical account of sliding, rolling and spin, cited by its title alone.
-- The restitution between two phenolic resin balls, measured: the scenes take e = 0.95 as a choice. Candidates found by search and not fetched from this session (the hosts were blocked): Mathavan, Jackson and Parkin's papers on billiard ball impacts (Loughborough, 2010 and after); the measurements with Tracker reported at fyysika.ee.
+- The restitution between two phenolic resin balls, measured: the scenes take e = 0.95 as a choice. Candidates found by
+  search and not fetched from this session (the hosts were blocked): Mathavan, Jackson and Parkin's papers on billiard
+  ball impacts (Loughborough, 2010 and after). The measurements with Tracker reported at fyysika.ee.
 - The ball's size and weight under the World Pool-Billiard Association's equipment rules (2¼ inches; 5½ to 6 ounces), and the sliding and rolling friction of ball on cloth: the scenes take 0.028575 m, 0.17 kg and μ = 0.2 as choices.
 
 ## The mission (`docs/project/plans/mission.md`, the register DM.1 to DM.36)
@@ -542,7 +596,7 @@ JPL Horizons. Each row is a figure a preset needs that these reads did not settl
 Traced on 2026-10-09. Still to read:
 
 - L. Euler, "Sur le frottement des corps solides", Mém. Acad. Sci. Berlin 4 (1748, printed 1750), 122-132 (E143): the
-  memoir's own pages (the Euler Archive's PDF stood behind a browser check); EULERS_SLOWLY_TILTED_PLANE rests on the
+  memoir's own pages (the Euler Archive's PDF stood behind a browser check). EULERS_SLOWLY_TILTED_PLANE rests on the
   Archive's record of its content, and on the handbook's steel.
 - Leonardo's codices (Forster II 124v, Codex Atlanticus, Arundel 187r): read through Hutchings (2016) only.
 - R. Sathre and T. Gorman on maple bearings greased with tallow (Hutchings's reference 58): through Hutchings only.

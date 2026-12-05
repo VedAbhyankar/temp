@@ -25,18 +25,18 @@ A Python file of two parts, and nothing else:
 2. the shots: the span of the scene's clock, the frame rate, the layout (which views and readings, where), the
    captions and their times.
 
-`python tools/film.py <script> --out <dir>` runs the scene on its clock, asks the viz layer for each frame, and
-writes into `<dir>` the film, the stills at the shots' marks, the run's log, the script itself and a README with
-the commit, the command, the readings at the end and the assumptions in force. The directory goes where the owner
-asks (`~/Desktop/renderings/<date>_<name>/` for now). A script stays short; a film that needs a line of physics
-in its script has found a missing call, and the call is added to the project.
+`python tools/film.py <script> --out <dir>` runs the scene on its clock, asks the viz layer for each frame, and writes
+into `<dir>` the film, the stills at the shots' marks, the run's log, the script itself and a README with the commit,
+the command, the readings at the end and the assumptions in force. The directory goes where the owner asks
+(`~/Desktop/renderings/<date>_<name>/` for now). A script stays short. A film that needs a line of physics in its script
+has found a missing call, and the call is added to the project.
 
 ## 3. The theme
 
-Films are drawn dark (the cinematic look the owner chose for them, 2026-10-19); the sandbox keeps dark text on
-white. Brightness on a log scale with its range stated, tint by a sign, bloom, glowing bodies with trails, captions
-in a light face, readouts in a fixed face. A picture that illustrates (a glow, a trail) is labelled as such in the
-README, the readings are the measurement.
+Films are drawn dark (the cinematic look the owner chose for them, 2026-10-19). The sandbox keeps dark text on white.
+Brightness on a log scale with its range stated, tint by a sign, bloom, glowing bodies with trails, captions in a light
+face, readouts in a fixed face. A picture that illustrates (a glow, a trail) is labelled as such in the README, the
+readings are the measurement.
 
 ## 4. The sprints
 
@@ -50,10 +50,10 @@ README, the readings are the measurement.
 
 ## Renderings: the films that show what the engine can do
 
-A running list of films to make, kept with `films.md`, which holds their pipeline and form: a script of Scene calls or
-a preset key, a layout in `viz/film/` that draws readings, the physics in `engine/`. Each film is rendered by
-`tools/film.py` into `~/Desktop/renderings/<date>_<name>/` with its script, log, stills and README. Ideas are added
-here as they come; a film made moves to the table at the end.
+A running list of films to make, kept with `films.md`, which holds their pipeline and form: a script of Scene calls or a
+preset key, a layout in `viz/film/` that draws readings, the physics in `engine/`. Each film is rendered by
+`tools/film.py` into `~/Desktop/renderings/<date>_<name>/` with its script, log, stills and README. Ideas are added here
+as they come. A film made moves to the table at the end.
 
 ### What a film of this project shows that another engine's would not
 
@@ -63,8 +63,8 @@ here as they come; a film made moves to the table at the end.
 2. A law is a switch. The same world side by side with a law bent (inverse-cube gravity, four axes, negative
    mass, restitution above 1, a world without the displacement current), so the viewer sees why our universe's
    laws are what they are.
-3. Idealisations named and relaxed. A rigid body that moves at once against one that waits for sound; a pull
-   that acts at once against one that arrives at c.
+3. Idealisations named and relaxed. A rigid body that moves at once against one that waits for sound. A pull that acts
+   at once against one that arrives at c.
 4. Exactness as spectacle. Event-driven gases where every collision is at its exact moment, and proven ranges
    that grow until the proof gives out. The moment where certainty ends is drawn.
 5. History restaged. The apparatus as built, the figures as recorded, the run beside them: Halley's return,
@@ -93,8 +93,8 @@ here as they come; a film made moves to the table at the end.
 
 The flagships above, then one or more for every tier, so the gallery covers the scope.
 
-- Tier 0. The range as a picture: a body on a line with its proven band, binary64 and the range arithmetic side by
-  side; the Patriot clock's drift to its 0.34 s (`PATRIOT_CLOCK`).
+- Tier 0. The range as a picture: a body on a line with its proven band, binary64 and the range arithmetic side by side.
+  The Patriot clock's drift to its 0.34 s (`PATRIOT_CLOCK`).
 - Tier 1. Norms as worlds: a circle under the taxicab and the maximum norms, the same orbit in each (`MANHATTAN_SPEEDS`).
 - Tier 2. Newton's laws bent: negative mass on a spring, direction-dependent inertia, Aristotle's world, in panels.
 - Tier 3. The energy ledger: a roller coaster with drag, its kinetic, potential and heat as flowing bars; Joule's

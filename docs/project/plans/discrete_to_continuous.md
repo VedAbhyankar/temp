@@ -19,7 +19,7 @@ Every passage from a discrete description to a continuous one is an assumption w
   81) when the error passes the run's tolerance.
 
 No threshold is chosen by taste. Where the mathematics gives a bound, the bound sets the threshold from the run's own
-tolerance; where it gives only an order, the passage is a labelled estimate, its label naming the order.
+tolerance. Where it gives only an order, the passage is a labelled estimate, its label naming the order.
 
 ## 2. The passages already in the code
 
@@ -47,27 +47,29 @@ continuous: named, its criterion computed, its model error carried"). The tier i
 A family for the passage, each a world (item 69) whose run shows the discrete description approaching the continuous
 one, with the criterion and the model error printed beside the two:
 
-1. A current from electrons: N carriers through a wire's cross-section, the current read over a window; its relative
+1. A current from electrons: N carriers through a wire's cross-section, the current read over a window. Its relative
    spread against 1/√N, and the steady I = dQ/dt it tends to.
-2. A chain becoming a string: N masses on springs with the total mass and length fixed; the normal-mode frequencies
+2. A chain becoming a string: N masses on springs with the total mass and length fixed. The normal-mode frequencies
    against the string's, with the (ka)²/24 error.
 3. A charged shell from point charges: the field inside falls toward zero as the charges spread evenly, Gauss's
    continuous shell the limit.
 4. A rod from lumps: the moment of inertia of N lumps against mL²/12, the O(1/N²) error.
 5. A gas's pressure: N discs in a box, the wall force's relative spread against 1/√N.
 6. Steps of time: one flight at dt, dt/2, dt/4; the global error against dt^p on a log scale.
-7. On the branches: Planck's sum against the Rayleigh–Jeans integral as kT/hν grows (14d); Bohr's orbit frequency
+7. On the branches: Planck's sum against the Rayleigh–Jeans integral as kT/hν grows (14d). Bohr's orbit frequency
    against the classical one as n grows (14b).
 
 ## 4. The book
 
 The passage becomes one of the book's threads, beside the five in `docs/book/OUTLINE.md`, taken up where the argument
-reaches it, with no set form per chapter (item 59): the real line and the float (Chapter 1); the derivative and
-the step (Part I); the rigid body as a limit (Part IV); the string from the chain (Part V); charge and current, with
-the delta and distributions (Part VII); the thermodynamic limit (Part VIII); and on to the quantum and the lattice.
-Each passage is told with its theorem and proof (the limit, the convergence, the remainder), the physics of why the
-discrete picture is the true one where it is (Millikan's drops, Perrin's count, shot noise), and its run. The book
-session owns `docs/book/`; the coordinator relays this section.
+reaches it, with no set form per chapter (item 59): the real line and the float (Chapter 1). The derivative and the step
+(Part I). The rigid body as a limit (Part IV). The string from the chain (Part V). Charge and current, with the delta
+and distributions (Part VII).
+
+The thermodynamic limit (Part VIII). And on to the quantum and the lattice. Each passage is told with its theorem and
+proof (the limit, the convergence, the remainder), the physics of why the discrete picture is the true one where it is
+(Millikan's drops, Perrin's count, shot noise), and its run. The book session owns `docs/book/`. The coordinator relays
+this section.
 
 ## 5. The order
 

@@ -1,20 +1,20 @@
 # Specification, part 3: unknowns and solving, shapes, spacetime
 
-Written 2026-12-01 on branch `language/part3-solving`, from `origin/language/design`, for the owner's note 159 (items
-4 to 6) and the coordinator's note 160 (items 4 to 6) in `docs/project/plans/owner_notes_2026-10-11.md`. It extends
+Written 2026-12-01 on branch `language/part3-solving`, from `origin/language/design`, for the owner's note 159 (items 4
+to 6) and the coordinator's note 160 (items 4 to 6) in `docs/project/plans/owner_notes_2026-10-11.md`. It extends
 `docs/project/plans/language_spec.md` (parts 1, 2a and 2b, cited as "the specification" with its rule ids). The
 companion document `docs/project/plans/language_part3_kernel.md` holds the kernel, the prelude, the defaults and the
-coverings; where this part needs a kernel type (a frame, a shape, a function) or a default record, it cites that
+coverings. Where this part needs a kernel type (a frame, a shape, a function) or a default record, it cites that
 document and adds nothing to it.
 
 Rules here are numbered U-1, U-2, and so on. Error codes new to this part are E440 to E446 (types), E620 to E622
 (counts, found by the checker) and E851 to E857 (the solve, found by the run); section 4 lists them. Build rows carry
 the prefixes BU (unknowns), BG (shapes) and BT (spacetime) and run after B41, the cutover of Tier 1 (section 5).
 
-Every number below is either exact, written as such, or printed with its range as the specification's printer writes
-it (K3): the value, then its two ends in parentheses. The slider-crank's numbers were computed in the engine's own
-arithmetic (`mathematics.quantity`, `mathematics.angles`, `mathematics.linear.general_solve`) on `9ffa8b65`; the
-scripts are reproduced in the build row BU5's test, which must give the same ends.
+Every number below is either exact, written as such, or printed with its range as the specification's printer writes it
+(K3): the value, then its two ends in parentheses. The slider-crank's numbers were computed in the engine's own
+arithmetic (`mathematics.quantity`, `mathematics.angles`, `mathematics.linear.general_solve`) on `9ffa8b65`. The scripts
+are reproduced in the build row BU5's test, which must give the same ends.
 
 ## Contents
 
@@ -28,10 +28,10 @@ scripts are reproduced in the build row BU5's test, which must give the same end
 ## 1. Unknowns and solving
 
 The owner's words (note 159, item 6): a free-body problem "is written by stating the parts, their dimensions, their
-joints and the known loads, with unknown values the system solves for; a value still unassignable when the scene
-reaches it is a failure". The coordinator's ruling (note 160, item 6): `unknown` declares a value the solver binds
-from the laws and the conditions; an unknown unbound at its first use is refused; conditions whose residual's range
-excludes zero are inconsistent.
+joints and the known loads, with unknown values the system solves for; a value still unassignable when the scene reaches
+it is a failure". The coordinator's ruling (note 160, item 6): `unknown` declares a value the solver binds from the laws
+and the conditions. An unknown unbound at its first use is refused. Conditions whose residual's range excludes zero are
+inconsistent.
 
 ### 1.1 The declaration
 
@@ -52,10 +52,10 @@ equation      = "equation" expr "=" expr NEWLINE ;
 
 U-1. An `unknown` statement declares a value the solver binds. It has one of two forms.
 
-- A named unknown, `unknown M : N m`, declares the name M in the program's one namespace (S4) with the type its
-  unit gives: Q(D, k) for a unit or `1`, and V(N, D, k) after the word `vector`, N the scene's axes (S34). The unit
-  after the colon stands with no number; this is the one place a unit stands alone, and the checker reads only its
-  dimension and angle exponent from it (S12).
+- A named unknown, `unknown M : N m`, declares the name M in the program's one namespace (S4) with the type its unit
+  gives: Q(D, k) for a unit or `1`, and V(N, D, k) after the word `vector`, N the scene's axes (S34). The unit after the
+  colon stands with no number. This is the one place a unit stands alone, and the checker reads only its dimension and
+  angle exponent from it (S12).
 - A held property, `unknown slider.x.x in [0 m, 1 m]`, names a property of a declared body that the program leaves
   unstated and that the joints fix (section 1.3). Its type is the property's own, so the colon and the type are
   refused there (E443).
@@ -83,14 +83,16 @@ w.scene:5:9-9: error E440: kicks is a count, and n is an unknown, a quantity the
   help: write the count; a param and a sweep (sweep n over 1, 2, 4, 8) run each value.
 ```
 
-The grammar stays LL(1): after the colon, FIRST(`unknown_type`) = {`'vector'`, UNIT, ONE}; after `unknown` and the
+The grammar stays LL(1): after the colon, FIRST(`unknown_type`) = {`'vector'`, UNIT, ONE}. After `unknown` and the
 reading, the four tokens `":"`, `"in"`, `"as"` and NEWLINE decide.
 
 U-2. An unknown's range, `in [L, U]`, is the box the solver searches and a claim of the program: a solution outside it
 is no solution of this program. L and U have the unknown's type, L below U (E731's rule, S40). For a vector the box is
 taken component by component. The range is optional where every equation that holds the unknown is affine in the
-unknowns (U-12), and required where one is not (E442). A linear solve whose answer leaves the stated range is
-refused at the run (E857). Two kinds of unknown need no stated range in a nonlinear block of stage 1 (U-8):
+unknowns (U-12), and required where one is not (E442).
+
+A linear solve whose answer leaves the stated range is refused at the run (E857). Two kinds of unknown need no stated
+range in a nonlinear block of stage 1 (U-8):
 
 - an unstated angle of a body takes one full turn, −180° to 180°, as its box, since every angle lies in a turn and the
   box makes no claim;
@@ -118,11 +120,12 @@ joints'.
 U-5. `motion R = V` holds a reading of a body's motion at V through the run: `crank.omega` (the angular velocity),
 `crank.angle`, `cart.v`, `cart.x`. A held reading is a constraint on the body that depends on time, the driver of
 mechanism theory (E. J. Haug, *Computer-Aided Kinematics and Dynamics of Mechanical Systems*, 1989, chapter 3, the
-driving constraints). Its equations are the reading's value and its first and second derivatives in time:
-`motion crank.omega = 30 rad/s` gives ω = 30 rad/s and α = 0 at every moment, and θ(t) = θ(0) + ω t. The driver's
-reaction, the torque or force it takes to hold the motion, is a multiplier (U-10). Where the program also declares an
-unknown load on the driven body (`torque drive on crank = M`), the multiplier and that load are one unknown, and the
-solve binds M.
+driving constraints). Its equations are the reading's value and its first and second derivatives in time: `motion
+crank.omega = 30 rad/s` gives ω = 30 rad/s and α = 0 at every moment, and θ(t) = θ(0) + ω t.
+
+The driver's reaction, the torque or force it takes to hold the motion, is a multiplier (U-10). Where the program also
+declares an unknown load on the driven body (`torque drive on crank = M`), the multiplier and that load are one unknown,
+and the solve binds M.
 
 U-6. `equation E1 = E2` adds the equation E1 − E2 = 0. Both sides have one type (E409). At least one unknown stands
 in it (E444): an equation of known values binds nothing, and `compare E1 with E2` sets two known values side by side
@@ -145,8 +148,8 @@ A `reaction` line names a body the joint holds (E445).
 U-8. The solve at a moment runs in three stages, each a system of equations with its own unknowns.
 
 1. The configuration. The joints' equations at the level of places, C(q) = 0, bind every place and angle the program
-   leaves unstated (`slider.x`, `rod.angle`); the program's given places and the held motions at that moment are
-   known values. These equations are nonlinear in the angles.
+   leaves unstated (`slider.x`, `rod.angle`). The program's given places and the held motions at that moment are known
+   values. These equations are nonlinear in the angles.
 2. The velocities. Their time derivative, J(q) q̇ = −∂C/∂t, binds the unstated velocities; J = ∂C/∂q is the
    constraint Jacobian. These equations are linear in q̇.
 3. The accelerations and the forces. The laws of each body (U-9) with each joint's reaction as a multiplier (U-10),
@@ -167,21 +170,25 @@ each a primitive of the kernel bound to its assumption (`language_part3_kernel.m
 A body in a plane gives 3 equations; in space, 6. Each torque is taken about G: a force F at the point P adds
 (P − G) × F. A link (U-16) gives the same equations with m = 0 and I_G = 0.
 
-U-10. A joint's reaction is Lagrange's multiplier of its constraint. A constraint C(q) = 0 that does no work (A8.5)
-acts on the bodies with the generalised force Jᵀ λ, where λ has one component for each row of C (J.-L. Lagrange,
-*Mécanique analytique*, 1788, part 1, section 4; Haug 1989, section 6.2). For a hinge that pins the point P_a of
-body a to the point P_b of body b, C = P_b − P_a, two rows in a plane. Its Jacobian on body b's coordinates (x_b,
-θ_b) is [I, ∂P_b/∂θ_b], with ∂P_b/∂θ_b = k × (P_b − x_b), so Jᵀ λ on body b is the force λ at P_b and the torque
-(P_b − x_b) × λ; on body a it is −λ at P_a with its torque. The multiplier λ is the force the joint exerts on b. A
-slide that holds the point P of a body on the line through O along the unit vector u, with the body's angle fixed,
-has C = ((P − O) · n, θ − θ₀), n = k × u, two rows: λ₁ is the push along n, and λ₂ the moment that keeps the angle.
-Its frictionless row along u is absent, so the reaction has no component along the slide (A8.5).
+U-10. A joint's reaction is Lagrange's multiplier of its constraint. A constraint C(q) = 0 that does no work (A8.5) acts
+on the bodies with the generalised force Jᵀ λ, where λ has one component for each row of C (J.-L. Lagrange, *Mécanique
+analytique*, 1788, part 1, section 4; Haug 1989, section 6.2). For a hinge that pins the point P_a of body a to the
+point P_b of body b, C = P_b − P_a, two rows in a plane.
 
-U-11. The checker counts each stage before the run. It builds the bipartite graph of the stage's equations and
-unknowns, an edge where an unknown appears in an equation, finds a maximum matching (J. E. Hopcroft and R. M. Karp,
-SIAM Journal on Computing 2, 225, 1973), and decomposes the graph by A. L. Dulmage and N. S. Mendelsohn's method
-(Canadian Journal of Mathematics 10, 517, 1958; the algorithm of A. Pothen and C.-J. Fan, ACM Transactions on
-Mathematical Software 16, 303, 1990) into three parts:
+Its Jacobian on body b's coordinates (x_b, θ_b) is [I, ∂P_b/∂θ_b], with ∂P_b/∂θ_b = k × (P_b − x_b), so Jᵀ λ on body b
+is the force λ at P_b and the torque (P_b − x_b) × λ. On body a it is −λ at P_a with its torque. The multiplier λ is the
+force the joint exerts on b. A slide that holds the point P of a body on the line through O along the unit vector u,
+with the body's angle fixed, has C = ((P − O) · n, θ − θ₀), n = k × u, two rows: λ₁ is the push along n, and λ₂ the
+moment that keeps the angle. Its frictionless row along u is absent, so the reaction has no component along the slide
+(A8.5).
+
+U-11. The checker counts each stage before the run. It builds the bipartite graph of the stage's equations and unknowns,
+an edge where an unknown appears in an equation, finds a maximum matching (J. E. Hopcroft and R.
+
+M. Karp, SIAM Journal on Computing 2, 225, 1973), and decomposes the graph by A. L. Dulmage and N. S.
+
+Mendelsohn's method (Canadian Journal of Mathematics 10, 517, 1958; the algorithm of A. Pothen and C.-J. Fan, ACM
+Transactions on Mathematical Software 16, 303, 1990) into three parts:
 
 - the underdetermined part, unknowns that some equation cannot reach: E621 names them;
 - the overdetermined part, equations left over after every unknown is matched: these are checked as residuals
@@ -193,20 +200,21 @@ Modelica's balanced models make the same count, equation by equation, for each c
 *Modelica Language Specification* 3.6, 2023, section 4.7). An unknown in no equation at all is refused at its
 declaration (E620).
 
-U-12. The degree of an expression in the unknowns is found bottom-up with its type (S10): a known value has degree 0,
-an unknown 1; a sum takes the larger degree, a product the sum of its factors' degrees, a quotient by an expression of
-degree 0 its numerator's; a quotient by an unknown, a power above one and any function of an unknown (`sin`, `norm`,
-`sqrt`) are nonlinear. An equation of degree at most 1 is affine in the unknowns, and its coefficients are found
-exactly by one evaluation with dual numbers (`mathematics.calculus.Dual`, A5.18). Stage 1 is nonlinear wherever an
-unstated angle enters; stages 2 and 3 are affine by construction.
+U-12. The degree of an expression in the unknowns is found bottom-up with its type (S10): a known value has degree 0, an
+unknown 1. A sum takes the larger degree, a product the sum of its factors' degrees, a quotient by an expression of
+degree 0 its numerator's. A quotient by an unknown, a power above one and any function of an unknown (`sin`, `norm`,
+`sqrt`) are nonlinear. An equation of degree at most 1 is affine in the unknowns, and its coefficients are found exactly
+by one evaluation with dual numbers (`mathematics.calculus.Dual`, A5.18).
+
+Stage 1 is nonlinear wherever an unstated angle enters. Stages 2 and 3 are affine by construction.
 
 ### 1.4 Linear systems with ranges
 
 U-13. An affine block A u = b is solved in the engine's arithmetic, its entries quantities with ranges. Gaussian
 elimination carried out with intervals encloses every solution of every point system inside the ranges, the united
-solution set, wherever no pivot's range holds zero; a run of the elimination in which every pivot's range excludes zero
-also proves every matrix inside the ranges nonsingular (A. Neumaier, *Interval Methods for Systems of Equations*,
-1990, sections 4.4 and 4.5). A pivot whose range holds zero refuses the block as singular (E853, A0.11).
+solution set, wherever no pivot's range holds zero. A run of the elimination in which every pivot's range excludes zero
+also proves every matrix inside the ranges nonsingular (A. Neumaier, *Interval Methods for Systems of Equations*, 1990,
+sections 4.4 and 4.5). A pivot whose range holds zero refuses the block as singular (E853, A0.11).
 
 The engine has `mathematics.linear.general_solve` (Tier 10), Gaussian elimination with the pivot chosen by the size of
 its middle, which runs in either arithmetic. Two things are added (build row BU1):
@@ -217,13 +225,13 @@ its middle, which runs in either arithmetic. Two things are added (build row BU1
   `interval_solve` scales each row by its equation's unit and each column by its unknown's (the unknown's stated range,
   or its unit) and chooses the pivot with the largest lower bound of |a_ij| on the scaled system.
 - A singular block is reported with its reason. The nominal matrix's null vector, found by the same elimination on the
-  middles, names the unknowns that can change together with no change of the residuals; the message gives them in the
+  middles, names the unknowns that can change together with no change of the residuals. The message gives them in the
   program's names (section 1.8).
 
-The enclosure grows where the matrix's entries share one cause. The slider-crank's toleranced case (section 1.6)
-shows the size: the elimination gives the torque within ±0.124 N m where a sample of 81 corners and midpoints spans
-±0.093 N m. A preconditioned Krawczyk step on the parametric system, the same test as U-14 with the parameters' ranges
-inside it, narrows the hull; it is part of row BU3.
+The enclosure grows where the matrix's entries share one cause. The slider-crank's toleranced case (section 1.6) shows
+the size: the elimination gives the torque within ±0.124 N m where a sample of 81 corners and midpoints spans ±0.093 N
+m. A preconditioned Krawczyk step on the parametric system, the same test as U-14 with the parameters' ranges inside it,
+narrows the hull. It is part of row BU3.
 
 ### 1.5 Nonlinear systems
 
@@ -233,12 +241,14 @@ searches a param's range (W10). For the system F(u) = 0 on a box X with centre c
     K(X) = c − Y F(c) + (I − Y F'(X)) (X − c),
 
 with F'(X) the Jacobian's range over the whole box, found by dual numbers seeded on the box (`mathematics.slopes`,
-A5.23). If K(X) lies inside X, F has exactly one zero in X, and it lies in K(X) (R. Krawczyk, Computing 4, 187, 1969;
-R. E. Moore, R. B. Kearfott and M. J. Cloud, *Introduction to Interval Analysis*, 2009, chapter 8). The search:
+A5.23). If K(X) lies inside X, F has exactly one zero in X, and it lies in K(X) (R. Krawczyk, Computing 4, 187, 1969; R.
+E. Moore, R.
+
+B. Kearfott and M. J. Cloud, *Introduction to Interval Analysis*, 2009, chapter 8). The search:
 
 1. A cell whose F(X) excludes zero holds no solution and is discarded, with its F(X) in the record.
-2. A cell whose K(X) lies inside it holds one solution, proven; K(X) is that solution's range, narrowed by
-   ε-inflation (S. M. Rump, 1983) as `physics.analytical.krawczyk.inflated_krawczyk` does.
+2. A cell whose K(X) lies inside it holds one solution, proven. K(X) is that solution's range, narrowed by ε-inflation
+   (S. M. Rump, 1983) as `physics.analytical.krawczyk.inflated_krawczyk` does.
 3. Any other cell is halved along its widest unknown, scaled by its range.
 
 The search ends when no cell is open. It runs at most 1000 cells, D21's bound for `find`; at the bound it reports the
@@ -246,7 +256,7 @@ cells still open (E856). One proven cell binds the unknowns. No cell is E854; tw
 solutions, E855, each printed, and a narrower range in the program chooses between them.
 
 The engine's Krawczyk test lives in `physics/analytical/krawczyk.py` (Tier 10, A10.8) and takes dimensionless
-quantities. Row BU3 moves it into `mathematics/` with the scaling of U-13 and the bisection; Tier 10's implicit step
+quantities. Row BU3 moves it into `mathematics/` with the scaling of U-13 and the bisection. Tier 10's implicit step
 keeps its own calls through the moved function.
 
 A nonlinear example on the slider-crank of section 1.6: with F = 100 N given, which crank angles θ need M = −5 N m?
@@ -274,13 +284,12 @@ link rod
   shape segment 0.4 m
 ```
 
-A link is a rigid body with m = 0 and I_G = 0 in its laws (U-9). It needs Tier 8 and the assumption it makes,
-registered as A8.31, "A link's mass is neglected against its loads": its weight m g and its inertia forces m a_G and
-I_G α are left out. The first omitted terms are those three, so a program that knows the part's mass states the
-model error (owner item 72): `model error "the rod's weight" 0.6 kg * 9.82 m/s^2 * 0.2 m by "first omitted term"
-from "the rod's mass, 0.6 kg, from the drawing"`. A link's accelerations cannot be unknowns of stage 3 (its mass
-matrix is singular, A10.3); a program in which they are is refused (E446), and the help names the driver or the mass
-that removes them.
+A link is a rigid body with m = 0 and I_G = 0 in its laws (U-9). It needs Tier 8 and the assumption it makes, registered
+as A8.31, "A link's mass is neglected against its loads": its weight m g and its inertia forces m a_G and I_G α are left
+out. The first omitted terms are those three, so a program that knows the part's mass states the model error (owner item
+72): `model error "the rod's weight" 0.6 kg * 9.82 m/s^2 * 0.2 m by "first omitted term" from "the rod's mass, 0.6 kg,
+from the drawing"`. A link's accelerations cannot be unknowns of stage 3 (its mass matrix is singular, A10.3). A program
+in which they are is refused (E446), and the help names the driver or the mass that removes them.
 
 ### 1.6 The slider-crank, in equilibrium
 
@@ -289,12 +298,12 @@ The owner's figure (`~/Desktop/temp.gif`): crank 1 pinned at A to the ground 0, 
 the reactions F01 (the ground on the crank, at A), F03 (the ground on the slider), F32 (the slider on the rod, at C)
 and F21 (the rod on the crank, at B).
 
-The data, each exact as a design value: AB = r = 0.1 m, BC = L = 0.4 m, crank angle θ = 120° from the slide's
-direction, F = 100 N along −x (toward A), M unknown. The parts are links (U-16). The mechanism lies in a horizontal
-plane, so the planet's pull is normal to the plane and is borne by the bearings outside the planar model; with no
-mass and no weight in the plane, the links' neglected masses change no equation of equilibrium (the model error of
-U-16 is zero here). A and the slide's line are taken as the origin and the x axis; angles count counterclockwise, and
-a torque is positive counterclockwise.
+The data, each exact as a design value: AB = r = 0.1 m, BC = L = 0.4 m, crank angle θ = 120° from the slide's direction,
+F = 100 N along −x (toward A), M unknown. The parts are links (U-16). The mechanism lies in a horizontal plane, so the
+planet's pull is normal to the plane and is borne by the bearings outside the planar model. With no mass and no weight
+in the plane, the links' neglected masses change no equation of equilibrium (the model error of U-16 is zero here). A
+and the slide's line are taken as the origin and the x axis. Angles count counterclockwise, and a torque is positive
+counterclockwise.
 
 The mobility. Three moving parts, four joints of one freedom each (three pins and the slide): Grübler's count gives
 3 (4 − 1) − 2 · 4 = 1 freedom, which the stated angle θ fixes. The configuration has 9 coordinates and 8 joint rows
@@ -369,9 +378,8 @@ The equations, from the free-body diagrams. With B = r (cos θ, sin θ) and C = 
 In closed form, M = −F r sin(θ + β) / cos β. The principle of virtual work gives the same torque independently: with
 the crank turning at ω, the slider moves at v_C = −r ω sin(θ + β) / cos β, and M ω + (−F) v_C = 0.
 
-The numbers, from the nine equations solved as one 9 × 9 block by `mathematics.linear.general_solve` in the
-engine's arithmetic (inputs exact; the ranges are the rounding alone); x_C and λ come from stage 1 and the closed
-form:
+The numbers, from the nine equations solved as one 9 × 9 block by `mathematics.linear.general_solve` in the engine's
+arithmetic (inputs exact; the ranges are the rounding alone). X_C and λ come from stage 1 and the closed form:
 
 | Quantity | Value (ends) | Unit |
 |---|---|---|
@@ -385,11 +393,11 @@ form:
 | F03 | (0, 22.17663812863719 (22.176638128637095 to 22.176638128637287)) | N |
 | M03 | 0, exact | N m |
 
-The x components 100 N and −100 N are exact: the slider's balance along x gives F32_x = −F with coefficient one, and
-the rest pass it on by additions of exact terms. The closed form by hand gives the same values, the x components
-within 4.3 × 10⁻¹³ N, since λ e_x divides and multiplies by e_x. M is negative, so the
-torque turns clockwise, as the figure draws it. The figure draws each reaction in an assumed sense; a component of the
-opposite sign acts the other way. F01 points to the right and down, F21 and F32 to the left and up, F03 up.
+The x components 100 N and −100 N are exact: the slider's balance along x gives F32_x = −F with coefficient one, and the
+rest pass it on by additions of exact terms. The closed form by hand gives the same values, the x components within 4.3
+× 10⁻¹³ N, since λ e_x divides and multiplies by e_x. M is negative, so the torque turns clockwise, as the figure draws
+it. The figure draws each reaction in an assumed sense. A component of the opposite sign acts the other way. F01 points
+to the right and down, F21 and F32 to the left and up, F03 up.
 
 What the language prints for `python tools/world.py run slider_crank_statics.scene`:
 
@@ -415,16 +423,16 @@ written in the program with `+-`), the elimination gives:
 | F03 | (0, 22.17663812863719 (21.87772809724476 to 22.477326449320821)) | N |
 | x_C | 0.3405124837953328 (0.3401467471236396 to 0.34087778849317974) | m |
 
-The sampled hull of M over the 81 combinations of each input's two ends and middle is −7.6447 N m to −7.4585 N m,
-inside the enclosure; the enclosure is 33 % wider (U-13).
+The sampled hull of M over the 81 combinations of each input's two ends and middle is −7.6447 N m to −7.4585 N m, inside
+the enclosure. The enclosure is 33 % wider (U-13).
 
 ### 1.7 The slider-crank in motion
 
 The same mechanism in a vertical plane on the Earth, the crank driven at a constant ω = 30 rad/s (exact, about 286
-revolutions a minute), the rod a uniform bar of 1.2 kg (exact), the slider a block of 0.5 kg (exact), the crank a
-link. The rod's moment of inertia about its centre is m L² / 12 = 0.016 kg m² (A6.2, a box of height zero). The
-planet's pull is the record's, g = 9.82022 ± 3.5 × 10⁻⁶ m/s² (`surface_pull(earth)`, A5.27); over the mechanism's
-height of 0.1 m the uniform field's first omitted term is 2 g Δh / R = 3.1 × 10⁻⁷ m/s², below g's own radius.
+revolutions a minute), the rod a uniform bar of 1.2 kg (exact), the slider a block of 0.5 kg (exact), the crank a link.
+The rod's moment of inertia about its centre is m L² / 12 = 0.016 kg m² (A6.2, a box of height zero). The planet's pull
+is the record's, g = 9.82022 ± 3.5 × 10⁻⁶ m/s² (`surface_pull(earth)`, A5.27). Over the mechanism's height of 0.1 m the
+uniform field's first omitted term is 2 g Δh / R = 3.1 × 10⁻⁷ m/s², below g's own radius.
 
 ```
 language 2
@@ -473,7 +481,7 @@ ask M max
 
 The given motion leaves no freedom: θ(t) = 120° + ω t, and every place, velocity and acceleration follows from the
 joints. Such a program is kinematically determined (U-17), so the run solves the three stages at each step from the
-driver, with no integrator; its answers are proven.
+driver, with no integrator. Its answers are proven.
 
 The kinematics at θ = 120°, from differentiating y_C = r sin θ + L sin φ = 0 twice, φ = −β the rod's angle:
 
@@ -510,20 +518,20 @@ M ω + P_F + P_g − dK/dt = 0. In the engine's arithmetic:
 | dK/dt | −164.27873057082806 (−164.27873057083047 to −164.27873057082564) | W |
 | the balance | 2.8 × 10⁻¹⁴ (−3.016 × 10⁻⁷ to 3.016 × 10⁻⁷) | W |
 
-The balance's range holds zero, so the two laws agree. Over one turn the torque swings from about −13.96 N m near
-θ = 107.6° to about 13.63 N m near θ = 254.7°, and its mean is zero within the float sum's rounding: the load F is
-constant in direction, so its work over a closed cycle is zero, as is the weight's and the change of kinetic energy.
-These three figures are float estimates from 3600 samples; the run's `M min` and `M max` give them with their ranges.
+The balance's range holds zero, so the two laws agree. Over one turn the torque swings from about −13.96 N m near θ =
+107.6° to about 13.63 N m near θ = 254.7°, and its mean is zero within the float sum's rounding: the load F is constant
+in direction, so its work over a closed cycle is zero, as is the weight's and the change of kinetic energy. These three
+figures are float estimates from 3600 samples. The run's `M min` and `M max` give them with their ranges.
 
 U-17. A program whose drivers and given places leave zero freedom after stage 1 is kinematically determined. Its run
-steps the clock and, at each step's end, solves the three stages from the drivers at that time; it makes no
-integrator step, and the step size sets only where the answers are sampled. A program with freedom left steps the free
-coordinates by its integrator (the Tier 8 solver, A8.4), and its unknowns are bound at each step by a stage-3 solve on
-the step's state; its answers carry the World's ranges and are labelled estimated where those are (A5.6, A8.8).
+steps the clock and, at each step's end, solves the three stages from the drivers at that time. It makes no integrator
+step, and the step size sets only where the answers are sampled. A program with freedom left steps the free coordinates
+by its integrator (the Tier 8 solver, A8.4), and its unknowns are bound at each step by a stage-3 solve on the step's
+state. Its answers carry the World's ranges and are labelled estimated where those are (A5.6, A8.8).
 
-U-18. An unknown is bound at each moment its value is read: once, at the stop, in a program that stops at 0 s; at
-each step in a run. Its value is a reading of the run with a trace, so `M at 0 s`, `M max` and `M at landing` are
-answered by W6.
+U-18. An unknown is bound at each moment its value is read: once, at the stop, in a program that stops at 0 s. At each
+step in a run. Its value is a reading of the run with a trace, so `M at 0 s`, `M max` and `M at landing` are answered by
+W6.
 
 ### 1.8 An underdetermined program and the toggle
 
@@ -583,9 +591,9 @@ toggle clamps use.
 ## 2. Shapes and mathematical objects
 
 The owner's note 159, item 5: shapes and pure mathematical entities can be built. The coordinator's ruling (note 160,
-item 5): they are values of the kernel, their derived properties proven functions. The kernel's document gives the
-types Shape and Function their place among the kernel's types; this section gives their constructors, their
-properties, the proofs of the properties and the body's use of a shape.
+item 5): they are values of the kernel, their derived properties proven functions. The kernel's document gives the types
+Shape and Function their place among the kernel's types. This section gives their constructors, their properties, the
+proofs of the properties and the body's use of a shape.
 
 ### 2.1 Shapes as values
 
@@ -605,16 +613,16 @@ body's shape (U-26). The shapes, by what they cover:
 | `sphere(c, r)` | the surface at distance r from c, in three axes | a surface | 1 |
 | `ball(c, r)` | the solid inside a sphere | a solid | 1 |
 
-A circle is a curve and a disc the region it bounds; a sphere is a surface and a ball the solid it bounds. Each pair
-has different properties (a circle has a length and no area). The version 1 words of the body's `shape` property
-stay: `shape disc 0.2 m` is `disc((0, 0) m, 0.2 m)`, `shape box 0.4 m by 0.1 m` is `box((0, 0) m, 0.4 m, 0.1 m)`,
-`shape ring 0.2 m` is `circle((0, 0) m, 0.2 m)` with its mass on the curve, `shape dumbbell 0.3 m` is the two points
-(±0.15, 0) m with half the mass at each, and the new `shape segment 0.4 m` is `segment((-0.2, 0) m, (0.2, 0) m)`.
+A circle is a curve and a disc the region it bounds. A sphere is a surface and a ball the solid it bounds. Each pair has
+different properties (a circle has a length and no area). The version 1 words of the body's `shape` property stay:
+`shape disc 0.2 m` is `disc((0, 0) m, 0.2 m)`, `shape box 0.4 m by 0.1 m` is `box((0, 0) m, 0.4 m, 0.1 m)`, `shape ring
+0.2 m` is `circle((0, 0) m, 0.2 m)` with its mass on the curve, `shape dumbbell 0.3 m` is the two points (±0.15, 0) m
+with half the mass at each, and the new `shape segment 0.4 m` is `segment((-0.2, 0) m, (0.2, 0) m)`.
 
-U-21. A polygon is simple: no two of its sides cross, and no corner repeats. The checker decides each pair of sides
-by the signs of four orientation determinants on the corners' ranges (the narrow phase's test, A7.1); a sign whose
-range holds zero is undecided, and the polygon is refused (E406, A0.11). The corners may run either way; the polygon
-keeps their order and its signed area tells the direction.
+U-21. A polygon is simple: no two of its sides cross, and no corner repeats. The checker decides each pair of sides by
+the signs of four orientation determinants on the corners' ranges (the narrow phase's test, A7.1). A sign whose range
+holds zero is undecided, and the polygon is refused (E406, A0.11). The corners may run either way. The polygon keeps
+their order and its signed area tells the direction.
 
 U-22. Three constructions build a shape from others.
 
@@ -640,21 +648,22 @@ carries the range of every point its inputs allow.
 
 The formulas, each derived where it is first used, with its proof's source:
 
-- A polygon's area. Green's theorem turns the area into a sum over the boundary, A = ½ ∮ (x dy − y dx). On the side
-  from (x_i, y_i) to (x_{i+1}, y_{i+1}), with x and y linear in a parameter, the integral is c_i = x_i y_{i+1} −
-  x_{i+1} y_i, so A = ½ Σ c_i, the surveyor's formula (A. L. F. Meister, 1769; C. F. Gauss, 1795). The sign of A gives
-  the corners' direction; `area` returns |A|.
+- A polygon's area. Green's theorem turns the area into a sum over the boundary, A = ½ ∮ (x dy − y dx). On the side from
+  (x_i, y_i) to (x_{i+1}, y_{i+1}), with x and y linear in a parameter, the integral is c_i = x_i y_{i+1} − x_{i+1} y_i,
+  so A = ½ Σ c_i, the surveyor's formula (A. L. F.
+
+  Meister, 1769; C. F. Gauss, 1795). The sign of A gives the corners' direction; `area` returns |A|.
 - Its centroid. By Green's theorem with P = 0, Q = x²/2, ∬ x dA = ½ ∮ x² dy, and on each side the integral is
   c_i (x_i + x_{i+1}) / 6, so C_x = Σ c_i (x_i + x_{i+1}) / (6 A), and C_y likewise with y.
-- Its second moment about the origin. ∬ y² dA = −⅓ ∮ y³ dx, and ∬ x² dA = ⅓ ∮ x³ dy; on each side these give
-  c_i (y_i² + y_i y_{i+1} + y_{i+1}²) / 12 and c_i (x_i² + x_i x_{i+1} + x_{i+1}²) / 12. Their sum J_O = Σ c_i (x_i² +
-  x_i x_{i+1} + x_{i+1}² + y_i² + y_i y_{i+1} + y_{i+1}²) / 12 is the polar second moment (C. Steger, "On the
-  calculation of arbitrary moments of polygons", technical report FGBV-96-05, Technische Universität München, 1996).
+- Its second moment about the origin. ∬ y² dA = −⅓ ∮ y³ dx, and ∬ x² dA = ⅓ ∮ x³ dy. On each side these give c_i (y_i² +
+  y_i y_{i+1} + y_{i+1}²) / 12 and c_i (x_i² + x_i x_{i+1} + x_{i+1}²) / 12. Their sum J_O = Σ c_i (x_i² + x_i x_{i+1} +
+  x_{i+1}² + y_i² + y_i y_{i+1} + y_{i+1}²) / 12 is the polar second moment (C. Steger, "On the calculation of arbitrary
+  moments of polygons", technical report FGBV-96-05, Technische Universität München, 1996).
 - Its moment of inertia. With the mass m spread evenly, the density is ρ = m / A and I_O = ρ J_O. About the centroid,
   I_C = I_O − m |C|², the parallel axis theorem read backward (A6.2, `physics.rotation.closed_form.parallel_axis`).
 - A segment's and a polyline's length: Σ |p_{i+1} − p_i|, each norm Euclid's (A1.26). A segment's inertia about its
   midpoint is m ℓ² / 12, the thin rod, which `Box` with height zero gives (A6.2).
-- A circle's length 2π r and a disc's area π r², with π's range (A1.9); a disc's inertia about its centre ½ m r², a
+- A circle's length 2π r and a disc's area π r², with π's range (A1.9). A disc's inertia about its centre ½ m r², a
   ring's m r², a ball's ⅖ m r² (A6.2).
 
 A worked case. The L-shaped plate `polygon((0, 0) m, (0.3, 0) m, (0.3, 0.1) m, (0.1, 0.1) m, (0.1, 0.2) m, (0, 0.2) m)`
@@ -682,8 +691,8 @@ function      = "function" NAME "(" parameter { "," parameter } ")" "=" expr NEW
 parameter     = NAME ":" [ 'vector' ] ( unit | ONE ) ;
 ```
 
-The body may call other functions and use lets; a function that calls itself, directly or through others, is refused
-as a cycle of lets is (E310), so evaluation stays total (D8's reason, S40). `function` is a fifth keyword of version
+The body may call other functions and use lets. A function that calls itself, directly or through others, is refused as
+a cycle of lets is (E310), so evaluation stays total (D8's reason, S40). `function` is a fifth keyword of version
 2. A function's type is its parameters' types and its body's type, found by S10's synthesis. A function of one
 quantity that gives a place is a parametrised curve:
 
@@ -700,40 +709,41 @@ traces one arch of the cycloid of a wheel of radius 1 m: ω t runs over exactly 
 - `curve(f, from = a, to = b)` is the curve of f over [a, b], a shape that covers a curve.
 - Its length is ∫ |f′(t)| dt over [a, b], f′ by dual numbers (`mathematics.calculus`, exact within its range), the
   integral by Simpson's rule on 2n panels with the remainder bounded by (b − a) h⁴ max |g⁽⁴⁾| / 180, g = |f′|, the
-  fourth derivative's range found by nested duals on each panel. The engine has the panels' rule with a given
-  curvature bound (`physics.relativity.general.clocks`, A15a.4) and the float Gauss–Legendre rule
-  (`mathematics.quadrature`), with no remainder; the proven rule is row BG6's. A curve whose g has no derivative in a
-  panel (a cusp, as the cycloid has at each end) is split there, and the panels beside the cusp take the bound of
-  g's range times their width.
+  fourth derivative's range found by nested duals on each panel. The engine has the panels' rule with a given curvature
+  bound (`physics.relativity.general.clocks`, A15a.4) and the float Gauss–Legendre rule (`mathematics.quadrature`), with
+  no remainder. The proven rule is row BG6's. A curve whose g has no derivative in a panel (a cusp, as the cycloid has
+  at each end) is split there, and the panels beside the cusp take the bound of g's range times their width.
 - The check: a full circle of radius 1 m has length 2π m, and an arch of the cycloid of radius r has length 8 r
   (Christopher Wren, 1658, as John Wallis printed it in 1659), so `length(arch)` must hold 8 m.
 
-U-25. A set of points is a shape. `points(p1, ..., pk)` is a finite set: its centroid is the mean of its places, and
-its inertia with masses `masses = (m1, ..., mk)` is Σ m_i |p_i − p|², the sum `LumpedRod` and `Dumbbell` make
-(A6.22). A region given by an inequality, `region(g, within = B)` with g a function of a place and B a box, is the
-set {p in B : g(p) ≤ 0}. Its area is bounded by paving B: a cell where g's range lies below zero is inside, a cell
-where it lies above zero is outside, and the rest is halved, down to a stated depth (L. Jaulin, M. Kieffer, O. Didrit
-and É. Walter, *Applied Interval Analysis*, 2001, chapter 3). The cells inside give the lower bound of the area and
-the cells inside or undecided the upper bound, so the area is a proven range whose width the depth sets. Row BG7
-builds it, checked on the unit disc, g = x² + y² − 1 m², whose two bounds must hold π m².
+U-25. A set of points is a shape. `points(p1, ..., pk)` is a finite set: its centroid is the mean of its places, and its
+inertia with masses `masses = (m1, ..., mk)` is Σ m_i |p_i − p|², the sum `LumpedRod` and `Dumbbell` make (A6.22). A
+region given by an inequality, `region(g, within = B)` with g a function of a place and B a box, is the set {p in B :
+g(p) ≤ 0}. Its area is bounded by paving B: a cell where g's range lies below zero is inside, a cell where it lies above
+zero is outside, and the rest is halved, down to a stated depth (L. Jaulin, M.
+
+Kieffer, O. Didrit and É. Walter, *Applied Interval Analysis*, 2001, chapter 3). The cells inside give the lower bound
+of the area and the cells inside or undecided the upper bound, so the area is a proven range whose width the depth sets.
+Row BG7 builds it, checked on the unit disc, g = x² + y² − 1 m², whose two bounds must hold π m².
 
 ### 2.4 How a body takes a shape
 
 U-26. A body's `shape` takes a shape value or a version 1 word. The shape is written in the body's own frame. When a
 body takes a region or a solid, its reference point, the place `x` gives, is the shape's centroid, the centre of mass
-for an even spread (A6.2); the shape is moved so that its centroid is the body's origin, and `world.py explain` prints
-the move. Named points of the shape stay attached: a segment's `start`, `end` and `centre`, a box's `centre` and
-`corner[k]`, a polygon's `corner[k]`, any shape's `centroid`. A joint's anchor is one of them (section 1.6) or a fixed
-place. The body's moment of inertia is `inertia(shape, mass = m, about = centroid)`, so the version 1 bodies (a disc,
-a box, a dumbbell, a ring) keep their moments exactly.
+for an even spread (A6.2). The shape is moved so that its centroid is the body's origin, and `world.py explain` prints
+the move.
+
+Named points of the shape stay attached: a segment's `start`, `end` and `centre`, a box's `centre` and `corner[k]`, a
+polygon's `corner[k]`, any shape's `centroid`. A joint's anchor is one of them (section 1.6) or a fixed place. The
+body's moment of inertia is `inertia(shape, mass = m, about = centroid)`, so the version 1 bodies (a disc, a box, a
+dumbbell, a ring) keep their moments exactly.
 
 The existing construct: `body` with `mass` and `shape` lowers to `add_rigid_body` with a shape of
 `physics.rotation.shapes` (Tier 6, rule S32). Rows BG4 and BG5 make a shape value reach the same call: a new class
-`Shaped` in `physics/rotation/shapes.py`, built from any region, gives the rigid body its moment by U-23 and its
-lumps for a distant pull by the region's centroid (A6.6), registered as A6.23, "A shaped body's moment comes from its
-region, the mass spread evenly". A disc and a box have an outline for contact (A7.1,
-`physics.collision.outline.has_outline`); any other shape is accepted as a body's shape and refused for contact (E801
-at the lowering, the help naming A7.1).
+`Shaped` in `physics/rotation/shapes.py`, built from any region, gives the rigid body its moment by U-23 and its lumps
+for a distant pull by the region's centroid (A6.6), registered as A6.23, "A shaped body's moment comes from its region,
+the mass spread evenly". A disc and a box have an outline for contact (A7.1, `physics.collision.outline.has_outline`).
+Any other shape is accepted as a body's shape and refused for contact (E801 at the lowering, the help naming A7.1).
 
 ### 2.5 What the engine has, and the gap
 
@@ -751,11 +761,11 @@ at the lowering, the help naming A7.1).
 
 ## 3. Spacetime, frames and clocks
 
-The owner's note 159, item 4: time and space are not absolute, and gravity goes from a force to geometry; the
-language must in time express both. The coordinator's ruling (note 160, item 4): version 1's time is the coordinate
-time of one frame, with its assumption named; part 3 makes the frame and the clock explicit in every reading, so
-special relativity's proper time and general relativity's metric enter as a change of the scene's spacetime within
-the same language.
+The owner's note 159, item 4: time and space are not absolute, and gravity goes from a force to geometry. The language
+must in time express both. The coordinator's ruling (note 160, item 4): version 1's time is the coordinate time of one
+frame, with its assumption named. Part 3 makes the frame and the clock explicit in every reading, so special
+relativity's proper time and general relativity's metric enter as a change of the scene's spacetime within the same
+language.
 
 ### 3.1 What makes version 1's time absolute
 
@@ -833,19 +843,20 @@ spelling, and the printer writes `tau`, as D16 keeps `degrees` beside `deg`.
 ### 3.3 Simultaneity in watches and stops
 
 U-32. An event is a place in spacetime, the same for every frame: a watch's crossing, `Ball.x in Train reaches 0 m`,
-fires at the event where the reading in Train crosses 0 m, and `A meets B` at the event where two worldlines meet,
-which every frame agrees on. An event's time depends on the frame: `landing.time` is lab's, `landing.time in Train` is
-Train's. A difference of two events' times is frame-free where the two are surely timelike apart, since their order
-is then kept in every frame (A13.22); where their separation may be spacelike, the answer depends on the frame and
-the program must name one (E306 at the expression, the help naming A13.3).
+fires at the event where the reading in Train crosses 0 m, and `A meets B` at the event where two worldlines meet, which
+every frame agrees on. An event's time depends on the frame: `landing.time` is lab's, `landing.time in Train` is
+Train's. A difference of two events' times is frame-free where the two are surely timelike apart, since their order is
+then kept in every frame (A13.22). Where their separation may be spacelike, the answer depends on the frame and the
+program must name one (E306 at the expression, the help naming A13.3).
 
-U-33. `stop at T in F` ends the run on F's surface of simultaneity t_F = T; `stop at T` is `stop at T in lab`.
-`stop when W in F` ends it on the surface of F's simultaneity through W's event. The run steps in lab's coordinate
-time (A13.20). For a stop in another frame it carries each body until its worldline crosses the surface, and reads
-each body's final state at its own crossing. In Minkowski spacetime F dates the event (t, x) at t_F = γ_F (t −
-v_F · x / c²) (A13.4), so the surface t_F = T is, in lab's coordinates, t = T / γ_F + v_F · x / c². Body i crosses it
-at the lab time t_i that solves t_i = T / γ_F + v_F · x_i(t_i) / c², found by bisection inside the step that holds it;
-bodies at different places cross at different lab times. The record lists each body's crossing in lab's time. In
+U-33. `stop at T in F` ends the run on F's surface of simultaneity t_F = T; `stop at T` is `stop at T in lab`. `stop
+when W in F` ends it on the surface of F's simultaneity through W's event. The run steps in lab's coordinate time
+(A13.20). For a stop in another frame it carries each body until its worldline crosses the surface, and reads each
+body's final state at its own crossing. In Minkowski spacetime F dates the event (t, x) at t_F = γ_F (t − v_F · x / c²)
+(A13.4), so the surface t_F = T is, in lab's coordinates, t = T / γ_F + v_F · x / c². Body i crosses it at the lab time
+t_i that solves t_i = T / γ_F + v_F · x_i(t_i) / c², found by bisection inside the step that holds it.
+
+Bodies at different places cross at different lab times. The record lists each body's crossing in lab's time. In
 `spacetime newton` all frames share one surface, t = T, so `in F` changes nothing there.
 
 Einstein's train (A. Einstein, *Relativity: The Special and the General Theory*, 1917, chapter 9) as a program:
@@ -890,25 +901,27 @@ U-35. `spacetime` is a setting of the scene, one word, stated once:
 U-36. Under `newton` and `minkowski`, gravity is a law: a force each body feels, read in `Ball.force`, and a body
 resting on the ground is in equilibrium (U-4) under its weight and the ground's push. Under `weak_field` and
 `schwarzschild`, gravity is the metric: a body with no other force moves on a geodesic, its `force` reading holds no
-gravitational term, and its proper acceleration, `Ball.proper_acceleration`, is the other forces over its mass. A
-ball resting on the ground then reads a proper acceleration of g upward, the ground's push alone, and its coordinate
+gravitational term, and its proper acceleration, `Ball.proper_acceleration`, is the other forces over its mass. A ball
+resting on the ground then reads a proper acceleration of g upward, the ground's push alone, and its coordinate
 acceleration `Ball.a in lab` reads zero. The same lines of a program run under both: the planet, the bodies, their
-places and velocities; the `spacetime` line chooses the law. The checker refuses what a spacetime cannot hold: a
-rigid body or a spring acting at once under `minkowski` (A13.14, A13.15), `R in F` across a curved region (U-34).
+places and velocities.
 
-Two programs that differ in their spacetime. Mercury about the Sun under `spacetime newton` with `gravitation on`
-closes its ellipse; under `spacetime schwarzschild`, the `gravitation` line removed since the metric carries gravity,
-its perihelion advances by 42.98 arcseconds a century, general relativity's
-figure (Park et al. 2017, 42.9799), against the residual Clemence's figures leave, 42.56 ± 0.94 arcseconds a century
-(`dataset MERCURY_PERIHELION "Mercury's perihelion advance not explained by the planets"`): 0.45 σ apart, agreeing
-within 3 σ (A0.40). The tower of Pound and Rebka under `spacetime weak_field`: two clocks 22.5 m apart (the program
-writes the height with a range it states, since the record prints it with none, D13) differ in rate by g h / c² =
-2.4585 × 10⁻¹⁵ to the first order (A15a.3), from g = 9.82022 ± 3.5 × 10⁻⁶ m/s² and h = 22.5 m; g's radius moves the
-figure by 4 × 10⁻⁷ of itself, and the height's stated range sets the rest. For the two directions 2 g h / c² =
-4.917 × 10⁻¹⁵, against the record's
-(5.13 ± 0.51) × 10⁻¹⁵ (`dataset GRAVITY_CLOCKS "Pound and Rebka's shift, source below minus source above"`), 0.42 σ
-apart. Under `spacetime newton` both clocks read t, and the shift is zero, 10 σ from the record: the program shows
-why the clocks cannot be absolute.
+The `spacetime` line chooses the law. The checker refuses what a spacetime cannot hold: a rigid body or a spring acting
+at once under `minkowski` (A13.14, A13.15), `R in F` across a curved region (U-34).
+
+Two programs that differ in their spacetime. Mercury about the Sun under `spacetime newton` with `gravitation on` closes
+its ellipse. Under `spacetime schwarzschild`, the `gravitation` line removed since the metric carries gravity, its
+perihelion advances by 42.98 arcseconds a century, general relativity's figure (Park et al. 2017, 42.9799), against the
+residual Clemence's figures leave, 42.56 ± 0.94 arcseconds a century (`dataset MERCURY_PERIHELION "Mercury's perihelion
+advance not explained by the planets"`): 0.45 σ apart, agreeing within 3 σ (A0.40). The tower of Pound and Rebka under
+`spacetime weak_field`: two clocks 22.5 m apart (the program writes the height with a range it states, since the record
+prints it with none, D13) differ in rate by g h / c² = 2.4585 × 10⁻¹⁵ to the first order (A15a.3), from g = 9.82022 ±
+3.5 × 10⁻⁶ m/s² and h = 22.5 m. G's radius moves the figure by 4 × 10⁻⁷ of itself, and the height's stated range sets
+the rest.
+
+For the two directions 2 g h / c² = 4.917 × 10⁻¹⁵, against the record's (5.13 ± 0.51) × 10⁻¹⁵ (`dataset GRAVITY_CLOCKS
+"Pound and Rebka's shift, source below minus source above"`), 0.42 σ apart. Under `spacetime newton` both clocks read t,
+and the shift is zero, 10 σ from the record: the program shows why the clocks cannot be absolute.
 
 ### 3.5 What each tier's cutover adds
 
@@ -951,10 +964,10 @@ E622 is a warning: the checker records the leftover equations, and the run's res
 ## 5. Build rows
 
 The rows run after B41 (the cutover of Tier 1, section 12.2 of the specification) and after the kernel's rows of
-`language_part3_kernel.md` that give the types they name. Each is a sprint of 30 to 45 minutes for one builder, with
-one checkable result; the touched tests run once at its end. The engine's rows (BU1 to BU6, BG1 to BG4) need no
-compiler row and may start at once. The slider-crank's four programs of section 1 are the benchmark of the unknowns
-(BU13): their numbers above are the gate.
+`language_part3_kernel.md` that give the types they name. Each is a sprint of 30 to 45 minutes for one builder, with one
+checkable result. The touched tests run once at its end. The engine's rows (BU1 to BU6, BG1 to BG4) need no compiler row
+and may start at once. The slider-crank's four programs of section 1 are the benchmark of the unknowns (BU13): their
+numbers above are the gate.
 
 | Id | Result, the check that closes it | Files | Tests | Programs | After |
 |---|---|---|---|---|---|
@@ -1013,5 +1026,5 @@ The questions for the owner, each with the decision taken meanwhile:
 4. Massless parts as `link`, or every part with a mass and the weight carried? Taken: `link` with its model error
    (P3S5).
 5. Should a nonlinear unknown with no range search a default box (an angle's full turn, a place within the scene's
-   size), or be refused (E442)? Taken: a declared unknown is refused, since a default box would be a claim the
-   program does not make; a held angle takes one turn, which claims nothing (U-2).
+   size), or be refused (E442)? Taken: a declared unknown is refused, since a default box would be a claim the program
+   does not make. A held angle takes one turn, which claims nothing (U-2).

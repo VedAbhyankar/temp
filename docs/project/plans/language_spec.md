@@ -37,9 +37,9 @@ a later version may change a rule without changing the meaning of a program writ
 Every rule of part 1 has an id (L for the lexical grammar, G for the syntax, S for the static semantics, E for an error
 code), a statement, one program the rule accepts and one it refuses, and the error the refusal reports. Part 2's rules
 carry I (the intermediate form), W (the lowering and the run's answers), K (the printer), T (the tools), Q (the tests)
-and M (the migration and the cutover); a build sprint carries B. A program in an
-example is a whole file unless it begins with `...`, which stands for the lines `language 1` and `scene "Example"`
-that every program needs (rules L1 and G2). An error is shown as the checker prints it (rule E1):
+and M (the migration and the cutover). A build sprint carries B. A program in an example is a whole file unless it
+begins with `...`, which stands for the lines `language 1` and `scene "Example"` that every program needs (rules L1 and
+G2). An error is shown as the checker prints it (rule E1):
 
 ```
 FILE:LINE:COLUMN-COLUMN: error CODE: what is wrong.
@@ -71,9 +71,9 @@ checked tree into the Scene's calls (part 2).
 ### 0.2 The decisions of this specification
 
 Each decision below is recorded under the coordinator's decision rule (owner item 94): the coordinating session takes
-the best decision by the project's rules and the owner's earlier answers, records it with its reason, and proceeds;
-the owner may overrule any of them. The decisions marked "owner-level" change what a person may write, and the
-coordinator's notes (`docs/project/plans/owner_notes_2026-10-11.md`) receive them with this specification's merge.
+the best decision by the project's rules and the owner's earlier answers, records it with its reason, and proceeds. The
+owner may overrule any of them. The decisions marked "owner-level" change what a person may write, and the coordinator's
+notes (`docs/project/plans/owner_notes_2026-10-11.md`) receive them with this specification's merge.
 
 | Id | Decision | Reason | Owner-level |
 |---|---|---|---|
@@ -165,7 +165,9 @@ grain.scene:3:12-12: error E102: the character 'µ' (U+00B5) is not part of the 
 
 L3. A comment runs from `#` to the end of its line. A line that holds only a comment, or only spaces, is a blank line:
 it opens and closes no block. The lexer keeps each comment as trivia attached to the token after it (or to the line
-before it, at the end of a block), so the printer can write it back (F17). The parser does not decide on trivia, and it carries each comment into the tree on the node its token begins (a `comments` field, compared by K2); spaces and blank lines are not kept in the tree.
+before it, at the end of a block), so the printer can write it back (F17). The parser does not decide on trivia, and it
+carries each comment into the tree on the node its token begins (a `comments` field, compared by K2). Spaces and blank
+lines are not kept in the tree.
 
 L4. Indentation is by spaces. A tab anywhere outside a string or a comment is refused at its column (E103), the
 indentation included (the fix of F9: the check reads the line as written).
@@ -189,11 +191,11 @@ ball.scene:3:1-1: error E103: a tab is not whitespace in this language.
   help: indent with spaces; the block's lines start at one column.
 ```
 
-L5. The indentation of a line is the number of spaces before its first token. The lexer keeps a stack of open
-indents, starting at 0, and follows Python's rule (*The Python Language Reference*, section 2.1.8): a line indented
-deeper than the top of the stack pushes its indent and emits INDENT; a line indented less pops every deeper indent,
-emitting one DEDENT for each, and must then match the new top (E104). At the end of the file the lexer emits NEWLINE
-if the last line lacked one, a DEDENT for each open indent, and EOF.
+L5. The indentation of a line is the number of spaces before its first token. The lexer keeps a stack of open indents,
+starting at 0, and follows Python's rule (*The Python Language Reference*, section 2.1.8): a line indented deeper than
+the top of the stack pushes its indent and emits INDENT. A line indented less pops every deeper indent, emitting one
+DEDENT for each, and must then match the new top (E104). At the end of the file the lexer emits NEWLINE if the last line
+lacked one, a DEDENT for each open indent, and EOF.
 
 ```
 ...
@@ -254,12 +256,12 @@ dataset quoted exactly
 ```
 
 The words that begin the Scene's constructs (`body`, `mass`, `planet`, `spring` and the rest of the construct table,
-section 2.8) are names. The construct table grows with the tiers and its words stay free; a program may name a let
+section 2.8) are names. The construct table grows with the tiers and its words stay free. A program may name a let
 `spring`, and the checker reads the word at a line's start against the table and a word inside a phrase against the
 construct's signature (rule G19).
 
-L10. A STRING is written on one line between double quotes. Inside it `\"` is a quotation mark and `\\` a backslash;
-any other backslash is refused (E105), so a later version may give escapes a meaning.
+L10. A STRING is written on one line between double quotes. Inside it `\"` is a quotation mark and `\\` a backslash. Any
+other backslash is refused (E105), so a later version may give escapes a meaning.
 
 ```
 ...
@@ -323,15 +325,15 @@ rational number, or a proven enclosure where the factor is irrational (the degre
 | `mph` | length / time | 0 | 0.447 04 | the mile of 1609.344 m over 3600 s, exact |
 | `c` | length / time | 0 | 299 792 458 | exact by the SI's definition of the metre |
 
-A row is added by the version that needs it; a version adds rows and removes none, so a program of an earlier version
+A row is added by the version that needs it. A version adds rows and removes none, so a program of an earlier version
 reads the same units (D1). The table holds no `t`, `d` or `u` (D15), and no `min`, a keyword (D33).
 
 L13. The scale of a written unit is the product of its parts' scales raised to their powers. The checker computes the
 rational part exactly (as a fraction: `km/h` is 5/18) and applies it to the number's text once: a power of ten shifts
-the decimal point and adds no rounding; another rational multiplies the decimal by the engine's arithmetic, whose
-rounding enters the range (probe V15: 10 km/h is 2.7777777777777777 m/s with radius 4.4 × 10⁻¹⁶ m/s). The irrational
-and measured parts multiply after, each once, with their ranges. `1 deg/s` is π/180 rad/s, an angular speed (the fix
-of F3, probe V7); `1 deg^2` is (π/180)² rad², an angle squared (probe V6).
+the decimal point and adds no rounding. Another rational multiplies the decimal by the engine's arithmetic, whose
+rounding enters the range (probe V15: 10 km/h is 2.7777777777777777 m/s with radius 4.4 × 10⁻¹⁶ m/s). The irrational and
+measured parts multiply after, each once, with their ranges. `1 deg/s` is π/180 rad/s, an angular speed (the fix of F3,
+probe V7); `1 deg^2` is (π/180)² rad², an angle squared (probe V6).
 
 ```
 ...
@@ -403,11 +405,11 @@ mass.scene:2:12-27: error E402: the radius 0.5 m is a length, and the value 0.17
 
 ### 2.1 Notation
 
-The grammar is written in the EBNF of ISO/IEC 14977: `=` defines, `|` separates alternatives, `[ ]` is optional,
-`{ }` repeats zero or more times, `(* *)` is a comment, and items in sequence stand side by side. A terminal in double
-quotes is a reserved keyword or an operator (`"on"`, `"("`); a terminal in single quotes is a name with that text,
-which the grammar expects at that place and the lexer leaves unreserved (`'error'`). NAME, UNIT, NUMBER, LABEL,
-STRING, ASSUMPTION, NEWLINE, INDENT, DEDENT and EOF are the tokens of section 1; INTEGER is a NUMBER with no `.` and no
+The grammar is written in the EBNF of ISO/IEC 14977: `=` defines, `|` separates alternatives, `[ ]` is optional, `{ }`
+repeats zero or more times, `(* *)` is a comment, and items in sequence stand side by side. A terminal in double quotes
+is a reserved keyword or an operator (`"on"`, `"("`). A terminal in single quotes is a name with that text, which the
+grammar expects at that place and the lexer leaves unreserved (`'error'`). NAME, UNIT, NUMBER, LABEL, STRING,
+ASSUMPTION, NEWLINE, INDENT, DEDENT and EOF are the tokens of section 1. INTEGER is a NUMBER with no `.` and no
 exponent, and ONE is a NUMBER whose text is `1`.
 
 The grammar has two levels. Level 1, sections 2.2 to 2.6, is what the parser accepts: the language's own statements
@@ -609,10 +611,10 @@ integrator velocity_verlet
 Each line is a construct: `force` with the phrase [push, on, Cart, =, (200, 0) N, from, 0 s, to, 2 s];
 `integrator` with the phrase [velocity_verlet].
 
-G9. A NAME in a phrase is a word when the token after it does not continue an expression; it begins an expression
-when the token after it is `(`, `.`, `[`, `^`, `*`, `/`, `+`, `-`, `at`, `max` or `min`. `polar(20 m/s, 45 deg)` and
-`Rod.end` are expressions; `velocity_verlet` is a word. A lone word in a slot that takes a value is a reference
-to a name (a let, a param or a body); in a slot that takes a word it is that word (rule S3).
+G9. A NAME in a phrase is a word when the token after it does not continue an expression. It begins an expression when
+the token after it is `(`, `.`, `[`, `^`, `*`, `/`, `+`, `-`, `at`, `max` or `min`. `polar(20 m/s, 45 deg)` and
+`Rod.end` are expressions; `velocity_verlet` is a word. A lone word in a slot that takes a value is a reference to a
+name (a let, a param or a body). In a slot that takes a word it is that word (rule S3).
 
 G10. An expression in a phrase extends as far as it can (section 2.10, place 9). Two expressions in a row are refused:
 a word, a connective or a comma separates them (E216, or E215 where the second begins with a number).
@@ -735,8 +737,8 @@ Each maps to a field of `simulation/presets/preset.py`'s `Preset`.
 | saved | `saved <text>` | `saved`, the key of a saved run in `simulation.presets.saved_runs` |
 | no evidence | `no_evidence <text>` | `no_evidence`, the reason a preset with no `evidence` line has none (§12.5, B40b) |
 
-The preset's `tier` is the program's tier (rule S30); its `evidence` is the program's `evidence` lines (rule S25); its
-`key` is the file's name without `.scene`; its `explainer` is found by the key, as now. The default of each annotation
+The preset's `tier` is the program's tier (rule S30). Its `evidence` is the program's `evidence` lines (rule S25). Its
+`key` is the file's name without `.scene`. Its `explainer` is found by the key, as now. The default of each annotation
 is the `Preset` constructor's default; `view` has none there, and the checker fills it from the axes (rule S34).
 
 ### 2.8 The construct table
@@ -745,21 +747,22 @@ Each row is a construct of the Scene: its word, its signature, the tier it needs
 lowers to. The table is data in `simulation/language/` (part 2 gives its file), and the manual's section on the
 constructs is generated from it (F20).
 
-A signature is written with the construct's word first, then its phrase: plain words are words of the phrase;
-`<name>` declares a new name; `<body>`, `<field>`, `<system>`, `<grid>`, `<string>` refer to a declared name of that
-kind; `<time>`, `<length>`, `<mass>` and the like are quantities of that dimension; `<vector X>` is a vector of the
-scene's axes in X's dimension, or a scalar on a line; `<count>` is a count (D7); `<switch>` is `on` or `off`; `<word:
-a | b>` is one of the words listed; `[ ]` is optional and `{ }` repeats. A construct with a block lists its properties
-after "with": each property is itself a signature. A slot without a stated type takes the type of the Scene parameter
-it fills, as the Scene validates it; the table's file records each. In the table's file (I6) a hole names its slot
-(`<start>`) and the slot's type stands in `slots` (`slots.start = { type = "quantity s" }`); the signatures in this
-section and in the manual write each hole by its slot's type (`<time>`), as the manual is generated from the rows
-(T10). The matcher binds a hole to the slot it names.
+A signature is written with the construct's word first, then its phrase: plain words are words of the phrase; `<name>`
+declares a new name; `<body>`, `<field>`, `<system>`, `<grid>`, `<string>` refer to a declared name of that kind;
+`<time>`, `<length>`, `<mass>` and the like are quantities of that dimension; `<vector X>` is a vector of the scene's
+axes in X's dimension, or a scalar on a line; `<count>` is a count (D7); `<switch>` is `on` or `off`; `<word: a | b>` is
+one of the words listed; `[ ]` is optional and `{ }` repeats. A construct with a block lists its properties after
+"with": each property is itself a signature. A slot without a stated type takes the type of the Scene parameter it
+fills, as the Scene validates it. The table's file records each. In the table's file (I6) a hole names its slot
+(`<start>`) and the slot's type stands in `slots` (`slots.start = { type = "quantity s" }`).
+
+The signatures in this section and in the manual write each hole by its slot's type (`<time>`), as the manual is
+generated from the rows (T10). The matcher binds a hole to the slot it names.
 
 The tier column is the earliest tier among the presets that make the call, read from `simulation/presets/tier*.py` on
-2026-11-30 (155 distinct building calls), and the tier of `FEATURE_TIERS` in `compile.py` where the two differ; the
-build sprint of each tier checks its rows against the tier's registry (`physics/assumptions`), so each tier in the
-table is an estimate until that sprint.
+2026-11-30 (155 distinct building calls), and the tier of `FEATURE_TIERS` in `compile.py` where the two differ. The
+build sprint of each tier checks its rows against the tier's registry (`physics/assumptions`), so each tier in the table
+is an estimate until that sprint.
 
 Tiers 0 to 2: bodies, settings, schedules.
 
@@ -864,8 +867,8 @@ Tiers 12 to 18a: matter in bulk, fluids, relativity, quanta, cosmology.
 
 Three building calls of the presets have no row: `set_mass`, `set_position` and `set_velocity` change a body made
 earlier in the build, and a program writes the body's property once. Two presets call `run` inside their build to
-prepare a state (a gas run forward before it is reversed); the program writes the action with `from <time>`, and part
-2 gives its lowering (run to the time, then make the call).
+prepare a state (a gas run forward before it is reversed). The program writes the action with `from <time>`, and part 2
+gives its lowering (run to the time, then make the call).
 
 ### 2.9 The constructs of the presets outside the Scene, in outline
 
@@ -913,9 +916,9 @@ The FIRST sets of the alternatives that share a prefix, and how each is decided:
 | 13. `condition` | four forms | `"reaches"`, `"meets"`, `"max"`, `"min"`. |
 
 The review's seven places (review 3.2) are decided as follows: the watch's and the ask's labels by left factoring
-(places 3 and 4); `(quoted)` by one token (place 7); a unit after a number by the token's class, which the lexer gives
-from the version's fixed table (place 7); the slash by LL(3) (place 8); a call and a tier label by tokens with no
-column test (place 6 and rule L11).
+(places 3 and 4); `(quoted)` by one token (place 7). A unit after a number by the token's class, which the lexer gives
+from the version's fixed table (place 7). The slash by LL(3) (place 8). A call and a tier label by tokens with no column
+test (place 6 and rule L11).
 
 ## 3. The static semantics
 
@@ -923,7 +926,7 @@ column test (place 6 and rule L11).
 
 S1. The checker reads the whole tree before anything runs (D9), in five passes, each over every statement:
 
-1. Expansion: each `include` is replaced by its part's statements with the bindings applied (S44); each `sweep` is
+1. Expansion: each `include` is replaced by its part's statements with the bindings applied (S44). Each `sweep` is
    recorded with its members, and the checker checks the program once for its first member and once for each member
    whose values change a type, a count or a tier (S41).
 2. Declarations: every name the program declares enters its namespace (S4).
@@ -991,12 +994,14 @@ nobody.scene:2:5-10: error E305: Nobody is no name this program declares.
 ```
 
 S4. One namespace holds every name a program declares: bodies and every construct that declares a `<name>`, watch
-labels, ask labels, lets and params (D10). Two namespaces are kept per owner: a force's, a torque's and a drive's
-names are per body, so `force push on Cart` and `force push on Car` are two forces (archive/language.md 3.4); an element's
+labels, ask labels, lets and params (D10). Two namespaces are kept per owner: a force's, a torque's and a drive's names
+are per body, so `force push on Cart` and `force push on Car` are two forces (archive/language.md 3.4). An element's
 name is per optical table or wave bench. A name declared twice in one namespace is refused at its second declaration,
-with the first as a secondary span (E301): a duplicate watch label (probe C5), a let redefined (probe C22), a body
-named as a let. The language has no nested scope; a part's names join the including program's namespace (S44), so
-nothing can shadow a name.
+with the first as a secondary span (E301): a duplicate watch label (probe C5), a let redefined (probe C22), a body named
+as a let.
+
+The language has no nested scope. A part's names join the including program's namespace (S44), so nothing can shadow a
+name.
 
 ```
 ...
@@ -1044,11 +1049,12 @@ stop.scene:2:11-14: error E306: stop when waits for a watch, and Ball is a body.
 ```
 
 S6. A reading's head is a body, an event (a watch's label, or an `event` of Tier 13b) or a system. Its members are the
-reading table's for that kind; for a body: `x`, `v` and `a` (vectors, or scalars on a line), each followed by an axis
-name `x`, `y` or `z` of the scene's axes, `mass`, `charge`, `proper_time` (Tier 13b) and `lifetime` (Tier 13b); for
-an event: `time`, and an index `[k]`, the k-th occurrence from 1. A member the kind lacks is refused, with the members
-it has (E307); an axis beyond the scene's is refused (E308). The review found `Ball.v.y` resolved by text comparison,
-with no check of the axis (review 4.2).
+reading table's for that kind. For a body: `x`, `v` and `a` (vectors, or scalars on a line), each followed by an axis
+name `x`, `y` or `z` of the scene's axes, `mass`, `charge`, `proper_time` (Tier 13b) and `lifetime` (Tier 13b). For an
+event: `time`, and an index `[k]`, the k-th occurrence from 1.
+
+A member the kind lacks is refused, with the members it has (E307). An axis beyond the scene's is refused (E308). The
+review found `Ball.v.y` resolved by text comparison, with no check of the axis (review 4.2).
 
 ```
 ...
@@ -1074,7 +1080,7 @@ ball.scene:5:21-21: error E308: z is no axis of this scene, which has two axes, 
 ```
 
 S7. A reading is a value of the run. It may stand in an `ask`, a `compare`, an `evidence`, a `find` and a watch's
-condition; in a slot of the model (a body's property, a let, a param, a force) it is refused (E309), since the model is
+condition. In a slot of the model (a body's property, a let, a param, a force) it is refused (E309), since the model is
 fixed before the run.
 
 ```
@@ -1136,7 +1142,7 @@ synthesis. The types of version 1:
 | Error | the type of an expression already refused; it absorbs every operation, so one fault is reported once | |
 
 D is an element of the free abelian group on the engine's five base dimensions (`mathematics.quantity.Dimension`:
-length, time, mass, temperature, current), written multiplicatively; k is an integer.
+length, time, mass, temperature, current), written multiplicatively. K is an integer.
 
 S11. The operations on quantities, with D₁, D₂ dimensions, k₁, k₂ angle exponents and n an integer literal:
 
@@ -1182,8 +1188,8 @@ S12. A unit's type is its row's dimension and angle exponent (L12), raised and m
 an uncertainty has the type of its value, and the radius must have that type (E402, rule L15). The type of `(quoted)`
 is the value's.
 
-S13. A vector literal of n ≥ 2 components has type V(n, D, k) where every component has type Q(D, k) once the unit
-after the parenthesis multiplies it; components of different types are refused (E403). The operations on vectors:
+S13. A vector literal of n ≥ 2 components has type V(n, D, k) where every component has type Q(D, k) once the unit after
+the parenthesis multiplies it. Components of different types are refused (E403). The operations on vectors:
 
 | Expression | Requires | Type |
 |---|---|---|
@@ -1332,11 +1338,11 @@ rise.scene:2:25-29: error E405: sin takes an angle, and 0.785 is a number with n
   help: write the angle with its unit: sin(0.785 rad), or sin(45 deg).
 ```
 
-S18. Each slot of a signature has a type (section 2.8), and the value written there must have it (E401), reported at
-the value's span with both types written as units. A vector slot of an n-axis scene takes V(n, D, k); on a line, Q(D,
-k); in a scene of two or three axes it also takes Q(D, k), the place along x (a line's bodies lie along x of a plane
-or of space, re-opening 35 of Tier 0). The checker makes these checks that the Scene made at lowering on `main`, at
-column 1 of the statement with a fix about units and names (probes C11, C12).
+S18. Each slot of a signature has a type (section 2.8), and the value written there must have it (E401), reported at the
+value's span with both types written as units. A vector slot of an n-axis scene takes V(n, D, k). On a line, Q(D, k). In
+a scene of two or three axes it also takes Q(D, k), the place along x (a line's bodies lie along x of a plane or of
+space, re-opening 35 of Tier 0). The checker makes these checks that the Scene made at lowering on `main`, at column 1
+of the statement with a fix about units and names (probes C11, C12).
 
 ```
 ...
@@ -1361,7 +1367,7 @@ before the lowering (A0.6). An evaluation the arithmetic refuses (a division by 
 root of a range below zero) is refused at the expression (E406), with the engine's message.
 
 A literal in degrees to the first power, `45 deg`, evaluates by `mathematics.angles.degrees` applied to the literal's
-value, with one rounding, as a preset computes `degrees(decimal("45"))` (§12.5, the degree literal); a power of the unit
+value, with one rounding, as a preset computes `degrees(decimal("45"))` (§12.5, the degree literal). A power of the unit
 other than the first multiplies by the same power of the factor `degrees(1)`.
 
 ```
@@ -1431,7 +1437,7 @@ m.scene:2:15-17: error E407: a moment is a time or an event, and 3 m is a length
 
 S22. `stop at` takes a time; `stop when` takes a watch (S5).
 
-S23. An `ask` takes an expression of any type but Error; its label is declared in the namespace (S4), and other asks,
+S23. An `ask` takes an expression of any type but Error. Its label is declared in the namespace (S4), and other asks,
 compares and finds may use it.
 
 S24. A variant `with NAME on|off` names a construct of the construct table whose signature is `<word> <switch>`
@@ -1455,10 +1461,10 @@ mu.scene:2:38-41: error E414: step is no switch, so the variant cannot turn it o
 ```
 
 S25. `evidence "THEORY": P against R`: the prediction P has a quantity's type, the record R a record's of the same
-dimension and angle exponent (E415); the theory's text is not empty. The verdict is the data module's (`simulation.data
-.compare`): the separation in R's standard uncertainties, agreeing within 3 and disagreeing beyond 5 (A0.40). A
-`with model "LABEL"` clause names a `model error` line of the program whose size has P's type, and the verdict combines
-the model error with σ (`docs/guides/data.md`, owner item 72).
+dimension and angle exponent (E415). The theory's text is not empty. The verdict is the data module's (`simulation.data
+.compare`): the separation in R's standard uncertainties, agreeing within 3 and disagreeing beyond 5 (A0.40). A `with
+model "LABEL"` clause names a `model error` line of the program whose size has P's type, and the verdict combines the
+model error with σ (`docs/guides/data.md`, owner item 72).
 
 S26. `compare A with B`: A and B have one type, quantities or vectors of one n (E409). The verdict is proven: the two
 ranges overlap, or they do not.
@@ -1467,14 +1473,15 @@ S27. Removed (2026-12-04): `find`, the inverse search. No preset used it.
 
 ### 3.4 Tiers and bends
 
-S30. Each construct carries the tier it needs and the assumption that introduces it: each keyword statement, each row
-of the construct table (section 2.8), each property, each word of a word slot where the words differ (`collisions
-elastic` needs 4, `collisions contact` 7), each function (S17) and each bend (S33). The tiers are the labels of the
-ladder in their order (`physics/tiers.py`, `LABELS` and `position`). The tier a program needs is the latest tier any
-of its constructs needs. A stated tier must be a label of the ladder (E501); each construct above it is refused at its
-span, all of them reported (E502; probes C3, C9). A stated tier above the one needed is accepted, and the record notes
-both. With no tier line, the program stands on the tier it needs, recorded as a default (S36; archive/language.md decision
-4).
+S30. Each construct carries the tier it needs and the assumption that introduces it: each keyword statement, each row of
+the construct table (section 2.8), each property, each word of a word slot where the words differ (`collisions elastic`
+needs 4, `collisions contact` 7), each function (S17) and each bend (S33). The tiers are the labels of the ladder in
+their order (`physics/tiers.py`, `LABELS` and `position`). The tier a program needs is the latest tier any of its
+constructs needs. A stated tier must be a label of the ladder (E501).
+
+Each construct above it is refused at its span, all of them reported (E502; probes C3, C9). A stated tier above the one
+needed is accepted, and the record notes both. With no tier line, the program stands on the tier it needs, recorded as a
+default (S36; archive/language.md decision 4).
 
 ```
 ...
@@ -1500,7 +1507,7 @@ bodies the planet pulls and for their vectors: the planet's pull is the ground e
 review's decision of 2026-11-15, archive/language.md "Built"). `BALL_DROP` reads `tier 0` with a planet.
 
 S32. A `body`'s properties choose its Scene call: `rate` gives `add_rate_object` (A0.45); `mass` and `shape` give
-`add_rigid_body`; `mass` or `gm` without a shape gives `add_body`; none of them gives `add_object`, moved by its `a`.
+`add_rigid_body`; `mass` or `gm` without a shape gives `add_body`. None of them gives `add_object`, moved by its `a`.
 The combinations the Scene cannot take are refused at the second property (E423): `mass` with `gm` (A5.43); `a` with
 `mass`, `gm` or `rate`; `gm` with `shape`; `angle` or `omega` without `shape`; `radius` without `mass` or `gm`.
 
@@ -1527,11 +1534,11 @@ ball.scene:5:3-3: error E423: Ball has a mass, and a body with a mass is moved b
   help: leave the acceleration out and write a force, or leave the mass out; a body without a mass takes an a.
 ```
 
-S33. A `bend` names an assumption the Scene may bend (`simulation.universe.BENDS`, each tier's bends registered
-with their rules by `register_bend`) (E503, which lists the bendable ids; probe C15). Its phrase is matched against that assumption's
-bend signature (E504): A7.6 takes a range, `0 to 2` (D22); A1.14 a count; A2.2 a switch; A0.44 a word; A1.5 a rate in
-1/s. A bend needs the tier of its assumption, read from the id (`A11.3` needs 11a), since the bent law is that tier's
-(the review found `bend A11.3 off` in a Tier 0 program, review 4.4).
+S33. A `bend` names an assumption the Scene may bend (`simulation.universe.BENDS`, each tier's bends registered with
+their rules by `register_bend`) (E503, which lists the bendable ids; probe C15). Its phrase is matched against that
+assumption's bend signature (E504): A7.6 takes a range, `0 to 2` (D22); A1.14 a count; A2.2 a switch; A0.44 a word. A1.5
+a rate in 1/s. A bend needs the tier of its assumption, read from the id (`A11.3` needs 11a), since the bent law is that
+tier's (the review found `bend A11.3 off` in a Tier 0 program, review 4.4).
 
 ```
 ...
@@ -1555,11 +1562,12 @@ bend.scene:2:6-10: error E503: A99.1 is no assumption a scene may bend.
 ### 3.5 Axes and the view
 
 S34. The scene's axis count N is the n of every vector type in a slot of the model, a `polar` call's included (the fix
-of probe C19); a program with no vector has N = 1. Vectors of two counts are refused, each at its own span (E419; on
-`main` the error stood at line 1, probe C10). A stated `axes` must equal N where the program writes a vector (E420); a
-bend of A1.14 admits N = 4. The `view` annotation's default is `vertical` for N = 1, `plane` for 2 and `solid` for 3
-(`Preset.from_program`); a stated view must suit N: `vertical` and `horizontal` for 1 or 2, `plane` for 2, `solid` for 3,
-`systems` for any (E422; the line views of a plane scene are B40b's ruling, section 12.5).
+of probe C19). A program with no vector has N = 1. Vectors of two counts are refused, each at its own span (E419; on
+`main` the error stood at line 1, probe C10). A stated `axes` must equal N where the program writes a vector (E420).
+
+A bend of A1.14 admits N = 4. The `view` annotation's default is `vertical` for N = 1, `plane` for 2 and `solid` for 3
+(`Preset.from_program`). A stated view must suit N: `vertical` and `horizontal` for 1 or 2, `plane` for 2, `solid` for
+3, `systems` for any (E422; the line views of a plane scene are B40b's ruling, section 12.5).
 
 ```
 ...
@@ -1590,11 +1598,11 @@ ball.scene:4:5-15: error E419: the program's vectors have different counts of co
 
 ### 3.6 Defaults
 
-S35. A slot a signature marks with a default and that the program leaves unstated receives the default, and the
-checker writes a default record for it: the construct and the slot, the value with its range, the assumption that
-licenses it, and a sentence a reader can check (archive/language.md 6.2, F16). The records are data, kept in the program's
-record (part 2) and printed by `tools/world.py check`; on `main` a default was a line of free text with no range and,
-in nine of twelve lines, no assumption (probe C26).
+S35. A slot a signature marks with a default and that the program leaves unstated receives the default, and the checker
+writes a default record for it: the construct and the slot, the value with its range, the assumption that licenses it,
+and a sentence a reader can check (archive/language.md 6.2, F16). The records are data, kept in the program's record
+(part 2) and printed by `tools/world.py check`. On `main` a default was a line of free text with no range and, in nine
+of twelve lines, no assumption (probe C26).
 
 S36. The defaults of version 1:
 
@@ -1645,11 +1653,12 @@ elevation.scene:2:19-24: error E731: elevation's value, 85 deg, lies outside its
 S41 to S43. Removed (2026-12-04): `sweep`, the family of worlds. No preset used it; a series of runs is a series of programs.
 
 S44. `include PART with NAME = V, ...` reads the part `PART.scene`, from the including file's folder, then from
-`worlds/parts/`; the first found is the part (E701 where neither holds it). The
-part's statements join the program; its names join the program's namespace (S4), so a name in both is refused (E301)
-and a part included twice is refused at the second include by its names. Each binding names a param of the part (E704)
-and sets its value, which must lie in the param's range (E731); a param with no binding keeps the part's value. The
-part's tier needs join the program's (S30).
+`worlds/parts/`. The first found is the part (E701 where neither holds it). The part's statements join the program. Its
+names join the program's namespace (S4), so a name in both is refused (E301) and a part included twice is refused at the
+second include by its names. Each binding names a param of the part (E704) and sets its value, which must lie in the
+param's range (E731).
+
+A param with no binding keeps the part's value. The part's tier needs join the program's (S30).
 
 S45. The lock file `worlds/scene.lock` holds one line a part, its path from the repository's root and the SHA-256
 hash of its bytes (FIPS 180-4), written by `tools/world.py pin`. The hash of the part read must equal its entry
@@ -1673,11 +1682,12 @@ solar.scene:3:9-13: error E702: the part worlds/parts/earth.scene hashes to 4f1c
 S46. The include graph has no cycle (E703); a part includes no part in version 1 (G3), so the graph's depth is one.
 
 S47. Every program of version 1 lowers to a finite list of Scene calls in one pass. Proof: the grammar has no loop, no
-recursion and no user function (archive/language.md decision 8); a let graph is acyclic (S8), so its evaluation visits each let
-once; an include is expanded once and its graph has depth one (S46); a sweep's product is finite and at most 1000
-(S43). The program's statements are finite, each lowers to a finite number of calls (part 2), so the list is finite,
-and the checker visits each statement a bounded number of times. The run is bounded by `RUN_STEP_LIMIT` (2 000 000
-steps, A0.33) and by the program's stop (D19).
+recursion and no user function (archive/language.md decision 8). A let graph is acyclic (S8), so its evaluation visits
+each let once. An include is expanded once and its graph has depth one (S46).
+
+A sweep's product is finite and at most 1000 (S43). The program's statements are finite, each lowers to a finite number
+of calls (part 2), so the list is finite, and the checker visits each statement a bounded number of times. The run is
+bounded by `RUN_STEP_LIMIT` (2 000 000 steps, A0.33) and by the program's stop (D19).
 
 ### 3.8 Repeated and required statements
 
@@ -1724,11 +1734,10 @@ S54. A property is stated once in its block (E607), as `main` refuses already fo
 S55. A watch label, an ask label, a let and a param are declared once (S4, E301; probes C5, C22).
 
 S56. One force of one body (its body and its name) may have several lines when their spans of time do not overlap:
-`force push on Cart = 200 N from 0 s to 2 s` and `force push on Cart = 100 N from 2 s to 3 s` are one force that
-changes at 2 s. Spans that overlap are refused (E608). A force's start written with a range keeps its range: `from 0
-s +- 1 ms` is a start that may lie in −1 ms to 1 ms, and the checker refuses it where the Scene cannot take a start
-before 0 s (E801 at lowering, part 2); on `main` the range was dropped and the force acted from the start (probe C23,
-F6).
+`force push on Cart = 200 N from 0 s to 2 s` and `force push on Cart = 100 N from 2 s to 3 s` are one force that changes
+at 2 s. Spans that overlap are refused (E608). A force's start written with a range keeps its range: `from 0 s +- 1 ms`
+is a start that may lie in −1 ms to 1 ms, and the checker refuses it where the Scene cannot take a start before 0 s
+(E801 at lowering, part 2). On `main` the range was dropped and the force acted from the start (probe C23, F6).
 
 ```
 ...
@@ -1755,8 +1764,8 @@ push.scene:4:33-47: error E608: Cart's force push is set twice from 1 s to 2 s: 
 ### 3.9 Films
 
 A film is how a run is shown, and it is no physics: the statements below change no Scene call, and the run is the same
-with them and without them. Like the header's annotations (section 2.7) they need no tier. Owner's rule (note 153): every
-preset, scene and film is written in the language and in nothing else; a film that was a Python script of
+with them and without them. Like the header's annotations (section 2.7) they need no tier. Owner's rule (note 153):
+every preset, scene and film is written in the language and in nothing else. A film that was a Python script of
 `tools/film.py` (a preset's key or a `build(scene)`, and a `SHOTS` dict) is a program with these statements.
 
 | Statement | Signature | Form field |
@@ -1875,15 +1884,15 @@ film.scene:6:1-11: error E611: the program has a second film line
 
 ### 4.1 An error
 
-E1. An error is a record with six fields: its code; its primary span, the file, the line and the first and last
-columns of the text at fault (columns counted in characters from 1, both ends included); its message, one sentence
-that says what is wrong and names what was found and what was wanted; its help, one sentence that gives the fix;
-its secondary spans, each a span with a short label (the first declaration of a name declared twice, the other vector
-of a mismatch), the primary span carrying a label of its own where the error compares two things (E419's "3
-components"); and its phase, one of the twelve the table of section 4.4 uses (lexical, syntax, names, types, tiers,
-counts, parts, data, params, lowering, run, compiler). It prints in the
-shape of Elm's and Rust's errors (review 11, item 5), the source lines shown under the first line where a secondary
-span exists:
+E1. An error is a record with six fields: its code; its primary span, the file, the line and the first and last columns
+of the text at fault (columns counted in characters from 1, both ends included). Its message, one sentence that says
+what is wrong and names what was found and what was wanted. Its help, one sentence that gives the fix. Its secondary
+spans, each a span with a short label (the first declaration of a name declared twice, the other vector of a mismatch),
+the primary span carrying a label of its own where the error compares two things (E419's "3 components").
+
+And its phase, one of the twelve the table of section 4.4 uses (lexical, syntax, names, types, tiers, counts, parts,
+data, params, lowering, run, compiler). It prints in the shape of Elm's and Rust's errors (review 11, item 5), the
+source lines shown under the first line where a secondary span exists:
 
 ```
 FILE:LINE:FIRST-LAST: error CODE: message
@@ -1895,36 +1904,38 @@ FILE:LINE:FIRST-LAST: error CODE: message
 On `main` an error carried a line and a column with no end, no code and a fix chosen by the phase that caught it
 (review 6, items 1 to 6).
 
-A message is its code's template from the table of section 4.4, then, after a colon, the details of the case (the
-types named in words, the operands as written), as the examples show; the table's text is the message's head.
-E409 covers every sum or comparison whose two sides differ in type: a dimension, an angle's exponent (`1 rad + 1`),
-a quantity against a vector, two vectors of different types; a vector whose components differ is E403. In a type's
-text the radian follows the base units (`m rad/s`).
+A message is its code's template from the table of section 4.4, then, after a colon, the details of the case (the types
+named in words, the operands as written), as the examples show. The table's text is the message's head. E409 covers
+every sum or comparison whose two sides differ in type: a dimension, an angle's exponent (`1 rad + 1`), a quantity
+against a vector, two vectors of different types. A vector whose components differ is E403. In a type's text the radian
+follows the base units (`m rad/s`).
 
-E2. A code is the letter E and three digits; the first digit names the family of phases: 1 lexical, 2 syntax, 3 names, 4 types, 5 tiers, 6 counts, 7 the expansions (70x parts, 71x data, 73x params), 8 lowering and the run (E801 lowering, where the Scene refuses a value; E802 run, the run's answers), 9 compiler. A code keeps its meaning across
-versions: a later version adds codes and retires none. `python tools/world.py explain CODE` prints the code's page,
-generated from the table of section 4.4, with the rule it enforces and its two examples (part 2).
+E2. A code is the letter E and three digits. The first digit names the family of phases: 1 lexical, 2 syntax, 3 names, 4
+types, 5 tiers, 6 counts, 7 the expansions (70x parts, 71x data, 73x params), 8 lowering and the run (E801 lowering,
+where the Scene refuses a value; E802 run, the run's answers), 9 compiler. A code keeps its meaning across versions: a
+later version adds codes and retires none. `python tools/world.py explain CODE` prints the code's page, generated from
+the table of section 4.4, with the rule it enforces and its two examples (part 2).
 
 ### 4.2 Errors reported together
 
-E3. The checker reports every error it finds, in the order of their primary spans, up to 50 a program; beyond 50 it
+E3. The checker reports every error it finds, in the order of their primary spans, up to 50 a program. Beyond 50 it
 reports the count of the rest (D17). Each phase runs on what the phase before it produced:
 
 1. The lexer reads every line. A character outside the language, a tab, a bad escape or a number against a letter is
-   reported, and the lexer takes the next character; the line's other tokens stand.
+   reported, and the lexer takes the next character. The line's other tokens stand.
 2. The parser reads every statement. A syntax error is reported and the parser recovers (E4); the statement is left
    out of the tree.
 3. The checker's passes (S1) run on the tree of the statements that parsed, each pass on every statement.
 4. The lowering runs on a program with no error, and the run on a program the lowering built.
 
-A program with an error in phases 1 to 3 is reported whole; phases 4 and 5 report their first refusal, since each
-Scene call changes the Scene the next call meets.
+A program with an error in phases 1 to 3 is reported whole. Phases 4 and 5 report their first refusal, since each Scene
+call changes the Scene the next call meets.
 
 E4. The parser recovers by panic mode (Aho, Lam, Sethi and Ullman, section 4.1.4), synchronised at two tokens. At a
-syntax error inside a statement it skips to the NEWLINE that ends the statement's line, then past a block that the
-line opens (an INDENT and every token to its matching DEDENT), and reads the next statement. At a syntax error inside
-a block it skips to the NEWLINE of the property's line and reads the block's next property; a DEDENT ends the block.
-Since a statement is one line (D18), no error reaches past its line, except the block a broken line opens.
+syntax error inside a statement it skips to the NEWLINE that ends the statement's line, then past a block that the line
+opens (an INDENT and every token to its matching DEDENT), and reads the next statement. At a syntax error inside a block
+it skips to the NEWLINE of the property's line and reads the block's next property. A DEDENT ends the block. Since a
+statement is one line (D18), no error reaches past its line, except the block a broken line opens.
 
 E5. A fault is reported once. A statement left out by a syntax error still declares its name where the parser read
 the name before the fault (`body Ball` with a broken property declares Ball), so the uses of the name raise no E305. An
@@ -1959,8 +1970,8 @@ it (part 2). On `main` such a refusal pointed at column 1 of its statement (prob
 E7. An exception of the compiler's own, or of the engine outside its refusals (a `KeyError`, a `TypeError`, an
 `OverflowError`), is a fault of the compiler, E901, reported as the compiler's with the exception's name and the
 statement it was lowering: "the compiler failed on this line; report it". On `main` the compiler turned every
-`TypeError` and `ValueError` into the person's error (review 5.2, F8). The checker's rules leave the engine no input
-it refuses for a reason the checker can see; each E901 found is a missing rule.
+`TypeError` and `ValueError` into the person's error (review 5.2, F8). The checker's rules leave the engine no input it
+refuses for a reason the checker can see. Each E901 found is a missing rule.
 
 ### 4.4 The codes of version 1
 
@@ -2072,33 +2083,33 @@ it refuses for a reason the checker can see; each E901 found is a missing rule.
 Part 2 builds on the rules above and holds the rest of the specification.
 
 1. The intermediate form (F14): the list of Scene calls as data, each call a name and its arguments, each argument a
-   value with its range and the span of the item that made it (E6); the record of a run (archive/language.md 6.3), its
-   defaults (S35), its bends, its seed, its tier needed and stated; the file of the construct table (section 2.8)
-   with each slot's type and default, and of the unit table (L12) and the function table (S17).
+   value with its range and the span of the item that made it (E6). The record of a run (archive/language.md 6.3), its
+   defaults (S35), its bends, its seed, its tier needed and stated. The file of the construct table (section 2.8) with
+   each slot's type and default, and of the unit table (L12) and the function table (S17).
 2. The lowering of every construct of section 2.8, the language's statements (watch, stop, ask, evidence, compare,
    find, model error, bend first, A0.43), the order of the calls where time orders them, the expansion of `sweep` and
    `include`, the actions written with `from <time>` (run to the time, then the call), a force's ranged start (S56),
    and the dynamic semantics of `ask` (samples, `at each`, extremes), `evidence`, `compare`, the variants and `find`.
 3. The canonical printer (F17): a printer of the tree, with print(parse(t)) = t and parse(print(t)) = t; comments kept
-   (L3); one layout (the header, the tier, the settings, the bodies, the schedules, the watches, the stop, the
-   questions); `deg` for `degrees` (D16), `1/(m s)` (D4); causes printed, derived values left to the run; a number
+   (L3). One layout (the header, the tier, the settings, the bodies, the schedules, the watches, the stop, the
+   questions); `deg` for `degrees` (D16), `1/(m s)` (D4). Causes printed, derived values left to the run. A number
    printed as the shortest decimal that reads back to the same range ends, both ends (the coordinator's note of
-   2026-11-30: the builder's fix of the print-and-read widening, F4, left some numbers printing as long decimals); the
-   fixed points of `scene_program` and `program_of` (F1, F4, probes P2, P3); the writer moved out of the package
+   2026-11-30: the builder's fix of the print-and-read widening, F4, left some numbers printing as long decimals). The
+   fixed points of `scene_program` and `program_of` (F1, F4, probes P2, P3). The writer moved out of the package
    (decision 10).
 4. The tooling (F20): the formatter (`world.py fmt`), `world.py explain CODE` (E2), `world.py bends`, `world.py pin`
    (D20), an editor grammar generated from the grammar and the tables, a command that runs one reading of a program,
    and the manual generated from the construct table.
-5. The testing (F21): tests of the lexer and the parser by themselves; a golden file of every error code of
-   section 4.4 with its two examples from this part; programs generated from the grammar (QuickCheck and
-   grammar-based fuzzing, review 11, item 6) printed, parsed and compared; the bit-for-bit round trip of the cutover's
-   gate (archive/language.md 13); a test that the parser accepts what level 1 derives and the checker what level 2 derives.
-6. The migration: version lines on every program of `worlds/` and the examples; the changes of section 0.3 for
+5. The testing (F21): tests of the lexer and the parser by themselves. A golden file of every error code of section 4.4
+   with its two examples from this part. Programs generated from the grammar (QuickCheck and grammar-based fuzzing,
+   review 11, item 6) printed, parsed and compared. The bit-for-bit round trip of the cutover's gate
+   (archive/language.md 13). A test that the parser accepts what level 1 derives and the checker what level 2 derives.
+6. The migration: version lines on every program of `worlds/` and the examples. The changes of section 0.3 for
    `stop01/language`'s programs (`rate 1 1/s`, `1/(m s)`); `bend A7.6 0 to 2`; `find ... where`; `angle(A.v, B.v)`.
 7. The build plan: sprints of 5 to 10 minutes, each with one checkable result, in the order the cutover needs them
-   (Tiers 0 and 1 first, archive/language.md 13): the lexer, the parser, the checker's passes one by one, the error records,
-   the intermediate form, the lowering, the printer, the tools; the measure, the count of presets whose source is a
-   program, by tier, in `docs/lab/language_coverage.md`.
+   (Tiers 0 and 1 first, archive/language.md 13): the lexer, the parser, the checker's passes one by one, the error
+   records, the intermediate form, the lowering, the printer, the tools. The measure, the count of presets whose source
+   is a program, by tier, in `docs/lab/language_coverage.md`.
 
 ## 6. The intermediate form
 
@@ -2138,20 +2149,22 @@ A call also holds its construct's word and the span of its statement. The calls 
 write the program the author wrote (K5), and the explainer's "Build it yourself" block can show the Python of each
 call.
 
-I3. The calls stand in six phases, made in this order: 1, the bends (A0.43: an assumption is bent before anything
-leans on it); 2, the scene's frame, the settings the Scene takes before any body (`set_axes`, which A1.14 admits while
-the scene holds no body, then the settings of the construct table marked for this phase); 3, the declarations, each
+I3. The calls stand in six phases, made in this order: 1, the bends (A0.43: an assumption is bent before anything leans
+on it); 2, the scene's frame, the settings the Scene takes before any body (`set_axes`, which A1.14 admits while the
+scene holds no body, then the settings of the construct table marked for this phase); 3, the declarations, each
 construct that makes a named thing (`add_body`, `add_spring`, `add_optical_table`); 4, the settings of things already
 made (`set_charge`, `set_force`, `set_friction`); 5, the schedules and the watches (`schedule_force`,
-`schedule_acceleration`, `watch_position`); 6, the stop. Each row of the construct table names its phase (I6). Within
-a phase the calls follow the printer's groups (K5) and, within a group, the program's order, except that a call moves
-after the calls that make the names it refers to, and no further (a stable topological order); so a force written above
-its body is made after the body (D9), and a program in canonical order whose lines respect the references lowers in
-its own order. A bend that leans on the scene's axes (A2.21's mass tensor; `lower.AXES_BENDS`) is made after `set_axes`, in phase 2,
-since the Scene refuses it in one axis (2026-12-02). The phases and the stable order make the
-list one function of the program: two programs that differ in the order of their lines across phases lower to one
-list. The cutover's gate measures, tier by tier, whether this order keeps each preset's readings bit for bit; where it
-changes one, the preset keeps its own order (D27, M15).
+`schedule_acceleration`, `watch_position`); 6, the stop. Each row of the construct table names its phase (I6). Within a
+phase the calls follow the printer's groups (K5) and, within a group, the program's order, except that a call moves
+after the calls that make the names it refers to, and no further (a stable topological order). So a force written above
+its body is made after the body (D9), and a program in canonical order whose lines respect the references lowers in its
+own order.
+
+A bend that leans on the scene's axes (A2.21's mass tensor; `lower.AXES_BENDS`) is made after `set_axes`, in phase 2,
+since the Scene refuses it in one axis (2026-12-02). The phases and the stable order make the list one function of the
+program: two programs that differ in the order of their lines across phases lower to one list. The cutover's gate
+measures, tier by tier, whether this order keeps each preset's readings bit for bit. Where it changes one, the preset
+keeps its own order (D27, M15).
 
 I4. A value in the form is exact: it records the binary64 numbers the engine holds, bit for bit.
 
@@ -2170,12 +2183,13 @@ A quantity read from the form is `Quantity.from_ends(value, lower, upper, dimens
 program, its form and its record reproduce the run bit for bit (archive/language.md 6.3).
 
 I5. The form prints as JSON, one object, keys in the order of I1, with the floats as `repr` strings; `tools/world.py
-lower FILE` prints it (part 2b). The JSON is the record's first part; the run adds its readings (W5). In the JSON a
-call's keys are `method`, `phase`, `word`, `span`, `args`, in that order; a span is its text, `FILE:LINE:FIRST-LAST`
-(E1); a quantity is `{"quantity": [value, lower, upper], "dimension": [...], "angle": n}`, the three numbers in that
-order. Two forms are equal when their parsed JSON is equal: the layout below is for reading, and `world.py lower`
-prints with an indent of two. The `questions` field holds the checked trees of W6 to W10, which their sprint (B25)
-writes to JSON; until then a form's round trip is checked with no questions.
+lower FILE` prints it (part 2b). The JSON is the record's first part. The run adds its readings (W5). In the JSON a
+call's keys are `method`, `phase`, `word`, `span`, `args`, in that order.
+
+A span is its text, `FILE:LINE:FIRST-LAST` (E1). A quantity is `{"quantity": [value, lower, upper], "dimension": [...],
+"angle": n}`, the three numbers in that order. Two forms are equal when their parsed JSON is equal: the layout below is
+for reading, and `world.py lower` prints with an indent of two. The `questions` field holds the checked trees of W6 to
+W10, which their sprint (B25) writes to JSON. Until then a form's round trip is checked with no questions.
 
 ```
 {"method": "add_body", "phase": 3, "word": "body", "span": "drop.scene:5:1-9",
@@ -2190,10 +2204,10 @@ writes to JSON; until then a form's round trip is checked with no questions.
 
 ### 6.2 The tables as data
 
-The three tables live in `simulation/language/tables/` as TOML files, read with the standard library's `tomllib`
-(Python 3.11, the project's interpreter). A table is data: a tier's build sprint adds its rows, and the manual's
-sections on constructs, units and functions are generated from the rows (F20). A row's `since` is the language
-version that added it; a version adds rows and removes none (L12).
+The three tables live in `simulation/language/tables/` as TOML files, read with the standard library's `tomllib` (Python
+3.11, the project's interpreter). A table is data: a tier's build sprint adds its rows, and the manual's sections on
+constructs, units and functions are generated from the rows (F20). A row's `since` is the language version that added
+it. A version adds rows and removes none (L12).
 
 I6. `constructs/`, the construct table of section 2.8, one file a tier (`constructs/tier00.toml` to
 `constructs/tier18a.toml`), each row in the file of the earliest tier it needs (D28). A row's fields:
@@ -2236,9 +2250,9 @@ calls = [
 ]
 ```
 
-The force's start keeps its range: a `from 0 s +- 1 ms` start is a slot with a value and lowers to `schedule_force`
-with that range, which the Scene takes or refuses at its line (E801); the lowering on `main` tested `start.value ==
-0.0` and dropped the range (probe C23, F6). A force written with no `from` acts from the start, by `set_force`.
+The force's start keeps its range: a `from 0 s +- 1 ms` start is a slot with a value and lowers to `schedule_force` with
+that range, which the Scene takes or refuses at its line (E801). The lowering on `main` tested `start.value == 0.0` and
+dropped the range (probe C23, F6). A force written with no `from` acts from the start, by `set_force`.
 
 I7. `units.toml`, the unit table of L12. A row's fields: `name`; `dimension`, the five exponents; `angle`, the angle
 exponent; `scale`, an exact rational written `"p"` or `"p/q"` in integers, where `kind` is `exact`; `kind`, one of
@@ -2281,10 +2295,10 @@ see whole programs.
 
 - An `include PART with NAME = V, ...` is replaced by the part's statements, after its hash is checked against
   `worlds/scene.lock` (S45). Each bound param of the part takes the binding's value, whose cause is the binding's
-  expression; an unbound param keeps the part's value. The part's statements keep their spans in the part's file, so an
+  expression. An unbound param keeps the part's value. The part's statements keep their spans in the part's file, so an
   error in a part points into the part, with the include as a secondary span.
 - A program with sweeps stands for a family. The family's members are the product of the sweeps' members, the first
-  sweep written varying slowest; each member is the program with each swept param's value replaced by the member's
+  sweep written varying slowest. Each member is the program with each swept param's value replaced by the member's
   value, whose cause is the member's text (`30 deg`). Each member is checked (S41 lets the checker reuse the first
   member's check where a member's values change no type, count or tier) and lowered to a form of its own, with the
   member's values in the form's `member` field (I1). A member is named by the program's key and its values:
@@ -2295,11 +2309,11 @@ see whole programs.
 W2. A construct statement lowers by its row of the construct table (I6). The checker has matched its phrase to one
 form and bound each hole to a slot; the lowering then:
 
-1. takes each slot's value, computed by the checker (S19), with its cause and its span (I2); a slot left unstated
-   takes its default, with the index of its default record;
-2. makes, for each call template of the row whose condition holds, one call: `when = "slot"` holds where the slot has
-   a value, `unless = "slot"` where it has none, `if = { slot = "word" }` where the slot holds that word; the
-   template's arguments are slot names, constants of the row, or `"none"` for Python's `None`;
+1. takes each slot's value, computed by the checker (S19), with its cause and its span (I2). A slot left unstated takes
+   its default, with the index of its default record;
+2. makes, for each call template of the row whose condition holds, one call: `when = "slot"` holds where the slot has a
+   value, `unless = "slot"` where it has none, `if = { slot = "word" }` where the slot holds that word. The template's
+   arguments are slot names, constants of the row, or `"none"` for Python's `None`;
 3. puts each call in the row's phase (I3).
 
 A block's properties are slots of their owner where the owner's templates name them (a body's `mass` and `shape`
@@ -2357,12 +2371,12 @@ The defaults: axes 1 (A1.14), Ball.v zero, integrator explicit_euler (A5.7), col
 
 ### 7.3 The run
 
-W5. The run builds a fresh Scene, makes the form's calls in order, each reference turned into the id its declaring
-call returned, and runs the Scene to its stop (`Scene.run`, bounded by `RUN_STEP_LIMIT`, A0.33). The record is the form
-and what the run gives: each watch's events with their windows and their validation against the calculator, the
-traces, the Laws table's verdicts, and the answers of W6 to W10. A program's text, the hashes of its parts and the seed
-of each construct that draws fix the form (I4); the Scene draws only from the seeds it is given (spec A8); so the
-record is a function of the program and its parts, and a second run reproduces it bit for bit.
+W5. The run builds a fresh Scene, makes the form's calls in order, each reference turned into the id its declaring call
+returned, and runs the Scene to its stop (`Scene.run`, bounded by `RUN_STEP_LIMIT`, A0.33). The record is the form and
+what the run gives: each watch's events with their windows and their validation against the calculator, the traces, the
+Laws table's verdicts, and the answers of W6 to W10. A program's text, the hashes of its parts and the seed of each
+construct that draws fix the form (I4). The Scene draws only from the seeds it is given (spec A8). So the record is a
+function of the program and its parts, and a second run reproduces it bit for bit.
 
 ### 7.4 The answers
 
@@ -2370,7 +2384,7 @@ W6. An `ask` is evaluated after the run in the engine's arithmetic, its readings
 
 - A reading at a time t is the state the integrator's own rule gives at t inside the step that holds t (A0.15: the
   acceleration is constant through a step, so the place inside a step is the step's quadratic in time), computed as a
-  range, and widened by the step's declared error; at a step's end it is the step's state.
+  range, and widened by the step's declared error. At a step's end it is the step's state.
 - A reading at an event is its hull over the event's window, the stretch of time the event surely lies in, by the
   same rule over the window: the velocity at landing of archive/language.md 3.1 carries the step's range.
 - `at each E` gives the list of readings at each occurrence of E; `E[k].time` is the k-th occurrence's window as a
@@ -2382,7 +2396,7 @@ W6. An `ask` is evaluated after the run in the engine's arithmetic, its readings
   a reading's range is the World's estimate (A5.6) the answer is labelled estimated; elsewhere it is proven.
 
 A question the run cannot answer (an event that never occurs, a k-th occurrence beyond the count, a moment past the
-stop) is reported as E802 with the question's span; the other answers stand.
+stop) is reported as E802 with the question's span. The other answers stand.
 
 W7. A variant, `with S on|off`, lowers the form a second time with S's call set to the variant's value (the call
 changed where the program states S, made in phase 2 where S was a default), runs it, and answers the ask on that run.
@@ -2401,22 +2415,23 @@ evidence lines are the preset's `evidence`, the (theory, prediction, measurement
 `main` (`preset.py`).
 
 W10. `find P where E = T within TOL` runs the inverse search of archive/language.md section 8 on P's range. A cell is a
-program in which P's value is the cell, a quantity whose ends are the cell's; its run gives E over the whole cell, so
-f = E − T over the cell holds f(p) for every p in it. A cell whose f excludes zero is discarded, with its f in the
-record; a cell whose f holds zero is halved, until f lies within ±TOL (the cell meets the goal) or the cell is
-narrower than the radius of P's own value (the search can go no finer). The answer is each cell that meets the goal,
-with its f as the proof: "for every angle in [29.4°, 29.6°] the range lies in [34.99 m, 35.01 m]". A proof whose runs
-carry the World's estimated ranges (A5.6) is labelled estimated. The search runs at most 1000 programs, the bound of
-D21; at the bound it reports the cells still open. Newton's step on intervals, where the derivative's range is known
-(archive/language.md 8.3), is part 2b's.
+program in which P's value is the cell, a quantity whose ends are the cell's. Its run gives E over the whole cell, so f
+= E − T over the cell holds f(p) for every p in it. A cell whose f excludes zero is discarded, with its f in the record.
+A cell whose f holds zero is halved, until f lies within ±TOL (the cell meets the goal) or the cell is narrower than the
+radius of P's own value (the search can go no finer).
+
+The answer is each cell that meets the goal, with its f as the proof: "for every angle in [29.4°, 29.6°] the range lies
+in [34.99 m, 35.01 m]". A proof whose runs carry the World's estimated ranges (A5.6) is labelled estimated. The search
+runs at most 1000 programs, the bound of D21. At the bound it reports the cells still open. Newton's step on intervals,
+where the derivative's range is known (archive/language.md 8.3), is part 2b's.
 
 ### 7.5 Refusals
 
-W11. A call the Scene refuses is E801 (E6): the Scene's message, the assumption behind it, and the span of the
-argument the refusal names, else of the statement. E802 is a question the run cannot answer (W6). E224 is a construct
-of the language whose lowering is not built: its row carries `built = false`, and the checker refuses it at its line
-with the re-opening that will build it. The watch extremes carry it until build sprint B6 adds their Scene call (D26);
-a row of a later tier whose Scene call is still to be made carries it the same way.
+W11. A call the Scene refuses is E801 (E6): the Scene's message, the assumption behind it, and the span of the argument
+the refusal names, else of the statement. E802 is a question the run cannot answer (W6). E224 is a construct of the
+language whose lowering is not built: its row carries `built = false`, and the checker refuses it at its line with the
+re-opening that will build it. The watch extremes carry it until build sprint B6 adds their Scene call (D26). A row of a
+later tier whose Scene call is still to be made carries it the same way.
 
 | Code | Phase | Rule | Message | Help |
 |---|---|---|---|---|
@@ -2425,12 +2440,12 @@ a row of a later tier whose Scene call is still to be made carries it the same w
 
 ## 8. The canonical printer
 
-K1. The printer writes a program from a tree (F17). Its input is a checked tree: a program parsed and checked, or a
-tree the sandbox builds from its edits, in which every value carries its cause where it has one (I2, K5). The printer
-reads no Scene, so it writes what the author set and leaves to the run what the Scene derives. The two writers on
-`main` read a Scene and lost bends, model errors and relativity (`scene_program`, probe P2) or printed derived values
-to seventeen digits (`program_of`, review 7.3); at the cutover, when the presets are programs, `program_of` is
-retired, and the sandbox's Save writes its tree by this printer.
+K1. The printer writes a program from a tree (F17). Its input is a checked tree: a program parsed and checked, or a tree
+the sandbox builds from its edits, in which every value carries its cause where it has one (I2, K5). The printer reads
+no Scene, so it writes what the author set and leaves to the run what the Scene derives. The two writers on `main` read
+a Scene and lost bends, model errors and relativity (`scene_program`, probe P2) or printed derived values to seventeen
+digits (`program_of`, review 7.3). At the cutover, when the presets are programs, `program_of` is retired, and the
+sandbox's Save writes its tree by this printer.
 
 ### 8.1 The round trip
 
@@ -2439,13 +2454,13 @@ The printer's guarantees, for every checked tree t:
 
 1. lower(parse(print(t))) = lower(t): the program printed lowers to the same form, bit for bit (I4).
 2. print(parse(print(t))) = print(t): printing is idempotent.
-3. parse(print(t)) = t for every tree in canonical order (K4); for any other tree, parse(print(t)) is t with its
+3. parse(print(t)) = t for every tree in canonical order (K4). For any other tree, parse(print(t)) is t with its
    statements put in canonical order.
 
-The argument: the printer writes each node by its production of section 2, the grammar derives each text by one tree
-(it is LL(1) but at one place, section 2.10, so it is unambiguous), and the printer writes every number as text that
-reads back to the same binary64 numbers (K3); so parsing the text gives the tree again. The canonical order moves a
-statement only across groups whose calls the lowering orders by group first (I3), so the form is unchanged.
+The argument: the printer writes each node by its production of section 2, the grammar derives each text by one tree (it
+is LL(1) but at one place, section 2.10, so it is unambiguous), and the printer writes every number as text that reads
+back to the same binary64 numbers (K3). So parsing the text gives the tree again. The canonical order moves a statement
+only across groups whose calls the lowering orders by group first (I3), so the form is unchanged.
 
 ```
 scene "One push"
@@ -2478,26 +2493,27 @@ K3. A value prints by one of two rules.
 - A value with a cause prints its cause, and the numbers in the cause print as the text the author wrote, kept in the
   tree (L8): `0.17 kg +- 0.5 g`, `2.02 s (quoted)`, `3750 mph`. The text reads back to the same numbers since it is
   the text they were read from.
-- A value with no cause (a drag in the sandbox, a default the person made explicit) prints as the shortest decimals
-  that read back to the same range ends. Its value prints as `repr` writes it, the shortest decimal that rounds to it.
-  Where its range is the value alone and that decimal is exact, nothing follows. Where its range is the value alone
-  and the decimal is not exact (the binary64 number nearest 0.1 is not 0.1), `(exactly)` follows: `0.1 (exactly)`
-  reads back as that one binary64 number, with no width; the ends form would print its lower end above its upper end
-  as text (`0.10000000000000001 to 0.1`). Otherwise its ends follow in the form
-  `(L to U)`: L is the shortest decimal in [lower, next(lower)), the decimals that round down to lower; U is the
-  shortest decimal in (previous(upper), upper], the decimals that round up to upper; next and previous are the
-  neighbouring binary64 numbers.
+- A value with no cause (a drag in the sandbox, a default the person made explicit) prints as the shortest decimals that
+  read back to the same range ends. Its value prints as `repr` writes it, the shortest decimal that rounds to it. Where
+  its range is the value alone and that decimal is exact, nothing follows. Where its range is the value alone and the
+  decimal is not exact (the binary64 number nearest 0.1 is not 0.1), `(exactly)` follows: `0.1 (exactly)` reads back as
+  that one binary64 number, with no width. The ends form would print its lower end above its upper end as text
+  (`0.10000000000000001 to 0.1`).
+
+  Otherwise its ends follow in the form `(L to U)`: L is the shortest decimal in [lower, next(lower)), the decimals that
+  round down to lower. U is the shortest decimal in (previous(upper), upper], the decimals that round up to upper. Next
+  and previous are the neighbouring binary64 numbers.
 
 The ends form is added to the uncertainty of section 2.5: `uncertainty = "+-" NUMBER [ unit ] | "(" ( "quoted" |
-"exactly" | NUMBER "to" NUMBER ) ")"`, still LL(1), since `"quoted"`, `"exactly"` and NUMBER decide after `"("`. Reading `V (L to U)` gives the
-value nearest V, the lower end L rounded down and the upper end U rounded up, each by one rounding from the exact
-decimal; L ≤ V ≤ U, else the literal is refused (E424).
+"exactly" | NUMBER "to" NUMBER ) ")"`, still LL(1), since `"quoted"`, `"exactly"` and NUMBER decide after `"("`. Reading
+`V (L to U)` gives the value nearest V, the lower end L rounded down and the upper end U rounded up, each by one
+rounding from the exact decimal. L ≤ V ≤ U, else the literal is refused (E424).
 
 The shortest decimal in each interval exists with at most 17 significant digits. For a positive normal binary64 x in
-[10^e, 10^(e+1)), the decimals of 17 significant digits are spaced 10^(e−16) apart, at most 10⁻¹⁶·x; ulp(x), the gap
-from x to the next binary64, exceeds 2⁻⁵³·x ≈ 1.11 × 10⁻¹⁶·x. A spacing below the gap puts a 17-digit decimal in
-[x, next(x)) and in (previous(x), x], and the printer tries 1, 2, ..., 17 digits and takes the first that lands inside.
-For a subnormal x the gap is fixed at 2⁻¹⁰⁷⁴ and larger against x, so the bound holds there too.
+[10^e, 10^(e+1)), the decimals of 17 significant digits are spaced 10^(e−16) apart, at most 10⁻¹⁶·x. Ulp(x), the gap
+from x to the next binary64, exceeds 2⁻⁵³·x ≈ 1.11 × 10⁻¹⁶·x. A spacing below the gap puts a 17-digit decimal in [x,
+next(x)) and in (previous(x), x], and the printer tries 1, 2, ..., 17 digits and takes the first that lands inside. For
+a subnormal x the gap is fixed at 2⁻¹⁰⁷⁴ and larger against x, so the bound holds there too.
 
 The sum `0.1 + 0.2` set by a drag, with no cause, is 0.30000000000000004 with ends 0.29999999999999993 and
 0.3000000000000001 (by `repr`); it prints as
@@ -2506,17 +2522,17 @@ The sum `0.1 + 0.2` set by a drag, with no cause, is 0.30000000000000004 with en
 0.30000000000000004 (0.29999999999999994 to 0.30000000000000009)
 ```
 
-The upper end's `repr`, 0.3000000000000001, lies above the upper end, so it would read up to the next binary64; the
-printer's U, 0.30000000000000009, lies in (previous(upper), upper]. A print and a read give the same three numbers, so
-a cycle widens nothing: the review measured a growth of 3.5 × 10⁻⁴⁶ kg a cycle on the electron's mass, twice its ulp
-(F4, probe P3). The language builder's first fix of that widening left some numbers printed as long decimals (the
-coordinator's note of 2026-11-30); the shortest decimals above are the printer's rule.
+The upper end's `repr`, 0.3000000000000001, lies above the upper end, so it would read up to the next binary64. The
+printer's U, 0.30000000000000009, lies in (previous(upper), upper]. A print and a read give the same three numbers, so a
+cycle widens nothing: the review measured a growth of 3.5 × 10⁻⁴⁶ kg a cycle on the electron's mass, twice its ulp (F4,
+probe P3). The language builder's first fix of that widening left some numbers printed as long decimals (the
+coordinator's note of 2026-11-30). The shortest decimals above are the printer's rule.
 
 K4. A value with no cause prints in the coherent SI unit of its slot's dimension, whose scale is 1, so no conversion
 rounds it: the named unit where the dimension is one (`N`, `J`, `W`, `C`, `V`, `T`), otherwise the base units in the
-order kg, m, s, A, K, the units with positive powers above one slash and the rest below it: a single unit below
-with no parenthesis (`m/s^2`), several in a parenthesis (`kg/(m s^2)`), and `1/` where none stands above (`1/(m s)`)
-(D4). A program may write negative powers (`kg m^-1 s^-2`); the printer writes the slash. An angle prints in `rad`.
+order kg, m, s, A, K, the units with positive powers above one slash and the rest below it: a single unit below with no
+parenthesis (`m/s^2`), several in a parenthesis (`kg/(m s^2)`), and `1/` where none stands above (`1/(m s)`) (D4). A
+program may write negative powers (`kg m^-1 s^-2`). The printer writes the slash. An angle prints in `rad`.
 
 ### 8.3 Order and layout
 
@@ -2543,14 +2559,18 @@ program and its printed form lower to one form. The order of declarations within
 the bodies' ids and the order the engine sums over them, which the cutover's gate compares bit for bit (archive/language.md
 13).
 
-K6. The layout: two spaces of indent a block level; one statement a line (D18); one space around the binary operators
-`+`, `-`, `*`, `/` and around `=`; none around `^` and `.`; a call's parenthesis against its name, `polar(20 m/s, 45
-deg)`; one space after a comma; one space between a number and its unit; unary minus against its operand. A name
-prints bare where it is an identifier and no keyword, unit or function (S2), and quoted otherwise; a string prints
-with `\"` and `\\` (L10). A unit prints as the author wrote it, except `degrees`, which prints `deg` (D16).
+K6. The layout: two spaces of indent a block level. One statement a line (D18). One space around the binary operators
+`+`, `-`, `*`, `/` and around `=`; none around `^` and `.`. A call's parenthesis against its name, `polar(20 m/s, 45
+deg)`.
 
-K7. A comment stays with the statement it is attached to (L3), and moves with it when K5 moves the statement; a
-comment at the end of a block stays at the end of that block.
+One space after a comma. One space between a number and its unit. Unary minus against its operand. A name prints bare
+where it is an identifier and no keyword, unit or function (S2), and quoted otherwise. A string prints with `\"` and
+`\\` (L10).
+
+A unit prints as the author wrote it, except `degrees`, which prints `deg` (D16).
+
+K7. A comment stays with the statement it is attached to (L3), and moves with it when K5 moves the statement. A comment
+at the end of a block stays at the end of that block.
 
 K8. The printer writes the statements the tree holds. A default is no statement, so it is not printed: the program
 stays what the author wrote, and the record lists the defaults (S35). Where the person sets a value in the sandbox
@@ -2559,12 +2579,13 @@ equal to its default, the sandbox's tree holds the statement, and the printer wr
 ### 8.4 Causes
 
 K9. The printer writes the cause the author set for each value, and no value the Scene derives. A body's velocity
-written `polar(20 m/s, 45 deg)` prints as written; its two components, 14.142135623730951 m/s each with their ranges,
-are the Scene's, in no statement of the tree. A param used in a value prints as its name: `v polar(20 m/s, angle)`. A
-value a construct derives from its inputs (an electron's speed from its kinetic energy of 0.5 MeV, a rigid body's
+written `polar(20 m/s, 45 deg)` prints as written. Its two components, 14.142135623730951 m/s each with their ranges,
+are the Scene's, in no statement of the tree. A param used in a value prints as its name: `v polar(20 m/s, angle)`.
+
+A value a construct derives from its inputs (an electron's speed from its kinetic energy of 0.5 MeV, a rigid body's
 moment of inertia from its shape, a planet's pull from its G M and radius) is the construct's to compute, and the
-program states the inputs. The sandbox records a cause for each control (the text typed in a field, the word chosen in
-a list), so its Save writes the person's own inputs; a value set by a drag has no cause and prints by K3.
+program states the inputs. The sandbox records a cause for each control (the text typed in a field, the word chosen in a
+list), so its Save writes the person's own inputs. A value set by a drag has no cause and prints by K3.
 
 The review found the writer printing `x (0.0, 0.30000000000000004) m`, `radius 6371000.0 m` for 6371 km and `step
 3600.0 s` for 1 h (review 7.3). With the causes in the tree, the program prints `6371 km` and `1 h` as written.
@@ -2600,16 +2621,16 @@ interpreter. Its commands:
 | `write KEY` | the present writer's command, kept until the switch | M2, M8 |
 
 The exit status is 0 when every program checks and the command did its work, 1 when a program holds an error of the
-person's (codes E101 to E802), and 2 when the compiler failed (E901) or the command line is malformed. Of the
-commands, `fmt` writes the programs it is given and `pin` writes the lock file; every other command reads.
+person's (codes E101 to E802), and 2 when the compiler failed (E901) or the command line is malformed. Of the commands,
+`fmt` writes the programs it is given and `pin` writes the lock file. Every other command reads.
 
 ### 9.2 Checking
 
 T2. `check` prints each error as E1 gives it, in the order of the primary spans, up to 50 a program and then the line
-`and N errors more` (E3); then one summary line, `FILE: N errors.` A program with no error prints the summary of its
+`and N errors more` (E3). Then one summary line, `FILE: N errors.` A program with no error prints the summary of its
 record: the version, the tier stated and needed, the axes, the count of calls by phase, the watches, the stop, the
-questions, and each default record (S35) with its value, its range, its assumption and its sentence. Several files
-are checked one by one, and the exit status is the worst of theirs.
+questions, and each default record (S35) with its value, its range, its assumption and its sentence. Several files are
+checked one by one, and the exit status is the worst of theirs.
 
 The program of W4 prints:
 
@@ -2641,7 +2662,7 @@ c2.scene: 2 errors.
 
 `check --json` writes one JSON object a line for each error, with the fields of E1 (`code`, `phase`, `file`, `line`,
 `first`, `last`, `message`, `help`, and `secondary`, a list of spans with their labels), then one object with the
-summary. The sandbox's message area and the editor read this form; the text form is for a person at a terminal.
+summary. The sandbox's message area and the editor read this form. The text form is for a person at a terminal.
 
 ### 9.3 Formatting
 
@@ -2650,10 +2671,10 @@ one newline at its end. `fmt --check` writes nothing, lists each program whose t
 and exits 1 where one does; `fmt --diff` prints the difference as a unified diff (the standard library's `difflib`).
 
 A program with an error of phase 1 or 2 (lexical or syntax) is left as written and its errors are printed: the printer
-needs the whole tree. A program whose errors are of later phases is formatted, since its tree holds every statement
-and every cause, and its errors are printed; the guarantee lower(parse(print(t))) = lower(t) of K2 holds for a
-program that checks. The formatter is idempotent by K2's second guarantee, so a second `fmt` changes no byte. The
-migration runs it on every program (M4), and an editor may run it on save.
+needs the whole tree. A program whose errors are of later phases is formatted, since its tree holds every statement and
+every cause, and its errors are printed. The guarantee lower(parse(print(t))) = lower(t) of K2 holds for a program that
+checks. The formatter is idempotent by K2's second guarantee, so a second `fmt` changes no byte. The migration runs it
+on every program (M4), and an editor may run it on save.
 
 ### 9.4 Reading a program back
 
@@ -2663,19 +2684,19 @@ and it is the step at which a person confirms a program that a model wrote from 
 1. Each line of the program that holds a statement, a property or an annotation gives one sentence, in the order of
    the lines, opened by the line's number. A comment line gives none.
 2. A sentence is made from the checked tree and the intermediate form by the tables alone. A value is written by its
-   cause as the author wrote it (K3); where its unit is other than the slot's coherent SI unit, or it carries a range,
-   the SI value and its range follow: `10 km/h, which is 2.7777777777777777 m/s with radius 4.4e-16 m/s`. A value
-   whose range is the value alone is called exact.
+   cause as the author wrote it (K3). Where its unit is other than the slot's coherent SI unit, or it carries a range,
+   the SI value and its range follow: `10 km/h, which is 2.7777777777777777 m/s with radius 4.4e-16 m/s`. A value whose
+   range is the value alone is called exact.
 3. Each row of the construct table carries its sentence, the field `say` (I6), with the slots in braces and an
    optional part in brackets: the body's `"A body named {name}."`, the mass's `"{owner}'s mass is {mass}."`, the
    force's `"A force named {name} acts on {body} with {value}[, from {start}][ to {end}]."`. The sentences of the
    language's own statements (tier, let, param, sweep, include, bend, model error, laws, watch, stop, ask, evidence,
    compare, find) are written in `explain.py`, one each.
 4. After the lines come three paragraphs: the defaults, each record's sentence with its value, range and assumption
-   (S35); the questions the run is asked; and the tier the program stands on, with the constructs that need it.
-5. The explanation is a function of the program: the same program gives the same text. A program with an error is
-   left unexplained; its errors are printed and the exit status is 1, since a sentence for a refused line would state
-   a meaning the program lacks.
+   (S35). The questions the run is asked. And the tier the program stands on, with the constructs that need it.
+5. The explanation is a function of the program: the same program gives the same text. A program with an error is left
+   unexplained. Its errors are printed and the exit status is 1, since a sentence for a refused line would state a
+   meaning the program lacks.
 
 The program of W4:
 
@@ -2731,13 +2752,12 @@ Accepted: the same program with kicks 8.
 ### 9.5 Bends and parts
 
 T6. `bends` lists every assumption a scene may bend, read from `simulation.universe.BENDS` (each tier's bends,
-registered by `register_bend`), in the order of the ladder (`physics/tiers.py`). Each row gives the id, the tier its
-law belongs to (S33), the bend's title and the assumption's value in our universe, the values a bend may take, the
-form its bend is written in (E504: a range `L to U`, a count, a switch, a word of a list, or a quantity of a named
-dimension), and the programs of `worlds/` that bend it. `bends ID` prints one assumption at length, with the meaning
-the registry gives a bent value. The help of E503 names the command, so a refused id leads to the list. The registry
-held 29 bendable assumptions on 2026-12-01, the count of the review's probe C15; the command reads the count from the
-registry.
+registered by `register_bend`), in the order of the ladder (`physics/tiers.py`). Each row gives the id, the tier its law
+belongs to (S33), the bend's title and the assumption's value in our universe, the values a bend may take, the form its
+bend is written in (E504: a range `L to U`, a count, a switch, a word of a list, or a quantity of a named dimension),
+and the programs of `worlds/` that bend it. `bends ID` prints one assumption at length, with the meaning the registry
+gives a bent value. The help of E503 names the command, so a refused id leads to the list. The registry held 29 bendable
+assumptions on 2026-12-01, the count of the review's probe C15. The command reads the count from the registry.
 
 ```
 $ python tools/world.py bends A7.6
@@ -2748,8 +2768,8 @@ A7.6, Tier 7: Restitution's range.
   bent by: worlds/tier7/BALL_BOUNCES_HIGHER.scene, worlds/tier7/CRADLE_THAT_GAINS.scene
 ```
 
-The fields are those `register_bend` records (`title`, `ours`, `allowed`, `meaning`, `kind`, `tier`); the two
-programs are the presets of `simulation/presets/universes.py` that bend A7.6, once migrated (M2).
+The fields are those `register_bend` records (`title`, `ours`, `allowed`, `meaning`, `kind`, `tier`). The two programs
+are the presets of `simulation/presets/universes.py` that bend A7.6, once migrated (M2).
 
 T7. `pin` writes the lock file of D20. It hashes the bytes of every part under `worlds/` (a file whose first
 statement after the version line is `part`) by SHA-256 (FIPS 180-4; the standard library's `hashlib.sha256`) and
@@ -2762,19 +2782,19 @@ worlds/parts/earth.scene sha256:9b07c1e5...31d5
 worlds/parts/moon.scene sha256:5a11f0c2...0be4
 ```
 
-The hashes above are shortened here; the file holds all 64 hexadecimal digits. `pin PART ...` pins the parts named and
-keeps the other entries. For each entry it changes, `pin` prints the old and the new hash and the programs of
-`worlds/` that include the part, so the person reads again the runs the change reaches. `pin --check` writes nothing
-and exits 1 where the lock and the parts differ: an entry with no part, a part with no entry, or a hash that differs.
-The compiler reads the lock; `pin` is its one writer.
+The hashes above are shortened here. The file holds all 64 hexadecimal digits. `pin PART ...` pins the parts named and
+keeps the other entries. For each entry it changes, `pin` prints the old and the new hash and the programs of `worlds/`
+that include the part, so the person reads again the runs the change reaches. `pin --check` writes nothing and exits 1
+where the lock and the parts differ: an entry with no part, a part with no entry, or a hash that differs. The compiler
+reads the lock; `pin` is its one writer.
 
 ### 9.6 The run from the command line
 
-T8. `lower FILE` prints the intermediate form as JSON (I5); for a program with sweeps it prints the first member's,
-and `--member NAME=VALUE ...` names another. `run FILE` checks, lowers and runs to the stop (W5), then prints the
-readings as `tools/run_preset.py`'s report prints them, each answer of W6 to W9 with its range and its label, proven
-or estimated, and each E802 with its span; a program with sweeps runs every member, one process a member, in the order
-of W1. `ask FILE EXPR` is the command that runs one reading of a program (section 5, item 4; review F20): it runs the
+T8. `lower FILE` prints the intermediate form as JSON (I5). For a program with sweeps it prints the first member's, and
+`--member NAME=VALUE ...` names another. `run FILE` checks, lowers and runs to the stop (W5), then prints the readings
+as `tools/run_preset.py`'s report prints them, each answer of W6 to W9 with its range and its label, proven or
+estimated, and each E802 with its span. A program with sweeps runs every member, one process a member, in the order of
+W1. `ask FILE EXPR` is the command that runs one reading of a program (section 5, item 4; review F20): it runs the
 program once, types EXPR against the program's names by the checker (an expression of the grammar of `ask`, section
 2.3), and prints its answer by W6; `ask FILE --each` reads expressions one a line from the standard input against the
 same run, so a person questions one run for as long as they like. `open FILE` opens the sandbox, as on `main`.
@@ -2783,14 +2803,14 @@ T12. `render FILE --out DIR` checks and lowers the program, then renders its fil
 `tools/film.py`: `viz/film/recorder.py` draws each frame from the scene's readings, ffmpeg writes `film.mp4`, `stills/`
 holds a PNG at each still, and `README.md` and `run.log` record the run, as `tools/film.py` writes them. A program with
 no film statement is shown by the default film. The rendering is one function of a form (`render_form` in
-`tools/scene_tools/render.py`), which the toolchain's `render FILE.world` calls too; the command only reads its
+`tools/scene_tools/render.py`), which the toolchain's `render FILE.world` calls too. The command only reads its
 arguments. A program with sweeps is refused (exit 2): a film shows one run.
 
 ### 9.7 The editor's grammar
 
 T9. `tools/language_assets.py grammar` writes the editor's grammar, generated from the tables, to
 `tools/editors/scene/`: `syntaxes/scene.tmLanguage.json`, a TextMate grammar; `language-configuration.json`, the line
-comment `#`, the bracket pairs `()` and `[]`, and the quotation mark closed on typing; and `package.json`, which
+comment `#`, the bracket pairs `()` and `[]`, and the quotation mark closed on typing. And `package.json`, which
 declares the language `scene` with the extension `.scene` for Visual Studio Code and the editors that read TextMate
 grammars. The folder is installed by a link from the editor's extensions folder; nothing is published. The grammar's
 patterns, in the order they are tried, each with its scope:
@@ -2809,24 +2829,25 @@ patterns, in the order they are tried, each with its scope:
 | a construct's word at the start of a line, after its indent | `entity.name.type.construct.scene` | the construct table |
 | a member after `.` | `variable.other.member.scene` | the reading table |
 
-The lexer and the grammar read one list of keywords and one table of token forms, `tables/lexicon.toml` (the keywords
-of L9 by version, the regular expressions of L7, the operators), so the colours an editor shows and the tokens the
-lexer reads come from one source. Each pattern uses the syntax that Python's `re` and TextMate's Oniguruma library
-share (no possessive quantifier, no `\h`), so a test compiles each with `re` and checks it on the spec's programs
-(Q9). The grammar colours text; the checker decides what a program means, and the errors an editor underlines come
-from `check --json` (T2).
+The lexer and the grammar read one list of keywords and one table of token forms, `tables/lexicon.toml` (the keywords of
+L9 by version, the regular expressions of L7, the operators), so the colours an editor shows and the tokens the lexer
+reads come from one source. Each pattern uses the syntax that Python's `re` and TextMate's Oniguruma library share (no
+possessive quantifier, no `\h`), so a test compiles each with `re` and checks it on the spec's programs (Q9). The
+grammar colours text. The checker decides what a program means, and the errors an editor underlines come from `check
+--json` (T2).
 
 ### 9.8 The manual
 
 T10. `tools/language_assets.py manual` writes `simulation/language/MANUAL.md`, generated from the grammar and the
 tables. Its parts, in order: the introduction, how to run a program and how a program becomes a run, from short prose
-files in `simulation/language/manual/` written by hand; the grammar, printed whole from `tables/grammar.ebnf`; the
-header's annotations; the construct table, one section a tier, each construct with its forms, its slots (type,
-required, default and the default's assumption), its tier and assumption, its Scene calls, its `example` program
-(I6) and that program's explanation by `explain`; the reading members; the unit table with the source of each scale;
-the function table; and the error index, each code with its golden case (Q3). The page is generated whole: a test
-regenerates it and fails where the file differs (Q9). On `main` the manual was written by hand and already differed
-from the parser (review 9).
+files in `simulation/language/manual/` written by hand. The grammar, printed whole from `tables/grammar.ebnf`; the
+header's annotations. The construct table, one section a tier, each construct with its forms, its slots (type, required,
+default and the default's assumption), its tier and assumption, its Scene calls, its `example` program (I6) and that
+program's explanation by `explain`; the reading members. The unit table with the source of each scale; the function
+table.
+
+And the error index, each code with its golden case (Q3). The page is generated whole: a test regenerates it and fails
+where the file differs (Q9). On `main` the manual was written by hand and already differed from the parser (review 9).
 
 ### 9.9 The natural-language front end
 
@@ -2835,25 +2856,25 @@ archive/language.md section 10), in six steps:
 
 1. The person describes a world in words.
 2. A model writes a program in language 1.
-3. `check --json` checks it; its errors, each with its code, span and help, go back to the model, for at most three
+3. `check --json` checks it. Its errors, each with its code, span and help, go back to the model, for at most three
    rounds.
 4. `explain` reads the checked program back, and the sentences are shown beside the person's words, the defaults with
    them.
 5. The person confirms, or corrects a sentence; a correction goes back to step 2 with the line it names.
 6. On the person's confirmation the program runs, and the program is the record of what was asked.
 
-The sentences are made from the checked program by the tables alone (T4), so the text the person confirms is the
-program that runs, line for line, and no model stands between the program and its explanation. The defaults are
-listed because each is a choice the description left open; the parameter search of archive/language.md section 7 asks the
-person for those that change the answers to the questions.
+The sentences are made from the checked program by the tables alone (T4), so the text the person confirms is the program
+that runs, line for line, and no model stands between the program and its explanation. The defaults are listed because
+each is a choice the description left open. The parameter search of archive/language.md section 7 asks the person for
+those that change the answers to the questions.
 
 ## 10. The tests
 
 ### 10.1 The modules
 
 Q1. The tests proper to a language (review 10, F21) are these modules, one or more a build sprint, so sprints that run
-side by side write different modules (section 12). A module of the suite runs in under a minute;
-a run that takes longer is a tool run detached, through `tools/queue_run.py`, with its log under `logs/`.
+side by side write different modules (section 12). A module of the suite runs in under a minute. A run that takes longer
+is a tool run detached, through `tools/queue_run.py`, with its log under `logs/`.
 
 | Module | What it holds | Where it runs |
 |---|---|---|
@@ -2886,14 +2907,14 @@ slash and a division, a word and an expression in a phrase.
 ### 10.3 Golden diagnostics
 
 Q3. A golden case is a program and the output `world.py check` prints for it, exactly, in a pair of files of
-`tests/language/golden/`: `E401_mass_in_seconds.scene` and `E401_mass_in_seconds.out`. The test checks every case
-and compares the output's text with the `.out` file, character for character; a case whose name ends in `.run.out` is
-run as well, for the codes the lowering and the run give (E801, E802).
+`tests/language/golden/`: `E401_mass_in_seconds.scene` and `E401_mass_in_seconds.out`. The test checks every case and
+compares the output's text with the `.out` file, character for character. A case whose name ends in `.run.out` is run as
+well, for the codes the lowering and the run give (E801, E802).
 
 1. Every code of section 4.4 with W11 and K3 has a case: 87 codes. The specification gives a refused program with its
-   exact message for 41 of them (43 refused examples and the illustration of E5, extracted by Q4; E401 has four);
-   build sprint B31 writes a case for each of the other 46 from its
-   rule's statement and the message template of the code table.
+   exact message for 41 of them (43 refused examples and the illustration of E5, extracted by Q4; E401 has four). Build
+   sprint B31 writes a case for each of the other 46 from its rule's statement and the message template of the code
+   table.
 2. A case that needs a fixture holds it beside the program: a part and a lock file of its own for E701 to E705 (the
    checker takes the lock file's path as an argument, `worlds/scene.lock` by default), and a dataset named by its real
    key for E711 to E714, the measurement printed with no uncertainty for E713 and an upper limit for E714 chosen from
@@ -2901,8 +2922,8 @@ run as well, for the codes the lowering and the run give (E801, E802).
 3. E901 has no program by design: each E901 is a missing rule (E7). Its test replaces an engine function the lowering
    calls by one that raises `KeyError`, and checks the output's form, `FILE:LINE:FIRST-LAST: error E901: the compiler
    failed on this line: KeyError: ...`, and the exit status 2.
-4. A golden file changes by hand, in the commit that changes the message, with the reason in the commit's message;
-   the harness has no option that rewrites the `.out` files, so a changed message is a decision someone read.
+4. A golden file changes by hand, in the commit that changes the message, with the reason in the commit's message. The
+   harness has no option that rewrites the `.out` files, so a changed message is a decision someone read.
 5. Each message and help line is checked by the word style's rule (`tools/style.py`), since the person reads them.
 
 ### 10.4 The specification's examples
@@ -2918,7 +2939,9 @@ change to its test land in one commit, and every accepted example checks with no
 
 Q5. The generator, `tests/language/generate.py`, makes programs by the standard library's `random.Random` from a seed,
 so a run reproduces from its seed, in two levels (QuickCheck, K. Claessen and J. Hughes, ICFP 2000; grammar-based
-fuzzing with code fragments, C. Holler, K. Herzig and A. Zeller, USENIX Security 2012).
+fuzzing with code fragments, C. Holler, K.
+
+Herzig and A. Zeller, USENIX Security 2012).
 
 - Level 1 derives trees from `tables/grammar.ebnf`, bounded in depth: past depth 6 a nonterminal takes its shortest
   alternative. The leaves come from pools: names that avoid the reserved words, quoted names with both escapes,
@@ -2938,12 +2961,12 @@ The properties, for every generated program t:
 4. lower(parse(print(t))) = lower(t) for a program of level 2, the forms compared as their JSON (I5), bit for bit.
 5. A mutant (one token deleted, doubled, or replaced by a token of another class; one line's indent changed by one
    space; a fragment of another program spliced in) gives diagnostics whose spans lie inside the text, in the order of
-   their spans, at most 50, with no exception and no E901; the lexer and the parser end on every input.
+   their spans, at most 50, with no exception and no E901. The lexer and the parser end on every input.
 
-On a failure the harness shrinks the program, removing statements and block lines and replacing an expression by one
-of its parts while the property still fails, and prints the seed and the shrunk program. The suite runs 300 programs
-of level 1, 200 of level 2 and 300 mutants with the seeds 0 to 799; the detached corpus run (Q7) runs 10 000 of each
-kind with a seed written to its log.
+On a failure the harness shrinks the program, removing statements and block lines and replacing an expression by one of
+its parts while the property still fails, and prints the seed and the shrunk program. The suite runs 300 programs of
+level 1, 200 of level 2 and 300 mutants with the seeds 0 to 799. The detached corpus run (Q7) runs 10 000 of each kind
+with a seed written to its log.
 
 ### 10.6 The bit-for-bit round trip of every preset
 
@@ -2951,22 +2974,23 @@ Q6. `tools/language_parity.py` takes each preset whose program in `worlds/` is w
 and compares the preset and its program in two ways.
 
 1. The calls. The preset's build function runs on a recording proxy (the present writer's, moved to
-   `tools/scene_recorder.py` at the switch, M8) and gives its calls; the program's intermediate form gives its calls.
-   They are equal when the methods stand in one order and each argument is equal bit for bit: a quantity's value,
-   lower and upper ends by `float.hex`, and its dimension; a vector component by component; a reference by the index
-   of the call that declared its object; a count, a word, a switch and a text by equality. Before the comparison each
-   list drops the calls that set a setting to the Scene's default for it (S36), such as `set_axes(1)`, since such a
-   call leaves a fresh Scene's state as it was (M5).
-2. The readings. The preset and the program are each built on a fresh Scene; each gives the snapshot of
-   `tools/compare_runs.py` after its 20 steps (floats by `float.hex`), and, for a scene with a stop, the record of its
-   run to the stop (W5): each watch's events with their windows, every body's final state, the Laws table's verdicts
-   and the evidence rows. The two are equal when their JSON is equal.
+   `tools/scene_recorder.py` at the switch, M8) and gives its calls. The program's intermediate form gives its calls.
+   They are equal when the methods stand in one order and each argument is equal bit for bit: a quantity's value, lower
+   and upper ends by `float.hex`, and its dimension. A vector component by component.
 
-The verdict of each preset is one of equal, calls differ (the first call and argument that differ) and readings
-differ (the first reading that differs), written to `parity.tsv` in the run's log. The tool runs detached, through
+   A reference by the index of the call that declared its object. A count, a word, a switch and a text by equality.
+   Before the comparison each list drops the calls that set a setting to the Scene's default for it (S36), such as
+   `set_axes(1)`, since such a call leaves a fresh Scene's state as it was (M5).
+2. The readings. The preset and the program are each built on a fresh Scene. Each gives the snapshot of
+   `tools/compare_runs.py` after its 20 steps (floats by `float.hex`), and, for a scene with a stop, the record of its
+   run to the stop (W5): each watch's events with their windows, every body's final state, the Laws table's verdicts and
+   the evidence rows. The two are equal when their JSON is equal.
+
+The verdict of each preset is one of equal, calls differ (the first call and argument that differ) and readings differ
+(the first reading that differs), written to `parity.tsv` in the run's log. The tool runs detached, through
 `tools/queue_run.py`, and takes `--tier T` for one tier's presets, the form the cutover's gate uses (M12). The round
 trip of `tests/test_language.py` on `main` compares the bodies' places and velocities by the overlap of their ranges
-(review 10); Q6 compares the bits.
+(review 10). Q6 compares the bits.
 
 ### 10.7 The corpus
 
@@ -2974,14 +2998,14 @@ Q7. The corpus is every program of `worlds/`, parts included, and it is checked 
 tables, `worlds/` or the engine, in two parts.
 
 1. `tests/test_language_corpus.py`, in the suite: each program checks with no error, or with E604 alone where the
-   migration's record lists it with no stop (D31); `fmt --check` finds it canonical; it lowers to a form; `explain`
-   reads it back with no exception. A part is checked as a part (G3). The build sprint that writes the test measures
-   its time on the corpus; above a minute, the test takes the programs changed since the base commit and the detached
-   run takes the rest.
+   migration's record lists it with no stop (D31); `fmt --check` finds it canonical. It lowers to a form; `explain`
+   reads it back with no exception. A part is checked as a part (G3). The build sprint that writes the test measures its
+   time on the corpus. Above a minute, the test takes the programs changed since the base commit and the detached run
+   takes the rest.
 2. `tools/language_corpus.py`, detached: each program run to its stop, each member of a sweep, and its record (W5)
-   compared with the record of the same program at the base commit. The base's records are made once a commit and
-   shared by the worktrees, as `tools/base_snapshot.py` shares the snapshots of `compare_runs.py`, in
-   `~/.cache/physics-engine-gates/language/<sha>.json`; every reading that a change moves is listed with its program.
+   compared with the record of the same program at the base commit. The base's records are made once a commit and shared
+   by the worktrees, as `tools/base_snapshot.py` shares the snapshots of `compare_runs.py`, in
+   `~/.cache/physics-engine-gates/language/<sha>.json`. Every reading that a change moves is listed with its program.
    The run adds the generated programs of Q5 at volume.
 
 The verifier (`.claude/agents/verifier.md`) runs both parts for a branch that touches those paths, before the
@@ -2989,21 +3013,21 @@ reviewer merges it.
 
 ### 10.8 The compiler's time
 
-Q8. The program of the test holds 200 bodies, each a block with a mass, a place `(k, 0) m` and a velocity
-`polar(20 m/s, k deg)` with k from 0 to 199, so no two calls of `polar` share their arguments; a force on each body
-from 0 s to 1 s; a watch on each body; and one stop: about 1 200 lines. The compiler (lexing, parsing, checking and lowering
-to the form; the Scene's construction belongs to the run) takes under 1 s, the median of three runs, on the reference
-machine, the owner's ten-core computer, where the test was measured.
+Q8. The program of the test holds 200 bodies, each a block with a mass, a place `(k, 0) m` and a velocity `polar(20 m/s,
+k deg)` with k from 0 to 199, so no two calls of `polar` share their arguments. A force on each body from 0 s to 1 s. A
+watch on each body. And one stop: about 1 200 lines. The compiler (lexing, parsing, checking and lowering to the form;
+the Scene's construction belongs to the run) takes under 1 s, the median of three runs, on the reference machine, the
+owner's ten-core computer, where the test was measured.
 
 The bound rests on a measurement of the present compiler, taken on 2026-12-01 on that machine with a program of 200
-bodies, each with a mass, a place and `polar(20 m/s, k degrees)`: 1 006 lines parsed in 0.011 s to 0.015 s and
-compiled in 0.85 s to 0.94 s over three runs. Under `cProfile`, `mathematics.angles.polar` held about nine tenths of
-the time in 600 calls, three a body, since the present compiler evaluates a value in its checks of the dimension and
-again to lower it; each call sums the series of the proven enclosures of sine and cosine, about 1.4 ms a call. The
-new checker evaluates each expression once, its type and its value in one walk (S19), so the 200 calls of `polar`
-take about 0.3 s, and the rest of the program has about 0.7 s, some forty times what the present parser takes to parse
-them. Calls of the function table are kept on the exact values of their arguments, since each function is pure
-(S19), so a program that writes `polar(20 m/s, 45 deg)` for every body evaluates it once.
+bodies, each with a mass, a place and `polar(20 m/s, k degrees)`: 1 006 lines parsed in 0.011 s to 0.015 s and compiled
+in 0.85 s to 0.94 s over three runs. Under `cProfile`, `mathematics.angles.polar` held about nine tenths of the time in
+600 calls, three a body, since the present compiler evaluates a value in its checks of the dimension and again to lower
+it. Each call sums the series of the proven enclosures of sine and cosine, about 1.4 ms a call. The new checker
+evaluates each expression once, its type and its value in one walk (S19), so the 200 calls of `polar` take about 0.3 s,
+and the rest of the program has about 0.7 s, some forty times what the present parser takes to parse them. Calls of the
+function table are kept on the exact values of their arguments, since each function is pure (S19), so a program that
+writes `polar(20 m/s, 45 deg)` for every body evaluates it once.
 
 A second case of 400 bodies takes under 2.2 times the first, so a pass whose time grows faster than n log n fails it:
 the stable topological order of I3 and the resolution of names of S3 are each O(n log n) at most, and every other
@@ -3018,13 +3042,13 @@ Q9. `tests/test_language_conformance.py` holds the specification and the code to
    equal the rows of `units.toml`, `functions.toml` and `codes.toml`.
 3. The parser accepts every program level 1 derives, and the checker every program level 2 derives (Q5, properties
    1 and 3).
-4. Every row of the construct table has a `say` and an `example`; every slot of the row appears in its `say`; each
+4. Every row of the construct table has a `say` and an `example`. Every slot of the row appears in its `say`. Each
    example checks with no error and lowers to calls of the row's methods.
 5. Each Scene method a row's template names exists on the Scene, and each argument it names is a parameter of the
    method (`inspect.signature`).
-6. `simulation/language/MANUAL.md` and the files of `tools/editors/scene/` equal their generator's output; every
-   keyword, unit, function and construct word of the tables appears in the editor's grammar; each pattern compiles
-   with Python's `re`, and on the spec's accepted programs it gives each token the class the lexer gives it.
+6. `simulation/language/MANUAL.md` and the files of `tools/editors/scene/` equal their generator's output. Every
+   keyword, unit, function and construct word of the tables appears in the editor's grammar. Each pattern compiles with
+   Python's `re`, and on the spec's accepted programs it gives each token the class the lexer gives it.
 
 ## 11. The migration and the cutover
 
@@ -3039,9 +3063,9 @@ M1. The migration takes every program written in the present dialect to language
    `stop01/language` (`docs/lab/language_coverage.md`, 2026-11-30) counted 567 presets: the writer writes 547 (216
    whole, 270 partly, 59 outside the Scene, 2 that the present compiler refuses) and fails on 20.
 
-A preset with a program written by hand keeps that program, which holds the author's causes; the writer's text holds
-the values the Scene derives (review 7.3). The counts at the migration are the migration's record's (M5), since the
-presets grow with each stop.
+A preset with a program written by hand keeps that program, which holds the author's causes. The writer's text holds the
+values the Scene derives (review 7.3). The counts at the migration are the migration's record's (M5), since the presets
+grow with each stop.
 
 ### 11.2 The steps
 
@@ -3051,7 +3075,7 @@ each preset's program to `worlds/tierT/KEY.scene`, T the preset's tier as the fo
 file.
 
 M3. `tools/migrate_language.py` rewrites each program. It reads the program with the present lexer, whose tokens carry
-their lines and columns, and rewrites the text at those columns; the text between the tokens, comments and blank lines
+their lines and columns, and rewrites the text at those columns. The text between the tokens, comments and blank lines
 included, stays as written. The rules, each applied where its form occurs:
 
 | Id | The present dialect | Language 1 | Rule |
@@ -3126,7 +3150,7 @@ stop at 360000.0 s
 ```
 
 Every number keeps the text its author or the writer wrote (K3), so `360.0 s` stays `360.0 s` and the range gate's
-velocity keeps its seventeen digits; a value the writer derived becomes a cause in its tier's cutover, where the
+velocity keeps its seventeen digits. A value the writer derived becomes a cause in its tier's cutover, where the
 construct table holds the construct that states it (M13).
 
 M5. The migration's check is the round trip of each program, in three parts:
@@ -3175,8 +3199,8 @@ migrated programs and the parity run (Q6) gives equal for every migrated program
 3. the writer's recording proxy moved to `tools/scene_recorder.py`, where Q6 and M5 read it; `program_of` and the
    `write` command retired (K1);
 4. `scene_program`, the sandbox's Save as program..., kept as a builder of a tree from the Scene's start state whose
-   values carry no cause, printed by the new printer (K3); the sandbox's tree of edits with their causes (K9) is a
-   later sprint of the sandbox's own;
+   values carry no cause, printed by the new printer (K3). The sandbox's tree of edits with their causes (K9) is a later
+   sprint of the sandbox's own;
 5. `tools/world.py`, `tools/language_coverage.py` and `viz/programs.py` reading the new package, and
    `tests/test_language.py`'s scenarios kept where they hold, as cases of Q6.
 
@@ -3189,9 +3213,9 @@ M10. The cutover of archive/language.md section 13 runs tier by tier in the ladd
 stop's step 6. A tier's cutover starts when the switch (M8) and the build sprints of the tier's construct rows (section
 12) have landed. On `stop01/language`'s coverage, every preset of Tiers 0 and 1 was written whole: 29 and 40.
 
-M11. A preset of the tier is ready when its program is in the state migrated (M5); each field of its `Preset` is an
+M11. A preset of the tier is ready when its program is in the state migrated (M5). Each field of its `Preset` is an
 annotation of the program (section 2.7: `description`, `focus` as `follow`, `view`, `shows`, `strobe`, `stacked`,
-`compare` as `steps`, `saved`); and each of its evidence rows is an `evidence` line of the program (W9), or its evidence
+`compare` as `steps`, `saved`). And each of its evidence rows is an `evidence` line of the program (W9), or its evidence
 function is listed to stay (M14).
 
 M12. The gate, for each ready preset: `tools/language_parity.py --tier T` gives equal (Q6: the calls and the readings,
@@ -3200,9 +3224,9 @@ its verdict.
 
 M13. The tier's cutover sprint writes into each program what the migration left: the stop of a program listed with no
 stop, taken from the moment its explainer reads its last figure, with a stop of the same time made on the Python side
-for the gate's run; and the causes of values the writer derived, where the construct table now holds the construct
-that states them (an electron's kinetic energy of 0.5 MeV for its speed, `ELECTRONS_AT_THE_ULTIMATE_SPEED`; review
-7.3), each change gated by M12.
+for the gate's run. And the causes of values the writer derived, where the construct table now holds the construct that
+states them (an electron's kinetic energy of 0.5 MeV for its speed, `ELECTRONS_AT_THE_ULTIMATE_SPEED`; review 7.3), each
+change gated by M12.
 
 M14. The loader. `simulation/presets` builds each ready preset of the tier from its program, `Preset.from_program`
 over `worlds/tierT/KEY.scene`: the title and description from the header, the tier, the annotations as the fields of
@@ -3212,11 +3236,11 @@ tier's record. The preset's build function is deleted in the commit that cuts it
 gains the rule of archive/language.md 13, item 3: a preset of a tier cut over (the list `CUT_OVER` in
 `simulation/presets/__init__.py`) with a Python build function fails.
 
-M15. The call order (D27). Where the gate finds a preset whose readings differ, and its calls differ only in their
-order inside one phase, the preset is listed in the tier's record with its first differing reading, and its order is
-kept as the preset's. Where one order of the rows involved serves every preset of the tiers cut over, the construct
-table takes that order (a change of the table, gated again over those tiers); otherwise the preset keeps its build
-function, and the coordinator decides (item 94).
+M15. The call order (D27). Where the gate finds a preset whose readings differ, and its calls differ only in their order
+inside one phase, the preset is listed in the tier's record with its first differing reading, and its order is kept as
+the preset's. Where one order of the rows involved serves every preset of the tiers cut over, the construct table takes
+that order (a change of the table, gated again over those tiers). Otherwise the preset keeps its build function, and the
+coordinator decides (item 94).
 
 M16. The measure. `tools/language_coverage.py` counts, by tier, the presets whose source is a program beside those
 whose program is whole, in `docs/lab/language_coverage.md` (archive/language.md 13). After a tier's cutover its first count is
@@ -3228,20 +3252,21 @@ its presets less those its record lists, each with its reason.
 
 B0. Each sprint below has one checkable result, the check that closes it, and is sized for a Haiku builder at high
 effort (`.claude/skills/delegation/SKILL.md`): one stage of the compiler, or four to six constructs of the table. Each
-names the files it writes, its tests and the programs it must handle. A sprint commits and pushes its branch at its
-end, and the reviewer merges it (CLAUDE.md, the delegation rules); the sprints merge in the order of the table, and
-the construct sprints of a tier before that tier's cutover. Two sprints run at once only where they write no file in
-common; the column "After" gives the sprints whose results a sprint reads, and section 12.4 gives the lanes that run
-side by side, at most seven agents at once.
+names the files it writes, its tests and the programs it must handle. A sprint commits and pushes its branch at its end,
+and the reviewer merges it (CLAUDE.md, the delegation rules). The sprints merge in the order of the table, and the
+construct sprints of a tier before that tier's cutover.
+
+Two sprints run at once only where they write no file in common. The column "After" gives the sprints whose results a
+sprint reads, and section 12.4 gives the lanes that run side by side, at most seven agents at once.
 
 The new compiler grows in `simulation/language_next/` (D30), written `next/` in the tables, with its tables in
 `next/tables/`. The commands grow in `tools/world_next.py`, which runs the command `C` from the module
-`tools/scene_tools/C.py`, so two commands are two files; at the switch `tools/world_next.py` becomes `tools/world.py`
+`tools/scene_tools/C.py`, so two commands are two files. At the switch `tools/world_next.py` becomes `tools/world.py`
 (M8). The programs a sprint must handle are of three sets: `tests/language/accepted/` (the specification's accepted
-examples, B4), `tests/language/golden/` (the refused ones and the cases of Q3), and `tests/language/corpus/tierT/`
-(the migration's programs in language 1, B8, moved into `worlds/` at the switch).
+examples, B4), `tests/language/golden/` (the refused ones and the cases of Q3), and `tests/language/corpus/tierT/` (the
+migration's programs in language 1, B8, moved into `worlds/` at the switch).
 
-Each sprint's tests are the ones it names, run alone (`python -m pytest tests/test_language_lexer.py`); the suite, the
+Each sprint's tests are the ones it names, run alone (`python -m pytest tests/test_language_lexer.py`). The suite, the
 corpus and the parity run are the verifier's before a merge (Q7).
 
 ### 12.2 The compiler
@@ -3300,11 +3325,11 @@ corpus and the parity run are the verifier's before a merge (Q7).
 
 ### 12.3 The constructs of Tiers 2 to 18a
 
-Each sprint below writes the rows of the construct table it names into the file of each row's earliest tier (D28),
-each row with its forms, slots, phase, `once`, tier, assumption, calls, `say` and `example`; its test module checks
-each example, its lowering to the row's calls, and the tier's programs, which move from the state waiting to migrated
-(`tools/migrate_language.py --check --tier T`). Every sprint here comes after B23; the cutover of tier T comes after
-the sprints of its rows and the cutover of the tier before it, in the ladder's order.
+Each sprint below writes the rows of the construct table it names into the file of each row's earliest tier (D28), each
+row with its forms, slots, phase, `once`, tier, assumption, calls, `say` and `example`. Its test module checks each
+example, its lowering to the row's calls, and the tier's programs, which move from the state waiting to migrated
+(`tools/migrate_language.py --check --tier T`). Every sprint here comes after B23. The cutover of tier T comes after the
+sprints of its rows and the cutover of the tier before it, in the ladder's order.
 
 | Id | Rows | Files (`next/tables/constructs/`) | Tests | Programs |
 |---|---|---|---|---|
@@ -3370,53 +3395,53 @@ the compiler's waves, in six lanes, each lane in sequence since its sprints shar
 | e | K19, K20, K21, K22 | 11d |
 | f | K23, K24, K25, K26, K27 | 12 to 18a |
 
-Waves 9 to 11 hold up to six compiler sprints, so the lanes share the seven places with them: in those waves one
-lane runs at a time beside the compiler's sprints. The switch, B39, runs alone, since it moves every file of `next/`;
-the lanes pause for it and go on after it in `simulation/language/`, all six beside B40 and B41. The cutover of each
-tier after Tier 1 follows the last sprint of its rows, in the ladder's order (M10), one sprint a tier on the model of
-B40.
+Waves 9 to 11 hold up to six compiler sprints, so the lanes share the seven places with them: in those waves one lane
+runs at a time beside the compiler's sprints. The switch, B39, runs alone, since it moves every file of `next/`. The
+lanes pause for it and go on after it in `simulation/language/`, all six beside B40 and B41. The cutover of each tier
+after Tier 1 follows the last sprint of its rows, in the ladder's order (M10), one sprint a tier on the model of B40.
 
 ### 12.5 The measure
 
-The measure of the plan is the count of presets whose source is a program, by tier, in
-`docs/lab/language_coverage.md` (M16; archive/language.md 13), beside the count of programs in each state of M5. Before B40 it
-is 0 for every tier; each cutover sprint raises its tier's count to the tier's presets less those its record lists.
+The measure of the plan is the count of presets whose source is a program, by tier, in `docs/lab/language_coverage.md`
+(M16; archive/language.md 13), beside the count of programs in each state of M5. Before B40 it is 0 for every tier. Each
+cutover sprint raises its tier's count to the tier's presets less those its record lists.
 
 ### 12.5 Rulings made while building
 
-Each ruling the coordinator made on a build sprint's question, where the text above left a choice; the text above is
+Each ruling the coordinator made on a build sprint's question, where the text above left a choice. The text above is
 amended where the ruling changes it.
 
 - B9: a printable character of no token class (`%`, `;`, `<`, `>`, `?`, `@`, `\`, a backquote, `{`, `|`, `}`, `~`, `!`,
   `$`, `&`) and a carriage return alone are E102 at their column. A tab is not counted in a line's indentation and is
-  E103 at its column. E108's span runs from the opening quote to the line's end; E109's covers the number token, and its
+  E103 at its column. E108's span runs from the opening quote to the line's end. E109's covers the number token, and its
   help is "write the number with at most 17 significant digits, or as the ends form". A comment before a DEDENT or the
   end attaches to the line before it. E104 leaves the indentation stack as it was.
 - B15c: E711's nearest keys are the three dataset keys of least edit distance (Levenshtein). A record's error message is
-  its code's template and then the case's details, as E1 says; the golden cases of E711, E712 and E714 are written by
+  its code's template and then the case's details, as E1 says. The golden cases of E711, E712 and E714 are written by
   B31a.
 - B15a: the tree's uncertainty node holds `exactly` as a field of its own. The ends form may follow a unit of any scale:
   each end is scaled by the unit's exact rational and rounded outward, the lower end down and the upper up. `(exactly)`
-  follows a coherent unit only (scale 1, as the printer writes it, K4); after another it is E424.
-- K1: the registry a build sprint checks its rows against is the two halves of the register, `physics/assumptions`
-  and `simulation/tier_assumptions` (A0.26, A0.46, A5.7, A5.27 and A5.30 stand in the second). A row's `assumption`
-  is the one id that introduces the construct; a default's assumption stands on its slot (S36), so `clock` carries
-  A0.46 and its slot A0.44. A word slot whose words differ in tier lists them in `slots.<name>.words`, a table from
-  each word to its `tier` and `assumption` (S30); K2 adds it to the `integrator` row (`symplectic_euler` and
-  `velocity_verlet` at 5, A5.7), and B19 reads it. A condition on a slot's value (`axes` made only where N is not 1)
-  and a word lowered to none (`planet none`) are W templates, decided by B23.
-- B10: E215's help names the signature's word where the statement parser knows it (B11 passes the word down); the
-  expression parser alone gives the table's help. E217's span runs from the caret through its exponent; E218's covers
+  follows a coherent unit only (scale 1, as the printer writes it, K4). After another it is E424.
+- K1: the registry a build sprint checks its rows against is the two halves of the register, `physics/assumptions` and
+  `simulation/tier_assumptions` (A0.26, A0.46, A5.7, A5.27 and A5.30 stand in the second). A row's `assumption` is the
+  one id that introduces the construct. A default's assumption stands on its slot (S36), so `clock` carries A0.46 and
+  its slot A0.44. A word slot whose words differ in tier lists them in `slots.<name>.words`, a table from each word to
+  its `tier` and `assumption` (S30). K2 adds it to the `integrator` row (`symplectic_euler` and `velocity_verlet` at 5,
+  A5.7), and B19 reads it. A condition on a slot's value (`axes` made only where N is not 1) and a word lowered to none
+  (`planet none`) are W templates, decided by B23.
+- B10: E215's help names the signature's word where the statement parser knows it (B11 passes the word down). The
+  expression parser alone gives the table's help. E217's span runs from the caret through its exponent. E218's covers
   the unit. A unit follows a number or a vector only (G16): after a grouping of one expression (`(gap) s`) it is E218,
-  and G12 is read so; a name is scaled by a product, `gap * 1 s`.
-- B22: K5 holds, so the version line and the header are two groups with a blank line between (K2's example is
-  amended). A name node holds its text without quotes (S2: `"Ball"` is `Ball`); the printer writes it bare where S2
-  allows and quoted otherwise, and a string (a title, a `say`, a dataset's label) always quoted. K4 rules a value with
-  no cause only; a unit the author wrote prints as written (K6). A value with no cause is a number node with no source
-  text, holding its three binary64 numbers, its text formed by K3 and its unit by K4; sprint B22b adds the node and
-  prints it. A block's node holds the comments at its end (`end_comments`), added by B11 with the parser and printed
-  by B22b. `angle` is a function (`mathematics.vector.angle`), so `param angle` is E304; the examples name the param
-  `elevation`. A body is phase 3 (I3).
+  and G12 is read so. A name is scaled by a product, `gap * 1 s`.
+- B22: K5 holds, so the version line and the header are two groups with a blank line between (K2's example is amended).
+  A name node holds its text without quotes (S2: `"Ball"` is `Ball`); the printer writes it bare where S2 allows and
+  quoted otherwise, and a string (a title, a `say`, a dataset's label) always quoted. K4 rules a value with no cause
+  only. A unit the author wrote prints as written (K6). A value with no cause is a number node with no source text,
+  holding its three binary64 numbers, its text formed by K3 and its unit by K4.
+
+  Sprint B22b adds the node and prints it. A block's node holds the comments at its end (`end_comments`), added by B11
+  with the parser and printed by B22b. `angle` is a function (`mathematics.vector.angle`), so `param angle` is E304. The
+  examples name the param `elevation`. A body is phase 3 (I3).
 - B40a, the degree literal (S19): a literal in an enclosure unit (`deg`, `degrees`) to the first power evaluates by the
   unit's own function, `mathematics.angles.degrees`, applied to the literal's value (with its exact part, such as the
   `/s` of `30 deg/s`, already applied), with the one rounding of that function, as a preset computes
@@ -3425,21 +3450,21 @@ amended where the ruling changes it.
   power other than the first (`deg^2`) multiplies by the power of the factor `degrees(1)`, as before. `45 deg` and
   `degrees(45)` are one quantity, bit for bit.
 - note 153 (the owner: every preset, scene and film uses only the language), the film statements of section 3.9: a film
-  is the statements `film`, `shot`, `caption` and `still`, four keywords added to L9 (version 1 has 45); they are
-  presentation, lower into the form's own `film` section, with no Scene call made of them, and need no tier, as the header's
-  annotations need none (section 2.7). A shot's layout is one identifier (`heat_engine` for the layout "heat engine"),
-  as note 161 spells the words of a slot. `seconds` is a bare number of film seconds; `at` takes a time with its unit.
-  A film statement lies in a scene file only. The layout `plane` (a generic drawing of a scene's bodies on its axes, with
-  their trails and readings) is added to `viz/film`, since the default film needs one. The codes are E428 to E431 and
-  E611.
+  is the statements `film`, `shot`, `caption` and `still`, four keywords added to L9 (version 1 has 45). They are
+  presentation, lower into the form's own `film` section, with no Scene call made of them, and need no tier, as the
+  header's annotations need none (section 2.7). A shot's layout is one identifier (`heat_engine` for the layout "heat
+  engine"), as note 161 spells the words of a slot. `seconds` is a bare number of film seconds; `at` takes a time with
+  its unit. A film statement lies in a scene file only. The layout `plane` (a generic drawing of a scene's bodies on its
+  axes, with their trails and readings) is added to `viz/film`, since the default film needs one. The codes are E428 to
+  E431 and E611.
 - B40b, the annotation `no_evidence` (section 2.7): Stop 1 added `Preset.no_evidence`, the reason a preset with no
   evidence has none (a thought experiment, an alternate universe, a method case), counted as lacking where it is None
-  (item 94). It is the ninth annotation, `no_evidence <text>`, last in K5's order; a program with an `evidence` line
+  (item 94). It is the ninth annotation, `no_evidence <text>`, last in K5's order. A program with an `evidence` line
   states none (the preset constructor refuses both). The checker takes any word of `ANNOTATIONS` as the header's.
 - B40b, a line view of a plane scene (S34): `vertical` and `horizontal` suit a scene of 1 or 2 axes, since the sandbox
-  draws a plane scene's height or run as a line (`viz/app.py`, `track.set_vertical`), and BALL_DROP, a scene of 2
-  axes, has always carried the view `vertical`. The first reading allowed them for 1 axis only (E422), which refused
-  the preset's own view. `plane` stays for 2, `solid` for 3, `systems` for any; E422's help for 2 axes lists the four.
+  draws a plane scene's height or run as a line (`viz/app.py`, `track.set_vertical`), and BALL_DROP, a scene of 2 axes,
+  has always carried the view `vertical`. The first reading allowed them for 1 axis only (E422), which refused the
+  preset's own view. `plane` stays for 2, `solid` for 3, `systems` for any. E422's help for 2 axes lists the four.
 - note 161 (owner's ruling, owner_notes_2026-10-11.md): every multi-word word of a word slot becomes one snake_case
   identifier in version 1: `explicit_euler`, `symplectic_euler`, `velocity_verlet`. The construct table's `words` take one
   identifier each with an `engine` column, which the lowering passes to the Scene (`velocity verlet`). The old two-word
@@ -3450,61 +3475,61 @@ amended where the ruling changes it.
   `metric` stands in Tier 1 with `euclidean`, its other words at 5. A slot whose default rests on no assumption
   (`x` and `v` start at the zero vector by the program's own words) records none.
 - B15b: E409 covers every sum whose two sides differ in type: two quantities that differ in dimension or in angle
-  exponent, two vectors of one n whose components differ, a quantity and a vector; a vector's type is written
-  `V(n, U)`. The function `angle(u, w)` is `mathematics.vector.angle`, built by a mathematics sprint as the arccos
+  exponent, two vectors of one n whose components differ, a quantity and a vector. A vector's type is written `V(n, U)`.
+  The function `angle(u, w)` is `mathematics.vector.angle`, built by a mathematics sprint as the arccos
   (`mathematics.trigonometric.acos`) of the dot product over the product of the norms, its argument's enclosure cut to
-  [−1, 1]; until it is built the evaluator leaves it undecided. A call's count of arguments and its named arguments
-  are checked with the call slots by B18a (S17).
+  [−1, 1]. Until it is built the evaluator leaves it undecided. A call's count of arguments and its named arguments are
+  checked with the call slots by B18a (S17).
 - B22b: the unit stands between the number and its ends, in the grammar's order (`0.3 m (0.29 to 0.31)`). K4 writes
   `rad` after the base units, above the slash for a positive exponent and below it for a negative one (`m rad/s`). A
   literal `-0.0` keeps its sign: the unary minus of zero gives −0.0, and the reader keeps it (B15a's reader is
   corrected with B16).
-- B11: S13's examples name the length `d` (`s`, the second, is a unit, so `let s` is E303 by S2). A quoted text
-  where the grammar takes a string (`description`, `scene`'s title, `say`, a dataset's label, `follow`'s caption) is a
-  string node; a quoted text is a name only in a name's place (S2). A comment on the lines before a
-  block's first property attaches to that property (L3). E215 names the signature's word wherever the statement's
-  production has one; the statements without one give the table's help. The programs under `worlds/` that lack the
-  `language 1` line are the migration's (M2).
+- B11: S13's examples name the length `d` (`s`, the second, is a unit, so `let s` is E303 by S2). A quoted text where
+  the grammar takes a string (`description`, `scene`'s title, `say`, a dataset's label, `follow`'s caption) is a string
+  node. A quoted text is a name only in a name's place (S2). A comment on the lines before a block's first property
+  attaches to that property (L3). E215 names the signature's word wherever the statement's production has one.
+
+  The statements without one give the table's help. The programs under `worlds/` that lack the `language 1` line are the
+  migration's (M2).
 - The function `angle(u, w)` is `mathematics.trigonometric.angle`, at Tier 11d: `mathematics/vector.py` is Tier 1
   and may not import the arccos of Tier 11d (rule 3), so the function stands in the earliest module that admits both,
   and the function table's row names that module and that tier.
 - K3: the six forms of a path stand on its `kind` property, a row owned by `path`; on the path row they would collide.
   A template may name a builder and its arguments (`build`, `build_args`) beside a Scene call (W1). The defaults of
   `pole`, `phase` and `rate_change` are S36's, added with their assumptions by B20. A polygon takes phase zero only.
-- B12: C2's two faults are type faults (E401), found by the checker; the parser's recovery is tested on C2 with a
-  syntax fault put on each line, each reported once and in order. A statement left out by an error declares its name
-  in the parse's `declared` list, which the names (B16) read, so a later use gives no second error. The declaring
-  statements are `let`, `param`, `sweep`, `find` and each top-level construct (S4). An unexpected indent skips its
-  block; an error is reported once for its primary span.
-- B16: a scene has one axis unless an `axes` line says otherwise (S36, the Scene's own count), so an example that
-  uses a second axis writes `axes 2` after its `...`; the examples are swept to that, and their spans move with them.
-  An example that opens with `...` is a fragment: the names it uses and does not declare are declared by the lines
-  `...` stands for, and the checker of the examples passes them as declared, so a golden case gives its own error only.
-  The units table gives each unit its name (`name_text`: "the gram", "the second"), read by E303's message.
-- B18a: a call with the wrong count of arguments is E425, an argument named that its function does not list E426 (S17);
-  both join the error table. A let or a param whose value is a count fills a count slot (S14), read through the names'
-  table. A vector of the wrong count of components in a slot is E401 at the slot; the program-wide count of axes
-  is B19's (E419, E420). The unit's words in a help (`kilograms per cubic metre`) come from the units table's
-  `name_text`.
-- B20: the parser takes a second `scene` header at the top level into the tree, and the counts report it (E601),
-  so the error names the first header's line. An error's message and help are one unwrapped line each; a golden
-  block wrapped in this text is read with its breaks folded. W4's six default records arrive as their rows are built
-  (the collisions, gravitation and relativity rows of K5, K6 and later); until then the records are those of the rows
-  built. A program with no tier line has a tier record: the tier it needs, by S30, with the assumption "the tier
-  read from the constructs" (S36), built by B19's `stance.py` and recorded by `defaults.py`.
+- B12: C2's two faults are type faults (E401), found by the checker. The parser's recovery is tested on C2 with a syntax
+  fault put on each line, each reported once and in order. A statement left out by an error declares its name in the
+  parse's `declared` list, which the names (B16) read, so a later use gives no second error. The declaring statements
+  are `let`, `param`, `sweep`, `find` and each top-level construct (S4). An unexpected indent skips its block. An error
+  is reported once for its primary span.
+- B16: a scene has one axis unless an `axes` line says otherwise (S36, the Scene's own count), so an example that uses a
+  second axis writes `axes 2` after its `...`. The examples are swept to that, and their spans move with them. An
+  example that opens with `...` is a fragment: the names it uses and does not declare are declared by the lines `...`
+  stands for, and the checker of the examples passes them as declared, so a golden case gives its own error only. The
+  units table gives each unit its name (`name_text`: "the gram", "the second"), read by E303's message.
+- B18a: a call with the wrong count of arguments is E425, an argument named that its function does not list E426 (S17).
+  Both join the error table. A let or a param whose value is a count fills a count slot (S14), read through the names'
+  table. A vector of the wrong count of components in a slot is E401 at the slot. The program-wide count of axes is
+  B19's (E419, E420). The unit's words in a help (`kilograms per cubic metre`) come from the units table's `name_text`.
+- B20: the parser takes a second `scene` header at the top level into the tree, and the counts report it (E601), so the
+  error names the first header's line. An error's message and help are one unwrapped line each. A golden block wrapped
+  in this text is read with its breaks folded. W4's six default records arrive as their rows are built (the collisions,
+  gravitation and relativity rows of K5, K6 and later). Until then the records are those of the rows built. A program
+  with no tier line has a tier record: the tier it needs, by S30, with the assumption "the tier read from the
+  constructs" (S36), built by B19's `stance.py` and recorded by `defaults.py`.
 - B19: E421 is unassigned; the tiers' sprint gives E419, E420 and E422. A bend's form is its register's
-  (`register_bend`: a switch, a choice, a number), the register being the source (A2.2 is a choice); the bend
-  examples follow the register's ids and forms. The count of axes a vector slot is checked against (E401, B18a) is
-  the program's N as `stance.py` finds it, wired by B23.
+  (`register_bend`: a switch, a choice, a number), the register being the source (A2.2 is a choice). The bend examples
+  follow the register's ids and forms. The count of axes a vector slot is checked against (E401, B18a) is the program's
+  N as `stance.py` finds it, wired by B23.
 - B21: a hash in a message prints its first 12 hexadecimal digits. E703's cycle is among part files, so its golden
   case is two fixture parts that include each other (Q3), written by B31a. E736 reads "find searches NAME, which a
   sweep varies". A range whose ends are in different units, and a param holding a vector, wait for their sprint.
-- B23: the corpus under `tests/language/corpus` is the migration's output, so its faults are the migrator's to fix
-  (M3): a bare number in an angle slot is written with `rad` (D6), and a slot's unit is the row's (S_BEND's `1/m`).
-  `tools/language_examples.py` writes and removes only the files the specification names; a sprint's own golden
-  cases (named in `SPRINT_CASES`) are left as they stand. A sprint's golden message is the code's template and then
-  its details (E1), so E736's golden follows the table. `none` lowers to the word, and the run maps it to None. The
-  tier letters, a bend's range, the includes and the sweeps lower in B23b.
+- B23: the corpus under `tests/language/corpus` is the migration's output, so its faults are the migrator's to fix (M3):
+  a bare number in an angle slot is written with `rad` (D6), and a slot's unit is the row's (S_BEND's `1/m`).
+  `tools/language_examples.py` writes and removes only the files the specification names. A sprint's own golden cases
+  (named in `SPRINT_CASES`) are left as they stand. A sprint's golden message is the code's template and then its
+  details (E1), so E736's golden follows the table. `none` lowers to the word, and the run maps it to None. The tier
+  letters, a bend's range, the includes and the sweeps lower in B23b.
 - B25: a question's time or event past the run's stop is no answer the run gives: E802, naming the stop. The
   questions lower into the form (I5) as the statements do, so `ask` reads its program's own text; B25b builds it. A
   reading's label "estimated" is its own, from the reading's source, where the scene-level estimate covers several.
@@ -3516,42 +3541,47 @@ amended where the ruling changes it.
   (outward rounding of 2 pi / T gives ends 1.8e-17 apart from any centre), so `V +- H` cannot carry them and the
   reader's symmetric widening moved 27 presets' readings. Two rules. (1) A ranged literal may be written by its ends,
   `LOW to HIGH UNIT` (D22's spelling, now a value anywhere a ranged value is), each end read as the binary64 its
-  shortest decimal names and taken as it stands, with no widening; the printer writes this form where the ends are
-  not those of a `V +- H` it can print, so every preset's ends survive the round trip. (2) A program states causes:
-  where a preset derives a value from a dataset, a constant or a law of the function table, the program of
-  `worlds/` writes that derivation (`rate 2 pi / moon.sidereal_period`), and the run evaluates it by the engine's own
-  functions, giving the same ends; the ends form is the fallback for a value whose cause the language cannot yet
-  state, and the record counts them, aiming at none (note 160's kernel, causes printed and derived values left to
-  the run, section 5 item 3). The cutovers B40 and B41 write causes; the migration writes ends.
+  shortest decimal names and taken as it stands, with no widening. The printer writes this form where the ends are not
+  those of a `V +- H` it can print, so every preset's ends survive the round trip. (2) A program states causes: where a
+  preset derives a value from a dataset, a constant or a law of the function table, the program of `worlds/` writes that
+  derivation (`rate 2 pi / moon.sidereal_period`), and the run evaluates it by the engine's own functions, giving the
+  same ends.
+
+  The ends form is the fallback for a value whose cause the language cannot yet state, and the record counts them,
+  aiming at none (note 160's kernel, causes printed and derived values left to the run, section 5 item 3). The cutovers
+  B40 and B41 write causes. The migration writes ends.
 - Part 3's open decisions (the coordinator, 2026-12-01, item 94; part 3 is `language_part3_kernel.md` and
-  `language_part3_solving.md`). (1) Part 3 is version 2: a program opening `language 2` takes its keywords (the nine
-  of K's list, `unknown`, `equilibrium`, `spacetime`, `tau`, `lab`, `link`) and its defaults; a `language 1` program
-  keeps version 1's words and defaults, so the cutovers of Tiers 0 and 1 and their parity stand. (2) The defaults
-  part 3 changes (the step derived by decades, velocity Verlet from Tier 5, no default seed, no default restitution
-  under contact, the radiation density from its record) are version 2's. The derived step's bound is the owner's
-  rule that the integrator's error must not affect a result: the step's estimated error stays below 10^-3 of the
-  narrowest range a program asks for, recorded in the default's sentence and overridden by a stated `step`. (3) The
-  spring keeps Hooke's law's tier, 9 (A9.1); a program of Tier 5's or 6's family that uses one needs Tier 9, which its
-  covering writes, and its lesson names the law it borrows ahead. (4) The field grid's boundary has no default (a
-  boundary changes the physics; E605). (5) A covering writes a bend only under `--bend`, since a bend changes the
-  universe. (6) BK8 and BK10's new Scene calls are engine re-openings, logged as such when built. (7) A nonlinear
-  unknown is solved by proven iteration (bisection or Krawczyk) inside the range its `unknown` line states; an
-  unknown in a nonlinear system with no stated range is refused, with no default range. The owner may overrule any.
-- One language (the owner, 2026-12-02, note 163): the scene language has one version at a time. This
-  overrules item (1) and (2) of the ruling on part 3's open decisions above and item (3) of note 161 (editions). Part
-  3's constructs (the definition form, `unknown`, `equilibrium`, `spacetime`, shapes) enter the one language as
-  they are built, and its changed defaults change the one language's defaults: each such change migrates every
-  program of `worlds/` and of the corpus in the same commit, its parity run gated, a reading that moves recorded
-  with its cause. The line `language 1` stays as the file's format mark. The rows of section 12.3 (K4 to K27) are
-  the engine's calls; where part 3's prelude later defines one of them in the language, the row stays as the
-  definition's intrinsic under note 160's rule.
+  `language_part3_solving.md`). (1) Part 3 is version 2: a program opening `language 2` takes its keywords (the nine of
+  K's list, `unknown`, `equilibrium`, `spacetime`, `tau`, `lab`, `link`) and its defaults. A `language 1` program keeps
+  version 1's words and defaults, so the cutovers of Tiers 0 and 1 and their parity stand. (2) The defaults part 3
+  changes (the step derived by decades, velocity Verlet from Tier 5, no default seed, no default restitution under
+  contact, the radiation density from its record) are version 2's. The derived step's bound is the owner's rule that the
+  integrator's error must not affect a result: the step's estimated error stays below 10^-3 of the narrowest range a
+  program asks for, recorded in the default's sentence and overridden by a stated `step`.
+
+  (3) The spring keeps Hooke's law's tier, 9 (A9.1). A program of Tier 5's or 6's family that uses one needs Tier 9,
+  which its covering writes, and its lesson names the law it borrows ahead. (4) The field grid's boundary has no default
+  (a boundary changes the physics; E605). (5) A covering writes a bend only under `--bend`, since a bend changes the
+  universe. (6) BK8 and BK10's new Scene calls are engine re-openings, logged as such when built.
+
+  (7) A nonlinear unknown is solved by proven iteration (bisection or Krawczyk) inside the range its `unknown` line
+  states. An unknown in a nonlinear system with no stated range is refused, with no default range. The owner may
+  overrule any.
+- One language (the owner, 2026-12-02, note 163): the scene language has one version at a time. This overrules item (1)
+  and (2) of the ruling on part 3's open decisions above and item (3) of note 161 (editions). Part 3's constructs (the
+  definition form, `unknown`, `equilibrium`, `spacetime`, shapes) enter the one language as they are built, and its
+  changed defaults change the one language's defaults: each such change migrates every program of `worlds/` and of the
+  corpus in the same commit, its parity run gated, a reading that moves recorded with its cause. The line `language 1`
+  stays as the file's format mark. The rows of section 12.3 (K4 to K27) are the engine's calls. Where part 3's prelude
+  later defines one of them in the language, the row stays as the definition's intrinsic under note 160's rule.
 - A body's `displacement` (Tier 10's sprint K14, the watch of arrival W3, A9.22) is a member of the body (S6), a vector
-  of the scene's axes in metres: `watch arrive: Bead.displacement reaches 0.5 m` is the moment the body first passes
-  its place moved by 0.5 m (`Scene.watch_arrival`). It is read in a watch; an `ask` of it is no answer yet.
-- Part 4's open decisions (the coordinator, 2026-12-02, item 94; part 4 is `language_part4_types.md`): P4.1 to P4.13
-  are taken as the document proposes them. `space`, `chart` and `symmetry` become keywords of the one language, each in
-  the commit that builds it, with note 163's migration; the signature is (−, +, +, +), the one `mathematics/spacetime.py`
-  holds (A13.2); an angle keeps its exponent through a tensor's components (the strict reading, T-28), so a moment of
-  inertia stays in kg m²; automatic raising and lowering in index expressions records each metric it inserts; the
-  imaginary unit is written as a suffix, `4i`. Each type enters at the tier the document names, and none before. The
-  owner may overrule any.
+  of the scene's axes in metres: `watch arrive: Bead.displacement reaches 0.5 m` is the moment the body first passes its
+  place moved by 0.5 m (`Scene.watch_arrival`). It is read in a watch. An `ask` of it is no answer yet.
+- Part 4's open decisions (the coordinator, 2026-12-02, item 94; part 4 is `language_part4_types.md`): P4.1 to P4.13 are
+  taken as the document proposes them. `space`, `chart` and `symmetry` become keywords of the one language, each in the
+  commit that builds it, with note 163's migration. The signature is (−, +, +, +), the one `mathematics/spacetime.py`
+  holds (A13.2). An angle keeps its exponent through a tensor's components (the strict reading, T-28), so a moment of
+  inertia stays in kg m². Automatic raising and lowering in index expressions records each metric it inserts. The
+  imaginary unit is written as a suffix, `4i`.
+
+  Each type enters at the tier the document names, and none before. The owner may overrule any.

@@ -1,26 +1,26 @@
 # Specification: the scene language, part 3 (the kernel, the prelude, the defaults and coverings)
 
-Written 2026-12-01 on branch `language/part3-kernel`, from `language/design` at the specification of parts 1, 2a and
-2b (`docs/project/plans/language_spec.md`). The owner's note 159 and the coordinator's note 160
+Written 2026-12-01 on branch `language/part3-kernel`, from `language/design` at the specification of parts 1, 2a and 2b
+(`docs/project/plans/language_spec.md`). The owner's note 159 and the coordinator's note 160
 (`docs/project/plans/owner_notes_2026-10-11.md` on `main`) ask for it. This file holds four of part 3's topics: the
 kernel (section P1), the prelude and the form that defines a compound (section P2), the defaults explored with runs
 (section P3) and coverings (section P4), with the build rows (section P5) and the decisions left to the owner (section
-P6). The other topics of part 3, the spacetime and its frames, the body as a worldline, shapes, mathematical objects
-and unknowns, are designed in `docs/project/plans/language_part3_solving.md`; this file refers to it as "the solving
-part" where it needs one of them.
+P6). The other topics of part 3, the spacetime and its frames, the body as a worldline, shapes, mathematical objects and
+unknowns, are designed in `docs/project/plans/language_part3_solving.md`. This file refers to it as "the solving part"
+where it needs one of them.
 
-Rules carry the ids K-1, K-2, ... with a hyphen. The printer's rules of part 2a are K1 to K9 and the construct
-sprints of section 12.3 are K1 to K27, both without one. The build rows of section P5 carry the ids BK1, BK2, ...,
-which the coordinator renumbers into section 12 on merging. An error code new here is listed in section P7. This
-part's sections are numbered P1 to P7; a section named by a number alone is the specification's (section 2.8 is the
-construct table, section 2.1 its notation).
+Rules carry the ids K-1, K-2, ... with a hyphen. The printer's rules of part 2a are K1 to K9 and the construct sprints
+of section 12.3 are K1 to K27, both without one. The build rows of section P5 carry the ids BK1, BK2, ..., which the
+coordinator renumbers into section 12 on merging. An error code new here is listed in section P7. This part's sections
+are numbered P1 to P7. A section named by a number alone is the specification's (section 2.8 is the construct table,
+section 2.1 its notation).
 
-The sources read for this part: notes 159 and 160; the specification's sections 0, 2.8, 2.9, 3.3, 3.4, 3.6, 5, 6 and
-7; `docs/project/plans/archive/language.md`; `physics/tiers.py`; the registries `physics/assumptions/tier*.py` and
-`simulation/tier_assumptions/` (625 assumptions, listed on 2026-12-01); and the Scene's 174 building calls named
-`add_*` and `set_*` with the four `schedule_*` calls, read from `simulation/scene.py` and its mixins by
-`inspect` on `language/design` at `9ffa8b65`. The runs of section P3 are scratch scripts that build a Scene through its
-public calls; each run is described with its inputs where its number is given, so a reader can repeat it.
+The sources read for this part: notes 159 and 160; the specification's sections 0, 2.8, 2.9, 3.3, 3.4, 3.6, 5, 6 and 7;
+`docs/project/plans/archive/language.md`; `physics/tiers.py`. The registries `physics/assumptions/tier*.py` and
+`simulation/tier_assumptions/` (625 assumptions, listed on 2026-12-01). And the Scene's 174 building calls named `add_*`
+and `set_*` with the four `schedule_*` calls, read from `simulation/scene.py` and its mixins by `inspect` on
+`language/design` at `9ffa8b65`. The runs of section P3 are scratch scripts that build a Scene through its public calls.
+Each run is described with its inputs where its number is given, so a reader can repeat it.
 
 ## P1. The kernel
 
@@ -101,9 +101,9 @@ link.scene:7:5-10: error E221: hookes is no law of the language.
 ```
 
 K-6. `ideal I TARGET` states that the idealization I holds of TARGET (a body, a law's name or the scene). It lowers by
-I's row; where the Scene makes the idealization part of a call (a static body is fixed by `add_static_body`), the
-row's template names that call and the statement adds no call of its own. An idealization's record in the run names
-its limit (K-4), so a reader sees the model it stands for and where that model is built.
+I's row. Where the Scene makes the idealization part of a call (a static body is fixed by `add_static_body`), the row's
+template names that call and the statement adds no call of its own. An idealization's record in the run names its limit
+(K-4), so a reader sees the model it stands for and where that model is built.
 
 K-7. `jump READING = VALUE at T` sets a body's place, velocity or charge, or a field's state, to VALUE at the moment
 T. A jump is no motion: it does no work and leaves no trace between its two states (A0.36, A3.11). It lowers to the
@@ -113,9 +113,9 @@ section 2.8's actions). A jump at 0 s on a body's place is the body's `x` proper
 ### P1.3 The constructs of section 2.8, classified
 
 Section 2.8 lists 122 construct words, with 16 properties of `body` beside `shape`. Each row below gives the class
-(primitive with its kind, or buildable), the kernel items, and the one-line reason; a buildable row gives its
-definition from primitives, written in the definition form of section P2 in short. A word in `code` in the kernel
-column is a row of the law, idealization or method table (K-4).
+(primitive with its kind, or buildable), the kernel items, and the one-line reason. A buildable row gives its definition
+from primitives, written in the definition form of section P2 in short. A word in `code` in the kernel column is a row
+of the law, idealization or method table (K-4).
 
 Tiers 0 to 2:
 
@@ -275,11 +275,11 @@ The properties of `body`:
 
 ### P1.4 The Scene's calls, classified
 
-The Scene has 174 building calls named `add_*` and `set_*` and four named `schedule_*`. Each is classified below. A
-call that is the lowering of one construct of section P1.3 takes that construct's class, and its reason reads "as the
-word W". A call with no row in section 2.8 has its own reason. Three calls change a body made earlier
-(`set_mass`, `set_position`, `set_velocity`, section 2.8's note); a program states the body's property once, and the
-calls stand as the lowering of a jump (K-7).
+The Scene has 174 building calls named `add_*` and `set_*` and four named `schedule_*`. Each is classified below. A call
+that is the lowering of one construct of section P1.3 takes that construct's class, and its reason reads "as the word
+W". A call with no row in section 2.8 has its own reason. Three calls change a body made earlier (`set_mass`,
+`set_position`, `set_velocity`, section 2.8's note). A program states the body's property once, and the calls stand as
+the lowering of a jump (K-7).
 
 | Call | Construct | Class | Reason, or the definition |
 |---|---|---|---|
@@ -470,12 +470,14 @@ definition of them would need a state of counts and a rule that steps it, and th
 A later version that adds a finite state with a stepping rule (a Markov chain, its transition a function of the
 kernel) makes the three buildable from it. Recorded under the decision rule (item 94).
 
-K-9. A spring's law is Tier 9. The construct table gives `spring` Tier 5, the earliest preset that calls
-`add_spring` (`simulation/presets/tier5_phase.py`, the phase patch of A5.44; `tier6.py` calls it too). Hooke's law
-is A9.1 in `physics/assumptions/tier9.py`, and `physics/oscillation` declares `TIER = (9, "")`. By K-4 a definition
-needs the latest tier of what it uses, so `spring` needs Tier 9, and the two presets of Tiers 5 and 6 that use springs
-stand on Tier 9 by the language's rule. This is a forward use of a later tier's law (CLAUDE.md rule 3); section P6
-asks the owner whether those presets move, or whether the spring's law enters at Tier 5 by a logged re-opening.
+K-9. A spring's law is Tier 9. The construct table gives `spring` Tier 5, the earliest preset that calls `add_spring`
+(`simulation/presets/tier5_phase.py`, the phase patch of A5.44; `tier6.py` calls it too). Hooke's law is A9.1 in
+`physics/assumptions/tier9.py`, and `physics/oscillation` declares `TIER = (9, "")`. By K-4 a definition needs the
+latest tier of what it uses, so `spring` needs Tier 9, and the two presets of Tiers 5 and 6 that use springs stand on
+Tier 9 by the language's rule.
+
+This is a forward use of a later tier's law (CLAUDE.md rule 3). Section P6 asks the owner whether those presets move, or
+whether the spring's law enters at Tier 5 by a logged re-opening.
 
 K-10. A law stated by its own word stays a construct of the table (an alias, K-3), and the `law` statement is its
 second spelling. A program may write `gravitation on` or `law gravitation among every body with mass`; the printer
@@ -544,10 +546,11 @@ ideal_stmt    = "ideal" NAME target NEWLINE ;
 jump          = "jump" NAME reading_tail "=" expr "at" expr NEWLINE ;
 ```
 
-K-13. A definition stands at the top level of a prelude file, a part or a scene file; one inside a block is refused
-(E225). Its NAME is the construct's word; its STRING is the form, in the notation of section 2.8 (`"spring <name>
+K-13. A definition stands at the top level of a prelude file, a part or a scene file. One inside a block is refused
+(E225). Its NAME is the construct's word. Its STRING is the form, in the notation of section 2.8 (`"spring <name>
 between <first> and <second>"`), parsed by the matcher of B17 into words and holes (E226 where the form does not parse).
-Each hole names a slot; a slot not named by a hole is a property of the use's block. The lexer is unchanged: a form is a
+
+Each hole names a slot. A slot not named by a hole is a property of the use's block. The lexer is unchanged: a form is a
 string, as the construct table writes its forms (I6).
 
 ```
@@ -617,29 +620,31 @@ K-18. The expansion runs after W1 and before the checker's passes of S1, in five
    `when` are known.
 4. The use is replaced by the definition's body. Each slot's name stands for its value, with the value's cause (I2)
    kept: a spring's stiffness written `40 N/m` at the use keeps the cause `40 N/m` in the expanded `law hooke`. A
-   `repeat i in A to B` gives its block B − A + 1 times, i bound to A, A + 1, ..., B, each an exact count. A `when
-   S` block stands where the slot S is given, and `when S is W` where S holds the word W; otherwise it is left out.
-   A `{S}` in a string stands for the slot's word, so `dataset PLANETS "{which} G M"` reads the record of the
-   planet named. An index `[i]` or `[i - 1]` in a name is an exact count after this step, so a reading tail holds an
-   integer index as G14 asks.
+   `repeat i in A to B` gives its block B − A + 1 times, i bound to A, A + 1, ..., B, each an exact count. A `when S`
+   block stands where the slot S is given, and `when S is W` where S holds the word W. Otherwise it is left out.
+
+   A `{S}` in a string stands for the slot's word, so `dataset PLANETS "{which} G M"` reads the record of the planet
+   named. An index `[i]` or `[i - 1]` in a name is an exact count after this step, so a reading tail holds an integer
+   index as G14 asks.
 5. A use inside the body is expanded in turn, by steps 2 to 4. The definitions' graph has no cycle (K-19), so the
    expansion ends.
 
 The names a body declares are members of the use's name. A gas named `Air` declares the bodies `Air[1]` to `Air[400]`
-and the law `Air.walls`; a reading `Air[3].v` or `Air.walls.pressure` reaches them by the reading tail of G14. Where a
+and the law `Air.walls`. A reading `Air[3].v` or `Air.walls.pressure` reaches them by the reading tail of G14. Where a
 law's place names a compound, the name stands for the compound's bodies: `among Air` is among `Air[1]` to `Air[400]`. A
 body declares no name outside its use's members (E312), so two uses never collide and a definition captures no name of
 the program. The printer prints the use (K5), and `world.py lower --expand` prints the expansion.
 
 K-19. Recursion is refused. The definitions of a program, its parts and the prelude form a graph, an edge from D to E
-where D's body uses E; a cycle is refused at the definitions' load, each definition of the cycle named (E311). The
+where D's body uses E. A cycle is refused at the definitions' load, each definition of the cycle named (E311). The
 expansion is finite: its depth is at most the count of definitions, and each step multiplies the statements by at most
-the body's size times the product of its repeats' counts. The product of the counts of nested repeats in one
-expansion is at most 100 000 (E737; `add_gas` holds at most 20 000 discs, A12.23), and a repeat's ends must be counts
-known at step 3 (E738). With S47, every program of version 2 lowers to a finite list of calls in a bounded number of
-steps. A recursive definition with a decreasing count would also be total, and it adds nothing the bounded repeat
-lacks for the constructs of section P1.3 (a chain is a repeat over its links); a later version may add it where a
-construct needs it.
+the body's size times the product of its repeats' counts.
+
+The product of the counts of nested repeats in one expansion is at most 100 000 (E737; `add_gas` holds at most 20 000
+discs, A12.23), and a repeat's ends must be counts known at step 3 (E738). With S47, every program of version 2 lowers
+to a finite list of calls in a bounded number of steps. A recursive definition with a decreasing count would also be
+total, and it adds nothing the bounded repeat lacks for the constructs of section P1.3 (a chain is a repeat over its
+links). A later version may add it where a construct needs it.
 
 ### P2.5 Spans
 
@@ -672,8 +677,8 @@ the intrinsic and the run lowered by the expansion agree on each reading the row
 - either is estimated (A5.6), and they agree as estimates, each with its estimate's width, the record labelling the
   verdict "estimated".
 
-An intrinsic is exact where its calls equal, argument for argument and bit for bit, the calls the expansion lowers
-to; its test then compares the two forms (I5) and needs no run.
+An intrinsic is exact where its calls equal, argument for argument and bit for bit, the calls the expansion lowers to.
+Its test then compares the two forms (I5) and needs no run.
 
 K-22. The intrinsic's test is a function of `tests/language/test_intrinsics.py`, named
 `test_<definition>_lowers_as_<call>` for an exact intrinsic and `test_<definition>_agrees_with_<call>` for one
@@ -698,13 +703,13 @@ since = 2
 K-23. A construct of version 1 that becomes a prelude definition keeps its version 1 lowering as its intrinsic, the
 row's call templates (I6) taken over verbatim, so a program written in version 1 lowers to the same calls under the
 version 2 compiler. The word stays a row of the construct table until its definition's expansion runs and the
-intrinsic's test passes; only then does the row's `kernel` field name the definition (K-4). Where the test fails, the
+intrinsic's test passes. Only then does the row's `kernel` field name the definition (K-4). Where the test fails, the
 two runs disagree, and one of them is wrong: the finding is reported with both runs, and the word stays a row until it
 is resolved.
 
 K-24. The parity of Tiers 0 and 1 stays bit for bit. Every construct the corpus of Tiers 0 and 1 uses that becomes a
 definition (`planet`, `path`, `static` where it appears) is lowered by its intrinsic, which by K-23 emits the version 1
-calls; the gate of M12 runs the parity with the intrinsics on and gives "equal" as before. The run of the expansion is
+calls. The gate of M12 runs the parity with the intrinsics on and gives "equal" as before. The run of the expansion is
 compared by the agreement test alone, and the gate runs the intrinsics. A sprint that adds a definition for a word the
 corpus of Tiers 0 and 1 uses runs `tools/language_parity.py --tier 0` and `--tier 1` before its merge (BK7).
 
@@ -724,9 +729,9 @@ compiler may replace by inline code with the same effect: ISO/IEC 9899:2018, sec
 
 ### P2.8 The prelude's text
 
-The prelude stands in `next/prelude/`, one file a tier (`tier00.scene`, `tier09.scene`), each definition in the file
-of its tier (K-17), and each file pinned in `worlds/scene.lock` (D20), so a change to the prelude changes no program
-unseen. Three definitions follow in full; the rest follow the definitions of section P1.3.
+The prelude stands in `next/prelude/`, one file a tier (`tier00.scene`, `tier09.scene`), each definition in the file of
+its tier (K-17), and each file pinned in `worlds/scene.lock` (D20), so a change to the prelude changes no program
+unseen. Three definitions follow in full. The rest follow the definitions of section P1.3.
 
 The spring (Tier 9, A9.1 and A9.2):
 
@@ -795,12 +800,12 @@ define planet "planet <which>"
 pull is the ground every tier stands on); `oblate_pull` carries Tier 5 (A5.46). `down(R)` is the vector of length R
 along −y in the scene's axes, along the line's own axis on a line (A1.10). The dataset `PLANETS` is the table of
 `physics/gravitation/units.py` (`PLANETS`, `SIDEREAL_RATES`, J2 and a_E of the IERS Conventions 2010, Table 1.1) written
-as records with their σ; build row BK6 writes it. `point_pull` acts outside the radius alone (A5.47: Principia I,
+as records with their σ. Build row BK6 writes it. `point_pull` acts outside the radius alone (A5.47: Principia I,
 Propositions 70 to 73) and refuses a body that may lie inside. `ideal fixed_background` holds the planet still against
-every pull on it, the limit of a planet of infinite mass; its record gives the share left out, m/M for each body, 1.7 ×
+every pull on it, the limit of a planet of infinite mass. Its record gives the share left out, m/M for each body, 1.7 ×
 10⁻²⁵ for a 1 kg ball on the Earth (M = 5.972 × 10²⁴ kg). `ideal still_planet` carries the turning's model error that
 `set_planet` carries today (A5.27, `turning_model_error`). The intrinsic is `set_planet(which, turning, latitude,
-centred)` with `set_oblateness(2)` where the oblateness is 2, the version 1 lowering of the word (K-23); it is compared
+centred)` with `set_oblateness(2)` where the oblateness is 2, the version 1 lowering of the word (K-23). It is compared
 by runs (K-21), since the expansion's run steps a pull from a fixed body and the call's run steps the planet's field
 with its closed form beside it (A5.28).
 
@@ -845,10 +850,10 @@ the intrinsic start from the same discs. `energy_scale(name, T)` is the factor �
 drawn kinetic energy equal N d k_B T / 2 exactly, d the axes and N the count (A12.1), as `SceneGas.build` scales it.
 `law hard_discs` is the elastic meeting of smooth discs along their line of centres (A4.5, A4.6, A12.3), and `law
 box_walls` the box the centres reach (A12.33), with a wall's law by its kind (A12.17, A12.31). A seed has no default
-(E605): a program that draws states its seed (S36, A12.67). The intrinsic is `add_gas` with the slots by name; it is
-compared by runs, on 50 discs over 20 mean free times, by the temperature (proven from the energy, A12.1), the
-pressure on each wall (a statistic, A12.2, A12.6) and the χ² of the speed histogram against Maxwell's (A12.8), each
-agreeing by K-21.
+(E605): a program that draws states its seed (S36, A12.67). The intrinsic is `add_gas` with the slots by name. It is
+compared by runs, on 50 discs over 20 mean free times, by the temperature (proven from the energy, A12.1), the pressure
+on each wall (a statistic, A12.2, A12.6) and the χ² of the speed histogram against Maxwell's (A12.8), each agreeing by
+K-21.
 
 ## P3. The defaults explored
 
@@ -862,7 +867,7 @@ calls, or from a closed form where the number is the closed form's; each is labe
   radial fall from R + h takes 2.0182290 s).
 - The orbit. A 1 kg body about the centred Earth (`set_planet("earth", centred=True)`), started at r₀ = 7 000 km with
   the circular speed √(G M/r₀) = 7 546.05 m/s, G M = 3.986004418 × 10¹⁴ m³/s², stopped after one period T = 2π √(r₀³/G
-  M) = 5 828.517 s; the reading is the distance from the centre at the stop less r₀.
+  M) = 5 828.517 s. The reading is the distance from the centre at the stop less r₀.
 - The universe. The age and the cosmic time at a redshift, from `physics.cosmology.expansion` with Planck 2018's H₀ =
   67.36 km/s/Mpc and Ω_m = 0.3153 (Table 2, TT,TE,EE+lowE+lensing; `simulation/datasets/cosmology.py`), Ω_Λ = 1 − Ω_m
   − Ω_r, and Ω_r either 0 or 9.22 × 10⁻⁵, the photons at T = 2.7255 K (D. J. Fixsen, "The temperature of the cosmic
@@ -893,9 +898,9 @@ The orbit, the distance from the centre after one period less r₀:
 | symplectic euler | −47.7 m | −1.95 m |
 | velocity verlet | +0.24 mm | +0.31 µm |
 
-Explicit Euler's orbit spirals outward, by a share that falls as the step (13 % at 10 s, 1.35 % at 1 s), the first
-order of its truncation; the two symplectic rules keep the orbit's size (A5.5). The scene's World ranges carry the
-truncation as an estimate for each (A5.6); the nominal figures above are the runs' centres.
+Explicit Euler's orbit spirals outward, by a share that falls as the step (13 % at 10 s, 1.35 % at 1 s), the first order
+of its truncation. The two symplectic rules keep the orbit's size (A5.5). The scene's World ranges carry the truncation
+as an estimate for each (A5.6). The nominal figures above are the runs' centres.
 
 The universe, with Ω_r = 0 and with Ω_r = 9.22 × 10⁻⁵:
 
@@ -940,10 +945,11 @@ watches, `add_loop`, `add_ring`, `add_bar_on_rails`, `add_copper_tube`), an opti
 `radius` for a flat one). In the language each is an optional slot whose absence is the construct's other form, and
 no default record is written for it. They stay.
 
-A value the call computes. Some of the 118 stand for a value the call derives from the scene: a spring's or a
-joint's length from the distance between its ends now (`rest_length`, `length`); an orientation or a turning rate of
-zero; a system's step from the scene's (`dt`); the drag's area and length from the body's radius (`set_air_drag`); a
-grid's step from its Courant bound (`add_flow`'s `dt`); a counted system's tick (`tick_time`). Each stays, and each
+A value the call computes. Some of the 118 stand for a value the call derives from the scene: a spring's or a joint's
+length from the distance between its ends now (`rest_length`, `length`). An orientation or a turning rate of zero. A
+system's step from the scene's (`dt`). The drag's area and length from the body's radius (`set_air_drag`).
+
+A grid's step from its Courant bound (`add_flow`'s `dt`). A counted system's tick (`tick_time`). Each stays, and each
 writes a default record with the value it computed, as K-15 makes the slot's default expression. The others of the 118
 choose a model or a matter, and stand in the table below.
 
@@ -997,32 +1003,34 @@ A word or a number that is a choice of the model. Each is listed below with its 
 
 ### P3.4 The changes
 
-K-26. The step is derived. A program with no `step` line runs its questions at 10⁻² s, then at 10⁻³ s, at 10⁻⁴ s and
-at 10⁻⁵ s, and takes the largest of these steps at which each asked reading's range is no wider than 10⁻³ of its
-magnitude, or than the reading's stated tolerance where an `ask ... within` gives one (archive/language.md 7.3). The
-search stops at the first step that meets the bound, at 10⁻⁵ s, or where the next run would pass `RUN_STEP_LIMIT`
-(A0.33); the default record gives the step, the widths at each step tried, and the bound. The drop's landing at
-0.01 s has a relative width of 5.4 × 10⁻³ and at 1 ms of 5.4 × 10⁻⁴, so the derived step is 1 ms, `BALL_DROP`'s own
-step. A decade is a power of ten, so the step is an exact decimal (L13) and the clock's sums carry no new rounding of
-the step. The bound 10⁻³ makes the step's share of every answer smaller than the third significant figure, the
-figures the lessons print; it is a choice of this specification, and section P6 asks the owner to confirm it. The
-rule meets the owner's: the integrator's error moves no printed figure of the answer.
+K-26. The step is derived. A program with no `step` line runs its questions at 10⁻² s, then at 10⁻³ s, at 10⁻⁴ s and at
+10⁻⁵ s, and takes the largest of these steps at which each asked reading's range is no wider than 10⁻³ of its magnitude,
+or than the reading's stated tolerance where an `ask ... within` gives one (archive/language.md 7.3). The search stops
+at the first step that meets the bound, at 10⁻⁵ s, or where the next run would pass `RUN_STEP_LIMIT` (A0.33). The
+default record gives the step, the widths at each step tried, and the bound.
 
-K-27. The integrator is chosen by the laws. A program with no `integrator` line runs explicit Euler where the
-program needs a tier below 5, and velocity Verlet where it needs Tier 5 or above and holds a law whose force depends
-on the place (gravitation, a planet with `centred on`, a spring, Coulomb's law). The orbit after one period at 10 s
-gives explicit Euler an error of 13 % and velocity Verlet one of 3 × 10⁻¹¹. The choice cannot raise the tier: velocity
-Verlet needs Tier 5 (A5.7), and the rule makes it only where Tier 5 is already needed. The record's sentence names the
-law that chose it: "integrator velocity verlet, since gravitation acts". A program below Tier 5 whose force depends on
-the place (an orbit about a centred planet, which S31 lets stand on Tier 0) keeps explicit Euler; its record carries
-the World's estimate of the truncation (A5.6), and the derived step of K-26 shrinks the step until each answer's width
-meets the bound.
+The drop's landing at 0.01 s has a relative width of 5.4 × 10⁻³ and at 1 ms of 5.4 × 10⁻⁴, so the derived step is 1 ms,
+`BALL_DROP`'s own step. A decade is a power of ten, so the step is an exact decimal (L13) and the clock's sums carry no
+new rounding of the step. The bound 10⁻³ makes the step's share of every answer smaller than the third significant
+figure, the figures the lessons print. It is a choice of this specification, and section P6 asks the owner to confirm
+it. The rule meets the owner's: the integrator's error moves no printed figure of the answer.
+
+K-27. The integrator is chosen by the laws. A program with no `integrator` line runs explicit Euler where the program
+needs a tier below 5, and velocity Verlet where it needs Tier 5 or above and holds a law whose force depends on the
+place (gravitation, a planet with `centred on`, a spring, Coulomb's law). The orbit after one period at 10 s gives
+explicit Euler an error of 13 % and velocity Verlet one of 3 × 10⁻¹¹. The choice cannot raise the tier: velocity Verlet
+needs Tier 5 (A5.7), and the rule makes it only where Tier 5 is already needed.
+
+The record's sentence names the law that chose it: "integrator velocity verlet, since gravitation acts". A program below
+Tier 5 whose force depends on the place (an orbit about a centred planet, which S31 lets stand on Tier 0) keeps explicit
+Euler. Its record carries the World's estimate of the truncation (A5.6), and the derived step of K-26 shrinks the step
+until each answer's width meets the bound.
 
 K-28. A default that leaves a law out writes its size into its record. `gravitation off` records the largest pull
 between two bodies of the scene at the start, G m₁ m₂/r², with its share of the largest net force; `relativity off`
 records the largest v²/c² of the run, the first omitted term of Newton's mechanics (A13.13, owner item 72); `collisions
-none` records each pair of bodies with radii whose paths cross. The run is unchanged; the record names what the
-default left out, with its size, and the lesson reads it.
+none` records each pair of bodies with radii whose paths cross. The run is unchanged. The record names what the default
+left out, with its size, and the lesson reads it.
 
 K-29. Under `collisions contact`, the restitution has no default (E605); under `collisions elastic` it is 1 by the
 word's meaning (A4.6). A ball that keeps its height bounce after bounce is an idealization a program states. The help
@@ -1057,18 +1065,18 @@ in its program, where the reader sees it.
 S36 fills an unstated tier with the tier the program needs. A covering extends the rule to every requirement of a
 program's constructs: the tier, the settings, the bends and the companion statements that make the program valid.
 
-K-34. A program P is valid when the checker accepts it (sections 3 and 4 of part 1) and every requirement clause of
-its statements holds (K-35). A covering of P is a set C of statements such that P ∪ C is valid, where C holds at most
-a tier line, settings P leaves unstated, bends, companion statements and properties of P's bodies, and changes no
-statement P states. The covering of P is the least covering by K-37's order, found by K-36. A covering may hold a hole,
-a value with no default that only the person can give (a seed, a stop, a restitution under contact); a covering with a
-hole is offered and is never written into a file (K-40).
+K-34. A program P is valid when the checker accepts it (sections 3 and 4 of part 1) and every requirement clause of its
+statements holds (K-35). A covering of P is a set C of statements such that P ∪ C is valid, where C holds at most a tier
+line, settings P leaves unstated, bends, companion statements and properties of P's bodies, and changes no statement P
+states. The covering of P is the least covering by K-37's order, found by K-36. A covering may hold a hole, a value with
+no default that only the person can give (a seed, a stop, a restitution under contact). A covering with a hole is
+offered and is never written into a file (K-40).
 
 ### P4.2 The requirements
 
 K-35. Each row of the construct, law, idealization and method tables holds its requirement clauses in its `needs` and
-`excludes` fields (K-4); each kernel item a definition expands to brings its own, so a use of a definition requires
-the union of its expansion's clauses. A clause is one of seven kinds:
+`excludes` fields (K-4). Each kernel item a definition expands to brings its own, so a use of a definition requires the
+union of its expansion's clauses. A clause is one of seven kinds:
 
 | Clause | Holds when | Example, with its assumption |
 |---|---|---|
@@ -1080,13 +1088,13 @@ the union of its expansion's clauses. A clause is one of seven kinds:
 | `bend A R` | a value of the program lies outside the range of the assumption A, and A is bent to R | `restitution 1.2` needs `bend A7.6 0 to 2` (A7.6, S33) |
 | `excludes X` | the program holds no statement of the form X | `ideal massless_spring` excludes `relativity on` (A13.15); `ideal rigid` excludes it too (A13.14) |
 
-A clause is a fact of the physics or of the engine, each with the assumption that states it; the build sprint of a
-row writes its clauses and checks each against the registry (BK11), as the construct sprints check the tiers.
+A clause is a fact of the physics or of the engine, each with the assumption that states it. The build sprint of a row
+writes its clauses and checks each against the registry (BK11), as the construct sprints check the tiers.
 
 ### P4.3 The algorithm
 
 K-36. The covering is the least fixed point of the requirement clauses over the program's statements. In two lines:
-start from the program's statements and its stated values; repeatedly add, for each clause that fails, the least
+start from the program's statements and its stated values. Repeatedly add, for each clause that fails, the least
 statement that makes it hold (the latest tier needed, the setting's preferred word, the companion with its defaults, a
 hole where no default exists), until no clause fails or two clauses conflict.
 
@@ -1097,7 +1105,7 @@ In full, with S the statements, T the tier, and C the covering:
    - `tier U`: T := the later of T and U.
    - `axes N`: where S states no `axes` and its vectors give none, add `axes N` to C; where S's axes differ from N,
      a conflict.
-   - `setting W in V`: where S states W with a word of V, it holds; where S states W outside V, a conflict; where S
+   - `setting W in V`: where S states W with a word of V, it holds. Where S states W outside V, a conflict. Where S
      leaves W unstated, add `W v` to C, v the preferred word of V (K-38).
    - `companion S'`: add S' to C with each slot at its default and a hole where a slot has none.
    - `property P of B`: add P to B's block in C with its default, or a hole.
@@ -1116,17 +1124,20 @@ stops. Each pass reads each clause once, so the work is bounded by that product 
 K-37. Where no clause offers a choice (each `setting` clause's set V has one word, and each companion one form), the
 covering of K-36 is the least covering: every covering C' of P contains C, and T is the earliest tier of any covering.
 
-The argument. A clause without a choice is a definite Horn clause: "if s is in the program, then the statement t is
-in it" (a tier clause reads "then the tier is at least U"). The program valid with a covering is a model of these
-clauses that contains P. The least model of a set of definite Horn clauses that contains a set of facts is unique; it
-is the least fixed point of the step that adds every consequence of the statements so far, reached by iterating that
-step from the facts (M. H. van Emden and R. A. Kowalski, "The semantics of predicate logic as a programming language",
-Journal of the ACM 23, 733, 1976, Theorems 5.2 and 6.3). K-36's passes are that iteration, so C is contained in every
-covering: by induction over the passes, each statement added by pass k is forced by a clause of a statement that every
-covering holds by pass k − 1. For the tier, each `tier U` clause is a lower bound; S30 admits a construct at every tier
-from its own on, so the admitted constructs only grow along the ladder, and the latest of the lower bounds is the
-earliest tier that admits them all. A conflict means no model contains P: two clauses force two values of one
-setting, or force a statement that a third excludes.
+The argument. A clause without a choice is a definite Horn clause: "if s is in the program, then the statement t is in
+it" (a tier clause reads "then the tier is at least U"). The program valid with a covering is a model of these clauses
+that contains P. The least model of a set of definite Horn clauses that contains a set of facts is unique. It is the
+least fixed point of the step that adds every consequence of the statements so far, reached by iterating that step from
+the facts (M.
+
+H. van Emden and R. A. Kowalski, "The semantics of predicate logic as a programming language", Journal of the ACM 23,
+733, 1976, Theorems 5.2 and 6.3). K-36's passes are that iteration, so C is contained in every covering: by induction
+over the passes, each statement added by pass k is forced by a clause of a statement that every covering holds by pass k
+− 1. For the tier, each `tier U` clause is a lower bound.
+
+S30 admits a construct at every tier from its own on, so the admitted constructs only grow along the ladder, and the
+latest of the lower bounds is the earliest tier that admits them all. A conflict means no model contains P: two clauses
+force two values of one setting, or force a statement that a third excludes.
 
 ### P4.5 Ties
 
@@ -1138,13 +1149,12 @@ problems", 1972: the hitting set is among his 21 problems). The coverer resolves
 2. among those, the alternative whose least fixed point adds the fewest statements, found by running K-36 on each;
 3. among those, the alternative listed first in the row's `needs`.
 
-Where the product of the choices' alternatives in one program is 64 or fewer, the coverer runs K-36 on every
-combination and the order picks among the least coverings, so the result is a covering of least tier and, at that
-tier, of fewest statements. Above 64, it resolves the choices one at a time in the program's order, which gives a
-minimal covering (no statement can be removed from it) that may hold more statements than the least; the record says
-"minimal, by the order of K-38". The help of the offer lists the other alternatives of each choice. Two coverings of
-equal tier and size that differ only in a word are a tie decided by rule 3, so the coverer's result is a function of
-the program and the tables.
+Where the product of the choices' alternatives in one program is 64 or fewer, the coverer runs K-36 on every combination
+and the order picks among the least coverings, so the result is a covering of least tier and, at that tier, of fewest
+statements. Above 64, it resolves the choices one at a time in the program's order, which gives a minimal covering (no
+statement can be removed from it) that may hold more statements than the least. The record says "minimal, by the order
+of K-38". The help of the offer lists the other alternatives of each choice. Two coverings of equal tier and size that
+differ only in a word are a tie decided by rule 3, so the coverer's result is a function of the program and the tables.
 
 ### P4.6 The offer
 
@@ -1155,9 +1165,9 @@ carries the covering of the program at its stated tier: the tier to write, the c
 and the alternative of leaving the construct out.
 
 K-40. `cover --write` refuses (E506) a covering that holds a hole, and prints each hole as E605 prints a slot with no
-value: a seed, a stop (D19, D31), a restitution under contact (K-29) are facts only the person can state. A bend
-changes the universe the program describes (A0.43), so `cover --write` writes a bend only with `--bend`; without it,
-the bend is printed as an option and the file is left as it was.
+value: a seed, a stop (D19, D31), a restitution under contact (K-29) are facts only the person can state. A bend changes
+the universe the program describes (A0.43), so `cover --write` writes a bend only with `--bend`. Without it, the bend is
+printed as an option and the file is left as it was.
 
 K-41. A covering is recorded. Each statement the coverer added, whether written by `cover --write` or taken from the
 help, carries its clause into the program's record as a default record does (S35): the statement, the clause, the
@@ -1184,10 +1194,12 @@ restitution 0.75
 stop at 2 s
 ```
 
-The clauses: `static` needs Tier 7 (A7.1), two axes (A7.12, stated) and `setting collisions in {contact}` (A7.13); a
-body with a shape needs Tier 6 (A6.9); `restitution` needs Tier 7 (A7.14); `planet earth` needs Tier 0 (S31). The
-first pass adds `collisions contact` (one word in V, no choice); its row needs Tier 7, which T already holds. The
-second pass adds nothing. T = 7. The program out:
+The clauses: `static` needs Tier 7 (A7.1), two axes (A7.12, stated) and `setting collisions in {contact}` (A7.13). A
+body with a shape needs Tier 6 (A6.9); `restitution` needs Tier 7 (A7.14); `planet earth` needs Tier 0 (S31). The first
+pass adds `collisions contact` (one word in V, no choice). Its row needs Tier 7, which T already holds. The second pass
+adds nothing.
+
+T = 7. The program out:
 
 ```
 language 2
@@ -1276,7 +1288,7 @@ stop at 5 s
 ```
 
 The restitution 1.2 lies outside A7.6's range [0, 1], and A7.6 is bendable (S33), so the clause `bend A7.6 R` fails
-until a bend holds it; the coverer writes the range of A7.6's registered form of S33, `0 to 2`, which holds 1.2. The
+until a bend holds it. The coverer writes the range of A7.6's registered form of S33, `0 to 2`, which holds 1.2. The
 covering: `tier 7`, `collisions contact` and `bend A7.6 0 to 2`. `cover --write` writes the first two and prints the
 bend as an option; `cover --write --bend` writes all three:
 
@@ -1313,12 +1325,12 @@ ball.scene:12:3-20: error E505: no covering: the rigid body Ball (A6.14) exclude
 
 ## P5. The build rows
 
-The rows run after B41, the cutover of Tier 1, in the order below; each is a sprint of 30 to 45 minutes for one
-builder, with one checkable result (owner note of 2026-12-01 on sprints: build first, check the pieces on real input,
-run the touched tests once at the end). The files are those of section 12.2 (`next/` is `simulation/language_next/`
-until the switch, and `simulation/language/` after it). The rows of the solving part (spacetime, shapes, unknowns) are
-that file's; BK4 and BK9 read the shapes' types where they exist and refuse the definitions that need them (E224)
-until they land.
+The rows run after B41, the cutover of Tier 1, in the order below. Each is a sprint of 30 to 45 minutes for one builder,
+with one checkable result (owner note of 2026-12-01 on sprints: build first, check the pieces on real input, run the
+touched tests once at the end). The files are those of section 12.2 (`next/` is `simulation/language_next/` until the
+switch, and `simulation/language/` after it). The rows of the solving part (spacetime, shapes, unknowns) are that
+file's. BK4 and BK9 read the shapes' types where they exist and refuse the definitions that need them (E224) until they
+land.
 
 | Id | Result, the check that closes it | Files | Tests | Programs | After |
 |---|---|---|---|---|---|
@@ -1342,11 +1354,11 @@ until they land.
 
 Each is recorded under the decision rule (item 94) with the choice this part makes; the owner may overrule any.
 
-1. Version 2. The kernel's statements and the definition form reserve nine words (section P2.1), so they come as
-   version 2 of the language (D1); a version 1 program keeps its meaning. Owner-level, as D1 was.
-2. The spring's tier (K-9). Hooke's law is Tier 9 by its registry; the presets of Tiers 5 and 6 that call
-   `add_spring` stand on Tier 9 by the language's rule. The choice made: the law's tier is its registry's; the two
-   presets' programs state `tier 9`, or a logged re-opening moves Hooke's law to Tier 5.
+1. Version 2. The kernel's statements and the definition form reserve nine words (section P2.1), so they come as version
+   2 of the language (D1). A version 1 program keeps its meaning. Owner-level, as D1 was.
+2. The spring's tier (K-9). Hooke's law is Tier 9 by its registry. The presets of Tiers 5 and 6 that call `add_spring`
+   stand on Tier 9 by the language's rule. The choice made: the law's tier is its registry's. The two presets' programs
+   state `tier 9`, or a logged re-opening moves Hooke's law to Tier 5.
 3. The derived step (K-26), with the bound 10⁻³ of an answer's magnitude. The bound is a choice of this part.
 4. The integrator by the laws from Tier 5 (K-27).
 5. No default restitution under contact (K-29), and no default seed in the eight calls that carry one (K-30).

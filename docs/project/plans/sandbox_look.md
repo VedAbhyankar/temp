@@ -16,25 +16,24 @@ Taken from `sandbox_look/before_*.png`, after the morning's declutter (`sandbox_
   22 px), so the run bar's row does not line up.
 - One type size does everything. The title, the tier line, the tick numbers, the labels on the view and the run
   bar's clock differ only in weight. Nothing tells the eye where to look first.
-- The plane reads as a spreadsheet. Every grid line has the same weight, with no minor lines between them; the axis
+- The plane reads as a spreadsheet. Every grid line has the same weight, with no minor lines between them. The axis
   bands are filled with the same white as the view and cut off what lies under them: in BALL_DROP the weight arrow and
   its name "weight" vanish under the bottom band.
 - The ground is a beige wash with a 1.4 px line and a sentence written on it. It does not read as ground.
 - A body is a flat disc in a cloud of its own colour (the halo), the look of a glow effect. It sits on the plane with
   no sense of a solid object. Its name floats beside it in plain text.
-- The arrows are thin lines with small heads, drawn straight over the trail and the grid; the velocity arrow of
+- The arrows are thin lines with small heads, drawn straight over the trail and the grid. The velocity arrow of
   LAUNCH_45 is lost against its own dashed path. The legend is a box with a hairline and no hierarchy.
-- In three axes the ground is a flat beige sheet ruled with equal lines out to its edge; nothing ties a body to the
-  ground, so a body's height cannot be read; there is no shadow, no fall-off with distance and no shading on the
-  bodies. MIRROR_HELIX shows only its axes and "No bodies": the prescribed paths of a solid scene are drawn on the plane
-  only.
+- In three axes the ground is a flat beige sheet ruled with equal lines out to its edge. Nothing ties a body to the
+  ground, so a body's height cannot be read. There is no shadow, no fall-off with distance and no shading on the bodies.
+  MIRROR_HELIX shows only its axes and "No bodies": the prescribed paths of a solid scene are drawn on the plane only.
 - The side views of the solid view are three grey boxes with a title in the corner, the same weight as the main view.
 
 ## The target
 
-A desktop instrument: calm chrome that recedes, a view that carries the physics, one accent colour, and depth where
-the scene has depth. Dark ink on white paper stays the rule; colour is spent on the physics (bodies, arrows, fields)
-and on the one accent that marks what is chosen.
+A desktop instrument: calm chrome that recedes, a view that carries the physics, one accent colour, and depth where the
+scene has depth. Dark ink on white paper stays the rule. Colour is spent on the physics (bodies, arrows, fields) and on
+the one accent that marks what is chosen.
 
 ### Palette
 
@@ -72,18 +71,18 @@ ink on a white chip with a hairline border.
 
 ### Lines
 
-Hairline 1 px for grid and borders; 1.25 px for the axes; 2.5 px for a trail; 2.4 px for an arrow's shaft with a
-head 3.6 times the shaft's width; every arrow and trail laid over a white casing 2 px wider at 85 percent opacity, so
-it reads over the grid, the ground and other paths.
+Hairline 1 px for grid and borders; 1.25 px for the axes; 2.5 px for a trail; 2.4 px for an arrow's shaft with a head
+3.6 times the shaft's width. Every arrow and trail laid over a white casing 2 px wider at 85 percent opacity, so it
+reads over the grid, the ground and other paths.
 
 ### Depth
 
 - Cards (the arrow legend, the readout, the scale bar's chip) carry a soft shadow of two offset layers.
 - A body is a lit sphere: a radial gradient from a highlight at the upper left through its colour to a darker rim,
   a 1 px rim, and a contact shadow beneath it, offset down and right. The halo goes.
-- In three axes: a ground plane whose grid fades with distance from the scene's centre; each body's shadow on the
-  ground and a thin drop line from the body to it, so its height reads; paths and bodies farther from the viewer drawn
-  lighter (aerial perspective); the background a faint vertical gradient from white to #f1f4f8 at the horizon.
+- In three axes: a ground plane whose grid fades with distance from the scene's centre. Each body's shadow on the ground
+  and a thin drop line from the body to it, so its height reads. Paths and bodies farther from the viewer drawn lighter
+  (aerial perspective). The background a faint vertical gradient from white to #f1f4f8 at the horizon.
 
 ### Ground
 
@@ -120,7 +119,7 @@ The four sprints are on the branch `viz/sandbox-look`. The screenshots of the sa
 KICKS_IN_SPACE), and `before_gpu3d_KICKS_IN_SPACE.png`, `after_gpu3d_KICKS_IN_SPACE.png` and
 `after_gpu3d_LAUNCH_45.png` for the GPU view, taken on screen (Qt Quick 3D draws nothing offscreen).
 
-- The chrome: `viz/theme.py` and its style sheet on the window; the switch between a line, a plane and space and the
+- The chrome: `viz/theme.py` and its style sheet on the window. The switch between a line, a plane and space and the
   solid view's buttons as segmented controls.
 - The plane: the grid with minor lines, fading edge bands, the hatched ground over fading soil, lit spheres, chips,
   cased arrows and trails, the legend card.
@@ -130,7 +129,7 @@ KICKS_IN_SPACE), and `before_gpu3d_KICKS_IN_SPACE.png`, `after_gpu3d_KICKS_IN_SP
   shadows with a fill and a rim light, ambient occlusion and depth fog, glossy spheres, drop lines, axes through the
   scene's origin, paths fading with age, and each body's name on a chip that follows it as the camera turns.
 
-Open: the GPU view's lines are one pixel wide on Metal, so its paths are thin; arrows, picking and the prescribed paths'
+Open: the GPU view's lines are one pixel wide on Metal, so its paths are thin. Arrows, picking and the prescribed paths'
 bodies are not drawn there yet. The arrows' weight label in BALL_DROP falls under the bottom band where the fit leaves
 the arrow's tip, which is the fit's to settle.
 
@@ -143,14 +142,15 @@ finish the project aims for is Universe Sandbox's and Kerbal's (`roadmap.md`, th
 
 ### Before
 
-The window opened with, all at once: the menu bar; the top bar (Presets, New, the title, Line / 2D / 3D, Show, Fit);
-the vector bar (r, Δr, from t =, v, a, Forces, components, x-t y-t, e h); the view with a long caption, a column of
-selected-body values and the arrow legend over it; the run bar (reset, play, step, run to stop, the clock, speed,
-step, stop, the stop's time); the drawer's tab bar (Graphs, Readings, Events, Evidence, Compare); the status bar;
-and a side panel of five tabs (Guide, Body, Environment, Assumptions, Universe). Seven bars and rows stood round the
-view before a body moved. In the view, a body was a disc with a heavy ink rim and a black core, a trail was one
-line of one weight, the numbers of the grid stood along the bottom without ticks or a unit, and a name was moved
-down only when it hit another.
+The window opened with, all at once: the menu bar; the top bar (Presets, New, the title, Line / 2D / 3D, Show, Fit). The
+vector bar (r, Δr, from t =, v, a, Forces, components, x-t y-t, e h). The view with a long caption, a column of
+selected-body values and the arrow legend over it. The run bar (reset, play, step, run to stop, the clock, speed, step,
+stop, the stop's time). The drawer's tab bar (Graphs, Readings, Events, Evidence, Compare); the status bar.
+
+And a side panel of five tabs (Guide, Body, Environment, Assumptions, Universe). Seven bars and rows stood round the
+view before a body moved. In the view, a body was a disc with a heavy ink rim and a black core, a trail was one line of
+one weight, the numbers of the grid stood along the bottom without ticks or a unit, and a name was moved down only when
+it hit another.
 
 Screenshots: `sandbox_redesign/before_BALL_DROP.png`, `before_LAUNCH_45.png`, `before_KICKS_IN_SPACE.png`.
 
@@ -158,9 +158,9 @@ Screenshots: `sandbox_redesign/before_BALL_DROP.png`, `before_LAUNCH_45.png`, `b
 
 ![LAUNCH_45 after](sandbox_redesign/after_LAUNCH_45.png)
 
-The window opens on four things: the view, large; the slim run bar (reset, play and pause, step, the time, the
-speed, the step dt, fit); the guide, the preset's explanation, in the one side panel. Everything else is one click
-away in the Panels menu of the top bar, or on a button of the run bar.
+The window opens on four things: the view, large; the slim run bar (reset, play and pause, step, the time, the speed,
+the step dt, fit). The guide, the preset's explanation, in the one side panel. Everything else is one click away in the
+Panels menu of the top bar, or on a button of the run bar.
 
 Screenshots: `sandbox_redesign/after_BALL_DROP.png`, `after_LAUNCH_45.png`, `after_KICKS_IN_SPACE.png`, and
 `after_LAUNCH_45_panels.png` with some panels opened.
@@ -176,8 +176,8 @@ Screenshots: `sandbox_redesign/after_BALL_DROP.png`, `after_LAUNCH_45.png`, `aft
 | Fit in the top bar | Fit on the run bar (F still fits) |
 | the GPU 3D view, deep in View | View > the 3D view, first in its group when PySide6 has Qt Quick 3D |
 
-Nothing is removed. What the user opened is written to the user's settings (`panels/open`) and read back at the
-next start; a headless run (a test, a screenshot) neither reads nor writes it.
+Nothing is removed. What the user opened is written to the user's settings (`panels/open`) and read back at the next
+start. A headless run (a test, a screenshot) neither reads nor writes it.
 
 #### The 2D view
 
@@ -198,16 +198,16 @@ next start; a headless run (a test, a screenshot) neither reads nor writes it.
 #### The rules of the layout
 
 1. The window opens with the view, the run bar, the time and the step, and the guide. Nothing else is open.
-2. Every panel is one click away in the Panels menu; none is removed, none is more than one click from the top bar.
-3. A panel opened stays opened across a session and the next; a panel raised by code (a click on a body, a law flag)
-   is opened first.
+2. Every panel is one click away in the Panels menu. None is removed, none is more than one click from the top bar.
+3. A panel opened stays opened across a session and the next. A panel raised by code (a click on a body, a law flag) is
+   opened first.
 4. Over the view only what the person switched on: no caption, no values, no arrows, no vector bar until asked.
-5. Controls that act on the clock are on the run bar; controls that choose what is drawn are in Show; panels are in
+5. Controls that act on the clock are on the run bar. Controls that choose what is drawn are in Show. Panels are in
    Panels. A control is in one of the three.
 6. The view gets all the room the open panels leave; the drawer, with no page open, takes none.
 7. Dark ink on white; one font; one accent colour for what is chosen.
 
 #### Left for the owner
 
-The defaults for velocity and force arrows stay as the presets teach them (on). A fresh empty scene could start
-with both off; that changes what many tests and lessons read, so it is a decision for a later stop.
+The defaults for velocity and force arrows stay as the presets teach them (on). A fresh empty scene could start with
+both off. That changes what many tests and lessons read, so it is a decision for a later stop.

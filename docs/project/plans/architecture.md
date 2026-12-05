@@ -9,15 +9,15 @@ plans that follow it, `docs/project/plans/archive/language.md` (the scene langua
 (the browser, the server, the containers, the desktop app, and the ideas beyond them), build on the packages this
 plan defines.
 
-The plan is written from the code as it stood on `main` on 2026-10-06 (Tiers 0 to 7) and from the `wip/` branches
-of Tiers 8 to 13b fetched the same day (`wip/tier8`, `wip/tier9`, `wip/tier10`, `wip/tier11a`, `wip/tier13b` carry
-engine code; `wip/tier11d` and `wip/tier12` were empty). By the evening `wip/tier10` and `wip/tier13b` had merged:
-`main` now holds `engine/tier10_analytical/` (coordinates, the Lagrangian, the Hamiltonian, the area-keeping steps,
-linear systems, the two arithmetics, potentials) and `engine/tier13b_relativity/` (the proven functions, the Lorentz
-transformation, events and 4-vectors with the Minkowski product), and the ampere as a base dimension. Where the
-plan names one of those branches, read `main`. Where it speaks of a file a plan names and no branch yet holds, it
-says "planned". The coordinating session's `docs/project/plans/archive/next_session.md` places the restructuring at the end, after
-Tiers 8 to 15 and the book; section 8 takes that as given.
+The plan is written from the code as it stood on `main` on 2026-10-06 (Tiers 0 to 7) and from the `wip/` branches of
+Tiers 8 to 13b fetched the same day (`wip/tier8`, `wip/tier9`, `wip/tier10`, `wip/tier11a`, `wip/tier13b` carry engine
+code; `wip/tier11d` and `wip/tier12` were empty). By the evening `wip/tier10` and `wip/tier13b` had merged: `main` now
+holds `engine/tier10_analytical/` (coordinates, the Lagrangian, the Hamiltonian, the area-keeping steps, linear systems,
+the two arithmetics, potentials) and `engine/tier13b_relativity/` (the proven functions, the Lorentz transformation,
+events and 4-vectors with the Minkowski product), and the ampere as a base dimension. Where the plan names one of those
+branches, read `main`. Where it speaks of a file a plan names and no branch yet holds, it says "planned". The
+coordinating session's `docs/project/plans/archive/next_session.md` places the restructuring at the end, after Tiers 8
+to 15 and the book. Section 8 takes that as given.
 
 ## 1. What the code is today, and why it wants restructuring
 
@@ -43,12 +43,12 @@ a Tier 7 module may not reach into Tier 0's private names. `engine/tier13b_relat
 exp and log were not on main when Tier 13b was built; this module sums its own". Each of these is mathematics that
 a tier wrote for itself because the package layout gave it no shared place.
 
-The second cost is that `simulation/scene.py` is 2434 lines and `viz/app.py` 1982, with `simulation/readings.py` at
-1288 and `viz/panels.py` at 1529. Each tier from 8 on adds a stage to `Scene.step` (joints, springs, grids,
-charges, a proper time), as `docs/project/plans/archive/tiers_8_to_13.md` says under P5. The component pattern of
-`simulation/contacts.py` (a `Contacts` object the `Scene` holds, with `resolve(scene, was)` called from `Scene.step`
-and `withheld(scene)` for the laws the component may break) is the right shape, and `simulation/interactions.py`
-follows it; the plan makes it the rule for every stage.
+The second cost is that `simulation/scene.py` is 2434 lines and `viz/app.py` 1982, with `simulation/readings.py` at 1288
+and `viz/panels.py` at 1529. Each tier from 8 on adds a stage to `Scene.step` (joints, springs, grids, charges, a proper
+time), as `docs/project/plans/archive/tiers_8_to_13.md` says under P5. The component pattern of `simulation/contacts.py`
+(a `Contacts` object the `Scene` holds, with `resolve(scene, was)` called from `Scene.step` and `withheld(scene)` for
+the laws the component may break) is the right shape, and `simulation/interactions.py` follows it. The plan makes it the
+rule for every stage.
 
 The third is that the tier is a property of the code and no property of a scene. A preset carries `tier=7`
 (`simulation/presets/preset.py`, a hint for the sandbox), and the sandbox groups by it, but a scene declared for
@@ -74,10 +74,10 @@ language all want a scene that knows its tier and refuses what lies above it.
    math (the standard library's), and nothing else
 ```
 
-An arrow is the only direction an import may point. `mathematics/` imports `math` and itself. `physics/` imports
-`math`, `mathematics/` and itself. `simulation/` imports the standard library, `mathematics/`, `physics/` and
-itself. `viz/` and `tools/` import the standard library, PySide6 (viz alone) and `simulation/`; they never import
-`physics/` or `mathematics/`, so that every number a person sees is a reading the simulation made, as today.
+An arrow is the only direction an import may point. `mathematics/` imports `math` and itself. `physics/` imports `math`,
+`mathematics/` and itself. `simulation/` imports the standard library, `mathematics/`, `physics/` and itself. `viz/` and
+`tools/` import the standard library, PySide6 (viz alone) and `simulation/`. They never import `physics/` or
+`mathematics/`, so that every number a person sees is a reading the simulation made, as today.
 
 Every module in `mathematics/` and `physics/` carries the tier that introduced it, as a module constant:
 
@@ -93,9 +93,9 @@ lists its re-openings in its docstring, as the registries already do.
 ### 2.1 The mathematics engine, `mathematics/`
 
 What it holds: everything that is true of numbers, vectors and functions whatever they measure. A module here never
-names a mass, a force or a charge; the architecture test holds it to that (section 5, rule M3), with the base
-dimensions as the one recorded exception, since the dimension algebra must name length, time, mass, current and
-temperature to print a unit.
+names a mass, a force or a charge. The architecture test holds it to that (section 5, rule M3), with the base dimensions
+as the one recorded exception, since the dimension algebra must name length, time, mass, current and temperature to
+print a unit.
 
 | Module | Tier | Holds (from) | Public names |
 |---|---|---|---|
@@ -160,9 +160,9 @@ every module carries its `TIER`.
 | `physics/tiers.py` | 0 | the ladder: every tier's number, name and the domains it opens; `requires(feature)` giving the tier a feature needs (section 4) | `TIERS`, `HIGHEST`, `requires`, `Tier` |
 
 The registries keep their ids. An assumption's `enforced_by` names a dotted path (`"simulation.scene.Scene.step"`,
-`"engine.tier5_gravitation.integrators.World.step"`), and `tests/registry_checks.py` fails the build when the path
-names no code or the code does not cite the id; every move therefore rewrites the paths of the modules it moves,
-in the same commit (section 6).
+`"engine.tier5_gravitation.integrators.World.step"`), and `tests/registry_checks.py` fails the build when the path names
+no code or the code does not cite the id. Every move therefore rewrites the paths of the modules it moves, in the same
+commit (section 6).
 
 ### 2.3 The simulation engine and its interfaces, `simulation/`, `viz/`, `tools/`
 
@@ -227,8 +227,8 @@ To replace rules 1 and 3 of "Non-negotiable rules", and to add two:
    tier N.
 
 10. A move is a move. A commit that moves code changes no name a caller uses, merges no functions and generalizes
-    nothing; it leaves a shim at the old path until the last caller moves, and the shim's removal is its own commit.
-    A duplication the move finds is a re-opening of the tier that owns the original, in its own commit.
+    nothing. It leaves a shim at the old path until the last caller moves, and the shim's removal is its own commit. A
+    duplication the move finds is a re-opening of the tier that owns the original, in its own commit.
 
 11. `mathematics/` knows no physics. A mass, a force, a charge or a body appears in `physics/` and above. The
     base dimensions and the named units are the one recorded exception.
@@ -324,13 +324,13 @@ deletes `engine/` deletes S1 and S2 with it.
 
 ## 6. The migration, commit by commit
 
-Principles. One module per commit where a module can move alone; a group where its members import one another's
-private names. Every commit: `git mv` the file, leave a shim at the old path, rewrite the registry paths the file
-owns, rebuild the guide (`python tools/build_guide.py`, since `{{code:FILE:NAME}}` carries file names and line
-numbers and `tests/test_guide.py` fails on a stale page), rebuild the book where it cuts the same code
-(`python tools/build_book.py` on `wip/book` once merged), run `tools/style.py scan`, run the tests the move
-touches plus `tests/test_architecture.py`, and push. The full suite (34 minutes in the cloud) runs at the end of
-each stage below, and the whole-run comparison (commit 2) at each stage's end.
+Principles. One module per commit where a module can move alone. A group where its members import one another's private
+names. Every commit: `git mv` the file, leave a shim at the old path, rewrite the registry paths the file owns, rebuild
+the guide (`python tools/build_guide.py`, since `{{code:FILE:NAME}}` carries file names and line numbers and
+`tests/test_guide.py` fails on a stale page), rebuild the book where it cuts the same code (`python tools/build_book.py`
+on `wip/book` once merged), run `tools/style.py scan`, run the tests the move touches plus `tests/test_architecture.py`,
+and push. The full suite (34 minutes in the cloud) runs at the end of each stage below, and the whole-run comparison
+(commit 2) at each stage's end.
 
 Stage 0, preparation (before any file moves; no conflict with the agents' branches, since nothing they touch moves):
 
@@ -389,36 +389,36 @@ Stage 4, the simulation's own split (P5 of the overview plan, due in any case):
 Stage 5, the duplications the move found (section 7), each a logged re-opening in its own commit, after the move
 so that each is a change of one kind.
 
-Estimated size: on `main` today, 55 engine files and about 30 simulation and preset modules; with Tiers 8 to 13b
-landed, about 110 engine files. About 45 commits in stages 1 and 2, 15 in stage 3, 10 in stage 4: 70 to 80 commits
-in all, each small, over about two weeks of agent time with the full suite run at each stage's end. Three agents can
-share stages 1 and 2 by package (one on `mathematics/`, one on `physics/bodies/` and `physics/kinematics/`,
-`dynamics/`, `energy.py`, `momentum.py`, one on `physics/gravitation/`, `fields.py`, `laws.py`, `rotation/`,
-`contact/`) once stage 0 is on `main`, since each moves files no other touches and leaves shims; stage 3 is one agent.
+Estimated size: on `main` today, 55 engine files and about 30 simulation and preset modules. With Tiers 8 to 13b landed,
+about 110 engine files. About 45 commits in stages 1 and 2, 15 in stage 3, 10 in stage 4: 70 to 80 commits in all, each
+small, over about two weeks of agent time with the full suite run at each stage's end. Three agents can share stages 1
+and 2 by package (one on `mathematics/`, one on `physics/bodies/` and `physics/kinematics/`, `dynamics/`, `energy.py`,
+`momentum.py`, one on `physics/gravitation/`, `fields.py`, `laws.py`, `rotation/`, `contact/`) once stage 0 is on
+`main`, since each moves files no other touches and leaves shims. Stage 3 is one agent.
 
 ## 7. Boundaries the move finds wrong, said plainly (rule 8)
 
-1. Dual numbers were filed under gravitation. `engine/tier5_gravitation/calculus.py` was opened by Tier 5's
-   potential, −∇φ, and has since been imported by Tier 10 (`wip/tier10`, `numbers.py` and `lagrangian.py`) and is
-   planned for 11a and 13b. They are mathematics and move to `mathematics/dual.py` with `TIER = (5, "")`: the tier
-   that opened them is kept; the package that holds them changes. No boundary between tiers moves.
+1. Dual numbers were filed under gravitation. `engine/tier5_gravitation/calculus.py` was opened by Tier 5's potential,
+   −∇φ, and has since been imported by Tier 10 (`wip/tier10`, `numbers.py` and `lagrangian.py`) and is planned for 11a
+   and 13b. They are mathematics and move to `mathematics/dual.py` with `TIER = (5, "")`: the tier that opened them is
+   kept. The package that holds them changes. No boundary between tiers moves.
 2. Upward rounding was written twice. `engine/tier7_collision/rounding.py` (`up`, `mul_up`, `sum_up`) repeats what
-   `quantity.py` does privately in `_up`, `_down`, `_product_up` and `_half_ulp`, because Tier 7 could not import
-   Tier 0's private names. After the move both are in `mathematics/`; commit 5.1, `tier0: one upward rounding`,
-   makes `arithmetic.py` import `rounding.py` and deletes its private copies, a re-opening of Tier 0 logged in
+   `quantity.py` does privately in `_up`, `_down`, `_product_up` and `_half_ulp`, because Tier 7 could not import Tier
+   0's private names. After the move both are in `mathematics/`. Commit 5.1, `tier0: one upward rounding`, makes
+   `arithmetic.py` import `rounding.py` and deletes its private copies, a re-opening of Tier 0 logged in
    `docs/notes/tier_notes/tier0.md`, with the bit-for-bit comparison of every radius before and after by the run
    comparison tool and by `tests/test_tier0_units_and_margins.py`'s seeded cases.
-3. Exp and log were summed twice. `engine/tier13b_relativity/functions.py` sums exp, log and the hyperbolics with
-   proven ranges, and Tier 9's plan (`docs/project/plans/archive/tier9.md`) brings exp for damping's envelope; Tier 10's `numbers.py`
-   has float `exp` and `log` for its float run. After stage 1 they share `mathematics/series.py`; commit 5.2,
-   `tier9: one exp and one log with proven ranges`, keeps the one with the tighter proven remainder (to be measured:
-   both bound the remainder of a Taylor series after reduction, by `ln 2` in 13b's), and the other tier's notes log
-   the re-opening.
+3. Exp and log were summed twice. `engine/tier13b_relativity/functions.py` sums exp, log and the hyperbolics with proven
+   ranges, and Tier 9's plan (`docs/project/plans/archive/tier9.md`) brings exp for damping's envelope. Tier 10's
+   `numbers.py` has float `exp` and `log` for its float run. After stage 1 they share `mathematics/series.py`. Commit
+   5.2, `tier9: one exp and one log with proven ranges`, keeps the one with the tighter proven remainder (to be
+   measured: both bound the remainder of a Taylor series after reduction, by `ln 2` in 13b's), and the other tier's
+   notes log the re-opening.
 
-A fourth finding is a non-finding worth recording: `World` is a container that steps bodies under a law and carries
-an error model, and the brief lists it with the simulation. The plan agrees and moves it to `simulation/world.py`,
-since it owns no law and no scheme once `physics/laws.py` and `mathematics/integrators.py` exist; its assumptions
-A5.5 to A5.7 and A5.23 to A5.25 keep their ids and their tier.
+A fourth finding is a non-finding worth recording: `World` is a container that steps bodies under a law and carries an
+error model, and the brief lists it with the simulation. The plan agrees and moves it to `simulation/world.py`, since it
+owns no law and no scheme once `physics/laws.py` and `mathematics/integrators.py` exist. Its assumptions A5.5 to A5.7
+and A5.23 to A5.25 keep their ids and their tier.
 
 ## 8. When to do it, and the cost of doing it early
 
@@ -429,10 +429,10 @@ the record of the earlier reasoning.
 
 
 The coordinating session has decided the moment (`docs/project/plans/archive/next_session.md`, "The order", item 5): the
-restructuring comes at the end, once Tiers 8 to 13b, the book and Tiers 14 and 15 are on `main`, and nothing before
-the end is shaped toward it; its estimate is 10 to 15 agent-hours, with the language and the platforms after it. This
-plan takes that as given: stage 0 is the first week of the end phase, and the two moments below are kept as the
-reasoning behind the decision and as the cost of changing it.
+restructuring comes at the end, once Tiers 8 to 13b, the book and Tiers 14 and 15 are on `main`, and nothing before the
+end is shaped toward it. Its estimate is 10 to 15 agent-hours, with the language and the platforms after it. This plan
+takes that as given: stage 0 is the first week of the end phase, and the two moments below are kept as the reasoning
+behind the decision and as the cost of changing it.
 
 After Tier 13b's code lands on `main` (the recommendation). The agents of Tiers 8 to 13b work on `wip/` branches
 that each touch engine files: `wip/tier11a` rewrites `quantity.py` (the ampere) and `vector.py` (the cross product
@@ -445,14 +445,14 @@ re-learning the layout mid-tier. After 13b lands, the move is one agent's work o
 (no agent merges to `main` while a stage is open; each stage ends green; agents rebase once at the end), and the
 stage 0 commits can land now, since they touch no file a branch touches.
 
-Earlier, now, in parallel with the tiers. The gain is that Tiers 11b to 13b are written straight into `physics/`
-and `mathematics/`, with no shims to clean up for them. The cost is the conflicts above, borne by the agents, plus
-the cost of every tier plan's file names (`docs/project/plans/tier*.md` name `engine/tier11a_charge/coulomb.py` and the
-like) going stale while the agents read them. A middle path exists: land stage 0 now; move `mathematics/` only
-(stage 1) at the first quiet moment after 11a lands, when `quantity.py` and `vector.py` have taken their last
-planned re-opening (the ampere, the cross product in space; 13b's `MINKOWSKI` is a new name in `metric.py`, a small
-merge); leave `physics/` for after 13b. The plan recommends the middle path if the owner wants the mathematics
-engine early for the browser build (`docs/project/plans/platforms.md`), and the plain "after 13b" otherwise.
+Earlier, now, in parallel with the tiers. The gain is that Tiers 11b to 13b are written straight into `physics/` and
+`mathematics/`, with no shims to clean up for them. The cost is the conflicts above, borne by the agents, plus the cost
+of every tier plan's file names (`docs/project/plans/tier*.md` name `engine/tier11a_charge/coulomb.py` and the like)
+going stale while the agents read them. A middle path exists: land stage 0 now; move `mathematics/` only (stage 1) at
+the first quiet moment after 11a lands, when `quantity.py` and `vector.py` have taken their last planned re-opening (the
+ampere, the cross product in space; 13b's `MINKOWSKI` is a new name in `metric.py`, a small merge). Leave `physics/` for
+after 13b. The plan recommends the middle path if the owner wants the mathematics engine early for the browser build
+(`docs/project/plans/platforms.md`), and the plain "after 13b" otherwise.
 
 ## 9. Risks
 
@@ -495,10 +495,10 @@ two, `arithmetic.py` for `quantity.py`) has happened; `viz/` reads the simulatio
 `tools/` is the exception to section 2's rule that interfaces read `simulation/` alone: 53 of its files import the
 engines directly, 279 import lines in all (141 of `physics`, 138 of `mathematics`), most of them the book's and the
 guide's figure scripts (`tools/guide_figures.py` 41, `tools/book_figures/ch*.py` the rest), which draw a law's curve
-from the law itself. Routing them through `simulation/` would add a facade per law read by the figures alone,
-a change of code in a stage that changes none, so they stay as they are for stage 1 and no test holds `tools/` to
-the layering; the rerouting is filed in HANDOVER section 8 for stage 2, where the figures move to `figures/`, the
-package the architecture test already holds to `simulation/` and the standard library.
+from the law itself. Routing them through `simulation/` would add a facade per law read by the figures alone, a change
+of code in a stage that changes none, so they stay as they are for stage 1 and no test holds `tools/` to the layering.
+The rerouting is filed in HANDOVER section 8 for stage 2, where the figures move to `figures/`, the package the
+architecture test already holds to `simulation/` and the standard library.
 
 One row per old directory; the destinations count modules. `python tools/split_layout.py --table` prints every file.
 
@@ -549,8 +549,17 @@ Calls that were not obvious, one line each:
 - `mathematics/enforcement.py` (Tier 0's refusal check) sits in `mathematics/` because `quantity.py` imports it.
 - Tier 10's `integrators.py` and `krawczyk.py` stay in `physics/analytical/`: each takes a Lagrangian system, so each imports `coordinates.py`; their separation from the system waits for stage 2.
 - Tier 14a's `grid.py` stays in `physics/quantum/waves/` (it imports Planck's constant); Tier 16c's `groups.py` stays in `physics/quantum/thomas/` (it imports that tier's tolerance from its registry).
-- The units of Tiers 2, 3, 4, 6 and 9 are only unit definitions and go to `mathematics/units_dynamics.py`, `units_energy.py`, `units_momentum.py`, `units_rotation.py`, `units_oscillation.py`; every other tier's `units.py` and `constants.py` holds measured constants and stays in its physics package.
-- Same-named mathematics modules keep the name for the lowest tier, and the others are named for what they hold (the review of 2026-11-15 renamed the builder's `_t<tier>` suffixes): `elliptic.py` (Tier 8, the mean and K), `elliptic_period.py` (Tier 9, the mean and the pendulum's period ratio), `elliptic_integrals.py` (Tier 11a, K(m) and E(m) with their slopes); `functions.py` (Tier 9, exp and log), `elementary.py` (Tier 11a, exp, log, atan, powers, sin and cos of any angle), `trigonometric.py` (Tier 11d, the circular functions and their inverses, Bessel's J), `hyperbolic.py` (Tier 13b, exp, log and the hyperbolic functions); `bessel.py` (Tier 17a, K_1), `bessel_i.py` (Tier 17c, I_n). The four exp's are one function four times; their merge is stage 2's; the two kinematics tiers' same-named modules are `line_*` (Tier 0) and `vector_*` (Tier 1).
+- The units of Tiers 2, 3, 4, 6 and 9 are only unit definitions and go to `mathematics/units_dynamics.py`,
+  `units_energy.py`, `units_momentum.py`, `units_rotation.py`, `units_oscillation.py`. Every other tier's `units.py` and
+  `constants.py` holds measured constants and stays in its physics package.
+- Same-named mathematics modules keep the name for the lowest tier, and the others are named for what they hold (the
+  review of 2026-11-15 renamed the builder's `_t<tier>` suffixes): `elliptic.py` (Tier 8, the mean and K),
+  `elliptic_period.py` (Tier 9, the mean and the pendulum's period ratio), `elliptic_integrals.py` (Tier 11a, K(m) and
+  E(m) with their slopes); `functions.py` (Tier 9, exp and log), `elementary.py` (Tier 11a, exp, log, atan, powers, sin
+  and cos of any angle), `trigonometric.py` (Tier 11d, the circular functions and their inverses, Bessel's J),
+  `hyperbolic.py` (Tier 13b, exp, log and the hyperbolic functions); `bessel.py` (Tier 17a, K_1), `bessel_i.py` (Tier
+  17c, I_n). The four exp's are one function four times. Their merge is stage 2's. The two kinematics tiers' same-named
+  modules are `line_*` (Tier 0) and `vector_*` (Tier 1).
 - Tier 5's `integrators.py` is cut in two: `class World` to `simulation/world.py`, everything else (the law, its makers, the constants) to `physics/gravitation/laws.py`; `fields.py` imported the law lazily, which would have made physics import the simulation.
 - Tier 17c's lattice Monte Carlo (`criticality.py`, `phi4.py`, `phi4_analysis.py`) is `physics/fields/monte_carlo/`, its gauge and Higgs modules `physics/fields/lattice/`; Tier 17a's modules sit directly in `physics/fields/`.
 - The registries are `physics/assumptions/tier<label>.py` (Tier 12's second one `tier12_statistical.py`), each keeping its own `TIER` (a number or a label) and `LAYER`; `simulation/registry.py` reads the package, and the architecture test takes a registry's tier from its file name.

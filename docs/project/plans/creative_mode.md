@@ -1,11 +1,11 @@
 # Creative mode: the plan
 
-The owner's item 81 (`owner_notes_2026-10-11.md`): beside our universe and its bends one at a time, a scene may be
-set to a mode in which the assumptions are lifted, except the error ranges and the dimensions, which hold in every
-mode. The coordinator's reading, which this plan builds: every refusal goes through one named check that cites its
-assumption id; in creative mode a check that fails is recorded and shown (the Assumptions panel, the Laws table, the
-run's log, with the moment) and the run goes on, while a range or dimension check still raises. A Scene call and a
-sandbox control set the mode, and presets may use it.
+The owner's item 81 (`owner_notes_2026-10-11.md`): beside our universe and its bends one at a time, a scene may be set
+to a mode in which the assumptions are lifted, except the error ranges and the dimensions, which hold in every mode. The
+coordinator's reading, which this plan builds: every refusal goes through one named check that cites its assumption id.
+In creative mode a check that fails is recorded and shown (the Assumptions panel, the Laws table, the run's log, with
+the moment) and the run goes on, while a range or dimension check still raises. A Scene call and a sandbox control set
+the mode, and presets may use it.
 
 Written 2026-10-14 from `main` at 757af9c2. Line numbers are that commit's. Section 6 lists the sprints, each 5 to 10
 minutes with one failing test; sections 1 to 5 give the decisions they rest on, with their reasons from the code.
@@ -45,14 +45,15 @@ The module holds, besides `enforce`:
 - `lifting(ledger)`, a context manager written as a class (`__enter__` pushes the ledger on a module list,
   `__exit__` pops it, on a raise as well); `lifting(None)` pushes our universe.
 
-The proof of `decide`, extending F5's (`docs/notes/rigor/archive/tier0_quantity_audit.md`, F5). Every member a' of a lies in
-[a.lower, a.upper], every member b' of b in [b.lower, b.upper] (A0.8). For `<`: if a.upper < b.lower, every a' ≤
-a.upper < b.lower ≤ b', so a' < b' for every pair: True. If a.lower ≥ b.upper, every a' ≥ a.lower ≥ b.upper ≥ b', so
-no pair has a' < b': False. Otherwise a.lower < b.upper and a.upper ≥ b.lower, and both a pair with a' < b' (a.lower
-and b.upper) and a pair with a' ≥ b' (a.upper and b.lower) lie in the ranges: `UNDECIDED`. The other three orders
-follow by swapping the operands and the strictness. For `!=`: if a.upper < b.lower or b.upper < a.lower, the ranges
-share no member: True. If a.lower = a.upper = b.lower = b.upper, each range is one point and the two points are
-equal: False. Otherwise the ranges share a member and one of them holds a second member: `UNDECIDED`.
+The proof of `decide`, extending F5's (`docs/notes/rigor/archive/tier0_quantity_audit.md`, F5). Every member a' of a
+lies in [a.lower, a.upper], every member b' of b in [b.lower, b.upper] (A0.8). For `<`: if a.upper < b.lower, every a' ≤
+a.upper < b.lower ≤ b', so a' < b' for every pair: True. If a.lower ≥ b.upper, every a' ≥ a.lower ≥ b.upper ≥ b', so no
+pair has a' < b': False. Otherwise a.lower < b.upper and a.upper ≥ b.lower, and both a pair with a' < b' (a.lower and
+b.upper) and a pair with a' ≥ b' (a.upper and b.lower) lie in the ranges: `UNDECIDED`.
+
+The other three orders follow by swapping the operands and the strictness. For `!=`: if a.upper < b.lower or b.upper <
+a.lower, the ranges share no member: True. If a.lower = a.upper = b.lower = b.upper, each range is one point and the two
+points are equal: False. Otherwise the ranges share a member and one of them holds a second member: `UNDECIDED`.
 
 ### How the check learns the mode
 
@@ -131,26 +132,27 @@ Tier 0's engine registry (`physics/assumptions/tier0.py`):
 
 The simulation's A0 ids that are never lifted: A0.27 (the midpoint comparison is a labelled estimate, kept labelled),
 A0.29 (every body's ranges overlap the calculator's: `Scene._validate`, `scene.py:4400-4426`, the check that the
-declared bounds hold), A0.39 (a refusal names its ids), and the two new ones, A0.49 and A0.50. A0.43 (a bend lies within its allowed
-range) is classified limit by limit, by item 88 (4): a limit that comes from an assumption, a law or a model goes when
-that assumption is lifted, so in creative mode the value is set freely and the assumption shown as lifted; a limit
-that protects a proven range, a dimension or a computation with no meaning past it holds, as `HELD`. Each bend's
-check is split into one call per limit: A2.21's anisotropy keeps δ ≠ −1 (`HELD`, M singular) and frees δ > −1 and
-the chosen −0.5 < δ ≤ 1 (`INPUT`); A2.3's medium keeps R ≠ 0 and frees R > 0 and R ≤ 10⁶ kg/s
-(`tier2_4_audit.md`, Sprint 1). A0.1 and A0.3 (one clock, a closed system) have no refusal site; they are
-structure, and nothing in creative mode changes them.
+declared bounds hold), A0.39 (a refusal names its ids), and the two new ones, A0.49 and A0.50. A0.43 (a bend lies within
+its allowed range) is classified limit by limit, by item 88 (4): a limit that comes from an assumption, a law or a model
+goes when that assumption is lifted, so in creative mode the value is set freely and the assumption shown as lifted. A
+limit that protects a proven range, a dimension or a computation with no meaning past it holds, as `HELD`. Each bend's
+check is split into one call per limit: A2.21's anisotropy keeps δ ≠ −1 (`HELD`, M singular) and frees δ > −1 and the
+chosen −0.5 < δ ≤ 1 (`INPUT`). A2.3's medium keeps R ≠ 0 and frees R > 0 and R ≤ 10⁶ kg/s (`tier2_4_audit.md`, Sprint
+1).
 
-Later tiers, by the criterion, from the lines read for this plan; each tier's classification sprint (C14) completes
-its list: A1.2 (axis counts), A4.4's contact where no range covering contact and no contact has meaning
-(item 89), A4.16 at `scene.py:382` (two
-centres at one place have no line between them) and Descartes's rules where they give no outcome, A5.6 and A5.32
-(the expansion's radius in the Taylor integrators), A5.17 (a force where the metric has a kink: no slope), A5.25 (Q
-near orthonormal, the bound of its inverse), A5.29 (two bodies at one place; the proven gap of the long run), A5.41
-(the tidal series in r / d converges for r < d), A5.42 (the main line's series in e, its tail bound e⁶ proven for e
-below 0.1), A6.20 (Jacobi's case: K(k) is defined for moments that surely rise), A8.11 (a pendulum's amplitude below
-π: K(sin(θ₀/2)) diverges at π), A8.21 (Lohner's turned frame keeps its right angles), A13.10 (the relativistic
-validation). A2.2 has a liftable line and two never-lifted lines (section 3, example 1): `liftable` is set per id,
-and the kind per line decides the rest.
+A0.1 and A0.3 (one clock, a closed system) have no refusal site. They are structure, and nothing in creative mode
+changes them.
+
+Later tiers, by the criterion, from the lines read for this plan. Each tier's classification sprint (C14) completes its
+list: A1.2 (axis counts), A4.4's contact where no range covering contact and no contact has meaning (item 89), A4.16 at
+`scene.py:382` (two centres at one place have no line between them) and Descartes's rules where they give no outcome,
+A5.6 and A5.32 (the expansion's radius in the Taylor integrators), A5.17 (a force where the metric has a kink: no
+slope), A5.25 (Q near orthonormal, the bound of its inverse), A5.29 (two bodies at one place; the proven gap of the long
+run), A5.41 (the tidal series in r / d converges for r < d), A5.42 (the main line's series in e, its tail bound e⁶
+proven for e below 0.1), A6.20 (Jacobi's case: K(k) is defined for moments that surely rise), A8.11 (a pendulum's
+amplitude below π: K(sin(θ₀/2)) diverges at π), A8.21 (Lohner's turned frame keeps its right angles), A13.10 (the
+relativistic validation). A2.2 has a liftable line and two never-lifted lines (section 3, example 1): `liftable` is set
+per id, and the kind per line decides the rest.
 
 ## 3. What "the run goes on" means
 
@@ -185,12 +187,12 @@ if meaning is not None:
     enforce("A2.2", decide(mass, ">", ZERO_KG), f"{meaning}, so the negative mass {mass!r} is refused")
 ```
 
-A mass of −1 kg ± 0 in a creative scene with A2.2 unbent: the first call decides False and is lifted, the record
-reading "A2.2 lifted: a mass is surely positive, not −1 kg"; the second decides True; the scene then runs the world
-of `NEGATIVE_MASS_COLLISION` with its universe unbent. A mass of 0 ± 0.1 kg: the first call decides `UNDECIDED` and
-raises naming A2.2 and A0.11. A mass of exactly 0 kg: the first call decides False and is lifted, the second decides
-False with kind `HELD` and raises, since a = F / m has no meaning. The third call keeps `HELD`: its caller states
-that the formula has no meaning below zero.
+A mass of −1 kg ± 0 in a creative scene with A2.2 unbent: the first call decides False and is lifted, the record reading
+"A2.2 lifted: a mass is surely positive, not −1 kg". The second decides True. The scene then runs the world of
+`NEGATIVE_MASS_COLLISION` with its universe unbent. A mass of 0 ± 0.1 kg: the first call decides `UNDECIDED` and raises
+naming A2.2 and A0.11. A mass of exactly 0 kg: the first call decides False and is lifted, the second decides False with
+kind `HELD` and raises, since a = F / m has no meaning. The third call keeps `HELD`: its caller states that the formula
+has no meaning below zero.
 
 ### Example 2, a law's precondition (Tier 5): a turning ground without Coriolis's term
 
@@ -204,14 +206,14 @@ if planet_bodies and ground_turns:  # A5.30, A5.45: ...
                      "no Coriolis or centrifugal term: ...")
 ```
 
-As `enforce("A5.30", not (planet_bodies and ground_turns), ..., lift=PRECONDITION)`, the message naming A5.45 beside
-it. In creative mode the World steps the bodies in the turning ground's coordinates with x″ = g(x) alone: Newton's
-second law applied in a frame where it does not hold. Each step's ranges are proven for that equation, as in any run.
-The model error against our universe, the omitted Coriolis acceleration −2 Ω × v and centrifugal −Ω × (Ω × r), is
-marked unbounded from the step's moment. For scale, on the Earth Ω = 7.292115 × 10⁻⁵ rad/s (IERS Conventions 2010,
-Table 1.1, a defined value with no uncertainty), and the Coriolis term on a body at 10 m/s is at most 2 Ω v = 1.46 ×
-10⁻³ m/s²; the preset of sprint C13 sets the run beside the ground system that carries both terms (Tier 10, A5.30's
-alternative) and reads the drift from the two runs.
+As `enforce("A5.30", not (planet_bodies and ground_turns), ..., lift=PRECONDITION)`, the message naming A5.45 beside it.
+In creative mode the World steps the bodies in the turning ground's coordinates with x″ = g(x) alone: Newton's second
+law applied in a frame where it does not hold. Each step's ranges are proven for that equation, as in any run. The model
+error against our universe, the omitted Coriolis acceleration −2 Ω × v and centrifugal −Ω × (Ω × r), is marked unbounded
+from the step's moment. For scale, on the Earth Ω = 7.292115 × 10⁻⁵ rad/s (IERS Conventions 2010, Table 1.1, a defined
+value with no uncertainty), and the Coriolis term on a body at 10 m/s is at most 2 Ω v = 1.46 × 10⁻³ m/s². The preset of
+sprint C13 sets the run beside the ground system that carries both terms (Tier 10, A5.30's alternative) and reads the
+drift from the two runs.
 
 ### Example 3, an event (Tier 4): a collision's outcome, and a contact the ranges leave open
 
@@ -266,9 +268,9 @@ adds or updates the row. A check that fails every step is one row with its count
   and the presets read both from one place.
 - `scene.lifted()`: the ledger's rows in order of first moment.
 - `scene.laws()`: in a creative scene with at least one row, every law's promise is withdrawn from the first row's
-  moment, its reason "creative mode: A2.2 lifted at t = 0 s (A0.50)". The laws are still observed, kept or changing,
-  and the Laws table still reads them; only the promise goes. A per-law withdrawal (a bend's `withholds`) needs to
-  know which laws an assumption carries, and the registry does not record that today (question 1 for the owner).
+  moment, its reason "creative mode: A2.2 lifted at t = 0 s (A0.50)". The laws are still observed, kept or changing, and
+  the Laws table still reads them. Only the promise goes. A per-law withdrawal (a bend's `withholds`) needs to know
+  which laws an assumption carries, and the registry does not record that today (question 1 for the owner).
 
 ### The readings and the sandbox
 
@@ -276,18 +278,17 @@ adds or updates the row. A check that fails every step is one row with its count
   "model_error"}`, the moments as figures, `"model_error"` `"unbounded"` for a `PRECONDITION` row.
 - `readings.laws(scene)`: each row gains `"lifted"`, the ids whose rows withdrew the law, beside `"bent"`.
 - `readings.universe(scene)` gains the mode.
-- `readings.assumptions_behind(failure)` (`simulation/readings.py:742`) reads `failure.assumption_ids` first. The
-  raise now sits inside `enforce`, so the line scan of `_cited_at_raise` would find `enforcement.py`'s own line; the
-  attribute carries the id from the call site.
-- The Universe panel gains a mode control of two choices, greyed out once the run has begun, like a bend chosen
-  before a run. In creative mode a bend's control drops each limit that comes from an assumption, a law or a model
-  and keeps each `HELD` limit (item 88 (4)); a value past a dropped limit is set, and its assumption shown as
-  lifted.
+- `readings.assumptions_behind(failure)` (`simulation/readings.py:742`) reads `failure.assumption_ids` first. The raise
+  now sits inside `enforce`, so the line scan of `_cited_at_raise` would find `enforcement.py`'s own line. The attribute
+  carries the id from the call site.
+- The Universe panel gains a mode control of two choices, greyed out once the run has begun, like a bend chosen before a
+  run. In creative mode a bend's control drops each limit that comes from an assumption, a law or a model and keeps each
+  `HELD` limit (item 88 (4)). A value past a dropped limit is set, and its assumption shown as lifted.
 - The Assumptions panel (`viz/assumptions_panel.py`) gains `mark_lifted(rows)`: a lifted assumption in amber, its
   tooltip leading with "Lifted at t = …, n times: message"; a group "Lifted" at the top beside "Flagged". A bent and
   lifted assumption shows both in its tooltip, amber first.
-- The Laws table colours a withdrawn law amber and names the ids; a precondition row puts "model error unbounded
-  since t = …" under the figures it touches.
+- The Laws table colours a withdrawn law amber and names the ids. A precondition row puts "model error unbounded since t
+  = …" under the figures it touches.
 - The run's log: each new row is written once to `logs/sandbox.log` at WARNING by `viz/app.py`, and
   `tools/run_preset.py` prints the rows after the run, so an explainer reads its numbers and its lifted checks from
   one output.
@@ -321,21 +322,21 @@ every `raise` of `ValueError`, `IndeterminateError`, `DimensionError` or a subcl
 `enforcement.py`, and every `enforce` call's first argument is a string literal naming a registered id. Its file list
 grows with each sprint, as S8's does today. The test's message tells the worker the form to write.
 
-The order: sprints C1 to C4 below land before any of these eight, so each writes `enforce` from its start; each
-sprint's text names the two it cannot start without, C1 and C2. A sweep
-sprint that lands earlier is converted by a follow-up sprint on its own lines; the conversion is one call per line,
-since the id and the message are already in place. The tier audits still to come (Tiers 10 to 19) write their "ids
-on every refusal" sprints in the `enforce` form from the start (`rigor_sweep.md`, section 4).
+The order: sprints C1 to C4 below land before any of these eight, so each writes `enforce` from its start. Each sprint's
+text names the two it cannot start without, C1 and C2. A sweep sprint that lands earlier is converted by a follow-up
+sprint on its own lines. The conversion is one call per line, since the id and the message are already in place. The
+tier audits still to come (Tiers 10 to 19) write their "ids on every refusal" sprints in the `enforce` form from the
+start (`rigor_sweep.md`, section 4).
 
-Each sprint chooses the kind of each line by section 2's criterion and states it on the line; the Opus review checks
-each kind against the criterion, as it checks each id against its registry statement. The `liftable` slot of each id
-is set by that tier's classification sprint (C14), after its refusals are routed.
+Each sprint chooses the kind of each line by section 2's criterion and states it on the line. The Opus review checks
+each kind against the criterion, as it checks each id against its registry statement. The `liftable` slot of each id is
+set by that tier's classification sprint (C14), after its refusals are routed.
 
 ## 6. The sprints
 
 Each is 5 to 10 minutes, a Haiku worker at high effort unless named, its failing test written first, committed and
-pushed on its own `wip/` branch, judged by the Opus reviewer. C1 waits for F12 to merge, since both touch
-`quantity.py` (`rigor_sweep.md`, "Parallel work"); the rest follow in order unless marked parallel.
+pushed on its own `wip/` branch, judged by the Opus reviewer. C1 waits for F12 to merge, since both touch `quantity.py`
+(`rigor_sweep.md`, "Parallel work"). The rest follow in order unless marked parallel.
 
 | Sprint | What it builds | Failing test |
 |---|---|---|
@@ -361,10 +362,10 @@ C14 and C15 run as the sweep reaches each tier; C1 to C13 make the mode work end
 
 ## Questions for the owner
 
-1. The laws in creative mode. The plan withdraws every law's promise from the first lifted check (the laws are
-   still observed and shown). A finer rule withdraws only the laws a lifted assumption carries; it needs a new
-   field in every registry record, set per assumption with its proof. Recommended: the coarse rule now, the fine one
-   with each tier's classification sprint.
+1. The laws in creative mode. The plan withdraws every law's promise from the first lifted check (the laws are still
+   observed and shown). A finer rule withdraws only the laws a lifted assumption carries. It needs a new field in every
+   registry record, set per assumption with its proof. Recommended: the coarse rule now, the fine one with each tier's
+   classification sprint.
 2. An event's post-check (A4.10's broken law) lifts only after an earlier lift. Recommended, since with every
    assumption held the broken law marks a defect.
 3. A precondition lifted marks the model error unbounded. Where the first omitted term can be computed with a proof
@@ -375,7 +376,6 @@ C14 and C15 run as the sweep reaches each tier; C1 to C13 make the mode work end
    allowed values.
 
 The owner's answers (2026-10-14, item 88): questions 1 to 3 as recommended. Question 4 otherwise: a bend's allowed
-values that come from an assumption, a law or a model go when the assumption is lifted, so in creative mode the
-value is set freely, with the assumption shown as lifted; only a limit that protects a proven range, a dimension or a
-computation with meaning still holds. The sprints that build the Universe panel's controls in creative mode follow
-this.
+values that come from an assumption, a law or a model go when the assumption is lifted, so in creative mode the value is
+set freely, with the assumption shown as lifted. Only a limit that protects a proven range, a dimension or a computation
+with meaning still holds. The sprints that build the Universe panel's controls in creative mode follow this.

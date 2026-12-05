@@ -1,8 +1,8 @@
 # The plans
 
 The index of `docs/project/plans/`. Each line says what the file is and its state: a live plan sets work still open, a
-record keeps what the owner said or a decision taken, and an archived file is superseded and lives in
-`archive/`. The order of the work is in `roadmap.md`; the current status is HANDOVER section 8.
+record keeps what the owner said or a decision taken, and an archived file is superseded and lives in `archive/`. The
+order of the work is in `roadmap.md`. The current status is HANDOVER section 8.
 
 ## The owner's notes
 
@@ -14,7 +14,8 @@ record keeps what the owner said or a decision taken, and an archived file is su
 ## Live plans
 
 - `tier15_onward.md`: the plan from Tier 15 onward: Phase A to the initial design's limits, Phase R the restructuring, Phase B beyond. Live.
-- `worlds.md`: the simulation, the presets and the lessons as worlds written in a total world language; the benchmark worlds W1 to W8; the rules that start now (item 69). Live.
+- `worlds.md`: the simulation, the presets and the lessons as worlds written in a total world language. The benchmark
+  worlds W1 to W8. The rules that start now (item 69). Live.
 - `mathematics_advanced.md`: the mathematics of Tiers 14 to 17 built as types, as the vector was: complex numbers with proven ranges, operators, the FFT, groups, fields, gauge links (item 73). Live.
 - `discrete_to_continuous.md`: every passage from the discrete to the continuous named, checked by its criterion with its model error, shown in presets and told in the book (item 86). Live.
 - `book_relay.md`: each change the rigour sweep makes to mathematics the book states, for the book's next pass. Live.

@@ -13,22 +13,23 @@ new here are E450 to E466 (types), E313 and E314 (names), E507 (tiers) and E860 
 them. Build rows carry the prefix BM and run after part 3's rows (section 6).
 
 The sources read for this part: the specification's sections 1.2, 1.3, 2.1 to 2.10, 3.3 and 3.4, and its rulings of
-section 12.5 (note 163's among them); the kernel's part, sections P1, P2, P5 and P6; the solving part, sections 2, 3,
-5 and 6; `docs/project/plans/mathematics_advanced.md`; `docs/project/mathematics_map.md`, sections 3 to 6 and 8 and
-its list of what is missing; the docstrings and signatures of `mathematics/` (`quantity`, `vector`, `matrix`,
-`metric`, `linear`, `calculus`, `complex_numbers`, `complex_disc`, `complex_vector`, `operators`, `spectrum`, `fft`,
-`spacetime`); the physics modules the programs of section 4 need (`physics/electromagnetism/fields_that_move/retarded.py`,
+section 12.5 (note 163's among them). The kernel's part, sections P1, P2, P5 and P6. The solving part, sections 2, 3, 5
+and 6; `docs/project/plans/mathematics_advanced.md`; `docs/project/mathematics_map.md`, sections 3 to 6 and 8 and its
+list of what is missing. The docstrings and signatures of `mathematics/` (`quantity`, `vector`, `matrix`, `metric`,
+`linear`, `calculus`, `complex_numbers`, `complex_disc`, `complex_vector`, `operators`, `spectrum`, `fft`, `spacetime`).
+The physics modules the programs of section 4 need (`physics/electromagnetism/fields_that_move/retarded.py`,
 `physics/quantum/atom/radial.py` and `orbital.py`, `physics/quantum/spin/spinor.py` and `pauli.py`,
 `physics/quantum/thomas/groups.py`, `physics/analytical/noether.py`, `physics/relativity/general/metric.py`,
 `schwarzschild.py` and `orbit.py`, `physics/relativity/special/lorentz.py`, `physics/fields/lattice/u1_lattice.py`,
-`physics/fields/standard_model/ckm.py`); the registries of Tiers 1, 6, 10, 11a, 11c, 13b, 14a to 14c, 15a, 15b, 16a,
-16c, 17a, 17c and 17d, listed on 2026-12-02; the bends of `simulation/bends.py`; the records `CODATA_2022`
-(`physics/kinematics/records.py`), `HYDROGEN_SERIES`, `BELL_TESTS` and `MERCURY_PERIHELION`; the owner's notes 159,
-163 and 164 and the coordinator's note 160.
+`physics/fields/standard_model/ckm.py`).
+
+The registries of Tiers 1, 6, 10, 11a, 11c, 13b, 14a to 14c, 15a, 15b, 16a, 16c, 17a, 17c and 17d, listed on 2026-12-02.
+The bends of `simulation/bends.py`. The records `CODATA_2022` (`physics/kinematics/records.py`), `HYDROGEN_SERIES`,
+`BELL_TESTS` and `MERCURY_PERIHELION`. The owner's notes 159, 163 and 164 and the coordinator's note 160.
 
 Every number of section 4 is exact, or printed with its range as the specification's printer writes it (K3), or a
 binary64 estimate labelled so. The field tensor's numbers were computed in the engine's arithmetic
-(`mathematics.quantity` with `physics.electromagnetism.charge.units`) on `987a9105`; the hydrogen, spin and Mercury
+(`mathematics.quantity` with `physics.electromagnetism.charge.units`) on `987a9105`. The hydrogen, spin and Mercury
 numbers were computed in binary64 from the cited figures, and each build row's test reproduces its program's numbers
 with their ranges.
 
@@ -74,9 +75,9 @@ engine holds a type earlier than the physics of section 4 needs it (complex numb
 type's tier is the engine's.
 
 T-3. A type belongs to the checker: it fixes which operations an expression admits and the dimension of every value
-before the run, found bottom-up from the leaves (S10). The checker gains no inference by unification. A value whose
-type its leaves do not fix (a nested literal, a function's parameter) takes its type from an annotation (T-9) or from
-the slot it fills; with neither, it is refused (E451).
+before the run, found bottom-up from the leaves (S10). The checker gains no inference by unification. A value whose type
+its leaves do not fix (a nested literal, a function's parameter) takes its type from an annotation (T-9) or from the
+slot it fills. With neither, it is refused (E451).
 
 ## 1. The type lattice
 
@@ -94,8 +95,8 @@ checker inserts no others:
   with the linear maps of S into itself (P. R. Halmos, *Finite-Dimensional Vector Spaces*, 2nd edition, 1958);
 - a spinor of spin one half is a vector of its space, C², on which SU(2) acts (section 1.8).
 
-The join of two types is the least type both embed into; it is the type of `a + b` where a and b differ, and a sum
-with no join is refused (E409, as now).
+The join of two types is the least type both embed into. It is the type of `a + b` where a and b differ, and a sum with
+no join is refused (E409, as now).
 
 ```
 Count ──► Q(D, k) ──► C(D, k)                               the scalars
@@ -134,9 +135,9 @@ Version 1's V(n, D, k) is V(E, D, k) with n = N, and the specification's rules S
 
 T-7. A space's metric decides the products it admits. `dot(u, w)` is the space's inner product: Euclid's on `E`;
 Minkowski's on `spacetime`, where the Euclidean product of two 4-vectors is refused, as
-`mathematics.spacetime.minkowski` refuses it (A13.2); the Hermitian product, conjugate-linear in its first argument,
-on a complex space (A14a.8). Under a bend of A1.3 to a norm with no inner product (the taxicab norm, whose unit ball is
-a square), `dot`, `angle`, the raising and the lowering of an index are refused (E450), while `norm` and the distance
+`mathematics.spacetime.minkowski` refuses it (A13.2). The Hermitian product, conjugate-linear in its first argument, on
+a complex space (A14a.8). Under a bend of A1.3 to a norm with no inner product (the taxicab norm, whose unit ball is a
+square), `dot`, `angle`, the raising and the lowering of an index are refused (E450), while `norm` and the distance
 remain, measured by the bent metric.
 
 ```
@@ -204,8 +205,8 @@ rad/s is accepted, and `exp(i * omega * t)` is refused at the product (E405), wi
 
 The engine holds a complex range two ways: a rectangle of two quantities (`mathematics.complex_numbers.Complex`, Tier
 11d, A11.58) and a disc (`mathematics.complex_disc.ComplexDisc`, Tier 14a, A14a.7). The language has one complex type.
-From Tier 14a a value is held as a disc; a rectangle becomes the disc that circumscribes it, and the change is
-recorded with its widening, a factor of at most √2 in the radius (the half-diagonal of a square against its half-side).
+From Tier 14a a value is held as a disc. A rectangle becomes the disc that circumscribes it, and the change is recorded
+with its widening, a factor of at most √2 in the radius (the half-diagonal of a square against its half-side).
 
 ### 1.5 Vectors of any space
 
@@ -226,9 +227,9 @@ u is the 4-velocity γ(c, v) of a body at 0.6 c, γ = 1.25 exact; its components
 Minkowski's: −(374 740 572.5)² + 224 844 343.5² = −89 875 517 873 681 764 m²/s², which is −c² exactly (c = 299 792
 458 m/s, A13.1), and the checker's evaluation gives it with the range of one rounding.
 
-S13's operations hold for every space; two vectors of different spaces in one operation are refused (E453, naming
-both spaces), as two counts of axes are (E410). S34's axis count N is read from the vectors of E alone; a vector of
-spacetime has N + 1 components, and one of a declared space the dimension its declaration gives.
+S13's operations hold for every space. Two vectors of different spaces in one operation are refused (E453, naming both
+spaces), as two counts of axes are (E410). S34's axis count N is read from the vectors of E alone. A vector of spacetime
+has N + 1 components, and one of a declared space the dimension its declaration gives.
 
 ### 1.6 Tensors
 
@@ -240,7 +241,7 @@ The type text is `tensor (_, _) on spacetime T antisymmetric`.
 T-11. A symmetric pair of indices is stored once, so the tensor is symmetric exactly and needs no check at the run: a
 literal or a computed value whose (i, j) and (j, i) ranges overlap is stored as their common range (A1.31's agreed
 range, `mathematics.matrix._agreed`), and one whose ranges do not overlap is refused (E454). An antisymmetric pair
-stores the components above the diagonal; its diagonal is exactly zero, and a literal whose diagonal range excludes
+stores the components above the diagonal. Its diagonal is exactly zero, and a literal whose diagonal range excludes
 zero, or whose (i, j) and −(j, i) ranges do not overlap, is refused (E454).
 
 T-12. A tensor is built by a nested literal under an annotation, by a function of the table or by a definition:
@@ -311,11 +312,11 @@ l.scene:2:13-33: error E456: the free indices of the right-hand side are _i, _k,
 
 ### 1.7 Linear maps and matrices
 
-T-15. A linear map Lin(S → S′; D, k) maps a vector of S with unit D₀ to a vector of S′ with unit D·D₀ (the unit of a
-map multiplies). A matrix literal `matrix((1, 0), (0, 1)) kg m^2` is a map of E to E, each row a vector of S′'s
-components, every entry of one dimension (A1.29). A map's product with a vector, `M * v`, is the action; S13's refusal
-of a product of two vectors stands (E404), and the map stands on the left. `M * N` is composition, where N's target is
-M's source (E453). The map's operations:
+T-15. A linear map Lin(S → S′; D, k) maps a vector of S with unit D₀ to a vector of S′ with unit D·D₀ (the unit of a map
+multiplies). A matrix literal `matrix((1, 0), (0, 1)) kg m^2` is a map of E to E, each row a vector of S′'s components,
+every entry of one dimension (A1.29). A map's product with a vector, `M * v`, is the action. S13's refusal of a product
+of two vectors stands (E404), and the map stands on the left. `M * N` is composition, where N's target is M's source
+(E453). The map's operations:
 
 | Operation | Requires | Gives |
 |---|---|---|
@@ -331,29 +332,31 @@ M's source (E453). The map's operations:
 | `is_hermitian(A)`, `is_unitary(A)` | A : Lin(S → S) on a space with an inner product | proven, refused, or undecided where a range holds the boundary (E406) |
 
 The engine holds real maps as `mathematics.matrix.Matrix` (Tier 1, A1.29) and complex ones as
-`mathematics.operators.Operator` (Tier 14a, A14a.9), with `spectrum.eigenvalue_enclosures` and `spectrum.evolution`
-for the spectrum and the exponential. A tensor of pattern (^, _) and a map of S into S are one value (T-4); the
-inertia tensor of section 1.6 maps ω to L by either spelling, `I * omega` or `I[_i, _j] * omega[^j]`, and on E with
-Euclid's metric the two give the same components.
+`mathematics.operators.Operator` (Tier 14a, A14a.9), with `spectrum.eigenvalue_enclosures` and `spectrum.evolution` for
+the spectrum and the exponential. A tensor of pattern (^, _) and a map of S into S are one value (T-4). The inertia
+tensor of section 1.6 maps ω to L by either spelling, `I * omega` or `I[_i, _j] * omega[^j]`, and on E with Euclid's
+metric the two give the same components.
 
 ### 1.8 Spinors
 
 T-16. A spinor of spin one half is a vector of a complex space of dimension 2 that carries the representation
-`spin(1/2)` of SU(2): `space Spin = complex 2 carrying spin(1/2) of SU(2)`. A rotation of SO(3) does not act on it;
-an element of SU(2) does, and its image in SO(3) under the two-to-one map `cover` is the rotation of space it
-represents (section 1.11). A Dirac spinor is a vector of a complex space of dimension 4 that carries the
-representation `dirac` of SL(2, C), the double cover of the Lorentz group (Tier 16a; the group and its action are
-missing from the engine today, `mathematics_map.md` rows 25 and 26). A spin state's amplitudes are dimensionless; a
-spinor field of a particle in three axes has the unit m^(−3/2) of section 1.10.
+`spin(1/2)` of SU(2): `space Spin = complex 2 carrying spin(1/2) of SU(2)`. A rotation of SO(3) does not act on it. An
+element of SU(2) does, and its image in SO(3) under the two-to-one map `cover` is the rotation of space it represents
+(section 1.11). A Dirac spinor is a vector of a complex space of dimension 4 that carries the representation `dirac` of
+SL(2, C), the double cover of the Lorentz group (Tier 16a; the group and its action are missing from the engine today,
+`mathematics_map.md` rows 25 and 26).
+
+A spin state's amplitudes are dimensionless. A spinor field of a particle in three axes has the unit m^(−3/2) of section
+1.10.
 
 ### 1.9 Fields
 
-T-17. A field Field(M, τ) is a function from the places of M (E, or spacetime's events in a chart) to values of type
-τ: a quantity, a vector, a tensor or a spinor. A closed-form field is the solving part's `function` with a parameter of
-M's place type (U-24). A grid field is the engine's array on a grid with the grid's declared error (A11.35 to A11.39 for
-the Yee grid, A14a.1 for the wave function's grid), built by `grid_field(G, ...)`; the language has one field type, and
-the representation (closed form or grid) is recorded in the type, so that a reading of a grid field carries the grid's
-error and the record labels it.
+T-17. A field Field(M, τ) is a function from the places of M (E, or spacetime's events in a chart) to values of type τ:
+a quantity, a vector, a tensor or a spinor. A closed-form field is the solving part's `function` with a parameter of M's
+place type (U-24). A grid field is the engine's array on a grid with the grid's declared error (A11.35 to A11.39 for the
+Yee grid, A14a.1 for the wave function's grid), built by `grid_field(G, ...)`. The language has one field type, and the
+representation (closed form or grid) is recorded in the type, so that a reading of a grid field carries the grid's error
+and the record labels it.
 
 The derivative operators of a field, each a named function (the owner's rule: the operators the theory uses are named
 functions, used wherever they apply):
@@ -367,15 +370,15 @@ functions, used wherever they apply):
 | `nabla[_mu](T)` | a tensor field on a chart with a metric | one lower index more | [T]/u_μ |
 
 `grad`, `div` and `curl` of a closed form are taken by dual numbers in `mathematics.calculus` (Tier 5, A5.18), exact
-within their ranges; on a grid by the grid's differences, with the truncation the grid declares.
+within their ranges. On a grid by the grid's differences, with the truncation the grid declares.
 
 ### 1.10 Function spaces and operators
 
-T-18. A function space `space H = L2(M, value = U)` is the space of fields of complex value U on M whose norm is
-finite, with ⟨f, g⟩ = ∫ conj(f) g dμ, μ the volume of M (m^N on E). The value unit is stated, and the checker computes
-the unit of ⟨f, f⟩, U² m^N; a state that the program calls normalised (`normalised` in the space's block) needs U² m^N
-= 1, so U = m^(−N/2): m^(−3/2) in three axes and m^(−1/2) on a line (E457 otherwise). The half-integer exponent is the
-checker's (section 2.6).
+T-18. A function space `space H = L2(M, value = U)` is the space of fields of complex value U on M whose norm is finite,
+with ⟨f, g⟩ = ∫ conj(f) g dμ, μ the volume of M (m^N on E). The value unit is stated, and the checker computes the unit
+of ⟨f, f⟩, U² m^N. A state that the program calls normalised (`normalised` in the space's block) needs U² m^N = 1, so U
+= m^(−N/2): m^(−3/2) in three axes and m^(−1/2) on a line (E457 otherwise). The half-integer exponent is the checker's
+(section 2.6).
 
 An operator Op(H → H′; D, k; domain) is a linear map between function spaces with a stated domain. The domain is part
 of the operator: a differential operator is unbounded, and its adjoint, its Hermitian property and its spectrum depend
@@ -393,14 +396,14 @@ The operators of the table: `laplacian` (on L2 of E), `partial(axis)`, `multiply
 operator), and the prelude's `momentum = -1i * hbar * grad`. Their sums, products by quantities and compositions are
 operators on the same space, with its domain. The checker proves an operator Hermitian from its parts: `laplacian` and
 `partial(axis)` times `1i` are symmetric on each domain of the table, since the boundary terms of the integration by
-parts vanish there; `multiply(f)` is symmetric for a real f; a real multiple of a symmetric operator and a sum of two
+parts vanish there; `multiply(f)` is symmetric for a real f. A real multiple of a symmetric operator and a sum of two
 are symmetric. A Hermitian claim or a spectrum of an operator on a space with no boundary is refused (E458).
 
 `spectrum(H, above = a, below = b)` returns the eigenvalues of H in [a, b] with their multiplicities, as a list of
-ranges in increasing order, read by an index, `[1]` the lowest (G14). `spectrum(H, sector = spin(l), above = a, below
-= b)` restricts H to the part of H's space that carries the representation `spin(l)` of a group H commutes with
-(section 3.2; E466 where no `symmetry` statement proves one), by Schur's lemma; for a particle in a central potential
-this is the radial equation for the angular momentum l (A14b.5). `eigenstate(H, level = k, sector = ...)` returns the k-th
+ranges in increasing order, read by an index, `[1]` the lowest (G14). `spectrum(H, sector = spin(l), above = a, below =
+b)` restricts H to the part of H's space that carries the representation `spin(l)` of a group H commutes with (section
+3.2; E466 where no `symmetry` statement proves one), by Schur's lemma. For a particle in a central potential this is the
+radial equation for the angular momentum l (A14b.5). `eigenstate(H, level = k, sector = ...)` returns the k-th
 eigenvector, normalised, with its sign fixed by the convention its row states (the radial function positive near the
 origin, `physics/quantum/atom/orbital.py`).
 
@@ -425,17 +428,17 @@ compare exp(X) with U
 compare cover(U) with R
 ```
 
-`rotation(θ, about = n, group = G)` builds the element of G that turns by θ about the unit vector n (A1.28: n away
-from zero); G defaults to SO(N), N the scene's axes. In SO(3) it is Rodrigues's matrix; in SU(2) it is exp(−iθ n·σ/2), with σ the Pauli matrices and θ read in
-radians. `generator(SU(2), k)` is −iσ_k/2, an element of the Lie algebra su(2), and `exp` maps the algebra to the
-group with its remainder bound (A14a.11). `cover` is the two-to-one map SU(2) → SO(3), R_ij = ½ tr(σ_i U σ_j U†).
-`lift(R, sign = 1)` chooses one of the two elements of SU(2) over R; the sign is the program's choice, since the
-map has two values.
+`rotation(θ, about = n, group = G)` builds the element of G that turns by θ about the unit vector n (A1.28: n away from
+zero). G defaults to SO(N), N the scene's axes. In SO(3) it is Rodrigues's matrix. In SU(2) it is exp(−iθ n·σ/2), with σ
+the Pauli matrices and θ read in radians. `generator(SU(2), k)` is −iσ_k/2, an element of the Lie algebra su(2), and
+`exp` maps the algebra to the group with its remainder bound (A14a.11). `cover` is the two-to-one map SU(2) → SO(3),
+R_ij = ½ tr(σ_i U σ_j U†). `lift(R, sign = 1)` chooses one of the two elements of SU(2) over R. The sign is the
+program's choice, since the map has two values.
 
-T-20. A group element's membership is proven on its ranges: an element of SO(3) has RᵀR − 1 and det R − 1 holding
-zero, as `physics/quantum/thomas/groups.py` checks them against LORENTZ_TOLERANCE (A16c.1); an element of SU(2) has
-U†U − 1 and det U − 1 holding zero. A construction whose ranges exclude one of these is refused (E459). The groups and
-the tiers that introduce them:
+T-20. A group element's membership is proven on its ranges: an element of SO(3) has RᵀR − 1 and det R − 1 holding zero,
+as `physics/quantum/thomas/groups.py` checks them against LORENTZ_TOLERANCE (A16c.1). An element of SU(2) has U†U − 1
+and det U − 1 holding zero. A construction whose ranges exclude one of these is refused (E459). The groups and the tiers
+that introduce them:
 
 | Group | Elements built by | Acts on | Tier | Assumption |
 |---|---|---|---|---|
@@ -458,7 +461,7 @@ rationals under a square root (the addition of spins; `mathematics_map.md` row 2
 
 ### 1.12 The action of a group on a type
 
-T-22. `g * x` is the action of the element g on the value x, typed by this table; the checker finds the representation
+T-22. `g * x` is the action of the element g on the value x, typed by this table. The checker finds the representation
 from x's space, and refuses an action of a group the space does not carry (E460):
 
 | x | g * x | Units |
@@ -505,13 +508,15 @@ define christoffel "christoffel(<g>)"
     let result[^l, _m, _n] = 1/2 * inverse_metric(g)[^l, ^s] * (partial[_m](g[_s, _n]) + partial[_n](g[_s, _m]) - partial[_s](g[_m, _n]))
 ```
 
-The first fixes the sign convention: x⁰ = ct, the signature (−, +, +, +), A_μ = (−φ/c, A), so F_{0i} = −E_i/c and
-F_ij = ε_ijk B_k. Its components are all in teslas, since E/c is (V/m)/(m/s) = V s/m² = T; a definition that wrote E.x
-in place of E.x / c is refused at its own check (K-16) with E461, section 2.2. The second is the Levi-Civita
-connection of a metric (Misner, Thorne and Wheeler, *Gravitation*, 1973, equation 8.24b); the result is no tensor, and
-section 2.4 gives its type. A definition whose form is a call, `"name(<a>, <b>)"`, defines a function of the function
-table; its body ends with `let result`, the value the call returns. The slot type `metric` is the metric of
-whatever chart a use passes, and the body is checked once with that chart's coordinate units as symbols (T-40).
+The first fixes the sign convention: x⁰ = ct, the signature (−, +, +, +), A_μ = (−φ/c, A), so F_{0i} = −E_i/c and F_ij =
+ε_ijk B_k. Its components are all in teslas, since E/c is (V/m)/(m/s) = V s/m² = T. A definition that wrote E.x in place
+of E.x / c is refused at its own check (K-16) with E461, section 2.2. The second is the Levi-Civita connection of a
+metric (Misner, Thorne and Wheeler, *Gravitation*, 1973, equation 8.24b). The result is no tensor, and section 2.4 gives
+its type.
+
+A definition whose form is a call, `"name(<a>, <b>)"`, defines a function of the function table. Its body ends with `let
+result`, the value the call returns. The slot type `metric` is the metric of whatever chart a use passes, and the body
+is checked once with that chart's coordinate units as symbols (T-40).
 
 ## 2. Units and dimensions through tensors
 
@@ -527,7 +532,7 @@ chart Sch on spacetime = (ct: m, r: m, theta: rad, phi: rad)
 
 Write u_μ for the unit of the coordinate x^μ, an element (D_μ, k_μ) of the checker's group of dimensions and angle
 exponents: (m, 0) for ct and r, (1, 1) for θ and φ. A coordinate's name is bound inside the chart's block and in the
-index expressions that read the chart; a coordinate that shadows a declared name is refused (E314).
+index expressions that read the chart. A coordinate that shadows a declared name is refused (E314).
 
 ### 2.2 The factor rule
 
@@ -537,16 +542,17 @@ T-24. A tensor has one base unit U, the same in every chart, and the unit of its
     [T^{μ₁...μ_p}_{ν₁...ν_q}] = U · u_{μ₁} ··· u_{μ_p} · u_{ν₁}⁻¹ ··· u_{ν_q}⁻¹.
 
 The derivation. A tensor is one geometric object, T = T^{μ...}_{ν...} ∂_μ ⊗ ... ⊗ dx^ν ⊗ ..., and the coordinate
-differential dx^ν carries the unit u_ν while the derivative ∂_μ carries u_μ⁻¹. Giving the object the unit U, each
-term's unit is [T^{μ...}_{ν...}] · Π u_μ⁻¹ · Π u_ν = U, which is the rule. It holds in every chart with one U: under
-a change of chart x → x′, T′^α_β = (∂x′^α/∂x^μ)(∂x^ν/∂x′^β) T^μ_ν; the factor ∂x′^α/∂x^μ has the unit u′_α/u_μ and
-∂x^ν/∂x′^β has u_ν/u′_β, so each term of the sum over μ and ν has the unit (u′_α/u_μ)(u_ν/u′_β) · U u_μ u_ν⁻¹ =
-U u′_α u′_β⁻¹. Every term of the sum has that one unit, so the sum is well typed by S11's rule, and the new
-components obey the rule with the same U. The argument for any rank repeats it index by index.
+differential dx^ν carries the unit u_ν while the derivative ∂_μ carries u_μ⁻¹. Giving the object the unit U, each term's
+unit is [T^{μ...}_{ν...}] · Π u_μ⁻¹ · Π u_ν = U, which is the rule. It holds in every chart with one U: under a change
+of chart x → x′, T′^α_β = (∂x′^α/∂x^μ)(∂x^ν/∂x′^β) T^μ_ν. The factor ∂x′^α/∂x^μ has the unit u′_α/u_μ and ∂x^ν/∂x′^β has
+u_ν/u′_β, so each term of the sum over μ and ν has the unit (u′_α/u_μ)(u_ν/u′_β) · U u_μ u_ν⁻¹ = U u′_α u′_β⁻¹.
+
+Every term of the sum has that one unit, so the sum is well typed by S11's rule, and the new components obey the rule
+with the same U. The argument for any rank repeats it index by index.
 
 The checker therefore stores a tensor's base unit and pattern, and computes any component's unit in a number of steps
 proportional to the rank. The unit written in a tensor's type text is the unit of its components in the space's own
-chart, where every coordinate has the one unit u₀ (m, in E and in spacetime's `lab`); the base unit is that unit times
+chart, where every coordinate has the one unit u₀ (m, in E and in spacetime's `lab`). The base unit is that unit times
 u₀^(q − p). The field tensor's type text `tensor (_, _) on spacetime T` gives the base unit T m², the weber: F is a
 2-form, and its integral over a surface is a magnetic flux, measured in webers. The checker reads the units of a
 literal's components against the rule, and refuses a component whose unit differs (E461):
@@ -566,20 +572,24 @@ f.scene:4:58-63: error E461: the component F[_0, _1] is in V/m, and the factor r
 
 ### 2.3 Contraction, raising and lowering
 
-T-25. A contraction pairs one upper and one lower index of one space. In each term of its sum the factors u_μ and
-u_μ⁻¹ cancel, so every term has one unit. A pair of two lower indices has terms of unit u_μ⁻², which differ from term
-to term in a chart of mixed units, so S11's rule refuses the sum; in a chart of one unit the sum is typed and its
-value changes with the chart. The checker refuses it in every chart (E455), and an index expression inserts the
-metric where it can (T-14). The variance rule is the unit rule's consequence in a chart of mixed units: the trace
-g_μμ summed with two lower indices in Sch would add 1 + 1 + m² rad⁻² + m² rad⁻².
+T-25. A contraction pairs one upper and one lower index of one space. In each term of its sum the factors u_μ and u_μ⁻¹
+cancel, so every term has one unit. A pair of two lower indices has terms of unit u_μ⁻², which differ from term to term
+in a chart of mixed units, so S11's rule refuses the sum. In a chart of one unit the sum is typed and its value changes
+with the chart.
 
-T-26. The metric g is a symmetric tensor of pattern (_, _) whose base unit U_g is the unit of the line element:
-ds² = g_μν dx^μ dx^ν is in U_g, m² by default (a proper length squared); a program may state another, s² for a
-proper time squared, in the chart's `metric` property (section 5.2). Lowering an index multiplies a tensor's base unit
-by U_g, and raising divides it by U_g. In a space's own chart, where each coordinate has the unit u₀ and U_g = u₀²,
-each component of g is dimensionless and a component keeps its unit when its index is raised or lowered: Euclid's δ in
-E, Minkowski's η = diag(−1, 1, 1, 1) in spacetime's `lab`, so the vectors of version 1 keep their units. In a chart of
-mixed units the components change unit one by one. In Sch, for the 4-velocity u^μ = dx^μ/dτ (base unit s⁻¹):
+The checker refuses it in every chart (E455), and an index expression inserts the metric where it can (T-14). The
+variance rule is the unit rule's consequence in a chart of mixed units: the trace g_μμ summed with two lower indices in
+Sch would add 1 + 1 + m² rad⁻² + m² rad⁻².
+
+T-26. The metric g is a symmetric tensor of pattern (_, _) whose base unit U_g is the unit of the line element: ds² =
+g_μν dx^μ dx^ν is in U_g, m² by default (a proper length squared). A program may state another, s² for a proper time
+squared, in the chart's `metric` property (section 5.2). Lowering an index multiplies a tensor's base unit by U_g, and
+raising divides it by U_g. In a space's own chart, where each coordinate has the unit u₀ and U_g = u₀², each component
+of g is dimensionless and a component keeps its unit when its index is raised or lowered: Euclid's δ in E, Minkowski's η
+= diag(−1, 1, 1, 1) in spacetime's `lab`, so the vectors of version 1 keep their units.
+
+In a chart of mixed units the components change unit one by one. In Sch, for the 4-velocity u^μ = dx^μ/dτ (base unit
+s⁻¹):
 
 | μ | x^μ | u_μ | [g_μμ] | [u^μ] | [u_μ] = [g_μμ][u^μ] |
 |---|---|---|---|---|---|
@@ -594,45 +604,48 @@ them costs the run anything.
 
 ### 2.4 Derivatives and the connection
 
-T-27. `partial[_mu](T)` adds a lower index, and each component's unit is divided by u_μ; the base unit is unchanged.
-The Christoffel symbols Γ^λ_μν of a chart's metric have the pattern (^, _, _) and the component units u_λ/(u_μ u_ν),
-base unit 1; Γ^r_φφ = −(r − r_s) sin²θ is in m rad⁻². They are no tensor: under a change of chart they gain the term
-(∂x′^λ/∂x^σ)(∂²x^σ/∂x′^μ ∂x′^ν). Their type is Conn(C), C the chart, and every value computed from a connection
-outside `nabla` is chart-bound: its record names the chart, an `ask` of it prints the chart beside the value, and a
-comparison or a sum of two chart-bound values of two charts is refused (E462). `nabla[_mu](T)` is a tensor: the
-connection's terms make up for the partial derivative's change under a change of chart, so its result is bound to no
-chart. The Riemann tensor R^ρ_σμν = ∂_μ Γ^ρ_νσ − ∂_ν Γ^ρ_μσ + Γ^ρ_μλ Γ^λ_νσ − Γ^ρ_νλ Γ^λ_μσ is a tensor of base unit
-1 and pattern (^, _, _, _), antisymmetric in its last pair (Misner, Thorne and Wheeler, equation 11.12), a prelude
-definition over the primitives.
+T-27. `partial[_mu](T)` adds a lower index, and each component's unit is divided by u_μ. The base unit is unchanged. The
+Christoffel symbols Γ^λ_μν of a chart's metric have the pattern (^, _, _) and the component units u_λ/(u_μ u_ν), base
+unit 1. Γ^r_φφ = −(r − r_s) sin²θ is in m rad⁻². They are no tensor: under a change of chart they gain the term
+(∂x′^λ/∂x^σ)(∂²x^σ/∂x′^μ ∂x′^ν). Their type is Conn(C), C the chart, and every value computed from a connection outside
+`nabla` is chart-bound: its record names the chart, an `ask` of it prints the chart beside the value, and a comparison
+or a sum of two chart-bound values of two charts is refused (E462). `nabla[_mu](T)` is a tensor: the connection's terms
+make up for the partial derivative's change under a change of chart, so its result is bound to no chart. The Riemann
+tensor R^ρ_σμν = ∂_μ Γ^ρ_νσ − ∂_ν Γ^ρ_μσ + Γ^ρ_μλ Γ^λ_νσ − Γ^ρ_νλ Γ^λ_μσ is a tensor of base unit 1 and pattern (^, _,
+_, _), antisymmetric in its last pair (Misner, Thorne and Wheeler, equation 11.12), a prelude definition over the
+primitives.
 
 ### 2.5 Angles along coordinates
 
 T-28. An angle is a kind of its own (D6), so a component along an angular coordinate carries the angle exponent the
 factor rule gives: a covector's component along φ is per radian. The angular momentum per unit mass along a geodesic,
-u_φ, is in m² rad⁻¹ s⁻¹; a program reads it in m²/s by writing `u[_3] * 1 rad`, the step S11 asks a program to write
-wherever an angle is read as a number. The strict reading has a consequence for version 1's rotation. The engine holds
-the radian as a plain number (`mathematics/units_rotation.py`: RADIAN = DIMENSIONLESS), and the language's checker
-tracks k: ω is in rad/s and a moment of inertia in kg m², so L = Iω is in kg m² rad/s (k = 1), while the momentum
-conjugate to an angle, p_φ = ∂L/∂φ̇, is in J s rad⁻¹ (k = −1). The two agree when the moment of inertia is in kg m²
-rad⁻², the assignment that keeps ½Iω² in joules and the torque in J/rad (P. J. Mohr and W. D. Phillips, "Dimensionless
-units in the SI", *Metrologia* 52, 40 (2015)). The choice is the owner's (section 7, decision 3); the programs of
-section 4 use the strict reading and write each conversion.
+u_φ, is in m² rad⁻¹ s⁻¹. A program reads it in m²/s by writing `u[_3] * 1 rad`, the step S11 asks a program to write
+wherever an angle is read as a number. The strict reading has a consequence for version 1's rotation.
+
+The engine holds the radian as a plain number (`mathematics/units_rotation.py`: RADIAN = DIMENSIONLESS), and the
+language's checker tracks k: ω is in rad/s and a moment of inertia in kg m², so L = Iω is in kg m² rad/s (k = 1), while
+the momentum conjugate to an angle, p_φ = ∂L/∂φ̇, is in J s rad⁻¹ (k = −1). The two agree when the moment of inertia is
+in kg m² rad⁻², the assignment that keeps ½Iω² in joules and the torque in J/rad (P. J. Mohr and W. D.
+
+Phillips, "Dimensionless units in the SI", *Metrologia* 52, 40 (2015)). The choice is the owner's (section 7, decision
+3). The programs of section 4 use the strict reading and write each conversion.
 
 ### 2.6 Complex values, operators and half-integer exponents
 
 T-29. A complex quantity's parts share its unit (T-8), and a linear map's unit multiplies (T-15). The exponential of a
 map needs a dimensionless argument of angle exponent 0 (A14a.11): exp(−iHt/ħ) is accepted because H t / ħ is J s / (J
-s), and `exp(H)` is refused (E405, the help naming ħ). The function spaces of section 1.10 bring half-integer
-exponents: a normalised state in three axes is in m^(−3/2). The checker's group of dimensions takes exponents in ½ℤ.
+s), and `exp(H)` is refused (E405, the help naming ħ). The function spaces of section 1.10 bring half-integer exponents:
+a normalised state in three axes is in m^(−3/2). The checker's group of dimensions takes exponents in ½ℤ.
+
 The engine's `Dimension` holds whole exponents and refuses others (`mathematics/quantity.py`), so a value of a
-half-integer dimension is lowered with its dimension erased and kept in the record, as the angle exponent k is erased
-at the lowering today. A half-integer exponent enters only by the written unit of a function space or a field
-(`m^(-3/2)`) and leaves by a product (|ψ|² in m⁻³); a value with one that reaches a slot of a Scene call is refused
-(E463). `sqrt` keeps S17's rule: `sqrt(2 m)` is refused as now.
+half-integer dimension is lowered with its dimension erased and kept in the record, as the angle exponent k is erased at
+the lowering today. A half-integer exponent enters only by the written unit of a function space or a field (`m^(-3/2)`)
+and leaves by a product (|ψ|² in m⁻³). A value with one that reaches a slot of a Scene call is refused (E463). `sqrt`
+keeps S17's rule: `sqrt(2 m)` is refused as now.
 
 T-30. The checks of this section are synthesis on the leaves' types, as S10's are: each operation's unit is the rule's
 function of its operands' units, found once, with no unknown to solve. A literal of n^r components costs n^r unit
-comparisons; an index expression with c contractions costs one comparison per factor. The compiler's time budget of Q8
+comparisons. An index expression with c contractions costs one comparison per factor. The compiler's time budget of Q8
 is kept: a scene's tensors are few and of rank at most 4.
 
 ## 3. Symmetry in programs
@@ -658,11 +671,11 @@ refuses; it changes no Scene call, and its proof's verdict is recorded beside th
 
 ### 3.2 What the checker proves
 
-T-32. The checker computes the scene's group of invariance as the intersection of the groups of its constructs. Each
-law row of `next/tables/laws.toml` (K-4) gains the field `symmetries`: the group its statement is invariant under,
-with the assumption that states it; each fixed object, each scheduled window and each bend row has the same field. The
-initial state is no part of it: a symmetry of the laws gives a conservation law whatever the state, and the state's
-own symmetry gives the run a check (T-35). The rows of Tiers 0 to 10:
+T-32. The checker computes the scene's group of invariance as the intersection of the groups of its constructs. Each law
+row of `next/tables/laws.toml` (K-4) gains the field `symmetries`: the group its statement is invariant under, with the
+assumption that states it. Each fixed object, each scheduled window and each bend row has the same field. The initial
+state is no part of it: a symmetry of the laws gives a conservation law whatever the state, and the state's own symmetry
+gives the run a check (T-35). The rows of Tiers 0 to 10:
 
 | Construct | Its group | What it breaks | Assumption |
 |---|---|---|---|
@@ -674,7 +687,7 @@ own symmetry gives the run a check (T-35). The rows of Tiers 0 to 10:
 | `collisions elastic` | the Galilei group | nothing | A4.3 |
 | a frame that turns (A2.20) | rotations about the axis; time shifts | translations across the axis, boosts | A2.20 |
 
-A stated symmetry that lies in the computed group is proven; one outside it is refused at the statement, with the
+A stated symmetry that lies in the computed group is proven. One outside it is refused at the statement, with the
 constructs that break it (E464):
 
 ```
@@ -713,9 +726,9 @@ kepler.scene:11:1-33: error E464: the scene is not invariant under translation a
   help: leave the statement out, or leave out ideal fixed Sun, so that the pair is translated whole.
 ```
 
-The Sun's G M is the IERS figure Tier 5 reads (IERS Conventions 2010, table 1.1, 1.32712442099 × 10²⁰ m³/s² with σ
-10¹⁰ m³/s²); Mercury's mass is a figure of the program, with the range the program states. The place is Mercury's
-perihelion distance a(1 − e) from section 4.4.
+The Sun's G M is the IERS figure Tier 5 reads (IERS Conventions 2010, table 1.1, 1.32712442099 × 10²⁰ m³/s² with σ 10¹⁰
+m³/s²). Mercury's mass is a figure of the program, with the range the program states. The place is Mercury's perihelion
+distance a(1 − e) from section 4.4.
 
 The rows are proven when they are written: each row's group is checked by the Noether test of
 `physics/analytical/noether.py` on the law's Lagrangian, whose verdict is "promised" where the slope of L along the
@@ -728,10 +741,9 @@ carries the label into the record.
 T-33. Each one-parameter group of the scene's proven group gives a conserved quantity (E. Noether, "Invariante
 Variationsprobleme", *Nachrichten von der Gesellschaft der Wissenschaften zu Göttingen, Mathematisch-Physikalische
 Klasse* 1918, 235), on two premises: the dynamics is Lagrangian (A10.1), and L is invariant under the group up to a
-total derivative (A10.6). The checker writes each quantity into the run's Laws table (S29) with its group, its
-premises and the integrator's declared error; a `laws` line need not name it. A `laws` line that names a quantity with
-no proven symmetry behind it, or whose premises fail, is refused (E465), naming the construct or the bend that breaks
-it.
+total derivative (A10.6). The checker writes each quantity into the run's Laws table (S29) with its group, its premises
+and the integrator's declared error. A `laws` line need not name it. A `laws` line that names a quantity with no proven
+symmetry behind it, or whose premises fail, is refused (E465), naming the construct or the bend that breaks it.
 
 | One-parameter group | Conserved quantity | Unit | Tier |
 |---|---|---|---|
@@ -746,9 +758,11 @@ it.
 
 The run checks each quantity within the integrator's declared error and the rounding. Velocity Verlet keeps the total
 momentum and angular momentum of central pair forces to rounding, since a symplectic partitioned Runge–Kutta method
-keeps every quadratic invariant of the form pᵀCq; it keeps the energy to a bounded oscillation of order h² (E. Hairer,
-C. Lubich and G. Wanner, *Geometric Numerical Integration*, 2nd edition, 2006, chapters IV and IX). A quantity whose
-drift leaves that budget is a fault of the engine, reported as E863 with the step where it left.
+keeps every quadratic invariant of the form pᵀCq. It keeps the energy to a bounded oscillation of order h² (E. Hairer,
+C. Lubich and G.
+
+Wanner, *Geometric Numerical Integration*, 2nd edition, 2006, chapters IV and IX). A quantity whose drift leaves that
+budget is a fault of the engine, reported as E863 with the step where it left.
 
 ### 3.4 Discrete symmetries
 
@@ -760,7 +774,7 @@ A14b.15).
 T-35. Under laws invariant under a group G, a state invariant under G stays invariant. The checker proves the initial
 state's invariance on its ranges where a `symmetry` statement names a finite group, and the run measures each step the
 largest distance between the state and its image under each generator. Six equal bodies at the corners of a regular
-hexagon under their mutual gravitation stay a hexagon in exact arithmetic; the run reports the moment the measured
+hexagon under their mutual gravitation stay a hexagon in exact arithmetic. The run reports the moment the measured
 distance first exceeds the scene's narrowest range, the time rounding needs to break a symmetry the laws keep. The
 reading is labelled estimated, since it depends on the rounding of each step.
 
@@ -932,9 +946,8 @@ What the checker proves:
 | `lyman_alpha` is a length, and the model error and the record are lengths | h c / J = m; the record's dimension is WAVELENGTH | S25, S28 |
 
 What the run answers. The engine solves each sector's radial equation by Numerov's method and finds the level by
-counting nodes (A14b.5, `physics/quantum/atom/radial_l.py`), an estimate labelled so; with the proton fixed, the
-exact levels are −½ and −⅛ of the hartree, and the hartree from the CODATA 2022 figures above is 27.211 386 246 eV
-(binary64):
+counting nodes (A14b.5, `physics/quantum/atom/radial_l.py`), an estimate labelled so. With the proton fixed, the exact
+levels are −½ and −⅛ of the hartree, and the hartree from the CODATA 2022 figures above is 27.211 386 246 eV (binary64):
 
 | Reading | Value | Kind |
 |---|---|---|
@@ -1007,13 +1020,16 @@ What the run answers:
 | the record | 2.42 ± 0.20 | Hensen et al., *Nature* 526, 682 (2015), from 245 trials |
 | the verdict | 2.04 σ apart | agrees within 3 σ (A0.40) |
 
-The sign under a whole turn cannot be read from a probability: it is a relative phase, and an interferometer that
-splits a beam and turns one half shows it. The neutron experiments that measured it (H. Rauch, A. Zeilinger, G.
-Badurek, A. Wilfing, W. Bauspiess and U. Bonse, *Physics Letters A* 54, 425 (1975); S. A. Werner, R. Colella, A. W.
-Overhauser and C. F. Eagen, *Physical Review Letters* 35, 1053 (1975)) are in no dataset of `simulation/datasets` yet,
-and the build row BM13 adds them, each figure read from its paper with its σ. The local bound 2 lies 2.1 σ below the
-record's 2.42, so the record alone does not exclude it at 3 σ; the paper's own analysis gives p = 0.019 (`BELL_TESTS`'s
-source note).
+The sign under a whole turn cannot be read from a probability: it is a relative phase, and an interferometer that splits
+a beam and turns one half shows it. The neutron experiments that measured it (H. Rauch, A. Zeilinger, G. Badurek, A.
+
+Wilfing, W. Bauspiess and U. Bonse, *Physics Letters A* 54, 425 (1975); S. A. Werner, R.
+
+Colella, A. W. Overhauser and C. F. Eagen, *Physical Review Letters* 35, 1053 (1975)) are in no dataset of
+`simulation/datasets` yet, and the build row BM13 adds them, each figure read from its paper with its σ.
+
+The local bound 2 lies 2.1 σ below the record's 2.42, so the record alone does not exclude it at 3 σ. The paper's own
+analysis gives p = 0.019 (`BELL_TESTS`'s source note).
 
 ### 4.4 Geodesic motion in a Schwarzschild metric (Tier 15b)
 
@@ -1049,10 +1065,10 @@ ask advance = turn / (1 deg / 3600) * (36525 day / period)
 evidence "general relativity, a test particle": advance against dataset MERCURY_PERIHELION "Mercury's perihelion advance not explained by the planets" with model "the Sun's quadrupole"
 ```
 
-The figures: G M of the Sun from IERS Conventions 2010, table 1.1, with its σ (Tier 5's figure); a and e from JPL's
+The figures: G M of the Sun from IERS Conventions 2010, table 1.1, with its σ (Tier 5's figure). A and e from JPL's
 table of mean elements at J2000 as `MERCURY_PERIHELION` holds them, 0.387 099 27 au and 0.205 635 93, printed with no
-uncertainty, so the program states a range of half the last printed digit (E713's help, D13): 0.75 km for a, from 0.5
-× 10⁻⁸ au, and 5 × 10⁻⁹ for e.
+uncertainty, so the program states a range of half the last printed digit (E713's help, D13): 0.75 km for a, from 0.5 ×
+10⁻⁸ au, and 5 × 10⁻⁹ for e.
 
 What the checker proves:
 
@@ -1067,14 +1083,14 @@ What the checker proves:
 | the geodesic law's acceleration is chart-bound to Sch, and the readings `Mercury.r in Sch` and `Mercury.phi in Sch` read the same chart | the law's definition reads `christoffel(metric(Sch))`, and every value from it carries Sch | T-27 |
 | `advance` is dimensionless, as the record is | (rad / rad) · (s / s): `turn / (1 deg / 3600)` removes the angle exponent | S11, S25 |
 
-What the run answers. The closed form for a test particle to first order in r_s/a is Δφ = 6π G M / (c² a (1 − e²))
-per orbit, 5.018 660 5 × 10⁻⁷ rad, and 415.200 89 orbits a century at the Keplerian period of 87.969 465 days, so
-42.980 arcseconds a century (binary64; the ranges of G M, a and e move it by less than 10⁻⁵ arcseconds). The run
-integrates the geodesic by the classical fourth-order Runge–Kutta method with its step-doubling estimate (A15b.4); its
-answer is the closed form's within that estimate, labelled estimated. The verdict: 42.98 against 42.56 ± 0.94 (Clemence's
-residual as `MERCURY_PERIHELION` holds it), with the 0.03 of the quadrupole's model error combined, 0.45 σ apart,
-agreeing within 3 σ (A0.40). The run's Laws table shows −u_t and u_φ each constant within the integrator's estimate,
-the proof of the two symmetries carried into the motion.
+What the run answers. The closed form for a test particle to first order in r_s/a is Δφ = 6π G M / (c² a (1 − e²)) per
+orbit, 5.018 660 5 × 10⁻⁷ rad, and 415.200 89 orbits a century at the Keplerian period of 87.969 465 days, so 42.980
+arcseconds a century (binary64; the ranges of G M, a and e move it by less than 10⁻⁵ arcseconds). The run integrates the
+geodesic by the classical fourth-order Runge–Kutta method with its step-doubling estimate (A15b.4). Its answer is the
+closed form's within that estimate, labelled estimated. The verdict: 42.98 against 42.56 ± 0.94 (Clemence's residual as
+`MERCURY_PERIHELION` holds it), with the 0.03 of the quadrupole's model error combined, 0.45 σ apart, agreeing within 3
+σ (A0.40). The run's Laws table shows −u_t and u_φ each constant within the integrator's estimate, the proof of the two
+symmetries carried into the motion.
 
 The same scene under `spacetime newton` with `gravitation on` closes its ellipse: the inverse square's hidden SO(4)
 keeps the Runge–Lenz vector, and `laws runge_lenz` is accepted there. Under Sch the checker refuses `laws runge_lenz`
@@ -1083,14 +1099,14 @@ symmetry, and the broken symmetry is the perihelion's advance.
 
 ### 4.5 What the four programs show
 
-The type system carries each program from its literals to its answer with every unit and every index checked before
-the run: the field tensor's units in teslas and its invariant in T² (4.1), a wave function's unit m^(−3/2) and an
-operator's unit J (4.2), a group's action on the one space that carries it (4.3), and a metric of mixed coordinate
-units with its angle exponents (4.4). Each program's symmetry is a claim the checker proves from the program's text,
-and each gives the run something to check: an invariant that is frame-free (4.1), a sector and a multiplicity (4.2),
-the sign of a whole turn (4.3), two conserved quantities along a geodesic (4.4). Each answer meets its record with its
-σ and, where the theory is cut, its model error. The language needs three keywords and the productions of section 5
-for all four; the engine needs the modules of section 6, most of them on the list of what is missing today
+The type system carries each program from its literals to its answer with every unit and every index checked before the
+run: the field tensor's units in teslas and its invariant in T² (4.1), a wave function's unit m^(−3/2) and an operator's
+unit J (4.2), a group's action on the one space that carries it (4.3), and a metric of mixed coordinate units with its
+angle exponents (4.4). Each program's symmetry is a claim the checker proves from the program's text, and each gives the
+run something to check: an invariant that is frame-free (4.1), a sector and a multiplicity (4.2), the sign of a whole
+turn (4.3), two conserved quantities along a geodesic (4.4). Each answer meets its record with its σ and, where the
+theory is cut, its model error. The language needs three keywords and the productions of section 5 for all four. The
+engine needs the modules of section 6, most of them on the list of what is missing today
 (`docs/project/mathematics_map.md`, items 18 to 31 of that list).
 
 ## 5. Fit with today's language
@@ -1113,10 +1129,9 @@ changes under it:
 | a call after an index list, `partial[_mu](A)` | an error | the form was an error | none possible |
 | `dot` of two vectors of spacetime is Minkowski's | spacetime had no vectors in a program | the rule reaches only the new types | none possible |
 
-The type V(n, D, k) and its rules S13, S17 and S34 read as V(E, D, k) (T-6). The functions of S17 keep their rows;
-the new functions are new rows of the function table (`next/tables/functions.toml`), each with its tier, so a program
-of a lower tier that names one is refused as before (E502). The line `language 1` stays the file's format mark (note
-163).
+The type V(n, D, k) and its rules S13, S17 and S34 read as V(E, D, k) (T-6). The functions of S17 keep their rows. The
+new functions are new rows of the function table (`next/tables/functions.toml`), each with its tier, so a program of a
+lower tier that names one is refused as before (E502). The line `language 1` stays the file's format mark (note 163).
 
 ### 5.2 The grammar
 
@@ -1234,12 +1249,12 @@ The grammar stays LL(1) at each new place, with the left factoring of section 2.
 
 The rows run after B41 (the cutover of Tier 1) and after the rows of part 3 that give the types they name (BK4 for
 definitions, BT3 for `spacetime minkowski`, BT6 for the Schwarzschild spacetime, BT7 for the expanding universe). Each
-is a sprint of 30 to 45 minutes for one builder, with one checkable result; the touched tests run once at its end
-(owner note of 2026-12-01 on sprints). A row of the engine's mathematics (BM3, BM5, BM11, BM13, BM15 to BM17) writes
-its module with the proofs in its docstrings and its tier's notes, a logged re-opening where it moves an existing
-module, and needs no compiler row; the stop named is the stop of the march (`docs/project/plans/roadmap.md`, M3 and
-M4) whose tier first needs the row. The rows are in the march's order of stops: Stop 10 (Tiers 15a to 15d) comes
-before Stop 12 (Tiers 14a to 14e), and no row of Stop 10 needs a type of Tier 14.
+is a sprint of 30 to 45 minutes for one builder, with one checkable result. The touched tests run once at its end (owner
+note of 2026-12-01 on sprints). A row of the engine's mathematics (BM3, BM5, BM11, BM13, BM15 to BM17) writes its module
+with the proofs in its docstrings and its tier's notes, a logged re-opening where it moves an existing module, and needs
+no compiler row. The stop named is the stop of the march (`docs/project/plans/roadmap.md`, M3 and M4) whose tier first
+needs the row. The rows are in the march's order of stops: Stop 10 (Tiers 15a to 15d) comes before Stop 12 (Tiers 14a to
+14e), and no row of Stop 10 needs a type of Tier 14.
 
 | Id | Result, the check that closes it | Files | Tests | Programs | After |
 |---|---|---|---|---|---|
@@ -1288,8 +1303,8 @@ change what a person writes.
 The questions for the owner, each with the decision taken meanwhile:
 
 1. The three keywords in the one language (P4.1)? Taken: yes.
-2. The angle's exponent through tensors: strict, as taken (P4.3), or a moment of inertia in kg m² rad⁻² so that Iω
-   and Noether's p_φ share one unit? Taken: strict with conversions written; the second choice waits for the owner.
+2. The angle's exponent through tensors: strict, as taken (P4.3), or a moment of inertia in kg m² rad⁻² so that Iω and
+   Noether's p_φ share one unit? Taken: strict with conversions written. The second choice waits for the owner.
 3. Automatic raising in index expressions (P4.5)? Taken: yes, recorded.
 4. The signature (−, +, +, +) for every program (P4.2)? Taken: yes.
 5. The order of the rows follows the stops (Stop 10 before Stop 12, section 6). Taken: yes; BM11 and BM12 need no
