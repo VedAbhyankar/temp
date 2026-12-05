@@ -1,10 +1,10 @@
 # Plan: where the project runs, and what gives it force
 
-Written on 2026-10-06 for the owner, and for the session that will build it commit by commit. It plans the places
-the engine runs beyond the sandbox on one machine: the browser, a command-line runner and an HTTP service, container
-images, the packaged desktop app, and the speed those need; then the ideas that give the project force beyond
-running, each with its value, its cost and its place in the order. It assumes the packages of
-`docs/project/plans/architecture.md` and the language of `docs/project/plans/language.md`, and says where it does.
+Written on 2026-10-06 for the owner, and for the session that will build it commit by commit. It plans the places the
+engine runs beyond the sandbox on one machine: the browser, a command-line runner and an HTTP service, container images,
+the packaged desktop app, and the speed those need. Then the ideas that give the project force beyond running, each with
+its value, its cost and its place in the order. It assumes the packages of `docs/project/plans/architecture.md` and the
+language of `docs/project/plans/archive/language.md`, and says where it does.
 
 The one fact that makes most of this cheap: `engine/` and `simulation/` run on the standard library alone
 (`pyproject.toml`: `dependencies = []`; `tests/test_architecture.py::test_the_mathematics_runs_on_the_math_module_alone`
@@ -37,7 +37,7 @@ files in the repository, built by a script; where they are hosted is the owner's
 | Part | Holds | Built from |
 |---|---|---|
 | `site/index.html` | the project's front page: the tiers, the sandbox, the lessons, the guide, the book | `README.md` and the preset tables |
-| `site/sandbox.html` | the sandbox in the browser: a canvas for the plane and the track, panels for the readings, the Laws table, the Assumptions panel, the Events, the Explainer; every control one Scene call made through Pyodide; the gallery of presets; the program editor (`docs/project/plans/language.md`) | `viz/`'s panel definitions read as data, since `viz/` draws from `simulation.readings` already; the drawing redone in JavaScript on `<canvas>` (WebGL for the solid view, later, decision 3) |
+| `site/sandbox.html` | the sandbox in the browser: a canvas for the plane and the track, panels for the readings, the Laws table, the Assumptions panel, the Events, the Explainer; every control one Scene call made through Pyodide; the gallery of presets; the program editor (`docs/project/plans/archive/language.md`) | `viz/`'s panel definitions read as data, since `viz/` draws from `simulation.readings` already; the drawing redone in JavaScript on `<canvas>` (WebGL for the solid view, later, decision 3) |
 | `site/lessons/tierN.html` | each tier's lesson with its presets loadable beside the text, as the lessons window does | `docs/notes/tier_notes/tierN.md` through `tools/book_markdown.py` |
 | `site/guide/` | the guide pages with the applets switched to the engine under Pyodide where the page asks for it (`{{applet:...}}` gains `engine=true`) | `tools/build_guide.py` |
 | `site/book/` | the book with live applets and runnable problems | `tools/build_book.py` |
@@ -73,7 +73,7 @@ of section 5 helps both sides at once.
 | B6 | `tier5: fields and the solid view in the browser` | the field overlay; the solid view on `<canvas>` with the Python's projection (WebGL later). |
 | B7 | `tier7: contacts drawn in the browser` | the contact overlay. |
 | B8 | `tier0: the lessons, the guide and the book on the site` | the three builds write into `site/`; the guide's applets take `engine=true`. |
-| B9 | `tier0: programs in the browser` | the editor with errors at their lines; `docs/project/plans/language.md` commit 13's twin. |
+| B9 | `tier0: programs in the browser` | the editor with errors at their lines; `docs/project/plans/archive/language.md` commit 13's twin. |
 
 ## 2. A server
 
@@ -97,17 +97,17 @@ readings at that rate; `--render out.svg` or `out.png` draws the final frame or 
 | `POST /compile` | a program | the record (the Scene calls, the defaults, the tier, the assumptions), or the errors with lines and columns |
 | `POST /run` | a program, or a preset key, with `until`, `frames`, `asks` | a run id; the result when done: frames (readings at the asked rate), the answers with ranges, the verdicts (laws, events validated, calculator agreement), the record |
 | `GET /run/<id>` | | the result, or its progress (steps taken, the clock) |
-| `POST /search` | a partial program and a question with a tolerance | the parameters the answer depends on, the proofs of irrelevance for the rest (`docs/project/plans/language.md`, section 7) |
+| `POST /search` | a partial program and a question with a tolerance | the parameters the answer depends on, the proofs of irrelevance for the rest (`docs/project/plans/archive/language.md`, section 7) |
 | `POST /find` | a program with a goal | the cells that meet it, with proofs (section 8 of the language plan) |
 | `GET /presets`, `GET /presets/<KEY>` | | the gallery's data; a preset's program, explainer and evidence |
 | `GET /certificate/<id>` | | the run's certificate |
 
-Runs are cached by content hash: the hash of the program's text after formatting (`format.py`, so two spellings of
-one scene share a run), the engine's commit and the seed. A hit returns the stored result; a miss runs in a worker
-process from a pool (`concurrent.futures.ProcessPoolExecutor`, the standard library), under the run-time budget
-(two minutes a preset, decision 6 of `docs/project/plans/decisions.md`; a longer run is refused with the budget named). Every
-run is seeded (`A8`: the engine draws nothing; the simulation draws from `random.Random(seed)`), so a cached result
-is the result any machine gives, bit for bit, since the arithmetic is binary64 everywhere (`docs/lab/guide/quantity.js`'s
+Runs are cached by content hash: the hash of the program's text after formatting (`format.py`, so two spellings of one
+scene share a run), the engine's commit and the seed. A hit returns the stored result. A miss runs in a worker process
+from a pool (`concurrent.futures.ProcessPoolExecutor`, the standard library), under the run-time budget (two minutes a
+preset, decision 6 of `docs/project/plans/decisions.md`; a longer run is refused with the budget named). Every run is
+seeded (`A8`: the engine draws nothing; the simulation draws from `random.Random(seed)`), so a cached result is the
+result any machine gives, bit for bit, since the arithmetic is binary64 everywhere (`docs/lab/guide/quantity.js`'s
 header says why).
 
 ### 2.3 Containers
@@ -150,30 +150,31 @@ inside the app: about 150 MB more; decision 5).
 | D2 | `tier0: the lessons window and the book packaged` | the second entry point; QtWebEngine included where asked |
 | D3 | `tier0: programs opened from the file manager` | `.scene` files open in the sandbox |
 
-The owner chose a Python app with PySide6 and a web build beside it over a web-technology desktop shell; the plan
-keeps that: one codebase for the desktop, the browser for everyone else.
+The owner chose a Python app with PySide6 and a web build beside it over a web-technology desktop shell. The plan keeps
+that: one codebase for the desktop, the browser for everyone else.
 
 ## 4. Speed
 
 Three measures, in order of value per effort. Each is measured by `tools/compare_runs.py` (the architecture plan's
 commit 0.1), which times every preset, and none changes a single bit of any reading, which the same tool proves.
 
-1. PyPy for headless runs. The engine and the simulation are pure Python, so PyPy runs them unchanged; a run of
-   `tools/run_preset.py` under PyPy is a measurement away (the cloud container can install it). The JIT helps most
-   where the code is hot and regular, which `Quantity.__mul__` is. Expected: three to eight times faster for long
-   runs; nothing for the sandbox, which needs PySide6 (CPython). The server image gets a `pypy` variant for the
-   worker processes if the measurement bears it out. One caveat to measure first: PyPy's floats are binary64 and its
-   `math` is C's, so results should be bit for bit the same; `tools/compare_runs.py --against` checks every preset.
+1. PyPy for headless runs. The engine and the simulation are pure Python, so PyPy runs them unchanged. A run of
+   `tools/run_preset.py` under PyPy is a measurement away (the cloud container can install it). The JIT helps most where
+   the code is hot and regular, which `Quantity.__mul__` is. Expected: three to eight times faster for long runs.
+
+   Nothing for the sandbox, which needs PySide6 (CPython). The server image gets a `pypy` variant for the worker
+   processes if the measurement bears it out. One caveat to measure first: PyPy's floats are binary64 and its `math` is
+   C's, so results should be bit for bit the same; `tools/compare_runs.py --against` checks every preset.
 2. A profile-led fast path in `Quantity` (HANDOVER, "Speed", a Tier 0 re-opening after `wip/readability` merges).
    `_make` and `_set` with their three `object.__setattr__` calls, the `isinstance` checks in `_coerce`, and the
-   `__mul__` bookkeeping are the cost; Dekker's TwoProduct is 0.09 s of SPINNING_BATON's 3.7 s. Setting the slots
-   through their descriptors, a leaner `_make`, and `math.fma` (Python 3.13) for TwoProduct gain under 3 % each
-   and perhaps 30 % together; the readings' bits are unchanged by construction and the comparison tool proves it.
+   `__mul__` bookkeeping are the cost. Dekker's TwoProduct is 0.09 s of SPINNING_BATON's 3.7 s. Setting the slots
+   through their descriptors, a leaner `_make`, and `math.fma` (Python 3.13) for TwoProduct gain under 3 % each and
+   perhaps 30 % together. The readings' bits are unchanged by construction and the comparison tool proves it.
 3. Floats in the run, quantities at every reading, where a tier's plan already chose it: Tier 10's two arithmetics
-   (`mathematics/numbers.py` on `wip/tier10`: floats for the run, proven quantities for every
-   reading), Tier 11c's grid in floats with one proven rounding bound from its discrete energy (D11), Tier 12's gas
-   (`set_gas_arithmetic`). The pattern is a Scene choice per component and shows in the record; the Laws table
-   labels the ranges it affects as the plans say.
+   (`mathematics/numbers.py` on `wip/tier10`: floats for the run, proven quantities for every reading), Tier 11c's grid
+   in floats with one proven rounding bound from its discrete energy (D11), Tier 12's gas (`set_gas_arithmetic`). The
+   pattern is a Scene choice per component and shows in the record. The Laws table labels the ranges it affects as the
+   plans say.
 
 Not planned: C extensions, Cython, `numpy`. Rule 1 forbids them in the engine, and the browser build would lose
 them.
@@ -185,50 +186,50 @@ each), and what it needs first.
 
 ### 5.0 The book and the presets as one (the owner, 2026-10-08)
 
-At the end of the project, with the restructuring: every preset the book discusses opens from its page, there and
-then, running in place beside the text, its controls live; the book's figure is the same run, drawn from the same
-seed, so the reader's run and the printed one agree. It rests on the engine in the browser (section 1.2) or the HTTP
-service (section 2.2), and on each preset's key already named in the book's "In the simulation" blocks.
+At the end of the project, with the restructuring: every preset the book discusses opens from its page, there and then,
+running in place beside the text, its controls live. The book's figure is the same run, drawn from the same seed, so the
+reader's run and the printed one agree. It rests on the engine in the browser (section 1.2) or the HTTP service (section
+2.2), and on each preset's key already named in the book's "In the simulation" blocks.
 
 ### 5.1 A run's certificate, re-verified by an independent checker
 
-What: the record (`simulation/record.py`) after a run holds the program, every Scene call, every default with its
-range and licensing assumption, every assumption in force, every bend, the seed, the engine's commit, and every
-check with its range: at each step the simulated range and the calculator's range and that they overlap (A0.29), the
-laws' totals against their start, each event's window and the calculator's moment inside it. The certificate is that
-record written out, and `tools/check_certificate.py` re-verifies it without the engine: it reads each step's two
-ranges as decimal text and checks they overlap, each law's two totals and the kept flag, each event's window and
-moment, in Python's `fractions.Fraction`, so the checker trusts no float and shares no code with the engine (it
-imports `mathematics` for nothing). What it cannot re-verify, it says: that the ranges were computed correctly is the
-engine's claim, held by its tests; what the checker proves is that the record is consistent and that every check the
-run claims to have passed, it passed on the numbers recorded.
+What: the record (`simulation/record.py`) after a run holds the program, every Scene call, every default with its range
+and licensing assumption, every assumption in force, every bend, the seed, the engine's commit, and every check with its
+range: at each step the simulated range and the calculator's range and that they overlap (A0.29), the laws' totals
+against their start, each event's window and the calculator's moment inside it. The certificate is that record written
+out, and `tools/check_certificate.py` re-verifies it without the engine: it reads each step's two ranges as decimal text
+and checks they overlap, each law's two totals and the kept flag, each event's window and moment, in Python's
+`fractions.Fraction`, so the checker trusts no float and shares no code with the engine (it imports `mathematics` for
+nothing). What it cannot re-verify, it says: that the ranges were computed correctly is the engine's claim, held by its
+tests. What the checker proves is that the record is consistent and that every check the run claims to have passed, it
+passed on the numbers recorded.
 
-Value: the book's problems and the server's results carry a proof a reader can check with a 200-line script; the
-gas's and the World's "estimated" labels appear in the certificate where the ranges are estimates, so no certificate
-claims more than the engine does. Cost: 3 commits. Needs: the record (architecture plan, commit 0.4).
+Value: the book's problems and the server's results carry a proof a reader can check with a 200-line script. The gas's
+and the World's "estimated" labels appear in the certificate where the ranges are estimates, so no certificate claims
+more than the engine does. Cost: 3 commits. Needs: the record (architecture plan, commit 0.4).
 
 ### 5.2 Natural language to a program through the Claude API
 
 What: `tools/describe.py "a 0.5 kg ball dropped from 20 m onto a floor, how high does it bounce back"` sends the
-description with the language's grammar, the unit table, the defaults table and three example programs to the
-Claude API (`claude-sonnet-5-5` by default; `claude-fable-5-1` for a hard description, by a flag), receives a program,
-compiles it, and feeds the errors back for one more round. The parameter search then asks the person for what the
-description left out ("the restitution: the bounce height depends on it, and the description gives none; the
-default is 1, elastic"), and the run answers. The API key comes from the environment; the tool is in `tools/`, so the
-engines never import a network library (rule P1 to P3).
+description with the language's grammar, the unit table, the defaults table and three example programs to the Claude API
+(`claude-sonnet-5-5` by default; `claude-fable-5-1` for a hard description, by a flag), receives a program, compiles it,
+and feeds the errors back for one more round. The parameter search then asks the person for what the description left
+out ("the restitution: the bounce height depends on it, and the description gives none; the default is 1, elastic"), and
+the run answers. The API key comes from the environment. The tool is in `tools/`, so the engines never import a network
+library (rule P1 to P3).
 
-Value: a person who has never seen the language gets a checked scene from a sentence, and the compiler and the
-search close every gap; the book's problems can be drafted this way and checked the same way. Cost: 2 commits plus
-the prompt's examples, which are the programs of `simulation/programs/`. Needs: the language through commit 14.
+Value: a person who has never seen the language gets a checked scene from a sentence, and the compiler and the search
+close every gap. The book's problems can be drafted this way and checked the same way. Cost: 2 commits plus the prompt's
+examples, which are the programs of `simulation/programs/`. Needs: the language through commit 14.
 
 ### 5.3 Theories side by side over real data
 
 What: the `with ... off` variant of the language (section 3.12 of the language plan) generalized: a scene run under
-several models at once (uniform g beside the planet's pull beside Newton's gravitation; Galilean beside Lorentz
-velocity addition; Maxwell–Boltzmann beside Maxwell–Jüttner; Newton beside Einstein for Mercury's perihelion), each
-prediction a band with its range drawn over the measured data with its σ, and `readings.evidence`'s verdict for each
-(A0.40: agrees within 3σ, disagrees beyond 5σ). The sandbox gains a Theories panel; the record names each model.
-HANDOVER lists it under "Upgrades proposed".
+several models at once (uniform g beside the planet's pull beside Newton's gravitation; Galilean beside Lorentz velocity
+addition; Maxwell–Boltzmann beside Maxwell–Jüttner; Newton beside Einstein for Mercury's perihelion), each prediction a
+band with its range drawn over the measured data with its σ, and `readings.evidence`'s verdict for each (A0.40: agrees
+within 3σ, disagrees beyond 5σ). The sandbox gains a Theories panel. The record names each model. HANDOVER lists it
+under "Upgrades proposed".
 
 Value: the owner's directive in one view: each theory's prediction set beside the data in standard uncertainties, and
 the trigger to the next tier seen as the moment a band leaves the data. Cost: 4 commits (the Scene's model switches
@@ -237,42 +238,43 @@ as a list, the readings, the panel, the site). Needs: the datasets of each tier 
 
 ### 5.4 Time travel: scrub a run, branch it from any step
 
-What: the `Trace` (`simulation/scene.py`, a sample at each step boundary for every body) and `Scene.copy` (a deep
-copy, records and all) already hold what this needs. A run's frames are kept; the sandbox's time bar scrubs them
-(drawing from the traces); "Branch here" copies the scene at that step and lets the person edit and run on, with
-the branch drawn beside the original. Determinism (A8) makes a branch reproducible from its record: the original's
-record plus the step and the edit.
+What: the `Trace` (`simulation/scene.py`, a sample at each step boundary for every body) and `Scene.copy` (a deep copy,
+records and all) already hold what this needs. A run's frames are kept. The sandbox's time bar scrubs them (drawing from
+the traces); "Branch here" copies the scene at that step and lets the person edit and run on, with the branch drawn
+beside the original. Determinism (A8) makes a branch reproducible from its record: the original's record plus the step
+and the edit.
 
-Value: the sandbox becomes a place to ask "what if I had pushed here", which is how a student learns a law; the
-"what if" presets of every lesson become a gesture. Cost: 3 commits (keeping frames, the scrub, the branch; the
-browser twin one more). Needs: nothing new; the record for saving a branch.
+Value: the sandbox becomes a place to ask "what if I had pushed here", which is how a student learns a law. The "what
+if" presets of every lesson become a gesture. Cost: 3 commits (keeping frames, the scrub, the branch; the browser twin
+one more). Needs: nothing new; the record for saving a branch.
 
 ### 5.5 The book's problems as programs checked by the engine
 
-In the language plan (section 10 and commit 16): each problem a program the build runs; the answer in the text is
-the engine's with its range; `tests/test_book.py` fails when they diverge; the reader runs and edits the problem in
-the browser. Cost: 2 commits after the language's commit 11. Needs: the language.
+In the language plan (section 10 and commit 16): each problem a program the build runs. The answer in the text is the
+engine's with its range; `tests/test_book.py` fails when they diverge. The reader runs and edits the problem in the
+browser. Cost: 2 commits after the language's commit 11. Needs: the language.
 
 ### 5.6 Exports to GIF or video by a pure-Python writer
 
-What: `simulation/export.py` writes a run's frames as an animated GIF (LZW encoding in pure Python, about 250 lines;
-the standard library's `zlib` is not needed) or as an uncompressed AVI or an MJPEG stream (each frame a JPEG, which
-needs an encoder: a baseline JPEG writer is about 400 lines, or the frames are PNGs through `zlib`, which the
-standard library has, inside an APNG). Frames come from the canvas drawing (the site) or from the sandbox offscreen
+What: `simulation/export.py` writes a run's frames as an animated GIF (LZW encoding in pure Python, about 250 lines; the
+standard library's `zlib` is not needed) or as an uncompressed AVI or an MJPEG stream (each frame a JPEG, which needs an
+encoder: a baseline JPEG writer is about 400 lines, or the frames are PNGs through `zlib`, which the standard library
+has, inside an APNG). Frames come from the canvas drawing (the site) or from the sandbox offscreen
 (`tools/screenshot.py`). Recommended: APNG first (the standard library's `zlib` and `struct` suffice, lossless, every
-browser plays it), GIF second for the places that want it; video left to the owner's tools from the frames.
+browser plays it), GIF second for the places that want it. Video left to the owner's tools from the frames.
 
 Value: a preset's run as a file for a lesson, a talk or the book's web pages. Cost: 2 commits. Needs: the frames.
 
 ### 5.7 A scene fuzzer
 
 What: `tools/fuzz.py` builds random scenes from the Scene's public calls (bodies with random masses, positions,
-velocities, shapes; fields on and off; collisions; watches), seeded, runs each a short way, and checks the
-invariants every run must keep: the simulated ranges agree with the calculator's at every step (A0.29); the laws the
-environment promises are kept (A5.16); every event's window holds the calculator's moment; no refusal fires without
-citing an assumption (A0.39); and a scene rebuilt from its record gives the same readings. A failure is saved as a
-program (`format.py`) in `tests/fuzz_found/` with the seed, and becomes a regression test. HANDOVER lists it among
-the upgrades; the differential tests of the arithmetic found the 10²³ rounding this way.
+velocities, shapes; fields on and off; collisions; watches), seeded, runs each a short way, and checks the invariants
+every run must keep: the simulated ranges agree with the calculator's at every step (A0.29). The laws the environment
+promises are kept (A5.16). Every event's window holds the calculator's moment. No refusal fires without citing an
+assumption (A0.39). And a scene rebuilt from its record gives the same readings.
+
+A failure is saved as a program (`format.py`) in `tests/fuzz_found/` with the seed, and becomes a regression test.
+HANDOVER lists it among the upgrades. The differential tests of the arithmetic found the 10²³ rounding this way.
 
 Value: the whole simulation under the differential testing only the arithmetic has today. Cost: 2 commits, then a CI
 job on a timer. Needs: the record and `format.py`.
@@ -280,21 +282,20 @@ job on a timer. Needs: the record and `format.py`.
 ### 5.8 Classroom playlists of presets and questions
 
 What: a playlist is a file, `docs/playlists/<name>.md`, listing presets or programs in order, each with a question
-(`ask`) and the answer the engine gives; the lessons window and the site show a playlist as a sequence with a
-"next"; a teacher writes one by hand or from the gallery. The answers are checked by the build as the book's
-problems are.
+(`ask`) and the answer the engine gives. The lessons window and the site show a playlist as a sequence with a "next". A
+teacher writes one by hand or from the gallery. The answers are checked by the build as the book's problems are.
 
 Value: a lesson plan that runs. Cost: 2 commits. Needs: the language's `ask`.
 
 ### 5.9 Worlds: small games, each a subset of the engine around one idea
 
-What: `docs/project/plans/archive/next_session.md` (form 3) names them: a world is one page of the site and one HTML file to send,
-built around a goal and levels ("The Moon test": set the Moon's fall from the apple's and be scored on the 1/3600
-within its range; "Billiards in another universe"; "The slinky"; "Rendezvous"; "The bridge"; "Maxwell's demon";
-"Michelson on a moving Earth"). A world declares the tier it needs, and because no tier imports a later one the
-build ships those modules alone (a Tier 5 world carries Tiers 0 to 5); after the restructuring, the `TIER`
-constants select them. A level ends when the player finds the scenario the tier cannot handle, the project's own
-trigger made into the game's way forward; a score is a verdict on proven ranges.
+What: `docs/project/plans/archive/next_session.md` (form 3) names them: a world is one page of the site and one HTML
+file to send, built around a goal and levels ("The Moon test": set the Moon's fall from the apple's and be scored on the
+1/3600 within its range; "Billiards in another universe"; "The slinky"; "Rendezvous"; "The bridge"; "Maxwell's demon";
+"Michelson on a moving Earth"). A world declares the tier it needs, and because no tier imports a later one the build
+ships those modules alone (a Tier 5 world carries Tiers 0 to 5). After the restructuring, the `TIER` constants select
+them. A level ends when the player finds the scenario the tier cannot handle, the project's own trigger made into the
+game's way forward. A score is a verdict on proven ranges.
 
 Value: the lessons' "what if" turned into play, and the triggers felt before they are read. Cost: 3 commits for the
 first world and the build that cuts a tier's subset; 1 to 2 per world after. Needs: the browser sandbox (B1 to B5)
@@ -337,10 +338,11 @@ custom element). Needs: B1 to B5.
 | 15 | An editor and a notebook (5.10) | the language where people write | 3 | the language, B1 |
 | 16 | Worlds (5.9) | the triggers as play; wide reach | 3 + 1 to 2 each | B1 to B5, the language |
 
-The browser sandbox ranks sixth by this measure and first by reach, and `docs/project/plans/archive/next_session.md` ("The forms it
-can ship in") recommends the website first, the worlds next, the server when a scene outgrows the browser, the
-desktop app last. The two orders agree once the certificate, time travel and the fuzzer (eight commits that need the
-record alone) are read as the end phase's first week, before the browser's nine; decision 1 puts it to the owner.
+The browser sandbox ranks sixth by this measure and first by reach, and `docs/project/plans/archive/next_session.md`
+("The forms it can ship in") recommends the website first, the worlds next, the server when a scene outgrows the
+browser, the desktop app last. The two orders agree once the certificate, time travel and the fuzzer (eight commits that
+need the record alone) are read as the end phase's first week, before the browser's nine. Decision 1 puts it to the
+owner.
 
 ## 6. The order, as one sequence
 

@@ -1,4 +1,4 @@
-"""Tier 17d.3 trigger scenarios (slice 21 of docs/project/plans/phase_a_rest.md), in 17d's vocabulary.
+"""Tier 17d.3 trigger scenarios (slice 21 of docs/project/plans/archive/phase_a_rest.md), in 17d's vocabulary.
 
 Tier 17d's tree level has no quark mixing and no flavour symmetry: the Z's widths and the W mass are
 computed for each fermion alone, so neither the first row of the CKM matrix nor the baryon octet's mass

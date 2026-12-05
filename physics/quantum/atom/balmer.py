@@ -51,7 +51,7 @@ BALMER_LINES = (
 )
 ESTIMATE = (
     "estimate computed in floats from the run's levels (Eigen.estimate); the levels' errors are not carried into "
-    "the wavenumbers (docs/notes/rigor/tier14b_audit.md, D7)"
+    "the wavenumbers (docs/notes/rigor/archive/tier14b_audit.md, D7)"
 )
 
 

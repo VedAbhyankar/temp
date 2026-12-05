@@ -12,9 +12,9 @@ A program lowers to one record, `ActionWorld` (simulation/language/action.py):
 - **coordinates**: the degrees of freedom and the space they live in (a particle's place in 1, 2 or 3 axes; an angle;
   a generalized coordinate the program names).
 - **kinetic terms**: `½ m |v|²` per particle (from `mass` and the axes); a term written by hand where given.
-- **potential terms**: a planet's field `−G M m / |r − R|`; a uniform field `−m g·r`; a prescribed acceleration of
-  Tier 0 (`a 2 m/s²` with no mass) as the uniform field per unit mass, `L = ½|v|² + a·x`; a spring `½ k (|r₁ − r₂| − ℓ)²`;
-  a term written by hand.
+- **potential terms**: a planet's field `−G M m / |r − R|`. A uniform field `−m g·r`. A prescribed acceleration of Tier
+  0 (`a 2 m/s²` with no mass) as the uniform field per unit mass, `L = ½|v|² + a·x`. A spring `½ k (|r₁ − r₂| − ℓ)²`. A
+  term written by hand.
 - **constraints**: holonomic equalities `f(q, t) = 0` (a rod, a track, a prescribed path; a path that fixes q(t)
   entirely leaves zero degrees of freedom: a rider is a fully constrained body), and unilateral ones `g(q) ≥ 0`
   (the ground).
@@ -57,10 +57,10 @@ intent, the lane fixes the forms and records each in docs/language.
 - **symmetries and what they keep (Noether)**: time shift → energy (the Jacobi integral where the Lagrangian has no
   explicit t but constraints move, e.g. a bead on a turning hoop); translation → momentum; rotation → angular
   momentum. Each claimed quantity is then checked over the run with `physics.analytical.noether.verdict`.
-- **the framework's invariance**: kinetic `½m|v|²` with potentials of relative places only → Galilean invariant;
-  an external field held fixed breaks boosts and says so (the planet held still: an idealization, small parameter m/M).
-- **well-posedness**: the kinetic term positive definite (a negative mass fails: runaway); the energy bounded below;
-  for central powers, Bertrand's theorem (closed bound orbits only for 1/r and r²) and Ehrenfest's dimension argument.
+- **the framework's invariance**: kinetic `½m|v|²` with potentials of relative places only → Galilean invariant. An
+  external field held fixed breaks boosts and says so (the planet held still: an idealization, small parameter m/M).
+- **well-posedness**: the kinetic term positive definite (a negative mass fails: runaway); the energy bounded below. For
+  central powers, Bertrand's theorem (closed bound orbits only for 1/r and r²) and Ehrenfest's dimension argument.
 - **the non-variational parts**, listed by name, with what they do to the kept quantities (dissipation lowers E).
 - **the regime**: each limit's small parameter computed from the run, with the model error it implies (note 72):
   v/c (Newtonian kinematics), G M/(r c²) (weak field), m/M (fixed planet), the step's declared error.
@@ -69,9 +69,9 @@ intent, the lane fixes the forms and records each in docs/language.
 
 ## 4. The integrator follows the principle
 
-A variational integrator discretizes the action (Marsden and West, Acta Numerica 10, 2001); Störmer–Verlet, already
+A variational integrator discretizes the action (Marsden and West, Acta Numerica 10, 2001). Störmer–Verlet, already
 `physics.analytical.integrators.stormer_verlet`, is one, and by the discrete Noether theorem it keeps the momenta of
-every symmetry exactly. It is the default for action worlds; a constant acceleration (Tier 0) stays exact.
+every symmetry exactly. It is the default for action worlds. A constant acceleration (Tier 0) stays exact.
 
 ## 5. Coverage of the first milestone (A1)
 
@@ -95,126 +95,129 @@ evaluations of one action (classical stationary path now; the sum over paths lat
 Each choice the plan left open, taken by the lane with its reason; the owner may overrule any of them.
 
 1. Tiers 0 and 1 keep the engine's exact steppers. A term the Scene already steps exactly (a uniform field in closed
-   form, the planet's field by its own law) lowers from the ActionWorld to the Scene's call with the term's data, and the
-   Euler-Lagrange accelerations of LagrangianSystem are checked against the Scene's at the start (they agree within
-   their ranges in all 94). Reason: parity is bit for bit, and a second integrator would differ in the last bit; the
+   form, the planet's field by its own law) lowers from the ActionWorld to the Scene's call with the term's data, and
+   the Euler-Lagrange accelerations of LagrangianSystem are checked against the Scene's at the start (they agree within
+   their ranges in all 94). Reason: parity is bit for bit, and a second integrator would differ in the last bit. The
    closed form is the exact solution of the Euler-Lagrange equations of L = 1/2 |v|^2 + a . x.
 2. A world written with the action's rows lowers to one Scene call, `add_action_system`, whose system the run builds
    from the ActionWorld's JSON (`simulation/action_world.py`, a W1 `build`), and the Scene steps it as a Tier 10 system.
    Reason: the form stays plain data, and Tier 10's integrators, readings and phase view serve it at once.
 3. The surface: `constraint NAME LEFT = RIGHT`, `potential NAME EXPR`, `lagrangian NAME EXPR`, `dissipation NAME EXPR`,
-   with `distance(P, Q)` and `dot(a, b)` in place of `|P - Q|` and `|v|^2`; an anchor's place in its block. Reason: the
+   with `distance(P, Q)` and `dot(a, b)` in place of `|P - Q|` and `|v|^2`. An anchor's place in its block. Reason: the
    grammar has no `|...|` and no `:` in a phrase, and `at` begins a sample.
 4. Elimination: A1 eliminates `distance(P, A) = l` (a particle and an anchor in a plane) by the angle from straight
-   down; any other constraint is E445, and the program names a `coordinate` and writes the particle's `place_by`
-   instead (the turning hoop). Lagrange multipliers wait for a world that needs them.
-5. Rows live in tier10.toml (the Lagrangian is Tier 10, D28); the codes are E440 to E447, phase types (E2's family rule
+   down. Any other constraint is E445, and the program names a `coordinate` and writes the particle's `place_by` instead
+   (the turning hoop). Lagrange multipliers wait for a world that needs them.
+5. Rows live in tier10.toml (the Lagrangian is Tier 10, D28). The codes are E440 to E447, phase types (E2's family rule
    puts E2xx in syntax).
 6. A Rayleigh function makes the system step by RK4, and an indefinite M (a negative mass, A2.2 bent) is solved by
    elimination and stepped by RK4: a variational step drops the force or needs a positive M (A10.9).
-7. A negative mass is refused (E446) unless the program bends A2.2; the bent world runs and the report calls it
+7. A negative mass is refused (E446) unless the program bends A2.2. The bent world runs and the report calls it
    ill-posed. Reason: the registry's A2.2 is the switch for negative mass already.
-8. The principles report judges each symmetry at states of the run and at a generic probe beside the start (and, for
-   a scheduled field, while it acts), so a symmetry the start holds by its place alone is not taken for L's own; the
+8. The principles report judges each symmetry at states of the run and at a generic probe beside the start (and, for a
+   scheduled field, while it acts), so a symmetry the start holds by its place alone is not taken for L's own. The
    sandbox's Guide shows the report judged at the start, `tools/world.py principles` checks it over the run. A world's
    promises in the Systems panel are judged at the same probe.
-9. Tiers 0 and 1 readings are compared as quantities with their ranges (E at the start against E at the stop); a
-   body's state after an impact at its watch is not compared.
+9. Tiers 0 and 1 readings are compared as quantities with their ranges (E at the start against E at the stop). A body's
+   state after an impact at its watch is not compared.
 
 ## Decisions (milestone A1, part B, 2026-12-04, item 94)
 
 10. Decision 1 is replaced: a body with a mass in Tiers 0 and 1 steps by Störmer–Verlet on its action (`step_by_action`,
-    A10.9), the accelerations from `action_world.particle_system`'s Euler-Lagrange equations in the proven arithmetic.
-    A body with no mass and a given a(t), and a prescribed path, keep the exact closed form: each is a constraint that
+    A10.9), the accelerations from `action_world.particle_system`'s Euler-Lagrange equations in the proven arithmetic. A
+    body with no mass and a given a(t), and a prescribed path, keep the exact closed form: each is a constraint that
     leaves zero degrees of freedom, so nothing is left for an integrator to find. Reason: the action drives the motion
-    wherever there is motion to find; where the motion is given, the closed form is the exact solution.
+    wherever there is motion to find. Where the motion is given, the closed form is the exact solution.
 11. The Verlet body stays a Scene body (watches, readings, evidence and the calculator's check unchanged) rather than a
-    Tier 10 system in the Lagrangian component. Reason: the watches and the evidence read bodies; the step costs
-    one proven Euler-Lagrange evaluation (0.4 ms), against 20 ms a step for the Scene's World with velocity Verlet,
-    which carries its ranges by sensitivities.
+    Tier 10 system in the Lagrangian component. Reason: the watches and the evidence read bodies. The step costs one
+    proven Euler-Lagrange evaluation (0.4 ms), against 20 ms a step for the Scene's World with velocity Verlet, which
+    carries its ranges by sensitivities.
 12. The truncation of each Verlet step is an estimate added to the ranges, h^2/6 |a1 - a0| in place and h/6 |a1 - a0| in
-    velocity (A5.6), not a proven bound. Reason: Verlet's local error is O(h^3) times the change of the pull, and
-    these overstate it; the calculator's proven A5.28 bound checks the body every step.
+    velocity (A5.6), not a proven bound. Reason: Verlet's local error is O(h^3) times the change of the pull, and these
+    overstate it. The calculator's proven A5.28 bound checks the body every step.
 13. Parity under `--action` is "equal run within ranges" (`compare_readings_within`): the preset side runs with
     `action.STEP_BY_ACTION` off, the program side with it on.
 14. The principles report derives its assumptions from the world (particles and axes, fields, constraints moving or
-    fixed, the integrator the run used, the non-variational parts); A0.3 is listed only for a world nothing outside
+    fixed, the integrator the run used, the non-variational parts). A0.3 is listed only for a world nothing outside
     drives, and an open system names what does work on it.
-15. A watch on an action world's particle (`Bob.x`, `Bob.v.x`) or a rod's angle (`Bob.theta`) makes the same call as
-    a body's, watch_position or watch_velocity, with an ActionPart for the body (simulation/action_watches.py). Its
-    event is found on each substep's quintic of Hermite's form; its window is Richardson's estimate from runs at h,
-    h/2 and h/4 (decision C1), labelled an estimate (A10.10, A10.14).
+15. A watch on an action world's particle (`Bob.x`, `Bob.v.x`) or a rod's angle (`Bob.theta`) makes the same call as a
+    body's, watch_position or watch_velocity, with an ActionPart for the body (simulation/action_watches.py). Its event
+    is found on each substep's quintic of Hermite's form. Its window is Richardson's estimate from runs at h, h/2 and
+    h/4 (decision C1), labelled an estimate (A10.10, A10.14).
 16. ROD_PENDULUM watches `Bob.v.x reaches 0 m/s`, not `Bob.x reaches -0.6 m`: at its turning point x touches -0.6 m
-    without crossing it, and the step's error decides whether the run reaches it at all (it does not, by 1e-7 m).
-    The velocity crosses zero there, cleanly. Its window, 1.02908951280 to 1.02908951330 s, holds the half period of
-    its own L (the radial pull: 1.0290895130421 s, RK4 at 1e-3 and 5e-4 s agreeing to 7e-13 s); a uniform pull's
-    1.0290897 s is another L and lies outside it.
-17. `world.py check` on an action world names its own integrator in place of the Scene's default (A10.9); the
-    principles report lists constraints under their own heading: ideal, they are variational (d'Alembert).
+    without crossing it, and the step's error decides whether the run reaches it at all (it does not, by 1e-7 m). The
+    velocity crosses zero there, cleanly. Its window, 1.02908951280 to 1.02908951330 s, holds the half period of its own
+    L (the radial pull: 1.0290895130421 s, RK4 at 1e-3 and 5e-4 s agreeing to 7e-13 s). A uniform pull's 1.0290897 s is
+    another L and lies outside it.
+17. `world.py check` on an action world names its own integrator in place of the Scene's default (A10.9). The principles
+    report lists constraints under their own heading: ideal, they are variational (d'Alembert).
 
 
 ## 6. Milestones A2 and A3 (owner, 2026-12-04: focus on the language and get it done)
 
 **A2, phase space in the language.** The principles report gives the Hamiltonian (Legendre transform,
-physics/analytical/hamiltonian.py) and whether H equals E (the turning hoop: H is the Jacobi integral, E is not
-kept); the step's symplectic defect measured (integrators.symplectic_defect); Liouville's theorem shown on a small
-cloud (cloud.py). New rows: `hamiltonian` (a world written as H(q, p)), `show phase_portrait` (q–p, with the
-separatrix where one exists), `show section` (a Poincaré section, section.py). A world: the driven pendulum, its
-section showing the passage to chaos.
+physics/analytical/hamiltonian.py) and whether H equals E (the turning hoop: H is the Jacobi integral, E is not kept).
+The step's symplectic defect measured (integrators.symplectic_defect). Liouville's theorem shown on a small cloud
+(cloud.py). New rows: `hamiltonian` (a world written as H(q, p)), `show phase_portrait` (q–p, with the separatrix where
+one exists), `show section` (a Poincaré section, section.py). A world: the driven pendulum, its section showing the
+passage to chaos.
 
 **A3, the tree of theories.** The root is the Core Theory, the Standard Model coupled to general relativity as an
-effective field theory, its action S = ∫ d⁴x √−g [R/16πG − ¼F² + ψ̄iD̸ψ + |Dφ|² − V(φ) + Yukawa terms], evaluated by
-the path integral; classical least action is its limit ħ → 0. Named gaps beside it: neutrino masses, dark matter,
-the matter–antimatter asymmetry, dark energy as an unexplained constant. The tree (data, with sources): each node a
-theory and its action; each edge a limit with its small parameter and first omitted term (S/ħ ≫ 1 to classical
-fields; GM/rc² to weak-field gravity with post-Newtonian corrections; v/c to Newtonian mechanics; idealizations to
-rigid bodies and contact; coarse-graining to thermodynamics); fitted laws (restitution, friction, drag) marked as not
-derived from the root. `theory` names a node (inferred where the program names none); the principles report walks
-from the node to the root, computing each edge's small parameter from the run with its leading correction, and
-refuses where a parameter is not small. The assumption registry's ids map onto the edges and idealizations. Only the
-nodes the engine implements are stepped; the root is stated, not stepped.
+effective field theory, its action S = ∫ d⁴x √−g [R/16πG − ¼F² + ψ̄iD̸ψ + |Dφ|² − V(φ) + Yukawa terms], evaluated by the
+path integral. Classical least action is its limit ħ → 0. Named gaps beside it: neutrino masses, dark matter, the
+matter–antimatter asymmetry, dark energy as an unexplained constant. The tree (data, with sources): each node a theory
+and its action. Each edge a limit with its small parameter and first omitted term (S/ħ ≫ 1 to classical fields; GM/rc²
+to weak-field gravity with post-Newtonian corrections; v/c to Newtonian mechanics; idealizations to rigid bodies and
+contact; coarse-graining to thermodynamics).
+
+Fitted laws (restitution, friction, drag) marked as not derived from the root. `theory` names a node (inferred where the
+program names none). The principles report walks from the node to the root, computing each edge's small parameter from
+the run with its leading correction, and refuses where a parameter is not small. The assumption registry's ids map onto
+the edges and idealizations. Only the nodes the engine implements are stepped. The root is stated, not stepped.
 
 ## Decisions (milestone A3, 2026-12-04, item 94)
 
 1. Where the tree lives: `physics/theories/` (tree.py, mapping.py), declared Tier 19, the top of the ladder, since its
-   nodes name every tier up to the Core Theory; the run's readings and the inference are `simulation/language/regime.py`,
-   the command `tools/world.py theory FILE`. Reason: the layers (physics reads no run; the simulation reads both).
-2. The refusal rule is the model error's (docs/guides/data.md, item 72); no threshold enters it: a limit is refused where its
-   parameter reaches the radius of its expansion, where the terms stop decreasing (v/c at 1; |U|/(m c^2) at 1/2, the
-   horizon of A15a.1; the rest at 1), on the line of the new A19.7. Below it the walk reports the leading correction.
-   So a Newtonian particle at 0.5 c is reported with its (v/c)^2/4 = 6 % correction, and one past c is refused.
+   nodes name every tier up to the Core Theory. The run's readings and the inference are
+   `simulation/language/regime.py`, the command `tools/world.py theory FILE`. Reason: the layers (physics reads no run;
+   the simulation reads both).
+2. The refusal rule is the model error's (docs/guides/data.md, item 72). No threshold enters it: a limit is refused
+   where its parameter reaches the radius of its expansion, where the terms stop decreasing (v/c at 1; |U|/(m c^2) at
+   1/2, the horizon of A15a.1; the rest at 1), on the line of the new A19.7. Below it the walk reports the leading
+   correction. So a Newtonian particle at 0.5 c is reported with its (v/c)^2/4 = 6 % correction, and one past c is
+   refused.
 3. Which theory a run needs is infer's question: the cheapest node (Newtonian, post-Newtonian, special-relativistic,
    quantum mechanics, classical fields, the Core Theory) whose every term to the root has its correction, times the
-   motion's extent, below the run's precision. The precision: the widest range of a body's place at the stop; else the
-   step's reach, the largest |a| dt^2/2; else the binary64 resolution of the extent. `--precision` overrides it.
-4. The weak-field parameter is |U|/(m c^2), the binding energy over the rest energy, read from the system's potential;
-   it is G M/(r c^2) for gravity and needs no reading of G M from a term written by hand.
+   motion's extent, below the run's precision. The precision: the widest range of a body's place at the stop. Else the
+   step's reach, the largest |a| dt^2/2. Else the binary64 resolution of the extent. `--precision` overrides it.
+4. The weak-field parameter is |U|/(m c^2), the binding energy over the rest energy, read from the system's potential.
+   It is G M/(r c^2) for gravity and needs no reading of G M from a term written by hand.
 5. The classical limit's parameter is hbar t/(m L^2), a wave packet as wide as the motion's extent L spreading over the
-   run (Feynman and Hibbs 1965, problem 3-1); hbar/S with S = m v L vanishes at rest and fails at a turning point.
-6. The parameters and corrections are labelled estimates in binary64 at nominal values; a coefficient of order one
-   where no source computes it is printed "of order". The tree judges the regime; the run's own ranges stay proven.
-7. Mapping: an assumption is a limit (an edge), an idealization, a principle, or the engine's method (arithmetic,
-   units, steps, conventions: no claim about nature); fitted laws (A0.45, A0.50, A7.6, A7.23, A8.1, A8.3, A8.24,
-   A9.27) are marked not derived from the root. m/M is read only where the source is a planet of the registry.
+   run (Feynman and Hibbs 1965, problem 3-1). Hbar/S with S = m v L vanishes at rest and fails at a turning point.
+6. The parameters and corrections are labelled estimates in binary64 at nominal values. A coefficient of order one where
+   no source computes it is printed "of order". The tree judges the regime. The run's own ranges stay proven.
+7. Mapping: an assumption is a limit (an edge), an idealization, a principle, or the engine's method (arithmetic, units,
+   steps, conventions: no claim about nature). Fitted laws (A0.45, A0.50, A7.6, A7.23, A8.1, A8.3, A8.24, A9.27) are
+   marked not derived from the root. m/M is read only where the source is a planet of the registry.
 
 ## 7. Milestone A4: mixed worlds and the map of validity (owner, 2026-12-04)
 
-A node's **domain of validity** is the region of state space where every edge above it has its leading correction
-below the run's precision: D(node) = { state : ε_e(state) < precision for each edge e from the node up }. The domains
-and their boundaries (the edges of validity) make a map over state space; a world's run traces a path through it.
+A node's **domain of validity** is the region of state space where every edge above it has its leading correction below
+the run's precision: D(node) = { state : ε_e(state) < precision for each edge e from the node up }. The domains and
+their boundaries (the edges of validity) make a map over state space. A world's run traces a path through it.
 
-- **Subsystems at their own nodes.** A mixed world declares subsystems (bodies, a gas, a floor, a field); the compiler
+- **Subsystems at their own nodes.** A mixed world declares subsystems (bodies, a gas, a floor, a field). The compiler
   places each at the lowest node whose domain holds its states, on both axes (fundamental limits; coarse-graining).
-- **Crossing an edge mid-run.** The runtime watches each subsystem's small parameters; when one nears its edge the
+- **Crossing an edge mid-run.** The runtime watches each subsystem's small parameters. When one nears its edge the
   subsystem hands over to the node above, by a stated state map (Newtonian momentum to relativistic momentum; a
-  continuum cell to particles by sampling, lossy and labelled), with hysteresis so it does not flap; it may hand back
+  continuum cell to particles by sampling, lossy and labelled), with hysteresis so it does not flap. It may hand back
   down when the parameter falls. Precedent: adaptive resolution in molecular dynamics (AdResS, Praprotnik, Delle Site
   and Kremer 2005), hybrid DSMC–Navier–Stokes solvers, the heterogeneous multiscale method (E and Engquist 2003).
-- **Couplings.** A coupling between subsystems at different nodes takes the theory of their lowest common ancestor
-  in the tree and conserves energy and momentum across the interface; where no ancestor gives the coupling
-  derivably (classical with quantum: QM/MM, Warshel and Levitt 1976, couples them by an approximation), it is
-  labelled an approximation with its own model error.
-- **Out of domain.** A program may force a node (god mode); the compiler reports the intervals of the run that lie
+- **Couplings.** A coupling between subsystems at different nodes takes the theory of their lowest common ancestor in
+  the tree and conserves energy and momentum across the interface. Where no ancestor gives the coupling derivably
+  (classical with quantum: QM/MM, Warshel and Levitt 1976, couples them by an approximation), it is labelled an
+  approximation with its own model error.
+- **Out of domain.** A program may force a node (god mode). The compiler reports the intervals of the run that lie
   outside that node's domain and the error accepted there.
 - **Output.** A validity map per run: for each subsystem, its node over time, each edge crossed and its margin, as a
   terse table from `world.py theory --map` and a band under the sandbox's time bar.
@@ -222,279 +225,325 @@ and their boundaries (the edges of validity) make a map over state space; a worl
 ## Decisions (milestone A, part C, 2026-12-04, item 94)
 
 C1. The doubled Richardson estimate of an action watch's event (decision 15) is replaced. The undoubled window was
-    centred at the main run's time with half-width the estimated error, which puts the truth on the window's edge, so
-    any higher term put it outside (5e-10 s on ROD_PENDULUM). Now the system also runs at h/4 (the quarter run, kept
-    only for an action world); each run's event time t1, t2, t4 is found on its own substep's quintic; the order-p term
-    is eliminated twice, R_a from (t1, t2) and R_b from (t2, t4); the event is reported at R_b with the window
+centred at the main run's time with half-width the estimated error, which puts the truth on the window's edge, so any
+higher term put it outside (5e-10 s on ROD_PENDULUM). Now the system also runs at h/4 (the quarter run, kept only for an
+action world). Each run's event time t1, t2, t4 is found on its own substep's quintic.
+
+The order-p term is eliminated twice, R_a from (t1, t2) and R_b from (t2, t4). The event is reported at R_b with the
+window
     |R_a - R_b| plus the widest interpolation estimate. Derivation: with e_a - e_b = R_a - R_b and |e_b| <= |e_a|/2
     (the order-r term, r = p + 2 for a symmetric step, falls by 2^r), |e_b| <= |R_a - R_b|. The asymptotic range is
     checked on the leading term, (t2 - t1)/(t4 - t2) >= 2, else the window is infinite. No factor. A proven bound
     (Verlet's local truncation by interval Taylor remainders, accumulated by the step map's Lipschitz constant) was
     weighed and left: its growth factor exp(L t) widens ROD_PENDULUM's window to about 1e-5 s, and the a priori
     enclosure of each step for a general action world is a sprint of its own; it stays open.
-C2. The two axes live in `physics/theories/grid.py` beside the tree: axis one is the tree read as a graph (Newtonian
-    has two parents, post-Newtonian and, gravity off, special-relativistic, by (v/c)^2/4), axis two the grain
-    (particles; continuum by Kn^2 and 1/sqrt(N); lumped by tau/t, Incropera's lumped capacitance). A place is a pair;
-    its domain of validity is every term above it on both axes, its margin the precision share over the largest
-    correction (A4's predicate); a coupling lives at the lowest common ancestor, and one that meets only at the Core
-    Theory (classical with quantum) is flagged not derivable. STATE_MAPS hold the map across Newtonian <-> special
-    for A4's handover. The tree's own infer is unchanged. Reason: A4's runtime needs a predicate per place and a
-    lowest common ancestor; the tree's single parent could not give Newtonian -> special.
-C3. Surface: `subsystem NAME` (capacity, temperature, relaxation, grain lumped) and a `dissipation`'s block slot
-    `into NAME`. The motion is the implicit subsystem at (theory, particles). Reason: no new grammar; a block slot.
-C4. The energy a dissipation takes, P = q_dot . dR/dq_dot by one dual, is integrated per run (h, h/2, h/4) by the
-    trapezoid with Euler-Maclaurin's end correction (order four, as RK4); T = T0 + U/C; P >= 0 checked on A19.8's
-    line every substep; the balance E0 - E - U closes by C1's Richardson rule. (FRICTION_HEATS_FLOOR stopped at 0.4 s,
-    before the first turn; D3 lifts it.)
+C2. The two axes live in `physics/theories/grid.py` beside the tree: axis one is the tree read as a graph (Newtonian has
+two parents, post-Newtonian and, gravity off, special-relativistic, by (v/c)^2/4), axis two the grain (particles;
+continuum by Kn^2 and 1/sqrt(N); lumped by tau/t, Incropera's lumped capacitance). A place is a pair. Its domain of
+validity is every term above it on both axes, its margin the precision share over the largest correction (A4's
+predicate). A coupling lives at the lowest common ancestor, and one that meets only at the Core Theory (classical with
+quantum) is flagged not derivable.
+
+STATE_MAPS hold the map across Newtonian <-> special for A4's handover. The tree's own infer is unchanged. Reason: A4's
+runtime needs a predicate per place and a lowest common ancestor. The tree's single parent could not give Newtonian ->
+special. C3.
+
+Surface: `subsystem NAME` (capacity, temperature, relaxation, grain lumped) and a `dissipation`'s block slot `into
+NAME`. The motion is the implicit subsystem at (theory, particles). Reason: no new grammar; a block slot. C4. The energy
+a dissipation takes, P = q_dot . dR/dq_dot by one dual, is integrated per run (h, h/2, h/4) by the trapezoid with
+Euler-Maclaurin's end correction (order four, as RK4).
+
+T = T0 + U/C. P >= 0 checked on A19.8's line every substep. The balance E0 - E - U closes by C1's Richardson rule.
+(FRICTION_HEATS_FLOOR stopped at 0.4 s, before the first turn; D3 lifts it.)
 
 ## Decisions (milestone A4, 2026-12-04, item 94)
 
 A4.1. `theory adaptive` with a block `precision SHARE` builds the world in each stepped theory of axis one (Newtonian,
-      special-relativistic: action_world.VARIANTS), starts it in the cheapest whose domain holds its start, and after
-      each Scene step reads its margin (simulation/handover.py). The share is the program's, as a relative precision,
-      since the precision of a run is not known before it runs.
-A4.2. Hand up where the margin falls to 1, along a binding edge whose parent the engine steps (a term that binds on
-      two edges, Newtonian -> post-Newtonian and -> special, goes to special; post-Newtonian is not stepped by the
-      action). Hand down where the theory below holds again with its correction falling over the step: the falling
-      condition is the hysteresis, no band enters. The crossing time is the margin's linear interpolation over the
-      step, an estimate; the handover itself acts at the step's end.
-A4.3. (Replaced by D1.) The state map kept x and v and recomputed p, so p jumped by gamma (x 1.02065 at v/c = 0.2).
-A4.4. The special-relativistic kinetic term is m c^2 beta^2/(1 + sqrt(1 - beta^2)) (no cancellation at small v); its
-      Legendre transform is inverted in closed form, v = p/sqrt(m^2 + p^2/c^2), so special stepping holds free
-      particles alone in Cartesian coordinates (a constraint or a coordinate is refused); it steps by the implicit
-      midpoint rule (A10.9: M moves with v).
-A4.5. `world.py theory --map FILE` prints the stretches (subsystem, theory, from, to, margin at the end) and each
-      crossing (time, step, edge, parameter, correction, share, margins, map); a world in one theory prints its
-      subsystems' places, couplings and the energy balance.
+special-relativistic: action_world.VARIANTS), starts it in the cheapest whose domain holds its start, and after each
+Scene step reads its margin (simulation/handover.py). The share is the program's, as a relative precision, since the
+precision of a run is not known before it runs. A4.2. Hand up where the margin falls to 1, along a binding edge whose
+parent the engine steps (a term that binds on two edges, Newtonian -> post-Newtonian and -> special, goes to special;
+post-Newtonian is not stepped by the action). Hand down where the theory below holds again with its correction falling
+over the step: the falling condition is the hysteresis, no band enters.
+
+The crossing time is the margin's linear interpolation over the step, an estimate. The handover itself acts at the
+step's end. A4.3. (Replaced by D1.) The state map kept x and v and recomputed p, so p jumped by gamma (x 1.02065 at v/c
+= 0.2). A4.4.
+
+The special-relativistic kinetic term is m c^2 beta^2/(1 + sqrt(1 - beta^2)) (no cancellation at small v). Its Legendre
+transform is inverted in closed form, v = p/sqrt(m^2 + p^2/c^2), so special stepping holds free particles alone in
+Cartesian coordinates (a constraint or a coordinate is refused). It steps by the implicit midpoint rule (A10.9: M moves
+with v). A4.5. `world.py theory --map FILE` prints the stretches (subsystem, theory, from, to, margin at the end) and
+each crossing (time, step, edge, parameter, correction, share, margins, map). A world in one theory prints its
+subsystems' places, couplings and the energy balance.
+
 C5. `world.py theory --verify` runs an action world in each theory the engine steps it in (Newtonian, special) by
-    replacing its JSON's theory, measures each neighbour pair's largest distance apart over the run, and picks the
-    lowest theory whose measured difference is within the precision; a Scene body (Tiers 0 and 1) is stepped in
-    Newtonian alone, so it is chosen by its estimate. The observable is the particles' places, so FAST_PARTICLE,
-    coasting at c/2, measures 0 m against an estimate of 9.37 m: the estimate bounds the kinetic energy's correction,
-    which a coasting place never feels.
+replacing its JSON's theory, measures each neighbour pair's largest distance apart over the run, and picks the lowest
+theory whose measured difference is within the precision. A Scene body (Tiers 0 and 1) is stepped in Newtonian alone, so
+it is chosen by its estimate. The observable is the particles' places, so FAST_PARTICLE, coasting at c/2, measures 0 m
+against an estimate of 9.37 m: the estimate bounds the kinetic energy's correction, which a coasting place never feels.
 C6. The 12 corpus programs of Tiers 5, 8, 13b and 15a that failed print-and-relower were not in canonical order: the
-    printer moves settings of one phase (planet before relativity, restitution after the bodies) and the form keeps
-    the source's order of its constructs and of one phase's calls, which carry no meaning between independent
-    settings. The programs are written in canonical form (fmt), so printing them is the identity; the printer is
-    unchanged. Left open: the printer folds a trailing `# not yet` comment into the body block above it.
+printer moves settings of one phase (planet before relativity, restitution after the bodies) and the form keeps the
+source's order of its constructs and of one phase's calls, which carry no meaning between independent settings.
+
+The programs are written in canonical form (fmt), so printing them is the identity. The printer is unchanged. Left open:
+the printer folds a trailing `# not yet` comment into the body block above it.
 
 ## Decisions (milestone A4, part B, 2026-12-04, item 94)
 
 D1. The handover maps phase space: each run's (q, p) carries over and the new theory derives v (grid.STATE_MAPS).
-    Reason: the canonical momentum is continuous. Under one force both theories obey dp/dt = F, so p = F t in each.
-    Up the edge v = p/sqrt(m^2 + p^2/c^2), so v drops by 1/sqrt(1 + beta^2): x 0.980555 at v/c = 0.2001 on
-    PROBE_PAST_POINT_THREE_C. Its final v/c is 0.707351, within 8e-6 m/s of the exact v = F t/sqrt(m^2 + (F t/c)^2);
-    the window is Richardson's |R_a - R_b| (0 here: implicit midpoint is exact for p under a constant force) plus the
-    rounding of n steps, n eps |v| (1.4e-4 m/s). The Newtonian stretch has no error in p, so the map loses nothing.
-D2. The top stretch's margin is read against the edges above it: special -> classical fields by |U|/(m c^2), and
-    classical fields -> Core Theory by hbar t/(m L^2). U is the planet's pull from its centre, G M/(R + h). It is
-    the only potential the rows mark as gravity. A `potential` row's zero is the program's, so its |U|/m measures
-    nothing and reads 0. The quantum term takes the lightest mass, the time since the start and L the farthest
-    displacement from the start. The map names the binding term: PROBE_PAST_POINT_THREE_C ends at 8.79e+51
-    (hbar t/(m L^2)).
+Reason: the canonical momentum is continuous. Under one force both theories obey dp/dt = F, so p = F t in each. Up the
+edge v = p/sqrt(m^2 + p^2/c^2), so v drops by 1/sqrt(1 + beta^2): x 0.980555 at v/c = 0.2001 on
+PROBE_PAST_POINT_THREE_C.
+
+Its final v/c is 0.707351, within 8e-6 m/s of the exact v = F t/sqrt(m^2 + (F t/c)^2). The window is Richardson's |R_a -
+R_b| (0 here: implicit midpoint is exact for p under a constant force) plus the rounding of n steps, n eps |v| (1.4e-4
+m/s). The Newtonian stretch has no error in p, so the map loses nothing. D2. The top stretch's margin is read against
+the edges above it: special -> classical fields by |U|/(m c^2), and classical fields -> Core Theory by hbar t/(m L^2).
+
+U is the planet's pull from its centre, G M/(R + h). It is the only potential the rows mark as gravity. A `potential`
+row's zero is the program's, so its |U|/m measures nothing and reads 0. The quantum term takes the lightest mass, the
+time since the start and L the farthest displacement from the start. The map names the binding term:
+PROBE_PAST_POINT_THREE_C ends at 8.79e+51 (hbar t/(m L^2)).
+
 D3. Coulomb's friction is set-valued at rest (A19.10), stepped event-driven, not regularized. A regularization
-    (tanh(v/eps)) is stiff at small eps and leaves creep of order eps; the event-driven solution is the exact
-    solution of the set-valued law (Moreau's sweeping process in one dimension; Pfeiffer and Glocker, Multibody
-    Dynamics with Unilateral Contacts, 1996, chapter 7). Within a slip RK4 steps the smooth force. Where q_dot . d
-    falls to zero, bisection on the step's length finds the stop to float spacing; q_dot is set to 0; the stick test
-    is f . w <= R(w). Each run (h, h/2, h/4) finds its own stops, and the ledger integrates each piece with the
-    force held through the stop, so the balance keeps order four. FRICTION_HEATS_FLOOR (spring now 50 N/m, run to
-    2 s) turns four times and sticks at x = 0.00406651 m at 1.0849 s, 7.5e-13 m from the closed form. The sheet's U
-    is the mechanical loss to 6.4e-11 J. The balance closes: 6.1e-14 +- 1.8e-13 J, ratio 15.3 (order 4: 16).
-D4. Special-relativistic stepping holds any potential of the rows; the defect was in the implicit midpoint's stop
-    test. It compared each Newton correction to the largest |z| over q and p together, so a momentum of 1e6 kg m/s
-    beside a place of 1 m was held to the place's rounding and never converged. The test is now relative within
-    each block, q and p. SPRING_PAST_POINT_THREE_C (1 kg, 1e17 N/m, A = 1 m) hands up at v/c = 0.2, down near the
-    turn and up again, with its force kept. Its peak 0.766253 c matches gamma = 1 + E/(m c^2) from the handover's
-    (q, p) to 1e-6. Against the exact start it differs by 7e-5: the Newtonian stretch's model error, within the share.
+(tanh(v/eps)) is stiff at small eps and leaves creep of order eps. The event-driven solution is the exact solution of
+the set-valued law (Moreau's sweeping process in one dimension; Pfeiffer and Glocker, Multibody Dynamics with Unilateral
+Contacts, 1996, chapter 7). Within a slip RK4 steps the smooth force.
+
+Where q_dot . d falls to zero, bisection on the step's length finds the stop to float spacing. Q_dot is set to 0. The
+stick test is f . w <= R(w). Each run (h, h/2, h/4) finds its own stops, and the ledger integrates each piece with the
+force held through the stop, so the balance keeps order four. FRICTION_HEATS_FLOOR (spring now 50 N/m, run to 2 s) turns
+four times and sticks at x = 0.00406651 m at 1.0849 s, 7.5e-13 m from the closed form.
+
+The sheet's U is the mechanical loss to 6.4e-11 J. The balance closes: 6.1e-14 +- 1.8e-13 J, ratio 15.3 (order 4: 16).
+D4. Special-relativistic stepping holds any potential of the rows. The defect was in the implicit midpoint's stop test.
+
+It compared each Newton correction to the largest |z| over q and p together, so a momentum of 1e6 kg m/s beside a place
+of 1 m was held to the place's rounding and never converged. The test is now relative within each block, q and p.
+SPRING_PAST_POINT_THREE_C (1 kg, 1e17 N/m, A = 1 m) hands up at v/c = 0.2, down near the turn and up again, with its
+force kept. Its peak 0.766253 c matches gamma = 1 + E/(m c^2) from the handover's (q, p) to 1e-6. Against the exact
+start it differs by 7e-5: the Newtonian stretch's model error, within the share.
 
 ## Decisions (milestone A4, part C, 2026-12-05, item 94)
 
-A4.6. Out of domain (god mode). A program that names `theory newtonian` or `theory special` forces that node. After
-      the run, each particle's margin in the forced node's domain is read at every step (handover.readings: the
-      particle's own speed, mass, reach and pull), at the program's `precision` where it states one, else at the share
-      1e-3, labelled "default". A stretch is a run of steps with margin <= 1. Where a stretch exists, the same program
-      runs as `theory adaptive` at the same share, and the error accepted is the largest distance apart of the
-      particle's places and of its speeds, sample by sample, within the stretch, a measurement.
-      `world.py theory --map` and `world.py run` print it. PROBE_FORCED_NEWTONIAN: outside from 0.6 s to 3 s,
-      7.71e7 m and 8.79e7 m/s apart at the end (Newton's v passes c at 3 s, where the margin reads 0).
-A4.7. Each particle of an adaptive world is a subsystem of its own on axis one and crosses alone; no new grammar.
-      The world holds one system per tuple of the particles' theories (action_world.Variants, built when a handover
-      first needs it); its kinetic term is each particle's own, 1/2 m v^2 or m c^2 beta^2/(1 + sqrt(1 - beta^2)), and
-      the inverse Legendre map is each particle's own (v = p/m, or v = p/sqrt(m^2 + p^2/c^2)). A row that joins
-      particles is a coupling; it lives at the lowest common ancestor of the highest place each particle reached
-      (grid.lca), special relativity for Newtonian with special, where a potential row is the instantaneous action at
-      a distance of spec A5. The balance across it, read from the Scene's steps: the third law (the row's forces summed
-      over the particles, a share of its largest), each particle's impulse through it by the trapezoid, the total
-      momentum against the outside rows' impulse, H within each stretch on the scale of the largest p^2/2m, and H's
-      jump at each crossing as a share of p^2/2m (the edge's model error, (v/c)^2/4 at the crossing).
-      PROBES_ON_A_SPRING (1000 kg each, 1 N/m, the lead pushed by 1e11 N): the lead hands up at 0.5996 s, the trailer
-      stays Newtonian to 3 s (margin 2.3e4); third law 0; sum p - F t = 0.0059 kg m/s of 3e11; H drifts 2.5e-10 and
-      5.5e-9 of p^2/2m in the two stretches and jumps 0.0098 of p^2/2m at the crossing.
-A4.8. A handover rebases the kept quantities' start at the crossing: each theory keeps its own H, so the Noether
-      table judges each stretch from its crossing on, and H's jump there, the edge's model error, is logged with the
-      handover and shown in the map. Before, the jump (1.77e16 J on PROBES_ON_A_SPRING, 0.0098 of p^2/2m) flagged the
-      energy as broken in the sandbox.
+A4.6. Out of domain (god mode). A program that names `theory newtonian` or `theory special` forces that node. After the
+run, each particle's margin in the forced node's domain is read at every step (handover.readings: the particle's own
+speed, mass, reach and pull), at the program's `precision` where it states one, else at the share 1e-3, labelled
+"default". A stretch is a run of steps with margin <= 1.
+
+Where a stretch exists, the same program runs as `theory adaptive` at the same share, and the error accepted is the
+largest distance apart of the particle's places and of its speeds, sample by sample, within the stretch, a measurement.
+`world.py theory --map` and `world.py run` print it. PROBE_FORCED_NEWTONIAN: outside from 0.6 s to 3 s, 7.71e7 m and
+8.79e7 m/s apart at the end (Newton's v passes c at 3 s, where the margin reads 0). A4.7. Each particle of an adaptive
+world is a subsystem of its own on axis one and crosses alone; no new grammar. The world holds one system per tuple of
+the particles' theories (action_world.Variants, built when a handover first needs it).
+
+Its kinetic term is each particle's own, 1/2 m v^2 or m c^2 beta^2/(1 + sqrt(1 - beta^2)), and the inverse Legendre map
+is each particle's own (v = p/m, or v = p/sqrt(m^2 + p^2/c^2)). A row that joins particles is a coupling. It lives at
+the lowest common ancestor of the highest place each particle reached (grid.lca), special relativity for Newtonian with
+special, where a potential row is the instantaneous action at a distance of spec A5. The balance across it, read from
+the Scene's steps: the third law (the row's forces summed over the particles, a share of its largest), each particle's
+impulse through it by the trapezoid, the total momentum against the outside rows' impulse, H within each stretch on the
+scale of the largest p^2/2m, and H's jump at each crossing as a share of p^2/2m (the edge's model error, (v/c)^2/4 at
+the crossing). PROBES_ON_A_SPRING (1000 kg each, 1 N/m, the lead pushed by 1e11 N): the lead hands up at 0.5996 s, the
+trailer stays Newtonian to 3 s (margin 2.3e4); third law 0.
+
+Sum p - F t = 0.0059 kg m/s of 3e11. H drifts 2.5e-10 and 5.5e-9 of p^2/2m in the two stretches and jumps 0.0098 of
+p^2/2m at the crossing. A4.8. A handover rebases the kept quantities' start at the crossing: each theory keeps its own
+H, so the Noether table judges each stretch from its crossing on, and H's jump there, the edge's model error, is logged
+with the handover and shown in the map. Before, the jump (1.77e16 J on PROBES_ON_A_SPRING, 0.0098 of p^2/2m) flagged the
+energy as broken in the sandbox.
+
 A4.9. The sandbox's band (viz/theory_band.py) sits under the run bar, one 12 px row a subsystem, Newtonian pale blue,
-      special relativity orange, the run's end (its stop time) at the right, each crossing a red tick; hovering a tick
-      shows the edge, the parameter's value, the correction against the share and the margin across the step;
-      hovering a stretch shows its theory and its margin at its end. It reads simulation.handover.band(scene) and
-      hides where no system hands over.
-A4.10. ROD_PENDULUM's watch test failed on main from a defect in the code; the expectation holds. The stage split (pipeline's
-      lower_stage) dropped action.with_its_integrator, so a world of the action's rows kept the Scene's default
-      integrator name (explicit Euler) in its form while the world was stepped by its own. Restored in lower_stage.
-      The watch's window holds the world's own half period, 1.0290895130 s, and is under 1e-9 s wide.
+special relativity orange, the run's end (its stop time) at the right, each crossing a red tick. Hovering a tick shows
+the edge, the parameter's value, the correction against the share and the margin across the step. Hovering a stretch
+shows its theory and its margin at its end. It reads simulation.handover.band(scene) and hides where no system hands
+over.
+
+A4.10. ROD_PENDULUM's watch test failed on main from a defect in the code; the expectation holds. The stage split
+(pipeline's lower_stage) dropped action.with_its_integrator, so a world of the action's rows kept the Scene's default
+integrator name (explicit Euler) in its form while the world was stepped by its own. Restored in lower_stage. The
+watch's window holds the world's own half period, 1.0290895130 s, and is under 1e-9 s wide.
+
 A4.11. The reference's entries for `theory`, `dissipation` and `subsystem` carry prose: a construct row may hold
-      `semantics` and `constraints` texts (simulation/language/tables.py), printed by tools/language_docs.py under
-      its headings, written in ASD-STE100 sentences; the specification gives 5.15 to 5.17 in its own form. Left open:
-      E447 is emitted for an adaptive world with no precision, and the error table names E447 for another refusal
-      (an expression the action cannot hold); one of them needs its own code.
+`semantics` and `constraints` texts (simulation/language/tables.py), printed by tools/language_docs.py under its
+headings, written in ASD-STE100 sentences. The specification gives 5.15 to 5.17 in its own form. Left open: E447 is
+emitted for an adaptive world with no precision, and the error table names E447 for another refusal (an expression the
+action cannot hold). One of them needs its own code.
 
 ## Decisions (milestone A2, 2026-12-05, item 94)
 
-A2.1. The principles report has a section "Phase space (Hamilton)". It gives H = p . q_dot - L at p = dL/dq_dot and
-      says whether H = E: H = E where the places hold no t; on a moving constraint H is the Jacobi integral and E is
-      not kept (TURNING_HOOP: H = -0.1091654544 J kept to 3.6e-10, E from -0.0632 J to -0.0610 J). After a run of a
-      world of the action's rows it measures, at the start, the Scene's substep map: max |Phi^T Omega Phi - Omega|
-      against a labelled rounding estimate 4 (2n)^2 EPS max(1, |Phi|)^2, and det Phi - 1. Liouville: a loop of 32
-      states about the start (half-axes 1e-3 of the start's scale in q1 and p1, the p scale at least sqrt(2 M11 |H|)),
-      carried 200 substeps or the run's count. The polygon's own area moves by O(N^-2) as the loop bends, so the
-      report gives the change of the curve's area by Richardson's rule on the change itself (loops of every point,
-      every 2nd and every 4th) and bounds it by that rule's own error plus count x 16 EPS of the area, an estimate.
-      Hoop: change -1e-9 of the area, bound 1.5e-8; the damped oscillator (RK4): -0.15, "falls". The Guide (no run)
-      gives H and H = E and points to tools/world.py principles for the rest.
-A2.2. The report's figures go through table.num and table.span: a quantity with a range prints "value [low, high]"
-      to the range's leading figure; one with no width and a float print 10 significant digits with no exponent
-      padding. The Guide's "-1e+11 (+- 0)" is gone.
-A2.3. A `hamiltonian NAME expr` row writes the kinetic part as H(q, p, t); `p(q)` is the momentum conjugate to a
-      `coordinate` row's q, in J s (a coordinate is of dimension 1). The particles' masses then add no 1/2 m |v|^2;
-      the potential rows and the planet's pull add to H as to any world. The compiler takes H0, g = dH/dp and
-      K = d2H/dp2 at p = 0 by nested duals and steps L = 1/2 q_dot.K^-1 q_dot - g.K^-1 q_dot + 1/2 g.K^-1 g - H0, H's
-      Legendre transform, so the integrators, the report and the watches need nothing new. Reason: one machine for
-      both forms, and Hamilton's equations of the H written are those of its L. A10.4 on the line: K positive
-      definite (Cholesky) and H at a probe p = K^-1/2 equal to its quadratic form to 1e-9 of H's scale, at the start;
-      a failing world stops with E801. A coordinate starts from `start` and `rate`; p follows. The report compares
-      dH/dp and -dH/dq of the H written with the compiler's at the start (PENDULUM_BY_HAMILTONIAN: 0 and 0). That
-      world turns back in [1.0290895128, 1.0290895133] s, the window of ROD_PENDULUM.
+A2.1. The principles report has a section "Phase space (Hamilton)". It gives H = p . q_dot - L at p = dL/dq_dot and says
+whether H = E: H = E where the places hold no t. On a moving constraint H is the Jacobi integral and E is not kept
+(TURNING_HOOP: H = -0.1091654544 J kept to 3.6e-10, E from -0.0632 J to -0.0610 J). After a run of a world of the
+action's rows it measures, at the start, the Scene's substep map: max |Phi^T Omega Phi - Omega| against a labelled
+rounding estimate 4 (2n)^2 EPS max(1, |Phi|)^2, and det Phi - 1.
+
+Liouville: a loop of 32 states about the start (half-axes 1e-3 of the start's scale in q1 and p1, the p scale at least
+sqrt(2 M11 |H|)), carried 200 substeps or the run's count. The polygon's own area moves by O(N^-2) as the loop bends, so
+the report gives the change of the curve's area by Richardson's rule on the change itself (loops of every point, every
+2nd and every 4th) and bounds it by that rule's own error plus count x 16 EPS of the area, an estimate. Hoop: change
+-1e-9 of the area, bound 1.5e-8. The damped oscillator (RK4): -0.15, "falls". The Guide (no run) gives H and H = E and
+points to tools/world.py principles for the rest.
+
+A2.2. The report's figures go through table.num and table.span: a quantity with a range prints "value [low, high]" to
+the range's leading figure. One with no width and a float print 10 significant digits with no exponent padding. The
+Guide's "-1e+11 (+- 0)" is gone. A2.3.
+
+A `hamiltonian NAME expr` row writes the kinetic part as H(q, p, t); `p(q)` is the momentum conjugate to a `coordinate`
+row's q, in J s (a coordinate is of dimension 1). The particles' masses then add no 1/2 m |v|^2. The potential rows and
+the planet's pull add to H as to any world. The compiler takes H0, g = dH/dp and K = d2H/dp2 at p = 0 by nested duals
+and steps L = 1/2 q_dot.K^-1 q_dot - g.K^-1 q_dot + 1/2 g.K^-1 g - H0, H's Legendre transform, so the integrators, the
+report and the watches need nothing new. Reason: one machine for both forms, and Hamilton's equations of the H written
+are those of its L.
+
+A10.4 on the line: K positive definite (Cholesky) and H at a probe p = K^-1/2 equal to its quadratic form to 1e-9 of H's
+scale, at the start. A failing world stops with E801. A coordinate starts from `start` and `rate`; p follows. The report
+compares dH/dp and -dH/dq of the H written with the compiler's at the start (PENDULUM_BY_HAMILTONIAN: 0 and 0). That
+world turns back in [1.0290895128, 1.0290895133] s, the window of ROD_PENDULUM.
+
 A2.4. A world of a `hamiltonian` row steps Hamilton's equations from H itself (ActionSystem.hamiltonian, velocities,
-      phase_velocity: one seed a component); the Legendre transform to L stays for the momenta at the start and for
-      the report. Reason: the run logs H every step, and through L it cost 21 ms a step on DRIVEN_PENDULUM; direct,
-      2.6 ms (1.8 ms with the masses' own T). d2H/dp_i dp_j is taken only where one additive term holds both momenta.
+phase_velocity: one seed a component). The Legendre transform to L stays for the momenta at the start and for the
+report. Reason: the run logs H every step, and through L it cost 21 ms a step on DRIVEN_PENDULUM. Direct, 2.6 ms (1.8 ms
+with the masses' own T). d2H/dp_i dp_j is taken only where one additive term holds both momenta.
+
 A2.5. `show phase_portrait` and `show section` are header words (Preset.SHOWS; a program that is no preset reads them
-      from its header, viz/programs.py). Each gives the one panel the phase view's whole area. The portrait's grid
-      and the separatrix are simulation.action_world.portrait: the saddles are sought on the curve q_dot = 0 within
-      2 pi of the path for an angle (three widths of it otherwise), where p_dot passes from - to +, each by 60
-      bisections; the nearest on each side of the path and any inside it are kept, the range widened to hold them and
-      the separatrix's widest p (H quadratic about p*). The section is simulation.action_world.section_points: the
-      stroboscopic map of a world whose every cos(omega t) or sin(omega t) has one omega, the run's own states at
-      t = k T where T is a whole number of steps to 1e-6 (else refused with the reason); an angle wrapped to
-      [-pi, pi). Both are read in simulation/, drawn in viz/. These sit in action_world.py, inside this lane's files;
-      lagrangian_systems.phase keeps its own grid. Screenshots: docs/language/screenshots/show_phase_portrait.png
-      (ROD_PENDULUM: separatrix H = 9.82202 J through +-pi), show_section.png.
+from its header, viz/programs.py). Each gives the one panel the phase view's whole area. The portrait's grid and the
+separatrix are simulation.action_world.portrait: the saddles are sought on the curve q_dot = 0 within 2 pi of the path
+for an angle (three widths of it otherwise), where p_dot passes from - to +, each by 60 bisections. The nearest on each
+side of the path and any inside it are kept, the range widened to hold them and the separatrix's widest p (H quadratic
+about p*). The section is simulation.action_world.section_points: the stroboscopic map of a world whose every cos(omega
+t) or sin(omega t) has one omega, the run's own states at t = k T where T is a whole number of steps to 1e-6 (else
+refused with the reason).
+
+An angle wrapped to [-pi, pi). Both are read in simulation/, drawn in viz/. These sit in action_world.py, inside this
+lane's files. Lagrangian_systems.phase keeps its own grid. Screenshots:
+docs/language/screenshots/show_phase_portrait.png (ROD_PENDULUM: separatrix H = 9.82202 J through +-pi),
+show_section.png.
+
 A2.6. worlds/action/DRIVEN_PENDULUM.scene: three 1 m pendulums, each pivot moved as X = -A cos(pi rad/s t) (T = 2 s,
-      near the free period), A = 5 mm, 6 cm, 30 cm, written as one `hamiltonian` row in the pivot's frame, the
-      shaking a potential m A omega^2 cos(omega t) x; start 2.5 rad at rest; step 5 ms (T = 400 steps; omega h =
-      0.016, Stormer-Verlet's energy error ~ (omega h)^2/24 = 1e-5 of E, below the structures shown), 60 periods.
-      From the run: each energy at the section spreads by 0.11 J, 1.5 J and 24 J; the third passes the separatrix
-      m g l = 9.82 J (from -4.2 J to 19.5 J) and turns over. The sign sits in the drive's phase since a phrase does
-      not open with a negated factor. Screenshot: docs/language/screenshots/DRIVEN_PENDULUM.png.
-A2.7. E447 keeps the expression the action cannot hold (a sample, a record, a member other than v and the axes, more
-      than one expression). An adaptive world with no `precision` is E448 (types, action A4), with its row in
-      codes.toml and language_spec.md 4.4 and the golden tests/language/golden/E448_adaptive_without_precision; the
-      specification's 5.15 names E448. The table holds 100 codes.
+near the free period), A = 5 mm, 6 cm, 30 cm, written as one `hamiltonian` row in the pivot's frame, the shaking a
+potential m A omega^2 cos(omega t) x. Start 2.5 rad at rest. Step 5 ms (T = 400 steps; omega h = 0.016, Stormer-Verlet's
+energy error ~ (omega h)^2/24 = 1e-5 of E, below the structures shown), 60 periods. From the run: each energy at the
+section spreads by 0.11 J, 1.5 J and 24 J. The third passes the separatrix m g l = 9.82 J (from -4.2 J to 19.5 J) and
+turns over.
+
+The sign sits in the drive's phase since a phrase does not open with a negated factor. Screenshot:
+docs/language/screenshots/DRIVEN_PENDULUM.png. A2.7. E447 keeps the expression the action cannot hold (a sample, a
+record, a member other than v and the axes, more than one expression). An adaptive world with no `precision` is E448
+(types, action A4), with its row in codes.toml and language_spec.md 4.4 and the golden
+tests/language/golden/E448_adaptive_without_precision.
+
+The specification's 5.15 names E448. The table holds 100 codes.
 
 ## Decisions (milestone A5, Tier 2 through the action, 2026-12-05, item 94)
 
-A5.1. An action watch has no object ids: it names an ActionPart. `readings.watch_label` reads the part's name and
-      gives the unit from the kind (m, m/s; a coordinate has dimension 1). Before, a world with an action watch
-      (ROD_PENDULUM) stopped the sandbox with an IndexError; now 14 of 14 action worlds open
-      (tools/screenshot.py sandbox FILE stop).
-A5.2. `pi` is a constant: a row of functions.toml with no arguments, `constant = true` and a `source` (binary64
-      math.pi, +- half an ulp, mathematics.angles.PI). The parser reads a bare constant as a call with no
-      arguments, so the checker's names and types need no change (names.py and check.py are another lane's), and
-      the printer writes it bare. A unit follows a number only: `pi * 1 rad/s`. The reference has a table
-      "Constants"; the specification gives it under S17.
-A5.3. A reusable expression is a `let`: a let of the program's own numbers (`let omega = pi * 1 rad/s`,
-      `let inertia = bob * length^2`) serves in every action row, and a let's name alone fills a block slot
-      (`mass bob`; action.py read only an expression there before). A let that names t or a particle is refused
-      (E305) by names.py, which this lane does not edit; DRIVEN_PENDULUM's three shaking rows are one row,
-      `pull * cos(omega * t) * (0.005 m * Small.x + 0.06 m * Middle.x + 0.3 m * Large.x)`, the same field summed.
-      Its run differs from the old program in the last bit (5e-14 in p at 10 s, the sum reassociated); the section's
-      spreads read 0.113 J, 1.52 J and 23.7 J (from -4.22 J to 19.5 J), as the description states. Left open for
-      the checker's lane: a let of t and the places.
-A5.4. Machine-printed pi: DRIVEN_PENDULUM and the tutorial's 02_angle_radians (`pi * 0.25 rad`) are rewritten.
-      MOON_LIBRATION's `tilt 6.283185307179587e-06 rad (exactly)` and the frozen corpus copies stay: they are the
-      preset's own binary64 values, printed by the translator, and `exactly` is their contract with the preset's
-      parity; `pi` carries a range.
-A5.5. Tier 2 lowers through the IR (ACTION_TIERS 0 to 2). A force given as a vector is uniform in space, so it is
-      the gradient of U = -F . x: a potential term. A scheduled force is the same term with
-      t in L (A0.26): Lagrange's equations of L(q, q_dot, t) give m a = F(t), so the push in time is variational too;
-      the report gives the time shift as broken. Reason: a force is non-variational only where no U(q, t)
-      gives it (drag, a force of the velocity); Tier 2's programs hold no such force, so no Rayleigh or
-      Lagrange–d'Alembert term enters yet. A pair is U = -F . (x1 - x2), of the relative place; with the third law
-      off (A2.19) it is -F . x1.
-A5.6. The Scene steps a body by its action with f, the sum of its named forces, read at the step's start and held
-      over it (A0.26), as -f . x in its particle system (`particle_system(..., forced=True)`); a change of f makes
-      the system again. The Scene keeps the bookkeeping of forces (names, schedules, pairs, the third law); the IR's
-      terms give the report's systems (`action_world.forced_system`) and the check of the accelerations at the start.
-      A constraint's force on such a body is refused (A10.9).
-A5.7. A2.3 (Aristotle's v = F/k) and A2.21 (a directional inertia) bent leave the bodies to the engine's step: the
-      first is a first-order law with no L = T - U, the second a tensor T the IR does not hold yet. Each is a labelled
-      part, and the report says the bodies follow no stationary action. A defect on the way: the IR read a bend's id
-      from `assumption`, and the bend call names it `assumption_id`, so every bend read "a bend".
-A5.8. Parity: 25 presets, 18 equal, 7 "readings differ"; each difference is explained in
-      docs/lab/language_cutover.md (five are one step of motion at a watch the preset's wider range fires one step
-      later; two are evidence figures that the action's narrower ranges move in the last bits).
-A5.9. The presets of Tier 2 step their bodies with a mass by the action, so their figures move to the exact ones
-      under a force constant over a step (Euler's lag 1/2 a h t is gone; docs/lab/language_cutover.md lists them).
-      The tests' expectations that held Euler's figures are updated, each with the reason on its line; the thirteen
-      explainers that name Euler are left to the explainers' lane.
+A5.1. An action watch has no object ids: it names an ActionPart. `readings.watch_label` reads the part's name and gives
+the unit from the kind (m, m/s; a coordinate has dimension 1). Before, a world with an action watch (ROD_PENDULUM)
+stopped the sandbox with an IndexError. Now 14 of 14 action worlds open (tools/screenshot.py sandbox FILE stop). A5.2.
+`pi` is a constant: a row of functions.toml with no arguments, `constant = true` and a `source` (binary64 math.pi, +-
+half an ulp, mathematics.angles.PI).
+
+The parser reads a bare constant as a call with no arguments, so the checker's names and types need no change (names.py
+and check.py are another lane's), and the printer writes it bare. A unit follows a number only: `pi * 1 rad/s`. The
+reference has a table "Constants". The specification gives it under S17. A5.3.
+
+A reusable expression is a `let`: a let of the program's own numbers (`let omega = pi * 1 rad/s`, `let inertia = bob *
+length^2`) serves in every action row, and a let's name alone fills a block slot (`mass bob`; action.py read only an
+expression there before). A let that names t or a particle is refused (E305) by names.py, which this lane does not edit.
+DRIVEN_PENDULUM's three shaking rows are one row, `pull * cos(omega * t) * (0.005 m * Small.x + 0.06 m * Middle.x + 0.3
+m * Large.x)`, the same field summed. Its run differs from the old program in the last bit (5e-14 in p at 10 s, the sum
+reassociated). The section's spreads read 0.113 J, 1.52 J and 23.7 J (from -4.22 J to 19.5 J), as the description
+states.
+
+Left open for the checker's lane: a let of t and the places. A5.4. Machine-printed pi: DRIVEN_PENDULUM and the
+tutorial's 02_angle_radians (`pi * 0.25 rad`) are rewritten. MOON_LIBRATION's `tilt 6.283185307179587e-06 rad (exactly)`
+and the frozen corpus copies stay: they are the preset's own binary64 values, printed by the translator, and `exactly`
+is their contract with the preset's parity; `pi` carries a range. A5.5.
+
+Tier 2 lowers through the IR (ACTION_TIERS 0 to 2). A force given as a vector is uniform in space, so it is the gradient
+of U = -F . x: a potential term. A scheduled force is the same term with t in L (A0.26): Lagrange's equations of L(q,
+q_dot, t) give m a = F(t), so the push in time is variational too. The report gives the time shift as broken. Reason: a
+force is non-variational only where no U(q, t) gives it (drag, a force of the velocity).
+
+Tier 2's programs hold no such force, so no Rayleigh or Lagrange–d'Alembert term enters yet. A pair is U = -F . (x1 -
+x2), of the relative place. With the third law off (A2.19) it is -F . x1. A5.6.
+
+The Scene steps a body by its action with f, the sum of its named forces, read at the step's start and held over it
+(A0.26), as -f . x in its particle system (`particle_system(..., forced=True)`). A change of f makes the system again.
+The Scene keeps the bookkeeping of forces (names, schedules, pairs, the third law). The IR's terms give the report's
+systems (`action_world.forced_system`) and the check of the accelerations at the start. A constraint's force on such a
+body is refused (A10.9).
+
+A5.7. A2.3 (Aristotle's v = F/k) and A2.21 (a directional inertia) bent leave the bodies to the engine's step: the first
+is a first-order law with no L = T - U, the second a tensor T the IR does not hold yet. Each is a labelled part, and the
+report says the bodies follow no stationary action. A defect on the way: the IR read a bend's id from `assumption`, and
+the bend call names it `assumption_id`, so every bend read "a bend". A5.8.
+
+Parity: 25 presets, 18 equal, 7 "readings differ". Each difference is explained in docs/lab/language_cutover.md (five
+are one step of motion at a watch the preset's wider range fires one step later; two are evidence figures that the
+action's narrower ranges move in the last bits). A5.9. The presets of Tier 2 step their bodies with a mass by the
+action, so their figures move to the exact ones under a force constant over a step (Euler's lag 1/2 a h t is gone;
+docs/lab/language_cutover.md lists them). The tests' expectations that held Euler's figures are updated, each with the
+reason on its line.
+
+The thirteen explainers that name Euler are left to the explainers' lane.
 
 ## Decisions (milestone A6, Tier 3 through the action, 2026-12-05, item 94)
 
 A6.1. Tier 3 lowers through the IR (ACTION_TIERS 0 to 3). `set_gravity` is U = -m g . x on each body with a mass
-      (A2.14). A field switched at a moment (`set_field_on`, `schedule_field`; the planet or the uniform field) is its
-      term within a window of t (params pull_from, pull_until; a_from, a_until), so L holds t and dH/dt = -dL/dt is
-      the work of the switch (A5.15). A field on in two windows is NotAction: no program of Tiers 0 to 3 needs it.
-      The Scene's action step reads the uniform field each step, beside the planet and the given forces; a body in a
-      uniform field is no longer refused by `step_by_action`. The tests' figures that were Euler's lag carry the tag
-      A6.1 on their lines. Where a run stops at a watch, the action's narrow range no longer holds the figure at the
-      crossing, so those tests compare the weight's work with the change of T at the stop (A3.11).
-A6.2. A program that names its integrator (`integrator explicit_euler`) keeps the engine's step for its bodies; the
-      action gives its equations and its report. Reason: EULER_ENERGY_DRIFT's subject is forward Euler's drift, which
-      the action's step does not have. The program now states the integrator it shows.
-A6.3. The principles report has a section "Work and energy" for a program of today's rows with a body with a mass: the
-      terms of L that hold t and their windows, E of each group at the start and the stop with the cause of its change,
-      and each body's work by each force against its change of T (readings.work_done, A3.11). A field switch is a
-      driver of the open system and breaks the time shift. The report named a uniform field "an anchor"; it names it a uniform field now.
-A6.4. Parity: 21 presets, 13 equal, 8 "readings differ", each the event step of A5.8 (docs/lab/language_cutover.md).
+(A2.14). A field switched at a moment (`set_field_on`, `schedule_field`; the planet or the uniform field) is its term
+within a window of t (params pull_from, pull_until; a_from, a_until), so L holds t and dH/dt = -dL/dt is the work of the
+switch (A5.15). A field on in two windows is NotAction: no program of Tiers 0 to 3 needs it. The Scene's action step
+reads the uniform field each step, beside the planet and the given forces.
+
+A body in a uniform field is no longer refused by `step_by_action`. The tests' figures that were Euler's lag carry the
+tag A6.1 on their lines. Where a run stops at a watch, the action's narrow range no longer holds the figure at the
+crossing, so those tests compare the weight's work with the change of T at the stop (A3.11). A6.2. A program that names
+its integrator (`integrator explicit_euler`) keeps the engine's step for its bodies.
+
+The action gives its equations and its report. Reason: EULER_ENERGY_DRIFT's subject is forward Euler's drift, which the
+action's step does not have. The program now states the integrator it shows. A6.3. The principles report has a section
+"Work and energy" for a program of today's rows with a body with a mass: the terms of L that hold t and their windows, E
+of each group at the start and the stop with the cause of its change, and each body's work by each force against its
+change of T (readings.work_done, A3.11).
+
+A field switch is a driver of the open system and breaks the time shift. The report named a uniform field "an anchor".
+It names it a uniform field now. A6.4. Parity: 21 presets, 13 equal, 8 "readings differ", each the event step of A5.8
+(docs/lab/language_cutover.md).
 
 ## Decisions (milestone A6, Tier 4 and the let, 2026-12-05, item 94)
 
-A6.5. Tier 4 lowers through the IR (ACTION_TIERS 0 to 4). An impact is a unilateral constraint |x1 - x2| >= r1 + r2
-      with Newton's law of impact (`set_collisions elastic` e = 1, `stick` e = 0), a non-variational part. Both
-      values of e are fitted laws that the root does not derive: physics/theories/mapping.py places A4.1 to A4.7, A4.13
-      and A4.14, and lists A4.6 and A4.7 among FITTED_LAWS (e = 1 is also the limit of a stiff repulsion). Reason:
-      Newton read e from his pendulums; no node of the tree gives its value. Shapes in contact (`collisions contact`,
-      Tier 7) stay NotAction.
-A6.6. The principles report has a section "Impacts and momentum" for a world with an impact law, a rocket or a pair:
-      the law and its e; the total momentum kept across each impact by translation symmetry (the impulse equal and
-      opposite, A4.3, A4.5) and T lost by (1 - e^2) mu |v_n|^2 / 2; each pair's third law and recoil; after a run,
-      each impact of the Scene's log and the total momentum and P/M at the start and the stop. A4.16 and A4.3 bent
-      are reported as breaking the momentum's conservation at an impact.
-A6.7. A rocket (`add_rocket`) is a particle held "rocket": its mass falls as it burns and the exhaust takes momentum
-      away (A4.13), so the engine steps it, labelled non-variational. A body with a negative mass (A2.2 bent) has no
-      positive M for the action's step; the engine steps it, and the report calls the world ill-posed. A body taken
-      out of a field (`unregister`) has no term of it in U.
-A6.8. A `let` in a world of the action's rows whose value names t, a particle, an anchor or a coordinate (at once, or
-      through another such let) is a term of the action: names.action_lets finds it, the checker leaves it out of the
-      lets it evaluates and names.py does not resolve its names, and action.py compiles its expression where a row
-      names it (an unknown name is E440 there). A let of the program's numbers is as before; in a program with no
-      action row a let of t is still E305. DRIVEN_PENDULUM writes `let drive = pull * cos(omega * t)` and
-      `let sway = ...` and `potential shake drive * sway`; its system's JSON is unchanged byte for byte.
-A6.9. The action's step gives the Scene's contact plan (A4.4) the hull of a0 and a1 as the body's acceleration over
-      the step. Parity of Tier 4: 31 presets, 29 equal, 2 "readings differ" (THROWN_AT_EACH_OTHER, the event step;
-      STACKED_BALL_DROP, where the action's 1.7809 s is the closed form's and Euler's bounce lags by 0.6 ms).
+A6.5. Tier 4 lowers through the IR (ACTION_TIERS 0 to 4). An impact is a unilateral constraint |x1 - x2| >= r1 + r2 with
+Newton's law of impact (`set_collisions elastic` e = 1, `stick` e = 0), a non-variational part. Both values of e are
+fitted laws that the root does not derive: physics/theories/mapping.py places A4.1 to A4.7, A4.13 and A4.14, and lists
+A4.6 and A4.7 among FITTED_LAWS (e = 1 is also the limit of a stiff repulsion). Reason: Newton read e from his
+pendulums.
+
+No node of the tree gives its value. Shapes in contact (`collisions contact`, Tier 7) stay NotAction. A6.6. The
+principles report has a section "Impacts and momentum" for a world with an impact law, a rocket or a pair: the law and
+its e. The total momentum kept across each impact by translation symmetry (the impulse equal and opposite, A4.3, A4.5)
+and T lost by (1 - e^2) mu |v_n|^2 / 2.
+
+Each pair's third law and recoil. After a run, each impact of the Scene's log and the total momentum and P/M at the
+start and the stop. A4.16 and A4.3 bent are reported as breaking the momentum's conservation at an impact. A6.7. A
+rocket (`add_rocket`) is a particle held "rocket": its mass falls as it burns and the exhaust takes momentum away
+(A4.13), so the engine steps it, labelled non-variational.
+
+A body with a negative mass (A2.2 bent) has no positive M for the action's step. The engine steps it, and the report
+calls the world ill-posed. A body taken out of a field (`unregister`) has no term of it in U. A6.8. A `let` in a world
+of the action's rows whose value names t, a particle, an anchor or a coordinate (at once, or through another such let)
+is a term of the action: names.action_lets finds it, the checker leaves it out of the lets it evaluates and names.py
+does not resolve its names, and action.py compiles its expression where a row names it (an unknown name is E440 there).
+
+A let of the program's numbers is as before. In a program with no action row a let of t is still E305. DRIVEN_PENDULUM
+writes `let drive = pull * cos(omega * t)` and `let sway = ...` and `potential shake drive * sway`. Its system's JSON is
+unchanged byte for byte. A6.9.
+
+The action's step gives the Scene's contact plan (A4.4) the hull of a0 and a1 as the body's acceleration over the step.
+Parity of Tier 4: 31 presets, 29 equal, 2 "readings differ" (THROWN_AT_EACH_OTHER, the event step; STACKED_BALL_DROP,
+where the action's 1.7809 s is the closed form's and Euler's bounce lags by 0.6 ms).
 
 ## Decisions (milestone A7, Tiers 5 and 6 through the action, 2026-12-06, item 94)
 

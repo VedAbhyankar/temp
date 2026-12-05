@@ -291,7 +291,7 @@ Exponential. For z = (c, r) with c = re + i im, exp(c) = e^re (cos im + i sin im
 
 Phase factor. `expi(θ)` for a range θ: |e^(ix) − e^(iy)| ≤ |x − y| (a chord is no longer than its arc), so the disc has centre e^(iθ₀) at the nominal θ₀, its radius θ's radius plus the centre's half-widths.
 
-Choice of the elementary functions. The complex exponential takes Tier 12's exp and Tier 1's sin and cos, both proven ranges and both earlier than 14a, so that no sixth copy is made. The audit of the elementary functions (`docs/notes/rigor/elementary_functions_audit.md`) lists five exponentials on `main`; this slice uses one of them, and a later sweep may unify the copies.
+Choice of the elementary functions. The complex exponential takes Tier 12's exp and Tier 1's sin and cos, both proven ranges and both earlier than 14a, so that no sixth copy is made. The audit of the elementary functions (`docs/notes/rigor/archive/elementary_functions_audit.md`) lists five exponentials on `main`; this slice uses one of them, and a later sweep may unify the copies.
 
 Checks with known answers (the script run in the session and the tests):
 
@@ -306,7 +306,7 @@ What this slice does not do. The solve, the grid and the readings of `observable
 
 ### Re-openings
 
-1. Complex discs (M1, 2026-10-19, `docs/project/plans/phase_a_rest.md`, row M1). Adds `ComplexDisc`, `add`, `subtract`, `negate`, `multiply`, `conjugate`, `squared_modulus`, `norm_squared`, `norm_range`, `modulus`, `reciprocal`, `divide`, `exponential` and `expi`, and registers A14a.7. No existing function changed: the solver, the grid and the readings of `observables.py` still take Python's `complex`. Their switch to discs is the audit's Sprints 5 and 6, which need the disc vector of M2.
+1. Complex discs (M1, 2026-10-19, `docs/project/plans/archive/phase_a_rest.md`, row M1). Adds `ComplexDisc`, `add`, `subtract`, `negate`, `multiply`, `conjugate`, `squared_modulus`, `norm_squared`, `norm_range`, `modulus`, `reciprocal`, `divide`, `exponential` and `expi`, and registers A14a.7. No existing function changed: the solver, the grid and the readings of `observables.py` still take Python's `complex`. Their switch to discs is the audit's Sprints 5 and 6, which need the disc vector of M2.
 2. Complex vectors (M2, sprint three, 2026-10-19). Adds `ComplexVector`, `add_vectors`, `scale_vector`, `inner` and `norm_range`, and registers A14a.8 (states of one space are added). No existing function changed.
 3. Operators (M2, sprint four, 2026-10-19). Adds `Operator`, `apply`, `product`, `add_operators`, `subtract_operators`, `commutator`, `adjoint`, `tensor`, `is_hermitian`, `expectation` and `negated`, and registers A14a.9 (an operator acts on states of its own size). No existing function changed.
 4. The solve with a proven error (audit 14a Sprint 5, 2026-10-19). Adds `solve_shifted` and `crank_nicolson_step_with_bound` in `schrodinger.py`, and adds `solve_shifted` and two of its tests to the enforcers and tests of A14a.2. No existing function changed.

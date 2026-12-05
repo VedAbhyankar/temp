@@ -26,13 +26,13 @@ Stated as checkable rules:
    their error analysis, complex numbers, vectors, tensors, linear operators and their spectra, the Fourier transform,
    groups and their representations, fields on grids, probability, statistics and the random streams.
 5. Every physical law is a named function or a typed object, with the assumptions it stands on.
-6. Every assumption is enforced in code on the line of its check, citing its id, and raises an exception that names
-   the assumption when it fails, wherever a check is possible; where no check is possible, the registry says why.
-   The check is the one named function `enforce` (`creative_mode.md`, sections 1 and 5): in our universe it raises;
-   in creative mode a check whose kind is not `HELD` is recorded and shown, and the run goes on.
+6. Every assumption is enforced in code on the line of its check, citing its id, and raises an exception that names the
+   assumption when it fails, wherever a check is possible. Where no check is possible, the registry says why. The check
+   is the one named function `enforce` (`creative_mode.md`, sections 1 and 5): in our universe it raises. In creative
+   mode a check whose kind is not `HELD` is recorded and shown, and the run goes on.
 7. Every truncated theory carries its model error (`docs/guides/data.md`, "A model's own error").
 8. Every tolerance in the code is derived (from a proven bound, a rounding analysis or a stated model error) and names
-   its derivation on its line; a bare `1e-12` is a defect.
+   its derivation on its line. A bare `1e-12` is a defect.
 9. The book records all of it: every piece of mathematics the engine uses, with its definitions, theorems and proofs
    in full, however long (the Fourier transform and its inversion, the error bounds of each quadrature and integrator,
    the spectral theorem, the exponential map of a Lie group), so the book is complete in itself.
@@ -66,32 +66,32 @@ Its output is the sweep's backlog. The audit tool's own rules are reviewed by Op
    each finding of the inventory fixed, each law a named function, each assumption raising.
 3. The data: every historical figure moved into a dataset record with source, least count and convention, and read
    from there.
-4. The lessons and the book: every passage that states mathematics records it in full, with its proof; the book's
+4. The lessons and the book: every passage that states mathematics records it in full, with its proof. The book's
    appendices hold the mathematics the chapters use (the book session owns `docs/book/`; the coordinator relays the
    list).
 
 ## 4. How the work is done
 
-Sprints of 5 to 10 minutes, at most seven agents, as before (`.claude/skills/delegation/SKILL.md`), with two changes
-for the sweep: every mathematics sprint is reviewed by Opus with the proof checked line by line; and every fix lands
-with a test that would have caught the defect.
+Sprints of 5 to 10 minutes, at most seven agents, as before (`.claude/skills/delegation/SKILL.md`), with two changes for
+the sweep: every mathematics sprint is reviewed by Opus with the proof checked line by line. And every fix lands with a
+test that would have caught the defect.
 
 Refusals (owner items 81, 88 and 89; `creative_mode.md`). Once `creative_mode.md` C1 lands, every new refusal in
 `engine/` and `simulation/`, in a fix sprint or a new tier, is written as one call `enforce(id, holds, message, error,
-lift=kind)`; a bare `raise` is a defect:
+lift=kind)`. A bare `raise` is a defect:
 
 - `id` is a string literal naming a registered assumption; `holds` is True, False or `UNDECIDED`, from `decide(a,
   relation, b)` (C2) wherever a range decides the condition, and a plain boolean where a setting, a count or a type
-  decides it; `error` is the class the refusal raises in our universe; a line that tests two conditions is two calls.
+  decides it; `error` is the class the refusal raises in our universe. A line that tests two conditions is two calls.
 - The kind is named on each line, by the criterion of `creative_mode.md` section 2, and the review checks it: `HELD`
   where the check protects a dimension or the vector shape that carries one, where the proof of a range computed past
-  the line uses the condition, or where the computation past the line has no meaning for a refused value (a division
-  by a range holding zero); else `INPUT`, `PRECONDITION` or `EVENT` (section 3 of that plan).
-- A bend's allowed values follow item 88 (4): a limit that comes from an assumption, a law or a model is a call of
-  kind `INPUT` or `PRECONDITION` and goes when its assumption is lifted; a limit that protects a proven range, a
-  dimension or a computation with meaning is a `HELD` call and holds in every mode.
+  the line uses the condition, or where the computation past the line has no meaning for a refused value (a division by
+  a range holding zero). Else `INPUT`, `PRECONDITION` or `EVENT` (section 3 of that plan).
+- A bend's allowed values follow item 88 (4): a limit that comes from an assumption, a law or a model is a call of kind
+  `INPUT` or `PRECONDITION` and goes when its assumption is lifted. A limit that protects a proven range, a dimension or
+  a computation with meaning is a `HELD` call and holds in every mode.
 - A branch the ranges leave undecided (contact or none, stick or slip) follows item 89: the step is subdivided and
-  decided again; where the inputs' own ranges still leave it open, the run carries every outcome under the range that
+  decided again. Where the inputs' own ranges still leave it open, the run carries every outcome under the range that
   covers them all, in every mode. `enforce(id, UNDECIDED, ...)` is written only where no covering range has meaning.
 - The `liftable` slot of each id is set by its tier's classification sprint (C14); the sprint that routes the
   refusal leaves it.
@@ -116,69 +116,69 @@ past Tier 13a. The book session's work on chapters waits on the mathematics appe
 
 ## 7. Coverage: every tier, every layer
 
-The order of the work across this table is the sliding window of `window.md` (item 100).
+The order of the work across this table is the sliding window of `archive/window.md` (item 100).
 
 Added 2026-10-13 (afternoon) at the owner's word: the sweep covers the whole scope, Tiers 0 to 19 and every layer of
 each, and none is dropped. A tier passes the gate (section 5) only when every layer below is swept for it. The tool
 counts are `docs/notes/RIGOR_AUDIT.md`'s on `main` (R1 to R6 together); the branches' counts come from `--all-refs`.
 
-The layers of a tier: its engine package; the simulation code that enforces its assumptions and builds its systems;
-its presets and explainers; its dataset records; its lesson (`docs/notes/tier_notes/`), walkthrough and guide page; its
+The layers of a tier: its engine package; the simulation code that enforces its assumptions and builds its systems. Its
+presets and explainers; its dataset records. Its lesson (`docs/notes/tier_notes/`), walkthrough and guide page. Its
 chapters of the book (the book session's, relayed).
 
 | Tier | Engine (tool findings on main) | Opus audit | Fix sprints | Other layers |
 | --- | --- | --- | --- | --- |
-| 0 | 60 | `docs/notes/rigor/tier0_quantity_audit.md` | F1 to F12: all on main (F12c merged, checked 2026-10-19); P1 merged 2026-10-19 (`5f975aff`, the kinematics' soundness run holds on 300 boxes, no defect); open: F11 (kind 2: Q37, Q38 refuse valid inputs; the unified exponential module of section 5 of `elementary_functions_audit.md` is not yet on main: F11 waits on it), P2 merged 2026-10-19 (`9b977c15`, the five kinematics refusals through `enforce`; the simulation's A0.22 to A0.47 lines open); P3 merged 2026-10-19 (A0.17 liftable on its proof, and the rate law's bound made sign-safe, a kind 1 defect the lifted case would have hit); P4, P15 and P16 found on main (checked 2026-10-19: the uniform field's model error, `compare`'s model error, the reading `model_errors`); P5 merged 2026-10-19 (`rigor/g0-p5r`, the nine `-9.8` literals of `tier0.py` the Earth's pull, one object per scene (A0.20), each fall with the uniform field's model error; the older `rigor/g0-p5` superseded); open: P6 merged 2026-10-19 (A0.2 in the form of `discrete_to_continuous.md` section 1, enforced by both steps; the notes' passages table), P13 merged 2026-10-19 (the notes' measured rows and cost line re-read from the runs), P14 merged 2026-10-19 (`rigor/g0-p14r`, every Tier 0 explainer's figures re-read from its runs, the Earth's and the Moon's pulls from the planet record in the thought presets; Jupiter's −24.79 m/s² stays a literal, no Jupiter record), P7 to P10 and P12 (kind 3), P11 (kind 3: the applet's radius table is an enclosing sum, and its range is right) | not begun |
-| 1 | 50 | `docs/notes/rigor/tier1_vectors_audit.md` | 1 to 7 and the G8 matrix sprints on main (checked 2026-10-19: 1 to 4, 5, 6, 7 in code); 8 to 10, 11, 12 not checked; Pass 1 P1 to P19 mostly on main; open: P12 (kind 2), P13, P19 | not begun |
-| 2, 3, 4 | 31, 15, 27 | `docs/notes/rigor/tier2_4_audit.md` | 1 to 17: 1 to 6, 8 to 11, 13, 14 on main (checked 2026-10-19); open: 7 (registry, kind 2), 12 (the contact's model error, reverted once, kind 2), 15 (the bath's model error, kind 2), 16 (kind 2: the rocket's log sits in `simulation/`), 17 (kind 2); Pass 1 P5 partly done 2026-10-19 (`simulation/datasets/robins.py`: the deduced speed 1641 ft/s, least count; the ball and pendulum figures wait for the page images) | not begun |
+| 0 | 60 | `docs/notes/rigor/archive/tier0_quantity_audit.md` | F1 to F12: all on main (F12c merged, checked 2026-10-19); P1 merged 2026-10-19 (`5f975aff`, the kinematics' soundness run holds on 300 boxes, no defect); open: F11 (kind 2: Q37, Q38 refuse valid inputs; the unified exponential module of section 5 of `elementary_functions_audit.md` is not yet on main: F11 waits on it), P2 merged 2026-10-19 (`9b977c15`, the five kinematics refusals through `enforce`; the simulation's A0.22 to A0.47 lines open); P3 merged 2026-10-19 (A0.17 liftable on its proof, and the rate law's bound made sign-safe, a kind 1 defect the lifted case would have hit); P4, P15 and P16 found on main (checked 2026-10-19: the uniform field's model error, `compare`'s model error, the reading `model_errors`); P5 merged 2026-10-19 (`rigor/g0-p5r`, the nine `-9.8` literals of `tier0.py` the Earth's pull, one object per scene (A0.20), each fall with the uniform field's model error; the older `rigor/g0-p5` superseded); open: P6 merged 2026-10-19 (A0.2 in the form of `discrete_to_continuous.md` section 1, enforced by both steps; the notes' passages table), P13 merged 2026-10-19 (the notes' measured rows and cost line re-read from the runs), P14 merged 2026-10-19 (`rigor/g0-p14r`, every Tier 0 explainer's figures re-read from its runs, the Earth's and the Moon's pulls from the planet record in the thought presets; Jupiter's −24.79 m/s² stays a literal, no Jupiter record), P7 to P10 and P12 (kind 3), P11 (kind 3: the applet's radius table is an enclosing sum, and its range is right) | not begun |
+| 1 | 50 | `docs/notes/rigor/archive/tier1_vectors_audit.md` | 1 to 7 and the G8 matrix sprints on main (checked 2026-10-19: 1 to 4, 5, 6, 7 in code); 8 to 10, 11, 12 not checked; Pass 1 P1 to P19 mostly on main; open: P12 (kind 2), P13, P19 | not begun |
+| 2, 3, 4 | 31, 15, 27 | `docs/notes/rigor/archive/tier2_4_audit.md` | 1 to 17: 1 to 6, 8 to 11, 13, 14 on main (checked 2026-10-19); open: 7 (registry, kind 2), 12 (the contact's model error, reverted once, kind 2), 15 (the bath's model error, kind 2), 16 (kind 2: the rocket's log sits in `simulation/`), 17 (kind 2); Pass 1 P5 partly done 2026-10-19 (`simulation/datasets/robins.py`: the deduced speed 1641 ft/s, least count; the ball and pendulum figures wait for the page images) | not begun |
 | 5 | 203 | `tier5_calculus_audit.md`, `tier5_lohner_audit.md`; pass 1 `tier5_pass.md` | S1 to S15, L1s to L8s; S2, S13 merged; P1 to P39 | not begun |
-| 6 | 75 | `docs/notes/rigor/tier6_audit.md` | 1 to 12; 1, 4, 5 merged; D2 decided by item 82 | not begun |
-| 7 | 76 | `docs/notes/rigor/tier7_audit.md` | 1 to 14; decided by items 89 to 91 | not begun |
-| 8 | 152 | `docs/notes/rigor/tier8_audit.md` | 1 to 18; decided by items 89, 91; 16 after Tier 5's L2s to L6s; the numbering failure on main (A8.24 out of order in the engine registry) fixed, merged 2026-10-19 (`f6bfcf29`) | not begun |
-| 9 | 110 | `docs/notes/rigor/tier9_audit.md`; functions S5 merged, S11 later | 1 to 17; decided by item 92 | not begun |
-| 10 | 94 | `docs/notes/rigor/tier10_audit.md`; functions S4 merged, S11 later | 1 to 18; questions to the owner | not begun |
-| 11a | 100 | `docs/notes/rigor/tier11a_audit.md`; functions S1 merged, S12 | 1 to 21; 1 in review; questions to the owner | not begun |
-| 11b | 77 | `docs/notes/rigor/tier11b_audit.md` | 1 to 17 and on; 2 (a moving magnet's field, D1) in review | the lesson missing on main; six presets (2026-10-18) |
-| 11c | 125 | `docs/notes/rigor/tier11c_audit.md`; functions S3 merged | 1 to 19; questions to the owner | not begun |
-| 11d | 172 | `docs/notes/rigor/tier11d_audit.md`; functions S12, S18, S19 | ordered sprints; questions to the owner | not begun |
-| 12 | 351 | `docs/notes/rigor/tier12_audit.md`; functions S13 | ordered sprints; questions to the owner | not begun |
-| 13a | 41 | `docs/notes/rigor/tier13a_audit.md` | ordered sprints; questions to the owner; the branch merged 2026-10-16 (item 110) with Ghia in a record and the flows labelled estimates, B1 to B4 open (section 6.1) | not begun |
-| 13b | 77 | `docs/notes/rigor/tier13b_audit.md`; functions S6 merged, S13 | ordered sprints; questions to the owner | not begun |
-| 14a | main (2026-10-16) | `docs/notes/rigor/tier14a_audit.md`, D1 to D20 | the records (D9, D10's voltage) and the estimate labels done at the merge; the rest open, the Complex type (2.1) first | not begun |
-| 14b | main (2026-10-16) | `docs/notes/rigor/tier14b_audit.md`, D1 to D15 | D1, D2's label, D3, D6's lines, D7's label done at the merge; the rest open, D2's proven enclosure first | not begun |
-| 14c | main (2026-10-16) | `docs/notes/rigor/tier14c_audit.md`, D1 to D18 | D6, the labels of D3, D11, D12, D13 and the registry rows done at the merge; the rest open | not begun |
-| 14d | main (2026-10-16) | `docs/notes/rigor/tier14d_audit.md` | its gate review's fixes in (lane B); the rest open | not begun |
-| 14e | main (2026-10-16) | `docs/notes/rigor/tier14e_audit.md`, decided by items 96 to 99 | its gate review's fixes in (lane B); the rest open | not begun |
-| 15a | main (2026-10-17) | `docs/notes/rigor/tier15a_audit.md`, partial | D1, D7's label and D8's wording done at the merge; the rest open, D9 first | not begun |
-| 15b | main (2026-10-17) | `docs/notes/rigor/tier15b_audit.md`, partial | D5's and D7's labels and D12's records done at the merge; the rest open, Sprint 5 first | not begun |
-| 15c | main (2026-10-17) | `docs/notes/rigor/tier15c_audit.md`, partial | D1 fixed, D3 and D14's registry by the foundations lane; D5, D7, D8 labelled at the merge; the rest open | not begun |
-| 15d | main (2026-10-17) | `docs/notes/rigor/tier15d_audit.md`, the tool's rows | the figures moved into the record at the merge; section 3 open; Opus audit queued | not begun |
-| 16a | main (2026-10-17) | `docs/notes/rigor/tier16a_audit.md`, the tool's rows | the registry rows, the edition and the labels done at the merge; 2.1 and 2.3 first | not begun |
-| 16b | main (2026-10-17) | `docs/notes/rigor/tier16b_audit.md` | lane B's labels; the records (levels, Lamb shift, anomaly) at the merge; the rest open | not begun |
-| 17a | main (2026-10-17) | `docs/notes/rigor/tier17a_audit.md`, the tool's rows | lane B's labels and records; the rest open | not begun |
-| 17b | main (2026-10-17) | `docs/notes/rigor/tier17b_audit.md`, the tool's rows | lane B's labels and records, the registry row at the merge; the rest open | not begun |
-| 17c | main (2026-10-17), engine and tests | `docs/notes/rigor/tier17c_audit.md`, the tool's rows | the notes and presets a sprint; the rest open | not begun |
-| 17d | main (2026-10-17) | `docs/notes/rigor/tier17d_audit.md`, the tool's rows | lane B's model errors and records; the tree-level Γ_inv row's model error and the rest open | not begun |
-| 18a | main (2026-10-17) | `docs/notes/rigor/tier18a_audit.md`, the tool's rows | lane B's age record and labels; the rest open | not begun |
-| 19 | main (2026-10-17) | `docs/notes/rigor/tier19_audit.md`, the tool's rows | lane B's records and labels; the rest open | not begun |
+| 6 | 75 | `docs/notes/rigor/archive/tier6_audit.md` | 1 to 12; 1, 4, 5 merged; D2 decided by item 82 | not begun |
+| 7 | 76 | `docs/notes/rigor/archive/tier7_audit.md` | 1 to 14; decided by items 89 to 91 | not begun |
+| 8 | 152 | `docs/notes/rigor/archive/tier8_audit.md` | 1 to 18; decided by items 89, 91; 16 after Tier 5's L2s to L6s; the numbering failure on main (A8.24 out of order in the engine registry) fixed, merged 2026-10-19 (`f6bfcf29`) | not begun |
+| 9 | 110 | `docs/notes/rigor/archive/tier9_audit.md`; functions S5 merged, S11 later | 1 to 17; decided by item 92 | not begun |
+| 10 | 94 | `docs/notes/rigor/archive/tier10_audit.md`; functions S4 merged, S11 later | 1 to 18; questions to the owner | not begun |
+| 11a | 100 | `docs/notes/rigor/archive/tier11a_audit.md`; functions S1 merged, S12 | 1 to 21; 1 in review; questions to the owner | not begun |
+| 11b | 77 | `docs/notes/rigor/archive/tier11b_audit.md` | 1 to 17 and on; 2 (a moving magnet's field, D1) in review | the lesson missing on main; six presets (2026-10-18) |
+| 11c | 125 | `docs/notes/rigor/archive/tier11c_audit.md`; functions S3 merged | 1 to 19; questions to the owner | not begun |
+| 11d | 172 | `docs/notes/rigor/archive/tier11d_audit.md`; functions S12, S18, S19 | ordered sprints; questions to the owner | not begun |
+| 12 | 351 | `docs/notes/rigor/archive/tier12_audit.md`; functions S13 | ordered sprints; questions to the owner | not begun |
+| 13a | 41 | `docs/notes/rigor/archive/tier13a_audit.md` | ordered sprints; questions to the owner; the branch merged 2026-10-16 (item 110) with Ghia in a record and the flows labelled estimates, B1 to B4 open (section 6.1) | not begun |
+| 13b | 77 | `docs/notes/rigor/archive/tier13b_audit.md`; functions S6 merged, S13 | ordered sprints; questions to the owner | not begun |
+| 14a | main (2026-10-16) | `docs/notes/rigor/archive/tier14a_audit.md`, D1 to D20 | the records (D9, D10's voltage) and the estimate labels done at the merge; the rest open, the Complex type (2.1) first | not begun |
+| 14b | main (2026-10-16) | `docs/notes/rigor/archive/tier14b_audit.md`, D1 to D15 | D1, D2's label, D3, D6's lines, D7's label done at the merge; the rest open, D2's proven enclosure first | not begun |
+| 14c | main (2026-10-16) | `docs/notes/rigor/archive/tier14c_audit.md`, D1 to D18 | D6, the labels of D3, D11, D12, D13 and the registry rows done at the merge; the rest open | not begun |
+| 14d | main (2026-10-16) | `docs/notes/rigor/archive/tier14d_audit.md` | its gate review's fixes in (lane B); the rest open | not begun |
+| 14e | main (2026-10-16) | `docs/notes/rigor/archive/tier14e_audit.md`, decided by items 96 to 99 | its gate review's fixes in (lane B); the rest open | not begun |
+| 15a | main (2026-10-17) | `docs/notes/rigor/archive/tier15a_audit.md`, partial | D1, D7's label and D8's wording done at the merge; the rest open, D9 first | not begun |
+| 15b | main (2026-10-17) | `docs/notes/rigor/archive/tier15b_audit.md`, partial | D5's and D7's labels and D12's records done at the merge; the rest open, Sprint 5 first | not begun |
+| 15c | main (2026-10-17) | `docs/notes/rigor/archive/tier15c_audit.md`, partial | D1 fixed, D3 and D14's registry by the foundations lane; D5, D7, D8 labelled at the merge; the rest open | not begun |
+| 15d | main (2026-10-17) | `docs/notes/rigor/archive/tier15d_audit.md`, the tool's rows | the figures moved into the record at the merge; section 3 open; Opus audit queued | not begun |
+| 16a | main (2026-10-17) | `docs/notes/rigor/archive/tier16a_audit.md`, the tool's rows | the registry rows, the edition and the labels done at the merge; 2.1 and 2.3 first | not begun |
+| 16b | main (2026-10-17) | `docs/notes/rigor/archive/tier16b_audit.md` | lane B's labels; the records (levels, Lamb shift, anomaly) at the merge; the rest open | not begun |
+| 17a | main (2026-10-17) | `docs/notes/rigor/archive/tier17a_audit.md`, the tool's rows | lane B's labels and records; the rest open | not begun |
+| 17b | main (2026-10-17) | `docs/notes/rigor/archive/tier17b_audit.md`, the tool's rows | lane B's labels and records, the registry row at the merge; the rest open | not begun |
+| 17c | main (2026-10-17), engine and tests | `docs/notes/rigor/archive/tier17c_audit.md`, the tool's rows | the notes and presets a sprint; the rest open | not begun |
+| 17d | main (2026-10-17) | `docs/notes/rigor/archive/tier17d_audit.md`, the tool's rows | lane B's model errors and records; the tree-level Γ_inv row's model error and the rest open | not begun |
+| 18a | main (2026-10-17) | `docs/notes/rigor/archive/tier18a_audit.md`, the tool's rows | lane B's age record and labels; the rest open | not begun |
+| 19 | main (2026-10-17) | `docs/notes/rigor/archive/tier19_audit.md`, the tool's rows | lane B's records and labels; the rest open | not begun |
 | `simulation/` (shared) | 1260 | queued, split by module after the tier audits name their enforcing lines | | |
 | `simulation/datasets/` | 122 | `wip/rigor-datasets` (St Paul's) waiting; the rest queued | | |
 | `simulation/presets/` | 289 | queued, tier by tier with each tier's audit | | |
 
-The elementary functions are audited across every tier at once (`docs/notes/rigor/elementary_functions_audit.md`, S1 to
-S24), and every mathematical operation is located in `docs/notes/rigor/operators_inventory.md`.
+The elementary functions are audited across every tier at once (`docs/notes/rigor/archive/elementary_functions_audit.md`, S1 to
+S24), and every mathematical operation is located in `docs/notes/rigor/archive/operators_inventory.md`.
 
 Rear lane, 2026-10-19 (window round 1, groups 0 | 1 | 2 to 4): the kind 1 findings reachable in these groups are closed (the Tier 0 quantity and calculator defects, the Tier 1 range fixes, the Tier 2 to 4 dimension and log checks), with two exceptions, the Robins record (P5, merged in part) and the Tier 4 preset's 500 m/s, 0.02 m/s below the record's range, which is a preset change awaiting its explainer. The window does not slide: group 0 still has sprints it can do (F11, P2 to P16).
 
 The order. Opus audits run in tier order into the free agent slots beside the mathematics fixes, since an audit only
-reads; each audit's fix sprints then wait for the mathematics they stand on (section 3, item 1) and run in tier order.
+reads. Each audit's fix sprints then wait for the mathematics they stand on (section 3, item 1) and run in tier order.
 The branches 14a to 19 are audited after 13b, and their fixes land on their branches before any of them merges.
 
-Parallel work. Audits only read, so they run across tiers at once. Fix sprints in different tiers run at once when
-they touch different files; they wait where they share one: Tier 0's `quantity.py` (F12 changes the representation
-every tier stands on, so F12 runs alone in its stages), the shared registries and `simulation/scene.py`, and the
-function families of the unification (S9 onward). Merges go in tier order. The limit is seven agents at once (the
-owner's rule of 2026-10-12).
+Parallel work. Audits only read, so they run across tiers at once. Fix sprints in different tiers run at once when they
+touch different files. They wait where they share one: Tier 0's `quantity.py` (F12 changes the representation every tier
+stands on, so F12 runs alone in its stages), the shared registries and `simulation/scene.py`, and the function families
+of the unification (S9 onward). Merges go in tier order. The limit is seven agents at once (the owner's rule of
+2026-10-12).
 
 ## 8. The backlog gathered on 2026-10-19
 
@@ -192,9 +192,9 @@ Taken by the rear lane in the window's order, each a sprint of its own:
   restructuring's numerical backend, measured here first.
 - Every tier's audit gains the question of `discrete_to_continuous.md` section 2 (owner item 86): each passage from
   discrete to continuous named as an assumption, its criterion computed on the line of its check, its model error
-  carried. On main on 2026-10-19 only A0.2 (Tier 0) is enforced; the table's other twelve passages are open.
-- Tier 14d.2: the box's sum over states taken as an integral has no named criterion or model error (the review of
-  14d.2, 2026-10-19); the trap's finite-size shift is the model to follow.
+  carried. On main on 2026-10-19 only A0.2 (Tier 0) is enforced. The table's other twelve passages are open.
+- Tier 14d.2: the box's sum over states taken as an integral has no named criterion or model error (the review of 14d.2,
+  2026-10-19). The trap's finite-size shift is the model to follow.
 - Explainers on main whose "At t =" lines fail the phrasing check: NEWTONS_DROPS, NEWTONS_BLADDERS, SKYDIVER (Tier 9's presets, simulation/presets/tier9_drag.py).
 - Two tests call `math.fma`, which Python 3.13 has and the project's 3.11 lacks: guard them or replace the call.
 - The record SUN_BENDS_LIGHT and docs/book/OUTLINE.md give VLBI's γ as 0.99983 ± 0.00045 from Lambert 2009; the
@@ -204,7 +204,7 @@ Taken by the rear lane in the window's order, each a sprint of its own:
   carried as the model's own error, which docs/guides/data.md excludes (a residual cannot be the source of the error it is
   judged against; the review of 14b.4, 2026-10-20). Replace it with a sourced estimate of the correlation energy
   (Hylleraas's or a modern variational value, read) and judge the gap against that.
-- Tier 14a.3: the run's tunnelling transmission sits 5.5e-9 below the lattice's exact 0.1958371269; the residue is
+- Tier 14a.3: the run's tunnelling transmission sits 5.5e-9 below the lattice's exact 0.1958371269. The residue is
   unexplained (the inside weight left at the run's end, 3.98e-9, is the likely cause; a run to 3 t_s would test it).
 - A body on an orbit in the relativistic Scene (15a.2's GPS satellite): the per-step declared error is carried
   forward as a plain range and grows from 9.3 m at 60 s to 1e6 m after 25 steps, the wrapping effect. The orbit
@@ -214,10 +214,10 @@ Taken by the rear lane in the window's order, each a sprint of its own:
   docs/guides/data.md's sourced-estimate rule (the review of 17d.3, 2026-10-20). Read a source for the chiral scale, or
   derive the error from the octet's own SU(3)-breaking parameter.
 - Tier 13a.3 (the Poiseuille channel): the outflow corrector places the Dirichlet ghost a full place from the cell
-  centre where it sits half a place away, leaving a divergence (0.026 per second at Re 5 in the cylinder's run).
-  Fixed in 13a.5's cylinder; the channel needs the same fix in a logged re-opening of 13a.3, its figures rerun.
+  centre where it sits half a place away, leaving a divergence (0.026 per second at Re 5 in the cylinder's run). Fixed
+  in 13a.5's cylinder. The channel needs the same fix in a logged re-opening of 13a.3, its figures rerun.
 - Tier 17a: the record CASIMIR holds no force points from Lamoreaux 1997, so 17a.2's sphere–plate force has no
-  measurement beside it; read the paper's figure or table and enter the points with their σ and his ± convention.
+  measurement beside it. Read the paper's figure or table and enter the points with their σ and his ± convention.
 
 ## 9. Closed at stop 1 (2026-11-30), with the evidence
 

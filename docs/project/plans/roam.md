@@ -14,7 +14,7 @@ through it, looks at anything, measures anything with an instrument, builds and 
 shrinks to see molecules or grows to see orbits, bends a law and watches the world answer, and steps out with every
 number they saw carrying its range and its model. Worlds come premade (the historical laboratories, the solar system,
 the experiments of the book), generated from laws and a seed (a planetary system, a terrain, a gas), or built by the
-reader. The world is the physics; the picture is a view of it.
+reader. The world is the physics. The picture is a view of it.
 
 ## 2. The structure
 
@@ -46,23 +46,25 @@ item 58), and what the reader may change. Three sources of worlds, all in the sa
 ### Layer 3: the regimes
 
 The same world holds different physics at different scales. A region is run by the model whose stated limits the
-region's scale and the observer's needs satisfy, and the choice is shown: a gas is a continuum with a pressure until
-the observer shrinks to where the molecules are resolved, and then it is discs or spheres in collision (the passage
-of `discrete_to_continuous.md` made something the reader lives through); an orbit is Newton's until the clocks need
-15a's metric; a crystal is a lattice of springs until the light that probes it has a wavelength near its spacing. Each
-switch is an assumption with an id, its criterion computed, its model error carried, and the world tells the reader
-when it switches. The regimes also set levels of detail: a far moon moved by its ephemeris, a near rock integrated
-body by body, chosen so the declared error stays inside the world's tolerance.
+region's scale and the observer's needs satisfy, and the choice is shown: a gas is a continuum with a pressure until the
+observer shrinks to where the molecules are resolved, and then it is discs or spheres in collision (the passage of
+`discrete_to_continuous.md` made something the reader lives through). An orbit is Newton's until the clocks need 15a's
+metric. A crystal is a lattice of springs until the light that probes it has a wavelength near its spacing. Each switch
+is an assumption with an id, its criterion computed, its model error carried, and the world tells the reader when it
+switches. The regimes also set levels of detail: a far moon moved by its ephemeris, a near rock integrated body by body,
+chosen so the declared error stays inside the world's tolerance.
 
 ### Layer 4: the observer
 
 The reader is a world line with a body and instruments. The senses are instruments with their own limits: the eye a
-photon detector with a resolution, a spectral range and a frame time; the inner ear an accelerometer and a gyroscope;
-touch a force gauge; a clock that reads proper time. Further instruments are picked up in the world: a ruler and radar,
-a telescope, a microscope, a spectrometer, a thermometer, a Geiger counter, a compass, an interferometer, a detector
-screen. What the observer can know is what reaches it along its world line (the past light cone), and what an
-instrument can resolve; at scales where nothing can be seen directly (an atom, a nucleus) the world is met through the
-instruments that probe it (a detector's clicks, a spectrum, a scattering pattern), as physics meets it.
+photon detector with a resolution, a spectral range and a frame time. The inner ear an accelerometer and a gyroscope.
+Touch a force gauge. A clock that reads proper time.
+
+Further instruments are picked up in the world: a ruler and radar, a telescope, a microscope, a spectrometer, a
+thermometer, a Geiger counter, a compass, an interferometer, a detector screen. What the observer can know is what
+reaches it along its world line (the past light cone), and what an instrument can resolve. At scales where nothing can
+be seen directly (an atom, a nucleus) the world is met through the instruments that probe it (a detector's clicks, a
+spectrum, a scattering pattern), as physics meets it.
 
 ### Layer 5: the perception
 
@@ -73,10 +75,10 @@ frame says is the case now. Every percept carries the model that made it and its
 
 ### Layer 6: the front end
 
-A three-dimensional client draws what layer 5 gives it and sends the reader's actions back as Scene calls. It runs
-apart from the engines and talks to them over a local connection, so the same world runs behind the Qt sandbox, a
-browser view and a game-engine client. Its choice (a browser with WebGL, an open game engine such as Godot) is made by
-a trial at stage 1; the protocol between them is fixed first, so the client can change later.
+A three-dimensional client draws what layer 5 gives it and sends the reader's actions back as Scene calls. It runs apart
+from the engines and talks to them over a local connection, so the same world runs behind the Qt sandbox, a browser view
+and a game-engine client. Its choice (a browser with WebGL, an open game engine such as Godot) is made by a trial at
+stage 1. The protocol between them is fixed first, so the client can change later.
 
 ## 3. How the reader uses it
 
@@ -85,15 +87,16 @@ A session in any world:
 1. Enter. From any preset, any passage of the book, or a world list, the reader steps in. The world starts paused,
    with the reader at a place the world names (the bench of the experiment, the bridge of the ship).
 2. Look and move. Walk, fly or drift by the world's own means (feet on a surface, thrust in space, a camera that is
-   itself an observer). The view is the eye's; the head-up display shows the senses' readings with their ranges.
+   itself an observer). The view is the eye's. The head-up display shows the senses' readings with their ranges.
 3. Inspect. Point at anything to see what it is: its mass, its velocity, the forces on it, the model that runs it, the
-   assumptions in force there, the ranges of each figure; the same panels the sandbox has, attached to the object.
+   assumptions in force there, the ranges of each figure. The same panels the sandbox has, attached to the object.
 4. Measure. Pick up an instrument and use it; its reading is the measurement, with its least count and range.
 5. Make and change. Place a body or apparatus from a catalogue of parts and materials (a ramp, a pendulum, a magnet, a
    tank, an engine, a detector), join parts into machines and craft, set initial conditions, schedule changes. In
    creative mode, bend a law and see the world answer (item 81).
 6. Time. Pause, step, slow, speed up, and rewind: a world's past is its recorded run. Time runs at the rate the error
-   budget allows; when a frame cannot be computed inside the tolerance, the world's time slows, and the display shows the slowing.
+   budget allows. When a frame cannot be computed inside the tolerance, the world's time slows, and the display shows
+   the slowing.
 7. Scale. Shrink or grow, and the regimes switch with a message naming the passage and its model error: from the gas
    to its molecules, from a planet's surface to its orbit, from a wire's current to its electrons.
 8. Leave and keep. Save the world as it stands (a world description, its seed and the code's hash), share it, or step
@@ -118,7 +121,7 @@ The structure covers every tier; these are instances, chosen to show its range:
 
 ## 5. Rigour inside the experience
 
-- Every number the reader sees comes from an instrument or a reading and carries its range; inspecting it shows its
+- Every number the reader sees comes from an instrument or a reading and carries its range. Inspecting it shows its
   model, its assumptions and their ids, and its error.
 - The picture is labelled as illustration where it is one (pixels, a finite star catalogue, a sky box); the instruments
   give the measurement.
@@ -130,9 +133,9 @@ The structure covers every tier; these are instances, chosen to show its range:
 
 | Piece | State | Built where |
 | --- | --- | --- |
-| The engines' physics, Tiers 0 to 19 | on `main` | done; Phase A's rest (`phase_a_rest.md`) widens it |
+| The engines' physics, Tiers 0 to 19 | on `main` | done; Phase A's rest (`archive/phase_a_rest.md`) widens it |
 | Speed for live worlds | the reference engine is too slow for large worlds live | Phase R's numerical backend; the compiled port (item 85) |
-| The world language | designed (`language.md`, `worlds.md`), unbuilt | Phase R |
+| The world language | designed (`archive/language.md`, `worlds.md`), unbuilt | Phase R |
 | Regimes and levels of detail | each model's limits stated; no switching yet | a new layer, after the world language |
 | The observer | past-cone solve and readings (2026-10-18) | the `Observer` body, its senses and instruments |
 | Perception | two-dimensional views in Qt | light, sound and touch from readings; relativistic and curved light from 13b and 15c |
@@ -149,10 +152,10 @@ The structure covers every tier; these are instances, chosen to show its range:
 2. Live small worlds (Phase R begins). Worlds of a few hundred bodies run live: walk and fly, place objects and
    apparatus from the catalogue and run them, pause and inspect, creative mode's bends. The solar system at the level
    of orbits.
-3. Scale and regimes (Phase R). Shrinking and growing with regime switches and their model errors; levels of detail by
-   the error budget; craft built from parts and flown; atmospheres and terrain; extreme gravity's light.
+3. Scale and regimes (Phase R). Shrinking and growing with regime switches and their model errors. Levels of detail by
+   the error budget. Craft built from parts and flown; atmospheres and terrain; extreme gravity's light.
 4. Generated and authored worlds (Phase B). Worlds written in the world language and generated from seeds: planetary
-   systems, landscapes, laboratories; saving and sharing; the book's passages each with a world to enter.
+   systems, landscapes, laboratories; saving and sharing. The book's passages each with a world to enter.
 5. Depth (Phase B onward). Many-body and quantum regions met through instruments, the cosmos over its history, and the
    other platforms (a headset) if the owner wants them.
 
@@ -183,6 +186,6 @@ and the same engines and presets the book teaches from.
    model), and what the client sends back (actions as Scene calls).
 2. The `Observer` body with eye, clock and accelerometer, its readings tested against closed forms (free fall reads
    zero; a body in uniform motion is seen where the past-cone solve says).
-3. A recorded run of one bench preset and one spacetime preset sent over the protocol; two minimal clients (browser,
-   game engine) drawing it with the head-up display and inspect; the trial's verdict recorded.
+3. A recorded run of one bench preset and one spacetime preset sent over the protocol. Two minimal clients (browser,
+   game engine) drawing it with the head-up display and inspect. The trial's verdict recorded.
 4. "Enter" added to the sandbox and to the book's "In the simulation" blocks for the worlds stage 1 covers.

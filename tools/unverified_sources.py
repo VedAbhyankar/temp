@@ -79,20 +79,19 @@ AREAS = {
 }
 TITLE = "Sources that could not be verified"
 INTRO = (
-    "This list names the sources the project could not verify, in two parts. Part 1 is for finding the documents: "
-    "one row for each distinct work, with the claim it would settle and the files that cite it, so that the owner "
-    "can find the work and read it. Part 2 is for the claims: each sentence that says a claim is unverified, with "
-    "the file and the line where it stands. The counts table gives the works and the claims for each area. A work "
-    "cited in several areas is counted once, in the area where it first appears."
+    "This list names the sources that the project could not verify, in two parts. Part 1 helps the owner find "
+    "the documents. It gives one row for each work, with the claim that the work would settle and the files that "
+    "cite it. Part 2 gives the claims. It quotes each sentence that calls a claim unverified, with its file and line. "
+    "The counts table gives the works and the claims of each area, and counts a work once, in its first area."
 )
 REBUILD = (
-    "This page is built by a script, so changes made here are lost at the next build. To rebuild it, run "
-    "`python3 tools/unverified_sources.py build` from the repository root, after changing the sources."
+    "A script writes this page, and the next build removes changes that you make here. To build it again, run "
+    "`python3 tools/unverified_sources.py build` from the root of the repository."
 )
 PLACE = (
-    "When a scan or a PDF of a work is found, place it in `docs/project/sources/`, named after the work's Entry id in Part 1 "
-    "with its extension (for example, `the-aryabhatiya-of-aryabhata-clark-1930.pdf`). The agents read the files "
-    "there."
+    "When you find a scan or a PDF of a work, put it in `docs/project/sources/`. Give it the Entry id of the work "
+    "in Part 1 and its extension (for example, `the-aryabhatiya-of-aryabhata-clark-1930.pdf`). The agents read the "
+    "files there."
 )
 
 
@@ -492,7 +491,8 @@ def render(works, claims):
             ref = next(c[2] for c in mine if c[1] == path)
             label = path if ref == HEAD else f"{path} (on {ref})"
             out += [f"#### {label}", ""]
-            out += [f"- Line {c[3]}: {c[4]}" for c in mine if c[1] == path]
+            out += ["| Line | The claim, quoted |", "| ---: | --- |"]
+            out += ["| " + str(c[3]) + " | " + c[4].replace("|", "\\|") + " |" for c in mine if c[1] == path]
             out.append("")
     return "\n".join(out).rstrip("\n") + "\n"
 

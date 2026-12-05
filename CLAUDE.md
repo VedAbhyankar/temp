@@ -81,7 +81,7 @@ in `tools/README.md`.
 
 All work stops except the rigour sweep (`docs/project/plans/rigor_sweep.md`) until its gate passes, and the front's work of
 item 111 (the branch tiers, merged into `main` by the gate of owner item 110 by 2026-10-17, and the rest of Phase A,
-`docs/project/plans/phase_a_rest.md`). Rigour, accuracy,
+`docs/project/plans/archive/phase_a_rest.md`). Rigour, accuracy,
 precision, error tracking, least counts and dimensional accuracy are paramount; no deviation without the owner's
 explicit approval after a detailed inquiry, or a source that itself gives no uncertainty. Every number a proven
 enclosure or a labelled estimate, in every tier from 0 to 19 and every layer (`rigor_sweep.md` section 7); every mathematical object a type and every operation a named function, built here
@@ -179,11 +179,11 @@ Gathered since the sessions that built Tiers 0-7 and at every session since; the
   each lesson built around its runs, told stage by stage with figures read from the run; render time does not matter.
   At the end: worlds written in a total world language, measured by benchmark worlds (`docs/project/plans/worlds.md`).
 - The sliding window (2026-10-15, item 100): every agent works in a window of three consecutive groups of tiers, deep,
-  then the window slides by one; at the end of the scope it wraps to Tier 0 (`docs/project/plans/window.md`).
+  then the window slides by one; at the end of the scope it wraps to Tier 0 (`docs/project/plans/archive/window.md`).
 - Two speeds (2026-10-16, item 111): four agents at the front merge the branch tiers and build the scope forward,
   writing to the sweep's standard as they go; three at the rear run the sliding window from Tier 0, sprints by
   severity. The documents in five families (book, lab, tier notes, history, the project's own); the book written by an
-  Opus lane chapter by chapter against a ledger of every note on it (item 113; `docs/project/plans/consolidation.md`).
+  Opus lane chapter by chapter against a ledger of every note on it (item 113; `docs/project/plans/archive/consolidation.md`).
 - Decisions (2026-10-15, item 94): the coordinating session takes the best decision itself wherever it would ask the
   owner, by the project's rules and the owner's earlier answers as precedent, records it with its reason in the
   owner's notes, and proceeds; the owner may overrule.

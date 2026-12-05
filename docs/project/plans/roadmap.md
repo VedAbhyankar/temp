@@ -12,16 +12,19 @@ The project builds the physical world from nothing. It starts with a number that
 quantity that knows its dimension, and climbs one concept at a time, through vectors, forces, energy, gravitation,
 rotation, contact, waves, fields, light, heat, fluids and relativity, to the quantum, the fields of the Standard Model,
 the expanding universe and the stars. Each step, a tier, is opened by a scenario the step before cannot handle. Every
-number the code produces is a proven range or an estimate that says it is one. Every assumption is checked on the
-line where it could fail. Every law is set against what was measured, in standard deviations. The code uses the
-standard library alone, so nothing is borrowed: the arithmetic of ranges, the vector, the series for the sine, the
-integrators and the Fourier transform are each built here, with their proofs.
+number the code produces is a proven range or an estimate that says it is one. Every assumption is checked on the line
+where it could fail.
+
+Every law is set against what was measured, in standard deviations. The code uses the standard library alone, so nothing
+is borrowed: the arithmetic of ranges, the vector, the series for the sine, the integrators and the Fourier transform
+are each built here, with their proofs.
 
 Four things grow around that engine, and they carry equal weight.
 
-The first is the book. It is the whole construction told so that anyone who wants to build the universe from
-scratch can follow it, with everything explained: the mathematics where the argument needs it, proved there; every
-experiment told in full before its law; every leap of perspective worked out; every number with how it was measured.
+The first is the book. It is the whole construction told so that anyone who wants to build the universe from scratch can
+follow it, with everything explained: the mathematics where the argument needs it, proved there. Every experiment told
+in full before its law. Every leap of perspective worked out. Every number with how it was measured.
+
 It does not simplify, and it does not hide behind density. It reads as a university text in the manner of Griffiths:
 heavy and not dense, vast and not opaque.
 
@@ -32,7 +35,7 @@ adds, the breakdown, and an alternate universe in which the law is bent, so the 
 
 The third is the language. A world is a short program the reader can write: bodies, fields, laws watched, a stop,
 questions asked of the run. The compiler checks dimensions and tiers at the line where they fail and makes the
-Scene's calls. Every preset becomes such a program, tier by tier at each stop (the cutover, `language.md` section 13): the
+Scene's calls. Every preset becomes such a program, tier by tier at each stop (the cutover, `archive/language.md` section 13): the
 program is the preset's source and the Python build function is deleted. At the end every world, film and problem is
 written in it and measured against benchmark worlds.
 
@@ -63,12 +66,14 @@ gate.
 
 The owner's recurring judgement was that the work came out thin. The causes were structural: the engine was built
 breadth first to proof-minimal depth, so no topic had ever reached the bar and no example of the bar existed; "done"
-meant correct, and reviews never checked richness; "rich" was never defined, so each builder met the checks it was
-given and stopped; the work was spread over six lanes, each moving a little; and the coordinator's reports measured
-process. The plan answers each cause. Depth is defined for every kind of artifact as checkable criteria
-(`docs/project/depth.md`). One stop is built to those criteria first, as the exemplar, and the owner signs off on it as
-the bar before the rest scales. A stop is finished when every artifact in it meets its criteria, and the reviewer
-checks depth as well as correctness. One procedure governs every stop (`docs/project/stop.md`).
+meant correct, and reviews never checked richness; "rich" was never defined, so each builder met the checks it was given
+and stopped. The work was spread over six lanes, each moving a little. And the coordinator's reports measured process.
+The plan answers each cause.
+
+Depth is defined for every kind of artifact as checkable criteria (`docs/project/depth.md`). One stop is built to those
+criteria first, as the exemplar, and the owner signs off on it as the bar before the rest scales. A stop is finished
+when every artifact in it meets its criteria, and the reviewer checks depth as well as correctness. One procedure
+governs every stop (`docs/project/stop.md`).
 
 The march visits the tiers once each, in the book's reading order, and writes the chapters on a tier right after it:
 sixteen stops, from Tiers 0 and 1 with Chapters 1 to 3 to Tier 18 with the cosmos and the epilogue. Inside a stop the
@@ -88,7 +93,7 @@ The milestones, in order:
 
 The estimate, in sprints of one agent task each: M0 about 12, M1 about 30, M2 about 60, M3 about 180, M4 about 250. At
 one agent and three to five sprints a day, Release 1 comes in about six weeks and the end of the march in seven to nine
-months; three agents would take about a third of that. The pace is set by usage; rigour holds at every pace.
+months. Three agents would take about a third of that. The pace is set by usage. Rigour holds at every pace.
 
 The landscape the project sits in (surveyed 2026-11-29): Universe Sandbox (polished N-body gravity, no curriculum or
 proofs), Kerbal Space Program (orbital mechanics as a game), SpaceEngine and Celestia (visualisers), Algodoo (a 2D
@@ -100,30 +105,30 @@ world language. The plan borrows from them: PhET's test with a real learner (the
 Interactions' reader who writes the model (the language), Universe Sandbox's and Kerbal's finish, Algodoo's direct
 manipulation, and the explorable explanation's simulation inside the text.
 
-The project's history and its methods are also scholarship in their own right (owner note 150). The readings of
-the primary papers (`docs/lab/experiments/`), the re-analyses they make possible and the history road-tree are the
-material of papers of the kinds academia publishes: literature surveys of a development (how the value of G was
-measured from Cavendish to today), histories of a specific development told from the sources, and re-analyses of
-historical data with modern uncertainty (Galileo's folio 107v under stated models of its σ; Newton's St Paul's drops
-and a correction fitted to the same data; the provenance of Kater's figures), the last of a kind that teaching
-journals such as the American Journal of Physics and the European Journal of Physics print. The software's own ideas
-are papers too: a simulation in which every number is a proven range, used for teaching; and the natural-language
-front end whose compiler checks dimensions, tiers and assumptions. Candidates are listed in
-`docs/project/plans/papers.md` as the stops produce them; each is written when its material is complete, and the owner
-decides which to pursue.
+The project's history and its methods are also scholarship in their own right (owner note 150). The readings of the
+primary papers (`docs/lab/experiments/`), the re-analyses they make possible and the history road-tree are the material
+of papers of the kinds academia publishes: literature surveys of a development (how the value of G was measured from
+Cavendish to today), histories of a specific development told from the sources, and re-analyses of historical data with
+modern uncertainty (Galileo's folio 107v under stated models of its σ; Newton's St Paul's drops and a correction fitted
+to the same data; the provenance of Kater's figures), the last of a kind that teaching journals such as the American
+Journal of Physics and the European Journal of Physics print. The software's own ideas are papers too: a simulation in
+which every number is a proven range, used for teaching. And the natural-language front end whose compiler checks
+dimensions, tiers and assumptions. Candidates are listed in `docs/project/plans/papers.md` as the stops produce them.
+Each is written when its material is complete, and the owner decides which to pursue.
 
-The product (owner note 145) grows from the language. `docs/project/plans/platforms.md` already plans the
-command-line runner, an HTTP service and containers; the engine needs only the standard library, so a container is
-small and an API that takes a program and returns its readings with their ranges is a thin layer. On top of it sits a
-natural-language front end: a person describes a world in words, a small language model running on a CPU proposes a
-program in the scene language, and the project's own compiler judges it. The model never decides anything the
-compiler can check: its output is constrained to the grammar while it is generated, the compiler refuses a wrong
-dimension, tier or assumption at its line, the refusal goes back to the model for a repair, and every number in the
-program must trace to the person's words or to a default the compiler names. What compiles is then shown back: the
-program, its defaults, a sentence-by-sentence reading of it in plain words, and a preview run, for the person to
-confirm before it counts. The presets supply the training pairs, each preset's explainer and its program written by
-`tools/world.py write`. A prototype of this loop can be built once the language says most presets whole; the
-product around it comes with Phase R's platforms.
+The product (owner note 145) grows from the language. `docs/project/plans/platforms.md` already plans the command-line
+runner, an HTTP service and containers. The engine needs only the standard library, so a container is small and an API
+that takes a program and returns its readings with their ranges is a thin layer. On top of it sits a natural-language
+front end: a person describes a world in words, a small language model running on a CPU proposes a program in the scene
+language, and the project's own compiler judges it. The model never decides anything the compiler can check: its output
+is constrained to the grammar while it is generated, the compiler refuses a wrong dimension, tier or assumption at its
+line, the refusal goes back to the model for a repair, and every number in the program must trace to the person's words
+or to a default the compiler names. What compiles is then shown back: the program, its defaults, a sentence-by-sentence
+reading of it in plain words, and a preview run, for the person to confirm before it counts.
+
+The presets supply the training pairs, each preset's explainer and its program written by `tools/world.py write`. A
+prototype of this loop can be built once the language says most presets whole. The product around it comes with Phase
+R's platforms.
 
 After the march come the rest of Phase R (its numpy backend on the owner's word), Phase B, the worlds and the
 advanced simulations, the compiled port, and the history road-tree with the project's tier-by-tier history.

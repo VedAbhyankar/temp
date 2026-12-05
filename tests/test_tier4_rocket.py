@@ -136,7 +136,7 @@ def test_two_stages_drop_their_dry_masses_and_keep_the_systems_momentum():
 
 
 def test_the_logarithms_bracket_takes_positive_masses_only():
-    """Rigour sweep, docs/notes/rigor/tier2_4_audit.md sprint 5 (D5): (2 kg, -1 kg) and a last
+    """Rigour sweep, docs/notes/rigor/archive/tier2_4_audit.md sprint 5 (D5): (2 kg, -1 kg) and a last
     mass whose range reaches zero are refused, naming A4.13 and A2.2; (2 kg, 1 kg) still
     holds ln 2."""
     with pytest.raises(ValueError, match="A4.13, A2.2"):
@@ -150,7 +150,7 @@ def test_the_logarithms_bracket_takes_positive_masses_only():
 def test_the_bracket_terms_hold_each_mass_once_and_its_lower_term_is_narrower():
     """Sprint 11 (G4, A4.13): for (2 ± 0.01 kg, 1 ± 0.01 kg) the lower term 1 - m1/m0 has width
     about 0.0150 (on main, drop/before, 0.0250, with m0 taken twice); the bracket still holds
-    ln 2 = 0.69314718055994530942 (exact to 60 digits). Proof: docs/notes/rigor/tier2_4_audit.md
+    ln 2 = 0.69314718055994530942 (exact to 60 digits). Proof: docs/notes/rigor/archive/tier2_4_audit.md
     section 4.5."""
     masses = [Quantity(2.0, KILOGRAM, 0.01), Quantity(1.0, KILOGRAM, 0.01)]
     lower, upper = rocket.log_bracket(masses)

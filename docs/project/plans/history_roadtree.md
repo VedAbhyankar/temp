@@ -1,9 +1,9 @@
 # The road-tree of physics: plan
 
 The owner's items 60 and 61 (`owner_notes_2026-10-11.md`): a road-tree of the history of physics, worldwide, from its
-reliable beginning to the present, each node a paradigm with a full literature survey; and the book reshaped into that
-history told as a university physics book. Written 2026-10-11 by the coordinating session. The road-tree is built here;
-the book's restructuring on it is the book session's (`docs/book/SPEC.md`).
+reliable beginning to the present, each node a paradigm with a full literature survey. And the book reshaped into that
+history told as a university physics book. Written 2026-10-11 by the coordinating session. The road-tree is built here.
+The book's restructuring on it is the book session's (`docs/book/SPEC.md`).
 
 ## What it is for
 
@@ -95,22 +95,29 @@ established (the Kerala series for the sine, cosine and arctangent). Where a cla
 (their transmission to Europe). The road-tree overstates nothing and leaves nothing out. A seed list, to be verified
 and extended by the lane tasks:
 
-- India, ancient to early modern: the Vaiśeṣika atomism and its account of motion (vega, saṃskāra); Āryabhaṭa
-  (499: the Earth's rotation, the sine table); Brahmagupta (628; his statement on falling bodies as al-Bīrūnī
-  reports it); Bhāskara II (about 1150: instantaneous speed, tātkālika gati); the Kerala school (Mādhava about 1400,
-  the series; Nīlakaṇṭha's Tantrasaṅgraha 1501 and its planetary model; Jyeṣṭhadeva's Yuktibhāṣā and its proofs);
-  Jai Singh's observatories.
-- India, from 1890: J. C. Bose (millimetre waves, 1895 to 1897), M. N. Saha (the ionisation equation, 1920),
-  S. N. Bose (the statistics, 1924), C. V. Raman and K. S. Krishnan (1928), D. S. Kothari, S. Chandrasekhar (the
-  limit, stellar structure, radiative transfer, black holes), H. J. Bhabha (Bhabha scattering, cascade showers),
-  Bibha Chowdhuri and Anna Mani, A. K. Raychaudhuri (the equation, 1955), E. C. G. Sudarshan (V − A with Marshak,
-  1957; the optical equivalence theorem, 1963), Harish-Chandra (the Lorentz group's representations, 1947),
-  J. V. Narlikar, A. Ashtekar (the variables, 1986), A. Sen (S-duality, tachyon condensation); Ramanujan's mathematics
-  as physics uses it; across the border, Abdus Salam (electroweak unification, 1968).
+- India, ancient to early modern: the Vaiśeṣika atomism and its account of motion (vega, saṃskāra). Āryabhaṭa (499: the
+  Earth's rotation, the sine table); Brahmagupta (628; his statement on falling bodies as al-Bīrūnī reports it).
+  Bhāskara II (about 1150: instantaneous speed, tātkālika gati). The Kerala school (Mādhava about 1400, the series;
+  Nīlakaṇṭha's Tantrasaṅgraha 1501 and its planetary model; Jyeṣṭhadeva's Yuktibhāṣā and its proofs); Jai Singh's
+  observatories.
+- India, from 1890: J. C. Bose (millimetre waves, 1895 to 1897), M. N. Saha (the ionisation equation, 1920), S.
+
+  N. Bose (the statistics, 1924), C. V. Raman and K. S.
+
+  Krishnan (1928), D. S. Kothari, S. Chandrasekhar (the limit, stellar structure, radiative transfer, black holes), H.
+  J.
+
+  Bhabha (Bhabha scattering, cascade showers), Bibha Chowdhuri and Anna Mani, A. K. Raychaudhuri (the equation, 1955),
+  E. C. G.
+
+  Sudarshan (V − A with Marshak, 1957; the optical equivalence theorem, 1963), Harish-Chandra (the Lorentz group's
+  representations, 1947), J. V. Narlikar, A. Ashtekar (the variables, 1986), A. Sen (S-duality, tachyon condensation);
+  Ramanujan's mathematics as physics uses it; across the border, Abdus Salam (electroweak unification, 1968).
 - China: the Mohist Canon (about 300 BCE: optics, the lever, force), Zhang Heng's seismoscope (132), the compass and
-  magnetic declination (Shen Kuo, 1088), the records of the 1054 supernova, Guo Shoujing's Shoushi calendar (1280);
-  C. N. Yang (Yang–Mills, 1954), T. D. Lee and Yang (parity, 1956), C. S. Wu (1957), Wang Ganchang, Zhou Peiyuan,
-  Huang Kun, the Daya Bay measurement (2012).
+  magnetic declination (Shen Kuo, 1088), the records of the 1054 supernova, Guo Shoujing's Shoushi calendar (1280); C.
+  N. Yang (Yang–Mills, 1954), T. D. Lee and Yang (parity, 1956), C.
+
+  S. Wu (1957), Wang Ganchang, Zhou Peiyuan, Huang Kun, the Daya Bay measurement (2012).
 - Japan: Seki Takakazu, Nagaoka (1904), Yukawa (1935), Tomonaga, Sakata, Nambu, Kobayashi and Maskawa (1973),
   Kamiokande and Super-Kamiokande.
 - The Islamic world: al-Kindī, Ibn al-Haytham (optics and experiment), al-Bīrūnī, Ibn Sīnā (mayl), al-Khāzinī,
@@ -151,7 +158,7 @@ There is no fixed per-node form (the spirit of item 59). The survey covers what 
 - `tools/build_history.py` (standard library). It validates every file: ids unique, edges resolving, dates within
   eras, every claim's source present, no Wikipedia link, the word style. It then writes:
   - `docs/book/history/index.html`: the graph as SVG, time downward, lanes as columns, era bands, regions by colour,
-    edges drawn by type; a click on a node opens its survey in a side panel; filters by lane, region, era and kind;
+    edges drawn by type. A click on a node opens its survey in a side panel. Filters by lane, region, era and kind;
   - `docs/book/history/all.html`: every survey in order, printable;
   - `docs/book/history/roadtree.json`: for the book's build and the dependency map.
 
@@ -186,13 +193,13 @@ Slots: four of the session's ten go to the road-tree, five to the engine's front
 
 ## Risks and how they are met
 
-- Citations invented from memory by a model: every source is opened by the builder and again by the verifier; a
-  claim without a source the verifier could open is marked unverified on the page.
-- The biases of the literature itself: each node's historiography names them; the specialists of each tradition
-  are read, among them Neugebauer, Steele and Ossendrijver (Mesopotamia), Pingree and Plofker (India), Needham and
-  Sivin (China), Sabra, Rashed, Saliba and Ragep (the Islamic world).
-- Claims of priority made for a region beyond what its sources show: the same rule as for any claim; the evidence
-  and the scholarly consensus are stated, and debates are given as debates.
+- Citations invented from memory by a model: every source is opened by the builder and again by the verifier. A claim
+  without a source the verifier could open is marked unverified on the page.
+- The biases of the literature itself: each node's historiography names them. The specialists of each tradition are
+  read, among them Neugebauer, Steele and Ossendrijver (Mesopotamia), Pingree and Plofker (India), Needham and Sivin
+  (China), Sabra, Rashed, Saliba and Ragep (the Islamic world).
+- Claims of priority made for a region beyond what its sources show: the same rule as for any claim. The evidence and
+  the scholarly consensus are stated, and debates are given as debates.
 - Scope without end: the node criterion; events and lesser figures go inside a node's survey.
 
 ## Lessons from the exemplars, for every brief (2026-10-12)

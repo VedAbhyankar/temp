@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes the scoreboard table of HANDOVER.md section 8 from the worklist, the newest logs, git and the presets.
+"""Writes the scoreboard table of docs/project/plans/status.md from the worklist, the newest logs, git and the presets.
 
 The rows this script owns are rewritten in place: the presets, the scene language's coverage, the newest night
 suite (its files not passing and its size), the worklist's totals over every tier (bare math calls, docstrings past
@@ -7,7 +7,7 @@ six lines, the presets' checks, lesson passages with no figure, rigour backlog i
 main. Every other row is kept as it stands. A row's date is the date its figure was read: a log's stamp, or the date
 of HEAD for a figure read from the source.
 
-    tools/scoreboard.py           rewrite the table in HANDOVER.md
+    tools/scoreboard.py           rewrite the table in status.md
     tools/scoreboard.py --check   exit 1 if the table on disk is stale
 """
 
@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import worklist as W  # noqa: E402
 
-HANDOVER = ROOT / "HANDOVER.md"
+HANDOVER = ROOT / "docs" / "project" / "plans" / "status.md"  # the scoreboard lives in the status document
 INTRO = "The scoreboard, each figure read"
 HEADER = ["| Measure | Value | Date | Read from |", "| --- | --- | --- | --- |"]
 RENAMED = {"Docstrings past 12 lines": "Docstrings past six lines"}
@@ -166,19 +166,19 @@ def main(argv=None):
     lines = text.split("\n")
     span = table_span(lines)
     if span is None:
-        print("HANDOVER.md has no scoreboard table under its section 8 intro", file=sys.stderr)
+        print("status.md has no scoreboard table under its intro", file=sys.stderr)
         return 2
     start, end = span
     table = new_table(lines[start:end], figures(data))
     if args.check:
         if lines[start:end] != table:
-            print("HANDOVER.md's scoreboard is stale: run tools/scoreboard.py", file=sys.stderr)
+            print("status.md's scoreboard is stale: run tools/scoreboard.py", file=sys.stderr)
             return 1
-        print("HANDOVER.md's scoreboard is current")
+        print("status.md's scoreboard is current")
         return 0
     lines[start:end] = table
     HANDOVER.write_text("\n".join(lines), encoding="utf-8")
-    print(f"wrote {len(table) - 2} rows to HANDOVER.md section 8")
+    print(f"wrote {len(table) - 2} rows to status.md")
     return 0
 
 

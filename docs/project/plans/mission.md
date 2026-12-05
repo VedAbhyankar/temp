@@ -1,13 +1,13 @@
 # Plan: a mission end to end, Apollo 11 from the pad to the Pacific
 
-The owner's notes of 2026-10-09, item 14 (`docs/project/plans/owner_notes_2026-10-08.md`): a mission end to end, fully accurate
-with the system's real responses, from the launch at the Earth's surface through the parking orbit, translunar
-injection, lunar orbit and the return to the Earth, in whatever combination and length is chosen; Apollo 11 against
-its records by preference. Written on 2026-10-09 against `main` at a84fbafc (Tiers 0 to 13b in code), and read again against `main` with the Euler
-escape flag A5.32 merged. The sections follow
-`docs/project/plans/archive/tier13b.md`: the stages against what was measured, a register of measured data, the physics each stage
-needs and the tier that owns it, the numerical methods, the re-openings, the assumptions, the Scene and its views,
-the presets, the commits, risks and decisions. No code is written by this plan.
+The owner's notes of 2026-10-09, item 14 (`docs/project/plans/owner_notes_2026-10-08.md`): a mission end to end, fully
+accurate with the system's real responses, from the launch at the Earth's surface through the parking orbit, translunar
+injection, lunar orbit and the return to the Earth, in whatever combination and length is chosen. Apollo 11 against its
+records by preference. Written on 2026-10-09 against `main` at a84fbafc (Tiers 0 to 13b in code), and read again against
+`main` with the Euler escape flag A5.32 merged. The sections follow `docs/project/plans/archive/tier13b.md`: the stages
+against what was measured, a register of measured data, the physics each stage needs and the tier that owns it, the
+numerical methods, the re-openings, the assumptions, the Scene and its views, the presets, the commits, risks and
+decisions. No code is written by this plan.
 
 Three records carry the flight, each read for this plan on 2026-10-09 and kept as a scratch copy of the PDF's text
 layer:
@@ -15,10 +15,10 @@ layer:
 - S1. Saturn Flight Evaluation Working Group, *Saturn V Launch Vehicle Flight Evaluation Report, AS-506, Apollo 11
   Mission*, MPR-SAT-FE-69-9, George C. Marshall Space Flight Center, 20 September 1969
   (https://ibiblio.org/apollo/Documents/lvfea-AS506-Apollo11.pdf). The launch vehicle from ignition to the S-IVB's
-  flyby: Tables 4-1 to 4-5 (trajectory events), 7-1 and 7-2 (S-IVB performance), 10-5 and 10-6 (guidance against
-  the trajectory), 20-9 (mass history), Appendix A (the day's atmosphere). Its text layer is an OCR of a poor scan;
-  every digit below was checked against a second statement of it in the same report or in S3, and the digits that
-  have no second statement are listed in `docs/project/sources/TO_READ.md`.
+  flyby: Tables 4-1 to 4-5 (trajectory events), 7-1 and 7-2 (S-IVB performance), 10-5 and 10-6 (guidance against the
+  trajectory), 20-9 (mass history), Appendix A (the day's atmosphere). Its text layer is an OCR of a poor scan. Every
+  digit below was checked against a second statement of it in the same report or in S3, and the digits that have no
+  second statement are listed in `docs/project/sources/TO_READ.md`.
 - S2. Mission Evaluation Team, *Apollo 11 Mission Report*, MSC-00171 (NASA TM X-62633), Manned Spacecraft Center,
   November 1969 (https://www.nasa.gov/wp-content/uploads/static/apollo50th/pdf/A11_MissionReport.pdf; NTRS
   19700008096). The spacecraft: Tables 7-II to 7-VII (maneuvers, pericynthion and free-return conditions, entry),
@@ -27,15 +27,15 @@ layer:
 - S3. R. W. Orloff, *Apollo by the Numbers: A Statistical Reference*, NASA SP-2000-4029 (2000; 2004 printing,
   https://www.nasa.gov/wp-content/uploads/2023/04/sp-4029.pdf). The Apollo 11 chapter: the ascent, Earth orbit,
   translunar, lunar orbit and transearth tables (pp. 98 to 102 of the printing), the timeline, the ground ignition
-  weights, and the entry and splashdown table. Its figures are those of S1 and S2, collected; where it and its
-  sources differ, both are listed.
+  weights, and the entry and splashdown table. Its figures are those of S1 and S2, collected. Where it and its sources
+  differ, both are listed.
 
 A fourth source is the NASA trajectory data itself: JPL's Horizons system (https://ssd.jpl.nasa.gov/api/horizons.api),
-queried on 2026-10-09, gives the Moon, the Earth and the Sun from DE441 for July 1969, and the Apollo 11 S-IVB as
-object -399110, "a reconstruction of the Apollo 11 S-IVB stage Earth departure trajectory developed by Daniel R. Adamo
-under contract to NASA in 2012", spanning 1969-07-17 16:40 to 1969-07-28 00:06 UTC. The background text of that
-Horizons record lists event times that disagree with S3 by up to twelve hours (its lunar landing at 08:17:40 on
-20 July, where S3 gives 20:17:39 GMT); the plan takes its states and leaves its event list aside.
+queried on 2026-10-09, gives the Moon, the Earth and the Sun from DE441 for July 1969, and the Apollo 11 S-IVB as object
+-399110, "a reconstruction of the Apollo 11 S-IVB stage Earth departure trajectory developed by Daniel R. Adamo under
+contract to NASA in 2012", spanning 1969-07-17 16:40 to 1969-07-28 00:06 UTC. The background text of that Horizons
+record lists event times that disagree with S3 by up to twelve hours (its lunar landing at 08:17:40 on 20 July, where S3
+gives 20:17:39 GMT). The plan takes its states and leaves its event list aside.
 
 ## In one paragraph
 
@@ -90,22 +90,24 @@ atmosphere, the Earth's turning, J2, N-body, patched conics and guidance).
 
 ### What nature did: the register of measured data
 
-The register's ids are DM.n. "GET" is the ground elapsed time from range zero, 13:32:00 GMT on 16 July 1969 (S3,
-"Ascent Phase"). The units the sources print are kept beside the SI values: 1 ft = 0.3048 m and 1 nmi = 1852 m,
-both exact by definition (international agreement of 1959; the nautical mile since 1929); 1 lbm = 0.45359237 kg,
-exact. Altitudes in S1 and S3's Earth tables are geodetic heights; S3's apogee and perigee are "based upon a
-spherical Earth with a radius of 3,443.934 n mi" (6 378 165.8 m).
+The register's ids are DM.n. "GET" is the ground elapsed time from range zero, 13:32:00 GMT on 16 July 1969 (S3, "Ascent
+Phase"). The units the sources print are kept beside the SI values: 1 ft = 0.3048 m and 1 nmi = 1852 m, both exact by
+definition (international agreement of 1959; the nautical mile since 1929); 1 lbm = 0.45359237 kg, exact. Altitudes in
+S1 and S3's Earth tables are geodetic heights. S3's apogee and perigee are "based upon a spherical Earth with a radius
+of 3,443.934 n mi" (6 378 165.8 m).
 
-The σ column follows `docs/guides/data.md` and `docs/project/plans/decisions.md`, decisions 1 and 2. None of the three records
-prints a standard uncertainty for a trajectory figure. Where two independent estimates of the same figure exist
-(the best estimate trajectory against the launch vehicle digital computer's own reckoning, S1 Tables 10-5 and 10-6;
-the recovery ship against the onboard guidance, S2 Table 7-VII), the Type B uncertainty is read from their
-difference d as a rectangular half-width: σ = |d|/√3, labelled "spread of two estimates", optimistic since two
-estimates are few. Where neither exists, the figure is used with caution (the owner's note of 2026-10-09, item 17):
-its σ is read from the last printed digit as a stated maximum, a = half a unit, σ = a/√3, labelled "printed digits,
-a lower bound on the true σ", and every verdict resting on it names that basis; the σ the record did not print stays in
-`docs/project/sources/TO_READ.md` to be traced. "Stated" in the table marks these figures. Predicted dispersions printed by the sources (a
-"predicted 3-sigma limit") are a σ of the prediction, the model side of a comparison, and are used as such.
+The σ column follows `docs/guides/data.md` and `docs/project/plans/decisions.md`, decisions 1 and 2. None of the three
+records prints a standard uncertainty for a trajectory figure. Where two independent estimates of the same figure exist
+(the best estimate trajectory against the launch vehicle digital computer's own reckoning, S1 Tables 10-5 and 10-6; the
+recovery ship against the onboard guidance, S2 Table 7-VII), the Type B uncertainty is read from their difference d as a
+rectangular half-width: σ = |d|/√3, labelled "spread of two estimates", optimistic since two estimates are few. Where
+neither exists, the figure is used with caution (the owner's note of 2026-10-09, item 17): its σ is read from the last
+printed digit as a stated maximum, a = half a unit, σ = a/√3, labelled "printed digits, a lower bound on the true σ",
+and every verdict resting on it names that basis. The σ the record did not print stays in
+`docs/project/sources/TO_READ.md` to be traced.
+
+"Stated" in the table marks these figures. Predicted dispersions printed by the sources (a "predicted 3-sigma limit")
+are a σ of the prediction, the model side of a comparison, and are used as such.
 
 | Id | Figure | Printed | SI | σ and its basis | Source |
 |---|---|---|---|---|---|
@@ -148,51 +150,53 @@ a lower bound on the true σ", and every verdict resting on it names that basis;
 
 ### What each model predicts beside the data
 
-Worked while this plan was written, from the closed forms; each is read from a run once the capability exists, and
-the run's number replaces it.
+Worked while this plan was written, from the closed forms. Each is read from a run once the capability exists, and the
+run's number replaces it.
 
 1. The parking orbit's period from its apsides. Kepler's third law, T = 2π √(a³/G M), with a the mean of the apsides'
    radii on S3's sphere, a = 6 378 165.8 m + (186.0 + 183.2)/2 km = 6 562 766 m, and G M = 3.986004418 × 10¹⁴ m³/s²
-   (IERS 2010), gives T = 88.184 min. S3 prints 88.18 min. The closed form agrees; the run from the insertion state
+   (IERS 2010), gives T = 88.184 min. S3 prints 88.18 min. The closed form agrees. The run from the insertion state
    (DM.13) is the test of the dynamics.
-2. The insertion speed. Vis-viva, v² = G M (2/r − 1/a), with v = 7 793.1 m/s and the a above, puts the insertion at
-   r = 6 562 995 m, 184.8 km above S3's sphere, against the 191.1 km geodetic height S1 prints at 32.67° N. The
-   difference, 6.3 km, is the height of the Earth's surface at that latitude above S3's sphere less the orbit's own
-   departure from a circle at that point; the run states both.
-3. Tsiolkovsky's equation for the S-IVB's two burns. Δv = v_e ln(m₀/m₁) with v_e = 4 204 N s/kg (DM.18) gives, on
-   the first burn's masses (166 396 kg to 135 182 kg, DM.21 and TO_READ), 873.4 m/s; the record's change of
-   space-fixed speed is 25 561.6 − 22 699.6 = 2 862.0 ft/s = 872.3 m/s. On the second burn (133 883 kg to 63 189 kg)
-   the ideal Δv is 3 156.5 m/s; the record's change is 10 008.1 ft/s = 3 050.5 m/s. The 106 m/s between is the
-   gravity loss of a burn that climbs from a flight-path angle of 0° to 7° over 347 s, plus the loss to steering;
-   the run must give it from the thrust's direction and the pull.
+2. The insertion speed. Vis-viva, v² = G M (2/r − 1/a), with v = 7 793.1 m/s and the a above, puts the insertion at r =
+   6 562 995 m, 184.8 km above S3's sphere, against the 191.1 km geodetic height S1 prints at 32.67° N. The difference,
+   6.3 km, is the height of the Earth's surface at that latitude above S3's sphere less the orbit's own departure from a
+   circle at that point. The run states both.
+3. Tsiolkovsky's equation for the S-IVB's two burns. Δv = v_e ln(m₀/m₁) with v_e = 4 204 N s/kg (DM.18) gives, on the
+   first burn's masses (166 396 kg to 135 182 kg, DM.21 and TO_READ), 873.4 m/s. The record's change of space-fixed
+   speed is 25 561.6 − 22 699.6 = 2 862.0 ft/s = 872.3 m/s. On the second burn (133 883 kg to 63 189 kg) the ideal Δv is
+   3 156.5 m/s. The record's change is 10 008.1 ft/s = 3 050.5 m/s. The 106 m/s between is the gravity loss of a burn
+   that climbs from a flight-path angle of 0° to 7° over 347 s, plus the loss to steering. The run must give it from the
+   thrust's direction and the pull.
 4. TLI's energy. With C₃ = v² − 2 G M/r = −1 487 528 m²/s² and v = 10 841.0 m/s (DM.17), r = 2 G M/(v² − C₃) =
    6 698.3 km, 320.2 km above S3's sphere, against the 320.9 km printed. The ellipse it describes about a lone
    Earth has a = −G M/C₃ = 267 962 km and, with e = 0.975371, an apogee of 529 324 km, beyond the Moon's 385 000 to
    404 000 km in those days (Horizons, DE441: 403 915 km at range zero, 369 518 km on 24 July). The Moon bends the
    path long before that apogee.
-5. The entry speed against the speed of escape. At 400 000 ft above the equatorial radius, r = 6 500.06 km, escape
-   needs √(2 G M/r) = 11 074.5 m/s. Columbia entered at 11 032.1 m/s, 42 m/s under it: a body falling from the
-   Moon's distance arrives with almost the energy of a body falling from infinity. Its specific energy,
-   v²/2 − G M/r = −0.4690 MJ/kg, is that of an ellipse with a major axis of 849 900 km and an apogee near 843 400 km about a lone Earth; the
-   transearth path took its energy from the Moon's pull during the 59.6 h coast, and the run shows the energy's
-   change as the Moon's work.
+5. The entry speed against the speed of escape. At 400 000 ft above the equatorial radius, r = 6 500.06 km, escape needs
+   √(2 G M/r) = 11 074.5 m/s. Columbia entered at 11 032.1 m/s, 42 m/s under it: a body falling from the Moon's distance
+   arrives with almost the energy of a body falling from infinity. Its specific energy, v²/2 − G M/r = −0.4690 MJ/kg, is
+   that of an ellipse with a major axis of 849 900 km and an apogee near 843 400 km about a lone Earth. The transearth
+   path took its energy from the Moon's pull during the 59.6 h coast, and the run shows the energy's change as the
+   Moon's work.
 6. Eagle's descent orbit as half a Hohmann transfer. A body at 56.4 nmi above a point-mass Moon of radius 1 737.4 km,
-   moving horizontally at 5 364.9 ft/s, slowed by 76.4 ft/s, reaches its pericynthion 10.0 nmi above the sphere
-   half an orbit later, after 3 423 s. The record (DM.28) has 7.8 nmi by S3 and 50 000 ft (8.2 nmi) by the
-   rendezvous radar, and 3 411 s from DOI ignition to powered descent initiation. The heights disagree by about
-   4 km, ten times the 0.41 km the three readings allow. Three causes are named, each set beside a run: the Apollo
-   lunar altitudes are measured from the landing site's radius (TO_READ: its value, near 1 735.5 km), which lowers
-   the prediction by about 2 km; the ignition's flight-path angle, unprinted; and the Moon's mass concentrations
-   (S2 §7.4.4 records 2.5 nmi of their effect on the orbit in two days, DM.27).
-7. The dynamic pressure at Max Q. The US Standard Atmosphere 1976 at 13 568 m gives 216.65 K, 15 165 Pa and
-   0.24386 kg/m³; with the Earth-fixed 503.96 m/s of DM.7, q = ½ ρ v² = 30.97 kPa. The record is 35.20 kPa. The air
-   needed is 0.2772 kg/m³, 13.7% denser. Winds of at most 18.7 knots (9.6 m/s) change ½ ρ v² by at most 2 × 9.6/504 =
-   3.8%. The rest is the day's air: in a Florida July the troposphere is warmer and reaches higher than the
-   standard's year-round mid-latitude air, so its pressure at 13.6 km is higher. The same holds at Mach 1: the
-   standard's speed of sound at 7.8 km is 308.8 m/s, so it puts Mach 1 at 308.8 m/s; the vehicle reached Mach 1 at
-   321.3 m/s Earth-fixed, a speed of sound of the air at 257 K, about 20 K warmer than the standard's 237.2 K.
-   Both atmospheres run side by side: the standard, as the brief names it, and the day's profile from S1 Appendix A
-   and PRA-63.
+   moving horizontally at 5 364.9 ft/s, slowed by 76.4 ft/s, reaches its pericynthion 10.0 nmi above the sphere half an
+   orbit later, after 3 423 s. The record (DM.28) has 7.8 nmi by S3 and 50 000 ft (8.2 nmi) by the rendezvous radar, and
+   3 411 s from DOI ignition to powered descent initiation. The heights disagree by about 4 km, ten times the 0.41 km
+   the three readings allow. Three causes are named, each set beside a run: the Apollo lunar altitudes are measured from
+   the landing site's radius (TO_READ: its value, near 1 735.5 km), which lowers the prediction by about 2 km.
+
+   The ignition's flight-path angle, unprinted. And the Moon's mass concentrations (S2 §7.4.4 records 2.5 nmi of their
+   effect on the orbit in two days, DM.27).
+7. The dynamic pressure at Max Q. The US Standard Atmosphere 1976 at 13 568 m gives 216.65 K, 15 165 Pa and 0.24386
+   kg/m³. With the Earth-fixed 503.96 m/s of DM.7, q = ½ ρ v² = 30.97 kPa. The record is 35.20 kPa. The air needed is
+   0.2772 kg/m³, 13.7% denser.
+
+   Winds of at most 18.7 knots (9.6 m/s) change ½ ρ v² by at most 2 × 9.6/504 = 3.8%. The rest is the day's air: in a
+   Florida July the troposphere is warmer and reaches higher than the standard's year-round mid-latitude air, so its
+   pressure at 13.6 km is higher. The same holds at Mach 1: the standard's speed of sound at 7.8 km is 308.8 m/s, so it
+   puts Mach 1 at 308.8 m/s. The vehicle reached Mach 1 at 321.3 m/s Earth-fixed, a speed of sound of the air at 257 K,
+   about 20 K warmer than the standard's 237.2 K. Both atmospheres run side by side: the standard, as the brief names
+   it, and the day's profile from S1 Appendix A and PRA-63.
 8. The pad's speed. The Earth's turning carries the pad at Ω R cos φ = 7.292115 × 10⁻⁵ × 6 378 137 m × cos 28.4470° =
    408.94 m/s eastward (on the equatorial radius; at the pad's own radius, 6 373.2 km, 408.63 m/s). S3 gives 408.65
    m/s at liftoff, with the vehicle already rising at 1.5 ft/s.
@@ -200,20 +204,20 @@ the run's number replaces it.
    dΩ/dt = −(3/2) n J₂ (R/a)² cos i = −7.60° per day for a = 6 562.8 km and i = 32.52°: 0.84° over the 2.64 h from
    insertion to TLI cutoff. A spherical Earth leaves it fixed. J₂'s pull is 1.53 × 10⁻³ of the central pull at
    that height.
-10. The other bodies' pull on the parking orbit and on the Moon's distance. The Sun's tidal acceleration, about
-    2 G M☉ r/d³, is 5.2 × 10⁻⁷ m/s² at 6 563 km and 3.0 × 10⁻⁵ m/s² at the Moon's distance; the Moon's at 6 563 km
-    is 1.1 × 10⁻⁶ m/s². Over 2.64 h in Earth orbit the Moon's tide moves a body by at most ½ a t² ≈ 50 m; over the
-    3-day coast the Sun's moves it by the order of 10³ km; neither is left out.
+10. The other bodies' pull on the parking orbit and on the Moon's distance. The Sun's tidal acceleration, about 2 G M☉
+    r/d³, is 5.2 × 10⁻⁷ m/s² at 6 563 km and 3.0 × 10⁻⁵ m/s² at the Moon's distance. The Moon's at 6 563 km is 1.1 ×
+    10⁻⁶ m/s². Over 2.64 h in Earth orbit the Moon's tide moves a body by at most ½ a t² ≈ 50 m. Over the 3-day coast
+    the Sun's moves it by the order of 10³ km. Neither is left out.
 
 ### How the figures enter
 
-`simulation/datasets/apollo11.py`, one module, its docstring naming S1 to S3 and the Horizons queries; the figures
-above as `measured(...)` where a σ is stated in the table, `stated(...)` otherwise, each with its source, table and
-page. `simulation/datasets/files/horizons/` gains the geocentric states of 301 (the Moon), 10 (the Sun) and 399's
-barycentric state for July 1969, and of -399110 (the S-IVB), each the whole text the API returned with its query in
-the folder's README, as the existing files are kept. The three PDFs stay outside the repository (owner's directive on
-assets: local files; the owner may place them in `docs/project/sources/`). Every figure above whose digits rest on the OCR of
-S1's scan alone, and every figure the presets need that no fetch reached, is listed in `docs/project/sources/TO_READ.md`,
+`simulation/datasets/apollo11.py`, one module, its docstring naming S1 to S3 and the Horizons queries. The figures above
+as `measured(...)` where a σ is stated in the table, `stated(...)` otherwise, each with its source, table and page.
+`simulation/datasets/files/horizons/` gains the geocentric states of 301 (the Moon), 10 (the Sun) and 399's barycentric
+state for July 1969, and of -399110 (the S-IVB), each the whole text the API returned with its query in the folder's
+README, as the existing files are kept. The three PDFs stay outside the repository (owner's directive on assets: local
+files; the owner may place them in `docs/project/sources/`). Every figure above whose digits rest on the OCR of S1's
+scan alone, and every figure the presets need that no fetch reached, is listed in `docs/project/sources/TO_READ.md`,
 section "The mission".
 
 ## The physics each stage needs, and the tier that owns it
@@ -236,14 +240,14 @@ pressure at its exit plane p_e over its area A_e against the ambient p_a:
 
     T = ṁ v_e + (p_e − p_a) A_e = T_vac − p_a A_e,
 
-so the thrust grows as the vehicle climbs out of the air (the F-1's sea-level and vacuum thrusts differ by about
-15%; their figures and the exit areas are in TO_READ). With no external force and a fixed u, integrating
-dv = −u dm/m from m₀ to m₁ gives Tsiolkovsky's Δv = |u| ln(m₀/m₁), which Tier 9's `log` gives as a range. The
-derivation is first order in dm, exact in the limit; the ranges carry it by stepping the mass in closed form within a
-step, m(t) = m₀ − ṁ t, for a flow constant over the step.
+so the thrust grows as the vehicle climbs out of the air (the F-1's sea-level and vacuum thrusts differ by about 15%;
+their figures and the exit areas are in TO_READ). With no external force and a fixed u, integrating dv = −u dm/m from m₀
+to m₁ gives Tsiolkovsky's Δv = |u| ln(m₀/m₁), which Tier 9's `log` gives as a range. The derivation is first order in
+dm, exact in the limit. The ranges carry it by stepping the mass in closed form within a step, m(t) = m₀ − ṁ t, for a
+flow constant over the step.
 
-The specific impulse S1 prints in N s/kg is the thrust over the mass flow, I = T/ṁ, an effective exhaust speed
-(4 204 N s/kg = 4 204 m/s for the S-IVB's J-2); in the older unit, lbf s/lbm, it reads 428.7 s.
+The specific impulse S1 prints in N s/kg is the thrust over the mass flow, I = T/ṁ, an effective exhaust speed (4 204 N
+s/kg = 4 204 m/s for the S-IVB's J-2). In the older unit, lbf s/lbm, it reads 428.7 s.
 
 Staging. A stage dropped is a body splitting in two at one place and one velocity: Tier 4's sticking collision
 (`collisions.stuck`) run backward, momentum and the centre of mass kept, no kinetic energy changed at the instant.
@@ -257,10 +261,10 @@ its exception for an engine's body, the check citing the new id on its line. The
 exhaust's kinetic energy and the propellant's chemical energy as two lines, so the account still closes.
 
 Proven or estimated ranges. The mass in a step is exact in closed form for a constant flow. Within a step the thrust's
-direction changes with the guidance law and the pressure term with height; the step's error is estimated by the
-half-step comparison (A5.6). The flow's own uncertainty enters from S1's statements: the S-IC's propellant
-consumption was 1.12% low against prediction, its thrust 0.62% low and its specific impulse 0.16% low (S1 §5.1),
-so each run states which inputs it takes, the predicted or the reconstructed.
+direction changes with the guidance law and the pressure term with height. The step's error is estimated by the
+half-step comparison (A5.6). The flow's own uncertainty enters from S1's statements: the S-IC's propellant consumption
+was 1.12% low against prediction, its thrust 0.62% low and its specific impulse 0.16% low (S1 §5.1), so each run states
+which inputs it takes, the predicted or the reconstructed.
 
 ### The atmosphere, drag and lift (Tiers 3 and 5)
 
@@ -275,21 +279,22 @@ and for L = 0,
 
     p = p_b exp(−g₀ M₀ (H − H_b)/(R* T_b)).
 
-The geopotential height is H = r₀ z/(r₀ + z), r₀ = 6 356 766 m, which makes g₀ constant in the integral. The
-constants are definitions of the standard (T₀ = 288.15 K, p₀ = 101 325 Pa, g₀ = 9.80665 m/s², R* = 8.31432 J/(mol K),
-M₀ = 28.9644 g/mol; layer bases at 0, 11, 20, 32, 47, 51, 71 and 84.852 km; lapse rates −6.5, 0, +1.0, +2.8, 0,
-−2.8, −2.0 K/km), each to be read in the standard's own Table 4 (TO_READ: the page). Above 86 km the standard
-tabulates; the entry interface is at 121.92 km, where the density is of order 2 × 10⁻⁸ kg/m³ and the drag on the
-command module a few 10⁻⁴ of its weight; the plan takes the standard's table there and states the share. The day's
-air (DM.36) is the second atmosphere: PRA-63's profile (TO_READ) times S1's measured deviation, Figures A-6 and A-7.
+The geopotential height is H = r₀ z/(r₀ + z), r₀ = 6 356 766 m, which makes g₀ constant in the integral. The constants
+are definitions of the standard (T₀ = 288.15 K, p₀ = 101 325 Pa, g₀ = 9.80665 m/s², R* = 8.31432 J/(mol K), M₀ = 28.9644
+g/mol; layer bases at 0, 11, 20, 32, 47, 51, 71 and 84.852 km; lapse rates −6.5, 0, +1.0, +2.8, 0, −2.8, −2.0 K/km),
+each to be read in the standard's own Table 4 (TO_READ: the page). Above 86 km the standard tabulates. The entry
+interface is at 121.92 km, where the density is of order 2 × 10⁻⁸ kg/m³ and the drag on the command module a few 10⁻⁴ of
+its weight. The plan takes the standard's table there and states the share. The day's air (DM.36) is the second
+atmosphere: PRA-63's profile (TO_READ) times S1's measured deviation, Figures A-6 and A-7.
 
-The force. A body moving at v relative to the inertial frame meets air that turns with the Earth, at w = Ω × r plus
-the wind. The relative wind is v_r = v − w. Drag is −½ ρ C_D S |v_r| v_r; lift is ½ ρ C_L S |v_r|² along a unit
-vector at right angles to v_r, turned about v_r by the bank angle the guidance sets. Both are Tier 3's dissipative
-forces (their work booked in the ledger) and the atmosphere is a field of the environment (A5.15), so drag enters as
-a re-opening of Tier 5's environment and Tier 3's ledger together. The coefficients: the Saturn V's axial force
-coefficient against Mach number, and the command module's hypersonic C_D with L/D = 0.300 (DM.34), each in TO_READ
-(the Saturn V's aerodynamic data book; S2's entry analysis).
+The force. A body moving at v relative to the inertial frame meets air that turns with the Earth, at w = Ω × r plus the
+wind. The relative wind is v_r = v − w. Drag is −½ ρ C_D S |v_r| v_r. Lift is ½ ρ C_L S |v_r|² along a unit vector at
+right angles to v_r, turned about v_r by the bank angle the guidance sets.
+
+Both are Tier 3's dissipative forces (their work booked in the ledger) and the atmosphere is a field of the environment
+(A5.15), so drag enters as a re-opening of Tier 5's environment and Tier 3's ledger together. The coefficients: the
+Saturn V's axial force coefficient against Mach number, and the command module's hypersonic C_D with L/D = 0.300
+(DM.34), each in TO_READ (the Saturn V's aerodynamic data book; S2's entry analysis).
 
 Ranges. The standard's layers are closed forms, exp and the power taken through Tier 9's `exp` and `log` with
 proven ranges. Its distance from the day's air is a Type B input: within 5% to 29.8 km, 10.3% at 46 km (S1
@@ -299,13 +304,13 @@ drag coefficient's σ comes with its source.
 ### The Earth's turning, and a scene centred on a planet (Tiers 5 and 6)
 
 The mission's frame is inertial and centred on the Earth: the geocentric frame of the ICRF axes (A2.10 holds; the
-Earth's centre is accelerated by the Moon and the Sun, so the frame is "inertial" up to the tidal accelerations of
-item 10 above, the standard treatment of a geocentric orbit, stated as an assumption with its bound). In this frame
-the Earth turns about its pole at Ω and no Coriolis or centrifugal term appears in any body's step: the ground, the
-launch pad, the air and the splashdown point are carried round. So A5.30's refusal ("a body of the World under a
-turning planet's pull is refused at the step, since its step holds neither term") is relaxed for a scene whose
-origin is the planet's centre: its bodies need neither term, and the refusal's check changes on its line to read
-the frame. `set_planet` gains `centred=True`; A5.27's "its centre straight below the origin" becomes a choice.
+Earth's centre is accelerated by the Moon and the Sun, so the frame is "inertial" up to the tidal accelerations of item
+10 above, the standard treatment of a geocentric orbit, stated as an assumption with its bound). In this frame the Earth
+turns about its pole at Ω and no Coriolis or centrifugal term appears in any body's step: the ground, the launch pad,
+the air and the splashdown point are carried round. So A5.30's refusal ("a body of the World under a turning planet's
+pull is refused at the step, since its step holds neither term") is relaxed for a scene whose origin is the planet's
+centre: its bodies need neither term, and the refusal's check changes on its line to read the frame. `set_planet` gains
+`centred=True`. A5.27's "its centre straight below the origin" becomes a choice.
 
 The Earth's orientation on a date is its rotation angle, θ(t), from the IAU's Greenwich mean sidereal time of 1982
 (Aoki et al., *Astron. Astrophys.* 105, 359, 1982) or the Earth rotation angle of IAU 2000; its UT1 for July 1969
@@ -323,71 +328,72 @@ The Earth's potential to degree 2,
 
     Φ(r) = −(G M/r) [1 − J₂ (R/r)² P₂(sin φ)],   P₂(s) = (3 s² − 1)/2,
 
-φ the geocentric latitude, gives the pull as −∇Φ, the named `gradient` of Tier 5's calculus applied to Φ (the
-owner's directive: an operator the theory uses is the named function used everywhere it applies). J₂ comes from
-`simulation/datasets/earth_shape.py` (IERS 2010) and R = 6 378 136.6 m with it; Tier 6's `InertiaTensor.oblate`
-already relates J₂ to the moments (MacCullagh's formula), so the field and the tensor share one J₂. For the Moon the
-degree-2 field holds J₂ and C₂₂ in the Moon's own turning axes (values from the GRAIL gravity field, Lemoine et al.,
-*Geophys. Res. Lett.* 41, 3382, 2014; TO_READ for the coefficients and their σ) and needs the Moon's orientation on
-the date (DE441's lunar libration angles, TO_READ). The mass concentrations S2 records (DM.27) live in degrees
-far above 2; the plan keeps them out and names their effect as the limit of the lunar presets, measured by DM.27.
+φ the geocentric latitude, gives the pull as −∇Φ, the named `gradient` of Tier 5's calculus applied to Φ (the owner's
+directive: an operator the theory uses is the named function used everywhere it applies). J₂ comes from
+`simulation/datasets/earth_shape.py` (IERS 2010) and R = 6 378 136.6 m with it. Tier 6's `InertiaTensor.oblate` already
+relates J₂ to the moments (MacCullagh's formula), so the field and the tensor share one J₂. For the Moon the degree-2
+field holds J₂ and C₂₂ in the Moon's own turning axes (values from the GRAIL gravity field, Lemoine et al., *Geophys.
+Res.
 
-Ranges. J₂'s σ, 10⁻¹⁰, is far below any effect here; the truncation at degree 2 is bounded by the next zonal term,
-J₃ ≈ −2.5 × 10⁻⁶ (TO_READ), times (R/r)³: 2.3 × 10⁻⁶ of the central pull in the parking orbit, stated beside each
-run.
+Lett.* 41, 3382, 2014; TO_READ for the coefficients and their σ) and needs the Moon's orientation on the date (DE441's
+lunar libration angles, TO_READ). The mass concentrations S2 records (DM.27) live in degrees far above 2. The plan keeps
+them out and names their effect as the limit of the lunar presets, measured by DM.27.
+
+Ranges. J₂'s σ, 10⁻¹⁰, is far below any effect here. The truncation at degree 2 is bounded by the next zonal term, J₃ ≈
+−2.5 × 10⁻⁶ (TO_READ), times (R/r)³: 2.3 × 10⁻⁶ of the central pull in the parking orbit, stated beside each run.
 
 ### The Sun and the Moon from an ephemeris (Tier 5)
 
-Two ways, both in reach. The integrated way: the Earth, the Moon and the Sun start from DE441's states at a moment
-and are stepped with the spacecraft in one World, their own motion checked against DE441 over the mission (Tier 5's
-pattern for Halley and Neptune). The prescribed way: the three bodies move along DE441's tabulated states, read at
-the scene's clock by interpolation (`simulation/prescribed.py` holds paths read at the clock), and only the
-spacecraft is stepped. The plan takes the integrated way for its runs, since the engine's law then moves every body
-and the comparison with DE441 tests it, and keeps the prescribed way as the "what if" that isolates the spacecraft's
-own error. The Moon's place in DE441 is known to metres; an 8-day integration of three point masses drifts from it
-by an amount the run reads and states (the Earth's J₂ on the Moon, and the planets, are its named causes).
+Two ways, both in reach. The integrated way: the Earth, the Moon and the Sun start from DE441's states at a moment and
+are stepped with the spacecraft in one World, their own motion checked against DE441 over the mission (Tier 5's pattern
+for Halley and Neptune). The prescribed way: the three bodies move along DE441's tabulated states, read at the scene's
+clock by interpolation (`simulation/prescribed.py` holds paths read at the clock), and only the spacecraft is stepped.
+The plan takes the integrated way for its runs, since the engine's law then moves every body and the comparison with
+DE441 tests it, and keeps the prescribed way as the "what if" that isolates the spacecraft's own error. The Moon's place
+in DE441 is known to metres. An 8-day integration of three point masses drifts from it by an amount the run reads and
+states (the Earth's J₂ on the Moon, and the planets, are its named causes).
 
 The spacecraft's mass is far below every body's, so its pull on them is left out (A5.43's G M = 0 body, "pulled and
 pulls nothing"). The mission's scene has its origin at the Earth's centre while the World steps all bodies
-barycentrically or geocentrically; the plan takes the geocentric form, with the indirect term of the Earth's own
+barycentrically or geocentrically. The plan takes the geocentric form, with the indirect term of the Earth's own
 acceleration subtracted from every body's, derived from the barycentric law in the tier's notes (Tier 5 re-opening).
 
 ### Guidance as a control law (a new Scene component)
 
-A guidance law sets the thrust's direction (and, for the lunar module, its size) from the state, toward a target;
-the engine steps the body under that thrust. It is a Scene component (`simulation/guidance.py`), reading the body's
-state and writing its force, so the engine's packages stay free of control. Its laws:
+A guidance law sets the thrust's direction (and, for the lunar module, its size) from the state, toward a target. The
+engine steps the body under that thrust. It is a Scene component (`simulation/guidance.py`), reading the body's state
+and writing its force, so the engine's packages stay free of control. Its laws:
 
-- the S-IC's pitch program: the attitude as a tabulated function of time, the roll from 90° to 72.058° from 13.2 to
-  31.1 s (DM.5) and the tilt to 160.0 s ("Pitch maneuver ended", S3 timeline). Its table is read from S1 Figures
-  10-2 and 10-3 (TO_READ); a run with the table is the replay of the record.
-- the iterative guidance mode of the S-II and S-IVB burns. Lawden's primer vector (D. F. Lawden, *Optimal
-  Trajectories for Space Navigation*, Butterworths, 1963) gives, for a flat Earth with uniform gravity, the
-  thrust's direction that reaches a given speed and height in least time: its tangent is a linear function of time,
-  tan χ = a − b t (the linear tangent law). The derivation is Pontryagin's: with the costate (λ_x, λ_y, λ_u, λ_v),
-  the Hamiltonian is maximized by the thrust along (λ_u, λ_v); λ_u is constant and λ_v linear in t, so
-  tan χ = λ_v/λ_u is linear. Tier 10's variational calculus holds the Euler–Lagrange step; the guidance's notes
-  write the costate equations from it in full. The Saturn V's IGM solves for a and b each computation cycle in the
-  real pull (Chandler and Smith, "Development of the iterative guidance mode with its application to various
-  vehicles and missions", *J. Spacecraft Rockets* 4, 898, 1967; TO_READ), and cuts the engine when the target
-  speed and height are met (DM.12, DM.17).
+- the S-IC's pitch program: the attitude as a tabulated function of time, the roll from 90° to 72.058° from 13.2 to 31.1
+  s (DM.5) and the tilt to 160.0 s ("Pitch maneuver ended", S3 timeline). Its table is read from S1 Figures 10-2 and
+  10-3 (TO_READ). A run with the table is the replay of the record.
+- the iterative guidance mode of the S-II and S-IVB burns. Lawden's primer vector (D. F. Lawden, *Optimal Trajectories
+  for Space Navigation*, Butterworths, 1963) gives, for a flat Earth with uniform gravity, the thrust's direction that
+  reaches a given speed and height in least time: its tangent is a linear function of time, tan χ = a − b t (the linear
+  tangent law). The derivation is Pontryagin's: with the costate (λ_x, λ_y, λ_u, λ_v), the Hamiltonian is maximized by
+  the thrust along (λ_u, λ_v). Λ_u is constant and λ_v linear in t, so tan χ = λ_v/λ_u is linear.
+
+  Tier 10's variational calculus holds the Euler–Lagrange step. The guidance's notes write the costate equations from it
+  in full. The Saturn V's IGM solves for a and b each computation cycle in the real pull (Chandler and Smith,
+  "Development of the iterative guidance mode with its application to various vehicles and missions", *J. Spacecraft
+  Rockets* 4, 898, 1967; TO_READ), and cuts the engine when the target speed and height are met (DM.12, DM.17).
 - impulsive and finite burns aimed by a shoot: LOI, LOI-2, DOI, TEI and the midcourse corrections aimed at a target
   pericynthion, orbit or entry angle by secant steps on the burn's Δv or time (A5.31's shoot, re-used).
-- the entry: the command module rolls its lift vector to fly a reference path to the target (the Apollo entry
-  guidance; Graves and Harpold, *Apollo Experience Report: Mission Planning for Apollo Entry*, NASA TN D-6725, 1972;
-  TO_READ). The first build flies the recorded result: a constant bank, then a bank chosen by a shoot to land at
-  DM.35's target; the full reference-tracking law follows.
+- the entry: the command module rolls its lift vector to fly a reference path to the target (the Apollo entry guidance;
+  Graves and Harpold, *Apollo Experience Report: Mission Planning for Apollo Entry*, NASA TN D-6725, 1972; TO_READ). The
+  first build flies the recorded result: a constant bank, then a bank chosen by a shoot to land at DM.35's target. The
+  full reference-tracking law follows.
 
-Guidance assumptions: the law sees the true state (perfect navigation, stated with its limit: the records'
-navigation errors are of order 0.1 to 2 ft/s, DM.16 and DM.28); the engine's response is instantaneous (the S-IVB's
-thrust buildup and tail-off are 10 s of S1's TLI, taken from S1 §7 as a ramp, TO_READ).
+Guidance assumptions: the law sees the true state (perfect navigation, stated with its limit: the records' navigation
+errors are of order 0.1 to 2 ft/s, DM.16 and DM.28). The engine's response is instantaneous (the S-IVB's thrust buildup
+and tail-off are 10 s of S1's TLI, taken from S1 §7 as a ramp, TO_READ).
 
 ### Descent and ascent (optional)
 
-The powered descent (756 s, throttled 10 to 60% of 45 kN, guided by the LM's programs P63, P64 and P66, landed by
-hand 1 100 ft downrange of the target) and the ascent (434.9 s to 48.0 × 9.4 nmi) are a lunar module's burns over a
-Moon without air. They need nothing beyond the capabilities above: a burning mass, a guidance law, the Moon's degree-2
-field. They come last and are optional; the owner names them optional in the brief.
+The powered descent (756 s, throttled 10 to 60% of 45 kN, guided by the LM's programs P63, P64 and P66, landed by hand 1
+100 ft downrange of the target) and the ascent (434.9 s to 48.0 × 9.4 nmi) are a lunar module's burns over a Moon
+without air. They need nothing beyond the capabilities above: a burning mass, a guidance law, the Moon's degree-2 field.
+They come last and are optional. The owner names them optional in the brief.
 
 ## Numerical methods and their declared error
 
@@ -408,10 +414,10 @@ cycle (the Saturn V's computer cycled about every 2 s, TO_READ). The accuracy ta
 enough that the integrator's error does not affect results, read as the Richardson estimate below a tenth of the
 σ of every figure compared.
 
-The A5.32 limits, case by case (the owner's note of 2026-10-09, item 13: every simulation runs, a case outside a
-proof flagged with its reason). The proof covers one body about one point mass held still, on a bound orbit away
-from a near-radial collision; A5.32 reads a body among several masses by the nearest, and a pull from no point mass by
-the same rate without a derived radius. The mission meets each case outside it:
+The A5.32 limits, case by case (the owner's note of 2026-10-09, item 13: every simulation runs, a case outside a proof
+flagged with its reason). The proof covers one body about one point mass held still, on a bound orbit away from a
+near-radial collision. A5.32 reads a body among several masses by the nearest, and a pull from no point mass by the same
+rate without a derived radius. The mission meets each case outside it:
 
 | Stretch | Outside the proof because | Shown as |
 |---|---|---|
@@ -422,12 +428,12 @@ the same rate without a derived radius. The mission meets each case outside it:
 | The free return after TLI (DM.23) | the entry at −64° is near radial at the Earth | flagged if e > 1 − 2 × 10⁻⁸ within E = 0.002 of the collision, else covered |
 
 Run time. The mission whole is about 195 h. With steps of 1 s in Earth and lunar orbit, 30 s in the coasts, 0.1 s in
-burns and 0.05 s in air, it takes about 2.8 × 10⁵ steps: 5 s in `LongRun`'s floats at 18 μs a step for four bodies,
-16 min in the World's ranges at 3.5 ms a step. The owner's note of 2026-10-09, item 22, sets a long simulated span
-above decision 6's two minutes: the whole runs in the ranges as well, profiled first (the World's cost per step is
-the place to look), and its run is kept with its inputs and re-run by a test marked slow. The floats with the
-Richardson estimate give the sandbox's interactive run of the whole; the short presets (the launch to orbit, 14 000
-steps at 0.05 s, about 49 s) run in the ranges.
+burns and 0.05 s in air, it takes about 2.8 × 10⁵ steps: 5 s in `LongRun`'s floats at 18 μs a step for four bodies, 16
+min in the World's ranges at 3.5 ms a step. The owner's note of 2026-10-09, item 22, sets a long simulated span above
+decision 6's two minutes: the whole runs in the ranges as well, profiled first (the World's cost per step is the place
+to look), and its run is kept with its inputs and re-run by a test marked slow. The floats with the Richardson estimate
+give the sandbox's interactive run of the whole. The short presets (the launch to orbit, 14 000 steps at 0.05 s, about
+49 s) run in the ranges.
 
 ## Re-openings this work forces
 
@@ -482,7 +488,7 @@ Every choice is a Scene call and a sandbox control (the owner's directive).
 Views:
 
 - the Earth–Moon inertial frame in three axes (Tier 6's 3D frame views): the trajectory, the Moon's orbit, the Sun's
-  direction; the vehicle's velocity, thrust, drag and lift vectors, each toggled (the owner's control over vectors);
+  direction. The vehicle's velocity, thrust, drag and lift vectors, each toggled (the owner's control over vectors);
 - the frame turning with the Earth–Moon line: the free return as its figure of eight, the S-IVB's flyby;
 - the Earth-fixed frame: the ground track on a map, the Earth-fixed velocity S3 tabulates, the latitude and
   longitude at each event against the record;
@@ -515,7 +521,7 @@ In build order, smallest first; each a Scene preset with its explainer, the numb
 
 Alternate universes the mission bends (the owner's directive): an Earth that does not turn (the launch needs 409 m/s
 more), a Moon of point mass (DM.27 lost), no air (Max Q gone, the entry a ballistic plunge with no lift), an
-inverse-cube pull (no free return closes); each a Scene switch on the assumption it bends.
+inverse-cube pull (no free return closes). Each a Scene switch on the assumption it bends.
 
 ## Commits in order
 
@@ -532,8 +538,8 @@ inverse-cube pull (no free return closes); each a Scene switch on the assumption
 11. The linear tangent law, then preset 8.
 12. `tier5: the atmosphere is a field of the environment` (R9), R10, R11, then preset 9.
 13. The entry's lift and bank, then preset 10.
-14. Preset 11, its precomputed run and slow test; then the lessons, a guide page, and the book's "In the simulation"
-    blocks; preset 12 if the owner keeps it.
+14. Preset 11, its precomputed run and slow test. Then the lessons, a guide page, and the book's "In the simulation"
+    blocks. Preset 12 if the owner keeps it.
 
 Merges follow the tier order (decision of 2026-10-08): R1 under Tier 0, R2 to R4 under Tiers 3 and 4, R5 to R11
 under Tier 5, presets after the re-openings they need.
@@ -542,18 +548,18 @@ under Tier 5, presets after the re-openings they need.
 
 - The records give results, the inputs are partly in figures. The S-IC's thrust history (S1 Figure 5-3), the pitch
   program (S1 Figures 10-2, 10-3), the day's atmosphere (S1 Figures A-6, A-7) and the Saturn V's aerodynamic
-  coefficients are plotted or held in other documents; a curve read from a plot carries the plot's resolution as
-  its σ. Fitting an input to the record and then comparing with the same record is circular: each preset names
-  which figures are inputs and which are tests, and a figure used to fit is never a test.
+  coefficients are plotted or held in other documents. A curve read from a plot carries the plot's resolution as its σ.
+  Fitting an input to the record and then comparing with the same record is circular: each preset names which figures
+  are inputs and which are tests, and a figure used to fit is never a test.
 - S1's text is an OCR of a poor scan. Every digit used is checked against a second statement; the rest waits in
   TO_READ.
 - The best estimate trajectory is itself a model: S1 builds it from telemetered guidance velocities fitted to radar
   (S1 §4.2). The run is compared with a reconstruction, and the reconstruction's σ is unstated.
-- The whole mission in ranges takes about 16 min; the floats carry the interactive run with an estimate, and the
-  ranged run is profiled and kept (the owner's note of 2026-10-09, item 22).
+- The whole mission in ranges takes about 16 min. The floats carry the interactive run with an estimate, and the ranged
+  run is profiled and kept (the owner's note of 2026-10-09, item 22).
 - A5.32's proof does not reach burns, drag or the hyperbolic passes; they run flagged.
-- The lunar mass concentrations are outside degree 2; the lunar presets will disagree with DM.27, and their lesson
-  sets the mass concentrations' 2.5 nmi in two days (S2 §7.4.4) beside the degree-2 run's drift.
+- The lunar mass concentrations are outside degree 2. The lunar presets will disagree with DM.27, and their lesson sets
+  the mass concentrations' 2.5 nmi in two days (S2 §7.4.4) beside the degree-2 run's drift.
 - Coordinates: geodetic against geocentric latitude, the Fischer ellipsoid, the lunar altitude's reference radius,
   UT1 in 1969. A wrong convention moves a figure by kilometres; each is a named input with its source.
 - The guidance laws are reconstructions: the Saturn V's IGM coefficients and the Apollo entry guidance's gains are in
@@ -562,11 +568,13 @@ under Tier 5, presets after the re-openings they need.
 ## Decisions
 
 Taken here under `docs/project/plans/decisions.md`'s rule (the plan's recommendation stands unless overridden): the
-geocentric inertial frame; the integrated ephemeris with the prescribed one as the "what if"; velocity Verlet with
-Richardson's estimate and RK4 as cross-check; the two atmospheres side by side; the spread of two estimates as a
-Type B σ (R1); the build order above; the floats for the interactive whole and the ranges for its kept run. A verdict
-that changes as the step shrinks is decided by the converged run, and the text explains the coarse one (the owner's
-note of 2026-10-09, item 16). The owner's own:
+geocentric inertial frame. The integrated ephemeris with the prescribed one as the "what if". Velocity Verlet with
+Richardson's estimate and RK4 as cross-check. The two atmospheres side by side. The spread of two estimates as a Type B
+σ (R1).
+
+The build order above. The floats for the interactive whole and the ranges for its kept run. A verdict that changes as
+the step shrinks is decided by the converged run, and the text explains the coarse one (the owner's note of 2026-10-09,
+item 16). The owner's own:
 
 | # | Question | Recommendation |
 |---|---|---|

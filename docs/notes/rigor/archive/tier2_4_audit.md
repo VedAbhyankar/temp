@@ -560,7 +560,7 @@ rational points).
 
 ## Pass 1 (2026-10-15)
 
-The window's pass over Tiers 2, 3 and 4 (`docs/project/plans/window.md`, item 100), against the owner's notes of 2026-10-07
+The window's pass over Tiers 2, 3 and 4 (`docs/project/plans/archive/window.md`, item 100), against the owner's notes of 2026-10-07
 to 2026-10-15, CLAUDE.md's directives, `docs/guides/data.md`, `discrete_to_continuous.md`, `creative_mode.md` and
 `worlds.md`. It read the three engine packages, `simulation/presets/tier2.py`, `tier2_thought.py`, `tier3.py`,
 `tier3_history.py`, `tier3_thought.py`, `tier4.py`, `tier4_rockets.py` and `tier4_thought.py` (77 presets), the

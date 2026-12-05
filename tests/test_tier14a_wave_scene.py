@@ -1,4 +1,4 @@
-"""Tier 14a's wave function in the Scene (slice 14a.3 of docs/project/plans/phase_a_rest.md).
+"""Tier 14a's wave function in the Scene (slice 14a.3 of docs/project/plans/archive/phase_a_rest.md).
 
 The trigger, in 14a's vocabulary: 14a's runs are functions, so the sandbox has no wave function to step, draw or
 measure, and no world of 14a can be made. Here a Gaussian electron packet is placed on a grid in the Scene, stepped by

@@ -113,7 +113,7 @@ after it.
     moments in their rework tasks (a ball at the top of its arc with its vectors; the Euler orbit after one turn
     beside the true one).
 13. Every historical example shown by a preset of that example exactly: the coordinating session's audit
-    (`docs/project/plans/historical_presets.md`) names the presets; each chapter's rework cites them in its sim blocks, and
+    (`docs/project/plans/archive/historical_presets.md`) names the presets; each chapter's rework cites them in its sim blocks, and
     the book's session reports to the coordinating session each example the audit misses.
 
 14. Self-contained, every experiment in full (the owner's notes of 2026-10-08, items 1 and 2), in every chapter's

@@ -1,6 +1,6 @@
 """The moons of Jupiter as Newton tabled them, and as they are known today: the data Tier 5's
 Galilean moons preset sets beside the third law of each universe, and beside Newton's weight
-of Jupiter (docs/project/plans/scenarios.md).
+of Jupiter (docs/project/plans/archive/scenarios.md).
 
 Newton's table opens Book III's Phaenomena: "That the circumjovial planets ... describe areas
 proportional to the times of description; and that their periodic times ... are in the

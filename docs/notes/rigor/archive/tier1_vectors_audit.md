@@ -358,11 +358,11 @@ refusal hygiene (D4, D5). D7 crosses every integrator and wants the coordinator'
 
 ## Pass 1 (2026-10-15)
 
-The window's pass over Tier 1 (`docs/project/plans/window.md`, item 100), against the owner's notes of 2026-10-07 to
+The window's pass over Tier 1 (`docs/project/plans/archive/window.md`, item 100), against the owner's notes of 2026-10-07 to
 2026-10-15, CLAUDE.md's directives, `docs/guides/data.md`, `discrete_to_continuous.md`, `creative_mode.md` and `worlds.md`.
 It read `physics/kinematics/` (eleven modules), `simulation/presets/tier1.py`, `tier1_curvilinear.py`,
 `tier1_handedness.py` and `tier1_thought.py` (34 presets), `docs/notes/tier_notes/tier1.md`, the guide pages
-`tier1_curvature.html` and `tier1_sines_and_metrics.html`, `docs/project/plans/historical_presets.md` (rows 60 to 69) and this
+`tier1_curvature.html` and `tier1_sines_and_metrics.html`, `docs/project/plans/archive/historical_presets.md` (rows 60 to 69) and this
 audit, on `main` at 4ec57e21. Checks run: `tools/run_preset.py MOON_CENTRIPETAL` (the explainer's 2.72333 mm/s² and
 1023.15 m/s hold); a count of literal figures and component-built vectors in the preset modules; a search of `viz/`
 for each Tier 1 Scene call.

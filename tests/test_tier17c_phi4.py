@@ -1,6 +1,6 @@
 """Tier 17c.2: phi^4 theory in 1+1 dimensions on the lattice, from a field that takes every real value.
 
-The trigger (docs/project/plans/phase_a_rest.md, slice 19): Tier 17c's spins take two values, so a field taking every real
+The trigger (docs/project/plans/archive/phase_a_rest.md, slice 19): Tier 17c's spins take two values, so a field taking every real
 value in a double-well potential has no lattice action, no update, and no critical coupling to find. The tests here
 state the action of a real field, the map from the continuum Lagrangian, the Metropolis update's acceptance, and the
 chain that the critical coupling is read from. The critical coupling itself is the slow test at the end.

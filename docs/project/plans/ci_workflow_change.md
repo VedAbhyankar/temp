@@ -1,11 +1,11 @@
 # The CI workflow change for the fast suite (for the owner)
 
-`.github/workflows/tests.yml` cannot be pushed from the agents' token (it lacks the `workflow` scope), so the change below is
-applied by hand. Until it is, CI still passes: the eight shards run `-m "not slow"`, and the three slow jobs run the files they name
-with `-m slow`. What CI does not run until the change is made is the tests this branch moved to the nightly set in files the slow
-jobs do not name (`tests/conftest.py`, the tables `NIGHTLY_SAMPLE` and `NIGHTLY_TESTS`). The nightly set runs on the owner's machine as
-`tools/night_suite.py -m slow` (`tools/README.md`, "The suite by day and by night"), so every test still runs; the change below
-puts it in CI as well.
+`.github/workflows/tests.yml` cannot be pushed from the agents' token (it lacks the `workflow` scope), so the change
+below is applied by hand. Until it is, CI still passes: the eight shards run `-m "not slow"`, and the three slow jobs
+run the files they name with `-m slow`. What CI does not run until the change is made is the tests this branch moved to
+the nightly set in files the slow jobs do not name (`tests/conftest.py`, the tables `NIGHTLY_SAMPLE` and
+`NIGHTLY_TESTS`). The nightly set runs on the owner's machine as `tools/night_suite.py -m slow` (`tools/README.md`, "The
+suite by day and by night"), so every test still runs. The change below puts it in CI as well.
 
 ## What changes
 
@@ -71,9 +71,9 @@ jobs:
         run: python tools/night_suite.py -m slow --workers 4 --exclude test_lessons.py
 ```
 
-3. `tests/test_suite_shards.py` reads the workflow for the shard count of the `tests` job and for `-m "not slow"`; it no longer
-   reads the slow jobs, so deleting them does not fail it. It reads the nightly set from `tools/night_suite.py` and the two tables in
-   `tests/conftest.py`.
+3. `tests/test_suite_shards.py` reads the workflow for the shard count of the `tests` job and for `-m "not slow"`. It no
+   longer reads the slow jobs, so deleting them does not fail it. It reads the nightly set from `tools/night_suite.py`
+   and the two tables in `tests/conftest.py`.
 
-A hosted runner has a quarter of the owner's cores, so the nightly run there takes a few times as long as the local one; the local run is
-the record, and `slow-other` may be split by file (`--only`, `--exclude`) if it passes six hours.
+A hosted runner has a quarter of the owner's cores, so the nightly run there takes a few times as long as the local one.
+The local run is the record, and `slow-other` may be split by file (`--only`, `--exclude`) if it passes six hours.

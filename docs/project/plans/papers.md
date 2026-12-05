@@ -11,4 +11,4 @@ material is complete.
 | Kater's seconds pendulum: what the 1818 paper says and what is quoted from it | provenance of a historical figure | `KATER` record, `TO_READ.md` row 18 | finding made 2026-11-29 |
 | The measurement of G from Cavendish to the present | literature survey | Cavendish 1798 and Boys 1895 read; the later measurements to read | begun |
 | A teaching simulation in which every number is a proven range | software and pedagogy | the engine, the sandbox, the book | Release 1 |
-| A natural-language front end checked by a dimension-, tier- and assumption-aware compiler | software, AI | `docs/project/plans/language.md`, note 145 | after the language's coverage |
+| A natural-language front end checked by a dimension-, tier- and assumption-aware compiler | software, AI | `docs/project/plans/archive/language.md`, note 145 | after the language's coverage |

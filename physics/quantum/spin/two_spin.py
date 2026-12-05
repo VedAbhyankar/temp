@@ -98,7 +98,7 @@ def measure_pair(state, a, b, uniform):
     probabilities = joint_probabilities(state, a, b)
     # The four floats sum to one only up to rounding: the draw is scaled by their computed sum, so no draw falls past
     # the last cell, and a draw that lands on the sum's rounding goes to the last outcome of positive probability
-    # (docs/notes/rigor/tier14c_audit.md, D6).
+    # (docs/notes/rigor/archive/tier14c_audit.md, D6).
     target = uniform * sum(probabilities[outcome] for outcome in OUTCOMES)
     cumulative, last_possible = 0.0, None
     for outcome in OUTCOMES:

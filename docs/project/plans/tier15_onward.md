@@ -1,9 +1,9 @@
 # The plan from Tier 15 onward
 
 Written 2026-10-12 by the coordinating session from the owner's decisions of that day
-(`owner_notes_2026-10-11.md`, items 66 and 67). It replaces the "where to stop" of `beyond_tier_13.md` (sections 12
+(`owner_notes_2026-10-11.md`, items 66 and 67). It replaces the "where to stop" of `archive/beyond_tier_13.md` (sections 12
 and 13) and the timing of `architecture.md` (section 8). Tiers 14a to 15d keep their detailed plans in
-`beyond_tier_13.md`.
+`archive/beyond_tier_13.md`.
 
 ## Three phases
 
@@ -101,24 +101,27 @@ restructuring, the way a failing scenario opens a tier:
 3. Rigour at scale. The numerical backend states its error by rounding analysis (the γ_n bound for n operations),
    by verified enclosures for linear systems (Rump's methods) and by residual bounds, or by a labelled estimate. It
    never returns a silent float.
-4. The mathematical optimisations: algorithms of better order. FFT and spectral methods; multigrid and conjugate
-   gradients for Poisson's equation and the pressure; Barnes–Hut and the fast multipole method for gravity; adaptive
-   steps with error control; high-order symplectic splitting; sparse matrices; Krylov methods for the Schrödinger
-   propagator; cluster updates (Wolff) for Monte Carlo.
-5. Speed as a measured quantity: a benchmark per tier in CI, profiles kept, PyPy for the reference backend.
-6. The platforms: Pyodide (numpy runs under it); the scene language (item 57); a live-simulation runtime with a
-   real-time budget per frame and rendering decoupled from the physics step.
-7. CLAUDE.md rule 1 amended at the start of Phase R: the reference engine stays in the standard library; the
-   numerical backend may use numpy and the other libraries this section names; viz is unchanged.
+4. The mathematical optimisations: algorithms of better order. FFT and spectral methods. Multigrid and conjugate
+   gradients for Poisson's equation and the pressure. Barnes–Hut and the fast multipole method for gravity. Adaptive
+   steps with error control; high-order symplectic splitting; sparse matrices.
 
-8. The port to a compiled language (the owner's item 85, 2026-10-14). After the restructuring, the engines are mapped
-   to an efficient compiled language such as C++ and optimised hard, the code itself kept easy for a person to read
-   (names, structure and vector notation as the theory writes them, in the code as well as the docstrings). Dimensions move into the
-   type system, checked at compile time at no cost when the program runs; ranges use the hardware's directed
-   rounding in place of the error-free transformations Python needs; a run-time check is reduced or removed only
-   where a proof or the type system makes it redundant, with the proof cited where the check stood, and every other
-   check kept (item 74). The Python reference engine stays the oracle: every compiled result is tested against it
-   on small cases. Order and scope to be planned when Phase R's stages 1 to 7 stand.
+   Krylov methods for the Schrödinger propagator. Cluster updates (Wolff) for Monte Carlo.
+5. Speed as a measured quantity: a benchmark per tier in CI, profiles kept, PyPy for the reference backend.
+6. The platforms: Pyodide (numpy runs under it). The scene language (item 57). A live-simulation runtime with a
+   real-time budget per frame and rendering decoupled from the physics step.
+7. CLAUDE.md rule 1 amended at the start of Phase R: the reference engine stays in the standard library. The numerical
+   backend may use numpy and the other libraries this section names; viz is unchanged.
+
+8. The port to a compiled language (the owner's item 85, 2026-10-14). After the restructuring, the engines are mapped to
+   an efficient compiled language such as C++ and optimised hard, the code itself kept easy for a person to read (names,
+   structure and vector notation as the theory writes them, in the code as well as the docstrings). Dimensions move into
+   the type system, checked at compile time at no cost when the program runs. Ranges use the hardware's directed
+   rounding in place of the error-free transformations Python needs. A run-time check is reduced or removed only where a
+   proof or the type system makes it redundant, with the proof cited where the check stood, and every other check kept
+   (item 74).
+
+   The Python reference engine stays the oracle: every compiled result is tested against it on small cases. Order and
+   scope to be planned when Phase R's stages 1 to 7 stand.
 
 Estimate: two to three weeks of agent time in sprints for stages 1 to 7, with a merge freeze per stage; stage 8 is
 planned when they stand.
@@ -139,11 +142,11 @@ planned when they stand.
 
 Each a world, judged against a measurement, built once the numerical backend and the live runtime stand:
 
-- Wind and weather: the atmosphere's flow on a turning sphere (shallow water, then a layered model), the Coriolis
-  force, Rossby waves, the trade winds and the jet stream against reanalysis; wind over a hill and in a city's
-  streets; a hurricane's spiral and its pressure profile against measured storms; sea and land breezes.
-- Air on bodies: lift and stall of a wing against wind-tunnel polars; the vortex street behind a cylinder against
-  Strouhal's number; a sail; a wind turbine against Betz's limit; a thrown ball's curve (Magnus) against measured
+- Wind and weather: the atmosphere's flow on a turning sphere (shallow water, then a layered model), the Coriolis force,
+  Rossby waves, the trade winds and the jet stream against reanalysis. Wind over a hill and in a city's streets. A
+  hurricane's spiral and its pressure profile against measured storms. Sea and land breezes.
+- Air on bodies: lift and stall of a wing against wind-tunnel polars. The vortex street behind a cylinder against
+  Strouhal's number; a sail. A wind turbine against Betz's limit. A thrown ball's curve (Magnus) against measured
   pitches.
 - Water: ocean waves and their dispersion, a tsunami crossing an ocean against a tide-gauge record, a breaking wave,
   rivers carrying sediment.

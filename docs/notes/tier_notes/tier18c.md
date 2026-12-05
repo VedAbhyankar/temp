@@ -1,6 +1,6 @@
 # Tier 18c: recombination, in Saha's equilibrium
 
-Slice 9 of `docs/project/plans/phase_a_rest.md`. The trigger: Saha's equation (S), Tier 14d's law and Tier 19's use of it, applied
+Slice 9 of `docs/project/plans/archive/phase_a_rest.md`. The trigger: Saha's equation (S), Tier 14d's law and Tier 19's use of it, applied
 to hydrogen at the photon temperature T = T0 (1 + z), puts half the hydrogen ionised at a redshift well above the one
 Planck measures. The Lyman-alpha photons re-excite the atoms, and the equilibrium has no term for that.
 

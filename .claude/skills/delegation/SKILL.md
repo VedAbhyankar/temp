@@ -121,7 +121,7 @@ An agent resumed after a stop gets its remaining goal and budget restated.
 
 ## The window (the owner, 2026-10-15, item 100)
 
-The seven agents work in fixed lanes inside a window of three consecutive groups of tiers (`docs/project/plans/window.md`):
+The seven agents work in fixed lanes inside a window of three consecutive groups of tiers (`docs/project/plans/archive/window.md`):
 three build lanes, two review lanes, one pass lane, one spare. A lane is resumed with SendMessage for its next sprint, and kept, so it keeps the tier in its context; a review lane judges a lane's stack of sprints together.
 No agent works outside the window except to save or merge.
 

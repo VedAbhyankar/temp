@@ -130,7 +130,8 @@ Section 4 is a heuristic: it reads the lesson's text for a displayed equation or
 - `tier1.md:749`: The work-energy theorem holds for one norm only. With m dv/dt = F, d(½ m v · v)/dt = m v · dv/dt = F · v, the power, so ½ m v · v changes by the work done. For 
 
 ### 5. Rigour backlog items naming the tier: 3
-- Tier 1's sine of an interval: over [1.0135, 1.7948] it returns a range reaching 1.454, sound but loose; clamp to [−1, 1] and use the function's monotone pieces (found in the review of 17d.2).
+- Tier 1's sine of an interval: over [1.0135, 1.7948] it returns a range reaching 1.454, sound but loose. Clamp to [−1,
+  1] and use the function's monotone pieces (found in the review of 17d.2).
 - `tests/test_tier11d_bench_presets.py::test_a_charge_at_eight_tenths_c_in_n_2_leaves_a_cone_and_at_four_tenths_none` fails on main (found in Tier 1 P12's run).
 - tests/test_tier1_families.py fails on main: docs/notes/tier_notes/tier1.md names CANNON_RANGE_TABLE, and no such preset exists. Build the preset the notes describe, or correct the notes to the preset that shows it (the review of P12, 2026-1
 

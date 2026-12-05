@@ -194,7 +194,7 @@ def test_the_collision_mass_factors_hold_each_mass_once_within_one_point_oh_one_
     """Sprint 10 (G2, G3, A4.3): with λ = 1, the elastic factor 2 m2 / (m1 + m2) of the first
     body's change, and the sticking velocity m1 / (m1 + m2) of v1 = (1, 0) m/s, each have a
     width at most 1.01 times the exact hull over the four corners of m1 = 1 ± 0.01 kg and
-    m2 = 3 ± 0.01 kg, the ends exact (Fraction). Proof: docs/notes/rigor/tier2_4_audit.md section 4.3."""
+    m2 = 3 ± 0.01 kg, the ends exact (Fraction). Proof: docs/notes/rigor/archive/tier2_4_audit.md section 4.3."""
     from fractions import Fraction
     from itertools import product
 
@@ -229,7 +229,7 @@ def test_touching_and_closing_are_decided_on_ranges_and_an_open_case_says_undeci
     """Sprint 13 (D7, A4.4): the places (0 ± 0.2, 0) m and (1.05, 0) m, radii 0.5 m, give a
     distance from 0.85 to 1.25 m against a reach of 1 m, so the contact is undecided, where
     main returned False. The closing of (0 ± 1, 0) m/s against those places straddles zero
-    too. Decided cases stay surely. Proof: docs/notes/rigor/tier2_4_audit.md section 2, D7."""
+    too. Decided cases stay surely. Proof: docs/notes/rigor/archive/tier2_4_audit.md section 2, D7."""
     from mathematics.quantity import Quantity
 
     radius = decimal("0.5", METRE)

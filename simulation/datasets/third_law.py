@@ -1,6 +1,6 @@
 """Kepler's third law in the figures: Kepler's own table of the six planets (Harmonices mundi,
 1619) and the modern mean elements (JPL), the data the "Newton's world" presets of Tier 5 set
-beside the law of each universe (docs/project/plans/scenarios.md).
+beside the law of each universe (docs/project/plans/archive/scenarios.md).
 
 Kepler's table was read on 2026-10-07 from the Internet Archive's scan of the 1619 printing,
 Book V, chapter 4: the periods on p. 193 (leaf n284), in days and sixtieths of a day ("Diebus,

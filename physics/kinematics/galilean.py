@@ -2,7 +2,7 @@
 
 Two speeds along one line add, in Galilean relative motion, as u + v (A1.13). Einstein's addition is
 
-Derivation: docs/notes/rigor/tier1_vectors_audit.md, the owner's note of pass 1, P6; docs/notes/tier_notes/tier1.md, re-opening 29.
+Derivation: docs/notes/rigor/archive/tier1_vectors_audit.md, the owner's note of pass 1, P6; docs/notes/tier_notes/tier1.md, re-opening 29.
 Proof: tier1.md, "Methods and proofs", `galilean.py`, the module."""
 
 TIER = (1, "")  # the tier that introduced this module

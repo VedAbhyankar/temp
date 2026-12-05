@@ -132,4 +132,4 @@ a range that holds the calculator's v²/(2c²) × 1 day = 7.2131 μs. The satell
 38.6 μs a day on the ground's (Ashby, 2003): the clock's height in the Earth's potential gives
 45.7 μs a day, which Tier 13b's clocks, set by speed alone, do not hold.
 `tests/test_tier13b_gps_clock.py` records it as an expected failure: the trigger to clocks in
-gravity, Tier 15a of `docs/project/plans/beyond_tier_13.md`.
+gravity, Tier 15a of `docs/project/plans/archive/beyond_tier_13.md`.

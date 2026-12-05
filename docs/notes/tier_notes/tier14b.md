@@ -36,7 +36,7 @@ $$
 Its local error is O($h^6$), its global error O($h^4$). The first step, $j = 1$, needs $u_0$ (1 - $h^2$ $f_0 / 12$) with
 $u_0 = 0$ and $f_0$ infinite at the origin; its limit is $u_0$ - $(h^2/12)(f u)_0 = 2$ $h^2/12$, since $(f u)_0 = u'$'$(0) = -2$
 from the Frobenius series $u = r - r^2$ + .... Taken as zero, the term costs two orders: the branch's first runs had
-that defect and converged at order 2 (audit D1, `docs/notes/rigor/tier14b_audit.md`). With it, the ground state's error is
+that defect and converged at order 2 (audit D1, `docs/notes/rigor/archive/tier14b_audit.md`). With it, the ground state's error is
 -1.5e-9 hartree at $h = 0.02$ and -9.8e-11 at $h = 0.01$, a ratio of 15.2, the order 4 the method claims. Literature: Numerov, Mon. Not. R. Astron. Soc.
 84, 592 (1924); Numerov's method is in Press et al., Numerical Recipes, section 17.4 (verify the
 section number).

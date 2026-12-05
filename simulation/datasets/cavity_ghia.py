@@ -5,7 +5,7 @@ units of the lid speed U and the side L. It prints no uncertainty: the figures a
 129 grid, and the record holds them as statements (A0.40), each comparison undecided by a measured sigma. The
 least figure of the Re = 100 column, u = -0.21090 at y = 0.4531, is held here as recorded from memory of the table.
 The paper was not opened (Crossref confirms the citation, title, journal, volume and pages only), so the two
-figures are UNVERIFIED until the page is read (docs/notes/rigor/tier13a_audit.md, Sprint 20, which also adds the other
+figures are UNVERIFIED until the page is read (docs/notes/rigor/archive/tier13a_audit.md, Sprint 20, which also adds the other
 16 places). The least count of the table is 1e-5 in u and 1e-4 in y, as the figures are printed.
 """
 
@@ -38,7 +38,7 @@ GHIA_1982 = Dataset(
                "profile's own minimum may lie between places."),
     ],
     note="A computed reference from a 129 by 129 multigrid solution, its error unstated by the "
-    "source. Both figures UNVERIFIED (recorded from memory of Table I); Sprint 20 of docs/notes/rigor/tier13a_audit.md "
+    "source. Both figures UNVERIFIED (recorded from memory of Table I); Sprint 20 of docs/notes/rigor/archive/tier13a_audit.md "
     "reads the page and adds the column's 17 places.",
 )
 

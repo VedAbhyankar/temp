@@ -1,5 +1,5 @@
 """The Scene's wave function: one particle on a uniform grid of Tier 14a's, stepped by Crank-Nicolson on the scene's
-clock and read in the sandbox's views (slice 14a.3 of docs/project/plans/phase_a_rest.md; A14a.13 to A14a.15).
+clock and read in the sandbox's views (slice 14a.3 of docs/project/plans/archive/phase_a_rest.md; A14a.13 to A14a.15).
 
 A wave function is added by its grid, its mass and a named potential, and started as a Gaussian packet. Each scene step
 takes the Crank-Nicolson steps that are due on the scene's clock (A14a.13), each checked against the counted rounding

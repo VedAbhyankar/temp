@@ -1,6 +1,6 @@
 # Tier 16c: the Wigner rotation, Thomas precession and the spin-orbit term with the Thomas half
 
-Phase A, slice 11 (`docs/project/plans/phase_a_rest.md`). Packages: `physics/quantum/thomas/` (groups.py, wigner.py,
+Phase A, slice 11 (`docs/project/plans/archive/phase_a_rest.md`). Packages: `physics/quantum/thomas/` (groups.py, wigner.py,
 thomas.py, spin_orbit.py, assumptions.py). Tests: `tests/test_tier16c_*.py`. Presets: `simulation/presets/tier16c_thomas.py`
 with the explainers THOMAS_DOUBLET and WIGNER_SWEEP.
 

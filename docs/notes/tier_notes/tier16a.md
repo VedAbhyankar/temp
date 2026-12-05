@@ -200,7 +200,7 @@ At $p = 0$ the position oscillates at $2mc^2/\hbar$ with the amplitude $\hbar/2m
 
 ### The packet's numbers
 
-Every figure of this section and of the Klein step's is computed in binary64 floats and Python's `complex` and is an estimate; no range is proven for it (`docs/notes/rigor/tier16a_audit.md`, "For the gate").
+Every figure of this section and of the Klein step's is computed in binary64 floats and Python's `complex` and is an estimate; no range is proven for it (`docs/notes/rigor/archive/tier16a_audit.md`, "For the gate").
 
 The packet is a Gaussian of width $\sigma = 6$, centred at $L/2$ on a periodic grid of 192 points over $L = 96$, with spinor $(1,1)/\sqrt{2}$ and no projection. The sampling is 61 times from 0 to 30. The measured values are:
 

@@ -44,9 +44,9 @@ audit of 2026-11-30 agrees:
 
 ## 3. The tools
 
-- `tools/assumptions.py lint`: every record has every field in its form; every `enforced by` place exists and cites
-  the id on its line; every id cited in the code has a record; every bend in `simulation/universe.py` has its record.
-  Zero findings is a gate of each stop.
+- `tools/assumptions.py lint`: every record has every field in its form. Every `enforced by` place exists and cites the
+  id on its line. Every id cited in the code has a record. Every bend in `simulation/universe.py` has its record. Zero
+  findings is a gate of each stop.
 - `tools/assumptions.py page`: builds `docs/lab/assumptions.html`, one page, searchable and filtered by tier and kind,
   each record with its limit, its bend and links to its presets, code and book section. A local file built by the
   script.

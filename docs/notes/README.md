@@ -4,7 +4,7 @@ The engineering record: the lesson of each tier, the assumptions it rests on, an
 
 - `tier_notes/tierN.md`: the lesson of tier N, one file per tier (0 to 19), with the derivations its presets read. `numbers.json` holds the figures the book reads; `figures/` holds drawn figures.
 - `assumptions/tierN.md`: the assumptions of tier N, one table per tier, generated from the registries in `physics/assumptions/` by `tools/assumptions_table.py`.
-- `rigor/`: the audit of each tier and each layer: the ranges, the derivations and the enforcement of the checks.
+- `rigor/`: the rigour audits of each tier, as records in `rigor/archive/`. The open findings are in `docs/project/plans/rigor_sweep.md`.
 - `ASSUMPTIONS.md`: the index of every tier's assumptions. `RIGOR_AUDIT.md`: the findings of `tools/rigor_audit.py`. `UNIVERSES.md`: the alternate universes and the law each one bends.
 
 Reading order: `tier_notes/tier0.md`, then each tier in order, with its `assumptions/` table beside it.

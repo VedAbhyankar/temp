@@ -93,7 +93,7 @@ check citing the assumption that states the expansion. A fixed percentage thresh
   y = 0.4531 is recorded from memory of that table. The paper was not opened, so the value is UNVERIFIED and has
   no uncertainty stated by the source. The record `GHIA_1982` (`simulation/datasets/cavity_ghia.py`) holds the two
   figures as statements, least count 1e-5 in u and 1e-4 in y, labelled UNVERIFIED; no comparison may cite them as
-  traced until the table is read (Sprint 20 of `docs/notes/rigor/tier13a_audit.md`). The tests
+  traced until the table is read (Sprint 20 of `docs/notes/rigor/archive/tier13a_audit.md`). The tests
   `tests/test_tier13a_cavity.py` and `tests/test_tier13a_flow_presets.py` read them from the record.
 - The comparison's own uncertainty is the grid's: the walled code at N = 16, 24 and 32 gives minima of -0.1754,
   -0.1868 and -0.1927 (A13a.2.2, measured), the relative differences from Ghia 16.9 %, 11.4 % and 8.6 %.
