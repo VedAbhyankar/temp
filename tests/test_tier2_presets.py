@@ -337,7 +337,8 @@ def test_a_marble_and_two_balls_weigh_in_proportion_to_their_mass_and_fall_as_on
     preset = presets.find_preset("MASSES_FALL_TOGETHER")
     coarse, fine = readings.compare_step_sizes(loaded(preset.key), preset.compare)
     for event in coarse["events"]:
-        assert event["noticed"]["value"] == pytest.approx(2.03) and event["validated"]
+        # the landing, 2.019 s, lies in the step ending at 2.02 s; the action's narrow range fires there (A10.9)
+        assert event["noticed"]["value"] == pytest.approx(2.02) and event["validated"]
     assert all(event["validated"] for event in fine["events"])
 
 
