@@ -119,7 +119,7 @@ def inline(text):
     return re.sub("\x00(\\d+)\x00", lambda found: maths[int(found.group(1))], text)
 
 
-RELATION = re.compile(r"[=≤≥<>≈≠⇔⇒∝≡]")
+RELATION = re.compile(r"[=≤≥<>≈≠⇔⇒∝≡→]")
 
 
 def _split_at_relation(line):

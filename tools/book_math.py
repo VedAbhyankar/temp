@@ -34,7 +34,7 @@ FUNCTIONS = {
     "arctan", "sinh", "cosh", "tanh", "fl", "ulp",
 }  # fmt: skip
 WORDS = {"if", "or", "in", "to", "as", "at", "on", "by", "of", "is", "so", "an", "and"}
-_POWER = r"(?:[²³]|⁻¹|⁻²|⁻³)?"
+_POWER = r"(?:⁻?[¹²³⁴⁵⁶⁷⁸⁹])?"
 # SI units with their prefixes (km, mm, μs, MeV), and the few others the notes use (ft, km/h, yr); a bare g or h is
 # left out of the first place, as 2 g h is a product of variables, and allowed after a stroke (km/h, m/yr)
 _SI = r"(?:[kMGTmμnpf]?(?:m|s|N|J|W|Hz|Pa|eV|V|A|K|C|T|rad|L|mol|Ω)|cm|kg|ft|au|ly|pc|°C|°)"
@@ -465,7 +465,7 @@ def _join(nodes):
 def _unit_ml(unit):
     """A unit, "kg m/s²", upright: each symbol, its power, the strokes and spaces between."""
     out = []
-    for match in re.finditer(r"([A-Za-zμΩ°]+)([²³]|⁻¹|⁻²|⁻³)?|(/)|( )|(·)", unit):
+    for match in re.finditer(r"([A-Za-zμΩ°]+)(⁻?[¹²³⁴⁵⁶⁷⁸⁹])?|(/)|( )|(·)", unit):
         symbol, power, stroke, space, dot = match.groups()
         if symbol:
             mi = f'<mi mathvariant="normal">{symbol}</mi>'

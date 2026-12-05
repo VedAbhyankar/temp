@@ -4,7 +4,33 @@ A ball leaves the ground at 20 m/s, 45° above level. How high does it go, how f
 
 ### The calculator's answer
 
-It leaves at (20 cos 45°, 20 sin 45°) = (14.14, 14.14) m/s. Along, nothing acts: x = 14.14t. Up, it is a vertical throw under g = 9.820 m/s²: it stops rising at 14.14 / 9.820 = 1.440 s, at 14.14² / (2 × 9.820) = 10.18 m, and is back on the ground at twice that time, 2.880 s, at R = v² sin 2θ / g = 400 / 9.820 = 40.73 m, moving at (14.14, −14.14) m/s.
+It leaves at
+
+$$ u = (20 cos 45°, 20 sin 45°) m/s = (14.14, 14.14) m/s $$
+
+Along, nothing acts; up, it is a vertical throw under $g = 9.820 m/s²$:
+
+$$
+x = 14.14t,   y = 14.14t − 4.910t²
+t_{top} = 14.14/9.820 s = 1.440 s
+y_{top} = 14.14²/(2 × 9.820) m = 10.18 m
+T = 2 t_{top} = 2.880 s
+R = v² sin 2θ / g = 400/9.820 m = 40.73 m
+$$
+
+landing at $(14.14, −14.14) m/s$.
+
+::: figure plot
+xlabel: x, m
+ylabel: y, m
+path: y = x − 0.0245x² | 14.142*t | 14.142*t - 4.910*t*t | 0 | 2.880
+point: the run at 0.5, 1, 1.44, 2 s and the landing | 7.07 | 5.85
+point: the run at 0.5, 1, 1.44, 2 s and the landing | 14.14 | 9.24
+point: the run at 0.5, 1, 1.44, 2 s and the landing | 20.4 | 10.19
+point: the run at 0.5, 1, 1.44, 2 s and the landing | 28.28 | 8.65
+point: the run at 0.5, 1, 1.44, 2 s and the landing | 40.76 | 0
+caption: The parabola from the formulas, symmetric about its top at half the range, with the run's readings on it.
+:::
 
 ### In the scene
 
@@ -24,7 +50,12 @@ At $t = 2.882 s$, the run stops at the step past the ground: the ball is 40.76 m
 
 ### What it shows
 
-Two motions at once, each on its own axis: steady along, the thrown ball of Tier 0 up and down, neither reading the other. Their sum is a parabola, here y = x − 0.0245x², symmetric about the top, which comes at half the flight time and half the range.
+Two motions at once, each on its own axis: steady along, the thrown ball of Tier 0 up and down, neither reading the other. Eliminating $t = x/14.14$ gives their sum, a parabola symmetric about the top, which comes at half the flight time and half the range:
+
+$$
+y = 14.14 (x/14.14) − 4.910 (x/14.14)²
+  = x − 0.0245x²
+$$
 
 ### Try
 
