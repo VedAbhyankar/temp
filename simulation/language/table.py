@@ -45,6 +45,17 @@ def columns(header, rows) -> list:
     return [GAP.join(f"{c:<{widths[i]}}" for i, c in enumerate(r)).rstrip() for r in table]
 
 
+def shortest(low: float, value: float, high: float) -> str:
+    """The shortest decimal in the middle half of [low, high], the value's own digits first: a range is told by its
+    radius, so its value needs no more figures than it takes to land inside it."""
+    near_low, near_high = value - (value - low) / 2, value + (high - value) / 2  # the middle half: the value stays central
+    for digits in range(1, 18):
+        text = f"{value:.{digits}g}"
+        if near_low <= float(text) <= near_high:
+            return _EXPONENT.sub(lambda m: f"e{'' if m.group(1) == '+' else '-'}{m.group(2)}", text)
+    return repr(value)
+
+
 def span(low: float, value: float, high: float) -> tuple:
     """(value, low, high) as text, each to the place of the leading figure of the radius (high - low) / 2.
 

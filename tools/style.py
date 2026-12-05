@@ -1,6 +1,7 @@
 """The project's word style (docs/guides/project-style.md), as a scan.
 
     python3 tools/style.py scan      every tracked text file; exit 1 on a hit, each listed as file:line
+    python3 tools/style.py ste [--summary] PATH...   Simplified Technical English breaks: file, line, rule, sentence
 
 The scan finds:
 
@@ -93,6 +94,8 @@ DEFINED_BEFORE = re.compile(
 
 # A phrase the rule finds that stays: (the snippet as it stands, folded to one line; why).
 ALLOW = [
+    ("`clearly`, `obviously`, `essentially`, `actually`", "the STE filler list names the words it bans"),
+    ("`basically`, `simply`, `just`", "the STE filler list names the words it bans"),
     (
         'no "X, not Y", "not X but Y", "X — not Y", "not because X but because Y"',
         "the rule naming what it bans",
@@ -287,8 +290,177 @@ def _blanked(match):
     return re.sub(r"[^\n]", "x", match.group(0))
 
 
+# --- Simplified Technical English (ASD-STE100) mode: `python tools/style.py ste PATH...` ---
+
+STE_WORDS = {
+    "utilize": "use", "utilise": "use", "in order to": "to", "prior to": "before", "subsequently": "then",
+    "commence": "start", "terminate": "stop", "approximately": "about", "additionally": "also",
+    "however": "but", "therefore": "so", "numerous": "many", "sufficient": "enough", "require": "need",
+    "requires": "needs", "obtain": "get", "demonstrate": "show", "indicate": "show", "regarding": "about",
+    "whereas": "but", "in addition": "also", "a number of": "some", "due to the fact that": "because",
+    "in the event that": "if", "with respect to": "about", "perform": "do", "assist": "help",
+    "locate": "find", "modify": "change", "purchase": "buy", "attempt": "try", "ensure": "make sure",
+}
+STE_FILLER = ["basically", "simply", "note that", "it is important to", "in fact", "of course", "clearly",
+              "obviously", "essentially", "actually", "just"]
+STE_ADJ = {  # a participle that acts as an adjective or a name, not a passive verb
+    "based", "closed", "open", "given", "fixed", "bounded", "unbounded", "connected", "related", "supposed",
+    "used", "named", "called", "scaled", "coupled", "damped", "driven", "isolated", "equal", "tired",
+    "excited", "interested", "limited", "unlimited", "complete", "completed", "finished", "defined",
+    "undefined", "bound", "conserved", "stated", "ordered", "unordered", "nested", "sorted", "mixed",
+}
+STE_IRREG = ("done|made|taken|given|shown|seen|known|held|kept|set|put|run|built|found|chosen|drawn|written|"
+             "read|left|lost|sent|spent|thrown|broken|gone|got|led|met|paid|said|told|understood|won|worn")
+STE_PASSIVE = re.compile(r"\b(?:is|are|was|were|be|been|being)\s+(?:not\s+)?(\w+)\b", re.I)
+STE_STOP = set("""a an the this that these those of in on at to for from by with without and or but if then so as
+is are was were be been being not no it its they them their we our you your he she his her i can could will
+would shall should may might must do does did done has have had which who whom whose what when where why how
+than into onto over under between through each every all any some more most less least very also only both
+either neither such same other another about above below up down out off again once here there""".split())
+STE_VERBISH = re.compile(r"(?:ed|ing|ly|es)$")
+STE_WORD = re.compile(r"[A-Za-z][A-Za-z'-]*")
+
+
+def _ste_paragraphs(text):
+    """(first line, procedural, paragraph text) for each prose paragraph of `text`: the front matter, the code,
+    the display math, the tables, the quotations and the headings are left out; a list item is a paragraph."""
+    lines = text.split("\n")
+    i = 0
+    if lines and lines[0].strip() == "---":
+        for j in range(1, len(lines)):
+            if lines[j].strip() == "---":
+                i = j + 1
+                break
+    out, cur, fence, math = [], None, None, False
+
+    def flush():
+        nonlocal cur
+        if cur:
+            out.append((cur[0], cur[1], " ".join(cur[2])))
+        cur = None
+
+    for n in range(i, len(lines)):
+        line = lines[n]
+        st = line.strip()
+        opened = FENCE.match(line)
+        if fence or opened:
+            flush()
+            if fence and st.startswith(fence):
+                fence = None
+            elif not fence:
+                fence = opened.group(1)
+            continue
+        if st.count("$$") % 2 == 1:
+            flush()
+            math = not math
+            continue
+        if math or not st or st.startswith(("#", ">", "|", "<", "---", "***", "![")):
+            flush()
+            continue
+        item = re.match(r"([-*+]|\d+[.)])\s+(.*)", st)
+        if item:
+            flush()
+            cur = (n + 1, item.group(1)[0].isdigit(), [item.group(2)])
+        elif cur:
+            cur[2].append(st)
+        else:
+            cur = (n + 1, False, [st])
+    flush()
+    return out
+
+
+def _ste_clean(par):
+    """A paragraph with its code spans, math and link targets removed."""
+    par = re.sub(r"(`+).+?\1", " X ", par)
+    par = re.sub(r"\$\$.*?\$\$|\$[^$]*\$", " X ", par)
+    par = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", par)
+    return re.sub(r"[*_]{1,2}", "", par)
+
+
+def _ste_sentences(par):
+    return [x.strip() for x in re.split(r"(?<=[.!?])\s+(?=[A-Z\"(])", par) if x.strip()]
+
+
+def _ste_sentence_rules(sent, procedural):
+    """The rule names a sentence breaks."""
+    found, low = [], sent.lower()
+    words = STE_WORD.findall(sent)
+    if len(words) > (20 if procedural else 25):
+        found.append("length")
+    for m in STE_PASSIVE.finditer(sent):
+        w = m.group(1).lower()
+        if w not in STE_ADJ and (re.fullmatch(STE_IRREG, w) or (w.endswith("ed") and len(w) > 4)):
+            found.append("passive")
+            break
+    for bad, good in STE_WORDS.items():
+        if re.search(rf"\b{re.escape(bad)}\b", low):
+            found.append(f"word:{bad}->{good}")
+    for filler in STE_FILLER:
+        if re.search(rf"\b{re.escape(filler)}\b", low):
+            found.append(f"filler:{filler}")
+    run = 0
+    for w in words[1:] + [""]:
+        if w and w.lower() not in STE_STOP and not STE_VERBISH.search(w.lower()):
+            run += 1
+            if run > 3:
+                found.append("nouns")
+                break
+        else:
+            run = 0
+    return found
+
+
+def ste_file(name, text):
+    """Every STE break of one file as (line, rule, sentence)."""
+    found = []
+    for line, procedural, par in _ste_paragraphs(text):
+        sents = _ste_sentences(_ste_clean(par))
+        if len(sents) > 6:
+            found.append((line, "paragraph", f"{len(sents)} sentences: {sents[0]}"))
+        for sent in sents:
+            for rule in _ste_sentence_rules(sent, procedural):
+                found.append((line, rule, sent))
+    return found
+
+
+def _ste_paths(paths):
+    for raw in paths:
+        p = Path(raw)
+        if p.is_dir():
+            yield from sorted(p.rglob("*.md"))
+        elif p.suffix == ".md":
+            yield p
+
+
+def ste_main(args):
+    """Print each STE break as a table; with `--summary`, the counts per rule and per directory."""
+    summary = "--summary" in args
+    paths = [a for a in args if a != "--summary"]
+    per_rule, per_dir, total = {}, {}, 0
+    for p in _ste_paths(paths):
+        if "docs/book/" in p.as_posix():
+            continue
+        for line, rule, sent in ste_file(p.as_posix(), p.read_text(encoding="utf-8", errors="replace")):
+            total += 1
+            key = rule.split(":")[0]
+            per_rule[key] = per_rule.get(key, 0) + 1
+            d = "/".join(p.parts[:3]) if p.parts[:1] == ("docs",) and len(p.parts) > 3 else "/".join(p.parts[:2]) if len(p.parts) > 2 else "."
+            per_dir[d] = per_dir.get(d, 0) + 1
+            if not summary:
+                print(f"{p}\t{line}\t{rule}\t{sent[:80]}")
+    print(f"{total} breaks")
+    if summary:
+        for k, v in sorted(per_rule.items()):
+            print(f"rule {k}\t{v}")
+        for k, v in sorted(per_dir.items()):
+            print(f"dir {k}\t{v}")
+    return 1 if total else 0
+
+
 def main(argv):
     """Run the scan `argv` asks for, print each hit and their count; the exit code."""
+    if argv[1:2] == ["ste"]:
+        return ste_main(argv[2:])
     if argv[1:] != ["scan"]:
         print(__doc__)
         return 2

@@ -166,3 +166,42 @@ tier notes and the guide pages; the code says what it does and points there.
 
 The format of `CLAUDE.md` rule 6, in the word style: `tier<N>: <capability>`, then `Failure:`, `Adds:`, `Excludes:`,
 `Ref:`.
+
+## Simplified Technical English
+
+Every Markdown file outside `docs/book/` follows ASD-STE100. Run `python tools/style.py ste PATH...` to list each
+sentence that breaks a rule that a tool can measure. Add `--summary` for the counts per rule and per directory.
+Fix only the sentences the tool lists.
+
+The rules:
+
+- A procedural sentence has 20 words or fewer. A descriptive sentence has 25 words or fewer.
+- A paragraph has 6 sentences or fewer.
+- Use the active voice. Write "The wall pushes the body", not "The body is pushed by the wall".
+- Use one approved word for one meaning. The table below shows the changes.
+- Do not write filler: `basically`, `simply`, `just`, `note that`, `it is important to`, `in fact`, `of course`,
+  `clearly`, `obviously`, `essentially`, `actually`.
+- Do not stack more than 3 nouns. Write "the force on the body", not "the body surface contact force".
+
+| Do not write | Write |
+|---|---|
+| `utilize` | `use` |
+| `in order to` | `to` |
+| `prior to` | `before` |
+| `subsequently` | `then` |
+| `commence`, `terminate` | `start`, `stop` |
+| `approximately` | `about` |
+| `additionally`, `in addition` | `also` |
+| `however`, `whereas` | `but` |
+| `therefore` | `so` |
+| `require`, `obtain` | `need`, `get` |
+| `demonstrate`, `indicate` | `show` |
+| `regarding`, `with respect to` | `about` |
+| `a number of`, `numerous` | `some`, `many` |
+| `due to the fact that` | `because` |
+| `in the event that` | `if` |
+
+Technical terms of physics are approved words (`momentum`, `Lagrangian`, `restitution`). So are the project's own
+named terms (`Scene`, `World`, `Tier`, `preset`). The tool does not read code blocks, code spans, math, tables,
+quotations and front matter. A participle that names a state ("a closed system", "a fixed point") is an adjective.
+The noun-cluster rule is an estimate: the tool flags a run of 4 words that are not function words or verbs.

@@ -26,10 +26,9 @@ def principles_section(path):
         return ""
     if not sections:
         return ""
-    body = "\n\n".join(f"**{title}.** " + " ".join(f"{line}." if not line.endswith(".") else line
-                                                    for line in lines) for title, lines in sections)
-    return (f"### Principles\n\nRead from the world's action, each symmetry judged at the start "
-            f"(`python tools/world.py principles {path.name}` checks it over the run).\n\n{body}\n\n")
+    body = principles.markdown(sections)
+    return (f"### Principles\n\nAt the start; over the run: `python tools/world.py principles {path.name}`.\n\n"
+            f"{body}\n\n")
 
 
 def with_principles(text, path):
