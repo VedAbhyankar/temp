@@ -105,3 +105,4 @@ Each error prints as `FILE:LINE:FIRST-LAST: error CODE: message.` and a `help:` 
 | E445 | types | action A1 | no rule eliminates this constraint yet | A1 eliminates distance(P, A) = l in a plane by an angle; or write the particle's place_by of a coordinate |
 | E446 | types | action A1, A2.2 | a negative mass: the kinetic term is not positive definite and the energy has no floor (ill-posed) | give the mass a positive value, or bend A2.2 to run the alternate universe where masses may be negative |
 | E447 | types | action A1 | an action's expression holds what it cannot: a sample, a record, a member other than v and the axes | write one expression of the places, the velocities (in a lagrangian or a dissipation) and t |
+| E448 | types | action A4 | an adaptive world needs its precision, the share of its quantities the run resolves | write `theory adaptive` with a block `precision 1e-3` |

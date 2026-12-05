@@ -1,0 +1,2 @@
+E448_adaptive_without_precision.scene:4:8-15: error E448: an adaptive world needs its precision, the share of its quantities the run resolves.
+  help: write `theory adaptive` with a block `precision 1e-3`.

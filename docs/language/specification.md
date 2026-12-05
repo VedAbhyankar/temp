@@ -198,7 +198,7 @@ handover, q and p carry over. The new theory derives v. A row that joins particl
 coupling at their lowest common ancestor. `world.py theory --map` gives each stretch, each crossing and the balance
 across each coupling. Under a forced theory, `world.py run` and `world.py theory --map` give each stretch outside the
 domain of that theory and the error accepted there, measured against the adaptive run.
-Constraints: `theory adaptive` needs `precision` (E447). A special or adaptive world holds free particles in
+Constraints: `theory adaptive` needs `precision` (E448). A special or adaptive world holds free particles in
 Cartesian coordinates only.
 Example: `theory adaptive` with `precision 0.01` (`worlds/action/PROBES_ON_A_SPRING.scene`).
 
