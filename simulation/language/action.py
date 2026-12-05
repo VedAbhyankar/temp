@@ -48,7 +48,7 @@ AXIS_NAMES = ("x", "y", "z", "w")
 PARTICLE_CALLS = ("add_object", "add_body", "add_rate_object", "add_path", "add_curve")
 APPARATUS_CALLS = ("set_step_size", "set_axes", "carry_model_error", "watch_position", "watch_velocity",
                    "watch_meeting", "stop_when", "stop_at_time", "set_clock_register", "bend", "set_integrator",
-                   "set_frame", "set_third_law")
+                   "set_frame", "set_third_law", "set_formulation", "show_phase_patch")
 # Tier 2: a force given as a vector acts the same at every place, the gradient of U = -F . x (A2.12): a potential
 # term, with t where it is scheduled; a pair is -F . (x1 - x2), a potential of the relative place (A2.15).
 FORCE_CALLS = ("set_force", "schedule_force", "set_force_pair", "schedule_force_pair")
@@ -59,7 +59,7 @@ UNSTEPPED_BENDS = ("A2.3", "A2.21")
 FIELD_CALLS = ("set_planet", "schedule_acceleration", "set_gravity", "set_field_on", "schedule_field")
 # Tier 3: a field switched on or off at a moment (A5.15) is its term within a window of t; L holds t there, and the
 # switch does the work dH/dt = -dL/dt (A3.10). The fields a switch may name, and the key of each window's params.
-SWITCHED_FIELDS = {"planet": "pull", "uniform field": "a"}
+SWITCHED_FIELDS = {"planet": "pull", "uniform field": "a", "gravitation": "grav"}
 NONVARIATIONAL_CALLS = ("rest_when",)
 # Tier 4: an impact is a unilateral constraint |x1 - x2| >= r1 + r2 with an impact law at it (A4.8, A4.9): elastic
 # (e = 1, the limit of a stiff repulsion, energy kept) or stick (e = 0, perfectly inelastic). The restitution is a
@@ -69,8 +69,13 @@ IMPACT_LAWS = {"elastic": 1.0, "stick": 0.0}
 ROCKET_CALLS = ("add_stage", "set_thrust_turning")
 STEP_BY_ACTION = True  # the bodies with a mass step by their action (A10.9); tools/language_parity.py turns it off
 # for the side it compares against, today's closed forms
-ACTION_TIERS = ("0", "1", "2", "3", "4")  # the tiers whose programs lower through the IR (section 5; Tier 2 in A5,
-# 3 and 4 in A6)
+ACTION_TIERS = ("0", "1", "2", "3", "4", "5", "6")  # the tiers whose programs lower through the IR (section 5;
+# Tier 2 in A5, 3 and 4 in A6, 5 and 6 in A7)
+# Tier 5 (decision A7.1): gravitation between bodies is a sum of pair potentials -G m_i m_j / r over the bodies in its field.
+# The bends the IR holds in that term: the power of distance (A5.3), four axes (A1.14, the power d - 1), G that grows
+# (A5.2, L holds t), the metric (A1.3). A norm other than Euclid's in the kinetic term (A1.26) and an oblate or a
+# turning planet (A5.46, A5.27 turning) are not held yet.
+UNHELD_BENDS = {"A1.26": "a speed measured by a norm other than Euclid's: T is not 1/2 m |v|^2, a quadratic form"}
 
 
 class NotAction(Exception):
@@ -176,9 +181,49 @@ def from_form(form: F.Form) -> ActionWorld:
             planet = _text(_value(call, "planet"))
             if planet in (None, "none") or not isinstance(planet, str):
                 apparatus.append(Part("setting", method, data={}, origin=index))
+            elif getattr(_value(call, "turning"), "on", False):
+                raise NotAction("a turning planet: the scene's frame turns with it, a term the IR does not hold yet")
             else:
-                terms.append(Part("planet field", f"the pull of {planet}", data={"planet": F.Text(planet)},
+                centred = getattr(_value(call, "centred"), "on", False)
+                label = (f"the pull of {planet}, its centre the origin: U = -G M m / |x| (A5.27)" if centred
+                         else f"the pull of {planet}")
+                terms.append(Part("planet field", label, data={"planet": F.Text(planet), "centred": centred},
                                   origin=index))
+        elif method == "set_gravitation":
+            if getattr(_value(call, "on"), "on", True):
+                terms.append(Part("gravitation", "gravitation between the bodies: a pair potential -G m_i m_j / r for "
+                                  "each pair in its field (A5.8, A5.12); Newton's pull at once (A5.1)", data={},
+                                  origin=index))
+            else:
+                apparatus.append(Part("setting", method, data={}, origin=index))
+        elif method == "set_metric":
+            name = _text(_value(call, "name"))
+            if name != "euclidean":
+                bends.append("A1.3")
+            apparatus.append(Part("metric", method, data={"name": name}, origin=index))
+        elif method == "set_oblateness":
+            raise NotAction("an oblate planet: its J2 term (A5.46) is not in the IR yet")
+        elif method == "add_rigid_body":  # Tier 6 (decision A7.4): a place and an angle, T = 1/2 m |v|^2 + 1/2 I w^2
+            name = _text(_value(call, "name"))
+            particles.append(Particle(name, _value(call, "x"), _value(call, "v"), _value(call, "mass"), "", index,
+                                      {"rigid": {k: _value(call, k) for k in ("shape", "orientation", "omega")}}))
+        elif method == "set_torque":
+            body = _ref_name(_value(call, "object_id"))
+            torque = _value(call, "torque")
+            terms.append(Part("given torque", f"the torque {_text(_value(call, 'name'))!r} on {body}: about a fixed "
+                              "axis, the gradient of U = -tau theta, variational (A6.10)", (body,),
+                              {"name": _value(call, "name"), "torque": None if isinstance(torque, F.Word) else torque},
+                              index))
+        elif method == "add_body_in_space":  # Tier 6 (decision A7.5): an orientation in SO(3), T = 1/2 w . I w
+            name = _text(_value(call, "name"))
+            data = {k: _value(call, k) for k in ("shape", "moments", "omega", "orientation", "orbiters")}
+            particles.append(Particle(name, None, None, _value(call, "mass"), "spin", index, {"spin": data}))
+            orbiters = isinstance(data["orbiters"], F.Build)
+            terms.append(Part("rigid body in space", f"{name}: a rigid body turning about its fixed centre, its "
+                              "orientation a rotation, T = 1/2 Omega . I Omega on its principal axes (A6.16)"
+                              + ("; its orbiters pull on its spread of mass, a potential of its orientation and of t "
+                                 "(the gravity gradient, A6.19)" if orbiters else "; no torque: a free body"),
+                              (name,), {"orbiters": orbiters}, index))
         elif method == "set_gravity":
             g = _value(call, "field")
             if g is None or isinstance(g, F.Word):
@@ -234,6 +279,8 @@ def from_form(form: F.Form) -> ActionWorld:
             if method == "bend":
                 bends.append(_text(_value(call, "assumption")) or _text(_value(call, "assumption_id"))
                              or _text(_value(call, "rule")) or "a bend")
+                if bends[-1] in UNHELD_BENDS:
+                    raise NotAction(f"{bends[-1]} bent: {UNHELD_BENDS[bends[-1]]}")
             if method == "set_third_law" and not getattr(_value(call, "on"), "on", True):
                 bends.append("A2.19")  # the third law off: a pair acts on its first body alone
         else:
@@ -245,6 +292,13 @@ def from_form(form: F.Form) -> ActionWorld:
     for bend in UNSTEPPED_BENDS:
         if bend in bends:
             nonvariational.append(_unstepped(bend, particles))
+    forced = [c for c in form.calls if c.method == "set_formulation" and _text(_value(c, "name")) == "gravitation"
+              and _text(_value(c, "formulation")) == "force"]
+    if forced and "A1.3" in bends and any(t.kind == "gravitation" for t in terms):  # decision A7.2
+        nonvariational.append(Part("force without potential", "gravitation given as a force, G m1 m2 / r^2 along the "
+                                   "metric's unit direction (A5.12): in a metric other than Euclid's that direction is "
+                                   "not -grad of -G m1 m2 / r, so no U gives the force; the engine steps the bodies",
+                                   tuple(p.name for p in particles if p.mass is not None), {}))
     theory = "galilean" if bends else "newtonian"
     return ActionWorld(theory, form.axes, tuple(particles), (), tuple(terms), tuple(constraints),
                        tuple(nonvariational), tuple(apparatus), tuple(str(b) for b in bends), form)
@@ -310,7 +364,15 @@ def _particle(call, index):
         terms.append(Part("uniform field", f"the field per unit mass on {name}", (name,), {"a": _value(call, "a")},
                           index))
     elif method == "add_body":
-        particle = Particle(name, _value(call, "x"), _value(call, "v"), _value(call, "mass"), "", index)
+        gm = _value(call, "gm")  # A5.43: a body whose pull is given by its G M
+        mass = _value(call, "mass")
+        if isinstance(gm, F.QuantityValue) and not isinstance(mass, F.QuantityValue):
+            from physics.gravitation.units import G
+            m = gm.to_quantity() / G  # A5.43: the inertia's mass, G's range in it, as the Scene takes it
+            mass = F.QuantityValue(m.value, m.lower, m.upper, (0, 0, 1, 0, 0))
+        particle = Particle(name, _value(call, "x"), _value(call, "v"), mass, "", index,
+                            {} if gm is None else {"gm": gm})
+
     elif method == "add_rate_object":
         particle = Particle(name, _value(call, "x"), None, None, "rate", index)
         nonvariational.append(Part("rate law", f"{name}'s velocity is a rate times its place, v = k x: a first-order "
@@ -341,6 +403,8 @@ def calls(world: ActionWorld) -> tuple:
             particle = by_origin[index]
             args = dict(call.args)
             for key, value in (("x", particle.place), ("v", particle.velocity), ("mass", particle.mass)):
+                if key == "mass" and "gm" in particle.data:
+                    continue  # A5.43: the body is given by its G M; the IR's mass G M / G is the Scene's own
                 if key in args and value is not None:
                     args[key] = replace(args[key], value=value)
             if call.method == "add_object":
@@ -348,9 +412,13 @@ def calls(world: ActionWorld) -> tuple:
             out.append(replace(call, args=args))
         elif call.method != "step_by_action":  # made again below, from the world
             out.append(call)
-    unstepped = any(b in world.bends for b in UNSTEPPED_BENDS) or named_integrator(world) is not None
+    unstepped = any(b in world.bends for b in UNSTEPPED_BENDS) or named_integrator(world) is not None \
+        or _centred(world)  # decision A7.1: a centred planet's pull, -G M m / |x|, is the World's (A5.28)
+    pulled = in_gravitation(world)  # decision A7.1: the World steps the bodies in gravitation, by the integrator named
     for particle in world.free if STEP_BY_ACTION and not unstepped else ():  # a body with a mass steps by its action's Stormer-Verlet (A10.9); a body with no
         # mass, its acceleration given, keeps the closed form: a zero-degree-of-freedom constraint x(t), exact
+        if particle.name in pulled or "rigid" in particle.data:  # decision A7.4: a rigid body keeps the engine
+            continue
         if particle.mass is not None and particle.place is not None and particle.velocity is not None \
                 and not _negative(particle):  # A2.2 bent: an indefinite kinetic term, the engine steps it (A6.7)
             made = form.calls[particle.origin]
@@ -486,12 +554,49 @@ def _planet_terms(world):
     return PLANETS[found[0].data["planet"].text] if found else None
 
 
+def _centred(world):
+    """Whether the planet's centre is the origin (A5.27, centred): U = -G M m / |x|."""
+    return any(t.kind == "planet field" and t.data.get("centred") for t in world.terms)
+
+
+def bend_value(world, identifier):
+    """The value a program bends an assumption to, a form value, or None."""
+    for call in world.form.calls if world.form is not None else ():
+        if call.method == "bend" and (_text(_value(call, "assumption_id")) or _text(_value(call, "assumption"))) \
+                == identifier:
+            return _value(call, "value")
+    return None
+
+
+def gravitation_law(world):
+    """(power, metric, rate) of Tier 5's gravitation in this world: the power n of the pull 1/r^n (A5.3: 2, or the
+    bend's; in d > 3 axes d - 1, Gauss's law, A1.14), the metric's name (A1.3) and G's rate (A5.2, a quantity or
+    None)."""
+    power = bend_value(world, "A5.3")
+    power = power.n if isinstance(power, F.Count) else 2
+    if world.axes > 3:
+        power = world.axes - 1
+    metric = next((p.data["name"] for p in world.apparatus if p.kind == "metric"), "euclidean")
+    rate = bend_value(world, "A5.2")
+    return power, metric, (rate.to_quantity() if isinstance(rate, F.QuantityValue) else None)
+
+
+def in_gravitation(world):
+    """The free particles with a mass in Tier 5's gravitation, in the world's order: every one not unregistered."""
+    if not any(t.kind == "gravitation" for t in world.terms):
+        return ()
+    return tuple(p.name for p in world.free if p.mass is not None and p.place is not None
+                 and not _unpulled(world, p.name, "gravitation"))
+
+
 def systems(world: ActionWorld) -> tuple:
     """The LagrangianSystem of each group of free particles of a world read from a form. Tier 0 and 1 bodies do not
     interact, so the action separates: each particle is its own group, L_k = 1/2 m |v|^2 - U_k (per unit mass where
     the body has no mass). A rate law and a path have no Lagrangian of this form and are left out (labelled)."""
-    if any(b in world.bends for b in UNSTEPPED_BENDS):
-        return ()  # A2.3, A2.21 bent: the bodies follow no L = 1/2 m |v|^2 - U (labelled among the non-variational)
+    if any(b in world.bends for b in UNSTEPPED_BENDS) or any(p.kind == "force without potential"
+                                                             for p in world.nonvariational):
+        return ()  # A2.3, A2.21 bent, decision A7.2: the bodies follow no L = 1/2 m |v|^2 - U (labelled, non-variational)
+
     axes = world.axes
     planet = _planet_terms(world)
     groups = []
@@ -510,6 +615,11 @@ def systems(world: ActionWorld) -> tuple:
         q_dot = _components(particle.velocity, axes)
         if q is None or q_dot is None or _negative(particle):  # A2.2 bent: no positive M (A6.7)
             continue
+        if "rigid" in particle.data:  # Tier 6 (decision A7.4)
+            group = _rigid_group(world, particle, planet)
+            if group is not None:
+                groups.append(group)
+            continue
         params = {"m": particle.mass.to_quantity() if particle.mass is not None else Quantity(1.0, DIMENSIONLESS),
                   "per_s2": Quantity(1.0, DIMENSIONLESS / (SECOND * SECOND))}
         uniform = next((t for t in world.terms if t.kind == "uniform field" and particle.name in t.bodies), None)
@@ -522,14 +632,16 @@ def systems(world: ActionWorld) -> tuple:
             if isinstance(term.data.get("until"), F.QuantityValue):
                 params[f"until{k}"] = term.data["until"].to_quantity()
         gravity = next((t for t in world.terms if t.kind == "gravity field"), None)
-        if gravity is not None and particle.mass is not None and uniform is None and _windowed(world, params,
-                                                                                               "uniform field"):
+        if gravity is not None and particle.mass is not None and uniform is None and not _unpulled(
+                world, particle.name, "uniform field") and _windowed(world, params, "uniform field"):
             params["a"] = _vector(gravity.data["g"], axes)  # A2.14: U = -m g . x
             uniform = gravity
         pulled = planet is not None and particle.mass is not None and not _unpulled(world, particle.name) \
             and _windowed(world, params, "planet")
         if pulled:
             params["gm"], params["radius"] = planet
+            if _centred(world):
+                params["centred"] = Quantity(1.0, DIMENSIONLESS)
         groups.append(Group((particle.name,), _single(particle.name, axes, params, uniform is not None,
                                                      len(scheduled), pulled), q, q_dot))
     return tuple(groups)
@@ -538,11 +650,69 @@ def systems(world: ActionWorld) -> tuple:
 FORCE_KINDS = ("given force", "pair force", "one-sided pair force")
 
 
+def inertia_of(particle):
+    """A rigid body's moment of inertia about its centre from its shape and mass (A6.2), as the Scene takes it."""
+    from simulation.language import run
+    rigid = particle.data["rigid"]
+    shape = run._engine(rigid["shape"], {})
+    return shape.inertia(particle.mass.to_quantity())
+
+
+def _rigid_group(world, particle, planet):
+    """Tier 6 (decision A7.4): a rigid body in a plane, q = (x, y, theta), its given forces and torques constant
+    (U = -f . x - tau theta); None where one is scheduled (L would hold t: not in the corpus yet)."""
+    from mathematics.units_dynamics import NEWTON
+    name, rigid = particle.name, particle.data["rigid"]
+    q = _components(particle.place, 2) + ((rigid["orientation"].to_quantity() if isinstance(
+        rigid["orientation"], F.QuantityValue) else Quantity(0.0, DIMENSIONLESS)),)
+    w = rigid["omega"].to_quantity() if isinstance(rigid["omega"], F.QuantityValue) else Quantity(0.0, DIMENSIONLESS
+                                                                                                / SECOND)
+    q_dot = _components(particle.velocity, 2) + (Quantity.from_ends(w.value, w.lower, w.upper,
+                                                                    DIMENSIONLESS / SECOND),)
+    q = q[:2] + (Quantity.from_ends(q[2].value, q[2].lower, q[2].upper, DIMENSIONLESS),)
+    params = {"m": particle.mass.to_quantity(), "I": inertia_of(particle),
+              "per_s2": Quantity(1.0, DIMENSIONLESS / (SECOND * SECOND))}
+    forces = [t for t in world.terms if t.kind == "given force" and t.bodies[0] == name]
+    torques = [t for t in world.terms if t.kind == "given torque" and t.bodies[0] == name]
+    if any(t.data["time"] is not None for t in forces):
+        return None
+    if forces:
+        total = Vector.zero(2, NEWTON)
+        for t in forces:
+            if t.data["force"] is not None:
+                total = total + _vector(t.data["force"], 2)
+        params["f"] = total
+    if torques:
+        total = None
+        for t in torques:
+            if t.data["torque"] is not None:
+                tau = t.data["torque"].to_quantity()
+                total = tau if total is None else total + tau
+        if total is not None:
+            params["tau"] = total
+    gravity = next((t for t in world.terms if t.kind == "gravity field"), None)
+    uniform = gravity is not None and not _unpulled(world, name, "uniform field")
+    if uniform:
+        params["a"] = _vector(gravity.data["g"], 2)
+    pulled = planet is not None and not _unpulled(world, name)
+    if pulled:
+        params["gm"], params["radius"] = planet
+        if _centred(world):
+            params["centred"] = Quantity(1.0, DIMENSIONLESS)
+    system = action_world.planar_rigid_system(name, params, uniform, pulled, "f" in params, "tau" in params)
+    return Group((name,), system, q, q_dot)
+
+
 def _joined(world):
     """{name: the names of its group}: the particles a Tier 2 force acts on, joined where a pair acts on both (third
     law on), in the order of the world's particles."""
-    order = [p.name for p in world.free]
+    order = [p.name for p in world.free if "rigid" not in p.data]  # a rigid body is its own group (decision A7.4)
     owner = {}
+
+    pulled = in_gravitation(world)  # Tier 5: every pair in gravitation's field is joined by its potential
+    if len(pulled) > 1:
+        for name in pulled:
+            owner[name] = set(pulled)
     for term in world.terms:
         if term.kind not in FORCE_KINDS:
             continue
@@ -591,12 +761,30 @@ def _forced_group(world, names, planet):
     pulled = planet is not None and _windowed(world, params, "planet")
     if pulled:
         params["gm"], params["radius"] = planet
+        if _centred(world):
+            params["centred"] = Quantity(1.0, DIMENSIONLESS)
     gravity = next((t for t in world.terms if t.kind == "gravity field"), None)
     uniform = gravity is not None and _windowed(world, params, "uniform field")
     if uniform:
         params["a"] = _vector(gravity.data["g"], axes)  # A2.14
-    system = action_world.forced_system(names, axes, params, forces, pulled, uniform)
+    outside = {(field, k) for k, name in enumerate(names) for field in ("planet", "uniform field")
+               if _unpulled(world, name, field)}  # unregister (A5.15)
+    gravitation = None
+    members = in_gravitation(world)
+    if members and _windowed(world, params, "gravitation"):  # Tier 5 (decision A7.1): the pair potentials
+        from mathematics.metric import METRICS
+        from physics.gravitation.units import G
+        power, metric, rate = gravitation_law(world)
+        params["G"], params["reach"] = G, Quantity(1.0, METRE)
+        if rate is not None:
+            params["grate"] = rate
+        for k, name in enumerate(names):
+            if "gm" in particles[name].data:
+                params[f"gm{k}"] = particles[name].data["gm"].to_quantity()
+        gravitation = (tuple(names.index(n) for n in members if n in names), power, METRICS[metric])
+    system = action_world.forced_system(names, axes, params, forces, pulled, uniform, gravitation, outside)
     return Group(tuple(names), system, tuple(q), tuple(q_dot))
+
 
 
 def _vector(value, axes):
@@ -638,6 +826,16 @@ def equations_agree(world: ActionWorld, scene, names) -> list:
     axes = world.axes
     for group in systems(world):
         found = group.system.accelerations(list(group.q), list(group.q_dot), Quantity(0.0, SECOND))
+        if group.system.inertias:  # Tier 6 (decision A7.4): q = (x, y, theta); theta_ddot beside the Scene's alpha
+            body = names.get(("body", group.names[0]))
+            body_id = getattr(body, "id", body)
+            engine = scene.acceleration_now(body_id)
+            action = Vector(*found[:2])
+            rows.append((group.names[0], action, engine, bool(agrees(action, engine))))
+            alpha = scene.turning_of(body_id)["alpha"]
+            turned = Quantity.from_ends(found[2].value, found[2].lower, found[2].upper, alpha.dimension)
+            rows.append((f"{group.names[0]} (turning)", turned, alpha, bool(quantities_agree(turned, alpha))))
+            continue
         for k, name in enumerate(group.names):
             body = names.get(("body", name))
             engine = scene.acceleration_now(getattr(body, "id", body))

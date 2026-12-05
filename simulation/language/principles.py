@@ -72,6 +72,12 @@ def _groups(world, scene, names):
                 end = readings.reading_of(scene, getattr(body, "id", body))
                 x += list(end.x.components) if hasattr(end.x, "components") else [end.x]
                 v += list(end.v.components) if hasattr(end.v, "components") else [end.v]
+                if group.system.inertias:  # Tier 6 (decision A7.4): the angle and its rate
+                    turning = scene.turning_of(getattr(body, "id", body))
+                    x.append(Quantity.from_ends(turning["orientation"].value, turning["orientation"].lower,
+                                                turning["orientation"].upper, DIMENSIONLESS))
+                    v.append(Quantity.from_ends(turning["omega"].value, turning["omega"].lower,
+                                                turning["omega"].upper, group.q_dot[2].dimension))
             states.append((x, v, Quantity(_float(scene.time), SECOND)))
         found.append((" and ".join(group.names), group.system, states))
     return found
@@ -106,7 +112,11 @@ def _turn(system, centre, anchored=False):
         for i, j in pairs:
             dx, dy = q[i] - cx, q[j] - cy
             out[i], out[j] = cx + c * dx - s * dy, cy + s * dx + c * dy
+        for i in turned:  # Tier 6 (decision A7.4): a rigid body's angle turns with its place
+            out[i] = q[i] + eps * (Quantity(1.0, DIMENSIONLESS) if p.proven else 1.0)
         return out
+
+    turned = [i for i, n in enumerate(names) if n.endswith(".theta")]
 
     return noether.Family("a turn about the anchor" if anchored else "a turn about the origin", change), bool(pairs)
 
@@ -341,6 +351,10 @@ def report(world, scene=None, names=None):
     if any(p.kind in ("impact law", "variable mass") for p in world.nonvariational) or any(
             t.kind == "pair force" for t in world.terms):  # Tier 4: impacts, pairs and recoil (A6.6)
         sections.append(("Impacts and momentum", impacts(world, scene, names)))
+    if world.form is not None and (action.in_gravitation(world) or action._centred(world)):  # Tier 5 (decision A7.3)
+        sections.append(("Orbits (Kepler)", orbits(world, groups)))
+    if any("rigid" in p.data or "spin" in p.data for p in world.particles):  # Tier 6 (decisions A7.4, A7.5)
+        sections.append(("Rotation (Euler)", rotation(world, groups, scene)))
     sections.append(("Phase space (Hamilton)", phase_space(world, groups, scene)))
     sections.append(("Well-posedness", _posedness(world, groups)))
     sections.append(("Constraints", _constraints(world)))
@@ -352,7 +366,242 @@ def report(world, scene=None, names=None):
     return sections
 
 
+# ---- rotation (Tier 6, decisions A7.4 and A7.5) -------------------------------------------------------------------
+
+
+def rotation(world, groups, scene=None):
+    """Lines of the section "Rotation (Euler)": for a rigid body in a plane its T, its torques as -tau theta and its
+    angular momentum about the origin, m x x v + I w; for a body turning in space Euler's equations from the action
+    (decision A7.5) beside Euler's own at the start, L in space and E kept or not, and the axis-stability verdict."""
+    lines = []
+    for label, system, states in groups:
+        if not system.inertias:
+            continue
+        torques = [t for t in world.terms if t.kind == "given torque" and t.bodies[0] == label]
+        inertia = _float(getattr(system.p(False), "I"))
+        lines.append(f"{label}: q = (x, y, theta), T = 1/2 m |v|^2 + 1/2 I theta_dot^2 with I = "
+                     f"{table.num(inertia, 6)} kg m^2 from its shape (A6.2)"
+                     + (f"; its torque{'s' if len(torques) > 1 else ''} about a fixed axis, U = -tau theta, "
+                        "variational (A6.10)" if torques else "; no torque"))
+        if len(states) > 1:
+            ends = []
+            for q, v, _t in (states[0], states[-1]):
+                qf, vf = [_float(c) for c in q], [_float(c) for c in v]
+                m = _float(getattr(system.p(False), "m"))
+                ends.append(m * (qf[0] * vf[1] - qf[1] * vf[0]) + inertia * vf[2])
+            pushed = any(t.kind == "given force" and t.bodies[0] == label for t in world.terms)
+            kept = ("a force from outside acts; its moment about the origin decides" if pushed else
+                    "kept: no torque and no force from outside")
+            lines.append(f"{label}: the angular momentum m x x v + I w about the origin, {table.num(ends[0], 6)} "
+                         f"kg m^2/s at the start, {table.num(ends[1], 6)} at the stop"
+                         + (": changed by the torque's angular impulse" if torques else f" ({kept})"))
+    for particle in world.particles:
+        if "spin" not in particle.data:
+            continue
+        lines.extend(_spin_lines(world, particle, scene))
+    return lines or ["no rigid body"]
+
+
+def _spin_lines(world, particle, scene):
+    from simulation import action_world
+    from simulation.bodies_in_space import sign_changes
+    name = particle.name
+    held = scene.system(name) if scene is not None else None
+    if held is None:
+        return [f"{name}: a rigid body in space; Euler's equations and its record are read after a run"]
+    body = held.body
+    moments = [_float(i) for i in body.tensor.moments]
+    omega = [_float(w) for w in held.start[1]]
+    chart = action_world.euler_chart_system(name, moments)
+    found = [_float(a) for a in chart.accelerations([0.0, 0.0, 0.0], omega, 0.0)]
+    euler = [(moments[1] - moments[2]) / moments[0] * omega[1] * omega[2],
+             (moments[2] - moments[0]) / moments[1] * omega[2] * omega[0],
+             (moments[0] - moments[1]) / moments[2] * omega[0] * omega[1]]
+    scale = max(max(abs(e) for e in euler), 1e-300)
+    gap = max(abs(a - b) for a, b in zip(found, euler)) / scale
+    lines = [f"{name}: its orientation a rotation (SO(3)), T = 1/2 Omega . I Omega, I = diag("
+             + ", ".join(table.num(i, 6) for i in moments) + ") kg m^2 on its principal axes (A6.16)",
+             f"{name}: Euler's equations from the action: Lagrange's equations in the chart R0 exp([phi]x) at phi = 0 "
+             "(Euler-Poincare) give Omega_dot = (" + ", ".join(table.num(a, 6) for a in found) + ") rad/s^2 at the "
+             f"start; Euler's I Omega_dot = -Omega x I Omega gives ("
+             + ", ".join(table.num(e, 6) for e in euler) + f"): they differ by {table.num(gap, 2)} of the largest"
+             + (" (a free spin about a principal axis: both zero)" if scale == 1e-300 else "")]
+    rec = held.record
+    l0, l1 = rec["L"][0], rec["L"][-1]
+    size = max(math.sqrt(sum(c * c for c in l0)), 1e-300)
+    drift_l = math.sqrt(sum((a - b) ** 2 for a, b in zip(l0, l1))) / size
+    e0, e1 = rec["energy"][0], rec["energy"][-1]
+    drift_e = abs(e1 - e0) / max(abs(e0), 1e-300)
+    if held.free:
+        lines.append(f"{name}: no torque, so space's rotation symmetry keeps L in space and the time shift keeps E "
+                     f"(Noether): |L| = {table.num(size, 6)} kg m^2/s, drift {table.num(drift_l, 2)}; E = "
+                     f"{table.num(e0, 6)} J, drift {table.num(drift_e, 2)} over the run (the RK4 sub-step's, A6.18)")
+    else:
+        lines.append(f"{name}: its orbiters' gravity gradient is a torque (a potential of the orientation that holds "
+                     f"t as they move), so L in space is not kept: it turns by {table.num(drift_l, 3)} of its size "
+                     "over the run (the precession), and E changes by "
+                     f"{table.num(drift_e, 3)} of itself")
+    order = sorted(range(3), key=lambda k: moments[k])
+    spin = max(range(3), key=lambda k: abs(omega[k]))
+    if abs(omega[spin]) == 0.0:
+        return lines
+    small, middle, large = (moments[k] for k in order)
+    w = abs(omega[spin])
+    if spin == order[1] and small < middle < large:
+        rate = w * math.sqrt((middle - small) * (large - middle) / (small * large))
+        flips = sign_changes(held, spin)
+        lines.append(f"{name}: the spin is about the axis of the middle moment, which is unstable (Euler; the tennis "
+                     f"racket theorem): a small wobble grows as exp(sigma t), sigma = Omega sqrt((I2 - I1)(I3 - I2) / "
+                     f"(I1 I3)) = {table.num(rate, 4)} 1/s; the run's spin about that axis changes sign {len(flips)} "
+                     "times" + (f", first at {table.num(_float(flips[0]), 4)} s" if flips else ""))
+    else:
+        a, b = (moments[k] for k in range(3) if k != spin)
+        i0 = moments[spin]
+        product = (i0 - a) * (i0 - b) / (a * b)
+        which = "smallest" if spin == order[0] else "largest"
+        if product > 0.0:
+            lines.append(f"{name}: the spin is about the axis of the {which} moment, which is stable: a small wobble "
+                         f"nutates at Omega sqrt((I - Ia)(I - Ib) / (Ia Ib)) = {table.num(w * math.sqrt(product), 4)} "
+                         "rad/s and stays small")
+        else:
+            lines.append(f"{name}: two moments are equal: a symmetric top, its wobble precesses steadily")
+    return lines
+
+
+# ---- orbits (Tier 5, decision A7.3) -------------------------------------------------------------------------------
+
+
+C_LIGHT = 299792458.0  # m/s, exact by the SI's definition of the metre (1983)
+
+
+def _cross(a, b):
+    """a x b of two places in 2 or 3 axes: the z component alone in a plane (a vector there)."""
+    if len(a) == 2:
+        return [a[0] * b[1] - a[1] * b[0]]
+    return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+
+
+def _eccentricity(r, v, k, mu):
+    """The Runge-Lenz vector over mu k, e = (v x (r x v)) mu / k - r / |r|, of the relative place r and velocity v of
+    a pair with U = -k / r and reduced mass mu: its length the eccentricity, its direction the pericentre's."""
+    size = math.sqrt(sum(c * c for c in r))
+    rv = _cross(r, v)
+    if len(r) == 2:
+        vxl = [v[1] * rv[0], -v[0] * rv[0]]
+    else:
+        vxl = _cross(v, rv)
+    return [mu * a / k - b / size for a, b in zip(vxl, r)]
+
+
+def _pairs_of(world, group_names):
+    """[(name, mass, strength k_i: G M, or G m)] of a group's members in gravitation, in the group's order."""
+    from physics.gravitation.units import G
+    out = []
+    for name in group_names:
+        p = world.particle(name)
+        m = _float(p.mass.to_quantity())
+        k = _float(p.data["gm"].to_quantity()) if "gm" in p.data else _float(G) * m
+        out.append((name, m, k))
+    return out
+
+
+def orbits(world, groups):
+    """Lines of the section "Orbits (Kepler)": the law and Bertrand's verdict, the angular momentum, the Runge-Lenz
+    vector where U ~ 1/r, and the weak-field edge of the tree read from the run (the start and the stop)."""
+    power, metric, rate = action.gravitation_law(world)
+    lines = []
+    n = 1 - power  # U ~ r^n
+    lines.append(f"the law: U = -G m_i m_j / r{'' if power == 2 else f' (R/r)^{power - 2} / {power - 1}'} for each "
+                 f"pair, a pull 1/r^{power} (A5.3{', bent' if power != 2 else ''}); the distance by the {metric} metric"
+                 + ("; G grows as exp(rate t) (A5.2 bent): L holds t, so E is not kept" if rate is not None else ""))
+    if metric != "euclidean":
+        lines.append(f"the {metric} metric has no turn that keeps distances: L has no rotation symmetry, so the angular "
+                     "momentum is not kept (Noether); Bertrand's theorem does not apply")
+    elif power == 2:
+        lines.append("U ~ r^-1: by Bertrand's theorem (1873) every bound orbit of two bodies closes, an ellipse "
+                     "(Kepler's first law); the extra symmetry keeps the Runge-Lenz vector, the pericentre fixed")
+    else:
+        lines.append(f"U ~ r^{n}: by Bertrand's theorem no bound orbit closes" + (
+            "; for the inverse-cube pull (n = -2) the centrifugal term L^2/(2 mu r^2) has the same power as U, so an "
+            "orbit with L^2 < 2 mu k spirals in (Cotes's spirals, 1722)" if power == 3 else
+            "; the pericentre precesses") + (f"; in {world.axes} axes Gauss's law gives this power (Ehrenfest 1917)"
+                                             if world.axes > 3 else ""))
+    for label, system, states in groups:
+        names = label.split(" and ")
+        members = [m for m in _pairs_of(world, names) if m[0] in action.in_gravitation(world)]
+        if len(states) < 2 or not members:
+            continue
+        axes = world.axes
+        ends = []
+        for q, v, _t in (states[0], states[-1]):
+            xs = [[_float(c) for c in q[i * axes:(i + 1) * axes]] for i in range(len(names))]
+            vs = [[_float(c) for c in v[i * axes:(i + 1) * axes]] for i in range(len(names))]
+            ends.append((xs, vs))
+        masses = [_float(world.particle(nm).mass.to_quantity()) for nm in names]
+        total = []
+        for xs, vs in ends:
+            parts = [_cross(x, [m * c for c in w]) for x, w, m in zip(xs, vs, masses)]
+            total.append([sum(p[i] for p in parts) for i in range(len(parts[0]))])
+        a, b = total
+        size = max(math.sqrt(sum(c * c for c in a)), 1e-300)
+        drift = math.sqrt(sum((x - y) ** 2 for x, y in zip(a, b))) / size
+        kept = metric == "euclidean" and not any(t.kind in ("planet field", "gravity field", "given force")
+                                                 for t in world.terms if not t.bodies or t.bodies[0] in names) \
+            or action._centred(world)
+        lines.append(f"{label}: the angular momentum sum m x x v about the origin, {_vec(a)} kg m^2/s at the start, "
+                     f"{_vec(b)} at the stop (drift {table.num(drift)} of it): "
+                     + ("kept, U holds the distances alone (rotation symmetry)" if kept else
+                        "not kept by L: a field held fixed or the metric breaks the turn"))
+        if power != 2 or metric != "euclidean" or rate is not None:
+            continue
+        heaviest = max(range(len(names)), key=lambda i: masses[i])
+        for i in range(len(names)):
+            if i == heaviest or names[i] not in [m[0] for m in members]:
+                continue
+            k = dict((m[0], m[2]) for m in members)[names[heaviest]] * masses[i]
+            mu = masses[i] * masses[heaviest] / (masses[i] + masses[heaviest])
+            k_pair = k  # U = -k / r for the pair (A5.43: the heavier's G M times the lighter's mass)
+            found = []
+            for xs, vs in ends:
+                r = [p - c for p, c in zip(xs[i], xs[heaviest])]
+                w = [p - c for p, c in zip(vs[i], vs[heaviest])]
+                e = _eccentricity(r, w, k_pair, mu)
+                dist = math.sqrt(sum(c * c for c in r))
+                energy = 0.5 * mu * sum(c * c for c in w) - k_pair / dist
+                found.append((e, dist, math.sqrt(sum(c * c for c in w)), energy))
+            (e0, r0, v0, en0), (e1, _r1, _v1, _en1) = found
+            ecc0, ecc1 = math.sqrt(sum(c * c for c in e0)), math.sqrt(sum(c * c for c in e1))
+            two = len(names) == 2
+            turn = math.degrees(math.atan2(e1[1], e1[0]) - math.atan2(e0[1], e0[0])) if ecc0 > 1e-3 else None  # a near circle has no pericentre to read
+            if turn is not None:
+                turn = (turn + 180.0) % 360.0 - 180.0
+            said = (f"{names[i]} about {names[heaviest]}: the Runge-Lenz vector over mu k, length the eccentricity "
+                    f"{table.num(ecc0, 6)} at the start, {table.num(ecc1, 6)} at the stop")
+            if turn is not None:
+                said += f"; its direction turns {table.num(turn * 3600.0, 4)} arcseconds"
+            said += (": kept by the pair's 1/r symmetry, the drift the step's" if two else
+                     ": not kept, the other bodies perturb the pair")
+            lines.append(said)
+            gm = k_pair / masses[i] * (masses[i] + masses[heaviest]) / masses[heaviest]
+            phi = gm / (r0 * C_LIGHT ** 2)
+            line = (f"{names[i]} about {names[heaviest]}: the weak-field edge (Newtonian to post-Newtonian) at the start, "
+                    f"G M/(r c^2) = {table.num(phi, 3)} (M the pair's mass) and v/c = {table.num(v0 / C_LIGHT, 3)}")
+            if en0 < 0.0 and ecc0 < 1.0:
+                semi = -k_pair / (2.0 * en0)
+                advance = 6.0 * math.pi * gm / (C_LIGHT ** 2 * semi * (1.0 - ecc0 ** 2))
+                line += (f"; the first omitted term, Einstein's pericentre advance 6 pi G M/(c^2 a (1 - e^2)) at "
+                         f"a = {table.num(semi, 6)} m, is {table.num(math.degrees(advance) * 3600.0, 3)} arcseconds an "
+                         "orbit, a model error of the Newtonian orbit (note 72)")
+            lines.append(line)
+    return lines
+
+
+def _vec(xs):
+    return xs and (table.num(xs[0], 6) if len(xs) == 1 else "(" + ", ".join(table.num(x, 6) for x in xs) + ")")
+
+
 # ---- work and energy (Tier 3, decision A6.3) ----------------------------------------------------------------------
+
 
 
 def _q(found):
@@ -868,6 +1117,10 @@ def integrator(world, groups, scene):
                         "rk4": ("A10.10",), "forward-euler": ("A10.10",)}.get(method, ())
     massive = any(p.mass is not None for p in world.free)
     named = action.named_integrator(world)
+    if massive and named is not None and named.replace("_", " ") == "velocity verlet":  # decision A7.1
+        return ("velocity verlet, the program's own integrator, for the bodies with a mass: it is Stormer-Verlet, the "
+                "variational step of L = T - U (Marsden and West 2001), so the engine's World steps the action's own "
+                "discrete equations", ("A5.5", "A5.6", "A10.9"))
     if massive and named is not None:  # A6.2: the program's own step is its subject
         return (f"{named}, the program's own integrator, for the bodies with a mass: the method is the program's "
                 "subject, so the action gives the equations and the report, and the engine gives the step", ("A5.5", "A5.6", "A0.18"))
@@ -902,6 +1155,11 @@ def _assumptions(world, groups=(), scene=None):
     if planet:
         principles_ += ["A5.3", "A5.4"]
         limits.append("A5.1")
+    if world.form is not None and action.in_gravitation(world):  # Tier 5 (decision A7.3)
+        principles_ += ["A5.3", "A5.4", "A5.12"]
+        limits.append("A5.1")
+        if any("gm" in p.data for p in world.particles):
+            principles_.append("A5.43")
     if planet or potentials or len(masses) > 1:
         limits.append("A10.15")
     method, ids = integrator(world, groups, scene)

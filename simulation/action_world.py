@@ -97,7 +97,7 @@ def particle_system(name, axes, params, uniform, scheduled, pulled, forced=False
         if forced:
             total = total - _dot(p.f, x)
         if pulled and _within(t, p, "pull"):
-            total = total + planet_pull(p.m, x, p.gm, p.radius)
+            total = total + planet_u(p.m, x, p)
         return total
 
     return LagrangianSystem(coordinates, params, potential, places=places, masses=("m",), name=name)
@@ -112,7 +112,95 @@ def _within(t, p, key):
     return (start is None or now >= _middle(start)) and (until is None or now < _middle(until))
 
 
-def forced_system(names, axes, params, forces, pulled, uniform=False):
+def planet_u(m, x, p):
+    """The planet's U on a mass m at x (A5.27): below the origin by planet_pull; centred (params `centred`), the planet's
+    centre the origin, U = -G M m / |x|, zero far away."""
+    if getattr(p, "centred", None) is not None:
+        return -(p.gm * m) / numbers.sqrt(x.dot(x))
+    return planet_pull(m, x, p.gm, p.radius)
+
+
+def gravitation_u(xs, t, p, gravitation):
+    """Tier 5's pair potentials (A5.8, A5.12): U = sum over pairs of -S / r, S = G m_i m_j, or k_j m_i where member j's
+    pull is given by its G M = k_j (A5.43; params gm{k}); r by the scene's metric. A bent power n (A5.3) gives
+    -S / r (R / r)^(n - 2) / (n - 1), R = 1 m (REACH), the engine's law; a G that grows (A5.2, params grate) gives
+    S exp(rate t), so L holds t. `gravitation` is (members, power, metric): members the indices of the bodies in the
+    field."""
+    members, power, metric = gravitation
+    total = None
+    for a, i in enumerate(members):
+        for j in members[a + 1:]:
+            d = xs[i] - xs[j]
+            r = numbers.sqrt(d.dot(d)) if metric.name == "euclidean" else metric.length(d)
+            gi, gj = getattr(p, f"gm{i}", None), getattr(p, f"gm{j}", None)
+            mi, mj = getattr(p, f"m{i}"), getattr(p, f"m{j}")
+            strength = gj * mi if gj is not None else gi * mj if gi is not None else p.G * mi * mj
+            u = -strength / r
+            for _ in range(power - 2):
+                u = u * p.reach / r
+            if power != 2:
+                u = u * (1.0 / (power - 1))
+            if getattr(p, "grate", None) is not None:
+                u = u * numbers.exp(p.grate * t)
+            total = u if total is None else total + u
+    return total
+
+
+def planar_rigid_system(name, params, uniform, pulled, forced, torqued):
+    """Tier 6 (decision A7.4): a rigid body in a plane, q = (x, y, theta), L = 1/2 m |v|^2 + 1/2 I theta_dot^2 - U
+    (A6.2, A6.7). U = -f . x for the constant sum f of its given forces (`forced`), -tau theta for the constant sum
+    tau of its torques (`torqued`: a torque about a fixed axis is the gradient of -tau theta, so it is variational,
+    A6.10), -m a . x for a uniform field, and the planet's pull at its centre (A6.6)."""
+    coordinates = Coordinates((f"{name}.x", METRE), (f"{name}.y", METRE), (f"{name}.theta", DIMENSIONLESS))
+
+    def places(q, t, p):
+        return [numbers.vector(q[0], q[1])]
+
+    def turns(q, t, p):
+        return [q[2]]
+
+    def potential(q, t, p):
+        x = numbers.vector(q[0], q[1])
+        total = 0.0 * (p.m * _dot(x, x) * p.per_s2)
+        if forced:
+            total = total - _dot(p.f, x)
+        if torqued:
+            total = total - p.tau * q[2]
+        if uniform:
+            total = total - p.m * _dot(p.a, x)
+        if pulled:
+            total = total + planet_u(p.m, x, p)
+        return total
+
+    return LagrangianSystem(coordinates, params, potential, places=places, masses=("m",), turns=turns,
+                            inertias=("I",), name=name)
+
+
+def euler_chart_system(name, moments):
+    """Tier 6 (decision A7.5): a rigid body turning in space, its orientation R = R0 exp([phi]x) in the chart of the
+    rotation vector phi about its orientation R0 now. The body's angular velocity is Omega = J(phi) phi_dot, J = 1 -
+    1/2 [phi]x + 1/6 [phi]x^2 to the order the Euler-Lagrange equations read at phi = 0, and T = 1/2 Omega . I Omega
+    with I = diag(moments) on the principal axes. At phi = 0, Omega_dot = phi_ddot: Euler's equations, I Omega_dot =
+    -Omega x I Omega, follow from Lagrange's (Euler-Poincare reduction on SO(3)). Floats, an estimate."""
+    coordinates = Coordinates(*((f"{name}.phi{k}", DIMENSIONLESS) for k in range(3)))
+
+    def cross(a, b):
+        return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+
+    def kinetic(q, q_dot, t, p):
+        once = cross(q, q_dot)
+        twice = cross(q, once)
+        omega = [w - 0.5 * a + b / 6.0 for w, a, b in zip(q_dot, once, twice)]
+        return 0.5 * (p.i0 * omega[0] * omega[0] + p.i1 * omega[1] * omega[1] + p.i2 * omega[2] * omega[2])
+
+    def potential(q, t, p):
+        return 0.0 * q[0]
+
+    params = {"i0": moments[0], "i1": moments[1], "i2": moments[2]}
+    return LagrangianSystem(coordinates, params, potential, kinetic=kinetic, name=name)
+
+
+def forced_system(names, axes, params, forces, pulled, uniform=False, gravitation=None, outside=()):
     """Particles joined by Tier 2's given forces (A2.12, A2.15), one system: q the places' components in the order of
     `names`, particle k of mass params m{k}. `forces` is a list of (signs, count): signs [(k, s)] gives the force's
     term -s F(t) . x_k on each particle it acts on (a pair, third law on: (first, +1) and (second, -1), so U =
@@ -142,10 +230,14 @@ def forced_system(names, axes, params, forces, pulled, uniform=False):
                 total = total - sign * _dot(now, xs[k])
         if pulled and _within(t, p, "pull"):
             for k in range(count):
-                total = total + planet_pull(getattr(p, f"m{k}"), xs[k], p.gm, p.radius)
+                if ("planet", k) not in outside:  # unregister (A5.15): no term of the field in its U
+                    total = total + planet_u(getattr(p, f"m{k}"), xs[k], p)
         if uniform and _within(t, p, "a"):
             for k in range(count):
-                total = total - getattr(p, f"m{k}") * _dot(p.a, xs[k])
+                if ("uniform field", k) not in outside:
+                    total = total - getattr(p, f"m{k}") * _dot(p.a, xs[k])
+        if gravitation is not None and _within(t, p, "grav"):
+            total = total + gravitation_u(xs, t, p, gravitation)
         return total
 
     return LagrangianSystem(coordinates, params, potential, places=places,
