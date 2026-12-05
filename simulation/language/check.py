@@ -1,12 +1,16 @@
-"""The types of the slots of each construct (S14 to S18).
+"""The check stage: one walk over a linked program (README, "The check stage").
 
-Each construct is matched to its row of the construct table (signatures.py). Each value in a slot is typed against the
-slot's type: a count (E412), a quantity or a vector (E401), a switch (E418), a word (E413). A block's property is
-checked against the owner's slots, then the property rows (E222). A call of a function is counted and named against
-the function table (E425, E426). A value the evaluator leaves undecided refuses nothing.
+check() visits each statement once, the header's annotations first. Each node goes to four jobs: Tiers (stance.py:
+tiers, bends, axes, views), Slots (this module: the types and units of the slots, the calls), Statements
+(statements.py: the readings, the moments, the watches, the stop, the asks, the film) and Counts (defaults.py: the
+repeated statements, the required slots, the overlapping forces). Each primary under the node goes to Tiers and Slots.
+The names are the link's (names.resolve); the lets and params take their values before the walk. A judgement that
+needs the whole program (the stated tier, the axes, the stop, the film's length) waits for finish(). The action's rows
+are checked by action.py at the end.
 
 A slot's type is the text of the table's `type` field: `count`, `quantity U`, `vector U`, `quantity angle`,
-`word: a | b`, `switch`. Other types (`text`, `ref body`) are not checked here.
+`word: a | b`, `switch`. Other types (`text`, `ref body`) are not checked here. A value the evaluator leaves undecided
+refuses nothing.
 """
 
 from __future__ import annotations
@@ -15,7 +19,8 @@ import re
 from dataclasses import dataclass
 
 from mathematics.quantity import Dimension
-from simulation.language import errors, evaluate, signatures, stance, syntax as S, tables, types
+from simulation.language import action, defaults, errors, evaluate, names, signatures, stance, statements
+from simulation.language import syntax as S, tables, types
 
 _INTEGER = re.compile(r"[0-9]+")
 _DECIMAL = re.compile(r"[0-9]*\.[0-9]+([eE][+-]?[0-9]+)?|[0-9]+[eE][+-]?[0-9]+")
@@ -28,10 +33,18 @@ _ANGLE_WORD = "angle"
 
 @dataclass(frozen=True)
 class Checked:
-    """The errors of the slots and the calls (E1), and what the checker leaves undecided, as the messages say."""
+    """What the check stage hands to the lower stage: the errors by span (the link's not repeated), the values of the
+    lets and params (env), the names whose value is undecided before the run (pending), the axes, the tier the
+    program needs and the tier it stands on, the action's world (or None), and what the walk leaves undecided."""
 
     errors: tuple
-    undecided: tuple
+    env: dict
+    pending: tuple
+    axes: int
+    needed: str
+    tier: str
+    world: object = None
+    undecided: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -223,18 +236,25 @@ def unit_words(text: str, units: dict) -> str:
     return words
 
 
-class _Checker:
-    def __init__(self, file, sources, env, table, units, functions, axes, kinds):
-        self.file = file
-        self.sources = sources
-        self.env = env
-        self.table = table
-        self.units = units
-        self.functions = functions
-        self.axes = axes
-        self.kinds = kinds  # the names' table: each name's kind (let, param, ...), read from names.resolve (B16)
-        self.found: list = []
-        self.undecided: list = []
+class Slots:
+    """The job of the walk for S14 to S18: each construct's slots and each call of a function. A check against the
+    axes waits for the axes (walk.later)."""
+
+    def __init__(self, walk):
+        self.walk, self.file, self.sources, self.env, self.table = walk, walk.file, walk.sources, walk.env, walk.table
+        self.units, self.functions = walk.units, walk.functions
+        self.kinds = {name: declared.kind for (_, name), declared in walk.resolution.declarations.items()}
+        self.found, self.undecided = walk.found, walk.undecided
+
+    def visit(self, alt):
+        if isinstance(alt, S.Construct):
+            self.top(alt)
+
+    def primary(self, node: S.Primary):
+        """A call of a function of the function table: its count of arguments (E425) and its named arguments (E426),
+        by evaluate.call_shape (S17)."""
+        if node.name is not None and node.arguments is not None and node.name.text in self.functions:
+            self.found.extend(evaluate.call_shape(node, file=self.file, sources=self.sources))
 
     # ---- positions and typing -----------------------------------------------------------------------------------
 
@@ -280,12 +300,14 @@ class _Checker:
             return self.mismatch(name, expr, result, slot, axes=1)
         if slot.kind == "vector":
             # S18: V(n, D, k) of the scene's n; Q(D, k) also, the place along x (on a line it is the only form).
-            if isinstance(result.type, types.VectorType):
-                if result.type.n == self.axes and result.type.component() == slot.quantity:
+            def judge():
+                if isinstance(result.type, types.VectorType):
+                    if result.type.n == self.walk.axes and result.type.component() == slot.quantity:
+                        return
+                elif result.type == slot.quantity:
                     return
-            elif result.type == slot.quantity:
-                return
-            return self.mismatch(name, expr, result, slot, axes=self.axes)
+                self.mismatch(name, expr, result, slot, axes=self.walk.axes)
+            self.walk.later.append(judge)
 
     def count(self, name: str, expr):
         written = self.text(expr.span)
@@ -530,7 +552,10 @@ class _Checker:
             return
         if items[0].connective is not None and slot.kind in ("quantity", "number", "vector", "vector1"):
             # a connective (`on`, `off`, `and`) where a number stands: a word is no value of a number slot
-            self.word_mismatch(name, slot, items[0].connective, 1 if slot.kind != "vector" else self.axes)
+            if slot.kind == "vector":
+                self.walk.later.append(lambda: self.word_mismatch(name, slot, items[0].connective, self.walk.axes))
+            else:
+                self.word_mismatch(name, slot, items[0].connective, 1)
             return
         if items[0].expression is not None:
             self.value(name, slot, items[0].expression)
@@ -634,45 +659,84 @@ class _Checker:
         self.construct(child, prop)
 
 
-def _axes(tree, sources, file, table) -> int:
-    """The program's axes N (S34), as stance.py finds it (B23): the count its vectors have, which a stated `axes` line
-    must equal (E420), or the stated count where no vector is written, and one axis where neither is."""
-    return stance.check(tree, file=file, source="\n".join(sources[file]), table=table).axes
+# ---- the walk ---------------------------------------------------------------------------------------------------------
 
 
-def _statements(tree):
-    body = tree.body
-    for statement in getattr(body, "statements", ()):
-        yield statement.alternative
+def check(tree, *, file: str = "program.scene", source: str, table=None, resolution=None, declared=()) -> Checked:
+    """The check stage on a parsed tree and its text (the flat text, with the parts in place). resolution is the link's
+    (names.resolve on the same tree); without it the names are resolved here, with `declared` as left out."""
+    table = table if table is not None else tables.load_constructs()
+    if resolution is None:
+        resolution = names.resolve(tree, file=file, source=source, constructs=table, declared=tuple(declared))
+    return _Walk(tree, file, source, table, resolution).run()
 
 
-def _calls(tree, functions, sources, file) -> list:
-    """Each call of a function of the function table, anywhere in the program: its count of arguments (E425) and its
-    named arguments (E426), by evaluate.call_shape (S17). A call in a slot is also reported by the slot's value; the
-    caller keeps each error once."""
-    found = []
-    for node in S.walk(tree):
-        if (isinstance(node, S.Primary) and node.name is not None and node.arguments is not None
-                and node.name.text in functions):
-            found.extend(evaluate.call_shape(node, file=file, sources=sources))
-    return found
+class _Walk:
+    """The one walk: the shared state of the jobs, and the list of every error found."""
 
+    def __init__(self, tree, file, source, table, resolution):
+        self.tree, self.file, self.table, self.resolution = tree, file, table, resolution
+        self.lines = source.split("\n")
+        self.sources = {file: tuple(self.lines)}
+        loaded = tables.load()
+        self.units, self.functions = loaded.units, loaded.functions
+        self.found: list = []
+        self.undecided: list = []
+        self.later: list = []  # the judgements that wait for the axes
+        self.axes, self.needed, self.tier = 1, "0", "0"
+        self.env: dict = {}
+        self.pending = self.values()
 
-def check(tree, *, file="program.scene", sources, env=None, names=None, table=None) -> Checked:
-    """The slot errors of a parsed program (the tree of parser.parse_program), and what is undecided.
+    def values(self) -> tuple:
+        """The lets and params, each evaluated once its names have values (the lets in their order of use, E310 aside).
+        Their errors are found; the names left undecided are returned."""
+        pending = {}
+        for statement in self.tree.body.statements:
+            alt = statement.alternative
+            if isinstance(alt, (S.Let, S.Param)):
+                pending[alt.name.text] = alt
+        progress = True
+        while pending and progress:
+            progress = False
+            for name, alt in list(pending.items()):
+                try:
+                    outcome = evaluate.expression(alt.value, file=self.file, sources=self.sources, env=self.env)
+                except types.Undecided:
+                    continue
+                self.env[name] = outcome
+                self.found.extend(outcome.errors)
+                del pending[name]
+                progress = True
+        return tuple(pending)
 
-    sources maps the file to its lines, read for the values' texts. env gives the values of the names in scope (lets and
-    params), each an evaluate.Outcome. names is the resolution of the program (names.resolve, B16): the kind of each
-    name, so that a let or a param in a count slot is typed by its value; a name with no value here is undecided.
-    table is the construct table (tables.load_constructs by default)."""
-    constructs = table if table is not None else tables.load_constructs()
-    loaded = tables.load()
-    axes = _axes(tree, sources, file, constructs)
-    kinds = {} if names is None else {name: declared.kind for (_, name), declared in names.declarations.items()}
-    checker = _Checker(file, sources, dict(env or {}), constructs, loaded.units, loaded.functions, axes, kinds)
-    for statement in _statements(tree):
-        if isinstance(statement, S.Construct):
-            checker.top(statement)
-    found = checker.found + _calls(tree, loaded.functions, sources, file)
-    unique = dict.fromkeys(sorted(found, key=errors.sort_key))  # a call in a slot is reported once
-    return Checked(tuple(unique), tuple(checker.undecided))
+    def run(self) -> Checked:
+        tiers = stance.Tiers(self)
+        jobs = (tiers, Slots(self), statements.Statements(self), defaults.Counts(self))
+        header = getattr(self.tree.body, "header", None)
+        annotations = header.annotations.constructs if header is not None and header.annotations is not None else ()
+        for node in annotations:
+            tiers.annotation(node)
+            self.primaries(node, jobs)
+        for statement in self.tree.body.statements:
+            for job in jobs:
+                job.visit(statement.alternative)
+            self.primaries(statement, jobs)
+        for job in jobs:
+            if hasattr(job, "finish"):
+                job.finish()  # Tiers first: it sets the axes
+        for judge in self.later:
+            judge()
+        world = None
+        if action.has_rows(self.tree):  # the action's rows: one ActionWorld, checked by action.py (E230 to E237)
+            world, refused = action.rows(self.tree, file=self.file, sources=self.sources, table=self.table,
+                                         axes=self.axes, env=self.env)
+            self.found.extend(refused)
+        found = tuple(sorted(dict.fromkeys(self.found), key=errors.sort_key))
+        return Checked(found, self.env, self.pending, self.axes, self.needed, self.tier, world, tuple(self.undecided))
+
+    @staticmethod
+    def primaries(node, jobs) -> None:
+        for inner in S.walk(node):
+            if isinstance(inner, S.Primary):
+                jobs[0].primary(inner)
+                jobs[1].primary(inner)

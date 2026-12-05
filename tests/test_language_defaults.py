@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 
 from simulation import registry
-from simulation.language import defaults, errors, parser, tables
+from simulation.language import check, defaults, errors, parser, tables
 from simulation.scene import Scene
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -43,7 +43,12 @@ def parse(text):
 
 
 def counts(text, table=TABLE):
-    return defaults.counts(parse(text), file=FILE, source=text, table=table)
+    return _counts(check.check(parse(text), file=FILE, source=text, table=table))
+
+
+def _counts(found):
+    """The check stage's count errors (E6xx)."""
+    return [e for e in found.errors if e.code.startswith("E6")]
 
 
 def only(found, code):
@@ -157,12 +162,10 @@ def test_a_force_with_another_name_or_another_body_is_not_refused():
     assert "E608" not in [e.code for e in counts(text)]
 
 
-def test_a_start_written_with_a_range_keeps_its_range_in_the_force_span():
-    text = HEADER + "axes 2\nforce push on Cart = (200, 0) N from 0 s +- 1 ms to 2 s\nstop at 4 s\n"
-    (span,) = defaults.force_spans(parse(text), file=FILE, source=text)
-    assert span.start_lower == pytest.approx(-0.001, abs=1e-15)
-    assert span.start_upper == pytest.approx(0.001, abs=1e-15)
-    assert (span.start_value, span.end_value) == (0.0, 2.0)
+def test_forces_that_meet_at_an_end_do_not_overlap():
+    text = HEADER + ("axes 2\nforce push on Cart = (200, 0) N from 0 s +- 1 ms to 2 s\n"
+                     "force push on Cart = (100, 0) N from 2 s to 3 s\nstop at 4 s\n")
+    assert "E608" not in [e.code for e in counts(text)]
 
 
 def test_a_range_start_and_a_later_force_are_refused_only_where_the_nominal_spans_overlap():
@@ -190,7 +193,7 @@ def assert_golden(stem):
     name = stem + ".scene"
     text = (GOLDEN / name).read_text(encoding="utf-8")
     code = stem.split("_")[0]
-    found = defaults.counts(parse(text), file=name, source=text, table=TABLE)
+    found = _counts(check.check(parse(text), file=name, source=text, table=TABLE))
     own = sorted((e for e in found if e.code == code), key=errors.sort_key)
     rendered = errors.format_report(own, {name: text.split("\n")})
     expected = (GOLDEN / (stem + ".out")).read_text(encoding="utf-8")

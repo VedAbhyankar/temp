@@ -133,7 +133,7 @@ def test_a_watch_on_an_action_particle_fires_at_the_rod_pendulums_half_period():
     assert any(d.slot == "integrator" and d.value == "stormer-verlet" for d in checked.form.defaults)
     made = language_run.run(checked.form)
     assert made.stopped
-    answer = A.answer(made, A.Window(A.Event("turn")))
+    answer = A.answer(made, A.window("turn"))
     assert answer.label == "estimated"
     # the half period of this world's own L (the radial pull) by RK4 at h = 1e-3 s and 5e-4 s, which agree to 7e-13 s:
     # 1.0290895130421 s; Richardson's window from runs at h, h/2, h/4, no factor (A10.10)
@@ -147,7 +147,7 @@ def test_the_pendulum_written_as_h_turns_back_where_the_rod_pendulum_does():
     for name in ("ROD_PENDULUM", "PENDULUM_BY_HAMILTONIAN"):
         path = ROOT / f"worlds/action/{name}.scene"
         made = language_run.run(pipeline.check(path.read_text(), file=str(path)).form)
-        windows.append(A.answer(made, A.Window(A.Event("turn"))).value)
+        windows.append(A.answer(made, A.window("turn")).value)
     by_l, by_h = windows
     assert by_h.lower <= by_l.upper and by_l.lower <= by_h.upper  # the two windows overlap
     assert by_h.lower <= 1.0290895130421 <= by_h.upper

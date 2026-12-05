@@ -66,5 +66,5 @@ def test_a_range_whose_value_is_the_midpoint_prints_its_ends_in_brackets():
 def test_a_backwards_range_is_refused_with_E427_at_the_slot():
     text = PROGRAM.format(radius="1.5 to 1.0 m", rate="2.0 rad/s")
     parsed = parser.parse_program(text, path="backwards.scene")
-    result = check.check(parsed.tree, file="backwards.scene", sources={"backwards.scene": text.split("\n")})
-    assert [e.code for e in result.errors] == ["E427"]
+    result = check.check(parsed.tree, file="backwards.scene", source=text)
+    assert [e.code for e in result.errors if e.code != "E604"] == ["E427"]

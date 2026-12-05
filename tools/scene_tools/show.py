@@ -131,7 +131,7 @@ def watch_rows(result, form) -> list:
     for watch in form.watches:
         found = []
         while True:
-            answer = A.answer(result, A.Window(A.Event(watch.label, len(found) + 1)))
+            answer = A.answer(result, A.window(watch.label, len(found) + 1))
             if answer.error is not None:
                 break
             found.append(answer)
@@ -156,8 +156,7 @@ def run_lines(name: str, result, form, answered, sources) -> list:
         elif isinstance(answer.value, data.Comparison):
             evidence.append((answer.name or answer.value.theory, answer))
         else:
-            plain.append((label,) + value_cells(answer.value) + (answer.label + (f" {answer.variant}" if answer.variant
-                                                                                   else ""),))
+            plain.append((label,) + value_cells(answer.value) + (answer.label,))
     if plain:
         out += [""] + columns(("answer", "value", "low", "high", "label"), plain)
     if evidence:
