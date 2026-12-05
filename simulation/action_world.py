@@ -777,3 +777,149 @@ def evaluate(tree, env):
             return args[0].dot(args[1])
         return getattr(numbers, name)(args[0])
     raise ValueError(f"not an expression tree of the action: {tree!r}")
+
+
+# ---- A2: what the sandbox's phase panels read of a run (no physics in viz) -------------------------------------------
+
+STROBE_SHARE = 1e-6  # A10.14: a drive period is a whole number of steps where T/h is within this of an integer
+
+
+def _drive_rates(tree, constants, found):
+    """Each omega of a cos(omega t) or sin(omega t) in a tree, omega a constant (floats, rad/s)."""
+    if isinstance(tree, dict):
+        if tree.get("call") in ("cos", "sin"):
+            arg = tree["args"][0]
+            if arg.get("op") == "*":
+                pair = (arg["a"], arg["b"])
+                for a, b in (pair, pair[::-1]):
+                    if "c" in a and "t" in b:
+                        found.append(float(_number(constants[a["c"]])))
+        for value in tree.values():
+            _drive_rates(value, constants, found)
+    elif isinstance(tree, list):
+        for value in tree:
+            _drive_rates(value, constants, found)
+    return found
+
+
+def drive_period(system):
+    """T = 2 pi / omega where every periodic factor of t in the world's rows has one omega; else None."""
+    world = getattr(system, "world", None)
+    if not world:
+        return None
+    constants = [value_of(c) for c in world.get("constants", [])]
+    rates = []
+    for term in world["terms"]:
+        if "tree" in term.get("data", {}):
+            _drive_rates(term["data"]["tree"]["tree"], constants, rates)
+    if not rates or max(rates) - min(rates) > 1e-12 * max(rates):
+        return None
+    return 2.0 * math.pi / rates[0]
+
+
+def _wrapped(q):
+    return (q + math.pi) % (2.0 * math.pi) - math.pi
+
+
+def section_points(record):
+    """A2, `show section`: the stroboscopic section of a periodically driven world, its state at t = k T, each
+    coordinate (an angle wrapped to [-pi, pi)) against its momentum. The states are the run's own, where T is a whole
+    number of steps; else the reason it is refused. None where the world has no one drive period."""
+    period = drive_period(record.system)
+    if period is None or len(record.history) < 2:
+        return None
+    h = record.history[1][0] - record.history[0][0]
+    steps = period / h
+    if abs(steps - round(steps)) > STROBE_SHARE * steps:  # A10.14: the section reads the run's own states
+        return {"period": period, "refused": f"the drive period {period:.6g} s is no whole number of steps of "
+                                             f"{h:.6g} s"}
+    every = round(steps)
+    names = list(record.system.coordinates.names)
+    angles = [d == DIMENSIONLESS for d in record.system.coordinates.dimensions]
+    points = [[] for _ in names]
+    for k in range(0, len(record.history), every):
+        _t, phase, _h = record.history[k]
+        for i in range(len(names)):
+            q = float(phase.q[i])
+            points[i].append((_wrapped(q) if angles[i] else q, float(phase.p[i])))
+    return {"period": period, "names": names, "points": points, "phase_error": abs(steps - every) * h,
+            "refused": None}
+
+
+def _rest(system, q, t):
+    """The momenta of rest, p* = dL/dq_dot at q_dot = 0."""
+    return list(system.momenta(q, [0.0] * len(q), t))
+
+
+def portrait(record, coordinate=0, cells=40, scan=400):
+    """A2, `show phase_portrait`: H on a grid of (q_i, p_i), the others held at their values now, wide enough for the
+    run's path and the separatrix where one exists. A separatrix passes through a saddle: a state of rest
+    (q_dot = 0, p_dot = 0) where p_dot grows with q (an unstable equilibrium, M > 0). The saddles are sought on the
+    curve q_dot = 0 by the sign of p_dot, within 2 pi of the path for an angle (three widths of it otherwise), each
+    by bisection; the nearest on each side of the path, and any inside it, are kept, and their H are the levels."""
+    system, now = record.system, record.phase
+    t, i = now.t, coordinate
+    path = [(ph.q[i], ph.p[i]) for _, ph, _ in record.history]
+    lo, hi = min(q for q, _ in path), max(q for q, _ in path)
+    angle = system.coordinates.dimensions[i] == DIMENSIONLESS
+    reach = 2.0 * math.pi if angle else 3.0 * max(hi - lo, 1e-9)
+    base = list(now.q)
+
+    def at(x):
+        q = list(base)
+        q[i] = x
+        return q
+
+    def force(x):
+        q = at(x)
+        return system.phase_velocity(q, _rest(system, q, t), t)[1][i]
+
+    saddles = []
+    xs = [lo - reach + (hi - lo + 2.0 * reach) * k / scan for k in range(scan + 1)]
+    values = [force(x) for x in xs]
+    for (a, fa), (b, fb) in zip(zip(xs, values), zip(xs[1:], values[1:])):
+        if fa < 0.0 <= fb:  # p_dot from - to +: a saddle
+            for _ in range(60):
+                m = 0.5 * (a + b)
+                if force(m) < 0.0:
+                    a = m
+                else:
+                    b = m
+            saddles.append(0.5 * (a + b))
+    below = [s for s in saddles if s < lo]
+    above = [s for s in saddles if s > hi]
+    kept = [s for s in saddles if lo <= s <= hi] + ([max(below)] if below else []) + ([min(above)] if above else [])
+    levels = []
+    for s in kept:
+        rest = _rest(system, at(s), t)
+        levels.append((s, float(rest[i]), float(system.hamiltonian(at(s), rest, t))))
+    q_lo, q_hi = min([lo] + [s for s, _, _ in levels]), max([hi] + [s for s, _, _ in levels])
+    p_lo, p_hi = min(p for _, p in path), max(p for _, p in path)
+    if levels:  # the separatrix's widest momentum on the q range: H quadratic in p about p*, its curvature K
+        top = max(level for _, _, level in levels)
+        for k in range(cells + 1):
+            q = at(q_lo + (q_hi - q_lo) * k / cells)
+            rest = _rest(system, q, t)
+            h0 = float(system.hamiltonian(q, rest, t))
+            step = max(abs(float(rest[i])), 1.0) * 1e-3
+            up, down = list(rest), list(rest)
+            up[i], down[i] = rest[i] + step, rest[i] - step
+            curve = (float(system.hamiltonian(q, up, t)) - 2.0 * h0 + float(system.hamiltonian(q, down, t))) / step ** 2
+            if curve > 0.0 and top > h0:
+                wide = math.sqrt(2.0 * (top - h0) / curve)
+                p_lo, p_hi = min(p_lo, float(rest[i]) - wide), max(p_hi, float(rest[i]) + wide)
+    pad_q, pad_p = 0.06 * ((q_hi - q_lo) or 1.0), 0.08 * ((p_hi - p_lo) or 1.0)
+    q_lo, q_hi, p_lo, p_hi = q_lo - pad_q, q_hi + pad_q, p_lo - pad_p, p_hi + pad_p
+    grid = []
+    for a in range(cells + 1):
+        row = []
+        for b in range(cells + 1):
+            q, p = at(q_lo + (q_hi - q_lo) * a / cells), list(now.p)
+            p[i] = p_lo + (p_hi - p_lo) * b / cells
+            try:
+                row.append(float(system.hamiltonian(q, p, t)))
+            except (ValueError, ArithmeticError):  # A10.3: no H where the mass matrix fails
+                row.append(None)
+        grid.append(row)
+    return {"coordinate": system.coordinates.names[i], "path": path, "q_range": (q_lo, q_hi),
+            "p_range": (p_lo, p_hi), "hamiltonian": grid, "separatrix": levels}

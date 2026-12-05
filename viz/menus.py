@@ -374,6 +374,8 @@ class Menus:
             self.graph_tabs.setCurrentWidget(self.error_graph)
         if "compare steps" in chosen:  # the drawer's Compare: the run again at other step sizes
             self.panels.open("Compare")
+        # A2: a program's `show phase_portrait` or `show section` gives that panel the phase view's whole area
+        self.phase_view.panel = next((name for name in ("phase portrait", "section") if name in chosen), None)
 
     def set_force_shown(self, name, shown):
         """Show a force by name ("net force" for the net force), or hide it, in every view that

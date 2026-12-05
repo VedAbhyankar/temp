@@ -1,5 +1,5 @@
 scene "A pendulum driven past chaos"
-  description "Three pendulums of 1 m, each pivot shaken sideways as X = -A cos(pi rad/s t), the period 2 s near the free period: A = 5 mm, 5 cm and 30 cm. Each is written as H(theta, p) in the pivot's frame, where the shaking is the field m A omega^2 cos(omega t) along x. The section samples each at every 2 s: closed curves for 5 mm, a band for 5 cm, a scattered sea for 30 cm."
+  description "Three pendulums of 1 m, each pivot shaken sideways as X = -A cos(pi rad/s t), the period 2 s near the free period: A = 5 mm, 6 cm and 30 cm. Each is written as H(theta, p) in the pivot's frame, where the shaking is the field m A omega^2 cos(omega t) along x. The section samples each at every 2 s: closed curves for 5 mm, a band for 6 cm, a scattered sea for 30 cm."
   no_evidence "an idealized pendulum with the scenario's own numbers: a rigid massless rod, no air, a pivot moved exactly"
   show section
 
@@ -30,7 +30,7 @@ particle Large
   place_by (1 m * sin(large), -1 m * cos(large))
 hamiltonian kinetic p(small)^2 / (2 * 1 kg * 1 m^2) + p(middle)^2 / (2 * 1 kg * 1 m^2) + p(large)^2 / (2 * 1 kg * 1 m^2)
 potential shake_small 1 kg * 0.005 m * (3.141592653589793 rad/s)^2 * cos(3.141592653589793 rad/s * t) * Small.x
-potential shake_middle 1 kg * 0.05 m * (3.141592653589793 rad/s)^2 * cos(3.141592653589793 rad/s * t) * Middle.x
+potential shake_middle 1 kg * 0.06 m * (3.141592653589793 rad/s)^2 * cos(3.141592653589793 rad/s * t) * Middle.x
 potential shake_large 1 kg * 0.3 m * (3.141592653589793 rad/s)^2 * cos(3.141592653589793 rad/s * t) * Large.x
 
-stop at 160 s
+stop at 120 s
