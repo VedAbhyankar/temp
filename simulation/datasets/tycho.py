@@ -1,6 +1,6 @@
 """Tycho's oppositions of Mars as Kepler tabled them in the Astronomia nova (1609): the data
 Tier 5's Mars preset sets beside the ellipse, the circle with an equant and the eccentric
-circle (docs/project/plans/scenarios.md).
+circle (docs/project/plans/archive/scenarios.md).
 
 Kepler's table closes chapter 15, p. 90 of the 1609 printing: twelve "loca eccentrica" of
 Mars, its places seen from the Sun at the moments of opposition, 1580 to 1604, freed of the

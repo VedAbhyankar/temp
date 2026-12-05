@@ -130,9 +130,9 @@ The structure covers every tier; these are instances, chosen to show its range:
 
 | Piece | State | Built where |
 | --- | --- | --- |
-| The engines' physics, Tiers 0 to 19 | on `main` | done; Phase A's rest (`phase_a_rest.md`) widens it |
+| The engines' physics, Tiers 0 to 19 | on `main` | done; Phase A's rest (`archive/phase_a_rest.md`) widens it |
 | Speed for live worlds | the reference engine is too slow for large worlds live | Phase R's numerical backend; the compiled port (item 85) |
-| The world language | designed (`language.md`, `worlds.md`), unbuilt | Phase R |
+| The world language | designed (`archive/language.md`, `worlds.md`), unbuilt | Phase R |
 | Regimes and levels of detail | each model's limits stated; no switching yet | a new layer, after the world language |
 | The observer | past-cone solve and readings (2026-10-18) | the `Observer` body, its senses and instruments |
 | Perception | two-dimensional views in Qt | light, sound and touch from readings; relativistic and curved light from 13b and 15c |

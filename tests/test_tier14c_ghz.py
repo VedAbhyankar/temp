@@ -1,6 +1,6 @@
 """Tier 14c, slice 12: three spin one-half particles in the GHZ state (A14c.4, A14c.5).
 
-Trigger (docs/project/plans/phase_a_rest.md, slice 12): two spins and CHSH show a violation only in statistics,
+Trigger (docs/project/plans/archive/phase_a_rest.md, slice 12): two spins and CHSH show a violation only in statistics,
 over many pairs. With three spins in the GHZ state, a local-realist assignment of +1 or -1 to sigma_x and
 sigma_y on each spin cannot match the four products XXX, XYY, YXY and YYX in a single run of each setting,
 and 14c's two-spin code has no way to state that. These tests state it: the quantum values as proven

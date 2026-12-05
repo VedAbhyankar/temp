@@ -50,7 +50,7 @@ two plans disagree, the line below settles it.
     in the project reads alike.
 14. The split of Tier 11 and A5 relaxed for electromagnetism (overview D1, D2, D10): accepted, as the owner
     approved; the spec's text amended as the overview's section 4 gives it.
-15. Beyond Tier 13 (`beyond_tier_13.md`, all five): adopted as a proposal amending the spec; the quantum line
+15. Beyond Tier 13 (`archive/beyond_tier_13.md`, all five): adopted as a proposal amending the spec; the quantum line
     opens on the classical atom's collapse, the black body as its first data preset; grids in floats with error
     declared at checkpoints; outcomes drawn from recorded seeds; stop after 14c and 15c in full, with 14d, 15d and 16
     as data comparisons and sketches.

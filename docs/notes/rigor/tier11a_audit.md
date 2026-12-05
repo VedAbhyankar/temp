@@ -533,7 +533,7 @@ Six questions.
 
 ## Pass 1 (2026-10-15)
 
-The window's pass over Tier 11a (`docs/project/plans/window.md`, item 100), against the owner's notes of 2026-10-07 to
+The window's pass over Tier 11a (`docs/project/plans/archive/window.md`, item 100), against the owner's notes of 2026-10-07 to
 2026-10-15, CLAUDE.md's directives, `docs/guides/data.md`, `discrete_to_continuous.md`, `creative_mode.md` and `worlds.md`.
 It read `physics/electromagnetism/charge/`, `simulation/presets/tier11a.py` and `tier11a_history.py` (23 presets),
 `docs/notes/tier_notes/tier11a.md` (307 lines), `docs/lab/walkthrough/tier11a.md`, the guide page `tier11a_boris.html` and this

@@ -47,5 +47,5 @@ boosted frame, and nothing for a scene of two or three space axes.
 
 ## 4. When
 
-In the sliding window (`window.md`), as Tier 13b's group: the pass for 13b takes this plan as its sprints, the readings
+In the sliding window (`archive/window.md`), as Tier 13b's group: the pass for 13b takes this plan as its sprints, the readings
 first, then the views and the presets. The panels for 15a to 15c follow when the window reaches them.

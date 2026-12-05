@@ -5,7 +5,7 @@ the project into a mathematics engine, a physics engine and a simulation engine 
 package with a public interface, with dependencies in one direction only. It keeps every rule of `CLAUDE.md` that
 can survive the move and says plainly which rules change, and how. It names every file that moves and where it goes,
 and gives the migration as a sequence of small commits, each leaving `main` running with every test green. The two
-plans that follow it, `docs/project/plans/language.md` (the scene language and its compiler) and `docs/project/plans/platforms.md`
+plans that follow it, `docs/project/plans/archive/language.md` (the scene language and its compiler) and `docs/project/plans/platforms.md`
 (the browser, the server, the containers, the desktop app, and the ideas beyond them), build on the packages this
 plan defines.
 
@@ -45,7 +45,7 @@ a tier wrote for itself because the package layout gave it no shared place.
 
 The second cost is that `simulation/scene.py` is 2434 lines and `viz/app.py` 1982, with `simulation/readings.py` at
 1288 and `viz/panels.py` at 1529. Each tier from 8 on adds a stage to `Scene.step` (joints, springs, grids,
-charges, a proper time), as `docs/project/plans/tiers_8_to_13.md` says under P5. The component pattern of
+charges, a proper time), as `docs/project/plans/archive/tiers_8_to_13.md` says under P5. The component pattern of
 `simulation/contacts.py` (a `Contacts` object the `Scene` holds, with `resolve(scene, was)` called from `Scene.step`
 and `withheld(scene)` for the laws the component may break) is the right shape, and `simulation/interactions.py`
 follows it; the plan makes it the rule for every stage.
@@ -113,7 +113,7 @@ temperature to print a unit.
 | `mathematics/integrators.py` | 5, 10, 11a | the stepping schemes and their declared truncation, each a map from a state to the next: explicit Euler, symplectic Euler, velocity Verlet, RK4 (the method table `METHODS` and `World._advance`, `_proven_truncation` of `engine/tier5_gravitation/integrators.py`); the area-keeping steps of `engine/tier10_analytical/integrators.py` (`wip/tier10`); the Boris rotation (planned, 11a) | `METHODS`, `explicit_euler`, `symplectic_euler`, `velocity_verlet`, `rk4`, `truncation`, `jacobian`; planned `stormer_verlet_q`, `boris` |
 | `mathematics/linear.py` | 10 | small linear systems, Cholesky's square-root-free factorization in either arithmetic (`engine/tier10_analytical/linear.py`, `wip/tier10`) | `factor`, `solve` |
 | `mathematics/elliptic.py` | 8 | the arithmetic-geometric mean and K(k) with its bracket (planned, `docs/project/plans/archive/tier8.md`) | `agm`, `complete_k` |
-| `mathematics/grid.py` | 9, 11c | grids of floats in lists with one proven rounding bound from a discrete energy (planned, D11 of `docs/project/plans/tiers_8_to_13.md`) | `Grid`, `curl_e`, `curl_b`, `rounding_bound` |
+| `mathematics/grid.py` | 9, 11c | grids of floats in lists with one proven rounding bound from a discrete energy (planned, D11 of `docs/project/plans/archive/tiers_8_to_13.md`) | `Grid`, `curl_e`, `curl_b`, `rounding_bound` |
 | `mathematics/complex.py` | 11d | complex numbers with ranges (planned) | `Complex` |
 | `mathematics/statistics.py` | 0, 12 | separations in standard uncertainties and the 3σ and 5σ verdicts (the arithmetic of `simulation/data.py::compare`); histograms, chi-squared and standard errors (planned, 12) | `separation`, `verdict`, `chi_squared`, `standard_error` |
 
@@ -173,7 +173,7 @@ site and the server (`docs/project/plans/platforms.md`).
 
 | Module | Holds (from) | Public names |
 |---|---|---|
-| `simulation/scene/__init__.py` | the `Scene` class, its public calls (today's `simulation/scene.py`, split by P5 of `docs/project/plans/tiers_8_to_13.md` into the modules below; the public calls stay on `Scene`) | `Scene`, `ValidationError` |
+| `simulation/scene/__init__.py` | the `Scene` class, its public calls (today's `simulation/scene.py`, split by P5 of `docs/project/plans/archive/tiers_8_to_13.md` into the modules below; the public calls stay on `Scene`) | `Scene`, `ValidationError` |
 | `simulation/scene/objects.py` | `SceneObject`, `Watch`, `Occurrence`, `Reading`, `Trace`, the scheduled changes | as named |
 | `simulation/scene/calculator.py` | `Phase`, `Spin`, the stretches of closed form and the validation of each step (`Scene._validate`, `_bound_planet_model`, `_calculated`) | `Phase`, `Spin`, `validate` |
 | `simulation/scene/environment.py` | the fields' registration and formulations, the laws promised and checked (`Scene.set_field_on`, `_check_laws`, `_system_totals`) | `EnvironmentState`, `check_laws` |
@@ -182,9 +182,9 @@ site and the server (`docs/project/plans/platforms.md`).
 | `simulation/world.py` | `World`: bodies stepped together under one law by one scheme, its error model (`engine/tier5_gravitation/integrators.py::World`, using `mathematics.integrators` and `mathematics.sensitivity`) | `World` |
 | `simulation/contacts.py`, `simulation/interactions.py` | as today, the components of the step | as today |
 | `simulation/readings/` | today's `simulation/readings.py` split by subject: `snapshot.py`, `history.py`, `laws.py`, `energy.py`, `contacts.py`, `evidence.py`, `assumptions.py`; every public name re-exported from `simulation/readings/__init__.py` so `readings.snapshot(scene)` stays | as today |
-| `simulation/record.py` | the run's record: the program or preset that built the scene, every Scene call made, the assumptions in force, the bends, the step size, the integrator, every check and its verdict, the seeds (new; `docs/project/plans/language.md` section 7 and `docs/project/plans/platforms.md` section 6 use it) | `Record`, `record` |
+| `simulation/record.py` | the run's record: the program or preset that built the scene, every Scene call made, the assumptions in force, the bends, the step size, the integrator, every check and its verdict, the seeds (new; `docs/project/plans/archive/language.md` section 7 and `docs/project/plans/platforms.md` section 6 use it) | `Record`, `record` |
 | `simulation/presets/`, `simulation/data.py`, `simulation/datasets/`, `simulation/inputs.py`, `simulation/assumptions.py` | as today | as today |
-| `simulation/language/` | the scene language's compiler (`docs/project/plans/language.md`) | later |
+| `simulation/language/` | the scene language's compiler (`docs/project/plans/archive/language.md`) | later |
 | `viz/` | the sandbox and the lessons window, as `wip/sandbox-redesign` shapes them (`viz/scene_calls.py`: every edit one of the Scene's public calls; `viz/gallery.py`; `viz/book_view.py`) | as today |
 | `tools/` | `build_guide.py`, `build_book.py` (`wip/book`), `run_preset.py`, `screenshot.py`, `style.py`, `assumptions_table.py`; later `build_site.py` and `serve.py` (`docs/project/plans/platforms.md`) | as today |
 
@@ -272,7 +272,7 @@ new test, `tests/test_simulation_presets.py::test_every_preset_builds_within_its
 that reaches above it. Tier 7's three-box stack, which Tier 8 closes, is a Tier 7 preset and stays one.
 
 The lessons and the book use the gate directly: a chapter's presets build at the chapter's tier, so the reader of
-Chapter 5 cannot be shown a contact by accident, and the scene language's `tier 5` line (`docs/project/plans/language.md`)
+Chapter 5 cannot be shown a contact by accident, and the scene language's `tier 5` line (`docs/project/plans/archive/language.md`)
 compiles to `Scene(tier=5)`.
 
 The gate reads `physics/tiers.py` and the modules' `TIER` constants agree with it by a test: every feature a tier

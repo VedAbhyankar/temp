@@ -116,7 +116,7 @@ past Tier 13a. The book session's work on chapters waits on the mathematics appe
 
 ## 7. Coverage: every tier, every layer
 
-The order of the work across this table is the sliding window of `window.md` (item 100).
+The order of the work across this table is the sliding window of `archive/window.md` (item 100).
 
 Added 2026-10-13 (afternoon) at the owner's word: the sweep covers the whole scope, Tiers 0 to 19 and every layer of
 each, and none is dropped. A tier passes the gate (section 5) only when every layer below is swept for it. The tool

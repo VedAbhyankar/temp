@@ -4,7 +4,7 @@ Written on 2026-10-06 for the owner, and for the session that will build it comm
 the engine runs beyond the sandbox on one machine: the browser, a command-line runner and an HTTP service, container
 images, the packaged desktop app, and the speed those need; then the ideas that give the project force beyond
 running, each with its value, its cost and its place in the order. It assumes the packages of
-`docs/project/plans/architecture.md` and the language of `docs/project/plans/language.md`, and says where it does.
+`docs/project/plans/architecture.md` and the language of `docs/project/plans/archive/language.md`, and says where it does.
 
 The one fact that makes most of this cheap: `engine/` and `simulation/` run on the standard library alone
 (`pyproject.toml`: `dependencies = []`; `tests/test_architecture.py::test_the_mathematics_runs_on_the_math_module_alone`
@@ -37,7 +37,7 @@ files in the repository, built by a script; where they are hosted is the owner's
 | Part | Holds | Built from |
 |---|---|---|
 | `site/index.html` | the project's front page: the tiers, the sandbox, the lessons, the guide, the book | `README.md` and the preset tables |
-| `site/sandbox.html` | the sandbox in the browser: a canvas for the plane and the track, panels for the readings, the Laws table, the Assumptions panel, the Events, the Explainer; every control one Scene call made through Pyodide; the gallery of presets; the program editor (`docs/project/plans/language.md`) | `viz/`'s panel definitions read as data, since `viz/` draws from `simulation.readings` already; the drawing redone in JavaScript on `<canvas>` (WebGL for the solid view, later, decision 3) |
+| `site/sandbox.html` | the sandbox in the browser: a canvas for the plane and the track, panels for the readings, the Laws table, the Assumptions panel, the Events, the Explainer; every control one Scene call made through Pyodide; the gallery of presets; the program editor (`docs/project/plans/archive/language.md`) | `viz/`'s panel definitions read as data, since `viz/` draws from `simulation.readings` already; the drawing redone in JavaScript on `<canvas>` (WebGL for the solid view, later, decision 3) |
 | `site/lessons/tierN.html` | each tier's lesson with its presets loadable beside the text, as the lessons window does | `docs/notes/tier_notes/tierN.md` through `tools/book_markdown.py` |
 | `site/guide/` | the guide pages with the applets switched to the engine under Pyodide where the page asks for it (`{{applet:...}}` gains `engine=true`) | `tools/build_guide.py` |
 | `site/book/` | the book with live applets and runnable problems | `tools/build_book.py` |
@@ -73,7 +73,7 @@ of section 5 helps both sides at once.
 | B6 | `tier5: fields and the solid view in the browser` | the field overlay; the solid view on `<canvas>` with the Python's projection (WebGL later). |
 | B7 | `tier7: contacts drawn in the browser` | the contact overlay. |
 | B8 | `tier0: the lessons, the guide and the book on the site` | the three builds write into `site/`; the guide's applets take `engine=true`. |
-| B9 | `tier0: programs in the browser` | the editor with errors at their lines; `docs/project/plans/language.md` commit 13's twin. |
+| B9 | `tier0: programs in the browser` | the editor with errors at their lines; `docs/project/plans/archive/language.md` commit 13's twin. |
 
 ## 2. A server
 
@@ -97,7 +97,7 @@ readings at that rate; `--render out.svg` or `out.png` draws the final frame or 
 | `POST /compile` | a program | the record (the Scene calls, the defaults, the tier, the assumptions), or the errors with lines and columns |
 | `POST /run` | a program, or a preset key, with `until`, `frames`, `asks` | a run id; the result when done: frames (readings at the asked rate), the answers with ranges, the verdicts (laws, events validated, calculator agreement), the record |
 | `GET /run/<id>` | | the result, or its progress (steps taken, the clock) |
-| `POST /search` | a partial program and a question with a tolerance | the parameters the answer depends on, the proofs of irrelevance for the rest (`docs/project/plans/language.md`, section 7) |
+| `POST /search` | a partial program and a question with a tolerance | the parameters the answer depends on, the proofs of irrelevance for the rest (`docs/project/plans/archive/language.md`, section 7) |
 | `POST /find` | a program with a goal | the cells that meet it, with proofs (section 8 of the language plan) |
 | `GET /presets`, `GET /presets/<KEY>` | | the gallery's data; a preset's program, explainer and evidence |
 | `GET /certificate/<id>` | | the run's certificate |

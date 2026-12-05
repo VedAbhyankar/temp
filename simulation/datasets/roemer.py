@@ -1,6 +1,6 @@
 """Romer's eclipses of Io, as the Royal Society printed the Journal des scavans's report in
 English in 1677: the data Tier 5's Romer preset sets beside the light time the Earth's and
-Jupiter's motion gives (docs/project/plans/scenarios.md).
+Jupiter's motion gives (docs/project/plans/archive/scenarios.md).
 
 Read on 2026-10-07 from the Internet Archive's copy of JSTOR's Early Journal Content scan,
 pp. 893-894. The report gives light "twenty two" for the whole diameter of the Earth's orbit,

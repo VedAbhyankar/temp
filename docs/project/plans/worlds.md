@@ -2,7 +2,7 @@
 
 Written 2026-10-12 by the coordinating session from the owner's note of that evening (`owner_notes_2026-10-11.md`,
 item 69). It states the problem, the objective at the end of the project, the measure of progress, and the rules that
-start now. It extends `language.md` (the scene language, item 57), `platforms.md` and `tier15_onward.md` (Phases A, R
+start now. It extends `archive/language.md` (the scene language, item 57), `platforms.md` and `tier15_onward.md` (Phases A, R
 and B).
 
 ## 1. The problem
@@ -45,12 +45,12 @@ measured by the benchmark worlds of section 4.
 
 ## 3. The world language
 
-`language.md` designs a declarative scene language with no loops or branches. Worlds need more, and the extra power
+`archive/language.md` designs a declarative scene language with no loops or branches. Worlds need more, and the extra power
 must leave the guarantees intact. The design rule: a total, typed language. Every construct terminates, every
 expression carries its dimension, and the compiler still knows each statement's tier and assumptions, so a world's run
 stays provable and its record reproducible.
 
-What a world program can say, beyond `language.md` sections 3 and 4:
+What a world program can say, beyond `archive/language.md` sections 3 and 4:
 
 1. Parts and assemblies. A parametrised definition (`part pendulum(length L, bob m)`) instantiated with arguments; an
    assembly of parts joined by the constraints of Tier 8 (a bridge deck of beam segments, a Newton's cradle, a
@@ -74,7 +74,7 @@ What a world program can say, beyond `language.md` sections 3 and 4:
 
 Each tier adds vocabulary to the language as it adds capability to the engine, and the language's tier statement
 refuses a world that uses vocabulary beyond it. Presets, the sandbox's "save as program", the book's problems and the
-lessons' embedded runs are all world programs, round-tripped to Scene calls (`language.md`, goal 9). The language is
+lessons' embedded runs are all world programs, round-tripped to Scene calls (`archive/language.md`, goal 9). The language is
 parsed in `simulation/language/` with the standard library; worlds of Phase B size run on the numerical backend of
 Phase R, chosen by the program's size.
 

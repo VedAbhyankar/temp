@@ -1,4 +1,4 @@
-"""Tier 15d's 1PN frequency track and waveform (slice 23, docs/project/plans/phase_a_rest.md, 15d.2), sprint 2.
+"""Tier 15d's 1PN frequency track and waveform (slice 23, docs/project/plans/archive/phase_a_rest.md, 15d.2), sprint 2.
 
 Trigger (Tier 15d, slice 23): the chirp of test_tier15d_chirp.py is the leading (quadrupole) order alone, and its model
 error is not carried. At GW150914's 35 Hz the 1PN term of the frequency derivative is about a third of the leading term

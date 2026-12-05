@@ -12,7 +12,7 @@ rho_c = 3 H_0^2 / (8 pi G) for H_0 = 100 h km/s/Mpc (exact in h), and X the hydr
 Every number the redshift of half-ionisation takes carries a range. The inputs are the three figures the slice needs,
 each held at its 3 sigma box (docs/guides/data.md, A0.40): Omega_b h^2 = 0.0224 +- 0.0001 (Planck 2018, abstract, the record
 `cosmology`), T0 = 2.72548 +- 0.00057 K (FIRAS, the record `FIRAS`) and Y_p = 0.2449 +- 0.0040 (Aver, Olive and Skillman
-2015, as cited in docs/project/plans/phase_a_rest.md slice 8: a labelled estimate, held outside the records). The bisection finds the root of
+2015, as cited in docs/project/plans/archive/phase_a_rest.md slice 8: a labelled estimate, held outside the records). The bisection finds the root of
 x_e(z) = 1/2 by halving a bracket with a sign change in binary64, so each bracket is a proven enclosure of its root up to
 the rounding of the evaluation; the range over the box is the union of the brackets at its eight corners (A18.5).
 

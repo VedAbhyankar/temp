@@ -729,7 +729,7 @@ When a scan or a PDF of a work is found, place it in `docs/project/sources/`, na
 
 - Line 251: Q11.5 Who reads the unverified sources an agent with access to Gallica, the Biodiversity Heritage Library, the Royal Society's archive and the APS archive, given the registers' "to read" rows as its brief
 
-#### docs/project/plans/historical_presets.md
+#### docs/project/plans/archive/historical_presets.md
 
 - Line 195: The mine-shaft deflection (Reich, Freiberg 1831; E. H. Hall 1903) plans/tier10.md:94 (D10.24, unverified) none missing a body dropped down a shaft deflecting east of the plumb line by the Coriolis force (the planet may turn, A5.27 re-opening 13); depth and deflection of both experiments to trace
 

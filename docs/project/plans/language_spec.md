@@ -6,8 +6,8 @@ Written 2026-11-30 and 2026-12-01 on branch `language/design` (owner notes 153, 
 printer. Part 2b (sections 9 to 12) holds the tools, the tests, the migration with the cutover, and the build plan
 (section 5 lists what part 2 covers).
 
-The sources are the review `docs/project/reviews/language_2026-11-30.md` (its findings F1 to F22 and its probes V, C,
-P and H, run by `logs/language_review/probe.py` on `a5018e1d`), the plan `docs/project/plans/language.md` (sections 2,
+The sources are the review `docs/project/plans/archive/reviews/language_2026-11-30.md` (its findings F1 to F22 and its probes V, C,
+P and H, run by `logs/language_review/probe.py` on `a5018e1d`), the plan `docs/project/plans/archive/language.md` (sections 2,
 4 to 6, 12 and 13), the code of `simulation/language/` at `f77b4846`, its `MANUAL.md`, `simulation/presets/preset.py`,
 and branch `stop01/language` at `b4656c41` (the units `1/s` and `mph`, `path`, `accelerate`, `clock register`, a
 body's `rate`). Where this specification and the plan differ, this specification holds, and section 0 gives each
@@ -53,15 +53,15 @@ checked tree into the Scene's calls (part 2).
 
 ## 0. Decisions
 
-### 0.1 The decisions of language.md section 12
+### 0.1 The decisions of archive/language.md section 12
 
-| Id | language.md's decision | Here | Reason |
+| Id | archive/language.md's decision | Here | Reason |
 |---|---|---|---|
 | 1 | indentation blocks | kept | The lexer's rule is sound (review 2, item 2); the tab check is fixed by rule L4 (F9, probe C17). |
 | 2 | the extension `.mm` | changed to `.scene` | Every program built on `main` and on `stop01/language`, `tools/world.py` and the sandbox's dialogs use `.scene`; editors read `.mm` as Objective-C++ (review 12). |
 | 3 | units beyond SI, converted exactly | kept, with the table as data, exact rational scales and units reserved from names | review 3.3 and 11, item 3 (Frink's table); rules L8 to L11. |
 | 4 | a program with no tier stands on the greatest tier needed | kept, recorded as a default | rule S30. |
-| 5 | the program derived from the preset | superseded | Owner note 153 and language.md section 13: the program is the source. |
+| 5 | the program derived from the preset | superseded | Owner note 153 and archive/language.md section 13: the program is the source. |
 | 6 | plausible ranges in a table | kept | Part 2 (the parameter search) uses it; part 1 has no rule on it. |
 | 7 | expressions over events | kept | `swing[2].time - swing[1].time` is an expression (rules G14, S21). |
 | 8 | no loops and no conditionals | kept, with the reason stated as totality, and `sweep` and `include` added as finite expansions | rules S40 to S47; review 8 and 11, item 4 (Dhall). |
@@ -85,25 +85,25 @@ coordinator's notes (`docs/project/plans/owner_notes_2026-10-11.md`) receive the
 | D6 | An angle is a kind of its own: a type carries an angle exponent beside its dimension, so `rad`, `rad/s` and `1/s` are three types (rule S11). | F19, probes V6, V7, review 4.3. The SI counts the radian as dimensionless; the checker tracks it as a kind. Proposals to count plane angle as its own kind (P. Quincey and R. J. C. Brown, "Implications of adopting plane angle as a base quantity in the SI", Metrologia 53, 998, 2016) give the rules used here. | yes |
 | D7 | A count is a type of its own: an integer literal with no unit, in a slot that counts (axes, kicks, places, a seed, a quantum number). `kicks 3.7` and `kicks 4.0` are refused (E412). | `kicks 3.7` was rounded to 4 by `int(round(...))` (review 4.3). | no |
 | D8 | The Scene's constructs (settings and declarations, 155 building calls) share one generic form, a word followed by a phrase and an optional block. Each construct's form is a signature held as data in the construct table. | The presets make 155 distinct building calls of the Scene (section 2.8). A production per call would make a grammar of several hundred rules that each tier must edit; HCL (HashiCorp, the HCL native syntax specification) gives blocks one syntax and each block type a schema, and Smalltalk-80 (A. Goldberg and D. Robson, *Smalltalk-80: The Language and its Implementation*, 1983, chapter 5) names each argument by the word before it. The table also generates the manual (F20). | no |
-| D9 | The checker is a pass of its own over the whole tree, before anything runs; the order of declarations carries no meaning. | F13, probes C4, C6, C24; language.md design goal 1. | no |
+| D9 | The checker is a pass of its own over the whole tree, before anything runs; the order of declarations carries no meaning. | F13, probes C4, C6, C24; archive/language.md design goal 1. | no |
 | D10 | One namespace holds every declared name except a force's, which is named per body, and an element's, named per table or bench. A name is declared once; a second declaration and shadowing are refused. | F5, F11, probes C5, C22. | no |
 | D11 | The header is the `scene` line and an indented block of annotations (description, follow, view, show, strobe, scale, stacked, steps, saved). An annotation changes no Scene call. The tier stays a statement of the model. | Modelica separates a model's annotations from its equations (Modelica Association, *Modelica Language Specification* 3.6, 2023, chapter 18); the preset's hints change nothing in the scene (`preset.py`). The tier refuses statements, so it belongs to the model. | no |
 | D12 | `evidence` sets a reading beside a dataset record and judges it in standard uncertainties; `compare` sets two computed values side by side and judges them by the overlap of their ranges. | A measurement proves no range (`docs/guides/data.md`, A0.40); a comparison of two proven ranges is proven. Two verdicts of different standing take two constructs. | no |
 | D13 | A dataset record is a primary: `dataset KEY "label"`. Where a value enters a scene, the record enters as its 3σ range (`Measurement.range`, A0.40); a record printed with no uncertainty is refused there (E713). | `docs/guides/data.md`: a figure's range spans 3σ either side where it enters a scene. The plan's `7.342e22 kg from dataset moon.mass` wrote the figure twice. | no |
 | D14 | A tier label is one token (`13b`). A number touching a letter elsewhere is refused (`20m`, E106). A name followed by `(` is a call, whatever the space between. | F10, probes V10, C13. Whitespace separates tokens and decides nothing else. | no |
-| D15 | Version 1's unit table spells the tonne `tonne`, the day `day` and the dalton `Da`; `t`, `d` and `u` stay names. | Rule D3 reserves each unit's name. `t` for a time and `u` for a speed are names a physics program uses; language.md 6.1 listed `t`, `d` and `u`. | yes |
+| D15 | Version 1's unit table spells the tonne `tonne`, the day `day` and the dalton `Da`; `t`, `d` and `u` stay names. | Rule D3 reserves each unit's name. `t` for a time and `u` for a speed are names a physics program uses; archive/language.md 6.1 listed `t`, `d` and `u`. | yes |
 | D16 | `degrees` stays a second spelling of `deg`, and the printer writes `deg`. The function `degrees(...)` is dropped. | The programs on `main` write `45 degrees`; a unit's name is reserved and cannot also name a function (D3). | no |
 | D17 | Every error found is reported, up to 50 a program, each with a code, a span and a help line; parsing recovers at the next line. | F15, probe C2; Elm and Rust (review 11, item 5); panic mode (A. V. Aho, M. S. Lam, R. Sethi and J. D. Ullman, *Compilers*, 2nd edition, 2006, section 4.1.4). | no |
 | D18 | A statement is one line. There is no continuation line. | A bracket left open would swallow the rest of the file and defeat recovery at the next line (D17). | no |
-| D19 | A program needs exactly one `stop` (E604). | An empty program ran 2 000 000 steps (probe C14, `RUN_STEP_LIMIT`). language.md 6.2 refuses a question no stop reaches; a program is the record of a run, and a run ends where the program says. A part (rule G3) has no stop. | yes |
-| D20 | `include` names a part plainly, `include earth`. `tools/world.py pin` writes each part's SHA-256 hash to a lock file beside the programs, `worlds/scene.lock`, and the compiler refuses a part whose content differs from its lock entry, naming both hashes (E702). Revised by the coordinator on accepting part 1 (item 94): the first form wrote the hash in the program. | review 11, item 4 (Dhall's pinned import): a part's text cannot change under a program unseen, so a program and its record reproduce the run bit for bit (language.md 6.3). The lock file keeps the pin exact, and the person writing a program never types a hash, as package managers lock their dependencies. | yes |
+| D19 | A program needs exactly one `stop` (E604). | An empty program ran 2 000 000 steps (probe C14, `RUN_STEP_LIMIT`). archive/language.md 6.2 refuses a question no stop reaches; a program is the record of a run, and a run ends where the program says. A part (rule G3) has no stop. | yes |
+| D20 | `include` names a part plainly, `include earth`. `tools/world.py pin` writes each part's SHA-256 hash to a lock file beside the programs, `worlds/scene.lock`, and the compiler refuses a part whose content differs from its lock entry, naming both hashes (E702). Revised by the coordinator on accepting part 1 (item 94): the first form wrote the hash in the program. | review 11, item 4 (Dhall's pinned import): a part's text cannot change under a program unseen, so a program and its record reproduce the run bit for bit (archive/language.md 6.3). The lock file keeps the pin exact, and the person writing a program never types a hash, as package managers lock their dependencies. | yes |
 | D21 | Removed with `sweep` (2026-12-04). | | |
 | D22 | `bend A7.6 0 to 2` writes a bent range with `to`; the pair `(0, 2)` is refused there (E504). | A pair is a vector of two components; a range has two ends. One spelling for each. The writer's `bend A7.6 (0, 2)` becomes `0 to 2`. | no |
 | D23 | Removed with `find` (2026-12-04). | | |
-| D24 | The extremes of a reading over the run are `max` and `min` after it (`Proton.y max`); `at` after a reading samples it at a moment and binds tighter than `*` and `/`. | language.md 3.10 and 3.12 write `Electron.x.x at 1 us / 1 us` and `exp(-Muon.proper_time at arrival / Muon.lifetime)`, both read with the sample first. | no |
+| D24 | The extremes of a reading over the run are `max` and `min` after it (`Proton.y max`); `at` after a reading samples it at a moment and binds tighter than `*` and `/`. | archive/language.md 3.10 and 3.12 write `Electron.x.x at 1 us / 1 us` and `exp(-Muon.proper_time at arrival / Muon.lifetime)`, both read with the sample first. | no |
 | D25 | `ask angle between A.v and B.v` becomes the function `angle(A.v, B.v)`. | A function needs no reserved words of its own; `between` and `and` stay connectives of the generic form. | no |
-| D26 | `watch W: R max` and `watch W: R min` are built. A logged re-opening of Tier 0 adds the Scene call `watch_extremum`, an event located inside the step by the step's own rule, as the watches locate their crossings; build sprints B6 and B33 (section 12) make the call and the row. Recorded by the coordinator on 2026-11-30 (item 94); part 2a's W3 and W11 refused the construct with E224 until this decision. | The top of a throw and the turning point of a swing are the first questions of Tiers 0 and 1 (language.md 3.10). A watch on the velocity's zero finds the moment of a top, and the height there is a second reading at that moment; an extremum of a velocity component lies where the acceleration changes sign, which no watch of the Scene locates. The extremum's event carries the extreme value with its range in one reading. | no |
-| D27 | The calls inside a phase follow the printer's groups (I3, K5), and the cutover's bit-for-bit gate decides tier by tier whether they keep each preset's readings. A preset whose readings change is listed in its tier's cutover record, and its order is kept as the preset's (M15). Recorded by the coordinator on 2026-11-30 (item 94). | One order makes the form a function of the program (I3). The gate is the measurement that shows where an order matters to the bits, and the preset's run is the record the program must reproduce (language.md 13). | no |
+| D26 | `watch W: R max` and `watch W: R min` are built. A logged re-opening of Tier 0 adds the Scene call `watch_extremum`, an event located inside the step by the step's own rule, as the watches locate their crossings; build sprints B6 and B33 (section 12) make the call and the row. Recorded by the coordinator on 2026-11-30 (item 94); part 2a's W3 and W11 refused the construct with E224 until this decision. | The top of a throw and the turning point of a swing are the first questions of Tiers 0 and 1 (archive/language.md 3.10). A watch on the velocity's zero finds the moment of a top, and the height there is a second reading at that moment; an extremum of a velocity component lies where the acceleration changes sign, which no watch of the Scene locates. The extremum's event carries the extreme value with its range in one reading. | no |
+| D27 | The calls inside a phase follow the printer's groups (I3, K5), and the cutover's bit-for-bit gate decides tier by tier whether they keep each preset's readings. A preset whose readings change is listed in its tier's cutover record, and its order is kept as the preset's (M15). Recorded by the coordinator on 2026-11-30 (item 94). | One order makes the form a function of the program (I3). The gate is the measurement that shows where an order matters to the bits, and the preset's run is the record the program must reproduce (archive/language.md 13). | no |
 | D28 | The construct table is a folder, `simulation/language/tables/constructs/`, one file a tier (`tier00.toml`, `tier11a.toml`), where part 2a's I6 named one file. A row lives in the file of the earliest tier it needs. | The build sprints of different tiers then edit different files and run in parallel (section 12). | no |
 | D29 | `world.py explain` takes a code or a program: an argument of the letter E and three digits is a code, read as E2 gives; any other argument is a file, read back in sentences, one a line (T4). | One command answers "what does this mean", for a refusal and for a program. A file named `E401` with no extension is read as a code; a path with a folder or an extension is a file. | no |
 | D30 | The new compiler is built beside the present one, in `simulation/language_next/`, and replaces it in one commit, the switch (M8), once it passes the corpus. The presets' programs are written as files by the present writer and migrated before the switch. | `simulation/language/` keeps the sandbox's File > Open program... and the coverage run working while the new compiler grows; the switch is one commit so no state holds two compilers that read one file two ways. | no |
@@ -555,7 +555,7 @@ drop.scene:2:15-18: error E203: in a watch, a label is followed by a colon; foun
 ```
 
 G6. An `ask` names a value the run gives, with an optional label before `=`, an optional text after `as` and an
-optional variant, `with SWITCH on|off`, which asks it again of the scene with one switch changed (language.md decision
+optional variant, `with SWITCH on|off`, which asks it again of the scene with one switch changed (archive/language.md decision
 9).
 
 G7. `evidence "THEORY": PREDICTION against RECORD` sets a prediction beside a measurement (D12, rule S25). `compare A
@@ -992,7 +992,7 @@ nobody.scene:2:5-10: error E305: Nobody is no name this program declares.
 
 S4. One namespace holds every name a program declares: bodies and every construct that declares a `<name>`, watch
 labels, ask labels, lets and params (D10). Two namespaces are kept per owner: a force's, a torque's and a drive's
-names are per body, so `force push on Cart` and `force push on Car` are two forces (language.md 3.4); an element's
+names are per body, so `force push on Cart` and `force push on Car` are two forces (archive/language.md 3.4); an element's
 name is per optical table or wave bench. A name declared twice in one namespace is refused at its second declaration,
 with the first as a secondary span (E301): a duplicate watch label (probe C5), a let redefined (probe C22), a body
 named as a let. The language has no nested scope; a part's names join the including program's namespace (S44), so
@@ -1473,7 +1473,7 @@ elastic` needs 4, `collisions contact` 7), each function (S17) and each bend (S3
 ladder in their order (`physics/tiers.py`, `LABELS` and `position`). The tier a program needs is the latest tier any
 of its constructs needs. A stated tier must be a label of the ladder (E501); each construct above it is refused at its
 span, all of them reported (E502; probes C3, C9). A stated tier above the one needed is accepted, and the record notes
-both. With no tier line, the program stands on the tier it needs, recorded as a default (S36; language.md decision
+both. With no tier line, the program stands on the tier it needs, recorded as a default (S36; archive/language.md decision
 4).
 
 ```
@@ -1497,7 +1497,7 @@ c.scene:3:12-18: error E502: this scene stands on Tier 5, and collisions contact
 
 S31. A scene that stands on a planet (`planet` with a planet other than `none`) needs no tier for the mass of the
 bodies the planet pulls and for their vectors: the planet's pull is the ground every tier stands on (A5.27; the
-review's decision of 2026-11-15, language.md "Built"). `BALL_DROP` reads `tier 0` with a planet.
+review's decision of 2026-11-15, archive/language.md "Built"). `BALL_DROP` reads `tier 0` with a planet.
 
 S32. A `body`'s properties choose its Scene call: `rate` gives `add_rate_object` (A0.45); `mass` and `shape` give
 `add_rigid_body`; `mass` or `gm` without a shape gives `add_body`; none of them gives `add_object`, moved by its `a`.
@@ -1592,7 +1592,7 @@ ball.scene:4:5-15: error E419: the program's vectors have different counts of co
 
 S35. A slot a signature marks with a default and that the program leaves unstated receives the default, and the
 checker writes a default record for it: the construct and the slot, the value with its range, the assumption that
-licenses it, and a sentence a reader can check (language.md 6.2, F16). The records are data, kept in the program's
+licenses it, and a sentence a reader can check (archive/language.md 6.2, F16). The records are data, kept in the program's
 record (part 2) and printed by `tools/world.py check`; on `main` a default was a line of free text with no range and,
 in nine of twelve lines, no assumption (probe C26).
 
@@ -1600,7 +1600,7 @@ S36. The defaults of version 1:
 
 | Construct, slot | Default value | Range | Licensed by | Record's sentence |
 |---|---|---|---|---|
-| tier | the tier the program needs (S30) | exact | language.md decision 4 | "tier 5, needed by planet earth at line 6" |
+| tier | the tier the program needs (S30) | exact | archive/language.md decision 4 | "tier 5, needed by planet earth at line 6" |
 | axes | N from the vectors (S34); 1 with none | exact | A1.14 | "axes 2, from the vector at line 7" |
 | step | 0.01 s (`DEFAULT_STEP_SIZE`) | exact | A0.15 | "step 0.01 s, the Scene's default" |
 | integrator | explicit_euler | exact | A5.7 | "integrator explicit_euler, the Scene's default" |
@@ -1616,7 +1616,7 @@ S36. The defaults of version 1:
 | an annotation | the `Preset` constructor's default; `view` from N | | D11 | "view plane, from 2 axes" |
 
 The table holds a slot only where a default exists. A slot with no default and no value is refused (E605): a force's
-value, a spring's stiffness, a gas's seed (language.md 6.2: "refused where anything random is asked").
+value, a spring's stiffness, a gas's seed (archive/language.md 6.2: "refused where anything random is asked").
 
 ### 3.7 Params and parts
 
@@ -1673,7 +1673,7 @@ solar.scene:3:9-13: error E702: the part worlds/parts/earth.scene hashes to 4f1c
 S46. The include graph has no cycle (E703); a part includes no part in version 1 (G3), so the graph's depth is one.
 
 S47. Every program of version 1 lowers to a finite list of Scene calls in one pass. Proof: the grammar has no loop, no
-recursion and no user function (language.md decision 8); a let graph is acyclic (S8), so its evaluation visits each let
+recursion and no user function (archive/language.md decision 8); a let graph is acyclic (S8), so its evaluation visits each let
 once; an include is expanded once and its graph has depth one (S46); a sweep's product is finite and at most 1000
 (S43). The program's statements are finite, each lowers to a finite number of calls (part 2), so the list is finite,
 and the checker visits each statement a bounded number of times. The run is bounded by `RUN_STEP_LIMIT` (2 000 000
@@ -2072,7 +2072,7 @@ it refuses for a reason the checker can see; each E901 found is a missing rule.
 Part 2 builds on the rules above and holds the rest of the specification.
 
 1. The intermediate form (F14): the list of Scene calls as data, each call a name and its arguments, each argument a
-   value with its range and the span of the item that made it (E6); the record of a run (language.md 6.3), its
+   value with its range and the span of the item that made it (E6); the record of a run (archive/language.md 6.3), its
    defaults (S35), its bends, its seed, its tier needed and stated; the file of the construct table (section 2.8)
    with each slot's type and default, and of the unit table (L12) and the function table (S17).
 2. The lowering of every construct of section 2.8, the language's statements (watch, stop, ask, evidence, compare,
@@ -2092,11 +2092,11 @@ Part 2 builds on the rules above and holds the rest of the specification.
 5. The testing (F21): tests of the lexer and the parser by themselves; a golden file of every error code of
    section 4.4 with its two examples from this part; programs generated from the grammar (QuickCheck and
    grammar-based fuzzing, review 11, item 6) printed, parsed and compared; the bit-for-bit round trip of the cutover's
-   gate (language.md 13); a test that the parser accepts what level 1 derives and the checker what level 2 derives.
+   gate (archive/language.md 13); a test that the parser accepts what level 1 derives and the checker what level 2 derives.
 6. The migration: version lines on every program of `worlds/` and the examples; the changes of section 0.3 for
    `stop01/language`'s programs (`rate 1 1/s`, `1/(m s)`); `bend A7.6 0 to 2`; `find ... where`; `angle(A.v, B.v)`.
 7. The build plan: sprints of 5 to 10 minutes, each with one checkable result, in the order the cutover needs them
-   (Tiers 0 and 1 first, language.md 13): the lexer, the parser, the checker's passes one by one, the error records,
+   (Tiers 0 and 1 first, archive/language.md 13): the lexer, the parser, the checker's passes one by one, the error records,
    the intermediate form, the lowering, the printer, the tools; the measure, the count of presets whose source is a
    program, by tier, in `docs/lab/language_coverage.md`.
 
@@ -2167,7 +2167,7 @@ I4. A value in the form is exact: it records the binary64 numbers the engine hol
 | record | the dataset's key and the measurement's label, beside the quantity it enters as (D13) |
 
 A quantity read from the form is `Quantity.from_ends(value, lower, upper, dimension)`, the same three numbers, so a
-program, its form and its record reproduce the run bit for bit (language.md 6.3).
+program, its form and its record reproduce the run bit for bit (archive/language.md 6.3).
 
 I5. The form prints as JSON, one object, keys in the order of I1, with the floats as `repr` strings; `tools/world.py
 lower FILE` prints it (part 2b). The JSON is the record's first part; the run adds its readings (W5). In the JSON a
@@ -2372,7 +2372,7 @@ W6. An `ask` is evaluated after the run in the engine's arithmetic, its readings
   acceleration is constant through a step, so the place inside a step is the step's quadratic in time), computed as a
   range, and widened by the step's declared error; at a step's end it is the step's state.
 - A reading at an event is its hull over the event's window, the stretch of time the event surely lies in, by the
-  same rule over the window: the velocity at landing of language.md 3.1 carries the step's range.
+  same rule over the window: the velocity at landing of archive/language.md 3.1 carries the step's range.
 - `at each E` gives the list of readings at each occurrence of E; `E[k].time` is the k-th occurrence's window as a
   range.
 - `R max` and `R min` give the extreme of R over the run: over each step, the extreme of the step's quadratic over the
@@ -2387,7 +2387,7 @@ stop) is reported as E802 with the question's span; the other answers stand.
 W7. A variant, `with S on|off`, lowers the form a second time with S's call set to the variant's value (the call
 changed where the program states S, made in phase 2 where S was a default), runs it, and answers the ask on that run.
 The record holds both runs, and the answer is labelled with its variant: "Newton's survival" beside the muon's
-survival (language.md 3.12).
+survival (archive/language.md 3.12).
 
 W8. `compare A with B` evaluates both sides. Its verdict is proven: A and B agree when their ranges overlap (for
 vectors, every component's), and disagree otherwise, with the gap between the nearest ends.
@@ -2400,7 +2400,7 @@ within 3, disagrees beyond 5, in tension between, undecided where the measuremen
 evidence lines are the preset's `evidence`, the (theory, prediction, measurement) rows the evidence functions give on
 `main` (`preset.py`).
 
-W10. `find P where E = T within TOL` runs the inverse search of language.md section 8 on P's range. A cell is a
+W10. `find P where E = T within TOL` runs the inverse search of archive/language.md section 8 on P's range. A cell is a
 program in which P's value is the cell, a quantity whose ends are the cell's; its run gives E over the whole cell, so
 f = E − T over the cell holds f(p) for every p in it. A cell whose f excludes zero is discarded, with its f in the
 record; a cell whose f holds zero is halved, until f lies within ±TOL (the cell meets the goal) or the cell is
@@ -2408,7 +2408,7 @@ narrower than the radius of P's own value (the search can go no finer). The answ
 with its f as the proof: "for every angle in [29.4°, 29.6°] the range lies in [34.99 m, 35.01 m]". A proof whose runs
 carry the World's estimated ranges (A5.6) is labelled estimated. The search runs at most 1000 programs, the bound of
 D21; at the bound it reports the cells still open. Newton's step on intervals, where the derivative's range is known
-(language.md 8.3), is part 2b's.
+(archive/language.md 8.3), is part 2b's.
 
 ### 7.5 Refusals
 
@@ -2540,7 +2540,7 @@ K5. The canonical order of a program's statements, in groups separated by one bl
 
 The lowering orders the calls of one phase by these groups first and by the program's order within a group (I3), so a
 program and its printed form lower to one form. The order of declarations within group 9 is the program's: it fixes
-the bodies' ids and the order the engine sums over them, which the cutover's gate compares bit for bit (language.md
+the bodies' ids and the order the engine sums over them, which the cutover's gate compares bit for bit (archive/language.md
 13).
 
 K6. The layout: two spaces of indent a block level; one statement a line (D18); one space around the binary operators
@@ -2831,7 +2831,7 @@ from the parser (review 9).
 ### 9.9 The natural-language front end
 
 T11. A description in words becomes a program through the Claude API (`docs/project/plans/platforms.md`, section 6;
-language.md section 10), in six steps:
+archive/language.md section 10), in six steps:
 
 1. The person describes a world in words.
 2. A model writes a program in language 1.
@@ -2844,7 +2844,7 @@ language.md section 10), in six steps:
 
 The sentences are made from the checked program by the tables alone (T4), so the text the person confirms is the
 program that runs, line for line, and no model stands between the program and its explanation. The defaults are
-listed because each is a choice the description left open; the parameter search of language.md section 7 asks the
+listed because each is a choice the description left open; the parameter search of archive/language.md section 7 asks the
 person for those that change the answers to the questions.
 
 ## 10. The tests
@@ -3185,7 +3185,7 @@ a migrated program (`world.py open worlds/tier0/BALL_DROP.scene --screenshot`).
 
 ### 11.4 The cutover, tier by tier
 
-M10. The cutover of language.md section 13 runs tier by tier in the ladder's order, Tiers 0 and 1 first, each at its
+M10. The cutover of archive/language.md section 13 runs tier by tier in the ladder's order, Tiers 0 and 1 first, each at its
 stop's step 6. A tier's cutover starts when the switch (M8) and the build sprints of the tier's construct rows (section
 12) have landed. On `stop01/language`'s coverage, every preset of Tiers 0 and 1 was written whole: 29 and 40.
 
@@ -3209,7 +3209,7 @@ over `worlds/tierT/KEY.scene`: the title and description from the header, the ti
 M11, the evidence from the evidence lines. The explainer and the saved run are found by the key, as now. An evidence
 function that the program's evidence lines cannot state yet stays a Python function found by the key, listed in the
 tier's record. The preset's build function is deleted in the commit that cuts its tier over. `tests/test_architecture.py`
-gains the rule of language.md 13, item 3: a preset of a tier cut over (the list `CUT_OVER` in
+gains the rule of archive/language.md 13, item 3: a preset of a tier cut over (the list `CUT_OVER` in
 `simulation/presets/__init__.py`) with a Python build function fails.
 
 M15. The call order (D27). Where the gate finds a preset whose readings differ, and its calls differ only in their
@@ -3219,7 +3219,7 @@ table takes that order (a change of the table, gated again over those tiers); ot
 function, and the coordinator decides (item 94).
 
 M16. The measure. `tools/language_coverage.py` counts, by tier, the presets whose source is a program beside those
-whose program is whole, in `docs/lab/language_coverage.md` (language.md 13). After a tier's cutover its first count is
+whose program is whole, in `docs/lab/language_coverage.md` (archive/language.md 13). After a tier's cutover its first count is
 its presets less those its record lists, each with its reason.
 
 ## 12. The build plan
@@ -3379,7 +3379,7 @@ B40.
 ### 12.5 The measure
 
 The measure of the plan is the count of presets whose source is a program, by tier, in
-`docs/lab/language_coverage.md` (M16; language.md 13), beside the count of programs in each state of M5. Before B40 it
+`docs/lab/language_coverage.md` (M16; archive/language.md 13), beside the count of programs in each state of M5. Before B40 it
 is 0 for every tier; each cutover sprint raises its tier's count to the tier's presets less those its record lists.
 
 ### 12.5 Rulings made while building

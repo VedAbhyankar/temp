@@ -1,6 +1,6 @@
 # Tier 5: pass 1 of the window
 
-Written 2026-10-15 by the window's pass lane (`docs/project/plans/window.md`, item 100). This file holds the pass in place of
+Written 2026-10-15 by the window's pass lane (`docs/project/plans/archive/window.md`, item 100). This file holds the pass in place of
 an appendix to either of Tier 5's audits: `tier5_calculus_audit.md` reads the calculus (the dual numbers, the
 integrators, the stated truncations) and `tier5_lohner_audit.md` the enclosure machinery, and both number their
 sprints (S1 to S15, L1s to L8s). The pass reads the rest of the tier (the physics, the data, the presets, the lessons,

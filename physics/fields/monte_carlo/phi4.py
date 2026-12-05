@@ -20,7 +20,7 @@ so the two forms agree when
     m0^2 = 2 ((1 - 2 lam)/kappa - 2),        g = lam / kappa^2.
 
 tests/test_tier17c_phi4.py checks this identity numerically. The hopping kappa is the coefficient of the bond term in
-the form the slice names (docs/project/plans/phase_a_rest.md, slice 19). The normalisation of the paper's own lattice coupling
+the form the slice names (docs/project/plans/archive/phase_a_rest.md, slice 19). The normalisation of the paper's own lattice coupling
 (Schaich and Loinaz, Phys. Rev. D 79, 056008 (2009), arXiv:0902.0045) is to be read from the paper: the abstract
 gives the continuum value lam_crit = lam/m^2 = 10.8 (+0.10, -0.05) in its normalisation, with the previous value 10.26
 (+0.08, -0.04); the paper's lattice table is not transcribed here, so no lattice comparison is made from it.

@@ -738,7 +738,7 @@ carried by the relativistic pusher, springs and all, is left out.
 gives the speed's loss, $7.2131 \mu s a$ day. The remaining $45.7 \mu s a$ day is the clock's height in
 the Earth's potential, G M (1/R − 1/r)/c² of a day, the weak-field term of general relativity,
 which the spec forbids until its own trigger. The plan beyond Tier 13
-(`docs/project/plans/beyond_tier_13.md`) names that tier 15a, clocks in gravity, on the gravitation line
+(`docs/project/plans/archive/beyond_tier_13.md`) names that tier 15a, clocks in gravity, on the gravitation line
 that runs beside the quantum line of Tiers 14a to 14d; the test is its trigger, kept as a strict
 expected failure. Mercury's perihelion, 43″ a century beyond Newton's planets, is the second.
 

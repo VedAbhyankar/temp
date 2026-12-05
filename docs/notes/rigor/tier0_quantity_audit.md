@@ -524,7 +524,7 @@ From the repository root, in Python 3.13 or later:
 
 ## Pass 1 (2026-10-15)
 
-The window's pass over Tier 0 (`docs/project/plans/window.md`, item 100), against the owner's notes of 2026-10-07 to
+The window's pass over Tier 0 (`docs/project/plans/archive/window.md`, item 100), against the owner's notes of 2026-10-07 to
 2026-10-15, CLAUDE.md's directives, `docs/guides/data.md`, `discrete_to_continuous.md`, `creative_mode.md` and `worlds.md`.
 It read `physics/kinematics/` (seven modules), `simulation/presets/tier0.py`, `tier0_history.py` and
 `tier0_thought.py` (22 presets), `docs/notes/tier_notes/tier0.md`, `docs/lab/walkthrough/tier0.md`, `docs/lab/guide/correctness.html`

@@ -10,7 +10,7 @@
 > sweep's gate passes does other work resume, with one exception (2026-10-16, owner item 110): the branch tiers
 > merge into `main` one at a time in tier order, each by its own merge gate (`owner_notes_2026-10-11.md`, item 110).
 > That exception has run its course: by 2026-10-17 every tier from 0 to 19 is on `main`, and the front builds the rest
-> of Phase A (`docs/project/plans/phase_a_rest.md`) while the rear sweeps from Tier 0 (item 111).
+> of Phase A (`docs/project/plans/archive/phase_a_rest.md`) while the rear sweeps from Tier 0 (item 111).
 
 Written on 2026-10-06 for the Claude session that takes this project over, in the cloud or elsewhere, and for the
 project's owner. Read `CLAUDE.md` first (the operating rules, loaded into every session), then this file, then the
@@ -101,7 +101,7 @@ tools/test.sh`. With Deno on the PATH the guide's JavaScript port test runs too.
 
 ## 4. Status
 
-Every tier, as of 2026-10-24: all on `main`, 545 presets. The counts are taken from `simulation.presets.ALL` at `main`'s head (`20d0d1f4`), each preset grouped by the `tier` it carries, one count per tier in the order of `viz/tiers.py`. Phase A is complete: all 28 slices of `docs/project/plans/phase_a_rest.md` are merged (slice 1 as `build/phase-a-m1`, slices 2 to 28 as `build/phase-a-s2` to `build/phase-a-s28`, each by its merge commit on `main`). The column "Sweep" is the state in `docs/project/plans/rigor_sweep.md` section 7; a tier with no row there is noted as having none. `docs/project/plans/status.md` gives each tier's capabilities and data.
+Every tier, as of 2026-10-24: all on `main`, 545 presets. The counts are taken from `simulation.presets.ALL` at `main`'s head (`20d0d1f4`), each preset grouped by the `tier` it carries, one count per tier in the order of `viz/tiers.py`. Phase A is complete: all 28 slices of `docs/project/plans/archive/phase_a_rest.md` are merged (slice 1 as `build/phase-a-m1`, slices 2 to 28 as `build/phase-a-s2` to `build/phase-a-s28`, each by its merge commit on `main`). The column "Sweep" is the state in `docs/project/plans/rigor_sweep.md` section 7; a tier with no row there is noted as having none. `docs/project/plans/status.md` gives each tier's capabilities and data.
 
 | Tier | Subject | Where | State | Sweep |
 |---|---|---|---|---|
@@ -255,7 +255,7 @@ The scoreboard, each figure read from the repository or a run and brought up to 
 | The suite | 441 files, 13.2 CPU hours | 2026-10-25 | `logs/night_20261025_135246/` |
 | Docstrings past six lines | 507 | 2026-11-29 | `tools/worklist.py --json` |
 | The book | 2 chapter maps on main, rewritten in the owner's order, of 46 chapters and 7 interludes | 2026-11-29 | `git ls-files docs/book/maps` (the chapter maps) |
-| Films | 5 made, of 12 flagships and one or more a tier | 2026-10-19 | `docs/project/plans/renderings.md` |
+| Films | 5 made, of 12 flagships and one or more a tier | 2026-10-19 | `docs/project/plans/films.md` |
 | Lab ledger | 10 met, 32 partly, 12 unmet of 54 notes | 2026-11-14 | `docs/lab/FEEDBACK.md` |
 | Bare `math` calls | 658 plain floats, 51 inside a proven bound | 2026-11-29 | `tools/worklist.py --json` |
 | Explainers missing a template section | 74 | 2026-11-29 | `tools/worklist.py --json` |
@@ -314,7 +314,7 @@ Standing facts about the code:
 
 Runs are cached by code hash (`simulation/run_cache.py`, `.cache/runs/`, `RUN_CACHE=0` to turn off, `RUN_CACHE=verify` to compare bit for bit); `tests/test_simulation_presets.py` and `tools/run_preset.py` read through it.
 
-Read first, in order: the banner at the top of this file; `docs/project/plans/rigor_sweep.md`; `docs/project/plans/mathematics_advanced.md`; `docs/project/plans/owner_notes_2026-10-11.md`, items 126 to 133 (the latest decisions, with items 58 to 74 before them); `docs/guides/data.md` (the uncertainty convention and "A model's own error"); `.claude/skills/delegation/SKILL.md`; then `docs/project/plans/status.md`, `docs/project/plans/consolidation.md` (the two speeds, item 111), `docs/project/plans/phase_a_rest.md` and `docs/project/plans/tier15_onward.md`.
+Read first, in order: the banner at the top of this file; `docs/project/plans/rigor_sweep.md`; `docs/project/plans/mathematics_advanced.md`; `docs/project/plans/owner_notes_2026-10-11.md`, items 126 to 133 (the latest decisions, with items 58 to 74 before them); `docs/guides/data.md` (the uncertainty convention and "A model's own error"); `.claude/skills/delegation/SKILL.md`; then `docs/project/plans/status.md`, `docs/project/plans/archive/consolidation.md` (the two speeds, item 111), `docs/project/plans/archive/phase_a_rest.md` and `docs/project/plans/tier15_onward.md`.
 
 The work that stands, in the order it is to be taken up. Done items are cut from this list; each was checked against the history of `main` and the files named.
 
@@ -341,7 +341,7 @@ The work that stands, in the order it is to be taken up. Done items are cut from
    interfaces read `simulation/` alone. Reroute them when stage 2 moves the figures to `figures/`, which the
    architecture test holds to `simulation/`; until then `docs/project/plans/architecture.md` section 11 records the exception.
 4. The book lane (`docs/book/QUEUE.md`, the Opus lane of item 113): next is Chapter 32, waves of matter (G11), after G10 (Chapter 31, `ab35a853`, merged as `f5890473`); G9 (Interlude F) is on `main`. Every task carries the thread from discrete to continuous (`docs/project/plans/discrete_to_continuous.md`, section 4).
-5. The lab lane (owner note 132; `docs/project/plans/consolidation.md` section 3a). Its ledger, `docs/lab/FEEDBACK.md`, is on `main` (2026-11-14): 54 notes, 10 met, 32 partly, 12 unmet, with the per-tier table and the largest gaps. Then the presets and their texts reworked tier by tier from Tier 0's first preset, the lab page built by `tools/build_lab.py`.
+5. The lab lane (owner note 132; `docs/project/plans/archive/consolidation.md` section 3a). Its ledger, `docs/lab/FEEDBACK.md`, is on `main` (2026-11-14): 54 notes, 10 met, 32 partly, 12 unmet, with the per-tier table and the largest gaps. Then the presets and their texts reworked tier by tier from Tier 0's first preset, the lab page built by `tools/build_lab.py`.
 6. The advanced simulations (owner note 133; `docs/project/plans/tier15_onward.md`, Phase B, "Advanced simulations"): wind and weather, air on bodies, water, fire, the solid Earth, soft matter, plasmas, the sky at scale, climate, and life's physics, each judged against the measurement its plan names. Each waits for the restructured engine to reach it.
 7. The guides (owner note 134, `docs/guides/README.md`), work they open: (a) `tools/guard.sh`, a memory guard with
    the lock classes `suite`, `render` and `scratch`, used for the test shards, the films and agents' runs; (b) the
@@ -353,7 +353,7 @@ The work that stands, in the order it is to be taken up. Done items are cut from
    checks `research-guide.md`'s rules: sources in full, a reading log per dossier, claims with their kind, gaps
    tested against a search.
 
-Two speeds run at once (owner item 111, `docs/project/plans/consolidation.md`): the front merges and builds the scope forward; the rear runs the rigour sweep from Tier 0. Each stage is committed and pushed, and this section is brought up to date at the same stop.
+Two speeds run at once (owner item 111, `docs/project/plans/archive/consolidation.md`): the front merges and builds the scope forward; the rear runs the rigour sweep from Tier 0. Each stage is committed and pushed, and this section is brought up to date at the same stop.
 
 ## 9. Moving to the cloud
 

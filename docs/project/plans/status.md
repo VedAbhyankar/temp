@@ -11,8 +11,8 @@ tier but 11b (engine, data and six presets only). Every tier from 0 to 19 is on 
 from `simulation.presets.ALL` at `main`'s head (`20d0d1f4`, 2026-10-24) and grouped by tier; `HANDOVER.md` section 4
 gives each tier's count. Beyond the specification, Phase A's slices were built on their own branches and merged into
 `main` on 2026-10-16 to 19, one at a time in tier order, each by its own gate (item 110). Phase A is complete: all 28
-slices of `phase_a_rest.md` are merged. Tier 13a has its slices 13a.0 to 13a.2.2 and the flows as Scene systems on
-`main` (merged 2026-10-16). The agents work at two speeds (item 111, `consolidation.md`): a front that merges and builds, a rear that runs the
+slices of `archive/phase_a_rest.md` are merged. Tier 13a has its slices 13a.0 to 13a.2.2 and the flows as Scene systems on
+`main` (merged 2026-10-16). The agents work at two speeds (item 111, `archive/consolidation.md`): a front that merges and builds, a rear that runs the
 rigour sweep from Tier 0; the sweep's coverage of every tier is `rigor_sweep.md` section 7. The table below was written on 2026-10-11:
 its "Open now" column is history, and `HANDOVER.md` section 4 holds each tier's present state.
 
@@ -64,7 +64,7 @@ its "Open now" column is history, and `HANDOVER.md` section 4 holds each tier's 
 
 The full plan is `tier15_onward.md` (the owner's items 66 and 67, 2026-10-12). Its three phases:
 
-- Phase A carries the initial design (pure Python, proven ranges) to its limits, and is complete as of 2026-10-24 (all 28 slices of `phase_a_rest.md` merged). Gravitation runs 15a to 15d:
+- Phase A carries the initial design (pure Python, proven ranges) to its limits, and is complete as of 2026-10-24 (all 28 slices of `archive/phase_a_rest.md` merged). Gravitation runs 15a to 15d:
   clocks, Mercury and black-hole orbits, light and its delay, gravitational waves. Quantum runs 14a to 14e: waves of
   matter, the atom, spin and entanglement, quantum statistics, nuclei. Continua are 13a. Then come 16, relativistic
   quantum mechanics; 17, quantum fields (a lattice field, QED and the standard model as calculators against data,

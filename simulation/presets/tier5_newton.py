@@ -1,5 +1,5 @@
 """Tier 5's presets of Newton's world: the scenes of Kepler's, Galileo's, Romer's and Newton's
-time, each set beside the figures of its time and of ours (docs/project/plans/scenarios.md).
+time, each set beside the figures of its time and of ours (docs/project/plans/archive/scenarios.md).
 
 The six planets Kepler knew circle the Sun from the places JPL's mean elements give their
 perihelia; a universe whose gravitation falls as 1 / r³ keeps a third law of its own, the

@@ -2,7 +2,7 @@
 
 This ledger lists every note the owner has given on the presets, their explainers, the lessons (`docs/notes/tier_notes/`),
 the walkthroughs (`docs/lab/walkthrough/`), the guide pages (`docs/lab/guide/pages/`) and the sandbox (`viz/`), with its state
-in the repository on 2026-11-14. It is the lab lane's first step (owner note 132; `docs/project/plans/consolidation.md`
+in the repository on 2026-11-14. It is the lab lane's first step (owner note 132; `docs/project/plans/archive/consolidation.md`
 section 3a). Branch `lab/ledger`, cut from `origin/main` at `b891b525`.
 
 Each state is read from the repository in this pass. Met: the note's requirement holds in the code or the text as
@@ -13,8 +13,8 @@ The counts come from `simulation.presets.ALL` (545 presets, 38 tiers with preset
 `docs/notes/tier_notes/`, `docs/lab/walkthrough/`, `docs/lab/guide/pages/`, `simulation/`, `viz/` and `tools/`. A lesson link is a
 preset key that occurs as a whole word in the lesson file of its tier. The sources are the owner's notes of
 2026-10-07, 2026-10-08, 2026-10-09 and 2026-10-11 (the last holds items 58 to 134), `CLAUDE.md`, `HANDOVER.md`,
-`docs/project/plans/worlds.md`, `docs/project/plans/rigor_sweep.md`, `docs/project/plans/consolidation.md`, `docs/guides/project-style.md`,
-`docs/guides/style-guide.md` and the reviews in `docs/project/reviews/`.
+`docs/project/plans/worlds.md`, `docs/project/plans/rigor_sweep.md`, `docs/project/plans/archive/consolidation.md`, `docs/guides/project-style.md`,
+`docs/guides/style-guide.md` and the reviews in `docs/project/plans/archive/reviews/`.
 
 Ids run L1 to L54 across all the themes. A note that touches two themes sits under the first.
 
@@ -25,7 +25,7 @@ Ids run L1 to L54 across all the themes. A note that touches two themes sits und
 | L1 | owner_notes_2026-10-11.md item 69; worlds.md section 6, rule 1 | Each topic is a family of presets: the base case, the historical apparatus, a sweep, the coupled effect, the breakdown, the alternate universe; advanced tiers get more. | partly | `Preset` has no family field (`simulation/presets/preset.py`, `__slots__`). Per tier, presets that call `scene.bend` (alternate universes) occur in tiers 1, 2, 4, 5, 7, 8, 9, 10, 11a, 11c and 12; history modules in tiers 0, 2, 3, 8 and 11a; a loop in the builder (a proxy for a sweep) in 14 tiers. No tier records all six kinds. |
 | L2 | owner_notes_2026-10-11.md item 69; worlds.md section 6, rule 2 | A preset is a world first, with the proof's minimal model inside it as a check beside the world. | partly | 142 of 545 presets set an `evidence` function (`Preset.evidence`); 403 set none. |
 | L3 | owner_notes_2026-10-11.md item 69; worlds.md section 4 | The benchmark worlds W1 to W8 (the Millennium Bridge, Galileo's workshop, a break at billiards, the solar system 1600 to 2100, Millikan's apparatus, the optical bench, a river with obstacles, a star's life) expressible in under about 100 lines, with the guarantees. | unmet | 0 of 8 built. The word "millennium" occurs in one preset module (`MILLENNIUM_BRIDGE_AS_MEASURED`, three masses on springs). |
-| L4 | owner_notes_2026-10-11.md item 69; worlds.md section 3 | A total, typed world language with parts, bounded generation, materials, fields, rules and events, controllers, instruments and a narrative track. | unmet | `simulation/language/` does not exist. `docs/project/plans/language.md` is the design. |
+| L4 | owner_notes_2026-10-11.md item 69; worlds.md section 3 | A total, typed world language with parts, bounded generation, materials, fields, rules and events, controllers, instruments and a narrative track. | unmet | `simulation/language/` does not exist. `docs/project/plans/archive/language.md` is the design. |
 | L5 | owner_notes_2026-10-08.md item 6 | The same scenario under different regimes, side by side wherever a pair exists: Newtonian against Einstein, classical against quantum, rigid against elastic, instant against retarded. | partly | 5 presets set `compare` (`Preset.compare`), in tiers 0 (2), 1, 2 and 3. |
 | L6 | owner_notes_2026-10-08.md item 14 | A complex preset: a mission end to end, from the launch at the surface through the parking orbit, translunar injection, lunar orbit and the return; Apollo 11 against its mission report by preference. | unmet | The word "apollo" occurs in 3 preset modules. No preset is a launch-to-return sequence, and `docs/project/plans/mission.md` is the plan. |
 | L7 | owner_notes_2026-10-09.md item 27 | A preset shows one part of a larger solution as a complete scenario of its own: the gravity turn alone, the Hohmann transfer alone, the entry corridor alone. | partly | "Hohmann" occurs in 1 preset module. "Gravity turn" and "corridor" occur in none (greps of `simulation/presets/`). |
@@ -56,10 +56,10 @@ The explainers are in `simulation/presets/explainers/`, one file per preset key.
 
 | id | source | what it asks | state | evidence |
 | --- | --- | --- | --- | --- |
-| L21 | docs/project/reviews/rigor-g1-p12.md, item 1 | The explainer CLIFF_LAUNCH solves with the g of its run, not 9.8 m/s². | met | 0 literal "9.8" occurrences; 3 of "9.820". |
-| L22 | docs/project/reviews/rigor-g1-p12.md, item 2 | BALL_FROM_A_MOVING_CART and GALILEOS_CHORDS: each figure read against its run with `tools/run_preset.py`. | partly | 9 and 3 literal "9.8" occurrences remain. The check against the run is not recorded in the repository. |
-| L23 | docs/project/reviews/rigor-g1-p12.md, item 3 | `simulation/presets/tier1_handedness.py` takes g from the planet record or keeps the literal with its reason. | met | 0 occurrences of "9.8" in that module. |
-| L24 | docs/project/reviews/docs-tier-notes-format.md, item 2 | Preset names and assumption ids are kept in plain characters; LAUNCH_45 became LAUNCH₄5 in one review. | partly | 14 tier-note files contain subscript digits. Whether a preset key or an id is still altered was not checked in this pass. |
+| L21 | docs/project/plans/archive/reviews/rigor-g1-p12.md, item 1 | The explainer CLIFF_LAUNCH solves with the g of its run, not 9.8 m/s². | met | 0 literal "9.8" occurrences; 3 of "9.820". |
+| L22 | docs/project/plans/archive/reviews/rigor-g1-p12.md, item 2 | BALL_FROM_A_MOVING_CART and GALILEOS_CHORDS: each figure read against its run with `tools/run_preset.py`. | partly | 9 and 3 literal "9.8" occurrences remain. The check against the run is not recorded in the repository. |
+| L23 | docs/project/plans/archive/reviews/rigor-g1-p12.md, item 3 | `simulation/presets/tier1_handedness.py` takes g from the planet record or keeps the literal with its reason. | met | 0 occurrences of "9.8" in that module. |
+| L24 | docs/project/plans/archive/reviews/docs-tier-notes-format.md, item 2 | Preset names and assumption ids are kept in plain characters; LAUNCH_45 became LAUNCH₄5 in one review. | partly | 14 tier-note files contain subscript digits. Whether a preset key or an id is still altered was not checked in this pass. |
 
 ## 4. Lessons, walkthroughs, the guide and the lab
 
@@ -68,7 +68,7 @@ The explainers are in `simulation/presets/explainers/`, one file per preset key.
 | L25 | project-style.md, "The tier notes" | Every preset the notes discuss is linked as `[Name](preset:KEY)`. | partly | 541 of 545 presets are named in their tier's notes or another tier's notes. Not named: PHI4_CORRELATION_LENGTH (tier 17c), FIRST_ROW_UNITARITY, OCTET_GMO_RESIDUAL and ALPHA_S_RUNNING (tier 17d). HANDOVER.md section 8 lists 16 unlinked presets; the grep finds these 4 and the other 12 named in their tier's notes. 908 `(preset:KEY)` links occur in 38 files. |
 | L26 | CLAUDE.md and HANDOVER.md section 6, "a granular walkthrough committed with the tier" | Every tier has a granular walkthrough in `docs/lab/walkthrough/`. | partly | 16 tiers have one (0 to 10, 11a, 11c, 11d, 12, 13b). 23 tiers have none: 11b, 13a, 14a to 14e, 15a to 15d, 16a to 16c, 17a to 17d, 18a to 18d and 19. |
 | L27 | CLAUDE.md and HANDOVER.md section 6, "a guide page for its hardest parts" | Every tier's hardest part has a guide page in `docs/lab/guide/pages/`. | partly | 20 pages cover 14 tiers (1 to 10, 11a, 11c, 12, 13b). 25 tiers have none: 0, 11b, 11d, 13a, 14a to 14e, 15a to 15d, 16a to 16c, 17a to 17d, 18a to 18d and 19. |
-| L28 | owner_notes_2026-10-08.md item 2 | A historical result is told in full (question, setup, procedure, numbers as recorded, reduction, uncertainty) before its modern form, in the lessons as in the book. | partly | `docs/project/plans/historical_presets.md` audits 194 examples. 34 of them name no preset. The lessons were not read for the full account in this pass. |
+| L28 | owner_notes_2026-10-08.md item 2 | A historical result is told in full (question, setup, procedure, numbers as recorded, reduction, uncertainty) before its modern form, in the lessons as in the book. | partly | `docs/project/plans/archive/historical_presets.md` audits 194 examples. 34 of them name no preset. The lessons were not read for the full account in this pass. |
 | L29 | owner_notes_2026-10-07.md, "Every historical example a preset" | Every historical example in the book and the lessons has a preset that shows it as it was. | partly | The owner's named examples exist as presets: Galileo's folio 116v (`GALILEOS_FOLIO_116V`), Newton's cannon (`NEWTONS_CANNON`), Cavendish (`CAVENDISH_WEIGHS_THE_EARTH`), Foucault (three pendulum presets and the Pantheon), Atwood (`ATWOODS_MACHINE`), Robins (`ROBINS_PENDULUM`), Huygens (`HUYGENS_CENTRIFUGA`, `HUYGENS_AND_WREN`). The 34 audit rows with no preset remain. |
 | L30 | owner_notes_2026-10-08.md item 3 | No quantity appears without how it was found, with its measurements and uncertainty. | partly | 97 dataset modules in `simulation/datasets/`. The per-quantity account in the lessons was not checked. |
 | L31 | worlds.md section 6, rule 3; owner_notes_2026-10-11.md item 69 | A lesson is built around its runs: the run told stage by stage, each stage with its figure from the run. | partly | 31 of 39 tier-note files hold a "t = " line. The stage structure of each lesson was not read in this pass. |
@@ -192,7 +192,7 @@ walkthrough, 14 a guide page; 39 tier-note files.
 
 ## 13. Not covered in this pass
 
-The tests were not run, so no preset's run was re-checked, and the 22 lesson links that HANDOVER.md section 8 records as failing "loads that very scene" were not re-verified. The per-explainer arithmetic was not checked beyond the literal 9.8 count. Owner notes items 16 and 17 of 2026-10-08 and item 42 of 2026-10-09 were not judged for presets. The review `docs/project/reviews/build-phase-a-s19.md` (the continuum passage of tier 17c) and `book-ch18.md` (COPPER_PIPE_BRAKE) were not checked. The roaming worlds of items 115 to 122 are not in the ledger.
+The tests were not run, so no preset's run was re-checked, and the 22 lesson links that HANDOVER.md section 8 records as failing "loads that very scene" were not re-verified. The per-explainer arithmetic was not checked beyond the literal 9.8 count. Owner notes items 16 and 17 of 2026-10-08 and item 42 of 2026-10-09 were not judged for presets. The review `docs/project/plans/archive/reviews/build-phase-a-s19.md` (the continuum passage of tier 17c) and `book-ch18.md` (COPPER_PIPE_BRAKE) were not checked. The roaming worlds of items 115 to 122 are not in the ledger.
 
 ## 14. The order of work
 

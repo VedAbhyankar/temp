@@ -1,9 +1,9 @@
 # The plan from Tier 15 onward
 
 Written 2026-10-12 by the coordinating session from the owner's decisions of that day
-(`owner_notes_2026-10-11.md`, items 66 and 67). It replaces the "where to stop" of `beyond_tier_13.md` (sections 12
+(`owner_notes_2026-10-11.md`, items 66 and 67). It replaces the "where to stop" of `archive/beyond_tier_13.md` (sections 12
 and 13) and the timing of `architecture.md` (section 8). Tiers 14a to 15d keep their detailed plans in
-`beyond_tier_13.md`.
+`archive/beyond_tier_13.md`.
 
 ## Three phases
 

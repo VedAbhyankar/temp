@@ -2,7 +2,7 @@
 on the ground (Ashby, 2003). Tier 13b's clocks run at a rate set by speed alone, so the
 satellite's clock loses 7.2131 μs a day; the clock's height in the Earth's potential, general
 relativity's weak-field term, is outside the spec until its own trigger (Tier 15a of
-docs/project/plans/beyond_tier_13.md, clocks in gravity). Kept as a strict expected failure."""
+docs/project/plans/archive/beyond_tier_13.md, clocks in gravity). Kept as a strict expected failure."""
 
 import pytest
 

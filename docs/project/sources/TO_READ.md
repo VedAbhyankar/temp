@@ -381,7 +381,7 @@ Traced on 2026-10-07; Euler's chapter (in Bruce's translation), Hairer, Lubich a
 - The histories of the implicit midpoint rule, the trapezoid, midpoint and Gauss–Legendre rules, Cholesky's factorization, Newton's method, and ε-inflation (S. M. Rump, 1983, as `krawczyk.inflated_krawczyk` names it).
 - Euler's Latin text of §§650–654 (Opera Omnia I.11), read here only in Bruce's translation.
 
-## Collisions (`docs/project/plans/scenarios.md`, the collisions table)
+## Collisions (`docs/project/plans/archive/scenarios.md`, the collisions table)
 
 Traced on 2026-10-07. The session's network reached a web search and no source page: every fetch of Wikisource,
 Gutenberg, archive.org, arXiv and the publishers was refused by the proxy. Each figure below was seen only in a
@@ -407,7 +407,7 @@ The paper (R. C. Miller and P. Kusch, "Velocity Distributions in Potassium and T
 - What V is reduced by: the figure's axis puts the maximum at 1.0, and the abstract speaks of 0.3 to 2.5 times "the most probable velocity in the oven"; the paper's definition of V is unread.
 - The deviation from the deduced distribution, and its cause. The secondary quotes the paper: "It is seen that the largest discrepancies occur on the high velocity side of the maximum, where there is a small excess of atoms in the experimental distribution. It should be noted that the experimental points could be plotted with the high velocity side matched to the theoretical curve." The brief for this work spoke of a deviation at low speeds attributed to collisions near the slit; no source read attributes it to collisions near the slit, and the paper's wording on the low side, and on any collisions near the slit, is unread. The potassium data and the paper's other figures are unread too.
 
-## Tier 5, Newton's world (`docs/project/plans/scenarios.md`)
+## Tier 5, Newton's world (`docs/project/plans/archive/scenarios.md`)
 
 Traced on 2026-10-07 by web search and fetch (the Internet Archive, Wikisource, JPL, NASA, IERS). "Out" marks a
 figure left out of every comparison until it is read.
@@ -589,7 +589,7 @@ Written 2026-10-19. Still to read:
 | The page of Alväger et al. that holds the speed of the pions' gamma rays | T. Alväger et al., *Physics Letters* 12 (1964), 260–262 | Chapter 23 cites p. 260, the record p. 261 |
 | 14e.3 Borexino's pp flux, (6.6 ± 0.7) × 10¹⁰ cm⁻² s⁻¹, and its stat and syst split | Borexino Collaboration, *Nature* 512, 383 (2014), doi:10.1038/nature13702 | UNVERIFIED: read from a 2015 slide summary; nature.com redirected to a login on 2026-10-19 |
 
-## Tier 19.2 (`docs/notes/tier_notes/tier19.md`, section 19.2; slice 6 of `docs/project/plans/phase_a_rest.md`)
+## Tier 19.2 (`docs/notes/tier_notes/tier19.md`, section 19.2; slice 6 of `docs/project/plans/archive/phase_a_rest.md`)
 
 Traced on 2026-10-19 by a PDF text extraction in the build. A source listed here is not cited for a figure in the
 code's docstrings beyond the name and the page to read.

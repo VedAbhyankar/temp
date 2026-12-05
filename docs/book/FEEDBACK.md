@@ -2,7 +2,7 @@
 
 Every fix, complaint, comment and rule the owner has given on the book, gathered from every note and from the
 documents of the sessions that wrote it (owner item 113, `docs/project/plans/owner_notes_2026-10-11.md`;
-`docs/project/plans/consolidation.md`, section 3). Each entry gives its source, what it asks, and its state in the text on
+`docs/project/plans/archive/consolidation.md`, section 3). Each entry gives its source, what it asks, and its state in the text on
 `main` at `aea1e7dd` (2026-10-17): met, partly, or unmet, with a place that shows the state. The chapters are
 rewritten against this ledger, Chapter 1 first; a rewrite updates the state of each entry it meets, in the commit
 that meets it.
@@ -38,7 +38,7 @@ of 2026-10-16 and the faults counted on the present text.
 | REL | `docs/project/plans/book_relay.md`, by date and row |
 | DC | `docs/project/plans/discrete_to_continuous.md`, section 4 |
 | HR | `docs/project/plans/history_roadtree.md` |
-| CO | `docs/project/plans/consolidation.md`, section 3 (the owner's judgement of 2026-10-16) |
+| CO | `docs/project/plans/archive/consolidation.md`, section 3 (the owner's judgement of 2026-10-16) |
 | RV | the review record in `.claude/skills/delegation/SKILL.md`, by date and task |
 | HO | `HANDOVER.md`, the book's rows |
 
@@ -98,7 +98,7 @@ of 2026-10-16 and the faults counted on the present text.
 | H5 | 08s.3; SP B2.6 | No quantity without how it was found: the Moon's distance (Aristarchus to laser ranging), g, G, the AU, c, e, the planets' masses, Avogadro's number | partly | "Aristarchus" and "Hipparchus" appear nowhere; Chapter 17 tells Millikan; Chapter 1 quotes G and g₀ with no account of their measurement |
 | H6 | 11.59 | The philosophy of conserved quantities, and the decisions that gave a mathematical quantity physical standing (Planck's elements, relativistic momentum, spin, Dirac's delta, the displacement current, vis viva) told with what the evidence later showed | partly | Chapter 19 tells the displacement current; the rest wait for their chapters |
 | H7 | 07i.5; 07w.6 | The history of potentials and of momentum and vis viva: Newton, Lagrange, Laplace, Green, Gauss, Hamilton, Noether; Descartes, Huygens, Wallis and Wren, Leibniz, 's Gravesande, du Châtelet, Coriolis, Helmholtz | partly | Chapter 5 names vis viva; Green's "potential function" and Coriolis's "travail" are absent |
-| H8 | 07h.1; SP B1.12 | Every historical example has a preset of that example as it was | partly | `docs/project/plans/historical_presets.md`; Chapter 1's Patriot and Archimedes have none |
+| H8 | 07h.1; SP B1.12 | Every historical example has a preset of that example as it was | partly | `docs/project/plans/archive/historical_presets.md`; Chapter 1's Patriot and Archimedes have none |
 | H9 | BS Evidence; SP B5.1 | A story the sources do not support (Pisa, the apple) told as the story it is, with its origin | partly | Chapter 2 |
 | H10 | 08s.6 | The story told with the people and the stakes | partly | Chapter 1's Patriot and Mars Climate Orbiter (met); Dedekind's Zürich lecture of 1858 (met) |
 

@@ -3644,7 +3644,7 @@ class Scene(
         reaches outside the start's horizon, from the state at the step's end (x, v) back over
         tau, x - v tau + ½ a tau², exact by the same mean while a(s) lies in a's range over the
         moment's window: the acceleration the plan brackets the moment by (`_contact_plan`), so
-        the place has the moment's own standing (docs/project/plans/contact_in_step.md, item 6).
+        the place has the moment's own standing (docs/project/plans/archive/contact_in_step.md, item 6).
         None where the moment has no range."""
         if tau is None:
             return None

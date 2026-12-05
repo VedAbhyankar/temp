@@ -16,7 +16,7 @@ part's sections are numbered P1 to P7; a section named by a number alone is the 
 construct table, section 2.1 its notation).
 
 The sources read for this part: notes 159 and 160; the specification's sections 0, 2.8, 2.9, 3.3, 3.4, 3.6, 5, 6 and
-7; `docs/project/plans/language.md`; `physics/tiers.py`; the registries `physics/assumptions/tier*.py` and
+7; `docs/project/plans/archive/language.md`; `physics/tiers.py`; the registries `physics/assumptions/tier*.py` and
 `simulation/tier_assumptions/` (625 assumptions, listed on 2026-12-01); and the Scene's 174 building calls named
 `add_*` and `set_*` with the four `schedule_*` calls, read from `simulation/scene.py` and its mixins by
 `inspect` on `language/design` at `9ffa8b65`. The runs of section P3 are scratch scripts that build a Scene through its
@@ -999,7 +999,7 @@ A word or a number that is a choice of the model. Each is listed below with its 
 
 K-26. The step is derived. A program with no `step` line runs its questions at 10⁻² s, then at 10⁻³ s, at 10⁻⁴ s and
 at 10⁻⁵ s, and takes the largest of these steps at which each asked reading's range is no wider than 10⁻³ of its
-magnitude, or than the reading's stated tolerance where an `ask ... within` gives one (language.md 7.3). The
+magnitude, or than the reading's stated tolerance where an `ask ... within` gives one (archive/language.md 7.3). The
 search stops at the first step that meets the bound, at 10⁻⁵ s, or where the next run would pass `RUN_STEP_LIMIT`
 (A0.33); the default record gives the step, the widths at each step tried, and the bound. The drop's landing at
 0.01 s has a relative width of 5.4 × 10⁻³ and at 1 ms of 5.4 × 10⁻⁴, so the derived step is 1 ms, `BALL_DROP`'s own

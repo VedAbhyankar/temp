@@ -5,7 +5,7 @@ All five are calculator presets, as Tier 14d's are: the packet's spreading and t
 simulation/wave_runs.py (the engine's grid, Crank-Nicolson, with Richardson's declared error), the beams and the
 wavelengths are the closed forms of physics/quantum/waves, and the Davisson record is read from
 simulation/datasets/electron_waves.py. The Scene holds one body at rest, whose motion plays no part in the numbers. No
-wave is drawn: the wave view waits on slice 14a.3 of docs/project/plans/phase_a_rest.md.
+wave is drawn: the wave view waits on slice 14a.3 of docs/project/plans/archive/phase_a_rest.md.
 """
 
 from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, decimal

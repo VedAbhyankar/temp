@@ -421,7 +421,7 @@ Three questions:
 
 ## Pass 1 (2026-10-15)
 
-The window's pass over Tier 6 (`docs/project/plans/window.md`, item 100), against the owner's notes of 2026-10-07 to
+The window's pass over Tier 6 (`docs/project/plans/archive/window.md`, item 100), against the owner's notes of 2026-10-07 to
 2026-10-15, CLAUDE.md's directives, `docs/guides/data.md`, `discrete_to_continuous.md`, `creative_mode.md` and `worlds.md`.
 It read `physics/rotation/` (twelve modules), `simulation/presets/tier6.py`, `tier6_3d.py` and `tier6_thought.py`
 (17 presets), `docs/notes/tier_notes/tier6.md` (357 lines), `docs/lab/walkthrough/tier6.md`, the guide pages

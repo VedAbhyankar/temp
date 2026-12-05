@@ -1,6 +1,6 @@
 # Tier 18d: the linear growth of structure and the Jeans length
 
-Slice 15 of `docs/project/plans/phase_a_rest.md`. Code: `physics/cosmology/growth/` (`growth.py`, `jeans.py`, `assumptions.py`);
+Slice 15 of `docs/project/plans/archive/phase_a_rest.md`. Code: `physics/cosmology/growth/` (`growth.py`, `jeans.py`, `assumptions.py`);
 presets: `simulation/presets/tier18d.py` (GROWTH_BASE, JEANS_DECOUPLING) with explainers in
 `simulation/presets/explainers/`; tests: `tests/test_tier18d_growth.py`, `tests/test_tier18d_presets.py`.
 

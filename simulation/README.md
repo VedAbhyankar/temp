@@ -9,7 +9,7 @@ Holds:
 - The readings, `*_readings.py`: what a run reports, each figure with its range.
 - `presets/`: one preset per scenario, with the explainers in `presets/explainers/`.
 - `datasets/`: the records of measured figures, each with its source and its uncertainty.
-- `language/`: the world language, the lexer, the parser, the compiler and the program. Its plan is `docs/project/plans/language.md`.
+- `language/`: the world language, the lexer, the parser, the compiler and the program. Its plan is `docs/project/plans/archive/language.md`.
 - `tier_assumptions/`: the assumptions the scene enforces, by tier.
 
 Reading order: `scene.py`, `world.py`, a preset in `presets/`, its record in `datasets/`, then `language/`.

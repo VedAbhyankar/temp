@@ -32,7 +32,7 @@ adds, the breakdown, and an alternate universe in which the law is bent, so the 
 
 The third is the language. A world is a short program the reader can write: bodies, fields, laws watched, a stop,
 questions asked of the run. The compiler checks dimensions and tiers at the line where they fail and makes the
-Scene's calls. Every preset becomes such a program, tier by tier at each stop (the cutover, `language.md` section 13): the
+Scene's calls. Every preset becomes such a program, tier by tier at each stop (the cutover, `archive/language.md` section 13): the
 program is the preset's source and the Python build function is deleted. At the end every world, film and problem is
 written in it and measured against benchmark worlds.
 
