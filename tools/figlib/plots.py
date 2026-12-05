@@ -69,6 +69,17 @@ def _key_columns(entries, size, rows):
     return columns, widths, sum(widths) + 14 * (len(columns) - 1)
 
 
+def _along(px):
+    """The pixel polyline with a mark every 3 px along its segments, so that a key is kept clear of the drawn line
+    between sparse samples, not only of the samples."""
+    out = list(px[:1])
+    for (x0, y0), (x1, y1) in zip(px, px[1:]):
+        n = int(max(abs(x1 - x0), abs(y1 - y0)) // 3)
+        out += [(x0 + (x1 - x0) * k / (n + 1), y0 + (y1 - y0) * k / (n + 1)) for k in range(1, n + 1)]
+        out.append((x1, y1))
+    return out
+
+
 def _legend(placer, frame, entries, avoid_px, size=10):
     """A key at the corner of the plotting area where the fewest drawn marks lie. A key taller than the
     plotting area is laid in columns of the rows the height holds; graph lays a key too wide for the area
@@ -167,7 +178,7 @@ def graph(curves, *, xlim, ylim, xticks, yticks, xlabel, ylabel, points=(), widt
             xs = [p[0] for p in c["pts"]]
             out.append(band(frame, xs, c["band"][0], c["band"][1], c.get("ink", "range")))
         out.append(line(frame, c["pts"], c.get("ink", "range"), 2.0, c.get("dash")))
-        drawn += [(frame.x(a), frame.y(b)) for a, b in c["pts"]]
+        drawn += _along([(frame.x(a), frame.y(b)) for a, b in c["pts"]])
     for d in points:
         for x, y, lo, hi in d["pts"]:
             out.append(bar(frame, x, lo, hi, d.get("ink", "truth")))
