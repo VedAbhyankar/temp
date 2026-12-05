@@ -402,6 +402,12 @@ def plot_figure(fields):
             xs = [a + (b - a) * k / 160 for k in range(161)]
             pts = [(x, eval(expression, {"__builtins__": {}, "math": math}, {"x": x})) for x in xs]  # noqa: S307
             curves.append(dict(pts=pts, ink=page_ink(len(curves)), label=name, dash=parts[4] if len(parts) > 4 else None))
+        elif n == "path":  # a curve given by its two coordinates in a parameter t: name | x(t) | y(t) | from | to
+            name, a, b = parts[0], float(parts[3]), float(parts[4])
+            ts = [a + (b - a) * k / 160 for k in range(161)]
+            env = {"__builtins__": {}, "math": math}
+            pts = [(eval(parts[1], env, {"t": t}), eval(parts[2], env, {"t": t})) for t in ts]  # noqa: S307
+            curves.append(dict(pts=pts, ink=page_ink(len(curves)), label=name, dash=parts[5] if len(parts) > 5 else None))
         elif n == "point":
             x, y = float(parts[1]), float(parts[2])
             err = float(parts[3]) if len(parts) > 3 else 0.0
