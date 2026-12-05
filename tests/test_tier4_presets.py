@@ -134,10 +134,13 @@ def test_the_ping_pong_ball_leaves_at_nearly_three_times_the_speed_of_the_fall()
     # resolved at the step's end, V + g τ) by -1.4e-3 m/s, inside both ranges.
     [floor] = [row for row in rows if row["bodies"] == ["Heavy body", "Basketball"]][:1]
     bounce = floor["velocities_after"][1]["components"][1]["radius"]
-    assert 9.7e-4 < bounce < 9.9e-4
-    assert abs(leaving["value"] - 13.21671) < 1e-4
-    assert abs(leaving["radius"] - 1.99104 * bounce) < 2e-6 and leaving["radius"] < 3.91e-3
-    assert abs(place(scene, "Ping-pong ball", 1).value - 9.15548) < 1e-4
+    # A6.1: the bodies step by the action; the basketball's place range is 1e-10 m, not Euler's 0.22 mm, so the
+    # floor bounce's window and the error it carries shrink (1.5e-7 m/s); 13.21574 m/s is the closed form's
+    # 4.43164 (3 m1 - m2)/(m1 + m2) with the first bounce's 4.43164 m/s; Euler's 13.21671 lagged by 1e-3 m/s
+    assert bounce < 1e-6
+    assert abs(leaving["value"] - 13.21574) < 1e-5
+    assert leaving["radius"] < 1e-6
+    assert abs(place(scene, "Ping-pong ball", 1).value - 9.15282) < 1e-4  # A6.1: Euler's 9.15548 lagged
     assert all(row["validated"] for row in readings.event_rows(scene))
 
 
@@ -170,7 +173,8 @@ def centre(scene):
 def test_the_centre_of_mass_of_horse_and_baron_falls_as_the_stone():
     scene = ran("MUNCHHAUSEN")
     assert abs(centre(scene).value - place(scene, "Stone", 1).value) < 1e-9
-    assert abs(centre(scene).value - 1.03531) < 1e-5
+    # A6.1: the action's step is exact under a constant pull; Euler's 1.03531 lagged by 1/2 g h t = 2.95 mm
+    assert abs(centre(scene).value - 1.03236) < 1e-5
 
 
 def test_try_a_heave_of_12000N_still_leaves_the_centre_with_the_stone():
@@ -179,7 +183,7 @@ def test_try_a_heave_of_12000N_still_leaves_the_centre_with_the_stone():
     heave = Vector2(0.0 * NEWTON, decimal("12000", NEWTON))
     scene.set_force_pair(bodies["Horse"].id, bodies["Baron"].id, "heave", heave)
     run(scene)
-    assert abs(centre(scene).value - 1.03531) < 1e-5
+    assert abs(centre(scene).value - 1.03236) < 1e-5  # A6.1: Euler's 1.03531 lagged by 1/2 g h t
 
 
 def test_newton_agrees_with_his_pendulums_and_descartes_misses_them():

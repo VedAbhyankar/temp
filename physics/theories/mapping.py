@@ -1,4 +1,4 @@
-"""The assumptions of Tiers 0, 1, 2 and 10 placed on the tree of theories, and the fitted laws marked.
+"""The assumptions of Tiers 0, 1, 2, 4 and 10 placed on the tree of theories, and the fitted laws marked.
 
 Each registry id is one of:
 - a limit: an edge of the tree, (LIMIT, (child, parent)), the assumption holding where that edge's small parameters
@@ -16,7 +16,7 @@ The tree's own module only.
 
 from physics.theories.tree import CORE, FIELDS, NEWTONIAN, POST_NEWTONIAN, RIGID
 
-TIER = (19, "")  # it places the registries of Tiers 0, 1, 2 and 10 on the tree
+TIER = (19, "")  # it places the registries of Tiers 0, 1, 2, 4 and 10 on the tree
 
 LIMIT, IDEALIZATION, PRINCIPLE, METHOD, FITTED = "limit", "idealization", "principle", "method", "fitted"
 _SLOW = (LIMIT, (NEWTONIAN, POST_NEWTONIAN))  # v/c and Phi/c^2 small
@@ -97,6 +97,16 @@ PLACES = {
     "A10.3": (PRINCIPLE, "the mass matrix positive definite"),
     "A10.4": _RIGID,  # holonomic constraints: rods and tracks rigid
     "A10.5": (PRINCIPLE, "the Hamiltonian as the Legendre transform"),
+    # Tier 4 (decision A6.5)
+    "A4.1": _SLOW,  # p = m v: the relativistic momentum's limit, (v/c)^2/2
+    "A4.2": (PRINCIPLE, "an impulse is the change of momentum"),
+    "A4.3": (PRINCIPLE, "Noether: translation symmetry keeps the total momentum"),
+    "A4.4": (IDEALIZATION, "a rigid sphere: a radius says only whether two bodies touch"),
+    "A4.5": _RIGID,  # an instant impact: the contact time over the step, the rigid body's v/c_s
+    "A4.6": (FITTED, "restitution one, Newton's law of impact; also the limit of a stiff repulsion"),
+    "A4.7": (FITTED, "restitution zero, Newton's law of impact: the bodies stick"),
+    "A4.13": (IDEALIZATION, "a rocket's mass shed in parcels at the exhaust velocity"),
+    "A4.14": (IDEALIZATION, "a stage dropped at one place and one velocity"),
     "A10.6": (PRINCIPLE, "Noether: a symmetry of L keeps a quantity"),
     "A10.7": (METHOD, "a symplectic step checked"),
     "A10.8": (METHOD, "Krawczyk's test for an implicit step"),
@@ -113,6 +123,8 @@ PLACES = {
 FITTED_LAWS = {
     "A0.45": "v = k x, a rate taken as given",
     "A0.50": "a landing that stays, restitution zero",
+    "A4.6": "restitution one, Newton's law of impact",
+    "A4.7": "restitution zero, Newton's law of impact",
     "A7.6": "restitution, a coefficient read from the bounce",
     "A7.23": "a restitution falling with the impact speed, fitted",
     "A8.1": "Coulomb's friction at a point",

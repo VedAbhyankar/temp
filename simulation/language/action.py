@@ -61,9 +61,16 @@ FIELD_CALLS = ("set_planet", "schedule_acceleration", "set_gravity", "set_field_
 # switch does the work dH/dt = -dL/dt (A3.10). The fields a switch may name, and the key of each window's params.
 SWITCHED_FIELDS = {"planet": "pull", "uniform field": "a"}
 NONVARIATIONAL_CALLS = ("rest_when",)
+# Tier 4: an impact is a unilateral constraint |x1 - x2| >= r1 + r2 with an impact law at it (A4.8, A4.9): elastic
+# (e = 1, the limit of a stiff repulsion, energy kept) or stick (e = 0, perfectly inelastic). The restitution is a
+# fitted law that the root does not derive (physics/theories/mapping.py). A rocket's mass falls as it burns: the
+# exhaust takes momentum away, so the rocket alone has no L = T - U of a fixed mass (A4.13); the engine steps it.
+IMPACT_LAWS = {"elastic": 1.0, "stick": 0.0}
+ROCKET_CALLS = ("add_stage", "set_thrust_turning")
 STEP_BY_ACTION = True  # the bodies with a mass step by their action (A10.9); tools/language_parity.py turns it off
 # for the side it compares against, today's closed forms
-ACTION_TIERS = ("0", "1", "2", "3")  # the tiers whose programs lower through the IR (section 5; Tier 2 in A5, 3 in A6)
+ACTION_TIERS = ("0", "1", "2", "3", "4")  # the tiers whose programs lower through the IR (section 5; Tier 2 in A5,
+# 3 and 4 in A6)
 
 
 class NotAction(Exception):
@@ -194,6 +201,28 @@ def from_form(form: F.Form) -> ActionWorld:
             terms.append(Part("scheduled field", f"a field added to {body}'s from a moment", (body,), data, index))
         elif method in FORCE_CALLS:
             terms.append(_force_part(call, index))
+        elif method == "set_collisions":
+            kind = _text(_value(call, "kind"))
+            if kind in (None, "none"):
+                apparatus.append(Part("setting", method, data={}, origin=index))
+            elif kind in IMPACT_LAWS:
+                nonvariational.append(_impact_law(kind, index))
+            else:
+                raise NotAction(f"collisions {kind}: a contact of shapes is Tier 7's, outside the action yet")
+        elif method == "add_rocket":
+            name = _text(_value(call, "name"))
+            particles.append(Particle(name, _value(call, "x"), _value(call, "v"), _value(call, "payload"), "rocket",
+                                      index))
+            nonvariational.append(Part("variable mass", f"{name}, a rocket: its mass falls as it burns and the exhaust "
+                                       "takes momentum away (A4.13); no L of a fixed mass holds it, and the engine "
+                                       "steps it", (name,), {}, index))
+        elif method in ROCKET_CALLS:
+            apparatus.append(Part("apparatus", method, origin=index))
+        elif method == "unregister":
+            body = _ref_name(_value(call, "object_id"))
+            name = _text(_value(call, "name"))
+            terms.append(Part("out of a field", f"{body} is out of the {name}'s field: no term of it in {body}'s U",
+                              (body,), {"name": name}, index))
         elif method in NONVARIATIONAL_CALLS:
             body = _ref_name(_value(call, "object_id"))
             nonvariational.append(Part("impact", f"{body} comes to rest where its watch fires (a perfectly inelastic "
@@ -219,6 +248,16 @@ def from_form(form: F.Form) -> ActionWorld:
     theory = "galilean" if bends else "newtonian"
     return ActionWorld(theory, form.axes, tuple(particles), (), tuple(terms), tuple(constraints),
                        tuple(nonvariational), tuple(apparatus), tuple(str(b) for b in bends), form)
+
+
+def _impact_law(kind, index):
+    """Tier 4's impact law at the unilateral constraint of each pair of bodies with a radius (A4.8, A4.9)."""
+    e = IMPACT_LAWS[kind]
+    what = ("elastic, e = 1: the limit of a stiff repulsion, so T is kept across the impact" if e == 1.0 else
+            "perfectly inelastic, e = 0: the bodies stick, and T falls by mu |v_rel|^2 / 2")
+    return Part("impact law", f"impacts at |x1 - x2| = r1 + r2, a unilateral constraint, by Newton's restitution, "
+                f"{what}; a fitted law that the root does not derive (A4.8); momentum is kept across each impact by "
+                "translation symmetry (A4.10)", (), {"kind": kind, "e": e}, index)
 
 
 def _force_part(call, index):
@@ -312,11 +351,22 @@ def calls(world: ActionWorld) -> tuple:
     unstepped = any(b in world.bends for b in UNSTEPPED_BENDS) or named_integrator(world) is not None
     for particle in world.free if STEP_BY_ACTION and not unstepped else ():  # a body with a mass steps by its action's Stormer-Verlet (A10.9); a body with no
         # mass, its acceleration given, keeps the closed form: a zero-degree-of-freedom constraint x(t), exact
-        if particle.mass is not None and particle.place is not None and particle.velocity is not None:
+        if particle.mass is not None and particle.place is not None and particle.velocity is not None \
+                and not _negative(particle):  # A2.2 bent: an indefinite kinetic term, the engine steps it (A6.7)
             made = form.calls[particle.origin]
             out.append(F.Call("step_by_action", made.phase, made.word, made.span,
                               {"object_id": F.Argument(F.Reference("body", particle.name))}))
     return tuple(out)
+
+
+def _negative(particle):
+    """Whether a particle's mass may be below zero (A2.2 bent): its kinetic term is not positive definite."""
+    return particle.mass is not None and particle.mass.to_quantity().lower < 0.0
+
+
+def _unpulled(world, name, field="planet"):
+    """Whether a body was taken out of a field (`unregister`, A5.15)."""
+    return any(t.kind == "out of a field" and t.bodies == (name,) and t.data["name"] == field for t in world.terms)
 
 
 def named_integrator(world):
@@ -458,7 +508,7 @@ def systems(world: ActionWorld) -> tuple:
             continue
         q = _components(particle.place, axes)
         q_dot = _components(particle.velocity, axes)
-        if q is None or q_dot is None:
+        if q is None or q_dot is None or _negative(particle):  # A2.2 bent: no positive M (A6.7)
             continue
         params = {"m": particle.mass.to_quantity() if particle.mass is not None else Quantity(1.0, DIMENSIONLESS),
                   "per_s2": Quantity(1.0, DIMENSIONLESS / (SECOND * SECOND))}
@@ -476,7 +526,8 @@ def systems(world: ActionWorld) -> tuple:
                                                                                                "uniform field"):
             params["a"] = _vector(gravity.data["g"], axes)  # A2.14: U = -m g . x
             uniform = gravity
-        pulled = planet is not None and particle.mass is not None and _windowed(world, params, "planet")
+        pulled = planet is not None and particle.mass is not None and not _unpulled(world, particle.name) \
+            and _windowed(world, params, "planet")
         if pulled:
             params["gm"], params["radius"] = planet
         groups.append(Group((particle.name,), _single(particle.name, axes, params, uniform is not None,
@@ -512,7 +563,7 @@ def _forced_group(world, names, planet):
     params = {"per_s2": Quantity(1.0, DIMENSIONLESS / (SECOND * SECOND))}
     for k, name in enumerate(names):
         particle = particles[name]
-        if particle.mass is None or particle.place is None or particle.velocity is None:
+        if particle.mass is None or particle.place is None or particle.velocity is None or _negative(particle):
             return None
         q += list(_components(particle.place, axes))
         q_dot += list(_components(particle.velocity, axes))
@@ -680,6 +731,9 @@ class _Rows:
         self.theory, self.planet, self.first = "newtonian", None, None
         self.precision = None
         self.momenta = False  # A2: p(q) is allowed while a `hamiltonian` row is compiled
+        from simulation.language import names
+        self.lets = names.action_lets(tree)  # A6.8: a let of t and the world's names, compiled where it is named
+        self.expanding = set()
 
     # -- helpers
     def error(self, code, span, message, help_text=None):
@@ -985,6 +1039,12 @@ class _Rows:
         name = token.text
         if name == "t":
             return {"t": 1}
+        if name in self.lets and name not in self.expanding:  # A6.8: the let's term in its place
+            self.expanding.add(name)
+            try:
+                return self.compile(self.lets[name].value, velocities, what)
+            finally:
+                self.expanding.discard(name)
         if name in self.coordinates:
             return {"coord": name}
         if name in self.particles or name in self.anchors:

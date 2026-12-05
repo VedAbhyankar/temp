@@ -216,3 +216,77 @@ Where a run stops at a watch, the stop is the step past the crossing. The weight
 of T there (0.0247 J on THROWN_UP_ENERGY's round trip). Euler's range held the figure at the crossing; the action's
 range does not, so those tests compare the work with the change of T. The tests' lines carry the tag A6.1. The Tier 3
 explainers that name Euler's figures are left to the explainers' lane.
+
+## Tier 4 through the action (2026-12-05, milestone A6)
+
+Every program of Tier 4 that needs Tier 4 or less lowers through the action IR. THE_EARTH_RECOILS (Tier 5,
+`gravitation`) and NEWTONS_PENDULUM_COLLISIONS (Tier 7, shapes) keep today's path.
+
+| call | in the action |
+|---|---|
+| `set_collisions elastic`, `stick` | an impact law at the unilateral constraint \|x1 - x2\| >= r1 + r2 of each pair with a radius: Newton's restitution, e = 1 or e = 0. A fitted law: the root does not derive it (physics/theories/mapping.py, A4.6 and A4.7) |
+| `set_collisions none` | apparatus: the bodies pass through each other |
+| `add_rocket`, `add_stage`, `set_thrust_turning` | a rocket is a particle held "rocket": its mass falls as it burns, so no L of a fixed mass holds it (A4.13). The engine steps it, labelled non-variational |
+| `unregister` | the body has no term of that field in its U |
+| `bend A4.16`, `bend A4.3` | the impact law bent: Descartes's rules, or a reaction that is a share of the action. The report says the total momentum is not kept across an impact |
+| `bend A2.2 either` | a body with a negative mass has no positive M: the engine steps it, and the report calls the world ill-posed |
+
+Between impacts a body steps by Störmer–Verlet on its action. At an impact the Scene's contact plan (A4.4) reads
+each body's acceleration over the step. The action's step now gives the hull of its two ends, a0 and a1, as that
+acceleration. Before, a body that stepped by its action kept the acceleration of its start (zero) there.
+
+### The principles report: impacts and momentum
+
+A new section, "Impacts and momentum", is given for a world with an impact law, a rocket or a pair:
+
+- the impact law with its e, labelled fitted; the impulse is equal and opposite along the line of centres, so the
+  pair's total momentum is kept by translation symmetry (A4.3, A4.5); T is kept for e = 1 and falls by
+  (1 - e^2) mu |v_n|^2 / 2 for e < 1;
+- each pair force: U = -F . (x1 - x2) holds the relative place alone, so the pair keeps its total momentum (the third
+  law); the recoil of one body is minus the other's;
+- after a run: each impact from the Scene's log (A4.10) with the total momentum and T before and after; the total
+  momentum and the centre of mass's velocity P/M at the start and the stop, kept where no force from outside acts.
+
+The Noether lines of a body an impact took say "until an impact takes it", and E and H are "kept between impacts".
+
+| program | what the report says |
+|---|---|
+| GLIDERS_STICK | e = 0; the impact at 0.2 s keeps the momentum (6, 0) kg m/s and loses 3 J of T's 9 J; P/M = 2 m/s at the start and the stop |
+| NEGATIVE_MASS_COLLISION | e = 1; momentum (-1, 0) kept across the impact, T -0.5 J kept; the negative mass is ill-posed (Bondi 1957) |
+| ASTRONAUT_THROWS_A_WRENCH | the pair 'throw' keeps the total momentum, 0 at the start and 0 within 3e-14 kg m/s at the stop; the recoil; P/M 0 at both |
+
+### Parity (`python tools/language_parity.py --tier 4 --action`)
+
+31 presets, seven batches: 29 equal, 2 "readings differ". Each lowers through the IR, and at the start the
+Euler-Lagrange accelerations agree with the Scene's in all 31.
+
+| program | what differs | why |
+|---|---|---|
+| THROWN_AT_EACH_OTHER | state at event 0 | event step (A5.8): one step of 0.1 ms |
+| STACKED_BALL_DROP | event 1, the basketball's second top: 1.7809 s against 1.7813 s | the closed form: after its first bounce the basketball leaves at 4.35223 m/s, comes back to the heavy body at 0.4513 + 2 v/g = 1.3377 s and rises to 1.3377 + v/g = 1.7809 s. The action's run bounces at 1.3377 s; forward Euler bounces at 1.3383 s and loses 0.002 m/s in the flight |
+
+A fault found on the way: the IR gave a body taken out of the planet's field (`unregister`) the planet's pull in its
+U, so its Euler-Lagrange acceleration disagreed with the Scene's (STACKED_BALL_DROP's heavy body). Corrected.
+
+### What changes in the presets' readings
+
+| preset | before (Euler) | now (the action) |
+|---|---|---|
+| STACKED_BALL_DROP | the ping-pong ball leaves at 13.21671 m/s, range 1.9e-3 m/s; top at 9.15548 m | 13.21574 m/s, range 4e-7 m/s; 9.15282 m |
+| MUNCHHAUSEN | centre of mass and stone at 1.03531 m at 0.6 s | 1.03236 m: Euler lagged by 1/2 g h t = 2.95 mm |
+
+The tests' lines carry the tag A6.1.
+
+## A let of t and the world's names (2026-12-05, decision A6.8)
+
+In a world of the action's rows, a `let` whose value names t, a particle, an anchor or a coordinate is a term of the
+action. The checker does not evaluate it and names.py does not resolve its names; action.py compiles it where a row
+names it, and refuses an unknown name there (E440). DRIVEN_PENDULUM now writes its shaking as two lets:
+
+```
+let drive = pull * cos(omega * t)
+let sway = 0.005 m * Small.x + 0.06 m * Middle.x + 0.3 m * Large.x
+potential shake drive * sway
+```
+
+Its system's JSON is the same as before, byte for byte, so its run is the same.

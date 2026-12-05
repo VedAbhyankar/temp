@@ -231,6 +231,13 @@ def symmetries(world, system, states):
     return rows
 
 
+_HIT = set()  # the bodies an impact of the run took (Tier 4), read by the report's sections
+
+
+def _hit(label):
+    return any(name in _HIT for name in label.split(" and "))
+
+
 def _switched(term):
     """Whether a term holds t: a Tier 2 force set or ended at a moment (A0.26), a field switched at a moment (A5.15)."""
     return term.kind in action.FORCE_KINDS + ("field switch",) and term.data.get("time") is not None
@@ -260,6 +267,10 @@ def report(world, scene=None, names=None):
     groups = _groups(world, scene, names)
     _SCENE["scene"] = scene
     impacted = {p.bodies[0] for p in world.nonvariational if p.kind == "impact" and p.bodies}
+    _HIT.clear()
+    if scene is not None and hasattr(scene, "collisions"):  # Tier 4: a body an impact took (A4.10)
+        _HIT.update(scene.get_object(i).name for found in scene.collisions() for i in found.object_ids)
+        impacted |= _HIT
     lines = []
     invariance = []
     for label, system, states in groups:
@@ -274,8 +285,9 @@ def report(world, scene=None, names=None):
                 lines.append(f"{label}: {said}, so it keeps {kept}: {_shown(a)} at the start")
                 continue
             if isinstance(a, Quantity) and label in impacted:
-                lines.append(f"{label}: {said}, so it keeps {kept}: {_shown(a)} at the start, until the impact at "
-                             "its watch takes it (non-variational)")
+                where = "an impact takes it" if label in _HIT else "the impact at its watch takes it"
+                lines.append(f"{label}: {said}, so it keeps {kept}: {_shown(a)} at the start, until {where} "
+                             "(non-variational)")
                 continue
             if isinstance(a, Quantity):
                 from mathematics.quantity import agrees
@@ -326,6 +338,9 @@ def report(world, scene=None, names=None):
     sections.append(("The framework's invariance", invariance or ["no free particle the action holds"]))
     if world.form is not None and any(p.mass is not None for p in world.free):
         sections.append(("Work and energy", work_and_energy(world, groups, scene, names)))
+    if any(p.kind in ("impact law", "variable mass") for p in world.nonvariational) or any(
+            t.kind == "pair force" for t in world.terms):  # Tier 4: impacts, pairs and recoil (A6.6)
+        sections.append(("Impacts and momentum", impacts(world, scene, names)))
     sections.append(("Phase space (Hamilton)", phase_space(world, groups, scene)))
     sections.append(("Well-posedness", _posedness(world, groups)))
     sections.append(("Constraints", _constraints(world)))
@@ -383,7 +398,9 @@ def work_and_energy(world, groups, scene=None, names=None):
             e0, e1 = _energy(system, states[0]), _energy(system, states[-1])
             what = ("the terms that hold t did that work" if held_t else
                     "forward Euler's drift, 1/2 m g^2 t h for a uniform field: the step is not variational"
-                    if named is not None and abs(e1 - e0) > 1e-9 * max(abs(e0), 1.0) else "kept, as Noether says")
+                    if named is not None and abs(e1 - e0) > 1e-9 * max(abs(e0), 1.0) else
+                    "kept between impacts; the impact law took the change (non-variational, below)" if _hit(label)
+                    else "kept, as Noether says")
             lines.append(f"{label}: E = T + U of L (with -F . x for the given forces) from {_shown(e0)} J at the "
                          f"start to {_shown(e1)} J at the stop, change {table.num(e1 - e0, 6)} J: {what}")
     for particle in world.free:
@@ -406,6 +423,84 @@ def work_and_energy(world, groups, scene=None, names=None):
                      f"total {_shown(_q(account['total']))} J against the change of T {_shown(_q(account['kinetic_change']))}"
                      f" J: {verdict} (the work-energy theorem, A3.11)")
     return lines
+
+
+# ---- impacts and momentum (Tier 4, decision A6.6) ------------------------------------------------------------------
+
+
+def _vector_shown(v):
+    parts = list(v.components) if hasattr(v, "components") else [v]
+    return "(" + ", ".join(_shown(c) for c in parts) + ")"
+
+
+def impacts(world, scene=None, names=None):
+    """Tier 4 read from the action: each impact is a unilateral constraint with Newton's law of impact, a fitted law;
+    the total momentum is kept across it by translation symmetry (the impulse is equal and opposite, A4.3, A4.5), and
+    T is lost by the stated restitution. After a run: each impact from the scene's log (A4.10), and the total momentum
+    and the centre of mass at the start and the stop."""
+    lines = []
+    for part in world.nonvariational:
+        if part.kind == "impact law":
+            e = part.data["e"]
+            lost = ("T is kept (e = 1)" if e == 1.0 else
+                    "T falls by (1 - e^2) mu |v_n|^2 / 2 with mu = m1 m2 / (m1 + m2) and v_n the closing speed")
+            lines.append(f"each pair of bodies with a radius: the unilateral constraint |x1 - x2| >= r1 + r2 and "
+                         f"Newton's law of impact, e = {e:g}, a fitted law ({FITTED_NOTE}); the impulse is equal and "
+                         f"opposite along the line of centres, so the pair's total momentum is kept by translation "
+                         f"symmetry (A4.3, A4.5); {lost}")
+        elif part.kind == "variable mass":
+            lines.append(f"{part.label}")
+    pairs = {(t.bodies, _text_of_name(t)) for t in world.terms if t.kind == "pair force"}
+    for bodies, name in sorted(pairs):
+        lines.append(f"the pair {name!r} on {bodies[0]} and {bodies[1]}: U = -F . (x1 - x2) holds the relative place "
+                     "alone, so a translation of both keeps L and their total momentum (the third law, A2.15); the "
+                     f"recoil: {bodies[0]}'s momentum change is minus {bodies[1]}'s")
+    if "A4.16" in world.bends:
+        lines.append("A4.16 bent: Descartes's rules of impact replace Newton's; they keep the quantity m |v| in place of the "
+                     "vector m v, so the total momentum is not kept across an impact")
+    if "A4.3" in world.bends:
+        lines.append("A4.3 bent: the reaction is a share of the action, so the impulses are not equal and opposite "
+                     "and the total momentum is not kept across an impact (no translation symmetry)")
+    if scene is None:
+        lines.append("each impact's momentum and T are read from a run (tools/world.py principles)")
+        return lines
+    for found in scene.collisions():
+        who = " and ".join(scene.get_object(i).name for i in found.object_ids)
+        kept = "kept" if found.momentum_kept else "NOT kept"
+        loss = found.kinetic_before - found.kinetic_after
+        lines.append(f"t = {_shown(found.time)} s, {who}, {found.kind}: total momentum {_vector_shown(found.momentum_before)}"
+                     f" before, {_vector_shown(found.momentum_after)} after ({kept}); T {_shown(found.kinetic_before)} J"
+                     f" before, {_shown(found.kinetic_after)} J after, lost {_shown(loss)} J")
+    if not scene.collisions():
+        lines.append("no impact in the run")
+    massive = [p for p in world.particles if p.mass is not None and p.velocity is not None]
+    total = scene.total_momentum()
+    if massive and total is not None:
+        start = None
+        mass = None
+        for particle in massive:
+            m = particle.mass.to_quantity()
+            v = action._vector(particle.velocity, world.axes)
+            start = m * v if start is None else start + m * v
+            mass = m if mass is None else mass + m
+        outside = [t for t in world.terms if t.kind in ("planet field", "gravity field", "given force",
+                                                          "one-sided pair force")]
+        why = ("kept: no force from outside, and each impact and each pair keeps it" if not outside else
+               "changed by the impulse of the forces from outside (" + ", ".join(sorted({t.kind for t in outside}))
+               + ")")
+        lines.append(f"the total momentum: {_vector_shown(start)} kg m/s at the start, {_vector_shown(total)} kg m/s "
+                     f"at the stop: {why}")
+        lines.append(f"the centre of mass moves at P/M = {_vector_shown(start * (1.0 / mass))} m/s at the start, "
+                     f"{_vector_shown(total * (1.0 / mass))} m/s at the stop (M = {_shown(mass)} kg)")
+    return lines
+
+
+FITTED_NOTE = "not derived from the root, physics/theories/mapping.py"
+
+
+def _text_of_name(term):
+    name = term.data.get("name")
+    return getattr(name, "text", None) or getattr(name, "word", None) or str(name)
 
 
 # ---- phase space (milestone A2) --------------------------------------------------------------------------------------
@@ -484,6 +579,8 @@ def phase_space(world, groups, scene=None):
                 kept = f"kept by L; the drift is the program's own step, {action.named_integrator(world)}"
             if any(t.kind == "scheduled field" or _switched(t) for t in world.terms):
                 kept = "not kept: L holds t where a force or a field switches"
+            elif _hit(label):
+                kept = "kept between impacts; an impact changes it"
             drift = f"drift {table.num(share)} of it" if share is not None else f"change {table.num(h1 - h)} J from 0"
             lines.append(f"{label}: H at the stop {_shown(h1)} J, {drift} ({kept})")
     if record is None:
@@ -607,6 +704,11 @@ def _nonvariational(world):
                                  "touches; the energy goes into " + (into.text if into is not None else
                                                                      "the surroundings"),
                   "impact": "takes the body's momentum and kinetic energy at the event; no symmetry survives it",
+                  "impact law": "acts at the unilateral constraint alone; between impacts the bodies follow L. The "
+                                "impulse is equal and opposite along the line of centres, so the total momentum is "
+                                "kept across it; T is kept for e = 1 and falls for e < 1 (below)",
+                  "variable mass": "the rocket's momentum and the exhaust's together are kept (A4.13); the rocket "
+                                   "alone is an open system",
                   "rate law": "a first-order law v = k x has no Lagrangian of the form T - U; the body is outside "
                               "the action"}.get(p.kind, "")
         lines.append(f"{p.kind}: {p.label}" + ("; the body is outside the action" if "Lagrangian" in p.label else f". {effect}"))

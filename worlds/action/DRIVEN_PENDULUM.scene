@@ -15,6 +15,8 @@ let bob = 1 kg
 let omega = pi * 1 rad/s
 let pull = bob * omega^2
 let inertia = bob * length^2
+let drive = pull * cos(omega * t)
+let sway = 0.005 m * Small.x + 0.06 m * Middle.x + 0.3 m * Large.x
 
 coordinate small
   start 2.5 rad
@@ -35,6 +37,6 @@ particle Large
   mass bob
   place_by (length * sin(large), -length * cos(large))
 hamiltonian kinetic p(small)^2 / (2 * inertia) + p(middle)^2 / (2 * inertia) + p(large)^2 / (2 * inertia)
-potential shake pull * cos(omega * t) * (0.005 m * Small.x + 0.06 m * Middle.x + 0.3 m * Large.x)
+potential shake drive * sway
 
 stop at 120 s

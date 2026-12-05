@@ -2204,6 +2204,8 @@ class Scene(
         held[1] = a1
         obj.particle.x = q1[0] if line else Vector(*q1)
         obj.particle.v = w1[0] if line else Vector(*w1)
+        if not line:  # A4.4, A10.9: the acceleration over the step, the hull of its two ends, read by a contact's plan
+            obj.particle._a = _hull_velocity(Vector(*a1), Vector(*a0))
 
     def _world_bodies(self):
         """The bodies with a mass Tier 5's World steps: every one no spring holds (A9.17)."""

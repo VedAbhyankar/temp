@@ -468,3 +468,30 @@ A6.3. The principles report has a section "Work and energy" for a program of tod
       and each body's work by each force against its change of T (readings.work_done, A3.11). A field switch is a
       driver of the open system and breaks the time shift. The report named a uniform field "an anchor"; it names it a uniform field now.
 A6.4. Parity: 21 presets, 13 equal, 8 "readings differ", each the event step of A5.8 (docs/lab/language_cutover.md).
+
+## Decisions (milestone A6, Tier 4 and the let, 2026-12-05, item 94)
+
+A6.5. Tier 4 lowers through the IR (ACTION_TIERS 0 to 4). An impact is a unilateral constraint |x1 - x2| >= r1 + r2
+      with Newton's law of impact (`set_collisions elastic` e = 1, `stick` e = 0), a non-variational part. Both
+      values of e are fitted laws that the root does not derive: physics/theories/mapping.py places A4.1 to A4.7, A4.13
+      and A4.14, and lists A4.6 and A4.7 among FITTED_LAWS (e = 1 is also the limit of a stiff repulsion). Reason:
+      Newton read e from his pendulums; no node of the tree gives its value. Shapes in contact (`collisions contact`,
+      Tier 7) stay NotAction.
+A6.6. The principles report has a section "Impacts and momentum" for a world with an impact law, a rocket or a pair:
+      the law and its e; the total momentum kept across each impact by translation symmetry (the impulse equal and
+      opposite, A4.3, A4.5) and T lost by (1 - e^2) mu |v_n|^2 / 2; each pair's third law and recoil; after a run,
+      each impact of the Scene's log and the total momentum and P/M at the start and the stop. A4.16 and A4.3 bent
+      are reported as breaking the momentum's conservation at an impact.
+A6.7. A rocket (`add_rocket`) is a particle held "rocket": its mass falls as it burns and the exhaust takes momentum
+      away (A4.13), so the engine steps it, labelled non-variational. A body with a negative mass (A2.2 bent) has no
+      positive M for the action's step; the engine steps it, and the report calls the world ill-posed. A body taken
+      out of a field (`unregister`) has no term of it in U.
+A6.8. A `let` in a world of the action's rows whose value names t, a particle, an anchor or a coordinate (at once, or
+      through another such let) is a term of the action: names.action_lets finds it, the checker leaves it out of the
+      lets it evaluates and names.py does not resolve its names, and action.py compiles its expression where a row
+      names it (an unknown name is E440 there). A let of the program's numbers is as before; in a program with no
+      action row a let of t is still E305. DRIVEN_PENDULUM writes `let drive = pull * cos(omega * t)` and
+      `let sway = ...` and `potential shake drive * sway`; its system's JSON is unchanged byte for byte.
+A6.9. The action's step gives the Scene's contact plan (A4.4) the hull of a0 and a1 as the body's acceleration over
+      the step. Parity of Tier 4: 31 presets, 29 equal, 2 "readings differ" (THROWN_AT_EACH_OTHER, the event step;
+      STACKED_BALL_DROP, where the action's 1.7809 s is the closed form's and Euler's bounce lags by 0.6 ms).

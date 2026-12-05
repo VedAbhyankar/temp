@@ -691,9 +691,10 @@ class _Walk:
         """The lets and params, each evaluated once its names have values (the lets in their order of use, E310 aside).
         Their errors are found; the names left undecided are returned."""
         pending = {}
+        terms = names.action_lets(self.tree)  # A6.8: a let of t or the world's names is the action's to compile
         for statement in self.tree.body.statements:
             alt = statement.alternative
-            if isinstance(alt, (S.Let, S.Param)):
+            if isinstance(alt, (S.Let, S.Param)) and alt.name.text not in terms:
                 pending[alt.name.text] = alt
         progress = True
         while pending and progress:

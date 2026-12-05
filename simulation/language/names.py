@@ -474,6 +474,8 @@ class _Names:
             self.declare("let", alt.name)
             return
         name = alt.name.text
+        if name in getattr(self, "action_lets", {}):  # A6.8: a term of the action; action.py resolves its names
+            return
         self.current_let = name
         self.expr(alt.value, ("let", name, alt.value))
         self.current_let = None
@@ -653,6 +655,41 @@ class _Names:
         return tuple(ordered)
 
 
+ACTION_ROW_WORDS = ("theory", "particle", "anchor", "coordinate", "constraint", "potential", "lagrangian",
+                    "hamiltonian", "dissipation", "subsystem")  # the action's own rows (action.ACTION_WORDS)
+_WORLD_NAMES = ("particle", "anchor", "coordinate")
+
+
+def action_lets(tree) -> dict:
+    """{name: its Let}: the lets of a world of the action's rows whose value names t, a particle, an anchor or a
+    coordinate, at once or through another such let. Each is a term of the action and holds no number: the checker leaves
+    its names and its value to action.py, which compiles it where a row names it (decision A6.8)."""
+    statements = tree.body.statements if tree is not None and tree.body is not None else ()
+    constructs = [s.alternative for s in statements if isinstance(s.alternative, S.Construct)]
+    if not any(c.word.text in ACTION_ROW_WORDS for c in constructs):
+        return {}
+    world = {"t"}
+    for c in constructs:
+        if c.word.text in _WORLD_NAMES and c.phrase is not None:
+            first = next((i for i in c.phrase.items if i.word is not None or i.expression is not None), None)
+            if first is not None and first.word is not None:
+                world.add(first.word.text)
+    lets = {s.alternative.name.text: s.alternative for s in statements if isinstance(s.alternative, S.Let)}
+    found = {}
+    changed = True
+    while changed:
+        changed = False
+        for name, let in lets.items():
+            if name in found:
+                continue
+            used = {p.name.text for p in S.walk(let.value)
+                    if isinstance(p, S.Primary) and p.name is not None and p.arguments is None}
+            if used & (world | set(found)):
+                found[name] = let
+                changed = True
+    return found
+
+
 def resolve(tree, *, file="program.scene", source=None, lexicon=None, constructs=None, declared=()):
     """The names of a parsed program (the tree of parser.parse_program): the declarations, the lets' order and the
     errors. `source` is the program's text, read for the value a let's E309 help quotes; the tables are read from
@@ -670,6 +707,7 @@ def resolve(tree, *, file="program.scene", source=None, lexicon=None, constructs
         if (None, token.text) not in names.decls:
             names.decls[(None, token.text)] = Declaration(LEFT_OUT, token.text, token.span)
     names.phase = 2
+    names.action_lets = action_lets(tree)
     for node in names.items(tree):
         names.item(node)
     lets = names.order_lets()
