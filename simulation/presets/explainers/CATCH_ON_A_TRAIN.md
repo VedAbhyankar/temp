@@ -4,21 +4,64 @@ Two friends play catch in a train running at a steady 30 m/s. The thrower lobs t
 
 ### The calculator's answer
 
-On the platform the ball moves at (4, 4.91) m/s under (0, −9.82) m/s²: back at hand height when 4.91t − 4.91t² = 0, at t = 1 s, 4 m on, in the catcher's hands. On the train its ground velocity is (30, 0) + (4, 4.91) = (34, 4.91) m/s. Its height is the platform ball's, back at hand height at 1 s; along the track it covers 34 m, and the catcher, carried at 30 m/s, has moved from 4 m to 34 m. Seen from the train's thrower, the ball is at (34t, 4.91t − 4.91t²) − (30t, 0): the platform's lob.
+On the platform, with $g = 9.82 m/s²$, the ball leaves at $u = (4, 4.91) m/s$ and is back at hand height when
+
+$$
+y(t) = 4.91t − 4.91t² = 4.91t (1 − t) = 0
+t = 1 s,   x(1 s) = 4 m/s × 1 s = 4 m
+$$
+
+in the catcher's hands. On the train the ground velocity is the throw plus the train's:
+
+$$ v = (30, 0) m/s + (4, 4.91) m/s = (34, 4.91) m/s $$
+
+::: figure vectors
+unit: m/s
+vector: train | 30 | 0
+vector: throw | 4 | 4.91
+sum: v
+caption: The train ball's velocity over the platform as the train's velocity plus the throw's, tip to tail; the vertical part, 4.91 m/s, is the platform ball's.
+:::
+
+The height is the platform ball's, so the train ball too is at hand height at 1 s. Along the track:
+
+$$
+x_{ball}(1 s) = 34 m/s × 1 s = 34 m
+x_{catcher}(1 s) = 4 m + 30 m/s × 1 s = 34 m
+$$
+
+From the train's thrower the ball is at
+
+$$
+r(t) = (34t, 4.91t − 4.91t²) − (30t, 0)
+     = (4t, 4.91t − 4.91t²)
+$$
+
+the platform's lob.
+
+::: figure plot
+xlabel: x, m
+ylabel: y, m
+path: platform ball | 4*t | 4.91*t - 4.91*t*t | 0 | 1
+path: train ball, seen from the platform | 34*t | 4.91*t - 4.91*t*t | 0 | 1 | 4 3
+point: the catchers at 1 s | 4 | 0
+point: the catchers at 1 s | 34 | 0
+caption: The two paths over the platform, from the formulas above: the lob of 4 m and the long flat arc of 34 m, both 1.23 m high at the top and both ending in a catcher's hands at 1 s.
+:::
 
 ### In the scene
 
-On the platform, a Thrower at the origin, a Catcher at 4 m and a Ball thrown at (4, 4.91) m/s. On the train the same three, all carried at 30 m/s along x. Each ball falls with the Earth's surface pull, 9.82 m/s². The plane draws y five times taller than x, so the 1.23 m lob shows beside the 34 m of track. Watches mark when each ball is level with its catcher; the run stops when the train ball reaches its catcher. The step is 1 ms.
+On the platform, a Thrower at the origin, a Catcher at 4 m and a Ball thrown at $(4, 4.91) m/s$. On the train the same three, all carried at 30 m/s along $x$. Each ball falls with the Earth's surface pull, 9.82 m/s². The plane draws $y$ five times taller than $x$, so the 1.23 m lob shows beside the 34 m of track. Watches mark when each ball is level with its catcher; the run stops when the train ball reaches its catcher. The step is 1 ms.
 
 ### Look
 
-At t = 0 s, both balls leave hands at the origin, the platform ball at (4, 4.91) m/s and the train ball at (34, 4.91) m/s. Their vertical velocities are the same.
+At $t = 0 s$, both balls leave hands at the origin, the platform ball at $(4, 4.91) m/s$ and the train ball at $(34, 4.91) m/s$, with the same vertical velocity.
 
-At t = 1 s, both balls reach their catchers at hand height: the platform ball 4 m from the throw, the train ball 34 m along the track, where the train's catcher now stands. Both are falling at 4.91 m/s, and the run stops.
+At $t = 1 s$, both balls reach their catchers at hand height: the platform ball 4 m from the throw, the train ball 34 m along the track, where the train's catcher now stands. Both are falling at 4.91 m/s, and the run stops.
 
 ### What it shows
 
-Velocities add. The catch on the train is the catch on the platform carried along the track at 30 m/s, and the train's catcher is carried with it, so the catch holds. The two catches are one kind of event seen from two frames; the vertical motion is the same in both, since the train moves only along x.
+Velocities add. The catch on the train is the catch on the platform carried along the track at 30 m/s, with the catcher carried too, so the catch holds. The vertical motion is the same in both frames, as the train moves only along $x$.
 
 ### Try
 

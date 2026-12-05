@@ -35,15 +35,15 @@ mark: 20 | t = 20 s: past the 5 m/s tortoise
 caption: Achilles's line and the four tortoises' against time, read from the run: the steep line crosses each shallower one in turn, the slower the tortoise the sooner.
 :::
 
-At t = 10 s, Achilles is at 100 m, and the tortoises at 150, 120, 110 and 101 m.
+At $t = 10 s$, Achilles is at 100 m, and the tortoises at 150, 120, 110 and 101 m.
 
-At t = 10.101 s, he passes the 0.1 m/s tortoise, at 101.01 m.
+At $t = 10.101 s$, he passes the 0.1 m/s tortoise, at 101.01 m.
 
-At t = 11.111 s, he passes the 1 m/s tortoise, at 111.11 m.
+At $t = 11.111 s$, he passes the 1 m/s tortoise, at 111.11 m.
 
-At t = 12.5 s, he passes the 2 m/s tortoise, at 125 m.
+At $t = 12.5 s$, he passes the 2 m/s tortoise, at 125 m.
 
-At t = 20 s, he passes the 5 m/s tortoise, at 200 m; the run stops at 21 s, with Achilles 5 m ahead of it.
+At $t = 20 s$, he passes the 5 m/s tortoise, at 200 m; the run stops at 21 s, with Achilles 5 m ahead of it.
 
 ### What it shows
 

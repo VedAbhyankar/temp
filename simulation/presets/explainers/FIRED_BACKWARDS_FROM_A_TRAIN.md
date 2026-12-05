@@ -12,9 +12,9 @@ The Cannon on the train moves at (25, 0) m/s. The Ball fired backwards and the B
 
 ### Look
 
-At t = 0 s, both balls leave the muzzle. The backward ball's 25 m/s cancels the train's, and from the track it rises straight up at 9.82 m/s.
+At $t = 0 s$, both balls leave the muzzle. The backward ball's 25 m/s cancels the train's, and from the track it rises straight up at 9.82 m/s.
 
-At t = 2.001 s, both balls are back at muzzle height together: the backward ball at x = 0, where it was fired, the forward ball at 100 m, the cannon at 50 m between them, and the run stops.
+At $t = 2.001 s$, both balls are back at muzzle height together: the backward ball at x = 0, where it was fired, the forward ball at 100 m, the cannon at 50 m between them, and the run stops.
 
 ### What it shows
 

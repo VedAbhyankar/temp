@@ -12,11 +12,11 @@ A prescribed path, the Moon, on a circle of 384 400 km about the Earth at the or
 
 ### Look
 
-At t = 0 s, the Moon is 3.844 × 10⁸ m out, moving at 1023 m/s; its acceleration, 2.723 mm/s², points at the Earth, and nothing changes its speed.
+At $t = 0 s$, the Moon is 3.844 × 10⁸ m out, moving at 1023 m/s; its acceleration, 2.723 mm/s², points at the Earth, and nothing changes its speed.
 
-At t = 604800 s, a week on, it has turned a quarter and 0.039 rad more; its acceleration has the same size and has turned with it.
+At $t = 604800 s$, a week on, it has turned a quarter and 0.039 rad more; its acceleration has the same size and has turned with it.
 
-At t = 2361600 s, one month and 1005 s, it is 1028 km past its start, the 1005 s at 1023 m/s.
+At $t = 2361600 s$, one month and 1005 s, it is 1028 km past its start, the 1005 s at 1023 m/s.
 
 ### What it shows
 

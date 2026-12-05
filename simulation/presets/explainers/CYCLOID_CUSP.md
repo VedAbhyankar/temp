@@ -12,13 +12,13 @@ A prescribed path, the Valve, on a wheel rolling along the ground, the valve at 
 
 ### Look
 
-At t = 0 s, the valve touches the ground with a speed that may be zero, and the sandbox refuses the split into T and N (A1.21): at a stop there is no direction of motion. The acceleration, 134.4 m/s², points straight up.
+At $t = 0 s$, the valve touches the ground with a speed that may be zero, and the sandbox refuses the split into T and N (A1.21): at a stop there is no direction of motion. The acceleration, 134.4 m/s², points straight up.
 
-At t = 0.157 s, at the top, the valve moves at 13.44 m/s. Its acceleration is almost wholly normal, 134.4 m/s², and the osculating circle, ρ = 1.344 m, has twice the wheel's diameter.
+At $t = 0.157 s$, at the top, the valve moves at 13.44 m/s. Its acceleration is almost wholly normal, 134.4 m/s², and the osculating circle, ρ = 1.344 m, has twice the wheel's diameter.
 
-At t = 0.3 s, coming down at 1.90 m/s, the acceleration is mostly along the path, −133.1 m/s², braking the valve; ρ has shrunk to 0.19 m.
+At $t = 0.3 s$, coming down at 1.90 m/s, the acceleration is mostly along the path, −133.1 m/s², braking the valve; ρ has shrunk to 0.19 m.
 
-At t = 0.314 s, 0.16 ms before the cusp, the valve moves at 0.021 m/s and ρ is 2.1 mm: the osculating circle has shrunk into the cusp.
+At $t = 0.314 s$, 0.16 ms before the cusp, the valve moves at 0.021 m/s and ρ is 2.1 mm: the osculating circle has shrunk into the cusp.
 
 ### What it shows
 

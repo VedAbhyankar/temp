@@ -32,13 +32,13 @@ mark: 30 | t = 30 s: 500 m
 caption: The car's position against time, read from the run: a parabola, a straight line of slope 20 m/s and a second parabola, joined without corners, ending at 550 m.
 :::
 
-At t = 10 s, the car has gone 100 m and reached 20 m/s.
+At $t = 10 s$, the car has gone 100 m and reached 20 m/s.
 
-At t = 20 s, it has gone 300 m, cruising.
+At $t = 20 s$, it has gone 300 m, cruising.
 
-At t = 30 s, it has gone 500 m, and the brakes go on.
+At $t = 30 s$, it has gone 500 m, and the brakes go on.
 
-At t = 35 s, it stops 550 m from the start, and the run stops.
+At $t = 35 s$, it stops 550 m from the start, and the run stops.
 
 ### What it shows
 

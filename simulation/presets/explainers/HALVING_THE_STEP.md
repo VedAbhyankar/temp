@@ -26,11 +26,11 @@ mark: 2 | t = 2 s: 1.34 m, true 0.36 m
 caption: The ball's height against time at $dt = 0.1 s$, read from the run (solid), beside the calculator's $y = h − ½gt²$ (dashed). The stepped ball runs above the true one, half a metre behind at 1 s, and is still in the air at 2 s.
 :::
 
-At t = 1 s, the ball reads 15.58 m against the true 15.09 m: half a metre behind.
+At $t = 1 s$, the ball reads 15.58 m against the true 15.09 m: half a metre behind.
 
-At t = 2 s, it reads 1.34 m, still in the air, where the true ball is 0.36 m up.
+At $t = 2 s$, it reads 1.34 m, still in the air, where the true ball is 0.36 m up.
 
-At t = 2.1 s, the landing is noticed, at 20.62 m/s. The watch places it in
+At $t = 2.1 s$, the landing is noticed, at 20.62 m/s. The watch places it in
 
 $$ 2.0 s ≤ t ≤ 2.2 s $$
 

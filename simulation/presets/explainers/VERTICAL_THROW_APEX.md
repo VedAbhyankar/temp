@@ -12,11 +12,11 @@ The Ball leaves the origin at (0, 20) m/s with the Earth's surface pull. The run
 
 ### Look
 
-At t = 0 s, the velocity arrow is 20 m/s straight up.
+At $t = 0 s$, the velocity arrow is 20 m/s straight up.
 
-At t = 1 s, the ball is at 15.09 m, still rising at 10.18 m/s: the arrow is half its starting length.
+At $t = 1 s$, the ball is at 15.09 m, still rising at 10.18 m/s: the arrow is half its starting length.
 
-At t = 2.037 s, 0.4 ms past the apex, the ball is at the top, 20.37 m up, and its velocity reads −0.0038 m/s. Its range lies wholly below zero, so the direction is defined and points down; at the apex itself, 2.0366 s, which no step lands on, it would have no value.
+At $t = 2.037 s$, 0.4 ms past the apex, the ball is at the top, 20.37 m up, and its velocity reads −0.0038 m/s. Its range lies wholly below zero, so the direction is defined and points down; at the apex itself, 2.0366 s, which no step lands on, it would have no value.
 
 ### What it shows
 

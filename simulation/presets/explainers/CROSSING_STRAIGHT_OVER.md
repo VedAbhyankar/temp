@@ -4,19 +4,49 @@ The river of RIVER_CROSSING again: 100 m wide, a current of 3 m/s. A boat moving
 
 ### The calculator's answer
 
-To land straight across, its velocity over the ground must have no part along the river, so its velocity through the water must cancel the current's (3, 0) m/s: at 5 m/s that is (−3, 4) m/s, since 3² + 4² = 5². Over the ground it moves at (−3, 4) + (3, 0) = (0, 4) m/s and crosses in 100 / 4 = 25 s. The float moves with the water and sees (0, 4) − (3, 0) = (−3, 4) m/s, the boat's velocity through the water.
+To land straight across, its velocity over the ground must have no part along the river, so its velocity through the water $u$ cancels the current's $(3, 0) m/s$:
+
+$$
+u = (−3, u_y),   3² + u_y² = 5²
+u_y = 4 m/s,   u = (−3, 4) m/s
+$$
+
+Over the ground, and across the river:
+
+$$
+v = u + w = (−3, 4) m/s + (3, 0) m/s = (0, 4) m/s
+T = 100 m / 4 m/s = 25 s
+$$
+
+The float moves with the water and sees
+
+$$ v − w = (0, 4) m/s − (3, 0) m/s = (−3, 4) m/s $$
+
+the boat's velocity through the water.
+
+::: figure vectors
+unit: m/s
+vector: through the water, u | -3 | 4
+vector: current, w | 3 | 0
+sum: over the ground, v
+caption: The boat's velocity through the water, pointed upstream, plus the current's, tip to tail: the sum points straight across the river, 4 m/s.
+:::
 
 ### In the scene
 
-x runs downstream, y across. The Float drifts from the origin at (3, 0) m/s; the Boat leaves the origin at (−3, 4) + (3, 0) m/s. A watch stops the run at the far bank. The step is 10 ms.
+$x$ runs downstream, $y$ across. The Float drifts from the origin at $(3, 0) m/s$; the Boat leaves the origin at $(−3, 4) + (3, 0) m/s$. A watch stops the run at the far bank. The step is 10 ms.
 
 ### Look
 
-At t = 0 s, the boat moves straight across at 4 m/s over the ground, heading upstream through the water.
+At $t = 0 s$, the boat moves straight across at 4 m/s over the ground, heading upstream through the water.
 
-At t = 10 s, the boat is at (0, 40) m and the float at (30, 0) m. From the float the boat is at (−30, 40) m, 50 m away, moving at 5 m/s.
+At $t = 10 s$, the boat is at $(0, 40) m$ and the float at $(30, 0) m$. From the float the boat is at
 
-At t = 25 s, the boat reaches the far bank at (0, 100) m, straight across, and the run stops. The float has drifted to 75 m downstream.
+$$ (0, 40) m − (30, 0) m = (−30, 40) m,   √(30² + 40²) m = 50 m $$
+
+away, moving at 5 m/s.
+
+At $t = 25 s$, the boat reaches the far bank at $(0, 100) m$, straight across, and the run stops. The float has drifted to 75 m downstream.
 
 ### What it shows
 
@@ -24,7 +54,7 @@ Velocities add (A1.13): the boat's ground velocity is its velocity through the w
 
 ### Try
 
-Head upstream less, at (−2, 4) m/s through the water: the crossing still takes 25 s, and the boat lands 25 m downstream.
+Head upstream less, at $(−2, 4) m/s$ through the water: the crossing still takes 25 s, and the boat lands 25 m downstream.
 
 ### Where the model stops
 

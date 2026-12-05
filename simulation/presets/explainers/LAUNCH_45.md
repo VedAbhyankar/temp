@@ -12,15 +12,15 @@ The Ball leaves the origin at 20 m/s and 45° with the Earth's surface pull. Wat
 
 ### Look
 
-At t = 0.5 s, the ball is 7.07 m along and 5.85 m up, moving at 16.9 m/s.
+At $t = 0.5 s$, the ball is 7.07 m along and 5.85 m up, moving at 16.9 m/s.
 
-At t = 1 s, it is 14.14 m along and 9.24 m up, still rising at 4.32 m/s; it has moved along at 14.14 m/s throughout.
+At $t = 1 s$, it is 14.14 m along and 9.24 m up, still rising at 4.32 m/s; it has moved along at 14.14 m/s throughout.
 
-At t = 1.4401 s, it is at the top, 10.19 m up and 20.4 m along, moving sideways only.
+At $t = 1.4401 s$, it is at the top, 10.19 m up and 20.4 m along, moving sideways only.
 
-At t = 2 s, it is 28.28 m along and 8.65 m up, falling at 5.50 m/s.
+At $t = 2 s$, it is 28.28 m along and 8.65 m up, falling at 5.50 m/s.
 
-At t = 2.882 s, the run stops at the step past the ground: the ball is 40.76 m along, falling at 14.16 m/s. The watch places the landing between 2.880 s and 2.883 s, around the calculator's 2.880 s at 40.73 m and 14.14 m/s.
+At $t = 2.882 s$, the run stops at the step past the ground: the ball is 40.76 m along, falling at 14.16 m/s. The watch places the landing between 2.880 s and 2.883 s, around the calculator's 2.880 s at 40.73 m and 14.14 m/s.
 
 ### What it shows
 

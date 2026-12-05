@@ -12,11 +12,11 @@ A prescribed circle, the Valve, of radius 0.5 m about the hub at 2 rad/s in the 
 
 ### Look
 
-At t = 0 s, the valve is at (0.5, 0, 0) m moving at (0, 1, 0) m/s. r × v = (0, 0, 0.5) m²/s, out of the plane of the wheel.
+At $t = 0 s$, the valve is at (0.5, 0, 0) m moving at (0, 1, 0) m/s. r × v = (0, 0, 0.5) m²/s, out of the plane of the wheel.
 
-At t = 0.786 s, a quarter turn on, the valve is at (0, 0.5, 0) m moving at (−1, 0, 0) m/s: ω × r with ω = (0, 0, 2) rad/s gives that velocity. Its acceleration, 2 m/s², points at the hub.
+At $t = 0.786 s$, a quarter turn on, the valve is at (0, 0.5, 0) m moving at (−1, 0, 0) m/s: ω × r with ω = (0, 0, 2) rad/s gives that velocity. Its acceleration, 2 m/s², points at the hub.
 
-At t = 3 s, the valve has turned 6 rad, 0.955 of a turn, to (0.48, −0.14, 0) m, and r × v still reads (0, 0, 0.5) m²/s: a circle keeps r × v at one value.
+At $t = 3 s$, the valve has turned 6 rad, 0.955 of a turn, to (0.48, −0.14, 0) m, and r × v still reads (0, 0, 0.5) m²/s: a circle keeps r × v at one value.
 
 ### What it shows
 

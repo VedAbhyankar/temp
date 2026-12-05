@@ -45,11 +45,11 @@ mark: 1 | t = 1 s: 9.79 m, falling
 caption: The ball's height against time, read from the run: the part of the parabola after $t = 0$, from the ledge over the top to the ground at 1.9974 s.
 :::
 
-At t = 0.5 s, the ball is at the top, 11.02 m, its velocity passing through zero.
+At $t = 0.5 s$, the ball is at the top, 11.02 m, its velocity passing through zero.
 
-At t = 1 s, it is back near the ledge at 9.79 m, falling at 4.92 m/s, nearly the speed it was thrown at.
+At $t = 1 s$, it is back near the ledge at 9.79 m, falling at 4.92 m/s, nearly the speed it was thrown at.
 
-At t = 1.9974 s, it reaches the ground at 14.71 m/s, and the run stops.
+At $t = 1.9974 s$, it reaches the ground at 14.71 m/s, and the run stops.
 
 ### What it shows
 

@@ -12,9 +12,9 @@ The Ball on the circle, a prescribed path of radius 1 m at 3.132 m/s, and the St
 
 ### Look
 
-At t = 0 s, the ball is at (1, 1) m, level with the centre of a circle that stands on the ground, moving at 3.13 m/s; its acceleration, 9.809 m/s², points at the centre.
+At $t = 0 s$, the ball is at (1, 1) m, level with the centre of a circle that stands on the ground, moving at 3.13 m/s; its acceleration, 9.809 m/s², points at the centre.
 
-At t = 0.32 s, the stone arrives half a radius down, moving at 3.13 m/s, the ball's speed, and the run stops. The ball has gone 1 rad round, and its acceleration toward the centre is the stone's 9.809 m/s².
+At $t = 0.32 s$, the stone arrives half a radius down, moving at 3.13 m/s, the ball's speed, and the run stops. The ball has gone 1 rad round, and its acceleration toward the centre is the stone's 9.809 m/s².
 
 ### What it shows
 

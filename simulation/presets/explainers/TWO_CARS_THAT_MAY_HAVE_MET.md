@@ -23,11 +23,11 @@ Car ahead at 5 m and Car behind at $x = 0$, each at $3.0 ± 0.05 m/s$. A watch a
 
 ### Look
 
-At t = 0 s, the cars are 5 m apart.
+At $t = 0 s$, the cars are 5 m apart.
 
-At t = 25 s, they are at $80 ± 1.3 m$ and $75 ± 1.3 m$: the ranges are apart, and the cars surely have not met.
+At $t = 25 s$, they are at $80 ± 1.3 m$ and $75 ± 1.3 m$: the ranges are apart, and the cars surely have not met.
 
-At t = 50 s, they are at $155 ± 2.6 m$ and $150 ± 2.6 m$: the ranges touch, and the cars may have met.
+At $t = 50 s$, they are at $155 ± 2.6 m$ and $150 ± 2.6 m$: the ranges touch, and the cars may have met.
 
 ::: figure ranges
 unit: m
@@ -37,7 +37,7 @@ range: Car ahead | 240.9 | 249.1
 caption: The two cars' ranges at 80 s on the line: each $±4.1 m$ wide about centres 5 m apart, they overlap by 3 m, and either car may be ahead.
 :::
 
-At t = 80 s, they are at $245 ± 4.1 m$ and $240 ± 4.1 m$: the ranges overlap by
+At $t = 80 s$, they are at $245 ± 4.1 m$ and $240 ± 4.1 m$: the ranges overlap by
 
 $$ 2 × 4.0 m − 5 m = 3.0 m $$
 

@@ -4,7 +4,7 @@ A hunter aims a dart straight at a monkey hanging 20 m away and 10 m up. The mon
 
 ### The calculator's answer
 
-The dart reaches the monkey's x at 20t = 20, t = 1 s. Without gravity it would be at (20, 10) m, where the monkey hung. With gravity both have fallen the same ½g(1 s)² = 4.91 m below where they would have been: the dart is at 10 − 4.91 = 5.09 m, and so is the monkey.
+The dart reaches the monkey's x at 20t = 20, $t = 1 s$. Without gravity it would be at (20, 10) m, where the monkey hung. With gravity both have fallen the same ½g(1 s)² = 4.91 m below where they would have been: the dart is at 10 − 4.91 = 5.09 m, and so is the monkey.
 
 ### In the scene
 
@@ -12,11 +12,11 @@ The Dart leaves the origin at (20, 10) m/s; the Monkey hangs at (20, 10) m and l
 
 ### Look
 
-At t = 0 s, the dart leaves the origin aimed at the monkey.
+At $t = 0 s$, the dart leaves the origin aimed at the monkey.
 
-At t = 0.5 s, the dart is at (10, 3.77) m and the monkey at (20, 8.77) m: each has fallen 1.23 m, and the dart is still on its line of sight to the monkey. The gap from the dart to the monkey, (10, 5) m, 11.18 m long, lies along the line of aim, and the monkey's velocity relative to the dart, (−20, −10) m/s, 22.36 m/s, points straight back along it: the gap shrinks without turning.
+At $t = 0.5 s$, the dart is at (10, 3.77) m and the monkey at (20, 8.77) m: each has fallen 1.23 m, and the dart is still on its line of sight to the monkey. The gap from the dart to the monkey, (10, 5) m, 11.18 m long, lies along the line of aim, and the monkey's velocity relative to the dart, (−20, −10) m/s, 22.36 m/s, points straight back along it: the gap shrinks without turning.
 
-At t = 1 s, the dart reaches the monkey at 5.09 m up, and the run stops.
+At $t = 1 s$, the dart reaches the monkey at 5.09 m up, and the run stops.
 
 ### What it shows
 

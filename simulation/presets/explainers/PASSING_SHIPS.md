@@ -4,7 +4,7 @@ Two ships steam at 6 m/s on parallel, opposite courses 30 m apart: Ship A from (
 
 ### The calculator's answer
 
-They are level along x when 6t = 120 − 6t: at t = 10 s, both at x = 60 m, 30 m apart across. Seen from A, B moves at (−6, 0) − (6, 0) = (−12, 0) m/s and is at (120 − 12t, 30) m: its along part shrinks to zero at 10 s while the across part stays 30 m, so 10 s is also the closest moment.
+They are level along x when 6t = 120 − 6t: at $t = 10 s$, both at x = 60 m, 30 m apart across. Seen from A, B moves at (−6, 0) − (6, 0) = (−12, 0) m/s and is at (120 − 12t, 30) m: its along part shrinks to zero at 10 s while the across part stays 30 m, so 10 s is also the closest moment.
 
 ### In the scene
 
@@ -12,11 +12,11 @@ Ship A and Ship B on their courses, neither accelerating. A watch asks when they
 
 ### Look
 
-At t = 5 s, A is at (30, 0) m and B at (90, 30) m; from A, B is 67.1 m away and moves at 12 m/s along −x; the distance between them shrinks at 10.7 m/s, the part of the 12 m/s along the line from A to B.
+At $t = 5 s$, A is at (30, 0) m and B at (90, 30) m; from A, B is 67.1 m away and moves at 12 m/s along −x; the distance between them shrinks at 10.7 m/s, the part of the 12 m/s along the line from A to B.
 
-At t = 10 s, the ships are level at x = 60 m, 30 m apart: the closest they come.
+At $t = 10 s$, the ships are level at x = 60 m, 30 m apart: the closest they come.
 
-At t = 20 s, they have changed places, A at (120, 0) m and B at (0, 30) m, 123.7 m apart as at the start.
+At $t = 20 s$, they have changed places, A at (120, 0) m and B at (0, 30) m, 123.7 m apart as at the start.
 
 ### What it shows
 

@@ -30,13 +30,13 @@ mark: 2 | t = 2 s: 19.6 m fallen
 caption: The ball's height against time, read from the run: the parabola $y = h − ½gt²$, ending at the landing, 2.019 s. The dots mark 1 s and 2 s; the second second's drop, 14.7 m, is three times the first's 4.9 m.
 :::
 
-At t = 0 s, the ball hangs at $y = 20 m$, at rest.
+At $t = 0 s$, the ball hangs at $y = 20 m$, at rest.
 
-At t = 1 s, $y = 15.09 m$: it has fallen 4.9 m and moves down at 9.82 m/s.
+At $t = 1 s$, $y = 15.09 m$: it has fallen 4.9 m and moves down at 9.82 m/s.
 
-At t = 2 s, $y = 0.37 m$, moving at 19.64 m/s. It fell 14.7 m in this second, three times the 4.9 m of the first.
+At $t = 2 s$, $y = 0.37 m$, moving at 19.64 m/s. It fell 14.7 m in this second, three times the 4.9 m of the first.
 
-At t = 2.019 s the watch notices the landing and the run stops. The landing lies in
+At $t = 2.019 s$ the watch notices the landing and the run stops. The landing lies in
 
 $$ 2.018 s ≤ t ≤ 2.020 s $$
 

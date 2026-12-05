@@ -32,9 +32,9 @@ Five bodies at rest, each at the place its written root stands for: $[n, n + 1)$
 
 ### Look
 
-At t = 0.000 s, the root 1306 stands at 1.246 m, 1329 at 1.267 m, 1460 at 1.392 m, 1131 at 1.079 m and 1159 at 1.105 m, each to ±0.02 m from the punto's range and the cut.
+At $t = 0.000 s$, the root 1306 stands at 1.246 m, 1329 at 1.267 m, 1460 at 1.392 m, 1131 at 1.079 m and 1159 at 1.105 m, each to ±0.02 m from the punto's range and the cut.
 
-At t = 0.001 s, the run stops with nothing moved: each range holds its exact root.
+At $t = 0.001 s$, the run stops with nothing moved: each range holds its exact root.
 
 ### What it shows
 

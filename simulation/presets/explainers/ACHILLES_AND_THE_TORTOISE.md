@@ -35,15 +35,15 @@ mark: 11 | t = 11 s: at 110 m
 caption: The two runners' positions against time, read from the run: Achilles's steep line meets the tortoise's shallow one at 11.112 s, 111.11 m. Zeno's stages are the dashed marks at 10 s and 11 s and the ones after them, crowding toward the crossing.
 :::
 
-At t = 10 s, Achilles reaches 100 m; the tortoise is at 110 m.
+At $t = 10 s$, Achilles reaches 100 m; the tortoise is at 110 m.
 
-At t = 11 s, he reaches 110 m; the tortoise is at 111 m. This stage took 1 s.
+At $t = 11 s$, he reaches 110 m; the tortoise is at 111 m. This stage took 1 s.
 
-At t = 11.1 s, he reaches 111 m; the tortoise is 0.1 m ahead, after a stage of 0.1 s.
+At $t = 11.1 s$, he reaches 111 m; the tortoise is 0.1 m ahead, after a stage of 0.1 s.
 
-At t = 11.11 s, he reaches 111.1 m and the tortoise is 1 cm ahead. The next stage lasts 1 ms, one step of the clock, so the stages after it fall inside single steps.
+At $t = 11.11 s$, he reaches 111.1 m and the tortoise is 1 cm ahead. The next stage lasts 1 ms, one step of the clock, so the stages after it fall inside single steps.
 
-At t = 11.112 s, the meeting is noticed and the run stops. The watch places it in
+At $t = 11.112 s$, the meeting is noticed and the run stops. The watch places it in
 
 $$ 11.111 s ≤ t ≤ 11.112 s $$
 

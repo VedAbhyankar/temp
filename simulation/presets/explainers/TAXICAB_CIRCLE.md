@@ -12,11 +12,11 @@ A plane with A1.3 and A1.26 bent to the taxicab norm. A path of kind `polygon` t
 
 ### Look
 
-At t = 1 s, the body is mid-side at (5, 5) m, moving at (−5, 5) m/s with no acceleration; its speed reads 10 m/s, |v_x| + |v_y|, where Euclid's length would give 7.07 m/s.
+At $t = 1 s$, the body is mid-side at (5, 5) m, moving at (−5, 5) m/s with no acceleration; its speed reads 10 m/s, |v_x| + |v_y|, where Euclid's length would give 7.07 m/s.
 
-At t = 2 s, the body reaches the corner (0, 10) m, and its velocity jumps from (−5, 5) to (−5, −5) m/s in one step: the acceleration is absent along the sides and a spike at the corners.
+At $t = 2 s$, the body reaches the corner (0, 10) m, and its velocity jumps from (−5, 5) to (−5, −5) m/s in one step: the acceleration is absent along the sides and a spike at the corners.
 
-At t = 3 s, it is mid-side at (−5, 5) m on the next side; it passes the corners (−10, 0) and (0, −10) m at 4 s and 6 s, and is back at (10, 0) m at 8 s.
+At $t = 3 s$, it is mid-side at (−5, 5) m on the next side; it passes the corners (−10, 0) and (0, −10) m at 4 s and 6 s, and is back at (10, 0) m at 8 s.
 
 ### What it shows
 

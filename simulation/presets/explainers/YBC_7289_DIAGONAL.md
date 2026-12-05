@@ -12,7 +12,7 @@ Four paths walk the square's sides in 1 s and a fifth walks the diagonal from th
 
 ### Look
 
-At t = 1 s, the four sides close the square and the diagonal reaches its far corner. The place is (30, 30) m and its length reads 42.4264 m, Euclid's length. The tablet's 42.42639 lies 1.8 × 10⁻⁵ below it.
+At $t = 1 s$, the four sides close the square and the diagonal reaches its far corner. The place is (30, 30) m and its length reads 42.4264 m, Euclid's length. The tablet's 42.42639 lies 1.8 × 10⁻⁵ below it.
 
 ### What it shows
 

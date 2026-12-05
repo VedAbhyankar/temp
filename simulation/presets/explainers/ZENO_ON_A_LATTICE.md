@@ -32,11 +32,11 @@ One axis, cell 1 mm, step 1 ms. Achilles at $x = 0$ at 10 m/s, the Tortoise at 1
 
 ### Look
 
-At t = 10 s, the first stage ends with the tortoise at 110 m; at 11 s the gap is 1.1 m, at 11.1 s 1.1 cm, at 11.11 s 1.1 mm.
+At $t = 10 s$, the first stage ends with the tortoise at 110 m; at 11 s the gap is 1.1 m, at 11.1 s 1.1 cm, at 11.11 s 1.1 mm.
 
-At t = 11.111 s, the gap is one cell.
+At $t = 11.111 s$, the gap is one cell.
 
-At t = 11.112 s, Achilles is 8 cells past the tortoise, at 111.12 m to its 111.112 m, and the run stops.
+At $t = 11.112 s$, Achilles is 8 cells past the tortoise, at 111.12 m to its 111.112 m, and the run stops.
 
 ### What it shows
 

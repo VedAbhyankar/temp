@@ -19,7 +19,7 @@ One body at $x = 0$ moving at 1 m/s, stepped every 0.1 s, with A0.8 bent off. Th
 
 ### Look
 
-At t = 1.3 s, the body's range is $[1.3, 1.3000000000000003]$ m, and the exact 1.3 m lies outside it by $4.4 × 10⁻¹⁷ m$. In our universe the same run reads $[1.2999999999999994, 1.300000000000001]$, which holds it. The label on the line writes the bent range by its ends' exact decimals, $[1.30000000000000004, 1.30000000000000027]$ m: the lower end, the float nearest 1.3, lies above 1.3.
+At $t = 1.3 s$, the body's range is $[1.3, 1.3000000000000003]$ m, and the exact 1.3 m lies outside it by $4.4 × 10⁻¹⁷ m$. In our universe the same run reads $[1.2999999999999994, 1.300000000000001]$, which holds it. The label on the line writes the bent range by its ends' exact decimals, $[1.30000000000000004, 1.30000000000000027]$ m: the lower end, the float nearest 1.3, lies above 1.3.
 
 ::: figure ranges
 xlabel: offset from 1.3 m, units of 10⁻¹⁶ m
@@ -29,7 +29,7 @@ point: the exact 1.3 m | 0
 caption: The two ranges at 1.3 s on a line through the exact 1.3 m, in units of $10⁻¹⁶ m$ from it: ours, from $−6$ to $+10$, holds the truth; the bent one, from $+0.44$ to $+2.7$, is seven times narrower and misses it.
 :::
 
-At t = 1.8 s, if the run is carried on, it is refused: the stepped range and the calculator's each miss the truth on their own sides and no longer overlap (A0.9), on a motion that is correct.
+At $t = 1.8 s$, if the run is carried on, it is refused: the stepped range and the calculator's each miss the truth on their own sides and no longer overlap (A0.9), on a motion that is correct.
 
 ### What it shows
 

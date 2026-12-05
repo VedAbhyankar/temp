@@ -31,11 +31,11 @@ mark: 0.5 | t = 0.5 s: 18.77 m and 8.77 m
 caption: The two balls' heights against time, read from the run: two parabolas of the same shape, the dropped ball's falling from 20 m, the thrown ball's rising from the ground. The vertical gap between them shrinks in a straight line, 20 m at 0 s, 10 m at 0.5 s, zero at the meeting, 1 s and 15.09 m.
 :::
 
-At t = 0 s, the dropped ball is at 20 m and the thrown ball at $y = 0$, rising at 20 m/s.
+At $t = 0 s$, the dropped ball is at 20 m and the thrown ball at $y = 0$, rising at 20 m/s.
 
-At t = 0.5 s, the dropped ball is at 18.77 m and the thrown one at 8.77 m: exactly 10 m apart, half the gap gone in half the time.
+At $t = 0.5 s$, the dropped ball is at 18.77 m and the thrown one at 8.77 m: exactly 10 m apart, half the gap gone in half the time.
 
-At t = 1 s, both reach 15.09 m and the run stops: the dropped ball falling at 9.82 m/s, the thrown one still rising at 10.18 m/s.
+At $t = 1 s$, both reach 15.09 m and the run stops: the dropped ball falling at 9.82 m/s, the thrown one still rising at 10.18 m/s.
 
 ### What it shows
 

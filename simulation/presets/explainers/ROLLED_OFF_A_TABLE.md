@@ -12,11 +12,11 @@ The Rolled ball and the Dropped ball start at the table's edge, (0, 1.225) m, at
 
 ### Look
 
-At t = 0 s, both leave the edge, one moving out at 3 m/s.
+At $t = 0 s$, both leave the edge, one moving out at 3 m/s.
 
-At t = 0.25 s, both are at 0.918 m, the same height, falling at 2.46 m/s; the rolled ball is 0.75 m out.
+At $t = 0.25 s$, both are at 0.918 m, the same height, falling at 2.46 m/s; the rolled ball is 0.75 m out.
 
-At t = 0.4995 s, both reach the floor together, the rolled ball 1.50 m out, and the run stops.
+At $t = 0.4995 s$, both reach the floor together, the rolled ball 1.50 m out, and the run stops.
 
 ### What it shows
 

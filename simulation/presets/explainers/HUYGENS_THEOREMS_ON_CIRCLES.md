@@ -18,9 +18,9 @@ Eleven prescribed circles about one centre, (0, 4) m, the largest standing on th
 
 ### Look
 
-At t = 0 s, the readings set each circle's acceleration beside its radius and speed: 9, 4.5 and 2.25 m/s² for the first sweep; 0.5, 2, 4.5 and 8 m/s² for the second; 1, 2 and 4 m/s² for the third. On every circle the acceleration is wholly normal.
+At $t = 0 s$, the readings set each circle's acceleration beside its radius and speed: 9, 4.5 and 2.25 m/s² for the first sweep; 0.5, 2, 4.5 and 8 m/s² for the second; 1, 2 and 4 m/s² for the third. On every circle the acceleration is wholly normal.
 
-At t = 0.334 s, the Faller has fallen 1 m and reached 6 m/s, the Ball's speed, at the 1/3 s worked out above, and the run stops. The Ball's acceleration toward the centre reads 18 m/s², the Faller's pull.
+At $t = 0.334 s$, the Faller has fallen 1 m and reached 6 m/s, the Ball's speed, at the 1/3 s worked out above, and the run stops. The Ball's acceleration toward the centre reads 18 m/s², the Faller's pull.
 
 ### What it shows
 

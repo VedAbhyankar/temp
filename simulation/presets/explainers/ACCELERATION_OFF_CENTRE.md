@@ -33,11 +33,11 @@ A path of kind `circle` of radius 2 m about the origin, starting from rest with 
 
 ### Look
 
-At t = 0.5 s, the rim moves at 1 m/s. The green arrow reads $(dv/dt) T = 2 m/s²$ and the purple one $(v²/ρ) N = 0.5 m/s²$, a quarter of its length: their sum leans 76° off the centre line, nearly along the rim.
+At $t = 0.5 s$, the rim moves at 1 m/s. The green arrow reads $(dv/dt) T = 2 m/s²$ and the purple one $(v²/ρ) N = 0.5 m/s²$, a quarter of its length: their sum leans 76° off the centre line, nearly along the rim.
 
-At t = 1 s, at 2 m/s, the two arrows are equal, 2 m/s² each, and their sum is 45° off the centre line.
+At $t = 1 s$, at 2 m/s, the two arrows are equal, 2 m/s² each, and their sum is 45° off the centre line.
 
-At t = 3 s, at 6 m/s, the purple arrow reads 18 m/s² and the green one 2 m/s², a stub at the rim; the sum is 6° off the centre line. About the pole the readings give $a_r = −18 m/s²$ and $a_θ = 2 m/s²$, the same split.
+At $t = 3 s$, at 6 m/s, the purple arrow reads 18 m/s² and the green one 2 m/s², a stub at the rim; the sum is 6° off the centre line. About the pole the readings give $a_r = −18 m/s²$ and $a_θ = 2 m/s²$, the same split.
 
 ::: figure vectors
 unit: m/s²

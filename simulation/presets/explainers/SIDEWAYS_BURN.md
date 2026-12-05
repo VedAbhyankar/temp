@@ -1,6 +1,6 @@
 ### The question
 
-A probe glides along at 10 m/s. From t = 2 s to t = 7 s it is given 2 m/s² sideways, then nothing again. When is it moving sideways at 5 m/s, and where is it at 12 s?
+A probe glides along at 10 m/s. From $t = 2 s$ to $t = 7 s$ it is given 2 m/s² sideways, then nothing again. When is it moving sideways at 5 m/s, and where is it at 12 s?
 
 ### The calculator's answer
 
@@ -12,15 +12,15 @@ The Probe leaves the origin at (10, 0) m/s. A scheduled change adds (0, 2) m/s²
 
 ### Look
 
-At t = 2 s, the probe is at (20, 0) m; the burn begins.
+At $t = 2 s$, the probe is at (20, 0) m; the burn begins.
 
-At t = 3 s, it is at (30, 1) m, moving at (10, 2) m/s.
+At $t = 3 s$, it is at (30, 1) m, moving at (10, 2) m/s.
 
-At t = 4.501 s, it is moving sideways at 5 m/s, at (45, 6.25) m.
+At $t = 4.501 s$, it is moving sideways at 5 m/s, at (45, 6.25) m.
 
-At t = 7 s, it is at (70, 25) m, moving at (10, 10) m/s, 14.14 m/s at 45°; the burn ends.
+At $t = 7 s$, it is at (70, 25) m, moving at (10, 10) m/s, 14.14 m/s at 45°; the burn ends.
 
-At t = 12 s, it is at (120, 75) m, still at (10, 10) m/s, and the run stops.
+At $t = 12 s$, it is at (120, 75) m, still at (10, 10) m/s, and the run stops.
 
 ### What it shows
 

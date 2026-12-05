@@ -32,13 +32,13 @@ mark: 1 | t = 1 s: all three meetings
 caption: The six balls' heights against time, read from the run: three pairs of parabolas, flatter on the Moon and steeper on Jupiter. Every pair crosses at 1 s, each at its own height.
 :::
 
-At t = 0 s, on each world the dropped ball hangs at 20 m and the thrown one leaves the ground at 20 m/s.
+At $t = 0 s$, on each world the dropped ball hangs at 20 m and the thrown one leaves the ground at 20 m/s.
 
-At t = 0.5 s, each pair is 10 m apart, though each world has pulled its balls a different distance: the Earth's pair stands at 18.77 and 8.77 m, the Moon's at 19.80 and 9.80 m, Jupiter's at 16.91 and 6.91 m.
+At $t = 0.5 s$, each pair is 10 m apart, though each world has pulled its balls a different distance: the Earth's pair stands at 18.77 and 8.77 m, the Moon's at 19.80 and 9.80 m, Jupiter's at 16.91 and 6.91 m.
 
-At t = 1 s, all three pairs meet in the same step: at 15.09 m on the Earth, 19.19 m on the Moon and 7.62 m on Jupiter. On Jupiter the thrown ball is already falling, at 4.79 m/s: it passed its top at $20/24.79 = 0.81 s$.
+At $t = 1 s$, all three pairs meet in the same step: at 15.09 m on the Earth, 19.19 m on the Moon and 7.62 m on Jupiter. On Jupiter the thrown ball is already falling, at 4.79 m/s: it passed its top at $20/24.79 = 0.81 s$.
 
-At t = 1.2 s, the run stops, each pair 4 m apart again, the thrown ball now above the dropped one.
+At $t = 1.2 s$, the run stops, each pair 4 m apart again, the thrown ball now above the dropped one.
 
 ### What it shows
 

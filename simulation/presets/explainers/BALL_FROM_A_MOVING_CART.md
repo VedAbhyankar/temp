@@ -31,11 +31,11 @@ The Cart moves along at 2 m/s; the Ball leaves it at $(2, 9.8) m/s$ with the Ear
 
 ### Look
 
-At t = 0 s, the cart and the ball are together at the origin, the ball moving at $(2, 9.8) m/s$.
+At $t = 0 s$, the cart and the ball are together at the origin, the ball moving at $(2, 9.8) m/s$.
 
-At t = 1 s, the ball has just passed its top, 4.89 m above the cart, which is 2 m along; both read $x = 2 m$. The strobe marks, every 0.25 s, stand in pairs one above the other: the ball's and the cart's $x$ agree at every mark.
+At $t = 1 s$, the ball has just passed its top, 4.89 m above the cart, which is 2 m along; both read $x = 2 m$. The strobe marks, every 0.25 s, stand in pairs one above the other: the ball's and the cart's $x$ agree at every mark.
 
-At t = 1.9965 s, the ball lands back in the cart at 3.99 m along, moving at $(2, −9.81) m/s$, and the run stops.
+At $t = 1.9965 s$, the ball lands back in the cart at 3.99 m along, moving at $(2, −9.81) m/s$, and the run stops.
 
 ### What it shows
 

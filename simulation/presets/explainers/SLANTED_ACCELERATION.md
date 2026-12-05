@@ -12,13 +12,13 @@ The Ball leaves the origin at (10, 14.7) m/s with a = (−5, −9.820) m/s². Wa
 
 ### Look
 
-At t = 1 s, the ball is at (7.50, 9.79) m, moving at (5, 4.88) m/s.
+At $t = 1 s$, the ball is at (7.50, 9.79) m, moving at (5, 4.88) m/s.
 
-At t = 2 s, it has stopped moving forward at 10.0 m along, 9.76 m up, falling at 4.94 m/s; it passed its top half a second earlier.
+At $t = 2 s$, it has stopped moving forward at 10.0 m along, 9.76 m up, falling at 4.94 m/s; it passed its top half a second earlier.
 
-At t = 2.5 s, it is at (9.38, 6.06) m, moving back at 2.5 m/s.
+At $t = 2.5 s$, it is at (9.38, 6.06) m, moving back at 2.5 m/s.
 
-At t = 2.995 s, it lands 7.53 m out, moving at (−4.98, −14.71) m/s, and the run stops.
+At $t = 2.995 s$, it lands 7.53 m out, moving at (−4.98, −14.71) m/s, and the run stops.
 
 ### What it shows
 

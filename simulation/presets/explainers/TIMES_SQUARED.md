@@ -30,13 +30,13 @@ mark: 1.998 | t = 1.998 s: the middle lands
 caption: The three balls' heights against time, read from the run: three copies of one parabola, shifted up by 4.9, 19.6 and 44.1 m. Each meets the ground at a time in proportion to the root of its height, 1 : 2 : 3; the run ends as the top ball lands at 2.998 s.
 :::
 
-At t = 0 s, the three balls hang at 4.9, 19.6 and 44.1 m.
+At $t = 0 s$, the three balls hang at 4.9, 19.6 and 44.1 m.
 
-At t = 1 s, the lowest ball has just landed, at 9.81 m/s; the others have fallen the same 4.91 m, to 14.69 and 39.19 m.
+At $t = 1 s$, the lowest ball has just landed, at 9.81 m/s; the others have fallen the same 4.91 m, to 14.69 and 39.19 m.
 
-At t = 2 s, the middle ball has just landed, at 19.62 m/s.
+At $t = 2 s$, the middle ball has just landed, at 19.62 m/s.
 
-At t = 2.998 s, the top ball lands at 29.43 m/s, and the run stops.
+At $t = 2.998 s$, the top ball lands at 29.43 m/s, and the run stops.
 
 ### What it shows
 

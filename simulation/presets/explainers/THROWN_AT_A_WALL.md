@@ -4,7 +4,7 @@ A ball is thrown from the ground at (5, 14.7) m/s toward a wall 10 m away. How h
 
 ### The calculator's answer
 
-The axis along says when: 5t = 10 at t = 2 s. The axis up says where: y = 14.7 × 2 − 4.910 × 2² = 9.76 m, with v_y = 14.7 − 9.820 × 2 = −4.94 m/s, falling. Its top came earlier, at 1.497 s, 11.00 m up and 7.48 m out, 2.5 m short of the wall.
+The axis along says when: 5t = 10 at $t = 2 s$. The axis up says where: y = 14.7 × 2 − 4.910 × 2² = 9.76 m, with v_y = 14.7 − 9.820 × 2 = −4.94 m/s, falling. Its top came earlier, at 1.497 s, 11.00 m up and 7.48 m out, 2.5 m short of the wall.
 
 ### In the scene
 
@@ -12,13 +12,13 @@ The Ball leaves the origin at (5, 14.7) m/s with the Earth's surface pull. The w
 
 ### Look
 
-At t = 1 s, the ball is at (5, 9.79) m, still rising at 4.88 m/s.
+At $t = 1 s$, the ball is at (5, 9.79) m, still rising at 4.88 m/s.
 
-At t = 1.4965 s, it passes its top, 11.00 m up and 7.48 m out.
+At $t = 1.4965 s$, it passes its top, 11.00 m up and 7.48 m out.
 
-At t = 1.5 s, it is just over the top, at (7.5, 11.00) m.
+At $t = 1.5 s$, it is just over the top, at (7.5, 11.00) m.
 
-At t = 2 s, it reaches the wall 9.76 m up, falling at 4.94 m/s, and the run stops.
+At $t = 2 s$, it reaches the wall 9.76 m up, falling at 4.94 m/s, and the run stops.
 
 ### What it shows
 
