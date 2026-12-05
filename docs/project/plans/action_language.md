@@ -597,3 +597,20 @@ A7.6. Tier 7 lowers through the IR (ACTION_TIERS 0 to 7). `collisions contact` i
       with what it does to T, what keeps or breaks P, the friction, the idealizations, and the Scene's contact log
       (A7.17), the first ten islands with P and T before and after and the laws each kept; a body a contact took has
       its Noether lines "kept between contacts", as Tier 4's impacts.
+
+## Decisions (milestone A8, the action stage, 2026-12-06, item 94)
+
+A8.1. The action form is now a stage between check and lower. `world.py stage action FILE` prints the ActionWorld as
+tables (simulation/language/action_view.py). The tables give the theory's node and its action, and the coordinates.
+They give the generalized coordinates that stay after the holonomic constraints go. They give the terms of L as expressions, the
+constraints and how the compiler handles each, and the non-variational parts. They give the Euler-Lagrange equations,
+the integrator with its reason, and the subsystems.
+
+Reason: the design rests on the action form, and lower hid it in
+the text of one call.
+
+The stage writes an equation out where the terms have a known form. A rod in the planet's pull gives theta'' = -(g/l)
+sin theta, with g = G M/(R + y_A)^2 at the pivot. The stage compares this equation with the compiler's theta'' at the
+start. The gap comes from the change of the pull over the swing, of order 2 l / R. A form of today's rows gives m x''
+as the sum of its forces of known form. Every world gives M_ii, Q_U = -dU/dq, Q_R = -dR/dq_dot and q'' at the start,
+q'' in the proven arithmetic.
