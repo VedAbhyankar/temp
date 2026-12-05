@@ -402,3 +402,10 @@ A2.7. E447 keeps the expression the action cannot hold (a sample, a record, a me
       than one expression). An adaptive world with no `precision` is E448 (types, action A4), with its row in
       codes.toml and language_spec.md 4.4 and the golden tests/language/golden/E448_adaptive_without_precision; the
       specification's 5.15 names E448. The table holds 100 codes.
+
+## Decisions (milestone A5, Tier 2 through the action, 2026-12-05, item 94)
+
+A5.1. An action watch has no object ids: it names an ActionPart. `readings.watch_label` reads the part's name and
+      gives the unit from the kind (m, m/s; a coordinate has dimension 1). Before, a world with an action watch
+      (ROD_PENDULUM) stopped the sandbox with an IndexError; now 14 of 14 action worlds open
+      (tools/screenshot.py sandbox FILE stop).

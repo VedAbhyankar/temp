@@ -1,20 +1,46 @@
 ### The question
 
-A ship sails at a steady speed, and a stone is let go from the masthead, 20 m above the deck. Where does it land? Simplicio's expectation, as the notes record it, is that the stone falls about 10 m behind the mast's foot. Galileo's *Dialogue* (1632, Second Day, p. 148) gives two figures, each marked "v.g." (*verbi gratia*, for example) as an illustration: Sagredo lets the stone take "due battute di polso", two beats of the pulse, to fall from the masthead, and the ship go "venti braccia", twenty braccia, in that time. Read with a braccio of 0.5506 to 0.5836 m and a pulse of 60 to 120 beats a minute (a range chosen here; the page gives no rate), they make a ship of 5.506 to 11.672 m/s and a mast of 4.9 to 19.6 m under the Earth's pull. The page gives no mast's height and no ship's speed. The 5 m/s and the 20 m here are chosen, each a little outside those ranges.
+A ship sails at a steady speed, and a stone is let go from the masthead, 20 m above the deck. Where does it land? Simplicio's expectation, as the notes record it, is that the stone falls about 10 m behind the mast's foot. Galileo's *Dialogue* (1632, Second Day, p. 148) gives two figures, each marked "v.g." (*verbi gratia*, for example) as an illustration: Sagredo lets the stone take "due battute di polso", two beats of the pulse, to fall from the masthead, and the ship go "venti braccia", twenty braccia, in that time. Read with a braccio of 0.5506 to 0.5836 m and a pulse of 60 to 120 beats a minute (a range chosen here; the page gives no rate), two beats last 1 to 2 s, and
+
+$$
+u = 20 braccia / (2 beats) = 20 × 0.5506 m / 2 s  to  20 × 0.5836 m / 1 s = 5.506  to  11.672 m/s
+h = ½gt² = ½ × 9.82 m/s² × (1 s)²  to  ½ × 9.82 m/s² × (2 s)² = 4.9  to  19.6 m
+$$
+
+a ship's speed and a mast under the Earth's pull. The page gives no mast's height and no ship's speed. The 5 m/s and the 20 m here are chosen, each a little outside those ranges.
 
 ### The calculator's answer
 
-The stone leaves with the ship's velocity, (5, 0) m/s, and falls the 20 m under g = 9.820 m/s² in √(40 / 9.820) = 2.018 s, moving 5 × 2.018 = 10.09 m along meanwhile. The mast's foot moves with the ship and covers the same 10.09 m: the stone lands at the foot.
+The stone leaves with the ship's velocity, $(5, 0) m/s$, and falls the 20 m under $g = 9.820 m/s²$:
+
+$$
+t = √(2 × 20 m / 9.820 m/s²) = 2.018 s
+x_{stone} = 5 m/s × 2.018 s = 10.09 m
+x_{foot} = 5 m/s × 2.018 s = 10.09 m
+$$
+
+The mast's foot moves with the ship and covers the same 10.09 m: the stone lands at the foot.
+
+::: figure plot
+xlabel: x, along the shore, m
+ylabel: y, above the deck, m
+path: the stone, seen from the shore | 5*t | 20 - 4.910*t*t | 0 | 2.018
+path: the mast at the start | 0*t | 20*t | 0 | 1 | 4 3
+path: the mast at the landing | 10.09 + 0*t | 20*t | 0 | 1 | 4 3
+point: Simplicio's landing, 10 m behind the foot | 0.09 | 0
+point: the landing, at the foot | 10.09 | 0
+caption: The stone's half parabola seen from the shore, with the mast where it stood at the release and at the landing: the stone ends at the foot, 10.09 m along. Simplicio's stone would land near where the foot started.
+:::
 
 ### In the scene
 
-The Earth's real pull is on. The Ship's mast foot is a path moving at 5 m/s from the origin; the Stone from the masthead, 1 kg, is let go at (0, 20) m with the ship's velocity. A watch marks its landing; the run stops at the landing. The step is 1 ms.
+The Earth's real pull is on. The Ship's mast foot is a path moving at 5 m/s from the origin; the Stone from the masthead, 1 kg, is let go at $(0, 20) m$ with the ship's velocity. A watch marks its landing; the run stops at the landing. The step is 1 ms.
 
 ### Look
 
 At $t = 0 s$, the stone and the foot move together at 5 m/s, the stone 20 m above.
 
-At $t = 2.019 s$, the stone reaches the deck at x = 10.095 m, where the foot is, falling at 19.83 m/s, and the run stops.
+At $t = 2.019 s$, the stone reaches the deck at $x = 10.095 m$, where the foot is, falling at 19.83 m/s, and the run stops.
 
 ### What it shows
 

@@ -4,7 +4,42 @@ Seven bodies leave the origin at 10 m/s on headings from 0° to 90°. Where are 
 
 ### The calculator's answer
 
-With v = 10 (cos θ, sin θ) m/s and no acceleration, each body is 10 m from the origin on its heading at 1 s. Its speed in Euclid's norm, √(v · v), is 10 m/s at every heading (A1.26). The taxicab norm, |v_x| + |v_y|, reads 10 (|cos θ| + |sin θ|): 10 m/s on the axes, 14.14 m/s at 45°. The max norm, max(|v_x|, |v_y|), reads 7.07 m/s at 45°.
+With no acceleration, each body is 10 m from the origin on its heading at 1 s:
+
+$$
+v = (10 m/s)(cos θ, sin θ)
+r(1 s) = (10 m)(cos θ, sin θ)
+$$
+
+The three norms read the same velocity differently (A1.26):
+
+$$
+‖v‖₂ = √(v · v) = (10 m/s) √(cos² θ + sin² θ) = 10 m/s
+‖v‖₁ = |v_x| + |v_y| = (10 m/s)(|cos θ| + |sin θ|)
+‖v‖_∞ = max(|v_x|, |v_y|) = (10 m/s) max(|cos θ|, |sin θ|)
+$$
+
+| norm | on the axes | at 45° |
+|---|---|---|
+| Euclid's | 10 m/s | 10 m/s |
+| taxicab | 10 m/s | 14.14 m/s |
+| max | 10 m/s | 7.07 m/s |
+
+::: figure plot
+xlabel: v_x, m/s
+ylabel: v_y, m/s
+path: Euclid's norm reads 10 m/s: a circle | 10*math.cos(t) | 10*math.sin(t) | 0 | 6.2832
+path: the taxicab norm reads 10 m/s: a diamond | 10*math.cos(t)/(math.fabs(math.cos(t)) + math.fabs(math.sin(t))) | 10*math.sin(t)/(math.fabs(math.cos(t)) + math.fabs(math.sin(t))) | 0 | 6.2832 | 4 3
+path: the max norm reads 10 m/s: a square | 20*math.cos(t)/(math.fabs(math.cos(t)) + math.fabs(math.sin(t)) + math.fabs(math.fabs(math.cos(t)) - math.fabs(math.sin(t)))) | 20*math.sin(t)/(math.fabs(math.cos(t)) + math.fabs(math.sin(t)) + math.fabs(math.fabs(math.cos(t)) - math.fabs(math.sin(t)))) | 0 | 6.2832 | 2 3
+point: the seven velocities' tips | 10 | 0
+point: the seven velocities' tips | 9.66 | 2.59
+point: the seven velocities' tips | 8.66 | 5.00
+point: the seven velocities' tips | 7.07 | 7.07
+point: the seven velocities' tips | 5.00 | 8.66
+point: the seven velocities' tips | 2.59 | 9.66
+point: the seven velocities' tips | 0 | 10
+caption: The velocities each norm reads as 10 m/s: Euclid's circle, the taxicab diamond with its corners on the axes, the max norm's square. The seven velocities' tips lie on the circle.
+:::
 
 ### In the scene
 
@@ -14,11 +49,11 @@ Seven bodies at the origin, launched by `polar(10 m/s, θ)` at 0°, 15°, …, 9
 
 At $t = 0 s$, seven arrows of one length fan out from one point in steps of 15°.
 
-At $t = 1 s$, the bodies stand on one circle of radius 10 m: (10, 0), (9.66, 2.59), (8.66, 5.00), (7.07, 7.07), (5.00, 8.66), (2.59, 9.66) and (0, 10) m. Each reads a speed of 10.000 m/s.
+At $t = 1 s$, the bodies stand on one circle of radius 10 m: $(10, 0)$, $(9.66, 2.59)$, $(8.66, 5.00)$, $(7.07, 7.07)$, $(5.00, 8.66)$, $(2.59, 9.66)$ and $(0, 10) m$. Each reads a speed of 10.000 m/s.
 
 ### What it shows
 
-The tips of the seven velocities lie on a circle of radius 10 m/s: the velocities Euclid's norm reads as 10 m/s. The velocities the taxicab norm reads as 10 m/s lie on a diamond with its corners on the axes, and those the max norm reads as 10 m/s on a square: each set is the unit circle of its norm, scaled by 10. Euclid's norm is the one the dot product gives, so the kinetic energy ½m v · v of a body that turns at steady speed is kept only under it (Tier 2).
+The tips of the seven velocities lie on a circle of radius 10 m/s: the velocities Euclid's norm reads as 10 m/s. Those the taxicab norm reads as 10 m/s lie on a diamond, those the max norm reads as 10 m/s on a square: each set is the unit circle of its norm, scaled by 10. Euclid's norm is the one the dot product gives, so the kinetic energy $½m v · v$ of a body that turns at steady speed is kept only under it (Tier 2).
 
 ### Try
 

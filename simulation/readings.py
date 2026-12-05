@@ -154,6 +154,8 @@ def watch_label(scene, watch):
     """What a watch asks, in words: "Ball reaches x = 0 m"; in two or three
     axes, naming the axis: "Ball reaches y = 0 m", "Dart reaches v_z = 0 m/s",
     "Dart meets Monkey along x"."""
+    if hasattr(watch, "part"):  # an action world's watch: a particle or a coordinate, its target a float in SI
+        return _action_watch_label(watch)
     first = scene.get_object(watch.object_ids[0]).name
     axis = None if watch.axis is None else AXIS_NAMES[watch.axis]
     if watch.kind == "meeting":
@@ -168,6 +170,21 @@ def watch_label(scene, watch):
     else:
         symbol = "v" if axis is None else f"v_{axis}"
     return f"{first} reaches {symbol} = {watch.target.value:g} {watch.target.dimension}"
+
+
+def _action_watch_label(watch):
+    """An action watch in words: "Bob reaches v_x = 0 m/s", "Bob reaches theta = 0.5"."""
+    part = watch.part
+    if part.coordinate is not None:  # a coordinate is of dimension 1; its rate is per second
+        symbol = part.name if watch.kind == "position" else f"rate of {part.name}"
+        unit = "" if watch.kind == "position" else " 1/s"
+        return f"{part.name} reaches {symbol} = {watch.target:g}{unit}"
+    axis = None if watch.axis is None else AXIS_NAMES[watch.axis]
+    if watch.kind == "position":
+        symbol, unit = axis or "x", "m"
+    else:
+        symbol, unit = ("v" if axis is None else f"v_{axis}"), "m/s"
+    return f"{part.name} reaches {symbol} = {watch.target:g} {unit}"
 
 
 def stop_moment(scene):
