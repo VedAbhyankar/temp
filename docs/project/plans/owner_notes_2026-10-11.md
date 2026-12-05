@@ -874,3 +874,8 @@ Put by the coordinating session from `docs/notes/rigor/tier7_audit.md`, `tier8_a
      geometric description gets a figure, and every mathematical statement is a proper math block (displayed, set as
      mathematics, not shaded differently), with the line breaks and indentation a derivation needs, in place of
      sentences that carry the mathematics in words.
+173. The owner, 2026-12-05: every written Markdown file outside the book (about 900 files, 120 000 lines: preset
+     explainers, tier notes, plans, lab pages' sources, guides, READMEs, agent files) is brought to an established
+     standard (ASD-STE100 for prose), consolidated (superseded and duplicated documents merged or archived) and
+     optimized (no filler, nothing the code or another document already says). And: once the language is fully
+     implemented, show the output of each stage of the end-to-end process for one sample program.
