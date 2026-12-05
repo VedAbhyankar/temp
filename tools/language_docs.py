@@ -212,7 +212,7 @@ def functions_page() -> str:
                       _table(["Function", "Arguments", "Result", "Engine function", "Tier", "Assumption"], rows),
                       "\n## Constants\n",
                       "A constant is a row of the function table with no arguments and `constant = true`. Write its "
-                      "name without parentheses. A unit follows a number, not a name: write `pi * 1 rad/s`.\n",
+                      "name without parentheses. A unit follows a number only: write `pi * 1 rad/s`.\n",
                       _table(["Constant", "Type", "Engine value", "Source"], constants)])
 
 

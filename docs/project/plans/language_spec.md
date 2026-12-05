@@ -1304,7 +1304,7 @@ result's type. Version 1's functions:
 | `surface_pull(p)` | p : Word(the planets of `uniform_field.PLANETS`) | Q(m s⁻², 0) | 0 (A5.27) |
 
 A constant is a row with no arguments and `constant = true`, and with a `source`. Write its name without parentheses;
-the parser reads a bare constant as a call with no arguments. A unit follows a number, not a name, so `pi * 1 rad/s`
+the parser reads a bare constant as a call with no arguments. A unit follows a number only, so `pi * 1 rad/s`
 is an angular speed. Version 1 has one constant:
 
 | Constant | Result | Value | Source |

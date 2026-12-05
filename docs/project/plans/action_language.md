@@ -412,7 +412,7 @@ A5.1. An action watch has no object ids: it names an ActionPart. `readings.watch
 A5.2. `pi` is a constant: a row of functions.toml with no arguments, `constant = true` and a `source` (binary64
       math.pi, +- half an ulp, mathematics.angles.PI). The parser reads a bare constant as a call with no
       arguments, so the checker's names and types need no change (names.py and check.py are another lane's), and
-      the printer writes it bare. A unit follows a number, not a name: `pi * 1 rad/s`. The reference has a table
+      the printer writes it bare. A unit follows a number only: `pi * 1 rad/s`. The reference has a table
       "Constants"; the specification gives it under S17.
 A5.3. A reusable expression is a `let`: a let of the program's own numbers (`let omega = pi * 1 rad/s`,
       `let inertia = bob * length^2`) serves in every action row, and a let's name alone fills a block slot
@@ -427,9 +427,9 @@ A5.4. Machine-printed pi: DRIVEN_PENDULUM and the tutorial's 02_angle_radians (`
       preset's own binary64 values, printed by the translator, and `exactly` is their contract with the preset's
       parity; `pi` carries a range.
 A5.5. Tier 2 lowers through the IR (ACTION_TIERS 0 to 2). A force given as a vector is uniform in space, so it is
-      the gradient of U = -F . x: a potential term, not a non-variational one. A scheduled force is the same term with
+      the gradient of U = -F . x: a potential term. A scheduled force is the same term with
       t in L (A0.26): Lagrange's equations of L(q, q_dot, t) give m a = F(t), so the push in time is variational too;
-      the time shift is broken and the report says so. Reason: a force is non-variational only where no U(q, t)
+      the report gives the time shift as broken. Reason: a force is non-variational only where no U(q, t)
       gives it (drag, a force of the velocity); Tier 2's programs hold no such force, so no Rayleigh or
       Lagrange–d'Alembert term enters yet. A pair is U = -F . (x1 - x2), of the relative place; with the third law
       off (A2.19) it is -F . x1.

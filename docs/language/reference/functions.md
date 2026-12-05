@@ -26,7 +26,7 @@ A call is checked against the signature (rule S17). The engine function `by` com
 
 ## Constants
 
-A constant is a row of the function table with no arguments and `constant = true`. Write its name without parentheses. A unit follows a number, not a name: write `pi * 1 rad/s`.
+A constant is a row of the function table with no arguments and `constant = true`. Write its name without parentheses. A unit follows a number only: write `pi * 1 rad/s`.
 
 | Constant | Type | Engine value | Source |
 |---|---|---|---|

@@ -309,7 +309,7 @@ tracks the angle apart from a plain number: a radian is not the number 1.
 at the same angle, once in degrees and once in radians.
 
 The constant `pi` is a number. Write it without parentheses. Its value is binary64 `math.pi` with half a unit in the
-last place on each side, so its range holds pi. A unit follows a number, not a name, so write `pi * 0.25 rad` for a
+last place on each side, so its range holds pi. A unit follows a number only, so write `pi * 0.25 rad` for a
 quarter turn of a half circle, and `pi * 1 rad/s` for an angular speed.
 
 <!-- include: 02_angle_degrees.scene -->
