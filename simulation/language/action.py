@@ -1241,7 +1241,16 @@ class _Rows:
         pass  # read with the particles, in world()
 
     def _coordinate(self, node, stated):
-        pass
+        """Decision A8.7: a coordinate's unit is its start's (an angle, a length); its rate is in that unit per
+        second (E449)."""
+        start, rate = self.value(stated.get("start", ())), self.value(stated.get("rate", ()))
+        dims = [getattr(v, "dimension", None) for v in (start, rate)]
+        if None in dims or isinstance(start, Vector) or isinstance(rate, Vector):
+            return
+        if dims[1] != dims[0] / SECOND:
+            self.error("E449", node.phrase.span, f"the rate of {self.name(stated.get('name'))} is not in its "
+                       "start's unit per second", "write the start in the coordinate's unit (rad, m) and the "
+                       "rate in that unit per second (rad/s, m/s)")
 
     def _particle(self, node, stated):
         name = self.name(stated.get("name"))
@@ -1510,8 +1519,10 @@ class _Rows:
                 return (1, 0, 0, 0, 0)
             if "vel" in x:
                 return (1, -1, 0, 0, 0)
-            if "coord" in x:
-                return (0, 0, 0, 0, 0)
+            if "coord" in x:  # decision A8.7: the coordinate's start's unit, an angle's 1 or a length's m
+                start = self.coordinates.get(x["coord"], (None, {}))[1].get("start", ())
+                value = self.form_value(self.value(start)) if start else None
+                return (0, 0, 0, 0, 0) if value is None else tuple(_qdim(value))
             if "mom" in x:
                 return ACTION
             if "t" in x:

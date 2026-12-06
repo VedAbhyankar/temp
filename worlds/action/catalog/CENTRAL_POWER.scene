@@ -1,0 +1,22 @@
+scene "The catalogue's body about a centre by the action's rows"
+  description "A 1 kg body about a fixed centre that pulls 1 N at 1 m, as the inverse square: the catalogue's central power, written by r and phi and the potential -k/r. Started at 1 m across at 0.8 rad/s, it falls in on an ellipse."
+  no_evidence "the catalogue's own numbers: a fixed centre, an exact inverse square"
+
+tier 10
+
+axes 2
+step 0.001 s
+theory newtonian
+
+coordinate r
+  start 1 m
+  rate 0 m/s
+coordinate phi
+  start 0 rad
+  rate 0.8 rad/s
+particle Body
+  mass 1 kg
+  place_by (r * cos(phi), r * sin(phi))
+potential centre 1 N * (1 m)^2 / r * (-1)
+
+stop at 3 s

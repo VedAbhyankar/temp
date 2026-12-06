@@ -500,3 +500,47 @@ language. The two Foucault pendulums read the turning of the bob and a dataset's
 | TACOMA_TWIST | five dashpots as Rayleigh functions; the time shift broken; E of "Wind in step" grows from 0.079 J to 0.353 J (b < 0) |
 | STEEL_CRADLE | Hertz contact springs as potentials; the rigid bodies keep their quantities until a contact takes them |
 | STACK_RESTS | contacts with e = 0; no friction; the floor takes the momentum |
+
+## Tier 10: the catalogue by the action's rows (2026-12-06, decision A8.7)
+
+Ten of the twelve systems of `physics/analytical/catalog.py` are programs in `worlds/action/catalog/`. Each program
+writes its system with the rows `coordinate`, `particle`, `potential` and `let`. It does not use the `system` row.
+
+`tools/catalog_parity.py` runs each program to its stop. It then makes the catalogue's system of the same kind. It
+gives that system the start, the integrator, the substep and the stop of the program, and runs it. It compares q and
+p at the stop.
+
+| program | kind | integrator | stop | q1: start to stop | verdict |
+|---|---|---|---|---|---|
+| PENDULUM | pendulum | Stormer-Verlet | 2 s | 0.5 to 0.496814 | equal |
+| DOUBLE_PENDULUM | double pendulum | implicit midpoint | 2 s | 1 to -0.202521 | equal |
+| TRIPLE_PENDULUM | triple pendulum | implicit midpoint | 1 s | 0.6 to -0.214404 | equal |
+| SPRING_PENDULUM | spring pendulum | implicit midpoint | 2 s | 1.1 m to 1.05572 m | equal |
+| BEAD_ON_A_HOOP | bead on a hoop | implicit midpoint | 2 s | 0.5 to 1.2761 | equal |
+| BEAD_ON_A_CYCLOID | bead on a cycloid | implicit midpoint | 2 s | 2 to -0.470444 | equal |
+| BEAD_ON_A_LINE | bead on a line | Stormer-Verlet | 0.8 s | 0 m to 1.6876 m | equal |
+| CENTRAL_POWER | central power | implicit midpoint | 3 s | 1 m to 0.833476 m | equal |
+| THROWN_BALL | thrown ball | Stormer-Verlet | 2 s | 0 m to 0.359574 m | equal |
+| SUN_AND_JUPITER | sun and jupiter | implicit midpoint | 10^6 s | 3.8e11 m to 3.79999e11 m | equal |
+
+"Equal" is bit for bit in q and p. A check with the centre's pull at 1.001 N gives "differ" (1.15e-3), so the tool
+finds a difference where one is.
+
+The Foucault pendulum and the eastward fall are not programs yet. Their places are in the axes of the ground of a
+turning planet (`on_turning_planet`, A5.30, A10.12). The rows can write these places only by hand, with the figure of
+the planet. A row for the turning ground is the next step.
+
+The language changed in two places. A coordinate takes the unit of its start, an angle or a length. Before, a
+coordinate was an angle alone, so r, s and y had no row. The rate of a coordinate is in that unit per second (E449).
+
+### The principles report on three programs
+
+| program | what the report says |
+|---|---|
+| CENTRAL_POWER | the time shift keeps E (-0.68 J, drift 2.7e-9 J); the shift of phi keeps p_phi (0.8 J s, drift 1.4e-16); H = E; the place is scleronomic |
+| BEAD_ON_A_HOOP | L holds t: E is not kept (-0.327 J to 0.290 J), and the motor does work; Jacobi's h is kept (-0.534335 J, drift 2e-7); the shift of theta is broken |
+| SUN_AND_JUPITER | L holds t through the turning axes; Jacobi's h is kept (-2.55931e8 J, drift 0), as the catalogue says (A10.5) |
+
+For SUN_AND_JUPITER the report says "the constraint moves". The t in L comes from the turning axes and from the pulls
+of two bodies that move. Here the place_by row is a change of axes. It is no constraint. The verdict is correct. The
+reason that the report gives is the reason for a bead on a wire that moves.

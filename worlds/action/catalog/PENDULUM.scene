@@ -1,0 +1,19 @@
+scene "The catalogue's pendulum by the action's rows"
+  description "A 1 kg bob on a massless 1 m rod from a fixed pivot, in the Earth's pull, written by its coordinate and the place of the bob: the catalogue's pendulum (physics/analytical/catalog.py)."
+  no_evidence "the catalogue's own numbers: a rigid massless rod, no air"
+
+tier 10
+
+axes 2
+step 0.001 s
+planet earth
+theory newtonian
+
+coordinate theta
+  start 0.5 rad
+  rate 0 rad/s
+particle Bob
+  mass 1 kg
+  place_by (1 m * sin(theta), -1 m * cos(theta))
+
+stop at 2 s

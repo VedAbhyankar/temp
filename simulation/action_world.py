@@ -649,8 +649,9 @@ def _build(world, theory):
                 start_rate.append(velocity[i] if axes > 1 else velocity)
             makers.append(_free(offset, axes))
     for c in world.get("coordinates", []):
-        coordinates.append((c["name"], DIMENSIONLESS))
-        start_q.append(quantity(c["start"]))
+        start = quantity(c["start"])
+        coordinates.append((c["name"], start.dimension))  # decision A8.7: an angle or a length, its start's unit
+        start_q.append(start)
         start_rate.append(quantity(c["rate"]))
     names = {p["name"]: k for k, p in enumerate(world["particles"])}
     coordinate_index = {name: i for i, (name, _) in enumerate(coordinates)}

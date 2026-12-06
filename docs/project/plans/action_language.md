@@ -672,3 +672,11 @@ program with no `evidence` line and no `no_evidence` line, whose key has a kept 
 preset then give the same verdicts, and the evidence stays in one place. Of the 10 new Tier 9 programs, three keep a
 function (JOULES_PADDLE and two Foucault pendulums), and seven presets have no evidence. The verdicts of the three
 agree with the preset's.
+
+A8.7. Programs of the action's rows now write the catalogue of Tier 10 (`worlds/action/catalog/`, 10 of 12 systems).
+`tools/catalog_parity.py` compares each program with the catalogue's run of the same kind. All 10 are equal bit for
+bit in q and p at the stop.
+
+A coordinate takes the unit of its start (rad or m), and its rate is in that unit per
+second (E449). Reason: the spring pendulum, the bead on a line, the central power and the thrown ball have lengths as
+coordinates. The Foucault pendulum and the eastward fall wait on a row for the ground of a turning planet.

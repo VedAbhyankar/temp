@@ -160,14 +160,16 @@ example = "anchor Pivot\n  place (0 m, 0 m)"
 word = "coordinate"
 forms = ["coordinate <name>"]
 slots.name = { type = "text", required = true }
-slots.start = { type = "quantity angle", required = true, assumption = "A10.17" }
-slots.rate = { type = "quantity rad/s", required = true, assumption = "A10.17" }
+slots.start = { type = "coordinates", required = true, assumption = "A10.17" }
+slots.rate = { type = "coordinates", required = true, assumption = "A10.17" }
 phase = 3
 once = false
 tier = "10"
 assumption = "A10.17"
 calls = []
 declares = "body"
+# Decision A8.7: a coordinate is an angle or a length (or any quantity): its unit is its start's, and its rate's unit
+# is the start's per second (action.py checks it, E449). The catalogue's spring pendulum takes r in m.
 example = "coordinate theta\n  start 0.6 rad\n  rate 0 rad/s"
 
 [[construct]]

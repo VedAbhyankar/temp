@@ -1,0 +1,19 @@
+scene "The catalogue's ball thrown up by the action's rows"
+  description "A 1 kg ball thrown up at 10 m/s from the ground, in the Earth's pull at its height: the catalogue's thrown ball, written by its height y."
+  no_evidence "the catalogue's own numbers: no air"
+
+tier 10
+
+axes 2
+step 0.001 s
+planet earth
+theory newtonian
+
+coordinate y
+  start 0 m
+  rate 10 m/s
+particle Ball
+  mass 1 kg
+  place_by (0 m, y)
+
+stop at 2 s
