@@ -268,10 +268,10 @@ IDEAL = {
     "string_mass": _ideal_term(
         "string_mass", "m_s/m", "the string's mass over the mass it moves", 1, 1.0, False,
         "the string's own inertia and weight, a share m_s/m of the load's", _MORIN),
-    "string_transit": _ideal_term(
-        "string_transit", "(L/c)/t", "the time a wave takes along the string over the time of the motion", 2, 1.0,
-        False, "the string's stretch: its waves, of order ((L/c)/t)^2 of the motion",
-        "French, Vibrations and Waves (1971), chapter 6 (the continuous string)"),
+    "string_stretch": _ideal_term(
+        "string_stretch", "sqrt(m/k)/t", "the time the string takes to stretch under the load, sqrt(m/k), over the "
+        "motion's time", 2, 1.0, False, "the string's stretch T/(k L), the square of the ratio of the times, with "
+        "the waves along it", "French, Vibrations and Waves (1971), chapter 6 (the continuous string)"),
     "pulley_inertia": _ideal_term(
         "pulley_inertia", "I/(m r^2)", "the wheel's moment of inertia over the moving mass times r^2", 1, 1.0, True,
         "the wheel's turning energy 1/2 I (v/r)^2, a share I/(m r^2) of the moving mass", _MORIN),

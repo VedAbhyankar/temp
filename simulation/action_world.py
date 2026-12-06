@@ -1531,7 +1531,7 @@ def _build(world, theory):
     if hamiltonians:
         made.rows_hamiltonian = rows_h
         _check_quadratic(made, rows_h, start_q)
-    if special and (rods or world.get("coordinates") or any(x["held"] for x in world["particles"])):
+    if special and (rods or holds or world.get("coordinates") or any(x["held"] for x in world["particles"])):
         raise ValueError("special-relativistic stepping holds free particles alone (milestone A4): no constraint, "
                          "coordinate or place_by")
     if special and method is None:  # A10.9: T is not quadratic in v, so M moves with v and Verlet's split fails
@@ -1788,8 +1788,8 @@ def evaluate(tree, env):
             return numbers.length(args[0])
         if name == "dot":
             return args[0].dot(args[1])
-        if name in ("max", "min"):  # decision I1: the branch the values pick; its duals ride with it
-            pick = max if name == "max" else min
+        if name in ("larger", "smaller"):  # decision I1: the branch the values pick; its duals ride with it
+            pick = max if name == "larger" else min
             return pick(args, key=_number)
         return getattr(numbers, name)(args[0])
     raise ValueError(f"not an expression tree of the action: {tree!r}")

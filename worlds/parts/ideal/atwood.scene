@@ -21,11 +21,11 @@ particle Right
   mass m_right
   place_by (radius, -1 m - drop)
 
-idealization string
+idealization massless_string
   edge string_mass
   small m_string / (m_left + m_right)
   resolved atwood_resolved
-idealization pulley
+idealization massless_pulley
   edge pulley_inertia
   small inertia / (radius^2 * (m_left + m_right))
   resolved atwood_resolved

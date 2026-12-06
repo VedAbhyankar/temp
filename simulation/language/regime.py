@@ -580,19 +580,33 @@ def resolved_lines(path, text, scene, states, extent, precision):
     if checked.errors or checked.form is None:
         return lines + [f"resolved   refused: {checked.errors[0] if checked.errors else 'no form'}"]
     ideal, real = _named_track(scene), _named_track(language_run.run(checked.form).scene)
-    apart, who = 0.0, None
-    for name in ideal:
-        if name not in real:
-            continue
-        for (t, x), (u, y) in zip(ideal[name], real[name]):
-            d = math.sqrt(sum((a - b) ** 2 for a, b in zip(x, y)))
-            if d > apart:
-                apart, who = d, (name, t)
+    system = scene.lagrangian_component().records["world"].system
+    h = max((i[3] for i in system.impacts), default=None)
+    snap = min((i[0] for i in system.impacts if i[3] == h), default=None)  # the ideal run's first impact
+
+    def apart_until(end):
+        worst, who = 0.0, None
+        for name in ideal:
+            if name not in real:
+                continue
+            for (t, x), (u, y) in zip(ideal[name], real[name]):
+                if end is not None and t > end:
+                    break
+                d = math.sqrt(sum((a - b) ** 2 for a, b in zip(x, y)))
+                if d > worst:
+                    worst, who = d, (name, t)
+        return worst, who
+
+    apart, who = apart_until(None)
     lines += [f"resolved   {', '.join(f'{a} -> {b}' for a, b in swaps)}",
               f"estimated  {total:.3g} m  (sum of the edges' corrections times the extent {extent:.3g} m)",
               f"measured   {apart:.3g} m  (the largest distance apart, {who[0]} at t = {who[1]:.4g} s)" if who else
               "measured   no particle in both forms",
               f"ratio      {apart / total:.3g}" if total and who else "ratio      -"]
+    if snap is not None and who:  # decision I8: an impact is a breakdown of the expansion; the edge holds up to it
+        before, at = apart_until(snap)
+        lines.append(f"to impact  {before:.3g} m  (up to the ideal run's first impact at t = {snap:.4g} s; ratio "
+                     f"{before / total:.3g})" if at else f"to impact  -  (the first impact at t = {snap:.4g} s)")
     return lines
 
 

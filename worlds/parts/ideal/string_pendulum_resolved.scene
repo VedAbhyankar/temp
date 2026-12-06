@@ -1,0 +1,31 @@
+part "A load on a real string: two beads and springs that only pull"
+
+# Resolved form of string_pendulum. The string's mass m_string is in two beads of m_string/2 at a third and two
+# thirds of its length. Three segments join the pivot, the beads and the load. Each segment pulls as a spring of
+# 3 k when it is longer than length/3, and does not push when it is shorter: max(d - l, 0)^2. Three such springs in
+# a row stretch as one spring of stiffness k. At the start the beads turn with the load, at a third and two thirds
+# of its speed.
+
+param mass = 1 kg in [0.1 kg, 10 kg]
+param length = 1 m in [0.2 m, 5 m]
+param speed = 5.5 m/s in [0 m/s, 10 m/s]
+param m_string = 0.05 kg in [0 kg, 1 kg]
+param stiffness = 5000 N/m in [100 N/m, 100000 N/m]
+
+anchor Pivot
+  place (0 m, 0 m)
+particle Bead1
+  mass m_string / 2
+  place (0 m, 0 m - length / 3)
+  velocity (speed / 3, 0 m/s)
+particle Bead2
+  mass m_string / 2
+  place (0 m, 0 m - 2 * length / 3)
+  velocity (2 * speed / 3, 0 m/s)
+particle Load
+  mass mass
+  place (0 m, 0 m - length)
+  velocity (speed, 0 m/s)
+potential segment1 3 / 2 * stiffness * larger(distance(Bead1, Pivot) - length / 3, 0 m)^2
+potential segment2 3 / 2 * stiffness * larger(distance(Bead2, Bead1) - length / 3, 0 m)^2
+potential segment3 3 / 2 * stiffness * larger(distance(Load, Bead2) - length / 3, 0 m)^2

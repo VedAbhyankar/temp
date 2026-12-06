@@ -1633,7 +1633,7 @@ ACTION_WORDS = ("theory", "particle", "anchor", "coordinate", "constraint", "pot
                 "dissipation", "subsystem", "idealization")
 INTEGRATORS = {"rk4": "rk4", "forward_euler": "forward-euler", "stormer_verlet": "stormer-verlet",
                "implicit_midpoint": "implicit-midpoint"}  # decision A9.1: the `theory` row's integrator, by its word
-FUNCTIONS = ("distance", "dot", "norm", "sin", "cos", "sqrt", "exp", "log", "max", "min")
+FUNCTIONS = ("distance", "dot", "norm", "sin", "cos", "sqrt", "exp", "log", "larger", "smaller")
 ENERGY = (2, -2, 1, 0, 0)  # J, as a form value's five exponents (length, time, mass, temperature, current)
 POWER = (2, -3, 1, 0, 0)  # W, a Rayleigh function's
 ACTION = (2, -1, 1, 0, 0)  # J s, the momentum conjugate to a coordinate (a coordinate is of dimension 1)
@@ -2078,6 +2078,10 @@ class _Rows:
             return {"coord": name}
         if name in self.particles or name in self.anchors:
             return {"place": name}
+        bound = self.env.get(name)
+        if bound is not None and not bound.errors and bound.value is not None:  # a param or a let's value, alone
+            self.constants.append(self.form_value(bound.value))
+            return {"c": len(self.constants) - 1}
         self.error("E440", token.span, f"{name} is no particle, anchor or coordinate of this world",
                    "name a particle, an anchor, a coordinate or the time t")
         return None
@@ -2149,7 +2153,7 @@ class _Rows:
                     return tuple(p + q for p, q in zip(args[0], args[1]))
                 if x["call"] == "sqrt":
                     return tuple(e // 2 for e in args[0])
-                if x["call"] in ("max", "min"):  # decision I1: both arguments of one dimension
+                if x["call"] in ("larger", "smaller"):  # decision I1: both arguments of one dimension
                     return args[0] if all(a == args[0] for a in args) else None
                 return (0, 0, 0, 0, 0)
             return None
