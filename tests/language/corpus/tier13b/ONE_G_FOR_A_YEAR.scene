@@ -1,19 +1,23 @@
 scene "A year at one g"
-axes 2
+  description "A ship whose accelerometer reads 9.82 m/s² for a year of the Earth's reaches 0.719 c and 0.424 light-years; its crew ages 0.875 years. Newton would give 1.03 c."
+  follow Ship
+  view plane
+
 tier 13b
+
+axes 2
 step 21600.0 s
 relativity on
 
 body Ship
-  x (0.0, 0.0) m
-  v (0.0, 0.0) m/s
-  a (9.82022, 0.0) m/s^2
-
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  a (9.82022 m/s^2, 0.0 m/s^2)
 body Earth
-  x (0.0, 100000000000000.0) m
-  v (0.0, 0.0) m/s
-  a (0.0, 0.0) m/s^2
+  x (0.0 m, 100000000000000.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  a (0.0 m/s^2, 0.0 m/s^2)
 
-# not yet: watch_proper_time('obj1')
+watch w1: Ship.proper_time reaches 15778800.0 s
+
 stop at 31557600.0 s
-

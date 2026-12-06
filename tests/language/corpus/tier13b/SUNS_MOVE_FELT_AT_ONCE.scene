@@ -1,20 +1,24 @@
 scene "The Sun moved: Newton's Earth hears it at once"
-axes 2
+  description "The same Sun and Earth with Newton's pull at once: the Earth's pull turns in the step the Sun starts to move, a signal at infinite speed."
+  follow Earth
+  view plane
+
 tier 13b
+
+axes 2
 step 5.0 s
 gravitation on
 
 body Sun
-  mass 1988409880355515534690243051520 kg +- 134064163457807790318288896 kg
-  x (0.0, 0.0) m
-  v (0.0, 0.0) m/s
-
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 1.988409871316534e+30 kg (1.9882758161920577e+30 to 1.9885439445189733e+30)
 body Earth
-  mass 5972168517063019870552064 kg +- 402696287655053754368 kg
-  x (149597870700.0, 0.0) m
-  v (0.0, 0.0) m/s
+  x (149597870700.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 5.972168489912108e+24 kg (5.971765820775365e+24 to 5.972571213350675e+24)
 
-force hand on Sun = (0.0 N, 19884098803555155223053440762511360 N +- 1340641634580088760416509886464 N)
-force hand on Sun = (0.0 N, -19884098803555155223053440762511360 N +- 1340641634580088760416509886464 N) from 50.0 s to 100.0 s
+force hand on Sun = (0.0 N, 1.988409871316534e+34 N (1.9882758161920575e+34 to 1.9885439445189735e+34))
+force hand on Sun = (0.0 N, -1.988409871316534e+34 N (1.9882758161920575e+34 to 1.9885439445189735e+34)) from 50.0 s to 100.0 s
+
 stop at 1500.0 s
-

@@ -1,10 +1,25 @@
 scene "Michelson and Morley's interferometer"
-axes 2
+  description "Two arms of 11 m moving at 10⁻⁴ c through the frame where light runs at c both ways: rigid, the arms differ by 0.4 fringe on turning; contracted, by none. Michelson and Morley saw under 0.02 in 1887."
+  follow "Arm along, contracted: first mirror"
+  view plane
+
 tier 13b
+
+axes 2
 step 1e-09 s
 relativity on
-# not yet: add_light_clock('Arm across')
-# not yet: add_light_clock('Arm along, contracted')
-# not yet: add_light_clock('Arm along, rigid')
-stop at 2.5e-07 s
 
+light_clock "Arm across"
+  place (0.0 m, 0.0 m)
+  across (0.0 m, 11.0 m)
+  velocity (29979.2458 m/s (29979.245799999997 to 29979.245800000008), 0.0 m/s)
+light_clock "Arm along, contracted"
+  place (0.0 m, 15.0 m)
+  across (10.999999944999999 m (10.999999944999994 to 10.999999945000008), 0.0 m)
+  velocity (29979.2458 m/s (29979.245799999997 to 29979.245800000008), 0.0 m/s)
+light_clock "Arm along, rigid"
+  place (0.0 m, 20.0 m)
+  across (11.0 m, 0.0 m)
+  velocity (29979.2458 m/s (29979.245799999997 to 29979.245800000008), 0.0 m/s)
+
+stop at 2.5e-07 s

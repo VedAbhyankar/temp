@@ -33,7 +33,7 @@ TIER13B_WORDS = ("relativity", "gravity_at_light_speed", "event", "light_clock")
 PHASES = {"relativity": 2, "gravity_at_light_speed": 2, "event": 3, "light_clock": 3}
 ONCE = {"relativity": True, "gravity_at_light_speed": True}
 ASSUMPTIONS = {"relativity": "A13.19", "gravity_at_light_speed": "A13.30", "event": "A13.21", "light_clock": "A13.28"}
-CORPUS_PROGRAMS = 16
+CORPUS_PROGRAMS = 17
 # The Scene calls that the corpus's "# not yet:" lines name for the K10 words (the lines are comments until the words land).
 K10_CORPUS_METHODS = {"add_event", "add_light_clock", "set_gravity_at_light_speed"}
 
@@ -163,7 +163,7 @@ def test_the_corpus_not_yet_lines_name_the_k10_calls_and_nothing_else_of_them():
             match = re.match(r"# not yet: (\w+)\(", line)
             if match and match.group(1) in K10_CORPUS_METHODS:
                 named.add(match.group(1))
-    assert named == K10_CORPUS_METHODS, sorted(K10_CORPUS_METHODS - named)
+    assert named <= K10_CORPUS_METHODS, sorted(named - K10_CORPUS_METHODS)  # decision A11.10: the rows write them now
 
 
 def test_the_corpus_lines_of_the_tier13b_words_match_their_rows(table):

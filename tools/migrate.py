@@ -601,6 +601,8 @@ class _Statements:
         if method == "watch_arrival":  # A9.22: the reading `displacement` (decision A10.1)
             body, where = self._body(full["object_id"]), self._component(full.get("axis"))
             return f"watch {self._label(result)}: {body}.displacement.{where} reaches {_quantity(full['displacement'])}"
+        if method == "watch_proper_time":  # A13.20: when the body's own clock reads tau (decision A11.10)
+            return f"watch {self._label(result)}: {self._body(full['object_id'])}.proper_time reaches {_quantity(full['tau'])}"
         if method == "watch_meeting":
             on = "" if full.get("axis") is None else f" on {self._component(full['axis'])}"
             first, second = self._body(full["first_id"]), self._body(full["second_id"])

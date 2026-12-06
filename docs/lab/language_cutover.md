@@ -740,3 +740,31 @@ For COPPER_PIPE_BRAKE the report now says that the Rayleigh force of the tube br
 and with n = -1.
 
 One program of Tier 11 waits: PUSH_A_LONG_ROD (Tier 11c) needs a row for `set_velocity`.
+
+## Tier 13b: the interval as the action (2026-12-06, decisions A11.10 and A11.11)
+
+The action of a free particle is S = -m c^2 integral d tau. Lorentz invariance is the symmetry: a boost keeps the
+interval. `tools/migrate.py --tier 13b` writes 15 of 17 programs whole.
+
+### Parity (`--action --short`)
+
+| verdict | programs | difference |
+|---|---|---|
+| equal | 11 | none |
+| equal in another order of calls | 4 | `relativity on` or `speed_of_light` comes before the bodies |
+| partly | 1 | PUSHED_STEEL_ROD: `set_velocity` has no row |
+| refused | 1 | LIGHT_CLOCK: the watch reads a mirror that the program does not declare (E305) |
+
+The Euler-Lagrange accelerations agree with the Scene's at the start in all 15. SUNS_MOVE_REACHES_THE_EARTH does not
+lower through the action: gravity at c (A13.30) is a retarded pull, and the action has no term for it yet.
+
+### The principles report on three programs
+
+| program | what the report says |
+|---|---|
+| TWIN_PARADOX | the interval of each twin is kept under a boost of 0.6 c (4.8e-16 and 7.0e-14); each twin's interval is 3.15576e8 s, the home twin's clock 3.15576e8 s, the travelling twin's clock 1.90052e8 s |
+| ELECTRONS_AT_THE_ULTIMATE_SPEED | E = gamma m c^2: 1.6198e-13 J for the 0.5 MeV electron, kept; the interval is kept for all five; at 15 MeV the range is 1.2e-2 of d tau^2, the cancellation in dt^2 - dx^2 / c^2 near c |
+| MR_TOMPKINS_TOWN | c = 10 m/s, a what-if universe (A13.25); the cyclist at 5 m/s: tau 8.66025 s in 10 s, as 10 s / gamma |
+
+The theory line names Einstein's relativity: Lorentz boosts keep the interval d tau (A13.19). The framework's
+invariance says "Galilean: no; Lorentz: yes".

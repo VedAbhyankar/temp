@@ -49,6 +49,8 @@ PARTICLE_CALLS = ("add_object", "add_body", "add_rate_object", "add_path", "add_
 APPARATUS_CALLS = ("set_step_size", "set_axes", "carry_model_error", "watch_position", "watch_velocity",
                    "watch_meeting", "stop_when", "stop_at_time", "set_clock_register", "bend", "set_integrator",
                    "set_frame", "set_third_law", "set_formulation", "show_phase_patch")
+# Tier 13b (decision A11.11): what reads a relativistic run, outside L
+RELATIVITY_APPARATUS = ("watch_proper_time", "add_light_clock", "add_event", "set_lifetime")
 # Tier 2: a force given as a vector acts the same at every place, the gradient of U = -F . x (A2.12): a potential
 # term, with t where it is scheduled; a pair is -F . (x1 - x2), a potential of the relative place (A2.15).
 FORCE_CALLS = ("set_force", "schedule_force", "set_force_pair", "schedule_force_pair")
@@ -69,7 +71,7 @@ IMPACT_LAWS = {"elastic": 1.0, "stick": 0.0}
 ROCKET_CALLS = ("add_stage", "set_thrust_turning")
 STEP_BY_ACTION = True  # the bodies with a mass step by their action (A10.9); tools/language_parity.py turns it off
 # for the side it compares against, today's closed forms
-ACTION_TIERS = ("0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "11a", "11b", "11c", "11d")  # the tiers whose programs lower through
+ACTION_TIERS = ("0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "11a", "11b", "11c", "11d", "13b")  # the tiers whose programs lower through
 # the IR (section 5; Tier 2 in A5, 3 and 4 in A6, 5 to 7 in A7, 8 and 9 in A8, 11a in A9.2, 11b in A10.3)
 # Tier 11b (decision A10.3): a ring is a circuit, its charge Q a coordinate with Q_dot = I. A ring and the magnets the
 # bodies carry have L = 1/2 L_s Q_dot^2 + Q_dot Phi(x) (the flux of each magnet through the ring), and the ring's
@@ -269,6 +271,17 @@ def from_form(form: F.Form) -> ActionWorld:
             if name != "euclidean":
                 bends.append("A1.3")
             apparatus.append(Part("metric", method, data={"name": name}, origin=index))
+        elif method == "set_relativity":  # Tier 13b (decision A11.11)
+            if getattr(_value(call, "on"), "on", True):
+                light = next((c for c in form.calls if c.method == "set_speed_of_light"), None)
+                speed = _value(light, "c") if light is not None else None
+                terms.append(Part("relativity", "special relativity: each free particle's action is S = -m c^2 "
+                                  "integral d tau, L = -m c^2 sqrt(1 - |v|^2/c^2) (A13.19); d tau^2 = dt^2 - |dx|^2/c^2 "
+                                  "is the interval, kept by the Lorentz boosts", data={"c": speed}, origin=index))
+            else:
+                apparatus.append(Part("setting", method, data={}, origin=index))
+        elif method in RELATIVITY_APPARATUS:  # Tier 13b: clocks, events and lifetimes read the run
+            apparatus.append(Part("apparatus", method, origin=index))
         elif method == "set_oblateness":
             raise NotAction("an oblate planet: its J2 term (A5.46) is not in the IR yet")
         elif method == "add_rigid_body":  # Tier 6 (decision A7.4): a place and an angle, T = 1/2 m |v|^2 + 1/2 I w^2
@@ -704,7 +717,8 @@ def calls(world: ActionWorld) -> tuple:
         elif call.method != "step_by_action":  # made again below, from the world
             out.append(call)
     unstepped = any(b in world.bends for b in UNSTEPPED_BENDS) or named_integrator(world) is not None \
-        or _centred(world)  # decision A7.1: a centred planet's pull, -G M m / |x|, is the World's (A5.28)
+        or _centred(world) or relativity_c(world) is not None  # decision A7.1: a centred planet's pull, -G M m / |x|,
+    # is the World's (A5.28); decision A11.11: a relativistic body steps by the engine's d(gamma m v)/dt = F
     pulled = in_gravitation(world)  # decision A7.1: the World steps the bodies in gravitation, by the integrator named
     for particle in world.free if STEP_BY_ACTION and not unstepped else ():  # a body with a mass steps by its action's Stormer-Verlet (A10.9); a body with no
         # mass, its acceleration given, keeps the closed form: a zero-degree-of-freedom constraint x(t), exact
@@ -979,7 +993,20 @@ def systems(world: ActionWorld) -> tuple:
                 params["centred"] = Quantity(1.0, DIMENSIONLESS)
         groups.append(Group((particle.name,), _single(particle.name, axes, params, uniform is not None,
                                                      len(scheduled), pulled), q, q_dot))
+    light = relativity_c(world)
+    if light is not None:  # Tier 13b (decision A11.11): S = -m c^2 integral d tau for each free particle
+        for group in groups:
+            action_world.relativistic(group.system, light)
     return tuple(groups)
+
+
+def relativity_c(world):
+    """The speed of light of a relativistic world (Tier 13b, decision A11.11), a quantity, or None for Newton's."""
+    term = next((t for t in world.terms if t.kind == "relativity"), None)
+    if term is None:
+        return None
+    given = term.data.get("c")
+    return given.to_quantity() if given is not None else Quantity(299792458.0, METRE / SECOND)
 
 
 FORCE_KINDS = ("given force", "pair force", "one-sided pair force")

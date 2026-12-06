@@ -995,3 +995,35 @@ stop and said "DISAGREE".
 A11.9. A medium can be given by its index, a figure in place of a word (A11.71). A slab and a wake charge take
 `index`, and a coating takes `layer_index`. The new row `wake_charge <name> on <bench>` is the charge on a wave bench
 that leaves a Cherenkov cone (A11.87). The action holds it as a part of the sum over paths of the bench.
+
+A11.10. `tools/migrate.py` writes `watch W: B.proper_time reaches TAU`, the call `watch_proper_time` (A13.20). The
+lowering had this reading before.
+
+LIGHT_CLOCK keeps its old program. Its watch reads a mirror that the light clock makes, and the program does not
+declare the mirrors.
+
+A11.11. Tier 13b lowers through the IR (ACTION_TIERS 0 to 9, 11a to 11d and 13b). The action of a free particle is
+its proper time:
+
+    S = -m c^2 integral d tau = integral -m c^2 sqrt(1 - |v|^2 / c^2) dt,   d tau^2 = dt^2 - |dx|^2 / c^2
+
+`action_world.relativistic` gives each group of a relativistic world this kinetic term in place of 1/2 m |v|^2. The
+places, the masses and U stay. The Euler-Lagrange equations are d/dt (gamma m v) = -grad U, by nested duals. The
+Legendre transform inverts p = gamma m v exactly: v = u / sqrt(1 + |u|^2 / c^2) with u = p / m. Thus
+H = gamma m c^2 + U = E. The speed of light is the program's `speed_of_light` where it states one (A13.25).
+
+- The symmetry. d tau is the interval, a Lorentz scalar. A boost keeps d tau, and thus S. A Galilean boost changes
+  d tau, so it is no symmetry of this L. With the translations and the turns, the group is the Poincare group.
+- The step. The engine steps a relativistic body by d(gamma m v)/dt = F. The action checks the Euler-Lagrange
+  accelerations at the start. The action's own Stormer-Verlet step stays for Newton's L.
+- The report. The section "The theory" names Einstein's relativity. The section "The framework's invariance" says
+  "Lorentz: yes" and "Galilean boosts" broken. E and H are gamma m c^2 + U. A section "Relativity (Lorentz)" replaces
+  the Newtonian section "Work and energy".
+
+The new section checks the interval of each body. It takes the start and stop events (t, x) of the body, and
+d tau^2 between them. It takes d tau^2 again in a frame boosted by 0.6 c along x (gamma = 1.25). The arithmetic is
+proven, and the check says "kept" where the range of the difference holds 0.
+
+Where the scene keeps the body's own
+clock, the section shows that clock beside the tau of the interval. For a body in uniform motion the two agree. For a
+body that turns back (the twins) the clock reads less.

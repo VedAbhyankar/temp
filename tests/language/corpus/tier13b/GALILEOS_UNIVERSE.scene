@@ -1,15 +1,21 @@
 scene "Galileo's universe: an electron passes c"
-axes 2
+  description "A what if: Newton's mechanics kept at every speed. The same electron reaches c after 1.70 ns and leaves the field at 1.98 c; Michelson and Morley's fringes would have moved."
+  follow Electron
+  view plane
+
 tier 13b
+
+axes 2
 step 1e-11 s
 
 body Electron
-  mass 0.00000000000000000000000000000091093837138999995 kg +- 0.00000000000000000000000000000000000000084000025 kg
-  x (0.0, 0.0) m
-  v (0.0, 0.0) m/s
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 9.1093837139e-31 kg (9.109383705499997e-31 to 9.109383722300003e-31)
 
-force "e E" on Electron = (0.000000000000160217663399999995 N +- 0.000000000000000000000000000035 N, 0.0 N)
+force "e E" on Electron = (1.6021766339999998e-13 N (1.6021766339999996e-13 to 1.6021766340000003e-13), 0.0 N)
+
 watch w1: Electron.v.x reaches 299792458.0 m/s
 watch w2: Electron.x reaches 1.0 m
-stop when w2
 
+stop when w2

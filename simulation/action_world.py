@@ -1885,3 +1885,48 @@ def yee_plane_against_the_action(cells, courant, polarization, steps=20, width=4
     de = max(max(abs(x - y) for x, y in zip(e[c], grid.E[c][: n * m])) for c in plane.components) / big
     db = max(max(abs(x - y) for x, y in zip(cb[c], grid.cB[c][: n * m])) for c in cb) / big
     return de, db
+
+
+def relativistic(system, c):
+    """Tier 13b (decision A11.11): the system's free particles under special relativity. The action of a particle is
+    S = -m c^2 integral d tau, so L = -m c^2 sqrt(1 - |v|^2 / c^2) - U (per unit mass where the body has none). The
+    places and the masses stay; T is replaced by the sum of these terms, so the Euler-Lagrange equations are
+    d/dt (gamma m v) = -grad U, taken by nested duals as for any L (A10.2). The Lagrangian is invariant under the
+    Lorentz boosts up to a total derivative (d tau is the invariant interval), not under Galileo's."""
+    from mathematics.numbers import is_proven
+
+    c_value = c.value if hasattr(c, "value") else float(c)
+
+    def kinetic(q, q_dot, t, p):
+        proven = is_proven(q)
+        light = c if proven and hasattr(c, "dimension") else c_value
+        velocities, _rates = system._motion(q, q_dot, t, proven)
+        total = None
+        for name, v in zip(system.masses, velocities):
+            term = -getattr(p, name) * light * light * numbers.sqrt(1.0 - v.dot(v) / (light * light))
+            total = term if total is None else total + term
+        return total
+
+    newton = system.velocities
+
+    def velocities(q, p, t):
+        """q_dot from the momenta p = gamma m v: Newton's inversion gives u = p / m = gamma v, and
+        v = u / sqrt(1 + |u|^2 / c^2) for each particle (its places are its coordinates)."""
+        u = newton(q, p, t)
+        proven = is_proven(q)
+        light = c if proven and hasattr(c, "dimension") else c_value
+        axes = len(u) // max(len(system.masses), 1)
+        out = []
+        for k in range(len(system.masses)):
+            part = u[k * axes:(k + 1) * axes]
+            size = None
+            for x in part:
+                size = x * x if size is None else size + x * x
+            scale = 1.0 / numbers.sqrt(1.0 + size / (light * light))
+            out.extend(x * scale for x in part)
+        return out
+
+    system.kinetic = kinetic
+    system.velocities = velocities
+    system.relativistic = c
+    return system

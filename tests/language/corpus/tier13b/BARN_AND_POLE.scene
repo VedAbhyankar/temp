@@ -1,33 +1,41 @@
 scene "A 20 m pole inside a 10 m barn"
-axes 2
+  description "At γ = 2 the pole is 10 m long in the barn's frame, and both doors shut on it at once; in the pole's frame the barn is 5 m long and the far door shuts 57.8 ns first."
+  follow "Pole's front"
+  view plane
+
 tier 13b
+
+axes 2
 step 1e-09 s
 relativity on
 
 body "Near door"
-  x (0.0, 0.0) m
-  v (0.0, 0.0) m/s
-  a (0.0, 0.0) m/s^2
-
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  a (0.0 m/s^2, 0.0 m/s^2)
 body "Far door"
-  x (10.0, 0.0) m
-  v (0.0, 0.0) m/s
-  a (0.0, 0.0) m/s^2
-
+  x (10.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  a (0.0 m/s^2, 0.0 m/s^2)
 body "Pole's rear"
-  x (-10.0, 0.0) m
-  v (259627884.490979375 m/s +- 0.000000205 m/s, 0.0 m/s)
-  a (0.0, 0.0) m/s^2
-
+  x (-10.0 m, 0.0 m)
+  v (259627884.4909794 m/s (259627884.49097916 to 259627884.49097958), 0.0 m/s)
+  a (0.0 m/s^2, 0.0 m/s^2)
 body "Pole's front"
-  x (0.0, 0.0) m
-  v (259627884.490979375 m/s +- 0.000000205 m/s, 0.0 m/s)
-  a (0.0, 0.0) m/s^2
+  x (0.0 m, 0.0 m)
+  v (259627884.4909794 m/s (259627884.49097916 to 259627884.49097958), 0.0 m/s)
+  a (0.0 m/s^2, 0.0 m/s^2)
+event "Near door shuts"
+  time 3.85166640309294e-08 s (3.851666403092937e-08 to 3.8516664030929447e-08)
+  place (0.0 m, 0.0 m)
+event "Far door shuts"
+  time 3.85166640309294e-08 s (3.851666403092937e-08 to 3.8516664030929447e-08)
+  place (10.0 m, 0.0 m)
+event "Rear first hears"
+  time 5.6392310017401993e-08 s (5.639231001740195e-08 to 5.639231001740206e-08)
+  place (4.641016151377546 m (4.6410161513775385 to 4.641016151377554), 0.0 m)
 
-# not yet: add_event('Near door shuts')
-# not yet: add_event('Far door shuts')
-# not yet: add_event('Rear first hears')
 watch w1: "Pole's rear".x reaches 0.0 m
 watch w2: "Pole's front".x reaches 10.0 m
-stop at 6e-08 s
 
+stop at 6e-08 s

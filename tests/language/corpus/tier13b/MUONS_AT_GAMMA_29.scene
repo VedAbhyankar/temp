@@ -1,0 +1,20 @@
+scene "Muons at γ = 29.33 live 29 times longer"
+  description "A muon's clock reaches its mean life of 2.197 μs when the lab's reads 64.44 μs, as the CERN storage ring measured in 1977."
+  follow Muon
+  view plane
+
+tier 13b
+
+axes 2
+step 5e-07 s
+relativity on
+
+body Muon
+  lifetime 2.1969803e-06 s
+  x (0.0 m, 0.0 m)
+  v (299618159.8216294 m/s (299618159.821629 to 299618159.8216299), 0.0 m/s)
+  mass 1.883531627e-28 kg
+
+watch w1: Muon.proper_time reaches 2.1969803e-06 s
+
+stop when w1

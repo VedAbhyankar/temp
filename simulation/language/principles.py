@@ -175,7 +175,8 @@ def _table(header, rows):
 
 def _energy(system, state):
     q, v, t = ([_float(x) for x in state[0]], [_float(x) for x in state[1]], _float(state[2]))
-    if getattr(system, "linear_in_v", False):  # decision A9.2: L holds q A . v; E = h = 1/2 m |v|^2 + q phi
+    if getattr(system, "linear_in_v", False) or getattr(system, "relativistic", None) is not None:
+        # decision A9.2: L holds q A . v, E = h = 1/2 m |v|^2 + q phi; A11.11: E = h = gamma m c^2 + U
         return _float(system.energy_function(q, v, t))
     return _float(system.kinetic_energy(q, v, t)) + _float(system.potential_energy(q, t))
 
@@ -419,6 +420,64 @@ def rays(world, scene):
     return lines
 
 
+BOOST = 0.6  # decision A11.11: the boost of the interval check, v = 0.6 c along x (gamma = 1.25, exact in binary64)
+
+
+def relativity(world, groups, scene=None, names=None):
+    """Tier 13b (decision A11.11): S = -m c^2 integral d tau for each free particle, and Lorentz invariance as the
+    symmetry. For each body the check takes its start and stop events (t, x) and the interval
+    d tau^2 = dt^2 - |dx|^2 / c^2 between them, in the lab and in a frame boosted by 0.6 c along x, in the proven
+    arithmetic; the two hold the same value. Where the scene keeps the body's own clock, the body's tau is shown beside
+    the interval's: they agree for a body in uniform motion, and the clock reads less for one that turns back (the
+    twins)."""
+    c = action.relativity_c(world)
+    pairs = [("action", "S = -m c^2 integral d tau = integral -m c^2 sqrt(1 - |v|^2/c^2) dt for each free particle, "
+                        "minus integral U dt"),
+             ("interval", "d tau^2 = dt^2 - |dx|^2 / c^2, the proper time: a Lorentz scalar"),
+             ("Euler-Lagrange", "d/dt (gamma m v) = -grad U, gamma = 1 / sqrt(1 - |v|^2/c^2); so |v| < c for every "
+                                "finite E"),
+             ("Noether", "the time shift keeps E = gamma m c^2 + U; a translation keeps p = gamma m v; a turn keeps J; "
+                         "a Lorentz boost keeps d tau, so S, and its charge is the uniform motion of the centre of "
+                         "energy, E x / c^2 - p t"),
+             ("symmetry", "the Lorentz group (boosts and turns) with the translations: the Poincare group; Galileo's "
+                          "boosts change d tau, so they are no symmetry of this L"),
+             ("c", f"{_shown(c)} m/s" + ("" if abs(c.value - 299792458.0) < 1.0 else " (a what-if universe, A13.25)"))]
+    lines = table.keys(pairs)
+    beta = Quantity(BOOST, DIMENSIONLESS)
+    gamma = Quantity(1.25, DIMENSIONLESS)  # 1 / sqrt(1 - 0.6^2), exact in binary64
+    rows = []
+    for label, system, states in groups:
+        if len(states) < 2 or not getattr(system, "relativistic", None) is not None:
+            continue
+        (q0, _v0, t0), (q1, _v1, t1) = states[0], states[-1]
+        axes = world.axes
+        for k, name in enumerate(label.split(" and ")):
+            x0, x1 = q0[k * axes:(k + 1) * axes], q1[k * axes:(k + 1) * axes]
+            dt = t1 - t0
+            dx = [b - a for a, b in zip(x0, x1)]
+            squared = dt * dt - sum((d * d for d in dx[1:]), dx[0] * dx[0]) / (c * c)
+            dt_b = gamma * (dt - beta * dx[0] / c)
+            dx_b = [gamma * (dx[0] - beta * c * dt)] + dx[1:]
+            boosted = dt_b * dt_b - sum((d * d for d in dx_b[1:]), dx_b[0] * dx_b[0]) / (c * c)
+            gap = boosted - squared
+            held = gap.lower <= 0.0 <= gap.upper
+            tau = squared.value ** 0.5 if squared.value > 0.0 else 0.0
+            clock = "-"
+            body = names.get(("body", name)) if names else None
+            if scene is not None and body is not None and hasattr(scene, "proper_time"):
+                try:
+                    clock = f"{_float(scene.proper_time(getattr(body, 'id', body))):.6g} s"
+                except (KeyError, ValueError, AttributeError):
+                    clock = "-"
+            rows.append((name, f"{_float(dt):.6g} s", f"{tau:.6g} s", clock,
+                         f"{max(abs(gap.lower), abs(gap.upper)) / max(abs(squared.value), 1e-300):.1e}",
+                         "kept" if held else "NOT kept"))
+    if rows:
+        lines += [""] + table.columns(("body", "dt (lab)", "tau of the interval", "tau of its clock",
+                                       "|d tau'^2 - d tau^2| / d tau^2 at 0.6 c", "interval"), rows)
+    return lines
+
+
 def moving_charges(scene):
     """Tier 11c (decision A11.5): the driven charges. Each field is the retarded solution of the field's Euler-Lagrange
     equations, Lienard and Wiechert's potentials; the engine evaluates E by its closed form, and the check takes
@@ -544,7 +603,9 @@ def report(world, scene=None, names=None):
     """The sections of the principles report, each (title, [lines])."""
     sections = []
     outside = [b for b in action.UNSTEPPED_BENDS if b in world.bends]
-    pairs = [("theory", world.theory), ("relativity", "Galilean, absolute time (A0.1)"),
+    einstein = action.relativity_c(world) is not None  # Tier 13b (decision A11.11)
+    pairs = [("theory", world.theory), ("relativity", "Einstein's: the interval d tau is kept by Lorentz boosts "
+                                                      "(A13.19)" if einstein else "Galilean, absolute time (A0.1)"),
              ("interaction", "action at a distance (A5.1)"),
              ("motion", "stationary action (A10.1)" if not outside else
               f"engine-stepped, outside the action: {', '.join(outside)} bent")]
@@ -605,7 +666,10 @@ def report(world, scene=None, names=None):
             rows.append((label, "E = T + U", "not kept", "E", _shown(e0), _shown(e1), "",
                          f"the constraint moves; {who} does work"))
         translations = [v for n, v, *_ in found if n.startswith("a translation")]
-        if translations and all(v != noether.BROKEN for v in translations):
+        if translations and all(v != noether.BROKEN for v in translations) and getattr(system, "relativistic", None) is not None:
+            invariance.append((label, "no", "Galilean boosts", "Lorentz: yes; L dt = -m c^2 d tau, and a boost keeps "
+                               "d tau; all translations kept (decision A11.11)"))
+        elif translations and all(v != noether.BROKEN for v in translations):
             invariance.append((label, "yes", "-", "all translations kept, T = 1/2 m |v|^2; boost adds a total "
                                "time derivative; centre of mass uniform"))
         elif any(t.kind in ("given force", "one-sided pair force") and t.bodies[0] in label.split(" and ")
@@ -642,7 +706,9 @@ def report(world, scene=None, names=None):
                             _table(header, rows) or ["none: no system with degrees of freedom"]))
     sections.append(section("The framework's invariance", _table(("body", "Galilean", "breaks", "note"), invariance)
                             or ["none: no free particle the action holds"]))
-    if world.form is not None and any(p.mass is not None for p in world.free):
+    if einstein:  # Tier 13b (decision A11.11): the work-energy theorem of T = 1/2 m |v|^2 is Newton's
+        sections.append(("Relativity (Lorentz)", relativity(world, groups, scene, names)))
+    elif world.form is not None and any(p.mass is not None for p in world.free):
         sections.append(("Work and energy", work_and_energy(world, groups, scene, names)))
     if any(p.kind in ("impact law", "variable mass") for p in world.nonvariational) or any(
             t.kind == "pair force" for t in world.terms):  # Tier 4: impacts, pairs and recoil (A6.6)
@@ -1177,6 +1243,8 @@ def phase_space(world, groups, scene=None):
                 if _places_move(system, states[0]) else "= T + U = E: no t in the places, T quadratic in q_dot")
         if getattr(system, "linear_in_v", False):  # decision A9.2
             what = "= 1/2 m |v|^2 + q phi = E: q A . v is linear in v and leaves H; p = m v + q A"
+        if getattr(system, "relativistic", None) is not None and not _places_move(system, states[0]):  # A11.11
+            what = "= sqrt(m^2 c^4 + |p|^2 c^2) + U = gamma m c^2 + U = E: p = gamma m v"
         if _places_move(system, states[0]) and _turning(world) is not None:  # decision A9.1
             what = f"Jacobi E - Omega . J; E = {_shown(e)} J (stars) differs: the axes turn"
         row = [label, _shown(h), "", "", "", what]
