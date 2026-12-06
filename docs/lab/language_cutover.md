@@ -581,3 +581,29 @@ the drops start at rest, so the drag is zero at the start. The check then tests 
 | MAGNETIC_BOTTLE | E is kept (1.67262e-17 J, dE -5.2e-32 J); the turn about z keeps J; p = m v + q A differs from m v; the second gauge gives the same accelerations to 1.6e-15 |
 | THIRD_LAW_FAILS | E is kept, because Q is normal to v; Q breaks the translations and the turn, so p and J are shown and not judged |
 | MILLIKANS_DROP_FALLING_AND_RISING | the Rayleigh force breaks the time shift; four Stokes drags are listed as non-variational parts |
+
+## Tier 11b: circuits by the action (2026-12-06, decision A10.3)
+
+`tools/migrate.py` writes the rows of Tier 11b. A ring's charge Q is a coordinate of the action.
+
+| program | system | Euler-Lagrange check | parity (full run) |
+|---|---|---|---|
+| BAR_ON_RAILS | the bar, with the Rayleigh function of its circuit | agrees after the first step | equal |
+| MAGNET_THROUGH_A_RING | Ring.Q; the magnet on its given path | no body with a mass | equal |
+| LENZ_REVERSED | Ring.Q with s = -1 | no body with a mass | equal runs, other calls |
+| FARADAYS_RING_1831 | waits: `drive_ring` has no row | - | partly |
+| COPPER_PIPE_BRAKE, COPPER_PIPE_STACKS | wait: the tube needs a recorded magnet | - | partly |
+
+LENZ_REVERSED: the program writes `lenz_sign -1` before the body, and the preset calls it after. The runs are equal.
+
+The engine pushes a body from its first step on (A11.30: the push and the EMF are one step apart). At the start the
+Scene gives the bar no acceleration. The action gives -(B l)^2 v / (R m) = -20 m/s^2. After the first step the two
+agree.
+
+### The principles report on three programs
+
+| program | what the report says |
+|---|---|
+| BAR_ON_RAILS | E falls from 0.2 J to 0.00366 J; the Rayleigh force breaks the time shift and p_x; the work-energy theorem agrees (dT -0.196337 J) |
+| MAGNET_THROUGH_A_RING | p_Q = L I + Phi = 3.98493e-7 Wb at 0.3 s, I = 0.004165 A; the resistance takes p_Q |
+| LENZ_REVERSED | s = -1: I grows to -1.12e6 A at 3 ms; the Rayleigh force feeds energy in |

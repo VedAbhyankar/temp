@@ -69,8 +69,15 @@ IMPACT_LAWS = {"elastic": 1.0, "stick": 0.0}
 ROCKET_CALLS = ("add_stage", "set_thrust_turning")
 STEP_BY_ACTION = True  # the bodies with a mass step by their action (A10.9); tools/language_parity.py turns it off
 # for the side it compares against, today's closed forms
-ACTION_TIERS = ("0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "11a")  # the tiers whose programs lower through
-# the IR (section 5; Tier 2 in A5, 3 and 4 in A6, 5 to 7 in A7, 8 and 9 in A8, 11a in A9.2)
+ACTION_TIERS = ("0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "11a", "11b")  # the tiers whose programs lower through
+# the IR (section 5; Tier 2 in A5, 3 and 4 in A6, 5 to 7 in A7, 8 and 9 in A8, 11a in A9.2, 11b in A10.3)
+# Tier 11b (decision A10.3): a ring is a circuit, its charge Q a coordinate with Q_dot = I. A ring and the magnets the
+# bodies carry have L = 1/2 L_s Q_dot^2 + Q_dot Phi(x) (the flux of each magnet through the ring), and the ring's
+# resistance is the Rayleigh function 1/2 R Q_dot^2. Euler-Lagrange gives Faraday's law, L_s I_dot + R I = -dPhi/dt,
+# and the push I dPhi/dx on the magnet. A bar on rails is the limit L_s -> 0 of its circuit: the Rayleigh function
+# 1/2 (B l)^2 / R v^2. Lenz's law reversed (A11.21) is the Rayleigh function with the sign -1: it feeds energy in.
+INDUCTION_CALLS = ("add_ring", "carry_magnet", "add_bar_on_rails", "add_copper_tube", "drive_ring",
+                   "drive_ring_alternating", "add_coil", "ramp_solenoid")
 # Tier 11a (decision A9.2): a charge q in given fields has L = 1/2 m |v|^2 - q phi(x) + q A(x) . v (SI units, as the
 # engine). Each fixed source is a term of phi or of A; the charges' Coulomb pairs are a pair potential. A charge
 # exchange, Stokes's drag, the slow-speed magnetism between charges (the third law fails, A11.13) and a magnetic force
@@ -358,6 +365,42 @@ def from_form(form: F.Form) -> ActionWorld:
                                        index))
         elif method == "watch_arrival":
             apparatus.append(Part("apparatus", method, origin=index))
+        elif method in INDUCTION_CALLS:  # Tier 11b (decision A10.3)
+            data = {k: a.value for k, a in call.args.items()}
+            name = _text(data.get("name"))
+            if method == "add_ring":
+                terms.append(Part("ring", f"{name}: a circuit, its charge Q a coordinate: 1/2 L_s Q_dot^2 in T, "
+                                  "1/2 R Q_dot^2 its Rayleigh function (A11.22)", (), data, index))
+                nonvariational.append(Part("ring resistance", f"{name}: the resistance R of the wire, the Rayleigh "
+                                           "function 1/2 R Q_dot^2: Joule's heat R I^2 (A11.22, A11.27)", (), {},
+                                           index))
+            elif method == "carry_magnet":
+                body = _ref_name(data["carried_by"])
+                terms.append(Part("carried magnet", f"{name} on {body}: Q_dot Phi(x) for each ring, Phi the flux of "
+                                  "the magnet through the ring (A11.19)", (body,), data, index))
+            elif method == "add_bar_on_rails":
+                body = _ref_name(data["body_id"])
+                nonvariational.append(Part("rails drag", f"{name}: the bar {body} on rails, the limit L_s -> 0 of its "
+                                           "circuit: R = 1/2 (B l)^2 / R_c v^2, a Rayleigh function (A11.20)",
+                                           (body,), data, index))
+            elif method == "add_copper_tube":
+                nonvariational.append(Part("tube drag", f"{name}: the eddy rings of a tube, -k v, a Rayleigh function "
+                                           "1/2 k v^2 (A11.29)", (), data, index))
+            else:
+                terms.append(Part("circuit part", f"{name}: {method} (Tier 11b), not in the action's arithmetic yet",
+                                  (), data, index))
+        elif method == "set_lenz_sign":
+            sign = _value(call, "sign")
+            sign = getattr(sign, "args", {}).get("number", sign)
+            sign = float(sign.value) if hasattr(sign, "value") else float(sign)
+            if sign < 0.0:
+                nonvariational.append(Part("lenz reversed", "Lenz's law reversed (A11.21): each resistance enters R "
+                                           "with the sign -1, so the Rayleigh function feeds energy in and the "
+                                           "current runs away", (), {"sign": sign}, index))
+            else:
+                apparatus.append(Part("setting", method, data={}, origin=index))
+        elif method == "set_induction":
+            apparatus.append(Part("setting", method, data={}, origin=index))
         elif method in TIER9_PARTS or method in JOINT_CALLS or method == "set_friction":
             made = _element(call, index)
             (nonvariational if made.kind in NONVARIATIONAL_KINDS else
@@ -617,12 +660,20 @@ def calls(world: ActionWorld) -> tuple:
             continue
         if particle.name in charged_names(world):  # decision A9.2: Boris steps a charge (A11.12)
             continue
+        if particle.name in induction_names(world):  # decision A10.3: the engine's induction pushes it
+            continue
         if particle.mass is not None and particle.place is not None and particle.velocity is not None \
                 and not _negative(particle):  # A2.2 bent: an indefinite kinetic term, the engine steps it (A6.7)
             made = form.calls[particle.origin]
             out.append(F.Call("step_by_action", made.phase, made.word, made.span,
                               {"object_id": F.Argument(F.Reference("body", particle.name))}))
     return tuple(out)
+
+
+def induction_names(world):
+    """The bodies that carry a magnet or slide on rails (decision A10.3): the engine's induction steps them."""
+    return tuple(dict.fromkeys(t.bodies[0] for t in list(world.terms) + list(world.nonvariational)
+                               if t.kind in ("carried magnet", "rails drag")))
 
 
 def charged_names(world):
@@ -818,6 +869,12 @@ def systems(world: ActionWorld) -> tuple:
     for names in _element_groups(world):  # Tier 9 (decision A8.3)
         done.update(names)
         group = _element_group(world, names, planet)
+        if group is not None:
+            groups.append(group)
+    if any(t.kind == "ring" for t in world.terms) or any(p.kind == "rails drag" for p in world.nonvariational):
+        bodies = induction_names(world)  # Tier 11b (decision A10.3): the circuits and the bodies they push
+        done.update(bodies)
+        group = _circuit_group(world, bodies)
         if group is not None:
             groups.append(group)
     charged = charged_names(world)
@@ -1102,6 +1159,69 @@ def em_unheld(world):
     return None
 
 
+def _circuit_group(world, bodies):
+    """Tier 11b (decision A10.3): the rings' charges and the bodies with a mass that carry magnets or slide on rails,
+    one system; a body with no mass that carries a magnet moves on its given path, x0 + v t + 1/2 a t^2. None where a
+    part is not in the action's arithmetic (a coil, a drive, a tube, a ring off a line, other forces on the bodies)."""
+    from physics.electromagnetism.induction.ring import Ring
+    from physics.electromagnetism.charge.units import COULOMB
+    axes = world.axes
+    if any(t.kind == "circuit part" for t in world.terms) or any(p.kind == "tube drag" for p in world.nonvariational):
+        return None
+    rings = [t for t in world.terms if t.kind == "ring"]
+    if rings and axes != 1:  # Phi on the axis alone (A11.19); off the axis, the flux needs the loop's field
+        return None
+    if any(t.data.get(k) is not None for t in rings for k in ("turns", "load", "carried_by", "resistivity",
+                                                               "surface")):
+        return None
+    particles = {p.name: p for p in world.particles}
+    held = set(bodies)
+    for t in world.terms:  # another force on a pushed body: the group would drop it
+        if t.kind not in ("ring", "carried magnet", "uniform field") and set(t.bodies) & held:
+            return None
+    params = {"per_s2": Quantity(1.0, DIMENSIONLESS / (SECOND * SECOND))}
+    sign = next((p.data["sign"] for p in world.nonvariational if p.kind == "lenz reversed"), 1.0)
+    params["sign"] = Quantity(sign, DIMENSIONLESS)
+    moving, paths, q, q_dot = [], {}, [], []
+    for name in bodies:
+        particle = particles.get(name)
+        if particle is None or particle.place is None or particle.velocity is None or _negative(particle):
+            return None
+        if particle.mass is None:  # a given path: x0 + v t + 1/2 a t^2 (Tier 0)
+            field = next((t for t in world.terms if t.kind == "uniform field" and name in t.bodies), None)
+            a = _vector(field.data["a"], axes) if field is not None else 0.0 * _vector(particle.velocity, axes) \
+                * params["per_s2"] * SECOND
+            paths[name] = (_vector(particle.place, axes), _vector(particle.velocity, axes), a)
+            continue
+        if any(t.kind == "uniform field" and name in t.bodies for t in world.terms):
+            return None
+        params[f"m{len(moving)}"] = particle.mass.to_quantity()
+        moving.append(name)
+        q += list(_components(particle.place, axes))
+        q_dot += list(_components(particle.velocity, axes))
+    for i, t in enumerate(rings):
+        made = Ring(t.data["radius"].to_quantity(), t.data["wire_radius"].to_quantity())
+        params[f"L{i}"], params[f"R{i}"] = made.inductance, made.resistance
+        params[f"a{i}"], params[f"c{i}"] = t.data["radius"].to_quantity(), t.data["centre"].to_quantity()
+        q.append(Quantity(0.0, COULOMB))
+        q_dot.append(made.current)
+    magnets = []
+    for j, t in enumerate(x for x in world.terms if x.kind == "carried magnet"):
+        params[f"p{j}"] = t.data["moment"].to_quantity()
+        magnets.append((t.bodies[0], j))
+    bars = []
+    for j, part in enumerate(x for x in world.nonvariational if x.kind == "rails drag"):
+        if part.bodies[0] not in moving:
+            return None
+        b, ell, r = (part.data[k].to_quantity() for k in ("field", "length", "resistance"))
+        params[f"k{j}"] = (b * ell) * (b * ell) / r
+        axis = part.data.get("axis")
+        bars.append((moving.index(part.bodies[0]), j, None if axis is None else _vector(axis, axes)))
+    system = action_world.circuit_system(moving, [t.data["name"].text for t in rings], axes, params, magnets, paths,
+                                         bars)
+    return Group(tuple(moving), system, tuple(q), tuple(q_dot))
+
+
 def _charged_group(world, names, planet):
     """Tier 11a (decision A9.2): the charged particles, one system of L = sum 1/2 m |v|^2 - q phi + q A . v - the
     Coulomb pairs - U_gravity; None where a part has no term the action evaluates (em_unheld)."""
@@ -1210,7 +1330,10 @@ def equations_agree(world: ActionWorld, scene, names) -> list:
     rows = []
     axes = world.axes
     for group in systems(world):
-        found = group.system.accelerations(list(group.q), list(group.q_dot), Quantity(0.0, SECOND))
+        q, q_dot, t = list(group.q), list(group.q_dot), Quantity(0.0, SECOND)
+        if getattr(group.system, "lagged", False):  # decision A10.3: the engine's induction pushes from its first step
+            q, q_dot, t = _after_first_step(scene, names, group, axes)  # on (A11.30): compare there
+        found = group.system.accelerations(q, q_dot, t)
         if group.system.inertias:  # Tier 6 (decision A7.4): q = (x, y, theta); theta_ddot beside the Scene's alpha
             body = names.get(("body", group.names[0]))
             body_id = getattr(body, "id", body)
@@ -1224,10 +1347,31 @@ def equations_agree(world: ActionWorld, scene, names) -> list:
         for k, name in enumerate(group.names):
             body = names.get(("body", name))
             engine = scene.acceleration_now(getattr(body, "id", body))
-            part = found[k * axes:(k + 1) * axes] if len(group.names) > 1 else found
+            part = found[k * axes:(k + 1) * axes] if len(group.names) > 1 or len(found) > axes else found
             action = Vector(*part) if len(part) > 1 else part[0]
             rows.append((name, action, engine, bool(agrees(action, engine))))
     return rows
+
+
+def _after_first_step(scene, names, group, axes):
+    """The group's state after the Scene's first step, read from the Scene: each body's place and velocity, each ring's
+    charge (zero: Q does not enter L) and current (decision A10.3)."""
+    scene.step()
+    q, q_dot = [], []
+    for name in group.names:
+        body = names.get(("body", name))
+        particle = scene.get_object(getattr(body, "id", body)).particle
+        q += list(_scene_components(particle.x))
+        q_dot += list(_scene_components(particle.v))
+    for coordinate in group.system.coordinates.names[len(q):]:
+        record = scene.induction().rings[coordinate[:-2]]
+        q.append(0.0 * record.ring.current * SECOND)
+        q_dot.append(record.ring.current)
+    return q, q_dot, scene.time
+
+
+def _scene_components(value):
+    return tuple(value) if isinstance(value, Vector) else (value,)
 
 
 # ---- the IR as JSON (the form carries a world of the action's own rows as text) ---------------------------------------

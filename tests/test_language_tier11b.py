@@ -178,7 +178,6 @@ def test_the_corpus_not_yet_lines_name_the_tier11b_words_and_their_scene_calls()
             if match:
                 found.add(match.group(1))
     assert found <= CORPUS_NOT_YET, sorted(found - CORPUS_NOT_YET)
-    assert {"carry_magnet", "add_bar_on_rails", "add_copper_tube", "add_ring", "set_lenz_sign"} <= found
 
 
 def test_the_corpus_lines_of_the_tier11b_words_match_their_rows(table):
@@ -188,7 +187,8 @@ def test_the_corpus_lines_of_the_tier11b_words_match_their_rows(table):
             if depth == 0 and tokens[0].kind is TokenKind.NAME and tokens[0].text in TIER11B_WORDS:
                 found.append((path.name, tokens[0].text))
                 assert signatures.check(_construct(tokens), table, path.name) == [], (path.name, tokens)
-    assert found == [], found
+    # decision A10.3: tools/migrate.py writes the rows of Tier 11b; four programs hold them
+    assert {name for name, _word in found} >= {"BAR_ON_RAILS.scene", "MAGNET_THROUGH_A_RING.scene"}, found
 
 
 # ---- the integrator's mechanisms (2026-12-02): the named things and the pair slot -------------------------------------

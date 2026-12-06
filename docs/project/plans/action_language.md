@@ -814,3 +814,32 @@ A10.2. The action builds the system of the charges in all 22 programs of Tier 11
 Parity (`language_parity.py --tier 11a --action --short`), 23 programs: 11 equal, 10 equal in another order of
 calls, 2 with equal runs and other calls. The Euler-Lagrange accelerations agree with the Scene's at the start in all
 23. The two programs with no charges (OERSTEDS_NEEDLE, WIRE_FIELD_FALLS_AS_ONE_OVER_R) have no system of charges.
+
+A10.3. Tier 11b lowers through the IR (ACTION_TIERS 0 to 9, 11a and 11b). A ring is a circuit. Its charge Q is a
+coordinate, and Q_dot = I. On a line, a ring and the magnets that the bodies carry have
+
+    L = sum_k 1/2 m_k |v_k|^2 + sum_i [1/2 L_i Q_dot_i^2 + Q_dot_i Phi_i(x)],   R = sum_i 1/2 s R_i Q_dot_i^2
+
+Phi_i is the flux of the magnets through ring i, mu0 p a^2 / (2 (a^2 + z^2)^(3/2)) (A11.19). The Euler-Lagrange
+equations give Faraday's law, L_i I_dot_i + s R_i I_i = -dPhi_i/dt (A11.20). They also give the push on the magnet,
+m x_ddot = I dPhi/dx (A11.30). Q is cyclic, so L keeps the flux linkage p_Q = L_i I_i + Phi_i. The resistance takes it.
+
+- A bar on rails is the limit L_s -> 0 of its circuit: the Rayleigh function 1/2 (B l)^2 / R v^2 (A11.20).
+- Lenz's law reversed (A11.21) sets s = -1. The Rayleigh function then feeds energy in, and the current runs away.
+- A magnet on a body with no mass moves on its given path, so L holds t.
+- A coil, a drive, a tube, a solenoid and a ring off a line keep the engine's step with no system. They wait for
+  their programs (FARADAYS_RING_1831, COPPER_PIPE_BRAKE and COPPER_PIPE_STACKS still have `# not yet:` lines).
+
+`action.circuit_system` builds this L. The engine's push on a body starts at the first step (A11.30). Thus the
+Euler-Lagrange check reads the state after the first step.
+
+The principles report has a section "Circuits (Faraday)". A Rayleigh force now breaks each momentum that it moves.
+The report computes the part of -dR/dq_dot along the shift at the start and at the stop. A drag breaks p_x. A dashpot
+between two bodies does not.
+
+`tools/migrate.py --tier 11b` now writes four programs: BAR_ON_RAILS, LENZ_REVERSED, MAGNET_THROUGH_A_RING and
+FARADAYS_RING_1831 (with one `# not yet:` line). The four presets have no evidence (LACKING).
+
+Parity (`language_parity.py --tier 11b --action`, full runs), 3 whole programs: 2 equal, 1 with equal runs and
+other calls (LENZ_REVERSED: the sign comes before the body). The Euler-Lagrange accelerations agree in BAR_ON_RAILS.
+The two programs of a ring have no body with a mass, so the check has no acceleration to compare.

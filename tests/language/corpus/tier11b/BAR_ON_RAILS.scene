@@ -1,13 +1,21 @@
 scene "A bar on rails slows as its current heats the circuit"
-axes 2
+  description "A bar at 2 m/s on rails through 0.5 T: the motional EMF B l v drives a current whose push decays the speed as e^(-t/τ), and the heat equals the kinetic energy lost."
+  follow Bar
+  view plane
+
 tier 11b
+
+axes 2
 step 0.0001 s
 
 body Bar
+  x (0.0 m, 0.0 m)
+  v (2.0 m/s, 0.0 m/s)
   mass 0.1 kg
-  x (0.0, 0.0) m
-  v (2.0, 0.0) m/s
+bar_on_rails Rails
+  body Bar
+  length 0.2 m
+  field 0.5 T
+  resistance 0.01 kg m^2/(s^3 A^2)
 
-# not yet: add_bar_on_rails('Rails', 'obj1')
 stop at 0.2 s
-

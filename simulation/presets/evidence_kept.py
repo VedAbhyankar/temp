@@ -105,7 +105,11 @@ LACKING = frozenset(
     "MAGNETIC_BOTTLE", "OERSTEDS_NEEDLE", "WIRE_FIELD_FALLS_AS_ONE_OVER_R", "PARALLEL_CURRENTS_ATTRACT",
     "THIRD_LAW_FAILS", "AURORA", "MAGNETIC_FORCE_DOES_NO_WORK", "EARNSHAWS_SADDLE",
     }
-)  # the presets of Tiers 2 to 11a with no evidence and no reason for lacking it (the open gap)
+) | frozenset(
+    {  # Tier 11b (decision A10.3): the presets with no evidence function
+    "MAGNET_THROUGH_A_RING", "FARADAYS_RING_1831", "BAR_ON_RAILS", "LENZ_REVERSED",
+    }
+)  # the presets of Tiers 2 to 11b with no evidence and no reason for lacking it (the open gap)
 
 KEPT_BY_NAME = {  # Tier 5: the key -> the module of simulation.presets and the function there (a function of the scene)
     "MERCURY_ELLIPSE": ("tier5", "_kepler_evidence"),
