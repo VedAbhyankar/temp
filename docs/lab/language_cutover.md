@@ -841,3 +841,29 @@ report gives this row:
 | box | 12 x 12 x 12 cells, S = 0.5, 20 steps | 7.4e-16 / 7.7e-16 | agree to rounding |
 
 No preset of Tier 11c has a grid of three axes yet.
+
+## Tier 13a: the continuum by its density (2026-12-06, decisions A11.19 and A11.20)
+
+An ideal fluid is variational in the labels of its parcels. The pressure is the multiplier of incompressibility.
+Viscosity is a Rayleigh density, and diffusion has no L.
+
+### Parity (`--action --short`), 25 presets
+
+| verdict | programs | difference |
+|---|---|---|
+| equal runs, other calls | 22 | the header writes `step`: the preset sets no step, and the flow or the grid sets the Scene's step |
+| not written | 3 | the Scene refuses the preset by design: DYE_IN_A_STREAM_COURANT_TWO, TAYLOR_GREEN_COURANT_TWO, CHANNEL_POISEUILLE_STEP_PAST_BOUND |
+
+In the five dye programs the preset also calls `set_axes 1`. The program writes `axes 1`, the default, and makes no
+call. The runs are equal in all 22.
+
+### The principles report on three programs
+
+| program | what the report says |
+|---|---|
+| TAYLOR_GREEN_PROJECTED | an ideal fluid, 32 places, Re = inf, max div u = 9.43e-13 1/s; T / rho falls from 9.8696 to 7.18699 m^4/s^2, so the step's own 1/Re = 0.0404 |
+| DYE_SPREADS | r = 2.66, C = 0, sqrt(2 D t) / dx = 46.1; the dye integral c dx is 1 kg/m^2 at the start and now, kept to 6.8e-14 |
+| LID_DRIVEN_CAVITY | the Rayleigh density of viscosity at Re = 100, 1/Re = 0.01 on the tree's edge; max div u = 5.74e-7 1/s; T / rho grows from 0 to 0.0287 m^4/s^2, as the lid drives the fluid |
+
+VORTEX_WITHOUT_THE_PROJECTION has the constraint off (A13a.2.1 bent). Its max div u is 4.17 1/s, and its step's own
+1/Re is 0.0555.

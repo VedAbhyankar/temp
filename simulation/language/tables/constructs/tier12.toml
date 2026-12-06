@@ -145,12 +145,13 @@ slots.density = { type = "quantity kg/m^3", required = false, assumption = "A12.
 slots.liquid_density = { type = "quantity kg/m^3", required = false, assumption = "A12.90" }
 slots.seed = { type = "count", required = true, assumption = "A12.67" }
 slots.axes = { type = "count", required = false, default = "2", assumption = "A12.89" }
+slots.drift = { type = "quantity m/s", required = false, assumption = "A13a.1.1" }
 phase = 3
 once = false
 tier = "12"
 assumption = "A12.89"
 calls = [
-  { method = "add_brownian_grains", args = { name = "name", count = "count", radius = "radius", temperature = "temperature", viscosity = "viscosity", interval = "interval", density = "density", liquid_density = "liquid_density", seed = "seed", axes = "axes" } },
+  { method = "add_brownian_grains", args = { name = "name", count = "count", radius = "radius", temperature = "temperature", viscosity = "viscosity", interval = "interval", density = "density", liquid_density = "liquid_density", seed = "seed", axes = "axes", drift = "drift" } },
 ]
 example = '''
 brownian_grains "Gamboge"

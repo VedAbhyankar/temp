@@ -1,6 +1,15 @@
 scene "The Taylor-Green vortex, projected"
-axes 1
-tier 13a
-# not yet: add_flow('Taylor-Green vortex', kind=..., n=...)
-stop at 2.0 s
+  description "The periodic vortex u = sin x cos y, v = -cos x sin y on 32 by 32 places: one step carries it by its own velocity, which breaks its divergence-free form, and the pressure projection restores it; the divergence before and after the projection is read from the run."
+  follow "Taylor-Green vortex"
+  view systems
 
+tier 13a
+
+axes 1
+step 0.01 s
+
+flow "Taylor-Green vortex"
+  kind taylor_green
+  places 32
+
+stop at 2.0 s

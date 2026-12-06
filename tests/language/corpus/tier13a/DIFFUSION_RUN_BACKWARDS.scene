@@ -1,7 +1,22 @@
 scene "Diffusion run backwards (a diffusivity below zero)"
-axes 1
-tier 13a
-bend A13a.0.2 either
-# not yet: add_field('Fluorescein grid, D below zero', scheme=...)
-stop at 22.5 s
+  description "The drop of fluorescein on 200 places, with the diffusivity's sign reversed (D = -4.25 × 10⁻¹⁰ m²/s) and the explicit step at r = -0.398: the drop narrows as a Gaussian for about 12 s, and the grid's highest mode, growing by 1 + 4 |r| sin² each step, takes over; the values leave every bound by 22.5 s."
+  follow "Fluorescein grid, D below zero"
+  view systems
 
+tier 13a
+
+bend A13a.0.2 either
+
+axes 1
+step 0.01 s
+
+dye_grid "Fluorescein grid, D below zero"
+  cells 200
+  cell 2e-05 m
+  tick 0.375 s
+  diffusivity -4.25e-10 m^2/s
+  released 50.0 s
+  release_diffusivity 4.25e-10 m^2/s (exactly)
+  scheme explicit
+
+stop at 22.5 s

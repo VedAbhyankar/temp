@@ -254,6 +254,8 @@ def _special(method, full):
         row = _row("strike")
         chain, number = MEMBERS[full["object_id"]]
         return row, row.calls[0], {"chain": chain, "number": number, "velocity": full["v"]}
+    if method == "add_field":  # decision A11.19: a dye grid whose start is a point release
+        return _dye_grid(full)
     if method == "add_van_der_waals" and full.get("critical") is not None:  # decision A11.14: T_c and P_c
         from simulation.language.units import Dimension
         from simulation.scene import NEWTON
@@ -305,6 +307,33 @@ def _driven_charge(full):
     if motion == "uniform" and path.t0:
         own["since"] = Quantity(float(path.t0), SECOND)
     return row, row.calls[0], own
+
+
+def _dye_grid(full):
+    """A dye grid (decision A11.19): the profile read back as a point release. The release's D t comes from the peak,
+    c_max = 1 / sqrt(4 pi D t); D is the grid's |D|, and t the shortest decimal that gives the profile bit for bit."""
+    from simulation.language import engine_values
+    from simulation.scene import SECOND
+
+    row = _row("dye_grid")
+    profile, dx, diffusivity = full["profile"], full["dx"], full["diffusivity"]
+    spread = Quantity(abs(diffusivity.value), diffusivity.dimension)
+    top = max(range(len(profile)), key=lambda i: profile[i].value)
+    other = top + 2 if top + 2 < len(profile) else top - 2  # two places from the peak: never its mirror image
+    shift = 0.0 if full.get("centre") is None else full["centre"].value
+    x1, x2 = (shift + (i - (len(profile) - 1) / 2.0) * dx.value for i in (top, other))
+    # c = exp(-x^2 / v) / sqrt(pi v), v = 4 D t: two places give v = (x2^2 - x1^2) / ln(c1 / c2)
+    variance = (x2 * x2 - x1 * x1) / math.log(profile[top].value / profile[other].value)
+    guess = variance / (4.0 * spread.value)
+    for places in range(1, 18):
+        released = Quantity(float(f"{guess:.{places}g}"), SECOND)
+        made = engine_values.point_release(len(profile), dx, spread, released, full.get("centre"))
+        if all(a.value == b.value and a.dimension == b.dimension for a, b in zip(made, profile)):
+            own = {"name": full["name"], "cells": len(profile), "cell": dx, "tick": full["dt"],
+                   "diffusivity": diffusivity, "released": released, "release_diffusivity": spread,
+                   "speed": full.get("speed"), "centre": full.get("centre"), "scheme": full.get("scheme")}
+            return row, row.calls[0], own
+    raise Unwritten("dye_grid: the profile is no point release of the grid's |D| (decision A11.19: by hand)")
 
 
 def _metres(x):

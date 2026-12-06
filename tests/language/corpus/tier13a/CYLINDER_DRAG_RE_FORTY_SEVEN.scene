@@ -1,6 +1,17 @@
 scene "The cylinder in the channel at Re 47 (the street's onset, refused by the grid)"
-axes 1
-tier 13a
-# not yet: add_flow('Cylinder, Re 47, blockage 1/4', kind=..., n=..., Re=..., diameter=...)
-stop at 2.0 s
+  description "The same cylinder at Reynolds number 47, where an unbounded flow starts to shed its vortex street. On 16 places across the cylinder is four cells wide, so the grid cannot hold the street: the run is not steady at 2 s and its largest speed is a jet of 7.04 m/s at the staircase's corner, the model's breakdown."
+  follow "Cylinder, Re 47, blockage 1/4"
+  view systems
 
+tier 13a
+
+axes 1
+step 0.01 s
+
+flow "Cylinder, Re 47, blockage 1/4"
+  kind cylinder
+  places 16
+  reynolds 47.0
+  diameter 0.25
+
+stop at 2.0 s

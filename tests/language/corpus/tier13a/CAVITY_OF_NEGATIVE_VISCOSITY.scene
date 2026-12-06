@@ -1,7 +1,19 @@
 scene "The cavity at a viscosity below zero (Re = -100)"
-axes 1
-tier 13a
-bend A13a.2.2 either
-# not yet: add_flow('Lid-driven cavity, Re = -100', kind=..., n=..., Re=..., lid=...)
-stop at 0.08 s
+  description "The lid-driven cavity of LID_DRIVEN_CAVITY at Re = -100 on 24 by 24 places: the viscous term steepens the velocity in place of smoothing it, the fastest face passes the lid's speed by 0.063 s, and the seventh step, at 0.0887 s, is refused: the explicit bound read at the fastest face is passed."
+  follow "Lid-driven cavity, Re = -100"
+  view systems
 
+tier 13a
+
+bend A13a.2.2 either
+
+axes 1
+step 0.01 s
+
+flow "Lid-driven cavity, Re = -100"
+  kind cavity
+  places 24
+  reynolds -100.0
+  lid 1.0 m/s
+
+stop at 0.08 s

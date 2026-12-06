@@ -1,6 +1,17 @@
 scene "The cylinder in the channel at Re 0.5"
-axes 1
-tier 13a
-# not yet: add_flow('Cylinder, Re 0.5, blockage 1/4', kind=..., n=..., Re=..., diameter=...)
-stop at 2.0 s
+  description "The same cylinder at Reynolds number one half: the drag coefficient against Re is the sweep's first point."
+  follow "Cylinder, Re 0.5, blockage 1/4"
+  view systems
 
+tier 13a
+
+axes 1
+step 0.01 s
+
+flow "Cylinder, Re 0.5, blockage 1/4"
+  kind cylinder
+  places 16
+  reynolds 0.5
+  diameter 0.25
+
+stop at 2.0 s

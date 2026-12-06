@@ -1,6 +1,17 @@
 scene "The lid-driven cavity at Re = 400"
-axes 1
-tier 13a
-# not yet: add_flow('Lid-driven cavity, Re = 400', kind=..., n=..., Re=..., lid=...)
-stop at 20.0 s
+  description "The same square at Re = 400 on 24 by 24 places: the vortex is larger and its centreline's least u is read at 20 s. The grid's numerical viscosity is about 0.02, so the run's effective Reynolds number is near 50."
+  follow "Lid-driven cavity, Re = 400"
+  view systems
 
+tier 13a
+
+axes 1
+step 0.01 s
+
+flow "Lid-driven cavity, Re = 400"
+  kind cavity
+  places 24
+  reynolds 400.0
+  lid 1.0 m/s
+
+stop at 20.0 s

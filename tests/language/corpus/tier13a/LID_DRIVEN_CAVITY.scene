@@ -1,6 +1,17 @@
 scene "The lid-driven cavity at Re = 100"
-axes 1
-tier 13a
-# not yet: add_flow('Lid-driven cavity, Re = 100', kind=..., n=..., Re=..., lid=...)
-stop at 7.7 s
+  description "A square of fluid whose top wall moves at 1 m/s, its other walls at rest, on 24 by 24 places at Re = 100; run until the steady criterion is met, with its centreline's least u read beside Ghia's table."
+  follow "Lid-driven cavity, Re = 100"
+  view systems
 
+tier 13a
+
+axes 1
+step 0.01 s
+
+flow "Lid-driven cavity, Re = 100"
+  kind cavity
+  places 24
+  reynolds 100.0
+  lid 1.0 m/s
+
+stop at 7.7 s

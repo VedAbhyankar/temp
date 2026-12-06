@@ -1,7 +1,20 @@
 scene "The same drop at ten times the diffusion constant"
-axes 1
-tier 13a
-step 25.0 s
-# not yet: add_field('Fluorescein grid at ten times D')
-stop at 100.0 s
+  description "The grid's drop with D = 4.25 × 10⁻⁹ m²/s, ten times fluorescein's, read at 100 s, 150 s after its release: its profile is fluorescein's at 1500 s, and the grid matches the closed form to 10⁻⁵ of its peak. The sweep across D."
+  follow "Fluorescein grid at ten times D"
+  view systems
 
+tier 13a
+
+axes 1
+step 25.0 s
+
+dye_grid "Fluorescein grid at ten times D"
+  cells 1000
+  cell 2e-05 m
+  tick 2.5 s
+  diffusivity 4.25e-09 m^2/s
+  released 50.0 s
+  release_diffusivity 4.25e-09 m^2/s (exactly)
+  scheme crank_nicolson
+
+stop at 100.0 s

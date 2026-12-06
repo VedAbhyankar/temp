@@ -80,6 +80,27 @@ STATISTICAL_CALLS = {
     "reverse_ring": ("event", "the ring's map run backward from a moment: an event outside the map"),
     "ramp_spin_field": ("markov", "the spins' field ramped between two moments: the Markov chain's weights hold t"),
 }
+# Tier 13a (decision A11.20): the continuum. An ideal fluid has Hamilton's principle in the labels a of its parcels,
+# x(a, t): the density of L is 1/2 rho |x_dot|^2, and incompressibility det(dx/da) = 1 is a holonomic constraint with
+# the pressure p its multiplier (Arnold 1966: Euler's flow is a geodesic of the volume-keeping maps). The projection
+# step is that constraint. Viscosity is the Rayleigh density (rho nu / 2) |grad u|^2: non-variational. Diffusion is
+# first order in t: no L; it is the gradient flow of the free energy (Jordan, Kinderlehrer and Otto 1998).
+CONTINUUM_LABELS = {
+    "ideal fluid": "an ideal fluid: L = integral 1/2 rho |x_dot(a, t)|^2 da over the parcels' labels a, with "
+                   "det(dx/da) = 1 a holonomic constraint and the pressure p its multiplier (Arnold 1966); the "
+                   "projection step is that constraint",
+    "pressureless fluid": "a fluid with the projection bent off (A13a.2.1): L = integral 1/2 rho |x_dot(a, t)|^2 da "
+                          "with no constraint, so each parcel flies free (pressureless Euler)",
+    "cavity": "the lid-driven cavity: the viscous stress is the Rayleigh density (rho nu / 2) |grad u|^2, "
+              "non-variational; the lid is a wall on a given path, a constraint that holds t (A13a.2.2)",
+    "channel": "the channel: the viscous stress is the Rayleigh density (rho nu / 2) |grad u|^2, non-variational; the "
+               "drive G is the potential -rho G x (A13a.3.1)",
+    "cylinder": "the flow past a cylinder: the viscous stress is the Rayleigh density (rho nu / 2) |grad u|^2, "
+                "non-variational; the cylinder is a still wall, a unilateral constraint (A13a.5.1)",
+    "diffusion": "c_t + u c_x = D c_xx is first order in t: no L; the gradient flow of the free energy "
+                 "F = integral c ln c dx in the Wasserstein metric (Jordan, Kinderlehrer and Otto 1998), its walkers "
+                 "the Onsager-Machlup action S = integral |x_dot - u|^2 / (4 D) dt; the mass integral c dx is kept",
+}
 GAS_PARTS = {"set_gas_wall": "wall", "set_gas_piston": "piston", "set_gas_hole": "hole", "set_gas_snapshots": "snapshots"}
 # Tier 13b (decision A11.11): what reads a relativistic run, outside L
 RELATIVITY_APPARATUS = ("watch_proper_time", "add_light_clock", "add_event", "set_lifetime")
@@ -103,7 +124,7 @@ IMPACT_LAWS = {"elastic": 1.0, "stick": 0.0}
 ROCKET_CALLS = ("add_stage", "set_thrust_turning")
 STEP_BY_ACTION = True  # the bodies with a mass step by their action (A10.9); tools/language_parity.py turns it off
 # for the side it compares against, today's closed forms
-ACTION_TIERS = ("0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "11a", "11b", "11c", "11d", "12", "13b")  # the tiers whose programs lower through
+ACTION_TIERS = ("0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "11a", "11b", "11c", "11d", "12", "13a", "13b")  # the tiers whose programs lower through
 # the IR (section 5; Tier 2 in A5, 3 and 4 in A6, 5 to 7 in A7, 8 and 9 in A8, 11a in A9.2, 11b in A10.3)
 # Tier 11b (decision A10.3): a ring is a circuit, its charge Q a coordinate with Q_dot = I. A ring and the magnets the
 # bodies carry have L = 1/2 L_s Q_dot^2 + Q_dot Phi(x) (the flux of each magnet through the ring), and the ring's
@@ -321,6 +342,22 @@ def from_form(form: F.Form) -> ActionWorld:
             else:
                 nonvariational.append(Part(kind if kind != "langevin" else "langevin", f"{name}: {label}", (), data,
                                            index))
+        elif method in ("add_field", "add_flow"):  # Tier 13a (decision A11.20): the continuum by its density
+            name = _text(_value(call, "name"))
+            data = {"name": F.Text(str(name)), "method": F.Text(method)}
+            if method == "add_field":
+                nonvariational.append(Part("diffusion", f"{name}: {CONTINUUM_LABELS['diffusion']}", (), data, index))
+            else:
+                kind = _text(_value(call, "kind")) or "taylor_green"
+                data["kind"] = F.Text(kind)
+                projected = not any(c.method == "bend" and "A13a.2.1" in str(_value(c, "assumption"))
+                                    for c in form.calls)
+                if kind == "taylor_green":
+                    label = "ideal fluid" if projected else "pressureless fluid"
+                    terms.append(Part("fluid", f"{name}: {CONTINUUM_LABELS[label]}", (), data, index))
+                else:
+                    terms.append(Part("fluid", f"{name}: {CONTINUUM_LABELS['ideal fluid']}", (), data, index))
+                    nonvariational.append(Part("viscosity", f"{name}: {CONTINUUM_LABELS[kind]}", (), data, index))
         elif method in GAS_PARTS:  # Tier 12 (decision A11.13): a wall, a piston, a hole, the snapshots of a gas
             what = GAS_PARTS[method]
             kind = _text(_value(call, "kind")) if what == "wall" else None

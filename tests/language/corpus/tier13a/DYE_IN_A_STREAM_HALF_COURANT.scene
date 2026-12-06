@@ -1,8 +1,31 @@
 scene "A drop of dye in a stream, at half the Courant number"
-axes 1
-tier 13a
-step 1.0 s
-# not yet: add_brownian_grains('Fluorescein in a stream, 0.577 nm', axes=..., seed=..., drift=...)
-# not yet: add_field('Fluorescein grid in a stream', speed=..., centre=...)
-stop at 15.0 s
+  description "The same stream and drop with the step halved to a Courant number of one half: the sweep's second point, where the upwind scheme's numerical diffusion is about twice the base case's."
+  follow "Fluorescein in a stream, Courant 1/2"
+  view systems
 
+tier 13a
+
+axes 1
+step 1.0 s
+
+brownian_grains "Fluorescein in a stream, 0.577 nm"
+  count 10000
+  radius 5.77e-10 m
+  temperature 298.15 K
+  viscosity 0.00089 kg/(m s)
+  interval 1.0 s
+  seed 13
+  axes 1
+  drift 0.001 m/s
+dye_grid "Fluorescein grid in a stream"
+  cells 1000
+  cell 2e-05 m
+  tick 0.01 s
+  diffusivity 4.25e-10 m^2/s
+  released 50.0 s
+  release_diffusivity 4.25e-10 m^2/s (exactly)
+  speed 0.001 m/s
+  centre 0.0075 m
+  scheme crank_nicolson
+
+stop at 15.0 s
