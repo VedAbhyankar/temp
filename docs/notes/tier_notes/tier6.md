@@ -580,8 +580,8 @@ of [Toutatis tumbles](preset:TOUTATIS_TUMBLES). The abstract gives no uncertaint
 reached.
 
 Lunar laser ranging measures the Moon's free libration. Since 1969 observatories have timed laser pulses returned by the
-reflectors that Apollo 11, 14 and 15 and two Soviet Lunokhods left on the surface. They do so to a few centimetres in
-385 000 km. The Moon's turning about its axis wobbles in that record.
+reflectors that Apollo 11, 14 and 15 and two Soviet Lunokhods left on the surface. They reach a few centimetres in 385
+000 km. The Moon's turning about its axis wobbles in that record.
 
 N. Rambaux and J. G. Williams separate the free
 swing in longitude, 1056.13 days with an amplitude of $1.296''$

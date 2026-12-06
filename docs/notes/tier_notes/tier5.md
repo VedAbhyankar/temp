@@ -542,9 +542,9 @@ $$
 \sigma  = |T_2 - T_3| / |T_1(h) - T_2|,
 $$
 
-and from the first step at which $\sigma$ passes ½ on any of them it says that its ranges are no longer trustworthy. It
-does so until the estimate starts again (`World._remainder_share`, `World.estimate_left`, A5.6). The same table declares
-the velocities' ranges, and the same mechanism lets them escape, earlier. 
+and from the first step at which $\sigma$ passes ½ on any of them it says that its ranges are no longer trustworthy. The
+ranges stay untrusted until the estimate starts again (`World._remainder_share`, `World.estimate_left`, A5.6). The same
+table declares the velocities' ranges, and the same mechanism lets them escape, earlier.
 
 On the ellipses, forward Euler's declared velocity leaves the closed form 6 to 266 steps before its place does. The
 sandbox flags A5.6 in the Assumptions panel at that moment, and `tools/run_preset.py` prints the reading. A third column
@@ -905,9 +905,9 @@ would sit above 0.37955 and let a step pass half the radius unflagged. The World
 every step, from the nominal run's state (A5.32). The shadows' later steps start inside the step, at most h from its
 start, where the radius is at least ρ − h > h. Each of their steps, h/2 or shorter, stays within half of it.
 
-The engine says its ranges are no longer trustworthy. It says so from the first step whose turn reaches 0.379, or whose
-orbit the World flags as outside the proof. It does so for the share. It names which check rose (`World.left_by`). The
-Assumptions panel flags A5.32 beside A5.6.
+The engine says its ranges are no longer trustworthy. It says it from the first step whose turn reaches 0.379, or whose
+orbit the World flags as outside the proof. The flag holds for the share. It names which check rose (`World.left_by`).
+The Assumptions panel flags A5.32 beside A5.6.
 
 The radius of the integrator's own step. The integrator makes the runs' places. A stage of a step can meet the
 mass at a complex h nearer than the motion does. Forward and symplectic Euler take a step's pull at its start. So one
