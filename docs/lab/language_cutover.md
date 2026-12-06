@@ -687,3 +687,34 @@ each range holds 0. The width comes from the ranges of the angles through the st
 
 Three programs wait. CHERENKOV_CONE gives the index of its medium as a figure, and the slot takes a word.
 NEGATIVE_INDEX_UNIVERSE and ANTI_REFLECTION_COATING also give an index as a figure.
+
+## Tier 11c: moving charges and planes (2026-12-06, decisions A11.4 to A11.7)
+
+`tools/migrate.py --tier 11c` now writes 12 of 13 programs whole. Before, it wrote 4.
+
+| program | what unlocks it | parity (`--action --short`) |
+|---|---|---|
+| RETARDED_NEWS | `moving_charge` with `motion starting` | equal |
+| DIPOLE_RADIATES | `motion oscillating` | equal |
+| THIRD_LAW_FAILS_AND_THE_FIELD_PAYS | `motion uniform` | equal |
+| WITHOUT_DISPLACEMENT_CURRENT | `motion starting` and `rest` | equal in another order of calls |
+| PAINT_B_WATCH_E | `cells 60 and 60`, `paint_field` | equal runs, other calls |
+| FLASH_IN_FLATLAND | `cells 80 and 80`, `polarization across`, `paint_field`, `release_field` | equal runs, other calls |
+| RADIO_ANTENNA_RADIATES | `cells 140 and 140`, a source's `current` in A | equal runs, other calls |
+| PULSE_CROSSES_THE_GRID | `paint_field`, `release_field` on a line | equal runs, other calls |
+| PUSH_A_LONG_ROD | waits: `set_velocity` has no row | partly |
+
+The four programs of a moving charge are equal bit for bit, the retarded paths too. In the programs with
+other calls, the preset gives a place or a width as floats, and the program gives them as quantities in metres. The
+runs are equal. The Euler-Lagrange accelerations agree in all 12.
+
+### The principles report on three programs
+
+| program | what the report says |
+|---|---|
+| RETARDED_NEWS | the field of each charge at the other, at 2.5 ns and 5 ns: \|E - (-grad phi - dA/dt)\| / \|E\| at most 4.0e-16 |
+| RADIO_ANTENNA_RADIATES | the plane of 140 x 140 cells, across, S = 0.5, 20 steps: the Yee step against MaxwellPlane, 8.1e-15 in E and 5.7e-15 in c B |
+| PAINT_B_WATCH_E | 60 x 60 cells, in plane: 1.2e-15 in E and 1.6e-15 in c B, agree to rounding |
+
+DIPOLE_RADIATES gives 12 rows of the Lienard-Wiechert check, the largest 5.9e-16. The check of a line grid stays
+as in decision A10.4: CAVITY_STANDING_WAVE gives 1.5e-14 on 490 cells.

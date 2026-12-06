@@ -403,6 +403,42 @@ def rays(world, scene):
     return lines
 
 
+def moving_charges(scene):
+    """Tier 11c (decision A11.5): the driven charges. Each field is the retarded solution of the field's Euler-Lagrange
+    equations, Lienard and Wiechert's potentials; the engine evaluates E by its closed form, and the check takes
+    E = -grad phi - dA/dt of the potentials by Jets at each other charge's place, at half the stop and at the stop."""
+    from simulation import action_world
+    pairs = [("field action", "S = integral [eps0/2 |E|^2 - 1/(2 mu0) |B|^2 + J . A - rho phi] d^4x; the path of "
+                              "each charge is given (A11.53), so J and rho are sources, not coordinates"),
+             ("solution", "phi = k q / (R - R . v / c), A = phi v / c^2 at the retarded time c (t - t_r) = |R| "
+                          "(Lienard and Wiechert): the retarded Green's function of the Euler-Lagrange equations"),
+             ("a charge in it", "L = -m c^2 / gamma - q phi + q A . v; the watchers here are given, so their L is "
+                                "not varied"),
+             ("engine", "E and B by their closed form from r, v and a at t_r (retarded.lienard_wiechert), proven ranges")]
+    lines = table.keys(pairs)
+    charges = getattr(getattr(scene, "moving_fields", None), "charges", {})
+    stop = getattr(scene, "_stop", None)
+    if not charges or not hasattr(stop, "value"):
+        return lines
+    rows = []
+    for source, (q, path) in charges.items():
+        for other, (_q, where) in charges.items():
+            if other == source:
+                continue
+            for t in (0.5 * stop.value, stop.value):
+                place = tuple(float(getattr(v, "value", v)) for v in where.position(t))
+                try:
+                    engine, made = action_world.lienard_wiechert_check(q, path, place, t)
+                except ValueError:  # A11.43: the field at its own charge's place
+                    continue
+                size = math.sqrt(sum(e * e for e in engine))
+                gap = math.sqrt(sum((a - b) ** 2 for a, b in zip(engine, made)))
+                rows.append((source, other, f"{t:.3g} s", f"{size:.6g} V/m", f"{gap / max(size, 1e-300):.1e}"))
+    if rows:
+        lines += [""] + table.columns(("source", "at", "t", "|E| engine", "|E - (-grad phi - dA/dt)| / |E|"), rows)
+    return lines
+
+
 def fields(world):
     """Tier 11c (decision A10.4): the field as the coordinates of the action, the Yee step as its Stormer-Verlet step,
     and a check of that on each line grid: the engine's YeeGrid against the discrete action's own step."""
@@ -424,20 +460,27 @@ def fields(world):
     for t in world.terms:
         if t.kind != "field":
             continue
-        cells = t.data.get("cells")
-        count = getattr(cells, "args", {}).get("count") if cells is not None else None
-        count = getattr(count, "n", count)
+        cells = t.data.get("cells")  # decision A11.6: the counts' builder, one count for each axis
+        parts = getattr(cells, "args", {}) if cells is not None else {}
+        counts = [getattr(parts[k], "n", parts[k]) for k in sorted(parts, key=lambda k: int(k[1:]))
+                  if k.startswith("v")] or [getattr(parts.get("count"), "n", parts.get("count"))]
         courant = t.data.get("courant")
         courant = getattr(courant, "args", {}).get("number", courant)
         courant = float(getattr(courant, "value", 0.5) if courant is not None else 0.5)
-        if not isinstance(count, int):
-            rows.append((_text_of(t), "-", "-", "a grid of two or three axes: not checked yet"))
+        polarization = getattr(t.data.get("polarization"), "word", None) or "in plane"
+        if not all(isinstance(n, int) for n in counts) or len(counts) > 2:
+            rows.append((_text_of(t), "-", "-", "a grid of three axes: not checked yet"))
             continue
-        de, db = action_world.yee_against_the_action(count, courant, steps=100)
-        rows.append((_text_of(t), f"{count} cells, S = {courant:g}", f"{de:.1e} / {db:.1e}",
+        if len(counts) == 1:
+            de, db = action_world.yee_against_the_action(counts[0], courant, steps=100)
+            where = f"{counts[0]} cells, S = {courant:g}, 100 steps"
+        else:  # decision A11.7: the plane, by MaxwellPlane
+            de, db = action_world.yee_plane_against_the_action(counts, courant, polarization, steps=20)
+            where = f"{counts[0]} x {counts[1]} cells, {polarization}, S = {courant:g}, 20 steps"
+        rows.append((_text_of(t), where, f"{de:.1e} / {db:.1e}",
                      "agree to rounding" if max(de, db) < 1e-11 else "DIFFER"))
     if rows:
-        lines += [""] + table.columns(("grid", "check (periodic, 100 steps)", "|dE| / |d cB| over max |E|",
+        lines += [""] + table.columns(("grid", "check (periodic)", "|dE| / |d cB| over max |E|",
                                        "verdict"), rows)
     return lines
 
@@ -600,6 +643,8 @@ def report(world, scene=None, names=None):
         sections.append(("Circuits (Faraday)", circuits(world, groups)))  # Tier 11b (decision A10.3)
     if any(t.kind == "field" for t in world.terms):  # Tier 11c (decision A10.4)
         sections.append(("Fields (Maxwell)", fields(world)))
+    if scene is not None and getattr(getattr(scene, "moving_fields", None), "charges", None):  # decision A11.5
+        sections.append(("Moving charges (Lienard-Wiechert)", moving_charges(scene)))
     if any(t.kind in ("ray", "fermat path", "waves") for t in world.terms):  # Tier 11d (decision A10.5)
         sections.append(("Rays (Fermat)", rays(world, scene)))
     sections.append(("Phase space (Hamilton)", phase_space(world, groups, scene)))

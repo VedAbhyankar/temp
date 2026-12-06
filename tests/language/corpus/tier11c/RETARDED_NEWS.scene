@@ -1,15 +1,27 @@
 scene "The far charge hears late"
-axes 2
-tier 11c
-step 1e-10 s
-# not yet: set_field_formulation('retarded')
-# not yet: add_driven_charge('mover')
-# not yet: add_driven_charge('watcher')
+  description "The scene of 'What if Maxwell had not added his current', in our universe: a charge 1 m away feels the mover's start only after 1 m / c = 3.33564 ns, read in the retarded formulation."
+  follow Watcher
+  view plane
 
+tier 11c
+
+axes 2
+step 1e-10 s
+field_formulation retarded
+
+moving_charge mover
+  charge 1e-09 C
+  motion starting
+  place (0.0 m, 0.0 m)
+  velocity (0.0 m/s, 29979245.8 m/s (exactly))
+  duration 1e-09 s (exactly)
+moving_charge watcher
+  charge 1e-09 C
+  motion rest
+  place (1.0 m, 0.0 m)
 body Watcher
-  x (1.0, 0.0) m
-  v (0.0, 0.0) m/s
-  a (0.0, 0.0) m/s^2
+  x (1.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  a (0.0 m/s^2, 0.0 m/s^2)
 
 stop at 5e-09 s
-

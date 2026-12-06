@@ -1731,3 +1731,157 @@ def portrait(record, coordinate=0, cells=40, scan=400):
         grid.append(row)
     return {"coordinate": system.coordinates.names[i], "path": path, "q_range": (q_lo, q_hi),
             "p_range": (p_lo, p_hi), "hamiltonian": grid, "separatrix": levels}
+
+
+def lienard_wiechert_check(q, path, x, t):
+    """Tier 11c (decision A11.5): the engine's field of a driven charge against its potentials. The field of a charge q
+    on a given path r(t) solves the Euler-Lagrange equations of the field action with the source term J . A - rho phi.
+    The retarded solution is Lienard and Wiechert's potentials,
+
+        phi = k q / (R - R . v / c),  A = phi v / c^2,  R = x - r(t_r),  v = v(t_r),  c (t - t_r) = |R|,
+
+    and E = -grad phi - dA/dt. The engine evaluates E directly by its closed form (retarded.lienard_wiechert). This check
+    takes grad phi and dA/dt by Jets on x and t; t_r follows by one Newton step of g = c (t - t_r) - |x - r(t_r)| from
+    the engine's root, which carries dt_r/dx and dt_r/dt exactly (the implicit function theorem). The arithmetic is
+    binary64: a labelled estimate. Returns (E of the engine, E of the potentials), each three floats in V/m."""
+    from physics.electromagnetism.fields_that_move import retarded
+    c = retarded.LIGHT
+    k = retarded.K_RANGE[0]
+    x = tuple(float(v) for v in retarded._three(x))
+    engine = tuple(e.value for e in retarded.lienard_wiechert(q, path, x, t)[0])
+    tr0 = retarded.retarded_time(path, x, t).value
+    r0 = tuple(float(v) for v in retarded._three(path.position(tr0)))
+    v0 = tuple(float(v) for v in retarded._three(path.velocity(tr0)))
+    a0 = tuple(float(v) for v in retarded._three(path.acceleration(tr0)))
+    d0 = tuple(a - b for a, b in zip(x, r0))
+    big_r0 = math.sqrt(sum(a * a for a in d0))
+    g_rate = -c + sum(a * b for a, b in zip(d0, v0)) / big_r0  # dg/dt_r at the root: below zero for v < c
+
+    def potentials(place, now):
+        d = [a - b for a, b in zip(place, r0)]
+        g = c * (now - tr0) - numbers.sqrt(sum((a * a for a in d), 0.0))
+        delta = g * (-1.0 / g_rate)  # t_r - t_r0, to first order
+        r = [a + b * delta for a, b in zip(r0, v0)]
+        v = [a + b * delta for a, b in zip(v0, a0)]
+        big = [a - b for a, b in zip(place, r)]
+        size = numbers.sqrt(sum((a * a for a in big), 0.0))
+        phi = (k * q) / (size - sum((a * b for a, b in zip(big, v)), 0.0) * (1.0 / c))
+        return phi, [phi * (b / (c * c)) for b in v]
+
+    grad = []
+    for axis in range(3):
+        tag = numbers.new_tag(False)
+        place = [numbers.seeded(v, 1.0, tag) if i == axis else v for i, v in enumerate(x)]
+        grad.append(numbers.slope(potentials(place, t)[0], tag))
+    tag = numbers.new_tag(False)
+    rate = [numbers.slope(a, tag) for a in potentials(list(x), numbers.seeded(float(t), 1.0, tag))[1]]
+    return engine, tuple(-g - r for g, r in zip(grad, rate))
+
+
+class MaxwellPlane:
+    """Tier 11c (decision A11.7): the discrete Maxwell action on a periodic plane of n x m cells of side ds, the field A
+    the coordinates (temporal gauge, phi = 0), for each polarization the Yee grid holds (A11.42).
+
+    across (E_z, B_x, B_y): A_z at the nodes of E_z; B_x = (A_z[i, j+1] - A_z[i, j]) / ds and
+    B_y = -(A_z[i+1, j] - A_z[i, j]) / ds, each on its own half node.
+    in plane (E_x, E_y, B_z): A_x and A_y at the half nodes of E_x and E_y; B_z = (A_y[i+1, j] - A_y[i, j]) / ds
+    - (A_x[i, j+1] - A_x[i, j]) / ds at the cell's centre.
+
+    L = sum ds^2 [eps0/2 |A_dot|^2 - 1/(2 mu0) |B|^2]. Each slope -dU/dA is taken by a Jet on the B cells that hold that
+    A, and the Stormer-Verlet step (drift of A, kick of p = eps0 ds^2 A_dot) is the Yee step of the plane."""
+
+    def __init__(self, cells, cell, dt, eps0, mu0, polarization):
+        self.n, self.m = int(cells[0]), int(cells[1])
+        self.ds, self.dt, self.eps0, self.mu0 = float(cell), float(dt), float(eps0), float(mu0)
+        self.across = polarization == "across"
+        self.components = (2,) if self.across else (0, 1)
+        size = self.n * self.m
+        self.a = {c: [0.0] * size for c in self.components}
+        self.a_dot = {c: [0.0] * size for c in self.components}
+
+    def at(self, i, j):
+        return (i % self.n) * self.m + (j % self.m)
+
+    def _b(self, kind, i, j, value):
+        """B on the half node (kind, i, j), with `value(c, i, j)` giving A_c."""
+        if kind == "x":
+            return (value(2, i, j + 1) - value(2, i, j)) / self.ds
+        if kind == "y":
+            return -(value(2, i + 1, j) - value(2, i, j)) / self.ds
+        return (value(1, i + 1, j) - value(1, i, j)) / self.ds - (value(0, i, j + 1) - value(0, i, j)) / self.ds
+
+    def _cells_of(self, c, i, j):
+        """The B cells whose B holds A_c at (i, j)."""
+        if c == 2:
+            return [("x", i, j), ("x", i, j - 1), ("y", i, j), ("y", i - 1, j)]
+        if c == 0:
+            return [("z", i, j), ("z", i, j - 1)]
+        return [("z", i, j), ("z", i - 1, j)]
+
+    def potential_slope(self, c, i, j):
+        """dU/dA_c at (i, j), U = sum ds^2 / (2 mu0) |B|^2, by a Jet seeded on that A (A10.2)."""
+        tag = numbers.new_tag(False)
+        here = numbers.seeded(self.a[c][self.at(i, j)], 1.0, tag)
+
+        def value(cc, ii, jj):
+            if cc == c and ii % self.n == i and jj % self.m == j:
+                return here
+            return self.a[cc][self.at(ii, jj)]
+
+        u = 0.0
+        for kind, ii, jj in self._cells_of(c, i, j):
+            b = self._b(kind, ii, jj, value)
+            u = b * b * (self.ds * self.ds / (2.0 * self.mu0)) + u
+        return numbers.slope(u, tag)
+
+    def step(self):
+        """One Stormer-Verlet step of the discrete action: drift A, then kick p = eps0 ds^2 A_dot (A10.9)."""
+        for c in self.components:
+            self.a[c] = [x + self.dt * v for x, v in zip(self.a[c], self.a_dot[c])]
+        mass = self.eps0 * self.ds * self.ds
+        slopes = {c: [self.potential_slope(c, i, j) for i in range(self.n) for j in range(self.m)]
+                  for c in self.components}
+        for c in self.components:
+            self.a_dot[c] = [v - self.dt * s / mass for v, s in zip(self.a_dot[c], slopes[c])]
+
+    def fields(self, light):
+        """E on its nodes and c B on its half nodes, by component, as the Yee grid's flat arrays (index i m + j)."""
+        e = {c: [-v for v in self.a_dot[c]] for c in self.components}
+
+        def value(cc, ii, jj):
+            return self.a[cc][self.at(ii, jj)]
+
+        kinds = {0: "x", 1: "y"} if self.across else {2: "z"}
+        cb = {c: [light * self._b(k, i, j, value) for i in range(self.n) for j in range(self.m)]
+              for c, k in kinds.items()}
+        return e, cb
+
+
+def yee_plane_against_the_action(cells, courant, polarization, steps=20, width=4.0):
+    """Tier 11c (decision A11.7): the engine's Yee grid on a periodic plane and the Stormer-Verlet step of the discrete
+    Maxwell action (MaxwellPlane), from the same painted E and no B, after `steps` steps: the largest difference of E and
+    of c B, each over the largest |E|. In plane, E is painted as the swirl of a bump along z, so div E = 0 (A11.50)."""
+    from physics.electromagnetism.fields_that_move.yee import YeeGrid, LIGHT
+
+    n, m = int(cells[0]), int(cells[1])
+    grid = YeeGrid((n, m), 1.0, courant, boundary="periodic", polarization=polarization)
+    centre = (0.5 * n, 0.5 * m)
+
+    def bump(place):
+        return math.exp(-(((place[0] - centre[0]) / width) ** 2 + ((place[1] - centre[1]) / width) ** 2))
+
+    if polarization == "across":
+        grid.paint("E", 2, bump)
+    else:
+        grid.paint_swirl("E", 2, bump)
+    plane = MaxwellPlane((n, m), grid.cell, grid.dt, grid.eps0, 1.0 / (grid.eps0 * LIGHT * LIGHT), polarization)
+    for c in plane.components:
+        plane.a_dot[c] = [-grid.E[c][k] for k in range(n * m)]
+    for _ in range(steps):
+        grid.step()
+        plane.step()
+    e, cb = plane.fields(LIGHT)
+    big = max(max(abs(x) for x in grid.E[c][: n * m]) for c in plane.components) or 1.0
+    de = max(max(abs(x - y) for x, y in zip(e[c], grid.E[c][: n * m])) for c in plane.components) / big
+    db = max(max(abs(x - y) for x, y in zip(cb[c], grid.cB[c][: n * m])) for c in cb) / big
+    return de, db

@@ -969,6 +969,15 @@ class _Lowering:
             first, second = (self._value(evaluate.expression(g[0].expression, file=self.file, sources=self.sources,
                                                              env=self.env)) for g in groups)
             return F.Build("simulation.language.engine_values.pair", {"first": first, "second": second}), None, span
+        if slot.kind == "counts":  # decision A11.6: the tuple of whole numbers the Scene takes (a grid's cells)
+            parts = {}
+            for k, group in enumerate(check.coordinate_groups(items)):
+                if len(group) != 1 or group[0].expression is None:
+                    raise NotLowered(f"a member of counts is one whole number, and the program gives "
+                                     f"{self._items_text(group)}")
+                parts[f"v{k}"] = self._value(evaluate.expression(group[0].expression, file=self.file,
+                                                                 sources=self.sources, env=self.env), count=True)
+            return F.Build("simulation.language.engine_values.counts", parts), None, span
         if slot.kind == "list":  # decision A11.1: the tuple of quantities the Scene takes, in the order written
             parts = {}
             for k, group in enumerate(check.coordinate_groups(items)):

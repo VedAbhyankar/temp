@@ -8,13 +8,18 @@ tier 11c
 axes 1
 step 1.6678e-11 s
 
-# not yet: paint_field(name='line', field='E', component=1, centre=(1.0,), width=0.04, amplitude=1.0 kg m/(s^3 A))
-# not yet: release_field(name='line')
 field_grid line
   cells 200
   cell 0.01 m
   courant 0.5
   boundary periodic
+paint_field line
+  field e
+  component 1
+  centre 1.0 m
+  width 0.04 m (exactly)
+  amplitude 1.0 kg m/(s^3 A)
+release_field line
 probe "1.5 m" on line
   place 1.5 m
 body "Probe charge"

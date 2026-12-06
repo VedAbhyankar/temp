@@ -88,6 +88,8 @@ def slot_type(text: str, units: dict) -> SlotType:
     """A slot's type, read from its string of the table (see the module's text)."""
     if text == "count":
         return SlotType("count")
+    if text == "counts":  # decision A11.6: one or more whole numbers, `cells 60 and 60`, a tuple of counts
+        return SlotType("counts")
     if text == "coordinates":  # a list of coordinates of any count and unit (Tier 10): the Scene checks their units
         return SlotType("coordinates")
     if text == "switch":
@@ -527,6 +529,11 @@ class Slots:
                     continue
                 for member, (kind, unit) in zip(members, slot.parts):
                     self.value(name, SlotType("quantity", quantity=kind, unit=unit), member)
+            return
+        if slot.kind == "counts":  # decision A11.6: each member a count
+            for group in coordinate_groups(items):
+                if len(group) == 1 and group[0].expression is not None:
+                    self.count(name, group[0].expression)
             return
         if slot.kind == "list":  # decision A11.1: each quantity of the list in the slot's unit
             element = SlotType("quantity", quantity=slot.quantity, unit=slot.unit)

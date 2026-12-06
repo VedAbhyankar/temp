@@ -1,16 +1,31 @@
 scene "A flash in Flatland leaves a wake"
-axes 2
-tier 11c
-step 5e-11 s
-# not yet: add_field_grid('plane', cells=..., cell=..., polarization=...)
-# not yet: paint_field('plane', 'E')
-# not yet: release_field('plane')
-# not yet: add_probe('probe', 'plane')
+  description "A flash of E released on a plane: behind its front the field never quite returns to zero, falling as 1 / sqrt(t^2 - r^2 / c^2); in space a flash leaves nothing."
+  follow "Probe charge"
+  view plane
 
+tier 11c
+
+axes 2
+step 5e-11 s
+
+field_grid plane
+  cells 80 and 80
+  cell 0.01 m
+  courant 0.5
+  boundary periodic
+  polarization across
+paint_field plane
+  field e
+  component 2
+  centre (0.4 m (exactly), 0.4 m (exactly))
+  width 0.02 m (exactly)
+  amplitude 1.0 kg m/(s^3 A)
+release_field plane
+probe probe on plane
+  place (0.6 m (exactly), 0.4 m (exactly))
 body "Probe charge"
-  x (0.6, 0.4) m
-  v (0.0, 0.0) m/s
-  a (0.0, 0.0) m/s^2
+  x (0.6 m, 0.4 m)
+  v (0.0 m/s, 0.0 m/s)
+  a (0.0 m/s^2, 0.0 m/s^2)
 
 stop at 1.2e-09 s
-

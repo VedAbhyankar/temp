@@ -1,0 +1,28 @@
+scene "What if Maxwell had not added his current"
+  description "A what if: Ampere's law without eps0 dE/dt. A charge 1 m away starts to move, and the watcher feels it at once, 2.3 ns before light could have told it."
+  follow Watcher
+  view plane
+
+tier 11c
+
+bend A11.33 no_displacement_current
+
+axes 2
+step 1e-10 s
+
+moving_charge mover
+  charge 1e-09 C
+  motion starting
+  place (0.0 m, 0.0 m)
+  velocity (0.0 m/s, 29979245.8 m/s (exactly))
+  duration 1e-09 s (exactly)
+moving_charge watcher
+  charge 1e-09 C
+  motion rest
+  place (1.0 m, 0.0 m)
+body Watcher
+  x (1.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  a (0.0 m/s^2, 0.0 m/s^2)
+
+stop at 1e-09 s

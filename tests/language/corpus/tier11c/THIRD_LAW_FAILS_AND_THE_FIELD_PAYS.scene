@@ -1,20 +1,31 @@
 scene "The third law fails and the field pays"
-axes 2
+  description "Two 1 uC charges driven at c/2 at right angles, 1 m apart: the forces on them do not cancel, and the field's momentum changes at minus their sum, its rate estimated by refinement with no proven range."
+  follow "Charge two"
+  view plane
+
 tier 11c
+
+axes 2
 step 1e-10 s
-# not yet: set_field_formulation('retarded')
-# not yet: add_driven_charge('one')
-# not yet: add_driven_charge('two')
+field_formulation retarded
 
+moving_charge one
+  charge 1e-06 C
+  motion uniform
+  place (-1.0 m, 0.0 m)
+  velocity (149896229.0 m/s, 0.0 m/s)
+moving_charge two
+  charge 1e-06 C
+  motion uniform
+  place (0.0 m, 0.0 m)
+  velocity (0.0 m/s, 149896229.0 m/s)
 body "Charge one"
-  x (-1.0, 0.0) m
-  v (149896229.0, 0.0) m/s
-  a (0.0, 0.0) m/s^2
-
+  x (-1.0 m, 0.0 m)
+  v (149896229.0 m/s, 0.0 m/s)
+  a (0.0 m/s^2, 0.0 m/s^2)
 body "Charge two"
-  x (0.0, 0.0) m
-  v (0.0, 149896229.0) m/s
-  a (0.0, 0.0) m/s^2
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 149896229.0 m/s)
+  a (0.0 m/s^2, 0.0 m/s^2)
 
 stop at 1e-09 s
-

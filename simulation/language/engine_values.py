@@ -63,6 +63,11 @@ def quantity_list(**parts):
     return tuple(parts[f"v{k}"] for k in range(len(parts)))
 
 
+def counts(**parts):
+    """A tuple of whole numbers, as the Scene takes a grid's cells, one count for each axis (decision A11.6)."""
+    return grid_cells(*(int(parts[f"v{k}"]) for k in range(len(parts))))
+
+
 def _rows(parts):
     """The tuples a list builder's arguments hold: `t{row}_{member}` in the order of the program's tuples."""
     rows: dict = {}
@@ -135,3 +140,37 @@ def start_state(q, rate) -> tuple:
     """The start of a system in generalized coordinates (A10.17): (q, q_dot), each a list with one quantity per
     coordinate. `q` and `rate` are the program's `start` and `start_rate` lists (Tier 10, sprint K13)."""
     return _coordinates(q), _coordinates(rate)
+
+
+def _si(q):
+    """A quantity as its binary64 value in SI units, as the retarded paths take it (A11.43): a range wider than the
+    rounding of a decimal is refused, as `plain` refuses it."""
+    if q.upper - q.lower > 2.0 * math.ulp(q.value) + 1e-300:
+        raise ValueError(f"a charge's path takes no range, and the program gives {q.lower} to {q.upper}")
+    return q.value
+
+
+def _si_tuple(v):
+    return tuple(_si(c) for c in getattr(v, "components", (v,)))
+
+
+def charge_path(motion, place, velocity=None, amplitude=None, angular_frequency=None, phase=None, duration=None,
+                since=None):
+    """The given path of a driven charge (A11.43, A11.53; decision A11.4): at rest, uniform, oscillating, starting
+    (rest, then a steady push to `velocity` over `duration`) or stopping (the mirror). The retarded paths take plain
+    floats in SI units and three components; a vector of two takes 0 for z."""
+    from physics.electromagnetism.fields_that_move import retarded
+
+    at = _si_tuple(place)
+    if motion == "rest":
+        return retarded.Rest(at)
+    if motion == "uniform":
+        return retarded.Uniform(at, _si_tuple(velocity), 0.0 if since is None else _si(since))
+    if motion == "oscillating":
+        return retarded.Oscillating(at, _si_tuple(amplitude), _si(angular_frequency),
+                                    0.0 if phase is None else float(getattr(phase, "value", phase)))
+    if motion == "starting":
+        return retarded.Starting(at, _si_tuple(velocity), _si(duration))
+    if motion == "stopping":
+        return retarded.Stopping(at, _si_tuple(velocity), _si(duration))
+    raise ValueError(f"a driven charge's motion is rest, uniform, oscillating, starting or stopping, not {motion!r}")

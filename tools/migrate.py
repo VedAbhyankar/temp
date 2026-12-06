@@ -48,7 +48,7 @@ from language_parity import _bind, _freeze, _leaves_fresh_state, _norm  # noqa: 
 from scene_recorder import Recorder  # noqa: E402
 from simulation.scene import SaturatingRepose  # noqa: E402  (tools/ reads simulation/)
 from simulation.surfaces import Coefficient  # noqa: E402
-from simulation.scene import METRE, Quantity  # noqa: E402  (decision A10.4: a place in metres)
+from simulation.scene import DIMENSIONLESS, METRE, Quantity  # noqa: E402  (decision A10.4: a place in metres)
 
 CORPUS = ROOT / "tests" / "language" / "corpus"
 HAND_WRITTEN = ("LAUNCH_45", "PROJECTILE_IN_COMPONENTS", "BALL_DROP")  # M1: the programs written by hand keep their text
@@ -208,34 +208,82 @@ def _special(method, full):
             raise Unwritten("friction: Dieterich's law of repose has no slots yet (A8.24)")
         own.update(repose_from=repose.mu0, repose_to=repose.mu_inf, repose_time=repose.tau)
         return row, row.calls[1], own
-    if method == "add_field_grid":  # decision A10.4: the cells and the origin are tuples the table's builds make
-        if len(full["cells"]) != 1:
-            raise Unwritten("field_grid: a grid of two or three axes needs a count for each axis (the slot holds one)")
-        if full.get("polarization") not in (None, "in plane"):
-            raise Unwritten("field_grid: the slot of the polarization is not in the row yet (A11.42)")
+    if method == "add_field_grid":  # decisions A10.4, A11.6: the cells, the polarization and the origin
         row = _row("field_grid")
-        own = {"name": full["name"], "cells": int(full["cells"][0]), "cell": full["cell"],
+        own = {"name": full["name"], "cells": tuple(int(n) for n in full["cells"]), "cell": full["cell"],
                "courant": float(full.get("courant", 0.5)), "boundary": full.get("boundary") or "periodic"}
+        if full.get("polarization") not in (None, "in plane"):
+            own["polarization"] = full["polarization"]
         if full.get("origin") is not None:
-            own["origin"] = _metres(full["origin"][0])
+            origin = tuple(_metres(x) for x in full["origin"])
+            own["origin"] = origin[0] if len(origin) == 1 else origin
         return row, row.calls[0], own
-    if method in ("add_field_source", "add_probe"):  # decision A10.4: `at` is a tuple of floats or quantities
-        if len(full["at"]) != 1:
-            raise Unwritten(f"{method}: a place on a grid of two or three axes is not written yet")
+    if method in ("add_field_source", "add_probe"):  # decisions A10.4, A11.6: `at` is a tuple of floats or quantities
+        place = tuple(_metres(x) for x in full["at"])
         row = _row("field_source" if method == "add_field_source" else "probe")
-        own = {"name": full["name"], "grid": full["grid"], "place": _metres(full["at"][0])}
+        own = {"name": full["name"], "grid": full["grid"], "place": place[0] if len(place) == 1 else place}
         if method == "add_field_source":
-            own.update(kind=full["kind"], component=int(full["component"]), amplitude=full["amplitude"],
+            amplitude = full["amplitude"]
+            slot = {1: "amplitude", 2: "current", 3: "moment"}[len(place)]  # A/m on a line, A on a plane, A m in space
+            own.update(kind=full["kind"], component=int(full["component"]), **{slot: amplitude},
                        angular_frequency=full.get("angular_frequency"), width=full.get("width"),
                        delay=full.get("delay"))
             if full.get("phase"):
                 own["phase"] = float(full["phase"])
+            template = next(t for t in row.calls if t.get("when") == slot) if slot != "amplitude" else row.calls[0]
+            return row, template, own
         return row, row.calls[0], own
+    if method == "paint_field":  # decision A11.6: a painted field, initial data of the field's action
+        row = _row("paint_field")
+        own = {"grid": full["name"], "field": full["field"], "component": int(full["component"]),
+               "centre": tuple(_metres(x) for x in full["centre"]), "width": _metres(full["width"]),
+               "amplitude": full["amplitude"], "swirl": bool(full.get("swirl", False))}
+        if len(own["centre"]) == 1:
+            own["centre"] = own["centre"][0]
+        return row, row.calls[0], own
+    if method == "add_driven_charge" and not isinstance(full.get("path"), str):  # decision A11.4: a retarded path
+        return _driven_charge(full)
     if method == "set_restitution" and hasattr(full.get("e"), "coefficient"):
         row, law = _row("restitution"), full["e"]
         own = {slot: getattr(law, slot) for slot in ("coefficient", "exponent", "unit", "lowest", "highest")}
         return row, row.calls[2], own
     return None
+
+
+_MOTIONS = {"Rest": "rest", "Uniform": "uniform", "Oscillating": "oscillating", "Starting": "starting",
+            "Stopping": "stopping"}
+
+
+def _driven_charge(full):
+    """A driven charge whose path is one of the retarded paths (decision A11.4): the row's motion and its slots."""
+    from simulation.scene import SECOND
+    path = full["path"]
+    motion = _MOTIONS.get(type(path).__name__)
+    if motion is None:
+        raise Unwritten(f"moving_charge: the path {type(path).__name__} has no motion of the row yet")
+
+    def vec(parts, unit):
+        parts = tuple(parts)
+        if len(parts) == 3 and parts[2] == 0.0:
+            parts = parts[:2]
+        return tuple(Quantity(float(c), unit) for c in parts)
+
+    row = _row("moving_charge")
+    own = {"name": full["name"], "charge": full["charge"], "motion": motion}
+    if motion == "oscillating":
+        own.update(place=vec(path.centre, METRE), amplitude=vec(path.amplitude, METRE),
+                   angular_frequency=Quantity(float(path.omega), DIMENSIONLESS / SECOND))
+        if path.phase:
+            own["phase"] = float(path.phase)
+    else:
+        own["place"] = vec(path.place, METRE)
+    if motion in ("uniform", "starting", "stopping"):
+        own["velocity"] = vec(path.v, METRE / SECOND)
+    if motion in ("starting", "stopping"):
+        own["duration"] = Quantity(float(path.duration), SECOND)
+    if motion == "uniform" and path.t0:
+        own["since"] = Quantity(float(path.t0), SECOND)
+    return row, row.calls[0], own
 
 
 def _metres(x):
@@ -392,6 +440,8 @@ def _text(row, slot, value, names):
         text = _quantity(value)
         return text + " rad" if slot == "angle" else text.replace(" 1/s", " rad/s")
     angle = _angle_of(kind)
+    if kind == "counts":  # decision A11.6: whole numbers, one each side of `and`
+        return " and ".join(str(int(n)) for n in value)
     if kind.startswith("list "):  # decision A11.1: a list of quantities, one each side of `and`
         return " and ".join(_quantity(q, angle) for q in value)
     if hasattr(value, "components") or isinstance(value, tuple):  # a tuple of quantities is a vector's components

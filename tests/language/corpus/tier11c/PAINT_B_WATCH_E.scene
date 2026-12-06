@@ -1,15 +1,29 @@
 scene "Paint B, watch E"
-axes 2
-tier 11c
-step 5e-11 s
-# not yet: add_field_grid('plane', cells=..., cell=..., boundary=...)
-# not yet: paint_field('plane', 'B')
-# not yet: add_probe('probe', 'plane')
+  description "A bump of B painted on a plane: Ampere-Maxwell's half-step makes a ring of E round it, Faraday's a ring of B outside that, and the rings spread at c."
+  follow "Probe charge"
+  view plane
 
+tier 11c
+
+axes 2
+step 5e-11 s
+
+field_grid plane
+  cells 60 and 60
+  cell 0.01 m
+  courant 0.5
+  boundary conducting
+paint_field plane
+  field b
+  component 2
+  centre (0.3 m (exactly), 0.3 m (exactly))
+  width 0.03 m (exactly)
+  amplitude 1.0 kg m/(s^3 A)
+probe probe on plane
+  place (0.45 m (exactly), 0.3 m (exactly))
 body "Probe charge"
-  x (0.45, 0.3) m
-  v (0.0, 0.0) m/s
-  a (0.0, 0.0) m/s^2
+  x (0.45 m, 0.3 m)
+  v (0.0 m/s, 0.0 m/s)
+  a (0.0 m/s^2, 0.0 m/s^2)
 
 stop at 1e-09 s
-

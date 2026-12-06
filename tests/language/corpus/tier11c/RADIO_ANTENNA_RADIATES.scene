@@ -1,15 +1,32 @@
 scene "A line antenna radiates at 100 MHz"
-axes 2
-tier 11c
-step 5e-10 s
-# not yet: add_field_grid('plane', cells=..., cell=..., polarization=..., boundary=..., origin=...)
-# not yet: add_field_source('antenna', 'plane', 'oscillating', angular_frequency=..., phase=...)
-# not yet: add_probe('2 m away', 'plane')
+  description "A current of 1 A oscillating at 100 MHz along a line across the plane: a wave of wavelength 2.998 m leaves it at c and is drunk by the absorbing edge."
+  follow "Probe charge"
+  view plane
 
+tier 11c
+
+axes 2
+step 5e-10 s
+
+field_grid plane
+  cells 140 and 140
+  cell 0.06 m
+  courant 0.5
+  boundary absorbing
+  polarization across
+  origin (-4.2 m, -4.2 m)
+field_source antenna on plane
+  kind oscillating
+  place (0.0 m, 0.0 m)
+  component 2
+  current 1.0 A
+  angular_frequency 628318530.7179586 rad/s
+  phase 1.5707963267948966
+probe "2 m away" on plane
+  place (2.0 m, 0.0 m)
 body "Probe charge"
-  x (2.0, 0.0) m
-  v (0.0, 0.0) m/s
-  a (0.0, 0.0) m/s^2
+  x (2.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  a (0.0 m/s^2, 0.0 m/s^2)
 
 stop at 4e-08 s
-

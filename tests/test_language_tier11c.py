@@ -36,7 +36,7 @@ PHASES = {"field_grid": 3, "field_source": 3, "probe": 3, "moving_charge": 3, "f
 ONCE = {"field_formulation": True, "speed_of_light": True}
 ASSUMPTIONS = {"field_grid": "A11.35", "field_source": "A11.37", "probe": "A11.42", "moving_charge": "A11.43",
                "field_formulation": "A11.49", "speed_of_light": "A13.25"}
-CORPUS_PROGRAMS = 12  # the Tier 11c programs of tests/language/corpus/tier11c
+CORPUS_PROGRAMS = 13  # the Tier 11c programs of tests/language/corpus/tier11c
 # The Scene calls that the corpus's "# not yet:" lines name for the K18 words (the lines are comments until the words land).
 K18_CORPUS_METHODS = {"add_field_grid", "add_field_source", "add_probe", "add_driven_charge", "set_field_formulation",
                       "set_speed_of_light"}
@@ -116,7 +116,8 @@ def test_every_call_names_a_scene_method_with_the_parameters_it_takes(table, wor
         assert set(args) <= set(parameters), (call["method"], sorted(set(args) - set(parameters)))
         required = {name for name, p in parameters.items()
                     if p.default is inspect.Parameter.empty and p.kind in (p.POSITIONAL_OR_KEYWORD, p.KEYWORD_ONLY)}
-        assert required <= set(args), (call["method"], sorted(required - set(args)))
+        given = set(args) | {call.get("build_param")} if "build" in call else set(args)  # A11.4: the built path
+        assert required <= given, (call["method"], sorted(required - given))
         for value in args.values():
             assert value == "none" or value in named, (word, value)
 
@@ -126,13 +127,14 @@ def test_each_example_lowers_to_the_calls_of_its_row(table, word):
     row = table.top[word]
     form = _lowered(table, row.example)
     made = [call.method for call in form.calls if call.word == word]
-    assert made == [call["method"] for call in row.calls], (word, made)
+    assert made == list(dict.fromkeys(call["method"] for call in row.calls)), (word, made)  # A11.4: one of two templates
 
 
-def test_the_field_grid_cells_are_the_builders_tuple_of_one_count(table):
+def test_the_field_grid_cells_are_counts_one_for_each_axis(table):
+    """Decision A11.6: `cells 60 and 60` is the tuple (60, 60) the Scene takes."""
     row = table.top["field_grid"]
-    assert row.calls[0]["build"] == "simulation.language.engine_values.grid_cells"
-    assert row.calls[0]["build_args"] == {"count": "cells"} and row.calls[0]["build_param"] == "cells"
+    assert row.slots["cells"]["type"] == "counts" and row.calls[0]["args"]["cells"] == "cells"
+    assert engine_values.counts(v0=60, v1=40) == (60, 40)
 
 
 def test_the_grid_cells_builder_exists():

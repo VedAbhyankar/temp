@@ -942,3 +942,40 @@ In a stratum the parabola keeps p_x (its Euler-Lagrange equation). At a boundary
 takes n(y) cos(theta) - beta at each corner of the trace in the proven arithmetic. beta is the value at the start.
 
 The gap's angle is now `quantity 1`, as the Scene takes it. Before, the slot was a number.
+
+A11.4. A moving charge states its given motion in its row. The slot `motion` is one of rest, uniform, oscillating,
+starting and stopping. The slots `place`, `velocity`, `amplitude`, `angular_frequency`, `phase`, `duration` and `since`
+give the path. The builder `engine_values.charge_path` makes the retarded path that the Scene takes. A `path` ref
+stays for a path of its own.
+
+The parity tool compares a retarded path by its class and its fields, bit for bit. Before, it compared the class
+alone.
+
+A11.5. The field of a driven charge is the retarded solution of the Euler-Lagrange equations of the field action, with
+J and rho as given sources. That solution is the Lienard-Wiechert potentials:
+
+    phi = k q / (R - R . v / c),  A = phi v / c^2,  R = x - r(t_r),  c (t - t_r) = |R|
+
+The engine evaluates E directly by its closed form (`retarded.lienard_wiechert`). The report checks E against
+-grad phi - dA/dt of the potentials (`action_world.lienard_wiechert_check`). It takes the slopes by Jets on x and on t.
+One Newton step of g = c (t - t_r) - |x - r(t_r)| from the engine's root gives the slopes of t_r. The arithmetic is
+binary64, so the check is a labelled estimate.
+
+The principles report has a section "Moving charges (Lienard-Wiechert)". It checks each charge's field at each other
+charge, at half the stop and at the stop. A watcher is a given path, so the report states its L,
+-m c^2 / gamma - q phi + q A . v, and does not vary it.
+
+A11.6. A slot of type `counts` holds one or more whole numbers, as `cells 60 and 60`. The grid's cells use it, one
+count for each axis. The grid's polarization is a word, in_plane or across. A source on a plane states its `current`
+in A, and a source in space states its `moment` in A m. On a line the source states its `amplitude` in A/m, as before.
+
+Two new rows give the field's initial data: `paint_field <grid>` (A11.50) and `release_field <grid>` (A11.38).
+
+A11.7. The Yee step of a plane is the Stormer-Verlet step of the discrete Maxwell action on the plane
+(`action_world.MaxwellPlane`). For the polarization across (E_z, B_x, B_y), A_z is on the nodes of E_z. For the
+polarization in plane (E_x, E_y, B_z), A_x and A_y are on the half nodes of E_x and E_y. B = curl_h A is on the half
+nodes of B.
+
+The kick takes each slope -dU/dA by a Jet on the cells of B that hold that A. The check starts the engine's YeeGrid and
+MaxwellPlane from the same E on a periodic plane with the program's cells and Courant number. After 20 steps the two
+agree to rounding.

@@ -1,16 +1,33 @@
 scene "A dipole radiates at 100 MHz"
-axes 2
-tier 11c
-step 2.5e-10 s
-# not yet: set_field_formulation('retarded')
-# not yet: add_driven_charge('upper')
-# not yet: add_driven_charge('lower')
-# not yet: add_driven_charge('watcher')
+  description "Two driven charges of 0.1 uC swinging 5 mm either side of the origin in antiphase at 100 MHz: the field at a watcher 10 m broadside arrives 33.4 ns late and carries the dipole's 20.685 mW/m2."
+  follow Watcher
+  view plane
 
+tier 11c
+
+axes 2
+step 2.5e-10 s
+field_formulation retarded
+
+moving_charge upper
+  charge 1e-07 C
+  motion oscillating
+  place (0.0 m, 0.005 m (exactly))
+  amplitude (0.005 m (exactly), 0.0 m)
+  angular_frequency 628318530.7179586 rad/s (exactly)
+moving_charge lower
+  charge -1e-07 C
+  motion oscillating
+  place (0.0 m, -0.005 m (exactly))
+  amplitude (-0.005 m (exactly), 0.0 m)
+  angular_frequency 628318530.7179586 rad/s (exactly)
+moving_charge watcher
+  charge 1e-09 C
+  motion rest
+  place (0.0 m, 10.0 m)
 body Watcher
-  x (0.0, 10.0) m
-  v (0.0, 0.0) m/s
-  a (0.0, 0.0) m/s^2
+  x (0.0 m, 10.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  a (0.0 m/s^2, 0.0 m/s^2)
 
 stop at 5e-08 s
-
