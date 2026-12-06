@@ -682,6 +682,6 @@ second (E449). Reason: the spring pendulum, the bead on a line, the central powe
 coordinates. The Foucault pendulum and the eastward fall wait on a row for the ground of a turning planet.
 
 A8.8. Four Tier 0 programs of the corpus were stale: CLOCK_THAT_ROUNDS, CLOCK_WITHOUT_A_LEAST_COUNT, DECK_SPEED_SWEEP
-and GALILEOS_TRUNCATED_ROOTS. The presets are made from `worlds/tier0/`, and those programs changed after the corpus
-was written (a `let`, a `colour`, the gate's speed as an expression). `tools/migrate.py` was correct. The corpus now
+and GALILEOS_TRUNCATED_ROOTS. The build makes the presets from `worlds/tier0/`. Those programs changed after
+the corpus (a `let`, a `colour`, the speed of the gate as an expression). `tools/migrate.py` was correct. The corpus now
 holds the text of `worlds/tier0/` for these four, and the test of the calls bit for bit passes.
