@@ -1,0 +1,80 @@
+# The construct rows of Tier 14c (decision A11.24): a beam of spins through a Stern-Gerlach magnet, pairs of spins at
+# the CHSH settings, and triples in the GHZ state (A14c.1, A14c.2). A row lives in the file of the earliest tier it
+# needs (D28): every row here is Tier 14c.
+#
+# Rulings applied (decision A11.24): each measurement is a draw of Born's rule from the seeded generator, so each row
+# states its seed. A beam's state is the word `unpolarised`; a beam of a given spinor has no row yet. The settings and
+# the magnet's axis are unit vectors of three components with no unit.
+
+[[construct]]
+word = "spin_beam"
+forms = ["spin_beam <name>"]
+slots.name = { type = "text", required = true }
+slots.atoms = { type = "count", required = true, assumption = "A14c.1" }
+slots.seed = { type = "count", required = true, assumption = "A14c.1" }
+slots.state = { type = "word: unpolarised", required = false, default = "unpolarised", assumption = "A14c.1", words = { unpolarised = { tier = "14c", assumption = "A14c.1", engine = "unpolarised" } } }
+slots.magnet_axis = { type = "components 1", required = false, assumption = "A14c.1" }
+slots.batch = { type = "count", required = false, default = "100", assumption = "A14c.1" }
+phase = 3
+once = false
+tier = "14c"
+assumption = "A14c.1"
+calls = [
+  { method = "add_spin_beam", args = { name = "name", n_atoms = "atoms", seed = "seed", state = "state", magnet_axis = "magnet_axis", batch = "batch" } },
+]
+example = '''
+spin_beam silver
+  atoms 4000
+  seed 1922
+  magnet_axis 0.0 and 0.0 and 1.0
+'''
+
+[[construct]]
+word = "spin_pairs"
+forms = ["spin_pairs <name>"]
+slots.name = { type = "text", required = true }
+slots.pairs = { type = "count", required = true, assumption = "A14c.2" }
+slots.seed = { type = "count", required = true, assumption = "A14c.2" }
+slots.a = { type = "components 1", required = true, assumption = "A14c.2" }
+slots.a_prime = { type = "components 1", required = true, assumption = "A14c.2" }
+slots.b = { type = "components 1", required = true, assumption = "A14c.2" }
+slots.b_prime = { type = "components 1", required = true, assumption = "A14c.2" }
+slots.model = { type = "word: singlet | local", required = false, default = "singlet", assumption = "A14c.2", words = { singlet = { tier = "14c", assumption = "A14c.2", engine = "singlet" }, local = { tier = "14c", assumption = "A14c.2", engine = "local" } } }
+slots.batch = { type = "count", required = false, default = "100", assumption = "A14c.2" }
+phase = 3
+once = false
+tier = "14c"
+assumption = "A14c.2"
+calls = [
+  { method = "add_spin_pairs", args = { name = "name", n_pairs = "pairs", seed = "seed", a = "a", a_prime = "a_prime", b = "b", b_prime = "b_prime", model = "model", batch = "batch" } },
+]
+example = '''
+spin_pairs singlet
+  pairs 4000
+  seed 1964
+  a 1.0 and 0.0 and 0.0
+  a_prime 0.0 and -1.0 and 0.0
+  b -0.7071067811865475 and 0.7071067811865476 and 0.0
+  b_prime 0.7071067811865476 and 0.7071067811865475 and 0.0
+'''
+
+[[construct]]
+word = "ghz_triples"
+forms = ["ghz_triples <name>"]
+slots.name = { type = "text", required = true }
+slots.triples = { type = "count", required = true, assumption = "A14c.2" }
+slots.seed = { type = "count", required = true, assumption = "A14c.2" }
+slots.model = { type = "word: ghz | local", required = false, default = "ghz", assumption = "A14c.2", words = { ghz = { tier = "14c", assumption = "A14c.2", engine = "ghz" }, local = { tier = "14c", assumption = "A14c.2", engine = "local" } } }
+slots.batch = { type = "count", required = false, default = "100", assumption = "A14c.2" }
+phase = 3
+once = false
+tier = "14c"
+assumption = "A14c.2"
+calls = [
+  { method = "add_ghz_triples", args = { name = "name", n_triples = "triples", seed = "seed", model = "model", batch = "batch" } },
+]
+example = '''
+ghz_triples ghz
+  triples 4000
+  seed 1989
+'''

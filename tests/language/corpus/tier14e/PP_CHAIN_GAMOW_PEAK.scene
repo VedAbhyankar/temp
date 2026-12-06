@@ -1,12 +1,16 @@
 scene "The pp reaction at the Sun's centre: the Gamow peak at 6.09 keV and the energy rate"
-axes 2
+  description "A proton pair at the standard solar model's centre, 15.696 million kelvin: the Gamow peak lies at 6.09 keV, the reactivity is 1.59 × 10⁻⁴³ cm³ s⁻¹, and the centre releases 10.8 erg per gram per second. The Sun's mean is 1.93. The Gamow factor is Tier 14e.1's; the cross section is Adelberger et al.'s."
+  follow p
+  view plane
+
 tier 14e
+
+axes 2
 step 1.0 s
 
 body p
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 1.6726219237e-27 kg
-  x (0.0, 0.0) m
-  v (0.0, 0.0) m/s
 
 stop at 1.0 s
-

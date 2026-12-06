@@ -478,7 +478,7 @@ def relativity(world, groups, scene=None, names=None):
     return lines
 
 
-STATISTICAL_KINDS = ("langevin", "markov", "map", "state", "event", "noisy wall", "moving wall")
+STATISTICAL_KINDS = ("langevin", "markov", "map", "state", "event", "noisy wall", "moving wall", "born")
 
 
 def statistics_section(world, scene=None):
@@ -518,6 +518,20 @@ def statistics_section(world, scene=None):
     if grains:
         lines += [""] + table.columns(("grains", "steps x axes", "mean S a step and an axis", "from 1/2",
                                        "3 sigma agree, 5 disagree"), grains)
+    bells = []  # decision A11.24: the edge of local realism, CHSH S = E(a,b) - E(a,b') + E(a',b) + E(a',b') against 2
+    for system in getattr(scene, "systems", lambda: [])():
+        if getattr(system, "kind", None) != "spin pairs" or not all(system.counts):
+            continue
+        e = [s / n for s, n in zip(system.sums, system.counts)]
+        value = e[0] - e[1] + e[2] + e[3]
+        sigma = math.sqrt(math.fsum((1.0 - x * x) / n for x, n in zip(e, system.counts)))
+        z = (value - 2.0) / sigma if sigma else 0.0
+        side = ("beyond every local model" if z >= 5.0 else "within the local bound" if z <= 3.0 else "between")
+        bells.append((system.name, system.model, f"{sum(system.counts)}", f"{value:.4f} +- {sigma:.4f}",
+                      f"{z:+.1f} sigma", side))
+    if bells:
+        lines += [""] + table.columns(("pairs", "model", "drawn", "S", "from 2 (local bound)",
+                                       "the tree's edge (3 sigma, 5 sigma)"), bells)
     gases = []
     for part in world.terms:
         if part.kind != "gas":
@@ -605,6 +619,80 @@ def continuum(world, scene=None):
     if flows:
         lines += [""] + table.columns(("flow", "kind", "places", "Re", "1/Re (the tree's edge)", "constraint",
                                        "max div u 1/s", "T / rho, m^4/s^2 (start -> now)"), flows)
+    return lines
+
+
+CALCULATOR_TIERS = {  # decision A11.23: the body is a marker at rest; the figures are closed forms of the evidence
+    "14b": [("action", "the electron's Schrodinger action in V = -k e^2 / r (decision A11.22's density); its "
+                       "stationary states are the levels E_n = -R_inf h c / n^2"),
+            ("evidence", "the levels, the lines, the clouds and H2+ are closed forms of these states, read beside "
+                         "their datasets; the body at rest marks the atom")],
+    "14d": [("action", "none in t: an ensemble at equilibrium; its variational principle is the free energy "
+                       "F = E - T S at its least (Gibbs), with Bose's or Fermi's counting"),
+            ("evidence", "the black body, the condensate and the degenerate stars are closed forms of the ensembles; "
+                         "the body at rest marks the system")],
+    "14e": [("action", "none: a decay is a first-order rate law dN/dt = -lambda N, a Markov process with no L; a "
+                       "binding energy is the semi-empirical mass formula, a fitted model with its model error"),
+            ("evidence", "the decay chains, the binding energies and the Sun's core are closed forms; the body at "
+                         "rest marks the nucleus or the star")],
+}
+
+
+def matter_waves(world, scene=None):
+    """Tier 14a (decision A11.22): each wave function by Schrodinger's Lagrangian density. After a run: the norm (the
+    Noether charge of the phase) and <H> (the charge of the time shift) at the start and now, in the discrete H that
+    Crank-Nicolson keeps, and the place on the tree's edge to the classical particle: k0 sigma = <p> sigma_x / hbar and
+    the product sigma_x sigma_p / hbar, 1/2 for a packet of least uncertainty."""
+    from physics.quantum.waves.constants import HBAR
+    from physics.quantum.waves.grid import hamiltonian_bands
+
+    pairs = [("density", "L = integral [i hbar / 2 (psi* psi_t - psi psi*_t) - hbar^2 / (2 m) |psi_x|^2 - V |psi|^2] "
+                         "dx (A14a.2)"),
+             ("Euler-Lagrange", "in psi*: i hbar psi_t = -hbar^2 / (2 m) psi_xx + V psi, Schrodinger's equation"),
+             ("Noether", "the phase psi -> exp(i a) psi keeps L: its charge is integral |psi|^2 dx; the time shift keeps "
+                         "<H>"),
+             ("integrator", "Crank-Nicolson is the implicit midpoint rule of L: it keeps each quadratic invariant, "
+                            "the norm and the discrete <H>, to rounding"),
+             ("edge", "the classical particle is the limit k0 sigma >> 1, many wavelengths in the packet; the packet's "
+                      "centre then follows Newton (Ehrenfest)")]
+    lines = table.keys(pairs)
+    if scene is None:
+        return lines
+    rows = []
+    hbar = HBAR.value
+    for t in world.terms:
+        if t.kind != "matter wave":
+            continue
+        name = t.data["name"].text
+        try:
+            wave = scene.wave_function(name)
+        except (KeyError, ValueError):
+            continue
+        if wave.start is None or wave.psi is None:
+            continue
+        grid = wave.grid
+        diag, off = hamiltonian_bands(grid, wave.potential, wave.mass)
+
+        def norm_and_energy(psi):
+            norm = math.fsum(abs(z) ** 2 for z in psi) * grid.dx
+            parts = []
+            for j, z in enumerate(psi):
+                h = diag[j] * z + off * ((psi[j - 1] if j > 0 else 0.0) + (psi[j + 1] if j + 1 < len(psi) else 0.0))
+                parts.append((z.conjugate() * h).real)
+            return norm, math.fsum(parts) * grid.dx / norm
+
+        n0, e0 = norm_and_energy(wave.start)
+        n1, e1 = norm_and_energy(wave.psi)
+        reading = wave.reading()
+        k0_sigma = abs(reading.mean_momentum) * reading.spread_place / hbar
+        product = reading.spread_place * reading.spread_momentum / hbar
+        rows.append((name, f"{wave.steps}", f"{n0:.12f} -> {n1:.12f} ({abs(n1 - n0) / n0:.1e})",
+                     f"{e0:.6e} -> {e1:.6e} J ({abs(e1 - e0) / abs(e0) if e0 else 0.0:.1e})",
+                     f"{k0_sigma:.3g}", f"{product:.3g}",
+                     "classical" if k0_sigma > 10.0 else "quantum: the packet holds few wavelengths"))
+    if rows:
+        lines += [""] + table.columns(("wave", "steps", "norm (start -> now)", "<H> (start -> now)", "k0 sigma",
+                                       "sigma_x sigma_p / hbar", "the tree's edge"), rows)
     return lines
 
 
@@ -872,6 +960,11 @@ def report(world, scene=None, names=None):
         sections.append(("Statistics (Onsager-Machlup)", statistics_section(world, scene)))  # decision A11.13
     if any(t.kind == "fluid" for t in world.terms) or any(p.kind == "diffusion" for p in world.nonvariational):
         sections.append(("Continuum (the density of L)", continuum(world, scene)))  # decision A11.20
+    if any(t.kind == "matter wave" for t in world.terms):  # decision A11.22
+        sections.append(("Waves of matter (Schrodinger)", matter_waves(world, scene)))
+    stated = str(getattr(getattr(world.form, "tier", None), "stated", "") or "") if world.form is not None else ""
+    if stated in CALCULATOR_TIERS:  # decision A11.23: the worlds of a marker body, their figures in the evidence
+        sections.append(("The world's own theory", table.keys(CALCULATOR_TIERS[stated])))
     if scene is not None and getattr(getattr(scene, "moving_fields", None), "charges", None):  # decision A11.5
         sections.append(("Moving charges (Lienard-Wiechert)", moving_charges(scene)))
     if any(t.kind in ("ray", "fermat path", "waves") for t in world.terms):  # Tier 11d (decision A10.5)

@@ -1,6 +1,10 @@
 scene "The levels of hydrogen fall as 1 over n squared"
-axes 1
+  description "The radial run's levels for n = 1 to 5: each is the first level divided by n squared, to the run's declared error of about 10^-11 hartree."
+  view systems
+
 tier 14b
+
+axes 1
 step 1.0 s
 
 body "Hydrogen, n = 1 to 5"
@@ -9,4 +13,3 @@ body "Hydrogen, n = 1 to 5"
   a 0.0 m/s^2
 
 stop at 1.0 s
-

@@ -1,8 +1,23 @@
 scene "A wave packet in the scene spreads as the square root of 1 + (t/t_s)^2"
-axes 1
-tier 14a
-# not yet: add_wave_function('electron', mass=..., origin=..., spacing=..., points=..., step=...)
-# not yet: start_packet('electron', centre=..., width=..., momentum=...)
-step 1.727599e-16 s
-stop at 3.455197e-14 s
+  description "A free electron packet of 1 nm at rest, in the scene's own wave function: its width at each time against sigma_0 sqrt(1 + (t/t_s)^2), each reading with the norm's range."
+  view systems
 
+tier 14a
+
+axes 1
+step 1.727599e-16 s
+
+wave_function electron
+  mass 9.1093837139e-31 kg (9.109383705499997e-31 to 9.109383722300003e-31)
+  origin -2.555e-08 m
+  spacing 1e-10 m
+  points 512
+  tick 1.727599e-16 s
+  shape free
+
+packet electron
+  centre 0.0 m
+  width 1e-09 m
+  momentum 0.0 kg m/s
+
+stop at 3.455197e-14 s

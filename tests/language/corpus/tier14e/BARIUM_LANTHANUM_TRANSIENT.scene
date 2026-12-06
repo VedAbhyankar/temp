@@ -1,12 +1,16 @@
 scene "Barium-140 and lanthanum-140: transient equilibrium, 1.152 times the parent"
-axes 2
+  description "Barium-140 (12.75 days) feeds lanthanum-140 (40.3 hours). The parent lives longer, so the daughter's activity settles at lambda_La / (lambda_La - lambda_Ba) = 1.152 times the parent's, and stays there while the parent decays. Secular equilibrium, with the activities equal, does not hold."
+  follow "Ba-140"
+  view plane
+
 tier 14e
+
+axes 2
 step 1.0 s
 
 body "Ba-140"
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 2.3247546932e-25 kg
-  x (0.0, 0.0) m
-  v (0.0, 0.0) m/s
 
 stop at 1.0 s
-

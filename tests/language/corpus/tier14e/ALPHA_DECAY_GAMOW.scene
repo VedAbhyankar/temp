@@ -1,12 +1,16 @@
 scene "Alpha decay by tunnelling: 24 decades of half-life"
-axes 2
+  description "Fifteen even-even emitters, from polonium-212's 0.29 μs to thorium-232's 14.0 Gy, against Gamow's model with one parameter, the well's radius, and its own scatter of 0.38 decades. Fourteen agree; polonium-210, 1.2 decades slower, disagrees."
+  follow "Po-212"
+  view plane
+
 tier 14e
+
+axes 2
 step 1.0 s
 
 body "Po-212"
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 3.5203428212e-25 kg
-  x (0.0, 0.0) m
-  v (0.0, 0.0) m/s
 
 stop at 1.0 s
-

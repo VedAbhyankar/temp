@@ -1,12 +1,15 @@
 scene "The 2p_y cloud: the lobes lie along y, so the xz-plane shows nothing"
-axes 1
+  description "The real 2p_y state is zero on the xz-plane, so the picture is drawn on the yz-plane instead."
+  view plane
+
 tier 14b
+
+axes 2
 step 1.0 s
 
 body "Hydrogen, 2p_y cloud"
-  x 0.0 m
-  v 0.0 m/s
-  a 0.0 m/s^2
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  a (0.0 m/s^2, 0.0 m/s^2)
 
 stop at 1.0 s
-

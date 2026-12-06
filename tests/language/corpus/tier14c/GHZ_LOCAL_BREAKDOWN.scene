@@ -1,7 +1,16 @@
 scene "The breakdown: 64 local assignments against the four products"
-axes 1
-tier 14c
-step 0.001 s
-# not yet: add_ghz_triples('local', n_triples=..., seed=..., model=..., batch=...)
-stop at 0.04 s
+  description "4000 triples each carrying a local assignment of +1 and -1: none matches all four products."
+  view systems
 
+tier 14c
+
+axes 1
+step 0.001 s
+
+ghz_triples local
+  triples 4000
+  seed 1990
+  model local
+  batch 100
+
+stop at 0.04 s

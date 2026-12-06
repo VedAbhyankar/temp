@@ -1,6 +1,10 @@
 scene "Muonic hydrogen: a muon for the electron shrinks the atom 186 times"
-axes 1
+  description "A muon of 207 electron masses in place of the electron: its reduced mass is 186 electron masses, so every line shrinks by that factor, and H-alpha falls to 3.53 nm, in the soft X-rays."
+  view systems
+
 tier 14b
+
+axes 1
 step 1.0 s
 
 body "Muonic hydrogen"
@@ -9,4 +13,3 @@ body "Muonic hydrogen"
   a 0.0 m/s^2
 
 stop at 1.0 s
-

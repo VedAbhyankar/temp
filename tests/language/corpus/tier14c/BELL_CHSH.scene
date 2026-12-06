@@ -1,8 +1,29 @@
 scene "The Bell test: the singlet against a local model"
-axes 1
-tier 14c
-step 0.001 s
-# not yet: add_spin_pairs('singlet', n_pairs=..., seed=..., a=..., a_prime=..., b=..., b_prime=..., model=..., batch=...)
-# not yet: add_spin_pairs('local', n_pairs=..., seed=..., a=..., a_prime=..., b=..., b_prime=..., model=..., batch=...)
-stop at 0.02 s
+  description "4000 singlet pairs and 4000 local pairs at the standard CHSH angles, beside Hensen's S."
+  view systems
 
+tier 14c
+
+axes 1
+step 0.001 s
+
+spin_pairs singlet
+  pairs 4000
+  seed 1964
+  a 1.0 and 0.0 and 0.0
+  a_prime 6.123233995736766e-17 (exactly) and -1.0 and 0.0
+  b -0.7071067811865475 (exactly) and 0.7071067811865476 (exactly) and 0.0
+  b_prime 0.7071067811865476 (exactly) and 0.7071067811865475 (exactly) and 0.0
+  model singlet
+  batch 200
+spin_pairs local
+  pairs 4000
+  seed 1969
+  a 1.0 and 0.0 and 0.0
+  a_prime 6.123233995736766e-17 (exactly) and -1.0 and 0.0
+  b -0.7071067811865475 (exactly) and 0.7071067811865476 (exactly) and 0.0
+  b_prime 0.7071067811865476 (exactly) and 0.7071067811865475 (exactly) and 0.0
+  model local
+  batch 200
+
+stop at 0.02 s

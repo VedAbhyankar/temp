@@ -78,10 +78,20 @@ def _bind(method, args, kwargs):
     """The arguments bound to the parameters of the Scene's method: (explicit, full), full with the defaults applied."""
     signature = inspect.signature(getattr(Scene, method))
     bound = signature.bind(None, *args, **kwargs)  # the first parameter is self
-    explicit = {k: v for k, v in bound.arguments.items() if k != "self"}
+    keywords = {name for name, p in signature.parameters.items() if p.kind is p.VAR_KEYWORD}
+
+    def flat(arguments):  # decision A11.21: a method's **parameters are arguments by their own names
+        out = {}
+        for k, v in arguments.items():
+            if k in keywords:
+                out.update(v)
+            elif k != "self":
+                out[k] = v
+        return out
+
+    explicit = flat(bound.arguments)
     bound.apply_defaults()
-    full = {k: v for k, v in bound.arguments.items() if k != "self"}
-    return explicit, full
+    return explicit, flat(bound.arguments)
 
 
 def _freeze(value, depth=0):

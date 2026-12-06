@@ -1,6 +1,10 @@
 scene "An electron in a box: the levels scale as 1 over the box's width squared"
-axes 1
+  description "An electron in boxes of 0.5, 1 and 2 nm: the run's levels at three quantum numbers, E_n = n^2 pi^2 hbar^2 / 2 m L^2: each time the box doubles, every level falls by a factor of four."
+  view systems
+
 tier 14a
+
+axes 1
 step 1.0 s
 
 body "Electron in a 1 nm box"
@@ -9,4 +13,3 @@ body "Electron in a 1 nm box"
   a 0.0 m/s^2
 
 stop at 1.0 s
-

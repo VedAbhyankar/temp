@@ -7,14 +7,19 @@ nucleus; the H2+ curve is physics/quantum/atom/h2plus.py, its reference values t
 """
 
 from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
+from mathematics.vector import Vector2
 from simulation.presets.preset import Preset
 
 
 def _at_rest(scene, name):
-    """One body at rest with no acceleration, named for the object the explainer describes."""
+    """One body at rest with no acceleration, named for the object the explainer describes. The scene has two axes, as
+    the plane the cloud is drawn on (decision A11.23: a plane view shows a scene of two axes, S34)."""
+    zero = decimal("0", METRE)
+    still = decimal("0", METRE_PER_SECOND)
+    scene.set_axes(2)
     scene.set_step_size(decimal("1", SECOND))
-    scene.add_object(name, decimal("0", METRE), decimal("0", METRE_PER_SECOND),
-                     decimal("0", METRE_PER_SECOND / SECOND))  # fmt: skip
+    scene.add_object(name, Vector2(zero, zero), Vector2(still, still),
+                     Vector2(still / SECOND, still / SECOND))  # fmt: skip
     scene.stop_at_time(decimal("1", SECOND))
 
 

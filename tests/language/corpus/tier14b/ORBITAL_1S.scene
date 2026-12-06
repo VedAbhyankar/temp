@@ -1,12 +1,15 @@
 scene "The 1s cloud: a sphere, with no node, its density the same in every direction"
-axes 1
+  description "|psi|^2 of the 1s state on a plane through the nucleus: a disc that falls as e^(-2r), its mean radius 3/2 a0."
+  view plane
+
 tier 14b
+
+axes 2
 step 1.0 s
 
 body "Hydrogen, 1s cloud"
-  x 0.0 m
-  v 0.0 m/s
-  a 0.0 m/s^2
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  a (0.0 m/s^2, 0.0 m/s^2)
 
 stop at 1.0 s
-

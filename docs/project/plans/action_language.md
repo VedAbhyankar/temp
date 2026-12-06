@@ -1157,3 +1157,51 @@ The principles report has a section "Continuum (the density of L)". It reads the
 The vortex has no viscous term, so the exact flow keeps its energy (Noether's theorem for the time shift). The upwind
 step is first order and adds a viscosity of its own. The vortex loses energy as exp(-4 nu t). Thus the report reads
 the step's own 1/Re = ln(T_0 / T) / (4 t) from the run, with U = 1 m/s and the vortex's length 1 m.
+
+## Decisions (milestone A12, Tiers 14a to 14e through the action, 2026-12-06, item 94)
+
+A11.21. Tier 14a has two rows (`tier14a.toml`).
+
+- `wave_function <name>` is a particle's wave function on a grid. Its step is the slot `tick`, because the word
+  `step` is a top-level construct. The shape of the potential is a word, and each shape has its own template with
+  the parameters that `SHAPE_PARAMETERS` gives.
+- `packet <wave>` is the Gaussian packet at the start (A14a.1).
+
+The Scene's `add_wave_function` takes the parameters of a shape as `**parameters`. The parity tool's `_bind` now gives
+these by their own names, so `migrate.py` matches them to the slots. A wave function is named by its name.
+
+A11.22. Tier 14a lowers through the IR. A wave function is a field with Schrodinger's Lagrangian density:
+
+    L = integral [i hbar / 2 (psi* psi_t - psi psi*_t) - hbar^2 / (2 m) |psi_x|^2 - V |psi|^2] dx
+
+psi and i hbar psi* are conjugate, so the action is first order in t. The Euler-Lagrange equation in psi* is
+Schrodinger's equation. The phase psi -> exp(i a) psi keeps L, and its Noether charge is the norm. The time shift keeps
+<H>. Crank-Nicolson is the implicit midpoint rule of this L. Thus it keeps each quadratic invariant to rounding: the
+norm and the discrete <H>. The world's theory is the node `quantum_mechanics` of the tree.
+
+The principles report has a section "Waves of matter (Schrodinger)". For each wave function it reads the norm and <H>
+at the start and now, in the discrete H of the grid. It also reads the place on the tree's edge to the classical
+particle: k0 sigma = <p> sigma_x / hbar, and sigma_x sigma_p / hbar.
+
+A11.23. The worlds of Tiers 14b, 14d and 14e hold one body at rest. The figures are closed forms of the evidence, so
+these tiers lower through the IR with the action of the body alone. The report has a section "The world's own theory"
+that states the action of each tier, or the reason for no action:
+
+- 14b: the electron's Schrodinger action in V = -k e^2 / r. Its stationary states are the levels.
+- 14d: no action in t. An ensemble at equilibrium has the least free energy F = E - T S (Gibbs).
+- 14e: no action. A decay is a first-order rate law, a Markov process. A binding energy is a fitted model.
+
+The six orbital presets of Tier 14b set `view plane` with one axis, and the checker refused them (E422, S34). Now
+these presets set two axes. The sandbox draws the cloud on a plane.
+
+A11.24. Tier 14c has three rows (`tier14c.toml`): `spin_beam`, `spin_pairs` and `ghz_triples`. Each row states its
+seed. The settings and the magnet's axis are of type `components 1`, three numbers with no unit, written as
+`1.0 and 0.0 and 0.0`. Each measurement is a draw of Born's rule from the seeded generator. A draw has no L. The
+report gives each draw the kind `born`.
+
+For each run of pairs, the section "Statistics" reads the CHSH value S from the run, with its standard error. The
+value is S = E(a,b) - E(a,b') + E(a',b) + E(a',b'). It compares S with 2, the bound of every local model (3 sigma, 5 sigma). This is the
+tree's edge of local realism.
+
+A11.25. The presets of Tiers 13a to 14e state their evidence through `evidence_kept`, as in decision A11.17. The
+table keeps 18 functions by the key. 65 presets have no evidence function. Thus a run to the stop compares the evidence.

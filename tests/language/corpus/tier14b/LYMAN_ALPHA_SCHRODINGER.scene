@@ -1,12 +1,16 @@
 scene "Lyman-alpha: the Schrodinger line against NIST, with and without its first omitted term"
-axes 2
+  description "The 1s - 2p line of hydrogen, 121.56845 nm in the Schrodinger atom with the reduced mass, against NIST's observed 121.56699 nm. Without the first omitted term the separation is 7.3 sigma, a disagreement; with Dirac's alpha^2 shift of the centre carried as the model error, it is 0.8 sigma."
+  follow "H atom"
+  view plane
+
 tier 14b
+
+axes 2
 step 1.0 s
 
 body "H atom"
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 1.6735575e-27 kg
-  x (0.0, 0.0) m
-  v (0.0, 0.0) m/s
 
 stop at 1.0 s
-
