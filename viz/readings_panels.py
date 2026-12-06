@@ -384,8 +384,13 @@ class ContactsPanel(QWidget):
             "checked against the laws it must keep."
         )
         colours = {body["id"]: body["color"] for body in snapshot["objects"]}
+        shown = getattr(self, "_shown", [])
+        kept = len(shown)  # the rows already written stay: a contact, once read, does not change
+        if kept > len(found) or (kept and (found[0] is not shown[0] or found[kept - 1] is not shown[-1])):
+            kept = 0
+        self._shown = list(found)
         self.table.setRowCount(len(found))
-        for row, each in enumerate(found):
+        for row, each in enumerate(found[kept:], start=kept):
             points = each["points"]
             proven = "proven" if each["proven"] else "estimated: " + "; ".join(each["reasons"])
             texts = [

@@ -99,7 +99,7 @@ class _GalleryHolder(QWidget):
 
     def showEvent(self, event):
         super().showEvent(event)
-        QTimer.singleShot(0, lambda: self.isVisible() and self._window.gallery.search.setFocus())
+        QTimer.singleShot(0, self, lambda: self.isVisible() and self._window.gallery.search.setFocus())  # dropped with the holder
 
 
 class SandboxWindow(
@@ -382,7 +382,7 @@ class SandboxWindow(
 
     def _attempt(self, what, call):
         """Make one Scene call; on refusal change nothing and say why."""
-        self._finish_catch_up()  # an edit is made to the engine's own state, which a recorded run's playhead is ahead of
+        self._ready_for_edit()  # an edit is made to the engine's own state, which a recorded run's playhead is ahead of
         try:
             result = call()
         except ValidationError as failure:

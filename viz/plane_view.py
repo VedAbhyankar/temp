@@ -105,11 +105,17 @@ class PlaneView(PlaneAxes, SpaceView):
         """Whether every body moves along one upright line (x never changes): a fall, a throw straight up."""
         if self.AXES != 2 or not self._bodies or self.drawn_in is not None or not self.graph._traces:
             return False
+        key = (self._bodies, self._paths, self._calculator_paths, self._strobe, self._extents)  # what _points reads
+        kept = getattr(self, "_straight_kept", None)  # read once a state shown, not at every _drawn_width
+        if kept is not None and len(kept[0]) == len(key) and all(a is b for a, b in zip(kept[0], key)):
+            return kept[1]
         found = bounds_of(self._points())
-        if found is None:
-            return False
-        (x_low, x_high), (y_low, y_high) = found[:2]
-        return y_high - y_low > 0.0 and x_high - x_low <= 1e-9 * (y_high - y_low)
+        straight = False
+        if found is not None:
+            (x_low, x_high), (y_low, y_high) = found[:2]
+            straight = y_high - y_low > 0.0 and x_high - x_low <= 1e-9 * (y_high - y_low)
+        self._straight_kept = (key, straight)
+        return straight
 
     def _column(self):
         """The width of the column at the right that holds the run's y(t) and v_y(t), for a motion along one
