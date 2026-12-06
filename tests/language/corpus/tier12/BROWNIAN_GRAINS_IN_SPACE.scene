@@ -1,7 +1,20 @@
 scene "Brownian grains in three axes"
-axes 3
-tier 12
-step 30.0 s
-# not yet: add_brownian_grains('Gamboge in space', axes=..., seed=...)
-stop at 300.0 s
+  description "Perrin's grains free in space: the mean square displacement is 6 D t, each axis 2 D t, and the mean distance is sqrt(8 / 3 pi) of the root mean square, where it is sqrt(pi) / 2 in the microscope's plane."
+  follow "Gamboge in space"
+  view systems
 
+tier 12
+
+axes 3
+step 30.0 s
+
+brownian_grains "Gamboge in space"
+  count 1000
+  radius 3.67e-07 m
+  temperature 293.15 K
+  viscosity 0.001 kg/(m s)
+  interval 30.0 s
+  seed 3
+  axes 3
+
+stop at 300.0 s

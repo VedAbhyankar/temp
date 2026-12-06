@@ -49,6 +49,38 @@ PARTICLE_CALLS = ("add_object", "add_body", "add_rate_object", "add_path", "add_
 APPARATUS_CALLS = ("set_step_size", "set_axes", "carry_model_error", "watch_position", "watch_velocity",
                    "watch_meeting", "stop_when", "stop_at_time", "set_clock_register", "bend", "set_integrator",
                    "set_frame", "set_third_law", "set_formulation", "show_phase_patch")
+# Tier 12 (decision A11.13): the statistical worlds. A gas of hard discs is billiards: L = sum 1/2 m |v|^2 with each
+# contact and each still wall a unilateral constraint, variational, its statistics from the seeded start alone. A
+# thermal or speed-keeping wall, a piston, Brownian kicks and the Markov rules of the urns, the spins, the solids and the
+# engines draw from the seeded generator: their noise has no L. Brownian grains in the walk's limit (A12.87) have the
+# Onsager-Machlup action, S = sum |dx|^2 / (4 D dt) a step and an axis, -log of the path's probability up to its norm.
+STATISTICAL_CALLS = {
+    "add_gas": ("gas", "a gas of hard discs: L = sum 1/2 m |v|^2, each contact and each still wall a unilateral "
+                       "constraint with elastic impacts (billiards, variational); the start drawn from the seed "
+                       "(A12.23), so the statistics come from the start alone (molecular chaos, A12.3)"),
+    "add_brownian_grains": ("langevin", "Brownian grains: m dv = -zeta v dt + sqrt(2 zeta k T) dW, in the walk's limit "
+                                        "dx = sqrt(2 D) dW, D = k T / zeta (A12.85 to A12.87); the noise is "
+                                        "non-variational, its source the seeded generator (A12.67); its path has the "
+                                        "Onsager-Machlup action S = integral |x_dot|^2 / (4 D) dt"),
+    "add_spin_lattice": ("markov", "spins on a lattice flipped by Metropolis's rule (a Markov chain, the seeded "
+                                   "generator): no L; the energy E = -J sum s_i s_j - h sum s_i weighs the states"),
+    "add_urns": ("markov", "Ehrenfest's urns: a ball moved at random each step (a Markov chain, the seeded generator): "
+                           "no L"),
+    "add_kac_ring": ("map", "Kac's ring: a reversible map of balls past marked sites, deterministic and discrete: no L "
+                            "of a continuous path; its recurrence is the map's"),
+    "add_einstein_solids": ("markov", "Einstein solids sharing quanta at random (a Markov chain, the seeded generator): "
+                                      "no L"),
+    "add_einstein_pairs": ("markov", "pairs of Einstein solids sharing quanta at random (a Markov chain): no L"),
+    "add_szilard_engine": ("markov", "Szilard's engine: a measurement, a piston and an erasure, each step drawn from "
+                                     "the seeded generator: no L; the erasure's k T ln 2 is Landauer's"),
+    "add_heat_engine": ("markov", "a heat engine of a gas between two baths: the baths' walls draw from the seeded "
+                                  "generator, the pistons move on given paths: no L"),
+    "add_van_der_waals": ("state", "a van der Waals fluid along given legs: an equation of state, no dynamics"),
+    "reverse_gas": ("event", "every velocity of the gas turned at a moment: an event outside L (Loschmidt)"),
+    "reverse_ring": ("event", "the ring's map run backward from a moment: an event outside the map"),
+    "ramp_spin_field": ("markov", "the spins' field ramped between two moments: the Markov chain's weights hold t"),
+}
+GAS_PARTS = {"set_gas_wall": "wall", "set_gas_piston": "piston", "set_gas_hole": "hole", "set_gas_snapshots": "snapshots"}
 # Tier 13b (decision A11.11): what reads a relativistic run, outside L
 RELATIVITY_APPARATUS = ("watch_proper_time", "add_light_clock", "add_event", "set_lifetime")
 # Tier 2: a force given as a vector acts the same at every place, the gradient of U = -F . x (A2.12): a potential
@@ -71,7 +103,7 @@ IMPACT_LAWS = {"elastic": 1.0, "stick": 0.0}
 ROCKET_CALLS = ("add_stage", "set_thrust_turning")
 STEP_BY_ACTION = True  # the bodies with a mass step by their action (A10.9); tools/language_parity.py turns it off
 # for the side it compares against, today's closed forms
-ACTION_TIERS = ("0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "11a", "11b", "11c", "11d", "13b")  # the tiers whose programs lower through
+ACTION_TIERS = ("0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "11a", "11b", "11c", "11d", "12", "13b")  # the tiers whose programs lower through
 # the IR (section 5; Tier 2 in A5, 3 and 4 in A6, 5 to 7 in A7, 8 and 9 in A8, 11a in A9.2, 11b in A10.3)
 # Tier 11b (decision A10.3): a ring is a circuit, its charge Q a coordinate with Q_dot = I. A ring and the magnets the
 # bodies carry have L = 1/2 L_s Q_dot^2 + Q_dot Phi(x) (the flux of each magnet through the ring), and the ring's
@@ -280,6 +312,29 @@ def from_form(form: F.Form) -> ActionWorld:
                                   "is the interval, kept by the Lorentz boosts", data={"c": speed}, origin=index))
             else:
                 apparatus.append(Part("setting", method, data={}, origin=index))
+        elif method in STATISTICAL_CALLS:  # Tier 12 (decision A11.13)
+            kind, label = STATISTICAL_CALLS[method]
+            name = _text(_value(call, "name"))
+            data = {"name": F.Text(str(name)), "method": F.Text(method)}
+            if kind == "gas":
+                terms.append(Part("gas", f"{name}: {label}", (), data, index))
+            else:
+                nonvariational.append(Part(kind if kind != "langevin" else "langevin", f"{name}: {label}", (), data,
+                                           index))
+        elif method in GAS_PARTS:  # Tier 12 (decision A11.13): a wall, a piston, a hole, the snapshots of a gas
+            what = GAS_PARTS[method]
+            kind = _text(_value(call, "kind")) if what == "wall" else None
+            name = _text(_value(call, "name"))
+            if what == "wall" and kind in ("thermal", "speed-keeping"):
+                nonvariational.append(Part("noisy wall", f"{name}: a {kind} wall re-emits each disc with a speed drawn "
+                                           "from the seeded generator (A12.17, A12.31): noise, no L", (),
+                                           {"name": F.Text(str(name))}, index))
+            elif what == "piston":
+                nonvariational.append(Part("moving wall", f"{name}: a piston, a wall on a given path: a constraint that "
+                                           "holds t and does work on the gas (A12.94)", (), {"name": F.Text(str(name))},
+                                           index))
+            else:
+                apparatus.append(Part("apparatus", method, origin=index))
         elif method in RELATIVITY_APPARATUS:  # Tier 13b: clocks, events and lifetimes read the run
             apparatus.append(Part("apparatus", method, origin=index))
         elif method == "set_oblateness":

@@ -978,7 +978,7 @@ class _Lowering:
                 parts[f"v{k}"] = self._value(evaluate.expression(group[0].expression, file=self.file,
                                                                  sources=self.sources, env=self.env), count=True)
             return F.Build("simulation.language.engine_values.counts", parts), None, span
-        if slot.kind == "list":  # decision A11.1: the tuple of quantities the Scene takes, in the order written
+        if slot.kind in ("list", "components"):  # decisions A11.1, A11.12: a tuple, or a vector of its own count
             parts = {}
             for k, group in enumerate(check.coordinate_groups(items)):
                 if len(group) != 1 or group[0].expression is None:
@@ -986,7 +986,8 @@ class _Lowering:
                                      f"{self._items_text(group)}")
                 parts[f"v{k}"] = self._value(evaluate.expression(group[0].expression, file=self.file,
                                                                  sources=self.sources, env=self.env))
-            return F.Build("simulation.language.engine_values.quantity_list", parts), None, span
+            builder = "quantity_list" if slot.kind == "list" else "vector_of"
+            return F.Build("simulation.language.engine_values." + builder, parts), None, span
         if slot.kind == "coordinates":  # Tier 10 (K13): one quantity per coordinate, held as the components of a vector
             parts = []
             for group in check.coordinate_groups(items):

@@ -1,7 +1,16 @@
 scene "Kac's ring: an arrow, and its return"
-axes 1
-tier 12
-step 1.0 s
-# not yet: add_kac_ring('Ring of 2000', seed=...)
-stop at 4100.0 s
+  description "2000 white balls move round a ring with 10 percent of its edges marked; a ball that crosses a mark changes colour. The colours even out as Boltzmann's count predicts, and after 2000 ticks, each of the 200 marks crossed once by every ball, every ball is white again."
+  follow "Ring of 2000"
+  view systems
 
+tier 12
+
+axes 1
+step 1.0 s
+
+kac_ring "Ring of 2000"
+  sites 2000
+  marked_share 0.1
+  seed 1
+
+stop at 4100.0 s

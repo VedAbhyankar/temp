@@ -1,9 +1,27 @@
 scene "Fluctuations shrink as one over root N"
-axes 1
-tier 12
-step 1.0 s
-# not yet: add_urns('10 balls', seed=..., moves=...)
-# not yet: add_urns('100 balls', seed=..., moves=...)
-# not yet: add_urns('1000 balls', seed=..., moves=...)
-stop at 20000.0 s
+  description "Urns of 10, 100 and 1000 balls, each started even: their counts wander about N/2 by sqrt(N)/2, so the share in the first urn wanders by 16, 5 and 1.6 percent. A mole would wander by a part in 10^12."
+  follow "1000 balls"
+  view systems
 
+tier 12
+
+axes 1
+step 1.0 s
+
+urns "10 balls"
+  count 10
+  in_first 5
+  seed 1
+  moves 1
+urns "100 balls"
+  count 100
+  in_first 50
+  seed 2
+  moves 1
+urns "1000 balls"
+  count 1000
+  in_first 500
+  seed 3
+  moves 10
+
+stop at 20000.0 s

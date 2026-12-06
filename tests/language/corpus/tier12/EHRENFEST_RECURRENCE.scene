@@ -1,7 +1,17 @@
 scene "Every state returns"
-axes 1
-tier 12
-step 1.0 s
-# not yet: add_urns('10 balls', seed=...)
-stop at 20000.0 s
+  description "10 balls start in one urn. They spread, and every 1024 ticks on average all ten are back in it, as Kac's theorem gives: 2^10 / C(10, 10). With 100 balls the wait would be 10^30 ticks."
+  follow "10 balls"
+  view systems
 
+tier 12
+
+axes 1
+step 1.0 s
+
+urns "10 balls"
+  count 10
+  in_first 10
+  seed 1
+  moves 1
+
+stop at 20000.0 s

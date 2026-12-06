@@ -1,7 +1,20 @@
 scene "Chaudesaigues's grains on one axis"
-axes 1
-tier 12
-step 30.0 s
-# not yet: add_brownian_grains('Gamboge, 0.212 um', axes=..., seed=...)
-stop at 120.0 s
+  description "2000 grains of radius 0.212 um at 17 C, each displacement projected on one axis, followed for two minutes: the mean square grows as 2 D t, in proportion to t. Chaudesaigues's 50.2 um^2 at 30 s beside Einstein's 54.7."
+  follow "Gamboge, 0.212 um"
+  view systems
 
+tier 12
+
+axes 1
+step 30.0 s
+
+brownian_grains "Gamboge, 0.212 um"
+  count 2000
+  radius 2.12e-07 m
+  temperature 290.15 K
+  viscosity 0.0011 kg/(m s)
+  interval 30.0 s
+  seed 2
+  axes 1
+
+stop at 120.0 s

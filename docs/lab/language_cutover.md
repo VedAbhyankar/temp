@@ -768,3 +768,34 @@ lower through the action: gravity at c (A13.30) is a retarded pull, and the acti
 
 The theory line names Einstein's relativity: Lorentz boosts keep the interval d tau (A13.19). The framework's
 invariance says "Galilean: no; Lorentz: yes".
+
+## Tier 12: statistics by the action (2026-12-06, decisions A11.12 and A11.13)
+
+A gas of hard discs is billiards, a variational system. The noise of the walls, the kicks and the Markov rules has no
+L, and the report labels its source. Brownian grains have the Onsager-Machlup action.
+
+### Parity (`--action --short`), 52 presets
+
+| verdict | programs | difference |
+|---|---|---|
+| equal | 36 | none |
+| equal in another order of calls | 7 | a wall, a piston or the snapshots come after the gas |
+| equal runs, other calls | 1 | CHAUDESAIGUES_ON_A_LINE: `axes 1`, the default, comes first in the program |
+| partly | 8 | five rows wait (A11.12); three van der Waals programs are by hand |
+
+DEMON_WHO_NEVER_FORGETS had `erase` on in the program and off in the preset. `migrate.py` now writes a switch that is
+off where its default is on, and the program is now equal.
+
+A run to the stop gives "readings differ" on Tier 12. The check of the evidence asks for evidence lines, and the
+programs of Tier 12 have none yet.
+
+### The principles report on three programs
+
+| program | what the report says |
+|---|---|
+| PERRINS_RINGS | 10000 steps and axes of the gamboge grains: mean S = 0.50743 +- 0.00734, +1.0 sigma from 1/2, agree |
+| MOLECULES_NEVER_MEET | 400 discs: free path 4.72e-9 m, Kn = 0.111, Kn^2 = 0.012, 1/sqrt(N) = 0.05: the grain "particles" |
+| ISING_ONSAGERS_TEMPERATURE | each lattice a Markov chain of Metropolis's rule from the seeded generator: no L, E = -J sum s_i s_j - h sum s_i |
+
+MOLECULES_NEVER_MEET bends the collisions off. Thus its discs meet no disc, and the free path of the table is the one
+of discs that meet. The report reads Kn from the diameter alone.

@@ -1,7 +1,22 @@
 scene "Electrons faster than light"
-axes 2
-tier 12
-step 1e-20 s
-# not yet: add_gas('Electrons at 1e9 K', seed=...)
-stop at 1e-19 s
+  description "10 000 electrons as a gas at 10^9 K, where k T is a sixth of m c^2: Maxwell and Boltzmann's distribution gives 516 of them speeds above the speed of light, and the scene's Newtonian gas holds as many. Bertozzi's electrons at 15 MeV move slower than light. Tier 12 has no c in its mechanics: the trigger to Tier 13b."
+  follow "Electrons at 1e9 K"
+  view plane
 
+tier 12
+
+axes 2
+step 1e-20 s
+
+gas "Electrons at 1e9 K"
+  count 10000
+  size (1e-09 m, 1e-09 m)
+  temperature 1000000000.0 K
+  mass 9.1093837139e-31 kg (9.109383705499997e-31 to 9.109383722300003e-31)
+  diameter 1e-15 m
+  seed 1
+  start maxwellian
+  walls specular
+  arithmetic binary64
+
+stop at 1e-19 s

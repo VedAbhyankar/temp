@@ -1,30 +1,179 @@
 scene "Newton against Laplace"
-axes 2
-tier 12
-step 1e-11 s
-# not yet: add_gas('Seed 1', seed=..., low=...)
-# not yet: set_gas_piston('Seed 1', 'left wall')
-# not yet: add_gas('Seed 2', seed=..., low=...)
-# not yet: set_gas_piston('Seed 2', 'left wall')
-# not yet: add_gas('Seed 3', seed=..., low=...)
-# not yet: set_gas_piston('Seed 3', 'left wall')
-# not yet: add_gas('Seed 4', seed=..., low=...)
-# not yet: set_gas_piston('Seed 4', 'left wall')
-# not yet: add_gas('Seed 5', seed=..., low=...)
-# not yet: set_gas_piston('Seed 5', 'left wall')
-# not yet: add_gas('Seed 6', seed=..., low=...)
-# not yet: set_gas_piston('Seed 6', 'left wall')
-# not yet: add_gas('Seed 7', seed=..., low=...)
-# not yet: set_gas_piston('Seed 7', 'left wall')
-# not yet: add_gas('Seed 8', seed=..., low=...)
-# not yet: set_gas_piston('Seed 8', 'left wall')
-# not yet: add_gas('Seed 9', seed=..., low=...)
-# not yet: set_gas_piston('Seed 9', 'left wall')
-# not yet: add_gas('Seed 10', seed=..., low=...)
-# not yet: set_gas_piston('Seed 10', 'left wall')
-# not yet: add_gas('Seed 11', seed=..., low=...)
-# not yet: set_gas_piston('Seed 11', 'left wall')
-# not yet: add_gas('Seed 12', seed=..., low=...)
-# not yet: set_gas_piston('Seed 12', 'left wall')
-stop at 2.4e-10 s
+  description "Twelve channels of 264 discs, each pushed at 100 m/s by a piston: the push reaches the far wall at Laplace's adiabatic speed, not Newton's isothermal one. Beside it, Newton's 979 feet a second from his own figures, Laplace's correction with the specific heats of 1816 and 1822, the cannon of 1822 and 1823, and argon's resonator."
+  view plane
 
+tier 12
+
+axes 2
+step 1e-11 s
+
+gas "Seed 1"
+  piston
+    wall left_wall
+    stretches (3e-10 s, 100.0 m/s)
+  count 264
+  size (6e-08 m, 8e-09 m)
+  temperature 273.15 K
+  mass 6.6335e-26 kg
+  diameter 3.4e-10 m
+  seed 1
+  low (0.0 m, 0.0 m)
+  start maxwellian
+  walls specular
+  arithmetic binary64
+gas "Seed 2"
+  piston
+    wall left_wall
+    stretches (3e-10 s, 100.0 m/s)
+  count 264
+  size (6e-08 m, 8e-09 m)
+  temperature 273.15 K
+  mass 6.6335e-26 kg
+  diameter 3.4e-10 m
+  seed 2
+  low (0.0 m, 1e-08 m)
+  start maxwellian
+  walls specular
+  arithmetic binary64
+gas "Seed 3"
+  piston
+    wall left_wall
+    stretches (3e-10 s, 100.0 m/s)
+  count 264
+  size (6e-08 m, 8e-09 m)
+  temperature 273.15 K
+  mass 6.6335e-26 kg
+  diameter 3.4e-10 m
+  seed 3
+  low (0.0 m, 2e-08 m)
+  start maxwellian
+  walls specular
+  arithmetic binary64
+gas "Seed 4"
+  piston
+    wall left_wall
+    stretches (3e-10 s, 100.0 m/s)
+  count 264
+  size (6e-08 m, 8e-09 m)
+  temperature 273.15 K
+  mass 6.6335e-26 kg
+  diameter 3.4e-10 m
+  seed 4
+  low (0.0 m, 3e-08 m)
+  start maxwellian
+  walls specular
+  arithmetic binary64
+gas "Seed 5"
+  piston
+    wall left_wall
+    stretches (3e-10 s, 100.0 m/s)
+  count 264
+  size (6e-08 m, 8e-09 m)
+  temperature 273.15 K
+  mass 6.6335e-26 kg
+  diameter 3.4e-10 m
+  seed 5
+  low (0.0 m, 4e-08 m)
+  start maxwellian
+  walls specular
+  arithmetic binary64
+gas "Seed 6"
+  piston
+    wall left_wall
+    stretches (3e-10 s, 100.0 m/s)
+  count 264
+  size (6e-08 m, 8e-09 m)
+  temperature 273.15 K
+  mass 6.6335e-26 kg
+  diameter 3.4e-10 m
+  seed 6
+  low (0.0 m, 5e-08 m)
+  start maxwellian
+  walls specular
+  arithmetic binary64
+gas "Seed 7"
+  piston
+    wall left_wall
+    stretches (3e-10 s, 100.0 m/s)
+  count 264
+  size (6e-08 m, 8e-09 m)
+  temperature 273.15 K
+  mass 6.6335e-26 kg
+  diameter 3.4e-10 m
+  seed 7
+  low (0.0 m, 6e-08 m)
+  start maxwellian
+  walls specular
+  arithmetic binary64
+gas "Seed 8"
+  piston
+    wall left_wall
+    stretches (3e-10 s, 100.0 m/s)
+  count 264
+  size (6e-08 m, 8e-09 m)
+  temperature 273.15 K
+  mass 6.6335e-26 kg
+  diameter 3.4e-10 m
+  seed 8
+  low (0.0 m, 7e-08 m)
+  start maxwellian
+  walls specular
+  arithmetic binary64
+gas "Seed 9"
+  piston
+    wall left_wall
+    stretches (3e-10 s, 100.0 m/s)
+  count 264
+  size (6e-08 m, 8e-09 m)
+  temperature 273.15 K
+  mass 6.6335e-26 kg
+  diameter 3.4e-10 m
+  seed 9
+  low (0.0 m, 8e-08 m)
+  start maxwellian
+  walls specular
+  arithmetic binary64
+gas "Seed 10"
+  piston
+    wall left_wall
+    stretches (3e-10 s, 100.0 m/s)
+  count 264
+  size (6e-08 m, 8e-09 m)
+  temperature 273.15 K
+  mass 6.6335e-26 kg
+  diameter 3.4e-10 m
+  seed 10
+  low (0.0 m, 9e-08 m)
+  start maxwellian
+  walls specular
+  arithmetic binary64
+gas "Seed 11"
+  piston
+    wall left_wall
+    stretches (3e-10 s, 100.0 m/s)
+  count 264
+  size (6e-08 m, 8e-09 m)
+  temperature 273.15 K
+  mass 6.6335e-26 kg
+  diameter 3.4e-10 m
+  seed 11
+  low (0.0 m, 1e-07 m)
+  start maxwellian
+  walls specular
+  arithmetic binary64
+gas "Seed 12"
+  piston
+    wall left_wall
+    stretches (3e-10 s, 100.0 m/s)
+  count 264
+  size (6e-08 m, 8e-09 m)
+  temperature 273.15 K
+  mass 6.6335e-26 kg
+  diameter 3.4e-10 m
+  seed 12
+  low (0.0 m, 1.1e-07 m)
+  start maxwellian
+  walls specular
+  arithmetic binary64
+
+stop at 2.4e-10 s

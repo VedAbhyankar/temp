@@ -1,8 +1,23 @@
 scene "One speed becomes a spread of speeds"
-axes 2
-tier 12
-step 1e-11 s
-# not yet: add_gas('Argon', seed=..., start=..., settle=...)
-# not yet: set_gas_snapshots('Argon')
-stop at 1e-09 s
+  description "400 argon-like discs all start at 337.198 m/s, 273.15 K exactly: after five collisions each their speeds pass the chi-squared test against the shell of fixed energy and against Maxwell and Boltzmann."
+  view plane
 
+tier 12
+
+axes 2
+step 1e-11 s
+
+gas Argon
+  snapshots 4.8e-11 s
+  count 400
+  size (4.26e-08 m, 4.26e-08 m)
+  temperature 273.15 K
+  mass 6.6335e-26 kg
+  diameter 3.4e-10 m
+  seed 1
+  start one_speed
+  settle 9.6e-11 s
+  walls specular
+  arithmetic binary64
+
+stop at 1e-09 s

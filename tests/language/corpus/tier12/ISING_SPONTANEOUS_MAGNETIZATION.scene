@@ -1,8 +1,30 @@
 scene "Yang's magnetization, and beta = 1/8"
-axes 1
-tier 12
-step 1e-11 s
-# not yet: add_spin_lattice('64 x 64 at t = 2', start=..., seed=..., sweep_time=...)
-# not yet: add_spin_lattice('64 x 64 at t = 2.2', start=..., seed=..., sweep_time=...)
-stop at 1e-09 s
+  description "64 x 64 lattices at kT/J = 2 and 2.2 hold 0.911 and 0.785 of their spins aligned, as Yang's exact formula gives; the exponent 1/8 it implies is the one measured in K2CoF4, Rb2CoF4 and an iron film one atom thick, and mean field's 1/2 is not."
+  follow "64 x 64 at t = 2"
+  view systems
 
+tier 12
+
+axes 1
+step 1e-11 s
+
+spin_lattice "64 x 64 at t = 2"
+  side 64
+  temperature 2.0
+  axes 2
+  algorithm metropolis
+  start up
+  seed 9
+  sweep_time 1e-12 s
+  settle 200
+spin_lattice "64 x 64 at t = 2.2"
+  side 64
+  temperature 2.2
+  axes 2
+  algorithm metropolis
+  start up
+  seed 10
+  sweep_time 1e-12 s
+  settle 200
+
+stop at 1e-09 s

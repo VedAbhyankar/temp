@@ -1,7 +1,20 @@
 scene "Perrin's grains, marked every 30 s"
-axes 1
-tier 12
-step 30.0 s
-# not yet: add_brownian_grains('Gamboge, 0.367 um', axes=..., seed=...)
-stop at 300.0 s
+  description "500 gamboge grains of radius 0.367 um in water, each place marked every 30 s as Perrin marked his: their displacements fall in rings as Gauss's law says, their mean square is Einstein's 4 D t, and from it the run counts the atoms in a mole. Perrin's own counts, and his N_A 14 percent high, beside it."
+  follow "Gamboge, 0.367 um"
+  view systems
 
+tier 12
+
+axes 1
+step 30.0 s
+
+brownian_grains "Gamboge, 0.367 um"
+  count 500
+  radius 3.67e-07 m
+  temperature 293.15 K
+  viscosity 0.001 kg/(m s)
+  interval 30.0 s
+  seed 1
+  axes 2
+
+stop at 300.0 s

@@ -1,8 +1,17 @@
 scene "Kac's ring run backwards"
-axes 1
-tier 12
-step 1.0 s
-# not yet: add_kac_ring('Ring of 2000', seed=...)
-# not yet: reverse_ring('Ring of 2000', at=...)
-stop at 300.0 s
+  description "The ring of 2000 is turned round at tick 100, its colours evened out. In 100 more ticks every ball is white again, exactly: the motion runs backwards as well as forwards, and the arrow lies in the start."
+  follow "Ring of 2000"
+  view systems
 
+tier 12
+
+axes 1
+step 1.0 s
+
+# not yet: reverse_ring(name='Ring of 2000', at=100.0 s)
+kac_ring "Ring of 2000"
+  sites 2000
+  marked_share 0.1
+  seed 1
+
+stop at 300.0 s

@@ -1,7 +1,19 @@
 scene "Two solids share their energy"
-axes 1
-tier 12
-step 1.0 s
-# not yet: add_einstein_solids('Solids A and B', seed=..., hops=...)
-stop at 2000.0 s
+  description "100 quanta start in a solid of 300 oscillators beside an empty one of 200. Hops at random spread them until the first solid holds 60 on average: the macrostate with the most arrangements, 4 × 10^18 times as many as the start."
+  follow "Solids A and B"
+  view systems
 
+tier 12
+
+axes 1
+step 1.0 s
+
+einstein_solids "Solids A and B"
+  first 300
+  second 200
+  quanta_first 100
+  quanta_second 0
+  seed 1
+  hops 50
+
+stop at 2000.0 s

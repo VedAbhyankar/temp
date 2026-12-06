@@ -63,6 +63,14 @@ def quantity_list(**parts):
     return tuple(parts[f"v{k}"] for k in range(len(parts)))
 
 
+def vector_of(**parts):
+    """A vector of as many components as the program writes (decision A11.12): a hole's corner on a wall, one
+    coordinate for each of the wall's other axes."""
+    from mathematics.vector import Vector
+
+    return Vector(*quantity_list(**parts))
+
+
 def counts(**parts):
     """A tuple of whole numbers, as the Scene takes a grid's cells, one count for each axis (decision A11.6)."""
     return grid_cells(*(int(parts[f"v{k}"]) for k in range(len(parts))))

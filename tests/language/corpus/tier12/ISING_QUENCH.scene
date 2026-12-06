@@ -1,7 +1,21 @@
 scene "Domains coarsen after a quench"
-axes 1
-tier 12
-step 1e-11 s
-# not yet: add_spin_lattice('Quenched to t = 1', start=..., seed=..., sweep_time=..., settle=...)
-stop at 1e-09 s
+  description "A 64 x 64 lattice of random spins, infinitely hot, dropped to kT/J = 1: domains of each sign form and grow, their walls shortening, the energy falling toward its equilibrium -1.997 per spin as the domains' size grows as the square root of time."
+  follow "Quenched to t = 1"
+  view systems
 
+tier 12
+
+axes 1
+step 1e-11 s
+
+spin_lattice "Quenched to t = 1"
+  side 64
+  temperature 1.0
+  axes 2
+  algorithm metropolis
+  start random
+  seed 20
+  sweep_time 1e-12 s
+  settle 0
+
+stop at 1e-09 s

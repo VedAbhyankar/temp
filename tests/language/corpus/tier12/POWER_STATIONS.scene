@@ -1,7 +1,21 @@
 scene "Three power stations and Carnot's bound"
-axes 1
-tier 12
-step 1e-08 s
-# not yet: add_heat_engine("Engine at West Thurrock's temperatures", 'carnot', count=..., seed=...)
-stop at 8.7e-06 s
+  description "A coal plant, a nuclear reactor and a geothermal plant convert 36, 30 and 16 percent of their heat into work: far below Carnot's 64, 48 and 32 percent, and close to Curzon and Ahlborn's efficiency at greatest power. Beside them, an engine of molecules runs between the coal plant's temperatures."
+  follow "Engine at West Thurrock's temperatures"
+  view systems
 
+tier 12
+
+axes 1
+step 1e-08 s
+
+heat_engine "Engine at West Thurrock's temperatures"
+  cycle carnot
+  hot 838.15 K
+  cold 298.15 K
+  size_from 1e-06 m
+  size_to 2e-06 m
+  piston_speed 1.75 m/s
+  count 1000
+  seed 1
+
+stop at 8.7e-06 s

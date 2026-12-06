@@ -1,10 +1,37 @@
 scene "Discs crowd the walls of a dense gas"
-axes 2
-tier 12
-step 1e-11 s
-# not yet: add_gas('100 discs', seed=..., low=..., settle=...)
-# not yet: set_gas_snapshots('100 discs')
-# not yet: add_gas('400 discs', seed=..., low=..., settle=...)
-# not yet: set_gas_snapshots('400 discs')
-stop at 3e-10 s
+  description "100 and 400 discs cover 0.400 of their boxes: the walls hold extra discs, the middle is thinner than N / V, and the pressure meets Henderson's Z at the middle's density (A12.35)."
+  view plane
 
+tier 12
+
+axes 2
+step 1e-11 s
+
+gas "100 discs"
+  snapshots 1e-12 s
+  count 100
+  size (4.76e-09 m, 4.76e-09 m)
+  temperature 273.15 K
+  mass 6.6335e-26 kg
+  diameter 3.4e-10 m
+  seed 1
+  low (0.0 m, 0.0 m)
+  start maxwellian
+  settle 2e-11 s
+  walls specular
+  arithmetic binary64
+gas "400 discs"
+  snapshots 1e-12 s
+  count 400
+  size (9.53e-09 m, 9.53e-09 m)
+  temperature 273.15 K
+  mass 6.6335e-26 kg
+  diameter 3.4e-10 m
+  seed 1
+  low (8e-09 m, 0.0 m)
+  start maxwellian
+  settle 2e-11 s
+  walls specular
+  arithmetic binary64
+
+stop at 3e-10 s

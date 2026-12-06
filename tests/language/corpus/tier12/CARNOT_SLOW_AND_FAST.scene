@@ -1,9 +1,39 @@
 scene "Slow is efficient, fast is powerful"
-axes 1
-tier 12
-step 1e-08 s
-# not yet: add_heat_engine('Fast, 35 m/s', 'carnot', count=..., seed=...)
-# not yet: add_heat_engine('Middling, 7 m/s', 'carnot', count=..., seed=...)
-# not yet: add_heat_engine('Slow, 1.4 m/s', 'carnot', count=..., seed=...)
-stop at 7.9e-06 s
+  description "Three Carnot engines whose pistons move at 35, 7 and 1.4 m/s. The slowest comes nearest Carnot's 50 percent and delivers the least power; the fastest wastes most of its heat and delivers the most."
+  follow "Slow, 1.4 m/s"
+  view systems
 
+tier 12
+
+axes 1
+step 1e-08 s
+
+heat_engine "Fast, 35 m/s"
+  cycle carnot
+  hot 600.0 K
+  cold 300.0 K
+  size_from 1e-06 m
+  size_to 2e-06 m
+  piston_speed 35.0 m/s
+  count 400
+  seed 1
+heat_engine "Middling, 7 m/s"
+  cycle carnot
+  hot 600.0 K
+  cold 300.0 K
+  size_from 1e-06 m
+  size_to 2e-06 m
+  piston_speed 7.0 m/s
+  count 400
+  seed 2
+heat_engine "Slow, 1.4 m/s"
+  cycle carnot
+  hot 600.0 K
+  cold 300.0 K
+  size_from 1e-06 m
+  size_to 2e-06 m
+  piston_speed 1.4 m/s
+  count 400
+  seed 3
+
+stop at 7.9e-06 s

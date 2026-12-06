@@ -1,9 +1,28 @@
 scene "Thallium atoms through a slit, beside Miller and Kusch"
-axes 3
-tier 12
-step 5e-11 s
-# not yet: add_gas('Thallium', seed=..., walls_kind=..., wall_temperature=..., settle=...)
-# not yet: set_gas_hole('Thallium', 'right wall')
-# not yet: set_gas_snapshots('Thallium')
-stop at 2e-09 s
+  description "400 thallium atoms in an oven at 870 K (chosen) with a slit 4 nm wide: the atoms that leave carry the flux, v^3 e^(-m v^2/2kT), and behind a selector whose window grows as v, v^4; the second follows Miller and Kusch's thallium beam of 1955."
+  view solid
 
+tier 12
+
+axes 3
+step 5e-11 s
+
+gas Thallium
+  hole
+    wall right_wall
+    low 8.1e-09 m and 2.1e-09 m
+    high 1.21e-08 m and 1.81e-08 m
+  snapshots 1e-10 s
+  count 400
+  size (2.02e-08 m, 2.02e-08 m, 2.02e-08 m)
+  temperature 870.0 K
+  mass 3.3938e-25 kg
+  diameter 3.4e-10 m
+  seed 7
+  start maxwellian
+  settle 1e-10 s
+  walls thermal
+  wall_temperature 870.0 K
+  arithmetic binary64
+
+stop at 2e-09 s

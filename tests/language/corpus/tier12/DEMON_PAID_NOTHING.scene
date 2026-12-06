@@ -1,8 +1,20 @@
 scene "A demon paid nothing"
-axes 1
-tier 12
-bend A12.83 off
-step 1e-06 s
-# not yet: add_szilard_engine('A demon paid nothing', erase=..., seed=...)
-stop at 0.001 s
+  description "Szilard's engine in a universe where a memory is wiped for nothing (A12.83 bent): every turn the demon looks, draws k T ln 2 of work from the one bath, and resets its record free. Kelvin's second law fails, turn after turn."
+  follow "A demon paid nothing"
+  view systems
 
+tier 12
+
+bend A12.83 off
+
+axes 1
+step 1e-06 s
+
+szilard_engine "A demon paid nothing"
+  temperature 300.0 K
+  length 1e-06 m
+  piston_speed 0.5 m/s
+  erase on
+  seed 1
+
+stop at 0.001 s
