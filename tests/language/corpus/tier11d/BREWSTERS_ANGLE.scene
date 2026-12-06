@@ -1,11 +1,33 @@
 scene "Brewster's angle at water"
-axes 1
-tier 11d
-step 1e-11 s
-stop at 6e-10 s
+  description "Light falls on water at 40, 53.12 and 70 degrees. At 53.12 degrees, tan(theta) = n, the reflected and refracted rays stand at right angles and p-light is not reflected at all. Brewster measured 52 degrees 45 minutes in 1815."
+  follow Pool
+  view systems
 
-# not yet: add_optical_table('Pool', size=...)
-# not yet: add_slab('Pool', 'Water', 'water')
-# not yet: add_ray('Pool', 'Incidence 40 degrees', split=...)
-# not yet: add_ray('Pool', 'Incidence 53.12 degrees', split=...)
-# not yet: add_ray('Pool', 'Incidence 70 degrees', split=...)
+tier 11d
+
+axes 2
+step 1e-11 s
+
+optical_table Pool
+  axes 2
+  ambient air
+  size 0.2 m
+slab Water on Pool
+  centre (0.0 m, -0.03 m)
+  width 0.16 m
+  height 0.06 m
+  medium water
+ray "Incidence 40 degrees" on Pool
+  start (-0.041954981558864 m (0.0419549815588639 to 0.04195498155886412), 0.05 m)
+  direction (0.6427876096865393 (0.6427876096865386 to 0.6427876096865401), -0.766044443118978 (0.766044443118977 to 0.7660444431189789))
+  split on
+ray "Incidence 53.12 degrees" on Pool
+  start (-0.06664218362466028 m (0.06664218362466003 to 0.0666421836246605), 0.05 m)
+  direction (0.7998941959598094 (0.7998941959598084 to 0.7998941959598103), -0.6001410461464955 (0.6001410461464943 to 0.6001410461464969))
+  split on
+ray "Incidence 70 degrees" on Pool
+  start (-0.1373738709727311 m (0.1373738709727305 to 0.1373738709727317), 0.05 m)
+  direction (0.9396926207859084 (0.9396926207859075 to 0.9396926207859093), -0.3420201433256688 (0.3420201433256677 to 0.3420201433256699))
+  split on
+
+stop at 6e-10 s

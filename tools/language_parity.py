@@ -273,6 +273,10 @@ def form_side(form):
             names[("body", call.args["name"].value.text)] = getattr(result, "id", result)
             if "x" in kwargs:  # K11, as run.py: a body's place as it was made, which its joints' anchors are taken from
                 names[("place", call.args["name"].value.text)] = kwargs["x"]
+        if call.method in engine_run.NAMED_BY_THEIR_NAME and isinstance(call.args["name"].value, engine_run.F.Text):
+            # as run.py (decision A10.4): a grid, a ring, a bar, a tube or a magnet is named by its own name
+            names[(engine_run.NAMED_BY_THEIR_NAME[call.method], call.args["name"].value.text)] = \
+                call.args["name"].value.text
         if position in labels:
             names[("watch", labels[position])] = result
     return scene, made, ()

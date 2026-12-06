@@ -559,6 +559,152 @@ def _zero_energy(p):
     return Quantity(0.0, JOULE) if isinstance(p.sign, Quantity) else 0.0
 
 
+class MaxwellLine:
+    """Tier 11c (decision A10.4): the field itself as the coordinates of an action, on a line of N cells of side ds.
+
+    In the temporal gauge (phi = 0) the coordinates are A_i = A_y at the nodes of E_y, with E = -dA/dt and
+    B_z = dA/dx. The Maxwell density -1/4 F^2 + J . A, summed over the cells, is the discrete Lagrangian
+
+        L = sum_i ds [eps0/2 A_dot_i^2 - 1/(2 mu0) ((A_(i+1) - A_i)/ds)^2] + sum_i ds J_i A_i
+
+    and its Euler-Lagrange equations, each slope -dU/dA_i taken by a Jet on the two terms that hold A_i, are
+    eps0 A_ddot_i = (A_(i+1) - 2 A_i + A_(i-1)) / (mu0 ds^2) + J_i, the discrete wave equation. Its Stormer-Verlet step
+    (a drift of A by dt A_dot, a kick of p = eps0 ds A_dot by dt (-dU/dA)) is the Yee step: the drift is Faraday's
+    half-step, B' = B - dt curl E, and the kick Ampere-Maxwell's, E' = E + c^2 dt curl B - dt J / eps0 (Stern, Tong,
+    Desbrun and Marsden, "Geometric computational electrodynamics with variational integrators and discrete
+    differential forms", 2015). A on the line is held periodic: the cells wrap."""
+
+    def __init__(self, cells, cell, dt, eps0, mu0):
+        self.n, self.ds, self.dt, self.eps0, self.mu0 = int(cells), float(cell), float(dt), float(eps0), float(mu0)
+        self.a = [0.0] * self.n  # A at the half-steps, held where B is
+        self.a_dot = [0.0] * self.n  # A_dot = -E at the whole steps
+
+    def potential_slope(self, i):
+        """dU/dA_i, U = sum ds / (2 mu0) ((A_(j+1) - A_j)/ds)^2, by a Jet seeded on A_i (A10.2): the two terms that hold
+        A_i, j = i - 1 and j = i."""
+        tag = numbers.new_tag(False)
+        here = numbers.seeded(self.a[i], 1.0, tag)
+        left, right = self.a[(i - 1) % self.n], self.a[(i + 1) % self.n]
+        u = (self.ds / (2.0 * self.mu0)) * (((here - left) / self.ds) * ((here - left) / self.ds)
+                                            + ((right - here) / self.ds) * ((right - here) / self.ds))
+        return numbers.slope(u, tag)
+
+    def step(self, current=None):
+        """One Stormer-Verlet step of the discrete action: drift A, then kick p = eps0 ds A_dot (A10.9)."""
+        self.a = [x + self.dt * v for x, v in zip(self.a, self.a_dot)]
+        mass = self.eps0 * self.ds
+        for i in range(self.n):
+            force = -self.potential_slope(i) + (self.ds * current[i] if current else 0.0)
+            self.a_dot[i] += self.dt * force / mass
+
+    def fields(self, light):
+        """(E_y at the nodes, c B_z at the half nodes), V/m, as the Yee grid holds them."""
+        e = [-v for v in self.a_dot]
+        cb = [light * (self.a[(i + 1) % self.n] - self.a[i]) / self.ds for i in range(self.n)]
+        return e, cb
+
+
+def yee_against_the_action(cells=64, courant=0.5, steps=40, width=6.0):
+    """Tier 11c (decision A10.4): the engine's Yee grid (a line, periodic, E_y and c B_z) and the Stormer-Verlet step of
+    the discrete Maxwell action, from the same painted E_y and no B, after `steps` steps: the largest difference of E
+    and of c B, each over the largest |E|. Rounding alone separates them."""
+    from physics.electromagnetism.fields_that_move.yee import YeeGrid, LIGHT
+
+    grid = YeeGrid((cells,), 1.0, courant, boundary="periodic", polarization="in plane")
+    centre = 0.5 * cells
+
+    def bump(place):
+        return math.exp(-((place[0] - centre) / width) ** 2)
+
+    grid.paint("E", 1, bump)
+    line = MaxwellLine(cells, grid.cell, grid.dt, grid.eps0, 1.0 / (grid.eps0 * LIGHT * LIGHT))
+    line.a_dot = [-grid.E[1][i] for i in range(cells)]
+    for _ in range(steps):
+        grid.step()
+        line.step()
+    e, cb = line.fields(LIGHT)
+    big = max(abs(x) for x in grid.E[1][:cells]) or 1.0
+    de = max(abs(x - y) for x, y in zip(e, grid.E[1][:cells])) / big
+    db = max(abs(x - y) for x, y in zip(cb, grid.cB[2][:cells])) / big
+    return de, db
+
+
+def optical_length(points, indices):
+    """Fermat's action for a ray of straight pieces (decision A10.5): S = sum n_k |P_(k+1) - P_k|, the optical length,
+    in either arithmetic, its duals carried (A10.2)."""
+    total = None
+    for k, n in enumerate(indices):
+        d = points[k + 1] - points[k]
+        term = n * numbers.sqrt(d.dot(d))
+        total = term if total is None else total + term
+    return total
+
+
+def _offset(shape, at):
+    """How far `at` lies off a surface: (p - point) . normal for a flat, |p - centre| - radius for a round one."""
+    if hasattr(shape, "normal"):
+        return abs((at - shape.point).dot(shape.normal).value)
+    return abs((at - shape.centre).magnitude().value - shape.radius.value)
+
+
+def fermat_corners(table):
+    """Tier 11d (decision A10.5): each corner of each ray the engine traced on `table`, against Fermat's principle.
+
+    A corner P on a surface is where the ray's optical length S = n_a |P - P_prev| + n_b |P_next - P| is stationary
+    for P moved along the surface: dS/dxi = 0 for P + xi t, t the surface's tangent there. That is Snell's law,
+    n_a sin(theta_a) = n_b sin(theta_b), and for a mirror the law of reflection. dS/dxi is taken by a dual seeded on xi,
+    in the proven arithmetic. Returns [(ray, corner, event, dS/dxi, the larger index)]."""
+    surfaces = table.surfaces()
+    found = []
+    for ray, traced in table.paths().items():
+        for _wavelength, paths in traced:
+            for path in paths:
+                if not hasattr(path, "indices"):  # a ray through the road's strata (A11.61): its own check
+                    continue
+                for j in range(1, len(path.points) - 1):
+                    event = path.events[j - 1]
+                    named = event.split(" at ", 1)[1] if " at " in event else None
+                    if named is None or event.startswith("absorbed"):
+                        continue
+                    at = path.points[j]
+                    candidates = [s for s in surfaces if s.name == named] or surfaces
+                    surface = min(candidates, key=lambda s: _offset(s.shape, at))
+                    normal = surface.shape.normal_at(at)
+                    tangent = Vector(-normal[1], normal[0]) if at.axes == 2 else None
+                    if tangent is None:
+                        continue
+                    tag = numbers.new_tag(True)
+                    xi = numbers.seeded(Quantity(0.0, METRE), Quantity(1.0, DIMENSIONLESS), tag)
+                    moved = at + xi * tangent
+                    s = optical_length([path.points[j - 1], moved, path.points[j + 1]],
+                                       [path.indices[j - 1], path.indices[j]])
+                    slope = numbers.slope(s, tag, METRE)
+                    larger = max(abs(path.indices[j - 1].value), abs(path.indices[j].value))
+                    found.append((ray, j, event, slope, larger))
+    return found
+
+
+def fermat_crossing_check(record):
+    """Tier 11d (decision A10.5): the least-time path of a Fermat record (A11.86) against its action,
+    S(xi) = |P(xi) - A| / v1 + |B - P(xi)| / v2 with P(xi) = X + xi u on the boundary, at the engine's crossing X:
+    (dS/dxi, d2S/dxi2), by nested duals in the proven arithmetic. dS/dxi encloses 0 where X is stationary, and
+    d2S/dxi2 > 0 where it is the least time."""
+    from simulation.optics import least_time_crossing
+    crossing, _time = least_time_crossing(record)
+    along = (1.0 / record["along"].magnitude()) * record["along"]
+    slow1, slow2 = (1.0 / v for v in record["speeds"])
+    one = Quantity(1.0, DIMENSIONLESS)
+    inner = numbers.new_tag(True)
+    outer = numbers.new_tag(True)  # a later seed: the outer dual
+    xi = numbers.seeded(numbers.seeded(Quantity(0.0, METRE), one, inner), one, outer)
+    place = crossing + xi * along
+    a, b = place - record["start"], record["end"] - place
+    s = slow1 * numbers.sqrt(a.dot(a)) + slow2 * numbers.sqrt(b.dot(b))
+    d1 = numbers.slope(s, outer, METRE)  # a dual of the inner seed: its range is dS/dxi
+    d2 = numbers.slope(d1, inner, METRE)
+    return d1, d2
+
+
 def _cross(a, b):
     return numbers.vector(a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
 

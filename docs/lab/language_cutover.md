@@ -607,3 +607,55 @@ agree.
 | BAR_ON_RAILS | E falls from 0.2 J to 0.00366 J; the Rayleigh force breaks the time shift and p_x; the work-energy theorem agrees (dT -0.196337 J) |
 | MAGNET_THROUGH_A_RING | p_Q = L I + Phi = 3.98493e-7 Wb at 0.3 s, I = 0.004165 A; the resistance takes p_Q |
 | LENZ_REVERSED | s = -1: I grows to -1.12e6 A at 3 ms; the Rayleigh force feeds energy in |
+
+## Tier 11c: the field as a coordinate (2026-12-06, decision A10.4)
+
+The action holds the field on the grid. The Yee step is the Stormer-Verlet step of the discrete Maxwell action.
+
+| program | parity (`--action --short`) | difference |
+|---|---|---|
+| GRAVITY_AT_LIGHT_SPEED | equal | none |
+| CAVITY_STANDING_WAVE | equal runs, other calls | a place on the grid: floats in the preset, metres in the program |
+| SHEETS_IN_ONE_DIMENSION | equal runs, other calls | the grid's origin: floats in the preset, metres in the program |
+| SLOW_LIGHT_UNIVERSE | equal runs, other calls | the grid's origin, as above |
+| FLASH_IN_FLATLAND, PAINT_B_WATCH_E, RADIO_ANTENNA_RADIATES | partly | a grid of two axes: the slot `cells` holds one count |
+| PULSE_CROSSES_THE_GRID, PUSH_A_LONG_ROD | partly | `paint_field`, `release_field` and `set_velocity` have no rows |
+| DIPOLE_RADIATES, RETARDED_NEWS, THIRD_LAW_FAILS_AND_THE_FIELD_PAYS | partly | a moving charge's object is made by no recorded call |
+
+The Scene now takes the origin of a line grid as one quantity. Before, it took a tuple alone.
+
+### The principles report on three programs
+
+| program | what the report says |
+|---|---|
+| CAVITY_STANDING_WAVE | the Yee step against the action's step on 490 cells at S = 1: 1.5e-14 of max E in E and in c B, agree to rounding |
+| SHEETS_IN_ONE_DIMENSION | the same check on 1024 cells at S = 1: 1.5e-14; the source is the term J . A |
+| SLOW_LIGHT_UNIVERSE | 400 cells at S = 0.5: 1.2e-14 in E, 9.9e-15 in c B; the slow light changes dt alone, so S is the same |
+
+## Tier 11d: rays by Fermat's action (2026-12-06, decision A10.5)
+
+A ray's action is its optical length, S = integral n |dx|. The report checks each corner of each traced ray: the
+range of dS/dxi along the surface holds 0.
+
+| program | parity (`--action --short`) | Fermat check |
+|---|---|---|
+| PTOLEMY_AGAINST_SNELL | equal runs, other calls | 16 of 16 corners; largest dS/dxi / n 1.5e-12 |
+| BREWSTERS_ANGLE | equal runs, other calls | 13 of 13 corners; 1.6e-11 |
+| LIGHT_SLOWER_IN_WATER | equal runs, other calls | 2 of 2 corners; 1.1e-16 |
+| KEPLERS_TELESCOPE | equal runs, other calls | 20 of 20 corners; 3.9e-8 (the ranges of the lenses) |
+| COMPOUND_MICROSCOPE | equal runs, other calls | 16 of 16 corners; 1.7e-9 |
+| LIFEGUARD_FERMAT | equal runs, other calls | dS/dxi <= 3.3e-16 s/m, d2S/dxi2 = 0.0475 s/m^2: least time |
+| MIRAGE_ON_A_HOT_ROAD | equal runs, other calls | the strata: not read yet |
+| POISSONS_SPOT, SLIT_NARROWED | equal runs, other calls | the wave bench: the sum over paths, no corner |
+| 13 others | partly or no program | rays with wavelengths, interference rows, two by hand |
+
+In each of the 9 programs, the one other call is `set_axes 2`. The program states the axes. The preset gets them from
+the table, because a scene with a table and no body now takes the axes of the table.
+
+### The principles report on three programs
+
+| program | what the report says |
+|---|---|
+| PTOLEMY_AGAINST_SNELL | S = integral n |dx|; Snell's law as the Noether momentum along the water's surface; 16 corners stationary |
+| LIFEGUARD_FERMAT | the crossing: dS/dxi holds 0, d2S/dxi2 = 0.0475 s/m^2 > 0, the least time |
+| KEPLERS_TELESCOPE | 20 corners stationary; the largest dS/dxi / n is 3.9e-8, from the ranges of the lenses' faces |

@@ -1,12 +1,34 @@
 scene "A road that looks wet"
-axes 1
-tier 11d
-step 1e-08 s
-stop at 1.4e-06 s
+  description "Air over a road at 50 degrees C under air at 30: its index rises 1.64e-5 across the lowest 10 cm. Rays from an eye 1.5 m up that head down at less than 0.328 degrees turn back before they reach it: the sky is seen on the road from about 260 m ahead."
+  follow "Hot road"
+  view systems
 
-# not yet: add_optical_table('Hot road')
-# not yet: add_hot_road('Hot road', 'Air over the road')
-# not yet: add_ray('Hot road', 'Eye, slope -0.0050')
-# not yet: add_ray('Hot road', 'Eye, slope -0.0054')
-# not yet: add_ray('Hot road', 'Eye, slope -0.0058')
-# not yet: add_ray('Hot road', 'Eye, slope -0.0060')
+tier 11d
+
+axes 2
+step 1e-08 s
+
+optical_table "Hot road"
+  axes 2
+  ambient air
+hot_road "Air over the road" on "Hot road"
+  road_celsius 50.0
+  air_celsius 30.0
+  thickness 0.1 m
+  top 3.0 m
+  length 400.0 m
+  layers 8
+ray "Eye, slope -0.0050" on "Hot road"
+  start (0.0 m, 1.5 m)
+  direction (1.0, -0.005)
+ray "Eye, slope -0.0054" on "Hot road"
+  start (0.0 m, 1.5 m)
+  direction (1.0, -0.0054)
+ray "Eye, slope -0.0058" on "Hot road"
+  start (0.0 m, 1.5 m)
+  direction (1.0, -0.0058)
+ray "Eye, slope -0.0060" on "Hot road"
+  start (0.0 m, 1.5 m)
+  direction (1.0, -0.006)
+
+stop at 1.4e-06 s

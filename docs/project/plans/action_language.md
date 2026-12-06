@@ -843,3 +843,78 @@ FARADAYS_RING_1831 (with one `# not yet:` line). The four presets have no eviden
 Parity (`language_parity.py --tier 11b --action`, full runs), 3 whole programs: 2 equal, 1 with equal runs and
 other calls (LENZ_REVERSED: the sign comes before the body). The Euler-Lagrange accelerations agree in BAR_ON_RAILS.
 The two programs of a ring have no body with a mass, so the check has no acceleration to compare.
+
+A10.4. Tier 11c lowers through the IR. The field itself is a coordinate of the action.
+
+The density is L = -1/4 F_munu F^munu + J . A = eps0/2 |E|^2 - 1/(2 mu0) |B|^2 + J . A - rho phi. We use the temporal
+gauge, phi = 0. Thus the coordinates are the values of A on the nodes of the grid, with E = -A_dot and B = curl A.
+The sum over the cells gives the discrete Lagrangian:
+
+    L = sum ds^d [eps0/2 |A_dot|^2 - 1/(2 mu0) |curl_h A|^2] + sum ds^d J . A
+
+curl_h is the difference across one cell. The Euler-Lagrange equations are Ampere-Maxwell's law,
+eps0 A_ddot = -(1/mu0) curl_h^T curl_h A + J. Faraday's law is B = curl A itself.
+
+The Yee grid is a discretization of this action, not a label. Its step is the Stormer-Verlet step of the discrete L.
+The drift of A is Faraday's half-step, and the kick of p = eps0 ds A_dot is Ampere-Maxwell's half-step (Stern, Tong,
+Desbrun and Marsden, 2015).
+
+`action_world.MaxwellLine` makes this step from L. It takes each slope -dU/dA_i by a Jet
+on the two terms of L that hold A_i. `action_world.yee_against_the_action` starts the engine's `YeeGrid` and
+MaxwellLine from the same E. After 100 steps the two agree to rounding: 1.5e-14 of the largest |E| on 490 cells at
+S = 1, and 4.6e-15 on 64 cells at S = 0.5.
+
+A field source is the term J . A. A charge on a given path is a source too. Its field by Lienard and Wiechert solves
+the Euler-Lagrange equations of the field, and the path is given, not varied. A probe, a painted field and its release
+are apparatus and initial data. The residual gauge (chi constant in t) gives Gauss's law as its Noether charge.
+
+The principles report has a section "Fields (Maxwell)". It gives the density, the gauge, the discrete L, the
+equations, the symmetries and the check on each line grid of the program. The check uses a periodic line with the
+cells and the Courant number of the program.
+
+`tools/migrate.py` now writes a grid, a source and a probe on a line. A grid of two or three axes needs a count for
+each axis, and the slot holds one. Thus FLASH_IN_FLATLAND, PAINT_B_WATCH_E and RADIO_ANTENNA_RADIATES wait. The
+programs that `migrate.py` cannot write (a moving charge's object, by hand) keep their old text.
+
+Parity (`language_parity.py --tier 11c --action --short`): 4 whole programs. GRAVITY_AT_LIGHT_SPEED is equal. Three
+programs have equal runs and other calls: CAVITY_STANDING_WAVE, SHEETS_IN_ONE_DIMENSION and SLOW_LIGHT_UNIVERSE. The
+preset gives a place on the grid as plain floats, and the program gives it as quantities in metres. The
+Euler-Lagrange accelerations agree in all 4.
+
+A10.5. Tier 11d lowers through the IR. Fermat's principle is an action principle for rays.
+
+The action of a ray is its optical length, S = integral n(x) |dx|. S is stationary for the true ray, with the ends
+held. S is homogeneous of degree one in the rate, so its Hessian is singular. The regular form is
+L = 1/2 n(x)^2 |x'|^2 in a parameter sigma with ds = n dsigma. It gives the same rays, the geodesics of the metric
+n^2 |dx|^2 (Jacobi). The Euler-Lagrange equation is d/ds (n dx/ds) = grad n.
+
+- Where n does not change along a surface, the translation along it is a symmetry. L keeps its Noether momentum n dx/ds
+  along the surface: Snell's law, n1 sin(theta1) = n2 sin(theta2). A mirror keeps the angle.
+- A table's media are the terms of n(x). A ray is a stationary path of S. A Fermat path (A11.86) is the action
+  S = |P - A| / v1 + |B - P| / v2 with P on the boundary.
+- The wave bench is the sum over paths of exp(i k S) (Huygens and Fresnel). Its stationary paths are the rays.
+
+`action_world.fermat_corners` checks each corner of each traced ray. It moves the corner P along the surface,
+P + xi t, and takes dS/dxi by a dual in the proven arithmetic. `action_world.fermat_crossing_check` takes dS/dxi and
+d2S/dxi2 of a Fermat path at the engine's crossing by nested duals. The principles report has a section
+"Rays (Fermat)" with these checks.
+
+Results: in each of the 67 corners of the five programs with traced rays, the range of dS/dxi holds 0. The largest
+|dS/dxi| / n is 3.9e-8 (KEPLERS_TELESCOPE, the ranges of its lenses). For LIFEGUARD_FERMAT, |dS/dxi| <= 3.3e-16 s/m
+and d2S/dxi2 = 0.0475 s/m^2 > 0, so the crossing is the least time. The check does not read the strata of the hot road yet.
+
+The language changed in three places.
+
+1. A scene with no body takes the axes of its optical table, or 2 for a wave bench.
+   Before, the scene kept 1 axis, and the checker refused the vectors of the table's rows (E420).
+2. The optical table and the wave bench are named by their names (`run.NAMED_BY_THEIR_NAME`), as a grid is.
+3. The temperatures of the hot road are `quantity 1`, as the Scene takes them. Before, the slot was a number.
+
+`tools/migrate.py --tier 11d` writes 9 programs whole. The checker refuses OPTICAL_FIBRE (E301).
+
+11 programs wait. The row of `add_ray` has no slot for `wavelengths`. The interference rows (a gap, plates, a film
+wedge, Newton's rings, a double slit) have no recorded form yet. Two programs need a person: an index given as a
+figure where the slot takes a word.
+
+Parity (`language_parity.py --tier 11d --action --short`): the 9 programs of the corpus have equal runs and other
+calls. The program states `axes 2`, and the preset gets its axes from the table.

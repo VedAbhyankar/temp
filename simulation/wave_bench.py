@@ -86,6 +86,8 @@ class WaveBenchMixin:
 
     def add_wave_bench(self, name):
         """A bench of steady wave patterns on the scene's clock (A11.82)."""
+        if self.axes < 2 and not self._objects:  # decision A10.5: a scene of a bench alone takes its plane
+            self.set_axes(2)
         return self.add_system(WaveBench(name))
 
     def wave_bench(self, name):

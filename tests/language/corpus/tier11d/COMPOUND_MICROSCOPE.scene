@@ -1,13 +1,42 @@
 scene "The compound microscope"
-axes 1
-tier 11d
-step 1e-11 s
-stop at 1e-09 s
+  description "An objective of 10.7 mm focal length makes a real image, six times larger, of a specimen 12.5 mm before it; an eyepiece of 26 mm looks at that image. Rays from one point of the specimen leave the eyepiece within half a degree of parallel."
+  follow Microscope
+  view systems
 
-# not yet: add_optical_table('Microscope', size=...)
-# not yet: add_lens('Microscope', 'Objective')
-# not yet: add_lens('Microscope', 'Eyepiece')
-# not yet: add_ray('Microscope', 'From the specimen 1')
-# not yet: add_ray('Microscope', 'From the specimen 2')
-# not yet: add_ray('Microscope', 'From the specimen 3')
-# not yet: add_ray('Microscope', 'From the specimen 4')
+tier 11d
+
+axes 2
+step 1e-11 s
+
+optical_table Microscope
+  axes 2
+  ambient air
+  size 0.25 m
+lens Objective on Microscope
+  centre (0.0 m, 0.0 m)
+  first_radius 0.010336 m
+  second_radius 0.010336 m
+  thickness 0.004 m
+  aperture 0.003 m
+  medium n_bk7
+lens Eyepiece on Microscope
+  centre (0.1011 m, 0.0 m)
+  first_radius 0.02584 m
+  second_radius 0.02584 m
+  thickness 0.006 m
+  aperture 0.0075 m
+  medium n_bk7
+ray "From the specimen 1" on Microscope
+  start (-0.0125 m, 0.0002 m)
+  direction (0.9993908270190957 (0.9993908270190955 to 0.9993908270190962), -0.03489949670250097 (0.03489949670250094 to 0.03489949670250101))
+ray "From the specimen 2" on Microscope
+  start (-0.0125 m, 0.0002 m)
+  direction (0.9998476951563912 (0.999847695156391 to 0.9998476951563917), -0.017452406437283515 (0.017452406437283494 to 0.017452406437283526))
+ray "From the specimen 3" on Microscope
+  start (-0.0125 m, 0.0002 m)
+  direction (0.9998476951563912 (0.999847695156391 to 0.9998476951563917), 0.017452406437283515 (0.017452406437283494 to 0.017452406437283526))
+ray "From the specimen 4" on Microscope
+  start (-0.0125 m, 0.0002 m)
+  direction (0.9993908270190957 (0.9993908270190955 to 0.9993908270190962), 0.03489949670250097 (0.03489949670250094 to 0.03489949670250101))
+
+stop at 1e-09 s

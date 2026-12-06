@@ -48,6 +48,7 @@ from language_parity import _bind, _freeze, _leaves_fresh_state, _norm  # noqa: 
 from scene_recorder import Recorder  # noqa: E402
 from simulation.scene import SaturatingRepose  # noqa: E402  (tools/ reads simulation/)
 from simulation.surfaces import Coefficient  # noqa: E402
+from simulation.scene import METRE, Quantity  # noqa: E402  (decision A10.4: a place in metres)
 
 CORPUS = ROOT / "tests" / "language" / "corpus"
 HAND_WRITTEN = ("LAUNCH_45", "PROJECTILE_IN_COMPONENTS", "BALL_DROP")  # M1: the programs written by hand keep their text
@@ -207,11 +208,39 @@ def _special(method, full):
             raise Unwritten("friction: Dieterich's law of repose has no slots yet (A8.24)")
         own.update(repose_from=repose.mu0, repose_to=repose.mu_inf, repose_time=repose.tau)
         return row, row.calls[1], own
+    if method == "add_field_grid":  # decision A10.4: the cells and the origin are tuples the table's builds make
+        if len(full["cells"]) != 1:
+            raise Unwritten("field_grid: a grid of two or three axes needs a count for each axis (the slot holds one)")
+        if full.get("polarization") not in (None, "in plane"):
+            raise Unwritten("field_grid: the slot of the polarization is not in the row yet (A11.42)")
+        row = _row("field_grid")
+        own = {"name": full["name"], "cells": int(full["cells"][0]), "cell": full["cell"],
+               "courant": float(full.get("courant", 0.5)), "boundary": full.get("boundary") or "periodic"}
+        if full.get("origin") is not None:
+            own["origin"] = _metres(full["origin"][0])
+        return row, row.calls[0], own
+    if method in ("add_field_source", "add_probe"):  # decision A10.4: `at` is a tuple of floats or quantities
+        if len(full["at"]) != 1:
+            raise Unwritten(f"{method}: a place on a grid of two or three axes is not written yet")
+        row = _row("field_source" if method == "add_field_source" else "probe")
+        own = {"name": full["name"], "grid": full["grid"], "place": _metres(full["at"][0])}
+        if method == "add_field_source":
+            own.update(kind=full["kind"], component=int(full["component"]), amplitude=full["amplitude"],
+                       angular_frequency=full.get("angular_frequency"), width=full.get("width"),
+                       delay=full.get("delay"))
+            if full.get("phase"):
+                own["phase"] = float(full["phase"])
+        return row, row.calls[0], own
     if method == "set_restitution" and hasattr(full.get("e"), "coefficient"):
         row, law = _row("restitution"), full["e"]
         own = {slot: getattr(law, slot) for slot in ("coefficient", "exponent", "unit", "lowest", "highest")}
         return row, row.calls[2], own
     return None
+
+
+def _metres(x):
+    """A place's coordinate as a quantity of metres: the Scene takes plain floats as metres (A11.42)."""
+    return x if hasattr(x, "dimension") else Quantity(float(x), METRE)
 
 
 def _is_default(value, default):
@@ -345,6 +374,8 @@ def _text(row, slot, value, names):
     if kind.startswith("text") or kind == "name" or kind.startswith("name "):
         return _name(value)
     if kind.startswith("word"):
+        if not isinstance(value, str):  # a figure where the slot takes a word (an index for a medium): by hand
+            raise Unwritten(f"{row.word}: the slot {slot} takes a word, and the call gives {type(value).__name__}")
         for word, info in spec.get("words", {}).items():
             if value == word or value == info.get("engine"):
                 return word
@@ -565,13 +596,16 @@ def _program(preset, scene, calls):
         explicit, full = _bind(method, args, kwargs)
         if not _leaves_fresh_state(method, explicit):
             kept.append((method, explicit, full, result))
+        if method in ("add_field_grid", "add_optical_table", "add_wave_bench"):  # decisions A10.4, A10.5: named by name
+            names[full["name"]] = full["name"]
         if getattr(result, "id", None) is not None and isinstance(getattr(result, "name", None), str):
             names[result.id] = result.name
             if full.get("x") is not None:  # the place the body was made at: a joint's anchor is read against it
                 PLACES[result.id] = full["x"]
     title = preset.name.replace("\\", "\\\\").replace('"', '\\"')
+    axes = scene.axes  # decision A10.5: a scene of an optical table or a bench alone has the table's axes
     lines = [f'scene "{title}"'] + _annotations(preset) + [
-        f"axes {scene.axes}", f"tier {preset.tier}", f"step {_quantity(scene.step_size)}"]
+        f"axes {axes}", f"tier {preset.tier}", f"step {_quantity(scene.step_size)}"]
     missing, pending, body, entries = [], [], [], []
     statements = _Statements(scene.axes, names)
     for method, explicit, full, result in kept:

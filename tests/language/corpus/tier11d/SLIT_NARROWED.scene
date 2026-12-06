@@ -1,10 +1,28 @@
 scene "A slit narrowed to a few wavelengths"
-axes 1
-tier 11d
-step 0.001 s
-stop at 0.002 s
+  description "Light through a slit of 60, then 20, then 3 wavelengths, 100 wavelengths behind it. The ray model's sharp shadow holds the light while the Fresnel number is large and loses it near 1: the share of the power inside the geometric image falls from 0.94 to 0.87 to 0.09, and the blur the rays declare, lambda z / a, brings it to 0.90 or more."
+  follow "Slit narrowed"
+  view systems
 
-# not yet: add_wave_bench('Slit narrowed')
-# not yet: add_slit('Slit narrowed', 'Slit of 60 wavelengths')
-# not yet: add_slit('Slit narrowed', 'Slit of 20 wavelengths')
-# not yet: add_slit('Slit narrowed', 'Slit of 3 wavelengths')
+tier 11d
+
+axes 2
+step 0.001 s
+
+wave_bench "Slit narrowed"
+slit "Slit of 60 wavelengths" on "Slit narrowed"
+  width 2.9999999999999997e-05 m
+  wavelength 5e-07 m
+  distance 5e-05 m
+  half_screen 0.0001 m
+slit "Slit of 20 wavelengths" on "Slit narrowed"
+  width 9.999999999999999e-06 m
+  wavelength 5e-07 m
+  distance 5e-05 m
+  half_screen 0.0001 m
+slit "Slit of 3 wavelengths" on "Slit narrowed"
+  width 1.5e-06 m
+  wavelength 5e-07 m
+  distance 5e-05 m
+  half_screen 0.0001 m
+
+stop at 0.002 s

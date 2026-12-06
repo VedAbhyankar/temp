@@ -1,8 +1,23 @@
 scene "The lifeguard's quickest path: Snell's law from least time"
-axes 1
-tier 11d
-step 0.001 s
-stop at 0.002 s
+  description "A lifeguard 20 m from the waterline runs at 7 m/s on sand and swims at 2 m/s. The quickest path to a swimmer 10 m out and 30 m along crosses the waterline at 27.62 m and takes 10.01 s, 1.10 s less than the straight line; sin(theta1) / sin(theta2) equals the ratio of the speeds, 3.5: the same law that bends light."
+  follow Beach
+  view systems
 
-# not yet: add_optical_table('Beach', ambient=..., size=...)
-# not yet: add_fermat_path('Beach', 'Lifeguard to swimmer')
+tier 11d
+
+axes 2
+step 0.001 s
+
+optical_table Beach
+  axes 2
+  ambient vacuum
+  size 60.0 m
+fermat_path "Lifeguard to swimmer" on Beach
+  start (0.0 m, 20.0 m)
+  finish (30.0 m, -10.0 m)
+  point (0.0 m, 0.0 m)
+  along (1.0, 0.0)
+  first_speed 7.0 m/s
+  second_speed 2.0 m/s
+
+stop at 0.002 s

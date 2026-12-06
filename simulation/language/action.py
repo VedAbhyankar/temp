@@ -69,13 +69,40 @@ IMPACT_LAWS = {"elastic": 1.0, "stick": 0.0}
 ROCKET_CALLS = ("add_stage", "set_thrust_turning")
 STEP_BY_ACTION = True  # the bodies with a mass step by their action (A10.9); tools/language_parity.py turns it off
 # for the side it compares against, today's closed forms
-ACTION_TIERS = ("0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "11a", "11b")  # the tiers whose programs lower through
+ACTION_TIERS = ("0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "11a", "11b", "11c", "11d")  # the tiers whose programs lower through
 # the IR (section 5; Tier 2 in A5, 3 and 4 in A6, 5 to 7 in A7, 8 and 9 in A8, 11a in A9.2, 11b in A10.3)
 # Tier 11b (decision A10.3): a ring is a circuit, its charge Q a coordinate with Q_dot = I. A ring and the magnets the
 # bodies carry have L = 1/2 L_s Q_dot^2 + Q_dot Phi(x) (the flux of each magnet through the ring), and the ring's
 # resistance is the Rayleigh function 1/2 R Q_dot^2. Euler-Lagrange gives Faraday's law, L_s I_dot + R I = -dPhi/dt,
 # and the push I dPhi/dx on the magnet. A bar on rails is the limit L_s -> 0 of its circuit: the Rayleigh function
 # 1/2 (B l)^2 / R v^2. Lenz's law reversed (A11.21) is the Rayleigh function with the sign -1: it feeds energy in.
+# Tier 11c (decision A10.4): the field is a coordinate. In the temporal gauge (phi = 0) the coordinates are the values
+# of A on the grid's nodes, and the Maxwell density -1/4 F^2 + J . A summed over the cells is the discrete Lagrangian.
+# The Yee step is its Stormer-Verlet step (action_world.MaxwellLine). A field source is a term J . A; a probe reads the
+# field; a painted field and its release are initial data. A charge on a given path is a source whose field, by
+# Lienard and Wiechert, solves the field's Euler-Lagrange equations; the path itself is given, not varied.
+FIELD_CALLS = {"add_field_grid": "field", "add_field_source": "current", "paint_field": "field data",
+               "release_field": "field data", "add_probe": "probe", "add_driven_charge": "driven charge",
+               "set_field_formulation": "formulation", "set_speed_of_light": "speed of light"}
+# Tier 11d (decision A10.5): Fermat's principle is an action principle for rays. A ray's action is its optical length,
+# S = integral n(x) |dx|, made stationary with its ends held. A table's media are the terms of n(x); a ray is a path of
+# that action, its corners where S is stationary along each surface (Snell's law, the law of reflection). The wave
+# bench is the sum over paths of exp(i k S): its stationary paths are the rays, and the rest is diffraction.
+OPTICS_CALLS = {"add_optical_table": "optical medium", "add_slab": "index", "add_lens": "index", "add_prism": "index",
+                "add_drop": "index", "add_coating": "index", "add_hot_road": "index", "add_mirror": "mirror",
+                "add_ray": "ray", "add_beam": "ray", "add_fermat_path": "fermat path", "add_wave_bench": "waves",
+                "add_slit": "waves", "add_double_slit": "waves", "add_disc": "waves", "add_gap": "waves",
+                "add_plates": "waves", "add_film_wedge": "waves", "add_newtons_rings": "waves",
+                "set_optics_what_if": "what if"}
+OPTICS_LABELS = {
+    "optical medium": "the ambient index n0 of the table: the term n0 |dx| of S = integral n ds",
+    "index": "a region of index n: its term of n(x) in S = integral n ds (the hot road's strata: n(y))",
+    "mirror": "a mirror: a surface where S is stationary with the ray on one side (the law of reflection)",
+    "ray": "a ray: a stationary path of S = integral n ds from its start along its direction (Fermat)",
+    "fermat path": "a path of least time, S = |P - A| / v1 + |B - P| / v2, P on the boundary (A11.86)",
+    "waves": "the sum over paths of exp(i k S): Huygens and Fresnel; its stationary paths are Fermat's rays",
+    "what if": "a what if of optics, bent in the media or the law (A11.78)",
+}
 INDUCTION_CALLS = ("add_ring", "carry_magnet", "add_bar_on_rails", "add_copper_tube", "drive_ring",
                    "drive_ring_alternating", "add_coil", "ramp_solenoid")
 # Tier 11a (decision A9.2): a charge q in given fields has L = 1/2 m |v|^2 - q phi(x) + q A(x) . v (SI units, as the
@@ -389,6 +416,33 @@ def from_form(form: F.Form) -> ActionWorld:
             else:
                 terms.append(Part("circuit part", f"{name}: {method} (Tier 11b), not in the action's arithmetic yet",
                                   (), data, index))
+        elif method in OPTICS_CALLS:  # Tier 11d (decision A10.5)
+            kind = OPTICS_CALLS[method]
+            data = {k: a.value for k, a in call.args.items()}
+            name = _text(data.get("name")) if "name" in data else method
+            if kind == "what if":
+                apparatus.append(Part("setting", method, data={}, origin=index))
+            else:
+                terms.append(Part(kind, f"{name}: {OPTICS_LABELS[kind]}", (), data, index))
+        elif method in FIELD_CALLS:  # Tier 11c (decision A10.4)
+            kind = FIELD_CALLS[method]
+            data = {k: a.value for k, a in call.args.items()}
+            name = _text(data.get("name")) if "name" in data else method
+            if kind == "field":
+                terms.append(Part("field", f"{name}: the field A on the grid's nodes, coordinates of the action; L = "
+                                  "sum ds^d [eps0/2 |A_dot|^2 - 1/(2 mu0) |curl A|^2], the Maxwell density -1/4 F^2 "
+                                  "summed over the cells (temporal gauge, phi = 0)", (), data, index))
+            elif kind == "current":
+                terms.append(Part("current", f"{name}: a given current J on the grid, the term J . A of L",
+                                  (), data, index))
+            elif kind == "driven charge":
+                terms.append(Part("current", f"{name}: a charge on a given path, the current J = q v delta(x - r(t)) "
+                                  "of the term J . A; its field by Lienard and Wiechert solves the field's "
+                                  "Euler-Lagrange equations (the path is given, not varied)", (), data, index))
+            elif kind in ("probe", "field data"):
+                apparatus.append(Part("apparatus", method, data={}, origin=index))
+            else:
+                apparatus.append(Part("setting", method, data={}, origin=index))
         elif method == "set_lenz_sign":
             sign = _value(call, "sign")
             sign = getattr(sign, "args", {}).get("number", sign)

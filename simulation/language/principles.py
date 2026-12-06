@@ -359,6 +359,85 @@ def _verdict(verdict):
     return f"broken{tail}"
 
 
+def rays(world, scene):
+    """Tier 11d (decision A10.5): Fermat's principle as the action of a ray, and each traced corner against it."""
+    from simulation import action_world
+    pairs = [("action", "S = integral n(x) |dx|, the optical length, stationary with the ends held (Fermat)"),
+             ("regular form", "L = 1/2 n(x)^2 |x'|^2 in a parameter sigma with ds = n dsigma: the same rays, the "
+                              "geodesics of the metric n^2 |dx|^2 (Jacobi)"),
+             ("Euler-Lagrange", "d/ds (n dx/ds) = grad n: the ray bends toward a larger n (the hot road's mirage)"),
+             ("Noether", "n independent of x along a surface: p = n dx/ds along it is kept, Snell's law "
+                         "n1 sin(theta1) = n2 sin(theta2); a mirror keeps the angle"),
+             ("waves", "the sum over paths of exp(i k S) gives the wave bench; its stationary points are the rays")]
+    lines = table.keys(pairs)
+    if scene is None:
+        return lines
+    rows = []
+    for system in scene.systems():
+        if not hasattr(system, "paths"):
+            continue
+        corners = action_world.fermat_corners(system)
+        if corners:
+            worst = max(max(abs(r[3].lower), abs(r[3].upper)) / r[4] for r in corners)
+            held = sum(1 for r in corners if r[3].lower <= 0.0 <= r[3].upper)
+            rows.append((system.name, f"{len(corners)} corners", f"{worst:.1e}",
+                         f"{held} of {len(corners)} enclose 0" + (": Snell's law, stationary S" if held == len(corners)
+                                                                  else ": NOT stationary")))
+        for name, record in getattr(system, "fermat", {}).items():
+            d1, d2 = action_world.fermat_crossing_check(record)
+            least = d2.lower > 0.0
+            rows.append((name, "the crossing", f"{max(abs(d1.lower), abs(d1.upper)):.1e} s/m",
+                         ("encloses 0" if d1.lower <= 0.0 <= d1.upper else "NOT 0")
+                         + (f"; d2S = {_shown(d2)}: least time" if least else "")))
+    if rows:
+        lines += [""] + table.columns(("table or path", "where", "|dS/dxi| / n", "verdict"), rows)
+    return lines
+
+
+def fields(world):
+    """Tier 11c (decision A10.4): the field as the coordinates of the action, the Yee step as its Stormer-Verlet step,
+    and a check of that on each line grid: the engine's YeeGrid against the discrete action's own step."""
+    from simulation import action_world
+    pairs = [("density", "L = -1/4 F_munu F^munu + J . A = eps0/2 |E|^2 - 1/(2 mu0) |B|^2 + J . A - rho phi (SI)"),
+             ("gauge", "temporal, phi = 0: the coordinates are A on the grid's nodes, E = -A_dot, B = curl A"),
+             ("discrete L", "sum over cells ds^d [eps0/2 |A_dot|^2 - 1/(2 mu0) |curl_h A|^2] + sum ds^d J . A, curl_h "
+                            "the difference across one cell"),
+             ("Euler-Lagrange", "eps0 A_ddot = -(1/mu0) curl_h^T curl_h A + J: Ampere-Maxwell; Faraday's law is "
+                                "B = curl A itself"),
+             ("Noether", "the residual gauge A -> A + grad chi(x), chi constant in t, leaves L alone: its charge is "
+                         "Gauss's law, div E - rho/eps0, kept by each step; the time shift keeps the grid's "
+                         "staggered energy; a translation of a periodic line keeps the field's momentum"),
+             ("integrator", "the Yee step is the Stormer-Verlet step of the discrete L: the drift of A is Faraday's "
+                            "half-step, the kick Ampere-Maxwell's (Stern, Tong, Desbrun and Marsden 2015); so it is "
+                            "variational, and keeps a nearby energy and the discrete Gauss law")]
+    lines = table.keys(pairs)
+    rows = []
+    for t in world.terms:
+        if t.kind != "field":
+            continue
+        cells = t.data.get("cells")
+        count = getattr(cells, "args", {}).get("count") if cells is not None else None
+        count = getattr(count, "n", count)
+        courant = t.data.get("courant")
+        courant = getattr(courant, "args", {}).get("number", courant)
+        courant = float(getattr(courant, "value", 0.5) if courant is not None else 0.5)
+        if not isinstance(count, int):
+            rows.append((_text_of(t), "-", "-", "a grid of two or three axes: not checked yet"))
+            continue
+        de, db = action_world.yee_against_the_action(count, courant, steps=100)
+        rows.append((_text_of(t), f"{count} cells, S = {courant:g}", f"{de:.1e} / {db:.1e}",
+                     "agree to rounding" if max(de, db) < 1e-11 else "DIFFER"))
+    if rows:
+        lines += [""] + table.columns(("grid", "check (periodic, 100 steps)", "|dE| / |d cB| over max |E|",
+                                       "verdict"), rows)
+    return lines
+
+
+def _text_of(part):
+    name = part.data.get("name")
+    return getattr(name, "text", str(name))
+
+
 def circuits(world, groups):
     """Tier 11b (decision A10.3): each ring a coordinate Q with Q_dot = I; L, R, the Euler-Lagrange equations, and the
     flux linkage p_Q = dL/dQ_dot = L_s I + Phi at the last state of the run."""
@@ -510,6 +589,10 @@ def report(world, scene=None, names=None):
         sections.append(("Charges in fields (Lorentz)", charges_in_fields(world, groups)))
     if any(t.kind == "ring" for t in world.terms) or any(p.kind == "rails drag" for p in world.nonvariational):
         sections.append(("Circuits (Faraday)", circuits(world, groups)))  # Tier 11b (decision A10.3)
+    if any(t.kind == "field" for t in world.terms):  # Tier 11c (decision A10.4)
+        sections.append(("Fields (Maxwell)", fields(world)))
+    if any(t.kind in ("ray", "fermat path", "waves") for t in world.terms):  # Tier 11d (decision A10.5)
+        sections.append(("Rays (Fermat)", rays(world, scene)))
     sections.append(("Phase space (Hamilton)", phase_space(world, groups, scene)))
     sections.append(("Well-posedness", _posedness(world, groups)))
     sections.append(("Constraints", _constraints(world)))

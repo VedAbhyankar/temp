@@ -267,8 +267,8 @@ word = "hot_road"
 forms = ["hot_road <name> on <table>"]
 slots.name = { type = "text", required = true, assumption = "none" }
 slots.table = { type = "ref optical_table", required = true, assumption = "none" }
-slots.road_celsius = { type = "number", required = true, assumption = "A11.80" }
-slots.air_celsius = { type = "number", required = true, assumption = "A11.80" }
+slots.road_celsius = { type = "quantity 1", required = true, assumption = "A11.80" }
+slots.air_celsius = { type = "quantity 1", required = true, assumption = "A11.80" }
 slots.thickness = { type = "quantity m", required = true, assumption = "A11.80" }
 slots.top = { type = "quantity m", required = true, assumption = "A11.80" }
 slots.length = { type = "quantity m", required = true, assumption = "A11.80" }

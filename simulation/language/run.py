@@ -25,7 +25,8 @@ MAKERS = ("add_body", "add_object", "add_rate_object", "add_rigid_body", "add_pa
           "add_string", "add_rocket")  # the calls that declare a name
 # The calls whose thing the Scene keeps by the name given: the kind a reference to it holds (`ref magnet`, `ref field_grid`)
 NAMED_BY_THEIR_NAME = {"add_field_grid": "field_grid", "add_ring": "ring", "add_bar_on_rails": "bar_on_rails",
-                       "add_copper_tube": "copper_tube", "carry_magnet": "magnet"}
+                       "add_copper_tube": "copper_tube", "carry_magnet": "magnet",
+                       "add_optical_table": "optical_table", "add_wave_bench": "wave_bench"}  # decision A10.5
 _SPAN = re.compile(r"^(.+):(\d+):(\d+)-(\d+)$")  # E1 as text: FILE:LINE:FIRST-LAST
 
 

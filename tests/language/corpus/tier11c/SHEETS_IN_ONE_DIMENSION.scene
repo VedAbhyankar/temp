@@ -1,15 +1,29 @@
 scene "A sheet's field reaches 1 m away at 3.33564 ns"
-axes 1
-tier 11c
-step 1e-10 s
-# not yet: add_field_grid('line', cells=..., cell=..., courant=..., origin=...)
-# not yet: add_field_source('sheet', 'line', 'switched')
-# not yet: add_probe('far sheet', 'line')
+  description "A sheet of current switched on at t = 0 on a line at S = 1: nothing 1 m away until 1 m / c, then -K / (2 eps0 c) = -188.365 V/m, exact on every node."
+  follow "Far sheet"
+  view horizontal
 
+tier 11c
+
+axes 1
+step 1e-10 s
+
+field_grid line
+  cells 1024
+  cell 0.0078125 m
+  courant 1.0
+  boundary periodic
+  origin -4.00390625 m
+field_source sheet on line
+  kind switched
+  place 0.0 m
+  component 1
+  amplitude 1.0 A/m
+probe "far sheet" on line
+  place 1.0 m
 body "Far sheet"
   x 1.0 m
   v 0.0 m/s
   a 0.0 m/s^2
 
 stop at 5e-09 s
-
