@@ -52,6 +52,33 @@ chain "Ten"
   ends fixed_free
 '''
 
+# A strike (decision A11.15): one mass of a chain given a velocity at the start, the blow at its end (A0.25, an edit
+# of the start). The mass is counted from 1 at the chain's start.
+[[construct]]
+word = "strike"
+forms = ["strike <chain>"]
+slots.chain = { type = "ref chain", required = true }
+slots.number = { type = "count", required = false, default = "1", assumption = "A9.13" }
+slots.velocity = { type = "vector m/s", required = true, assumption = "A0.25" }
+phase = 4
+once = false
+tier = "9"
+assumption = "A0.25"
+calls = [
+  { method = "set_velocity", build = "simulation.language.engine_values.member", build_args = { chain = "chain", number = "number" }, build_param = "object_id", args = { v = "velocity" } },
+]
+example = '''
+chain "Ten"
+  count 10
+  start (0.0, 0.0) m
+  end (1.0, 0.0) m
+  mass 0.1 kg
+  stiffness 50.0 N/m
+
+strike "Ten"
+  velocity (0.05, 0.0) m/s
+'''
+
 [[construct]]
 word = "slinky"
 forms = ["slinky <name>"]

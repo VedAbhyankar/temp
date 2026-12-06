@@ -96,6 +96,20 @@ def float_list(**parts):
     return [tuple(plain(member) for member in row) for row in _rows(parts)]
 
 
+def member(chain, number):
+    """The id of the mass of a chain at its place in the chain, counted from 1 at the chain's start (decision A11.15):
+    the body a strike gives its velocity."""
+    if isinstance(number, bool) or not isinstance(number, int) or not 1 <= number <= len(chain):
+        raise ValueError(f"a chain of {len(chain)} masses has no mass number {number!r}")
+    return chain[number - 1]
+
+
+def si_pair(first, second):
+    """Two quantities as the pair of their SI numbers, as the Scene takes a fluid's critical point (T_c in K, P_c in Pa;
+    decision A11.14). The Scene's floats hold no range, so each is taken as `plain` takes a number."""
+    return (plain(first), plain(second))
+
+
 def components(vector):
     """A vector as the tuple of its components, as a Scene call takes a list of quantities (body_in_space's three
     principal moments): the unit of each is the slot's, checked where the program is (E4xx)."""

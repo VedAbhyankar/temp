@@ -1,7 +1,16 @@
 scene "A gas condensed on an isotherm"
-axes 1
-tier 12
-step 0.5 s
-# not yet: add_van_der_waals('At t = 0.9')
-stop at 100.0 s
+  description "A van der Waals fluid at 0.9 of its critical temperature is compressed from 4 to 0.5 critical volumes. At 2.349 it begins to condense, its pressure held at Maxwell's 0.647 while the liquid grows, and at 0.603 it is all liquid and stiff."
+  follow "At t = 0.9"
+  view systems
 
+tier 12
+
+axes 1
+step 0.5 s
+
+van_der_waals "At t = 0.9"
+  temperature 0.9
+  volume 4.0
+  legs (100.0 s, 0.9, 0.5)
+
+stop at 100.0 s

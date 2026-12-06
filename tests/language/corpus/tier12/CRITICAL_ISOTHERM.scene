@@ -1,8 +1,20 @@
 scene "The critical isotherm"
-axes 1
-tier 12
-step 0.5 s
-# not yet: add_van_der_waals('At t_c')
-# not yet: add_van_der_waals('Above, t = 1.2')
-stop at 100.0 s
+  description "At the critical temperature the isotherm flattens to an inflection at V_c: there dp/dv = 0, and the fluid gives way to any push. Above it, at 1.2 T_c, the isotherm stays steep everywhere."
+  follow "At t_c"
+  view systems
 
+tier 12
+
+axes 1
+step 0.5 s
+
+van_der_waals "At t_c"
+  temperature 1.0
+  volume 3.0
+  legs (100.0 s, 1.0, 0.5)
+van_der_waals "Above, t = 1.2"
+  temperature 1.2
+  volume 3.0
+  legs (100.0 s, 1.2, 0.5)
+
+stop at 100.0 s

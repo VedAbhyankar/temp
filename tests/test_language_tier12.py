@@ -147,7 +147,7 @@ def test_each_example_lowers_to_the_calls_of_its_row(table, word):
     row = _row(table, word)
     form = _lowered(table, word)
     made = [call.method for call in form.calls if call.word == word]
-    assert made == [call["method"] for call in row.calls], (word, made)
+    assert made == list(dict.fromkeys(call["method"] for call in row.calls)), (word, made)  # one of a when/unless pair
 
 
 def test_a_gas_without_a_seed_is_refused_as_e605(table):

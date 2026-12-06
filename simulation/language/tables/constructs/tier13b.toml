@@ -81,6 +81,7 @@ phase = 3
 once = false
 tier = "13b"
 assumption = "A13.28"
+declares = "body"  # decision A11.16: a light clock is named as a body by its first mirror, whose clock it reads
 calls = [
   { method = "add_light_clock", args = { name = "name", at = "place", across = "across", velocity = "velocity" } },
 ]

@@ -8,5 +8,15 @@ tier 12
 axes 1
 step 1e-08 s
 
-# not yet: add_heat_engine(name='Molecules that never meet', cycle='carnot', hot=600.0 K, cold=300.0 K, size_from=1e-06 m, size_to=2e-06 m, piston_speed=3.5 m/s, count=1000, axes=3, seed=1)
+heat_engine "Molecules that never meet"
+  cycle carnot
+  hot 600.0 K
+  cold 300.0 K
+  size_from 1e-06 m
+  size_to 2e-06 m
+  piston_speed 3.5 m/s
+  count 1000
+  seed 1
+  axes 3
+
 stop at 8e-06 s

@@ -799,3 +799,45 @@ programs of Tier 12 have none yet.
 
 MOLECULES_NEVER_MEET bends the collisions off. Thus its discs meet no disc, and the free path of the table is the one
 of discs that meet. The report reads Kn from the diameter alone.
+
+## The waits of Tiers 11c, 12 and 13b cleared (2026-12-06, decisions A11.14 to A11.18)
+
+All 13 programs of Tier 11c, all 52 programs of Tier 12 and all 17 programs of Tier 13b are now whole.
+
+| tier | program | what unlocks it | parity (`--action --short`) |
+|---|---|---|---|
+| 11c | PUSH_A_LONG_ROD | `strike` | equal in another order of calls |
+| 13b | PUSHED_STEEL_ROD | `strike` | equal in another order of calls |
+| 13b | LIGHT_CLOCK | the clock named as a body by its first mirror | equal runs, other calls (the preset reads `objects()`) |
+| 12 | REVERSED_GAS | `reverse_gas` | equal in another order of calls |
+| 12 | KAC_RING_BACKWARDS | `reverse_ring` | equal |
+| 12 | ISING_HYSTERESIS | `ramp_spin_field` | equal in another order of calls |
+| 12 | ENGINE_WITHOUT_COLLISIONS | `axes 3` of a heat engine | equal |
+| 12 | VAN_DER_WAALS_ISOTHERM, CONTINUITY_OF_STATES, CRITICAL_ISOTHERM | `floats` written by the tool | equal |
+| 12 | ANDREWS_CARBON_DIOXIDE | `critical_temperature`, `critical_pressure` | equal |
+
+### Tier 12 to the stop (`--action`)
+
+The evidence of Tier 12 comes from `evidence_kept` (decision A11.17). A run to the stop now compares it.
+
+| verdict | programs |
+|---|---|
+| equal | 37 |
+| equal in another order of calls | 6 |
+| equal runs, other calls | 1 (CHAUDESAIGUES_ON_A_LINE, as before) |
+| slower than 30 s to the stop, equal with `--short` | 8 |
+
+Ten of the 11 programs with evidence ran to the stop. Their evidence is equal. They are Perrin, Chaudesaigues, Einstein's relation,
+the power stations, Andrews, Miller and Kusch, Boyle, Newton against Laplace, Fourier and the spontaneous
+magnetization. ISING_IN_SPACE runs for more than 168 s. The check of ISING_IN_SPACE uses `--short`.
+
+### A grid of space
+
+The principles report checks a grid of three axes (decision A11.18). For a box of 12 x 12 x 12 cells with S = 0.5, the
+report gives this row:
+
+| grid | check (periodic) | \|dE\| / \|d cB\| over max \|E\| | verdict |
+|---|---|---|---|
+| box | 12 x 12 x 12 cells, S = 0.5, 20 steps | 7.4e-16 / 7.7e-16 | agree to rounding |
+
+No preset of Tier 11c has a grid of three axes yet.

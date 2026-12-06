@@ -85,7 +85,7 @@ def _calls(form, word):
 # ---- the rows --------------------------------------------------------------------------------------------------------
 
 def test_the_tier09_file_holds_the_seven_rows_of_sprints_k12_and_k13(table):
-    assert {word for word, row in table.top.items() if "tier09.toml" in row.where} == set(TIER9_WORDS)
+    assert {word for word, row in table.top.items() if "tier09.toml" in row.where} == set(TIER9_WORDS) | {"strike"}
 
 
 @pytest.mark.parametrize("word", TIER9_WORDS)
@@ -302,3 +302,15 @@ def test_a_tier9_program_checks_with_no_error_and_waits_on_the_calls_named_for_i
     report = pipeline.check(text, file=str(path))
     assert not report.errors, (name, [error.code for error in report.errors])
     assert _waiting_calls(text) == WAITING[name], name
+
+
+def test_a_strike_gives_the_numbered_mass_of_a_chain_its_velocity(table):
+    """Decision A11.15: `strike` lowers to set_velocity on the chain's mass by its number, and the run sets it."""
+    text = HEADER + table.top["strike"].example + "\nstop at 0.001 s\n"
+    form = lower.lower(text, file=FILE, table=table)
+    (call,) = _calls(form, "strike")
+    assert call.method == "set_velocity" and call.args["object_id"].value.builder.endswith("engine_values.member")
+    made = run.make_calls(form)
+    assert made.failed is None
+    first = made.names[("chain", "Ten")][0]
+    assert made.scene.objects()[0].id == first and made.scene.objects()[0].particle.v.components[0].value == 0.05

@@ -60,6 +60,7 @@ PROPS_KEY = "__properties__"  # in a body's own slots: the property rows set on 
 FORM_KEY = "__form__"  # in a row's own slots: the kind of the form its template names (`if = { form = ... }`, K11)
 BARE = {"objects": {}, "ids": {}}  # _norm's context with no references
 PLACES = {}  # object id -> the place it was made at, for the anchors of the joints (decision A8.5); set by _program
+MEMBERS = {}  # object id -> (chain's name, number from 1), for a strike (decision A11.15); set by _program
 HOLE = re.compile(r"<([a-z_]+)>")
 OPTIONAL = re.compile(r"\[([^\[\]]*)\]")
 CONSTRUCTS = tables.load_constructs()
@@ -249,6 +250,19 @@ def _special(method, full):
         return row, template, own
     if method == "add_driven_charge" and not isinstance(full.get("path"), str):  # decision A11.4: a retarded path
         return _driven_charge(full)
+    if method == "set_velocity" and full.get("object_id") in MEMBERS:  # decision A11.15: a strike on a chain's mass
+        row = _row("strike")
+        chain, number = MEMBERS[full["object_id"]]
+        return row, row.calls[0], {"chain": chain, "number": number, "velocity": full["v"]}
+    if method == "add_van_der_waals" and full.get("critical") is not None:  # decision A11.14: T_c and P_c
+        from simulation.language.units import Dimension
+        from simulation.scene import NEWTON
+        row = _row("van_der_waals")
+        own = {src: full.get(param) for param, src in row.calls[1]["args"].items()}
+        temperature, pressure = full["critical"]
+        own.update(critical_temperature=Quantity(float(temperature), Dimension(temperature=1)),
+                   critical_pressure=Quantity(float(pressure), NEWTON / METRE**2))
+        return row, row.calls[1], own
     if method == "set_restitution" and hasattr(full.get("e"), "coefficient"):
         row, law = _row("restitution"), full["e"]
         own = {slot: getattr(law, slot) for slot in ("coefficient", "exponent", "unit", "lowest", "highest")}
@@ -449,6 +463,10 @@ def _text(row, slot, value, names):
     angle = _angle_of(kind)
     if kind == "counts":  # decision A11.6: whole numbers, one each side of `and`
         return " and ".join(str(int(n)) for n in value)
+    if kind.startswith("floats "):  # decision A11.14: plain numbers in SI units, each with the unit of its member
+        units = [u.strip() for u in kind[len("floats "):].split(",")]
+        return " and ".join("(" + ", ".join(repr(float(x)) + ("" if u == "1" else " " + u) for x, u in zip(row, units))
+                            + ")" for row in value)
     if kind.startswith("tuples "):  # K23: a list of tuples, `(1.0 s, 20.0 m/s) and (2.0 s, 0 m/s)` (decision A11.12)
         return " and ".join("(" + ", ".join(_quantity(x) for x in row) + ")" for row in value)
     if kind.startswith("pair "):  # K17: two quantities, one each side of `and` (decision A11.8: a tube's extent)
@@ -658,13 +676,19 @@ def _program(preset, scene, calls):
     names = {}
     kept = []
     PLACES.clear()
+    MEMBERS.clear()
     for method, args, kwargs, result, _clock in calls:
         explicit, full = _bind(method, args, kwargs)
         if not _leaves_fresh_state(method, explicit):
             kept.append((method, explicit, full, result))
         if method in ("add_field_grid", "add_optical_table", "add_wave_bench", "carry_magnet", "add_ring",
-                      "add_gas"):  # A10.4, A10.5, A11.8
+                      "add_gas", "add_kac_ring", "add_spin_lattice", "add_chain"):  # A10.4, A10.5, A11.8, A11.14
             names[full["name"]] = full["name"]
+        if method == "add_light_clock":  # decision A11.16: a light clock is named as a body by its first mirror
+            names[scene.light_clocks()[full["name"]][0]] = full["name"]
+        if method == "add_chain":  # decision A11.15: each mass of a chain by its chain and its number
+            for number, member in enumerate(result, start=1):
+                MEMBERS[member] = (full["name"], number)
         if getattr(result, "id", None) is not None and isinstance(getattr(result, "name", None), str):
             names[result.id] = result.name
             if full.get("x") is not None:  # the place the body was made at: a joint's anchor is read against it

@@ -7,12 +7,6 @@ tier 12
 axes 2
 step 2e-12 s
 
-# not yet: reverse_gas(name='Turned at 10 ps', at=1e-11 s)
-# not yet: reverse_gas(name='Turned at 20 ps', at=2e-11 s)
-# not yet: reverse_gas(name='Turned at 30 ps', at=3e-11 s)
-# not yet: reverse_gas(name='Turned at 40 ps', at=4e-11 s)
-# not yet: reverse_gas(name='Turned at 60 ps', at=6e-11 s)
-# not yet: reverse_gas(name='Turned at 80 ps', at=8e-11 s)
 gas "Turned at 10 ps"
   count 100
   size (2.13e-08 m, 2.13e-08 m)
@@ -79,5 +73,18 @@ gas "Turned at 80 ps"
   start maxwellian
   walls specular
   arithmetic ranges
+
+reverse_gas "Turned at 10 ps"
+  at 1e-11 s
+reverse_gas "Turned at 20 ps"
+  at 2e-11 s
+reverse_gas "Turned at 30 ps"
+  at 3e-11 s
+reverse_gas "Turned at 40 ps"
+  at 4e-11 s
+reverse_gas "Turned at 60 ps"
+  at 6e-11 s
+reverse_gas "Turned at 80 ps"
+  at 8e-11 s
 
 stop at 1.6e-10 s

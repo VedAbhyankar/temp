@@ -8,5 +8,11 @@ tier 12
 axes 1
 step 0.5 s
 
-# not yet: add_van_der_waals(name='Carbon dioxide at 0 C', temperature=0.8981409813361602, volume=4.0, legs=[(100.0, 0.8981409813361602, 0.5)], critical=(304.1282, 7377300.0))
+van_der_waals "Carbon dioxide at 0 C"
+  temperature 0.8981409813361602
+  volume 4.0
+  legs (100.0 s, 0.8981409813361602, 0.5)
+  critical_temperature 304.1282 K (exactly)
+  critical_pressure 7377300.0 kg/(m s^2)
+
 stop at 100.0 s

@@ -1063,3 +1063,48 @@ the run, with its standard error. It compares this mean with 1/2 (3 sigma agree,
 For each gas the section reads the place on the tree's grain axis from the run. The columns are N, the free path
 lambda, Kn = lambda / L, Kn^2 and 1/sqrt(N). L is the shortest side of the box. Where Kn or 1/sqrt(N) is above 0.1, the gas is at the grain
 "particles". Otherwise the continuum holds within Kn^2 and 1/sqrt(N).
+
+A11.14. Tier 12 gets three new rows and two new slot sets. Now `tools/migrate.py --tier 12` writes 52 of 52 programs whole.
+
+- `reverse_gas <gas>` turns every velocity of a gas, now or at `at` (A12.3).
+- `reverse_ring <ring>` turns Kac's ring, now or at `at` (A12.78).
+- `ramp_spin_field <lattice>` ramps the field of a spin lattice from `field_from` at `start` to `field_to` at `end`
+  (A12.68).
+- `heat_engine` has the slot `axes`, with the default 1.
+- `van_der_waals` has the slots `critical_temperature` in K and `critical_pressure` in Pa. The builder
+  `engine_values.si_pair` makes the pair (T_c, P_c) of SI numbers that the Scene takes.
+
+A gas, a ring and a lattice are named by their names (`run.NAMED_BY_THEIR_NAME`). `migrate.py` writes a slot of type
+`floats` as `(100.0 s, 0.9, 0.5)`. The three van der Waals programs that were by hand are now written by the tool.
+
+A11.15. A strike gives one mass of a chain a velocity at the start. The row is `strike <chain>` with the slots
+`number` (from 1 at the chain's start, default 1) and `velocity`. The call is `set_velocity`. The builder
+`engine_values.member` takes the id of the mass from the chain's ids. The run names a chain by its ids, in order.
+
+The action holds a strike as initial data. The chain stays a part that the engine steps (decision A8.3). The row is
+in the file of Tier 9, the first tier that it needs (D28).
+
+PUSH_A_LONG_ROD (Tier 11c) and PUSHED_STEEL_ROD (Tier 13b) use it.
+
+A11.16. A light clock is named as a body by its first mirror. The two mirrors move together, so the clock's proper
+time is the proper time of each mirror. The row `light_clock` has `declares = "body"`. Thus LIGHT_CLOCK writes
+`watch w1: "At 0.6 c".proper_time reaches 4.0027691423778243e-08 s`.
+
+The preset reads `scene.objects()` to find the mirror. This read has no line in the program, so the calls differ by
+that read alone, and the runs are equal.
+
+A11.17. The presets of Tier 12 state their evidence through `evidence_kept`. `KEPT_TIER12` holds the 11 evidence
+functions by the key, and `LACKING` holds the 41 presets with no evidence function. Each function reads the run of
+the scene, for example the fit of Perrin's rings or the efficiency of each power station. The lines of a program
+cannot state these yet. Thus a run to the stop compares the evidence of the preset and of the program, and the
+evidence is equal.
+
+A11.18. The Yee step in space is the Stormer-Verlet step of the discrete Maxwell action in space
+(`action_world.MaxwellSpace`). A_a is on the node of E_a, half a cell along a. B = curl_h A by forward differences is
+on the half nodes of B. A_c enters B_k for each k other than c, by the difference along the third axis. Thus four cells
+of B hold each A, and a Jet on these four cells gives the slope -dU/dA.
+
+The check starts the engine's YeeGrid and MaxwellSpace from the same E with no B, on a periodic box. E is the sum of
+two swirls. Thus all three components have a value, and div E = 0. After 20 steps the two agree to rounding (7.4e-16 in E
+on 12 x 12 x 12 cells). The stencil is local. Thus for a grid of more than 4096 cells, the check uses a box of at most 16
+cells a side with the program's Courant number.
