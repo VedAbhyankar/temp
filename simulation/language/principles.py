@@ -1383,7 +1383,8 @@ def work_and_energy(world, groups, scene=None, names=None):
                     if named is not None and abs(e1 - e0) > 1e-9 * max(abs(e0), 1.0) else
                     "kept between impacts; the impact law took it (non-variational)" if _hit(label)
                     else "not kept: the Rayleigh force takes it, dE/dt = -2R" if getattr(system, "rayleigh", None)
-                    is not None else "kept (Noether)")
+                    is not None else "not kept: Q . v adds dE (A11.6 bent)" if getattr(system, "generalized", None)
+                    is not None else "kept (Noether)")  # the verdict of the Noether table's time shift (decision A10.2)
             balance.append((label, _shown(e0), _shown(e1), table.num(e1 - e0, 6), what))
     for particle in world.free:
         if particle.mass is None:
