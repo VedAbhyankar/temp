@@ -42,9 +42,10 @@ from mathematics.vector import Vector
 from mathematics import numbers
 from mathematics.enforcement import enforce
 from physics.analytical.coordinates import Coordinates, State
+from physics.analytical.frames import on_turning_planet, turning
 from physics.analytical.lagrangian import LagrangianSystem
 from physics.analytical.potentials import planet_pull
-from physics.gravitation.units import PLANETS
+from physics.gravitation.units import PLANETS, SIDEREAL_RATES
 
 AXIS_NAMES = ("x", "y", "z", "w")
 FUNCTIONS = ("distance", "dot", "norm", "sin", "cos", "sqrt", "exp", "log")
@@ -671,6 +672,20 @@ def _build(world, theory):
     def places(q, t, p):
         return [maker(q, t, p, context) for maker in makers]
 
+    # Decision A9.1: a turning frame. The rows' places are places in the turning axes; T is read from the places in
+    # the frame of the stars, x = R(t) y, so T = 1/2 m |y_dot + Omega x y|^2 and Euler-Lagrange gives the Coriolis and
+    # centrifugal forces (A10.12, physics.analytical.frames). U and the rows' expressions read the turning places.
+    frame = next((t for t in world["terms"] if t["kind"] == "turning frame"), None)
+    seen = places
+    if frame is not None:
+        rate = frame["data"].get("rate")
+        params["spin"] = quantity(rate) if rate is not None else SIDEREAL_RATES[planet]  # A5.30: its sidereal rate
+        if frame["data"].get("latitude") is not None:
+            params["latitude"] = quantity(frame["data"]["latitude"])
+            seen = on_turning_planet(places)  # A10.12: the ground's axes, east, up, north
+        else:
+            seen = turning(places, "spin")  # A10.12: plane axes turning about the axis out of the plane
+
     def potential(q, t, p):
         total = 0.0 * p.joule
         here = places(q, t, p)
@@ -703,8 +718,9 @@ def _build(world, theory):
         def kinetic(q, q_dot, t, p):
             here = places(q, t, p)
             moving = _velocities(places, q, q_dot, t, p)
+            inertial = moving if seen is places else _velocities(seen, q, q_dot, t, p)  # decision A9.1: T, stars
             total = 0.0 * p.joule if by_hand is None else by_hand(q, q_dot, t, p)
-            for name, v, kind in zip(masses, moving, kinds):
+            for name, v, kind in zip(masses, inertial, kinds):
                 if by_hand is not None:  # A2: H's kinetic part stands for the particles' 1/2 m |v|^2
                     break
                 m = getattr(p, name)
@@ -737,7 +753,9 @@ def _build(world, theory):
     parts = [((d["data"].get("into") or {}).get("text"), one(d["data"]["tree"]["tree"])) for d in dissipations]
     negative = any(quantity(p["mass"]).upper < 0.0 for p in world["particles"])
     method = "rk4" if rayleigh is not None or negative else None  # a variational step needs a positive M (A10.9)
-    made = ActionSystem(Coordinates(*coordinates), params, potential, places=places, masses=tuple(masses),
+    if world.get("integrator"):
+        method = world["integrator"]  # decision A9.1: the integrator the `theory` row names
+    made = ActionSystem(Coordinates(*coordinates), params, potential, places=seen, masses=tuple(masses),
                         kinetic=kinetic, name=world.get("name", "the world"), rayleigh=rayleigh, world=world,
                         start=(start_q, start_rate), method=method, parts=parts)
     made.theory, made.kinds = theory, kinds

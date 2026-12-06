@@ -145,6 +145,7 @@ class ActionWorld:
     constants: tuple = ()  # the constants of the expression trees, form values, {"c": k} the k-th
     precision: object = None  # an adaptive world's precision share (A4), a float
     subsystems: tuple = ()  # Parts of kind "subsystem": a body coarse-grained to a lumped one, with its C and T
+    integrator: object = None  # decision A9.1: the integrator the `theory` row names ("rk4", ...), or None (A10.9)
 
     def particle(self, name):
         return next(p for p in self.particles if p.name == name)
@@ -1095,6 +1096,7 @@ def encode(world: ActionWorld) -> str:
         "terms": [part(p) for p in world.terms], "constraints": [part(p) for p in world.constraints],
         "nonvariational": [part(p) for p in world.nonvariational],
         "subsystems": [part(p) for p in world.subsystems], "precision": world.precision,
+        "integrator": world.integrator,
     })
 
 
@@ -1118,13 +1120,15 @@ def decode(text: str) -> ActionWorld:
         tuple(part(p) for p in obj["nonvariational"]), (), tuple(obj["bends"]), None,
         tuple((c["name"], value(c["start"]), value(c["rate"])) for c in obj.get("coordinates", [])),
         tuple(value(c) for c in obj.get("constants", [])),
-        obj.get("precision"), tuple(part(p) for p in obj.get("subsystems", [])))
+        obj.get("precision"), tuple(part(p) for p in obj.get("subsystems", [])), obj.get("integrator"))
 
 
 # ---- the action's own rows -------------------------------------------------------------------------------------------
 
 ACTION_WORDS = ("theory", "particle", "anchor", "coordinate", "constraint", "potential", "lagrangian", "hamiltonian",
                 "dissipation", "subsystem")
+INTEGRATORS = {"rk4": "rk4", "forward_euler": "forward-euler", "stormer_verlet": "stormer-verlet",
+               "implicit_midpoint": "implicit-midpoint"}  # decision A9.1: the `theory` row's integrator, by its word
 FUNCTIONS = ("distance", "dot", "norm", "sin", "cos", "sqrt", "exp", "log")
 ENERGY = (2, -2, 1, 0, 0)  # J, as a form value's five exponents (length, time, mass, temperature, current)
 POWER = (2, -3, 1, 0, 0)  # W, a Rayleigh function's
@@ -1136,9 +1140,20 @@ def _construct(statement):
     return alt if isinstance(alt, S.Construct) else None
 
 
+def _turning_frame(node) -> bool:
+    """Whether a construct is `frame turning` (decision A9.1): the action's turning axes, not a rider's frame (A2.20)."""
+    items = node.phrase.items
+    return node.word.text == "frame" and len(items) == 1 and items[0].word is not None \
+        and items[0].word.text == "turning"
+
+
+def _action_row(node) -> bool:
+    return node is not None and (node.word.text in ACTION_WORDS or _turning_frame(node))
+
+
 def has_rows(tree) -> bool:
     """Whether a program states a row of the action's own."""
-    return any(_construct(s) is not None and _construct(s).word.text in ACTION_WORDS for s in tree.body.statements)
+    return any(_action_row(_construct(s)) for s in tree.body.statements)
 
 
 class _Rows:
@@ -1152,7 +1167,7 @@ class _Rows:
         self.terms, self.constraints, self.nonvariational, self.bends = [], [], [], []
         self.subsystems = {}
         self.theory, self.planet, self.first = "newtonian", None, None
-        self.precision = None
+        self.precision, self.integrator, self.frame = None, None, None
         self.momenta = False  # A2: p(q) is allowed while a `hamiltonian` row is compiled
         from simulation.language import names
         self.lets = names.action_lets(tree)  # A6.8: a let of t and the world's names, compiled where it is named
@@ -1218,14 +1233,14 @@ class _Rows:
             if word == "planet":
                 planet = self.name(node.phrase.items)
                 self.planet = planet if planet not in (None, "none") else None
-            if word in ACTION_WORDS and self.first is None:
+            if _action_row(node) and self.first is None:
                 self.first = statement
             if word in ("particle", "anchor", "coordinate", "subsystem"):
                 stated = self.bound(node)
                 getattr(self, word + "s")[self.name(stated.get("name"))] = (node, stated)
         for statement in statements:
             node = _construct(statement)
-            if node is not None and node.word.text in ACTION_WORDS:
+            if _action_row(node):
                 getattr(self, "_" + node.word.text)(node, self.bound(node))
         return self
 
@@ -1233,12 +1248,40 @@ class _Rows:
         self.theory = self.name(stated.get("theory")) or "newtonian"
         share = self.value(stated.get("precision", ()))
         self.precision = None if share is None else float(share.value)
+        self.integrator = INTEGRATORS.get(self.name(stated.get("integrator")))  # decision A9.1
         if self.theory == "adaptive" and self.precision is None:
             self.error("E448", node.phrase.span, "an adaptive world needs its precision, the share of its quantities "
                        "the run resolves", "write `theory adaptive` with a block `precision 1e-3`")
 
     def _anchor(self, node, stated):
         pass  # read with the particles, in world()
+
+    def _frame(self, node, stated):
+        """Decision A9.1: the axes turn at Omega, the block's `rate` or the planet's sidereal rate (A5.30); with a
+        `latitude`, they are a planet's ground (east, up, north) in three axes. The places of the rows are places in
+        these axes: T = 1/2 m |v + Omega x r|^2 (A10.12), so the Coriolis and centrifugal forces come from L."""
+        rate, latitude = self.value(stated.get("rate", ())), self.value(stated.get("latitude", ()))
+        if rate is None and self.planet is None:
+            self.error("E450", node.phrase.span, "the turning frame has no rate, and the world names no planet",
+                       "write `rate` in rad/s in the block, or name the planet whose ground turns")
+            return
+        if latitude is not None and (self.planet is None or self.axes != 3):
+            self.error("E450", node.phrase.span, "a latitude places the axes on a planet's ground in three axes",
+                       "name the planet and write `axes 3`, or leave out the latitude for axes that turn in a plane")
+            return
+        if latitude is None and self.axes != 2:
+            self.error("E450", node.phrase.span, f"a turning frame in {self.axes} axes needs a latitude on a "
+                       "planet's ground", "write `axes 2` for axes that turn in a plane, or give the latitude")
+            return
+        data = {"plane": F.Switch(latitude is None)}
+        if rate is not None:
+            data["rate"] = self.form_value(rate)
+        if latitude is not None:
+            data["latitude"] = self.form_value(latitude)
+        where = (f"{self.planet}'s ground at {float(latitude.value):.7g} rad" if latitude is not None
+                 else "plane axes")
+        spin = f"{float(rate.value):.7g} rad/s" if rate is not None else "sidereal (A5.30)"
+        self.frame = Part("turning frame", f"{where}, Omega {spin}", (), data)
 
     def _coordinate(self, node, stated):
         """Decision A8.7: a coordinate's unit is its start's (an angle, a length); its rate is in that unit per
@@ -1576,6 +1619,8 @@ class _Rows:
         terms = list(self.terms)
         if self.planet is not None:
             terms.append(Part("planet field", f"the pull of {self.planet}", data={"planet": F.Text(self.planet)}))
+        if self.frame is not None:
+            terms.append(self.frame)
         subsystems = []
         for n, (_node, s) in self.subsystems.items():
             data = {"grain": F.Text(self.name(s.get("grain")) or "lumped")}
@@ -1585,7 +1630,7 @@ class _Rows:
             subsystems.append(Part("subsystem", n, (), data))
         return ActionWorld(self.theory, self.axes, tuple(particles), anchors, tuple(terms), tuple(self.constraints),
                            tuple(self.nonvariational), (), tuple(self.bends), None, coordinates,
-                           tuple(self.constants), self.precision, tuple(subsystems))
+                           tuple(self.constants), self.precision, tuple(subsystems), self.integrator)
 
 
 def _quantity_value(q):

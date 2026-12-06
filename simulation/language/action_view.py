@@ -207,8 +207,14 @@ def _coordinates(world, groups):
     return out
 
 
+def _frame(world):
+    """The turning frame's term of the world (decision A9.1), or None."""
+    return next((t for t in world.terms if t.kind == "turning frame"), None)
+
+
 def _kinetic(world):
     rows = []
+    turning = _frame(world) is not None
     for p in world.particles:
         if p.held in ("path", "static", "by", "rate"):
             continue
@@ -219,6 +225,8 @@ def _kinetic(world):
             text = f"1/2 * Omega . I Omega ({p.name})"
         elif p.held == "rule":
             text = f"1/2 * {m} * |{p.name}.v|^2, v from the constraint's coordinate"
+        elif turning:  # decision A9.1: v and r in the turning axes
+            text = f"1/2 * {m} * |{p.name}.v + Omega x {p.name}|^2"
         else:
             text = f"1/2 * {m} * |{p.name}.v|^2"
         rows.append(("T", "kinetic", text))
@@ -245,6 +253,8 @@ def _lagrangian(world):
             centred = t.data.get("centred")
             rows.append(("U", f"planet field ({planet})", "-G M m / |x|" if centred else
                          "-G M m / |x - X| + G M m / R, X = (0, -R) the centre (A5.27)"))
+        elif t.kind == "turning frame":  # decision A9.1: a part of T, not of U
+            rows.append(("T", "turning frame", f"{t.label}; T = 1/2 m |v + Omega x r|^2"))
         elif t.kind == "uniform field":
             rows.append(("U", "uniform field", f"-a . x per unit mass, a = {value_text(t.data.get('a'))}"))
         elif t.kind in _TERM_TEXT:

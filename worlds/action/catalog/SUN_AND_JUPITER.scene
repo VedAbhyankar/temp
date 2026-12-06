@@ -1,5 +1,5 @@
 scene "The catalogue's Sun and Jupiter by the action's rows"
-  description "A 1 kg body in the plane of the Sun and Jupiter, written by its place x, y in axes that turn with them at Omega = sqrt(G (M + m_J) / a^3): the catalogue's restricted problem of three bodies. Started near the L4 point, 60 degrees ahead of Jupiter."
+  description "A 1 kg body in the plane of the Sun and Jupiter, written by its place x, y in axes that turn with them at Omega = sqrt(G (M + m_J) / a^3), the row `frame turning`: the catalogue's restricted problem of three bodies. Started near the L4 point, 60 degrees ahead of Jupiter."
   no_evidence "the catalogue's own numbers: two bodies on exact circles, the small body's pull on them left out"
 
 tier 10
@@ -7,6 +7,8 @@ tier 10
 axes 2
 step 1000 s
 theory newtonian
+frame turning
+  rate spin
 
 let gm_sun = 1.32712440041279e20 m^3/s^2
 let gm_jupiter = 1.267127641e17 m^3/s^2
@@ -22,7 +24,7 @@ coordinate y
   rate 0 m/s
 particle Body
   mass 1 kg
-  place_by (x * cos(spin * t * 1 rad) - y * sin(spin * t * 1 rad), x * sin(spin * t * 1 rad) + y * cos(spin * t * 1 rad))
+  place_by (x, y)
 potential pulls 1 kg * (gm_sun / sqrt((x + share * apart)^2 + y^2) + gm_jupiter / sqrt((x - (1 - share) * apart)^2 + y^2)) * (-1)
 
 stop at 1000000 s

@@ -394,6 +394,27 @@ In the block of `body`. Phase 4. At most once. Tier 0, assumption A0.34.
 | hue | quantity rad | angle | yes | - |
 
 
+### `body` / `surface`
+
+**Syntax**
+
+```
+surface <surface>
+```
+
+**Semantics**
+
+- `set_surface(object_id=owner, surface=surface)`
+
+**Constraints**
+
+In the block of `body`. Phase 4. At most once. Tier 8, assumption A8.16.
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| surface | text | - | yes | - |
+
+
 ### `rest`
 
 **Syntax**
@@ -810,12 +831,13 @@ third_law off
 **Syntax**
 
 ```
+frame turning
 frame <body> [ turning <turning> ]
 ```
 
 **Semantics**
 
-- `set_frame(rider_id=body, turning=turning)`
+- `set_frame(rider_id=body, turning=turning)` — when `body` is given
 
 **Constraints**
 
@@ -825,6 +847,8 @@ Phase 4. At most once. Tier 2, assumption A2.20.
 |---|---|---|---|---|
 | body | ref body | - | yes | - |
 | turning | switch | - | no | off (A6.13) |
+| rate | quantity rad/s | T^-1 angle | no | - |
+| latitude | quantity rad | angle | no | - |
 
 **Example**
 
@@ -1520,6 +1544,27 @@ In the block of `static`. Phase 3. At most once. Tier 7, assumption A7.1.
 | box_height | quantity m | L | yes | - |
 
 
+### `static` / `surface`
+
+**Syntax**
+
+```
+surface <surface>
+```
+
+**Semantics**
+
+- `set_surface(object_id=owner, surface=surface)`
+
+**Constraints**
+
+In the block of `static`. Phase 4. At most once. Tier 8, assumption A8.16.
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| surface | text | - | yes | - |
+
+
 ### `friction`
 
 **Syntax**
@@ -1530,7 +1575,8 @@ friction between <first> and <second>
 
 **Semantics**
 
-- `set_friction(first=first, second=second, static=static, kinetic=kinetic)`
+- `set_friction(first=first, second=second, static=static, kinetic=kinetic)` — unless `repose_time` is given
+- `set_friction(first=first, second=second, static=static, kinetic=kinetic)`, object `physics.constraints.friction.SaturatingRepose(mu0=repose_from, mu_inf=repose_to, tau=repose_time)` — when `repose_time` is given
 
 **Constraints**
 
@@ -1538,10 +1584,13 @@ Phase 4. Any number of times. Tier 8, assumption A8.3.
 
 | Slot | Type | Dimension | Required | Default |
 |---|---|---|---|---|
-| first | ref body | - | yes | - |
-| second | ref body | - | yes | - |
+| first | text | - | yes | - |
+| second | text | - | yes | - |
 | static | quantity 1 | 1 | yes | - |
 | kinetic | quantity 1 | 1 | yes | - |
+| repose_from | number | - | no | - |
+| repose_to | number | - | no | - |
+| repose_time | number | - | no | - |
 
 **Example**
 
@@ -1551,7 +1600,7 @@ body Floor
 body Ball
   x 1.0 m
 
-friction between Floor and Ball
+friction between steel and steel
   static 0.5
   kinetic 0.4
 ```
@@ -1596,11 +1645,13 @@ solver tier_8
 ```
 joint <name> distance between <first> [ on <first_offset> ] and <second> [ on <second_offset> ]
 joint <name> hinge between <first> [ on <first_offset> ] and <second>
+joint <name> distance from <first> [ on <first_offset> ]
 ```
 
 **Semantics**
 
-- `add_distance_joint(name=name, first_id=first, anchor_first=first at first_offset, second_id=second, anchor_second=second at second_offset, length=length)` — `form` is distance
+- `add_distance_joint(name=name, first_id=first, anchor_first=first at first_offset, second_id=second, anchor_second=second at second_offset, length=length)` — when `second` is given; `form` is distance
+- `add_distance_joint(name=name, first_id=first, anchor_first=first at first_offset, anchor_second=anchor, length=length)` — when `anchor` is given; unless `second` is given; `form` is distance
 - `add_revolute_joint(name=name, first_id=first, pivot=first at first_offset, second_id=second)` — `form` is hinge
 
 **Constraints**
@@ -1612,8 +1663,9 @@ Phase 3. Any number of times. Tier 8, assumption A8.15.
 | name | text | - | yes | - |
 | first | ref body | - | yes | - |
 | first_offset | vector m | L | no | zero (A8.15) |
-| second | ref body | - | yes | - |
+| second | ref body | - | no | - |
 | second_offset | vector m | L | no | zero (A8.15) |
+| anchor | vector m | L | no | - |
 | length | quantity m | L | no | - |
 
 **Example**
@@ -1634,6 +1686,9 @@ joint Rod distance between "Link 1" and "Link 2" on (0.0, 0.1) m
   length 0.1 m
 
 joint Hinge hinge between "Link 2" on (0.0, 0.1) m and "Link 3"
+
+joint Pin distance from "Link 1"
+  anchor (0.0, 0.0) m
 ```
 
 
@@ -1688,7 +1743,7 @@ pulley <name> between <first> [ on <first_offset> ] and <second> [ on <second_of
 
 **Semantics**
 
-- `add_pulley(name=name, first_id=first, anchor_first=first at first_offset, second_id=second, anchor_second=second at second_offset, axle=axle, radius=radius)`
+- `add_pulley(name=name, first_id=first, anchor_first=first at first_offset, second_id=second, anchor_second=second at second_offset, axle=axle, radius=radius, wheel_mass=wheel_mass)`
 
 **Constraints**
 
@@ -1703,6 +1758,7 @@ Phase 3. Any number of times. Tier 8, assumption A8.26.
 | second_offset | vector m | L | no | zero (A8.26) |
 | axle | vector m | L | yes | - |
 | radius | quantity m | L | yes | - |
+| wheel_mass | quantity kg | M | no | - |
 
 **Example**
 
@@ -1718,6 +1774,7 @@ body "Mass 2"
 pulley Over between "Mass 1" and "Mass 2"
   axle (0.0, 2.0) m
   radius 0.05 m
+  wheel_mass 0.2 kg
 ```
 
 
@@ -2374,12 +2431,17 @@ Phase 2. At most once. Tier 10, assumption A10.1.
 |---|---|---|---|---|
 | theory | word: newtonian \| special \| adaptive | - | yes | - |
 | precision | quantity 1 | 1 | no | - |
+| integrator | word: rk4 \| forward_euler \| stormer_verlet \| implicit_midpoint | - | no | - |
 
 | Slot | Word | Tier | Assumption |
 |---|---|---|---|
 | theory | newtonian | 10 | A10.1 |
 | theory | special | 10 | A0.1 |
 | theory | adaptive | 10 | A19.9 |
+| integrator | rk4 | 10 | A10.7 |
+| integrator | forward_euler | 10 | A10.7 |
+| integrator | stormer_verlet | 10 | A10.9 |
+| integrator | implicit_midpoint | 10 | A10.8 |
 
 **Example**
 
@@ -2476,8 +2538,8 @@ Phase 3. Any number of times. Tier 10, assumption A10.17.
 | Slot | Type | Dimension | Required | Default |
 |---|---|---|---|---|
 | name | text | - | yes | - |
-| start | quantity angle | angle | yes | - |
-| rate | quantity rad/s | T^-1 angle | yes | - |
+| start | coordinates | - | yes | - |
+| rate | coordinates | - | yes | - |
 
 **Example**
 

@@ -685,3 +685,37 @@ A8.8. Four Tier 0 programs of the corpus were stale: CLOCK_THAT_ROUNDS, CLOCK_WI
 and GALILEOS_TRUNCATED_ROOTS. The build makes the presets from `worlds/tier0/`. Those programs changed after
 the corpus (a `let`, a `colour`, the speed of the gate as an expression). `tools/migrate.py` was correct. The corpus now
 holds the text of `worlds/tier0/` for these four, and the test of the calls bit for bit passes.
+
+## Decisions (milestone A9, turning frames, 2026-12-06, item 94)
+
+A9.1. The row `frame turning` gives the axes of a world of the action's rows that turn at Omega. Its block has `rate`
+(rad/s) and `latitude` (the plumb line's, rad). With a latitude, the axes are the ground of the planet (x east, y up,
+z north) in three axes (A10.12). With no latitude, the axes turn in a plane. With no rate, Omega is the sidereal rate
+of the planet (A5.30).
+
+The checker refuses other forms (E450).
+
+The places of the rows are places in the turning axes. The build reads T from the places in the frame of the stars,
+x = R(t) y. Thus T = 1/2 m |v + Omega x r|^2, and the Euler-Lagrange equations give the Coriolis force and the
+centrifugal force. The program types no force. U and the expressions of the rows read the places in the turning axes.
+
+Reason: the catalogue's Foucault pendulum and eastward fall had no program (A8.7). The form `frame <body>` of Tier 2
+stays the frame of a rider (A2.20). A phrase that is the word `turning` alone is the new form.
+
+The row `theory` takes `integrator` (rk4, stormer_verlet, implicit_midpoint, forward_euler). Reason: an action world is
+one system, and the preset FOUCAULT_PANTHEON steps its system by RK4.
+
+The principles report reads the turning axes. The time shift keeps Jacobi's h = E - Omega . J, because L has no t in
+the turning axes. The report does not say that a constraint moves.
+
+The row "E = T + U (stars)" gives the drift of E in
+the frame of the stars. E stays constant only where U and the constraints are symmetric about the axis of Omega. The
+eastward fall keeps E (drift 4.6e-16). The Foucault pendulum does not keep E, because the pivot turns with the Earth.
+SUN_AND_JUPITER does not keep E, because the Sun and Jupiter turn with the axes. SUN_AND_JUPITER now uses the row with
+`rate spin`.
+
+Parity (`tools/catalog_parity.py`): 12 of 12 catalogue systems equal bit for bit in q and p at the stop. The program of
+FOUCAULT_PANTHEON (tests/language/corpus/tier10) is equal bit for bit to the preset's own run at 70 s (the tool's
+PRESETS). The three Foucault presets of Tier 9 keep the frame of a rider (a spring over a turning floor). Their runs stay
+equal (`language_parity.py --tier 9 --short`). No preset of these needs the slots of Dieterich's law, so the slots
+wait for a preset that needs them.

@@ -209,6 +209,15 @@ def _unit(x):
     return Quantity(1.0, x.dimension) if isinstance(x, Quantity) else 1.0
 
 
+def _turning(world):
+    """The world's turning frame (decision A9.1), or None. Its places hold t in the frame of the stars, and L in the
+    turning axes holds no t: the time shift keeps Jacobi's h = E - Omega . J, and no constraint moves."""
+    return next((t for t in world.terms if t.kind == "turning frame"), None)
+
+
+JACOBI_TURNING = "h (Jacobi, E - Omega . J): L holds no t in the turning axes"
+
+
 def symmetries(world, system, states):
     """[(symmetry, verdict, quantity name, start, end)] for a shift in time, each translation and a turn, each judged
     at the run's states and at a generic probe beside the start."""
@@ -226,6 +235,8 @@ def symmetries(world, system, states):
     verdict = noether.BROKEN if scheduled else noether.verdict(system, noether.TimeShift(), judged)
     a, b = _drift(system, noether.TimeShift(), states)
     kept = "E" if not moving else "h (Jacobi; not E: the constraint moves)"
+    if moving and _turning(world) is not None:  # decision A9.1: the axes turn, no constraint moves
+        kept = JACOBI_TURNING
     if scheduled:
         what = "field" if any(t.kind in ("scheduled field", "field switch") for t in world.terms) else "force"
         kept = f"nothing: the {what} switches at its moment, L jumps in t"
@@ -351,7 +362,16 @@ def report(world, scene=None, names=None):
             share = abs(b - a) / max(abs(a), 1e-300) if a != 0.0 else abs(b - a)
             rows.append((label, symmetry, said, kept, _shown(a), _shown(b),
                          table.num(share) if a != 0.0 else f"abs {table.num(share)}", ""))
-        if len(states) > 1 and _places_move(system, states[0]):
+        if len(states) > 1 and _places_move(system, states[0]) and _turning(world) is not None:
+            # decision A9.1: E is the energy in the frame of the stars; U or a constraint that turns with the axes
+            # does work there, a pull symmetric about Omega's axis does none
+            e0, e1 = _energy(system, states[0]), _energy(system, states[-1])
+            share = abs(_float(e1) - _float(e0)) / max(abs(_float(e0)), 1e-300)
+            said = ("kept: U and the constraints are symmetric about Omega's axis" if share <= 1e-9 else
+                    "not kept: U or a constraint turns with the axes and does work in the frame of the stars")
+            rows.append((label, "E = T + U (stars)", said.split(":")[0], "E", _shown(e0), _shown(e1),
+                         table.num(share), "the axes turn; " + said.split(": ", 1)[1]))
+        elif len(states) > 1 and _places_move(system, states[0]):
             e0, e1 = _energy(system, states[0]), _energy(system, states[-1])
             who = "; ".join(what for what, _whom in drivers(world)) or "what holds the constraint to its motion"
             rows.append((label, "E = T + U", "not kept", "E", _shown(e0), _shown(e1), "",
@@ -911,6 +931,8 @@ def phase_space(world, groups, scene=None):
             notes.extend(_by_hand(label, system, q, p, t))
         what = (f"Jacobi T2 - T0 + U; E = {_shown(e)} J differs: the places hold t"
                 if _places_move(system, states[0]) else "= T + U = E: no t in the places, T quadratic in q_dot")
+        if _places_move(system, states[0]) and _turning(world) is not None:  # decision A9.1
+            what = f"Jacobi E - Omega . J; E = {_shown(e)} J (stars) differs: the axes turn"
         row = [label, _shown(h), "", "", "", what]
         if len(states) > 1:
             q1, v1, t1 = _floats(states[-1][0]), _floats(states[-1][1]), _float(states[-1][2])
@@ -1117,6 +1139,10 @@ def _constraints(world):
         else:
             tail = "" if "eliminated" in p.label else "; eliminated by its coordinate"
             rows.append(("holonomic", p.label, f"ideal: no work in a virtual displacement (d'Alembert){tail}"))
+    frame = _turning(world)
+    if frame is not None:  # decision A9.1: the turning axes, a part of T
+        rows.append(("turning frame", frame.label, "T = 1/2 m |v + Omega x r|^2: Coriolis -2 m Omega x v and "
+                     "centrifugal -m Omega x (Omega x r) from L, no force typed; h kept, no motor"))
     for particle in world.particles:
         if particle.held == "by":
             moving = _holds_t(particle.data.get("tree"))

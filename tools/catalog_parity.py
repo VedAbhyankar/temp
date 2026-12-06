@@ -2,6 +2,7 @@
 
     python tools/catalog_parity.py               every program of worlds/action/catalog/
     python tools/catalog_parity.py PENDULUM      one program, by its key
+    python tools/catalog_parity.py FOUCAULT_PANTHEON   a preset (PRESETS): its program in the corpus, its own run
 
 A program of worlds/action/catalog/ writes one system of physics/analytical/catalog.py (KINDS) with the rows
 `coordinate`, `particle`, `potential`, `lagrangian` and `hamiltonian`. The tool runs the program to its stop. It then
@@ -40,7 +41,14 @@ KINDS = {
     "CENTRAL_POWER": ("central power", {}),
     "THROWN_BALL": ("thrown ball", {}),
     "SUN_AND_JUPITER": ("sun and jupiter", {}),
+    "FOUCAULT_PENDULUM": ("foucault pendulum", {}),  # decision A9.1: the row `frame turning`
+    "EASTWARD_FALL": ("eastward fall", {}),
 }
+TURNING_GROUND = ("foucault pendulum", "eastward fall")  # A5.30: the catalogue's kinds on a turning planet's ground
+# A preset of a catalogue system, its program of the action's rows in the corpus -> (the corpus folder, the kind). The
+# tool runs the preset's own build to its stop and compares its one system with the program's.
+CORPUS = ROOT / "tests" / "language" / "corpus"
+PRESETS = {"FOUCAULT_PANTHEON": ("tier10", "foucault pendulum")}
 # The two systems of the run are the same Lagrangian written two ways; their terms are summed in other orders, so the
 # states part by rounding, which a step can grow. The bound is relative, 1e-9 of the value's scale over the run.
 TOLERANCE = 1e-9
@@ -64,7 +72,10 @@ def _catalogue_run(program_scene, record, kind, parameters):
     scene = Scene()
     scene.set_axes(program_scene.axes)
     scene.set_step_size(program_scene.step_size)
-    if program_scene.planet is not None:
+    if program_scene.planet is not None and kind in TURNING_GROUND:
+        # A5.30: the catalogue's turning ground takes the scene's turning planet, at the program's latitude
+        scene.set_planet(program_scene.planet, turning=True, latitude=record.system.parameters["latitude"])
+    elif program_scene.planet is not None:
         scene.set_planet(program_scene.planet)
     names = record.system.coordinates
     q, q_dot = record.start  # floats, as the record holds its start
@@ -81,10 +92,28 @@ def _scale(a, b):
     return max(abs(a), abs(b), 1.0)
 
 
+def _preset_run(key):
+    """A preset's own run to its stop, built by its function on a fresh Scene: its one system's record."""
+    from simulation import presets
+    preset = next(p for p in presets.ALL if p.key == key)
+    scene = Scene()
+    preset.build(scene)
+    scene.run()
+    [made] = scene.lagrangian_systems().values()
+    return made
+
+
 def compare(key):
-    kind, parameters = KINDS[key]
-    program_scene, record = _program_run(FOLDER / f"{key}.scene")
-    made = _catalogue_run(program_scene, record, kind, parameters)
+    if key in PRESETS:  # decision A9.1: a preset's program of the action's rows against the preset's own run
+        tier, kind = PRESETS[key]
+        program_scene, record = _program_run(CORPUS / tier / f"{key}.scene")
+        made = _preset_run(key)
+    else:
+        kind, parameters = KINDS[key]
+        program_scene, record = _program_run(FOLDER / f"{key}.scene")
+        made = _catalogue_run(program_scene, record, kind, parameters)
+    if made.method != record.method:
+        raise ValueError(f"the integrators differ: {record.method} against {made.method}")
     ours, theirs = record.phase, made.phase
     pairs = list(zip(ours.q, theirs.q)) + list(zip(ours.p, theirs.p))
     worst = max((abs(a - b) / _scale(a, b) for a, b in pairs), default=0.0)
@@ -105,7 +134,7 @@ def main(argv=None):
         try:
             rows.append(compare(key))
         except Exception as failure:  # noqa: BLE001 - one line per program, the reason as written
-            rows.append((key, KINDS.get(key, ("?",))[0], "-", "-", "-", "fails", str(failure)[:80]))
+            rows.append((key, (KINDS.get(key) or PRESETS.get(key, ("?", "?")))[0], "-", "-", "-", "fails", str(failure)[:80]))
     widths = [max(len(str(row[i])) for row in rows) for i in range(len(rows[0]))]
     for row in rows:
         print("  ".join(str(cell).ljust(width) for cell, width in zip(row, widths)).rstrip())

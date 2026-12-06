@@ -709,3 +709,10 @@ phase = "types"
 rule = "action A8.7"
 message = "a coordinate's rate is not in its start's unit per second"
 help = "write the start in the coordinate's unit (rad, m) and the rate in that unit per second (rad/s, m/s)"
+
+[[code]]
+code = "E450"
+phase = "types"
+rule = "action A9.1"
+message = "a turning frame needs its rate, and a latitude on a planet's ground in three axes"
+help = "write `rate` in rad/s or name the planet; give the latitude in three axes and leave it out in a plane"
