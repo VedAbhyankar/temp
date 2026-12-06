@@ -265,7 +265,7 @@ an inch) above a needle. A horizontal field of $17 \mu{}T$. Its field is a chose
 The report by Ørsted gives about 45° (D11a.7, no uncertainty printed, so no verdict). At twice and four times the
 distance the sandbox reads 26.56° and 14.03°: $\tan  \delta$ falls as 1/d.
 [Biot and Savart's 1/d](preset:WIRE_FIELD_FALLS_AS_ONE_OVER_R) walks seven probes from 1 cm to 0.64 m away from a wire
-of 200 m and 10 amperes. B d reads $2.00000 \times  10^{-6} T m$ at every one within $2.0 \times  10^{-5}$. The wire's
+of 200 m and 10 A: B d reads $2.00000 \times  10^{-6} T m$ at every one within $2.0 \times  10^{-5}$. The wire's
 finite length $(d/100 \mathrm{m})^2/2$, and for a wire of 1 m the same probes read 0.9998 down to 0.6156 of it, the ends
 coming into view.
 
@@ -673,11 +673,10 @@ shell). A charged body can, and the lines follow it.
 
 ### Literature
 
-- MIT 8.02, Electricity and Magnetism, Walter Lewin, Spring 2002: Lecture 1 (electric charge, Coulomb's law). Lecture 3
-  (electric flux, Gauss's law). Lecture 4 (the electrostatic potential, equipotentials). Lecture 5 (electrostatic
-  shielding). Lecture 11 (the magnetic field, the Lorentz force).
-
-Lecture 13 (moving charges in magnetic fields: cyclotrons, mass spectrometers), Lecture 14 (the Biot–Savart law).
+- MIT 8.02, Electricity and Magnetism, Walter Lewin, Spring 2002: Lecture 1 (electric charge, Coulomb's law), Lecture 3
+  (electric flux, Gauss's law), Lecture 4 (the electrostatic potential, equipotentials), Lecture 5 (electrostatic
+  shielding), Lecture 11 (the magnetic field, the Lorentz force), Lecture 13 (moving charges in magnetic fields: cyclotrons,
+  mass spectrometers), Lecture 14 (the Biot–Savart law).
 - R. P. Feynman, R. B. Leighton and M.
 
   Sands, *The Feynman Lectures on Physics*, Vol. II: ch. 4 and 5 (electrostatics, Gauss's law, no stable equilibrium).
