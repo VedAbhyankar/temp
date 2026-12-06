@@ -1,22 +1,33 @@
 scene "A magnetic bottle: one proton held, one let out"
-axes 3
+  description "Two coils 1.7154 a either side of the middle make a mirror ratio of 4: a proton at 45° turns back at z = 0.4499 m, one at 25°, inside the 30° loss cone, leaves."
+  follow "Trapped, 45°"
+  view solid
+
 tier 11a
+
+axes 3
 step 1e-08 s
 electrostatics off
-# not yet: add_loop('Coil 1')
-# not yet: add_loop('Coil 2')
 
+loop "Coil 1"
+  centre (0.0 m, 0.0 m, -0.8577 m)
+  radius 0.5 m
+  current 150000.0 A
+  axis (0.0, 0.0, 1.0)
+loop "Coil 2"
+  centre (0.0 m, 0.0 m, 0.8577 m)
+  radius 0.5 m
+  current 150000.0 A
+  axis (0.0, 0.0, 1.0)
 body "Trapped, 45°"
-  mass 0.00000000000000000000000000167262192594999995 kg +- 0.00000000000000000000000000000000000156000055 kg
-  x (-0.015329, 0.0, 0.0) m
-  v (0.0, 70710.678, 70710.678) m/s
   charge 1.602176634e-19 C
-
+  x (-0.015329 m, 0.0 m, 0.0 m)
+  v (0.0 m/s, 70710.678 m/s, 70710.678 m/s)
+  mass 1.67262192595e-27 kg (1.6726219243899993e-27 to 1.6726219275100005e-27)
 body "Leaking, 25°"
-  mass 0.00000000000000000000000000167262192594999995 kg +- 0.00000000000000000000000000000000000156000055 kg
-  x (-0.0091617, 0.0, 0.0) m
-  v (0.0, 42261.826, 90630.779) m/s
   charge 1.602176634e-19 C
+  x (-0.0091617 m, 0.0 m, 0.0 m)
+  v (0.0 m/s, 42261.826 m/s, 90630.779 m/s)
+  mass 1.67262192595e-27 kg (1.6726219243899993e-27 to 1.6726219275100005e-27)
 
 stop at 1.9e-05 s
-

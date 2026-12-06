@@ -1,19 +1,22 @@
 scene "Lines that leave + and end on −"
-axes 2
+  description "Charges of +1 nC and −1 nC, 0.2 m apart: the field lines leave one and end on the other; the equipotentials cross them at right angles."
+  follow "+1 nC"
+  view plane
+
 tier 11a
+
+axes 2
 step 0.01 s
 
 body "+1 nC"
-  mass 1.0 kg
-  x (-0.1, 0.0) m
-  v (0.0, 0.0) m/s
   charge 1e-09 C
-
-body "-1 nC"
+  x (-0.1 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
-  x (0.1, 0.0) m
-  v (0.0, 0.0) m/s
+body "-1 nC"
   charge -1e-09 C
+  x (0.1 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 1.0 kg
 
 stop at 1.0 s
-

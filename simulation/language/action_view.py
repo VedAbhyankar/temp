@@ -253,6 +253,10 @@ def _lagrangian(world):
             centred = t.data.get("centred")
             rows.append(("U", f"planet field ({planet})", "-G M m / |x|" if centred else
                          "-G M m / |x - X| + G M m / R, X = (0, -R) the centre (A5.27)"))
+        elif t.kind == "charge":  # decision A9.2: q enters -q phi and q A . v
+            rows.append(("q", "charge", f"{t.bodies[0]}: q = {value_text(t.data.get('q'))}"))
+        elif t.kind in ("uniform B", "wire", "loop", "magnet", "monopole"):  # decision A9.2: q A . v, a part of L
+            rows.append(("L", t.kind, t.label))
         elif t.kind == "turning frame":  # decision A9.1: a part of T, not of U
             rows.append(("T", "turning frame", f"{t.label}; T = 1/2 m |v + Omega x r|^2"))
         elif t.kind == "uniform field":

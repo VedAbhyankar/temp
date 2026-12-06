@@ -1,21 +1,24 @@
 scene "Neon's two isotopes, sorted by a magnet"
-axes 2
+  description "Ions of 20 u and 22 u at 10⁵ m/s across 0.1 T run half circles of 20.73 cm and 22.80 cm: the radius is the mass."
+  follow "Neon 22"
+  view plane
+
 tier 11a
+
+axes 2
 step 2.0729e-08 s
 electrostatics off
 
 body "Neon 20"
-  mass 0.0000000000000000000000000332107813784 kg +- 0.00000000000000000000000000000000003120001 kg
-  x (0.0, 0.0) m
-  v (0.0, 100000.0) m/s
   charge 1.602176634e-19 C
-
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 100000.0 m/s)
+  mass 3.32107813784e-26 kg (3.3210781347199987e-26 to 3.3210781409600014e-26)
 body "Neon 22"
-  mass 0.000000000000000000000000036531859516240003 kg +- 0.000000000000000000000000000000000034320013 kg
-  x (0.0, 0.0) m
-  v (0.0, 100000.0) m/s
   charge 1.602176634e-19 C
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 100000.0 m/s)
+  mass 3.653185951624e-26 kg (3.6531859481919985e-26 to 3.6531859550560016e-26)
+magnetic_field B = 0.1 T
 
-# not yet: add_uniform_magnetic_field('B')
 stop at 7.1642e-06 s
-

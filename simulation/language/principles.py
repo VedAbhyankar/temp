@@ -169,6 +169,8 @@ def _table(header, rows):
 
 def _energy(system, state):
     q, v, t = ([_float(x) for x in state[0]], [_float(x) for x in state[1]], _float(state[2]))
+    if getattr(system, "linear_in_v", False):  # decision A9.2: L holds q A . v; E = h = 1/2 m |v|^2 + q phi
+        return _float(system.energy_function(q, v, t))
     return _float(system.kinetic_energy(q, v, t)) + _float(system.potential_energy(q, t))
 
 
@@ -287,6 +289,8 @@ def _switched(term):
 
 def _places_move(system, state):
     """Whether the places hold t (a rheonomic constraint): h and E then differ."""
+    if getattr(system, "linear_in_v", False):  # decision A9.2: q A . v is linear in v, no place moves
+        return False
     q, v, t = ([_float(x) for x in state[0]], [_float(x) for x in state[1]], _float(state[2]))
     h = _float(system.energy_function(q, v, t))
     e = _float(system.kinetic_energy(q, v, t)) + _float(system.potential_energy(q, t))
@@ -392,6 +396,11 @@ def report(world, scene=None, names=None):
                 and label in [t.bodies[0] for t in world.terms if t.bodies]):
             invariance.append((label, "yes", "translation along the field", "boost adds a total time derivative; "
                                "all bodies fall alike"))
+        elif any(t.kind in action.EM_SOURCES.values() for t in world.terms) and \
+                any(n in action.charged_names(world) for n in label.split(" and ")):
+            invariance.append((label, "no", "translations, boosts", "the given fields' sources held fixed, no recoil "
+                               "(A11.15); a boost turns E and B into each other, which Galilean axes do not hold "
+                               "(Tier 13a)"))
         else:
             held = "planet" if any(t.kind == "planet field" for t in world.terms) else "anchor"
             invariance.append((label, "no", "translations, boosts", f"{held} held fixed; idealization, small "
@@ -420,6 +429,8 @@ def report(world, scene=None, names=None):
         sections.append(("Rotation (Euler)", rotation(world, groups, scene)))
     if any(p.kind == "contact law" for p in world.nonvariational):  # Tier 7 (decision A7.6)
         sections.append(("Contacts (unilateral constraints)", contacts(world, scene, names)))
+    if action.charged_names(world):  # Tier 11a (decision A9.2)
+        sections.append(("Charges in fields (Lorentz)", charges_in_fields(world, groups)))
     sections.append(("Phase space (Hamilton)", phase_space(world, groups, scene)))
     sections.append(("Well-posedness", _posedness(world, groups)))
     sections.append(("Constraints", _constraints(world)))
@@ -931,6 +942,8 @@ def phase_space(world, groups, scene=None):
             notes.extend(_by_hand(label, system, q, p, t))
         what = (f"Jacobi T2 - T0 + U; E = {_shown(e)} J differs: the places hold t"
                 if _places_move(system, states[0]) else "= T + U = E: no t in the places, T quadratic in q_dot")
+        if getattr(system, "linear_in_v", False):  # decision A9.2
+            what = "= 1/2 m |v|^2 + q phi = E: q A . v is linear in v and leaves H; p = m v + q A"
         if _places_move(system, states[0]) and _turning(world) is not None:  # decision A9.1
             what = f"Jacobi E - Omega . J; E = {_shown(e)} J (stars) differs: the axes turn"
         row = [label, _shown(h), "", "", "", what]
@@ -1230,6 +1243,80 @@ def drivers(world):
     return found
 
 
+BORIS = ("Boris, the engine's step (A11.12): second order, time-reversible, volume-preserving in phase space (Qin et al., "
+         "Phys. Plasmas 20, 084503, 2013); not variational for a general field (Ellison, Burby and Qin, J. Comput. Phys. "
+         "301, 489, 2015); in a uniform B it turns v by 2 atan(qBh/2m), not qBh/m, a phase error that is proven")
+
+
+def charges_in_fields(world, groups):
+    """Tier 11a (decision A9.2): the charges' L = 1/2 m |v|^2 - q phi + q A . v, its terms by source, the canonical
+    momentum p = m v + q A beside the mechanical m v at the start, the gauge symmetry (L moves by q dchi/dt, a total
+    derivative: the equations do not change, checked at the start in a second gauge) and the integrator."""
+    pairs = [("L", "sum 1/2 m |v|^2 - q phi(x) + q A(x) . v, SI units (A11.4); E = -grad phi, B = curl A")]
+    for t in world.terms:
+        if t.kind in action.EM_SOURCES.values():
+            pairs.append((t.kind, t.label))
+        elif t.kind == "coulomb":
+            pairs.append(("Coulomb pairs", t.label))
+    pairs.append(("Euler-Lagrange", "d/dt (m v + q A) = q grad(A . v) - q grad phi, so m dv/dt = q (E + v x B): the "
+                  "Lorentz force (A11.6), from L"))
+    rows = []
+    magnetic = any(t.kind in ("uniform B", "wire", "loop", "magnet", "monopole") for t in world.terms)
+    charged = [g for g in groups if any(n in action.charged_names(world) for n in g[0].split(" and "))]
+    for label, system, states in charged:
+        q, v, t = states[-1]  # the last state the run reached: the charge has moved off its start
+        qf, vf, tf = _floats(q), _floats(v), _float(t)
+        canonical = _floats(system.momenta(qf, vf, tf))
+        par = system.p(False)
+        axes = world.axes
+        for k, name in enumerate(label.split(" and ")):
+            m = _float(getattr(par, f"m{k}"))
+            mech = [m * x for x in vf[k * axes:(k + 1) * axes]]
+            can = canonical[k * axes:(k + 1) * axes]
+            gap = [c - w for c, w in zip(can, mech)]
+            rows.append((name, _vec(mech), _vec(can), _vec(gap),
+                         "p = m v + q A: differs, A is not zero here" if any(abs(g) > 0.0 for g in gap)
+                         else "p = m v: A = 0 here in this gauge" if magnetic else
+                         "p = m v: no source of B, A = 0 in this gauge"))
+    lines = table.keys(pairs)
+    pairs_at = "at the last state of the run" if charged and len(charged[0][2]) > 1 else "at the start"
+    if rows:
+        lines += table.keys([("momenta", pairs_at)]) + _table(("body", "m v kg m/s", "p = dL/dv", "q A", "note"), rows)
+    gauge = _gauge_check(world, charged)
+    lines += table.keys([("gauge", "A -> A + grad chi, phi -> phi - d chi/dt moves L by q d chi/dt, a total time "
+                          "derivative: the same paths (a symmetry of the action; by Noether's second theorem it "
+                          "goes with the conservation of charge)"), ("gauge check", gauge),
+                         ("integrator", BORIS)])
+    return lines
+
+
+def _vec(xs):
+    return "(" + ", ".join(table.num(x, 6) for x in xs) + ")"
+
+
+def _gauge_check(world, charged):
+    """The Euler-Lagrange accelerations at the start in the world's gauge and in a second one, A' = A + grad chi with
+    chi = g x y (g = 1 T): equal within the rounding, or why the check is left out."""
+    if not charged:
+        return "left out: no system of the charges (a part the action does not evaluate)"
+    from simulation import action_world
+    _label, system, states = charged[0]
+    q, v, t = (_floats(states[-1][0]), _floats(states[-1][1]), _float(states[-1][2]))
+    shifted = action_world.regauged(system)
+    a = [_float(x) for x in system.accelerations(q, v, t)]
+    b = [_float(x) for x in shifted.accelerations(q, v, t)]
+    worst = max(abs(x - y) for x, y in zip(a, b)) / max(max(abs(x) for x in a), 1e-300)
+    p0, p1 = system.momenta(q, v, t), shifted.momenta(q, v, t)
+    moved = any(not _same(x, y) for x, y in zip(p0, p1))
+    return (f"chi = (1 T) x y, at the last state: the accelerations agree to {table.num(worst, 2)} of the largest; "
+            f"the canonical momentum {'moves by q grad chi' if moved else 'does not move here'}: p depends on the "
+            "gauge, m v does not")
+
+
+def _same(x, y):
+    return _float(x) == _float(y)
+
+
 def integrator(world, groups, scene):
     """(name, registry ids) of the method that steps the world's free bodies."""
     if world.form is None:
@@ -1244,6 +1331,8 @@ def integrator(world, groups, scene):
         return method, {"stormer-verlet": ("A10.9", "A10.7"), "implicit-midpoint": ("A10.8", "A10.7"),
                         "rk4": ("A10.10",), "forward-euler": ("A10.10",)}.get(method, ())
     massive = any(p.mass is not None for p in world.free)
+    if action.charged_names(world):  # decision A9.2: Boris steps the charges
+        return BORIS, ("A11.12", "A5.6")
     named = action.named_integrator(world)
     dissipative = any(p.kind in ("dashpot", "drag", "air drag", "friction") for p in world.nonvariational)
     if massive and named is not None and dissipative:  # decision A8.3: the program's own step, with a Rayleigh force

@@ -1,16 +1,23 @@
 scene "A universe with a magnetic pole"
-axes 3
+  description "A proton near a pole of 1000 A m runs on a cone whose apex is the pole: div B is not zero, and no vector potential exists."
+  follow Proton
+  view solid
+
 tier 11a
+
+bend A11.9 off
+
+axes 3
 step 1.04397e-10 s
 electrostatics off
-bend A11.9 off
-# not yet: add_monopole('Pole')
 
+monopole Pole
+  place (0.0 m, 0.0 m, 0.0 m)
+  strength 1000.0 m A
 body Proton
-  mass 0.00000000000000000000000000167262192594999995 kg +- 0.00000000000000000000000000000000000156000055 kg
-  x (0.01, 0.0, 0.0) m
-  v (0.0, 100000.0, 0.0) m/s
   charge 1.602176634e-19 C
+  x (0.01 m, 0.0 m, 0.0 m)
+  v (0.0 m/s, 100000.0 m/s, 0.0 m/s)
+  mass 1.67262192595e-27 kg (1.6726219243899993e-27 to 1.6726219275100005e-27)
 
 stop at 1.04397e-07 s
-

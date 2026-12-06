@@ -47,7 +47,8 @@ of the dataset the lines cannot name. The other 36 have no evidence and no reaso
 Presets of a tier cut over that state neither evidence nor a reason for lacking it (`LACKING`) leave the gap counted
 as lacking (Preset's docstring, decision 94); their programs hold no `evidence` and no `no_evidence` line.
 
-Tier 6 keeps five (`KEPT_TIER6`: the two Foucault pendulums with a dataset's runs beside the bob's turning, and the three bodies in space whose periods or rate the calculator reads); Tier 7 keeps five (BALL_BOUNCES_BACK, BALL_BOUNCES_LOWER, BALL_BOUNCES_ON_THE_MOON, BLOCK_ON_A_FRICTIONLESS_SLOPE, NEWTONS_PENDULUMS:
+Tier 11a keeps five (`KEPT_TIER11A`: Millikan's two drops, Cavendish's shell, the bent exponent and Coulomb's balance,
+each a function of the run that the lines cannot state yet). Tier 6 keeps five (`KEPT_TIER6`: the two Foucault pendulums with a dataset's runs beside the bob's turning, and the three bodies in space whose periods or rate the calculator reads); Tier 7 keeps five (BALL_BOUNCES_BACK, BALL_BOUNCES_LOWER, BALL_BOUNCES_ON_THE_MOON, BLOCK_ON_A_FRICTIONLESS_SLOPE, NEWTONS_PENDULUMS:
 `tier7.KEPT_EVIDENCE`), each a prediction worked at the run from the drag's bound (`bounce_drag`) or the folio's power,
 set beside a dataset's record; the other Tier 6 and Tier 7 presets built from their programs have no evidence and no
 reason for lacking it (the open gap).
@@ -97,7 +98,14 @@ LACKING = frozenset(
     "PHASE_PATCH_RK4", "PHASE_PATCH_STIFFENING_SPRING", "FLYBY_CANNOT_CAPTURE", "THREE_BODY_CAPTURE",
     "CAPTURE_BY_DRAG", "INVERSE_CUBE_SPIRAL", "FOUR_AXES_ORBITS", "MANHATTAN_SPEEDS", "FORWARD_DRIVE",
     }
-)  # the presets of Tiers 2 to 7 with no evidence and no reason for lacking it (the open gap)
+) | frozenset(
+    {  # Tier 11a (decision A9.2): the presets with no evidence function
+    "LIKE_AND_UNLIKE", "CYCLOTRON_ORBIT", "DIPOLE_FIELD_LINES", "OPPOSITE_CURVES", "DRIFT_IN_CROSSED_FIELDS",
+    "MASS_SPECTROMETER", "THOMSONS_TUBE", "LIKE_CHARGES_ATTRACT", "MAGNETIC_FORCE_DOES_WORK", "MONOPOLE_CONE",
+    "MAGNETIC_BOTTLE", "OERSTEDS_NEEDLE", "WIRE_FIELD_FALLS_AS_ONE_OVER_R", "PARALLEL_CURRENTS_ATTRACT",
+    "THIRD_LAW_FAILS", "AURORA", "MAGNETIC_FORCE_DOES_NO_WORK", "EARNSHAWS_SADDLE",
+    }
+)  # the presets of Tiers 2 to 11a with no evidence and no reason for lacking it (the open gap)
 
 KEPT_BY_NAME = {  # Tier 5: the key -> the module of simulation.presets and the function there (a function of the scene)
     "MERCURY_ELLIPSE": ("tier5", "_kepler_evidence"),
@@ -137,6 +145,15 @@ KEPT_TIER6 = {  # Tier 6: the key -> the module of simulation.presets and the fu
     "TOUTATIS_TUMBLES": ("tier6_3d", "_toutatis_evidence"),
     "MOON_LIBRATION": ("tier6_3d", "_moon_evidence"),
     "PRECESSION_OF_THE_EQUINOXES": ("tier6_3d", "_precession_evidence"),
+}
+
+
+KEPT_TIER11A = {  # Tier 11a (decision A9.2): the key -> the module and the function (a function of the scene)
+    "MILLIKANS_DROP": ("tier11a", "millikan_evidence"),
+    "CAVENDISHS_SHELL": ("tier11a", "shell_evidence"),
+    "COULOMB_EXPONENT_BENT": ("tier11a", "bent_evidence"),
+    "MILLIKANS_DROP_FALLING_AND_RISING": ("tier11a_history", "millikan_drop_evidence"),
+    "COULOMBS_BALANCE": ("tier11a_history", "coulomb_balance_evidence"),
 }
 
 
@@ -232,10 +249,10 @@ def found_by(key):
         from simulation.presets.tier4_rockets import _goddard_evidence
 
         return _goddard_evidence
-    if key in KEPT_BY_NAME or key in KEPT_TIER6:
+    if key in KEPT_BY_NAME or key in KEPT_TIER6 or key in KEPT_TIER11A:
         import importlib
 
-        module, name = {**KEPT_BY_NAME, **KEPT_TIER6}[key]
+        module, name = {**KEPT_BY_NAME, **KEPT_TIER6, **KEPT_TIER11A}[key]
         return getattr(importlib.import_module(f"simulation.presets.{module}"), name)
     raise KeyError(
         f"{key}: the program's evidence lines state its evidence, or it has none"

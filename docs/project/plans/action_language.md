@@ -719,3 +719,51 @@ FOUCAULT_PANTHEON (tests/language/corpus/tier10) is equal bit for bit to the pre
 PRESETS). The three Foucault presets of Tier 9 keep the frame of a rider (a spring over a turning floor). Their runs stay
 equal (`language_parity.py --tier 9 --short`). No preset of these needs the slots of Dieterich's law, so the slots
 wait for a preset that needs them.
+
+## Decisions (milestone A9, Tier 11a through the action, 2026-12-06, item 94)
+
+A9.2. Tier 11a lowers through the IR (ACTION_TIERS 0 to 9 and 11a). A charge q in given fields has
+L = 1/2 m |v|^2 - q phi + q A . v, in SI units, as the engine uses. Each fixed source is a term of phi or of A.
+
+The uniform E gives phi = -E . x. A point charge and a shell give phi by Coulomb's law. The uniform B gives
+A = 1/2 B x r, the symmetric gauge. A wire gives A along the wire, and a magnet gives the dipole's A. The charges'
+Coulomb pairs are a pair potential.
+
+The term q A . v holds the velocity, so the Euler-Lagrange equations give the Lorentz force q (E + v x B). The
+compiler types no force. `action_world.charged_system` builds this L.
+
+Some parts have no term of L. The report labels each as non-variational:
+
+- the exchange of charge (A11.89);
+- Stokes's drag (A11.88);
+- the slow-speed magnetism between charges, where the third law fails (A11.13);
+- a magnetic force bent to do work (A11.6).
+
+The report names the A of a loop (elliptic integrals) and of a monopole (a chart with a Dirac string). The action does
+not evaluate these two yet.
+
+The engine steps the charged bodies by Boris (A11.12). The report names Boris as it is: second order,
+time-reversible and volume-preserving (Qin et al. 2013). It is not variational for a general field (Ellison, Burby
+and Qin 2015).
+
+The report has a section "Charges in fields (Lorentz)". It gives L by source and the Euler-Lagrange equation. It gives
+the canonical momentum p = m v + q A beside m v at the last state of the run.
+
+The section names the gauge symmetry: A -> A + grad chi, phi -> phi - d chi/dt changes L by q d chi/dt, a total
+derivative. It checks the symmetry in a second gauge, chi = (1 T) x y. The accelerations stay the same, and p changes
+by q grad chi. E is h = 1/2 m |v|^2 + q phi, because q A . v is linear in v.
+
+The corpus of Tier 11a comes again from `tools/migrate.py --tier 11a`. The old corpus had no rows of the sources. The
+preset MAGNETIC_BOTTLE now gives the axis of a loop as a direction with no unit (E401 before). The runs do not change.
+Five presets keep their evidence in functions (`KEPT_TIER11A`). 18 presets have no evidence (LACKING).
+
+Parity (`language_parity.py --tier 11a --action`, full runs), 23 presets:
+
+- 20 equal, 9 of them in another order of calls;
+- 2 with equal runs and other calls (the bend comes before the axes);
+- MILLIKANS_DROP_FALLING_AND_RISING waits for rows of `set_stokes_drag` and `watch_arrival`.
+
+The Euler-Lagrange accelerations agree with the Scene's at the start in the 22 programs that lower. Of these, 20 have
+charges. The compiler builds the system of the charges in 14. In 6, the action does not evaluate one part, so the
+run has no check. The parts are a loop, a monopole, an exchange of charge, a shell under a bent law and a force
+with no potential.

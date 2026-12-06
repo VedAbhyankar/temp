@@ -1,14 +1,20 @@
 scene "A proton in a dipole's field: gyration, bounce and drift"
-axes 3
-tier 11a
-step 3e-08 s
-# not yet: add_magnet('Dipole, 2.2e5 A m²')
+  description "A proton at 5 × 10⁴ m/s and 40° to the field of a dipole of 2.2 × 10⁵ A m² circles its lines, bounces in 75.66 μs, 2.7% above the guiding centre's 73.68 μs for a gyroradius 1.5% of the line's distance, and drifts east: the radiation belt."
+  follow Proton
+  view solid
 
+tier 11a
+
+axes 3
+step 3e-08 s
+
+magnet "Dipole, 2.2e5 A m²"
+  place (0.0 m, 0.0 m, 0.0 m)
+  moment (0.0 m^2 A, 0.0 m^2 A, 220000.0 m^2 A)
 body Proton
-  mass 0.00000000000000000000000000167262192594999995 kg +- 0.00000000000000000000000000000000000156000055 kg
-  x (1.015251, 0.0, 0.0) m
-  v (0.0, 32139.38, 38302.22) m/s
   charge 1.602176634e-19 C
+  x (1.015251 m, 0.0 m, 0.0 m)
+  v (0.0 m/s, 32139.38 m/s, 38302.22 m/s)
+  mass 1.67262192595e-27 kg (1.6726219243899993e-27 to 1.6726219275100005e-27)
 
 stop at 7.7e-05 s
-

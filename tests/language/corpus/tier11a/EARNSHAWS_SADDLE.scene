@@ -1,24 +1,35 @@
 scene "No stable trap of charges"
-axes 3
+  description "A probe at the centre of four fixed like charges returns when moved in their plane and leaves when moved across it: Earnshaw's saddle."
+  follow "Probe moved along z"
+  view solid
+
 tier 11a
+
+axes 3
 step 0.002 s
 electrostatics off
-# not yet: add_point_charge('Corner 1, +1 μC')
-# not yet: add_point_charge('Corner 2, +1 μC')
-# not yet: add_point_charge('Corner 3, +1 μC')
-# not yet: add_point_charge('Corner 4, +1 μC')
 
+point_charge "Corner 1, +1 μC"
+  place (0.1 m, 0.1 m, 0.0 m)
+  charge 1e-06 C
+point_charge "Corner 2, +1 μC"
+  place (-0.1 m, 0.1 m, 0.0 m)
+  charge 1e-06 C
+point_charge "Corner 3, +1 μC"
+  place (-0.1 m, -0.1 m, 0.0 m)
+  charge 1e-06 C
+point_charge "Corner 4, +1 μC"
+  place (0.1 m, -0.1 m, 0.0 m)
+  charge 1e-06 C
 body "Probe moved along x"
-  mass 0.001 kg
-  x (0.001, 0.0, 0.0) m
-  v (0.0, 0.0, 0.0) m/s
   charge 1e-09 C
-
+  x (0.001 m, 0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s, 0.0 m/s)
+  mass 0.001 kg
 body "Probe moved along z"
-  mass 0.001 kg
-  x (0.0, 0.0, 0.001) m
-  v (0.0, 0.0, 0.0) m/s
   charge 1e-09 C
+  x (0.0 m, 0.0 m, 0.001 m)
+  v (0.0 m/s, 0.0 m/s, 0.0 m/s)
+  mass 0.001 kg
 
 stop at 0.6 s
-
