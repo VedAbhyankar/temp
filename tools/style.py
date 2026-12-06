@@ -466,7 +466,7 @@ def _ste_clean(par):
 # Abbreviations whose full stop does not end a sentence: journals, citation words and reference marks.
 STE_ABBR = set("""phys rev lett proc soc trans rep suppl vol vols pp p eq eqs fig figs tab sec ch cf vs approx dr prof ltd
 inc al ed eds ca app ref refs nat ann astrophys astron geophys phil res mech celest nachr ges wiss math kl acad sci eng
-mon inst stand technol e.g i.e""".split())
+mon inst stand technol mol e.g i.e""".split())
 # A reference entry: author initials ("R. A. Hulse") or a name followed by a quoted title ("Emmy Noether, "..."),
 # and a year in parentheses, a bare year or a journal in italics.
 CITE_AUTHOR = re.compile(r"(?:[A-Z]\.\s?){1,3}[A-Z][\w'-]+|[A-Z][a-z]+(?: [A-Z][\w'-]+)+, [\"“*]")
