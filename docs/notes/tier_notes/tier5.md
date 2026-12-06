@@ -1393,13 +1393,13 @@ same in pictures: N scales areas by det N, then M by det M.
 5. The Jacobian of a map that is not linear. The limit that makes it an area. A map $\Phi$ with continuous second
    derivatives satisfies $\Phi (z + \delta) = \Phi (z) + J(z) \delta  + R$. The remainder obeys
    $|R| \le  \frac{1}{2} C |\delta |^2, C$, the largest second derivative over the region (Taylor's theorem with
-   remainder). Cover a region by squares of side s. The image of the square at z lies within ½ C s² of the parallelogram
-   Φ(z) + J(z)(square − z). For its far corner, at distance ($\sqrt{2} \mathrm{s}$), the bound is twice that. The
-   parallelogram's area is $|\det  J(z)| s^2$ by fact 3.
+   remainder). Cover a region by squares of side s. The image of the square at $z$ lies within $\frac{1}{2} C s^2$ of
+   the parallelogram $\Phi(z) + J(z)(\mathrm{square} - z)$. For its far corner, at distance ($\sqrt{2} \mathrm{s}$), the
+   bound is twice that. The parallelogram's area is $|\det  J(z)| s^2$ by fact 3.
 
    The two differ in area by at most the strip of width $C s^2$ along a perimeter of about 4 s |J|, of order
    $C |J| s^3$. With about $A / \mathrm{s}^2$ squares the whole differs by order C |J| A s, which falls to zero with s.
-   In the limit, the area of $\Phi (R)$ is ∬_R |det J| dx dp, for $a \Phi$ that is one to one on R. Composing two maps
+   In the limit, the area of $\Phi (R)$ is ∬_R |det J| dx dp, for $a \Phi$ that is one to one on $R$. Composing two maps
    gives
    $\Phi_2(\Phi_1(z + \delta)) = \Phi_2(\Phi_1(z) + J_1 \delta  + O(\delta^2)) = \Phi_2(\Phi_1(z)) + J_2 J_1 \delta  + O(\delta^2)$.
    The Jacobian of a composition is the product of the Jacobians (the chain rule), and with fact 4 its determinant is
@@ -1890,10 +1890,10 @@ apart add as two waves of the same period in $\theta$: $H^2 = H_1^2 + H_2^2 + 2 
 Moon, $\psi  = 0$ or 180°, the ranges add, $0.535 + 0.246 = 0.781 \mathrm{m}$, the spring tide. At the quarters, ψ =
 90°, they subtract, 0.289 m, the neap. Spring over neap is (1 + 0.459)/(1 − 0.459) = 2.70.
 [Spring and neap tides](preset:SPRING_AND_NEAP_TIDES) runs the Sun, the Earth and the Moon through a synodic month of
-29.53 days, and reads the range from the bodies' places once a day, a run stepped every half hour and shipped
-precomputed with its seed: 0.780899 m at new Moon, 0.296337 m at 7 days near the first quarter, 0.822846 m at 15 days
-just past full Moon (the Moon then 374 219 km away, nearer than at the start, so its own tide is 0.580 m), 0.285197 m at
-22 days near the last quarter and 0.782106 m at the next new Moon.
+29.53 days. It reads the range from the bodies' places once a day, in a run stepped every half hour and shipped
+precomputed with its seed. The range is 0.780899 m at new Moon, 0.296337 m at 7 days near the first quarter and 0.822846
+m at 15 days past full Moon. (The Moon then is 374 219 km away, nearer than at the start, so its own tide is 0.580 m.)
+It is 0.285197 m at 22 days near the last quarter and 0.782106 m at the next new Moon.
 
 The run at a step of an hour reads the same within $8.7 \times  10^{-5} \mathrm{m}$, and Verlet's error goes as the step
 squared. So Richardson's extrapolation estimates the half-hour run's own step error at a third of that,
@@ -2140,8 +2140,8 @@ min to 16 h 00 min UT from 7 to 17 January.
 The record. Each night is a row of dots on a line, east and west of the planet, with a time. We set the eighteen dots
 measured from 12 to 17 January beside the four moons' offsets. 
 
-Horizons computes them for the same moments (ephemeris jup365, geocentric). The hour is read to half an hour either
-side, and a dot holding two moons is read across both. Which moon each dot is comes from Horizons. On the 7th Io and
+Horizons computes them for the same moments (ephemeris jup365, geocentric). We read the hour to half an hour either
+side, and we read a dot holding two moons across both. Which moon each dot is comes from Horizons. On the 7th Io and
 Europa stood $2.24'$ and $2.31'$ east, one dot to his eye. Callisto $9.1'$ east and Ganymede $5.4'$ west: his two east
 and one west.
 
@@ -2202,8 +2202,8 @@ last 5.7 h off his own 16 d 18 h. For the two forms, rounding is separate. The p
 
 Jupiter's $G M$. Kepler's third law in Newton's form for a moon on a circle of radius a in the sidereal period T, with
 Jupiter's bulge. In the equatorial plane the potential is $-G M / r (1 + J2 R^2 / 2r^2)$. So the pull is
-$G M / r^2 (1 + 3/2 J2 (R/r)^2)$. $n^2 a^3 = G (M + m)(1 + 3/2 J2 (R/a)^2) + \Sigma  G m_j k_j$, each other moon pulling
-as a ring of its mass at its radius $(k_j$ its mean pull times $a^2 / G m_j, a$ midpoint sum over the ring; inward for
+$G M / r^2 (1 + 3/2 J2 (R/r)^2)$. $n^2 a^3 = G (M + m)(1 + 3/2 J2 (R/a)^2) + \Sigma  G m_j k_j$. Each other moon pulls
+as a ring of its mass at its radius ($k_j$ its mean pull times $a^2 / G m_j$, a midpoint sum over the ring; inward for
 an inner moon, outward for an outer one).
 
 With J2 = 14 736 × 10⁻⁶ (NASA), $R = 71 492 \mathrm{km}$ and JPL's radii and
@@ -2218,8 +2218,8 @@ than the unbounded terms. JPL's mean-element table prints for Io and Europa peri
 periods of the mean anomaly: the periapsis turns with the resonance. The sidereal periods are NASA's 1.769138 and
 3.551181.
 
-Left out: Marius's periods of 1614 (*Mundus Iovialis*), Galileo's own distances of the moons, and Kepler's test of the
-3/2 power on Marius's figures (1621) are unread (`docs/project/sources/TO_READ.md`). The third law here takes JPL's
+Left out: Marius's periods of 1614 (*Mundus Iovialis*) and Galileo's own distances of the moons. Kepler's test of the
+3/2 power on Marius's figures (1621) is also unread (`docs/project/sources/TO_READ.md`). The third law here takes JPL's
 radii with Galileo's periods.
 
 ### The oblate Earth: J2
@@ -2331,10 +2331,10 @@ The passage between them has three conditions, each with its error stated.
 2. The instantaneous rate against its average. The average is first-order averaging (Krylov and Bogoliubov). The true
    node equals the averaged node plus a short-period part bounded by $J_2$ times a function of the phase. Read at two
    crossings of the equator, the short-period part is the same at both to within
-   $(3/2) J_2 (a_E/r)^2 |\cos  i| ((22/3) e + |u|), e$ the osculating eccentricity and u the end's angle past its node:
-   Kozai's eq. 11 (1959) gives the node's short-period part as
-   $-(3/2) J_2 (a_E/p)^2 \cos  i (f - M + e \sin  f - \frac{1}{2} \sin  2u - (e/2) \sin (2\omega  + f) - (e/6) \sin (2\omega  + 3f))$,
-   whose e terms reach (2 + 1 + ½ + ⅙) e at each reading. `nodes.read_turn` widens the run's turn by it.
+   $(3/2) J_2 (a_E/r)^2 |\cos  i| ((22/3) e + |u|)$, with $e$ the osculating eccentricity and u the end's angle past its
+   node. Kozai's eq. 11 (1959) gives the node's short-period part as
+   $-(3/2) J_2 (a_E/p)^2 \cos  i (f - M + e \sin  f - \frac{1}{2} \sin  2u - (e/2) \sin (2\omega  + f) - (e/6) \sin (2\omega  + 3f))$.
+   Its e terms reach (2 + 1 + ½ + ⅙) e at each reading. `nodes.read_turn` widens the run's turn by it.
 3. The first-order formula against the motion. Brouwer's second-order secular term (Brouwer, *Astron. J.* 64, 378,
    1959), the mean motion's own first-order change the difference between the run's osculating a and the formula's mean
    a, and between its osculating i and the mean i, sum to at most $8 J_2 (a_E/p)^2$ of the rate at any i
@@ -2463,8 +2463,8 @@ from the energy and the angular momentum, gives 18.557 km after $\pi  \sqrt{a^3/
 Spread over 30 s, the burn spends part of its $\Delta{}v$ before the engine sets the far apsis. The run's pericynthion
 stands 15 m higher. The record's three readings, 47 400, 50 000 and 52 000 ft, give 15.24 ± 0.41 km. The heights
 disagree by $8\sigma$. Three causes stand outside the point-mass Moon. The Apollo lunar altitudes come from the landing
-site's radius (near $1 735.5 \mathrm{km}, TO_{\mathrm{READ}})$ where the scene takes the mean radius, which moves the
-prediction by about 2 km.
+site's radius (near $1 735.5 \mathrm{km}$, $TO_{\mathrm{READ}}$). Where the scene takes the mean radius, the change
+moves the prediction by about 2 km.
 
 The ignition's flight-path angle, which the record does not print. And the Moon's mass concentrations, which moved
 Columbia's orbit by 2.5 nmi in two days (DM.27). The time to the far apsis, 3 424 s, sits 13 s after the powered
@@ -2558,10 +2558,10 @@ Orbit item stands still while the visitor swings round the Earth.
 
 ### A third body takes up the energy
 
-[A third body captures](preset:THREE_BODY_CAPTURE). The Earth and the Moon, given by their G M. A visitor of
+[A third body captures](preset:THREE_BODY_CAPTURE). The Earth and the Moon, given by their $G M$. A visitor of
 $10^{20} \mathrm{kg}$, about two fifths of Vesta's mass, with the centre of mass at rest. Velocity Verlet every 600 s
-for 45 days (a saved run, decision 6). We plan the meeting by time reversal: the visitor's state we chose 4000 km
-from the Moon's centre, moving at 1600 m/s relative to it.
+for 45 days (a saved run, decision 6). We plan the meeting by time reversal: the visitor's state we chose 4000 km from
+the Moon's centre, moving at 1600 m/s relative to it.
 
 We ran the three backward 20 days at the same step. Velocity Verlet is symmetric in time. So the run forward from
 where that run ended retraces it. At the start, 1 541 090 km out, the visitor's two-body energy about the Earth is
@@ -2596,14 +2596,15 @@ $-9.4249 \times  10^{25} \mathrm{J}$ and the pair's by $+9.6610 \times  10^{25} 
 to −524 178 J/kg).
 
 The interaction term changed by $-1.5466 \times  10^{24} J (d$ from 1 909 720 km to 271 885 km) and the Earth's-motion
-term by $-8.16 \times  10^{23} \mathrm{J}$. The four sum to $-1 \times  10^{21} \mathrm{J}$, the size of the terms of
-order $m/M_E$ left out (at most $1.7 \times  10^{21} \mathrm{J}$ over the run), and well inside the pair's range of
-$\pm 2.1 \times  10^{24} \mathrm{J}$. The system's mechanical energy holds its start within its range throughout.
+term by $-8.16 \times  10^{23} \mathrm{J}$. The four sum to $-1 \times  10^{21} \mathrm{J}$. That is the size of the
+terms of order $m/M_E$ left out (at most $1.7 \times  10^{21} \mathrm{J}$ over the run), and well inside the pair's
+range of $\pm 2.1 \times  10^{24} \mathrm{J}$. The system's mechanical energy holds its start within its range
+throughout.
 
 ::: figure energy-exchange
 {{svg:tier5.energy_exchange}} The energy the visitor gives the Earth and the Moon, from a run of `THREE_BODY_CAPTURE`.
 Each energy's change from its start, in units of $10^{25} \mathrm{J}$, against time in days, from 0 to 45. The visitor's
-two-body energy about the Earth (solid) falls as the Moon's pull takes the visitor in; the Earth–Moon pair's energy
+two-body energy about the Earth (solid) falls as the Moon's pull takes the visitor in. The Earth–Moon pair's energy
 (solid) rises by nearly the same amount. Their sum (dashed) differs from zero by the change of the visitor's energy of
 interaction with the Moon. It also differs by the term from the Earth's motion about the pair's centre. The label marks
 the meeting, 4000 km from the Moon.
@@ -2641,8 +2642,9 @@ on a lasting orbit. Once the gas clears.
 Tidal circularization: a bound orbit's |e| driven toward 0 by the tide it raises, in the constant-time-lag model of Hut
 (1981), with its time scale. And Triton's $|e| = 0.000016$ as the measured point. It needs a force that depends on the
 place and the velocity together inside the World (a tidal force with a lag). The World's law of places alone does not
-hold. Triton's capture by the exchange of a binary (Agnor and Hamilton 2006) and the eccentricity vector turning under
-the Sun's pull on the Moon's orbit (its perigee advancing once in 8.85 years) are planned as presets of their own.
+hold. We plan Triton's capture by the exchange of a binary (Agnor and Hamilton 2006) as a preset of its own. We plan the
+eccentricity vector turning under the Sun's pull on the Moon's orbit (its perigee advancing once in 8.85 years) as
+another.
 
 ## Force or potential: what the choice changes
 
@@ -2715,16 +2717,16 @@ $-10^{10} \mathrm{kg}$ and one of $+10^{10} \mathrm{kg}$ start at rest 1 m apart
 $G |m| / r^2 = 0.66743 \mathrm{m}/\mathrm{s}^2$. The negative mass, its inertia negative, moves against the push on it
 at the same rate, toward the positive one.
 
-The two keep 1 m apart and reach 6.6743 m/s by 10 s, while momentum, $\Sigma  m v = 0$, and energy, the kinetic part
-$\frac{1}{2} m_- v^2 + \frac{1}{2} m_+ v^2 = 0$, are kept. The negative mass falls toward a positive one at exactly the
-pull there, as every mass does. So ALPHA-g's antihydrogen, (0.75 ± 0.21) g, cannot tell it from ours. It excludes
+The two keep 1 m apart and reach 6.6743 m/s by 10 s. The run keeps momentum, $\Sigma  m v = 0$, and energy, the kinetic
+part $\frac{1}{2} m_- v^2 + \frac{1}{2} m_+ v^2 = 0$. The negative mass falls toward a positive one at exactly the pull
+there, as every mass does. So ALPHA-g's antihydrogen, (0.75 ± 0.21) g, cannot tell it from ours. It excludes
 antigravity, a negative gravitational mass with positive inertia, at $8.5\sigma$.
 
 Robert Forward proposed the pair as a spacecraft drive in 1990. With the masses unequal the pair has a total mass. The
 gap between the two moves as $\ddot{d} = -G (m_+ + m_-) / d^2$. In
-[Forward's negative-matter drive, its masses unequal](preset:FORWARD_DRIVE) $a -2 \times  10^{10} \mathrm{kg}$ drive
-starts 1 m behind $a +10^{10} \mathrm{kg}$ craft: both move along +x, the craft twice as fast, the pair's centre of mass
-fixed at −1 m. By 10 s the craft is at 2.19 m/s, its limit 2.31 m/s.
+[Forward's negative-matter drive, its masses unequal](preset:FORWARD_DRIVE), a $-2 \times  10^{10} \mathrm{kg}$ drive
+starts 1 m behind a $+10^{10} \mathrm{kg}$ craft. Both move along +x, the craft twice as fast, and the pair's centre of
+mass is fixed at −1 m. By 10 s the craft is at 2.19 m/s, its limit 2.31 m/s.
 
 A universe whose G grows bends A5.2, Dirac's large-number hypothesis made a Scene switch. [G growing](preset:GROWING_G)
 runs it, and lunar laser ranging excludes it at 81σ (`docs/notes/UNIVERSES.md`).
@@ -2762,25 +2764,25 @@ The comet passed perihelion "on the 13th of March in the morning" (Messier), 175
 (Horizons, record 90000027). The morning's half day, read as a maximum, gives it a sigma of 0.29 days.
 
 [Halley's comet returns](preset:HALLEYS_COMET_RETURNS) runs Halley's own data, those of 1705. His table's parabola for
-1682 (node in Taurus $21\circ  16' 30''$, inclination $17\circ  56'$, perihelion in Aquarius $2\circ  52' 45''$,
-perihelion distance 0.58328, perihelion Sept. 4, 7 h 39 m, Julian, retrograde) and his perihelion of 1607, Oct. 16, 3 h
-50 m (A Synopsis of the Astronomy of Comets, 1705, p. 7). His hours count from noon, the astronomer's day (his Example
-I, p. 16). So the two fall on 1682 Sept. 14, 19 h 39 m and 1607 Oct. 26, 15 h 50 m by today's calendar and clock, 27
-352.16 days apart. 
+1682 has its node in Taurus at $21\circ  16' 30''$, inclination $17\circ  56'$, perihelion in Aquarius at
+$2\circ  52' 45''$, perihelion distance 0.58328, perihelion Sept. 4, 7 h 39 m, Julian, retrograde. It also gives his
+perihelion of 1607, Oct. 16, 3 h 50 m (A Synopsis of the Astronomy of Comets, 1705, p. 7). His hours count from noon,
+the astronomer's day (his Example I, p. 16). So the two fall on 1682 Sept. 14, 19 h 39 m and 1607 Oct. 26, 15 h 50 m by
+today's calendar and clock, 27 352.16 days apart.
 
-We carry his longitudes from the equinox of 1682 to J2000's by the general precession, 4.43°. Made an
-ellipse by his period of 76 years, $a^3 = G M T^2 / (4\pi^2), a = 17.94$ AU, $e = 0.96749$, the orbit returns under the
-Sun alone on 1758 Sep 16.27, 0.46 days after Kepler's 1758 Sep 15.82, within the half-step estimate of 0.46 days. With
-Jupiter and Saturn it returns 1757 Sep 26.62, with every planet 1757 Sep 15.76, 366 days before the Sun alone. A period
-taken as the mean of past revolutions already holds the planets' pulls.
+We carry his longitudes from the equinox of 1682 to J2000's by the general precession, 4.43°. Made an ellipse by his
+period of 76 years, $a^3 = G M T^2 / (4\pi^2)$, $a = 17.94$ AU and $e = 0.96749$. The orbit returns under the Sun alone
+on 1758 Sep 16.27, 0.46 days after Kepler's 1758 Sep 15.82, within the half-step estimate of 0.46 days. With Jupiter and
+Saturn it returns 1757 Sep 26.62, with every planet 1757 Sep 15.76, 366 days before the Sun alone. A period taken as the
+mean of past revolutions already holds the planets' pulls.
 
 An ellipse given it and then pulled counts them twice. The set stays in the evidence, labelled as the double count. The
 osculating orbit is another ellipse (77.45 years at the 1682 perihelion, $a = 18.169$ AU, in the fitted orbit). Clairaut
 avoided the double count by working the planets over the revolution from 1607 to 1682 as well. As an integration
-(A5.31), the engine picks the osculating semi-major axis at Halley's 1682 perihelion so that the run backward among the
-planets meets his 1607 perihelion within 0.01 days, and the same state runs forward. With Jupiter and Saturn, Clairaut's
-planets, $a = 18.1447$ AU and the comet returns on 1758 Dec 30.69 ± 0.0002 (the range the half-step estimate, A5.29),
-72.4 days before the observed 1759 Mar 13.06 and 103.3 days before Clairaut's 13 April.
+(A5.31), the engine picks the osculating semi-major axis at Halley's 1682 perihelion. It picks it so that the run
+backward among the planets meets his 1607 perihelion within 0.01 days. The same state runs forward. With Jupiter and
+Saturn, Clairaut's planets, $a = 18.1447$ AU and the comet returns on 1758 Dec 30.69 ± 0.0002 (the range the half-step
+estimate, A5.29). It is 72.4 days before the observed 1759 Mar 13.06 and 103.3 days before Clairaut's 13 April.
 
 Its revolution runs 512.7 days longer than the one before, against Clairaut's 618 and the comet's 585.0. The inner
 planets move it 0.2 days later, and Uranus and Neptune, unknown in 1759, 7.4 days earlier. With every planet
@@ -2791,12 +2793,12 @@ takes up its own step's error.
 So the returns at h and h/2 differ by 0.0006 days. The days left lie in Halley's elements of 1682, of which the shoot
 fits one. The trace shows where (A5.31; `halley_trace`, Jupiter and Saturn at h). 
 
-Each of the other four set to the fitted orbit's value (SAO/1682) and shot again moves the return by −0.4 days (q, his
-error +0.00066 AU), +7.0 (the inclination, −0.198°), +7.6 (the node, +0.137°) and +59.6 (the argument of perihelion,
-−0.826°). All four together, +74.2 days, to 1759 Mar 14.87, 1.81 days after the comet, with the shot a raised from
-18.1441 to 18.1654 AU. From the fitted orbit of 1682 the same law with every planet runs back to 1607 Oct 26.07. That is
-1.47 days before the 1607 perihelion of the orbit fitted to that apparition (SAO/1607, 1607 Oct 27.54), and forward to
-2.65 days of 1759.
+The other four each take the fitted orbit's value (SAO/1682), and each is shot again. Each moves the return by −0.4 days
+(q, his error +0.00066 AU), +7.0 (the inclination, −0.198°), +7.6 (the node, +0.137°) and +59.6 (the argument of
+perihelion, −0.826°). All four together, +74.2 days, to 1759 Mar 14.87, 1.81 days after the comet, with the shot a
+raised from 18.1441 to 18.1654 AU. From the fitted orbit of 1682 the same law with every planet runs back to 1607 Oct
+26.07. That is 1.47 days before the 1607 perihelion of the orbit fitted to that apparition (SAO/1607, 1607 Oct 27.54),
+and forward to 2.65 days of 1759.
 
 Halley printed no uncertainty for his elements. His errors of 1607 against SAO/1607 (q +0.0032 AU, inclination +0.061°,
 node +2.05°, argument +0.53°), a sample that knows nothing of 1682 or 1759. Each added to his 1682 element moves the
@@ -2894,11 +2896,11 @@ September 1846. An orbit fitted to every place through 1845 leaves 5.0 arcsecond
 known planets removes. The inverse problem adds a planet on a circle of a radius chosen beforehand and fits its G M and
 starting longitude with Uranus's start. By Gauss-Newton (`predictions.least_squares`).
 
-A circle of 30 AU leaves 0.496 arcseconds rms, weighs the planet at $6.38 \times  10^{15} \mathrm{m}^3/s^2$ against
-Neptune's $6.84 \times  10^{15}$, and puts it on 1 January 1847 at 328.63°, 1.23° from Galle's carried place; 33 AU,
-0.51 arcseconds and 6.2° behind. Le Verrier's 36.154 AU, 0.52 arcseconds and 12.5° behind; 38.4 AU fits no better than
-0.97 arcseconds, on the far side of the sky. The residuals fix the planet's pull at the conjunction of 1821 far better
-than its distance. 
+A circle of 30 AU leaves 0.496 arcseconds rms. It weighs the planet at $6.38 \times  10^{15} \mathrm{m}^3/s^2$ against
+Neptune's $6.84 \times  10^{15}$, and puts it on 1 January 1847 at 328.63°, 1.23° from Galle's carried place. With 33
+AU, the figures are 0.51 arcseconds and 6.2° behind. Le Verrier's 36.154 AU, 0.52 arcseconds and 12.5° behind; 38.4 AU
+fits no better than 0.97 arcseconds, on the far side of the sky. The residuals fix the planet's pull at the conjunction
+of 1821 far better than its distance.
 
 We count longitudes from the mean equinox of the date, as Le Verrier counted them. The J2000
 longitude plus the IAU 2006 general precession, $p_A = 5028.796195'' t + 1.1054348'' t^2, t$ in Julian centuries from
@@ -2917,7 +2919,7 @@ ellipse by 1847.
 
 With his planet held as printed and Uranus's start fitted to DE441's Uranus every 100 days from 1690 to 1845. Uranus
 lies 9.82 arcseconds rms (13.87 in longitude), against 16.88 (23.87, the worst 73.7) under Jupiter and Saturn alone and
-0.104 under Neptune itself: his planet takes up two thirds of the stray in the sum of squares. His own table against the
+0.104 under Neptune itself. His planet takes up two thirds of the stray in the sum of squares. His own table against the
 observations of 1781 to 1845 leaves 1.76 arcseconds rms (p. 437); his fit weighed observations with errors of their own.
 This run holds his planet fixed beside a sky without error. At Galle's moment, 1846 Sep 23.46, his ellipse puts the
 planet at 325.982° from the equinox of the date, 0.885° behind the 326.867° he reduced from Galle's sighting. Galle saw
@@ -2979,8 +2981,8 @@ and G cancels from it. [Cavendish weighs the Earth](preset:CAVENDISH_WEIGHS_THE_
 weight of 2 439 000 grains, 158.04 kg, 8.85 inches, 0.22479 m, away at
 $G M_w / d^2 = 2.0875 \times  10^{-7} \mathrm{m}/\mathrm{s}^2, 1.5064 \mathrm{mm}$ in 120 s. Newton's law with today's G
 M (IERS 2010), G (CODATA 2018) and the GRS80 ellipsoid's volume, (4/3) π a² b (Moritz 2000), gives the mean density
-5.51341 times water, which agrees with the mean of his 23 runs on the stiffer wire, 5.4835 ± 0.040, at $0.75 \sigma$,
-and with all 29 at $0.81 \sigma$ as his averaging took them and $1.60 \sigma$ as printed.
+5.51341 times water. That agrees with the mean of his 23 runs on the stiffer wire, 5.4835 ± 0.040, at $0.75 \sigma$. It
+agrees with all 29 at $0.81 \sigma$ as his averaging took them, and at $1.60 \sigma$ as printed.
 
 ### Mercury's perihelion, the first hint
 
@@ -2992,8 +2994,8 @@ So every arcsecond the law gives comes from the planets.
 [Mercury's perihelion, the first hint](preset:MERCURYS_PERIHELION). It reads it from long runs of a century from 1850.
 Each sampling Mercury's osculating ellipse every five days, $\varpi  = \Omega  + \omega$ from the Laplace-Runge-Lenz
 vector $e = u \times  h / \mu  - d / |d|$, in the fixed ecliptic of J2000, and fitting a line. Verlet's own error turns
-the perihelion backward, −3083.9 arcseconds a century under the Sun alone at a sixteenth of a day, a quarter of its
-value at an eighth: it is subtracted from every run with a planet.
+the perihelion backward, −3083.9 arcseconds a century under the Sun alone at a sixteenth of a day. At an eighth of a day
+the error is a quarter of its value. The engine subtracts it from every run with a planet.
 
 The planets give Venus 276.27, the Earth and Moon 90.18, Mars 2.467, Jupiter 153.55, Saturn 7.523, Uranus 0.136, Neptune
 0.065. Together 530.12 ± 0.29 (the range an estimate, A5.29), beside Clemence's sum of 531.5. The observations less the
@@ -3008,11 +3010,12 @@ verdict is the same at any reading.
 
 ### The precession of the equinoxes: left for a later tier
 
-It is Newton's, and this tier's engine cannot run it. The precession of the equinoxes is the slow turning of the
-Earth's axis under the Sun's and the Moon's torque on its equatorial bulge. What it needs: the Earth as a spinning rigid
-body made of point masses, a sphere's worth at its centre and an equatorial ring of point masses standing for the bulge,
-its axis tilted 23.4° to the ecliptic. The Sun and the Moon as point masses pulling each mass of the ring by A5.3. And
-the turning of that rigid body under the torque those pulls make, its spin carried by Tier 6's rigid-body stepper.
+It is Newton's, and this tier's engine cannot run it. The precession of the equinoxes is the slow turning of the Earth's
+axis under the Sun's and the Moon's torque on its equatorial bulge. What it needs is the Earth as a spinning rigid body
+made of point masses. These are a sphere's worth at its centre and an equatorial ring of point masses standing for the
+bulge. Its axis makes 23.4° with the ecliptic. The Sun and the Moon as point masses pulling each mass of the ring by
+A5.3. And the turning of that rigid body under the torque those pulls make, its spin carried by Tier 6's rigid-body
+stepper.
 
 None of it is a scene on this tier: a World's bodies are points, and a planet is a sphere (A5.27). The figures to set
 beside it, Hipparchus's and the modern 50.3 arcseconds a year, stay in the catalogue
@@ -3045,8 +3048,8 @@ The run's own nominal energy beside its start, for when the ranges are too wide 
 gives the energies at every recorded step for the Energy graph. In the sandbox the system's line sits beneath the clock
 in the Readings, and under gravitation the Energy tab reads the system. The Error tab says why it has no error to show.
 
-The presets (`simulation/presets/tier5.py`, and `simulation/presets/tier5_surface.py` for the fourteenth), each built by
-the Scene's public calls alone, each with an explainer whose numbers were read from a run of it:
+The presets (`simulation/presets/tier5.py`, and `simulation/presets/tier5_surface.py` for the fourteenth) use the
+Scene's public calls alone. Each has an explainer whose numbers come from a run of it:
 
 1. [Verlet keeps the ball's energy](preset:VERLET_ENERGY_KEPT): Tier 3's trigger answered
 2. [Symplectic Euler drops a ball](preset:SYMPLECTIC_FALL)
@@ -3083,14 +3086,14 @@ the Scene's public calls alone, each with an explainer whose numbers were read f
 ### Newton's world: the scenes of Kepler's time and after
 
 Each of these presets sets the figures of its time and of ours beside the law of the universe the scene runs in
-(`simulation/presets/tier5_newton.py`, the data in `simulation/datasets/third_law.py` and `moons.py`, each figure with
-its source and uncertainty, `docs/guides/data.md`).
+(`simulation/presets/tier5_newton.py`). The data are in `simulation/datasets/third_law.py` and `moons.py`, each figure
+with its source and uncertainty (`docs/guides/data.md`).
 
 - [Kepler's Mars: the ellipse against the equant](preset:MARS_ELLIPSE_AND_EQUANT). Tycho's twelve oppositions of Mars,
-  as Kepler tabled them in the Astronomia nova, scatter $3.24'$ about the ellipse, in a sine that Tycho's solar theory
-  put there. Ptolemy's equant lies $1.5'$ to $8.6'$ off the ellipse at the twelve. It agrees with each alone, and their
-  pattern rejects it (11.9 standard errors with the solar error out). Newton's law run from 1580 keeps the ellipse
-  to $0.2'$.
+  as Kepler tabled them in the Astronomia nova, scatter $3.24'$ about the ellipse. Tycho's solar theory puts them there,
+  in a sine. Ptolemy's equant lies $1.5'$ to $8.6'$ off the ellipse at the twelve. It agrees with each alone, and their
+  pattern rejects it (11.9 standard errors with the solar error out). Newton's law run from 1580 keeps the ellipse to
+  $0.2'$.
 - [Kepler's third law, the six planets](preset:KEPLER_THIRD_LAW). The six planets circle the Sun from JPL's elements.
   Kepler's 1619 periods (Harmonices mundi, Book V) keep $T \propto  a^{3/2}$ to 0.32%, while JPL's show Jupiter's own
   mass in the law at 22.8 standard deviations.
@@ -3231,11 +3234,11 @@ at a quarter of the step (re-opening 12) adds a quarter to a half.
 
 On the machine that measured it, one body's step went from 8.9 ms to 11 to 13 ms. The shadow at an eighth (re-opening
 17) adds a quarter to a third again. One body on the circle at 200 steps a period went from 16.0 to 21.1 ms a step under
-forward Euler, 14.0 to 19.1 under symplectic Euler and 18.3 to 22.3 under Verlet. Five bodies, as in
-[Newton's cannon](preset:NEWTONS_CANNON), take about 0.19 s a step. The Sun, Jupiter and two asteroids of
-[A Trojan asteroid](preset:TROJAN_ASTEROID) 0.072 s a step at first and 0.14 s at the end. As their ranges grow: a
-Jupiter year of 434 steps took 35.8 s of processor time, measured on 2026-10-07 with `time.process_time` round each
-`Scene.step`; `tools/run_preset.py TROJAN_ASTEROID` took 35.4 s of processor time with its loading and printing.
+    forward Euler. It went from 14.0 to 19.1 under symplectic Euler and from 18.3 to 22.3 under Verlet. Five bodies, as
+    in [Newton's cannon](preset:NEWTONS_CANNON), take about 0.19 s a step. The Sun, Jupiter and two asteroids of
+    [A Trojan asteroid](preset:TROJAN_ASTEROID) 0.072 s a step at first and 0.14 s at the end. As their ranges grow, a
+    Jupiter year of 434 steps took 35.8 s of processor time, measured on 2026-10-07 with `time.process_time` round each
+    `Scene.step`. `tools/run_preset.py TROJAN_ASTEROID` took 35.4 s of processor time with its loading and printing.
 
 | Run | Measured | Exact or derived |
 |---|---|---|
@@ -3262,17 +3265,17 @@ off the law:
 | Saturn | 10 759.275 | 951 000 | 954 198 | 953 798.6 | −2.93 | +0.42 |
 
 Neither astronomer states an uncertainty. The two determinations of the same distance give one, by the scatter of
-repeated readings (`docs/guides/data.md`, rule 2). For the four planets whose two figures differ, Mercury, Venus,
-Jupiter and Saturn, the differences of the logarithms, 5.71, 0.03, −5.51 and −3.36 parts per thousand, give
+repeated readings (`docs/guides/data.md`, rule 2). For the four planets whose two figures differ (Mercury, Venus,
+Jupiter and Saturn), the differences of the logarithms are 5.71, 0.03, −5.51 and −3.36 parts per thousand. They give
 $\sigma  = \sqrt{\Sigma  d^2 / 2n} = 3.05$ ‰ for one figure. Mars's two identical figures we leave out of $\sigma$,
 since Boulliau may have taken Kepler's. With four degrees of freedom $\sigma$ is itself uncertain by about a third, and
 it is labelled an estimate. The law's own range has two parts (the section above).
 
-Each planet's own mass, read as zero, moves its distance by $(1 + m / M)^{1/3} - 1$ against the Earth's, whose own term,
-$m / 3M = 1.0 \times  10^{-6}$, is the unit's: 0.32 ‰ for Jupiter, $m / M = 9.54 \times  10^{-4}$, and 0.10 ‰ for
-Saturn, $m / M = 2.86 \times  10^{-4}$, less for the rest. The planets' pulls on one another are larger where two pass
-closest, Jupiter's on Saturn 4.6 ‰ of the Sun's at conjunction, $m / M \times  (9.54 / 4.33)^2$. But they turn round
-with each orbit and cancel in the main over the periods the astronomers timed. 
+Each planet's own mass, read as zero, moves its distance by $(1 + m / M)^{1/3} - 1$ against the Earth's. The Earth's own
+term, $m / 3M = 1.0 \times  10^{-6}$, is the unit. Jupiter gives 0.32 ‰, with $m / M = 9.54 \times  10^{-4}$, and Saturn
+0.10 ‰, with $m / M = 2.86 \times  10^{-4}$; the rest are less. The planets' pulls on one another are larger where two
+pass closest, Jupiter's on Saturn 4.6 ‰ of the Sun's at conjunction, $m / M \times  (9.54 / 4.33)^2$. But they turn
+round with each orbit and cancel in the main over the periods the astronomers timed.
 
 What remains, an inner planet's mass counted with the Sun's and the slow inequalities. Jupiter's and Saturn's of about
 900 years, moves a distance by an estimated part in a thousand at most, about 1 ‰, no finer: no formula gives the
@@ -3280,12 +3283,12 @@ perturbations, which only the many-body sum computes. So the law's range is abou
 in quadrature it gives $\sqrt{3.05^2 + 1^2} = 3.2$ ‰, which moves each separation below by 5% and changes no verdict.
 
 Against $\sigma$ the figures lie at +0.81 and $-1.06\sigma$ for Mercury, $+0.38\sigma$ for Venus, −0.29 and
-$+1.52\sigma$ for Jupiter, −0.96 and $+0.14\sigma$ for Saturn: each within $3\sigma$, so the law agrees with both
-astronomers' distances, a statistical verdict on an estimated $\sigma$. Newton's own column computed from the times, 38
-710, 72 333, 152 369, 520 096 and 954 006, matches the law to 0.25 ‰ (the residual is his arithmetic and his rounding of
-the 2/3 power). Modern distances test the law far more finely: NASA's fact sheets give the inner planets' semimajor axes
-and sidereal periods. Their ratios meet the third law within 7 parts in $10^5$, Venus at $7 \times  10^{-6}$ and Mars at
-$6.3 \times  10^{-5} (D. R$.
+$+1.52\sigma$ for Jupiter, −0.96 and $+0.14\sigma$ for Saturn. Each is within $3\sigma$, so the law agrees with both
+astronomers' distances. That is a statistical verdict on an estimated $\sigma$. Newton's own column computed from the
+times, 38 710, 72 333, 152 369, 520 096 and 954 006, matches the law to 0.25 ‰ (the residual is his arithmetic and his
+rounding of the 2/3 power). Modern distances test the law far more finely: NASA's fact sheets give the inner planets'
+semimajor axes and sidereal periods. Their ratios meet the third law within 7 parts in $10^5$, Venus at
+$7 \times  10^{-6}$ and Mars at $6.3 \times  10^{-5} (D. R$.
 
 Williams, Planetary Fact Sheets, NSSDCA, retrieved 2026-10-06). The sheets print no uncertainty. We draw no verdict from
 them.
@@ -3301,12 +3304,12 @@ $$
 and the period $2\pi  \sqrt{a^3 / G M} = 7.59575 \times  10^6 \mathrm{s}, 87.914$ days. The run crosses its starting
 line at aphelion in the window $3.798 \times  10^6 \pm  3600 \mathrm{s}$ and back at perihelion in
 $7.596 \times  10^6 \pm  7200 \mathrm{s}$, which holds the period. NASA's $57.909 \times  10^9 \mathrm{m}$ and 87.969
-days differ from these by $3 \times  10^{-4}$ and $6 \times  10^{-4}$: the start's figures are rounded to three and four
+days differ from these by $3 \times  10^{-4}$ and $6 \times  10^{-4}$. The start's figures round to three and four
 digits.
 
 Cavendish weighs the Earth. We tell his experiment and his 29 densities in *Cavendish's experiment, in full*, above.
 Newton's law, given G from CODATA 2018 and the Earth's G M from the IERS, predicts the mean density
-$3 G M / (4\pi  G R^3)$ over water's $1000 \mathrm{kg}/\mathrm{m}^3, 5.51339 \pm  0.00037$ with
+$3 G M / (4\pi  G R^3)$ over water's $1000 \mathrm{kg}/\mathrm{m}^3, 5.51339 \pm  0.00037$. It uses
 $R = 6 371 008.8 \mathrm{m}$, the range G's three standard uncertainties. Beside the 29's mean, 5.448 ± 0.041, it lies
 $1.6\sigma$ away: agrees (`ch07.cavendish_numbers`, `simulation.data.compare`).
 [Two balls pull as they fall](preset:BALLS_PULL_AS_THEY_FALL) runs the force Cavendish measured, between two ordinary
