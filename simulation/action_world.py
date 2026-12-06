@@ -922,6 +922,12 @@ class ActionSystem(LagrangianSystem):
         self.events = []  # A19.10: the states at each stop inside the substeps just taken, for the runs' spans
         self.rows_hamiltonian = None  # A2: (q, p, t, params) -> the `hamiltonian` rows' H, or None
         self.generalized = None  # decision A10.2: (q, q_dot, t, p) -> Q, the forces with no potential, or None
+        self.holds = []  # decision I1: (name, kind) of each constraint a multiplier holds, "joint" or "unilateral"
+        self.g_values = None  # decision I1: (q, t, p) -> [g_k], each held constraint's g, in q's arithmetic
+        self.active = set()  # decision I1: the indices of the held constraints that act now
+        self.multipliers = {}  # decision I1: index -> lambda (floats) at the last accelerations
+        self.impacts = []  # decision I1: (t, name, the energy the impact takes in J, the substep h) of each impact
+        self.ideal_values = None  # decision I2: (q, q_dot, t) -> {edge: the small parameter}, floats
 
     # -- A2: a world written as H(q, p): Hamilton's equations from H itself, one seed a component (A10.2, A10.5)
     def hamiltonian(self, q, p, t):
@@ -963,6 +969,8 @@ class ActionSystem(LagrangianSystem):
     def accelerations(self, q, q_dot, t, route=None):
         """q_ddot from M q_ddot = f - dR/dq_dot: the Euler-Lagrange equations with the Rayleigh function's force, each
         derivative by nested duals (A10.2)."""
+        if self.active and not numbers.is_proven(q):
+            return self._held_accelerations(q, q_dot, t, route)
         if self.rayleigh is None and not self.indefinite and self.generalized is None:
             return super().accelerations(q, q_dot, t, route)
         route = route or ("places" if self.from_places else "lagrangian")
@@ -984,6 +992,181 @@ class ActionSystem(LagrangianSystem):
             for i, force in enumerate(self.generalized(q, q_dot, t, p)):
                 right[i] = right[i] + force
         return self._solve(mass, right)
+
+    # -- decision I1: constraints held by Lagrange multipliers --------------------------------------------------------
+    def _free_accelerations(self, q, q_dot, t, route=None):
+        """(M, a0): the mass matrix and the accelerations with no multiplier, floats."""
+        held, self.active = self.active, set()
+        try:
+            a0 = [_number(x) for x in self.accelerations(q, q_dot, t, route)]
+            zeros = [0.0] * len(q)
+            mass = self._lagrangian_equations([_number(x) for x in q], zeros, _number(t))[0]
+        finally:
+            self.active = held
+        return [[_number(x) for x in row] for row in mass], a0
+
+    def _gradients(self, q, t, which):
+        """grad g_k for each k in `which`, by one dual a coordinate, floats."""
+        p = self.p(False)
+        q = [_number(x) for x in q]
+        rows = {k: [0.0] * len(q) for k in which}
+        for i in range(len(q)):
+            tag = numbers.new_tag(False)
+            qs = list(q)
+            qs[i] = numbers.seeded(q[i], 1.0, tag)
+            values = self.g_values(qs, _number(t), p)
+            for k in which:
+                rows[k][i] = _number(numbers.slope(values[k], tag))
+        return rows
+
+    def _curvatures(self, q, q_dot, t, which):
+        """q_dot . (d2 g_k/dq2) q_dot for each k in `which`, by nested duals along q_dot (scleronomic g), floats."""
+        p = self.p(False)
+        inner, outer = numbers.new_tag(False), numbers.new_tag(False)
+        qs = [numbers.seeded(numbers.seeded(_number(x), _number(v), inner), _number(v), outer)
+              for x, v in zip(q, q_dot)]
+        values = self.g_values(qs, _number(t), p)
+        return {k: _number(numbers.slope(numbers.slope(values[k], outer), inner)) for k in which}
+
+    def _held_accelerations(self, q, q_dot, t, route=None):
+        """M a = f + G^T lambda with G a = -q_dot . H q_dot on the active constraints (index three reduced to index
+        one); each lambda is kept in self.multipliers for the release test (a unilateral one acts while it is >= 0)."""
+        mass, a0 = self._free_accelerations(q, q_dot, t, route)
+        which = sorted(self.active)
+        grads = self._gradients(q, t, which)
+        curv = self._curvatures(q, q_dot, t, which)
+        ys = {k: list(linear.solve(mass, grads[k])) for k in which}
+        a_mat = [[sum(g * y for g, y in zip(grads[k], ys[l])) for l in which] for k in which]
+        b = [-(sum(g * a for g, a in zip(grads[k], a0)) + curv[k]) for k in which]
+        lam = linear.general_solve(a_mat, b)
+        self.multipliers = {k: _number(x) for k, x in zip(which, lam)}
+        out = list(a0)
+        for k, lk in zip(which, lam):
+            out = [o + _number(lk) * y for o, y in zip(out, ys[k])]
+        return out
+
+    def _project(self, state, which):
+        """The state put back on the held constraints: q by Newton's steps along M^-1 G^T, then q_dot onto G q_dot =
+        0 (the multiplier's impulse, the least change in the kinetic metric)."""
+        if not which:
+            return state
+        q, v, t = [_number(x) for x in state.q], [_number(x) for x in state.q_dot], state.t
+        mass = [[_number(x) for x in row] for row in self._lagrangian_equations(q, [0.0] * len(q), _number(t))[0]]
+        for _ in range(4):
+            g = self.g_values(q, _number(t), self.p(False))
+            if max(abs(_number(g[k])) for k in which) < 1e-13:
+                break
+            grads = self._gradients(q, t, which)
+            ys = {k: list(linear.solve(mass, grads[k])) for k in which}
+            a_mat = [[sum(a * y for a, y in zip(grads[k], ys[l])) for l in which] for k in which]
+            mu = linear.general_solve(a_mat, [_number(g[k]) for k in which])
+            for k, m in zip(which, mu):
+                q = [x - _number(m) * y for x, y in zip(q, ys[k])]
+        v = self._velocity_onto(q, v, t, which, mass)
+        return State(q, v, t)
+
+    def _velocity_onto(self, q, v, t, which, mass=None, keep=()):
+        """q_dot with G q_dot = 0 on `which`, by the least change in the kinetic metric (an inelastic impulse)."""
+        if not which:
+            return v
+        if mass is None:
+            mass = [[_number(x) for x in row] for row in
+                    self._lagrangian_equations(q, [0.0] * len(q), _number(t))[0]]
+        grads = self._gradients(q, t, which)
+        ys = {k: list(linear.solve(mass, grads[k])) for k in which}
+        a_mat = [[sum(a * y for a, y in zip(grads[k], ys[l])) for l in which] for k in which]
+        nu = linear.general_solve(a_mat, [sum(g * x for g, x in zip(grads[k], v)) for k in which])
+        for k, n in zip(which, nu):
+            v = [x - _number(n) * y for x, y in zip(v, ys[k])]
+        return v
+
+    def _energy(self, q, v, t):
+        return _number(self.energy_function([_number(x) for x in q], [_number(x) for x in v], _number(t)))
+
+    def _settle(self, state, tol=1e-9):
+        """The active set at a state: every joint; each unilateral constraint that is closed (g <= tol) and not
+        opening (g_dot <= tol); then, one at a time, the unilateral one whose multiplier pulls (lambda < 0) is let go."""
+        q, v = [_number(x) for x in state.q], [_number(x) for x in state.q_dot]
+        g = [_number(x) for x in self.g_values(q, _number(state.t), self.p(False))]
+        which = [k for k, (_name, kind) in enumerate(self.holds) if kind == "joint" or g[k] <= tol]
+        if not which:
+            self.active = set()
+            return
+        grads = self._gradients(q, state.t, which)
+        active = {k for k in which if self.holds[k][1] == "joint" or
+                  sum(a * b for a, b in zip(grads[k], v)) <= tol}
+        while True:
+            self.active = set(active)
+            if not active:
+                return
+            self.accelerations(q, v, state.t)
+            pulling = [k for k in active if self.holds[k][1] == "unilateral" and self.multipliers.get(k, 0.0) < 0.0]
+            if not pulling:
+                return
+            active.discard(min(pulling, key=lambda k: self.multipliers[k]))
+
+    def unilateral_substep(self, step, phase, h):
+        """One substep of a world with held constraints (decision I1), event-driven: [the phase at each event, ...,
+        the phase at the substep's end]. An event is a unilateral constraint that closes (g falls below 0) or lets go
+        (its multiplier falls below 0); each is found by bisection on the step's length, as Coulomb's stops (A19.10)."""
+        def advance(state, s):
+            if self.coulomb:
+                *_, end = self.coulomb_substep(step, self.to_phase(state), s)
+                return self.to_state(end)
+            return step(self, state, s)
+
+        out, state, left = [], self.to_state(phase), h
+        state = State([_number(x) for x in state.q], [_number(x) for x in state.q_dot], state.t)
+        for _ in range(64):
+            self._settle(state)
+            active = set(self.active)
+
+            def event(s):
+                self.active = set(active)
+                end = advance(state, s)
+                g = [_number(x) for x in self.g_values([_number(x) for x in end.q], _number(end.t), self.p(False))]
+                closes = [k for k, (_n, kind) in enumerate(self.holds)
+                          if kind == "unilateral" and k not in active and g[k] < -1e-12]
+                lets_go = []
+                if active:
+                    self.accelerations([_number(x) for x in end.q], [_number(x) for x in end.q_dot], end.t)
+                    lets_go = [k for k in active if self.holds[k][1] == "unilateral" and self.multipliers[k] < 0.0]
+                self.active = set(active)
+                return end, closes, lets_go
+
+            end, closes, lets_go = event(left)
+            if not closes and not lets_go:
+                out.append(self.to_phase(self._project(end, sorted(active))))
+                return out
+            lo, hi = 0.0, left
+            for _k in range(60):
+                mid = 0.5 * (lo + hi)
+                _e, c, l = event(mid)
+                if c or l:
+                    hi = mid
+                else:
+                    lo = mid
+                if hi - lo <= 1e-12 * max(left, 1e-300):
+                    break
+            end, closes, lets_go = event(hi)
+            end = self._project(end, sorted(active))
+            if closes:  # the impact law: perfectly inelastic on the closing constraints, the held ones kept
+                q, v = list(end.q), list(end.q_dot)
+                before = self._energy(q, v, end.t)
+                g = [_number(x) for x in self.g_values(q, _number(end.t), self.p(False))]
+                hit = [k for k in closes if g[k] <= 1e-9]
+                q_on = self._project(State(q, v, end.t), sorted(active | set(hit)))
+                v = self._velocity_onto(q_on.q, v, end.t, sorted(active | set(hit)))
+                after = self._energy(q_on.q, v, end.t)
+                for k in hit:
+                    self.impacts.append((_number(end.t), self.holds[k][0], (before - after) / len(hit), h))
+                end = State(q_on.q, v, end.t)
+            out.append(self.to_phase(end))
+            state, left = end, left - hi
+            if left <= 1e-15 * h:
+                return out
+        raise ValueError(f"more than 63 events in one substep of {h:.3g} s at t = {_number(state.t):.6g} s: the "
+                         "unilateral constraints chatter; take a smaller step (decision I1)")
 
     def _held(self, q_dot, proven=False):
         """Where R's force is read (A19.10): at q_dot (None), or at the slip's direction d where q_dot . d <= 0. R is
@@ -1297,9 +1480,14 @@ def _build(world, theory):
             return evaluate(tree, context.env(q, t, p, here, _velocities(places, q, q_dot, t, p)))
         return part
 
+    holds = [c for c in world["constraints"] if c["kind"] in ("joint", "unilateral")]  # decision I1
+    hold_trees = [c["data"]["tree"]["tree"] for c in holds]
+    ideals = [t for t in world["terms"] if t["kind"] == "idealization"]  # decision I2
+
     parts = [((d["data"].get("into") or {}).get("text"), one(d["data"]["tree"]["tree"])) for d in dissipations]
     negative = any(quantity(p["mass"]).upper < 0.0 for p in world["particles"])
-    method = "rk4" if rayleigh is not None or negative else None  # a variational step needs a positive M (A10.9)
+    method = "rk4" if rayleigh is not None or negative or holds else None  # a variational step needs a positive M
+    # (A10.9); a held constraint's multiplier is solved at each stage (decision I1)
     if world.get("integrator"):
         method = world["integrator"]  # decision A9.1: the integrator the `theory` row names
     made = ActionSystem(Coordinates(*coordinates), params, potential, places=seen, masses=tuple(masses),
@@ -1323,6 +1511,23 @@ def _build(world, theory):
         return out
 
     made.term_forces = term_forces
+    if holds:  # decision I1
+        def g_values(q, t, p):
+            here = places(q, t, p)
+            env = context.env(q, t, p, here, None)
+            return [evaluate(tree, env) for tree in hold_trees]
+        made.g_values = g_values
+        made.holds = [(c["label"].split(":")[0], c["kind"]) for c in holds]
+        made.unilateral = True
+    if ideals:  # decision I2
+        def ideal_values(q, q_dot, t):
+            par = made.p(False)
+            q = [_number(x) for x in q]
+            here = places(q, _number(t), par)
+            env = context.env(q, _number(t), par, here, _velocities(places, q, [_number(v) for v in q_dot],
+                                                                      _number(t), par))
+            return {i["data"]["edge"]["text"]: _number(evaluate(i["data"]["tree"]["tree"], env)) for i in ideals}
+        made.ideal_values = ideal_values
     if hamiltonians:
         made.rows_hamiltonian = rows_h
         _check_quadratic(made, rows_h, start_q)
@@ -1583,6 +1788,9 @@ def evaluate(tree, env):
             return numbers.length(args[0])
         if name == "dot":
             return args[0].dot(args[1])
+        if name in ("max", "min"):  # decision I1: the branch the values pick; its duals ride with it
+            pick = max if name == "max" else min
+            return pick(args, key=_number)
         return getattr(numbers, name)(args[0])
     raise ValueError(f"not an expression tree of the action: {tree!r}")
 

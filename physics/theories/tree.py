@@ -242,6 +242,73 @@ GAPS = (
      "explanation of its size", "Weinberg, Rev. Mod. Phys. 61, 1 (1989)"),
 )
 
+# ---- the edges of the ideal parts (decision I2 of docs/project/plans/action_language.md) ---------------------------
+#
+# An ideal part (worlds/parts/ideal/) is a part of the rigid node: a constraint in place of a body's elastic resolution.
+# Each of its edges joins the rigid node to the Newtonian one, and its `idealization` row writes the small parameter
+# as an expression of the run. The run states the value under "ideal.KEY"; a part that is not in the world is not read.
+
+
+def _ideal(key):
+    def of(state):
+        v = state.get("ideal." + key)
+        return None if v is None else abs(v)
+    return of
+
+
+_MORIN = "Morin, Introduction to Classical Mechanics (Cambridge, 2008), chapter 3 (strings, pulleys and planes)"
+
+
+def _ideal_term(key, symbol, meaning, power, coefficient, exact, omitted, source):
+    return Term(Parameter("ideal." + key, symbol, meaning, _ideal(key), 1.0), power, coefficient, exact, omitted,
+                "A19.7", source)
+
+
+IDEAL = {
+    "string_mass": _ideal_term(
+        "string_mass", "m_s/m", "the string's mass over the mass it moves", 1, 1.0, False,
+        "the string's own inertia and weight, a share m_s/m of the load's", _MORIN),
+    "string_transit": _ideal_term(
+        "string_transit", "(L/c)/t", "the time a wave takes along the string over the time of the motion", 2, 1.0,
+        False, "the string's stretch: its waves, of order ((L/c)/t)^2 of the motion",
+        "French, Vibrations and Waves (1971), chapter 6 (the continuous string)"),
+    "pulley_inertia": _ideal_term(
+        "pulley_inertia", "I/(m r^2)", "the wheel's moment of inertia over the moving mass times r^2", 1, 1.0, True,
+        "the wheel's turning energy 1/2 I (v/r)^2, a share I/(m r^2) of the moving mass", _MORIN),
+    "friction": _ideal_term(
+        "friction", "mu cot(theta)", "Coulomb's coefficient over the slope's tangent", 1, 1.0, True,
+        "Coulomb's friction mu N, a share mu cot(theta) of the pull along the slope",
+        "Pfeiffer and Glocker, Multibody Dynamics with Unilateral Contacts (1996), chapter 7; " + _MORIN),
+    "sound": _ideal_term(
+        "sound", "v/c_s", "the speed over the speed of sound in the body", 1, 1.0, False,
+        "the body's elastic waves: a push takes L/c_s to cross it",
+        "Timoshenko and Goodier, Theory of Elasticity (3rd ed., 1970), chapter 15"),
+    "spring_mass": _ideal_term(
+        "spring_mass", "m_s/m", "the spring's mass over the load's", 1, 1.0 / 6.0, True,
+        "the spring's own inertia: the frequency falls by m_s/(6 m), Rayleigh's third of the spring's mass",
+        "Rayleigh, The Theory of Sound, vol. 1 (2nd ed., 1894)"),
+    "spring_cubic": _ideal_term(
+        "spring_cubic", "k3 A^2/k", "the cubic stiffness times the amplitude squared over the linear stiffness", 1,
+        3.0 / 8.0, True, "the spring's nonlinearity: the frequency moves by 3 k3 A^2/(8 k)",
+        "Landau and Lifshitz, Mechanics (3rd ed., 1976), section 28 (anharmonic oscillations)"),
+    "chain_links": _ideal_term(
+        "chain_links", "1/N", "one over the number of links", 1, 1.0, False,
+        "the links' finite size: a link leaves the edge whole, and its impacts take energy",
+        "Wong and Yasui, Falling chains, Am. J. Phys. 74, 490 (2006)"),
+}
+
+
+def judge_ideal(states):
+    """Decision I2: each ideal part's edge (rigid to Newtonian) that the states read, as a Step."""
+    states = list(states)
+    out = []
+    for term in IDEAL.values():
+        values = [v for v in (term.parameter.of(s) for s in states) if v is not None]
+        if values:
+            out.append(Step(RIGID, NEWTONIAN, term, max(values)))
+    return out
+
+
 ORDER = tuple(sorted((k for k in NODES if NODES[k].rank), key=lambda k: NODES[k].rank))  # the stepping chain
 NAMES = {"newtonian": NEWTONIAN, "post-newtonian": POST_NEWTONIAN, "post_newtonian": POST_NEWTONIAN,
          "special": SPECIAL, "special-relativistic": SPECIAL, "relativistic": SPECIAL, "quantum": QUANTUM_MECHANICS,

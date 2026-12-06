@@ -1034,6 +1034,9 @@ def report(world, scene=None, names=None):
     sections.append(("Phase space (Hamilton)", phase_space(world, groups, scene)))
     sections.append(("Well-posedness", _posedness(world, groups)))
     sections.append(("Constraints", _constraints(world)))
+    ideal = ideal_parts(world, scene)
+    if ideal:
+        sections.append(("Ideal parts and impacts", ideal))
     sections.append(("The non-variational parts", _nonvariational(world)))
     if world.subsystems or any("into" in part.data for part in world.nonvariational):
         sections.append(("Subsystems and couplings", subsystem_lines(world, scene)))
@@ -1752,6 +1755,12 @@ def _constraints(world):
         if p.kind == "prescribed path":
             rows.append(("prescribed path", p.label, "motion given rather than found; zero dof; the driver supplies the "
                                                     "energy"))
+        elif p.kind == "joint":  # decision I1
+            rows.append(("holonomic", p.label, "ideal: no work in a virtual displacement; held by a Lagrange multiplier, "
+                                              "the step projected back onto g = 0"))
+        elif p.kind == "unilateral":  # decision I1
+            rows.append(("unilateral", p.label, "pushes only (lambda >= 0), no work while it holds; lets go where "
+                                               "lambda falls to 0; an inelastic impact where it closes takes energy"))
         elif p.kind in ("distance joint", "hinge"):
             rows.append(("holonomic", p.label, "ideal: no work in a virtual displacement; solved by impulses, "
                                               "Lagrange's multipliers (A7.7)"))
@@ -1768,6 +1777,55 @@ def _constraints(world):
             rows.append(("holonomic", f"{particle.name}'s place_by", "moves with t (rheonomic): the motor does work, "
                          "h kept, not E" if moving else "fixed (scleronomic): no work"))
     return _table(("kind", "what", "effect"), rows) or table.keys([("none", "every particle is free")])
+
+
+def ideal_parts(world, scene):
+    """Decision I2: each ideal part's edge with its small parameter read from the run, and decision I1's energy
+    ledger: the energy each unilateral impact takes, and the balance E0 - E - (the impacts) over the main run."""
+    from physics.theories import tree as theory_tree
+    from simulation.language import regime
+    rows = []
+    record = scene.lagrangian_component().records.get("world") if scene is not None else None
+    system = record.system if record is not None else None
+    states = regime.states_of(world, scene, None) if system is not None else []
+    read = {s.term.parameter.key.split(".", 1)[1]: s for s in theory_tree.judge_ideal(states)}
+    for p in world.terms:
+        if p.kind != "idealization":
+            continue
+        edge = p.data["edge"].text
+        resolved = p.data["resolved"].text if "resolved" in p.data else "-"
+        step = read.get(edge)
+        if step is None:
+            rows.append((p.label.split(":")[0], edge, "-", "-", resolved))
+        else:
+            size = "" if step.term.exact else "~"
+            rows.append((p.label.split(":")[0], edge, f"{step.largest:.3g}", f"{size}{step.correction:.3g}", resolved))
+    out = _table(("part", "edge", "small max", "correction", "resolved by"), rows)
+    held = [c for c in world.constraints if c.kind in ("joint", "unilateral")]
+    if system is None or not held or len(record.history) < 2:
+        return out
+    h = max((i[3] for i in system.impacts), default=None)
+    main = [i for i in system.impacts if i[3] == h]
+    first, last = record.history[0], record.history[-1]
+
+    def energy(phase):
+        st = system.to_state(phase)
+        q = [float(getattr(x, "value", x)) for x in st.q]
+        v = [float(getattr(x, "value", x)) for x in st.q_dot]
+        return float(getattr(system.energy_function(q, v, st.t), "value", system.energy_function(q, v, st.t)))
+
+    e0, e1 = energy(first[1]), energy(last[1])
+    taken = sum(i[2] for i in main)
+    by = {}
+    for i in main:
+        by.setdefault(i[1], [0, 0.0])
+        by[i[1]][0] += 1
+        by[i[1]][1] += i[2]
+    out += _table(("constraint", "impacts", "energy taken J"), [(k, n, f"{e:.6g}") for k, (n, e) in by.items()])
+    dissipated = "" if system.rayleigh is None else " (a Rayleigh function also takes energy: see its ledger)"
+    out += table.keys([("E start", f"{e0:.9g} J"), ("E stop", f"{e1:.9g} J"), ("impacts", f"{taken:.9g} J"),
+                       ("balance", f"E0 - E - impacts = {e0 - e1 - taken:.3g} J{dissipated}")])
+    return out
 
 
 def _regime(world, groups, scene=None, names=None):

@@ -1630,10 +1630,10 @@ def decode(text: str) -> ActionWorld:
 # ---- the action's own rows -------------------------------------------------------------------------------------------
 
 ACTION_WORDS = ("theory", "particle", "anchor", "coordinate", "constraint", "potential", "lagrangian", "hamiltonian",
-                "dissipation", "subsystem")
+                "dissipation", "subsystem", "idealization")
 INTEGRATORS = {"rk4": "rk4", "forward_euler": "forward-euler", "stormer_verlet": "stormer-verlet",
                "implicit_midpoint": "implicit-midpoint"}  # decision A9.1: the `theory` row's integrator, by its word
-FUNCTIONS = ("distance", "dot", "norm", "sin", "cos", "sqrt", "exp", "log")
+FUNCTIONS = ("distance", "dot", "norm", "sin", "cos", "sqrt", "exp", "log", "max", "min")
 ENERGY = (2, -2, 1, 0, 0)  # J, as a form value's five exponents (length, time, mass, temperature, current)
 POWER = (2, -3, 1, 0, 0)  # W, a Rayleigh function's
 ACTION = (2, -1, 1, 0, 0)  # J s, the momentum conjugate to a coordinate (a coordinate is of dimension 1)
@@ -1820,17 +1820,29 @@ class _Rows:
         right = self.compile_items(stated.get("right", ()), velocities=False, what="a constraint")
         if left is None or right is None:
             return
+        words = [i.word.text for i in node.phrase.items if i.word is not None]
+        side = "at_most" if "at_most" in words else "at_least" if "at_least" in words else "="
         rule = None
-        if left.get("call") == "distance" and len(left["args"]) == 2 and "c" in right:
+        if side == "=" and left.get("call") == "distance" and len(left["args"]) == 2 and "c" in right:
             a, b = (arg.get("place") for arg in left["args"])
             if a in self.particles and b in self.anchors and self.axes == 2:
                 rule = (a, b)
             elif b in self.particles and a in self.anchors and self.axes == 2:
                 rule = (b, a)
         if rule is None:
-            self.error("E445", node.phrase.span, f"no rule eliminates the constraint {name} yet",
-                       "A1 eliminates distance(P, A) = l, a particle P and an anchor A in a plane, by an angle; "
-                       "or write the particle's place_by of a coordinate")
+            # decision I1: a constraint no rule eliminates is held by a Lagrange multiplier, g(q) = 0 (a joint) or
+            # g(q) >= 0 (unilateral: it acts only to push along grad g, and an impact law acts where it closes)
+            g = ({"op": "-", "a": right, "b": left} if side == "at_most" else {"op": "-", "a": left, "b": right})
+            found_l, found_r = self.dimension_of(left), self.dimension_of(right)
+            if found_l is not None and found_r is not None and found_l != found_r:
+                self.error("E441", node.phrase.span, f"the constraint {name} sets {_dim_text(found_l)} against "
+                           f"{_dim_text(found_r)}", "both sides of a constraint have one dimension")
+                return
+            bodies = tuple(sorted(self._named(left) | self._named(right)))
+            kind = "joint" if side == "=" else "unilateral"
+            what = ("g(q) = 0, held by a Lagrange multiplier" if kind == "joint" else
+                    "g(q) >= 0, held by a multiplier that only pushes; an inelastic impact where it closes (I1)")
+            self.constraints.append(Part(kind, f"{name}: {what}", bodies, {"tree": {"tree": g}, "side": F.Text(side)}))
             return
         particle, anchor = rule
         self.constraints.append(Part("rod", f"{name}: |{particle} - {anchor}| = l, eliminated by the angle "
@@ -1881,6 +1893,44 @@ class _Rows:
 
     def _subsystem(self, node, stated):
         pass  # read with the particles, in world()
+
+    def _idealization(self, node, stated):
+        """Decision I2: an ideal part's edge on the tree. `edge` names the tree's term (physics.theories.tree.IDEAL),
+        `small` is the small parameter (dimension one) of the constants and the state, `resolved` names the part that
+        resolves the idealization; the run reads `small` at each sample."""
+        from physics.theories import tree as theory_tree
+        name = self.name(stated.get("name"))
+        edge = self.name(stated.get("edge"))
+        if edge not in theory_tree.IDEAL:
+            self.error("E440", node.phrase.span, f"{edge} is no idealization of the tree",
+                       "the edges: " + ", ".join(theory_tree.IDEAL))
+            return
+        small = self.compile_items(stated.get("small", ()), velocities=True, what="a small parameter")
+        if small is None:
+            return
+        found = self.dimension_of(small)
+        if found is not None and any(found):
+            self.error("E441", node.phrase.span, f"the small parameter of {name} has the dimension "
+                       f"{_dim_text(found)}", "a small parameter is a ratio, of dimension one")
+            return
+        resolved = self.name(stated.get("resolved"))
+        data = {"tree": {"tree": small}, "edge": F.Text(edge)}
+        if resolved is not None:
+            data["resolved"] = F.Text(resolved)
+        self.terms.append(Part("idealization", f"{name}: {theory_tree.IDEAL[edge].omitted}", (), data))
+
+    def _named(self, tree):
+        """The particles and anchors an expression tree names."""
+        found = set()
+        if isinstance(tree, dict):
+            if "place" in tree or "vel" in tree:
+                found.add(tree.get("place") or tree.get("vel"))
+            for v in tree.values():
+                found |= self._named(v)
+        elif isinstance(tree, list):
+            for v in tree:
+                found |= self._named(v)
+        return found
 
     def term(self, node, stated, slot, kind, dimension, velocities):
         name = self.name(stated.get("name"))
@@ -2099,6 +2149,8 @@ class _Rows:
                     return tuple(p + q for p, q in zip(args[0], args[1]))
                 if x["call"] == "sqrt":
                     return tuple(e // 2 for e in args[0])
+                if x["call"] in ("max", "min"):  # decision I1: both arguments of one dimension
+                    return args[0] if all(a == args[0] for a in args) else None
                 return (0, 0, 0, 0, 0)
             return None
         return dims(tree)
