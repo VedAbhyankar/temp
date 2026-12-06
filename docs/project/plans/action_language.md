@@ -614,3 +614,31 @@ sin theta, with g = G M/(R + y_A)^2 at the pivot. The stage compares this equati
 start. The gap comes from the change of the pull over the swing, of order 2 l / R. A form of today's rows gives m x''
 as the sum of its forces of known form. Every world gives M_ii, Q_U = -dU/dq, Q_R = -dR/dq_dot and q'' at the start,
 q'' in the proven arithmetic.
+
+## Decisions (milestone A8, Tiers 8 and 9 through the action, 2026-12-06, item 94)
+
+A8.2. Tier 8 lowers through the IR (ACTION_TIERS 0 to 9). A distance joint and a hinge are holonomic constraints
+between points of two bodies.
+
+A rope and a pulley's string are unilateral constraints. The engine solves each by
+impulses, which act as Lagrange's multipliers (A7.7). Friction is Coulomb's set-valued law (A8.3, A19.10), a labelled
+non-variational part. The report's Contacts section reads it. The solver's rows, `rest_age` and the surfaces are
+apparatus. The rigid bodies keep the engine's step (A7.4).
+
+A8.3. Tier 9 lowers through the IR. A spring and a contact spring are potentials of the places. A drive is a potential
+of the place and t, so it does work. A dashpot and a linear drag are Rayleigh functions, labelled non-variational. Air
+drag, the engine's chains and a heat bath are labelled.
+
+A body that an element of Tier 8 or 9 names keeps the engine's
+step. Reason: the engine's spring world steps such a body with its elements, and a step by the action of the body alone
+would drop them. 
+`action.systems` builds one system for each group that springs join (action_world.element_system).
+The Noether section says that a Rayleigh force breaks the time shift, and it does not judge E across the run.
+
+A8.4. Parity. `tools/migrate.py --tier 9` writes the rows of K12 and K13. The Tier 8 and Tier 9 corpus has the new
+programs, and the test's list of waiting calls follows them. `language_parity.py --short` compares the calls and 20
+steps alone, for presets whose full runs are slow.
+
+Tier 8: 3 presets, the runs equal. Tier 9: 23 presets, 19 equal, 3
+equal in another order of calls, and 1 with equal runs and other calls (TACOMA_TWIST, the drive's phase). The
+Euler-Lagrange accelerations agree with the Scene's at the start in all 26 (docs/lab/language_cutover.md).

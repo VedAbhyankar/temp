@@ -394,3 +394,53 @@ steps, so no preset's figures change.
 | THREE_RESTITUTIONS | e = 1, 0.5 and 0 for the three pairs; T 2 J goes to 2 J, 1 J and 0.67 J at 1 ms; P (2, 0) kg m/s kept by each pair |
 | BALL_BOUNCES_BACK | three bounces on the floor: P changed (the floor takes it), T 4.92 J kept at each; the planet's pull changes P between them |
 | CRADLE_THAT_GAINS | e = 1.1 (A7.6 bent): T grows by (e^2 - 1) mu v_n^2 / 2 at each contact |
+
+## Tiers 8 and 9 through the action (2026-12-06, milestone A8)
+
+The IR now holds every call of the Tier 8 and Tier 9 programs. The engine keeps the step of each body that an element
+of these tiers names. The action gives the equations, the checks at the start and the report.
+
+| call | in the action |
+|---|---|
+| `spring` | U = 1/2 k (d - l)^2 + 1/4 c (d - l)^4, a potential (A9.1) |
+| `contact_spring` | U = 1/2 k s^2 (Hooke) or 8/15 E sqrt(R s) s^2 (Hertz) for s > 0, else 0 (A9.12) |
+| `drive` | U = -F0 cos(Omega t + phi) . x; L holds t (A9.4) |
+| `dashpot` | R = 1/2 b (d_dot)^2, a Rayleigh function; non-variational (A9.3) |
+| `drag` | R = 1/2 b \|v\|^2, the force of a medium; non-variational (A9.3) |
+| `chain`, `slinky` | beads of the engine, joined by springs; labelled |
+| `joint distance`, `joint hinge` | holonomic constraints; the engine solves them by impulses (A8.15, A7.7) |
+| `rope`, `pulley` | unilateral constraints (A8.13, A8.26) |
+| `friction` | Coulomb's set-valued law, R = mu_k N \|v_t\| of degree one (A8.3, A19.10) |
+| solver rows, `rest_age`, surfaces | apparatus |
+
+### The corpus
+
+`tools/migrate.py --tier 9` now writes the rows of K12 and K13, so 24 Tier 9 programs are whole. Ten presets have a
+program for the first time: three Foucault pendulums, five phase patches, CAPTURE_BY_DRAG and JOULES_PADDLE. Tier 8 has
+three whole programs: STACK_OF_TEN, STACK_RESTS and STACK_WITHOUT_MEMORY. The other Tier 8 programs wait on rows that
+the language does not have. These rows are a joint to a fixed point, a pulley wheel with a mass, and surfaces by name.
+
+### Parity (`--action`)
+
+| tier | presets | equal | equal (order) | equal run, calls differ |
+|---|---|---|---|---|
+| 8 | 3 | 0 | 3 | 0 |
+| 9 | 23 | 19 | 3 | 1 |
+
+The tool compared Tier 9 by the calls and 20 steps (`--short`). The full runs of SPRING_AND_MASS, DAMPED_THREE_WAYS,
+GALILEO_AT_EIGHTY_DEGREES and CAPTURE_BY_DRAG are equal. The full runs of the three Tier 8 stacks are equal. Where the
+tool reports "readings differ" on these full runs, the difference is the evidence: the migrated program has no
+evidence lines yet.
+
+TACOMA_TWIST writes the drive's phase 0 rad, and the preset leaves it to the Scene's 0. At the start
+the Euler-Lagrange accelerations agree with the Scene's in all 26 programs. The engine keeps the steps, so no
+preset's figures change.
+
+### The principles report: springs and dampers
+
+| program | what the report says |
+|---|---|
+| SPRING_AND_MASS | no non-variational part; the program's own symplectic Euler steps the body |
+| TACOMA_TWIST | five dashpots as Rayleigh functions; the time shift broken; E of "Wind in step" grows from 0.079 J to 0.353 J (b < 0) |
+| STEEL_CRADLE | Hertz contact springs as potentials; the rigid bodies keep their quantities until a contact takes them |
+| STACK_RESTS | contacts with e = 0; no friction; the floor takes the momentum |

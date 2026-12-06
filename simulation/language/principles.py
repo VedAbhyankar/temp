@@ -229,9 +229,10 @@ def symmetries(world, system, states):
     if scheduled:
         what = "field" if any(t.kind in ("scheduled field", "field switch") for t in world.terms) else "force"
         kept = f"nothing: the {what} switches at its moment, L jumps in t"
-    if any(p.kind == "dissipation" for p in world.nonvariational):
+    if any(p.kind == "dissipation" for p in world.nonvariational) or getattr(system, "rayleigh", None) is not None:
+        # decision A8.3: a dashpot or a drag on the group's bodies is a Rayleigh function of its system
         verdict = f"{verdict} by L alone, broken by the Rayleigh force"
-        kept = "nothing: E falls, Rayleigh force"
+        kept = "nothing: dE/dt = -2R, Rayleigh force (E falls for b > 0)"
     rows.append(("a shift in time", verdict, kept, a, b))
     for axis in range(world.axes):
         family, any_free = _translation(system, axis, world.axes)
@@ -339,6 +340,9 @@ def report(world, scene=None, names=None):
                 where = "an impact takes it" if label in _HIT else "the impact at its watch takes it"
                 rows.append((label, symmetry, said, kept, _shown(a), "", "", f"until {where} (non-variational)"))
                 continue
+            if isinstance(a, Quantity) and kept.startswith("nothing: "):  # the Rayleigh force takes E: shown, not judged
+                rows.append((label, symmetry, said, "-", _shown(a), _shown(b), "", kept.split(": ", 1)[1]))
+                continue
             if isinstance(a, Quantity):
                 from mathematics.quantity import agrees
                 rows.append((label, symmetry, said, kept, _shown(a), _shown(b), "",
@@ -433,9 +437,14 @@ def contacts(world, scene=None, names=None):
                          if static else ""))))
     if "A4.3" in world.bends:
         law.append(("A4.3 bent", "reaction a share of the action: impulses not equal and opposite, P not kept"))
-    law.append(("friction", "none: the impulse has no tangential part, so a sliding contact keeps its tangential "
-                            "velocity; Coulomb's set-valued law (A19.10, event-driven, as FRICTION_HEATS_FLOOR) is "
-                            "Tier 8's"))
+    if any(p.kind == "friction" for p in world.nonvariational):  # Tier 8 (decision A8.2)
+        law.append(("friction", "Coulomb's set-valued law at each contact (A8.3, A19.10): |f_t| <= mu_s N at rest, "
+                                "-mu_k N v_t/|v_t| in a slip; R = mu_k N |v_t| of degree one, so T falls at R in a "
+                                "slip; fitted mu, the engine's tangential impulse (A7.7)"))
+    else:
+        law.append(("friction", "none: the impulse has no tangential part, so a sliding contact keeps its tangential "
+                                "velocity; Coulomb's set-valued law (A19.10, event-driven, as FRICTION_HEATS_FLOOR) "
+                                "enters with set_friction (Tier 8)"))
     law.append(("idealization", "rigid outlines: a contact lasts no time (an infinite speed of sound, A4.5); "
                                 "sequential impulses, a fixed number of passes (A7.7), a method"))
     lines = table.keys(law)
