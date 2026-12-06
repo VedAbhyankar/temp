@@ -979,7 +979,7 @@ length of run.
   Section 4-4, other forms of energy. <https://www.feynmanlectures.caltech.edu/I_04.html>
 - Galileo Galilei, *Dialogue Concerning the Two Chief World Systems* (1632), Second Day: the ship, on which everything
   shares one motion; the frame of `WORK_SEEN_FROM_A_TRAIN`. <https://archive.org/details/dialogueconcerni00gali_0>
-- R.A. Hulse and J.H. Taylor, "Discovery of a pulsar in a binary system", *The Astrophysical Journal* 195, L51 (1975):
+- R. A. Hulse and J. H. Taylor, "Discovery of a pulsar in a binary system", *The Astrophysical Journal* 195, L51 (1975):
   PSR B1913+16 is the pair of neutron stars. Its orbit, measured since, shrinks as gravitational waves carry its energy
   away. <https://doi.org/10.1086/181708>
 - J. P. Joule, "On the mechanical equivalent of heat", *Philosophical Transactions of the Royal Society* 140, 61–82
