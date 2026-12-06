@@ -463,8 +463,47 @@ def _ste_clean(par):
     return re.sub(r"[*_]{1,2}", "", par)
 
 
+# Abbreviations whose full stop does not end a sentence: journals, citation words and reference marks.
+STE_ABBR = set("""phys rev lett proc soc trans rep suppl vol vols pp p eq eqs fig figs tab sec ch cf vs approx dr prof ltd
+inc al ed eds ca app ref refs nat ann astrophys astron nachr ges wiss math kl acad sci eng mon inst stand technol
+e.g i.e""".split())
+# A reference entry: author initials ("R. A. Hulse") or a name followed by a quoted title ("Emmy Noether, "..."),
+# and a year in parentheses, a bare year or a journal in italics.
+CITE_AUTHOR = re.compile(r"(?:[A-Z]\.\s?){1,3}[A-Z][\w'-]+|[A-Z][a-z]+(?: [A-Z][\w'-]+)+, [\"“*]")
+CITE_MARK = re.compile(r"\((?:1[5-9]|20)\d\d[a-z]?\)|\*[^*]+\*|\b(?:1[5-9]|20)\d\d\b")
+
+
+def _ste_ends_abbrev(prefix):
+    """Whether `prefix`, which ends in a full stop, ends in an abbreviation or an initial: 'Rev.', 'eq.', 'R.'."""
+    if not prefix.split():
+        return False
+    token = prefix.rsplit(None, 1)[-1].rstrip(".").lstrip("([\"'“«")
+    if token.lower() in STE_ABBR:
+        return True
+    return len(token) == 1 and token.isupper() and token.isalpha()  # an initial, as in "R. A. Hulse"
+
+
+def _ste_split(text, first=r"[A-Z\"(]"):
+    """The sentences of `text`: a full stop, question or exclamation mark followed by a capital (or `first`) ends one,
+    unless the full stop follows an abbreviation or an initial."""
+    pieces, prev = [], 0
+    for m in re.finditer(r"[.!?]\s+(?=" + first + ")", text):
+        if m.group(0)[0] == "." and _ste_ends_abbrev(text[:m.start() + 1]):
+            continue
+        pieces.append(text[prev:m.start() + 1])
+        prev = m.end()
+    pieces.append(text[prev:])
+    return [x.strip() for x in pieces if x.strip()]
+
+
+def _ste_is_citation(par):
+    """Whether a paragraph is a reference entry: its checks are the citation's, not the prose rules."""
+    head = par.strip()
+    return bool(CITE_AUTHOR.match(head) and CITE_MARK.search(head))
+
+
 def _ste_sentences(par):
-    return [x.strip() for x in re.split(r"(?<=[.!?])\s+(?=[A-Z\"(])", par) if x.strip()]
+    return _ste_split(par)
 
 
 def _ste_sentence_rules(sent, procedural):
@@ -507,6 +546,8 @@ def ste_file(name, text):
     """Every STE break of one file as (line, rule, sentence)."""
     found = []
     for line, procedural, par in _ste_paragraphs(text):
+        if _ste_is_citation(par):
+            continue
         sents = _ste_sentences(_ste_clean(par))
         if len(sents) > 6:
             found.append((line, "paragraph", f"{len(sents)} sentences: {sents[0]}"))
@@ -719,7 +760,9 @@ def ste_raw(paths):
             continue
         text = p.read_text(encoding="utf-8")
         for line, procedural, par in _ste_paragraphs(text):
-            raws = [x.strip() for x in re.split(r"(?<=[.!?])\s+(?=[A-Z\"(`*_\[])", par) if x.strip()]
+            if _ste_is_citation(par):
+                continue
+            raws = _ste_split(par, r"[A-Z\"(`*_\[]")
             sents = _ste_sentences(_ste_clean(par))
             if len(sents) > 6:
                 print(f"{p}:{line} PARAGRAPH {len(sents)}")
