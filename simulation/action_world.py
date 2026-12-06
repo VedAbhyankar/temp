@@ -629,6 +629,82 @@ def yee_against_the_action(cells=64, courant=0.5, steps=40, width=6.0):
     return de, db
 
 
+def optical_length(points, indices):
+    """Fermat's action for a ray of straight pieces (decision A10.5): S = sum n_k |P_(k+1) - P_k|, the optical length,
+    in either arithmetic, its duals carried (A10.2)."""
+    total = None
+    for k, n in enumerate(indices):
+        d = points[k + 1] - points[k]
+        term = n * numbers.sqrt(d.dot(d))
+        total = term if total is None else total + term
+    return total
+
+
+def _offset(shape, at):
+    """How far `at` lies off a surface: (p - point) . normal for a flat, |p - centre| - radius for a round one."""
+    if hasattr(shape, "normal"):
+        return abs((at - shape.point).dot(shape.normal).value)
+    return abs((at - shape.centre).magnitude().value - shape.radius.value)
+
+
+def fermat_corners(table):
+    """Tier 11d (decision A10.5): each corner of each ray the engine traced on `table`, against Fermat's principle.
+
+    A corner P on a surface is where the ray's optical length S = n_a |P - P_prev| + n_b |P_next - P| is stationary
+    for P moved along the surface: dS/dxi = 0 for P + xi t, t the surface's tangent there. That is Snell's law,
+    n_a sin(theta_a) = n_b sin(theta_b), and for a mirror the law of reflection. dS/dxi is taken by a dual seeded on xi,
+    in the proven arithmetic. Returns [(ray, corner, event, dS/dxi, the larger index)]."""
+    surfaces = table.surfaces()
+    found = []
+    for ray, traced in table.paths().items():
+        for _wavelength, paths in traced:
+            for path in paths:
+                if not hasattr(path, "indices"):  # a ray through the road's strata (A11.61): its own check
+                    continue
+                for j in range(1, len(path.points) - 1):
+                    event = path.events[j - 1]
+                    named = event.split(" at ", 1)[1] if " at " in event else None
+                    if named is None or event.startswith("absorbed"):
+                        continue
+                    at = path.points[j]
+                    candidates = [s for s in surfaces if s.name == named] or surfaces
+                    surface = min(candidates, key=lambda s: _offset(s.shape, at))
+                    normal = surface.shape.normal_at(at)
+                    tangent = Vector(-normal[1], normal[0]) if at.axes == 2 else None
+                    if tangent is None:
+                        continue
+                    tag = numbers.new_tag(True)
+                    xi = numbers.seeded(Quantity(0.0, METRE), Quantity(1.0, DIMENSIONLESS), tag)
+                    moved = at + xi * tangent
+                    s = optical_length([path.points[j - 1], moved, path.points[j + 1]],
+                                       [path.indices[j - 1], path.indices[j]])
+                    slope = numbers.slope(s, tag, METRE)
+                    larger = max(abs(path.indices[j - 1].value), abs(path.indices[j].value))
+                    found.append((ray, j, event, slope, larger))
+    return found
+
+
+def fermat_crossing_check(record):
+    """Tier 11d (decision A10.5): the least-time path of a Fermat record (A11.86) against its action,
+    S(xi) = |P(xi) - A| / v1 + |B - P(xi)| / v2 with P(xi) = X + xi u on the boundary, at the engine's crossing X:
+    (dS/dxi, d2S/dxi2), by nested duals in the proven arithmetic. dS/dxi encloses 0 where X is stationary, and
+    d2S/dxi2 > 0 where it is the least time."""
+    from simulation.optics import least_time_crossing
+    crossing, _time = least_time_crossing(record)
+    along = (1.0 / record["along"].magnitude()) * record["along"]
+    slow1, slow2 = (1.0 / v for v in record["speeds"])
+    one = Quantity(1.0, DIMENSIONLESS)
+    inner = numbers.new_tag(True)
+    outer = numbers.new_tag(True)  # a later seed: the outer dual
+    xi = numbers.seeded(numbers.seeded(Quantity(0.0, METRE), one, inner), one, outer)
+    place = crossing + xi * along
+    a, b = place - record["start"], record["end"] - place
+    s = slow1 * numbers.sqrt(a.dot(a)) + slow2 * numbers.sqrt(b.dot(b))
+    d1 = numbers.slope(s, outer, METRE)  # a dual of the inner seed: its range is dS/dxi
+    d2 = numbers.slope(d1, inner, METRE)
+    return d1, d2
+
+
 def _cross(a, b):
     return numbers.vector(a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
 

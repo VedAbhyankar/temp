@@ -1,10 +1,35 @@
 scene "Kepler's telescope"
-axes 1
-tier 11d
-step 1e-10 s
-stop at 2.6e-09 s
+  description "An objective of 0.5 m focal length and an eyepiece of 0.05 m set their focal lengths apart: parallel starlight at half a degree leaves at 4.94 to 4.97 degrees, turned over, magnified 9.9 times, near the ratio of the focal lengths, 9.82."
+  follow "Kepler's telescope"
+  view systems
 
-# not yet: add_optical_table("Kepler's telescope", size=...)
-# not yet: add_lens("Kepler's telescope", 'Objective')
-# not yet: add_lens("Kepler's telescope", 'Eyepiece')
-# not yet: add_beam("Kepler's telescope", 'Starlight')
+tier 11d
+
+axes 2
+step 1e-10 s
+
+optical_table "Kepler's telescope"
+  axes 2
+  ambient air
+  size 0.75 m
+lens Objective on "Kepler's telescope"
+  centre (0.0 m, 0.0 m)
+  first_radius 0.5168 m
+  second_radius 0.5168 m
+  thickness 0.004 m
+  aperture 0.03 m
+  medium n_bk7
+lens Eyepiece on "Kepler's telescope"
+  centre (0.5522 m, 0.0 m)
+  first_radius 0.05168 m
+  second_radius 0.05168 m
+  thickness 0.006 m
+  aperture 0.012 m
+  medium n_bk7
+beam Starlight on "Kepler's telescope"
+  start (-0.2 m, 0.0 m)
+  direction (0.9999619230641713 (0.999961923064171 to 0.9999619230641715), 0.008726535498373936 (0.008726535498373926 to 0.008726535498373942))
+  width 0.03 m
+  count 5
+
+stop at 2.6e-09 s

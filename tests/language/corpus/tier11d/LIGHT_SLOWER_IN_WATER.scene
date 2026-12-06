@@ -1,10 +1,27 @@
 scene "Foucault's water: light slower than in air"
-axes 1
-tier 11d
-step 2e-10 s
-stop at 1.5e-08 s
+  description "Light crosses 3 m of water beside 3 m of air. Its front in water falls behind by (n_water - n_air) times 3 m over c, 3.33 ns: the wave theory's prediction, which Foucault confirmed in 1850. Newton's corpuscles needed light faster in water."
+  follow "Foucault's tube"
+  view systems
 
-# not yet: add_optical_table("Foucault's tube", size=...)
-# not yet: add_slab("Foucault's tube", 'Water', 'water')
-# not yet: add_ray("Foucault's tube", 'Through the water')
-# not yet: add_ray("Foucault's tube", 'Through the air')
+tier 11d
+
+axes 2
+step 2e-10 s
+
+optical_table "Foucault's tube"
+  axes 2
+  ambient air
+  size 2.2 m
+slab Water on "Foucault's tube"
+  centre (0.0 m, -0.1 m)
+  width 3.0 m
+  height 0.1 m
+  medium water
+ray "Through the water" on "Foucault's tube"
+  start (-1.7 m, -0.1 m)
+  direction (1.0, 0.0)
+ray "Through the air" on "Foucault's tube"
+  start (-1.7 m, 0.1 m)
+  direction (1.0, 0.0)
+
+stop at 1.5e-08 s

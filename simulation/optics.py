@@ -220,6 +220,8 @@ class OpticsMixin:
         if axes not in (2, 3):  # A11.59: rays are traced in a plane or in space
             raise ValueError(f"an optical table has 2 or 3 axes, not {axes!r}")
         size = Quantity(1.0, METRE) if size is None else require(size, METRE, "a table's size")
+        if self.axes < axes and not self._objects:  # decision A10.5: a scene of a table alone takes its axes
+            self.set_axes(axes)
         return self.add_system(OpticalTable(name, axes, medium(ambient), size))
 
     def optical_table(self, name):

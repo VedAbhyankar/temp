@@ -1,16 +1,45 @@
 scene "Ptolemy's table of refraction"
-axes 1
-tier 11d
-step 1e-11 s
-stop at 5e-10 s
+  description "Eight rays enter water at 10 to 80 degrees, beside Ptolemy's second-century table read to his translator's half degree. Snell's law agrees with his entries to 70 degrees and misses his 50 at 80 by 2.4 degrees: his table is a smooth rule, its second differences exactly half a degree."
+  follow "Ptolemy's basin"
+  view systems
 
-# not yet: add_optical_table("Ptolemy's basin", size=...)
-# not yet: add_slab("Ptolemy's basin", 'Water', 'water')
-# not yet: add_ray("Ptolemy's basin", 'Incidence 10 degrees')
-# not yet: add_ray("Ptolemy's basin", 'Incidence 20 degrees')
-# not yet: add_ray("Ptolemy's basin", 'Incidence 30 degrees')
-# not yet: add_ray("Ptolemy's basin", 'Incidence 40 degrees')
-# not yet: add_ray("Ptolemy's basin", 'Incidence 50 degrees')
-# not yet: add_ray("Ptolemy's basin", 'Incidence 60 degrees')
-# not yet: add_ray("Ptolemy's basin", 'Incidence 70 degrees')
-# not yet: add_ray("Ptolemy's basin", 'Incidence 80 degrees')
+tier 11d
+
+axes 2
+step 1e-11 s
+
+optical_table "Ptolemy's basin"
+  axes 2
+  ambient air
+  size 0.15 m
+slab Water on "Ptolemy's basin"
+  centre (0.0 m, -0.04 m)
+  width 0.18 m
+  height 0.08 m
+  medium water
+ray "Incidence 10 degrees" on "Ptolemy's basin"
+  start (-0.003526539614169299 m (0.003526539614169293 to 0.003526539614169306), 0.02 m)
+  direction (0.17364817766693033 (0.17364817766693014 to 0.17364817766693053), -0.9848077530122081 (0.9848077530122076 to 0.9848077530122085))
+ray "Incidence 20 degrees" on "Ptolemy's basin"
+  start (-0.007279404685324047 m (0.0072794046853240325 to 0.007279404685324063), 0.02 m)
+  direction (0.34202014332566877 (0.34202014332566827 to 0.3420201433256691), -0.9396926207859085 (0.9396926207859077 to 0.9396926207859089))
+ray "Incidence 30 degrees" on "Ptolemy's basin"
+  start (-0.011547005383792514 m (0.011547005383792488 to 0.011547005383792545), 0.02 m)
+  direction (0.49999999999999994 (0.49999999999999944 to 0.5000000000000007), -0.8660254037844386 (0.8660254037844378 to 0.8660254037844396))
+ray "Incidence 40 degrees" on "Ptolemy's basin"
+  start (-0.0167819926235456 m (0.016781992623545558 to 0.016781992623545648), 0.02 m)
+  direction (0.6427876096865393 (0.6427876096865386 to 0.6427876096865401), -0.766044443118978 (0.766044443118977 to 0.7660444431189789))
+ray "Incidence 50 degrees" on "Ptolemy's basin"
+  start (-0.023835071851884194 m (0.023835071851884118 to 0.023835071851884274), 0.02 m)
+  direction (0.7660444431189778 (0.7660444431189771 to 0.766044443118979), -0.6427876096865393 (0.6427876096865384 to 0.6427876096865406))
+ray "Incidence 60 degrees" on "Ptolemy's basin"
+  start (-0.03464101615137753 m (0.034641016151377414 to 0.03464101615137767), 0.02 m)
+  direction (0.8660254037844385 (0.8660254037844378 to 0.8660254037844397), -0.5000000000000001 (0.499999999999999 to 0.5000000000000013))
+ray "Incidence 70 degrees" on "Ptolemy's basin"
+  start (-0.05494954838909243 m (0.0549495483890922 to 0.054949548389092676), 0.02 m)
+  direction (0.9396926207859084 (0.9396926207859075 to 0.9396926207859093), -0.3420201433256688 (0.3420201433256677 to 0.3420201433256699))
+ray "Incidence 80 degrees" on "Ptolemy's basin"
+  start (-0.11342563639235408 m (0.1134256363923534 to 0.11342563639235488), 0.02 m)
+  direction (0.9848077530122078 (0.9848077530122071 to 0.984807753012209), -0.17364817766693047 (0.1736481776669295 to 0.17364817766693136))
+
+stop at 5e-10 s

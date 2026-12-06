@@ -166,10 +166,11 @@ def test_each_tier11d_program_lowers_once_its_header_names_the_ladder_label(tabl
     lower.lower(text, file=path.name, table=table)
 
 
-def test_the_corpus_states_no_tier11d_construct_yet_except_as_a_comment(table):
+def test_the_corpus_states_tier11d_constructs_that_check(table):
+    """Decision A10.5: tools/migrate.py writes the rows of Tier 11d; each line of them checks against its row."""
     found = []
     for path in _corpus():
         for depth, tokens in _lines(path.read_text(encoding="utf-8")):
             if depth == 0 and tokens[0].kind is TokenKind.NAME and tokens[0].text in ROWS:
                 found.append((path.name, tokens[0].text))
-    assert found == [], found
+    assert {name for name, _word in found} >= {"PTOLEMY_AGAINST_SNELL.scene", "LIFEGUARD_FERMAT.scene"}, found

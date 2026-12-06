@@ -374,6 +374,8 @@ def _text(row, slot, value, names):
     if kind.startswith("text") or kind == "name" or kind.startswith("name "):
         return _name(value)
     if kind.startswith("word"):
+        if not isinstance(value, str):  # a figure where the slot takes a word (an index for a medium): by hand
+            raise Unwritten(f"{row.word}: the slot {slot} takes a word, and the call gives {type(value).__name__}")
         for word, info in spec.get("words", {}).items():
             if value == word or value == info.get("engine"):
                 return word
@@ -594,15 +596,16 @@ def _program(preset, scene, calls):
         explicit, full = _bind(method, args, kwargs)
         if not _leaves_fresh_state(method, explicit):
             kept.append((method, explicit, full, result))
-        if method == "add_field_grid":  # decision A10.4: a grid is named by its name; the Scene returns its cells
+        if method in ("add_field_grid", "add_optical_table", "add_wave_bench"):  # decisions A10.4, A10.5: named by name
             names[full["name"]] = full["name"]
         if getattr(result, "id", None) is not None and isinstance(getattr(result, "name", None), str):
             names[result.id] = result.name
             if full.get("x") is not None:  # the place the body was made at: a joint's anchor is read against it
                 PLACES[result.id] = full["x"]
     title = preset.name.replace("\\", "\\\\").replace('"', '\\"')
+    axes = scene.axes  # decision A10.5: a scene of an optical table or a bench alone has the table's axes
     lines = [f'scene "{title}"'] + _annotations(preset) + [
-        f"axes {scene.axes}", f"tier {preset.tier}", f"step {_quantity(scene.step_size)}"]
+        f"axes {axes}", f"tier {preset.tier}", f"step {_quantity(scene.step_size)}"]
     missing, pending, body, entries = [], [], [], []
     statements = _Statements(scene.axes, names)
     for method, explicit, full, result in kept:
