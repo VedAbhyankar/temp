@@ -957,7 +957,9 @@ over the event's time window. The engine widens the position's range by that axi
 $|a_i|\cdot \mathrm{d}t^2/8$.
 
 The readings (`simulation/readings.py`) give a vector component by component, each with its own range. Its length
-(A1.18): `{"unit", "axes", "components", "magnitude"}`. A snapshot carries the scene's number of axes. It also carries
+(A1.18): `{"unit", "axes", "components", "magnitude"}`. A snapshot carries the scene's number of axes.
+
+It also carries
 each body's telemetry, every quantity the tiers so far compute about it (A1.12): position, velocity, acceleration and
 speed. `relative()` reads one body's motion seen from another. The engine's Galilean subtraction (A1.13) works it out.
 The simulation only reads it out (A1.19).
@@ -967,9 +969,10 @@ The calculator's cells are blank at a moment where the body has no closed form. 
 held, with its layer and the tier that first makes it.
 
 The vector views (`viz/vector_bar.py`, `viz/component_graphs.py`, `viz/vector_arrows.py`) draw what the simulation read
-out. A scene of two or three axes offers a button for each vector. The buttons give the place r from the origin. They
-also give the displacement from a chosen start (`readings.displacement`, $\Delta{}r = r - r_{\mathrm{start}}$ by the
-engine's vector subtraction, so the ranges add). It is the same from any origin. They also give the velocity, the
+out. A scene of two or three axes offers a button for each vector. The buttons give the place r from the origin.
+
+They also give the displacement from a chosen start (`readings.displacement`, $\Delta{}r = r - r_{\mathrm{start}}$ by
+the engine's vector subtraction, so the ranges add). It is the same from any origin. They also give the velocity, the
 acceleration, and, where a body has a mass, each force by name and the net force. Components draws each arrow resolved
 along the axes from its tail.
 
@@ -1276,14 +1279,18 @@ F = ma.
 
 - MIT 8.01 *Physics I: Classical Mechanics*, Fall 1999, Walter Lewin. Lecture 3, "Vectors" (its recording's title is
   "Vectors - Dot Products - Cross Products - 3D Kinematics"): vectors by components, and the dot and cross products. The
-  lecture shows them, and this tier deliberately does not build them (A1.6). Lecture 4, "The Motion of Projectiles" (its
+  lecture shows them, and this tier deliberately does not build them (A1.6).
+
+  Lecture 4, "The Motion of Projectiles" (its
   recording, "3D Kinematics - Free Falling Reference Frames"): the independence of the horizontal and vertical motions,
   the range. The monkey and the hunter, shown in the lecture hall. The archive holds the course's OpenCourseWare pages,
   as `tier0.md` lists them. The recordings are at archive.org/details/MIT8.01F99.
 - Galileo Galilei, *Discourses and Mathematical Demonstrations Relating to Two New Sciences* (1638), translated by Henry
   Crew and Alfonso de Salvio (Macmillan, 1914). Third Day, "Naturally Accelerated Motion": the single assumption for
   inclined planes, that a body reaches equal speeds down planes of equal height (p. 169). Also Theorem VI, Proposition
-  VI, that the times of descent along all chords from the top of a vertical circle are equal (pp. 188–189). Fourth Day,
+  VI, that the times of descent along all chords from the top of a vertical circle are equal (pp. 188–189).
+
+  Fourth Day,
   "The Motion of Projectiles": Theorem I, Proposition I, the semi-parabola (p. 245). The Corollary to Proposition VII
   says that the range is largest at an elevation of 45°. Proposition VIII says that elevations exceeding and falling
   short of 45° by equal amounts reach equal ranges (pp. 275–276). We checked the pages against the 1914 edition's scan
@@ -1353,17 +1360,22 @@ Tier 1 is closed. We log here each change made to it since, in a commit of its o
 
 1. The dot product (2026-10-06, when Tier 3 opened). Work is a force dotted with a displacement, $W = F \cdot  d$, and
    Tier 3's scenarios need it. `Vector.dot` sums the products of the components, $\Sigma  a_ib_i$. It counts each
-   product's and each sum's rounding (A0.8) and multiplies the dimensions: newtons dotted with metres give kg m²/s². A
-   test of three hundred random pairs holds the exact answer in every range. A1.6 now says that two vectors multiply
+   product's and each sum's rounding (A0.8) and multiplies the dimensions: newtons dotted with metres give kg m²/s².
+
+   A test of three hundred random pairs holds the exact answer in every range. A1.6 now says that two vectors multiply
    only by the dot product. The cross product, normalize and the angle between two vectors still wait for their tiers.
    `tests/test_architecture.py` records `dot` as a later tier's name in Tier 1's file (`REOPENED`).
 2. The cross product of two flat vectors (2026-10-06, when Tier 6 opened). A torque is a position crossed with a force,
    $\tau  = r \times  F$, and Tier 6's scenarios turn bodies in a plane. `Vector.cross` gives $a_x b_y - a_y b_x$. This
    one number is the signed area of the parallelogram the two vectors span. It is positive when the second lies
-   counterclockwise of the first. It counts each product's and the difference's rounding (A0.8). It multiplies the
+   counterclockwise of the first.
+
+   It counts each product's and the difference's rounding (A0.8). It multiplies the
    dimensions: metres crossed with newtons give kg m²/s², a torque. A test of three hundred random pairs holds the exact
    answer in every range. The cross product of two vectors in space is a vector. The engine refuses it until a tier
-   turns bodies in three axes. A1.6 now names both products. Normalize and the angle between two vectors still wait.
+   turns bodies in three axes.
+
+   A1.6 now names both products. Normalize and the angle between two vectors still wait.
    `tests/test_architecture.py` records `cross` as a later tier's name in Tier 1's file (`REOPENED`).
 3. The metric of space, chosen (2026-10-06, the user's environment). Distance is a property of space itself. The user
    asked that it be a choice, with everything else the same. `mathematics/metric.py` gives three metrics.
@@ -1387,15 +1399,18 @@ The later tiers built four kinds of vector
    And the starting ranges those estimates add back. Each is now one method of `Vector`. `Vector.zero(axes, dimension)`
    is the zero vector. `nominal()` is the vector of the components' nominal values, each without its range, and
    `radii()` the vector of their radii, as exact quantities. `axis_sizes()` is the vector of the components' sizes,
-   $|a_i|$, each keeping its range: Euler's truncation, $\frac{1}{2}|a_i|\mathrm{d}t^2$ on each axis (A1.7). The code
-   writes it as `0.5 * a.axis_sizes() * dt * dt`. The arithmetic and its order are unchanged, so Tier 1's step is still
-   Tier 0's on each axis, bit for bit (A1.5). `polar` and `spherical` now read as a length times a unit vector,
+   $|a_i|$, each keeping its range: Euler's truncation, $\frac{1}{2}|a_i|\mathrm{d}t^2$ on each axis (A1.7).
+
+   The code writes it as `0.5 * a.axis_sizes() * dt * dt`. The arithmetic and its order are unchanged, so Tier 1's step
+   is still Tier 0's on each axis, bit for bit (A1.5). `polar` and `spherical` now read as a length times a unit vector,
    $L (\cos  \theta, \sin  \theta)$. Their ranges hold the exact vector as before, and may differ from the old ones in
    the last bit. None of the four is a product of two vectors, so A1.6 stands.
 5. A vector's operations keep its kind (2026-10-06, when Tier 13b opened). Tier 13b measures spacetime with its own
    vector, `FourVector(Vector)`. It holds an event (ct, x) or a momentum (E/c, p). The engine refuses its Euclidean
    length and dot product, since neither is the same in two frames. Every operation of `Vector` built its result as
-   `Vector(...)`. So the sum of two `FourVector`s was a plain `Vector`, with the Euclidean `magnitude` the spacetime
+   `Vector(...)`.
+
+   So the sum of two `FourVector`s was a plain `Vector`, with the Euclidean `magnitude` the spacetime
    vector refuses. Each operation that returns a vector now builds `type(self)(...)`. That covers the sum, the
    difference, the negative, a scaling, `widened_by`, `nominal`, `radii` and `axis_sizes`. `_match` refuses two kinds at
    once: a vector of space and a vector of spacetime never add (A1.1). No vector of space changes: the arithmetic is the
@@ -1432,10 +1447,13 @@ Its size is the area
 
    A test of two hundred random pairs holds the exact answer in every range. The product dotted with either factor
    agrees with zero. A1.6 now names the product in space.
-9. Curvilinear motion (2026-10-07). The owner's note reads: "circular motion, and curvilinear motion." It adds: "with
-   the general equation in terms of normal and tangential acceleration; after vector introduction and before forces". A
-   stone on a 2 m circle at a steady 6 m/s accelerates at $18 \mathrm{m}/\mathrm{s}^2$ toward the centre. That
-   acceleration turns with the stone.
+9. Curvilinear motion (2026-10-07). The owner's note reads:
+
+   > "circular motion, and curvilinear motion."
+
+   It adds: "with the general equation in terms of normal and tangential acceleration; after vector introduction and
+   before forces". A stone on a 2 m circle at a steady 6 m/s accelerates at $18 \mathrm{m}/\mathrm{s}^2$ toward the
+   centre. That acceleration turns with the stone.
 
 A given acceleration, constant through a step, cannot follow it, and Section 6 named this edge "no
    turning acceleration". `physics/kinematics/curvilinear.py` adds paths prescribed in closed form, $r(t)$ with v and a
@@ -1479,7 +1497,11 @@ normal velocity reversed. The reason: an elastic collision does not keep $\frac{
     $2 \Omega  |v|$, keeps Euclid's |v|, since it bounds a cross product. With the norm bent, energy is withdrawn
     wherever a velocity can turn: the derivation is below, and the preset MANHATTAN_SPEEDS runs it.
 
-    The work-energy theorem holds for one norm only. With m dv/dt = F, d(½ m v · v)/dt = m v · dv/dt = F · v, the power. So ½ m v · v changes by the work done. For the Manhattan norm, d(½ m |v|₁²)/dt = m |v|₁ Σ sgn(vᵢ) dvᵢ/dt. This is F · v for every force only when v lies along an axis. A body on a circular orbit at speed v has F · v = 0. Read in the Manhattan norm, its kinetic energy is ½ m v² heading along an axis. Heading between two axes, it is ½ m ($\sqrt{2}$ v)² = m v². So its kinetic energy doubles with no work done. Only a norm that comes from an inner product, |v|² = v · v, makes the theorem hold for every direction. Of the norms in the plane, only Euclid's, up to a constant factor, keeps its value under every rotation.
+    The work-energy theorem holds for one norm only. With m dv/dt = F, d(½ m v · v)/dt = m v · dv/dt = F · v, the power. So ½ m v · v changes by the work done. For the Manhattan norm, d(½ m |v|₁²)/dt = m |v|₁ Σ sgn(vᵢ) dvᵢ/dt.
+
+    This is F · v for every force only when v lies along an axis. A body on a circular orbit at speed v has F · v = 0. Read in the Manhattan norm, its kinetic energy is ½ m v² heading along an axis. Heading between two axes, it is ½ m ($\sqrt{2}$ v)² = m v².
+
+    So its kinetic energy doubles with no work done. Only a norm that comes from an inner product, |v|² = v · v, makes the theorem hold for every direction. Of the norms in the plane, only Euclid's, up to a constant factor, keeps its value under every rotation.
 11. `Vector.map` (2026-10-08, the vector audit, row 4). Tier 5's `UniformField.given` rebuilt a vector from its
     components, substituting each one by id. `map(function)` gives the same kind of vector, with each component replaced
     by function(component). The constructor checks each result (A1.4). So the substitution reads as the vector's own
@@ -1487,19 +1509,25 @@ normal velocity reversed. The reason: an elastic collision does not keep $\frac{
 12. The handedness of coordinate frames answers the owner's note 29 (2026-10-11). That note asks for the right-hand rule
     and the orientation of coordinate systems, drawn and live in the sandbox. The owner asked for the right-hand rule in
     the first tiers. That a reflection and a left-handed world be live. The cross product in space already exists
-    (re-openings 2 and 8). So the engine gains only what handedness needs. `mathematics/handedness.py` gives
+    (re-openings 2 and 8).
+
+    So the engine gains only what handedness needs. `mathematics/handedness.py` gives
     `product(handed, a, b)`, the cross product reversed in a left-handed frame. It also gives `triple_product` and
     `handedness`, the sign of e1 · (e2 × e3), refused where its range holds zero. Last, `reflect(v, n)`, v − 2 (v · n)
     n, checks a unit normal. `physics/kinematics/helix.py` gives the helix as an engine Path (A1.20). Its triad v, a, j
     is in closed form, and its triple product is c R² ω⁵.
 
-    A1.27 registers the frames' handedness. It is a bend of `simulation/bends.py` (`scene.bend("A1.27", "left")`, before a run). `Scene.cross` reads it, and the orbit readings take `Scene.cross` in place of the engine's product. The engine refuses a bend where it takes the right-handed product: charges, fields that move, rigid bodies. Four presets:
+    A1.27 registers the frames' handedness. It is a bend of `simulation/bends.py` (`scene.bend("A1.27", "left")`, before a run). `Scene.cross` reads it, and the orbit readings take `Scene.cross` in place of the engine's product. The engine refuses a bend where it takes the right-handed product: charges, fields that move, rigid bodies.
+
+    Four presets:
     RIGHT_HAND_WHEEL, MIRROR_HELIX, LEFT_HANDED_WORLD and FLAT_CROSS_PRODUCT. `tests/test_architecture.py` lists the `dot` and `cross` names of `handedness.py` as this re-opening's exceptions. The reach is the readings of directions alone. The engine enforces the bend's rule where the readings use it.
 
     The engine's other products refuse it.
 13. The derivative bounds take the size of a signed length (2026-10-13, the rigour sweep, audit D2). A circle of radius
     −2 m or a sine road of amplitude −0.5 m gave a negative bound on the third derivative. Each is a path mirrored about
-    an axis, and `sampled_velocity` refused it. With R signed, the circle's jerk is −3Rθ̇θ̈ ê_r − Rθ̇³ ê_θ. Its snap is
+    an axis, and `sampled_velocity` refused it.
+
+    With R signed, the circle's jerk is −3Rθ̇θ̈ ê_r − Rθ̇³ ê_θ. Its snap is
     (Rθ̇⁴ − 3Rθ̈²) ê_r − 6Rθ̇²θ̈ ê_θ. So the triangle inequality gives |R| (|θ̇|³ + 3|θ̇||θ̈|) and |R| (θ̇⁴ + 6θ̇²|θ̈| +
     3θ̈²). See audit section 2, H10. The cycloid's hub moves uniformly, so its point's nth derivative has size
     |R| |ω|ⁿ. The sine road's is at most |A| |ku|ⁿ. `circle`, `cycloid` and `sine` in
@@ -1508,35 +1536,49 @@ normal velocity reversed. The reason: an elastic collision does not keep $\frac{
 14. Dot and cross keep the kinds apart (2026-10-13, the rigour sweep, audit D3). `Vector.dot` and `Vector.cross` refuse
     two vectors of different kinds. They use the check and message of `__add__`, citing A1.1 on the line. Two kinds of
     vector never combine. The cross product in space returns `type(self)(...)` in place of `Vector(...)`. So the product
-    of two vectors of one kind is of that kind (re-opening 5). The flat one is a quantity, as before. `FourVector` (Tier
+    of two vectors of one kind is of that kind (re-opening 5).
+
+    The flat one is a quantity, as before. `FourVector` (Tier
     13b) overrides `dot` with a refusal (A13.2). `cross` refuses it for its four axes. So it is unchanged. Every caller
     of the two products in `engine/` and `simulation/` passes one kind.
 15. The helix in vector notation (2026-10-13, the rigour sweep, audit D6). `helix.py` built r, v, a and the jerk j
     component by component and cast them to `Vector3`. With x̂, ŷ, ẑ dimensionless, ê(θ) = cos θ x̂ + sin θ ŷ. The
-    engine forms its turning partner ê(θ + π/2) = −sin θ x̂ + cos θ ŷ from cos θ and sin θ. It adds no rounded π to a
-    ranged angle. Then r = R ê(θ) + c t ẑ, v = R ω ê(θ + π/2) + c ẑ, a = −R ω² ê(θ), j = −R ω³ ê(θ + π/2). Each is a sum
-    of quantities times vectors. Differentiating r once, twice and three times gives the other three. The rules are
+    engine forms its turning partner ê(θ + π/2) = −sin θ x̂ + cos θ ŷ. It builds that from cos θ and sin θ.
+
+    It adds no rounded π to a
+    ranged angle. Then r = R ê(θ) + c t ẑ. Also v = R ω ê(θ + π/2) + c ẑ, a = −R ω² ê(θ), j = −R ω³ ê(θ + π/2). Each is a sum
+    of quantities times vectors. Differentiating r once, twice and three times gives the other three.
+
+    The rules are
     dê(θ)/dθ = ê(θ + π/2) and dê(θ + π/2)/dθ = −ê(θ). Each component's range equals the component form's at fifty
     moments over one turn, R = −0.5 m included. The triple product v · (a × j) holds c R² ω⁵
     (tests/test_tier1_handedness.py).
 16. The square of a range, used by the length (2026-10-15, the rigour sweep, audit D1, sprint 1). `Vector.magnitude`
     squared each component by `component * component`. Its first-order radius for (2 ± 1) m gave [−1, 9] m², cut at
     zero. So the length of (2 ± 1, 0) m read [0, 3] m, though every value of x in [1, 3] has |x| ≥ 1. For x in
-    [v − r, v + r] the triangle inequality gives | |x| − |v| | ≤ |x − v| ≤ r. So |x| lies in [max(0, |v| − r), |v| + r].
+    [v − r, v + r] the triangle inequality gives | |x| − |v| | ≤ |x − v| ≤ r.
+
+    So |x| lies in [max(0, |v| − r), |v| + r].
     The map t ↦ t² rises on t ≥ 0, so x² lies in [max(0, |v| − r)², (|v| + r)²]. `_square(c)` in `vector.py` reads the
     range's own ends l and u (Tier 0 stores both since F12b). The map t ↦ t² falls on t ≤ 0 and rises on t ≥ 0. So x²
-    lies in [l², u²] for l ≥ 0, in [u², l²] for u ≤ 0 and in [0, max(l², u²)] otherwise. The engine squares each end as
+    lies in [l², u²] for l ≥ 0, in [u², l²] for u ≤ 0 and in [0, max(l², u²)] otherwise.
+
+    The engine squares each end as
     the outward-rounded product of two exact quantities. The nominal value v · v lies between them. The engine builds
     the range with Tier 0's `Quantity.from_ends`. It keeps that nominal value where `between` would move it to the
     midpoint. On a range symmetric about its nominal value this is the triangle-inequality form above.
 
-    On a lopsided one, [0.5, 3] m with nominal 1 m, the form from the radius (2 m, the larger side) gave [0, 9] m² against the exact [0.25, 9]. The review replaced it (2026-10-15). The engine takes the root of the sum end by end. The map t ↦ $\sqrt{t}$ rises on t ≥ 0. The engine intersects the result with Tier 0's `sqrt` of the whole range. A first-order radius reaches below zero on a lopsided range. For example, [1, 9] m² with nominal 1 m² gives [−7, 9] m (Tier 0 audit Q45, to be fixed by F12d). Both are proven, so the intersection is. The cut at zero for rounding stays. The length of (2 ± 1, 0) m
+    On a lopsided one, [0.5, 3] m with nominal 1 m, the form from the radius (2 m, the larger side) gave [0, 9] m² against the exact [0.25, 9]. The review replaced it (2026-10-15). The engine takes the root of the sum end by end. The map t ↦ $\sqrt{t}$ rises on t ≥ 0. The engine intersects the result with Tier 0's `sqrt` of the whole range.
+
+    A first-order radius reaches below zero on a lopsided range. For example, [1, 9] m² with nominal 1 m² gives [−7, 9] m (Tier 0 audit Q45, to be fixed by F12d). Both are proven, so the intersection is. The cut at zero for rounding stays. The length of (2 ± 1, 0) m
     now holds [1, 3] m, less the root's rounding.
 17. Lengths cut at zero for every metric (2026-10-15, the rigour sweep, audit G3, sprint 2). The cut of a sum of squares
     at zero lived in `Vector.magnitude` alone. The Chebyshev length, the largest size, reached 5.6e-16 m below zero for
     (0 ± 1, 0 ± 1) m. The cause: `largest` builds a first-order radius round the midpoint of the tops. A sum of sizes
     and a largest size are at least zero. The intersection of an enclosure with
-    [0, ∞) is an enclosure. `_nonnegative(q)` in `vector.py` returns a range at or above zero as it is, bit for bit. It cuts one that rounding took below zero to [0, U]
+    [0, ∞) is an enclosure.
+
+    `_nonnegative(q)` in `vector.py` returns a range at or above zero as it is, bit for bit. It cuts one that rounding took below zero to [0, U]
     with `Quantity.from_ends`. The nominal value stays where it was, and U/2 is not used. It refuses a range surely
     below zero, as a bug in the enclosure (A1.3). `Metric.length` applies it to the Manhattan sum and the Chebyshev
     largest when the result is a plain `Quantity`.
@@ -1548,9 +1590,13 @@ normal velocity reversed. The reason: an elastic collision does not keep $\frac{
 18. Unit vectors inside [−1, 1] (2026-10-15, the rigour sweep, audit G2, sprint 3). The direction (1/|v|) v is a product
     of ranges taken part by part. Its x-part for (1 ± 0.1, 0) m reached 1.392 by Euclid's norm and 1.222 by the
     Manhattan and Chebyshev norms. Yet every component of a unit vector lies in [−1, 1]. For Euclid's norm u_i² ≤ Σ
-    u_j². For Manhattan's |u_i| ≤ Σ |u_j|. For Chebyshev's |u_i| ≤ max |u_j|, each with |u| = 1. `_within_unit(q)` in
+    u_j².
+
+    For Manhattan's |u_i| ≤ Σ |u_j|. For Chebyshev's |u_i| ≤ max |u_j|, each with |u| = 1. `_within_unit(q)` in
     `metric.py` intersects a plain quantity with [−1, 1] through `Quantity.from_ends`. The engine clamps the nominal
-    value into the result. `Metric.direction` maps it over the result's components. So the direction is
+    value into the result. `Metric.direction` maps it over the result's components.
+
+    So the direction is
     `(v * (1/|v|)).map(_within_unit)`. An intersection that comes out empty raises, with A1.3 named on the line. An
     enclosure of a unit vector's part cannot miss [−1, 1]. A quantity carrying a slope passes unchanged. So Tier 5's
     slope numbers stay as they were.
@@ -1570,9 +1616,13 @@ normal velocity reversed. The reason: an elastic collision does not keep $\frac{
 20. The polar split by its direct forms (2026-10-15, the rigour sweep, audit G1, sprint 6). The polar split took a_r =
     r̈ − r θ̇² and a_θ = r θ̈ + 2 ṙ θ̇ from the derivatives of r. Each had its own chain of ranges. So on the circle R =
     2 ± 0.001 m, θ₀ = 0.3, ω = 1.5 ± 0.001 rad/s, α = 0.2 rad/s², t = 0.7 s. There the radial part was 4.0 times as wide
-    as its direct form. Differentiating ṙ r = d · v and r² θ̇ = d × v gives two identities. They are r a_r = d · a and r
+    as its direct form.
+
+    Differentiating ṙ r = d · v and r² θ̇ = d × v gives two identities. They are r a_r = d · a and r
     a_θ = d × a. Here d = r − pole and r = |d| in a plane. Each side enters its inputs once.
-    `_meet(present, direct, role)` in `curvilinear.py` intersects the two ranges. Its lower end is the larger lower, and
+    `_meet(present, direct, role)` in `curvilinear.py` intersects the two ranges.
+
+    Its lower end is the larger lower, and
     its upper end the smaller upper. Its nominal value is the present form's, clipped into the intersection. It refuses
     an empty intersection, with A1.23 named on the line. `polar_split` returns `radial` and `transverse` as the
     intersections of the present and direct forms. R̈, θ̈ and every other field are unchanged.
@@ -1646,8 +1696,9 @@ The sprint's failure before the change: `AttributeError: 'Matrix' object has no 
     Citation: Golub and Van Loan, Matrix Computations, Cholesky factorisation: section reference unverified.
 25. The root-free factorisation (2026-10-15, the rigour sweep, audit G8, sprint 15b). The Cholesky factor of sprint 15
     takes square roots of its pivots. So the engine refuses a matrix in 1/kg, such as Tier 7's A = J M⁻¹ Jᵀ:
-    `DimensionError: 1/kg has no square root among dimensions`. `Matrix.ldl_shifted(σ)` factors B = A − σI = L D Lᵀ. L
-    is unit lower triangular and dimensionless. D's pivots d_j = B_jj − Σ L_jk² d_k. They have the matrix's dimension,
+    `DimensionError: 1/kg has no square root among dimensions`. `Matrix.ldl_shifted(σ)` factors B = A − σI = L D Lᵀ.
+
+    L is unit lower triangular and dimensionless. D's pivots d_j = B_jj − Σ L_jk² d_k. They have the matrix's dimension,
     each by Tier 0's ranges, so the engine takes no root.
 
 Each pivot must lie wholly above zero (A1.31).
@@ -1663,6 +1714,7 @@ Each pivot must lie wholly above zero (A1.31).
     of re-opening 22 encloses the determinant of a 3-by-3 matrix with ranges. But each entry appears in several
     products. So its range is the dependency's: on [[1, 2, 3], [4, 5, 6], [7, 8, 10]] with ranges of 0.1 it is four
     times the exact width. The determinant is linear in each entry, so over the box its extremes lie at the 2⁹ corners.
+
     `Matrix.determinant_hull()` evaluates each corner by the expansion. Its exact entries carry the corner rule's ranges
     (A0.8). It takes the least of the lower ends and the greatest of the upper ends. Then it intersects that with the
     expansion, which encloses the same values.
@@ -1686,14 +1738,18 @@ Each pivot must lie wholly above zero (A1.31).
 29. The model error of Galilean addition (2026-10-15, pass 1, P6). Galilean addition u + v is the first term of
     Einstein's w = (u + v)/(1 + uv/c²). The omitted term is (u + v) uv/c². `physics/kinematics/galilean.py` gives
     `galilean_model_error(u, v, c)`, the size |u + v||u||v|/c² with c passed in. It is exact (the SI record). The
-    function refuses where a speed's range reaches c (A1.13 on the line). A1.13's statement now names the model error
+    function refuses where a speed's range reaches c (A1.13 on the line).
+
+    A1.13's statement now names the model error
     and the bound. The train at 30 m/s and the throw at 4 m/s give 1.3 × 10⁻¹⁵ of the sum, uv/c². The failure before the
     change: `ModuleNotFoundError: physics.kinematics.galilean`. Not done in this sprint: the Scene's reading of the term
     in the four frame presets (RAIN_AND_CAR, CATCH_ON_A_TRAIN, FIRED_BACKWARDS_FROM_A_TRAIN, ONE_BALL_TWO_TRAINS). The
     function is not yet read by the Scene.
 30. Newton's polygon (2026-10-16, pass 1, P7). A body kicked toward the centre at n equal intervals moves on a polygon
     of vertices on the circle. The angle turned between kicks, ωΔt = 2π/n, is the criterion. The gap R(1 − cos(ωΔt/2))
-    lies within its first-order model error R(ωΔt)²/8 (from 1 − cos x ≤ x²/2). `physics/kinematics/polygon.py` gives
+    lies within its first-order model error R(ωΔt)²/8 (from 1 − cos x ≤ x²/2).
+
+    `physics/kinematics/polygon.py` gives
     `polygon_vertices`, `polygon_gap`, `polygon_model_error` and `polygon_path`. `polygon_path` gives the polygon as a
     Path (A1.20). Its place is linear within each interval, and its velocity turns at the kicks. The engine declares no
     derivative bound across a kink.
@@ -1736,6 +1792,7 @@ The sliding row carries the rotation it omits as its model error. That error is 
     Figures read, moments checked: LAUNCH_45 4, PROJECTILE_IN_COMPONENTS 3, SAME_UPWARD_SPEED 2, COMPLEMENTARY_ANGLES 4,
     ROLLED_OFF_A_TABLE 2. SEMI_PARABOLA 3, MONKEY_AND_HUNTER 2, CLIFF_LAUNCH 3, KICK_TO_THE_SIDE 2, RIVER_CROSSING 2.
     RAIN_AND_CAR 3, SIDEWAYS_BURN 5, GALILEOS_CHORDS 2, BALL_FROM_A_MOVING_CART 5, SLANTED_ACCELERATION 5.
+
     THROWN_AT_A_WALL 3, PASSING_SHIPS 3, CROSSING_STRAIGHT_OVER 2, CLIMB_IN_A_CROSSWIND 2 (19 presets, 61 moments).
     Fixes, each a range printed to the run's last digit: LAUNCH_45 (8.6941 ± 0.0098 to 0.0099), PROJECTILE_IN_COMPONENTS
     (± 0.0049 to 0.005), COMPLEMENTARY_ANGLES (± 0.0012 to 0.0013), ROLLED_OFF_A_TABLE (± 0.00012 to 0.00013),
@@ -1747,7 +1804,9 @@ The sliding row carries the rotation it omits as its model error. That error is 
     WHEEL_SPUN_UP 4, CAR_THROUGH_A_BEND 3, PROJECTILE_DECOMPOSED 4, CYCLOID_CUSP 3. S_BEND 4 (we checked its curvature
     values at the crests as the run prints them). MOON_CENTRIPETAL 3, MOON_CENTRIPETAL_AS_NEWTON 2, NEWTONS_POLYGON 1
     (the speeds by the closed form and the sampled path of n = 6), HUYGENS_CENTRIFUGA 3, RIGHT_HAND_WHEEL 2,
-    MIRROR_HELIX 1. LEFT_HANDED_WORLD 1, FLAT_CROSS_PRODUCT 2, CATCH_ON_A_TRAIN 2, FIRED_BACKWARDS_FROM_A_TRAIN 2,
+    MIRROR_HELIX 1.
+
+    LEFT_HANDED_WORLD 1, FLAT_CROSS_PRODUCT 2, CATCH_ON_A_TRAIN 2, FIRED_BACKWARDS_FROM_A_TRAIN 2,
     ONE_BALL_TWO_TRAINS 2 (17 presets). Fixes: MOON_CENTRIPETAL_AS_NEWTON's opening moment carried the 60-semidiameter
     figures (3.8232 × 10⁸ m, 1017.62 m/s), now the run's 3.85505 × 10⁸ m, 1026.10 m/s, 0.00273119 m/s². WHEEL_SPUN_UP's
     t = 5 s ranges (dv/dt ± 2.2e-11, v²/ρ ± 2.6e-11 m/s²); FIRED_BACKWARDS_FROM_A_TRAIN's ± 0.005; ONE_BALL_TWO_TRAINS'
@@ -1781,7 +1840,9 @@ On the Euler step's line in `Particle.step(dt, coupling)`, the first
     no longer exact.
 
     The calculator `coupled_position_at` and `coupled_velocity_at` carry the cubic: x = x0 + v0 t + a t^2 / 2 - k (v_y0
-    t^2 / 2 + a_y t^3 / 6). The Scene's phase carries k. The engine refuses the coupling by name for a body of one axis. It also refuses it for a body with a mass, or for a body of three axes. It also refuses a watch on the first axis, since the engine works out the calculator's moments on y, which stays ours. The language writes the rate as `rad/s`, the unit of its other rates. Our universe is unchanged bit for bit
+    t^2 / 2 + a_y t^3 / 6). The Scene's phase carries k. The engine refuses the coupling by name for a body of one axis. It also refuses it for a body with a mass, or for a body of three axes.
+
+    It also refuses a watch on the first axis, since the engine works out the calculator's moments on y, which stays ours. The language writes the rate as `rad/s`, the unit of its other rates. Our universe is unchanged bit for bit
     (`tools/compare_runs.py`): with k = 0 nothing reads the coupling. Checked by `tests/test_stop01_bends.py`: the range
     40.732, 39.755, 38.777 and 36.822 m at k = 0, 0.05, 0.1 and 0.2 per second, validated.
 37. Two norms at once (2026-11-30, Stop 1; `simulation/presets/tier1_families.py`,
@@ -2049,7 +2110,9 @@ rounding are counted by the quantities.
 Definitions. In three axes, a x b = (a_y b_z - a_z b_y, a_z b_x - a_x b_z, a_x b_y - a_y b_x); the triple product is
 u . (v x w); each one comes from products and differences of quantities, so each component carries the range of A0.8.
 
-Claim 1. a . (a x b) = 0 and b . (a x b) = 0. Proof: a . (a x b) = a_x (a_y b_z - a_z b_y) + a_y (a_z b_x - a_x b_z) +
+Claim 1. a . (a x b) = 0 and b . (a x b) = 0.
+
+Proof: a . (a x b) = a_x (a_y b_z - a_z b_y) + a_y (a_z b_x - a_x b_z) +
 a_z (a_x b_y - a_y b_x) The six terms cancel in pairs. For example, a_x a_y b_z - a_y a_x b_z = 0, and so on. The same
 for b.
 
@@ -2068,7 +2131,9 @@ reverses it. Where the range of the triple product holds zero, no sign is proven
 ### Angles: radians, degrees, polar and spherical parts (`angles.degrees`, `angles.polar`, `angles.spherical`)
 
 Claim. degrees(x) = x pi / 180 holds the exact conversion. Polar(L, theta) = (L cos theta, L sin theta). Spherical(L, e,
-phi) = (L cos e cos phi, L sin e, L cos e sin phi). Both hold the vector for every angle in the ranges. Proof. A degree
+phi) = (L cos e cos phi, L sin e, L cos e sin phi). Both hold the vector for every angle in the ranges.
+
+Proof. A degree
 is 1/360 of a turn of 2 pi, so x degrees is x pi / 180 radians. Pi is the binary64 number nearest it with half an ulp of
 range, which holds pi.
 
@@ -2289,10 +2354,10 @@ The unit vector of a vector is the vector divided by its length. It points nowhe
 takes a direction only of a vector whose every range keeps it away from the zero vector. Where the range of a vector
 holds zero in each of its components, the engine refuses the direction.
 
-So the engine refuses the direction as
-indeterminate, since its length may be zero. Where the engine allows it, each component of the Euclidean unit vector is
-the range of v_i / sqrt(v_i squared plus s) over the box of the vector's ranges. The engine finds it at the corners, by
-the signs of the partial derivatives. Each component lies within minus one and one.
+So the engine refuses the direction as indeterminate, since its length may be zero. Where the engine allows it, each
+component of the Euclidean unit vector is a range. It is the range of v_i / sqrt(v_i squared plus s) over the box of the
+vector's ranges. The engine finds it at the corners, by the signs of the partial derivatives. Each component lies within
+minus one and one.
 
 ### A1.29 A matrix is a rectangle of quantities of one dimension
 
