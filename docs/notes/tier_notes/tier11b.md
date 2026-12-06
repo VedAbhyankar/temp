@@ -7,8 +7,11 @@ This file holds the presets' lesson, "The presets", and the section "Re-openings
 ## The presets
 
 Six worlds of this tier are presets. Each runs to its stop. Its run prints every figure below
-(`python tools/run_preset.py KEY`). The run prints each quantity in base units. kg m² s⁻² is the joule. kg m² s⁻³ A⁻¹ is
-the volt. kg m² s⁻² A⁻¹ is the weber.
+(`python tools/run_preset.py KEY`). The run prints each quantity in base units:
+
+- the joule is kg m² s⁻².
+- the volt is kg m² s⁻³ A⁻¹.
+- the weber is kg m² s⁻² A⁻¹.
 
 In [A magnet through a ring: the EMF is -dΦ/dt](preset:MAGNET_THROUGH_A_RING) the magnet moves through the ring at 1 m/s
 from x = 0.15 m. At 0.3 s it is at x = −0.15 m. The ring carries I = 0.00416471 ± 2.1e-06 A, with EMF = 7.1529e-06 ±
@@ -23,7 +26,9 @@ keeps the gap, 3.79434e-10 ± 8.5e-17.
 
 In [A magnet in a copper pipe falls slowly](preset:COPPER_PIPE_BRAKE) the magnet has the moment 0.7115 A m² from Levin's
 measured face field of 393 mT (`stack_moment(1)`). It falls from y = 1.7 m. It reaches y = 0 at t = 19.044 ± 7.2e-15 s,
-at v = −0.0893097 ± 3.5e-6 m/s. The pipe's heat is 0.100156 ± 0.00076 kg m²/s². The run marks the energy and momentum
+at v = −0.0893097 ± 3.5e-6 m/s. The pipe's heat is 0.100156 ± 0.00076 kg m²/s².
+
+The run marks the energy and momentum
 laws as changing, as the environment allows. The eddy brake is a named force that acts besides the fields. The run does
 not validate the landing event. Its window, 19.044 ± 0.0021 s, does not hold the calculator's moment. The historical
 passage time of 22.9 s has no stated uncertainty, so the evidence row reads undecided.
@@ -77,12 +82,14 @@ is (0, −1.64e-4, −2.95e-3) V/m.
 
 COPPER_PIPE_BRAKE and COPPER_PIPE_STACKS took the magnets' moment from an assumed remanence of 1.3 T (a sintered NdFeB
 magnet of grade N42). This gave B_r V/μ₀ = 0.8322 A m² for one magnet and n times that for a stack of n. The reading was
-that the paper gave no moment. The paper (Levin, da Silveira and Rizzato, arXiv physics/0603270v2, section III and Table
-I, read in its LaTeX source) measures the field at the centre of a flat face with a Phywe teslameter. The values are
-393, 501 and 516 mT for one, two and three magnets.
+that the paper gave no moment. Levin, da Silveira and Rizzato measure the field at the centre of a flat face. The
+project read section III and Table I of the paper (arXiv physics/0603270v2) in its LaTeX source. Their instrument is a
+Phywe teslameter.
 
-For a uniformly magnetized cylinder of radius r and height h, the face field is B = (μ₀M/2) h/√(h² + r²) (its eq. (11))
-and the moment M πr²h is
+The values are 393, 501 and 516 mT for one, two and three magnets.
+
+For a uniformly magnetized cylinder of radius r and height h, the face field is B = (μ₀M/2) h/√(h² + r²) (its eq. (11)).
+Below, the moment M πr²h is p:
 
 p = 2π B r² √(h² + r²)/μ₀  (its eq. (12) times h).
 
@@ -96,7 +103,7 @@ The runs: one magnet passes the pipe in 19.04 s (26.04 s before; the time scales
 s), against the measured 22.9 s. The stacks at 3 s give 19.03, 38.67 and 54.69 s (26.04, 52.07 and 78.11 s before),
 against 22.9, 26.7 and 23.7 s. The point dipole's failure for the stacks stands. The paper's two-monopole model, its eq.
 (13), evaluated in `tools/book_figures/ch18.py` (`levin_model`), gives 23.35, 29.18 and 24.49 s with the wall thin at
-the inner radius, and 15.92, 21.16 and 18.59 s with the wall cut into shells.
+the inner radius. With the wall cut into shells, it gives 15.92, 21.16 and 18.59 s.
 
 The engine's brake stays the point dipole of `eddy.drag_coefficient_of_wall`. The two-pole model lives in the book's
 figure script, a labelled estimate (Simpson's rule, its step error unbounded). The comparisons are undecided (A0.40).
