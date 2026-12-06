@@ -121,7 +121,25 @@ LACKING = frozenset(
     "ISING_CRITICAL_SLOWING_DOWN", "ISING_QUENCH", "BROWNIAN_GRAINS_IN_SPACE", "MOLECULES_NEVER_MEET",
     "DEMON_PAID_NOTHING", "GRAINS_NO_MOLECULE_KICKS", "COUNTS_IN_HALF_A_BOX", "COUNTS_IN_SPACE", "HOT_ELECTRON_GAS",
     }
-)  # the presets of Tiers 2 to 12 with no evidence and no reason for lacking it (the open gap)
+) | frozenset(
+    {  # Tiers 13a to 14e (decision A11.25): the presets with no evidence function
+    "DYE_IN_A_STREAM", "DYE_SPREADS", "DYE_SPREADS_COARSE_GRID", "DYE_SPREADS_TEN_TIMES_D",
+    "DYE_IN_A_STREAM_HALF_COURANT", "DYE_IN_A_STREAM_COURANT_TWO", "TAYLOR_GREEN_PROJECTED", "LID_DRIVEN_CAVITY",
+    "LID_DRIVEN_CAVITY_RE_400", "LID_DRIVEN_CAVITY_RE_1000", "TAYLOR_GREEN_LOOSE_PROJECTION", "TAYLOR_GREEN_COURANT_TWO",
+    "DIFFUSION_RUN_BACKWARDS", "VORTEX_WITHOUT_THE_PROJECTION", "CAVITY_OF_NEGATIVE_VISCOSITY", "CHANNEL_POISEUILLE",
+    "CHANNEL_POISEUILLE_COARSE", "CHANNEL_POISEUILLE_FINE", "CHANNEL_POISEUILLE_STEP_PAST_BOUND", "CYLINDER_DRAG",
+    "CYLINDER_DRAG_RE_HALF", "CYLINDER_DRAG_RE_TWO", "CYLINDER_DRAG_RE_FIVE", "CYLINDER_BLOCKAGE_EIGHTH",
+    "CYLINDER_DRAG_RE_FORTY_SEVEN", "ELECTRON_THROUGH_A_MEGAVOLT", "HEAVIER_WHEN_STUCK",
+    "FAST_BALL_STICKS_TO_ONE_AT_REST", "LIGHT_CLOCK", "TWIN_PARADOX", "BARN_AND_POLE", "ONE_G_FOR_A_YEAR",
+    "MR_TOMPKINS_TOWN", "PUSHED_STEEL_ROD", "FREE_PACKET_SPREADS", "ELECTRON_IN_A_BOX", "BASEBALL_WAVELENGTH",
+    "PROTON_MASS_ELECTRON", "WAVE_PACKET_SPREADS", "TUNNELLING_THROUGH_A_BARRIER", "HYDROGEN_LEVELS_IN_N",
+    "MERCURY_1S", "MUONIC_HYDROGEN", "HYDROGEN_LEVELS_BY_L", "ZEEMAN_HALPHA_TRIPLET", "ZEEMAN_FIELD_SWEEP",
+    "ORBITAL_1S", "ORBITAL_2PZ", "ORBITAL_2PX", "ORBITAL_2PY", "ORBITAL_3DZ2", "H2PLUS_LCAO", "STERN_GERLACH_SILVER",
+    "GHZ_FOUR_SETTINGS", "GHZ_LOCAL_BREAKDOWN", "BLACK_BODY_FIRAS", "SIRIUS_B_DEGENERATE", "BOSE_CONDENSATE_RB87_BOX",
+    "BOSE_TRAP_FINITE_SIZE", "RADON_INGROWTH", "THORIUM_X_RECOVERY", "BARIUM_LANTHANUM_TRANSIENT",
+    "URANIUM_238_EARLY_CHAIN", "PP_CHAIN_GAMOW_PEAK", "SOLAR_CORE_LUMINOSITY",
+    }
+)  # the presets of Tiers 2 to 14e with no evidence and no reason for lacking it (the open gap)
 
 KEPT_BY_NAME = {  # Tier 5: the key -> the module of simulation.presets and the function there (a function of the scene)
     "MERCURY_ELLIPSE": ("tier5", "_kepler_evidence"),
@@ -173,7 +191,7 @@ KEPT_TIER11A = {  # Tier 11a (decision A9.2): the key -> the module and the func
 }
 
 
-KEPT_TIER12 = {  # Tier 12 (decision A11.17): the key -> the module and the function (a function of the scene's run)
+KEPT_TIER12 = {  # Tiers 12 to 14e (decisions A11.17, A11.25): the key -> the module and the function of the run
     "BOYLES_J_TUBE": ("tier12_gas", "boyle_evidence"),
     "MILLER_KUSCH_1955": ("tier12_gas", "miller_kusch_evidence"),
     "NEWTON_AGAINST_LAPLACE": ("tier12_piston", "sound_evidence"),
@@ -185,6 +203,24 @@ KEPT_TIER12 = {  # Tier 12 (decision A11.17): the key -> the module and the func
     "CHAUDESAIGUES_ON_A_LINE": ("tier12_brownian", "_line_evidence"),
     "FOURIERS_LAW": ("tier12_transport", "_maxwell_evidence"),
     "EINSTEINS_RELATION": ("tier12_einstein", "_relation_evidence"),
+    "ELECTRONS_AT_THE_ULTIMATE_SPEED": ("tier13b", "bertozzi_evidence"),
+    "GALILEOS_UNIVERSE": ("tier13b", "michelson_morley_evidence"),
+    "MICHELSON_AND_MORLEY": ("tier13b", "interferometer_evidence"),
+    "MUONS_AT_GAMMA_29": ("tier13b", "storage_ring_evidence"),
+    "MOUNT_WASHINGTON_MUONS": ("tier13b", "mount_washington_evidence"),
+    "GPS_CLOCK": ("tier13b", "gps_evidence"),
+    "SUNS_MOVE_REACHES_THE_EARTH": ("tier11c_look_back", "gravity_evidence"),
+    "SUNS_MOVE_FELT_AT_ONCE": ("tier11c_look_back", "gravity_evidence"),
+    "DAVISSON_GERMER_1927": ("tier14a", "davisson_evidence"),
+    "BALMER_LINES": ("tier14b", "balmer_evidence"),
+    "BALMER_1885": ("tier14b", "balmer_1885_evidence"),
+    "LYMAN_ALPHA_SCHRODINGER": ("tier14b_series", "lyman_evidence"),
+    "HALPHA_ALLOWED_COMPONENTS": ("tier14b_series", "halpha_evidence"),
+    "ZEEMAN_BASE_CASE": ("tier14b_zeeman", "base_evidence"),
+    "BELL_CHSH": ("tier14c", "_bell_evidence"),
+    "BINDING_ENERGY_CURVE": ("tier14e", "binding_evidence"),
+    "ALPHA_DECAY_GAMOW": ("tier14e", "gamow_evidence"),
+    "PP_NEUTRINO_FLUX": ("tier14e_solar", "flux_evidence"),
 }
 
 

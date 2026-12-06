@@ -1,6 +1,10 @@
 scene "The black body at FIRAS's temperature"
-axes 1
+  description "Planck's spectrum at 2.72548 K, the cosmic background's temperature from COBE's FIRAS, beside Rayleigh and Jeans's line: its peak at 160 GHz, and the total energy density a T^4."
+  view systems
+
 tier 14d
+
+axes 1
 step 1.0 s
 
 body "Cavity wall, 2.72548 K"
@@ -9,4 +13,3 @@ body "Cavity wall, 2.72548 K"
   a 0.0 m/s^2
 
 stop at 1.0 s
-

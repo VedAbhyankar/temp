@@ -1,6 +1,10 @@
 scene "A free electron packet spreads as the square root of 1 + (t/t_s)^2"
-axes 1
+  description "A Gaussian electron packet of 1 nm width, at rest, spreads by a factor of the square root of 2 at one spreading time t_s = 17.3 fs: the run at two grid spacings agrees with the closed form to its declared error."
+  view systems
+
 tier 14a
+
+axes 1
 step 1.0 s
 
 body "Electron packet, sigma 1 nm"
@@ -9,4 +13,3 @@ body "Electron packet, sigma 1 nm"
   a 0.0 m/s^2
 
 stop at 1.0 s
-

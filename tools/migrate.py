@@ -711,7 +711,8 @@ def _program(preset, scene, calls):
         if not _leaves_fresh_state(method, explicit):
             kept.append((method, explicit, full, result))
         if method in ("add_field_grid", "add_optical_table", "add_wave_bench", "carry_magnet", "add_ring",
-                      "add_gas", "add_kac_ring", "add_spin_lattice", "add_chain"):  # A10.4, A10.5, A11.8, A11.14
+                      "add_gas", "add_kac_ring", "add_spin_lattice", "add_chain",
+                      "add_wave_function"):  # A10.4, A10.5, A11.8, A11.14, A11.21
             names[full["name"]] = full["name"]
         if method == "add_light_clock":  # decision A11.16: a light clock is named as a body by its first mirror
             names[scene.light_clocks()[full["name"]][0]] = full["name"]

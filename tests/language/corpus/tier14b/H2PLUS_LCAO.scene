@@ -1,12 +1,15 @@
 scene "H2+: two protons share one electron, and the two 1s orbitals bind it"
-axes 1
+  description "The LCAO energy of H2+ against the separation: its minimum at 2.4928 a0 and 1.764 eV, beside Wind's calculated 1.9975 a0 and 0.1021 hartree, with the difference as the model error."
+  view plane
+
 tier 14b
+
+axes 2
 step 1.0 s
 
 body "H2+, two protons, one electron"
-  x 0.0 m
-  v 0.0 m/s
-  a 0.0 m/s^2
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  a (0.0 m/s^2, 0.0 m/s^2)
 
 stop at 1.0 s
-

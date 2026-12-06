@@ -1,6 +1,10 @@
 scene "A box of 87Rb through its condensation"
-axes 1
+  description "87Rb at 1e20 atoms per cubic metre: the critical temperature from zeta(3/2), 398 nK, and the condensate fraction 1 - (T/T_c)^(3/2) at each temperature below it."
+  view systems
+
 tier 14d
+
+axes 1
 step 1.0 s
 
 body "Rb-87 gas in a box, at rest"
@@ -9,4 +13,3 @@ body "Rb-87 gas in a box, at rest"
   a 0.0 m/s^2
 
 stop at 1.0 s
-

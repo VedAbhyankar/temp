@@ -1,6 +1,10 @@
 scene "Balmer's formula, 1885: one constant fits the lines to a tenth of a nanometre"
-axes 1
+  description "Balmer's lambda = b n^2 / (n^2 - 4) with his constant b = 364.56 nm predicts H-alpha at 656.21 nm, against NIST's 656.279 nm in air, the first law of the hydrogen lines."
+  view systems
+
 tier 14b
+
+axes 1
 step 1.0 s
 
 body "Hydrogen, Balmer's constant"
@@ -9,4 +13,3 @@ body "Hydrogen, Balmer's constant"
   a 0.0 m/s^2
 
 stop at 1.0 s
-

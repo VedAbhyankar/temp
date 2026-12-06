@@ -1,12 +1,16 @@
 scene "Thorium X regrows after separation: the apparatus of 1902"
-axes 2
+  description "Thorium-228 gives radium-224 (thorium X): separated from its parent, the thorium X regrows toward the parent's equilibrium activity, 0.5008 of it in one half-life, 3.63 days. The 1902 apparatus is not read; no figure of it is held."
+  follow "Th-228"
+  view plane
+
 tier 14e
+
+axes 2
 step 1.0 s
 
 body "Th-228"
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 3.7860290718e-25 kg
-  x (0.0, 0.0) m
-  v (0.0, 0.0) m/s
 
 stop at 1.0 s
-

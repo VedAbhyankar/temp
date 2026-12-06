@@ -1,7 +1,17 @@
 scene "Stern and Gerlach's silver beam"
-axes 1
-tier 14c
-step 0.001 s
-# not yet: add_spin_beam('silver', n_atoms=..., seed=..., state=..., magnet_axis=..., batch=...)
-stop at 0.04 s
+  description "Unpolarised silver atoms through a magnet along z: they land in two spots."
+  view systems
 
+tier 14c
+
+axes 1
+step 0.001 s
+
+spin_beam silver
+  atoms 4000
+  seed 1922
+  state unpolarised
+  magnet_axis 0.0 and 0.0 and 1.0
+  batch 100
+
+stop at 0.04 s

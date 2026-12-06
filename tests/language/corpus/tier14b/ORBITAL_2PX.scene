@@ -1,12 +1,15 @@
 scene "The 2p_x cloud: the same two lobes, turned onto the x axis"
-axes 1
+  description "The real 2p_x state on the xz-plane: its node is the plane x = 0, which the plane cuts along the z axis."
+  view plane
+
 tier 14b
+
+axes 2
 step 1.0 s
 
 body "Hydrogen, 2p_x cloud"
-  x 0.0 m
-  v 0.0 m/s
-  a 0.0 m/s^2
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  a (0.0 m/s^2, 0.0 m/s^2)
 
 stop at 1.0 s
-

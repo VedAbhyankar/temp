@@ -1,7 +1,16 @@
 scene "Three spins in the GHZ state, four settings run by run"
-axes 1
-tier 14c
-step 0.001 s
-# not yet: add_ghz_triples('ghz', n_triples=..., seed=..., model=..., batch=...)
-stop at 0.04 s
+  description "4000 GHZ triples, each measured in XXX, XYY, YXY or YYX: the products approach their quantum values."
+  view systems
 
+tier 14c
+
+axes 1
+step 0.001 s
+
+ghz_triples ghz
+  triples 4000
+  seed 1989
+  model ghz
+  batch 100
+
+stop at 0.04 s

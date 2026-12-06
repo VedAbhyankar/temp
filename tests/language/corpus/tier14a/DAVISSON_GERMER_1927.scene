@@ -1,6 +1,10 @@
 scene "Davisson and Germer's beams: electrons diffract from a nickel crystal"
-axes 1
+  description "Electron beams of 54 V and 65 V diffracted by a nickel crystal in 1927: the first orders at 50.9 and 45.0 degrees, beside the measured 50 and 44 degrees, and d sin(theta) beside the de Broglie wavelength."
+  view systems
+
 tier 14a
+
+axes 1
 step 1.0 s
 
 body "Nickel crystal, 54 V beam"
@@ -9,4 +13,3 @@ body "Nickel crystal, 54 V beam"
   a 0.0 m/s^2
 
 stop at 1.0 s
-

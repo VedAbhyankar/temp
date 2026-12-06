@@ -1,6 +1,10 @@
 scene "A baseball's de Broglie wavelength is far below anything a ball can show"
-axes 1
+  description "A 145 g baseball at 40 m/s has a de Broglie wavelength of 1.1 x 10^-34 m: the wave picture is too small to test, so the ball is a particle at every scale the sandbox can draw."
+  view systems
+
 tier 14a
+
+axes 1
 step 1.0 s
 
 body "Baseball at 40 m/s"
@@ -9,4 +13,3 @@ body "Baseball at 40 m/s"
   a 0.0 m/s^2
 
 stop at 1.0 s
-

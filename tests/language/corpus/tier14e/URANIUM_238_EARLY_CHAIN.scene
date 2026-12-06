@@ -1,12 +1,16 @@
 scene "Uranium-238 and thorium-234: the secular equilibrium of the uranium series' head"
-axes 2
+  description "Uranium-238 (4.46 billion years) gives thorium-234 (24.1 days), which gives uranium-234 (245 thousand years), thorium-230 and radium-226. After half a year thorium-234 stands at 99.5 per cent of uranium-238's activity; uranium-234 reaches 94 per cent after a million years."
+  follow "U-238"
+  view plane
+
 tier 14e
+
+axes 2
 step 1.0 s
 
 body "U-238"
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 3.9520829785e-25 kg
-  x (0.0, 0.0) m
-  v (0.0, 0.0) m/s
 
 stop at 1.0 s
-

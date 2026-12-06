@@ -1,12 +1,15 @@
 scene "The 3d_z2 cloud: two lobes along z and a ring about the middle, its nodes two cones, and no radial node"
-axes 1
+  description "The real 3d_z2 state: its radial function has no node (n - l - 1 = 0) and its angular part has two cones, cut by the circle of the picture at four points; its mean radius 10.5 a0."
+  view plane
+
 tier 14b
+
+axes 2
 step 1.0 s
 
 body "Hydrogen, 3d_z2 cloud"
-  x 0.0 m
-  v 0.0 m/s
-  a 0.0 m/s^2
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  a (0.0 m/s^2, 0.0 m/s^2)
 
 stop at 1.0 s
-

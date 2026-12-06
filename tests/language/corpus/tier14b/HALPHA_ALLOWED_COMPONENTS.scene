@@ -1,12 +1,16 @@
 scene "H-alpha: the Schrodinger line against each allowed component"
-axes 2
+  description "The 3 - 2 line of hydrogen, 656.2883 nm in the Schrodinger atom (air), set beside each of the seven components that the dipole rule allows in NIST's table. Bare, each is 449 to 5 277 sigma away; with its first omitted term, the fine structure of its Dirac position, each agrees within 1.04 sigma."
+  follow "H atom"
+  view plane
+
 tier 14b
+
+axes 2
 step 1.0 s
 
 body "H atom"
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 1.6735575e-27 kg
-  x (0.0, 0.0) m
-  v (0.0, 0.0) m/s
 
 stop at 1.0 s
-

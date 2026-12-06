@@ -867,3 +867,30 @@ call. The runs are equal in all 22.
 
 VORTEX_WITHOUT_THE_PROJECTION has the constraint off (A13a.2.1 bent). Its max div u is 4.17 1/s, and its step's own
 1/Re is 0.0555.
+
+## Tiers 14a to 14e through the action (2026-12-06, decisions A11.21 to A11.25)
+
+`tools/migrate.py` writes every program of Tiers 14a to 14e whole: 7, 17, 4, 4 and 9.
+
+### Parity (`--action`, to the stop)
+
+| tier | equal | equal in another order of calls | slow (`--short`, equal) |
+|---|---|---|---|
+| 14a | 5 | 0 | 2: WAVE_PACKET_SPREADS and TUNNELLING_THROUGH_A_BARRIER (`--short`: equal in another order of calls) |
+| 14b | 17 | 0 | 0 |
+| 14c | 4 | 0 | 0 |
+| 14d | 4 | 0 | 0 |
+| 14e | 9 | 0 | 0 |
+
+The evidence of 13b is also compared now: 16 of 17 programs are equal to the stop. SUNS_MOVE_FELT_AT_ONCE runs for
+more than 25 s.
+
+### The principles report on three programs
+
+| program | what the report says |
+|---|---|
+| WAVE_PACKET_SPREADS | 200 steps: the norm is 1 at the start and now (2.5e-14), <H> = 1.525113e-21 J kept to 1.6e-14; sigma_x sigma_p / hbar = 1.12 at t = 2 t_s, as 1/2 sqrt(1 + 4) |
+| TUNNELLING_THROUGH_A_BARRIER, 200 steps | the norm kept to 2.5e-14, <H> = 1.580731e-19 J kept; k0 sigma = 5.42: the packet holds few wavelengths, so the world is on the quantum side of the edge |
+| BELL_CHSH | the singlet: S = 2.8734 +- 0.0440, +19.9 sigma from 2, beyond every local model; the local model: S = 1.9326 +- 0.0554, -1.2 sigma, within the local bound |
+
+The singlet's S is +1.0 sigma from 2 sqrt(2) = 2.8284.

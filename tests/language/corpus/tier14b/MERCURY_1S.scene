@@ -1,6 +1,10 @@
 scene "Mercury's 1s electron: the Schrodinger binding is 9 per cent too small"
-axes 1
+  description "At Z = 80 the 1s electron moves at 0.58 of the speed of light in the Bohr sense, and Dirac's binding is 10 per cent above the Schrodinger one: the non-relativistic levels fail where Z alpha is not small."
+  view systems
+
 tier 14b
+
+axes 1
 step 1.0 s
 
 body "Mercury's 1s electron, Z = 80"
@@ -9,4 +13,3 @@ body "Mercury's 1s electron, Z = 80"
   a 0.0 m/s^2
 
 stop at 1.0 s
-

@@ -1,8 +1,26 @@
 scene "A wave packet tunnels through a 3 eV barrier: the transmitted share"
-axes 1
-tier 14a
-# not yet: add_wave_function('electron', mass=..., origin=..., spacing=..., points=..., step=..., shape=..., low=..., high=..., height=...)
-# not yet: start_packet('electron', centre=..., width=..., momentum=...)
-step 3.455197e-17 s
-stop at 4.56086e-14 s
+  description "A 1 eV electron packet meets a 3 eV barrier of 0.2 nm in the scene: the share that passes, against the plane wave's closed form, with the packet's spread of energies carried as the model error."
+  view systems
 
+tier 14a
+
+axes 1
+step 3.455197e-17 s
+
+wave_function electron
+  mass 9.1093837139e-31 kg (9.109383705499997e-31 to 9.109383722300003e-31)
+  origin -2.565e-08 m
+  spacing 1e-10 m
+  points 512
+  tick 3.455197e-17 s
+  shape barrier
+  height 4.806529902e-19 J
+  low -1e-10 m
+  high 1e-10 m
+
+packet electron
+  centre -1.2e-08 m
+  width 1e-09 m
+  momentum 5.4027477706e-25 kg m/s
+
+stop at 4.56086e-14 s

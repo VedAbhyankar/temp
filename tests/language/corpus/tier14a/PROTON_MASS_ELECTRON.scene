@@ -1,6 +1,10 @@
 scene "An electron of the proton's mass: its beam diffracts at 1 degree"
-axes 1
+  description "The same 54 V beam on the same nickel crystal, with the electron's mass replaced by the proton's: the first order drops from 50.9 to 1.04 degrees, and 55 orders lie on each side of the beam, against one for the electron."
+  view systems
+
 tier 14a
+
+axes 1
 step 1.0 s
 
 body "Electron of the proton's mass"
@@ -9,4 +13,3 @@ body "Electron of the proton's mass"
   a 0.0 m/s^2
 
 stop at 1.0 s
-

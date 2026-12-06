@@ -1,12 +1,16 @@
 scene "The Sun's luminosity from an n = 3 core: 0.45 of it at the zero-age composition"
-axes 2
+  description "An n = 3 polytrope of the Sun's mass and radius, its centre at μ = 0.6135: the pp chain's energy, integrated over its mass, gives 0.45 of the Sun's 3.828 × 10²⁶ W. At the centre's own μ_c = 0.8549 the same ball gives 1.85 of it. The luminosity is steep in the centre's temperature, and the two ends of μ bracket the Sun."
+  follow Sun
+  view plane
+
 tier 14e
+
+axes 2
 step 1.0 s
 
 body Sun
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 1.9884098707e+30 kg
-  x (0.0, 0.0) m
-  v (0.0, 0.0) m/s
 
 stop at 1.0 s
-

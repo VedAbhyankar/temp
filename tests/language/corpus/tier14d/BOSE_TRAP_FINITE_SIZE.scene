@@ -1,6 +1,10 @@
 scene "A trap of 100000 atoms, and the shift its size makes"
-axes 1
+  description "100000 atoms in an isotropic 100 Hz trap: the leading critical temperature from zeta(3), 209.5 nK, its model error from the finite size, and the level sum solved exactly, which lies inside that error."
+  view systems
+
 tier 14d
+
+axes 1
 step 1.0 s
 
 body "Rb-87 cloud in a trap, at rest"
@@ -9,4 +13,3 @@ body "Rb-87 cloud in a trap, at rest"
   a 0.0 m/s^2
 
 stop at 1.0 s
-

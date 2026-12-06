@@ -1,12 +1,16 @@
 scene "Zeeman base case: the 2p states at one tesla, and the bohr magneton beside NIST's"
-axes 2
+  description "Hydrogen's 2p states in a uniform field of one tesla. The first-order term splits the three m states by mu_B B m, 0.466864 cm^-1 per unit of m. The bohr magneton, derived from the CODATA 2022 record, lies 0.013 standard uncertainties from NIST's printed value."
+  follow "H atom"
+  view plane
+
 tier 14b
+
+axes 2
 step 1.0 s
 
 body "H atom"
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 1.6735575e-27 kg
-  x (0.0, 0.0) m
-  v (0.0, 0.0) m/s
 
 stop at 1.0 s
-

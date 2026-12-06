@@ -32,7 +32,7 @@ def test_all_six_are_registered_hold_one_body_at_rest_and_have_their_sections():
         assert preset.tier == "14b"
         scene = presets.load(preset)
         [body] = scene.objects()  # one body at rest, for the sandbox to show
-        assert scene.reading(body.id).v.value == 0.0
+        assert all(c.value == 0.0 for c in scene.reading(body.id).v.components)  # two axes, the plane (A11.23)
         for section in SECTIONS:
             assert section in preset.explainer
 

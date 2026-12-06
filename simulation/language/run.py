@@ -27,7 +27,8 @@ MAKERS = ("add_body", "add_object", "add_rate_object", "add_rigid_body", "add_pa
 NAMED_BY_THEIR_NAME = {"add_field_grid": "field_grid", "add_ring": "ring", "add_bar_on_rails": "bar_on_rails",
                        "add_copper_tube": "copper_tube", "carry_magnet": "magnet",
                        "add_optical_table": "optical_table", "add_wave_bench": "wave_bench",  # decision A10.5
-                       "add_gas": "gas", "add_kac_ring": "kac_ring", "add_spin_lattice": "spin_lattice"}  # A11.14
+                       "add_gas": "gas", "add_kac_ring": "kac_ring", "add_spin_lattice": "spin_lattice",  # A11.14
+                       "add_wave_function": "wave_function"}  # A11.21
 _SPAN = re.compile(r"^(.+):(\d+):(\d+)-(\d+)$")  # E1 as text: FILE:LINE:FIRST-LAST
 
 

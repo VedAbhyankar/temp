@@ -1,12 +1,15 @@
 scene "The 2p_z cloud: two lobes along the z axis, a node on the plane z = 0"
-axes 1
+  description "The real 2p_z state on the xz-plane: two equal lobes, one above and one below the nucleus, and no density on the plane z = 0; its mean radius 5 a0."
+  view plane
+
 tier 14b
+
+axes 2
 step 1.0 s
 
 body "Hydrogen, 2p_z cloud"
-  x 0.0 m
-  v 0.0 m/s
-  a 0.0 m/s^2
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  a (0.0 m/s^2, 0.0 m/s^2)
 
 stop at 1.0 s
-

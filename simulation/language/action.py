@@ -79,6 +79,14 @@ STATISTICAL_CALLS = {
     "reverse_gas": ("event", "every velocity of the gas turned at a moment: an event outside L (Loschmidt)"),
     "reverse_ring": ("event", "the ring's map run backward from a moment: an event outside the map"),
     "ramp_spin_field": ("markov", "the spins' field ramped between two moments: the Markov chain's weights hold t"),
+    # Tier 14c (decision A11.24): a measurement is a draw of Born's rule, |<a|psi>|^2, from the seeded generator: no
+    # L. The state is prepared and measured at once, so no Schrodinger evolution comes between.
+    "add_spin_beam": ("born", "spins through a Stern-Gerlach magnet: each outcome drawn by Born's rule from the seeded "
+                              "generator (A14c.1): no L; the magnet's axis picks the basis"),
+    "add_spin_pairs": ("born", "pairs of spins at the CHSH settings: the singlet's joint outcomes by Born's rule, or a "
+                               "local model's hidden variables, drawn from the seeded generator (A14c.2): no L"),
+    "add_ghz_triples": ("born", "triples of spins in the GHZ state, or a local model's assignments, drawn from the "
+                                "seeded generator (A14c.2): no L"),
 }
 # Tier 13a (decision A11.20): the continuum. An ideal fluid has Hamilton's principle in the labels a of its parcels,
 # x(a, t): the density of L is 1/2 rho |x_dot|^2, and incompressibility det(dx/da) = 1 is a holonomic constraint with
@@ -101,6 +109,13 @@ CONTINUUM_LABELS = {
                  "F = integral c ln c dx in the Wasserstein metric (Jordan, Kinderlehrer and Otto 1998), its walkers "
                  "the Onsager-Machlup action S = integral |x_dot - u|^2 / (4 D) dt; the mass integral c dx is kept",
 }
+# Tier 14a (decision A11.22): a particle's wave function is a field with Schrodinger's Lagrangian density. psi and
+# i hbar psi* are conjugate, so the action is first order in t; its Euler-Lagrange equation in psi* is Schrodinger's.
+# The phase psi -> exp(i a) psi keeps L: its Noether charge is the norm. Crank-Nicolson is the implicit midpoint rule
+# of this L, so it keeps the norm and the discrete H, each a quadratic invariant.
+SCHRODINGER_LABEL = ("L = integral [i hbar / 2 (psi* psi_t - psi psi*_t) - hbar^2 / (2 m) |psi_x|^2 - V |psi|^2] dx; "
+                     "Euler-Lagrange: i hbar psi_t = -hbar^2 / (2 m) psi_xx + V psi; the phase symmetry keeps "
+                     "integral |psi|^2 dx (Noether); Crank-Nicolson is the implicit midpoint rule of L;")
 GAS_PARTS = {"set_gas_wall": "wall", "set_gas_piston": "piston", "set_gas_hole": "hole", "set_gas_snapshots": "snapshots"}
 # Tier 13b (decision A11.11): what reads a relativistic run, outside L
 RELATIVITY_APPARATUS = ("watch_proper_time", "add_light_clock", "add_event", "set_lifetime")
@@ -124,7 +139,7 @@ IMPACT_LAWS = {"elastic": 1.0, "stick": 0.0}
 ROCKET_CALLS = ("add_stage", "set_thrust_turning")
 STEP_BY_ACTION = True  # the bodies with a mass step by their action (A10.9); tools/language_parity.py turns it off
 # for the side it compares against, today's closed forms
-ACTION_TIERS = ("0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "11a", "11b", "11c", "11d", "12", "13a", "13b")  # the tiers whose programs lower through
+ACTION_TIERS = ("0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "11a", "11b", "11c", "11d", "12", "13a", "13b", "14a", "14b", "14c", "14d", "14e")  # the tiers whose programs lower through
 # the IR (section 5; Tier 2 in A5, 3 and 4 in A6, 5 to 7 in A7, 8 and 9 in A8, 11a in A9.2, 11b in A10.3)
 # Tier 11b (decision A10.3): a ring is a circuit, its charge Q a coordinate with Q_dot = I. A ring and the magnets the
 # bodies carry have L = 1/2 L_s Q_dot^2 + Q_dot Phi(x) (the flux of each magnet through the ring), and the ring's
@@ -358,6 +373,14 @@ def from_form(form: F.Form) -> ActionWorld:
                 else:
                     terms.append(Part("fluid", f"{name}: {CONTINUUM_LABELS['ideal fluid']}", (), data, index))
                     nonvariational.append(Part("viscosity", f"{name}: {CONTINUUM_LABELS[kind]}", (), data, index))
+        elif method == "add_wave_function":  # Tier 14a (decision A11.22): Schrodinger's field Lagrangian
+            name = _text(_value(call, "name"))
+            shape = _text(_value(call, "shape")) or "free"
+            terms.append(Part("matter wave", f"{name}: {SCHRODINGER_LABEL} V: {shape} (A14a.15)", (),
+                              {"name": F.Text(str(name)), "shape": F.Text(str(shape))}, index))
+        elif method == "start_packet":  # Tier 14a: a Gaussian packet is the field's initial data (A14a.1)
+            apparatus.append(Part("initial data", "a Gaussian packet: the start psi(x, 0) of the field (A14a.1)",
+                                  data={}, origin=index))
         elif method in GAS_PARTS:  # Tier 12 (decision A11.13): a wall, a piston, a hole, the snapshots of a gas
             what = GAS_PARTS[method]
             kind = _text(_value(call, "kind")) if what == "wall" else None
@@ -611,6 +634,8 @@ def from_form(form: F.Form) -> ActionWorld:
                                    "not -grad of -G m1 m2 / r, so no U gives the force; the engine steps the bodies",
                                    tuple(p.name for p in particles if p.mass is not None), {}))
     theory = "galilean" if bends else "newtonian"
+    if any(t.kind == "matter wave" for t in terms):  # decision A11.22: the node of the theory tree
+        theory = "quantum_mechanics"
     return ActionWorld(theory, form.axes, tuple(particles), (), tuple(terms), tuple(constraints),
                        tuple(nonvariational), tuple(apparatus), tuple(str(b) for b in bends), form)
 

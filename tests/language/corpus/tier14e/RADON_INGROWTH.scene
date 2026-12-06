@@ -1,12 +1,16 @@
 scene "Radium's daughters: radon-222 grows in and holds radium's activity"
-axes 2
+  description "One atom of radium-226, with its daughters at zero: radon-222 has no atoms at the start, grows as radium decays, and after ten of its half-lives stands at 0.998985 of radium's activity at t = 0, nearly secular equilibrium. Polonium-218 and lead-214 follow it down the chain."
+  follow "Ra-226"
+  view plane
+
 tier 14e
+
+axes 2
 step 1.0 s
 
 body "Ra-226"
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 3.7528182905e-25 kg
-  x (0.0, 0.0) m
-  v (0.0, 0.0) m/s
 
 stop at 1.0 s
-

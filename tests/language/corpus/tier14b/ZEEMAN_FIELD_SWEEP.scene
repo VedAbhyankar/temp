@@ -1,12 +1,16 @@
 scene "The field sweep from 0 to 5 T: the normal step linear in B, and the breakdown at 0.78371 T"
-axes 2
+  description "The triplet's step at fields from 0 to 5 T. It is linear in the field. Below 0.78371 T the weak-field limit holds and the anomaly of the spin is 0.80 of the step; above it the Paschen-Back limit holds, and the components are triplets displaced by the fine structure of their levels."
+  follow "H atom"
+  view plane
+
 tier 14b
+
+axes 2
 step 1.0 s
 
 body "H atom"
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 1.6735575e-27 kg
-  x (0.0, 0.0) m
-  v (0.0, 0.0) m/s
 
 stop at 1.0 s
-

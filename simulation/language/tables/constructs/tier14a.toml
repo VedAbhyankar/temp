@@ -1,0 +1,70 @@
+# The construct rows of Tier 14a (decision A11.21): a particle's wave function on a grid and its Gaussian packet
+# (A14a.1, A14a.13, A14a.15). A row lives in the file of the earliest tier it needs (D28): every row here is Tier 14a.
+#
+# Rulings applied (decision A11.21): the wave's step is the slot `tick` (the word `step` is a top-level construct);
+# the potential's shape picks its template, each with the parameters SHAPE_PARAMETERS names for it.
+
+[[construct]]
+word = "wave_function"
+forms = ["wave_function <name>"]
+slots.name = { type = "text", required = true }
+slots.mass = { type = "quantity kg", required = true, assumption = "A14a.13" }
+slots.origin = { type = "quantity m", required = true, assumption = "A14a.13" }
+slots.spacing = { type = "quantity m", required = true, assumption = "A14a.13" }
+slots.points = { type = "count", required = true, assumption = "A14a.12" }
+slots.tick = { type = "quantity s", required = true, assumption = "A14a.13" }
+slots.shape = { type = "word: free | harmonic | step | box | barrier", required = false, default = "free", assumption = "A14a.15", words = { free = { tier = "14a", assumption = "A14a.15", engine = "free" }, harmonic = { tier = "14a", assumption = "A14a.15", engine = "harmonic" }, step = { tier = "14a", assumption = "A14a.15", engine = "step" }, box = { tier = "14a", assumption = "A14a.15", engine = "box" }, barrier = { tier = "14a", assumption = "A14a.15", engine = "barrier" } } }
+slots.centre = { type = "quantity m", required = false, assumption = "A14a.15" }
+slots.omega = { type = "quantity 1/s", required = false, assumption = "A14a.15" }
+slots.at = { type = "quantity m", required = false, assumption = "A14a.15" }
+slots.height = { type = "quantity J", required = false, assumption = "A14a.15" }
+slots.low = { type = "quantity m", required = false, assumption = "A14a.15" }
+slots.high = { type = "quantity m", required = false, assumption = "A14a.15" }
+slots.depth = { type = "quantity J", required = false, assumption = "A14a.15" }
+phase = 3
+once = false
+tier = "14a"
+assumption = "A14a.13"
+calls = [
+  { method = "add_wave_function", if = { shape = "free" }, args = { name = "name", mass = "mass", origin = "origin", spacing = "spacing", points = "points", step = "tick", shape = "shape" } },
+  { method = "add_wave_function", if = { shape = "harmonic" }, args = { name = "name", mass = "mass", origin = "origin", spacing = "spacing", points = "points", step = "tick", shape = "shape", centre = "centre", omega = "omega" } },
+  { method = "add_wave_function", if = { shape = "step" }, args = { name = "name", mass = "mass", origin = "origin", spacing = "spacing", points = "points", step = "tick", shape = "shape", at = "at", height = "height" } },
+  { method = "add_wave_function", if = { shape = "box" }, args = { name = "name", mass = "mass", origin = "origin", spacing = "spacing", points = "points", step = "tick", shape = "shape", low = "low", high = "high", depth = "depth" } },
+  { method = "add_wave_function", if = { shape = "barrier" }, args = { name = "name", mass = "mass", origin = "origin", spacing = "spacing", points = "points", step = "tick", shape = "shape", low = "low", high = "high", height = "height" } },
+]
+example = '''
+wave_function electron
+  mass 9.1093837139e-31 kg
+  origin -2.555e-08 m
+  spacing 1e-10 m
+  points 512
+  tick 1.7e-16 s
+'''
+
+[[construct]]
+word = "packet"
+forms = ["packet <wave>"]
+slots.wave = { type = "ref wave_function", required = true }
+slots.centre = { type = "quantity m", required = true, assumption = "A14a.1" }
+slots.width = { type = "quantity m", required = true, assumption = "A14a.1" }
+slots.momentum = { type = "quantity kg m/s", required = true, assumption = "A14a.1" }
+phase = 4
+once = false
+tier = "14a"
+assumption = "A14a.1"
+calls = [
+  { method = "start_packet", args = { name = "wave", centre = "centre", width = "width", momentum = "momentum" } },
+]
+example = '''
+wave_function electron
+  mass 9.1093837139e-31 kg
+  origin -2.555e-08 m
+  spacing 1e-10 m
+  points 512
+  tick 1.7e-16 s
+
+packet electron
+  centre 0.0 m
+  width 1e-09 m
+  momentum 0.0 kg m/s
+'''

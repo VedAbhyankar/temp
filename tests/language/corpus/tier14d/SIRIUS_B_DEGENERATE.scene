@@ -1,6 +1,10 @@
 scene "Sirius B held up by degenerate electrons"
-axes 1
+  description "The white dwarf of 1.018 solar masses in 0.008 solar radii: a classical gas at 1e7 K is far too weak to hold it up, its degenerate electrons are not, and the non-relativistic radius overstates the measured one by a factor of about 1.6."
+  view systems
+
 tier 14d
+
+axes 1
 step 1.0 s
 
 body "Sirius B, at rest"
@@ -9,4 +13,3 @@ body "Sirius B, at rest"
   a 0.0 m/s^2
 
 stop at 1.0 s
-

@@ -1,6 +1,10 @@
 scene "The Balmer lines: the run's levels against NIST's air wavelengths"
-axes 1
+  description "H-alpha, H-beta and H-gamma from the Schrodinger run's levels with the reduced mass: each lies within 0.25 cm^-1 of NIST's air line, inside the fine-structure bound the run leaves out."
+  view systems
+
 tier 14b
+
+axes 1
 step 1.0 s
 
 body "Hydrogen atom, at rest"
@@ -9,4 +13,3 @@ body "Hydrogen atom, at rest"
   a 0.0 m/s^2
 
 stop at 1.0 s
-

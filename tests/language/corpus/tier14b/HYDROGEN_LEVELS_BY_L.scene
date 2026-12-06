@@ -1,12 +1,16 @@
 scene "The run's levels for every l below n, at the Coulomb values"
-axes 2
+  description "The radial equation solved for l = 0 to 3 and n = 2 to 4: each level -1/(2 n^2) to the labelled error of the run, the degeneracy in l that the Schrodinger atom has."
+  follow "H atom"
+  view plane
+
 tier 14b
+
+axes 2
 step 1.0 s
 
 body "H atom"
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 1.6735575e-27 kg
-  x (0.0, 0.0) m
-  v (0.0, 0.0) m/s
 
 stop at 1.0 s
-

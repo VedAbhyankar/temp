@@ -1,12 +1,16 @@
 scene "The binding energy per nucleon: the AME 2020 curve beside the fitted formula"
-axes 2
+  description "The binding per nucleon of eight nuclei, from their atomic masses: 8.79 MeV for iron and nickel, 1.1 for deuterium. The five-term formula, fitted to 2484 measured nuclides with A of 16 and up, beside the five heavy ones; its peak is at A = 58."
+  follow "Ni-62"
+  view plane
+
 tier 14e
+
+axes 2
 step 1.0 s
 
 body "Ni-62"
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 1.0295342213e-25 kg
-  x (0.0, 0.0) m
-  v (0.0, 0.0) m/s
 
 stop at 1.0 s
-
