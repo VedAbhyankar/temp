@@ -508,6 +508,7 @@ def _ste_sentences(par):
 
 def _ste_sentence_rules(sent, procedural):
     """The rule names a sentence breaks."""
+    sent = re.sub(r'"[^"]*"|“[^”]*”|«[^»]*»', ",", sent)  # a quotation keeps its source's words: no rule counts them
     found, low = [], sent.lower()
     words = STE_WORD.findall(sent)
     if len(words) > (20 if procedural else 25):
@@ -528,7 +529,6 @@ def _ste_sentence_rules(sent, procedural):
         sent = ""
     if "=" in sent or "|" in sent:  # a formula or a table row in plain text
         sent = ""
-    sent = re.sub(r'"[^"]*"|“[^”]*”|«[^»]*»', ",", sent)  # a quotation keeps its source's words
     for k, part in enumerate(re.split(r"[,;:()\[\]—–→←]|\s-\s", sent)):  # punctuation ends a noun run
         units += _ste_units(STE_WORD.findall(part))[1 if k == 0 else 0:] + [""]
     for w in units:
