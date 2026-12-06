@@ -159,7 +159,7 @@ Cavendish's limits were the ones he named: currents of air from the weights' war
 larger than his errors of reading. The question whether gravity keeps its law at a distance of inches, which he left
 open. 
 
-Modern torsion balances still disagree with one another by more than their stated errors: Q. Li and others
+Modern torsion balances still disagree with one another by more than their stated errors. Q. Li and others
 ([*Nature* 560, 582, 2018](https://doi.org/10.1038/s41586-018-0431-5)) measured G by two methods in one laboratory and
 found $6.674184 \times  10^{-11}$ and $6.674484 \times  10^{-11} \mathrm{m}^3 \mathrm{kg}^{-1} \mathrm{s}^{-2}$. Each is
 good to 11.6 parts per million and 2.7 combined standard uncertainties apart. CODATA 2018's 22 parts per million, the
@@ -192,8 +192,8 @@ $(-2.0 \pm  2.0) \times  10^{-13}$, so gravitational energy falls like any other
 An orbit measures the product G M. {{ref:eq:gravitation-three-masses}} holds G and $M_a$ only as their product. So the
 tracking of satellites gives the Earth's $G M = 3.986 004 418(8) \times  10^{14} \mathrm{m}^3/s^2$, two parts in a
 billion. The Earth's mass in kilograms, $G M/G = 5.9722 \times  10^{24} \mathrm{kg}$, is only as good as G, to 22 parts
-per million. The Sun's G M comes from the planets' orbits, radar ranging and spacecraft: 1.327 124 420 99(10) × 10²⁰
-m³/s² (IAU 2009 system of astronomical constants, B. Luzum and others,
+per million. The Sun's G M comes from the planets' orbits, radar ranging and spacecraft. Its value is 1.327 124 420
+99(10) × 10²⁰ m³/s² (IAU 2009 system of astronomical constants, B. Luzum and others,
 [*Celestial Mechanics and Dynamical Astronomy* 110, 293, 2011](https://doi.org/10.1007/s10569-011-9352-4)). So the Sun's
 $1.989 \times  10^{30} \mathrm{kg}$ of [Mercury's ellipse](preset:MERCURY_ELLIPSE) is that product over CODATA's
 $G, 1.98841 \times  10^{30} \mathrm{kg}$, rounded.
@@ -631,7 +631,7 @@ read a series that does not converge there. What is proven below is a lower boun
 
 The radius, bounded below. On Kepler's ellipse take $a = 1$ and $G M = 1$. So the mean motion n is 1 and time is the
 mean anomaly; $\kappa  \rho$ has no dimension and does not depend on the units. Kepler's equation $t = E - e \sin  E$ is
-an entire function of E. The place, $(\cos  E - e, \sqrt{1 - e^2} \sin  E)$, is an entire function of E too, so $x(t)$
+an entire function of E. The place, $(\cos  E - e, \sqrt{1 - e^2} \sin  E)$, is an entire function of E too. So $x(t)$
 is analytic wherever the branch $E(t)$ through the real motion is.
 
 That branch can fail only over a singular value of $t(E)$. A critical value is one where
@@ -729,10 +729,10 @@ So it lies in the band between them, $|y| < y(x)$. That band holds no critical p
 $|y| = |\pm \psi  + 2\pi{}k|$, none under $y(0) = \psi$.
 
 On $\Omega$ the map has no critical point, and with no asymptotic values every path in P lifts into $\Omega$. So M maps
-$\Omega$ onto P as a covering. Since P has no holes (a plane less two rays that do not meet), one to one. Its
-inverse, the branch $F(M)$ through the real motion, is analytic on all of P. The values $i(\pm{}c - 2\pi{}k)$ with
-$k \ne  0$ that lie in P come only from outside the band, on other branches. At $e = 10, i(c - 2\pi)$ is the
-image of $F = i(\psi  + 2\pi)$, above $\Gamma$.
+$\Omega$ onto P as a covering. Since P has no holes (a plane less two rays that do not meet), one to one. Its inverse,
+the branch $F(M)$ through the real motion, is analytic on all of $P$. The values $i(\pm{}c - 2\pi{}k)$ with $k \ne  0$
+that lie in $P$ come only from outside the band, on other branches. At $e = 10, i(c - 2\pi)$ is the image of
+$F = i(\psi  + 2\pi)$, above $\Gamma$.
 
 Step 4, the radius. A disc about a real $M_0$ meets the imaginary axis in a segment centred on 0. So it lies in P
 exactly while its radius is at most $\sqrt{M_0^2 + c^2}$. The branch does meet ±ic: along the imaginary axis from 0 its
@@ -843,11 +843,11 @@ $e > 1 - 10^{-8}$, within $E = 0.001$ of their collision. It cuts the domain int
 $\kappa  \rho$ below on each from its monotone parts. We take each at the box's corner where it is least: s falls as e
 rises. M rises with E and falls with e. 
 
-R's largest value is the largest of 1 − e cos E over the box's corners in e and
-cos E. The factors $r^{-3/2}$ and $\sqrt{2/r - 1 + 3 e^2 \sin^2E / r^2}/r$ fall as r rises. Every operation rounds
-outward, toward the safe side, with `math.nextafter`: one unit in the last place after +, −, ×, ÷ and $\sqrt{}$. IEEE
-754 rounds these correctly, and four after cos, sin, arcosh and tanh, twice the error glibc states for them (Moore's
-interval arithmetic, with directed rounding).
+R's largest value is the largest of 1 − e cos E over the box's corners in e and cos $E$. The factors $r^{-3/2}$ and
+$\sqrt{2/r - 1 + 3 e^2 \sin^2E / r^2}/r$ fall as r rises. Every operation rounds outward, toward the safe side, with
+`math.nextafter`: one unit in the last place after +, −, ×, ÷ and $\sqrt{}$. IEEE 754 rounds these correctly, and four
+after cos, sin, arcosh and tanh, twice the error glibc states for them (Moore's interval arithmetic, with directed
+rounding).
 
 The engine halves each box whose bound falls short of 0.7591, along E or e, until every box clears it. There were 70 795
 boxes, after 70 792 cuts, in 1.1 s of processor time on 2026-10-08, the least box bound 0.759100. The proof runs once,
@@ -889,10 +889,10 @@ The frequency alone would not do. At periapsis of the near-radial ellipse $\omeg
 fast hyperbolic passes, while the crossing term keeps $\kappa  \rho$ up.
 
 How far inside the disc a step must stay follows from Cauchy's estimate. The step's error is analytic in h for
-$|h| < \rho$. On a circle of radius $\rho ' < \rho$ it is bounded by some M. So its coefficient of $h^k$ is at most
+$|h| < \rho$. On a circle of radius $\rho ' < \rho$ it is bounded by some $M$. So its coefficient of $h^k$ is at most
 $M/\rho '^k$ and its k-th term at most $M \lambda^k, \lambda  = h/\rho '$. Taking $\rho ' < \rho$ needs $h < \rho /2$
-strictly for $\lambda  = h/\rho ' \le  \frac{1}{2}$ to reach with some $\rho ' < \rho$. Then the bound on each term
-is at most half the bound on the one before.
+strictly for $\lambda  = h/\rho ' \le  \frac{1}{2}$ to reach with some $\rho ' < \rho$. Then the bound on each term is
+at most half the bound on the one before.
 
 The bounds on all the terms past any one add up to no more than that one's $(\frac{1}{2} + \frac{1}{4} + ... = 1)$. That
 is the factor of 2 the share's limit of ½ covers. The step must stay strictly within half the radius,
@@ -905,9 +905,9 @@ would sit above 0.37955 and let a step pass half the radius unflagged. The World
 every step, from the nominal run's state (A5.32). The shadows' later steps start inside the step, at most h from its
 start, where the radius is at least ρ − h > h. Each of their steps, h/2 or shorter, stays within half of it.
 
-From the first step whose turn reaches 0.379, or whose orbit the World flags as outside the proof, the engine says its
-ranges are no longer trustworthy. It does so for the share. It names which check rose (`World.left_by`). The Assumptions
-panel flags A5.32 beside A5.6.
+The engine says its ranges are no longer trustworthy. It says so from the first step whose turn reaches 0.379, or whose
+orbit the World flags as outside the proof. It does so for the share. It names which check rose (`World.left_by`). The
+Assumptions panel flags A5.32 beside A5.6.
 
 The radius of the integrator's own step. The integrator makes the runs' places. A stage of a step can meet the
 mass at a complex h nearer than the motion does. Forward and symplectic Euler take a step's pull at its start. So one
@@ -978,9 +978,9 @@ $$
 
 so d is an eigenvector with eigenvalue $\lambda_\parallel  = -p k/r^{p+1}$, every direction across d has
 $\lambda_\perp  = k/r^{p+1}$. The pull of j on i is $a_{\mathrm{ij}} = -k d/r^{p+1} = -\lambda_\perp  d$. The trace
-gives $\lambda_\perp$ without p: trace $J_{\mathrm{ij}} = \lambda_\parallel  + (n - 1) \lambda_\perp$ in n axes, so λ_⊥
-= (trace $J_{\mathrm{ij}} - \lambda_\parallel)/(n - 1)$, with λ_∥ = d·J_ij d / |d|² (`integrators.pair_pull`; in one
-axis the inverse square's Euler relation $J_{\mathrm{ij}} d = 2 a_{\mathrm{ij}}$ gives it). The pair's rate is
+gives $\lambda_\perp$ without p. Trace $J_{\mathrm{ij}} = \lambda_\parallel  + (n - 1) \lambda_\perp$ in n axes, so λ_⊥
+= (trace $J_{\mathrm{ij}} - \lambda_\parallel)/(n - 1)$, with λ_∥ = d·J_ij d / |d|² (`integrators.pair_pull`). In one
+axis the inverse square's Euler relation $J_{\mathrm{ij}} d = 2 a_{\mathrm{ij}}$ gives it. The pair's rate is
 $|J_{\mathrm{ij}} (v_i - v_j)| / |a_{\mathrm{ij}}|$, which under the inverse square is $\sqrt{u^2 + 3 u_r^2}/r$ for the
 relative velocity u. It is the crossing rate of the pair's two-body orbit. The boxes cover that orbit, with
 $G(m_i + m_j)$ in place of G M (in a World of the two bodies alone the frequency term reads at least
@@ -994,8 +994,8 @@ $$
 and $\sqrt{|J|_F/2} \ge  ((n + 3)/4)^{1/4} \sqrt{G(m_i + m_j)/r^3}$. The off-diagonal blocks alone give only
 $((n + 3)/8)^{1/4}$ of it, 0.89 in two axes, and with a third body $J_{\mathrm{ii}}$ sums several pulls. So there the
 assumption reads the frequency term). Each body's own term divides $|(J v)_i|$ by the sum of the sizes of its pull's
-parts, $\Sigma_j |a_{\mathrm{ij}}| + |a_i - \Sigma_j a_{\mathrm{ij}}|$, the last the pull of what is not a body of the
-World (a planet held still). Under one pull it is $|a_i|$ as before, and pulls that cancel no longer shrink it.
+parts, $\Sigma_j |a_{\mathrm{ij}}| + |a_i - \Sigma_j a_{\mathrm{ij}}|$. The last part is the pull of what is not a body
+of the World (a planet held still). Under one pull it is $|a_i|$ as before, and pulls that cancel no longer shrink it.
 
 On Escape speed the turn is now 0.0351 at the first step, 2 × 11 186 m/s / 6371 km × 10 s, the fast probe's pair. The
 engine flags none of the first 60 steps (`test_pulls_that_cancel_on_a_body_leave_its_turn_to_its_pairs`). Pulls of
@@ -1059,17 +1059,17 @@ itself, $\ell  = 0$ and $r_p = 0, T$ is 0/0. The proof's $\kappa$ covers those o
 radial limit, above). So the angular bound is a corollary of the hyperbola's radius and stays out of the World's flag.
 The flag reads $h \kappa$, which is proven on every hyperbola. 
 
-The angular bound would add a second sufficient condition
-only where $\ell  > 0$. One weaker than $h \kappa$ near a radial orbit. And a body pulled by several bodies of the World
-has no single $\ell$. Reading it there needs a pair's two-body orbit, as in "Pulls that cancel".
+The angular bound would add a second condition that is enough only where $\ell  > 0$. One weaker than $h \kappa$ near a
+radial orbit. And a body pulled by several bodies of the World has no single $\ell$. Reading it there needs a pair's
+two-body orbit, as in "Pulls that cancel".
 
 The run of 2026-10-11, `python3 tools/run_preset.py ESCAPE_SPEED`: 954 steps of 10 s under Verlet, stopped at
 $t = 9540 \mathrm{s}$ when the slow probe reaches its apoapsis, $3.172 \times  10^7 \mathrm{m} = 31 720 \mathrm{km}$
 from the centre, at $v = 2.6 \mathrm{m}/\mathrm{s}$. The fast probe is then at
 $5.609 \times  10^7 \mathrm{m}, 56 088 \mathrm{km}$, at 3 769 m/s. Its angular momentum is zero. On the middle values
-its pair with the Earth is a radial escape, $e = 1$, with
-$|a| = 1.65 \times  10^{14} m (11 185.978 \mathrm{m}/\mathrm{s}$ against the escape speed
-$\sqrt{2 G M/R} = 11 185.977 9 \mathrm{m}/\mathrm{s}, G M = 3.9859 \times  10^{14} \mathrm{m}^3/s^2), a$ hyperbola
+its pair with the Earth is a radial escape, $e = 1$, with $|a| = 1.65 \times  10^{14} m$
+($11 185.978 \mathrm{m}/\mathrm{s}$ against the escape speed
+$\sqrt{2 G M/R} = 11 185.977 9 \mathrm{m}/\mathrm{s}, G M = 3.9859 \times  10^{14} \mathrm{m}^3/s^2$). It is a hyperbola
 covered by the proof at every place under the assumption that the nearest mass sets the radius. G's standard
 uncertainty, $2.2 \times  10^{-5}$ of it, moves the escape speed by 0.12 m/s. So across G's range the pair is a
 hyperbola or a radial ellipse. At G one standard uncertainty high, $1/a = 6.9 \times  10^{-12} /m$ and the launch lies
@@ -1122,9 +1122,9 @@ and Verlet comes on a run whose first turn passes the limit. The closest is Verl
 0.392 against 0.379, which misses at step 1980.
 
 Under forward Euler twelve misses come with every turn under the limit, and $\sigma$ rises before each: the run's
-spiral, read by the share. On four of them the run's own orbit turns unbound within its first six steps $(e = 0.7$ at
-200 steps, 0.8 at 400, 0.9 at 1000 and 2000): at periapsis forward Euler keeps the body's speed while its distance
-grows, and on $e = 0.9$ at 1000 steps one step takes 1/a from 0.1 /m to −0.0105 /m, the energy past zero. Before the
+spiral, read by the share. On four of them the run's own orbit turns unbound within its first six steps ($e = 0.7$ at
+200 steps, 0.8 at 400, 0.9 at 1000 and 2000). At periapsis forward Euler keeps the body's speed while its distance
+grows. On $e = 0.9$ at 1000 steps one step takes $1/a$ from 0.1 /m to −0.0105 /m, the energy past zero. Before the
 hyperbolas were proven the World flagged these four at that step as outside the proof. The run's hyperbola is now inside
 it, and $\sigma$ flags them at steps 143, 280, 585 and 1467, before their misses at 170, 324, 698 and 1631. The share
 reads a run leaving its true orbit.
@@ -1195,14 +1195,14 @@ $K_{ij} = D^2a[(u_i, r_i), (u_j, r_j)]$, by two nested seeds. Each column takes 
 $c h (A u_i + B r_i)$, and $w_{ij}$'s gains $c h (A w_{ij} + K_{ij})$. What no column holds is the kick's remainder,
 bounded on each velocity by |c h| (E + X + P):
 
-- E, the third order. We work $K_{ij}$ on a box. The nominal places widened on each axis by F + Q + R. This holds every
-  place the true run can be in, with every parameter over its range. So the radius of $K_{ij}$ bounds how far the second
-  derivative anywhere in the box can be from the middle used. E = ½ Σᵢⱼ (the radius of $K_{ij})$.
+- E, the third order. We work $K_{ij}$ on a box. The nominal places widened on each axis by $F + Q + R$. This holds
+  every place the true run can be in, with every parameter over its range. So the radius of $K_{ij}$ bounds how far the
+  second derivative anywhere in the box can be from the middle used. E = ½ Σᵢⱼ (the radius of $K_{ij})$.
 - X, the slopes' spread. The second order and the rest move with the slope $A(\xi)$ at some place $\xi$ of the box,
-  where the columns used A. By the mean value theorem $|A(\xi) - A| \le  \Sigma_k H_k |\xi_k - \hat{x}_k|$, with $H_k$
-  the size of the Hessian $\partial^2a/\partial{}x_k\partial{}x$ over the box, by two nested seeds along each pair of
-  coordinates. X is that spread times Q + R. Where X leads the remainder, the World works it both ways, by the Hessian
-  and by the slopes evaluated over the whole box. 
+  where the columns used $A$. By the mean value theorem $|A(\xi) - A| \le  \Sigma_k H_k |\xi_k - \hat{x}_k|$. Here $H_k$
+  is the size of the Hessian $\partial^2a/\partial{}x_k\partial{}x$ over the box, bounded by two nested seeds along each
+  pair of coordinates. X is that spread times Q + R. Where X leads the remainder, the World works it both ways, by the
+  Hessian and by the slopes evaluated over the whole box.
 
 It keeps the smaller. Elsewhere the second alone, which for three
   bodies in a plane takes 6 evaluations of the pull where the Hessian takes 21.
@@ -1349,8 +1349,8 @@ is used.
 
 1. The signed area of a triangle. For the triangle with corners $O = (0, 0), A = (x_1, p_1)$ and $B = (x_2, p_2)$, write
    A and B as vectors with a third component 0. Their cross product A × B has the third-axis component
-   $x_1 p_2 - x_2 p_1$ and no other. Its size is $|A| |B| \sin  \phi, \phi$ the angle from A to B. The base |A| times
-   the height $|B| \sin  \phi$, twice the triangle's area. So the triangle's signed area is
+   $x_1 p_2 - x_2 p_1$ and no other. Its size is $|A| |B| \sin  \phi, \phi$ the angle from $A$ to $B$. The base $|A|$
+   times the height $|B| \sin  \phi$ is twice the triangle's area. So the triangle's signed area is
    $\frac{1}{2} (x_1 p_2 - x_2 p_1)$, positive when B lies counterclockwise from A and negative otherwise.
 
 2. The shoelace formula. For three corners $P_1, P_2, P_3$ the three signed triangles from O add to
@@ -1391,28 +1391,30 @@ $a d e h - a d f g + b c f g - b c e h = a d (e h - f g) - b c (e h - f g) = (a 
 same in pictures: N scales areas by det N, then M by det M.
 
 5. The Jacobian of a map that is not linear. The limit that makes it an area. A map $\Phi$ with continuous second
-   derivatives satisfies $\Phi (z + \delta) = \Phi (z) + J(z) \delta  + R$, with $|R| \le  \frac{1}{2} C |\delta |^2, C$
-   the largest second derivative over the region (Taylor's theorem with remainder). Cover a region by squares of side s.
-   The image of the square at z lies within ½ C s² (twice, for its far corner at distance $\sqrt{2} \mathrm{s})$ of the
-   parallelogram Φ(z) + J(z)(square − z), whose area is $|\det  J(z)| s^2$ by fact 3.
+   derivatives satisfies $\Phi (z + \delta) = \Phi (z) + J(z) \delta  + R$. The remainder obeys
+   $|R| \le  \frac{1}{2} C |\delta |^2, C$, the largest second derivative over the region (Taylor's theorem with
+   remainder). Cover a region by squares of side s. The image of the square at z lies within ½ C s² of the parallelogram
+   Φ(z) + J(z)(square − z). For its far corner, at distance ($\sqrt{2} \mathrm{s}$), the bound is twice that. The
+   parallelogram's area is $|\det  J(z)| s^2$ by fact 3.
 
    The two differ in area by at most the strip of width $C s^2$ along a perimeter of about 4 s |J|, of order
    $C |J| s^3$. With about $A / \mathrm{s}^2$ squares the whole differs by order C |J| A s, which falls to zero with s.
-   In the limit, the area of $\Phi (R)$ is ∬_R |det J| dx dp, for $a \Phi$ that is one to one on R. Composing two maps,
-   $\Phi_2(\Phi_1(z + \delta)) = \Phi_2(\Phi_1(z) + J_1 \delta  + O(\delta^2)) = \Phi_2(\Phi_1(z)) + J_2 J_1 \delta  + O(\delta^2)$:
-   the Jacobian of a composition is the product of the Jacobians (the chain rule), and with fact 4 its determinant is
+   In the limit, the area of $\Phi (R)$ is ∬_R |det J| dx dp, for $a \Phi$ that is one to one on R. Composing two maps
+   gives
+   $\Phi_2(\Phi_1(z + \delta)) = \Phi_2(\Phi_1(z) + J_1 \delta  + O(\delta^2)) = \Phi_2(\Phi_1(z)) + J_2 J_1 \delta  + O(\delta^2)$.
+   The Jacobian of a composition is the product of the Jacobians (the chain rule), and with fact 4 its determinant is
    the product of theirs.
 
 6. Cavalieri's principle. The area of a region R is ∬_R dx dp. Taken slice by slice, it is
-   $\int  L(x) \mathrm{d}x, L(x)$ the length of R's slice at x (the double integral as an iterated one, Fubini's theorem
-   for a bounded region). Two regions whose slices at every x have the same length have the same area. This holds
+   $\int  L(x) \mathrm{d}x, L(x)$ the length of R's slice at x. This is the double integral as an iterated one, Fubini's
+   theorem for a bounded region. Two regions whose slices at every x have the same length have the same area. This holds
    wherever along its line each slice sits.
 
 The reading measures the polygon through the patch's edge points, and fact 2 gives that polygon's area exactly. Where
 the map is linear the image of a polygon is a polygon (fact 3) and the reading is the image's area to rounding. Where it
 is not, the edges curve between the points. The polygon's chords cut off a strip of order the curvature times the square
-of the spacing along each edge, the error of stopping short of the limit in fact 5. The stiffening spring below measures
-it.
+of the spacing along each edge. That strip is the error of stopping short of the limit stated as fact 5. The stiffening
+spring below measures it.
 
 #### A kick is a vertical shear
 
@@ -1446,7 +1448,7 @@ $$
 
 and its determinant is $1 \cdot  1 - 0 \cdot  c h F'(x) = 1$. The change of variables in a double integral says that the
 image of a region R has area ∬_R |det J| dx dp. With $\det  J = 1$ at every point, the image's area is ∬_R dx dp, the
-area of R. "The Jacobian determinant is 1" means exactly this: the map moves every region to one of the same area.
+area of $R$. "The Jacobian determinant is 1" means exactly this: the map moves every region to one of the same area.
 
 #### A drift is a horizontal shear
 
@@ -1749,8 +1751,8 @@ The range of the law, each idealization named with its limit:
 - Points, or spheres. A sphere whose density depends on the radius alone pulls outside itself as a point at its centre
   (Principia, Book I, Prop. 71). The Sun is round to a part in $10^5$, and its flattening's pull falls off as $1/r^4$.
 - Forces at once (A5.1). Newton's law of gravitation takes the place of Einstein's. Mercury's perihelion turns by
-  $43'' a$ century more than the planets' pulls give, about $10^{-7}$ of the angle it turns through in a century (415
-  turns), a figure the book's Epilogue sets beside its measurement.
+  $43'' a$ century more than the planets' pulls give. That is about $10^{-7}$ of the angle it turns through in a century
+  (415 turns). The book's Epilogue sets that figure beside its measurement.
 
 Kepler's distances, measured to a few parts in a thousand, see none of these; the next section sets them beside the law.
 
@@ -1985,9 +1987,9 @@ about points of zero range in each ocean basin (Laplace's dynamic theory, 1775).
 near the 12.42 hour forcing resonates and multiplies the range.
 
 The Bay of Fundy and the Gulf of Maine together are such a basin (C. Garrett's analysis of 1972, listed to read). The
-rest of the list: continents that block the bulge, the solid Earth's own tide and the bulge's own pull (Love's numbers,
-which reduce the ocean's tide relative to the ground by a factor near 0.69). The Moon's declination, which makes the two
-daily tides unequal. Each is later work.
+rest of the list is continents that block the bulge, the solid Earth's own tide and the bulge's own pull. Love's numbers
+reduce the ocean's tide relative to the ground by a factor near 0.69. The Moon's declination, which makes the two daily
+tides unequal. Each is later work.
 
 So are tidal friction, which carries the bulge ahead of the Moon, slows the Earth's turning and lifts the Moon's orbit.
 The precession of the equinoxes, the Sun's and Moon's torque on the Earth's equatorial bulge (a body with a shape, Tier
@@ -2013,16 +2015,16 @@ The scene reads 4.527 m at new Moon, 4.03526 m at the quarter and 4.56423 m at f
 [Newton's moon test](preset:NEWTONS_MOON_TEST). Book III, Proposition IV of the *Principia* asks whether the force that
 keeps the Moon in its orbit is the gravity that drops a stone. Newton's figures, as printed (Motte's translation, the
 1846 edition, pp. 391 to 392; `simulation/datasets/moon_test.py`). The Moon's mean distance in the Earth's
-semi-diameters, 59 (Ptolemy), 60 (Vendelin and Huygens), 60⅓ (Copernicus), 60⅖ (Street) and 56½ (Tycho, about 60½ once
-his refractions are corrected). Its sidereal revolution, 27 d 7 h 43 min. The Earth's circumference, 123 249 600 Paris
-feet, which is Picard's degree of 57 060 toises times 360 at 6 feet a toise.
+semi-diameters is 59 (Ptolemy), 60 (Vendelin and Huygens), 60⅓ (Copernicus), 60⅖ (Street) and 56½ (Tycho). Corrected for
+his refractions, Tycho's value is about 60½. Its sidereal revolution, 27 d 7 h 43 min. The Earth's circumference, 123
+249 600 Paris feet, which is Picard's degree of 57 060 toises times 360 at 6 feet a toise.
 
 Huygens's seconds pendulum at Paris, 3 feet 8½ lines. And, from Proposition III, the Sun's disturbing pull, 1/178 29/40
 of the Earth's on the Moon.
 
 The reduction. Taking 60 semi-diameters, the versed sine of a minute's arc is $2\pi^2 r t^2 / T^2$ to fourth order in
-the angle, 15.0090 Paris feet, 4.87551 m in the royal foot (4500/13853 m). Raised by Newton's 178 29/40 to 177 29/40,
-which puts back the share of the Earth's pull the Sun takes away. It is 4.90295 m. 
+the angle. The value is 15.0090 Paris feet, 4.87551 m in the royal foot (4500/13853 m). Raised by Newton's 178 29/40 to
+177 29/40, which puts back the share of the Earth's pull the Sun takes away. It is 4.90295 m.
 
 Newton printed 15 feet 1 inch 1
 4/9 lines, 4.90292 m: his printed fall is the corrected one. Huygens's rule, a fall in a second of $\pi^2/2$ times the
@@ -2033,7 +2035,7 @@ of the pull at the ground, the Moon's fall in a minute is the stone's in a secon
 of a line, 1.5 parts in $10^4$.
 
 The uncertainty is in the distance. Newton's own $g = \pi^2 L, R$ and T fix the distance at which the pull holds a
-circle of period T by $g R^2 / r^2$: $(r / R)^3 = g T^2 / (4\pi^2 R)$, so $r = 60.115 R (60.228 R$ with the Sun's
+circle of period T by $g R^2 / r^2$. $(r / R)^3 = g T^2 / (4\pi^2 R)$, so $r = 60.115 R$ ($60.228 R$ with the Sun's
 share). The five distances he lists, read as five readings of one quantity (A0.40, DATA.md rule 2), have the mean 59.247
 and the standard deviation of the mean 0.731. The law lies $1.19\sigma$ away and agrees. With Tycho's distance as Newton
 corrects it, 60.047 ± 0.275, the law lies $0.25\sigma$ away. In 1687 the test could not tell the inverse square from a
@@ -2059,21 +2061,21 @@ so $r^3 = G (M + m) / (n^2 + \frac{1}{2} n'^2)$. With the IERS and GRAIL values 
 $r = 384 390 \mathrm{km}$. Terms of the next order in $n' / n = 0.0748$. The eccentricity's, we estimate at
 $(n' / n)^3 r = 161 \mathrm{km}$ and are no proven bound. NASA's fact sheet gives 384 400 km without an uncertainty.
 
-So the row is undecided by the convention (A0.40), the two 10 km apart. Without the Sun the law gives 384 748 km
-(classical lunar theory's $a_0$, which the Sun shortens by the factor $1 - m^2/6, m = n'/n$, to first order: the same as
-the mean pull above), and with the Earth alone, 383 184 km. In the scene two Moons start on circles at the speeds the
-two months give, under the Earth's pull alone. Newton's starts 3.45 m/s below the circular speed at 60 of Picard's radii
-and falls inward to 379 728 km in a quarter turn. Today's starts 4.85 m/s above it and swings out to 388 044 km.
+So the row is undecided by the convention (A0.40), the two 10 km apart. Without the Sun the law gives 384 748 km. This
+is classical lunar theory's $a_0$, which the Sun shortens by the factor $1 - m^2/6, m = n'/n$, to first order: the same
+as the mean pull above. With the Earth alone the law gives 383 184 km. In the scene two Moons start on circles at the
+speeds the two months give, under the Earth's pull alone. Newton's starts 3.45 m/s below the circular speed at 60 of
+Picard's radii and falls inward to 379 728 km in a quarter turn. Today's starts 4.85 m/s above it and swings out to 388
+044 km.
 
 Picard's radius and today's. Newton's circumference gives $R = 6 371 979 \mathrm{m}$ in the royal foot, the IUGG mean
 radius is 6 371 008.8 m. They differ by 0.015 %, and the fall at 60 radii by twice that, 0.03 %, far inside the
 distance's 1.2 %. Picard's degree, 57 060 toises, is 111 212 m in the same foot.
 
 The Moon's G M. `MOON_GM` holds $4902.8001 \mathrm{km}^3/s^2$ with $\sigma  = 10^{-4} \mathrm{km}^3/s^2$. The GRAIL
-fields on NASA's PDS give 4902.800306 (GL0660B, formal
-$\sigma  1.1 \times  10^{-5}), 4902.800222 (GL0900D, 7.3 \times  10^{-6})$ and 4902.800122 (GRGM1200A), and DE440
-4902.800118: the solutions differ by many of their formal $\sigma$, and their scatter, $9.6 \times  10^{-5}$, is the
-$\sigma$ held. Its $3\sigma$ range holds all four.
+fields on NASA's PDS give 4902.800306 (GL0660B, formal $\sigma  1.1 \times  10^{-5}$), 4902.800222 (GL0900D,
+$7.3 \times  10^{-6}$) and 4902.800122 (GRGM1200A), and DE440 4902.800118. The solutions differ by many of their formal
+$\sigma$, and their scatter, $9.6 \times  10^{-5}$, is the $\sigma$ held. Its $3\sigma$ range holds all four.
 
 #### Schiehallion, 1774
 
@@ -2117,10 +2119,10 @@ with $(4\pi /3) G \rho  a$. The plane of the base halves it into mirror images.
 
 So the hemisphere's pull across at its rim is $(2\pi /3) G \rho  a$ exactly. With $\rho$ the Earth's mean density,
 $G M a / (2R^3)$: the tangent of the tilt is a / 2R, 78.15 seconds for $a = 4828.03 \mathrm{m}$. The upward pull, a
-bounded double integral by midpoint sums (agreeing to 2 parts in $10^5$ at 200 and 400 points a side),
-$0.0023688 \mathrm{m}/\mathrm{s}^2$, lightens g and brings the tilt to 78.17 seconds: below Newton's bound (allowed),
-and at Maskelyne's 78 to the second (undecided, no uncertainty printed). The cube sums of chapter 9 of the book (76.6,
-77.3 and 77.5 seconds for cubes of 402, 268 and 201 m) converge on it from below.
+bounded double integral by midpoint sums, $0.0023688 \mathrm{m}/\mathrm{s}^2$, lightens g and brings the tilt to 78.17
+seconds. The midpoint sums agree to 2 parts in $10^5$ at 200 and 400 points a side. The tilt is below Newton's bound
+(allowed), and at Maskelyne's 78 to the second (undecided, no uncertainty printed). The cube sums of chapter 9 of the
+book (76.6, 77.3 and 77.5 seconds for cubes of 402, 268 and 201 m) converge on it from below.
 
 #### Galileo's moons, January 1610
 
@@ -2138,21 +2140,20 @@ min to 16 h 00 min UT from 7 to 17 January.
 The record. Each night is a row of dots on a line, east and west of the planet, with a time. We set the eighteen dots
 measured from 12 to 17 January beside the four moons' offsets. 
 
-Horizons computes them for the same moments (ephemeris
-jup365, geocentric), the hour read to half an hour either side and a dot holding two moons read across both. Which moon
-each dot is comes from Horizons. On the 7th Io and Europa stood $2.24'$ and $2.31'$ east, one dot to his eye. Callisto
-$9.1'$ east and Ganymede $5.4'$ west: his two east and one west.
+Horizons computes them for the same moments (ephemeris jup365, geocentric). The hour is read to half an hour either
+side, and a dot holding two moons is read across both. Which moon each dot is comes from Horizons. On the 7th Io and
+Europa stood $2.24'$ and $2.31'$ east, one dot to his eye. Callisto $9.1'$ east and Ganymede $5.4'$ west: his two east
+and one west.
 
 On the 8th Callisto stood $10.0'$ east and he did not see it. His three dots west are Io, Europa and Ganymede at
 $1.9', 3.1'$ and $4.8'$. On the 17th, five hours after sunset, he saw a third moon "emerge" $20''$ from the eastern one:
 Europa and Ganymede, $3.49'$ and $3.86', 0.37'$ apart. 
 
-The run starts the four moons on circles at Horizons's places of
-the first hour of 7 January and lets Jupiter's pull carry them. Over the ten nights it stays within $0.3'$ of Horizons's
-offsets (its circles have no tilt, no eccentricity and no resonance). Read with his own error, a maximum of $2'$ and
-$\sigma  = 2'/\sqrt{3} = 1.15'$ on each interval he measured. $\sqrt{k}$ times that on a distance he gives as the sum of
-k intervals (the 13th's and the 15th's outer moons), the eighteen dots lie within $1.45\sigma$ of the run's places,
-every one agreeing.
+The run starts the four moons on circles at Horizons's places of the first hour of 7 January and lets Jupiter's pull
+carry them. Over the ten nights it stays within $0.3'$ of Horizons's offsets (its circles have no tilt, no eccentricity
+and no resonance). Read with his own error, a maximum of $2'$ and $\sigma  = 2'/\sqrt{3} = 1.15'$ on each interval he
+measured. $\sqrt{k}$ times that on a distance he gives as the sum of k intervals (the 13th's and the 15th's outer
+moons). The eighteen dots lie within $1.45\sigma$ of the run's places, every one agreeing.
 
 The largest gaps are on the 12th (Ganymede at $2'$ printed, $3.56'$ in the run) . The 16th (Callisto at $8'$ printed,
 $9.67'$ in the run).
@@ -2163,7 +2164,7 @@ $(46''$ in January 1610, at 4.27 au). The $\sigma$ kept here is the *Sidereus*'s
 
 How we find a period. A moon's dot passes through the same place on the same side whenever the moon returns to the same
 angle from the line of sight. Counting the returns between two like configurations B apart, N of them, gives
-$T = B / N. A$ configuration: we time it by the moment a dot crosses a given distance. The dot moves fastest,
+$T = B / N$. A configuration: we time it by the moment a dot crosses a given distance. The dot moves fastest,
 $2\pi{}A / \mathrm{T}$ for a moon of greatest elongation A, as it passes the planet.
 
 So an error $\sigma_x$ in the distance makes an error $\sigma_t = \sigma_x T / (2\pi{}A)$ in the moment, and T carries
@@ -2197,13 +2198,13 @@ min. Callisto's falls to $401.89 h, 0.2\sigma$ from his.
 
 The table leaves out the term, at a third of Callisto's $\sigma$. His hourly motions,
 $8\circ  29', 4\circ  13', 2\circ  6'$ and $0\circ  54\frac{1}{2}'$ an hour, give 42.44, 85.38, 171.43 and 396.33 h, the
-last 5.7 h off his own 16 d 18 h: the two forms are rounded separately. The period is the figure he counted.
+last 5.7 h off his own 16 d 18 h. For the two forms, rounding is separate. The period is the figure he counted.
 
-Jupiter's G M. Kepler's third law in Newton's form for a moon on a circle of radius a in the sidereal period T, with
+Jupiter's $G M$. Kepler's third law in Newton's form for a moon on a circle of radius a in the sidereal period T, with
 Jupiter's bulge. In the equatorial plane the potential is $-G M / r (1 + J2 R^2 / 2r^2)$. So the pull is
 $G M / r^2 (1 + 3/2 J2 (R/r)^2)$. $n^2 a^3 = G (M + m)(1 + 3/2 J2 (R/a)^2) + \Sigma  G m_j k_j$, each other moon pulling
 as a ring of its mass at its radius $(k_j$ its mean pull times $a^2 / G m_j, a$ midpoint sum over the ring; inward for
-an inner moon, outward for an outer one). 
+an inner moon, outward for an outer one).
 
 With J2 = 14 736 × 10⁻⁶ (NASA), $R = 71 492 \mathrm{km}$ and JPL's radii and
 masses. Galileo's periods, turned sidereal, weigh Jupiter at 1.2658, 1.2661, 1.2668 and
