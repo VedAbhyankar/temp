@@ -380,9 +380,18 @@ def rays(world, scene):
         if corners:
             worst = max(max(abs(r[3].lower), abs(r[3].upper)) / r[4] for r in corners)
             held = sum(1 for r in corners if r[3].lower <= 0.0 <= r[3].upper)
-            rows.append((system.name, f"{len(corners)} corners", f"{worst:.1e}",
+            colours = len({id(r[5]) if not hasattr(r[5], "value") else r[5].value for r in corners})
+            where = f"{len(corners)} corners" + (f", {colours} wavelengths: n(lambda)" if colours > 1 else "")
+            rows.append((system.name, where, f"{worst:.1e}",
                          f"{held} of {len(corners)} enclose 0" + (": Snell's law, stationary S" if held == len(corners)
                                                                   else ": NOT stationary")))
+        strata = action_world.fermat_strata(system)
+        if strata:  # decision A11.3: the road's strata, by the Noether momentum n cos(theta) along x
+            count, held = sum(r[1] for r in strata), sum(r[3] for r in strata)
+            worst = max(r[2] for r in strata)
+            rows.append((system.name, f"{len(strata)} rays, {count} strata corners", f"{worst:.1e}",
+                         f"{held} of {count} keep n cos(theta)" + (": the Noether momentum along x, stationary S"
+                                                                   if held == count else ": NOT kept")))
         for name, record in getattr(system, "fermat", {}).items():
             d1, d2 = action_world.fermat_crossing_check(record)
             least = d2.lower > 0.0

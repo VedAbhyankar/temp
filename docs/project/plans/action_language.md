@@ -918,3 +918,27 @@ figure where the slot takes a word.
 
 Parity (`language_parity.py --tier 11d --action --short`): the 9 programs of the corpus have equal runs and other
 calls. The program states `axes 2`, and the preset gets its axes from the table.
+
+## Decisions (milestone A11, the waiting programs of Tier 11, 2026-12-06, item 94)
+
+A11.1. A slot of type `list UNIT` holds one or more quantities of one unit. The program writes them with `and`
+between them, as `wavelengths 4e-07 m and 5.893e-07 m and 7e-07 m`. The lowering gives the tuple that the Scene takes
+(`engine_values.quantity_list`).
+
+Seven slots use the type. Five are `wavelengths`: of a ray, a beam, a double slit, a film wedge and Newton's
+rings. The other two are the `gaps` of a gap and the `frequencies` of plates. Before, a row stated one value, and the builder
+`one_list` made a tuple of one. The slot names are now plural, as the Scene's parameters are.
+
+Reason: a ray with three wavelengths shows the dispersion n(lambda). One value cannot show it.
+
+A11.2. The name of an element is in the namespace of its table or its bench. The slot type is
+`name element per owner`. Two tables can each hold a "Glass rod", as the Scene keeps them. Before, the checker
+refused OPTICAL_FIBRE with E301.
+
+A11.3. The Fermat check now reads the strata of the hot road. In the strata, n changes with y alone. Thus the shift
+along x is a symmetry of L = 1/2 n^2 |x'|^2. Its Noether momentum p_x = n cos(theta) stays constant along the ray.
+
+In a stratum the parabola keeps p_x (its Euler-Lagrange equation). At a boundary, p_x is Snell's law. The check
+takes n(y) cos(theta) - beta at each corner of the trace in the proven arithmetic. beta is the value at the start.
+
+The gap's angle is now `quantity 1`, as the Scene takes it. Before, the slot was a number.

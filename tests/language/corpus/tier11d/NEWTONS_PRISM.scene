@@ -1,9 +1,25 @@
 scene "Newton's prism"
-axes 1
-tier 11d
-step 1e-11 s
-stop at 6e-10 s
+  description "Sunlight through a prism of N-BK7 with an apex of 64 degrees, Newton's, struck at the least deviation of yellow light: violet leaves turned 44.40 degrees and red 42.56, so white light spreads into a spectrum 1.83 degrees long. Each colour is turned by its own index, SCHOTT's Sellmeier formula."
+  follow "Newton's prism"
+  view systems
 
-# not yet: add_optical_table("Newton's prism", size=...)
-# not yet: add_prism("Newton's prism", 'Prism')
-# not yet: add_ray("Newton's prism", 'Sunlight')
+tier 11d
+
+axes 2
+step 1e-11 s
+
+optical_table "Newton's prism"
+  axes 2
+  ambient air
+  size 0.09 m
+prism Prism on "Newton's prism"
+  centre (0.0 m, 0.0 m)
+  side 0.03 m
+  apex 1.117010721276371 rad (1.1170107212763705 to 1.1170107212763714)
+  medium n_bk7
+ray Sunlight on "Newton's prism"
+  start (-0.0545 m, -0.0056 m)
+  direction (0.9306093400271976 (0.930609340027197 to 0.9306093400271984), 0.36601401100797165 (0.3660140110079711 to 0.3660140110079721))
+  wavelengths 4e-07 m and 4.5e-07 m and 5e-07 m and 5.5e-07 m and 5.893e-07 m and 6.5e-07 m and 7e-07 m
+
+stop at 6e-10 s

@@ -5,19 +5,18 @@
 # tier it needs (D28): every row here is Tier 11d.
 #
 # Open points (K19 to K22; the sprints' report):
+#  - decision A11.2: an element's name is in its table's or bench's namespace (`name element per owner`), as the
+#    Scene keeps it; two tables may each hold a "Glass rod".
 #  - the elements of an optical table and of a wave bench are block lines of their owner (I6): each has a `name` slot,
 #    which lower.py's _owned fills with the owner's name, and an `element` slot, the element's own name in its form.
-#  - the Scene's wavelengths and frequencies are tuples (add_double_slit, add_gap's gaps, add_plates, add_film_wedge,
-#    add_newtons_rings). A row states one value, which the builder simulation.language.engine_values.one_list makes
-#    into the one-value tuple. The builder is not in engine_values.py yet: the rows lower, and their run waits on it
-#    (the test module's strict xfail names it). Several wavelengths need a list-of-quantities slot type (the mechanism
-#    also named in tier12.toml's header).
-#  - ray, beam and the optical table's own calls leave `wavelengths` to the Scene's sodium D default; a program that
-#    states other wavelengths waits on the same list mechanism.
+#  - the Scene's wavelengths, frequencies and gaps are tuples (add_ray, add_beam, add_double_slit, add_gap,
+#    add_plates, add_film_wedge, add_newtons_rings). Decision A11.1: the slot type `list UNIT` holds one or more
+#    quantities of one unit, `wavelengths 400 nm and 700 nm`, and the lowering builds the tuple by
+#    engine_values.quantity_list. A ray or beam that states no wavelengths takes the Scene's sodium D default.
 #  - the table's axes, ambient and the elements' media are words (the media of MEDIA, words n_bk7 and mgf2 for N-BK7
 #    and MgF2); `ambient` defaults to air, as the Scene does.
 #  - the hot road's temperatures are dimensionless: slot type "number" in degrees Celsius (the Scene takes the value).
-#  - the gap's angle is a dimensionless number in radians (add_gap's DIMENSIONLESS check), and its block and gap media
+#  - the gap's angle is a quantity of unit 1 in radians (add_gap's DIMENSIONLESS check), and its block and gap media
 #    are the slots block_medium and gap_medium (the Scene's parameters are block and gap).
 #  - the assumption ids A11.77 to A11.87 that the Scene's docstrings cite are not registered in physics/assumptions/
 #    on this branch (only A11.57 to A11.76 are); the rows cite the ids the Scene cites, as tier11c's rows do.
@@ -52,17 +51,18 @@ optical_table "Bench"
 [[construct]]
 word = "ray"
 forms = ["ray <name> on <table>"]
-slots.name = { type = "text", required = true, assumption = "none" }
+slots.name = { type = "name element per owner", required = true, assumption = "none" }
 slots.table = { type = "ref optical_table", required = true, assumption = "none" }
 slots.start = { type = "vector m", required = true, assumption = "A11.59" }
 slots.direction = { type = "vector 1", required = true, assumption = "A11.59" }
+slots.wavelengths = { type = "list m", required = false, assumption = "A11.59" }
 slots.split = { type = "switch", required = false, assumption = "A11.59" }
 phase = 3
 once = false
 tier = "11d"
 assumption = "A11.59"
 calls = [
-  { method = "add_ray", args = { table = "table", name = "name", start = "start", direction = "direction", split = "split" } },
+  { method = "add_ray", args = { table = "table", name = "name", start = "start", direction = "direction", wavelengths = "wavelengths", split = "split" } },
 ]
 example = '''
 optical_table "Bench"
@@ -76,19 +76,20 @@ ray "Input" on "Bench"
 [[construct]]
 word = "beam"
 forms = ["beam <name> on <table>"]
-slots.name = { type = "text", required = true, assumption = "none" }
+slots.name = { type = "name element per owner", required = true, assumption = "none" }
 slots.table = { type = "ref optical_table", required = true, assumption = "none" }
 slots.start = { type = "vector m", required = true, assumption = "A11.59" }
 slots.direction = { type = "vector 1", required = true, assumption = "A11.59" }
 slots.width = { type = "quantity m", required = true, assumption = "A11.59" }
 slots.count = { type = "count", required = true, assumption = "A11.59" }
+slots.wavelengths = { type = "list m", required = false, assumption = "A11.59" }
 slots.split = { type = "switch", required = false, assumption = "A11.59" }
 phase = 3
 once = false
 tier = "11d"
 assumption = "A11.59"
 calls = [
-  { method = "add_beam", args = { table = "table", name = "name", start = "start", direction = "direction", width = "width", count = "count", split = "split" } },
+  { method = "add_beam", args = { table = "table", name = "name", start = "start", direction = "direction", width = "width", count = "count", wavelengths = "wavelengths", split = "split" } },
 ]
 example = '''
 optical_table "Bench"
@@ -104,7 +105,7 @@ beam "Beam" on "Bench"
 [[construct]]
 word = "lens"
 forms = ["lens <name> on <table>"]
-slots.name = { type = "text", required = true, assumption = "none" }
+slots.name = { type = "name element per owner", required = true, assumption = "none" }
 slots.table = { type = "ref optical_table", required = true, assumption = "none" }
 slots.centre = { type = "vector m", required = true, assumption = "A11.72" }
 slots.first_radius = { type = "quantity m", required = true, assumption = "A11.72" }
@@ -135,7 +136,7 @@ lens "Lens" on "Bench"
 [[construct]]
 word = "mirror"
 forms = ["mirror <name> on <table>"]
-slots.name = { type = "text", required = true, assumption = "none" }
+slots.name = { type = "name element per owner", required = true, assumption = "none" }
 slots.table = { type = "ref optical_table", required = true, assumption = "none" }
 slots.centre = { type = "vector m", required = true, assumption = "A11.72" }
 slots.normal = { type = "vector 1", required = true, assumption = "A11.72" }
@@ -186,7 +187,7 @@ driven_charge "Mover"
 [[construct]]
 word = "prism"
 forms = ["prism <name> on <table>"]
-slots.name = { type = "text", required = true, assumption = "none" }
+slots.name = { type = "name element per owner", required = true, assumption = "none" }
 slots.table = { type = "ref optical_table", required = true, assumption = "none" }
 slots.centre = { type = "vector m", required = true, assumption = "A11.73" }
 slots.side = { type = "quantity m", required = true, assumption = "A11.73" }
@@ -213,7 +214,7 @@ prism "Prism" on "Bench"
 [[construct]]
 word = "slab"
 forms = ["slab <name> on <table>"]
-slots.name = { type = "text", required = true, assumption = "none" }
+slots.name = { type = "name element per owner", required = true, assumption = "none" }
 slots.table = { type = "ref optical_table", required = true, assumption = "none" }
 slots.centre = { type = "vector m", required = true, assumption = "A11.73" }
 slots.width = { type = "quantity m", required = true, assumption = "A11.73" }
@@ -240,7 +241,7 @@ slab "Slab" on "Bench"
 [[construct]]
 word = "drop"
 forms = ["drop <name> on <table>"]
-slots.name = { type = "text", required = true, assumption = "none" }
+slots.name = { type = "name element per owner", required = true, assumption = "none" }
 slots.table = { type = "ref optical_table", required = true, assumption = "none" }
 slots.centre = { type = "vector m", required = true, assumption = "A11.73" }
 slots.radius = { type = "quantity m", required = true, assumption = "A11.73" }
@@ -265,7 +266,7 @@ drop "Drop" on "Bench"
 [[construct]]
 word = "hot_road"
 forms = ["hot_road <name> on <table>"]
-slots.name = { type = "text", required = true, assumption = "none" }
+slots.name = { type = "name element per owner", required = true, assumption = "none" }
 slots.table = { type = "ref optical_table", required = true, assumption = "none" }
 slots.road_celsius = { type = "quantity 1", required = true, assumption = "A11.80" }
 slots.air_celsius = { type = "quantity 1", required = true, assumption = "A11.80" }
@@ -295,7 +296,7 @@ hot_road "Road" on "Bench"
 [[construct]]
 word = "fermat_path"
 forms = ["fermat_path <name> on <table>"]
-slots.name = { type = "text", required = true, assumption = "none" }
+slots.name = { type = "name element per owner", required = true, assumption = "none" }
 slots.table = { type = "ref optical_table", required = true, assumption = "none" }
 slots.start = { type = "vector m", required = true, assumption = "A11.86" }
 slots.finish = { type = "vector m", required = true, assumption = "A11.86" }
@@ -359,7 +360,7 @@ wave_bench "Bench"
 [[construct]]
 word = "slit"
 forms = ["slit <name> on <bench>"]
-slots.name = { type = "text", required = true, assumption = "none" }
+slots.name = { type = "name element per owner", required = true, assumption = "none" }
 slots.bench = { type = "ref wave_bench", required = true, assumption = "none" }
 slots.width = { type = "quantity m", required = true, assumption = "A11.70" }
 slots.wavelength = { type = "quantity m", required = true, assumption = "A11.70" }
@@ -385,11 +386,11 @@ slit "Narrow" on "Bench"
 [[construct]]
 word = "double_slit"
 forms = ["double_slit <name> on <bench>"]
-slots.name = { type = "text", required = true, assumption = "none" }
+slots.name = { type = "name element per owner", required = true, assumption = "none" }
 slots.bench = { type = "ref wave_bench", required = true, assumption = "none" }
 slots.separation = { type = "quantity m", required = true, assumption = "A11.70" }
 slots.width = { type = "quantity m", required = true, assumption = "A11.70" }
-slots.wavelength = { type = "quantity m", required = true, assumption = "A11.70" }
+slots.wavelengths = { type = "list m", required = true, assumption = "A11.70" }
 slots.distance = { type = "quantity m", required = true, assumption = "A11.70" }
 slots.half_screen = { type = "quantity m", required = true, assumption = "A11.70" }
 phase = 3
@@ -397,7 +398,7 @@ once = false
 tier = "11d"
 assumption = "A11.70"
 calls = [
-  { method = "add_double_slit", build = "simulation.language.engine_values.one_list", build_args = { value = "wavelength" }, build_param = "wavelengths", args = { bench = "bench", name = "name", separation = "separation", width = "width", distance = "distance", half_screen = "half_screen" } },
+  { method = "add_double_slit", args = { wavelengths = "wavelengths", bench = "bench", name = "name", separation = "separation", width = "width", distance = "distance", half_screen = "half_screen" } },
 ]
 example = '''
 wave_bench "Bench"
@@ -405,7 +406,7 @@ wave_bench "Bench"
 double_slit "Pair" on "Bench"
   separation 0.0002 m
   width 2e-05 m
-  wavelength 5e-07 m
+  wavelengths 5e-07 m
   distance 2.0 m
   half_screen 0.02 m
 '''
@@ -413,7 +414,7 @@ double_slit "Pair" on "Bench"
 [[construct]]
 word = "disc"
 forms = ["disc <name> on <bench>"]
-slots.name = { type = "text", required = true, assumption = "none" }
+slots.name = { type = "name element per owner", required = true, assumption = "none" }
 slots.bench = { type = "ref wave_bench", required = true, assumption = "none" }
 slots.radius = { type = "quantity m", required = true, assumption = "A11.70" }
 slots.wavelength = { type = "quantity m", required = true, assumption = "A11.70" }
@@ -439,20 +440,20 @@ disc "Disc" on "Bench"
 [[construct]]
 word = "gap"
 forms = ["gap <name> on <bench>"]
-slots.name = { type = "text", required = true, assumption = "none" }
+slots.name = { type = "name element per owner", required = true, assumption = "none" }
 slots.bench = { type = "ref wave_bench", required = true, assumption = "none" }
 slots.block_medium = { type = "word: vacuum | air | water | n_bk7 | mgf2", required = true, assumption = "A11.59", words = { vacuum = { tier = "11d", assumption = "A11.59", engine = "vacuum" }, air = { tier = "11d", assumption = "A11.59", engine = "air" }, water = { tier = "11d", assumption = "A11.59", engine = "water" }, n_bk7 = { tier = "11d", assumption = "A11.59", engine = "N-BK7" }, mgf2 = { tier = "11d", assumption = "A11.59", engine = "MgF2" } } }
 slots.gap_medium = { type = "word: vacuum | air | water | n_bk7 | mgf2", required = true, assumption = "A11.59", words = { vacuum = { tier = "11d", assumption = "A11.59", engine = "vacuum" }, air = { tier = "11d", assumption = "A11.59", engine = "air" }, water = { tier = "11d", assumption = "A11.59", engine = "water" }, n_bk7 = { tier = "11d", assumption = "A11.59", engine = "N-BK7" }, mgf2 = { tier = "11d", assumption = "A11.59", engine = "MgF2" } } }
-slots.angle = { type = "number", required = true, assumption = "A11.59" }
+slots.angle = { type = "quantity 1", required = true, assumption = "A11.59" }
 slots.wavelength = { type = "quantity m", required = true, assumption = "A11.59" }
-slots.read = { type = "quantity m", required = true, assumption = "A11.59" }
+slots.gaps = { type = "list m", required = true, assumption = "A11.59" }
 slots.widest = { type = "quantity m", required = true, assumption = "A11.59" }
 phase = 3
 once = false
 tier = "11d"
 assumption = "A11.59"
 calls = [
-  { method = "add_gap", build = "simulation.language.engine_values.one_list", build_args = { value = "read" }, build_param = "gaps", args = { bench = "bench", name = "name", block = "block_medium", gap = "gap_medium", angle = "angle", wavelength = "wavelength", widest = "widest" } },
+  { method = "add_gap", args = { gaps = "gaps", bench = "bench", name = "name", block = "block_medium", gap = "gap_medium", angle = "angle", wavelength = "wavelength", widest = "widest" } },
 ]
 example = '''
 wave_bench "Bench"
@@ -462,41 +463,41 @@ gap "Gap" on "Bench"
   gap_medium air
   angle 1.0
   wavelength 5e-07 m
-  read 1e-06 m
+  gaps 1e-06 m
   widest 2e-06 m
 '''
 
 [[construct]]
 word = "plates"
 forms = ["plates <name> on <bench>"]
-slots.name = { type = "text", required = true, assumption = "none" }
+slots.name = { type = "name element per owner", required = true, assumption = "none" }
 slots.bench = { type = "ref wave_bench", required = true, assumption = "none" }
 slots.separation = { type = "quantity m", required = true, assumption = "A11.76" }
-slots.frequency = { type = "quantity s^-1", required = true, assumption = "A11.76" }
+slots.frequencies = { type = "list s^-1", required = true, assumption = "A11.76" }
 slots.highest = { type = "quantity s^-1", required = true, assumption = "A11.76" }
 phase = 3
 once = false
 tier = "11d"
 assumption = "A11.76"
 calls = [
-  { method = "add_plates", build = "simulation.language.engine_values.one_list", build_args = { value = "frequency" }, build_param = "frequencies", args = { bench = "bench", name = "name", separation = "separation", highest = "highest" } },
+  { method = "add_plates", args = { frequencies = "frequencies", bench = "bench", name = "name", separation = "separation", highest = "highest" } },
 ]
 example = '''
 wave_bench "Bench"
 
 plates "Plates" on "Bench"
   separation 0.02 m
-  frequency 5e9 s^-1
+  frequencies 5e9 s^-1
   highest 2e10 s^-1
 '''
 
 [[construct]]
 word = "film_wedge"
 forms = ["film_wedge <name> on <bench>"]
-slots.name = { type = "text", required = true, assumption = "none" }
+slots.name = { type = "name element per owner", required = true, assumption = "none" }
 slots.bench = { type = "ref wave_bench", required = true, assumption = "none" }
 slots.film = { type = "word: vacuum | air | water | n_bk7 | mgf2", required = true, assumption = "A11.68", words = { vacuum = { tier = "11d", assumption = "A11.68", engine = "vacuum" }, air = { tier = "11d", assumption = "A11.68", engine = "air" }, water = { tier = "11d", assumption = "A11.68", engine = "water" }, n_bk7 = { tier = "11d", assumption = "A11.68", engine = "N-BK7" }, mgf2 = { tier = "11d", assumption = "A11.68", engine = "MgF2" } } }
-slots.wavelength = { type = "quantity m", required = true, assumption = "A11.68" }
+slots.wavelengths = { type = "list m", required = true, assumption = "A11.68" }
 slots.thickest = { type = "quantity m", required = true, assumption = "A11.68" }
 slots.incident = { type = "word: vacuum | air | water | n_bk7 | mgf2", required = false, assumption = "A11.68", words = { vacuum = { tier = "11d", assumption = "A11.68", engine = "vacuum" }, air = { tier = "11d", assumption = "A11.68", engine = "air" }, water = { tier = "11d", assumption = "A11.68", engine = "water" }, n_bk7 = { tier = "11d", assumption = "A11.68", engine = "N-BK7" }, mgf2 = { tier = "11d", assumption = "A11.68", engine = "MgF2" } } }
 slots.substrate = { type = "word: vacuum | air | water | n_bk7 | mgf2", required = false, assumption = "A11.68", words = { vacuum = { tier = "11d", assumption = "A11.68", engine = "vacuum" }, air = { tier = "11d", assumption = "A11.68", engine = "air" }, water = { tier = "11d", assumption = "A11.68", engine = "water" }, n_bk7 = { tier = "11d", assumption = "A11.68", engine = "N-BK7" }, mgf2 = { tier = "11d", assumption = "A11.68", engine = "MgF2" } } }
@@ -505,14 +506,14 @@ once = false
 tier = "11d"
 assumption = "A11.68"
 calls = [
-  { method = "add_film_wedge", build = "simulation.language.engine_values.one_list", build_args = { value = "wavelength" }, build_param = "wavelengths", args = { bench = "bench", name = "name", film = "film", thickest = "thickest", incident = "incident", substrate = "substrate" } },
+  { method = "add_film_wedge", args = { wavelengths = "wavelengths", bench = "bench", name = "name", film = "film", thickest = "thickest", incident = "incident", substrate = "substrate" } },
 ]
 example = '''
 wave_bench "Bench"
 
 film_wedge "Film" on "Bench"
   film water
-  wavelength 5e-07 m
+  wavelengths 5e-07 m
   thickest 1e-06 m
   incident air
   substrate n_bk7
@@ -521,10 +522,10 @@ film_wedge "Film" on "Bench"
 [[construct]]
 word = "newtons_rings"
 forms = ["newtons_rings <name> on <bench>"]
-slots.name = { type = "text", required = true, assumption = "none" }
+slots.name = { type = "name element per owner", required = true, assumption = "none" }
 slots.bench = { type = "ref wave_bench", required = true, assumption = "none" }
 slots.radius_of_curvature = { type = "quantity m", required = true, assumption = "A11.69" }
-slots.wavelength = { type = "quantity m", required = true, assumption = "A11.69" }
+slots.wavelengths = { type = "list m", required = true, assumption = "A11.69" }
 slots.glass = { type = "word: vacuum | air | water | n_bk7 | mgf2", required = false, assumption = "A11.69", words = { vacuum = { tier = "11d", assumption = "A11.69", engine = "vacuum" }, air = { tier = "11d", assumption = "A11.69", engine = "air" }, water = { tier = "11d", assumption = "A11.69", engine = "water" }, n_bk7 = { tier = "11d", assumption = "A11.69", engine = "N-BK7" }, mgf2 = { tier = "11d", assumption = "A11.69", engine = "MgF2" } } }
 slots.count = { type = "count", required = false, assumption = "A11.69" }
 phase = 3
@@ -532,14 +533,14 @@ once = false
 tier = "11d"
 assumption = "A11.69"
 calls = [
-  { method = "add_newtons_rings", build = "simulation.language.engine_values.one_list", build_args = { value = "wavelength" }, build_param = "wavelengths", args = { bench = "bench", name = "name", radius_of_curvature = "radius_of_curvature", glass = "glass", count = "count" } },
+  { method = "add_newtons_rings", args = { wavelengths = "wavelengths", bench = "bench", name = "name", radius_of_curvature = "radius_of_curvature", glass = "glass", count = "count" } },
 ]
 example = '''
 wave_bench "Bench"
 
 newtons_rings "Rings" on "Bench"
   radius_of_curvature 1.0 m
-  wavelength 5.893e-07 m
+  wavelengths 5.893e-07 m
   glass n_bk7
   count 6
 '''
@@ -547,7 +548,7 @@ newtons_rings "Rings" on "Bench"
 [[construct]]
 word = "coating"
 forms = ["coating <name> on <bench>"]
-slots.name = { type = "text", required = true, assumption = "none" }
+slots.name = { type = "name element per owner", required = true, assumption = "none" }
 slots.bench = { type = "ref wave_bench", required = true, assumption = "none" }
 slots.layer = { type = "word: vacuum | air | water | n_bk7 | mgf2", required = true, assumption = "A11.68", words = { vacuum = { tier = "11d", assumption = "A11.68", engine = "vacuum" }, air = { tier = "11d", assumption = "A11.68", engine = "air" }, water = { tier = "11d", assumption = "A11.68", engine = "water" }, n_bk7 = { tier = "11d", assumption = "A11.68", engine = "N-BK7" }, mgf2 = { tier = "11d", assumption = "A11.68", engine = "MgF2" } } }
 slots.glass = { type = "word: vacuum | air | water | n_bk7 | mgf2", required = true, assumption = "A11.68", words = { vacuum = { tier = "11d", assumption = "A11.68", engine = "vacuum" }, air = { tier = "11d", assumption = "A11.68", engine = "air" }, water = { tier = "11d", assumption = "A11.68", engine = "water" }, n_bk7 = { tier = "11d", assumption = "A11.68", engine = "N-BK7" }, mgf2 = { tier = "11d", assumption = "A11.68", engine = "MgF2" } } }

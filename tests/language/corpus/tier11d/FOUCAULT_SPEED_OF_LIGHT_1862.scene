@@ -1,9 +1,24 @@
 scene "Foucault's turning mirror: the speed of light in space"
-axes 1
-tier 11d
-step 1e-09 s
-stop at 1.5e-07 s
+  description "A pulse leaves a slit, crosses 20 m of air to a mirror and returns: 40 m in 133.5 ns. Foucault's turning mirror measured that time by the angle it turned meanwhile and gave the speed of light in space as 298 million m/s, 0.60 percent below the exact 299 792 458 m/s, with corrections he bounded at 500 000 m/s."
+  follow "Foucault's line"
+  view systems
 
-# not yet: add_optical_table("Foucault's line", size=...)
-# not yet: add_mirror("Foucault's line", 'Far mirror')
-# not yet: add_ray("Foucault's line", 'Out and back')
+tier 11d
+
+axes 2
+step 1e-09 s
+
+optical_table "Foucault's line"
+  axes 2
+  ambient air
+  size 22.0 m
+mirror "Far mirror" on "Foucault's line"
+  centre (20.0 m, 0.0 m)
+  normal (-1.0, 0.0)
+  reach 0.05 m
+ray "Out and back" on "Foucault's line"
+  start (0.0 m, 0.0 m)
+  direction (1.0, 0.0)
+  wavelengths 5.893e-07 m
+
+stop at 1.5e-07 s

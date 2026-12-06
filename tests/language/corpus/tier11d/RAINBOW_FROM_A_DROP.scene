@@ -1,11 +1,35 @@
 scene "The rainbow's 42 degrees"
-axes 1
-tier 11d
-step 1e-13 s
-stop at 3e-11 s
+  description "Rays through a water drop, once reflected inside, leave bunched at their least deviation: the primary bow at 42.08 degrees from the point opposite the Sun for yellow light, red outside violet, and the secondary at 50.89 with its colours reversed. Descartes's own index, 250/187, gives his 41 degrees 30 minutes."
+  follow Raindrop
+  view systems
 
-# not yet: add_optical_table('Raindrop', size=...)
-# not yet: add_drop('Raindrop', 'Drop')
-# not yet: add_ray('Raindrop', 'Sunlight 1', split=...)
-# not yet: add_ray('Raindrop', 'Sunlight 2', split=...)
-# not yet: add_ray('Raindrop', 'Sunlight 3', split=...)
+tier 11d
+
+axes 2
+step 1e-13 s
+
+optical_table Raindrop
+  axes 2
+  ambient air
+  size 0.004 m
+drop Drop on Raindrop
+  centre (0.0 m, 0.0 m)
+  radius 0.001 m
+  medium water
+ray "Sunlight 1" on Raindrop
+  start (-0.0035 m, 0.0008 m)
+  direction (1.0, 0.0)
+  wavelengths 4e-07 m and 5.893e-07 m and 7e-07 m
+  split on
+ray "Sunlight 2" on Raindrop
+  start (-0.0035 m, 0.00086 m)
+  direction (1.0, 0.0)
+  wavelengths 4e-07 m and 5.893e-07 m and 7e-07 m
+  split on
+ray "Sunlight 3" on Raindrop
+  start (-0.0035 m, 0.00092 m)
+  direction (1.0, 0.0)
+  wavelengths 4e-07 m and 5.893e-07 m and 7e-07 m
+  split on
+
+stop at 3e-11 s

@@ -8,8 +8,8 @@ with its forms, slots, phase, once, tier, assumption, calls and example (I6).
 
 The elements are top-level constructs on their table or bench (`ray <name> on <table>`, the K18 precedent of field_source):
 a block element's own name would be overwritten by its owner's in lower.py's _owned. Only what_if is a block line of its
-table, as it has no name of its own. Five rows state a list of wavelengths or frequencies (the Scene takes a tuple); their
-lowering builds the one-value tuple by engine_values.one_list. The corpus of tests/language/corpus/tier11d has 23
+table, as it has no name of its own. Seven rows state a list of wavelengths, gaps or frequencies (the Scene takes a tuple);
+decision A11.1 types each as `list UNIT`, and the lowering builds the tuple by engine_values.quantity_list. The corpus of tests/language/corpus/tier11d has 23
 programs; the ladder's label is `11d` (physics/tiers.py).
 """
 
@@ -33,7 +33,7 @@ BENCH = ("slit", "double_slit", "disc", "gap", "plates", "film_wedge", "newtons_
 ROWS = TOP + OPTICS + BENCH + ("what_if",)
 PROPERTY_OWNER = {"what_if": "optical_table"}  # a block line of its table, with no name of its own
 ON = {**{word: "table" for word in OPTICS}, **{word: "bench" for word in BENCH}}  # the slot that names the owner
-LIST_BUILT = ("double_slit", "gap", "plates", "film_wedge", "newtons_rings")  # the Scene's tuples, one value stated
+LIST_BUILT = ("ray", "beam", "double_slit", "gap", "plates", "film_wedge", "newtons_rings")  # the Scene's tuples (A11.1)
 CORPUS_PROGRAMS = 23
 PROGRAM_HEADER = 'scene "Example"\naxes 2\ntier 11d\n'
 
@@ -92,7 +92,7 @@ def test_the_optical_table_holds_the_what_if_as_its_block_line(table):
 def test_each_element_is_a_top_level_construct_on_its_owner(table, word):
     row = table.top[word]
     owner = "optical_table" if word in OPTICS else "wave_bench"
-    assert row.slots["name"]["required"] is True and row.slots["name"]["type"] == "text", word
+    assert row.slots["name"]["required"] is True and row.slots["name"]["type"] == "name element per owner", word  # A11.2
     assert row.slots[ON[word]]["type"] == f"ref {owner}", word
     assert list(row.forms) == [f"{word} <name> on <{ON[word]}>"], word
 
@@ -134,13 +134,13 @@ def test_each_example_lowers_to_the_calls_of_its_row(table, word):
 
 
 def test_the_list_builder_the_rows_name_exists():
-    assert hasattr(engine_values, "one_list")
+    assert engine_values.quantity_list(v0=1, v1=2) == (1, 2)
 
 
-def test_the_list_built_rows_name_the_same_builder(table):
+def test_the_list_rows_type_their_list_slot(table):
+    """Decision A11.1: each row whose call takes a tuple types that slot `list UNIT`."""
     for word in LIST_BUILT:
-        built = [call for call in _row(table, word).calls if "build" in call]
-        assert built and all(call["build"] == "simulation.language.engine_values.one_list" for call in built), word
+        assert any(str(slot.get("type", "")).startswith("list ") for slot in _row(table, word).slots.values()), word
 
 
 def test_the_ladder_takes_the_label_11d():

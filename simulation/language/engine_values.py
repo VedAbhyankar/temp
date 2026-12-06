@@ -57,6 +57,12 @@ def one_list(value):
     return (value,)
 
 
+def quantity_list(**parts):
+    """A list of quantities of one unit as the tuple the Scene takes (the wavelengths of a ray, the frequencies of
+    plates, the gaps of a gap; decision A11.1): `v0`, `v1`, ... in the order the program writes them."""
+    return tuple(parts[f"v{k}"] for k in range(len(parts)))
+
+
 def _rows(parts):
     """The tuples a list builder's arguments hold: `t{row}_{member}` in the order of the program's tuples."""
     rows: dict = {}

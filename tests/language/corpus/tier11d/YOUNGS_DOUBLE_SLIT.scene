@@ -1,8 +1,19 @@
 scene "Young's two slits: a wavelength from a screen"
-axes 1
-tier 11d
-step 0.001 s
-stop at 0.002 s
+  description "Light of Young's yellow, 576.58 nm, through two slits 0.2 mm apart onto a screen 1 m away: bright fringes 2.883 mm apart. Reading a wavelength back from the fringes, as Young did, gives it to within the slits' width."
+  follow "Young's slits"
+  view systems
 
-# not yet: add_wave_bench("Young's slits")
-# not yet: add_double_slit("Young's slits", 'Two slits')
+tier 11d
+
+axes 2
+step 0.001 s
+
+wave_bench "Young's slits"
+double_slit "Two slits" on "Young's slits"
+  separation 0.0002 m
+  width 1e-05 m
+  wavelengths 5.7658e-07 m
+  distance 1.0 m
+  half_screen 0.015 m
+
+stop at 0.002 s

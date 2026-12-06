@@ -1,14 +1,46 @@
 scene "Light trapped in a glass rod"
-axes 1
-tier 11d
-step 1e-11 s
-stop at 1.4e-09 s
+  description "Rays enter a glass rod at 20 and 45 degrees. In air the glass's critical angle is 41.26 degrees and both are trapped, reflected wholly from wall to wall; in water the critical angle is 61.53 degrees, and the 45 degree ray leaks out at its first wall."
+  follow "Fibre in air"
+  view systems
 
-# not yet: add_optical_table('Fibre in air', size=...)
-# not yet: add_optical_table('Fibre in water', ambient=..., size=...)
-# not yet: add_slab('Fibre in air', 'Glass rod')
-# not yet: add_ray('Fibre in air', 'Entering at 20 degrees')
-# not yet: add_ray('Fibre in air', 'Entering at 45 degrees')
-# not yet: add_slab('Fibre in water', 'Glass rod')
-# not yet: add_ray('Fibre in water', 'Entering at 20 degrees')
-# not yet: add_ray('Fibre in water', 'Entering at 45 degrees')
+tier 11d
+
+axes 2
+step 1e-11 s
+
+optical_table "Fibre in air"
+  axes 2
+  ambient air
+  size 0.15 m
+optical_table "Fibre in water"
+  axes 2
+  ambient water
+  size 0.15 m
+slab "Glass rod" on "Fibre in air"
+  centre (-0.03 m, 0.0 m)
+  width 0.12 m
+  height 0.004 m
+  medium n_bk7
+ray "Entering at 20 degrees" on "Fibre in air"
+  start (-0.0915 m, 0.0 m)
+  direction (0.9396926207859085 (0.9396926207859077 to 0.9396926207859089), 0.34202014332566877 (0.34202014332566827 to 0.3420201433256691))
+  wavelengths 5.893e-07 m
+ray "Entering at 45 degrees" on "Fibre in air"
+  start (-0.0915 m, 0.0 m)
+  direction (0.7071067811865475 (0.7071067811865467 to 0.7071067811865486), 0.7071067811865475 (0.7071067811865467 to 0.7071067811865483))
+  wavelengths 5.893e-07 m
+slab "Glass rod" on "Fibre in water"
+  centre (-0.03 m, 0.0 m)
+  width 0.12 m
+  height 0.004 m
+  medium n_bk7
+ray "Entering at 20 degrees" on "Fibre in water"
+  start (-0.0915 m, 0.0 m)
+  direction (0.9396926207859085 (0.9396926207859077 to 0.9396926207859089), 0.34202014332566877 (0.34202014332566827 to 0.3420201433256691))
+  wavelengths 5.893e-07 m
+ray "Entering at 45 degrees" on "Fibre in water"
+  start (-0.0915 m, 0.0 m)
+  direction (0.7071067811865475 (0.7071067811865467 to 0.7071067811865486), 0.7071067811865475 (0.7071067811865467 to 0.7071067811865483))
+  wavelengths 5.893e-07 m
+
+stop at 1.4e-09 s

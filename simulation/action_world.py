@@ -680,7 +680,42 @@ def fermat_corners(table):
                                        [path.indices[j - 1], path.indices[j]])
                     slope = numbers.slope(s, tag, METRE)
                     larger = max(abs(path.indices[j - 1].value), abs(path.indices[j].value))
-                    found.append((ray, j, event, slope, larger))
+                    found.append((ray, j, event, slope, larger, _wavelength))
+    return found
+
+
+def fermat_strata(table):
+    """Tier 11d (decision A11.3): each ray through the hot road's strata (A11.61) against Fermat's action. n(y) does not
+    change along x, so the shift along x is a symmetry of L = 1/2 n^2 |x'|^2, and its Noether momentum
+    p_x = n dx/ds = n cos(theta) is kept along the ray: within a stratum the parabola keeps it (its Euler-Lagrange
+    equation), and at each boundary it is Snell's law. At each corner (x, y, theta) of the engine's trace the check takes
+    n(y) cos(theta) - beta, beta its value at the start, in the proven arithmetic. Returns
+    [(ray, corners, the largest |n cos(theta) - beta| / beta, the corners whose range holds 0)]."""
+    from mathematics import trigonometric
+    from mathematics.quantity import sqrt
+    from physics.electromagnetism.optics import graded
+    road = getattr(table, "road", None)
+    if road is None:
+        return []
+    found = []
+    for ray, traced in table.paths().items():
+        for _wavelength, paths in traced:
+            for path in paths:
+                if hasattr(path, "indices") or not hasattr(path, "angles"):
+                    continue
+                momenta = []
+                for point, angle in zip(path.points, path.angles):
+                    heading = trigonometric.tan(angle).value
+                    try:  # n^2 is continuous across a boundary, so either side gives n there
+                        stratum = graded._holding(road.strata, point[1], heading)
+                    except ValueError:  # the ground or the top, met heading out: the stratum the ray leaves
+                        stratum = graded._holding(road.strata, point[1], -heading)
+                    momenta.append(sqrt(stratum.square_at(point[1])) * trigonometric.cos(angle))
+                beta = momenta[0]
+                gaps = [m - beta for m in momenta[1:]]
+                worst = max((max(abs(g.lower), abs(g.upper)) for g in gaps), default=0.0) / beta.value
+                held = sum(1 for g in gaps if g.lower <= 0.0 <= g.upper)
+                found.append((ray, len(gaps), worst, held))
     return found
 
 

@@ -659,3 +659,31 @@ the table, because a scene with a table and no body now takes the axes of the ta
 | PTOLEMY_AGAINST_SNELL | S = integral n |dx|; Snell's law as the Noether momentum along the water's surface; 16 corners stationary |
 | LIFEGUARD_FERMAT | the crossing: dS/dxi holds 0, d2S/dxi2 = 0.0475 s/m^2 > 0, the least time |
 | KEPLERS_TELESCOPE | 20 corners stationary; the largest dS/dxi / n is 3.9e-8, from the ranges of the lenses' faces |
+
+## Tier 11d: the waiting programs (2026-12-06, decisions A11.1 to A11.3)
+
+`tools/migrate.py --tier 11d` now writes 20 of 23 programs whole. Before, it wrote 9. The new slot type `list UNIT`
+holds the wavelengths of a ray (A11.1). The names of the elements are per table (A11.2).
+
+| program | what unlocks it | parity (`--action --short`) | the report |
+|---|---|---|---|
+| RAINBOW_FROM_A_DROP | three wavelengths on a ray | equal runs, other calls | 37 of 37 corners, 3 wavelengths: n(lambda) |
+| COLOURLESS_RAINBOW | three wavelengths on a ray | equal runs, other calls | 36 of 36 corners, one n for all wavelengths |
+| NEWTONS_PRISM | wavelengths on a ray | equal runs, other calls | 14 of 14 corners |
+| FOUCAULT_SPEED_OF_LIGHT_1862 | wavelengths on a ray | equal runs, other calls | 1 of 1 corner (the mirror) |
+| MICHELSON_ON_A_MOVING_EARTH | wavelengths on a ray | equal runs, other calls | - |
+| OPTICAL_FIBRE | the names per table (was E301) | equal runs, other calls | 27 of 27 corners in air (3.3e-4), 14 of 14 in water |
+| YOUNGS_DOUBLE_SLIT | `double_slit` with a list | equal runs, other calls | the sum over paths |
+| NEWTONS_RINGS | `newtons_rings` with a list | equal runs, other calls | the sum over paths |
+| SOAP_FILM_COLOURS | `film_wedge` with a list | equal runs, other calls | the sum over paths |
+| LIGHT_TUNNELS | `gap` with a list of gaps; the angle in unit 1 | equal runs, other calls | the sum over paths |
+| WAVEGUIDE_CUTOFF | `plates` with a list of frequencies | equal runs, other calls | - |
+
+In each program, the one other call is `set_axes 2`, as in decision A10.5.
+
+The Fermat check now reads the hot road (A11.3). For MIRAGE_ON_A_HOT_ROAD, 48 of 48 corners of 4 rays keep
+p_x = n cos(theta). The largest |n cos(theta) - beta| / beta is 5.9e-4. This number is the width of the range, and
+each range holds 0. The width comes from the ranges of the angles through the strata.
+
+Three programs wait. CHERENKOV_CONE gives the index of its medium as a figure, and the slot takes a word.
+NEGATIVE_INDEX_UNIVERSE and ANTI_REFLECTION_COATING also give an index as a figure.

@@ -1,8 +1,19 @@
 scene "A soap film: bands by thickness, a black top"
-axes 1
-tier 11d
-step 0.001 s
-stop at 0.002 s
+  description "A film of water in air reflects light of 550 nm most where it is 103.02 nm thick, a quarter wave, and 450 and 650 nm most at 83.98 and 122.03 nm: thickness sorts the colours into bands. A film far thinner than a quarter wave reflects nothing, zero within 2e-14 at zero thickness, so a film thinning toward its top goes black. The what-if without the half-wave flip makes the top reflect 0.0788."
+  follow "Soap film"
+  view systems
 
-# not yet: add_wave_bench('Soap film')
-# not yet: add_film_wedge('Soap film', 'Water film in air', 'water')
+tier 11d
+
+axes 2
+step 0.001 s
+
+wave_bench "Soap film"
+film_wedge "Water film in air" on "Soap film"
+  film water
+  wavelengths 4.5e-07 m and 5.5e-07 m and 6.5e-07 m
+  thickest 3e-07 m
+  incident air
+  substrate air
+
+stop at 0.002 s

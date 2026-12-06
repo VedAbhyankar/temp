@@ -21,14 +21,18 @@ hot_road "Air over the road" on "Hot road"
 ray "Eye, slope -0.0050" on "Hot road"
   start (0.0 m, 1.5 m)
   direction (1.0, -0.005)
+  wavelengths 5.893e-07 m
 ray "Eye, slope -0.0054" on "Hot road"
   start (0.0 m, 1.5 m)
   direction (1.0, -0.0054)
+  wavelengths 5.893e-07 m
 ray "Eye, slope -0.0058" on "Hot road"
   start (0.0 m, 1.5 m)
   direction (1.0, -0.0058)
+  wavelengths 5.893e-07 m
 ray "Eye, slope -0.0060" on "Hot road"
   start (0.0 m, 1.5 m)
   direction (1.0, -0.006)
+  wavelengths 5.893e-07 m
 
 stop at 1.4e-06 s

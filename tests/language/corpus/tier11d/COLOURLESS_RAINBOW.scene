@@ -1,12 +1,36 @@
 scene "A universe where light has no colours"
-axes 1
-tier 11d
-step 1e-13 s
-stop at 3e-11 s
+  description "The same drop with every index held at its value for 589.3 nm: every wavelength is turned alike, the bow is a white ring at 42.08 degrees, and Newton's prism would show no spectrum."
+  follow Raindrop
+  view systems
 
-# not yet: add_optical_table('Raindrop', size=...)
-# not yet: add_drop('Raindrop', 'Drop')
-# not yet: add_ray('Raindrop', 'Sunlight 1', split=...)
-# not yet: add_ray('Raindrop', 'Sunlight 2', split=...)
-# not yet: add_ray('Raindrop', 'Sunlight 3', split=...)
-# not yet: set_optics_what_if('Raindrop', 'colourless')
+tier 11d
+
+axes 2
+step 1e-13 s
+
+optical_table Raindrop
+  what_if colourless on
+  axes 2
+  ambient air
+  size 0.004 m
+drop Drop on Raindrop
+  centre (0.0 m, 0.0 m)
+  radius 0.001 m
+  medium water
+ray "Sunlight 1" on Raindrop
+  start (-0.0035 m, 0.0008 m)
+  direction (1.0, 0.0)
+  wavelengths 4e-07 m and 5.893e-07 m and 7e-07 m
+  split on
+ray "Sunlight 2" on Raindrop
+  start (-0.0035 m, 0.00086 m)
+  direction (1.0, 0.0)
+  wavelengths 4e-07 m and 5.893e-07 m and 7e-07 m
+  split on
+ray "Sunlight 3" on Raindrop
+  start (-0.0035 m, 0.00092 m)
+  direction (1.0, 0.0)
+  wavelengths 4e-07 m and 5.893e-07 m and 7e-07 m
+  split on
+
+stop at 3e-11 s

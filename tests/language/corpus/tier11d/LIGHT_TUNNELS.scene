@@ -1,8 +1,20 @@
 scene "Light across a gap where no ray can go"
-axes 1
-tier 11d
-step 0.001 s
-stop at 0.002 s
+  description "Two blocks of N-BK7 with an air gap, s-light at 45 degrees inside the glass, past the critical angle of 41.11 degrees at 500 nm. No ray crosses, yet 0.610, 0.236 and 0.0116 of the light pass gaps of 100, 200 and 500 nm: the field in the gap dies away over 201 nm and its tail reaches the second block."
+  follow "Frustrated reflection"
+  view systems
 
-# not yet: add_wave_bench('Frustrated reflection')
-# not yet: add_gap('Frustrated reflection', 'Two blocks of N-BK7', 'N-BK7', 'air')
+tier 11d
+
+axes 2
+step 0.001 s
+
+wave_bench "Frustrated reflection"
+gap "Two blocks of N-BK7" on "Frustrated reflection"
+  block_medium n_bk7
+  gap_medium air
+  angle 0.7853981633974483
+  wavelength 5e-07 m
+  gaps 1e-07 m and 2e-07 m and 5e-07 m
+  widest 6e-07 m
+
+stop at 0.002 s

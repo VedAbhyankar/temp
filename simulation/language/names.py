@@ -544,8 +544,10 @@ class _Names:
         """The names of the bodies a construct's `ref body` slots name (K4: a force's name is per body; a pair's is in the
         namespace of each of its two bodies, as the Scene keeps it, A2.18), as a tuple of tokens."""
         found = []
+        per_owner = str(row.slots.get("name", {}).get("type", "")).endswith(" per owner")  # decision A11.2
         for bound in bounds:
-            if row.slots.get(bound.name, {}).get("type") == "ref body" and bound.items:
+            kind = row.slots.get(bound.name, {}).get("type", "")
+            if (kind == "ref body" or (per_owner and kind.startswith("ref "))) and bound.items:
                 token = _item_name(bound.items[0])
                 if token is not None:
                     found.append(token)
@@ -560,7 +562,7 @@ class _Names:
             if name == "name" and (slot_type in ("text", "name") or slot_type.startswith("name ")):
                 token = _item_name(item)
                 if token is not None:  # S4, D10: a name "per body" (a force's) is in its body's namespace
-                    per_body = slot_type.endswith(" per body") and bool(body)
+                    per_body = slot_type.endswith((" per body", " per owner")) and bool(body)
                     # K9: a static body is a body where one is wanted (row.declares)
                     for owner in (body if per_body else (None,)):
                         self.declare(row.declares or row.word, token, owner=owner.text if owner is not None else None)

@@ -1,11 +1,32 @@
 scene "Michelson's arms on a moving Earth"
-axes 1
-tier 11d
-step 1e-09 s
-stop at 8e-08 s
+  description "Two arms of 11 m at right angles. A still ether blowing past at 1e-4 c would make light along one arm lag the other: turning them through a right angle should move the fringes 0.4 of a fringe. Michelson and Morley saw less than 0.02. The trigger to Tier 13b."
+  follow "Michelson's arms"
+  view systems
 
-# not yet: add_optical_table("Michelson's arms", size=...)
-# not yet: add_mirror("Michelson's arms", 'Mirror along the motion')
-# not yet: add_mirror("Michelson's arms", 'Mirror across the motion')
-# not yet: add_ray("Michelson's arms", "Along the Earth's motion")
-# not yet: add_ray("Michelson's arms", 'Across it')
+tier 11d
+
+axes 2
+step 1e-09 s
+
+optical_table "Michelson's arms"
+  axes 2
+  ambient air
+  size 12.0 m
+mirror "Mirror along the motion" on "Michelson's arms"
+  centre (11.0 m, 0.0 m)
+  normal (-1.0, 0.0)
+  reach 0.05 m
+mirror "Mirror across the motion" on "Michelson's arms"
+  centre (0.0 m, 11.0 m)
+  normal (0.0, -1.0)
+  reach 0.05 m
+ray "Along the Earth's motion" on "Michelson's arms"
+  start (0.5 m, 0.0 m)
+  direction (1.0, 0.0)
+  wavelengths 5.5e-07 m
+ray "Across it" on "Michelson's arms"
+  start (0.0 m, 0.5 m)
+  direction (0.0, 1.0)
+  wavelengths 5.5e-07 m
+
+stop at 8e-08 s

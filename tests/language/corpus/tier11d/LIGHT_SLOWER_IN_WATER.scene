@@ -20,8 +20,10 @@ slab Water on "Foucault's tube"
 ray "Through the water" on "Foucault's tube"
   start (-1.7 m, -0.1 m)
   direction (1.0, 0.0)
+  wavelengths 5.893e-07 m
 ray "Through the air" on "Foucault's tube"
   start (-1.7 m, 0.1 m)
   direction (1.0, 0.0)
+  wavelengths 5.893e-07 m
 
 stop at 1.5e-08 s

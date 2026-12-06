@@ -392,6 +392,8 @@ def _text(row, slot, value, names):
         text = _quantity(value)
         return text + " rad" if slot == "angle" else text.replace(" 1/s", " rad/s")
     angle = _angle_of(kind)
+    if kind.startswith("list "):  # decision A11.1: a list of quantities, one each side of `and`
+        return " and ".join(_quantity(q, angle) for q in value)
     if hasattr(value, "components") or isinstance(value, tuple):  # a tuple of quantities is a vector's components
         text = _vector(value, angle)
     else:

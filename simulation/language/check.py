@@ -104,6 +104,9 @@ def slot_type(text: str, units: dict) -> SlotType:
     if text.startswith("pair "):  # K17: two quantities of one unit, `extent -0.5 m and 0.5 m`, the Scene's (low, high) tuple
         unit = text[len("pair "):]
         return SlotType("pair", quantity=_unit_type(unit, units), unit=unit)
+    if text.startswith("list "):  # decision A11.1: one or more quantities of one unit, `400 nm and 700 nm`, a tuple
+        unit = text[len("list "):]
+        return SlotType("list", quantity=_unit_type(unit, units), unit=unit)
     if text.startswith("vector1 "):  # K23: a place on the one axis a wall leaves, written as a quantity; the Scene takes a
         unit = text[len("vector1 "):]  # vector of one component (the lowering lifts it)
         return SlotType("vector1", quantity=_unit_type(unit, units), unit=unit)
@@ -524,6 +527,15 @@ class Slots:
                     continue
                 for member, (kind, unit) in zip(members, slot.parts):
                     self.value(name, SlotType("quantity", quantity=kind, unit=unit), member)
+            return
+        if slot.kind == "list":  # decision A11.1: each quantity of the list in the slot's unit
+            element = SlotType("quantity", quantity=slot.quantity, unit=slot.unit)
+            for group in coordinate_groups(items):
+                if len(group) == 1 and group[0].expression is not None:
+                    self.value(name, element, group[0].expression)
+                elif len(group) == 1 and group[0].word is not None:
+                    self.undecided.append(f"{name} takes a value of its own kind, and {group[0].word.text} is a name: "
+                                          "names are typed by no slot yet")
             return
         if slot.kind == "pair":  # two quantities of the slot's unit, one each side of `and`
             groups = coordinate_groups(items)
