@@ -20,7 +20,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from simulation.language import action, check, defaults, errors, evaluate, expand, expressions, form as F, lexer
-from simulation.language import parser, signatures, statements, tables, types
+from simulation.language import parser, signatures, stance, statements, tables, types
 from simulation.language import syntax as S
 
 GROUP_OF_PHASE = {1: 6, 2: 7, 3: 9, 4: 10, 5: 10}  # K5's groups: the bends, the settings, the declarations, the schedules
@@ -581,6 +581,9 @@ class _Lowering:
         item = items[0]
         if item.expression is None:
             value = F.Word(self._item_text(item)) if item.word is not None else F.Switch(item.connective.text == "on")
+            bend = stance._bends().get(alt.assumption.text)
+            if isinstance(value, F.Word) and bend is not None and bend.kind == "choice":  # decision A8.5: `_` is a space
+                value = F.Word(stance.choice_of(bend, value.word) or value.word)
             cause = None
         else:
             outcome = evaluate.expression(item.expression, file=self.file, sources=self.sources, env=self.env)
@@ -792,7 +795,8 @@ class _Lowering:
         for template in prop.calls:
             if not self._holds(template, prop, own, {}):
                 continue
-            args = self._args(prop, template, own, None, owner=(row.word, owner) if owner is not None else None)
+            held = (row.declares or row.word, owner) if owner is not None else None  # a static body is a body (A8.5)
+            args = self._args(prop, template, own, None, owner=held)
             call = F.Call(template["method"], prop.phase, prop.word, span, args)
             out.append(_Pending(call, prop.phase, GROUP_OF_PHASE[prop.phase], index, None, _refs(args)))
         return out
@@ -807,7 +811,8 @@ class _Lowering:
         for template in prop_row.calls:
             if not self._holds(template, prop_row, stated, {}):
                 continue
-            args = self._args(prop_row, template, stated, None, owner=(row.word, owner))
+            # a static body's property names it as a body (row.declares; A8.5, a static floor's surface)
+            args = self._args(prop_row, template, stated, None, owner=(row.declares or row.word, owner))
             call = F.Call(template["method"], prop_row.phase, prop_row.word, span, args)
             out.append(_Pending(call, prop_row.phase, GROUP_OF_PHASE[prop_row.phase], index, None, _refs(args)))
         return out

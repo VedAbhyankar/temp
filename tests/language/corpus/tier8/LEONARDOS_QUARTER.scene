@@ -1,4 +1,8 @@
 scene "Leonardo's quarter, on his table"
+  description "Leonardo, c. 1497: a block of 4 is drawn by 1. On a table with his quarter, 0.50 kg hung from a 2.075 kg block holds it, 0.60 kg drags it at 0.385 m/s², flat or on end. Rebuilt in 2014, the quarter fits rough, hand-sullied wood (0.25 ± 0.03) and fails clean wood (0.72 ± 0.04, 11.8σ)."
+  follow "Flat, 0.60 kg"
+  view plane
+  show forces
 
 tier 8
 
@@ -9,34 +13,33 @@ collisions contact
 
 static Table
   shape box 8.0 m by 1.0 m
-  x (0.0, -0.5) m
-  # not yet: set_surface('obj1', 'wood')
-  # not yet: set_friction('wood', 'wood')
+  surface wood
+  x (0.0 m, -0.5 m)
 body "Flat, 0.50 kg"
   shape box 0.2 m by 0.1 m
-  x (-2.0, 0.05) m
-  v (0.0, 0.0) m/s
+  surface wood
+  x (-2.0 m, 0.05 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 2.075 kg
-  # not yet: set_surface('obj2', 'wood')
-  # not yet: field_at()
 body "Flat, 0.60 kg"
   shape box 0.2 m by 0.1 m
-  x (0.0, 0.05) m
-  v (0.0, 0.0) m/s
+  surface wood
+  x (0.0 m, 0.05 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 2.075 kg
-  # not yet: set_surface('obj3', 'wood')
-  # not yet: field_at()
 body "On end, 0.60 kg"
   shape box 0.1 m by 0.2 m
-  x (2.0, 0.1) m
-  v (0.0, 0.0) m/s
+  surface wood
+  x (2.0 m, 0.1 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 2.075 kg
-  # not yet: set_surface('obj4', 'wood')
-  # not yet: field_at()
 
 restitution 0.0
-force "the hanger's weight" on "Flat, 0.50 kg" = (4.91011159876028495 N +- 0.00000002956412495 N, 0.0 N)
-force "the hanger's weight" on "Flat, 0.60 kg" = (5.892133918512922 N +- 0.000000035476951 N, 0.0 N)
-force "the hanger's weight" on "On end, 0.60 kg" = (5.8921338260288155 N +- 0.0000000354769515 N, 0.0 N)
+friction between wood and wood
+  static 0.25 (0.24499999999999997 to 0.25500000000000006)
+  kinetic 0.25 (0.24499999999999997 to 0.25500000000000006)
+force "the hanger's weight" on "Flat, 0.50 kg" = (4.910111598760288 N (4.910111569196159 to 4.91011162832441), 0.0 N)
+force "the hanger's weight" on "Flat, 0.60 kg" = (5.892133918512925 N (5.892133883035971 to 5.892133953989873), 0.0 N)
+force "the hanger's weight" on "On end, 0.60 kg" = (5.892133826028815 N (5.892133790551863 to 5.8921338615057675), 0.0 N)
 
 stop at 0.6 s

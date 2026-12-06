@@ -1,0 +1,31 @@
+scene "A cue ball slides, then rolls"
+  description "A pool ball struck at the height of its centre leaves the cue at 2 m/s without spin. The cloth's friction slows it and spins it up until its speed is ω R, at 0.291 s, and from then on it rolls at 5/7 of 2 m/s, 1.4286 m/s, whatever the friction."
+  follow "Cue ball"
+  view plane
+
+tier 8
+
+axes 2
+step 0.001 s
+planet earth
+collisions contact
+solver tier_8
+
+static Cloth
+  shape box 4.0 m by 0.1 m
+  surface cloth
+  x (0.0 m, -0.05 m)
+body "Cue ball"
+  shape ball 0.028575 m
+  omega 0.0 rad/s
+  surface ball
+  x (-1.5 m, 0.028575 m)
+  v (2.0 m/s, 0.0 m/s)
+  mass 0.17 kg
+
+restitution 0.0
+friction between cloth and ball
+  static 0.2
+  kinetic 0.2
+
+stop at 0.4 s

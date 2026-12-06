@@ -44,8 +44,10 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from simulation import presets  # noqa: E402
 from simulation.scene import Scene  # noqa: E402
 from simulation.language import numbers, parser, pipeline, printer, tables  # noqa: E402
-from language_parity import _bind, _freeze, _leaves_fresh_state  # noqa: E402
+from language_parity import _bind, _freeze, _leaves_fresh_state, _norm  # noqa: E402
 from scene_recorder import Recorder  # noqa: E402
+from simulation.scene import SaturatingRepose  # noqa: E402  (tools/ reads simulation/)
+from simulation.surfaces import Coefficient  # noqa: E402
 
 CORPUS = ROOT / "tests" / "language" / "corpus"
 HAND_WRITTEN = ("LAUNCH_45", "PROJECTILE_IN_COMPONENTS", "BALL_DROP")  # M1: the programs written by hand keep their text
@@ -54,6 +56,9 @@ STATES = ("migrated", "no stop", "waiting", "by hand", "refused", "not written",
 NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 OWNER_KEY = "__owner__"  # in a property row's own slots: the id of the body the property is set on
 PROPS_KEY = "__properties__"  # in a body's own slots: the property rows set on it, as (row, own) in the calls' order
+FORM_KEY = "__form__"  # in a row's own slots: the kind of the form its template names (`if = { form = ... }`, K11)
+BARE = {"objects": {}, "ids": {}}  # _norm's context with no references
+PLACES = {}  # object id -> the place it was made at, for the anchors of the joints (decision A8.5); set by _program
 HOLE = re.compile(r"<([a-z_]+)>")
 OPTIONAL = re.compile(r"\[([^\[\]]*)\]")
 CONSTRUCTS = tables.load_constructs()
@@ -93,11 +98,29 @@ def _holds(template, slots):
         return False
     if "unless" in template and slots.get(template["unless"]) is not None:
         return False
-    if any(_word(slots.get(slot)) != value for slot, value in template.get("if", {}).items()):
+    # the key `form` is the kind of the row's form (K11, the joint's distance and hinge): the call's method decides it
+    if any(_word(slots.get(slot)) != value for slot, value in template.get("if", {}).items() if slot != "form"):
         return False
-    if any(_word(slots.get(slot)) == value for slot, value in template.get("not_if", {}).items()):
+    if any(_word(slots.get(slot)) == value for slot, value in template.get("not_if", {}).items() if slot != "form"):
         return False
     return not any(slots.get(slot) is not None for slot in template.get("unless_any", ()))
+
+
+def _anchors(template, full, own):
+    """The anchors of a template (K11, `first at first_offset`): the body's slot takes the call's body, and the offset
+    slot the anchor's place less the body's place as it was made (decision A8.5). An anchor at the body's own place
+    writes no offset, so the run's anchor is the body's place bit for bit."""
+    for param, src in template.get("args", {}).items():
+        if " at " not in src:
+            continue
+        body, _, offset = (part.strip() for part in src.partition(" at "))
+        place = full.get(param)
+        body_id = own.get(body)
+        made = PLACES.get(body_id)
+        if place is None or made is None:
+            continue
+        same = _norm(place, None, BARE) == _norm(made, None, BARE)  # bit for bit, value and ends
+        own[offset] = None if same else place - made
 
 
 def _match(method, full, explicit=None):
@@ -137,6 +160,9 @@ def _match(method, full, explicit=None):
                 for param, src in template.get("args", {}).items():
                     if src == "owner":  # a property row: the call's object is the owning body, set aside under a key no slot has
                         own[OWNER_KEY] = full.get(param)
+                _anchors(template, full, own)
+                if "form" in template.get("if", {}):  # the form of the row's kind (K11): a hinge is written as a hinge
+                    own[FORM_KEY] = template["if"]["form"]
                 return row, template, own
     return None
 
@@ -171,6 +197,16 @@ def _special(method, full):
             own.update({f"{prefix}_name": orbiter.name, f"{prefix}_gm": orbiter.gm,
                         f"{prefix}_radius": orbiter.radius, f"{prefix}_rate": orbiter.rate})
         return row, row.calls[0], own
+    if method == "set_friction":  # decision A8.5: a dataset's figure enters as the quantity the Scene's table takes
+        row, repose = _row("friction"), full.get("repose")
+        own = {"first": full["first"], "second": full["second"],
+               "static": Coefficient(full["static"]).value, "kinetic": Coefficient(full["kinetic"]).value}
+        if repose is None:
+            return row, row.calls[0], own
+        if not isinstance(repose, SaturatingRepose):
+            raise Unwritten("friction: Dieterich's law of repose has no slots yet (A8.24)")
+        own.update(repose_from=repose.mu0, repose_to=repose.mu_inf, repose_time=repose.tau)
+        return row, row.calls[1], own
     if method == "set_restitution" and hasattr(full.get("e"), "coefficient"):
         row, law = _row("restitution"), full["e"]
         own = {slot: getattr(law, slot) for slot in ("coefficient", "exponent", "unit", "lowest", "highest")}
@@ -315,6 +351,8 @@ def _text(row, slot, value, names):
         return str(value)
     if isinstance(value, bool):
         return "on" if value else "off"
+    if kind == "number" and isinstance(value, float):  # a plain number (K13; A8.24's repose law)
+        return repr(value)
     if isinstance(value, int):
         return str(value)
     if isinstance(value, str):
@@ -336,14 +374,16 @@ def _chosen(row, own):
     """The form of the row the call's values fill: the first whose holes outside an optional part all hold a value
     (a spring between two bodies, or between a body and an anchor)."""
     holes_anywhere = {hole for text in row.forms for hole in HOLE.findall(text)}
-    for text in row.forms:
+    kind = own.get(FORM_KEY)
+    forms = [text for text in row.forms if kind is None or re.match(rf"\S+ <name> {kind}\b", text)] or row.forms
+    for text in forms:
         required = OPTIONAL.sub("", text)
         holes = HOLE.findall(required)
         if holes == [] and any(own.get(hole) is not None for hole in holes_anywhere):
             continue  # a form with no hole is the word's (`restitution law`) only where no other form's value is given
         if all(own.get(hole) is not None for hole in holes):
             return text
-    return row.forms[0]
+    return forms[0]
 
 
 def _form(row, own, names):
@@ -384,7 +424,7 @@ def _body_lines(row, own, names, form_text):
     holes = set(HOLE.findall(_chosen(row, own)))
     lines = [form_text]
     for slot, value in own.items():
-        if slot in holes or value is None or slot in (OWNER_KEY, PROPS_KEY):
+        if slot in holes or value is None or slot in (OWNER_KEY, PROPS_KEY, FORM_KEY):
             continue
         if value is False and not row.slots.get(slot, {}).get("required", True):  # an optional switch left off is no line
             continue
@@ -478,8 +518,8 @@ class _Statements:
                 text = " to ".join(_short_bend(end) for end in value)
             elif hasattr(value, "dimension"):
                 text = _short_bend(value)
-            else:
-                text = str(value)
+            else:  # a choice of several words (A8.3's "friction that pushes") joins them by `_` (decision A8.5)
+                text = str(value).replace(" ", "_")
             return f"bend {full['assumption_id']} {text}"
         if method == "carry_model_error":  # a truncated theory's error, its size, basis and source (item 72)
             return (f"model error {_quoted(full['label'])} {_quantity(full['size'])} by {_quoted(full['basis'])} "
@@ -517,12 +557,15 @@ def _program(preset, scene, calls):
     """The program's text before the printer, and the list of the calls the table makes no row of."""
     names = {}
     kept = []
+    PLACES.clear()
     for method, args, kwargs, result, _clock in calls:
         explicit, full = _bind(method, args, kwargs)
         if not _leaves_fresh_state(method, explicit):
             kept.append((method, explicit, full, result))
         if getattr(result, "id", None) is not None and isinstance(getattr(result, "name", None), str):
             names[result.id] = result.name
+            if full.get("x") is not None:  # the place the body was made at: a joint's anchor is read against it
+                PLACES[result.id] = full["x"]
     title = preset.name.replace("\\", "\\\\").replace('"', '\\"')
     lines = [f'scene "{title}"'] + _annotations(preset) + [
         f"axes {scene.axes}", f"tier {preset.tier}", f"step {_quantity(scene.step_size)}"]
@@ -557,7 +600,10 @@ def _program(preset, scene, calls):
         if row.owner is not None:  # a property of a body (set_charge, set_drag): a line of the body's block (I6)
             holder = names.get(own.pop(OWNER_KEY, None) or own.pop("name", None))  # a stage or a turning names its rocket by its `name` slot
             own.pop("name", None)
-            owned = [e for e in entries if e[0].word == row.owner and e[1].get("name") == holder]
+            owners = {r.owner: r for r in CONSTRUCTS.rows if r.word == row.word and r.owner is not None}
+            owned = [e for e in entries if e[0].word in owners and e[1].get("name") == holder]
+            if owned:  # the property row of the holder's own word (a static floor's surface, decision A8.5)
+                row = owners[owned[-1][0].word]
             if not owned:
                 missing.append(method)
                 pending.append(f"# not yet: {method}({holder!r}: its owner is made by no recorded call)")

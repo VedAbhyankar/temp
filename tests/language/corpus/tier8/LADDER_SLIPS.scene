@@ -1,4 +1,7 @@
 scene "A ladder slips at 30°"
+  description "The same ladder at 30° needs 0.858, past the handbook's 0.74: its foot slides out and its top slides down the wall."
+  follow Ladder
+  view plane
 
 tier 8
 
@@ -9,20 +12,22 @@ collisions contact
 
 static Floor
   shape box 6.0 m by 1.0 m
-  x (1.0, -0.5) m
+  surface "mild steel"
+  x (1.0 m, -0.5 m)
 static Wall
   shape box 1.0 m by 4.0 m
-  x (-0.5, 2.0) m
+  x (-0.5 m, 2.0 m)
 body Ladder
   shape box 3.0 m by 0.05 m
-  angle 2.6179938779914944 rad +- 1.7763568394002505e-15 rad
-  x (1.31153810567665825 m +- 0.00000000000000125 m, 0.77165063509461095 m +- 0.00000000000000095 m)
-  v (0.0, 0.0) m/s
+  angle 2.6179938779914944 rad (2.617993877991493 to 2.617993877991496)
+  surface "mild steel"
+  x (1.311538105676658 m (1.3115381056766569 to 1.3115381056766595), 0.7716506350946108 m (0.77165063509461 to 0.771650635094612))
+  v (0.0 m/s, 0.0 m/s)
   mass 10.0 kg
-  # not yet: set_surface('obj1', 'mild steel')
-  # not yet: set_surface('obj3', 'mild steel')
-  # not yet: set_friction('mild steel', 'mild steel')
 
 restitution 0.0
+friction between "mild steel" and "mild steel"
+  static 0.74 (0.7349999999999999 to 0.7450000000000001)
+  kinetic 0.57 (0.5649999999999998 to 0.5750000000000001)
 
 stop at 0.1 s

@@ -1,21 +1,31 @@
 scene "A steel block holds on a 30° steel slope"
-axes 2
+  description "The handbook's mild steel, μ_s = 0.74, holds a 1 kg block on a 30° slope: it needs 4.91 N along the slope and the contact can give up to 6.29 N. Tier 8's answer to BLOCK_ON_A_FRICTIONLESS_SLOPE."
+  follow Block
+  view plane
+
 tier 8
+
+axes 2
 step 0.001 s
 planet earth
 collisions contact
-restitution 0.0
-# not yet: add_static_body('Slope', x=..., shape=..., orientation=...)
 
+static Slope
+  shape box 4.0 m by 1.0 m
+  surface "mild steel"
+  x (0.0 m, 0.0 m)
+  angle 0.5235987755982988 rad (0.5235987755982986 to 0.523598775598299)
 body Block
-  mass 1.0 kg
   shape box 0.2 m by 0.1 m
-  angle 0.5235987755982988 rad +- 2.220446049250313e-16 rad
-  x (-0.27500000000000002 m +- 0.00000000000000038 m, 0.47631397208144134 m +- 0.00000000000000054 m)
-  v (0.0, 0.0) m/s
+  angle 0.5235987755982988 rad (0.5235987755982986 to 0.523598775598299)
+  surface "mild steel"
+  x (-0.27499999999999997 m (0.27499999999999963 to 0.2750000000000004), 0.4763139720814413 m (0.4763139720814408 to 0.4763139720814419))
+  v (0.0 m/s, 0.0 m/s)
+  mass 1.0 kg
 
-# not yet: set_surface('obj1', 'mild steel')
-# not yet: set_surface('obj2', 'mild steel')
-# not yet: set_friction('mild steel', 'mild steel')
+restitution 0.0
+friction between "mild steel" and "mild steel"
+  static 0.74 (0.7349999999999999 to 0.7450000000000001)
+  kinetic 0.57 (0.5649999999999998 to 0.5750000000000001)
+
 stop at 0.2 s
-

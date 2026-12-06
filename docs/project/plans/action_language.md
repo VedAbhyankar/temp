@@ -642,3 +642,27 @@ steps alone, for presets whose full runs are slow.
 Tier 8: 3 presets, the runs equal. Tier 9: 23 presets, 19 equal, 3
 equal in another order of calls, and 1 with equal runs and other calls (TACOMA_TWIST, the drive's phase). The
 Euler-Lagrange accelerations agree with the Scene's at the start in all 26 (docs/lab/language_cutover.md).
+
+## Decisions (milestone A8, the rows of Tier 8, 2026-12-06, item 94)
+
+A8.5. Three rows complete Tier 8.
+
+1. `joint <name> distance from <body>` with `anchor` is a joint to a fixed point. Its constraint is holonomic,
+   |a1 - anchor| = l. The contact spring and the dashpot name a fixed point the same way.
+2. `pulley` takes `wheel_mass`. The wheel is a disc of that mass, pinned at the axle (A8.27). The action adds
+   1/2 I omega^2 to T, with I = 1/2 M R^2. The string rolls on the wheel with no slip.
+3. `surface <name>` is a property of a body and of a static body (A8.16). `friction between` names two surfaces.
+   Reason: the Scene keeps friction in a table of pairs of surfaces. The old row gave the Scene the
+   names of bodies, and no body had these surfaces. `repose_from`, `repose_to` and `repose_time` give Coulomb's
+   saturating law at rest (A8.24) as plain numbers, as SaturatingRepose takes them. Dieterich's law has no slots yet.
+
+A text slot other than a name is a word. It is no reference to a declared name. A static body's property names it as a
+body. A program writes a bend word with spaces with underscores (`friction_that_pushes`). The lowering gives the
+Scene the word with spaces.
+
+`tools/migrate.py` reads an anchor back. The offset is the anchor less the body's place as made. An anchor at the
+place writes no offset, so the run gives the place bit for bit. A dataset's coefficient enters the program as the
+range that the Scene takes from it. Reason: the language has no dataset record in a slot yet (records.py, E713).
+
+Parity: 23 Tier 8 presets, all runs equal for 20 steps, all calls differ (docs/lab/language_cutover.md gives each
+difference). The Euler-Lagrange accelerations agree at the start in all 23.

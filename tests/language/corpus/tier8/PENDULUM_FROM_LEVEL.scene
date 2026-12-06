@@ -1,16 +1,21 @@
 scene "A pendulum on a joint, released from level"
-axes 2
+  description "A 1 kg disc on a 1 m rod to a fixed pin, let go level with the pin: it reaches the bottom at a quarter of the AGM's period, 0.5917 s; the small-angle formula's 0.5013 s lies outside the run's window."
+  follow Bob
+  view plane
+
 tier 8
+
+axes 2
 step 0.001 s
 planet earth
+position_correction projection
 
 body Bob
-  mass 1.0 kg
   shape disc 0.05 m
-  x (1.0, 0.0) m
-  v (0.0, 0.0) m/s
+  x (1.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 1.0 kg
+joint Rod distance from Bob
+  anchor (0.0 m, 0.0 m)
 
-# not yet: add_distance_joint('Rod', 'obj1', anchor_second=...)
-# not yet: set_position_correction('projection')
 stop at 0.62 s
-

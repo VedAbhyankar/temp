@@ -407,9 +407,11 @@ def _element(call, index):
         return Part("air drag", f"air drag on {bodies[0]}: F = -1/2 rho C_d A |v| v, a medium's force, labelled "
                     "non-variational (A9.27); E falls at |F| |v|", bodies, data, index)
     if method == "set_friction":
+        rest = ("; mu_s rises with the time at rest, mu_s(t) = mu_inf - (mu_inf - mu0) exp(-t/tau), a fitted law "
+                "(A8.24)" if isinstance(_value(call, "repose"), F.Build) else "")  # decision A8.5
         return Part("friction", "Coulomb's friction at each contact: a set-valued law, |f_t| <= mu_s N at rest, "
                     "f_t = -mu_k N v_t/|v_t| in a slip; R = mu_k N |v_t|, of degree one (A8.3, A19.10); "
-                    "non-variational, a fitted law", (), data, index)
+                    "non-variational, a fitted law" + rest, (), data, index)
     kind = JOINT_CALLS[method]
     second = bodies[1] if len(bodies) > 1 else "a fixed point"
     what = {"distance joint": f"|a1 - a2| = l between {bodies[0]} and {second}: holonomic (A8.15)",
@@ -417,6 +419,9 @@ def _element(call, index):
             "rope": f"|a1 - a2| <= L between {bodies[0]} and {second}: unilateral, it pulls and cannot push (A8.13)",
             "pulley": f"|a1 - axle| + |a2 - axle| <= L, {bodies[0]} and {second} over a fixed wheel: unilateral "
                       "(A8.26)"}[kind]
+    if kind == "pulley" and isinstance(_value(call, "wheel_mass"), F.QuantityValue):  # decision A8.5, A8.27
+        what += ("; the wheel, a disc of mass M pinned at the axle, adds 1/2 I omega^2 to T with I = 1/2 M R^2, and "
+                 "the string rolls on it without slip, omega R = the speed of a leg: a holonomic constraint (A8.27)")
     return Part(kind, f"the {kind} {name!r}: {what}; the engine solves it by impulses, as Lagrange's multipliers "
                 "(A7.7)", bodies, data, index)
 

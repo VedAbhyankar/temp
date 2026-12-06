@@ -417,8 +417,9 @@ of these tiers names. The action gives the equations, the checks at the start an
 
 `tools/migrate.py --tier 9` now writes the rows of K12 and K13, so 24 Tier 9 programs are whole. Ten presets have a
 program for the first time: three Foucault pendulums, five phase patches, CAPTURE_BY_DRAG and JOULES_PADDLE. Tier 8 has
-three whole programs: STACK_OF_TEN, STACK_RESTS and STACK_WITHOUT_MEMORY. The other Tier 8 programs wait on rows that
-the language does not have. These rows are a joint to a fixed point, a pulley wheel with a mass, and surfaces by name.
+three whole programs: STACK_OF_TEN, STACK_RESTS and STACK_WITHOUT_MEMORY. The other Tier 8 programs waited on rows
+that the language did not have. These rows are a joint to a fixed point, a pulley wheel with a mass, and surfaces by
+name. Decision A8.5 adds them (below).
 
 ### Parity (`--action`)
 
@@ -435,6 +436,46 @@ evidence lines yet.
 TACOMA_TWIST writes the drive's phase 0 rad, and the preset leaves it to the Scene's 0. At the start
 the Euler-Lagrange accelerations agree with the Scene's in all 26 programs. The engine keeps the steps, so no
 preset's figures change.
+
+### The principles report: springs and dampers
+
+### Tier 8: the three new rows (decision A8.5)
+
+The language now has the three rows that the Tier 8 programs waited on.
+
+| row | what it writes | in the action |
+|---|---|---|
+| `joint <name> distance from <body>`, `anchor` | a joint to a fixed point, the Scene's second body None | \|a1 - anchor\| = l, holonomic (A8.15) |
+| `pulley ... wheel_mass` | a wheel with a mass, a disc pinned at the axle (A8.27) | T gains 1/2 I omega^2, I = 1/2 M R^2; the string rolls with no slip, omega R = the speed of a leg |
+| `surface <name>` in a body or a static body | the surface of the body (A8.16) | apparatus |
+| `friction between <surface> and <surface>` | a row of the table of pairs; `repose_from`, `repose_to`, `repose_time` give the law at rest (A8.24) | Coulomb's set-valued law; mu_s(t) is a fitted law |
+
+`friction between` now names two surfaces. It named two bodies before. The Scene keeps its table by the names of surfaces. The
+old row gave the Scene the names of bodies, and no body had those surfaces.
+
+A program writes a bend word with spaces with underscores: `bend A8.3 friction_that_pushes`.
+
+`tools/migrate.py --tier 8` now writes all 23 Tier 8 programs. No program waits, and the tool writes no program by
+hand. The 14 programs that waited and 6 presets with no program before are whole.
+
+### Tier 8 parity (`--action --short`, 2026-12-06)
+
+| presets | equal | equal (order) | equal run, calls differ | readings differ | fails |
+|---|---|---|---|---|---|
+| 23 | 0 | 0 | 23 | 0 | 0 |
+
+All 23 runs are equal for 20 steps. At the start, the Euler-Lagrange accelerations agree with the Scene's in all 23.
+The calls differ for the reasons in the table. No difference changes the state of the Scene.
+
+| difference | presets | why |
+|---|---|---|
+| `orientation` or `omega` of a body: the program gives 0 rad or 0 rad/s, the preset gives None | 23 | The body row states its default, zero. The Scene reads None as zero. |
+| `static`, `kinetic` of `set_friction`: the preset gives the dataset's Measurement, the program gives a quantity | 11 | The program writes the range that the Scene takes from the Measurement (Coefficient.value): the 3 sigma range, or the precision as printed. The Scene labels the coefficient "chosen", not "measured". |
+| `anchor_first` of AMONTONS_STRING_AND_WEIGHT's pulley: equal value, ends 2 ulp wider | 1 | The anchor is 0.1 m from the centre of the block. The run adds the offset to the place, and outward rounding makes the ends wider. |
+| `field_at` in the preset only | 2 | LEONARDOS_QUARTER and GALILEOS_FOLIO_116V read the field when they build. A reading writes no line. |
+| a second `set_step_size` in the preset only | 1 | GALILEOS_FOLIO_116V sets the step two times. The header writes the last step. |
+
+The first difference also holds for the 3 stacks, which the table of A8.4 gives as "equal (order)".
 
 ### The principles report: springs and dampers
 

@@ -42,7 +42,7 @@ once = false
 tier = "7"
 assumption = "A7.1"
 declares = "body"
-block = ["shape"]
+block = ["shape", "surface"]
 # add_static_body(name, x, shape, orientation): the static body's shape is its property (owner static, below), built by
 # the shape's builder as the body's is (tier00.toml); a static floor or wall is a disc or a box.
 calls = [
@@ -68,18 +68,25 @@ example = "static Floor\n  shape box 4.0 m by 1.0 m\n  x (0.0 m, -0.5 m)"
 [[construct]]
 word = "friction"
 forms = ["friction between <first> and <second>"]
-slots.first = { type = "ref body", required = true }
-slots.second = { type = "ref body", required = true }
+slots.first = { type = "text", required = true, assumption = "A8.16" }
+slots.second = { type = "text", required = true, assumption = "A8.16" }
 slots.static = { type = "quantity 1", required = true, assumption = "A8.3" }
 slots.kinetic = { type = "quantity 1", required = true, assumption = "A8.3" }
+slots.repose_from = { type = "number", required = false, assumption = "A8.24" }
+slots.repose_to = { type = "number", required = false, assumption = "A8.24" }
+slots.repose_time = { type = "number", required = false, assumption = "A8.24" }
 phase = 4
 once = false
 tier = "8"
 assumption = "A8.3"
+# Decision A8.5: friction is a row of the table of pairs of surfaces (A8.16). The first and the second are surface
+# names, which a body's `surface` property sets (tier08.toml). A pair with repose_time has Coulomb's saturating law at
+# rest (A8.24): mu_s(t) = repose_to - (repose_to - repose_from) exp(-t / repose_time), t in seconds, plain numbers.
 calls = [
-  { method = "set_friction", args = { first = "first", second = "second", static = "static", kinetic = "kinetic" } },
+  { method = "set_friction", args = { first = "first", second = "second", static = "static", kinetic = "kinetic" }, unless = "repose_time" },
+  { method = "set_friction", args = { first = "first", second = "second", static = "static", kinetic = "kinetic" }, when = "repose_time", build = "physics.constraints.friction.SaturatingRepose", build_args = { mu0 = "repose_from", mu_inf = "repose_to", tau = "repose_time" }, build_param = "repose" },
 ]
-example = "friction between Floor and Ball\n  static 0.5\n  kinetic 0.4"
+example = "friction between steel and steel\n  static 0.5\n  kinetic 0.4"
 
 [[construct]]
 word = "solver"

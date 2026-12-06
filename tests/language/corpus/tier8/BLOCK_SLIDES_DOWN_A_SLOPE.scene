@@ -1,21 +1,31 @@
 scene "A steel block slides down a 40° steel slope"
-axes 2
+  description "Past the angle of slip, atan 0.74 = 36.5°, static friction cannot hold the block, and kinetic friction, 0.57 of the push, leaves g (sin 40° − 0.57 cos 40°) = 2.02 m/s²."
+  follow Block
+  view plane
+
 tier 8
+
+axes 2
 step 0.001 s
 planet earth
 collisions contact
-restitution 0.0
-# not yet: add_static_body('Slope', x=..., shape=..., orientation=...)
 
+static Slope
+  shape box 4.0 m by 1.0 m
+  surface "mild steel"
+  x (0.0 m, 0.0 m)
+  angle 0.6981317007977318 rad (0.6981317007977316 to 0.6981317007977321)
 body Block
-  mass 1.0 kg
   shape box 0.2 m by 0.1 m
-  angle 0.6981317007977318 rad +- 3.3306690738754696e-16 rad
-  x (-0.35353318532759667 m +- 0.00000000000000052 m, 0.4213244437154379 m +- 0.0000000000000006 m)
-  v (0.0, 0.0) m/s
+  angle 0.6981317007977318 rad (0.6981317007977316 to 0.6981317007977321)
+  surface "mild steel"
+  x (-0.35353318532759664 m (0.35353318532759614 to 0.3535331853275972), 0.4213244437154379 m (0.42132444371543726 to 0.42132444371543853))
+  v (0.0 m/s, 0.0 m/s)
+  mass 1.0 kg
 
-# not yet: set_surface('obj1', 'mild steel')
-# not yet: set_surface('obj2', 'mild steel')
-# not yet: set_friction('mild steel', 'mild steel')
+restitution 0.0
+friction between "mild steel" and "mild steel"
+  static 0.74 (0.7349999999999999 to 0.7450000000000001)
+  kinetic 0.57 (0.5649999999999998 to 0.5750000000000001)
+
 stop at 0.2 s
-
