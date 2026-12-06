@@ -743,7 +743,7 @@ def ste_apply(pairs_file, base=""):
         text = Path(name).read_text(encoding="utf-8")
         for old, new in items:
             pat = r"\s+".join(re.escape(w) for w in old.split())
-            text, k = re.subn(pat, lambda m: new, text, count=1)
+            text, k = re.subn(pat, lambda m: new, text)
             if k:
                 done += 1
             else:

@@ -7,6 +7,7 @@ tools/style.py names it with its reason.
 """
 
 import importlib.util
+import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -35,6 +36,25 @@ def test_ste_skips_code_math_tables_quotes_and_front_matter():
     ste = style()
     text = "---\ntitle: is done\n---\n```\nsimply utilize\n```\n$$\nsimply\n$$\n| simply utilize |\n> simply utilize\n"
     assert ste.ste_file("x.md", text) == []
+
+
+def test_ste_each_list_item_is_its_own_paragraph():
+    ste = style()
+    items = "\n".join(f"{i}. Item {i} is short." for i in range(1, 12)) + "\n"
+    assert ste.ste_file("x.md", items) == []
+    long_items = "- " + "The body moves. " * 7 + "\n- " + "The body moves. " * 7 + "\n"
+    assert [r for _, r, _ in ste.ste_file("x.md", long_items)] == ["paragraph", "paragraph"]
+
+
+def test_ste_apply_replaces_every_occurrence(tmp_path):
+    ste = style()
+    doc = tmp_path / "doc.md"
+    doc.write_text("The wall pushes the body. Then it stops.\n\nThe wall pushes the body.\n", encoding="utf-8")
+    pairs = tmp_path / "pairs.json"
+    pairs.write_text(json.dumps({"doc.md": [["The wall pushes the body.", "The wall pushes the cart."]]}), encoding="utf-8")
+    assert ste.ste_apply(str(pairs), str(tmp_path)) == 0
+    assert doc.read_text(encoding="utf-8").count("The wall pushes the cart.") == 2
+    assert "body" not in doc.read_text(encoding="utf-8")
 
 
 def test_ste_long_paragraph_and_clean_text():
