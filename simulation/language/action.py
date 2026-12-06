@@ -92,7 +92,7 @@ OPTICS_CALLS = {"add_optical_table": "optical medium", "add_slab": "index", "add
                 "add_drop": "index", "add_coating": "index", "add_hot_road": "index", "add_mirror": "mirror",
                 "add_ray": "ray", "add_beam": "ray", "add_fermat_path": "fermat path", "add_wave_bench": "waves",
                 "add_slit": "waves", "add_double_slit": "waves", "add_disc": "waves", "add_gap": "waves",
-                "add_plates": "waves", "add_film_wedge": "waves", "add_newtons_rings": "waves",
+                "add_plates": "waves", "add_film_wedge": "waves", "add_newtons_rings": "waves", "add_charge": "waves",
                 "set_optics_what_if": "what if"}
 OPTICS_LABELS = {
     "optical medium": "the ambient index n0 of the table: the term n0 |dx| of S = integral n ds",

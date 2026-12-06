@@ -718,3 +718,25 @@ runs are equal. The Euler-Lagrange accelerations agree in all 12.
 
 DIPOLE_RADIATES gives 12 rows of the Lienard-Wiechert check, the largest 5.9e-16. The check of a line grid stays
 as in decision A10.4: CAVITY_STANDING_WAVE gives 1.5e-14 on 490 cells.
+
+## Tiers 11b and 11d complete (2026-12-06, decisions A11.8 and A11.9)
+
+All 6 programs of Tier 11b and all 23 programs of Tier 11d are now whole.
+
+| tier | program | what unlocks it | parity (`--action --short`) |
+|---|---|---|---|
+| 11b | FARADAYS_RING_1831 | `drive_ring` | equal |
+| 11b | COPPER_PIPE_BRAKE | the magnet named by its name; the extent as a pair | equal |
+| 11b | COPPER_PIPE_STACKS | as COPPER_PIPE_BRAKE, three pipes | equal |
+| 11d | CHERENKOV_CONE | `wake_charge` with `index 2.0` | equal runs, other calls |
+| 11d | NEGATIVE_INDEX_UNIVERSE | a slab with `index -1.0` | equal runs, other calls |
+| 11d | ANTI_REFLECTION_COATING | a coating with `layer_index 1.2316` | equal runs, other calls |
+
+In Tier 11d the one other call is `set_axes 2`, as in decision A10.5. Tier 11b has 5 equal programs and LENZ_REVERSED
+with equal runs (decision A10.3).
+
+For COPPER_PIPE_BRAKE the report now says that the Rayleigh force of the tube breaks the time shift. E falls from
+0.1001662515 J to 2.4e-5 J. For NEGATIVE_INDEX_UNIVERSE, 7 of 7 corners in each slab hold dS/dxi = 0, with n = 1.517
+and with n = -1.
+
+One program of Tier 11 waits: PUSH_A_LONG_ROD (Tier 11c) needs a row for `set_velocity`.

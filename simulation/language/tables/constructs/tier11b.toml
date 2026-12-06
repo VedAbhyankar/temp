@@ -132,3 +132,28 @@ calls = [
   { method = "set_lenz_sign", args = { sign = "sign" } },
 ]
 example = "lenz_sign 1"
+
+[[construct]]
+word = "drive_ring"
+forms = ["drive_ring <ring>"]
+slots.ring = { type = "ref ring", required = true }
+slots.emf = { type = "quantity V", required = true, assumption = "A11.24" }
+slots.on = { type = "quantity s", required = false, assumption = "A11.24" }
+slots.off = { type = "quantity s", required = false, assumption = "A11.24" }
+phase = 3
+once = false
+tier = "11b"
+assumption = "A11.24"
+calls = [
+  { method = "drive_ring", args = { name = "ring", emf = "emf", switched_on_at = "on", switched_off_at = "off" } },
+]
+example = '''
+ring Coil
+  centre (0.0, 0.0) m
+  radius 0.1 m
+  wire_radius 0.001 m
+
+drive_ring Coil
+  emf 1.5 V
+  off 0.002 s
+'''

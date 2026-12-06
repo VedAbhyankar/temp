@@ -226,6 +226,20 @@ def _turning(world):
 JACOBI_TURNING = "h (Jacobi, E - Omega . J): L holds no t in the turning axes"
 
 
+def _tube_dragged(world, system):
+    """Decision A11.8: whether a copper tube brakes a body of this system (the carrier of the tube's magnet)."""
+    def plain(v):
+        return getattr(v, "text", None) or getattr(v, "name", None) or str(v)
+
+    magnets = {plain(p.data.get("magnet")) for p in world.nonvariational if p.kind == "tube drag"}
+    if not magnets:
+        return False
+    names = set(getattr(system, "name", "").split(" and "))
+    carriers = {t.bodies[0] for t in world.terms if t.kind == "carried magnet" and t.bodies
+                and plain(t.data.get("name")) in magnets}
+    return bool(carriers & names)
+
+
 def symmetries(world, system, states):
     """[(symmetry, verdict, quantity name, start, end)] for a shift in time, each translation and a turn, each judged
     at the run's states and at a generic probe beside the start."""
@@ -248,8 +262,10 @@ def symmetries(world, system, states):
     if scheduled:
         what = "field" if any(t.kind in ("scheduled field", "field switch") for t in world.terms) else "force"
         kept = f"nothing: the {what} switches at its moment, L jumps in t"
-    if any(p.kind == "dissipation" for p in world.nonvariational) or getattr(system, "rayleigh", None) is not None:
-        # decision A8.3: a dashpot or a drag on the group's bodies is a Rayleigh function of its system
+    if any(p.kind == "dissipation" for p in world.nonvariational) or getattr(system, "rayleigh", None) is not None \
+            or _tube_dragged(world, system):
+        # decision A8.3: a dashpot or a drag on the group's bodies is a Rayleigh function of its system; decision
+        # A11.8: a copper tube's eddy rings, 1/2 k v^2 on the body that carries the tube's magnet
         verdict = f"{verdict} by L alone, broken by the Rayleigh force"
         kept = "nothing: dE/dt = -2R, Rayleigh force (E falls for b > 0)"
     forced = getattr(system, "generalized", None) is not None  # decision A10.2: a force Q with no potential

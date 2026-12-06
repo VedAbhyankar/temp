@@ -979,3 +979,19 @@ nodes of B.
 The kick takes each slope -dU/dA by a Jet on the cells of B that hold that A. The check starts the engine's YeeGrid and
 MaxwellPlane from the same E on a periodic plane with the program's cells and Courant number. After 20 steps the two
 agree to rounding.
+
+A11.8. Three changes complete Tier 11b.
+
+1. The row `drive_ring <ring>` states a steady EMF in a ring, with the times `on` and `off` (A11.24).
+2. `tools/migrate.py` names a carried magnet and a ring by their names, as the run does (`run.NAMED_BY_THEIR_NAME`).
+   It writes a pair slot as `a and b`.
+3. The two presets of the copper pipe gave the tube's axis in metres. The engine makes the axis a unit vector, so
+   the run does not change. The slot is `vector 1`, so the presets now give a direction with no unit.
+
+The tube's eddy rings are the Rayleigh function 1/2 k v^2 on the body that carries the magnet. The report now says
+that this Rayleigh force breaks the time shift of that body. Before, the report compared E at the start and at the
+stop and said "DISAGREE".
+
+A11.9. A medium can be given by its index, a figure in place of a word (A11.71). A slab and a wake charge take
+`index`, and a coating takes `layer_index`. The new row `wake_charge <name> on <bench>` is the charge on a wave bench
+that leaves a Cherenkov cone (A11.87). The action holds it as a part of the sum over paths of the bench.

@@ -1,29 +1,55 @@
 scene "One, two and three magnets in the pipe: where the point dipole fails"
-axes 2
+  description "Stacks of one, two and three magnets, each in its own pipe, each moment from Levin's measured face field: a point dipole predicts times nearly in the ratio 1 : 2 : 3, and Levin measured 22.9, 26.7 and 23.7 s."
+  follow "2 magnets"
+  view plane
+
 tier 11b
+
+axes 2
 step 0.002 s
 planet earth
 
 body "1 magnet"
+  x (-0.05 m, 1.7 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 0.006 kg
-  x (-0.05, 1.7) m
-  v (0.0, 0.0) m/s
-
-# not yet: carry_magnet("1 magnet's moment", 'obj1')
-# not yet: add_copper_tube("1 magnet's pipe", "1 magnet's moment", conductivity=..., axis=..., extent=...)
+carry_magnet "1 magnet's moment"
+  moment 0.7115390317671049 m^2 A (0.7115390314273691 to 0.7115390321068409)
+  carried_by "1 magnet"
+copper_tube "1 magnet's pipe"
+  magnet "1 magnet's moment"
+  inner 0.00785 m
+  outer 0.00975 m (0.009749999999999997 to 0.009750000000000002)
+  conductivity 57142857.14285714 s^3 A^2/(kg m^3) (57142857.14285712 to 57142857.14285716)
+  axis (0.0, 1.0)
+  extent 0.0 m and 1.7 m
 body "2 magnets"
+  x (0.0 m, 1.7 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 0.012 kg
-  x (0.0, 1.7) m
-  v (0.0, 0.0) m/s
-
-# not yet: carry_magnet("2 magnets's moment", 'obj2')
-# not yet: add_copper_tube("2 magnets's pipe", "2 magnets's moment", conductivity=..., axis=..., extent=...)
+carry_magnet "2 magnets's moment"
+  moment 1.4342138374452573 m^2 A (1.4342138367604687 to 1.434213838130046)
+  carried_by "2 magnets"
+copper_tube "2 magnets's pipe"
+  magnet "2 magnets's moment"
+  inner 0.00785 m
+  outer 0.00975 m (0.009749999999999997 to 0.009750000000000002)
+  conductivity 57142857.14285714 s^3 A^2/(kg m^3) (57142857.14285712 to 57142857.14285716)
+  axis (0.0, 1.0)
+  extent 0.0 m and 1.7 m
 body "3 magnets"
-  mass 0.0180000000000000005 kg +- 0.0000000000000000045 kg
-  x (0.05, 1.7) m
-  v (0.0, 0.0) m/s
+  x (0.05 m, 1.7 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 0.018000000000000002 kg (0.017999999999999995 to 0.018000000000000006)
+carry_magnet "3 magnets's moment"
+  moment 2.0890117458947186 m^2 A (2.089011744897286 to 2.089011746892152)
+  carried_by "3 magnets"
+copper_tube "3 magnets's pipe"
+  magnet "3 magnets's moment"
+  inner 0.00785 m
+  outer 0.00975 m (0.009749999999999997 to 0.009750000000000002)
+  conductivity 57142857.14285714 s^3 A^2/(kg m^3) (57142857.14285712 to 57142857.14285716)
+  axis (0.0, 1.0)
+  extent 0.0 m and 1.7 m
 
-# not yet: carry_magnet("3 magnets's moment", 'obj3')
-# not yet: add_copper_tube("3 magnets's pipe", "3 magnets's moment", conductivity=..., axis=..., extent=...)
 stop at 3.0 s
-
