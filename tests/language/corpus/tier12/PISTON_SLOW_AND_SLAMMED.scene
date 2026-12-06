@@ -1,18 +1,95 @@
 scene "A piston slow and slammed"
-axes 2
-tier 12
-step 2e-11 s
-# not yet: add_gas('Dilute, 20 m/s', seed=..., low=...)
-# not yet: set_gas_piston('Dilute, 20 m/s', 'left wall')
-# not yet: add_gas('Dense, 6 m/s', seed=..., low=...)
-# not yet: set_gas_piston('Dense, 6 m/s', 'left wall')
-# not yet: add_gas('Dense, 6 m/s, again', seed=..., low=...)
-# not yet: set_gas_piston('Dense, 6 m/s, again', 'left wall')
-# not yet: add_gas('Dense, 20 m/s', seed=..., low=...)
-# not yet: set_gas_piston('Dense, 20 m/s', 'left wall')
-# not yet: add_gas('Dense, 20 m/s, again', seed=..., low=...)
-# not yet: set_gas_piston('Dense, 20 m/s, again', 'left wall')
-# not yet: add_gas('Dense, 400 m/s', seed=..., low=...)
-# not yet: set_gas_piston('Dense, 400 m/s', 'left wall')
-stop at 8.4e-10 s
+  description "Six gases of 100 argon-like discs halved in area by a piston at 6, 20 and 400 m/s: the work equals the gain of energy rebound by rebound; slow, the gas follows the adiabat of hard discs; slammed at nearly the speed of sound, it ends hotter, and the entropy it made is counted."
+  view plane
 
+tier 12
+
+axes 2
+step 2e-11 s
+
+gas "Dilute, 20 m/s"
+  piston
+    wall left_wall
+    stretches (7.499999999999999e-10 s (7.499999999999997e-10 to 7.500000000000001e-10), 20.0 m/s)
+  count 100
+  size (3e-08 m, 3e-08 m)
+  temperature 273.15 K
+  mass 6.6335e-26 kg
+  diameter 3.4e-10 m
+  seed 1
+  low (0.0 m, 0.0 m)
+  start maxwellian
+  walls specular
+  arithmetic binary64
+gas "Dense, 6 m/s"
+  piston
+    wall left_wall
+    stretches (7.916666666666667e-10 s (7.916666666666665e-10 to 7.916666666666669e-10), 6.0 m/s)
+  count 100
+  size (9.5e-09 m, 9.5e-09 m)
+  temperature 273.15 K
+  mass 6.6335e-26 kg
+  diameter 3.4e-10 m
+  seed 1
+  low (3.5e-08 m, 0.0 m)
+  start maxwellian
+  walls specular
+  arithmetic binary64
+gas "Dense, 6 m/s, again"
+  piston
+    wall left_wall
+    stretches (7.916666666666667e-10 s (7.916666666666665e-10 to 7.916666666666669e-10), 6.0 m/s)
+  count 100
+  size (9.5e-09 m, 9.5e-09 m)
+  temperature 273.15 K
+  mass 6.6335e-26 kg
+  diameter 3.4e-10 m
+  seed 2
+  low (5e-08 m, 0.0 m)
+  start maxwellian
+  walls specular
+  arithmetic binary64
+gas "Dense, 20 m/s"
+  piston
+    wall left_wall
+    stretches (2.375e-10 s (2.374999999999999e-10 to 2.3750000000000006e-10), 20.0 m/s)
+  count 100
+  size (9.5e-09 m, 9.5e-09 m)
+  temperature 273.15 K
+  mass 6.6335e-26 kg
+  diameter 3.4e-10 m
+  seed 1
+  low (6.5e-08 m, 0.0 m)
+  start maxwellian
+  walls specular
+  arithmetic binary64
+gas "Dense, 20 m/s, again"
+  piston
+    wall left_wall
+    stretches (2.375e-10 s (2.374999999999999e-10 to 2.3750000000000006e-10), 20.0 m/s)
+  count 100
+  size (9.5e-09 m, 9.5e-09 m)
+  temperature 273.15 K
+  mass 6.6335e-26 kg
+  diameter 3.4e-10 m
+  seed 2
+  low (8e-08 m, 0.0 m)
+  start maxwellian
+  walls specular
+  arithmetic binary64
+gas "Dense, 400 m/s"
+  piston
+    wall left_wall
+    stretches (1.1875000000000001e-11 s (1.1874999999999998e-11 to 1.1875000000000004e-11), 400.0 m/s)
+  count 100
+  size (9.5e-09 m, 9.5e-09 m)
+  temperature 273.15 K
+  mass 6.6335e-26 kg
+  diameter 3.4e-10 m
+  seed 1
+  low (9.5e-08 m, 0.0 m)
+  start maxwellian
+  walls specular
+  arithmetic binary64
+
+stop at 8.4e-10 s

@@ -40,13 +40,18 @@ slots.mass = { type = "quantity kg", required = true, assumption = "A2.2" }
 slots.diameter = { type = "quantity m", required = true, assumption = "A12.3" }
 slots.seed = { type = "count", required = true, assumption = "A12.23" }
 slots.low = { type = "vector m", required = false, assumption = "A12.23" }
+slots.start = { type = "word: maxwellian | one_speed", required = false, default = "maxwellian", assumption = "A12.23", words = { maxwellian = { tier = "12", assumption = "A12.23", engine = "maxwellian" }, one_speed = { tier = "12", assumption = "A12.23", engine = "one speed" } } }
+slots.settle = { type = "quantity s", required = false, assumption = "A12.23" }
+slots.walls = { type = "word: specular | thermal | speed_keeping", required = false, default = "specular", assumption = "A12.17", words = { specular = { tier = "12", assumption = "A12.17", engine = "specular" }, thermal = { tier = "12", assumption = "A12.17", engine = "thermal" }, speed_keeping = { tier = "12", assumption = "A12.31", engine = "speed-keeping" } } }
+slots.wall_temperature = { type = "quantity K", required = false, assumption = "A12.17" }
+slots.arithmetic = { type = "word: binary64 | ranges", required = false, default = "binary64", assumption = "A12.23", words = { binary64 = { tier = "12", assumption = "A12.23", engine = "binary64" }, ranges = { tier = "12", assumption = "A12.23", engine = "ranges" } } }
 block = ["wall", "hole", "piston", "snapshots"]
 phase = 3
 once = false
 tier = "12"
 assumption = "A12.23"
 calls = [
-  { method = "add_gas", args = { name = "name", count = "count", size = "size", temperature = "temperature", mass = "mass", diameter = "diameter", seed = "seed", low = "low" } },
+  { method = "add_gas", args = { name = "name", count = "count", size = "size", temperature = "temperature", mass = "mass", diameter = "diameter", seed = "seed", low = "low", start = "start", settle = "settle", walls_kind = "walls", wall_temperature = "wall_temperature", arithmetic = "arithmetic" } },
 ]
 example = '''
 gas "Argon"
@@ -83,8 +88,8 @@ owner = "gas"
 forms = ["hole"]
 slots.name = { type = "text", required = true }
 slots.wall = { type = "word: left_wall | right_wall | bottom_wall | top_wall | back_wall | front_wall", required = true, assumption = "A12.34", words = { left_wall = { tier = "12", assumption = "A12.34", engine = "left wall" }, right_wall = { tier = "12", assumption = "A12.34", engine = "right wall" }, bottom_wall = { tier = "12", assumption = "A12.34", engine = "bottom wall" }, top_wall = { tier = "12", assumption = "A12.34", engine = "top wall" }, back_wall = { tier = "12", assumption = "A12.34", engine = "back wall" }, front_wall = { tier = "12", assumption = "A12.34", engine = "front wall" } } }
-slots.low = { type = "vector1 m", required = true, assumption = "A12.34" }
-slots.high = { type = "vector1 m", required = true, assumption = "A12.34" }
+slots.low = { type = "components m", required = true, assumption = "A12.34" }
+slots.high = { type = "components m", required = true, assumption = "A12.34" }
 phase = 4
 once = false
 tier = "12"
@@ -139,12 +144,13 @@ slots.interval = { type = "quantity s", required = true, assumption = "A12.89" }
 slots.density = { type = "quantity kg/m^3", required = false, assumption = "A12.89" }
 slots.liquid_density = { type = "quantity kg/m^3", required = false, assumption = "A12.90" }
 slots.seed = { type = "count", required = true, assumption = "A12.67" }
+slots.axes = { type = "count", required = false, default = "2", assumption = "A12.89" }
 phase = 3
 once = false
 tier = "12"
 assumption = "A12.89"
 calls = [
-  { method = "add_brownian_grains", args = { name = "name", count = "count", radius = "radius", temperature = "temperature", viscosity = "viscosity", interval = "interval", density = "density", liquid_density = "liquid_density", seed = "seed" } },
+  { method = "add_brownian_grains", args = { name = "name", count = "count", radius = "radius", temperature = "temperature", viscosity = "viscosity", interval = "interval", density = "density", liquid_density = "liquid_density", seed = "seed", axes = "axes" } },
 ]
 example = '''
 brownian_grains "Gamboge"
@@ -264,9 +270,9 @@ word = "spin_lattice"
 forms = ["spin_lattice <name>"]
 slots.name = { type = "text", required = true }
 slots.side = { type = "count", required = true, assumption = "A12.63" }
-slots.temperature = { type = "number", required = true, assumption = "A12.63" }
+slots.temperature = { type = "quantity 1", required = true, assumption = "A12.63" }
 slots.axes = { type = "count", required = false, default = "2", assumption = "A12.63" }
-slots.field = { type = "number", required = false, assumption = "A12.63" }
+slots.field = { type = "quantity 1", required = false, assumption = "A12.63" }
 slots.algorithm = { type = "word: metropolis | wolff", required = false, default = "metropolis", assumption = "A12.64", words = { metropolis = { tier = "12", assumption = "A12.64", engine = "metropolis" }, wolff = { tier = "12", assumption = "A12.64", engine = "wolff" } } }
 slots.start = { type = "word: random | up | down | stripes", required = false, default = "random", assumption = "A12.67", words = { random = { tier = "12", assumption = "A12.67", engine = "random" }, up = { tier = "12", assumption = "A12.67", engine = "up" }, down = { tier = "12", assumption = "A12.67", engine = "down" }, stripes = { tier = "12", assumption = "A12.67", engine = "stripes" } } }
 slots.seed = { type = "count", required = true, assumption = "A12.67" }

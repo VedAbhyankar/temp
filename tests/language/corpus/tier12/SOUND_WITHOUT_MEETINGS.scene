@@ -1,23 +1,125 @@
 scene "Sound where molecules never meet"
-axes 2
-tier 12
-bend A12.3 off
-step 1e-11 s
-# not yet: add_gas('Free 1', seed=..., low=...)
-# not yet: set_gas_piston('Free 1', 'left wall')
-# not yet: add_gas('Free 2', seed=..., low=...)
-# not yet: set_gas_piston('Free 2', 'left wall')
-# not yet: add_gas('Free 3', seed=..., low=...)
-# not yet: set_gas_piston('Free 3', 'left wall')
-# not yet: add_gas('Free 4', seed=..., low=...)
-# not yet: set_gas_piston('Free 4', 'left wall')
-# not yet: add_gas('Free 5', seed=..., low=...)
-# not yet: set_gas_piston('Free 5', 'left wall')
-# not yet: add_gas('Free 6', seed=..., low=...)
-# not yet: set_gas_piston('Free 6', 'left wall')
-# not yet: add_gas('Free 7', seed=..., low=...)
-# not yet: set_gas_piston('Free 7', 'left wall')
-# not yet: add_gas('Free 8', seed=..., low=...)
-# not yet: set_gas_piston('Free 8', 'left wall')
-stop at 2.4e-10 s
+  description "The same push in a universe whose molecules pass through one another (A12.3 bent): no front forms; the push reaches the far wall smeared over the molecules' speeds."
+  view plane
 
+tier 12
+
+bend A12.3 off
+
+axes 2
+step 1e-11 s
+
+gas "Free 1"
+  piston
+    wall left_wall
+    stretches (3e-10 s, 100.0 m/s)
+  count 264
+  size (6e-08 m, 8e-09 m)
+  temperature 273.15 K
+  mass 6.6335e-26 kg
+  diameter 3.4e-10 m
+  seed 1
+  low (0.0 m, 0.0 m)
+  start maxwellian
+  walls specular
+  arithmetic binary64
+gas "Free 2"
+  piston
+    wall left_wall
+    stretches (3e-10 s, 100.0 m/s)
+  count 264
+  size (6e-08 m, 8e-09 m)
+  temperature 273.15 K
+  mass 6.6335e-26 kg
+  diameter 3.4e-10 m
+  seed 2
+  low (0.0 m, 1e-08 m)
+  start maxwellian
+  walls specular
+  arithmetic binary64
+gas "Free 3"
+  piston
+    wall left_wall
+    stretches (3e-10 s, 100.0 m/s)
+  count 264
+  size (6e-08 m, 8e-09 m)
+  temperature 273.15 K
+  mass 6.6335e-26 kg
+  diameter 3.4e-10 m
+  seed 3
+  low (0.0 m, 2e-08 m)
+  start maxwellian
+  walls specular
+  arithmetic binary64
+gas "Free 4"
+  piston
+    wall left_wall
+    stretches (3e-10 s, 100.0 m/s)
+  count 264
+  size (6e-08 m, 8e-09 m)
+  temperature 273.15 K
+  mass 6.6335e-26 kg
+  diameter 3.4e-10 m
+  seed 4
+  low (0.0 m, 3e-08 m)
+  start maxwellian
+  walls specular
+  arithmetic binary64
+gas "Free 5"
+  piston
+    wall left_wall
+    stretches (3e-10 s, 100.0 m/s)
+  count 264
+  size (6e-08 m, 8e-09 m)
+  temperature 273.15 K
+  mass 6.6335e-26 kg
+  diameter 3.4e-10 m
+  seed 5
+  low (0.0 m, 4e-08 m)
+  start maxwellian
+  walls specular
+  arithmetic binary64
+gas "Free 6"
+  piston
+    wall left_wall
+    stretches (3e-10 s, 100.0 m/s)
+  count 264
+  size (6e-08 m, 8e-09 m)
+  temperature 273.15 K
+  mass 6.6335e-26 kg
+  diameter 3.4e-10 m
+  seed 6
+  low (0.0 m, 5e-08 m)
+  start maxwellian
+  walls specular
+  arithmetic binary64
+gas "Free 7"
+  piston
+    wall left_wall
+    stretches (3e-10 s, 100.0 m/s)
+  count 264
+  size (6e-08 m, 8e-09 m)
+  temperature 273.15 K
+  mass 6.6335e-26 kg
+  diameter 3.4e-10 m
+  seed 7
+  low (0.0 m, 6e-08 m)
+  start maxwellian
+  walls specular
+  arithmetic binary64
+gas "Free 8"
+  piston
+    wall left_wall
+    stretches (3e-10 s, 100.0 m/s)
+  count 264
+  size (6e-08 m, 8e-09 m)
+  temperature 273.15 K
+  mass 6.6335e-26 kg
+  diameter 3.4e-10 m
+  seed 8
+  low (0.0 m, 7e-08 m)
+  start maxwellian
+  walls specular
+  arithmetic binary64
+
+stop at 2.4e-10 s

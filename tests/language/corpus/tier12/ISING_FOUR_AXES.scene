@@ -1,8 +1,30 @@
 scene "Spins in four axes"
-axes 1
-tier 12
-step 1e-11 s
-# not yet: add_spin_lattice('8^4 at t = 6.68', axes=..., algorithm=..., seed=..., sweep_time=...)
-# not yet: add_spin_lattice("8^4 at t = 8, Weiss's t_c", axes=..., algorithm=..., seed=..., sweep_time=...)
-stop at 1e-09 s
+  description "A universe of four axes: lattices of 8^4 spins, each with eight neighbours, order below kT/J = 6.68, within a sixth of mean field's 8. The more neighbours a spin has, the better the mean of them stands for each."
+  follow "8^4 at t = 6.68"
+  view systems
 
+tier 12
+
+axes 1
+step 1e-11 s
+
+spin_lattice "8^4 at t = 6.68"
+  side 8
+  temperature 6.68
+  axes 4
+  algorithm wolff
+  start random
+  seed 17
+  sweep_time 1e-12 s
+  settle 200
+spin_lattice "8^4 at t = 8, Weiss's t_c"
+  side 8
+  temperature 8.0
+  axes 4
+  algorithm wolff
+  start random
+  seed 18
+  sweep_time 1e-12 s
+  settle 200
+
+stop at 1e-09 s

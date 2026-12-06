@@ -1,7 +1,12 @@
 scene "A universe where molecules never meet"
-axes 1
-tier 12
-step 1e-08 s
-# not yet: add_heat_engine('Molecules that never meet', 'carnot', count=..., axes=..., seed=...)
-stop at 8e-06 s
+  description "Carnot's cycle built for argon in three axes, run with atoms that never collide. The piston pushes only the motion along its axis, the baths find the gas at the wrong temperature, and the engine takes in work and gives out heat: a heater."
+  follow "Molecules that never meet"
+  view systems
 
+tier 12
+
+axes 1
+step 1e-08 s
+
+# not yet: add_heat_engine(name='Molecules that never meet', cycle='carnot', hot=600.0 K, cold=300.0 K, size_from=1e-06 m, size_to=2e-06 m, piston_speed=3.5 m/s, count=1000, axes=3, seed=1)
+stop at 8e-06 s

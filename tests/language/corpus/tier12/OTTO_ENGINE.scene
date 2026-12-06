@@ -1,7 +1,21 @@
 scene "Otto's engine and its compression ratio"
-axes 1
-tier 12
-step 1e-08 s
-# not yet: add_heat_engine('Otto engine', 'otto', count=..., seed=...)
-stop at 4.9e-06 s
+  description "Otto's cycle at a compression ratio of 2 in a gas of one axis, whose gamma is 3: the efficiency 1 - r^(1 - gamma) = 0.75 is met turn after turn to four places, whatever the heat the bath gives."
+  follow "Otto engine"
+  view systems
 
+tier 12
+
+axes 1
+step 1e-08 s
+
+heat_engine "Otto engine"
+  cycle otto
+  hot 2400.0 K
+  cold 300.0 K
+  size_from 1e-06 m
+  size_to 2e-06 m
+  piston_speed 3.5 m/s
+  count 1000
+  seed 1
+
+stop at 4.9e-06 s

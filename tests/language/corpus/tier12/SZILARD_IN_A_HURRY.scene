@@ -1,8 +1,24 @@
 scene "Szilard's engine in a hurry"
-axes 1
-tier 12
-step 4e-08 s
-# not yet: add_szilard_engine('At 2.5 m/s', erase=..., seed=...)
-# not yet: add_szilard_engine('At 25 m/s', erase=..., seed=...)
-stop at 0.00016 s
+  description "Partitions at 2.5 and 25 m/s: the atom lags the bath, the work falls to 0.88 and 0.60 kT ln 2 and the erasure rises to 1.03 and 1.33. A fast demon loses more than it wins, as every engine run fast does."
+  follow "At 25 m/s"
+  view systems
 
+tier 12
+
+axes 1
+step 4e-08 s
+
+szilard_engine "At 2.5 m/s"
+  temperature 300.0 K
+  length 1e-06 m
+  piston_speed 2.5 m/s
+  erase on
+  seed 1
+szilard_engine "At 25 m/s"
+  temperature 300.0 K
+  length 1e-06 m
+  piston_speed 25.0 m/s
+  erase on
+  seed 2
+
+stop at 0.00016 s

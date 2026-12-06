@@ -1,18 +1,83 @@
 scene "Loschmidt's gas run backwards"
-axes 2
-tier 12
-step 2e-12 s
-# not yet: add_gas('Turned at 10 ps', seed=..., low=..., arithmetic=...)
-# not yet: reverse_gas('Turned at 10 ps', at=...)
-# not yet: add_gas('Turned at 20 ps', seed=..., low=..., arithmetic=...)
-# not yet: reverse_gas('Turned at 20 ps', at=...)
-# not yet: add_gas('Turned at 30 ps', seed=..., low=..., arithmetic=...)
-# not yet: reverse_gas('Turned at 30 ps', at=...)
-# not yet: add_gas('Turned at 40 ps', seed=..., low=..., arithmetic=...)
-# not yet: reverse_gas('Turned at 40 ps', at=...)
-# not yet: add_gas('Turned at 60 ps', seed=..., low=..., arithmetic=...)
-# not yet: reverse_gas('Turned at 60 ps', at=...)
-# not yet: add_gas('Turned at 80 ps', seed=..., low=..., arithmetic=...)
-# not yet: reverse_gas('Turned at 80 ps', at=...)
-stop at 1.6e-10 s
+  description "Six copies of one gas of 100 argon-like discs, in proven ranges, each turned round after 10 to 80 ps and run as long again. Every disc still proven comes back to its start within its range; past a few meetings per disc no proof survives the trip, and the rest miss by up to diameters."
+  view plane
 
+tier 12
+
+axes 2
+step 2e-12 s
+
+# not yet: reverse_gas(name='Turned at 10 ps', at=1e-11 s)
+# not yet: reverse_gas(name='Turned at 20 ps', at=2e-11 s)
+# not yet: reverse_gas(name='Turned at 30 ps', at=3e-11 s)
+# not yet: reverse_gas(name='Turned at 40 ps', at=4e-11 s)
+# not yet: reverse_gas(name='Turned at 60 ps', at=6e-11 s)
+# not yet: reverse_gas(name='Turned at 80 ps', at=8e-11 s)
+gas "Turned at 10 ps"
+  count 100
+  size (2.13e-08 m, 2.13e-08 m)
+  temperature 273.15 K
+  mass 6.6335e-26 kg
+  diameter 3.4e-10 m
+  seed 1
+  low (0.0 m, 0.0 m)
+  start maxwellian
+  walls specular
+  arithmetic ranges
+gas "Turned at 20 ps"
+  count 100
+  size (2.13e-08 m, 2.13e-08 m)
+  temperature 273.15 K
+  mass 6.6335e-26 kg
+  diameter 3.4e-10 m
+  seed 1
+  low (2.5e-08 m, 0.0 m)
+  start maxwellian
+  walls specular
+  arithmetic ranges
+gas "Turned at 30 ps"
+  count 100
+  size (2.13e-08 m, 2.13e-08 m)
+  temperature 273.15 K
+  mass 6.6335e-26 kg
+  diameter 3.4e-10 m
+  seed 1
+  low (5e-08 m, 0.0 m)
+  start maxwellian
+  walls specular
+  arithmetic ranges
+gas "Turned at 40 ps"
+  count 100
+  size (2.13e-08 m, 2.13e-08 m)
+  temperature 273.15 K
+  mass 6.6335e-26 kg
+  diameter 3.4e-10 m
+  seed 1
+  low (0.0 m, 2.5e-08 m)
+  start maxwellian
+  walls specular
+  arithmetic ranges
+gas "Turned at 60 ps"
+  count 100
+  size (2.13e-08 m, 2.13e-08 m)
+  temperature 273.15 K
+  mass 6.6335e-26 kg
+  diameter 3.4e-10 m
+  seed 1
+  low (2.5e-08 m, 2.5e-08 m)
+  start maxwellian
+  walls specular
+  arithmetic ranges
+gas "Turned at 80 ps"
+  count 100
+  size (2.13e-08 m, 2.13e-08 m)
+  temperature 273.15 K
+  mass 6.6335e-26 kg
+  diameter 3.4e-10 m
+  seed 1
+  low (5e-08 m, 2.5e-08 m)
+  start maxwellian
+  walls specular
+  arithmetic ranges
+
+stop at 1.6e-10 s

@@ -1,7 +1,12 @@
 scene "Carbon dioxide and van der Waals's equation"
-axes 1
-tier 12
-step 0.5 s
-# not yet: add_van_der_waals('Carbon dioxide at 0 C', critical=...)
-stop at 100.0 s
+  description "Carbon dioxide at 0 degrees Celsius, compressed: van der Waals's equation, fitted to its critical temperature and pressure, condenses it at 4.73 MPa against the measured 3.49 MPa, and puts its critical density at 342 kg/m^3 against 467.6."
+  follow "Carbon dioxide at 0 C"
+  view systems
 
+tier 12
+
+axes 1
+step 0.5 s
+
+# not yet: add_van_der_waals(name='Carbon dioxide at 0 C', temperature=0.8981409813361602, volume=4.0, legs=[(100.0, 0.8981409813361602, 0.5)], critical=(304.1282, 7377300.0))
+stop at 100.0 s

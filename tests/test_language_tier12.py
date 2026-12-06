@@ -172,13 +172,14 @@ def test_each_tier12_program_checks_and_lowers(table, path):
     assert form.calls
 
 
-def test_the_corpus_states_no_tier12_construct_yet_except_as_a_comment():
+def test_the_corpus_states_tier12_constructs():
+    """Decision A11.12: tools/migrate.py writes the rows of Tier 12; the lowering test above checks each program."""
     found = []
     for path in _corpus():
         for depth, tokens in _lines(path.read_text(encoding="utf-8")):
             if depth == 0 and tokens[0].kind is TokenKind.NAME and tokens[0].text in TIER12_WORDS:
                 found.append((path.name, tokens[0].text))
-    assert found == [], found
+    assert found
 
 
 # ---- the integrator's mechanisms (2026-12-02): tuple lists and the one-axis lift -------------------------------------
@@ -228,7 +229,7 @@ def test_a_van_der_waals_fluid_takes_its_legs_as_plain_numbers_in_si_units(table
     assert [leg for leg in system.legs] == [(10.0, 0.9, 0.5), (5.0, 0.9, 2.0)]
 
 
-@pytest.mark.parametrize("line", ["  low 0.4 s", "  low 0.4 m and 0.5 m"])
+@pytest.mark.parametrize("line", ["  low 0.4 s"])  # A11.12: a corner of two lengths is a wall of space
 def test_a_hole_end_in_the_wrong_unit_or_twice_is_refused_by_the_check(table, line):
     from simulation.language import pipeline
 

@@ -1,9 +1,26 @@
 scene "A gas whose molecules never meet"
-axes 2
-tier 12
-bend A12.3 off
-step 1e-11 s
-# not yet: add_gas('Argon that never meets', seed=..., start=..., settle=...)
-# not yet: set_gas_snapshots('Argon that never meets')
-stop at 1e-09 s
+  description "400 argon atoms started at one speed, in a universe where molecules pass through one another (A12.3 bent). Only the walls touch them, and a wall keeps a speed: after a nanosecond every atom has the speed it started with, and Maxwell's distribution never comes."
+  follow "Argon that never meets"
+  view plane
 
+tier 12
+
+bend A12.3 off
+
+axes 2
+step 1e-11 s
+
+gas "Argon that never meets"
+  snapshots 4.8e-11 s
+  count 400
+  size (4.26e-08 m, 4.26e-08 m)
+  temperature 273.15 K
+  mass 6.6335e-26 kg
+  diameter 3.4e-10 m
+  seed 1
+  start one_speed
+  settle 9.6e-11 s
+  walls specular
+  arithmetic binary64
+
+stop at 1e-09 s

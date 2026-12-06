@@ -1,7 +1,19 @@
 scene "Every arrangement counted"
-axes 1
-tier 12
-step 1.0 s
-# not yet: add_einstein_solids('Three and three', seed=..., hops=...)
-stop at 20000.0 s
+  description "Two solids of three oscillators share six quanta in 462 arrangements. A long run visits each equally often, so the first solid holds 3 quanta on average, and the start, all six in the first, recurs in 28 of every 462 ticks."
+  follow "Three and three"
+  view systems
 
+tier 12
+
+axes 1
+step 1.0 s
+
+einstein_solids "Three and three"
+  first 3
+  second 3
+  quanta_first 6
+  quanta_second 0
+  seed 1
+  hops 1
+
+stop at 20000.0 s

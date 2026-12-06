@@ -1,14 +1,46 @@
 scene "Heat across a gas, at two densities"
-axes 2
-tier 12
-step 5e-11 s
-# not yet: add_gas('Packing 0.010', seed=..., low=..., settle=...)
-# not yet: set_gas_wall('Packing 0.010', 'left wall', 'thermal')
-# not yet: set_gas_wall('Packing 0.010', 'right wall', 'thermal')
-# not yet: set_gas_snapshots('Packing 0.010')
-# not yet: add_gas('Packing 0.005', seed=..., low=..., settle=...)
-# not yet: set_gas_wall('Packing 0.005', 'left wall', 'thermal')
-# not yet: set_gas_wall('Packing 0.005', 'right wall', 'thermal')
-# not yet: set_gas_snapshots('Packing 0.005')
-stop at 1.2e-08 s
+  description "Argon discs between a wall at 450 K and one at 150 K, 150 nm apart, at two densities: heat flows from hot to cold at a rate set by the gradient, Fourier's law, and the conductivity is the same at both densities, as Chapman and Enskog's theory says and as Maxwell found for the viscosity of air from half an inch to 30 inches of mercury."
+  follow "Packing 0.010"
+  view plane
 
+tier 12
+
+axes 2
+step 5e-11 s
+
+gas "Packing 0.010"
+  wall left_wall thermal
+    temperature 450.0 K
+  wall right_wall thermal
+    temperature 150.0 K
+  snapshots 5e-11 s
+  count 330
+  size (1.5e-07 m, 2e-08 m)
+  temperature 300.0 K
+  mass 6.6335e-26 kg
+  diameter 3.4e-10 m
+  seed 1
+  low (0.0 m, 0.0 m)
+  start maxwellian
+  settle 1.5e-09 s
+  walls specular
+  arithmetic binary64
+gas "Packing 0.005"
+  wall left_wall thermal
+    temperature 450.0 K
+  wall right_wall thermal
+    temperature 150.0 K
+  snapshots 5e-11 s
+  count 165
+  size (1.5e-07 m, 2e-08 m)
+  temperature 300.0 K
+  mass 6.6335e-26 kg
+  diameter 3.4e-10 m
+  seed 1
+  low (0.0 m, 3e-08 m)
+  start maxwellian
+  settle 1.5e-09 s
+  walls specular
+  arithmetic binary64
+
+stop at 1.2e-08 s

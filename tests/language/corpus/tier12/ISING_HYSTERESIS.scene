@@ -1,12 +1,36 @@
 scene "A magnet remembers its field"
-axes 1
-tier 12
-step 1e-11 s
-# not yet: add_spin_lattice('Below t_c, t = 1.5', field=..., start=..., seed=..., sweep_time=...)
-# not yet: ramp_spin_field('Below t_c, t = 1.5')
-# not yet: ramp_spin_field('Below t_c, t = 1.5')
-# not yet: add_spin_lattice('Above t_c, t = 3', field=..., start=..., seed=..., sweep_time=...)
-# not yet: ramp_spin_field('Above t_c, t = 3')
-# not yet: ramp_spin_field('Above t_c, t = 3')
-stop at 1.7e-09 s
+  description "A field swept from +0.6 to -0.6 and back: below t_c the magnetization holds on until the field is strongly against it and then turns over at once, tracing a loop; above t_c it follows the field, and the loop closes."
+  follow "Below t_c, t = 1.5"
+  view systems
 
+tier 12
+
+axes 1
+step 1e-11 s
+
+# not yet: ramp_spin_field(name='Below t_c, t = 1.5', start=1e-10 s, end=8e-10 s, field_from=0.6, field_to=-0.6)
+# not yet: ramp_spin_field(name='Below t_c, t = 1.5', start=9e-10 s, end=1.6e-09 s, field_from=-0.6, field_to=0.6)
+# not yet: ramp_spin_field(name='Above t_c, t = 3', start=1e-10 s, end=8e-10 s, field_from=0.6, field_to=-0.6)
+# not yet: ramp_spin_field(name='Above t_c, t = 3', start=9e-10 s, end=1.6e-09 s, field_from=-0.6, field_to=0.6)
+spin_lattice "Below t_c, t = 1.5"
+  side 32
+  temperature 1.5
+  axes 2
+  field 0.6
+  algorithm metropolis
+  start up
+  seed 11
+  sweep_time 1e-12 s
+  settle 200
+spin_lattice "Above t_c, t = 3"
+  side 32
+  temperature 3.0
+  axes 2
+  field 0.6
+  algorithm metropolis
+  start up
+  seed 12
+  sweep_time 1e-12 s
+  settle 200
+
+stop at 1.7e-09 s

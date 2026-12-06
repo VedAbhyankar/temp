@@ -1,7 +1,17 @@
 scene "Ehrenfest's urns empty one into the other"
-axes 1
-tier 12
-step 1.0 s
-# not yet: add_urns('100 balls', seed=...)
-stop at 4000.0 s
+  description "100 balls start in one urn; each tick one ball, chosen at random, changes urn. The count falls as 50 + 50 (0.98)^t and then wanders about 50 by 5: the second law as a tendency."
+  follow "100 balls"
+  view systems
 
+tier 12
+
+axes 1
+step 1.0 s
+
+urns "100 balls"
+  count 100
+  in_first 100
+  seed 1
+  moves 1
+
+stop at 4000.0 s

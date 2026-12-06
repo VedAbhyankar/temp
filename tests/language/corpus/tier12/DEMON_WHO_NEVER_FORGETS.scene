@@ -1,7 +1,18 @@
 scene "A demon who never forgets"
-axes 1
-tier 12
-step 1e-06 s
-# not yet: add_szilard_engine('A demon who never forgets', erase=..., seed=...)
-stop at 0.001 s
+  description "The same engine, its memory never wiped: 1000 turns draw 0.996 kT ln 2 of work each from a single bath, the second law broken, until the reader counts the 1000 bits the demon has written and must one day erase."
+  follow "A demon who never forgets"
+  view systems
 
+tier 12
+
+axes 1
+step 1e-06 s
+
+szilard_engine "A demon who never forgets"
+  temperature 300.0 K
+  length 1e-06 m
+  piston_speed 0.5 m/s
+  erase off
+  seed 1
+
+stop at 0.001 s

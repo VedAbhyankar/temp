@@ -1,7 +1,21 @@
 scene "A chain of spins never orders"
-axes 1
-tier 12
-step 1e-11 s
-# not yet: add_spin_lattice('A ring of 256 at t = 0.8', axes=..., start=..., seed=..., sweep_time=...)
-stop at 4e-09 s
+  description "A ring of 256 spins started all up at kT/J = 0.8 breaks into domains: each wall costs 2J and gains k ln N of entropy, so at any temperature walls appear and the magnetization falls to zero. The correlation length is the exact 6.08 sites."
+  follow "A ring of 256 at t = 0.8"
+  view systems
 
+tier 12
+
+axes 1
+step 1e-11 s
+
+spin_lattice "A ring of 256 at t = 0.8"
+  side 256
+  temperature 0.8
+  axes 1
+  algorithm metropolis
+  start up
+  seed 13
+  sweep_time 1e-12 s
+  settle 200
+
+stop at 4e-09 s

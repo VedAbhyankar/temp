@@ -1,7 +1,28 @@
 scene "Einstein's relation: the wandering and the drift"
-axes 2
-tier 12
-step 7e-11 s
-# not yet: add_einstein_pairs('Heavy disc', step=..., settle=..., duration=..., start=..., pairs=..., seed=..., stored=...)
-stop at 0.0000000084 s +- 0.000000000000000000000002 s
+  description "A disc ten times argon's mass and five times its width among 521 argon-like discs at 273.15 K, in 120 pairs of runs: free, it wanders, and its mean squared displacement gives D; pushed by a steady 6 pN, it drifts, and its mean drift gives the mobility. D / mu is k T within the run's standard error, as Einstein's relation of 1905 says, and Epstein's drag for a disc in a thin gas sets both within a factor the run reads."
+  follow "Heavy disc"
+  view systems
 
+tier 12
+
+axes 2
+step 7e-11 s
+
+einstein_pairs "Heavy disc"
+  light_count 521
+  size (2.4e-08 m, 1.97e-08 m)
+  temperature 273.15 K
+  light_mass 6.6335e-26 kg
+  light_diameter 3.4e-10 m
+  heavy_mass 6.6335e-25 kg
+  heavy_diameter 1.7e-09 m
+  force 6e-12 N
+  tick 1e-12 s
+  settle 1e-11 s
+  duration 6e-11 s
+  start (9.9e-09 m, 9.85e-09 m)
+  pairs 120
+  seed 1
+  stored einstein_relation_seed1
+
+stop at 8.4e-09 s (8.399999999999997e-09 to 8.400000000000002e-09)

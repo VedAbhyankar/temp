@@ -1,8 +1,22 @@
 scene "Grains no molecule kicks"
-axes 1
-tier 12
-bend A12.90 off
-step 30.0 s
-# not yet: add_brownian_grains('Grains no molecule kicks', axes=..., seed=...)
-stop at 300.0 s
+  description "A universe whose liquid passes through its grains (A12.90 bent): each grain keeps the velocity it had at 20 C and flies straight, 13 cm an axis in 30 s. The distance grows in proportion to t, and Einstein's relation counts no atoms."
+  follow "Grains no molecule kicks"
+  view systems
 
+tier 12
+
+bend A12.90 off
+
+axes 1
+step 30.0 s
+
+brownian_grains "Grains no molecule kicks"
+  count 500
+  radius 3.67e-07 m
+  temperature 293.15 K
+  viscosity 0.001 kg/(m s)
+  interval 30.0 s
+  seed 1
+  axes 2
+
+stop at 300.0 s

@@ -478,6 +478,69 @@ def relativity(world, groups, scene=None, names=None):
     return lines
 
 
+STATISTICAL_KINDS = ("langevin", "markov", "map", "state", "event", "noisy wall", "moving wall")
+
+
+def statistics_section(world, scene=None):
+    """Tier 12 (decision A11.13): the statistical worlds. A gas is billiards, variational; its place on the tree's grain
+    axis is read from the run: Kn = lambda / L and 1/sqrt(N). Brownian grains: the Onsager-Machlup action of each step,
+    S = |dx|^2 / (4 D dt) an axis, read from the run; its mean is 1/2 where the walk is the engine's Gaussian. The
+    rest is labelled noise with its source."""
+    from physics.thermodynamics import kinetic
+    pairs = [("billiards", "a gas of hard discs: L = sum 1/2 m |v|^2, contacts and still walls unilateral constraints "
+                           "(variational); the statistics come from the seeded start"),
+             ("Onsager-Machlup", "a path x(t) of dx = sqrt(2 D) dW has probability ~ exp(-S), S = integral |x_dot|^2 / "
+                                 "(4 D) dt; a step dx in dt has S = |dx|^2 / (4 D dt) an axis, mean 1/2 (chi-square)"),
+             ("noise", "a thermal wall, a Markov rule and a Brownian kick draw from the seeded generator: "
+                       "non-variational, no L")]
+    lines = table.keys(pairs)
+    rows = []
+    for part in world.nonvariational:
+        if part.kind in STATISTICAL_KINDS:
+            rows.append((part.kind, part.label))
+    if rows:
+        lines += [""] + table.columns(("kind", "what"), rows)
+    if scene is None:
+        return lines
+    grains = []
+    for system in getattr(scene, "systems", lambda: [])():
+        if getattr(system, "kind", None) != "brownian grains" or not system.kicks or not system.steps:
+            continue
+        dt, d = system.interval.value, system.diffusion
+        actions = [c * c / (4.0 * d * dt) for c in (x for tick in system.steps for step in tick for x in step)]
+        n = len(actions)
+        mean = math.fsum(actions) / n
+        spread = math.sqrt(math.fsum((a - mean) ** 2 for a in actions) / (n - 1) / n)
+        z = (mean - 0.5) / spread
+        rows_g = (system.name, f"{n}", f"{mean:.5f} +- {spread:.5f}",
+                  f"{z:+.1f} sigma", "agree" if abs(z) < 3.0 else ("disagree" if abs(z) >= 5.0 else "between"))
+        grains.append(rows_g)
+    if grains:
+        lines += [""] + table.columns(("grains", "steps x axes", "mean S a step and an axis", "from 1/2",
+                                       "3 sigma agree, 5 disagree"), grains)
+    gases = []
+    for part in world.terms:
+        if part.kind != "gas":
+            continue
+        name = part.data["name"].text
+        try:
+            gas = scene.gas(name)
+        except (KeyError, ValueError, AttributeError):
+            continue
+        size = [float(getattr(x, "value", x)) for x in gas.size]
+        density = gas.count / math.prod(size)
+        sigma = float(getattr(gas.diameter, "value", gas.diameter))
+        free = kinetic.mean_free_path(gas.axes, density, sigma)
+        kn = free / min(size)
+        root = 1.0 / math.sqrt(gas.count)
+        grain = "particles" if kn > 0.1 or root > 0.1 else "continuum within Kn^2 and 1/sqrt(N)"
+        gases.append((name, f"{gas.count}", f"{free:.3g} m", f"{kn:.3g}", f"{kn * kn:.2g}", f"{root:.3g}", grain))
+    if gases:
+        lines += [""] + table.columns(("gas", "N", "free path", "Kn", "Kn^2", "1/sqrt(N)", "grain (the tree's axis)"),
+                                      gases)
+    return lines
+
+
 def moving_charges(scene):
     """Tier 11c (decision A11.5): the driven charges. Each field is the retarded solution of the field's Euler-Lagrange
     equations, Lienard and Wiechert's potentials; the engine evaluates E by its closed form, and the check takes
@@ -725,6 +788,8 @@ def report(world, scene=None, names=None):
         sections.append(("Circuits (Faraday)", circuits(world, groups)))  # Tier 11b (decision A10.3)
     if any(t.kind == "field" for t in world.terms):  # Tier 11c (decision A10.4)
         sections.append(("Fields (Maxwell)", fields(world)))
+    if any(t.kind == "gas" for t in world.terms) or any(p.kind in STATISTICAL_KINDS for p in world.nonvariational):
+        sections.append(("Statistics (Onsager-Machlup)", statistics_section(world, scene)))  # decision A11.13
     if scene is not None and getattr(getattr(scene, "moving_fields", None), "charges", None):  # decision A11.5
         sections.append(("Moving charges (Lienard-Wiechert)", moving_charges(scene)))
     if any(t.kind in ("ray", "fermat path", "waves") for t in world.terms):  # Tier 11d (decision A10.5)

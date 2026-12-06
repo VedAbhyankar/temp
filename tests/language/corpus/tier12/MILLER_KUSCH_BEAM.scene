@@ -1,9 +1,28 @@
 scene "Atoms leaving an oven through a hole"
-axes 3
-tier 12
-step 5e-11 s
-# not yet: add_gas('Thallium', seed=..., walls_kind=..., wall_temperature=..., settle=...)
-# not yet: set_gas_hole('Thallium', 'right wall')
-# not yet: set_gas_snapshots('Thallium')
-stop at 2e-09 s
+  description "400 thallium atoms in an oven 20.2 nm across with walls at 870 K: the atoms that leave through an 8 nm hole carry the flux, their speeds weighted by v, faster than the atoms inside."
+  view solid
 
+tier 12
+
+axes 3
+step 5e-11 s
+
+gas Thallium
+  hole
+    wall right_wall
+    low 6.1e-09 m and 6.1e-09 m
+    high 1.41e-08 m and 1.41e-08 m
+  snapshots 1e-10 s
+  count 400
+  size (2.02e-08 m, 2.02e-08 m, 2.02e-08 m)
+  temperature 870.0 K
+  mass 3.3938e-25 kg
+  diameter 3.4e-10 m
+  seed 7
+  start maxwellian
+  settle 1e-10 s
+  walls thermal
+  wall_temperature 870.0 K
+  arithmetic binary64
+
+stop at 2e-09 s

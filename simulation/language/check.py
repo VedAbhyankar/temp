@@ -109,6 +109,9 @@ def slot_type(text: str, units: dict) -> SlotType:
     if text.startswith("list "):  # decision A11.1: one or more quantities of one unit, `400 nm and 700 nm`, a tuple
         unit = text[len("list "):]
         return SlotType("list", quantity=_unit_type(unit, units), unit=unit)
+    if text.startswith("components "):  # decision A11.12: as a list, made a vector of its own count (a hole's corner)
+        unit = text[len("components "):]
+        return SlotType("components", quantity=_unit_type(unit, units), unit=unit)
     if text.startswith("vector1 "):  # K23: a place on the one axis a wall leaves, written as a quantity; the Scene takes a
         unit = text[len("vector1 "):]  # vector of one component (the lowering lifts it)
         return SlotType("vector1", quantity=_unit_type(unit, units), unit=unit)
@@ -535,7 +538,7 @@ class Slots:
                 if len(group) == 1 and group[0].expression is not None:
                     self.count(name, group[0].expression)
             return
-        if slot.kind == "list":  # decision A11.1: each quantity of the list in the slot's unit
+        if slot.kind in ("list", "components"):  # decisions A11.1, A11.12: each quantity in the slot's unit
             element = SlotType("quantity", quantity=slot.quantity, unit=slot.unit)
             for group in coordinate_groups(items):
                 if len(group) == 1 and group[0].expression is not None:

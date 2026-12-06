@@ -1,7 +1,21 @@
 scene "An engine made of molecules"
-axes 1
-tier 12
-step 1e-08 s
-# not yet: add_heat_engine('Carnot engine', 'carnot', count=..., seed=...)
-stop at 8.4e-06 s
+  description "1000 argon atoms in a cylinder, worked round Carnot's cycle between baths at 600 K and 300 K by a piston at 1.75 m/s. Each turn turns 48 percent of the hot bath's heat into work, close to Carnot's 50 percent, and the first law balances rebound by rebound."
+  follow "Carnot engine"
+  view systems
 
+tier 12
+
+axes 1
+step 1e-08 s
+
+heat_engine "Carnot engine"
+  cycle carnot
+  hot 600.0 K
+  cold 300.0 K
+  size_from 1e-06 m
+  size_to 2e-06 m
+  piston_speed 1.75 m/s
+  count 1000
+  seed 1
+
+stop at 8.4e-06 s

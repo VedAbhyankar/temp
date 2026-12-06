@@ -1027,3 +1027,39 @@ proven, and the check says "kept" where the range of the difference holds 0.
 Where the scene keeps the body's own
 clock, the section shows that clock beside the tau of the interval. For a body in uniform motion the two agree. For a
 body that turns back (the twins) the clock reads less.
+
+A11.12. `tools/migrate.py --tier 12` writes 44 of 52 programs whole. Before, it wrote 28.
+
+- The row `gas` has the slots `start` (maxwellian or one_speed), `settle`, `walls`, `wall_temperature` and
+  `arithmetic` (binary64 or ranges). The row `brownian_grains` has the slot `axes`.
+- A gas is named by its name, so its walls, pistons, holes and snapshots are lines of its block.
+- `migrate.py` writes a slot of type `tuples` as `(1.0 s, 20.0 m/s) and (2.0 s, 0.0 m/s)`.
+- A slot of type `components UNIT` holds one or more quantities, and the lowering makes a vector of that count
+  (`engine_values.vector_of`). The corner of a hole uses it: a wall of a plane has one other axis, and a wall of space
+  has two. The Scene checks the count (A12.34).
+- The temperature and the field of a spin lattice are `quantity 1`, as the Scene takes them.
+
+Five programs wait: `reverse_gas`, `reverse_ring`, `ramp_spin_field`, `add_heat_engine` with `axes` and
+`add_van_der_waals` have no rows yet. Three programs of a van der Waals fluid are by hand.
+
+A11.13. Tier 12 lowers through the IR (ACTION_TIERS 0 to 9, 11a to 11d, 12 and 13b). Tier 12 is statistical. The
+action holds each part as follows.
+
+- A gas of hard discs is billiards: L = sum 1/2 m |v|^2, with each contact and each still wall a unilateral
+  constraint. The dynamics is variational. The statistics come from the seeded start (A12.23).
+- A thermal wall and a speed-keeping wall draw a speed from the seeded generator (A12.17, A12.31). This noise is
+  non-variational. A piston is a wall on a given path: a constraint that holds t and does work (A12.94).
+- Brownian grains in the limit of the walk (A12.87) follow dx = sqrt(2 D) dW. The kicks are non-variational, and
+  their source is the seeded generator (A12.67). The path has the Onsager-Machlup action
+  S = integral |x_dot|^2 / (4 D) dt: the probability of a path is proportional to exp(-S). A step dx in dt has
+  S = |dx|^2 / (4 D dt) on each axis. For the engine's Gaussian step, the mean of S is 1/2.
+- The spins, the urns, the Einstein solids, Szilard's engine and the heat engines are Markov chains of the seeded
+  generator. Kac's ring is a discrete map. The van der Waals fluid is an equation of state. None of them has an L.
+  The report labels each one with its source.
+
+The principles report has a section "Statistics (Onsager-Machlup)". For each system of grains it reads the mean S from
+the run, with its standard error. It compares this mean with 1/2 (3 sigma agree, 5 sigma disagree).
+
+For each gas the section reads the place on the tree's grain axis from the run. The columns are N, the free path
+lambda, Kn = lambda / L, Kn^2 and 1/sqrt(N). L is the shortest side of the box. Where Kn or 1/sqrt(N) is above 0.1, the gas is at the grain
+"particles". Otherwise the continuum holds within Kn^2 and 1/sqrt(N).

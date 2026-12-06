@@ -1,9 +1,39 @@
 scene "Spins below, at and above t_c"
-axes 1
-tier 12
-step 1e-11 s
-# not yet: add_spin_lattice('Cold, t = 1.8', start=..., seed=..., sweep_time=...)
-# not yet: add_spin_lattice('Critical, t = 2.269', start=..., seed=..., sweep_time=...)
-# not yet: add_spin_lattice('Hot, t = 3.2', start=..., seed=..., sweep_time=...)
-stop at 1.5e-09 s
+  description "Three 32 x 32 lattices of spins at kT/J = 1.8, 2.269 and 3.2: the cold one stays magnetized, the critical one is a froth of clusters of every size, the hot one is noise. Each energy agrees with Kaufman's exact torus."
+  follow "Critical, t = 2.269"
+  view systems
 
+tier 12
+
+axes 1
+step 1e-11 s
+
+spin_lattice "Cold, t = 1.8"
+  side 32
+  temperature 1.8
+  axes 2
+  algorithm metropolis
+  start up
+  seed 1
+  sweep_time 1e-12 s
+  settle 200
+spin_lattice "Critical, t = 2.269"
+  side 32
+  temperature 2.269
+  axes 2
+  algorithm metropolis
+  start random
+  seed 2
+  sweep_time 1e-12 s
+  settle 200
+spin_lattice "Hot, t = 3.2"
+  side 32
+  temperature 3.2
+  axes 2
+  algorithm metropolis
+  start random
+  seed 3
+  sweep_time 1e-12 s
+  settle 200
+
+stop at 1.5e-09 s

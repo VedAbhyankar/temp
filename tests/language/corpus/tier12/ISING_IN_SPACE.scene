@@ -1,9 +1,39 @@
 scene "Spins in three axes"
-axes 1
-tier 12
-step 1e-11 s
-# not yet: add_spin_lattice('16^3 at t = 4', axes=..., algorithm=..., seed=..., sweep_time=...)
-# not yet: add_spin_lattice('16^3 at t_c = 4.5115', axes=..., algorithm=..., seed=..., sweep_time=...)
-# not yet: add_spin_lattice('16^3 at t = 5', axes=..., algorithm=..., seed=..., sweep_time=...)
-stop at 5e-10 s
+  description "Lattices of 16^3 spins at kT/J = 4, 4.5115 and 5: ordered, critical and disordered. The cube orders up to kT_c/J = 4.5115, below mean field's 6, as Ferrenberg, Xu and Landau's runs of up to 1024^3 spins place it."
+  follow "16^3 at t_c = 4.5115"
+  view systems
 
+tier 12
+
+axes 1
+step 1e-11 s
+
+spin_lattice "16^3 at t = 4"
+  side 16
+  temperature 4.0
+  axes 3
+  algorithm wolff
+  start random
+  seed 14
+  sweep_time 1e-12 s
+  settle 200
+spin_lattice "16^3 at t_c = 4.5115"
+  side 16
+  temperature 4.511523
+  axes 3
+  algorithm wolff
+  start random
+  seed 15
+  sweep_time 1e-12 s
+  settle 200
+spin_lattice "16^3 at t = 5"
+  side 16
+  temperature 5.0
+  axes 3
+  algorithm wolff
+  start random
+  seed 16
+  sweep_time 1e-12 s
+  settle 200
+
+stop at 5e-10 s

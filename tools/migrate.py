@@ -449,10 +449,12 @@ def _text(row, slot, value, names):
     angle = _angle_of(kind)
     if kind == "counts":  # decision A11.6: whole numbers, one each side of `and`
         return " and ".join(str(int(n)) for n in value)
+    if kind.startswith("tuples "):  # K23: a list of tuples, `(1.0 s, 20.0 m/s) and (2.0 s, 0 m/s)` (decision A11.12)
+        return " and ".join("(" + ", ".join(_quantity(x) for x in row) + ")" for row in value)
     if kind.startswith("pair "):  # K17: two quantities, one each side of `and` (decision A11.8: a tube's extent)
         return " and ".join(_quantity(q, angle) for q in value)
-    if kind.startswith("list "):  # decision A11.1: a list of quantities, one each side of `and`
-        return " and ".join(_quantity(q, angle) for q in value)
+    if kind.startswith(("list ", "components ")):  # decisions A11.1, A11.12: a list of quantities, one each side of `and`
+        return " and ".join(_quantity(q, angle) for q in getattr(value, "components", value))
     if hasattr(value, "components") or isinstance(value, tuple):  # a tuple of quantities is a vector's components
         text = _vector(value, angle)
     else:
@@ -518,7 +520,8 @@ def _body_lines(row, own, names, form_text):
     for slot, value in own.items():
         if slot in holes or value is None or slot in (OWNER_KEY, PROPS_KEY, FORM_KEY):
             continue
-        if value is False and not row.slots.get(slot, {}).get("required", True):  # an optional switch left off is no line
+        if value is False and not row.slots.get(slot, {}).get("required", True) \
+                and row.slots.get(slot, {}).get("default") != "on":  # an optional switch left off is no line (A11.12: unless on by default)
             continue
         lines.append(f"  {slot} {_text(row, slot, value, names)}")
     for property_row, property_own in own.get(PROPS_KEY, ()):  # the properties set on the body after it was made
@@ -659,7 +662,8 @@ def _program(preset, scene, calls):
         explicit, full = _bind(method, args, kwargs)
         if not _leaves_fresh_state(method, explicit):
             kept.append((method, explicit, full, result))
-        if method in ("add_field_grid", "add_optical_table", "add_wave_bench", "carry_magnet", "add_ring"):  # A10.4, A10.5, A11.8
+        if method in ("add_field_grid", "add_optical_table", "add_wave_bench", "carry_magnet", "add_ring",
+                      "add_gas"):  # A10.4, A10.5, A11.8
             names[full["name"]] = full["name"]
         if getattr(result, "id", None) is not None and isinstance(getattr(result, "name", None), str):
             names[result.id] = result.name
