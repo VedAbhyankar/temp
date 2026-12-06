@@ -3,84 +3,86 @@ scene "The deck jump at five ship speeds"
   follow "Mark, ship 0 m/s"
   view horizontal
   no_evidence "a method case: it shows what the step, the ranges or the arithmetic do, and no measured motion is modelled"
-axes 1
+
 tier 0
+
+axes 1
 step 0.001 s
 
 body "Mark, ship 0 m/s"
+  colour 0 deg
   x 0.0 m
   v 0.0 m/s
   a 0.0 m/s^2
-
 body "Jumper forward, ship 0 m/s"
+  colour 20 deg
   x 0.0 m
   v 2.0 m/s
   a 0.0 m/s^2
-
 body "Jumper aft, ship 0 m/s"
+  colour 40 deg
   x 0.0 m
   v -2.0 m/s
   a 0.0 m/s^2
-
 body "Mark, ship 2 m/s"
+  colour 60 deg
   x 0.0 m
   v 2.0 m/s
   a 0.0 m/s^2
-
 body "Jumper forward, ship 2 m/s"
+  colour 80 deg
   x 0.0 m
   v 4.0 m/s
   a 0.0 m/s^2
-
 body "Jumper aft, ship 2 m/s"
+  colour 100 deg
   x 0.0 m
   v 0.0 m/s
   a 0.0 m/s^2
-
 body "Mark, ship 5 m/s"
+  colour 120 deg
   x 0.0 m
   v 5.0 m/s
   a 0.0 m/s^2
-
 body "Jumper forward, ship 5 m/s"
+  colour 140 deg
   x 0.0 m
   v 7.0 m/s
   a 0.0 m/s^2
-
 body "Jumper aft, ship 5 m/s"
+  colour 160 deg
   x 0.0 m
   v 3.0 m/s
   a 0.0 m/s^2
-
 body "Mark, ship 10 m/s"
+  colour 180 deg
   x 0.0 m
   v 10.0 m/s
   a 0.0 m/s^2
-
 body "Jumper forward, ship 10 m/s"
+  colour 200 deg
   x 0.0 m
   v 12.0 m/s
   a 0.0 m/s^2
-
 body "Jumper aft, ship 10 m/s"
+  colour 220 deg
   x 0.0 m
   v 8.0 m/s
   a 0.0 m/s^2
-
 body "Mark, ship 20 m/s"
+  colour 240 deg
   x 0.0 m
   v 20.0 m/s
   a 0.0 m/s^2
-
 body "Jumper forward, ship 20 m/s"
+  colour 260 deg
   x 0.0 m
   v 22.0 m/s
   a 0.0 m/s^2
-
 body "Jumper aft, ship 20 m/s"
+  colour 280 deg
   x 0.0 m
   v 18.0 m/s
   a 0.0 m/s^2
 
 stop at 0.8 s
-

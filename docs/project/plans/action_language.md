@@ -680,3 +680,8 @@ bit in q and p at the stop.
 A coordinate takes the unit of its start (rad or m), and its rate is in that unit per
 second (E449). Reason: the spring pendulum, the bead on a line, the central power and the thrown ball have lengths as
 coordinates. The Foucault pendulum and the eastward fall wait on a row for the ground of a turning planet.
+
+A8.8. Four Tier 0 programs of the corpus were stale: CLOCK_THAT_ROUNDS, CLOCK_WITHOUT_A_LEAST_COUNT, DECK_SPEED_SWEEP
+and GALILEOS_TRUNCATED_ROOTS. The presets are made from `worlds/tier0/`, and those programs changed after the corpus
+was written (a `let`, a `colour`, the gate's speed as an expression). `tools/migrate.py` was correct. The corpus now
+holds the text of `worlds/tier0/` for these four, and the test of the calls bit for bit passes.
