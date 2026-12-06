@@ -61,3 +61,26 @@ def test_ste_long_paragraph_and_clean_text():
     ste = style()
     assert [r for _, r, _ in ste.ste_file("x.md", "The mass is closed. " * 7)] == ["paragraph"]
     assert ste.ste_file("x.md", "The body moves. The force acts.\n") == []
+
+
+def test_ste_initials_and_abbreviations_do_not_end_a_sentence():
+    ste = style()
+    assert ste._ste_sentences("R. A. Hulse found the pulsar. The orbit shrinks.") == [
+        "R. A. Hulse found the pulsar.", "The orbit shrinks."]
+    assert ste._ste_sentences("See eq. (3) and fig. 2 for the drop. The body moves.") == [
+        "See eq. (3) and fig. 2 for the drop.", "The body moves."]
+    assert ste._ste_sentences("Proc. R. Soc. is the journal. The body moves.") == [
+        "Proc. R. Soc. is the journal.", "The body moves."]
+    assert ste._ste_sentences("Noether et al. proved it. The rule holds.") == [
+        "Noether et al. proved it.", "The rule holds."]
+    assert ste._ste_sentences("The mass is m. The force acts.") == ["The mass is m.", "The force acts."]
+
+
+def test_ste_skips_reference_entries():
+    ste = style()
+    cite = ('- R. A. Hulse and J. H. Taylor, "Discovery of a pulsar in a binary system with a long title that keeps '
+            'going well past the limit of the rule", *The Astrophysical Journal* 195, L51 (1975): PSR B1913+16, '
+            'the pair of neutron stars whose orbit shrinks.\n')
+    assert ste.ste_file("x.md", cite) == []
+    prose = "- The pulsar orbit shrinks as gravitational waves carry its energy away over many long and slow years of the orbit that keeps shrinking step by step.\n"
+    assert [r for _, r, _ in ste.ste_file("x.md", prose)] == ["length"]

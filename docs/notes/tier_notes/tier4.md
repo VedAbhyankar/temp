@@ -1228,7 +1228,7 @@ Rotation is Tier 6's.
 
   Sands, *The Feynman Lectures on Physics*, Vol. I (1963), Chapter 10, "Conservation of Momentum": the third law summed,
   and Huygens's argument from a moving frame. <https://www.feynmanlectures.caltech.edu/I_10.html>
-- Emmy Noether, "Invariante Variationsprobleme", *Nachr. Ges. Wiss. Göttingen, Math.-Phys. Kl.* (1918), 235–257: each
+- E. Noether, "Invariante Variationsprobleme", *Nachr. Ges. Wiss. Göttingen, Math.-Phys. Kl.* (1918), 235–257: each
   symmetry of the laws keeps a quantity, the sameness of space keeping momentum.
   <https://de.wikisource.org/wiki/Invariante_Variationsprobleme>
 - R. Descartes, *Principia Philosophiae* (1644), Part II, articles 46–52: the seven rules of collision.

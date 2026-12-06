@@ -159,7 +159,7 @@ Cavendish's limits were the ones he named: currents of air from the weights' war
 larger than his errors of reading. The question whether gravity keeps its law at a distance of inches, which he left
 open. 
 
-Modern torsion balances still disagree with one another by more than their stated errors: Q. Li and others
+Modern torsion balances still disagree with one another by more than their stated errors. Q. Li and others
 ([*Nature* 560, 582, 2018](https://doi.org/10.1038/s41586-018-0431-5)) measured G by two methods in one laboratory and
 found $6.674184 \times  10^{-11}$ and $6.674484 \times  10^{-11} \mathrm{m}^3 \mathrm{kg}^{-1} \mathrm{s}^{-2}$. Each is
 good to 11.6 parts per million and 2.7 combined standard uncertainties apart. CODATA 2018's 22 parts per million, the
@@ -192,8 +192,8 @@ $(-2.0 \pm  2.0) \times  10^{-13}$, so gravitational energy falls like any other
 An orbit measures the product G M. {{ref:eq:gravitation-three-masses}} holds G and $M_a$ only as their product. So the
 tracking of satellites gives the Earth's $G M = 3.986 004 418(8) \times  10^{14} \mathrm{m}^3/s^2$, two parts in a
 billion. The Earth's mass in kilograms, $G M/G = 5.9722 \times  10^{24} \mathrm{kg}$, is only as good as G, to 22 parts
-per million. The Sun's G M comes from the planets' orbits, radar ranging and spacecraft: 1.327 124 420 99(10) × 10²⁰
-m³/s² (IAU 2009 system of astronomical constants, B. Luzum and others,
+per million. The Sun's G M comes from the planets' orbits, radar ranging and spacecraft. Its value is 1.327 124 420
+99(10) × 10²⁰ m³/s² (IAU 2009 system of astronomical constants, B. Luzum and others,
 [*Celestial Mechanics and Dynamical Astronomy* 110, 293, 2011](https://doi.org/10.1007/s10569-011-9352-4)). So the Sun's
 $1.989 \times  10^{30} \mathrm{kg}$ of [Mercury's ellipse](preset:MERCURY_ELLIPSE) is that product over CODATA's
 $G, 1.98841 \times  10^{30} \mathrm{kg}$, rounded.
@@ -542,9 +542,9 @@ $$
 \sigma  = |T_2 - T_3| / |T_1(h) - T_2|,
 $$
 
-and from the first step at which $\sigma$ passes ½ on any of them it says that its ranges are no longer trustworthy. It
-does so until the estimate starts again (`World._remainder_share`, `World.estimate_left`, A5.6). The same table declares
-the velocities' ranges, and the same mechanism lets them escape, earlier. 
+and from the first step at which $\sigma$ passes ½ on any of them it says that its ranges are no longer trustworthy. The
+ranges stay untrusted until the estimate starts again (`World._remainder_share`, `World.estimate_left`, A5.6). The same
+table declares the velocities' ranges, and the same mechanism lets them escape, earlier.
 
 On the ellipses, forward Euler's declared velocity leaves the closed form 6 to 266 steps before its place does. The
 sandbox flags A5.6 in the Assumptions panel at that moment, and `tools/run_preset.py` prints the reading. A third column
@@ -631,7 +631,7 @@ read a series that does not converge there. What is proven below is a lower boun
 
 The radius, bounded below. On Kepler's ellipse take $a = 1$ and $G M = 1$. So the mean motion n is 1 and time is the
 mean anomaly; $\kappa  \rho$ has no dimension and does not depend on the units. Kepler's equation $t = E - e \sin  E$ is
-an entire function of E. The place, $(\cos  E - e, \sqrt{1 - e^2} \sin  E)$, is an entire function of E too, so $x(t)$
+an entire function of E. The place, $(\cos  E - e, \sqrt{1 - e^2} \sin  E)$, is an entire function of E too. So $x(t)$
 is analytic wherever the branch $E(t)$ through the real motion is.
 
 That branch can fail only over a singular value of $t(E)$. A critical value is one where
@@ -729,10 +729,10 @@ So it lies in the band between them, $|y| < y(x)$. That band holds no critical p
 $|y| = |\pm \psi  + 2\pi{}k|$, none under $y(0) = \psi$.
 
 On $\Omega$ the map has no critical point, and with no asymptotic values every path in P lifts into $\Omega$. So M maps
-$\Omega$ onto P as a covering. Since P has no holes (a plane less two rays that do not meet), one to one. Its
-inverse, the branch $F(M)$ through the real motion, is analytic on all of P. The values $i(\pm{}c - 2\pi{}k)$ with
-$k \ne  0$ that lie in P come only from outside the band, on other branches. At $e = 10, i(c - 2\pi)$ is the
-image of $F = i(\psi  + 2\pi)$, above $\Gamma$.
+$\Omega$ onto P as a covering. Since P has no holes (a plane less two rays that do not meet), one to one. Its inverse,
+the branch $F(M)$ through the real motion, is analytic on all of $P$. The values $i(\pm{}c - 2\pi{}k)$ with $k \ne  0$
+that lie in $P$ come only from outside the band, on other branches. At $e = 10, i(c - 2\pi)$ is the image of
+$F = i(\psi  + 2\pi)$, above $\Gamma$.
 
 Step 4, the radius. A disc about a real $M_0$ meets the imaginary axis in a segment centred on 0. So it lies in P
 exactly while its radius is at most $\sqrt{M_0^2 + c^2}$. The branch does meet ±ic: along the imaginary axis from 0 its
@@ -843,11 +843,11 @@ $e > 1 - 10^{-8}$, within $E = 0.001$ of their collision. It cuts the domain int
 $\kappa  \rho$ below on each from its monotone parts. We take each at the box's corner where it is least: s falls as e
 rises. M rises with E and falls with e. 
 
-R's largest value is the largest of 1 − e cos E over the box's corners in e and
-cos E. The factors $r^{-3/2}$ and $\sqrt{2/r - 1 + 3 e^2 \sin^2E / r^2}/r$ fall as r rises. Every operation rounds
-outward, toward the safe side, with `math.nextafter`: one unit in the last place after +, −, ×, ÷ and $\sqrt{}$. IEEE
-754 rounds these correctly, and four after cos, sin, arcosh and tanh, twice the error glibc states for them (Moore's
-interval arithmetic, with directed rounding).
+R's largest value is the largest of 1 − e cos E over the box's corners in e and cos $E$. The factors $r^{-3/2}$ and
+$\sqrt{2/r - 1 + 3 e^2 \sin^2E / r^2}/r$ fall as r rises. Every operation rounds outward, toward the safe side, with
+`math.nextafter`: one unit in the last place after +, −, ×, ÷ and $\sqrt{}$. IEEE 754 rounds these correctly, and four
+after cos, sin, arcosh and tanh, twice the error glibc states for them (Moore's interval arithmetic, with directed
+rounding).
 
 The engine halves each box whose bound falls short of 0.7591, along E or e, until every box clears it. There were 70 795
 boxes, after 70 792 cuts, in 1.1 s of processor time on 2026-10-08, the least box bound 0.759100. The proof runs once,
@@ -889,10 +889,10 @@ The frequency alone would not do. At periapsis of the near-radial ellipse $\omeg
 fast hyperbolic passes, while the crossing term keeps $\kappa  \rho$ up.
 
 How far inside the disc a step must stay follows from Cauchy's estimate. The step's error is analytic in h for
-$|h| < \rho$. On a circle of radius $\rho ' < \rho$ it is bounded by some M. So its coefficient of $h^k$ is at most
+$|h| < \rho$. On a circle of radius $\rho ' < \rho$ it is bounded by some $M$. So its coefficient of $h^k$ is at most
 $M/\rho '^k$ and its k-th term at most $M \lambda^k, \lambda  = h/\rho '$. Taking $\rho ' < \rho$ needs $h < \rho /2$
-strictly for $\lambda  = h/\rho ' \le  \frac{1}{2}$ to reach with some $\rho ' < \rho$. Then the bound on each term
-is at most half the bound on the one before.
+strictly for $\lambda  = h/\rho ' \le  \frac{1}{2}$ to reach with some $\rho ' < \rho$. Then the bound on each term is
+at most half the bound on the one before.
 
 The bounds on all the terms past any one add up to no more than that one's $(\frac{1}{2} + \frac{1}{4} + ... = 1)$. That
 is the factor of 2 the share's limit of ½ covers. The step must stay strictly within half the radius,
@@ -905,9 +905,9 @@ would sit above 0.37955 and let a step pass half the radius unflagged. The World
 every step, from the nominal run's state (A5.32). The shadows' later steps start inside the step, at most h from its
 start, where the radius is at least ρ − h > h. Each of their steps, h/2 or shorter, stays within half of it.
 
-From the first step whose turn reaches 0.379, or whose orbit the World flags as outside the proof, the engine says its
-ranges are no longer trustworthy. It does so for the share. It names which check rose (`World.left_by`). The Assumptions
-panel flags A5.32 beside A5.6.
+The engine says its ranges are no longer trustworthy. It says it from the first step whose turn reaches 0.379, or whose
+orbit the World flags as outside the proof. The flag holds for the share. It names which check rose (`World.left_by`).
+The Assumptions panel flags A5.32 beside A5.6.
 
 The radius of the integrator's own step. The integrator makes the runs' places. A stage of a step can meet the
 mass at a complex h nearer than the motion does. Forward and symplectic Euler take a step's pull at its start. So one
@@ -978,13 +978,14 @@ $$
 
 so d is an eigenvector with eigenvalue $\lambda_\parallel  = -p k/r^{p+1}$, every direction across d has
 $\lambda_\perp  = k/r^{p+1}$. The pull of j on i is $a_{\mathrm{ij}} = -k d/r^{p+1} = -\lambda_\perp  d$. The trace
-gives $\lambda_\perp$ without p: trace $J_{\mathrm{ij}} = \lambda_\parallel  + (n - 1) \lambda_\perp$ in n axes, so λ_⊥
-= (trace $J_{\mathrm{ij}} - \lambda_\parallel)/(n - 1)$, with λ_∥ = d·J_ij d / |d|² (`integrators.pair_pull`; in one
-axis the inverse square's Euler relation $J_{\mathrm{ij}} d = 2 a_{\mathrm{ij}}$ gives it). The pair's rate is
-$|J_{\mathrm{ij}} (v_i - v_j)| / |a_{\mathrm{ij}}|$, which under the inverse square is $\sqrt{u^2 + 3 u_r^2}/r$ for the
-relative velocity u. It is the crossing rate of the pair's two-body orbit. The boxes cover that orbit, with
-$G(m_i + m_j)$ in place of G M (in a World of the two bodies alone the frequency term reads at least
-$\sqrt{G(m_i + m_j)/r^3}$: the diagonal blocks are $J_{\mathrm{ii}} = -J_{\mathrm{ij}}$ and
+gives $\lambda_\perp$ without p. Trace $J_{\mathrm{ij}} = \lambda_\parallel  + (n - 1) \lambda_\perp$ in n axes, so λ_⊥
+= (trace $J_{\mathrm{ij}} - \lambda_\parallel)/(n - 1)$, with λ_∥ = d·J_ij d / |d|² (`integrators.pair_pull`). In one
+axis the inverse square's Euler relation $J_{\mathrm{ij}} d = 2 a_{\mathrm{ij}}$ gives it.
+
+The pair's rate is $|J_{\mathrm{ij}} (v_i - v_j)| / |a_{\mathrm{ij}}|$, which under the inverse square is
+$\sqrt{u^2 + 3 u_r^2}/r$ for the relative velocity u. It is the crossing rate of the pair's two-body orbit. The boxes
+cover that orbit, with $G(m_i + m_j)$ in place of $G M$. (In a World of the two bodies alone the frequency term reads at
+least $\sqrt{G(m_i + m_j)/r^3}$. The diagonal blocks are $J_{\mathrm{ii}} = -J_{\mathrm{ij}}$ and
 $J_{\mathrm{jj}} = -J_{\mathrm{ji}}$, so
 
 $$
@@ -994,8 +995,8 @@ $$
 and $\sqrt{|J|_F/2} \ge  ((n + 3)/4)^{1/4} \sqrt{G(m_i + m_j)/r^3}$. The off-diagonal blocks alone give only
 $((n + 3)/8)^{1/4}$ of it, 0.89 in two axes, and with a third body $J_{\mathrm{ii}}$ sums several pulls. So there the
 assumption reads the frequency term). Each body's own term divides $|(J v)_i|$ by the sum of the sizes of its pull's
-parts, $\Sigma_j |a_{\mathrm{ij}}| + |a_i - \Sigma_j a_{\mathrm{ij}}|$, the last the pull of what is not a body of the
-World (a planet held still). Under one pull it is $|a_i|$ as before, and pulls that cancel no longer shrink it.
+parts, $\Sigma_j |a_{\mathrm{ij}}| + |a_i - \Sigma_j a_{\mathrm{ij}}|$. The last part is the pull of what is not a body
+of the World (a planet held still). Under one pull it is $|a_i|$ as before, and pulls that cancel no longer shrink it.
 
 On Escape speed the turn is now 0.0351 at the first step, 2 × 11 186 m/s / 6371 km × 10 s, the fast probe's pair. The
 engine flags none of the first 60 steps (`test_pulls_that_cancel_on_a_body_leave_its_turn_to_its_pairs`). Pulls of
@@ -1059,19 +1060,23 @@ itself, $\ell  = 0$ and $r_p = 0, T$ is 0/0. The proof's $\kappa$ covers those o
 radial limit, above). So the angular bound is a corollary of the hyperbola's radius and stays out of the World's flag.
 The flag reads $h \kappa$, which is proven on every hyperbola. 
 
-The angular bound would add a second sufficient condition
-only where $\ell  > 0$. One weaker than $h \kappa$ near a radial orbit. And a body pulled by several bodies of the World
-has no single $\ell$. Reading it there needs a pair's two-body orbit, as in "Pulls that cancel".
+The angular bound would add a second condition that is enough only where $\ell  > 0$. One weaker than $h \kappa$ near a
+radial orbit. And a body pulled by several bodies of the World has no single $\ell$. Reading it there needs a pair's
+two-body orbit, as in "Pulls that cancel".
 
 The run of 2026-10-11, `python3 tools/run_preset.py ESCAPE_SPEED`: 954 steps of 10 s under Verlet, stopped at
 $t = 9540 \mathrm{s}$ when the slow probe reaches its apoapsis, $3.172 \times  10^7 \mathrm{m} = 31 720 \mathrm{km}$
 from the centre, at $v = 2.6 \mathrm{m}/\mathrm{s}$. The fast probe is then at
-$5.609 \times  10^7 \mathrm{m}, 56 088 \mathrm{km}$, at 3 769 m/s. Its angular momentum is zero. On the middle values
-its pair with the Earth is a radial escape, $e = 1$, with
-$|a| = 1.65 \times  10^{14} m (11 185.978 \mathrm{m}/\mathrm{s}$ against the escape speed
-$\sqrt{2 G M/R} = 11 185.977 9 \mathrm{m}/\mathrm{s}, G M = 3.9859 \times  10^{14} \mathrm{m}^3/s^2), a$ hyperbola
+$5.609 \times  10^7 \mathrm{m}, 56 088 \mathrm{km}$, at 3 769 m/s. Its angular momentum is zero.
+
+On the middle values
+its pair with the Earth is a radial escape, $e = 1$, with $|a| = 1.65 \times  10^{14} m$
+($11 185.978 \mathrm{m}/\mathrm{s}$ against the escape speed
+$\sqrt{2 G M/R} = 11 185.977 9 \mathrm{m}/\mathrm{s}, G M = 3.9859 \times  10^{14} \mathrm{m}^3/s^2$). It is a hyperbola
 covered by the proof at every place under the assumption that the nearest mass sets the radius. G's standard
-uncertainty, $2.2 \times  10^{-5}$ of it, moves the escape speed by 0.12 m/s. So across G's range the pair is a
+uncertainty, $2.2 \times  10^{-5}$ of it, moves the escape speed by 0.12 m/s.
+
+So across G's range the pair is a
 hyperbola or a radial ellipse. At G one standard uncertainty high, $1/a = 6.9 \times  10^{-12} /m$ and the launch lies
 at $E = 0.0094$, inside the proof. Only within $2.7 \times  10^{-7}$ of G's middle value, above it, where
 $1/a < 7.8 \times  10^{-14} /m$, does the launch fall in the ellipses' corner E < 0.001 that the proof leaves out.
@@ -1122,12 +1127,13 @@ and Verlet comes on a run whose first turn passes the limit. The closest is Verl
 0.392 against 0.379, which misses at step 1980.
 
 Under forward Euler twelve misses come with every turn under the limit, and $\sigma$ rises before each: the run's
-spiral, read by the share. On four of them the run's own orbit turns unbound within its first six steps $(e = 0.7$ at
-200 steps, 0.8 at 400, 0.9 at 1000 and 2000): at periapsis forward Euler keeps the body's speed while its distance
-grows, and on $e = 0.9$ at 1000 steps one step takes 1/a from 0.1 /m to −0.0105 /m, the energy past zero. Before the
-hyperbolas were proven the World flagged these four at that step as outside the proof. The run's hyperbola is now inside
-it, and $\sigma$ flags them at steps 143, 280, 585 and 1467, before their misses at 170, 324, 698 and 1631. The share
-reads a run leaving its true orbit.
+spiral, read by the share. On four of them the run's own orbit turns unbound within its first six steps ($e = 0.7$ at
+200 steps, 0.8 at 400, 0.9 at 1000 and 2000). At periapsis forward Euler keeps the body's speed while its distance
+grows. On $e = 0.9$ at 1000 steps one step takes $1/a$ from 0.1 /m to −0.0105 /m, the energy past zero.
+
+Before the hyperbolas were proven the World flagged these four at that step as outside the proof. The run's hyperbola is
+now inside it, and $\sigma$ flags them at steps 143, 280, 585 and 1467, before their misses at 170, 324, 698 and 1631.
+The share reads a run leaving its true orbit.
 
 The turn reads only whether the run's own series converges.
 
@@ -1195,14 +1201,14 @@ $K_{ij} = D^2a[(u_i, r_i), (u_j, r_j)]$, by two nested seeds. Each column takes 
 $c h (A u_i + B r_i)$, and $w_{ij}$'s gains $c h (A w_{ij} + K_{ij})$. What no column holds is the kick's remainder,
 bounded on each velocity by |c h| (E + X + P):
 
-- E, the third order. We work $K_{ij}$ on a box. The nominal places widened on each axis by F + Q + R. This holds every
-  place the true run can be in, with every parameter over its range. So the radius of $K_{ij}$ bounds how far the second
-  derivative anywhere in the box can be from the middle used. E = ½ Σᵢⱼ (the radius of $K_{ij})$.
+- E, the third order. We work $K_{ij}$ on a box. The nominal places widened on each axis by $F + Q + R$. This holds
+  every place the true run can be in, with every parameter over its range. So the radius of $K_{ij}$ bounds how far the
+  second derivative anywhere in the box can be from the middle used. E = ½ Σᵢⱼ (the radius of $K_{ij})$.
 - X, the slopes' spread. The second order and the rest move with the slope $A(\xi)$ at some place $\xi$ of the box,
-  where the columns used A. By the mean value theorem $|A(\xi) - A| \le  \Sigma_k H_k |\xi_k - \hat{x}_k|$, with $H_k$
-  the size of the Hessian $\partial^2a/\partial{}x_k\partial{}x$ over the box, by two nested seeds along each pair of
-  coordinates. X is that spread times Q + R. Where X leads the remainder, the World works it both ways, by the Hessian
-  and by the slopes evaluated over the whole box. 
+  where the columns used $A$. By the mean value theorem $|A(\xi) - A| \le  \Sigma_k H_k |\xi_k - \hat{x}_k|$. Here $H_k$
+  is the size of the Hessian $\partial^2a/\partial{}x_k\partial{}x$ over the box, bounded by two nested seeds along each
+  pair of coordinates. $X$ is that spread times $Q + R$. Where $X$ leads the remainder, the World works it both ways, by
+  the Hessian and by the slopes evaluated over the whole box.
 
 It keeps the smaller. Elsewhere the second alone, which for three
   bodies in a plane takes 6 evaluations of the pull where the Hessian takes 21.
@@ -1349,8 +1355,8 @@ is used.
 
 1. The signed area of a triangle. For the triangle with corners $O = (0, 0), A = (x_1, p_1)$ and $B = (x_2, p_2)$, write
    A and B as vectors with a third component 0. Their cross product A × B has the third-axis component
-   $x_1 p_2 - x_2 p_1$ and no other. Its size is $|A| |B| \sin  \phi, \phi$ the angle from A to B. The base |A| times
-   the height $|B| \sin  \phi$, twice the triangle's area. So the triangle's signed area is
+   $x_1 p_2 - x_2 p_1$ and no other. Its size is $|A| |B| \sin  \phi, \phi$ the angle from $A$ to $B$. The base $|A|$
+   times the height $|B| \sin  \phi$ is twice the triangle's area. So the triangle's signed area is
    $\frac{1}{2} (x_1 p_2 - x_2 p_1)$, positive when B lies counterclockwise from A and negative otherwise.
 
 2. The shoelace formula. For three corners $P_1, P_2, P_3$ the three signed triangles from O add to
@@ -1391,28 +1397,32 @@ $a d e h - a d f g + b c f g - b c e h = a d (e h - f g) - b c (e h - f g) = (a 
 same in pictures: N scales areas by det N, then M by det M.
 
 5. The Jacobian of a map that is not linear. The limit that makes it an area. A map $\Phi$ with continuous second
-   derivatives satisfies $\Phi (z + \delta) = \Phi (z) + J(z) \delta  + R$, with $|R| \le  \frac{1}{2} C |\delta |^2, C$
-   the largest second derivative over the region (Taylor's theorem with remainder). Cover a region by squares of side s.
-   The image of the square at z lies within ½ C s² (twice, for its far corner at distance $\sqrt{2} \mathrm{s})$ of the
-   parallelogram Φ(z) + J(z)(square − z), whose area is $|\det  J(z)| s^2$ by fact 3.
+   derivatives satisfies $\Phi (z + \delta) = \Phi (z) + J(z) \delta  + R$. The remainder obeys
+   $|R| \le  \frac{1}{2} C |\delta |^2, C$, the largest second derivative over the region (Taylor's theorem with
+   remainder).
+
+Cover a region by squares of side s. The image of the square at $z$ lies within $\frac{1}{2} C s^2$ of
+   the parallelogram $\Phi(z) + J(z)(\mathrm{square} - z)$. For its far corner, at distance ($\sqrt{2} \mathrm{s}$), the
+   bound is twice that. The parallelogram's area is $|\det  J(z)| s^2$ by fact 3.
 
    The two differ in area by at most the strip of width $C s^2$ along a perimeter of about 4 s |J|, of order
    $C |J| s^3$. With about $A / \mathrm{s}^2$ squares the whole differs by order C |J| A s, which falls to zero with s.
-   In the limit, the area of $\Phi (R)$ is ∬_R |det J| dx dp, for $a \Phi$ that is one to one on R. Composing two maps,
-   $\Phi_2(\Phi_1(z + \delta)) = \Phi_2(\Phi_1(z) + J_1 \delta  + O(\delta^2)) = \Phi_2(\Phi_1(z)) + J_2 J_1 \delta  + O(\delta^2)$:
-   the Jacobian of a composition is the product of the Jacobians (the chain rule), and with fact 4 its determinant is
+   In the limit, the area of $\Phi (R)$ is ∬_R |det J| dx dp, for $a \Phi$ that is one to one on $R$. Composing two maps
+   gives
+   $\Phi_2(\Phi_1(z + \delta)) = \Phi_2(\Phi_1(z) + J_1 \delta  + O(\delta^2)) = \Phi_2(\Phi_1(z)) + J_2 J_1 \delta  + O(\delta^2)$.
+   The Jacobian of a composition is the product of the Jacobians (the chain rule), and with fact 4 its determinant is
    the product of theirs.
 
 6. Cavalieri's principle. The area of a region R is ∬_R dx dp. Taken slice by slice, it is
-   $\int  L(x) \mathrm{d}x, L(x)$ the length of R's slice at x (the double integral as an iterated one, Fubini's theorem
-   for a bounded region). Two regions whose slices at every x have the same length have the same area. This holds
+   $\int  L(x) \mathrm{d}x, L(x)$ the length of R's slice at x. This is the double integral as an iterated one, Fubini's
+   theorem for a bounded region. Two regions whose slices at every x have the same length have the same area. This holds
    wherever along its line each slice sits.
 
 The reading measures the polygon through the patch's edge points, and fact 2 gives that polygon's area exactly. Where
 the map is linear the image of a polygon is a polygon (fact 3) and the reading is the image's area to rounding. Where it
 is not, the edges curve between the points. The polygon's chords cut off a strip of order the curvature times the square
-of the spacing along each edge, the error of stopping short of the limit in fact 5. The stiffening spring below measures
-it.
+of the spacing along each edge. That strip is the error of stopping short of the limit stated as fact 5. The stiffening
+spring below measures it.
 
 #### A kick is a vertical shear
 
@@ -1446,7 +1456,7 @@ $$
 
 and its determinant is $1 \cdot  1 - 0 \cdot  c h F'(x) = 1$. The change of variables in a double integral says that the
 image of a region R has area ∬_R |det J| dx dp. With $\det  J = 1$ at every point, the image's area is ∬_R dx dp, the
-area of R. "The Jacobian determinant is 1" means exactly this: the map moves every region to one of the same area.
+area of $R$. "The Jacobian determinant is 1" means exactly this: the map moves every region to one of the same area.
 
 #### A drift is a horizontal shear
 
@@ -1749,8 +1759,8 @@ The range of the law, each idealization named with its limit:
 - Points, or spheres. A sphere whose density depends on the radius alone pulls outside itself as a point at its centre
   (Principia, Book I, Prop. 71). The Sun is round to a part in $10^5$, and its flattening's pull falls off as $1/r^4$.
 - Forces at once (A5.1). Newton's law of gravitation takes the place of Einstein's. Mercury's perihelion turns by
-  $43'' a$ century more than the planets' pulls give, about $10^{-7}$ of the angle it turns through in a century (415
-  turns), a figure the book's Epilogue sets beside its measurement.
+  $43'' a$ century more than the planets' pulls give. That is about $10^{-7}$ of the angle it turns through in a century
+  (415 turns). The book's Epilogue sets that figure beside its measurement.
 
 Kepler's distances, measured to a few parts in a thousand, see none of these; the next section sets them beside the law.
 
@@ -1887,11 +1897,12 @@ Each source raises a bulge of the form $(H/2) \cos  2\theta, \theta$ measured fr
 apart add as two waves of the same period in $\theta$: $H^2 = H_1^2 + H_2^2 + 2 H_1 H_2 \cos  2\psi$. At new and full
 Moon, $\psi  = 0$ or 180°, the ranges add, $0.535 + 0.246 = 0.781 \mathrm{m}$, the spring tide. At the quarters, ψ =
 90°, they subtract, 0.289 m, the neap. Spring over neap is (1 + 0.459)/(1 − 0.459) = 2.70.
+
 [Spring and neap tides](preset:SPRING_AND_NEAP_TIDES) runs the Sun, the Earth and the Moon through a synodic month of
-29.53 days, and reads the range from the bodies' places once a day, a run stepped every half hour and shipped
-precomputed with its seed: 0.780899 m at new Moon, 0.296337 m at 7 days near the first quarter, 0.822846 m at 15 days
-just past full Moon (the Moon then 374 219 km away, nearer than at the start, so its own tide is 0.580 m), 0.285197 m at
-22 days near the last quarter and 0.782106 m at the next new Moon.
+29.53 days. It reads the range from the bodies' places once a day, in a run stepped every half hour and shipped
+precomputed with its seed. The range is 0.780899 m at new Moon, 0.296337 m at 7 days near the first quarter and 0.822846
+m at 15 days past full Moon. The Moon then is 374 219 km away, nearer than at the start, so its own tide is 0.580 m. The
+range is 0.285197 m at 22 days near the last quarter. At the next new Moon it is 0.782106 m.
 
 The run at a step of an hour reads the same within $8.7 \times  10^{-5} \mathrm{m}$, and Verlet's error goes as the step
 squared. So Richardson's extrapolation estimates the half-hour run's own step error at a third of that,
@@ -1985,9 +1996,9 @@ about points of zero range in each ocean basin (Laplace's dynamic theory, 1775).
 near the 12.42 hour forcing resonates and multiplies the range.
 
 The Bay of Fundy and the Gulf of Maine together are such a basin (C. Garrett's analysis of 1972, listed to read). The
-rest of the list: continents that block the bulge, the solid Earth's own tide and the bulge's own pull (Love's numbers,
-which reduce the ocean's tide relative to the ground by a factor near 0.69). The Moon's declination, which makes the two
-daily tides unequal. Each is later work.
+rest of the list is continents that block the bulge, the solid Earth's own tide and the bulge's own pull. Love's numbers
+reduce the ocean's tide relative to the ground by a factor near 0.69. The Moon's declination, which makes the two daily
+tides unequal. Each is later work.
 
 So are tidal friction, which carries the bulge ahead of the Moon, slows the Earth's turning and lifts the Moon's orbit.
 The precession of the equinoxes, the Sun's and Moon's torque on the Earth's equatorial bulge (a body with a shape, Tier
@@ -2013,16 +2024,18 @@ The scene reads 4.527 m at new Moon, 4.03526 m at the quarter and 4.56423 m at f
 [Newton's moon test](preset:NEWTONS_MOON_TEST). Book III, Proposition IV of the *Principia* asks whether the force that
 keeps the Moon in its orbit is the gravity that drops a stone. Newton's figures, as printed (Motte's translation, the
 1846 edition, pp. 391 to 392; `simulation/datasets/moon_test.py`). The Moon's mean distance in the Earth's
-semi-diameters, 59 (Ptolemy), 60 (Vendelin and Huygens), 60⅓ (Copernicus), 60⅖ (Street) and 56½ (Tycho, about 60½ once
-his refractions are corrected). Its sidereal revolution, 27 d 7 h 43 min. The Earth's circumference, 123 249 600 Paris
-feet, which is Picard's degree of 57 060 toises times 360 at 6 feet a toise.
+semi-diameters is 59 (Ptolemy), 60 (Vendelin and Huygens), 60⅓ (Copernicus), 60⅖ (Street) and 56½ (Tycho).
+
+Corrected for
+his refractions, Tycho's value is about 60½. Its sidereal revolution, 27 d 7 h 43 min. The Earth's circumference, 123
+249 600 Paris feet, which is Picard's degree of 57 060 toises times 360 at 6 feet a toise.
 
 Huygens's seconds pendulum at Paris, 3 feet 8½ lines. And, from Proposition III, the Sun's disturbing pull, 1/178 29/40
 of the Earth's on the Moon.
 
 The reduction. Taking 60 semi-diameters, the versed sine of a minute's arc is $2\pi^2 r t^2 / T^2$ to fourth order in
-the angle, 15.0090 Paris feet, 4.87551 m in the royal foot (4500/13853 m). Raised by Newton's 178 29/40 to 177 29/40,
-which puts back the share of the Earth's pull the Sun takes away. It is 4.90295 m. 
+the angle. The value is 15.0090 Paris feet, 4.87551 m in the royal foot (4500/13853 m). Raised by Newton's 178 29/40 to
+177 29/40, which puts back the share of the Earth's pull the Sun takes away. It is 4.90295 m.
 
 Newton printed 15 feet 1 inch 1
 4/9 lines, 4.90292 m: his printed fall is the corrected one. Huygens's rule, a fall in a second of $\pi^2/2$ times the
@@ -2033,9 +2046,11 @@ of the pull at the ground, the Moon's fall in a minute is the stone's in a secon
 of a line, 1.5 parts in $10^4$.
 
 The uncertainty is in the distance. Newton's own $g = \pi^2 L, R$ and T fix the distance at which the pull holds a
-circle of period T by $g R^2 / r^2$: $(r / R)^3 = g T^2 / (4\pi^2 R)$, so $r = 60.115 R (60.228 R$ with the Sun's
+circle of period T by $g R^2 / r^2$. $(r / R)^3 = g T^2 / (4\pi^2 R)$, so $r = 60.115 R$ ($60.228 R$ with the Sun's
 share). The five distances he lists, read as five readings of one quantity (A0.40, DATA.md rule 2), have the mean 59.247
-and the standard deviation of the mean 0.731. The law lies $1.19\sigma$ away and agrees. With Tycho's distance as Newton
+and the standard deviation of the mean 0.731.
+
+The law lies $1.19\sigma$ away and agrees. With Tycho's distance as Newton
 corrects it, 60.047 ± 0.275, the law lies $0.25\sigma$ away. In 1687 the test could not tell the inverse square from a
 law a percent or two off it: a pull $g (R / r)^{2 + \delta}$ asks for
 
@@ -2059,26 +2074,28 @@ so $r^3 = G (M + m) / (n^2 + \frac{1}{2} n'^2)$. With the IERS and GRAIL values 
 $r = 384 390 \mathrm{km}$. Terms of the next order in $n' / n = 0.0748$. The eccentricity's, we estimate at
 $(n' / n)^3 r = 161 \mathrm{km}$ and are no proven bound. NASA's fact sheet gives 384 400 km without an uncertainty.
 
-So the row is undecided by the convention (A0.40), the two 10 km apart. Without the Sun the law gives 384 748 km
-(classical lunar theory's $a_0$, which the Sun shortens by the factor $1 - m^2/6, m = n'/n$, to first order: the same as
-the mean pull above), and with the Earth alone, 383 184 km. In the scene two Moons start on circles at the speeds the
-two months give, under the Earth's pull alone. Newton's starts 3.45 m/s below the circular speed at 60 of Picard's radii
-and falls inward to 379 728 km in a quarter turn. Today's starts 4.85 m/s above it and swings out to 388 044 km.
+So the row is undecided by the convention (A0.40), the two 10 km apart. Without the Sun the law gives 384 748 km. This
+is classical lunar theory's $a_0$, which the Sun shortens by the factor $1 - m^2/6, m = n'/n$, to first order: the same
+as the mean pull above. With the Earth alone the law gives 383 184 km.
+
+In the scene two Moons start on circles at the
+speeds the two months give, under the Earth's pull alone. Newton's starts 3.45 m/s below the circular speed at 60 of
+Picard's radii and falls inward to 379 728 km in a quarter turn. Today's starts 4.85 m/s above it and swings out to 388
+044 km.
 
 Picard's radius and today's. Newton's circumference gives $R = 6 371 979 \mathrm{m}$ in the royal foot, the IUGG mean
 radius is 6 371 008.8 m. They differ by 0.015 %, and the fall at 60 radii by twice that, 0.03 %, far inside the
 distance's 1.2 %. Picard's degree, 57 060 toises, is 111 212 m in the same foot.
 
 The Moon's G M. `MOON_GM` holds $4902.8001 \mathrm{km}^3/s^2$ with $\sigma  = 10^{-4} \mathrm{km}^3/s^2$. The GRAIL
-fields on NASA's PDS give 4902.800306 (GL0660B, formal
-$\sigma  1.1 \times  10^{-5}), 4902.800222 (GL0900D, 7.3 \times  10^{-6})$ and 4902.800122 (GRGM1200A), and DE440
-4902.800118: the solutions differ by many of their formal $\sigma$, and their scatter, $9.6 \times  10^{-5}$, is the
-$\sigma$ held. Its $3\sigma$ range holds all four.
+fields on NASA's PDS give 4902.800306 (GL0660B, formal $\sigma  1.1 \times  10^{-5}$), 4902.800222 (GL0900D,
+$7.3 \times  10^{-6}$) and 4902.800122 (GRGM1200A), and DE440 4902.800118. The solutions differ by many of their formal
+$\sigma$, and their scatter, $9.6 \times  10^{-5}$, is the $\sigma$ held. Its $3\sigma$ range holds all four.
 
 #### Schiehallion, 1774
 
 [Schiehallion weighs the Earth](preset:SCHIEHALLION). Maskelyne's zenith sector at two stations on the flanks of the
-hill measured the difference of their latitudes by the stars (Phil. Trans. 65, 1775, pp. 528 to 531;
+hill measured the difference of their latitudes by the stars. (Phil. Trans. 65, 1775, pp. 528 to 531;
 `simulation/datasets/schiehallion.py`). Ten stars with the sector facing west, 52.2 to 55.4 seconds, mean 54.2, and ten
 facing east, 52.3 to 57.2, mean 55; "the mean of the two means, or 54,6". The survey gave 4364.4 feet between the
 parallels, 42.94 seconds of arc. A second chain of triangles a tenth of a second less.
@@ -2117,10 +2134,10 @@ with $(4\pi /3) G \rho  a$. The plane of the base halves it into mirror images.
 
 So the hemisphere's pull across at its rim is $(2\pi /3) G \rho  a$ exactly. With $\rho$ the Earth's mean density,
 $G M a / (2R^3)$: the tangent of the tilt is a / 2R, 78.15 seconds for $a = 4828.03 \mathrm{m}$. The upward pull, a
-bounded double integral by midpoint sums (agreeing to 2 parts in $10^5$ at 200 and 400 points a side),
-$0.0023688 \mathrm{m}/\mathrm{s}^2$, lightens g and brings the tilt to 78.17 seconds: below Newton's bound (allowed),
-and at Maskelyne's 78 to the second (undecided, no uncertainty printed). The cube sums of chapter 9 of the book (76.6,
-77.3 and 77.5 seconds for cubes of 402, 268 and 201 m) converge on it from below.
+bounded double integral by midpoint sums, $0.0023688 \mathrm{m}/\mathrm{s}^2$, lightens g and brings the tilt to 78.17
+seconds. The midpoint sums agree to 2 parts in $10^5$ at 200 and 400 points a side. The tilt is below Newton's bound
+(allowed), and at Maskelyne's 78 to the second (undecided, no uncertainty printed). The cube sums of chapter 9 of the
+book (76.6, 77.3 and 77.5 seconds for cubes of 402, 268 and 201 m) converge on it from below.
 
 #### Galileo's moons, January 1610
 
@@ -2138,21 +2155,20 @@ min to 16 h 00 min UT from 7 to 17 January.
 The record. Each night is a row of dots on a line, east and west of the planet, with a time. We set the eighteen dots
 measured from 12 to 17 January beside the four moons' offsets. 
 
-Horizons computes them for the same moments (ephemeris
-jup365, geocentric), the hour read to half an hour either side and a dot holding two moons read across both. Which moon
-each dot is comes from Horizons. On the 7th Io and Europa stood $2.24'$ and $2.31'$ east, one dot to his eye. Callisto
-$9.1'$ east and Ganymede $5.4'$ west: his two east and one west.
+Horizons computes them for the same moments (ephemeris jup365, geocentric). We read the hour to half an hour either
+side, and we read a dot holding two moons across both. Which moon each dot is comes from Horizons. On the 7th Io and
+Europa stood $2.24'$ and $2.31'$ east, one dot to his eye. Callisto $9.1'$ east and Ganymede $5.4'$ west: his two east
+and one west.
 
 On the 8th Callisto stood $10.0'$ east and he did not see it. His three dots west are Io, Europa and Ganymede at
 $1.9', 3.1'$ and $4.8'$. On the 17th, five hours after sunset, he saw a third moon "emerge" $20''$ from the eastern one:
 Europa and Ganymede, $3.49'$ and $3.86', 0.37'$ apart. 
 
-The run starts the four moons on circles at Horizons's places of
-the first hour of 7 January and lets Jupiter's pull carry them. Over the ten nights it stays within $0.3'$ of Horizons's
-offsets (its circles have no tilt, no eccentricity and no resonance). Read with his own error, a maximum of $2'$ and
-$\sigma  = 2'/\sqrt{3} = 1.15'$ on each interval he measured. $\sqrt{k}$ times that on a distance he gives as the sum of
-k intervals (the 13th's and the 15th's outer moons), the eighteen dots lie within $1.45\sigma$ of the run's places,
-every one agreeing.
+The run starts the four moons on circles at Horizons's places of the first hour of 7 January and lets Jupiter's pull
+carry them. Over the ten nights it stays within $0.3'$ of Horizons's offsets (its circles have no tilt, no eccentricity
+and no resonance). Read with his own error, a maximum of $2'$ and $\sigma  = 2'/\sqrt{3} = 1.15'$ on each interval he
+measured. $\sqrt{k}$ times that on a distance he gives as the sum of k intervals (the 13th's and the 15th's outer
+moons). The eighteen dots lie within $1.45\sigma$ of the run's places, every one agreeing.
 
 The largest gaps are on the 12th (Ganymede at $2'$ printed, $3.56'$ in the run) . The 16th (Callisto at $8'$ printed,
 $9.67'$ in the run).
@@ -2163,7 +2179,7 @@ $(46''$ in January 1610, at 4.27 au). The $\sigma$ kept here is the *Sidereus*'s
 
 How we find a period. A moon's dot passes through the same place on the same side whenever the moon returns to the same
 angle from the line of sight. Counting the returns between two like configurations B apart, N of them, gives
-$T = B / N. A$ configuration: we time it by the moment a dot crosses a given distance. The dot moves fastest,
+$T = B / N$. A configuration: we time it by the moment a dot crosses a given distance. The dot moves fastest,
 $2\pi{}A / \mathrm{T}$ for a moon of greatest elongation A, as it passes the planet.
 
 So an error $\sigma_x$ in the distance makes an error $\sigma_t = \sigma_x T / (2\pi{}A)$ in the moment, and T carries
@@ -2197,13 +2213,15 @@ min. Callisto's falls to $401.89 h, 0.2\sigma$ from his.
 
 The table leaves out the term, at a third of Callisto's $\sigma$. His hourly motions,
 $8\circ  29', 4\circ  13', 2\circ  6'$ and $0\circ  54\frac{1}{2}'$ an hour, give 42.44, 85.38, 171.43 and 396.33 h, the
-last 5.7 h off his own 16 d 18 h: the two forms are rounded separately. The period is the figure he counted.
+last 5.7 h off his own 16 d 18 h. For the two forms, rounding is separate. The period is the figure he counted.
 
-Jupiter's G M. Kepler's third law in Newton's form for a moon on a circle of radius a in the sidereal period T, with
+Jupiter's $G M$. Kepler's third law in Newton's form for a moon on a circle of radius a in the sidereal period T, with
 Jupiter's bulge. In the equatorial plane the potential is $-G M / r (1 + J2 R^2 / 2r^2)$. So the pull is
-$G M / r^2 (1 + 3/2 J2 (R/r)^2)$. $n^2 a^3 = G (M + m)(1 + 3/2 J2 (R/a)^2) + \Sigma  G m_j k_j$, each other moon pulling
-as a ring of its mass at its radius $(k_j$ its mean pull times $a^2 / G m_j, a$ midpoint sum over the ring; inward for
-an inner moon, outward for an outer one). 
+$G M / r^2 (1 + 3/2 J2 (R/r)^2)$.
+
+$n^2 a^3 = G (M + m)(1 + 3/2 J2 (R/a)^2) + \Sigma  G m_j k_j$. Each other moon pulls
+as a ring of its mass at its radius ($k_j$ its mean pull times $a^2 / G m_j$, a midpoint sum over the ring). Its pull is
+inward for an inner moon and outward for an outer one.
 
 With J2 = 14 736 × 10⁻⁶ (NASA), $R = 71 492 \mathrm{km}$ and JPL's radii and
 masses. Galileo's periods, turned sidereal, weigh Jupiter at 1.2658, 1.2661, 1.2668 and
@@ -2217,8 +2235,8 @@ than the unbounded terms. JPL's mean-element table prints for Io and Europa peri
 periods of the mean anomaly: the periapsis turns with the resonance. The sidereal periods are NASA's 1.769138 and
 3.551181.
 
-Left out: Marius's periods of 1614 (*Mundus Iovialis*), Galileo's own distances of the moons, and Kepler's test of the
-3/2 power on Marius's figures (1621) are unread (`docs/project/sources/TO_READ.md`). The third law here takes JPL's
+Left out: Marius's periods of 1614 (*Mundus Iovialis*) and Galileo's own distances of the moons. Kepler's test of the
+3/2 power on Marius's figures (1621) is also unread (`docs/project/sources/TO_READ.md`). The third law here takes JPL's
 radii with Galileo's periods.
 
 ### The oblate Earth: J2
@@ -2247,9 +2265,9 @@ $\phi$ the geocentric latitude, k the unit vector along the pole, $a_E$ the equa
 refers. The IERS Conventions (2010), Table 1.1, give $J_2 = 1.0826359 \times  10^{-3}$ with a standard uncertainty of
 $10^{-10}$ and $a_E = 6 378 136.6 \mathrm{m}$ with 0.1 m (zero-tide values). EGM2008's C̄₂₀ = −4.84165143790815 × 10⁻⁴
 (Pavlis et al., *J. Geophys. Res.* 117, B04406, 2012) gives the tide-free
-$J_2 = -\sqrt{5} \bar{C}_{20} = 1.08262982 \times  10^{-3}, 6 \times  10^{-9}$ from IERS's: the two conventions on the
-permanent tide, six parts in a million of $J_2$ and far below any effect read here. MacCullagh's formula ties the same
-$J_2$ to the moments of inertia, $J_2 = (C - A)/(M a_E^2)$, which Tier 6's `InertiaTensor.oblate` holds (A6.19).
+$J_2 = -\sqrt{5} \bar{C}_{20} = 1.08262982 \times  10^{-3}, 6 \times  10^{-9}$ from IERS's. The two conventions on the
+permanent tide differ by six parts in a million of $J_2$, far below any effect read here. MacCullagh's formula ties the
+same $J_2$ to the moments of inertia, $J_2 = (C - A)/(M a_E^2)$, which Tier 6's `InertiaTensor.oblate` holds (A6.19).
 
 The pull is $g = -\nabla \Phi$. In the potential formulation the scene takes it with the calculus's `gradient` (A5.18),
 one dual number seeded along each axis. In the force formulation it is the same gradient worked by hand. With $r = |x|$
@@ -2314,8 +2332,8 @@ $$
 d\Omega /\mathrm{d}t = -(3/2) n J_2 (a_E / a)^2 \cos  i, n = \sqrt{G M / a^3},
 $$
 
-since $G M/(\sqrt{G M a} a^3) = n/a^2$. For an ellipse the average of $\sin^2 u / r^3$ over the orbit, weighted by time,
-gives $a_E^2/p^2$ in place of a_E²/a², p = a(1 − e²) (Kozai, *Astron. J.* 64, 367, 1959, eq. 8).
+since $G M/(\sqrt{G M a} a^3) = n/a^2$. For an ellipse, the average of $\sin^2 u / r^3$ over the orbit, weighted by
+time, gives $a_E^2/p^2$ in place of $a_E^2/a^2$, with $p = a(1 - e^2)$ (Kozai, *Astron. J.* 64, 367, 1959, eq. 8).
 
 #### From the step map to the averaged flow
 
@@ -2328,16 +2346,19 @@ The passage between them has three conditions, each with its error stated.
    0.153°/day at 5 s and 0.057°/day at the preset's 2.5 s. At 2.5 s the step's turn
    $n h = 3.0 \times  10^{-3} \mathrm{rad}$, far under A5.32's 0.379.
 2. The instantaneous rate against its average. The average is first-order averaging (Krylov and Bogoliubov). The true
-   node equals the averaged node plus a short-period part bounded by $J_2$ times a function of the phase. Read at two
-   crossings of the equator, the short-period part is the same at both to within
-   $(3/2) J_2 (a_E/r)^2 |\cos  i| ((22/3) e + |u|), e$ the osculating eccentricity and u the end's angle past its node:
-   Kozai's eq. 11 (1959) gives the node's short-period part as
-   $-(3/2) J_2 (a_E/p)^2 \cos  i (f - M + e \sin  f - \frac{1}{2} \sin  2u - (e/2) \sin (2\omega  + f) - (e/6) \sin (2\omega  + 3f))$,
-   whose e terms reach (2 + 1 + ½ + ⅙) e at each reading. `nodes.read_turn` widens the run's turn by it.
-3. The first-order formula against the motion. Brouwer's second-order secular term (Brouwer, *Astron. J.* 64, 378,
-   1959), the mean motion's own first-order change the difference between the run's osculating a and the formula's mean
-   a, and between its osculating i and the mean i, sum to at most $8 J_2 (a_E/p)^2$ of the rate at any i
-   (`oblate.TRUNCATION`, its terms listed in the module's docstring). The formula's range is that.
+   node equals the averaged node plus a short-period part bounded by $J_2$ times a function of the phase.
+
+Read at two crossings of the equator, the short-period part is the same at both. The difference is at most
+$(3/2) J_2 (a_E/r)^2 |\cos  i| ((22/3) e + |u|)$, with $e$ the osculating eccentricity and u the end's angle past its
+node. Kozai's eq. 11 (1959) gives the node's short-period part as
+$-(3/2) J_2 (a_E/p)^2 \cos  i (f - M + e \sin  f - \frac{1}{2} \sin  2u - (e/2) \sin (2\omega  + f) - (e/6) \sin (2\omega  + 3f))$.
+Its e terms reach (2 + 1 + ½ + ⅙) e at each reading. `nodes.read_turn` widens the run's turn by it.
+3. The first-order formula against the motion. Brouwer's second-order secular term (Brouwer, *Astron. J.* 64, 378, 1959)
+   and the mean motion's own first-order change are two parts. The difference between the run's osculating a and the
+   formula's mean a is a third.
+
+The difference between its osculating i and the mean i is a fourth. Together they sum to at most $8 J_2 (a_E/p)^2$ of
+the rate at any i. The module's docstring lists its terms (`oblate.TRUNCATION`), and the formula's range is that.
 
 #### The parking orbit
 
@@ -2461,9 +2482,11 @@ from the energy and the angular momentum, gives 18.557 km after $\pi  \sqrt{a^3/
 
 Spread over 30 s, the burn spends part of its $\Delta{}v$ before the engine sets the far apsis. The run's pericynthion
 stands 15 m higher. The record's three readings, 47 400, 50 000 and 52 000 ft, give 15.24 ± 0.41 km. The heights
-disagree by $8\sigma$. Three causes stand outside the point-mass Moon. The Apollo lunar altitudes come from the landing
-site's radius (near $1 735.5 \mathrm{km}, TO_{\mathrm{READ}})$ where the scene takes the mean radius, which moves the
-prediction by about 2 km.
+disagree by $8\sigma$.
+
+Three causes stand outside the point-mass Moon. The Apollo lunar altitudes come from the landing
+site's radius (near $1 735.5 \mathrm{km}$, $TO_{\mathrm{READ}}$). Where the scene takes the mean radius, the change
+moves the prediction by about 2 km.
 
 The ignition's flight-path angle, which the record does not print. And the Moon's mass concentrations, which moved
 Columbia's orbit by 2.5 nmi in two days (DM.27). The time to the far apsis, 3 424 s, sits 13 s after the powered
@@ -2557,10 +2580,10 @@ Orbit item stands still while the visitor swings round the Earth.
 
 ### A third body takes up the energy
 
-[A third body captures](preset:THREE_BODY_CAPTURE). The Earth and the Moon, given by their G M. A visitor of
+[A third body captures](preset:THREE_BODY_CAPTURE). The Earth and the Moon, given by their $G M$. A visitor of
 $10^{20} \mathrm{kg}$, about two fifths of Vesta's mass, with the centre of mass at rest. Velocity Verlet every 600 s
-for 45 days (a saved run, decision 6). We plan the meeting by time reversal: the visitor's state we chose 4000 km
-from the Moon's centre, moving at 1600 m/s relative to it.
+for 45 days (a saved run, decision 6). We plan the meeting by time reversal: the visitor's state we chose 4000 km from
+the Moon's centre, moving at 1600 m/s relative to it.
 
 We ran the three backward 20 days at the same step. Velocity Verlet is symmetric in time. So the run forward from
 where that run ended retraces it. At the start, 1 541 090 km out, the visitor's two-body energy about the Earth is
@@ -2595,18 +2618,20 @@ $-9.4249 \times  10^{25} \mathrm{J}$ and the pair's by $+9.6610 \times  10^{25} 
 to −524 178 J/kg).
 
 The interaction term changed by $-1.5466 \times  10^{24} J (d$ from 1 909 720 km to 271 885 km) and the Earth's-motion
-term by $-8.16 \times  10^{23} \mathrm{J}$. The four sum to $-1 \times  10^{21} \mathrm{J}$, the size of the terms of
-order $m/M_E$ left out (at most $1.7 \times  10^{21} \mathrm{J}$ over the run), and well inside the pair's range of
-$\pm 2.1 \times  10^{24} \mathrm{J}$. The system's mechanical energy holds its start within its range throughout.
+term by $-8.16 \times  10^{23} \mathrm{J}$. The four sum to $-1 \times  10^{21} \mathrm{J}$. That is the size of the
+terms of order $m/M_E$ left out. At most $1.7 \times  10^{21} \mathrm{J}$ over the run, they are well inside the pair's
+range of $\pm 2.1 \times  10^{24} \mathrm{J}$. The system's mechanical energy holds its start within its range
+throughout.
 
 ::: figure energy-exchange
 {{svg:tier5.energy_exchange}} The energy the visitor gives the Earth and the Moon, from a run of `THREE_BODY_CAPTURE`.
 Each energy's change from its start, in units of $10^{25} \mathrm{J}$, against time in days, from 0 to 45. The visitor's
-two-body energy about the Earth (solid) falls as the Moon's pull takes the visitor in; the Earth–Moon pair's energy
+two-body energy about the Earth (solid) falls as the Moon's pull takes the visitor in. The Earth–Moon pair's energy
 (solid) rises by nearly the same amount. Their sum (dashed) differs from zero by the change of the visitor's energy of
-interaction with the Moon. It also differs by the term from the Earth's motion about the pair's centre. The label marks
-the meeting, 4000 km from the Moon.
+interaction with the Moon. It also differs by the term from the Earth's motion about the pair's centre.
 :::
+
+The label marks the meeting, 4000 km from the Moon.
 
 A capture from far away in the three-body problem is in general temporary. Reverse every velocity after the capture and
 the visitor retraces its path out. Chazy's classification of the final motions (1922) allows it. The Earth's temporary
@@ -2640,8 +2665,9 @@ on a lasting orbit. Once the gas clears.
 Tidal circularization: a bound orbit's |e| driven toward 0 by the tide it raises, in the constant-time-lag model of Hut
 (1981), with its time scale. And Triton's $|e| = 0.000016$ as the measured point. It needs a force that depends on the
 place and the velocity together inside the World (a tidal force with a lag). The World's law of places alone does not
-hold. Triton's capture by the exchange of a binary (Agnor and Hamilton 2006) and the eccentricity vector turning under
-the Sun's pull on the Moon's orbit (its perigee advancing once in 8.85 years) are planned as presets of their own.
+hold. We plan Triton's capture by the exchange of a binary (Agnor and Hamilton 2006) as a preset of its own. We plan the
+eccentricity vector turning under the Sun's pull on the Moon's orbit (its perigee advancing once in 8.85 years) as
+another.
 
 ## Force or potential: what the choice changes
 
@@ -2714,16 +2740,16 @@ $-10^{10} \mathrm{kg}$ and one of $+10^{10} \mathrm{kg}$ start at rest 1 m apart
 $G |m| / r^2 = 0.66743 \mathrm{m}/\mathrm{s}^2$. The negative mass, its inertia negative, moves against the push on it
 at the same rate, toward the positive one.
 
-The two keep 1 m apart and reach 6.6743 m/s by 10 s, while momentum, $\Sigma  m v = 0$, and energy, the kinetic part
-$\frac{1}{2} m_- v^2 + \frac{1}{2} m_+ v^2 = 0$, are kept. The negative mass falls toward a positive one at exactly the
-pull there, as every mass does. So ALPHA-g's antihydrogen, (0.75 ± 0.21) g, cannot tell it from ours. It excludes
+The two keep 1 m apart and reach 6.6743 m/s by 10 s. The run keeps momentum, $\Sigma  m v = 0$, and energy, the kinetic
+part $\frac{1}{2} m_- v^2 + \frac{1}{2} m_+ v^2 = 0$. The negative mass falls toward a positive one at exactly the pull
+there, as every mass does. So ALPHA-g's antihydrogen, (0.75 ± 0.21) g, cannot tell it from ours. It excludes
 antigravity, a negative gravitational mass with positive inertia, at $8.5\sigma$.
 
 Robert Forward proposed the pair as a spacecraft drive in 1990. With the masses unequal the pair has a total mass. The
 gap between the two moves as $\ddot{d} = -G (m_+ + m_-) / d^2$. In
-[Forward's negative-matter drive, its masses unequal](preset:FORWARD_DRIVE) $a -2 \times  10^{10} \mathrm{kg}$ drive
-starts 1 m behind $a +10^{10} \mathrm{kg}$ craft: both move along +x, the craft twice as fast, the pair's centre of mass
-fixed at −1 m. By 10 s the craft is at 2.19 m/s, its limit 2.31 m/s.
+[Forward's negative-matter drive, its masses unequal](preset:FORWARD_DRIVE), a $-2 \times  10^{10} \mathrm{kg}$ drive
+starts 1 m behind a $+10^{10} \mathrm{kg}$ craft. Both move along +x, the craft twice as fast, and the pair's centre of
+mass is fixed at −1 m. By 10 s the craft is at 2.19 m/s, its limit 2.31 m/s.
 
 A universe whose G grows bends A5.2, Dirac's large-number hypothesis made a Scene switch. [G growing](preset:GROWING_G)
 runs it, and lunar laser ranging excludes it at 81σ (`docs/notes/UNIVERSES.md`).
@@ -2761,25 +2787,27 @@ The comet passed perihelion "on the 13th of March in the morning" (Messier), 175
 (Horizons, record 90000027). The morning's half day, read as a maximum, gives it a sigma of 0.29 days.
 
 [Halley's comet returns](preset:HALLEYS_COMET_RETURNS) runs Halley's own data, those of 1705. His table's parabola for
-1682 (node in Taurus $21\circ  16' 30''$, inclination $17\circ  56'$, perihelion in Aquarius $2\circ  52' 45''$,
-perihelion distance 0.58328, perihelion Sept. 4, 7 h 39 m, Julian, retrograde) and his perihelion of 1607, Oct. 16, 3 h
-50 m (A Synopsis of the Astronomy of Comets, 1705, p. 7). His hours count from noon, the astronomer's day (his Example
-I, p. 16). So the two fall on 1682 Sept. 14, 19 h 39 m and 1607 Oct. 26, 15 h 50 m by today's calendar and clock, 27
-352.16 days apart. 
+1682 has its node in Taurus at $21\circ  16' 30''$ and inclination $17\circ  56'$. Its perihelion is in Aquarius at
+$2\circ  52' 45''$, at distance 0.58328, on Sept. 4, 7 h 39 m, Julian, retrograde. It also gives his perihelion of 1607,
+Oct. 16, 3 h 50 m (A Synopsis of the Astronomy of Comets, 1705, p. 7). His hours count from noon, the astronomer's day
+(his Example I, p. 16). So the two fall on 1682 Sept. 14, 19 h 39 m and 1607 Oct. 26, 15 h 50 m by today's calendar and
+clock, 27 352.16 days apart.
 
-We carry his longitudes from the equinox of 1682 to J2000's by the general precession, 4.43°. Made an
-ellipse by his period of 76 years, $a^3 = G M T^2 / (4\pi^2), a = 17.94$ AU, $e = 0.96749$, the orbit returns under the
-Sun alone on 1758 Sep 16.27, 0.46 days after Kepler's 1758 Sep 15.82, within the half-step estimate of 0.46 days. With
-Jupiter and Saturn it returns 1757 Sep 26.62, with every planet 1757 Sep 15.76, 366 days before the Sun alone. A period
-taken as the mean of past revolutions already holds the planets' pulls.
+We carry his longitudes from the equinox of 1682 to J2000's by the general precession, 4.43°. Made an ellipse by his
+period of 76 years, $a^3 = G M T^2 / (4\pi^2)$, $a = 17.94$ AU and $e = 0.96749$. The orbit returns under the Sun alone
+on 1758 Sep 16.27, 0.46 days after Kepler's 1758 Sep 15.82, within the half-step estimate of 0.46 days. With Jupiter and
+Saturn it returns 1757 Sep 26.62, with every planet 1757 Sep 15.76, 366 days before the Sun alone. A period taken as the
+mean of past revolutions already holds the planets' pulls.
 
 An ellipse given it and then pulled counts them twice. The set stays in the evidence, labelled as the double count. The
 osculating orbit is another ellipse (77.45 years at the 1682 perihelion, $a = 18.169$ AU, in the fitted orbit). Clairaut
-avoided the double count by working the planets over the revolution from 1607 to 1682 as well. As an integration
-(A5.31), the engine picks the osculating semi-major axis at Halley's 1682 perihelion so that the run backward among the
-planets meets his 1607 perihelion within 0.01 days, and the same state runs forward. With Jupiter and Saturn, Clairaut's
-planets, $a = 18.1447$ AU and the comet returns on 1758 Dec 30.69 ± 0.0002 (the range the half-step estimate, A5.29),
-72.4 days before the observed 1759 Mar 13.06 and 103.3 days before Clairaut's 13 April.
+avoided the double count by working the planets over the revolution from 1607 to 1682 as well.
+
+As an integration
+(A5.31), the engine picks the osculating semi-major axis at Halley's 1682 perihelion. It picks it so that the run
+backward among the planets meets his 1607 perihelion within 0.01 days. The same state runs forward. With Jupiter and
+Saturn, Clairaut's planets, $a = 18.1447$ AU and the comet returns on 1758 Dec 30.69 ± 0.0002 (the range the half-step
+estimate, A5.29). It is 72.4 days before the observed 1759 Mar 13.06 and 103.3 days before Clairaut's 13 April.
 
 Its revolution runs 512.7 days longer than the one before, against Clairaut's 618 and the comet's 585.0. The inner
 planets move it 0.2 days later, and Uranus and Neptune, unknown in 1759, 7.4 days earlier. With every planet
@@ -2790,12 +2818,12 @@ takes up its own step's error.
 So the returns at h and h/2 differ by 0.0006 days. The days left lie in Halley's elements of 1682, of which the shoot
 fits one. The trace shows where (A5.31; `halley_trace`, Jupiter and Saturn at h). 
 
-Each of the other four set to the fitted orbit's value (SAO/1682) and shot again moves the return by −0.4 days (q, his
-error +0.00066 AU), +7.0 (the inclination, −0.198°), +7.6 (the node, +0.137°) and +59.6 (the argument of perihelion,
-−0.826°). All four together, +74.2 days, to 1759 Mar 14.87, 1.81 days after the comet, with the shot a raised from
-18.1441 to 18.1654 AU. From the fitted orbit of 1682 the same law with every planet runs back to 1607 Oct 26.07. That is
-1.47 days before the 1607 perihelion of the orbit fitted to that apparition (SAO/1607, 1607 Oct 27.54), and forward to
-2.65 days of 1759.
+The other four each take the fitted orbit's value (SAO/1682), and each is shot again. Each moves the return by −0.4 days
+(q, his error +0.00066 AU), +7.0 (the inclination, −0.198°), +7.6 (the node, +0.137°) and +59.6 (the argument of
+perihelion, −0.826°). All four together, +74.2 days, to 1759 Mar 14.87, 1.81 days after the comet, with the shot a
+raised from 18.1441 to 18.1654 AU. From the fitted orbit of 1682 the same law with every planet runs back to 1607 Oct
+26.07. That is 1.47 days before the 1607 perihelion of the orbit fitted to that apparition (SAO/1607, 1607 Oct 27.54),
+and forward to 2.65 days of 1759.
 
 Halley printed no uncertainty for his elements. His errors of 1607 against SAO/1607 (q +0.0032 AU, inclination +0.061°,
 node +2.05°, argument +0.53°), a sample that knows nothing of 1682 or 1759. Each added to his 1682 element moves the
@@ -2832,12 +2860,14 @@ orbit and the push of the gas the comet sheds near the Sun (`docs/project/source
 William Herschel found Uranus in 1781, and astronomers then found it in older catalogues, logged as a star. Flamsteed
 saw it on 23 December 1690, Bradley, Mayer and Lemonnier between 1750 and 1771, nineteen sightings in all (Le Verrier,
 Comptes rendus 23, 1846, pp. 429 and 431). Alexis Bouvard's tables of 1821 could not fit those old places and the new
-ones together. So he set the old aside and fitted the new. Within a few years the planet strayed from his tables nearly
-as far as from the old places (Adams's account of Bouvard, Monthly Notices 7, 1846, p. 149). George Airy, the Astronomer
-Royal, wrote to Eugène Bouvard in October 1837 that the errors of longitude were "increasing with fearful rapidity",
-and: "If it be the effect of any unseen body, it will be nearly impossible ever to find out its place." From the reduced
-observations of 1833 to 1836 he showed in February 1838 that the tables also put Uranus too near the Sun, "the tabular
-radius vector of Uranus was considerably too small" (Airy, Memoirs of the RAS 16, 1847, pp. 390 to 391).
+ones together. So he set the old aside and fitted the new.
+
+Within a few years the planet strayed from his tables nearly as far as from the old places (Adams's account of Bouvard,
+Monthly Notices 7, 1846, p. 149). George Airy, the Astronomer Royal, wrote to Eugène Bouvard in October 1837 that the
+errors of longitude were "increasing with fearful rapidity". He added: "If it be the effect of any unseen body, it will
+be nearly impossible ever to find out its place." From the reduced observations of 1833 to 1836 he showed in February
+1838 that the tables also put Uranus too near the Sun. His words were "the tabular radius vector of Uranus was
+considerably too small" (Airy, Memoirs of the RAS 16, 1847, pp. 390 to 391).
 
 Two mathematicians took up the inverse problem: given the stray, find the planet that makes it. John Couch Adams, at
 Cambridge, resolved on it in July 1841 and in 1843 tried a planet on a circle at twice Uranus's distance (Monthly
@@ -2893,11 +2923,11 @@ September 1846. An orbit fitted to every place through 1845 leaves 5.0 arcsecond
 known planets removes. The inverse problem adds a planet on a circle of a radius chosen beforehand and fits its G M and
 starting longitude with Uranus's start. By Gauss-Newton (`predictions.least_squares`).
 
-A circle of 30 AU leaves 0.496 arcseconds rms, weighs the planet at $6.38 \times  10^{15} \mathrm{m}^3/s^2$ against
-Neptune's $6.84 \times  10^{15}$, and puts it on 1 January 1847 at 328.63°, 1.23° from Galle's carried place; 33 AU,
-0.51 arcseconds and 6.2° behind. Le Verrier's 36.154 AU, 0.52 arcseconds and 12.5° behind; 38.4 AU fits no better than
-0.97 arcseconds, on the far side of the sky. The residuals fix the planet's pull at the conjunction of 1821 far better
-than its distance. 
+A circle of 30 AU leaves 0.496 arcseconds rms. It weighs the planet at $6.38 \times  10^{15} \mathrm{m}^3/s^2$ against
+Neptune's $6.84 \times  10^{15}$, and puts it on 1 January 1847 at 328.63°, 1.23° from Galle's carried place. With 33
+AU, the figures are 0.51 arcseconds and 6.2° behind. Le Verrier's 36.154 AU, 0.52 arcseconds and 12.5° behind; 38.4 AU
+fits no better than 0.97 arcseconds, on the far side of the sky. The residuals fix the planet's pull at the conjunction
+of 1821 far better than its distance.
 
 We count longitudes from the mean equinox of the date, as Le Verrier counted them. The J2000
 longitude plus the IAU 2006 general precession, $p_A = 5028.796195'' t + 1.1054348'' t^2, t$ in Julian centuries from
@@ -2916,8 +2946,9 @@ ellipse by 1847.
 
 With his planet held as printed and Uranus's start fitted to DE441's Uranus every 100 days from 1690 to 1845. Uranus
 lies 9.82 arcseconds rms (13.87 in longitude), against 16.88 (23.87, the worst 73.7) under Jupiter and Saturn alone and
-0.104 under Neptune itself: his planet takes up two thirds of the stray in the sum of squares. His own table against the
+0.104 under Neptune itself. His planet takes up two thirds of the stray in the sum of squares. His own table against the
 observations of 1781 to 1845 leaves 1.76 arcseconds rms (p. 437); his fit weighed observations with errors of their own.
+
 This run holds his planet fixed beside a sky without error. At Galle's moment, 1846 Sep 23.46, his ellipse puts the
 planet at 325.982° from the equinox of the date, 0.885° behind the 326.867° he reduced from Galle's sighting. Galle saw
 a direction from the Earth.
@@ -2978,8 +3009,8 @@ and G cancels from it. [Cavendish weighs the Earth](preset:CAVENDISH_WEIGHS_THE_
 weight of 2 439 000 grains, 158.04 kg, 8.85 inches, 0.22479 m, away at
 $G M_w / d^2 = 2.0875 \times  10^{-7} \mathrm{m}/\mathrm{s}^2, 1.5064 \mathrm{mm}$ in 120 s. Newton's law with today's G
 M (IERS 2010), G (CODATA 2018) and the GRS80 ellipsoid's volume, (4/3) π a² b (Moritz 2000), gives the mean density
-5.51341 times water, which agrees with the mean of his 23 runs on the stiffer wire, 5.4835 ± 0.040, at $0.75 \sigma$,
-and with all 29 at $0.81 \sigma$ as his averaging took them and $1.60 \sigma$ as printed.
+5.51341 times water. That agrees with the mean of his 23 runs on the stiffer wire, 5.4835 ± 0.040, at $0.75 \sigma$. It
+agrees with all 29 at $0.81 \sigma$ as his averaging took them, and at $1.60 \sigma$ as printed.
 
 ### Mercury's perihelion, the first hint
 
@@ -2990,9 +3021,11 @@ the Sun alone Kepler's ellipse is closed and the advance is zero.
 So every arcsecond the law gives comes from the planets.
 [Mercury's perihelion, the first hint](preset:MERCURYS_PERIHELION). It reads it from long runs of a century from 1850.
 Each sampling Mercury's osculating ellipse every five days, $\varpi  = \Omega  + \omega$ from the Laplace-Runge-Lenz
-vector $e = u \times  h / \mu  - d / |d|$, in the fixed ecliptic of J2000, and fitting a line. Verlet's own error turns
-the perihelion backward, −3083.9 arcseconds a century under the Sun alone at a sixteenth of a day, a quarter of its
-value at an eighth: it is subtracted from every run with a planet.
+vector $e = u \times  h / \mu  - d / |d|$, in the fixed ecliptic of J2000, and fitting a line.
+
+Verlet's own error turns
+the perihelion backward, −3083.9 arcseconds a century under the Sun alone at a sixteenth of a day. At an eighth of a day
+the error is a quarter of its value. The engine subtracts it from every run with a planet.
 
 The planets give Venus 276.27, the Earth and Moon 90.18, Mars 2.467, Jupiter 153.55, Saturn 7.523, Uranus 0.136, Neptune
 0.065. Together 530.12 ± 0.29 (the range an estimate, A5.29), beside Clemence's sum of 531.5. The observations less the
@@ -3007,11 +3040,14 @@ verdict is the same at any reading.
 
 ### The precession of the equinoxes: left for a later tier
 
-It is Newton's, and this tier's engine cannot run it. The precession of the equinoxes is the slow turning of the
-Earth's axis under the Sun's and the Moon's torque on its equatorial bulge. What it needs: the Earth as a spinning rigid
-body made of point masses, a sphere's worth at its centre and an equatorial ring of point masses standing for the bulge,
-its axis tilted 23.4° to the ecliptic. The Sun and the Moon as point masses pulling each mass of the ring by A5.3. And
-the turning of that rigid body under the torque those pulls make, its spin carried by Tier 6's rigid-body stepper.
+It is Newton's, and this tier's engine cannot run it. The precession of the equinoxes is the slow turning of the Earth's
+axis under the Sun's and the Moon's torque on its equatorial bulge. What it needs is the Earth as a spinning rigid body
+made of point masses. These are a sphere's worth at its centre and an equatorial ring of point masses standing for the
+bulge.
+
+Its axis makes 23.4° with the ecliptic. The Sun and the Moon as point masses pulling each mass of the ring by
+A5.3. And the turning of that rigid body under the torque those pulls make, its spin carried by Tier 6's rigid-body
+stepper.
 
 None of it is a scene on this tier: a World's bodies are points, and a planet is a sphere (A5.27). The figures to set
 beside it, Hipparchus's and the modern 50.3 arcseconds a year, stay in the catalogue
@@ -3044,8 +3080,8 @@ The run's own nominal energy beside its start, for when the ranges are too wide 
 gives the energies at every recorded step for the Energy graph. In the sandbox the system's line sits beneath the clock
 in the Readings, and under gravitation the Energy tab reads the system. The Error tab says why it has no error to show.
 
-The presets (`simulation/presets/tier5.py`, and `simulation/presets/tier5_surface.py` for the fourteenth), each built by
-the Scene's public calls alone, each with an explainer whose numbers were read from a run of it:
+The presets (`simulation/presets/tier5.py`, and `simulation/presets/tier5_surface.py` for the fourteenth) use the
+Scene's public calls alone. Each has an explainer whose numbers come from a run of it:
 
 1. [Verlet keeps the ball's energy](preset:VERLET_ENERGY_KEPT): Tier 3's trigger answered
 2. [Symplectic Euler drops a ball](preset:SYMPLECTIC_FALL)
@@ -3082,14 +3118,14 @@ the Scene's public calls alone, each with an explainer whose numbers were read f
 ### Newton's world: the scenes of Kepler's time and after
 
 Each of these presets sets the figures of its time and of ours beside the law of the universe the scene runs in
-(`simulation/presets/tier5_newton.py`, the data in `simulation/datasets/third_law.py` and `moons.py`, each figure with
-its source and uncertainty, `docs/guides/data.md`).
+(`simulation/presets/tier5_newton.py`). The data are in `simulation/datasets/third_law.py` and `moons.py`, each figure
+with its source and uncertainty (`docs/guides/data.md`).
 
 - [Kepler's Mars: the ellipse against the equant](preset:MARS_ELLIPSE_AND_EQUANT). Tycho's twelve oppositions of Mars,
-  as Kepler tabled them in the Astronomia nova, scatter $3.24'$ about the ellipse, in a sine that Tycho's solar theory
-  put there. Ptolemy's equant lies $1.5'$ to $8.6'$ off the ellipse at the twelve. It agrees with each alone, and their
-  pattern rejects it (11.9 standard errors with the solar error out). Newton's law run from 1580 keeps the ellipse
-  to $0.2'$.
+  as Kepler tabled them in the Astronomia nova, scatter $3.24'$ about the ellipse. Tycho's solar theory puts them there,
+  in a sine. Ptolemy's equant lies $1.5'$ to $8.6'$ off the ellipse at the twelve. It agrees with each alone, and their
+  pattern rejects it (11.9 standard errors with the solar error out). Newton's law run from 1580 keeps the ellipse to
+  $0.2'$.
 - [Kepler's third law, the six planets](preset:KEPLER_THIRD_LAW). The six planets circle the Sun from JPL's elements.
   Kepler's 1619 periods (Harmonices mundi, Book V) keep $T \propto  a^{3/2}$ to 0.32%, while JPL's show Jupiter's own
   mass in the law at 22.8 standard deviations.
@@ -3230,11 +3266,13 @@ at a quarter of the step (re-opening 12) adds a quarter to a half.
 
 On the machine that measured it, one body's step went from 8.9 ms to 11 to 13 ms. The shadow at an eighth (re-opening
 17) adds a quarter to a third again. One body on the circle at 200 steps a period went from 16.0 to 21.1 ms a step under
-forward Euler, 14.0 to 19.1 under symplectic Euler and 18.3 to 22.3 under Verlet. Five bodies, as in
-[Newton's cannon](preset:NEWTONS_CANNON), take about 0.19 s a step. The Sun, Jupiter and two asteroids of
-[A Trojan asteroid](preset:TROJAN_ASTEROID) 0.072 s a step at first and 0.14 s at the end. As their ranges grow: a
-Jupiter year of 434 steps took 35.8 s of processor time, measured on 2026-10-07 with `time.process_time` round each
-`Scene.step`; `tools/run_preset.py TROJAN_ASTEROID` took 35.4 s of processor time with its loading and printing.
+    forward Euler. It went from 14.0 to 19.1 under symplectic Euler and from 18.3 to 22.3 under Verlet. Five bodies, as
+    in [Newton's cannon](preset:NEWTONS_CANNON), take about 0.19 s a step.
+
+The Sun, Jupiter and two asteroids of [A Trojan asteroid](preset:TROJAN_ASTEROID) 0.072 s a step at first and 0.14 s at
+the end. As their ranges grow, a Jupiter year of 434 steps took 35.8 s of processor time. We measured it on 2026-10-07
+with `time.process_time` round each `Scene.step`. `tools/run_preset.py TROJAN_ASTEROID` took 35.4 s of processor time
+with its loading and printing.
 
 | Run | Measured | Exact or derived |
 |---|---|---|
@@ -3261,30 +3299,32 @@ off the law:
 | Saturn | 10 759.275 | 951 000 | 954 198 | 953 798.6 | −2.93 | +0.42 |
 
 Neither astronomer states an uncertainty. The two determinations of the same distance give one, by the scatter of
-repeated readings (`docs/guides/data.md`, rule 2). For the four planets whose two figures differ, Mercury, Venus,
-Jupiter and Saturn, the differences of the logarithms, 5.71, 0.03, −5.51 and −3.36 parts per thousand, give
-$\sigma  = \sqrt{\Sigma  d^2 / 2n} = 3.05$ ‰ for one figure. Mars's two identical figures we leave out of $\sigma$,
+repeated readings (`docs/guides/data.md`, rule 2). For the four planets whose two figures differ (Mercury, Venus,
+Jupiter and Saturn), the differences of the logarithms are 5.71, 0.03, −5.51 and −3.36 parts per thousand. They give
+$\sigma  = \sqrt{\Sigma  d^2 / 2n} = 3.05$ ‰ for one figure.
+
+Mars's two identical figures we leave out of $\sigma$,
 since Boulliau may have taken Kepler's. With four degrees of freedom $\sigma$ is itself uncertain by about a third, and
 it is labelled an estimate. The law's own range has two parts (the section above).
 
-Each planet's own mass, read as zero, moves its distance by $(1 + m / M)^{1/3} - 1$ against the Earth's, whose own term,
-$m / 3M = 1.0 \times  10^{-6}$, is the unit's: 0.32 ‰ for Jupiter, $m / M = 9.54 \times  10^{-4}$, and 0.10 ‰ for
-Saturn, $m / M = 2.86 \times  10^{-4}$, less for the rest. The planets' pulls on one another are larger where two pass
-closest, Jupiter's on Saturn 4.6 ‰ of the Sun's at conjunction, $m / M \times  (9.54 / 4.33)^2$. But they turn round
-with each orbit and cancel in the main over the periods the astronomers timed. 
+Each planet's own mass, read as zero, moves its distance by $(1 + m / M)^{1/3} - 1$ against the Earth's. The Earth's own
+term, $m / 3M = 1.0 \times  10^{-6}$, is the unit. Jupiter gives 0.32 ‰, with $m / M = 9.54 \times  10^{-4}$, and Saturn
+0.10 ‰, with $m / M = 2.86 \times  10^{-4}$; the rest are less. The planets' pulls on one another are larger where two
+pass closest, Jupiter's on Saturn 4.6 ‰ of the Sun's at conjunction, $m / M \times  (9.54 / 4.33)^2$. But they turn
+round with each orbit and cancel in the main over the periods the astronomers timed.
 
 What remains, an inner planet's mass counted with the Sun's and the slow inequalities. Jupiter's and Saturn's of about
-900 years, moves a distance by an estimated part in a thousand at most, about 1 ‰, no finer: no formula gives the
+900 years, moves a distance by an estimated part in a thousand at most, about 1 ‰, no finer. No formula gives the
 perturbations, which only the many-body sum computes. So the law's range is about 1 ‰, a third of $\sigma$. Added to it
 in quadrature it gives $\sqrt{3.05^2 + 1^2} = 3.2$ ‰, which moves each separation below by 5% and changes no verdict.
 
 Against $\sigma$ the figures lie at +0.81 and $-1.06\sigma$ for Mercury, $+0.38\sigma$ for Venus, −0.29 and
-$+1.52\sigma$ for Jupiter, −0.96 and $+0.14\sigma$ for Saturn: each within $3\sigma$, so the law agrees with both
-astronomers' distances, a statistical verdict on an estimated $\sigma$. Newton's own column computed from the times, 38
-710, 72 333, 152 369, 520 096 and 954 006, matches the law to 0.25 ‰ (the residual is his arithmetic and his rounding of
-the 2/3 power). Modern distances test the law far more finely: NASA's fact sheets give the inner planets' semimajor axes
-and sidereal periods. Their ratios meet the third law within 7 parts in $10^5$, Venus at $7 \times  10^{-6}$ and Mars at
-$6.3 \times  10^{-5} (D. R$.
+$+1.52\sigma$ for Jupiter, −0.96 and $+0.14\sigma$ for Saturn. Each is within $3\sigma$, so the law agrees with both
+astronomers' distances. That is a statistical verdict on an estimated $\sigma$. Newton's own column computed from the
+times, 38 710, 72 333, 152 369, 520 096 and 954 006, matches the law to 0.25 ‰ (the residual is his arithmetic and his
+rounding of the 2/3 power). Modern distances test the law far more finely: NASA's fact sheets give the inner planets'
+semimajor axes and sidereal periods. Their ratios meet the third law within 7 parts in $10^5$, Venus at
+$7 \times  10^{-6}$ and Mars at $6.3 \times  10^{-5} (D. R$.
 
 Williams, Planetary Fact Sheets, NSSDCA, retrieved 2026-10-06). The sheets print no uncertainty. We draw no verdict from
 them.
@@ -3300,12 +3340,12 @@ $$
 and the period $2\pi  \sqrt{a^3 / G M} = 7.59575 \times  10^6 \mathrm{s}, 87.914$ days. The run crosses its starting
 line at aphelion in the window $3.798 \times  10^6 \pm  3600 \mathrm{s}$ and back at perihelion in
 $7.596 \times  10^6 \pm  7200 \mathrm{s}$, which holds the period. NASA's $57.909 \times  10^9 \mathrm{m}$ and 87.969
-days differ from these by $3 \times  10^{-4}$ and $6 \times  10^{-4}$: the start's figures are rounded to three and four
+days differ from these by $3 \times  10^{-4}$ and $6 \times  10^{-4}$. The start's figures round to three and four
 digits.
 
 Cavendish weighs the Earth. We tell his experiment and his 29 densities in *Cavendish's experiment, in full*, above.
 Newton's law, given G from CODATA 2018 and the Earth's G M from the IERS, predicts the mean density
-$3 G M / (4\pi  G R^3)$ over water's $1000 \mathrm{kg}/\mathrm{m}^3, 5.51339 \pm  0.00037$ with
+$3 G M / (4\pi  G R^3)$ over water's $1000 \mathrm{kg}/\mathrm{m}^3, 5.51339 \pm  0.00037$. It uses
 $R = 6 371 008.8 \mathrm{m}$, the range G's three standard uncertainties. Beside the 29's mean, 5.448 ± 0.041, it lies
 $1.6\sigma$ away: agrees (`ch07.cavendish_numbers`, `simulation.data.compare`).
 [Two balls pull as they fall](preset:BALLS_PULL_AS_THEY_FALL) runs the force Cavendish measured, between two ordinary
@@ -3313,11 +3353,11 @@ balls.
 
 The trigger, measured. A body with a shape turns under the difference of the pulls across it, which Tier 5 cannot hold.
 The Moon shows it: NASA's Moon Fact Sheet gives its sidereal rotation period, 655.720 h. Its revolution period about the
-Earth, 27.3217 days, which is 655.721 h. The Moon turns once per orbit and keeps one face to the Earth, locked by the
-torque of the Earth's pull on its elongated shape (D.
+Earth, 27.3217 days, which is 655.721 h.
 
-R. Williams, Moon Fact Sheet, NSSDCA). The sheet prints no uncertainty, and the figures enter no comparison: a point
-mass has no rotation period to set beside them.
+The Moon turns once per orbit and keeps one face to the Earth. The torque of
+the Earth's pull on its elongated shape locks it (D. R. Williams, Moon Fact Sheet, NSSDCA). The sheet prints no
+uncertainty. The figures enter no comparison, since a point mass has no rotation period to set beside them.
 
 ### Measured data
 
@@ -3325,9 +3365,9 @@ Two presets set Newton's law beside what people measured (`simulation/datasets/p
 
 Kepler's third law. [Mercury's ellipse](preset:MERCURY_ELLIPSE) sets the power of the semimajor axis a planet's period
 goes as beside the eight planets. NASA's fact sheets give each planet's semimajor axis and sidereal period (D. R.
-Williams, NSSDCA, retrieved 2026-10-06), from Mercury's $57.909 \times  10^6 \mathrm{km}$ and 87.969 days to Neptune's
-$4514.953 \times  10^6 \mathrm{km}$ and 60 189.018 days. The comparison page's "Orbital Period" is the tropical period,
-measured from equinox to equinox, 0.6 percent short of Neptune's sidereal one, and is not used.
+Williams, NSSDCA, retrieved 2026-10-06). The values run from Mercury's $57.909 \times  10^6 \mathrm{km}$ and 87.969 days
+to Neptune's $4514.953 \times  10^6 \mathrm{km}$ and 60 189.018 days. The comparison page's "Orbital Period" is the
+tropical period, measured from equinox to equinox, 0.6 percent short of Neptune's sidereal one, and is not used.
 
 The power b of $T = c a^b$ fitted in logarithms is 1.4990 ± 0.0006. Its $\sigma$ comes from the scatter about a power
 law with a free power, six degrees of freedom. The scatter holds the planets' own masses, Jupiter's shortening its
@@ -3339,30 +3379,33 @@ Cavendish's density of the Earth. [Two balls pull each other as they fall](prese
 engine's G beside Cavendish's torsion balance. Here we take Cavendish's 5.48 (*Cavendish's experiment, in full*, above)
 with his own statement of its precision, the extremes' ,38, read as a bound, $\sigma  = 0.38/\sqrt{3} = 0.219$. Newton's
 law with CODATA's G, the Earth's measured G M and its mean radius gives $3 G M / (4\pi  G R^3)$ over water's density.
+
 Cavendish's paper prints no temperature for water. The room's thermometer reads from 53.1 degrees (experiment VIII, 23
-September) to 62.5 degrees (the lamp experiment, p. 492), on a scale the paper leaves unprinted and which is read as
+September) to 62.5 degrees (the lamp experiment, p. 492). The paper leaves the scale unprinted, and we read it as
 Fahrenheit.
 
 Nobody printed the summer readings. So the range is water between 0 and 40 degrees Celsius, the span of Tanaka and
-others' formula (*Metrologia* 38, 301 to 309, 2001; its coefficients are read in the chempy package's implementation,
-the paper's own table and uncertainty unread). The formula gives 992.22 to $999.97 \mathrm{kg}/\mathrm{m}^3$ over that
-span. So the prediction is 5.535 ± 0.022 (5.513 to 5.557): it agrees, $0.25\sigma$ from the nominal values and
+others' formula (*Metrologia* 38, 301 to 309, 2001). We read its coefficients in the chempy package's implementation.
+The paper's own table and uncertainty are unread.
+
+The formula gives 992.22 to $999.97 \mathrm{kg}/\mathrm{m}^3$ over
+that span. So the prediction is 5.535 ± 0.022 (5.513 to 5.557): it agrees, $0.25\sigma$ from the nominal values and
 $0.15\sigma$ from the nearest value the range allows. Maskelyne's 4½ from the hill Schehallien, which Cavendish reports
 in the same pages, has no printed uncertainty and decides nothing.
 
 Baily's correction of Cavendish's arithmetic, 5.448, is unread here.
 
 Kater's seconds pendulum. [Where the uniform field comes from](preset:UNIFORM_FIELD_FROM_NEWTON) sets the Earth's pull
-beside a pendulum. Kater's twelve sets of experiments in Portland Place, London (Phil. Trans. 108, 33 to 102, 1818;
-`simulation/datasets/seconds_pendulum.py`; the text read in the Royal Society's OCR at jimclifford.ca) give the length
-of the seconds pendulum, in vacuo and at the level of the sea, as 39.13860 inches on Shuckburgh's scale, 39.13717 on
-General Roy's and 39.13842 on Bird's, at latitude 51° 31' 8.4" north. 
+beside a pendulum. Kater's twelve sets of experiments in Portland Place, London give the length of the seconds pendulum,
+in vacuo and at the level of the sea. The source is Phil. Trans. 108, 33 to 102, 1818
+(`simulation/datasets/seconds_pendulum.py`; the text read in the Royal Society's OCR at jimclifford.ca). The values are
+39.13860 inches on Shuckburgh's scale, 39.13717 on General Roy's and 39.13842 on Bird's, at latitude 51° 31' 8.4" north.
 
-His estimate of the sources of error, "about
-0,0003 of an inch", bounds how far each of the twelve runs lies from their mean (the largest distance in his table is
-0.00028 inch); it bounds no error of the mean and is not read as one. The mean's standard uncertainty is the scatter of
-the twelve printed runs (docs/guides/data.md, repeated readings). Their standard deviation is 0.000155 inch, and the
-mean's, $s/\sqrt{12}$ with the runs read as independent, is 0.0000446 inch, $1.134 \mu{}m$.
+His estimate of the sources of error, "about 0,0003 of an inch", bounds how far each of the twelve runs lies from their
+mean. The largest distance in his table is 0.00028 inch. It bounds no error of the mean, and we do not read it as one.
+The mean's standard uncertainty is the scatter of the twelve printed runs (docs/guides/data.md, repeated readings).
+Their standard deviation is 0.000155 inch, and the mean's, $s/\sqrt{12}$ with the runs read as independent, is 0.0000446
+inch, $1.134 \mu{}m$.
 
 Systematic errors are not in it; the three scales' spread enters the prediction's range. The latitude, 51° 31' 8.4", the
 code converts to 51.519°. $L = g/\pi^2$ turns Newton's pull into a length. $G M/R^2$ for a sphere at rest gives 0.994997
@@ -3375,16 +3418,18 @@ pages read (`docs/project/sources/TO_READ.md`).
 
 Newton's moon test. [A fall from the Moon's distance](preset:FALL_FROM_THE_MOONS_DISTANCE) sets the probe's first minute
 beside the fall Newton printed (`simulation/datasets/moon_test.py`; A0.40). Book III, Proposition IV of the Principia
-(Motte, 1729 and the 1846 edition; the text read on Wikisource's validated transcription of the 1846 page 392, whose
-fractions of a line are entered as printed) takes the Moon at 60 semi-diameters, 27 d 7 h 43 min round, the Earth's
-circumference 123 249 600 Paris feet, and finds the Moon's fall in a minute "nearly 15 1/12 Paris feet, or more
-accurately 15 feet, 1 inch, and 1 line 4/9". A body's fall in a second at the ground "15 Paris feet, 1 inch, 1 line 7/9"
-by Huygens's pendulum, "3 Paris feet, and 8 lines 1/2" long. In the royal foot of the law of 19 frimaire an VIII
-(4500/13853 m) the two falls are 4.90292 m and 4.90367 m. The pendulum 0.99369 m; $\pi^2 L / 2$ for that pendulum is
-4.90368 m, 0.006 mm above the surface fall.
+(Motte, 1729 and the 1846 edition) takes the Moon at 60 semi-diameters, 27 d 7 h 43 min round, the Earth's circumference
+123 249 600 Paris feet. It finds the Moon's fall in a minute "nearly 15 1/12 Paris feet, or more accurately 15 feet, 1
+inch, and 1 line 4/9".
+
+We read the text on Wikisource's validated transcription of the 1846 page 392, which keeps the
+fractions of a line as printed. A body's fall in a second at the ground "15 Paris feet, 1 inch, 1 line 7/9" by Huygens's
+pendulum, "3 Paris feet, and 8 lines 1/2" long. In the royal foot of the law of 19 frimaire an VIII (4500/13853 m) the
+two falls are 4.90292 m and 4.90367 m. The pendulum 0.99369 m; $\pi^2 L / 2$ for that pendulum is 4.90368 m, 0.006 mm
+above the surface fall.
 
 The probe's fall from rest in 60 s under the Earth's pull is between 4.85514 m and 4.85580 m, nominally 4.85547 m (the
-growing pull and G's range): the row reads undecided, since Newton prints no uncertainty. The 0.97 percent between the
+growing pull and G's range). The row reads undecided, since Newton prints no uncertainty. The 0.97 percent between the
 nominal fall and Newton's is the distance: Newton's 60 semi-diameters are 382 319 km by his circumference. There the law
 gives 4.90848 m, 0.11 percent above his figure.
 
@@ -3492,10 +3537,12 @@ rigid bodies are Tier 6's.
 
   Newell and B. N. Taylor, "CODATA recommended values of the fundamental physical constants: 2018", *Reviews of Modern
   Physics* 93 (2021), 025010: G and its uncertainty. <https://doi.org/10.1103/RevModPhys.93.025010>
-- MIT 18.02 *Multivariable Calculus*, Fall 2007, Denis Auroux. Lecture 12 (the gradient), Lectures 20 and 21
-  (conservative fields; gradient fields and potential functions), Lecture 22 (Green's theorem), Lecture 24 (regions in
-  which every loop shrinks to a point), Lecture 28 (the divergence theorem), Lecture 30 (curl, exactness and potentials
-  in space), Lecture 31 (Stokes' theorem). Numbered as the OCW course page lists them.
+- MIT 18.02 *Multivariable Calculus*, Fall 2007, Denis Auroux. Lecture 12 (the gradient). Lectures 20 and 21
+  (conservative fields; gradient fields and potential functions). Lecture 22 (Green's theorem). Lecture 24 (regions in
+  which every loop shrinks to a point).
+
+Lecture 28 (the divergence theorem). Lecture 30 (curl, exactness and potentials
+  in space). Lecture 31 (Stokes' theorem). Numbered as the OCW course page lists them.
   <https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/>
 - MIT 18.01 *Single Variable Calculus*, Fall 2006, David Jerison, Lecture 38 (Taylor's series): the expansion of −G M /
   (R + h) in h / R. <https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/>
@@ -3577,9 +3624,9 @@ rigid bodies are Tier 6's.
 ## Re-openings
 
 1. The environment: fields with members, each a force or a potential (2026-10-06, the user's environment). The user
-   asked that potentials become properties of the environment, each with the bodies registered to it. That a scene show
-   how taking the force as the cause, or the potential as the fundamental thing, changes what the simulation does.
-   `physics/gravitation/fields.py` adds `Field` with two formulations (A5.12). 
+   asked that potentials become properties of the environment, each with the bodies registered to it. A scene that shows
+   how taking the force as the cause changes what the simulation does. Taking the potential as the fundamental thing
+   changes it too. `physics/gravitation/fields.py` adds `Field` with two formulations (A5.12).
 
 It adds `UniformField` and `Gravitation`, and `Environment`. Space has its metric and the fields acting in it, each with
 its set of members. Each body gets the sum of the forces of the fields that are on and hold it. A law of motion for a
@@ -3637,10 +3684,10 @@ is.
    vector form, where g points down.
 
    Near a planet's surface Newton's potential is a constant plus g h to first order in h / R. Here
-   $\phi (R + h) = -G M / (R + h) = -G M / R + g h - g h^2 / R + \ldots$, with $g = G M / R^2$, and what g h leaves out
-   is at most $g h^2 / R$ for $0 \le  h < R (A5.21)$. `gravity.surface_gravity`, `surface_field`, `surface_truncation`
-   and `potential_rise` build the field and its bound. For the Earth
-   $g = 9.819973 \pm  0.00066 \mathrm{m}/\mathrm{s}^2, G$'s three standard uncertainties (re-opening 6). 
+   $\phi (R + h) = -G M / (R + h) = -G M / R + g h - g h^2 / R + \ldots$. With $g = G M / R^2$, what g h leaves out is
+   at most $g h^2 / R$ for $0 \le  h < R (A5.21)$. `gravity.surface_gravity`, `surface_field`, `surface_truncation` and
+   `potential_rise` build the field and its bound. For the Earth
+   $g = 9.819973 \pm  0.00066 \mathrm{m}/\mathrm{s}^2, G$'s three standard uncertainties (re-opening 6).
 
 A 1 kg ball 490 m up has $m (\phi (R + h) - \phi (R)) = 4811.4169 \pm  0.324 \mathrm{J}$ and
    $m g h = 4811.7870 \pm  0.324 \mathrm{J}, 0.3701 \mathrm{J}$ apart: worked from G × M, each carries G's 67 parts per
@@ -3651,10 +3698,10 @@ A 1 kg ball 490 m up has $m (\phi (R + h) - \phi (R)) = 4811.4169 \pm  0.324 \ma
 
 5. A preset sets the uniform field beside Newton's law (2026-10-06, the user's question).
    [Where the uniform field comes from](preset:UNIFORM_FIELD_FROM_NEWTON), in its own module
-   `simulation/presets/tier5_surface.py`, drops two 1 kg balls side by side from 490 m: one in a uniform field built by
-   `gravity.surface_field` from the Earth's mass and radius, $9.819218 \pm  0.00142 \mathrm{m}/\mathrm{s}^2$, the other
-   pulled by Newton's law from an Earth body of $5.972 \times  10^{24} \mathrm{kg}$ centred 6371 km below the ground.
-   Each ball belongs to one field. 
+   `simulation/presets/tier5_surface.py`, drops two 1 kg balls side by side from 490 m. One sits in a uniform field
+   built by `gravity.surface_field` from the Earth's mass and radius, $9.819218 \pm  0.00142 \mathrm{m}/\mathrm{s}^2$.
+   Newton's law pulls the other from an Earth body of $5.972 \times  10^{24} \mathrm{kg}$ centred 6371 km below the
+   ground. Each ball belongs to one field.
 
 The engine validates the uniform ball's event at the calculator's 9.99021 ± 0.0029 s.
    Newton's ball, with no calculator, lands at the radial fall's 9.990465 s, in the same window. At 10 s it is 2.5
@@ -3675,10 +3722,12 @@ G's range is now
 7. The World's error, carried from its inputs (2026-10-06, the owner's rigour). Under gravitation the World declared one
    estimate, the half-step comparison (A5.6). It stepped every body from its nominal values, so G's range, 67 parts per
    million, stayed out of every body's range. The World now carries how far the run of its inputs' true values can be
-   from its own (`sensitivity.py`, `slopes.py`, `enclosure.py`; *The World's error, derived*): a first-order column for
-   each input wider than $2^{-40}$ of itself (A5.23), a second-order column for each pair and a third-order remainder
-   bounded over every place the run can be in (A5.24). Every rounding, carried in a parallelepiped that turns with the
-   motion (A5.25). The scene hands it G, each planet's G M, g and the named forces (A5.26).
+   from its own. (The code is in `sensitivity.py`, `slopes.py` and `enclosure.py`; see *The World's error, derived*.)
+
+It has a first-order column for each input wider than $2^{-40}$ of itself (A5.23). It has a second-order column for each
+pair. It has a third-order remainder, bounded over every place the run can be in (A5.24). Every rounding, carried in a
+parallelepiped that turns with the motion (A5.25). The scene hands it G, each planet's G M, g and the named forces
+(A5.26).
 
    The first version carried the first order alone, its second-order remainder bounded by the slopes' spread over the
    box and added afresh at each step. The closed-form circle of `tests/test_tier5_gravitation.py` came back declared to
@@ -3704,15 +3753,17 @@ G's range is now
    alone stays 6.3 cm above the calculator's whole range at G's middle. Its own range, G's carried on its own, reaches
    into it.
 
-8. Dual numbers carry sines and cosines (2026-10-06, Tier 10's Lagrangians). Every Lagrangian with an angle in it, a
-   pendulum's $L = \frac{1}{2} m \ell^2 \dot{\theta}^2 + m g \ell  \cos  \theta$, is differentiated by nested dual
-   numbers at Tier 10. The duals knew only arithmetic and the square root. `calculus.sin` and `calculus.cos` apply
-   $d \sin  u = \cos  u$ du and $d \cos  u = -\sin  u$ du at every level of a nested dual, as `calculus.sqrt` does for
-   roots, and at the bottom call Tier 1's series (A1.8) on the angle less its whole turns, taken with $\pi$'s own range
-   so that the reduced range holds the exact remainder: $\sin  20 = 0.912945$ from $20 - 6\pi$, past Tier 1's limit of 8
-   rad (A1.9). For $f(x) = \sin  x \cos  x$ at $0.7, f' = \cos  1.4 = 0.169967$ and $f'' = -2 \sin  1.4 = -1.970899$,
-   each exact within its range (`test_dual_numbers_carry_sines_and_cosines_at_two_levels_of_nesting`). A nested dual
-   asks for the sine of one bottom value many times.
+8. Dual numbers carry sines and cosines (2026-10-06, Tier 10's Lagrangians). Tier 10 takes the derivatives of every
+   Lagrangian with an angle in it, a pendulum's $L = \frac{1}{2} m \ell^2 \dot{\theta}^2 + m g \ell  \cos  \theta$, by
+   nested dual numbers. The duals knew only arithmetic and the square root. `calculus.sin` and `calculus.cos` apply
+   $d \sin  u = \cos  u$ du and $d \cos  u = -\sin  u$ du at every level of a nested dual. `calculus.sqrt` does the same
+   for roots.
+
+At the bottom they call Tier 1's series (A1.8) on the angle less its whole turns. They take it with $\pi$'s own range so
+that the reduced range holds the exact remainder. $\sin  20 = 0.912945$ from $20 - 6\pi$, past Tier 1's limit of 8 rad
+(A1.9). For $f(x) = \sin  x \cos  x$ at $0.7, f' = \cos  1.4 = 0.169967$ and $f'' = -2 \sin  1.4 = -1.970899$, each
+exact within its range (`test_dual_numbers_carry_sines_and_cosines_at_two_levels_of_nesting`). A nested dual asks for
+the sine of one bottom value many times.
 
    So the engine keeps each once per value and radius. The exponential and the logarithm of a dual wait for Tier 9's
    proven `exp` and `log` of a quantity. Tier 5 cannot import a later tier, so Tier 10 applies their chain rule itself.
@@ -3754,16 +3805,17 @@ Seen from the turning ground, a body gains a centrifugal pull of $\Omega^2$ time
     Its statement says where the engine reads its size: `readings.propagation` gives each scene's crossing ratio. Light's time
     across the bodies over the time in which they move, with the post-Newtonian sizes $(v/c)^2$ and $G M/(r c^2)$ beside
     it, labelled estimates (A11.52). The Earth and Sun read $1.41 \times  10^{-4}, 4.94 \times  10^{-9}$ and
-    $1.97 \times  10^{-8}$. The check on A5.1's lines (`gravity.acceleration`, `integrators.mutual_gravitation`) is unchanged. A pull of finite speed is a what if, worked in
-    `physics/electromagnetism/fields_that_move/propagation.delayed_binary`, and GW170817 puts gravity's speed within a
+    $1.97 \times  10^{-8}$. The check on A5.1's lines (`gravity.acceleration`, `integrators.mutual_gravitation`) is unchanged. A pull of finite speed is a what if, worked in `physics/electromagnetism/fields_that_move/propagation.delayed_binary`. GW170817 puts gravity's speed within a
     few parts in $10^{15}$ of c (D11c.9).
 
 12. The truncation estimate, Richardson's table to its second column (2026-10-07, Chapter 8's report). The author of the
     book's Chapter 8 found forward Euler's declared place outside the closed-form 10 m circle from the first step. A
-    script printing, each step at 100 steps a period, the closed form, the World's place and its range showed it outside
-    at all 100 steps for forward Euler and at 90 for symplectic Euler. At the first step, on y, the range was
-    $8.5 \times  10^{-5} \mathrm{m}$, all of it G's carried range, and the miss $4.1 \times  10^{-4} \mathrm{m}$. The
-    cause was in the estimate.
+    script printed the closed form, the World's place and its range at each step, at 100 steps a period. It showed the
+    run outside at all 100 steps for forward Euler.
+
+It showed it outside at 90 steps for symplectic Euler. At the first
+    step, on y, the range was $8.5 \times  10^{-5} \mathrm{m}$, all of it G's carried range, and the miss
+    $4.1 \times  10^{-4} \mathrm{m}$. The cause was in the estimate.
 
     The World took the two-run Richardson estimate, $(a - b) 2^p/(2^p - 1)$, axis by axis. Its factor is right. Measured by length, the miss over the estimate tends to 1 as the step shrinks, 1.13, 1.016 and 1.0016 at half a period for
     100, 1000 and 10 000 steps. 
@@ -3776,15 +3828,15 @@ Two things it leaves out made the range miss. The term $D h^q$, the next power, 
     The World now carries a second shadow at a quarter of the step and takes the table to its second column. With the second column's length as the margin on every axis (What each step leaves out, derived there). At 25 to 200 steps a
     period every integrator's range now holds the circle at every step. 
 
-Symplectic Euler's and Verlet's the ellipses of
-    eccentricity 0.5 and 0.8, and Verlet's circle with every input exact, until now a strict expected failure, holds at
-    100 and 200 steps. Forward Euler still escapes its range once its run has left the orbit, on an ellipse stepped
-    coarsely or on the circle after enough turns. A5.6 names that limit with its numbers (corrected at review: the first
-    statement put the limit at half a radian a step, and the circle at 0.13 rad a step escapes in its ninth period). The
-    tests that failed before the fix: `test_every_integrators_declared_place_holds_the_circle_at_every_step`,
-    `test_every_integrators_declared_place_holds_the_ellipse_at_every_step`,
-    `test_with_every_input_exact_the_estimate_alone_holds_the_circle_at_every_step` and the scene's
-    `test_explicit_eulers_reading_holds_the_closed_form_orbit_at_every_step`.
+Symplectic Euler's and Verlet's the ellipses of eccentricity 0.5 and 0.8 hold at 100 and 200 steps. So does Verlet's
+circle with every input exact, until now a strict expected failure. Forward Euler still escapes its range once its run
+has left the orbit, on an ellipse stepped coarsely or on the circle after enough turns. A5.6 names that limit with its
+numbers. (Corrected at review: the first statement put the limit at half a radian a step. The circle at 0.13 rad a step
+escapes in its ninth period.) The tests that failed before the fix:
+`test_every_integrators_declared_place_holds_the_circle_at_every_step`,
+`test_every_integrators_declared_place_holds_the_ellipse_at_every_step`,
+`test_with_every_input_exact_the_estimate_alone_holds_the_circle_at_every_step` and the scene's
+`test_explicit_eulers_reading_holds_the_closed_form_orbit_at_every_step`.
 
     Every preset stepped by the World under gravitation now declares a different range. It is wider under either Euler and within a part in $10^4$ of the former under Verlet, and explainers quote the former ranges until regenerated. The
     same axis-by-axis two-run estimate is used by later tiers (`simulation/charges.py`, its Boris step, and
@@ -3793,17 +3845,18 @@ Symplectic Euler's and Verlet's the ellipses of
 13. A planet may turn (2026-10-07, Tier 10's Foucault pendulum). A5.27 kept the planet still and named its turning's
     largest effects as the limit of every ground preset. Foucault's pendulum is the turning itself. So
     `Scene.set_planet(planet, turning=True, latitude=φ)` now turns the planet at its sidereal rate, the Earth's 7.292115
-    × 10⁻⁵ rad/s (IERS 2010), with the origin at latitude $\phi$, refused outside $-\pi /2$ to $\pi /2 (A5.30)$. The
-    scene's frame stays inertial (A2.10). The turning reaches the systems Tier 10 names in the ground's turning
-    coordinates, `"foucault pendulum"` and `"eastward fall"`, which take the scene's planet, rate and latitude and are
-    refused on a still planet.
+    × 10⁻⁵ rad/s (IERS 2010).
+
+It has the origin at latitude $\phi$, and it refuses latitudes outside $-\pi /2$ to
+    $\pi /2 (A5.30)$. The scene's frame stays inertial (A2.10). The turning reaches the systems Tier 10 names in the
+    ground's turning coordinates, `"foucault pendulum"` and `"eastward fall"`. They take the scene's planet, rate and
+    latitude, and they refuse a still planet.
 
     Their Coriolis and centrifugal terms come from L (A10.12). The engine refuses a body of the World under a turning planet's pull at the step, because its step holds neither term. The refusal names A5.30 on the line of the check. A5.27's
     statement now reads "The planet does not turn unless A5.30 turns it". The bound it names stands beside every run on
     a still planet, which stays the default.
 
-    On a turning planet the engine refuses a body of the World at the step (A5.30). Released 3 m east at the Panthéon's 48.8462° N. The scene's pendulum swings back after 16.41 s south of its line by the plane's turn,
-    $\Omega  \sin  \phi_a t (1 - 3a^2/(8L^2)) = 9.00 \times  10^{-4} \mathrm{rad}, \phi_a$ the plumb line's latitude
+    On a turning planet the engine refuses a body of the World at the step (A5.30). Released 3 m east at the Panthéon's 48.8462° N. The scene's pendulum swings back after 16.41 s south of its line by the plane's turn. The turn is $\Omega  \sin  \phi_a t (1 - 3a^2/(8L^2)) = 9.00 \times  10^{-4} \mathrm{rad}$, with $\phi_a$ the plumb line's latitude
     (`tests/test_simulation_systems.py::test_a_turning_planet_turns_foucaults_plane_and_refuses_a_body_of_the_world`).
 
 14. The tides, from Tier 5's pulls (2026-10-07, the reviewer's correction). *Deliberately left out* named tides as
@@ -3824,53 +3877,55 @@ Newton's equilibrium tide needs the difference of two
 
 We know the Sun's, the Earth's and the Moon's G M to 2.3 parts in $10^{10}, 6$ in $10^9$ and 6 in $10^8$ at three
 standard uncertainties. A single pull among them needs no G. `Scene.add_body` now takes a body by its mass or by its G
-M, `gm` in $m^3/s^2$, one of the two (A5.43, cited on the line of the check). `fields.Gravitation.by_gm` gives each
-member's pull from its G M where given, `m₁ G M₂ / r²` in the force formulation and `−m₁ G M₂ / r` as the pair energy.
+M, `gm` in $m^3/s^2$. It takes one of the two (A5.43, cited on the line of the check). `fields.Gravitation.by_gm` gives
+each member's pull from its G M where given, `m₁ G M₂ / r²` in the force formulation and `−m₁ G M₂ / r` as the pair
+energy.
 
-    G then drops out of the field's parameters where every member is given by G M. Each G M becomes an input the World
+    G then drops out of the field's parameters where every member is given by $G M$. Each $G M$ becomes an input the World
     seeds with its own range (A5.23). The mass of a body given by G M, G M / G, still carries G's range, into its
     momentum and energy. In its acceleration under gravitation it cancels, $m G M / r^2$ over m, to rounding in the
     World's dual numbers. The nominal run takes every mass at its middle.
 
     The tide readings (`simulation/tide_readings.py`) take each body's G M where given. The sandbox's form for a new
     body has a field "Or G M" beside the mass, and `SceneCalls.add_body(..., gm=...)` is its call. Every tide preset now
-    gives the Sun, the Earth and the Moon by G M. The drops and the Earth's centre in
+    gives the Sun, the Earth and the Moon by $G M$. The drops and the Earth's centre in
     [The two bulges](preset:TIDAL_FIELD_ROUND_THE_EARTH) are 1 kg masses and stay so. Six hours into the month run, the
-    Moon's distance from the Earth reads ± 14 m by G M. Most of it is the step's estimated truncation, and ± 763 m with the
-    same bodies given as masses G M / G (`tests/test_tier5_gm_pulls.py`).
+    Moon's distance from the Earth reads ± 14 m by $G M$. Most of it is the step's estimated truncation, and ± 763 m with the same bodies given as masses $G M / G$ (`tests/test_tier5_gm_pulls.py`).
 
     The check G m on the lines of `pair_force` and `pair_energy` stays where a mass is given. We keep the masses-by-G form for the bodies whose mass is what one measures. We precomputed the month run again
-    (`python tools/long_runs.py tides SPRING_AND_NEAP_TIDES --every 48`, its seed now holding each body's G M): its
-    readings agree with the former run's to the digits quoted. Their ranges fall from ± 0.17 m to ± 0.00053 m at the
+    (`python tools/long_runs.py tides SPRING_AND_NEAP_TIDES --every 48`, its seed now holding each body's $G M$): its readings agree with the former run's to the digits quoted. Their ranges fall from ± 0.17 m to ± 0.00053 m at the
     end, 0.00084 m at the widest. The same month at a step of an hour reads within $8.7 \times  10^{-5} \mathrm{m}$ of
     it at every daily row. Richardson's estimate of the half-hour run's step error,
     $2.9 \times  10^{-5} \mathrm{m}$, is now written as an estimate (A5.6, decision 8).
 
-    In the same review the evidence's S2 over M2 sits beside the equilibrium constituents' ratio. 0.4643 ± 0.0046 (1 %
-    of it an estimate of the Sun's perturbation of the Moon's orbit, which the main lines leave out), worked in *S2 and
-    M2, compared like with like* (`tides.main_line`), where it stood beside the ratio of ranges at one moment, 0.459.
+    In the same review the evidence's S2 over M2 sits beside the equilibrium constituents' ratio. 0.4643 ± 0.0046. One percent of it is an estimate of the Sun's perturbation of the Moon's orbit, which the main lines omit. We work it in *S2 and M2, compared like with like* (`tides.main_line`). Where it stood beside the ratio of ranges at one moment, 0.459.
 
 16. A long run, in floats (2026-10-07, Newton's predictions). Halley's comet from 1682 to 1759, Uranus from 1781 to 1846
-    and Mercury over a century is beyond a World's stepping inside a preset's two minutes: 3.5 ms a step for four bodies
-    in quantities alone. A comet at perihelion asks for a step of a sixteenth of a day. `long_run.LongRun` steps the
-    same law by the same integrator in binary64 floats (A5.29). We estimate its truncation by halving the step, its
+    and Mercury over a century lie beyond a preset's two minutes of stepping. Four bodies in quantities alone take 3.5
+    ms a step. A comet at perihelion asks for a step of a sixteenth of a day.
+
+`long_run.LongRun` steps
+    the same law by the same integrator in binary64 floats (A5.29). We estimate its truncation by halving the step, its
     inputs' ranges carried by other runs. The World is unchanged, and stays the only stepper of a scene.
 
 17. The estimate's own check (2026-10-07). The World's estimate (A5.6) knew it would miss once forward Euler's run had
-    left the orbit. Nothing reported the miss while a run went on: on the 10 m circle at 50 steps a period the declared
-    place missed at step 402, on the ellipse of eccentricity 0.8 at 300 steps at 296, and on one of 0.9 at 1000 steps at
-    964. The World now carries a shadow at an eighth of the step, takes Richardson's table to its third column. It reads
-    the remainder the margin is to cover as a share of that margin. From the first step at which it passes ½ on any
-    body's place or velocity, the World's ranges are no longer trustworthy until the estimate starts again (When the
-    estimate fails, derived there). The flag rises at steps 40, 189 and 585 of those runs, before the velocity's range
-    misses (at 226 and 698 on the ellipses) and the place's.
+    left the orbit. Nothing reported the miss while a run went on. The declared place missed at step 402 on the 10 m
+    circle at 50 steps a period. It missed at step 296 on the ellipse of eccentricity 0.8 at 300 steps, and at step 964
+    on one of 0.9 at 1000 steps. The World now carries a shadow at an eighth of the step, takes Richardson's table to
+    its third column.
 
-    It stays down on the circle at 100 steps a period under every integrator and on the ellipse of eccentricity 0.5 at
-    400 under symplectic Euler and Verlet, and rises on two forward-Euler runs whose range holds, named there (corrected
-    at review: the first statement read the places alone, and the velocity's range missed at steps 130 and 226 before
-    that flag). The Scene keeps the moment (`Scene.estimate_trust`), `readings.world_estimate` reads it, the Assumptions
-    panel flags A5.6 there and `tools/run_preset.py` prints it: `SATELLITE_EULER` is flagged from $t = 8820 \mathrm{s}$,
-    its ranges holding. The tests written first: `test_the_flag_rises_on_forward_eulers_escapes_before_the_range_misses`
+It reads the remainder the margin is to cover as a share of that margin. The World's ranges lose trust from the first
+step at which it passes ½ on any body's place or velocity. They stay untrusted until the estimate starts again (When the
+estimate fails, derived there). The flag rises at steps 40, 189 and 585 of those runs. That is before the velocity's
+range misses (at 226 and 698 on the ellipses) and the place's.
+
+    It stays down on the circle at 100 steps a period under every integrator and on the ellipse of eccentricity 0.5 at 400 under symplectic Euler and Verlet. It rises on two forward-Euler runs whose range holds, named there. (Corrected at review: the first statement read the places alone. The velocity's range missed at steps 130 and 226 before that flag.
+
+The Scene keeps the moment (`Scene.estimate_trust`). `readings.world_estimate` reads it. The Assumptions panel flags
+A5.6 there, and `tools/run_preset.py` prints it. The flag rises for `SATELLITE_EULER` from $t = 8820 \mathrm{s}$, its
+ranges holding.
+
+The tests written first: `test_the_flag_rises_on_forward_eulers_escapes_before_the_range_misses`
     and `test_the_flag_stays_down_on_the_circle_where_the_range_holds`. The declared ranges are unchanged. The same
     check is open for the later tiers' estimates (`simulation/charges.py`, `simulation/lagrangian_systems.py`).
 
@@ -3879,21 +3934,21 @@ member's pull from its G M where given, `m₁ G M₂ / r²` in the force formula
     $\sigma$ at most 0.34. The ellipse of 0.9 at 50 steps at step 49 with $\sigma$ at most 0.38. In both the first step
     turned the body 3.9 and 5.5 rad. All four runs flew out together.
 
-    The World now reads the step's turn $h \kappa$ at the start of every step. $\kappa$ is the pull rate from the slopes of
-    the accelerations, and flags the step once it passes 0.38, half the least radius of Kepler's motion in units of κ
-    (The step's turn, derived there; A5.32). Lowering $\sigma$'s limit to 0.3, the other course, leaves the series'
-    divergence unread. The tests written first: `test_the_turn_flags_the_close_passes_the_remainder_does_not_see` (the
+    The World now reads the step's turn $h \kappa$ at the start of every step. $\kappa$ is the pull rate from the slopes of the accelerations. It flags the step once it passes 0.38, half the least radius of Kepler's motion in units of κ
+    (The step's turn, derived there; A5.32). Lowering $\sigma$'s limit to 0.3, the other course, leaves the series' divergence unread.
+
+The tests written first: `test_the_turn_flags_the_close_passes_the_remainder_does_not_see` (the
     flag stayed down on both Verlet runs) and the slow sweep
     `test_the_flag_rises_at_or_before_every_miss_on_the_ellipses`. The declared ranges are unchanged. The flag now rises
     on 23 more runs that hold, all named by their turn.
 
-    At the third review (2026-10-08) the least $\kappa  \rho$ was refined to 0.7591 (the places alone had read 0.7593),
-    the limit set to 0.379, below half of it (0.38 sat above 0.37957), each step given its own flag
-    (`World.turn_passed`, `World.steps_past_turn`). The Laws table made to say from when its verdicts rest on untrusted
-    ranges. We showed that Verlet's own step meets the mass at $|\omega  h| = \sqrt{2}$ at periapsis, beyond the motion's
-    radius. The tests written first: `test_each_step_whose_turn_passes_the_limit_carries_its_own_flag` and the two
-    Laws-table tests. At the fourth (2026-10-08, the owner's approval) we proved the bound, sampled before. `tools/turn_radius.py` covers every ellipse and place with 70 795 boxes in outward-rounded interval arithmetic,
-    $\kappa  \rho  \ge  0.7591, \rho$ bounded below by every critical value of Kepler's equation, $k \ne  0$ included.
+    At the third review (2026-10-08) the least $\kappa  \rho$ became 0.7591, the places alone having read 0.7593. The review set the limit to 0.379, below half of it (0.38 sat above 0.37957), and gave each step its own flag (`World.turn_passed`, `World.steps_past_turn`). The Laws table made to say from when its verdicts rest on untrusted
+    ranges. We showed that Verlet's own step meets the mass at $|\omega  h| = \sqrt{2}$ at periapsis, beyond the motion's radius.
+
+The tests written first: `test_each_step_whose_turn_passes_the_limit_carries_its_own_flag` and the two Laws-table tests.
+At the fourth (2026-10-08, the owner's approval) we proved the bound, sampled before. `tools/turn_radius.py` covers
+every ellipse and place with 70 795 boxes in outward-rounded interval arithmetic, $\kappa  \rho  \ge  0.7591, \rho$
+bounded below by every critical value of Kepler's equation, $k \ne  0$ included.
 
     Hyperbolas, whose critical values on other branches come arbitrarily near, the engine flags with near-radial orbits a
     moment from collision, and run on (`integrators.unproven_orbit`). The check is strict, $h \kappa  < 0.379$. The
@@ -3905,41 +3960,45 @@ member's pull from its G M where given, `m₁ G M₂ / r²` in the force formula
     straight below the origin, a sphere. A5.30 refused a body of the World under a turning planet. An orbit about the
     whole planet, its node turned by the Earth's bulge. 
 
-A pad carried east by the turning needed neither restriction.
-    `Scene.set_planet(planet, centred=True)` puts the planet's centre at the origin (A5.27 restated; its potential −G
-    M/r, zero far away), with no closed form following its members, whose pull turns through a whole turn round an orbit
-    (A5.28, `PlanetField.approximable` false on the line where it is set). `Scene.set_oblateness(2)` gives a centred
-    Earth its $J_2 (A5.46)$: `PlanetField(..., centred=True, degree=2)`, the pull $-\nabla \Phi$ by the calculus's
-    gradient or by the same gradient worked by hand, refused on a planet below the origin or one whose $J_2$ is not
-    held. `set_planet(..., turning=True, centred=True)` turns it about z at its sidereal rate (A5.45).
+A pad carried east by the turning needed neither restriction. `Scene.set_planet(planet, centred=True)` puts the planet's
+centre at the origin (A5.27 restated; its potential −G M/r, zero far away). It has no closed form following its members.
+Its pull turns through a whole turn round an orbit (A5.28, `PlanetField.approximable` false on the line that sets it).
+`Scene.set_oblateness(2)` gives a centred Earth its $J_2$ (A5.46).
+
+`PlanetField(..., centred=True, degree=2)` takes
+the pull $-\nabla \Phi$ by the calculus's gradient or by the same gradient worked by hand. It refuses a planet below the
+origin or one that does not hold its $J_2$. `set_planet(..., turning=True, centred=True)` turns it about z at its
+sidereal rate (A5.45).
 
     A5.30's refusal now reads the frame on the line of its check and lets a centred scene's bodies run, since that frame
     is inertial. `Scene.ground_place`, `planet_angle` and `planet_fixed` give a place on the ground with its velocity. The turning frame's reading of a body (`physics/rotation/planet_frame.py`); `physics/gravitation/oblate.py`
     holds the node's rate, and `physics/rotation/nodes.py` its reading from a run. 
 
-The tier boundary: the turning frame
-    and the node line are cross products of a place with a velocity, an angular momentum and a rotation, which are Tier
-    6's concepts (the architecture test refuses "cross" in a Tier 5 file). So those two modules live in Tier 6 and Tier
-    5 keeps the field, the rate and the scene's switches. The tests written first:
-    `test_a_parking_orbit_node_drifts_7_6_degrees_a_day`, `test_a_body_in_orbit_of_a_turning_centred_earth_runs`
-    (refused before by A5.30) and `test_cape_canaverals_ground_is_carried_east_at_408_metres_a_second`
-    (`tests/test_tier5_oblate.py`). Left: the Earth's rotation angle on a date (R6), the Moon's $J_2$ and $C_{22}$, the
-    ephemeris bodies.
+The tier boundary: the turning frame and the node line are cross products of a place with a velocity, an angular
+momentum and a rotation. Those are Tier 6's concepts (the architecture test refuses "cross" in a Tier 5 file). So those
+two modules live in Tier 6 and Tier 5 keeps the field, the rate and the scene's switches. The tests written first:
+`test_a_parking_orbit_node_drifts_7_6_degrees_a_day`, `test_a_body_in_orbit_of_a_turning_centred_earth_runs` (refused
+before by A5.30) and `test_cape_canaverals_ground_is_carried_east_at_408_metres_a_second`
+(`tests/test_tier5_oblate.py`). Left: the Earth's rotation angle on a date (R6), the Moon's $J_2$ and $C_{22}$, the
+ephemeris bodies.
 
 20. Pulls that cancel, and hyperbolas (2026-10-10, A5.32). In [Escape speed](preset:ESCAPE_SPEED) the two probes' pulls
     on the Earth cancel at the start. The Earth's own crossing rate $|(J v)_E| / |a_E|$ read infinite at step 1 and
     0.095 and 0.045 /s at steps 2 and 3, three false flags. The pull rate now reads each pair by its own crossing rate
-    $|J_{\mathrm{ij}} (v_i - v_j)| / |a_{\mathrm{ij}}|, a_{\mathrm{ij}} = -\lambda_\perp  d$ from the block
-    $J_{\mathrm{ij}}$ and its trace (`integrators.pair_pull`), and divides each body's own term by the sum of the sizes
+    $|J_{\mathrm{ij}} (v_i - v_j)| / |a_{\mathrm{ij}}|$.
+
+It takes $a_{\mathrm{ij}} = -\lambda_\perp  d$ from the block
+    $J_{\mathrm{ij}}$ and its trace (`integrators.pair_pull`). It divides each body's own term by the sum of the sizes
     of its pull's parts. The run's turn is 0.0351 and the engine flags no step of the first 60.
 
-    The test written first: `test_pulls_that_cancel_on_a_body_leave_its_turn_to_its_pairs`. The engine extended the bound to every hyperbola, radial escapes included. Only the nearest collision pair, ±ic, lies on the motion's branch, so
-    $\rho  = \sqrt{M^2 + c^2}$, and `tools/turn_radius.py --hyperbolas` clears 0.7591 with 479 boxes and three lemmas
-    (On a hyperbola, above); `unproven_orbit` flags a parabola and the ellipses' near-radial corner alone. The tests
-    written first: `test_the_turn_bound_is_proven_on_every_hyperbola`,
-    `test_the_hyperbola_box_and_corner_bounds_lie_under_every_place_they_cover` and
-    `test_only_the_nearest_collision_pair_lies_on_the_hyperbola_s_branch`. On the sweep every miss is still flagged at
-    or before it. The four forward-Euler runs whose orbit turns unbound, flagged before by the orbit's flag, the share $\sigma$ flags before their misses.
+    The test written first: `test_pulls_that_cancel_on_a_body_leave_its_turn_to_its_pairs`. The engine extended the bound to every hyperbola, radial escapes included. Only the nearest collision pair, ±ic, lies on the motion's branch, so $\rho  = \sqrt{M^2 + c^2}$. `tools/turn_radius.py --hyperbolas` clears 0.7591 with 479 boxes and three lemmas (On a hyperbola, above).
+
+`unproven_orbit` flags a parabola and the ellipses' near-radial corner alone. The tests written first:
+`test_the_turn_bound_is_proven_on_every_hyperbola`,
+`test_the_hyperbola_box_and_corner_bounds_lie_under_every_place_they_cover` and
+`test_only_the_nearest_collision_pair_lies_on_the_hyperbola_s_branch`. On the sweep every miss is still flagged at or
+before it. The four forward-Euler runs whose orbit turns unbound, flagged before by the orbit's flag, the share $\sigma$
+flags before their misses.
 
     The steps flagged fall from 9825 to 305.
 
@@ -3949,39 +4008,41 @@ The tier boundary: the turning frame
     requirement that angles be dimensionless. The key still holds no dimension;
     `require(angle, DIMENSIONLESS, "an angle")` now runs before the lookup (A1.9). 
 
-So a cached result is never returned
-    for an argument that is not a plain number. The test written first: `test_cached_sine_still_checks_dimension`
-    (`tests/test_tier5_calculus.py`). A search of every cache in `engine/` (cache key assignments and dictionary cache
-    patterns). It found that the `_DECIMALS` cache in `tier0_kinematics_scalar/quantity.py` correctly keys by
-    `(significand, place, dimension)`. Every other cache (`_DIMENSIONS`, `_TABLES` in `tier12_thermodynamics/ising.py`,
-    and `sensitivity.py`'s `_flat`) is keyed by non-Quantity values (integers, tuples of booleans, or pairs of floats
-    from internal fields).
+So a cached result is never returned for an argument that is not a plain number. The test written first:
+`test_cached_sine_still_checks_dimension` (`tests/test_tier5_calculus.py`). A search of every cache in `engine/` (cache
+key assignments and dictionary cache patterns). It found that the `_DECIMALS` cache in
+`tier0_kinematics_scalar/quantity.py` correctly keys by `(significand, place, dimension)`. Every other cache
+(`_DIMENSIONS`, `_TABLES` in `tier12_thermodynamics/ising.py`, and `sensitivity.py`'s `_flat`) uses non-Quantity keys
+(integers, tuples of booleans, or pairs of floats from internal fields).
 
 22. The whole-steps tolerance derived from the roundings (2026-10-13, rigour sweep S13 of
     `docs/notes/rigor/archive/tier5_calculus_audit.md`, R6). The check that a duration is a whole number of steps of h
-    (A5.29) compared |count h - duration| in floats against a bare 1e-9 |duration| + 1e-9, underived and loose: 1 s at
-    $h = 0.001 \mathrm{s}$ with $10^{-10}$ of itself added passed. h and the duration are each the float nearest an
-    exact value h*, D* with D* $= n h$* (a decimal typed, or a period over a number of steps). So each lies within half
-    an ulp of it, and |duration - n h| ≤ (ulp(duration) + n ulp(h)) / 2. `long_run.whole_steps(h, duration)` compares
-    the two sides as exact integers in units of $2^{-1074}$, the least subnormal. 
+    (A5.29) compared |count h - duration| in floats. Against a bare 1e-9 |duration| + 1e-9 it had no derivation and was
+    loose. At $h = 0.001 \mathrm{s}$, a duration of 1 s with $10^{-10}$ of itself added passed. Each of h and the
+    duration is the float nearest an exact value: h*, and D* $= n h$*.
+
+(A decimal typed, or a period over several
+    steps.) So each lies within half an ulp of it. Then |duration - n h| ≤ (ulp(duration) + n ulp(h)) / 2.
+    `long_run.whole_steps(h, duration)` compares the two sides as exact integers in units of $2^{-1074}$, the least
+    subnormal.
 
 So no rounding enters the check. It refuses no whole-steps pair. It accepts beyond the floats' reach only where h or the
 duration is a power of two, by at most a quarter of the bound. It refuses a negative duration (A5.29: time only steps
-forward), which before ran no steps in silence. The test written first:
-`test_a_long_run_tolerance_for_whole_steps_is_rigorous` (the $10^{-10}$ offset refused; 0.1 s and 0.3 s, whose float
-product is 0.30000000000000004, accepted; one ulp above 1 s at 0.001 s accepted, two refused).
+forward), which before ran no steps in silence.
+
+The test written first is
+`test_a_long_run_tolerance_for_whole_steps_is_rigorous`. It refuses the $10^{-10}$ offset. It accepts 0.1 s and 0.3 s,
+whose float product is 0.30000000000000004, and one ulp above 1 s at 0.001 s, and it refuses two.
 
 20. A body inside a body's radius (2026-12-01, the rigour sweep's finding on `numerics/orbit-widening`). NEWTONS_CANNON,
     run with its stop cleared, let the 3 km/s shot fall through the Earth. It reaches 519 km from its centre at 37.7
     km/s, pulled by the Earth as a point mass. Newton's shell theorem (Principia, Book I, Section XII, Props. 70-73). 
 
-It gives a uniform sphere's pull outside it as G M / r², as if its mass were at the centre, and inside it as the mass
-    within the body's place, falling linearly to zero at the centre. So the point-mass pull is wrong for r < R, and
-    nothing refused the run. The registry had no record of the limit: no assumption stated the outside surface.
+It gives a uniform sphere's pull outside it as $G M / r^2$, as if its mass were at the centre. Inside it, the pull is
+the mass within the body's place, falling linearly to zero at the centre. So the point-mass pull is wrong for r < R, and
+nothing refused the run. The registry had no record of the limit: no assumption stated the outside surface.
 
-    The only check of a radius was A5.42's (the tides' source outside the planet). We add A5.47 to `physics/assumptions/tier5.py` with the limit r ≥ R, the attracting body's radius. The engine enforces it in `Gravitation.forces` through `Gravitation._outside` on the line where a member's place is checked against another
-    member's radius: `enforce("A5.47", r.lower >= radius.upper, ..., lift=PRECONDITION)`, the message naming both
-    bodies, the separation's range and the radius. A body with no radius is a point and is never checked. The scene's
+    The only check of a radius was A5.42's (the tides' source outside the planet). We add A5.47 to `physics/assumptions/tier5.py` with the limit r ≥ R, the attracting body's radius. The engine enforces it in `Gravitation.forces` through `Gravitation._outside` on the line that checks a member's place against another member's radius. The check reads `enforce("A5.47", r.lower >= radius.upper, ..., lift=PRECONDITION)`, and its message names both bodies, the separation's range and the radius. A body with no radius is a point and is never checked. The scene's
     radii and names reach the field through `Gravitation.by_radius`, from `Scene._by_gm`, as the G M's do.
 
     A5.47 is a bend of the universe (`simulation/bends.py`, a switch, ours off): a scene that bends it takes the
