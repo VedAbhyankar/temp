@@ -1,7 +1,20 @@
 scene "A drop of dye on a grid of 0.5 mm places"
-axes 1
-tier 13a
-step 250.0 s
-# not yet: add_field('Fluorescein grid, 0.5 mm places')
-stop at 1000.0 s
+  description "The same drop of fluorescein on 80 places 0.5 mm apart, a 40 mm window: about 1.9 places per spread at 1000 s, so the grid's peak falls short of the closed form. The breakdown of 13a.0's grid."
+  follow "Fluorescein grid, 0.5 mm places"
+  view systems
 
+tier 13a
+
+axes 1
+step 250.0 s
+
+dye_grid "Fluorescein grid, 0.5 mm places"
+  cells 80
+  cell 0.0005 m
+  tick 2.5 s
+  diffusivity 4.25e-10 m^2/s
+  released 50.0 s
+  release_diffusivity 4.25e-10 m^2/s (exactly)
+  scheme crank_nicolson
+
+stop at 1000.0 s

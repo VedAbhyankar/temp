@@ -1,6 +1,16 @@
 scene "The vortex projected to a loose residual"
-axes 1
-tier 13a
-# not yet: add_flow('Taylor-Green vortex, loose projection', kind=..., n=..., tolerance=...)
-stop at 2.0 s
+  description "The vortex of TAYLOR_GREEN_PROJECTED with the Gauss-Seidel sweeps stopped at a residual of 10⁻⁴ per second in place of 10⁻¹²: the divergence left after each step is the residual, and the sweeps' count falls with it."
+  follow "Taylor-Green vortex, loose projection"
+  view systems
 
+tier 13a
+
+axes 1
+step 0.01 s
+
+flow "Taylor-Green vortex, loose projection"
+  kind taylor_green
+  places 32
+  tolerance 0.0001
+
+stop at 2.0 s

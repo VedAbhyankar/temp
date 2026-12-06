@@ -541,6 +541,82 @@ def statistics_section(world, scene=None):
     return lines
 
 
+def continuum(world, scene=None):
+    """Tier 13a (decision A11.20): the continuum by the density of its Lagrangian. An ideal fluid is variational in the
+    labels of its parcels, with incompressibility a holonomic constraint and the pressure its multiplier; viscosity is
+    a Rayleigh density; diffusion is first order in t and has no L. After a run: each dye grid's dimensionless numbers
+    and its dye kept, and each flow's place on the tree's edge to the ideal fluid, 1/Re, with the constraint's residual
+    and the kinetic energy at the start and now."""
+    pairs = [("density", "L = integral [1/2 rho |x_dot(a, t)|^2 - rho e(rho)] da over the labels a of the parcels; "
+                         "incompressible: det(dx/da) = 1, the pressure p its multiplier (Arnold 1966)"),
+             ("Euler-Lagrange", "rho (u_t + u . grad u) = -grad p: Euler's equations; the projection step makes "
+                                "div u = 0, the constraint"),
+             ("Rayleigh", "F = integral (rho nu / 2) |grad u|^2 dA: viscosity, non-variational; the edge to the ideal "
+                          "fluid is 1/Re"),
+             ("Noether", "the time shift keeps integral 1/2 rho |u|^2 dA where nu = 0; the shift of a label keeps "
+                         "the circulation (Kelvin); a viscous flow loses energy at the rate 2 F"),
+             ("diffusion", "c_t + u c_x = D c_xx: no L; the gradient flow of integral c ln c dx (Jordan, Kinderlehrer "
+                           "and Otto 1998); its walkers have the Onsager-Machlup action |x_dot - u|^2 / (4 D)")]
+    lines = table.keys(pairs)
+    rows = [(p.kind, p.label) for p in world.nonvariational if p.kind in ("diffusion", "viscosity")]
+    rows += [(t.kind, t.label) for t in world.terms if t.kind == "fluid"]
+    if rows:
+        lines += [""] + table.columns(("kind", "what"), rows)
+    if scene is None:
+        return lines
+    grids = []
+    for name in getattr(scene, "grid_fields", lambda: [])():
+        grid = scene.system(name)
+        dx, dt, d = grid.dx.value, grid.dt.value, grid.diffusivity.value
+        start = math.fsum(grid.initial_profile) * dx
+        now = math.fsum(grid.c) * dx
+        t = grid.ticks * dt
+        spread = math.sqrt(2.0 * abs(d) * t) / dx if t > 0.0 else 0.0
+        courant = abs(grid.speed) * dt / dx
+        peclet = abs(grid.speed) * dx / abs(d)
+        kept = abs(now - start) / start if start else 0.0
+        grids.append((name, f"{grid.r:.3g}", f"{courant:.3g}", f"{peclet:.3g}", f"{spread:.3g}",
+                      f"{start:.6g} -> {now:.6g} ({kept:.1e})"))
+    if grids:
+        lines += [""] + table.columns(("dye grid", "r = D dt/dx^2", "C = u dt/dx", "Pe = u dx/D",
+                                       "sqrt(2 D t)/dx", "integral c dx kg/m^2 (start -> now)"), grids)
+    flows = []
+    for name in getattr(scene, "flow_names", lambda: [])():
+        flow = scene.system(name)
+        reading = scene.flow_readings(name)
+        now = _kinetic(reading["places"], flow.h)
+        held = flow.state
+        try:
+            flow.state = flow.initial
+            start = _kinetic(flow.velocities(), flow.h)
+        finally:
+            flow.state = held
+        re = flow.reynolds
+        t = flow.time().value
+        edge = "0: the ideal fluid" if re is None else f"{1.0 / re:.3g}"
+        if re is None and flow.flow == "taylor_green" and 0.0 < now < start and t > 0.0:
+            # the vortex u = (sin x cos y, -cos x sin y) loses energy as exp(-4 nu t): the step's own viscosity, read
+            # from the run, against U = 1 m/s and the vortex's length 1 m (A13a.2.1)
+            edge += f"; the step's own 1/Re = {math.log(start / now) / (4.0 * t):.3g}"
+        kept = f" ({abs(now - start) / start:.1e})" if start else ""
+        projected = "on" if getattr(flow, "projected", True) else "off (A13a.2.1 bent)"
+        flows.append((name, flow.flow, f"{flow.n}", "inf" if re is None else f"{re:g}", edge, projected,
+                      f"{reading['max_divergence'].value:.2e}", f"{start:.6g} -> {now:.6g}{kept}"))
+    if flows:
+        lines += [""] + table.columns(("flow", "kind", "places", "Re", "1/Re (the tree's edge)", "constraint",
+                                       "max div u 1/s", "T / rho, m^4/s^2 (start -> now)"), flows)
+    return lines
+
+
+def _kinetic(places, h):
+    """1/2 sum |u|^2 h^2 over the places, the kinetic energy per unit density and unit depth (a labelled estimate)."""
+    total = []
+    for item in places:
+        v = item[-1] if isinstance(item, tuple) else item
+        total.extend(c.value * c.value for c in v.components)
+    return 0.5 * math.fsum(total) * h * h
+
+
 def moving_charges(scene):
     """Tier 11c (decision A11.5): the driven charges. Each field is the retarded solution of the field's Euler-Lagrange
     equations, Lienard and Wiechert's potentials; the engine evaluates E by its closed form, and the check takes
@@ -794,6 +870,8 @@ def report(world, scene=None, names=None):
         sections.append(("Fields (Maxwell)", fields(world)))
     if any(t.kind == "gas" for t in world.terms) or any(p.kind in STATISTICAL_KINDS for p in world.nonvariational):
         sections.append(("Statistics (Onsager-Machlup)", statistics_section(world, scene)))  # decision A11.13
+    if any(t.kind == "fluid" for t in world.terms) or any(p.kind == "diffusion" for p in world.nonvariational):
+        sections.append(("Continuum (the density of L)", continuum(world, scene)))  # decision A11.20
     if scene is not None and getattr(getattr(scene, "moving_fields", None), "charges", None):  # decision A11.5
         sections.append(("Moving charges (Lienard-Wiechert)", moving_charges(scene)))
     if any(t.kind in ("ray", "fermat path", "waves") for t in world.terms):  # Tier 11d (decision A10.5)

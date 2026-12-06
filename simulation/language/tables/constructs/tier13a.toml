@@ -1,0 +1,67 @@
+# The construct rows of Tier 13a (decision A11.19): the dye grid of 13a.0 and 13a.1 and the flows of 13a.2 to 13a.5.
+# A row lives in the file of the earliest tier it needs (D28): every row here is Tier 13a.
+#
+# Rulings applied (decision A11.19):
+#  - the dye grid's start is a point release: 1 kg/m^2 let go at the origin `released` seconds before the start and
+#    spread with `release_diffusivity`, the closed form of 13a.0 at each place of the window. The builder
+#    engine_values.point_release makes the profile from these slots, the cells, the cell and the window's centre, so
+#    the program states four figures where the Scene takes a list of 1000 concentrations.
+#  - the flows' Reynolds number, viscosity, diameter and tolerance are plain numbers, as the Scene takes them (the
+#    viscosity in m^2/s, the diameter in metres of a channel one metre high; A13a.3.1, A13a.5.1).
+
+[[construct]]
+word = "dye_grid"
+forms = ["dye_grid <name>"]
+slots.name = { type = "text", required = true }
+slots.cells = { type = "count", required = true, assumption = "A13a.0.1" }
+slots.cell = { type = "quantity m", required = true, assumption = "A13a.0.1" }
+slots.tick = { type = "quantity s", required = true, assumption = "A13a.0.3" }
+slots.diffusivity = { type = "quantity m^2/s", required = true, assumption = "A13a.0.2" }
+slots.released = { type = "quantity s", required = true, assumption = "A13a.0.2" }
+slots.release_diffusivity = { type = "quantity m^2/s", required = true, assumption = "A13a.0.2" }
+slots.speed = { type = "quantity m/s", required = false, assumption = "A13a.1.1" }
+slots.centre = { type = "quantity m", required = false, assumption = "A13a.1.1" }
+slots.scheme = { type = "word: crank_nicolson | explicit", required = false, default = "crank_nicolson", assumption = "A13a.0.4", words = { crank_nicolson = { tier = "13a", assumption = "A13a.0.4", engine = "crank_nicolson" }, explicit = { tier = "13a", assumption = "A13a.0.3", engine = "explicit" } } }
+phase = 3
+once = false
+tier = "13a"
+assumption = "A13a.0.2"
+calls = [
+  { method = "add_field", build = "simulation.language.engine_values.point_release", build_args = { cells = "cells", cell = "cell", centre = "centre", diffusivity = "release_diffusivity", released = "released" }, build_param = "profile", args = { name = "name", dx = "cell", dt = "tick", diffusivity = "diffusivity", speed = "speed", scheme = "scheme", centre = "centre" } },
+]
+example = '''
+dye_grid "Fluorescein grid"
+  cells 200
+  cell 2e-05 m
+  tick 2.5 s
+  diffusivity 4.25e-10 m^2/s
+  released 50.0 s
+  release_diffusivity 4.25e-10 m^2/s
+'''
+
+[[construct]]
+word = "flow"
+forms = ["flow <name>"]
+slots.name = { type = "text", required = true }
+slots.kind = { type = "word: taylor_green | cavity | channel | cylinder", required = false, default = "taylor_green", assumption = "A13a.2", words = { taylor_green = { tier = "13a", assumption = "A13a.2.1", engine = "taylor_green" }, cavity = { tier = "13a", assumption = "A13a.2.2", engine = "cavity" }, channel = { tier = "13a", assumption = "A13a.3.1", engine = "channel" }, cylinder = { tier = "13a", assumption = "A13a.5.1", engine = "cylinder" } } }
+slots.places = { type = "count", required = false, default = "32", assumption = "A13a.2" }
+slots.reynolds = { type = "number", required = false, assumption = "A13a.2.2" }
+slots.lid = { type = "quantity m/s", required = false, assumption = "A13a.2.2" }
+slots.tick = { type = "quantity s", required = false, assumption = "A13a.1.1" }
+slots.viscosity = { type = "number", required = false, assumption = "A13a.3.1" }
+slots.diameter = { type = "number", required = false, assumption = "A13a.5.1" }
+slots.tolerance = { type = "number", required = false, assumption = "A13a.2.1" }
+phase = 3
+once = false
+tier = "13a"
+assumption = "A13a.2"
+calls = [
+  { method = "add_flow", args = { name = "name", kind = "kind", n = "places", Re = "reynolds", lid = "lid", dt = "tick", nu = "viscosity", diameter = "diameter", tolerance = "tolerance" } },
+]
+example = '''
+flow "Lid-driven cavity"
+  kind cavity
+  places 24
+  reynolds 100.0
+  lid 1.0 m/s
+'''

@@ -1,6 +1,16 @@
 scene "The channel on 4 places across"
-axes 1
-tier 13a
-# not yet: add_flow('Channel, 4 places across', kind=..., n=..., nu=...)
-stop at 1.5 s
+  description "The same channel on a coarser grid, 4 places across: the discrete parabola lies 1/16 of the centre speed from the continuum one at every row, the second-order difference (h/H)^2."
+  follow "Channel, 4 places across"
+  view systems
 
+tier 13a
+
+axes 1
+step 0.01 s
+
+flow "Channel, 4 places across"
+  kind channel
+  places 4
+  viscosity 0.5
+
+stop at 1.5 s

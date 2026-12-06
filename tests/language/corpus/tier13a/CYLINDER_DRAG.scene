@@ -1,6 +1,17 @@
 scene "A cylinder in the channel at Re 1"
-axes 1
-tier 13a
-# not yet: add_flow('Cylinder, Re 1, blockage 1/4', kind=..., n=..., Re=..., diameter=...)
-stop at 2.0 s
+  description "A cylinder a quarter of the channel's height across, at Reynolds number 1, in the channel of 13a.3 on 16 places across: the flow settles, and its drag is read from the box around the cylinder."
+  follow "Cylinder, Re 1, blockage 1/4"
+  view systems
 
+tier 13a
+
+axes 1
+step 0.01 s
+
+flow "Cylinder, Re 1, blockage 1/4"
+  kind cylinder
+  places 16
+  reynolds 1.0
+  diameter 0.25
+
+stop at 2.0 s

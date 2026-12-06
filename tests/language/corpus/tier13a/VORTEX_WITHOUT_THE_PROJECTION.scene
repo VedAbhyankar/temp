@@ -1,7 +1,17 @@
 scene "The vortex without the pressure projection"
-axes 1
-tier 13a
-bend A13a.2.1 off
-# not yet: add_flow('Taylor-Green vortex, no projection', kind=..., n=...)
-stop at 1.5 s
+  description "The periodic vortex of TAYLOR_GREEN_PROJECTED carried by its own velocity, with no projection step: its divergence grows from rounding to over 4 per second, past the vortex's own velocity gradient of 1 per second, in 1.5 s."
+  follow "Taylor-Green vortex, no projection"
+  view systems
 
+tier 13a
+
+bend A13a.2.1 off
+
+axes 1
+step 0.01 s
+
+flow "Taylor-Green vortex, no projection"
+  kind taylor_green
+  places 32
+
+stop at 1.5 s

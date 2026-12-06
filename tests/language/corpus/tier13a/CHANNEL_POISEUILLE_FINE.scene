@@ -1,6 +1,16 @@
 scene "The channel on 16 places across"
-axes 1
-tier 13a
-# not yet: add_flow('Channel, 16 places across', kind=..., n=..., nu=...)
-stop at 1.5 s
+  description "The same channel on a finer grid, 16 places across: the second-order difference falls to 1/256 of the centre speed, and halving h cuts it by four."
+  follow "Channel, 16 places across"
+  view systems
 
+tier 13a
+
+axes 1
+step 0.01 s
+
+flow "Channel, 16 places across"
+  kind channel
+  places 16
+  viscosity 0.5
+
+stop at 1.5 s

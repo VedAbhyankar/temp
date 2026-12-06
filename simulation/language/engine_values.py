@@ -104,6 +104,19 @@ def member(chain, number):
     return chain[number - 1]
 
 
+def point_release(cells, cell, diffusivity, released, centre=None):
+    """The start of a dye grid (decision A11.19): 1 kg/m^2 let go at the origin `released` seconds before the start and
+    spread with `diffusivity`, the closed form c = exp(-x^2 / (4 D t)) / sqrt(4 pi D t) of 13a.0 at each place of the
+    window. The window has `cells` places spaced `cell`, centred on `centre` (zero unless given), as add_field takes
+    them (A13a.0.2). The concentrations are in kg/m^3."""
+    from physics.continuum import diffusion
+    from physics.thermodynamics.units import KILOGRAM_PER_CUBIC_METRE
+
+    shift = 0.0 if centre is None else centre.value
+    return [Quantity(diffusion.gaussian(shift + x, diffusivity.value, released.value), KILOGRAM_PER_CUBIC_METRE)
+            for x in diffusion.positions(cells, cell.value)]
+
+
 def si_pair(first, second):
     """Two quantities as the pair of their SI numbers, as the Scene takes a fluid's critical point (T_c in K, P_c in Pa;
     decision A11.14). The Scene's floats hold no range, so each is taken as `plain` takes a number."""

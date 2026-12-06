@@ -1,8 +1,31 @@
 scene "A drop of dye carried by a stream"
-axes 1
-tier 13a
-step 1.0 s
-# not yet: add_brownian_grains('Fluorescein in a stream, 0.577 nm', axes=..., seed=..., drift=...)
-# not yet: add_field('Fluorescein grid in a stream', speed=..., centre=...)
-stop at 15.0 s
+  description "The same 10 000 fluorescein walkers, carried downstream at an illustrative 1 mm/s while they spread as in still water; each place marked every second for 15 s, and the grid's profile across a 20 mm window beside them."
+  follow "Fluorescein in a stream, 0.577 nm"
+  view systems
 
+tier 13a
+
+axes 1
+step 1.0 s
+
+brownian_grains "Fluorescein in a stream, 0.577 nm"
+  count 10000
+  radius 5.77e-10 m
+  temperature 298.15 K
+  viscosity 0.00089 kg/(m s)
+  interval 1.0 s
+  seed 13
+  axes 1
+  drift 0.001 m/s
+dye_grid "Fluorescein grid in a stream"
+  cells 1000
+  cell 2e-05 m
+  tick 0.02 s
+  diffusivity 4.25e-10 m^2/s
+  released 50.0 s
+  release_diffusivity 4.25e-10 m^2/s (exactly)
+  speed 0.001 m/s
+  centre 0.0075 m
+  scheme crank_nicolson
+
+stop at 15.0 s

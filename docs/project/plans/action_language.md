@@ -1108,3 +1108,52 @@ The check starts the engine's YeeGrid and MaxwellSpace from the same E with no B
 two swirls. Thus all three components have a value, and div E = 0. After 20 steps the two agree to rounding (7.4e-16 in E
 on 12 x 12 x 12 cells). The stencil is local. Thus for a grid of more than 4096 cells, the check uses a box of at most 16
 cells a side with the program's Courant number.
+
+## Decisions (milestone A12, Tier 13a through the action, 2026-12-06, item 94)
+
+A11.19. Tier 13a has a file of rows (`tier13a.toml`), with two rows.
+
+- `dye_grid <name>` is the dye grid of 13a.0 and 13a.1 (`add_field`). Its start is a point release. The release is
+  1 kg/m^2 at the origin, `released` seconds before the start, with the spread `release_diffusivity`. The builder
+  `engine_values.point_release` makes the profile from these slots, `cells`, `cell` and `centre`. Thus the program
+  states four figures, and the Scene gets a list of up to 1000 concentrations.
+- `flow <name>` is a flow of 13a.2 to 13a.5 (`add_flow`). The Reynolds number, the viscosity, the diameter and the
+  tolerance are plain numbers, as the Scene takes them.
+
+`brownian_grains` has the slot `drift` (A13a.1.1). `migrate.py` reads a profile back as a point release. It takes
+v = 4 D t from two places of the profile: v = (x2^2 - x1^2) / ln(c1 / c2). D is |D| of the grid. The tool keeps the
+shortest decimal t that gives the profile bit for bit.
+
+`tools/migrate.py --tier 13a` writes 22 of 25 programs whole. The Scene refuses the other three by design. Two
+have a Courant number of 2, and one has a channel step past its bound. These presets are
+breakdowns, and their programs stay unwritten.
+
+A11.20. Tier 13a lowers through the IR (ACTION_TIERS 0 to 9, 11a to 11d, 12, 13a and 13b). The action holds each part
+as follows.
+
+- An ideal fluid has Hamilton's principle in the labels a of its parcels, x(a, t):
+
+      L = integral [1/2 rho |x_dot(a, t)|^2 - rho e(rho)] da
+
+  Incompressibility, det(dx/da) = 1, is a holonomic constraint, and the pressure p is its multiplier (Arnold 1966).
+  The Euler-Lagrange equations are Euler's, rho (u_t + u . grad u) = -grad p. The projection step is the constraint.
+  The Taylor-Green vortex is this fluid.
+- A vortex with the projection bent off (A13a.2.1) has the same L and no constraint. Each parcel flies free.
+- Viscosity is the Rayleigh density F = integral (rho nu / 2) |grad u|^2 dA, a non-variational part. The cavity, the
+  channel and the cylinder have it. The lid is a wall on a given path. The drive G of the channel is the potential
+  -rho G x. The cylinder is a still wall.
+- Diffusion is first order in t and has no L. The law is c_t + u c_x = D c_xx. It is a gradient flow of
+  integral c ln c dx (Jordan, Kinderlehrer and Otto 1998). Its walkers have the Onsager-Machlup action
+  S = integral |x_dot - u|^2 / (4 D) dt. The engine stores the kicks without the drift, so the check of decision
+  A11.13 holds with a current.
+
+The principles report has a section "Continuum (the density of L)". It reads these figures from the run:
+
+- For each dye grid: r = D dt / dx^2, C = u dt / dx, Pe = u dx / D and the spread sqrt(2 D t) / dx. The dye
+  integral c dx at the start and now is also shown.
+- For each flow: Re and the tree's edge to the ideal fluid, 1/Re. The edge also has the constraint's residual
+  max div u and the kinetic energy per unit density at the start and now.
+
+The vortex has no viscous term, so the exact flow keeps its energy (Noether's theorem for the time shift). The upwind
+step is first order and adds a viscosity of its own. The vortex loses energy as exp(-4 nu t). Thus the report reads
+the step's own 1/Re = ln(T_0 / T) / (4 t) from the run, with U = 1 m/s and the vortex's length 1 m.
