@@ -1101,7 +1101,7 @@ $n = 1.516315$ back to 1.51631.
 
 In 1666 Newton let sunlight through a hole into a dark room and through a prism of refracting angle 64°. He turned it
 until the image stood still, the posture in which "the Refractions of the Light at the two Sides of the refracting
-Angle, that is, at the Entrance of the Rays into the Prism, and at their going out of it, were equal to one another". He
+Angle, that is, at the Entrance of the Rays into the Prism, and at their going out of it, were equal to one another", and
 cast the image on paper 18½ feet away (D11d.2, Opticks, Book I, Part I, Experiment 3). The image was about 2⅛ inches
 broad and 10¼ inches long, its sides straight for about 8 inches. The breadth less the hole's quarter inch subtends
 $1.875/222 = 0.0084$ rad, 0.48°, which Newton reads as the Sun's own disc, half a degree.
@@ -1485,7 +1485,7 @@ Michelson and Morley's arms carry the question this tier cannot answer. A still 
 speeds predict 0.400 fringe. The experiment bounds the shift below 0.02, "certainly". Maxwell's equations fix the speed
 of light at c with no reference to any frame. Galileo's change of frame gives c − v and c + v. 
 
-One of them must give way. `simulation/presets/tier11d.py`'s evidence row reads "excluded". Tier 13b takes it up:
+One of them must give way. `simulation/presets/tier11d.py`'s evidence row reads "excluded", and Tier 13b takes it up:
 Einstein's two postulates, the Lorentz transformation, and clocks and rods that depend on the frame. Beyond the planned
 tiers, the light this tier holds is a classical wave. The photoelectric effect and the spectrum of a hot body wait for
 the quantum tiers.
@@ -1686,21 +1686,18 @@ Literature Map lists Susskind's Theoretical Minimum (Special Relativity and EM, 
 13. For this tier:
 
 - MIT 8.02, Electricity and Magnetism, Walter Lewin, Spring 2002: Lecture 28 (the index of refraction and the Poynting
-  vector). Lecture 29 (Snell's law, refraction and total internal reflection), Lecture 30 (polarizers and Malus's law),
+  vector), Lecture 29 (Snell's law, refraction and total internal reflection), Lecture 30 (polarizers and Malus's law),
   Lecture 31 (rainbows), Lecture 33 (double-slit interference and interferometers), Lecture 34 (gratings and resolving
   power). The Tier 11d plan confirmed each when the team wrote it.
-- MIT 8.03, Vibrations and Waves, Walter Lewin, Fall 2004: Lectures 18 (boundary conditions, Snell, Fresnel, Brewster).
-  Lectures 20 (Huygens, interference, thin films), 21 (diffraction) and 22 (rainbows), as the Tier 11 plan's overview
+- MIT 8.03, Vibrations and Waves, Walter Lewin, Fall 2004: Lectures 18 (boundary conditions, Snell, Fresnel, Brewster), 20 (Huygens, interference, thin films), 21 (diffraction) and 22 (rainbows), as the Tier 11 plan's overview
   lists them; unconfirmed here.
 - L. Susskind and A. Friedman, The Theoretical Minimum: Special Relativity and Classical Field Theory (Stanford
   lectures). For Maxwell's waves and the frame question Michelson's null opens.
 - R. P. Feynman, R. B. Leighton and M.
 
-  Sands, The Feynman Lectures on Physics, Vol. I: ch. 26 (the principle of least time). Ch. 27 (geometrical optics). Ch.
-  29 (interference). Ch. 30 (diffraction). Ch. 31 (the origin of the refractive index).
-
-Ch. 32 (light scattering). Ch. 33 (polarization). Vol. II: Ch. 24 (waveguides). Ch. 32 (the refractive index of dense
-materials). Ch. 33 (reflection from surfaces). R. P.
+  Sands, The Feynman Lectures on Physics, Vol. I: ch. 26 (the principle of least time), 27 (geometrical optics), 29
+  (interference), 30 (diffraction), 31 (the origin of the refractive index), 32 (light scattering), 33 (polarization);
+  Vol. II: ch. 24 (waveguides), 32 (the refractive index of dense materials), 33 (reflection from surfaces). R. P.
 
   Feynman, QED (1985), ch. 2.
 - D. J. Griffiths, Introduction to Electrodynamics, 4th ed. (2017), ch. 9. J.
