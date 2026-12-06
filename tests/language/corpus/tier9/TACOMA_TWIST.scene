@@ -1,32 +1,55 @@
 scene "Tacoma Narrows twists"
-axes 2
+  description "A twisting mode at 0.2 Hz: driven at 1 Hz by vortices it barely moves, 1/24 of its static twist; fed by a wind in step with its own motion it grows; damped, it dies."
+  follow "Wind in step"
+  view plane
+
 tier 9
+
+axes 2
 step 0.01 s
 integrator velocity_verlet
 
 body "Vortices at 1 Hz"
+  x (0.0 m, 1.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 1000.0 kg
-  x (0.0, 1.0) m
-  v (0.0, 0.0) m/s
-
-# not yet: add_spring('Vortices at 1 Hz stiffness', 'obj1', anchor=..., rest_length=...)
-# not yet: add_dashpot('Vortices at 1 Hz damping', 'obj1', anchor=...)
-# not yet: set_driving_force('obj1', 'Vortices')
+spring "Vortices at 1 Hz stiffness" between "Vortices at 1 Hz" and anchor to (-1.0 m, 1.0 m)
+  stiffness 1579.14 kg/s^2
+  rest_length 1.0 m
+dashpot "Vortices at 1 Hz damping" on "Vortices at 1 Hz"
+  anchor (-1.0 m, 1.0 m)
+  damping 12.566 kg/s
 body "Wind in step"
+  x (0.01 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 1000.0 kg
-  x (0.01, 0.0) m
-  v (0.0, 0.0) m/s
-
-# not yet: add_spring('Wind in step stiffness', 'obj2', anchor=..., rest_length=...)
-# not yet: add_dashpot('Wind in step damping', 'obj2', anchor=...)
-# not yet: add_dashpot('Wind in step wind', 'obj2', anchor=..., source=...)
+spring "Wind in step stiffness" between "Wind in step" and anchor to (-1.0 m, 0.0 m)
+  stiffness 1579.14 kg/s^2
+  rest_length 1.0 m
+dashpot "Wind in step damping" on "Wind in step"
+  anchor (-1.0 m, 0.0 m)
+  damping 12.566 kg/s
+dashpot "Wind in step wind" on "Wind in step"
+  anchor (-1.0 m, 0.0 m)
+  damping -50.0 kg/s
+  source wind
 body Damped
+  x (0.01 m, -1.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 1000.0 kg
-  x (0.01, -1.0) m
-  v (0.0, 0.0) m/s
+spring "Damped stiffness" between Damped and anchor to (-1.0 m, -1.0 m)
+  stiffness 1579.14 kg/s^2
+  rest_length 1.0 m
+dashpot "Damped damping" on Damped
+  anchor (-1.0 m, -1.0 m)
+  damping 100.528 kg/s
+dashpot "Damped wind" on Damped
+  anchor (-1.0 m, -1.0 m)
+  damping -50.0 kg/s
+  source wind
 
-# not yet: add_spring('Damped stiffness', 'obj3', anchor=..., rest_length=...)
-# not yet: add_dashpot('Damped damping', 'obj3', anchor=...)
-# not yet: add_dashpot('Damped wind', 'obj3', anchor=..., source=...)
+drive Vortices on "Vortices at 1 Hz"
+  amplitude (100.0 N, 0.0 N)
+  angular_frequency 6.283185 rad/s
+
 stop at 40.0 s
-

@@ -1,21 +1,29 @@
 scene "A negative mass on a spring runs away"
-axes 2
+  description "In a universe whose masses may be negative, a -1 kg block let go 1 mm past the rest length of a 100 N/m spring accelerates against the spring's pull: it runs away as 1 mm cosh 10t, 74.2 mm by 0.5 s, its kinetic energy -0.275 J beside the spring's +0.275 J, while its +1 kg twin swings within 1 mm."
+  follow "Negative block"
+  view plane
+
 tier 9
-step 0.0001 s
-integrator velocity_verlet
+
 bend A2.2 either
 
+axes 2
+step 0.0001 s
+integrator velocity_verlet
+
 body "Positive block"
+  x (1.001 m, 0.5 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
-  x (1.001, 0.5) m
-  v (0.0, 0.0) m/s
-
-# not yet: add_spring("Positive block's spring", 'obj1', anchor=..., rest_length=...)
+spring "Positive block's spring" between "Positive block" and anchor to (0.0 m, 0.5 m)
+  stiffness 100.0 kg/s^2
+  rest_length 1.0 m
 body "Negative block"
+  x (1.001 m, -0.5 m)
+  v (0.0 m/s, 0.0 m/s)
   mass -1.0 kg
-  x (1.001, -0.5) m
-  v (0.0, 0.0) m/s
+spring "Negative block's spring" between "Negative block" and anchor to (0.0 m, -0.5 m)
+  stiffness 100.0 kg/s^2
+  rest_length 1.0 m
 
-# not yet: add_spring("Negative block's spring", 'obj2', anchor=..., rest_length=...)
 stop at 0.5 s
-

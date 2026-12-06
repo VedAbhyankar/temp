@@ -69,12 +69,23 @@ IMPACT_LAWS = {"elastic": 1.0, "stick": 0.0}
 ROCKET_CALLS = ("add_stage", "set_thrust_turning")
 STEP_BY_ACTION = True  # the bodies with a mass step by their action (A10.9); tools/language_parity.py turns it off
 # for the side it compares against, today's closed forms
-ACTION_TIERS = ("0", "1", "2", "3", "4", "5", "6", "7")  # the tiers whose programs lower through the IR (section 5;
-# Tier 2 in A5, 3 and 4 in A6, 5 to 7 in A7)
+ACTION_TIERS = ("0", "1", "2", "3", "4", "5", "6", "7", "8", "9")  # the tiers whose programs lower through the IR
+# (section 5; Tier 2 in A5, 3 and 4 in A6, 5 to 7 in A7, 8 and 9 in A8)
 # Tier 5 (decision A7.1): gravitation between bodies is a sum of pair potentials -G m_i m_j / r over the bodies in its field.
 # The bends the IR holds in that term: the power of distance (A5.3), four axes (A1.14, the power d - 1), G that grows
 # (A5.2, L holds t), the metric (A1.3). A norm other than Euclid's in the kinetic term (A1.26) and an oblate or a
 # turning planet (A5.46, A5.27 turning) are not held yet.
+# Tier 8 (decision A8.2): the joints are holonomic constraints between two bodies' points, a rope and a pulley's string
+# unilateral ones; the engine solves them by impulses (sequential impulses, A7.7), as Lagrange's multipliers. Friction
+# is Coulomb's set-valued law (A8.3, A19.10). The solver's settings are apparatus.
+JOINT_CALLS = {"add_distance_joint": "distance joint", "add_revolute_joint": "hinge", "add_rope": "rope",
+               "add_pulley": "pulley"}
+SOLVER_CALLS = ("set_solver", "set_iterations", "set_warm_starting", "set_position_correction", "set_error_frame",
+                "set_rest_age", "set_surface")
+# Tier 9 (decision A8.3): a spring and a contact spring are potentials of the places; a dashpot and linear drag are
+# Rayleigh functions (non-variational, labelled); a drive is a potential of the place and t; air drag, a heat bath and
+# the engine's chains are labelled. ELEMENT_KINDS are the parts whose bodies the engine's spring world steps.
+ELEMENT_KINDS = ("spring", "contact spring", "drive", "dashpot", "drag", "air drag", "friction", "joint")
 UNHELD_BENDS = {"A1.26": "a speed measured by a norm other than Euclid's: T is not 1/2 m |v|^2, a quadratic form"}
 
 
@@ -291,6 +302,18 @@ def from_form(form: F.Form) -> ActionWorld:
                                        "impact)", (body,), {}, index))
         elif method == "step_by_action":  # the action's own step, made again from the world (calls)
             continue
+        elif method in TIER9_PARTS or method in JOINT_CALLS or method == "set_friction":
+            made = _element(call, index)
+            (nonvariational if made.kind in NONVARIATIONAL_KINDS else
+             constraints if made.kind in CONSTRAINT_KINDS else terms).append(made)
+        elif method in ("add_chain", "add_slinky"):
+            nonvariational.append(_chain(call, index))
+        elif method == "set_heat_bath":
+            apparatus.append(Part("heat bath", "a closed bath of heat capacity C that the heat of the dashpots, the "
+                                  "drag and the meetings warms (A3.13): a subsystem of the motion", (),
+                                  {"capacity": _value(call, "capacity")}, index))
+        elif method in SOLVER_CALLS:
+            apparatus.append(Part("apparatus", method, origin=index))
         elif method in APPARATUS_CALLS:
             apparatus.append(Part("apparatus", method, origin=index))
             if method == "bend":
@@ -319,6 +342,89 @@ def from_form(form: F.Form) -> ActionWorld:
     theory = "galilean" if bends else "newtonian"
     return ActionWorld(theory, form.axes, tuple(particles), (), tuple(terms), tuple(constraints),
                        tuple(nonvariational), tuple(apparatus), tuple(str(b) for b in bends), form)
+
+
+TIER9_PARTS = ("add_spring", "add_contact_spring", "add_dashpot", "set_drag", "set_air_drag", "set_driving_force",
+               "remove_spring")
+NONVARIATIONAL_KINDS = ("dashpot", "drag", "air drag", "friction", "rope", "pulley")
+CONSTRAINT_KINDS = ("distance joint", "hinge")
+
+
+def _ends(call):
+    """(bodies, anchor): a two-ended element's bodies and its fixed point (a form value) or None."""
+    first = _ref_name(_value(call, "first_id")) or _ref_name(_value(call, "object_id"))
+    second = _ref_name(_value(call, "second_id"))
+    bodies = (first,) if second is None else (first, second)
+    return bodies, _value(call, "anchor")
+
+
+def _end_text(bodies, anchor):
+    there = bodies[1] if len(bodies) > 1 else (_vector_text(anchor) if anchor is not None else "its anchor")
+    return f"|{bodies[0]} - {there}|"
+
+
+def _vector_text(value):
+    if isinstance(value, F.Vector):
+        return "(" + ", ".join(f"{c.value:g}" for c in value.components) + ") m"
+    return str(getattr(value, "value", value))
+
+
+def _element(call, index):
+    """A Tier 8 or Tier 9 element of the engine as a part of the action (decisions A8.2, A8.3)."""
+    method = call.method
+    name = _text(_value(call, "name"))
+    bodies, anchor = _ends(call)
+    data = {k: a.value for k, a in call.args.items()}
+    if method == "add_spring":
+        cubic = _value(call, "cubic")
+        text = f"1/2 k (d - l)^2" + (" + 1/4 c (d - l)^4" if isinstance(cubic, F.QuantityValue) else "") + \
+            f", d = {_end_text(bodies, anchor)}"
+        return Part("spring", f"the spring {name!r}: U = {text}; Hooke's law, a potential (A9.1)", bodies,
+                    dict(data, text=text), index)
+    if method == "add_contact_spring":
+        law = _text(_value(call, "law")) or "hooke"
+        text = ("1/2 k s^2" if law == "hooke" else "8/15 E sqrt(R) s^(5/2)") + \
+            f" for s = reach - {_end_text(bodies, anchor)} > 0, else 0"
+        return Part("contact spring", f"the contact spring {name!r} ({law}): U = {text}; a potential of the places, "
+                    "one-sided and smooth to first order at s = 0 (A9.12)", bodies, dict(data, text=text), index)
+    if method == "set_driving_force":
+        text = f"-F0 cos(Omega t + phi) . {bodies[0]}"
+        return Part("drive", f"the drive {name!r} on {bodies[0]}: U = {text}; L holds t, so the drive does work "
+                    "(A9.4)", bodies, dict(data, text=text), index)
+    if method == "remove_spring":
+        return Part("spring removed", f"the spring {name!r} taken away: its term leaves L (A9.17)", (), data, index)
+    if method == "add_dashpot":
+        fed = isinstance(_value(call, "source"), F.Word)
+        text = f"R = 1/2 b (d/dt {_end_text(bodies, anchor)})^2"
+        return Part("dashpot", f"the dashpot {name!r}: {text}, a Rayleigh function (Lagrange-d'Alembert, "
+                    "non-variational, A9.3)" + ("; b < 0, fed by an outside source, puts energy in" if fed else
+                                                "; E falls at 2R"), bodies, dict(data, text=text), index)
+    if method == "set_drag":
+        text = f"R = 1/2 b |{bodies[0]}.v|^2"
+        return Part("drag", f"linear drag on {bodies[0]}: {text}; a medium's force, labelled non-variational "
+                    "(A9.3); E falls at 2R", bodies, dict(data, text=text), index)
+    if method == "set_air_drag":
+        return Part("air drag", f"air drag on {bodies[0]}: F = -1/2 rho C_d A |v| v, a medium's force, labelled "
+                    "non-variational (A9.27); E falls at |F| |v|", bodies, data, index)
+    if method == "set_friction":
+        return Part("friction", "Coulomb's friction at each contact: a set-valued law, |f_t| <= mu_s N at rest, "
+                    "f_t = -mu_k N v_t/|v_t| in a slip; R = mu_k N |v_t|, of degree one (A8.3, A19.10); "
+                    "non-variational, a fitted law", (), data, index)
+    kind = JOINT_CALLS[method]
+    second = bodies[1] if len(bodies) > 1 else "a fixed point"
+    what = {"distance joint": f"|a1 - a2| = l between {bodies[0]} and {second}: holonomic (A8.15)",
+            "hinge": f"a1 = a2, {bodies[0]} pinned to {second}: holonomic (A8.15)",
+            "rope": f"|a1 - a2| <= L between {bodies[0]} and {second}: unilateral, it pulls and cannot push (A8.13)",
+            "pulley": f"|a1 - axle| + |a2 - axle| <= L, {bodies[0]} and {second} over a fixed wheel: unilateral "
+                      "(A8.26)"}[kind]
+    return Part(kind, f"the {kind} {name!r}: {what}; the engine solves it by impulses, as Lagrange's multipliers "
+                "(A7.7)", bodies, data, index)
+
+
+def _chain(call, index):
+    name = _text(_value(call, "name"))
+    return Part("chain", f"the {call.method[4:]} {name!r}: beads that the engine makes, joined by springs, U = sum "
+                "1/2 k (|x_i+1 - x_i| - l)^2 (A9.8); their bodies are the engine's and keep its step", (), {}, index)
 
 
 def _impact_law(kind, index):
@@ -436,12 +542,24 @@ def calls(world: ActionWorld) -> tuple:
         # mass, its acceleration given, keeps the closed form: a zero-degree-of-freedom constraint x(t), exact
         if particle.name in pulled or "rigid" in particle.data:  # decision A7.4: a rigid body keeps the engine
             continue
+        if particle.name in held_by_elements(world):  # decision A8.3: the engine's spring world steps it
+            continue
         if particle.mass is not None and particle.place is not None and particle.velocity is not None \
                 and not _negative(particle):  # A2.2 bent: an indefinite kinetic term, the engine steps it (A6.7)
             made = form.calls[particle.origin]
             out.append(F.Call("step_by_action", made.phase, made.word, made.span,
                               {"object_id": F.Argument(F.Reference("body", particle.name))}))
     return tuple(out)
+
+
+def held_by_elements(world):
+    """The bodies a Tier 8 or Tier 9 element names (a spring, a dashpot, a drag, a drive, a joint): the engine steps
+    them with the element (decision A8.3)."""
+    found = set()
+    for part in tuple(world.terms) + tuple(world.constraints) + tuple(world.nonvariational):
+        if part.kind in ELEMENT_KINDS or part.kind in JOINT_CALLS.values():
+            found.update(b for b in part.bodies if b)
+    return found
 
 
 def _negative(particle):
@@ -619,6 +737,11 @@ def systems(world: ActionWorld) -> tuple:
     groups = []
     joined = _joined(world)
     done = set()
+    for names in _element_groups(world):  # Tier 9 (decision A8.3)
+        done.update(names)
+        group = _element_group(world, names, planet)
+        if group is not None:
+            groups.append(group)
     for particle in world.free:
         if particle.name in done:
             continue
@@ -740,6 +863,86 @@ def _joined(world):
         for name in merged:
             owner[name] = merged
     return {name: tuple(n for n in order if n in members) for name, members in owner.items() if name in order}
+
+
+SPRING_KINDS = ("spring", "contact spring", "drive", "dashpot", "drag")
+
+
+def _element_groups(world):
+    """The groups of particles Tier 9's springs, contact springs and dashpots join (each with its own drag and drive),
+    in the order of the world's particles; none where a part the system does not hold yet touches them (a chain, a
+    joint, air drag, friction, a spring taken away, a rigid body)."""
+    order = [p.name for p in world.free if "rigid" not in p.data]
+    owner = {}
+    for part in world.terms + world.nonvariational:
+        if part.kind not in SPRING_KINDS:
+            continue
+        merged = set(part.bodies)
+        for name in part.bodies:
+            merged |= owner.get(name, {name})
+        for name in merged:
+            owner[name] = merged
+    groups = []
+    for name in order:
+        if name in owner and not any(name in g for g in groups):
+            groups.append(tuple(n for n in order if n in owner[name]))
+    return groups
+
+
+def _element_group(world, names, planet):
+    """Tier 9 (decision A8.3): the particles a group of springs joins, one ActionSystem (action_world.element_system)
+    with the springs and contact springs as potentials and the dashpots and the linear drag as a Rayleigh function;
+    None where the group holds a part the system does not hold yet."""
+    held = [p for p in world.terms + world.nonvariational + world.constraints if set(p.bodies) & set(names)]
+    if any(p.kind not in SPRING_KINDS + ("given force", "out of a field") for p in held) or any(
+            p.kind in ("spring removed", "chain") for p in world.terms + world.nonvariational):
+        return None
+    axes = world.axes
+    particles = {p.name: p for p in world.free}
+    q, q_dot = [], []
+    params = {"per_s2": Quantity(1.0, DIMENSIONLESS / (SECOND * SECOND))}
+    for k, name in enumerate(names):
+        particle = particles[name]
+        if particle.mass is None or particle.place is None or particle.velocity is None or _negative(particle):
+            return None
+        q += list(_components(particle.place, axes))
+        q_dot += list(_components(particle.velocity, axes))
+        params[f"m{k}"] = particle.mass.to_quantity()
+    starts = [_vector(particles[n].place, axes) for n in names]
+    elements = []
+    for j, part in enumerate(p for p in held if p.kind != "out of a field"):
+        index = [names.index(b) for b in part.bodies]
+        anchor = part.data.get("anchor")
+        if anchor is not None:
+            params[f"anchor{j}"] = _vector(anchor, axes)
+        for key in ("stiffness", "cubic", "rest_length", "damping", "reach", "modulus", "radius", "amplitude",
+                    "angular_frequency", "phase", "force"):
+            value = part.data.get(key)
+            if isinstance(value, (F.QuantityValue, F.Vector)):
+                params[f"{key}{j}"] = _vector(value, axes) if isinstance(value, F.Vector) else value.to_quantity()
+        if part.kind == "spring" and f"rest_length{j}" not in params:  # A9.1: the distance between its ends now
+            there = starts[index[1]] if len(index) > 1 else params[f"anchor{j}"]
+            params[f"rest_length{j}"] = (there - starts[index[0]]).magnitude()
+        if part.kind == "given force":
+            if part.data.get("time") is not None:
+                return None
+            if part.data.get("force") is None:
+                continue
+        law = _text(part.data.get("law")) if part.kind == "contact spring" else None
+        elements.append((part.kind, j, tuple(index), law or "hooke"))
+    pulled = planet is not None and _windowed(world, params, "planet")
+    if pulled:
+        params["gm"], params["radius"] = planet
+        if _centred(world):
+            params["centred"] = Quantity(1.0, DIMENSIONLESS)
+    gravity = next((t for t in world.terms if t.kind == "gravity field"), None)
+    uniform = gravity is not None and _windowed(world, params, "uniform field")
+    if uniform:
+        params["a"] = _vector(gravity.data["g"], axes)
+    outside = {(field, k) for k, name in enumerate(names) for field in ("planet", "uniform field")
+               if _unpulled(world, name, field)}
+    system = action_world.element_system(names, axes, params, elements, pulled, uniform, outside)
+    return Group(tuple(names), system, tuple(q), tuple(q_dot))
 
 
 def _forced_group(world, names, planet):

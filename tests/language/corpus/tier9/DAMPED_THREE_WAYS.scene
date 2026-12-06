@@ -1,30 +1,44 @@
 scene "Damped three ways"
-axes 2
+  description "Three blocks on 100 N/m springs with dashpots of 4, 20 and 50 kg/s: one rings down inside e^(-2t), one returns as fast as it can with no overshoot, one creeps back."
+  follow Under
+  view vertical
+
 tier 9
+
+axes 2
 step 0.001 s
 integrator velocity_verlet
 planet earth
 
 body Under
+  x (0.0 m, -0.1982022000000001 m (0.19820219999999988 to 0.19820220000000033))
+  v (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
-  x (0.0 m, -0.19820220000000011 m +- 0.00000000000000021 m)
-  v (0.0, 0.0) m/s
-
-# not yet: add_spring('Under spring', 'obj1', anchor=..., rest_length=...)
-# not yet: add_dashpot('Under dashpot', 'obj1', anchor=...)
+spring "Under spring" between Under and anchor to (0.0 m, 1.0 m)
+  stiffness 100.0 kg/s^2
+  rest_length 1.0 m
+dashpot "Under dashpot" on Under
+  anchor (0.0 m, 1.0 m)
+  damping 4.0 kg/s
 body Critical
+  x (0.0 m, -2.1982022 m (2.1982022 to 2.1982022000000003))
+  v (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
-  x (0.0, -2.1982022) m
-  v (0.0, 0.0) m/s
-
-# not yet: add_spring('Critical spring', 'obj2', anchor=..., rest_length=...)
-# not yet: add_dashpot('Critical dashpot', 'obj2', anchor=...)
+spring "Critical spring" between Critical and anchor to (0.0 m, -1.0 m)
+  stiffness 100.0 kg/s^2
+  rest_length 1.0 m
+dashpot "Critical dashpot" on Critical
+  anchor (0.0 m, -1.0 m)
+  damping 20.0 kg/s
 body Over
+  x (0.0 m, -4.1982022 m (4.1982022 to 4.198202200000001))
+  v (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
-  x (0.0, -4.1982022) m
-  v (0.0, 0.0) m/s
+spring "Over spring" between Over and anchor to (0.0 m, -3.0 m)
+  stiffness 100.0 kg/s^2
+  rest_length 1.0 m
+dashpot "Over dashpot" on Over
+  anchor (0.0 m, -3.0 m)
+  damping 50.0 kg/s
 
-# not yet: add_spring('Over spring', 'obj3', anchor=..., rest_length=...)
-# not yet: add_dashpot('Over dashpot', 'obj3', anchor=...)
 stop at 1.5 s
-

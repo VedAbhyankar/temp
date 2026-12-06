@@ -1,53 +1,57 @@
 scene "Desaguliers's bladders from the lantern, 1719"
+  description "Five dried hogs' bladders about 5 inches across fall 272 ft in 17 to 23 s beside a 2 lb leaden globe that takes about 4.2 s."
+  follow "Bladder 1, 128 grains"
+  view plane
+  show velocity, forces
 
 tier 9
 
 axes 2
 step 0.01 s
+# not yet: set_air_drag(object_id='Bladder 1, 128 grains', drag_coefficient=0.40303039134880353 (exactly), area=0.014126193785271683 m^2 (0.014126193785271668 to 0.014126193785271697), length=0.134112 m (0.13411199999999995 to 0.13411200000000006), density=1.2015836730088065 kg/m^3 (exactly), viscosity=1.82e-05 kg/(m s))
+# not yet: watch_arrival(object_id='Bladder 1, 128 grains', displacement=-82.90559999999999 m (82.90559999999996 to 82.90560000000002), axis=1)
+# not yet: set_air_drag(object_id='Bladder 2, 156 grains', drag_coefficient=0.4049800036803556 (exactly), area=0.013648723327718108 m^2 (0.013648723327718092 to 0.013648723327718125), length=0.131826 m (0.13182599999999994 to 0.13182600000000005), density=1.2015836730088065 kg/m^3 (exactly), viscosity=1.82e-05 kg/(m s))
+# not yet: watch_arrival(object_id='Bladder 2, 156 grains', displacement=-82.90559999999999 m (82.90559999999996 to 82.90560000000002), axis=1)
+# not yet: set_air_drag(object_id='Bladder 3, 137.5 grains', drag_coefficient=0.40371762306959824 (exactly), area=0.01423341308784871 m^2 (0.014233413087848692 to 0.014233413087848725), length=0.13462 m (0.13461999999999993 to 0.13462000000000005), density=1.2015836730088065 kg/m^3 (exactly), viscosity=1.82e-05 kg/(m s))
+# not yet: watch_arrival(object_id='Bladder 3, 137.5 grains', displacement=-82.90559999999999 m (82.90559999999996 to 82.90560000000002), axis=1)
+# not yet: set_air_drag(object_id='Bladder 4, 97.5 grains', drag_coefficient=0.40060533042718904 (exactly), area=0.014019379848677928 m^2 (0.014019379848677913 to 0.014019379848677942), length=0.133604 m (0.13360399999999995 to 0.13360400000000006), density=1.2015836730088065 kg/m^3 (exactly), viscosity=1.82e-05 kg/(m s))
+# not yet: watch_arrival(object_id='Bladder 4, 97.5 grains', displacement=-82.90559999999999 m (82.90559999999996 to 82.90560000000002), axis=1)
+# not yet: set_air_drag(object_id='Bladder 5, 99.125 grains', drag_coefficient=0.4007441944488581 (exactly), area=0.012667686977437443 m^2 (0.012667686977437434 to 0.012667686977437453), length=0.127 m, density=1.2015836730088065 kg/m^3 (exactly), viscosity=1.82e-05 kg/(m s))
+# not yet: watch_arrival(object_id='Bladder 5, 99.125 grains', displacement=-82.90559999999999 m (82.90559999999996 to 82.90560000000002), axis=1)
+# not yet: set_air_drag(object_id='Leaden globe, 2 lb troy', drag_coefficient=0.4354718251931901 (exactly), area=0.0019704759373946833 m^2 (0.0019704759373946816 to 0.0019704759373946855), length=0.050088799999999996 m (0.05008879999999998 to 0.05008880000000002), density=1.2015836730088065 kg/m^3 (exactly), viscosity=1.82e-05 kg/(m s))
+# not yet: watch_arrival(object_id='Leaden globe, 2 lb troy', displacement=-82.90559999999999 m (82.90559999999996 to 82.90560000000002), axis=1)
 planet earth
 
 body "Bladder 1, 128 grains"
-  x (1.0 m, 82.905599999999995 m +- 0.000000000000025 m)
-  v (0.0, 0.0) m/s
-  mass 0.0098118543314147115 kg +- 0.0000000000000000045 kg
-  # not yet: set_air_drag('obj1')
-  # not yet: watch_arrival('obj1', axis=...)
+  x (1.0 m, 82.90559999999999 m (82.90559999999996 to 82.90560000000002))
+  v (0.0 m/s, 0.0 m/s)
+  mass 0.009811854331414712 kg (0.009811854331414707 to 0.009811854331414717)
 body "Bladder 2, 156 grains"
-  x (2.0 m, 82.905599999999995 m +- 0.000000000000025 m)
-  v (0.0, 0.0) m/s
-  mass 0.011549934863863515 kg +- 0.000000000000000006 kg
-  # not yet: set_air_drag('obj2')
-  # not yet: watch_arrival('obj2', axis=...)
+  x (2.0 m, 82.90559999999999 m (82.90559999999996 to 82.90560000000002))
+  v (0.0 m/s, 0.0 m/s)
+  mass 0.011549934863863515 kg (0.011549934863863508 to 0.011549934863863522)
 body "Bladder 3, 137.5 grains"
-  x (3.0 m, 82.905599999999995 m +- 0.000000000000025 m)
-  v (0.0, 0.0) m/s
-  mass 0.0104447547669957515 kg +- 0.0000000000000000055 kg
-  # not yet: set_air_drag('obj3')
-  # not yet: watch_arrival('obj3', axis=...)
+  x (3.0 m, 82.90559999999999 m (82.90559999999996 to 82.90560000000002))
+  v (0.0 m/s, 0.0 m/s)
+  mass 0.01044475476699575 kg (0.010444754766995745 to 0.010444754766995757)
 body "Bladder 4, 97.5 grains"
-  x (4.0 m, 82.905599999999995 m +- 0.000000000000025 m)
-  v (0.0, 0.0) m/s
-  mass 0.0078183074326872685 kg +- 0.0000000000000000055 kg
-  # not yet: set_air_drag('obj4')
-  # not yet: watch_arrival('obj4', axis=...)
+  x (4.0 m, 82.90559999999999 m (82.90559999999996 to 82.90560000000002))
+  v (0.0 m/s, 0.0 m/s)
+  mass 0.007818307432687268 kg (0.007818307432687263 to 0.007818307432687275)
 body "Bladder 5, 99.125 grains"
-  x (5.0 m, 82.905599999999995 m +- 0.000000000000025 m)
-  v (0.0, 0.0) m/s
-  mass 0.007711927488785425 kg +- 0.000000000000000003 kg
-  # not yet: set_air_drag('obj5')
-  # not yet: watch_arrival('obj5', axis=...)
+  x (5.0 m, 82.90559999999999 m (82.90559999999996 to 82.90560000000002))
+  v (0.0 m/s, 0.0 m/s)
+  mass 0.007711927488785425 kg (0.007711927488785421 to 0.007711927488785428)
 body "Leaden globe, 2 lb troy"
-  x (0.0 m, 82.905599999999995 m +- 0.000000000000025 m)
-  v (0.0, 0.0) m/s
-  mass 0.7465625064244971 kg +- 0.0000000000000002 kg
-  # not yet: set_air_drag('obj6')
+  x (0.0 m, 82.90559999999999 m (82.90559999999996 to 82.90560000000002))
+  v (0.0 m/s, 0.0 m/s)
+  mass 0.7465625064244971 kg (0.7465625064244968 to 0.7465625064244974)
 
-force "The air's lift" on "Bladder 1, 128 grains" = (0.0 N, 0.01490311057799954 N +- 0.00000000008973266 N)
-force "The air's lift" on "Bladder 2, 156 grains" = (0.0 N, 0.014153936073783669 N +- 0.000000000085221829 N)
-force "The air's lift" on "Bladder 3, 137.5 grains" = (0.0 N, 0.015073106407899184 N +- 0.000000000090756216 N)
-force "The air's lift" on "Bladder 4, 97.5 grains" = (0.0 N, 0.014734397729382428 N +- 0.000000000088716831 N)
-force "The air's lift" on "Bladder 5, 99.125 grains" = (0.0 N, 0.0126556707952699115 N +- 0.0000000000762006635 N)
-force "The air's lift" on "Leaden globe, 2 lb troy" = (0.0 N, 0.00077641852346467395 N +- 0.00000000000467486955 N)
+force "The air's lift" on "Bladder 1, 128 grains" = (0.0 N, 0.014903110577999545 N (0.014903110488266879 to 0.0149031106677322))
+force "The air's lift" on "Bladder 2, 156 grains" = (0.0 N, 0.014153936073783673 N (0.01415393598856184 to 0.014153936159005499))
+force "The air's lift" on "Bladder 3, 137.5 grains" = (0.0 N, 0.015073106407899188 N (0.015073106317142967 to 0.015073106498655401))
+force "The air's lift" on "Bladder 4, 97.5 grains" = (0.0 N, 0.014734397729382431 N (0.014734397640665597 to 0.01473439781809926))
+force "The air's lift" on "Bladder 5, 99.125 grains" = (0.0 N, 0.012655670795269913 N (0.012655670719069248 to 0.012655670871470575))
+force "The air's lift" on "Leaden globe, 2 lb troy" = (0.0 N, 0.0007764185234646741 N (0.0007764185187898044 to 0.0007764185281395436))
 
-# not yet: watch_arrival('obj6', axis=...)
 stop at 24.0 s

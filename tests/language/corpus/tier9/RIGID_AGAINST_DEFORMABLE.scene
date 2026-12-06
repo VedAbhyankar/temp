@@ -1,121 +1,127 @@
 scene "Rigid against deformable"
-axes 2
+  description "Two 25 mm steel balls meet at 1 m/s: rigid, the blow is one instant; through Hertz's contact it lasts 77 µs and peaks at 1.54 kN, and the balls leave as the rigid ones do. A short steel bar striking a long one stops, where rigid bars predict a rebound: half the energy stays in the long bar as vibration."
+  follow "Hertz ball B"
+  view horizontal
+
 tier 9
+
+axes 2
 step 2e-07 s
 integrator velocity_verlet
 collisions elastic
 
 body "Rigid ball A"
+  x (-0.02501 m, 0.1 m)
+  v (1.0 m/s, 0.0 m/s)
   mass 0.0642 kg
   radius 0.0125 m
-  x (-0.02501, 0.1) m
-  v (1.0, 0.0) m/s
-
 body "Rigid ball B"
+  x (0.0 m, 0.1 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 0.0642 kg
   radius 0.0125 m
-  x (0.0, 0.1) m
-  v (0.0, 0.0) m/s
-
 body "Hertz ball A"
+  x (-0.02501 m, 0.05 m)
+  v (1.0 m/s, 0.0 m/s)
   mass 0.0642 kg
-  x (-0.02501, 0.05) m
-  v (1.0, 0.0) m/s
-
 body "Hertz ball B"
+  x (0.0 m, 0.05 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 0.0642 kg
-  x (0.0, 0.05) m
-  v (0.0, 0.0) m/s
-
-# not yet: add_contact_spring('Hertz ball contact', 'obj3', second_id=..., law=..., modulus=..., radius=...)
+contact_spring "Hertz ball contact" on "Hertz ball A" and "Hertz ball B"
+  reach 0.025 m
+  law hertz
+  modulus 109890000000.0 kg/(m s^2)
+  radius 0.00625 m
 body "Short bar 1"
+  x (-0.12501 m, -0.05 m)
+  v (1.0 m/s, 0.0 m/s)
   mass 0.01 kg
-  x (-0.12501, -0.05) m
-  v (1.0, 0.0) m/s
-
 body "Short bar 2"
+  x (-0.10001000000000002 m (0.10000999999999997 to 0.10001000000000004), -0.05 m)
+  v (1.0 m/s, 0.0 m/s)
   mass 0.01 kg
-  x (-0.10001000000000001 m +- 0.00000000000000003 m, -0.05 m)
-  v (1.0, 0.0) m/s
-
 body "Short bar 3"
+  x (-0.07501000000000001 m (0.07500999999999997 to 0.07501000000000005), -0.05 m)
+  v (1.0 m/s, 0.0 m/s)
   mass 0.01 kg
-  x (-0.075010000000000005 m +- 0.000000000000000035 m, -0.05 m)
-  v (1.0, 0.0) m/s
-
 body "Short bar 4"
+  x (-0.05001 m (0.05000999999999996 to 0.050010000000000054), -0.05 m)
+  v (1.0 m/s, 0.0 m/s)
   mass 0.01 kg
-  x (-0.050010000000000005 m +- 0.000000000000000045 m, -0.05 m)
-  v (1.0, 0.0) m/s
-
 body "Short bar 5"
+  x (-0.025010000000000004 m (0.025009999999999963 to 0.025010000000000046), -0.05 m)
+  v (1.0 m/s, 0.0 m/s)
   mass 0.01 kg
-  x (-0.0250100000000000045 m +- 0.0000000000000000415 m, -0.05 m)
-  v (1.0, 0.0) m/s
-
-# not yet: add_spring('Short bar spring 1', 'obj5', second_id=...)
-# not yet: add_spring('Short bar spring 2', 'obj6', second_id=...)
-# not yet: add_spring('Short bar spring 3', 'obj7', second_id=...)
-# not yet: add_spring('Short bar spring 4', 'obj8', second_id=...)
+spring "Short bar spring 1" between "Short bar 1" and "Short bar 2"
+  stiffness 399999999.99999994 kg/s^2 (399999999.9999996 to 400000000.00000036)
+spring "Short bar spring 2" between "Short bar 2" and "Short bar 3"
+  stiffness 399999999.99999994 kg/s^2 (399999999.9999996 to 400000000.00000036)
+spring "Short bar spring 3" between "Short bar 3" and "Short bar 4"
+  stiffness 399999999.99999994 kg/s^2 (399999999.9999996 to 400000000.00000036)
+spring "Short bar spring 4" between "Short bar 4" and "Short bar 5"
+  stiffness 399999999.99999994 kg/s^2 (399999999.9999996 to 400000000.00000036)
 body "Long bar 1"
+  x (0.0 m, -0.05 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 0.01 kg
-  x (0.0, -0.05) m
-  v (0.0, 0.0) m/s
-
 body "Long bar 2"
+  x (0.025 m, -0.05 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 0.01 kg
-  x (0.025, -0.05) m
-  v (0.0, 0.0) m/s
-
 body "Long bar 3"
+  x (0.05 m, -0.05 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 0.01 kg
-  x (0.05, -0.05) m
-  v (0.0, 0.0) m/s
-
 body "Long bar 4"
+  x (0.07500000000000001 m (0.07499999999999998 to 0.07500000000000002), -0.05 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 0.01 kg
-  x (0.075000000000000005 m +- 0.000000000000000015 m, -0.05 m)
-  v (0.0, 0.0) m/s
-
 body "Long bar 5"
+  x (0.1 m, -0.05 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 0.01 kg
-  x (0.1, -0.05) m
-  v (0.0, 0.0) m/s
-
 body "Long bar 6"
+  x (0.125 m (0.12499999999999999 to 0.12500000000000003), -0.05 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 0.01 kg
-  x (0.125000000000000005 m +- 0.000000000000000015 m, -0.05 m)
-  v (0.0, 0.0) m/s
-
 body "Long bar 7"
+  x (0.15000000000000002 m (0.14999999999999997 to 0.15000000000000005), -0.05 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 0.01 kg
-  x (0.150000000000000005 m +- 0.000000000000000035 m, -0.05 m)
-  v (0.0, 0.0) m/s
-
 body "Long bar 8"
+  x (0.17500000000000002 m (0.17499999999999996 to 0.17500000000000004), -0.05 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 0.01 kg
-  x (0.175000000000000005 m +- 0.000000000000000035 m, -0.05 m)
-  v (0.0, 0.0) m/s
-
 body "Long bar 9"
+  x (0.2 m, -0.05 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 0.01 kg
-  x (0.2, -0.05) m
-  v (0.0, 0.0) m/s
-
 body "Long bar 10"
+  x (0.225 m (0.22499999999999998 to 0.22500000000000006), -0.05 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 0.01 kg
-  x (0.22500000000000003 m +- 0.00000000000000003 m, -0.05 m)
-  v (0.0, 0.0) m/s
+spring "Long bar spring 1" between "Long bar 1" and "Long bar 2"
+  stiffness 399999999.99999994 kg/s^2 (399999999.9999996 to 400000000.00000036)
+spring "Long bar spring 2" between "Long bar 2" and "Long bar 3"
+  stiffness 399999999.99999994 kg/s^2 (399999999.9999996 to 400000000.00000036)
+spring "Long bar spring 3" between "Long bar 3" and "Long bar 4"
+  stiffness 399999999.99999994 kg/s^2 (399999999.9999996 to 400000000.00000036)
+spring "Long bar spring 4" between "Long bar 4" and "Long bar 5"
+  stiffness 399999999.99999994 kg/s^2 (399999999.9999996 to 400000000.00000036)
+spring "Long bar spring 5" between "Long bar 5" and "Long bar 6"
+  stiffness 399999999.99999994 kg/s^2 (399999999.9999996 to 400000000.00000036)
+spring "Long bar spring 6" between "Long bar 6" and "Long bar 7"
+  stiffness 399999999.99999994 kg/s^2 (399999999.9999996 to 400000000.00000036)
+spring "Long bar spring 7" between "Long bar 7" and "Long bar 8"
+  stiffness 399999999.99999994 kg/s^2 (399999999.9999996 to 400000000.00000036)
+spring "Long bar spring 8" between "Long bar 8" and "Long bar 9"
+  stiffness 399999999.99999994 kg/s^2 (399999999.9999996 to 400000000.00000036)
+spring "Long bar spring 9" between "Long bar 9" and "Long bar 10"
+  stiffness 399999999.99999994 kg/s^2 (399999999.9999996 to 400000000.00000036)
+contact_spring "Bars' contact" on "Short bar 5" and "Long bar 1"
+  reach 0.025 m
+  law hooke
+  stiffness 399999999.99999994 kg/s^2 (399999999.9999996 to 400000000.00000036)
 
-# not yet: add_spring('Long bar spring 1', 'obj10', second_id=...)
-# not yet: add_spring('Long bar spring 2', 'obj11', second_id=...)
-# not yet: add_spring('Long bar spring 3', 'obj12', second_id=...)
-# not yet: add_spring('Long bar spring 4', 'obj13', second_id=...)
-# not yet: add_spring('Long bar spring 5', 'obj14', second_id=...)
-# not yet: add_spring('Long bar spring 6', 'obj15', second_id=...)
-# not yet: add_spring('Long bar spring 7', 'obj16', second_id=...)
-# not yet: add_spring('Long bar spring 8', 'obj17', second_id=...)
-# not yet: add_spring('Long bar spring 9', 'obj18', second_id=...)
-# not yet: add_contact_spring("Bars' contact", 'obj9', second_id=..., stiffness=...)
 stop at 0.00016 s
-

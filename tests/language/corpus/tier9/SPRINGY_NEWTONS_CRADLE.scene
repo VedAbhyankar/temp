@@ -1,53 +1,75 @@
 scene "A Newton's cradle on springs"
-axes 2
+  description "Balls that touch pass a push through contact springs: two exchange exactly, but three part at (-0.130, 0.150, 0.980) v under Hooke's law and (-0.071, 0.076, 0.995) v under Hertz's."
+  follow "Hooke 3"
+  view horizontal
+
 tier 9
+
+axes 2
 step 5e-06 s
 integrator velocity_verlet
 
 body "Pair 1"
+  x (-0.0002 m, 0.1 m)
+  v (1.0 m/s, 0.0 m/s)
   mass 0.1 kg
-  x (-0.0002, 0.1) m
-  v (1.0, 0.0) m/s
-
 body "Pair 2"
+  x (0.02 m, 0.1 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 0.1 kg
-  x (0.02, 0.1) m
-  v (0.0, 0.0) m/s
-
-# not yet: add_contact_spring('Pair contact 1', 'obj1', second_id=..., law=..., stiffness=..., modulus=..., radius=...)
+contact_spring "Pair contact 1" on "Pair 1" and "Pair 2"
+  reach 0.02 m
+  law hooke
+  stiffness 1000000.0 kg/s^2
+  modulus 1000000000.0 kg/(m s^2)
+  radius 0.005 m
 body "Hooke 1"
+  x (-0.0002 m, 0.0 m)
+  v (1.0 m/s, 0.0 m/s)
   mass 0.1 kg
-  x (-0.0002, 0.0) m
-  v (1.0, 0.0) m/s
-
 body "Hooke 2"
+  x (0.02 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 0.1 kg
-  x (0.02, 0.0) m
-  v (0.0, 0.0) m/s
-
 body "Hooke 3"
+  x (0.04 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 0.1 kg
-  x (0.04, 0.0) m
-  v (0.0, 0.0) m/s
-
-# not yet: add_contact_spring('Hooke contact 1', 'obj3', second_id=..., law=..., stiffness=..., modulus=..., radius=...)
-# not yet: add_contact_spring('Hooke contact 2', 'obj4', second_id=..., law=..., stiffness=..., modulus=..., radius=...)
+contact_spring "Hooke contact 1" on "Hooke 1" and "Hooke 2"
+  reach 0.02 m
+  law hooke
+  stiffness 1000000.0 kg/s^2
+  modulus 1000000000.0 kg/(m s^2)
+  radius 0.005 m
+contact_spring "Hooke contact 2" on "Hooke 2" and "Hooke 3"
+  reach 0.02 m
+  law hooke
+  stiffness 1000000.0 kg/s^2
+  modulus 1000000000.0 kg/(m s^2)
+  radius 0.005 m
 body "Hertz 1"
+  x (-0.0002 m, -0.1 m)
+  v (1.0 m/s, 0.0 m/s)
   mass 0.1 kg
-  x (-0.0002, -0.1) m
-  v (1.0, 0.0) m/s
-
 body "Hertz 2"
+  x (0.02 m, -0.1 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 0.1 kg
-  x (0.02, -0.1) m
-  v (0.0, 0.0) m/s
-
 body "Hertz 3"
+  x (0.04 m, -0.1 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 0.1 kg
-  x (0.04, -0.1) m
-  v (0.0, 0.0) m/s
+contact_spring "Hertz contact 1" on "Hertz 1" and "Hertz 2"
+  reach 0.02 m
+  law hertz
+  stiffness 1000000.0 kg/s^2
+  modulus 1000000000.0 kg/(m s^2)
+  radius 0.005 m
+contact_spring "Hertz contact 2" on "Hertz 2" and "Hertz 3"
+  reach 0.02 m
+  law hertz
+  stiffness 1000000.0 kg/s^2
+  modulus 1000000000.0 kg/(m s^2)
+  radius 0.005 m
 
-# not yet: add_contact_spring('Hertz contact 1', 'obj6', second_id=..., law=..., stiffness=..., modulus=..., radius=...)
-# not yet: add_contact_spring('Hertz contact 2', 'obj7', second_id=..., law=..., stiffness=..., modulus=..., radius=...)
 stop at 0.003 s
-

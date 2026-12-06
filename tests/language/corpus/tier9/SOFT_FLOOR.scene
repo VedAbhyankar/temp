@@ -1,17 +1,26 @@
 scene "A ball on a soft floor"
-axes 2
+  description "A 1 kg ball dropped 0.5 m onto a floor of 1000 N/m stays in contact 0.1056 s, 6.3% longer than half a swing on the floor alone; an instant bounce is its limit."
+  follow Ball
+  view vertical
+
 tier 9
+
+axes 2
 step 0.0005 s
 integrator velocity_verlet
 planet earth
 
 body Ball
+  x (0.0 m, 0.5 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
-  x (0.0, 0.5) m
-  v (0.0, 0.0) m/s
+contact_spring Floor on Ball
+  anchor (0.0 m, -1.0 m)
+  reach 1.0 m
+  law hooke
+  stiffness 1000.0 kg/s^2
 
-# not yet: add_contact_spring('Floor', 'obj1', anchor=..., stiffness=...)
 watch w1: Ball.y reaches 0.0 m
 watch w2: Ball.v.y reaches 0.0 m/s
-stop at 0.8 s
 
+stop at 0.8 s

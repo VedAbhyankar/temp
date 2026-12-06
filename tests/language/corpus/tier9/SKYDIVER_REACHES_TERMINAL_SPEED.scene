@@ -1,20 +1,25 @@
 scene "A skydiver reaches terminal speed"
-axes 2
+  description "An 80 kg jumper, belly to earth, nears 55 m/s within about 15 s, while the same jumper in a vacuum passes 190 m/s in 20 s."
+  follow "Skydiver, belly to earth"
+  view plane
+  show velocity, forces
+
 tier 9
+
+axes 2
 step 0.01 s
+# not yet: set_air_drag(object_id='Skydiver, belly to earth', drag_coefficient=0.6183533003800558 (0.6183532966569084 to 0.6183533041032033), area=0.7 m^2, length=1.7 m, density=1.2 kg/m^3, viscosity=1.82e-05 kg/(m s))
 planet earth
 
 body "Skydiver, belly to earth"
+  x (0.0 m, 4000.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 80.0 kg
-  x (0.0, 4000.0) m
-  v (0.0, 0.0) m/s
-
-# not yet: set_air_drag('obj1')
 body "The same jumper in a vacuum"
+  x (20.0 m, 4000.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 80.0 kg
-  x (20.0, 4000.0) m
-  v (0.0, 0.0) m/s
 
 watch w1: "Skydiver, belly to earth".v.y reaches -54.45 m/s
-stop at 20.0 s
 
+stop at 20.0 s

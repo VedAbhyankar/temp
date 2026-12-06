@@ -1,11 +1,29 @@
 scene "How many beads make a bar"
-axes 2
-tier 9
-integrator velocity_verlet
-step 0.00000160256410256410265 s +- 0.00000000000000000000035 s
-# not yet: add_chain('6 beads', ends=...)
-# not yet: set_velocity('obj1')
-# not yet: add_chain('24 beads', ends=...)
-# not yet: set_velocity('obj7')
-stop at 0.0004 s
+  description "A 1 m steel bar as 6 beads and as 24, struck at one end: the lowest mode rings at 2570.4 and 2598.1 Hz against the continuum's 2600 Hz. A million beads would miss it by 4.1e-13 of itself, and stepping them through one ring would take 1,300 years."
+  follow "24 beads 24"
+  view horizontal
 
+tier 9
+
+axes 2
+step 1.6025641025641027e-06 s (1.6025641025641023e-06 to 1.6025641025641031e-06)
+# not yet: set_velocity(object_id='obj1', v=(1.0 m/s, 0.0 m/s))
+# not yet: set_velocity(object_id='obj7', v=(1.0 m/s, 0.0 m/s))
+integrator velocity_verlet
+
+chain "6 beads"
+  count 6
+  start (0.0 m, 0.1 m)
+  end (0.8333333333333333 m (0.8333333333333333 to 0.8333333333333334), 0.1 m)
+  mass 0.16666666666666666 kg (exactly)
+  stiffness 162240000.0 kg/s^2 (162239999.99999994 to 162240000.00000006)
+  ends free
+chain "24 beads"
+  count 24
+  start (0.0 m, -0.1 m)
+  end (0.9583333333333333 m (0.9583333333333333 to 0.9583333333333334), -0.1 m)
+  mass 0.041666666666666664 kg (exactly)
+  stiffness 648960000.0 kg/s^2 (648959999.9999998 to 648960000.0000002)
+  ends free
+
+stop at 0.0004 s

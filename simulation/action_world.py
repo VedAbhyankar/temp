@@ -248,6 +248,101 @@ def _place_vector(q, offset, axes):
     return numbers.vector(*q[offset:offset + axes]) if axes > 1 else q[offset]
 
 
+def _lowest(x):
+    """The lower end of a value's middle: a Quantity's lower end, a float itself, a dual or jet by its value."""
+    while not isinstance(x, (float, int, Quantity)):
+        x = x.value
+    return float(x.lower) if isinstance(x, Quantity) else float(x)
+
+
+def element_system(names, axes, params, elements, pulled, uniform=False, outside=()):
+    """Tier 9 (decision A8.3): particles joined by springs, contact springs and dashpots, one ActionSystem. q the
+    places' components in the order of `names`, particle k of mass params m{k}. Each element is (kind, j, bodies,
+    law), its numbers params {key}{j} and its fixed point anchor{j} where it has one body:
+
+    - spring: U = 1/2 k (d - l)^2 + 1/4 c (d - l)^4, d the distance between its ends (A9.1; F = -k x - c x^3);
+    - contact spring: s = reach - d; U = 1/2 k s^2 (Hooke) or 8/15 E sqrt(R) s^(5/2) (Hertz) where s > 0, else 0
+      (A9.12): a potential of the places, its force continuous at s = 0;
+    - drive: U = -F0 cos(Omega t + phi) . x (A9.4), so L holds t;
+    - given force: U = -F . x (A2.12);
+    - dashpot: R = 1/2 b (d_dot)^2, d_dot the rate at which its ends part (A9.3);
+    - drag: R = 1/2 b |v|^2 (A9.3).
+
+    The planet pulls each particle where `pulled` (A5.27), and a uniform field g where `uniform`, as forced_system. A
+    Rayleigh function makes the system's integrator RK4 (A10.9)."""
+    coordinates = Coordinates(*((f"{name}.{AXIS_NAMES[i]}", METRE) for name in names for i in range(axes)))
+    count = len(names)
+    potentials = [e for e in elements if e[0] in ("spring", "contact spring", "drive", "given force")]
+    dissipations = [e for e in elements if e[0] in ("dashpot", "drag")]
+
+    def places(q, t, p):
+        return [numbers.vector(*q[k * axes:(k + 1) * axes]) for k in range(count)]
+
+    def other(xs, j, bodies, p):
+        return xs[bodies[1]] if len(bodies) > 1 else getattr(p, f"anchor{j}")
+
+    def potential(q, t, p):
+        xs = [_place_vector(q, k * axes, axes) for k in range(count)]
+        total = 0.0 * (p.m0 * _dot(xs[0], xs[0]) * p.per_s2)  # a zero of the kind and dimension of an energy
+        for kind, j, bodies, law in potentials:
+            here = xs[bodies[0]]
+            if kind == "drive":
+                angle = getattr(p, f"angular_frequency{j}") * t + getattr(p, f"phase{j}", 0.0 * p.per_s2 * 0.0)
+                total = total - numbers.cos(angle) * _dot(getattr(p, f"amplitude{j}"), here)
+                continue
+            if kind == "given force":
+                total = total - _dot(getattr(p, f"force{j}"), here)
+                continue
+            gap = here - other(xs, j, bodies, p)
+            d = numbers.sqrt(_dot(gap, gap))
+            if kind == "spring":
+                x = d - getattr(p, f"rest_length{j}")
+                total = total + 0.5 * getattr(p, f"stiffness{j}") * x * x
+                cubic = getattr(p, f"cubic{j}", None)
+                if cubic is not None:
+                    total = total + 0.25 * cubic * x * x * x * x
+                continue
+            squeeze = getattr(p, f"reach{j}") - d
+            if _lowest(squeeze) <= 0.0:  # apart, or touching within the rounding: no force, no energy (A9.12); at
+                continue  # touching the Hertz force (4/3) E sqrt(R s) s is below 1e-15 N for s within 1e-18 m
+            if law == "hertz":
+                total = total + (8.0 / 15.0) * getattr(p, f"modulus{j}") \
+                    * numbers.sqrt(getattr(p, f"radius{j}") * squeeze) * squeeze * squeeze  # (8/15) E sqrt(R s) s^2
+            else:
+                total = total + 0.5 * getattr(p, f"stiffness{j}") * squeeze * squeeze
+        if pulled and _within(t, p, "pull"):
+            for k in range(count):
+                if ("planet", k) not in outside:
+                    total = total + planet_u(getattr(p, f"m{k}"), xs[k], p)
+        if uniform and _within(t, p, "a"):
+            for k in range(count):
+                if ("uniform field", k) not in outside:
+                    total = total - getattr(p, f"m{k}") * _dot(p.a, xs[k])
+        return total
+
+    rayleigh = None
+    if dissipations:
+        def rayleigh(q, q_dot, t, p):
+            xs = [_place_vector(q, k * axes, axes) for k in range(count)]
+            vs = [_place_vector(q_dot, k * axes, axes) for k in range(count)]
+            total = None
+            for kind, j, bodies, _law in dissipations:
+                b = getattr(p, f"damping{j}")
+                if kind == "drag":
+                    term = 0.5 * b * _dot(vs[bodies[0]], vs[bodies[0]])
+                else:
+                    gap = xs[bodies[0]] - other(xs, j, bodies, p)
+                    rate = vs[bodies[0]] - (vs[bodies[1]] if len(bodies) > 1 else 0.0 * vs[bodies[0]])
+                    parting = _dot(rate, gap) / numbers.sqrt(_dot(gap, gap))
+                    term = 0.5 * b * parting * parting
+                total = term if total is None else total + term
+            return total
+
+    made = ActionSystem(coordinates, params, potential, places=places, masses=tuple(f"m{k}" for k in range(count)),
+                        name=" and ".join(names), rayleigh=rayleigh, method="rk4" if rayleigh is not None else None)
+    return made
+
+
 def _dot(a, b):
     return a.dot(b) if hasattr(a, "dot") else a * b
 

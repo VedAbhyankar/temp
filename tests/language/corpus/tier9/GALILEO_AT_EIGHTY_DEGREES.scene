@@ -1,23 +1,31 @@
 scene "Galileo's pendulums at 80 and 2 degrees"
-axes 2
+  description "Two 1 m pendulums let go at 80 and at 2 degrees: Galileo held that they keep time. The exact period, by the arithmetic-geometric mean, is 2.28070 s at 80 degrees and 2.00518 s at 2, and the run's crossings give 2.2810 +- 0.0005 s and 2.0055 +- 0.0005 s."
+  follow "At 80 degrees"
+  view plane
+
 tier 9
+
+axes 2
 step 0.0005 s
 integrator velocity_verlet
 planet earth
 
 body "At 80 degrees"
+  x (2.484807753012208 m (2.4848077530122072 to 2.4848077530122086), 1.8263518223330697 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
-  x (2.4848077530122079 m +- 0.0000000000000006 m, 1.8263518223330697 m)
-  v (0.0, 0.0) m/s
-
-# not yet: add_spring('At 80 degrees, cord', 'obj1', anchor=..., rest_length=...)
-watch w1: "At 80 degrees".x reaches 1.5 m
+spring "At 80 degrees, cord" between "At 80 degrees" and anchor to (1.5 m, 2.0 m)
+  stiffness 100000.0 kg/s^2
+  rest_length 1.0 m
 body "At 2 degrees"
+  x (-1.465100503297499 m (1.465100503297498 to 1.4651005032975), 1.0006091729809046 m (1.0006091729809032 to 1.0006091729809055))
+  v (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
-  x (-1.46510050329749895 m +- 0.00000000000000095 m, 1.00060917298090435 m +- 0.00000000000000105 m)
-  v (0.0, 0.0) m/s
+spring "At 2 degrees, cord" between "At 2 degrees" and anchor to (-1.5 m, 2.0 m)
+  stiffness 100000.0 kg/s^2
+  rest_length 1.0 m
 
-# not yet: add_spring('At 2 degrees, cord', 'obj2', anchor=..., rest_length=...)
+watch w1: "At 80 degrees".x reaches 1.5 m
 watch w2: "At 2 degrees".x reaches -1.5 m
-stop at 2.9 s
 
+stop at 2.9 s

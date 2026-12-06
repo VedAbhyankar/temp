@@ -1,97 +1,119 @@
 scene "A cradle of steel balls"
-axes 2
+  description "Five 25 mm steel balls struck at 0.5 m/s: rigid, or with Hertz's contacts and 0.1 mm gaps, the last leaves alone at 0.5 m/s; touching, the blow spreads and the last two leave with the first ones drifting back, the real cradle's spread."
+  follow "Touching 5"
+  view horizontal
+
 tier 9
+
+axes 2
 step 5e-07 s
 integrator velocity_verlet
 collisions elastic
 
 body "Rigid 1"
+  x (-1e-05 m, 0.06 m)
+  v (0.5 m/s, 0.0 m/s)
   mass 0.0642 kg
   radius 0.0125 m
-  x (-1e-05, 0.06) m
-  v (0.5, 0.0) m/s
-
 body "Rigid 2"
+  x (0.0251 m (0.025099999999999997 to 0.025100000000000008), 0.06 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 0.0642 kg
   radius 0.0125 m
-  x (0.0251000000000000035 m +- 0.0000000000000000035 m, 0.06 m)
-  v (0.0, 0.0) m/s
-
 body "Rigid 3"
+  x (0.0502 m (0.050199999999999995 to 0.050200000000000015), 0.06 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 0.0642 kg
   radius 0.0125 m
-  x (0.050200000000000005 m +- 0.000000000000000005 m, 0.06 m)
-  v (0.0, 0.0) m/s
-
 body "Rigid 4"
+  x (0.0753 m (0.07529999999999999 to 0.07530000000000003), 0.06 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 0.0642 kg
   radius 0.0125 m
-  x (0.075300000000000015 m +- 0.000000000000000015 m, 0.06 m)
-  v (0.0, 0.0) m/s
-
 body "Rigid 5"
+  x (0.1004 m (0.10039999999999999 to 0.10040000000000003), 0.06 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 0.0642 kg
   radius 0.0125 m
-  x (0.100400000000000015 m +- 0.000000000000000015 m, 0.06 m)
-  v (0.0, 0.0) m/s
-
 body "Gaps 1"
+  x (-1e-05 m, 0.03 m)
+  v (0.5 m/s, 0.0 m/s)
   mass 0.0642 kg
-  x (-1e-05, 0.03) m
-  v (0.5, 0.0) m/s
-
 body "Gaps 2"
+  x (0.0251 m (0.025099999999999997 to 0.025100000000000008), 0.03 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 0.0642 kg
-  x (0.0251000000000000035 m +- 0.0000000000000000035 m, 0.03 m)
-  v (0.0, 0.0) m/s
-
 body "Gaps 3"
+  x (0.0502 m (0.050199999999999995 to 0.050200000000000015), 0.03 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 0.0642 kg
-  x (0.050200000000000005 m +- 0.000000000000000005 m, 0.03 m)
-  v (0.0, 0.0) m/s
-
 body "Gaps 4"
+  x (0.0753 m (0.07529999999999999 to 0.07530000000000003), 0.03 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 0.0642 kg
-  x (0.075300000000000015 m +- 0.000000000000000015 m, 0.03 m)
-  v (0.0, 0.0) m/s
-
 body "Gaps 5"
+  x (0.1004 m (0.10039999999999999 to 0.10040000000000003), 0.03 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 0.0642 kg
-  x (0.100400000000000015 m +- 0.000000000000000015 m, 0.03 m)
-  v (0.0, 0.0) m/s
-
-# not yet: add_contact_spring('Gaps contact 1', 'obj6', second_id=..., law=..., modulus=..., radius=...)
-# not yet: add_contact_spring('Gaps contact 2', 'obj7', second_id=..., law=..., modulus=..., radius=...)
-# not yet: add_contact_spring('Gaps contact 3', 'obj8', second_id=..., law=..., modulus=..., radius=...)
-# not yet: add_contact_spring('Gaps contact 4', 'obj9', second_id=..., law=..., modulus=..., radius=...)
+contact_spring "Gaps contact 1" on "Gaps 1" and "Gaps 2"
+  reach 0.025 m
+  law hertz
+  modulus 109890000000.0 kg/(m s^2)
+  radius 0.00625 m
+contact_spring "Gaps contact 2" on "Gaps 2" and "Gaps 3"
+  reach 0.025 m
+  law hertz
+  modulus 109890000000.0 kg/(m s^2)
+  radius 0.00625 m
+contact_spring "Gaps contact 3" on "Gaps 3" and "Gaps 4"
+  reach 0.025 m
+  law hertz
+  modulus 109890000000.0 kg/(m s^2)
+  radius 0.00625 m
+contact_spring "Gaps contact 4" on "Gaps 4" and "Gaps 5"
+  reach 0.025 m
+  law hertz
+  modulus 109890000000.0 kg/(m s^2)
+  radius 0.00625 m
 body "Touching 1"
+  x (-1e-05 m, 0.0 m)
+  v (0.5 m/s, 0.0 m/s)
   mass 0.0642 kg
-  x (-1e-05, 0.0) m
-  v (0.5, 0.0) m/s
-
 body "Touching 2"
+  x (0.025 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 0.0642 kg
-  x (0.025, 0.0) m
-  v (0.0, 0.0) m/s
-
 body "Touching 3"
+  x (0.05 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 0.0642 kg
-  x (0.05, 0.0) m
-  v (0.0, 0.0) m/s
-
 body "Touching 4"
+  x (0.07500000000000001 m (0.07499999999999998 to 0.07500000000000002), 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 0.0642 kg
-  x (0.075000000000000005 m +- 0.000000000000000015 m, 0.0 m)
-  v (0.0, 0.0) m/s
-
 body "Touching 5"
+  x (0.1 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 0.0642 kg
-  x (0.1, 0.0) m
-  v (0.0, 0.0) m/s
+contact_spring "Touching contact 1" on "Touching 1" and "Touching 2"
+  reach 0.025 m
+  law hertz
+  modulus 109890000000.0 kg/(m s^2)
+  radius 0.00625 m
+contact_spring "Touching contact 2" on "Touching 2" and "Touching 3"
+  reach 0.025 m
+  law hertz
+  modulus 109890000000.0 kg/(m s^2)
+  radius 0.00625 m
+contact_spring "Touching contact 3" on "Touching 3" and "Touching 4"
+  reach 0.025 m
+  law hertz
+  modulus 109890000000.0 kg/(m s^2)
+  radius 0.00625 m
+contact_spring "Touching contact 4" on "Touching 4" and "Touching 5"
+  reach 0.025 m
+  law hertz
+  modulus 109890000000.0 kg/(m s^2)
+  radius 0.00625 m
 
-# not yet: add_contact_spring('Touching contact 1', 'obj11', second_id=..., law=..., modulus=..., radius=...)
-# not yet: add_contact_spring('Touching contact 2', 'obj12', second_id=..., law=..., modulus=..., radius=...)
-# not yet: add_contact_spring('Touching contact 3', 'obj13', second_id=..., law=..., modulus=..., radius=...)
-# not yet: add_contact_spring('Touching contact 4', 'obj14', second_id=..., law=..., modulus=..., radius=...)
 stop at 0.0014 s
-

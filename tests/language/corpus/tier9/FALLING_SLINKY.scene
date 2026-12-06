@@ -1,18 +1,26 @@
 scene "The falling slinky"
-axes 2
+  description "A 0.25 kg slinky of 1 N/m let go at its top: its bottom hangs still for the collapse time, 0.2887 s in the continuum, while a rigid body's bottom falls at once."
+  follow "Slinky 20"
+  view vertical
+
 tier 9
+
+axes 2
 step 0.001 s
+# not yet: watch_arrival(object_id='obj20', displacement=-0.001 m, axis=1)
 integrator velocity_verlet
 planet earth
-# not yet: add_slinky('Slinky')
-# not yet: remove_spring('Slinky top')
-# not yet: reading('obj20')
 
+slinky Slinky
+  mass 0.25 kg
+  stiffness 1.0 kg/s^2
+  count 20
+  top (0.0 m, 2.0 m)
 body "Rigid bottom"
+  x (0.3 m, 0.7110960593194082 m (0.7110960375158323 to 0.7110960811229863))
+  v (0.0 m/s, 0.0 m/s)
   mass 0.0125 kg
-  x (0.3 m, 0.71109605931940925 m +- 0.00000002180357695 m)
-  v (0.0, 0.0) m/s
 
-# not yet: watch_arrival('obj20', axis=...)
+remove_spring "Slinky top"
+
 stop at 0.35 s
-

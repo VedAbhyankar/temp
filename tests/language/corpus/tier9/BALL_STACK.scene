@@ -1,45 +1,65 @@
 scene "A tennis ball on a basketball"
-axes 2
+  description "A tennis ball riding a basketball dropped from 1 m: if the balls meet after the basketball's bounce, the tennis ball rises 6.04 m above its release; touching, the two contacts overlap and it gains 1.46 m, or nothing when its contact is far stiffer than the floor's."
+  follow "Touching tennis ball"
+  view plane
+
 tier 9
+
+axes 2
 step 2e-05 s
 integrator velocity_verlet
 planet earth
 
 body "Apart basketball"
+  x (-0.4 m, 0.1201 m (0.12009999999999997 to 0.12010000000000001))
+  v (0.0 m/s, -4.431754359542226 m/s (4.431754346200278 to 4.431754372884172))
   mass 0.6 kg
-  x (-0.4 m, 0.12009999999999999 m +- 0.00000000000000001 m)
-  v (0.0 m/s, -4.431754359542225 m/s +- 0.000000013341947 m/s)
-
 body "Apart tennis ball"
+  x (-0.4 m, 0.3231 m (0.3230999999999999 to 0.3231000000000001))
+  v (0.0 m/s, -4.431754359542226 m/s (4.431754346200278 to 4.431754372884172))
   mass 0.057 kg
-  x (-0.4 m, 0.3231 m +- 0.0000000000000001 m)
-  v (0.0 m/s, -4.431754359542225 m/s +- 0.000000013341947 m/s)
-
-# not yet: add_contact_spring('Apart floor', 'obj1', anchor=..., stiffness=...)
-# not yet: add_contact_spring('Apart between', 'obj1', second_id=..., stiffness=...)
+contact_spring "Apart floor" on "Apart basketball"
+  anchor (-0.4 m, -0.88 m)
+  reach 1.0 m
+  law hooke
+  stiffness 60000.0 kg/s^2
+contact_spring "Apart between" on "Apart basketball" and "Apart tennis ball"
+  reach 0.153 m
+  law hooke
+  stiffness 20000.0 kg/s^2
 body "Touching basketball"
+  x (0.0 m, 0.1201 m (0.12009999999999997 to 0.12010000000000001))
+  v (0.0 m/s, -4.431754359542226 m/s (4.431754346200278 to 4.431754372884172))
   mass 0.6 kg
-  x (0.0 m, 0.12009999999999999 m +- 0.00000000000000001 m)
-  v (0.0 m/s, -4.431754359542225 m/s +- 0.000000013341947 m/s)
-
 body "Touching tennis ball"
+  x (0.0 m, 0.2731 m (0.2730999999999999 to 0.27310000000000006))
+  v (0.0 m/s, -4.431754359542226 m/s (4.431754346200278 to 4.431754372884172))
   mass 0.057 kg
-  x (0.0 m, 0.27309999999999998 m +- 0.00000000000000008 m)
-  v (0.0 m/s, -4.431754359542225 m/s +- 0.000000013341947 m/s)
-
-# not yet: add_contact_spring('Touching floor', 'obj3', anchor=..., stiffness=...)
-# not yet: add_contact_spring('Touching between', 'obj3', second_id=..., stiffness=...)
+contact_spring "Touching floor" on "Touching basketball"
+  anchor (0.0 m, -0.88 m)
+  reach 1.0 m
+  law hooke
+  stiffness 60000.0 kg/s^2
+contact_spring "Touching between" on "Touching basketball" and "Touching tennis ball"
+  reach 0.153 m
+  law hooke
+  stiffness 20000.0 kg/s^2
 body "Stiff top basketball"
+  x (0.4 m, 0.1201 m (0.12009999999999997 to 0.12010000000000001))
+  v (0.0 m/s, -4.431754359542226 m/s (4.431754346200278 to 4.431754372884172))
   mass 0.6 kg
-  x (0.4 m, 0.12009999999999999 m +- 0.00000000000000001 m)
-  v (0.0 m/s, -4.431754359542225 m/s +- 0.000000013341947 m/s)
-
 body "Stiff top tennis ball"
+  x (0.4 m, 0.2731 m (0.2730999999999999 to 0.27310000000000006))
+  v (0.0 m/s, -4.431754359542226 m/s (4.431754346200278 to 4.431754372884172))
   mass 0.057 kg
-  x (0.4 m, 0.27309999999999998 m +- 0.00000000000000008 m)
-  v (0.0 m/s, -4.431754359542225 m/s +- 0.000000013341947 m/s)
+contact_spring "Stiff top floor" on "Stiff top basketball"
+  anchor (0.4 m, -0.88 m)
+  reach 1.0 m
+  law hooke
+  stiffness 60000.0 kg/s^2
+contact_spring "Stiff top between" on "Stiff top basketball" and "Stiff top tennis ball"
+  reach 0.153 m
+  law hooke
+  stiffness 2000000.0 kg/s^2
 
-# not yet: add_contact_spring('Stiff top floor', 'obj5', anchor=..., stiffness=...)
-# not yet: add_contact_spring('Stiff top between', 'obj5', second_id=..., stiffness=...)
 stop at 0.04 s
-

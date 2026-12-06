@@ -1,24 +1,41 @@
 scene "The Millennium Bridge sways"
-axes 2
+  description "A span's sideways mode at 0.77 Hz (the south span's measured 0.80 Hz) with walkers who each feed it like a damping of -300 N s/m: 120 walkers and the sway dies, 200 and it grows, the threshold near 161."
+  follow "200 walkers"
+  view plane
+
 tier 9
+
+axes 2
 step 0.01 s
 integrator velocity_verlet
 
 body "120 walkers"
+  x (0.01 m, 0.5 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 500000.0 kg
-  x (0.01, 0.5) m
-  v (0.0, 0.0) m/s
-
-# not yet: add_spring('120 walkers stiffness', 'obj1', anchor=..., rest_length=...)
-# not yet: add_dashpot('120 walkers damping', 'obj1', anchor=...)
-# not yet: add_dashpot('120 walkers walkers', 'obj1', anchor=..., source=...)
+spring "120 walkers stiffness" between "120 walkers" and anchor to (-1.0 m, 0.5 m)
+  stiffness 11703400.0 kg/s^2
+  rest_length 1.0 m
+dashpot "120 walkers damping" on "120 walkers"
+  anchor (-1.0 m, 0.5 m)
+  damping 48381.0 kg/s
+dashpot "120 walkers walkers" on "120 walkers"
+  anchor (-1.0 m, 0.5 m)
+  damping -36000.0 kg/s
+  source walkers
 body "200 walkers"
+  x (0.01 m, -0.5 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 500000.0 kg
-  x (0.01, -0.5) m
-  v (0.0, 0.0) m/s
+spring "200 walkers stiffness" between "200 walkers" and anchor to (-1.0 m, -0.5 m)
+  stiffness 11703400.0 kg/s^2
+  rest_length 1.0 m
+dashpot "200 walkers damping" on "200 walkers"
+  anchor (-1.0 m, -0.5 m)
+  damping 48381.0 kg/s
+dashpot "200 walkers walkers" on "200 walkers"
+  anchor (-1.0 m, -0.5 m)
+  damping -60000.0 kg/s
+  source walkers
 
-# not yet: add_spring('200 walkers stiffness', 'obj2', anchor=..., rest_length=...)
-# not yet: add_dashpot('200 walkers damping', 'obj2', anchor=...)
-# not yet: add_dashpot('200 walkers walkers', 'obj2', anchor=..., source=...)
 stop at 60.0 s
-

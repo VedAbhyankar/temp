@@ -3,6 +3,8 @@
     python tools/language_parity.py --tier 0                 every Tier 0 preset, its program in tests/language/corpus/tier0
     python tools/language_parity.py --tier 1 --keys LAUNCH_45 one preset
     python tools/language_parity.py --tier 0 --out DIR        the log directory (default logs/language_parity_<stamp>/)
+    python tools/language_parity.py --tier 9 --action --short the calls and 20 steps alone, for presets whose runs
+                                                              to the stop are slow (decision A8.4)
     python tools/language_parity.py --tier 0 --action         each program lowered through the action IR
                                                               (simulation/language/action.py), its Euler-Lagrange
                                                               accelerations checked against the Scene's at the start
@@ -341,7 +343,7 @@ def compare_readings_within(python_scene, form_scene, form_methods, step):
     bad = _states_agree(python_scene, form_scene)
     if bad:
         return {"after_steps": STEPS, **bad}
-    if not _has_stop(form_methods):
+    if SHORT or not _has_stop(form_methods):  # --short: the calls and 20 steps alone
         return {}
     python_stopped, form_stopped = python_scene.run(), form_scene.run()
     if python_stopped != form_stopped:
@@ -385,6 +387,7 @@ def compare_evidence(preset, python_scene, form_scene, path):
 
 
 THROUGH_ACTION = False  # --action: each form is the one the action IR makes (action.through)
+SHORT = False  # --short: the calls and 20 steps, no run to the stop and no evidence
 
 
 def _through_action(form):
@@ -457,7 +460,7 @@ def _check_form(preset, form, file):
     else:
         readings_difference = compare_readings(preset.key, python_scene, python_made, form_scene,
                                                [call.method for call in form.calls])
-    if not readings_difference:
+    if not readings_difference and not SHORT:
         readings_difference = compare_evidence(preset, python_scene, form_scene, CORPUS / f"tier{preset.tier}" / file)
     calls ={"first": difference, "order_only": order_only} if difference else {}
     tag = " (order)" if order_only else ""
@@ -510,9 +513,10 @@ def main(argv=None):
     parser.add_argument("--keys", nargs="*", help="only these presets")
     parser.add_argument("--out", help="the log directory")
     parser.add_argument("--action", action="store_true", help="lower each program through the action IR")
+    parser.add_argument("--short", action="store_true", help="the calls and 20 steps alone (no run to the stop)")
     args = parser.parse_args(argv)
-    global THROUGH_ACTION
-    THROUGH_ACTION = args.action
+    global THROUGH_ACTION, SHORT
+    THROUGH_ACTION, SHORT = args.action, args.short
     stamp = time.strftime("%Y%m%d-%H%M%S")
     out = Path(args.out) if args.out else ROOT / "logs" / f"language_parity_tier{args.tier}_{stamp}"
     out.mkdir(parents=True, exist_ok=True)

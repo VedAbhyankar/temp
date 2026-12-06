@@ -1,18 +1,26 @@
 scene "A slinky dropped on the Moon"
-axes 2
+  description "Cross and Wheatland's plastic slinky, 48.7 g with a period of 1.77 s, let go on the Moon: it hangs a sixth as long as on the Earth, and its bottom waits the same T_0 / sqrt 48 = 0.2555 s, against the 0.27 +- 0.01 s they filmed on the Earth."
+  follow "Slinky 20"
+  view vertical
+
 tier 9
+
+axes 2
 step 0.0005 s
+# not yet: watch_arrival(object_id='obj20', displacement=-0.0001 m, axis=1)
 integrator velocity_verlet
 planet moon
-# not yet: add_slinky('Slinky')
-# not yet: remove_spring('Slinky top')
-# not yet: reading('obj20')
 
+slinky Slinky
+  mass 0.04870000000000001 kg (0.04869999999999999 to 0.048700000000000014)
+  stiffness 0.24871524785342655 kg/s^2 (0.24871524785342639 to 0.24871524785342672)
+  count 20
+  top (0.0 m, 1.0 m)
 body "Rigid bottom"
-  mass 0.00243500000000000045 kg +- 0.00000000000000000045 kg
-  x (0.1 m, 0.8330332571633841 m +- 0.0000000287038744 m)
-  v (0.0, 0.0) m/s
+  x (0.1 m, 0.8330332571633843 m (0.8330332284595097 to 0.8330332858672586))
+  v (0.0 m/s, 0.0 m/s)
+  mass 0.0024350000000000005 kg (0.0024349999999999997 to 0.002435000000000001)
 
-# not yet: watch_arrival('obj20', axis=...)
+remove_spring "Slinky top"
+
 stop at 0.3 s
-

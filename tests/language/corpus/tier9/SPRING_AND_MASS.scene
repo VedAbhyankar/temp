@@ -1,16 +1,23 @@
 scene "A block bounces on a spring"
-axes 2
+  description "1 kg hung from a 100 N/m spring in the Earth's pull, pulled 0.1 m below its balance and let go: it swings as -0.1 cos 10t m, period 0.62832 s, beside its closed form."
+  follow Block
+  view vertical
+
 tier 9
+
+axes 2
 step 0.001 s
 integrator symplectic_euler
 planet earth
 
 body Block
+  x (0.0 m, -0.1982022 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
-  x (0.0, -0.1982022) m
-  v (0.0, 0.0) m/s
+spring Spring between Block and anchor to (0.0 m, 1.0 m)
+  stiffness 100.0 kg/s^2
+  rest_length 1.0 m
 
-# not yet: add_spring('Spring', 'obj1', anchor=..., rest_length=...)
 watch w1: Block.v.y reaches 0.0 m/s
-stop at 0.7 s
 
+stop at 0.7 s

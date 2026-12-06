@@ -1,22 +1,34 @@
 scene "A crumple zone"
-axes 2
+  description "A 1500 kg car meets a rigid wall at 56 km/h: a stiff front stops it in 10 ms with a peak of 245 g; a front 36 times softer crushes 0.6 m over 61 ms and peaks at 41 g."
+  follow "Crumple zone"
+  view plane
+
 tier 9
+
+axes 2
 step 0.0001 s
 integrator velocity_verlet
 
 body "Stiff front"
+  x (-0.001 m, 2.0 m)
+  v (15.555555555555555 m/s, 0.0 m/s)
   mass 1500.0 kg
-  x (-0.001, 2.0) m
-  v (15.555555555555555, 0.0) m/s
-
-# not yet: add_contact_spring('Stiff front wall', 'obj1', anchor=..., stiffness=...)
-watch w1: "Stiff front".v.x reaches 0.0 m/s
+contact_spring "Stiff front wall" on "Stiff front"
+  anchor (1.0 m, 2.0 m)
+  reach 1.0 m
+  law hooke
+  stiffness 36000000.0 kg/s^2
 body "Crumple zone"
+  x (-0.001 m, -2.0 m)
+  v (15.555555555555555 m/s, 0.0 m/s)
   mass 1500.0 kg
-  x (-0.001, -2.0) m
-  v (15.555555555555555, 0.0) m/s
+contact_spring "Crumple zone wall" on "Crumple zone"
+  anchor (1.0 m, -2.0 m)
+  reach 1.0 m
+  law hooke
+  stiffness 1000000.0 kg/s^2
 
-# not yet: add_contact_spring('Crumple zone wall', 'obj2', anchor=..., stiffness=...)
+watch w1: "Stiff front".v.x reaches 0.0 m/s
 watch w2: "Crumple zone".v.x reaches 0.0 m/s
-stop at 0.13 s
 
+stop at 0.13 s

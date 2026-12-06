@@ -1032,7 +1032,16 @@ def _nonvariational(world):
                   "impact law": "acts at the unilateral constraint alone, L between impacts; impulse equal and "
                                 "opposite, P kept; T kept for e = 1, falls for e < 1",
                   "variable mass": "rocket + exhaust momentum kept (A4.13); the rocket alone is open",
-                  "rate law": "v = k x has no L = T - U: outside the action"}.get(p.kind, "")
+                  "rate law": "v = k x has no L = T - U: outside the action",
+                  "dashpot": "a Rayleigh function: dE/dt = -2R; with b < 0 fed from outside it puts E in",
+                  "drag": "a Rayleigh function of a medium outside: dE/dt = -2R; breaks the time shift and the "
+                          "translations",
+                  "air drag": "-1/2 rho C_d A |v| v: dE/dt = -|F| |v|; breaks the time shift and the translations",
+                  "friction": "set-valued, R of degree one: E falls at R in a slip, nothing at rest (A19.10)",
+                  "rope": "a unilateral constraint: no work while taut; a jerk taut takes T",
+                  "pulley": "a unilateral constraint: no work while taut (an ideal wheel)",
+                  "chain": "the engine's beads: their springs are potentials, the run keeps E between meetings"}.get(
+            p.kind, "")
         label = p.label
         if p.kind == "impact law":
             e = p.data["e"]
@@ -1093,6 +1102,9 @@ def _constraints(world):
         if p.kind == "prescribed path":
             rows.append(("prescribed path", p.label, "motion given rather than found; zero dof; the driver supplies the "
                                                     "energy"))
+        elif p.kind in ("distance joint", "hinge"):
+            rows.append(("holonomic", p.label, "ideal: no work in a virtual displacement; solved by impulses, "
+                                              "Lagrange's multipliers (A7.7)"))
         else:
             tail = "" if "eliminated" in p.label else "; eliminated by its coordinate"
             rows.append(("holonomic", p.label, f"ideal: no work in a virtual displacement (d'Alembert){tail}"))
@@ -1198,6 +1210,11 @@ def integrator(world, groups, scene):
                         "rk4": ("A10.10",), "forward-euler": ("A10.10",)}.get(method, ())
     massive = any(p.mass is not None for p in world.free)
     named = action.named_integrator(world)
+    dissipative = any(p.kind in ("dashpot", "drag", "air drag", "friction") for p in world.nonvariational)
+    if massive and named is not None and dissipative:  # decision A8.3: the program's own step, with a Rayleigh force
+        return (f"{named.replace('_', ' ')}, the program's own (A6.2), for the bodies with a mass: the engine's spring "
+                "world steps them with their springs, dashpots and drag; a Rayleigh force is outside a variational "
+                "step", ("A9.6", "A5.5", "A5.6"))
     if massive and named is not None and named.replace("_", " ") == "velocity verlet":  # decision A7.1
         return ("velocity verlet, the program's own integrator, for the bodies with a mass: it is Stormer-Verlet, the "
                 "variational step of L = T - U (Marsden and West 2001), so the engine's World steps the action's own "

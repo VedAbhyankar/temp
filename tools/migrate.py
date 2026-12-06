@@ -500,7 +500,10 @@ def _ends_earlier(row, template, own, entries):
     when = own.get("start")
     if when is None:
         return False
-    owner = [slot for slot in row.slots if slot in ("body", "first")][0]
+    owners = [slot for slot in row.slots if slot in ("body", "first", "owner")]
+    if not owners:  # a row with no body slot (a field's schedule) ends nothing of a body's
+        return False
+    owner = owners[0]
     for entry in reversed(entries):
         earlier = entry[1]
         if entry[0] is row and earlier.get(owner) == own.get(owner) and earlier.get("name") == own.get("name") \
