@@ -85,9 +85,12 @@ EM_LABELS = {
     "shell": "-q phi, phi = k Q / max(|x - C|, R) (A11.3): a fixed shell, no field inside",
     "uniform B": "q A . v, A = 1/2 B x r (the symmetric gauge, A11.4)",
     "wire": "q A . v, A = (mu0 I / 4 pi) ln((r2 + l2) / (r1 + l1)) u along the wire (A11.9)",
-    "loop": "q A . v, A_phi by the complete elliptic integrals K and E (A11.10)",
+    "loop": "q A . v, A = 2 (mu0 / 4 pi) I beta [(1 - m/2) K(m) - E(m)] / rho^2 (n x d), K and E by the AGM "
+            "(A11.10, decision A10.2)",
     "magnet": "q A . v, A = (mu0 / 4 pi) m x r / r^3, a point dipole (A11.11)",
-    "monopole": "q A . v on a chart that leaves out a Dirac string: B = (mu0 g / 4 pi) r / r^3 has no global A "
+    "monopole": "q A . v on Wu and Yang's two charts (decision A10.2): B = (mu0 g / 4 pi) r / r^3 has no global A; "
+                "z >= 0: A = (mu0 g / 4 pi) (z x d) / (r (r + z)), its Dirac string along -z; z < 0: "
+                "A = -(mu0 g / 4 pi) (z x d) / (r (r - z)), its string along +z; the charts differ by a gauge "
                 "(A11.18, A11.9 bent)",
 }
 # Tier 5 (decision A7.1): gravitation between bodies is a sum of pair potentials -G m_i m_j / r over the bodies in its field.
@@ -335,10 +338,11 @@ def from_form(form: F.Form) -> ActionWorld:
             apparatus.append(Part("electrostatics", method, data={"on": on}, origin=index))
         elif method == "set_magnetism_between_charges":
             if getattr(_value(call, "on"), "on", True):
-                nonvariational.append(Part("force without potential", "the slow-speed magnetism between moving charges "
-                                           "(A11.13): each charge's B acts on the others at once, so the pair forces "
-                                           "are not equal and opposite and no L gives them (Darwin's L, of order "
-                                           "v^2/c^2, keeps the third law); the engine steps the bodies", (), {},
+                nonvariational.append(Part("lorentz force without potential", "the slow-speed magnetism between "
+                                           "moving charges (A11.13): each charge's B acts on the others at once, so "
+                                           "the pair forces are not equal and opposite and no L gives them (Darwin's "
+                                           "L, of order v^2/c^2, keeps the third law); a generalized force Q = q v x "
+                                           "B_slow of Lagrange-d'Alembert (decision A10.2)", (), {"law": "A11.13"},
                                            index))
             else:
                 apparatus.append(Part("setting", method, data={}, origin=index))
@@ -350,7 +354,8 @@ def from_form(form: F.Form) -> ActionWorld:
             body = _ref_name(_value(call, "object_id"))
             nonvariational.append(Part("stokes drag", f"Stokes's drag on {body}, -6 pi eta a v / (1 + slip) (A11.88): "
                                        "a Rayleigh function R = 3 pi eta a |v|^2 / (1 + slip), non-variational",
-                                       (body,), {}, index))
+                                       (body,), {k: _value(call, k) for k in ("radius", "viscosity", "slip")},
+                                       index))
         elif method == "watch_arrival":
             apparatus.append(Part("apparatus", method, origin=index))
         elif method in TIER9_PARTS or method in JOINT_CALLS or method == "set_friction":
@@ -379,8 +384,9 @@ def from_form(form: F.Form) -> ActionWorld:
     if "A2.19" in bends:
         terms = [_one_sided(t) if t.kind == "pair force" else t for t in terms]
     if "A11.6" in bends:  # decision A9.2: the magnetic force bent to do work has no potential A
-        nonvariational.append(Part("force without potential", "the magnetic force bent to do work (A11.6): no A gives "
-                                   "a force with a part along v, so no L holds it; the engine steps the bodies",
+        nonvariational.append(Part("lorentz force without potential", "the magnetic force bent to do work (A11.6): no "
+                                   "A gives a force with a part along v, so no L holds it; a generalized force Q = "
+                                   "share |q v x B| v / |v| of Lagrange-d'Alembert (decision A10.2)",
                                    tuple(t.bodies[0] for t in terms if t.kind == "charge"), {}))
     charged = [t.bodies[0] for t in terms if t.kind == "charge"]
     stated = [p for p in apparatus if p.kind == "electrostatics"]
@@ -1085,19 +1091,12 @@ def _forced_group(world, names, planet):
 
 
 
-EM_HELD = ("uniform E", "point charge", "shell", "uniform B", "wire", "magnet")  # the sources whose phi or A the
-# action evaluates (decision A9.2); a loop's A by elliptic integrals and a monopole's chart are labelled alone
+EM_HELD = ("uniform E", "point charge", "shell", "uniform B", "wire", "magnet", "loop", "monopole")  # the sources
+# whose phi or A the action evaluates (decision A9.2; the loop and the monopole in A10.2)
 
 
 def em_unheld(world):
     """Why the charges' E-L equations are not built, or None: a source or a part the action does not evaluate."""
-    for t in world.terms:
-        if t.kind in ("loop", "monopole"):
-            return f"the {t.kind}'s A ({EM_LABELS[t.kind].split(', ', 1)[0]}) is not in the action's arithmetic yet"
-        if t.kind == "shell" and "A11.3" in world.bends:
-            return "a shell under a bent Coulomb exponent"
-    if any(p.kind in ("stokes drag", "charge exchange") for p in world.nonvariational):
-        return "a Rayleigh force or a charge exchange"
     if world.axes == 2 and any(t.kind == "wire" for t in world.terms):
         return "a wire in a flat scene"
     return None
@@ -1109,6 +1108,7 @@ def _charged_group(world, names, planet):
     if em_unheld(world) is not None:
         return None
     from physics.electromagnetism.charge.units import COULOMB_CONSTANT, MU0_OVER_4PI
+    from mathematics.angles import PI
     axes = world.axes
     particles = {p.name: p for p in world.particles}
     params = {"per_s2": Quantity(1.0, DIMENSIONLESS / (SECOND * SECOND)), "k": COULOMB_CONSTANT,
@@ -1124,6 +1124,32 @@ def _charged_group(world, names, planet):
         params[f"m{k}"] = particle.mass.to_quantity()
         params[f"q{k}"] = next(t for t in world.terms if t.kind == "charge" and t.bodies == (name,)).data["q"] \
             .to_quantity()
+    index = {name: k for k, name in enumerate(names)}
+    for part in world.nonvariational:  # A11.89: balls that touch while the world is made share their charge at once;
+        if part.kind == "charge exchange":  # the start's charges are the shared ones (decision A10.2)
+            i, j = (index[b] for b in part.bodies)
+            half = 0.5 * (params[f"q{i}"] + params[f"q{j}"])
+            params[f"q{i}"] = params[f"q{j}"] = half
+    extras = {"forces": [], "drags": []}
+    for j, part in enumerate(world.terms):
+        if part.kind == "given force" and part.bodies[0] in index:
+            if part.data.get("time") is not None:
+                return None
+            if part.data.get("force") is not None:
+                params[f"f{j}"] = _vector(part.data["force"], axes)
+                extras["forces"].append((index[part.bodies[0]], j))
+    for j, part in enumerate(world.nonvariational):
+        if part.kind == "stokes drag":  # A11.88: zeta = 6 pi eta a / (1 + slip)
+            slip = part.data.get("slip")
+            slip = slip.to_quantity() if isinstance(slip, F.QuantityValue) else Quantity(0.0, DIMENSIONLESS)
+            params[f"zeta{j}"] = 6.0 * PI * part.data["viscosity"].to_quantity() * part.data["radius"].to_quantity() \
+                / (1.0 + slip)
+            extras["drags"].append((index[part.bodies[0]], j))
+        elif part.kind == "lorentz force without potential" and part.data.get("law") == "A11.13":
+            extras["between"] = True
+    if "A11.6" in world.bends:
+        share = bend_value(world, "A11.6")
+        extras["along"] = float(share.value) if hasattr(share, "value") else float(share)
     sources = []
     for j, t in enumerate(x for x in world.terms if x.kind in EM_HELD):
         sources.append((t.kind, j))
@@ -1142,7 +1168,7 @@ def _charged_group(world, names, planet):
     uniform = gravity is not None
     if uniform:
         params["a"] = _vector(gravity.data["g"], axes)
-    system = action_world.charged_system(names, axes, params, sources, coulomb, law, pulled, uniform)
+    system = action_world.charged_system(names, axes, params, sources, coulomb, law, pulled, uniform, extras)
     return Group(tuple(names), system, tuple(q), tuple(q_dot))
 
 

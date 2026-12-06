@@ -102,6 +102,25 @@ calls = [
 ]
 example = "body Ball\n  charge 1e-06 C"
 
+# Stokes's drag on a drop (A11.88), a property row of the body (I6): -6 pi eta a v / (1 + slip), slip Cunningham's term
+# A l / a (decision A10.1). The action holds it as a Rayleigh function R = 3 pi eta a |v|^2 / (1 + slip), a labelled
+# non-variational part. MILLIKANS_DROP_FALLING_AND_RISING needs it.
+[[construct]]
+word = "stokes_drag"
+owner = "body"
+forms = ["stokes_drag <radius> in <viscosity> [ slip <slip> ]"]
+slots.radius = { type = "quantity m", required = true }
+slots.viscosity = { type = "quantity Pa s", required = true }
+slots.slip = { type = "quantity 1", required = false }
+phase = 4
+once = true
+tier = "11a"
+assumption = "A11.88"
+calls = [
+  { method = "set_stokes_drag", args = { object_id = "owner", radius = "radius", viscosity = "viscosity", slip = "slip" } },
+]
+example = "body Drop\n  mass 8.1e-14 kg\n  stokes_drag 2.76e-06 m in 1.824e-05 Pa s slip 0.0297"
+
 [[construct]]
 word = "point_charge"
 forms = ["point_charge <name>"]

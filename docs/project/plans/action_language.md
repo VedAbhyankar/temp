@@ -767,3 +767,50 @@ The Euler-Lagrange accelerations agree with the Scene's at the start in the 22 p
 charges. The compiler builds the system of the charges in 14. In 6, the action does not evaluate one part, so the
 run has no check. The parts are a loop, a monopole, an exchange of charge, a shell under a bent law and a force
 with no potential.
+
+## Decisions (milestone A10, Tier 11a complete, 2026-12-06, item 94)
+
+A10.1. Two rows complete Tier 11a.
+
+1. `stokes_drag <radius> in <viscosity> [ slip <slip> ]` is a property of a body (A11.88). The slip is Cunningham's
+   term A l / a. The action holds the drag as a Rayleigh function, R = 1/2 zeta |v|^2 with
+   zeta = 6 pi eta a / (1 + slip). It is a labelled non-variational part.
+2. `watch W: B.displacement.y reaches D` is the call `watch_arrival` (A9.22). The reading `displacement` had a
+   lowering. `tools/migrate.py` now writes it.
+
+MILLIKANS_DROP_FALLING_AND_RISING now lowers. Its run is equal to the preset's run (calls in another order).
+
+A10.2. The action builds the system of the charges in all 22 programs of Tier 11a that have charges.
+
+- The loop. A = 2 (mu0 / 4 pi) I beta [(1 - m/2) K(m) - E(m)] / rho^2 (n x d), with m = 4 a rho / beta^2 as the
+  engine's `magnetic.Loop`. K and E come from Gauss's AGM. In the proven arithmetic they come from
+  `mathematics.elliptic_integrals`, which gives nested duals by its slopes. A Jet takes the same slopes. Far from
+  the loop, A becomes the dipole's A with m = I pi a^2.
+- The monopole. No A is correct everywhere, because div B is not zero. We use Wu and Yang's two charts (Phys. Rev. D
+  12, 3845, 1975).
+
+  For z >= 0, A = (mu0 g / 4 pi) (z x d) / (r (r + z)), with its Dirac string along -z. For z < 0,
+  A = -(mu0 g / 4 pi) (z x d) / (r (r - z)), with its string along +z.
+
+  The two charts differ by a gauge, so the accelerations are the same. The canonical momentum changes where the chart changes.
+
+  Reason: a single string can cross the path of the charge. Two charts keep each string away from the charge, and
+  neither chart cancels digits.
+- A shell under a bent exponent. The action uses the closed form of `electrostatics.Shell`, with
+  P(l) = l (l / r0)^(-delta):
+
+      phi = sign k Q [P(R + r) - P(|R - r|)] / (2 R r (1 + delta)(1 - delta))
+- The exchange of charge. The balls touch before the run starts. Thus the start holds the shared charges. The
+  exchange stays a labelled event outside L.
+- Forces with no potential. Two forces have no term of L: the slow-speed magnetism between charges (A11.13) and the
+  magnetic force bent to do work (A11.6). Each is a generalized force Q of Lagrange-d'Alembert:
+  d/dt dL/dq_dot - dL/dq = Q. `ActionSystem.generalized` adds Q to the right side.
+
+  Q = q v x B_slow for A11.13. Q = share |q v x B| v / |v| for A11.6, with B = curl A by
+  seeded duals. The report says that Q breaks each symmetry of L that it breaks. A11.13 breaks the translations and
+  the turn (no third law). It keeps E, because q v x B is normal to v. A11.6 breaks E as well.
+- A given force on a charge is U = -F . x in the charges' system.
+
+Parity (`language_parity.py --tier 11a --action --short`), 23 programs: 11 equal, 10 equal in another order of
+calls, 2 with equal runs and other calls. The Euler-Lagrange accelerations agree with the Scene's at the start in all
+23. The two programs with no charges (OERSTEDS_NEEDLE, WIRE_FIELD_FALLS_AS_ONE_OVER_R) have no system of charges.

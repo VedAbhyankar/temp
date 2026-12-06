@@ -40,6 +40,7 @@ from mathematics import linear
 from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Dimension, Quantity
 from mathematics.vector import Vector
 from mathematics import numbers
+from mathematics import elliptic_integrals as elliptic
 from mathematics.enforcement import enforce
 from physics.analytical.coordinates import Coordinates, State
 from physics.analytical.frames import on_turning_planet, turning
@@ -249,7 +250,7 @@ def _place_vector(q, offset, axes):
     return numbers.vector(*q[offset:offset + axes]) if axes > 1 else q[offset]
 
 
-def charged_system(names, axes, params, sources, coulomb, law, pulled, uniform):
+def charged_system(names, axes, params, sources, coulomb, law, pulled, uniform, extras=None):
     """Tier 11a (decision A9.2): charges in given fields, one system, SI units as the engine:
 
         L = sum_k [1/2 m_k |v_k|^2 - q_k phi(x_k) + q_k A(x_k) . v_k] - sum_(i<j) q_i phi_j(|x_i - x_j|) - U_gravity
@@ -257,7 +258,17 @@ def charged_system(names, axes, params, sources, coulomb, law, pulled, uniform):
     The term q A . v holds the velocity, so Euler-Lagrange gives q (E + v x B) with E = -grad phi and B = curl A
     (A11.6): d/dt (m v + q A) = q grad(A . v) - q grad phi. `sources` lists (kind, j), the parameters of source j
     named s{j}_<the Scene's argument>; `law` is (sign, delta) of Coulomb's law (A11.81, A11.3); `coulomb` adds the
-    charges' pairs; the planet pulls where `pulled`, a uniform field g (params a) where `uniform`."""
+    charges' pairs; the planet pulls where `pulled`, a uniform field g (params a) where `uniform`.
+
+    `extras` (decision A10.2) holds the parts that are not terms of phi or A: "forces", [(k, j)] a given force f{j} on
+    charge k, U = -f . x (A2.12); "drags", [(k, j)] Stokes's drag on charge k, the Rayleigh function 1/2 zeta{j} |v|^2
+    (A11.88); "between", the slow-speed magnetism between the charges (A11.13); "along", the share of the magnetic
+    force along v where A11.6 is bent. The last two are generalized forces Q of Lagrange-d'Alembert, no term of L."""
+    extras = extras or {}
+    given = list(extras.get("forces", ()))
+    drags = list(extras.get("drags", ()))
+    between = bool(extras.get("between"))
+    along = extras.get("along")
     coordinates = Coordinates(*((f"{name}.{AXIS_NAMES[i]}", METRE) for name in names for i in range(axes)))
     count = len(names)
     sign, delta = law
@@ -271,6 +282,10 @@ def charged_system(names, axes, params, sources, coulomb, law, pulled, uniform):
             return sign * p.k * charge / r
         return sign * p.k * charge * numbers.exp(-delta * numbers.log(r / p.r0)) / ((1.0 + delta) * r)
 
+    def bent_power(length, p):
+        """length^(1 - delta) r0^delta, a length (A11.18), as electrostatics._bent_power."""
+        return length * numbers.exp(-delta * numbers.log(length / p.r0))
+
     def phi(x, p):
         total = None
         for kind, j in sources:
@@ -280,6 +295,12 @@ def charged_system(names, axes, params, sources, coulomb, law, pulled, uniform):
                 term = -g("field").dot(x)  # A11.4: phi = -E . x
             elif kind == "point charge":
                 term = law_phi(g("charge"), numbers.length(x - g("at")), p)
+            elif kind == "shell" and delta:  # decision A10.2, A11.18: the bent law's shell in closed form
+                r, big = numbers.length(x - g("centre")), g("radius")
+                gap = big - r
+                near, far = (gap if _lowest(gap) > 0.0 else -gap), big + r
+                spread = bent_power(far, p) - bent_power(near, p)
+                term = sign * p.k * g("charge") * spread / (2.0 * big * r * (1.0 + delta) * (1.0 - delta))
             elif kind == "shell":  # A11.3: k Q / r outside, k Q / R inside
                 r = numbers.length(x - g("centre"))
                 term = sign * p.k * g("charge") / (g("radius") if _lowest(r - g("radius")) < 0.0 else r)
@@ -322,6 +343,32 @@ def charged_system(names, axes, params, sources, coulomb, law, pulled, uniform):
                 r1, r2 = numbers.sqrt(squared + l1 * l1), numbers.sqrt(squared + l2 * l2)
                 ratio = _clear(r2, l2, squared) / _clear(r1, l1, squared)
                 term = (p.mu * g("current") * numbers.log(ratio)) * unit
+            elif kind == "loop":  # decision A10.2: A = 2 (mu0/4 pi) I beta [(1 - m/2) K(m) - E(m)] / rho^2 (n x d)
+                d = x - g("centre")
+                a = g("radius")
+                r2 = d.dot(d)
+                if axes == 2:  # A11.7: a flat scene's loop lies in the plane, its axis along z
+                    turned, across2 = numbers.vector(-d[1], d[0]), r2
+                else:
+                    n = g("axis")
+                    n = (1.0 / numbers.sqrt(n.dot(n))) * n
+                    height = n.dot(d)
+                    turned = _cross(n, d)
+                    across2 = r2 - height * height
+                rho = numbers.sqrt(across2)
+                beta2 = a * a + r2 + 2.0 * a * rho
+                m = 4.0 * a * rho / beta2  # 1 - alpha^2 / beta^2 with no cancellation, as magnetic.Loop
+                k_m, e_m = elliptic_pair(m)
+                term = (2.0 * p.mu * g("current") * numbers.sqrt(beta2) * ((1.0 - 0.5 * m) * k_m - e_m)
+                        / across2) * turned
+            elif kind == "monopole":  # decision A10.2: Wu and Yang's two charts, each with a Dirac string
+                d = x - g("at")
+                r = numbers.sqrt(d.dot(d))
+                turned = numbers.vector(-d[1], d[0], 0.0 * d[0])  # z x d
+                if _lowest(d[2]) >= 0.0:  # the north chart, its string along -z: A = mu g (z x d) / (r (r + z))
+                    term = (p.mu * g("strength") / (r * (r + d[2]))) * turned
+                else:  # the south chart, its string along +z: A = -mu g (z x d) / (r (r - z))
+                    term = (-(p.mu * g("strength")) / (r * (r - d[2]))) * turned
             else:
                 continue
             total = term if total is None else total + term
@@ -354,6 +401,8 @@ def charged_system(names, axes, params, sources, coulomb, law, pulled, uniform):
                 total = total + planet_u(getattr(p, f"m{k}"), xs[k], p)
             if uniform:
                 total = total - getattr(p, f"m{k}") * p.a.dot(xs[k])
+        for k, j in given:  # A2.12: a given force, U = -F . x
+            total = total - getattr(p, f"f{j}").dot(xs[k])
         if coulomb:  # A11.3: the pairs, each once
             for i in range(count):
                 for j in range(i + 1, count):
@@ -361,19 +410,124 @@ def charged_system(names, axes, params, sources, coulomb, law, pulled, uniform):
                     total = total + getattr(p, f"q{i}") * law_phi(getattr(p, f"q{j}"), r, p)
         return total
 
-    made = LagrangianSystem(coordinates, params, potential, places=places, kinetic=kinetic,
-                            masses=tuple(f"m{k}" for k in range(count)), name=" and ".join(names))
+    rayleigh = None
+    if drags:
+        def rayleigh(q, q_dot, t, p):  # A11.88: R = 1/2 zeta |v|^2, zeta = 6 pi eta a / (1 + slip)
+            total = None
+            for k, j in drags:
+                v = numbers.vector(*q_dot[k * axes:(k + 1) * axes])
+                term = 0.5 * getattr(p, f"zeta{j}") * v.dot(v)
+                total = term if total is None else total + term
+            return total
+
+    def sources_b(x, p):
+        """B = curl A of the sources at x, each slope by a seeded dual (A11.9); B_z in a plane; None with no A."""
+        proven = numbers.is_proven(list(x))
+        one = Quantity(1.0, DIMENSIONLESS) if proven else 1.0
+        rows = []
+        for i in range(axes):
+            tag = numbers.new_tag(proven)
+            seeded = list(x)
+            seeded[i] = numbers.seeded(seeded[i], one, tag)
+            a = vector_potential(numbers.vector(*seeded), p)
+            if a is None:
+                return None
+            rows.append([numbers.slope(c, tag, METRE if proven else None) for c in a])
+        if axes == 2:
+            return rows[0][1] - rows[1][0]
+        return numbers.vector(rows[1][2] - rows[2][1], rows[2][0] - rows[0][2], rows[0][1] - rows[1][0])
+
+    def slow_b(xs, vs, k, p):
+        """The other charges' slow-speed B at charge k: (mu0 / 4 pi) q v x r / r^3 (A11.8, A11.13)."""
+        b = None
+        for i in range(count):
+            if i != k:
+                r = xs[k] - xs[i]
+                d2 = r.dot(r)
+                part = (p.mu * getattr(p, f"q{i}") / (d2 * numbers.sqrt(d2))) * _cross(vs[i], r)
+                b = part if b is None else b + part
+        return b
+
+    generalized = None
+    if between or along:
+        def generalized(q, q_dot, t, p):
+            """Q of Lagrange-d'Alembert, d/dt dL/dq_dot - dL/dq = Q: the forces with no potential. The others'
+            slow-speed B turns each charge, q v x B_slow (A11.13); A11.6 bent adds a share of |q v x B| along v."""
+            xs = [numbers.vector(*q[k * axes:(k + 1) * axes]) for k in range(count)]
+            vs = [numbers.vector(*q_dot[k * axes:(k + 1) * axes]) for k in range(count)]
+            out = []
+            for k in range(count):
+                charge = getattr(p, f"q{k}")
+                force = None
+                slow = slow_b(xs, vs, k, p) if between else None
+                if slow is not None:
+                    force = charge * _turn(vs[k], slow, axes)
+                if along:
+                    b = sources_b(xs[k], p)
+                    b = slow if b is None else (b if slow is None else b + slow)
+                    speed = numbers.sqrt(vs[k].dot(vs[k]))
+                    if b is not None and _lowest(speed) > 0.0:
+                        turned = _turn(vs[k], b, axes)
+                        part = (along * charge * numbers.sqrt(turned.dot(turned)) / speed) * vs[k]
+                        force = part if force is None else force + part
+                if force is None:
+                    force = (0.0 * getattr(p, f"m{k}") * p.per_s2) * xs[k]  # a zero force, in newtons
+                out.extend(force[i] for i in range(axes))
+            return out
+
+    made = ActionSystem(coordinates, params, potential, places=places, kinetic=kinetic,
+                        masses=tuple(f"m{k}" for k in range(count)), name=" and ".join(names), rayleigh=rayleigh)
+    made.generalized = generalized
+    made.q_does_work = bool(along)  # A11.6 bent: Q has a part along v
+    made.q_reason = "; ".join((["no third law (A11.13)"] if between else [])
+                               + (["a part along v (A11.6 bent)"] if along else []))
     made.linear_in_v = True  # its kinetic part holds q A . v: E is h = 1/2 m |v|^2 + q phi, not kinetic + U
     return made
+
+
+def _cross(a, b):
+    return numbers.vector(a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+
+
+def _turn(v, b, axes):
+    """v x B: in a plane B is B_z, and v x B = (v_y B, -v_x B) (A11.7)."""
+    if axes == 2:
+        return numbers.vector(v[1] * b, -(v[0] * b))
+    return _cross(v, b)
+
+
+def elliptic_pair(m):
+    """(K(m), E(m)) in either arithmetic (decision A10.2): a quantity or a Dual by mathematics.elliptic_integrals
+    (proven, nested duals by its slopes); a float by Gauss's AGM; a Jet by the slopes dK/dm = (E - (1 - m) K) /
+    (2 m (1 - m)) and dE/dm = (E - K) / (2 m) (A11.10)."""
+    if isinstance(m, Quantity):
+        return elliptic.k_integral(m), elliptic.e_integral(m)
+    if isinstance(m, numbers.Jet):
+        k0, e0 = elliptic_pair(m.base)
+        b = m.base
+        dk = (e0 - (1.0 - b) * k0) / (2.0 * b * (1.0 - b))
+        de = (e0 - k0) / (2.0 * b)
+        return numbers.Jet(k0, dk * m.slope, m.tag), numbers.Jet(e0, de * m.slope, m.tag)
+    a, b, c = 1.0, math.sqrt(1.0 - m), math.sqrt(m)
+    total, weight = 0.5 * c * c, 0.5
+    for _ in range(40):
+        a, b, c = 0.5 * (a + b), math.sqrt(a * b), 0.5 * (a - b)
+        weight *= 2.0
+        total += weight * c * c
+        if abs(c) < 1e-17:
+            break
+    k = math.pi / (2.0 * a)
+    return k, k * (1.0 - total)
 
 
 def regauged(system):
     """The charges' system in a second gauge, A' = A + grad chi with chi = (1 T) x y (decision A9.2): L' = L + q
     d chi/dt, a total time derivative, so its Euler-Lagrange equations are the same; its canonical momenta are not."""
     from physics.electromagnetism.charge.units import TESLA
-    made = LagrangianSystem(system.coordinates, {**system.parameters, "gauge": Quantity(1.0, TESLA)},
-                            system.potential, places=system.places_of, kinetic=system.kinetic,
-                            masses=system.masses, name=system.name)
+    made = ActionSystem(system.coordinates, {**system.parameters, "gauge": Quantity(1.0, TESLA)},
+                        system.potential, places=system.places_of, kinetic=system.kinetic,
+                        masses=system.masses, name=system.name, rayleigh=getattr(system, "rayleigh", None))
+    made.generalized = getattr(system, "generalized", None)
     made.linear_in_v = True
     return made
 
@@ -512,6 +666,7 @@ class ActionSystem(LagrangianSystem):
         self.slip = None  # A19.10: the slip's direction d (floats) while a piece is stepped, else None
         self.events = []  # A19.10: the states at each stop inside the substeps just taken, for the runs' spans
         self.rows_hamiltonian = None  # A2: (q, p, t, params) -> the `hamiltonian` rows' H, or None
+        self.generalized = None  # decision A10.2: (q, q_dot, t, p) -> Q, the forces with no potential, or None
 
     # -- A2: a world written as H(q, p): Hamilton's equations from H itself, one seed a component (A10.2, A10.5)
     def hamiltonian(self, q, p, t):
@@ -553,7 +708,7 @@ class ActionSystem(LagrangianSystem):
     def accelerations(self, q, q_dot, t, route=None):
         """q_ddot from M q_ddot = f - dR/dq_dot: the Euler-Lagrange equations with the Rayleigh function's force, each
         derivative by nested duals (A10.2)."""
-        if self.rayleigh is None and not self.indefinite:
+        if self.rayleigh is None and not self.indefinite and self.generalized is None:
             return super().accelerations(q, q_dot, t, route)
         route = route or ("places" if self.from_places else "lagrangian")
         if route == "places":
@@ -570,6 +725,9 @@ class ActionSystem(LagrangianSystem):
             v = list(at)
             v[i] = numbers.seeded(v[i], self._unit(proven), tag)
             right[i] = right[i] - numbers.slope(self.rayleigh(q, v, t, p), tag, dims["v"][i])
+        if self.generalized is not None:  # decision A10.2: Q of Lagrange-d'Alembert, a force with no potential
+            for i, force in enumerate(self.generalized(q, q_dot, t, p)):
+                right[i] = right[i] + force
         return self._solve(mass, right)
 
     def _held(self, q_dot, proven=False):
