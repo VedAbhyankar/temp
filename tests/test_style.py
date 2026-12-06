@@ -84,3 +84,22 @@ def test_ste_skips_reference_entries():
     assert ste.ste_file("x.md", cite) == []
     prose = "- The pulsar orbit shrinks as gravitational waves carry its energy away over many long and slow years of the orbit that keeps shrinking step by step.\n"
     assert [r for _, r, _ in ste.ste_file("x.md", prose)] == ["length"]
+
+
+def test_ste_a_unit_symbol_after_a_number_ends_the_sentence():
+    ste = style()
+    # A single capital after a number is a unit symbol, so the full stop ends the sentence.
+    assert ste._ste_sentences("A force of 10 N. The body moves.") == [
+        "A force of 10 N.", "The body moves."]
+    assert ste._ste_sentences("The field is 3 T. The coil turns.") == [
+        "The field is 3 T.", "The coil turns."]
+    assert ste._ste_sentences("The current is 2 A. The wire heats.") == [
+        "The current is 2 A.", "The wire heats."]
+    # A unit prefix written as its own word, after a number, is still a unit: "10 k N."
+    assert ste._ste_sentences("The load is 10 k N. The beam bends.") == [
+        "The load is 10 k N.", "The beam bends."]
+    # A capital with no number before it is still an initial, and does not end the sentence.
+    assert ste._ste_sentences("Hulse and A. Taylor found it. The orbit shrinks.") == [
+        "Hulse and A. Taylor found it.", "The orbit shrinks."]
+    assert ste._ste_sentences("The force is a N. The body moves.") == [
+        "The force is a N. The body moves."]

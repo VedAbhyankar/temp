@@ -473,14 +473,33 @@ CITE_AUTHOR = re.compile(r"(?:[A-Z]\.\s?){1,3}[A-Z][\w'-]+|[A-Z][a-z]+(?: [A-Z][
 CITE_MARK = re.compile(r"\((?:1[5-9]|20)\d\d[a-z]?\)|\*[^*]+\*|\b(?:1[5-9]|20)\d\d\b|\bpp?\. \d")
 
 
+# A unit prefix (kilo, mega, milli, micro ...) written as its own word between a number and a unit symbol: "10 k N".
+STE_PREFIX_WORDS = set("da h k M G T P E d c m µ μ u n p f".split())
+STE_NUMBER = re.compile(r"^[+\-−]?\d[\d.,]*(?:[eE][+\-−]?\d+)?$")
+
+
+def _ste_is_unit_symbol(words):
+    """Whether a single capital that ends the words after them is a unit symbol: it follows a number ("a force of
+    10 N."), or a unit prefix that follows a number ("10 k N."). A capital after a number is a unit, not an initial."""
+    def number(w):
+        return bool(STE_NUMBER.match(w.strip("([\"'“«*_")))
+    if words and number(words[-1]):
+        return True
+    return len(words) >= 2 and words[-1] in STE_PREFIX_WORDS and number(words[-2])
+
+
 def _ste_ends_abbrev(prefix):
-    """Whether `prefix`, which ends in a full stop, ends in an abbreviation or an initial: 'Rev.', 'eq.', 'R.'."""
-    if not prefix.split():
+    """Whether `prefix`, which ends in a full stop, ends in an abbreviation or an initial: 'Rev.', 'eq.', 'R.'.
+    A single capital after a number or a unit prefix is a unit symbol ("10 N."), so it does not."""
+    words = prefix.split()
+    if not words:
         return False
-    token = prefix.rsplit(None, 1)[-1].rstrip(".").strip("([\"'“«*_")
+    token = words[-1].rstrip(".").strip("([\"'“«*_")
     if token.lower() in STE_ABBR:
         return True
-    return len(token) == 1 and token.isupper() and token.isalpha()  # an initial, as in "R. A. Hulse"
+    if len(token) == 1 and token.isupper() and token.isalpha():  # an initial, as in "R. A. Hulse"
+        return not _ste_is_unit_symbol(words[:-1])
+    return False
 
 
 def _ste_split(text, first=r"[A-Z\"($]"):
