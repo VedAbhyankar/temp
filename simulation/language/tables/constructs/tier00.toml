@@ -138,7 +138,7 @@ example = "clock register 0.1 s places 23"
 [[construct]]
 word = "body"
 forms = ["body <name>"]
-block = ["shape", "angle", "omega", "charge", "lifetime", "drag", "colour", "surface"]  # A8.5: tier08.toml's surface; K8: the properties of tier06.toml; K15: tier11a.toml's charge; K10: tier13b.toml's lifetime, K3's drag from tier09.toml (a logged re-opening of this row, 2026-12-02: the body's block gains the word, A13.20)
+block = ["shape", "angle", "omega", "charge", "stokes_drag", "lifetime", "drag", "colour", "surface"]  # A8.5: tier08.toml's surface; K8: the properties of tier06.toml; K15: tier11a.toml's charge; K10: tier13b.toml's lifetime, K3's drag from tier09.toml, tier11a.toml's stokes_drag (decision A10.1) (a logged re-opening of this row, 2026-12-02: the body's block gains the word, A13.20)
 slots.name = { type = "text", required = true }
 slots.x = { type = "vector m", required = false, default = "zero", assumption = "none" }
 slots.v = { type = "vector m/s", required = false, default = "zero", assumption = "none" }

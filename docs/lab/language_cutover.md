@@ -544,3 +544,40 @@ coordinate was an angle alone, so r, s and y had no row. The rate of a coordinat
 For SUN_AND_JUPITER the report says "the constraint moves". The t in L comes from the turning axes and from the pulls
 of two bodies that move. Here the place_by row is a change of axes. It is no constraint. The verdict is correct. The
 reason that the report gives is the reason for a bead on a wire that moves.
+
+## Tier 11a: every system of charges by the action (2026-12-06, decisions A10.1 and A10.2)
+
+The action now builds the system of the charges in all 22 programs with charges. Before, it built 14. The new
+systems are in this table.
+
+| program | the part that the action now evaluates |
+|---|---|
+| MAGNETIC_BOTTLE | the A of two loops, by K and E |
+| MONOPOLE_CONE | the A of a pole, on Wu and Yang's two charts |
+| COULOMB_EXPONENT_BENT | the phi of a shell under the exponent 2.02 |
+| COULOMBS_BALANCE | the start holds the charges after the balls touch |
+| THIRD_LAW_FAILS | Q = q v x B_slow, a force with no potential (A11.13) |
+| MAGNETIC_FORCE_DOES_WORK | Q along v, a force with no potential (A11.6 bent) |
+| MILLIKANS_DROP_FALLING_AND_RISING | Stokes's drag as a Rayleigh function; the air's lift as U = -F . x |
+
+MILLIKANS_DROP_FALLING_AND_RISING had no program before. The new rows `stokes_drag` and `displacement` in a watch
+write it.
+
+### Tier 11a parity (`--action --short`)
+
+| verdict | programs | difference |
+|---|---|---|
+| equal | 11 | none |
+| equal in another order of calls | 10 | the bend or a property comes before the axes or the body |
+| equal runs, other calls | 2 | the bend comes before the axes, and the Scene keeps it in another call |
+
+The Euler-Lagrange accelerations agree with the Scene's at the start in all 23. In MILLIKANS_DROP_FALLING_AND_RISING
+the drops start at rest, so the drag is zero at the start. The check then tests the pull, the field and the lift.
+
+### The principles report on three programs
+
+| program | what the report says |
+|---|---|
+| MAGNETIC_BOTTLE | E is kept (1.67262e-17 J, dE -5.2e-32 J); the turn about z keeps J; p = m v + q A differs from m v; the second gauge gives the same accelerations to 1.6e-15 |
+| THIRD_LAW_FAILS | E is kept, because Q is normal to v; Q breaks the translations and the turn, so p and J are shown and not judged |
+| MILLIKANS_DROP_FALLING_AND_RISING | the Rayleigh force breaks the time shift; four Stokes drags are listed as non-variational parts |

@@ -246,14 +246,21 @@ def symmetries(world, system, states):
         # decision A8.3: a dashpot or a drag on the group's bodies is a Rayleigh function of its system
         verdict = f"{verdict} by L alone, broken by the Rayleigh force"
         kept = "nothing: dE/dt = -2R, Rayleigh force (E falls for b > 0)"
+    forced = getattr(system, "generalized", None) is not None  # decision A10.2: a force Q with no potential
+    if forced and getattr(system, "q_does_work", False):  # A11.6 bent: Q has a part along v, so it does work
+        verdict = f"{verdict} by L alone, broken by Q"
+        kept = "nothing: dE/dt = Q . v, a force with a part along v (A11.6 bent)"
     rows.append(("a shift in time", verdict, kept, a, b))
     for axis in range(world.axes):
         family, any_free = _translation(system, axis, world.axes)
         if not any_free:
             continue
         verdict = noether.verdict(system, family, judged)
+        kept = f"p_{action.AXIS_NAMES[axis]}"
+        if forced:  # decision A10.2: Q is no pair of equal and opposite forces (A11.13), so it moves p
+            verdict, kept = _by_q(verdict, kept, system)
         a, b = _drift(system, family, states)
-        rows.append((family.name, verdict, f"p_{action.AXIS_NAMES[axis]}", a, b))
+        rows.append((family.name, verdict, kept, a, b))
     for i, (name, dimension) in enumerate(zip(system.coordinates.names, system.coordinates.dimensions)):
         if dimension == METRE:
             continue  # a place's component: its translation is judged above
@@ -270,9 +277,19 @@ def symmetries(world, system, states):
         family, any_pair = _turn(system, centre or [Quantity(0.0, METRE), Quantity(0.0, METRE)], bool(centre))
         if any_pair:
             verdict = noether.verdict(system, family, judged)
+            kept = "J (angular momentum)"
+            if forced:
+                verdict, kept = _by_q(verdict, kept, system)
             a, b = _drift(system, family, states)
-            rows.append((family.name, verdict, "J (angular momentum)", a, b))
+            rows.append((family.name, verdict, kept, a, b))
     return rows
+
+
+def _by_q(verdict, kept, system):
+    """A symmetry of L that a force Q with no potential breaks (decision A10.2): the quantity is shown, not judged."""
+    if verdict.startswith(noether.BROKEN):
+        return verdict, kept
+    return f"{verdict} by L alone, broken by Q", f"nothing: Q moves {kept}, {system.q_reason}"
 
 
 _HIT = set()  # the bodies an impact of the run took (Tier 4), read by the report's sections
@@ -304,7 +321,8 @@ def _verdict(verdict):
     """A symmetry's verdict as a cell: promised by L's form (A10.6), evidence at the states judged (A10.13), or
     broken; a suffix after the verdict (a Rayleigh force) is kept."""
     head, _, rest = verdict.partition(" ")
-    tail = " + Rayleigh breaks it" if "Rayleigh" in rest else (f" ({rest})" if rest else "")
+    tail = " + Rayleigh breaks it" if "Rayleigh" in rest else " + Q breaks it" if rest.endswith("by Q") else \
+        (f" ({rest})" if rest else "")
     if head == noether.PROMISED:
         return f"promised A10.6{tail}"
     if head == noether.EVIDENCE:

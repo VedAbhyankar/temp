@@ -506,6 +506,9 @@ class _Statements:
         if method == "watch_velocity":
             body, where = self._body(full["object_id"]), self._component(full.get("axis"))
             return f"watch {self._label(result)}: {body}.v.{where} reaches {_quantity(full['v'])}"
+        if method == "watch_arrival":  # A9.22: the reading `displacement` (decision A10.1)
+            body, where = self._body(full["object_id"]), self._component(full.get("axis"))
+            return f"watch {self._label(result)}: {body}.displacement.{where} reaches {_quantity(full['displacement'])}"
         if method == "watch_meeting":
             on = "" if full.get("axis") is None else f" on {self._component(full['axis'])}"
             first, second = self._body(full["first_id"]), self._body(full["second_id"])
