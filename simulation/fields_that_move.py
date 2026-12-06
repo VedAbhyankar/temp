@@ -530,6 +530,8 @@ class MovingFieldsMixin:
         unmatched layer that reflects (A11.41; readings.layer_reflection measures it)."""
         self._hand_refuses("a field grid, its curls")  # A1.27
         require(cell, METRE, "a grid's cell")
+        if isinstance(origin, Quantity):  # a line's origin, one coordinate (decision A10.4)
+            origin = (origin,)
         corner = None if origin is None else tuple(_metres(x) for x in origin)
         grid = self.moving_fields.add_grid(
             name, cells=tuple(cells), cell=cell.value, courant=courant, boundary=boundary,

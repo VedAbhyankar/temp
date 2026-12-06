@@ -1,16 +1,30 @@
 scene "What if light crawled at 10 m/s"
-axes 1
-tier 11c
-step 0.01 s
-# not yet: set_speed_of_light()
-# not yet: add_field_grid('line', cells=..., cell=..., origin=...)
-# not yet: add_field_source('sheet', 'line', 'switched')
-# not yet: add_probe('5 m away', 'line')
+  description "A what if: light at 10 m/s. A sheet switched on at t = 0 is felt 5 m away at 0.5 s, the delay seen at human scale."
+  follow "Charge 5 m away"
+  view horizontal
 
+tier 11c
+
+axes 1
+step 0.01 s
+speed_of_light 10.0 m/s
+
+field_grid line
+  cells 400
+  cell 0.05 m
+  courant 0.5
+  boundary periodic
+  origin -10.025 m
+field_source sheet on line
+  kind switched
+  place 0.0 m
+  component 1
+  amplitude 1.0 A/m
+probe "5 m away" on line
+  place 5.0 m
 body "Charge 5 m away"
   x 5.0 m
   v 0.0 m/s
   a 0.0 m/s^2
 
 stop at 1.0 s
-

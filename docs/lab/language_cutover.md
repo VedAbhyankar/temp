@@ -607,3 +607,27 @@ agree.
 | BAR_ON_RAILS | E falls from 0.2 J to 0.00366 J; the Rayleigh force breaks the time shift and p_x; the work-energy theorem agrees (dT -0.196337 J) |
 | MAGNET_THROUGH_A_RING | p_Q = L I + Phi = 3.98493e-7 Wb at 0.3 s, I = 0.004165 A; the resistance takes p_Q |
 | LENZ_REVERSED | s = -1: I grows to -1.12e6 A at 3 ms; the Rayleigh force feeds energy in |
+
+## Tier 11c: the field as a coordinate (2026-12-06, decision A10.4)
+
+The action holds the field on the grid. The Yee step is the Stormer-Verlet step of the discrete Maxwell action.
+
+| program | parity (`--action --short`) | difference |
+|---|---|---|
+| GRAVITY_AT_LIGHT_SPEED | equal | none |
+| CAVITY_STANDING_WAVE | equal runs, other calls | a place on the grid: floats in the preset, metres in the program |
+| SHEETS_IN_ONE_DIMENSION | equal runs, other calls | the grid's origin: floats in the preset, metres in the program |
+| SLOW_LIGHT_UNIVERSE | equal runs, other calls | the grid's origin, as above |
+| FLASH_IN_FLATLAND, PAINT_B_WATCH_E, RADIO_ANTENNA_RADIATES | partly | a grid of two axes: the slot `cells` holds one count |
+| PULSE_CROSSES_THE_GRID, PUSH_A_LONG_ROD | partly | `paint_field`, `release_field` and `set_velocity` have no rows |
+| DIPOLE_RADIATES, RETARDED_NEWS, THIRD_LAW_FAILS_AND_THE_FIELD_PAYS | partly | a moving charge's object is made by no recorded call |
+
+The Scene now takes the origin of a line grid as one quantity. Before, it took a tuple alone.
+
+### The principles report on three programs
+
+| program | what the report says |
+|---|---|
+| CAVITY_STANDING_WAVE | the Yee step against the action's step on 490 cells at S = 1: 1.5e-14 of max E in E and in c B, agree to rounding |
+| SHEETS_IN_ONE_DIMENSION | the same check on 1024 cells at S = 1: 1.5e-14; the source is the term J . A |
+| SLOW_LIGHT_UNIVERSE | 400 cells at S = 0.5: 1.2e-14 in E, 9.9e-15 in c B; the slow light changes dt alone, so S is the same |

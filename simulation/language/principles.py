@@ -359,6 +359,50 @@ def _verdict(verdict):
     return f"broken{tail}"
 
 
+def fields(world):
+    """Tier 11c (decision A10.4): the field as the coordinates of the action, the Yee step as its Stormer-Verlet step,
+    and a check of that on each line grid: the engine's YeeGrid against the discrete action's own step."""
+    from simulation import action_world
+    pairs = [("density", "L = -1/4 F_munu F^munu + J . A = eps0/2 |E|^2 - 1/(2 mu0) |B|^2 + J . A - rho phi (SI)"),
+             ("gauge", "temporal, phi = 0: the coordinates are A on the grid's nodes, E = -A_dot, B = curl A"),
+             ("discrete L", "sum over cells ds^d [eps0/2 |A_dot|^2 - 1/(2 mu0) |curl_h A|^2] + sum ds^d J . A, curl_h "
+                            "the difference across one cell"),
+             ("Euler-Lagrange", "eps0 A_ddot = -(1/mu0) curl_h^T curl_h A + J: Ampere-Maxwell; Faraday's law is "
+                                "B = curl A itself"),
+             ("Noether", "the residual gauge A -> A + grad chi(x), chi constant in t, leaves L alone: its charge is "
+                         "Gauss's law, div E - rho/eps0, kept by each step; the time shift keeps the grid's "
+                         "staggered energy; a translation of a periodic line keeps the field's momentum"),
+             ("integrator", "the Yee step is the Stormer-Verlet step of the discrete L: the drift of A is Faraday's "
+                            "half-step, the kick Ampere-Maxwell's (Stern, Tong, Desbrun and Marsden 2015); so it is "
+                            "variational, and keeps a nearby energy and the discrete Gauss law")]
+    lines = table.keys(pairs)
+    rows = []
+    for t in world.terms:
+        if t.kind != "field":
+            continue
+        cells = t.data.get("cells")
+        count = getattr(cells, "args", {}).get("count") if cells is not None else None
+        count = getattr(count, "n", count)
+        courant = t.data.get("courant")
+        courant = getattr(courant, "args", {}).get("number", courant)
+        courant = float(getattr(courant, "value", 0.5) if courant is not None else 0.5)
+        if not isinstance(count, int):
+            rows.append((_text_of(t), "-", "-", "a grid of two or three axes: not checked yet"))
+            continue
+        de, db = action_world.yee_against_the_action(count, courant, steps=100)
+        rows.append((_text_of(t), f"{count} cells, S = {courant:g}", f"{de:.1e} / {db:.1e}",
+                     "agree to rounding" if max(de, db) < 1e-11 else "DIFFER"))
+    if rows:
+        lines += [""] + table.columns(("grid", "check (periodic, 100 steps)", "|dE| / |d cB| over max |E|",
+                                       "verdict"), rows)
+    return lines
+
+
+def _text_of(part):
+    name = part.data.get("name")
+    return getattr(name, "text", str(name))
+
+
 def circuits(world, groups):
     """Tier 11b (decision A10.3): each ring a coordinate Q with Q_dot = I; L, R, the Euler-Lagrange equations, and the
     flux linkage p_Q = dL/dQ_dot = L_s I + Phi at the last state of the run."""
@@ -510,6 +554,8 @@ def report(world, scene=None, names=None):
         sections.append(("Charges in fields (Lorentz)", charges_in_fields(world, groups)))
     if any(t.kind == "ring" for t in world.terms) or any(p.kind == "rails drag" for p in world.nonvariational):
         sections.append(("Circuits (Faraday)", circuits(world, groups)))  # Tier 11b (decision A10.3)
+    if any(t.kind == "field" for t in world.terms):  # Tier 11c (decision A10.4)
+        sections.append(("Fields (Maxwell)", fields(world)))
     sections.append(("Phase space (Hamilton)", phase_space(world, groups, scene)))
     sections.append(("Well-posedness", _posedness(world, groups)))
     sections.append(("Constraints", _constraints(world)))

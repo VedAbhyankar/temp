@@ -1,19 +1,22 @@
 scene "Gravitation as news at light's speed"
-axes 2
+  description "Two Suns in orbit, 1.5e11 m apart: light crosses between them in a ten-thousandth of the time they take to change; a pull to the retarded place would widen the orbit, and Laplace's 1805 bound and GW170817 limit the pull's speed."
+  follow "Star A"
+  view plane
+
 tier 11c
+
+axes 2
 step 86400.0 s
 integrator velocity_verlet
 gravitation on
 
 body "Star A"
+  x (-74800000000.0 m, 0.0 m)
+  v (0.0 m/s, -21064.0 m/s)
   mass 1.989e+30 kg
-  x (-74800000000.0, 0.0) m
-  v (0.0, -21064.0) m/s
-
 body "Star B"
+  x (74800000000.0 m, 0.0 m)
+  v (0.0 m/s, 21064.0 m/s)
   mass 1.989e+30 kg
-  x (74800000000.0, 0.0) m
-  v (0.0, 21064.0) m/s
 
 stop at 22377600.0 s
-

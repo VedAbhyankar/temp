@@ -1,16 +1,25 @@
 scene "A pulse crosses the grid at c"
-axes 1
-tier 11c
-step 1.6678e-11 s
-# not yet: add_field_grid('line', cells=..., cell=..., courant=...)
-# not yet: paint_field('line', 'E')
-# not yet: release_field('line')
-# not yet: add_probe('1.5 m', 'line')
+  description "A pulse of E released from rest on a periodic line splits into two halves that run left and right at c, one passing a probe 0.5 m away at 1.67 ns and the other, after going round the ring, at 5.00 ns."
+  follow "Probe charge"
+  view horizontal
 
+tier 11c
+
+axes 1
+step 1.6678e-11 s
+
+# not yet: paint_field(name='line', field='E', component=1, centre=(1.0,), width=0.04, amplitude=1.0 kg m/(s^3 A))
+# not yet: release_field(name='line')
+field_grid line
+  cells 200
+  cell 0.01 m
+  courant 0.5
+  boundary periodic
+probe "1.5 m" on line
+  place 1.5 m
 body "Probe charge"
   x 1.5 m
   v 0.0 m/s
   a 0.0 m/s^2
 
 stop at 5.2e-09 s
-

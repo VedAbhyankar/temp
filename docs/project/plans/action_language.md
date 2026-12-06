@@ -843,3 +843,40 @@ FARADAYS_RING_1831 (with one `# not yet:` line). The four presets have no eviden
 Parity (`language_parity.py --tier 11b --action`, full runs), 3 whole programs: 2 equal, 1 with equal runs and
 other calls (LENZ_REVERSED: the sign comes before the body). The Euler-Lagrange accelerations agree in BAR_ON_RAILS.
 The two programs of a ring have no body with a mass, so the check has no acceleration to compare.
+
+A10.4. Tier 11c lowers through the IR. The field itself is a coordinate of the action.
+
+The density is L = -1/4 F_munu F^munu + J . A = eps0/2 |E|^2 - 1/(2 mu0) |B|^2 + J . A - rho phi. We use the temporal
+gauge, phi = 0. Thus the coordinates are the values of A on the nodes of the grid, with E = -A_dot and B = curl A.
+The sum over the cells gives the discrete Lagrangian:
+
+    L = sum ds^d [eps0/2 |A_dot|^2 - 1/(2 mu0) |curl_h A|^2] + sum ds^d J . A
+
+curl_h is the difference across one cell. The Euler-Lagrange equations are Ampere-Maxwell's law,
+eps0 A_ddot = -(1/mu0) curl_h^T curl_h A + J. Faraday's law is B = curl A itself.
+
+The Yee grid is a discretization of this action, not a label. Its step is the Stormer-Verlet step of the discrete L.
+The drift of A is Faraday's half-step, and the kick of p = eps0 ds A_dot is Ampere-Maxwell's half-step (Stern, Tong,
+Desbrun and Marsden, 2015).
+
+`action_world.MaxwellLine` makes this step from L. It takes each slope -dU/dA_i by a Jet
+on the two terms of L that hold A_i. `action_world.yee_against_the_action` starts the engine's `YeeGrid` and
+MaxwellLine from the same E. After 100 steps the two agree to rounding: 1.5e-14 of the largest |E| on 490 cells at
+S = 1, and 4.6e-15 on 64 cells at S = 0.5.
+
+A field source is the term J . A. A charge on a given path is a source too. Its field by Lienard and Wiechert solves
+the Euler-Lagrange equations of the field, and the path is given, not varied. A probe, a painted field and its release
+are apparatus and initial data. The residual gauge (chi constant in t) gives Gauss's law as its Noether charge.
+
+The principles report has a section "Fields (Maxwell)". It gives the density, the gauge, the discrete L, the
+equations, the symmetries and the check on each line grid of the program. The check uses a periodic line with the
+cells and the Courant number of the program.
+
+`tools/migrate.py` now writes a grid, a source and a probe on a line. A grid of two or three axes needs a count for
+each axis, and the slot holds one. Thus FLASH_IN_FLATLAND, PAINT_B_WATCH_E and RADIO_ANTENNA_RADIATES wait. The
+programs that `migrate.py` cannot write (a moving charge's object, by hand) keep their old text.
+
+Parity (`language_parity.py --tier 11c --action --short`): 4 whole programs. GRAVITY_AT_LIGHT_SPEED is equal. Three
+programs have equal runs and other calls: CAVITY_STANDING_WAVE, SHEETS_IN_ONE_DIMENSION and SLOW_LIGHT_UNIVERSE. The
+preset gives a place on the grid as plain floats, and the program gives it as quantities in metres. The
+Euler-Lagrange accelerations agree in all 4.
