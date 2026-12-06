@@ -982,11 +982,10 @@ gives $\lambda_\perp$ without p. Trace $J_{\mathrm{ij}} = \lambda_\parallel  + (
 = (trace $J_{\mathrm{ij}} - \lambda_\parallel)/(n - 1)$, with λ_∥ = d·J_ij d / |d|² (`integrators.pair_pull`). In one
 axis the inverse square's Euler relation $J_{\mathrm{ij}} d = 2 a_{\mathrm{ij}}$ gives it.
 
-The pair's rate is
-$|J_{\mathrm{ij}} (v_i - v_j)| / |a_{\mathrm{ij}}|$, which under the inverse square is $\sqrt{u^2 + 3 u_r^2}/r$ for the
-relative velocity u. It is the crossing rate of the pair's two-body orbit. The boxes cover that orbit, with
-$G(m_i + m_j)$ in place of G M. (In a World of the two bodies alone the frequency term reads at least
-$\sqrt{G(m_i + m_j)/r^3}$: the diagonal blocks are $J_{\mathrm{ii}} = -J_{\mathrm{ij}}$ and
+The pair's rate is $|J_{\mathrm{ij}} (v_i - v_j)| / |a_{\mathrm{ij}}|$, which under the inverse square is
+$\sqrt{u^2 + 3 u_r^2}/r$ for the relative velocity u. It is the crossing rate of the pair's two-body orbit. The boxes
+cover that orbit, with $G(m_i + m_j)$ in place of $G M$. (In a World of the two bodies alone the frequency term reads at
+least $\sqrt{G(m_i + m_j)/r^3}$. The diagonal blocks are $J_{\mathrm{ii}} = -J_{\mathrm{ij}}$ and
 $J_{\mathrm{jj}} = -J_{\mathrm{ji}}$, so
 
 $$
@@ -2096,7 +2095,7 @@ $\sigma$, and their scatter, $9.6 \times  10^{-5}$, is the $\sigma$ held. Its $3
 #### Schiehallion, 1774
 
 [Schiehallion weighs the Earth](preset:SCHIEHALLION). Maskelyne's zenith sector at two stations on the flanks of the
-hill measured the difference of their latitudes by the stars (Phil. Trans. 65, 1775, pp. 528 to 531;
+hill measured the difference of their latitudes by the stars. (Phil. Trans. 65, 1775, pp. 528 to 531;
 `simulation/datasets/schiehallion.py`). Ten stars with the sector facing west, 52.2 to 55.4 seconds, mean 54.2, and ten
 facing east, 52.3 to 57.2, mean 55; "the mean of the two means, or 54,6". The survey gave 4364.4 feet between the
 parallels, 42.94 seconds of arc. A second chain of triangles a tenth of a second less.
@@ -2355,10 +2354,11 @@ node. Kozai's eq. 11 (1959) gives the node's short-period part as
 $-(3/2) J_2 (a_E/p)^2 \cos  i (f - M + e \sin  f - \frac{1}{2} \sin  2u - (e/2) \sin (2\omega  + f) - (e/6) \sin (2\omega  + 3f))$.
 Its e terms reach (2 + 1 + ½ + ⅙) e at each reading. `nodes.read_turn` widens the run's turn by it.
 3. The first-order formula against the motion. Brouwer's second-order secular term (Brouwer, *Astron. J.* 64, 378, 1959)
-   is one part. The mean motion's own first-order change is another. The difference between the run's osculating a and
-   the formula's mean a is a third, and between its osculating i and the mean i a fourth. Together they sum to at most
-   $8 J_2 (a_E/p)^2$ of the rate at any i (`oblate.TRUNCATION`, its terms listed in the module's docstring). The
-   formula's range is that.
+   and the mean motion's own first-order change are two parts. The difference between the run's osculating a and the
+   formula's mean a is a third.
+
+The difference between its osculating i and the mean i is a fourth. Together they sum to at most $8 J_2 (a_E/p)^2$ of
+the rate at any i. The module's docstring lists its terms (`oblate.TRUNCATION`), and the formula's range is that.
 
 #### The parking orbit
 
@@ -3353,11 +3353,11 @@ balls.
 
 The trigger, measured. A body with a shape turns under the difference of the pulls across it, which Tier 5 cannot hold.
 The Moon shows it: NASA's Moon Fact Sheet gives its sidereal rotation period, 655.720 h. Its revolution period about the
-Earth, 27.3217 days, which is 655.721 h. The Moon turns once per orbit and keeps one face to the Earth, locked by the
-torque of the Earth's pull on its elongated shape (D.
+Earth, 27.3217 days, which is 655.721 h.
 
-R. Williams, Moon Fact Sheet, NSSDCA). The sheet prints no uncertainty, and the figures enter no comparison: a point
-mass has no rotation period to set beside them.
+The Moon turns once per orbit and keeps one face to the Earth. The torque of
+the Earth's pull on its elongated shape locks it (D. R. Williams, Moon Fact Sheet, NSSDCA). The sheet prints no
+uncertainty. The figures enter no comparison, since a point mass has no rotation period to set beside them.
 
 ### Measured data
 
@@ -3396,10 +3396,10 @@ in the same pages, has no printed uncertainty and decides nothing.
 Baily's correction of Cavendish's arithmetic, 5.448, is unread here.
 
 Kater's seconds pendulum. [Where the uniform field comes from](preset:UNIFORM_FIELD_FROM_NEWTON) sets the Earth's pull
-beside a pendulum. Kater's twelve sets of experiments in Portland Place, London (Phil. Trans. 108, 33 to 102, 1818;
-`simulation/datasets/seconds_pendulum.py`; the text read in the Royal Society's OCR at jimclifford.ca) give the length
-of the seconds pendulum, in vacuo and at the level of the sea, as 39.13860 inches on Shuckburgh's scale, 39.13717 on
-General Roy's and 39.13842 on Bird's, at latitude 51° 31' 8.4" north. 
+beside a pendulum. Kater's twelve sets of experiments in Portland Place, London give the length of the seconds pendulum,
+in vacuo and at the level of the sea. The source is Phil. Trans. 108, 33 to 102, 1818
+(`simulation/datasets/seconds_pendulum.py`; the text read in the Royal Society's OCR at jimclifford.ca). The values are
+39.13860 inches on Shuckburgh's scale, 39.13717 on General Roy's and 39.13842 on Bird's, at latitude 51° 31' 8.4" north.
 
 His estimate of the sources of error, "about 0,0003 of an inch", bounds how far each of the twelve runs lies from their
 mean. The largest distance in his table is 0.00028 inch. It bounds no error of the mean, and we do not read it as one.
@@ -3420,7 +3420,9 @@ Newton's moon test. [A fall from the Moon's distance](preset:FALL_FROM_THE_MOONS
 beside the fall Newton printed (`simulation/datasets/moon_test.py`; A0.40). Book III, Proposition IV of the Principia
 (Motte, 1729 and the 1846 edition) takes the Moon at 60 semi-diameters, 27 d 7 h 43 min round, the Earth's circumference
 123 249 600 Paris feet. It finds the Moon's fall in a minute "nearly 15 1/12 Paris feet, or more accurately 15 feet, 1
-inch, and 1 line 4/9". We read the text on Wikisource's validated transcription of the 1846 page 392, which keeps the
+inch, and 1 line 4/9".
+
+We read the text on Wikisource's validated transcription of the 1846 page 392, which keeps the
 fractions of a line as printed. A body's fall in a second at the ground "15 Paris feet, 1 inch, 1 line 7/9" by Huygens's
 pendulum, "3 Paris feet, and 8 lines 1/2" long. In the royal foot of the law of 19 frimaire an VIII (4500/13853 m) the
 two falls are 4.90292 m and 4.90367 m. The pendulum 0.99369 m; $\pi^2 L / 2$ for that pendulum is 4.90368 m, 0.006 mm
@@ -3623,8 +3625,8 @@ Lecture 28 (the divergence theorem). Lecture 30 (curl, exactness and potentials
 
 1. The environment: fields with members, each a force or a potential (2026-10-06, the user's environment). The user
    asked that potentials become properties of the environment, each with the bodies registered to it. A scene that shows
-   how taking the force as the cause changes what the simulation does, and so does taking the potential as the
-   fundamental thing. `physics/gravitation/fields.py` adds `Field` with two formulations (A5.12).
+   how taking the force as the cause changes what the simulation does. Taking the potential as the fundamental thing
+   changes it too. `physics/gravitation/fields.py` adds `Field` with two formulations (A5.12).
 
 It adds `UniformField` and `Gravitation`, and `Environment`. Space has its metric and the fields acting in it, each with
 its set of members. Each body gets the sum of the forces of the fields that are on and hold it. A law of motion for a
@@ -3809,7 +3811,9 @@ Seen from the turning ground, a body gains a centrifugal pull of $\Omega^2$ time
 12. The truncation estimate, Richardson's table to its second column (2026-10-07, Chapter 8's report). The author of the
     book's Chapter 8 found forward Euler's declared place outside the closed-form 10 m circle from the first step. A
     script printed the closed form, the World's place and its range at each step, at 100 steps a period. It showed the
-    run outside at all 100 steps for forward Euler. It showed it outside at 90 steps for symplectic Euler. At the first
+    run outside at all 100 steps for forward Euler.
+
+It showed it outside at 90 steps for symplectic Euler. At the first
     step, on y, the range was $8.5 \times  10^{-5} \mathrm{m}$, all of it G's carried range, and the miss
     $4.1 \times  10^{-4} \mathrm{m}$. The cause was in the estimate.
 
@@ -3894,26 +3898,32 @@ energy.
     it at every daily row. Richardson's estimate of the half-hour run's step error,
     $2.9 \times  10^{-5} \mathrm{m}$, is now written as an estimate (A5.6, decision 8).
 
-    In the same review the evidence's S2 over M2 sits beside the equilibrium constituents' ratio. 0.4643 ± 0.0046. (One percent of it is an estimate of the Sun's perturbation of the Moon's orbit, which the main lines leave out.) We work it in *S2 and M2, compared like with like* (`tides.main_line`), where it stood beside the ratio of ranges at one moment, 0.459.
+    In the same review the evidence's S2 over M2 sits beside the equilibrium constituents' ratio. 0.4643 ± 0.0046. One percent of it is an estimate of the Sun's perturbation of the Moon's orbit, which the main lines omit. We work it in *S2 and M2, compared like with like* (`tides.main_line`). Where it stood beside the ratio of ranges at one moment, 0.459.
 
 16. A long run, in floats (2026-10-07, Newton's predictions). Halley's comet from 1682 to 1759, Uranus from 1781 to 1846
-    and Mercury over a century lie beyond a World's stepping inside a preset's two minutes. Four bodies in quantities
-    alone take 3.5 ms a step. A comet at perihelion asks for a step of a sixteenth of a day.
+    and Mercury over a century lie beyond a preset's two minutes of stepping. Four bodies in quantities alone take 3.5
+    ms a step. A comet at perihelion asks for a step of a sixteenth of a day.
 
 `long_run.LongRun` steps
     the same law by the same integrator in binary64 floats (A5.29). We estimate its truncation by halving the step, its
     inputs' ranges carried by other runs. The World is unchanged, and stays the only stepper of a scene.
 
 17. The estimate's own check (2026-10-07). The World's estimate (A5.6) knew it would miss once forward Euler's run had
-    left the orbit. Nothing reported the miss while a run went on: on the 10 m circle at 50 steps a period the declared
-    place missed at step 402, on the ellipse of eccentricity 0.8 at 300 steps at 296, and on one of 0.9 at 1000 steps at
-    964. The World now carries a shadow at an eighth of the step, takes Richardson's table to its third column. It reads
-         the remainder the margin is to cover as a share of that margin. The World's ranges are no longer trustworthy
-         from the first step at which it passes ½ on any body's place or velocity. They stay untrusted until the
-         estimate starts again (When the estimate fails, derived there). The flag rises at steps 40, 189 and 585 of
-         those runs, before the velocity's range misses (at 226 and 698 on the ellipses) and the place's.
+    left the orbit. Nothing reported the miss while a run went on. The declared place missed at step 402 on the 10 m
+    circle at 50 steps a period. It missed at step 296 on the ellipse of eccentricity 0.8 at 300 steps, and at step 964
+    on one of 0.9 at 1000 steps. The World now carries a shadow at an eighth of the step, takes Richardson's table to
+    its third column.
 
-    It stays down on the circle at 100 steps a period under every integrator and on the ellipse of eccentricity 0.5 at 400 under symplectic Euler and Verlet. It rises on two forward-Euler runs whose range holds, named there. (Corrected at review: the first statement read the places alone, and the velocity's range missed at steps 130 and 226 before that flag.) The Scene keeps the moment (`Scene.estimate_trust`), `readings.world_estimate` reads it, the Assumptions panel flags A5.6 there and `tools/run_preset.py` prints it. The flag rises for `SATELLITE_EULER` from $t = 8820 \mathrm{s}$, its ranges holding.
+It reads the remainder the margin is to cover as a share of that margin. The World's ranges lose trust from the first
+step at which it passes ½ on any body's place or velocity. They stay untrusted until the estimate starts again (When the
+estimate fails, derived there). The flag rises at steps 40, 189 and 585 of those runs. That is before the velocity's
+range misses (at 226 and 698 on the ellipses) and the place's.
+
+    It stays down on the circle at 100 steps a period under every integrator and on the ellipse of eccentricity 0.5 at 400 under symplectic Euler and Verlet. It rises on two forward-Euler runs whose range holds, named there. (Corrected at review: the first statement read the places alone. The velocity's range missed at steps 130 and 226 before that flag.
+
+The Scene keeps the moment (`Scene.estimate_trust`). `readings.world_estimate` reads it. The Assumptions panel flags
+A5.6 there, and `tools/run_preset.py` prints it. The flag rises for `SATELLITE_EULER` from $t = 8820 \mathrm{s}$, its
+ranges holding.
 
 The tests written first: `test_the_flag_rises_on_forward_eulers_escapes_before_the_range_misses`
     and `test_the_flag_stays_down_on_the_circle_where_the_range_holds`. The declared ranges are unchanged. The same
@@ -3975,7 +3985,9 @@ ephemeris bodies.
 20. Pulls that cancel, and hyperbolas (2026-10-10, A5.32). In [Escape speed](preset:ESCAPE_SPEED) the two probes' pulls
     on the Earth cancel at the start. The Earth's own crossing rate $|(J v)_E| / |a_E|$ read infinite at step 1 and
     0.095 and 0.045 /s at steps 2 and 3, three false flags. The pull rate now reads each pair by its own crossing rate
-    $|J_{\mathrm{ij}} (v_i - v_j)| / |a_{\mathrm{ij}}|$, with $a_{\mathrm{ij}} = -\lambda_\perp  d$ from the block
+    $|J_{\mathrm{ij}} (v_i - v_j)| / |a_{\mathrm{ij}}|$.
+
+It takes $a_{\mathrm{ij}} = -\lambda_\perp  d$ from the block
     $J_{\mathrm{ij}}$ and its trace (`integrators.pair_pull`). It divides each body's own term by the sum of the sizes
     of its pull's parts. The run's turn is 0.0351 and the engine flags no step of the first 60.
 
@@ -4005,15 +4017,20 @@ key assignments and dictionary cache patterns). It found that the `_DECIMALS` ca
 
 22. The whole-steps tolerance derived from the roundings (2026-10-13, rigour sweep S13 of
     `docs/notes/rigor/archive/tier5_calculus_audit.md`, R6). The check that a duration is a whole number of steps of h
-    (A5.29) compared |count h - duration| in floats against a bare 1e-9 |duration| + 1e-9, underived and loose. At
-    $h = 0.001 \mathrm{s}$, a duration of 1 s with $10^{-10}$ of itself added passed. h and the duration are each the
-    float nearest an exact value h*, D* with D* $= n h$* (a decimal typed, or a period over several steps). So each lies
-    within half an ulp of it, and |duration - n h| ≤ (ulp(duration) + n ulp(h)) / 2. `long_run.whole_steps(h, duration)`
-    compares the two sides as exact integers in units of $2^{-1074}$, the least subnormal.
+    (A5.29) compared |count h - duration| in floats. Against a bare 1e-9 |duration| + 1e-9 it had no derivation and was
+    loose. At $h = 0.001 \mathrm{s}$, a duration of 1 s with $10^{-10}$ of itself added passed. Each of h and the
+    duration is the float nearest an exact value: h*, and D* $= n h$*.
+
+(A decimal typed, or a period over several
+    steps.) So each lies within half an ulp of it. Then |duration - n h| ≤ (ulp(duration) + n ulp(h)) / 2.
+    `long_run.whole_steps(h, duration)` compares the two sides as exact integers in units of $2^{-1074}$, the least
+    subnormal.
 
 So no rounding enters the check. It refuses no whole-steps pair. It accepts beyond the floats' reach only where h or the
 duration is a power of two, by at most a quarter of the bound. It refuses a negative duration (A5.29: time only steps
-forward), which before ran no steps in silence. The test written first is
+forward), which before ran no steps in silence.
+
+The test written first is
 `test_a_long_run_tolerance_for_whole_steps_is_rigorous`. It refuses the $10^{-10}$ offset. It accepts 0.1 s and 0.3 s,
 whose float product is 0.30000000000000004, and one ulp above 1 s at 0.001 s, and it refuses two.
 
