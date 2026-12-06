@@ -1,6 +1,12 @@
 # Tier 11a: charges, static fields and the Lorentz force
 
-Two pith balls of 1 g hang from one point on threads 0.5 m long. Give each 50 nC and they spread to 7.54988° from the vertical, 0.131389 m apart. Tier 10 cannot say why: it has no charge, and its balls hang straight down. Its second failure is sharper. Two protons leave one place at the same moment with opposite velocities. Every Lagrangian of Tier $10, L = T - U(q)$, gives both the force $-\nabla{}U$ at that place, so both paths bend the same way. In a magnetic field they bend opposite ways ([Tier 10's trigger: opposite curves](preset:OPPOSITE_CURVES)). A force that depends on the velocity has no potential $U(q)$ of the places alone.
+Two pith balls of 1 g hang from one point on threads 0.5 m long. Give each 50 nC and they spread to 7.54988° from the
+vertical, 0.131389 m apart. Tier 10 cannot say why: it has no charge, and its balls hang straight down. Its second
+failure is sharper. Two protons leave one place at the same moment with opposite velocities.
+
+Every Lagrangian of Tier $10, L = T - U(q)$, gives both the force $-\nabla{}U$ at that place, so both paths bend the
+same way. In a magnetic field they bend opposite ways ([Tier 10's trigger: opposite curves](preset:OPPOSITE_CURVES)). A
+force that depends on the velocity has no potential $U(q)$ of the places alone.
 
 This tier adds charge, the field a charge makes, the field a current makes, and the force both fields exert on a moving charge. Every field is the field of the sources where they are now, the instantaneous field of Tier 5's gravitation carried to electromagnetism (A11.8).
 
@@ -8,7 +14,11 @@ This tier adds charge, the field a charge makes, the field a current makes, and 
 
 ### Two kinds of charge, and a total that is kept
 
-Rubbed amber and rubbed glass attract each other, and two pieces of either repel. So there are two kinds of charge, called positive and negative, and like charges repel. In every process known the total is kept: a charge lost here appears there. A body's charge is a property like its mass, a number of coulombs of either sign (A11.1). Millikan's drops carried whole multiples of one charge, e; the engine lets a charge be any number of coulombs and leaves the quantization to the presets that measure it ([Millikan's drop held still](preset:MILLIKANS_DROP)).
+Rubbed amber and rubbed glass attract each other, and two pieces of either repel. So there are two kinds of charge,
+called positive and negative, and like charges repel. In every process known the total is kept: a charge lost here
+appears there. A body's charge is a property like its mass, a number of coulombs of either sign (A11.1). Millikan's
+drops carried whole multiples of one charge, e. The engine lets a charge be any number of coulombs and leaves the
+quantization to the presets that measure it ([Millikan's drop held still](preset:MILLIKANS_DROP)).
 
 The coulomb is an ampere second, and the ampere is a base dimension beside the metre, the second, the kilogram and the kelvin (A0.41). The derived units follow: a volt is a joule per coulomb, $\mathrm{kg} \mathrm{m}^2/(s^3 \mathrm{A})$; a tesla is a newton per coulomb per metre per second, $\mathrm{kg}/(s^2 \mathrm{A})$. The sandbox prints them by name, V and T.
 
@@ -38,7 +48,11 @@ $$
 
 so that $\epsilon_0 \mu_0 c^2 = 1$ holds within the ranges.
 
-[Like charges push apart](preset:LIKE_AND_UNLIKE) sets two bodies of 1 kg and $+1 \mu{}C$ each 1 m apart. Each feels $k q^2/r^2 = 8.98755$ mN, and the sandbox reads $(8.98755 \pm  4.1 \times  10^{-12})$ mN on each, opposite. Released, they part. Their Coulomb energy $k q^2/r = 8.98755$ mJ turns kinetic: at 10 s they are 1.728492 m apart, each moving at 6.1546 cm/s, and the kinetic 3.7879 mJ and the Coulomb 5.1997 mJ sum to 8.98755 mJ. Far apart, each would move at $\sqrt{k q^2/m} = 9.4803 \mathrm{cm}/\mathrm{s}$.
+[Like charges push apart](preset:LIKE_AND_UNLIKE) sets two bodies of 1 kg and $+1 \mu{}C$ each 1 m apart. Each feels
+$k q^2/r^2 = 8.98755$ mN. The sandbox reads $(8.98755 \pm  4.1 \times  10^{-12})$ mN on each, opposite. Released, they
+part. Their Coulomb energy $k q^2/r = 8.98755$ mJ turns kinetic: at 10 s they are 1.728492 m apart, each moving at
+6.1546 cm/s. The kinetic 3.7879 mJ and the Coulomb 5.1997 mJ sum to 8.98755 mJ. Far apart, each would move at
+$\sqrt{k q^2/m} = 9.4803 \mathrm{cm}/\mathrm{s}$.
 
 ### Coulomb's balance, 1785
 
@@ -50,9 +64,21 @@ Coulomb hung a light needle from a fine silver wire, a small pith ball at one en
 | 2 | 18° | 144° | 144.00° | 145.89° |
 | 3 | 8½° | 575½° | 645.76° | 656.34° |
 
-Coulomb read the separation angle as the distance. The balance's geometry gives the chord between the balls, $2 \ell  \sin (\theta /2)$, and a torque arm of $\ell  \cos (\theta /2)$, so under the inverse square the torsion grows as $\cos (\theta /2)/\sin^2(\theta /2)$. Trial 2 agrees with the law to 1.3%; trial 3 falls 12.3% short of the chord-and-arm prediction. Coulomb compared 575½° with 576°, the torsion the law gives at 9°, and set the shortfall down to charge leaking away during the trial.
+Coulomb read the separation angle as the distance. The balance's geometry gives the chord between the balls,
+$2 \ell  \sin (\theta /2)$. A torque arm of $\ell  \cos (\theta /2)$, so under the inverse square the torsion grows as
+$\cos (\theta /2)/\sin^2(\theta /2)$. Trial 2 agrees with the law to 1.3%. Trial 3 falls 12.3% short of the
+chord-and-arm prediction. Coulomb compared 575½° with 576°, the torsion the law gives at 9°, and set the shortfall down
+to charge leaking away during the trial.
 
-The memoir prints no uncertainty. Half a unit of the last digit, ±0.5° on 575½°, would put trial 3 more than a hundred standard deviations from the law: a verdict on the printed digits, which say nothing of the balance's scatter. The dataset holds each trial twice: as printed, a statement with no verdict, and with $a \sigma$ estimated from the trials' scatter about the chord-and-arm law, its scale fitted to all three (two degrees of freedom left). The logarithmic residuals scatter by 7.24%, so trial 3 carries σ = 41.7° and lies $1.15\sigma$ below the fitted law. That $\sigma$ measures how well three trials share one scale; it cannot test the law, and no verdict is drawn from it (DATA.md, rule 3). A charge kept at 93.64% through trial $3, \sqrt{575.5/656.34}$, brings it into line.
+The memoir prints no uncertainty. Half a unit of the last digit, ±0.5° on 575½°, would put trial 3 more than a hundred
+standard deviations from the law: a verdict on the printed digits, which say nothing of the balance's scatter. The
+dataset holds each trial twice: as printed, a statement with no verdict, and with $a \sigma$ estimated from the trials'
+scatter about the chord-and-arm law, its scale fitted to all three (two degrees of freedom left). The logarithmic
+residuals scatter by 7.24%, so trial 3 carries σ = 41.7° and lies $1.15\sigma$ below the fitted law. That $\sigma$
+measures how well three trials share one scale.
+
+It cannot test the law, and no verdict is drawn from it (DATA.md, rule 3). A charge kept at 93.64% through trial
+$3, \sqrt{575.5/656.34}$, brings it into line.
 
 ### The null test: a shell with nothing inside
 
@@ -97,9 +123,22 @@ $$
 
 and the closed form, differentiated numerically at $\delta  = 2 \times  10^{-9}$, gives $3.943 \times  10^{-10}$. The plan's figure is corrected here.
 
-[No field inside a charged shell](preset:CAVENDISHS_SHELL) puts a test charge of +1 nC at R/2 inside a shell of $+1 \mu{}C$ and radius 0.1 m. It reads a force of (0, 0) N and stays at rest for 1 s. Its evidence rows set $\delta  = 0$ beside the three bounds, each "allowed". [A universe where the force falls as $1/r^2.02$](preset:COULOMB_EXPONENT_BENT) bends the exponent to Cavendish's bound (A11.18). The scene's bent law is $k q (r_0/r)^\delta /r^2, r_0 = 1 \mathrm{m}$, so the field at R/2 is $3.956 \times  10^{-3} \times  k Q/R^2 \times  (r_0/R)^\delta  = 3.956 \times  10^{-3} \times  8.98755 \times  10^5 \mathrm{V}/\mathrm{m} \times  1.04713 = 3722.9 \mathrm{V}/\mathrm{m}$. The sandbox reads a push of $3.72295 \mu{}N$ inward, and the probe has moved to 4.81544 cm at 1 s. The evidence rows read "allowed" by Cavendish's bound, at the bound, and "excluded" by Maxwell's (432 times past it) and by Plimpton and Lawton's $(10^7$ times). Cavendish's apparatus would have found charge on his inner sphere in such a universe.
+[No field inside a charged shell](preset:CAVENDISHS_SHELL) puts a test charge of +1 nC at R/2 inside a shell of
+$+1 \mu{}C$ and radius 0.1 m. It reads a force of (0, 0) N and stays at rest for 1 s. Its evidence rows set
+$\delta  = 0$ beside the three bounds, each "allowed".
+[A universe where the force falls as $1/r^2.02$](preset:COULOMB_EXPONENT_BENT) bends the exponent to Cavendish's bound
+(A11.18). The scene's bent law is $k q (r_0/r)^\delta /r^2, r_0 = 1 \mathrm{m}$, so the field at R/2 is
+$3.956 \times  10^{-3} \times  k Q/R^2 \times  (r_0/R)^\delta  = 3.956 \times  10^{-3} \times  8.98755 \times  10^5 \mathrm{V}/\mathrm{m} \times  1.04713 = 3722.9 \mathrm{V}/\mathrm{m}$.
+The sandbox reads a push of $3.72295 \mu{}N$ inward, and the probe has moved to 4.81544 cm at 1 s.
 
-$\delta  = 0$ has a deeper reading. A photon of mass $m_\gamma$ would make the potential $e^{-r/\lambda}/r, \lambda  = \hbar /(m_\gamma  c)$, and the solar wind's magnetic field out to Pluto bounds $m_\gamma$ below $10^{-18} \mathrm{eV}, \lambda$ above 1.3 AU (D11a.6, a claim of the Particle Data Group's listing, its source to read). No scene the engine holds sees a departure.
+The evidence rows read "allowed" by Cavendish's bound, at the bound, and "excluded" by Maxwell's (432 times past it) and
+by Plimpton and Lawton's $(10^7$ times). Cavendish's apparatus would have found charge on his inner sphere in such a
+universe.
+
+$\delta  = 0$ has a deeper reading. A photon of mass $m_\gamma$ would make the potential
+$e^{-r/\lambda}/r, \lambda  = \hbar /(m_\gamma  c)$. The solar wind's magnetic field out to Pluto bounds $m_\gamma$
+below $10^{-18} \mathrm{eV}, \lambda$ above 1.3 AU (D11a.6, a claim of the Particle Data Group's listing, its source to
+read). No scene the engine holds sees a departure.
 
 ### Gravitation's twin
 
@@ -114,13 +153,20 @@ $\delta  = 0$ has a deeper reading. A photon of mass $m_\gamma$ would make the p
 
 The two laws share one geometry: a conserved source whose lines spread over a sphere's area. Between two protons the electric force is $k e^2/(G m_p^2) = 1.2356 \times  10^{36}$ times the gravitational. `coulomb_force` is a near-duplicate of `gravitational_force`, by the spec's rule against a generic inverse-square class before a third such force exists.
 
-Tier 5's environment holds fields with members. The electric interaction is such a field, read per coulomb where gravitation is read per kilogram. Tier 5's `Environment.field_at` summed every field into one vector in $m/\mathrm{s}^2$, which beside a field in V/m would add a newton per kilogram to a newton per coulomb. Each field now names what it reads, and the environment sums each kind apart (A5.12, a logged re-opening of Tier 5).
+Tier 5's environment holds fields with members. The electric interaction is such a field, read per coulomb where
+gravitation is read per kilogram. Tier 5's `Environment.field_at` summed every field into one vector in
+$m/\mathrm{s}^2$, which beside a field in V/m would add a newton per kilogram to a newton per coulomb. Each field now
+names what it reads. The environment sums each kind apart (A5.12, a logged re-opening of Tier 5).
 
 [A universe where like charges attract](preset:LIKE_CHARGES_ATTRACT) turns the sign (A11.18). The two $+1 \mu{}C$ bodies fall together, and at 6 s are 0.629278 m apart, each moving inward at 7.2765 cm/s: $\sqrt{k q^2 (1/r - 1/r_0)/m}$. They would meet at 8.284 s. In such a universe charge clumps without limit, as mass does in ours; in ours unlike charges pair off and atoms are neutral.
 
 ## The field and its potential
 
-E at a place is the force a small test charge at rest there would feel, per coulomb, in V/m. A static E has no curl: its circulation round any loop is the work round the loop, which a static arrangement of charges cannot supply. So E is the negative gradient of a potential, $E = -\nabla \phi, \phi$ in volts, and Tier 5's dual numbers give the gradient exactly within its range (A11.5). Fields superpose: the field of two charges is the sum of their fields (A11.4). Maxwell's equations in vacuum are linear, and the domain of superposition ends near the field
+E at a place is the force a small test charge at rest there would feel, per coulomb, in V/m. A static E has no curl: its
+circulation round any loop is the work round the loop, which a static arrangement of charges cannot supply. So E is the
+negative gradient of a potential, $E = -\nabla \phi, \phi$ in volts, and Tier 5's dual numbers give the gradient exactly
+within its range (A11.5). Fields superpose: the field of two charges is the sum of their fields (A11.4). Maxwell's
+equations in vacuum are linear. The domain of superposition ends near the field
 
 $$
 m_e^2 c^3/(e \hbar) = 1.32 \times  10^{18} \mathrm{V}/\mathrm{m},
@@ -128,13 +174,28 @@ $$
 
 where quantum electrodynamics makes the vacuum respond.
 
-[Lines that leave + and end on −](preset:DIPOLE_FIELD_LINES) sets +1 nC and −1 nC 0.2 m apart. On the axis between them E points from + to −: at the midpoint $2 k q/(0.1 \mathrm{m})^2 = 1797.51 \mathrm{V}/\mathrm{m}$. The field layers sample $E, \phi, B$ and A on a grid (A11.16): a grid of at most 16 cells a side keeps each sample's range, a finer one keeps the middles alone, for drawing, and each sample says which. Field lines are traced from the + charge by fixed steps along E, the midpoint rule, and equipotentials by marching squares across $\phi$: drawing, with no physics claimed of them. Every line that leaves the + charge ends on the − charge or runs off the region drawn, and the equipotentials cross the lines at right angles.
+[Lines that leave + and end on −](preset:DIPOLE_FIELD_LINES) sets +1 nC and −1 nC 0.2 m apart. On the axis between them
+E points from + to −: at the midpoint $2 k q/(0.1 \mathrm{m})^2 = 1797.51 \mathrm{V}/\mathrm{m}$. The field layers
+sample $E, \phi, B$ and A on a grid (A11.16): a grid of at most 16 cells a side keeps each sample's range, a finer one
+keeps the middles alone, for drawing, and each sample says which. Field lines are traced from the + charge by fixed
+steps along E, the midpoint rule, and equipotentials by marching squares across $\phi$: drawing, with no physics claimed
+of them. Every line that leaves the + charge ends on the − charge or runs off the region drawn. The equipotentials cross
+the lines at right angles.
 
 ### No trap for a charge
 
-In empty space $\phi$ obeys Laplace's equation, $\nabla^2\phi$ = −div $E = 0. A$ function whose Laplacian is zero equals the average of its values on any sphere round a point, so it has no minimum in empty space: a charge among fixed charges sits at a saddle at best (Earnshaw, 1842). At the centre of a square of four like charges, the square's symmetry makes the two curvatures in its plane equal, so $\phi_{\mathrm{xx}} = \phi_{\mathrm{yy}} = -\phi_{\mathrm{zz}}/2$: the potential curves up equally along every direction in the plane and down across it, twice as steeply.
+In empty space $\phi$ obeys Laplace's equation, $\nabla^2\phi$ = −div $E = 0. A$ function whose Laplacian is zero equals
+the average of its values on any sphere round a point. So it has no minimum in empty space: a charge among fixed charges
+sits at a saddle at best (Earnshaw, 1842). At the centre of a square of four like charges, the square's symmetry makes
+the two curvatures in its plane equal, so $\phi_{\mathrm{xx}} = \phi_{\mathrm{yy}} = -\phi_{\mathrm{zz}}/2$: the
+potential curves up equally along every direction in the plane and down across it, twice as steeply.
 
-The plan for this tier placed the saddle in the plane, a probe returning along a side and leaving along a diagonal. The symmetry forbids it: at second order the curvature in the plane is the same in every direction. [No stable trap of charges](preset:EARNSHAWS_SADDLE) is a scene in space. Four fixed corners of $+1 \mu{}C$ at (±0.1, ±0.1, 0) m hold two probes of 1 g and +1 nC. The probe moved 1 mm along x reads a force of $6.35413 \mu{}N$ back toward the centre; the probe moved 1 mm along z reads $12.7094 \mu{}N$ away from the plane, twice as hard, as Laplace's equation requires. At 0.6 s the first has swung back to 0.0583 mm, the calculator's
+The plan for this tier placed the saddle in the plane, a probe returning along a side and leaving along a diagonal. The
+symmetry forbids it: at second order the curvature in the plane is the same in every direction.
+[No stable trap of charges](preset:EARNSHAWS_SADDLE) is a scene in space. Four fixed corners of $+1 \mu{}C$ at (±0.1,
+±0.1, 0) m hold two probes of 1 g and +1 nC. The probe moved 1 mm along x reads a force of $6.35413 \mu{}N$ back toward
+the centre. The probe moved 1 mm along z reads $12.7094 \mu{}N$ away from the plane, twice as hard, as Laplace's
+equation requires. At 0.6 s the first has swung back to 0.0583 mm, the calculator's
 
 $$
 1 \mathrm{mm} \times  \cos (2.5207 \times  0.6) = 0.0584 \mathrm{mm},
@@ -150,17 +211,36 @@ In 1820 Ørsted saw a compass needle beside a wire swing across the wire's line 
 
     dB = (μ₀/4π) I dl × r̂/r²,
 
-at right angles to the element and to the line to the place, falling as the inverse square. Summed along a long straight wire it gives $\mu_0 I/(2\pi  d)$ round the wire: Biot and Savart's 1/d from an inverse square law through the geometry of the line. The engine holds a straight segment in closed form, a circular loop by the complete elliptic integrals K and E, computed by the arithmetic-geometric mean with proven ranges (A11.10), a magnet as a point dipole (A11.11) and a slowly moving charge (A11.9). In a flat scene a source lies in the plane and B is the number $B_z$ across it; a source whose field would leave the plane is refused (A11.7).
+at right angles to the element and to the line to the place, falling as the inverse square. Summed along a long straight
+wire it gives $\mu_0 I/(2\pi  d)$ round the wire: Biot and Savart's 1/d from an inverse square law through the geometry
+of the line. The engine holds a straight segment in closed form, a circular loop by the complete elliptic integrals K
+and E, computed by the arithmetic-geometric mean with proven ranges (A11.10), a magnet as a point dipole (A11.11) and a
+slowly moving charge (A11.9). In a flat scene a source lies in the plane and B is the number $B_z$ across it. A source
+whose field would leave the plane is refused (A11.7).
 
 [Ørsted's needle under a wire](preset:OERSTEDS_NEEDLE) puts a wire of 1.619 A, 200 m long, 0.01905 m (three quarters of an inch) above a needle in a horizontal field of $17 \mu{}T$, chosen and not the field of Copenhagen in 1820 (D11a.14, unread). The needle lies along the sum of the Earth's field and the wire's, tan δ = B_w/B_h = 0.99985, δ = 44.996°, where Ørsted reports about 45° (D11a.7, no uncertainty printed, so no verdict). At twice and four times the distance the sandbox reads 26.56° and 14.03°: $\tan  \delta$ falls as 1/d. [Biot and Savart's 1/d](preset:WIRE_FIELD_FALLS_AS_ONE_OVER_R) walks seven probes from 1 cm to 0.64 m away from a wire of 200 m and 10 A: B d reads $2.00000 \times  10^{-6} T m$ at every one within $2.0 \times  10^{-5}$, the wire's finite length $(d/100 \mathrm{m})^2/2$, and for a wire of 1 m the same probes read 0.9998 down to 0.6156 of it, the ends coming into view.
 
-A force on a wire is the force on its moving charges. [Ampère: parallel currents attract](preset:PARALLEL_CURRENTS_ATTRACT) lets a proton move at 1000 m/s with a wire's current of 1000 A at 0.1 m: $q v B = 3.20435 \times  10^{-19} \mathrm{N}$ toward the wire, and the same force away from it for a proton against the current. A stream of n protons a metre is a current $I_2 = n q v$, and the force on a metre of it is $I_2 B$: $\mu_0 I_1 I_2/(2\pi  d)$ for long wires, $2.00000000109 \times  10^{-7} \mathrm{N}/\mathrm{m}$ at 1 A and 1 m with CODATA 2018's $\mu_0$, and for two segments of 1 m 1 m apart 82.8427 nN. Ampère's own measurements were nulls, and the register holds the finding without a figure (D11a.9).
+A force on a wire is the force on its moving charges.
+[Ampère: parallel currents attract](preset:PARALLEL_CURRENTS_ATTRACT) lets a proton move at 1000 m/s with a wire's
+current of 1000 A at 0.1 m: $q v B = 3.20435 \times  10^{-19} \mathrm{N}$ toward the wire. The same force away from it
+for a proton against the current. A stream of n protons a metre is a current $I_2 = n q v$. The force on a metre of it
+is $I_2 B$: $\mu_0 I_1 I_2/(2\pi  d)$ for long wires, $2.00000000109 \times  10^{-7} \mathrm{N}/\mathrm{m}$ at 1 A and 1
+m with CODATA 2018's $\mu_0$, and for two segments of 1 m 1 m apart 82.8427 nN. Ampère's own measurements were nulls,
+and the register holds the finding without a figure (D11a.9).
 
 ### Lines that close
 
-Every source of B is a current, and the field lines of a current element are circles round its line: they close. So the flux of B through any closed surface is zero, div $B = 0 (A11.9)$. Then B is the curl of a vector potential A, and div B = div curl $A = 0$ wherever A is twice continuously differentiable, by the equality of mixed partial derivatives Tier 5 used for curl grad $\phi  = 0$, computed here by nested dual numbers.
+Every source of B is a current. The field lines of a current element are circles round its line: they close. So the flux
+of B through any closed surface is zero, div $B = 0 (A11.9)$. Then B is the curl of a vector potential A, and div B =
+div curl $A = 0$ wherever A is twice continuously differentiable, by the equality of mixed partial derivatives Tier 5
+used for curl grad $\phi  = 0$, computed here by nested dual numbers.
 
-[A universe with a magnetic pole](preset:MONOPOLE_CONE) adds a source of B as a charge is of E: $B = (\mu_0/4\pi) g \hat{r}/r^2, g = 1000 A m, 1 \mathrm{T}$ at 1 cm (A11.18). The force on a proton is at right angles to $\hat{r}$, so $d^2(r^2)/\mathrm{d}t^2 = 2v^2$ and $r^2 = r_0^2 + v^2 t^2$ for a start with v across $\hat{r}$. The proton runs on a cone with its apex at the pole: after 1000 steps, 104.397 ns, it is 1.4456 cm from the pole, the calculator's $\sqrt{1 + 1.04397^2} \mathrm{cm} = 1.4456 \mathrm{cm}$, its speed $10^5 \pm  1.6 \mathrm{m}/\mathrm{s}$. No vector potential gives this B everywhere, and the sandbox refuses to draw A. No pole has been found.
+[A universe with a magnetic pole](preset:MONOPOLE_CONE) adds a source of B as a charge is of E:
+$B = (\mu_0/4\pi) g \hat{r}/r^2, g = 1000 A m, 1 \mathrm{T}$ at 1 cm (A11.18). The force on a proton is at right angles
+to $\hat{r}$, so $d^2(r^2)/\mathrm{d}t^2 = 2v^2$ and $r^2 = r_0^2 + v^2 t^2$ for a start with v across $\hat{r}$. The
+proton runs on a cone with its apex at the pole: after 1000 steps, 104.397 ns, it is 1.4456 cm from the pole, the
+calculator's $\sqrt{1 + 1.04397^2} \mathrm{cm} = 1.4456 \mathrm{cm}$, its speed $10^5 \pm  1.6 \mathrm{m}/\mathrm{s}$.
+No vector potential gives this B everywhere. The sandbox refuses to draw A. No pole has been found.
 
 ## A force that does no work
 
@@ -182,9 +262,19 @@ $$
 
 and the period $2\pi  m/(q B) = 65.5945$ ns, the same at every speed. That is why Lawrence's cyclotron could kick a proton across one gap at a fixed frequency.
 
-[A magnetic force with a part along v](preset:MAGNETIC_FORCE_DOES_WORK) gives the force 1% of its size along v (A11.18). The speed then grows as $\mathrm{d}v/\mathrm{d}t = 0.01 \Omega  v$, by $e^{0.01 \Omega  t}$: after two turns the proton moves at $1.13404 \times  10^6 \mathrm{m}/\mathrm{s}$, the calculator's $e^0.125799 = 1.13405$ times its start, and its energy has grown from $8.36311 \times  10^{-16} \mathrm{J}$ to $1.07554 \times  10^{-15} \mathrm{J}$. The Laws table reads energy not promised and names the cause.
+[A magnetic force with a part along v](preset:MAGNETIC_FORCE_DOES_WORK) gives the force 1% of its size along v (A11.18).
+The speed then grows as $\mathrm{d}v/\mathrm{d}t = 0.01 \Omega  v$, by $e^{0.01 \Omega  t}$: after two turns the proton
+moves at $1.13404 \times  10^6 \mathrm{m}/\mathrm{s}$, the calculator's $e^0.125799 = 1.13405$ times its start. Its
+energy has grown from $8.36311 \times  10^{-16} \mathrm{J}$ to $1.07554 \times  10^{-15} \mathrm{J}$. The Laws table
+reads energy not promised and names the cause.
 
-[A twisted field turns a proton and keeps its speed](preset:MAGNETIC_FORCE_DOES_NO_WORK) puts a proton among the circles of a wire of 2000 A and a uniform 10 mT across them, so that B turns from place to place: at the start $B = (0.01, 0.004, 0) T$, and q v × B with $v = (0, 2, 3) \times  10^4 \mathrm{m}/\mathrm{s}$ is $(-1.92261, 4.80653, -3.20435) \times  10^{-17} \mathrm{N}$, whose power is $2 \times  10^4 \times  300 - 3 \times  10^4 \times  200 = 0$ in q times m T/s. After 1000 steps, $50 \mu{}s$, the path has turned through every direction, and the speed's nominal value, 36055.5128 m/s, holds to $10^{-15}$ of its start; its proven range has grown to 1.7%, and the Laws table still reads energy kept.
+[A twisted field turns a proton and keeps its speed](preset:MAGNETIC_FORCE_DOES_NO_WORK) puts a proton among the circles
+of a wire of 2000 A and a uniform 10 mT across them. So that B turns from place to place: at the start
+$B = (0.01, 0.004, 0) T$, and q v × B with $v = (0, 2, 3) \times  10^4 \mathrm{m}/\mathrm{s}$ is
+$(-1.92261, 4.80653, -3.20435) \times  10^{-17} \mathrm{N}$, whose power is
+$2 \times  10^4 \times  300 - 3 \times  10^4 \times  200 = 0$ in q times m T/s. After 1000 steps, $50 \mu{}s$, the path
+has turned through every direction. The speed's nominal value, 36055.5128 m/s, holds to $10^{-15}$ of its start. Its
+proven range has grown to 1.7%. The Laws table still reads energy kept.
 
 ### The force from a Lagrangian
 
@@ -204,7 +294,13 @@ $$
 
     m a = q (−∇φ + v × curl A) = q (E + v × B).
 
-Tier 10 holds $U(q, t)$ of the places alone (A10.15). `physics/electromagnetism/charge/lagrangian.py` puts q v · A into the kinetic function Tier 10 takes by hand and $q \phi$ into U; Tier 10's Euler–Lagrange equations, every derivative by nested dual numbers, then return the Lorentz force. For a proton at (0.01, 0.02) m moving at $(10^6, 3 \times  10^5) m/\mathrm{s}$ in $E = 1000 \mathrm{V}/\mathrm{m}$ along x and $B = 1 \mathrm{T}$ with $A = \frac{1}{2} B \times  r$, the accelerations agree with $q(E + v \times  B)/m$ within their ranges: (2.88323 × 10¹³, −9.57883 × 10¹³) m/s² (`tests/test_tier11a_lagrangian.py`). The momentum conjugate to x is $p = m v + q A$: the quantity a symmetry keeps. Tier 10's trigger failed for want of A.
+Tier 10 holds $U(q, t)$ of the places alone (A10.15). `physics/electromagnetism/charge/lagrangian.py` puts q v · A into
+the kinetic function Tier 10 takes by hand and $q \phi$ into U. Tier 10's Euler–Lagrange equations, every derivative by
+nested dual numbers, then return the Lorentz force. For a proton at (0.01, 0.02) m moving at
+$(10^6, 3 \times  10^5) m/\mathrm{s}$ in $E = 1000 \mathrm{V}/\mathrm{m}$ along x and $B = 1 \mathrm{T}$ with
+$A = \frac{1}{2} B \times  r$, the accelerations agree with $q(E + v \times  B)/m$ within their ranges: (2.88323 × 10¹³,
+−9.57883 × 10¹³) m/s² (`tests/test_tier11a_lagrangian.py`). The momentum conjugate to x is $p = m v + q A$: the quantity
+a symmetry keeps. Tier 10's trigger failed for want of A.
 
 ## Four motions in fields
 
@@ -218,7 +314,14 @@ In E across B a frame moving at $u = E \times  B/B^2$ sees the electric field $E
 
 ### A balance of two forces measures a speed
 
-[Thomson's balance of E and B](preset:THOMSONS_TUBE) sets plates of $10^4 \mathrm{V}/\mathrm{m}$ and coils of 1 mT across an electron at $10^7 \mathrm{m}/\mathrm{s}$. The forces read $1.60218 \times  10^{-15} \mathrm{N}$ each way, and the electron goes straight for 5 cm: $v = E/B$. With the speed known, the deflection by E alone gives e/m. Thomson found m/e the same for every gas and every cathode metal, about a thousandth of the hydrogen ion's (D11a.10); his tables are to be read in the source, and CODATA's $e/m_e = 1.75882001076 \times  10^{11} \mathrm{C}/\mathrm{kg}$ stands in their place. The charges panel flags this electron: $\beta  = 0.0334$ is past the scene's Newtonian limit of 0.01, and the bound $1 - 1/\gamma  = 5.56 \times  10^{-4}$ is printed beside it (A11.14).
+[Thomson's balance of E and B](preset:THOMSONS_TUBE) sets plates of $10^4 \mathrm{V}/\mathrm{m}$ and coils of 1 mT
+across an electron at $10^7 \mathrm{m}/\mathrm{s}$. The forces read $1.60218 \times  10^{-15} \mathrm{N}$ each way. The
+electron goes straight for 5 cm: $v = E/B$. With the speed known, the deflection by E alone gives e/m. Thomson found m/e
+the same for every gas and every cathode metal, about a thousandth of the hydrogen ion's (D11a.10).
+
+His tables are to be read in the source, and CODATA's $e/m_e = 1.75882001076 \times  10^{11} \mathrm{C}/\mathrm{kg}$
+stands in their place. The charges panel flags this electron: $\beta  = 0.0334$ is past the scene's Newtonian limit of
+0.01. The bound $1 - 1/\gamma  = 5.56 \times  10^{-4}$ is printed beside it (A11.14).
 
 ### A balance of the weight weighs a charge
 
@@ -226,7 +329,11 @@ In E across B a frame moving at $u = E \times  B/B^2$ sees the electric field $E
 
 ### A field that grows holds a charge
 
-[A magnetic bottle: one proton held, one let out](preset:MAGNETIC_BOTTLE) puts two coils of radius 0.5 m and 150 kA, 2 × 1.7154 a apart, on one axis: $B_0 = 0.0481568 \mathrm{T}$ at the middle and 0.192626 T in a coil's plane; the axis's greatest field, 0.192636 T, lies 3 mm inside that plane, a mirror ratio of 4.00018. A charge whose gyroradius is small beside the length over which B changes keeps μ = m v⊥²/(2B) (Jackson ch. 12), and the speed is kept, so it turns back where
+[A magnetic bottle: one proton held, one let out](preset:MAGNETIC_BOTTLE) puts two coils of radius 0.5 m and 150 kA, 2 ×
+1.7154 a apart, on one axis: $B_0 = 0.0481568 \mathrm{T}$ at the middle and 0.192626 T in a coil's plane. The axis's
+greatest field, 0.192636 T, lies 3 mm inside that plane, a mirror ratio of 4.00018. A charge whose gyroradius is small
+beside the length over which B changes keeps μ = m v⊥²/(2B) (Jackson ch. 12), and the speed is kept, so it turns back
+where
 
 $$
 B = B_0/\sin^2\alpha_0 (\mathrm{closed}_{\mathrm{form}}.\mathrm{mirror}_{\mathrm{turning}}_{\mathrm{field}})
@@ -236,7 +343,24 @@ and escapes only inside the loss cone, asin √(B₀/B_max) = 29.9993°. The pro
 
 ### Three motions in one run
 
-[A proton in a dipole's field: gyration, bounce and drift](preset:AURORA) puts a dipole of $2.2 \times  10^5 A m^2$ at the origin $(B_0 = 0.022 \mathrm{T}$ on its equator at 1 m, pointing along −z) and a proton of $5 \times  10^4 \mathrm{m}/\mathrm{s}$ at 40° to the line through (1, 0, 0), a gyroradius of 1.5251 cm. To first order in that radius over the scale of B the proton circles its line in $2.9816 \mu{}s$, bounces to the latitude where $B = B_0/\sin^2 40\circ  = 2.4203 B_0, 26.249\circ, z = 0.35576 \mathrm{m}$, in $73.68 \mu{}s a$ bounce, and drifts round the dipole. The run, 2567 steps and $77 \mu{}s$, crosses the equator at $37.845 \mu{}s$ and $75.664 \mu{}s, a$ bounce 2.69% longer than the guiding centre's $73.683 \mu{}s$, turns at $z = \pm 0.3760 \mathrm{m}, 0.0202 \mathrm{m}$ beyond the calculator's mirror, and drifts 3.1° east each half bounce, 1.4 km/s against 2.82 km/s at the equator. The gap is the gyroradius. The theory wants the guiding centre's pitch angle, and the preset sets the proton's, at the outermost point of its circle, moving with the curvature drift $v_c = 3 (\rho /L) v\parallel^2/v\perp  = 2088.5 \mathrm{m}/\mathrm{s}$. In the frame of that drift the gyration speed is $v\perp  - v_c$, so the guiding centre's pitch angle is 36.94°, whose bounce is $75.491 \mu{}s$: to first order a gap of $1.597 \rho /L = 2.44$%, and the rest, 0.23%, of second order. Halving the step moves the crossing by $0.006 \mu{}s$, as $\mathrm{d}t^2$; a field 16 times stronger, $\rho /L = 0.095$%, brings the gap to 0.153%. The explainer derives the term and runs each check. Its numbers are chosen, scaled down: the Earth's moment and distance are not in the register.
+[A proton in a dipole's field: gyration, bounce and drift](preset:AURORA) puts a dipole of $2.2 \times  10^5 A m^2$ at
+the origin $(B_0 = 0.022 \mathrm{T}$ on its equator at 1 m, pointing along −z) and a proton of
+$5 \times  10^4 \mathrm{m}/\mathrm{s}$ at 40° to the line through (1, 0, 0), a gyroradius of 1.5251 cm. To first order
+in that radius over the scale of B the proton circles its line in $2.9816 \mu{}s$, bounces to the latitude where
+$B = B_0/\sin^2 40\circ  = 2.4203 B_0, 26.249\circ, z = 0.35576 \mathrm{m}$, in $73.68 \mu{}s a$ bounce, and drifts
+round the dipole. The run, 2567 steps and $77 \mu{}s$, crosses the equator at $37.845 \mu{}s$ and $75.664 \mu{}s, a$
+bounce 2.69% longer than the guiding centre's $73.683 \mu{}s$, turns at $z = \pm 0.3760 \mathrm{m}, 0.0202 \mathrm{m}$
+beyond the calculator's mirror, and drifts 3.1° east each half bounce, 1.4 km/s against 2.82 km/s at the equator. The
+gap is the gyroradius. The theory wants the guiding centre's pitch angle.
+
+The preset sets the proton's, at the outermost point of its circle, moving with the curvature drift
+$v_c = 3 (\rho /L) v\parallel^2/v\perp  = 2088.5 \mathrm{m}/\mathrm{s}$. In the frame of that drift the gyration speed
+is $v\perp  - v_c$. So the guiding centre's pitch angle is 36.94°, whose bounce is $75.491 \mu{}s$: to first order a gap
+of $1.597 \rho /L = 2.44$%, and the rest, 0.23%, of second order. Halving the step moves the crossing by $0.006 \mu{}s$,
+as $\mathrm{d}t^2$. A field 16 times stronger, $\rho /L = 0.095$%, brings the gap to 0.153%.
+
+The explainer derives the term and runs each check. Its numbers are chosen, scaled down: the Earth's moment and distance
+are not in the register.
 
 ## The step that turns a velocity
 
@@ -247,14 +371,24 @@ A force that depends on the velocity breaks the leapfrog of Tier 5: velocity Ver
     v′ = v⁻ + v⁻ × t,   v⁺ = v⁻ + v′ × s
     v_(n+½) = v⁺ + (q E/m)(dt/2),   x_(n+1) = x_n + v_(n+½) dt.
 
-The turn from $v^-$ to $v^+$ keeps the speed exactly in exact arithmetic and turns by $2 \mathrm{atan}(\Omega  \mathrm{d}t/2)$ in place of $\Omega  \mathrm{d}t$. In a uniform B with no E the orbit is a regular polygon, known in closed form (`lorentz.boris_orbit`): its vertices lie on a circle $\sqrt{1 + (\Omega  \mathrm{d}t/2)^2}$ times the true one, and it falls behind by $\Omega  \mathrm{d}t - 2 \mathrm{atan}(\Omega  \mathrm{d}t/2) a$ step.
+The turn from $v^-$ to $v^+$ keeps the speed exactly in exact arithmetic and turns by
+$2 \mathrm{atan}(\Omega  \mathrm{d}t/2)$ in place of $\Omega  \mathrm{d}t$. In a uniform B with no E the orbit is a
+regular polygon, known in closed form (`lorentz.boris_orbit`): its vertices lie on a circle
+$\sqrt{1 + (\Omega  \mathrm{d}t/2)^2}$ times the true one. It falls behind by
+$\Omega  \mathrm{d}t - 2 \mathrm{atan}(\Omega  \mathrm{d}t/2) a$ step.
 
 | $\Omega  \mathrm{d}t$ | Radius too large by | Phase lag a step | Phase lag a turn |
 |---|---|---|---|
 | 0.1 | $1.2492 \times  10^{-3}$ | $8.3209 \times  10^{-5} \mathrm{rad}$ | $5.228 \times  10^{-3} \mathrm{rad}$ |
 | 0.01 | $1.2500 \times  10^{-5}$ | $8.3332 \times  10^{-8} \mathrm{rad}$ | $5.2359 \times  10^{-5} \mathrm{rad}$ |
 
-In the cyclotron, at $\Omega  \mathrm{d}t = 0.01$, the proton returns after 629 steps to $(70.69, -0.24) \mu{}m$ moving at (999977 ± 0.36, −6771 ± 52) m/s. Boris has turned it $629 \times  2 \mathrm{atan}(0.005) = 6.289947 \mathrm{rad}$; the exact circle's $\Omega  t = 6.290009 \mathrm{rad} (\Omega  \mathrm{d}t = 0.0100000145)$ would leave $v_y$ at $-6823.7 \mathrm{m}/\mathrm{s}, 5.24 \times  10^{-5} \mathrm{rad}$ and 52 m/s away. The scene's own estimate, a shadow run at half the step (A5.6), puts ±52 m/s on $v_y$: it finds the closed form's lag. Relativity makes the true period longer by $\gamma$, and Newton's mechanics leaves out $2\pi (1 - 1/\gamma) = 3.4955 \times  10^{-5} \mathrm{rad} a$ turn at $\beta  = 0.00333564$: at this step, Boris's lag is 1.5 times what the Newtonian model itself leaves out (A11.14).
+In the cyclotron, at $\Omega  \mathrm{d}t = 0.01$, the proton returns after 629 steps to $(70.69, -0.24) \mu{}m$ moving
+at (999977 ± 0.36, −6771 ± 52) m/s. Boris has turned it $629 \times  2 \mathrm{atan}(0.005) = 6.289947 \mathrm{rad}$.
+The exact circle's $\Omega  t = 6.290009 \mathrm{rad} (\Omega  \mathrm{d}t = 0.0100000145)$ would leave $v_y$ at
+$-6823.7 \mathrm{m}/\mathrm{s}, 5.24 \times  10^{-5} \mathrm{rad}$ and 52 m/s away. The scene's own estimate, a shadow
+run at half the step (A5.6), puts ±52 m/s on $v_y$: it finds the closed form's lag. Relativity makes the true period
+longer by $\gamma$, and Newton's mechanics leaves out $2\pi (1 - 1/\gamma) = 3.4955 \times  10^{-5} \mathrm{rad} a$ turn
+at $\beta  = 0.00333564$: at this step, Boris's lag is 1.5 times what the Newtonian model itself leaves out (A11.14).
 
 In the scene a charged body is stepped by Boris apart from Tier 5's World, as Tier 9's springs hold theirs (A11.15). Its other forces, its weight, the planet's pull at its new place and its named forces, join the electric kick. A charge on a spring, or in gravitation between bodies, is refused.
 
@@ -264,19 +398,53 @@ A charge moving slowly at v makes the field $B = (\mu_0/4\pi) q v \times  \hat{r
 
 ## In the sandbox
 
-A scene of two or three axes with a body that has a mass offers the Charges page among the Readings. It lists each charged body with its charge, its electric and magnetic forces (the magnetic power reads 0 W within its range, A11.6), its speed over c with the Newtonian flag (A11.14) and every law bent (A11.18). Its controls are Scene calls: a body's charge (`set_charge`, blank takes it away), Coulomb's push between charges (`set_electrostatics`) the magnetism between moving charges (`set_magnetism_between_charges`), and a source added by kind with its numbers typed in a row in SI units (`simulation/inputs.py`, `add_source`, which makes the Scene's own `add_point_charge`, `add_shell`, `add_uniform_electric_field`, `add_uniform_magnetic_field`, `add_wire`, `add_loop` or `add_magnet` call) or taken away (`remove_source`). The page is offered in any scene of two or three axes that has a body with a mass, so that the first charge can be set from it. Three layers can be drawn over the plane or the solid, from the Show menu's "Charges and currents": the lines of E, leaving the + charges, a shell or a uniform field (crimson, an arrowhead along E); the equipotentials, nine evenly spaced values of $\phi$ between its 5th and 95th percentile over the box, in the plane through the box's middle in space; and the lines of B, closing round wires and through loops and magnets and leaving poles (blue), or across a flat scene the sense of B as dots (toward the viewer) and crosses (away), by the axes of A1.10. A charged body dragged in the view moves the lines at once: every field is that of its sources where they are now (A11.8). The lines are traced from the scene's own fields by fixed steps, from nominal samples, and a layer that cannot finish in 3 s says which lines it left out (A11.16); the numbers a person reads are the page's, with their ranges. `simulation/charge_drawing.py` traces them and `viz/charge_overlay.py` paints what it returns, so the viz package computes no field.
+A scene of two or three axes with a body that has a mass offers the Charges page among the Readings. It lists each
+charged body with its charge, its electric and magnetic forces (the magnetic power reads 0 W within its range, A11.6),
+its speed over c with the Newtonian flag (A11.14) and every law bent (A11.18). Its controls are Scene calls: a body's
+charge (`set_charge`, blank takes it away), Coulomb's push between charges (`set_electrostatics`) the magnetism between
+moving charges (`set_magnetism_between_charges`). A source added by kind with its numbers typed in a row in SI units
+(`simulation/inputs.py`, `add_source`, which makes the Scene's own `add_point_charge`, `add_shell`,
+`add_uniform_electric_field`, `add_uniform_magnetic_field`, `add_wire`, `add_loop` or `add_magnet` call) or taken away
+(`remove_source`). The page is offered in any scene of two or three axes that has a body with a mass.
 
-The Energy page needed one logged re-opening of Tier 9's reading (A9.18). The system's energy took kinetic energy alone where no field acted and no spring was held, so a scene of charges alone dropped the pair energy, $(1/2) \Sigma_i q_i \phi_j$ summed over $i \ne  j$, which is $k q_1 q_2/r$ for each pair taken once, with $q \phi$ of each fixed source beside it and no self energy. [Like charges push apart](preset:LIKE_AND_UNLIKE) and [Earnshaw's saddle](preset:EARNSHAWS_SADDLE) read their energy as broken. The check now counts the charges among what holds energy, beside the fields and the springs (`simulation/readings.py`, `_system_energies`): two $1 \mu{}C$ charges 1 m apart start at 8.98755 mJ, and both presets read their energy kept (A11.3, A11.17; `tests/test_tier11a_current_presets.py`). A scene with no charge reads as before.
+So that the first charge can be set from it. Three layers can be drawn over the plane or the solid, from the Show menu's
+"Charges and currents": the lines of E, leaving the + charges, a shell or a uniform field (crimson, an arrowhead along
+E). The equipotentials, nine evenly spaced values of $\phi$ between its 5th and 95th percentile over the box, in the
+plane through the box's middle in space. And the lines of B, closing round wires and through loops and magnets and
+leaving poles (blue), or across a flat scene the sense of B as dots (toward the viewer) and crosses (away), by the axes
+of A1.10. A charged body dragged in the view moves the lines at once: every field is that of its sources where they are
+now (A11.8).
+
+The lines are traced from the scene's own fields by fixed steps, from nominal samples. A layer that cannot finish in 3 s
+says which lines it left out (A11.16). The numbers a person reads are the page's, with their ranges.
+`simulation/charge_drawing.py` traces them and `viz/charge_overlay.py` paints what it returns. So the viz package
+computes no field.
+
+The Energy page needed one logged re-opening of Tier 9's reading (A9.18). The system's energy took kinetic energy alone
+where no field acted and no spring was held. So a scene of charges alone dropped the pair energy,
+$(1/2) \Sigma_i q_i \phi_j$ summed over $i \ne  j$, which is $k q_1 q_2/r$ for each pair taken once, with $q \phi$ of
+each fixed source beside it and no self energy. [Like charges push apart](preset:LIKE_AND_UNLIKE) and
+[Earnshaw's saddle](preset:EARNSHAWS_SADDLE) read their energy as broken. The check now counts the charges among what
+holds energy, beside the fields and the springs (`simulation/readings.py`, `_system_energies`): two $1 \mu{}C$ charges 1
+m apart start at 8.98755 mJ. Both presets read their energy kept (A11.3, A11.17;
+`tests/test_tier11a_current_presets.py`). A scene with no charge reads as before.
 
 ## What the model leaves out
 
-Fields that change in time and the currents they drive are Tier 11b's. Fields that take time to arrive, the retarded field and radiation, are Tier 11c's: until then every field is that of the sources where they are now (A11.8), and its error against the retarded field is bounded there. Matter that polarizes and conducts is Tier 11d's; a magnet here is a given dipole. Speeds near c are Tier 13b's: every charge's $\beta$ is read and flagged past 0.01 (A11.14).
+Fields that change in time and the currents they drive are Tier 11b's. Fields that take time to arrive, the retarded
+field and radiation, are Tier 11c's: until then every field is that of the sources where they are now (A11.8). Its error
+against the retarded field is bounded there. Matter that polarizes and conducts is Tier 11d's. A magnet here is a given
+dipole. Speeds near c are Tier 13b's: every charge's $\beta$ is read and flagged past 0.01 (A11.14).
 
 ## The first measurements, run
 
 Two experiments of this tier are presets of their own apparatus and their printed numbers (`simulation/presets/tier11a_history.py`, the figures in `simulation/datasets/charges_history.py`).
 
-[Coulomb's balance, three trials of 1785](preset:COULOMBS_BALANCE) sets each trial as Coulomb did. A pin's charge touches two equal pith balls, and each takes half (A11.89): $2.83498 \times  10^{-10} \mathrm{C}$, the charge whose push across the 4-pouce arm at 36° is the 1/3400 grain Coulomb's calibration gives for 36° of twist, $1.53412 \times  10^{-7} \mathrm{N}$. At 18° and 8½° the pushes read $6.21689 \times  10^{-7} \mathrm{N}$ and $2.79696 \times  10^{-6} \mathrm{N}$, twists of 145.887° and 656.340° against his 144° and 575½°.
+[Coulomb's balance, three trials of 1785](preset:COULOMBS_BALANCE) sets each trial as Coulomb did. A pin's charge
+touches two equal pith balls. Each takes half (A11.89): $2.83498 \times  10^{-10} \mathrm{C}$, the charge whose push
+across the 4-pouce arm at 36° is the 1/3400 grain Coulomb's calibration gives for 36° of twist,
+$1.53412 \times  10^{-7} \mathrm{N}$. At 18° and 8½° the pushes read $6.21689 \times  10^{-7} \mathrm{N}$ and
+$2.79696 \times  10^{-6} \mathrm{N}$, twists of 145.887° and 656.340° against his 144° and 575½°.
 
 [Millikan's drop No. 6, falling and rising](preset:MILLIKANS_DROP_FALLING_AND_RISING) gives a drop of $2.76 \mu{}m$ Stokes's drag with Cunningham's slip,
 
@@ -284,9 +452,17 @@ $$
 \zeta  = 6\pi  \eta  a/(1 + A l/a) (A11.88),
 $$
 
-with Millikan's $\eta  = 1824 \times  10^{-7}$ poise, $l/a = 0.034$ and $A = 0.874$. It falls 10.21 mm in 11.825 ± 0.025 s, beside the mean of his eighteen readings, (11.8819 ± 0.0077) s: agrees. Charged with 18, 24 and 21 e in 318 050 V/m, it rises in 76.675, 21.975 and 34.125 s, against his 80.708, 22.366 and 34.748 s. With his own e the same arithmetic gives 80.342, 22.349 and 34.971 s: his viscosity and his e are one consistent set, and the rise, a small difference of two large forces, magnifies the 0.6% between his e and the SI's sevenfold.
+with Millikan's $\eta  = 1824 \times  10^{-7}$ poise, $l/a = 0.034$ and $A = 0.874$. It falls 10.21 mm in 11.825 ± 0.025
+s, beside the mean of his eighteen readings, (11.8819 ± 0.0077) s: agrees. Charged with 18, 24 and 21 e in 318 050 V/m,
+it rises in 76.675, 21.975 and 34.125 s, against his 80.708, 22.366 and 34.748 s. With his own e the same arithmetic
+gives 80.342, 22.349 and 34.971 s: his viscosity and his e are one consistent set. The rise, a small difference of two
+large forces, magnifies the 0.6% between his e and the SI's sevenfold.
 
-Geiger and Marsden's Table II is now traced (`GEIGER_MARSDEN`). For gold, $N \sin^4(\phi /2)$ reads 28.8 at 150° and rises to 38.4 at 15°, the trend the paper calls "somewhat systematic"; from 150° to 45° it stays within 27.5 and 31.2 while N grows 43-fold. A preset of their beam waits on a step that adapts to the nucleus: at $2.06 \times  10^9 \mathrm{cm}/\mathrm{s}$ an $\alpha$ particle passes gold within 26 fm, and at a fixed step each particle takes about $10^4$ steps.
+Geiger and Marsden's Table II is now traced (`GEIGER_MARSDEN`). For gold, $N \sin^4(\phi /2)$ reads 28.8 at 150° and
+rises to 38.4 at 15°, the trend the paper calls "somewhat systematic". From 150° to 45° it stays within 27.5 and 31.2
+while N grows 43-fold. A preset of their beam waits on a step that adapts to the nucleus: at
+$2.06 \times  10^9 \mathrm{cm}/\mathrm{s}$ an $\alpha$ particle passes gold within 26 fm, and at a fixed step each
+particle takes about $10^4$ steps.
 
 ## Reference
 
@@ -329,12 +505,23 @@ Each is stated in full in `physics/assumptions/tier11a.py` and `simulation/assum
 
 ### Left out
 
-Thomson's tables of 1897 and the geomagnetic field at Copenhagen in 1820 are unread and stay out of the datasets (`docs/project/sources/TO_READ.md`). The presets the plan names and this tier has not built: `PITH_BALLS` $(a$ charge on a joint is refused, A11.15), CYCLOTRON_ACCELERATES (the Scene has no field that changes in time before Tier 11b), RUTHERFORD_GOLD_FOIL (an $\alpha$ particle of 5 MeV crosses 0.1 nm in $6.4 \times  10^{-18} \mathrm{s}$ and turns within 45 fm: at a fixed step that is about $4 \times  10^5$ steps a particle). `COULOMBS_BALANCE` holds the balls where the balance held them and reads the twist from the push: the torsion fibre is Tier 9's, and a charge held by a spring is refused $(A11.15).$ `OERSTEDS_NEEDLE` is built with three marked places for a needle and not a pivoted magnet: the Scene holds no magnet that turns, so the needle's angle is read from B at its place (the torque on a dipole is in `physics/electromagnetism/charge/dipole.py`). A source (a wire, a loop, a magnet, a shell) cannot yet be dragged in the sandbox: a charged body can, and the lines follow it.
+Thomson's tables of 1897 and the geomagnetic field at Copenhagen in 1820 are unread and stay out of the datasets
+(`docs/project/sources/TO_READ.md`). The presets the plan names and this tier has not built: `PITH_BALLS` $(a$ charge on
+a joint is refused, A11.15), CYCLOTRON_ACCELERATES (the Scene has no field that changes in time before Tier 11b),
+RUTHERFORD_GOLD_FOIL (an $\alpha$ particle of 5 MeV crosses 0.1 nm in $6.4 \times  10^{-18} \mathrm{s}$ and turns within
+45 fm: at a fixed step that is about $4 \times  10^5$ steps a particle). `COULOMBS_BALANCE` holds the balls where the
+balance held them and reads the twist from the push: the torsion fibre is Tier 9's. A charge held by a spring is refused
+$(A11.15).$ `OERSTEDS_NEEDLE` is built with three marked places for a needle and not a pivoted magnet: the Scene holds
+no magnet that turns. So the needle's angle is read from B at its place (the torque on a dipole is in
+`physics/electromagnetism/charge/dipole.py`). A source (a wire, a loop, a magnet, a shell) cannot yet be dragged in the
+sandbox: a charged body can, and the lines follow it.
 
 ### Departures from the plan
 
-1. The Scene steps charges by Boris apart from Tier 5's World (`simulation/charges.py`), so Tier 5's environment is not handed velocities; its re-opening is the separation of field kinds (A5.12).
-2. Earnshaw's saddle falls across the plane of the square; in the plane the curvature is the same in every direction (above).
+1. The Scene steps charges by Boris apart from Tier 5's World (`simulation/charges.py`), so Tier 5's environment is not
+   handed velocities. Its re-opening is the separation of field kinds (A5.12).
+2. Earnshaw's saddle falls across the plane of the square. In the plane the curvature is the same in every direction
+   (above).
 3. The field at R/2 at Plimpton and Lawton's bound is $3.94 \times  10^{-10} k Q/R^2$; the plan's $5.0 \times  10^{-10}$ is corrected (above).
 
 ### Re-openings
@@ -346,7 +533,8 @@ Thomson's tables of 1897 and the geomagnetic field at Copenhagen in 1820 are unr
 
 ### The triggers to leave
 
-`tests/test_tier11a_triggers.py` holds two strict expected failures: a magnet pushed into a ring drives no current in it (Tier 11b's trigger), and a charged gas has no temperature (Tier 12's).
+`tests/test_tier11a_triggers.py` holds two strict expected failures: a magnet pushed into a ring drives no current in it
+(Tier 11b's trigger). A charged gas has no temperature (Tier 12's).
 
 ### Concept to code
 
@@ -365,7 +553,23 @@ Thomson's tables of 1897 and the geomagnetic field at Copenhagen in 1820 are unr
 ### Literature
 
 - MIT 8.02, Electricity and Magnetism, Walter Lewin, Spring 2002: Lecture 1 (electric charge, Coulomb's law), Lecture 3 (electric flux, Gauss's law), Lecture 4 (the electrostatic potential, equipotentials), Lecture 5 (electrostatic shielding), Lecture 11 (the magnetic field, the Lorentz force), Lecture 13 (moving charges in magnetic fields: cyclotrons, mass spectrometers), Lecture 14 (the Biot–Savart law).
-- R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Vol. II: ch. 4 and 5 (electrostatics, Gauss's law, no stable equilibrium), ch. 13 and 14 (magnetostatics), ch. 15 (the vector potential), ch. 26 (the forces between moving charges), ch. 29 (charges in electric and magnetic fields).
-- D. J. Griffiths, *Introduction to Electrodynamics*, 4th ed. (2017), ch. 2, 3 and 5; J. D. Jackson, *Classical Electrodynamics*, 3rd ed. (1999), ch. 1, 5 (§5.5, the loop by elliptic integrals) and 12 (the Lagrangian of a charge).
+- R. P. Feynman, R. B. Leighton and M.
+
+  Sands, *The Feynman Lectures on Physics*, Vol. II: ch. 4 and 5 (electrostatics, Gauss's law, no stable equilibrium),
+  ch. 13 and 14 (magnetostatics), ch. 15 (the vector potential), ch. 26 (the forces between moving charges), ch. 29
+  (charges in electric and magnetic fields).
+- D. J. Griffiths, *Introduction to Electrodynamics*, 4th ed. (2017), ch. 2, 3 and 5; J. D.
+
+  Jackson, *Classical Electrodynamics*, 3rd ed. (1999), ch. 1, 5 (§5.5, the loop by elliptic integrals) and 12 (the
+  Lagrangian of a charge).
 - J. P. Boris, Proc. 4th Conf. Numerical Simulation of Plasmas (1970); H. Qin et al., *Phys. Plasmas* 20, 084503 (2013).
-- C.-A. Coulomb (1785); J. C. Maxwell (ed.), *The Electrical Researches of the Honourable Henry Cavendish* (1879); I. Falconer, arXiv:1608.01520; S. J. Plimpton and W. E. Lawton, *Phys. Rev.* 50, 1066 (1936); E. R. Williams, J. E. Faller and H. A. Hill, *Phys. Rev. Lett.* 26, 721 (1971); R. A. Millikan, *Phys. Rev.* 2, 109 (1913); S. Earnshaw, *Trans. Camb. Phil. Soc.* 7, 97 (1842).
+- C.-A. Coulomb (1785); J. C. Maxwell (ed.), *The Electrical Researches of the Honourable Henry Cavendish* (1879); I.
+  Falconer, arXiv:1608.01520; S.
+
+  J. Plimpton and W. E. Lawton, *Phys. Rev.* 50, 1066 (1936); E.
+
+  R. Williams, J. E. Faller and H. A.
+
+  Hill, *Phys. Rev. Lett.* 26, 721 (1971); R. A. Millikan, *Phys.
+
+  Rev.* 2, 109 (1913); S. Earnshaw, *Trans. Camb. Phil. Soc.* 7, 97 (1842).

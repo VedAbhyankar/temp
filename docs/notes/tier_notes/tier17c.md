@@ -2,7 +2,9 @@
 
 Onsager solved the two-dimensional Ising model exactly in 1944, and found that its spins order below $kT_c/J = 2/\ln(1 + \sqrt{2}) = 2.269185$.
 
-Tier 12 put the model's lattices on the screen and sampled them by Metropolis's flips, with Onsager's temperature given as a value to compare with. A finite lattice has no sharp transition, only a crossover whose position depends on the size, so the critical temperature is not read off a single lattice.
+Tier 12 put the model's lattices on the screen and sampled them by Metropolis's flips, with Onsager's temperature given
+as a value to compare with. A finite lattice has no sharp transition, only a crossover whose position depends on the
+size. So the critical temperature is not read off a single lattice.
 
 Tier 17c asks the question the exact solution answers: can a Monte Carlo of finite lattices find $kT_c/J$, and how far does it come, with its own statistical error?
 
@@ -14,17 +16,24 @@ $$
 U_4 = 1 - \frac{\langle m^4\rangle}{3\langle m^2\rangle^2},
 $$
 
-is a number per temperature for each lattice size. It is $2/3$ for a magnetization of fixed size and $0$ for a Gaussian one, and it is the same whatever the units of $m$ (K. Binder, Z. Phys. B 43, 119, 1981). The curves of $U_4$ for two sizes cross near the critical point.
+is a number per temperature for each lattice size. It is $2/3$ for a magnetization of fixed size and $0$ for a Gaussian
+one. It is the same whatever the units of $m$ (K. Binder, Z. Phys.
+
+B 43, 119, 1981). The curves of $U_4$ for two sizes cross near the critical point.
 
 The module, `physics/fields/monte_carlo/criticality.py`, computes the cumulant from the means of $m^2$ and $m^4$ per site, finds the crossing of two curves on a grid by linear interpolation between the grid's neighbours, and takes its standard error by the jackknife over blocks (B. Efron, 1982; A12.62).
 
-The exponent comes from the same runs: at a temperature, $\langle\lvert m\rvert\rangle$ falls as a power of the size, and the slope of its logarithm against the logarithm of the size is $-\beta/\nu$. At the critical point it is $1/8$ for the square lattice (Onsager and Yang, C. N. Yang, Phys. Rev. 85, 808, 1952).
+The exponent comes from the same runs: at a temperature, $\langle\lvert m\rvert\rangle$ falls as a power of the size.
+The slope of its logarithm against the logarithm of the size is $-\beta/\nu$. At the critical point it is $1/8$ for the
+square lattice (Onsager and Yang, C. N. Yang, Phys. Rev. 85, 808, 1952).
 
 ## The chains
 
 A chain is Tier 12's Metropolis sweep on Tier 12's periodic lattice (`physics/thermodynamics/ising.py`), read from a seeded stream of numbers in $[0, 1)$. Its first samples are discarded (2 000 sweeps of settling) and then 20 000 sweeps are sampled, one per sweep. Detailed balance of the acceptance is tested (A17c.1).
 
-A chain repeats bit for bit from its seed, so its run can be stored and reused: the run cache (`simulation/run_cache.py`) keys each chain by its size, its grid of temperatures and its sample counts, and reuses it while the code and the data it reads are unchanged.
+A chain repeats bit for bit from its seed. So its run can be stored and reused: the run cache
+(`simulation/run_cache.py`) keys each chain by its size, its grid of temperatures and its sample counts, and reuses it
+while the code and the data it reads are unchanged.
 
 ## The presets
 
@@ -45,7 +54,11 @@ Weiss's mean field puts $kT_c/J$ at $2d = 4$ on the square lattice; the crossing
 
 ## Literature
 
-- Onsager, L. (1944), "Crystal statistics. I. A two-dimensional model with an order-disorder transition", Phys. Rev. 65, 117. The exact square-lattice critical temperature, $2/\ln(1 + \sqrt{2})$. Not opened for this tier; the value is checked against its closed form in the tests (`tests/test_tier17c_criticality.py`).
+- Onsager, L. (1944), "Crystal statistics. I. A two-dimensional model with an order-disorder transition", Phys. Rev. 65,
+  117.
+
+  The exact square-lattice critical temperature, $2/\ln(1 + \sqrt{2})$. Not opened for this tier; the value is checked
+  against its closed form in the tests (`tests/test_tier17c_criticality.py`).
 - Yang, C. N. (1952), "The spontaneous magnetization of a two-dimensional Ising model", Phys. Rev. 85, 808. The exact magnetization and its exponent $\beta = 1/8$. Not opened for this tier.
 - Binder, K. (1981), "Finite size scaling analysis of Ising model block distribution functions" (cumulant and crossing), Z. Phys. B 43, 119. The cumulant $U_4$ and its crossing. Not opened for this tier.
 - Efron, B. (1982), The Jackknife, the Bootstrap and Other Resampling Plans, SIAM. The block jackknife as the module uses it. Not opened for this tier.
@@ -78,7 +91,10 @@ A gauge transformation with a function $\alpha$ on the sites, $\theta_\mu(x) \to
 
 ## The mean plaquette in two dimensions, derived
 
-The plaquette angles of a torus satisfy one identity: summed over the sites they telescope to zero, $\sum_x P(x) = 0$ exactly. In a gauge with a maximal tree of links (any $\alpha$ can set $\theta$ to zero on a tree), the $V = \text{side}^2$ plaquettes are free except for that identity, and the two holonomies round the torus integrate to a constant. So the plaquettes decouple, the weight factorises over them, and
+The plaquette angles of a torus satisfy one identity: summed over the sites they telescope to zero, $\sum_x P(x) = 0$
+exactly. In a gauge with a maximal tree of links (any $\alpha$ can set $\theta$ to zero on a tree), the
+$V = \text{side}^2$ plaquettes are free except for that identity. The two holonomies round the torus integrate to a
+constant. So the plaquettes decouple, the weight factorises over them, and
 
 $$
 Z_V = (2\pi)^{V-1} \sum_{n \in \mathbb{Z}} I_n(\beta)^V,
@@ -90,7 +106,15 @@ $$
 \langle \operatorname{Re} U_P \rangle_V = \frac{\sum_n I_n^{V-1}\,\tfrac12(I_{n-1} + I_{n+1})}{\sum_n I_n^{V}}.
 $$
 
-The $n = 0$ terms give $I_0^{V-1} I_1$ over $I_0^V$, and the $n = \pm 1$ terms are smaller by a factor of order $(I_1/I_0)^{V-1}$, so $\langle \operatorname{Re} U_P\rangle_V \to I_1(\beta)/I_0(\beta)$. That limit is the infinite lattice's value. The difference $\langle \operatorname{Re} U_P\rangle_V - I_1/I_0$ is the model error of the infinite-volume value on a torus of $V$ sites. It is not taken from a source: it is computed from the exact form, with the tails bounded. The orders beyond $N$ are bounded by $I_n \le (\beta/2)^{n} e^{\beta^2/4}/n!$, and $\sum_{n \in \mathbb{Z}} I_n = e^\beta$ (the generating function $e^{(\beta/2)(t+1/t)} = \sum_n I_n t^n$ at $t = 1$), so each tail is at most $B^{V-1} e^\beta$ with $B$ that bound at $|n| = N+1$. Both are in the code as ranges.
+The $n = 0$ terms give $I_0^{V-1} I_1$ over $I_0^V$. The $n = \pm 1$ terms are smaller by a factor of order
+$(I_1/I_0)^{V-1}$, so $\langle \operatorname{Re} U_P\rangle_V \to I_1(\beta)/I_0(\beta)$. That limit is the infinite
+lattice's value. The difference $\langle \operatorname{Re} U_P\rangle_V - I_1/I_0$ is the model error of the
+infinite-volume value on a torus of $V$ sites. It is not taken from a source: it is computed from the exact form, with
+the tails bounded.
+
+The orders beyond $N$ are bounded by $I_n \le (\beta/2)^{n} e^{\beta^2/4}/n!$, and
+$\sum_{n \in \mathbb{Z}} I_n = e^\beta$ (the generating function $e^{(\beta/2)(t+1/t)} = \sum_n I_n t^n$ at $t = 1$). So
+each tail is at most $B^{V-1} e^\beta$ with $B$ that bound at $|n| = N+1$. Both are in the code as ranges.
 
 The Bessel functions are the power series of `bessel.py`, cut where the next term is below $2^{-60}$ of the sum, the tail at most that last term. They agree with a 60-digit decimal summation of the same series in the tests.
 
@@ -116,14 +140,21 @@ On the 4 by 4 torus, where the finite-volume correction is visible:
 | 2 | 0.697650 | 0.001822 | 0.07 | 0.88 | +1.48 × 10^-3 |
 | 4 | 0.872531 | 0.000802 | 11.24 | 2.29 | +7.18 × 10^-3 |
 
-At $\beta = 4$ the finite 4 by 4 torus lies 11 standard errors from the infinite value and 2.3 from its own exact form: the model error is the difference, and the exact form takes it into account. At $\beta = 4$ the model error on 8 by 8 is $7\times10^{-6}$, or 0.016 standard errors.
+At $\beta = 4$ the finite 4 by 4 torus lies 11 standard errors from the infinite value and 2.3 from its own exact form:
+the model error is the difference. The exact form takes it into account. At $\beta = 4$ the model error on 8 by 8 is
+$7\times10^{-6}$, or 0.016 standard errors.
 
 The topological charge is an integer at every sample. It is not zero at most samples at these couplings: nonzero for 76% of the 8 by 8 samples at $\beta = 1$, 64% at $\beta = 2$ and 37% at $\beta = 4$. Its distribution is not used as a result here.
 
 ## Literature for this slice
 
-- Wilson, K. G. (1974), "Confinement of quarks", Phys. Rev. D 10, 2445. The plaquette and the action $\beta\sum(1 - \operatorname{Re} U_P)$. Not opened for this slice.
-- Metropolis, N., Rosenbluth, A. W., Rosenbluth, M. N., Teller, A. H., Teller, E. (1953), "Equation of state calculations by fast computing machines", J. Chem. Phys. 21, 1087. The acceptance $\min(1, e^{-\Delta S})$. Not opened for this slice.
+- Wilson, K. G. (1974), "Confinement of quarks", Phys. Rev. D 10, 2445.
+
+  The plaquette and the action $\beta\sum(1 - \operatorname{Re} U_P)$. Not opened for this slice.
+- Metropolis, N., Rosenbluth, A. W., Rosenbluth, M. N., Teller, A. H., Teller, E. (1953), "Equation of state
+  calculations by fast computing machines", J.
+
+  Chem. Phys. 21, 1087. The acceptance $\min(1, e^{-\Delta S})$. Not opened for this slice.
 - Abramowitz, M. and Stegun, I. A. (eds.), Handbook of Mathematical Functions, section 9.6: the power series of $I_n$, its integral, and the generating function. Not opened for this slice; the series is checked against a 60-digit summation.
 - Schwinger, J. (1962), "Gauge invariance and vacuum polarization", Phys. Rev. 128, 2425. The Schwinger model's mass gap $e/\sqrt\pi$ is the next sprint of this slice (it needs fermions). To read.
 - The large-beta expansion of $I_1/I_0$ (Hankel's asymptotic series of $I_\nu$, section 9.7 of the same handbook). The first term $1 - 1/(2\beta)$ is checked numerically in the tests. To read.
@@ -198,48 +229,54 @@ The action is even in $\phi$, so on a finite torus $\langle\phi\rangle = 0$ exac
 full one, and $\tilde G(0) = V\langle m^2\rangle$. The sample mean of $m$ is not subtracted. Its ensemble value is zero,
 and its sample value measures how long the chain stays in one vacuum: $|\langle m\rangle|$ is 0.74 to 0.88 on the
 32-site chains at $\kappa$ 0.70 to 0.76. With it subtracted, those readings fell to about 1, a figure of the chain and
-not of the field. $m^2$ and $F$ are even in $\phi$, so their means need no passage between the vacua.
+not of the field. $m^2$ and $F$ are even in $\phi$. So their means need no passage between the vacua.
 
-The Gaussian model ($\lambda = 0$) fixes the estimator: $\xi_2 = \sqrt{\kappa/(2-4\kappa)}$ on every torus, and its
+The Gaussian model ($\lambda = 0$) fixes the estimator: $\xi_2 = \sqrt{\kappa/(2-4\kappa)}$ on every torus. Its
 exponential decay length is $1/\operatorname{arccosh}((1-\kappa)/\kappa)$, which $\xi_2$ approaches as $\kappa \to 1/2$
 (0.98 at $\kappa = 0.45$; 0.84 at $\kappa = 0.2$, the dispersion's model error). At $\kappa = 0.2$ on 8 sites, twenty
 chains of 30 000 sweeps (seeds 1 to 20, 2 000 settling) give a mean of $0.4074$ with a standard error of the mean of
-$0.013$, against the exact $0.4082$; their spread, $0.059$, matches the mean jackknife error of one chain, $0.062$. One
-chain of 200 000 sweeps (seed 7) gives $0.453 \pm 0.019$, 2.4 standard errors high, and on 16 sites
-$0.30 \pm 0.11$.
+$0.013$, against the exact $0.4082$. Their spread, $0.059$, matches the mean jackknife error of one chain, $0.062$. One
+chain of 200 000 sweeps (seed 7) gives $0.453 \pm 0.019$, 2.4 standard errors high, and on 16 sites $0.30 \pm 0.11$.
 
 ### The continuum passage
 
-(A17c.7). The continuum limit is taken as $\kappa \to \kappa_c$, where $\xi_2/a$ grows without bound. The
-criterion $\xi_2/a \ge 10$ holds the O(a²) error below 1 per cent, and it is read where $\xi_2 < L/4$. On
-the disordered side the readings agree across sizes: $\xi_2 = 4.18 \pm 0.13$ on 16 sites and $4.17 \pm 0.23$ on 32 at
-$\kappa = 0.62$. Toward the crossing the box takes over. At $\kappa = 0.68$, $\xi_2/L$ is $0.862 \pm 0.019$ on 8 sites,
-$0.862 \pm 0.036$ on 16 and $0.811 \pm 0.061$ on 32: equal within their errors, as a finite-size scaling variable is at
-the critical point. At $\kappa = 0.66$ the 16-site ratio is above the 32-site one (0.552 against 0.340), and at 0.70 it
-is below (1.325 against 2.311), so the $\xi_2/L$ crossing of 16 and 32 lies between 0.68 and 0.70, consistent with
-Binder's $\kappa_c(16, 32) = 0.6850 \pm 0.0094$. Every reading from $\kappa = 0.66$ up lies above $L/4$, so no point of
-the grid meets the criterion as a continuum reading. A shortfall of $\xi_2/a$ at a finite side is not a failure of
-the passage: reaching 10 below $L/4$ needs $L \ge 40$ at this coupling. In the ordered phase $\xi_2$ grows faster
-than $L$ (49 on 16 sites and 155 on 32 at $\kappa = 0.74$), the zero mode's $\chi$ and no correlation length. The 32-site
-chain at $\kappa = 0.76$ has $\tau = 1\,792$ sweeps, and its blocks disagree ($88 \pm 101$); it is not read.
+(A17c.7). The continuum limit is taken as $\kappa \to \kappa_c$, where $\xi_2/a$ grows without bound. The criterion
+$\xi_2/a \ge 10$ holds the O(a²) error below 1 per cent. It is read where $\xi_2 < L/4$. On the disordered side the
+readings agree across sizes: $\xi_2 = 4.18 \pm 0.13$ on 16 sites and $4.17 \pm 0.23$ on 32 at $\kappa = 0.62$.
+
+Toward the crossing the box takes over. At $\kappa = 0.68$, $\xi_2/L$ is $0.862 \pm 0.019$ on 8 sites, $0.862 \pm 0.036$
+on 16 and $0.811 \pm 0.061$ on 32: equal within their errors, as a finite-size scaling variable is at the critical
+point. At $\kappa = 0.66$ the 16-site ratio is above the 32-site one (0.552 against 0.340), and at 0.70 it is below
+(1.325 against 2.311). So the $\xi_2/L$ crossing of 16 and 32 lies between 0.68 and 0.70, consistent with Binder's
+$\kappa_c(16, 32) = 0.6850 \pm 0.0094$. Every reading from $\kappa = 0.66$ up lies above $L/4$.
+
+So no point of the grid meets the criterion as a continuum reading. A shortfall of $\xi_2/a$ at a finite side is not a
+failure of the passage: reaching 10 below $L/4$ needs $L \ge 40$ at this coupling. In the ordered phase $\xi_2$ grows
+faster than $L$ (49 on 16 sites and 155 on 32 at $\kappa = 0.74$), the zero mode's $\chi$ and no correlation length. The
+32-site chain at $\kappa = 0.76$ has $\tau = 1\,792$ sweeps, and its blocks disagree ($88 \pm 101$). It is not read.
 
 ### Schaich and Loinaz (Phys. Rev. D 79, 056008 (2009), arXiv:0902.0045)
 
-Read in its abstract: the continuum critical
-coupling $\lambda_{\rm crit} = \lambda/m^2 = 10.8\,(+0.10, -0.05)$, against a previous $10.26\,(+0.08, -0.04)$, in the
-paper's normalisation, with a logarithmic dependence on the lattice coupling. The map from that normalisation to this
-parametrisation is to read, and the paper's lattice table is not transcribed here, so no comparison of $\kappa_c$
-with their figure is made yet.
+Read in its abstract: the continuum critical coupling $\lambda_{\rm crit} = \lambda/m^2 = 10.8\,(+0.10, -0.05)$, against
+a previous $10.26\,(+0.08, -0.04)$, in the paper's normalisation, with a logarithmic dependence on the lattice coupling.
+The map from that normalisation to this parametrisation is to read. The paper's lattice table is not transcribed here.
+So no comparison of $\kappa_c$ with their figure is made yet.
 
 ### Limits
 
-The runs are at one $\lambda$ and one lattice spacing; the continuum passage is not reached at the
-crossing; the finite-size extrapolation depends on $\nu = 1$ and on the form $1/L$; the U(1) links of 17c.3 and the
-three-dimensional family are not built.
+The runs are at one $\lambda$ and one lattice spacing. The continuum passage is not reached at the crossing. The
+finite-size extrapolation depends on $\nu = 1$ and on the form $1/L$. The U(1) links of 17c.3 and the three-dimensional
+family are not built.
 
 ## The Higgs slice (17c.8 to 17c.12)
 
-A unit-length complex scalar $\phi_x = e^{i\varphi_x}$ sits on each site of the torus, and the links of the gauge field are the angles of the previous section. This is the London limit: the modulus is frozen at $\rho = 1$, and the potential's minimum on the circle $|\phi| = v = 1$ lies away from zero. The module is `physics/fields/lattice/higgs.py`; the assumptions are A17c.8 to A17c.12; the saved runs are `tools/higgs_runs.py`, read by the presets [HIGGS_LINE_AT_BETA_ZERO](preset:HIGGS_LINE_AT_BETA_ZERO), [HIGGS_KAPPA_SWEEP](preset:HIGGS_KAPPA_SWEEP) and [HIGGS_ELITZUR_ZERO](preset:HIGGS_ELITZUR_ZERO).
+A unit-length complex scalar $\phi_x = e^{i\varphi_x}$ sits on each site of the torus. The links of the gauge field are
+the angles of the previous section. This is the London limit: the modulus is frozen at $\rho = 1$. The potential's
+minimum on the circle $|\phi| = v = 1$ lies away from zero. The module is `physics/fields/lattice/higgs.py`.
+
+The assumptions are A17c.8 to A17c.12. The saved runs are `tools/higgs_runs.py`, read by the presets
+[HIGGS_LINE_AT_BETA_ZERO](preset:HIGGS_LINE_AT_BETA_ZERO), [HIGGS_KAPPA_SWEEP](preset:HIGGS_KAPPA_SWEEP) and
+[HIGGS_ELITZUR_ZERO](preset:HIGGS_ELITZUR_ZERO).
 
 ### The action, derived
 
@@ -255,15 +292,27 @@ $$
 S = \beta \sum_x (1 - \cos P(x)) - \kappa \sum_{x,\mu} \cos\big(\theta_\mu(x) + \varphi_{x+\mu} - \varphi_x\big), \qquad \beta = \frac{1}{e^2 a^2}, \quad \kappa = K.
 $$
 
-In two dimensions $K$ is dimensionless, so $\kappa$ does not depend on $a$, and only $\beta$ grows as $a \to 0$. The Boltzmann weight is $e^{-S}$, so $\kappa > 0$ favours alignment of neighbouring scalars along a link. The tree-level photon mass, from the same Lagrangian at $v = 1$, is $m_\gamma^2 = e^2 K$, so $m_\gamma a = \sqrt{\kappa/\beta}$: a leading order, whose loop corrections are its model error and are not computed here.
+In two dimensions $K$ is dimensionless, so $\kappa$ does not depend on $a$. Only $\beta$ grows as $a \to 0$. The
+Boltzmann weight is $e^{-S}$, so $\kappa > 0$ favours alignment of neighbouring scalars along a link. The tree-level
+photon mass, from the same Lagrangian at $v = 1$, is $m_\gamma^2 = e^2 K$, so $m_\gamma a = \sqrt{\kappa/\beta}$: a
+leading order, whose loop corrections are its model error and are not computed here.
 
 ### Gauge covariance
 
-The gauge function $\alpha(x)$ acts as $\varphi_x \to \varphi_x + \alpha(x)$ and $\theta_\mu(x) \to \theta_\mu(x) + \alpha(x) - \alpha(x+\mu)$, the convention of u1_lattice. The hop's angle is unchanged, since the $\alpha$ terms cancel, so the action is invariant in exact arithmetic. The check on an 8 by 8 configuration (seed 5) moves every link and scalar, by up to 5.8 and 5.5 rad, and the printed change of the action is zero to the last bit of the sum: each plaquette's cosine moves by up to $2 \times 10^{-15}$, below the spacing of the sum. The tests hold the action to $10^{-12}$ per site on 4 by 4 and 5 by 5 configurations.
+The gauge function $\alpha(x)$ acts as $\varphi_x \to \varphi_x + \alpha(x)$ and
+$\theta_\mu(x) \to \theta_\mu(x) + \alpha(x) - \alpha(x+\mu)$, the convention of u1_lattice. The hop's angle is
+unchanged, since the $\alpha$ terms cancel. So the action is invariant in exact arithmetic. The check on an 8 by 8
+configuration (seed 5) moves every link and scalar, by up to 5.8 and 5.5 rad. The printed change of the action is zero
+to the last bit of the sum: each plaquette's cosine moves by up to $2 \times 10^{-15}$, below the spacing of the sum.
+The tests hold the action to $10^{-12}$ per site on 4 by 4 and 5 by 5 configurations.
 
 ### Elitzur's zero
 
-Elitzur's theorem says that a gauge-variant local operator has zero expectation value in a lattice gauge theory (Elitzur 1975, to read). The one-point function $\langle\operatorname{Re}\phi_x\rangle$ is gauge variant. The orbit average in the code, $\frac{1}{n}\sum_k \cos(\varphi + 2\pi k/n)$ over the copies of a configuration shifted by a constant gauge angle, is zero by the identity $\sum_k \cos(\varphi + 2\pi k/n) = 0$ for $n \geq 2$. It is zero by construction and tests no ensemble; the code reads $3 \times 10^{-17}$ for eight copies.
+Elitzur's theorem says that a gauge-variant local operator has zero expectation value in a lattice gauge theory (Elitzur
+1975, to read). The one-point function $\langle\operatorname{Re}\phi_x\rangle$ is gauge variant. The orbit average in
+the code, $\frac{1}{n}\sum_k \cos(\varphi + 2\pi k/n)$ over the copies of a configuration shifted by a constant gauge
+angle, is zero by the identity $\sum_k \cos(\varphi + 2\pi k/n) = 0$ for $n \geq 2$. It is zero by construction and
+tests no ensemble. The code reads $3 \times 10^{-17}$ for eight copies.
 
 The ensemble is tested by the single-flip chain alone. At $\kappa = 1.5$ on the 8 by 8 torus, 6000 sweeps after 1000 settling, with the seed fixed in the record:
 
@@ -313,17 +362,42 @@ The kappa sweep at $\beta = 1$ on the 8 by 8 torus (orbit moves on: the observab
 | 2.0 | 4.556 | 0.041 | 1.414 |
 | 3.0 | 7.204 | 0.049 | 1.732 |
 
-The line's decay length grows with $\kappa$, while the tree-level length $1/(m_\gamma a) = \sqrt{\beta/\kappa}$ falls: the two trends are opposite, and the tree level is a different quantity from the line's. The fits assume the pure exponential, and their errors do not include the covariance between distances.
+The line's decay length grows with $\kappa$, while the tree-level length $1/(m_\gamma a) = \sqrt{\beta/\kappa}$ falls:
+the two trends are opposite, and the tree level is a different quantity from the line's. The fits assume the pure
+exponential. Their errors do not include the covariance between distances.
 
-The connected correlators of the plaquette $\cos P(x)$ and of the hop, at distances 1 to 4, are flat. Their values lie between $-0.008$ and $+0.003$, the scale of $1/V$. Each sample's mean is subtracted before averaging, so the sum of a connected correlator over every displacement on the torus is zero exactly, and every distance carries an offset of order $-\operatorname{var}/V$ (the variance of $\cos P$ over $V - 1 = 63$; without the scalar at $\beta = 1$ the variance is $(1 + I_2(1)/I_0(1))/2 - (I_1(1)/I_0(1))^2 = 0.354$, so the offset is $-0.0056$). The plaquette $\cos P$ is even under charge conjugation ($\theta \to -\theta$, $\varphi \to -\varphi$, so $P \to -P$), while the photon's field strength, $\sin P$ at leading order, is odd: this channel is not the photon's, and a photon correlator would use $\sin P$ or the plaquette angle summed over a time slice. The record's plaquette cosh fit (A17c.11) is refused at $\kappa \geq 1$, since its minimum lies at the edge of the mass grid. At $\kappa = 0.5$ it returns $0.31 \pm 0.08$, a rate read from values that do not decay in the data. No photon mass and no plaquette-channel rate is claimed. The 8 by 8 torus does not resolve a decay of the plaquette channel at $\beta = 1$.
+The connected correlators of the plaquette $\cos P(x)$ and of the hop, at distances 1 to 4, are flat. Their values lie
+between $-0.008$ and $+0.003$, the scale of $1/V$. Each sample's mean is subtracted before averaging. So the sum of a
+connected correlator over every displacement on the torus is zero exactly. Every distance carries an offset of order
+$-\operatorname{var}/V$ (the variance of $\cos P$ over $V - 1 = 63$; without the scalar at $\beta = 1$ the variance is
+$(1 + I_2(1)/I_0(1))/2 - (I_1(1)/I_0(1))^2 = 0.354$, so the offset is $-0.0056$).
+
+The plaquette $\cos P$ is even under charge conjugation ($\theta \to -\theta$, $\varphi \to -\varphi$, so $P \to -P$),
+while the photon's field strength, $\sin P$ at leading order, is odd: this channel is not the photon's. A photon
+correlator would use $\sin P$ or the plaquette angle summed over a time slice. The record's plaquette cosh fit (A17c.11)
+is refused at $\kappa \geq 1$, since its minimum lies at the edge of the mass grid. At $\kappa = 0.5$ it returns
+$0.31 \pm 0.08$, a rate read from values that do not decay in the data. No photon mass and no plaquette-channel rate is
+claimed.
+
+The 8 by 8 torus does not resolve a decay of the plaquette channel at $\beta = 1$.
 
 ### The passage to zero spacing (A17c.12)
 
-The passage $a \to 0$ at fixed physical length is named, and its criterion is written as two labelled choices: a correlation length of at least 3 sites, and a torus side of at least 4 correlation lengths. They are not derived. Their orders are the ones they are read against: the lattice artefact $(a/\xi)^2 = 0.11$ at $\xi = 3$ sites, and the torus's leading finite-size term $e^{-L/\xi} = e^{-4} = 0.018$ at $L = 4\xi$. The criterion applies only to the photon's length, and no run here gives one, so no continuum value is given, and the passage is open.
+The passage $a \to 0$ at fixed physical length is named. Its criterion is written as two labelled choices: a correlation
+length of at least 3 sites. A torus side of at least 4 correlation lengths. They are not derived. Their orders are the
+ones they are read against: the lattice artefact $(a/\xi)^2 = 0.11$ at $\xi = 3$ sites.
+
+The torus's leading finite-size term $e^{-L/\xi} = e^{-4} = 0.018$ at $L = 4\xi$. The criterion applies only to the
+photon's length. No run here gives one. So no continuum value is given, and the passage is open.
 
 ### The saved record
 
-`tools/higgs_runs.py` writes `simulation/presets/runs/HIGGS_LINE_AND_PLAQUETTE.json` with the SHA-256 of the code it depends on (higgs.py, u1_lattice.py, bessel.py, montecarlo.py and the tool itself). The record's code hash is `f69d6cb13ab3df66084750663d9521188cb97141a1e3330ab1e5409adc7bd51d`. A slow test (`tests/test_tier17c_higgs_runs.py`) reruns the record's check chain, a 4 by 4 torus at $\beta = 1$ and $\kappa = 1$, bit for bit, and fails if the hash no longer matches. `python tools/higgs_runs.py --analyse` prints the tables from the record, and a full run takes about ten minutes.
+`tools/higgs_runs.py` writes `simulation/presets/runs/HIGGS_LINE_AND_PLAQUETTE.json` with the SHA-256 of the code it
+depends on (higgs.py, u1_lattice.py, bessel.py, montecarlo.py and the tool itself). The record's code hash is
+`f69d6cb13ab3df66084750663d9521188cb97141a1e3330ab1e5409adc7bd51d`. A slow test (`tests/test_tier17c_higgs_runs.py`)
+reruns the record's check chain, a 4 by 4 torus at $\beta = 1$ and $\kappa = 1$, bit for bit, and fails if the hash no
+longer matches. `python tools/higgs_runs.py --analyse` prints the tables from the record. A full run takes about ten
+minutes.
 
 ### Literature for this slice
 
@@ -335,8 +409,11 @@ The passage $a \to 0$ at fixed physical length is named, and its criterion is wr
 ### Limits
 
 - The London limit only: the modulus is frozen at 1, and no radial mode is sampled.
-- Two dimensions, one torus: the 8 by 8 torus is the only size of the sweep, and the side criterion of A17c.12 holds on it only for correlation lengths of 2 sites or less, below the 3 sites of the other, so the two cannot hold together on a side under 12. No continuum or thermodynamic limit is run.
-- The line's decay length is a rate of the line and no photon's length; the tree-level mass is a leading order whose model error is not computed.
+- Two dimensions, one torus: the 8 by 8 torus is the only size of the sweep. The side criterion of A17c.12 holds on it
+  only for correlation lengths of 2 sites or less, below the 3 sites of the other. So the two cannot hold together on a
+  side under 12. No continuum or thermodynamic limit is run.
+- The line's decay length is a rate of the line and no photon's length. The tree-level mass is a leading order whose
+  model error is not computed.
 - The plaquette channel's connected correlators are at the $1/V$ offset at every $\kappa$ measured, so no plaquette-channel mass is resolved.
 - The instantons, the integer topological charge of u1_lattice, are present in the samples and are not separated.
 - The XY limit ($\beta \to \infty$) is not run.

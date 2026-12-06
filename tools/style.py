@@ -2,6 +2,9 @@
 
     python3 tools/style.py scan      every tracked text file; exit 1 on a hit, each listed as file:line
     python3 tools/style.py ste [--summary] PATH...   Simplified Technical English breaks: file, line, rule, sentence
+    python3 tools/style.py ste --raw PATH...         each break with the raw sentence as written
+    python3 tools/style.py ste-apply PAIRS.json [BASEDIR]  apply {"FILE": [[OLD, NEW], ...]}; rewraps changed blocks
+    python3 tools/style.py ste-split PATH...         mechanical pass: split at semicolons, split paragraphs over 6
 
 The scan finds:
 
@@ -27,6 +30,8 @@ over two lines is found. The rule follows UniverseBuilder's tools/checks/style.p
 import re
 import subprocess
 import sys
+import textwrap
+import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -304,6 +309,7 @@ STE_WORDS = {
 STE_FILLER = ["basically", "simply", "note that", "it is important to", "in fact", "of course", "clearly",
               "obviously", "essentially", "actually", "just"]
 STE_ADJ = {  # a participle that acts as an adjective or a name, not a passive verb
+    "gone", "labelled", "unchanged", "undecided", "unverified", "unresolved", "unstated", "unmeasured", "unaffected", "unbroken",
     "based", "closed", "open", "given", "fixed", "bounded", "unbounded", "connected", "related", "supposed",
     "used", "named", "called", "scaled", "coupled", "damped", "driven", "isolated", "equal", "tired",
     "excited", "interested", "limited", "unlimited", "complete", "completed", "finished", "defined",
@@ -549,10 +555,252 @@ def ste_main(args):
     return 1 if total else 0
 
 
+# --- STE helpers for lanes: `ste --raw`, `ste-apply PAIRS.json`, `ste-split PATH...` ---
+_FENCE = re.compile(r"^\s*(```|~~~)")
+
+
+def blocks(lines):
+    """(start, end, kind) of each prose paragraph, kind 'item' or 'para'; other lines untouched."""
+    out, i, fence, math = [], 0, None, False
+    if lines and lines[0].strip() == '---':
+        for j in range(1, len(lines)):
+            if lines[j].strip() == '---':
+                i = j + 1
+                break
+    cur = None
+    def flush(end):
+        nonlocal cur
+        if cur:
+            out.append((cur[0], end, cur[1]))
+        cur = None
+    n = i
+    while n < len(lines):
+        line = lines[n]; st = line.strip()
+        if fence or _FENCE.match(line):
+            flush(n)
+            if fence and st.startswith(fence):
+                fence = None
+            elif not fence:
+                fence = _FENCE.match(line).group(1)
+            n += 1; continue
+        if st.count('$$') % 2 == 1:
+            flush(n); math = not math; n += 1; continue
+        if math or not st or st.startswith(('#', '>', '|', '<', '---', '***', '![', ':::')) or line.startswith('    ') and cur is None and not re.match(r"\s*([-*+]|\d+[.)])\s", line):
+            flush(n); n += 1; continue
+        if re.match(r"\s*([-*+]|\d+[.)])\s+", line):
+            flush(n); cur = (n, 'item')
+        elif cur is None:
+            cur = (n, 'para')
+        n += 1
+    flush(n)
+    return out
+
+
+def protect_split(text):
+    """Split at '; ' outside code, parens, brackets and quotes, where both sides are clauses of 4 words or more."""
+    out, depth, code, quote, i, last = [], 0, False, False, 0, 0
+    res = ''
+    segs = []
+    for k, ch in enumerate(text):
+        if ch == '`':
+            code = not code
+        elif not code:
+            if ch in '([':
+                depth += 1
+            elif ch in ')]':
+                depth = max(0, depth - 1)
+            elif ch == '"':
+                quote = not quote
+            elif ch == '$':
+                code = code
+        if ch == ';' and not code and depth == 0 and not quote and text[k + 1:k + 2] == ' ':
+            segs.append(k)
+    if not segs:
+        return text
+    pieces, prev = [], 0
+    for k in segs:
+        pieces.append(text[prev:k]); prev = k + 2
+    pieces.append(text[prev:])
+    res = pieces[0]
+    for p in pieces[1:]:
+        left = re.split(r"[.!?:]\s", res)[-1]
+        right = re.split(r";\s|[.!?]\s", p)[0]
+        if len(STE_WORD.findall(left)) >= 4 and len(STE_WORD.findall(right)) >= 4 and p[:1].isalpha():
+            res += '. ' + p[0].upper() + p[1:]
+        else:
+            res += '; ' + p
+    return res
+
+
+
+
+def _wrap(text, width, initial, subsequent):
+    """Wrap `text` at `width` without a break inside link text, a code span or math."""
+    def keep(m):
+        return m.group(0).replace(" ", "\x00")
+    guarded = re.sub(r"\[[^\]\n]*\]|`[^`]*`|\$[^$]*\$", keep, text)
+    lines = textwrap.wrap(guarded, width=width, initial_indent=initial, subsequent_indent=subsequent,
+                          break_long_words=False, break_on_hyphens=False)
+    return [l.replace("\x00", " ") for l in lines]
+
+
+def _ste_rewrap(lines, width=120):
+    """Rewrap each prose block of `lines` that has a line over `width` columns."""
+    new = list(lines)
+    for start, end, kind in reversed(blocks(lines)):
+        chunk = lines[start:end]
+        if all(len(l) <= width for l in chunk):
+            continue
+        m = re.match(r"(\s*)(([-*+]|\d+[.)])\s+)?", chunk[0])
+        indent, marker = m.group(1), m.group(2) or ""
+        body = " ".join(l.strip() for l in chunk)
+        body = body[len(marker.strip()):].lstrip() if marker else body
+        cont = indent + " " * len(marker)
+        new[start:end] = _wrap(body, width, indent + marker, cont)
+    return new
+
+
+_SUBJECT_START = (
+    "the", "a", "an", "it", "its", "this", "that", "these", "those", "each", "every", "no", "all", "both", "we",
+    "they", "he", "she", "there", "one", "two", "three", "his", "her", "their", "our", "any", "some", "both", "only",
+)
+
+
+def clause_split(text):
+    """Split a sentence at ', and|but|so ' when a subject starts the next clause and both sides are 6 words or more.
+    Skips code spans, math, brackets and quotes."""
+    out, depth, code, quote, math, last = [], 0, False, False, False, 0
+    cuts = []
+    for k, ch in enumerate(text):
+        if ch == "`":
+            code = not code
+        elif ch == "$":
+            math = not math
+        elif code or math:
+            continue
+        elif ch in "([":
+            depth += 1
+        elif ch in ")]":
+            depth = max(0, depth - 1)
+        elif ch == '"':
+            quote = not quote
+        elif ch == "," and depth == 0 and not quote:
+            m = re.match(r", (and|but|so) ([A-Za-z]+)", text[k:])
+            if m and m.group(2).lower() in _SUBJECT_START:
+                cuts.append((k, k + m.end(1), m.group(1)))
+    res, prev, cap = "", 0, False
+    for k, e, conj in cuts:
+        left = text[prev:k]
+        right_sent = re.split(r"[.!?]\s", text[e:])[0]
+        left_sent = re.split(r"[.!?:]\s", text[:k])[-1]
+        if len(STE_WORD.findall(left_sent)) >= 6 and len(STE_WORD.findall(right_sent)) >= 6:
+            seg = text[prev:k]
+            if cap:
+                seg = seg[:1].upper() + seg[1:]
+            res += seg + "."
+            if conj == "and":
+                res += " "
+                cap = True
+            else:
+                res += " " + conj.capitalize() + " "
+                cap = False
+            prev = e + 1
+    seg = text[prev:]
+    if cap:
+        seg = seg[:1].upper() + seg[1:]
+    return res + seg
+
+
+def ste_raw(paths):
+    """Each break with the sentence as written (no markup cleaned): [rules] file:line sentence."""
+    total = 0
+    for p in _ste_paths(paths):
+        if any(part in p.as_posix() for part in STE_SKIP):
+            continue
+        text = p.read_text(encoding="utf-8")
+        for line, procedural, par in _ste_paragraphs(text):
+            raws = [x.strip() for x in re.split(r"(?<=[.!?])\s+(?=[A-Z\"(`*_\[])", par) if x.strip()]
+            sents = _ste_sentences(_ste_clean(par))
+            if len(sents) > 6:
+                print(f"{p}:{line} PARAGRAPH {len(sents)}")
+                total += 1
+            for r in raws:
+                rules = _ste_sentence_rules(_ste_clean(r), procedural)
+                if rules:
+                    total += 1
+                    print(f"[{','.join(x.split(':')[0] for x in rules)}] {p}:{line} {r}")
+    print(f"{total} breaks")
+    return 1 if total else 0
+
+
+def ste_apply(pairs_file, base=""):
+    """Apply {"FILE": [[OLD, NEW], ...]}: OLD matches with any run of whitespace; changed blocks are rewrapped.
+    FILE is read under `base` when one is given."""
+    pairs = json.loads(Path(pairs_file).read_text(encoding="utf-8"))
+    done = missing = 0
+    for name, items in pairs.items():
+        name = str(Path(base) / name)
+        text = Path(name).read_text(encoding="utf-8")
+        for old, new in items:
+            pat = r"\s+".join(re.escape(w) for w in old.split())
+            text, k = re.subn(pat, lambda m: new, text, count=1)
+            if k:
+                done += 1
+            else:
+                missing += 1
+                print(f"MISSING in {name}: {old[:80]}")
+        Path(name).write_text("\n".join(_ste_rewrap(text.split("\n"))), encoding="utf-8")
+    print(f"{done} applied, {missing} missing")
+    return 1 if missing else 0
+
+
+def ste_split(paths):
+    """Mechanical pass: split sentences over the limit at semicolons (clauses of 4 words or more), split paragraphs of
+    more than 6 sentences into groups of 5, rewrap at 120 columns."""
+    for p in _ste_paths(paths):
+        if any(part in p.as_posix() for part in STE_SKIP):
+            continue
+        lines = p.read_text(encoding="utf-8").split("\n")
+        new = list(lines)
+        for start, end, kind in reversed(blocks(lines)):
+            chunk = lines[start:end]
+            m = re.match(r"(\s*)(([-*+]|\d+[.)])\s+)?", chunk[0])
+            indent, marker = m.group(1), m.group(2) or ""
+            body = " ".join(l.strip() for l in chunk)
+            if marker and body.startswith(marker.strip()):
+                body = body[len(marker.strip()):].lstrip()
+            sents = _ste_sentences(_ste_clean(body))
+            procedural = kind == "item" and marker[:1].isdigit()
+            long_ = any("length" in _ste_sentence_rules(x, procedural) for x in sents)
+            body2 = clause_split(protect_split(body)) if long_ else body
+            raw = [x for x in re.split(r"(?<=[.!?])\s+(?=[A-Z\"(])", body2) if x]
+            if len(_ste_sentences(_ste_clean(body2))) > 6 and len(raw) > 6:
+                paras = [" ".join(raw[j:j + 5]) for j in range(0, len(raw), 5)]
+            else:
+                paras = [body2]
+            if body2 == body and len(paras) == 1:
+                continue
+            cont = indent + " " * len(marker)
+            out = []
+            for pi, ptext in enumerate(paras):
+                if pi:
+                    out.append("")
+                out += _wrap(ptext, 120, (indent + marker) if pi == 0 else cont, cont)
+            new[start:end] = out
+        p.write_text("\n".join(new), encoding="utf-8")
+    return 0
+
+
 def main(argv):
     """Run the scan `argv` asks for, print each hit and their count; the exit code."""
     if argv[1:2] == ["ste"]:
+        if "--raw" in argv:
+            return ste_raw([a for a in argv[2:] if a != "--raw"])
         return ste_main(argv[2:])
+    if argv[1:2] == ["ste-apply"] and len(argv) in (3, 4):
+        return ste_apply(argv[2], argv[3] if len(argv) == 4 else "")
+    if argv[1:2] == ["ste-split"]:
+        return ste_split(argv[2:])
     if argv[1:] != ["scan"]:
         print(__doc__)
         return 2
