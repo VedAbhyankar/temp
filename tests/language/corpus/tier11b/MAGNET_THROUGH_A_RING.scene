@@ -1,14 +1,23 @@
 scene "A magnet through a ring: the EMF is -dΦ/dt"
-axes 1
+  description "A 1 A m² magnet carried at 1 m/s through a 5 cm copper ring: the current swings one way as the magnet comes, the other as it goes, and pushes back on it."
+  follow Magnet
+  view horizontal
+
 tier 11b
+
+axes 1
 step 2e-05 s
 
 body Magnet
   x 0.15 m
   v -1.0 m/s
   a 0.0 m/s^2
+ring Ring
+  centre 0.0 m
+  radius 0.05 m
+  wire_radius 0.001 m
+carry_magnet "Magnet's moment"
+  moment 1.0 m^2 A
+  carried_by Magnet
 
-# not yet: add_ring('Ring')
-# not yet: carry_magnet("Magnet's moment", 'obj1')
 stop at 0.3 s
-

@@ -24,6 +24,7 @@ import math
 from dataclasses import replace
 from pathlib import Path
 
+from mathematics import numbers
 from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Quantity
 from physics.analytical import noether
 from physics.analytical.coordinates import State
@@ -79,8 +80,13 @@ def _groups(world, scene, names):
                                                 turning["orientation"].upper, DIMENSIONLESS))
                     v.append(Quantity.from_ends(turning["omega"].value, turning["omega"].lower,
                                                 turning["omega"].upper, group.q_dot[2].dimension))
+            for coordinate in group.system.coordinates.names[len(x):]:  # decision A10.3: a ring's charge and current
+                current = scene.induction().rings[coordinate[:-2]].ring.current
+                x.append(0.0 * current * SECOND)  # Q enters L through Q_dot alone
+                v.append(current)
             states.append((x, v, Quantity(_float(scene.time), SECOND)))
-        found.append((" and ".join(group.names), group.system, states))
+        label = " and ".join(group.names) or " and ".join(group.system.coordinates.names)
+        found.append((label, group.system, states))
     return found
 
 
@@ -257,6 +263,8 @@ def symmetries(world, system, states):
             continue
         verdict = noether.verdict(system, family, judged)
         kept = f"p_{action.AXIS_NAMES[axis]}"
+        verdict, kept = _by_rayleigh(system, states, verdict, kept, [i for i, name in enumerate(
+            system.coordinates.names) if name.endswith(f".{action.AXIS_NAMES[axis]}")])
         if forced:  # decision A10.2: Q is no pair of equal and opposite forces (A11.13), so it moves p
             verdict, kept = _by_q(verdict, kept, system)
         a, b = _drift(system, family, states)
@@ -264,10 +272,11 @@ def symmetries(world, system, states):
     for i, (name, dimension) in enumerate(zip(system.coordinates.names, system.coordinates.dimensions)):
         if dimension == METRE:
             continue  # a place's component: its translation is judged above
-        shift = noether.Shift(i, f"a shift of the angle {name}")
+        shift = noether.Shift(i, f"a shift of the {'charge' if name.endswith('.Q') else 'angle'} {name}")
         verdict = noether.verdict(system, shift, judged)
+        verdict, kept = _by_rayleigh(system, states, verdict, f"p_{name}", [i])
         a, b = _drift(system, shift, states)
-        rows.append((shift.name, verdict, f"p_{name}", a, b))
+        rows.append((shift.name, verdict, kept, a, b))
     if world.axes >= 2:
         anchors = [a for a in world.anchors]
         centre = None
@@ -283,6 +292,26 @@ def symmetries(world, system, states):
             a, b = _drift(system, family, states)
             rows.append((family.name, verdict, kept, a, b))
     return rows
+
+
+def _by_rayleigh(system, states, verdict, kept, indices):
+    """A symmetry of L whose momentum the Rayleigh force moves (decision A10.3): the force -dR/dq_dot has a part along
+    the shift at the start or the stop. A dashpot between two bodies has none along a translation; a drag has."""
+    if getattr(system, "rayleigh", None) is None or verdict.startswith(noether.BROKEN):
+        return verdict, kept
+    for q, q_dot, t in (states[0], states[-1]):
+        qf, vf = [_float(x) for x in q], [_float(x) for x in q_dot]
+        total, scale = 0.0, 0.0
+        for i in indices:
+            tag = numbers.new_tag(False)
+            v = list(vf)
+            v[i] = numbers.seeded(v[i], 1.0, tag)
+            force = numbers.slope(system.rayleigh(qf, v, _float(t), system.p(False)), tag)
+            total += _float(force)
+            scale = max(scale, abs(_float(force)))
+        if abs(total) > 1e-9 * max(scale, 1e-300) and scale > 0.0:
+            return f"{verdict} by L alone, broken by the Rayleigh force", f"nothing: the Rayleigh force moves {kept}"
+    return verdict, kept
 
 
 def _by_q(verdict, kept, system):
@@ -328,6 +357,36 @@ def _verdict(verdict):
     if head == noether.EVIDENCE:
         return f"evidence A10.13{tail}"
     return f"broken{tail}"
+
+
+def circuits(world, groups):
+    """Tier 11b (decision A10.3): each ring a coordinate Q with Q_dot = I; L, R, the Euler-Lagrange equations, and the
+    flux linkage p_Q = dL/dQ_dot = L_s I + Phi at the last state of the run."""
+    sign = next((p.data["sign"] for p in world.nonvariational if p.kind == "lenz reversed"), 1.0)
+    pairs = [("L", "sum 1/2 m |v|^2 + sum_i [1/2 L_i Q_dot_i^2 + Q_dot_i Phi_i(x)], Phi_i the flux of the carried "
+                   "magnets through ring i (A11.19)"),
+             ("R", f"sum 1/2 s R_i Q_dot_i^2 + sum 1/2 s (B l)^2 / R v^2 (bars on rails), s = {sign:g} "
+                   + ("(ours)" if sign > 0 else "(Lenz reversed, A11.21: R feeds energy in)")),
+             ("Euler-Lagrange", "d/dt (L_i I_i + Phi_i) = -s R_i I_i: Faraday's law, L_i I_dot_i + s R_i I_i = "
+                                "-dPhi_i/dt (A11.20); m x_ddot = sum_i I_i dPhi_i/dx: the push on the magnet (A11.30)"),
+             ("Q", "cyclic: L holds Q_dot alone, so p_Q = L_i I_i + Phi_i, the flux linkage, is kept by L; the "
+                   "resistance takes it"),
+             ("step", "the engine's induction (A11.28, A11.30): the push lags the EMF by one step, so the "
+                      "Euler-Lagrange check is read after the first step")]
+    lines = table.keys(pairs)
+    rows = []
+    for label, system, states in groups:
+        names = system.coordinates.names
+        if not any(n.endswith(".Q") for n in names):
+            continue
+        q, q_dot, t = states[-1]
+        p = system.momenta(q, q_dot, t)
+        for i, n in enumerate(names):
+            if n.endswith(".Q") and p is not None:
+                rows.append((n[:-2], _shown(q_dot[i]), _shown(p[i]), f"t = {_float(t):g} s"))
+    if rows:
+        lines += [""] + table.columns(("ring", "I A", "p_Q = L I + Phi Wb", "at"), rows)
+    return lines
 
 
 def _name(symmetry):
@@ -449,6 +508,8 @@ def report(world, scene=None, names=None):
         sections.append(("Contacts (unilateral constraints)", contacts(world, scene, names)))
     if action.charged_names(world):  # Tier 11a (decision A9.2)
         sections.append(("Charges in fields (Lorentz)", charges_in_fields(world, groups)))
+    if any(t.kind == "ring" for t in world.terms) or any(p.kind == "rails drag" for p in world.nonvariational):
+        sections.append(("Circuits (Faraday)", circuits(world, groups)))  # Tier 11b (decision A10.3)
     sections.append(("Phase space (Hamilton)", phase_space(world, groups, scene)))
     sections.append(("Well-posedness", _posedness(world, groups)))
     sections.append(("Constraints", _constraints(world)))
@@ -798,7 +859,8 @@ def work_and_energy(world, groups, scene=None, names=None):
                     "forward Euler drift, 1/2 m g^2 t h in a uniform field; step not variational"
                     if named is not None and abs(e1 - e0) > 1e-9 * max(abs(e0), 1.0) else
                     "kept between impacts; the impact law took it (non-variational)" if _hit(label)
-                    else "kept (Noether)")
+                    else "not kept: the Rayleigh force takes it, dE/dt = -2R" if getattr(system, "rayleigh", None)
+                    is not None else "kept (Noether)")
             balance.append((label, _shown(e0), _shown(e1), table.num(e1 - e0, 6), what))
     for particle in world.free:
         if particle.mass is None:

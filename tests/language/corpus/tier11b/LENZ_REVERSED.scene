@@ -1,15 +1,24 @@
 scene "A world with Lenz's law reversed: the current runs away"
-axes 1
+  description "The magnet and ring with the sign of Faraday's law reversed: the induced current aids its own cause, grows as e^(t/τ), and the ledger of heat against work breaks."
+  follow Magnet
+  view horizontal
+
 tier 11b
+
+axes 1
 step 2e-05 s
+lenz_sign -1
 
 body Magnet
   x 0.15 m
   v -1.0 m/s
   a 0.0 m/s^2
+ring Ring
+  centre 0.0 m
+  radius 0.05 m
+  wire_radius 0.001 m
+carry_magnet "Magnet's moment"
+  moment 1.0 m^2 A
+  carried_by Magnet
 
-# not yet: add_ring('Ring')
-# not yet: carry_magnet("Magnet's moment", 'obj1')
-# not yet: set_lenz_sign()
 stop at 0.003 s
-

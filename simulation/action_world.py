@@ -485,6 +485,80 @@ def charged_system(names, axes, params, sources, coulomb, law, pulled, uniform, 
     return made
 
 
+def circuit_system(bodies, rings, axes, params, magnets, paths, bars):
+    """Tier 11b (decision A10.3): bodies and rings, the rings' charges Q_i coordinates with Q_dot_i = I_i, on a line:
+
+        L = sum_k 1/2 m_k |v_k|^2 + sum_i [1/2 L_i Q_dot_i^2 + Q_dot_i sum_j Phi_ij(x_j)],
+        R = sum_i 1/2 s R_i Q_dot_i^2 + sum_bars 1/2 s k (v . u)^2,   Phi = mu0 p a^2 / (2 (a^2 + z^2)^(3/2)) (A11.19)
+
+    Euler-Lagrange: L_i I_dot_i + s R_i I_i = -dPhi_i/dt (Faraday, A11.20) and m_j x_ddot_j = sum_i I_i dPhi_ij/dx_j (the
+    push on the magnet, A11.30). A magnet on a body with no mass moves on its given path (paths: x0, v, a), so L holds
+    t. s = -1 where Lenz's law is reversed (A11.21): the Rayleigh function then feeds energy in."""
+    from physics.electromagnetism.charge.units import COULOMB, MU0
+    coordinates = Coordinates(*([(f"{name}.{AXIS_NAMES[i]}", METRE) for name in bodies for i in range(axes)]
+                                + [(f"{name}.Q", COULOMB) for name in rings]))
+    count, base = len(bodies), len(bodies) * axes
+    given = list(paths)
+    params = dict(params)
+    for n, name in enumerate(given):  # the given paths are parameters, so that each arithmetic reads its own
+        params[f"x0_{n}"], params[f"v0_{n}"], params[f"a0_{n}"] = paths[name]
+
+    def place(name, q, t, p):
+        if name in bodies:
+            k = bodies.index(name)
+            return _place_vector(q, k * axes, axes)
+        n = given.index(name)
+        return getattr(p, f"x0_{n}") + t * getattr(p, f"v0_{n}") + (0.5 * t * t) * getattr(p, f"a0_{n}")
+
+    def flux(i, x, p):
+        z = x - getattr(p, f"c{i}")
+        a = getattr(p, f"a{i}")
+        squared = a * a + z * z
+        return p.mu0 * a * a / (2.0 * squared * numbers.sqrt(squared))
+
+    def kinetic(q, q_dot, t, p):
+        total = None
+        for k in range(count):
+            v = _place_vector(q_dot, k * axes, axes)
+            term = 0.5 * getattr(p, f"m{k}") * _dot(v, v)
+            total = term if total is None else total + term
+        for i in range(len(rings)):
+            current = q_dot[base + i]
+            term = 0.5 * getattr(p, f"L{i}") * current * current
+            for name, j in magnets:
+                term = term + current * getattr(p, f"p{j}") * flux(i, place(name, q, t, p), p)
+            total = term if total is None else total + term
+        return total
+
+    def potential(q, t, p):
+        return _zero_energy(p)
+
+    def rayleigh(q, q_dot, t, p):
+        total = None
+        for i in range(len(rings)):
+            current = q_dot[base + i]
+            term = 0.5 * p.sign * getattr(p, f"R{i}") * current * current
+            total = term if total is None else total + term
+        for k, j, axis in bars:
+            v = _place_vector(q_dot, k * axes, axes)
+            along = _dot(v, axis) if axis is not None else None
+            speed2 = along * along if along is not None else _dot(v, v)
+            term = 0.5 * p.sign * getattr(p, f"k{j}") * speed2
+            total = term if total is None else total + term
+        return total
+
+    params = dict(params, mu0=MU0)
+    made = ActionSystem(coordinates, params, potential, kinetic=kinetic, name=" and ".join(list(bodies) + rings),
+                        rayleigh=rayleigh)
+    made.lagged = True  # A11.30: the engine's push on a body begins at its first step
+    return made
+
+
+def _zero_energy(p):
+    from mathematics.units_energy import JOULE
+    return Quantity(0.0, JOULE) if isinstance(p.sign, Quantity) else 0.0
+
+
 def _cross(a, b):
     return numbers.vector(a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
 
