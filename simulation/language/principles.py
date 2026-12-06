@@ -638,6 +638,66 @@ CALCULATOR_TIERS = {  # decision A11.23: the body is a marker at rest; the figur
 }
 
 
+def geodesic(world, scene=None):
+    """Tiers 15a to 15d (decision A11.26): each body follows a geodesic of the metric, S = -m c integral
+    sqrt(-g_mu_nu dx^mu dx^nu); the metric has the Einstein-Hilbert action. In the weak field the geodesic's L is
+    -m c^2 + 1/2 m |v|^2 - m Phi + O(c^-2): Newton's L, which the engine steps, is its leading term. After a run: for each
+    body in the field of another, the strong-field parameter GM / (r c^2) and v^2 / c^2 at the start and now, the share
+    of the first omitted (1PN) term, and the place on the tree's edge between Newton and post-Newtonian gravity."""
+    from physics.gravitation.units import G, PLANETS
+
+    light = 299792458.0
+    pairs = [("geodesic", "S = -m c integral sqrt(-g_mu_nu dx^mu dx^nu) for each body in the given metric"),
+             ("metric", "S_EH = c^4 / (16 pi G) integral R sqrt(-g) d^4x, with the bodies' matter action as its "
+                        "source; its weak field is g_00 = -(1 + 2 Phi / c^2), g_ij = (1 - 2 Phi / c^2) delta_ij"),
+             ("weak field", "L = -m c^2 + 1/2 m |v|^2 - m Phi + (1PN terms of order (Phi / c^2, v^2 / c^2) times "
+                            "1/2 m |v|^2): Newton's L is the leading term, and the engine steps it"),
+             ("model error", "the first omitted term, a share GM / (r c^2) + v^2 / c^2 of the Newtonian terms "
+                             "(docs/guides/data.md, item 72); the evidence carries the 1PN and higher terms"),
+             ("edge", "GM / (r c^2) << 1: Newton; near 0.1 and above: the strong field, the post-Newtonian expansion "
+                      "breaks down at GM / (r c^2) = 1/2, the horizon")]
+    lines = table.keys(pairs)
+    if scene is None:
+        return lines
+    sources = []
+    planet = next((t for t in world.terms if t.kind == "planet field"), None)
+    if planet is not None:
+        gm, radius = PLANETS[planet.data["planet"].text]
+        sources.append(("the planet's centre", gm.value, None, radius.value))
+    for obj in scene.objects():
+        gm = obj.gm.value if getattr(obj, "gm", None) is not None else (
+            G.value * obj.mass.value if getattr(obj, "mass", None) is not None else None)
+        if gm:
+            sources.append((obj.name, gm, obj.id, 0.0))
+    rows = []
+    for obj in scene.objects():
+        now = scene.reading(obj.id)
+        for name, gm, source_id, lift in sources:
+            if source_id == obj.id:
+                continue
+            values = []
+            for state in ((obj.start[0], obj.start[1]), (now.x, now.v)):
+                place, speed = state
+                if source_id is None:  # the planet's pull: the scene's origin on its surface, y up (A5.27)
+                    parts = [c.value for c in place.components]
+                    r = math.hypot(*parts[:-1], parts[-1] + lift)
+                else:
+                    other = scene.get_object(source_id)
+                    there = other.start[0] if state is not None and place is obj.start[0] else scene.reading(source_id).x
+                    r = math.sqrt(sum((a.value - b.value) ** 2 for a, b in zip(place.components, there.components)))
+                v2 = sum(c.value * c.value for c in speed.components) / (light * light)
+                values.append((gm / (r * light * light) if r else float("inf"), v2))
+            (e0, w0), (e1, w1) = values
+            share = max(e0 + w0, e1 + w1)
+            edge = ("Newton within the share" if share < 1e-3 else "post-Newtonian" if share < 0.1
+                    else "the strong field" if max(e0, e1) < 0.5 else "past the horizon's bound")
+            rows.append((obj.name, name, f"{e0:.3e} -> {e1:.3e}", f"{w0:.3e} -> {w1:.3e}", f"{share:.1e}", edge))
+    if rows:
+        lines += [""] + table.columns(("body", "in the field of", "GM / (r c^2) (start -> now)",
+                                       "v^2 / c^2 (start -> now)", "1PN share", "the tree's edge"), rows)
+    return lines
+
+
 def matter_waves(world, scene=None):
     """Tier 14a (decision A11.22): each wave function by Schrodinger's Lagrangian density. After a run: the norm (the
     Noether charge of the phase) and <H> (the charge of the time shift) at the start and now, in the discrete H that
@@ -965,6 +1025,8 @@ def report(world, scene=None, names=None):
     stated = str(getattr(getattr(world.form, "tier", None), "stated", "") or "") if world.form is not None else ""
     if stated in CALCULATOR_TIERS:  # decision A11.23: the worlds of a marker body, their figures in the evidence
         sections.append(("The world's own theory", table.keys(CALCULATOR_TIERS[stated])))
+    if stated in ("15a", "15b", "15c", "15d"):  # decision A11.26: Newton's L as the geodesic action's leading term
+        sections.append(("Gravity (the geodesic action)", geodesic(world, scene)))
     if scene is not None and getattr(getattr(scene, "moving_fields", None), "charges", None):  # decision A11.5
         sections.append(("Moving charges (Lienard-Wiechert)", moving_charges(scene)))
     if any(t.kind in ("ray", "fermat path", "waves") for t in world.terms):  # Tier 11d (decision A10.5)
@@ -1168,6 +1230,8 @@ def _pairs_of(world, group_names):
     out = []
     for name in group_names:
         p = world.particle(name)
+        if p.mass is None:  # a body given its motion per unit mass (a clock on the ground) pulls nothing
+            continue
         m = _float(p.mass.to_quantity())
         k = _float(p.data["gm"].to_quantity()) if "gm" in p.data else _float(G) * m
         out.append((name, m, k))

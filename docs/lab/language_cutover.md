@@ -894,3 +894,15 @@ more than 25 s.
 | BELL_CHSH | the singlet: S = 2.8734 +- 0.0440, +19.9 sigma from 2, beyond every local model; the local model: S = 1.9326 +- 0.0554, -1.2 sigma, within the local bound |
 
 The singlet's S is +1.0 sigma from 2 sqrt(2) = 2.8284.
+
+## Tier 15a: the geodesic action (2026-12-06, decision A11.26)
+
+Both programs of Tier 15a are equal in another order of calls (`--action --short`).
+
+| program | body | GM / (r c^2) | v^2 / c^2 | the tree's edge |
+|---|---|---|---|---|
+| GPS_CLOCKS | Satellite clock | 1.670e-10 | 1.670e-10 | Newton within the share 3.3e-10 |
+| GPS_CLOCKS | Ground clock | 6.961e-10 | 0 | Newton within the share 7.0e-10 |
+| POUND_REBKA_1960 | Top clock | 6.961e-10 | 0 | Newton within the share 7.0e-10 |
+
+The satellite's two shares are equal, as for a circular orbit: v^2 = GM / r.

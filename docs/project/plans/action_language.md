@@ -1205,3 +1205,23 @@ tree's edge of local realism.
 
 A11.25. The presets of Tiers 13a to 14e state their evidence through `evidence_kept`, as in decision A11.17. The
 table keeps 18 functions by the key. 65 presets have no evidence function. Thus a run to the stop compares the evidence.
+
+A11.26. Tier 15a lowers through the IR. Each body follows a geodesic of the metric:
+
+    S = -m c integral sqrt(-g_mu_nu dx^mu dx^nu)
+
+The metric itself has the Einstein-Hilbert action S_EH = c^4 / (16 pi G) integral R sqrt(-g) d^4x. The engine holds
+no metric. In the weak field, g_00 = -(1 + 2 Phi / c^2), and the geodesic's L is -m c^2 + 1/2 m |v|^2 - m Phi plus
+terms of order c^-2. Newton's L is the leading term, and the engine steps it. The first omitted term (1PN) is the
+model error (item 72). Its share is GM / (r c^2) + v^2 / c^2.
+
+The principles report of Tiers 15a to 15d has a section "Gravity (the geodesic action)". It reads GM / (r c^2) and
+v^2 / c^2 from the run, at the start and now. It reads them for each body in the field of a body or of the planet. These are
+the tree's edge between Newton and post-Newtonian gravity. The expansion fails at GM / (r c^2) = 1/2, the horizon.
+
+This change also repairs two defects. First, the section "Orbits" skipped no body without a mass, so a clock on the ground stopped
+the report. Now such a body pulls nothing.
+
+Second, Tier 15d stays out of the IR. Its run of 27907 s in proven ranges
+gives a range of r^2 that crosses zero, and the Noether check refuses it (A0.11). Tiers 15b and 15c have no stop. Thus the
+checker refuses their programs (E604, D31).

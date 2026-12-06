@@ -1,4 +1,7 @@
 scene "Pound and Rebka's tower: 22.5 m, 2.46 parts in 10^15"
+  description "Two clocks held 22.5 m apart at Harvard's tower: Tier 13b's clocks tick alike; the weak field gives the top one 2.46 × 10^-15 more time; both ways together, Pound and Rebka measured (5.13 ± 0.51) × 10^-15 against the weak field's 4.92."
+  follow "Top clock"
+  view plane
 
 tier 15a
 
@@ -8,12 +11,12 @@ planet earth
 relativity on
 
 body "Bottom clock"
-  x (0.0, 0.0) m
-  v (0.0, 0.0) m/s
-  a (0.0, 0.0) m/s^2
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  a (0.0 m/s^2, 0.0 m/s^2)
 body "Top clock"
-  x (0.0, 22.5) m
-  v (0.0, 0.0) m/s
-  a (0.0, 0.0) m/s^2
+  x (0.0 m, 22.5 m)
+  v (0.0 m/s, 0.0 m/s)
+  a (0.0 m/s^2, 0.0 m/s^2)
 
 stop at 1.0 s
