@@ -572,8 +572,8 @@ Lorentz force.
 ## Literature
 
 - MIT 8.223, Classical Mechanics II, IAP 2017 (Prof. Matthew Evans): Lec. 2 and 3, the principle of least action and the
-  Lagrangian workflow. Lec. 4 and 5, the mechanics of Lagrangians and the conservation of energy. Lec. 8, Kepler's laws.
-  Lec. 10, oscillators. Lec. 15, introduction to Hamiltonian mechanics. Lec. 16, Poisson brackets.
+  Lagrangian workflow; Lec. 4 and 5, the mechanics of Lagrangians and the conservation of energy; Lec. 8, Kepler's laws;
+  Lec. 10, oscillators; Lec. 15, introduction to Hamiltonian mechanics; Lec. 16, Poisson brackets.
 - MIT 8.09, Classical Mechanics III, Fall 2014: Chapter 1, a review of analytical mechanics; Chapter 3, vibrations and
   oscillations; Chapter 7, chaos and nonlinear dynamics.
 - L. Susskind, *Classical Mechanics*, Stanford, Fall 2011: Lec. 3, the Lagrangian and least action; Lec. 4, symmetry and
