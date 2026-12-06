@@ -241,6 +241,12 @@ def _special(method, full):
         if len(own["centre"]) == 1:
             own["centre"] = own["centre"][0]
         return row, row.calls[0], own
+    if method in _BY_INDEX:  # decision A11.9: a medium by its word or by its index (a figure)
+        row = _row(_BY_INDEX[method][0])
+        by_index = not isinstance(full.get(_BY_INDEX[method][1]), str) and full.get(_BY_INDEX[method][1]) is not None
+        template = next(t for t in row.calls if ("when" in t) == by_index)
+        own = {src: full.get(param) for param, src in template["args"].items() if src in row.slots}
+        return row, template, own
     if method == "add_driven_charge" and not isinstance(full.get("path"), str):  # decision A11.4: a retarded path
         return _driven_charge(full)
     if method == "set_restitution" and hasattr(full.get("e"), "coefficient"):
@@ -250,6 +256,7 @@ def _special(method, full):
     return None
 
 
+_BY_INDEX = {"add_slab": ("slab", "medium_"), "add_coating": ("coating", "coating"), "add_charge": ("wake_charge", "medium_")}
 _MOTIONS = {"Rest": "rest", "Uniform": "uniform", "Oscillating": "oscillating", "Starting": "starting",
             "Stopping": "stopping"}
 
@@ -442,6 +449,8 @@ def _text(row, slot, value, names):
     angle = _angle_of(kind)
     if kind == "counts":  # decision A11.6: whole numbers, one each side of `and`
         return " and ".join(str(int(n)) for n in value)
+    if kind.startswith("pair "):  # K17: two quantities, one each side of `and` (decision A11.8: a tube's extent)
+        return " and ".join(_quantity(q, angle) for q in value)
     if kind.startswith("list "):  # decision A11.1: a list of quantities, one each side of `and`
         return " and ".join(_quantity(q, angle) for q in value)
     if hasattr(value, "components") or isinstance(value, tuple):  # a tuple of quantities is a vector's components
@@ -592,6 +601,8 @@ class _Statements:
         if method == "watch_arrival":  # A9.22: the reading `displacement` (decision A10.1)
             body, where = self._body(full["object_id"]), self._component(full.get("axis"))
             return f"watch {self._label(result)}: {body}.displacement.{where} reaches {_quantity(full['displacement'])}"
+        if method == "watch_proper_time":  # A13.20: when the body's own clock reads tau (decision A11.10)
+            return f"watch {self._label(result)}: {self._body(full['object_id'])}.proper_time reaches {_quantity(full['tau'])}"
         if method == "watch_meeting":
             on = "" if full.get("axis") is None else f" on {self._component(full['axis'])}"
             first, second = self._body(full["first_id"]), self._body(full["second_id"])
@@ -648,7 +659,7 @@ def _program(preset, scene, calls):
         explicit, full = _bind(method, args, kwargs)
         if not _leaves_fresh_state(method, explicit):
             kept.append((method, explicit, full, result))
-        if method in ("add_field_grid", "add_optical_table", "add_wave_bench"):  # decisions A10.4, A10.5: named by name
+        if method in ("add_field_grid", "add_optical_table", "add_wave_bench", "carry_magnet", "add_ring"):  # A10.4, A10.5, A11.8
             names[full["name"]] = full["name"]
         if getattr(result, "id", None) is not None and isinstance(getattr(result, "name", None), str):
             names[result.id] = result.name

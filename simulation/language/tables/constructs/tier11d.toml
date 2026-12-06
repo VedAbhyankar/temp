@@ -13,6 +13,9 @@
 #    add_plates, add_film_wedge, add_newtons_rings). Decision A11.1: the slot type `list UNIT` holds one or more
 #    quantities of one unit, `wavelengths 400 nm and 700 nm`, and the lowering builds the tuple by
 #    engine_values.quantity_list. A ray or beam that states no wavelengths takes the Scene's sodium D default.
+#  - decision A11.9: a slab, a coating's layer and a wake charge's medium may be given by its index (`index 2.0`,
+#    `layer_index 1.2316`), a figure the Scene takes in place of a medium's word (A11.71); wake_charge is the bench's
+#    charge that leaves a Cherenkov cone (add_charge, A11.87).
 #  - the table's axes, ambient and the elements' media are words (the media of MEDIA, words n_bk7 and mgf2 for N-BK7
 #    and MgF2); `ambient` defaults to air, as the Scene does.
 #  - the hot road's temperatures are dimensionless: slot type "number" in degrees Celsius (the Scene takes the value).
@@ -220,12 +223,14 @@ slots.centre = { type = "vector m", required = true, assumption = "A11.73" }
 slots.width = { type = "quantity m", required = true, assumption = "A11.73" }
 slots.height = { type = "quantity m", required = true, assumption = "A11.73" }
 slots.medium = { type = "word: vacuum | air | water | n_bk7 | mgf2", required = false, assumption = "A11.73", words = { vacuum = { tier = "11d", assumption = "A11.73", engine = "vacuum" }, air = { tier = "11d", assumption = "A11.73", engine = "air" }, water = { tier = "11d", assumption = "A11.73", engine = "water" }, n_bk7 = { tier = "11d", assumption = "A11.73", engine = "N-BK7" }, mgf2 = { tier = "11d", assumption = "A11.73", engine = "MgF2" } } }
+slots.index = { type = "quantity 1", required = false, assumption = "A11.71" }
 phase = 3
 once = false
 tier = "11d"
 assumption = "A11.73"
 calls = [
-  { method = "add_slab", args = { table = "table", name = "name", centre = "centre", width = "width", height = "height", medium_ = "medium" } },
+  { method = "add_slab", args = { table = "table", name = "name", centre = "centre", width = "width", height = "height", medium_ = "medium" }, unless = "index" },
+  { method = "add_slab", args = { table = "table", name = "name", centre = "centre", width = "width", height = "height", medium_ = "index" }, when = "index" },
 ]
 example = '''
 optical_table "Bench"
@@ -550,7 +555,8 @@ word = "coating"
 forms = ["coating <name> on <bench>"]
 slots.name = { type = "name element per owner", required = true, assumption = "none" }
 slots.bench = { type = "ref wave_bench", required = true, assumption = "none" }
-slots.layer = { type = "word: vacuum | air | water | n_bk7 | mgf2", required = true, assumption = "A11.68", words = { vacuum = { tier = "11d", assumption = "A11.68", engine = "vacuum" }, air = { tier = "11d", assumption = "A11.68", engine = "air" }, water = { tier = "11d", assumption = "A11.68", engine = "water" }, n_bk7 = { tier = "11d", assumption = "A11.68", engine = "N-BK7" }, mgf2 = { tier = "11d", assumption = "A11.68", engine = "MgF2" } } }
+slots.layer = { type = "word: vacuum | air | water | n_bk7 | mgf2", required = false, assumption = "A11.68", words = { vacuum = { tier = "11d", assumption = "A11.68", engine = "vacuum" }, air = { tier = "11d", assumption = "A11.68", engine = "air" }, water = { tier = "11d", assumption = "A11.68", engine = "water" }, n_bk7 = { tier = "11d", assumption = "A11.68", engine = "N-BK7" }, mgf2 = { tier = "11d", assumption = "A11.68", engine = "MgF2" } } }
+slots.layer_index = { type = "quantity 1", required = false, assumption = "A11.68" }
 slots.glass = { type = "word: vacuum | air | water | n_bk7 | mgf2", required = true, assumption = "A11.68", words = { vacuum = { tier = "11d", assumption = "A11.68", engine = "vacuum" }, air = { tier = "11d", assumption = "A11.68", engine = "air" }, water = { tier = "11d", assumption = "A11.68", engine = "water" }, n_bk7 = { tier = "11d", assumption = "A11.68", engine = "N-BK7" }, mgf2 = { tier = "11d", assumption = "A11.68", engine = "MgF2" } } }
 slots.design_wavelength = { type = "quantity m", required = true, assumption = "A11.68" }
 slots.shortest = { type = "quantity m", required = true, assumption = "A11.68" }
@@ -561,7 +567,8 @@ once = false
 tier = "11d"
 assumption = "A11.68"
 calls = [
-  { method = "add_coating", args = { bench = "bench", name = "name", coating = "layer", glass = "glass", design_wavelength = "design_wavelength", shortest = "shortest", longest = "longest", incident = "incident" } },
+  { method = "add_coating", args = { bench = "bench", name = "name", coating = "layer", glass = "glass", design_wavelength = "design_wavelength", shortest = "shortest", longest = "longest", incident = "incident" } , unless = "layer_index" },
+  { method = "add_coating", args = { bench = "bench", name = "name", coating = "layer_index", glass = "glass", design_wavelength = "design_wavelength", shortest = "shortest", longest = "longest", incident = "incident" } , when = "layer_index" },
 ]
 example = '''
 wave_bench "Bench"
@@ -573,4 +580,30 @@ coating "Layer" on "Bench"
   shortest 4e-07 m
   longest 8e-07 m
   incident air
+'''
+
+[[construct]]
+word = "wake_charge"
+forms = ["wake_charge <name> on <bench>"]
+slots.name = { type = "name element per owner", required = true, assumption = "none" }
+slots.bench = { type = "ref wave_bench", required = true, assumption = "none" }
+slots.start = { type = "vector m", required = true, assumption = "A11.87" }
+slots.velocity = { type = "vector m/s", required = true, assumption = "A11.87" }
+slots.medium = { type = "word: vacuum | air | water | n_bk7 | mgf2", required = false, default = "water", assumption = "A11.87", words = { vacuum = { tier = "11d", assumption = "A11.87", engine = "vacuum" }, air = { tier = "11d", assumption = "A11.87", engine = "air" }, water = { tier = "11d", assumption = "A11.87", engine = "water" }, n_bk7 = { tier = "11d", assumption = "A11.87", engine = "N-BK7" }, mgf2 = { tier = "11d", assumption = "A11.87", engine = "MgF2" } } }
+slots.index = { type = "quantity 1", required = false, assumption = "A11.87" }
+phase = 3
+once = false
+tier = "11d"
+assumption = "A11.87"
+calls = [
+  { method = "add_charge", args = { bench = "bench", name = "name", start = "start", velocity = "velocity", medium_ = "medium" }, unless = "index" },
+  { method = "add_charge", args = { bench = "bench", name = "name", start = "start", velocity = "velocity", medium_ = "index" }, when = "index" },
+]
+example = '''
+wave_bench "Bench"
+
+wake_charge "Fast" on "Bench"
+  start (0.0, 0.0) m
+  velocity (2.4e8, 0.0) m/s
+  index 2.0
 '''

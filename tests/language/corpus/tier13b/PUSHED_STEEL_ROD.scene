@@ -1,15 +1,25 @@
 scene "A kilometre of steel pushed at one end"
-axes 2
-tier 13b
-step 0.001 s
-integrator velocity_verlet
-# not yet: add_chain('Steel rod', ends=...)
-# not yet: set_velocity('obj1')
+  description "A 1 km mild steel rod as a chain of 20 masses: struck at one end, its far end moves 0.192 s later, at the bar speed of sound, 5200 m/s; light would take 3.34 μs, and a rigid rod moves it at once."
+  follow "Rigid rod"
+  view plane
 
+tier 13b
+
+axes 2
+step 0.001 s
+# not yet: set_velocity(object_id='obj1', v=(1.0 m/s, 0.0 m/s))
+integrator velocity_verlet
+
+chain "Steel rod"
+  count 20
+  start (0.0 m, 5.0 m)
+  end (1000.0 m, 5.0 m)
+  mass 39.25 kg
+  stiffness 383136.5200000001 kg/s^2 (383136.51999999984 to 383136.52000000014)
+  ends free
 body "Rigid rod"
+  x (500.0 m, -5.0 m)
+  v (0.05 m/s, 0.0 m/s)
   mass 785.0 kg
-  x (500.0, -5.0) m
-  v (0.05, 0.0) m/s
 
 stop at 0.3 s
-

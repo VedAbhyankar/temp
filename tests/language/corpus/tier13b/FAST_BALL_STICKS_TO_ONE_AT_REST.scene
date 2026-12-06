@@ -1,4 +1,7 @@
 scene "A fast ball sticks to one at rest"
+  description "1 kg at 0.6 c sticks to 1 kg at rest: 2.12 kg moving at c/3, the momentum γ m v of 0.75 kg c kept, where Newton's m v would read 0.6 before and 0.67 after."
+  follow Moving
+  view plane
 
 tier 13b
 
@@ -8,13 +11,13 @@ collisions stick
 relativity on
 
 body Moving
-  x (-1.0, 0.0) m
-  v (179875474.8 m/s +- 0.00000004 m/s, 0.0 m/s)
+  x (-1.0 m, 0.0 m)
+  v (179875474.79999998 m/s (179875474.79999995 to 179875474.80000004), 0.0 m/s)
   mass 1.0 kg
   radius 0.1 m
 body Resting
-  x (0.0, 0.0) m
-  v (0.0, 0.0) m/s
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
   radius 0.1 m
 

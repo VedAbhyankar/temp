@@ -1,16 +1,29 @@
 scene "A magnet in a copper pipe falls slowly"
-axes 2
+  description "One of Levin's neodymium magnets, its moment from his measured 393 mT, dropped into his 1.7 m copper pipe: it reaches a terminal speed of a few centimetres a second, and its time of passage is set beside his 22.9 s."
+  follow Magnet
+  view plane
+
 tier 11b
+
+axes 2
 step 0.002 s
 planet earth
 
 body Magnet
+  x (0.0 m, 1.7 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 0.006 kg
-  x (0.0, 1.7) m
-  v (0.0, 0.0) m/s
+carry_magnet "Magnet's moment"
+  moment 0.7115390317671049 m^2 A (0.7115390314273691 to 0.7115390321068409)
+  carried_by Magnet
+copper_tube "Magnet's pipe"
+  magnet "Magnet's moment"
+  inner 0.00785 m
+  outer 0.00975 m (0.009749999999999997 to 0.009750000000000002)
+  conductivity 57142857.14285714 s^3 A^2/(kg m^3) (57142857.14285712 to 57142857.14285716)
+  axis (0.0, 1.0)
+  extent 0.0 m and 1.7 m
 
-# not yet: carry_magnet("Magnet's moment", 'obj1')
-# not yet: add_copper_tube("Magnet's pipe", "Magnet's moment", conductivity=..., axis=..., extent=...)
 watch w1: Magnet.y reaches 0.0 m
-stop when w1
 
+stop when w1

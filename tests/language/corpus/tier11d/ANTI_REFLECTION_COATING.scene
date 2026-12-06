@@ -1,9 +1,27 @@
 scene "A quarter-wave coating on glass"
-axes 1
-tier 11d
-step 0.001 s
-stop at 0.002 s
+  description "A layer a quarter wave thick on N-BK7 cancels the reflection at its wavelength when its index is the square root of the glass's, 1.2316. The ideal layer reflects 1e-8 of 589.3 nm light against the bare glass's 0.0421; magnesium fluoride, whose index is 1.3777, leaves 0.0124."
+  follow "Coated glass"
+  view systems
 
-# not yet: add_wave_bench('Coated glass')
-# not yet: add_coating('Coated glass', 'Ideal coating, n = 1.2316', 'N-BK7')
-# not yet: add_coating('Coated glass', 'Magnesium fluoride', 'MgF2', 'N-BK7')
+tier 11d
+
+axes 2
+step 0.001 s
+
+wave_bench "Coated glass"
+coating "Ideal coating, n = 1.2316" on "Coated glass"
+  layer_index 1.2316
+  glass n_bk7
+  design_wavelength 5.893e-07 m
+  shortest 4e-07 m
+  longest 7e-07 m
+  incident air
+coating "Magnesium fluoride" on "Coated glass"
+  layer mgf2
+  glass n_bk7
+  design_wavelength 5.893e-07 m
+  shortest 4e-07 m
+  longest 7e-07 m
+  incident air
+
+stop at 0.002 s

@@ -7,7 +7,6 @@ tier 11b
 axes 1
 step 2e-06 s
 
-# not yet: drive_ring(name="Battery's coil", emf=0.001 V, switched_off_at=0.002 s)
 ring "Battery's coil"
   centre 0.0 m
   radius 0.07619999999999999 m (0.07619999999999998 to 0.07620000000000002)
@@ -16,5 +15,8 @@ ring "Galvanometer's coil"
   centre 0.05 m
   radius 0.07619999999999999 m (0.07619999999999998 to 0.07620000000000002)
   wire_radius 0.001 m
+drive_ring "Battery's coil"
+  emf 0.001 V
+  off 0.002 s
 
 stop at 0.004 s

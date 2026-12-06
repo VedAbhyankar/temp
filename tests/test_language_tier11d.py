@@ -29,7 +29,7 @@ CONSTRUCTS = tables.CONSTRUCTS
 CORPUS = Path(__file__).resolve().parent / "language" / "corpus" / "tier11d"
 TOP = ("optical_table", "driven_charge", "wave_bench")
 OPTICS = ("ray", "beam", "lens", "mirror", "prism", "slab", "drop", "hot_road", "fermat_path")
-BENCH = ("slit", "double_slit", "disc", "gap", "plates", "film_wedge", "newtons_rings", "coating")
+BENCH = ("slit", "double_slit", "disc", "gap", "plates", "film_wedge", "newtons_rings", "coating", "wake_charge")
 ROWS = TOP + OPTICS + BENCH + ("what_if",)
 PROPERTY_OWNER = {"what_if": "optical_table"}  # a block line of its table, with no name of its own
 ON = {**{word: "table" for word in OPTICS}, **{word: "bench" for word in BENCH}}  # the slot that names the owner
@@ -130,7 +130,7 @@ def test_every_call_names_a_scene_method_with_the_parameters_it_takes(table, wor
 def test_each_example_lowers_to_the_calls_of_its_row(table, word):
     form = _lowered(table, word)
     made = [call.method for call in form.calls if call.word == word]
-    assert made == [call["method"] for call in _row(table, word).calls], (word, made)
+    assert made == list(dict.fromkeys(call["method"] for call in _row(table, word).calls)), (word, made)  # A11.9
 
 
 def test_the_list_builder_the_rows_name_exists():

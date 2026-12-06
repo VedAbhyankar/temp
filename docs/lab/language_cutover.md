@@ -718,3 +718,53 @@ runs are equal. The Euler-Lagrange accelerations agree in all 12.
 
 DIPOLE_RADIATES gives 12 rows of the Lienard-Wiechert check, the largest 5.9e-16. The check of a line grid stays
 as in decision A10.4: CAVITY_STANDING_WAVE gives 1.5e-14 on 490 cells.
+
+## Tiers 11b and 11d complete (2026-12-06, decisions A11.8 and A11.9)
+
+All 6 programs of Tier 11b and all 23 programs of Tier 11d are now whole.
+
+| tier | program | what unlocks it | parity (`--action --short`) |
+|---|---|---|---|
+| 11b | FARADAYS_RING_1831 | `drive_ring` | equal |
+| 11b | COPPER_PIPE_BRAKE | the magnet named by its name; the extent as a pair | equal |
+| 11b | COPPER_PIPE_STACKS | as COPPER_PIPE_BRAKE, three pipes | equal |
+| 11d | CHERENKOV_CONE | `wake_charge` with `index 2.0` | equal runs, other calls |
+| 11d | NEGATIVE_INDEX_UNIVERSE | a slab with `index -1.0` | equal runs, other calls |
+| 11d | ANTI_REFLECTION_COATING | a coating with `layer_index 1.2316` | equal runs, other calls |
+
+In Tier 11d the one other call is `set_axes 2`, as in decision A10.5. Tier 11b has 5 equal programs and LENZ_REVERSED
+with equal runs (decision A10.3).
+
+For COPPER_PIPE_BRAKE the report now says that the Rayleigh force of the tube breaks the time shift. E falls from
+0.1001662515 J to 2.4e-5 J. For NEGATIVE_INDEX_UNIVERSE, 7 of 7 corners in each slab hold dS/dxi = 0, with n = 1.517
+and with n = -1.
+
+One program of Tier 11 waits: PUSH_A_LONG_ROD (Tier 11c) needs a row for `set_velocity`.
+
+## Tier 13b: the interval as the action (2026-12-06, decisions A11.10 and A11.11)
+
+The action of a free particle is S = -m c^2 integral d tau. Lorentz invariance is the symmetry: a boost keeps the
+interval. `tools/migrate.py --tier 13b` writes 15 of 17 programs whole.
+
+### Parity (`--action --short`)
+
+| verdict | programs | difference |
+|---|---|---|
+| equal | 11 | none |
+| equal in another order of calls | 4 | `relativity on` or `speed_of_light` comes before the bodies |
+| partly | 1 | PUSHED_STEEL_ROD: `set_velocity` has no row |
+| refused | 1 | LIGHT_CLOCK: the watch reads a mirror that the program does not declare (E305) |
+
+The Euler-Lagrange accelerations agree with the Scene's at the start in all 15. SUNS_MOVE_REACHES_THE_EARTH does not
+lower through the action: gravity at c (A13.30) is a retarded pull, and the action has no term for it yet.
+
+### The principles report on three programs
+
+| program | what the report says |
+|---|---|
+| TWIN_PARADOX | the interval of each twin is kept under a boost of 0.6 c (4.8e-16 and 7.0e-14); each twin's interval is 3.15576e8 s, the home twin's clock 3.15576e8 s, the travelling twin's clock 1.90052e8 s |
+| ELECTRONS_AT_THE_ULTIMATE_SPEED | E = gamma m c^2: 1.6198e-13 J for the 0.5 MeV electron, kept; the interval is kept for all five; at 15 MeV the range is 1.2e-2 of d tau^2, the cancellation in dt^2 - dx^2 / c^2 near c |
+| MR_TOMPKINS_TOWN | c = 10 m/s, a what-if universe (A13.25); the cyclist at 5 m/s: tau 8.66025 s in 10 s, as 10 s / gamma |
+
+The theory line names Einstein's relativity: Lorentz boosts keep the interval d tau (A13.19). The framework's
+invariance says "Galilean: no; Lorentz: yes".

@@ -1,15 +1,21 @@
 scene "An electron through a megavolt stays below c"
-axes 2
+  description "The spec's trigger in Einstein's mechanics: 1 MV/m pushes an electron 1 m and it leaves at 0.941 c with 1 MeV, its momentum grown by e E t."
+  follow Electron
+  view plane
+
 tier 13b
+
+axes 2
 step 1e-11 s
 relativity on
 
 body Electron
-  mass 0.00000000000000000000000000000091093837138999995 kg +- 0.00000000000000000000000000000000000000084000025 kg
-  x (0.0, 0.0) m
-  v (0.0, 0.0) m/s
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 9.1093837139e-31 kg (9.109383705499997e-31 to 9.109383722300003e-31)
 
-force "e E" on Electron = (0.000000000000160217663399999995 N +- 0.000000000000000000000000000035 N, 0.0 N)
+force "e E" on Electron = (1.6021766339999998e-13 N (1.6021766339999996e-13 to 1.6021766340000003e-13), 0.0 N)
+
 watch w1: Electron.x reaches 1.0 m
-stop when w1
 
+stop when w1

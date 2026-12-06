@@ -1,17 +1,55 @@
 scene "A universe of negative index"
-axes 1
-tier 11d
-step 1e-10 s
-stop at 1.6e-08 s
+  description "Two slabs 2 m thick in vacuum, one of N-BK7 and one of index -1 (a flagged what-if). Rays from a point 1 m before each spread on through the glass; the what-if slab bends each back across the normal, to a focus at its middle and again 1 m beyond it."
+  follow "A what-if glass, n = -1"
+  view systems
 
-# not yet: add_optical_table('Glass, n = 1.517', ambient=..., size=...)
-# not yet: add_slab('Glass, n = 1.517', 'Slab', 'N-BK7')
-# not yet: add_ray('Glass, n = 1.517', 'From the point, 10 degrees')
-# not yet: add_ray('Glass, n = 1.517', 'From the point, 25 degrees')
-# not yet: add_ray('Glass, n = 1.517', 'From the point, 40 degrees')
-# not yet: add_optical_table('A what-if glass, n = -1', ambient=..., size=...)
-# not yet: add_slab('A what-if glass, n = -1', 'Slab')
-# not yet: add_ray('A what-if glass, n = -1', 'From the point, 10 degrees')
-# not yet: add_ray('A what-if glass, n = -1', 'From the point, 25 degrees')
-# not yet: add_ray('A what-if glass, n = -1', 'From the point, 40 degrees')
-# not yet: set_optics_what_if('A what-if glass, n = -1', 'negative index')
+tier 11d
+
+axes 2
+step 1e-10 s
+
+optical_table "Glass, n = 1.517"
+  axes 2
+  ambient vacuum
+  size 2.4 m
+slab Slab on "Glass, n = 1.517"
+  centre (0.0 m, 0.0 m)
+  width 2.0 m
+  height 3.0 m
+  medium n_bk7
+ray "From the point, 10 degrees" on "Glass, n = 1.517"
+  start (-2.0 m, 0.0 m)
+  direction (0.9848077530122081 (0.9848077530122076 to 0.9848077530122085), 0.17364817766693033 (0.17364817766693014 to 0.17364817766693053))
+  wavelengths 5.893e-07 m
+ray "From the point, 25 degrees" on "Glass, n = 1.517"
+  start (-2.0 m, 0.0 m)
+  direction (0.9063077870366499 (0.9063077870366493 to 0.9063077870366508), 0.4226182617406994 (0.42261826174069894 to 0.42261826174069983))
+  wavelengths 5.893e-07 m
+ray "From the point, 40 degrees" on "Glass, n = 1.517"
+  start (-2.0 m, 0.0 m)
+  direction (0.766044443118978 (0.766044443118977 to 0.7660444431189789), 0.6427876096865393 (0.6427876096865386 to 0.6427876096865401))
+  wavelengths 5.893e-07 m
+optical_table "A what-if glass, n = -1"
+  what_if negative_index on
+  axes 2
+  ambient vacuum
+  size 2.4 m
+slab Slab on "A what-if glass, n = -1"
+  centre (0.0 m, 0.0 m)
+  width 2.0 m
+  height 3.0 m
+  index -1.0
+ray "From the point, 10 degrees" on "A what-if glass, n = -1"
+  start (-2.0 m, 0.0 m)
+  direction (0.9848077530122081 (0.9848077530122076 to 0.9848077530122085), 0.17364817766693033 (0.17364817766693014 to 0.17364817766693053))
+  wavelengths 5.893e-07 m
+ray "From the point, 25 degrees" on "A what-if glass, n = -1"
+  start (-2.0 m, 0.0 m)
+  direction (0.9063077870366499 (0.9063077870366493 to 0.9063077870366508), 0.4226182617406994 (0.42261826174069894 to 0.42261826174069983))
+  wavelengths 5.893e-07 m
+ray "From the point, 40 degrees" on "A what-if glass, n = -1"
+  start (-2.0 m, 0.0 m)
+  direction (0.766044443118978 (0.766044443118977 to 0.7660444431189789), 0.6427876096865393 (0.6427876096865386 to 0.6427876096865401))
+  wavelengths 5.893e-07 m
+
+stop at 1.6e-08 s

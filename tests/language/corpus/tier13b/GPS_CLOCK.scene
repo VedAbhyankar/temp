@@ -1,23 +1,25 @@
 scene "A GPS clock loses 7.2 μs a day to its speed"
-axes 2
+  description "A clock at a GPS satellite's 3874 m/s falls 7.21 μs a day behind one at rest; the satellites' clocks gain 38 μs a day, the rest from gravity, Tier 15's."
+  follow "Satellite clock"
+  view plane
+
 tier 13b
+
+axes 2
 step 60.0 s
 relativity on
 
 body "Satellite clock"
-  x (0.0, 26561750.0) m
-  v (3873.82988573963635 m/s +- 0.00001166229535 m/s, 0.0 m/s)
-  a (0.0, 0.0) m/s^2
-
+  x (0.0 m, 26561750.0 m)
+  v (3873.8298857396367 m/s (3873.8298740773407 to 3873.8298974019317), 0.0 m/s)
+  a (0.0 m/s^2, 0.0 m/s^2)
 body "Ground clock"
-  x (0.0, 0.0) m
-  v (0.0, 0.0) m/s
-  a (0.0, 0.0) m/s^2
-
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  a (0.0 m/s^2, 0.0 m/s^2)
 body "NTS-2 clock"
-  x (0.0 m, -26788175.400000002 m +- 0.000000007 m)
-  v (3857.4234895912925 m/s +- 0.0000116129042 m/s, 0.0 m/s)
-  a (0.0, 0.0) m/s^2
+  x (0.0 m, -26788175.400000002 m (26788175.399999995 to 26788175.40000001))
+  v (3857.4234895912928 m/s (3857.4234779783883 to 3857.423501204197), 0.0 m/s)
+  a (0.0 m/s^2, 0.0 m/s^2)
 
 stop at 86400.0 s
-

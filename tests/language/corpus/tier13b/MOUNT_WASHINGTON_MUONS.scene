@@ -1,15 +1,20 @@
 scene "Muons from Mount Washington reach the sea"
-axes 2
+  description "Muons at 0.9952 c fall 1907 m in 6.39 μs of the ground's time and 0.626 μs of their own: three quarters survive, where one clock would leave one in eighteen."
+  follow Muon
+  view plane
+
 tier 13b
+
+axes 2
 step 1e-08 s
 relativity on
 
 body Muon
+  lifetime 2.1969803e-06 s
+  x (0.0 m, 1907.0 m)
+  v (0.0 m/s, -298353454.2016 m/s)
   mass 1.883531627e-28 kg
-  x (0.0, 1907.0) m
-  v (0.0, -298353454.2016) m/s
 
-# not yet: set_lifetime('obj1')
 watch w1: Muon.y reaches 0.0 m
-stop when w1
 
+stop when w1

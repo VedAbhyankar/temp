@@ -1,20 +1,25 @@
 scene "The twins: 10 years at home, 6 on board"
-axes 2
+  description "A twin flies 4 light-years out at 0.8 c and back. Home ages 10 years and the traveller 6.02, the turnaround's 0.1 year included; each twin's account of the other agrees."
+  follow "Travelling twin"
+  view plane
+
 tier 13b
-step 315576.000000000025 s +- 0.000000000075 s
+
+axes 2
+step 315576.0 s (315575.99999999994 to 315576.0000000001)
 relativity on
 
 body "Home twin"
-  x (0.0, 0.0) m
-  v (0.0, 0.0) m/s
-  a (0.0, 0.0) m/s^2
-
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  a (0.0 m/s^2, 0.0 m/s^2)
 body "Travelling twin"
-  x (0.0, 0.0) m
-  v (239833966.40000003 m/s +- 0.00000003 m/s, 0.0 m/s)
-  a (0.0, 0.0) m/s^2
+  x (0.0 m, 0.0 m)
+  v (239833966.4 m/s (239833966.39999998 to 239833966.40000007), 0.0 m/s)
+  a (0.0 m/s^2, 0.0 m/s^2)
 
-accelerate "Travelling twin" by (-253.329326269002265 m/s^2 +- 0.000000000000095 m/s^2, 0.0 m/s^2) from 156210120.0 s +- 2.9802322387695312e-08 s to 159365880 s +- 0.00000005 s
-# not yet: watch_proper_time('obj2')
+accelerate "Travelling twin" by (-253.32932626900228 m/s^2 (253.32932626900217 to 253.32932626900237), 0.0 m/s^2) from 156210120.0 s (156210119.99999997 to 156210120.00000003) to 159365880.0 s (159365879.99999994 to 159365880.00000006)
+
+watch w1: "Travelling twin".proper_time reaches 94672800.0 s
+
 stop at 315576000.0 s
-
