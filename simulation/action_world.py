@@ -1887,6 +1887,117 @@ def yee_plane_against_the_action(cells, courant, polarization, steps=20, width=4
     return de, db
 
 
+class MaxwellSpace:
+    """Tier 11c (decision A11.18): the discrete Maxwell action on a periodic box of n x m x l cells of side ds, the field A
+    the coordinates (temporal gauge, phi = 0). A_a sits on the node of E_a, half a cell along a. B = curl_h A by forward
+    differences sits on the half nodes of B:
+
+        B_a = (A_c[x + e_b] - A_c[x]) / ds - (A_b[x + e_c] - A_b[x]) / ds,   (a, b, c) cyclic
+
+    L = sum ds^3 [eps0/2 |A_dot|^2 - 1/(2 mu0) |B|^2]. A_c enters B_k for each k other than c, by the difference along
+    the third axis d, so four cells of B hold it: B_k at x and at x - e_d for the two k. Each slope -dU/dA is taken by a
+    Jet on those four cells, and the Stormer-Verlet step (drift of A, kick of p = eps0 ds^3 A_dot) is the Yee step."""
+
+    CYCLIC = ((0, 1, 2), (1, 2, 0), (2, 0, 1))
+
+    def __init__(self, cells, cell, dt, eps0, mu0):
+        self.n = tuple(int(k) for k in cells)
+        self.ds, self.dt, self.eps0, self.mu0 = float(cell), float(dt), float(eps0), float(mu0)
+        size = self.n[0] * self.n[1] * self.n[2]
+        self.a = [[0.0] * size for _ in range(3)]
+        self.a_dot = [[0.0] * size for _ in range(3)]
+
+    def at(self, x):
+        return ((x[0] % self.n[0]) * self.n[1] + (x[1] % self.n[1])) * self.n[2] + (x[2] % self.n[2])
+
+    @staticmethod
+    def _moved(x, axis, step):
+        moved = list(x)
+        moved[axis] += step
+        return tuple(moved)
+
+    def _b(self, k, x, value):
+        """B_k at the half node x, with `value(c, x)` giving A_c."""
+        _, b, c = self.CYCLIC[k]
+        return ((value(c, self._moved(x, b, 1)) - value(c, x)) - (value(b, self._moved(x, c, 1)) - value(b, x))) / self.ds
+
+    def potential_slope(self, c, x):
+        """dU/dA_c at x, U = sum ds^3 / (2 mu0) |B|^2, by a Jet seeded on that A (A10.2)."""
+        tag = numbers.new_tag(False)
+        here_index = self.at(x)
+        here = numbers.seeded(self.a[c][here_index], 1.0, tag)
+
+        def value(cc, xx):
+            index = self.at(xx)
+            return here if cc == c and index == here_index else self.a[cc][index]
+
+        u = 0.0
+        weight = self.ds ** 3 / (2.0 * self.mu0)
+        for k in range(3):
+            if k == c:
+                continue
+            d = 3 - k - c
+            for cell in (x, self._moved(x, d, -1)):
+                b = self._b(k, cell, value)
+                u = b * b * weight + u
+        return numbers.slope(u, tag)
+
+    def places(self):
+        return [(i, j, k) for i in range(self.n[0]) for j in range(self.n[1]) for k in range(self.n[2])]
+
+    def step(self):
+        """One Stormer-Verlet step of the discrete action: drift A, then kick p = eps0 ds^3 A_dot (A10.9)."""
+        for c in range(3):
+            self.a[c] = [x + self.dt * v for x, v in zip(self.a[c], self.a_dot[c])]
+        mass = self.eps0 * self.ds ** 3
+        places = self.places()
+        slopes = [[self.potential_slope(c, x) for x in places] for c in range(3)]
+        for c in range(3):
+            self.a_dot[c] = [v - self.dt * s / mass for v, s in zip(self.a_dot[c], slopes[c])]
+
+    def fields(self, light):
+        """E on its nodes and c B on its half nodes, by component, as the Yee grid's flat arrays."""
+        e = [[-v for v in self.a_dot[c]] for c in range(3)]
+
+        def value(cc, xx):
+            return self.a[cc][self.at(xx)]
+
+        places = self.places()
+        cb = [[light * self._b(k, x, value) for x in places] for k in range(3)]
+        return e, cb
+
+
+def yee_space_against_the_action(cells, courant, steps=20, width=2.5):
+    """Tier 11c (decision A11.18): the engine's Yee grid on a periodic box and the Stormer-Verlet step of the discrete
+    Maxwell action (MaxwellSpace), from the same painted E and no B, after `steps` steps: the largest difference of E
+    and of c B, each over the largest |E|. E is the sum of two swirls, of bumps along z and along x, so all three
+    components are painted and div E = 0 (A11.50)."""
+    from physics.electromagnetism.fields_that_move.yee import YeeGrid, LIGHT
+
+    n = tuple(int(k) for k in cells)
+    size = n[0] * n[1] * n[2]
+    grid = YeeGrid(n, 1.0, courant, boundary="periodic")
+
+    def bump_at(centre):
+        def bump(place):
+            return math.exp(-sum(((p - q) / width) ** 2 for p, q in zip(place, centre)))
+        return bump
+
+    grid.paint_swirl("E", 2, bump_at((0.5 * n[0], 0.5 * n[1], 0.5 * n[2])))
+    grid.paint_swirl("E", 0, bump_at((0.4 * n[0], 0.6 * n[1], 0.45 * n[2])))
+    space = MaxwellSpace(n, grid.cell, grid.dt, grid.eps0, 1.0 / (grid.eps0 * LIGHT * LIGHT))
+    for c in range(3):
+        space.a_dot[c] = [-grid.E[c][k] for k in range(size)]
+    for _ in range(steps):
+        grid.step()
+        space.step()
+    e, cb = space.fields(LIGHT)
+    big = max(max(abs(x) for x in grid.E[c][:size]) for c in range(3)) or 1.0
+    de = max(max(abs(x - y) for x, y in zip(e[c], grid.E[c][:size])) for c in range(3)) / big
+    db = max(max(abs(x - y) for x, y in zip(cb[c], grid.cB[c][:size])) for c in range(3)) / big
+    return de, db
+
+
 def relativistic(system, c):
     """Tier 13b (decision A11.11): the system's free particles under special relativity. The action of a particle is
     S = -m c^2 integral d tau, so L = -m c^2 sqrt(1 - |v|^2 / c^2) - U (per unit mass where the body has none). The

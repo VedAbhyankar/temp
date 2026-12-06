@@ -529,6 +529,9 @@ def from_form(form: F.Form) -> ActionWorld:
              constraints if made.kind in CONSTRAINT_KINDS else terms).append(made)
         elif method in ("add_chain", "add_slinky"):
             nonvariational.append(_chain(call, index))
+        elif method == "set_velocity":  # decision A11.15: a strike sets one mass's start velocity, initial data of L
+            apparatus.append(Part("initial data", "a strike: the start velocity of one mass of a chain (A0.25)",
+                                  data={}, origin=index))
         elif method == "set_heat_bath":
             apparatus.append(Part("heat bath", "a closed bath of heat capacity C that the heat of the dashpots, the "
                                   "drag and the meetings warms (A3.13): a subsystem of the motion", (),

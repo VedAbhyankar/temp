@@ -277,6 +277,11 @@ def form_side(form):
             # as run.py (decision A10.4): a grid, a ring, a bar, a tube or a magnet is named by its own name
             names[(engine_run.NAMED_BY_THEIR_NAME[call.method], call.args["name"].value.text)] = \
                 call.args["name"].value.text
+        if call.method == "add_chain" and isinstance(call.args["name"].value, engine_run.F.Text):
+            names[("chain", call.args["name"].value.text)] = tuple(result)  # as run.py (decision A11.15)
+        if call.method == "add_light_clock" and isinstance(call.args["name"].value, engine_run.F.Text):
+            name = call.args["name"].value.text  # as run.py (decision A11.16): the clock is its first mirror
+            names[("body", name)] = scene.light_clocks()[name][0]
         if position in labels:
             names[("watch", labels[position])] = result
     return scene, made, ()

@@ -26,7 +26,8 @@ MAKERS = ("add_body", "add_object", "add_rate_object", "add_rigid_body", "add_pa
 # The calls whose thing the Scene keeps by the name given: the kind a reference to it holds (`ref magnet`, `ref field_grid`)
 NAMED_BY_THEIR_NAME = {"add_field_grid": "field_grid", "add_ring": "ring", "add_bar_on_rails": "bar_on_rails",
                        "add_copper_tube": "copper_tube", "carry_magnet": "magnet",
-                       "add_optical_table": "optical_table", "add_wave_bench": "wave_bench"}  # decision A10.5
+                       "add_optical_table": "optical_table", "add_wave_bench": "wave_bench",  # decision A10.5
+                       "add_gas": "gas", "add_kac_ring": "kac_ring", "add_spin_lattice": "spin_lattice"}  # A11.14
 _SPAN = re.compile(r"^(.+):(\d+):(\d+)-(\d+)$")  # E1 as text: FILE:LINE:FIRST-LAST
 
 
@@ -82,6 +83,12 @@ def make_calls(form: F.Form, *, scene_factory=Scene) -> Made:
         if call.method == "add_lagrangian_system" and isinstance(call.args["name"].value, F.Text):
             # a system (Tier 10) is kept by its name in the Scene, which the twin, the cloud and the section take
             names[("system", call.args["name"].value.text)] = call.args["name"].value.text
+        elif call.method == "add_chain" and isinstance(call.args["name"].value, F.Text):
+            # decision A11.15: a chain is named by the ids of its masses, in order, which a strike takes
+            names[("chain", call.args["name"].value.text)] = tuple(result)
+        elif call.method == "add_light_clock" and isinstance(call.args["name"].value, F.Text):
+            # decision A11.16: a light clock is named as a body by its first mirror, whose proper time is the clock's
+            names[("body", call.args["name"].value.text)] = scene.light_clocks()[call.args["name"].value.text][0]
         elif call.method == "add_string" and isinstance(call.args["name"].value, F.Text):
             # K13: a string is named by its own name, which pluck's reference holds
             names[("string", call.args["name"].value.text)] = call.args["name"].value.text

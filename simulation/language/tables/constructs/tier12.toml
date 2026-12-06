@@ -20,8 +20,8 @@
 #    ([(duration, temperature, volume)]) `floats s, 1, 1`: the tuples are written one each side of `and`, each member
 #    read against its unit, and the lowering builds the list of quantities (`tuples`) or of plain numbers in SI units
 #    (`floats`, which the Scene's fluid takes) by engine_values.tuple_list and float_list.
-#  - WAITING, van_der_waals's `critical` ((T_c in K, P_c in Pa) or None): a pair of two quantities of different units,
-#    with no slot type; it is not a slot of the row until the mechanism exists (its Scene default None stands).
+#  - van_der_waals's `critical` ((T_c in K, P_c in Pa) or None) is the two slots critical_temperature and
+#    critical_pressure, built into the pair of SI numbers by engine_values.si_pair (decision A11.14).
 #  - the Scene's parameter `step` of einstein_pairs is the slot `tick` (the word `step` is a top-level construct, so a
 #    block line `step` would read as a construct); the template maps `step = "tick"`.
 #  - the spin lattice's `temperature` and `field` are reduced (kT/J, mu B/J), dimensionless: slot type "number".
@@ -239,12 +239,13 @@ slots.piston_speed = { type = "quantity m/s", required = true, assumption = "A12
 slots.count = { type = "count", required = false, default = "400", assumption = "A12.75" }
 slots.mass = { type = "quantity kg", required = false, assumption = "A12.75" }
 slots.seed = { type = "count", required = true, assumption = "A12.75" }
+slots.axes = { type = "count", required = false, default = "1", assumption = "A12.75" }
 phase = 3
 once = false
 tier = "12"
 assumption = "A12.75"
 calls = [
-  { method = "add_heat_engine", args = { name = "name", cycle = "cycle", hot = "hot", cold = "cold", size_from = "size_from", size_to = "size_to", piston_speed = "piston_speed", count = "count", mass = "mass", seed = "seed" } },
+  { method = "add_heat_engine", args = { name = "name", cycle = "cycle", hot = "hot", cold = "cold", size_from = "size_from", size_to = "size_to", piston_speed = "piston_speed", count = "count", mass = "mass", axes = "axes", seed = "seed" } },
 ]
 example = "heat_engine \"Carnot engine\"\n  cycle carnot\n  hot 400.0 K\n  cold 300.0 K\n  size_from 0.1 m\n  size_to 0.2 m\n  piston_speed 0.5 m/s\n  count 400\n  seed 1"
 
@@ -332,11 +333,91 @@ slots.temperature = { type = "number", required = true, assumption = "A12.80" }
 slots.volume = { type = "number", required = true, assumption = "A12.80" }
 slots.legs = { type = "floats s, 1, 1", required = true, assumption = "A12.82" }
 slots.tick_time = { type = "quantity s", required = false, assumption = "A12.82" }
+slots.critical_temperature = { type = "quantity K", required = false, assumption = "A12.82" }
+slots.critical_pressure = { type = "quantity Pa", required = false, assumption = "A12.82" }
 phase = 3
 once = false
 tier = "12"
 assumption = "A12.80"
 calls = [
-  { method = "add_van_der_waals", args = { name = "name", temperature = "temperature", volume = "volume", legs = "legs", tick_time = "tick_time" } },
+  { method = "add_van_der_waals", unless = "critical_temperature", args = { name = "name", temperature = "temperature", volume = "volume", legs = "legs", tick_time = "tick_time" } },
+  { method = "add_van_der_waals", when = "critical_temperature", build = "simulation.language.engine_values.si_pair", build_args = { first = "critical_temperature", second = "critical_pressure" }, build_param = "critical", args = { name = "name", temperature = "temperature", volume = "volume", legs = "legs", tick_time = "tick_time" } },
 ]
 example = "van_der_waals \"Through boiling\"\n  temperature 0.9\n  volume 0.5\n  legs (10.0 s, 0.9, 0.5)"
+
+# The events of Tier 12 (decision A11.14): a turn of every velocity of a gas (Loschmidt, A12.3), a turn of Kac's ring
+# (A12.78), and the field of a spin lattice ramped between two moments (A12.68).
+[[construct]]
+word = "reverse_gas"
+forms = ["reverse_gas <gas>"]
+slots.gas = { type = "ref gas", required = true }
+slots.at = { type = "quantity s", required = false, assumption = "A12.3" }
+phase = 4
+once = false
+tier = "12"
+assumption = "A12.3"
+calls = [
+  { method = "reverse_gas", args = { name = "gas", at = "at" } },
+]
+example = '''
+gas Argon
+  count 100
+  size (2e-08 m, 2e-08 m)
+  temperature 273.15 K
+  mass 6.6e-26 kg
+  diameter 3.4e-10 m
+  seed 1
+
+reverse_gas Argon
+  at 4e-11 s
+'''
+
+[[construct]]
+word = "reverse_ring"
+forms = ["reverse_ring <ring>"]
+slots.ring = { type = "ref kac_ring", required = true }
+slots.at = { type = "quantity s", required = false, assumption = "A12.78" }
+phase = 4
+once = false
+tier = "12"
+assumption = "A12.78"
+calls = [
+  { method = "reverse_ring", args = { name = "ring", at = "at" } },
+]
+example = '''
+kac_ring Ring
+  sites 20
+  marked_share 0.3
+  seed 4
+
+reverse_ring Ring
+  at 10.0 s
+'''
+
+[[construct]]
+word = "ramp_spin_field"
+forms = ["ramp_spin_field <lattice>"]
+slots.lattice = { type = "ref spin_lattice", required = true }
+slots.start = { type = "quantity s", required = true, assumption = "A12.68" }
+slots.end = { type = "quantity s", required = true, assumption = "A12.68" }
+slots.field_from = { type = "quantity 1", required = true, assumption = "A12.68" }
+slots.field_to = { type = "quantity 1", required = true, assumption = "A12.68" }
+phase = 4
+once = false
+tier = "12"
+assumption = "A12.68"
+calls = [
+  { method = "ramp_spin_field", args = { name = "lattice", start = "start", end = "end", field_from = "field_from", field_to = "field_to" } },
+]
+example = '''
+spin_lattice Square
+  side 8
+  temperature 1.5
+  seed 2
+
+ramp_spin_field Square
+  start 1e-10 s
+  end 8e-10 s
+  field_from 0.6
+  field_to -0.6
+'''

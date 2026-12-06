@@ -17,6 +17,7 @@ heat_engine "Fast, 35 m/s"
   piston_speed 35.0 m/s
   count 400
   seed 1
+  axes 1
 heat_engine "Middling, 7 m/s"
   cycle carnot
   hot 600.0 K
@@ -26,6 +27,7 @@ heat_engine "Middling, 7 m/s"
   piston_speed 7.0 m/s
   count 400
   seed 2
+  axes 1
 heat_engine "Slow, 1.4 m/s"
   cycle carnot
   hot 600.0 K
@@ -35,5 +37,6 @@ heat_engine "Slow, 1.4 m/s"
   piston_speed 1.4 m/s
   count 400
   seed 3
+  axes 1
 
 stop at 7.9e-06 s

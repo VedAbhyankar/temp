@@ -606,10 +606,14 @@ def fields(world):
         courant = getattr(courant, "args", {}).get("number", courant)
         courant = float(getattr(courant, "value", 0.5) if courant is not None else 0.5)
         polarization = getattr(t.data.get("polarization"), "word", None) or "in plane"
-        if not all(isinstance(n, int) for n in counts) or len(counts) > 2:
-            rows.append((_text_of(t), "-", "-", "a grid of three axes: not checked yet"))
+        if not all(isinstance(n, int) for n in counts):
+            rows.append((_text_of(t), "-", "-", "cells not counted: not checked"))
             continue
-        if len(counts) == 1:
+        if len(counts) == 3:  # decision A11.18: space, by MaxwellSpace; the stencil is local, so a box of at most
+            box = counts if counts[0] * counts[1] * counts[2] <= 4096 else [min(n, 16) for n in counts]  # 16 a side
+            de, db = action_world.yee_space_against_the_action(box, courant, steps=20)
+            where = f"{box[0]} x {box[1]} x {box[2]} cells, S = {courant:g}, 20 steps"
+        elif len(counts) == 1:
             de, db = action_world.yee_against_the_action(counts[0], courant, steps=100)
             where = f"{counts[0]} cells, S = {courant:g}, 100 steps"
         else:  # decision A11.7: the plane, by MaxwellPlane

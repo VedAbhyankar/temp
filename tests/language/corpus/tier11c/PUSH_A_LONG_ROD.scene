@@ -7,7 +7,6 @@ tier 11c
 
 axes 2
 step 0.002 s
-# not yet: set_velocity(object_id='obj1', v=(0.05 m/s, 0.0 m/s))
 integrator velocity_verlet
 
 chain "Rod of springs"
@@ -21,5 +20,9 @@ body "Rigid rod"
   x (2.5 m, -0.3 m)
   v (0.001 m/s, 0.0 m/s)
   mass 5.0 kg (4.999999999999999 to 5.000000000000002)
+
+strike "Rod of springs"
+  number 1
+  velocity (0.05 m/s, 0.0 m/s)
 
 stop at 1.2 s

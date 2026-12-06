@@ -17,5 +17,6 @@ heat_engine "Stirling engine"
   piston_speed 1.75 m/s
   count 1000
   seed 1
+  axes 1
 
 stop at 7.2e-06 s

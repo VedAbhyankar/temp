@@ -109,7 +109,19 @@ LACKING = frozenset(
     {  # Tier 11b (decision A10.3): the presets with no evidence function
     "MAGNET_THROUGH_A_RING", "FARADAYS_RING_1831", "BAR_ON_RAILS", "LENZ_REVERSED",
     }
-)  # the presets of Tiers 2 to 11b with no evidence and no reason for lacking it (the open gap)
+) | frozenset(
+    {  # Tier 12 (decision A11.17): the presets with no evidence function
+    "REVERSED_GAS", "MAXWELL_BOLTZMANN_FROM_ONE_SPEED", "IDEAL_GAS_LAW", "CROWDED_WALLS", "MILLER_KUSCH_BEAM",
+    "PISTON_SLOW_AND_SLAMMED", "SOUND_IN_A_NARROW_TUBE", "SOUND_WITHOUT_MEETINGS", "CARNOT_ENGINE",
+    "CARNOT_SLOW_AND_FAST", "STIRLING_ENGINE", "OTTO_ENGINE", "ENGINE_WITHOUT_COLLISIONS", "TWO_EINSTEIN_SOLIDS",
+    "SMALL_SOLIDS_COUNTED", "EHRENFEST_URNS", "EHRENFEST_RECURRENCE", "FLUCTUATIONS_SHRINK", "KAC_RING",
+    "KAC_RING_BACKWARDS", "VAN_DER_WAALS_ISOTHERM", "CONTINUITY_OF_STATES", "CRITICAL_ISOTHERM", "SZILARD_ENGINE",
+    "DEMON_WHO_NEVER_FORGETS", "SZILARD_IN_A_HURRY", "ISING_ORDER_AND_DISORDER", "ISING_EVERY_STATE_COUNTED",
+    "ISING_ONSAGERS_TEMPERATURE", "ISING_HYSTERESIS", "ISING_CHAIN_NEVER_ORDERS", "ISING_FOUR_AXES",
+    "ISING_CRITICAL_SLOWING_DOWN", "ISING_QUENCH", "BROWNIAN_GRAINS_IN_SPACE", "MOLECULES_NEVER_MEET",
+    "DEMON_PAID_NOTHING", "GRAINS_NO_MOLECULE_KICKS", "COUNTS_IN_HALF_A_BOX", "COUNTS_IN_SPACE", "HOT_ELECTRON_GAS",
+    }
+)  # the presets of Tiers 2 to 12 with no evidence and no reason for lacking it (the open gap)
 
 KEPT_BY_NAME = {  # Tier 5: the key -> the module of simulation.presets and the function there (a function of the scene)
     "MERCURY_ELLIPSE": ("tier5", "_kepler_evidence"),
@@ -158,6 +170,21 @@ KEPT_TIER11A = {  # Tier 11a (decision A9.2): the key -> the module and the func
     "COULOMB_EXPONENT_BENT": ("tier11a", "bent_evidence"),
     "MILLIKANS_DROP_FALLING_AND_RISING": ("tier11a_history", "millikan_drop_evidence"),
     "COULOMBS_BALANCE": ("tier11a_history", "coulomb_balance_evidence"),
+}
+
+
+KEPT_TIER12 = {  # Tier 12 (decision A11.17): the key -> the module and the function (a function of the scene's run)
+    "BOYLES_J_TUBE": ("tier12_gas", "boyle_evidence"),
+    "MILLER_KUSCH_1955": ("tier12_gas", "miller_kusch_evidence"),
+    "NEWTON_AGAINST_LAPLACE": ("tier12_piston", "sound_evidence"),
+    "POWER_STATIONS": ("tier12_engines", "_plants_evidence"),
+    "ANDREWS_CARBON_DIOXIDE": ("tier12_fluids", "_carbon_dioxide_evidence"),
+    "ISING_SPONTANEOUS_MAGNETIZATION": ("tier12_ising", "_exponent_evidence"),
+    "ISING_IN_SPACE": ("tier12_ising", "_critical_coupling_evidence"),
+    "PERRINS_RINGS": ("tier12_brownian", "_avogadro_evidence"),
+    "CHAUDESAIGUES_ON_A_LINE": ("tier12_brownian", "_line_evidence"),
+    "FOURIERS_LAW": ("tier12_transport", "_maxwell_evidence"),
+    "EINSTEINS_RELATION": ("tier12_einstein", "_relation_evidence"),
 }
 
 
@@ -253,10 +280,10 @@ def found_by(key):
         from simulation.presets.tier4_rockets import _goddard_evidence
 
         return _goddard_evidence
-    if key in KEPT_BY_NAME or key in KEPT_TIER6 or key in KEPT_TIER11A:
+    if key in KEPT_BY_NAME or key in KEPT_TIER6 or key in KEPT_TIER11A or key in KEPT_TIER12:
         import importlib
 
-        module, name = {**KEPT_BY_NAME, **KEPT_TIER6, **KEPT_TIER11A}[key]
+        module, name = {**KEPT_BY_NAME, **KEPT_TIER6, **KEPT_TIER11A, **KEPT_TIER12}[key]
         return getattr(importlib.import_module(f"simulation.presets.{module}"), name)
     raise KeyError(
         f"{key}: the program's evidence lines state its evidence, or it has none"

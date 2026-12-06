@@ -1,11 +1,23 @@
 scene "Two light clocks, one moving"
-axes 2
+  description "A flash between mirrors 1 m apart ticks every 6.67 ns at rest; at 0.6 c its path is the diagonal, 1.25 m each way, and the clock ticks every 8.34 ns."
+  follow "At 0.6 c: first mirror"
+  view plane
+
 tier 13b
+
+axes 2
 step 1e-10 s
 relativity on
-# not yet: add_light_clock('At rest')
-# not yet: add_light_clock('At 0.6 c')
-# not yet: objects()
-# not yet: watch_proper_time('obj3')
-stop at 5.5e-08 s
 
+light_clock "At rest"
+  place (0.0 m, 0.0 m)
+  across (0.0 m, 1.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
+light_clock "At 0.6 c"
+  place (0.0 m, 2.0 m)
+  across (0.0 m, 1.0 m)
+  velocity (179875474.79999998 m/s (179875474.79999995 to 179875474.80000004), 0.0 m/s)
+
+watch w1: "At 0.6 c".proper_time reaches 4.0027691423778243e-08 s
+
+stop at 5.5e-08 s
