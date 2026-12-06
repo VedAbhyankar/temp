@@ -417,8 +417,9 @@ of these tiers names. The action gives the equations, the checks at the start an
 
 `tools/migrate.py --tier 9` now writes the rows of K12 and K13, so 24 Tier 9 programs are whole. Ten presets have a
 program for the first time: three Foucault pendulums, five phase patches, CAPTURE_BY_DRAG and JOULES_PADDLE. Tier 8 has
-three whole programs: STACK_OF_TEN, STACK_RESTS and STACK_WITHOUT_MEMORY. The other Tier 8 programs wait on rows that
-the language does not have. These rows are a joint to a fixed point, a pulley wheel with a mass, and surfaces by name.
+three whole programs: STACK_OF_TEN, STACK_RESTS and STACK_WITHOUT_MEMORY. The other Tier 8 programs waited on rows
+that the language did not have. These rows are a joint to a fixed point, a pulley wheel with a mass, and surfaces by
+name. Decision A8.5 adds them (below).
 
 ### Parity (`--action`)
 
@@ -436,6 +437,61 @@ TACOMA_TWIST writes the drive's phase 0 rad, and the preset leaves it to the Sce
 the Euler-Lagrange accelerations agree with the Scene's in all 26 programs. The engine keeps the steps, so no
 preset's figures change.
 
+### Tier 8: the three new rows (decision A8.5)
+
+The language now has the three rows that the Tier 8 programs waited on.
+
+| row | what it writes | in the action |
+|---|---|---|
+| `joint <name> distance from <body>`, `anchor` | a joint to a fixed point, the Scene's second body None | \|a1 - anchor\| = l, holonomic (A8.15) |
+| `pulley ... wheel_mass` | a wheel with a mass, a disc pinned at the axle (A8.27) | T gains 1/2 I omega^2, I = 1/2 M R^2; the string rolls with no slip, omega R = the speed of a leg |
+| `surface <name>` in a body or a static body | the surface of the body (A8.16) | apparatus |
+| `friction between <surface> and <surface>` | a row of the table of pairs; `repose_from`, `repose_to`, `repose_time` give the law at rest (A8.24) | Coulomb's set-valued law; mu_s(t) is a fitted law |
+
+`friction between` now names two surfaces. It named two bodies before. The Scene keeps its table by the names of
+surfaces. The old row gave the Scene the names of bodies, and no body had those surfaces.
+
+A program writes a bend word with spaces with underscores: `bend A8.3 friction_that_pushes`.
+
+`tools/migrate.py --tier 8` now writes all 23 Tier 8 programs. No program waits, and the tool writes no program by
+hand. The 14 programs that waited and 6 presets with no program before are whole.
+
+### Tier 8 parity (`--action --short`, 2026-12-06)
+
+| presets | equal | equal (order) | equal run, calls differ | readings differ | fails |
+|---|---|---|---|---|---|
+| 23 | 0 | 0 | 23 | 0 | 0 |
+
+All 23 runs are equal for 20 steps. At the start, the Euler-Lagrange accelerations agree with the Scene's in all 23.
+The calls differ for the reasons in the table. No difference changes the state of the Scene.
+
+| difference | presets | why |
+|---|---|---|
+| `orientation` or `omega` of a body: the program gives 0 rad or 0 rad/s, the preset gives None | 23 | The body row states its default, zero. The Scene reads None as zero. |
+| `static`, `kinetic` of `set_friction`: the preset gives the dataset's Measurement, the program gives a quantity | 11 | The program writes the range that the Scene takes from the Measurement (Coefficient.value): the 3 sigma range, or the precision as printed. The Scene labels the coefficient "chosen", not "measured". |
+| `anchor_first` of AMONTONS_STRING_AND_WEIGHT's pulley: equal value, ends 2 ulp wider | 1 | The anchor is 0.1 m from the centre of the block. The run adds the offset to the place, and outward rounding makes the ends wider. |
+| `field_at` in the preset only | 2 | LEONARDOS_QUARTER and GALILEOS_FOLIO_116V read the field when they build. A reading writes no line. |
+| a second `set_step_size` in the preset only | 1 | GALILEOS_FOLIO_116V sets the step two times. The header writes the last step. |
+
+The first difference also holds for the 3 stacks, which the table of A8.4 gives as "equal (order)".
+
+### Tier 9: the evidence of the 10 new programs (decision A8.6)
+
+Ten Tier 9 programs have no `evidence` line. Three of their presets keep a Python function in
+`simulation/presets/evidence_kept.py`, because the lines cannot state their evidence. The other seven presets have
+no evidence (`LACKING`). `world.py run` now gives the verdicts of the kept function in a table "kept verdict". It
+does this for a program with no `evidence` line and no `no_evidence` line.
+
+| program | the preset's verdicts (sep/σ) | `world.py run` |
+|---|---|---|
+| JOULES_PADDLE | in tension (3.13), disagrees (516) | the same |
+| FOUCAULT_PENDULUM_AT_BLUMENAU | agrees (0.03, 0.03, 0.63, 0.97) | the same |
+| FOUCAULT_PENDULUM_AT_THE_OBSERVATOIRE | allowed (0.75) | the same |
+| FOUCAULT_PENDULUM_ON_A_TURNTABLE, CAPTURE_BY_DRAG, 5 phase patches | none | none |
+
+The lines cannot state these three. JOULES_PADDLE reads the warming of the bath, which has no reading in the
+language. The two Foucault pendulums read the turning of the bob and a dataset's runs.
+
 ### The principles report: springs and dampers
 
 | program | what the report says |
@@ -444,3 +500,47 @@ preset's figures change.
 | TACOMA_TWIST | five dashpots as Rayleigh functions; the time shift broken; E of "Wind in step" grows from 0.079 J to 0.353 J (b < 0) |
 | STEEL_CRADLE | Hertz contact springs as potentials; the rigid bodies keep their quantities until a contact takes them |
 | STACK_RESTS | contacts with e = 0; no friction; the floor takes the momentum |
+
+## Tier 10: the catalogue by the action's rows (2026-12-06, decision A8.7)
+
+Ten of the twelve systems of `physics/analytical/catalog.py` are programs in `worlds/action/catalog/`. Each program
+writes its system with the rows `coordinate`, `particle`, `potential` and `let`. It does not use the `system` row.
+
+`tools/catalog_parity.py` runs each program to its stop. It then makes the catalogue's system of the same kind. It
+gives that system the start, the integrator, the substep and the stop of the program, and runs it. It compares q and
+p at the stop.
+
+| program | kind | integrator | stop | q1: start to stop | verdict |
+|---|---|---|---|---|---|
+| PENDULUM | pendulum | Stormer-Verlet | 2 s | 0.5 to 0.496814 | equal |
+| DOUBLE_PENDULUM | double pendulum | implicit midpoint | 2 s | 1 to -0.202521 | equal |
+| TRIPLE_PENDULUM | triple pendulum | implicit midpoint | 1 s | 0.6 to -0.214404 | equal |
+| SPRING_PENDULUM | spring pendulum | implicit midpoint | 2 s | 1.1 m to 1.05572 m | equal |
+| BEAD_ON_A_HOOP | bead on a hoop | implicit midpoint | 2 s | 0.5 to 1.2761 | equal |
+| BEAD_ON_A_CYCLOID | bead on a cycloid | implicit midpoint | 2 s | 2 to -0.470444 | equal |
+| BEAD_ON_A_LINE | bead on a line | Stormer-Verlet | 0.8 s | 0 m to 1.6876 m | equal |
+| CENTRAL_POWER | central power | implicit midpoint | 3 s | 1 m to 0.833476 m | equal |
+| THROWN_BALL | thrown ball | Stormer-Verlet | 2 s | 0 m to 0.359574 m | equal |
+| SUN_AND_JUPITER | sun and jupiter | implicit midpoint | 10^6 s | 3.8e11 m to 3.79999e11 m | equal |
+
+"Equal" is bit for bit in q and p. A check with the centre's pull at 1.001 N gives "differ" (1.15e-3), so the tool
+finds a difference where one is.
+
+The Foucault pendulum and the eastward fall are not programs yet. Their places are in the axes of the ground of a
+turning planet (`on_turning_planet`, A5.30, A10.12). The rows can write these places only by hand, with the figure of
+the planet. A row for the turning ground is the next step.
+
+The language changed in two places. A coordinate takes the unit of its start, an angle or a length. Before, a
+coordinate was an angle alone, so r, s and y had no row. The rate of a coordinate is in that unit per second (E449).
+
+### The principles report on three programs
+
+| program | what the report says |
+|---|---|
+| CENTRAL_POWER | the time shift keeps E (-0.68 J, drift 2.7e-9 J); the shift of phi keeps p_phi (0.8 J s, drift 1.4e-16); H = E; the place is scleronomic |
+| BEAD_ON_A_HOOP | L holds t: E is not kept (-0.327 J to 0.290 J), and the motor does work; Jacobi's h is kept (-0.534335 J, drift 2e-7); the shift of theta is broken |
+| SUN_AND_JUPITER | L holds t through the turning axes; Jacobi's h is kept (-2.55931e8 J, drift 0), as the catalogue says (A10.5) |
+
+For SUN_AND_JUPITER the report says "the constraint moves". The t in L comes from the turning axes and from the pulls
+of two bodies that move. Here the place_by row is a change of axes. It is no constraint. The verdict is correct. The
+reason that the report gives is the reason for a bead on a wire that moves.

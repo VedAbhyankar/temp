@@ -1,15 +1,19 @@
 scene "E across B: a drift blind to charge and mass"
-axes 2
+  description "An electron released from rest in 1000 V/m across 0.01 T runs cycloids 0.1137 mm high and drifts at E/B = 10⁵ m/s."
+  follow Electron
+  view plane
+
 tier 11a
+
+axes 2
 step 2.8428e-11 s
 
 body Electron
-  mass 0.00000000000000000000000000000091093837138999995 kg +- 0.00000000000000000000000000000000000000084000025 kg
-  x (0.0, 0.0) m
-  v (0.0, 0.0) m/s
   charge -1.602176634e-19 C
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 9.1093837139e-31 kg (9.109383705499997e-31 to 9.109383722300003e-31)
+electric_field Plates = (0.0 kg m/(s^3 A), 1000.0 kg m/(s^3 A))
+magnetic_field B = 0.01 T
 
-# not yet: add_uniform_electric_field('Plates')
-# not yet: add_uniform_magnetic_field('B')
 stop at 1.0716e-08 s
-

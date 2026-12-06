@@ -1,0 +1,23 @@
+scene "The catalogue's spring pendulum by the action's rows"
+  description "A 1 kg bob on a spring of natural length 0.75 m and stiffness 39.2809 N/m, free to stretch and swing, in the Earth's pull: the catalogue's spring pendulum, written by r, theta and a potential."
+  no_evidence "the catalogue's own numbers: a massless spring that keeps Hooke's law, no air"
+
+tier 10
+
+axes 2
+step 0.001 s
+planet earth
+theory newtonian
+
+coordinate r
+  start 1.1 m
+  rate 0 m/s
+coordinate theta
+  start 0.3 rad
+  rate 0 rad/s
+particle Bob
+  mass 1 kg
+  place_by (r * sin(theta), -r * cos(theta))
+potential spring 0.5 * 39.2809 N/m * (r - 0.75 m)^2
+
+stop at 2 s

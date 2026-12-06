@@ -1,24 +1,30 @@
 scene "Ørsted's needle under a wire"
-axes 3
+  description "A wire of 1.619 A 0.01905 m above a needle in the Earth's 17 μT turns it 45°; at twice and four times the distance 26.6° and 14.0°: tan δ follows 1/d."
+  follow "Needle at 3/4 inch"
+  view solid
+
 tier 11a
+
+axes 3
 step 0.01 s
-# not yet: add_uniform_magnetic_field('Earth, horizontal')
-# not yet: add_wire('Wire above the needles')
 
+magnetic_field "Earth, horizontal" = (0.0 T, 1.7e-05 T, 0.0 T)
+wire "Wire above the needles"
+  start (0.0 m, -100.0 m, 0.01905 m)
+  end (0.0 m, 100.0 m, 0.01905 m)
+  current 1.619 A
+  radius 0.0005 m
 body "Needle at 3/4 inch"
+  x (0.0 m, 0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s, 0.0 m/s)
   mass 0.001 kg
-  x (0.0, 0.0, 0.0) m
-  v (0.0, 0.0, 0.0) m/s
-
 body "Needle at 1 1/2 inch"
+  x (0.0 m, 0.0 m, -0.01905 m)
+  v (0.0 m/s, 0.0 m/s, 0.0 m/s)
   mass 0.001 kg
-  x (0.0, 0.0, -0.01905) m
-  v (0.0, 0.0, 0.0) m/s
-
 body "Needle at 3 inches"
+  x (0.0 m, 0.0 m, -0.05715 m)
+  v (0.0 m/s, 0.0 m/s, 0.0 m/s)
   mass 0.001 kg
-  x (0.0, 0.0, -0.05715) m
-  v (0.0, 0.0, 0.0) m/s
 
 stop at 0.1 s
-

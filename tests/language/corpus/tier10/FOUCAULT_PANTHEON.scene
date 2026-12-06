@@ -3,7 +3,21 @@ axes 3
 tier 10
 step 0.02 s
 planet earth
-# not yet: add_lagrangian_system('Pantheon pendulum', 'foucault pendulum')
-# not yet: set_system_integrator('Pantheon pendulum', 'rk4')
-stop at 70.0 s
+theory newtonian
+  integrator rk4
+frame turning
+  latitude 0.8525270170876542 rad
 
+let across = x * x + z * z
+
+coordinate x
+  start 3 m
+  rate 0 m/s
+coordinate z
+  start 0 m
+  rate 0 m/s
+particle Bob
+  mass 28 kg
+  place_by (x, across / (67 m + sqrt(67 m * 67 m - across)), z)
+
+stop at 70.0 s

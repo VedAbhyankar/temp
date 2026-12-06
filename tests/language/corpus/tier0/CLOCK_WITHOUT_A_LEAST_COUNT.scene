@@ -3,21 +3,22 @@ scene "A clock without a least count"
   follow "Range gate"
   view horizontal
   no_evidence "an alternate universe: a switch of the scene changes the register; the Patriot's measured gate belongs to PATRIOT_CLOCK, and this world keeps its own register"
-axes 1
+
 tier 0
+
 bend A0.44 exact
+
+axes 1
 step 360.0 s
 clock register 0.1 s places 23
 
 body Scud
   x 0.0 m
-  v 1676.4 m/s (1676.3999999999994 to 1676.4000000000008)
+  v 3750 * 1609.344 m / 3600 s
   a 0.0 m/s^2
-
 body "Range gate"
   x 0.0 m
-  v 1676.4 m/s (1676.3999999999987 to 1676.4000000000017)
+  v 3750 * 1609.344 m / 3600 s
   a 0.0 m/s^2
 
 stop at 360000.0 s
-

@@ -1,20 +1,23 @@
 scene "Two moving charges and Newton's third law"
-axes 3
+  description "One charge feels a sideways magnetic force of 10⁻⁷ N and the other none: the bodies' momentum is not promised, and the Laws table marks the momentum as not promised (A11.13)."
+  follow "q1, approaching along x"
+  view solid
+
 tier 11a
+
+axes 3
 step 1e-08 s
-# not yet: set_magnetism_between_charges()
+charge_magnetism on
 
 body "q1, approaching along x"
-  mass 1000000.0 kg
-  x (-1.0, 0.0, 0.0) m
-  v (1000000.0, 0.0, 0.0) m/s
   charge 1e-06 C
-
+  x (-1.0 m, 0.0 m, 0.0 m)
+  v (1000000.0 m/s, 0.0 m/s, 0.0 m/s)
+  mass 1000000.0 kg
 body "q2, moving along y"
-  mass 1000000.0 kg
-  x (0.0, 0.0, 0.0) m
-  v (0.0, 1000000.0, 0.0) m/s
   charge 1e-06 C
+  x (0.0 m, 0.0 m, 0.0 m)
+  v (0.0 m/s, 1000000.0 m/s, 0.0 m/s)
+  mass 1000000.0 kg
 
 stop at 1e-07 s
-

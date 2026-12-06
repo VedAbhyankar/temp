@@ -1,0 +1,31 @@
+scene "The catalogue's triple pendulum by the action's rows"
+  description "Three 1 kg bobs on three massless 1 m rods, hung one below another from a fixed pivot, in the Earth's pull: the catalogue's triple pendulum, written by three angles and the places of the bobs."
+  no_evidence "the catalogue's own numbers: rigid massless rods, no air"
+
+tier 10
+
+axes 2
+step 0.001 s
+planet earth
+theory newtonian
+
+coordinate theta_1
+  start 0.6 rad
+  rate 0 rad/s
+coordinate theta_2
+  start 0.3 rad
+  rate 0 rad/s
+coordinate theta_3
+  start -0.2 rad
+  rate 0 rad/s
+particle Upper
+  mass 1 kg
+  place_by (1 m * sin(theta_1), -1 m * cos(theta_1))
+particle Middle
+  mass 1 kg
+  place_by (1 m * sin(theta_1) + 1 m * sin(theta_2), -1 m * cos(theta_1) - 1 m * cos(theta_2))
+particle Lower
+  mass 1 kg
+  place_by (1 m * sin(theta_1) + 1 m * sin(theta_2) + 1 m * sin(theta_3), -1 m * cos(theta_1) - 1 m * cos(theta_2) - 1 m * cos(theta_3))
+
+stop at 1 s

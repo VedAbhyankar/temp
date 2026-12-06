@@ -1,4 +1,7 @@
 scene "A ladder stands at 40°"
+  description "A 3 m ladder on a mild steel floor against a frictionless wall needs a coefficient of 0.588 at 40°; the handbook's 0.74 holds it. Its slip angle is 33.75°."
+  follow Ladder
+  view plane
 
 tier 8
 
@@ -9,20 +12,22 @@ collisions contact
 
 static Floor
   shape box 6.0 m by 1.0 m
-  x (1.0, -0.5) m
+  surface "mild steel"
+  x (1.0 m, -0.5 m)
 static Wall
   shape box 1.0 m by 4.0 m
-  x (-0.5, 2.0) m
+  x (-0.5 m, 2.0 m)
 body Ladder
   shape box 3.0 m by 0.05 m
-  angle 2.443460952792061 rad +- 1.7763568394002505e-15 rad
-  x (1.16513635492063045 m +- 0.00000000000000145 m, 0.9833325256077835 m +- 0.0000000000000012 m)
-  v (0.0, 0.0) m/s
+  angle 2.443460952792061 rad (2.44346095279206 to 2.443460952792063)
+  surface "mild steel"
+  x (1.1651363549206306 m (1.1651363549206288 to 1.165136354920632), 0.9833325256077833 m (0.9833325256077823 to 0.9833325256077847))
+  v (0.0 m/s, 0.0 m/s)
   mass 10.0 kg
-  # not yet: set_surface('obj1', 'mild steel')
-  # not yet: set_surface('obj3', 'mild steel')
-  # not yet: set_friction('mild steel', 'mild steel')
 
 restitution 0.0
+friction between "mild steel" and "mild steel"
+  static 0.74 (0.7349999999999999 to 0.7450000000000001)
+  kinetic 0.57 (0.5649999999999998 to 0.5750000000000001)
 
 stop at 0.3 s

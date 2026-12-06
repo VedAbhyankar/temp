@@ -93,7 +93,7 @@ def test_the_static_row_has_the_slots_of_add_static_body(table):
     assert row.slots["name"]["type"] == "text" and row.slots["name"]["required"] is True
     assert row.slots["x"]["type"] == "vector m" and row.slots["x"]["required"] is True
     assert row.slots["angle"]["type"] == "quantity angle" and row.slots["angle"]["default"] == "zero"
-    assert row.block == ("shape",)
+    assert row.block == ("shape", "surface")  # decision A8.5: a static floor's surface (tier08.toml)
 
 
 def test_the_friction_row_states_tier_8_because_the_engine_takes_tier_8s_solver(table):
@@ -198,9 +198,12 @@ def test_each_call_names_a_scene_method_with_the_parameters_it_takes(table, word
                 assert call[condition] in named, call[condition]
 
 
-def test_the_friction_call_passes_both_bodies_and_both_coefficients(table):
-    [call] = table.top["friction"].calls
-    assert call["args"] == {"first": "first", "second": "second", "static": "static", "kinetic": "kinetic"}
+def test_the_friction_call_passes_both_surfaces_and_both_coefficients(table):
+    """Decision A8.5: two templates, with and without Coulomb's saturating law at rest (A8.24)."""
+    plain, rest = table.top["friction"].calls
+    expected = {"first": "first", "second": "second", "static": "static", "kinetic": "kinetic"}
+    assert plain["args"] == rest["args"] == expected
+    assert rest["build"] == "physics.constraints.friction.SaturatingRepose" and rest["build_param"] == "repose"
 
 
 # ---- the lowering ------------------------------------------------------------------------------------------------
@@ -221,16 +224,18 @@ def test_the_solver_word_lowers_to_set_solver_with_the_engine_s_string():
     assert _args(call)["kind"].word == "tier 8"
 
 
-def test_friction_between_two_bodies_lowers_to_set_friction_with_references_and_coefficients():
+def test_friction_between_two_surfaces_lowers_to_set_friction_with_their_names_and_coefficients():
+    """Decision A8.5: the Scene's table is of surfaces (A8.16); a body's `surface` names its own."""
     text = ("scene \"f\"\naxes 2\ntier 8\nstep 0.001 s\n"
-            "body Ball\n  x (0.0, 1.0) m\n  mass 1.0 kg\n"
-            "body Floor\n  x (0.0, 0.0) m\n  mass 1.0 kg\n"
-            "friction between Floor and Ball\n  static 0.5\n  kinetic 0.4\nstop at 0.1 s\n")
+            "body Ball\n  x (0.0, 1.0) m\n  mass 1.0 kg\n  surface rubber\n"
+            "body Floor\n  x (0.0, 0.0) m\n  mass 1.0 kg\n  surface \"mild steel\"\n"
+            "friction between \"mild steel\" and rubber\n  static 0.5\n  kinetic 0.4\nstop at 0.1 s\n")
     form = _lowered(text)
     [call] = [c for c in form.calls if c.method == "set_friction"]
     args = _args(call)
-    assert (args["first"].kind, args["first"].name) == ("body", "Floor")
-    assert (args["second"].kind, args["second"].name) == ("body", "Ball")
+    assert (args["first"].text, args["second"].text) == ("mild steel", "rubber")
+    surfaces = [_args(c)["surface"].text for c in form.calls if c.method == "set_surface"]
+    assert surfaces == ["rubber", "mild steel"]
     assert args["static"].value == 0.5 and args["kinetic"].value == 0.4
     assert args["static"].dimension == (0, 0, 0, 0, 0)
 

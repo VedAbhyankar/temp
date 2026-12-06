@@ -1,21 +1,28 @@
 scene "Ampère: parallel currents attract"
-axes 3
+  description "A proton moving with the current of a 1000 A wire is pulled toward it by 3.20435 × 10⁻¹⁹ N, one moving against it pushed away: a current is charges in motion."
+  follow "Proton along the current"
+  view solid
+
 tier 11a
+
+axes 3
 step 1e-09 s
 electrostatics off
-# not yet: add_wire('Wire, 1000 A')
 
+wire "Wire, 1000 A"
+  start (0.0 m, 0.0 m, -100.0 m)
+  end (0.0 m, 0.0 m, 100.0 m)
+  current 1000.0 A
+  radius 0.001 m
 body "Proton along the current"
-  mass 0.00000000000000000000000000167262192594999995 kg +- 0.00000000000000000000000000000000000156000055 kg
-  x (0.1, 0.0, 0.0) m
-  v (0.0, 0.0, 1000.0) m/s
   charge 1.602176634e-19 C
-
+  x (0.1 m, 0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s, 1000.0 m/s)
+  mass 1.67262192595e-27 kg (1.6726219243899993e-27 to 1.6726219275100005e-27)
 body "Proton against the current"
-  mass 0.00000000000000000000000000167262192594999995 kg +- 0.00000000000000000000000000000000000156000055 kg
-  x (-0.1, 0.0, 0.0) m
-  v (0.0, 0.0, -1000.0) m/s
   charge 1.602176634e-19 C
+  x (-0.1 m, 0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s, -1000.0 m/s)
+  mass 1.67262192595e-27 kg (1.6726219243899993e-27 to 1.6726219275100005e-27)
 
 stop at 5e-08 s
-

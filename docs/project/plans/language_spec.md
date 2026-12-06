@@ -2047,6 +2047,8 @@ refuses for a reason the checker can see. Each E901 found is a missing rule.
 | E446 | types | action A1, A2.2 | a negative mass: the kinetic term is not positive definite (ill-posed) | a positive mass, or bend A2.2 |
 | E447 | types | action A1 | an action's expression holds a sample, a record or a member other than v and the axes | one expression of the places, velocities and t |
 | E448 | types | action A4 | an adaptive world needs its precision, the share of its quantities the run resolves | `theory adaptive` with a block `precision 1e-3` |
+| E449 | types | action A8.7 | a coordinate's rate is not in its start's unit per second | the start in rad or m, the rate in rad/s or m/s |
+| E450 | types | action A9.1 | a turning frame needs its rate, and a latitude on a planet's ground in three axes | `rate` in rad/s or a planet; a latitude in three axes |
 | E501 | tiers | S30 | T is no tier of the ladder | the nearest labels |
 | E502 | tiers | S30 | this scene stands on Tier T, and C needs Tier T' (A) | tier T', or leave C out |
 | E503 | tiers | S33 | the id written is no assumption a scene may bend. | the bendable ids, physics/assumptions/ |

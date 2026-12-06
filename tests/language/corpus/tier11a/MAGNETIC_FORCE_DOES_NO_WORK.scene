@@ -1,15 +1,23 @@
 scene "A twisted field turns a proton and keeps its speed"
-axes 3
-tier 11a
-step 5e-08 s
-# not yet: add_wire('Wire, 2000 A')
-# not yet: add_uniform_magnetic_field('B, 10 mT along x')
+  description "A proton in a field of 10 mT along x and a wire's circles round z is turned every which way: its nominal speed stays 36055.5128 m/s to 10⁻¹⁴, for q v × B does no work."
+  follow Proton
+  view solid
 
+tier 11a
+
+axes 3
+step 5e-08 s
+
+wire "Wire, 2000 A"
+  start (0.0 m, 0.0 m, -100.0 m)
+  end (0.0 m, 0.0 m, 100.0 m)
+  current 2000.0 A
+  radius 0.001 m
+magnetic_field "B, 10 mT along x" = (0.01 T, 0.0 T, 0.0 T)
 body Proton
-  mass 0.00000000000000000000000000167262192594999995 kg +- 0.00000000000000000000000000000000000156000055 kg
-  x (0.1, 0.0, 0.0) m
-  v (0.0, 20000.0, 30000.0) m/s
   charge 1.602176634e-19 C
+  x (0.1 m, 0.0 m, 0.0 m)
+  v (0.0 m/s, 20000.0 m/s, 30000.0 m/s)
+  mass 1.67262192595e-27 kg (1.6726219243899993e-27 to 1.6726219275100005e-27)
 
 stop at 5e-05 s
-

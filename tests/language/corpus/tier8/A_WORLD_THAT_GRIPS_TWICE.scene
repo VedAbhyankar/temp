@@ -1,21 +1,31 @@
 scene "A world whose surfaces grip twice as hard as they press"
-axes 2
+  description "Chosen coefficients, μ_s = 2 and μ_k = 1.5, no surface on the Earth's: a block holds on a 60° slope, since tan 60° = 1.73 < 2. The angle of slip, atan 2 = 63.4°."
+  follow Block
+  view plane
+
 tier 8
+
+axes 2
 step 0.001 s
 planet earth
 collisions contact
-restitution 0.0
-# not yet: add_static_body('Slope', x=..., shape=..., orientation=...)
 
+static Slope
+  shape box 4.0 m by 1.0 m
+  surface sticky
+  x (0.0 m, 0.0 m)
+  angle 1.0471975511965976 rad (1.0471975511965972 to 1.047197551196598)
 body Block
-  mass 1.0 kg
   shape box 0.2 m by 0.1 m
-  angle 1.0471975511965976 rad +- 4.440892098500626e-16 rad
-  x (-0.47631397208144131 m +- 0.00000000000000059 m, 0.275000000000000115 m +- 0.000000000000000585 m)
-  v (0.0, 0.0) m/s
+  angle 1.0471975511965976 rad (1.0471975511965972 to 1.047197551196598)
+  surface sticky
+  x (-0.4763139720814412 m (0.4763139720814407 to 0.47631397208144194), 0.2750000000000001 m (0.2749999999999995 to 0.27500000000000074))
+  v (0.0 m/s, 0.0 m/s)
+  mass 1.0 kg
 
-# not yet: set_surface('obj1', 'sticky')
-# not yet: set_surface('obj2', 'sticky')
-# not yet: set_friction('sticky', 'sticky')
+restitution 0.0
+friction between sticky and sticky
+  static 2.0
+  kinetic 1.5
+
 stop at 0.2 s
-

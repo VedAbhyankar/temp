@@ -320,7 +320,7 @@ def test_a_vector_of_three_components_in_a_plane_is_refused():
 
 
 def test_a_block_property_that_is_no_slot_nor_property_is_E222():
-    result = run('scene "Example"\nbody B\n  colour red\n')
+    result = run('scene "Example"\nbody B\n  flavour red\n')  # colour is a property of a body since A0.34
     assert codes(result) == ["E222"]
 
 

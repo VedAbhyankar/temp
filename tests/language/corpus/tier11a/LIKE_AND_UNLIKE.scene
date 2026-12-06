@@ -1,19 +1,22 @@
 scene "Like charges push apart"
-axes 2
+  description "Two 1 kg bodies of +1 μC, 1 m apart, pushed apart by 8.98755 mN: Coulomb's law, momentum and energy kept as they part."
+  follow "Right, +1 μC"
+  view plane
+
 tier 11a
+
+axes 2
 step 0.01 s
 
 body "Left, +1 μC"
-  mass 1.0 kg
-  x (-0.5, 0.0) m
-  v (0.0, 0.0) m/s
   charge 1e-06 C
-
+  x (-0.5 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 1.0 kg
 body "Right, +1 μC"
-  mass 1.0 kg
-  x (0.5, 0.0) m
-  v (0.0, 0.0) m/s
   charge 1e-06 C
+  x (0.5 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 1.0 kg
 
 stop at 10.0 s
-

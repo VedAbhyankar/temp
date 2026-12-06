@@ -235,7 +235,7 @@ def magnetic_bottle(scene):
     scene.set_electrostatics(False)  # the two protons pass one at a time
     for name, z in (("Coil 1", "-0.8577"), ("Coil 2", "0.8577")):  # 1.7154 a either side
         scene.add_loop(name, _place("0", "0", z), decimal("0.5", M), decimal("150000", AMPERE),
-                       _place("0", "0", "1"))  # fmt: skip
+                       Vector3(*(decimal(v, DIMENSIONLESS) for v in ("0", "0", "1"))))  # a direction, no unit
     trapped = scene.add_body("Trapped, 45°", _place("-0.015329", "0", "0"),
                              _speed("0", "70710.678", "70710.678"), PROTON_MASS)  # fmt: skip
     leaking = scene.add_body("Leaking, 25°", _place("-0.0091617", "0", "0"),

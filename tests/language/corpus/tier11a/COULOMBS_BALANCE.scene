@@ -1,46 +1,46 @@
 scene "Coulomb's balance, three trials of 1785"
-axes 2
+  description "Two pith balls 4 pouces from the wire share a pin's charge by touching; at 36°, 18° and 8½° apart they push with the twists 36°, 145.89° and 656.34° the inverse square requires, beside Coulomb's 36°, 144° and 575½°."
+  follow "Needle's ball at 8.5°, trial 3"
+  view plane
+
 tier 11a
+
+axes 2
 step 1e-06 s
 
 body "Fixed ball, trial 1"
+  charge 5.669966726552761e-10 C (5.669966708129513e-10 to 5.669966744976006e-10)
+  x (0.10827600000000001 m (0.10827599999999998 to 0.10827600000000003), 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 1000000.0 kg
-  x (0.108276000000000005 m +- 0.000000000000000015 m, 0.0 m)
-  v (0.0, 0.0) m/s
-  charge 0.00000000056699667265527595 C +- 0.00000000000000000184232455 C
-
 body "Needle's ball at 36°, trial 1"
-  mass 1000000.0 kg
-  x (0.08759712408294179 m +- 0.00000000000000012 m, 0.06364303597721982 m +- 0.00000000000000011 m)
-  v (0.0, 0.0) m/s
   charge 0.0 C
-
-# not yet: share_charge('obj1', 'obj2')
+  x (0.08759712408294182 m (0.08759712408294167 to 0.08759712408294192), 0.06364303597721983 m (0.06364303597721971 to 0.06364303597721993))
+  v (0.0 m/s, 0.0 m/s)
+  mass 1000000.0 kg
 body "Fixed ball, trial 2"
+  charge 5.669966726552761e-10 C (5.669966708129513e-10 to 5.669966744976006e-10)
+  x (100.108276 m (100.10827599999999 to 100.108276), 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 1000000.0 kg
-  x (100.108276, 0.0) m
-  v (0.0, 0.0) m/s
-  charge 0.00000000056699667265527595 C +- 0.00000000000000000184232455 C
-
 body "Needle's ball at 18°, trial 2"
-  mass 1000000.0 kg
-  x (100.10297659535837766497934353537857532501220703125 m +- 0.00000000000000710542735760100185871124267578125 m, 0.0334591240829418005 m +- 0.0000000000000000495 m)
-  v (0.0, 0.0) m/s
   charge 0.0 C
-
-# not yet: share_charge('obj3', 'obj4')
+  x (100.10297659535837 m (100.10297659535837 to 100.10297659535838), 0.03345912408294181 m (0.03345912408294175 to 0.033459124082941855))
+  v (0.0 m/s, 0.0 m/s)
+  mass 1000000.0 kg
 body "Fixed ball, trial 3"
+  charge 5.669966726552761e-10 C (5.669966708129513e-10 to 5.669966744976006e-10)
+  x (200.108276 m (200.108276 to 200.10827600000002), 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 1000000.0 kg
-  x (200.108276, 0.0) m
-  v (0.0, 0.0) m/s
-  charge 0.00000000056699667265527595 C +- 0.00000000000000000184232455 C
-
 body "Needle's ball at 8.5°, trial 3"
-  mass 1000000.0 kg
-  x (200.10708668162137 m +- 0.00000000000001 m, 0.0160042117994697185 m +- 0.0000000000000000215 m)
-  v (0.0, 0.0) m/s
   charge 0.0 C
+  x (200.10708668162138 m (200.10708668162135 to 200.10708668162138), 0.016004211799469724 m (0.016004211799469696 to 0.01600421179946974))
+  v (0.0 m/s, 0.0 m/s)
+  mass 1000000.0 kg
 
-# not yet: share_charge('obj5', 'obj6')
+share_charge between "Fixed ball, trial 1" and "Needle's ball at 36°, trial 1"
+share_charge between "Fixed ball, trial 2" and "Needle's ball at 18°, trial 2"
+share_charge between "Fixed ball, trial 3" and "Needle's ball at 8.5°, trial 3"
+
 stop at 1e-05 s
-

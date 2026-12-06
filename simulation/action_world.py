@@ -42,9 +42,10 @@ from mathematics.vector import Vector
 from mathematics import numbers
 from mathematics.enforcement import enforce
 from physics.analytical.coordinates import Coordinates, State
+from physics.analytical.frames import on_turning_planet, turning
 from physics.analytical.lagrangian import LagrangianSystem
 from physics.analytical.potentials import planet_pull
-from physics.gravitation.units import PLANETS
+from physics.gravitation.units import PLANETS, SIDEREAL_RATES
 
 AXIS_NAMES = ("x", "y", "z", "w")
 FUNCTIONS = ("distance", "dot", "norm", "sin", "cos", "sqrt", "exp", "log")
@@ -246,6 +247,140 @@ def forced_system(names, axes, params, forces, pulled, uniform=False, gravitatio
 
 def _place_vector(q, offset, axes):
     return numbers.vector(*q[offset:offset + axes]) if axes > 1 else q[offset]
+
+
+def charged_system(names, axes, params, sources, coulomb, law, pulled, uniform):
+    """Tier 11a (decision A9.2): charges in given fields, one system, SI units as the engine:
+
+        L = sum_k [1/2 m_k |v_k|^2 - q_k phi(x_k) + q_k A(x_k) . v_k] - sum_(i<j) q_i phi_j(|x_i - x_j|) - U_gravity
+
+    The term q A . v holds the velocity, so Euler-Lagrange gives q (E + v x B) with E = -grad phi and B = curl A
+    (A11.6): d/dt (m v + q A) = q grad(A . v) - q grad phi. `sources` lists (kind, j), the parameters of source j
+    named s{j}_<the Scene's argument>; `law` is (sign, delta) of Coulomb's law (A11.81, A11.3); `coulomb` adds the
+    charges' pairs; the planet pulls where `pulled`, a uniform field g (params a) where `uniform`."""
+    coordinates = Coordinates(*((f"{name}.{AXIS_NAMES[i]}", METRE) for name in names for i in range(axes)))
+    count = len(names)
+    sign, delta = law
+
+    def places(q, t, p):
+        return [numbers.vector(*q[k * axes:(k + 1) * axes]) for k in range(count)]
+
+    def law_phi(charge, r, p):
+        """phi = sign k q (r0/r)^delta / ((1 + delta) r) (A11.3, A11.81); k q / r in our universe."""
+        if not delta:
+            return sign * p.k * charge / r
+        return sign * p.k * charge * numbers.exp(-delta * numbers.log(r / p.r0)) / ((1.0 + delta) * r)
+
+    def phi(x, p):
+        total = None
+        for kind, j in sources:
+            def g(key):
+                return getattr(p, f"s{j}_{key}")
+            if kind == "uniform E":
+                term = -g("field").dot(x)  # A11.4: phi = -E . x
+            elif kind == "point charge":
+                term = law_phi(g("charge"), numbers.length(x - g("at")), p)
+            elif kind == "shell":  # A11.3: k Q / r outside, k Q / R inside
+                r = numbers.length(x - g("centre"))
+                term = sign * p.k * g("charge") / (g("radius") if _lowest(r - g("radius")) < 0.0 else r)
+            else:
+                continue
+            total = term if total is None else total + term
+        return total
+
+    def vector_potential(x, p):
+        total = None
+        for kind, j in sources:
+            def g(key):
+                return getattr(p, f"s{j}_{key}")
+            if kind == "uniform B":  # A = 1/2 B x r, the symmetric gauge
+                b = g("field")
+                if axes == 2:
+                    term = numbers.vector(-0.5 * b * x[1], 0.5 * b * x[0])
+                else:
+                    term = numbers.vector(0.5 * (b[1] * x[2] - b[2] * x[1]), 0.5 * (b[2] * x[0] - b[0] * x[2]),
+                                          0.5 * (b[0] * x[1] - b[1] * x[0]))
+            elif kind == "magnet":  # A = (mu0 / 4 pi) m x r / r^3 (A11.11)
+                r = x - g("at")
+                d2 = r.dot(r)
+                scale = p.mu / (d2 * numbers.sqrt(d2))
+                m = g("moment")
+                if axes == 2:
+                    term = numbers.vector(-(scale * m * r[1]), scale * m * r[0])
+                else:
+                    term = numbers.vector(scale * (m[1] * r[2] - m[2] * r[1]), scale * (m[2] * r[0] - m[0] * r[2]),
+                                          scale * (m[0] * r[1] - m[1] * r[0]))
+            elif kind == "wire":  # A = (mu0 I / 4 pi) ln((r2 + l2) / (r1 + l1)) u (A11.9)
+                start, end = g("start"), g("end")
+                span = end - start
+                size = numbers.length(span)
+                unit = (1.0 / size) * span
+                along = (x - start).dot(unit)
+                across = x - start - along * unit
+                squared = across.dot(across)
+                l1, l2 = -along, size - along
+                r1, r2 = numbers.sqrt(squared + l1 * l1), numbers.sqrt(squared + l2 * l2)
+                ratio = _clear(r2, l2, squared) / _clear(r1, l1, squared)
+                term = (p.mu * g("current") * numbers.log(ratio)) * unit
+            else:
+                continue
+            total = term if total is None else total + term
+        shift = getattr(p, "gauge", None)
+        if shift is not None:  # decision A9.2: A + grad chi, chi = g x y, a second gauge (regauged)
+            term = numbers.vector(shift * x[1], shift * x[0], *((0.0 * shift * x[0],) if axes == 3 else ()))
+            total = term if total is None else total + term
+        return total
+
+    def kinetic(q, q_dot, t, p):
+        total = None
+        for k in range(count):
+            x = numbers.vector(*q[k * axes:(k + 1) * axes])
+            v = numbers.vector(*q_dot[k * axes:(k + 1) * axes])
+            term = 0.5 * getattr(p, f"m{k}") * v.dot(v)
+            a = vector_potential(x, p)
+            if a is not None:  # decision A9.2: q A . v, the velocity-dependent term of the Lorentz force
+                term = term + getattr(p, f"q{k}") * a.dot(v)
+            total = term if total is None else total + term
+        return total
+
+    def potential(q, t, p):
+        xs = [numbers.vector(*q[k * axes:(k + 1) * axes]) for k in range(count)]
+        total = 0.0 * (p.m0 * xs[0].dot(xs[0]) * p.per_s2)  # a zero of an energy
+        for k in range(count):
+            found = phi(xs[k], p)
+            if found is not None:
+                total = total + getattr(p, f"q{k}") * found
+            if pulled and _within(t, p, "pull"):
+                total = total + planet_u(getattr(p, f"m{k}"), xs[k], p)
+            if uniform:
+                total = total - getattr(p, f"m{k}") * p.a.dot(xs[k])
+        if coulomb:  # A11.3: the pairs, each once
+            for i in range(count):
+                for j in range(i + 1, count):
+                    r = numbers.length(xs[i] - xs[j])
+                    total = total + getattr(p, f"q{i}") * law_phi(getattr(p, f"q{j}"), r, p)
+        return total
+
+    made = LagrangianSystem(coordinates, params, potential, places=places, kinetic=kinetic,
+                            masses=tuple(f"m{k}" for k in range(count)), name=" and ".join(names))
+    made.linear_in_v = True  # its kinetic part holds q A . v: E is h = 1/2 m |v|^2 + q phi, not kinetic + U
+    return made
+
+
+def regauged(system):
+    """The charges' system in a second gauge, A' = A + grad chi with chi = (1 T) x y (decision A9.2): L' = L + q
+    d chi/dt, a total time derivative, so its Euler-Lagrange equations are the same; its canonical momenta are not."""
+    from physics.electromagnetism.charge.units import TESLA
+    made = LagrangianSystem(system.coordinates, {**system.parameters, "gauge": Quantity(1.0, TESLA)},
+                            system.potential, places=system.places_of, kinetic=system.kinetic,
+                            masses=system.masses, name=system.name)
+    made.linear_in_v = True
+    return made
+
+
+def _clear(r, ell, squared):
+    """r + l, written rho^2 / (r - l) where l is negative, so that no digits cancel (as magnetic._sum_clear)."""
+    return r + ell if _lowest(ell) >= 0.0 else squared / (r - ell)
 
 
 def _lowest(x):
@@ -649,8 +784,9 @@ def _build(world, theory):
                 start_rate.append(velocity[i] if axes > 1 else velocity)
             makers.append(_free(offset, axes))
     for c in world.get("coordinates", []):
-        coordinates.append((c["name"], DIMENSIONLESS))
-        start_q.append(quantity(c["start"]))
+        start = quantity(c["start"])
+        coordinates.append((c["name"], start.dimension))  # decision A8.7: an angle or a length, its start's unit
+        start_q.append(start)
         start_rate.append(quantity(c["rate"]))
     names = {p["name"]: k for k, p in enumerate(world["particles"])}
     coordinate_index = {name: i for i, (name, _) in enumerate(coordinates)}
@@ -669,6 +805,20 @@ def _build(world, theory):
 
     def places(q, t, p):
         return [maker(q, t, p, context) for maker in makers]
+
+    # Decision A9.1: a turning frame. The rows' places are places in the turning axes; T is read from the places in
+    # the frame of the stars, x = R(t) y, so T = 1/2 m |y_dot + Omega x y|^2 and Euler-Lagrange gives the Coriolis and
+    # centrifugal forces (A10.12, physics.analytical.frames). U and the rows' expressions read the turning places.
+    frame = next((t for t in world["terms"] if t["kind"] == "turning frame"), None)
+    seen = places
+    if frame is not None:
+        rate = frame["data"].get("rate")
+        params["spin"] = quantity(rate) if rate is not None else SIDEREAL_RATES[planet]  # A5.30: its sidereal rate
+        if frame["data"].get("latitude") is not None:
+            params["latitude"] = quantity(frame["data"]["latitude"])
+            seen = on_turning_planet(places)  # A10.12: the ground's axes, east, up, north
+        else:
+            seen = turning(places, "spin")  # A10.12: plane axes turning about the axis out of the plane
 
     def potential(q, t, p):
         total = 0.0 * p.joule
@@ -702,8 +852,9 @@ def _build(world, theory):
         def kinetic(q, q_dot, t, p):
             here = places(q, t, p)
             moving = _velocities(places, q, q_dot, t, p)
+            inertial = moving if seen is places else _velocities(seen, q, q_dot, t, p)  # decision A9.1: T, stars
             total = 0.0 * p.joule if by_hand is None else by_hand(q, q_dot, t, p)
-            for name, v, kind in zip(masses, moving, kinds):
+            for name, v, kind in zip(masses, inertial, kinds):
                 if by_hand is not None:  # A2: H's kinetic part stands for the particles' 1/2 m |v|^2
                     break
                 m = getattr(p, name)
@@ -736,7 +887,9 @@ def _build(world, theory):
     parts = [((d["data"].get("into") or {}).get("text"), one(d["data"]["tree"]["tree"])) for d in dissipations]
     negative = any(quantity(p["mass"]).upper < 0.0 for p in world["particles"])
     method = "rk4" if rayleigh is not None or negative else None  # a variational step needs a positive M (A10.9)
-    made = ActionSystem(Coordinates(*coordinates), params, potential, places=places, masses=tuple(masses),
+    if world.get("integrator"):
+        method = world["integrator"]  # decision A9.1: the integrator the `theory` row names
+    made = ActionSystem(Coordinates(*coordinates), params, potential, places=seen, masses=tuple(masses),
                         kinetic=kinetic, name=world.get("name", "the world"), rayleigh=rayleigh, world=world,
                         start=(start_q, start_rate), method=method, parts=parts)
     made.theory, made.kinds = theory, kinds

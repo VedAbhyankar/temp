@@ -1,0 +1,33 @@
+scene "A universe whose sliding grips harder than rest"
+  description "A0.43 bends A8.3: μ_s = 0.7, μ_k = 0.9 on a 40° slope. Rest cannot hold the block and sliding stops it at once: it stays, its friction 6.31 N, above its static ceiling 5.27 N."
+  follow Block
+  view plane
+
+tier 8
+
+bend A8.3 static_below_kinetic
+
+axes 2
+step 0.001 s
+planet earth
+collisions contact
+
+static Slope
+  shape box 4.0 m by 1.0 m
+  surface inverted
+  x (0.0 m, 0.0 m)
+  angle 0.6981317007977318 rad (0.6981317007977316 to 0.6981317007977321)
+body Block
+  shape box 0.2 m by 0.1 m
+  angle 0.6981317007977318 rad (0.6981317007977316 to 0.6981317007977321)
+  surface inverted
+  x (-0.35353318532759664 m (0.35353318532759614 to 0.3535331853275972), 0.4213244437154379 m (0.42132444371543726 to 0.42132444371543853))
+  v (0.0 m/s, 0.0 m/s)
+  mass 1.0 kg
+
+restitution 0.0
+friction between inverted and inverted
+  static 0.7
+  kinetic 0.9
+
+stop at 0.2 s

@@ -69,8 +69,27 @@ IMPACT_LAWS = {"elastic": 1.0, "stick": 0.0}
 ROCKET_CALLS = ("add_stage", "set_thrust_turning")
 STEP_BY_ACTION = True  # the bodies with a mass step by their action (A10.9); tools/language_parity.py turns it off
 # for the side it compares against, today's closed forms
-ACTION_TIERS = ("0", "1", "2", "3", "4", "5", "6", "7", "8", "9")  # the tiers whose programs lower through the IR
-# (section 5; Tier 2 in A5, 3 and 4 in A6, 5 to 7 in A7, 8 and 9 in A8)
+ACTION_TIERS = ("0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "11a")  # the tiers whose programs lower through
+# the IR (section 5; Tier 2 in A5, 3 and 4 in A6, 5 to 7 in A7, 8 and 9 in A8, 11a in A9.2)
+# Tier 11a (decision A9.2): a charge q in given fields has L = 1/2 m |v|^2 - q phi(x) + q A(x) . v (SI units, as the
+# engine). Each fixed source is a term of phi or of A; the charges' Coulomb pairs are a pair potential. A charge
+# exchange, Stokes's drag, the slow-speed magnetism between charges (the third law fails, A11.13) and a magnetic force
+# that does work (A11.6 bent) have no term of L: each is a labelled non-variational part. The engine steps the charged
+# bodies by Boris (A11.12); the action gives their equations and the report.
+EM_SOURCES = {"add_uniform_electric_field": "uniform E", "add_point_charge": "point charge", "add_shell": "shell",
+              "add_uniform_magnetic_field": "uniform B", "add_wire": "wire", "add_loop": "loop", "add_magnet": "magnet",
+              "add_monopole": "monopole"}
+EM_LABELS = {
+    "uniform E": "-q phi, phi = -E . x: U = -q E . x (A11.4)",
+    "point charge": "-q phi, phi = k Q / |x - X| (A11.3): a fixed charge, U = k q Q / |x - X|",
+    "shell": "-q phi, phi = k Q / max(|x - C|, R) (A11.3): a fixed shell, no field inside",
+    "uniform B": "q A . v, A = 1/2 B x r (the symmetric gauge, A11.4)",
+    "wire": "q A . v, A = (mu0 I / 4 pi) ln((r2 + l2) / (r1 + l1)) u along the wire (A11.9)",
+    "loop": "q A . v, A_phi by the complete elliptic integrals K and E (A11.10)",
+    "magnet": "q A . v, A = (mu0 / 4 pi) m x r / r^3, a point dipole (A11.11)",
+    "monopole": "q A . v on a chart that leaves out a Dirac string: B = (mu0 g / 4 pi) r / r^3 has no global A "
+                "(A11.18, A11.9 bent)",
+}
 # Tier 5 (decision A7.1): gravitation between bodies is a sum of pair potentials -G m_i m_j / r over the bodies in its field.
 # The bends the IR holds in that term: the power of distance (A5.3), four axes (A1.14, the power d - 1), G that grows
 # (A5.2, L holds t), the metric (A1.3). A norm other than Euclid's in the kinetic term (A1.26) and an oblate or a
@@ -145,6 +164,7 @@ class ActionWorld:
     constants: tuple = ()  # the constants of the expression trees, form values, {"c": k} the k-th
     precision: object = None  # an adaptive world's precision share (A4), a float
     subsystems: tuple = ()  # Parts of kind "subsystem": a body coarse-grained to a lumped one, with its C and T
+    integrator: object = None  # decision A9.1: the integrator the `theory` row names ("rk4", ...), or None (A10.9)
 
     def particle(self, name):
         return next(p for p in self.particles if p.name == name)
@@ -302,6 +322,37 @@ def from_form(form: F.Form) -> ActionWorld:
                                        "impact)", (body,), {}, index))
         elif method == "step_by_action":  # the action's own step, made again from the world (calls)
             continue
+        elif method == "set_charge":  # Tier 11a (decision A9.2): q enters L through -q phi + q A . v
+            body = _ref_name(_value(call, "object_id"))
+            terms.append(Part("charge", f"{body} carries q", (body,), {"q": _value(call, "charge")}, index))
+        elif method in EM_SOURCES:
+            kind = EM_SOURCES[method]
+            name = _text(_value(call, "name"))
+            data = {k: a.value for k, a in call.args.items() if k != "name"}
+            terms.append(Part(kind, f"{name}: {EM_LABELS[kind]}", (), dict(data, name=F.Text(name)), index))
+        elif method == "set_electrostatics":
+            on = getattr(_value(call, "on"), "on", True)
+            apparatus.append(Part("electrostatics", method, data={"on": on}, origin=index))
+        elif method == "set_magnetism_between_charges":
+            if getattr(_value(call, "on"), "on", True):
+                nonvariational.append(Part("force without potential", "the slow-speed magnetism between moving charges "
+                                           "(A11.13): each charge's B acts on the others at once, so the pair forces "
+                                           "are not equal and opposite and no L gives them (Darwin's L, of order "
+                                           "v^2/c^2, keeps the third law); the engine steps the bodies", (), {},
+                                           index))
+            else:
+                apparatus.append(Part("setting", method, data={}, origin=index))
+        elif method == "share_charge":
+            bodies = tuple(_ref_name(_value(call, k)) for k in ("first_id", "second_id"))
+            nonvariational.append(Part("charge exchange", f"{' and '.join(bodies)} touch and share their charge "
+                                       "(A11.89): q changes at a moment, an event outside L", bodies, {}, index))
+        elif method == "set_stokes_drag":
+            body = _ref_name(_value(call, "object_id"))
+            nonvariational.append(Part("stokes drag", f"Stokes's drag on {body}, -6 pi eta a v / (1 + slip) (A11.88): "
+                                       "a Rayleigh function R = 3 pi eta a |v|^2 / (1 + slip), non-variational",
+                                       (body,), {}, index))
+        elif method == "watch_arrival":
+            apparatus.append(Part("apparatus", method, origin=index))
         elif method in TIER9_PARTS or method in JOINT_CALLS or method == "set_friction":
             made = _element(call, index)
             (nonvariational if made.kind in NONVARIATIONAL_KINDS else
@@ -327,6 +378,15 @@ def from_form(form: F.Form) -> ActionWorld:
             raise NotAction(f"the call {method} (from `{call.word}`) has no place in the action yet")
     if "A2.19" in bends:
         terms = [_one_sided(t) if t.kind == "pair force" else t for t in terms]
+    if "A11.6" in bends:  # decision A9.2: the magnetic force bent to do work has no potential A
+        nonvariational.append(Part("force without potential", "the magnetic force bent to do work (A11.6): no A gives "
+                                   "a force with a part along v, so no L holds it; the engine steps the bodies",
+                                   tuple(t.bodies[0] for t in terms if t.kind == "charge"), {}))
+    charged = [t.bodies[0] for t in terms if t.kind == "charge"]
+    stated = [p for p in apparatus if p.kind == "electrostatics"]
+    if len(charged) > 1 and (not stated or stated[-1].data["on"]):  # A11.3: on unless the program turns it off
+        terms.append(Part("coulomb", "the charges' Coulomb pairs: U = k q_i q_j / |x_i - x_j| for each pair (A11.3); "
+                          "the field of each charge at once (A5.1, a limit of the retarded field)", tuple(charged), {}))
     for name in SWITCHED_FIELDS:
         _window(terms, name)  # NotAction where a field is on in more than one window
     for bend in UNSTEPPED_BENDS:
@@ -407,9 +467,11 @@ def _element(call, index):
         return Part("air drag", f"air drag on {bodies[0]}: F = -1/2 rho C_d A |v| v, a medium's force, labelled "
                     "non-variational (A9.27); E falls at |F| |v|", bodies, data, index)
     if method == "set_friction":
+        rest = ("; mu_s rises with the time at rest, mu_s(t) = mu_inf - (mu_inf - mu0) exp(-t/tau), a fitted law "
+                "(A8.24)" if isinstance(_value(call, "repose"), F.Build) else "")  # decision A8.5
         return Part("friction", "Coulomb's friction at each contact: a set-valued law, |f_t| <= mu_s N at rest, "
                     "f_t = -mu_k N v_t/|v_t| in a slip; R = mu_k N |v_t|, of degree one (A8.3, A19.10); "
-                    "non-variational, a fitted law", (), data, index)
+                    "non-variational, a fitted law" + rest, (), data, index)
     kind = JOINT_CALLS[method]
     second = bodies[1] if len(bodies) > 1 else "a fixed point"
     what = {"distance joint": f"|a1 - a2| = l between {bodies[0]} and {second}: holonomic (A8.15)",
@@ -417,6 +479,9 @@ def _element(call, index):
             "rope": f"|a1 - a2| <= L between {bodies[0]} and {second}: unilateral, it pulls and cannot push (A8.13)",
             "pulley": f"|a1 - axle| + |a2 - axle| <= L, {bodies[0]} and {second} over a fixed wheel: unilateral "
                       "(A8.26)"}[kind]
+    if kind == "pulley" and isinstance(_value(call, "wheel_mass"), F.QuantityValue):  # decision A8.5, A8.27
+        what += ("; the wheel, a disc of mass M pinned at the axle, adds 1/2 I omega^2 to T with I = 1/2 M R^2, and "
+                 "the string rolls on it without slip, omega R = the speed of a leg: a holonomic constraint (A8.27)")
     return Part(kind, f"the {kind} {name!r}: {what}; the engine solves it by impulses, as Lagrange's multipliers "
                 "(A7.7)", bodies, data, index)
 
@@ -544,12 +609,19 @@ def calls(world: ActionWorld) -> tuple:
             continue
         if particle.name in held_by_elements(world):  # decision A8.3: the engine's spring world steps it
             continue
+        if particle.name in charged_names(world):  # decision A9.2: Boris steps a charge (A11.12)
+            continue
         if particle.mass is not None and particle.place is not None and particle.velocity is not None \
                 and not _negative(particle):  # A2.2 bent: an indefinite kinetic term, the engine steps it (A6.7)
             made = form.calls[particle.origin]
             out.append(F.Call("step_by_action", made.phase, made.word, made.span,
                               {"object_id": F.Argument(F.Reference("body", particle.name))}))
     return tuple(out)
+
+
+def charged_names(world):
+    """The bodies with a charge (decision A9.2), in the order of their charges."""
+    return tuple(t.bodies[0] for t in world.terms if t.kind == "charge")
 
 
 def held_by_elements(world):
@@ -740,6 +812,12 @@ def systems(world: ActionWorld) -> tuple:
     for names in _element_groups(world):  # Tier 9 (decision A8.3)
         done.update(names)
         group = _element_group(world, names, planet)
+        if group is not None:
+            groups.append(group)
+    charged = charged_names(world)
+    if charged:  # Tier 11a (decision A9.2): the charges in their fields and their Coulomb pairs, one system
+        done.update(charged)
+        group = _charged_group(world, charged, planet)
         if group is not None:
             groups.append(group)
     for particle in world.free:
@@ -1007,6 +1085,67 @@ def _forced_group(world, names, planet):
 
 
 
+EM_HELD = ("uniform E", "point charge", "shell", "uniform B", "wire", "magnet")  # the sources whose phi or A the
+# action evaluates (decision A9.2); a loop's A by elliptic integrals and a monopole's chart are labelled alone
+
+
+def em_unheld(world):
+    """Why the charges' E-L equations are not built, or None: a source or a part the action does not evaluate."""
+    for t in world.terms:
+        if t.kind in ("loop", "monopole"):
+            return f"the {t.kind}'s A ({EM_LABELS[t.kind].split(', ', 1)[0]}) is not in the action's arithmetic yet"
+        if t.kind == "shell" and "A11.3" in world.bends:
+            return "a shell under a bent Coulomb exponent"
+    if any(p.kind in ("stokes drag", "charge exchange") for p in world.nonvariational):
+        return "a Rayleigh force or a charge exchange"
+    if world.axes == 2 and any(t.kind == "wire" for t in world.terms):
+        return "a wire in a flat scene"
+    return None
+
+
+def _charged_group(world, names, planet):
+    """Tier 11a (decision A9.2): the charged particles, one system of L = sum 1/2 m |v|^2 - q phi + q A . v - the
+    Coulomb pairs - U_gravity; None where a part has no term the action evaluates (em_unheld)."""
+    if em_unheld(world) is not None:
+        return None
+    from physics.electromagnetism.charge.units import COULOMB_CONSTANT, MU0_OVER_4PI
+    axes = world.axes
+    particles = {p.name: p for p in world.particles}
+    params = {"per_s2": Quantity(1.0, DIMENSIONLESS / (SECOND * SECOND)), "k": COULOMB_CONSTANT,
+              "mu": MU0_OVER_4PI, "r0": Quantity(1.0, METRE)}
+    q, q_dot = [], []
+    for k, name in enumerate(names):
+        particle = particles.get(name)
+        if particle is None or particle.mass is None or particle.place is None or particle.velocity is None \
+                or _negative(particle):
+            return None
+        q += list(_components(particle.place, axes))
+        q_dot += list(_components(particle.velocity, axes))
+        params[f"m{k}"] = particle.mass.to_quantity()
+        params[f"q{k}"] = next(t for t in world.terms if t.kind == "charge" and t.bodies == (name,)).data["q"] \
+            .to_quantity()
+    sources = []
+    for j, t in enumerate(x for x in world.terms if x.kind in EM_HELD):
+        sources.append((t.kind, j))
+        for key, value in t.data.items():
+            if key == "name":
+                continue
+            params[f"s{j}_{key}"] = _vector(value, axes) if isinstance(value, F.Vector) else value.to_quantity()
+    bent = bend_value(world, "A11.3")
+    delta = float(bent.value) if hasattr(bent, "value") else None
+    law = (1.0 if "A11.81" not in world.bends else -1.0, delta)
+    coulomb = any(t.kind == "coulomb" for t in world.terms)
+    pulled = planet is not None and _windowed(world, params, "planet")
+    if pulled:
+        params["gm"], params["radius"] = planet
+    gravity = next((t for t in world.terms if t.kind == "gravity field"), None)
+    uniform = gravity is not None
+    if uniform:
+        params["a"] = _vector(gravity.data["g"], axes)
+    system = action_world.charged_system(names, axes, params, sources, coulomb, law, pulled, uniform)
+    return Group(tuple(names), system, tuple(q), tuple(q_dot))
+
+
 def _vector(value, axes):
     parts = _components(value, axes)
     return Vector(*parts) if axes > 1 else parts[0]
@@ -1090,6 +1229,7 @@ def encode(world: ActionWorld) -> str:
         "terms": [part(p) for p in world.terms], "constraints": [part(p) for p in world.constraints],
         "nonvariational": [part(p) for p in world.nonvariational],
         "subsystems": [part(p) for p in world.subsystems], "precision": world.precision,
+        "integrator": world.integrator,
     })
 
 
@@ -1113,13 +1253,15 @@ def decode(text: str) -> ActionWorld:
         tuple(part(p) for p in obj["nonvariational"]), (), tuple(obj["bends"]), None,
         tuple((c["name"], value(c["start"]), value(c["rate"])) for c in obj.get("coordinates", [])),
         tuple(value(c) for c in obj.get("constants", [])),
-        obj.get("precision"), tuple(part(p) for p in obj.get("subsystems", [])))
+        obj.get("precision"), tuple(part(p) for p in obj.get("subsystems", [])), obj.get("integrator"))
 
 
 # ---- the action's own rows -------------------------------------------------------------------------------------------
 
 ACTION_WORDS = ("theory", "particle", "anchor", "coordinate", "constraint", "potential", "lagrangian", "hamiltonian",
                 "dissipation", "subsystem")
+INTEGRATORS = {"rk4": "rk4", "forward_euler": "forward-euler", "stormer_verlet": "stormer-verlet",
+               "implicit_midpoint": "implicit-midpoint"}  # decision A9.1: the `theory` row's integrator, by its word
 FUNCTIONS = ("distance", "dot", "norm", "sin", "cos", "sqrt", "exp", "log")
 ENERGY = (2, -2, 1, 0, 0)  # J, as a form value's five exponents (length, time, mass, temperature, current)
 POWER = (2, -3, 1, 0, 0)  # W, a Rayleigh function's
@@ -1131,9 +1273,20 @@ def _construct(statement):
     return alt if isinstance(alt, S.Construct) else None
 
 
+def _turning_frame(node) -> bool:
+    """Whether a construct is `frame turning` (decision A9.1): the action's turning axes, not a rider's frame (A2.20)."""
+    items = node.phrase.items
+    return node.word.text == "frame" and len(items) == 1 and items[0].word is not None \
+        and items[0].word.text == "turning"
+
+
+def _action_row(node) -> bool:
+    return node is not None and (node.word.text in ACTION_WORDS or _turning_frame(node))
+
+
 def has_rows(tree) -> bool:
     """Whether a program states a row of the action's own."""
-    return any(_construct(s) is not None and _construct(s).word.text in ACTION_WORDS for s in tree.body.statements)
+    return any(_action_row(_construct(s)) for s in tree.body.statements)
 
 
 class _Rows:
@@ -1147,7 +1300,7 @@ class _Rows:
         self.terms, self.constraints, self.nonvariational, self.bends = [], [], [], []
         self.subsystems = {}
         self.theory, self.planet, self.first = "newtonian", None, None
-        self.precision = None
+        self.precision, self.integrator, self.frame = None, None, None
         self.momenta = False  # A2: p(q) is allowed while a `hamiltonian` row is compiled
         from simulation.language import names
         self.lets = names.action_lets(tree)  # A6.8: a let of t and the world's names, compiled where it is named
@@ -1213,14 +1366,14 @@ class _Rows:
             if word == "planet":
                 planet = self.name(node.phrase.items)
                 self.planet = planet if planet not in (None, "none") else None
-            if word in ACTION_WORDS and self.first is None:
+            if _action_row(node) and self.first is None:
                 self.first = statement
             if word in ("particle", "anchor", "coordinate", "subsystem"):
                 stated = self.bound(node)
                 getattr(self, word + "s")[self.name(stated.get("name"))] = (node, stated)
         for statement in statements:
             node = _construct(statement)
-            if node is not None and node.word.text in ACTION_WORDS:
+            if _action_row(node):
                 getattr(self, "_" + node.word.text)(node, self.bound(node))
         return self
 
@@ -1228,6 +1381,7 @@ class _Rows:
         self.theory = self.name(stated.get("theory")) or "newtonian"
         share = self.value(stated.get("precision", ()))
         self.precision = None if share is None else float(share.value)
+        self.integrator = INTEGRATORS.get(self.name(stated.get("integrator")))  # decision A9.1
         if self.theory == "adaptive" and self.precision is None:
             self.error("E448", node.phrase.span, "an adaptive world needs its precision, the share of its quantities "
                        "the run resolves", "write `theory adaptive` with a block `precision 1e-3`")
@@ -1235,8 +1389,44 @@ class _Rows:
     def _anchor(self, node, stated):
         pass  # read with the particles, in world()
 
+    def _frame(self, node, stated):
+        """Decision A9.1: the axes turn at Omega, the block's `rate` or the planet's sidereal rate (A5.30); with a
+        `latitude`, they are a planet's ground (east, up, north) in three axes. The places of the rows are places in
+        these axes: T = 1/2 m |v + Omega x r|^2 (A10.12), so the Coriolis and centrifugal forces come from L."""
+        rate, latitude = self.value(stated.get("rate", ())), self.value(stated.get("latitude", ()))
+        if rate is None and self.planet is None:
+            self.error("E450", node.phrase.span, "the turning frame has no rate, and the world names no planet",
+                       "write `rate` in rad/s in the block, or name the planet whose ground turns")
+            return
+        if latitude is not None and (self.planet is None or self.axes != 3):
+            self.error("E450", node.phrase.span, "a latitude places the axes on a planet's ground in three axes",
+                       "name the planet and write `axes 3`, or leave out the latitude for axes that turn in a plane")
+            return
+        if latitude is None and self.axes != 2:
+            self.error("E450", node.phrase.span, f"a turning frame in {self.axes} axes needs a latitude on a "
+                       "planet's ground", "write `axes 2` for axes that turn in a plane, or give the latitude")
+            return
+        data = {"plane": F.Switch(latitude is None)}
+        if rate is not None:
+            data["rate"] = self.form_value(rate)
+        if latitude is not None:
+            data["latitude"] = self.form_value(latitude)
+        where = (f"{self.planet}'s ground at {float(latitude.value):.7g} rad" if latitude is not None
+                 else "plane axes")
+        spin = f"{float(rate.value):.7g} rad/s" if rate is not None else "sidereal (A5.30)"
+        self.frame = Part("turning frame", f"{where}, Omega {spin}", (), data)
+
     def _coordinate(self, node, stated):
-        pass
+        """Decision A8.7: a coordinate's unit is its start's (an angle, a length); its rate is in that unit per
+        second (E449)."""
+        start, rate = self.value(stated.get("start", ())), self.value(stated.get("rate", ()))
+        dims = [getattr(v, "dimension", None) for v in (start, rate)]
+        if None in dims or isinstance(start, Vector) or isinstance(rate, Vector):
+            return
+        if dims[1] != dims[0] / SECOND:
+            self.error("E449", node.phrase.span, f"the rate of {self.name(stated.get('name'))} is not in its "
+                       "start's unit per second", "write the start in the coordinate's unit (rad, m) and the "
+                       "rate in that unit per second (rad/s, m/s)")
 
     def _particle(self, node, stated):
         name = self.name(stated.get("name"))
@@ -1505,8 +1695,10 @@ class _Rows:
                 return (1, 0, 0, 0, 0)
             if "vel" in x:
                 return (1, -1, 0, 0, 0)
-            if "coord" in x:
-                return (0, 0, 0, 0, 0)
+            if "coord" in x:  # decision A8.7: the coordinate's start's unit, an angle's 1 or a length's m
+                start = self.coordinates.get(x["coord"], (None, {}))[1].get("start", ())
+                value = self.form_value(self.value(start)) if start else None
+                return (0, 0, 0, 0, 0) if value is None else tuple(_qdim(value))
             if "mom" in x:
                 return ACTION
             if "t" in x:
@@ -1560,6 +1752,8 @@ class _Rows:
         terms = list(self.terms)
         if self.planet is not None:
             terms.append(Part("planet field", f"the pull of {self.planet}", data={"planet": F.Text(self.planet)}))
+        if self.frame is not None:
+            terms.append(self.frame)
         subsystems = []
         for n, (_node, s) in self.subsystems.items():
             data = {"grain": F.Text(self.name(s.get("grain")) or "lumped")}
@@ -1569,7 +1763,7 @@ class _Rows:
             subsystems.append(Part("subsystem", n, (), data))
         return ActionWorld(self.theory, self.axes, tuple(particles), anchors, tuple(terms), tuple(self.constraints),
                            tuple(self.nonvariational), (), tuple(self.bends), None, coordinates,
-                           tuple(self.constants), self.precision, tuple(subsystems))
+                           tuple(self.constants), self.precision, tuple(subsystems), self.integrator)
 
 
 def _quantity_value(q):

@@ -35,12 +35,14 @@ word = "joint"
 forms = [
   "joint <name> distance between <first> [ on <first_offset> ] and <second> [ on <second_offset> ]",
   "joint <name> hinge between <first> [ on <first_offset> ] and <second>",
+  "joint <name> distance from <first> [ on <first_offset> ]",
 ]
 slots.name = { type = "text", required = true }
 slots.first = { type = "ref body", required = true }
 slots.first_offset = { type = "vector m", required = false, default = "zero", assumption = "A8.15" }
-slots.second = { type = "ref body", required = true }
+slots.second = { type = "ref body", required = false }
 slots.second_offset = { type = "vector m", required = false, default = "zero", assumption = "A8.15", kinds = ["distance"] }
+slots.anchor = { type = "vector m", required = false, assumption = "A8.15", kinds = ["distance"] }
 slots.length = { type = "quantity m", required = false, assumption = "A8.15", kinds = ["distance"] }
 phase = 3
 once = false
@@ -48,8 +50,11 @@ tier = "8"
 assumption = "A8.15"
 # add_distance_joint's anchors are places now (A8.15); its length is the distance the anchors are apart when unstated.
 # add_revolute_joint takes the first anchor's place as its one pivot (see the open points).
+# Decision A8.5: the form `distance from <first>` holds the body's point at its length from `anchor`, a fixed place
+# (the Scene's second_id None), as the contact spring and the dashpot name a fixed point (tier09.toml).
 calls = [
-  { method = "add_distance_joint", args = { name = "name", first_id = "first", anchor_first = "first at first_offset", second_id = "second", anchor_second = "second at second_offset", length = "length" }, if = { form = "distance" } },
+  { method = "add_distance_joint", args = { name = "name", first_id = "first", anchor_first = "first at first_offset", second_id = "second", anchor_second = "second at second_offset", length = "length" }, if = { form = "distance" }, when = "second" },
+  { method = "add_distance_joint", args = { name = "name", first_id = "first", anchor_first = "first at first_offset", anchor_second = "anchor", length = "length" }, if = { form = "distance" }, when = "anchor", unless = "second" },
   { method = "add_revolute_joint", args = { name = "name", first_id = "first", pivot = "first at first_offset", second_id = "second" }, if = { form = "hinge" } },
 ]
 example = '''
@@ -57,6 +62,9 @@ joint Rod distance between "Link 1" and "Link 2" on (0.0, 0.1) m
   length 0.1 m
 
 joint Hinge hinge between "Link 2" on (0.0, 0.1) m and "Link 3"
+
+joint Pin distance from "Link 1"
+  anchor (0.0, 0.0) m
 '''
 
 [[construct]]
@@ -91,20 +99,54 @@ slots.second = { type = "ref body", required = true }
 slots.second_offset = { type = "vector m", required = false, default = "zero", assumption = "A8.26" }
 slots.axle = { type = "vector m", required = true, assumption = "A8.26" }
 slots.radius = { type = "quantity m", required = true, assumption = "A8.26" }
+slots.wheel_mass = { type = "quantity kg", required = false, assumption = "A8.27" }
 phase = 3
 once = false
 tier = "8"
 assumption = "A8.26"
 # A8.26: a string over a fixed wheel of no inertia, its centre the axle and its radius the radius; the string's legs are
-# held taut at their length now (add_pulley's length None). Its wheel is ideal (wheel_mass None).
+# held taut at their length now (add_pulley's length None). Its wheel is ideal where wheel_mass is not stated.
+# Decision A8.5: with wheel_mass, the wheel is a disc of that mass pinned at the axle, and the string rolls on it
+# without slip (A8.27): T gains 1/2 I omega^2 with I = 1/2 M R^2.
 calls = [
-  { method = "add_pulley", args = { name = "name", first_id = "first", anchor_first = "first at first_offset", second_id = "second", anchor_second = "second at second_offset", axle = "axle", radius = "radius" } },
+  { method = "add_pulley", args = { name = "name", first_id = "first", anchor_first = "first at first_offset", second_id = "second", anchor_second = "second at second_offset", axle = "axle", radius = "radius", wheel_mass = "wheel_mass" } },
 ]
 example = '''
 pulley Over between "Mass 1" and "Mass 2"
   axle (0.0, 2.0) m
   radius 0.05 m
+  wheel_mass 0.2 kg
 '''
+
+# Decision A8.5: a body's surface (A8.16), a property row of the body and of the static body (I6). Its name is a word of
+# the table of pairs that `friction between` fills; a body with no surface meets every other without friction.
+[[construct]]
+word = "surface"
+owner = "body"
+forms = ["surface <surface>"]
+slots.surface = { type = "text", required = true, assumption = "A8.16" }
+phase = 4
+once = true
+tier = "8"
+assumption = "A8.16"
+calls = [
+  { method = "set_surface", args = { object_id = "owner", surface = "surface" } },
+]
+example = 'body Block\n  mass 1.0 kg\n  shape box 0.2 m by 0.1 m\n  surface "mild steel"'
+
+[[construct]]
+word = "surface"
+owner = "static"
+forms = ["surface <surface>"]
+slots.surface = { type = "text", required = true, assumption = "A8.16" }
+phase = 4
+once = true
+tier = "8"
+assumption = "A8.16"
+calls = [
+  { method = "set_surface", args = { object_id = "owner", surface = "surface" } },
+]
+example = 'static Floor\n  shape box 4.0 m by 1.0 m\n  x (0.0, -0.5) m\n  surface oak'
 
 [[construct]]
 word = "iterations"

@@ -56,6 +56,15 @@ def _bends() -> dict:
     return universe.BENDS
 
 
+def choice_of(bend, text: str):
+    """The registry's choice a bend's word names, or None. A choice of several words ("friction that pushes", A8.3)
+    is one word in a program, its spaces written as underscores (friction_that_pushes, decision A8.5)."""
+    for choice in bend.choices:
+        if text in (choice, str(choice).replace(" ", "_")):
+            return choice
+    return None
+
+
 def _listed(words) -> str:
     """Words in a list: "a", "a or b", "a, b or c"."""
     words = list(words)
@@ -230,7 +239,7 @@ class Tiers:
         if bend.kind == "switch":
             return text in ("on", "off")
         if bend.kind == "choice":
-            return text in bend.choices
+            return choice_of(bend, text) is not None
         if bend.kind == "number":
             return bool(_QUANTITY.fullmatch(text) if bend.unit else _PLAIN.fullmatch(text))
         return True
@@ -244,7 +253,7 @@ class Tiers:
         if bend.kind == "choice":
             if all(_PLAIN.fullmatch(word) for word in bend.choices):
                 return f"a count, one of {_listed(bend.choices)}"
-            return f"a word, one of {_listed(bend.choices)}"
+            return f"a word, one of {_listed([str(c).replace(' ', '_') for c in bend.choices])}"
         return f"a quantity in {bend.unit}" if bend.unit else "a plain number"
 
     @staticmethod

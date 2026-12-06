@@ -1,0 +1,52 @@
+scene "A ball, a disc and a ring race down a 30° ramp"
+  description "Three steel rollers of one mass and one radius, let go together, roll at g sin θ / (1 + I/(m r²)): the ball (2/5) at 3.50 m/s², the disc (1/2) at 3.27 m/s², the ring (1) at 2.45 m/s². The mass and the radius cancel; the spread of the mass decides."
+  follow Disc
+  view plane
+
+tier 8
+
+axes 2
+step 0.001 s
+planet earth
+collisions contact
+
+static "Lane of the ball"
+  shape box 100.0 m by 1.0 m
+  surface "mild steel"
+  x (0.0 m, 0.0 m)
+  angle 0.5235987755982988 rad (0.5235987755982986 to 0.523598775598299)
+body Ball
+  shape ball 0.1 m
+  surface "mild steel"
+  x (38.67114317029974 m (38.6711431702997 to 38.671143170299786), 23.01961524227066 m (23.019615242270632 to 23.019615242270692))
+  v (0.0 m/s, 0.0 m/s)
+  mass 1.0 kg
+static "Lane of the disc"
+  shape box 100.0 m by 1.0 m
+  surface "mild steel"
+  x (-0.9999999999999999 m (0.9999999999999989 to 1.000000000000001), 1.7320508075688772 m (1.7320508075688759 to 1.732050807568879))
+  angle 0.5235987755982988 rad (0.5235987755982986 to 0.523598775598299)
+body Disc
+  shape disc 0.1 m
+  surface "mild steel"
+  x (37.67114317029974 m (37.6711431702997 to 37.671143170299786), 24.751666049839535 m (24.751666049839507 to 24.751666049839574))
+  v (0.0 m/s, 0.0 m/s)
+  mass 1.0 kg
+static "Lane of the ring"
+  shape box 100.0 m by 1.0 m
+  surface "mild steel"
+  x (-1.9999999999999998 m (1.9999999999999978 to 2.000000000000002), 3.4641016151377544 m (3.4641016151377517 to 3.464101615137758))
+  angle 0.5235987755982988 rad (0.5235987755982986 to 0.523598775598299)
+body Ring
+  shape ring 0.1 m
+  surface "mild steel"
+  x (36.67114317029974 m (36.6711431702997 to 36.671143170299786), 26.483716857408414 m (26.483716857408385 to 26.483716857408453))
+  v (0.0 m/s, 0.0 m/s)
+  mass 1.0 kg
+
+restitution 0.0
+friction between "mild steel" and "mild steel"
+  static 0.74 (0.7349999999999999 to 0.7450000000000001)
+  kinetic 0.57 (0.5649999999999998 to 0.5750000000000001)
+
+stop at 5.0 s

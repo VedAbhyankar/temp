@@ -106,3 +106,5 @@ Each error prints as `FILE:LINE:FIRST-LAST: error CODE: message.` and a `help:` 
 | E446 | types | action A1, A2.2 | a negative mass: the kinetic term is not positive definite and the energy has no floor (ill-posed) | give the mass a positive value, or bend A2.2 to run the alternate universe where masses may be negative |
 | E447 | types | action A1 | an action's expression holds what it cannot: a sample, a record, a member other than v and the axes | write one expression of the places, the velocities (in a lagrangian or a dissipation) and t |
 | E448 | types | action A4 | an adaptive world needs its precision, the share of its quantities the run resolves | write `theory adaptive` with a block `precision 1e-3` |
+| E449 | types | action A8.7 | a coordinate's rate is not in its start's unit per second | write the start in the coordinate's unit (rad, m) and the rate in that unit per second (rad/s, m/s) |
+| E450 | types | action A9.1 | a turning frame needs its rate, and a latitude on a planet's ground in three axes | write `rate` in rad/s or name the planet; give the latitude in three axes and leave it out in a plane |

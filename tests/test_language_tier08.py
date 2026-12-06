@@ -50,7 +50,7 @@ BODIES = ("Link 1", "Link 2", "Link 3", "Link 4", "Link 5", "Mass 1", "Mass 2", 
 # The words of the Tier 3 to 11 corpus programs' missing constructs, the waiting list the corpus test checks against:
 # word -> the tier that builds it (the build branches of K4 to K9 and K8).
 WAITING_WORDS = {"collisions": 4, "restitution": 4, "static": 7, "force": 2, "shape": 6, "angle": 6}
-CORPUS_PROGRAMS = 17  # the Tier 8 corpus, counted by the last test of this file
+CORPUS_PROGRAMS = 23  # the Tier 8 corpus, counted by the last test of this file (decision A8.5: every preset)
 ENGINE_ANCHOR_CASES = ((0.0, 0.1), (-0.25, 0.0))
 
 
@@ -88,9 +88,10 @@ def test_the_joint_has_its_two_forms_one_for_each_kind_and_each_begins_with_the_
     assert row.forms == (
         "joint <name> distance between <first> [ on <first_offset> ] and <second> [ on <second_offset> ]",
         "joint <name> hinge between <first> [ on <first_offset> ] and <second>",
+        "joint <name> distance from <first> [ on <first_offset> ]",  # decision A8.5: to a fixed point
     )
     kinds = [lower._form_kind(signatures.parse_form(text)) for text in row.forms]
-    assert kinds == ["distance", "hinge"]
+    assert kinds == ["distance", "hinge", "distance"]
 
 
 def test_the_hinge_has_no_second_offset_for_its_pivot_is_the_first_anchor(table):
@@ -130,7 +131,18 @@ def test_the_joint_example_holds_one_construct_per_form(table):
     row = _row(table, "joint")
     constructs = _program(row.example)
     kinds = [lower._form_kind(signatures._match_forms(row, c.phrase.items)[0]) for c in constructs]
-    assert kinds == ["distance", "hinge"]
+    assert kinds == ["distance", "hinge", "distance"]
+
+
+def test_a_joint_to_a_fixed_point_lowers_with_no_second_body(table):
+    """Decision A8.5: `joint <name> distance from <body>` with `anchor` holds the body at its length from a place."""
+    text = ("scene \"pin\"\naxes 2\ntier 8\nstep 0.001 s\nplanet earth\n"
+            "body Bob\n  mass 1.0 kg\n  x (1.0, 0.0) m\n  v (0.0, 0.0) m/s\n"
+            "joint Rod distance from Bob\n  anchor (0.0, 0.0) m\nstop at 0.01 s\n")
+    checked = pipeline.check(text, file="pin.scene")
+    assert checked.errors == ()
+    call = next(c for c in checked.form.calls if c.method == "add_distance_joint")
+    assert "second_id" not in call.args and "anchor_second" in call.args
 
 
 @pytest.mark.parametrize("word", K11_WORDS)

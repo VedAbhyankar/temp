@@ -1,14 +1,18 @@
 scene "A proton turned by one tesla"
-axes 2
+  description "A proton at 10⁶ m/s across 1 T runs a circle of 1.04397 cm in 65.594 ns; Boris's circle is 1.25 × 10⁻⁵ larger and 5.24 × 10⁻⁵ rad a turn behind, both proven."
+  follow Proton
+  view plane
+
 tier 11a
+
+axes 2
 step 1.04397e-10 s
 
 body Proton
-  mass 0.00000000000000000000000000167262192594999995 kg +- 0.00000000000000000000000000000000000156000055 kg
-  x (0.0, 0.0) m
-  v (1000000.0, 0.0) m/s
   charge 1.602176634e-19 C
+  x (0.0 m, 0.0 m)
+  v (1000000.0 m/s, 0.0 m/s)
+  mass 1.67262192595e-27 kg (1.6726219243899993e-27 to 1.6726219275100005e-27)
+magnetic_field B = 1.0 T
 
-# not yet: add_uniform_magnetic_field('B')
 stop at 6.5665e-08 s
-

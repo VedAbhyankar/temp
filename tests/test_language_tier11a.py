@@ -35,9 +35,10 @@ PREREQUISITES = {"share_charge": "body Ball\n  mass 1.0 kg\nbody Plate\n  mass 1
 # The Scene calls of each row, by the method each row's template names (W1), with the parameters the Scene takes.
 PROGRAM_HEADER = 'scene "Example"\naxes 2\ntier 11a\n'
 CORPUS_PROGRAMS = 24  # the Tier 11a programs of tests/language/corpus/tier11a
-CORPUS_SWITCH_LINES = 8  # the electrostatics lines of those programs, counted by the last test of this file
-# Programs the corpus refuses on its own account: each states two stop lines, which E603 refuses.
-REFUSED_BY_CORPUS = {"LIKE_CHARGES_ATTRACT.scene": "E603", "MAGNETIC_FORCE_DOES_WORK.scene": "E603"}
+CORPUS_WORD_LINES = 38  # the lines of the Tier 11a words in those programs (decision A9.2: tools/migrate.py writes
+# every source and switch since the corpus was made again), counted by the last test of this file
+# Programs the corpus refuses on its own account: none since the corpus was made again (decision A9.2).
+REFUSED_BY_CORPUS: dict = {}
 # Programs waiting on a construct of a later tier: the word is named (tier 2's force is not built on this branch).
 WAITING: dict = {}  # Millikan's drop waited on Tier 2's force (K4), which is built
 
@@ -197,5 +198,5 @@ def test_the_corpus_lines_of_the_tier11a_words_match_their_rows(table):
             if depth == 0 and tokens[0].kind is TokenKind.NAME and tokens[0].text in TIER11A_WORDS:
                 found.append((path.name, tokens[0].text))
                 assert signatures.check(_construct(tokens), table, path.name) == [], (path.name, tokens)
-    assert {word for _, word in found} == {"electrostatics"}, found
-    assert len(found) == CORPUS_SWITCH_LINES, len(found)
+    assert {word for _, word in found} == set(TIER11A_WORDS), found
+    assert len(found) == CORPUS_WORD_LINES, len(found)

@@ -1,45 +1,48 @@
 scene "Millikan's drop No. 6, falling and rising"
+  description "Millikan's drop of 2.76 μm falls 10.21 mm in about 11.9 s against Stokes's drag with Cunningham's slip, and rises under 5088.8 V across 16 mm at the charges he counted, 18, 24 and 21 e."
+  follow "Drop 6, field off"
+  view plane
 
 tier 11a
 
 axes 2
 step 0.05 s
+# not yet: set_stokes_drag(object_id='Drop 6, field off', radius=2.76e-06 m (2.759999999999999e-06 to 2.7600000000000007e-06), viscosity=1.8239999999999998e-05 kg/(m s) (1.8239999999999995e-05 to 1.8240000000000005e-05), slip=0.029716000000000003 (0.02971599999999999 to 0.029716000000000013))
+# not yet: watch_arrival(object_id='Drop 6, field off', displacement=-0.01021 m (0.010209999999999999 to 0.010210000000000004), axis=1)
+# not yet: set_stokes_drag(object_id='Drop 6 carrying 18 e', radius=2.76e-06 m (2.759999999999999e-06 to 2.7600000000000007e-06), viscosity=1.8239999999999998e-05 kg/(m s) (1.8239999999999995e-05 to 1.8240000000000005e-05), slip=0.029716000000000003 (0.02971599999999999 to 0.029716000000000013))
+# not yet: watch_arrival(object_id='Drop 6 carrying 18 e', displacement=0.01021 m (0.010209999999999999 to 0.010210000000000004), axis=1)
+# not yet: set_stokes_drag(object_id='Drop 6 carrying 24 e', radius=2.76e-06 m (2.759999999999999e-06 to 2.7600000000000007e-06), viscosity=1.8239999999999998e-05 kg/(m s) (1.8239999999999995e-05 to 1.8240000000000005e-05), slip=0.029716000000000003 (0.02971599999999999 to 0.029716000000000013))
+# not yet: watch_arrival(object_id='Drop 6 carrying 24 e', displacement=0.01021 m (0.010209999999999999 to 0.010210000000000004), axis=1)
+# not yet: set_stokes_drag(object_id='Drop 6 carrying 21 e', radius=2.76e-06 m (2.759999999999999e-06 to 2.7600000000000007e-06), viscosity=1.8239999999999998e-05 kg/(m s) (1.8239999999999995e-05 to 1.8240000000000005e-05), slip=0.029716000000000003 (0.02971599999999999 to 0.029716000000000013))
+# not yet: watch_arrival(object_id='Drop 6 carrying 21 e', displacement=0.01021 m (0.010209999999999999 to 0.010210000000000004), axis=1)
 planet earth
 electrostatics off
 
-# not yet: add_uniform_electric_field('Plates, 5088.8 V across 16 mm')
+electric_field "Plates, 5088.8 V across 16 mm" = (0.0 kg m/(s^3 A), 318050.0 kg m/(s^3 A) (318049.9999999998 to 318050.0000000002))
 body "Drop 6, field off"
   charge 0.0 C
-  x (0.0, 0.0) m
-  v (0.0, 0.0) m/s
-  mass 0.0000000000000810133282140992 kg +- 0.00000000000000000000000000013 kg
-  # not yet: set_stokes_drag('obj1')
-  # not yet: watch_arrival('obj1', axis=...)
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 8.10133282140992e-14 kg (8.101332821409907e-14 to 8.101332821409933e-14)
 body "Drop 6 carrying 18 e"
-  charge 0.00000000000000000288391794119999985 C +- 0.00000000000000000000000000000000055 C
-  x (0.0005, 0.0) m
-  v (0.0, 0.0) m/s
-  mass 0.0000000000000810133282140992 kg +- 0.00000000000000000000000000013 kg
-  # not yet: set_stokes_drag('obj2')
-  # not yet: watch_arrival('obj2', axis=...)
+  charge 2.8839179411999997e-18 C (2.8839179411999993e-18 to 2.8839179412000004e-18)
+  x (0.0005 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 8.10133282140992e-14 kg (8.101332821409907e-14 to 8.101332821409933e-14)
 body "Drop 6 carrying 24 e"
   charge 3.8452239215999996e-18 C
-  x (0.001, 0.0) m
-  v (0.0, 0.0) m/s
-  mass 0.0000000000000810133282140992 kg +- 0.00000000000000000000000000013 kg
-  # not yet: set_stokes_drag('obj3')
-  # not yet: watch_arrival('obj3', axis=...)
+  x (0.001 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 8.10133282140992e-14 kg (8.101332821409907e-14 to 8.101332821409933e-14)
 body "Drop 6 carrying 21 e"
-  charge 0.0000000000000000033645709313999998 C +- 0.0000000000000000000000000000000007 C
-  x (0.0015, 0.0) m
-  v (0.0, 0.0) m/s
-  mass 0.0000000000000810133282140992 kg +- 0.00000000000000000000000000013 kg
+  charge 3.3645709313999998e-18 C (3.364570931399999e-18 to 3.3645709314000006e-18)
+  x (0.0015 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 8.10133282140992e-14 kg (8.101332821409907e-14 to 8.101332821409933e-14)
 
-force "The air's lift" on "Drop 6, field off" = (0.0 N, 0.0000000000000010267831889856755 N +- 0.0000000000000000000000061823335 N)
-force "The air's lift" on "Drop 6 carrying 18 e" = (0.0 N, 0.0000000000000010267831889856755 N +- 0.0000000000000000000000061823335 N)
-force "The air's lift" on "Drop 6 carrying 24 e" = (0.0 N, 0.0000000000000010267831889856755 N +- 0.0000000000000000000000061823335 N)
-force "The air's lift" on "Drop 6 carrying 21 e" = (0.0 N, 0.0000000000000010267831889856755 N +- 0.0000000000000000000000061823335 N)
+force "The air's lift" on "Drop 6, field off" = (0.0 N, 1.026783188985676e-15 N (1.026783182803342e-15 to 1.0267831951680091e-15))
+force "The air's lift" on "Drop 6 carrying 18 e" = (0.0 N, 1.026783188985676e-15 N (1.026783182803342e-15 to 1.0267831951680091e-15))
+force "The air's lift" on "Drop 6 carrying 24 e" = (0.0 N, 1.026783188985676e-15 N (1.026783182803342e-15 to 1.0267831951680091e-15))
+force "The air's lift" on "Drop 6 carrying 21 e" = (0.0 N, 1.026783188985676e-15 N (1.026783182803342e-15 to 1.0267831951680091e-15))
 
-# not yet: set_stokes_drag('obj4')
-# not yet: watch_arrival('obj4', axis=...)
 stop at 85.0 s

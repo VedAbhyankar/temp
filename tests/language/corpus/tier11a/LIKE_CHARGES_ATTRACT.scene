@@ -1,22 +1,24 @@
 scene "A universe where like charges attract"
-axes 2
+  description "Two +1 μC bodies 1 m apart pull together: matter of one sign would clump, and no atom would hold its electrons apart from its nucleus."
+  follow "Right, +1 μC"
+  view plane
+
 tier 11a
+
+bend A11.81 off
+
+axes 2
 step 0.01 s
 
 body "Left, +1 μC"
-  mass 1.0 kg
-  x (-0.5, 0.0) m
-  v (0.0, 0.0) m/s
   charge 1e-06 C
-
+  x (-0.5 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 1.0 kg
 body "Right, +1 μC"
-  mass 1.0 kg
-  x (0.5, 0.0) m
-  v (0.0, 0.0) m/s
   charge 1e-06 C
+  x (0.5 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 1.0 kg
 
-stop at 10.0 s
-
-bend A11.81 off
 stop at 6.0 s
-

@@ -271,6 +271,8 @@ def form_side(form):
                 call.args["name"].value, engine_run.F.Text):
             # a body with no id (add_path's PrescribedPath) is named by the object itself: run.py fails here (E901)
             names[("body", call.args["name"].value.text)] = getattr(result, "id", result)
+            if "x" in kwargs:  # K11, as run.py: a body's place as it was made, which its joints' anchors are taken from
+                names[("place", call.args["name"].value.text)] = kwargs["x"]
         if position in labels:
             names[("watch", labels[position])] = result
     return scene, made, ()

@@ -1,32 +1,47 @@
 scene "Euler's slowly tilted plane"
-axes 2
+  description "Euler, 1748: a block on a plane tilted slowly starts off briskly, so sliding friction is below rest's. At 37°, just past atan 0.74, steel sliding at 0.57 runs 1.44 m/s², 0.582 m in 0.9 s, and Euler's descent gives back μ_k = 0.570 ± 0.011; with 0.74 for both it creeps at 0.106 m/s²."
+  follow "Steel block"
+  view plane
+  show forces
+
 tier 8
+
+axes 2
 step 0.001 s
 planet earth
 collisions contact
-restitution 0.0
-# not yet: add_static_body('Steel plane', x=..., shape=..., orientation=...)
 
+static "Steel plane"
+  shape box 4.0 m by 1.0 m
+  surface "steel, steel"
+  x (0.0 m, 0.0 m)
+  angle 0.6457718232379019 rad (0.6457718232379017 to 0.6457718232379022)
 body "Steel block"
-  mass 1.0 kg
   shape box 0.2 m by 0.1 m
-  angle 0.6457718232379019 rad +- 2.220446049250313e-16 rad
-  x (-0.33099826273362665 m +- 0.00000000000000045 m, 0.439249530526011135 m +- 0.000000000000000535 m)
-  v (0.0, 0.0) m/s
-
-# not yet: set_surface('obj1', 'steel, steel')
-# not yet: set_surface('obj2', 'steel, steel')
-# not yet: set_friction('steel, steel', 'steel, steel')
-# not yet: add_static_body("Euler's no plane", x=..., shape=..., orientation=...)
+  angle 0.6457718232379019 rad (0.6457718232379017 to 0.6457718232379022)
+  surface "steel, steel"
+  x (-0.3309982627336266 m (0.33099826273362615 to 0.33099826273362715), 0.43924953052601107 m (0.43924953052601057 to 0.4392495305260117))
+  v (0.0 m/s, 0.0 m/s)
+  mass 1.0 kg
+static "Euler's no plane"
+  shape box 4.0 m by 1.0 m
+  surface "steel, euler's no"
+  x (3.0 m, 0.0 m)
+  angle 0.6457718232379019 rad (0.6457718232379017 to 0.6457718232379022)
 body "Euler's no block"
-  mass 1.0 kg
   shape box 0.2 m by 0.1 m
-  angle 0.6457718232379019 rad +- 2.220446049250313e-16 rad
-  x (2.66900173726637345 m +- 0.00000000000000045 m, 0.439249530526011135 m +- 0.000000000000000535 m)
-  v (0.0, 0.0) m/s
+  angle 0.6457718232379019 rad (0.6457718232379017 to 0.6457718232379022)
+  surface "steel, euler's no"
+  x (2.6690017372663735 m (2.6690017372663726 to 2.669001737266374), 0.43924953052601107 m (0.43924953052601057 to 0.4392495305260117))
+  v (0.0 m/s, 0.0 m/s)
+  mass 1.0 kg
 
-# not yet: set_surface('obj3', "steel, euler's no")
-# not yet: set_surface('obj4', "steel, euler's no")
-# not yet: set_friction("steel, euler's no", "steel, euler's no")
+restitution 0.0
+friction between "steel, steel" and "steel, steel"
+  static 0.74 (0.7349999999999999 to 0.7450000000000001)
+  kinetic 0.57 (0.5649999999999998 to 0.5750000000000001)
+friction between "steel, euler's no" and "steel, euler's no"
+  static 0.74 (0.7349999999999999 to 0.7450000000000001)
+  kinetic 0.74 (0.7349999999999999 to 0.7450000000000001)
+
 stop at 0.9 s
-

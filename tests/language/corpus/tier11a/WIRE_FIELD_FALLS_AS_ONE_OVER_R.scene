@@ -1,43 +1,45 @@
 scene "Biot and Savart's 1/d"
-axes 3
+  description "Seven probes from 1 cm to 0.64 m from a 200 m wire of 10 A read B d constant to 2 × 10⁻⁵; a wire of 1 m departs from it as its ends come into view."
+  follow "Probe at 0.01 m"
+  view solid
+
 tier 11a
+
+axes 3
 step 0.01 s
-# not yet: add_wire('Long wire, 10 A')
 
+wire "Long wire, 10 A"
+  start (0.0 m, 0.0 m, -100.0 m)
+  end (0.0 m, 0.0 m, 100.0 m)
+  current 10.0 A
+  radius 0.001 m
 body "Probe at 0.01 m"
+  x (0.01 m, 0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s, 0.0 m/s)
   mass 0.001 kg
-  x (0.01, 0.0, 0.0) m
-  v (0.0, 0.0, 0.0) m/s
-
 body "Probe at 0.02 m"
+  x (0.02 m, 0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s, 0.0 m/s)
   mass 0.001 kg
-  x (0.02, 0.0, 0.0) m
-  v (0.0, 0.0, 0.0) m/s
-
 body "Probe at 0.04 m"
+  x (0.04 m, 0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s, 0.0 m/s)
   mass 0.001 kg
-  x (0.04, 0.0, 0.0) m
-  v (0.0, 0.0, 0.0) m/s
-
 body "Probe at 0.08 m"
+  x (0.08 m, 0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s, 0.0 m/s)
   mass 0.001 kg
-  x (0.08, 0.0, 0.0) m
-  v (0.0, 0.0, 0.0) m/s
-
 body "Probe at 0.16 m"
+  x (0.16 m, 0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s, 0.0 m/s)
   mass 0.001 kg
-  x (0.16, 0.0, 0.0) m
-  v (0.0, 0.0, 0.0) m/s
-
 body "Probe at 0.32 m"
+  x (0.32 m, 0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s, 0.0 m/s)
   mass 0.001 kg
-  x (0.32, 0.0, 0.0) m
-  v (0.0, 0.0, 0.0) m/s
-
 body "Probe at 0.64 m"
+  x (0.64 m, 0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s, 0.0 m/s)
   mass 0.001 kg
-  x (0.64, 0.0, 0.0) m
-  v (0.0, 0.0, 0.0) m/s
 
 stop at 0.1 s
-
