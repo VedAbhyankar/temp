@@ -1,0 +1,28 @@
+scene "The same pair in a world where the magnetic force does work"
+  description "The same proton and alpha particle, with 1% of each magnetic force turned along the velocity (bend A11.6). The force now does work: both gain energy every turn, the drift no longer holds, and the energy check fails."
+  view plane
+  no_evidence "an idealized pair with the scenario's own numbers: uniform fields, no radiation"
+
+tier 11a
+
+bend A11.6 0.01
+
+axes 2
+step 6.56e-10 s
+
+body Proton
+  charge 1.602176634e-19 C
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 1.67262192595e-27 kg
+
+body Alpha
+  charge 3.204353268e-19 C
+  x (0.0 m, 0.01 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 6.6446573450e-27 kg
+
+electric_field Plates = (0.0 kg m/(s^3 A), 100000.0 kg m/(s^3 A))
+magnetic_field B = 1.0 T
+
+stop at 2.624e-07 s
