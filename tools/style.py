@@ -483,7 +483,7 @@ def _ste_ends_abbrev(prefix):
     return len(token) == 1 and token.isupper() and token.isalpha()  # an initial, as in "R. A. Hulse"
 
 
-def _ste_split(text, first=r"[A-Z\"(]"):
+def _ste_split(text, first=r"[A-Z\"($]"):
     """The sentences of `text`: a full stop, question or exclamation mark followed by a capital (or `first`) ends one,
     unless the full stop follows an abbreviation or an initial."""
     pieces, prev = [], 0
@@ -762,7 +762,7 @@ def ste_raw(paths):
         for line, procedural, par in _ste_paragraphs(text):
             if _ste_is_citation(par):
                 continue
-            raws = _ste_split(par, r"[A-Z\"(`*_\[]")
+            raws = _ste_split(par, r"[A-Z\"(`*_\[$]")
             sents = _ste_sentences(_ste_clean(par))
             if len(sents) > 6:
                 print(f"{p}:{line} PARAGRAPH {len(sents)}")
