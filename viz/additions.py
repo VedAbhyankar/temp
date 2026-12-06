@@ -157,7 +157,7 @@ def install(window):
     )
     window.contact_overlay = ContactOverlay()
     window.contacts_action = window.add_overlay(
-        window.contact_overlay, "Contacts: points, normals and pushes", CONTACTS_TIP, ("plane",)
+        window.contact_overlay, "Contacts: points, normals and pushes", CONTACTS_TIP, ("plane",), shown=False
     )
     window.charge_overlay = ChargeOverlay()
     window.charge_panel = window.add_readings_page(
@@ -180,7 +180,7 @@ def install(window):
     )  # fmt: skip
     window.charge_action = window.add_overlay(
         window.charge_overlay, "Charges and currents: lines of E and B, equipotentials", CHARGES_TIP,
-        ("plane", "solid"),
+        ("plane", "solid"), shown=False,
     )  # fmt: skip
     path_overlay.install(window)  # Tier 1, re-opening 9: prescribed paths, T, N, ρ
     window.handedness_overlay = HandednessOverlay()

@@ -48,6 +48,8 @@ def type_into(field, text):
 def test_a_bounce_shows_its_contact_on_its_page_and_over_the_plane(window, app):
     window.load_preset("BALL_BOUNCES_LOWER")
     assert "Tier 7" in window.windowTitle()
+    assert window.contact_overlay not in window.plane.overlays  # calm by default: drawn where shown
+    window.contacts_action.trigger()  # Show, Contacts: on
     restitution = window.environment_panel.restitution
     assert not restitution.isHidden() and restitution.scene_field.text() == "0.5"
     while not window.scene.contacts():
@@ -67,7 +69,7 @@ def test_a_bounce_shows_its_contact_on_its_page_and_over_the_plane(window, app):
     window.scene.step()
     window.refresh()
     assert [row for row, _ in contact_overlay.recent(readings.snapshot(window.scene))] == [contact]
-    window.contacts_action.trigger()  # Show, Contacts: off
+    window.contacts_action.trigger()  # Show, Contacts: off again
     assert window.contact_overlay not in window.plane.overlays
 
 

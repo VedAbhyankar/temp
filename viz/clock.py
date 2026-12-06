@@ -188,7 +188,7 @@ class Clock:
                 self.pause()
                 self._say(
                     f"Stopped {readings.stop_label(self.scene)}; the clock reads "
-                    f"{figure_text(readings.figure(self.scene.time), 8)}{self._register_text()}."
+                    f"{figure_text(readings.figure(self.scene.time), 8, terse=True)}{self._register_text()}."
                 )
                 self._report_refusals()
                 if getattr(self, "_refusal_note", ""):  # the refusal met on the way stays on the bar at the stop

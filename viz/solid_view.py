@@ -46,7 +46,7 @@ from PySide6.QtWidgets import QHBoxLayout, QToolButton, QWidget
 
 from viz import theme
 from viz.body_drawing import cased_text
-from viz.formatting import body_label, nice_step, number
+from viz.formatting import nice_step, number
 from viz.projection import SolidProjection, fitted_solid, grid_values, visible_runs
 from viz.space_view import BODY, SpaceView, dynamics_line, values_of
 from viz.trail_cache import TrailCache
@@ -455,7 +455,7 @@ class SolidView(SpaceView):
         self._draw_size(painter, point, body, projection.scale)
         self._draw_vectors(painter, projection, body, point, colour)
         self._draw_disc(painter, point, body, ink, fade=self._fade(projection, x))
-        self._draw_name(painter, point, body_label(body), ink)
+        self._draw_name(painter, point, body["name"], ink)
 
     def _draw_triad(self, painter, projection):
         """Which way x, y and z point, in the corner, whatever the zoom."""

@@ -261,6 +261,10 @@ class PointerHandling:
         """The pointer's shape over a ring, a body, or nothing; and the arrow under it,
         named on a card."""
         self._set_hovered(position)
+        body = self._picked(position)
+        if body != getattr(self, "_hover_body", None):  # a crowd's names: the one under the pointer is named
+            self._hover_body = body
+            self.update()
         if self._ring_at(position) is not None:
             self.setCursor(Qt.CursorShape.CrossCursor)
         elif self._picked(position) is not None:
@@ -339,6 +343,7 @@ class PointerHandling:
     def leaveEvent(self, event):
         self._pointer_inside = False
         self._set_hovered(None)
+        self._hover_body = None
         super().leaveEvent(event)
 
     def _draw_hovered(self, painter, ink):

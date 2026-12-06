@@ -130,8 +130,7 @@ class Programs:
             self.vertical_action.setChecked(preset.view == "vertical")
         self.stack_mode = bool(preset.stacked)
         self.stack.reset()
-        if preset.shows:
-            self.apply_shows(preset.shows)
+        self.apply_shows(preset.shows or ())
         self.explainer.show_preset(preset)
         self._raise_panel("Guide")
         self.show_gallery(False)

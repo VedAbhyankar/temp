@@ -12,11 +12,11 @@ A flat scene on the Earth, stepped every 0.5 ms. The Ice, a static box 4 m wide 
 
 ### Look
 
-At t = 0.05 s, Domino 1 strikes Domino 2. The Contacts tab holds both dominoes and the ice in one island: the two face points take 0.0499596 and 0.0500405 N s, together 0.1 N s, m × 1 m/s, in nearly equal halves. Domino 1 leaves at (−1.1 × 10⁻⁶ ± 0.018, 0) m/s and Domino 2 at (1 ± 0.018, 0) m/s.
+At t = 0.05 s, Domino 1 strikes Domino 2. The Contacts tab holds both dominoes and the ice in one island: the two face points take 0.0499596 and 0.0500405 N s, together 0.1 N s, m × 1 m/s, in nearly equal halves. Domino 1 leaves at (0.000 ± 0.018, 0) m/s and Domino 2 at (1.000 ± 0.018, 0) m/s.
 
 At t = 0.15 s, Domino 3 strikes Domino 4, which leaves at 1 ± 0.12 m/s.
 
-At t = 0.4 s, Domino 4 at (0.550001 ± 0.059, 0.149999 ± 0.0098) m, by hand 0.3 + 1 × 0.25 = 0.55 m; the others stand where they stopped, at x = 0.05, 0.15 and 0.25 m. Every domino's angle reads −4.2 × 10⁻⁵ rad: it stands, tilted by 42 µrad, the trace of its two feet solved one after the other at every step, as the stack's boxes tilt. The system's kinetic energy reads 0.0500004 ± 0.013 J, the 0.05 J Domino 1 began with.
+At t = 0.4 s, Domino 4 at (0.550 ± 0.059, 0.150 ± 0.010) m, by hand 0.3 + 1 × 0.25 = 0.55 m; the others stand where they stopped, at x = 0.05, 0.15 and 0.25 m. Every domino's angle reads −4.2 × 10⁻⁵ rad: it stands, tilted by 42 µrad, the trace of its two feet solved one after the other at every step, as the stack's boxes tilt. The system's kinetic energy reads 0.050 ± 0.013 J, the 0.05 J Domino 1 began with.
 
 ### What it shows
 
