@@ -437,8 +437,6 @@ TACOMA_TWIST writes the drive's phase 0 rad, and the preset leaves it to the Sce
 the Euler-Lagrange accelerations agree with the Scene's in all 26 programs. The engine keeps the steps, so no
 preset's figures change.
 
-### The principles report: springs and dampers
-
 ### Tier 8: the three new rows (decision A8.5)
 
 The language now has the three rows that the Tier 8 programs waited on.
@@ -450,8 +448,8 @@ The language now has the three rows that the Tier 8 programs waited on.
 | `surface <name>` in a body or a static body | the surface of the body (A8.16) | apparatus |
 | `friction between <surface> and <surface>` | a row of the table of pairs; `repose_from`, `repose_to`, `repose_time` give the law at rest (A8.24) | Coulomb's set-valued law; mu_s(t) is a fitted law |
 
-`friction between` now names two surfaces. It named two bodies before. The Scene keeps its table by the names of surfaces. The
-old row gave the Scene the names of bodies, and no body had those surfaces.
+`friction between` now names two surfaces. It named two bodies before. The Scene keeps its table by the names of
+surfaces. The old row gave the Scene the names of bodies, and no body had those surfaces.
 
 A program writes a bend word with spaces with underscores: `bend A8.3 friction_that_pushes`.
 
@@ -476,6 +474,23 @@ The calls differ for the reasons in the table. No difference changes the state o
 | a second `set_step_size` in the preset only | 1 | GALILEOS_FOLIO_116V sets the step two times. The header writes the last step. |
 
 The first difference also holds for the 3 stacks, which the table of A8.4 gives as "equal (order)".
+
+### Tier 9: the evidence of the 10 new programs (decision A8.6)
+
+Ten Tier 9 programs have no `evidence` line. Three of their presets keep a Python function in
+`simulation/presets/evidence_kept.py`, because the lines cannot state their evidence. The other seven presets have
+no evidence (`LACKING`). `world.py run` now gives the verdicts of the kept function in a table "kept verdict". It
+does this for a program with no `evidence` line and no `no_evidence` line.
+
+| program | the preset's verdicts (sep/σ) | `world.py run` |
+|---|---|---|
+| JOULES_PADDLE | in tension (3.13), disagrees (516) | the same |
+| FOUCAULT_PENDULUM_AT_BLUMENAU | agrees (0.03, 0.03, 0.63, 0.97) | the same |
+| FOUCAULT_PENDULUM_AT_THE_OBSERVATOIRE | allowed (0.75) | the same |
+| FOUCAULT_PENDULUM_ON_A_TURNTABLE, CAPTURE_BY_DRAG, 5 phase patches | none | none |
+
+The lines cannot state these three. JOULES_PADDLE reads the warming of the bath, which has no reading in the
+language. The two Foucault pendulums read the turning of the bob and a dataset's runs.
 
 ### The principles report: springs and dampers
 

@@ -666,3 +666,9 @@ range that the Scene takes from it. Reason: the language has no dataset record i
 
 Parity: 23 Tier 8 presets, all runs equal for 20 steps, all calls differ (docs/lab/language_cutover.md gives each
 difference). The Euler-Lagrange accelerations agree at the start in all 23.
+
+A8.6. `world.py run` gives the verdicts of a preset's kept evidence (evidence_kept.found_by, M14). It does this for a
+program with no `evidence` line and no `no_evidence` line, whose key has a kept function. Reason: the program and the
+preset then give the same verdicts, and the evidence stays in one place. Of the 10 new Tier 9 programs, three keep a
+function (JOULES_PADDLE and two Foucault pendulums), and seven presets have no evidence. The verdicts of the three
+agree with the preset's.

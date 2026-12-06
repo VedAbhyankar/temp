@@ -49,12 +49,43 @@ def run(argv) -> int:
         print(outcome.text)
         return outcome.status
     lines = show.run_lines(name, outcome.result, outcome.form, outcome.answered, outcome.sources)
+    lines += kept_lines(outcome, path)
     lines += forced_lines(outcome, path)
     print("\n".join(lines))
     if args.json:
         record = {"program": name, "stop": outcome.result.stop, "status": outcome.status, "lines": lines}
         Path(args.json).write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return outcome.status
+
+
+def kept_lines(outcome, path):
+    """The verdicts of a preset's kept evidence (simulation.presets.evidence_kept, M14): a program with no `evidence`
+    line and no `no_evidence` reason, whose preset keeps a Python function by the program's key (its file's stem),
+    gets that function's rows on the run's scene, as the preset gives them (decision A8.6)."""
+    if outcome.form is None or outcome.result is None or path.suffix == ".world":
+        return []
+    text = path.read_text(encoding="utf-8")
+    if any(line.startswith("evidence ") or line.lstrip().startswith("no_evidence ") for line in text.split("\n")):
+        return []
+    from types import SimpleNamespace
+
+    from simulation import data
+    from simulation.presets import evidence_kept
+
+    try:
+        kept = evidence_kept.found_by(path.stem)
+    except KeyError:
+        return []
+    if kept is None:
+        return []
+    rows = []
+    for entry in kept(outcome.result.scene):
+        comparison = data.compare(*entry[:3], entry[3] if len(entry) > 3 else None)
+        rows.append(show._evidence_row(entry[0], SimpleNamespace(value=comparison)))
+    if not rows:
+        return []
+    heading = ("kept verdict", "prediction", "record", "σ", "sep/σ", "model", "combined", "evidence")
+    return [""] + show.columns(heading, rows)
 
 
 def forced_lines(outcome, path):
