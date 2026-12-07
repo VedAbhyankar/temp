@@ -1,0 +1,15 @@
+scene "A box on an incline with friction"
+  description "The box of INCLINE_FRICTIONLESS.scene on a real plane with mu = 0.2. Coulomb's friction mu m g cos 30 = 3.40 N acts against the motion, so the box gains g (sin 30 - 0.2 cos 30) = 3.21 m/s^2 along the slope, 0.654 of the ideal. The friction takes energy from the motion, and the energy balance closes over the run."
+  no_evidence "an idealized incline with the scenario's own numbers: Coulomb's law of friction with one coefficient (a fitted law), a box as a point, no air"
+
+tier 10
+
+axes 2
+step 0.001 s
+planet earth
+theory newtonian
+
+include incline_resolved with mu = 0.2
+
+watch bottom: Box.x reaches 1.5 m
+stop when bottom
