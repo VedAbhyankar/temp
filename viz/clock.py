@@ -44,6 +44,7 @@ MOST_ELAPSED = 0.1  # s: a frame after a stall moves the playhead by no more tha
 CATCH_UP_SLICE = 0.012  # s: the stepping one slice of the live scene's catching up does before the window is served
 RECORDED_NOTE = "playing the recorded run; the live scene follows"
 CATCHING_NOTE = "the live scene is catching up to the playhead"
+EDIT_WAIT = 0.25  # s: the longest an edit waits for the live scene to catch up to the playhead (_ready_for_edit)
 FASTEST_RECORDED = 1000.0  # simulated s a second: "fastest" plays a recorded run at this, above every speed listed
 
 
@@ -98,8 +99,8 @@ class Clock:
         """Everything read back from the scene; while the playhead is ahead of it, a frame of the recorded run
         while playing, and the live scene brought up to the playhead first when not."""
         if self._playhead is not None:
-            if self.playing:
-                self._draw_recorded()
+            if self.playing or self._catching:  # a click while the live scene catches up redraws the recorded frame:
+                self._draw_recorded()  # it never waits on the catching up, which ends with a full refresh
                 return
             self._finish_catch_up()
         self._report_refusals()
@@ -188,7 +189,7 @@ class Clock:
                 self.pause()
                 self._say(
                     f"Stopped {readings.stop_label(self.scene)}; the clock reads "
-                    f"{figure_text(readings.figure(self.scene.time), 8)}{self._register_text()}."
+                    f"{figure_text(readings.figure(self.scene.time), 8, terse=True)}{self._register_text()}."
                 )
                 self._report_refusals()
                 if getattr(self, "_refusal_note", ""):  # the refusal met on the way stays on the bar at the stop
@@ -383,7 +384,7 @@ class Clock:
         self._catch_timer.start()
 
     def _catch_slice(self):
-        if not self._catching or self._playhead is None:
+        if not self._catching or self._playhead is None or self._adopt_recorded_end():
             return
         owed = self._steps_owed()
         if owed > 0:
@@ -401,12 +402,46 @@ class Clock:
         state); a no-op when the live scene is what is shown."""
         if self._playhead is None:
             return
+        if self._adopt_recorded_end():
+            return
         self._catch_timer.stop()
         self._catching = True  # a stop or a failure on the way pauses without starting another catching up
         owed = self._steps_owed()
         if owed > 0:
             self._advance(owed)
         self._catch_done()
+
+    def _ready_for_edit(self):
+        """Before an edit: the live scene is brought up to the playhead where that is quick (EDIT_WAIT) or the recorded
+        run's end is reached; where it would hold the window longer, the playhead is dropped and the edit is made at
+        the live scene's own moment, which the status bar names, the recorded run past it no longer the scene's."""
+        if self._playhead is None or self._adopt_recorded_end():
+            return
+        owed = self._steps_owed()
+        if not self._step_cost or owed * self._step_cost <= EDIT_WAIT:
+            self._finish_catch_up()
+            return
+        ahead = self._playhead
+        self._drop_playhead()
+        self._say(f"Edited at t = {number(readings.figure(self.scene.time)['value'], 6)} s, where the live scene stood: "
+                  f"stepping it to the {number(ahead, 6)} s shown would have held the window for "
+                  f"{number(owed * self._step_cost, 2)} s.")
+
+    def _adopt_recorded_end(self):
+        """With the playhead at the recorded run's end, the live scene becomes a copy of the recorded scene, which
+        `Recording.follows` shows is this scene's own run carried to its stop, step for step: no step is taken
+        again. True when it was adopted, with the stop said as a stop reached by stepping says it."""
+        record = self.preview_record
+        if record is None or self._playhead is None or self._playhead < record.end or record.scene is self.scene:
+            return False
+        if not record.scene.stopped or not record.follows(self.scene, getattr(self, "_edits", 0)):
+            return False
+        self._catch_timer.stop()
+        self.scene = record.scene.copy()  # the record stays the record: a reset of the live scene leaves it whole
+        self._say(f"Stopped {readings.stop_label(self.scene)}; the clock reads "
+                  f"{figure_text(readings.figure(self.scene.time), 8, terse=True)}{self._register_text()}.")
+        self._catch_done()
+        return True
 
     def _catch_done(self):
         self._drop_playhead()

@@ -2031,6 +2031,11 @@ def contact_rows(scene, object_id=None, last=None, at=None):
     return [_contact_row(scene, contact) for contact in reversed(found)]
 
 
+def contact_row(scene, contact):
+    """One contact of scene.contacts() as contact_rows reads it."""
+    return _contact_row(scene, contact)
+
+
 def _contact_row(scene, contact):
     names = {obj.id: obj.name for obj in scene.objects()}
 

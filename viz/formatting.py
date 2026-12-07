@@ -38,7 +38,20 @@ def _value_text(part, digits, ranges=True, terse=False):
         return f"|x| ≤ {number(rounded_up(bound), 2)}"
     if terse and not _reaches_last_figure(value, radius, digits):  # owner note 166: a range only where it changes a conclusion
         return number(value, digits)
-    return f"{number(value, digits)} ± {number(rounded_up(radius), 2)}"
+    shown = number(rounded_up(radius), 2)
+    return f"{_to_range(value, float(shown), digits)} ± {shown}"
+
+
+def _to_range(value, radius, digits):
+    """A value written to no more figures than its range supports: none past the decimal place of the
+    range's last written figure, never past `digits` figures ('0.55 ± 0.059', not '0.550001 ± 0.059').
+    Writing only; the value itself is unchanged."""
+    if radius <= 0.0 or not math.isfinite(radius) or value == 0.0 or not math.isfinite(value):
+        return number(value, digits)
+    one_figure = radius == float(f"{radius:.1g}")
+    place = math.floor(math.log10(radius)) - (0 if one_figure else 1)  # the range's last written figure
+    kept = min(digits, math.floor(math.log10(abs(value))) - place + 1)
+    return number(value, max(kept, 1))
 
 
 def _reaches_last_figure(value, radius, digits):

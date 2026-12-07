@@ -55,9 +55,6 @@ def sandbox(key, steps=0, out=None):
         window.drawer.set_folded(False)
         window.scene_split.setSizes([300, 680])
         window.refresh()
-    if window.scene.bends():  # an alternate universe: the side opens on the Universe page
-        window.side_tabs.setCurrentWidget(window.universe_panel)
-        window.refresh()
     app.processEvents()
     out = Path(out) if out else SCRATCH / f"sandbox_{Path(key).stem}.png"
     window.grab().save(str(out))

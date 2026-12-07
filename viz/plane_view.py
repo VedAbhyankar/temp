@@ -10,7 +10,8 @@ for its error ranges on x and y once the view is zoomed in far enough for
 the box to show. The calculator's position for it is a dotted ring, and its
 path is dashed. Faint dots are strobe marks; a watched place is a dashed
 line, upright for a watch on x and level for a watch on y. A body with a
-mass (Tier 2) carries its mass in its label and a dark core, and, with View >
+mass (Tier 2) carries a dark core (its mass is in the Body tab); where bodies crowd, only the selected body
+and the one under the pointer are named, and, with View >
 Force arrows, its forces: each named force, its weight and the net force.
 
 With View > Show the potential field and Show the vector field, the plane draws
@@ -46,7 +47,7 @@ from PySide6.QtGui import QBrush, QColor, QLinearGradient, QPainter, QPen, QPoly
 
 from viz import theme
 from viz.body_drawing import chip
-from viz.formatting import body_label, figure_text, number, value_with_range
+from viz.formatting import figure_text, number, value_with_range
 from viz import watch_labels
 from viz.graph_view import GraphView
 from viz.plane_axes import BOTTOM_BAND, PlaneAxes
@@ -104,11 +105,17 @@ class PlaneView(PlaneAxes, SpaceView):
         """Whether every body moves along one upright line (x never changes): a fall, a throw straight up."""
         if self.AXES != 2 or not self._bodies or self.drawn_in is not None or not self.graph._traces:
             return False
+        key = (self._bodies, self._paths, self._calculator_paths, self._strobe, self._extents)  # what _points reads
+        kept = getattr(self, "_straight_kept", None)  # read once a state shown, not at every _drawn_width
+        if kept is not None and len(kept[0]) == len(key) and all(a is b for a, b in zip(kept[0], key)):
+            return kept[1]
         found = bounds_of(self._points())
-        if found is None:
-            return False
-        (x_low, x_high), (y_low, y_high) = found[:2]
-        return y_high - y_low > 0.0 and x_high - x_low <= 1e-9 * (y_high - y_low)
+        straight = False
+        if found is not None:
+            (x_low, x_high), (y_low, y_high) = found[:2]
+            straight = y_high - y_low > 0.0 and x_high - x_low <= 1e-9 * (y_high - y_low)
+        self._straight_kept = (key, straight)
+        return straight
 
     def _column(self):
         """The width of the column at the right that holds the run's y(t) and v_y(t), for a motion along one
@@ -302,9 +309,23 @@ class PlaneView(PlaneAxes, SpaceView):
                     return
                 x += 40.0
 
+    _crowded = False
+    CROWD = 70.0  # pixels: bodies closer than this on the screen crowd, and only the selected or pointed one is named
+
+    def _named(self, body):
+        """Whether a body's name is drawn: always where the bodies stand apart; where they crowd, only the
+        selected body's and the one under the pointer."""
+        return not self._crowded or body["id"] in (self._selected, getattr(self, "_hover_body", None))
+
     def _reserve_discs(self, projection):
         """Each body's disc is a place no name is drawn over: a name drawn for one body
-        keeps off the discs of the others."""
+        keeps off the discs of the others. Whether the bodies crowd is read here, once a paint."""
+        points = [self._point(projection, values_of(body["x"])) for body in self._bodies if "static" not in body]
+        points = [p for p in points if self._on_screen(p, 0)]
+        self._crowded = len(points) > 6 or any(
+            abs(a.x() - b.x()) < self.CROWD and abs(a.y() - b.y()) < 0.5 * self.CROWD
+            for i, a in enumerate(points) for b in points[i + 1:]
+        )
         for body in self._bodies:
             if "static" in body:
                 continue
@@ -478,7 +499,8 @@ class PlaneView(PlaneAxes, SpaceView):
         self._draw_shape(painter, point, body, projection.scale)
         self._draw_vectors(painter, projection, body, point, colour)
         self._draw_disc(painter, point, body, ink)
-        self._draw_name(painter, point, body['name'] if len(self._bodies) > 6 else body_label(body), ink)  # a crowd of bodies: names alone
+        if self._named(body):
+            self._draw_name(painter, point, body["name"], ink)
 
     def _draw_titles(self, painter, ink):
         """The axes' names, and the selected body's position, velocity and speed;

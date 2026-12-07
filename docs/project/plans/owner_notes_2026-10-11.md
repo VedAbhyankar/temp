@@ -879,3 +879,8 @@ Put by the coordinating session from `docs/notes/rigor/tier7_audit.md`, `tier8_a
      standard (ASD-STE100 for prose), consolidated (superseded and duplicated documents merged or archived) and
      optimized (no filler, nothing the code or another document already says). And: once the language is fully
      implemented, show the output of each stage of the end-to-end process for one sample program.
+174. The owner, 2026-12-06: go for the plan in docs/project/plans/product.md. The project becomes a physics
+     compiler with its IDE, built from scratch (speed from an emit stage that generates typed Python and C per world
+     behind a back-end interface; numpy and code converters are not the path). Two tracks: A, the product (every
+     program works, a calm fast sandbox, the full compiler, the IDE, packaging), gating releases; B, depth (Tiers
+     15 to 19, idealized parts, phase diagrams, docs, the book). Camera, frames and films are language rows.
