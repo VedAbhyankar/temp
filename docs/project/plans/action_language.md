@@ -1402,15 +1402,16 @@ the clock. "Outside" counts the reference values out of the enclosure, over ever
 |---|---|---|---|---|---|---|
 | ROD_PENDULUM | 1030 | 0.49 / 0.24 | 0.13 (3.9) / 0.20 (1.2) | 0.007 (75) / 0.015 (16) | 0 | 9.9e-13 |
 | KEPLER_ORBIT | 16000 | 4.75 / 1.00 | 0.079 (60) / 0.10 (9.9) | 0.042 (113) / 0.047 (21) | 0 | 0.035 |
-| DRIVEN_PENDULUM | 24000 | 58.2 / 12.0 | 1.89 (31) / 1.47 (8.2) | 0.15 (382) / 0.093 (128) | 0 | no bound (chaos) |
+| DRIVEN_PENDULUM | 24000 | 58.2 / 12.0 | 1.89 (31) / 1.47 (8.2) | 0.15 (382) / 0.093 (128) | 0 | 7e-3 rad at 10 s; no bound by 30 s |
 | DRIFT_PROTON_AND_ALPHA | 400 | 1.05 / 0.43 | 0.008 (135) / 0.022 (20) | 0.003 (401) / 0.007 (62) | 0 | 1.4e-4 |
 
 The watch `turn` of ROD_PENDULUM fires in [1.029, 1.030] s in both back ends. The reference's window,
 [1.0290895128, 1.0290895133] s, is in it.
 
 The widths follow E4. The rod stays narrow (1e-12 of the scale). The orbit's box grows by the wrapping effect to 3.5%
-of the radius after 2.6 turns. The driven pendulum of 30 cm is chaotic, so its box covers the whole range; the box of
-5 mm also grows, because the three pendulums share one state. The cycloids of the drift turn 4 times; the box grows to
+of the radius after 2.6 turns. The three driven pendulums start at 2.5 rad, near the top, where the period changes fast with the
+energy. Each box grows by the wrapping effect and this shear: 4e-4 to 7e-3 rad at 10 s, then without bound once sin and
+cos of the box reach -1 and 1 (by 30 s). The 30 cm pendulum is chaotic, and no narrow enclosure of it can exist. The cycloids of the drift turn 4 times; the box grows to
 1.4e-4 of the speed. The Python back end on PyPy is slower than on CPython for the rod: the trace of sin and cos does
 not warm up in 1030 steps.
 
