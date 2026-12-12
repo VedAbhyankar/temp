@@ -14,7 +14,7 @@ and z points out of the screen, toward the person looking.
 import math
 
 SMALLEST_SCALE, LARGEST_SCALE = 1e-13, 1e12  # pixels per metre: from a solar system to a molecule
-LEAST_SPAN = 1.0  # m: a fitted view shows at least this much of each axis
+LEAST_SPAN = 1.0  # m: a fitted view of a still scene shows at least this much of each axis
 PAD = 0.08  # a fitted view's margin around what it shows, as a fraction of the span
 
 
@@ -35,7 +35,11 @@ def bounds_of(points):
 
 def padded(bounds, least=LEAST_SPAN, pad=PAD):
     """`bounds` widened to at least `least` on every axis, then by `pad` of the
-    span on each side, as the track view pads its line."""
+    span on each side, as the track view pads its line. Where something moves, the least span is at most the
+    widest axis's span: a proton's circle 2 cm across fills the view, where a 1 m least span drew it as a dot."""
+    widest = max((high - low for low, high in bounds), default=0.0)
+    if widest > 0.0:
+        least = min(least, widest)
     found = []
     for low, high in bounds:
         if high - low < least:
