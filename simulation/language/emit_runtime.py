@@ -155,3 +155,158 @@ def isin(lo, hi):
 
 def icos(lo, hi):
     return _trig(lo, hi, False)
+
+
+# ---- Lohner's method: the state as a box in turning axes (decision E9) -----------------------------------------------
+
+
+def _mid(lo, hi):
+    m = 0.5 * lo + 0.5 * hi
+    return min(max(m, lo), hi)
+
+
+def _iadd(al, ah, bl, bh):
+    return nx(al + bl, NI), nx(ah + bh, PI_)
+
+
+def _ipoint(al, ah, c):
+    """[al, ah] times the float c."""
+    if c >= 0.0:
+        return nx(al * c, NI), nx(ah * c, PI_)
+    return nx(ah * c, NI), nx(al * c, PI_)
+
+
+LOST, FLOOR = 1000.0, 2.0**-40
+
+
+def lost_bound(lo, hi):
+    """The widest the frame's hull may be beside the plain box [lo, hi] before the frame is begun again: LOST times
+    the box's width, plus FLOOR of its size (a box of width 0 at the start does not end the frame)."""
+    return LOST * (hi - lo) + FLOOR * (abs(lo) + abs(hi))
+
+
+def householder_q(m, n):
+    """An orthogonal Q (rows of floats) with m = Q R, by Householder's reflections. Q need not be exact: the run
+    encloses Q's inverse (`inverse_enclosure`)."""
+    r = [row[:] for row in m]
+    q = [[1.0 if i == j else 0.0 for j in range(n)] for i in range(n)]
+    for k in range(n - 1):
+        x = [r[i][k] for i in range(k, n)]
+        norm = math.sqrt(sum(v * v for v in x))
+        if norm == 0.0:
+            continue
+        x[0] += norm if x[0] >= 0.0 else -norm
+        vn = math.sqrt(sum(v * v for v in x))
+        if vn == 0.0:
+            continue
+        v = [c / vn for c in x]
+        for j in range(n):
+            d = sum(v[i] * r[k + i][j] for i in range(n - k))
+            for i in range(n - k):
+                r[k + i][j] -= 2.0 * v[i] * d
+        for i in range(n):
+            d = sum(q[i][k + j] * v[j] for j in range(n - k))
+            for j in range(n - k):
+                q[i][k + j] -= 2.0 * d * v[j]
+    return q
+
+
+def inverse_enclosure(q, n):
+    """Interval rows that hold the exact inverse of the float matrix q. With C = q^T and E = I - C q (enclosed),
+    e = ||E||_inf < 1 gives (C q)^-1 = I + F, ||F||_inf <= e / (1 - e), so q^-1 = C + F C, and each entry of F C is
+    at most e / (1 - e) times the largest |C_kj| of its column."""
+    c = [[q[j][i] for j in range(n)] for i in range(n)]
+    e = 0.0
+    for i in range(n):
+        row = 0.0
+        for j in range(n):
+            lo = hi = 1.0 if i == j else 0.0
+            for k in range(n):
+                p = c[i][k] * q[k][j]
+                lo, hi = nx(lo - nx(p, PI_), NI), nx(hi - nx(p, NI), PI_)
+            row = nx(row + max(abs(lo), abs(hi)), PI_)
+        e = max(e, row)
+    if e >= 0.5:
+        raise ArithmeticError("the turned axes lost their right angles (||I - Q^T Q|| >= 1/2)")
+    d = nx(e / nx(1.0 - e, NI), PI_)
+    top = [max(abs(c[k][j]) for k in range(n)) for j in range(n)]
+    return [[(nx(c[i][j] - nx(d * top[j], PI_), NI), nx(c[i][j] + nx(d * top[j], PI_), PI_)) for j in range(n)]
+            for i in range(n)]
+
+
+class Lohner:
+    """The set {x + A r : r in the box} of the coordinates (A a float matrix, r intervals), stepped by
+    x' = mid(m), A' = Q of mid(J A) (columns by their reach), r' = [A'^-1] (J A) r + [A'^-1] (m - x'):
+    m encloses the step of the point x, J the step's Jacobian over the set's hull (R. J. Lohner, 1988).
+    `growth` adds ln |J u| for a unit tangent u carried by mid(J): over a run it is the largest Lyapunov exponent
+    times the run's time."""
+
+    def __init__(self, flat, n):
+        self.n = n
+        self.x = [_mid(flat[2 * i], flat[2 * i + 1]) for i in range(n)]
+        self.a = [[1.0 if i == j else 0.0 for j in range(n)] for i in range(n)]
+        self.r = [(nx(flat[2 * i] - self.x[i], NI), nx(flat[2 * i + 1] - self.x[i], PI_)) for i in range(n)]
+        self.u = [1.0 / math.sqrt(n)] * n
+        self.growth, self.lost = 0.0, 0.0  # lost: the time the frame was first begun again (0: never)
+
+    def restart(self, flat):
+        """Begin the frame again from a box (flat (lo, hi) pairs): the axes I, the tangent kept."""
+        n = self.n
+        self.x = [_mid(flat[2 * i], flat[2 * i + 1]) for i in range(n)]
+        self.a = [[1.0 if i == j else 0.0 for j in range(n)] for i in range(n)]
+        self.r = [(nx(flat[2 * i] - self.x[i], NI), nx(flat[2 * i + 1] - self.x[i], PI_)) for i in range(n)]
+
+    def point(self):
+        return [v for x in self.x for v in (x, x)]
+
+    def hull(self):
+        out = []
+        for i in range(self.n):
+            lo = hi = self.x[i]
+            for j in range(self.n):
+                pl, ph = _ipoint(self.r[j][0], self.r[j][1], self.a[i][j])
+                lo, hi = nx(lo + pl, NI), nx(hi + ph, PI_)
+            out += [lo, hi]
+        return out
+
+    def advance(self, m, jac):
+        """m: the point's step, flat (lo, hi) pairs; jac: the Jacobian over the hull, row-major flat pairs."""
+        n, a, r = self.n, self.a, self.r
+        x = [_mid(m[2 * i], m[2 * i + 1]) for i in range(n)]
+        z = [(nx(m[2 * i] - x[i], NI), nx(m[2 * i + 1] - x[i], PI_)) for i in range(n)]
+        jl = [[jac[2 * (i * n + k)] for k in range(n)] for i in range(n)]
+        jh = [[jac[2 * (i * n + k) + 1] for k in range(n)] for i in range(n)]
+        b = []
+        for i in range(n):
+            row = []
+            for j in range(n):
+                lo = hi = 0.0
+                for k in range(n):
+                    pl, ph = _ipoint(jl[i][k], jh[i][k], a[k][j])
+                    lo, hi = nx(lo + pl, NI), nx(hi + ph, PI_)
+                row.append((lo, hi))
+            b.append(row)
+        bm = [[_mid(*b[i][j]) for j in range(n)] for i in range(n)]
+        reach = [math.sqrt(sum(bm[i][j] ** 2 for i in range(n))) * max(abs(r[j][0]), abs(r[j][1])) for j in range(n)]
+        order = sorted(range(n), key=lambda j: -reach[j])
+        q = householder_q([[bm[i][j] for j in order] for i in range(n)], n)
+        cinv = inverse_enclosure(q, n)
+        new = []
+        for i in range(n):
+            lo, hi = 0.0, 0.0
+            for j in range(n):
+                cl, ch = 0.0, 0.0
+                for k in range(n):
+                    pl, ph = _mul(cinv[i][k][0], cinv[i][k][1], b[k][j][0], b[k][j][1])
+                    cl, ch = nx(cl + pl, NI), nx(ch + ph, PI_)
+                pl, ph = _mul(cl, ch, r[j][0], r[j][1])
+                lo, hi = nx(lo + pl, NI), nx(hi + ph, PI_)
+                pl, ph = _mul(cinv[i][j][0], cinv[i][j][1], z[j][0], z[j][1])
+                lo, hi = nx(lo + pl, NI), nx(hi + ph, PI_)
+            new.append((lo, hi))
+        w = [sum(_mid(jl[i][k], jh[i][k]) * self.u[k] for k in range(n)) for i in range(n)]
+        size = math.sqrt(sum(v * v for v in w))
+        if size > 0.0 and self.lost == 0.0:
+            self.growth += math.log(size)
+            self.u = [v / size for v in w]
+        self.x, self.a, self.r = x, q, new

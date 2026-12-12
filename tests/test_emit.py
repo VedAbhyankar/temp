@@ -78,3 +78,22 @@ def test_the_c_back_end_agrees_with_the_python_back_end():
 def test_an_implicit_world_is_refused_with_its_reason():
     with pytest.raises(emit.NotEmitted, match="implicit midpoint"):
         emit.equations(emit.Model(["a"], [], [], S.ZERO, method="implicit-midpoint"))
+
+
+@pytest.mark.skipif(shutil.which("cc") is None, reason="no C compiler")
+def test_lohner_keeps_the_orbit_narrow_where_the_box_wraps():
+    _, made = _emitted("worlds/action/KEPLER_ORBIT.scene")
+    widths = {}
+    for enclosure in ("box", "lohner"):
+        last = emit_targets.run(made, "emitted-c", enclosure=enclosure).states[-1]
+        widths[enclosure] = max(last[2 * i + 1] - last[2 * i] for i in made.compare)
+    assert widths["lohner"] < 1e-6 * widths["box"]
+
+
+@pytest.mark.skipif(shutil.which("cc") is None, reason="no C compiler")
+def test_the_chaotic_pendulum_loses_its_frame_and_the_regular_ones_keep_theirs():
+    _, made = _emitted("worlds/action/DRIVEN_PENDULUM.scene")
+    assert made.blocks() == [[0, 3], [1, 4], [2, 5]]
+    found = emit_targets.run(made, "emitted-c").lyapunov()
+    assert [lost is None for _, _, lost in found] == [True, True, False]
+    assert found[2][1] > 5 * max(found[0][1], found[1][1])

@@ -86,11 +86,29 @@ def run_emitted(path: Path, backend: str) -> int:
                                                         f"{w[1]:.10g}") for label, w in done.windows.items()]
     if rows:
         lines += [""] + show.columns(("watch", "t", "low", "high"), rows)
+    frames = frame_rows(done)
+    if frames:
+        lines += [""] + show.columns(("frame", "lyapunov /s", "verdict"), frames)
     if seen is not None:
         lines += [""] + show.columns(("at the stop", "low", "high"), [
             (name, f"{seen[2 * i]:.12g}", f"{seen[2 * i + 1]:.12g}") for i, name in enumerate(made.observables)])
     print("\n".join(lines))
     return 0
+
+
+def frame_rows(done):
+    """Lohner's frame of each group of coordinates (decision E9): the largest Lyapunov exponent measured while the
+    frame held, and whether the enclosure stayed narrow."""
+    rows = []
+    for names, rate, lost in done.lyapunov():
+        if lost is None:
+            verdict = "held to the stop: a narrow enclosure"
+        else:
+            double = f"; a width doubles in {0.6931471805599453 / rate:.3g} s" if rate > 0.0 else ""
+            verdict = (f"lost at {lost:.4g} s{double}: chaotic, no narrow enclosure past it (the plain box from "
+                       "then on)")
+        rows.append((" ".join(names), f"{rate:.3g}", verdict))
+    return rows
 
 
 def kept_lines(outcome, path):

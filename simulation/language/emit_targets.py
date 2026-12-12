@@ -101,26 +101,79 @@ def python_source(emitted):
     parts = [f"# the emitted step of {emitted.name}: {emitted.method}, h = {emitted.h!r} s",
              f"# state: {', '.join(emitted.state)} (each a pair lo, hi)",
              "from simulation.language.emit_runtime import nx, NI, PI_, isqr, isqrt, isin, icos", ""]
-    for name in ("init", "step", "observe"):
+    for name in _programs(emitted):
         parts.append(_py_function(name, getattr(emitted, name)))
         parts.append("")
     return "\n".join(parts)
 
 
+def _programs(emitted):
+    return ("init", "step", "observe") + (("jacobian",) if emitted.jacobian is not None else ())
+
+
 class PythonRunner:
-    def __init__(self, emitted):
+    """`enclosure` "lohner": the state carried as a box in turning axes (decision E9); "box": one interval a
+    coordinate (decision E4)."""
+
+    def __init__(self, emitted, enclosure="lohner"):
         space = {}
         exec(compile(python_source(emitted), f"<emitted {emitted.name}>", "exec"), space)
         self._init, self._step, self._observe = space["init"], space["step"], space["observe"]
+        self._jacobian = space.get("jacobian")
+        self.lohner = enclosure == "lohner" and self._jacobian is not None
+        self.nc = len(emitted.state) - 1
+        self.blocks = emitted.blocks()
+        self.carry = None
 
     def init(self, start):
-        return self._init([x for v in start for x in (v, v)])
+        state = self._init([x for v in start for x in (v, v)])
+        if self.lohner:
+            self.carry = [emit_runtime.Lohner([state[2 * g + e] for g in b for e in (0, 1)], len(b))
+                          for b in self.blocks]
+        return state
+
+    def growth(self):
+        return [(c.growth, c.lost) for c in self.carry] if self.carry is not None else None
 
     def steps(self, state, n):
         states, seen = [], []
         step, observe = self._step, self._observe
+        if not self.lohner:
+            for _ in range(n):
+                state = step(state)
+                states.append(state)
+                seen.append(observe(state))
+            return states, seen
+        carry, jacobian, nc, blocks = self.carry, self._jacobian, self.nc, self.blocks
+        t = state[2 * nc:]
+        point, hull = [0.0] * (2 * nc), [0.0] * (2 * nc)
+        for c, b in zip(carry, blocks):
+            for k, g in enumerate(b):
+                point[2 * g] = point[2 * g + 1] = c.x[k]
         for _ in range(n):
-            state = step(state)
+            for c, b in zip(carry, blocks):
+                h = c.hull()
+                for k, g in enumerate(b):
+                    hull[2 * g], hull[2 * g + 1] = h[2 * k], h[2 * k + 1]
+            m = step(point + t)
+            jac = jacobian(hull + t)
+            naive = step(state)  # the plain box step of the last enclosure, the frame's check
+            out = [0.0] * (2 * nc)
+            for c, b in zip(carry, blocks):
+                c.advance([m[2 * g + e] for g in b for e in (0, 1)],
+                          [jac[2 * (g * nc + f) + e] for g in b for f in b for e in (0, 1)])
+                h = c.hull()
+                if not all(h[2 * k + 1] - h[2 * k] <= emit_runtime.lost_bound(naive[2 * g], naive[2 * g + 1])
+                           for k, g in enumerate(b)):
+                    c.restart([naive[2 * g + e] for g in b for e in (0, 1)])
+                    if c.lost == 0.0:
+                        c.lost = m[2 * nc]
+                    h = c.hull()
+                for k, g in enumerate(b):
+                    out[2 * g], out[2 * g + 1] = max(h[2 * k], naive[2 * g]), min(h[2 * k + 1], naive[2 * g + 1])
+                    point[2 * g] = point[2 * g + 1] = c.x[k]
+            t = m[2 * nc:]
+            state = out + t
             states.append(state)
             seen.append(observe(state))
         return states, seen
@@ -190,6 +243,78 @@ static void trig(double lo, double hi, int sine, double *l, double *h) {
   *l = ol < -1.0 ? -1.0 : ol; *h = oh > 1.0 ? 1.0 : oh; }
 """
 
+C_LOHNER = r"""
+/* Lohner's method (decision E9): the set {x + A r : r in the box}; x' = mid(m), A' = Q of mid(J A), its columns by
+   their reach, r' = [A'^-1] (J A) r + [A'^-1] (m - x'), [A'^-1] = C + F C with C = Q^T, ||F|| <= e / (1 - e),
+   e = ||I - C Q||. Under the rounding mode upward. */
+#define LOST 1000.0
+#define FLOOR 0x1p-40
+static double midp(double l, double h) { double m = 0.5 * l + 0.5 * h; return m < l ? l : m > h ? h : m; }
+static void hull(int n, const double *x, const double *A, const double *r, double *out) {
+  int i, j; for (i = 0; i < n; i++) { double lo = x[i], hi = x[i];
+    for (j = 0; j < n; j++) { double pl, ph, a = A[i * n + j];
+      MUL(pl, ph, r[2 * j], r[2 * j + 1], a, a); ADD(lo, hi, lo, hi, pl, ph); }
+    out[2 * i] = lo; out[2 * i + 1] = hi; } }
+static void householder(int n, double *R, double *Q) {
+  int i, j, k; double v[n];
+  for (i = 0; i < n * n; i++) Q[i] = (i / n == i % n) ? 1.0 : 0.0;
+  for (k = 0; k < n - 1; k++) { double norm = 0.0, vn = 0.0;
+    for (i = k; i < n; i++) norm += R[i * n + k] * R[i * n + k];
+    norm = sqrt(norm); if (norm == 0.0) continue;
+    for (i = k; i < n; i++) v[i - k] = R[i * n + k];
+    v[0] += v[0] >= 0.0 ? norm : -norm;
+    for (i = 0; i < n - k; i++) vn += v[i] * v[i];
+    vn = sqrt(vn); if (vn == 0.0) continue;
+    for (i = 0; i < n - k; i++) v[i] /= vn;
+    for (j = 0; j < n; j++) { double d = 0.0; for (i = 0; i < n - k; i++) d += v[i] * R[(k + i) * n + j];
+      for (i = 0; i < n - k; i++) R[(k + i) * n + j] -= 2.0 * v[i] * d; }
+    for (i = 0; i < n; i++) { double d = 0.0; for (j = 0; j < n - k; j++) d += Q[i * n + k + j] * v[j];
+      for (j = 0; j < n - k; j++) Q[i * n + k + j] -= 2.0 * d * v[j]; } } }
+static void advance(int n, double *x, double *A, double *r, const double *m, const double *J, double *u,
+                    double *growth) {
+  double B[2 * n * n], M[n * n], Q[n * n], Ci[2 * n * n], z[2 * n], xn[n], reach[n], top[n], rn[2 * n], w[n];
+  double e = 0.0, d, size = 0.0; int i, j, k, order[n];
+  for (i = 0; i < n; i++) { xn[i] = midp(m[2 * i], m[2 * i + 1]);
+    z[2 * i] = -(xn[i] - m[2 * i]); z[2 * i + 1] = m[2 * i + 1] - xn[i]; }
+  for (i = 0; i < n; i++) for (j = 0; j < n; j++) { double lo = 0.0, hi = 0.0, pl, ph;
+    for (k = 0; k < n; k++) { double a = A[k * n + j];
+      MUL(pl, ph, J[2 * (i * n + k)], J[2 * (i * n + k) + 1], a, a); ADD(lo, hi, lo, hi, pl, ph); }
+    B[2 * (i * n + j)] = lo; B[2 * (i * n + j) + 1] = hi; }
+  for (j = 0; j < n; j++) { double s = 0.0; for (i = 0; i < n; i++) { double b = midp(B[2 * (i * n + j)],
+      B[2 * (i * n + j) + 1]); s += b * b; }
+    reach[j] = sqrt(s) * fmax(fabs(r[2 * j]), fabs(r[2 * j + 1])); order[j] = j; }
+  for (i = 1; i < n; i++) for (j = i; j > 0 && reach[order[j]] > reach[order[j - 1]]; j--) {
+    int o = order[j]; order[j] = order[j - 1]; order[j - 1] = o; }
+  for (i = 0; i < n; i++) for (j = 0; j < n; j++)
+    M[i * n + j] = midp(B[2 * (i * n + order[j])], B[2 * (i * n + order[j]) + 1]);
+  householder(n, M, Q);
+  for (i = 0; i < n; i++) { double row = 0.0;
+    for (j = 0; j < n; j++) { double lo = i == j ? 1.0 : 0.0, hi = lo;
+      for (k = 0; k < n; k++) { double c = Q[k * n + i], q = Q[k * n + j]; lo = -((-lo) + c * q);
+        hi = hi - (-((-c) * q)); }
+      row += fmax(fabs(lo), fabs(hi)); }
+    if (row > e) e = row; }
+  if (e >= 0.5) bad = 2;
+  d = e / (-(e - 1.0));
+  for (j = 0; j < n; j++) { top[j] = 0.0; for (k = 0; k < n; k++) top[j] = fmax(top[j], fabs(Q[j * n + k])); }
+  for (i = 0; i < n; i++) for (j = 0; j < n; j++) { double c = Q[j * n + i], dc = d * top[j];
+    Ci[2 * (i * n + j)] = -(dc - c); Ci[2 * (i * n + j) + 1] = c + dc; }
+  for (i = 0; i < n; i++) { double lo = 0.0, hi = 0.0, pl, ph;
+    for (j = 0; j < n; j++) { double cl = 0.0, ch = 0.0;
+      for (k = 0; k < n; k++) { MUL(pl, ph, Ci[2 * (i * n + k)], Ci[2 * (i * n + k) + 1], B[2 * (k * n + j)],
+          B[2 * (k * n + j) + 1]); ADD(cl, ch, cl, ch, pl, ph); }
+      MUL(pl, ph, cl, ch, r[2 * j], r[2 * j + 1]); ADD(lo, hi, lo, hi, pl, ph);
+      MUL(pl, ph, Ci[2 * (i * n + j)], Ci[2 * (i * n + j) + 1], z[2 * j], z[2 * j + 1]); ADD(lo, hi, lo, hi, pl, ph); }
+    rn[2 * i] = lo; rn[2 * i + 1] = hi; }
+  for (i = 0; i < n; i++) { w[i] = 0.0;
+    for (k = 0; k < n; k++) w[i] += midp(J[2 * (i * n + k)], J[2 * (i * n + k) + 1]) * u[k];
+    size += w[i] * w[i]; }
+  size = sqrt(size);
+  if (size > 0.0) { *growth += log(size); for (i = 0; i < n; i++) u[i] = w[i] / size; }
+  for (i = 0; i < n; i++) { x[i] = xn[i]; r[2 * i] = rn[2 * i]; r[2 * i + 1] = rn[2 * i + 1]; }
+  for (i = 0; i < n * n; i++) A[i] = Q[i]; }
+"""
+
 
 def _c_function(name, program):
     n = len(program.code)
@@ -223,7 +348,7 @@ def _c_function(name, program):
 def c_source(emitted):
     width, seen = 2 * len(emitted.state), 2 * len(emitted.observe.outputs)
     parts = [f"/* the emitted step of {emitted.name}: {emitted.method}, h = {emitted.h!r} s */", C_PRELUDE]
-    for name in ("init", "step", "observe"):
+    for name in _programs(emitted):
         parts.append(_c_function(name, getattr(emitted, name)))
     parts.append(f"""
 int init(const double *start, double *state) {{
@@ -234,6 +359,50 @@ int steps(double *state, int n, double *states, double *seen) {{
     step_(state, next);
     for (j = 0; j < {width}; j++) {{ state[j] = next[j]; states[i * {width} + j] = next[j]; }}
     observe_(state, seen + i * {seen});
+    if (bad) break; }}
+  fesetround(old); return bad ? i + 1 : 0; }}
+""")
+    if emitted.jacobian is not None:
+        nc, blocks = len(emitted.state) - 1, emitted.blocks()
+        parts.append(C_LOHNER)
+        parts.append(f"""
+static const int BI[] = {{{", ".join(str(g) for b in blocks for g in b)}}};
+static const int BN[] = {{{", ".join(str(len(b)) for b in blocks)}}};
+int lsteps(double *x, double *A, double *r, double *t, double *u, double *growth, const double *start, int n,
+           double *states, double *seen) {{
+  int old = fegetround(), i, j, b, k, l, off, offa; double spare = 0.0;
+  double point[{width}], box[{width}], next[{width}], naive[{width}], jac[{2 * nc * nc}], mb[{2 * nc}],
+    jb[{2 * nc * nc}], hb[{2 * nc}], *out;
+  bad = 0; fesetround(FE_UPWARD);
+  for (i = 0; i < n; i++) {{
+    out = states + i * {width};
+    for (b = 0, off = 0, offa = 0; b < {len(blocks)}; off += BN[b], offa += BN[b] * BN[b], b++) {{
+      hull(BN[b], x + off, A + offa, r + 2 * off, hb);
+      for (k = 0; k < BN[b]; k++) {{ j = BI[off + k]; point[2 * j] = point[2 * j + 1] = x[off + k];
+        box[2 * j] = hb[2 * k]; box[2 * j + 1] = hb[2 * k + 1]; }} }}
+    point[{2 * nc}] = box[{2 * nc}] = t[0]; point[{2 * nc + 1}] = box[{2 * nc + 1}] = t[1];
+    step_(point, next); jacobian_(box, jac); step_(i ? states + (i - 1) * {width} : start, naive);
+    if (bad) break;
+    for (b = 0, off = 0, offa = 0; b < {len(blocks)}; off += BN[b], offa += BN[b] * BN[b], b++) {{
+      int nb = BN[b], restart = 0;
+      for (k = 0; k < nb; k++) {{ j = BI[off + k]; mb[2 * k] = next[2 * j]; mb[2 * k + 1] = next[2 * j + 1];
+        for (l = 0; l < nb; l++) {{ int g = BI[off + l];
+          jb[2 * (k * nb + l)] = jac[2 * (j * {nc} + g)]; jb[2 * (k * nb + l) + 1] = jac[2 * (j * {nc} + g) + 1]; }} }}
+      advance(nb, x + off, A + offa, r + 2 * off, mb, jb, u + off, growth[2 * b + 1] == 0.0 ? growth + 2 * b : &spare);
+      hull(nb, x + off, A + offa, r + 2 * off, hb);
+      for (k = 0; k < nb; k++) {{ j = BI[off + k];
+        if (!(hb[2 * k + 1] - hb[2 * k] <= LOST * (naive[2 * j + 1] - naive[2 * j])
+              + FLOOR * (fabs(naive[2 * j]) + fabs(naive[2 * j + 1])))) restart = 1; }}
+      if (restart) for (k = 0; k < nb; k++) {{ j = BI[off + k]; x[off + k] = midp(naive[2 * j], naive[2 * j + 1]);
+        r[2 * (off + k)] = -(x[off + k] - naive[2 * j]); r[2 * (off + k) + 1] = naive[2 * j + 1] - x[off + k];
+        for (l = 0; l < nb; l++) A[offa + k * nb + l] = k == l ? 1.0 : 0.0;
+        hb[2 * k] = naive[2 * j]; hb[2 * k + 1] = naive[2 * j + 1]; }}
+      if (restart && growth[2 * b + 1] == 0.0) growth[2 * b + 1] = next[{2 * nc}];
+      for (k = 0; k < nb; k++) {{ j = BI[off + k]; out[2 * j] = fmax(hb[2 * k], naive[2 * j]);
+        out[2 * j + 1] = fmin(hb[2 * k + 1], naive[2 * j + 1]); }} }}
+    t[0] = next[{2 * nc}]; t[1] = next[{2 * nc + 1}];
+    out[{2 * nc}] = t[0]; out[{2 * nc + 1}] = t[1];
+    observe_(out, seen + i * {seen});
     if (bad) break; }}
   fesetround(old); return bad ? i + 1 : 0; }}
 """)
@@ -264,26 +433,49 @@ def build_c(emitted):
 
 
 class CRunner:
-    def __init__(self, emitted):
+    def __init__(self, emitted, enclosure="lohner"):
         self.library = ctypes.CDLL(str(build_c(emitted)))
         self.width, self.seen = 2 * len(emitted.state), 2 * len(emitted.observe.outputs)
         self.start_width = 2 * len(emitted.init.inputs)
+        self.nc = len(emitted.state) - 1
         array = ctypes.POINTER(ctypes.c_double)
         self.library.init.argtypes = [array, array]
         self.library.steps.argtypes = [array, ctypes.c_int, array, array]
+        self.lohner = enclosure == "lohner" and emitted.jacobian is not None
+        self.blocks = emitted.blocks()
+        if self.lohner:
+            self.library.lsteps.argtypes = [array] * 7 + [ctypes.c_int, array, array]
+        self.carry = None
 
     def init(self, start):
         values = (ctypes.c_double * self.start_width)(*[x for v in start for x in (v, v)])
         state = (ctypes.c_double * self.width)()
         if self.library.init(values, state):
             raise ArithmeticError("the emitted start divided by a range holding 0, or took a root below 0")
-        return list(state)
+        state = list(state)
+        if self.lohner:
+            starts = [emit_runtime.Lohner([state[2 * g + e] for g in b for e in (0, 1)], len(b))
+                      for b in self.blocks]
+            nc, d = self.nc, ctypes.c_double
+            size = sum(len(b) ** 2 for b in self.blocks)
+            self.carry = ((d * nc)(*[v for c in starts for v in c.x]),
+                          (d * size)(*[v for c in starts for row in c.a for v in row]),
+                          (d * (2 * nc))(*[v for c in starts for pair in c.r for v in pair]), (d * 2)(*state[-2:]),
+                          (d * nc)(*[v for c in starts for v in c.u]), (d * (2 * len(self.blocks)))())
+        return state
+
+    def growth(self):
+        g = list(self.carry[5]) if self.carry is not None else None
+        return None if g is None else [(g[2 * b], g[2 * b + 1]) for b in range(len(self.blocks))]
 
     def steps(self, state, n):
         s = (ctypes.c_double * self.width)(*state)
         states = (ctypes.c_double * (self.width * n))()
         seen = (ctypes.c_double * (self.seen * n))()
-        failed = self.library.steps(s, n, states, seen)
+        if self.lohner:
+            failed = self.library.lsteps(*self.carry, s, n, states, seen)
+        else:
+            failed = self.library.steps(s, n, states, seen)
         if failed:
             raise ArithmeticError(f"the emitted step {failed} divided by a range holding 0, or took a root below 0")
         w, k = self.width, self.seen
@@ -300,17 +492,31 @@ BACKENDS = {"emitted-py": (python_source, PythonRunner), "emitted-c": (c_source,
 class Run:
     """An emitted run: the times, the states and the watched quantities after each step, the watches' windows."""
 
-    def __init__(self, emitted, states, seen, windows, stopped):
+    def __init__(self, emitted, states, seen, windows, stopped, growth=None):
         self.emitted, self.states, self.seen, self.windows, self.stopped = emitted, states, seen, windows, stopped
+        self.growth = growth  # each block's (ln of its tangent's growth, the time its frame was lost or 0)
+
+    def lyapunov(self):
+        """[(the block's coordinates, its largest Lyapunov exponent per second, the time T_lost its frame was
+        lost or None)]. The exponent is ln |u(T)| / T for a tangent u carried by mid(J), the step's Jacobian over the
+        frame's hull, up to T_lost (after it the hull is the plain box and mid(J) no longer follows one motion)."""
+        end = self.states[-1][-1]
+        if self.growth is None or end <= 0.0:
+            return []
+        state, out = self.emitted.state, []
+        for b, (g, lost) in zip(self.emitted.blocks(), self.growth):
+            span = lost or end
+            out.append(([state[k] for k in b], g / span if span > 0.0 else 0.0, lost or None))
+        return out
 
 
 CHUNK = 512
 
 
-def run(emitted, backend="emitted-py", limit=10_000_000):
+def run(emitted, backend="emitted-py", limit=10_000_000, enclosure="lohner"):
     """Run an emitted world to its stop. A watch `X reaches v` fires in the window [t_a, t_b]: t_a the last time X - v
     is surely on its first side, t_b the first time after it is surely on the other (decision E5)."""
-    runner = BACKENDS[backend][1](emitted)
+    runner = BACKENDS[backend][1](emitted, enclosure)
     state = runner.init(emitted.start)
     states, seen = [state], [None]
     windows = {label: None for label, _, _ in emitted.watches}
@@ -343,4 +549,4 @@ def run(emitted, backend="emitted-py", limit=10_000_000):
                 break
         done += n
         state = more[-1]
-    return Run(emitted, states, seen, windows, stopped)
+    return Run(emitted, states, seen, windows, stopped, runner.growth())

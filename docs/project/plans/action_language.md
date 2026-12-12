@@ -1415,6 +1415,53 @@ cos of the box reach -1 and 1 (by 30 s). The 30 cm pendulum is chaotic, and no n
 1.4e-4 of the speed. The Python back end on PyPy is slower than on CPython for the rod: the trace of sin and cos does
 not warm up in 1030 steps.
 
+### 9.6 Tight enclosures: Lohner's method
+
+The box of 9.5 grows by the wrapping effect (E4). The emitted run now keeps the state as a set
+{x + A r : r in a box}: x is a point, A is a matrix of floats, r is one interval for each axis of A. One step:
+
+1. The `step` program steps the point x. The result m encloses the step of x.
+2. The `jacobian` program gives J, the step's Jacobian over the hull of the set. The stage makes it from the
+   symbolic derivatives of the forces, the drift, the accelerations or the field (mathematics/symbolic.py), by the
+   chain rule through the stages of the integrator.
+3. The new point is the middle of m. The new axes A' are Q of the QR factors of mid(J A), with the columns in the
+   order of their reach. The new box is r' = [A'^-1] (J A) r + [A'^-1] (m - x').
+4. [A'^-1] holds the exact inverse of A': with C = Q^T and e = ||I - C Q|| (enclosed), A'^-1 = C + F C, and
+   ||F|| <= e / (1 - e).
+
+By the mean value theorem, each true state after the step is in the new set. The run reports the hull of the set,
+intersected with the plain box step of the last enclosure. Both back ends do the same steps: the Python run-time
+(`emit_runtime.Lohner`) and the C prelude (`advance`, `lsteps`).
+
+Groups. The coordinates that do not act on one another (the exact zeros of J) are in separate groups. Each group has
+its own frame. The three driven pendulums are three groups, so the chaotic one does not widen the other two.
+
+The lost frame. If the hull of a group's frame is wider than 1000 times the plain box (plus 2^-40 of its size), the
+frame is lost: the group begins again from the plain box. The time of the first loss is kept.
+
+Lyapunov growth. Each group carries a unit tangent u, stepped by mid(J). The sum of ln |J u| up to the loss, divided
+by the time, is the largest Lyapunov exponent of the group, measured. `world.py run --backend emitted-c` prints a
+row for each group: the exponent and "held to the stop" or "lost at T s: chaotic, no narrow enclosure past it".
+
+Widths at the stop, the widest coordinate, emitted-c, measured on 2026-12-12 (0 reference values outside in all four
+worlds, both back ends):
+
+| World | Box (E4) | Lohner | Share of the scale, box / Lohner | Lyapunov exponent, /s |
+|---|---|---|---|---|
+| ROD_PENDULUM, 1.03 s | 1.9e-12 | 4.2e-13 | 9.9e-13 / 5.2e-13 | 0.73 (1 s: the shear, not chaos) |
+| KEPLER_ORBIT, 2.6 turns | 2.8e5 m | 7.1e-3 m | 0.035 / 8.1e-10 | 2.7e-4 |
+| DRIFT_PROTON_AND_ALPHA | 14 m/s | 3.8e-8 m/s | 1.4e-4 / 3.4e-13 | 1.7e-3 |
+| DRIVEN_PENDULUM 5 mm, 120 s | 1.1e5 rad | 5.0e-8 | no bound / narrow | 0.050 |
+| DRIVEN_PENDULUM 6 cm, 120 s | 1.2e5 rad | 3.4e-7 | no bound / narrow | 0.048 |
+| DRIVEN_PENDULUM 30 cm | 0.021 rad at 10 s | 7.7e-10 at 10 s, 0.038 at 30 s, lost at 33.5 s | no bound past 33.5 s | 0.70 |
+
+The 30 cm pendulum is chaotic: a width doubles in 1.0 s. From 7.7e-10 rad at 10 s to 0.038 rad at 30 s is a growth
+of e^0.89 each second. No method encloses it narrowly for long: the width at the start (2^-53 of 2.5 rad) reaches
+1 rad after about 40 s.
+
+Cost. The C run of the frame is 1.1 to 1.5 times the box run (Kepler 0.057 s, the driven pendulums 0.40 s). The
+Python run of the frame is 4 to 30 times slower than its box run (Kepler 2.2 s).
+
 ## Decisions (the emit stage, 2026-12-07, item 94)
 
 E1. Each constant is the binary64 float that the reference engine uses, as the exact rational that it is. The
@@ -1454,3 +1501,14 @@ definition. The code holds the exact rationals.
 
 E8. The C build is cached by the SHA-256 of its source and flags, in the system's temporary folder. The build time
 is not in the wall time of a run. The emit stage itself takes less than 0.1 s for each of the four worlds.
+
+E9. The emitted run carries Lohner's frame by default (`enclosure="lohner"`); `enclosure="box"` gives the box of E4.
+The frame is per group of coordinates that do not act on one another. A frame is lost when its hull is wider than
+1000 times the plain box plus 2^-40 of the box's size; the group then begins again from the plain box. The reported
+state is the frame's hull intersected with the plain box. The frame's Jacobian is the step's own (the chain rule
+through the integrator's stages on the symbolic derivatives), not the flow's.
+
+Reason: the frame is never wider than the box by more than the factor, so it cannot make an answer worse than E4.
+The factor 1000 and the floor 2^-40 keep a frame at the start, where the box can have width 0 on a coordinate. The
+exponent is measured only while the frame holds: after the loss the hull is the plain box, and mid(J) over it does
+not follow one motion.

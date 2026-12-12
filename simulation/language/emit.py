@@ -562,10 +562,36 @@ class Emitted:
     stop_watch: str = ""
     listing: list = field(default_factory=list)  # the equations as text, for `stage emit`
     compare: list = field(default_factory=list)  # the state's indices the reference also reports
+    jacobian: Program = None  # the box of states -> the step's Jacobian over it, row-major (Lohner's method)
+
+    def blocks(self):
+        """The coordinates in groups that do not act on one another: the connected parts of the step's Jacobian,
+        from its exact zeros. Lohner's frame is carried for each group apart (decision E9)."""
+        nc = len(self.state) - 1
+        if self.jacobian is None:
+            return [list(range(nc))]
+        zero = self.jacobian.code
+        group = list(range(nc))
+
+        def root(i):
+            while group[i] != i:
+                group[i] = group[group[i]]
+                i = group[i]
+            return i
+
+        for i in range(nc):
+            for j in range(nc):
+                ins = zero[self.jacobian.outputs[i * nc + j]]
+                if i != j and not (ins[0] == "k" and ins[1] == 0.0 and ins[2] == 0.0):
+                    group[root(i)] = root(j)
+        found = {}
+        for i in range(nc):
+            found.setdefault(root(i), []).append(i)
+        return sorted(found.values())
 
     def source_key(self):
         return json.dumps([self.method, self.h, self.state, self.init.code, self.step.code, self.observe.code,
-                           self.start], sort_keys=True)
+                           self.jacobian.code if self.jacobian else None, self.start], sort_keys=True)
 
 
 def _apparatus(form):
@@ -709,7 +735,7 @@ def emit_rows(model, h, name):
     listing = _rows_listing(model, eq)
     return Emitted(name, model.method, h, state, init, step, observe,
                    model.start_q + model.start_rate + [0.0], names, listing=listing,
-                   compare=list(range(len(state) - 1)))
+                   compare=list(range(len(state) - 1)), jacobian=_rows_jacobian(eq, state, n, hr, model.method))
 
 
 def _rows_listing(model, eq):
@@ -839,7 +865,7 @@ def emit_boris(world, h, name):
         listing.append(f"  q_{p.name:<10} {S.evaluate(q, {})!r}  C")
         listing.append(f"  m_{p.name:<10} {S.evaluate(m, {})!r}  kg")
     return Emitted(name, "boris", h, state, init, step, observe, start, names, listing=listing,
-                   compare=list(range(len(state) - 1)))
+                   compare=list(range(len(state) - 1)), jacobian=_boris_jacobian(state, nb, fields, turned, h))
 
 
 def _boris_update(program, places, velocities, fields, turned, span, nb):
@@ -852,3 +878,125 @@ def _boris_update(program, places, velocities, fields, turned, span, nb):
         wenv.update({f"E{i}_{a}": e[a] for a in range(2)})
         out += [program.value(c, wenv) for c in w]
     return out
+
+
+# ---- the step's Jacobian over a box (Lohner's method, decision E9) ---------------------------------------------------
+
+
+class _Rows:
+    """Rows of derivatives along the state's nc coordinates: each entry an instruction, or None for an exact 0."""
+
+    def __init__(self, program, nc):
+        self.p, self.nc = program, nc
+        self.one = program.const(S.ONE_R)
+        self.zero = program.const(S.ZERO_R)
+
+    def unit(self, j):
+        return [self.one if k == j else None for k in range(self.nc)]
+
+    def combine(self, terms):
+        """sum of c * row over (c, row); c an instruction, or None for 1."""
+        out = [None] * self.nc
+        for c, row in terms:
+            for j, x in enumerate(row):
+                if x is None:
+                    continue
+                y = x if c is None else (c if x == self.one else self.p.mul(c, x))
+                out[j] = y if out[j] is None else self.p.add(out[j], y)
+        return out
+
+    def dual(self, e, values, rows):
+        """e's value over the box and its row, by the chain rule through e's variables (symbolic derivatives)."""
+        terms = []
+        for name in sorted(S.variables(e)):
+            if rows.get(name) is None:
+                continue
+            d = S.derivative(e, name)
+            if d == S.ZERO:
+                continue
+            terms.append((None if d == S.ONE else self.p.value(d, values), rows[name]))
+        return self.p.value(e, values), self.combine(terms)
+
+    def step(self, base, c, d):
+        """(value, row) of base + c d, base and d each (value, row)."""
+        return self.p.add(base[0], self.p.mul(c, d[0])), self.combine([(None, base[1]), (c, d[1])])
+
+    def outputs(self, rows):
+        return [self.zero if x is None else x for row in rows for x in row]
+
+
+def _rows_jacobian(eq, state, n, hr, method):
+    """The Jacobian of one Stormer-Verlet or RK4 step over a box of states: each stage's value over the box and its
+    derivatives along the state, the derivatives of the forces and accelerations taken symbolically."""
+    jac = Program()
+    env = {s: jac.input(s) for s in state}
+    nc = len(state) - 1
+    r = _Rows(jac, nc)
+    rows = {s: r.unit(j) for j, s in enumerate(state[:-1])}
+    half, full = jac.const(S.r_mul(hr, (1, 2))), jac.const(hr)
+    t0 = env["t"]
+    t1 = jac.add(t0, full)
+    if method == "stormer-verlet":
+        q = [(env[f"q{i}"], rows[f"q{i}"]) for i in range(n)]
+        p = [(env[f"p{i}"], rows[f"p{i}"]) for i in range(n)]
+        force = [r.dual(f, env, rows) for f in eq.forces]
+        ph = [r.step(p[i], half, force[i]) for i in range(n)]
+        penv, prow = {f"p{i}": ph[i][0] for i in range(n)}, {f"p{i}": ph[i][1] for i in range(n)}
+        q1 = [r.step(q[i], full, r.dual(eq.drift[i], penv, prow)) for i in range(n)]
+        env1, rows1 = {f"q{i}": q1[i][0] for i in range(n)}, {f"q{i}": q1[i][1] for i in range(n)}
+        env1["t"] = t1
+        p1 = [r.step(ph[i], half, r.dual(f, env1, rows1)) for i, f in enumerate(eq.forces)]
+        jac.outputs = r.outputs([x[1] for x in q1 + p1])
+        return jac
+    th = jac.add(t0, half)
+    sixth, two = jac.const(S.r_mul(hr, (1, 6))), jac.const((2, 1))
+
+    def acc(qs, vs, t):
+        e = {f"q{i}": qs[i][0] for i in range(n)}
+        e.update({f"v{i}": vs[i][0] for i in range(n)})
+        e["t"] = t
+        rw = {f"q{i}": qs[i][1] for i in range(n)}
+        rw.update({f"v{i}": vs[i][1] for i in range(n)})
+        return [r.dual(a, e, rw) for a in eq.accelerations]
+
+    q0 = [(env[f"q{i}"], rows[f"q{i}"]) for i in range(n)]
+    v0 = [(env[f"v{i}"], rows[f"v{i}"]) for i in range(n)]
+    a1 = acc(q0, v0, t0)
+    q2, v2 = [r.step(q0[i], half, v0[i]) for i in range(n)], [r.step(v0[i], half, a1[i]) for i in range(n)]
+    a2 = acc(q2, v2, th)
+    q3, v3 = [r.step(q0[i], half, v2[i]) for i in range(n)], [r.step(v0[i], half, a2[i]) for i in range(n)]
+    a3 = acc(q3, v3, th)
+    q4, v4 = [r.step(q0[i], full, v3[i]) for i in range(n)], [r.step(v0[i], full, a3[i]) for i in range(n)]
+    a4 = acc(q4, v4, t1)
+
+    def combine(x, k1, k2, k3, k4):
+        return r.combine([(None, x[1]), (sixth, k1[1]), (jac.mul(sixth, two), k2[1]), (jac.mul(sixth, two), k3[1]),
+                          (sixth, k4[1])])
+
+    jac.outputs = r.outputs([combine(q0[i], v0[i], v2[i], v3[i], v4[i]) for i in range(n)]
+                            + [combine(v0[i], a1[i], a2[i], a3[i], a4[i]) for i in range(n)])
+    return jac
+
+
+def _boris_jacobian(state, nb, fields, turned, h):
+    """The Jacobian of one Boris step over a box: x1 = x + h w; w1 = turn(w, E(x1)), linear in w and E, with E's
+    derivatives along the places taken symbolically."""
+    jac = Program()
+    env = {s: jac.input(s) for s in state}
+    r = _Rows(jac, len(state) - 1)
+    rows = {s: r.unit(j) for j, s in enumerate(state[:-1])}
+    full = jac.const(S.from_float(h))
+    x1 = [[r.step((env[f"x{i}_{a}"], rows[f"x{i}_{a}"]), full, (env[f"w{i}_{a}"], rows[f"w{i}_{a}"]))
+           for a in range(2)] for i in range(nb)]
+    xenv = {f"X{i}_{a}": x1[i][a][0] for i in range(nb) for a in range(2)}
+    xrow = {f"X{i}_{a}": x1[i][a][1] for i in range(nb) for a in range(2)}
+    w1 = []
+    for i in range(nb):
+        e = [r.dual(c, xenv, xrow) for c in fields[i]]
+        wenv = {f"W{i}_{a}": env[f"w{i}_{a}"] for a in range(2)}
+        wrow = {f"W{i}_{a}": rows[f"w{i}_{a}"] for a in range(2)}
+        wenv.update({f"E{i}_{a}": e[a][0] for a in range(2)})
+        wrow.update({f"E{i}_{a}": e[a][1] for a in range(2)})
+        w1 += [r.dual(c, wenv, wrow) for c in turned(i, h)]
+    jac.outputs = r.outputs([x[1] for row in x1 for x in row] + [x[1] for x in w1])
+    return jac

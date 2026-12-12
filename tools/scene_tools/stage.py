@@ -76,8 +76,10 @@ def emit_lines(made, target) -> list:
     """The emit stage's output: the equations, the step's shape, then the program in the target's language."""
     from simulation.language import emit_targets
     out = [f"emitted  {made.method}, h = {made.h!r} s, state {' '.join(made.state)}",
-           f"program  init {len(made.init.code)}, step {len(made.step.code)}, observe {len(made.observe.code)} "
-           "interval operations", "", "equations"]
+           f"program  init {len(made.init.code)}, step {len(made.step.code)}, observe {len(made.observe.code)}, "
+           f"jacobian {len(made.jacobian.code) if made.jacobian else 0} interval operations",
+           "frames   " + "  ".join("(" + " ".join(made.state[i] for i in b) + ")" for b in made.blocks()),
+           "", "equations"]
     out += ["  " + line for line in made.listing]
     out += ["", f"code ({'Python' if target == 'py' else 'C'})"]
     text = emit_targets.python_source(made) if target == "py" else emit_targets.c_source(made)
