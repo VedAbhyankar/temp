@@ -120,3 +120,35 @@ def test_bodies_in_gravitation_step_by_the_world_inside_the_emitted_step():
     for k in range(20):
         for i in made.compare:
             assert states[k][2 * i] <= reference[k][i] <= states[k][2 * i + 1], (k, made.state[i])
+
+
+def _first_steps_hold(name, n=20):
+    import sys
+    sys.path.insert(0, str(ROOT / "tools"))
+    import emit_check
+    form, made = _emitted(name)
+    for backend in ("emitted-py", "emitted-c") if shutil.which("cc") else ("emitted-py",):
+        runner = emit_targets.BACKENDS[backend][1](made)
+        states, _ = runner.steps(runner.init(made.start), n)
+        reference = emit_check.reference_states(form, n, made)
+        for k in range(n):
+            for i in made.compare:
+                assert states[k][2 * i] <= reference[k][i] <= states[k][2 * i + 1], (backend, k, made.state[i])
+    return made
+
+
+def test_planets_with_a_radius_carry_a_guard_on_their_separation():
+    made = _first_steps_hold("worlds/examples/EARTH_AND_MOON.scene")
+    assert any(ins[0] == "guard" for ins in made.step.code)
+    made.start[0] = made.start[made.state.index("Moon.x.x")]  # the Earth's centre on the Moon's: the guard fails
+    made.start[1] = made.start[made.state.index("Moon.x.y")]
+    runner = emit_targets.PythonRunner(made)
+    with pytest.raises((ArithmeticError, ZeroDivisionError)):
+        runner.steps(runner.init(made.start), 1)
+
+
+def test_a_meeting_is_watched_on_the_gap_between_two_bodies():
+    _, made = _emitted("worlds/tier0/ACHILLES_AND_THE_TORTOISE.scene")
+    done = emit_targets.run(made, "emitted-py")
+    assert all(window is not None for window in done.windows.values())
+    assert any("-" in name for name in made.observables)

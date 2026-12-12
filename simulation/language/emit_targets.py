@@ -76,6 +76,9 @@ def _py_ops(program, prefix):
                 lines.append(f"{lo} = nx(min(a_, b_, c_, d_), NI); {hi} = nx(max(a_, b_, c_, d_), PI_)")
         elif op in ("sqr", "sqrt", "sin", "cos"):
             lines.append(f"{lo}, {hi} = i{op}(l{a[0]}, h{a[0]})")
+        elif op == "guard":  # the step holds only where the value is surely at least 0
+            lines.append(f"if l{a[0]} < 0.0: raise ArithmeticError({a[1]!r})")
+            lines.append(f"{lo} = l{a[0]}; {hi} = h{a[0]}")
         else:
             raise ValueError(f"no Python for {op}")
     out = ", ".join(f"l{o}, h{o}" for o in program.outputs)
@@ -212,6 +215,8 @@ def _c_function(name, program):
             lines.append(f"  isqrt_(l[{a[0]}], h[{a[0]}], &l[{i}], &h[{i}]);")
         elif op in ("sin", "cos"):
             lines.append(f"  trig(l[{a[0]}], h[{a[0]}], {1 if op == 'sin' else 0}, &l[{i}], &h[{i}]);")
+        elif op == "guard":
+            lines.append(f"  if (l[{a[0]}] < 0.0) bad = 1; l[{i}] = l[{a[0]}]; h[{i}] = h[{a[0]}];")
         else:
             raise ValueError(f"no C for {op}")
     for k, o in enumerate(program.outputs):
@@ -276,7 +281,8 @@ class CRunner:
         values = (ctypes.c_double * self.start_width)(*[x for v in start for x in (v, v)])
         state = (ctypes.c_double * self.width)()
         if self.library.init(values, state):
-            raise ArithmeticError("the emitted start divided by a range holding 0, or took a root below 0")
+            raise ArithmeticError("the emitted start divided by a range holding 0, took a root below 0, or failed a "
+                                  "guard")
         return list(state)
 
     def steps(self, state, n):
@@ -285,7 +291,8 @@ class CRunner:
         seen = (ctypes.c_double * (self.seen * n))()
         failed = self.library.steps(s, n, states, seen)
         if failed:
-            raise ArithmeticError(f"the emitted step {failed} divided by a range holding 0, or took a root below 0")
+            raise ArithmeticError(f"the emitted step {failed} divided by a range holding 0, took a root below 0, or "
+                                  "failed a guard")
         w, k = self.width, self.seen
         flat, obs = list(states), list(seen)
         return [flat[i * w:(i + 1) * w] for i in range(n)], [obs[i * k:(i + 1) * k] for i in range(n)]

@@ -51,6 +51,7 @@ class Program:
     """Interval operations in order. Each instruction is (op, args...) and makes one value, named by its index:
 
     in NAME | k LO HI | add A B | sub A B | mul A B | div A B | neg A | sqr A | sqrt A | sin A | cos A
+    guard A WHY (A itself; the run fails, naming WHY, where A may lie below 0)
 
     `value` lowers an expression of mathematics.symbolic into instructions, with every subexpression made once."""
 
@@ -591,6 +592,14 @@ def _apparatus(form):
             watches.append((labels.get(position, f"watch{position}"), call.method,
                             getattr(target, "text", getattr(target, "name", str(target))),
                             int(_float(axis)) if axis is not None else 0, _float(args[key])))
+        elif call.method == "watch_meeting":  # the gap x_first - x_second on the watched axis reaches 0
+            axis = args.get("axis")
+            if axis is None or getattr(axis, "word", None) == "none":  # a line names no axis (A1.15)
+                axis = None
+            first, second = (getattr(args[k], "text", getattr(args[k], "name", str(args[k])))
+                             for k in ("first_id", "second_id"))
+            watches.append((labels.get(position, f"watch{position}"), call.method, (first, second),
+                            int(_float(axis)) if axis is not None else 0, 0.0))
         elif call.method.startswith("watch") or call.method.startswith("stop"):
             raise NotEmitted(f"the call {call.method}")
     if dt is None:
@@ -626,7 +635,17 @@ def emit_form(form, name="the world"):
         made.stop_steps = int(round(stop_time / dt))
     made.stop_watch = stop_watch
     for label, kind, target, axis, value in watches:
-        key = f"{target}.{'v' if kind == 'watch_velocity' else 'x'}.{AXIS_NAMES[axis]}"
+        if kind == "watch_meeting":
+            places = [f"{body}.x.{AXIS_NAMES[axis]}" for body in target]
+            if any(p not in made.observables for p in places):
+                raise NotEmitted(f"the watch {label} on {places}")
+            key = f"{target[0]}-{target[1]}.x.{AXIS_NAMES[axis]}"
+            if key not in made.observables:
+                gap = made.observe.sub(*(made.observe.outputs[made.observables.index(p)] for p in places))
+                made.observe.outputs.append(gap)
+                made.observables.append(key)
+        else:
+            key = f"{target}.{'v' if kind == 'watch_velocity' else 'x'}.{AXIS_NAMES[axis]}"
         if key not in made.observables:
             raise NotEmitted(f"the watch {label} on {key}")
         made.watches.append((label, made.observables.index(key), value))

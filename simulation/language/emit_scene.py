@@ -60,7 +60,7 @@ def _bodies(world, made_form):
                 raise NotEmitted(f"the integrator {method} named in its own row")
         elif call.method in ("set_third_law", "set_frame", "bend", "set_gravity_at_light_speed"):
             raise NotEmitted(f"the call {call.method}")
-        if any(key in call.args for key in ("radius", "shape")):
+        if "shape" in call.args or ("radius" in call.args and not gravitation):
             raise NotEmitted("a body with a size (it may collide, A4.4)")
     by_action = {getattr(c.args["object_id"].value, "name", None) for c in made_form.calls
                  if c.method == "step_by_action"}
@@ -131,6 +131,25 @@ def _gravitation(world, names, axes):
     return out
 
 
+def _outside(step, world, made_form, pulled, places, axes):
+    """A guard on each pair of the World with a radius: |x_i - x_j|^2 - R^2 surely at least 0 at the step's end, R the
+    larger radius, where the reference refuses a place inside a radius (A5.47). A failed guard ends the run."""
+    radii = {}
+    for call in made_form.calls:
+        if call.method == "add_body" and "radius" in call.args:
+            radii[getattr(call.args["name"].value, "text", None)] = float(call.args["radius"].value.value)
+    for i, first in enumerate(pulled):
+        for second in pulled[i + 1:]:
+            r = max(radii.get(first, 0.0), radii.get(second, 0.0))
+            if r == 0.0:
+                continue
+            d = [S.subtract(S.variable(f"P{a}"), S.variable(f"Q{a}")) for a in range(axes)]
+            gap = S.subtract(_dot(d, d), S.power(S.number(r), 2))
+            env = {f"P{a}": places[first][a] for a in range(axes)}
+            env.update({f"Q{a}": places[second][a] for a in range(axes)})
+            step.emit("guard", step.value(gap, env), f"{first} may lie inside the radius of {second} (A5.47)")
+
+
 def emit_scene(world, made_form, h, name):
     """The Emitted of a world of the Scene's bodies: each body's place and velocity, and t."""
     axes = world.axes
@@ -179,6 +198,7 @@ def emit_scene(world, made_form, h, name):
             else:
                 new_x[n] = [step.add(step.add(x[n][i], step.mul(v[n][i], full)), step.mul(a0[n][i], square))
                             for i in range(axes)]
+        _outside(step, world, made_form, pulled, new_x, axes)
         if method == "velocity verlet":
             a1 = pull(new_x)
             for n in pulled:
