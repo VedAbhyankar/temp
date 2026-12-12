@@ -1357,7 +1357,10 @@ with every link on the table, moving at 0.5 m/s, the leading one 0.05 m from the
 resolved links are joined by springs that pull and do not push: a chain folds. The edge `chain_links` 1/N = 0.25
 estimates 0.25 m over the extent of 1.01 m, and verify measures 0.224 m at 0.6 s (0.89). The leading real link leaves
 the edge along the top, flies out from the face and strikes it, so less of the chain hangs below the edge and the real
-chain falls behind the ideal one.
+chain falls behind the ideal one. The ideal chain's pull steps as each link passes the edge, and the step's error at a
+jump of the force is of order h, past the precision line's max |a| dt^2/2: at 0.6 s the leading link hangs 0.61424 m
+at dt = 0.001 s, 0.61369 m at dt = 6.25e-5 s, and the closed form, phase by phase, gives 0.61362 m. The ideal run
+errs by 0.6 mm, a share 0.003 of the 0.224 m that verify measures.
 
 I15. The table pulley is the Atwood machine with one load on the table: the same two edges and the same resolved
 string, spread along its path with the hanging piece's weight. The quarter of the wheel that the string wraps is left
