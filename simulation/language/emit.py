@@ -562,6 +562,7 @@ class Emitted:
     stop_watch: str = ""
     listing: list = field(default_factory=list)  # the equations as text, for `stage emit`
     compare: list = field(default_factory=list)  # the state's indices the reference also reports
+    scene_bodies: list = field(default_factory=list)  # the Scene's bodies in the state's order (method "scene")
 
     def source_key(self):
         return json.dumps([self.method, self.h, self.state, self.init.code, self.step.code, self.observe.code,
@@ -584,6 +585,8 @@ def _apparatus(form):
         elif call.method in ("watch_velocity", "watch_position"):
             key = "v" if call.method == "watch_velocity" else "x"
             axis = args.get("axis")
+            if getattr(axis, "word", None) == "none":  # a line names no axis (A1.15)
+                axis = None
             target = args.get("object_id")
             watches.append((labels.get(position, f"watch{position}"), call.method,
                             getattr(target, "text", getattr(target, "name", str(target))),
@@ -614,7 +617,11 @@ def emit_form(form, name="the world"):
         made_form, world = action.through(form)
         if isinstance(world, str):
             raise NotEmitted(world)
-        made = emit_boris(world, dt, name)
+        if any(t.kind == "charge" for t in world.terms):
+            made = emit_boris(world, dt, name)
+        else:
+            from simulation.language.emit_scene import emit_scene
+            made = emit_scene(world, made_form, dt, name)
     if stop_time is not None:
         made.stop_steps = int(round(stop_time / dt))
     made.stop_watch = stop_watch

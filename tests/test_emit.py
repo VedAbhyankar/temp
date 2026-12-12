@@ -78,3 +78,45 @@ def test_the_c_back_end_agrees_with_the_python_back_end():
 def test_an_implicit_world_is_refused_with_its_reason():
     with pytest.raises(emit.NotEmitted, match="implicit midpoint"):
         emit.equations(emit.Model(["a"], [], [], S.ZERO, method="implicit-midpoint"))
+
+
+def _holds(name, backend="emitted-py"):
+    """The reference's state after every step lies inside the back end's enclosure."""
+    import sys
+    sys.path.insert(0, str(ROOT / "tools"))
+    import emit_check
+    form, made = _emitted(name)
+    done = emit_targets.run(made, backend)
+    steps = len(done.states) - 1
+    reference = emit_check.reference_states(form, steps, made)
+    for k in range(steps):
+        state = done.states[k + 1]
+        for i in made.compare:
+            assert state[2 * i] <= reference[k][i] <= state[2 * i + 1], (k, made.state[i])
+    return made, done
+
+
+def test_a_body_with_no_mass_steps_by_euler_inside_the_emitted_step():
+    made, done = _holds("worlds/tier0/BRAKING_CAR.scene")
+    assert made.method == "scene"
+    low, high = done.windows["w1"]
+    assert low <= 4.999 and 5.001 <= high  # 30 m/s at 6 m/s^2 stops at 5 s
+
+
+def test_a_body_with_a_mass_steps_by_its_action_inside_the_emitted_step():
+    made, _ = _holds("tests/language/corpus/tier2/CRATE_ON_THE_MOON.scene")
+    assert any("by its action" in line for line in made.listing)
+
+
+def test_bodies_in_gravitation_step_by_the_world_inside_the_emitted_step():
+    import sys
+    sys.path.insert(0, str(ROOT / "tools"))
+    import emit_check
+    form, made = _emitted("tests/language/corpus/tier11c/GRAVITY_AT_LIGHT_SPEED.scene")
+    assert any("stepped by the World (velocity verlet)" in line for line in made.listing)
+    runner = emit_targets.PythonRunner(made)
+    states, _ = runner.steps(runner.init(made.start), 20)
+    reference = emit_check.reference_states(form, 20, made)
+    for k in range(20):
+        for i in made.compare:
+            assert states[k][2 * i] <= reference[k][i] <= states[k][2 * i + 1], (k, made.state[i])

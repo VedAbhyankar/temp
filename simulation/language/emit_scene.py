@@ -1,0 +1,207 @@
+"""The emit stage for the Scene's own bodies (docs/project/plans/action_language.md, section 9.5).
+
+A program of Tiers 0 to 2 lowers to the Scene's calls (simulation.language.action.calls). Two kinds of body step
+there in closed steps the stage can write out:
+
+- a body with no mass, its acceleration given: forward Euler on its particle, x1 = x + v h, v1 = v + a h (A0.16, A1.7);
+- a body with a mass that steps by its action (A10.9, `step_by_action`): Stormer-Verlet in its velocity form,
+  x1 = x + h v + (h^2 / 2) a(x), v1 = v + (h / 2)(a(x) + a(x1)), with a = -grad U / m, U the planet's pull in the
+  ground's coordinates (A5.27) and -F . x for each given force (A2.12);
+- the bodies with a mass in gravitation, which Tier 5's World steps together by the scene's integrator (A5.5, A5.7):
+  explicit Euler, symplectic Euler or velocity Verlet, with a_i = -sum_j G m_j (x_i - x_j) / |x_i - x_j|^3 (A5.3).
+
+The emitted step encloses the exact value of each formula; the reference's floats take the same operations in the
+same order, so each one lies inside (decision E2). The truncation the reference adds to its ranges (A0.16, A5.6) moves
+no midpoint and is left out of the emitted step.
+
+Standard library, mathematics/ and the sibling modules of simulation/language.
+"""
+
+from __future__ import annotations
+
+from mathematics import symbolic as S
+from simulation.language.emit import (AXIS_NAMES, Emitted, NotEmitted, Program, _dot, planet_potential)
+
+TERMS = ("uniform field", "planet field", "given force", "gravitation")
+WORLD_METHODS = ("explicit euler", "symplectic euler", "velocity verlet")
+
+
+def _floats(value):
+    """The midpoint floats of a form value: a number or a vector."""
+    if hasattr(value, "components"):
+        return [float(c.value) for c in value.components]
+    return [float(value.value)]
+
+
+def _bodies(world, made_form):
+    """(name, mass float or None, place, velocity, how) of each body, checked; how is the given acceleration of a body
+    with no mass, "by action", or the World's integrator."""
+    if world.bends:
+        raise NotEmitted("an alternate universe (the emitted step holds our universe's laws alone)")
+    if world.constraints:
+        raise NotEmitted(f"the constraint {world.constraints[0].kind}")
+    if world.nonvariational:
+        raise NotEmitted(f"the non-variational part {world.nonvariational[0].kind}")
+    for term in world.terms:
+        if term.kind not in TERMS:
+            raise NotEmitted(f"the term {term.kind}")
+        if term.kind == "given force" and (term.data["time"] is not None or term.data["force"] is None):
+            raise NotEmitted("a given force scheduled to begin or end (A0.26)")
+        if term.kind == "planet field" and term.data.get("centred"):
+            raise NotEmitted("a centred planet: the World steps its bodies (decision A7.1)")
+    if world.axes > 3:
+        raise NotEmitted(f"a scene of {world.axes} axes")
+    gravitation = any(t.kind == "gravitation" for t in world.terms)
+    method = "explicit euler"  # the Scene's integrator until a call names one
+    for call in made_form.calls:
+        if call.method == "set_integrator":
+            method = getattr(call.args["method"].value, "text", None) or getattr(call.args["method"].value, "word", "")
+            if not gravitation or method not in WORLD_METHODS:
+                raise NotEmitted(f"the integrator {method} named in its own row")
+        elif call.method in ("set_third_law", "set_frame", "bend", "set_gravity_at_light_speed"):
+            raise NotEmitted(f"the call {call.method}")
+        if any(key in call.args for key in ("radius", "shape")):
+            raise NotEmitted("a body with a size (it may collide, A4.4)")
+    by_action = {getattr(c.args["object_id"].value, "name", None) for c in made_form.calls
+                 if c.method == "step_by_action"}
+    given = {t.bodies[0]: t.data["a"] for t in world.terms if t.kind == "uniform field"}
+    out = []
+    for p in world.particles:
+        if p.held or p.place is None or p.velocity is None:
+            raise NotEmitted(f"a body held by {p.held or 'nothing it can step'}")
+        if p.mass is not None and gravitation:
+            if any(t.kind != "gravitation" for t in world.terms if not t.bodies or p.name in t.bodies):
+                raise NotEmitted(f"{p.name} in gravitation and another field or force")
+            out.append((p.name, float(p.mass.value), _floats(p.place), _floats(p.velocity), method))
+        elif p.mass is None:
+            if p.name not in given:
+                raise NotEmitted(f"{p.name}, a body with no mass and no acceleration")
+            out.append((p.name, None, _floats(p.place), _floats(p.velocity), _floats(given[p.name])))
+        else:
+            if p.name not in by_action:
+                raise NotEmitted(f"{p.name}, a body with a mass that the engine steps by its World")
+            if p.name in given:
+                raise NotEmitted(f"{p.name}, a body with a mass and a given acceleration")
+            out.append((p.name, float(p.mass.value), _floats(p.place), _floats(p.velocity), "by action"))
+    if not out:
+        raise NotEmitted("no body")
+    return out
+
+
+def _accelerations(world, name, mass, axes):
+    """a = -grad U / m of a body stepped by its action, in the variables X0.. (its place)."""
+    from physics.gravitation.units import PLANETS
+    x = [S.variable(f"X{a}") for a in range(axes)]
+    m = S.number(mass)
+    potential = S.ZERO
+    planet = next((t.data["planet"].text for t in world.terms if t.kind == "planet field"), None)
+    if planet is not None:
+        if axes < 2:
+            raise NotEmitted("the planet's pull on a line")
+        gm, radius = PLANETS[planet]
+        potential = planet_potential(m, x, S.number(float(gm.value)), S.number(float(radius.value)))
+    for t in world.terms:
+        if t.kind == "given force" and t.bodies[0] == name:
+            f = [S.number(c) for c in _floats(t.data["force"])]
+            potential = S.subtract(potential, _dot(f, x))
+    return [S.divide(S.negate(S.derivative(potential, f"X{a}")), m) for a in range(axes)]
+
+
+def _gravitation(world, names, axes):
+    """a_i = -sum_j G m_j (x_i - x_j) / |x_i - x_j|^3 of each body of the World, in the variables Y{k}_{axis}: G m_j
+    the exact product of the floats, or the body's own G M where the program gives it (A5.43)."""
+    from physics.gravitation.units import G
+    by_name = {p.name: p for p in world.particles}
+    pulls = []
+    for name in names:
+        p = by_name[name]
+        gm = p.data.get("gm")
+        pulls.append(S.number(float(gm.value)) if gm is not None
+                     else S.multiply(S.number(float(G.value)), S.number(float(p.mass.value))))
+    places = [[S.variable(f"Y{k}_{a}") for a in range(axes)] for k in range(len(names))]
+    out = []
+    for i in range(len(names)):
+        total = [S.ZERO] * axes
+        for j in range(len(names)):
+            if j != i:
+                d = [S.subtract(x, y) for x, y in zip(places[i], places[j])]
+                scale = S.negate(S.multiply(pulls[j], S.power(_dot(d, d), (-3, 2))))
+                total = [S.add(t, S.multiply(scale, c)) for t, c in zip(total, d)]
+        out.append(total)
+    return out
+
+
+def emit_scene(world, made_form, h, name):
+    """The Emitted of a world of the Scene's bodies: each body's place and velocity, and t."""
+    axes = world.axes
+    bodies = _bodies(world, made_form)
+    state = [f"{b[0]}.x.{AXIS_NAMES[a]}" for b in bodies for a in range(axes)]
+    state += [f"{b[0]}.v.{AXIS_NAMES[a]}" for b in bodies for a in range(axes)]
+    state.append("t")
+    laws = {b[0]: _accelerations(world, b[0], b[1], axes) for b in bodies if b[4] == "by action"}
+    pulled = [b[0] for b in bodies if b[4] in WORLD_METHODS]
+    method = next((b[4] for b in bodies if b[4] in WORLD_METHODS), None)
+    pulls = _gravitation(world, pulled, axes) if pulled else []
+    init = Program()
+    init.outputs = [init.input(s) for s in state]
+    step = Program()
+    env = {s: step.input(s) for s in state}
+    hr = S.from_float(h)
+    full, half, square = step.const(hr), step.const(S.r_mul(hr, (1, 2))), step.const(S.r_mul(S.r_mul(hr, hr), (1, 2)))
+    x = {b[0]: [env[f"{b[0]}.x.{AXIS_NAMES[i]}"] for i in range(axes)] for b in bodies}
+    v = {b[0]: [env[f"{b[0]}.v.{AXIS_NAMES[i]}"] for i in range(axes)] for b in bodies}
+    new_x, new_v = {}, {}
+    for b, mass, _, _, how in bodies:
+        if mass is None:  # forward Euler, x + v h and v + a h (A0.16)
+            new_x[b] = [step.add(x[b][i], step.mul(v[b][i], full)) for i in range(axes)]
+            new_v[b] = [step.add(v[b][i], step.mul(step.const(S.from_float(how[i])), full)) for i in range(axes)]
+        elif how == "by action":
+            law = laws[b]
+            a0 = [step.value(c, {f"X{i}": x[b][i] for i in range(axes)}) for c in law]
+            new_x[b] = [step.add(step.add(x[b][i], step.mul(full, v[b][i])), step.mul(square, a0[i]))
+                        for i in range(axes)]
+            a1 = [step.value(c, {f"X{i}": new_x[b][i] for i in range(axes)}) for c in law]
+            new_v[b] = [step.add(v[b][i], step.mul(half, step.add(a0[i], a1[i]))) for i in range(axes)]
+    if pulled:  # the World's step (simulation/world.py, World._advance), every body at once
+
+        def pull(places):
+            e = {f"Y{k}_{a}": places[n][a] for k, n in enumerate(pulled) for a in range(axes)}
+            return {n: [step.value(c, e) for c in pulls[k]] for k, n in enumerate(pulled)}
+
+        a0 = pull(x)
+        for n in pulled:
+            if method == "explicit euler":
+                new_x[n] = [step.add(x[n][i], step.mul(v[n][i], full)) for i in range(axes)]
+                new_v[n] = [step.add(v[n][i], step.mul(a0[n][i], full)) for i in range(axes)]
+            elif method == "symplectic euler":
+                new_v[n] = [step.add(v[n][i], step.mul(a0[n][i], full)) for i in range(axes)]
+                new_x[n] = [step.add(x[n][i], step.mul(new_v[n][i], full)) for i in range(axes)]
+            else:
+                new_x[n] = [step.add(step.add(x[n][i], step.mul(v[n][i], full)), step.mul(a0[n][i], square))
+                            for i in range(axes)]
+        if method == "velocity verlet":
+            a1 = pull(new_x)
+            for n in pulled:
+                new_v[n] = [step.add(v[n][i], step.mul(step.add(a0[n][i], a1[n][i]), half)) for i in range(axes)]
+    step.outputs = [c for b in bodies for c in new_x[b[0]]] + [c for b in bodies for c in new_v[b[0]]]
+    step.outputs.append(step.add(env["t"], full))
+    observe = Program()
+    observe.outputs = [observe.input(s) for s in state][:-1]
+    start = [c for b in bodies for c in b[2]] + [c for b in bodies for c in b[3]] + [0.0]
+    listing = ["state  " + ", ".join(state)]
+    for b, mass, _, _, how in bodies:
+        if mass is None:
+            listing.append(f"{b}: no mass, a = ({', '.join(repr(c) for c in how)}) m/s^2;  x' = x + h v;  v' = v + h a")
+        elif how == "by action":
+            listing.append(f"{b}: m = {mass!r} kg, by its action (Stormer-Verlet);  x' = x + h v + h^2/2 a(x);  "
+                           f"v' = v + h/2 (a(x) + a(x'))")
+            listing += [f"  a_{AXIS_NAMES[i]} = {S.text(c)}" for i, c in enumerate(laws[b])]
+        else:
+            listing.append(f"{b}: m = {mass!r} kg, in gravitation, stepped by the World ({how})")
+    if pulled:
+        listing.append("a_i = -sum_(j != i) G m_j (x_i - x_j) / |x_i - x_j|^3;  Y_k = the place of body k: "
+                       + ", ".join(f"Y{k} = {n}" for k, n in enumerate(pulled)))
+    made = Emitted(name, "scene", h, state, init, step, observe, start, state[:-1], listing=listing,
+                   compare=list(range(len(state) - 1)))
+    made.scene_bodies = [b[0] for b in bodies]
+    return made

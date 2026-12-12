@@ -1425,8 +1425,8 @@ lie inside each back end's enclosure. `tools/emit_coverage.py` does this for eve
 
 ### 9.5 The Scene's own bodies
 
-A program of Tiers 0 to 2 with no rows of the action lowers to the Scene's calls (`action.calls`). The stage writes
-the step of two kinds of body there (`simulation/language/emit_scene.py`):
+A program of Tiers 0 to 5 with no rows of the action lowers to the Scene's calls (`action.calls`). The stage writes
+the step of three kinds of body there (`simulation/language/emit_scene.py`):
 
 - A body with no mass and a given acceleration a steps by forward Euler (A0.16, A1.7): x1 = x + v h, v1 = v + a h.
 - A body with a mass that steps by its action (`step_by_action`, A10.9) steps by Stormer-Verlet in its velocity form,
@@ -1438,8 +1438,13 @@ the step of two kinds of body there (`simulation/language/emit_scene.py`):
   ```
 
   U is the planet's pull in the ground's coordinates (A5.27) and -F . x for each given force (A2.12).
+- The bodies with a mass in gravitation step together in Tier 5's World, by the scene's integrator (A5.5, A5.7):
+  explicit Euler, symplectic Euler or velocity Verlet. The acceleration of body i is
+  a_i = -sum_j G m_j (x_i - x_j) / |x_i - x_j|^3 (A5.3). G m_j is the exact product of the two floats, or the body's
+  own G M where the program gives it (A5.43). The World's Richardson table and its sensitivity move no midpoint, so
+  the emitted step leaves them out (E2).
 
-A charge goes to the Boris step. The stage refuses five kinds of world, and the reason names the part:
+A charge goes to the Boris step. The stage refuses these worlds, and the reason names the part:
 
 - a world with a bend or a constraint;
 - a world with a non-variational part;
