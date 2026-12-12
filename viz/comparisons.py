@@ -193,6 +193,18 @@ class Comparisons:
 
         QTimer.singleShot(PREVIEW_DELAY_MS, begin)  # clicks in quick succession run one preview
 
+    def track_extents(self, extents):
+        """A line's extents of each body ({id: (low, high)}), widened to the whole preview run: the track is fitted to
+        the run from its start and holds still as the bodies move."""
+        widened = dict(extents)
+        for body_id, axes in self.preview_extents.items():
+            if axes:
+                low, high = axes[0]
+                if body_id in widened:
+                    low, high = min(low, widened[body_id][0]), max(high, widened[body_id][1])
+                widened[body_id] = (low, high)
+        return widened
+
     def _fit_speed(self):
         """Play a scene at its start at the speed fitted to its run (viz.run_bar.fitting_speed): 1× where the run to
         the stop takes 2 to 40 s of play at 1×, a run of 2 ms at 0.0002×, one of 7 days at 50000×. A speed the
@@ -248,7 +260,7 @@ class Comparisons:
                     largest[role] = max(largest[role], max(math.sqrt(sum(v * v for v in row)) for row in zip(*columns)))
         for view in (self.plane, self.solid):
             view.seed_scales(largest["v"], largest["a"])
-        if copy.axes > 1:
+        if copy.axes:  # a line's too: its track is fitted to the whole run from the start
             for body in copy.objects():
                 trace = copy.trace(body.id)
                 self.preview_extents[body.id] = [
@@ -268,7 +280,7 @@ class Comparisons:
             return False
         self.horizon = stop.value
         self._fit_speed()
-        if self.scene.axes > 1:
+        if self.scene.axes:  # a line's too
             for body in self.scene.objects():
                 places = [
                     [c[0] for c in frame["x"][body.name]]

@@ -349,7 +349,7 @@ class Clock:
         if view is self.track:
             extents = {body["id"]: record.extents(body["id"], t)[0] for body in shown["objects"]}
             strobe = self._recorded_strobe(record, t)
-            view.show_state(shown, self._base_watches, strobe, self.selected, extents)
+            view.show_state(shown, self._base_watches, strobe, self.selected, self.track_extents(extents))
         else:
             paths = {body["id"]: record.path(body["id"], t) for body in shown["objects"]}
             view.show_state(shown, self._base_watches, paths, {}, self._recorded_strobe(record, t),

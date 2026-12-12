@@ -176,7 +176,7 @@ class Refresh:
                 xs = self.scene.trace(body.id).x
                 extents[body.id] = (min(xs), max(xs))
             self.track.show_state(
-                snapshot, watch_rows, self._strobe_marks(), self.selected, extents
+                snapshot, watch_rows, self._strobe_marks(), self.selected, self.track_extents(extents)
             )
             return
         view = {2: self.plane, 3: self.solid, 4: self.plane}[snapshot["axes"]]
