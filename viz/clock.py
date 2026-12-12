@@ -137,6 +137,9 @@ class Clock:
             return False
         self.pause()
         self._finish_catch_up()
+        if self.scene.stopped:  # at the stop already (a recorded run played to its end): a step would pass it
+            self.refresh()
+            return True
         started = readings.figure(self.scene.time)["value"]
         # give up after RUN_TIME_LIMIT s, or after RUN_STEPS_OF_TIME steps of the scene's own
         # step where that is longer: an orbit stepped by the hour runs for weeks
