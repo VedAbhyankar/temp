@@ -146,14 +146,15 @@ class Comparisons:
         key = None if quiet else getattr(self, "loading_key", None)  # set while a preset loads, before any edit
         scene = self.scene.copy() if self.preview_in_background else self.scene
 
-        def run():
+        def run(cancelled=None):
+            def compare():
+                return readings.compare_step_sizes(scene, [scene.step_size], snapshots=SNAPSHOTS, cancelled=cancelled)
+
             if key is None:
-                [run] = readings.compare_step_sizes(scene, [scene.step_size], snapshots=SNAPSHOTS)
+                [run] = compare()
             else:  # the preset as built: its run is the preset's, from the cache
                 [run] = run_cache.cached(
-                    f"preview {key}",
-                    {"step_size": str(scene.step_size.value), "snapshots": SNAPSHOTS},
-                    lambda: readings.compare_step_sizes(scene, [scene.step_size], snapshots=SNAPSHOTS),
+                    f"preview {key}", {"step_size": str(scene.step_size.value), "snapshots": SNAPSHOTS}, compare
                 )
             if run["scene"].prescribed_paths():  # recorded play shows the paths as the simulation read them (viz.recorded_play)
                 run = {**run, "samples": readings.prescribed_samples(run["scene"])}
@@ -177,8 +178,10 @@ class Comparisons:
             self._preview_done.done.connect(self._preview_arrived)
 
         def work():
-            try:
-                found = run()
+            try:  # a preview of a scene no longer shown is given up between two stretches of its run
+                found = run(cancelled=lambda: generation != self._preview_generation)
+            except readings.RunCancelled:
+                found = None
             except (ValidationError, *REFUSED) as reason:
                 logger.info("no preview of the run: %s", reason)
                 found = None

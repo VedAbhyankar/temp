@@ -344,3 +344,34 @@ def test_a_run_compared_with_snapshots_reaches_the_stop_of_a_scene_whose_bodies_
     [run] = readings.compare_step_sizes(built.scene, [built.scene.step_size], snapshots=8)
     assert run["scene"].stopped
     assert abs(run["time"]["value"] - 2.0) < 1e-9
+
+
+def _cruise(stop_s):
+    scene = Scene()
+    scene.set_step_size(decimal("100", SECOND))
+    scene.add_object("Probe", decimal("0", METRE), decimal("3", METRE_PER_SECOND),
+                     decimal("0", METRE_PER_SECOND_SQUARED))  # fmt: skip
+    scene.stop_at_time(decimal(str(stop_s), SECOND))
+    return scene
+
+
+def test_a_run_compared_to_a_stop_at_a_time_past_the_limit_reaches_the_stop():
+    """A probe cruising at 3 m/s stops at 5000 s, past the 1000 s that ends a wait for a watch: the compared run steps
+    to the stop (it ended at 1000 s, and the window previewed and played a fifth of the run)."""
+    for snapshots in (0, 4):
+        [run] = readings.compare_step_sizes(_cruise(5000), [decimal("100", SECOND)], snapshots=snapshots)
+        assert run["stopped"] and abs(run["time"]["value"] - 5000.0) < 1e-9
+
+
+def test_a_run_compared_in_stretches_is_given_up_when_asked():
+    import pytest
+
+    asked = []
+
+    def cancelled():
+        asked.append(1)
+        return len(asked) > 1
+
+    with pytest.raises(readings.RunCancelled):
+        readings.compare_step_sizes(_cruise(500000), [decimal("100", SECOND)], snapshots=4, cancelled=cancelled)
+    assert len(asked) == 2
