@@ -151,7 +151,18 @@ def _a_other(others, x):
     return tuple(total)
 
 
-def monopole(scene):
+def poincare(scene):
+    """{body name: {"L_swing", "J_drift"}}: along the symmetry axis through the first pole (the z component where the
+    pole is alone), the largest change of m r x v and of J over the run; {} where the scene holds no pole."""
+    found = {}
+    lines = monopole(scene, rows_only=True) or []
+    for name, label, *_rest, reach, drift in lines:
+        if name not in found or label in ("n", "z"):
+            found[name] = {"L_swing": reach, "J_drift": drift}
+    return found
+
+
+def monopole(scene, rows_only=False):
     """The lines of the section "Magnetic charge (Poincare)", or None where the scene holds no pole."""
     sources = scene._charges.magnetic
     poles = [(name, s) for name, s in sources.items() if getattr(s, "kind", "") == "monopole"]
@@ -173,7 +184,7 @@ def monopole(scene):
     g = float(pole.strength.value)
     n, why = _symmetry_axis(at, others + [s for _, s in poles[1:]])
     pairs.append(("symmetry", why))
-    rows = []
+    rows, raw = [], []
     for obj in _charged(scene):
         q, m = float(scene._charges.charges[obj.id].value), float(obj.mass.value)
         k = q * MU0_OVER_4PI * g
@@ -202,8 +213,11 @@ def monopole(scene):
             drift = max(abs(s - sums[0]) for s in sums)
             label = "xyz"[c] if c is not None else "n"
             verdict = f"kept to {_num(drift / reach, 2)} of the swing of m r x v" if reach > 0.0 else "no swing"
+            raw.append((obj.name, "xyz"[c] if c is not None else "n", reach, drift))
             rows.append((obj.name, label, _num(mech0), _num(mech1), _num(reach, 3),
                          _num(field0 + flux0), _num(field1 + flux1), _num(sums[0]), _num(drift, 2), verdict))
+    if rows_only:
+        return raw
     header = ("body", "axis", "m r x v start", "stop", "largest change", "field's part start", "stop", "J start",
               "J drift", "verdict")
     from simulation.language.principles import _table

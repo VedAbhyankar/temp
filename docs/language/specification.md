@@ -188,6 +188,7 @@ Syntax: `shot layout space from expr to expr seconds NUMBER`, then a block of vi
 | frame | `frame lab`, `frame rest of BODY`, `frame lab to rest of BODY` | The frame of the shot. `A to B` moves each charge from its place in A to its place in B. |
 | split | `split FRAME \| FRAME` | Two frames side by side, at one clock. |
 | table | `table frames of BODY` | The frame check of the body (its push in each frame, with ranges) on the split. |
+| plot | `plot READING over READING` | An inset: the first reading of each charge over the second, from the start to the clock of the shot. A reading is t, x, y, z, v_parallel, v_perp, mu, B, pitch, speed or r_L. |
 
 TARGET is a body's name (`"Muon"`) or a place, a vector of lengths. BODY is a test charge.
 Semantics: the run is made one time, to the stop, before the first frame. Each space shot shows the run again. Thus
@@ -195,11 +196,21 @@ a space shot can start before the end of the shot before it (E429 does not apply
 of the shot is the clock of that frame. The frame moves with the velocity of the body at its start. Its origin is the
 start event of the body. An event (t, x) of the lab shows at t' = gamma (t - V (x - x0) / c^2). Thus events that occur
 at one time in the lab can occur at different times in the shot (A13.21). The back end is `viz/film/space.py`.
-A caption can quote a reading of the run: `{Muon.F}`. The readings are F, F_lab, F_rest, ratio, gamma and r (a test
+A caption can quote a reading of the run: `{Muon.F}`. A name with spaces or marks goes in single quotes:
+`{'Electron, 55°'.mu}`. The readings are F, F_lab, F_rest, ratio, gamma and r (a test
 charge), and net, ion_spacing, electron_spacing and contraction (a wire). The value is that of the event that the shot
 shows, in the frame of the shot.
+
+A scene with no wire and no test charge is drawn by `viz/film/bodies_space.py`: its charges in their fixed sources
+(loops, magnets, poles), in the lab frame. Each charge has its path, kept by the engine at each step
+(`simulation/charges.py`, Charges.paths). The readings of a charge are mu, v_parallel, v_perp, pitch, B, r_L and
+speed at the clock of the shot. The other readings are turns (the turning points so far), mu_drift (the spread of mu
+over the turning points so far), loss_cone, mirror_ratio and fate (held or lost) of the mirror on its line of force,
+and L_swing and J_drift about a magnetic pole (`simulation/gyration_readings.py`). The charge's colour is its fate:
+held, lost past a mirror, or outside the guiding centre's regime (r_L / L_B above 0.3).
 Constraints: view lines only in a shot of layout `space` (E413). Each line must have its form, and each value its
-kind (E413). A quote must read a reading of the list (E413).
+kind (E413). A quote must read a reading of the list (E413). The charges' back end draws the lab frame alone: it
+refuses `frame rest of`, `frame A to B` and `split`.
 
 ### 5.14 construct
 
