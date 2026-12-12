@@ -17,6 +17,7 @@ from PySide6.QtCore import QObject, QTimer, Signal
 from simulation import inputs, readings, run_cache
 from simulation.scene import ValidationError
 from viz.recorded_play import Recording
+from viz.run_bar import fitting_speed
 
 logger = logging.getLogger(__name__)
 
@@ -168,6 +169,7 @@ class Comparisons:
         self.preview_pending = True
         if not quiet and getattr(stop, "dimension", None) == self.scene.time.dimension:
             self.horizon = stop.value  # the graphs' time axis at once; the extents follow
+            self._fit_speed()
         generation = self._preview_generation
         edits = self._preview_edits
         if not hasattr(self, "_preview_done"):
@@ -190,6 +192,15 @@ class Comparisons:
                 threading.Thread(target=work, name="preview", daemon=True).start()
 
         QTimer.singleShot(PREVIEW_DELAY_MS, begin)  # clicks in quick succession run one preview
+
+    def _fit_speed(self):
+        """Play a scene at its start at the speed fitted to its run (viz.run_bar.fitting_speed): 1× where the run to
+        the stop takes 2 to 40 s of play at 1×, a run of 2 ms at 0.0002×, one of 7 days at 50000×. A speed the
+        person chose since is kept."""
+        if self.scene.time.value != 0.0 or self.speed != getattr(self, "_fitted_speed", 1.0):
+            return
+        self._fitted_speed = fitting_speed(self.horizon)
+        self.time_bar.show_speed(self._fitted_speed)  # the drop-down's choice sets the window's speed
 
     def _rerecord(self):
         """An edit was made, so the preview run of the scene as it was is no longer its future. A scene at its start
@@ -227,6 +238,7 @@ class Comparisons:
         if quiet:
             return
         self.horizon = run["time"]["value"]
+        self._fit_speed()
         largest = {"v": 0.0, "a": 0.0}
         for body in copy.objects():  # one scale of each quantity for the whole run (the preview's greatest)
             trace = copy.trace(body.id)
@@ -255,6 +267,7 @@ class Comparisons:
         if not at_stop or saved["frames"][0]["t"] != 0.0:
             return False
         self.horizon = stop.value
+        self._fit_speed()
         if self.scene.axes > 1:
             for body in self.scene.objects():
                 places = [

@@ -6,6 +6,8 @@ and the stop's text change, and the window around it never lays itself out again
 The bar fits a scene column of about 800 pixels: the stop's drop-down takes the room left over.
 """
 
+import math
+
 from PySide6.QtCore import QSize, Qt
 from PySide6.QtWidgets import (
     QComboBox,
@@ -28,6 +30,25 @@ SPEEDS = (
     ("10×", 10.0), ("100×", 100.0), ("fastest", None),
 )  # fmt: skip
 NORMAL_SPEED = 3  # 1×, the speed first chosen
+SHORTEST_PLAY_S, LONGEST_PLAY_S = 2.0, 40.0  # s of play a run to its stop takes at the speed first chosen
+FITTED_PLAY_S = 10.0  # s of play a run takes at a speed fitted to it, before rounding to 1, 2 or 5 times a power of ten
+
+
+def fitting_speed(horizon):
+    """The speed a run of `horizon` simulated seconds is first played at: 1× where the run then takes 2 to 40 s of
+    play, and otherwise 1, 2 or 5 times a power of ten that plays it in about 10 s (4 to 25 s)."""
+    if not horizon > 0.0 or not math.isfinite(horizon) or SHORTEST_PLAY_S <= horizon <= LONGEST_PLAY_S:
+        return 1.0
+    exponent = math.floor(math.log10(horizon / FITTED_PLAY_S))
+    mantissa = horizon / FITTED_PLAY_S / 10.0**exponent  # 1 to 10
+    nice = min((1.0, 2.0, 5.0, 10.0), key=lambda m: abs(math.log(mantissa / m)))
+    return float(f"{nice * 10.0**exponent:.0e}")
+
+
+def speed_text(speed):
+    """A speed as the drop-down writes it: "0.25×", "2e-6×", "5000×"."""
+    text = f"{speed:g}".replace("e-0", "e-").replace("e+0", "e").replace("e+", "e")
+    return f"{text}×"
 
 
 def _button(name, text, tooltip):
@@ -166,6 +187,24 @@ class RunBar(QFrame):
     def _more_toggled(self, on):
         self.extras.setVisible(on)
         self.more_button.setText("Stop \u25BE" if on else "Stop \u25B8")
+
+    def show_speed(self, speed):
+        """Choose `speed` in the drop-down, adding it in its place among the others where it is none of them; the
+        window's speed follows the choice. A speed added for an earlier run, and none of the list's, is taken out."""
+        listed = [value for _, value in SPEEDS]
+        for index in reversed(range(self.speed.count())):
+            value = self.speed.itemData(index)
+            if value not in listed and abs(value - speed) > 1e-9 * speed:
+                self.speed.removeItem(index)
+        for index in range(self.speed.count()):
+            value = self.speed.itemData(index)
+            if value is not None and abs(value - speed) <= 1e-9 * speed:
+                self.speed.setCurrentIndex(index)
+                return
+        index = next((i for i in range(self.speed.count())
+                      if self.speed.itemData(i) is None or self.speed.itemData(i) > speed), self.speed.count())  # fmt: skip
+        self.speed.insertItem(index, speed_text(speed), speed)
+        self.speed.setCurrentIndex(index)
 
     def change_speed(self, by):
         """A step faster (by = 1) or slower (by = -1) along the list of speeds."""
