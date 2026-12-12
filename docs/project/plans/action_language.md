@@ -1361,9 +1361,9 @@ For RK4, the accelerations are those of Euler and Lagrange:
 q'' = M(q)^-1 (dL/dq - (d2L/dv dq) v - d2L/dv dt)
 ```
 
-A Rayleigh function R(q, v, t) adds the generalized force -dR/dv_i to the right side (Lagrange and d'Alembert), and
-the reference steps such a world by RK4 (A10.9). The stage refuses an R of degree one in v (Coulomb's friction),
-which the reference steps by events. The reference reports the momenta p = dT/dv of an RK4 world, so the observe
+A Rayleigh function R(q, v, t) adds the generalized force -dR/dv_i to the right side (Lagrange and d'Alembert).
+The reference steps such a world by RK4 (A10.9). The stage refuses an R of degree one in v (Coulomb's friction),
+which the reference steps by events. For an RK4 world, the reference reports the momenta p = dT/dv. So the observe
 program gives p from (q, v, t), and the check compares p.
 
 The stage inverts a constant M in exact rationals. It inverts a moving M of one, two or three coordinates by its
