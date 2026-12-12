@@ -459,3 +459,16 @@ def test_each_edge_of_the_spring_alone_estimates_its_error_within_a_factor_of_th
                  if line.split()[:1] in (["estimated"], ["measured"])}
         assert abs(lines["estimated"] - share * 0.2) < 1e-5  # the share times the extent, 0.2 m
         assert 1.0 < lines["measured"] / lines["estimated"] < 3.0
+
+
+def test_verify_warns_where_the_resolved_run_leaves_the_motion(tmp_path):
+    from simulation.language import regime
+    text = (ROOT / "worlds/ideal/SPRING_IDEAL.scene").read_text()
+    path = tmp_path / "SPRING_LIGHT.scene"
+    # beads of 5e-5 kg on segments of 120 N/m ring at about 2190 rad/s: the step of 1 ms diverges
+    path.write_text(text.replace("include spring\n", "include spring with m_spring = 0.0001 kg\n"))
+    report, checked = regime.verify_for_program(path)
+    assert not checked.errors
+    assert "warning    the resolved run left the motion" in report
+    report, _ = regime.verify_for_program(ROOT / "worlds/ideal/SPRING_IDEAL.scene")
+    assert "warning" not in report.split("ideal parts")[1]

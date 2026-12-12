@@ -1395,3 +1395,8 @@ up the string's piece at rest beside it (omega = v/r), and the fixed wheel carri
 share, so the term's coefficient of 1 holds. The string's mass is left ideal in both forms: its pieces move at 0, v
 and 2 v, and a resolved string would need each piece's speed. The edge estimates 0.035 m and verify measures 0.032 m
 (0.91).
+
+I17. `theory --verify` warns where the resolved run leaves the motion: its particles more than 100 times the extent
+(or the estimate, the larger) from the ideal run's. The resolved forms hold stiff springs on light beads, and a step
+past their limit of stability diverges without a refusal from the run: the spring with m_spring = 1e-4 kg measured
+2.47e+100 m at dt = 1 ms. The warning names the step as the likely cause; the measured figure stays in the report.
