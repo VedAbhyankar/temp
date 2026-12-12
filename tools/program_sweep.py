@@ -248,9 +248,14 @@ def run(args):
 
     use_paper(app)
     SandboxWindow.previews_in_background()
-    window = SandboxWindow()
-    window.resize(*SIZE)
-    window.show()
+
+    def fresh_window():
+        made = SandboxWindow()
+        made.resize(*SIZE)
+        made.show()
+        return made
+
+    window = fresh_window()
     signal.signal(signal.SIGALRM, _cut)
     items = programs()
     if args.only:
@@ -272,6 +277,11 @@ def run(args):
             signal.alarm(0)
             row = {"group": group, "program": path.stem, "path": str(path.relative_to(ROOT)),
                    "error": f"{type(failure).__name__}: {failure}"}  # fmt: skip
+        if row.get("error") and ("view" not in row or row["error"].startswith("run to stop cut")):
+            # a run cut by the alarm, or a raise, stops the window inside a step and leaves its scene half stepped
+            # (every later program raised IndexError): the next program opens in a new window
+            window.close()
+            window = fresh_window()
         row["faults"] = faults(row)
         row["sweep_s"] = round(time.perf_counter() - began, 1)
         rows.append(row)
