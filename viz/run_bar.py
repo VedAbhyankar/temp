@@ -120,7 +120,8 @@ class RunBar(QFrame):
         _by_characters(self.speed, 7)
         self.speed.setToolTip("Simulated seconds per second of play ([ slower, ] faster); fastest jumps through a recorded run, or steps as quickly as the frame allows")
         self.step_size = QLineEdit()
-        self.step_size.setFixedWidth(64)
+        self.step_size.setFixedWidth(self.step_size.fontMetrics().horizontalAdvance("1.04397e-10") + 26)  # a step
+        # of 0.1 ns reads whole: in 64 px it read "1.04397", its power of ten cut off
         self.step_size.setToolTip("The step dt, in seconds: the clock's advance in one step")
         self.stop = QComboBox()
         _by_characters(self.stop, 12)
