@@ -1,0 +1,27 @@
+scene "Magnetism is relativity: our world"
+  description "A wire of ions at rest and electrons drifting at 20 km/s, neutral in the lab, and a negative muon flying beside it at the same speed. The twin of MAGNETISM_IS_RELATIVITY.scene with light at its own speed, 299 792 458 m/s: gamma - 1 = 2.2e-9, a contraction far too small to see, and a pull a hundred million times weaker, still there. No magnetic field is given: the muon moves only in the fields of the wire's 3208 charges, Heaviside's (Lienard and Wiechert's) for each. In the lab the wire is neutral and the pull is the magnetic part of the fields; in the muon's frame the ions crowd together, the electrons spread apart, and the same pull is electric."
+  no_evidence "our universe's c; a lattice of point charges drawn to scale, not a real metal"
+
+tier 13b
+
+axes 3
+step 2e-12 s
+
+field_formulation retarded
+
+charged_wire "Wire"
+  charge 1.602176634e-19 C
+  spacing 1e-06 m
+  rings 401
+  around 4
+  radius 4e-07 m
+  drift 20000 m/s
+  centre (0 m, 0 m, 0 m)
+
+test_charge "Muon"
+  charge -1.602176634e-19 C
+  mass 1.883531627e-28 kg
+  place (-2.4e-05 m, 3.2e-06 m, 0 m)
+  velocity (20000 m/s, 0 m/s, 0 m/s)
+
+stop at 2e-09 s
