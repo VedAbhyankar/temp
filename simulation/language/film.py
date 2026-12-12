@@ -76,6 +76,11 @@ READINGS = {
     "ion_spacing": "the spacing of a wire's ion rings in the shot's frame, m",
     "electron_spacing": "the spacing of a wire's electrons in the shot's frame, m",
     "contraction": "1 - 1/gamma of a wire's drift, the share a moving spacing shrinks by",
+    # a particle of an action world (decision S4, viz/film/bodies.py), at the frame's clock
+    "speed": "a particle's speed now, m/s (from the run's logged places)",
+    "distance": "a particle's distance now from the world's heaviest particle, m",
+    "closest": "a particle's least distance from the heaviest particle over the whole run, m",
+    "theory": "the theory a particle is stepped in now, with its margin (an adaptive world)",
 }
 _QUOTE = re.compile(r"\{([A-Za-z_][A-Za-z0-9_ ]*)\.([A-Za-z_][A-Za-z0-9_]*)\}")
 

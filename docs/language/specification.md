@@ -198,6 +198,11 @@ at one time in the lab can occur at different times in the shot (A13.21). The ba
 A caption can quote a reading of the run: `{Muon.F}`. The readings are F, F_lab, F_rest, ratio, gamma and r (a test
 charge), and net, ion_spacing, electron_spacing and contraction (a wire). The value is that of the event that the shot
 shows, in the frame of the shot.
+A scene with no wire and an action world is drawn by `viz/film/bodies.py` (decision S4 of
+docs/project/plans/action_language.md): each particle a sphere with its trail, TARGET a particle or a place, the lab
+frame alone. A world of four axes is drawn turned in the x-w plane, w dropped. Its captions quote speed, distance (from
+the heaviest particle), closest (the least such distance over the run) and theory (with its margin, in an adaptive
+world), at the shot's clock.
 Constraints: view lines only in a shot of layout `space` (E413). Each line must have its form, and each value its
 kind (E413). A quote must read a reading of the list (E413).
 
