@@ -564,10 +564,15 @@ class Emitted:
     listing: list = field(default_factory=list)  # the equations as text, for `stage emit`
     compare: list = field(default_factory=list)  # the state's indices the reference also reports
     scene_bodies: list = field(default_factory=list)  # the Scene's bodies in the state's order (method "scene")
+    phases: list = field(default_factory=list)  # (first step, step program) of each phase; [] or [(0, step)]: one
+
+    def __post_init__(self):
+        if not self.phases:
+            self.phases = [(0, self.step)]
 
     def source_key(self):
         return json.dumps([self.method, self.h, self.state, self.init.code, self.step.code, self.observe.code,
-                           self.start], sort_keys=True)
+                           self.start] + [[k, p.code] for k, p in self.phases[1:]], sort_keys=True)
 
 
 def _apparatus(form):

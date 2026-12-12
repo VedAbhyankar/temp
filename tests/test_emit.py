@@ -159,3 +159,13 @@ def test_gravitation_bent_to_an_inverse_cube_and_four_axes_hold_the_reference():
     assert any("|^4" in line for line in made.listing)  # a = -G m d / r^4 for n = 3
     made = _first_steps_hold("worlds/tier5/FOUR_AXES_ORBITS.scene")
     assert any(".x.w" in name for name in made.state)
+
+
+def test_a_force_that_ends_at_a_moment_starts_a_new_phase_of_the_step():
+    made, done = _holds("worlds/tier2/SKATERS_PUSH_APART.scene")
+    assert [first for first, _ in made.phases] == [0, 2000]  # the push ends at 0.5 s, after 2000 steps of 0.25 ms
+    if shutil.which("cc"):
+        c = emit_targets.run(made, "emitted-c")
+        for i in made.compare:  # the C back end switches at the same step
+            assert max(c.states[-1][2 * i], done.states[-1][2 * i]) <= min(c.states[-1][2 * i + 1],
+                                                                           done.states[-1][2 * i + 1])

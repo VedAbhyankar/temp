@@ -1437,7 +1437,8 @@ the step of three kinds of body there (`simulation/language/emit_scene.py`):
   v1 = v + (h / 2) (a(x) + a(x1))
   ```
 
-  U is the planet's pull in the ground's coordinates (A5.27) and -F . x for each given force (A2.12).
+  U is the planet's pull in the ground's coordinates (A5.27), -F . x for each given force (A2.12), and
+  -F . (x1 - x2) for a pair of forces (A2.15).
 - The bodies with a mass in gravitation step together in Tier 5's World (A5.5, A5.7). The scene's integrator steps
   them: explicit Euler, symplectic Euler or velocity Verlet. The acceleration of body i is a sum over the other bodies j:
 
@@ -1451,11 +1452,14 @@ the step of three kinds of body there (`simulation/language/emit_scene.py`):
   (E2). A pair of bodies with a radius carries a guard. The run fails where a body may lie inside the other's
   radius, because the reference refuses that place (A5.47).
 
+A force can begin or end at a moment (A0.26). The change is in force after the first step at which the clock's
+range reaches the moment. The stage finds that step with the Scene's own arithmetic. The emitted world then
+holds one step program for each phase, and each back end changes the program at the first step of each phase.
+
 A charge goes to the Boris step. The stage refuses these worlds, and the reason names the part:
 
 - a world with a bend or a constraint;
 - a world with a non-variational part;
-- a world with a force that starts or stops at a time;
 - a world with a body of a size.
 
 ### 9.6 Refusals
@@ -1500,8 +1504,8 @@ E7. The World's reference computes each pull in another order than the emitted e
 width, the reference's float can lie outside the emitted enclosure (`FOUR_AXES_ORBITS` in C, at its second step). So
 the emitted step widens each pull by gamma_K times the sum of the sizes of its terms.
 
-gamma_K = K u / (1 - K u) bounds
-the relative error of a chain of K correctly rounded operations, with u = 2^-53 (Higham, *Accuracy and Stability of
+Take u = 2^-53. Then gamma_K = K u / (1 - K u)
+bounds the relative error of a chain of K correctly rounded operations (Higham, *Accuracy and Stability of
 Numerical Algorithms*, section 3.1). K is 64 + 2 (n + d) + N for N bodies, which is more than the reference's count.
 The wider enclosure still holds the exact value. With it, the monotone rounding of E2 puts each float of the
 reference inside, at every step.

@@ -107,6 +107,9 @@ def python_source(emitted):
     for name in ("init", "step", "observe"):
         parts.append(_py_function(name, getattr(emitted, name)))
         parts.append("")
+    for k, (_, program) in enumerate(emitted.phases[1:], start=1):  # a later phase's step (a force begun or ended)
+        parts.append(_py_function(f"step{k}", program))
+        parts.append("")
     return "\n".join(parts)
 
 
@@ -115,15 +118,21 @@ class PythonRunner:
         space = {}
         exec(compile(python_source(emitted), f"<emitted {emitted.name}>", "exec"), space)
         self._init, self._step, self._observe = space["init"], space["step"], space["observe"]
+        self._phases = [(0, space["step"])] + [(first, space[f"step{k}"])
+                                               for k, (first, _) in enumerate(emitted.phases[1:], start=1)]
+        self.done = 0  # the steps taken since init
 
     def init(self, start):
+        self.done = 0
         return self._init([x for v in start for x in (v, v)])
 
     def steps(self, state, n):
         states, seen = [], []
-        step, observe = self._step, self._observe
+        observe, phases = self._observe, self._phases
         for _ in range(n):
+            step = next(f for first, f in reversed(phases) if first <= self.done)
             state = step(state)
+            self.done += 1
             states.append(state)
             seen.append(observe(state))
         return states, seen
@@ -230,13 +239,17 @@ def c_source(emitted):
     parts = [f"/* the emitted step of {emitted.name}: {emitted.method}, h = {emitted.h!r} s */", C_PRELUDE]
     for name in ("init", "step", "observe"):
         parts.append(_c_function(name, getattr(emitted, name)))
+    for k, (_, program) in enumerate(emitted.phases[1:], start=1):
+        parts.append(_c_function(f"step{k}", program))
+    choose = "".join(f"    if (first + i >= {first}L) step{k}_(state, next); else\n"
+                     for k, (first, _) in reversed(list(enumerate(emitted.phases[1:], start=1))))
     parts.append(f"""
 int init(const double *start, double *state) {{
   int old = fegetround(); bad = 0; fesetround(FE_UPWARD); init_(start, state); fesetround(old); return bad; }}
-int steps(double *state, int n, double *states, double *seen) {{
+int steps(double *state, int n, long first, double *states, double *seen) {{
   int old = fegetround(), i, j; double next[{width}]; bad = 0; fesetround(FE_UPWARD);
   for (i = 0; i < n; i++) {{
-    step_(state, next);
+{choose}    step_(state, next);
     for (j = 0; j < {width}; j++) {{ state[j] = next[j]; states[i * {width} + j] = next[j]; }}
     observe_(state, seen + i * {seen});
     if (bad) break; }}
@@ -275,9 +288,11 @@ class CRunner:
         self.start_width = 2 * len(emitted.init.inputs)
         array = ctypes.POINTER(ctypes.c_double)
         self.library.init.argtypes = [array, array]
-        self.library.steps.argtypes = [array, ctypes.c_int, array, array]
+        self.library.steps.argtypes = [array, ctypes.c_int, ctypes.c_long, array, array]
+        self.done = 0  # the steps taken since init
 
     def init(self, start):
+        self.done = 0
         values = (ctypes.c_double * self.start_width)(*[x for v in start for x in (v, v)])
         state = (ctypes.c_double * self.width)()
         if self.library.init(values, state):
@@ -289,7 +304,8 @@ class CRunner:
         s = (ctypes.c_double * self.width)(*state)
         states = (ctypes.c_double * (self.width * n))()
         seen = (ctypes.c_double * (self.seen * n))()
-        failed = self.library.steps(s, n, states, seen)
+        failed = self.library.steps(s, n, self.done, states, seen)
+        self.done += n
         if failed:
             raise ArithmeticError(f"the emitted step {failed} divided by a range holding 0, took a root below 0, or "
                                   "failed a guard")

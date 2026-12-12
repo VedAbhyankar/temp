@@ -6,7 +6,7 @@ there in closed steps the stage can write out:
 - a body with no mass, its acceleration given: forward Euler on its particle, x1 = x + v h, v1 = v + a h (A0.16, A1.7);
 - a body with a mass that steps by its action (A10.9, `step_by_action`): Stormer-Verlet in its velocity form,
   x1 = x + h v + (h^2 / 2) a(x), v1 = v + (h / 2)(a(x) + a(x1)), with a = -grad U / m, U the planet's pull in the
-  ground's coordinates (A5.27) and -F . x for each given force (A2.12);
+  ground's coordinates (A5.27), -F . x for each given force (A2.12) and -F . (x1 - x2) for a pair (A2.15);
 - the bodies with a mass in gravitation, which Tier 5's World steps together by the scene's integrator (A5.5, A5.7):
   explicit Euler, symplectic Euler or velocity Verlet, with a_i = -sum_j G m_j (x_i - x_j) / |x_i - x_j|^3 (A5.3).
 
@@ -24,7 +24,7 @@ import math
 from mathematics import symbolic as S
 from simulation.language.emit import (AXIS_NAMES, Emitted, NotEmitted, Program, _dot, planet_potential)
 
-TERMS = ("uniform field", "planet field", "given force", "gravitation")
+TERMS = ("uniform field", "planet field", "given force", "pair force", "gravitation")
 WORLD_METHODS = ("explicit euler", "symplectic euler", "velocity verlet")
 POWER_BENDS = {"A5.3", "A1.14"}  # gravitation's power of distance, and four axes (Gauss's law, power d - 1)
 
@@ -68,8 +68,6 @@ def _bodies(world, made_form):
     for term in world.terms:
         if term.kind not in TERMS:
             raise NotEmitted(f"the term {term.kind}")
-        if term.kind == "given force" and (term.data["time"] is not None or term.data["force"] is None):
-            raise NotEmitted("a given force scheduled to begin or end (A0.26)")
         if term.kind == "planet field" and term.data.get("centred"):
             raise NotEmitted("a centred planet: the World steps its bodies (decision A7.1)")
     if world.axes > 3 and not gravitation:
@@ -112,8 +110,47 @@ def _bodies(world, made_form):
     return out
 
 
-def _accelerations(world, name, mass, axes):
-    """a = -grad U / m of a body stepped by its action, in the variables X0.. (its place)."""
+def first_step_reaching(moment, dt):
+    """The count of steps after which a change at `moment` is in force: the least k with the clock's range after k
+    steps, 0 s + k dt, reaching the moment's lower end, as the Scene decides it (Scene._apply_due_changes, A0.26)."""
+    from mathematics.quantity import SECOND
+    k = max(0, int(moment.lower / dt.value) - 3)
+    while True:
+        clock = 0.0 * SECOND + k * dt
+        if clock.upper >= moment.lower:
+            return k
+        k += 1
+
+
+def force_phases(world, made_form):
+    """[(first step, {body: [(sign, force floats)]})]: the given forces in force in each phase of the run, a phase
+    beginning at each step where a scheduled force begins or ends (A0.26, A2.12, A2.15)."""
+    dt = next(c.args["dt"].value.to_quantity() for c in made_form.calls if c.method == "set_step_size")
+    changes = []  # (first step, order, body, name, sign, floats or None)
+    for order, t in enumerate(world.terms):
+        if t.kind not in ("given force", "pair force"):
+            continue
+        first = 0 if t.data["time"] is None else first_step_reaching(t.data["time"].to_quantity(), dt)
+        value = None if t.data["force"] is None else _floats(t.data["force"])
+        for i, body in enumerate(t.bodies):
+            changes.append((first, order, body, _text(t.data["name"]), 1 if i == 0 else -1, value))
+    out = []
+    for start in sorted({0} | {c[0] for c in changes}):
+        held = {}
+        for first, _, body, name, sign, value in sorted(changes):
+            if first <= start:
+                held[(body, name)] = None if value is None else (sign, value)
+        acting = {}
+        for (body, _), f in held.items():
+            if f is not None:
+                acting.setdefault(body, []).append(f)
+        out.append((start, acting))
+    return out
+
+
+def _accelerations(world, name, mass, axes, forces=()):
+    """a = -grad U / m of a body stepped by its action, in the variables X0.. (its place); forces: (sign, floats) of
+    each given force in force on it."""
     from physics.gravitation.units import PLANETS
     x = [S.variable(f"X{a}") for a in range(axes)]
     m = S.number(mass)
@@ -124,10 +161,9 @@ def _accelerations(world, name, mass, axes):
             raise NotEmitted("the planet's pull on a line")
         gm, radius = PLANETS[planet]
         potential = planet_potential(m, x, S.number(float(gm.value)), S.number(float(radius.value)))
-    for t in world.terms:
-        if t.kind == "given force" and t.bodies[0] == name:
-            f = [S.number(c) for c in _floats(t.data["force"])]
-            potential = S.subtract(potential, _dot(f, x))
+    for sign, floats in forces:  # U = -F . x (A2.12); a pair's other end feels -F (A2.15, A2.18)
+        f = _dot([S.number(c) for c in floats], x)
+        potential = S.subtract(potential, f) if sign > 0 else S.add(potential, f)
     return [S.divide(S.negate(S.derivative(potential, f"X{a}")), m) for a in range(axes)]
 
 
@@ -188,20 +224,9 @@ def _outside(step, world, made_form, pulled, places, axes):
             step.emit("guard", step.value(gap, env), f"{first} may lie inside the radius of {second} (A5.47)")
 
 
-def emit_scene(world, made_form, h, name):
-    """The Emitted of a world of the Scene's bodies: each body's place and velocity, and t."""
+def _step(world, made_form, bodies, state, laws, pulled, method, power, pulls, sizes, h):
+    """The step program of one phase: Euler, Stormer-Verlet by the action, or the World's integrator, for each body."""
     axes = world.axes
-    bodies = _bodies(world, made_form)
-    state = [f"{b[0]}.x.{AXIS_NAMES[a]}" for b in bodies for a in range(axes)]
-    state += [f"{b[0]}.v.{AXIS_NAMES[a]}" for b in bodies for a in range(axes)]
-    state.append("t")
-    laws = {b[0]: _accelerations(world, b[0], b[1], axes) for b in bodies if b[4] == "by action"}
-    pulled = [b[0] for b in bodies if b[4] in WORLD_METHODS]
-    method = next((b[4] for b in bodies if b[4] in WORLD_METHODS), None)
-    power = power_of_distance(world, made_form) if pulled else 2
-    pulls, sizes = _gravitation(world, pulled, axes, power) if pulled else ([], [])
-    init = Program()
-    init.outputs = [init.input(s) for s in state]
     step = Program()
     env = {s: step.input(s) for s in state}
     hr = S.from_float(h)
@@ -250,6 +275,31 @@ def emit_scene(world, made_form, h, name):
                 new_v[n] = [step.add(v[n][i], step.mul(step.add(a0[n][i], a1[n][i]), half)) for i in range(axes)]
     step.outputs = [c for b in bodies for c in new_x[b[0]]] + [c for b in bodies for c in new_v[b[0]]]
     step.outputs.append(step.add(env["t"], full))
+    return step
+
+
+def emit_scene(world, made_form, h, name):
+    """The Emitted of a world of the Scene's bodies: each body's place and velocity, and t; a step program for each
+    phase of its given forces."""
+    axes = world.axes
+    bodies = _bodies(world, made_form)
+    state = [f"{b[0]}.x.{AXIS_NAMES[a]}" for b in bodies for a in range(axes)]
+    state += [f"{b[0]}.v.{AXIS_NAMES[a]}" for b in bodies for a in range(axes)]
+    state.append("t")
+    pulled = [b[0] for b in bodies if b[4] in WORLD_METHODS]
+    method = next((b[4] for b in bodies if b[4] in WORLD_METHODS), None)
+    power = power_of_distance(world, made_form) if pulled else 2
+    pulls, sizes = _gravitation(world, pulled, axes, power) if pulled else ([], [])
+    init = Program()
+    init.outputs = [init.input(s) for s in state]
+    phases = []
+    for first, acting in force_phases(world, made_form):
+        laws = {b[0]: _accelerations(world, b[0], b[1], axes, acting.get(b[0], ()))
+                for b in bodies if b[4] == "by action"}
+        phases.append((first, _step(world, made_form, bodies, state, laws, pulled, method, power, pulls, sizes, h)))
+        if first == 0:
+            first_laws = laws
+    step, laws = phases[0][1], first_laws
     observe = Program()
     observe.outputs = [observe.input(s) for s in state][:-1]
     start = [c for b in bodies for c in b[2]] + [c for b in bodies for c in b[3]] + [0.0]
@@ -263,11 +313,14 @@ def emit_scene(world, made_form, h, name):
             listing += [f"  a_{AXIS_NAMES[i]} = {S.text(c)}" for i, c in enumerate(laws[b])]
         else:
             listing.append(f"{b}: m = {mass!r} kg, in gravitation, stepped by the World ({how})")
+    if len(phases) > 1:
+        listing.append("a given force begins or ends: a new step program from step " +
+                       ", ".join(str(first) for first, _ in phases[1:]) + " (A0.26)")
     if pulled:
         listing.append(f"a_i = -sum_(j != i) G m_j (x_i - x_j) / |x_i - x_j|^{power + 1} (REACH = 1 m);  "
                        "Y_k = the place of body k: "
                        + ", ".join(f"Y{k} = {n}" for k, n in enumerate(pulled)))
     made = Emitted(name, "scene", h, state, init, step, observe, start, state[:-1], listing=listing,
-                   compare=list(range(len(state) - 1)))
+                   compare=list(range(len(state) - 1)), phases=phases)
     made.scene_bodies = [b[0] for b in bodies]
     return made
