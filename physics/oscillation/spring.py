@@ -21,6 +21,26 @@ OURS = "positive"  # A9.1 in our universe: a spring pulls back toward its rest l
 SIGNS = (OURS, "either sign")  # A9.1 bent (A0.43): a stiffness below zero pushes away from it
 
 
+
+def measured(separation, metric=None):
+    """The separation's length by the scene's metric (A1.3), and the gradient of that length
+    with respect to the separation, along which a bond's force acts. Euclid's: |s| and s/|s|;
+    manhattan: the sum of |s_i| and the signs of s_i; chebyshev: the largest |s_i| and the
+    sign along its axis."""
+    if metric is None or metric.name == "euclidean":
+        length = separation.magnitude()
+        return length, separation * (1.0 / length)
+    length = metric.length(separation)
+    top = max(abs((c / length).value) for c in separation.components)
+
+    def slope(c):
+        share = (c / length).value  # a plain number: the component's share of the length
+        if share == 0.0 or (metric.name == "chebyshev" and abs(share) != top):
+            return (c - c) / length
+        return c / abs(c)
+
+    return length, separation.map(slope)
+
 class Spring:
     """Hooke's law between two ends: a stiffness, a rest length, a cubic term (A9.1, A9.2).
 
@@ -54,15 +74,15 @@ class Spring:
             found = found + self.cubic * stretch * stretch * stretch
         return found
 
-    def pull(self, here, there):
+    def pull(self, here, there, metric=None):
         """The force on the end at `here` from the spring whose other end is at `there`:
-        the tension along the unit vector from here to there (A9.1). The other end feels
-        its opposite."""
+        the tension along the gradient of the length by the scene's metric (A9.1, A1.3).
+        The other end feels its opposite."""
         separation = there - here
-        if self._linear():  # A9.1: zero rest length, k times the separation exactly
+        if self._linear() and (metric is None or metric.name == "euclidean"):  # A9.1
             return separation * self.stiffness
-        length = separation.magnitude()
-        return separation * (self.tension(length) / length)
+        length, along = measured(separation, metric)
+        return along * self.tension(length)
 
     def energy(self, length):
         """The energy stored at a length l: 1/2 k (l - l_0)^2 + 1/4 c (l - l_0)^4 (A9.2)."""
@@ -86,13 +106,12 @@ class Dashpot:
     def __init__(self, damping, source=None):
         self.damping, self.source = checked_damping(damping, source), source
 
-    def pull(self, here, there, velocity_here, velocity_there):
-        """The force on the end at `here`: b ((v_there - v_here) . u) u, u the unit vector
-        from here to there (A9.3)."""
-        separation = there - here
-        length = separation.magnitude()
-        rate = (velocity_there - velocity_here).dot(separation) / length
-        return separation * (self.damping * rate / length)
+    def pull(self, here, there, velocity_here, velocity_there, metric=None):
+        """The force on the end at `here`: b ((v_there - v_here) . g) g, g the gradient of
+        the length by the scene's metric, u = s/|s| in Euclid's (A9.3, A1.3)."""
+        _, along = measured(there - here, metric)
+        rate = (velocity_there - velocity_here).dot(along)
+        return along * (self.damping * rate)
 
 
 def checked_damping(damping, source=None):
@@ -155,12 +174,12 @@ class ContactSpring:
         """The force pushing the two ends apart at a distance l, at least zero (A9.12)."""
         return self._clamped(length, self._push)
 
-    def pull(self, here, there):
+    def pull(self, here, there, metric=None):
         """The force on the end at `here` from a contact whose other end is at `there`: the
-        push along the unit vector from there to here, or zero apart (A9.12)."""
-        separation = there - here
-        length = separation.magnitude()
-        return separation * (self.push(length) / length * -1.0)
+        push along the gradient of the distance by the scene's metric, away from there, or
+        zero apart (A9.12, A1.3)."""
+        length, along = measured(there - here, metric)
+        return along * (self.push(length) * -1.0)
 
     def energy(self, length):
         """The energy stored at a distance l, at least zero (A9.12)."""
