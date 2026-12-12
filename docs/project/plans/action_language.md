@@ -1258,7 +1258,19 @@ The library is in `worlds/parts/ideal/`:
 
 `world.py theory` reads each small parameter from the run and gives the error that it causes: the leading correction
 times the motion's extent. `world.py theory --verify` runs the resolved form with the same bindings and measures the
-largest distance apart of each particle that both forms hold.
+largest distance apart of each particle that both forms hold. The programs in `worlds/ideal/` give, by `--verify`:
+
+| Program | Estimated m | Measured m | Ratio |
+|---|---|---|---|
+| `ATWOOD_IDEAL_STRING` | 0.0457 | 0.00781 | 0.17 |
+| `SLACK_STRING_PENDULUM` | 0.141 | 1.2 (0.151 up to the impact) | 8.5 (1.07) |
+| `INCLINE_FRICTIONLESS` | 0.601 | 0.472 | 0.79 |
+| `SPRING_IDEAL` | 0.00917 | 0.0138 | 1.5 |
+| `ROD_PENDULUM_IDEAL` | 0.034 | 0.00753 | 0.22 |
+| `BOX_RIGID` | 0.38 | 0.000323 | 8.5e-4 |
+| `CHAIN_IDEAL` | 0.252 | 0.224 | 0.89 |
+| `TABLE_PULLEY_IDEAL` | 0.0738 | 0.0147 | 0.20 |
+| `DOUBLE_PULLEY_IDEAL` | 0.0351 | 0.0321 | 0.91 |
 
 ## Decisions (ideal parts, 2026-12-06, item 94)
 
