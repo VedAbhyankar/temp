@@ -21,6 +21,7 @@ from viz.recorded_play import Recording
 logger = logging.getLogger(__name__)
 
 REFUSED = (ValueError, TypeError, ArithmeticError, KeyError)
+SNAPSHOTS = 32  # the most full copies of the preview run kept, for an edit at the playhead (viz.recorded_play)
 PREVIEW_DELAY_MS = 600  # the pause after a load before its preview run starts
 GIL_SWITCH_S = 0.0005  # how soon the window's thread takes the interpreter back from a preview's
 
@@ -146,12 +147,12 @@ class Comparisons:
 
         def run():
             if key is None:
-                [run] = readings.compare_step_sizes(scene, [scene.step_size])
+                [run] = readings.compare_step_sizes(scene, [scene.step_size], snapshots=SNAPSHOTS)
             else:  # the preset as built: its run is the preset's, from the cache
                 [run] = run_cache.cached(
                     f"preview {key}",
-                    {"step_size": str(scene.step_size.value)},
-                    lambda: readings.compare_step_sizes(scene, [scene.step_size]),
+                    {"step_size": str(scene.step_size.value), "snapshots": SNAPSHOTS},
+                    lambda: readings.compare_step_sizes(scene, [scene.step_size], snapshots=SNAPSHOTS),
                 )
             if run["scene"].prescribed_paths():  # recorded play shows the paths as the simulation read them (viz.recorded_play)
                 run = {**run, "samples": readings.prescribed_samples(run["scene"])}
@@ -220,7 +221,8 @@ class Comparisons:
         """The horizon and each body's extents from a preview run, and the run itself, kept to be played."""
         copy = run["scene"]
         self.preview_record = Recording(
-            copy, getattr(self, "_edits", 0) if edits is None else edits, run.get("samples"), run.get("read_s", 0.0)
+            copy, getattr(self, "_edits", 0) if edits is None else edits, run.get("samples"), run.get("read_s", 0.0),
+            run.get("snapshots"),
         )
         if quiet:
             return

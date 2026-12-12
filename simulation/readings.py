@@ -549,10 +549,18 @@ def calculator_curve(scene, object_id, times):
     return [(figure(t), *(figure(q) for q in scene.calculator_state(object_id, t))) for t in times]
 
 
-def compare_step_sizes(scene, step_sizes, limit=COMPARISON_LIMIT):
+SNAPSHOT_CHUNK = 64  # steps between two snapshot moments, before thinning
+
+
+def compare_step_sizes(scene, step_sizes, limit=COMPARISON_LIMIT, snapshots=0):
     """The scene from its start, run at each step size to its stop (or to
     `limit`): one record per step size, each holding the copy that ran. The
-    scene itself does not move."""
+    scene itself does not move.
+
+    snapshots: if above zero, each record also holds "snapshots", [(n, copy), ...]: full copies of the run
+    after n steps, at most `snapshots` of them, n rising (every other one is dropped, and the spacing
+    doubled, when they would pass that number, so the memory stays bounded). A window restores one to
+    reach a moment of the run without stepping from the start."""
     if scene.stop is None:
         raise ValueError("comparing step sizes needs a stop: a moment, or a watch to wait for")
     runs = []
@@ -560,7 +568,11 @@ def compare_step_sizes(scene, step_sizes, limit=COMPARISON_LIMIT):
         copy = scene.copy()
         copy.reset()
         copy.set_step_size(require(step_size, SECOND, "a step size"))
-        stopped = copy.run(limit=limit)
+        kept = []
+        if snapshots > 0:
+            stopped = _run_with_snapshots(copy, limit, snapshots, kept)
+        else:
+            stopped = copy.run(limit=limit)
         runs.append(
             {
                 "step_size": figure(copy.step_size),
@@ -568,9 +580,31 @@ def compare_step_sizes(scene, step_sizes, limit=COMPARISON_LIMIT):
                 "time": figure(copy.time),
                 "events": event_rows(copy),
                 "scene": copy,
+                **({"snapshots": kept} if snapshots > 0 else {}),
             }
         )
     return runs
+
+
+def _run_with_snapshots(copy, limit, most, kept):
+    """copy.run(limit), in stretches of equal numbers of steps (the steps are the run's own: a run in stretches
+    is the run), with a copy of the scene kept after each stretch, thinned to at most `most` (see compare_step_sizes)."""
+    if copy.step_size.value <= 0.0:  # a run backward is not played from a recording (viz.recorded_play)
+        return copy.run(limit=limit)
+    every = SNAPSHOT_CHUNK
+    first = copy.objects()[0].id if copy.objects() else None
+    while True:
+        before = len(copy.trace(first).time) if first is not None else 0
+        stretch = copy.time + every * copy.step_size
+        stopped = copy.run(limit=stretch if stretch.value < limit.value else limit)
+        if copy.stopped or copy.time.value >= limit.value or first is None:
+            return stopped
+        if len(copy.trace(first).time) == before:  # no step was taken: the run cannot go on in stretches
+            return copy.run(limit=limit)
+        kept.append((len(copy.trace(first).time), copy.copy()))
+        if len(kept) > most:
+            del kept[1::2]
+            every *= 2
 
 
 MOST_PATH_SAMPLES = 240 # the most moments of a run whose prescribed paths are read, for recorded play
@@ -2029,6 +2063,11 @@ def contact_rows(scene, object_id=None, last=None, at=None):
         if last is not None and len(found) >= last:
             break
     return [_contact_row(scene, contact) for contact in reversed(found)]
+
+
+def contact_row(scene, contact):
+    """One contact of scene.contacts() as contact_rows reads it."""
+    return _contact_row(scene, contact)
 
 
 def _contact_row(scene, contact):

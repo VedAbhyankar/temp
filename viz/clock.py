@@ -44,6 +44,7 @@ MOST_ELAPSED = 0.1  # s: a frame after a stall moves the playhead by no more tha
 CATCH_UP_SLICE = 0.012  # s: the stepping one slice of the live scene's catching up does before the window is served
 RECORDED_NOTE = "playing the recorded run; the live scene follows"
 CATCHING_NOTE = "the live scene is catching up to the playhead"
+EDIT_WAIT = 0.25  # s: the longest an edit waits for the live scene to catch up to the playhead (_ready_for_edit)
 FASTEST_RECORDED = 1000.0  # simulated s a second: "fastest" plays a recorded run at this, above every speed listed
 
 
@@ -98,8 +99,8 @@ class Clock:
         """Everything read back from the scene; while the playhead is ahead of it, a frame of the recorded run
         while playing, and the live scene brought up to the playhead first when not."""
         if self._playhead is not None:
-            if self.playing:
-                self._draw_recorded()
+            if self.playing or self._catching:  # a click while the live scene catches up redraws the recorded frame:
+                self._draw_recorded()  # it never waits on the catching up, which ends with a full refresh
                 return
             self._finish_catch_up()
         self._report_refusals()
@@ -137,6 +138,9 @@ class Clock:
             return False
         self.pause()
         self._finish_catch_up()
+        if self.scene.stopped:  # at the stop already (a recorded run played to its end): a step would pass it
+            self.refresh()
+            return True
         started = readings.figure(self.scene.time)["value"]
         # give up after RUN_TIME_LIMIT s, or after RUN_STEPS_OF_TIME steps of the scene's own
         # step where that is longer: an orbit stepped by the hour runs for weeks
@@ -188,7 +192,7 @@ class Clock:
                 self.pause()
                 self._say(
                     f"Stopped {readings.stop_label(self.scene)}; the clock reads "
-                    f"{figure_text(readings.figure(self.scene.time), 8)}{self._register_text()}."
+                    f"{figure_text(readings.figure(self.scene.time), 8, terse=True)}{self._register_text()}."
                 )
                 self._report_refusals()
                 if getattr(self, "_refusal_note", ""):  # the refusal met on the way stays on the bar at the stop
@@ -383,7 +387,7 @@ class Clock:
         self._catch_timer.start()
 
     def _catch_slice(self):
-        if not self._catching or self._playhead is None:
+        if not self._catching or self._playhead is None or self._adopt_recorded_end():
             return
         owed = self._steps_owed()
         if owed > 0:
@@ -401,12 +405,56 @@ class Clock:
         state); a no-op when the live scene is what is shown."""
         if self._playhead is None:
             return
+        if self._adopt_recorded_end():
+            return
         self._catch_timer.stop()
         self._catching = True  # a stop or a failure on the way pauses without starting another catching up
         owed = self._steps_owed()
         if owed > 0:
             self._advance(owed)
         self._catch_done()
+
+    def _ready_for_edit(self):
+        """Before an edit: the live scene is brought up to the playhead, where that is quick (EDIT_WAIT) at once;
+        where it would hold the window longer, the live scene is restored from the recording's snapshot nearest at
+        or before the playhead and stepped the few steps left, so the edit is made at the playhead, which does not
+        jump back. A recording with no snapshot to restore from (or none nearer than the live scene) is stepped."""
+        if self._playhead is None or self._adopt_recorded_end():
+            return
+        owed = self._steps_owed()
+        if self._step_cost and owed * self._step_cost > EDIT_WAIT:
+            self._restore_near_playhead()
+        self._finish_catch_up()
+
+    def _restore_near_playhead(self):
+        """The live scene becomes a copy of the recording's latest snapshot at or before the playhead, if that is
+        ahead of the live scene (Recording.follows has shown the live trace is a prefix of the recording's)."""
+        record = self.preview_record
+        if record is None:
+            return
+        first = self.scene.objects()[0].id
+        have = len(self.scene.trace(first).time)
+        found = record.snapshot_before(record.samples_to(self._playhead))
+        if found is None or found[0] <= have:
+            return
+        self._catch_timer.stop()
+        self.scene = found[1]
+
+    def _adopt_recorded_end(self):
+        """With the playhead at the recorded run's end, the live scene becomes a copy of the recorded scene, which
+        `Recording.follows` shows is this scene's own run carried to its stop, step for step: no step is taken
+        again. True when it was adopted, with the stop said as a stop reached by stepping says it."""
+        record = self.preview_record
+        if record is None or self._playhead is None or self._playhead < record.end or record.scene is self.scene:
+            return False
+        if not record.scene.stopped or not record.follows(self.scene, getattr(self, "_edits", 0)):
+            return False
+        self._catch_timer.stop()
+        self.scene = record.scene.copy()  # the record stays the record: a reset of the live scene leaves it whole
+        self._say(f"Stopped {readings.stop_label(self.scene)}; the clock reads "
+                  f"{figure_text(readings.figure(self.scene.time), 8, terse=True)}{self._register_text()}.")
+        self._catch_done()
+        return True
 
     def _catch_done(self):
         self._drop_playhead()

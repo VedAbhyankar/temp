@@ -1,2 +1,8 @@
 # worlds/scene.lock: the SHA-256 hash of each part's bytes, written by python tools/world.py pin (D20, E702).
+worlds/parts/ideal/atwood.scene sha256:6cc1dc81e6ba084d1653a4ca3c9a1e47d65d463f8ea0f4584806490d0957dcf6
+worlds/parts/ideal/atwood_resolved.scene sha256:af134a0a981db1ae9b0578eff799e303468201c3ea7e75b0d888f84c508711e6
+worlds/parts/ideal/incline.scene sha256:7f0f4702c4967abc949fca5b4a95e6867a8692c1d7d6d27a7edc29db873fbf11
+worlds/parts/ideal/incline_resolved.scene sha256:447872fca51d1c915adc60a0d67b7af47c9fdabc7f38b7c061e31b79dfd24337
+worlds/parts/ideal/string_pendulum.scene sha256:f9a00b111b94e6a24dc84d6eb2c676d91ad037617b2a1fd73c7ecf67f6d93cd5
+worlds/parts/ideal/string_pendulum_resolved.scene sha256:3672555c515797cb908ac12018195649570e729dc058558769affc62c55140fe
 worlds/parts/launch.scene sha256:bfc922722d9a37ce3ad8393313ebb80ed6b6de21d90f0d12fdb3d3fe1404a2f2

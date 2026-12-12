@@ -39,6 +39,8 @@ SHOWS = (
     "handedness",
     "error_graph",
     "compare_steps",
+    "contacts",
+    "charges",
 )
 # The annotations of section 2.7, in K5's order (group 2).
 ANNOTATIONS = ("description", "follow", "view", "show", "strobe", "scale", "stacked", "steps", "saved", "no_evidence")

@@ -1,0 +1,17 @@
+part "A block on an incline with Coulomb's friction"
+
+# Resolved form of incline. The plane pushes along its normal and rubs along its face: Coulomb's friction mu N with
+# the Rayleigh function R = mu N |v|. The plane holds the block with no other force across it, so N = m g cos theta,
+# with g the pull at the surface.
+
+param mass = 2 kg in [0.1 kg, 10 kg]
+param slope = 30 deg in [5 deg, 60 deg]
+param speed = 0.5 m/s in [0 m/s, 5 m/s]
+param mu = 0.2 in [0, 1]
+
+particle Box
+  mass mass
+  place (0 m, 0 m)
+  velocity (speed * cos(slope), 0 m/s - speed * sin(slope))
+constraint plane Box.x * sin(slope) + Box.y * cos(slope) at_least 0 m
+dissipation friction mu * mass * surface_pull(earth) * cos(slope) * norm(Box.v)

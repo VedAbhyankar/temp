@@ -1,0 +1,15 @@
+scene "A box on a frictionless incline"
+  description "A 2 kg box slides down an ideal plane of 30 degrees, starting at 0.5 m/s. The plane only pushes, along its normal; its multiplier is the normal force m g cos 30 = 17.0 N. The box gains g sin 30 = 4.91 m/s^2 along the slope. The real plane has mu = 0.2: theory reads mu cot 30 = 0.346 from the run."
+  no_evidence "an idealized incline with the scenario's own numbers: a plane with no friction, a box as a point, no air"
+
+tier 10
+
+axes 2
+step 0.001 s
+planet earth
+theory newtonian
+
+include incline
+
+watch bottom: Box.x reaches 1.5 m
+stop when bottom

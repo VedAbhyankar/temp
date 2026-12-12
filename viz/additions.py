@@ -64,7 +64,7 @@ def install(window):
     window.contacts_panel = window.add_readings_page(
         "contacts", "Contacts", ContactsPanel(), "Every contact so far, and the laws it kept",
         shown=lambda snapshot: snapshot["collision_kind"] == "contact",
-        read=lambda scene, snapshot, page: page.refresh(readings.contact_rows(scene), snapshot),
+        read=lambda scene, snapshot, page: page.refresh(_contact_rows(window, scene), snapshot),
     )  # fmt: skip
     window.frame_panel = window.add_readings_page(
         "frame", "Frame", FramePanel(window), "The scene read from a frame riding one body",
@@ -157,7 +157,7 @@ def install(window):
     )
     window.contact_overlay = ContactOverlay()
     window.contacts_action = window.add_overlay(
-        window.contact_overlay, "Contacts: points, normals and pushes", CONTACTS_TIP, ("plane",)
+        window.contact_overlay, "Contacts: points, normals and pushes", CONTACTS_TIP, ("plane",), shown=False
     )
     window.charge_overlay = ChargeOverlay()
     window.charge_panel = window.add_readings_page(
@@ -180,7 +180,7 @@ def install(window):
     )  # fmt: skip
     window.charge_action = window.add_overlay(
         window.charge_overlay, "Charges and currents: lines of E and B, equipotentials", CHARGES_TIP,
-        ("plane", "solid"),
+        ("plane", "solid"), shown=False,
     )  # fmt: skip
     path_overlay.install(window)  # Tier 1, re-opening 9: prescribed paths, T, N, ρ
     window.handedness_overlay = HandednessOverlay()
@@ -188,6 +188,21 @@ def install(window):
         window.handedness_overlay, "Frame: axes x, y, z and the cross products", HANDEDNESS_TIP,
         ("plane", "solid"), shown=False,
     )  # fmt: skip
+
+
+def _contact_rows(window, scene):
+    """readings.contact_rows(scene), each contact read once: the log only grows, so the rows of the contacts
+    already read are kept and only the new ones are read (a reset or a new scene starts afresh)."""
+    contacts = scene.contacts()
+    scene_was, known, rows = getattr(window, "_contact_cache", (None, [], []))
+    n = len(known)
+    if scene_was is not scene or n > len(contacts) or (n and (contacts[0] is not known[0] or contacts[n - 1] is not known[-1])):
+        known, rows, n = [], [], 0
+    for contact in contacts[n:]:
+        rows.append(readings.contact_row(scene, contact))
+        known.append(contact)
+    window._contact_cache = (scene, known, rows)
+    return list(rows)
 
 
 SAVED_TIP = (

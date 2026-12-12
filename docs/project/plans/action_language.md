@@ -1225,3 +1225,83 @@ the report. Now such a body pulls nothing.
 Second, Tier 15d stays out of the IR. Its run of 27907 s in proven ranges
 gives a range of r^2 that crosses zero, and the Noether check refuses it (A0.11). Tiers 15b and 15c have no stop. Thus the
 checker refuses their programs (E604, D31).
+
+## 8. Ideal parts: derived parts made from core rows (2026-12-06)
+
+A core row is a row that the engine steps. The core rows are `particle`, `anchor`, `coordinate` with `place_by`,
+`constraint`, `potential`, `lagrangian`, `hamiltonian`, `dissipation`, `subsystem` and `planet`. A derived part is a part
+that holds only core rows. A derived part has no engine code. The engine gets new code only where a core row is
+missing.
+
+An ideal part is a derived part that idealizes a real object. Each ideal part has two forms:
+
+- The ideal form. It uses constraints in place of a real body (a string that does not stretch, a wheel with no mass).
+- The resolved form. It gives the real body its mass, its stiffness or its friction, again with core rows only.
+
+The two forms have the same params. The ideal form holds one `idealization` row for each idealization. The row names
+the edge of the tree, the small parameter and the resolved part. All the edges go from the rigid node to the Newtonian
+node, because a constraint is a rigid idealization of a stiff body.
+
+The library is in `worlds/parts/ideal/`:
+
+| Ideal part | Ideal form | Resolved form | Edge and small parameter |
+|---|---|---|---|
+| `atwood` | two loads on one coordinate: x1 + x2 = const | `atwood_resolved`: the string's mass along its path, the wheel's I | `string_mass` m_s/m, `pulley_inertia` I/(m r^2) |
+| `string_pendulum` | a unilateral constraint, distance at most L | `string_pendulum_resolved`: two beads, springs that only pull | `string_mass` m_s/m, `string_transit` (L/c)/t |
+| `rod_pendulum` | a holonomic constraint, eliminated by an angle | `rod_pendulum_resolved`: two beads on stiff springs | `sound` v/c_s |
+| `chain` | N links on the table's edge, one coordinate | `chain_resolved`: N links on springs, the table a unilateral constraint | `chain_links` 1/N |
+| `incline` | a unilateral plane | `incline_resolved`: the same plane with Coulomb's friction | `friction` mu cot(theta) |
+| `box` | a block: one particle on a face | `box_resolved`: four particles on stiff springs | `sound` v/c_s |
+| `spring` | a massless linear spring | `spring_resolved`: two beads and a cubic term | `spring_mass` m_s/m, `spring_cubic` k3 A^2/k |
+
+`world.py theory` reads each small parameter from the run and gives the error that it causes: the leading correction
+times the motion's extent. `world.py theory --verify` runs the resolved form with the same bindings and measures the
+largest distance apart of each particle that both forms hold.
+
+## Decisions (ideal parts, 2026-12-06, item 94)
+
+I1. Two core rows were missing, and the engine has them now. A constraint that no rule eliminates is held by a
+Lagrange multiplier: `constraint NAME LEFT = RIGHT` gives g = LEFT - RIGHT = 0 (a joint). `constraint NAME LEFT at_most
+RIGHT` and `at_least` give a unilateral constraint g >= 0. The words `at_most` and `at_least` are words of the form, so
+the grammar does not change.
+
+The run solves M a = f + G^T lambda with G a = -q_dot . H q_dot on the active constraints, for each stage of RK4. After
+each step it projects q and q_dot back onto the active constraints (by Newton's steps along M^-1 G^T, then the least
+change in the kinetic metric). The active set holds every joint and each unilateral constraint that is closed and not
+opening. A unilateral constraint lets go where its multiplier falls below 0. Where one closes, the impact is perfectly
+inelastic: the closing speed goes to 0 (Moreau's sweeping process; Pfeiffer and Glocker 1996, chapter 7). Bisection on
+the step's length finds each event to 1e-12 of the step, as for Coulomb's stops (A19.10).
+
+The impact is not variational. The run records the energy that each impact takes, and the principles report gives the
+balance E0 - E - (the impacts). The expressions of the rows also have `max` and `min`. A table with an edge is the set
+max(y, x) >= 0.
+
+I2. The `idealization` row is a core row with no physics: `edge` names a term of `physics.theories.tree.IDEAL`, `small`
+writes the small parameter, and `resolved` names the resolved part. The tree's eight new terms are edges from the rigid
+node to the Newtonian node. Each term has the power and the coefficient of its first omitted term and a source. The
+run reads the small parameter at each sample under the key `ideal.EDGE`.
+
+Reason: the tree already has a term for each limit. A part-specific term with a reading from the run uses the same
+walk, the same refusal (A19.7) and the same error in metres.
+
+I3. The compiler finds a part in the program's folder, then in `worlds/parts/`, then in `worlds/parts/ideal/`. Thus a
+program writes `include atwood` with no path. The lock pins the parts of the library as any other part.
+
+I4. A part's names are fixed: a part declares its own bodies (`Left`, `Right`, `Load`, `Pivot`). Reason: a param is a
+value, not a name, and the include graph has a depth of one. Two copies of one ideal part in a program are not
+possible. A param of type name is left open.
+
+I5. The resolved string of the Atwood machine is the continuum limit of the beads. It is not N beads on springs. The
+string's mass is spread along its path, and each piece moves at the loads' speed. Reason: beads over a wheel need a
+contact with friction between each bead and the wheel. Also, the step cost grows as n^3 with the count of coordinates
+(the mass matrix by nested duals): 10 free particles take 65 ms a step. The stretch edge (`string_transit`) is
+measured on the string pendulum, which has two beads.
+
+I6. The ideal part's params include the real body's numbers (m_string, inertia, mu). The ideal form reads them only
+for its small parameters. Reason: `--verify` gives the same bindings to the resolved part, so one program states one
+real world.
+
+I7. The estimate of an edge is the leading correction times the motion's extent. It is an order of magnitude where
+the term says so. For the Atwood machine with a string of 5% of the loads' mass, the estimate is larger than the
+measured error by a factor of about six: the string's inertia and its shifting weight act in opposite directions,
+and the extent holds the distance between the two loads.

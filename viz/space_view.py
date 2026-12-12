@@ -80,7 +80,7 @@ class SpaceView(PointerHandling, VectorArrows, BodyDrawing, FieldDrawing, QWidge
         self.show_ranges = True
         self.show_velocity = True
         self.show_acceleration = False
-        self.show_forces = True
+        self.show_forces = False  # calm by default: forces drawn where a program shows them
         self.show_position = False  # r, from the origin to the body (Tier 1's vector views)
         self.show_displacement = False  # Δr, from the chosen start to the body
         self.show_gap = False  # B - A, from the first body to the second
