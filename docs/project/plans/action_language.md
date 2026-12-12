@@ -1311,7 +1311,7 @@ and the extent holds the distance between the two loads.
 The owner asked for more complex worlds in the language, with jumps in the tree of theories and more fundamental
 bends. The magnetic bottle and its twin with a magnetic pole are two of them: `worlds/showcase/MAGNETIC_BOTTLE.scene`
 and `worlds/showcase/MAGNETIC_BOTTLE_MONOPOLE.scene`. They use the general rows `loop`, `monopole`, `body` and
-`bend`. No row was added for them. The capabilities that were missing are general, and each is below.
+`bend`. They add no row of their own. The capabilities that were missing are general, and each is below.
 
 B1. The engine keeps the path of each charge. `Charges.paths` holds (t, x, v, B at x) at the end of each step, as
 binary64 middles. Past 40000 samples, every second sample goes and the stride doubles. Reason: a turning point, the
@@ -1323,26 +1323,31 @@ the section "The guiding centre (adiabatic invariants)" (`simulation/gyration_re
 
 - the pitch angle, r_L and the least scale length L_B = |B| / |d|B|/ds| on its line of force;
 - the mirror ratio B_m / B_0 of the weaker side, and the loss cone asin(sqrt(B_0 / B_m));
-- the fate that the guiding centre predicts (trapped where sin^2(alpha_0) > B_0 / B_m), beside the fate of the run
-  (lost where the guiding centre lies past a mirror's place along the line);
+- the fate that the guiding centre predicts: trapped where sin^2(alpha_0) > B_0 / B_m;
+- the fate of the run: lost where the guiding centre lies past a mirror's place along the line;
 - the turning points, and mu: its swing within a gyration and its spread over the turning points.
 
-At a turning point v_perp = |v|. Thus mu = m |v|^2 / (2 B) there has no swing from the gyration, and its spread from
-one turn to the next is the drift of the invariant. A charge with r_L / L_B above 0.3 is outside the regime of the
-guiding centre. Each figure is a binary64 estimate, labelled. The proven step's ranges hold the path. A line of force
+At a turning point v_perp = |v|. Thus mu = m |v|^2 / (2 B) there has no swing from the gyration. Its spread from one
+turn to the next is the drift of the invariant. A charge with r_L / L_B above 0.3 is outside the regime of the
+guiding centre.
+
+Each figure is a binary64 estimate, labelled. The proven step's ranges hold the path. A line of force
 traced by the midpoint rule is a drawing (A11.16), so the mirror's figures are estimates.
 
 B3. A world with a magnetic pole (A11.9 bent) has the section "Magnetic charge (Poincare)". The torque of the pole is
-r x (q v x B) = (q mu0 g / 4 pi) d r_hat / dt. Thus m r x v alone changes, and J = m r x v - (q mu0 g / 4 pi) r_hat
-is kept (Poincare 1896; Thomson 1904, the field's own angular momentum). With other sources symmetric about an axis n
-through the pole, n . J + q n . (r x A_other) is kept. The second term is the flux of the other sources through the
-charge's circle about the axis, over 2 pi. The report reads each part over the whole path. Reason: the Noether row of
-the action (a turn about the origin) reads the canonical momentum in Wu and Yang's chart. That momentum jumps by
-2 q mu0 g / 4 pi where the charge crosses the plane between the charts (MONOPOLE_CONE reads "DISAGREE"). J has no
-gauge and no jump.
+r x (q v x B) = (q mu0 g / 4 pi) d r_hat / dt. Thus m r x v alone changes. The sum J = m r x v - (q mu0 g / 4 pi)
+r_hat stays constant (Poincare 1896; Thomson 1904, the field's own angular momentum).
 
-B4. The Noether verdict leaves out a state of the run whose ranges are too wide for L in the proven arithmetic, for
-example a square root of a range that reaches below zero (A0.11). The kept quantity at that state comes from its
+Other sources can be symmetric about an axis n through the pole. Then n . J + q n . (r x A_other) stays constant. The
+second term is the flux of the other sources through the charge's circle about the axis, over 2 pi. The report reads
+each part over the whole path.
+
+Reason: the Noether row of the action (a turn about the origin) reads the canonical momentum in Wu and Yang's chart.
+That momentum jumps by 2 q mu0 g / 4 pi where the charge crosses the plane between the charts (MONOPOLE_CONE reads
+"DISAGREE"). J has no gauge and no jump.
+
+B4. The Noether verdict leaves out a state of the run whose ranges are too wide for L in the proven arithmetic. An
+example is a square root of a range that reaches below zero (A0.11). The kept quantity at that state comes from its
 middles. Before, the report stopped with an error at an electron far past a coil, whose place range had grown to
 centimetres.
 
@@ -1361,22 +1366,28 @@ speed, turns, mu_ratio, mu_drift, loss_cone, mirror_ratio, fate, L_swing and J_d
 
 B8. The apparatus is scaled. Two coils of 0.5 m carry 1000 A each, 1.7154 m apart, and give 3.2e-4 T in the middle and
 a mirror ratio of 4.00 on the axis. The electrons have 20 eV, so r_L is near 1/12 of the coil's radius and the helix
-shows in the film. The physics of the guiding centre depends on r_L / L_B alone. A laboratory mirror (0.1 T to 1 T,
-keV electrons) has r_L near 1 mm and thousands of turns of the helix in each bounce. The reference engine's proven
-step cannot run that in a sprint. For the Van Allen belts, a dipole's line at L = 4 with its mirror point at 100 km
-has B_m / B_0 = sqrt(1 + 3 sin^2(lambda)) / cos^6(lambda) = 110 and a loss cone of 5.5 degrees. This is a figure of
-the dipole model, with the Earth's mean radius of 6371 km. No measured figure enters the worlds, so they have no
-dataset record.
+shows in the film.
 
-B9. Both worlds step by 1.25e-9 s to 2 microseconds. At 2.5e-9 s the twin stopped at 0.69 microseconds with E801: a
-charge's place range had grown so wide that the elliptic parameter m of a loop could reach 1 (A11.10). Half the step
+The physics of the guiding centre depends on r_L / L_B alone. A laboratory mirror (0.1 T to 1 T,
+keV electrons) has r_L near 1 mm and thousands of turns of the helix in each bounce. The reference engine's proven
+step cannot run that in a sprint.
+
+For the Van Allen belts, take a dipole's line at L = 4 with its mirror point at 100 km. It has
+B_m / B_0 = sqrt(1 + 3 sin^2(lambda)) / cos^6(lambda) = 110 and a loss cone of 5.5 degrees. This is a figure of the
+dipole model, with the Earth's mean radius of 6371 km. No measured figure enters the worlds, so they have no dataset
+record.
+
+B9. Both worlds step by 1.25e-9 s to 2 microseconds. At 2.5e-9 s the twin stopped at 0.69 microseconds with E801. A
+charge's place range had grown, and the elliptic parameter m of a loop could reach 1 (A11.10). Half the step
 gives a quarter of Boris's second-order estimate.
 
 B10. The twin's pole has g = -9000 A m, on the axis 0.54 m past Coil 2. This is about 2.7e12 Dirac poles
 (g_D = h / (mu0 e) = 3.29e-9 A m). The sign puts the pole's field along the coils' field between them. Thus the far
-mirror becomes stronger and the near one weaker. The pole's strength sets the mirror at Coil 1 near 2, a loss cone
-near 45 degrees. In the run no electron comes nearer than 0.89 m to the pole, and the field at the electrons stays
-below 1.9e-3 T, where the step resolves the gyration (q B dt / m below 0.42).
+mirror becomes stronger and the near one weaker.
+
+The pole's strength sets the mirror at Coil 1 near 2, a loss cone
+near 45 degrees. In the run no electron comes nearer than 0.89 m to the pole. The field at the electrons stays below
+1.9e-3 T, where the step resolves the gyration (q B dt / m below 0.42).
 
 B11. A film renders on a Linux machine under Xvfb: `xvfb-run -a -s "-screen 0 1920x1080x24" env
 QT_QPA_PLATFORM=offscreen python3 tools/world.py render FILE --out DIR`. The offscreen plugin alone makes no OpenGL
