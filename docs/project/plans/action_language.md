@@ -1438,11 +1438,18 @@ the step of three kinds of body there (`simulation/language/emit_scene.py`):
   ```
 
   U is the planet's pull in the ground's coordinates (A5.27) and -F . x for each given force (A2.12).
-- The bodies with a mass in gravitation step together in Tier 5's World, by the scene's integrator (A5.5, A5.7):
-  explicit Euler, symplectic Euler or velocity Verlet. The acceleration of body i is
-  a_i = -sum_j G m_j (x_i - x_j) / |x_i - x_j|^3 (A5.3). G m_j is the exact product of the two floats, or the body's
-  own G M where the program gives it (A5.43). The World's Richardson table and its sensitivity move no midpoint, so
-  the emitted step leaves them out (E2).
+- The bodies with a mass in gravitation step together in Tier 5's World (A5.5, A5.7). The scene's integrator steps
+  them: explicit Euler, symplectic Euler or velocity Verlet. The acceleration of body i is a sum over the other bodies j:
+
+  ```
+  a_i = -sum_j G m_j (x_i - x_j) / |x_i - x_j|^3 (REACH / |x_i - x_j|)^(n - 2)
+  ```
+
+  G m_j is the exact product of the two floats, or the body's own G M where the program gives it (A5.43). REACH is
+  1 m. The power n is 2 in our universe, the value of A5.3 where a program bends it, and d - 1 in d > 3 axes
+  (A1.14). The World's Richardson table and its sensitivity move no midpoint, so the emitted step leaves them out
+  (E2). A pair of bodies with a radius carries a guard. The run fails where a body may lie inside the other's
+  radius, because the reference refuses that place (A5.47).
 
 A charge goes to the Boris step. The stage refuses these worlds, and the reason names the part:
 
@@ -1488,3 +1495,13 @@ ranges (E2).
 E6. A program with no rows of the action and with a charge goes to the Boris step. Any other program with no rows goes
 to the step of the Scene's bodies (section 9.5). Reason: before E6, every such program went to Boris, and the reasons of its
 refusals named charges where the program had none.
+
+E7. The World's reference computes each pull in another order than the emitted expression. With a step of 1e-14 m in
+width, the reference's float can lie outside the emitted enclosure (`FOUR_AXES_ORBITS` in C, at its second step). So
+the emitted step widens each pull by gamma_K times the sum of the sizes of its terms.
+
+gamma_K = K u / (1 - K u) bounds
+the relative error of a chain of K correctly rounded operations, with u = 2^-53 (Higham, *Accuracy and Stability of
+Numerical Algorithms*, section 3.1). K is 64 + 2 (n + d) + N for N bodies, which is more than the reference's count.
+The wider enclosure still holds the exact value. With it, the monotone rounding of E2 puts each float of the
+reference inside, at every step.

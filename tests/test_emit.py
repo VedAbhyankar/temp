@@ -152,3 +152,10 @@ def test_a_meeting_is_watched_on_the_gap_between_two_bodies():
     done = emit_targets.run(made, "emitted-py")
     assert all(window is not None for window in done.windows.values())
     assert any("-" in name for name in made.observables)
+
+
+def test_gravitation_bent_to_an_inverse_cube_and_four_axes_hold_the_reference():
+    made = _first_steps_hold("worlds/examples/THIRD_LAW_INVERSE_CUBE.scene")
+    assert any("|^4" in line for line in made.listing)  # a = -G m d / r^4 for n = 3
+    made = _first_steps_hold("worlds/tier5/FOUR_AXES_ORBITS.scene")
+    assert any(".x.w" in name for name in made.state)

@@ -19,11 +19,32 @@ Standard library, mathematics/ and the sibling modules of simulation/language.
 
 from __future__ import annotations
 
+import math
+
 from mathematics import symbolic as S
 from simulation.language.emit import (AXIS_NAMES, Emitted, NotEmitted, Program, _dot, planet_potential)
 
 TERMS = ("uniform field", "planet field", "given force", "gravitation")
 WORLD_METHODS = ("explicit euler", "symplectic euler", "velocity verlet")
+POWER_BENDS = {"A5.3", "A1.14"}  # gravitation's power of distance, and four axes (Gauss's law, power d - 1)
+
+
+def _text(value):
+    return getattr(value, "text", None) or getattr(value, "word", None) or str(value)
+
+
+def power_of_distance(world, made_form):
+    """n in F = G m1 m2 / r^2 (REACH / r)^(n - 2): 2 in our universe, A5.3's value where bent, d - 1 in d > 3 axes."""
+    if world.axes > 3:  # A1.14, A5.3: Gauss's law in d axes
+        return world.axes - 1
+    for call in made_form.calls:
+        if call.method == "bend" and _text(call.args["assumption_id"].value) == "A5.3":
+            value = call.args["value"].value
+            n = getattr(value, "n", None)
+            if n is None or float(n) != int(n):
+                raise NotEmitted(f"a power of distance {value} (the emitted step holds a whole power)")
+            return int(n)
+    return 2
 
 
 def _floats(value):
@@ -36,8 +57,10 @@ def _floats(value):
 def _bodies(world, made_form):
     """(name, mass float or None, place, velocity, how) of each body, checked; how is the given acceleration of a body
     with no mass, "by action", or the World's integrator."""
-    if world.bends:
-        raise NotEmitted("an alternate universe (the emitted step holds our universe's laws alone)")
+    gravitation = any(t.kind == "gravitation" for t in world.terms)
+    if world.bends and not (gravitation and set(world.bends) <= POWER_BENDS):
+        raise NotEmitted(f"an alternate universe, {', '.join(world.bends)} bent (the emitted step holds our universe's "
+                         "laws, and gravitation's power of distance)")
     if world.constraints:
         raise NotEmitted(f"the constraint {world.constraints[0].kind}")
     if world.nonvariational:
@@ -49,15 +72,16 @@ def _bodies(world, made_form):
             raise NotEmitted("a given force scheduled to begin or end (A0.26)")
         if term.kind == "planet field" and term.data.get("centred"):
             raise NotEmitted("a centred planet: the World steps its bodies (decision A7.1)")
-    if world.axes > 3:
+    if world.axes > 3 and not gravitation:
         raise NotEmitted(f"a scene of {world.axes} axes")
-    gravitation = any(t.kind == "gravitation" for t in world.terms)
     method = "explicit euler"  # the Scene's integrator until a call names one
     for call in made_form.calls:
         if call.method == "set_integrator":
             method = getattr(call.args["method"].value, "text", None) or getattr(call.args["method"].value, "word", "")
             if not gravitation or method not in WORLD_METHODS:
                 raise NotEmitted(f"the integrator {method} named in its own row")
+        elif call.method == "bend" and _text(call.args["assumption_id"].value) in POWER_BENDS:
+            continue
         elif call.method in ("set_third_law", "set_frame", "bend", "set_gravity_at_light_speed"):
             raise NotEmitted(f"the call {call.method}")
         if "shape" in call.args or ("radius" in call.args and not gravitation):
@@ -107,9 +131,10 @@ def _accelerations(world, name, mass, axes):
     return [S.divide(S.negate(S.derivative(potential, f"X{a}")), m) for a in range(axes)]
 
 
-def _gravitation(world, names, axes):
-    """a_i = -sum_j G m_j (x_i - x_j) / |x_i - x_j|^3 of each body of the World, in the variables Y{k}_{axis}: G m_j
-    the exact product of the floats, or the body's own G M where the program gives it (A5.43)."""
+def _gravitation(world, names, axes, power=2):
+    """a_i = -sum_j G m_j (x_i - x_j) / |x_i - x_j|^3 (REACH / r)^(n - 2) of each body of the World, in the variables
+    Y{k}_{axis}: G m_j the exact product of the floats, or the body's own G M where the program gives it (A5.43);
+    REACH = 1 m (physics/gravitation/fields.py, A5.3)."""
     from physics.gravitation.units import G
     by_name = {p.name: p for p in world.particles}
     pulls = []
@@ -119,16 +144,29 @@ def _gravitation(world, names, axes):
         pulls.append(S.number(float(gm.value)) if gm is not None
                      else S.multiply(S.number(float(G.value)), S.number(float(p.mass.value))))
     places = [[S.variable(f"Y{k}_{a}") for a in range(axes)] for k in range(len(names))]
-    out = []
+    out, sizes = [], []
     for i in range(len(names)):
-        total = [S.ZERO] * axes
+        total, size = [S.ZERO] * axes, [S.ZERO] * axes
         for j in range(len(names)):
             if j != i:
                 d = [S.subtract(x, y) for x, y in zip(places[i], places[j])]
-                scale = S.negate(S.multiply(pulls[j], S.power(_dot(d, d), (-3, 2))))
-                total = [S.add(t, S.multiply(scale, c)) for t, c in zip(total, d)]
+                scale = S.multiply(pulls[j], S.power(_dot(d, d), (-(power + 1), 2)))
+                total = [S.subtract(t, S.multiply(scale, c)) for t, c in zip(total, d)]
+                size = [S.add(z, S.multiply(scale, S.sqrt(S.power(c, 2)))) for z, c in zip(size, d)]
         out.append(total)
-    return out
+        sizes.append(size)
+    return out, sizes
+
+
+def reference_rounding(count, terms):
+    """gamma_K = K u / (1 - K u), u = 2^-53, for K = 64 + 2 count + terms operations in a chain: a bound on the relative
+    error of the reference's float evaluation of one pull, summed over the pulls (Higham, Accuracy and Stability of
+    Numerical Algorithms, 2nd ed., section 3.1, lemma 3.1), with a wide margin on K (decision E7)."""
+    k = 64 + 2 * count + terms
+    u = (1, 2 ** 53)
+    ku = S.r_mul((k, 1), u)
+    gamma = S.r_mul(ku, S.r_inv(S.r_add(S.ONE_R, S.r_neg(ku))))
+    return math.nextafter(gamma[0] / gamma[1], math.inf)
 
 
 def _outside(step, world, made_form, pulled, places, axes):
@@ -160,7 +198,8 @@ def emit_scene(world, made_form, h, name):
     laws = {b[0]: _accelerations(world, b[0], b[1], axes) for b in bodies if b[4] == "by action"}
     pulled = [b[0] for b in bodies if b[4] in WORLD_METHODS]
     method = next((b[4] for b in bodies if b[4] in WORLD_METHODS), None)
-    pulls = _gravitation(world, pulled, axes) if pulled else []
+    power = power_of_distance(world, made_form) if pulled else 2
+    pulls, sizes = _gravitation(world, pulled, axes, power) if pulled else ([], [])
     init = Program()
     init.outputs = [init.input(s) for s in state]
     step = Program()
@@ -183,9 +222,15 @@ def emit_scene(world, made_form, h, name):
             new_v[b] = [step.add(v[b][i], step.mul(half, step.add(a0[i], a1[i]))) for i in range(axes)]
     if pulled:  # the World's step (simulation/world.py, World._advance), every body at once
 
+        gamma = reference_rounding(power + axes, len(pulled))
+        allowance = step.emit("k", -gamma, gamma)
+
         def pull(places):
+            """Each pull, widened by gamma times the sum of the sizes of its terms: the enclosure then holds the
+            reference's float evaluation too (decision E7)."""
             e = {f"Y{k}_{a}": places[n][a] for k, n in enumerate(pulled) for a in range(axes)}
-            return {n: [step.value(c, e) for c in pulls[k]] for k, n in enumerate(pulled)}
+            return {n: [step.add(step.value(c, e), step.mul(allowance, step.value(z, e)))
+                        for c, z in zip(pulls[k], sizes[k])] for k, n in enumerate(pulled)}
 
         a0 = pull(x)
         for n in pulled:
@@ -219,7 +264,8 @@ def emit_scene(world, made_form, h, name):
         else:
             listing.append(f"{b}: m = {mass!r} kg, in gravitation, stepped by the World ({how})")
     if pulled:
-        listing.append("a_i = -sum_(j != i) G m_j (x_i - x_j) / |x_i - x_j|^3;  Y_k = the place of body k: "
+        listing.append(f"a_i = -sum_(j != i) G m_j (x_i - x_j) / |x_i - x_j|^{power + 1} (REACH = 1 m);  "
+                       "Y_k = the place of body k: "
                        + ", ".join(f"Y{k} = {n}" for k, n in enumerate(pulled)))
     made = Emitted(name, "scene", h, state, init, step, observe, start, state[:-1], listing=listing,
                    compare=list(range(len(state) - 1)))
