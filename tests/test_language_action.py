@@ -291,3 +291,43 @@ def test_a_spring_hands_over_with_its_force_and_peaks_below_c():
     # against the exact start (A = 1 m from rest) the Newtonian stretch's model error shows, within the share 0.01
     exact = math.sqrt(1.0 - 1.0 / (1.0 + 0.5e17 / c**2) ** 2)
     assert 1e-5 < abs(peak / c - exact) < 0.01 * exact
+
+
+# ---- ideal parts (docs/project/plans/action_language.md, section 8) -------------------------------------------------
+
+
+def _verified(name):
+    """theory --verify on worlds/ideal/NAME.scene: (estimated m, measured m), read from its lines."""
+    from simulation.language import regime
+    text, checked = regime.verify_for_program(ROOT / f"worlds/ideal/{name}.scene")
+    assert not checked.errors
+    lines = {line.split()[0]: line.split()[1] for line in text.splitlines() if line.split()}
+    return float(lines["estimated"]), float(lines["measured"])
+
+
+def _turns(name, particle, axis):
+    """The times at which a particle of worlds/ideal/NAME.scene turns along an axis (parabola through three samples)."""
+    from simulation.language import regime
+    path = ROOT / f"worlds/ideal/{name}.scene"
+    made = language_run.run(pipeline.check(path.read_text(), file=str(path)).form)
+    track = regime._named_track(made.scene)[particle]
+    out = []
+    for (t0, a), (t1, b), (_t2, c) in zip(track, track[1:], track[2:]):
+        a, b, c = a[axis], b[axis], c[axis]
+        if (b - a) * (c - b) < 0:
+            out.append(t1 + (a - c) / (2.0 * (a - 2.0 * b + c)) * (t1 - t0))
+    return out
+
+
+def test_the_ideal_spring_turns_at_half_its_period_and_the_real_spring_turns_sooner():
+    import math
+    ideal, real = _turns("SPRING_IDEAL", "Load", 0), _turns("SPRING_HEAVY_AND_STIFFENING", "Load", 0)
+    assert abs(ideal[0] - math.pi * math.sqrt(1.0 / 40.0)) < 1e-5  # pi sqrt(m/k) = 0.49673 s
+    # the cubic term (frequency up 3 k3 A^2/(8 k) = 3.75%) outweighs the beads' mass (down about m_s/(6 m) = 0.83%)
+    assert 0.48 < real[0] < 0.485 and 0.96 < real[1] < 0.97
+
+
+def test_the_springs_edges_estimate_its_error_within_a_factor_of_two():
+    estimated, measured = _verified("SPRING_IDEAL")
+    assert abs(estimated - (0.05 / 6.0 + 3.0 / 8.0 * 0.1) * 0.2) < 1e-4  # (m_s/(6 m) + 3 k3 A^2/(8 k)) x 0.2 m
+    assert 0.5 < measured / estimated < 2.0

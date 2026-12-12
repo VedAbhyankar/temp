@@ -1,0 +1,14 @@
+scene "A load on a real spring"
+  description "The load of SPRING_IDEAL.scene on its real spring: 0.05 kg of mass in two beads, and a cubic term of 400 N/m^3. The cubic term raises the frequency by 3 k3 A^2/(8 k) = 3.75%; the mass lowers it by about m_s/(6 m) = 0.83%. The load turns at 0.4823 s and is back at 0.9649 s, 2.9% before the ideal load."
+  no_evidence "an idealized oscillator with the scenario's own numbers: a spring of two beads with a cubic term (a fitted law), a table with no friction, no air"
+
+tier 10
+
+axes 2
+step 0.001 s
+planet earth
+theory newtonian
+
+include spring_resolved
+
+stop at 1 s

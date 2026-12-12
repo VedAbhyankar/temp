@@ -1,0 +1,14 @@
+scene "A load on an ideal spring"
+  description "A 1 kg load on an ideal spring of 40 N/m, pulled 0.1 m and let go on a frictionless table. The load swings between 0.6 m and 0.4 m from the wall: it turns at half the period, pi sqrt(m/k) = 0.4967 s, and is back at 0.9935 s. The real spring has 0.05 kg of mass and a cubic term of 400 N/m^3: theory reads m_s/m = 0.05 and k3 A^2/k = 0.1 from the run and estimates 0.0092 m over the extent of 0.2 m; theory --verify runs the real spring of spring_resolved and measures 0.0138 m, at 0.755 s."
+  no_evidence "an idealized oscillator with the scenario's own numbers: a spring with no mass that obeys Hooke's law, a table with no friction, no air"
+
+tier 10
+
+axes 2
+step 0.001 s
+planet earth
+theory newtonian
+
+include spring
+
+stop at 1 s
