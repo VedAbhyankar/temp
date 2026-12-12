@@ -273,7 +273,7 @@ class Preset:
         made.explainer = f"The program, as the compiler read it:\n\n```\n{text}```\n"
         made.build = lambda scene: None
         made.focus = bodies[0].name if bodies else None
-        made.view = {1: "vertical", 2: "plane", 3: "solid"}[axes]
+        made.view = {1: "vertical", 2: "plane", 3: "solid"}.get(axes, "plane")  # A1.14: four axes drawn in the plane of the first two
         made.strobe, made.compare, made.tier = None, (), tier
         made.evidence, made.no_evidence, made.saved, made.stacked, made.shows = None, None, None, False, ()
         made.y_scale = 1.0

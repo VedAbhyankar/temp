@@ -18,6 +18,7 @@ way: the recording holds the simulation's reading of each path, and of the hande
 (readings.prescribed_samples), and a frame shows the sample at or before the playhead.
 """
 
+import math
 import time
 
 from PySide6.QtWidgets import QApplication
@@ -40,12 +41,30 @@ RUN_STEPS_OF_TIME = 100_000  # or this many of the scene's steps, where that is 
 RECORDED_SHARE = 0.55  # the share of the time the stepping may take before Play shows the recorded run instead
 RECORDED_READ = 0.010  # s: a scene that takes this long to read once is played from the recorded run from the first frame
 RECORDED_REFRESH = 0.025  # s: a refresh (the scene read and drawn) dearer than this is shown from the recorded run too
+LAG_TO_RECORDED = 0.25  # s of the speed owed (simulated time behind, over the speed) at which Play turns to the recording
 MOST_ELAPSED = 0.1  # s: a frame after a stall moves the playhead by no more than this
 CATCH_UP_SLICE = 0.012  # s: the stepping one slice of the live scene's catching up does before the window is served
 RECORDED_NOTE = "playing the recorded run; the live scene follows"
 CATCHING_NOTE = "the live scene is catching up to the playhead"
 EDIT_WAIT = 0.25  # s: the longest an edit waits for the live scene to catch up to the playhead (_ready_for_edit)
 FASTEST_RECORDED = 1000.0  # simulated s a second: "fastest" plays a recorded run at this, above every speed listed
+
+
+PLAY_WALL_S = 10.0  # s: the wall time a run to its stop plays in at the speed a scene opens with
+PLAY_WALL_RANGE = (5.0, 20.0)  # s: a run this long plays at 1x
+
+
+def paced_speed(horizon):
+    """The speed (1, 2 or 5 times a power of ten) at which a run of `horizon` simulated seconds plays in about
+    PLAY_WALL_S seconds: within a factor 1.6 of it, so between 6 and 16 s; 1 where 1x already plays it in
+    PLAY_WALL_RANGE, or for no horizon."""
+    if horizon <= 0.0 or not math.isfinite(horizon) or PLAY_WALL_RANGE[0] <= horizon <= PLAY_WALL_RANGE[1]:
+        return 1.0
+    wanted = horizon / PLAY_WALL_S
+    power = math.floor(math.log10(wanted))
+    mantissa = wanted / 10.0**power
+    nice = min((1.0, 2.0, 5.0, 10.0), key=lambda m: abs(math.log(mantissa / m)))
+    return float(f"{nice * 10.0**power:.3g}")
 
 
 class Clock:
@@ -116,8 +135,20 @@ class Clock:
         self.pause() if self.playing else self.play()
 
     def set_speed(self, speed):
-        """Simulated seconds per second of play; None for as fast as it can."""
+        """Simulated seconds per second of play; None for as fast as it can. A speed set by hand stays for the
+        scene shown."""
         self.speed = speed
+        self._speed_by_hand = True
+
+    def choose_speed(self):
+        """The speed a scene opens with: the run to its stop (the horizon, from the preview) plays in about
+        PLAY_WALL_S seconds, at 1, 2 or 5 times a power of ten, whether the run lasts nanoseconds or years; 1x where
+        it lasts PLAY_WALL_RANGE already, or has no stop. A speed set by hand is kept."""
+        if getattr(self, "_speed_by_hand", False):
+            return
+        horizon = abs(self.horizon) if self.scene.stop is not None and self.horizon else 0.0
+        self.speed = paced_speed(horizon)
+        self.time_bar.show_speed(self.speed)
 
     def step_once(self):
         self._finish_catch_up()
@@ -184,6 +215,11 @@ class Clock:
                 self.pause()
                 self._fail(f"Validation failed: {failure}", failure)
                 return False
+            except Exception as failure:  # noqa: BLE001 - a step that raises stops the run and is shown, not lost
+                self.last_error_at_step = True
+                self.pause()
+                self.program_failed(failure, f"it ran, at t = {figure_text(readings.figure(self.scene.time))}")
+                return False
             self.steps_taken += 1
             if self.law_checks and self._watched_law_broken():  # A5.22: stop at that step
                 self.pause()
@@ -244,6 +280,11 @@ class Clock:
             if steps:
                 self._advance(steps, budget)
                 self._debt -= self.steps_taken * dt  # each step taken pays its own dt
+            if self.playing and self._debt > LAG_TO_RECORDED * self.speed and self._recorded_ok():
+                self._enter_recorded()  # the stepping and the drawing together fall behind the speed: the recording plays
+                self._debt = 0.0
+                self._draw_recorded()
+                return
             if self.playing:
                 self._lag_note(self._debt >= dt)  # a whole step still owed: the budget cut the frame
         if not self.playing:  # the stop or a failure ended the run in this frame: pause drew it

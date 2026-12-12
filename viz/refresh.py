@@ -174,7 +174,11 @@ class Refresh:
             extents = {}
             for body in self.scene.objects():
                 xs = self.scene.trace(body.id).x
-                extents[body.id] = (min(xs), max(xs))
+                low, high = min(xs), max(xs)
+                previewed = self.preview_extents.get(body.id)  # the whole run, from the preview
+                if previewed and len(previewed) == 1:
+                    low, high = min(low, previewed[0][0]), max(high, previewed[0][1])
+                extents[body.id] = (low, high)
             self.track.show_state(
                 snapshot, watch_rows, self._strobe_marks(), self.selected, extents
             )

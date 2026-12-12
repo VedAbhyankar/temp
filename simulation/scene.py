@@ -5183,6 +5183,10 @@ class Scene(
             obj.phases = [self._phase(obj, x, v, "start")]
             self._traces[obj.id] = Trace(self._axes)
             self._record(obj)
+        # A0.24: a World made while the scene was reset (a reading above asks for one) steps the particles the loop
+        # just replaced; the next step makes it afresh from the fresh ones. Without this a reset scene's bodies with a
+        # mass stood still: the World moved the old particles, and the traces read the new ones
+        self._world = None
         self._apply_due_changes()
         for watch in self._watches:
             self._occurrences[watch], self._calculator_moments[watch] = [], []
