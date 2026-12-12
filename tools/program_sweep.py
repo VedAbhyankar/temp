@@ -80,7 +80,8 @@ def wait_for_preview(app, window, limit=60.0):
 
 
 def _trace_points(scene):
-    """Every place each moving body took, as tuples of its first (up to three) axes."""
+    """Every place each moving body took, and each rider of a prescribed path, as tuples of its first (up to three)
+    axes."""
     points = []
     for body in scene.objects():
         if getattr(body, "static", False):
@@ -91,6 +92,13 @@ def _trace_points(scene):
         if columns and columns[0]:
             stride = max(1, len(columns[0]) // 400)
             points += [tuple(c[i] for c in columns) for i in range(0, len(columns[0]), stride)]
+    from simulation import prescribed
+
+    for entry in scene.prescribed_paths().values():  # a rider on a prescribed path is no body and keeps no trace
+        if not entry.still:
+            places = prescribed.trace(scene, entry)
+            stride = max(1, len(places) // 400)
+            points += [tuple(place[:3]) for place in places[::stride]]
     return points
 
 
