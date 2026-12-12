@@ -589,15 +589,15 @@ def compare_step_sizes(scene, step_sizes, limit=COMPARISON_LIMIT, snapshots=0):
 def _run_with_snapshots(copy, limit, most, kept):
     """copy.run(limit), in stretches of equal numbers of steps (the steps are the run's own: a run in stretches
     is the run), with a copy of the scene kept after each stretch, thinned to at most `most` (see compare_step_sizes)."""
-    if copy.step_size.value <= 0.0:  # a run backward is not played from a recording (viz.recorded_play)
-        return copy.run(limit=limit)
-    every = SNAPSHOT_CHUNK
     first = copy.objects()[0].id if copy.objects() else None
+    if copy.step_size.value <= 0.0 or first is None:  # a run backward is not played from a recording
+        return copy.run(limit=limit)  # (viz.recorded_play); with no body (an action system) no trace counts its steps
+    every = SNAPSHOT_CHUNK
     while True:
         before = len(copy.trace(first).time) if first is not None else 0
         stretch = copy.time + every * copy.step_size
         stopped = copy.run(limit=stretch if stretch.value < limit.value else limit)
-        if copy.stopped or copy.time.value >= limit.value or first is None:
+        if copy.stopped or copy.time.value >= limit.value:
             return stopped
         if len(copy.trace(first).time) == before:  # no step was taken: the run cannot go on in stretches
             return copy.run(limit=limit)

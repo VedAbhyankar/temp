@@ -328,3 +328,19 @@ def test_in_space_the_grid_lies_in_the_plane_named_and_g_has_every_component():
         assert "(0, 1)" in str(refusal)
     else:
         raise AssertionError("a flat scene has the plane (0, 1) alone")
+
+
+def test_a_run_compared_with_snapshots_reaches_the_stop_of_a_scene_whose_bodies_are_an_action_systems():
+    """The catalogue's pendulum is written by the action's rows, so the scene lists no body of its own: its compared
+    run, kept in snapshots for recorded play, still steps to the stop at 2 s (it ended after the first stretch of 64
+    steps, at 0.064 s)."""
+    from pathlib import Path
+
+    from simulation.language import run as language_run
+
+    path = Path(__file__).resolve().parents[1] / "worlds" / "action" / "catalog" / "PENDULUM.scene"
+    built = language_run.build(path.read_text(encoding="utf-8"), file=str(path), folder=path.parent)
+    assert built.ok and not built.scene.objects()
+    [run] = readings.compare_step_sizes(built.scene, [built.scene.step_size], snapshots=8)
+    assert run["scene"].stopped
+    assert abs(run["time"]["value"] - 2.0) < 1e-9
