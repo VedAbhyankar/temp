@@ -1,5 +1,5 @@
 scene "A magnetic bottle with a magnetic pole"
-  description "Our bottle in a universe with magnetic charge (A11.9 bent): a pole of g = −9000 A m, about 2.7e12 Dirac poles, on the axis at z = 1.4 m. Its field adds to the coils': the mirror at Coil 1 falls to 1.94 times the middle's field, a loss cone of 45.8°, and the one at Coil 2 rises. The 75° and 55° electrons stay held and turn lopsided, at z = +0.07 m and −0.39 m, and at +0.28 m and −0.60 m. The 40° electron, held in our universe, turns once at z = +0.51 m and leaves through Coil 1. The 300 eV electron, in the stronger field, comes into the guiding centre's regime: its mu changes by 1.1 % from turn to turn. About the pole each electron's m r × v changes; with the field's own angular momentum −(q mu0 g / 4 pi) r_hat and the coils' flux it is kept (the principles report reads both from the run). The pole does no work: each electron keeps its speed."
+  description "Our bottle in a universe with magnetic charge (A11.9 bent): a pole of g = −9000 A m, about 2.7e12 Dirac poles, on the axis at z = 1.4 m. Its field adds to the coils': the mirror at Coil 1 falls to 1.94 times the middle's field, a loss cone of 45.8°, and the one at Coil 2 rises. The 75° and 55° electrons stay held and turn lopsided, at z = +0.07 m and −0.39 m, and at +0.28 m and −0.60 m. The 40° electron, held in our universe, turns once at z = +0.51 m and leaves through Coil 1. The 300 eV electron, in the stronger field, comes into the guiding centre's regime: its mu changes by 1.1 % from turn to turn. About the pole each electron's m r × v changes: the 55° electron's by up to 4.9e-25 kg m²/s. Add the field's own angular momentum −(q mu0 g / 4 pi) r_hat and the coils' flux, and the sum J moves by 2.8e-27 kg m²/s, 0.6 % of that swing. The pole does no work: each electron keeps its speed."
   follow "Electron, 55°"
   view solid
   no_evidence "an alternate universe: no magnetic pole has been found (A11.9)"
@@ -71,7 +71,7 @@ shot layout space from 1.5e-07 s to 1.1e-06 s seconds 16
   plot v_parallel over z
 
 shot layout space from 1.1e-06 s to 1.5e-06 s seconds 9
-  camera follow "Electron, 55°" offset (0.45 m, 1.15 m, 0.25 m)
+  camera follow "Electron, 55°" offset (1.0 m, 2.6 m, 0.5 m)
   camera ease in
   plot mu_ratio over t
 

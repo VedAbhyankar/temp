@@ -18,7 +18,7 @@ import bisect
 import math
 
 from PySide6.QtCore import QPointF, QRectF, Qt
-from PySide6.QtGui import QColor, QFont, QPainter, QPainterPath, QPen
+from PySide6.QtGui import QColor, QFont, QLinearGradient, QPainter, QPainterPath, QPen
 
 from simulation import gyration_readings as gyration
 from viz.film import recorder, render3d
@@ -215,7 +215,7 @@ class BodiesFilm:
             if not hasattr(self, "_poincare"):
                 self._poincare = principles_magnetic.poincare(self.scene)
             found = self._poincare.get(name)
-            return (found[word] if found else float("nan")), "kg m^2/s"
+            return (found[word] if found else float("nan")), "kg m²/s"
         raise KeyError(f"no reading {word!r} of a body")
 
     # --- the camera -------------------------------------------------------------------------------------------
@@ -402,8 +402,10 @@ class BodiesFilm:
     def quoted(self, text, clock):
         from simulation.language import film as film_module
 
-        return film_module.replace_quotes(
-            text, lambda name, word: _number(*self.reading(name, word, clock)) if name in self.read else None)
+        def value_of(name, word):  # a number and its unit kept on one line of the caption
+            return _number(*self.reading(name, word, clock)).replace(" ", "\u00a0") if name in self.read else None
+
+        return film_module.replace_quotes(text, value_of)
 
     def paint(self, image, time, overlays, text, alpha):
         w, h, s = self.width, self.height, self.s
@@ -412,6 +414,10 @@ class BodiesFilm:
         painter.setRenderHint(QPainter.RenderHint.TextAntialiasing)
         for item in overlays:
             if item[0] == "badge":
+                shade = QLinearGradient(0.0, 0.0, 520 * s, 0.0)  # keeps the badge legible over a glowing coil
+                shade.setColorAt(0.0, QColor(6, 8, 20, 150))
+                shade.setColorAt(1.0, QColor(6, 8, 20, 0))
+                painter.fillRect(QRectF(0.0, 20 * s, 520 * s, (60 + 30 * len(item[1])) * s), shade)
                 badge(painter, 44 * s, 40 * s, s, "LAB FRAME", B_LINE, item[1])
             elif item[0] == "label":
                 label(painter, item[1], item[2], s, item[3], item[4], item[5])
