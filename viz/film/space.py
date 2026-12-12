@@ -34,6 +34,7 @@ TITLE_SECONDS = 3.2
 FADE = 0.8
 FOLLOW_OFFSET = (-6.0, 3.2, 8.5)  # the eye's place from a followed body, in wire spacings, when the line gives none
 FOLLOW_LEAD = (3.0, -1.4, 0.0)  # the target's place from a followed body, in wire spacings
+ARROW_NEWTONS = 1.6e-16  # the push drawn one spacing long (a picture's scale, the same in every program)
 
 
 def _frame_name(frame):
@@ -194,17 +195,18 @@ class SpaceFilm:
                                   viewport=viewport)  # fmt: skip
 
     def push_end(self, picture, frame):
-        """The push's arrow: toward the wire, 1.6 spacings for the lab's push at the start, gamma times that in the
-        rest frame (F' = gamma F)."""
+        """The push's arrow: toward the wire, one spacing for ARROW_NEWTONS of the infinite wire's push at the start
+        (the closed form: the lattice's own unevenness is left out of the picture), gamma times that in the rest
+        frame (F' = gamma F)."""
         check = self.checks[self.body]
-        start = check["lab"][1].value
-        if start == 0.0:
+        start = check["closed_lab"].value
+        if abs(start) / ARROW_NEWTONS < 0.02:
             return None
         mx, my, mz = (x / self.a for x in picture["charge"])
         r = math.hypot(my, mz)
         if r == 0.0:
             return None
-        size = 1.6 * (check["rest"][1].value / start if frame["kind"] == "rest" else 1.0)
+        size = abs(start) / ARROW_NEWTONS * (check["gamma"].value if frame["kind"] == "rest" else 1.0)
         return (mx, my - size * my / r, mz - size * mz / r)
 
     def shot_at(self, time):
@@ -246,7 +248,7 @@ class SpaceFilm:
             overlays.append(("badge", 44, title, B_LINE if frame["kind"] == "lab" else E_LINE,
                              self.badge_lines(frame, clock, second is not None)))  # fmt: skip
             if k == self.labelled:
-                overlays += self.labels(picture, view_matrix, proj, u)
+                overlays += self.labels(picture, view_matrix, proj, u, smooth(time - TITLE_SECONDS))
             if second is None and frame["kind"] == "rest":
                 overlays += self.spacings(picture, view_matrix, proj, frame, u)
         captions = [(at, text) for at, text in self.film.get("captions", [])]
@@ -308,15 +310,18 @@ class SpaceFilm:
                  f"{self.body.lower()}: {r / self.a:4.2f} spacings from the axis"]  # fmt: skip
         if frame["kind"] == "lab":
             F, _ = wire_readings.quote(self.scene, self.body, "F", frame, at, self.checks)
-            lines.append(f"push now: {sci(F, 3, 'N')}  (magnetic)")
+            check = self.checks[self.body]
+            smooth_wire = check["closed_lab"].value * check["r"].value / max(r, 1e-30)  # the infinite wire's, at r
+            kind = "magnetic" if abs(F / smooth_wire - 1.0) < 0.2 else "mostly the lattice's unevenness"
+            lines.append(f"push now: {sci(F, 3, 'N')}  ({kind})")
         else:
             lines.append(f"push at the start: {sci(self.checks[frame['of']]['rest'][1].value, 5, 'N')}  (electric)")
         return lines
 
-    def labels(self, picture, view, proj, u):
+    def labels(self, picture, view, proj, u, after_title=1.0):
         w, h = self.width, self.height
         a = self.a
-        fade = smooth((u - 0.12) / 0.05) * (1.0 - smooth((u - 0.5) / 0.05))
+        fade = smooth((u - 0.12) / 0.05) * (1.0 - smooth((u - 0.5) / 0.05)) * after_title
         mid = picture["charge"][0] + 30.0 * a
         ion = min(picture["ions"], key=lambda p: abs(p[0] - mid) + 10 * a * (p[1] < 0) + 1e3 * abs(p[2]))
         electron = min(picture["electrons"], key=lambda p: abs(p[0] - mid - 4.0 * a))
