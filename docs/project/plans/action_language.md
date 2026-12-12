@@ -1462,6 +1462,26 @@ of e^0.89 each second. No method encloses it narrowly for long: the width at the
 Cost. The C run of the frame is 1.1 to 1.5 times the box run (Kepler 0.057 s, the driven pendulums 0.40 s). The
 Python run of the frame is 4 to 30 times slower than its box run (Kepler 2.2 s).
 
+### 9.7 The implicit midpoint rule: Newton, then Krawczyk
+
+A world whose mass matrix moves with q (a bead on a hoop, a double pendulum) steps by the implicit midpoint rule:
+z1 = z0 + h X((z0 + z1) / 2, t + h/2), with z = (q, p) and X Hamilton's field. The step is not straight-line code.
+The stage emits two programs: `field` (z, t to X) and `fjac` (z, t to dX/dz, by symbolic differentiation). The
+run-time of each back end does the rest:
+
+1. Newton's method in floats finds z, an approximate z1, from the middle of the box of z0.
+2. Y is the float inverse of I - (h/2) dX/dz at z.
+3. Krawczyk's operator K(Z) = z - Y g(z) + (I - Y g'(Z)) (Z - z), with g(z1) = z1 - z0 - h X((z0 + z1)/2, tm),
+   is taken over the whole box of z0. If K(Z) is inside Z, each z0 of the box has exactly one solution in Z, and it
+   is in K(Z). Z grows from a small box around z until the test holds (at most 30 tries). If the test does not hold,
+   the run stops with its reason.
+4. For Lohner's frame, the step's Jacobian over the hull is (I - (h/2) A)^-1 (I + (h/2) A), A = dX/dz over the
+   midpoints. The inverse is enclosed for every A in its range: with E = I - Y M, M^-1 = Y + F Y, ||F|| <= e/(1 - e).
+
+X comes from the model: from a Lagrangian with T quadratic in v, p = M(q, t) v + b(q, t), so v = M^-1 (p - b) (the
+adjugate for up to three coordinates) and p' = dL/dq at that v. From a hamiltonian row quadratic in p, X = (dH/dp,
+-dH/dq). A T that is not quadratic in v (a relativistic particle) is refused with its reason.
+
 ## Decisions (the emit stage, 2026-12-07, item 94)
 
 E1. Each constant is the binary64 float that the reference engine uses, as the exact rational that it is. The
@@ -1478,7 +1498,8 @@ half step and quarter step runs (A10.10), and the emitted run does not do these 
 Reason: the owner asked for the step of the integrator. The truncation estimate is a separate run of the same code
 at h/2.
 
-E3. The emitted step holds Stormer-Verlet, RK4 and Boris. It refuses the implicit midpoint rule with its reason. The
+E3. The emitted step holds Stormer-Verlet, RK4 and Boris. It refuses the implicit midpoint rule with its reason.
+(Done on 2026-12-12: see 9.7 and E10.) The
 enclosure of an implicit step needs an interval Newton operator (Krawczyk), and the stage has the Jacobian for it by
 symbolic differentiation. That is the next step.
 
@@ -1512,3 +1533,19 @@ Reason: the frame is never wider than the box by more than the factor, so it can
 The factor 1000 and the floor 2^-40 keep a frame at the start, where the box can have width 0 on a coordinate. The
 exponent is measured only while the frame holds: after the loss the hull is the plain box, and mid(J) over it does
 not follow one motion.
+
+E10. The implicit midpoint rule is emitted as the field X and its Jacobian; the back end's run-time solves and
+encloses the step (9.7). Newton's iteration stops at a correction of 4e-16 of the value, or where the correction
+stops falling below 1e-10. Krawczyk's box starts at the Newton point plus twice the size of Y g(z), and grows by half
+its width at each failed test.
+
+Reason: the enclosure comes from Krawczyk's test alone, so Newton's accuracy only sets the width of K. A failed
+test means that the box of z0 is too wide for one Newton matrix; the run then stops with its reason, and does not
+give a number it cannot prove.
+
+E11. The C build uses -O2 up to 8000 interval operations, -O1 up to 30000, and -O0 above. The triple pendulum's
+field and Jacobian (the adjugate of a 3 by 3 mass matrix that moves with q) are 70000 lines of C; cc -O2 takes more
+than 3 minutes on them.
+
+Reason: the build is once for each world (E8), but a build of minutes blocks the sandbox. The next remedy is an
+interval linear solve in the IR, in place of the symbolic adjugate.

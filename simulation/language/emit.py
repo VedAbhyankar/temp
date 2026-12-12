@@ -465,6 +465,8 @@ class Equations:
     mass: list = field(default_factory=list)
     momenta: list = field(default_factory=list)  # p_i in q*, v*, t
     notes: list = field(default_factory=list)
+    flow: list = field(default_factory=list)  # (q', p') in q*, p*, t: Hamilton's equations (implicit midpoint)
+    velocity: list = field(default_factory=list)  # q' in q*, p*, t (implicit midpoint)
 
 
 def equations(model):
@@ -512,10 +514,45 @@ def equations(model):
                        S.negate(S.derivative(first[i], "t"))) for i in range(n)]
         eq.accelerations = solve_symbolic(mass, right)
         eq.mass, eq.momenta = mass, first
+    elif model.method == "implicit-midpoint":
+        _hamilton(model, eq, n)
     else:
-        raise NotEmitted(f"the integrator {model.method}: the emitted step holds Stormer-Verlet, RK4 and Boris "
-                         "(the implicit midpoint rule needs an interval Newton operator to enclose its solution)")
+        raise NotEmitted(f"the integrator {model.method}: the emitted step holds Stormer-Verlet, RK4, Boris and the "
+                         "implicit midpoint rule")
     return eq
+
+
+def _hamilton(model, eq, n):
+    """Hamilton's equations q' = dH/dp, p' = -dH/dq for the implicit midpoint rule. From a Lagrangian with T quadratic
+    in v: p = M(q, t) v + b(q, t), so v = M^-1 (p - b) (the adjugate for up to three coordinates), and p' = dL/dq at
+    that v (Hamilton's -dH/dq). From a hamiltonian row quadratic in p: v = dH/dp, and p = K^-1 (v - g)."""
+    qs, ps, vs = ([f"{c}{i}" for i in range(n)] for c in "qpv")
+    if model.hamiltonian is not None:
+        h = S.add(model.hamiltonian, model.potential)
+        dh = [S.derivative(h, p) for p in ps]
+        k = [[S.derivative(d, p) for p in ps] for d in dh]
+        if any(S.variables(e) & set(ps) for row in k for e in row):
+            raise NotEmitted("H is not quadratic in p: v(p) has no closed form here")
+        g = [S.substitute(d, {p: S.ZERO for p in ps}) for d in dh]
+        eq.velocity = dh
+        eq.flow = dh + [S.negate(S.derivative(h, q)) for q in qs]
+        eq.momenta = [S.substitute(e, {p: S.variable(v) for p, v in zip(ps, vs)})
+                      for e in solve_symbolic(k, [S.subtract(S.variable(v), gi) for v, gi in zip(vs, g)])]
+        eq.mass = k
+        eq.notes.append("q' = dH/dp, p' = -dH/dq; the step solved by Newton, enclosed by Krawczyk")
+        return
+    lag = S.subtract(model.kinetic, model.potential)
+    first = [S.derivative(lag, v) for v in vs]
+    mass = [[S.derivative(f, v) for v in vs] for f in first]
+    if any(S.variables(e) & set(vs) for row in mass for e in row):
+        raise NotEmitted("T is not quadratic in v (a relativistic particle): v(p) has no closed form here")
+    b = [S.substitute(f, {v: S.ZERO for v in vs}) for f in first]
+    vel = solve_symbolic(mass, [S.subtract(S.variable(p), bi) for p, bi in zip(ps, b)])
+    to_p = {v: e for v, e in zip(vs, vel)}
+    eq.velocity = vel
+    eq.flow = vel + [S.substitute(S.derivative(lag, q), to_p) for q in qs]
+    eq.momenta, eq.mass = first, mass
+    eq.notes.append("v = M^-1 (p - b), p' = dL/dq at v; the step solved by Newton, enclosed by Krawczyk")
 
 
 def solve_symbolic(mass, right):
@@ -562,7 +599,9 @@ class Emitted:
     stop_watch: str = ""
     listing: list = field(default_factory=list)  # the equations as text, for `stage emit`
     compare: list = field(default_factory=list)  # the state's indices the reference also reports
-    jacobian: Program = None  # the box of states -> the step's Jacobian over it, row-major (Lohner's method)
+    jacobian: Program = None  # the box of states -> the step's Jacobian over it, row-major (Lohner's method);
+    # for the implicit midpoint rule, the Jacobian of the field X
+    field: Program = None  # the implicit midpoint rule: the state -> X = (q', p'); then `step` is None
 
     def blocks(self):
         """The coordinates in groups that do not act on one another: the connected parts of the step's Jacobian,
@@ -590,8 +629,9 @@ class Emitted:
         return sorted(found.values())
 
     def source_key(self):
-        return json.dumps([self.method, self.h, self.state, self.init.code, self.step.code, self.observe.code,
-                           self.jacobian.code if self.jacobian else None, self.start], sort_keys=True)
+        return json.dumps([self.method, self.h, self.state, self.init.code, self.step.code if self.step else None,
+                           self.observe.code, self.jacobian.code if self.jacobian else None,
+                           self.field.code if self.field else None, self.start], sort_keys=True)
 
 
 def _apparatus(form):
@@ -658,6 +698,8 @@ def emit_rows(model, h, name):
     eq = equations(model)
     n = len(model.names)
     hr = S.from_float(h)
+    if model.method == "implicit-midpoint":
+        return _emit_implicit(model, eq, h, name)
     if model.method == "stormer-verlet":
         state = [f"q{i}" for i in range(n)] + [f"p{i}" for i in range(n)] + ["t"]
     else:
@@ -738,6 +780,39 @@ def emit_rows(model, h, name):
                    compare=list(range(len(state) - 1)), jacobian=_rows_jacobian(eq, state, n, hr, model.method))
 
 
+def _emit_implicit(model, eq, h, name):
+    """The implicit midpoint rule: the field X = (q', p') and its Jacobian dX/dz as programs; the back end's run-time
+    solves each step by Newton's method and encloses it by Krawczyk's operator (decision E10)."""
+    n = len(model.names)
+    state = [f"q{i}" for i in range(n)] + [f"p{i}" for i in range(n)] + ["t"]
+    init = Program()
+    env = {f"q{i}": init.input(f"q{i}") for i in range(n)}
+    env.update({f"v{i}": init.input(f"v{i}") for i in range(n)})
+    env["t"] = init.input("t")
+    init.outputs = [env[f"q{i}"] for i in range(n)] + [init.value(p, env) for p in eq.momenta] + [env["t"]]
+    flow = Program()
+    env = {s: flow.input(s) for s in state}
+    flow.outputs = [flow.value(f, env) for f in eq.flow]
+    jac = Program()
+    env = {s: jac.input(s) for s in state}
+    jac.outputs = [jac.value(S.derivative(f, z), env) for f in eq.flow for z in state[:-1]]
+    observe = Program()
+    env = {s: observe.input(s) for s in state}
+    for i in range(n):
+        env[f"v{i}"] = observe.value(eq.velocity[i], env)
+    names, outs = [], []
+    for pname, place in zip(model.particles, model.places):
+        for a, c in enumerate(place):
+            names.append(f"{pname}.x.{AXIS_NAMES[a]}")
+            outs.append(observe.value(c, env))
+        for a, c in enumerate(velocity(place, n)):
+            names.append(f"{pname}.v.{AXIS_NAMES[a]}")
+            outs.append(observe.value(c, env))
+    observe.outputs = outs
+    return Emitted(name, model.method, h, state, init, None, observe, model.start_q + model.start_rate + [0.0], names,
+                   listing=_rows_listing(model, eq), compare=list(range(len(state) - 1)), jacobian=jac, field=flow)
+
+
 def _rows_listing(model, eq):
     """The equations in the world's named constants (the code holds their exact values); each sum under a root or
     a reciprocal is written once, as s1, s2, ..."""
@@ -749,6 +824,9 @@ def _rows_listing(model, eq):
     if model.method == "stormer-verlet" and named.hamiltonian is not None:
         rows += [(f"q{i}' = dH/dp{i}", S.derivative(named.hamiltonian, f"p{i}")) for i in range(n)]
     rows += [(f"q{i}''", a) for i, a in enumerate(eq.accelerations)]
+    if model.method == "implicit-midpoint":
+        rows += [(f"q{i}' = dH/dp{i}", e) for i, e in enumerate(eq.flow[:n])]
+        rows += [(f"p{i}' = -dH/dq{i}", e) for i, e in enumerate(eq.flow[n:])]
     short = S.abbreviations([e for _, e in rows])
     out = ["coordinates  " + "  ".join(f"q{i} = {name}" for i, name in enumerate(model.names))]
     out += [f"{label} = {S.text(e, short)}" for label, e in rows]

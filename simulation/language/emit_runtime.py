@@ -310,3 +310,164 @@ class Lohner:
             self.growth += math.log(size)
             self.u = [v / size for v in w]
         self.x, self.a, self.r = x, q, new
+
+
+# ---- the implicit midpoint rule: z1 = z0 + h X((z0 + z1) / 2, t + h / 2), enclosed by Krawczyk (decision E10) ------
+
+
+def float_inverse(a):
+    """The inverse of a float matrix by Gauss and Jordan with partial pivoting (floats: an approximate inverse)."""
+    n = len(a)
+    m = [list(row) + [1.0 if i == j else 0.0 for j in range(n)] for i, row in enumerate(a)]
+    for k in range(n):
+        pivot = max(range(k, n), key=lambda i: abs(m[i][k]))
+        if m[pivot][k] == 0.0:
+            raise ArithmeticError("the Newton matrix I - (h/2) dX/dz is singular")
+        m[k], m[pivot] = m[pivot], m[k]
+        inv = 1.0 / m[k][k]
+        m[k] = [v * inv for v in m[k]]
+        for i in range(n):
+            if i != k and m[i][k] != 0.0:
+                f = m[i][k]
+                m[i] = [a_ - f * b_ for a_, b_ in zip(m[i], m[k])]
+    return [row[n:] for row in m]
+
+
+def enclosed_inverse(lo, hi, y):
+    """Interval rows that hold the inverse of every matrix between lo and hi, from y, an approximate inverse:
+    E = I - y M (enclosed), e = ||E||_inf < 1, M^-1 = (I - E)^-1 y = y + F y with ||F||_inf <= e / (1 - e)."""
+    n = len(y)
+    e = 0.0
+    for i in range(n):
+        row = 0.0
+        for j in range(n):
+            el = eh = 1.0 if i == j else 0.0
+            for k in range(n):
+                pl, ph = _ipoint(lo[k][j], hi[k][j], y[i][k])
+                el, eh = nx(el - ph, NI), nx(eh - pl, PI_)
+            row = nx(row + max(abs(el), abs(eh)), PI_)
+        e = max(e, row)
+    if not e < 0.5:
+        raise ArithmeticError(f"Krawczyk's preconditioner is too far from the inverse (||I - Y M|| = {e:.3g})")
+    d = nx(e / nx(1.0 - e, NI), PI_)
+    top = [max(abs(y[k][j]) for k in range(n)) for j in range(n)]
+    return [[(nx(y[i][j] - nx(d * top[j], PI_), NI), nx(y[i][j] + nx(d * top[j], PI_), PI_)) for j in range(n)]
+            for i in range(n)]
+
+
+def _half_sum(al, ah, bl, bh):
+    return nx(0.5 * (al + bl), NI), nx(0.5 * (ah + bh), PI_)
+
+
+def _newton_matrix(fjac, flat, half):
+    """I - (h/2) dX/dz over the box `flat` (the state's pairs and t): (lo rows, hi rows)."""
+    jac = fjac(flat)
+    n = len(flat) // 2 - 1
+    lo = [[0.0] * n for _ in range(n)]
+    hi = [[0.0] * n for _ in range(n)]
+    for i in range(n):
+        for j in range(n):
+            pl, ph = _ipoint(jac[2 * (i * n + j)], jac[2 * (i * n + j) + 1], half)
+            one = 1.0 if i == j else 0.0
+            lo[i][j], hi[i][j] = nx(one - ph, NI), nx(one - pl, PI_)
+    return lo, hi, jac
+
+
+NEWTON_LIMIT, KRAWCZYK_LIMIT = 60, 30
+
+
+def implicit_step(field, fjac, s, h):
+    """The enclosure of z1 = z0 + h X((z0 + z1) / 2, tm) for every z0 in the box s (pairs, then t's pair).
+
+    A float Newton iteration finds z; Y is the inverse of I - (h/2) dX/dz at it. With Z a box around z,
+    K = z - Y g(z) + (I - Y g'(Z)) (Z - z), g(z1) = z1 - z0 - h X((z0 + z1) / 2, tm). If K lies inside Z, each z0 of
+    the box has one solution in Z, and it lies in K (Krawczyk 1969; Moore 1977)."""
+    n = len(s) // 2 - 1
+    half = 0.5 * h
+    t = (s[-2], s[-1])
+    tm = (nx(t[0] + half, NI), nx(t[1] + half, PI_))
+    t1 = (nx(t[0] + h, NI), nx(t[1] + h, PI_))
+    z0 = [(s[2 * i], s[2 * i + 1]) for i in range(n)]
+    c0 = [_mid(*p) for p in z0]
+    tc = _mid(*tm)
+
+    def at(z, tt):
+        return [v for x in z for v in (x, x)] + [tt, tt]
+
+    xs = field(at(c0, tc))
+    z = [c0[i] + h * _mid(xs[2 * i], xs[2 * i + 1]) for i in range(n)]
+    g, last = None, 1.0
+    for _ in range(NEWTON_LIMIT):
+        mz = [0.5 * (a + b) for a, b in zip(c0, z)]
+        xs = field(at(mz, tc))
+        r = [z[i] - c0[i] - h * _mid(xs[2 * i], xs[2 * i + 1]) for i in range(n)]
+        lo, hi, _ = _newton_matrix(fjac, at(mz, tc), half)
+        g = [[_mid(lo[i][j], hi[i][j]) for j in range(n)] for i in range(n)]
+        y = float_inverse(g)
+        c = [sum(y[i][j] * r[j] for j in range(n)) for i in range(n)]
+        z = [a - b for a, b in zip(z, c)]
+        size = max(abs(c[i]) / max(abs(z[i]), abs(c0[i]), 1e-300) for i in range(n))
+        if size <= 4e-16 or (size >= last and size < 1e-10):  # converged, or stalled at the floats' noise
+            break
+        last = size
+    y = float_inverse(g)
+    # g(z) over the box of z0: z - z0 - h X((z0 + z) / 2, tm)
+    xs = field([v for i in range(n) for v in _half_sum(z0[i][0], z0[i][1], z[i], z[i])] + list(tm))
+    gz = []
+    for i in range(n):
+        pl, ph = _ipoint(xs[2 * i], xs[2 * i + 1], h)
+        gz.append((nx(nx(z[i] - z0[i][1], NI) - ph, NI), nx(nx(z[i] - z0[i][0], PI_) - pl, PI_)))
+    kc = []
+    for i in range(n):
+        lo_, hi_ = z[i], z[i]
+        for j in range(n):
+            pl, ph = _ipoint(gz[j][0], gz[j][1], y[i][j])
+            lo_, hi_ = nx(lo_ - ph, NI), nx(hi_ - pl, PI_)
+        kc.append((lo_, hi_))
+    box = [(min(k[0], z[i]), max(k[1], z[i])) for i, k in enumerate(kc)]
+    box = [(nx(lo_ - (hi_ - lo_) - 1e-300 - 2.0**-50 * abs(z[i]), NI), nx(hi_ + (hi_ - lo_) + 1e-300
+                                                                           + 2.0**-50 * abs(z[i]), PI_))
+           for i, (lo_, hi_) in enumerate(box)]
+    for _ in range(KRAWCZYK_LIMIT):
+        lo, hi, _ = _newton_matrix(fjac, [v for i in range(n) for v in _half_sum(*z0[i], *box[i])] + list(tm), half)
+        out = []
+        for i in range(n):
+            ol, oh = kc[i]
+            for j in range(n):
+                # (I - Y g'(Z))_ij
+                cl = ch = 1.0 if i == j else 0.0
+                for k in range(n):
+                    pl, ph = _ipoint(lo[k][j], hi[k][j], y[i][k])
+                    cl, ch = nx(cl - ph, NI), nx(ch - pl, PI_)
+                pl, ph = _mul(cl, ch, nx(box[j][0] - z[j], NI), nx(box[j][1] - z[j], PI_))
+                ol, oh = nx(ol + pl, NI), nx(oh + ph, PI_)
+            out.append((ol, oh))
+        if all(box[i][0] < out[i][0] and out[i][1] < box[i][1] for i in range(n)):
+            return [v for p in out for v in p] + list(t1)
+        box = [(min(box[i][0], out[i][0]), max(box[i][1], out[i][1])) for i in range(n)]
+        box = [(nx(lo_ - 0.5 * (hi_ - lo_), NI), nx(hi_ + 0.5 * (hi_ - lo_), PI_)) for lo_, hi_ in box]
+    raise ArithmeticError("Krawczyk's test did not hold: the implicit step is not proven unique in a box")
+
+
+def implicit_jacobian(field, fjac, s, h):
+    """The step's Jacobian over the box s: dz1/dz0 = (I - (h/2) A)^-1 (I + (h/2) A), A = dX/dz at (z0 + z1) / 2,
+    z1 over the step of the box (implicit_step); the inverse enclosed for every A in its range."""
+    n = len(s) // 2 - 1
+    half = 0.5 * h
+    z1 = implicit_step(field, fjac, s, h)
+    tm = (nx(s[-2] + half, NI), nx(s[-1] + half, PI_))
+    mid = [v for i in range(n) for v in _half_sum(s[2 * i], s[2 * i + 1], z1[2 * i], z1[2 * i + 1])] + list(tm)
+    lo, hi, jac = _newton_matrix(fjac, mid, half)
+    inv = enclosed_inverse(lo, hi, float_inverse([[_mid(lo[i][j], hi[i][j]) for j in range(n)] for i in range(n)]))
+    out = []
+    for i in range(n):
+        for j in range(n):
+            al, ah = 0.0, 0.0
+            for k in range(n):
+                pl, ph = _ipoint(jac[2 * (k * n + j)], jac[2 * (k * n + j) + 1], half)
+                if k == j:
+                    pl, ph = nx(pl + 1.0, NI), nx(ph + 1.0, PI_)
+                pl, ph = _mul(inv[i][k][0], inv[i][k][1], pl, ph)
+                al, ah = nx(al + pl, NI), nx(ah + ph, PI_)
+            out += [al, ah]
+    return out

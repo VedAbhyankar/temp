@@ -101,14 +101,20 @@ def python_source(emitted):
     parts = [f"# the emitted step of {emitted.name}: {emitted.method}, h = {emitted.h!r} s",
              f"# state: {', '.join(emitted.state)} (each a pair lo, hi)",
              "from simulation.language.emit_runtime import nx, NI, PI_, isqr, isqrt, isin, icos", ""]
-    for name in _programs(emitted):
-        parts.append(_py_function(name, getattr(emitted, name)))
+    for name, program in _programs(emitted):
+        parts.append(_py_function(name, program))
         parts.append("")
     return "\n".join(parts)
 
 
 def _programs(emitted):
-    return ("init", "step", "observe") + (("jacobian",) if emitted.jacobian is not None else ())
+    """(name, program) of each program the back end prints. The implicit midpoint rule has no straight-line step:
+    its `field` and `fjac` feed the run-time's Newton and Krawczyk steps (decision E10)."""
+    if emitted.field is not None:
+        return [("init", emitted.init), ("observe", emitted.observe), ("field", emitted.field),
+                ("fjac", emitted.jacobian)]
+    found = [("init", emitted.init), ("step", emitted.step), ("observe", emitted.observe)]
+    return found + ([("jacobian", emitted.jacobian)] if emitted.jacobian is not None else [])
 
 
 class PythonRunner:
@@ -118,8 +124,13 @@ class PythonRunner:
     def __init__(self, emitted, enclosure="lohner"):
         space = {}
         exec(compile(python_source(emitted), f"<emitted {emitted.name}>", "exec"), space)
-        self._init, self._step, self._observe = space["init"], space["step"], space["observe"]
-        self._jacobian = space.get("jacobian")
+        self._init, self._observe = space["init"], space["observe"]
+        if emitted.field is not None:
+            field, fjac, h = space["field"], space["fjac"], emitted.h
+            self._step = lambda s: emit_runtime.implicit_step(field, fjac, s, h)
+            self._jacobian = lambda box: emit_runtime.implicit_jacobian(field, fjac, box, h)
+        else:
+            self._step, self._jacobian = space["step"], space.get("jacobian")
         self.lohner = enclosure == "lohner" and self._jacobian is not None
         self.nc = len(emitted.state) - 1
         self.blocks = emitted.blocks()
@@ -243,6 +254,111 @@ static void trig(double lo, double hi, int sine, double *l, double *h) {
   *l = ol < -1.0 ? -1.0 : ol; *h = oh > 1.0 ? 1.0 : oh; }
 """
 
+C_IMPLICIT = r"""
+/* the implicit midpoint rule (decision E10): z1 = z0 + h X((z0 + z1) / 2, tm), by Newton's method in floats, then
+   Krawczyk's operator K = z - Y g(z) + (I - Y g'(Z)) (Z - z) inside Z proves one solution for each z0 of the box.
+   Under the rounding mode upward. field_ and fjac_ are the world's programs. */
+#define PMUL(l, h, al, ah, c) { if ((c) >= 0.0) { l = -((-(al)) * (c)); h = (ah) * (c); } \
+  else { l = -((-(ah)) * (c)); h = (al) * (c); } }
+static double cmid(double l, double h) { double m = 0.5 * l + 0.5 * h; return m < l ? l : m > h ? h : m; }
+static int finv(int n, const double *a, double *y) {
+  double m[n][2 * n]; int i, j, k;
+  for (i = 0; i < n; i++) for (j = 0; j < 2 * n; j++) m[i][j] = j < n ? a[i * n + j] : (j - n == i ? 1.0 : 0.0);
+  for (k = 0; k < n; k++) { int p = k; double inv;
+    for (i = k + 1; i < n; i++) if (fabs(m[i][k]) > fabs(m[p][k])) p = i;
+    if (m[p][k] == 0.0) return 1;
+    for (j = 0; j < 2 * n; j++) { double x = m[k][j]; m[k][j] = m[p][j]; m[p][j] = x; }
+    inv = 1.0 / m[k][k]; for (j = 0; j < 2 * n; j++) m[k][j] *= inv;
+    for (i = 0; i < n; i++) if (i != k && m[i][k] != 0.0) { double f = m[i][k];
+      for (j = 0; j < 2 * n; j++) m[i][j] -= f * m[k][j]; } }
+  for (i = 0; i < n; i++) for (j = 0; j < n; j++) y[i * n + j] = m[i][n + j];
+  return 0; }
+static void newton_matrix(int n, double half, const double *box, double *lo, double *hi, double *jac) {
+  int i, j; fjac_(box, jac);
+  for (i = 0; i < n; i++) for (j = 0; j < n; j++) { double pl, ph, one = i == j ? 1.0 : 0.0;
+    PMUL(pl, ph, jac[2 * (i * n + j)], jac[2 * (i * n + j) + 1], half);
+    lo[i * n + j] = -(ph - one); hi[i * n + j] = one - pl; } }
+static void implicit_step(int n, double h, const double *s, double *o) {
+  double half = 0.5 * h, tm[2], t1[2], c0[n], z[n], at[2 * n + 2], xs[2 * n], r[n], lo[n * n], hi[n * n],
+    jac[2 * n * n], g[n * n], y[n * n], c[n], gz[2 * n], kc[2 * n], box[2 * n], out[2 * n], tc, size, last = 1.0;
+  int i, j, k, it, inside = 0;
+  tm[0] = -((-s[2 * n]) - half); tm[1] = s[2 * n + 1] + half;
+  t1[0] = -((-s[2 * n]) - h); t1[1] = s[2 * n + 1] + h;
+  for (i = 0; i < n; i++) c0[i] = cmid(s[2 * i], s[2 * i + 1]);
+  tc = cmid(tm[0], tm[1]);
+  for (i = 0; i < n; i++) at[2 * i] = at[2 * i + 1] = c0[i];
+  at[2 * n] = at[2 * n + 1] = tc;
+  field_(at, xs);
+  for (i = 0; i < n; i++) z[i] = c0[i] + h * cmid(xs[2 * i], xs[2 * i + 1]);
+  for (it = 0; it < 60; it++) {
+    for (i = 0; i < n; i++) at[2 * i] = at[2 * i + 1] = 0.5 * (c0[i] + z[i]);
+    field_(at, xs);
+    for (i = 0; i < n; i++) r[i] = z[i] - c0[i] - h * cmid(xs[2 * i], xs[2 * i + 1]);
+    newton_matrix(n, half, at, lo, hi, jac);
+    for (i = 0; i < n * n; i++) g[i] = cmid(lo[i], hi[i]);
+    if (finv(n, g, y)) { bad = 3; return; }
+    for (i = 0; i < n; i++) { c[i] = 0.0; for (j = 0; j < n; j++) c[i] += y[i * n + j] * r[j]; }
+    size = 0.0;
+    for (i = 0; i < n; i++) { z[i] -= c[i]; size = fmax(size, fabs(c[i]) / fmax(fmax(fabs(z[i]), fabs(c0[i])), 1e-300)); }
+    if (size <= 4e-16 || (size >= last && size < 1e-10)) break;
+    last = size; }
+  for (i = 0; i < n; i++) { at[2 * i] = -(0.5 * ((-s[2 * i]) + (-z[i]))); at[2 * i + 1] = 0.5 * (s[2 * i + 1] + z[i]); }
+  at[2 * n] = tm[0]; at[2 * n + 1] = tm[1];
+  field_(at, xs);
+  for (i = 0; i < n; i++) { double pl, ph, l1 = -(s[2 * i + 1] - z[i]);
+    PMUL(pl, ph, xs[2 * i], xs[2 * i + 1], h);
+    gz[2 * i] = -(ph - l1); gz[2 * i + 1] = (z[i] - s[2 * i]) - pl; }
+  for (i = 0; i < n; i++) { double l = z[i], u = z[i], pl, ph, w, tiny;
+    for (j = 0; j < n; j++) { PMUL(pl, ph, gz[2 * j], gz[2 * j + 1], y[i * n + j]); l = -(ph - l); u = u - pl; }
+    kc[2 * i] = l; kc[2 * i + 1] = u;
+    l = fmin(l, z[i]); u = fmax(u, z[i]); w = u - l; tiny = 1e-300 + 0x1p-50 * fabs(z[i]);
+    box[2 * i] = -((-l) + w + tiny); box[2 * i + 1] = u + w + tiny; }
+  for (it = 0; it < 30 && !inside; it++) {
+    for (i = 0; i < n; i++) { at[2 * i] = -(0.5 * ((-s[2 * i]) + (-box[2 * i])));
+      at[2 * i + 1] = 0.5 * (s[2 * i + 1] + box[2 * i + 1]); }
+    newton_matrix(n, half, at, lo, hi, jac);
+    inside = 1;
+    for (i = 0; i < n; i++) { double ol = kc[2 * i], oh = kc[2 * i + 1];
+      for (j = 0; j < n; j++) { double cl = i == j ? 1.0 : 0.0, ch = cl, pl, ph, dl, dh;
+        for (k = 0; k < n; k++) { PMUL(pl, ph, lo[k * n + j], hi[k * n + j], y[i * n + k]); cl = -(ph - cl);
+          ch = ch - pl; }
+        dl = -(z[j] - box[2 * j]); dh = box[2 * j + 1] - z[j];
+        MUL(pl, ph, cl, ch, dl, dh); ADD(ol, oh, ol, oh, pl, ph); }
+      out[2 * i] = ol; out[2 * i + 1] = oh;
+      if (!(box[2 * i] < ol && oh < box[2 * i + 1])) inside = 0; }
+    if (!inside) for (i = 0; i < n; i++) { double l = fmin(box[2 * i], out[2 * i]), u = fmax(box[2 * i + 1],
+        out[2 * i + 1]), w = u - l; box[2 * i] = -((-l) + 0.5 * w); box[2 * i + 1] = u + 0.5 * w; } }
+  if (!inside) bad = 3;
+  for (i = 0; i < 2 * n; i++) o[i] = out[i];
+  o[2 * n] = t1[0]; o[2 * n + 1] = t1[1]; }
+static void implicit_jacobian(int n, double h, const double *s, double *o) {
+  double half = 0.5 * h, z1[2 * n + 2], at[2 * n + 2], lo[n * n], hi[n * n], jac[2 * n * n], g[n * n], y[n * n],
+    il[n * n], ih[n * n], top[n], e = 0.0, d;
+  int i, j, k;
+  implicit_step(n, h, s, z1);
+  for (i = 0; i < n; i++) { at[2 * i] = -(0.5 * ((-s[2 * i]) + (-z1[2 * i])));
+    at[2 * i + 1] = 0.5 * (s[2 * i + 1] + z1[2 * i + 1]); }
+  at[2 * n] = -((-s[2 * n]) - half); at[2 * n + 1] = s[2 * n + 1] + half;
+  newton_matrix(n, half, at, lo, hi, jac);
+  for (i = 0; i < n * n; i++) g[i] = cmid(lo[i], hi[i]);
+  if (finv(n, g, y)) { bad = 3; return; }
+  for (i = 0; i < n; i++) { double row = 0.0;
+    for (j = 0; j < n; j++) { double el = i == j ? 1.0 : 0.0, eh = el, pl, ph;
+      for (k = 0; k < n; k++) { PMUL(pl, ph, lo[k * n + j], hi[k * n + j], y[i * n + k]); el = -(ph - el);
+        eh = eh - pl; }
+      row += fmax(fabs(el), fabs(eh)); }
+    if (row > e) e = row; }
+  if (!(e < 0.5)) bad = 3;
+  d = e / (-(e - 1.0));
+  for (j = 0; j < n; j++) { top[j] = 0.0; for (k = 0; k < n; k++) top[j] = fmax(top[j], fabs(y[k * n + j])); }
+  for (i = 0; i < n * n; i++) { double dt = d * top[i % n]; il[i] = -(dt - y[i]); ih[i] = y[i] + dt; }
+  for (i = 0; i < n; i++) for (j = 0; j < n; j++) { double al = 0.0, ah = 0.0, pl, ph, ql, qh;
+    for (k = 0; k < n; k++) { PMUL(pl, ph, jac[2 * (k * n + j)], jac[2 * (k * n + j) + 1], half);
+      if (k == j) { pl = -((-pl) - 1.0); ph = ph + 1.0; }
+      MUL(ql, qh, il[i * n + k], ih[i * n + k], pl, ph); ADD(al, ah, al, ah, ql, qh); }
+    o[2 * (i * n + j)] = al; o[2 * (i * n + j) + 1] = ah; } }
+"""
+
 C_LOHNER = r"""
 /* Lohner's method (decision E9): the set {x + A r : r in the box}; x' = mid(m), A' = Q of mid(J A), its columns by
    their reach, r' = [A'^-1] (J A) r + [A'^-1] (m - x'), [A'^-1] = C + F C with C = Q^T, ||F|| <= e / (1 - e),
@@ -348,8 +464,14 @@ def _c_function(name, program):
 def c_source(emitted):
     width, seen = 2 * len(emitted.state), 2 * len(emitted.observe.outputs)
     parts = [f"/* the emitted step of {emitted.name}: {emitted.method}, h = {emitted.h!r} s */", C_PRELUDE]
-    for name in _programs(emitted):
-        parts.append(_c_function(name, getattr(emitted, name)))
+    for name, program in _programs(emitted):
+        parts.append(_c_function(name, program))
+    if emitted.field is not None:
+        parts.append(C_IMPLICIT)
+        parts.append(f"static void step_(const double *s, double *o) {{ implicit_step({len(emitted.state) - 1}, "
+                     f"{emitted.h.hex()}, s, o); }}")
+        parts.append(f"static void jacobian_(const double *s, double *o) {{ implicit_jacobian("
+                     f"{len(emitted.state) - 1}, {emitted.h.hex()}, s, o); }}")
     parts.append(f"""
 int init(const double *start, double *state) {{
   int old = fegetround(); bad = 0; fesetround(FE_UPWARD); init_(start, state); fesetround(old); return bad; }}
@@ -415,16 +537,25 @@ def cache_dir():
     return found
 
 
+def c_flags(emitted):
+    """FLAGS, with -O1 for a program of more than 8000 operations and -O0 above 30000: cc's -O2 takes minutes on one
+    function of 70000 lines (the triple pendulum's adjugate), and its gain there is small (decision E11)."""
+    size = sum(len(p.code) for _, p in _programs(emitted))
+    level = "-O2" if size <= 8000 else "-O1" if size <= 30000 else "-O0"
+    return [level if f == "-O2" else f for f in FLAGS]
+
+
 def build_c(emitted):
     """The shared library of the world's C, built once a source: cached by the hash of its source and flags."""
     text = c_source(emitted)
-    digest = hashlib.sha256((text + " ".join(FLAGS)).encode()).hexdigest()[:20]
+    flags = c_flags(emitted)
+    digest = hashlib.sha256((text + " ".join(flags)).encode()).hexdigest()[:20]
     library = cache_dir() / f"world_{digest}.so"
     if not library.exists():
         source = cache_dir() / f"world_{digest}.c"
         source.write_text(text, encoding="utf-8")
         compiler = os.environ.get("CC", "cc")
-        made = subprocess.run([compiler, *FLAGS, str(source), "-o", str(library) + ".tmp", "-lm"],
+        made = subprocess.run([compiler, *flags, str(source), "-o", str(library) + ".tmp", "-lm"],
                               capture_output=True, text=True)
         if made.returncode != 0:
             raise RuntimeError(f"cc failed on the emitted C: {made.stderr.strip()[:400]}")
@@ -477,7 +608,8 @@ class CRunner:
         else:
             failed = self.library.steps(s, n, states, seen)
         if failed:
-            raise ArithmeticError(f"the emitted step {failed} divided by a range holding 0, or took a root below 0")
+            raise ArithmeticError(f"the emitted step {failed} divided by a range holding 0, took a root below 0, "
+                                  "or failed Krawczyk's test (an implicit step not proven unique)")
         w, k = self.width, self.seen
         flat, obs = list(states), list(seen)
         return [flat[i * w:(i + 1) * w] for i in range(n)], [obs[i * k:(i + 1) * k] for i in range(n)]

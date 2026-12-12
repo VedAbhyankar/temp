@@ -75,9 +75,9 @@ def test_the_c_back_end_agrees_with_the_python_back_end():
         assert max(py.states[-1][i], c.states[-1][i]) <= min(py.states[-1][i + 1], c.states[-1][i + 1])
 
 
-def test_an_implicit_world_is_refused_with_its_reason():
-    with pytest.raises(emit.NotEmitted, match="implicit midpoint"):
-        emit.equations(emit.Model(["a"], [], [], S.ZERO, method="implicit-midpoint"))
+def test_an_unknown_integrator_is_refused_with_its_reason():
+    with pytest.raises(emit.NotEmitted, match="forward-euler"):
+        emit.equations(emit.Model(["a"], [], [], S.ZERO, method="forward-euler"))
 
 
 @pytest.mark.skipif(shutil.which("cc") is None, reason="no C compiler")
@@ -97,3 +97,17 @@ def test_the_chaotic_pendulum_loses_its_frame_and_the_regular_ones_keep_theirs()
     found = emit_targets.run(made, "emitted-c").lyapunov()
     assert [lost is None for _, _, lost in found] == [True, True, False]
     assert found[2][1] > 5 * max(found[0][1], found[1][1])
+
+
+def test_the_implicit_hoop_encloses_the_reference_by_krawczyk():
+    import sys
+    sys.path.insert(0, str(ROOT / "tools"))
+    import emit_check
+    form, made = _emitted("worlds/action/catalog/BEAD_ON_A_HOOP.scene")
+    assert made.method == "implicit-midpoint" and made.step is None
+    made.stop_steps = 40
+    done = emit_targets.run(made, "emitted-py")
+    reference = emit_check.reference_states(form, 40, made)
+    for k in range(40):
+        for i in made.compare:
+            assert done.states[k + 1][2 * i] <= reference[k][i] <= done.states[k + 1][2 * i + 1]
