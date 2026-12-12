@@ -74,7 +74,7 @@ shot layout space from 1.5e-06 s to 2e-06 s seconds 11
   camera ease in
   plot v_parallel over z
 
-caption at 3.6 s "Two coils of 1000 A, 1.72 m apart. At each coil the field is {'Electron, 55°'.mirror_ratio} times its value in the middle."
+caption at 3.6 s "Two coils of 1000 A, 1.72 m apart. Along the electrons' lines of force the field at each coil is {'Electron, 55°'.mirror_ratio} times its value in the middle."
 caption at 9 s "Six electrons start in the middle plane: five of 20 eV at 12° to 75° to the field, one of 300 eV."
 caption at 14 s "Each spirals about a line of force. Where the field grows, the spiral tightens and the motion along the line turns back."
 caption at 20 s "Inside the loss cone, {'Electron, 55°'.loss_cone} about the line, no turn comes: the 22° and 12° electrons leave through a coil."

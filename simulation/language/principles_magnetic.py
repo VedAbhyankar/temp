@@ -139,15 +139,53 @@ def _cross(a, b):
     return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
 
 
+def _elliptic(m):
+    """The complete elliptic integrals K(m) and E(m) in binary64, by Gauss's arithmetic-geometric mean."""
+    a, g, c2, power = 1.0, math.sqrt(1.0 - m), m, 0.5
+    total = 0.5 * c2
+    for _ in range(40):
+        a, g, c = 0.5 * (a + g), math.sqrt(a * g), 0.5 * (a - g)
+        power *= 2.0
+        total += power * c * c
+        if abs(c) < 1e-17:
+            break
+    k = math.pi / (2.0 * a)
+    return k, k * (1.0 - total)
+
+
+def _loop_a(loop, x):
+    """A loop's A at x in binary64 (decision A10.2): 2 (mu0 / 4 pi) I beta [(1 - m/2) K(m) - E(m)] / rho^2 (n x d)."""
+    centre, a, current = _floats3(loop.centre), float(loop.radius.value), float(loop.current.value)
+    n = _floats3(loop.axis)
+    d = tuple(p - c for p, c in zip(x, centre))
+    turned = _cross(n, d)
+    rho2 = sum(c * c for c in turned)
+    if rho2 == 0.0:
+        return (0.0, 0.0, 0.0)
+    rho = math.sqrt(rho2)
+    beta2 = a * a + sum(c * c for c in d) + 2.0 * a * rho
+    m = 4.0 * a * rho / beta2
+    k, e = _elliptic(m)
+    size = 2.0 * MU0_OVER_4PI * current * math.sqrt(beta2) * ((1.0 - 0.5 * m) * k - e) / rho2
+    return tuple(size * c for c in turned)
+
+
+def _floats3(vector):
+    return tuple(float(c.value) for c in vector)
+
+
 def _a_other(others, x):
+    """A of the sources other than the poles at x, in binary64: a loop's by its closed form, a magnet's dipole A."""
     from mathematics.quantity import METRE, Quantity
     from mathematics.vector import Vector
 
-    at = Vector(*(Quantity(c, METRE) for c in x))
     total = [0.0, 0.0, 0.0]
     for source in others:
-        a = source.vector_potential_at(at)
-        total = [t + float(c.value) for t, c in zip(total, a)]
+        if hasattr(source, "radius") and hasattr(source, "centre"):
+            a = _loop_a(source, x)
+        else:
+            a = _floats3(source.vector_potential_at(Vector(*(Quantity(c, METRE) for c in x))))
+        total = [t + c for t, c in zip(total, a)]
     return tuple(total)
 
 

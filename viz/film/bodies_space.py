@@ -382,12 +382,21 @@ class BodiesFilm:
     def labels(self, view, proj, clock, u, after):
         w, h = self.width, self.height
         fade = smooth((u - 0.05) / 0.08) * (1.0 - smooth((u - 0.75) / 0.1)) * after
-        found = []
-        for j, name in enumerate(self.read):
+        anchors = []
+        for name in self.read:
             at = render3d.project(view, proj, self.to_scene(self.place(name, clock)), w, h)
+            if at is not None:
+                anchors.append((at, name))
+        if not anchors:
+            return []
+        anchors.sort(key=lambda item: item[0][1])  # top to bottom, so the leaders do not cross
+        column = min(at[0] for at, _ in anchors) - 230 * self.s  # a column of labels left of the charges
+        top = sum(at[1] for at, _ in anchors) / len(anchors) - 0.5 * 38 * self.s * (len(anchors) - 1)
+        found = []
+        for j, (at, name) in enumerate(anchors):
             colour = tuple(round(255 * c) for c in self.fate[name])
-            angle = math.radians(-160.0 + 140.0 * j / max(1, len(self.read) - 1))  # a fan above the charges
-            found.append(("label", at, name, colour, (190 * math.cos(angle), -60 + 150 * math.sin(angle)), fade))
+            offset = ((column - at[0]) / self.s, (top + 38 * self.s * j - at[1]) / self.s - 7)
+            found.append(("label", at, name, colour, offset, fade))
         return found
 
     def quoted(self, text, clock):
