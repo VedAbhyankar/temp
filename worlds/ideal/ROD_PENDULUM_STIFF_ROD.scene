@@ -1,0 +1,14 @@
+scene "A pendulum on an ideal rod, its real rod ten times stiffer"
+  description "The pendulum of ROD_PENDULUM_IDEAL.scene, its real rod ten times stiffer, 10^5 N/m, with a step of 0.25 ms for the rod's ringing. Sound crosses the rod at 577 m/s: theory reads v/c_s = 0.0056 and estimates 0.0107 m, a factor sqrt(10) below the softer rod's 0.034 m; theory --verify measures 0.00076 m, a factor 10 below the softer rod's 0.0075 m. The rod's stretch, its tension over k, sets the error, so the error falls as 1/k, the square of v/c_s."
+  no_evidence "an idealized pendulum with the scenario's own numbers: a rod that does not stretch or bend, its mass in two beads, no air"
+
+tier 10
+
+axes 2
+step 0.00025 s
+planet earth
+theory newtonian
+
+include rod_pendulum with stiffness = 100000 N/m
+
+stop at 2 s

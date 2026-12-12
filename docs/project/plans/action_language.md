@@ -1267,6 +1267,7 @@ largest distance apart of each particle that both forms hold. The programs in `w
 | `INCLINE_FRICTIONLESS` | 0.601 | 0.472 | 0.79 |
 | `SPRING_IDEAL` | 0.00917 | 0.0138 | 1.5 |
 | `ROD_PENDULUM_IDEAL` | 0.034 | 0.00753 | 0.22 |
+| `ROD_PENDULUM_STIFF_ROD` | 0.0107 | 0.000756 | 0.07 |
 | `BOX_RIGID` | 0.38 | 0.000323 | 8.5e-4 |
 | `CHAIN_IDEAL` | 0.252 | 0.224 | 0.89 |
 | `TABLE_PULLEY_IDEAL` | 0.0738 | 0.0147 | 0.20 |
@@ -1357,7 +1358,9 @@ push that crosses the body in L/c_s (Timoshenko and Goodier, chapter 15), the ca
 no impact deforms only by its loads, a strain of order a L/c_s^2, second order. A uniform pull deforms nothing: speed
 alone deforms no body (Galilean invariance). On the incline the box measures 0.00032 m against an estimate of 0.38 m
 (8.5e-4): the weight across the face squeezes it by 0.32 mm. The estimate is an upper bound there, loose by about
-c_s/v. The rod pendulum lies between (0.22): its load, m (g cos theta + v^2/L), changes with the swing.
+c_s/v. The rod pendulum lies between (0.22): its load, m (g cos theta + v^2/L), changes with the swing. A rod ten
+times stiffer (`ROD_PENDULUM_STIFF_ROD`, 10^5 N/m, a step of 0.25 ms) shows the order: the estimate falls by sqrt(10),
+to 0.0107 m, and the measured error by 10, to 0.00076 m (0.07), the square of v/c_s.
 
 I13. A held unilateral constraint with a corner opens where the motion passes the corner. On a table's top, max(y, x)
 >= 0 is held along y = 0; past the edge its value is x, above 0, with no multiplier below 0. The run projected the
