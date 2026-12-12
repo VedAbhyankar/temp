@@ -169,3 +169,10 @@ def test_a_force_that_ends_at_a_moment_starts_a_new_phase_of_the_step():
         for i in made.compare:  # the C back end switches at the same step
             assert max(c.states[-1][2 * i], done.states[-1][2 * i]) <= min(c.states[-1][2 * i + 1],
                                                                            done.states[-1][2 * i + 1])
+
+
+def test_the_uniform_field_steps_by_the_action_and_by_the_world_s_named_integrator():
+    made = _first_steps_hold("worlds/tier3/ZERO_OF_POTENTIAL.scene")
+    assert any("by its action" in line for line in made.listing)
+    made = _first_steps_hold("worlds/tier5/SYMPLECTIC_FALL.scene")
+    assert any("stepped by the World (symplectic euler)" in line for line in made.listing)

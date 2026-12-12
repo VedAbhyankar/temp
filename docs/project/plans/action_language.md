@@ -1437,13 +1437,14 @@ the step of three kinds of body there (`simulation/language/emit_scene.py`):
   v1 = v + (h / 2) (a(x) + a(x1))
   ```
 
-  U is the planet's pull in the ground's coordinates (A5.27), -F . x for each given force (A2.12), and
-  -F . (x1 - x2) for a pair of forces (A2.15).
-- The bodies with a mass in gravitation step together in Tier 5's World (A5.5, A5.7). The scene's integrator steps
-  them: explicit Euler, symplectic Euler or velocity Verlet. The acceleration of body i is a sum over the other bodies j:
+  U is the planet's pull in the ground's coordinates (A5.27), -m g . x for the uniform field (A2.14), -F . x for
+  each given force (A2.12), and -F . (x1 - x2) for a pair of forces (A2.15).
+- The other bodies with a mass step together in Tier 5's World (A5.5, A5.7): the bodies in gravitation, and the
+  bodies of a scene that names its integrator. The scene's integrator steps them: explicit Euler, symplectic Euler
+  or velocity Verlet. The acceleration of body i is the uniform field's g (A2.7) and a sum over the other bodies j:
 
   ```
-  a_i = -sum_j G m_j (x_i - x_j) / |x_i - x_j|^3 (REACH / |x_i - x_j|)^(n - 2)
+  a_i = g - sum_j G m_j (x_i - x_j) / |x_i - x_j|^3 (REACH / |x_i - x_j|)^(n - 2)
   ```
 
   G m_j is the exact product of the two floats, or the body's own G M where the program gives it (A5.43). REACH is
@@ -1509,3 +1510,6 @@ bounds the relative error of a chain of K correctly rounded operations (Higham, 
 Numerical Algorithms*, section 3.1). K is 64 + 2 (n + d) + N for N bodies, which is more than the reference's count.
 The wider enclosure still holds the exact value. With it, the monotone rounding of E2 puts each float of the
 reference inside, at every step.
+
+A body that steps by its action takes its acceleration from the reference's nested duals, which divide m g by m.
+So the emitted step widens that acceleration by gamma_64 times its own size, for the same reason.
