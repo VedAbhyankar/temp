@@ -2072,8 +2072,11 @@ class Scene(
         """Whether the scene has gravitation between bodies, on (A5.8)."""
         return "gravitation" in self._fields and self._on["gravitation"]
 
-    def set_gravitation(self, on):
+    def set_gravitation(self, on, reach=None):
         """Turn on or off the pull of the bodies with a mass on one another (A5.8).
+
+        reach: where a bent power's pull equals Newton's, a length (A5.3); 1 m where not given. It changes
+        nothing in our universe's inverse square.
 
         The pull is Newton's gravitation, beside the scene's field and the bodies' named forces.
         It is a field of the environment, every body with a mass registered to it (A5.15), and
@@ -2093,6 +2096,10 @@ class Scene(
             rate = self.rule("A5.2")  # A5.2, G's rate of change as the universe has it
             inside = self.rule("A5.47")  # A5.47, a body inside a radius, as the universe has it
             self._add_field("gravitation", environment.Gravitation("force", power, rate, inside))
+            if reach is not None:  # A5.3: the bent law matched to Newton's at the scene's reach
+                if reach.dimension != environment.REACH.dimension or not reach.lower > 0.0:  # A5.3: a positive length
+                    raise ValueError(f"gravitation's reach is a positive length, not {reach} (A5.3)")
+                self._fields["gravitation"].reach = reach
             self._fields["gravitation"].at(self._time)  # A5.2: G as it is now
             self._fields_changed()
         elif "gravitation" in self._fields:

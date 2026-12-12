@@ -398,6 +398,7 @@ class Gravitation(Field):
         self.gms = None  # each member's G M where its pull is given by it, else None (A5.43)
         self.bodies = None  # (name, radius or None) for each member, by_radius (A5.47)
         self.held = frozenset()  # pairs of members joined by a contact, by_stuck_pairs (A4.9)
+        self.reach = REACH  # where a bent power's pull equals Newton's (A5.3); a scene may set another
         self.inside_allowed = bool(inside_allowed)  # A5.47: ours refuses; a bend allows
 
     def at(self, time, dt=None):
@@ -497,12 +498,13 @@ class Gravitation(Field):
         return self._g() * m
 
     def _beyond(self, value, r):
-        """`value` times (REACH / r)^(n - 2): itself for the inverse square (A5.3).
+        """`value` times (R / r)^(n - 2), R the field's reach (1 m unless the scene sets it): itself for the
+        inverse square (A5.3).
 
         F = G m1 m2 / r^2 (REACH / r)^(n - 2),  U = -G m1 m2 / r (REACH / r)^(n - 2) / (n - 1)
         """
         for _ in range(self.power - INVERSE_SQUARE):
-            value = value * REACH / r
+            value = value * self.reach / r
         return value
 
     def _per_power(self, energy, r):

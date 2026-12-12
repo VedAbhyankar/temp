@@ -4050,3 +4050,10 @@ nothing refused the run. The registry had no record of the limit: no assumption 
     planet's pull of a `set_planet` scene (A5.27), a sphere whose height is the ground's (A5.21), which the check does not cover here. The energy readings that read `potential_energy` at places inside a radius, which the check covers only where the forces are. Tests written first: `tests/test_tier5_inside_a_planet.py`.
 
     Source: Newton, *Principia*, Book I, Section XII, Props. 70-73 (Motte's translation).
+
+23. The reach of a bent power (2026-12-12, the showcase worlds, decision S3 of
+    `docs/project/plans/action_language.md`). A bent power n of A5.3 gives the pull G m1 m2 / r^2 (R / r)^(n - 2) with
+    R = 1 m, the module constant `REACH`, so a planetary world under the inverse cube pulls 10^-10 of Newton's at
+    10^10 m and nothing orbits. `Gravitation.reach` holds R, `REACH` by default; `Scene.set_gravitation(on, reach)`
+    sets it (A5.3, checked a positive length), and the language's `gravitation` row takes it as the block slot
+    `reach`. Our inverse square does not read R. The action's pair potential (decision A7.1) reads the same R.
