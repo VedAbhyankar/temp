@@ -1254,6 +1254,7 @@ The library is in `worlds/parts/ideal/`:
 | `box` | a block: one coordinate on a face carries its four corners | `box_resolved`: four particles on six stiff springs | `sound` v/c_s |
 | `spring` | a massless linear spring | `spring_resolved`: two beads and a cubic term | `spring_mass` m_s/m, `spring_cubic` k3 A^2/k |
 | `table_pulley` | a block on a table and a hanging load on one coordinate | `table_pulley_resolved`: the string's mass along its path, the wheel's I | `string_mass` m_s/m, `pulley_inertia` I/(m r^2) |
+| `double_pulley` | a load on a movable pulley and a counterweight on one coordinate: 2 d + c = const | `double_pulley_resolved`: both wheels' I | `pulley_inertia` 5 I/(r^2 (m_l + 4 m_c)) |
 
 `world.py theory` reads each small parameter from the run and gives the error that it causes: the leading correction
 times the motion's extent. `world.py theory --verify` runs the resolved form with the same bindings and measures the
@@ -1363,3 +1364,11 @@ string, spread along its path with the hanging piece's weight. The quarter of th
 out of the string's weight, a share of order r/(0.3 m) of the hanging piece's change of energy. Its edges estimate
 0.074 m and verify measures 0.0147 m (0.20); the extent of 1.23 m holds the distance between the block and the load, as
 for the Atwood machine (I7).
+
+I16. The movable pulley's load holds the movable wheel's mass in both forms, so its weight and its inertia in
+translation part neither form from the other; the resolved form adds the two wheels' turning. The movable wheel rolls
+up the string's piece at rest beside it (omega = v/r), and the fixed wheel carries the string at 2 v (omega = 2 v/r):
+5 I/r^2 at the load's speed, against the moving mass m_l + 4 m_c of the load's coordinate. The `small` row writes that
+share, so the term's coefficient of 1 holds. The string's mass is left ideal in both forms: its pieces move at 0, v
+and 2 v, and a resolved string would need each piece's speed. The edge estimates 0.035 m and verify measures 0.032 m
+(0.91).

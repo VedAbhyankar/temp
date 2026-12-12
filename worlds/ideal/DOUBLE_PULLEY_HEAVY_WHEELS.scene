@@ -1,0 +1,14 @@
+scene "A load lifted by a movable pulley on heavy wheels"
+  description "The machine of DOUBLE_PULLEY_IDEAL.scene with wheels of 2e-4 kg m^2. The movable wheel rolls up the string at rest beside it and turns at v/r; the fixed wheel carries the string at 2 v and turns at 2 v/r. The wheels move as 5 I/r^2 = 0.4 kg more at the load's speed, so the load rises at 0.546 m/s^2, 0.273 m in 1 s, and the counterweight drops 0.546 m, 0.032 m short of the ideal one."
+  no_evidence "an idealized machine with the scenario's own numbers: a string with no mass and no stretch, wheels with no friction, no air"
+
+tier 10
+
+axes 2
+step 0.001 s
+planet earth
+theory newtonian
+
+include double_pulley_resolved
+
+stop at 1 s

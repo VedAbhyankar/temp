@@ -431,3 +431,17 @@ def test_the_table_pulleys_block_falls_short_of_the_ideal_by_the_strings_and_whe
     made = language_run.run(pipeline.check(path.read_text(), file=str(path)).form)
     (t, (x, _y)) = regime._named_track(made.scene)["Block"][-1]
     assert abs(x + 0.8 - 0.5 * (0.5 * 9.82 / 1.5) * t**2) < 2e-4  # a = m2 g / (m1 + m2)
+
+
+def test_the_movable_pulley_halves_the_counterweights_burden_and_its_wheels_slow_it_by_their_share():
+    from simulation.language import regime
+    estimated, measured = _verified("DOUBLE_PULLEY_IDEAL")
+    share = 5.0 * 2e-4 / (0.05**2 * (2.0 + 4.0 * 1.2))  # 5 I/r^2 over m_l + 4 m_c
+    assert abs(estimated / share - 0.597) < 0.002  # the extent: the counterweight's drop and the gap to the load
+    # the counterweight's drop at 1 s, ideal minus heavy: (2 m_c - m_l) g t^2 [1/6.8 - 1/7.2] = 0.0321 m
+    assert abs(measured - 0.4 * 9.82 * (1.0 / 6.8 - 1.0 / 7.2)) < 2e-4
+    path = ROOT / "worlds/ideal/DOUBLE_PULLEY_IDEAL.scene"
+    made = language_run.run(pipeline.check(path.read_text(), file=str(path)).form)
+    track = regime._named_track(made.scene)
+    rise, drop = track["Load"][-1][1][1] + 1.0, -0.5 - track["Counter"][-1][1][1]
+    assert abs(drop - 2.0 * rise) < 1e-12 and abs(rise - 0.5 * 0.4 * 9.82 / 6.8) < 2e-4

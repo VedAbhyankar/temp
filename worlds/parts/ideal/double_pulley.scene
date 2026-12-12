@@ -1,0 +1,30 @@
+part "A load on a movable pulley: an ideal string over two ideal pulleys, a mechanical advantage of 2"
+
+# Ideal form. The ceiling is the line y = 0. A fixed pulley of radius r turns at the origin. The string runs from the
+# ceiling at x = -3 r down to a movable pulley, under it, up to the fixed pulley, over it and down to a counterweight.
+# The load hangs from the movable pulley's axle, at x = -2 r; its mass m_load holds the movable pulley's mass. The
+# string has no mass and does not stretch, and the pulleys do not turn with any energy: its length fixes twice the
+# load's drop plus the counterweight's drop, 2 d + c = const, a holonomic constraint that the coordinate `lift`, the
+# load's rise, eliminates. The counterweight drops by 2 lift: it holds the load with half the load's weight. The
+# param inertia describes each real wheel: the ideal form reads it only for its edge. The resolved form is
+# double_pulley_resolved.
+
+param m_load = 2 kg in [0.1 kg, 10 kg]
+param m_counter = 1.2 kg in [0.1 kg, 10 kg]
+param inertia = 0.0002 kg m^2 in [0 kg m^2, 0.01 kg m^2]
+param radius = 0.05 m in [0.02 m, 0.5 m]
+
+coordinate lift
+  start 0 m
+  rate 0 m/s
+particle Load
+  mass m_load
+  place_by (-2 * radius, lift - 1 m)
+particle Counter
+  mass m_counter
+  place_by (radius, -0.5 m - 2 * lift)
+
+idealization massless_pulleys
+  edge pulley_inertia
+  small 5 * inertia / (radius^2 * (m_load + 4 * m_counter))
+  resolved double_pulley_resolved
