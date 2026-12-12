@@ -18,7 +18,7 @@ from simulation.language import action, check as check_module, errors, expand, f
 from simulation.language import printer, tables
 
 ROOT = Path(__file__).resolve().parents[2]
-STAGES = ("lex", "parse", "link", "check", "action", "lower", "run")
+STAGES = ("lex", "parse", "link", "check", "action", "emit", "lower", "run")
 FAILED = "the program has an error"
 FRAGMENT_REASON = "a fragment is checked and not lowered"
 SUPPRESSED_BY_FRAGMENT = ("E604",)
@@ -116,6 +116,17 @@ def action_stage(linked: Linked, *, table=None, checked=None):
     call = next((c for c in made.calls if c.method == "add_action_system"), None)
     return world if call is None else action.decode(call.args["system"].value.args["text"].text)
 
+
+
+def emit_stage(linked: Linked, *, table=None, checked=None):
+    """A checked program to its emitted step (simulation/language/emit.py): the world's equations by symbolic
+    differentiation and one step of its integrator as straight-line interval code. Raises emit.NotEmitted with the
+    reason where the stage does not hold the world yet."""
+    from simulation.language import emit
+    table = table if table is not None else tables.load_constructs()
+    checked = checked if checked is not None else check_stage(linked, table=table)
+    form = lower._Lowering(linked, checked, table).form()
+    return emit.emit_form(form, Path(linked.file).stem if getattr(linked, "file", None) else "the world")
 
 def lower_stage(linked: Linked, *, table=None, checked=None):
     """A checked program to its form: the Scene calls in their order (I1 to I3); Tiers 0 and 1 pass through the action
