@@ -2,7 +2,7 @@
 (simulation/charges.py, simulation/gyration_readings.py):
 
 - "The guiding centre (adiabatic invariants)": a level of theory below the Lorentz force. Each charge's pitch angle,
-  gyroradius r_L and the scale length L_B = |B| / |d|B|/ds| of its line of force; mu = m v_perp^2 / (2 |B|) over the
+  gyroradius r_L and the least scale length L_B = |B| / |grad |B|| at the guiding centres it visits; mu = m v_perp^2 / (2 |B|) over the
   run; the mirror on its line (B_m / B_0) and the loss cone asin(sqrt(B_0 / B_m)); the fate the guiding centre
   predicts beside the fate the run shows.
 - "Magnetic charge (Poincare)": where A11.9 is bent and a pole of strength g sits in the scene, the mechanical angular
@@ -74,7 +74,7 @@ def guiding_centre(scene):
         spread = (high - low) / mean
         ratio = "-" if found["ratio"] is None else _num(found["ratio"], 4)
         cone = "-" if found["loss_cone"] is None else _num(math.degrees(found["loss_cone"]), 4) + " deg"
-        scale = found.get("scale")
+        scale = out.get("scale")
         eps = out["r_L"] / scale if scale else None
         turns = out["mu_turns"]
         at_turns = (max(turns) - min(turns)) / (sum(turns) / len(turns)) if len(turns) > 1 else None

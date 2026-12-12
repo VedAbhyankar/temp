@@ -64,7 +64,7 @@ class BodiesFilm:
         for o in self.bodies:
             out = gyration.outcome(scene, o.id, step)
             self.outcomes[o.name] = out
-            scale = out["mirror"].get("scale")
+            scale = out.get("scale")
             if scale and out["r_L"] / scale > ADIABATIC:
                 self.fate[o.name] = OUTSIDE
             else:

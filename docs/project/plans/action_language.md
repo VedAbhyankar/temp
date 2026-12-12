@@ -1321,7 +1321,8 @@ B2. The guiding centre is a level of theory below the Lorentz force. The princip
 the section "The guiding centre (adiabatic invariants)" (`simulation/gyration_readings.py`,
 `simulation/language/principles_magnetic.py`). For each charge it gives:
 
-- the pitch angle, r_L and the least scale length L_B = |B| / |d|B|/ds| on its line of force;
+- the pitch angle, r_L and the least scale length L_B = |B| / |grad |B|| at the guiding centres that the charge
+  visits (a pole or coil that it never nears does not shorten L_B);
 - the mirror ratio B_m / B_0 of the weaker side, and the loss cone asin(sqrt(B_0 / B_m));
 - the fate that the guiding centre predicts: trapped where sin^2(alpha_0) > B_0 / B_m;
 - the fate of the run: lost where the guiding centre lies past a mirror's place along the line;

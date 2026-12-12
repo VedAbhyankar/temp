@@ -125,11 +125,42 @@ def mirror(scene, centre, step):
     return found
 
 
+SCALE_SAMPLES = 200  # the guiding centres at which scale_along() reads L_B
+
+
+def scale_along(scene, read, count=SCALE_SAMPLES, h=1e-3):
+    """The least scale length L_B = |B| / |grad |B|| at up to `count` of the guiding centres in `read`, spread evenly
+    over the path, with grad |B| by central differences of `h` metres; None where no centre has a defined field. It
+    is read where the charge goes: a pole or a coil that the charge never nears does not shorten it."""
+    stride = max(1, len(read) // count)
+    least = None
+    for r in read[::stride]:
+        here = r["centre"]
+        size = field(scene, here)
+        if size is None:
+            continue
+        sides = []
+        for axis in range(3):
+            pair = []
+            for sign in (1.0, -1.0):
+                at = tuple(c + (sign * h if k == axis else 0.0) for k, c in enumerate(here))
+                b = field(scene, at)
+                pair.append(None if b is None else _norm(b))
+            if None in pair:
+                break
+            sides.append((pair[0] - pair[1]) / (2.0 * h))
+        if len(sides) < 3 or _norm(sides) == 0.0:
+            continue
+        scale = _norm(size) / _norm(sides)
+        least = scale if least is None else min(least, scale)
+    return least
+
+
 def outcome(scene, object_id, step):
     """The body's fate in the mirror through its starting guiding centre, a dict: the predicted fate (trapped where
     sin^2(alpha_0) > B_0 / B_m, else lost), the run's fate (lost where the last place lies past a mirror's place
     along the line, else held), its turning points (sign changes of v_par) with mu at each, and mu's start, and its least, largest and mean while the guiding centre lies inside the mirror (mu_all: over
-    the whole path)."""
+    the whole path), and scale: the least L_B where the guiding centre goes (scale_along)."""
     read = readings(scene, object_id)
     if len(read) < 2:
         return None
@@ -158,7 +189,7 @@ def outcome(scene, object_id, step):
     return {"pitch": alpha, "mirror": found, "predicted": predicted, "run": "lost" if gone else "held", "turns": turns,
             "mu": (mus[0], min(inside), max(inside), sum(inside) / len(inside)), "mu_all": (min(mus), max(mus)),
             "mu_turns": [mu for _t, _z, mu in turning], "r_L": first["r_L"], "B_0": first["B"],
-            "samples": len(read), "last": last}  # fmt: skip
+            "samples": len(read), "last": last, "scale": scale_along(scene, read)}  # fmt: skip
 
 
 def turning_points(read):

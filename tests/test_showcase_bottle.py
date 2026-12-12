@@ -67,6 +67,7 @@ def test_the_mirror_holds_the_charge_outside_the_loss_cone_and_loses_the_one_ins
     assert lost["predicted"] == "lost" and lost["run"] == "lost" and lost["turns"] == 0
     mu0, low, high, _mean = held["mu"]
     assert (high - low) / mu0 < 0.1  # the adiabatic invariant swings within a gyration by a few per cent
+    assert 0.0 < held["r_L"] / held["scale"] < 0.3  # L_B read where the guiding centre goes: the regime holds
     lines = principles_magnetic.guiding_centre(scene)
     assert any("held (as predicted)" in line for line in lines)
     assert any("lost (as predicted)" in line for line in lines)
