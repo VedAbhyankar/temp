@@ -1,0 +1,36 @@
+part "A pendulum on a real rod: two beads on stiff springs"
+
+# Resolved form of rod_pendulum. The rod's mass m_rod is in two beads of m_rod/2 at a third and two thirds of its
+# length. Three segments join the pivot, the beads and the bob. Each segment is a spring of 3 k that pulls when it is
+# longer than length/3 and pushes when it is shorter. Three such springs in a row stretch as one spring of stiffness
+# k, and a push crosses the rod at about c_s = L sqrt(k / m_rod). Springs along the rod alone make a string of beads,
+# free to bend: each bead also has a spring of stiffness k, of length zero, to the midpoint of its two neighbours,
+# which holds the beads on a straight line (the rod's bending stiffness, a discrete second difference). The pivot is
+# at the origin. At the start the rod is at rest at its length, so the bob's weight stretches it and sets it ringing
+# along its length.
+
+param mass = 1 kg in [0.1 kg, 10 kg]
+param m_rod = 0.3 kg in [0.01 kg, 5 kg]
+param length = 1 m in [0.2 m, 5 m]
+param release = 60 deg in [0 deg, 170 deg]
+param stiffness = 10000 N/m in [100 N/m, 10000000 N/m]
+
+anchor Pivot
+  place (0 m, 0 m)
+particle Bead1
+  mass m_rod / 2
+  place (length / 3 * sin(release), 0 m - length / 3 * cos(release))
+  velocity (0 m/s, 0 m/s)
+particle Bead2
+  mass m_rod / 2
+  place (2 * length / 3 * sin(release), 0 m - 2 * length / 3 * cos(release))
+  velocity (0 m/s, 0 m/s)
+particle Bob
+  mass mass
+  place (length * sin(release), 0 m - length * cos(release))
+  velocity (0 m/s, 0 m/s)
+potential segment1 3 / 2 * stiffness * (distance(Bead1, Pivot) - length / 3)^2
+potential segment2 3 / 2 * stiffness * (distance(Bead2, Bead1) - length / 3)^2
+potential segment3 3 / 2 * stiffness * (distance(Bob, Bead2) - length / 3)^2
+potential bend1 1 / 2 * stiffness * ((Bead1.x - Bead2.x / 2)^2 + (Bead1.y - Bead2.y / 2)^2)
+potential bend2 1 / 2 * stiffness * ((Bead2.x - (Bead1.x + Bob.x) / 2)^2 + (Bead2.y - (Bead1.y + Bob.y) / 2)^2)

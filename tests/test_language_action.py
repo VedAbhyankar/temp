@@ -331,3 +331,28 @@ def test_the_springs_edges_estimate_its_error_within_a_factor_of_two():
     estimated, measured = _verified("SPRING_IDEAL")
     assert abs(estimated - (0.05 / 6.0 + 3.0 / 8.0 * 0.1) * 0.2) < 1e-4  # (m_s/(6 m) + 3 k3 A^2/(8 k)) x 0.2 m
     assert 0.5 < measured / estimated < 2.0
+
+
+def test_the_ideal_rods_edge_reads_the_bobs_speed_over_the_speed_of_sound_along_the_rod():
+    import math
+    from simulation.language import regime
+    inference, checked = regime.for_program(ROOT / "worlds/ideal/ROD_PENDULUM_IDEAL.scene")
+    assert not checked.errors
+    (row,) = [r for r in inference.rows if r[1] == "v/c_s"]
+    # the bob at the bottom: omega^2 = 2 g (1 - cos 60) sum(m r) / sum(m r^2) for the beads of 0.15 kg at 1/3 and
+    # 2/3 m and the bob of 1 kg at 1 m; c_s = L sqrt(k / m_rod) = sqrt(10^4 / 0.3) m/s
+    g = 9.81
+    v = math.sqrt(2.0 * g * 0.5 * 1.15 / (1.0 + 0.15 * 5.0 / 9.0))
+    assert abs(row[2] - v / math.sqrt(1e4 / 0.3)) < 0.0002
+
+
+def test_the_real_rod_stretches_by_its_tension_over_its_stiffness_and_swings_slower():
+    import math
+    from simulation.language import regime
+    path = ROOT / "worlds/ideal/ROD_PENDULUM_STRETCHING.scene"
+    made = language_run.run(pipeline.check(path.read_text(), file=str(path)).form)
+    track = regime._named_track(made.scene)["Bob"]
+    # at the bottom the rod holds the bob's weight and its swing, about m (g + v^2/L) = 20 N, over k = 10^4 N/m
+    assert 0.002 < max(math.hypot(*x) for _, x in track) - 1.0 < 0.0035
+    crossings = [t0 + a[0] / (a[0] - b[0]) * (t1 - t0) for (t0, a), (t1, b) in zip(track, track[1:]) if a[0] * b[0] < 0]
+    assert 0.5225 < crossings[0] < 0.5231  # the ideal rod's bob passes the bottom at 0.52211 s
