@@ -24,7 +24,8 @@ import math
 from mathematics import symbolic as S
 from simulation.language.emit import (AXIS_NAMES, Emitted, NotEmitted, Program, _dot, planet_potential)
 
-TERMS = ("uniform field", "planet field", "given force", "pair force", "gravitation", "gravity field", "scheduled field")
+TERMS = ("uniform field", "planet field", "given force", "pair force", "gravitation", "gravity field", "scheduled field",
+         "field switch")
 WORLD_TERMS = ("gravitation", "gravity field")  # the fields the emitted World holds
 WORLD_METHODS = ("explicit euler", "symplectic euler", "velocity verlet")
 POWER_BENDS = {"A5.3", "A1.14"}  # gravitation's power of distance, and four axes (Gauss's law, power d - 1)
@@ -69,6 +70,8 @@ def _bodies(world, made_form):
     for term in world.terms:
         if term.kind not in TERMS:
             raise NotEmitted(f"the term {term.kind}")
+        if term.kind == "field switch" and term.data["name"] != "planet":
+            raise NotEmitted(f"the {term.data['name']} switched on or off")
         if term.kind == "planet field" and term.data.get("centred"):
             raise NotEmitted("a centred planet: the World steps its bodies (decision A7.1)")
     if world.axes > 3 and not gravitation:
@@ -109,6 +112,8 @@ def _bodies(world, made_form):
             out.append((p.name, float(p.mass.value), _floats(p.place), _floats(p.velocity), "by action"))
     if not out:
         raise NotEmitted("no body")
+    if any(t.kind == "field switch" for t in world.terms) and any(b[4] != "by action" for b in out):
+        raise NotEmitted("the planet switched on or off beside a body its action does not step")
     return out
 
 
@@ -125,13 +130,19 @@ def first_step_reaching(moment, dt):
 
 
 def force_phases(world, made_form):
-    """[(first step, {body: [(sign, force floats)]}, {body: [acceleration floats]})]: the given forces in force in each
-    phase of the run, and the scheduled accelerations in force on each body with no mass, earliest moment first; a
-    phase begins at each step where a scheduled force or acceleration begins or ends (A0.26, A2.12, A2.15)."""
+    """[(first step, {body: [(sign, force floats)]}, {body: [acceleration floats]}, planet on)]: the given forces in
+    force in each phase of the run, the scheduled accelerations in force on each body with no mass, earliest moment
+    first, and whether the planet pulls; a phase begins at each step where a scheduled force or acceleration begins or
+    ends, or the planet is switched (A0.26, A2.12, A2.15, A5.15)."""
     dt = next(c.args["dt"].value.to_quantity() for c in made_form.calls if c.method == "set_step_size")
     changes = []  # (first step, order, body, name, sign, floats or None)
     added = []  # (first step, last step or None, moment, order, body, floats): Scene._total_acceleration's terms
+    switches = []  # (first step, order, on): the planet switched on or off (A5.15)
     for order, t in enumerate(world.terms):
+        if t.kind == "field switch":
+            switches.append((0 if t.data["time"] is None else first_step_reaching(t.data["time"].to_quantity(), dt),
+                             order, bool(t.data["on"])))
+            continue
         if t.kind == "scheduled field":
             until = t.data.get("until")
             added.append((first_step_reaching(t.data["time"].to_quantity(), dt),
@@ -144,7 +155,7 @@ def force_phases(world, made_form):
         value = None if t.data["force"] is None else _floats(t.data["force"])
         for i, body in enumerate(t.bodies):
             changes.append((first, order, body, _text(t.data["name"]), 1 if i == 0 else -1, value))
-    starts = {0} | {c[0] for c in changes} | {c[0] for c in added} | {c[1] for c in added if c[1] is not None}
+    starts = {0} | {c[0] for c in changes} | {c[0] for c in switches} | {c[0] for c in added} | {c[1] for c in added if c[1] is not None}
     out = []
     for start in sorted(starts):
         held = {}
@@ -159,11 +170,15 @@ def force_phases(world, made_form):
         for first, last, _, _, body, value in sorted(added, key=lambda c: (c[2], c[3])):
             if first <= start and (last is None or start < last):
                 accelerating.setdefault(body, []).append(value)
-        out.append((start, acting, accelerating))
+        planet = True
+        for first, _, on in sorted(switches):
+            if first <= start:
+                planet = on
+        out.append((start, acting, accelerating, planet))
     return out
 
 
-def _accelerations(world, name, mass, axes, forces=()):
+def _accelerations(world, name, mass, axes, forces=(), planet_on=True):
     """a = -grad U / m of a body stepped by its action, in the variables X0.. (its place); forces: (sign, floats) of
     each given force in force on it."""
     from physics.gravitation.units import PLANETS
@@ -171,7 +186,7 @@ def _accelerations(world, name, mass, axes, forces=()):
     m = S.number(mass)
     potential = S.ZERO
     planet = next((t.data["planet"].text for t in world.terms if t.kind == "planet field"), None)
-    if planet is not None:
+    if planet is not None and planet_on:
         if axes < 2:
             raise NotEmitted("the planet's pull on a line")
         gm, radius = PLANETS[planet]
@@ -326,8 +341,8 @@ def emit_scene(world, made_form, h, name):
     init = Program()
     init.outputs = [init.input(s) for s in state]
     phases = []
-    for first, acting, added in force_phases(world, made_form):
-        laws = {b[0]: _accelerations(world, b[0], b[1], axes, acting.get(b[0], ()))
+    for first, acting, added, planet_on in force_phases(world, made_form):
+        laws = {b[0]: _accelerations(world, b[0], b[1], axes, acting.get(b[0], ()), planet_on)
                 for b in bodies if b[4] == "by action"}
         phases.append((first, _step(world, made_form, bodies, state, laws, pulled, method, power, pulls, sizes, h,
                                     added)))
@@ -348,7 +363,7 @@ def emit_scene(world, made_form, h, name):
         else:
             listing.append(f"{b}: m = {mass!r} kg, in gravitation, stepped by the World ({how})")
     if len(phases) > 1:
-        listing.append("a given force or acceleration begins or ends: a new step program from step " +
+        listing.append("a given force or acceleration begins or ends, or the planet is switched: a new step program from step " +
                        ", ".join(str(first) for first, _ in phases[1:]) + " (A0.26)")
     if pulled:
         listing.append(f"a_i = -sum_(j != i) G m_j (x_i - x_j) / |x_i - x_j|^{power + 1} (REACH = 1 m);  "

@@ -1465,6 +1465,8 @@ holds one step program for each phase, and each back end changes the program at 
 An acceleration added to a body with no mass from a moment (`accelerate`) is a change of the same kind. The
 emitted step adds the given acceleration and each one in force, earliest moment first, as the Scene does. Each sum
 has one rounding, so the reference's float lies inside (E2).
+The planet switched on or off at a moment (`switch planet`) begins a phase too, and the action's step holds the
+planet's pull only in the phases where the planet is on (A5.15).
 
 A charge goes to the Boris step. The stage refuses these worlds, and the reason names the part:
 

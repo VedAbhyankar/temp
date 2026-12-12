@@ -182,6 +182,13 @@ def test_a_scheduled_acceleration_adds_to_the_given_one_from_its_moment():
     assert [first for first, _ in made.phases] == [0, 1000]
 
 
+def test_the_planet_switched_on_or_off_begins_a_phase_of_the_action_s_step():
+    made, done = _holds("worlds/tier3/PULL_SWITCHED_ON_MID_FLIGHT.scene")
+    assert [first for first, _ in made.phases] == [0, 1000]  # off from the start, on from 1 s after 1000 steps
+    low, high = done.windows["w1"]
+    assert low <= 2.0185 <= high  # rising at 10 m/s, free for 1 s, then 10 / g = 1.018 s more
+
+
 def test_the_uniform_field_steps_by_the_action_and_by_the_world_s_named_integrator():
     made = _first_steps_hold("worlds/tier3/ZERO_OF_POTENTIAL.scene")
     assert any("by its action" in line for line in made.listing)
