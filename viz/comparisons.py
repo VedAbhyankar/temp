@@ -139,6 +139,7 @@ class Comparisons:
         if not quiet:
             self.horizon = 1.0
             self.preview_extents = {}
+            self._fit_speed(known=False)  # 1× until the run's length is known
         if self.scene.stop is None:
             return
         if saved is not None and not quiet and self._preview_saved(saved):
@@ -208,13 +209,13 @@ class Comparisons:
                 widened[body_id] = (low, high)
         return widened
 
-    def _fit_speed(self):
+    def _fit_speed(self, known=True):
         """Play a scene at its start at the speed fitted to its run (viz.run_bar.fitting_speed): 1× where the run to
-        the stop takes 2 to 40 s of play at 1×, a run of 2 ms at 0.0002×, one of 7 days at 50000×. A speed the
-        person chose since is kept."""
+        the stop takes 2 to 40 s of play at 1×, a run of 2 ms at 0.0002×, one of 7 days at 50000×; 1× while the
+        run's length is not `known`. A speed the person chose since is kept."""
         if self.scene.time.value != 0.0 or self.speed != getattr(self, "_fitted_speed", 1.0):
             return
-        self._fitted_speed = fitting_speed(self.horizon)
+        self._fitted_speed = fitting_speed(self.horizon) if known else 1.0
         self.time_bar.show_speed(self._fitted_speed)  # the drop-down's choice sets the window's speed
 
     def _rerecord(self):
