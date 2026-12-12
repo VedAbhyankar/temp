@@ -236,9 +236,21 @@ def _to_newtonian(state):
     return dict(state, velocity=[c / state["mass"] for c in state["momentum"]], gamma=1.0)
 
 
+def _to_post_newtonian(state):
+    """For a free particle alone: p = m v (1 + v^2/2c^2) inverted to first order, v = p/m (1 - p^2/(2 m^2 c^2)); a
+    particle in gravitation has the velocity terms of the pairs too, and the runtime solves p = dL/dv by Newton's
+    method (simulation/action_world.py, decision S2)."""
+    p, m = state["momentum"], state["mass"]
+    square = sum(c * c for c in p) / (m * m * tree.C * tree.C)
+    return dict(state, velocity=[c / m * (1.0 - 0.5 * square) for c in p], gamma=1.0 + 0.5 * square)
+
+
 STATE_MAPS = {
     (tree.NEWTONIAN, tree.SPECIAL): ("q and p carry over; v = p/sqrt(m^2 + p^2/c^2)", _to_special),
     (tree.SPECIAL, tree.NEWTONIAN): ("q and p carry over; v = p/m", _to_newtonian),
+    (tree.NEWTONIAN, tree.POST_NEWTONIAN): ("q and p carry over; v solves p = dL_1PN/dv (Newton's method)",
+                                            _to_post_newtonian),
+    (tree.POST_NEWTONIAN, tree.NEWTONIAN): ("q and p carry over; v = p/m", _to_newtonian),
 }
 
 

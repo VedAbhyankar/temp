@@ -928,6 +928,7 @@ class ActionSystem(LagrangianSystem):
         self.multipliers = {}  # decision I1: index -> lambda (floats) at the last accelerations
         self.impacts = []  # decision I1: (t, name, the energy the impact takes in J, the substep h) of each impact
         self.ideal_values = None  # decision I2: (q, q_dot, t) -> {edge: the small parameter}, floats
+        self.gravitation = None  # decision S1: (members, power, metric) of Tier 5's gravitation over the particles
 
     # -- A2: a world written as H(q, p): Hamilton's equations from H itself, one seed a component (A10.2, A10.5)
     def hamiltonian(self, q, p, t):
@@ -1238,6 +1239,8 @@ class ActionSystem(LagrangianSystem):
         """q_dot = M^-1 (p - b), M indefinite where a mass is negative (A2.2 bent). Special-relativistic (free particles
         alone, in Cartesian coordinates): p - b = gamma m v inverted in closed form, v = (p - b)/sqrt(m^2 + |p - b|^2/c^2),
         in whichever arithmetic q and p are given; M moves with v there, so M^-1 (p - b) would not invert it."""
+        if POST_NEWTONIAN in self.kinds:
+            return self._post_newtonian_velocities(q, p, t)
         if "special_relativistic" in self.kinds:
             proven = numbers.is_proven(q)
             par = self.p(proven)
@@ -1260,6 +1263,36 @@ class ActionSystem(LagrangianSystem):
             return super().velocities(q, p, t)
         mass, offset = self.mass_and_offset(q, t)
         return linear.general_solve(mass, [pi - bi for pi, bi in zip(p, offset)])
+
+    def _post_newtonian_velocities(self, q, p, t):
+        """Decision S2: q_dot from p = dL/dq_dot of the first post-Newtonian L, by Newton's method from the Newtonian
+        guess M0^-1 (p - b): L's velocity terms beyond the quadratic are of order v^2/c^2 and G M/(r c^2) of it, so
+        each iteration gains that factor squared; the iterations stop where the correction is below 4e-16 of |q_dot|
+        (floats), or after four (nested duals and ranges, whose spread the last correction bounds)."""
+        proven = numbers.is_proven(q)
+        mass, offset = self.mass_and_offset(q, t)
+        v = linear.solve(mass, [pi - bi for pi, bi in zip(p, offset)])
+        n = len(q)
+        dims = self._dims(q, v, proven)
+        for _ in range(4 if proven else 8):
+            mass = [[None] * n for _ in range(n)]
+            for i in range(n):
+                for j in range(i, n):
+                    inner, outer = numbers.new_tag(proven), numbers.new_tag(proven)
+                    w = list(v)
+                    w[i] = numbers.seeded(w[i], self._unit(proven), inner)
+                    w[j] = numbers.seeded(w[j], self._unit(proven), outer)
+                    value = self.lagrangian(q, w, t)
+                    mass[i][j] = mass[j][i] = numbers.slope(numbers.slope(value, outer, dims["v"][j]), inner,
+                                                            dims["v"][i])
+            residual = [m - pi for m, pi in zip(self.momenta(q, v, t), p)]
+            correction = linear.solve(mass, residual)
+            v = [a - b for a, b in zip(v, correction)]
+            size = max((abs(_number(c)) for c in correction), default=0.0)
+            scale = max((abs(_number(a)) for a in v), default=0.0) or 1.0
+            if not proven and size <= 4e-16 * scale:
+                break
+        return v
 
     def powers(self, q, q_dot, t):
         """[(the subsystem or None, P)]: the power each Rayleigh function takes from the motion, P = q_dot . dR/dq_dot
@@ -1302,7 +1335,49 @@ class ActionSystem(LagrangianSystem):
 
 SPEED_OF_LIGHT = 299792458.0  # m/s, exact (SI 2019)
 ADAPTIVE = "adaptive"  # a world placed on the grid by its states and handed over mid-run (milestone A4)
-VARIANTS = ("newtonian", "special_relativistic")  # the theories of axis one an action world is stepped in
+POST_NEWTONIAN = "post_newtonian"
+VARIANTS = ("newtonian", "special_relativistic", POST_NEWTONIAN)  # the theories of axis one an action world is
+# stepped in (decision S2: post-Newtonian where the world has gravitation by our law)
+
+
+def eih(here, velocities, p, members, kinds):
+    """Decision S2: the terms of order 1/c^2 of the Einstein-Infeld-Hoffmann Lagrangian of the members' gravitation
+    (Einstein, Infeld and Hoffmann, Ann. Math. 39, 65, 1938; Landau and Lifshitz, Fields, section 106, eq. 106.17):
+
+        L_1PN = sum_a m_a v_a^4 / 8c^2
+              + sum_{a<b} (G m_a m_b / 2 r_ab c^2) [3 (v_a^2 + v_b^2) - 7 v_a . v_b - (v_a . n_ab)(v_b . n_ab)]
+              - sum_a sum_{b != a} sum_{c != a} G^2 m_a m_b m_c / (2 c^2 r_ab r_ac)
+
+    A particle's own kinetic term is taken where the particle is post-Newtonian; a pair's or a triple's term where any
+    of its particles is (the coupling lives at the lowest common ancestor, A4.7). Harmonic coordinates; a body held on
+    a path (`place_by`) moves at its path's rate."""
+    pnk = [kind == POST_NEWTONIAN for kind in kinds]
+    c2 = p.c * p.c
+    total = 0.0 * p.joule
+    for k in members:
+        if pnk[k]:
+            v2 = velocities[k].dot(velocities[k])
+            total = total + getattr(p, f"m{k}") * v2 * v2 / (8.0 * c2)
+    distance = {}
+    for a, i in enumerate(members):
+        for j in members[a + 1:]:
+            d = here[i] - here[j]
+            r = numbers.sqrt(d.dot(d))
+            distance[(i, j)] = distance[(j, i)] = r
+            if not (pnk[i] or pnk[j]):
+                continue
+            vi, vj = velocities[i], velocities[j]
+            ni, nj = vi.dot(d) / r, vj.dot(d) / r
+            bracket = 3.0 * (vi.dot(vi) + vj.dot(vj)) - 7.0 * vi.dot(vj) - ni * nj
+            total = total + p.G * getattr(p, f"m{i}") * getattr(p, f"m{j}") / (2.0 * r * c2) * bracket
+    for a in members:
+        for b in members:
+            for c in members:
+                if b == a or c == a or not (pnk[a] or pnk[b] or pnk[c]):
+                    continue
+                total = total - (p.G * p.G * getattr(p, f"m{a}") * getattr(p, f"m{b}") * getattr(p, f"m{c}")
+                                 / (2.0 * c2 * distance[(a, b)] * distance[(a, c)]))
+    return total
 
 
 def build(text):
@@ -1310,8 +1385,9 @@ def build(text):
     a theory of VARIANTS, sharing `variants`, the one its start lies in first (simulation/handover.py)."""
     world = json.loads(text)
     if world.get("theory") != ADAPTIVE:
-        return _build(world, "special_relativistic" if world.get("theory") in ("special", "special_relativistic")
-                      else "newtonian")
+        forced = world.get("theory")
+        return _build(world, "special_relativistic" if forced in ("special", "special_relativistic")
+                      else POST_NEWTONIAN if forced == POST_NEWTONIAN else "newtonian")
     variants = Variants(world)
     from simulation import handover
     start = handover.start_theory(variants["newtonian"], world.get("precision"))
@@ -1393,6 +1469,17 @@ def _build(world, theory):
     planet = next((t["data"]["planet"]["text"] for t in world["terms"] if t["kind"] == "planet field"), None)
     if planet is not None:
         params["gm"], params["radius"] = PLANETS[planet]
+    gravitation = None
+    found = next((t for t in world["terms"] if t["kind"] == "gravitation"), None)
+    if found is not None:  # decision S1: Tier 5's pair potentials over the particles with a mass (A5.8, A5.3, A1.14)
+        from mathematics.metric import METRICS
+        from physics.gravitation.units import G
+        power = (found["data"].get("power") or {}).get("count", 2)
+        params["G"], params["reach"] = G, Quantity(1.0, METRE)
+        if found["data"].get("reach") is not None:  # decision S3: where a bent power's pull equals Newton's (A5.3)
+            params["reach"] = value_of(found["data"]["reach"])
+        gravitation = (tuple(k for k, x in enumerate(world["particles"]) if x["mass"] is not None), power,
+                       METRICS["euclidean"])
     params["joule"] = Quantity(1.0, Dimension(2, -2, mass=1))  # the zero of an energy is 0 J
     params["watt"] = Quantity(1.0, Dimension(2, -3, mass=1))  # the zero of a Rayleigh function is 0 W
     dissipations = [t for t in world["nonvariational"] if t["kind"] == "dissipation"]
@@ -1425,12 +1512,18 @@ def _build(world, theory):
         if planet is not None:
             for name, x in zip(masses, here):
                 total = total + planet_pull(getattr(p, name), x, p.gm, p.radius)
+        if gravitation is not None:
+            total = total + gravitation_u(here, t, p, gravitation)
         return total
 
     kinetic = None
     kinds = tuple(theory) if isinstance(theory, tuple) else (theory,) * len(world["particles"])
     special = "special_relativistic" in kinds
-    if special:
+    pn = POST_NEWTONIAN in kinds
+    if pn and (gravitation is None or gravitation[1] != 2):  # decision S2: the expansion of GR's inverse square
+        raise ValueError("post-Newtonian stepping expands general relativity's weak field about Newton's inverse "
+                         "square in three axes: it needs `gravitation on` with our law (A5.3, A1.14 unbent)")
+    if special or pn:
         params["c"] = Quantity(SPEED_OF_LIGHT, Dimension(1, -1))
     by_hand = None
     if hamiltonians:
@@ -1444,7 +1537,7 @@ def _build(world, theory):
         rows_h.joined = _joined(hamiltonians, coordinate_index)
         by_hand = _legendre(rows_h)
 
-    if extras or special or hamiltonians:
+    if extras or special or hamiltonians or pn:
         def kinetic(q, q_dot, t, p):
             here = places(q, t, p)
             moving = _velocities(places, q, q_dot, t, p)
@@ -1459,6 +1552,8 @@ def _build(world, theory):
                     total = total + m * p.c * p.c * beta2 / (1.0 + numbers.sqrt(1.0 - beta2))
                 else:
                     total = total + 0.5 * m * v.dot(v)
+            if pn:  # decision S2: the first post-Newtonian terms of the particles' gravitation (EIH)
+                total = total + eih(here, inertial, p, gravitation[0], kinds)
             env = context.env(q, t, p, here, moving)
             for tree in extras:
                 total = total + evaluate(tree, env)
@@ -1534,8 +1629,9 @@ def _build(world, theory):
     if special and (rods or holds or world.get("coordinates") or any(x["held"] for x in world["particles"])):
         raise ValueError("special-relativistic stepping holds free particles alone (milestone A4): no constraint, "
                          "coordinate or place_by")
-    if special and method is None:  # A10.9: T is not quadratic in v, so M moves with v and Verlet's split fails
+    if (special or pn) and method is None:  # A10.9: T is not quadratic in v, so M moves with v and Verlet's split fails
         made.method = "implicit-midpoint"
+    made.gravitation = gravitation
     if rayleigh is not None:
         made.coulomb = _coulomb(made, start_q, start_rate)
     return made

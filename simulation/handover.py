@@ -75,7 +75,29 @@ def _reading(system, phase, start=None):
     if hasattr(p, "gm"):
         gm, radius = _float(p.gm), _float(p.radius)
         reading["potential"] = max(gm / (radius + (x[1] if len(x) > 1 else x[0])) for x in places)
+    reading["potential"] = max([reading["potential"]] + _pulls(system, places))
     return reading
+
+
+def _pulls(system, places):
+    """Decision S1: |U|/m at each particle from the world's gravitation over the particles (J/kg, floats; 0 where the
+    world has none): sum over the other members of G m_j / r for the inverse square, G m_j (1 m)^(n-2) / ((n-1) r^(n-1))
+    for a bent power n (A5.3), the law's potential per unit mass."""
+    found = getattr(system, "gravitation", None)
+    out = [0.0] * len(places)
+    if not found:
+        return out
+    members, power, _ = found
+    p = system.p(False)
+    g, reach = _float(p.G), _float(p.reach)
+    for k in members:
+        for j in members:
+            if j == k:
+                continue
+            r = math.dist(places[k], places[j])
+            if r > 0.0:
+                out[k] += g * abs(_float(getattr(p, f"m{j}"))) / r * (reach / r) ** (power - 2) / (power - 1)
+    return out
 
 
 def readings(system, phase, start):
@@ -86,13 +108,14 @@ def readings(system, phase, start):
     q, v, t = [_float(x) for x in s.q], [_float(x) for x in s.q_dot], _float(s.t)
     places, speeds = _places_and_speeds(system, q, v, t)
     p = system.p(False)
+    pulls = _pulls(system, places)
     out = []
     for k, (x, u) in enumerate(zip(places, speeds)):
         reach = math.dist(x, start[k]) if k < len(start) else 0.0
         reading = {"speed": u, "time": t, "mass": abs(_float(getattr(p, system.masses[k]))), "extent": reach or None,
-                   "potential": 0.0}
+                   "potential": pulls[k]}
         if hasattr(p, "gm"):
-            reading["potential"] = _float(p.gm) / (_float(p.radius) + (x[1] if len(x) > 1 else x[0]))
+            reading["potential"] += _float(p.gm) / (_float(p.radius) + (x[1] if len(x) > 1 else x[0]))
         out.append(reading)
     return out
 
@@ -103,7 +126,24 @@ def _start_places(record):
     return _places_and_speeds(system, [_float(x) for x in s.q], [_float(x) for x in s.q_dot], _float(s.t))[0]
 
 
-STEPPED = (tree.NEWTONIAN, tree.SPECIAL)  # the theories of axis one the action steps a particle in
+STEPPED = (tree.NEWTONIAN, tree.SPECIAL, tree.POST_NEWTONIAN)  # the theories of axis one the action steps a
+# particle in (decision S2: post-Newtonian where the world has gravitation by our law)
+
+
+def parents(system):
+    """Decision S2: the theories above Newton's a particle of this world may be handed to. A world with gravitation
+    by our law (the inverse square in three axes) goes to post-Newtonian gravity, whose L holds the kinetic term's
+    first relativistic correction too; a world with a bent law has no expansion of general relativity to go to, so
+    it stays and its stretches outside the domain are reported; a world with no gravitation goes to special
+    relativity."""
+    found = getattr(system, "gravitation", None)
+    if found is None:
+        return (tree.SPECIAL,)
+    return (tree.POST_NEWTONIAN,) if found[1] == 2 and _axes(system) == 3 else ()
+
+
+def _axes(system):
+    return (system.world or {}).get("axes", 3)
 
 
 def _names(system):
@@ -114,17 +154,20 @@ def start_theory(system, share):
     """Each particle's start theory, a tuple: the cheapest of STEPPED whose domain holds the particle's start."""
     q, v = system.start
     places, speeds = _places_and_speeds(system, [_float(x) for x in q], [_float(x) for x in v], 0.0)
-    return tuple(tree.NEWTONIAN if margin(tree.NEWTONIAN, {"speed": u}, share)[0] > 1.0 else tree.SPECIAL
-                 for u in speeds) or (tree.NEWTONIAN,)
+    pulls, above = _pulls(system, places), parents(system)
+    up = above[0] if above else tree.NEWTONIAN
+    return tuple(tree.NEWTONIAN if margin(tree.NEWTONIAN, {"speed": u, "potential": phi}, share)[0] > 1.0 else up
+                 for u, phi in zip(speeds, pulls)) or (tree.NEWTONIAN,)
 
 
-def _target(current, now, then, share):
-    """(the theory a particle goes to or None, the binding Bound or None, margin before, margin after)."""
+def _target(current, now, then, share, above=(tree.SPECIAL,)):
+    """(the theory a particle goes to or None, the binding Bound or None, margin before, margin after); `above` the
+    parents this world may be handed to (parents)."""
     m1, bound = margin(current, now, share)
     m0, _ = margin(current, then, share)
     if m1 <= 1.0 and bound is not None:  # up an edge whose term binds, to a parent the engine steps
         binding = [b for b in grid.domain(grid.Place(current)).bounds(now, share)
-                   if b.value is not None and b.margin <= 1.0 and b.edge[1] in STEPPED]
+                   if b.value is not None and b.margin <= 1.0 and b.edge[1] in STEPPED and b.edge[1] in above]
         if binding:
             bound = min(binding, key=lambda b: b.margin)
             return bound.edge[1], bound, m0, m1
@@ -147,7 +190,7 @@ def check(record, before):
     t0, t1 = before.t, record.phase.t
     goal, entries = list(kinds), []
     for k, current in enumerate(kinds):
-        target, bound, m0, m1 = _target(current, now[k], then[k], share)
+        target, bound, m0, m1 = _target(current, now[k], then[k], share, parents(system))
         mine = margin(current, now[k], share)
         record.validity.append((t1, names[k], current, mine[0],
                                 mine[1].term.parameter.symbol if mine[1] else None))
