@@ -415,20 +415,30 @@ class Clock:
         self._catch_done()
 
     def _ready_for_edit(self):
-        """Before an edit: the live scene is brought up to the playhead where that is quick (EDIT_WAIT) or the recorded
-        run's end is reached; where it would hold the window longer, the playhead is dropped and the edit is made at
-        the live scene's own moment, which the status bar names, the recorded run past it no longer the scene's."""
+        """Before an edit: the live scene is brought up to the playhead, where that is quick (EDIT_WAIT) at once;
+        where it would hold the window longer, the live scene is restored from the recording's snapshot nearest at
+        or before the playhead and stepped the few steps left, so the edit is made at the playhead, which does not
+        jump back. A recording with no snapshot to restore from (or none nearer than the live scene) is stepped."""
         if self._playhead is None or self._adopt_recorded_end():
             return
         owed = self._steps_owed()
-        if not self._step_cost or owed * self._step_cost <= EDIT_WAIT:
-            self._finish_catch_up()
+        if self._step_cost and owed * self._step_cost > EDIT_WAIT:
+            self._restore_near_playhead()
+        self._finish_catch_up()
+
+    def _restore_near_playhead(self):
+        """The live scene becomes a copy of the recording's latest snapshot at or before the playhead, if that is
+        ahead of the live scene (Recording.follows has shown the live trace is a prefix of the recording's)."""
+        record = self.preview_record
+        if record is None:
             return
-        ahead = self._playhead
-        self._drop_playhead()
-        self._say(f"Edited at t = {number(readings.figure(self.scene.time)['value'], 6)} s, where the live scene stood: "
-                  f"stepping it to the {number(ahead, 6)} s shown would have held the window for "
-                  f"{number(owed * self._step_cost, 2)} s.")
+        first = self.scene.objects()[0].id
+        have = len(self.scene.trace(first).time)
+        found = record.snapshot_before(record.samples_to(self._playhead))
+        if found is None or found[0] <= have:
+            return
+        self._catch_timer.stop()
+        self.scene = found[1]
 
     def _adopt_recorded_end(self):
         """With the playhead at the recorded run's end, the live scene becomes a copy of the recorded scene, which
