@@ -150,22 +150,27 @@ def _path_at(history, t):
 
 
 def rest_history(scene, wire, test):
-    """The charge's path seen from the frame moving at its start speed: [(t', place')], each event boosted."""
+    """The charge's path seen from its rest frame at the start: the frame moving at its start velocity V along x,
+    its origin the start event (t = 0, x0), so that t' = gamma (t - V (x - x0) / c^2), x' = x0 + gamma (x - x0 - V t).
+    Returns ([(t', place')], V, gamma)."""
     w, charge, c = _parts(scene, wire, test)
-    V = charge.start[1][0]
+    V, x0 = charge.start[1][0], charge.start[0][0]
     g = _gamma(V, c)
-    return [(g * (t - V * x[0] / (c * c)), (g * (x[0] - V * t), x[1], x[2])) for t, x, *_ in charge.history], V, g
+    return [(g * (t - V * (x[0] - x0) / (c * c)), (x0 + g * (x[0] - x0 - V * t), x[1], x[2]))
+            for t, x, *_ in charge.history], V, g
 
 
 def rest_picture(scene, wire, test, t_rest, boosted=None):
-    """The frame moving at the charge's start speed V at its time t': ions at x0/gamma moving at -V, electrons at
-    rest at gamma x0, the charge's place and path (floats, m)."""
+    """The charge's rest frame at the start (rest_history) at its time t': each charge's worldline boosted
+    (physics/relativity/special/wire.py, worldline_seen, about the start event), so the ions move at -V with their
+    spacing a / gamma and the electrons stand with theirs gamma b; the charge's place and path (floats, m)."""
     w, charge, c = _parts(scene, wire, test)
     path, V, g = boosted or rest_history(scene, wire, test)
-    ions = [(x / g - V * t_rest, y, z) for x, y, z in w.ions]
+    x0 = charge.start[0][0]
+    ions = [(x0 + (x - x0) / g - V * t_rest, y, z) for x, y, z in w.ions]
     lean = 1.0 - w.drift * V / (c * c)
     u = (w.drift - V) / lean
-    electrons = [(x / (g * lean) + u * t_rest, y, z) for x, y, z in w.electrons0]
+    electrons = [(x0 + (x - x0) / (g * lean) + u * t_rest, y, z) for x, y, z in w.electrons0]
     events = [(tp, xp) for tp, xp in path]
     here = _path_at([(tp, xp) for tp, xp in events], t_rest)
     return {"ions": ions, "electrons": electrons, "charge": here,
@@ -201,10 +206,11 @@ def field_lines(scene, wire, test, frame, xs, radii, angles=8, points=48, reach=
         charges = w.charges()
     else:
         g = _gamma(V, c)
+        x0 = charge.start[0][0]
         charges = []
         for q, (x, y, z), u in w.charges():
             lean = 1.0 - u * V / (c * c)
-            charges.append((q, (x / (g * lean), y, z), (u - V) / lean))
+            charges.append((q, (x0 + (x - x0) / (g * lean), y, z), (u - V) / lean))
     lines = []
     for x0 in xs:
         near = _near(charges, x0, reach * w.spacing)
@@ -240,3 +246,48 @@ def _trace(charges, start, c, kind, h, count):
         x = tuple(a + h * sign * b for a, b in zip(x, d))
         line.append(x)
     return line
+
+
+# --- the quotes a caption takes (simulation/language/film.py, READINGS) -------------------------------------------
+
+
+def frame_speed(scene, frame):
+    """The velocity along x of a shot's frame: 0 for the lab, a test charge's start velocity for its rest frame."""
+    if frame is None or frame.get("kind") == "lab":
+        return 0.0
+    return scene.moving_fields.test_charges[frame["of"]].start[1][0]
+
+
+def quote(scene, name, reading, frame, at_lab_time, checks):
+    """A caption's quote `{name.reading}` in a shot's frame: (value, unit), the value a float (an estimate of the
+    run) or a Quantity (a proven range). `at_lab_time` is the lab time of the event the shot shows; `checks` holds
+    frame_check of each test charge by name. A name or a reading the scene has not is refused with a KeyError."""
+    space = scene.moving_fields
+    c = space.speed
+    if name in space.test_charges:
+        charge = space.test_charges[name]
+        check = checks[name]
+        if reading == "F":
+            best = min(charge.history, key=lambda h: abs(h[0] - at_lab_time))
+            return best[3][1], "N"
+        if reading == "r":
+            place = _path_at(charge.history, at_lab_time)
+            wire = next(iter(space.wires.values()))
+            return math.hypot(place[1] - wire.centre[1], place[2] - wire.centre[2]), "m"
+        found = {"F_lab": (check["lab"][1], "N"), "F_rest": (check["rest"][1], "N"), "ratio": (check["ratio"], ""),
+                 "gamma": (check["gamma"], "")}  # fmt: skip
+        if reading in found:
+            return found[reading]
+    elif name in space.wires:
+        wire = space.wires[name]
+        V = frame_speed(scene, frame)
+        if reading == "net":
+            return (Quantity(0.0) if V == 0.0 else relativity_wire.net_line_density(wire.line_density, V, c)), "C/m"
+        if reading == "contraction":
+            return relativity_wire.contraction(wire.drift, c), ""
+        if reading in ("ion_spacing", "electron_spacing"):
+            u, spacing = (0.0, wire.spacing) if reading == "ion_spacing" else (wire.drift, wire.spacing / wire.around)
+            lean = 1.0 - u * V / (c * c)
+            moving = (u - V) / lean
+            return spacing * _gamma(u, c) / _gamma(moving, c), "m"
+    raise KeyError(f"the scene has no quote {{{name}.{reading}}}")

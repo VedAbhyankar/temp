@@ -1,0 +1,516 @@
+"""The 3D film renderer: an offscreen OpenGL 4.1 context (Qt's, PySide6 only) that draws lit spheres, glowing
+ribbons, a glass tube and a ground grid into a floating-point frame, and finishes it as a game engine does: bloom
+in five scales, a cheap depth of field, filmic tone mapping (ACES, Narkowicz's fit), a vignette and a fine grain.
+
+A frame is built by the caller from plain lists: spheres (place, radius, colour, glow), ribbons (a polyline with a
+width and a colour at each place, drawn facing the eye and added to the light), the tube's tint, and a Camera. The
+renderer reads nothing of the scene and computes no physics; frame() returns a QImage the film's overlays are
+painted on. Sizes are in scene units (the film chooses them; the wire film uses micrometres).
+
+The glow, the bloom, the depth of field and the grain are pictures; the numbers a film shows are read from the run.
+"""
+
+import math
+import random
+from array import array
+
+from PySide6.QtGui import QImage, QMatrix4x4, QOffscreenSurface, QOpenGLContext, QSurfaceFormat, QVector3D
+from PySide6.QtOpenGL import (QOpenGLBuffer, QOpenGLFramebufferObject, QOpenGLFramebufferObjectFormat,
+                              QOpenGLShader, QOpenGLShaderProgram, QOpenGLVersionFunctionsFactory,
+                              QOpenGLVersionProfile, QOpenGLVertexArrayObject)  # fmt: skip
+
+GL_FLOAT, GL_TRIANGLES, GL_TEXTURE_2D, GL_TEXTURE0 = 0x1406, 0x0004, 0x0DE1, 0x84C0
+GL_DEPTH_TEST, GL_BLEND, GL_CULL_FACE, GL_SCISSOR_TEST = 0x0B71, 0x0BE2, 0x0B44, 0x0C11
+GL_ONE, GL_ZERO, GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA = 1, 0, 0x0302, 0x0303
+GL_COLOR_BUFFER_BIT, GL_DEPTH_BUFFER_BIT = 0x4000, 0x0100
+GL_LINEAR, GL_CLAMP_TO_EDGE = 0x2601, 0x812F
+GL_TEXTURE_MIN_FILTER, GL_TEXTURE_MAG_FILTER, GL_TEXTURE_WRAP_S, GL_TEXTURE_WRAP_T = 0x2801, 0x2800, 0x2802, 0x2803
+GL_RGBA16F, GL_RGBA8 = 0x881A, 0x8058
+FAR = 4000.0  # the depth written for the sky, scene units
+
+HEADER = "#version 410 core\n"
+
+SPHERE_VS = HEADER + """
+layout(location=0) in vec3 pos; layout(location=1) in vec3 nrm;
+layout(location=2) in vec4 inst; layout(location=3) in vec4 col;
+uniform mat4 view; uniform mat4 proj;
+out vec3 vN; out vec3 vW; out vec4 vC; out float vDepth;
+void main() {
+  vec3 w = inst.xyz + pos * inst.w; vW = w; vN = nrm; vC = col;
+  vec4 v = view * vec4(w, 1.0); vDepth = -v.z; gl_Position = proj * v;
+}"""
+SPHERE_FS = HEADER + """
+in vec3 vN; in vec3 vW; in vec4 vC; in float vDepth;
+uniform vec3 eye; uniform vec3 key; uniform vec3 fill;
+out vec4 o;
+void main() {
+  vec3 n = normalize(vN); vec3 V = normalize(eye - vW); vec3 L = normalize(key);
+  float diff = max(dot(n, L), 0.0); vec3 H = normalize(L + V);
+  float spec = pow(max(dot(n, H), 0.0), 80.0);
+  float fres = pow(1.0 - max(dot(n, V), 0.0), 3.0);
+  vec3 base = vC.rgb;
+  vec3 c = base * (0.06 + 0.9 * diff) + vec3(1.0, 0.97, 0.92) * spec * 0.9;
+  c += base * 0.25 * max(dot(n, normalize(fill)), 0.0) * vec3(0.55, 0.65, 1.0);
+  c += mix(base, vec3(1.0), 0.3) * fres * 0.8;
+  c += base * vC.a * (0.6 + 0.4 * max(dot(n, V), 0.0));
+  o = vec4(c, vDepth);
+}"""
+RIBBON_VS = HEADER + """
+layout(location=0) in vec3 pos; layout(location=1) in vec4 col;
+uniform mat4 view; uniform mat4 proj; out vec4 vC;
+void main() { vC = col; gl_Position = proj * view * vec4(pos, 1.0); }"""
+RIBBON_FS = HEADER + """
+in vec4 vC; out vec4 o; void main() { o = vec4(vC.rgb * vC.a, 0.0); }"""
+TUBE_VS = HEADER + """
+layout(location=0) in vec3 pos; layout(location=1) in vec3 nrm;
+uniform mat4 view; uniform mat4 proj; out vec3 vN; out vec3 vW;
+void main() { vN = nrm; vW = pos; gl_Position = proj * view * vec4(pos, 1.0); }"""
+TUBE_FS = HEADER + """
+in vec3 vN; in vec3 vW; uniform vec3 eye; uniform vec3 tint; uniform float glow; uniform float centre;
+uniform float reach; out vec4 o;
+void main() {
+  vec3 n = normalize(vN); vec3 V = normalize(eye - vW);
+  float fres = pow(1.0 - abs(dot(n, V)), 2.5);
+  float fade = clamp(1.0 - abs(vW.x - centre) / reach, 0.0, 1.0);
+  vec3 c = tint * (0.008 + 0.22 * fres) + tint * glow * (0.05 + 0.6 * fres);
+  o = vec4(c * fade, 0.0);
+}"""
+GROUND_VS = HEADER + """
+layout(location=0) in vec3 pos; uniform mat4 view; uniform mat4 proj; out vec3 vW;
+void main() { vW = pos; gl_Position = proj * view * vec4(pos, 1.0); }"""
+GROUND_FS = HEADER + """
+in vec3 vW; uniform vec3 focus; uniform float cell; uniform vec3 colour; out vec4 o;
+void main() {
+  vec2 g = abs(fract(vW.xz / cell - 0.5) - 0.5) / fwidth(vW.xz / cell);
+  float line = 1.0 - min(min(g.x, g.y), 1.0);
+  vec2 G = abs(fract(vW.xz / (5.0 * cell) - 0.5) - 0.5) / fwidth(vW.xz / (5.0 * cell));
+  float major = 1.0 - min(min(G.x, G.y), 1.0);
+  float d = length(vW.xz - focus.xz);
+  float fade = exp(-d * d / (2.0 * 70.0 * 70.0));
+  o = vec4(colour * (0.35 * line + 0.8 * major) * fade, 0.0);
+}"""
+QUAD_VS = HEADER + """
+out vec2 uv;
+void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); uv = p; gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }"""
+SKY_FS = HEADER + """
+in vec2 uv; uniform float far; uniform vec3 top; uniform vec3 bottom; out vec4 o;
+float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+void main() {
+  vec3 c = mix(bottom, top, smoothstep(0.0, 1.0, uv.y));
+  float r = length(uv - vec2(0.5, 0.55)); c *= 1.0 - 0.35 * r;
+  vec2 cell = floor(uv * vec2(480.0, 270.0)); float s = h(cell);
+  if (s > 0.9965) c += vec3(0.5, 0.55, 0.7) * (s - 0.9965) * 250.0 * h(cell + 7.0);
+  o = vec4(c, far);
+}"""
+DOWN_FS = HEADER + """
+in vec2 uv; uniform sampler2D src; uniform vec2 texel; uniform float threshold; out vec4 o;
+vec3 at(vec2 d) { return texture(src, uv + d * texel).rgb; }
+void main() {
+  vec3 a = at(vec2(-2,-2)), b = at(vec2(0,-2)), c = at(vec2(2,-2)), d = at(vec2(-1,-1)), e = at(vec2(1,-1));
+  vec3 f = at(vec2(-2,0)), g = at(vec2(0,0)), h = at(vec2(2,0)), i = at(vec2(-1,1)), j = at(vec2(1,1));
+  vec3 k = at(vec2(-2,2)), l = at(vec2(0,2)), m = at(vec2(2,2));
+  vec3 s = (d + e + i + j) * 0.125 + (a + c + k + m) * 0.03125 + (b + f + h + l) * 0.0625 + g * 0.125;
+  if (threshold > 0.0) { float br = max(s.r, max(s.g, s.b)); float soft = clamp(br - threshold * 0.5, 0.0, threshold);
+    soft = soft * soft / (4.0 * threshold + 1e-4); s *= max(soft, br - threshold) / max(br, 1e-4); }
+  o = vec4(s, 0.0);
+}"""
+DEPTH_DOWN_FS = HEADER + """
+in vec2 uv; uniform sampler2D src; uniform vec2 texel; out vec4 o;
+void main() { vec4 s = vec4(0.0);
+  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) s += texture(src, uv + vec2(x, y) * texel * 1.5);
+  o = s / 9.0; }"""
+UP_FS = HEADER + """
+in vec2 uv; uniform sampler2D src; uniform vec2 texel; uniform float weight; out vec4 o;
+void main() {
+  vec3 s = texture(src, uv).rgb * 4.0;
+  s += (texture(src, uv + vec2(-1,0) * texel).rgb + texture(src, uv + vec2(1,0) * texel).rgb
+      + texture(src, uv + vec2(0,-1) * texel).rgb + texture(src, uv + vec2(0,1) * texel).rgb) * 2.0;
+  s += texture(src, uv + vec2(-1,-1) * texel).rgb + texture(src, uv + vec2(1,-1) * texel).rgb
+     + texture(src, uv + vec2(-1,1) * texel).rgb + texture(src, uv + vec2(1,1) * texel).rgb;
+  o = vec4(s / 16.0 * weight, 0.0);
+}"""
+FINAL_FS = HEADER + """
+in vec2 uv; uniform sampler2D scene; uniform sampler2D blur; uniform sampler2D bloom;
+uniform float focus; uniform float range; uniform float bokeh; uniform float exposure; uniform float strength;
+uniform float vignette; uniform float seed; uniform float fade; out vec4 o;
+vec3 aces(vec3 x) { return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
+float h(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233)) + seed) * 43758.5453); }
+void main() {
+  vec4 s = texture(scene, uv); vec4 b = texture(blur, uv);
+  float depth = min(s.a, b.a + 0.0);
+  float coc = clamp(abs(s.a - focus) / range, 0.0, 1.0) * bokeh;
+  vec3 c = mix(s.rgb, b.rgb, coc);
+  c += texture(bloom, uv).rgb * strength;
+  c = aces(c * exposure);
+  vec2 q = uv - 0.5; c *= 1.0 - vignette * dot(q, q) * 1.6;
+  c = pow(c, vec3(1.0 / 2.2));
+  c += (h(uv * 1000.0) - 0.5) / 255.0 * 1.5;
+  o = vec4(c * fade, 1.0);
+}"""
+
+
+class Camera:
+    """An eye, the place it looks at, its up, and its vertical field of view in degrees."""
+
+    def __init__(self, eye, target, up=(0.0, 1.0, 0.0), fov=40.0):
+        self.eye, self.target, self.up, self.fov = tuple(eye), tuple(target), tuple(up), fov
+
+    def view(self):
+        m = QMatrix4x4()
+        m.lookAt(QVector3D(*self.eye), QVector3D(*self.target), QVector3D(*self.up))
+        return m
+
+    def projection(self, aspect):
+        m = QMatrix4x4()
+        m.perspective(self.fov, aspect, 0.2, FAR * 1.2)
+        return m
+
+    def distance(self):
+        return math.dist(self.eye, self.target)
+
+
+def _sphere_mesh(rings=20, segments=32):
+    """A unit sphere as triangles: (place, normal) interleaved."""
+    data = array("f")
+    for i in range(rings):
+        t0, t1 = math.pi * i / rings, math.pi * (i + 1) / rings
+        for j in range(segments):
+            p0, p1 = 2.0 * math.pi * j / segments, 2.0 * math.pi * (j + 1) / segments
+            quad = [(t0, p0), (t1, p0), (t1, p1), (t0, p1)]
+            pts = [(math.sin(t) * math.cos(p), math.cos(t), math.sin(t) * math.sin(p)) for t, p in quad]
+            for k in (0, 1, 2, 0, 2, 3):
+                data.extend(pts[k] * 2)
+    return data
+
+
+class Renderer:
+    """The offscreen context, its programs and its frames. One per process; make it after the Qt application."""
+
+    def __init__(self, width, height, samples=8):
+        self.width, self.height = width, height
+        fmt = QSurfaceFormat()
+        fmt.setVersion(4, 1)
+        fmt.setProfile(QSurfaceFormat.OpenGLContextProfile.CoreProfile)
+        self.context = QOpenGLContext()
+        self.context.setFormat(fmt)
+        if not self.context.create():
+            raise RuntimeError("no OpenGL 4.1 context")
+        self.surface = QOffscreenSurface()
+        self.surface.setFormat(self.context.format())
+        self.surface.create()
+        self.context.makeCurrent(self.surface)
+        profile = QOpenGLVersionProfile()
+        profile.setVersion(4, 1)
+        profile.setProfile(QSurfaceFormat.OpenGLContextProfile.CoreProfile)
+        self.gl = QOpenGLVersionFunctionsFactory.get(profile, self.context)
+        self.gl.initializeOpenGLFunctions()
+        self.programs = {
+            name: self._program(vs, fs) for name, (vs, fs) in {
+                "sphere": (SPHERE_VS, SPHERE_FS), "ribbon": (RIBBON_VS, RIBBON_FS), "tube": (TUBE_VS, TUBE_FS),
+                "ground": (GROUND_VS, GROUND_FS), "sky": (QUAD_VS, SKY_FS), "down": (QUAD_VS, DOWN_FS),
+                "depth_down": (QUAD_VS, DEPTH_DOWN_FS), "up": (QUAD_VS, UP_FS), "final": (QUAD_VS, FINAL_FS),
+            }.items()
+        }  # fmt: skip
+        self.quad = QOpenGLVertexArrayObject()
+        self.quad.create()
+        self._spheres_setup()
+        self._ribbons_setup()
+        self.tube = None
+        self.ground = self._static([(-2000.0, 0.0, -2000.0), (2000.0, 0.0, -2000.0), (2000.0, 0.0, 2000.0),
+                                    (-2000.0, 0.0, -2000.0), (2000.0, 0.0, 2000.0), (-2000.0, 0.0, 2000.0)], [])  # fmt: skip
+        self.msaa = self._fbo(width, height, GL_RGBA16F, samples=samples, depth=True)
+        self.hdr = self._fbo(width, height, GL_RGBA16F)
+        self.ldr = self._fbo(width, height, GL_RGBA8)
+        self.blooms = [self._fbo(max(1, width >> k), max(1, height >> k), GL_RGBA16F) for k in range(1, 7)]
+        self.blurs = [self._fbo(width >> 1, height >> 1, GL_RGBA16F), self._fbo(width >> 2, height >> 2, GL_RGBA16F)]
+        self.frame_number = 0
+
+    # --- setup ------------------------------------------------------------------------------------------------
+
+    def _program(self, vs, fs):
+        program = QOpenGLShaderProgram()
+        program.addShaderFromSourceCode(QOpenGLShader.ShaderTypeBit.Vertex, vs)
+        program.addShaderFromSourceCode(QOpenGLShader.ShaderTypeBit.Fragment, fs)
+        if not program.link():
+            raise RuntimeError("a shader did not link: " + program.log())
+        return program
+
+    def _fbo(self, width, height, internal, samples=0, depth=False):
+        fmt = QOpenGLFramebufferObjectFormat()
+        fmt.setInternalTextureFormat(internal)
+        if samples:
+            fmt.setSamples(samples)
+        if depth:
+            fmt.setAttachment(QOpenGLFramebufferObject.Attachment.Depth)
+        fbo = QOpenGLFramebufferObject(width, height, fmt)
+        if not samples:
+            gl = self.gl
+            gl.glBindTexture(GL_TEXTURE_2D, fbo.texture())
+            for key, value in ((GL_TEXTURE_MIN_FILTER, GL_LINEAR), (GL_TEXTURE_MAG_FILTER, GL_LINEAR),
+                               (GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE), (GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE)):  # fmt: skip
+                gl.glTexParameteri(GL_TEXTURE_2D, key, value)
+        return fbo
+
+    def _spheres_setup(self):
+        program = self.programs["sphere"]
+        self.sphere_vao = QOpenGLVertexArrayObject()
+        self.sphere_vao.create()
+        self.sphere_vao.bind()
+        mesh = _sphere_mesh()
+        self.sphere_count = len(mesh) // 6
+        self.sphere_mesh = QOpenGLBuffer()
+        self.sphere_mesh.create()
+        self.sphere_mesh.bind()
+        raw = mesh.tobytes()
+        self.sphere_mesh.allocate(raw, len(raw))
+        program.bind()
+        program.enableAttributeArray(0)
+        program.setAttributeBuffer(0, GL_FLOAT, 0, 3, 24)
+        program.enableAttributeArray(1)
+        program.setAttributeBuffer(1, GL_FLOAT, 12, 3, 24)
+        self.instances = QOpenGLBuffer()
+        self.instances.setUsagePattern(QOpenGLBuffer.UsagePattern.StreamDraw)
+        self.instances.create()
+        self.instances.bind()
+        self.instances.allocate(4 * 8 * 16)
+        program.enableAttributeArray(2)
+        program.setAttributeBuffer(2, GL_FLOAT, 0, 4, 32)
+        program.enableAttributeArray(3)
+        program.setAttributeBuffer(3, GL_FLOAT, 16, 4, 32)
+        self.gl.glVertexAttribDivisor(2, 1)
+        self.gl.glVertexAttribDivisor(3, 1)
+        self.sphere_vao.release()
+
+    def _ribbons_setup(self):
+        program = self.programs["ribbon"]
+        self.ribbon_vao = QOpenGLVertexArrayObject()
+        self.ribbon_vao.create()
+        self.ribbon_vao.bind()
+        self.ribbon_buffer = QOpenGLBuffer()
+        self.ribbon_buffer.setUsagePattern(QOpenGLBuffer.UsagePattern.StreamDraw)
+        self.ribbon_buffer.create()
+        self.ribbon_buffer.bind()
+        self.ribbon_buffer.allocate(4 * 7 * 6)
+        program.bind()
+        program.enableAttributeArray(0)
+        program.setAttributeBuffer(0, GL_FLOAT, 0, 3, 28)
+        program.enableAttributeArray(1)
+        program.setAttributeBuffer(1, GL_FLOAT, 12, 4, 28)
+        self.ribbon_vao.release()
+
+    def _static(self, places, normals):
+        """A VAO of triangles: places, and normals when given (attribute 1)."""
+        vao = QOpenGLVertexArrayObject()
+        vao.create()
+        vao.bind()
+        buffer = QOpenGLBuffer()
+        buffer.create()
+        buffer.bind()
+        data = array("f")
+        for k, p in enumerate(places):
+            data.extend(p)
+            if normals:
+                data.extend(normals[k])
+        raw = data.tobytes()
+        buffer.allocate(raw, len(raw))
+        stride = 24 if normals else 12
+        program = self.programs["tube"]  # any program sets a location's pointer; the locations are the layouts'
+        program.bind()
+        program.enableAttributeArray(0)
+        program.setAttributeBuffer(0, GL_FLOAT, 0, 3, stride)
+        if normals:
+            program.enableAttributeArray(1)
+            program.setAttributeBuffer(1, GL_FLOAT, 12, 3, stride)
+        vao.release()
+        return vao, len(places), buffer
+
+    def set_tube(self, x0, x1, radius, sides=48):
+        """The glass tube along x from x0 to x1 at `radius`, around the axis y = z = 0."""
+        places, normals = [], []
+        for j in range(sides):
+            a0, a1 = 2.0 * math.pi * j / sides, 2.0 * math.pi * (j + 1) / sides
+            n0, n1 = (0.0, math.cos(a0), math.sin(a0)), (0.0, math.cos(a1), math.sin(a1))
+            p = [(x0, radius * n0[1], radius * n0[2]), (x1, radius * n0[1], radius * n0[2]),
+                 (x1, radius * n1[1], radius * n1[2]), (x0, radius * n1[1], radius * n1[2])]  # fmt: skip
+            n = [n0, n0, n1, n1]
+            for k in (0, 1, 2, 0, 2, 3):
+                places.append(p[k])
+                normals.append(n[k])
+        self.tube = self._static(places, normals)
+
+    # --- a frame ----------------------------------------------------------------------------------------------
+
+    def _ribbon_data(self, ribbons, camera):
+        """Ribbons as triangles facing the eye: each ribbon a list of (place, half-width, (r, g, b, a))."""
+        data = array("f")
+        ex, ey, ez = camera.eye
+        for ribbon in ribbons:
+            for (p0, w0, c0), (p1, w1, c1) in zip(ribbon, ribbon[1:]):
+                tx, ty, tz = p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]
+                vx, vy, vz = 0.5 * (p0[0] + p1[0]) - ex, 0.5 * (p0[1] + p1[1]) - ey, 0.5 * (p0[2] + p1[2]) - ez
+                sx, sy, sz = ty * vz - tz * vy, tz * vx - tx * vz, tx * vy - ty * vx
+                n = math.sqrt(sx * sx + sy * sy + sz * sz)
+                if n == 0.0:
+                    continue
+                sx, sy, sz = sx / n, sy / n, sz / n
+                a = (p0[0] - sx * w0, p0[1] - sy * w0, p0[2] - sz * w0)
+                b = (p0[0] + sx * w0, p0[1] + sy * w0, p0[2] + sz * w0)
+                c = (p1[0] + sx * w1, p1[1] + sy * w1, p1[2] + sz * w1)
+                d = (p1[0] - sx * w1, p1[1] - sy * w1, p1[2] - sz * w1)
+                for place, colour in ((a, c0), (b, c0), (c, c1), (a, c0), (c, c1), (d, c1)):
+                    data.extend(place)
+                    data.extend(colour)
+        return data
+
+    def draw(self, camera, spheres, ribbons=(), tube=None, ground=None, viewport=None, sky=None):
+        """Draw into the frame's multisampled buffer, within `viewport` (x, y, w, h in pixels from the bottom left;
+        the whole frame when None). spheres: [(x, y, z, radius, r, g, b, glow)]; ribbons: see _ribbon_data;
+        tube: (tint (r, g, b), glow, centre x, reach) or None; ground: (height, cell, colour, focus) or None."""
+        gl = self.gl
+        x, y, w, h = viewport or (0, 0, self.width, self.height)
+        self.msaa.bind()
+        gl.glViewport(x, y, w, h)
+        gl.glEnable(GL_SCISSOR_TEST)
+        gl.glScissor(x, y, w, h)
+        gl.glClearColor(0.0, 0.0, 0.0, FAR)
+        gl.glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT)
+        view, proj = camera.view(), camera.projection(w / h)
+        top, bottom = sky or ((0.010, 0.016, 0.040), (0.030, 0.026, 0.060))
+        gl.glDisable(GL_DEPTH_TEST)
+        program = self.programs["sky"]
+        program.bind()
+        program.setUniformValue1f("far", FAR)
+        program.setUniformValue("top", QVector3D(*top))
+        program.setUniformValue("bottom", QVector3D(*bottom))
+        self.quad.bind()
+        gl.glDrawArrays(GL_TRIANGLES, 0, 3)
+        self.quad.release()
+        gl.glEnable(GL_DEPTH_TEST)
+        gl.glDisable(GL_BLEND)
+        if spheres:
+            data = array("f")
+            for s in spheres:
+                data.extend(s)
+            raw = data.tobytes()
+            program = self.programs["sphere"]
+            program.bind()
+            program.setUniformValue("view", view)
+            program.setUniformValue("proj", proj)
+            program.setUniformValue("eye", QVector3D(*camera.eye))
+            program.setUniformValue("key", QVector3D(0.45, 0.85, 0.55))
+            program.setUniformValue("fill", QVector3D(-0.5, -0.6, -0.4))
+            self.sphere_vao.bind()
+            self.instances.bind()
+            self.instances.allocate(raw, len(raw))
+            gl.glDrawArraysInstanced(GL_TRIANGLES, 0, self.sphere_count, len(spheres))
+            self.sphere_vao.release()
+        gl.glEnable(GL_BLEND)
+        gl.glBlendFuncSeparate(GL_ONE, GL_ONE, GL_ZERO, GL_ONE)  # light adds; the depth in alpha is kept
+        gl.glDepthMask(False)
+        if ground is not None:
+            height, cell, colour, focus = ground
+            program = self.programs["ground"]
+            program.bind()
+            m = QMatrix4x4(view)
+            m.translate(0.0, height, 0.0)
+            program.setUniformValue("view", m)
+            program.setUniformValue("proj", proj)
+            program.setUniformValue("focus", QVector3D(focus[0], 0.0, focus[2]))
+            program.setUniformValue1f("cell", cell)
+            program.setUniformValue("colour", QVector3D(*colour))
+            vao, count, _ = self.ground
+            vao.bind()
+            gl.glDrawArrays(GL_TRIANGLES, 0, count)
+            vao.release()
+        if tube is not None and self.tube is not None:
+            tint, glow, centre, reach = tube
+            program = self.programs["tube"]
+            program.bind()
+            program.setUniformValue("view", view)
+            program.setUniformValue("proj", proj)
+            program.setUniformValue("eye", QVector3D(*camera.eye))
+            program.setUniformValue("tint", QVector3D(*tint))
+            program.setUniformValue1f("glow", glow)
+            program.setUniformValue1f("centre", centre)
+            program.setUniformValue1f("reach", reach)
+            vao, count, _ = self.tube
+            vao.bind()
+            gl.glDrawArrays(GL_TRIANGLES, 0, count)
+            vao.release()
+        data = self._ribbon_data(ribbons, camera)
+        if data:
+            raw = data.tobytes()
+            program = self.programs["ribbon"]
+            program.bind()
+            program.setUniformValue("view", view)
+            program.setUniformValue("proj", proj)
+            self.ribbon_vao.bind()
+            self.ribbon_buffer.bind()
+            self.ribbon_buffer.allocate(raw, len(raw))
+            gl.glDrawArrays(GL_TRIANGLES, 0, len(data) // 7)
+            self.ribbon_vao.release()
+        gl.glDepthMask(True)
+        gl.glDisable(GL_BLEND)
+        gl.glDisable(GL_SCISSOR_TEST)
+        return view, proj
+
+    def _pass(self, program, target, sources, **uniforms):
+        gl = self.gl
+        target.bind()
+        gl.glViewport(0, 0, target.width(), target.height())
+        program.bind()
+        for k, (name, texture) in enumerate(sources):
+            gl.glActiveTexture(GL_TEXTURE0 + k)
+            gl.glBindTexture(GL_TEXTURE_2D, texture)
+            program.setUniformValue1i(name, k)
+        for name, value in uniforms.items():
+            if isinstance(value, tuple):
+                program.setUniformValue(name, *value)
+            else:
+                program.setUniformValue1f(name, float(value))
+        self.quad.bind()
+        gl.glDrawArrays(GL_TRIANGLES, 0, 3)
+        self.quad.release()
+
+    def finish(self, focus=60.0, range_=60.0, bokeh=0.0, exposure=1.0, bloom=0.9, vignette=0.6, fade=1.0):
+        """Resolve, bloom, depth of field and tone map; the frame as a QImage (RGB32). `focus` and `range_` are in
+        scene units of depth from the eye; `bokeh` the blur's share at full defocus (0: none)."""
+        gl = self.gl
+        QOpenGLFramebufferObject.blitFramebuffer(self.hdr, self.msaa)
+        gl.glDisable(GL_DEPTH_TEST)
+        down = self.programs["down"]
+        source = self.hdr
+        for k, target in enumerate(self.blooms):
+            self._pass(down, target, [("src", source.texture())],
+                       texel=(1.0 / source.width(), 1.0 / source.height()), threshold=1.0 if k == 0 else 0.0)  # fmt: skip
+            source = target
+        up = self.programs["up"]
+        gl.glEnable(GL_BLEND)
+        gl.glBlendFunc(GL_ONE, GL_ONE)
+        for small, big in zip(self.blooms[::-1], self.blooms[-2::-1]):
+            self._pass(up, big, [("src", small.texture())], texel=(1.0 / small.width(), 1.0 / small.height()),
+                       weight=1.0)  # fmt: skip
+        gl.glDisable(GL_BLEND)
+        depth_down = self.programs["depth_down"]
+        source = self.hdr
+        for target in self.blurs:
+            self._pass(depth_down, target, [("src", source.texture())],
+                       texel=(1.0 / source.width(), 1.0 / source.height()))  # fmt: skip
+            source = target
+        self.frame_number += 1
+        self._pass(self.programs["final"], self.ldr,
+                   [("scene", self.hdr.texture()), ("blur", self.blurs[-1].texture()), ("bloom", self.blooms[0].texture())],
+                   focus=focus, range=range_, bokeh=bokeh, exposure=exposure, strength=bloom, vignette=vignette,
+                   seed=random.random() * 100.0 if self.frame_number else 0.0, fade=fade)  # fmt: skip
+        gl.glFinish()
+        return self.ldr.toImage().convertToFormat(QImage.Format.Format_RGB32)
+
+
+def project(view, proj, place, width, height, viewport=None):
+    """A place's pixel (x from the left, y from the top) and its depth in front of the eye, or None behind it."""
+    x0, y0, w, h = viewport or (0, 0, width, height)
+    v = view.map(QVector3D(*place))
+    if v.z() >= -1e-6:
+        return None
+    clip = proj.map(v)
+    return (x0 + (clip.x() * 0.5 + 0.5) * w, height - (y0 + (clip.y() * 0.5 + 0.5) * h), -v.z())

@@ -27,7 +27,8 @@ model_error   = "model" 'error' STRING expr "by" STRING "from" STRING NEWLINE ;
 laws          = "laws" NAME { NAME } NEWLINE ;
 
 film          = "film" [ 'fps' INTEGER ] [ 'size' INTEGER 'x' INTEGER ] NEWLINE ;
-shot          = "shot" 'layout' NAME "from" expr "to" expr 'seconds' NUMBER NEWLINE ;
+shot          = "shot" 'layout' NAME "from" expr "to" expr 'seconds' NUMBER NEWLINE [ block ] ;
+(* the block of a space shot holds view lines: camera, frame, split, table (simulation/language/film.py) *)
 caption       = "caption" "at" expr STRING NEWLINE ;
 still         = "still" "at" expr NEWLINE ;
 
@@ -96,5 +97,5 @@ The lexer takes the longest match. On a tie, the class that is first in this tab
 | `LABEL` | `[0-9]+[a-z][a-z0-9]*` | `13b`, `11a` |
 | `identifier` | `[A-Za-z_][A-Za-z0-9_]*` | `Ball`, `surface_pull`, `m` |
 | `STRING` | `"([^"\\\n]\|\\"\|\\\\)*"` | `"Cue ball"`, `"the \"long\" plank"` |
-| `operator` | `\+-\|\+\|-\|\*\|/\|\^\|\(\|\)\|\[\|\]\|,\|:\|\.\|=` | `+-`, `+`, `-`, `*`, `/`, `^`, `(`, `)`, `[`, `]`, `,`, `:`, `.`, `=` |
+| `operator` | `\+-\|\+\|-\|\*\|/\|\^\|\(\|\)\|\[\|\]\|,\|:\|\.\|=\|\\|` | `+-`, `+`, `-`, `*`, `/`, `^`, `(`, `)`, `[`, `]`, `,`, `:`, `.`, `=`, `\|` |
 | `COMMENT` | `#[^\n]*` | `# a comment` |

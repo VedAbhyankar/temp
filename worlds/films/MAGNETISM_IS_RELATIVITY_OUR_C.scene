@@ -25,3 +25,35 @@ test_charge "Muon"
   velocity (20000 m/s, 0 m/s, 0 m/s)
 
 stop at 2e-09 s
+
+film fps 60 size 1920 x 1080
+
+shot layout space from 0 s to 2e-09 s seconds 9
+  camera orbit around (-6e-06 m, 1e-06 m, 0 m) radius 3e-05 m from -80 deg to -20 deg elevation 10 deg to 22 deg
+  camera ease in_out
+
+shot layout space from 0 s to 1e-15 s seconds 3
+  camera follow "Muon" offset (-6e-06 m, 3.2e-06 m, 8.5e-06 m)
+  camera ease in
+  frame lab to rest of "Muon"
+
+shot layout space from 0 s to 1.99e-09 s seconds 8
+  camera follow "Muon" offset (-6e-06 m, 3.2e-06 m, 8.5e-06 m)
+  frame rest of "Muon"
+
+shot layout space from 1.99e-09 s to 2e-09 s seconds 7
+  camera orbit around "Muon" radius 1.6e-05 m from 30 deg to 60 deg elevation 15 deg to 25 deg
+  camera ease in
+  frame rest of "Muon"
+
+caption at 3.4 s "Our world: light at 299 792 458 m/s. The same wire, the same muon, the same 20 km/s."
+caption at 7.6 s "The magnetic pull is a hundred million times weaker. The path stays straight."
+caption at 12.2 s "Ride with the muon: the spacings change by {Wire.contraction}. Nothing to see."
+caption at 16.4 s "Yet in the muon's frame the wire carries {Wire.net}, and it pulls."
+caption at 20.2 s "A copper wire with 10 A: electrons drift at 0.74 mm/s, a contraction of 3.0 × 10⁻²⁴."
+caption at 23.4 s "A metre of it holds 8.5 × 10²² free electrons: one spare charge every 2 m. That is magnetism."
+
+still at 2 s
+still at 6 s
+still at 14 s
+still at 22 s

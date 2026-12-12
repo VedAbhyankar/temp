@@ -26,3 +26,45 @@ test_charge "Muon"
   velocity (20000 m/s, 0 m/s, 0 m/s)
 
 stop at 2e-09 s
+
+film fps 60 size 1920 x 1080
+
+shot layout space from 0 s to 1e-15 s seconds 4
+  camera orbit around (-6e-06 m, 1e-06 m, 0 m) radius 3.4e-05 m from -70 deg to -60 deg elevation 24 deg to 22 deg
+
+shot layout space from 0 s to 2e-09 s seconds 20
+  camera orbit around (-6e-06 m, 1e-06 m, 0 m) radius 2.6e-05 m from -60 deg to 8 deg elevation 22 deg to 9 deg
+  camera ease in_out
+
+shot layout space from 0 s to 1e-15 s seconds 3
+  camera follow "Muon" offset (-6e-06 m, 3.2e-06 m, 8.5e-06 m)
+  camera ease in
+  frame lab to rest of "Muon"
+
+shot layout space from 0 s to 1.45e-09 s seconds 18
+  camera follow "Muon" offset (-6e-06 m, 3.2e-06 m, 8.5e-06 m)
+  frame rest of "Muon"
+
+shot layout space from 0 s to 1.45e-09 s seconds 16
+  split lab | rest of "Muon"
+  table frames of "Muon"
+
+caption at 4.3 s "A wire: copper ions at rest, and blue electrons drifting along it at 20 km/s."
+caption at 9.2 s "As much plus as minus per metre. In this frame the wire is neutral."
+caption at 14 s "A negative muon flies beside it at the same 20 km/s. Light here is slowed to 30 km/s."
+caption at 19.2 s "No magnetic field is put in. The charges' own fields push the muon in: {Muon.F}."
+caption at 24.3 s "Ride with the muon: in its own frame it starts at rest, so no magnetic force can act on it."
+caption at 28 s "Now the ions move, {Wire.ion_spacing} apart. The electrons stand still, {Wire.electron_spacing} apart."
+caption at 35 s "More plus than minus: the wire carries {Wire.net}, and the pull is electric."
+caption at 42 s "At the start the push is {Muon.F_rest}: gamma = {Muon.gamma} times the push in the lab."
+caption at 45.3 s "One push, told two ways: magnetic in the lab, electric in the muon's frame."
+caption at 52 s "From the run: F' / (gamma F) = {Muon.ratio}. Magnetism is relativity."
+
+still at 2 s
+still at 12 s
+still at 22 s
+still at 25.5 s
+still at 36 s
+still at 44 s
+still at 50 s
+still at 58 s

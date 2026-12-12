@@ -6,7 +6,7 @@ A construct is a line that starts with its word. Its slots are the values on the
 
 ## Index
 
-[`axes`](#axes) [`step`](#step) [`integrator`](#integrator) [`planet`](#planet) [`accelerate`](#accelerate) [`clock`](#clock) [`body`](#body) [`rest`](#rest) [`metric`](#metric) [`path`](#path) [`curve`](#curve) [`force`](#force) [`pair`](#pair) [`third_law`](#third_law) [`frame`](#frame) [`gravity`](#gravity) [`switch`](#switch) [`unregister`](#unregister) [`heat_bath`](#heat_bath) [`collisions`](#collisions) [`restitution`](#restitution) [`rocket`](#rocket) [`gravitation`](#gravitation) [`spring`](#spring) [`remove_spring`](#remove_spring) [`formulation`](#formulation) [`phase_patch`](#phase_patch) [`torque`](#torque) [`body_in_space`](#body_in_space) [`static`](#static) [`friction`](#friction) [`solver`](#solver) [`joint`](#joint) [`rope`](#rope) [`pulley`](#pulley) [`iterations`](#iterations) [`warm_starting`](#warm_starting) [`position_correction`](#position_correction) [`error_frame`](#error_frame) [`rest_age`](#rest_age) [`chain`](#chain) [`slinky`](#slinky) [`contact_spring`](#contact_spring) [`dashpot`](#dashpot) [`drive`](#drive) [`string`](#string) [`pluck`](#pluck) [`system`](#system) [`twin`](#twin) [`phase_cloud`](#phase_cloud) [`section`](#section) [`theory`](#theory) [`particle`](#particle) [`anchor`](#anchor) [`coordinate`](#coordinate) [`constraint`](#constraint) [`potential`](#potential) [`lagrangian`](#lagrangian) [`hamiltonian`](#hamiltonian) [`dissipation`](#dissipation) [`subsystem`](#subsystem) [`electrostatics`](#electrostatics) [`charge_magnetism`](#charge_magnetism) [`share_charge`](#share_charge) [`electric_field`](#electric_field) [`magnetic_field`](#magnetic_field) [`point_charge`](#point_charge) [`shell`](#shell) [`wire`](#wire) [`loop`](#loop) [`magnet`](#magnet) [`monopole`](#monopole) [`bar_on_rails`](#bar_on_rails) [`carry_magnet`](#carry_magnet) [`copper_tube`](#copper_tube) [`ring`](#ring) [`lenz_sign`](#lenz_sign) [`field_grid`](#field_grid) [`field_source`](#field_source) [`probe`](#probe) [`moving_charge`](#moving_charge) [`field_formulation`](#field_formulation) [`speed_of_light`](#speed_of_light) [`optical_table`](#optical_table) [`ray`](#ray) [`beam`](#beam) [`lens`](#lens) [`mirror`](#mirror) [`driven_charge`](#driven_charge) [`prism`](#prism) [`slab`](#slab) [`drop`](#drop) [`hot_road`](#hot_road) [`fermat_path`](#fermat_path) [`wave_bench`](#wave_bench) [`slit`](#slit) [`double_slit`](#double_slit) [`disc`](#disc) [`gap`](#gap) [`plates`](#plates) [`film_wedge`](#film_wedge) [`newtons_rings`](#newtons_rings) [`coating`](#coating) [`gas`](#gas) [`brownian_grains`](#brownian_grains) [`einstein_pairs`](#einstein_pairs) [`einstein_solids`](#einstein_solids) [`heat_engine`](#heat_engine) [`kac_ring`](#kac_ring) [`spin_lattice`](#spin_lattice) [`szilard_engine`](#szilard_engine) [`urns`](#urns) [`van_der_waals`](#van_der_waals) [`relativity`](#relativity) [`gravity_at_light_speed`](#gravity_at_light_speed) [`event`](#event) [`light_clock`](#light_clock)
+[`axes`](#axes) [`step`](#step) [`integrator`](#integrator) [`planet`](#planet) [`accelerate`](#accelerate) [`clock`](#clock) [`body`](#body) [`rest`](#rest) [`metric`](#metric) [`path`](#path) [`curve`](#curve) [`force`](#force) [`pair`](#pair) [`third_law`](#third_law) [`frame`](#frame) [`gravity`](#gravity) [`switch`](#switch) [`unregister`](#unregister) [`heat_bath`](#heat_bath) [`collisions`](#collisions) [`restitution`](#restitution) [`rocket`](#rocket) [`gravitation`](#gravitation) [`spring`](#spring) [`remove_spring`](#remove_spring) [`formulation`](#formulation) [`phase_patch`](#phase_patch) [`torque`](#torque) [`body_in_space`](#body_in_space) [`static`](#static) [`friction`](#friction) [`solver`](#solver) [`joint`](#joint) [`rope`](#rope) [`pulley`](#pulley) [`iterations`](#iterations) [`warm_starting`](#warm_starting) [`position_correction`](#position_correction) [`error_frame`](#error_frame) [`rest_age`](#rest_age) [`chain`](#chain) [`strike`](#strike) [`slinky`](#slinky) [`contact_spring`](#contact_spring) [`dashpot`](#dashpot) [`drive`](#drive) [`string`](#string) [`pluck`](#pluck) [`system`](#system) [`twin`](#twin) [`phase_cloud`](#phase_cloud) [`section`](#section) [`theory`](#theory) [`particle`](#particle) [`anchor`](#anchor) [`coordinate`](#coordinate) [`constraint`](#constraint) [`potential`](#potential) [`lagrangian`](#lagrangian) [`hamiltonian`](#hamiltonian) [`dissipation`](#dissipation) [`subsystem`](#subsystem) [`electrostatics`](#electrostatics) [`charge_magnetism`](#charge_magnetism) [`share_charge`](#share_charge) [`electric_field`](#electric_field) [`magnetic_field`](#magnetic_field) [`point_charge`](#point_charge) [`shell`](#shell) [`wire`](#wire) [`loop`](#loop) [`magnet`](#magnet) [`monopole`](#monopole) [`bar_on_rails`](#bar_on_rails) [`carry_magnet`](#carry_magnet) [`copper_tube`](#copper_tube) [`ring`](#ring) [`lenz_sign`](#lenz_sign) [`drive_ring`](#drive_ring) [`field_grid`](#field_grid) [`field_source`](#field_source) [`probe`](#probe) [`moving_charge`](#moving_charge) [`field_formulation`](#field_formulation) [`speed_of_light`](#speed_of_light) [`paint_field`](#paint_field) [`release_field`](#release_field) [`charged_wire`](#charged_wire) [`optical_table`](#optical_table) [`ray`](#ray) [`beam`](#beam) [`lens`](#lens) [`mirror`](#mirror) [`driven_charge`](#driven_charge) [`prism`](#prism) [`slab`](#slab) [`drop`](#drop) [`hot_road`](#hot_road) [`fermat_path`](#fermat_path) [`wave_bench`](#wave_bench) [`slit`](#slit) [`double_slit`](#double_slit) [`disc`](#disc) [`gap`](#gap) [`plates`](#plates) [`film_wedge`](#film_wedge) [`newtons_rings`](#newtons_rings) [`coating`](#coating) [`wake_charge`](#wake_charge) [`gas`](#gas) [`brownian_grains`](#brownian_grains) [`einstein_pairs`](#einstein_pairs) [`einstein_solids`](#einstein_solids) [`heat_engine`](#heat_engine) [`kac_ring`](#kac_ring) [`spin_lattice`](#spin_lattice) [`szilard_engine`](#szilard_engine) [`urns`](#urns) [`van_der_waals`](#van_der_waals) [`reverse_gas`](#reverse_gas) [`reverse_ring`](#reverse_ring) [`ramp_spin_field`](#ramp_spin_field) [`dye_grid`](#dye_grid) [`flow`](#flow) [`relativity`](#relativity) [`gravity_at_light_speed`](#gravity_at_light_speed) [`event`](#event) [`light_clock`](#light_clock) [`test_charge`](#test_charge) [`wave_function`](#wave_function) [`packet`](#packet) [`spin_beam`](#spin_beam) [`spin_pairs`](#spin_pairs) [`ghz_triples`](#ghz_triples)
 
 ## Constructs
 
@@ -329,6 +329,29 @@ In the block of `body`. Phase 4. At most once. Tier 11a, assumption A11.1.
 | Slot | Type | Dimension | Required | Default |
 |---|---|---|---|---|
 | charge | quantity C | T I | yes | - |
+
+
+### `body` / `stokes_drag`
+
+**Syntax**
+
+```
+stokes_drag <radius> in <viscosity> [ slip <slip> ]
+```
+
+**Semantics**
+
+- `set_stokes_drag(object_id=owner, radius=radius, viscosity=viscosity, slip=slip)`
+
+**Constraints**
+
+In the block of `body`. Phase 4. At most once. Tier 11a, assumption A11.88.
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| radius | quantity m | L | yes | - |
+| viscosity | quantity Pa s | M L^-1 T^-1 | yes | - |
+| slip | quantity 1 | 1 | no | - |
 
 
 ### `body` / `lifetime`
@@ -1981,6 +2004,43 @@ chain "Ten"
 ```
 
 
+### `strike`
+
+**Syntax**
+
+```
+strike <chain>
+```
+
+**Semantics**
+
+- `set_velocity(v=velocity)`, object `simulation.language.engine_values.member(chain=chain, number=number)`
+
+**Constraints**
+
+Phase 4. Any number of times. Tier 9, assumption A0.25.
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| chain | ref chain | - | yes | - |
+| number | count | - | no | 1 (A9.13) |
+| velocity | vector m/s | L T^-1 | yes | - |
+
+**Example**
+
+```scene
+chain "Ten"
+  count 10
+  start (0.0, 0.0) m
+  end (1.0, 0.0) m
+  mass 0.1 kg
+  stiffness 50.0 N/m
+
+strike "Ten"
+  velocity (0.05, 0.0) m/s
+```
+
+
 ### `slinky`
 
 **Syntax**
@@ -3308,6 +3368,43 @@ lenz_sign 1
 ```
 
 
+### `drive_ring`
+
+**Syntax**
+
+```
+drive_ring <ring>
+```
+
+**Semantics**
+
+- `drive_ring(name=ring, emf=emf, switched_on_at=on, switched_off_at=off)`
+
+**Constraints**
+
+Phase 3. Any number of times. Tier 11b, assumption A11.24.
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| ring | ref ring | - | yes | - |
+| emf | quantity V | M L^2 T^-3 I^-1 | yes | - |
+| on | quantity s | T | no | - |
+| off | quantity s | T | no | - |
+
+**Example**
+
+```scene
+ring Coil
+  centre (0.0, 0.0) m
+  radius 0.1 m
+  wire_radius 0.001 m
+
+drive_ring Coil
+  emf 1.5 V
+  off 0.002 s
+```
+
+
 ### `field_grid`
 
 **Syntax**
@@ -3318,7 +3415,7 @@ field_grid <name>
 
 **Semantics**
 
-- `add_field_grid(name=name, cells=cells, cell=cell, courant=courant, boundary=boundary, origin=origin)`, object `simulation.language.engine_values.grid_cells(count=cells)`
+- `add_field_grid(name=name, cells=cells, polarization=polarization, cell=cell, courant=courant, boundary=boundary, origin=origin)`
 
 **Constraints**
 
@@ -3327,10 +3424,11 @@ Phase 3. Any number of times. Tier 11c, assumption A11.35.
 | Slot | Type | Dimension | Required | Default |
 |---|---|---|---|---|
 | name | text | - | yes | - |
-| cells | count | - | yes | - |
+| cells | counts | - | yes | - |
 | cell | quantity m | L | yes | - |
 | courant | number | - | no | 0.5 (A11.36) |
 | boundary | word: periodic \| conducting \| absorbing | - | yes | - |
+| polarization | word: in_plane \| across | - | no | in_plane (A11.42) |
 | origin | vector m | L | no | - |
 
 | Slot | Word | Tier | Assumption |
@@ -3338,6 +3436,8 @@ Phase 3. Any number of times. Tier 11c, assumption A11.35.
 | boundary | periodic | 11c | A11.41 |
 | boundary | conducting | 11c | A11.41 |
 | boundary | absorbing | 11c | A11.41 |
+| polarization | in_plane | 11c | A11.42 |
+| polarization | across | 11c | A11.42 |
 
 **Example**
 
@@ -3360,7 +3460,9 @@ field_source <name> on <grid>
 
 **Semantics**
 
-- `add_field_source(name=name, grid=grid, kind=kind, at=place, component=component, amplitude=amplitude, angular_frequency=angular_frequency, phase=phase, width=width, delay=delay)`, object `simulation.language.engine_values.place_tuple(place=place)`
+- `add_field_source(name=name, grid=grid, kind=kind, at=place, component=component, amplitude=amplitude, angular_frequency=angular_frequency, phase=phase, width=width, delay=delay)`, object `simulation.language.engine_values.place_tuple(place=place)` — unless any of current, moment is given
+- `add_field_source(name=name, grid=grid, kind=kind, at=place, component=component, amplitude=current, angular_frequency=angular_frequency, phase=phase, width=width, delay=delay)`, object `simulation.language.engine_values.place_tuple(place=place)` — when `current` is given
+- `add_field_source(name=name, grid=grid, kind=kind, at=place, component=component, amplitude=moment, angular_frequency=angular_frequency, phase=phase, width=width, delay=delay)`, object `simulation.language.engine_values.place_tuple(place=place)` — when `moment` is given
 
 **Constraints**
 
@@ -3373,7 +3475,9 @@ Phase 3. Any number of times. Tier 11c, assumption A11.37.
 | kind | word: oscillating \| pulse \| switched | - | yes | - |
 | place | vector m | L | yes | - |
 | component | count | - | yes | - |
-| amplitude | quantity A/m | L^-1 I | yes | - |
+| amplitude | quantity A/m | L^-1 I | no | - |
+| current | quantity A | I | no | - |
+| moment | quantity A m | L I | no | - |
 | angular_frequency | quantity rad/s | T^-1 angle | no | - |
 | phase | number | - | no | 0 (A11.37) |
 | width | quantity s | T | no | - |
@@ -3447,7 +3551,8 @@ moving_charge <name>
 
 **Semantics**
 
-- `add_driven_charge(name=name, charge=charge, path=path)`
+- `add_driven_charge(name=name, charge=charge)`, object `simulation.language.engine_values.charge_path(motion=motion, place=place, velocity=velocity, amplitude=amplitude, angular_frequency=angular_frequency, phase=phase, duration=duration, since=since)` — when `motion` is given
+- `add_driven_charge(name=name, charge=charge, path=path)` — unless `motion` is given
 
 **Constraints**
 
@@ -3457,20 +3562,33 @@ Phase 3. Any number of times. Tier 11c, assumption A11.43.
 |---|---|---|---|---|
 | name | text | - | yes | - |
 | charge | quantity C | T I | yes | - |
-| path | ref path | - | yes | - |
+| path | ref path | - | no | - |
+| motion | word: rest \| uniform \| oscillating \| starting \| stopping | - | no | - |
+| place | vector m | L | no | - |
+| velocity | vector m/s | L T^-1 | no | - |
+| amplitude | vector m | L | no | - |
+| angular_frequency | quantity rad/s | T^-1 angle | no | - |
+| phase | number | - | no | - |
+| duration | quantity s | T | no | - |
+| since | quantity s | T | no | - |
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| motion | rest | 11c | A11.53 |
+| motion | uniform | 11c | A11.53 |
+| motion | oscillating | 11c | A11.53 |
+| motion | starting | 11c | A11.53 |
+| motion | stopping | 11c | A11.53 |
 
 **Example**
 
 ```scene
-path "Lap"
-  kind constant_acceleration
-  x 0.0 m
-  v 1.0 m/s
-  a 0.0 m/s^2
-
 moving_charge "Mover"
-  charge 1e-06 C
-  path "Lap"
+  charge 1e-09 C
+  motion starting
+  place 0.0 m
+  velocity 29979245.8 m/s
+  duration 1e-09 s
 ```
 
 
@@ -3531,6 +3649,125 @@ Phase 2. At most once. Tier 11c, assumption A13.25.
 
 ```scene
 speed_of_light 10.0 m/s
+```
+
+
+### `paint_field`
+
+**Syntax**
+
+```
+paint_field <grid>
+```
+
+**Semantics**
+
+- `paint_field(name=grid, field=field, component=component, width=width, amplitude=amplitude, swirl=swirl)`, object `simulation.language.engine_values.place_tuple(place=centre)`
+
+**Constraints**
+
+Phase 3. Any number of times. Tier 11c, assumption A11.50.
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| grid | ref field_grid | - | yes | - |
+| field | word: e \| b | - | yes | - |
+| component | count | - | yes | - |
+| centre | vector m | L | yes | - |
+| width | quantity m | L | yes | - |
+| amplitude | quantity V/m | M L T^-3 I^-1 | yes | - |
+| swirl | switch | - | no | - |
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| field | e | 11c | A11.50 |
+| field | b | 11c | A11.50 |
+
+**Example**
+
+```scene
+field_grid "Line"
+  cells 200
+  cell 0.01 m
+  boundary periodic
+
+paint_field "Line"
+  field e
+  component 1
+  centre 1.0 m
+  width 0.04 m
+  amplitude 1.0 V/m
+```
+
+
+### `release_field`
+
+**Syntax**
+
+```
+release_field <grid>
+```
+
+**Semantics**
+
+- `release_field(name=grid)`
+
+**Constraints**
+
+Phase 3. Any number of times. Tier 11c, assumption A11.38.
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| grid | ref field_grid | - | yes | - |
+
+**Example**
+
+```scene
+field_grid "Line"
+  cells 200
+  cell 0.01 m
+  boundary periodic
+
+release_field "Line"
+```
+
+
+### `charged_wire`
+
+**Syntax**
+
+```
+charged_wire <name>
+```
+
+**Semantics**
+
+- `add_charged_wire(name=name, charge=charge, spacing=spacing, rings=rings, around=around, radius=radius, drift=drift, centre=centre, current=current)`
+
+**Constraints**
+
+Phase 3. Any number of times. Tier 11c, assumption A11.54.
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| name | text | - | yes | - |
+| charge | quantity C | T I | yes | - |
+| spacing | quantity m | L | yes | - |
+| rings | count | - | yes | - |
+| around | count | - | no | 1 (A11.54) |
+| radius | quantity m | L | no | - |
+| drift | quantity m/s | L T^-1 | yes | - |
+| centre | vector m | L | no | - |
+| current | quantity A | I | no | - |
+
+**Example**
+
+```scene
+charged_wire "Wire"
+  charge 1.602176634e-19 C
+  spacing 1e-06 m
+  rings 41
+  drift 20000 m/s
 ```
 
 
@@ -3613,7 +3850,7 @@ ray <name> on <table>
 
 **Semantics**
 
-- `add_ray(table=table, name=name, start=start, direction=direction, split=split)`
+- `add_ray(table=table, name=name, start=start, direction=direction, wavelengths=wavelengths, split=split)`
 
 **Constraints**
 
@@ -3621,10 +3858,11 @@ Phase 3. Any number of times. Tier 11d, assumption A11.59.
 
 | Slot | Type | Dimension | Required | Default |
 |---|---|---|---|---|
-| name | text | - | yes | - |
+| name | name element per owner | - | yes | - |
 | table | ref optical_table | - | yes | - |
 | start | vector m | L | yes | - |
 | direction | vector 1 | 1 | yes | - |
+| wavelengths | list m | - | no | - |
 | split | switch | - | no | - |
 
 **Example**
@@ -3649,7 +3887,7 @@ beam <name> on <table>
 
 **Semantics**
 
-- `add_beam(table=table, name=name, start=start, direction=direction, width=width, count=count, split=split)`
+- `add_beam(table=table, name=name, start=start, direction=direction, width=width, count=count, wavelengths=wavelengths, split=split)`
 
 **Constraints**
 
@@ -3657,12 +3895,13 @@ Phase 3. Any number of times. Tier 11d, assumption A11.59.
 
 | Slot | Type | Dimension | Required | Default |
 |---|---|---|---|---|
-| name | text | - | yes | - |
+| name | name element per owner | - | yes | - |
 | table | ref optical_table | - | yes | - |
 | start | vector m | L | yes | - |
 | direction | vector 1 | 1 | yes | - |
 | width | quantity m | L | yes | - |
 | count | count | - | yes | - |
+| wavelengths | list m | - | no | - |
 | split | switch | - | no | - |
 
 **Example**
@@ -3697,7 +3936,7 @@ Phase 3. Any number of times. Tier 11d, assumption A11.72.
 
 | Slot | Type | Dimension | Required | Default |
 |---|---|---|---|---|
-| name | text | - | yes | - |
+| name | name element per owner | - | yes | - |
 | table | ref optical_table | - | yes | - |
 | centre | vector m | L | yes | - |
 | first_radius | quantity m | L | yes | - |
@@ -3748,7 +3987,7 @@ Phase 3. Any number of times. Tier 11d, assumption A11.72.
 
 | Slot | Type | Dimension | Required | Default |
 |---|---|---|---|---|
-| name | text | - | yes | - |
+| name | name element per owner | - | yes | - |
 | table | ref optical_table | - | yes | - |
 | centre | vector m | L | yes | - |
 | normal | vector 1 | 1 | yes | - |
@@ -3823,7 +4062,7 @@ Phase 3. Any number of times. Tier 11d, assumption A11.73.
 
 | Slot | Type | Dimension | Required | Default |
 |---|---|---|---|---|
-| name | text | - | yes | - |
+| name | name element per owner | - | yes | - |
 | table | ref optical_table | - | yes | - |
 | centre | vector m | L | yes | - |
 | side | quantity m | L | yes | - |
@@ -3862,7 +4101,8 @@ slab <name> on <table>
 
 **Semantics**
 
-- `add_slab(table=table, name=name, centre=centre, width=width, height=height, medium_=medium)`
+- `add_slab(table=table, name=name, centre=centre, width=width, height=height, medium_=medium)` — unless `index` is given
+- `add_slab(table=table, name=name, centre=centre, width=width, height=height, medium_=index)` — when `index` is given
 
 **Constraints**
 
@@ -3870,12 +4110,13 @@ Phase 3. Any number of times. Tier 11d, assumption A11.73.
 
 | Slot | Type | Dimension | Required | Default |
 |---|---|---|---|---|
-| name | text | - | yes | - |
+| name | name element per owner | - | yes | - |
 | table | ref optical_table | - | yes | - |
 | centre | vector m | L | yes | - |
 | width | quantity m | L | yes | - |
 | height | quantity m | L | yes | - |
 | medium | word: vacuum \| air \| water \| n_bk7 \| mgf2 | - | no | - |
+| index | quantity 1 | 1 | no | - |
 
 | Slot | Word | Tier | Assumption |
 |---|---|---|---|
@@ -3917,7 +4158,7 @@ Phase 3. Any number of times. Tier 11d, assumption A11.73.
 
 | Slot | Type | Dimension | Required | Default |
 |---|---|---|---|---|
-| name | text | - | yes | - |
+| name | name element per owner | - | yes | - |
 | table | ref optical_table | - | yes | - |
 | centre | vector m | L | yes | - |
 | radius | quantity m | L | yes | - |
@@ -3962,10 +4203,10 @@ Phase 3. Any number of times. Tier 11d, assumption A11.80.
 
 | Slot | Type | Dimension | Required | Default |
 |---|---|---|---|---|
-| name | text | - | yes | - |
+| name | name element per owner | - | yes | - |
 | table | ref optical_table | - | yes | - |
-| road_celsius | number | - | yes | - |
-| air_celsius | number | - | yes | - |
+| road_celsius | quantity 1 | 1 | yes | - |
+| air_celsius | quantity 1 | 1 | yes | - |
 | thickness | quantity m | L | yes | - |
 | top | quantity m | L | yes | - |
 | length | quantity m | L | yes | - |
@@ -4004,7 +4245,7 @@ Phase 3. Any number of times. Tier 11d, assumption A11.86.
 
 | Slot | Type | Dimension | Required | Default |
 |---|---|---|---|---|
-| name | text | - | yes | - |
+| name | name element per owner | - | yes | - |
 | table | ref optical_table | - | yes | - |
 | start | vector m | L | yes | - |
 | finish | vector m | L | yes | - |
@@ -4074,7 +4315,7 @@ Phase 3. Any number of times. Tier 11d, assumption A11.70.
 
 | Slot | Type | Dimension | Required | Default |
 |---|---|---|---|---|
-| name | text | - | yes | - |
+| name | name element per owner | - | yes | - |
 | bench | ref wave_bench | - | yes | - |
 | width | quantity m | L | yes | - |
 | wavelength | quantity m | L | yes | - |
@@ -4104,7 +4345,7 @@ double_slit <name> on <bench>
 
 **Semantics**
 
-- `add_double_slit(bench=bench, name=name, separation=separation, width=width, distance=distance, half_screen=half_screen)`, object `simulation.language.engine_values.one_list(value=wavelength)`
+- `add_double_slit(wavelengths=wavelengths, bench=bench, name=name, separation=separation, width=width, distance=distance, half_screen=half_screen)`
 
 **Constraints**
 
@@ -4112,11 +4353,11 @@ Phase 3. Any number of times. Tier 11d, assumption A11.70.
 
 | Slot | Type | Dimension | Required | Default |
 |---|---|---|---|---|
-| name | text | - | yes | - |
+| name | name element per owner | - | yes | - |
 | bench | ref wave_bench | - | yes | - |
 | separation | quantity m | L | yes | - |
 | width | quantity m | L | yes | - |
-| wavelength | quantity m | L | yes | - |
+| wavelengths | list m | - | yes | - |
 | distance | quantity m | L | yes | - |
 | half_screen | quantity m | L | yes | - |
 
@@ -4128,7 +4369,7 @@ wave_bench "Bench"
 double_slit "Pair" on "Bench"
   separation 0.0002 m
   width 2e-05 m
-  wavelength 5e-07 m
+  wavelengths 5e-07 m
   distance 2.0 m
   half_screen 0.02 m
 ```
@@ -4152,7 +4393,7 @@ Phase 3. Any number of times. Tier 11d, assumption A11.70.
 
 | Slot | Type | Dimension | Required | Default |
 |---|---|---|---|---|
-| name | text | - | yes | - |
+| name | name element per owner | - | yes | - |
 | bench | ref wave_bench | - | yes | - |
 | radius | quantity m | L | yes | - |
 | wavelength | quantity m | L | yes | - |
@@ -4182,7 +4423,7 @@ gap <name> on <bench>
 
 **Semantics**
 
-- `add_gap(bench=bench, name=name, block=block_medium, gap=gap_medium, angle=angle, wavelength=wavelength, widest=widest)`, object `simulation.language.engine_values.one_list(value=read)`
+- `add_gap(gaps=gaps, bench=bench, name=name, block=block_medium, gap=gap_medium, angle=angle, wavelength=wavelength, widest=widest)`
 
 **Constraints**
 
@@ -4190,13 +4431,13 @@ Phase 3. Any number of times. Tier 11d, assumption A11.59.
 
 | Slot | Type | Dimension | Required | Default |
 |---|---|---|---|---|
-| name | text | - | yes | - |
+| name | name element per owner | - | yes | - |
 | bench | ref wave_bench | - | yes | - |
 | block_medium | word: vacuum \| air \| water \| n_bk7 \| mgf2 | - | yes | - |
 | gap_medium | word: vacuum \| air \| water \| n_bk7 \| mgf2 | - | yes | - |
-| angle | number | - | yes | - |
+| angle | quantity 1 | 1 | yes | - |
 | wavelength | quantity m | L | yes | - |
-| read | quantity m | L | yes | - |
+| gaps | list m | - | yes | - |
 | widest | quantity m | L | yes | - |
 
 | Slot | Word | Tier | Assumption |
@@ -4222,7 +4463,7 @@ gap "Gap" on "Bench"
   gap_medium air
   angle 1.0
   wavelength 5e-07 m
-  read 1e-06 m
+  gaps 1e-06 m
   widest 2e-06 m
 ```
 
@@ -4237,7 +4478,7 @@ plates <name> on <bench>
 
 **Semantics**
 
-- `add_plates(bench=bench, name=name, separation=separation, highest=highest)`, object `simulation.language.engine_values.one_list(value=frequency)`
+- `add_plates(frequencies=frequencies, bench=bench, name=name, separation=separation, highest=highest)`
 
 **Constraints**
 
@@ -4245,10 +4486,10 @@ Phase 3. Any number of times. Tier 11d, assumption A11.76.
 
 | Slot | Type | Dimension | Required | Default |
 |---|---|---|---|---|
-| name | text | - | yes | - |
+| name | name element per owner | - | yes | - |
 | bench | ref wave_bench | - | yes | - |
 | separation | quantity m | L | yes | - |
-| frequency | quantity s^-1 | T^-1 | yes | - |
+| frequencies | list s^-1 | - | yes | - |
 | highest | quantity s^-1 | T^-1 | yes | - |
 
 **Example**
@@ -4258,7 +4499,7 @@ wave_bench "Bench"
 
 plates "Plates" on "Bench"
   separation 0.02 m
-  frequency 5e9 s^-1
+  frequencies 5e9 s^-1
   highest 2e10 s^-1
 ```
 
@@ -4273,7 +4514,7 @@ film_wedge <name> on <bench>
 
 **Semantics**
 
-- `add_film_wedge(bench=bench, name=name, film=film, thickest=thickest, incident=incident, substrate=substrate)`, object `simulation.language.engine_values.one_list(value=wavelength)`
+- `add_film_wedge(wavelengths=wavelengths, bench=bench, name=name, film=film, thickest=thickest, incident=incident, substrate=substrate)`
 
 **Constraints**
 
@@ -4281,10 +4522,10 @@ Phase 3. Any number of times. Tier 11d, assumption A11.68.
 
 | Slot | Type | Dimension | Required | Default |
 |---|---|---|---|---|
-| name | text | - | yes | - |
+| name | name element per owner | - | yes | - |
 | bench | ref wave_bench | - | yes | - |
 | film | word: vacuum \| air \| water \| n_bk7 \| mgf2 | - | yes | - |
-| wavelength | quantity m | L | yes | - |
+| wavelengths | list m | - | yes | - |
 | thickest | quantity m | L | yes | - |
 | incident | word: vacuum \| air \| water \| n_bk7 \| mgf2 | - | no | - |
 | substrate | word: vacuum \| air \| water \| n_bk7 \| mgf2 | - | no | - |
@@ -4314,7 +4555,7 @@ wave_bench "Bench"
 
 film_wedge "Film" on "Bench"
   film water
-  wavelength 5e-07 m
+  wavelengths 5e-07 m
   thickest 1e-06 m
   incident air
   substrate n_bk7
@@ -4331,7 +4572,7 @@ newtons_rings <name> on <bench>
 
 **Semantics**
 
-- `add_newtons_rings(bench=bench, name=name, radius_of_curvature=radius_of_curvature, glass=glass, count=count)`, object `simulation.language.engine_values.one_list(value=wavelength)`
+- `add_newtons_rings(wavelengths=wavelengths, bench=bench, name=name, radius_of_curvature=radius_of_curvature, glass=glass, count=count)`
 
 **Constraints**
 
@@ -4339,10 +4580,10 @@ Phase 3. Any number of times. Tier 11d, assumption A11.69.
 
 | Slot | Type | Dimension | Required | Default |
 |---|---|---|---|---|
-| name | text | - | yes | - |
+| name | name element per owner | - | yes | - |
 | bench | ref wave_bench | - | yes | - |
 | radius_of_curvature | quantity m | L | yes | - |
-| wavelength | quantity m | L | yes | - |
+| wavelengths | list m | - | yes | - |
 | glass | word: vacuum \| air \| water \| n_bk7 \| mgf2 | - | no | - |
 | count | count | - | no | - |
 
@@ -4361,7 +4602,7 @@ wave_bench "Bench"
 
 newtons_rings "Rings" on "Bench"
   radius_of_curvature 1.0 m
-  wavelength 5.893e-07 m
+  wavelengths 5.893e-07 m
   glass n_bk7
   count 6
 ```
@@ -4377,7 +4618,8 @@ coating <name> on <bench>
 
 **Semantics**
 
-- `add_coating(bench=bench, name=name, coating=layer, glass=glass, design_wavelength=design_wavelength, shortest=shortest, longest=longest, incident=incident)`
+- `add_coating(bench=bench, name=name, coating=layer, glass=glass, design_wavelength=design_wavelength, shortest=shortest, longest=longest, incident=incident)` — unless `layer_index` is given
+- `add_coating(bench=bench, name=name, coating=layer_index, glass=glass, design_wavelength=design_wavelength, shortest=shortest, longest=longest, incident=incident)` — when `layer_index` is given
 
 **Constraints**
 
@@ -4385,9 +4627,10 @@ Phase 3. Any number of times. Tier 11d, assumption A11.68.
 
 | Slot | Type | Dimension | Required | Default |
 |---|---|---|---|---|
-| name | text | - | yes | - |
+| name | name element per owner | - | yes | - |
 | bench | ref wave_bench | - | yes | - |
-| layer | word: vacuum \| air \| water \| n_bk7 \| mgf2 | - | yes | - |
+| layer | word: vacuum \| air \| water \| n_bk7 \| mgf2 | - | no | - |
+| layer_index | quantity 1 | 1 | no | - |
 | glass | word: vacuum \| air \| water \| n_bk7 \| mgf2 | - | yes | - |
 | design_wavelength | quantity m | L | yes | - |
 | shortest | quantity m | L | yes | - |
@@ -4427,6 +4670,52 @@ coating "Layer" on "Bench"
 ```
 
 
+### `wake_charge`
+
+**Syntax**
+
+```
+wake_charge <name> on <bench>
+```
+
+**Semantics**
+
+- `add_charge(bench=bench, name=name, start=start, velocity=velocity, medium_=medium)` — unless `index` is given
+- `add_charge(bench=bench, name=name, start=start, velocity=velocity, medium_=index)` — when `index` is given
+
+**Constraints**
+
+Phase 3. Any number of times. Tier 11d, assumption A11.87.
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| name | name element per owner | - | yes | - |
+| bench | ref wave_bench | - | yes | - |
+| start | vector m | L | yes | - |
+| velocity | vector m/s | L T^-1 | yes | - |
+| medium | word: vacuum \| air \| water \| n_bk7 \| mgf2 | - | no | water (A11.87) |
+| index | quantity 1 | 1 | no | - |
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| medium | vacuum | 11d | A11.87 |
+| medium | air | 11d | A11.87 |
+| medium | water | 11d | A11.87 |
+| medium | n_bk7 | 11d | A11.87 |
+| medium | mgf2 | 11d | A11.87 |
+
+**Example**
+
+```scene
+wave_bench "Bench"
+
+wake_charge "Fast" on "Bench"
+  start (0.0, 0.0) m
+  velocity (2.4e8, 0.0) m/s
+  index 2.0
+```
+
+
 ### `gas`
 
 **Syntax**
@@ -4437,7 +4726,7 @@ gas <name>
 
 **Semantics**
 
-- `add_gas(name=name, count=count, size=size, temperature=temperature, mass=mass, diameter=diameter, seed=seed, low=low)`
+- `add_gas(name=name, count=count, size=size, temperature=temperature, mass=mass, diameter=diameter, seed=seed, low=low, start=start, settle=settle, walls_kind=walls, wall_temperature=wall_temperature, arithmetic=arithmetic)`
 
 **Constraints**
 
@@ -4453,6 +4742,21 @@ Phase 3. Any number of times. Tier 12, assumption A12.23.
 | diameter | quantity m | L | yes | - |
 | seed | count | - | yes | - |
 | low | vector m | L | no | - |
+| start | word: maxwellian \| one_speed | - | no | maxwellian (A12.23) |
+| settle | quantity s | T | no | - |
+| walls | word: specular \| thermal \| speed_keeping | - | no | specular (A12.17) |
+| wall_temperature | quantity K | Θ | no | - |
+| arithmetic | word: binary64 \| ranges | - | no | binary64 (A12.23) |
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| start | maxwellian | 12 | A12.23 |
+| start | one_speed | 12 | A12.23 |
+| walls | specular | 12 | A12.17 |
+| walls | thermal | 12 | A12.17 |
+| walls | speed_keeping | 12 | A12.31 |
+| arithmetic | binary64 | 12 | A12.23 |
+| arithmetic | ranges | 12 | A12.23 |
 
 **Example**
 
@@ -4523,8 +4827,8 @@ In the block of `gas`. Phase 4. Any number of times. Tier 12, assumption A12.34.
 |---|---|---|---|---|
 | name | text | - | yes | - |
 | wall | word: left_wall \| right_wall \| bottom_wall \| top_wall \| back_wall \| front_wall | - | yes | - |
-| low | vector1 m | - | yes | - |
-| high | vector1 m | - | yes | - |
+| low | components m | - | yes | - |
+| high | components m | - | yes | - |
 
 | Slot | Word | Tier | Assumption |
 |---|---|---|---|
@@ -4600,7 +4904,7 @@ brownian_grains <name>
 
 **Semantics**
 
-- `add_brownian_grains(name=name, count=count, radius=radius, temperature=temperature, viscosity=viscosity, interval=interval, density=density, liquid_density=liquid_density, seed=seed)`
+- `add_brownian_grains(name=name, count=count, radius=radius, temperature=temperature, viscosity=viscosity, interval=interval, density=density, liquid_density=liquid_density, seed=seed, axes=axes, drift=drift)`
 
 **Constraints**
 
@@ -4617,6 +4921,8 @@ Phase 3. Any number of times. Tier 12, assumption A12.89.
 | density | quantity kg/m^3 | M L^-3 | no | - |
 | liquid_density | quantity kg/m^3 | M L^-3 | no | - |
 | seed | count | - | yes | - |
+| axes | count | - | no | 2 (A12.89) |
+| drift | quantity m/s | L T^-1 | no | - |
 
 **Example**
 
@@ -4736,7 +5042,7 @@ heat_engine <name>
 
 **Semantics**
 
-- `add_heat_engine(name=name, cycle=cycle, hot=hot, cold=cold, size_from=size_from, size_to=size_to, piston_speed=piston_speed, count=count, mass=mass, seed=seed)`
+- `add_heat_engine(name=name, cycle=cycle, hot=hot, cold=cold, size_from=size_from, size_to=size_to, piston_speed=piston_speed, count=count, mass=mass, axes=axes, seed=seed)`
 
 **Constraints**
 
@@ -4754,6 +5060,7 @@ Phase 3. Any number of times. Tier 12, assumption A12.75.
 | count | count | - | no | 400 (A12.75) |
 | mass | quantity kg | M | no | - |
 | seed | count | - | yes | - |
+| axes | count | - | no | 1 (A12.75) |
 
 | Slot | Word | Tier | Assumption |
 |---|---|---|---|
@@ -4830,9 +5137,9 @@ Phase 3. Any number of times. Tier 12, assumption A12.63.
 |---|---|---|---|---|
 | name | text | - | yes | - |
 | side | count | - | yes | - |
-| temperature | number | - | yes | - |
+| temperature | quantity 1 | 1 | yes | - |
 | axes | count | - | no | 2 (A12.63) |
-| field | number | - | no | - |
+| field | quantity 1 | 1 | no | - |
 | algorithm | word: metropolis \| wolff | - | no | metropolis (A12.64) |
 | start | word: random \| up \| down \| stripes | - | no | random (A12.67) |
 | seed | count | - | yes | - |
@@ -4941,7 +5248,8 @@ van_der_waals <name>
 
 **Semantics**
 
-- `add_van_der_waals(name=name, temperature=temperature, volume=volume, legs=legs, tick_time=tick_time)`
+- `add_van_der_waals(name=name, temperature=temperature, volume=volume, legs=legs, tick_time=tick_time)` — unless `critical_temperature` is given
+- `add_van_der_waals(name=name, temperature=temperature, volume=volume, legs=legs, tick_time=tick_time)`, object `simulation.language.engine_values.si_pair(first=critical_temperature, second=critical_pressure)` — when `critical_temperature` is given
 
 **Constraints**
 
@@ -4954,6 +5262,8 @@ Phase 3. Any number of times. Tier 12, assumption A12.80.
 | volume | number | - | yes | - |
 | legs | floats s, 1, 1 | - | yes | - |
 | tick_time | quantity s | T | no | - |
+| critical_temperature | quantity K | Θ | no | - |
+| critical_pressure | quantity Pa | M L^-1 T^-2 | no | - |
 
 **Example**
 
@@ -4962,6 +5272,210 @@ van_der_waals "Through boiling"
   temperature 0.9
   volume 0.5
   legs (10.0 s, 0.9, 0.5)
+```
+
+
+### `reverse_gas`
+
+**Syntax**
+
+```
+reverse_gas <gas>
+```
+
+**Semantics**
+
+- `reverse_gas(name=gas, at=at)`
+
+**Constraints**
+
+Phase 4. Any number of times. Tier 12, assumption A12.3.
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| gas | ref gas | - | yes | - |
+| at | quantity s | T | no | - |
+
+**Example**
+
+```scene
+gas Argon
+  count 100
+  size (2e-08 m, 2e-08 m)
+  temperature 273.15 K
+  mass 6.6e-26 kg
+  diameter 3.4e-10 m
+  seed 1
+
+reverse_gas Argon
+  at 4e-11 s
+```
+
+
+### `reverse_ring`
+
+**Syntax**
+
+```
+reverse_ring <ring>
+```
+
+**Semantics**
+
+- `reverse_ring(name=ring, at=at)`
+
+**Constraints**
+
+Phase 4. Any number of times. Tier 12, assumption A12.78.
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| ring | ref kac_ring | - | yes | - |
+| at | quantity s | T | no | - |
+
+**Example**
+
+```scene
+kac_ring Ring
+  sites 20
+  marked_share 0.3
+  seed 4
+
+reverse_ring Ring
+  at 10.0 s
+```
+
+
+### `ramp_spin_field`
+
+**Syntax**
+
+```
+ramp_spin_field <lattice>
+```
+
+**Semantics**
+
+- `ramp_spin_field(name=lattice, start=start, end=end, field_from=field_from, field_to=field_to)`
+
+**Constraints**
+
+Phase 4. Any number of times. Tier 12, assumption A12.68.
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| lattice | ref spin_lattice | - | yes | - |
+| start | quantity s | T | yes | - |
+| end | quantity s | T | yes | - |
+| field_from | quantity 1 | 1 | yes | - |
+| field_to | quantity 1 | 1 | yes | - |
+
+**Example**
+
+```scene
+spin_lattice Square
+  side 8
+  temperature 1.5
+  seed 2
+
+ramp_spin_field Square
+  start 1e-10 s
+  end 8e-10 s
+  field_from 0.6
+  field_to -0.6
+```
+
+
+### `dye_grid`
+
+**Syntax**
+
+```
+dye_grid <name>
+```
+
+**Semantics**
+
+- `add_field(name=name, dx=cell, dt=tick, diffusivity=diffusivity, speed=speed, scheme=scheme, centre=centre)`, object `simulation.language.engine_values.point_release(cells=cells, cell=cell, centre=centre, diffusivity=release_diffusivity, released=released)`
+
+**Constraints**
+
+Phase 3. Any number of times. Tier 13a, assumption A13a.0.2.
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| name | text | - | yes | - |
+| cells | count | - | yes | - |
+| cell | quantity m | L | yes | - |
+| tick | quantity s | T | yes | - |
+| diffusivity | quantity m^2/s | L^2 T^-1 | yes | - |
+| released | quantity s | T | yes | - |
+| release_diffusivity | quantity m^2/s | L^2 T^-1 | yes | - |
+| speed | quantity m/s | L T^-1 | no | - |
+| centre | quantity m | L | no | - |
+| scheme | word: crank_nicolson \| explicit | - | no | crank_nicolson (A13a.0.4) |
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| scheme | crank_nicolson | 13a | A13a.0.4 |
+| scheme | explicit | 13a | A13a.0.3 |
+
+**Example**
+
+```scene
+dye_grid "Fluorescein grid"
+  cells 200
+  cell 2e-05 m
+  tick 2.5 s
+  diffusivity 4.25e-10 m^2/s
+  released 50.0 s
+  release_diffusivity 4.25e-10 m^2/s
+```
+
+
+### `flow`
+
+**Syntax**
+
+```
+flow <name>
+```
+
+**Semantics**
+
+- `add_flow(name=name, kind=kind, n=places, Re=reynolds, lid=lid, dt=tick, nu=viscosity, diameter=diameter, tolerance=tolerance)`
+
+**Constraints**
+
+Phase 3. Any number of times. Tier 13a, assumption A13a.2.
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| name | text | - | yes | - |
+| kind | word: taylor_green \| cavity \| channel \| cylinder | - | no | taylor_green (A13a.2) |
+| places | count | - | no | 32 (A13a.2) |
+| reynolds | number | - | no | - |
+| lid | quantity m/s | L T^-1 | no | - |
+| tick | quantity s | T | no | - |
+| viscosity | number | - | no | - |
+| diameter | number | - | no | - |
+| tolerance | number | - | no | - |
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| kind | taylor_green | 13a | A13a.2.1 |
+| kind | cavity | 13a | A13a.2.2 |
+| kind | channel | 13a | A13a.3.1 |
+| kind | cylinder | 13a | A13a.5.1 |
+
+**Example**
+
+```scene
+flow "Lid-driven cavity"
+  kind cavity
+  places 24
+  reynolds 100.0
+  lid 1.0 m/s
 ```
 
 
@@ -5080,6 +5594,261 @@ light_clock "At rest"
   place (0.0, 0.0) m
   across (0.0, 1.5) m
   velocity (0.0, 0.0) m/s
+```
+
+
+### `test_charge`
+
+**Syntax**
+
+```
+test_charge <name>
+```
+
+**Semantics**
+
+- `add_test_charge(name=name, charge=charge, mass=mass, place=place, velocity=velocity)`
+
+**Constraints**
+
+Phase 3. Any number of times. Tier 13b, assumption A13.31.
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| name | text | - | yes | - |
+| charge | quantity C | T I | yes | - |
+| mass | quantity kg | M | yes | - |
+| place | vector m | L | yes | - |
+| velocity | vector m/s | L T^-1 | yes | - |
+
+**Example**
+
+```scene
+test_charge "Muon"
+  charge -1.602176634e-19 C
+  mass 1.883531627e-28 kg
+  place (0 m, 3e-06 m, 0 m)
+  velocity (20000 m/s, 0 m/s, 0 m/s)
+```
+
+
+### `wave_function`
+
+**Syntax**
+
+```
+wave_function <name>
+```
+
+**Semantics**
+
+- `add_wave_function(name=name, mass=mass, origin=origin, spacing=spacing, points=points, step=tick, shape=shape)` — `shape` is free
+- `add_wave_function(name=name, mass=mass, origin=origin, spacing=spacing, points=points, step=tick, shape=shape, centre=centre, omega=omega)` — `shape` is harmonic
+- `add_wave_function(name=name, mass=mass, origin=origin, spacing=spacing, points=points, step=tick, shape=shape, at=at, height=height)` — `shape` is step
+- `add_wave_function(name=name, mass=mass, origin=origin, spacing=spacing, points=points, step=tick, shape=shape, low=low, high=high, depth=depth)` — `shape` is box
+- `add_wave_function(name=name, mass=mass, origin=origin, spacing=spacing, points=points, step=tick, shape=shape, low=low, high=high, height=height)` — `shape` is barrier
+
+**Constraints**
+
+Phase 3. Any number of times. Tier 14a, assumption A14a.13.
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| name | text | - | yes | - |
+| mass | quantity kg | M | yes | - |
+| origin | quantity m | L | yes | - |
+| spacing | quantity m | L | yes | - |
+| points | count | - | yes | - |
+| tick | quantity s | T | yes | - |
+| shape | word: free \| harmonic \| step \| box \| barrier | - | no | free (A14a.15) |
+| centre | quantity m | L | no | - |
+| omega | quantity 1/s | T^-1 | no | - |
+| at | quantity m | L | no | - |
+| height | quantity J | M L^2 T^-2 | no | - |
+| low | quantity m | L | no | - |
+| high | quantity m | L | no | - |
+| depth | quantity J | M L^2 T^-2 | no | - |
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| shape | free | 14a | A14a.15 |
+| shape | harmonic | 14a | A14a.15 |
+| shape | step | 14a | A14a.15 |
+| shape | box | 14a | A14a.15 |
+| shape | barrier | 14a | A14a.15 |
+
+**Example**
+
+```scene
+wave_function electron
+  mass 9.1093837139e-31 kg
+  origin -2.555e-08 m
+  spacing 1e-10 m
+  points 512
+  tick 1.7e-16 s
+```
+
+
+### `packet`
+
+**Syntax**
+
+```
+packet <wave>
+```
+
+**Semantics**
+
+- `start_packet(name=wave, centre=centre, width=width, momentum=momentum)`
+
+**Constraints**
+
+Phase 4. Any number of times. Tier 14a, assumption A14a.1.
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| wave | ref wave_function | - | yes | - |
+| centre | quantity m | L | yes | - |
+| width | quantity m | L | yes | - |
+| momentum | quantity kg m/s | M L T^-1 | yes | - |
+
+**Example**
+
+```scene
+wave_function electron
+  mass 9.1093837139e-31 kg
+  origin -2.555e-08 m
+  spacing 1e-10 m
+  points 512
+  tick 1.7e-16 s
+
+packet electron
+  centre 0.0 m
+  width 1e-09 m
+  momentum 0.0 kg m/s
+```
+
+
+### `spin_beam`
+
+**Syntax**
+
+```
+spin_beam <name>
+```
+
+**Semantics**
+
+- `add_spin_beam(name=name, n_atoms=atoms, seed=seed, state=state, magnet_axis=magnet_axis, batch=batch)`
+
+**Constraints**
+
+Phase 3. Any number of times. Tier 14c, assumption A14c.1.
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| name | text | - | yes | - |
+| atoms | count | - | yes | - |
+| seed | count | - | yes | - |
+| state | word: unpolarised | - | no | unpolarised (A14c.1) |
+| magnet_axis | components 1 | - | no | - |
+| batch | count | - | no | 100 (A14c.1) |
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| state | unpolarised | 14c | A14c.1 |
+
+**Example**
+
+```scene
+spin_beam silver
+  atoms 4000
+  seed 1922
+  magnet_axis 0.0 and 0.0 and 1.0
+```
+
+
+### `spin_pairs`
+
+**Syntax**
+
+```
+spin_pairs <name>
+```
+
+**Semantics**
+
+- `add_spin_pairs(name=name, n_pairs=pairs, seed=seed, a=a, a_prime=a_prime, b=b, b_prime=b_prime, model=model, batch=batch)`
+
+**Constraints**
+
+Phase 3. Any number of times. Tier 14c, assumption A14c.2.
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| name | text | - | yes | - |
+| pairs | count | - | yes | - |
+| seed | count | - | yes | - |
+| a | components 1 | - | yes | - |
+| a_prime | components 1 | - | yes | - |
+| b | components 1 | - | yes | - |
+| b_prime | components 1 | - | yes | - |
+| model | word: singlet \| local | - | no | singlet (A14c.2) |
+| batch | count | - | no | 100 (A14c.2) |
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| model | singlet | 14c | A14c.2 |
+| model | local | 14c | A14c.2 |
+
+**Example**
+
+```scene
+spin_pairs singlet
+  pairs 4000
+  seed 1964
+  a 1.0 and 0.0 and 0.0
+  a_prime 0.0 and -1.0 and 0.0
+  b -0.7071067811865475 and 0.7071067811865476 and 0.0
+  b_prime 0.7071067811865476 and 0.7071067811865475 and 0.0
+```
+
+
+### `ghz_triples`
+
+**Syntax**
+
+```
+ghz_triples <name>
+```
+
+**Semantics**
+
+- `add_ghz_triples(name=name, n_triples=triples, seed=seed, model=model, batch=batch)`
+
+**Constraints**
+
+Phase 3. Any number of times. Tier 14c, assumption A14c.2.
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| name | text | - | yes | - |
+| triples | count | - | yes | - |
+| seed | count | - | yes | - |
+| model | word: ghz \| local | - | no | ghz (A14c.2) |
+| batch | count | - | no | 100 (A14c.2) |
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| model | ghz | 14c | A14c.2 |
+| model | local | 14c | A14c.2 |
+
+**Example**
+
+```scene
+ghz_triples ghz
+  triples 4000
+  seed 1989
 ```
 
 

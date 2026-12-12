@@ -82,6 +82,7 @@ class TokenKind(Enum):
     COLON = ":"
     DOT = "."
     EQUALS = "="
+    BAR = "|"
 
 
 @dataclass(frozen=True)
@@ -244,7 +245,10 @@ class Film:
 
 @dataclass(frozen=True)
 class Shot:
-    """shot = "shot" 'layout' NAME "from" expr "to" expr 'seconds' NUMBER NEWLINE ;"""
+    """shot = "shot" 'layout' NAME "from" expr "to" expr 'seconds' NUMBER NEWLINE [ block ] ;
+
+    The block holds the shot's view lines (the `space` layout): `camera`, `frame`, `split` and `table`, each a
+    construct line read by simulation/language/film.py (read_view)."""
 
     layout: Token
     start: Expr
@@ -252,6 +256,7 @@ class Shot:
     seconds: Token
     comments: tuple[str, ...]
     span: Span = field(compare=False)
+    block: Optional["Block"] = None
 
 
 @dataclass(frozen=True)

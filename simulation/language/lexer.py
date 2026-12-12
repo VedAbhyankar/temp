@@ -33,6 +33,7 @@ OPERATOR_KINDS = {
     ":": TokenKind.COLON,
     ".": TokenKind.DOT,
     "=": TokenKind.EQUALS,
+    "|": TokenKind.BAR,
 }
 
 # The classes that make a token by maximal munch (L7); a class first in this order wins a tie of length. STRING is
