@@ -322,7 +322,7 @@ def validity_map(scene, world):
         lines.append(table([
             ["crossing", f"{h['subsystem']} at t {h['t']:.6g} s", f"step {h['step'][0]:.6g}..{h['step'][1]:.6g} s",
              "estimate"],
-            ["edge", f"{h['from']} -> {h['to']}", f"{h['symbol'] or '-'} {h['beta']:.4g}" if h["symbol"] else "-", ""],
+            ["edge", f"{h['from']} -> {h['to']}", f"{h['symbol'] or '-'} {h.get('value', h['beta']):.4g}" if h["symbol"] else "-", ""],
             ["correction", f"{h['correction']:.4g}" if h["correction"] is not None else "-", f"share {h['share']:g}",
              f"margin {m0:.4g} -> {m1:.4g}"],
             ["map", h["map"], "p x 1", f"v x {h['v_after'] / h['v_before']:.6g}" if h["v_before"] else ""],

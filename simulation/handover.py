@@ -203,6 +203,7 @@ def check(record, before):
                         "margins": (m0, m1), "share": share,
                         "correction": None if bound is None else bound.correction,
                         "symbol": None if bound is None else bound.term.parameter.symbol,
+                        "value": None if bound is None else bound.value,  # the crossing term's parameter (S8)
                         "map": grid.STATE_MAPS.get((current, target), ("q and p carry over", None))[0]})
     if not entries:
         return []
@@ -215,9 +216,12 @@ def check(record, before):
     for entry in entries:
         entry["v_before"], entry["v_after"] = before_speeds[entry["index"]], after[entry["index"]]["speed"]
         entry["energy"] = (h_before, h_after)
-        k, axes = entry["index"], len(record.phase.p) // max(1, len(names))
+        k = entry["index"]
         mass = abs(_float(getattr(record.system.p(False), record.system.masses[k])))
-        entry["kinetic"] = sum(_float(x) ** 2 for x in record.phase.p[k * axes:(k + 1) * axes]) / (2.0 * mass)
+        mine = [i for i, name in enumerate(record.system.coordinates.names) if name.startswith(names[k] + ".")]
+        mine = mine or (list(range(len(record.phase.p))) if len(names) == 1 else [])
+        entry["kinetic"] = sum(_float(record.phase.p[i]) ** 2 for i in mine) / (2.0 * mass)  # its own coordinates
+        # (a held particle has none, so the slice by an equal share of p per particle was wrong; decision S8)
     record.handovers.extend(entries)
     return entries
 
