@@ -1363,7 +1363,7 @@ q'' = M(q)^-1 (dL/dq - (d2L/dv dq) v - d2L/dv dt)
 
 A Rayleigh function R(q, v, t) adds the generalized force -dR/dv_i to the right side (Lagrange and d'Alembert).
 The reference steps such a world by RK4 (A10.9). The stage refuses an R of degree one in v (Coulomb's friction),
-which the reference steps by events. For an RK4 world, the reference reports the momenta p = dT/dv. So the observe
+which the reference steps by events. For an RK4 world, the reference reports the momenta p, the derivatives of T by v. So the observe
 program gives p from (q, v, t), and the check compares p.
 
 The stage inverts a constant M in exact rationals. It inverts a moving M of one, two or three coordinates by its
@@ -1461,6 +1461,10 @@ the step of three kinds of body there (`simulation/language/emit_scene.py`):
 A force can begin or end at a moment (A0.26). The change is in force after the first step at which the clock's
 range reaches the moment. The stage finds that step with the Scene's own arithmetic. The emitted world then
 holds one step program for each phase, and each back end changes the program at the first step of each phase.
+
+An acceleration added to a body with no mass from a moment (`accelerate`) is a change of the same kind. The
+emitted step adds the given acceleration and each one in force, earliest moment first, as the Scene does. Each sum
+has one rounding, so the reference's float lies inside (E2).
 
 A charge goes to the Boris step. The stage refuses these worlds, and the reason names the part:
 

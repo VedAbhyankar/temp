@@ -173,6 +173,15 @@ def test_a_force_that_ends_at_a_moment_starts_a_new_phase_of_the_step():
                                                                            done.states[-1][2 * i + 1])
 
 
+def test_a_scheduled_acceleration_adds_to_the_given_one_from_its_moment():
+    made, done = _holds("worlds/tier0/TRIP.scene")
+    assert [first for first, _ in made.phases] == [0, 1000, 3000]  # -2 m/s^2 from 10 s and -4 m/s^2 from 30 s
+    low, high = done.windows["w1"]
+    assert low <= 34.999 and 35.001 <= high  # 20 m/s at 30 s, then 2 - 2 - 4 = -4 m/s^2: at rest at 35 s
+    made = _first_steps_hold("worlds/tier0/ROCKET.scene", 1100)  # 29.82 m/s^2 added until 10 s, then taken away
+    assert [first for first, _ in made.phases] == [0, 1000]
+
+
 def test_the_uniform_field_steps_by_the_action_and_by_the_world_s_named_integrator():
     made = _first_steps_hold("worlds/tier3/ZERO_OF_POTENTIAL.scene")
     assert any("by its action" in line for line in made.listing)
