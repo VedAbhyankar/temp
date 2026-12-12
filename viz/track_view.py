@@ -136,7 +136,7 @@ class TrackView(QWidget):
         if not values:
             return -1.0, 10.0
         low, high = min(values), max(values)
-        if high - low < 1.0:
+        if high - low <= 0.0:  # nothing moves and nothing has a size: a metre about it
             middle = 0.5 * (low + high)
             low, high = middle - 0.5, middle + 0.5
         pad = 0.08 * (high - low)

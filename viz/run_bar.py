@@ -28,6 +28,12 @@ SPEEDS = (
     ("10×", 10.0), ("100×", 100.0), ("fastest", None),
 )  # fmt: skip
 NORMAL_SPEED = 3  # 1×, the speed first chosen
+CHOSEN_ROLE = 0x0101  # Qt.UserRole + 1: an item the window made for the speed it chose for a scene
+
+
+def speed_text(value):
+    """A speed as the box shows it: 0.25×, 20×, 4e+07×, 2e-08×."""
+    return f"{value:g}\u00d7" if 1e-3 <= value < 1e4 else f"{value:.0e}\u00d7"
 
 
 def _button(name, text, tooltip):
@@ -166,6 +172,23 @@ class RunBar(QFrame):
     def _more_toggled(self, on):
         self.extras.setVisible(on)
         self.more_button.setText("Stop \u25BE" if on else "Stop \u25B8")
+
+    def show_speed(self, value):
+        """Show `value` (simulated seconds a second) as the speed chosen, with no signal: an item of the list, or one
+        made for it and set in its place by size ("4e+07×"); an item made for an earlier scene goes."""
+        self.speed.blockSignals(True)
+        for index in reversed(range(self.speed.count())):
+            if self.speed.itemData(index, CHOSEN_ROLE):
+                self.speed.removeItem(index)
+        values = [self.speed.itemData(index) for index in range(self.speed.count())]
+        if value in values:
+            self.speed.setCurrentIndex(values.index(value))
+        else:
+            place = next((i for i, v in enumerate(values) if v is None or v > value), len(values))
+            self.speed.insertItem(place, speed_text(value), value)
+            self.speed.setItemData(place, True, CHOSEN_ROLE)
+            self.speed.setCurrentIndex(place)
+        self.speed.blockSignals(False)
 
     def change_speed(self, by):
         """A step faster (by = 1) or slower (by = -1) along the list of speeds."""

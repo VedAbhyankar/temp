@@ -61,7 +61,7 @@ def programs():
     return found
 
 
-class Cut(Exception):
+class Cut(BaseException):  # not an Exception: the window catches those from a step
     pass
 
 
@@ -174,7 +174,7 @@ def sweep_one(app, window, group, path, shots):
         row["error"] = window.last_error
 
     record = window.preview_record
-    if window.scene.stop is not None and record is not None and not window.scene.stopped:
+    if window.scene.stop is not None and record is not None and record.scene.stopped and not window.scene.stopped:
         # the preview run is the scene's own future, stepped to the stop in its thread: shown, it is the live scene
         # at the stop, with no second run of the engine
         window._drop_playhead()
@@ -182,7 +182,7 @@ def sweep_one(app, window, group, path, shots):
         window.refresh()
         row["stopped"] = bool(window.scene.stopped)
     elif window.scene.stop is not None and not window.scene.stopped:
-        row["note"] = "no preview run"
+        row["note"] = "no preview run" if record is None else "the preview stopped short of the stop"
         signal.alarm(RUN_LIMIT_S)
         try:
             window.run_to_stop()

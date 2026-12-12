@@ -39,6 +39,8 @@ def paint_flow(painter, box, row, ink):
     painter.setPen(ink)
     if row["flow"] == "taylor_green":
         label = "Taylor-Green vortex, periodic"
+    elif row.get("re") is None:  # a channel driven by a pressure gradient has no lid, and no lid's Reynolds number
+        label = f"{str(row['flow']).replace('_', ' ')} flow"
     else:
         label = f"lid-driven cavity, Re = {number(row['re'], 4)}"
     painter.drawText(QRectF(box.left() + 6, box.top() + 2, box.width() - 12, TITLE),

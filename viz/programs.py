@@ -59,8 +59,43 @@ def _header_shows(text, path):
     return tuple(item.word.replace("_", " ") for item in items if hasattr(item, "word"))
 
 
+def failure_line(path, text, failure):
+    """FILE:LINE: the program's line a failure of its run belongs to: the first line that names a body, a field or
+    another name the failure's message names (the declaration), else the stop's line, else the first line."""
+    message = str(failure)
+    lines = text.split("\n")
+    for number, line in enumerate(lines, 1):
+        words = line.split()
+        if len(words) >= 2 and words[0] in ("body", "object", "spring", "field", "electric_field", "magnetic_field",
+                                            "wall", "rocket", "gas", "watch") and words[1] in message:
+            return f"{Path(path).name}:{number}: {line.strip()}"
+    for number, line in enumerate(lines, 1):
+        if line.strip().startswith("stop "):
+            return f"{Path(path).name}:{number}: {line.strip()}"
+    return f"{Path(path).name}:1"
+
+
 class Programs:
     """The window's File > Open program and Save as program."""
+
+    program_path = None  # the program shown, and its text: a failure of its run names its line
+    program_text_shown = ""
+
+    def program_failed(self, failure, stage):
+        """A program that raised while it was opened or run: the error in red in the status bar and in a box over the
+        window, with the program's line (failure_line); the run is paused. The Python error is logged in full."""
+        from PySide6.QtCore import Qt
+        from PySide6.QtWidgets import QMessageBox
+
+        logging.getLogger(__name__).exception("the program failed while %s", stage)
+        where = failure_line(self.program_path, self.program_text_shown, failure) if self.program_path else ""
+        message = f"The program failed while {stage}: {type(failure).__name__}: {failure}" + (f" (at {where})" if where else "")
+        self._fail(message)
+        box = QMessageBox(QMessageBox.Icon.Critical, "The program failed", message, QMessageBox.StandardButton.Ok, self)
+        box.setModal(False)
+        box.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        box.show()
+        self.program_failures = getattr(self, "program_failures", []) + [message]
 
     def open_program(self, path):
         """Compile the program at `path` and show its Scene. On a refusal nothing changes and the message area says
@@ -99,7 +134,16 @@ class Programs:
 
     def _open_compiled_program(self, path, text):
         """Build the program (its calls made, with no run yet) and show it; a refusal is the checker's
-        first error, one line, as the checker prints it with its help."""
+        first error, one line, as the checker prints it with its help; a failure of the compiler or of the window
+        while it opens is shown with the program's line (program_failed)."""
+        try:
+            return self._open_built_program(path, text)
+        except Exception as failure:  # noqa: BLE001 - a program that breaks the compiler is shown, not a crash
+            self.program_path, self.program_text_shown = path, text
+            self.program_failed(failure, "it was opened")
+            return False
+
+    def _open_built_program(self, path, text):
         built = language_run.build(text, file=str(path), folder=path.parent)
         if not built.ok:
             if not built.errors:
@@ -120,6 +164,7 @@ class Programs:
     def _install_program(self, path, scene, preset, text):
         """Show a program's Scene with its preset: the body the readings follow, the guide, the view."""
         self._show_scene(scene, preset)
+        self.program_path, self.program_text_shown = path, text
         bodies = [body for body in self.scene.objects() if not body.static]
         focus = [body.id for body in bodies if body.name == preset.focus]
         self.selected = focus[0] if focus else (bodies[0].id if bodies else None)

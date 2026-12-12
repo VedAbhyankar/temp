@@ -21,6 +21,20 @@ from viz.recorded_play import Recording
 logger = logging.getLogger(__name__)
 
 REFUSED = (ValueError, TypeError, ArithmeticError, KeyError)
+PREVIEW_STEPS = 100_000  # a preview whose stop is a watch runs at most this many steps (or 1000 s, if longer)
+
+
+def preview_limit(scene):
+    """How far the preview run goes when it never meets its stop: just past a stopping time, however long (an orbit of
+    a year, a beam of nanoseconds); for a watch, readings.COMPARISON_LIMIT or PREVIEW_STEPS of the scene's steps,
+    whichever is longer. The comparisons' own 1000 s cut the preview of every run longer than that short of its stop:
+    the view was fitted to a part of the path and the recorded run ended early."""
+    stop, step = scene.stop, scene.step_size
+    if step.value <= 0.0:  # a run backward: the comparisons' limit
+        return readings.COMPARISON_LIMIT
+    if getattr(stop, "dimension", None) == scene.time.dimension and stop.value > 0.0:
+        return stop + step * 2.0
+    return readings.COMPARISON_LIMIT if readings.COMPARISON_LIMIT.value >= PREVIEW_STEPS * step.value else step * PREVIEW_STEPS
 SNAPSHOTS = 32  # the most full copies of the preview run kept, for an edit at the playhead (viz.recorded_play)
 PREVIEW_DELAY_MS = 600  # the pause after a load before its preview run starts
 GIL_SWITCH_S = 0.0005  # how soon the window's thread takes the interpreter back from a preview's
@@ -145,14 +159,16 @@ class Comparisons:
         key = None if quiet else getattr(self, "loading_key", None)  # set while a preset loads, before any edit
         scene = self.scene.copy() if self.preview_in_background else self.scene
 
+        limit = preview_limit(scene)
+
         def run():
             if key is None:
-                [run] = readings.compare_step_sizes(scene, [scene.step_size], snapshots=SNAPSHOTS)
+                [run] = readings.compare_step_sizes(scene, [scene.step_size], limit, snapshots=SNAPSHOTS)
             else:  # the preset as built: its run is the preset's, from the cache
                 [run] = run_cache.cached(
                     f"preview {key}",
-                    {"step_size": str(scene.step_size.value), "snapshots": SNAPSHOTS},
-                    lambda: readings.compare_step_sizes(scene, [scene.step_size], snapshots=SNAPSHOTS),
+                    {"step_size": str(scene.step_size.value), "snapshots": SNAPSHOTS, "limit": str(limit.value)},
+                    lambda: readings.compare_step_sizes(scene, [scene.step_size], limit, snapshots=SNAPSHOTS),
                 )
             if run["scene"].prescribed_paths():  # recorded play shows the paths as the simulation read them (viz.recorded_play)
                 run = {**run, "samples": readings.prescribed_samples(run["scene"])}
@@ -168,6 +184,7 @@ class Comparisons:
         self.preview_pending = True
         if not quiet and getattr(stop, "dimension", None) == self.scene.time.dimension:
             self.horizon = stop.value  # the graphs' time axis at once; the extents follow
+            self.choose_speed()
         generation = self._preview_generation
         edits = self._preview_edits
         if not hasattr(self, "_preview_done"):
@@ -227,6 +244,7 @@ class Comparisons:
         if quiet:
             return
         self.horizon = run["time"]["value"]
+        self.choose_speed()
         largest = {"v": 0.0, "a": 0.0}
         for body in copy.objects():  # one scale of each quantity for the whole run (the preview's greatest)
             trace = copy.trace(body.id)
@@ -236,7 +254,7 @@ class Comparisons:
                     largest[role] = max(largest[role], max(math.sqrt(sum(v * v for v in row)) for row in zip(*columns)))
         for view in (self.plane, self.solid):
             view.seed_scales(largest["v"], largest["a"])
-        if copy.axes > 1:
+        if copy.axes >= 1:  # a line too: its view is fitted to the whole run, not to the path so far
             for body in copy.objects():
                 trace = copy.trace(body.id)
                 self.preview_extents[body.id] = [
@@ -255,6 +273,7 @@ class Comparisons:
         if not at_stop or saved["frames"][0]["t"] != 0.0:
             return False
         self.horizon = stop.value
+        self.choose_speed()
         if self.scene.axes > 1:
             for body in self.scene.objects():
                 places = [

@@ -527,6 +527,10 @@ class SandboxWindow(
         self._drop_playhead()  # a recorded run of the old scene owes the new one nothing
         self.pause()
         self.scene, self.preset = scene, preset
+        self.program_path, self.program_text_shown = None, ""  # a program's install sets them again
+        self._speed_by_hand = False  # a new scene opens at the speed chosen for its run (Clock.choose_speed)
+        self.speed = 1.0
+        self.time_bar.show_speed(self.speed)
         self.plane.ground_marks = ground_marks(preset.key) if preset is not None else []  # the evidence on the floor
         self.saved_run_panel.show_run(preset)  # decision 6: a long run, saved, played there
         for law in self.law_checks:

@@ -18,7 +18,7 @@ from PySide6.QtWidgets import QWidget
 from viz.body_drawing import BODY, BodyDrawing
 from viz.field_drawing import FieldDrawing
 from viz.formatting import nice_ceiling, number, values_of
-from viz.projection import bounds_of, padded
+from viz.projection import LEAST_SPAN, bounds_of, padded
 from viz.space_pointer import PointerHandling
 from viz.vector_arrows import ARROW, VectorArrows
 
@@ -255,7 +255,10 @@ class SpaceView(PointerHandling, VectorArrows, BodyDrawing, FieldDrawing, QWidge
                 low, high = bounds[watch["axis"]]
                 value = watch["target"]["value"]
                 bounds[watch["axis"]] = (min(low, value), max(high, value))
-        return padded(bounds)
+        # the least span is the widest axis's, so a run of centimetres (or of light years) fills the view; a scene
+        # that does not move at all shows LEAST_SPAN about it
+        widest = max(high - low for low, high in bounds)
+        return padded(bounds, least=widest if widest > 0.0 else LEAST_SPAN)
 
     @staticmethod
     def _quiet(ink, alpha):
