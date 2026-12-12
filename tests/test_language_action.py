@@ -445,3 +445,17 @@ def test_the_movable_pulley_halves_the_counterweights_burden_and_its_wheels_slow
     track = regime._named_track(made.scene)
     rise, drop = track["Load"][-1][1][1] + 1.0, -0.5 - track["Counter"][-1][1][1]
     assert abs(drop - 2.0 * rise) < 1e-12 and abs(rise - 0.5 * 0.4 * 9.82 / 6.8) < 2e-4
+
+
+def test_each_edge_of_the_spring_alone_estimates_its_error_within_a_factor_of_three(tmp_path):
+    from simulation.language import regime
+    text = (ROOT / "worlds/ideal/SPRING_IDEAL.scene").read_text()
+    for binding, share in (("cubic = 0 N/m^3", 0.05 / 6.0), ("m_spring = 0.005 kg", 0.005 / 6.0 + 3.0 / 8.0 * 0.1)):
+        path = tmp_path / "SPRING_ONE_EDGE.scene"
+        path.write_text(text.replace("include spring\n", f"include spring with {binding}\n"))
+        report, checked = regime.verify_for_program(path)
+        assert not checked.errors
+        lines = {line.split()[0]: float(line.split()[1]) for line in report.splitlines()
+                 if line.split()[:1] in (["estimated"], ["measured"])}
+        assert abs(lines["estimated"] - share * 0.2) < 1e-5  # the share times the extent, 0.2 m
+        assert 1.0 < lines["measured"] / lines["estimated"] < 3.0

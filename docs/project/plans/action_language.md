@@ -1336,7 +1336,12 @@ does no work and the spring's own two edges alone part the forms. The two edges 
 term of 400 N/m^3 at 0.1 m raises the frequency by 3 k3 A^2/(8 k) = 3.75%, and the spring's 0.05 kg lowers it by about
 m_s/(6 m) = 0.83% (two beads at a third and two thirds of the length move a share 5/18 of the spring's mass, against
 Rayleigh's third for the continuum). Over one period (1 s) the edges estimate 0.0092 m and verify measures 0.0138 m
-(1.5). The phase error grows with the time, so the estimate holds for about one period.
+(1.5). The phase error grows with the time, so the estimate holds for about one period. Each edge alone, by the same
+program with `include spring with cubic = 0 N/m^3` or with `m_spring = 0.005 kg`: the mass estimates 0.00167 m and
+measures 0.00335 m (2.0); the cubic term estimates 0.00767 m and measures 0.0167 m (2.2). Together they measure less
+than the cubic term alone, since the two shifts of the frequency cancel in part. The beads' own frequency grows as
+the spring's mass falls, sqrt(6 k/m_s) per bead: at m_spring = 1e-4 kg it is 2190 rad/s, and the step of 1 ms
+diverges, so a lighter spring needs a shorter step.
 
 I11. The rigid rod's mass is in both forms: in the ideal form two beads turn with the bob, so the edge `sound` alone
 parts the forms. Springs along the rod alone make a string of beads, free to bend: a first resolved rod of three
