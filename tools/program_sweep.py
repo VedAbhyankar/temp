@@ -123,13 +123,17 @@ def _projector(window):
 
 
 def _measure_fill(project, width, height, points):
+    """(fill, in view); the fill is None where nothing moves (no body, or a path within one pixel: a spectrum, a
+    field, a block that holds), since it measures a motion."""
     if not points:
-        return 0.0, True
+        return None, None
     pixels = [project(p) for p in points]
     xs, ys = [p[0] for p in pixels], [p[1] for p in pixels]
     fill = (max(xs) - min(xs)) / width if width else 0.0
     if height:
         fill = max(fill, (max(ys) - min(ys)) / height)
+    if max(xs) - min(xs) < 1.0 and max(ys) - min(ys) < 1.0:  # the path spans less than a pixel: nothing moves
+        fill = None
     inside = all(-1.0 <= x <= width + 1.0 for x in xs) and (not height or all(-1.0 <= y <= height + 1.0 for y in ys))
     return fill, inside
 
