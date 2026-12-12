@@ -25,7 +25,7 @@ positive, a base with a negative exponent nonzero):
    (cos h - 1)/h -> 0 and (sin h)/h -> 1, and the chain rule.
 5. Exponents of one base add: b^r b^s = b^(r+s) for b > 0, and for integer r, s at any b != 0. (b^e)^r = b^(e r) for
    an integer r; for a non-integer r only where b^e >= 0 follows from b's own domain (e odd or e not an integer), so
-   (b^2)^(1/2) = |b| is kept as a base of its own and never folded to b.
+   (b^2)^(1/2) = |b| is kept as a base of its own; it does not fold to b.
 6. Pythagoras. c m sin(u)^2 + c m cos(u)^2 = c m, since sin^2 + cos^2 = 1 (from cos(u - u) = cos^2 u + sin^2 u).
 
 Rules 1 to 4 make `derivative` correct by structural induction on the tree: each case reduces to its parts.

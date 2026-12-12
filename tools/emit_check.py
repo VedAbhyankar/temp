@@ -115,7 +115,8 @@ def main(argv=None):
     print("world  backend  wall_s  speedup  steps  outside  widest  widest_relative  watches")
     status = 0
     for file in args.files:
-        emitted, ref_wall, emit_wall, rows = check(Path(file), args.backends.split(","), not args.skip_reference_time)
+        timed = not args.skip_reference_time
+        emitted, ref_wall, emit_wall, rows = check(Path(file), args.backends.split(","), timed)
         print(f"{Path(file).stem}  reference  {ref_wall:.3f}  1  -  -  -  -  (emit stage {emit_wall:.2f} s)")
         for backend, wall, steps, outside, worst, widest, rel, fired in rows:
             print(f"{Path(file).stem}  {backend}  {wall:.3f}  {ref_wall / wall:.1f}  {steps}  {outside}  "
