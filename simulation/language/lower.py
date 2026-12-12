@@ -19,6 +19,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 
+from simulation.language import film as film_module
 from simulation.language import action, check, defaults, errors, evaluate, expand, expressions, form as F, lexer
 from simulation.language import parser, signatures, stance, statements, tables, types
 from simulation.language import syntax as S
@@ -328,7 +329,12 @@ class _Lowering:
                 size = (int(alt.width.text), int(alt.height.text)) if alt.width is not None else size
             elif isinstance(alt, S.Shot):
                 seconds = repr(float(alt.seconds.text))
-                shots.append(F.Shot(alt.layout.text, time(alt.start), time(alt.end), seconds, span))
+                view = None
+                if alt.block is not None:  # the view lines of a space shot, checked before (statements.film)
+                    view, _ = film_module.read_view(alt.block, lambda e: film_module.outcome_value(
+                        evaluate.expression(e, file=self.file, sources=self.sources, env=self.env)),
+                        film_module.quoted_name)
+                shots.append(F.Shot(alt.layout.text, time(alt.start), time(alt.end), seconds, span, view))
             elif isinstance(alt, S.Caption):
                 captions.append(F.Caption(time(alt.at), _unquote(alt.text), span))
             else:

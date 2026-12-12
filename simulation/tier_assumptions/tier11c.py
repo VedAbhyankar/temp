@@ -98,6 +98,16 @@ ASSUMPTIONS = (
             "test_the_preset_reads_the_failure_and_the_field_paying_for_it"
         ],
     ),
+    Assumption(
+        "A11.54",
+        "A wire is a neutral lattice of driven charges",
+        "A wire is a lattice of point charges along x: rings of ions at rest and as many electrons per metre on its "
+        "axis, drifting at one speed, so it is neutral in its own frame. Each charge moves uniformly for all time and "
+        "its field is Heaviside's from its present place, Lienard and Wiechert's exactly; the wire is finite, its "
+        "ends as far from the test charges as its rings reach.",
+        ["simulation.charged_wire.Wire", "simulation.charged_wire.Wire.field"],
+        ["tests/test_tier13b_wire.py::test_a_wire_holds_as_many_electrons_as_ions"],
+    ),
 )
 
 TIER = '11c'

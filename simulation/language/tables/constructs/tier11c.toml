@@ -230,3 +230,33 @@ field_grid "Line"
 
 release_field "Line"
 '''
+
+# The film "Magnetism is relativity" (2026-12-06): a wire as a lattice of driven charges, neutral in its own frame
+# (A11.54). Its rings of ions at rest and its electrons drifting on the axis are one call; `current` makes the lattice
+# stand for a real wire whose charge per metre is the current over the drift.
+[[construct]]
+word = "charged_wire"
+forms = ["charged_wire <name>"]
+slots.name = { type = "text", required = true }
+slots.charge = { type = "quantity C", required = true, assumption = "A11.54" }
+slots.spacing = { type = "quantity m", required = true, assumption = "A11.54" }
+slots.rings = { type = "count", required = true, assumption = "A11.54" }
+slots.around = { type = "count", required = false, default = "1", assumption = "A11.54" }
+slots.radius = { type = "quantity m", required = false, assumption = "A11.54" }
+slots.drift = { type = "quantity m/s", required = true, assumption = "A11.43" }
+slots.centre = { type = "vector m", required = false, assumption = "A11.54" }
+slots.current = { type = "quantity A", required = false, assumption = "A11.54" }
+phase = 3
+once = false
+tier = "11c"
+assumption = "A11.54"
+calls = [
+  { method = "add_charged_wire", args = { name = "name", charge = "charge", spacing = "spacing", rings = "rings", around = "around", radius = "radius", drift = "drift", centre = "centre", current = "current" } },
+]
+example = '''
+charged_wire "Wire"
+  charge 1.602176634e-19 C
+  spacing 1e-06 m
+  rings 41
+  drift 20000 m/s
+'''

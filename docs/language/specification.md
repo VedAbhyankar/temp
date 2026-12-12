@@ -175,6 +175,32 @@ Constraints: at most one `film` (E611). The `from` of a shot must be before its 
 or after the end of the shot before it (E429). Rates, sizes and seconds must be more than zero (E430). A caption or a
 still must be in the film (E431).
 
+#### The space layout (3D)
+
+Syntax: `shot layout space from expr to expr seconds NUMBER`, then a block of view lines, one level in:
+
+| Line | Form | Does |
+|---|---|---|
+| camera | `camera orbit around TARGET radius LENGTH from ANGLE to ANGLE [elevation ANGLE to ANGLE]` | The eye turns about the target. The elevation is 18 deg to 12 deg if you do not give it. |
+| camera | `camera follow BODY [offset PLACE]` | The eye stays at the offset from the body. The body stays near the middle. |
+| camera | `camera look_at TARGET` | The camera looks at the target. |
+| camera | `camera ease in`, `out` or `in_out` | `in`: the camera moves from the last camera of the shot before, and starts slowly. `out`: it stops slowly. |
+| frame | `frame lab`, `frame rest of BODY`, `frame lab to rest of BODY` | The frame of the shot. `A to B` moves each charge from its place in A to its place in B. |
+| split | `split FRAME \| FRAME` | Two frames side by side, at one clock. |
+| table | `table frames of BODY` | The frame check of the body (its push in each frame, with ranges) on the split. |
+
+TARGET is a body's name (`"Muon"`) or a place, a vector of lengths. BODY is a test charge.
+Semantics: the run is made one time, to the stop, before the first frame. Each space shot shows the run again. Thus
+a space shot can start before the end of the shot before it (E429 does not apply). In `frame rest of BODY` the clock
+of the shot is the clock of that frame. The frame moves with the velocity of the body at its start. Its origin is the
+start event of the body. An event (t, x) of the lab shows at t' = gamma (t - V (x - x0) / c^2). Thus events that occur
+at one time in the lab can occur at different times in the shot (A13.21). The back end is `viz/film/space.py`.
+A caption can quote a reading of the run: `{Muon.F}`. The readings are F, F_lab, F_rest, ratio, gamma and r (a test
+charge), and net, ion_spacing, electron_spacing and contraction (a wire). The value is that of the event that the shot
+shows, in the frame of the shot.
+Constraints: view lines only in a shot of layout `space` (E413). Each line must have its form, and each value its
+kind (E413). A quote must read a reading of the list (E413).
+
 ### 5.14 construct
 
 Syntax: `NAME phrase [block]`. The forms of each construct are in the construct table.

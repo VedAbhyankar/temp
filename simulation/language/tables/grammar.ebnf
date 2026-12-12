@@ -18,7 +18,8 @@ model_error   = "model" 'error' STRING expr "by" STRING "from" STRING NEWLINE ;
 laws          = "laws" NAME { NAME } NEWLINE ;
 
 film          = "film" [ 'fps' INTEGER ] [ 'size' INTEGER 'x' INTEGER ] NEWLINE ;
-shot          = "shot" 'layout' NAME "from" expr "to" expr 'seconds' NUMBER NEWLINE ;
+shot          = "shot" 'layout' NAME "from" expr "to" expr 'seconds' NUMBER NEWLINE [ block ] ;
+(* the block of a space shot holds view lines: camera, frame, split, table (simulation/language/film.py) *)
 caption       = "caption" "at" expr STRING NEWLINE ;
 still         = "still" "at" expr NEWLINE ;
 

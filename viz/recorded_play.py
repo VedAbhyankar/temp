@@ -43,12 +43,13 @@ def _figure(old, values, radii):
 class Recording:
     """A finished run of the scene, `scene`, indexed by time; `edits` is the window's edit count when it began."""
 
-    def __init__(self, scene, edits, samples=None, read_s=0.0):
+    def __init__(self, scene, edits, samples=None, read_s=0.0, snapshots=None):
         """`samples`: what the simulation read of the run's prescribed paths and handedness at moments of the run
         (readings.prescribed_samples), None where the scene has no prescribed path. `read_s`: what one reading of the
         scene cost, s, as measured where the run was made."""
         self.scene, self.edits, self.axes = scene, edits, scene.axes
         self.samples, self.read_s = samples, read_s
+        self.snapshots = snapshots or []  # [(n steps, full copy of the scene after them), ...], n rising
         self._traces = {body.id: scene.trace(body.id) for body in scene.objects()}
         ends = [trace.time[-1] for trace in self._traces.values() if len(trace.time)]
         self.end = max(ends) if ends else 0.0
@@ -85,6 +86,15 @@ class Recording:
         """How many samples (of the first body) lie at or before time `t`: the live scene steps to there."""
         trace = next(iter(self._traces.values()))
         return bisect_right(trace.time, t + 1e-12)
+
+    def snapshot_before(self, n):
+        """(n steps, a copy of the scene after them) for the latest snapshot with at most `n` samples, or None.
+        The copy is the caller's: restoring it and stepping the rest of the way is the run itself."""
+        best = None
+        for steps, scene in self.snapshots:
+            if steps <= n:
+                best = (steps, scene)
+        return None if best is None else (best[0], best[1].copy())
 
     # --- a body at a time ----------------------------------------------------------------
 

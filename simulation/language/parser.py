@@ -12,6 +12,7 @@ fault is still declared (`ParsedProgram.declared`).
 
 from __future__ import annotations
 
+import dataclasses
 import re
 from dataclasses import dataclass
 from typing import Optional
@@ -34,6 +35,8 @@ CONNECTIVES = ("on", "off", "from", "to", "by", "between", "and", "with", "in", 
 # The tokens that continue an expression after a NAME (G9, section 2.10 place 10): then the NAME begins it.
 CONTINUES_EXPRESSION = (K.LPAREN, K.DOT, K.LBRACKET, K.CARET, K.STAR, K.SLASH, K.PLUS, K.MINUS)
 CONTINUES_KEYWORDS = ("at", "max", "min")
+# The words of a space shot's view lines that stand before a bracketed place and name no function: a word, not a call.
+VIEW_PLACE_WORDS = ("around", "offset", "look_at")
 _INTEGER = re.compile(r"[0-9]+")
 _OPENERS = {K.LPAREN: K.RPAREN, K.LBRACKET: K.RBRACKET}
 
@@ -311,6 +314,8 @@ class _Parser:
             node = getattr(self, "st_" + token.text)()
             newline = self.newline(token.text)
             trailing, rest = self.line_comments(newline)
+            if token.text == "shot" and self.at(K.INDENT):  # the shot's view lines (the space layout)
+                node = dataclasses.replace(node, block=self.block())
             if self.at(K.EOF):
                 trailing = trailing + rest
             return S.Statement(alternative=node, comments=lead + trailing, span=self.node_span(start))
@@ -650,7 +655,8 @@ class _Parser:
         expression is a word (place 10 of section 2.10)."""
         first = self.pos
         token = self.peek()
-        if token.kind is K.NAME and not self._continues(1):
+        if token.kind is K.NAME and (not self._continues(1)
+                                     or (token.text in VIEW_PLACE_WORDS and self.at(K.LPAREN, k=1))):
             self.advance()
             return S.Item(word=token, expression=None, connective=None, comments=(), span=self.node_span(first))
         if self._begins_value(token):
@@ -661,7 +667,7 @@ class _Parser:
         if token.kind is K.KEYWORD and token.text in CONNECTIVES:
             self.advance()
             return S.Item(word=None, expression=None, connective=token, comments=(), span=self.node_span(first))
-        if token.kind in (K.COMMA, K.EQUALS):
+        if token.kind in (K.COMMA, K.EQUALS, K.BAR):
             self.advance()
             return S.Item(word=None, expression=None, connective=token, comments=(), span=self.node_span(first))
         raise _Fail(self.pos, "phrase", ["a word", "a value", "a connective", '","', '"="'])

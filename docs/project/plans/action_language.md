@@ -1305,3 +1305,210 @@ I7. The estimate of an edge is the leading correction times the motion's extent.
 the term says so. For the Atwood machine with a string of 5% of the loads' mass, the estimate is larger than the
 measured error by a factor of about six: the string's inertia and its shifting weight act in opposite directions,
 and the extent holds the distance between the two loads.
+
+## 9. The emit stage: from source to native code (owner, 2026-12-06)
+
+The compiler knows the equations, the types and the units of each world before the run. The emit stage uses this
+knowledge. It does not convert Python to C. It writes a new program for each world: one step of the world's
+integrator, as straight-line interval code. The stage comes after `action` and before `lower`.
+
+The chain of the compiler is now:
+
+| Stage | Input | Output |
+|---|---|---|
+| lex, parse, link | the source text | the syntax tree, with each name resolved |
+| check | the syntax tree | each value with its type and unit, proven |
+| action | the checked program | the action IR: coordinates, the terms of L, constraints |
+| emit | the action IR | the equations as exact expressions, then the step as interval operations (the emit IR) |
+| back end | the emit IR | Python or C source, then a function the run calls |
+
+The parts:
+
+- `mathematics/symbolic.py`. Exact expressions: sums of monomials, rational coefficients, rational exponents, sin
+  and cos. The derivative by rule. The proofs of each rule are in the module's text.
+- `simulation/language/emit.py`. The model of a world, the equations, and the step as a `Program` of interval
+  operations (the emit IR). Each shared subexpression is made once.
+- `simulation/language/emit_targets.py`. The back ends and the run. `simulation/language/emit_runtime.py` is the
+  run-time of the Python back end.
+- `tools/emit_check.py`. The comparison with the reference engine.
+
+The commands:
+
+- `world.py stage emit FILE` prints the equations in the world's named constants, the table of the constants, and the
+  code. `--target c` prints the C.
+- `world.py run --backend reference|emitted-py|emitted-c FILE` selects the engine that steps the world.
+
+### 9.1 The equations
+
+The model gives the places of the particles as functions of q and t, U, and T (or the kinetic part of H). The stage
+differentiates them exactly:
+
+- the forces Q_i = -dU/dq_i;
+- the mass matrix M = d2T/dv2. If M is constant, the stage inverts it in exact rationals;
+- for RK4, the accelerations q'' = M(q)^-1 (dL/dq - (d2L/dv dq) v - d2L/dv dt). If M changes with q, the stage
+  inverts it by its adjugate for up to three coordinates.
+
+The rule of Pythagoras (sin^2 + cos^2 = 1) is in the simplifier, so a rod gives M = m l^2 as a constant. The stage
+proves that M is constant from the expression. The reference engine tests M at one state only (A10.9).
+
+### 9.2 The emit IR
+
+A `Program` is a list of instructions. Each instruction makes one interval:
+
+`in NAME`, `k LO HI`, `add`, `sub`, `mul`, `div`, `neg`, `sqr`, `sqrt`, `sin`, `cos`.
+
+A world has three programs: `init` (the start's numbers to the state), `step` (the state to the state one step
+later) and `observe` (the state to the watched quantities). The state is a list of intervals. The last interval is t.
+
+### 9.3 The back-end interface
+
+A back end must give three things:
+
+1. `source(emitted)`: the text of the three programs in its language.
+2. `load(emitted)`: a runner. The back end can build the runner once and keep it in a cache.
+3. The runner's `init(start)` and `steps(state, n)`. `steps` gives the state and the watched quantities after each of
+   n steps. Each number is a pair (lo, hi) that encloses the exact value of the integrator's step.
+
+`emit_targets.BACKENDS` holds the back ends by name. The run (`emit_targets.run`) is the same for all back ends: it
+calls `steps` in blocks of 512 and reads the watches. To add a back end (WebAssembly, a GPU), write the three things
+and add one line to `BACKENDS`. The back end must round outward: the rule for each instruction is in 9.4.
+
+### 9.4 The two back ends
+
+- Python (`emitted-py`). Each value is two floats. IEEE 754 rounds + - * / and sqrt to the nearest float. One step
+  of `math.nextafter` down and up encloses the exact result. A product with a constant point uses the sign of the
+  constant and needs two products in place of four.
+- C (`emitted-c`). The same program in C99. The system `cc` compiles it with `-O2 -frounding-math -fno-fast-math
+  -ffp-contract=off`. ctypes loads it. The step runs with `fesetround(FE_UPWARD)`. An upper end is `a op b`. A lower
+  end is `-((-a) op b)`, which rounds down. The library is kept in the system's temporary folder, by the SHA-256 of its
+  source and flags.
+
+sin and cos are not correctly rounded in a libm. Both run-times prove them: the argument minus k pi/2 (pi/2 between
+two floats, checked against pi in integer arithmetic by Machin's formula when the module loads), then the Taylor
+series to degree 17 or 18 in interval arithmetic, and Lagrange's bound on the rest. On an interval, the ends give the
+result, and a maximum or a minimum inside the interval sets the end to 1 or -1.
+
+### 9.5 The check against the reference
+
+`tools/emit_check.py` runs each world with the reference engine and with each back end. After each step, the
+reference engine's state must be in the back end's enclosure. Each watch of the reference must be in the back end's
+window.
+
+Measured on 2026-12-07 (Apple silicon; CPython 3.13.9 and PyPy 3.12.15). The wall time is the run alone: the
+reference engine's run (with its half step and quarter step runs, A10.10), or the emitted run. The C build is outside
+the clock. "Outside" counts the reference values out of the enclosure, over every step and every coordinate.
+
+| World | Steps | Reference s (CPython / PyPy) | emitted-py s (speed-up) | emitted-c s (speed-up) | Outside | Widest enclosure at the stop (C), share of the scale |
+|---|---|---|---|---|---|---|
+| ROD_PENDULUM | 1030 | 0.49 / 0.24 | 0.13 (3.9) / 0.20 (1.2) | 0.007 (75) / 0.015 (16) | 0 | 9.9e-13 |
+| KEPLER_ORBIT | 16000 | 4.75 / 1.00 | 0.079 (60) / 0.10 (9.9) | 0.042 (113) / 0.047 (21) | 0 | 0.035 |
+| DRIVEN_PENDULUM | 24000 | 58.2 / 12.0 | 1.89 (31) / 1.47 (8.2) | 0.15 (382) / 0.093 (128) | 0 | 7e-3 rad at 10 s; no bound by 30 s |
+| DRIFT_PROTON_AND_ALPHA | 400 | 1.05 / 0.43 | 0.008 (135) / 0.022 (20) | 0.003 (401) / 0.007 (62) | 0 | 1.4e-4 |
+
+The watch `turn` of ROD_PENDULUM fires in [1.029, 1.030] s in both back ends. The reference's window,
+[1.0290895128, 1.0290895133] s, is in it.
+
+The widths follow E4. The rod stays narrow (1e-12 of the scale). The orbit's box grows by the wrapping effect to 3.5%
+of the radius after 2.6 turns. The three driven pendulums start at 2.5 rad, near the top, where the period changes fast with the
+energy. Each box grows by the wrapping effect and this shear: 4e-4 to 7e-3 rad at 10 s, then without bound once sin and
+cos of the box reach -1 and 1 (by 30 s). The 30 cm pendulum is chaotic, and no narrow enclosure of it can exist. The cycloids of the drift turn 4 times; the box grows to
+1.4e-4 of the speed. The Python back end on PyPy is slower than on CPython for the rod: the trace of sin and cos does
+not warm up in 1030 steps.
+
+### 9.6 Tight enclosures: Lohner's method
+
+The box of 9.5 grows by the wrapping effect (E4). The emitted run now keeps the state as a set
+{x + A r : r in a box}: x is a point, A is a matrix of floats, r is one interval for each axis of A. One step:
+
+1. The `step` program steps the point x. The result m encloses the step of x.
+2. The `jacobian` program gives J, the step's Jacobian over the hull of the set. The stage makes it from the
+   symbolic derivatives of the forces, the drift, the accelerations or the field (mathematics/symbolic.py), by the
+   chain rule through the stages of the integrator.
+3. The new point is the middle of m. The new axes A' are Q of the QR factors of mid(J A), with the columns in the
+   order of their reach. The new box is r' = [A'^-1] (J A) r + [A'^-1] (m - x').
+4. [A'^-1] holds the exact inverse of A': with C = Q^T and e = ||I - C Q|| (enclosed), A'^-1 = C + F C, and
+   ||F|| <= e / (1 - e).
+
+By the mean value theorem, each true state after the step is in the new set. The run reports the hull of the set,
+intersected with the plain box step of the last enclosure. Both back ends do the same steps: the Python run-time
+(`emit_runtime.Lohner`) and the C prelude (`advance`, `lsteps`).
+
+Groups. The coordinates that do not act on one another (the exact zeros of J) are in separate groups. Each group has
+its own frame. The three driven pendulums are three groups, so the chaotic one does not widen the other two.
+
+The lost frame. If the hull of a group's frame is wider than 1000 times the plain box (plus 2^-40 of its size), the
+frame is lost: the group begins again from the plain box. The time of the first loss is kept.
+
+Lyapunov growth. Each group carries a unit tangent u, stepped by mid(J). The sum of ln |J u| up to the loss, divided
+by the time, is the largest Lyapunov exponent of the group, measured. `world.py run --backend emitted-c` prints a
+row for each group: the exponent and "held to the stop" or "lost at T s: chaotic, no narrow enclosure past it".
+
+Widths at the stop, the widest coordinate, emitted-c, measured on 2026-12-12 (0 reference values outside in all four
+worlds, both back ends):
+
+| World | Box (E4) | Lohner | Share of the scale, box / Lohner | Lyapunov exponent, /s |
+|---|---|---|---|---|
+| ROD_PENDULUM, 1.03 s | 1.9e-12 | 4.2e-13 | 9.9e-13 / 5.2e-13 | 0.73 (1 s: the shear, not chaos) |
+| KEPLER_ORBIT, 2.6 turns | 2.8e5 m | 7.1e-3 m | 0.035 / 8.1e-10 | 2.7e-4 |
+| DRIFT_PROTON_AND_ALPHA | 14 m/s | 3.8e-8 m/s | 1.4e-4 / 3.4e-13 | 1.7e-3 |
+| DRIVEN_PENDULUM 5 mm, 120 s | 1.1e5 rad | 5.0e-8 | no bound / narrow | 0.050 |
+| DRIVEN_PENDULUM 6 cm, 120 s | 1.2e5 rad | 3.4e-7 | no bound / narrow | 0.048 |
+| DRIVEN_PENDULUM 30 cm | 0.021 rad at 10 s | 7.7e-10 at 10 s, 0.038 at 30 s, lost at 33.5 s | no bound past 33.5 s | 0.70 |
+
+The 30 cm pendulum is chaotic: a width doubles in 1.0 s. From 7.7e-10 rad at 10 s to 0.038 rad at 30 s is a growth
+of e^0.89 each second. No method encloses it narrowly for long: the width at the start (2^-53 of 2.5 rad) reaches
+1 rad after about 40 s.
+
+Cost. The C run of the frame is 1.1 to 1.5 times the box run (Kepler 0.057 s, the driven pendulums 0.40 s). The
+Python run of the frame is 4 to 30 times slower than its box run (Kepler 2.2 s).
+
+## Decisions (the emit stage, 2026-12-07, item 94)
+
+E1. Each constant is the binary64 float that the reference engine uses, as the exact rational that it is. The
+symbolic stage does not round. The emit stage encloses each folded number in the smallest pair of floats.
+
+Reason: the check compares the back end with the reference run, which uses these floats. The measured range of a
+constant (G M of the Earth) is the work of the proven path of the reference engine. A later option can give a
+constant as an interval.
+
+E2. The enclosure is of the exact integrator step (Stormer-Verlet, RK4 or Boris) from the reference's start. It does
+not enclose the error of the integrator against the exact flow. The reference engine estimates that error with its
+half step and quarter step runs (A10.10), and the emitted run does not do these runs.
+
+Reason: the owner asked for the step of the integrator. The truncation estimate is a separate run of the same code
+at h/2.
+
+E3. The emitted step holds Stormer-Verlet, RK4 and Boris. It refuses the implicit midpoint rule with its reason. The
+enclosure of an implicit step needs an interval Newton operator (Krawczyk), and the stage has the Jacobian for it by
+symbolic differentiation. That is the next step.
+
+E4. The state is a box: one interval for each coordinate. A box grows by the wrapping effect: a step that turns the
+state (a pendulum, an orbit, a gyration) turns the box, and the next box must hold the turned box. In a regular
+motion the width grows slowly. In a chaotic motion it grows as the motion separates nearby states, and then no
+enclosure of the exact step can be narrow. The remedy for the regular case is Lohner's method (a box in turning
+axes, mathematics/lohner.py). That is the next step after E3.
+
+E5. A watch "X reaches v" fires in the window [t_a, t_b]: t_a is the last time at which X - v is surely on its
+first side, and t_b is the first later time at which it is surely on the other side. The reference's time must be
+in this window. The window is one step wide where the enclosure is narrow.
+
+E6. A stop at a time T stops after round(T / h) steps. A stop at a watch stops at the end of the watch's window.
+
+E7. The equations print in named constants: the planet's G M and R, the mass m_NAME of each particle, the length
+l_NAME of a rod, and c0, c1, ... for the other constants of the trees. Two constants with the same unit and the same
+value (or its negative) have one name. A sum under a root or a reciprocal is written once, as s1, s2, ..., with its
+definition. The code holds the exact rationals.
+
+E8. The C build is cached by the SHA-256 of its source and flags, in the system's temporary folder. The build time
+is not in the wall time of a run. The emit stage itself takes less than 0.1 s for each of the four worlds.
+
+E9. The emitted run carries Lohner's frame by default (`enclosure="lohner"`); `enclosure="box"` gives the box of E4.
+The frame is per group of coordinates that do not act on one another. A frame is lost when its hull is wider than
+1000 times the plain box plus 2^-40 of the box's size; the group then begins again from the plain box. The reported
+state is the frame's hull intersected with the plain box. The frame's Jacobian is the step's own (the chain rule
+through the integrator's stages on the symbolic derivatives), not the flow's.
+
+Reason: the frame is never wider than the box by more than the factor, so it cannot make an answer worse than E4.
+The factor 1000 and the floor 2^-40 keep a frame at the start, where the box can have width 0 on a coordinate. The
+exponent is measured only while the frame holds: after the loss the hull is the plain box, and mid(J) over it does
+not follow one motion.

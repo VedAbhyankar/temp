@@ -66,13 +66,19 @@ def _film_of(form):
         plane.fit_scene(scene, film)  # the run that found the stop holds every path
     else:
         film = film_module.film_dict(form, 0.0)
-        plane.fit(lambda: _scene_of(form), film)
+        if not _is_space(film):  # a space film's back end frames its own views (viz/film/space.py)
+            plane.fit(lambda: _scene_of(form), film)
     if form.film is None or form.film.fps is None:
         film["fps"] = FPS
     film["title"] = form.header["title"].text
     description = form.header.get("description")
     film["subtitle"] = getattr(description, "text", None)
     return film
+
+
+def _is_space(film):
+    """Whether the film's shots are of the space layout, which the 3D back end (viz/film/space.py) executes."""
+    return any(shot["layout"] == film_module.SPACE for shot in film["shots"])
 
 
 def _with_overrides(form, film, seconds=None, fps=None, size=None):
@@ -115,7 +121,12 @@ def render_form(form, out, *, program=None, command="render", seconds=None, fps=
 
     try:
         log(f"film {name}: {date.today().isoformat()}, {command}")
-        result = recorder.record(lambda: _scene_of(form), film, out, log=log)
+        if _is_space(film):
+            from viz.film import space
+
+            result = space.record(lambda: _scene_of(form), film, out, log=log)
+        else:
+            result = recorder.record(lambda: _scene_of(form), film, out, log=log)
     finally:
         log_file.close()
     scene_text = f"the program's scene, {form.header['title'].text}"

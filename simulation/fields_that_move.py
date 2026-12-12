@@ -13,7 +13,9 @@ import functools
 import logging
 import math
 
-from mathematics.quantity import METRE, Quantity, require
+from mathematics.quantity import METRE, METRE_PER_SECOND, Quantity, require
+from mathematics.units_dynamics import KILOGRAM
+from physics.electromagnetism.charge.units import AMPERE
 from mathematics import numbers
 from physics.electromagnetism.fields_that_move import dispersion, layer_reflection, retarded
 from physics.electromagnetism.fields_that_move.field_momentum import (
@@ -73,6 +75,8 @@ class FieldSpace:
         self.sources = []
         self.probes = {}
         self.charges = {}  # name -> (charge in C, retarded.Path)
+        self.wires = {}  # name -> charged_wire.Wire (A11.54)
+        self.test_charges = {}  # name -> charged_wire.TestCharge (A13.31)
         self.formulation = "grid"
         self.speed = LIGHT
         self.faraday = True
@@ -81,7 +85,7 @@ class FieldSpace:
     def holds_nothing(self):
         """Whether the scene has no grid, source, probe or driven charge: a FieldSpace made only
         by a read of the scene's fields (moving_fields) holds nothing (A1.27's check)."""
-        return not (self.grids or self.sources or self.probes or self.charges)
+        return not (self.grids or self.sources or self.probes or self.charges or self.wires or self.test_charges)
 
     # --- what ifs ------------------------------------------------------------------------
 
@@ -178,8 +182,39 @@ class FieldSpace:
         path.check(self.speed)  # A11.43
         self.charges[name] = (float(charge), path)
 
+    def add_wire(self, wire):
+        if not abs(wire.drift) < self.speed:  # A11.43: every charge slower than light
+            raise ValueError(f"a wire's electrons at {wire.drift} m/s are not slower than light ({self.speed} m/s) "
+                             "(A11.43)")
+        self.wires[wire.name] = wire
+
+    def add_test_charge(self, charge):
+        self.test_charges[charge.name] = charge
+
+    def push_field(self, x, t):
+        """(E, B) at x and t in floats from the wires and the driven charges, the field the test charges move in:
+        each wire's sum (A11.54) and each driven charge's Lienard-Wiechert field at its estimated retarded time
+        (A11.43), an estimate in binary64 (A13.31)."""
+        E, B = [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]
+        for wire in self.wires.values():
+            e, b = wire.field(x, t, self.speed)
+            E = [a + d for a, d in zip(E, e)]
+            B = [a + d for a, d in zip(B, b)]
+        for charge, path in self.charges.values():
+            tr = retarded.retarded_time_estimate(path, x, t, c=self.speed)
+            near, far, n = retarded._terms(path.position(tr), path.velocity(tr), path.acceleration(tr), tuple(x),
+                                           self.speed)  # fmt: skip
+            e = [retarded.K_RANGE[0] * charge * (a + b) for a, b in zip(near, far)]
+            b = [(n[1] * e[2] - n[2] * e[1]) / self.speed, (n[2] * e[0] - n[0] * e[2]) / self.speed,
+                 (n[0] * e[1] - n[1] * e[0]) / self.speed]  # fmt: skip
+            E = [a + d for a, d in zip(E, e)]
+            B = [a + d for a, d in zip(B, b)]
+        return E, B
+
     def rebuild(self):
         """Every grid made again from its calls, its probes cleared (A0.24)."""
+        for charge in self.test_charges.values():  # A0.24: each test charge back at its start
+            charge.reset(self.speed)
         for name in self.grids:
             self.grids[name] = self._built(name)
         for probe in self.probes.values():
@@ -214,7 +249,10 @@ class FieldSpace:
 
     def advance(self, time):
         """Step every grid while a whole step of it fits before the scene's `time` (s): the
-        grid's field is read within one of its steps of the scene's clock (A11.49)."""
+        grid's field is read within one of its steps of the scene's clock (A11.49). Each test charge is stepped to
+        `time` in one step of its own (A13.31)."""
+        for charge in self.test_charges.values():
+            charge.step_to(time, self.push_field, self.speed)
         if self.formulation != "grid" or not self.displacement:
             return
         for name, grid in self.grids.items():
@@ -508,6 +546,21 @@ def _metres(x):
     return require(x, METRE, "a length").value if isinstance(x, Quantity) else float(x)
 
 
+def _place3(place):
+    """A place as three floats in metres: a Vector or a tuple of lengths, a flat one's z = 0."""
+    parts = place.components if hasattr(place, "components") else tuple(place)
+    found = tuple(_metres(x) for x in parts)
+    return found + (0.0,) * (3 - len(found))
+
+
+def _velocity3(velocity):
+    """A velocity as three floats in m/s."""
+    parts = velocity.components if hasattr(velocity, "components") else tuple(velocity)
+    found = tuple(require(v, METRE_PER_SECOND, "a velocity").value if isinstance(v, Quantity) else float(v)
+                  for v in parts)  # fmt: skip
+    return found + (0.0,) * (3 - len(found))
+
+
 class MovingFieldsMixin:
     """The Scene's calls for Tier 11c's fields: grids, paint, sources, probes, driven
     charges and the what ifs. The Scene keeps the FieldSpace in self._em."""
@@ -582,6 +635,33 @@ class MovingFieldsMixin:
         whatever its field's push would change."""
         self._hand_refuses("a driven charge, its field")  # A1.27
         self.moving_fields.add_charge(name, require(charge, COULOMB, "a charge").value, path)
+
+    def add_charged_wire(self, name, charge, spacing, rings, drift, around=1, radius=None, centre=None,
+                         current=None):  # fmt: skip
+        """A wire along x (A11.54): `rings` rings of `around` ions of `charge` (C) each, one ring every `spacing` (m) at
+        `radius` (m) from the axis, and as many electrons per metre on the axis drifting at `drift` (m/s); centred on
+        `centre`. Given `current` (A), the lattice stands for a wire of charge I / V per metre in each species."""
+        from simulation.charged_wire import Wire
+
+        self._hand_refuses("a wire, its field")  # A1.27
+        wire = Wire(name, require(charge, COULOMB, "an ion's charge").value, _metres(spacing), int(rings), int(around),
+                    0.0 if radius is None else _metres(radius), require(drift, METRE_PER_SECOND, "a drift").value,
+                    (0.0, 0.0, 0.0) if centre is None else _place3(centre),
+                    None if current is None else require(current, AMPERE, "a current").value)  # fmt: skip
+        self.moving_fields.add_wire(wire)
+        logger.info("add_charged_wire: %s, %d charges", name, 2 * len(wire.ions))
+        return name
+
+    def add_test_charge(self, name, charge, mass, place, velocity):
+        """A test charge (C) of `mass` (kg) at `place` moving at `velocity`, pushed by the driven charges' and the
+        wires' fields by dp/dt = q (E + v x B), p = gamma m v, and pushing nothing back (A13.31)."""
+        from simulation.charged_wire import TestCharge
+
+        self._hand_refuses("a test charge, its push")  # A1.27
+        made = TestCharge(name, require(charge, COULOMB, "a charge").value, require(mass, KILOGRAM, "a mass").value,
+                          _place3(place), _velocity3(velocity), self.moving_fields.speed)  # fmt: skip
+        self.moving_fields.add_test_charge(made)
+        return name
 
     def set_field_formulation(self, kind):
         """The electromagnetic field as "grid", "retarded" or "instantaneous" (A11.49)."""

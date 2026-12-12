@@ -289,6 +289,20 @@ class Statements:
         if word not in film_module.LAYOUTS:
             self.report("E413", alt.layout.span,
                         f"layout takes one of {', '.join(film_module.LAYOUTS)}; found {word}.")
+        space = word == film_module.SPACE
+        if alt.block is not None:
+            if not space:
+                self.report("E413", alt.block.span, f"a shot of layout {word} takes no view lines.",
+                            f"write layout {film_module.SPACE}, or remove the view lines.")
+            else:
+                def value(expr):
+                    out = self.value(expr)
+                    return film_module.outcome_value(out) if self.known(out) else None
+
+                _, problems = film_module.read_view(alt.block, value, film_module.quoted_name)
+                for span, message in problems:
+                    self.report("E413", span, f"in a shot's view line, {message}.",
+                                "see the view lines of a space shot in docs/language/specification.md.")
         start = self.film_time(alt.start, "a shot's from")
         end = self.film_time(alt.end, "a shot's to")
         if start is not None and end is not None:
@@ -297,7 +311,7 @@ class Statements:
                             f"the shot runs the clock from {self.text(alt.start.span)} to "
                             f"{self.text(alt.end.span)}, and {self.text(alt.start.span)} is not before "
                             f"{self.text(alt.end.span)}.")
-            previous_end = self.previous_end
+            previous_end = None if space else self.previous_end  # a space shot replays a run made before the film
             if previous_end is not None and start < previous_end - 1e-15 * max(abs(start), 1e-300):
                 self.report("E429", alt.start.span,
                             f"the shot starts at {self.text(alt.start.span)}, before the shot before it ends at "
@@ -316,6 +330,12 @@ class Statements:
 
         length = self.film_length if self.film_shots else film_module.DEFAULT_SECONDS
         for alt in self.later:
+            if isinstance(alt, S.Caption):
+                for name, reading in film_module.caption_quotes(alt.text.text):
+                    if reading not in film_module.READINGS:
+                        self.report("E413", alt.text.span,
+                                    f"a caption quotes {{{name}.{reading}}}; a quote reads one of "
+                                    f"{', '.join(film_module.READINGS)}.")
             what = "a caption's at" if isinstance(alt, S.Caption) else "a still's at"
             at = self.film_time(alt.at, what)
             if at is not None and not 0.0 <= at <= length:
