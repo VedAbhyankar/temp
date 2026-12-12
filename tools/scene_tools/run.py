@@ -31,11 +31,15 @@ def run(argv) -> int:
     parser.add_argument("file", metavar="FILE")
     parser.add_argument("--json", metavar="OUT")
     parser.add_argument("--strict", action="store_true", help="refuse a .world built by another engine")
+    parser.add_argument("--backend", choices=("reference", "emitted-py", "emitted-c"), default="reference",
+                        help="the engine that steps the world: the reference engine, or the emit stage's code")
     args = parser.parse_intermixed_args(argv)
     path = Path(args.file)
     if not path.exists():
         print(f"run: {args.file}: no such file.", file=sys.stderr)
         return 2
+    if args.backend != "reference":
+        return run_emitted(path, args.backend)
     if path.suffix == ".world":
         refusal = artifact_refusal(path, args.strict)
         if refusal[0] is not None:
@@ -56,6 +60,37 @@ def run(argv) -> int:
         record = {"program": name, "stop": outcome.result.stop, "status": outcome.status, "lines": lines}
         Path(args.json).write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return outcome.status
+
+
+def run_emitted(path: Path, backend: str) -> int:
+    """`run --backend emitted-py|emitted-c`: the world's emitted step run to its stop; each number an enclosure."""
+    import time
+    from simulation.language import emit, emit_targets
+    text = path.read_text(encoding="utf-8")
+    checked = pipeline.check(text, file=str(path), folder=path.parent)
+    if checked.errors or checked.form is None:
+        return execute(text, file=str(path), folder=path.parent).status or 1
+    try:
+        made = emit.emit_form(checked.form, path.stem)
+    except emit.NotEmitted as waiting:
+        print(f"run: {path}: not emitted: {waiting}.", file=sys.stderr)
+        return 2
+    start = time.perf_counter()
+    done = emit_targets.run(made, backend)
+    wall = time.perf_counter() - start
+    last, seen = done.states[-1], done.seen[-1]
+    stop = f"stop when {done.stopped}" if done.stopped else f"stop at {last[-2]:.10g} s"
+    lines = show.keys([("program", path.name), ("stop", stop), ("backend", f"{backend}, {made.method}, "
+                                                                          f"{len(done.states) - 1} steps, {wall:.3f} s")])
+    rows = [(label, "never", "", "") if w is None else (label, f"{0.5 * (w[0] + w[1]):.10g} s", f"{w[0]:.10g}",
+                                                        f"{w[1]:.10g}") for label, w in done.windows.items()]
+    if rows:
+        lines += [""] + show.columns(("watch", "t", "low", "high"), rows)
+    if seen is not None:
+        lines += [""] + show.columns(("at the stop", "low", "high"), [
+            (name, f"{seen[2 * i]:.12g}", f"{seen[2 * i + 1]:.12g}") for i, name in enumerate(made.observables)])
+    print("\n".join(lines))
+    return 0
 
 
 def kept_lines(outcome, path):
