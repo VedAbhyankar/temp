@@ -4,7 +4,8 @@
 
 For each program: the check stage, then the emit stage. A refusal records the NotEmitted reason. An emitted world
 runs on the reference engine and on each back end (tools/emit_check.py); the row gives whether the reference's state
-lies inside each back end's enclosure after every step, and the speed-up of each back end over the reference. The
+lies inside each back end's enclosure after every step, and the speed-up of each back end over the reference. Each
+emitted program has a key, the hash of its code; --reuse keeps the row of a key that an earlier run's log holds. The
 reference's wall time is the time of its run with its watches (no second run). A world that takes longer than the
 limit is recorded as timed out. The table and the counts by reason go to the Markdown file.
 """
@@ -12,7 +13,9 @@ limit is recorded as timed out. The table and the counts by reason go to the Mar
 from __future__ import annotations
 
 import argparse
+import ast
 import collections
+import hashlib
 import re
 import signal
 import sys
@@ -26,6 +29,9 @@ sys.path.insert(0, str(ROOT / "tools"))
 from simulation.language import emit, pipeline  # noqa: E402
 
 import emit_check  # noqa: E402
+
+
+reused = {}  # emitted program's key -> its row, from the logs of earlier runs (--reuse)
 
 
 class _Late(Exception):
@@ -58,13 +64,16 @@ def one(path, refusals_only):
     if checked.form is None:
         return {"status": "error", "reason": "the program has an error (check stage)"}
     try:
-        emit.emit_form(checked.form, path.stem)
+        made = emit.emit_form(checked.form, path.stem)
     except emit.NotEmitted as refused:
         return {"status": "refused", "reason": str(refused)}
+    key = hashlib.sha256(made.source_key().encode()).hexdigest()[:16]
     if refusals_only:
-        return {"status": "emitted"}
+        return {"status": "emitted", "key": key}
+    if key in reused:  # the same emitted program, checked by an earlier run
+        return dict(reused[key])
     emitted, ref_wall, emit_wall, rows = emit_check.check(path, ["emitted-py", "emitted-c"], False)
-    row = {"status": "emitted", "steps": rows[0][2], "ref": ref_wall}
+    row = {"status": "emitted", "key": key, "steps": rows[0][2], "ref": ref_wall}
     for backend, wall, steps, outside, worst, widest, rel, fired in rows:
         key = "py" if backend == "emitted-py" else "c"
         row[key] = wall
@@ -108,7 +117,13 @@ def main(argv=None):
     parser.add_argument("--out", default=None)
     parser.add_argument("--limit", type=float, default=300.0)
     parser.add_argument("--refusals-only", action="store_true")
+    parser.add_argument("--reuse", nargs="*", default=[], help="logs of earlier runs: a row whose key matches is kept")
     args = parser.parse_args(argv)
+    for log in args.reuse:
+        for line in Path(log).read_text(encoding="utf-8").splitlines():
+            if "'key'" in line and "'py'" in line and line.rstrip().endswith("}"):
+                row = ast.literal_eval(line[line.index("{"):])
+                reused[row["key"]] = dict(row, status="emitted")
     signal.signal(signal.SIGALRM, _alarm)
     results = []
     for path in programs(args.paths):
