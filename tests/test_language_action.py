@@ -356,3 +356,18 @@ def test_the_real_rod_stretches_by_its_tension_over_its_stiffness_and_swings_slo
     assert 0.002 < max(math.hypot(*x) for _, x in track) - 1.0 < 0.0035
     crossings = [t0 + a[0] / (a[0] - b[0]) * (t1 - t0) for (t0, a), (t1, b) in zip(track, track[1:]) if a[0] * b[0] < 0]
     assert 0.5225 < crossings[0] < 0.5231  # the ideal rod's bob passes the bottom at 0.52211 s
+
+
+def test_the_rigid_box_slides_as_one_body_and_its_edge_reads_its_speed_over_the_speed_of_sound_across_it():
+    import math
+    from simulation.language import regime
+    inference, checked = regime.for_program(ROOT / "worlds/ideal/BOX_RIGID.scene")
+    assert not checked.errors
+    (row,) = [r for r in inference.rows if r[1] == "v/c_s"]
+    v = 0.5 + 9.82 * math.sin(math.radians(30)) * 0.7  # the box's speed at 0.7 s, from 0.5 m/s at g sin 30
+    assert abs(row[2] - v / (0.2 * math.sqrt(2e4 / 2.0))) < 0.001  # c_s = side sqrt(k / m) = 20 m/s
+    path = ROOT / "worlds/ideal/BOX_RIGID.scene"
+    made = language_run.run(pipeline.check(path.read_text(), file=str(path)).form)
+    track = regime._named_track(made.scene)
+    front, top = track["Front"][-1][1], track["TopFront"][-1][1]
+    assert abs(math.dist(front, top) - 0.2) < 1e-12  # the corners keep their places on the box

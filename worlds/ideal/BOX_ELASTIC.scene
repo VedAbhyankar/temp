@@ -1,0 +1,14 @@
+scene "An elastic box on a frictionless incline"
+  description "The box of BOX_RIGID.scene as four corners of 0.5 kg on six springs of 2 x 10^4 N/m. The pull along the slope is the same on each corner and deforms nothing. The weight across the face presses the top corners down by 0.32 mm and spreads the bottom edge by 0.1 mm, and the box rings about that shape as it slides. At 0.7 s its front corner is 0.05 mm ahead of the rigid box's."
+  no_evidence "an idealized box with the scenario's own numbers: four corners on linear springs, a plane with no friction, no air"
+
+tier 10
+
+axes 2
+step 0.001 s
+planet earth
+theory newtonian
+
+include box_resolved
+
+stop at 0.7 s

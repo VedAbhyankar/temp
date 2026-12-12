@@ -1,0 +1,14 @@
+scene "A rigid box on a frictionless incline"
+  description "A 2 kg box of side 0.2 m slides down a frictionless plane of 30 degrees, starting at 0.5 m/s. The box does not deform: one coordinate along the slope carries its four corners. It gains g sin 30 = 4.91 m/s^2 and has slid 1.553 m at 0.7 s, at 3.94 m/s. The real box has edges and diagonals of 2 x 10^4 N/m, so sound crosses it at c_s = side sqrt(k/m) = 20 m/s: theory reads v/c_s = 0.197 at the end and estimates 0.38 m over the extent of 1.93 m; theory --verify runs the four corners on springs of box_resolved and measures 0.00032 m. The estimate is first order in v/c_s, the error of a push that crosses the box; a uniform pull deforms the box only by its weight across the face."
+  no_evidence "an idealized box with the scenario's own numbers: a block that does not deform, a plane with no friction, no air"
+
+tier 10
+
+axes 2
+step 0.001 s
+planet earth
+theory newtonian
+
+include box
+
+stop at 0.7 s
