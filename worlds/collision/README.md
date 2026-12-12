@@ -9,5 +9,9 @@ taxicab lengths (0.2 m), so the lattice starts unstressed in that metric.
 
 Status (2026-12-12): both parse (`stage check`, 0 errors) and step to 0.02 s. Not yet run to contact (~0.37 s)
 or to the 0.8 s stop; no film yet. Friction between the blocks is not from components: the contact springs
-push only along the line between particles, so there is no tangential grip. Still to confirm: that springs,
-dashpots and contact springs read distance through the scene's metric.
+push only along the line between particles, so there is no tangential grip. 
+Found while checking: springs, dashpots and contact springs measure separation with Euclid's length
+(`.magnitude()` in `physics/oscillation/system.py` and `simulation/oscillation.py`), not through the scene's
+metric. So today the bend A1.3 reaches fields and collisions but not these bonds, and in the twin the only
+difference is the taxicab rest lengths, which leave the diagonal bonds compressed at the start. Making the
+bonds read distance through the metric re-opens tier 9 (CLAUDE.md rule 5) and waits for the owner's word.
