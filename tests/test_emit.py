@@ -129,11 +129,13 @@ def _first_steps_hold(name, n=20):
     form, made = _emitted(name)
     for backend in ("emitted-py", "emitted-c") if shutil.which("cc") else ("emitted-py",):
         runner = emit_targets.BACKENDS[backend][1](made)
-        states, _ = runner.steps(runner.init(made.start), n)
+        states, seen = runner.steps(runner.init(made.start), n)
         reference = emit_check.reference_states(form, n, made)
         for k in range(n):
             for i in made.compare:
                 assert states[k][2 * i] <= reference[k][i] <= states[k][2 * i + 1], (backend, k, made.state[i])
+            for o, r in made.observed_compare:
+                assert seen[k][2 * o] <= reference[k][r] <= seen[k][2 * o + 1], (backend, k, made.observables[o])
     return made
 
 
@@ -176,3 +178,9 @@ def test_the_uniform_field_steps_by_the_action_and_by_the_world_s_named_integrat
     assert any("by its action" in line for line in made.listing)
     made = _first_steps_hold("worlds/tier5/SYMPLECTIC_FALL.scene")
     assert any("stepped by the World (symplectic euler)" in line for line in made.listing)
+
+
+def test_a_rayleigh_function_joins_euler_and_lagrange_under_rk4():
+    made = _first_steps_hold("worlds/action/DAMPED_OSCILLATOR.scene", 200)
+    assert made.method == "rk4" and any(line.startswith("R = ") for line in made.listing)
+    assert made.observed_compare  # the reference's momenta p = m v, checked against the emitted p

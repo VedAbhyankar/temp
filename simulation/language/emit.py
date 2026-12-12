@@ -240,6 +240,7 @@ class Model:
     method: str = ""
     names_table: object = None
     named: object = None  # the same Model in named constants, for the listing
+    rayleigh: object = None  # R(q, v, t), a Rayleigh function, where the world has one
 
 
 class _Trees:
@@ -328,12 +329,15 @@ def rows_model(text):
             raise NotEmitted(f"{why} (the emitted step holds our universe's laws alone)")
     if world.get("theory") not in ("newtonian", None):
         raise NotEmitted(f"the theory {world.get('theory')}: the emitted step holds Newtonian worlds")
-    if world.get("nonvariational"):
-        raise NotEmitted("a non-variational part (a Rayleigh function, an impact)")
+    for part in world.get("nonvariational", []):
+        if part["kind"] != "dissipation":
+            raise NotEmitted(f"a non-variational part, {part['kind']}")
     for term in world["terms"]:
         if term["kind"] not in ("potential", "hamiltonian", "lagrangian", "planet field"):
             raise NotEmitted(f"the term {term['kind']}")
     system = action_world.build(text)
+    if getattr(system, "coulomb", None):
+        raise NotEmitted("a Rayleigh function of degree one in the velocity (Coulomb's friction, stepped by events)")
     method = getattr(system, "method", None) or lagrangian_systems.default_method(system)
     axes = world["axes"]
     named = Names()
@@ -408,12 +412,16 @@ def rows_model(text):
         for t in extras:
             kinetic = S.add(kinetic, trees(t["data"]["tree"]["tree"]))
         model.kinetic = kinetic
+    dissipations = [d for d in world.get("nonvariational", []) if d["kind"] == "dissipation"]
+    if dissipations:  # R(q, v, t): its force -dR/dv joins Euler and Lagrange (Lagrange-d'Alembert)
+        trees.velocities = velocities
+        model.rayleigh = S.add(*(trees(d["data"]["tree"]["tree"]) for d in dissipations))
     start_q, start_rate = system.start
     model.start_q = [float(getattr(x, "value", x)) for x in start_q]
     model.start_rate = [float(getattr(x, "value", x)) for x in start_rate]
     numeric = Model(model.names, named.numeric(model.places), model.particles, named.numeric(model.potential),
                     named.numeric(model.kinetic), named.numeric(model.hamiltonian), model.start_q, model.start_rate,
-                    method, named, model)
+                    method, named, model, named.numeric(model.rayleigh))
     return numeric
 
 
@@ -473,6 +481,8 @@ def equations(model):
     q = [f"q{i}" for i in range(n)]
     eq = Equations()
     eq.forces = [S.negate(S.derivative(model.potential, name)) for name in q]
+    if model.rayleigh is not None and model.method != "rk4":
+        raise NotEmitted(f"a Rayleigh function under {model.method}")
     if model.method == "stormer-verlet":
         if model.hamiltonian is not None:
             h = model.hamiltonian
@@ -511,6 +521,9 @@ def equations(model):
                        S.negate(S.add(*(S.multiply(S.derivative(first[i], f"q{j}"), S.variable(f"v{j}"))
                                         for j in range(n)))),
                        S.negate(S.derivative(first[i], "t"))) for i in range(n)]
+        if model.rayleigh is not None:  # Lagrange-d'Alembert: the generalized force -dR/dv_i
+            right = [S.subtract(r, S.derivative(model.rayleigh, f"v{i}")) for i, r in enumerate(right)]
+            eq.notes.append("a Rayleigh function R: -dR/dv joins the right side")
         eq.accelerations = solve_symbolic(mass, right)
         eq.mass, eq.momenta = mass, first
     else:
@@ -565,6 +578,7 @@ class Emitted:
     compare: list = field(default_factory=list)  # the state's indices the reference also reports
     scene_bodies: list = field(default_factory=list)  # the Scene's bodies in the state's order (method "scene")
     phases: list = field(default_factory=list)  # (first step, step program) of each phase; [] or [(0, step)]: one
+    observed_compare: list = field(default_factory=list)  # (observe output, the reference's index) also compared
 
     def __post_init__(self):
         if not self.phases:
@@ -736,11 +750,18 @@ def emit_rows(model, h, name):
         for a, c in enumerate(velocity(place, n)):
             names.append(f"{pname}.v.{AXIS_NAMES[a]}")
             outs.append(observe.value(c, env))
+    compare, observed = list(range(len(state) - 1)), []
+    if model.method == "rk4":  # the reference reports p = dT/dv: the observe program gives it from (q, v, t)
+        compare = list(range(n))
+        for i, p in enumerate(eq.momenta):
+            observed.append((len(outs), n + i))
+            names.append(f"p{i}")
+            outs.append(observe.value(p, env))
     observe.outputs = outs
     listing = _rows_listing(model, eq)
     return Emitted(name, model.method, h, state, init, step, observe,
                    model.start_q + model.start_rate + [0.0], names, listing=listing,
-                   compare=list(range(len(state) - 1)))
+                   compare=compare, observed_compare=observed)
 
 
 def _rows_listing(model, eq):
@@ -753,6 +774,8 @@ def _rows_listing(model, eq):
     rows += [(f"Q{i} = -dU/dq{i}", S.negate(S.derivative(named.potential, f"q{i}"))) for i in range(n)]
     if model.method == "stormer-verlet" and named.hamiltonian is not None:
         rows += [(f"q{i}' = dH/dp{i}", S.derivative(named.hamiltonian, f"p{i}")) for i in range(n)]
+    if named.rayleigh is not None:
+        rows.append(("R", named.rayleigh))
     rows += [(f"q{i}''", a) for i, a in enumerate(eq.accelerations)]
     short = S.abbreviations([e for _, e in rows])
     out = ["coordinates  " + "  ".join(f"q{i} = {name}" for i, name in enumerate(model.names))]

@@ -102,9 +102,10 @@ def check(path, backends, time_reference=True):
         reference = references[steps]
         outside, worst = 0, 0.0
         for k in range(steps):
-            state = run.states[k + 1]
-            for i in emitted.compare:
-                lo, hi, v = state[2 * i], state[2 * i + 1], reference[k][i]
+            state, seen = run.states[k + 1], run.seen[k + 1]
+            pairs = [(state[2 * i], state[2 * i + 1], reference[k][i]) for i in emitted.compare]
+            pairs += [(seen[2 * o], seen[2 * o + 1], reference[k][r]) for o, r in emitted.observed_compare]
+            for lo, hi, v in pairs:
                 if not lo <= v <= hi:
                     outside += 1
                     worst = max(worst, max(lo - v, v - hi))
