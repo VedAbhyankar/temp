@@ -68,7 +68,7 @@ class Menus:
         self.velocity_action = a("Velocity arrows", self._set_velocity_arrows, None, True, True)
         self.acceleration_action = a("Acceleration arrows", self._set_acceleration_arrows, None,
                                      True, False)  # fmt: skip
-        self.force_arrows_action = a("Force arrows", self._set_force_arrows, None, True, True)
+        self.force_arrows_action = a("Force arrows", self._set_force_arrows, None, True, False)
         self.position_action = a(
             "Position r from the origin", self._set_position_arrow, None, True, False,
             "The place of each body as an arrow from the origin, to the scale of the view: it "
@@ -339,8 +339,13 @@ class Menus:
         self.refresh()
 
     def apply_shows(self, shows):
-        """Draw what a preset asks (Preset.shows): exactly those vectors, none of the others."""
+        """Draw what a preset asks (Preset.shows): exactly those vectors and overlays, none of the others;
+        a preset that names none is drawn calm, its bodies, their paths and the ground alone."""
         chosen = set(shows)
+        for action, name in ((getattr(self, "contacts_action", None), "contacts"),
+                             (getattr(self, "charge_action", None), "charges")):  # fmt: skip
+            if action is not None:
+                action.setChecked(name in chosen)
         for view in (self.plane, self.solid, self.stack):
             view.show_velocity = "velocity" in chosen
             view.show_acceleration = "acceleration" in chosen

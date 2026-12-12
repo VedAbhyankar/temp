@@ -656,6 +656,9 @@ def _one(record, phase, h):
     if method == "implicit-midpoint":
         return integrators.implicit_midpoint(system, phase, h)
     step = integrators.STEPS[method]
+    if getattr(system, "unilateral", False):  # decision I1: event-driven through each impact and each release
+        *system.events, end = system.unilateral_substep(step, phase, h)
+        return end
     if getattr(system, "coulomb", False):  # A19.10: event-driven through each stop of Coulomb's friction
         *system.events, end = system.coulomb_substep(step, phase, h)
         return end

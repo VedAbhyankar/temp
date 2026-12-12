@@ -1,0 +1,14 @@
+scene "An Atwood machine with a heavy string"
+  description "The Atwood machine of ATWOOD_IDEAL_STRING.scene with its string resolved: 0.11 kg (5% of the loads' mass) spread along 2.31 m. The string moves with the loads, and its weight shifts to the side that falls, so the acceleration starts at 0.848 m/s^2 and grows with the drop. This is the resolved form that theory --verify runs in place of the ideal string."
+  no_evidence "an idealized machine with the scenario's own numbers: a uniform string that does not stretch, a pulley with no mass and no friction, no air"
+
+tier 10
+
+axes 2
+step 0.001 s
+planet earth
+theory newtonian
+
+include atwood_resolved
+
+stop at 1 s

@@ -119,7 +119,7 @@ class GraphView(QWidget):
     def _mapper(rect, horizon, low, high):
         def point(t, value):
             return QPointF(
-                rect.left() + rect.width() * t / horizon,
+                rect.left() + rect.width() * t / (horizon or 1.0),  # a run not begun has no horizon yet
                 rect.bottom() - rect.height() * (value - low) / (high - low),
             )
 

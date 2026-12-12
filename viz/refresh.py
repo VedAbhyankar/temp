@@ -471,6 +471,9 @@ class Refresh:
         no reading is taken from them."""
         if not self.graphs.show_calculator:
             return {}
+        view = self.scene_view()
+        if getattr(view, "dragging", lambda: False)():  # mid-drag the start changes at every move: read at its release
+            return {}
         if getattr(self, "_curves_scene", None) is not self.scene:
             self._curves_scene, self._curves = self.scene, {}
         return {

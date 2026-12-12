@@ -1,0 +1,31 @@
+part "An Atwood machine: an ideal string over an ideal pulley"
+
+# Ideal form. The string has no mass and does not stretch; the pulley has no mass and no friction. The string's
+# length fixes the sum of the two drops, a holonomic constraint x1 + x2 = const; the coordinate `drop` eliminates
+# it. The params m_string, inertia and radius describe the real string and wheel: the ideal form leaves them out and
+# reads them only for its edges. The resolved form is atwood_resolved.
+
+param m_left = 1 kg in [0.1 kg, 10 kg]
+param m_right = 1.2 kg in [0.1 kg, 10 kg]
+param m_string = 0.11 kg in [0 kg, 1 kg]
+param inertia = 0 kg m^2 in [0 kg m^2, 0.01 kg m^2]
+param radius = 0.1 m in [0.02 m, 0.5 m]
+
+coordinate drop
+  start 0 m
+  rate 0 m/s
+particle Left
+  mass m_left
+  place_by (-radius, -1 m + drop)
+particle Right
+  mass m_right
+  place_by (radius, -1 m - drop)
+
+idealization massless_string
+  edge string_mass
+  small m_string / (m_left + m_right)
+  resolved atwood_resolved
+idealization massless_pulley
+  edge pulley_inertia
+  small inertia / (radius^2 * (m_left + m_right))
+  resolved atwood_resolved

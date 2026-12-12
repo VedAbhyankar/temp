@@ -69,6 +69,8 @@ def states_of(world, scene, names, most=400):
             u = _float(system.potential_energy(q, tf))
             rows.append({"time": tf, "speed": max(speeds, default=0.0), "potential": abs(u) / mass if mass else None,
                          "mass": mass})
+            if getattr(system, "ideal_values", None) is not None:  # decision I2: each ideal part's small parameter
+                rows[-1].update({"ideal." + k: x for k, x in system.ideal_values(q, v, tf).items()})
         extent = _extent(points)
         planet = next((t.data["planet"].text for t in getattr(world, "terms", ()) if t.kind == "planet field"), None)
         gm, radius = (_float(PLANETS[planet][0]), _float(PLANETS[planet][1])) if planet in PLANETS else (None, None)
@@ -172,7 +174,10 @@ def precision_of(scene, names, states):
         system = record.system
         for t, phase, _h in record.history[:: max(1, len(record.history) // 200)]:
             s = system.to_state(phase)
-            a = system.accelerations([_float(x) for x in s.q], [_float(x) for x in s.q_dot], _float(s.t))
+            try:
+                a = system.accelerations([_float(x) for x in s.q], [_float(x) for x in s.q_dot], _float(s.t))
+            except ZeroDivisionError:  # Coulomb's R = c |v| at rest has no derivative (A19.10): no reach read there
+                continue
             reach = max(reach, 0.5 * math.sqrt(sum(_float(c) ** 2 for c in a)) * dt * dt)
         if reach > 0.0:
             return reach, f"step reach max |a| dt²/2, dt = {dt:g} s"
@@ -244,6 +249,13 @@ def infer(world, states, precision, basis="given"):
     if chosen is None:
         chosen = tree.CORE
     warning = None
+    for s in tree.judge_ideal(states):  # decision I2: the ideal parts' edges, rigid to Newtonian
+        error = _error(s, extent)
+        rows.append((f"{tree.SHORT[s.child]}→{tree.SHORT[s.parent]}", s.term.parameter.symbol, s.largest, s.correction,
+                     error))
+        if error is not None and error >= precision:
+            warning = (f"the ideal part's {s.term.parameter.symbol} errs by {num(error)} m > {num(precision)} m; "
+                       "theory --verify runs its resolved form")
     named = tree.NAMES.get(str(getattr(world, "theory", "") or "").lower())
     if named in tree.ORDER and tree.ORDER.index(named) < tree.ORDER.index(chosen):
         warning = (f"program names {tree.SHORT[named]}; error {num(errors_of[named])} m > {num(precision)} m")
@@ -486,7 +498,9 @@ def verify_for_program(path, precision=None):
     for theory in candidates:
         varied = _with_theory(form, theory)
         if varied is not None:
-            runs[theory] = _track(language_run.run(varied).scene)
+            scene = language_run.run(varied).scene
+            if "world" in scene.lagrangian_component().records:  # special stepping holds free particles alone (A4)
+                runs[theory] = _track(scene)
     rows = [["theory", "stepped", "measured m", "estimated m", "vs"]]
     chosen = None
     for k, theory in enumerate(candidates):
@@ -507,7 +521,93 @@ def verify_for_program(path, precision=None):
              f"precision  {precision:.3g} m  {basis}",
              f"chosen     {tree.SHORT[chosen] if chosen else 'none stepped'}"
              + ("  (by measurement)" if chosen in runs and len(runs) > 1 else "  (by estimate: no stepped neighbour)")]
+    lines += resolved_lines(path, text, base.scene, states, extent, precision)
     return "\n".join(lines), checked
+
+
+def resolved_text(path, text):
+    """Decision I2: the program with each ideal part's include replaced by the part its `idealization` row names as
+    `resolved`, the bindings kept; (text, [(ideal, resolved)]), the list empty where no include names an ideal part."""
+    import re
+    from simulation.language import expand
+    root = Path(__file__).resolve().parents[2]
+    swaps, out = [], []
+    for line in text.splitlines(keepends=True):
+        m = re.match(r"(\s*include\s+)([A-Za-z_][A-Za-z0-9_]*)(.*)", line, re.S)
+        found = expand._find_part(m.group(2), Path(path).parent, root) if m else None
+        resolved = re.search(r"^\s+resolved\s+([A-Za-z_][A-Za-z0-9_]*)", found.read_text(encoding="utf-8"), re.M) \
+            if found else None
+        if resolved:
+            swaps.append((m.group(2), resolved.group(1)))
+            line = m.group(1) + resolved.group(1) + m.group(3)
+        out.append(line)
+    return "".join(out), swaps
+
+
+def _named_track(scene):
+    """{particle name: [(t, place)]} of the action world's run, floats."""
+    record = scene.lagrangian_component().records["world"]
+    system = record.system
+    names = [p["name"] for p in system.world["particles"]]
+    out = {n: [] for n in names}
+    for t, phase, _h in record.history:
+        s = system.to_state(phase)
+        q = [_float(x) for x in s.q]
+        for n, x in zip(names, system.places_of(q, _float(s.t), system.p(False))):
+            out[n].append((t, [_float(c) for c in (x.components if hasattr(x, "components") else (x,))]))
+    return out
+
+
+def resolved_lines(path, text, scene, states, extent, precision):
+    """Decision I2: each ideal part's edge, its error estimated (the leading correction times the motion's extent)
+    against the error measured: the resolved form's run, each particle of both forms apart at their common samples."""
+    from simulation.language import pipeline, run as language_run
+    steps = tree.judge_ideal(states)
+    if not steps:
+        return []
+    changed, swaps = resolved_text(path, text)
+    rows = [["edge", "param", "max", "correction", "estimated m"]]
+    total = 0.0
+    for s in steps:
+        e = _error(s, extent) or 0.0
+        total += e
+        rows.append([s.term.parameter.key.split(".", 1)[1], s.term.parameter.symbol, f"{s.largest:.3g}",
+                     f"{s.correction:.3g}", f"{e:.3g}"])
+    lines = ["", "ideal parts (rigid to Newtonian)", table(rows)]
+    if not swaps:
+        return lines + ["resolved   no include names a resolved part"]
+    checked = pipeline.check(changed, file=str(path))
+    if checked.errors or checked.form is None:
+        return lines + [f"resolved   refused: {checked.errors[0] if checked.errors else 'no form'}"]
+    ideal, real = _named_track(scene), _named_track(language_run.run(checked.form).scene)
+    system = scene.lagrangian_component().records["world"].system
+    h = max((i[3] for i in system.impacts), default=None)
+    snap = min((i[0] for i in system.impacts if i[3] == h), default=None)  # the ideal run's first impact
+
+    def apart_until(end):
+        worst, who = 0.0, None
+        for name in ideal:
+            if name not in real:
+                continue
+            for (t, x), (u, y) in zip(ideal[name], real[name]):
+                if end is not None and t > end:
+                    break
+                d = math.sqrt(sum((a - b) ** 2 for a, b in zip(x, y)))
+                if d > worst:
+                    worst, who = d, (name, t)
+        return worst, who
+
+    apart, who = apart_until(None)
+    lines += [f"resolved   {', '.join(f'{a} -> {b}' for a, b in swaps)}",
+              f"estimated  {total:.3g} m  (sum of the edges' corrections times the extent {extent:.3g} m)",
+              f"measured   {apart:.3g} m  (the largest distance apart, {who[0]} at t = {who[1]:.4g} s)" if who else
+              "measured   no particle in both forms",
+              f"ratio      {apart / total:.3g}" if total and who else "ratio      -"]
+    if snap is not None and who:  # decision I8: an impact is a breakdown of the expansion; the edge holds up to it
+        before, at = apart_until(snap)
+        lines.append(f"to impact  {before:.3g} m  (up to the ideal run's first impact at t = {snap:.4g} s; ratio "
+                     f"{before / total:.3g})" if at else f"to impact  -  (the first impact at t = {snap:.4g} s)")
+    return lines
 
 
 FORCED_SHARE = 1e-3  # the share a forced world's domain is read at where its program states no precision (A4.6)

@@ -879,3 +879,16 @@ Put by the coordinating session from `docs/notes/rigor/tier7_audit.md`, `tier8_a
      standard (ASD-STE100 for prose), consolidated (superseded and duplicated documents merged or archived) and
      optimized (no filler, nothing the code or another document already says). And: once the language is fully
      implemented, show the output of each stage of the end-to-end process for one sample program.
+174. The owner, 2026-12-06: go for the plan in docs/project/plans/product.md. The project becomes a physics
+     compiler with its IDE, built from scratch (speed from an emit stage that generates typed Python and C per world
+     behind a back-end interface; numpy and code converters are not the path). Two tracks: A, the product (every
+     program works, a calm fast sandbox, the full compiler, the IDE, packaging), gating releases; B, depth (Tiers
+     15 to 19, idealized parts, phase diagrams, docs, the book). Camera, frames and films are language rows.
+175. The owner, 2026-12-12, on the book: Chapters 1–3 and Interlude A are unreadable (density in the wrong places,
+     undefined and switching terms, lists described in words, leaked `$`, too little working, disjoint mini-essays,
+     staged framing, checklist themes). Rewrite the whole book on the bones of the current one, realigned to
+     ~/Desktop/book suggestions/ (the nine-period roadmap and the paper map): concepts developing in historical order
+     with exact period mathematics, repainted as frameworks arrive; exhaustive and rigorous; thorough paper coverage
+     including minor stepping-stone papers, above all after 1900; top-notch geometry-led visuals that use the medium;
+     the book inspiring presets, primitives and derived parts. Also asked: bodies with extent and complex
+     simulations; simulation of gauge theories and the Standard Model. Plan: docs/project/plans/book_rewrite.md.
