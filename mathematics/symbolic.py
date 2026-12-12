@@ -413,8 +413,35 @@ def _base_value(base, env):
     return getattr(math, base[1])(evaluate(base[2], env))
 
 
-def text(e):
-    """e written out, for the emit stage's listing."""
+def abbreviations(exprs, prefix="s"):
+    """Names for the sums that stand as bases (under a root, a reciprocal), inner ones first: {base: name}, for a
+    listing that writes each once."""
+    found = []
+
+    def walk(e):
+        for _, mono in e[1]:
+            for base, _ in mono:
+                if base[0] == "sum":
+                    walk(base)
+                    if base not in found:
+                        found.append(base)
+                elif base[0] == "fn":
+                    walk(base[2])
+
+    for e in exprs:
+        walk(e)
+    return {base: f"{prefix}{k + 1}" for k, base in enumerate(found)}
+
+
+def text(e, names=None):
+    """e written out, for the emit stage's listing; a base named in `names` is written by its name."""
+    if names:
+        global _NAMES
+        saved, _NAMES = _NAMES, names
+        try:
+            return text(e)
+        finally:
+            _NAMES = saved
     if e == ZERO:
         return "0"
     out = []
@@ -431,7 +458,14 @@ def text(e):
     return " + ".join(out).replace("+ -", "- ")
 
 
+_NAMES = {}
+
+
 def _factor_text(base, exponent):
+    if base in _NAMES:
+        inner = _NAMES[base]
+        e = f"{exponent[0]}" if exponent[1] == 1 else f"({exponent[0]}/{exponent[1]})"
+        return inner if exponent == ONE_R else f"sqrt({inner})" if exponent == (1, 2) else f"{inner}^{e}"
     if base[0] == "var":
         inner = base[1]
     elif base[0] == "sum":

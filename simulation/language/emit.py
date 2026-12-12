@@ -189,6 +189,41 @@ def _dot(a, b):
     return S.add(*(S.multiply(x, y) for x, y in zip(a, b)))
 
 
+class Names:
+    """The named constants of a world: each a variable in the expressions the stage prints, with its float, and
+    its value substituted (exactly) before the step is emitted. A zero is 0 at once."""
+
+    def __init__(self):
+        self.values, self.units = {}, {}
+
+    def __call__(self, name, obj):
+        from simulation.action_world import value_of
+        value = value_of(obj) if isinstance(obj, dict) else obj
+        if hasattr(value, "components"):
+            return [self(f"{name}.{AXIS_NAMES[i]}", c) for i, c in enumerate(value.components)]
+        x = float(value.value)
+        if x == 0.0:
+            return S.ZERO
+        unit = str(getattr(value, "dimension", ""))
+        for other, y in self.values.items():  # a value already named (or its negative), in the same unit, keeps that name
+            if self.units[other] == unit and abs(y) == abs(x):
+                return S.variable(other) if y == x else S.negate(S.variable(other))
+        self.values[name] = x
+        self.units[name] = unit
+        return S.variable(name)
+
+    def numeric(self, e):
+        """e with every named constant replaced by its exact rational."""
+        if e is None:
+            return None
+        if isinstance(e, list):
+            return [self.numeric(x) for x in e]
+        return S.substitute(e, {n: S.number(v) for n, v in self.values.items()})
+
+    def table(self):
+        return [f"  {n:<12} {v!r}  {self.units[n]}".rstrip() for n, v in self.values.items()]
+
+
 @dataclass
 class Model:
     """A world as exact expressions: coordinates q0..q(n-1), places, U, and the kinetic part."""
@@ -202,6 +237,8 @@ class Model:
     start_q: list = field(default_factory=list)
     start_rate: list = field(default_factory=list)
     method: str = ""
+    names_table: object = None
+    named: object = None  # the same Model in named constants, for the listing
 
 
 class _Trees:
@@ -298,8 +335,14 @@ def rows_model(text):
     system = action_world.build(text)
     method = getattr(system, "method", None) or lagrangian_systems.default_method(system)
     axes = world["axes"]
-    constants = [_number(c) for c in world.get("constants", [])]
-    anchors = {a["name"]: _number(a["place"]) for a in world["anchors"]}
+    named = Names()
+    labels = {}
+    for c in world["constraints"]:
+        tree = c["data"].get("length", {}).get("tree", {}) if c["kind"] == "rod" else {}
+        if set(tree) == {"c"}:
+            labels[tree["c"]] = f"l_{c['bodies'][0]}"
+    constants = [named(labels.get(k, f"c{k}"), c) for k, c in enumerate(world.get("constants", []))]
+    anchors = {a["name"]: named(a["name"], a["place"]) for a in world["anchors"]}
     rods = {c["bodies"][0]: c for c in world["constraints"] if c["kind"] == "rod"}
     for c in world["constraints"]:
         if c["kind"] != "rod":
@@ -321,7 +364,7 @@ def rows_model(text):
     places = []
     offset = 0
     for p in world["particles"]:
-        masses.append(_number(p["mass"]))
+        masses.append(named(f"m_{p['name']}", p["mass"]))
         if p["held"] == "by":
             tree = p["data"]["tree"]["tree"]
             places.append(lambda tree=tree: trees(tree))
@@ -346,7 +389,7 @@ def rows_model(text):
             potential = S.add(potential, trees(term["data"]["tree"]["tree"]))
     planet = next((t["data"]["planet"]["text"] for t in world["terms"] if t["kind"] == "planet field"), None)
     if planet is not None:
-        gm, radius = (S.number(float(x.value)) for x in PLANETS[planet])
+        gm, radius = named("GM", PLANETS[planet][0]), named("R", PLANETS[planet][1])
         for m, x in zip(masses, made):
             potential = S.add(potential, planet_potential(m, x, gm, radius))
     n = len(coordinates)
@@ -367,7 +410,10 @@ def rows_model(text):
     start_q, start_rate = system.start
     model.start_q = [float(getattr(x, "value", x)) for x in start_q]
     model.start_rate = [float(getattr(x, "value", x)) for x in start_rate]
-    return model
+    numeric = Model(model.names, named.numeric(model.places), model.particles, named.numeric(model.potential),
+                    named.numeric(model.kinetic), named.numeric(model.hamiltonian), model.start_q, model.start_rate,
+                    method, named, model)
+    return numeric
 
 
 def velocity(place, n):
@@ -667,20 +713,29 @@ def emit_rows(model, h, name):
 
 
 def _rows_listing(model, eq):
+    """The equations in the world's named constants (the code holds their exact values); each sum under a root or
+    a reciprocal is written once, as s1, s2, ..."""
     n = len(model.names)
-    out = ["coordinates  " + "  ".join(f"q{i} = {name}" for i, name in enumerate(model.names)),
-           f"U = {S.text(model.potential)}"]
-    if model.hamiltonian is not None:
-        out.append(f"H_kinetic = {S.text(model.hamiltonian)}")
-    else:
-        out.append(f"T = {S.text(model.kinetic)}")
-    for i in range(n):
-        out.append(f"Q{i} = -dU/dq{i} = {S.text(eq.forces[i])}")
-    for i, d in enumerate(eq.drift):
-        out.append(f"q{i}' = {S.text(d)}")
-    for i, a in enumerate(eq.accelerations):
-        out.append(f"q{i}'' = {S.text(a)}")
-    out += eq.notes
+    table, named = model.names_table, model.named or model
+    rows = [("U", named.potential)]
+    rows.append(("H_kinetic", named.hamiltonian) if named.hamiltonian is not None else ("T", named.kinetic))
+    rows += [(f"Q{i} = -dU/dq{i}", S.negate(S.derivative(named.potential, f"q{i}"))) for i in range(n)]
+    if model.method == "stormer-verlet" and named.hamiltonian is not None:
+        rows += [(f"q{i}' = dH/dp{i}", S.derivative(named.hamiltonian, f"p{i}")) for i in range(n)]
+    rows += [(f"q{i}''", a) for i, a in enumerate(eq.accelerations)]
+    short = S.abbreviations([e for _, e in rows])
+    out = ["coordinates  " + "  ".join(f"q{i} = {name}" for i, name in enumerate(model.names))]
+    out += [f"{label} = {S.text(e, short)}" for label, e in rows]
+    if model.method == "stormer-verlet" and named.hamiltonian is None:
+        first = [S.derivative(named.kinetic, f"v{i}") for i in range(n)]
+        m = "; ".join(", ".join(S.text(S.derivative(f, f"v{j}")) for j in range(n)) for f in first)
+        out.append(f"M = d2T/dv2 = [{m}], constant; q' = M^-1 p, M^-1 in exact rationals")
+    if short:
+        out.append("where")
+        for base, name in short.items():
+            out.append(f"  {name} = {S.text(base, {b: k for b, k in short.items() if b != base})}")
+    if table is not None and table.values:
+        out += ["constants (the code holds each as its exact binary64 rational)"] + table.table()
     return out
 
 
@@ -771,13 +826,18 @@ def emit_boris(world, h, name):
     names = [f"{p.name}.x.{AXIS_NAMES[a]}" for p in bodies for a in range(2)]
     start = [float(c.value) for p in bodies for c in p.place.components] + \
             [float(c.value) for p in bodies for c in p.velocity.components] + [0.0]
-    listing = [f"charges  " + "  ".join(f"{p.name}: q = {S.text(q)} C, m = {S.text(m)} kg"
-                                        for p, q, m in zip(bodies, qs, masses)),
-               f"E0 = ({S.text(e0[0])}, {S.text(e0[1])}) V/m; B = {S.text(b)} T; Coulomb pairs: {coulomb}"]
-    for i in range(nb):
-        listing.append(f"E{i}(X) = ({S.text(fields[i][0])}, {S.text(fields[i][1])})")
-        w1 = turned(i, h)
-        listing.append(f"w{i}' = ({S.text(w1[0])}, {S.text(w1[1])})")
+    listing = ["state  x_i (place), w_i (velocity half a step back), t; i over " + ", ".join(p.name for p in bodies),
+               "E_i(x) = E0" + (" + sum_(j != i) k q_j (x_i - x_j) / |x_i - x_j|^3" if coulomb else ""),
+               "x_i' = x_i + h w_i",
+               "c_i = q_i h / (2 m_i);  t_i = c_i B;  s_i = 2 t_i / (1 + t_i^2)  (exact rationals)",
+               "w- = w_i + c_i E_i(x');  w* = w- + w- x t_i;  w_i' = w- + w* x s_i + c_i E_i(x')",
+               "v x b = (b v_y, -b v_x) in the plane, B across it",
+               "constants (the code holds each as its exact binary64 rational)",
+               f"  h            {h!r}  s", f"  E0           ({S.text(e0[0])}, {S.text(e0[1])})  V/m",
+               f"  B            {S.text(b)}  T", f"  k            {float(COULOMB_CONSTANT.value)!r}  N m^2/C^2"]
+    for p, q, m in zip(bodies, qs, masses):
+        listing.append(f"  q_{p.name:<10} {S.evaluate(q, {})!r}  C")
+        listing.append(f"  m_{p.name:<10} {S.evaluate(m, {})!r}  kg")
     return Emitted(name, "boris", h, state, init, step, observe, start, names, listing=listing,
                    compare=list(range(len(state) - 1)))
 
