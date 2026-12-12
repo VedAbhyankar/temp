@@ -618,6 +618,57 @@ radii: the wrong sign. With the height left out (A13.29) added, +444.0 to +450.0
 Ashby prints no uncertainty for the measured rate. So the comparison is undecided (docs/project/sources/TO_READ.md names
 the report that holds it). Its sign alone shows that a clock in orbit runs fast, against the speed's part.
 
+## A wire seen from two frames
+
+A straight wire holds positive ions at rest and electrons drifting along it at V. Each species has the charge λ per
+metre, so the wire is neutral in the lab. A charge q moves beside it at V, at the distance r from its axis. The wire's
+electric field is zero, and the charge feels the magnetic part of the electrons' fields:
+
+$$
+F_r = q V B = \frac{2 k q \lambda V^2}{c^2 r}, \qquad B = \frac{2 k \lambda V}{c^2 r} = \frac{\mu_0 \lambda V}{2 \pi r}.
+$$
+
+In the frame moving at V the charge is at rest, and a magnetic force on it is zero. The ions move at −V there, and
+their spacing contracts from a to a/γ. The electrons stand still, and their spacing is γ b, longer than the b of the
+lab, where they move. The wire holds
+
+$$
+\lambda' = \lambda \gamma - \frac{\lambda}{\gamma} = \lambda \frac{\gamma^2 - 1}{\gamma} = \lambda \gamma \beta^2
+$$
+
+per metre, and the pull is electric: $F'_r = 2 k q \lambda' / r = \gamma F_r$. A transverse force on a body at rest in
+S' is γ times the force on the same body in S, where it moves. The engine works λ' from the proper speed w = γ V,
+γ − 1/γ = (w/c)²/γ, with no subtraction of nearly equal numbers (`physics/relativity/special/wire.py`).
+
+Purcell made this argument the centre of his course (Electricity and Magnetism, Berkeley Physics Course 2, 1965,
+chapter 5). Feynman gives it in the Lectures, volume II, section 13-6.
+
+The film's programs (`worlds/films/MAGNETISM_IS_RELATIVITY.scene` and its twin with our c) state the wire as a lattice
+of 3208 point charges (`charged_wire`, A11.54) and a negative muon (`test_charge`, A13.31). No magnetic field is given.
+The frame check sums each charge's Heaviside field, which is Liénard and Wiechert's for a uniform motion (A11.48), with
+proven ranges, in the lab and in the muon's frame (`simulation/wire_readings.frame_check`):
+
+| Quantity | Lab | Muon's frame |
+|---|---|---|
+| light slowed to 30 km/s (A13.25), V = 20 km/s | γ = 1.34164079 | |
+| ion spacing | 1 µm | 0.745356 µm |
+| electron spacing | 0.25 µm | 0.33541 µm |
+| net charge per metre | 0 | $3.82141 \times 10^{-13}$ C/m |
+| F_y, sum of 3208 fields | $-2.56296 \times 10^{-16}$ N | $-3.43857 \times 10^{-16}$ N |
+| F'_y / (γ F_y) | | $1 \pm 4.3 \times 10^{-9}$ |
+| F_x, along the wire | $4.96525 \times 10^{-19}$ N | the same |
+
+The sum of a finite lattice differs from the infinite wire's closed form by 2 parts in $10^4$ in the slow-light world.
+With our c the magnetic pull is $(c'/c)^2 = 10^{-8}$ of it, $2.57 \times 10^{-24}$ N for the infinite wire. The
+lattice's own unevenness (its ions on a ring, its electrons on the axis, its two ends) pulls harder, $6.6 \times
+10^{-21}$ N: the sum then measures the lattice's unevenness and hides the magnetism. The frames still agree, $1 \pm 1.7 \times 10^{-4}$.
+
+A copper wire of 1 mm² carrying 10 A holds $8.47 \times 10^{28}$ free electrons per cubic metre (Ashcroft and Mermin,
+Table 1.1, `simulation/datasets/conduction.py`). They drift at $7.37 \times 10^{-4}$ m/s, and the contraction is
+$3.02 \times 10^{-24}$. Each species has $1.357 \times 10^{4}$ C per metre. An electron drifting beside the wire sees a
+net $8.20 \times 10^{-20}$ C per metre, one elementary charge every 1.95 m. At 1 cm the pull is $2.36 \times 10^{-26}$
+N in either frame.
+
 ## Alternate universes
 
 - [Galileo's universe](preset:GALILEOS_UNIVERSE): Newton's mechanics and Galileo's sum of

@@ -107,3 +107,28 @@ calls = [
   { method = "set_lifetime", args = { object_id = "owner", tau = "lifetime" } },
 ]
 example = "body Muon\n  lifetime 2.2e-06 s"
+
+# The film "Magnetism is relativity" (2026-12-06): a test charge pushed by the driven charges' and the wires' fields,
+# by dp/dt = q (E + v x B) with p = gamma m v, pushing nothing back (A13.31).
+[[construct]]
+word = "test_charge"
+forms = ["test_charge <name>"]
+slots.name = { type = "text", required = true }
+slots.charge = { type = "quantity C", required = true, assumption = "A13.31" }
+slots.mass = { type = "quantity kg", required = true, assumption = "A13.31" }
+slots.place = { type = "vector m", required = true, assumption = "A13.31" }
+slots.velocity = { type = "vector m/s", required = true, assumption = "A13.31" }
+phase = 3
+once = false
+tier = "13b"
+assumption = "A13.31"
+calls = [
+  { method = "add_test_charge", args = { name = "name", charge = "charge", mass = "mass", place = "place", velocity = "velocity" } },
+]
+example = '''
+test_charge "Muon"
+  charge -1.602176634e-19 C
+  mass 1.883531627e-28 kg
+  place (0 m, 3e-06 m, 0 m)
+  velocity (20000 m/s, 0 m/s, 0 m/s)
+'''

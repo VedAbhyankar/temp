@@ -371,6 +371,7 @@ class Shot:
     end: QuantityValue
     seconds: str
     span: str
+    view: object = None  # a space shot's view lines as plain data (film.read_view), or None
 
 
 @dataclass(frozen=True)
@@ -409,7 +410,7 @@ def _encode_film(f):
         "fps": f.fps,
         "size": list(f.size) if f.size is not None else None,
         "shots": [{"layout": s.layout, "from": encode_value(s.start), "to": encode_value(s.end),
-                   "seconds": s.seconds, "span": _check_span(s.span)} for s in f.shots],
+                   "seconds": s.seconds, "span": _check_span(s.span), "view": s.view} for s in f.shots],
         "captions": [{"at": encode_value(c.at), "text": c.text, "span": _check_span(c.span)} for c in f.captions],
         "stills": [{"at": encode_value(s.at), "span": _check_span(s.span)} for s in f.stills],
     }
@@ -421,8 +422,8 @@ def _decode_film(obj):
     fps, size, shots, captions, stills = _keys(obj, ("fps", "size", "shots", "captions", "stills"), "a film")
     return Film(
         fps, tuple(size) if size is not None else None,
-        tuple(Shot(s["layout"], decode_value(s["from"]), decode_value(s["to"]), s["seconds"], _check_span(s["span"]))
-              for s in _each(shots, "shots")),
+        tuple(Shot(s["layout"], decode_value(s["from"]), decode_value(s["to"]), s["seconds"], _check_span(s["span"]),
+                   s.get("view")) for s in _each(shots, "shots")),
         tuple(Caption(decode_value(c["at"]), c["text"], _check_span(c["span"])) for c in _each(captions, "captions")),
         tuple(Still(decode_value(s["at"]), _check_span(s["span"])) for s in _each(stills, "stills")),
     )

@@ -19,10 +19,24 @@ def _clock(painter, scene, shot, context):
                      f"t = {scene.time.value:.6g} s")  # fmt: skip
 
 
+def _space(painter, scene, shot, context):
+    """The space layout is drawn in 3D by viz/film/space.py, which executes the shot's view lines; no painter draws
+    it."""
+    raise ValueError("a space shot is drawn by viz/film/space.py (tools/world.py render dispatches it there)")
+
+
+SPACE_NOTES = (
+    "The space layout draws the run in 3D (viz/film/space.py, viz/film/render3d.py): lit spheres for the charges, "
+    "ribbons for the paths and the field lines, a glass tube for a wire, bloom, depth of field and filmic tone "
+    "mapping. The glow, the grid, the stars and the dashes along the field lines are pictures.",
+    "A shot in a rest frame draws each charge at that frame's time (the Lorentz transformation re-times every event); "
+    "the numbers on screen are the run's, the frame check's with proven ranges.",
+)
 LAYOUTS = {"plane": plane.draw, "clock": _clock, "heat engine": heat_engine.draw, "gas blast": gas_blast.draw,
            "light": light.draw, "reversed gas": reversed_gas.draw, "slinky": slinky.draw,
-           "slinky weight": slinky_weight.draw}
+           "slinky weight": slinky_weight.draw, "space": _space}
 LAYOUT_NOTES = {
+    "space": SPACE_NOTES,
     "plane": plane.NOTES,
     "clock": ("The clock layout shows the scene's clock and nothing else.",),
     "heat engine": heat_engine.NOTES,

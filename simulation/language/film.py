@@ -8,12 +8,24 @@ library only:
   spaces; tests/test_language_film.py keeps the two lists one);
 - DEFAULTS: the frame rate and the size of a film that states none;
 - film_dict(form, end_clock): the dict viz/film/recorder.py takes, from a form's `film` section, or the default film
-  where the form has none: one `plane` shot over the whole run, 10 s of film.
+  where the form has none: one `plane` shot over the whole run, 10 s of film;
+- read_view(block, value, name_of): the view lines of a `space` shot (camera, frame, split, table), read from the
+  shot's block into a plain dict, with the problems found; the checker and the lowering share it;
+- caption_quotes(text): the live readings a caption quotes, `{Muon.F}`, and READINGS, the words a quote takes.
+
+A `space` shot replays a run that is made once, before the film (the 3D back end, viz/film/space.py), so its clock
+need not follow the shot before it (S61 holds for the other layouts). A shot drawn in the rest frame of a body has the
+clock of that frame: each event (t, x) of the lab is drawn at t' = gamma (t - V (x - x0) / c^2), where V is the
+body's velocity at its start and x0 its start place, so simultaneity follows the frame (A13.21).
 """
 
 from __future__ import annotations
 
-LAYOUTS = ("plane", "clock", "heat_engine", "gas_blast", "light", "reversed_gas", "slinky", "slinky_weight")
+import re
+
+LAYOUTS = ("plane", "clock", "heat_engine", "gas_blast", "light", "reversed_gas", "slinky", "slinky_weight",
+           "space")
+SPACE = "space"  # the 3D layout: its shots take view lines
 DEFAULTS = {"fps": 60, "size": (1920, 1080)}
 DEFAULT_SECONDS = 10.0
 
@@ -42,6 +54,236 @@ def film_dict(form, end_clock: float) -> dict:
     if film is None or not film.shots:
         shots = [{"layout": "plane", "clock": (0.0, float(end_clock)), "seconds": DEFAULT_SECONDS}]
     else:
-        shots = [{"layout": layout_name(s.layout), "clock": (s.start.value, s.end.value), "seconds": float(s.seconds)}
-                 for s in film.shots]
+        shots = [{"layout": layout_name(s.layout), "clock": (s.start.value, s.end.value), "seconds": float(s.seconds),
+                  "view": getattr(s, "view", None)} for s in film.shots]
     return {"fps": fps, "size": tuple(size), "shots": shots, "captions": captions, "stills": stills}
+
+
+# --- the view lines of a space shot ----------------------------------------------------------------------------------
+
+VIEW_WORDS = ("camera", "frame", "split", "table")
+CAMERA_MOVES = ("orbit", "follow", "look_at", "ease")
+EASES = ("in", "out", "in_out")
+_LINE_WORDS = ("radius", "from", "to", "elevation", "offset", "of", "lab", "rest", "frames")  # not a body's name
+READINGS = {
+    "F": "the push on a test charge now, in the lab, N (binary64 estimate)",
+    "F_lab": "the push on a test charge at its start in the lab, N, proven range",
+    "F_rest": "the push on a test charge at its start in its rest frame, N, proven range",
+    "ratio": "F_rest / (gamma F_lab) at the start, proven range",
+    "gamma": "gamma of the test charge's start speed",
+    "r": "the distance of a test charge from the wire's axis now, m",
+    "net": "the net charge per metre of a wire in the shot's frame, C/m",
+    "ion_spacing": "the spacing of a wire's ion rings in the shot's frame, m",
+    "electron_spacing": "the spacing of a wire's electrons in the shot's frame, m",
+    "contraction": "1 - 1/gamma of a wire's drift, the share a moving spacing shrinks by",
+}
+_QUOTE = re.compile(r"\{([A-Za-z_][A-Za-z0-9_ ]*)\.([A-Za-z_][A-Za-z0-9_]*)\}")
+
+
+def caption_quotes(text: str):
+    """The quotes of a caption's text, [(name, reading)], in order: `{Muon.F}` gives ("Muon", "F")."""
+    return [(m.group(1), m.group(2)) for m in _QUOTE.finditer(text)]
+
+
+def _items(construct):
+    """A view line's items as (kind, text or expression, span): kind "w" a word, "c" a connective, "e" a value."""
+    found = []
+    for item in construct.phrase.items:
+        if item.word is not None:
+            found.append(("w", item.word.text, item.span))
+        elif item.connective is not None:
+            found.append(("c", item.connective.text, item.span))
+        else:
+            found.append(("e", item.expression, item.span))
+    return found
+
+
+class _Line:
+    """A cursor over one view line's items; each reader returns None and records a problem where the line breaks."""
+
+    def __init__(self, construct, value, name_of, problems):
+        self.items, self.k = _items(construct), 0
+        self.value, self.name_of, self.problems = value, name_of, problems
+        self.span = construct.span
+
+    def where(self):
+        return self.items[self.k][2] if self.k < len(self.items) else self.span
+
+    def fail(self, message):
+        self.problems.append((self.where(), message))
+        return None
+
+    def word(self, *words):
+        if self.k < len(self.items) and self.items[self.k][0] in "wc" and self.items[self.k][1] in words:
+            self.k += 1
+            return self.items[self.k - 1][1]
+        return None
+
+    def need(self, *words):
+        found = self.word(*words)
+        return found if found is not None else self.fail(f"expected {' or '.join(words)}")
+
+    def quantity(self, kind, what):
+        if self.k >= len(self.items) or self.items[self.k][0] != "e":
+            return self.fail(f"expected {what}")
+        expr = self.items[self.k][1]
+        self.k += 1
+        got = self.value(expr)
+        if got is None:
+            return None
+        if got[0] != kind:
+            return self.fail(f"{what} is {kind_words(kind)}; found {kind_words(got[0])}")
+        return got[1]
+
+    def target(self, what):
+        """A body by its name (quoted, or bare as the printer writes it), or a point, a vector of lengths."""
+        if self.k < len(self.items) and self.items[self.k][0] == "w" and self.items[self.k][1] not in _LINE_WORDS:
+            self.k += 1
+            return {"body": self.items[self.k - 1][1]}
+        if self.k >= len(self.items) or self.items[self.k][0] != "e":
+            return self.fail(f"expected {what}: a body's name or a point")
+        expr = self.items[self.k][1]
+        name = self.name_of(expr)
+        if name is not None:
+            self.k += 1
+            return {"body": name}
+        point = self.quantity("place", what)
+        return None if point is None else {"point": list(point)}
+
+    def frame(self):
+        if self.word("lab"):
+            return {"kind": "lab"}
+        if self.word("rest"):
+            if self.need("of") is None:
+                return None
+            body = self.target("the body whose rest frame it is")
+            if body is None or "body" not in body:
+                return self.fail("a rest frame is a body's") if body is not None else None
+            return {"kind": "rest", "of": body["body"]}
+        return self.fail("expected lab or rest of a body")
+
+    def end(self):
+        if self.k < len(self.items):
+            self.fail("the line goes on past its form")
+
+
+def kind_words(kind):
+    return {"length": "a length", "angle": "an angle", "time": "a time", "place": "a vector of lengths"}.get(kind, kind)
+
+
+def read_view(block, value, name_of):
+    """The view of a space shot from its block: (view, problems). `value(expr)` gives (kind, number or tuple) with
+    kind "length", "angle", "time" or "place", numbers in SI units and angles in radians, or None where the value is
+    not known; `name_of(expr)` gives a quoted name's text or None. problems: [(span, message)].
+
+    The lines: camera orbit around TARGET radius LENGTH from ANGLE to ANGLE [elevation ANGLE to ANGLE];
+    camera follow TARGET [offset PLACE]; camera look_at TARGET; camera ease in | out | in_out;
+    frame lab | rest of BODY | lab to rest of BODY; split FRAME | FRAME; table frames of BODY."""
+    view = {"frame": {"from": {"kind": "lab"}, "to": None}, "split": None, "camera": [], "ease": None, "table": None}
+    problems: list = []
+    for construct in block.constructs:
+        word = construct.word.text
+        line = _Line(construct, value, name_of, problems)
+        if word not in VIEW_WORDS:
+            problems.append((construct.word.span, f"a shot's view line is one of {', '.join(VIEW_WORDS)}; found {word}"))
+            continue
+        if word == "camera":
+            move = line.need(*CAMERA_MOVES)
+            if move == "orbit":
+                if line.need("around") is None:
+                    continue
+                around = line.target("the place the camera orbits")
+                if around is None or line.need("radius") is None:
+                    continue
+                radius = line.quantity("length", "an orbit's radius")
+                if radius is None or line.need("from") is None:
+                    continue
+                a = line.quantity("angle", "an orbit's first bearing")
+                if a is None or line.need("to") is None:
+                    continue
+                b = line.quantity("angle", "an orbit's last bearing")
+                elevation = None
+                if b is not None and line.word("elevation"):
+                    e0 = line.quantity("angle", "an elevation")
+                    if e0 is not None and line.need("to") is not None:
+                        e1 = line.quantity("angle", "an elevation")
+                        elevation = None if e1 is None else [e0, e1]
+                if b is not None:
+                    view["camera"].append({"move": "orbit", "around": around, "radius": radius, "from": a, "to": b,
+                                           "elevation": elevation})
+            elif move == "follow":
+                body = line.target("the body the camera follows")
+                offset = None
+                if body is not None and line.word("offset", "from"):
+                    offset = line.quantity("place", "the eye's place from the body")
+                if body is not None:
+                    view["camera"].append({"move": "follow", "target": body,
+                                           "offset": None if offset is None else list(offset)})
+            elif move == "look_at":
+                at = line.target("the place the camera looks at")
+                if at is not None:
+                    view["camera"].append({"move": "look_at", "target": at})
+            elif move == "ease":
+                how = line.need(*EASES)
+                if how is not None:
+                    view["ease"] = how
+        elif word == "frame":
+            first = line.frame()
+            second = None
+            if first is not None and line.word("to"):
+                second = line.frame()
+            if first is not None:
+                view["frame"] = {"from": first, "to": second}
+        elif word == "split":
+            left = line.frame()
+            if left is not None and line.need("|") is not None:
+                right = line.frame()
+                if right is not None:
+                    view["split"] = [left, right]
+        else:
+            if line.need("frames") is not None and line.need("of") is not None:
+                body = line.target("the test charge the table is of")
+                if body is not None:
+                    view["table"] = body.get("body")
+        line.end()
+    return view, problems
+
+
+def outcome_value(out):
+    """An evaluated outcome (its .type and .value) as read_view's (kind, value): a length, an angle, a time or a place,
+    else (the type's words, None)."""
+    from simulation.language import types
+
+    t = out.type
+    key = lambda d: tuple(getattr(d, n) for n in ("mass", "length", "time", "current", "temperature"))  # noqa: E731
+    if isinstance(t, types.QuantityType):
+        number = out.value.value
+        if t.angle == 1 and key(t.dimension) == (0, 0, 0, 0, 0):
+            return "angle", number
+        if t.angle == 0 and key(t.dimension) == (0, 1, 0, 0, 0):
+            return "length", number
+        if t.angle == 0 and key(t.dimension) == (0, 0, 1, 0, 0):
+            return "time", number
+        return "a quantity of another kind", None
+    if isinstance(t, types.VectorType) and t.angle == 0 and key(t.dimension) == (0, 1, 0, 0, 0) and t.n == 3:
+        return "place", tuple(component.value for component in out.value)
+    return "a value of another kind", None
+
+
+def quoted_name(expr):
+    """The text of an expression that is one quoted (or bare) name with nothing after it, else None."""
+    if getattr(expr, "rest", ()) or getattr(expr.first, "rest", ()):
+        return None
+    unary = expr.first.first
+    if getattr(unary, "minus", None) is not None:
+        return None
+    power = unary.operand
+    if getattr(power, "exponent", None) is not None or not hasattr(power, "base"):
+        return None
+    postfix = power.base
+    if getattr(postfix, "sample", None) is not None or getattr(getattr(postfix, "reading", None), "steps", ()):
+        return None
+    primary = postfix.primary
+    if primary.name is None or primary.arguments is not None or primary.number is not None or primary.items:
+        return None
+    return primary.name.text
