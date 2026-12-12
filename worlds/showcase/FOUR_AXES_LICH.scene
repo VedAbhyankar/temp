@@ -1,0 +1,65 @@
+scene "Lich's planets in a space of four axes"
+  description "pending: written from the run"
+  no_evidence "the planets of PSR B1257+12 with their measured masses and circles (dataset PSR_B1257), launched at the speeds that hold them in our three axes; the fourth axis, the planes and the reach are the scenario's own"
+
+tier 10
+
+# PSR B1257+12 (Lich) and its planets, Konacki and Wolszczan 2003 (dataset PSR_B1257), as in SLINGSHOT_TO_LICH:
+# each planet's circle radius by Kepler's third law from its period and the pulsar's 1.4 M_sun, and its launch
+# speed sqrt(G M / a), the speed that holds it on that circle in our three axes. In four axes Gauss's law makes the
+# pull fall as 1 / r^3 (bend A1.14); the reach R = aB sets its size, U = -G M m R / (2 r^2), so at Poltergeist's
+# circle the pull is our universe's and the other two planets meet a pull of another size.
+let aA = 2.819774e10 m
+let aB = 5.378146e10 m
+let aC = 6.971781e10 m
+
+bend A1.14 4
+
+axes 4
+step 20 s
+gravitation on
+  reach 5.378146e10 m
+
+particle Lich
+  mass 2.783774e30 kg
+  place_by (0 m, 0 m, 0 m, 0 m)
+  # Draugr in the x-y plane
+particle Draugr
+  mass 1.19444e23 kg
+  place (aA, 0 m, 0 m, 0 m)
+  velocity (0 m/s, 81173.205809 m/s, 0 m/s, 0 m/s)
+  # Poltergeist in the z-w plane
+particle Poltergeist
+  mass 2.568046e25 kg
+  place (0 m, 0 m, aB, 0 m)
+  velocity (0 m/s, 0 m/s, 0 m/s, 58776.477502 m/s)
+  # Phobetor in a tilted plane, spanned by (1, 0, 0, 1) and (0, 1, 1, 0)
+particle Phobetor
+  mass 2.329158e25 kg
+  place (0.7071067812 * aC, 0 m, 0 m, 0.7071067812 * aC)
+  velocity (0 m/s, 36503.371886 m/s, 36503.371886 m/s, 0 m/s)
+
+stop at 354240 s
+
+film fps 30 size 1920 x 1080
+shot layout space from 0 s to 130000 s seconds 10
+  camera orbit around Lich radius 1.9e11 m from -60 deg to -10 deg elevation 36 deg to 26 deg
+  camera ease in_out
+shot layout space from 130000 s to 300000 s seconds 10
+  camera orbit around Lich radius 1.4e11 m from -10 deg to 50 deg elevation 26 deg to 34 deg
+  camera ease in
+shot layout space from 300000 s to 354240 s seconds 10
+  camera orbit around Lich radius 5e10 m from 50 deg to 140 deg elevation 34 deg to 44 deg
+  camera ease in
+shot layout space from 354000 s to 354240 s seconds 8
+  camera orbit around Lich radius 1.7e11 m from 140 deg to 220 deg elevation 44 deg to 28 deg
+  camera ease in
+caption at 3.4 s "Four axes: the pull falls as 1/r³. The planets start at the speeds that hold them in our three axes."
+caption at 10.2 s "Draugr falls in: {Draugr.distance} from Lich, {Draugr.speed}. Poltergeist, {Poltergeist.distance}. Phobetor, {Phobetor.distance}."
+caption at 20.2 s "Draugr spirals in, faster each turn: {Draugr.distance}, {Draugr.speed}."
+caption at 30.2 s "The view turns in the x-w plane: Poltergeist circles in z-w, Phobetor in a tilted plane. No circle is stable."
+still at 5 s
+still at 15 s
+still at 25 s
+still at 29.5 s
+still at 34 s

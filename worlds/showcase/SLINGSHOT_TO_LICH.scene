@@ -1,0 +1,88 @@
+scene "Three slingshots and a dive past a pulsar"
+  description "pending: written from the run"
+  no_evidence "the planets of PSR B1257+12 with their measured periods and masses (dataset PSR_B1257), each held on a circle; their phases and the probe are the scenario's own"
+
+tier 10
+
+# PSR B1257+12 (Lich) and its planets, Konacki and Wolszczan 2003 (dataset PSR_B1257): the pulsar's canonical
+# 1.4 M_sun; each planet's mass in Earth masses (5.9722e24 kg) and its period, its circle's radius by Kepler's third
+# law from the period and the pulsar's mass, its rate 2 pi / P. The eccentricities, 0.0186 and 0.0252, are dropped.
+let aA = 2.819774e10 m
+let aB = 5.378146e10 m
+let aC = 6.971781e10 m
+let wA = 2.8787131726e-6 rad/s
+let wB = 1.0928761001e-6 rad/s
+let wC = 7.4046446916e-7 rad/s
+
+axes 3
+step 10 s
+gravitation on
+theory adaptive
+  precision 0.000002
+
+particle Lich
+  mass 2.783774e30 kg
+  place_by (0 m, 0 m, 0 m)
+particle Draugr
+  mass 1.19444e23 kg
+  place_by (aA * cos(wA * t + 3.7015635218 rad), aA * sin(wA * t + 3.7015635218 rad), 0 m)
+particle Poltergeist
+  mass 2.568046e25 kg
+  place_by (aB * cos(wB * t + 5.8365283330 rad), aB * sin(wB * t + 5.8365283330 rad), 0 m)
+particle Phobetor
+  mass 2.329158e25 kg
+  place_by (aC * cos(wC * t + 0.0309728191 rad), aC * sin(wC * t + 0.0309728191 rad), 0 m)
+particle Probe
+  mass 1000 kg
+  place (7.26095270e10 m, 7.76399912e9 m, 0 m)
+  velocity (-24421.4804 m/s, 8526.90520 m/s, 0 m/s)
+
+stop at 1339200 s
+
+film fps 30 size 1920 x 1080
+shot layout space from 0 s to 112000 s seconds 7
+  camera orbit around Lich radius 1.7e11 m from -70 deg to -35 deg elevation 38 deg to 26 deg
+  camera ease in_out
+shot layout space from 112000 s to 148000 s seconds 6
+  camera follow Probe offset (-1.4e9 m, -2.2e9 m, 1.1e9 m)
+  camera ease in
+shot layout space from 148000 s to 578000 s seconds 5
+  camera orbit around Lich radius 1.4e11 m from -35 deg to 5 deg elevation 30 deg to 24 deg
+  camera ease in
+shot layout space from 578000 s to 614000 s seconds 6
+  camera follow Probe offset (1.6e9 m, -2.0e9 m, 1.0e9 m)
+  camera ease in
+shot layout space from 614000 s to 1000000 s seconds 5
+  camera orbit around Lich radius 1.1e11 m from 5 deg to 50 deg elevation 30 deg to 22 deg
+  camera ease in
+shot layout space from 1000000 s to 1027000 s seconds 5
+  camera follow Probe offset (-1.0e9 m, -1.4e9 m, 0.7e9 m)
+  camera ease in
+shot layout space from 1027000 s to 1203000 s seconds 5
+  camera follow Probe offset (-9e9 m, -1.1e10 m, 5e9 m)
+  camera ease in
+shot layout space from 1203000 s to 1214000 s seconds 10
+  camera orbit around Lich radius 4.5e9 m from 10 deg to 130 deg elevation 34 deg to 22 deg
+  camera ease in
+shot layout space from 1214000 s to 1339200 s seconds 6
+  camera orbit around Lich radius 1.3e11 m from 130 deg to 170 deg elevation 30 deg to 36 deg
+  camera ease in_out
+caption at 3.4 s "PSR B1257+12, Lich: a pulsar of 1.4 suns. Its three planets keep their measured periods."
+caption at 7.2 s "First assist, Phobetor: the probe at {Probe.speed}."
+caption at 13.2 s "Inward to the next circle: {Probe.distance} from Lich."
+caption at 18.2 s "Second assist, Poltergeist: {Probe.speed}."
+caption at 24.2 s "Down to Draugr's circle."
+caption at 29.2 s "Third assist, Draugr, a moon's mass: {Probe.speed}."
+caption at 34.2 s "Falling to Lich: {Probe.distance}, {Probe.speed}."
+caption at 39.2 s "{Probe.theory}. Near Lich GM/(r c²) passes the share of 2 × 10⁻⁶, and the probe is handed to post-Newtonian gravity."
+caption at 49.2 s "Out again, back to Newton. Closest approach {Probe.closest}."
+still at 5 s
+still at 10 s
+still at 15.5 s
+still at 21 s
+still at 26.5 s
+still at 31.5 s
+still at 36.5 s
+still at 42 s
+still at 44.5 s
+still at 52 s
