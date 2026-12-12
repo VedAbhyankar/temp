@@ -111,7 +111,13 @@ def estimated(points, pattern, entries, bodies, state, rates, dt):
     extra = _point_spreads(points, entries, bodies, w_nominal, rates, dt)
     residual = unfinished(points, entries)
     widths = [sum_up([carried[i], lagged[i], residual[i]] + extra[i]) for i in range(size)]
-    reach = [sum_up([bound(changes[i]), widths[i]]) for i in range(size)]
+    # The place's widening. Within the step the true velocity is v_b (range r) until the contact's
+    # moment and v_a after, so the place deviates by at most r tau + |v_a - nominal| (dt - tau)
+    # <= r dt + max(0, w - r) dt, where w is the width above, the range of v_a. The integrator
+    # already widened the place by r dt, so only max(0, w - r) dt is added here, besides the
+    # change the solve made, |dv| dt, the impulse coming up to a step sooner. Each term enters
+    # once: r dt was counted a second time before, and the lag g dt once, inside w.
+    reach = [sum_up([bound(changes[i]), up(max(0.0, widths[i] - radii[i]))]) for i in range(size)]
     return widths, reach
 
 

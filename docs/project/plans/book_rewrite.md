@@ -59,8 +59,8 @@ theory → quantum mechanics; molecular theory → Brownian motion; quantum mech
 | VIII | Relativistic and quantum fields | Dirac 1928, Klein–Gordon, Heisenberg–Pauli, Fermi's β decay, Yukawa, Tomonaga, Schwinger, Feynman, Dyson, Yang–Mills | new (Tiers 16–17) |
 | IX | Modern physics | the Standard Model, symmetry breaking, quarks, electroweak theory, QCD and asymptotic freedom, lattice gauge theory; band theory, BCS, the renormalisation group; cosmology; stars; open problems | new (Tiers 17–19) |
 
-The current interludes and appendices on computing move out of the main text. Each implemented passage keeps a
-collapsed "In the simulation" block, and the engine's methods go into a separate appendix volume.
+The computing interludes stay as a parallel thread (section 5a), rewritten to the same standard. Each implemented
+passage also keeps a collapsed "In the simulation" block.
 
 ## 4. Papers
 
@@ -79,22 +79,46 @@ numbers, and the papers it takes up and passes on (solid arrows for a documented
 connection, as in the map). It drives the book's citations (one click to the source) and an interactive paper map.
 The existing dossiers (`docs/book/dossiers/`) fold into it.
 
-## 5. Writing rules (STYLE.md rewritten)
+## 5. How it reads (revised 2026-12-12, owner: "be natural", not formulaic)
 
-1. **One term, one concept, defined at first use.** A term ledger (`docs/book/terms.json`) records each term, its
-   definition, its first use and its symbol. A checker flags a term used before its definition and a second name for
-   a defined concept. The glossary is generated from the ledger.
-2. **Notation table**: one symbol per quantity across the book, with each historical original form mapped to it.
-3. **Lists are lists. Tables are tables. Mathematics is mathematics**: display blocks, aligned, unshaded, with no raw
-   `$` (the build fails on leaked delimiters).
-4. **Working shown.** Every computation with numbers shows every step, units carried, in a collapsible block when
-   long, never skipped.
-5. **Words for what is qualitative, formulas for what is quantitative.** Neither does the other's job.
-6. **No staged framing, no narrated history, no checklist themes.** The style scan enforces the listed phrases.
-7. **The voice**: a veteran professor teaching one continuous argument. The book is exempt from ASD-STE100 (that
-   standard is for the technical docs), but each sentence carries one idea.
-8. **Use others' writing where it helps.** Where our wording or a diagram falls short, published treatments of the
-   topic are read and cited, and their clarity is learned from, never copied.
+The book is written the way the best physics books are written, not to a checklist. No device recurs because a rule
+asks for it. Consistency of terms and notation is an editor's job done quietly in review; it never shapes the prose.
+
+**Models to learn from**, read by the writer before each chapter, at the matching topic:
+- Feynman's Lectures, for physical insight stated plainly and the sense of discovery.
+- Weinberg (*Gravitation and Cosmology*, and his historical writing), for history and rigour together, every
+  derivation complete, the reasons behind each step given.
+- Longair's *Theoretical Concepts in Physics*, the closest model: theory developed through historical case studies.
+- Griffiths, Purcell and Kleppner–Kolenkow, for clarity, worked examples and pacing.
+- Shankar (*Principles of Quantum Mechanics*), for preparing the mathematics before the physics needs it.
+- Carroll and Arnold, for geometry as the way to see the physics.
+- Abbott, Tao and Axler, for how a proof is motivated, set out and finished.
+
+Local copies are in `~/Desktop/Windows Desktop/PDFs/` (Physics, Calculus, Topology, Abstract and Linear Algebra) and
+`~/Downloads/shankar_principles_of_quantum_mechanics.pdf`. Others are read where available. Their clarity is learned
+from; their text is never copied.
+
+**What the reader gets:**
+- Each idea explained once, clearly, at the point it is needed. Nothing repeated in other words, nothing dumped all
+  at once.
+- Prose where an idea is qualitative, mathematics where it is quantitative, and lists and tables where the content
+  is a list or a table.
+- Every computation's working in full, in proper notation, collapsible when long. The build fails on a leaked `$`.
+- One continuous argument in a veteran professor's voice. History is the order of the argument, never a commentary
+  on it.
+
+## 5a. The computing thread
+
+The interludes stay. They show, alongside the physics, how each piece is computed:
+- numbers in a machine;
+- outward rounding;
+- each integrator and why it suits its problem;
+- contact solving;
+- fields on grids;
+- the compiler from the action to native code.
+
+They meet the same bar as the chapters: a clear exposition, each fact once, worked examples with every step shown,
+and figures. They are placed where the physics has just made them needed.
 
 ## 6. Visuals: the book is not a print book
 
@@ -120,11 +144,11 @@ A chapter is finished when its presets run.
 
 - **Phase 0, foundations (first):**
   - the new OUTLINE (parts, chapters, sections);
-  - the term ledger and notation table, seeded from Parts I and II;
+  - a notation table and a list of terms, kept by the editor for consistency (never a writing device);
   - papers.json seeded from the docx and the dossiers;
   - the thread map: where each thread appears and is repainted;
-  - STYLE.md rewritten;
-  - checkers for leaked `$`, term order, synonyms, lists in prose and staged framing.
+  - STYLE.md rewritten to section 5;
+  - a build check for leaked `$` and broken math.
 - **Phase 1:** the Prologue and Part I, chapter by chapter, on the bones of Chapters 1–8. One Opus lane per chapter
   (the book stays ours, Opus at high effort). Each chapter goes through four steps:
   1. research (sources, papers.json, our dossiers);
