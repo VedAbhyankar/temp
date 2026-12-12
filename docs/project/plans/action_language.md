@@ -1305,3 +1305,181 @@ I7. The estimate of an edge is the leading correction times the motion's extent.
 the term says so. For the Atwood machine with a string of 5% of the loads' mass, the estimate is larger than the
 measured error by a factor of about six: the string's inertia and its shifting weight act in opposite directions,
 and the extent holds the distance between the two loads.
+
+## 9. The emit stage: a world's step as straight-line interval code (2026-12-12)
+
+The compiler knows the equations, the types and the units of each world before a run. The emit stage
+(`simulation/language/emit.py`) uses this knowledge. It writes one step of the world's integrator as a program of
+interval operations, specialized to the world. A back end prints the program in its language and runs it. The run
+holds no object and no unit, because the check stage has proven the units.
+
+The stage sits between the action stage and the lower stage. `world.py stage emit FILE` prints the equations and the
+program. `world.py run --backend emitted-py|emitted-c FILE` runs the world on a back end.
+
+### 9.1 The model
+
+The model of a world is a set of exact expressions (`mathematics/symbolic.py`). An expression is a sum of monomials.
+A monomial is an exact rational times a product of bases, and each base has a rational exponent. A base is a
+variable, `sin` or `cos` of an expression, or a sum under a root or a reciprocal.
+
+A world of the action's rows gives these expressions:
+
+- the coordinates q0, q1, ... (an axis of a free particle, the angle of a rod, a coordinate that the program names);
+- the place of each particle as a function of the coordinates and t;
+- U, the sum of the potential rows and the planet's pull;
+- T(q, v, t) = sum of 1/2 m |x_dot|^2 and the lagrangian rows, or the kinetic part of H where the world gives H.
+
+The velocity of a place comes from the chain rule:
+
+```
+x_dot = sum_j (dx/dq_j) v_j + dx/dt
+```
+
+The stage writes the planet's pull as the reference writes it (`physics.analytical.potentials.planet_pull`), with
+rise = |x|^2 + 2 R y and r = sqrt(rise + R^2):
+
+```
+U = G M m rise / (R r (r + R))
+```
+
+The listing names each constant of the world (`m_Bob`, `l_Bob`, `GM`, `R`) and prints the equations in these names,
+with a table of values. The step holds the exact value of each constant.
+
+### 9.2 The equations
+
+The rules of `mathematics/symbolic.py` differentiate the model: the sum rule, Leibniz's rule, the power rule, the
+derivatives of `sin` and `cos`, and Pythagoras (sin^2 + cos^2 = 1). Each rule has its proof in the module's
+docstring. The root of a square stays a base of its own: sqrt(x^2) = |x|, and the stage does not fold it to x.
+
+The forces are Q_i = -dU/dq_i, and the mass matrix is M = d2T/dv2. For Stormer-Verlet, M must be constant. The
+stage inverts it in exact rationals by Gauss and Jordan. The drift is q_dot = M^-1 p. Where the world gives H, the
+drift is q_dot = dH/dp, and d2H/dp2 must be constant.
+
+For RK4, the accelerations are those of Euler and Lagrange:
+
+```
+q'' = M(q)^-1 (dL/dq - (d2L/dv dq) v - d2L/dv dt)
+```
+
+The stage inverts a constant M in exact rationals. It inverts a moving M of one, two or three coordinates by its
+adjugate over its determinant, as expressions.
+
+### 9.3 The step
+
+The step is the world's own integrator, the one that the reference runs (A10.9): Stormer-Verlet, RK4 or Boris. A
+`Program` holds the step as straight-line code. Each instruction makes one value, a pair (lo, hi) of floats:
+
+```
+in NAME | k LO HI | add A B | sub A B | mul A B | div A B
+neg A | sqr A | sqrt A | sin A | cos A
+```
+
+The program makes each subexpression once. Three programs make an emitted world:
+
+- `init` takes the start's numbers to the state;
+- `step` takes the state to the state one step on;
+- `observe` takes the state to the places and velocities that the watches read.
+
+Stormer-Verlet, with the state (q, p, t):
+
+```
+p_half = p + h/2 Q(q, t)
+q1 = q + h q_dot(p_half)
+p1 = p_half + h/2 Q(q1, t + h)
+```
+
+RK4 has the state (q, v, t) and four stages of q'' at t, t + h/2, t + h/2 and t + h.
+
+Boris steps charges in uniform E and B and in the Coulomb field of each other charge, as the reference does
+(`simulation/charges.py`, A11.12). The state is each charge's place x, its velocity w half a step back, and t. With
+c = q h / (2 m), t_B = c B and s = 2 t_B / (1 + t_B^2), each an exact rational:
+
+```
+x1 = x + h w
+w- = w + c E(x1);  w* = w- + w- x t_B;  w1 = w- + w* x s + c E(x1)
+```
+
+### 9.4 The back ends
+
+A back end (`simulation/language/emit_targets.py`) gives three things: `source(emitted)`, the text of the program;
+`load(emitted)`, a runner made once; and the runner's `init(start)` and `steps(state, n)`. Every number that the
+runner gives is a pair (lo, hi) that holds the exact value.
+
+- `emitted-py`: plain floats in pairs. IEEE 754 rounds `+ - * /` and `sqrt` correctly to the nearest float, so one
+  step of `math.nextafter` down and one step up hold the exact result (`simulation/language/emit_runtime.py`).
+- `emitted-c`: the same program in C99, built by the system's `cc` with `-frounding-math -fno-fast-math
+  -ffp-contract=off`, and loaded by `ctypes`. The step runs with the rounding mode upward. A lower end is
+  -((-a) op b), which rounds down. The back end widens `sqrt` by one step each way, whatever the libm does with the mode.
+  A cache keeps each build by the hash of its source and its flags.
+
+No libm rounds `sin` and `cos` correctly, so both back ends prove them. The argument less k pi/2 comes first, with
+pi/2 held by two floats. An import checks the two floats against pi, which Machin's formula gives in integers to 40
+digits. Then the Taylor series runs to degree 17 (sin) or 18 (cos) in interval arithmetic, and Lagrange's bound,
+|f^(m)| <= 1, gives the tail.
+
+A third back end (WebAssembly, a GPU) gives the same three things, and `BACKENDS` names it.
+
+`tools/emit_check.py` runs a world on the reference and on each back end. The reference's state after every step must
+lie inside each back end's enclosure. `tools/emit_coverage.py` does this for every program, and
+`docs/lab/emit_coverage.md` gives the table and the counts by reason.
+
+### 9.5 The Scene's own bodies
+
+A program of Tiers 0 to 2 with no rows of the action lowers to the Scene's calls (`action.calls`). The stage writes
+the step of two kinds of body there (`simulation/language/emit_scene.py`):
+
+- A body with no mass and a given acceleration a steps by forward Euler (A0.16, A1.7): x1 = x + v h, v1 = v + a h.
+- A body with a mass that steps by its action (`step_by_action`, A10.9) steps by Stormer-Verlet in its velocity form,
+  with a = -grad U / m:
+
+  ```
+  x1 = x + h v + (h^2 / 2) a(x)
+  v1 = v + (h / 2) (a(x) + a(x1))
+  ```
+
+  U is the planet's pull in the ground's coordinates (A5.27) and -F . x for each given force (A2.12).
+
+A charge goes to the Boris step. The stage refuses five kinds of world, and the reason names the part:
+
+- a world with a bend or a constraint;
+- a world with a non-variational part;
+- a world with a force that starts or stops at a time;
+- a world with a body of a size.
+
+### 9.6 Refusals
+
+A world that the stage does not hold raises `NotEmitted`, and the reason names the part. The reference engine runs
+that world. The stage refuses the implicit midpoint rule, because an enclosure of its solution needs an interval Newton
+operator.
+
+## Decisions (the emit stage, 2026-12-12, item 94)
+
+E1. Every constant of a world is the binary64 float that the reference runs with, taken as the exact rational that
+it is. Every fold of constants in `mathematics/symbolic.py` is exact. The stage rounds only when it writes a constant
+into the program, as an enclosure of two floats (`emit.enclose`).
+
+Reason: the back end must hold the reference's values, and the reference runs with these floats. A range on an input
+(9.8 m/s +- one step) is the reference's own business. The midpoint is the float of the computation.
+
+E2. An emitted enclosure holds the exact value of the integrator's step from the enclosure of the state before it.
+
+The reference computes the same step in floats. Each correctly rounded operation is monotone, so where the reference
+takes the same operations in the same order, its float lies inside the enclosure. Where its order differs (the nested
+duals of the action), the check of `tools/emit_check.py` measures the containment at every step. The declared error
+of the integrator (A0.16, A5.6) moves no midpoint, so the emitted step leaves it out. The enclosure holds the
+integrator's motion. The reference's ranges hold the true motion.
+
+E3. A coefficient 1/q is one division by q. This division gives a narrower range than a product with 1/q. A product or a
+quotient with a point constant takes one multiplication per end.
+
+E4. The proven `sin` and `cos` are part of each back end's run-time, with the check of pi/2 at import. A wider
+argument than 6 gives [-1, 1]. A range that may hold a maximum or a minimum gives 1 or -1 at that end.
+
+E5. A watch `X reaches v` fires in the window [t_a, t_b]. At t_a, X - v is last surely on its first side. At t_b, X - v
+is first surely on the other side. The reference's window must lie inside the back end's window, or hold it. The
+reference's window can be the wider one, because the reference adds the declared error of its integrator to its
+ranges (E2).
+
+E6. A program with no rows of the action and with a charge goes to the Boris step. Any other program with no rows goes
+to the step of the Scene's bodies (section 9.5). Reason: before E6, every such program went to Boris, and the reasons of its
+refusals named charges where the program had none.
