@@ -188,7 +188,7 @@ Syntax: `shot layout space from expr to expr seconds NUMBER`, then a block of vi
 | frame | `frame lab`, `frame rest of BODY`, `frame lab to rest of BODY` | The frame of the shot. `A to B` moves each charge from its place in A to its place in B. |
 | split | `split FRAME \| FRAME` | Two frames side by side, at one clock. |
 | table | `table frames of BODY` | The frame check of the body (its push in each frame, with ranges) on the split. |
-| plot | `plot READING over READING` | An inset: the first reading of each charge over the second, from the start to the clock of the shot. A reading is t, x, y, z, v_parallel, v_perp, mu, B, pitch, speed or r_L. |
+| plot | `plot READING over READING` | An inset: the first reading of each charge over the second, from the start to the clock of the shot. A reading is t, x, y, z, v_parallel, v_perp, mu, mu_ratio (mu over its start), B, pitch, speed or r_L. |
 
 TARGET is a body's name (`"Muon"`) or a place, a vector of lengths. BODY is a test charge.
 Semantics: the run is made one time, to the stop, before the first frame. Each space shot shows the run again. Thus

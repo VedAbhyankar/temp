@@ -85,6 +85,7 @@ READINGS = {
     "r_L": "a charge's gyroradius m v_perp / (|q| |B|) now, m",
     "speed": "a charge's speed now, m/s",
     "turns": "the turning points a charge has passed (sign changes of v_parallel) by now",
+    "mu_ratio": "a charge's mu now over its mu at the start",
     "mu_drift": "the spread of mu over a charge's turning points so far, over their mean",
     "loss_cone": "the loss cone's half-angle on a charge's line of force at its start, deg",
     "mirror_ratio": "B_m / B_0 on a charge's line of force at its start (the weaker mirror)",
@@ -92,7 +93,7 @@ READINGS = {
     "L_swing": "the largest change of a charge's m r x v about a pole along the symmetry axis, kg m^2/s",
     "J_drift": "the largest change of m r x v plus the field's angular momentum along the axis, kg m^2/s",
 }
-PLOT_READINGS = ("t", "x", "y", "z", "v_parallel", "v_perp", "mu", "B", "pitch", "speed", "r_L")
+PLOT_READINGS = ("t", "x", "y", "z", "v_parallel", "v_perp", "mu", "mu_ratio", "B", "pitch", "speed", "r_L")
 _QUOTE = re.compile(r"\{(?:'([^'{}]+)'|([A-Za-z_][A-Za-z0-9_ ]*))\.([A-Za-z_][A-Za-z0-9_]*)\}")
 
 

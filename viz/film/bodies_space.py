@@ -110,7 +110,7 @@ class BodiesFilm:
         """Lines of B from seeds on two rings about the sources' axis through the middle, traced both ways."""
         a = self.axis
         b, c = (a + 1) % 3, (a + 2) % 3
-        radii = [r for r in (0.06, 0.13) for _ in (0,)]
+        radii = (0.06, 0.11)
         lines = []
         step = self.span / 70.0
         for ring, count in zip(radii, (6, 10)):
@@ -188,6 +188,8 @@ class BodiesFilm:
             return r["t"], "s"
         if word == "v_parallel":
             return r["v_par"], "m/s"
+        if word == "mu_ratio":
+            return r["mu"] / self.read[name][0]["mu"], ""
         if word == "pitch":
             return math.degrees(r["pitch"]), "deg"
         if word in ("mu", "B", "v_perp", "r_L", "speed"):
@@ -270,7 +272,7 @@ class BodiesFilm:
 
     def spheres(self, t):
         found = []
-        size = 0.0075 * SCALE
+        size = 0.0095 * SCALE
         for name in self.read:
             x, y, z = self.to_scene(self.place(name, t))
             found.append((x, y, z, size, *self.fate[name], 3.2))
@@ -329,7 +331,7 @@ class BodiesFilm:
         places = places[::step] + ([places[-1]] if (len(places) - 1) % step else [])
         n = len(places)
         colour = self.fate[name]
-        return [[(p, 0.0026 * SCALE * (0.5 + 0.5 * j / (n - 1)), (*colour, 0.12 + 0.88 * (j / (n - 1)) ** 2))
+        return [[(p, 0.0032 * SCALE * (0.5 + 0.5 * j / (n - 1)), (*colour, 0.12 + 0.88 * (j / (n - 1)) ** 2))
                  for j, p in enumerate(places)]]  # fmt: skip
 
     # --- one frame --------------------------------------------------------------------------------------------
@@ -384,7 +386,8 @@ class BodiesFilm:
         for j, name in enumerate(self.read):
             at = render3d.project(view, proj, self.to_scene(self.place(name, clock)), w, h)
             colour = tuple(round(255 * c) for c in self.fate[name])
-            found.append(("label", at, name, colour, (40 if j % 2 else -40, -50 + 22 * (j % 3)), fade))
+            angle = math.radians(-160.0 + 140.0 * j / max(1, len(self.read) - 1))  # a fan above the charges
+            found.append(("label", at, name, colour, (190 * math.cos(angle), -60 + 150 * math.sin(angle)), fade))
         return found
 
     def quoted(self, text, clock):
@@ -423,6 +426,8 @@ class BodiesFilm:
             k = "xyz".index(word)
             half = 0.62 * self.span if k == self.axis else 0.32 * self.span
             return self.centre[k] - half, self.centre[k] + half
+        if word == "mu_ratio":
+            return 0.6, 1.4
         values = [self.reading(name, word, r["t"])[0] for name, read in self.read.items()
                   for r in read[:: max(1, len(read) // 300)]]  # fmt: skip
         values = [v for v in values if isinstance(v, float) and math.isfinite(v)]
@@ -456,8 +461,10 @@ class BodiesFilm:
 
         painter.setFont(_font(20 * s, QFont.Weight.DemiBold))
         painter.setPen(QColor(236, 238, 246))
-        painter.drawText(QPointF(rect.left() + 22 * s, rect.top() + 32 * s), f"{_axis_name(plot['y'])} over "
-                         f"{_axis_name(plot['x'])}")
+        ux, uy = _unit_of(self, plot["x"]), _unit_of(self, plot["y"])
+        painter.drawText(QPointF(rect.left() + 22 * s, rect.top() + 32 * s),
+                         f"{_axis_name(plot['y'])}{f' ({uy})' if uy else ''} over "
+                         f"{_axis_name(plot['x'])}{f' ({ux})' if ux else ''}")  # fmt: skip
         painter.setPen(QPen(QColor(150, 160, 185, 160), 1.2 * s))
         painter.drawRect(inner)
         if x0 < 0.0 < x1:
@@ -466,7 +473,6 @@ class BodiesFilm:
             painter.drawLine(at(x0, 0.0), at(x1, 0.0))
         painter.setFont(_font(15 * s, mono=True))
         painter.setPen(QColor(170, 178, 200))
-        ux, uy = _unit_of(self, plot["x"]), _unit_of(self, plot["y"])
         for f in (0.0, 0.5, 1.0):
             x = x0 + f * (x1 - x0)
             p = at(x, y0)
@@ -474,8 +480,6 @@ class BodiesFilm:
             y = y0 + f * (y1 - y0)
             q = at(x0, y)
             painter.drawText(QPointF(q.x() - 74 * s, q.y() + 5 * s), _tick(y))
-        painter.drawText(QPointF(inner.right() - 60 * s, inner.bottom() + 42 * s), ux)
-        painter.drawText(QPointF(rect.left() + 10 * s, inner.top() - 8 * s), uy)
         painter.setClipRect(inner)
         for name, read in self.read.items():
             k = self.index(name, clock)
@@ -506,7 +510,7 @@ def _unit(a):
     return tuple(x / size for x in a)
 
 
-AXIS_NAMES = {"v_parallel": "v∥", "v_perp": "v⊥", "mu": "μ", "pitch": "pitch", "r_L": "r_L"}
+AXIS_NAMES = {"v_parallel": "v∥", "v_perp": "v⊥", "mu": "μ", "mu_ratio": "μ / μ₀", "pitch": "pitch", "r_L": "r_L"}
 
 
 def _axis_name(word):
