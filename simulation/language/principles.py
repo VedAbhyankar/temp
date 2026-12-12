@@ -128,10 +128,24 @@ def _turn(system, centre, anchored=False):
     return noether.Family("a turn about the anchor" if anchored else "a turn about the origin", change), bool(pairs)
 
 
+def _evaluable(system, state):
+    """Whether L can be evaluated at the state in the proven arithmetic. A state of the run whose ranges have grown
+    wide (an electron far along its helix) can hold a square root of a range that reaches below zero (A0.11); such a
+    state is left out of the judgement, and its kept quantity is read from its middles."""
+    from mathematics.quantity import IndeterminateError
+
+    q, v, t = state
+    try:
+        system.lagrangian(q, v, t)
+    except (IndeterminateError, ZeroDivisionError):
+        return False
+    return True
+
+
 def _drift(system, symmetry, states):
     """The kept quantity at the first and the last state: quantities, with their ranges, where the states are the
-    engine's readings (Tiers 0 and 1), else floats of the run."""
-    if all(isinstance(x, Quantity) for x in states[0][0]):
+    engine's readings (Tiers 0 and 1), else floats of the run (also where a state's ranges are too wide for L)."""
+    if all(isinstance(x, Quantity) for x in states[0][0]) and all(_evaluable(system, s) for s in (states[0], states[-1])):
         first, last = states[0], states[-1]
         return (noether.kept_quantity(system, symmetry, *first), noether.kept_quantity(system, symmetry, *last))
 
@@ -245,7 +259,7 @@ def symmetries(world, system, states):
     """[(symmetry, verdict, quantity name, start, end)] for a shift in time, each translation and a turn, each judged
     at the run's states and at a generic probe beside the start."""
     rows = []
-    judged = list(states) + [_probe(states[0])]
+    judged = [state for state in list(states) + [_probe(states[0])] if _evaluable(system, state)]
     for term in world.terms:  # a scheduled field acts from its moment: judge L while it acts as well
         if term.kind == "scheduled field" or _switched(term):
             start = term.data["time"].to_quantity()
@@ -1012,6 +1026,12 @@ def report(world, scene=None, names=None):
         sections.append(("Contacts (unilateral constraints)", contacts(world, scene, names)))
     if action.charged_names(world):  # Tier 11a (decision A9.2)
         sections.append(("Charges in fields (Lorentz)", charges_in_fields(world, groups)))
+        from simulation.language import principles_magnetic as magnetic_sections
+        if magnetic_sections.applies(scene):  # the showcase's bottle (decisions B1, B2)
+            sections.append(("The guiding centre (adiabatic invariants)", magnetic_sections.guiding_centre(scene)))
+            poles = magnetic_sections.monopole(scene)
+            if poles is not None:
+                sections.append(("Magnetic charge (Poincare)", poles))
     if any(t.kind == "ring" for t in world.terms) or any(p.kind == "rails drag" for p in world.nonvariational):
         sections.append(("Circuits (Faraday)", circuits(world, groups)))  # Tier 11b (decision A10.3)
     if any(t.kind == "field" for t in world.terms):  # Tier 11c (decision A10.4)

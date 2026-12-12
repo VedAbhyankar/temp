@@ -37,6 +37,7 @@ from physics.electromagnetism.charge.units import (
 from simulation import universe
 
 ORDER = 2  # Boris is second order: the shadow's difference times 4/3 estimates the error (A5.6)
+PATH_SAMPLES = 20000  # a charge's path keeps at most twice this many samples; past it, every second one goes
 FAST = 0.01  # a charge's beta past which the Newtonian bound is flagged (A11.14)
 VISCOSITY = Dimension(mass=1, length=-1, time=-1)  # pascal seconds
 
@@ -86,6 +87,8 @@ class Charges:
         self.main = self.shadow = None
         self.order = []
         self.log = []  # (time, object id, electric force, magnetic force, magnetic power)
+        self.paths = {}  # object id -> [(t, x, v, B)], binary64 middles of each step's end (a reading)
+        self.strides, self.counts = {}, {}  # object id -> steps between two kept samples, steps since its start
 
     # --- what the scene holds ----------------------------------------------------------
 
@@ -168,6 +171,7 @@ class Charges:
     def reset(self):
         self.charges = dict(self.start)
         self.log, self.main, self.shadow = [], None, None
+        self.paths, self.strides, self.counts = {}, {}, {}
 
     def what_ifs(self):
         """A11.18: each bent law in force, as words for every reading's flag."""
@@ -342,6 +346,7 @@ class Charges:
         if not bodies:
             return
         self._refuse(scene, bodies)
+        self._start_paths(scene, bodies)
         if self.main is None or self.order != [o.id for o in bodies]:
             self._begin(scene, bodies)
         dt = scene.step_size
@@ -371,8 +376,31 @@ class Charges:
             q = self.charges[k]
             self.log.append((now, k, e, q * lorentz.magnetic_part(late[k], b),
                              lorentz.magnetic_power(q, late[k], b)))  # fmt: skip
+            self._keep(k, now, places[k], late[k], b)
         self._leak(dt)
         del self.log[: max(0, len(self.log) - 4 * len(bodies))]
+
+    def _start_paths(self, scene, bodies):
+        """Begin the path of each held body that has none with its place, velocity and B now."""
+        for obj in bodies:
+            if obj.id not in self.paths:
+                x, v = obj.particle.x.nominal(), obj.particle.v.nominal()
+                b = self.magnetic_at(scene, x, skip=obj.id)
+                self.paths[obj.id] = [(float(scene.time.value), _middles(x), _middles(v), _middles(b))]
+                self.strides[obj.id], self.counts[obj.id] = 1, 0
+
+    def _keep(self, k, now, x, v, b):
+        """Add the step's end to the body's path: the middles of t, x, v and B at x, a reading for the guiding centre
+        (simulation/gyration_readings.py) and the 3D film. A long run keeps every second sample, and the stride
+        doubles."""
+        self.counts[k] += 1
+        if self.counts[k] % self.strides[k]:
+            return
+        path = self.paths[k]
+        path.append((float(now.value), _middles(x), _middles(v), _middles(b)))
+        if len(path) > 2 * PATH_SAMPLES:
+            self.paths[k] = path[::2]
+            self.strides[k] *= 2
 
     def _leak(self, dt):
         """A11.1 bent: each leaking charge keeps exp(-rate dt) of itself a step."""
@@ -440,6 +468,13 @@ class Charges:
             beta = speed_of(scene.get_object(k).particle.v) / SPEED_OF_LIGHT
             found[k] = (beta, beta.upper > FAST)
         return found
+
+
+def _middles(vector):
+    """A vector's components as binary64 middles, a tuple; a flat scene's number B_z as a tuple of one."""
+    if isinstance(vector, Vector):
+        return tuple(float(c.value) for c in vector)
+    return (float(vector.value),)
 
 
 def speed_of(v):
