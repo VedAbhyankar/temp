@@ -1,0 +1,27 @@
+part "A block on a table pulled over a pulley by a hanging load: a heavy string over a heavy wheel"
+
+# Resolved form of table_pulley. The string keeps its length, 1.1 m + pi r/2, but it has the mass m_string, spread
+# evenly along it: each piece moves at the block's speed, and the hanging piece, 0.3 m + pulled long, has weight. The
+# quarter of the wheel that the string wraps lies within a radius of the edge's height, and its weight is left out:
+# a share of order r/(0.3 m) of the hanging piece's change of energy. The wheel turns with the string, omega = v/r,
+# and holds the energy 1/2 I omega^2 (no slip). The string's weight uses the pull at the surface.
+
+param m_block = 1 kg in [0.1 kg, 10 kg]
+param m_load = 0.5 kg in [0.1 kg, 10 kg]
+param m_string = 0.05 kg in [0 kg, 1 kg]
+param inertia = 0.0001 kg m^2 in [0 kg m^2, 0.01 kg m^2]
+param radius = 0.05 m in [0.02 m, 0.5 m]
+
+coordinate pulled
+  start 0 m
+  rate 0 m/s
+particle Block
+  mass m_block
+  place_by (-0.8 m + pulled, 0 m)
+particle Load
+  mass m_load
+  place_by (radius, -0.3 m - pulled)
+
+lagrangian string_motion 1 / 2 * m_string * dot(Block.v, Block.v)
+lagrangian wheel 1 / 2 * inertia / radius^2 * dot(Block.v, Block.v)
+potential string_weight 0 J - 1 / 2 * m_string / (1.1 m + pi * radius / 2) * surface_pull(earth) * (0.3 m + pulled)^2

@@ -1253,6 +1253,7 @@ The library is in `worlds/parts/ideal/`:
 | `incline` | a unilateral plane | `incline_resolved`: the same plane with Coulomb's friction | `friction` mu cot(theta) |
 | `box` | a block: one coordinate on a face carries its four corners | `box_resolved`: four particles on six stiff springs | `sound` v/c_s |
 | `spring` | a massless linear spring | `spring_resolved`: two beads and a cubic term | `spring_mass` m_s/m, `spring_cubic` k3 A^2/k |
+| `table_pulley` | a block on a table and a hanging load on one coordinate | `table_pulley_resolved`: the string's mass along its path, the wheel's I | `string_mass` m_s/m, `pulley_inertia` I/(m r^2) |
 
 `world.py theory` reads each small parameter from the run and gives the error that it causes: the leading correction
 times the motion's extent. `world.py theory --verify` runs the resolved form with the same bindings and measures the
@@ -1356,3 +1357,9 @@ resolved links are joined by springs that pull and do not push: a chain folds. T
 estimates 0.25 m over the extent of 1.01 m, and verify measures 0.224 m at 0.6 s (0.89). The leading real link leaves
 the edge along the top, flies out from the face and strikes it, so less of the chain hangs below the edge and the real
 chain falls behind the ideal one.
+
+I15. The table pulley is the Atwood machine with one load on the table: the same two edges and the same resolved
+string, spread along its path with the hanging piece's weight. The quarter of the wheel that the string wraps is left
+out of the string's weight, a share of order r/(0.3 m) of the hanging piece's change of energy. Its edges estimate
+0.074 m and verify measures 0.0147 m (0.20); the extent of 1.23 m holds the distance between the block and the load, as
+for the Atwood machine (I7).

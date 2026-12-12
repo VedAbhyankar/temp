@@ -1,0 +1,14 @@
+scene "A block on a table pulled by a hanging load over an ideal pulley"
+  description "A 1 kg block on a frictionless table is pulled over an ideal pulley at the table's edge by a 0.5 kg load that hangs from the string. One coordinate places both. The load's weight moves both masses, a = m2 g/(m1 + m2) = 3.27 m/s^2, and the block slides 0.589 m in 0.6 s. The real string has 0.05 kg and the real wheel 1e-4 kg m^2 at a radius of 5 cm: theory reads m_s/m = 0.033 and I/(m r^2) = 0.027 from the run and estimates 0.074 m over the extent of 1.23 m; theory --verify runs the heavy string and wheel of table_pulley_resolved and measures 0.0147 m, at the block at 0.6 s. The extent holds the distance between the block and the load, so the estimate exceeds the error by a factor of five, as for the Atwood machine."
+  no_evidence "an idealized machine with the scenario's own numbers: a table with no friction, a string with no mass and no stretch, a pulley with no mass and no friction, no air"
+
+tier 10
+
+axes 2
+step 0.001 s
+planet earth
+theory newtonian
+
+include table_pulley
+
+stop at 0.6 s

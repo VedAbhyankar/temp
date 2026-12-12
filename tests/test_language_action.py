@@ -419,3 +419,15 @@ def test_the_ideal_chains_pull_steps_up_by_a_quarter_of_its_weight_as_each_link_
     g = 9.82
     t = (-0.5 + math.sqrt(0.25 + g / 8.0)) / (g / 4.0)
     assert abs(reached - (0.1 + t)) < 0.0015
+
+
+def test_the_table_pulleys_block_falls_short_of_the_ideal_by_the_strings_and_wheels_inertia():
+    from simulation.language import regime
+    estimated, measured = _verified("TABLE_PULLEY_IDEAL")
+    # m_s/m = 0.05/1.5 and I/(m r^2) = 1e-4/(0.05^2 x 1.5), times the extent (block to load)
+    assert abs(estimated / (0.05 / 1.5 + 1e-4 / (0.0025 * 1.5)) - 1.23) < 0.01
+    assert 0.012 < measured < 0.017
+    path = ROOT / "worlds/ideal/TABLE_PULLEY_IDEAL.scene"
+    made = language_run.run(pipeline.check(path.read_text(), file=str(path)).form)
+    (t, (x, _y)) = regime._named_track(made.scene)["Block"][-1]
+    assert abs(x + 0.8 - 0.5 * (0.5 * 9.82 / 1.5) * t**2) < 2e-4  # a = m2 g / (m1 + m2)
