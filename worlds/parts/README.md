@@ -7,3 +7,4 @@ A part is a file of statements that programs include. It starts with `part "TITL
 | Part | Contents |
 |---|---|
 | `launch.scene` | A ball launched from the ground; params `speed` and `elevation`. |
+| `ideal/` | The ideal parts and their resolved forms (`docs/project/plans/action_language.md`, section 8): `atwood`, `string_pendulum`, `incline`, `spring`, `rod_pendulum`, `box` and `chain`, each with a `_resolved` form of the same params. A program includes them with no path. |

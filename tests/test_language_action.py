@@ -371,3 +371,51 @@ def test_the_rigid_box_slides_as_one_body_and_its_edge_reads_its_speed_over_the_
     track = regime._named_track(made.scene)
     front, top = track["Front"][-1][1], track["TopFront"][-1][1]
     assert abs(math.dist(front, top) - 0.2) < 1e-12  # the corners keep their places on the box
+
+
+_EDGE = """scene "A bead slides off a table's edge"
+  no_evidence "a bead on a table with no friction, no air"
+
+tier 10
+
+axes 2
+step 0.001 s
+planet earth
+theory newtonian
+
+particle Bead
+  mass 1 kg
+  place (-0.05 m, 0 m)
+  velocity (1 m/s, 0 m/s)
+constraint table larger(Bead.y, Bead.x) at_least 0 m
+
+stop at 0.1 s
+"""
+
+
+def test_a_bead_held_on_a_tables_top_leaves_the_edge_with_its_speed():
+    from simulation.language import regime
+    made = language_run.run(pipeline.check(_EDGE, file="edge.scene").form)
+    (t, (x, y)) = regime._named_track(made.scene)["Bead"][-1]
+    # decision I13: past the corner the held constraint lets go unprojected; the bead keeps 1 m/s along x and falls
+    # for 0.05 s: y = -g (0.05 s)^2 / 2
+    assert abs(t - 0.1) < 1e-12 and abs(x - 0.05) < 1e-9
+    assert abs(y + 0.5 * 9.82 * 0.05**2) < 2e-5
+    assert not made.scene.lagrangian_component().records["world"].system.impacts
+
+
+def test_the_ideal_chains_pull_steps_up_by_a_quarter_of_its_weight_as_each_link_passes_the_edge():
+    import math
+    from simulation.language import regime
+    inference, checked = regime.for_program(ROOT / "worlds/ideal/CHAIN_IDEAL.scene")
+    assert not checked.errors
+    (row,) = [r for r in inference.rows if r[1] == "1/N"]
+    assert row[2] == 0.25
+    path = ROOT / "worlds/ideal/CHAIN_IDEAL.scene"
+    made = language_run.run(pipeline.check(path.read_text(), file=str(path)).form)
+    track = regime._named_track(made.scene)["Link2"]
+    reached = next(t for t, x in track if x[0] > -1e-9)
+    # the leading link passes the edge at 0.1 s at 0.5 m/s; then g/4 for the quarter length: 0.25 = v t + g t^2 / 8
+    g = 9.82
+    t = (-0.5 + math.sqrt(0.25 + g / 8.0)) / (g / 4.0)
+    assert abs(reached - (0.1 + t)) < 0.0015

@@ -1,0 +1,38 @@
+part "A chain sliding off a table: four links on springs"
+
+# Resolved form of chain. Each of the four links is a free particle of mass/4. The table is a unilateral constraint
+# for each link: the set max(y, x) >= 0 keeps a link above the top (y >= 0 where x <= 0) and beside the edge's face
+# (x >= 0 where y <= 0), with no friction. Three springs of stiffness k join the links a quarter of the length apart.
+# A chain's links fold and do not push, so each spring pulls when it is longer than length/4 and does not push when
+# it is shorter: max(d - l, 0)^2. A link that reaches the edge leaves it moving along the top, and the link ahead
+# pulls it down.
+
+param mass = 0.4 kg in [0.01 kg, 10 kg]
+param length = 1 m in [0.2 m, 5 m]
+param start = -0.05 m in [-1 m, 0 m]
+param speed = 0.5 m/s in [0 m/s, 5 m/s]
+param stiffness = 2000 N/m in [100 N/m, 1000000 N/m]
+
+particle Link1
+  mass mass / 4
+  place (start, 0 m)
+  velocity (speed, 0 m/s)
+particle Link2
+  mass mass / 4
+  place (start - length / 4, 0 m)
+  velocity (speed, 0 m/s)
+particle Link3
+  mass mass / 4
+  place (start - length / 2, 0 m)
+  velocity (speed, 0 m/s)
+particle Link4
+  mass mass / 4
+  place (start - 3 * length / 4, 0 m)
+  velocity (speed, 0 m/s)
+constraint table1 larger(Link1.y, Link1.x) at_least 0 m
+constraint table2 larger(Link2.y, Link2.x) at_least 0 m
+constraint table3 larger(Link3.y, Link3.x) at_least 0 m
+constraint table4 larger(Link4.y, Link4.x) at_least 0 m
+potential link12 1 / 2 * stiffness * larger(distance(Link1, Link2) - length / 4, 0 m)^2
+potential link23 1 / 2 * stiffness * larger(distance(Link2, Link3) - length / 4, 0 m)^2
+potential link34 1 / 2 * stiffness * larger(distance(Link3, Link4) - length / 4, 0 m)^2

@@ -1247,11 +1247,11 @@ The library is in `worlds/parts/ideal/`:
 | Ideal part | Ideal form | Resolved form | Edge and small parameter |
 |---|---|---|---|
 | `atwood` | two loads on one coordinate: x1 + x2 = const | `atwood_resolved`: the string's mass along its path, the wheel's I | `string_mass` m_s/m, `pulley_inertia` I/(m r^2) |
-| `string_pendulum` | a unilateral constraint, distance at most L | `string_pendulum_resolved`: two beads, springs that only pull | `string_mass` m_s/m, `string_transit` (L/c)/t |
-| `rod_pendulum` | a holonomic constraint, eliminated by an angle | `rod_pendulum_resolved`: two beads on stiff springs | `sound` v/c_s |
-| `chain` | N links on the table's edge, one coordinate | `chain_resolved`: N links on springs, the table a unilateral constraint | `chain_links` 1/N |
+| `string_pendulum` | a unilateral constraint, distance at most L | `string_pendulum_resolved`: two beads, springs that only pull | `string_mass` m_s/m, `string_stretch` sqrt(m/k)/t |
+| `rod_pendulum` | a holonomic constraint, eliminated by an angle; the rod's mass in two beads | `rod_pendulum_resolved`: two beads on stiff springs, with springs that hold them on a line | `sound` v/c_s |
+| `chain` | four links on the table's path, one coordinate | `chain_resolved`: four links on springs that only pull, the table a unilateral constraint | `chain_links` 1/N |
 | `incline` | a unilateral plane | `incline_resolved`: the same plane with Coulomb's friction | `friction` mu cot(theta) |
-| `box` | a block: one particle on a face | `box_resolved`: four particles on stiff springs | `sound` v/c_s |
+| `box` | a block: one coordinate on a face carries its four corners | `box_resolved`: four particles on six stiff springs | `sound` v/c_s |
 | `spring` | a massless linear spring | `spring_resolved`: two beads and a cubic term | `spring_mass` m_s/m, `spring_cubic` k3 A^2/k |
 
 `world.py theory` reads each small parameter from the run and gives the error that it causes: the leading correction
@@ -1305,3 +1305,54 @@ I7. The estimate of an edge is the leading correction times the motion's extent.
 the term says so. For the Atwood machine with a string of 5% of the loads' mass, the estimate is larger than the
 measured error by a factor of about six: the string's inertia and its shifting weight act in opposite directions,
 and the extent holds the distance between the two loads.
+
+I8. `theory --verify` measures the distance apart over the whole run, and again up to the ideal run's first impact.
+An impact breaks the expansion: the ideal string snaps taut at once, and the resolved string stretches and rings, so
+the two runs part by more than any edge's correction after it. The slack string pendulum's edges estimate 0.141 m; the
+runs part by 1.2 m over 2 s and by 0.151 m up to the impact at 1.196 s (a ratio of 1.07).
+
+I9. A watch whose runs at h, h/2 and h/4 agree to 4096 units in the last place of the time takes its window from the
+spread of the three runs and the cubic's distance from the quintic's root (A10.14). Richardson's ratio needs a step
+error to divide, and a box under a constant force has none in RK4.
+
+## Decisions (ideal parts, steps 4 to 7, 2026-12-12, item 94)
+
+I10. The spring's load slides on a frictionless table along the spring's line, on one coordinate, so the planet's pull
+does no work and the spring's own two edges alone part the forms. The two edges act in opposite directions: the cubic
+term of 400 N/m^3 at 0.1 m raises the frequency by 3 k3 A^2/(8 k) = 3.75%, and the spring's 0.05 kg lowers it by about
+m_s/(6 m) = 0.83% (two beads at a third and two thirds of the length move a share 5/18 of the spring's mass, against
+Rayleigh's third for the continuum). Over one period (1 s) the edges estimate 0.0092 m and verify measures 0.0138 m
+(1.5). The phase error grows with the time, so the estimate holds for about one period.
+
+I11. The rigid rod's mass is in both forms: in the ideal form two beads turn with the bob, so the edge `sound` alone
+parts the forms. Springs along the rod alone make a string of beads, free to bend: a first resolved rod of three
+segments measured 0.074 m at the first bead, which lagged sideways as a string's bead does. Each bead now has a spring
+of length zero to the midpoint of its neighbours, a discrete second difference that holds the beads on a line. The
+pendulum released at 60 degrees: estimated 0.034 m, measured 0.0075 m (0.22). The swing stretches the rod by 2.8 mm at
+the bottom, the longer rod swings slower, and the phase error grows over the run.
+
+I12. The ideal box carries its four corners by `place_by` from one coordinate along the slope. This is the block as
+one particle on the face with its corners drawn, and `--verify` compares each corner; a single particle shares no name
+with the resolved form's corners. The edge `sound` stays as the tree writes it, first order in v/c_s: the error of a
+push that crosses the body in L/c_s (Timoshenko and Goodier, chapter 15), the case of an impact. A body that moves with
+no impact deforms only by its loads, a strain of order a L/c_s^2, second order. A uniform pull deforms nothing: speed
+alone deforms no body (Galilean invariance). On the incline the box measures 0.00032 m against an estimate of 0.38 m
+(8.5e-4): the weight across the face squeezes it by 0.32 mm. The estimate is an upper bound there, loose by about
+c_s/v. The rod pendulum lies between (0.22): its load, m (g cos theta + v^2/L), changes with the swing.
+
+I13. A held unilateral constraint with a corner opens where the motion passes the corner. On a table's top, max(y, x)
+>= 0 is held along y = 0; past the edge its value is x, above 0, with no multiplier below 0. The run projected the
+state back onto the set, which put the bead back on the edge and took its speed along x, with no impact recorded. The
+substep now treats a held constraint whose g rises above 1e-9 as an event: bisection finds the corner, and the
+constraint lets go there, unprojected (`unilateral_substep` in `simulation/action_world.py`). A held constraint of a
+smooth set stays within 1e-13 of 0 by the projection, so no other world changes: the slack string pendulum's track is
+the same to the last digit.
+
+I14. The ideal chain is four links on the table's path, the links a quarter of the length apart along it: the chain
+turns the corner at once, link by link, and its pull steps up by g/4 as each link passes the edge. The continuous
+chain (s'' = g s/L) needs a potential for the hanging part and links of no mass, which no part holds. Both forms start
+with every link on the table, moving at 0.5 m/s, the leading one 0.05 m from the edge, so they start in one state. The
+resolved links are joined by springs that pull and do not push: a chain folds. The edge `chain_links` 1/N = 0.25
+estimates 0.25 m over the extent of 1.01 m, and verify measures 0.224 m at 0.6 s (0.89). The leading real link leaves
+the edge along the top, flies out from the face and strikes it, so less of the chain hangs below the edge and the real
+chain falls behind the ideal one.
