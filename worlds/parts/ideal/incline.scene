@@ -1,0 +1,21 @@
+part "A block on an ideal incline"
+
+# Ideal form. The plane has no friction: it only pushes, along its normal (sin theta, cos theta), a unilateral
+# constraint through the origin. The block is a point on its face. The param mu describes the real plane: the ideal
+# form reads it only for its edge. The resolved form is incline_resolved.
+
+param mass = 2 kg in [0.1 kg, 10 kg]
+param slope = 30 deg in [5 deg, 60 deg]
+param speed = 0.5 m/s in [0 m/s, 5 m/s]
+param mu = 0.2 in [0, 1]
+
+particle Box
+  mass mass
+  place (0 m, 0 m)
+  velocity (speed * cos(slope), 0 m/s - speed * sin(slope))
+constraint plane Box.x * sin(slope) + Box.y * cos(slope) at_least 0 m
+
+idealization frictionless
+  edge friction
+  small mu * cos(slope) / sin(slope)
+  resolved incline_resolved

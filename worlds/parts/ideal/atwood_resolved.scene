@@ -1,0 +1,27 @@
+part "An Atwood machine: a heavy string over a heavy wheel"
+
+# Resolved form of atwood. The string keeps its length, but it has the mass m_string, spread evenly along its length
+# 2 m + pi r: each piece moves at the speed of the loads, and each hanging piece has weight. This is the limit of N
+# beads on the string's path as N grows. The wheel turns with the string, omega = v/r, and holds the energy
+# 1/2 I omega^2 (a rolling constraint, no slip). The string's weight uses the pull at the surface; the change of the
+# pull over 2 m of height is a share 2 h/R = 6e-7 of it.
+
+param m_left = 1 kg in [0.1 kg, 10 kg]
+param m_right = 1.2 kg in [0.1 kg, 10 kg]
+param m_string = 0.11 kg in [0 kg, 1 kg]
+param inertia = 0 kg m^2 in [0 kg m^2, 0.01 kg m^2]
+param radius = 0.1 m in [0.02 m, 0.5 m]
+
+coordinate drop
+  start 0 m
+  rate 0 m/s
+particle Left
+  mass m_left
+  place_by (-radius, -1 m + drop)
+particle Right
+  mass m_right
+  place_by (radius, -1 m - drop)
+
+lagrangian string_motion 1 / 2 * m_string * dot(Left.v, Left.v)
+lagrangian wheel 1 / 2 * inertia / radius^2 * dot(Left.v, Left.v)
+potential string_weight 0 J - 1 / 2 * m_string / (2 m + pi * radius) * surface_pull(earth) * ((1 m - drop)^2 + (1 m + drop)^2)

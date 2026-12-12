@@ -26,6 +26,7 @@ from simulation.language import syntax as S
 
 LOCK = Path("worlds") / "scene.lock"  # the lock file, from the repository's root (S45, D20)
 PARTS = Path("worlds") / "parts"  # the second folder a part is read from (S44)
+IDEAL = PARTS / "ideal"  # the third: the library of idealized parts (decision I3)
 
 
 @dataclass(frozen=True)
@@ -161,8 +162,8 @@ def _lock(root: Optional[Path]) -> dict:
 
 
 def _find_part(name: str, folder: Path, root: Optional[Path]) -> Optional[Path]:
-    """The part's file: the including file's folder first, then worlds/parts/ (S44)."""
-    folders = [Path(folder)] + ([Path(root) / PARTS] if root is not None else [])
+    """The part's file: the including file's folder first, then worlds/parts/ (S44), then worlds/parts/ideal/ (I3)."""
+    folders = [Path(folder)] + ([Path(root) / PARTS, Path(root) / IDEAL] if root is not None else [])
     for directory in folders:
         candidate = directory / f"{name}.scene"
         if candidate.is_file():

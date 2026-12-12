@@ -184,7 +184,12 @@ def crossing(system, watch, runs, method):
             ratio = abs(t2 - t1) / abs(t4 - t2) if t4 != t2 else math.inf
             t = r_b
             interpolation = max(width1, width2, width4)
-            if ratio >= 2.0:  # A10.10: the leading term falls at least by half, so |e_b| <= |R_a - R_b|
+            noise = 4096.0 * math.ulp(t1)  # decision I9: the runs agree to rounding where the step is exact
+            if abs(t2 - t1) <= noise and abs(t4 - t2) <= noise:  # (a constant force: RK4 has no error there)
+                width = abs(r_a - r_b) + abs(t4 - t1) + interpolation
+                reason = ("an estimate: the runs at h, h/2 and h/4 agree to rounding, so the step adds no error; "
+                          "the cubic's distance from the quintic's root (A10.14)")
+            elif ratio >= 2.0:  # A10.10: the leading term falls at least by half, so |e_b| <= |R_a - R_b|
                 width = abs(r_a - r_b) + interpolation
                 reason = (f"an estimate: Richardson's from runs at h, h/2, h/4 (order {p} measured "
                           f"{math.log2(ratio):.2f}), and the cubic's distance from the quintic's root (A10.10, A10.14)")

@@ -175,7 +175,7 @@ example = "coordinate theta\n  start 0.6 rad\n  rate 0 rad/s"
 
 [[construct]]
 word = "constraint"
-forms = ["constraint <name> <left> = <right>"]
+forms = ["constraint <name> <left> = <right>", "constraint <name> <left> at_most <right>", "constraint <name> <left> at_least <right>"]
 slots.name = { type = "text", required = true }
 slots.left = { type = "expression", required = true, assumption = "A10.1" }
 slots.right = { type = "expression", required = true, assumption = "A10.1" }
@@ -184,6 +184,13 @@ once = false
 tier = "10"
 assumption = "A10.1"
 calls = []
+semantics = """
+Adds a constraint between the places. With `=`, the constraint is holonomic: g(q) = 0. The compiler eliminates distance(P, A) = l, for a particle P and an anchor A in a plane, by an angle. A Lagrange multiplier holds every other holonomic constraint.
+With `at_most` or `at_least`, the constraint is unilateral: g(q) >= 0. Its multiplier only pushes along grad g. It holds while the multiplier is positive, and it lets go where the multiplier falls to zero. Where the constraint closes, an inelastic impact sets the closing speed to zero. The impact is not variational, and the principles report gives the energy that each impact takes.
+"""
+constraints = """
+The two sides have one dimension (E441). A world with a constraint that a multiplier holds is stepped by RK4. After each step, the run projects the places and the velocities back onto the held constraints.
+"""
 example = "particle Bob\n  mass 1 kg\n  place (0.6 m, -0.8 m)\n  velocity (0 m/s, 0 m/s)\nanchor Pivot\n  place (0 m, 0 m)\nconstraint rod distance(Bob, Pivot) = 1 m"
 
 [[construct]]
@@ -275,3 +282,24 @@ constraints = """
 The capacity is in J/K and the temperature in K. The lumped grain holds while tau/t is below the precision (Incropera's lumped capacitance).
 """
 example = "subsystem Floor\n  capacity 45 J/K\n  temperature 293.15 K"
+
+[[construct]]
+word = "idealization"
+forms = ["idealization <name>"]
+slots.name = { type = "text", required = true }
+slots.edge = { type = "text", required = true, assumption = "A19.7" }
+slots.small = { type = "expression", required = true, assumption = "A19.7" }
+slots.resolved = { type = "text", required = false, assumption = "A19.7" }
+phase = 3
+once = false
+tier = "10"
+assumption = "A19.7"
+calls = []
+semantics = """
+Records an idealization of the world as an edge of the tree of theories. An ideal part in worlds/parts/ideal/ holds this row. `edge` names the tree's term (physics.theories.tree.IDEAL). `small` is the small parameter, a ratio of the constants, the places and the velocities.
+The run reads the small parameter at each sample. `world.py theory` gives its largest value, the leading correction and the error that it causes in metres. `world.py theory --verify` runs the part that `resolved` names in place of the ideal part, with the same bindings, and measures the real model error.
+"""
+constraints = """
+`edge` names a term of the tree (E440). The small parameter has dimension one (E441). `resolved` names a part in the folder of the program, in worlds/parts/ or in worlds/parts/ideal/.
+"""
+example = "particle Load\n  mass 1 kg\n  place (0 m, -1 m)\n  velocity (0 m/s, 0 m/s)\nidealization string\n  edge string_mass\n  small 0.05 kg / 1 kg"

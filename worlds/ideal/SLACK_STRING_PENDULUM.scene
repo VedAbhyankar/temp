@@ -1,0 +1,14 @@
+scene "A pendulum on a string that goes slack"
+  description "A 1 kg load on an ideal string of 1 m, pushed at 5.5 m/s from the bottom. The string pulls and does not push: past 111 degrees its tension falls to zero, the string goes slack and the load flies free on a parabola. The string snaps taut again at 1.196 s, and the inelastic impact takes 9.68 J of the motion's energy."
+  no_evidence "an idealized pendulum with the scenario's own numbers: an ideal string (no mass, no stretch), no air"
+
+tier 10
+
+axes 2
+step 0.001 s
+planet earth
+theory newtonian
+
+include string_pendulum
+
+stop at 2 s

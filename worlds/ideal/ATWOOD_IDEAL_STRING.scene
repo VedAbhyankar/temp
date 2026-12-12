@@ -1,0 +1,14 @@
+scene "An Atwood machine with an ideal string"
+  description "Loads of 1 kg and 1.2 kg hang from an ideal string over an ideal pulley. The constraint x1 + x2 = const leaves one coordinate, and the loads move at g (m2 - m1)/(m1 + m2) = 0.891 m/s^2. The real string has 5% of the loads' mass (0.11 kg): theory reads m_s/m = 0.05 from the run, and theory --verify runs the heavy string of atwood_resolved and measures the error."
+  no_evidence "an idealized machine with the scenario's own numbers: a string with no mass and no stretch, a pulley with no mass and no friction, no air"
+
+tier 10
+
+axes 2
+step 0.001 s
+planet earth
+theory newtonian
+
+include atwood
+
+stop at 1 s

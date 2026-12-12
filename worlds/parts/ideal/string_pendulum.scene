@@ -1,0 +1,29 @@
+part "A load on an ideal string"
+
+# Ideal form. The string has no mass and does not stretch: the load stays at most `length` from the pivot, a
+# unilateral constraint. The string pulls and does not push. It goes slack where its tension falls to zero, and it
+# snaps taut with an inelastic impact. The params m_string and stiffness describe the real string: the ideal form
+# reads them only for its edges. The resolved form is string_pendulum_resolved.
+
+param mass = 1 kg in [0.1 kg, 10 kg]
+param length = 1 m in [0.2 m, 5 m]
+param speed = 5.5 m/s in [0 m/s, 10 m/s]
+param m_string = 0.05 kg in [0 kg, 1 kg]
+param stiffness = 5000 N/m in [100 N/m, 100000 N/m]
+
+anchor Pivot
+  place (0 m, 0 m)
+particle Load
+  mass mass
+  place (0 m, 0 m - length)
+  velocity (speed, 0 m/s)
+constraint string distance(Load, Pivot) at_most length
+
+idealization massless
+  edge string_mass
+  small m_string / mass
+  resolved string_pendulum_resolved
+idealization inextensible
+  edge string_stretch
+  small sqrt(mass * (surface_pull(earth) + speed^2 / length) / (stiffness * length))
+  resolved string_pendulum_resolved
