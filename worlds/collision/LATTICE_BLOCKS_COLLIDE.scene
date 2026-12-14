@@ -864,10 +864,11 @@ contact_spring Touch_A22_B22 on A22 and B22
   friction 0.4
   creep 0.1 m/s
 
-stop at 0.8 s
+# the run's proven ranges reach a bond's length at 0.7974 s (0.098 +- 0.103 m) and the step is refused (A0.11)
+stop at 0.79 s
 
 film fps 30 size 1280 x 720
-shot layout plane from 0 s to 0.8 s seconds 16
+shot layout plane from 0 s to 0.79 s seconds 16
 caption at 0 s "Two blocks of bonded particles meet 0.12 m off-centre at 1 m/s each; distance is Euclid's distance."
 caption at 6 s "Contact springs push the touching particles apart; friction at each contact grips across the push."
 caption at 11 s "No rigid-body formula acts: the bounce, the spin and the heat come from the particles and their bonds."
