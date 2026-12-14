@@ -7,6 +7,7 @@ tier 9
 
 axes 2
 step 0.0002 s
+integrator stormer_verlet
 
 body A00
   mass 0.5 kg
@@ -380,499 +381,514 @@ dashpot Damp_B21_B22 on B21 and B22
 
 contact_spring Touch_A00_B00 on A00 and B00
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A00_B01 on A00 and B01
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A00_B02 on A00 and B02
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A00_B10 on A00 and B10
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A00_B11 on A00 and B11
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A00_B12 on A00 and B12
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A00_B20 on A00 and B20
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A00_B21 on A00 and B21
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A00_B22 on A00 and B22
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A01_B00 on A01 and B00
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A01_B01 on A01 and B01
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A01_B02 on A01 and B02
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A01_B10 on A01 and B10
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A01_B11 on A01 and B11
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A01_B12 on A01 and B12
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A01_B20 on A01 and B20
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A01_B21 on A01 and B21
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A01_B22 on A01 and B22
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A02_B00 on A02 and B00
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A02_B01 on A02 and B01
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A02_B02 on A02 and B02
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A02_B10 on A02 and B10
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A02_B11 on A02 and B11
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A02_B12 on A02 and B12
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A02_B20 on A02 and B20
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A02_B21 on A02 and B21
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A02_B22 on A02 and B22
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A10_B00 on A10 and B00
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A10_B01 on A10 and B01
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A10_B02 on A10 and B02
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A10_B10 on A10 and B10
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A10_B11 on A10 and B11
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A10_B12 on A10 and B12
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A10_B20 on A10 and B20
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A10_B21 on A10 and B21
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A10_B22 on A10 and B22
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A11_B00 on A11 and B00
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A11_B01 on A11 and B01
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A11_B02 on A11 and B02
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A11_B10 on A11 and B10
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A11_B11 on A11 and B11
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A11_B12 on A11 and B12
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A11_B20 on A11 and B20
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A11_B21 on A11 and B21
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A11_B22 on A11 and B22
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A12_B00 on A12 and B00
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A12_B01 on A12 and B01
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A12_B02 on A12 and B02
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A12_B10 on A12 and B10
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A12_B11 on A12 and B11
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A12_B12 on A12 and B12
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A12_B20 on A12 and B20
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A12_B21 on A12 and B21
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A12_B22 on A12 and B22
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A20_B00 on A20 and B00
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A20_B01 on A20 and B01
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A20_B02 on A20 and B02
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A20_B10 on A20 and B10
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A20_B11 on A20 and B11
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A20_B12 on A20 and B12
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A20_B20 on A20 and B20
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A20_B21 on A20 and B21
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A20_B22 on A20 and B22
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A21_B00 on A21 and B00
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A21_B01 on A21 and B01
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A21_B02 on A21 and B02
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A21_B10 on A21 and B10
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A21_B11 on A21 and B11
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A21_B12 on A21 and B12
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A21_B20 on A21 and B20
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A21_B21 on A21 and B21
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A21_B22 on A21 and B22
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A22_B00 on A22 and B00
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A22_B01 on A22 and B01
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A22_B02 on A22 and B02
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A22_B10 on A22 and B10
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A22_B11 on A22 and B11
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A22_B12 on A22 and B12
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A22_B20 on A22 and B20
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A22_B21 on A22 and B21
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
 contact_spring Touch_A22_B22 on A22 and B22
   reach 0.06 m
-  stiffness 3000.0 N/m
+  stiffness 20000.0 N/m
   friction 0.4
   creep 0.1 m/s
 
-# the run's proven ranges reach a bond's length at 0.7974 s (0.098 +- 0.103 m) and the step is refused (A0.11)
-stop at 0.79 s
+stop at 0.9 s
 
-film fps 30 size 1280 x 720
-shot layout plane from 0 s to 0.79 s seconds 16
-caption at 0 s "Two blocks of bonded particles meet 0.12 m off-centre at 1 m/s each; distance is Euclid's distance."
-caption at 6 s "Contact springs push the touching particles apart; friction at each contact grips across the push."
-caption at 11 s "No rigid-body formula acts: the bounce, the spin and the heat come from the particles and their bonds."
+film fps 30 size 1920 x 1080
+
+shot layout space from 0 s to 0.34 s seconds 7
+  camera orbit around "A22" radius 1.5 m from -55 deg to -20 deg elevation 42 deg to 32 deg
+  camera ease in_out
+
+shot layout space from 0.34 s to 0.52 s seconds 10
+  camera follow "A22"
+  camera ease in
+
+shot layout space from 0.52 s to 0.9 s seconds 8
+  camera orbit around "A11" radius 1.1 m from -15 deg to 30 deg elevation 36 deg to 46 deg
+  camera ease in
+
+caption at 3.4 s "Block A: 4.5 kg, stiff. Block B: 1.8 kg, soft, spinning at 3 rad/s."
+caption at 8 s "The spheres touch: each contact pushes, and friction grips across the push."
+caption at 13 s "Bonds flash with strain. Kinetic energy turns to stored energy and heat."
+caption at 18.5 s "Friction catches B: it rolls along A's edge. The ledger closes."
+
 still at 2 s
-still at 7 s
-still at 9 s
-still at 15 s
+still at 6 s
+still at 10 s
+still at 13 s
+still at 16 s
+still at 22 s

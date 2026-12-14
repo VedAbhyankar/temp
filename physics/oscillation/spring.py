@@ -34,23 +34,28 @@ def _sign(c):
     return Quantity(0.0, DIMENSIONLESS)
 
 
-def measured(separation, metric=None):
+def measured(separation, metric=None, side=None):
     """The separation's length by the scene's metric (A1.3), and the gradient of that length in the separation,
     along which a bond's force acts. Euclid's: |s| and s/|s|; manhattan: the sum of |s_i| and the signs of s_i;
     chebyshev: the largest |s_i| and the sign along its axis, 0 on the others (the nominal largest where no axis is
-    surely the largest)."""
+    surely the largest).
+
+    side: a separation whose signs choose the branch of a bent metric's gradient, or None for the separation's own.
+    A step that lands on a kink of the length takes the gradient of the side it came from, and the next sub-step the
+    gradient of the side it goes to (A9.34): each sub-step then moves under one smooth law."""
     if metric is None or metric.name == "euclidean":
         length = separation.magnitude()
         return length, separation * (1.0 / length)
     length = metric.length(separation)
+    branch = separation if side is None else side
     if metric.name == "manhattan":
-        return length, type(separation)(*[_sign(c) for c in separation.components])
-    sizes = [abs(c) for c in separation.components]
+        return length, type(separation)(*[_sign(c) for c in branch.components])
+    sizes = [abs(c) for c in branch.components]
     top = [i for i, z in enumerate(sizes) if all(z.lower > o.upper for j, o in enumerate(sizes) if j != i)]
     if not top:  # no axis surely the largest: the nominal largest (a tie of sizes is a kink, as in _sign)
         top = [max(range(len(sizes)), key=lambda i: sizes[i].value)]
     return length, type(separation)(*[_sign(c) if i in top else Quantity(0.0, DIMENSIONLESS)
-                                      for i, c in enumerate(separation.components)])
+                                      for i, c in enumerate(branch.components)])
 
 
 class Spring:
@@ -86,14 +91,14 @@ class Spring:
             found = found + self.cubic * stretch * stretch * stretch
         return found
 
-    def pull(self, here, there, metric=None):
+    def pull(self, here, there, metric=None, side=None):
         """The force on the end at `here` from the spring whose other end is at `there`:
-        the tension along the gradient of the length by the scene's metric (A9.1, A1.3).
-        The other end feels its opposite."""
+        the tension along the gradient of the length by the scene's metric (A9.1, A1.3), on
+        the branch `side` chooses at a kink (A9.34). The other end feels its opposite."""
         separation = there - here
         if self._linear() and (metric is None or metric.name == "euclidean"):  # A9.1
             return separation * self.stiffness
-        length, along = measured(separation, metric)  # A1.3: zero rest length too, k L along the length's gradient
+        length, along = measured(separation, metric, side)  # A1.3: zero rest length too, k L along the length's gradient
         return along * self.tension(length)
 
     def energy(self, length):
@@ -118,10 +123,10 @@ class Dashpot:
     def __init__(self, damping, source=None):
         self.damping, self.source = checked_damping(damping, source), source
 
-    def pull(self, here, there, velocity_here, velocity_there, metric=None):
+    def pull(self, here, there, velocity_here, velocity_there, metric=None, side=None):
         """The force on the end at `here`: b ((v_there - v_here) . g) g, g the gradient of
         the length by the scene's metric, u = s/|s| in Euclid's (A9.3, A1.3)."""
-        _, along = measured(there - here, metric)
+        _, along = measured(there - here, metric, side)
         rate = (velocity_there - velocity_here).dot(along)
         return along * (self.damping * rate)
 
@@ -196,14 +201,14 @@ class ContactSpring:
         """The force pushing the two ends apart at a distance l, at least zero (A9.12)."""
         return self._clamped(length, self._push)
 
-    def pull(self, here, there, metric=None):
+    def pull(self, here, there, metric=None, side=None):
         """The force on the end at `here` from a contact whose other end is at `there`: the
         push along the gradient of the distance by the scene's metric, away from there, or
-        zero apart (A9.12, A1.3)."""
-        length, along = measured(there - here, metric)
+        zero apart (A9.12, A1.3); at a kink, on the branch `side` chooses (A9.34)."""
+        length, along = measured(there - here, metric, side)
         return along * (self.push(length) * -1.0)
 
-    def rub(self, here, there, velocity_here, velocity_there, metric=None):
+    def rub(self, here, there, velocity_here, velocity_there, metric=None, side=None):
         """The friction on the end at `here` from a contact whose other end is at `there` (A9.33): Coulomb's
         mu N against the sliding, rounded at zero sliding by the creep speed v_c,
 
@@ -214,7 +219,7 @@ class ContactSpring:
         zero for a contact with no friction. The other end feels the opposite."""
         if self.friction is None:
             return (there - here) * Quantity(0.0, NEWTON / METRE)
-        length, along = measured(there - here, metric)
+        length, along = measured(there - here, metric, side)
         normal = along * (1.0 / along.magnitude())
         moving = velocity_there - velocity_here
         across = moving - normal * moving.dot(normal)

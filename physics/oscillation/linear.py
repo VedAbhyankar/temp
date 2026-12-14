@@ -26,6 +26,7 @@ from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, sqrt
 from physics.oscillation import closed_form
 from mathematics import functions
 
+SCHEMES = ("explicit euler", "symplectic euler", "velocity verlet")  # the steps `scheme` writes (A9.6)
 STABLE = 2.0  # Verlet and symplectic Euler are stable while omega dt < 2 (A9.7)
 _UNIT_X, _UNIT_V = Quantity(1.0, METRE), Quantity(1.0, METRE_PER_SECOND)
 

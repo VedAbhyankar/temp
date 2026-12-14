@@ -129,6 +129,49 @@ class SpringSystem:
             found[index] = found[index] + drive.at(time)
         return found
 
+    def pushes(self, positions, time, sides=None):
+        """Each body's force from the forces that depend on places alone: the springs, the contacts' pushes and the
+        drives, in newtons (A9.34: the Stormer-Verlet split's kicks). sides: the places whose separations choose each
+        link's branch at a kink of a bent metric, or None for the places themselves."""
+        axes = positions[0].axes
+        found = [Vector.zero(axes, NEWTON) for _ in positions]
+        for table, contact in ((self.springs, False), (self.contacts, True)):
+            for link in table.values():
+                here, there = link.ends(positions)
+                if not contact and self.lump[link.first] == (None if link.second is None else self.lump[link.second]):
+                    continue  # A9.13: a spring inside a lump pulls on nothing outside it
+                side = None if sides is None else _side(link, sides)
+                pull = link.element.pull(here, there, self.metric, side)  # A9.1, A9.12: equal and opposite
+                found[link.first] = found[link.first] + pull
+                if link.second is not None:
+                    found[link.second] = found[link.second] - pull
+        for (index, _), drive in self.drives.items():
+            found[index] = found[index] + drive.at(time)
+        return found
+
+    def kinks(self, positions, reach_margin):
+        """The links whose force law has a kink in the scene's metric, with the kink's linear forms: [(link, forms)],
+        each form a list of (axis, sign) whose signed sum of the separation's components is zero on the kink (A1.3,
+        A9.34). Manhattan: each component s_i; Chebyshev: s_i - s_j and s_i + s_j. Euclid's length is smooth away from
+        zero: none. A contact is listed while its ends are within its reach and `reach_margin` (a length in m), since
+        apart it gives no force."""
+        name = None if self.metric is None else self.metric.name
+        if name in (None, "euclidean"):
+            return []
+        axes = positions[0].axes
+        if name == "manhattan":
+            forms = [[(i, 1.0)] for i in range(axes)]
+        else:
+            forms = [f for i in range(axes) for j in range(i + 1, axes) for f in ([(i, 1.0), (j, -1.0)], [(i, 1.0), (j, 1.0)])]
+        found = [(link, forms) for link in self.springs.values()]
+        for link in self.contacts.values():
+            here, there = link.ends(positions)
+            if self._length(there - here).value < link.element.reach.value + reach_margin:
+                found.append((link, forms))
+        for link in self.dashpots.values():  # a dashpot's line jumps at a kink as a spring's does
+            found.append((link, forms))
+        return found
+
     def accelerations(self, forces):
         """Each body's acceleration from its whole force: F / m; the bodies of a lump share
         the lump's, its whole force over its whole mass (A9.13)."""
@@ -204,3 +247,9 @@ def stuck(masses, positions, velocities, members):
         momentum = momentum + velocities[i] * masses[i]
     mass = checked_total(mass, "a lump")  # A2.2: masses that met may sum to zero where bent
     return place * (1.0 / mass), momentum * (1.0 / mass)
+
+
+def _side(link, sides):
+    """The separation of a link's ends at the places `sides`, which chooses its branch at a kink (A9.34)."""
+    here, there = link.ends(sides)
+    return there - here

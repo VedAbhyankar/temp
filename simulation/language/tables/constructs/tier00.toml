@@ -48,7 +48,7 @@ example = "step 0.001 s"
 [[construct]]
 word = "integrator"
 forms = ["integrator <integrator>"]
-slots.integrator = { type = "word: explicit_euler | symplectic_euler | velocity_verlet", required = false, default = "explicit_euler", assumption = "A5.7", words = { explicit_euler = { tier = "0", assumption = "A5.7", engine = "explicit euler" }, symplectic_euler = { tier = "5", assumption = "A5.7", engine = "symplectic euler" }, velocity_verlet = { tier = "5", assumption = "A5.7", engine = "velocity verlet" } } }
+slots.integrator = { type = "word: explicit_euler | symplectic_euler | velocity_verlet | stormer_verlet", required = false, default = "explicit_euler", assumption = "A5.7", words = { explicit_euler = { tier = "0", assumption = "A5.7", engine = "explicit euler" }, symplectic_euler = { tier = "5", assumption = "A5.7", engine = "symplectic euler" }, velocity_verlet = { tier = "5", assumption = "A5.7", engine = "velocity verlet" }, stormer_verlet = { tier = "9", assumption = "A9.34", engine = "stormer verlet" } } }
 phase = 2
 once = true
 tier = "0"
