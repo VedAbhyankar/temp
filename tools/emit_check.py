@@ -3,8 +3,11 @@
     python tools/emit_check.py [--backends emitted-py,emitted-c] [--skip-reference-time] FILE...
 
 For each world: the reference engine's state after every step must lie inside each back end's enclosure, and each watch
-must fire inside the back end's window. Prints the wall time of each back end (the C build is made before the clock
-starts), the speed-up over the reference, and the enclosures' widths at the stop. Runs under CPython and pypy3.
+must fire inside the back end's window, or the back end's window lie inside the reference's (which adds the declared
+error of its integrator). Prints the wall time of each back end (the C build is made before the clock
+starts), the speed-up over the reference, and the enclosures' widths at the stop. With --skip-reference-time the
+reference's time is that of its run with the watches, which includes the stages before the run. Runs under CPython
+and pypy3.
 """
 
 from __future__ import annotations
@@ -40,6 +43,18 @@ def reference_states(form, steps, emitted):
                     row += [float(c.value) for c in table[by_name[name]].components]
             out.append(row)
         return out
+    if emitted.method == "scene":
+        by_name = {o.name: o for o in scene._objects.values()}
+        for _ in range(steps):
+            scene.step()
+            row = []
+            for key in ("x", "v"):
+                for name in emitted.scene_bodies:
+                    value = getattr(by_name[name].particle, key)
+                    row += [float(c.value) for c in value.components] if hasattr(value, "components") \
+                        else [float(value.value)]
+            out.append(row)
+        return out
     record = next(iter(scene.lagrangian_systems().values()))
     for _ in range(steps):
         scene.step()
@@ -69,13 +84,12 @@ def check(path, backends, time_reference=True):
     start = time.perf_counter()
     emitted = emit.emit_form(checked.form, path.stem)
     emit_wall = time.perf_counter() - start
-    watches, _ = reference_watches(text, path)
-    ref_wall = float("nan")
+    watches, ref_wall = reference_watches(text, path)  # the run with its watches, when no second run is timed
     if time_reference:
         start = time.perf_counter()
         R.run(checked.form)
         ref_wall = time.perf_counter() - start
-    rows = []
+    rows, references = [], {}
     for backend in backends:
         if backend == "emitted-c":
             emit_targets.build_c(emitted)  # the build is cached, outside the clock
@@ -83,24 +97,30 @@ def check(path, backends, time_reference=True):
         run = emit_targets.run(emitted, backend)
         wall = time.perf_counter() - start
         steps = len(run.states) - 1
-        reference = reference_states(checked.form, steps, emitted)
+        if steps not in references:  # one reference run serves every back end
+            references[steps] = reference_states(checked.form, steps, emitted)
+        reference = references[steps]
         outside, worst = 0, 0.0
         for k in range(steps):
-            state = run.states[k + 1]
-            for i in emitted.compare:
-                lo, hi, v = state[2 * i], state[2 * i + 1], reference[k][i]
+            state, seen = run.states[k + 1], run.seen[k + 1]
+            pairs = [(state[2 * i], state[2 * i + 1], reference[k][i]) for i in emitted.compare]
+            pairs += [(seen[2 * o], seen[2 * o + 1], reference[k][r]) for o, r in emitted.observed_compare]
+            for lo, hi, v in pairs:
                 if not lo <= v <= hi:
                     outside += 1
                     worst = max(worst, max(lo - v, v - hi))
         last = run.states[-1]
         widths = [(last[2 * i + 1] - last[2 * i]) for i in emitted.compare]
-        scale = [max(max(abs(row[i]) for row in reference), 1e-300) for i in emitted.compare]
-        relative = max(w / s for w, s in zip(widths, scale))
+        scale = max(max(abs(row[i]) for row in reference for i in emitted.compare), 1e-300)
+        relative = max(widths) / scale  # the widest enclosure over the largest value the state reaches
         fired = []
         for label, window in run.windows.items():
             ref = watches.get(label)
+            # the reference's window inside the back end's; or the back end's inside the reference's, which adds its
+            # integrator's declared error to its ranges (A0.16, A5.6) and so is the wider
             inside = window is not None and ref is not None and window[0] <= ref[0] and ref[1] <= window[1]
-            fired.append(f"{label} {window} ref {ref} {'inside' if inside else 'OUTSIDE'}")
+            within = window is not None and ref is not None and ref[0] <= window[0] and window[1] <= ref[1]
+            fired.append(f"{label} {window} ref {ref} {'inside' if inside else 'within' if within else 'OUTSIDE'}")
         rows.append((backend, wall, steps, outside, worst, max(widths), relative, fired))
     return emitted, ref_wall, emit_wall, rows
 

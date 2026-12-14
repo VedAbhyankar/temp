@@ -51,6 +51,7 @@ class Program:
     """Interval operations in order. Each instruction is (op, args...) and makes one value, named by its index:
 
     in NAME | k LO HI | add A B | sub A B | mul A B | div A B | neg A | sqr A | sqrt A | sin A | cos A
+    guard A WHY (A itself; the run fails, naming WHY, where A may lie below 0)
 
     `value` lowers an expression of mathematics.symbolic into instructions, with every subexpression made once."""
 
@@ -239,6 +240,7 @@ class Model:
     method: str = ""
     names_table: object = None
     named: object = None  # the same Model in named constants, for the listing
+    rayleigh: object = None  # R(q, v, t), a Rayleigh function, where the world has one
 
 
 class _Trees:
@@ -327,12 +329,15 @@ def rows_model(text):
             raise NotEmitted(f"{why} (the emitted step holds our universe's laws alone)")
     if world.get("theory") not in ("newtonian", None):
         raise NotEmitted(f"the theory {world.get('theory')}: the emitted step holds Newtonian worlds")
-    if world.get("nonvariational"):
-        raise NotEmitted("a non-variational part (a Rayleigh function, an impact)")
+    for part in world.get("nonvariational", []):
+        if part["kind"] != "dissipation":
+            raise NotEmitted(f"a non-variational part, {part['kind']}")
     for term in world["terms"]:
         if term["kind"] not in ("potential", "hamiltonian", "lagrangian", "planet field"):
             raise NotEmitted(f"the term {term['kind']}")
     system = action_world.build(text)
+    if getattr(system, "coulomb", None):
+        raise NotEmitted("a Rayleigh function of degree one in the velocity (Coulomb's friction, stepped by events)")
     method = getattr(system, "method", None) or lagrangian_systems.default_method(system)
     axes = world["axes"]
     named = Names()
@@ -407,12 +412,16 @@ def rows_model(text):
         for t in extras:
             kinetic = S.add(kinetic, trees(t["data"]["tree"]["tree"]))
         model.kinetic = kinetic
+    dissipations = [d for d in world.get("nonvariational", []) if d["kind"] == "dissipation"]
+    if dissipations:  # R(q, v, t): its force -dR/dv joins Euler and Lagrange (Lagrange-d'Alembert)
+        trees.velocities = velocities
+        model.rayleigh = S.add(*(trees(d["data"]["tree"]["tree"]) for d in dissipations))
     start_q, start_rate = system.start
     model.start_q = [float(getattr(x, "value", x)) for x in start_q]
     model.start_rate = [float(getattr(x, "value", x)) for x in start_rate]
     numeric = Model(model.names, named.numeric(model.places), model.particles, named.numeric(model.potential),
                     named.numeric(model.kinetic), named.numeric(model.hamiltonian), model.start_q, model.start_rate,
-                    method, named, model)
+                    method, named, model, named.numeric(model.rayleigh))
     return numeric
 
 
@@ -474,6 +483,8 @@ def equations(model):
     q = [f"q{i}" for i in range(n)]
     eq = Equations()
     eq.forces = [S.negate(S.derivative(model.potential, name)) for name in q]
+    if model.rayleigh is not None and model.method != "rk4":
+        raise NotEmitted(f"a Rayleigh function under {model.method}")
     if model.method == "stormer-verlet":
         if model.hamiltonian is not None:
             h = model.hamiltonian
@@ -512,6 +523,9 @@ def equations(model):
                        S.negate(S.add(*(S.multiply(S.derivative(first[i], f"q{j}"), S.variable(f"v{j}"))
                                         for j in range(n)))),
                        S.negate(S.derivative(first[i], "t"))) for i in range(n)]
+        if model.rayleigh is not None:  # Lagrange-d'Alembert: the generalized force -dR/dv_i
+            right = [S.subtract(r, S.derivative(model.rayleigh, f"v{i}")) for i, r in enumerate(right)]
+            eq.notes.append("a Rayleigh function R: -dR/dv joins the right side")
         eq.accelerations = solve_symbolic(mass, right)
         eq.mass, eq.momenta = mass, first
     elif model.method == "implicit-midpoint":
@@ -599,9 +613,16 @@ class Emitted:
     stop_watch: str = ""
     listing: list = field(default_factory=list)  # the equations as text, for `stage emit`
     compare: list = field(default_factory=list)  # the state's indices the reference also reports
+    scene_bodies: list = field(default_factory=list)  # the Scene's bodies in the state's order (method "scene")
+    phases: list = field(default_factory=list)  # (first step, step program) of each phase; [] or [(0, step)]: one
+    observed_compare: list = field(default_factory=list)  # (observe output, the reference's index) also compared
     jacobian: Program = None  # the box of states -> the step's Jacobian over it, row-major (Lohner's method);
     # for the implicit midpoint rule, the Jacobian of the field X
     field: Program = None  # the implicit midpoint rule: the state -> X = (q', p'); then `step` is None
+
+    def __post_init__(self):
+        if not self.phases:
+            self.phases = [(0, self.step)]
 
     def blocks(self):
         """The coordinates in groups that do not act on one another: the connected parts of the step's Jacobian,
@@ -631,7 +652,8 @@ class Emitted:
     def source_key(self):
         return json.dumps([self.method, self.h, self.state, self.init.code, self.step.code if self.step else None,
                            self.observe.code, self.jacobian.code if self.jacobian else None,
-                           self.field.code if self.field else None, self.start], sort_keys=True)
+                           self.field.code if self.field else None, self.start]
+                          + [[k, p.code] for k, p in self.phases[1:]], sort_keys=True)
 
 
 def _apparatus(form):
@@ -653,12 +675,28 @@ def _apparatus(form):
             target = args.get("object_id")
             watches.append((labels.get(position, f"watch{position}"), call.method,
                             getattr(target, "text", getattr(target, "name", str(target))),
-                            int(_float(axis)) if axis is not None else 0, _float(args[key])))
+                            _axis(axis), _float(args[key])))
+        elif call.method == "watch_meeting":  # the gap x_first - x_second on the watched axis reaches 0
+            axis = args.get("axis")
+            first, second = (getattr(args[k], "text", getattr(args[k], "name", str(args[k])))
+                             for k in ("first_id", "second_id"))
+            watches.append((labels.get(position, f"watch{position}"), call.method, (first, second),
+                            _axis(axis), 0.0))
         elif call.method.startswith("watch") or call.method.startswith("stop"):
             raise NotEmitted(f"the call {call.method}")
     if dt is None:
         raise NotEmitted("no step size")
     return dt, (None if stop_time is None else _float(stop_time)), watches, stop_watch
+
+
+def _axis(value):
+    """A watch's axis: a number, a word x, y, z or w, or none (a line names no axis, A1.15): the first axis."""
+    if value is None:
+        return 0
+    word = getattr(value, "word", None)
+    if word is not None:
+        return AXIS_NAMES.index(word) if word in AXIS_NAMES else 0
+    return int(_float(value))
 
 
 def _float(value):
@@ -680,12 +718,26 @@ def emit_form(form, name="the world"):
         made_form, world = action.through(form)
         if isinstance(world, str):
             raise NotEmitted(world)
-        made = emit_boris(world, dt, name)
+        if any(t.kind == "charge" for t in world.terms):
+            made = emit_boris(world, dt, name)
+        else:
+            from simulation.language.emit_scene import emit_scene
+            made = emit_scene(world, made_form, dt, name)
     if stop_time is not None:
         made.stop_steps = int(round(stop_time / dt))
     made.stop_watch = stop_watch
     for label, kind, target, axis, value in watches:
-        key = f"{target}.{'v' if kind == 'watch_velocity' else 'x'}.{AXIS_NAMES[axis]}"
+        if kind == "watch_meeting":
+            places = [f"{body}.x.{AXIS_NAMES[axis]}" for body in target]
+            if any(p not in made.observables for p in places):
+                raise NotEmitted(f"the watch {label} on {places}")
+            key = f"{target[0]}-{target[1]}.x.{AXIS_NAMES[axis]}"
+            if key not in made.observables:
+                gap = made.observe.sub(*(made.observe.outputs[made.observables.index(p)] for p in places))
+                made.observe.outputs.append(gap)
+                made.observables.append(key)
+        else:
+            key = f"{target}.{'v' if kind == 'watch_velocity' else 'x'}.{AXIS_NAMES[axis]}"
         if key not in made.observables:
             raise NotEmitted(f"the watch {label} on {key}")
         made.watches.append((label, made.observables.index(key), value))
@@ -773,11 +825,19 @@ def emit_rows(model, h, name):
         for a, c in enumerate(velocity(place, n)):
             names.append(f"{pname}.v.{AXIS_NAMES[a]}")
             outs.append(observe.value(c, env))
+    compare, observed = list(range(len(state) - 1)), []
+    if model.method == "rk4":  # the reference reports p = dT/dv: the observe program gives it from (q, v, t)
+        compare = list(range(n))
+        for i, p in enumerate(eq.momenta):
+            observed.append((len(outs), n + i))
+            names.append(f"p{i}")
+            outs.append(observe.value(p, env))
     observe.outputs = outs
     listing = _rows_listing(model, eq)
     return Emitted(name, model.method, h, state, init, step, observe,
                    model.start_q + model.start_rate + [0.0], names, listing=listing,
-                   compare=list(range(len(state) - 1)), jacobian=_rows_jacobian(eq, state, n, hr, model.method))
+                   compare=compare, observed_compare=observed,
+                   jacobian=_rows_jacobian(eq, state, n, hr, model.method))
 
 
 def _emit_implicit(model, eq, h, name):
@@ -823,6 +883,8 @@ def _rows_listing(model, eq):
     rows += [(f"Q{i} = -dU/dq{i}", S.negate(S.derivative(named.potential, f"q{i}"))) for i in range(n)]
     if model.method == "stormer-verlet" and named.hamiltonian is not None:
         rows += [(f"q{i}' = dH/dp{i}", S.derivative(named.hamiltonian, f"p{i}")) for i in range(n)]
+    if named.rayleigh is not None:
+        rows.append(("R", named.rayleigh))
     rows += [(f"q{i}''", a) for i, a in enumerate(eq.accelerations)]
     if model.method == "implicit-midpoint":
         rows += [(f"q{i}' = dH/dp{i}", e) for i, e in enumerate(eq.flow[:n])]

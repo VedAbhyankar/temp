@@ -76,6 +76,9 @@ def _py_ops(program, prefix):
                 lines.append(f"{lo} = nx(min(a_, b_, c_, d_), NI); {hi} = nx(max(a_, b_, c_, d_), PI_)")
         elif op in ("sqr", "sqrt", "sin", "cos"):
             lines.append(f"{lo}, {hi} = i{op}(l{a[0]}, h{a[0]})")
+        elif op == "guard":  # the step holds only where the value is surely at least 0
+            lines.append(f"if l{a[0]} < 0.0: raise ArithmeticError({a[1]!r})")
+            lines.append(f"{lo} = l{a[0]}; {hi} = h{a[0]}")
         else:
             raise ValueError(f"no Python for {op}")
     out = ", ".join(f"l{o}, h{o}" for o in program.outputs)
@@ -104,6 +107,9 @@ def python_source(emitted):
     for name, program in _programs(emitted):
         parts.append(_py_function(name, program))
         parts.append("")
+    for k, (_, program) in enumerate(emitted.phases[1:], start=1):  # a later phase's step (a force begun or ended)
+        parts.append(_py_function(f"step{k}", program))
+        parts.append("")
     return "\n".join(parts)
 
 
@@ -131,12 +137,17 @@ class PythonRunner:
             self._jacobian = lambda box: emit_runtime.implicit_jacobian(field, fjac, box, h)
         else:
             self._step, self._jacobian = space["step"], space.get("jacobian")
-        self.lohner = enclosure == "lohner" and self._jacobian is not None
+        self._phases = [(0, self._step)] + [(first, space[f"step{k}"])
+                                            for k, (first, _) in enumerate(emitted.phases[1:], start=1)]
+        self.done = 0  # the steps taken since init
+        # Lohner's frame holds one step program's Jacobian: a world of several phases carries the plain box
+        self.lohner = enclosure == "lohner" and self._jacobian is not None and len(self._phases) == 1
         self.nc = len(emitted.state) - 1
         self.blocks = emitted.blocks()
         self.carry = None
 
     def init(self, start):
+        self.done = 0
         state = self._init([x for v in start for x in (v, v)])
         if self.lohner:
             self.carry = [emit_runtime.Lohner([state[2 * g + e] for g in b for e in (0, 1)], len(b))
@@ -150,8 +161,11 @@ class PythonRunner:
         states, seen = [], []
         step, observe = self._step, self._observe
         if not self.lohner:
+            phases = self._phases
             for _ in range(n):
+                step = next(f for first, f in reversed(phases) if first <= self.done)
                 state = step(state)
+                self.done += 1
                 states.append(state)
                 seen.append(observe(state))
             return states, seen
@@ -185,6 +199,7 @@ class PythonRunner:
                     point[2 * g] = point[2 * g + 1] = c.x[k]
             t = m[2 * nc:]
             state = out + t
+            self.done += 1
             states.append(state)
             seen.append(observe(state))
         return states, seen
@@ -453,6 +468,8 @@ def _c_function(name, program):
             lines.append(f"  isqrt_(l[{a[0]}], h[{a[0]}], &l[{i}], &h[{i}]);")
         elif op in ("sin", "cos"):
             lines.append(f"  trig(l[{a[0]}], h[{a[0]}], {1 if op == 'sin' else 0}, &l[{i}], &h[{i}]);")
+        elif op == "guard":
+            lines.append(f"  if (l[{a[0]}] < 0.0) bad = 1; l[{i}] = l[{a[0]}]; h[{i}] = h[{a[0]}];")
         else:
             raise ValueError(f"no C for {op}")
     for k, o in enumerate(program.outputs):
@@ -472,13 +489,17 @@ def c_source(emitted):
                      f"{emitted.h.hex()}, s, o); }}")
         parts.append(f"static void jacobian_(const double *s, double *o) {{ implicit_jacobian("
                      f"{len(emitted.state) - 1}, {emitted.h.hex()}, s, o); }}")
+    for k, (_, program) in enumerate(emitted.phases[1:], start=1):  # a later phase's step (a force begun or ended)
+        parts.append(_c_function(f"step{k}", program))
+    choose = "".join(f"    if (first + i >= {first}L) step{k}_(state, next); else\n"
+                     for k, (first, _) in reversed(list(enumerate(emitted.phases[1:], start=1))))
     parts.append(f"""
 int init(const double *start, double *state) {{
   int old = fegetround(); bad = 0; fesetround(FE_UPWARD); init_(start, state); fesetround(old); return bad; }}
-int steps(double *state, int n, double *states, double *seen) {{
+int steps(double *state, int n, long first, double *states, double *seen) {{
   int old = fegetround(), i, j; double next[{width}]; bad = 0; fesetround(FE_UPWARD);
   for (i = 0; i < n; i++) {{
-    step_(state, next);
+{choose}    step_(state, next);
     for (j = 0; j < {width}; j++) {{ state[j] = next[j]; states[i * {width} + j] = next[j]; }}
     observe_(state, seen + i * {seen});
     if (bad) break; }}
@@ -571,18 +592,21 @@ class CRunner:
         self.nc = len(emitted.state) - 1
         array = ctypes.POINTER(ctypes.c_double)
         self.library.init.argtypes = [array, array]
-        self.library.steps.argtypes = [array, ctypes.c_int, array, array]
-        self.lohner = enclosure == "lohner" and emitted.jacobian is not None
+        self.library.steps.argtypes = [array, ctypes.c_int, ctypes.c_long, array, array]
+        self.done = 0  # the steps taken since init
+        self.lohner = enclosure == "lohner" and emitted.jacobian is not None and len(emitted.phases) == 1
         self.blocks = emitted.blocks()
         if self.lohner:
             self.library.lsteps.argtypes = [array] * 7 + [ctypes.c_int, array, array]
         self.carry = None
 
     def init(self, start):
+        self.done = 0
         values = (ctypes.c_double * self.start_width)(*[x for v in start for x in (v, v)])
         state = (ctypes.c_double * self.width)()
         if self.library.init(values, state):
-            raise ArithmeticError("the emitted start divided by a range holding 0, or took a root below 0")
+            raise ArithmeticError("the emitted start divided by a range holding 0, took a root below 0, or failed a "
+                                  "guard")
         state = list(state)
         if self.lohner:
             starts = [emit_runtime.Lohner([state[2 * g + e] for g in b for e in (0, 1)], len(b))
@@ -606,10 +630,11 @@ class CRunner:
         if self.lohner:
             failed = self.library.lsteps(*self.carry, s, n, states, seen)
         else:
-            failed = self.library.steps(s, n, states, seen)
+            failed = self.library.steps(s, n, self.done, states, seen)
+        self.done += n
         if failed:
             raise ArithmeticError(f"the emitted step {failed} divided by a range holding 0, took a root below 0, "
-                                  "or failed Krawczyk's test (an implicit step not proven unique)")
+                                  "failed a guard, or failed Krawczyk's test (an implicit step not proven unique)")
         w, k = self.width, self.seen
         flat, obs = list(states), list(seen)
         return [flat[i * w:(i + 1) * w] for i in range(n)], [obs[i * k:(i + 1) * k] for i in range(n)]
