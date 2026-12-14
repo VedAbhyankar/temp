@@ -653,12 +653,27 @@ def _apparatus(form):
             target = args.get("object_id")
             watches.append((labels.get(position, f"watch{position}"), call.method,
                             getattr(target, "text", getattr(target, "name", str(target))),
-                            int(_float(axis)) if axis is not None else 0, _float(args[key])))
+                            _axis(axis), _float(args[key])))
+        elif call.method == "watch_meeting":
+            names = tuple(getattr(args[k], "text", getattr(args[k], "name", str(args[k])))
+                          for k in ("first_id", "second_id"))
+            watches.append((labels.get(position, f"watch{position}"), call.method, names,
+                            _axis(args.get("axis")), 0.0))
         elif call.method.startswith("watch") or call.method.startswith("stop"):
             raise NotEmitted(f"the call {call.method}")
     if dt is None:
         raise NotEmitted("no step size")
     return dt, (None if stop_time is None else _float(stop_time)), watches, stop_watch
+
+
+def _axis(value):
+    """A watch's axis: a number, a word x, y, z or w, or none (the first axis)."""
+    if value is None:
+        return 0
+    word = getattr(value, "word", None)
+    if word is not None:
+        return AXIS_NAMES.index(word) if word in AXIS_NAMES else 0
+    return int(_float(value))
 
 
 def _float(value):
@@ -680,11 +695,27 @@ def emit_form(form, name="the world"):
         made_form, world = action.through(form)
         if isinstance(world, str):
             raise NotEmitted(world)
-        made = emit_boris(world, dt, name)
+        if any(t.kind == "charge" for t in world.terms):
+            made = emit_boris(world, dt, name)
+        else:
+            made = emit_particles(world, made_form, dt, name)
     if stop_time is not None:
         made.stop_steps = int(round(stop_time / dt))
     made.stop_watch = stop_watch
     for label, kind, target, axis, value in watches:
+        if kind == "watch_meeting":  # the two bodies at one place on the axis: x_a - x_b reaches 0
+            if len(made.state) - 1 > 2 * len(target) and made.observables[0].endswith(".x.x") and \
+                    f"{target[0]}.x.y" in made.observables and getattr(made, "axes_given", True) is False:
+                raise NotEmitted(f"the meeting {label} on every axis")
+            keys = [f"{b}.x.{AXIS_NAMES[axis]}" for b in target]
+            if any(k not in made.observables for k in keys):
+                raise NotEmitted(f"the watch {label} on {keys}")
+            outs = made.observe.outputs
+            gap = made.observe.sub(outs[made.observables.index(keys[0])], outs[made.observables.index(keys[1])])
+            outs.append(gap)
+            made.observables.append(f"{target[0]}-{target[1]}.x.{AXIS_NAMES[axis]}")
+            made.watches.append((label, len(made.observables) - 1, 0.0))
+            continue
         key = f"{target}.{'v' if kind == 'watch_velocity' else 'x'}.{AXIS_NAMES[axis]}"
         if key not in made.observables:
             raise NotEmitted(f"the watch {label} on {key}")
@@ -1078,3 +1109,199 @@ def _boris_jacobian(state, nb, fields, turned, h):
         w1 += [r.dual(c, wenv, wrow) for c in turned(i, h)]
     jac.outputs = r.outputs([x[1] for row in x1 for x in row] + [x[1] for x in w1])
     return jac
+
+
+# ---- free particles of a form: planet, uniform fields, given forces (Tiers 0 to 3) ------------------------------------
+
+PARTICLE_TERMS = ("planet field", "uniform field", "given force", "gravity field", "out of a field", "gravitation")
+WORLD_METHODS = {"velocity verlet": "verlet", "explicit euler": "euler", "symplectic euler": "symplectic"}
+
+
+def _form_vector(value, axes):
+    """A form value (a vector, or one quantity on a line) as floats, one an axis."""
+    if value is None:
+        return [0.0] * axes
+    if hasattr(value, "components"):
+        return [float(c.value) for c in value.components]
+    return [float(value.value)] * axes
+
+
+def emit_particles(world, through, h, name):
+    """Free particles in fields and in Newton's gravitation, as the Scene steps them. A body with a mass steps by its
+    action's Stormer-Verlet (Scene.step_by_action, A10.9), or, where the program names an integrator or the body
+    feels gravitation, by the World's integrator (velocity Verlet, explicit or symplectic Euler, simulation/world.py).
+    U = -m a . x for its uniform field (or the gravity field), minus f . x for each given force, plus the planet's
+    pull (A5.27), plus -G m_i m_j / r for each pair in gravitation (A5.8). A body with no mass follows its given
+    acceleration: by the closed form (Stormer-Verlet is exact there), or by the integrator the program names. The
+    state is each body's place and velocity, and t."""
+    from physics.gravitation.units import G, PLANETS
+    from simulation.language import action as A
+    for key, why in (("bends", "an alternate universe"), ("constraints", "a constraint"),
+                     ("nonvariational", "a non-variational part (a contact, an impact, a drag)"),
+                     ("subsystems", "a subsystem")):
+        if getattr(world, key, ()):
+            raise NotEmitted(f"{why} (the emitted step holds free particles in fields and in gravitation)")
+    if world.theory not in ("newtonian", None):
+        raise NotEmitted(f"the theory {world.theory}: the emitted step holds Newtonian worlds")
+    named = A.named_integrator(world)
+    if named is not None and named not in WORLD_METHODS:
+        raise NotEmitted(f"the integrator {named} of the engine's World")
+    if A.relativity_c(world) is not None:
+        raise NotEmitted("a relativistic body (Tier 13b): its momentum is not m v")
+    for term in world.terms:
+        if term.kind not in PARTICLE_TERMS:
+            raise NotEmitted(f"the term {term.kind}")
+        if term.kind == "given force" and (term.data.get("time") is not None or term.data.get("force") is None):
+            raise NotEmitted("a force scheduled at a moment (L holds t; not in the emitted step yet)")
+    if any(c.method == "set_metric" for c in through.calls):
+        raise NotEmitted("a metric set by the program")
+    stepped = {getattr(c.args["object_id"].value, "name", None) for c in through.calls if c.method == "step_by_action"}
+    pulled = set(A.in_gravitation(world))
+    world_method = WORLD_METHODS.get(named or "explicit euler")
+    axes = world.axes
+    planet = next((t for t in world.terms if t.kind == "planet field"), None)
+    gravity = next((t for t in world.terms if t.kind == "gravity field"), None)
+    if planet is not None and axes < 2:
+        raise NotEmitted("the planet's pull on a line")
+    bodies, methods, masses, places, own, starts = [], [], [], [], [], []
+    for k, particle in enumerate(world.particles):
+        if particle.held:
+            raise NotEmitted(f"{particle.name} is held ({particle.held}): no degree of freedom of its own")
+        if particle.place is None or particle.velocity is None:
+            raise NotEmitted(f"{particle.name} has no place or no velocity")
+        x = [S.variable(f"X{k}_{a}") for a in range(axes)]
+        uniform = next((t for t in world.terms if t.kind == "uniform field" and particle.name in t.bodies), None)
+        if particle.mass is None:
+            methods.append(world_method if named is not None else "verlet")
+            masses.append(None)
+            own.append([S.number(c) for c in _form_vector(uniform.data["a"] if uniform is not None else None, axes)])
+        else:
+            if particle.name in stepped:
+                methods.append("verlet")
+            elif named is not None or particle.name in pulled:
+                methods.append(world_method)
+            else:
+                raise NotEmitted(f"the engine steps {particle.name}, not its action nor the World")
+            m = S.number(float(particle.mass.value))
+            u = S.ZERO
+            field = uniform.data["a"] if uniform is not None else None
+            if field is None and gravity is not None and not A._unpulled(world, particle.name, "uniform field"):
+                field = gravity.data["g"]
+            if field is not None:
+                u = S.subtract(u, S.multiply(m, _dot([S.number(c) for c in _form_vector(field, axes)], x)))
+            for t in world.terms:
+                if t.kind == "given force" and t.bodies[0] == particle.name:
+                    u = S.subtract(u, _dot([S.number(c) for c in _form_vector(t.data["force"], axes)], x))
+            if planet is not None and not A._unpulled(world, particle.name):
+                gm, radius = (S.number(float(q.value)) for q in PLANETS[planet.data["planet"].text])
+                if planet.data.get("centred"):
+                    u = S.add(u, S.negate(S.divide(S.multiply(gm, m), S.sqrt(_dot(x, x)))))
+                else:
+                    u = S.add(u, planet_potential(m, x, gm, radius))
+            masses.append(m)
+            own.append(u)
+        bodies.append(particle.name)
+        places.append(x)
+        starts.append((_form_vector(particle.place, axes), _form_vector(particle.velocity, axes)))
+    nb = len(bodies)
+    pair = S.ZERO  # A5.8: -S / r for each pair in gravitation, S = G m_i m_j, or k_j m_i where j is given by G M = k_j
+    members = [k for k, b in enumerate(bodies) if b in pulled]
+    g_const = S.number(float(G.value))
+    for a_, i in enumerate(members):
+        for j in members[a_ + 1:]:
+            gi, gj = (world.particles[i].data.get("gm"), world.particles[j].data.get("gm"))
+            if gj is not None:
+                strength = S.multiply(S.number(float(gj.value)), masses[i])
+            elif gi is not None:
+                strength = S.multiply(S.number(float(gi.value)), masses[j])
+            else:
+                strength = S.multiply(g_const, masses[i], masses[j])
+            d = _vec_sub(places[i], places[j])
+            pair = S.subtract(pair, S.divide(strength, S.sqrt(_dot(d, d))))
+    accelerations = []
+    for k in range(nb):
+        if masses[k] is None:
+            accelerations.append(own[k])
+            continue
+        u = S.add(own[k], pair) if k in members else own[k]
+        accelerations.append([S.negate(S.divide(S.derivative(u, f"X{k}_{a}"), masses[k])) for a in range(axes)])
+    xs = [f"x{k}_{a}" for k in range(nb) for a in range(axes)]
+    vs = [f"v{k}_{a}" for k in range(nb) for a in range(axes)]
+    state = xs + vs + ["t"]
+    hr = S.from_float(h)
+    each = [methods[k] for k in range(nb) for _ in range(axes)]
+
+    def stepper(program, x0, v0, t, half, full, lift, acc, add):
+        """One step of every body by its method: lift(c, value) scales, add(a, b) sums; acc(places, t)."""
+        a0 = acc(x0, t)
+        t1 = t if t is None else program.add(t, full)
+        x1, v1, vh = [None] * len(x0), [None] * len(x0), [None] * len(x0)
+        for i, m_ in enumerate(each):
+            if m_ == "verlet":
+                vh[i] = add(v0[i], lift(half, a0[i]))
+                x1[i] = add(x0[i], lift(full, vh[i]))
+            elif m_ == "euler":
+                x1[i], v1[i] = add(x0[i], lift(full, v0[i])), add(v0[i], lift(full, a0[i]))
+            else:
+                v1[i] = add(v0[i], lift(full, a0[i]))
+                x1[i] = add(x0[i], lift(full, v1[i]))
+        if "verlet" in each:
+            a1 = acc(x1, t1)
+            for i, m_ in enumerate(each):
+                if m_ == "verlet":
+                    v1[i] = add(vh[i], lift(half, a1[i]))
+        return x1, v1, t1
+
+    init = Program()
+    init.outputs = [init.input(n_) for n_ in state]
+    step = Program()
+    env = {n_: step.input(n_) for n_ in state}
+
+    def acc_values(xs_, t):
+        e = {f"X{k}_{a}": xs_[k * axes + a] for k in range(nb) for a in range(axes)}
+        e["t"] = t
+        return [step.value(c, e) for row in accelerations for c in row]
+
+    x1, v1, t1 = stepper(step, [env[n_] for n_ in xs], [env[n_] for n_ in vs], env["t"],
+                         step.const(S.r_mul(hr, (1, 2))), step.const(hr), step.mul, acc_values, step.add)
+    step.outputs = x1 + v1 + [t1]
+    jac = Program()
+    env = {n_: jac.input(n_) for n_ in state}
+    r = _Rows(jac, len(state) - 1)
+    rows = {n_: r.unit(j) for j, n_ in enumerate(state[:-1])}
+
+    def acc_duals(xs_, t):
+        values = {f"X{k}_{a}": xs_[k * axes + a][0] for k in range(nb) for a in range(axes)}
+        drows = {f"X{k}_{a}": xs_[k * axes + a][1] for k in range(nb) for a in range(axes)}
+        values["t"] = t
+        return [r.dual(c, values, drows) for row in accelerations for c in row]
+
+    def lift(c, d):
+        return jac.mul(c, d[0]), r.combine([(c, d[1])])
+
+    def add(a_, b_):
+        return jac.add(a_[0], b_[0]), r.combine([(None, a_[1]), (None, b_[1])])
+
+    dx1, dv1, _ = stepper(jac, [(env[n_], rows[n_]) for n_ in xs], [(env[n_], rows[n_]) for n_ in vs], env["t"],
+                          jac.const(S.r_mul(hr, (1, 2))), jac.const(hr), lift, acc_duals, add)
+    jac.outputs = r.outputs([d[1] for d in dx1 + dv1])
+    observe = Program()
+    oenv = {n_: observe.input(n_) for n_ in state}
+    names, outs = [], []
+    for k, body in enumerate(bodies):
+        for key in ("x", "v"):
+            for a in range(axes):
+                names.append(f"{body}.{key}.{AXIS_NAMES[a]}")
+                outs.append(oenv[f"{key}{k}_{a}"])
+    observe.outputs = outs
+    start = [c for pl, _ in starts for c in pl] + [c for _, ve in starts for c in ve] + [0.0]
+    label = {"verlet": "Stormer-Verlet", "euler": "explicit Euler", "symplectic": "symplectic Euler"}
+    listing = ["state  x_k (place), v_k (velocity), t; k over " + ", ".join(bodies),
+               "a_k = -(1/m_k) dU/dx_k (a body with a mass); its given acceleration (a body without)",
+               "Stormer-Verlet: v' = v + (h/2) a(x); x1 = x + h v'; v1 = v' + (h/2) a(x1)",
+               "explicit Euler: x1 = x + h v; v1 = v + h a(x).  symplectic Euler: v1 = v + h a(x); x1 = x + h v1"]
+    for body, acc, m_ in zip(bodies, accelerations, methods):
+        listing.append(f"  a_{body} = (" + ", ".join(S.text(c) for c in acc) + f")  by {label[m_]}")
+    method = "stormer-verlet" if set(methods) == {"verlet"} else "+".join(sorted(set(label[m] for m in methods)))
+    return Emitted(name, method, h, state, init, step, observe, start, names, listing=listing,
+                   compare=list(range(len(state) - 1)), jacobian=jac)

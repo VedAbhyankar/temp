@@ -40,10 +40,30 @@ def reference_states(form, steps, emitted):
                     row += [float(c.value) for c in table[by_name[name]].components]
             out.append(row)
         return out
+    if emitted.state[0].startswith("x") and emitted.state[0] != "x0_0" or "_" in emitted.state[0] and \
+            emitted.observables[0].endswith(".x.x") and not scene.lagrangian_systems():
+        return _particle_states(scene, steps, emitted)
     record = next(iter(scene.lagrangian_systems().values()))
     for _ in range(steps):
         scene.step()
         out.append([float(x) for x in record.phase.q] + [float(x) for x in record.phase.p])
+    return out
+
+
+def _particle_states(scene, steps, emitted):
+    """Each body's place and velocity after each step (the emitted particles' order: places, then velocities)."""
+    names = list(dict.fromkeys(n.split(".")[0] for n in emitted.observables if ".x." in n and "-" not in n))
+    by_name = {scene.get_object(k).name: k for k in scene._objects}
+    out = []
+    for _ in range(steps):
+        scene.step()
+        row = []
+        for key in ("x", "v"):
+            for name in names:
+                value = getattr(scene.get_object(by_name[name]).particle, key)
+                row += [float(c.value) for c in value.components] if hasattr(value, "components") \
+                    else [float(value.value)]
+        out.append(row)
     return out
 
 
