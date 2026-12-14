@@ -824,6 +824,13 @@ Read this way the run resolves the leading term to 0.03 to 7 per cent of
 
   Source for the regularised law: Oden and Martins, *Models and computational methods for dynamic friction
   phenomena*, Comput. Methods Appl. Mech. Engrg. 52 (1985) 527-634, section 4 (Coulomb's law regularised).
+- Tier 9 (2026-12-14, the same worlds): A9.12's nominal push. Where a contact's distance range holds the moment of
+  touching, the push's range runs from zero to the law at the largest compression; its nominal value was that
+  range's midpoint. In the lattice collision the ranges of the places grew to centimetres by 0.5 s, and the midpoint
+  pushed apart particles whose nominal places were out of reach: the nominal kinetic and stored energy rose from
+  3.258 J to 3.62 J by 0.7 s, and the step was refused at 0.7974 s. The nominal push is now the law at the nominal
+  compression, zero where the nominal ends are apart; the range is unchanged. The taxicab slope at a kink takes the
+  nominal side in the same way (`spring._sign`).
 
 The velocity-dependent forces and the springs' energy account. The plan set them as re-openings of Tiers 5 and 3. They
 live in Tier 9's own world (physics/oscillation/stepping.py) and the Scene's ledger (A9.18). Tier 5's World and Tier 3's

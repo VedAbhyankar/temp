@@ -23,13 +23,14 @@ SIGNS = (OURS, "either sign")  # A9.1 bent (A0.43): a stiffness below zero pushe
 
 
 def _sign(c):
-    """The slope of |c| in c: +1 or -1 where c's range lies on one side of zero; 0 where it holds zero, the centre
-    of the slopes [-1, 1] at the kink (A1.3: a bond along an axis of a taxicab world pulls along that axis alone)."""
-    one = Quantity(1.0, DIMENSIONLESS)
-    if c.lower > 0.0:
-        return one
-    if c.upper < 0.0:
-        return one * -1.0
+    """The slope of |c| in c, on the side of zero its nominal value lies: +1 or -1; 0 at an exact zero, the centre of
+    the slopes [-1, 1] at the kink (A1.3: a bond along an axis of a taxicab world pulls along that axis alone). The
+    nominal side is taken where the range holds zero too, so the nominal run does not change with the ranges' width;
+    the force there is one branch of the set the kink allows."""
+    if c.value > 0.0:
+        return Quantity(1.0, DIMENSIONLESS)
+    if c.value < 0.0:
+        return Quantity(-1.0, DIMENSIONLESS)
     return Quantity(0.0, DIMENSIONLESS)
 
 
@@ -247,4 +248,8 @@ class ContactSpring:
         if compression.upper <= 0.0:  # A9.12: apart, a contact gives no force
             return Quantity(0.0, dimension)
         largest = law(Quantity(compression.upper, METRE)).upper
-        return between(Quantity(0.0, dimension), Quantity(largest, dimension))
+        # A9.12: the range runs from zero to the law at the largest compression; its nominal value is the law at the
+        # nominal compression (zero where the nominal ends are apart), so the nominal run does not feel a push its
+        # range only allows (the range's midpoint pushed ends that were apart once the ranges had grown)
+        nominal = law(Quantity(compression.value, METRE)).value if compression.value > 0.0 else 0.0
+        return Quantity.from_ends(min(max(nominal, 0.0), largest), 0.0, largest, dimension)
