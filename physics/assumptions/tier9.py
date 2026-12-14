@@ -384,7 +384,7 @@ ASSUMPTIONS = (
         "drives, outside forces) are stepped by Stormer-Verlet, kick, drift, kick; dashpots, contacts' friction and "
         "drag act for half a step before and after, each pair's or body's as the exact flow of its own law with the "
         "places held, in one order and then the reverse (Strang, second order). Each flow's factor lies in (0, 1]: it "
-        "lowers the kinetic energy and never reverses the motion it resists, and the energy it takes is booked as "
+        "lowers the kinetic energy, and the motion it resists keeps its direction, and the energy it takes is booked as "
         "heat exactly, so kinetic + stored + heat changes only by Stormer-Verlet's bounded error. In a bent metric with "
         "kinks (A1.3, manhattan or chebyshev) the step is cut where its drift crosses a kink of a link's length, and each "
         "piece takes one smooth branch of the force; without the cut the energy bound of a symplectic step is lost at "

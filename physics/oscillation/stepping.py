@@ -13,8 +13,8 @@ velocity, corrected once. Masses that meet are joined there and then (A9.13).
 Stormer-Verlet split (A9.34): the forces of places alone (springs, contacts' pushes, drives, the outside forces)
 kick and drift by Stormer-Verlet; the dissipative forces (dashpots, the contacts' friction, drag) act in half steps
 before and after, each pair's or body's as the exact flow of its own law with the places held, in one order and
-then the reverse (Strang's symmetric splitting, second order). Each such flow lowers the kinetic energy and never
-reverses the motion it resists, by construction, and the energy it takes is booked as heat exactly. In a bent metric
+then the reverse (Strang's symmetric splitting, second order). By construction each such flow lowers the kinetic
+energy, the motion it resists keeps its direction, and the energy it takes is booked as heat exactly. In a bent metric
 with kinks (A1.3: |dx| + |dy| is not differentiable where a component is zero) the step is cut at each kink its
 drift crosses, and each piece moves under one smooth branch of the force.
 
@@ -199,7 +199,7 @@ class SpringWorld:
         (in the reverse order when `reverse`). A dashpot's rate along its line, r, decays as e^(-b g.g kappa tau),
         kappa = 1/m_1 + 1/m_2; a contact's sliding w as e^(-kappa c tau), c = mu N / sqrt(|w|^2 + v_c^2) taken at
         the sliding half the time on; a body's velocity under drag as e^(-b tau / m). Each factor lies in (0, 1]: the
-        flow lowers the kinetic energy and never turns the motion it resists. Each pair's lost kinetic energy is
+        flow lowers the kinetic energy, and the motion it resists keeps its direction. Each pair's lost kinetic energy is
         added to `book` as heat: (r^2 - r'^2) / (2 g.g kappa), |w|^2 (1 - f^2) / (2 kappa), m |v|^2 (1 - f^2) / 2."""
         v = list(v)
         system, masses = self.system, self.system.masses

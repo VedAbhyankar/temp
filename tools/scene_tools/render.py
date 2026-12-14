@@ -122,9 +122,11 @@ def render_form(form, out, *, program=None, command="render", seconds=None, fps=
     try:
         log(f"film {name}: {date.today().isoformat()}, {command}")
         if _is_space(film):
-            from viz.film import bodies_space, space
+            from viz.film import bodies_space, lattice_space, space
 
             back_end = bodies_space if bodies_space.is_bodies_film(form) else space  # charges in fixed sources
+            if lattice_space.is_lattice_film(form):  # bonded particles: springs and contacts (Tier 9)
+                back_end = lattice_space
             result = back_end.record(lambda: _scene_of(form), film, out, log=log)
         else:
             result = recorder.record(lambda: _scene_of(form), film, out, log=log)
