@@ -108,3 +108,30 @@ def test_a_ball_on_a_soft_floor_stays_in_contact_0_105593_s_in_the_scene():
     first, second = (row["window"]["value"] for row in crossings)
     assert abs(second - first - 0.105593) < 0.0005 + 1e-9  # the two windows' half-widths
     assert readings.system(scene)["energy_kept"] is True
+
+
+def test_friction_at_a_contact_is_at_most_mu_n_against_the_sliding_and_creeps_below_v_c():
+    """A contact of 10^4 N/m pressed 1 cm pushes with N = 100 N; with mu = 0.5 and v_c = 1 mm/s, ends sliding past
+    each other at 1 m/s across the normal rub with mu N w / sqrt(w^2 + v_c^2) = 49.99998 N against the sliding, and at
+    0.1 mm/s with 4.975 N, a creep; a sliding along the normal gives none, and apart nothing (A9.33)."""
+    from mathematics.quantity import DIMENSIONLESS
+
+    mu, creep = Quantity(0.5, DIMENSIONLESS), decimal("0.001", METRE_PER_SECOND)
+    contact = ContactSpring("hooke", REACH, stiffness=decimal("10000", STIFFNESS), friction=mu, creep=creep)
+    here, there = at("0"), at("0.01")
+    still = Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND)
+
+    def across(speed):
+        return Vector2(0.0 * METRE_PER_SECOND, decimal(speed, METRE_PER_SECOND))
+
+    rub = contact.rub(here, there, still, across("1"))
+    assert rub[0].value == pytest.approx(0.0, abs=1e-12) and rub[1].value == pytest.approx(50.0 / (1 + 1e-6) ** 0.5)
+    assert contact.rub(here, there, still, across("0.0001"))[1].value == pytest.approx(50.0 * 0.1 / 1.01 ** 0.5)
+    along = Vector2(decimal("1", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND)
+    assert contact.rub(here, there, still, along).magnitude().value == pytest.approx(0.0, abs=1e-12)
+    assert contact.rub(here, at("0.03"), still, across("1")).magnitude().value == 0.0
+    with pytest.raises(ValueError, match="A9.33"):
+        ContactSpring("hooke", REACH, stiffness=decimal("1", STIFFNESS), friction=Quantity(-0.1, DIMENSIONLESS),
+                      creep=creep)
+    with pytest.raises(ValueError, match="A9.33"):
+        ContactSpring("hooke", REACH, stiffness=decimal("1", STIFFNESS), friction=mu)

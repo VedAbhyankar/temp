@@ -107,6 +107,9 @@ class SpringSystem:
         for link in self.contacts.values():
             here, there = link.ends(positions)
             push = link.element.pull(here, there, self.metric)  # A9.12: apart along the line, or nothing
+            if link.element.friction is not None:  # A9.33: friction across the normal, equal and opposite
+                far = Vector.zero(axes, velocities[0].dimension) if link.second is None else velocities[link.second]
+                push = push + link.element.rub(here, there, velocities[link.first], far, self.metric)
             found[link.first] = found[link.first] + push
             if link.second is not None:
                 found[link.second] = found[link.second] - push
@@ -152,8 +155,9 @@ class SpringSystem:
         total = Quantity(0.0, JOULE)
         for link in self.springs.values():
             here, there = link.ends(positions)
-            if link.element.rest_length.value == 0.0 and link.element.cubic is None:
-                separation = there - here
+            euclid = self.metric is None or self.metric.name == "euclidean"
+            if link.element.rest_length.value == 0.0 and link.element.cubic is None and euclid:
+                separation = there - here  # A9.2: 1/2 k |s|^2 by Euclid's dot; a bent metric's by its length
                 total = total + separation.dot(separation) * link.element.stiffness * 0.5
             else:
                 total = total + link.element.energy(self._length(there - here))

@@ -364,8 +364,15 @@ class Oscillation:
         for link in system.dashpots.values():
             here, there = link.ends(xs)
             far = still if link.second is None else vs[link.second]
-            push = link.element.pull(here, there, vs[link.first], far)
+            push = link.element.pull(here, there, vs[link.first], far, system.metric)  # A1.3: the scene's metric
             loss = loss - push.dot(vs[link.first] - far)
+        for link in system.contacts.values():  # A9.33: friction at a contact turns the sliding's energy to heat
+            if link.element.friction is None:
+                continue
+            here, there = link.ends(xs)
+            far = still if link.second is None else vs[link.second]
+            rub = link.element.rub(here, there, vs[link.first], far, system.metric)
+            loss = loss - rub.dot(vs[link.first] - far)
         for index, damping in system.drags.items():
             loss = loss + damping * vs[index].dot(vs[index])
         for index, drag in system.airs.items():  # A9.27: kappa |v|^3
@@ -412,11 +419,13 @@ class Oscillation:
         each with its reason (A9.18)."""
         found = {}
         names = {o.id: o.name for o in scene.objects()}
-        if self.dashpots or self.drags or self.airs:
+        rubbing = [n for n, r in self.contacts.items() if r.element.friction is not None]  # A9.33
+        if self.dashpots or self.drags or self.airs or rubbing:
             fed = [n for n, r in self.dashpots.items() if r.element.source is not None]
             found["energy"] = (
                 f"the dashpot {fed[0]} is fed from outside, by {self.dashpots[fed[0]].element.source}"
-                if fed else "dashpots and drag turn the motion's energy to heat"
+                if fed else "dashpots and drag turn the motion's energy to heat" if not rubbing
+                else f"friction at the contact {rubbing[0]} turns the sliding's energy to heat"
             )  # fmt: skip
         elif self.drives:
             found["energy"] = "a driving force does work from outside"
@@ -430,6 +439,9 @@ class Oscillation:
             why = f"{outside[0]} pushes from outside the bodies"
             found["momentum"] = why
             found["angular momentum"] = why
+        elif rubbing:  # A9.33: a pair's friction is equal and opposite, across the line between its ends: a torque
+            found["angular momentum"] = (f"friction at the contact {rubbing[0]} acts across the line between its "
+                                         "ends, a couple on the pair")
         return found
 
 

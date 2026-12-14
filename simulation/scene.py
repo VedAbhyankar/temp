@@ -2773,17 +2773,21 @@ class Scene(
         return name
 
     def add_contact_spring(self, name, first_id, reach, second_id=None, anchor=None,
-                           law="hooke", stiffness=None, modulus=None, radius=None):  # fmt: skip
+                           law="hooke", stiffness=None, modulus=None, radius=None,
+                           friction=None, creep=None):  # fmt: skip
         """A9.12, A9.17: a contact spring named `name` from the body `first_id` to the body
         `second_id`, or to the fixed point `anchor`. Closer than `reach` it pushes them apart
         along the line between them, and apart it gives no force. `law` "hooke": k d with
         `stiffness` in N/m; "hertz": (4/3) E sqrt(R d) d with `modulus` E in Pa and `radius` R
-        in m; d the compression. Added at any moment."""
+        in m; d the compression. `friction` mu (a dimensionless number) and `creep` v_c in m/s
+        add Coulomb's friction across the normal, mu N rounded below v_c (A9.33). Added at any
+        moment."""
         self._ends(first_id, second_id, anchor)
-        if law == "hertz":
-            made = elements.ContactSpring.hertz(modulus, radius, reach)  # A9.12
-        else:
-            made = elements.ContactSpring("hooke" if law is None else law, reach, stiffness)
+        made = elements.ContactSpring("hooke" if law is None else law, reach,  # A9.12, A9.33
+                                      stiffness=None if law == "hertz" else stiffness,
+                                      modulus=modulus if law == "hertz" else None,
+                                      radius=radius if law == "hertz" else None,
+                                      friction=friction, creep=creep)
         record = oscillation.Record(made, first_id, second_id, anchor)
         self._oscillation.add(self._oscillation.contacts, name, record)
         self._springs_changed(f"the contact spring {name} was added")

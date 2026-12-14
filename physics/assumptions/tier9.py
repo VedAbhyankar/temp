@@ -357,6 +357,26 @@ ASSUMPTIONS = (
             "_is_refused_where_the_expansion_breaks",
         ],
     ),
+    Assumption(
+        "A9.33",
+        "Friction at a contact is Coulomb's, rounded below a creep speed",
+        "While a contact spring presses (A9.12), its two ends rub with F = mu N w / sqrt(|w|^2 + v_c^2), "
+        "w the part of their relative velocity across the normal, N the push, mu at least zero and v_c "
+        "surely above zero, given together. |F| never exceeds mu N; above v_c it is Coulomb's kinetic "
+        "friction against the sliding, below v_c a viscous grip mu N / v_c, so a contact creeps where "
+        "Coulomb's would stick. Model error: a resting contact under a sideways pull F_s below mu N slides "
+        "at about v_c F_s / (mu N) instead of zero. The pair's two forces are equal and opposite, so the "
+        "momentum is kept; they act across the line between the ends, so the angular momentum is not, "
+        "and the sliding's energy is heat (A9.18).",
+        [
+            f"{_PKG}.spring.ContactSpring.__init__",
+            f"{_PKG}.spring.ContactSpring.rub",
+            f"{_PKG}.system.SpringSystem.forces",
+        ],
+        [
+            f"{_CONTACTS}test_friction_at_a_contact_is_at_most_mu_n_against_the_sliding_and_creeps_below_v_c",
+        ],
+    ),
 )
 
 TIER = 9  # the tier that first makes these assumptions (item 111: discovered by simulation/registry.py)

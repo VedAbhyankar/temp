@@ -51,8 +51,8 @@ def test_a_wave_at_or_past_the_zone_edge_ka_equal_pi_is_refused_where_the_expans
         chain.string_error(per_metre(4.0 / 0.1), spacing)
 
 
-def test_the_assumption_is_registered_at_the_end_of_tier_9s_engine_registry():
+def test_the_assumption_is_registered_after_a9_31_in_tier_9s_engine_registry():
     ids = [a.id for a in ASSUMPTIONS]
-    assert ids[-1] == "A9.32"
+    assert ids.index("A9.32") == ids.index("A9.31") + 1
     [law] = [a for a in ASSUMPTIONS if a.id == "A9.32"]
     assert f"{chain.__name__}.string_error" in law.enforced_by

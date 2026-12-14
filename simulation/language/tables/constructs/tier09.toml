@@ -114,13 +114,15 @@ slots.law = { type = "word: hooke | hertz", required = false, default = "hooke",
 slots.stiffness = { type = "quantity N/m", required = false, assumption = "A9.12" }
 slots.modulus = { type = "quantity Pa", required = false, assumption = "A9.12" }
 slots.radius = { type = "quantity m", required = false, assumption = "A9.12" }
+slots.friction = { type = "quantity 1", required = false, assumption = "A9.33" }
+slots.creep = { type = "quantity m/s", required = false, assumption = "A9.33" }
 phase = 3
 once = false
 tier = "9"
 assumption = "A9.12"
 calls = [
-  { method = "add_contact_spring", args = { name = "name", first_id = "body", second_id = "second", reach = "reach", law = "law", stiffness = "stiffness", modulus = "modulus", radius = "radius" }, when = "second" },
-  { method = "add_contact_spring", args = { name = "name", first_id = "body", anchor = "anchor", reach = "reach", law = "law", stiffness = "stiffness", modulus = "modulus", radius = "radius" }, when = "anchor", unless = "second" },
+  { method = "add_contact_spring", args = { name = "name", first_id = "body", second_id = "second", reach = "reach", law = "law", stiffness = "stiffness", modulus = "modulus", radius = "radius", friction = "friction", creep = "creep" }, when = "second" },
+  { method = "add_contact_spring", args = { name = "name", first_id = "body", anchor = "anchor", reach = "reach", law = "law", stiffness = "stiffness", modulus = "modulus", radius = "radius", friction = "friction", creep = "creep" }, when = "anchor", unless = "second" },
 ]
 example = '''
 contact_spring Floor on Ball

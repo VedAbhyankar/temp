@@ -2087,8 +2087,8 @@ contact_spring <name> on <body> [ and <second> ]
 
 **Semantics**
 
-- `add_contact_spring(name=name, first_id=body, second_id=second, reach=reach, law=law, stiffness=stiffness, modulus=modulus, radius=radius)` — when `second` is given
-- `add_contact_spring(name=name, first_id=body, anchor=anchor, reach=reach, law=law, stiffness=stiffness, modulus=modulus, radius=radius)` — when `anchor` is given; unless `second` is given
+- `add_contact_spring(name=name, first_id=body, second_id=second, reach=reach, law=law, stiffness=stiffness, modulus=modulus, radius=radius, friction=friction, creep=creep)` — when `second` is given
+- `add_contact_spring(name=name, first_id=body, anchor=anchor, reach=reach, law=law, stiffness=stiffness, modulus=modulus, radius=radius, friction=friction, creep=creep)` — when `anchor` is given; unless `second` is given
 
 **Constraints**
 
@@ -2105,6 +2105,8 @@ Phase 3. Any number of times. Tier 9, assumption A9.12.
 | stiffness | quantity N/m | M T^-2 | no | - |
 | modulus | quantity Pa | M L^-1 T^-2 | no | - |
 | radius | quantity m | L | no | - |
+| friction | quantity 1 | 1 | no | - |
+| creep | quantity m/s | L T^-1 | no | - |
 
 | Slot | Word | Tier | Assumption |
 |---|---|---|---|

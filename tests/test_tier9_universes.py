@@ -82,3 +82,36 @@ def test_the_rod_to_the_moon_moves_its_far_end_before_light_could_reach_it():
     assert 0.1 < window["value"] - window["radius"]
     assert window["value"] + window["radius"] < 0.128222 + 0.001
     assert window["value"] + window["radius"] < 384400000.0 / LIGHT.value  # before light
+
+
+def test_springs_dashpots_and_contacts_read_the_bent_distance_of_a_taxicab_world():
+    """A1.3 bent to manhattan reaches Tier 9's bonds (re-opening of Tier 9, 2026-12-14): a spring of rest length 0.5 m
+    between ends 0.3 m and 0.4 m apart is stretched by |dx| + |dy| - 0.5 = 0.2 m, not by Euclid's 0, and pulls along
+    the length's gradient, the signs (1, 1); a zero-rest-length spring pulls with k |s|_1 along it and stores
+    1/2 k |s|_1^2; a contact of reach 0.8 m is pressed 0.1 m (by Euclid's 0.3 m); a dashpot resists the rate of the taxicab length."""
+    from mathematics.metric import MANHATTAN
+    from physics.oscillation.spring import ContactSpring, Dashpot, Spring, measured
+    from physics.oscillation.system import SpringSystem
+
+    here, there = Vector2(0.0 * METRE, 0.0 * METRE), Vector2(decimal("0.3", METRE), decimal("0.4", METRE))
+    length, along = measured(there - here, MANHATTAN)
+    assert abs(length.value - 0.7) < 1e-15 and [c.value for c in along] == [1.0, 1.0]
+    spring = Spring(decimal("100", STIFFNESS), decimal("0.5", METRE))
+    assert spring.pull(here, there).magnitude().value == pytest.approx(0.0, abs=1e-12)  # Euclid's: at rest
+    bent = spring.pull(here, there, MANHATTAN)
+    assert [c.value for c in bent] == pytest.approx([20.0, 20.0])  # 100 N/m x 0.2 m along (1, 1)
+    zero = Spring(decimal("100", STIFFNESS), 0.0 * METRE)
+    assert [c.value for c in zero.pull(here, there, MANHATTAN)] == pytest.approx([70.0, 70.0])
+    system = SpringSystem([decimal("1", KILOGRAM)] * 2)
+    system.add_spring("Zero", zero, 0, 1)
+    system.metric = MANHATTAN
+    assert system.energy([here, there]).value == pytest.approx(0.5 * 100.0 * 0.7 ** 2)
+    contact = ContactSpring.hooke(decimal("1000", STIFFNESS), decimal("0.8", METRE))
+    assert [c.value for c in contact.pull(here, there, MANHATTAN)] == pytest.approx([-100.0, -100.0])
+    assert contact.pull(here, there).magnitude().value == pytest.approx(300.0)  # Euclid's 0.5 m: pressed 0.3 m
+    damper = Dashpot(decimal("2", KILOGRAM / SECOND))
+    moving = Vector2(decimal("1", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND)
+    push = damper.pull(here, there, Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND), moving, MANHATTAN)
+    assert [c.value for c in push] == pytest.approx([2.0, 2.0])  # b (dL/dt) (1, 1), dL/dt = 1 m/s
+    along_axis = measured(Vector2(decimal("0.3", METRE), 0.0 * METRE), MANHATTAN)[1]
+    assert [c.value for c in along_axis] == [1.0, 0.0]  # at the kink |0|: the bond pulls along its axis alone

@@ -13,7 +13,7 @@ Derivation: docs/notes/tier_notes/tier9.md, "Why Hooke's law is everywhere", "Da
 
 TIER = (9, "")  # the tier that introduced this module
 
-from mathematics.quantity import METRE, Quantity, between, require, sqrt
+from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, Quantity, between, require, sqrt
 from mathematics.units_dynamics import NEWTON
 from mathematics.units_oscillation import CUBIC_STIFFNESS, DAMPING, STIFFNESS
 
@@ -22,24 +22,35 @@ SIGNS = (OURS, "either sign")  # A9.1 bent (A0.43): a stiffness below zero pushe
 
 
 
+def _sign(c):
+    """The slope of |c| in c: +1 or -1 where c's range lies on one side of zero; 0 where it holds zero, the centre
+    of the slopes [-1, 1] at the kink (A1.3: a bond along an axis of a taxicab world pulls along that axis alone)."""
+    one = Quantity(1.0, DIMENSIONLESS)
+    if c.lower > 0.0:
+        return one
+    if c.upper < 0.0:
+        return one * -1.0
+    return Quantity(0.0, DIMENSIONLESS)
+
+
 def measured(separation, metric=None):
-    """The separation's length by the scene's metric (A1.3), and the gradient of that length
-    with respect to the separation, along which a bond's force acts. Euclid's: |s| and s/|s|;
-    manhattan: the sum of |s_i| and the signs of s_i; chebyshev: the largest |s_i| and the
-    sign along its axis."""
+    """The separation's length by the scene's metric (A1.3), and the gradient of that length in the separation,
+    along which a bond's force acts. Euclid's: |s| and s/|s|; manhattan: the sum of |s_i| and the signs of s_i;
+    chebyshev: the largest |s_i| and the sign along its axis, 0 on the others (the nominal largest where no axis is
+    surely the largest)."""
     if metric is None or metric.name == "euclidean":
         length = separation.magnitude()
         return length, separation * (1.0 / length)
     length = metric.length(separation)
-    top = max(abs((c / length).value) for c in separation.components)
+    if metric.name == "manhattan":
+        return length, type(separation)(*[_sign(c) for c in separation.components])
+    sizes = [abs(c) for c in separation.components]
+    top = [i for i, z in enumerate(sizes) if all(z.lower > o.upper for j, o in enumerate(sizes) if j != i)]
+    if not top:  # no axis surely the largest: the nominal largest (a tie of sizes is a kink, as in _sign)
+        top = [max(range(len(sizes)), key=lambda i: sizes[i].value)]
+    return length, type(separation)(*[_sign(c) if i in top else Quantity(0.0, DIMENSIONLESS)
+                                      for i, c in enumerate(separation.components)])
 
-    def slope(c):
-        share = (c / length).value  # a plain number: the component's share of the length
-        if share == 0.0 or (metric.name == "chebyshev" and abs(share) != top):
-            return (c - c) / length
-        return c / abs(c)
-
-    return length, separation.map(slope)
 
 class Spring:
     """Hooke's law between two ends: a stiffness, a rest length, a cubic term (A9.1, A9.2).
@@ -81,7 +92,7 @@ class Spring:
         separation = there - here
         if self._linear() and (metric is None or metric.name == "euclidean"):  # A9.1
             return separation * self.stiffness
-        length, along = measured(separation, metric)
+        length, along = measured(separation, metric)  # A1.3: zero rest length too, k L along the length's gradient
         return along * self.tension(length)
 
     def energy(self, length):
@@ -140,9 +151,9 @@ class ContactSpring:
     d = reach - l is the compression; E the contact's modulus in Pa (E* of two bodies) and
     R its radius (R* of two bodies). Make one by ContactSpring.hooke or ContactSpring.hertz."""
 
-    __slots__ = ("law", "reach", "stiffness", "modulus", "radius")
+    __slots__ = ("law", "reach", "stiffness", "modulus", "radius", "friction", "creep")
 
-    def __init__(self, law, reach, stiffness=None, modulus=None, radius=None):
+    def __init__(self, law, reach, stiffness=None, modulus=None, radius=None, friction=None, creep=None):
         require(reach, METRE, "a contact's reach")
         if reach.lower <= 0.0:  # A9.12: two ends touch at a distance surely above zero
             raise ValueError(f"a contact's reach is surely above zero, not {reach} (A9.12)")
@@ -161,6 +172,16 @@ class ContactSpring:
             raise ValueError(f"a contact's law is 'hooke' or 'hertz', not {law!r} (A9.12)")
         self.law, self.reach = law, reach
         self.stiffness, self.modulus, self.radius = stiffness, modulus, radius
+        if (friction is None) != (creep is None):  # A9.33: Coulomb's coefficient and its creep speed together
+            raise ValueError("a contact's friction needs its coefficient and its creep speed together (A9.33)")
+        if friction is not None:
+            require(friction, DIMENSIONLESS, "a contact's coefficient of friction")
+            require(creep, METRE_PER_SECOND, "a contact's creep speed")
+            if friction.lower < 0.0:  # A9.33: friction resists the sliding, never drives it
+                raise ValueError(f"a contact's coefficient of friction is at least zero, not {friction} (A9.33)")
+            if creep.lower <= 0.0:  # A9.33: the creep speed rounds Coulomb's corner at zero sliding
+                raise ValueError(f"a contact's creep speed is surely above zero, not {creep} (A9.33)")
+        self.friction, self.creep = friction, creep
 
     @classmethod
     def hooke(cls, stiffness, reach):
@@ -180,6 +201,24 @@ class ContactSpring:
         zero apart (A9.12, A1.3)."""
         length, along = measured(there - here, metric)
         return along * (self.push(length) * -1.0)
+
+    def rub(self, here, there, velocity_here, velocity_there, metric=None):
+        """The friction on the end at `here` from a contact whose other end is at `there` (A9.33): Coulomb's
+        mu N against the sliding, rounded at zero sliding by the creep speed v_c,
+
+            F = mu N w / sqrt(|w|^2 + v_c^2),   w = the part of v_there - v_here across the normal,
+
+        the normal n the push's direction made a unit vector. |F| <= mu N always; F -> mu N w/|w| once |w| >> v_c,
+        Coulomb's kinetic friction; below v_c the contact creeps, a viscous grip of mu N / v_c. Zero apart, and
+        zero for a contact with no friction. The other end feels the opposite."""
+        if self.friction is None:
+            return (there - here) * Quantity(0.0, NEWTON / METRE)
+        length, along = measured(there - here, metric)
+        normal = along * (1.0 / along.magnitude())
+        moving = velocity_there - velocity_here
+        across = moving - normal * moving.dot(normal)
+        size = sqrt(across.dot(across) + self.creep * self.creep)
+        return across * (self.friction * self.push(length) / size)
 
     def energy(self, length):
         """The energy stored at a distance l, at least zero (A9.12)."""

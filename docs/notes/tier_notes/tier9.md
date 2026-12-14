@@ -790,6 +790,41 @@ Read this way the run resolves the leading term to 0.03 to 7 per cent of
   half-step window (0.24 ms), resolved only N = 4 and 8 and the engine replaced it. Excluded: a finer step, which the
   frame reading does not need.
 
+- Tier 9 (2026-12-14, the collision of two lattice blocks, `worlds/collision/`, with the owner's yes of 2026-12-12):
+  springs, dashpots and contact springs read the scene's distance (A1.3). A scene bent to the taxicab metric measured
+  its fields and its collisions by $|dx| + |dy|$, and its bonds by Euclid's length (`.magnitude()` in
+  `physics/oscillation/system.py`). A lattice whose rest lengths were taxicab lengths then started stressed. Now
+  `spring.measured(s, metric)` gives the length $L(s)$ by the metric and its gradient $\nabla L$, along which a bond
+  pulls: $s/|s|$ in Euclid's metric, the signs of $s_i$ in the taxicab one, the sign along the largest axis in
+  Chebyshev's. A spring pulls with $T(L)\,\nabla L$. A zero-rest-length spring pulls with $k L\,\nabla L$ and stores
+  $\tfrac12 k L^2$ in a bent metric; in Euclid's it keeps $k\,s$ and $\tfrac12 k\,s\cdot s$. A dashpot resists the rate
+  $\dot L = (v_2 - v_1)\cdot\nabla L$ with $b\,\dot L\,\nabla L$, and the heat ledger reads the same force (A9.18). A
+  contact pushes along $-\nabla L$. Where a component's range holds zero, the kink of $|s_i|$, the slope is 0, the
+  centre of the slopes $[-1, 1]$: a bond along an axis pulls along that axis alone. Excluded: a curved metric; the
+  metric's effect on Tier 5's World, which A1.3 already reaches.
+
+  Tested by `tests/test_tier9_universes.py::test_springs_dashpots_and_contacts_read_the_bent_distance_of_a_taxicab_world`:
+  ends 0.3 m and 0.4 m apart, a spring of rest length 0.5 m stretched 0.2 m and pulling 20 N along each axis; a
+  zero-rest-length spring of 100 N/m pulling 70 N along each axis and storing 24.5 J.
+- Tier 9 (2026-12-14, the same worlds): A9.33, friction at a contact. A contact spring (A9.12) pushed along the line
+  between its ends and gave no grip across it, so two lattice blocks met off-centre slid on each other without
+  friction. Now a contact may carry Coulomb's coefficient $\mu$ and a creep speed $v_c$, given together:
+  $\mathbf F = \mu N\,\mathbf w / \sqrt{|\mathbf w|^2 + v_c^2}$, $\mathbf w$ the part of the ends' relative velocity
+  across the normal and $N$ the push. $|\mathbf F| \le \mu N$ always. Above $v_c$ it is Coulomb's kinetic friction;
+  below it a viscous grip $\mu N / v_c$, so a resting contact creeps at about $v_c F_s / (\mu N)$ where Coulomb's would
+  stick. That creep is the model error, named in A9.33. The two forces of a pair are equal and opposite: momentum is
+  kept. They act across the line between the ends, so the angular momentum is not kept, and the readings withhold that law (A9.18). The
+  sliding's power joins the heat (A9.18). `ContactSpring.rub` holds the law; `SpringSystem.forces` adds it on the line
+  that cites A9.33; the language's `contact_spring` takes `friction` and `creep`. Excluded: a static coefficient apart
+  from the kinetic one (Tier 8's A8.3 holds both for a block on a surface), and rolling resistance.
+
+  Tested by `tests/test_tier9_contacts.py::test_friction_at_a_contact_is_at_most_mu_n_against_the_sliding_and_creeps_below_v_c`:
+  pressed with 100 N at $\mu = 0.5$, $v_c = 1$ mm/s, the ends sliding across at 1 m/s rub with 49.99998 N, and at
+  0.1 mm/s with 4.975 N.
+
+  Source for the regularised law: Oden and Martins, *Models and computational methods for dynamic friction
+  phenomena*, Comput. Methods Appl. Mech. Engrg. 52 (1985) 527-634, section 4 (Coulomb's law regularised).
+
 The velocity-dependent forces and the springs' energy account. The plan set them as re-openings of Tiers 5 and 3. They
 live in Tier 9's own world (physics/oscillation/stepping.py) and the Scene's ledger (A9.18). Tier 5's World and Tier 3's
 account stay unchanged. A body a spring holds leaves Tier 5's World (A9.17).
