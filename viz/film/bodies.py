@@ -42,10 +42,10 @@ def _record(scene):
                      "this scene holds neither")
 
 
-def _mass(particle):
+def _mass(row):
     from simulation.action_world import quantity
 
-    return None if particle["mass"] is None else quantity(particle["mass"]).value
+    return None if row["mass"] is None else quantity(row["mass"]).value
 
 
 class BodiesFilm:
