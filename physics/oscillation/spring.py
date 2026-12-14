@@ -217,7 +217,8 @@ class ContactSpring:
         normal = along * (1.0 / along.magnitude())
         moving = velocity_there - velocity_here
         across = moving - normal * moving.dot(normal)
-        size = sqrt(across.dot(across) + self.creep * self.creep)
+        sliding = across.magnitude()  # |w| by squares, never below zero (A1.3)
+        size = sqrt(sliding * sliding + self.creep * self.creep)
         return across * (self.friction * self.push(length) / size)
 
     def energy(self, length):
