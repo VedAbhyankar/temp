@@ -1,5 +1,5 @@
 scene "Lich's planets under an inverse-cube pull in our three axes"
-  description "pending: written from the run"
+  description "The twin of FOUR_AXES_LICH.scene in our three axes, with the pull bent to 1/r^3 (bend A5.3) and the same reach, 5.378e10 m. The run gives the same numbers as in four axes: Poltergeist keeps its circle, Phobetor moves out from 6.972e10 m to 7.026e10 m, and Draugr spirals in from 2.820e10 m to 6.70e9 m in 4.1 days, its speed from 81.2 km/s to 465 km/s. The orbits are lost to the law, not to the fourth axis: each orbit lies in one plane, and in that plane the two worlds have one equation of motion."
   no_evidence "the planets of PSR B1257+12 with their measured masses and circles (dataset PSR_B1257), launched at the speeds that hold them in our three axes; the inverse-cube law, the planes and the reach are the scenario's own"
 
 tier 10

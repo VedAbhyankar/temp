@@ -189,6 +189,8 @@ Syntax: `shot layout space from expr to expr seconds NUMBER`, then a block of vi
 | split | `split FRAME \| FRAME` | Two frames side by side, at one clock. |
 | table | `table frames of BODY` | The frame check of the body (its push in each frame, with ranges) on the split. |
 | plot | `plot READING over READING` | An inset: the first reading of each charge over the second, from the start to the clock of the shot. A reading is t, x, y, z, v_parallel, v_perp, mu, mu_ratio (mu over its start), B, pitch, speed or r_L. |
+| seen | `seen from PLACE` | An action world split at one clock: the lab on the left; on the right, each body where the light that reaches PLACE now left it (c is the world's own), its colour shifted by the Doppler factor, its clock read there. The back end is `viz/film/seen.py`. |
+| box | `box BODY by PLACE` | The body drawn as a box with the sides of PLACE in its own frame: shorter by 1/gamma along its motion in the lab, each corner at its own retarded time in a `seen` view. |
 
 TARGET is a body's name (`"Muon"`) or a place, a vector of lengths. BODY is a test charge.
 Semantics: the run is made one time, to the stop, before the first frame. Each space shot shows the run again. Thus

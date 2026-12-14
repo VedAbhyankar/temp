@@ -1,0 +1,65 @@
+scene "A slower light: a street where c is 20 m/s"
+  description "A street in a universe whose light moves at 20 m/s. A train 36 m long and two cyclists start from rest and are pushed by smooth ramps of energy up to 0.8 c, 0.6 c and 0.9 c; a clock tower stands still. Each body is a subsystem of its own: it starts Newtonian and is handed to special relativity where (v/c)^2/4 passes the share of 1 %, at 4 m/s: the fast cyclist at 0.78 s, the other at 3.19 s, the train at 6.05 s. The film sets the street as it is in the lab beside the street as an observer 80 m back sees it by the light that reaches her: each body where its light left it, its colour shifted by the Doppler factor, its clock read late and slow, and the train's box turned rather than shortened (Terrell, 1959; Penrose, 1959)."
+  no_evidence "an alternate universe: light in vacuum moves at 299 792 458 m/s; the ramps are smooth potentials standing for the riders' and the engine's work"
+
+tier 13b
+
+axes 3
+step 0.02 s
+theory adaptive
+  precision 0.01
+speed_of_light 20 m/s
+
+particle Train
+  mass 60000 kg
+  place (-150 m, -12 m, 2 m)
+  velocity (0 m/s, 0 m/s, 0 m/s)
+potential ride_train 1.6e+07 J * exp(dot((0.2 1/m, 0 1/m, 0 1/m), Train) + 25) / (1 + exp(dot((0.2 1/m, 0 1/m, 0 1/m), Train) + 25)) * (-1)
+particle Rider1
+  mass 90 kg
+  place (70 m, 8 m, 1 m)
+  velocity (0 m/s, 0 m/s, 0 m/s)
+potential ride_rider1 9000 J * exp(dot((-0.2 1/m, 0 1/m, 0 1/m), Rider1) + 11) / (1 + exp(dot((-0.2 1/m, 0 1/m, 0 1/m), Rider1) + 11)) * (-1)
+particle Rider2
+  mass 90 kg
+  place (-90 m, 20 m, 1 m)
+  velocity (0 m/s, 0 m/s, 0 m/s)
+potential ride_rider2 46589.7 J * exp(dot((0.2 1/m, 0 1/m, 0 1/m), Rider2) + 15) / (1 + exp(dot((0.2 1/m, 0 1/m, 0 1/m), Rider2) + 15)) * (-1)
+particle Tower
+  mass 1000000 kg
+  place (10 m, 45 m, 15 m)
+  velocity (0 m/s, 0 m/s, 0 m/s)
+
+stop at 16 s
+
+film fps 30 size 1920 x 1080
+shot layout space from 0 s to 16 s seconds 32
+  camera orbit around (0 m, 5 m, 0 m) radius 150 m from -25 deg to 25 deg elevation 42 deg to 30 deg
+  camera ease in_out
+  seen from (0 m, -80 m, 1.7 m)
+  box Train by (36 m, 3 m, 4 m)
+  box Rider1 by (2 m, 0.6 m, 1.7 m)
+  box Rider2 by (2 m, 0.6 m, 1.7 m)
+  box Tower by (6 m, 6 m, 30 m)
+shot layout space from 3 s to 12 s seconds 22
+  camera orbit around (0 m, 0 m, 0 m) radius 130 m from 25 deg to -10 deg elevation 30 deg to 22 deg
+  camera ease in
+  seen from (0 m, -80 m, 1.7 m)
+  box Train by (36 m, 3 m, 4 m)
+  box Rider1 by (2 m, 0.6 m, 1.7 m)
+  box Rider2 by (2 m, 0.6 m, 1.7 m)
+  box Tower by (6 m, 6 m, 30 m)
+caption at 3.5 s "Light here moves at 20 m/s. A train and two cyclists start from rest; the tower stands still."
+caption at 9 s "Each body starts Newtonian. At 4 m/s, (v/c)^2/4 passes 1 %, and it is handed to special relativity."
+caption at 15 s "Left, the lab at one instant. Right, what the observer sees now: light that left each body earlier."
+caption at 21 s "Coming toward her, a body is bluer (D above 1); going away, redder. Its clock reads late, and slow."
+caption at 27 s "In the lab the moving train is shorter by 1/gamma. In the light it looks turned, not short."
+caption at 34 s "The tower's light is 6.3 s old when it reaches her: she sees its clock 6.3 s behind the lab's."
+caption at 42 s "The clocks on the moving bodies fall behind the tower's: tau = the integral of sqrt(1 - v^2/c^2) dt."
+caption at 49 s "One street, two pictures: what is, at one time, and what light shows, from many times."
+still at 5 s
+still at 12 s
+still at 20 s
+still at 28 s
+still at 38 s
+still at 48 s

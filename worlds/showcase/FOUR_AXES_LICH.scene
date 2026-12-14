@@ -1,5 +1,5 @@
 scene "Lich's planets in a space of four axes"
-  description "pending: written from the run"
+  description "Lich's three planets in a space of four axes (bend A1.14). Gauss's law there makes the pull fall as 1/r^3; its reach is Poltergeist's circle, 5.378e10 m, where the pull equals ours. Each planet starts at the speed that holds it in our three axes. Under 1/r^3 no circle is stable (Ehrenfest, 1917). Poltergeist, on the reach, keeps its circle to the run's end. Phobetor, outside it, moves out from 6.972e10 m to 7.026e10 m. Draugr, inside it, spirals in: in 4.1 days it falls from 2.820e10 m to 6.70e9 m from Lich, and its speed grows from 81.2 km/s to 465 km/s. The law is bent, so no post-Newtonian expansion exists to hand to; the run stays Newtonian and its margin holds (808 at the least)."
   no_evidence "the planets of PSR B1257+12 with their measured masses and circles (dataset PSR_B1257), launched at the speeds that hold them in our three axes; the fourth axis, the planes and the reach are the scenario's own"
 
 tier 10

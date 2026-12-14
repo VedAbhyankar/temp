@@ -1,5 +1,5 @@
 scene "The slingshot world under an inverse-cube pull"
-  description "pending: written from the run"
+  description "The slingshot of SLINGSHOT_TO_LICH.scene with the pull bent to 1/r^3 (bend A5.3), its reach Poltergeist's circle, 5.378e10 m. The planets are held on their circles; the probe starts as before. It passes Phobetor at 4.12e8 m at 1.456e5 s and Poltergeist at 7.10e9 m at 6.03e5 s, but the bent pulls turn it onto other paths, and it never reaches Draugr. It falls toward Lich and ends 4.93e9 m from it at 639 km/s. The law is bent, so no post-Newtonian expansion exists to hand to: the probe stays Newtonian, and the map reports its stretch outside the domain (least margin 0.874, model error 2.3e-6, the first omitted term)."
   no_evidence "the planets of PSR B1257+12 with their measured periods and masses (dataset PSR_B1257), each held on a circle; their phases and the probe are the scenario's own, the inverse-cube law and its reach the twin's"
 
 tier 10

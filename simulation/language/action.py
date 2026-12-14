@@ -1676,6 +1676,7 @@ class _Rows:
         self.subsystems = {}
         self.theory, self.planet, self.first = "newtonian", None, None
         self.precision, self.integrator, self.frame = None, None, None
+        self.light = None  # `speed_of_light`: the world's c where the program sets it
         self.gravitation, self.power = False, None  # decision S1: Tier 5's gravitation over the particles (A5.3)
         self.reach = None  # decision S3: where a bent power's pull equals Newton's, 1 m where not given
         self.momenta = False  # A2: p(q) is allowed while a `hamiltonian` row is compiled
@@ -1751,6 +1752,9 @@ class _Rows:
                 self.gravitation = bool(said) and said[0].text == "on"
                 reach = self.value(self.bound(node).get("reach", ()))  # decision S3: a bent law's reach (A5.3)
                 self.reach = None if reach is None else self.form_value(reach)
+            if word == "speed_of_light":  # the world's own c (a what-if), read by the action's relativity
+                light = self.value(node.phrase.items)
+                self.light = None if light is None else self.form_value(light)
             if _action_row(node) and self.first is None:
                 self.first = statement
             if word in ("particle", "anchor", "coordinate", "subsystem"):
@@ -2195,6 +2199,8 @@ class _Rows:
             terms.append(Part("planet field", f"the pull of {self.planet}", data={"planet": F.Text(self.planet)}))
         if self.frame is not None:
             terms.append(self.frame)
+        if self.light is not None:
+            terms.append(Part("speed of light", "the speed of light of this world", data={"c": self.light}))
         if self.gravitation:  # decision S1: Tier 5's law over the particles (A5.8); in d > 3 axes the power d - 1
             power = self.axes - 1 if self.axes > 3 else (self.power or 2)  # A1.14 (Gauss's law), A5.3
             law = "-G m_i m_j / r" if power == 2 else f"-G m_i m_j (1 m)^{power - 2} / ((n - 1) r^{power - 1}), n = {power}"
