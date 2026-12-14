@@ -1931,3 +1931,91 @@ map's crossing line prints the parameter value beside the symbol of the term who
 where it is GM/(r c^2). (c) At a step of 10 s the integrator's error near periapsis, about (h/tau)^2/24 with tau = r/v
 of 900 s, is 5e-6, the size of the post-Newtonian terms (3e-6): the run reports Richardson's estimate beside the
 shift, and a run that resolves the shift needs an adaptive step, not in the action's rows yet.
+
+## Decisions (showcase: the magnetic bottle, 2026-12-12, item 94)
+
+The owner asked for more complex worlds in the language, with jumps in the tree of theories and more fundamental
+bends. The magnetic bottle and its twin with a magnetic pole are two of them: `worlds/showcase/MAGNETIC_BOTTLE.scene`
+and `worlds/showcase/MAGNETIC_BOTTLE_MONOPOLE.scene`. They use the general rows `loop`, `monopole`, `body` and
+`bend`. They add no row of their own. The capabilities that were missing are general, and each is below.
+
+B1. The engine keeps the path of each charge. `Charges.paths` holds (t, x, v, B at x) at the end of each step, as
+binary64 middles. Past 40000 samples, every second sample goes and the stride doubles. Reason: a turning point, the
+swing of mu and a film's trail are readings of the whole path. The end state alone cannot show them.
+
+B2. The guiding centre is a level of theory below the Lorentz force. The principles report reads it from the run in
+the section "The guiding centre (adiabatic invariants)" (`simulation/gyration_readings.py`,
+`simulation/language/principles_magnetic.py`). For each charge it gives:
+
+- the pitch angle, r_L and the least scale length L_B = |B| / |grad |B|| at the guiding centres that the charge
+  visits (a pole or coil that it never nears does not shorten L_B);
+- the mirror ratio B_m / B_0 of the weaker side, and the loss cone asin(sqrt(B_0 / B_m));
+- the fate that the guiding centre predicts: trapped where sin^2(alpha_0) > B_0 / B_m;
+- the fate of the run: lost where the guiding centre lies past a mirror's place along the line;
+- the turning points, and mu: its swing within a gyration and its spread over the turning points.
+
+At a turning point v_perp = |v|. Thus mu = m |v|^2 / (2 B) there has no swing from the gyration. Its spread from one
+turn to the next is the drift of the invariant. A charge with r_L / L_B above 0.3 is outside the regime of the
+guiding centre.
+
+Each figure is a binary64 estimate, labelled. The proven step's ranges hold the path. A line of force
+traced by the midpoint rule is a drawing (A11.16), so the mirror's figures are estimates.
+
+B3. A world with a magnetic pole (A11.9 bent) has the section "Magnetic charge (Poincare)". The torque of the pole is
+r x (q v x B) = (q mu0 g / 4 pi) d r_hat / dt. Thus m r x v alone changes. The sum J = m r x v - (q mu0 g / 4 pi)
+r_hat stays constant (Poincare 1896; Thomson 1904, the field's own angular momentum).
+
+Other sources can be symmetric about an axis n through the pole. Then n . J + q n . (r x A_other) stays constant. The
+second term is the flux of the other sources through the charge's circle about the axis, over 2 pi. The report reads
+each part over the whole path.
+
+Reason: the Noether row of the action (a turn about the origin) reads the canonical momentum in Wu and Yang's chart.
+That momentum jumps by 2 q mu0 g / 4 pi where the charge crosses the plane between the charts (MONOPOLE_CONE reads
+"DISAGREE"). J has no gauge and no jump.
+
+B4. The Noether verdict leaves out a state of the run whose ranges are too wide for L in the proven arithmetic. An
+example is a square root of a range that reaches below zero (A0.11). The kept quantity at that state comes from its
+middles. Before, the report stopped with an error at an electron far past a coil, whose place range had grown to
+centimetres.
+
+B5. The 3D film draws charges in fixed sources (`viz/film/bodies_space.py`). It is the back end of a space film whose
+program has no charged wire and no test charge. It draws the lab frame alone and refuses a rest frame and a split. A
+charge's colour is its fate: held, lost past a mirror, or outside the regime of the guiding centre. The badge counts
+the charges inside the mirrors at the clock.
+
+B6. A shot's line `plot READING over READING` draws an inset of each charge's first reading over the second, up to the
+clock. The readings are t, x, y, z, v_parallel, v_perp, mu, mu_ratio, B, pitch, speed and r_L. The word is `over`, a
+connective of the grammar. The word `against` is a keyword, and a phrase takes no keyword. No grammar table changed.
+
+B7. A caption quotes a body whose name has spaces or marks in single quotes: `{'Electron, 55°'.mu}`. The caption is in
+double quotes, so the single quote needs no escape. A charge has the quotes mu, v_parallel, v_perp, pitch, B, r_L,
+speed, turns, mu_ratio, mu_drift, loss_cone, mirror_ratio, fate, L_swing and J_drift.
+
+B8. The apparatus is scaled. Two coils of 0.5 m carry 1000 A each, 1.7154 m apart, and give 3.2e-4 T in the middle and
+a mirror ratio of 4.00 on the axis. The electrons have 20 eV, so r_L is near 1/12 of the coil's radius and the helix
+shows in the film.
+
+The physics of the guiding centre depends on r_L / L_B alone. A laboratory mirror (0.1 T to 1 T,
+keV electrons) has r_L near 1 mm and thousands of turns of the helix in each bounce. The reference engine's proven
+step cannot run that in a sprint.
+
+For the Van Allen belts, take a dipole's line at L = 4 with its mirror point at 100 km. It has
+B_m / B_0 = sqrt(1 + 3 sin^2(lambda)) / cos^6(lambda) = 110 and a loss cone of 5.5 degrees. This is a figure of the
+dipole model, with the Earth's mean radius of 6371 km. No measured figure enters the worlds, so they have no dataset
+record.
+
+B9. Both worlds step by 1.25e-9 s to 2 microseconds. At 2.5e-9 s the twin stopped at 0.69 microseconds with E801. A
+charge's place range had grown, and the elliptic parameter m of a loop could reach 1 (A11.10). Half the step
+gives a quarter of Boris's second-order estimate.
+
+B10. The twin's pole has g = -9000 A m, on the axis 0.54 m past Coil 2. This is about 2.7e12 Dirac poles
+(g_D = h / (mu0 e) = 3.29e-9 A m). The sign puts the pole's field along the coils' field between them. Thus the far
+mirror becomes stronger and the near one weaker.
+
+The pole's strength sets the mirror at Coil 1 near 2, a loss cone
+near 45 degrees. In the run no electron comes nearer than 0.89 m to the pole. The field at the electrons stays below
+1.9e-3 T, where the step resolves the gyration (q B dt / m below 0.42).
+
+B11. A film renders on a Linux machine under Xvfb: `xvfb-run -a -s "-screen 0 1920x1080x24" env
+QT_QPA_PLATFORM=offscreen python3 tools/world.py render FILE --out DIR`. The offscreen plugin alone makes no OpenGL
+context there. Under Xvfb it gets an OpenGL 4.1 context from Mesa.

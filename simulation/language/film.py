@@ -9,7 +9,7 @@ library only:
 - DEFAULTS: the frame rate and the size of a film that states none;
 - film_dict(form, end_clock): the dict viz/film/recorder.py takes, from a form's `film` section, or the default film
   where the form has none: one `plane` shot over the whole run, 10 s of film;
-- read_view(block, value, name_of): the view lines of a `space` shot (camera, frame, split, table), read from the
+- read_view(block, value, name_of): the view lines of a `space` shot (camera, frame, split, table, plot), read from the
   shot's block into a plain dict, with the problems found; the checker and the lowering share it;
 - caption_quotes(text): the live readings a caption quotes, `{Muon.F}`, and READINGS, the words a quote takes.
 
@@ -61,7 +61,7 @@ def film_dict(form, end_clock: float) -> dict:
 
 # --- the view lines of a space shot ----------------------------------------------------------------------------------
 
-VIEW_WORDS = ("camera", "frame", "split", "table")
+VIEW_WORDS = ("camera", "frame", "split", "table", "plot")
 CAMERA_MOVES = ("orbit", "follow", "look_at", "ease")
 EASES = ("in", "out", "in_out")
 _LINE_WORDS = ("radius", "from", "to", "elevation", "offset", "of", "lab", "rest", "frames")  # not a body's name
@@ -77,17 +77,44 @@ READINGS = {
     "electron_spacing": "the spacing of a wire's electrons in the shot's frame, m",
     "contraction": "1 - 1/gamma of a wire's drift, the share a moving spacing shrinks by",
     # a particle of an action world (decision S4, viz/film/bodies.py), at the frame's clock
-    "speed": "a particle's speed now, m/s (from the run's logged places)",
+    "speed": "a particle's or a charge's speed now, m/s (a particle's from the run's logged places)",
     "distance": "a particle's distance now from the world's heaviest particle, m",
     "closest": "a particle's least distance from the heaviest particle over the whole run, m",
     "theory": "the theory a particle is stepped in now, with its margin (an adaptive world)",
+    # a charge in fixed sources (viz/film/bodies_space.py, simulation/gyration_readings.py), at the shot's clock
+    "mu": "a charge's magnetic moment m v_perp^2 / (2 |B|) now, J/T",
+    "v_parallel": "a charge's velocity along B now, m/s",
+    "v_perp": "a charge's speed across B now, m/s",
+    "pitch": "the angle between a charge's velocity and B now, deg",
+    "B": "|B| at a charge now, T",
+    "r_L": "a charge's gyroradius m v_perp / (|q| |B|) now, m",
+    "turns": "the turning points a charge has passed (sign changes of v_parallel) by now",
+    "mu_ratio": "a charge's mu now over its mu at the start",
+    "mu_drift": "the spread of mu over a charge's turning points so far, over their mean",
+    "loss_cone": "the loss cone's half-angle on a charge's line of force at its start, deg",
+    "mirror_ratio": "B_m / B_0 on a charge's line of force at its start (the weaker mirror)",
+    "fate": "held or lost: whether a charge's guiding centre lies past a mirror now",
+    "L_swing": "the largest change of a charge's m r x v about a pole along the symmetry axis, kg m^2/s",
+    "J_drift": "the largest change of m r x v plus the field's angular momentum along the axis, kg m^2/s",
 }
-_QUOTE = re.compile(r"\{([A-Za-z_][A-Za-z0-9_ ]*)\.([A-Za-z_][A-Za-z0-9_]*)\}")
+PLOT_READINGS = ("t", "x", "y", "z", "v_parallel", "v_perp", "mu", "mu_ratio", "B", "pitch", "speed", "r_L")
+_QUOTE = re.compile(r"\{(?:'([^'{}]+)'|([A-Za-z_][A-Za-z0-9_ ]*))\.([A-Za-z_][A-Za-z0-9_]*)\}")
 
 
 def caption_quotes(text: str):
-    """The quotes of a caption's text, [(name, reading)], in order: `{Muon.F}` gives ("Muon", "F")."""
-    return [(m.group(1), m.group(2)) for m in _QUOTE.finditer(text)]
+    """The quotes of a caption's text, [(name, reading)], in order: `{Muon.F}` gives ("Muon", "F"), and a name in
+    single quotes, `{'Electron, 55°'.mu}`, gives ("Electron, 55°", "mu") (a caption is itself in double quotes)."""
+    return [(m.group(1) or m.group(2), m.group(3)) for m in _QUOTE.finditer(text)]
+
+
+def replace_quotes(text: str, value_of) -> str:
+    """The caption's text with each quote replaced by value_of(name, reading), a string; None keeps the quote."""
+
+    def one(m):
+        found = value_of(m.group(1) or m.group(2), m.group(3))
+        return m.group(0) if found is None else found
+
+    return _QUOTE.sub(one, text)
 
 
 def _items(construct):
@@ -183,8 +210,11 @@ def read_view(block, value, name_of):
 
     The lines: camera orbit around TARGET radius LENGTH from ANGLE to ANGLE [elevation ANGLE to ANGLE];
     camera follow TARGET [offset PLACE]; camera look_at TARGET; camera ease in | out | in_out;
-    frame lab | rest of BODY | lab to rest of BODY; split FRAME | FRAME; table frames of BODY."""
-    view = {"frame": {"from": {"kind": "lab"}, "to": None}, "split": None, "camera": [], "ease": None, "table": None}
+    frame lab | rest of BODY | lab to rest of BODY; split FRAME | FRAME; table frames of BODY;
+    plot READING over READING (PLOT_READINGS: an inset of each charge's first reading over the second, up to the
+    clock)."""
+    view = {"frame": {"from": {"kind": "lab"}, "to": None}, "split": None, "camera": [], "ease": None, "table": None,
+            "plot": None}
     problems: list = []
     for construct in block.constructs:
         word = construct.word.text
@@ -245,6 +275,12 @@ def read_view(block, value, name_of):
                 right = line.frame()
                 if right is not None:
                     view["split"] = [left, right]
+        elif word == "plot":
+            y = line.need(*PLOT_READINGS)
+            if y is not None and line.need("over") is not None:
+                x = line.need(*PLOT_READINGS)
+                if x is not None:
+                    view["plot"] = {"x": x, "y": y}
         else:
             if line.need("frames") is not None and line.need("of") is not None:
                 body = line.target("the test charge the table is of")
