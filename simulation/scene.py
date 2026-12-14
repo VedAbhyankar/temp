@@ -114,6 +114,7 @@ from simulation import constraints as holding
 from simulation.data import ModelError
 from physics.oscillation import air_drag, driving
 from physics.oscillation import spring as elements
+from physics.oscillation import stepping as spring_stepping
 from physics.electromagnetism.charge import coulomb, electrostatics, magnetic
 from physics.electromagnetism.charge import lorentz as lorentz_force
 from physics.electromagnetism.charge.units import TESLA, VOLT_PER_METRE
@@ -1781,14 +1782,22 @@ class Scene(
     def set_integrator(self, method):
         """Set the integrator of every body with a mass, chosen before a run (A5.7).
 
-        method: "explicit euler" (Tier 0's, the default), "symplectic euler" or "velocity verlet".
+        method: "explicit euler" (Tier 0's, the default), "symplectic euler", "velocity verlet", or "stormer
+        verlet" (Tier 9's split, A9.34: bodies on springs are stepped by Stormer-Verlet with their dashpots, friction
+        and drag as exact dissipative flows; bodies of Tier 5's World by velocity Verlet, the same kicks and drifts).
         """
-        if method not in stepping.METHODS:
-            raise ValueError(f"an integrator is one of {sorted(stepping.METHODS)}, not {method!r}")
+        if method not in stepping.METHODS and method != spring_stepping.SPLIT:
+            known = sorted([*stepping.METHODS, spring_stepping.SPLIT])
+            raise ValueError(f"an integrator is one of {known}, not {method!r}")
         if not self._at_start():
             raise ValueError("the integrator is chosen before a run")
         self._integrator, self._world = method, None
         logger.info("set_integrator: %s", method)
+
+    def _free_integrator(self):
+        """The integrator of the bodies Tier 5's World steps: the scene's, with Tier 9's split taken as velocity
+        Verlet, whose kicks and drifts it is where no force depends on velocity (A9.34)."""
+        return "velocity verlet" if self._integrator == spring_stepping.SPLIT else self._integrator
 
     # --- the environment: space and its fields (A5.15) ----------------------------------
 
@@ -2465,7 +2474,7 @@ class Scene(
         if self._world is None:
             bodies = self._world_bodies()
             self._world = world_module.World(
-                [o.particle for o in bodies], self._law(), self._integrator,
+                [o.particle for o in bodies], self._law(), self._free_integrator(),
                 seed=not self._joined,  # A4.9: a joined World holds its ranges unseeded
             )  # (contact_in_step.md, item 7): each kick one curvature a law input, not m^2 / 2
         return self._world
@@ -5290,7 +5299,7 @@ class Scene(
                         continue
                     if world:
                         if obj.shape is not None:  # A6.11: it turns by the scene's integrator
-                            obj.particle.turn(self._step_size, self._integrator)
+                            obj.particle.turn(self._step_size, self._free_integrator())
                         continue
                     if self._universe.is_bent("A2.21"):  # inertia bent: the weight goes through M
                         for force in self._forces_on(obj):  # A2.11: applied for this step alone

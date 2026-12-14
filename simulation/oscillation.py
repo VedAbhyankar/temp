@@ -17,7 +17,7 @@ from mathematics.units_energy import JOULE
 from physics.oscillation import air_drag
 from physics.oscillation import chain as chains
 from physics.oscillation import spring as elements
-from physics.oscillation.stepping import SpringWorld
+from physics.oscillation.stepping import SPLIT, SpringWorld
 from physics.oscillation.string import String
 from physics.oscillation.system import SpringSystem
 from mathematics.units_oscillation import LIGHT
@@ -285,7 +285,11 @@ class Oscillation:
         for obj, x, v in zip(bodies, places, speeds):
             obj.particle.x, obj.particle.v = x, v
         after = self._rates(scene, world, bodies, time + dt)
-        self.heat = self.heat + (before[0] + after[0]) * (dt * 0.5)  # A9.18: the trapezoid
+        if world.method == SPLIT:  # A9.34: the split's flows booked the kinetic energy they took, exactly
+            if world.heat is not None:
+                self.heat = self.heat + world.heat
+        else:
+            self.heat = self.heat + (before[0] + after[0]) * (dt * 0.5)  # A9.18: the trapezoid
         self.work = self.work + (before[1] + after[1]) * (dt * 0.5)
         for meeting in meetings:
             self.heat = self.heat + meeting.heat

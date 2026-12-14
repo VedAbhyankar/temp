@@ -111,6 +111,8 @@ def closed_forms(scene, component, bodies, previous=None):
     """{id: Calculator} for each held body alone on one line, starting now; each continues
     a previous stretch's own state where there was one (A9.25)."""
     found = {}
+    if scene.integrator not in linear.SCHEMES:  # A9.25: the proven bound writes the scheme's own arithmetic
+        return found  # A9.34: the split's run carries its shadow run's estimate alone
     for obj in bodies:
         made = _line(scene, component, obj)
         if made is None:

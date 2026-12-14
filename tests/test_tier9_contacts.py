@@ -135,3 +135,79 @@ def test_friction_at_a_contact_is_at_most_mu_n_against_the_sliding_and_creeps_be
                       creep=creep)
     with pytest.raises(ValueError, match="A9.33"):
         ContactSpring("hooke", REACH, stiffness=decimal("1", STIFFNESS), friction=mu)
+
+
+def _ledger(world, system, masses):
+    """Kinetic + stored energy of a SpringWorld's nominal state, in J (floats)."""
+    xs, vs = world.main
+    kinetic = sum(0.5 * m * v.dot(v).value for m, v in zip(masses, vs))
+    return kinetic + system.energy(xs).value
+
+
+def _pair_rubbing(metric=None):
+    """Two bodies on a spring and dashpot, the second pressed sideways onto a third by a contact with friction."""
+    from mathematics.quantity import DIMENSIONLESS
+    from mathematics.metric import METRICS
+    from physics.oscillation.spring import Dashpot, Spring
+    from mathematics.units_oscillation import DAMPING
+
+    masses = [0.5, 0.2, 0.3]
+    system = SpringSystem([Quantity(m, KILOGRAM) for m in masses])
+    system.metric = None if metric is None else METRICS[metric]
+    system.add_spring("bond", Spring(decimal("2000", STIFFNESS), decimal("0.1", METRE)), 0, 1)
+    system.add_dashpot("damper", Dashpot(decimal("0.5", DAMPING)), 0, 1)
+    contact = ContactSpring("hooke", decimal("0.06", METRE), stiffness=decimal("3000", STIFFNESS),
+                            friction=Quantity(0.4, DIMENSIONLESS), creep=decimal("0.1", METRE_PER_SECOND))
+    system.add_contact("touch", contact, 1, 2)
+    still = Vector2(0.0 * NEWTON, 0.0 * NEWTON)
+    v = lambda x, y: Vector2(decimal(x, METRE_PER_SECOND), decimal(y, METRE_PER_SECOND))  # noqa: E731
+    p = lambda x, y: Vector2(decimal(x, METRE), decimal(y, METRE))  # noqa: E731
+    places = [p("0", "0.013"), p("0.1", "0.021"), p("0.15", "0.071")]
+    speeds = [v("0.3", "0.8"), v("-0.4", "-1.1"), v("0.2", "0.5")]
+    return system, masses, places, speeds, lambda x, vv, t: [still] * 3
+
+
+def test_the_split_closes_the_energy_ledger_of_a_bonded_pair_rubbing_on_a_third():
+    """Under the Stormer-Verlet split a bonded pair, one of them pressed and sliding on a third body, keeps
+    kinetic + stored + heat at its start within 1e-5 J over 0.1 s at dt = 0.2 ms (0.1 J moves between them); the heat
+    each flow books is at least zero, and momentum is kept (A9.34)."""
+    from physics.oscillation.stepping import SPLIT
+
+    drifts = {}
+    for method in (SPLIT,):
+        system, masses, places, speeds, outside = _pair_rubbing()
+        world = SpringWorld(system, method, outside)
+        world.restart(places, speeds)
+        start, heat, dt = _ledger(world, system, masses), 0.0, Quantity(0.0002, SECOND)
+        for n in range(500):
+            world.step(Quantity(n * 0.0002, SECOND), dt)
+            if method == SPLIT:
+                assert world.heat is None or world.heat.value >= 0.0  # A9.34
+                heat += 0.0 if world.heat is None else world.heat.value
+        drifts[method] = (_ledger(world, system, masses) + heat - start, heat)
+        momentum = sum((v * m for m, v in zip(masses[1:], world.main[1][1:])), world.main[1][0] * masses[0])
+        assert momentum[0].value == pytest.approx(0.3 * 0.5 - 0.4 * 0.2 + 0.2 * 0.3, abs=1e-12)
+    assert abs(drifts[SPLIT][0]) < 1e-5 and drifts[SPLIT][1] > 0.01
+
+
+def test_cutting_the_step_at_taxicab_kinks_makes_the_energy_error_fall_as_dt_squared():
+    """In a taxicab world (A1.3 bent to manhattan) the same pair with no damping and no friction keeps its energy:
+    the exact flow of a potential with kinks keeps it. The split cuts each step at the kinks of |dx| + |dy| and its
+    energy error over 0.1 s falls about fourfold when dt halves; the pieces it cut are counted (A9.34)."""
+    from physics.oscillation.stepping import SPLIT
+
+    errors = []
+    for dt in (0.0004, 0.0002):
+        system, masses, places, speeds, outside = _pair_rubbing("manhattan")
+        system.dashpots.clear()
+        system.contacts["touch"].element.friction = None
+        system.contacts["touch"].element.creep = None
+        world = SpringWorld(system, SPLIT, outside)
+        world.restart(places, speeds)
+        start, worst = _ledger(world, system, masses), 0.0
+        for n in range(round(0.1 / dt)):
+            world.step(Quantity(n * dt, SECOND), Quantity(dt, SECOND))
+            worst = max(worst, abs(_ledger(world, system, masses) - start))
+        assert world.crossed > 0
+        errors.append(worst)
+    assert errors[1] < errors[0] / 3.0

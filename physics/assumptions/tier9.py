@@ -377,6 +377,32 @@ ASSUMPTIONS = (
             f"{_CONTACTS}test_friction_at_a_contact_is_at_most_mu_n_against_the_sliding_and_creeps_below_v_c",
         ],
     ),
+    Assumption(
+        "A9.34",
+        "The Stormer-Verlet split: forces of places kicked, dissipation as exact flows, kinks located",
+        "Under the integrator `stormer verlet` the forces that depend on places alone (springs, contacts' pushes, "
+        "drives, outside forces) are stepped by Stormer-Verlet, kick, drift, kick; dashpots, contacts' friction and "
+        "drag act for half a step before and after, each pair's or body's as the exact flow of its own law with the "
+        "places held, in one order and then the reverse (Strang, second order). Each flow's factor lies in (0, 1]: it "
+        "lowers the kinetic energy and never reverses the motion it resists, and the energy it takes is booked as "
+        "heat exactly, so kinetic + stored + heat changes only by Stormer-Verlet's bounded error. In a bent metric with "
+        "kinks (A1.3, manhattan or chebyshev) the step is cut where its drift crosses a kink of a link's length, and each "
+        "piece takes one smooth branch of the force; without the cut the energy bound of a symplectic step is lost at "
+        "each crossing. Model error: friction's grip is taken at the sliding half the flow on (second order in the "
+        "step). Measured on the lattice collision (worlds/collision): kinetic + stored + heat drifts by 1.25 J by 0.8 s "
+        "under explicit Euler and by 1e-4 J under the split; in the taxicab twin by 2.87 J and by 1.5e-4 J, which "
+        "falls as dt^2 with the kinks cut and does not fall without them.",
+        [
+            f"{_PKG}.stepping.SpringWorld._split",
+            f"{_PKG}.stepping.SpringWorld._kicks",
+            f"{_PKG}.stepping.SpringWorld.dissipate",
+            f"{_PKG}.spring.measured",
+        ],
+        [
+            f"{_CONTACTS}test_the_split_closes_the_energy_ledger_of_a_bonded_pair_rubbing_on_a_third",
+            f"{_CONTACTS}test_cutting_the_step_at_taxicab_kinks_makes_the_energy_error_fall_as_dt_squared",
+        ],
+    ),
 )
 
 TIER = 9  # the tier that first makes these assumptions (item 111: discovered by simulation/registry.py)
