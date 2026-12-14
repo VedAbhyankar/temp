@@ -47,6 +47,7 @@ class SpringSystem:
         self.springs, self.dashpots, self.drags, self.drives = {}, {}, {}, {}
         self.contacts = {}  # name -> Link of a ContactSpring (A9.12)
         self.airs = {}  # index -> AirDrag: drag as the square of the speed (A9.27)
+        self.metric = None  # A1.3: the scene's metric; None is Euclid's
         self.lump = list(range(len(self.masses)))  # each body's lump: masses that met (A9.13)
 
     def add_spring(self, name, spring, first, second=None, anchor=None, reference=None):
@@ -99,13 +100,13 @@ class SpringSystem:
             here, there = link.ends(positions)
             if self.lump[link.first] == (None if link.second is None else self.lump[link.second]):
                 continue  # A9.13: a spring inside a lump pulls on nothing outside it
-            pull = link.element.pull(here, there)  # A9.1: equal and opposite on its ends
+            pull = link.element.pull(here, there, self.metric)  # A9.1: equal and opposite on its ends
             found[link.first] = found[link.first] + pull
             if link.second is not None:
                 found[link.second] = found[link.second] - pull
         for link in self.contacts.values():
             here, there = link.ends(positions)
-            push = link.element.pull(here, there)  # A9.12: apart along the line, or nothing
+            push = link.element.pull(here, there, self.metric)  # A9.12: apart along the line, or nothing
             found[link.first] = found[link.first] + push
             if link.second is not None:
                 found[link.second] = found[link.second] - push
@@ -113,7 +114,7 @@ class SpringSystem:
             here, there = link.ends(positions)
             moving = Vector.zero(axes, velocities[0].dimension)
             far = moving if link.second is None else velocities[link.second]
-            push = link.element.pull(here, there, velocities[link.first], far)
+            push = link.element.pull(here, there, velocities[link.first], far, self.metric)
             found[link.first] = found[link.first] + push
             if link.second is not None:
                 found[link.second] = found[link.second] - push
@@ -155,11 +156,15 @@ class SpringSystem:
                 separation = there - here
                 total = total + separation.dot(separation) * link.element.stiffness * 0.5
             else:
-                total = total + link.element.energy((there - here).magnitude())
+                total = total + link.element.energy(self._length(there - here))
         for link in self.contacts.values():
             here, there = link.ends(positions)
-            total = total + link.element.energy((there - here).magnitude())  # A9.12
+            total = total + link.element.energy(self._length(there - here))  # A9.12
         return total
+
+    def _length(self, separation):
+        """A separation's length by the scene's metric (A1.3)."""
+        return separation.magnitude() if self.metric is None else self.metric.length(separation)
 
     def meetings(self, positions):
         """The springs whose two ends have met, read on the nominal places: their separation

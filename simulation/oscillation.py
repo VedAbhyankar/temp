@@ -208,6 +208,7 @@ class Oscillation:
         """The engine's SpringSystem of `bodies`, its springs and dashpots by index."""
         index = {o.id: i for i, o in enumerate(bodies)}
         made = SpringSystem([o.mass for o in bodies], scene.rule("A2.2"))  # A2.2, as bent
+        made.metric = scene.metric  # A1.3: bonds and contacts read the scene's distance
         for name, r in self.springs.items():
             reference = None
             if r.meets and r.second is not None:
