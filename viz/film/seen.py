@@ -169,7 +169,7 @@ def frame(film, time, clock, view, camera, text, alpha):
         notes.append((name, (x, y, z), proper_at(film, j, clock), (sx, sy, sz), proper_at(film, j, t_r), d))
     eye = film.projected(observer, 0.0)
     ahead = film.projected([observer[0], observer[1] + 60.0, observer[2] + 3.0], 0.0)  # she faces the street, +y
-    seen_camera = render3d.Camera(eye, ahead, fov=84.0)
+    seen_camera = render3d.Camera(eye, ahead, fov=100.0)
     ground = (-0.2 / film.unit, 1.0, (0.05, 0.08, 0.20), camera.target)
     left = film.renderer.draw(camera, lab, film.ribbons(clock, 0.0, now, camera) + box_ribbons(film, view, clock),
                               ground=ground, viewport=halves[0])  # fmt: skip
@@ -180,10 +180,13 @@ def frame(film, time, clock, view, camera, text, alpha):
     painter = QPainter(image)
     painter.setRenderHint(QPainter.RenderHint.Antialiasing)
     after = smooth((time - 3.2) / 0.8)
+    def inside(at, half):  # a label only where its body is drawn in that half
+        return at if at is not None and half[0] + 10 * s < at[0] < half[0] + half[2] - 220 * s and 0 < at[1] < h else None
+
     for name, here, tau, there, tau_seen, d in notes:
-        label(painter, render3d.project(left[0], left[1], here, w, h, halves[0]), f"{name} {tau:.2f} s", s,
-              offset=(16, -24), alpha=0.85 * after)  # fmt: skip
-        label(painter, render3d.project(right[0], right[1], there, w, h, halves[1]),
+        label(painter, inside(render3d.project(left[0], left[1], here, w, h, halves[0]), halves[0]),
+              f"{name} {tau:.2f} s", s, offset=(16, -24), alpha=0.85 * after)  # fmt: skip
+        label(painter, inside(render3d.project(right[0], right[1], there, w, h, halves[1]), halves[1]),
               f"{name} {tau_seen:.2f} s, D {d:.2f}", s, offset=(16, -24), alpha=0.85 * after)  # fmt: skip
     painter.setOpacity(after)
     painter.setFont(_font(26 * s, QFont.Weight.DemiBold))
