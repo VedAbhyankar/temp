@@ -6,7 +6,7 @@ A construct is a line that starts with its word. Its slots are the values on the
 
 ## Index
 
-[`axes`](#axes) [`step`](#step) [`integrator`](#integrator) [`planet`](#planet) [`accelerate`](#accelerate) [`clock`](#clock) [`body`](#body) [`rest`](#rest) [`metric`](#metric) [`path`](#path) [`curve`](#curve) [`force`](#force) [`pair`](#pair) [`third_law`](#third_law) [`frame`](#frame) [`gravity`](#gravity) [`switch`](#switch) [`unregister`](#unregister) [`heat_bath`](#heat_bath) [`collisions`](#collisions) [`restitution`](#restitution) [`rocket`](#rocket) [`gravitation`](#gravitation) [`spring`](#spring) [`remove_spring`](#remove_spring) [`formulation`](#formulation) [`phase_patch`](#phase_patch) [`torque`](#torque) [`body_in_space`](#body_in_space) [`static`](#static) [`friction`](#friction) [`solver`](#solver) [`joint`](#joint) [`rope`](#rope) [`pulley`](#pulley) [`iterations`](#iterations) [`warm_starting`](#warm_starting) [`position_correction`](#position_correction) [`error_frame`](#error_frame) [`rest_age`](#rest_age) [`chain`](#chain) [`strike`](#strike) [`slinky`](#slinky) [`contact_spring`](#contact_spring) [`dashpot`](#dashpot) [`drive`](#drive) [`string`](#string) [`pluck`](#pluck) [`system`](#system) [`twin`](#twin) [`phase_cloud`](#phase_cloud) [`section`](#section) [`theory`](#theory) [`particle`](#particle) [`anchor`](#anchor) [`coordinate`](#coordinate) [`constraint`](#constraint) [`potential`](#potential) [`lagrangian`](#lagrangian) [`hamiltonian`](#hamiltonian) [`dissipation`](#dissipation) [`subsystem`](#subsystem) [`electrostatics`](#electrostatics) [`charge_magnetism`](#charge_magnetism) [`share_charge`](#share_charge) [`electric_field`](#electric_field) [`magnetic_field`](#magnetic_field) [`point_charge`](#point_charge) [`shell`](#shell) [`wire`](#wire) [`loop`](#loop) [`magnet`](#magnet) [`monopole`](#monopole) [`bar_on_rails`](#bar_on_rails) [`carry_magnet`](#carry_magnet) [`copper_tube`](#copper_tube) [`ring`](#ring) [`lenz_sign`](#lenz_sign) [`drive_ring`](#drive_ring) [`field_grid`](#field_grid) [`field_source`](#field_source) [`probe`](#probe) [`moving_charge`](#moving_charge) [`field_formulation`](#field_formulation) [`speed_of_light`](#speed_of_light) [`paint_field`](#paint_field) [`release_field`](#release_field) [`charged_wire`](#charged_wire) [`optical_table`](#optical_table) [`ray`](#ray) [`beam`](#beam) [`lens`](#lens) [`mirror`](#mirror) [`driven_charge`](#driven_charge) [`prism`](#prism) [`slab`](#slab) [`drop`](#drop) [`hot_road`](#hot_road) [`fermat_path`](#fermat_path) [`wave_bench`](#wave_bench) [`slit`](#slit) [`double_slit`](#double_slit) [`disc`](#disc) [`gap`](#gap) [`plates`](#plates) [`film_wedge`](#film_wedge) [`newtons_rings`](#newtons_rings) [`coating`](#coating) [`wake_charge`](#wake_charge) [`gas`](#gas) [`brownian_grains`](#brownian_grains) [`einstein_pairs`](#einstein_pairs) [`einstein_solids`](#einstein_solids) [`heat_engine`](#heat_engine) [`kac_ring`](#kac_ring) [`spin_lattice`](#spin_lattice) [`szilard_engine`](#szilard_engine) [`urns`](#urns) [`van_der_waals`](#van_der_waals) [`reverse_gas`](#reverse_gas) [`reverse_ring`](#reverse_ring) [`ramp_spin_field`](#ramp_spin_field) [`dye_grid`](#dye_grid) [`flow`](#flow) [`relativity`](#relativity) [`gravity_at_light_speed`](#gravity_at_light_speed) [`event`](#event) [`light_clock`](#light_clock) [`test_charge`](#test_charge) [`wave_function`](#wave_function) [`packet`](#packet) [`spin_beam`](#spin_beam) [`spin_pairs`](#spin_pairs) [`ghz_triples`](#ghz_triples)
+[`axes`](#axes) [`step`](#step) [`integrator`](#integrator) [`planet`](#planet) [`accelerate`](#accelerate) [`clock`](#clock) [`body`](#body) [`rest`](#rest) [`metric`](#metric) [`path`](#path) [`curve`](#curve) [`force`](#force) [`pair`](#pair) [`third_law`](#third_law) [`frame`](#frame) [`gravity`](#gravity) [`switch`](#switch) [`unregister`](#unregister) [`heat_bath`](#heat_bath) [`collisions`](#collisions) [`restitution`](#restitution) [`rocket`](#rocket) [`gravitation`](#gravitation) [`spring`](#spring) [`remove_spring`](#remove_spring) [`formulation`](#formulation) [`phase_patch`](#phase_patch) [`torque`](#torque) [`body_in_space`](#body_in_space) [`static`](#static) [`friction`](#friction) [`solver`](#solver) [`joint`](#joint) [`rope`](#rope) [`pulley`](#pulley) [`iterations`](#iterations) [`warm_starting`](#warm_starting) [`position_correction`](#position_correction) [`error_frame`](#error_frame) [`rest_age`](#rest_age) [`chain`](#chain) [`strike`](#strike) [`slinky`](#slinky) [`contact_spring`](#contact_spring) [`dashpot`](#dashpot) [`drive`](#drive) [`string`](#string) [`pluck`](#pluck) [`system`](#system) [`twin`](#twin) [`phase_cloud`](#phase_cloud) [`section`](#section) [`theory`](#theory) [`particle`](#particle) [`anchor`](#anchor) [`coordinate`](#coordinate) [`constraint`](#constraint) [`potential`](#potential) [`lagrangian`](#lagrangian) [`hamiltonian`](#hamiltonian) [`dissipation`](#dissipation) [`subsystem`](#subsystem) [`idealization`](#idealization) [`electrostatics`](#electrostatics) [`charge_magnetism`](#charge_magnetism) [`share_charge`](#share_charge) [`electric_field`](#electric_field) [`magnetic_field`](#magnetic_field) [`point_charge`](#point_charge) [`shell`](#shell) [`wire`](#wire) [`loop`](#loop) [`magnet`](#magnet) [`monopole`](#monopole) [`bar_on_rails`](#bar_on_rails) [`carry_magnet`](#carry_magnet) [`copper_tube`](#copper_tube) [`ring`](#ring) [`lenz_sign`](#lenz_sign) [`drive_ring`](#drive_ring) [`field_grid`](#field_grid) [`field_source`](#field_source) [`probe`](#probe) [`moving_charge`](#moving_charge) [`field_formulation`](#field_formulation) [`speed_of_light`](#speed_of_light) [`paint_field`](#paint_field) [`release_field`](#release_field) [`charged_wire`](#charged_wire) [`optical_table`](#optical_table) [`ray`](#ray) [`beam`](#beam) [`lens`](#lens) [`mirror`](#mirror) [`driven_charge`](#driven_charge) [`prism`](#prism) [`slab`](#slab) [`drop`](#drop) [`hot_road`](#hot_road) [`fermat_path`](#fermat_path) [`wave_bench`](#wave_bench) [`slit`](#slit) [`double_slit`](#double_slit) [`disc`](#disc) [`gap`](#gap) [`plates`](#plates) [`film_wedge`](#film_wedge) [`newtons_rings`](#newtons_rings) [`coating`](#coating) [`wake_charge`](#wake_charge) [`gas`](#gas) [`brownian_grains`](#brownian_grains) [`einstein_pairs`](#einstein_pairs) [`einstein_solids`](#einstein_solids) [`heat_engine`](#heat_engine) [`kac_ring`](#kac_ring) [`spin_lattice`](#spin_lattice) [`szilard_engine`](#szilard_engine) [`urns`](#urns) [`van_der_waals`](#van_der_waals) [`reverse_gas`](#reverse_gas) [`reverse_ring`](#reverse_ring) [`ramp_spin_field`](#ramp_spin_field) [`dye_grid`](#dye_grid) [`flow`](#flow) [`relativity`](#relativity) [`gravity_at_light_speed`](#gravity_at_light_speed) [`event`](#event) [`light_clock`](#light_clock) [`test_charge`](#test_charge) [`wave_function`](#wave_function) [`packet`](#packet) [`spin_beam`](#spin_beam) [`spin_pairs`](#spin_pairs) [`ghz_triples`](#ghz_triples)
 
 ## Constructs
 
@@ -1183,7 +1183,7 @@ gravitation <switch>
 
 **Semantics**
 
-- `set_gravitation(on=switch)` — when `switch` is given
+- `set_gravitation(on=switch, reach=reach)` — when `switch` is given
 
 **Constraints**
 
@@ -1192,6 +1192,7 @@ Phase 2. At most once. Tier 5, assumption A5.1.
 | Slot | Type | Dimension | Required | Default |
 |---|---|---|---|---|
 | switch | switch | - | yes | off (A5.1) |
+| reach | quantity m | L | no | - |
 
 **Example**
 
@@ -2471,11 +2472,13 @@ theory <theory>
 
 **Semantics**
 
-Names the theory that steps the world of the action's rows. `newtonian` steps each particle with the kinetic term 1/2 m v^2. `special` steps each particle with m c^2 beta^2/(1 + sqrt(1 - beta^2)), beta = v/c.
+Names the theory that steps the world of the action's rows. `newtonian` steps each particle with the kinetic term 1/2 m v^2. `special` steps each particle with m c^2 beta^2/(1 + sqrt(1 - beta^2)), beta = v/c. `post_newtonian` steps a world with `gravitation on` by the Einstein-Infeld-Hoffmann Lagrangian: Newton's L plus its terms of order 1/c^2, m v^4/8c^2 for each particle, the velocity terms of each pair and the terms in G^2 of each triple (Landau and Lifshitz, Fields, section 106).
+
+`gravitation on` in a world of the action's rows joins every particle with a mass by Tier 5's pair potential -G m_i m_j / r (A5.8), a particle on a `place_by` path included: it pulls and is not pulled. A bend of A5.3 or four axes (A1.14) changes the power n; the bent law equals Newton's at the gravitation row's `reach`, 1 m where it is not given.
 
 A forced theory (`newtonian` or `special`) keeps its theory for the full run. After the run, the tools read the margin of each particle in the domain of that theory at each step. The margin is the share over the largest leading correction of the edges above the theory. `world.py run` and `world.py theory --map` give each stretch where the margin is 1 or less. They give the error that the run accepts there: the largest distance between places and between speeds, measured against the same program as `theory adaptive`.
 
-`adaptive` builds the world in each stepped theory. Each particle is a subsystem of its own. Each particle starts in the cheapest theory whose domain holds its start. After each step, the run reads the margin of each particle. Where the margin falls to 1 or less, the particle goes up the binding edge to its parent. Where the theory below holds again and its correction falls over the step, the particle goes down. The other particles stay where they are. At a handover, the places q and the canonical momenta p carry over, and the new theory derives the velocities. The run logs each handover: the time (an estimate), the edge, the parameter, the correction, the share, the margins and the jump of H.
+`adaptive` builds the world in each stepped theory. Each particle is a subsystem of its own. A world with `gravitation on` by our law (the inverse square in three axes) hands a particle up to `post_newtonian`, which holds special relativity's first kinetic correction too; |U|/(m c^2) is read from the gravitation of the other particles. A world with a bent law has no expansion of general relativity to hand to, and its stretches outside the domain are reported. A world with no gravitation hands up to `special`. Each particle starts in the cheapest theory whose domain holds its start. After each step, the run reads the margin of each particle. Where the margin falls to 1 or less, the particle goes up the binding edge to its parent. Where the theory below holds again and its correction falls over the step, the particle goes down. The other particles stay where they are. At a handover, the places q and the canonical momenta p carry over, and the new theory derives the velocities. The run logs each handover: the time (an estimate), the edge, the parameter, the correction, the share, the margins and the jump of H.
 
 A row that joins particles in different theories is a coupling. The coupling lives at the lowest common ancestor of their theories. `world.py theory --map` checks the balance across the coupling: the third law, the impulse that each particle takes through it, the total momentum against the outside impulse, and H in each stretch.
 
@@ -2485,11 +2488,11 @@ A row that joins particles in different theories is a coupling. The coupling liv
 
 Phase 2. At most once. Tier 10, assumption A10.1.
 
-`theory adaptive` needs `precision` (E447). Special-relativistic stepping holds free particles in Cartesian coordinates only: a constraint, a coordinate or a `place_by` in a special or adaptive world is refused. A potential row is an action at a distance (spec A5). In a coupling at special relativity, it is an approximation of the retarded field.
+`theory adaptive` needs `precision` (E447). Special-relativistic stepping holds free particles in Cartesian coordinates only: a constraint, a coordinate or a `place_by` in a special world is refused. Post-Newtonian stepping needs `gravitation on` with our law (A5.3 and A1.14 unbent); a `place_by` body there moves at its path's rate in the pair terms. A potential row is an action at a distance (spec A5). In a coupling at special relativity, it is an approximation of the retarded field.
 
 | Slot | Type | Dimension | Required | Default |
 |---|---|---|---|---|
-| theory | word: newtonian \| special \| adaptive | - | yes | - |
+| theory | word: newtonian \| special \| post_newtonian \| adaptive | - | yes | - |
 | precision | quantity 1 | 1 | no | - |
 | integrator | word: rk4 \| forward_euler \| stormer_verlet \| implicit_midpoint | - | no | - |
 
@@ -2497,6 +2500,7 @@ Phase 2. At most once. Tier 10, assumption A10.1.
 |---|---|---|---|
 | theory | newtonian | 10 | A10.1 |
 | theory | special | 10 | A0.1 |
+| theory | post_newtonian | 10 | A15a.1 |
 | theory | adaptive | 10 | A19.9 |
 | integrator | rk4 | 10 | A10.7 |
 | integrator | forward_euler | 10 | A10.7 |
@@ -2616,15 +2620,21 @@ coordinate theta
 
 ```
 constraint <name> <left> = <right>
+constraint <name> <left> at_most <right>
+constraint <name> <left> at_least <right>
 ```
 
 **Semantics**
 
-No Scene call.
+Adds a constraint between the places. With `=`, the constraint is holonomic: g(q) = 0. The compiler eliminates distance(P, A) = l, for a particle P and an anchor A in a plane, by an angle. A Lagrange multiplier holds every other holonomic constraint.
+
+With `at_most` or `at_least`, the constraint is unilateral: g(q) >= 0. Its multiplier only pushes along grad g. It holds while the multiplier is positive, and it lets go where the multiplier falls to zero. Where the constraint closes, an inelastic impact sets the closing speed to zero. The impact is not variational, and the principles report gives the energy that each impact takes.
 
 **Constraints**
 
 Phase 3. Any number of times. Tier 10, assumption A10.1.
+
+The two sides have one dimension (E441). A world with a constraint that a multiplier holds is stepped by RK4. After each step, the run projects the places and the velocities back onto the held constraints.
 
 | Slot | Type | Dimension | Required | Default |
 |---|---|---|---|---|
@@ -2840,6 +2850,46 @@ The capacity is in J/K and the temperature in K. The lumped grain holds while ta
 subsystem Floor
   capacity 45 J/K
   temperature 293.15 K
+```
+
+
+### `idealization`
+
+**Syntax**
+
+```
+idealization <name>
+```
+
+**Semantics**
+
+Records an idealization of the world as an edge of the tree of theories. An ideal part in worlds/parts/ideal/ holds this row. `edge` names the tree's term (physics.theories.tree.IDEAL). `small` is the small parameter, a ratio of the constants, the places and the velocities.
+
+The run reads the small parameter at each sample. `world.py theory` gives its largest value, the leading correction and the error that it causes in metres. `world.py theory --verify` runs the part that `resolved` names in place of the ideal part, with the same bindings, and measures the real model error.
+
+**Constraints**
+
+Phase 3. Any number of times. Tier 10, assumption A19.7.
+
+`edge` names a term of the tree (E440). The small parameter has dimension one (E441). `resolved` names a part in the folder of the program, in worlds/parts/ or in worlds/parts/ideal/.
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| name | text | - | yes | - |
+| edge | text | - | yes | - |
+| small | expression | - | yes | - |
+| resolved | text | - | no | - |
+
+**Example**
+
+```scene
+particle Load
+  mass 1 kg
+  place (0 m, -1 m)
+  velocity (0 m/s, 0 m/s)
+idealization string
+  edge string_mass
+  small 0.05 kg / 1 kg
 ```
 
 

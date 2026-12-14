@@ -82,11 +82,16 @@ def separable_mass(system, q, t):
             )
     proven = is_proven(q)
     rest = system._zero_velocities(q, proven)
-    if _surely_nonzero(system.kinetic_energy(q, rest, t)):  # A10.9: forces would miss T0
-        raise NotSeparableError(
-            f"{system.name} has kinetic energy at rest, its places moving with t: the step's "
-            "forces, -dU/dq, would miss dT0/dq, and Stormer-Verlet does not apply (A10.9)"
-        )
+    for k in range(len(q)):  # A10.9: forces would miss dT0/dq; a T0 of t alone (a body on a path) moves nothing
+        tag = new_tag(proven)
+        qs = list(q)
+        qs[k] = seeded(qs[k], Quantity(1.0) if proven else 1.0, tag)
+        if _surely_nonzero(slope(system.kinetic_energy(qs, rest, t), tag, q[k].dimension if proven else None)):
+            raise NotSeparableError(
+                f"{system.name} has kinetic energy at rest that moves with "
+                f"{system.coordinates.names[k]}, its places moving with t: the step's forces, -dU/dq, "
+                "would miss dT0/dq, and Stormer-Verlet does not apply (A10.9)"
+            )
     for k in range(len(q)):
         tag = new_tag(proven)
         qs = list(q)

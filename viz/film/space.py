@@ -436,6 +436,16 @@ def _platform():
         os.environ["QT_QPA_PLATFORM"] = "cocoa"
 
 
+def _film_of(scene, film, log):
+    """The space film of a scene: wires and test charges here, a world of the action's rows in viz/film/bodies.py
+    (decision S4)."""
+    if not scene.moving_fields.wires:
+        from viz.film import bodies
+
+        return bodies.BodiesFilm(scene, film, log=log)
+    return SpaceFilm(scene, film, log=log)
+
+
 def record(make_scene, film, out, log=print):
     """Render a program's space film into `out`: film.mp4 and stills/. Returns a summary dict like the recorder's."""
     from pathlib import Path
@@ -445,7 +455,7 @@ def record(make_scene, film, out, log=print):
     out = Path(out)
     (out / "stills").mkdir(parents=True, exist_ok=True)
     scene = make_scene()
-    space = SpaceFilm(scene, film, log=log)
+    space = _film_of(scene, film, log)
     fps = film["fps"]
     count = round(space.length * fps)
     marks = {round(t * fps): t for t in film.get("stills", [])}
@@ -479,7 +489,7 @@ def still(make_scene, film, times, out, log=print):
     recorder.application()
     out = Path(out)
     (out / "stills").mkdir(parents=True, exist_ok=True)
-    space = SpaceFilm(make_scene(), film, log=log)
+    space = _film_of(make_scene(), film, log)
     for t in times:
         space.frame(t).save(str(out / "stills" / f"still_{t:06.2f}s.png"), "PNG")
     return space

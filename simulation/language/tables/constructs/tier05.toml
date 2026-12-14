@@ -20,13 +20,15 @@
 word = "gravitation"
 forms = ["gravitation <switch>"]
 slots.switch = { type = "switch", required = true, default = "off", assumption = "A5.1" }
+slots.reach = { type = "quantity m", required = false, assumption = "A5.3" }
 phase = 2
 once = true
 tier = "5"
 assumption = "A5.1"
-# set_gravitation(on) turns the pull on or off (A5.8); the default off is no call.
+# set_gravitation(on) turns the pull on or off (A5.8); the default off is no call. `reach` (showcase decision S3):
+# where a bent power's pull equals Newton's, 1 m where not given (A5.3); our inverse square does not read it.
 calls = [
-  { method = "set_gravitation", args = { on = "switch" }, when = "switch" },
+  { method = "set_gravitation", args = { on = "switch", reach = "reach" }, when = "switch" },
 ]
 example = "gravitation on"
 

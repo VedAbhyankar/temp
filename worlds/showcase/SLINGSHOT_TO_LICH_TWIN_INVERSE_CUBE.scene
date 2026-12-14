@@ -1,0 +1,47 @@
+scene "The slingshot world under an inverse-cube pull"
+  description "pending: written from the run"
+  no_evidence "the planets of PSR B1257+12 with their measured periods and masses (dataset PSR_B1257), each held on a circle; their phases and the probe are the scenario's own, the inverse-cube law and its reach the twin's"
+
+tier 10
+
+# PSR B1257+12 (Lich) and its planets, Konacki and Wolszczan 2003 (dataset PSR_B1257): the pulsar's canonical
+# 1.4 M_sun; each planet's mass in Earth masses (5.9722e24 kg) and its period, its circle's radius by Kepler's third
+# law from the period and the pulsar's mass, its rate 2 pi / P. The eccentricities, 0.0186 and 0.0252, are dropped.
+let aA = 2.819774e10 m
+let aB = 5.378146e10 m
+let aC = 6.971781e10 m
+# The twin of SLINGSHOT_TO_LICH: gravitation bent to 1 / r^3 (A5.3) with the reach R = aB, U = -G M m R / (2 r^2).
+# Each planet keeps its circle at the rate that holds it there under the bent pull, sqrt(G M R) / a^2 (Poltergeist's
+# is unchanged). The probe starts as in the original. A bent law has no post-Newtonian parent (simulation/handover.py,
+# parents), so the adaptive world stays Newtonian and says so.
+let wA = 3.9756444657e-6 rad/s
+let wB = 1.0928761975e-6 rad/s
+let wC = 6.5035228427e-7 rad/s
+
+bend A5.3 3
+
+axes 3
+step 10 s
+gravitation on
+  reach 5.378146e10 m
+theory adaptive
+  precision 0.000002
+
+particle Lich
+  mass 2.783774e30 kg
+  place_by (0 m, 0 m, 0 m)
+particle Draugr
+  mass 1.19444e23 kg
+  place_by (aA * cos(wA * t + 3.7015635218 rad), aA * sin(wA * t + 3.7015635218 rad), 0 m)
+particle Poltergeist
+  mass 2.568046e25 kg
+  place_by (aB * cos(wB * t + 5.8365283330 rad), aB * sin(wB * t + 5.8365283330 rad), 0 m)
+particle Phobetor
+  mass 2.329158e25 kg
+  place_by (aC * cos(wC * t + 0.0309728191 rad), aC * sin(wC * t + 0.0309728191 rad), 0 m)
+particle Probe
+  mass 1000 kg
+  place (7.26095270e10 m, 7.76399912e9 m, 0 m)
+  velocity (-24421.4804 m/s, 8526.90520 m/s, 0 m/s)
+
+stop at 1339200 s

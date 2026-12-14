@@ -329,9 +329,10 @@ def from_form(form: F.Form) -> ActionWorld:
                                   origin=index))
         elif method == "set_gravitation":
             if getattr(_value(call, "on"), "on", True):
+                reach = _value(call, "reach")  # decision S3: a bent law's reach (A5.3)
                 terms.append(Part("gravitation", "gravitation between the bodies: a pair potential -G m_i m_j / r for "
-                                  "each pair in its field (A5.8, A5.12); Newton's pull at once (A5.1)", data={},
-                                  origin=index))
+                                  "each pair in its field (A5.8, A5.12); Newton's pull at once (A5.1)",
+                                  data={} if reach is None else {"reach": reach}, origin=index))
             else:
                 apparatus.append(Part("setting", method, data={}, origin=index))
         elif method == "set_metric":
@@ -1338,6 +1339,9 @@ def _forced_group(world, names, planet):
         from physics.gravitation.units import G
         power, metric, rate = gravitation_law(world)
         params["G"], params["reach"] = G, Quantity(1.0, METRE)
+        found = next((t for t in world.terms if t.kind == "gravitation"), None)
+        if found is not None and found.data.get("reach") is not None:  # decision S3: the bent law's reach (A5.3)
+            params["reach"] = found.data["reach"].to_quantity()
         if rate is not None:
             params["grate"] = rate
         for k, name in enumerate(names):
@@ -1672,6 +1676,8 @@ class _Rows:
         self.subsystems = {}
         self.theory, self.planet, self.first = "newtonian", None, None
         self.precision, self.integrator, self.frame = None, None, None
+        self.gravitation, self.power = False, None  # decision S1: Tier 5's gravitation over the particles (A5.3)
+        self.reach = None  # decision S3: where a bent power's pull equals Newton's, 1 m where not given
         self.momenta = False  # A2: p(q) is allowed while a `hamiltonian` row is compiled
         from simulation.language import names
         self.lets = names.action_lets(tree)  # A6.8: a let of t and the world's names, compiled where it is named
@@ -1730,6 +1736,9 @@ class _Rows:
             alt = statement.alternative
             if isinstance(alt, S.Bend):
                 self.bends.append(alt.assumption.text)
+                if alt.assumption.text == "A5.3":  # decision S1: the power of distance in gravitation's law
+                    bent = self.value(alt.phrase.items)
+                    self.power = None if bent is None else int(round(float(bent.value)))
             node = _construct(statement)
             if node is None:
                 continue
@@ -1737,6 +1746,11 @@ class _Rows:
             if word == "planet":
                 planet = self.name(node.phrase.items)
                 self.planet = planet if planet not in (None, "none") else None
+            if word == "gravitation":  # decision S1: the pair potentials over the particles with a mass
+                said = [i.word or i.connective for i in node.phrase.items if (i.word or i.connective) is not None]
+                self.gravitation = bool(said) and said[0].text == "on"
+                reach = self.value(self.bound(node).get("reach", ()))  # decision S3: a bent law's reach (A5.3)
+                self.reach = None if reach is None else self.form_value(reach)
             if _action_row(node) and self.first is None:
                 self.first = statement
             if word in ("particle", "anchor", "coordinate", "subsystem"):
@@ -2181,6 +2195,13 @@ class _Rows:
             terms.append(Part("planet field", f"the pull of {self.planet}", data={"planet": F.Text(self.planet)}))
         if self.frame is not None:
             terms.append(self.frame)
+        if self.gravitation:  # decision S1: Tier 5's law over the particles (A5.8); in d > 3 axes the power d - 1
+            power = self.axes - 1 if self.axes > 3 else (self.power or 2)  # A1.14 (Gauss's law), A5.3
+            law = "-G m_i m_j / r" if power == 2 else f"-G m_i m_j (1 m)^{power - 2} / ((n - 1) r^{power - 1}), n = {power}"
+            terms.append(Part("gravitation", f"gravitation between the particles: a pair potential {law} for each pair "
+                              "(A5.8, A5.3); Newton's pull at once (A5.1)",
+                              tuple(p.name for p in particles if p.mass is not None),
+                              {"power": F.Count(power), **({"reach": self.reach} if self.reach is not None else {})}))
         subsystems = []
         for n, (_node, s) in self.subsystems.items():
             data = {"grain": F.Text(self.name(s.get("grain")) or "lumped")}

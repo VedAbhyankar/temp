@@ -1868,3 +1868,66 @@ reference inside, at every step.
 
 A body that steps by its action takes its acceleration from the reference's nested duals, which divide m g by m.
 So the emitted step widens that acceleration by gamma_64 times its own size, for the same reason.
+
+## Decisions (showcase worlds, 2026-12-12, item 94)
+
+Two flagship worlds in `worlds/showcase/`: a probe that takes three gravity assists and is handed from Newtonian to
+post-Newtonian gravity at a pulsar (SLINGSHOT_TO_LICH), and the same planets in a space of four axes (FOUR_AXES_LICH),
+each with a twin that bends one assumption.
+
+S1. `gravitation on` in a world of the action's rows is Tier 5's mutual pull among the particles with a mass: one
+`gravitation` term over them, U = -G m_a m_b / r for each pair, bent as Tier 5 bends it (A5.3 the power, A1.14 four
+axes, where the power is d - 1). Before, the row was read and dropped: Q_U was zero. A held particle (`place_by`)
+pulls and is not pulled. Reason: the row means the same thing at every tier; a world of particles is the natural home
+of a pull among particles.
+
+S2. A fourth theory, `post_newtonian`, is a variant of an action world: the Einstein-Infeld-Hoffmann Lagrangian to
+order 1/c^2 (the tree's POST_NEWTONIAN node), its kinetic term v^4 / 8c^2 for each post-Newtonian particle, its pair
+term G m_a m_b / (2 r c^2) [3 (v_a^2 + v_b^2) - 7 v_a.v_b - (v_a.n)(v_b.n)] for each pair with a post-Newtonian member,
+and its three-body term -G^2 m_a m_b m_c / (2 c^2 r_ab r_ac). It is refused without gravitation of power 2.
+`theory adaptive` hands a particle up from newtonian to post_newtonian where its margin, the share over GM/(r c^2)
+(the edge's PHI_OVER_C2 term), falls past 1, and back down where it recovers; the parent is post_newtonian where the
+world holds an unbent pull in three axes, special where it holds none, and none where the pull is bent (an inverse-cube
+law has no post-Newtonian expansion in the tree). The state map carries q and p; v is found from p = dL/dv by Newton's
+method from the Newtonian guess, its Jacobian the mass matrix by nested duals. The step is the implicit midpoint rule
+(the Lagrangian is not separable). Reason: the hand-over from Newton to the first post-Newtonian order is the
+cheapest real jump of the theory tree that a gravitating world meets, and the EIH Lagrangian is the textbook form
+(Landau and Lifshitz, The Classical Theory of Fields, section 106).
+
+S3. The gravitation row takes an optional `reach R` (a length) for a bent power: U = -G m_a m_b / r (R / r)^(n-2) /
+(n - 1), so at r = R the bent pull equals Newton's. R was fixed at 1 m (fields.REACH), which makes a bent pull vanish at
+astronomical distances (by (1 m / 5e10 m)^1 = 2e-11 for n = 3). The default stays 1 m. Recorded as a re-opening of
+A5.3 in docs/notes/tier_notes/tier5.md (item 23). Reason: the reach is the scale at which the two laws are compared; a
+world must choose it, as it chooses G.
+
+S4. A `space` shot of a scene with no wire is drawn by viz/film/bodies.py: the particles of the action world as lit
+spheres with their trails, under the same camera lines (orbit, follow, look_at, ease) with particles as targets, and a
+badge read from the run (the time, each moving particle's speed, its distance from the heaviest particle, its theory
+and margin). A world of four axes is drawn as a projection: the x-w plane turns once in 40 film seconds and w is
+dropped. No grammar changed: the shot's rows are the space layout's. Reason: the space layout already says "a 3D
+film"; the back end for particles is its second case. The sizes of the spheres are pictures.
+
+S5. Störmer-Verlet is chosen when M does not depend on q. The test was T0 = 0 (T's part with no velocity), which
+refuses a world with a held particle that moves (its place_by makes T0 a function of t alone). The test is now
+dT0/dq_k = 0 for each coordinate, by one dual each. Recorded as a re-opening of A10.9 in
+docs/notes/tier_notes/tier10.md. Reason: a held particle's kinetic energy is a function of time; it does not touch
+the equations of motion, and the implicit midpoint rule cost ten times the step.
+
+S6. The planets of the showcase are held on circles (`place_by`), at the periods and masses of PSR B1257+12
+(simulation/datasets/psr_b1257.py, Konacki and Wolszczan 2003), the radii by Kepler's third law from the periods and
+the pulsar's canonical 1.4 M_sun. The eccentricities (0.0186, 0.0252) and the planets' pulls on the pulsar are left
+out: the largest m/M is 2.8e-5. The masses are written as nominal lets with the dataset named; the phases and the
+probe are the scenario's own.
+
+S7. The twins. SLINGSHOT_TO_LICH_TWIN_INVERSE_CUBE bends gravitation to 1/r^3 with R = aB (Poltergeist's circle), the
+planets on circles at the bent law's rates, the probe started as in the original. FOUR_AXES_LICH puts the planets in
+four axes at the speeds that hold them in three; its twin is 1/r^3 in three axes, not 1/r^2 in four, because 1/r^2 in
+four axes is refused by Gauss's law (A1.14), and because the twin then shows that the law, not the extra axis, takes
+the orbits away.
+
+S8. Known issues left open. (a) The handover log's share of p^2/2m (handover.py, entry["kinetic"]) counts the axes as
+len(p) // len(names), wrong when held particles have no coordinates; it labels a display number only. (b) The theory
+map's crossing line prints the parameter value beside the symbol of the term whose margin crossed, which reads as v/c
+where it is GM/(r c^2). (c) At a step of 10 s the integrator's error near periapsis, about (h/tau)^2/24 with tau = r/v
+of 900 s, is 5e-6, the size of the post-Newtonian terms (3e-6): the run reports Richardson's estimate beside the
+shift, and a run that resolves the shift needs an adaptive step, not in the action's rows yet.
