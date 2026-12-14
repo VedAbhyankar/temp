@@ -5182,11 +5182,9 @@ class Scene(
                 obj.spins = [self._spin(obj, *obj.start_spin, "start")]
             obj.phases = [self._phase(obj, x, v, "start")]
             self._traces[obj.id] = Trace(self._axes)
-            self._record(obj)
-        # A0.24: a World made while the scene was reset (a reading above asks for one) steps the particles the loop
-        # just replaced; the next step makes it afresh from the fresh ones. Without this a reset scene's bodies with a
-        # mass stood still: the World moved the old particles, and the traces read the new ones
-        self._world = None
+        self._world = None  # A0.24: the World is made from the fresh particles, every body at its start, before a
+        for obj in self._objects.values():  # record reads an acceleration from it (one made inside the loop
+            self._record(obj)  # above held the later bodies' particles of the run before, at their places at its end)
         self._apply_due_changes()
         for watch in self._watches:
             self._occurrences[watch], self._calculator_moments[watch] = [], []

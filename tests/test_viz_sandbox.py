@@ -455,3 +455,14 @@ def test_a_later_tiers_page_and_overlay_join_the_sandbox(window):
     drawn.clear()
     window.plane.grab()
     assert not any(kind == "paint" for kind, _ in drawn)
+
+
+def test_a_program_first_plays_at_the_speed_that_shows_its_run_in_seconds(window):
+    """Coulomb's balance stops at 10 µs: at 1× its run would pass in 10 µs of play, so the window first plays it at
+    1e-6×, 10 s of play. A run of 5 to 20 s at 1× keeps 1× (viz.clock.paced_speed)."""
+    from viz.clock import paced_speed
+
+    assert [paced_speed(h) for h in (1e-5, 0.15, 10.0, 40.0, 618300.0)] == [1e-6, 0.02, 1.0, 5.0, 50000.0]
+    corpus = ROOT / "tests" / "language" / "corpus"
+    assert window.open_program(corpus / "tier11a" / "COULOMBS_BALANCE.scene")
+    assert window.speed == 1e-6 and window.time_bar.speed.currentText() == "1e-06\u00d7"

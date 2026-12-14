@@ -572,8 +572,27 @@ class Systems:
         path = [(ph.q[coordinate], ph.p[coordinate]) for _, ph, _ in record.history]
         qs = [q for q, _ in path]
         ps = [p for _, p in path]
-        q_lo, q_hi = _padded(min(qs), max(qs))
-        p_lo, p_hi = _padded(min(ps), max(ps))
+        q_lo, q_hi = _snapped(*_padded(min(qs), max(qs)))
+        p_lo, p_hi = _snapped(*_padded(min(ps), max(ps)))
+        held = tuple(v for i, v in enumerate(record.phase.q) if i != coordinate) + tuple(
+            v for i, v in enumerate(record.phase.p) if i != coordinate)  # fmt: skip
+        key = (id(record.system), coordinate, cells, q_lo, q_hi, p_lo, p_hi, held,
+               None if _autonomous(record) else record.phase.t)  # fmt: skip
+        grids = self.__dict__.setdefault("_grids", {})  # the grid of H, worked again only when what it reads changes
+        if grids.get(name, (None,))[0] != key:
+            grids[name] = (key, self._hamiltonian_grid(record, coordinate, cells, q_lo, q_hi, p_lo, p_hi))
+        return {
+            "system": name,
+            "coordinate": record.system.coordinates.names[coordinate],
+            "path": path,
+            "q_range": (q_lo, q_hi),
+            "p_range": (p_lo, p_hi),
+            "hamiltonian": grids[name][1],
+            "clouds": [r for r in self.cloud_rows() if r["of"] == name],
+        }
+
+    @staticmethod
+    def _hamiltonian_grid(record, coordinate, cells, q_lo, q_hi, p_lo, p_hi):
         grid = []
         for i in range(cells + 1):
             q = q_lo + (q_hi - q_lo) * i / cells
@@ -587,15 +606,7 @@ class Systems:
                 except SingularMassError:  # A10.3: no H where the mass matrix fails
                     row.append(None)
             grid.append(row)
-        return {
-            "system": name,
-            "coordinate": record.system.coordinates.names[coordinate],
-            "path": path,
-            "q_range": (q_lo, q_hi),
-            "p_range": (p_lo, p_hi),
-            "hamiltonian": grid,
-            "clouds": [r for r in self.cloud_rows() if r["of"] == name],
-        }
+        return grid
 
     def trajectory(self, name):
         """A system's run as the scene logged it, one row a step: the time, every coordinate
@@ -691,6 +702,24 @@ def _flat(place):
 def _padded(lo, hi):
     pad = 0.25 * (hi - lo) or 0.25 * max(abs(lo), 1.0)
     return lo - pad, hi + pad
+
+
+def _snapped(lo, hi):
+    """(lo, hi) widened outward to whole multiples of the power of two at or below a quarter of the span: a path that
+    grows widens the phase plane by whole steps, so its grid of H is worked again a few times a swing, and every
+    frame of play reads the same grid between."""
+    unit = 2.0 ** math.floor(math.log2((hi - lo) / 4.0)) if hi > lo else 1.0
+    return math.floor(lo / unit) * unit, math.ceil(hi / unit) * unit
+
+
+def _autonomous(record):
+    """Whether the system's H reads no time: H at the state now, at its time and a second later, is the same."""
+    phase = record.phase
+    try:
+        return record.system.hamiltonian(phase.q, phase.p, phase.t) == record.system.hamiltonian(
+            phase.q, phase.p, phase.t + 1.0)  # fmt: skip
+    except (SingularMassError, ArithmeticError, ValueError, TypeError):
+        return False
 
 
 def _energy_scale(record):

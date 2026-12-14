@@ -140,13 +140,14 @@ class Clock:
         self.speed = speed
         self._speed_by_hand = True
 
-    def choose_speed(self):
+    def choose_speed(self, known=True):
         """The speed a scene opens with: the run to its stop (the horizon, from the preview) plays in about
         PLAY_WALL_S seconds, at 1, 2 or 5 times a power of ten, whether the run lasts nanoseconds or years; 1x where
-        it lasts PLAY_WALL_RANGE already, or has no stop. A speed set by hand is kept."""
+        it lasts PLAY_WALL_RANGE already, or has no stop, or while the run's length is not `known` (the speed fitted
+        to the scene before is not kept). A speed set by hand is kept."""
         if getattr(self, "_speed_by_hand", False):
             return
-        horizon = abs(self.horizon) if self.scene.stop is not None and self.horizon else 0.0
+        horizon = abs(self.horizon) if known and self.scene.stop is not None and self.horizon else 0.0
         self.speed = paced_speed(horizon)
         self.time_bar.show_speed(self.speed)
 
@@ -390,7 +391,7 @@ class Clock:
         if view is self.track:
             extents = {body["id"]: record.extents(body["id"], t)[0] for body in shown["objects"]}
             strobe = self._recorded_strobe(record, t)
-            view.show_state(shown, self._base_watches, strobe, self.selected, extents)
+            view.show_state(shown, self._base_watches, strobe, self.selected, self.track_extents(extents))
         else:
             paths = {body["id"]: record.path(body["id"], t) for body in shown["objects"]}
             view.show_state(shown, self._base_watches, paths, {}, self._recorded_strobe(record, t),

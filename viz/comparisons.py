@@ -152,6 +152,7 @@ class Comparisons:
         if not quiet:
             self.horizon = 1.0
             self.preview_extents = {}
+            self.choose_speed(known=False)  # 1× until the run's length is known
         if self.scene.stop is None:
             return
         if saved is not None and not quiet and self._preview_saved(saved):
@@ -161,14 +162,18 @@ class Comparisons:
 
         limit = preview_limit(scene)
 
-        def run():
+        def run(cancelled=None):
+            def compare():
+                return readings.compare_step_sizes(scene, [scene.step_size], limit, snapshots=SNAPSHOTS,
+                                                   cancelled=cancelled)
+
             if key is None:
-                [run] = readings.compare_step_sizes(scene, [scene.step_size], limit, snapshots=SNAPSHOTS)
+                [run] = compare()
             else:  # the preset as built: its run is the preset's, from the cache
                 [run] = run_cache.cached(
                     f"preview {key}",
                     {"step_size": str(scene.step_size.value), "snapshots": SNAPSHOTS, "limit": str(limit.value)},
-                    lambda: readings.compare_step_sizes(scene, [scene.step_size], limit, snapshots=SNAPSHOTS),
+                    compare,
                 )
             if run["scene"].prescribed_paths():  # recorded play shows the paths as the simulation read them (viz.recorded_play)
                 run = {**run, "samples": readings.prescribed_samples(run["scene"])}
@@ -192,8 +197,10 @@ class Comparisons:
             self._preview_done.done.connect(self._preview_arrived)
 
         def work():
-            try:
-                found = run()
+            try:  # a preview of a scene no longer shown is given up between two stretches of its run
+                found = run(cancelled=lambda: generation != self._preview_generation)
+            except readings.RunCancelled:
+                found = None
             except (ValidationError, *REFUSED) as reason:
                 logger.info("no preview of the run: %s", reason)
                 found = None
@@ -207,6 +214,18 @@ class Comparisons:
                 threading.Thread(target=work, name="preview", daemon=True).start()
 
         QTimer.singleShot(PREVIEW_DELAY_MS, begin)  # clicks in quick succession run one preview
+
+    def track_extents(self, extents):
+        """A line's extents of each body ({id: (low, high)}), widened to the whole preview run: the track is fitted to
+        the run from its start and holds still as the bodies move."""
+        widened = dict(extents)
+        for body_id, axes in self.preview_extents.items():
+            if axes:
+                low, high = axes[0]
+                if body_id in widened:
+                    low, high = min(low, widened[body_id][0]), max(high, widened[body_id][1])
+                widened[body_id] = (low, high)
+        return widened
 
     def _rerecord(self):
         """An edit was made, so the preview run of the scene as it was is no longer its future. A scene at its start
@@ -254,7 +273,7 @@ class Comparisons:
                     largest[role] = max(largest[role], max(math.sqrt(sum(v * v for v in row)) for row in zip(*columns)))
         for view in (self.plane, self.solid):
             view.seed_scales(largest["v"], largest["a"])
-        if copy.axes >= 1:  # a line too: its view is fitted to the whole run, not to the path so far
+        if copy.axes >= 1:  # a line too: its track is fitted to the whole run from the start
             for body in copy.objects():
                 trace = copy.trace(body.id)
                 self.preview_extents[body.id] = [
@@ -274,7 +293,7 @@ class Comparisons:
             return False
         self.horizon = stop.value
         self.choose_speed()
-        if self.scene.axes > 1:
+        if self.scene.axes >= 1:  # a line too
             for body in self.scene.objects():
                 places = [
                     [c[0] for c in frame["x"][body.name]]

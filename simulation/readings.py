@@ -552,17 +552,24 @@ def calculator_curve(scene, object_id, times):
 SNAPSHOT_CHUNK = 64  # steps between two snapshot moments, before thinning
 
 
-def compare_step_sizes(scene, step_sizes, limit=COMPARISON_LIMIT, snapshots=0):
-    """The scene from its start, run at each step size to its stop (or to
-    `limit`): one record per step size, each holding the copy that ran. The
-    scene itself does not move.
+class RunCancelled(Exception):
+    """A compared run given up between two stretches: the window that asked for it shows another scene now."""
+
+
+def compare_step_sizes(scene, step_sizes, limit=COMPARISON_LIMIT, snapshots=0, cancelled=None):
+    """The scene from its start, run at each step size to its stop (a stop at a time however late; a watch to
+    `limit` at most): one record per step size, each holding the copy that ran. The scene itself does not move.
 
     snapshots: if above zero, each record also holds "snapshots", [(n, copy), ...]: full copies of the run
     after n steps, at most `snapshots` of them, n rising (every other one is dropped, and the spacing
     doubled, when they would pass that number, so the memory stays bounded). A window restores one to
-    reach a moment of the run without stepping from the start."""
+    reach a moment of the run without stepping from the start. The run goes in stretches then, and
+    `cancelled`, a function of no argument, is asked after each: True raises RunCancelled."""
     if scene.stop is None:
         raise ValueError("comparing step sizes needs a stop: a moment, or a watch to wait for")
+    stop = scene.stop
+    if isinstance(stop, Quantity) and stop.dimension == SECOND and stop.value > limit.value:
+        limit = stop  # a stop at a time is reached, however late: the limit ends a wait for a watch that never comes
     runs = []
     for step_size in step_sizes:
         copy = scene.copy()
@@ -570,7 +577,7 @@ def compare_step_sizes(scene, step_sizes, limit=COMPARISON_LIMIT, snapshots=0):
         copy.set_step_size(require(step_size, SECOND, "a step size"))
         kept = []
         if snapshots > 0:
-            stopped = _run_with_snapshots(copy, limit, snapshots, kept)
+            stopped = _run_with_snapshots(copy, limit, snapshots, kept, cancelled)
         else:
             stopped = copy.run(limit=limit)
         runs.append(
@@ -586,22 +593,29 @@ def compare_step_sizes(scene, step_sizes, limit=COMPARISON_LIMIT, snapshots=0):
     return runs
 
 
-def _run_with_snapshots(copy, limit, most, kept):
+def _run_with_snapshots(copy, limit, most, kept, cancelled=None):
     """copy.run(limit), in stretches of equal numbers of steps (the steps are the run's own: a run in stretches
-    is the run), with a copy of the scene kept after each stretch, thinned to at most `most` (see compare_step_sizes)."""
+    is the run), with a copy of the scene kept after each stretch, thinned to at most `most` (see compare_step_sizes).
+    A scene with no body of its own (an action system's, a gas's) runs in the same stretches and keeps no copy: a
+    copy is counted by the steps of a body's trace."""
     if copy.step_size.value <= 0.0:  # a run backward is not played from a recording (viz.recorded_play)
         return copy.run(limit=limit)
     every = SNAPSHOT_CHUNK
     first = copy.objects()[0].id if copy.objects() else None
     while True:
-        before = len(copy.trace(first).time) if first is not None else 0
+        before = len(copy.trace(first).time) if first is not None else copy.time.value
         stretch = copy.time + every * copy.step_size
         stopped = copy.run(limit=stretch if stretch.value < limit.value else limit)
-        if copy.stopped or copy.time.value >= limit.value or first is None:
+        if copy.stopped or copy.time.value >= limit.value:
             return stopped
-        if len(copy.trace(first).time) == before:  # no step was taken: the run cannot go on in stretches
+        now = len(copy.trace(first).time) if first is not None else copy.time.value
+        if now == before:  # no step was taken: the run cannot go on in stretches
             return copy.run(limit=limit)
-        kept.append((len(copy.trace(first).time), copy.copy()))
+        if cancelled is not None and cancelled():
+            raise RunCancelled(f"the run was given up at {copy.time}")
+        if first is None:
+            continue
+        kept.append((now, copy.copy()))
         if len(kept) > most:
             del kept[1::2]
             every *= 2

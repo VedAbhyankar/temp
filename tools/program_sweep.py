@@ -80,7 +80,8 @@ def wait_for_preview(app, window, limit=60.0):
 
 
 def _trace_points(scene):
-    """Every place each moving body took, as tuples of its first (up to three) axes."""
+    """Every place each moving body took, and each rider of a prescribed path, as tuples of its first (up to three)
+    axes."""
     points = []
     for body in scene.objects():
         if getattr(body, "static", False):
@@ -91,6 +92,13 @@ def _trace_points(scene):
         if columns and columns[0]:
             stride = max(1, len(columns[0]) // 400)
             points += [tuple(c[i] for c in columns) for i in range(0, len(columns[0]), stride)]
+    from simulation import prescribed
+
+    for entry in scene.prescribed_paths().values():  # a rider on a prescribed path is no body and keeps no trace
+        if not entry.still:
+            places = prescribed.trace(scene, entry)
+            stride = max(1, len(places) // 400)
+            points += [tuple(place[:3]) for place in places[::stride]]
     return points
 
 
@@ -115,13 +123,17 @@ def _projector(window):
 
 
 def _measure_fill(project, width, height, points):
+    """(fill, in view); the fill is None where nothing moves (no body, or a path within one pixel: a spectrum, a
+    field, a block that holds), since it measures a motion."""
     if not points:
-        return 0.0, True
+        return None, None
     pixels = [project(p) for p in points]
     xs, ys = [p[0] for p in pixels], [p[1] for p in pixels]
     fill = (max(xs) - min(xs)) / width if width else 0.0
     if height:
         fill = max(fill, (max(ys) - min(ys)) / height)
+    if max(xs) - min(xs) < 1.0 and max(ys) - min(ys) < 1.0:  # the path spans less than a pixel: nothing moves
+        fill = None
     inside = all(-1.0 <= x <= width + 1.0 for x in xs) and (not height or all(-1.0 <= y <= height + 1.0 for y in ys))
     return fill, inside
 
@@ -236,9 +248,14 @@ def run(args):
 
     use_paper(app)
     SandboxWindow.previews_in_background()
-    window = SandboxWindow()
-    window.resize(*SIZE)
-    window.show()
+
+    def fresh_window():
+        made = SandboxWindow()
+        made.resize(*SIZE)
+        made.show()
+        return made
+
+    window = fresh_window()
     signal.signal(signal.SIGALRM, _cut)
     items = programs()
     if args.only:
@@ -260,6 +277,11 @@ def run(args):
             signal.alarm(0)
             row = {"group": group, "program": path.stem, "path": str(path.relative_to(ROOT)),
                    "error": f"{type(failure).__name__}: {failure}"}  # fmt: skip
+        if row.get("error") and ("view" not in row or row["error"].startswith("run to stop cut")):
+            # a run cut by the alarm, or a raise, stops the window inside a step and leaves its scene half stepped
+            # (every later program raised IndexError): the next program opens in a new window
+            window.close()
+            window = fresh_window()
         row["faults"] = faults(row)
         row["sweep_s"] = round(time.perf_counter() - began, 1)
         rows.append(row)

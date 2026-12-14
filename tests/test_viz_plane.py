@@ -348,6 +348,15 @@ def test_a_fitted_plane_shows_the_whole_run_from_its_start(window):
     assert path[-1] == (trace.column("x", 0)[-1], trace.column("x", 1)[-1])
 
 
+
+def test_a_fitted_line_shows_the_whole_run_from_its_start(window):
+    """The car from rest covers 100 m in 10 s: the track is fitted to 0 to 100 m before Play, and holds still as the
+    car moves (it was fitted to the car at its start, 1 m wide, and widened as the run went on)."""
+    assert window.open_program(ROOT / "worlds" / "tier0" / "CAR_FROM_REST.scene")
+    window.refresh()
+    low, high = window.track.visible_range()
+    assert low < 0.0 and high > 100.0
+
 # --- editing in two and three axes ----------------------------------------------------------
 
 

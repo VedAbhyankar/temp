@@ -76,6 +76,21 @@ def test_a_cloud_of_pendulum_states_keeps_its_area_under_verlet():
     assert len(view["path"]) == 101 and len(view["hamiltonian"]) == 25
 
 
+
+def test_the_grid_of_h_is_worked_again_only_when_the_phase_plane_widens():
+    """A pendulum's H reads no time, so a step that keeps its path inside the plane read before reads the same grid;
+    the plane holds the path."""
+    scene = scene_with()
+    scene.add_lagrangian_system("Pendulum", "pendulum", angles(30.0))
+    for _ in range(400):
+        scene.step()
+    first = readings.phase(scene, "Pendulum")
+    scene.step()
+    second = readings.phase(scene, "Pendulum")
+    assert second["hamiltonian"] is first["hamiltonian"] and second["q_range"] == first["q_range"]
+    (q_lo, q_hi), qs = second["q_range"], [q for q, _ in second["path"]]
+    assert q_lo < min(qs) and max(qs) < q_hi
+
 def test_verlet_is_refused_the_double_pendulum_and_a_reset_brings_every_system_back():
     scene = scene_with()
     scene.add_lagrangian_system("A", "double pendulum", angles(30.0, -20.0))

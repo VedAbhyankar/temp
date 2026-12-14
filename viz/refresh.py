@@ -180,7 +180,7 @@ class Refresh:
                     low, high = min(low, previewed[0][0]), max(high, previewed[0][1])
                 extents[body.id] = (low, high)
             self.track.show_state(
-                snapshot, watch_rows, self._strobe_marks(), self.selected, extents
+                snapshot, watch_rows, self._strobe_marks(), self.selected, self.track_extents(extents)
             )
             return
         view = {2: self.plane, 3: self.solid, 4: self.plane}[snapshot["axes"]]
