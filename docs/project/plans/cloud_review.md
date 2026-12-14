@@ -110,3 +110,10 @@ Added on this branch after the merge:
   the nominal compression. Before, it was the midpoint of the range. When the ranges grew to centimetres, the
   midpoint pushed particles that were apart.
 - `ContactSpring.rub` gets |w| from squares. Before, w . w of ranged components went below zero at the first touch.
+
+Runs, from the reference engine: both worlds keep the momentum (2.7, 0) kg m/s. The taxicab twin runs to 0.8 s.
+Euclid's world is refused at 0.7974 s, where the ranges of its places reach 0.1 m; its stop is now 0.79 s. The
+energy ledger does not close after the first touch (and before it in the taxicab twin). This is an open defect, with
+its likely causes, in `worlds/collision/README.md`. Films: `~/Desktop/renderings/2026-12-14_lattice_blocks_collide/`
+and `..._taxicab/`. In the stills a long caption runs over the readings column.
+
