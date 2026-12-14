@@ -831,6 +831,59 @@ Read this way the run resolves the leading term to 0.03 to 7 per cent of
   3.258 J to 3.62 J by 0.7 s, and the step was refused at 0.7974 s. The nominal push is now the law at the nominal
   compression, zero where the nominal ends are apart; the range is unchanged. The taxicab slope at a kink takes the
   nominal side in the same way (`spring._sign`).
+- Tier 9 (2026-12-15, the same worlds): A9.34, the Stormer-Verlet split. The lattice collision's ledger (kinetic +
+  stored + heat) grew from 3.258 J to 4.26 J by 0.7 s, and to 6.13 J by 0.8 s in the taxicab twin. The cause was
+  measured, on a float copy of the forces that gives the engine's own numbers (3.33 J at 0.4 s, 4.26 J at 0.7 s):
+
+  | Study (contacts 3000 N/m, as merged) | Euclid's world, drift by 0.8 s | Taxicab twin, drift by 0.8 s |
+  |---|---|---|
+  | explicit Euler (the scene's default), dt = 0.2 / 0.1 / 0.05 ms | +1.25 / +0.39 / +0.16 J | +2.87 / +0.78 / +0.30 J |
+  | velocity Verlet, the same three steps | below 1e-4 J at each | -1.3e-3 / +3.5e-4 / +1.2e-3 J |
+  | the split, kinks cut, the same three steps | below 1e-4 J at each | -1.5e-4 / -4.7e-5 / -1.4e-5 J |
+
+  | Study (contacts 20000 N/m, the worlds now) | Euclid's world, drift by 0.8 s | Taxicab twin, drift by 0.8 s |
+  |---|---|---|
+  | explicit Euler, dt = 0.2 / 0.1 / 0.05 ms | +2.10 / +0.64 / +0.27 J | +4.94 / +1.23 / +0.48 J |
+  | velocity Verlet | -3.2e-4 / -2.7e-5 / +1.4e-5 J | +1.8e-3 / +1.1e-3 / +2.1e-4 J |
+  | the split, kinks not cut | -1.6e-4 / -7.9e-5 / +1.3e-5 J | -5.2e-3 / -7.2e-4 / -1.3e-3 J |
+  | the split, kinks cut | (no kinks) | +7.1e-4 / +4.6e-5 / -8.1e-6 J |
+
+  Each term's work against its energy, explicit Euler at 0.2 ms, Euclid's world to 0.8 s, contacts 3000 N/m: Euler's
+  kinetic term $\tfrac12 m |\mathbf a|^2 h^2$ summed is +0.63 J; the bonds' work $\mathbf F(\mathbf x_n)\cdot\Delta\mathbf x$
+  against their energy's change, +0.57 J; the contacts', +0.05 J; the heat's trapezoid against the dissipative forces'
+  work, +0.0004 J (at 20000 N/m: +1.06, +0.76, +0.28 and +0.0004 J). The friction's grip $\kappa \mu N / v_c\,\Delta t$
+  reached 0.26 (0.91 at 20000 N/m), below explicit Euler's limit 2 for a damper; the contact push's $\omega \Delta t$ is
+  0.06 (0.15). The cause: forward Euler on the bonds' and contacts' oscillations, whose energy it multiplies by
+  $1 + \omega^2 h^2$ each step. In the taxicab twin before any touch (0.35 s), the drift is
+  +0.095 J, all of it the bonds' under Euler. Velocity Verlet removes Euler's growth but leaves an error near 1e-3 J
+  that does not fall with the step: $|dx| + |dy|$ has a kink where a component is zero, the force jumps there, and a
+  step across the kink loses a symplectic step's energy bound (its error is first order in the step at each crossing).
+  The exact flow of a potential with kinks keeps the energy: the potential does not depend on time. The twin's growth
+  was the integrator's.
+
+  The fix, the integrator `stormer verlet` (`stepping.SPLIT`): the forces of places alone (springs, contacts' pushes,
+  drives, outside forces) kick, drift, kick; dashpots, the contacts' friction and drag act for half a step before and
+  after, each pair's as the exact flow of its own law with the places held, in one order and then the reverse
+  (Strang's splitting). A dashpot's rate along its line decays as $e^{-b\,g\cdot g\,\kappa\,\tau}$,
+  $\kappa = 1/m_1 + 1/m_2$; the heat is $(r^2 - r'^2)/(2\,g\cdot g\,\kappa)$, at least zero. A contact's sliding
+  decays as $e^{-\kappa c \tau}$, $c = \mu N/\sqrt{|\mathbf w|^2 + v_c^2}$ at the sliding half the flow on; the heat is
+  $|\mathbf w|^2 (1 - f^2)/(2\kappa)$. Each factor lies in $(0, 1]$, so the flow lowers the kinetic energy and the
+  sliding keeps its direction; a negative heat stops the step (A9.34). In a metric with kinks the step is cut where its
+  drift $\mathbf s + \dot{\mathbf s} t + \ddot{\mathbf s} t^2/2$ crosses a kink of a link's length (a root of a quadratic),
+  and each piece takes the branch of its middle (`measured(..., side)`): one smooth law a piece. With the cut the
+  twin's error falls about fourfold when dt halves (above), second order.
+
+  The worlds now step by `integrator stormer_verlet` and run to 0.9 s; their contacts are 20000 N/m (3000 N/m let
+  two particles come 42 mm apart against a reach of 60 mm; now 54 mm). Excluded: meetings (A9.13) under the split,
+  which is refused; a proven bound for the split's error (linear.py's bound writes the three older schemes; the split
+  carries its shadow run's estimate, A9.6).
+
+  Tested by `tests/test_tier9_contacts.py::test_the_split_closes_the_energy_ledger_of_a_bonded_pair_rubbing_on_a_third`
+  and `::test_cutting_the_step_at_taxicab_kinks_makes_the_energy_error_fall_as_dt_squared`.
+
+  Sources: Hairer, Lubich and Wanner, *Geometric Numerical Integration*, 2nd ed. (Springer, 2006), II.5 (splitting
+  and composition) and VIII.4 (non-smooth problems need their switching points located); Strang, *On the construction
+  and comparison of difference schemes*, SIAM J. Numer. Anal. 5 (1968) 506-517.
 
 The velocity-dependent forces and the springs' energy account. The plan set them as re-openings of Tiers 5 and 3. They
 live in Tier 9's own world (physics/oscillation/stepping.py) and the Scene's ledger (A9.18). Tier 5's World and Tier 3's
