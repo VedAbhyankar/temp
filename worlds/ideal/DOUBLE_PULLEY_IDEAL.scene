@@ -1,0 +1,14 @@
+scene "A load lifted by a movable pulley"
+  description "A 2 kg load hangs from a movable pulley; the string runs from the ceiling under it, over a fixed pulley and down to a counterweight of 1.2 kg. The counterweight drops twice as far as the load rises, so it holds the load with half its weight: the coordinate is the load's rise, its mass m_l + 4 m_c = 6.8 kg, its force (2 m_c - m_l) g. The load rises at 0.578 m/s^2, 0.289 m in 1 s, and the counterweight drops 0.578 m. Each real wheel has 2e-4 kg m^2 at a radius of 5 cm: theory reads 5 I/(r^2 (m_l + 4 m_c)) = 0.059 and estimates 0.035 m over the extent of 0.60 m; theory --verify runs the heavy wheels of double_pulley_resolved and measures 0.032 m, at the counterweight at 1 s."
+  no_evidence "an idealized machine with the scenario's own numbers: a string with no mass and no stretch, pulleys with no mass and no friction, no air"
+
+tier 10
+
+axes 2
+step 0.001 s
+planet earth
+theory newtonian
+
+include double_pulley
+
+stop at 1 s

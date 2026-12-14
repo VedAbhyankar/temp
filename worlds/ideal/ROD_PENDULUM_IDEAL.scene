@@ -1,0 +1,14 @@
+scene "A pendulum on an ideal rod"
+  description "A 1 kg bob on an ideal rod of 1 m and 0.3 kg, the rod's mass in two beads, released at rest at 60 degrees. The angle is the one coordinate. The bob passes the bottom at 0.5221 s and 1.5663 s and turns at 1.0442 s, at -60 degrees. The real rod has a stiffness of 10^4 N/m along its length, so sound crosses it at c_s = L sqrt(k/m_rod) = 183 m/s: theory reads v/c_s = 0.0177 at the bottom and estimates 0.034 m over the extent of 1.92 m; theory --verify runs the real rod of rod_pendulum_resolved and measures 0.0075 m, at the bob at 1.671 s."
+  no_evidence "an idealized pendulum with the scenario's own numbers: a rod that does not stretch or bend, its mass in two beads, no air"
+
+tier 10
+
+axes 2
+step 0.0005 s
+planet earth
+theory newtonian
+
+include rod_pendulum
+
+stop at 2 s

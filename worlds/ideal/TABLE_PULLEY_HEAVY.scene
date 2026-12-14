@@ -1,0 +1,14 @@
+scene "A block on a table pulled by a hanging load over a real pulley"
+  description "The machine of TABLE_PULLEY_IDEAL.scene with its string's 0.05 kg spread along 1.18 m and its wheel of 1e-4 kg m^2, which moves as I/r^2 = 0.04 kg more at the string's speed. The string's hanging piece adds its weight to the pull, 0.125 N at the start and more as it lengthens. The block starts at 3.17 m/s^2 and slides 0.575 m in 0.6 s, 0.0147 m short of the ideal block."
+  no_evidence "an idealized machine with the scenario's own numbers: a table with no friction, a uniform string that does not stretch, a wheel with no friction, no air"
+
+tier 10
+
+axes 2
+step 0.001 s
+planet earth
+theory newtonian
+
+include table_pulley_resolved
+
+stop at 0.6 s

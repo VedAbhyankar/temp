@@ -1,0 +1,36 @@
+part "A chain sliding off a table: an ideal chain on one coordinate"
+
+# Ideal form. The table has no friction; its top is the line y = 0 for x <= 0 and its edge is at the origin. The chain
+# has four links of mass/4, a quarter of its length apart. Each link follows the table's path: along the top, then
+# straight down from the edge. The links stay a quarter of the length apart along that path, so the chain's one
+# coordinate `fed`, the path's length from the edge to the leading link, places them all. A link turns the corner
+# at once, with no impact and no swing. The param stiffness describes the real chain (its links' springs): the ideal
+# form reads it only for the resolved form. The edge's small parameter is one over the count of links, 1/4. The
+# resolved form is chain_resolved.
+
+param mass = 0.4 kg in [0.01 kg, 10 kg]
+param length = 1 m in [0.2 m, 5 m]
+param start = -0.05 m in [-1 m, 0 m]
+param speed = 0.5 m/s in [0 m/s, 5 m/s]
+param stiffness = 2000 N/m in [100 N/m, 1000000 N/m]
+
+coordinate fed
+  start start
+  rate speed
+particle Link1
+  mass mass / 4
+  place_by (smaller(fed, 0 m), 0 m - larger(fed, 0 m))
+particle Link2
+  mass mass / 4
+  place_by (smaller(fed - length / 4, 0 m), 0 m - larger(fed - length / 4, 0 m))
+particle Link3
+  mass mass / 4
+  place_by (smaller(fed - length / 2, 0 m), 0 m - larger(fed - length / 2, 0 m))
+particle Link4
+  mass mass / 4
+  place_by (smaller(fed - 3 * length / 4, 0 m), 0 m - larger(fed - 3 * length / 4, 0 m))
+
+idealization links
+  edge chain_links
+  small 1 / 4
+  resolved chain_resolved

@@ -607,6 +607,9 @@ def resolved_lines(path, text, scene, states, extent, precision):
         before, at = apart_until(snap)
         lines.append(f"to impact  {before:.3g} m  (up to the ideal run's first impact at t = {snap:.4g} s; ratio "
                      f"{before / total:.3g})" if at else f"to impact  -  (the first impact at t = {snap:.4g} s)")
+    if who and not apart <= 100.0 * max(extent, total):  # decision I17: a resolved run that left the motion
+        lines.append(f"warning    the resolved run left the motion: {apart:.3g} m apart, over 100 times the extent; "
+                     "its fastest mode may be past the step's limit of stability: take a shorter step")
     return lines
 
 

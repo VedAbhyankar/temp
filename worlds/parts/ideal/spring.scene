@@ -1,0 +1,32 @@
+part "A load on an ideal spring"
+
+# Ideal form. The spring has no mass and obeys Hooke's law, F = -k x, at every stretch. The load slides on a
+# frictionless table along the spring's line: one coordinate, the stretch x, eliminates the table's push. The params
+# m_spring and cubic describe the real spring (its mass, and the cubic term of its force, -k x - k3 x^3): the ideal
+# form reads them only for its edges. The resolved form is spring_resolved.
+
+param mass = 1 kg in [0.1 kg, 10 kg]
+param stiffness = 40 N/m in [1 N/m, 10000 N/m]
+param rest = 0.5 m in [0.1 m, 2 m]
+param pull = 0.1 m in [0 m, 0.5 m]
+param m_spring = 0.05 kg in [0 kg, 1 kg]
+param cubic = 400 N/m^3 in [0 N/m^3, 100000 N/m^3]
+
+anchor Wall
+  place (0 m, 0 m)
+coordinate stretch
+  start pull
+  rate 0 m/s
+particle Load
+  mass mass
+  place_by (rest + stretch, 0 m)
+potential spring 1 / 2 * stiffness * stretch^2
+
+idealization massless
+  edge spring_mass
+  small m_spring / mass
+  resolved spring_resolved
+idealization linear
+  edge spring_cubic
+  small cubic * stretch^2 / stiffness
+  resolved spring_resolved

@@ -1127,29 +1127,32 @@ class ActionSystem(LagrangianSystem):
                 g = [_number(x) for x in self.g_values([_number(x) for x in end.q], _number(end.t), self.p(False))]
                 closes = [k for k, (_n, kind) in enumerate(self.holds)
                           if kind == "unilateral" and k not in active and g[k] < -1e-12]
+                # decision I13: a held set with a corner (max(y, x) >= 0) opens where the motion passes the corner;
+                # its g rises above 0 along the held branch, and the constraint lets go there, unprojected
+                opened = [k for k in active if self.holds[k][1] == "unilateral" and g[k] > 1e-9]
                 lets_go = []
                 if active:
                     self.accelerations([_number(x) for x in end.q], [_number(x) for x in end.q_dot], end.t)
                     lets_go = [k for k in active if self.holds[k][1] == "unilateral" and self.multipliers[k] < 0.0]
                 self.active = set(active)
-                return end, closes, lets_go
+                return end, closes, lets_go, opened
 
-            end, closes, lets_go = event(left)
-            if not closes and not lets_go:
+            end, closes, lets_go, opened = event(left)
+            if not closes and not lets_go and not opened:
                 out.append(self.to_phase(self._project(end, sorted(active))))
                 return out
             lo, hi = 0.0, left
             for _k in range(60):
                 mid = 0.5 * (lo + hi)
-                _e, c, l = event(mid)
-                if c or l:
+                _e, c, l, o = event(mid)
+                if c or l or o:
                     hi = mid
                 else:
                     lo = mid
                 if hi - lo <= 1e-12 * max(left, 1e-300):
                     break
-            end, closes, lets_go = event(hi)
-            end = self._project(end, sorted(active))
+            end, closes, lets_go, opened = event(hi)
+            end = self._project(end, sorted(active - set(opened)))
             if closes:  # the impact law: perfectly inelastic on the closing constraints, the held ones kept
                 q, v = list(end.q), list(end.q_dot)
                 before = self._energy(q, v, end.t)

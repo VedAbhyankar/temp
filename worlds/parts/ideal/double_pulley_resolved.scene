@@ -1,0 +1,23 @@
+part "A load on a movable pulley: an ideal string over two heavy wheels"
+
+# Resolved form of double_pulley. Each wheel has the moment of inertia I and turns with the string, with no slip. The
+# string's piece from the ceiling to the movable pulley is at rest, so the movable wheel rolls up it: omega = v/r, with
+# v the load's speed. The string past the movable wheel moves at 2 v, so the fixed wheel turns at omega = 2 v/r. The
+# two wheels hold 1/2 I (v/r)^2 + 1/2 I (2 v/r)^2 = 5/2 I v^2/r^2, a mass of 5 I/r^2 at the load's speed.
+
+param m_load = 2 kg in [0.1 kg, 10 kg]
+param m_counter = 1.2 kg in [0.1 kg, 10 kg]
+param inertia = 0.0002 kg m^2 in [0 kg m^2, 0.01 kg m^2]
+param radius = 0.05 m in [0.02 m, 0.5 m]
+
+coordinate lift
+  start 0 m
+  rate 0 m/s
+particle Load
+  mass m_load
+  place_by (-2 * radius, lift - 1 m)
+particle Counter
+  mass m_counter
+  place_by (radius, -0.5 m - 2 * lift)
+
+lagrangian wheels 5 / 2 * inertia / radius^2 * dot(Load.v, Load.v)

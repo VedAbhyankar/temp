@@ -1,0 +1,32 @@
+part "A block on a table pulled over a pulley by a hanging load: an ideal string and pulley"
+
+# Ideal form. The table has no friction; its top is the line y = 0, and its edge is at the origin, where an ideal
+# pulley of radius r turns the string down. The string has no mass and does not stretch: the block's pull along the
+# table equals the load's drop, a holonomic constraint that the coordinate `pulled` eliminates. The block slides on
+# the top and the load hangs a radius past the edge. The params m_string and inertia describe the real string and
+# wheel: the ideal form reads them only for its edges. The resolved form is table_pulley_resolved.
+
+param m_block = 1 kg in [0.1 kg, 10 kg]
+param m_load = 0.5 kg in [0.1 kg, 10 kg]
+param m_string = 0.05 kg in [0 kg, 1 kg]
+param inertia = 0.0001 kg m^2 in [0 kg m^2, 0.01 kg m^2]
+param radius = 0.05 m in [0.02 m, 0.5 m]
+
+coordinate pulled
+  start 0 m
+  rate 0 m/s
+particle Block
+  mass m_block
+  place_by (-0.8 m + pulled, 0 m)
+particle Load
+  mass m_load
+  place_by (radius, -0.3 m - pulled)
+
+idealization massless_string
+  edge string_mass
+  small m_string / (m_block + m_load)
+  resolved table_pulley_resolved
+idealization massless_pulley
+  edge pulley_inertia
+  small inertia / (radius^2 * (m_block + m_load))
+  resolved table_pulley_resolved

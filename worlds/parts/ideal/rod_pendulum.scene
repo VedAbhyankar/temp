@@ -1,0 +1,33 @@
+part "A pendulum on an ideal rod"
+
+# Ideal form. The rod does not stretch or bend: the pivot, the rod and the bob turn as one, a holonomic constraint
+# that the angle `swing` eliminates. The rod's mass m_rod is in two beads of m_rod/2 at a third and two thirds of
+# its length, which turn with the bob. The param stiffness describes the real rod (its stiffness along its length,
+# k = E A / L): the ideal form reads it only for its edge, through the speed of sound along the rod,
+# c_s = L sqrt(k / m_rod). The resolved form is rod_pendulum_resolved.
+
+param mass = 1 kg in [0.1 kg, 10 kg]
+param m_rod = 0.3 kg in [0.01 kg, 5 kg]
+param length = 1 m in [0.2 m, 5 m]
+param release = 60 deg in [0 deg, 170 deg]
+param stiffness = 10000 N/m in [100 N/m, 10000000 N/m]
+
+anchor Pivot
+  place (0 m, 0 m)
+coordinate swing
+  start release
+  rate 0 rad/s
+particle Bead1
+  mass m_rod / 2
+  place_by (length / 3 * sin(swing), 0 m - length / 3 * cos(swing))
+particle Bead2
+  mass m_rod / 2
+  place_by (2 * length / 3 * sin(swing), 0 m - 2 * length / 3 * cos(swing))
+particle Bob
+  mass mass
+  place_by (length * sin(swing), 0 m - length * cos(swing))
+
+idealization rigid
+  edge sound
+  small norm(Bob.v) / (length * sqrt(stiffness / m_rod))
+  resolved rod_pendulum_resolved

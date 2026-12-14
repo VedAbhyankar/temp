@@ -1,0 +1,14 @@
+scene "A chain of four links sliding off a table"
+  description "The chain of CHAIN_IDEAL.scene as four free links joined by springs of 2000 N/m that pull and do not push, on a table that only pushes. The leading link leaves the edge at 0.100 s moving along the top at 0.5 m/s and flies 0.058 m out from the face; the link behind pulls it back, and it strikes the face at 0.350 s, an impact that takes 0.075 J. The second link leaves the edge at 0.424 s, 0.032 s after the ideal one, and flies 0.149 m out. Less of the chain hangs below the edge, so at 0.6 s the last link is 0.121 m behind the ideal chain's."
+  no_evidence "an idealized chain with the scenario's own numbers: four links on springs that only pull, a table with no friction, no air"
+
+tier 10
+
+axes 2
+step 0.001 s
+planet earth
+theory newtonian
+
+include chain_resolved
+
+stop at 0.6 s

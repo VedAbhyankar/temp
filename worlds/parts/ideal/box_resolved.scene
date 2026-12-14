@@ -1,0 +1,39 @@
+part "A box on an incline: four corners on stiff springs"
+
+# Resolved form of box. The box's mass is in four corners of mass/4, each a free particle. Six springs of stiffness k
+# join them: the four edges, of length `side` at rest, and the two diagonals, of length side sqrt(2). The diagonals
+# hold the square's shape against shear. Front and Back rest on the plane, which has no friction and only pushes
+# (a unilateral constraint through the origin for each). At the start every spring is at its length at rest and
+# every corner moves at the same speed along the slope, so the weight of the top corners presses the box onto the
+# plane and sets it ringing.
+
+param mass = 2 kg in [0.1 kg, 10 kg]
+param side = 0.2 m in [0.02 m, 1 m]
+param slope = 30 deg in [5 deg, 60 deg]
+param speed = 0.5 m/s in [0 m/s, 5 m/s]
+param stiffness = 20000 N/m in [100 N/m, 10000000 N/m]
+
+particle Front
+  mass mass / 4
+  place (0 m, 0 m)
+  velocity (speed * cos(slope), 0 m/s - speed * sin(slope))
+particle Back
+  mass mass / 4
+  place (0 m - side * cos(slope), side * sin(slope))
+  velocity (speed * cos(slope), 0 m/s - speed * sin(slope))
+particle TopFront
+  mass mass / 4
+  place (side * sin(slope), side * cos(slope))
+  velocity (speed * cos(slope), 0 m/s - speed * sin(slope))
+particle TopBack
+  mass mass / 4
+  place (side * sin(slope) - side * cos(slope), side * cos(slope) + side * sin(slope))
+  velocity (speed * cos(slope), 0 m/s - speed * sin(slope))
+constraint plane_front Front.x * sin(slope) + Front.y * cos(slope) at_least 0 m
+constraint plane_back Back.x * sin(slope) + Back.y * cos(slope) at_least 0 m
+potential bottom 1 / 2 * stiffness * (distance(Front, Back) - side)^2
+potential top 1 / 2 * stiffness * (distance(TopFront, TopBack) - side)^2
+potential front 1 / 2 * stiffness * (distance(Front, TopFront) - side)^2
+potential back 1 / 2 * stiffness * (distance(Back, TopBack) - side)^2
+potential diagonal1 1 / 2 * stiffness * (distance(Front, TopBack) - sqrt(2) * side)^2
+potential diagonal2 1 / 2 * stiffness * (distance(Back, TopFront) - sqrt(2) * side)^2

@@ -291,3 +291,184 @@ def test_a_spring_hands_over_with_its_force_and_peaks_below_c():
     # against the exact start (A = 1 m from rest) the Newtonian stretch's model error shows, within the share 0.01
     exact = math.sqrt(1.0 - 1.0 / (1.0 + 0.5e17 / c**2) ** 2)
     assert 1e-5 < abs(peak / c - exact) < 0.01 * exact
+
+
+# ---- ideal parts (docs/project/plans/action_language.md, section 8) -------------------------------------------------
+
+
+def _verified(name):
+    """theory --verify on worlds/ideal/NAME.scene: (estimated m, measured m), read from its lines."""
+    from simulation.language import regime
+    text, checked = regime.verify_for_program(ROOT / f"worlds/ideal/{name}.scene")
+    assert not checked.errors
+    lines = {line.split()[0]: line.split()[1] for line in text.splitlines() if line.split()}
+    return float(lines["estimated"]), float(lines["measured"])
+
+
+def _turns(name, particle, axis):
+    """The times at which a particle of worlds/ideal/NAME.scene turns along an axis (parabola through three samples)."""
+    from simulation.language import regime
+    path = ROOT / f"worlds/ideal/{name}.scene"
+    made = language_run.run(pipeline.check(path.read_text(), file=str(path)).form)
+    track = regime._named_track(made.scene)[particle]
+    out = []
+    for (t0, a), (t1, b), (_t2, c) in zip(track, track[1:], track[2:]):
+        a, b, c = a[axis], b[axis], c[axis]
+        if (b - a) * (c - b) < 0:
+            out.append(t1 + (a - c) / (2.0 * (a - 2.0 * b + c)) * (t1 - t0))
+    return out
+
+
+def test_the_ideal_spring_turns_at_half_its_period_and_the_real_spring_turns_sooner():
+    import math
+    ideal, real = _turns("SPRING_IDEAL", "Load", 0), _turns("SPRING_HEAVY_AND_STIFFENING", "Load", 0)
+    assert abs(ideal[0] - math.pi * math.sqrt(1.0 / 40.0)) < 1e-5  # pi sqrt(m/k) = 0.49673 s
+    # the cubic term (frequency up 3 k3 A^2/(8 k) = 3.75%) outweighs the beads' mass (down about m_s/(6 m) = 0.83%)
+    assert 0.48 < real[0] < 0.485 and 0.96 < real[1] < 0.97
+
+
+def test_the_springs_edges_estimate_its_error_within_a_factor_of_two():
+    estimated, measured = _verified("SPRING_IDEAL")
+    assert abs(estimated - (0.05 / 6.0 + 3.0 / 8.0 * 0.1) * 0.2) < 1e-4  # (m_s/(6 m) + 3 k3 A^2/(8 k)) x 0.2 m
+    assert 0.5 < measured / estimated < 2.0
+
+
+def test_the_ideal_rods_edge_reads_the_bobs_speed_over_the_speed_of_sound_along_the_rod():
+    import math
+    from simulation.language import regime
+    inference, checked = regime.for_program(ROOT / "worlds/ideal/ROD_PENDULUM_IDEAL.scene")
+    assert not checked.errors
+    (row,) = [r for r in inference.rows if r[1] == "v/c_s"]
+    # the bob at the bottom: omega^2 = 2 g (1 - cos 60) sum(m r) / sum(m r^2) for the beads of 0.15 kg at 1/3 and
+    # 2/3 m and the bob of 1 kg at 1 m; c_s = L sqrt(k / m_rod) = sqrt(10^4 / 0.3) m/s
+    g = 9.81
+    v = math.sqrt(2.0 * g * 0.5 * 1.15 / (1.0 + 0.15 * 5.0 / 9.0))
+    assert abs(row[2] - v / math.sqrt(1e4 / 0.3)) < 0.0002
+
+
+def test_the_real_rod_stretches_by_its_tension_over_its_stiffness_and_swings_slower():
+    import math
+    from simulation.language import regime
+    path = ROOT / "worlds/ideal/ROD_PENDULUM_STRETCHING.scene"
+    made = language_run.run(pipeline.check(path.read_text(), file=str(path)).form)
+    track = regime._named_track(made.scene)["Bob"]
+    # at the bottom the rod holds the bob's weight and its swing, about m (g + v^2/L) = 20 N, over k = 10^4 N/m
+    assert 0.002 < max(math.hypot(*x) for _, x in track) - 1.0 < 0.0035
+    crossings = [t0 + a[0] / (a[0] - b[0]) * (t1 - t0) for (t0, a), (t1, b) in zip(track, track[1:]) if a[0] * b[0] < 0]
+    assert 0.5225 < crossings[0] < 0.5231  # the ideal rod's bob passes the bottom at 0.52211 s
+
+
+def test_the_rigid_box_slides_as_one_body_and_its_edge_reads_its_speed_over_the_speed_of_sound_across_it():
+    import math
+    from simulation.language import regime
+    inference, checked = regime.for_program(ROOT / "worlds/ideal/BOX_RIGID.scene")
+    assert not checked.errors
+    (row,) = [r for r in inference.rows if r[1] == "v/c_s"]
+    v = 0.5 + 9.82 * math.sin(math.radians(30)) * 0.7  # the box's speed at 0.7 s, from 0.5 m/s at g sin 30
+    assert abs(row[2] - v / (0.2 * math.sqrt(2e4 / 2.0))) < 0.001  # c_s = side sqrt(k / m) = 20 m/s
+    path = ROOT / "worlds/ideal/BOX_RIGID.scene"
+    made = language_run.run(pipeline.check(path.read_text(), file=str(path)).form)
+    track = regime._named_track(made.scene)
+    front, top = track["Front"][-1][1], track["TopFront"][-1][1]
+    assert abs(math.dist(front, top) - 0.2) < 1e-12  # the corners keep their places on the box
+
+
+_EDGE = """scene "A bead slides off a table's edge"
+  no_evidence "a bead on a table with no friction, no air"
+
+tier 10
+
+axes 2
+step 0.001 s
+planet earth
+theory newtonian
+
+particle Bead
+  mass 1 kg
+  place (-0.05 m, 0 m)
+  velocity (1 m/s, 0 m/s)
+constraint table larger(Bead.y, Bead.x) at_least 0 m
+
+stop at 0.1 s
+"""
+
+
+def test_a_bead_held_on_a_tables_top_leaves_the_edge_with_its_speed():
+    from simulation.language import regime
+    made = language_run.run(pipeline.check(_EDGE, file="edge.scene").form)
+    (t, (x, y)) = regime._named_track(made.scene)["Bead"][-1]
+    # decision I13: past the corner the held constraint lets go unprojected; the bead keeps 1 m/s along x and falls
+    # for 0.05 s: y = -g (0.05 s)^2 / 2
+    assert abs(t - 0.1) < 1e-12 and abs(x - 0.05) < 1e-9
+    assert abs(y + 0.5 * 9.82 * 0.05**2) < 2e-5
+    assert not made.scene.lagrangian_component().records["world"].system.impacts
+
+
+def test_the_ideal_chains_pull_steps_up_by_a_quarter_of_its_weight_as_each_link_passes_the_edge():
+    import math
+    from simulation.language import regime
+    inference, checked = regime.for_program(ROOT / "worlds/ideal/CHAIN_IDEAL.scene")
+    assert not checked.errors
+    (row,) = [r for r in inference.rows if r[1] == "1/N"]
+    assert row[2] == 0.25
+    path = ROOT / "worlds/ideal/CHAIN_IDEAL.scene"
+    made = language_run.run(pipeline.check(path.read_text(), file=str(path)).form)
+    track = regime._named_track(made.scene)["Link2"]
+    reached = next(t for t, x in track if x[0] > -1e-9)
+    # the leading link passes the edge at 0.1 s at 0.5 m/s; then g/4 for the quarter length: 0.25 = v t + g t^2 / 8
+    g = 9.82
+    t = (-0.5 + math.sqrt(0.25 + g / 8.0)) / (g / 4.0)
+    assert abs(reached - (0.1 + t)) < 0.0015
+
+
+def test_the_table_pulleys_block_falls_short_of_the_ideal_by_the_strings_and_wheels_inertia():
+    from simulation.language import regime
+    estimated, measured = _verified("TABLE_PULLEY_IDEAL")
+    # m_s/m = 0.05/1.5 and I/(m r^2) = 1e-4/(0.05^2 x 1.5), times the extent (block to load)
+    assert abs(estimated / (0.05 / 1.5 + 1e-4 / (0.0025 * 1.5)) - 1.23) < 0.01
+    assert 0.012 < measured < 0.017
+    path = ROOT / "worlds/ideal/TABLE_PULLEY_IDEAL.scene"
+    made = language_run.run(pipeline.check(path.read_text(), file=str(path)).form)
+    (t, (x, _y)) = regime._named_track(made.scene)["Block"][-1]
+    assert abs(x + 0.8 - 0.5 * (0.5 * 9.82 / 1.5) * t**2) < 2e-4  # a = m2 g / (m1 + m2)
+
+
+def test_the_movable_pulley_halves_the_counterweights_burden_and_its_wheels_slow_it_by_their_share():
+    from simulation.language import regime
+    estimated, measured = _verified("DOUBLE_PULLEY_IDEAL")
+    share = 5.0 * 2e-4 / (0.05**2 * (2.0 + 4.0 * 1.2))  # 5 I/r^2 over m_l + 4 m_c
+    assert abs(estimated / share - 0.597) < 0.002  # the extent: the counterweight's drop and the gap to the load
+    # the counterweight's drop at 1 s, ideal minus heavy: (2 m_c - m_l) g t^2 [1/6.8 - 1/7.2] = 0.0321 m
+    assert abs(measured - 0.4 * 9.82 * (1.0 / 6.8 - 1.0 / 7.2)) < 2e-4
+    path = ROOT / "worlds/ideal/DOUBLE_PULLEY_IDEAL.scene"
+    made = language_run.run(pipeline.check(path.read_text(), file=str(path)).form)
+    track = regime._named_track(made.scene)
+    rise, drop = track["Load"][-1][1][1] + 1.0, -0.5 - track["Counter"][-1][1][1]
+    assert abs(drop - 2.0 * rise) < 1e-12 and abs(rise - 0.5 * 0.4 * 9.82 / 6.8) < 2e-4
+
+
+def test_each_edge_of_the_spring_alone_estimates_its_error_within_a_factor_of_three(tmp_path):
+    from simulation.language import regime
+    text = (ROOT / "worlds/ideal/SPRING_IDEAL.scene").read_text()
+    for binding, share in (("cubic = 0 N/m^3", 0.05 / 6.0), ("m_spring = 0.005 kg", 0.005 / 6.0 + 3.0 / 8.0 * 0.1)):
+        path = tmp_path / "SPRING_ONE_EDGE.scene"
+        path.write_text(text.replace("include spring\n", f"include spring with {binding}\n"))
+        report, checked = regime.verify_for_program(path)
+        assert not checked.errors
+        lines = {line.split()[0]: float(line.split()[1]) for line in report.splitlines()
+                 if line.split()[:1] in (["estimated"], ["measured"])}
+        assert abs(lines["estimated"] - share * 0.2) < 1e-5  # the share times the extent, 0.2 m
+        assert 1.0 < lines["measured"] / lines["estimated"] < 3.0
+
+
+def test_verify_warns_where_the_resolved_run_leaves_the_motion(tmp_path):
+    from simulation.language import regime
+    text = (ROOT / "worlds/ideal/SPRING_IDEAL.scene").read_text()
+    path = tmp_path / "SPRING_LIGHT.scene"
+    # beads of 5e-5 kg on segments of 120 N/m ring at about 2190 rad/s: the step of 1 ms diverges
+    path.write_text(text.replace("include spring\n", "include spring with m_spring = 0.0001 kg\n"))
+    report, checked = regime.verify_for_program(path)
+    assert not checked.errors
+    assert "warning    the resolved run left the motion" in report
+    report, _ = regime.verify_for_program(ROOT / "worlds/ideal/SPRING_IDEAL.scene")
+    assert "warning" not in report.split("ideal parts")[1]
