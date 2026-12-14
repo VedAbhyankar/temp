@@ -1,5 +1,5 @@
 scene "Three slingshots and a dive past a pulsar"
-  description "pending: written from the run"
+  description "A 1000 kg probe flies through the planets of the pulsar PSR B1257+12 (Lich), each held on its measured circle, and takes three gravity assists: Phobetor at 1.40e7 m (28.5 km/s at 1.296e5 s), Poltergeist at 1.37e7 m (46.7 km/s at 5.964e5 s) and Draugr at 2.26e7 m (90.6 km/s at 1.0136e6 s). It then falls to 7.09e8 m from Lich at 720.7 km/s. There GM/(r c^2) passes the run's share of 2e-6, and the probe is handed from Newton to post-Newtonian gravity (EIH) at 1.20715e6 s and back at 1.21024e6 s; the map gives each stretch's model error, the first omitted term (2e-6 on the Newtonian stretches, 3.3e-11 on the post-Newtonian one). It leaves at 109 km/s, 2.19e10 m from Lich, at the run's end."
   no_evidence "the planets of PSR B1257+12 with their measured periods and masses (dataset PSR_B1257), each held on a circle; their phases and the probe are the scenario's own"
 
 tier 10
@@ -74,8 +74,8 @@ caption at 18.2 s "Second assist, Poltergeist: {Probe.speed}."
 caption at 24.2 s "Down to Draugr's circle."
 caption at 29.2 s "Third assist, Draugr, a moon's mass: {Probe.speed}."
 caption at 34.2 s "Falling to Lich: {Probe.distance}, {Probe.speed}."
-caption at 39.2 s "{Probe.theory}. Near Lich GM/(r c²) passes the share of 2 × 10⁻⁶, and the probe is handed to post-Newtonian gravity."
-caption at 49.2 s "Out again, back to Newton. Closest approach {Probe.closest}."
+caption at 43.2 s "{Probe.theory}. Near Lich GM/(r c²) passes the share of 2 × 10⁻⁶, and the probe is handed to post-Newtonian gravity."
+caption at 45.8 s "Out again, back to Newton. Closest approach {Probe.closest}."
 still at 5 s
 still at 10 s
 still at 15.5 s

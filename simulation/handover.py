@@ -114,6 +114,10 @@ def readings(system, phase, start):
         reach = math.dist(x, start[k]) if k < len(start) else 0.0
         reading = {"speed": u, "time": t, "mass": abs(_float(getattr(p, system.masses[k]))), "extent": reach or None,
                    "potential": pulls[k]}
+        if hasattr(p, "c"):
+            reading["light"] = _float(p.c)  # the world's own c (ours unless a `speed_of_light` row sets it)
+        if hasattr(p, "hbar"):
+            reading["hbar"] = _float(p.hbar)  # the world's own hbar (ours unless a `planck` row sets it)
         if hasattr(p, "gm"):
             reading["potential"] += _float(p.gm) / (_float(p.radius) + (x[1] if len(x) > 1 else x[0]))
         out.append(reading)
@@ -156,7 +160,9 @@ def start_theory(system, share):
     places, speeds = _places_and_speeds(system, [_float(x) for x in q], [_float(x) for x in v], 0.0)
     pulls, above = _pulls(system, places), parents(system)
     up = above[0] if above else tree.NEWTONIAN
-    return tuple(tree.NEWTONIAN if margin(tree.NEWTONIAN, {"speed": u, "potential": phi}, share)[0] > 1.0 else up
+    p = system.p(False)
+    own = {"light": _float(p.c)} if hasattr(p, "c") else {}  # the world's own c, where a program sets it
+    return tuple(tree.NEWTONIAN if margin(tree.NEWTONIAN, {"speed": u, "potential": phi, **own}, share)[0] > 1.0 else up
                  for u, phi in zip(speeds, pulls)) or (tree.NEWTONIAN,)
 
 
@@ -199,7 +205,7 @@ def check(record, before):
         goal[k] = target
         crossing = t0 + (m0 - 1.0) / (m0 - m1) * (t1 - t0) if bound is not None and m0 != m1 else t1  # an estimate
         entries.append({"t": crossing, "step": (t0, t1), "subsystem": names[k], "index": k, "from": current,
-                        "to": target, "speed": now[k]["speed"], "beta": now[k]["speed"] / tree.C,
+                        "to": target, "speed": now[k]["speed"], "beta": now[k]["speed"] / now[k].get("light", tree.C),
                         "margins": (m0, m1), "share": share,
                         "correction": None if bound is None else bound.correction,
                         "symbol": None if bound is None else bound.term.parameter.symbol,

@@ -228,7 +228,8 @@ class Coupling:
 def _to_special(state):
     """v = p / sqrt(m^2 + |p|^2/c^2), the inverse of p = gamma m v (Landau and Lifshitz, Fields, section 9)."""
     p, m = state["momentum"], state["mass"]
-    scale = math.sqrt(m * m + sum(c * c for c in p) / (tree.C * tree.C))
+    light = state.get("light", tree.C)  # the world's own c, where a program sets it
+    scale = math.sqrt(m * m + sum(c * c for c in p) / (light * light))
     return dict(state, velocity=[c / scale for c in p], gamma=scale / m)
 
 
@@ -241,7 +242,7 @@ def _to_post_newtonian(state):
     particle in gravitation has the velocity terms of the pairs too, and the runtime solves p = dL/dv by Newton's
     method (simulation/action_world.py, decision S2)."""
     p, m = state["momentum"], state["mass"]
-    square = sum(c * c for c in p) / (m * m * tree.C * tree.C)
+    square = sum(c * c for c in p) / (m * m * state.get("light", tree.C) ** 2)
     return dict(state, velocity=[c / m * (1.0 - 0.5 * square) for c in p], gamma=1.0 + 0.5 * square)
 
 

@@ -61,7 +61,7 @@ def film_dict(form, end_clock: float) -> dict:
 
 # --- the view lines of a space shot ----------------------------------------------------------------------------------
 
-VIEW_WORDS = ("camera", "frame", "split", "table", "plot")
+VIEW_WORDS = ("camera", "frame", "split", "table", "plot", "seen", "box")
 CAMERA_MOVES = ("orbit", "follow", "look_at", "ease")
 EASES = ("in", "out", "in_out")
 _LINE_WORDS = ("radius", "from", "to", "elevation", "offset", "of", "lab", "rest", "frames")  # not a body's name
@@ -212,9 +212,11 @@ def read_view(block, value, name_of):
     camera follow TARGET [offset PLACE]; camera look_at TARGET; camera ease in | out | in_out;
     frame lab | rest of BODY | lab to rest of BODY; split FRAME | FRAME; table frames of BODY;
     plot READING over READING (PLOT_READINGS: an inset of each charge's first reading over the second, up to the
-    clock)."""
+    clock); seen from PLACE (an action world as light shows it at PLACE, beside the lab: each body where its light
+    left it, its colour by the Doppler factor, its clock as read there); box BODY by PLACE (the body drawn as a box of
+    those sides in its own frame, contracted in the lab and turned in the light, Terrell 1959)."""
     view = {"frame": {"from": {"kind": "lab"}, "to": None}, "split": None, "camera": [], "ease": None, "table": None,
-            "plot": None}
+            "plot": None, "seen": None, "boxes": {}}
     problems: list = []
     for construct in block.constructs:
         word = construct.word.text
@@ -275,6 +277,19 @@ def read_view(block, value, name_of):
                 right = line.frame()
                 if right is not None:
                     view["split"] = [left, right]
+        elif word == "seen":
+            if line.need("from") is not None:
+                at = line.quantity("place", "the observer's place")
+                if at is not None:
+                    view["seen"] = list(at)
+        elif word == "box":
+            body = line.target("the body drawn as a box")
+            if body is not None and "body" not in body:
+                line.fail("a box is a body's")
+            elif body is not None and line.need("by") is not None:
+                sides = line.quantity("place", "the box's sides, a vector of lengths")
+                if sides is not None:
+                    view["boxes"][body["body"]] = list(sides)
         elif word == "plot":
             y = line.need(*PLOT_READINGS)
             if y is not None and line.need("over") is not None:

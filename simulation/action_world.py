@@ -1271,7 +1271,7 @@ class ActionSystem(LagrangianSystem):
         """Decision S2: q_dot from p = dL/dq_dot of the first post-Newtonian L, by Newton's method from the Newtonian
         guess M0^-1 (p - b): L's velocity terms beyond the quadratic are of order v^2/c^2 and G M/(r c^2) of it, so
         each iteration gains that factor squared; the iterations stop where the correction is below 4e-16 of |q_dot|
-        (floats), or after four (nested duals and ranges, whose spread the last correction bounds)."""
+        (floats), or after four (nested duals and ranges); a proven v is then widened by its last correction."""
         proven = numbers.is_proven(q)
         mass, offset = self.mass_and_offset(q, t)
         v = linear.solve(mass, [pi - bi for pi, bi in zip(p, offset)])
@@ -1295,7 +1295,9 @@ class ActionSystem(LagrangianSystem):
             scale = max((abs(_number(a)) for a in v), default=0.0) or 1.0
             if not proven and size <= 4e-16 * scale:
                 break
-        return v
+        if proven:  # each v is widened by its last correction: Newton's map contracts by kappa <= (v/c)^2 + 3 G M/(r c^2)
+            v = [_widened(a, c) for a, c in zip(v, correction)]  # < 1/2 in the domain of 1PN, so the root lies within
+        return v  # kappa/(1 - kappa) |c| <= |c| of the last iterate (the contraction mapping theorem)
 
     def powers(self, q, q_dot, t):
         """[(the subsystem or None, P)]: the power each Rayleigh function takes from the motion, P = q_dot . dR/dq_dot
@@ -1334,6 +1336,14 @@ class ActionSystem(LagrangianSystem):
         if self.rayleigh is None:
             return 0.0
         return self.rayleigh(q, q_dot, t, self.p(numbers.is_proven(q)))
+
+
+def _widened(value, correction):
+    """A proven value moved outward by the upper end of |correction| (a Quantity); nested duals are left as they are."""
+    if isinstance(value, Quantity) and isinstance(correction, Quantity):
+        size = max(abs(correction.lower), abs(correction.upper))
+        return value.widened_by(Quantity(size, correction.dimension))
+    return value
 
 
 SPEED_OF_LIGHT = 299792458.0  # m/s, exact (SI 2019)
@@ -1526,8 +1536,9 @@ def _build(world, theory):
     if pn and (gravitation is None or gravitation[1] != 2):  # decision S2: the expansion of GR's inverse square
         raise ValueError("post-Newtonian stepping expands general relativity's weak field about Newton's inverse "
                          "square in three axes: it needs `gravitation on` with our law (A5.3, A1.14 unbent)")
-    if special or pn:
-        params["c"] = Quantity(SPEED_OF_LIGHT, Dimension(1, -1))
+    light = next((t for t in world["terms"] if t["kind"] == "speed of light"), None)
+    if special or pn or light is not None:  # the world's own c where a `speed_of_light` row sets it, else ours
+        params["c"] = quantity(light["data"]["c"]) if light is not None else Quantity(SPEED_OF_LIGHT, Dimension(1, -1))
     by_hand = None
     if hamiltonians:
         def rows_h(q, momenta, t, p):

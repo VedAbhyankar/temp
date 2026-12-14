@@ -304,17 +304,23 @@ def validity_map(scene, world):
         from simulation.language import principles
         return "\n".join(principles.subsystem_lines(world, scene)) if (world.subsystems or record.ledger) else \
             f"map: one theory throughout, {world.theory}; no handover (a world of `theory adaptive` hands over)"
-    rows = [["subsystem", "theory", "from s", "to s", "margin at end"]]
+    rows = [["subsystem", "theory", "from s", "to s", "margin at end", "model error"]]
+    share = getattr(record.system, "share", None)
     by = {}
     for t, name, theory, margin, symbol in record.validity:
         by.setdefault(name, []).append((t, theory, margin, symbol))
     for name, entries in by.items():
-        start = 0.0
+        start, least, least_symbol = 0.0, math.inf, None
         for k, (t, theory, margin, symbol) in enumerate(entries):
+            if margin < least:
+                least, least_symbol = margin, symbol
             if k == len(entries) - 1 or entries[k + 1][1] != theory:
+                # item 72: the stretch's model error, its first omitted term at its largest, share / least margin
+                error = "-" if least == math.inf or not share else \
+                    f"{share / least:.3g} ({least_symbol}, first omitted term)"
                 rows.append([name, theory, f"{start:.6g}", f"{t:.6g}",
-                             "no term read" if margin == math.inf else f"{margin:.4g} ({symbol})"])
-                start = t
+                             "no term read" if margin == math.inf else f"{margin:.4g} ({symbol})", error])
+                start, least, least_symbol = t, math.inf, None
     lines = [table(rows)]
     for h in record.handovers:
         m0, m1 = h["margins"]

@@ -29,7 +29,7 @@ PROJECTION_TURN = 40.0  # film seconds for one turn of the x-w plane in a world 
 TRAIL_POINTS = 1600  # the most points a trail keeps (the run's steps are thinned evenly)
 PALETTE = [(1.0, 0.62, 0.25), (0.35, 0.70, 1.0), (0.55, 1.0, 0.62), (1.0, 0.45, 0.62), (0.80, 0.62, 1.0),
            (1.0, 0.88, 0.40), (0.45, 1.0, 0.95)]
-THEORY_COLOUR = {"newtonian": (150, 200, 255), "post_newtonian": (255, 170, 110), "special": (255, 120, 200)}
+THEORY_COLOUR = {"newtonian": (150, 200, 255), "post_newtonian": (255, 170, 110), "special_relativistic": (255, 120, 200)}
 DAY = 86400.0
 
 
@@ -299,6 +299,8 @@ class BodiesFilm:
         angle = self.angle(time)
         now = self.at(clock)
         camera = self.camera(view, now, u, angle)
+        if view and view.get("seen"):  # what an observer sees beside what is (viz/film/seen.py)
+            return self.seen_frame(time, clock, view, camera)
         self.renderer.draw(camera, self.spheres(now, angle, camera), self.ribbons(clock, angle, now, camera),
                            ground=(-14.0, 2.0, (0.05, 0.08, 0.20), camera.target))  # fmt: skip
         self.last_camera = camera
@@ -310,6 +312,21 @@ class BodiesFilm:
         alpha = min(smooth(age / 0.35), smooth((end - time) / 0.35))
         text = self.quoted(text, clock) if text else text
         return self.paint(image, time, clock, now, angle, text, alpha)
+
+    def seen_frame(self, time, clock, view, camera):
+        from viz.film import seen
+
+        if not hasattr(self, "taus"):
+            self.light = seen.speed_of_light(self)
+            self.taus = seen.proper_times(self)
+        image = seen.frame(self, time, clock, view, camera, None, 0.0)
+        captions = list(self.film.get("captions", []))
+        text = recorder.caption_at(captions, time)
+        age = recorder.caption_age(captions, time)
+        end = min([at for at, _ in captions if at > time] + [self.length])
+        alpha = min(smooth(age / 0.35), smooth((end - time) / 0.35))
+        text = self.quoted(text, clock) if text else text
+        return self.paint(image, time, clock, None, 0.0, text, alpha, badge_too=False)
 
     def badge_lines(self, clock, now, angle):
         lines = [f"t = {clock / DAY:7.3f} days" if self.times[-1] > 5 * DAY else f"t = {clock:9.1f} s"]
@@ -327,7 +344,7 @@ class BodiesFilm:
             lines.append(f"view: x-w plane turned {math.degrees(angle) % 360.0:5.1f}°, w dropped")
         return lines
 
-    def paint(self, image, time, clock, now, angle, text, alpha):
+    def paint(self, image, time, clock, now, angle, text, alpha, badge_too=True):
         from PySide6.QtCore import QRectF
         from PySide6.QtGui import QColor, QPainter
 
@@ -338,10 +355,11 @@ class BodiesFilm:
         moving = [j for j in range(len(self.names)) if not self.held[j] and j != self.centre_body]
         theory = self.theory_at(self.names[moving[0]], clock)[0] if moving and self.theories else "newtonian"
         colour = tuple(c / 255.0 for c in THEORY_COLOUR.get(theory, (150, 200, 255)))
-        heading = {"post_newtonian": "POST-NEWTONIAN STEP", "special": "SPECIAL RELATIVITY"}.get(theory, "THE RUN")
+        heading = {"post_newtonian": "POST-NEWTONIAN STEP", "special_relativistic": "SPECIAL RELATIVITY"}.get(theory, "THE RUN")
         if self.axes == 4:
             heading = "FOUR AXES, PROJECTED"
-        badge(painter, 44 * s, 40 * s, s, heading, colour, self.badge_lines(clock, now, angle))
+        if badge_too:
+            badge(painter, 44 * s, 40 * s, s, heading, colour, self.badge_lines(clock, now, angle))
         if time < TITLE_SECONDS and self.title:
             head, _, tail = self.title.partition(":")
             title_card(painter, w, h, head.strip(), tail.strip(),

@@ -62,8 +62,8 @@ def _ratio(top, bottom):
 
 
 def _per_c2(state):
-    u = state.get("potential")
-    return None if u is None else abs(u) / (C * C)
+    u, c = state.get("potential"), state.get("light", C)  # "light": the world's own c, where a program sets it
+    return None if u is None else abs(u) / (c * c)
 
 
 def _spread(state):
@@ -72,7 +72,7 @@ def _spread(state):
     t, m, size = state.get("time"), state.get("mass"), state.get("extent")
     if t is None or m is None or size is None or m == 0.0 or size == 0.0:
         return None
-    return HBAR * abs(t) / (abs(m) * size * size)
+    return state.get("hbar", HBAR) * abs(t) / (abs(m) * size * size)  # "hbar": the world's own, where bent
 
 
 def _fluctuation(state):
@@ -82,7 +82,7 @@ def _fluctuation(state):
 
 def _over_c(state):
     v = state.get("speed")
-    return None if v is None else abs(v) / C
+    return None if v is None else abs(v) / state.get("light", C)
 
 
 V_OVER_C = Parameter("v/c", "v/c", "the speed over the speed of light", _over_c, 1.0)

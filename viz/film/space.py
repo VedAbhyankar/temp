@@ -486,6 +486,7 @@ def still(make_scene, film, times, out, log=print):
     """Only the frames at `times` (film seconds), saved as PNGs in out/stills."""
     from pathlib import Path
 
+    _platform()  # the offscreen platform has no OpenGL on macOS (as in record)
     recorder.application()
     out = Path(out)
     (out / "stills").mkdir(parents=True, exist_ok=True)
