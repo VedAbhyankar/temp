@@ -117,3 +117,9 @@ energy ledger does not close after the first touch (and before it in the taxicab
 its likely causes, in `worlds/collision/README.md`. Films: `~/Desktop/renderings/2026-12-14_lattice_blocks_collide/`
 and `..._taxicab/`. In the stills a long caption runs over the readings column.
 
+Redone (2026-12-15): the cause of the energy growth was measured (explicit Euler, the scene's default, on the bonds;
+in the taxicab twin also the kinks of |dx| + |dy|). The worlds step by the Stormer-Verlet split (A9.34) to 0.9 s; the
+ledger drifts by -4.0e-4 J (Euclid's, range +-0.025 J) and +7.1e-4 J (taxicab). 3D films by viz/film/lattice_space.py:
+`~/Desktop/renderings/2026-12-15_lattice_blocks_collide_3d/`, `..._taxicab_3d/`, `..._split/`. Details in
+`worlds/collision/README.md`.
+
