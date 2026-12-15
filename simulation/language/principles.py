@@ -1145,6 +1145,12 @@ def report(world, scene=None, names=None):
     stated = str(getattr(getattr(world.form, "tier", None), "stated", "") or "") if world.form is not None else ""
     if stated in CALCULATOR_TIERS:  # decision A11.23: the worlds of a marker body, their figures in the evidence
         sections.append(("The world's own theory", table.keys(CALCULATOR_TIERS[stated])))
+    from simulation.language import principles_late as late
+    if stated in late.ACTIONS:  # decisions A12.4 on: Tiers 16a to 19, the tier's action or its reason for none
+        sections.append(("The world's own theory", table.keys(late.ACTIONS[stated])))
+        found = late.edges(world, scene)
+        if found:
+            sections.append(("The tree's edges, read from the run", found))
     if stated in ("15a", "15b", "15c", "15d"):  # decision A11.26: Newton's L as the geodesic action's leading term
         sections.append(("Gravity (the geodesic action)", geodesic(world, scene)))
     if scene is not None and getattr(getattr(scene, "moving_fields", None), "charges", None):  # decision A11.5

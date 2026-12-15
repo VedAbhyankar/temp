@@ -2067,3 +2067,19 @@ of order (h omega)^2, and the section "Phase space" reads it.
 | HULSE_TAYLOR_DECAY | J | 3.2e29 | 2.4e31 | within |
 
 Tier 15d lowers through the IR (ACTION_TIERS has 15b, 15c and 15d).
+
+A12.4. Tier 16a lowers through the IR. Each world holds one body at rest that marks the particle, as in decision
+A11.23. The new module `simulation/language/principles_late.py` holds the sections of Tiers 16a to 19:
+
+- "The world's own theory" states the tier's action, or the reason for no action.
+- "The tree's edges, read from the run" reads, for each marker body, the parameter that puts the world on the tree.
+  The engine's functions that make the preset's figures also make these figures.
+
+Tier 16a has two Lagrangian densities. Dirac's density is L = psi-bar (i hbar c gamma^mu d_mu - m c^2) psi. It is first
+order in t. Its phase symmetry keeps the charge, the integral of psi+ psi dx. The Klein-Gordon density is
+L = 1/2 [(d_t phi)^2 / c^2 - (d_x phi)^2 - (m c / hbar)^2 phi^2]. The lattice steps its discrete action by the
+leapfrog, the variational step.
+
+The edges are as follows. The trembling has the frequency 2 m c^2 / hbar and mixes the
+two signs of the energy, and a packet of one sign does not tremble. The Klein step past E + m c^2 makes pairs, so the
+one-particle theory breaks. On the lattice, k dx must be small.

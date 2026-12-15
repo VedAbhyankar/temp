@@ -938,3 +938,19 @@ In the other order, the program sets the step before the bodies, and the preset 
 | BLACK_HOLE_ORBITS | Test particle | 0.125 | 0.2125 | the strong field, share 0.34 |
 | SUN_BENDS_LIGHT | Ray | 7.071e-08 | 1 | a null ray |
 | HULSE_TAYLOR_DECAY | Companion | 2.846e-06 | 2.340e-06 | Newton within the share 5.2e-6 |
+
+## Tier 16a: the densities of Dirac and Klein-Gordon (2026-12-15, decision A12.4)
+
+`tools/migrate.py` writes the 5 programs whole. Parity (`--action`, to the stop): 5 equal.
+
+### The principles report on three programs, and the tree's edges
+
+| program | parameter | value | the tree's edge |
+|---|---|---|---|
+| ZITTERBEWEGUNG | omega / (m c^2 / hbar) | 2.0065 | Dirac's 2 |
+| ZITTERBEWEGUNG | amplitude / (hbar / m c), against the width 6 | 0.4789 | the two signs of the energy mix |
+| ZITTERBEWEGUNG | the amplitude of a packet of one sign | 3.5e-13 | no trembling: the side of Schrodinger |
+| KLEIN_STEP_1929 | V0 / (m c^2) | 6 | past E + m c^2 = 3: pairs, the one-particle theory breaks |
+| KLEIN_STEP_1929 | R | 0.1459 | the limit at V0 -> inf is 0.0718 |
+| KLEIN_GORDON_LATTICE | v_g on the lattice / v_g of the continuum, k dx = 0.2 | 0.9962 | the continuum within 1e-2 |
+| KLEIN_GORDON_LATTICE | the same, k dx = 1 | 0.9039 | past the lattice's edge |

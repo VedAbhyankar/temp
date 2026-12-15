@@ -1,6 +1,10 @@
 scene "A Dirac packet trembles at two mc squared over hbar"
-axes 1
+  description "A packet of mixed positive and negative energy, of width 6 hbar/mc, trembles at 2 mc^2/hbar, about 1.55 × 10^21 rad/s, with an amplitude of half the reduced Compton wavelength; its positive-energy packet does not tremble."
+  view systems
+
 tier 16a
+
+axes 1
 step 1.0 s
 
 body "Dirac packet, mixed spinor"
@@ -9,4 +13,3 @@ body "Dirac packet, mixed spinor"
   a 0.0 m/s^2
 
 stop at 1.0 s
-

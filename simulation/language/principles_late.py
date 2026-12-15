@@ -1,0 +1,93 @@
+"""The principles report of the late tiers' calculator worlds, Tiers 16a to 19 (milestone A13, decisions A12.4 on).
+
+A calculator world holds one marker body at rest, or free hosts. Its figures are the engine's closed forms and runs
+(physics/quantum, physics/fields, physics/cosmology, physics/stars). Two sections come from here:
+
+- "The world's own theory": the tier's action, a Lagrangian density for a field theory, Wilson's action on a lattice,
+  the minisuperspace action of the Friedmann equations, the variational principle of a star; or the reason for no
+  action.
+- "The tree's edges, read from the run": for each marker body, the parameter that places the world on the tree of
+  theories, computed by the engine's functions that make the preset's figures, and the side of the edge it is on.
+
+Every figure is a binary64 estimate from the engine's functions, labelled as one; the evidence carries the ranges.
+"""
+
+from __future__ import annotations
+
+from simulation.language import table
+
+ACTIONS = {  # decisions A12.4 on: the action of each tier, or the reason for none
+    "16a": [("Dirac", "L = psi-bar (i hbar c gamma^mu d_mu - m c^2) psi, a Lagrangian density first order in t; its "
+                      "Euler-Lagrange equation is Dirac's, and the phase symmetry keeps the charge integral psi+ psi dx"),
+            ("Klein-Gordon", "L = 1/2 [(d_t phi)^2 / c^2 - (d_x phi)^2 - (m c / hbar)^2 phi^2], a scalar field; the "
+                             "lattice steps its discrete action by the leapfrog, the variational step (A16a.1)"),
+            ("evidence", "the trembling, the Klein step and the lattice's group velocity are closed forms and runs "
+                         "of these densities; the body at rest marks the particle")],
+}
+
+
+def _zitterbewegung():
+    from simulation.presets import tier16a
+    found = tier16a.zitterbewegung_run()
+    width = tier16a.ZB_WIDTH
+    return [("omega / (m c^2 / hbar)", f"{found['frequency']:.4f}", "2, Dirac's 2 m c^2 / hbar"),
+            ("amplitude / (hbar / m c)", f"{found['amplitude']:.4f}", f"against the width {width:g}: "
+             f"{found['amplitude'] / width:.3f}; the trembling mixes the energies' two signs"),
+            ("positive-energy amplitude", f"{found['positive_amplitude']:.2e}", "the packet of one sign does not "
+             "tremble: Schrodinger's side of the edge")]
+
+
+def _muon():
+    from simulation.presets import tier16a
+    omega, amplitude = tier16a.muonic_zitterbewegung()
+    omega_e, amplitude_e = tier16a.zitterbewegung_frequency(), tier16a.zitterbewegung_amplitude()
+    return [("omega, rad/s", f"{omega:.4e}", f"{omega / omega_e:.1f} times the electron's"),
+            ("amplitude hbar / (2 m c), m", f"{amplitude:.4e}", f"1/{amplitude_e / amplitude:.1f} of the electron's")]
+
+
+def _klein_step():
+    from simulation.presets import tier16a
+    height, energy = tier16a.KLEIN_HEIGHT, tier16a.KLEIN_ENERGY
+    return [("V0 / (m c^2)", f"{height:g}", f"past E + m c^2 = {energy + 1.0:g}: the Klein zone; the step makes pairs, "
+             "the one-particle theory breaks (QED, Tier 17b)"),
+            ("R", f"{tier16a.klein_reflection(height):.4f}", f"below 1; the limit at V0 -> inf is "
+             f"{tier16a.klein_limit():.4f}")]
+
+
+def _klein_sweep():
+    from simulation.presets import tier16a
+    rows = []
+    for height in tier16a.KLEIN_HEIGHTS:
+        side = "Klein zone" if height > tier16a.KLEIN_ENERGY + 1.0 else "below the zone"
+        rows.append((f"R at V0 = {height:g} m c^2", f"{tier16a.klein_reflection(height):.4f}", side))
+    return rows
+
+
+def _lattice():
+    from simulation.presets import tier16a
+    return [(f"v_g lattice / continuum at k dx = {kdx:g}", f"{tier16a.lattice_ratio(kdx):.4f}",
+             "the continuum within 1e-2" if abs(tier16a.lattice_ratio(kdx) - 1.0) < 1e-2 else
+             "past the lattice's edge: k dx not small") for kdx in tier16a.KG_RATIOS]
+
+
+EDGES = {  # the marker body's name -> the rows (parameter, value, the side of the edge)
+    "Dirac packet, mixed spinor": _zitterbewegung,
+    "Dirac particle of the muon's mass": _muon,
+    "Dirac packet on a step, V0 = 6 mc^2": _klein_step,
+    "Dirac packet, step height swept": _klein_sweep,
+    "Klein-Gordon field on a grid": _lattice,
+}
+
+
+def edges(world, scene=None):
+    """The rows of each marker body of the world that EDGES knows, or None where it knows none."""
+    names = [obj.name for obj in scene.objects()] if scene is not None else [
+        str(getattr(p, "name", "")) for p in getattr(world, "particles", ())]
+    rows = []
+    for name in names:
+        made = EDGES.get(name)
+        if made is not None:
+            rows += [(name, *row) for row in made()]
+    if not rows:
+        return None
+    return table.columns(("body", "parameter", "value", "the tree's edge"), rows)
