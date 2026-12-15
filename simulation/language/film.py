@@ -24,8 +24,10 @@ from __future__ import annotations
 import re
 
 LAYOUTS = ("plane", "clock", "heat_engine", "gas_blast", "light", "reversed_gas", "slinky", "slinky_weight",
-           "space")
+           "space", "levels")
 SPACE = "space"  # the 3D layout: its shots take view lines
+LEVELS = "levels"  # the energy ladder of an atom as a constant of nature is swept (viz/film/levels.py): view lines too
+VIEW_LAYOUTS = (SPACE, LEVELS)  # the layouts whose shots take view lines
 DEFAULTS = {"fps": 60, "size": (1920, 1080)}
 DEFAULT_SECONDS = 10.0
 
@@ -61,7 +63,7 @@ def film_dict(form, end_clock: float) -> dict:
 
 # --- the view lines of a space shot ----------------------------------------------------------------------------------
 
-VIEW_WORDS = ("camera", "frame", "split", "table", "plot", "seen", "box")
+VIEW_WORDS = ("camera", "frame", "split", "table", "plot", "seen", "box", "hbar", "alpha")
 CAMERA_MOVES = ("orbit", "follow", "look_at", "ease")
 EASES = ("in", "out", "in_out")
 _LINE_WORDS = ("radius", "from", "to", "elevation", "offset", "of", "lab", "rest", "frames")  # not a body's name
@@ -200,7 +202,8 @@ class _Line:
 
 
 def kind_words(kind):
-    return {"length": "a length", "angle": "an angle", "time": "a time", "place": "a vector of lengths"}.get(kind, kind)
+    return {"length": "a length", "angle": "an angle", "time": "a time", "place": "a vector of lengths",
+            "action": "an action (J s)", "number": "a number"}.get(kind, kind)
 
 
 def read_view(block, value, name_of):
@@ -212,11 +215,12 @@ def read_view(block, value, name_of):
     camera follow TARGET [offset PLACE]; camera look_at TARGET; camera ease in | out | in_out;
     frame lab | rest of BODY | lab to rest of BODY; split FRAME | FRAME; table frames of BODY;
     plot READING over READING (PLOT_READINGS: an inset of each charge's first reading over the second, up to the
-    clock); seen from PLACE (an action world as light shows it at PLACE, beside the lab: each body where its light
+    clock); hbar ACTION (the shot's run made at this hbar, A14a.20); alpha from NUMBER to NUMBER (a levels shot's
+    sweep of the fine-structure constant, A16b.4); seen from PLACE (an action world as light shows it at PLACE, beside the lab: each body where its light
     left it, its colour by the Doppler factor, its clock as read there); box BODY by PLACE (the body drawn as a box of
     those sides in its own frame, contracted in the lab and turned in the light, Terrell 1959)."""
     view = {"frame": {"from": {"kind": "lab"}, "to": None}, "split": None, "camera": [], "ease": None, "table": None,
-            "plot": None, "seen": None, "boxes": {}}
+            "plot": None, "seen": None, "boxes": {}, "hbar": None, "alpha": None}
     problems: list = []
     for construct in block.constructs:
         word = construct.word.text
@@ -290,6 +294,17 @@ def read_view(block, value, name_of):
                 sides = line.quantity("place", "the box's sides, a vector of lengths")
                 if sides is not None:
                     view["boxes"][body["body"]] = list(sides)
+        elif word == "hbar":  # the shot's run is made in a world of this hbar (A14a.20)
+            hbar = line.quantity("action", "hbar")
+            if hbar is not None:
+                view["hbar"] = hbar
+        elif word == "alpha":  # a levels shot sweeps the fine-structure constant from one value to another (A16b.4)
+            if line.need("from") is not None:
+                a = line.quantity("number", "the first alpha")
+                if a is not None and line.need("to") is not None:
+                    b = line.quantity("number", "the last alpha")
+                    if b is not None:
+                        view["alpha"] = [a, b]
         elif word == "plot":
             y = line.need(*PLOT_READINGS)
             if y is not None and line.need("over") is not None:
@@ -320,6 +335,10 @@ def outcome_value(out):
             return "length", number
         if t.angle == 0 and key(t.dimension) == (0, 0, 1, 0, 0):
             return "time", number
+        if t.angle == 0 and key(t.dimension) == (1, 2, -1, 0, 0):
+            return "action", number
+        if t.angle == 0 and key(t.dimension) == (0, 0, 0, 0, 0):
+            return "number", number
         return "a quantity of another kind", None
     if isinstance(t, types.VectorType) and t.angle == 0 and key(t.dimension) == (0, 1, 0, 0, 0) and t.n == 3:
         return "place", tuple(component.value for component in out.value)

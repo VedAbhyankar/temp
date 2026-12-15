@@ -289,11 +289,11 @@ class Statements:
         if word not in film_module.LAYOUTS:
             self.report("E413", alt.layout.span,
                         f"layout takes one of {', '.join(film_module.LAYOUTS)}; found {word}.")
-        space = word == film_module.SPACE
+        space = word in film_module.VIEW_LAYOUTS
         if alt.block is not None:
             if not space:
                 self.report("E413", alt.block.span, f"a shot of layout {word} takes no view lines.",
-                            f"write layout {film_module.SPACE}, or remove the view lines.")
+                            f"write layout {film_module.SPACE} or {film_module.LEVELS}, or remove the view lines.")
             else:
                 def value(expr):
                     out = self.value(expr)

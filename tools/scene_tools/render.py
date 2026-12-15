@@ -78,7 +78,7 @@ def _film_of(form):
 
 def _is_space(film):
     """Whether the film's shots are of the space layout, which the 3D back end (viz/film/space.py) executes."""
-    return any(shot["layout"] == film_module.SPACE for shot in film["shots"])
+    return any(shot["layout"] in (film_module.SPACE, film_module.LEVELS) for shot in film["shots"])
 
 
 def _with_overrides(form, film, seconds=None, fps=None, size=None):
@@ -122,11 +122,15 @@ def render_form(form, out, *, program=None, command="render", seconds=None, fps=
     try:
         log(f"film {name}: {date.today().isoformat()}, {command}")
         if _is_space(film):
-            from viz.film import bodies_space, lattice_space, space
+            from viz.film import bodies_space, lattice_space, levels, space, table_space
 
             back_end = bodies_space if bodies_space.is_bodies_film(form) else space  # charges in fixed sources
             if lattice_space.is_lattice_film(form):  # bonded particles: springs and contacts (Tier 9)
                 back_end = lattice_space
+            if table_space.is_table_film(form):  # wave planes on a table (Tier 14a, A14a.17)
+                back_end = table_space
+            if any(shot["layout"] == film_module.LEVELS for shot in film["shots"]):  # an atom's ladder (Tier 16b)
+                back_end = levels
             result = back_end.record(lambda: _scene_of(form), film, out, log=log)
         else:
             result = recorder.record(lambda: _scene_of(form), film, out, log=log)
