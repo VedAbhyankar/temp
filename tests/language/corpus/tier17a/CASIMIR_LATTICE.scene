@@ -1,8 +1,19 @@
 scene "The Casimir energy of a lattice field"
-axes 2
+  description "A free scalar field on a 1+1 lattice of 200, 400 and 800 sites, its vacuum energy from its normal modes less the bulk and surface terms, against -pi hbar c / (24 L); and the 3D plates' pressure at one micrometre."
+  view systems
+
 tier 17a
+
+axes 2
 step 0.001 s
 integrator velocity_verlet
-# not yet: add_chain('Lattice field', ends=...)
-stop at 0.002 s
 
+chain "Lattice field"
+  count 6
+  start (0.0 m, 0.0 m)
+  end (3.0 m, 0.0 m)
+  mass 1.0 kg
+  stiffness 100.0 kg/s^2
+  ends fixed
+
+stop at 0.002 s

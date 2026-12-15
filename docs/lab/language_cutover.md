@@ -967,3 +967,13 @@ In the other order, the program sets the step before the bodies, and the preset 
 | THOMAS_DOUBLET | (v / c)^2 = (alpha / 2)^2 | 1.33e-5 | the order of the first omitted term |
 | WIGNER_SWEEP | the angle at beta = 0.1 | 0.00503 rad | beta^2 / 2 = 0.00500: the Thomas limit within 1e-2 |
 | WIGNER_SWEEP | the angle at beta = 0.99 | 1.29051 rad | past the small-beta limit |
+
+## Tier 17a: a field on a lattice (2026-12-15, decision A12.6)
+
+`tools/migrate.py` writes the program whole. Parity (`--action`, to the stop): 1 equal.
+
+| program | parameter | value | the tree's edge |
+|---|---|---|---|
+| CASIMIR_LATTICE | E / E_continuum - 1 at N = 200 | 1.018e-6 | pi^2 / (240 M^2) = 1.018e-6 |
+| CASIMIR_LATTICE | the same at N = 800 | 6.567e-8 | 6.409e-8; the energy's range grows with N |
+| CASIMIR_LATTICE | the plates' pressure at 1 micrometre | -1.3001e-3 Pa | the continuum's figure |

@@ -2086,6 +2086,13 @@ one-particle theory breaks. On the lattice, k dx must be small.
 
 A12.5. Tier 16c lowers through the IR. The spin-orbit term is the Pauli limit of Dirac's density to order (v/c)^2:
 H = (1/2) (g - 1) (Z alpha hbar c / (m^2 c^2 r^3)) L . S. The factor (g - 1) holds the Thomas half. The Wigner rotation
-has no action. Two boosts compose to a boost and a rotation, and this is a fact of the Lorentz group. The edges are
+has no action.
+
+Two boosts compose to a boost and a rotation, and this is a fact of the Lorentz group. The edges are
 the doublet in sigma of NIST's figure, before the model error, and the Wigner angle against its small-beta limit
 beta^2 / 2.
+
+A12.6. Tier 17a lowers through the IR. The field is a free massless scalar between two plates:
+L = integral 1/2 [(d_t phi)^2 / c^2 - |grad phi|^2] dx. On a lattice of spacing a, this L is a chain of masses and
+springs (Tier 9), and the chain's normal modes are the field's. In its ground state, each mode has the energy hbar omega / 2. The
+edge to the continuum is the lattice's term pi^2 / (240 M^2) in the Casimir energy, of order (a / L)^2.

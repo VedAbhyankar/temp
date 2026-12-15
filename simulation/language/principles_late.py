@@ -29,7 +29,25 @@ ACTIONS = {  # decisions A12.4 on: the action of each tier, or the reason for no
                                 "kinematics with no action"),
             ("evidence", "the doublet and the rotation are closed forms; the body at rest marks the atom or the "
                          "boosts")],
+    "17a": [("field", "L = integral 1/2 [(d_t phi)^2 / c^2 - |grad phi|^2] dx, a free massless scalar between two "
+                      "plates (Dirichlet ends)"),
+            ("lattice", "the sites a apart: L = sum 1/2 [phi_dot_i^2 / c^2 - (phi_(i+1) - phi_i)^2 / a^2] a, a chain "
+                        "of masses and springs (Tier 9), whose normal modes are the field's"),
+            ("vacuum", "each mode keeps its ground energy hbar omega / 2; the Casimir energy is their sum less the "
+                       "bulk and surface terms (A17a.1)")],
 }
+
+
+def _casimir():
+    from simulation import casimir_readings as casimir
+    rows = []
+    for row in casimir.lattice_rows():
+        rows.append((f"E / E_continuum - 1 at N = {row['N']}", f"{row['deviation']:.3e}",
+                     f"pi^2 / (240 M^2) = {row['predicted']:.3e}: the lattice's term in (a / L)^2"))
+    plates = casimir.plate_figures()
+    rows.append(("plates' pressure at 1 micrometre, Pa", f"{plates['pressure']:.4e}",
+                 "-pi^2 hbar c / (240 d^4), the continuum's figure"))
+    return rows
 
 
 def _doublet():
@@ -113,6 +131,7 @@ EDGES = {  # the marker body's name -> the rows (parameter, value, the side of t
     "Klein-Gordon field on a grid": _lattice,
     "Hydrogen, the 2P doublet with the Thomas half": _doublet,
     "Two boosts, the Wigner rotation swept in beta": _wigner,
+    "Lattice field 1": _casimir,  # the chain's first site marks the lattice field (Tier 17a)
 }
 
 
