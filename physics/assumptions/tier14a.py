@@ -20,6 +20,7 @@ _SOLVE = "tests/test_tier14a_solve.py::"
 _SPECTRUM = "tests/test_tier14a_spectrum.py::"
 _FFT = "tests/test_tier14a_fft.py::"
 _WAVE_SCENE = "tests/test_tier14a_wave_scene.py::"
+_PLANE = "tests/test_tier14a_plane.py::"
 _LATTICE = "tests/test_tier14a_lattice.py::"
 
 ASSUMPTIONS = (
@@ -241,6 +242,79 @@ ASSUMPTIONS = ASSUMPTIONS + (
             f"{_LATTICE}test_the_packet_width_from_the_lattice_dispersion_reduces_to_the_closed_form_as_the_spacing_goes_to_zero",
             f"{_LATTICE}test_at_the_grid_spacing_the_lattice_width_departs_from_the_closed_form_by_a_small_measured_amount",
             f"{_LATTICE}test_the_packet_average_over_the_lattice_is_a_transmission_between_zero_and_one",
+        ],
+    ),
+    Assumption(
+        "A14a.17",
+        "A plane grid has one spacing on both axes, derived from the packet, and psi = 0 on the table's frame",
+        "A wave plane holds a particle on a table of two sides. Its spacing is the least of a wavelength over the "
+        "points a wavelength (6 at least, 10 where not given) and a quarter of the packet's width, so the grid's "
+        "dispersion departs from the continuum's by (k h)^2 / 12 at most; each side holds a whole number of spacings, "
+        "and psi = 0 one spacing beyond the last points, on the frame.",
+        [
+            f"{_PKG}.plane.PlaneGrid.__init__",
+            "simulation.wave_plane.WavePlane._grid",
+            "simulation.wave_plane.WavePlaneMixin.add_wave_plane",
+        ],
+        [
+            f"{_PLANE}test_a_plane_grid_is_refused_below_six_points_a_wavelength_and_derives_its_spacing",
+        ],
+    ),
+    Assumption(
+        "A14a.18",
+        "The split Crank-Nicolson step keeps the norm to rounding and <H> within 2 % of <T>",
+        "The plane step alternates Crank-Nicolson factors along x and along y, each unitary, so the norm is kept to the "
+        "counted rounding budget. The factors do not commute where V varies along both axes, so <H> is kept to "
+        "O(dt^2) only: a reading whose <H> has moved by more than 2 % of the starting <T> is refused. The default "
+        "step is 0.1 hbar / E.",
+        [
+            f"{_PKG}.plane.Stepper.__init__",
+            "simulation.wave_plane.WavePlane.reading",
+            "simulation.wave_plane.WavePlaneMixin.add_wave_plane",
+        ],
+        [
+            f"{_PLANE}test_the_split_step_keeps_the_norm_and_spreads_a_free_packet_as_the_closed_form",
+            f"{_PLANE}test_the_run_does_not_depend_on_how_often_it_is_read",
+        ],
+    ),
+    Assumption(
+        "A14a.19",
+        "The rectangular barrier's closed form is for an energy between zero and the barrier's height",
+        "The transmission of a plane wave through a rectangular barrier, [1 + V0^2 sinh^2(kappa d) / (4 E (V0 - E))]^-1, "
+        "is used for 0 < E < V0 only, and for a packet it is a labelled estimate at the packet's mean energy.",
+        [
+            f"{_PKG}.plane.barrier_transmission",
+        ],
+        [
+            f"{_PLANE}test_the_barrier_closed_form_is_refused_above_the_barrier_and_falls_with_thickness",
+        ],
+    ),
+    Assumption(
+        "A14a.20",
+        "A world's own hbar is chosen before a run",
+        "A what-if world may bend Planck's reduced constant (A14a.4 holds otherwise). The value is above zero and set "
+        "before any wave plane has started; the wave planes, the packets' wavelengths and the tree's classical-limit "
+        "parameter read it.",
+        [
+            "simulation.wave_plane.WavePlaneMixin.set_hbar",
+        ],
+        [
+            f"{_PLANE}test_hbar_is_bent_before_a_run_and_refused_once_a_plane_has_started",
+        ],
+    ),
+    Assumption(
+        "A14a.21",
+        "Below the tree's edge a packet is handed to Newton by its means",
+        "At its start a wave plane reads the tree's classical-limit parameter hbar t / (m L^2) for its horizon t and "
+        "extent L. At or above its share (1 % where not given) the grid steps the wave. Below it the ball takes the "
+        "packet's <r> and <p> (Ehrenfest), the spread is dropped with the parameter as the coupling's model error, and "
+        "Newton moves the ball, turned back at each wall taller than its kinetic energy.",
+        [
+            "simulation.wave_plane.WavePlane.add_wall",
+            f"{_PKG}.plane.newton_flight",
+        ],
+        [
+            f"{_PLANE}test_below_the_share_the_packet_is_handed_to_newton_by_its_means_and_bounces",
         ],
     ),
 )

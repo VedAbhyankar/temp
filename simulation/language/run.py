@@ -28,7 +28,7 @@ NAMED_BY_THEIR_NAME = {"add_field_grid": "field_grid", "add_ring": "ring", "add_
                        "add_copper_tube": "copper_tube", "carry_magnet": "magnet",
                        "add_optical_table": "optical_table", "add_wave_bench": "wave_bench",  # decision A10.5
                        "add_gas": "gas", "add_kac_ring": "kac_ring", "add_spin_lattice": "spin_lattice",  # A11.14
-                       "add_wave_function": "wave_function"}  # A11.21
+                       "add_wave_function": "wave_function", "add_wave_plane": "wave_plane"}  # A11.21, A14a.17
 _SPAN = re.compile(r"^(.+):(\d+):(\d+)-(\d+)$")  # E1 as text: FILE:LINE:FIRST-LAST
 
 

@@ -770,6 +770,37 @@ def matter_waves(world, scene=None):
     return lines
 
 
+def wave_planes(world, scene=None):
+    """Tier 14a's plane (A14a.17 to A14a.21): the density, the split step and its invariants, and for each wave plane
+    the tree's edge hbar t/(m L^2) at the world's hbar, the theory it picks, the map of a hand-over to Newton, and after
+    a run the norm and <H>'s drift."""
+    pairs = [("density", "L = integral [i hbar / 2 (psi* psi_t - psi psi*_t) - hbar^2 / (2 m) |grad psi|^2 - V |psi|^2] "
+                         "dx dy (A14a.17)"),
+             ("integrator", "Crank-Nicolson factors along x and y, alternated (Strang): each unitary, so the norm is "
+                            "kept to rounding; <H> to O(dt^2), refused past 2 % of <T> (A14a.18)"),
+             ("edge", "hbar t / (m L^2), t the horizon and L the extent (the gap): at or above the share the grid "
+                      "steps the wave; below it the ball takes <r> and <p> (Ehrenfest) and Newton moves it (A14a.21)")]
+    lines = table.keys(pairs)
+    if scene is None:
+        return lines
+    rows = []
+    for t in world.terms:
+        if t.kind != "matter wave plane":
+            continue
+        wave = scene.wave_plane(t.data["name"].text)
+        if wave.start is None:
+            continue
+        r = wave.reading()
+        h = r.handover
+        coupling = "-" if h["map"] is None else f"{h['map']}; model error {h['parameter']:.2g} (the edge)"
+        rows.append((wave.name, f"{scene.hbar_value:.4g}", f"{r.wavelength:.3g} m", f"{h['parameter']:.3g}",
+                     f"{h['share']:.2g}", h["theory"], f"{r.norm:.12f}", f"{r.drift:+.1e}", coupling))
+    if rows:
+        lines += [""] + table.columns(("wave", "hbar J s", "wavelength", "hbar t/(m L^2)", "share", "theory", "norm",
+                                       "<H> drift / <T>", "hand-over"), rows)
+    return lines
+
+
 def _kinetic(places, h):
     """1/2 sum |u|^2 h^2 over the places, the kinetic energy per unit density and unit depth (a labelled estimate)."""
     total = []
@@ -1042,6 +1073,9 @@ def report(world, scene=None, names=None):
         sections.append(("Continuum (the density of L)", continuum(world, scene)))  # decision A11.20
     if any(t.kind == "matter wave" for t in world.terms):  # decision A11.22
         sections.append(("Waves of matter (Schrodinger)", matter_waves(world, scene)))
+    if any(t.kind == "matter wave plane" for t in world.terms):  # A14a.17 to A14a.21
+        sections.append(("Waves of matter on a plane (Schrodinger, or Newton below the tree's edge)",
+                         wave_planes(world, scene)))
     stated = str(getattr(getattr(world.form, "tier", None), "stated", "") or "") if world.form is not None else ""
     if stated in CALCULATOR_TIERS:  # decision A11.23: the worlds of a marker body, their figures in the evidence
         sections.append(("The world's own theory", table.keys(CALCULATOR_TIERS[stated])))

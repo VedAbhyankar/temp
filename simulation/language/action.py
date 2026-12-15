@@ -379,6 +379,15 @@ def from_form(form: F.Form) -> ActionWorld:
             shape = _text(_value(call, "shape")) or "free"
             terms.append(Part("matter wave", f"{name}: {SCHRODINGER_LABEL} V: {shape} (A14a.15)", (),
                               {"name": F.Text(str(name)), "shape": F.Text(str(shape))}, index))
+        elif method == "add_wave_plane":  # Tier 14a (A14a.17): Schrodinger's field Lagrangian in two axes
+            name = _text(_value(call, "name"))
+            terms.append(Part("matter wave plane", f"{name}: {SCHRODINGER_LABEL.replace('|psi_x|^2', '|grad psi|^2')} "
+                              "in two axes; walls from rectangles (A14a.17)", (), {"name": F.Text(str(name))}, index))
+        elif method in ("add_plane_wall", "start_plane_packet"):  # the plane's V and its initial data (A14a.1, A14a.15)
+            apparatus.append(Part("initial data" if method == "start_plane_packet" else "apparatus", method,
+                                  data={}, origin=index))
+        elif method == "set_hbar":  # the world's own hbar (A14a.20), read by the planes and the tree's edge
+            apparatus.append(Part("apparatus", "the world's own hbar (A14a.20)", data={}, origin=index))
         elif method == "start_packet":  # Tier 14a: a Gaussian packet is the field's initial data (A14a.1)
             apparatus.append(Part("initial data", "a Gaussian packet: the start psi(x, 0) of the field (A14a.1)",
                                   data={}, origin=index))
@@ -635,7 +644,7 @@ def from_form(form: F.Form) -> ActionWorld:
                                    "not -grad of -G m1 m2 / r, so no U gives the force; the engine steps the bodies",
                                    tuple(p.name for p in particles if p.mass is not None), {}))
     theory = "galilean" if bends else "newtonian"
-    if any(t.kind == "matter wave" for t in terms):  # decision A11.22: the node of the theory tree
+    if any(t.kind in ("matter wave", "matter wave plane") for t in terms):  # decision A11.22: the node of the tree
         theory = "quantum_mechanics"
     return ActionWorld(theory, form.axes, tuple(particles), (), tuple(terms), tuple(constraints),
                        tuple(nonvariational), tuple(apparatus), tuple(str(b) for b in bends), form)

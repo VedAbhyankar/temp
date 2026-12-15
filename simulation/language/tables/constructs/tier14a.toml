@@ -68,3 +68,104 @@ packet electron
   width 1e-09 m
   momentum 0.0 kg m/s
 '''
+
+# The plane wave function (A14a.17 to A14a.21): Schrodinger's field Lagrangian in two axes, its walls, its packet, and
+# the world's own hbar (a what-if, A14a.20). The tree's edge hbar t/(m L^2) decides at the start whether the grid steps
+# the wave or Newton moves the ball (A14a.21).
+
+[[construct]]
+word = "hbar"
+forms = ["hbar <value>"]
+slots.value = { type = "quantity J s", required = true, assumption = "A14a.20" }
+phase = 2
+once = true
+tier = "14a"
+assumption = "A14a.20"
+calls = [
+  { method = "set_hbar", args = { hbar = "value" } },
+]
+example = "hbar 0.00162 J s"
+
+[[construct]]
+word = "wave_plane"
+forms = ["wave_plane <name>"]
+slots.name = { type = "text", required = true }
+slots.mass = { type = "quantity kg", required = true, assumption = "A14a.17" }
+slots.origin = { type = "components m", required = true, assumption = "A14a.17" }
+slots.size = { type = "components m", required = true, assumption = "A14a.17" }
+slots.extent = { type = "quantity m", required = true, assumption = "A14a.21" }
+slots.horizon = { type = "quantity s", required = true, assumption = "A14a.21" }
+slots.per_wavelength = { type = "count", required = false, assumption = "A14a.17" }
+slots.tick = { type = "quantity s", required = false, assumption = "A14a.18" }
+slots.share = { type = "quantity 1", required = false, assumption = "A14a.21" }
+phase = 3
+once = false
+tier = "14a"
+assumption = "A14a.17"
+calls = [
+  { method = "add_wave_plane", args = { name = "name", mass = "mass", origin = "origin", size = "size", extent = "extent", horizon = "horizon", per_wavelength = "per_wavelength", tick = "tick", share = "share" } },
+]
+example = '''
+wave_plane Ball
+  mass 0.17 kg
+  origin 0.0 m and 0.0 m
+  size 1.2 m and 0.6 m
+  extent 0.06 m
+  horizon 1.6 s
+'''
+
+[[construct]]
+word = "plane_wall"
+forms = ["plane_wall <wave>"]
+slots.wave = { type = "ref wave_plane", required = true }
+slots.low = { type = "components m", required = true, assumption = "A14a.15" }
+slots.high = { type = "components m", required = true, assumption = "A14a.15" }
+slots.height = { type = "quantity J", required = true, assumption = "A14a.15" }
+phase = 4
+once = false
+tier = "14a"
+assumption = "A14a.15"
+calls = [
+  { method = "add_plane_wall", args = { name = "wave", low = "low", high = "high", height = "height" } },
+]
+example = '''
+wave_plane Ball
+  mass 0.17 kg
+  origin 0.0 m and 0.0 m
+  size 1.2 m and 0.6 m
+  extent 0.06 m
+  horizon 1.6 s
+
+plane_wall Ball
+  low 0.6 m and 0.0 m
+  high 0.62 m and 0.17 m
+  height 1.0 J
+'''
+
+[[construct]]
+word = "plane_packet"
+forms = ["plane_packet <wave>"]
+slots.wave = { type = "ref wave_plane", required = true }
+slots.centre = { type = "components m", required = true, assumption = "A14a.1" }
+slots.width = { type = "quantity m", required = true, assumption = "A14a.1" }
+slots.momentum = { type = "components kg m/s", required = true, assumption = "A14a.1" }
+phase = 5
+once = false
+tier = "14a"
+assumption = "A14a.1"
+calls = [
+  { method = "start_plane_packet", args = { name = "wave", centre = "centre", width = "width", momentum = "momentum" } },
+]
+example = '''
+wave_plane Ball
+  mass 0.17 kg
+  origin 0.0 m and 0.0 m
+  size 1.2 m and 0.6 m
+  extent 0.06 m
+  horizon 1.6 s
+
+plane_packet Ball
+  centre 0.3 m and 0.2 m
+  width 0.025 m
+  momentum 0.085 kg m/s and 0.0 kg m/s
+'''
