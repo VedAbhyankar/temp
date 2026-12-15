@@ -235,7 +235,8 @@ def read_view(block, value, name_of):
 
     The lines: camera orbit around TARGET radius LENGTH from ANGLE to ANGLE [elevation ANGLE to ANGLE];
     camera follow TARGET [offset PLACE]; camera look_at TARGET; camera ease in | out | in_out;
-    frame lab | rest of BODY | lab to rest of BODY; split FRAME | FRAME; table frames of BODY;
+    frame lab | rest of BODY | lab to rest of BODY; split FRAME | FRAME; split world FILE | world FILE (two programs
+    side by side, each in its half, at one clock; a later shot keeps the pair); table frames of BODY;
     plot READING over READING (PLOT_READINGS: an inset of each charge's first reading over the second, up to the
     clock); hbar ACTION (the shot's run made at this hbar, A14a.20); alpha from NUMBER to NUMBER (a levels shot's
     sweep of the fine-structure constant, A16b.4); seen from PLACE (an action world as light shows it at PLACE, beside the lab: each body where its light
@@ -250,7 +251,7 @@ def read_view(block, value, name_of):
     [material WORD] [windows] (a box fixed in the lab); camera ride (the left eye at the observer's)."""
     view = {"frame": {"from": {"kind": "lab"}, "to": None}, "split": None, "camera": [], "ease": None, "table": None,
             "plot": None, "seen": None, "boxes": {}, "parts": [], "shapes": [],
-            "hbar": None, "alpha": None}
+            "hbar": None, "alpha": None, "worlds": None}
     problems: list = []
     for construct in block.constructs:
         word = construct.word.text
@@ -307,6 +308,12 @@ def read_view(block, value, name_of):
                 second = line.frame()
             if first is not None:
                 view["frame"] = {"from": first, "to": second}
+        elif word == "split" and line.word("world"):  # two programs side by side at one clock (render.py)
+            left = line.target("the left world: a program's file")
+            if left is not None and "body" in left and line.need("|") is not None and line.need("world") is not None:
+                right = line.target("the right world: a program's file")
+                if right is not None and "body" in right:
+                    view["worlds"] = [left["body"], right["body"]]
         elif word == "split":
             left = line.frame()
             if left is not None and line.need("|") is not None:

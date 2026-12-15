@@ -1,37 +1,84 @@
 """The levels layout's back end (Tier 16b, A16b.4, A16b.5): an atom's energy ladder as the fine-structure constant is
 swept, each shot's `alpha from A to B` view line the sweep (geometric where B / A > 4, else linear).
 
-Every number is simulation/atom_world.py's ladder_at at the frame's alpha. The frame holds three panels:
+Every number is simulation/atom_world.py's ladder_at at the frame's alpha. The frame is a 3D scene drawn by
+render3d.py, the camera turning slowly about it:
 
-- the ladder: each level's binding in units of Bohr's ground binding, (E - m c^2) / (m c^2 (Z alpha)^2 / 2), so Bohr's
-  levels stand still at -1/n^2 (dashed) and Dirac's (solid, one line a j) part from them and from one another as
-  Z alpha grows; a level Dirac refuses (A16b.5) is struck out;
-- the ground state's E / m c^2 = sqrt(1 - (Z alpha)^2) over Z alpha, from 0 to 1.2, with the frame's point;
-- the n = 2 doublet over m c^2 against its leading term (Z alpha)^4 / 32, on logarithmic axes.
+- the ladder: one column a principal number n, each level a glowing rung at its binding in units of Bohr's ground
+  binding, (E - m c^2) / (m c^2 (Z alpha)^2 / 2). Bohr's levels are faint rungs that stand still at -1/n^2; Dirac's
+  (one rung a j, set one behind the other in depth) part from them and from one another as Z alpha grows. A level
+  Dirac refuses (A16b.5) is a red cross at Bohr's height;
+- the ground state's E / m c^2 = sqrt(1 - (Z alpha)^2) for Z alpha from 0 to 1, drawn as a glowing curve on a shaded
+  sheet that has that profile, with the frame's point on it, and a red wall at Z alpha = 1;
+- an inset: the n = 2 doublet over m c^2 against its leading term (Z alpha)^4 / 32, on logarithmic axes.
 
 A panel at the top left gives alpha, 1/alpha, Z alpha, the tree's edge (v/c)^2 = (Z alpha)^2 and its verdict, and the
-refusal where Dirac's 1s level is gone. The colours and the glow are pictures.
+refusal where Dirac's 1s level is gone. The colours, the glow, the sheet and the camera's turn are pictures.
 """
 
 import math
+from array import array
 from pathlib import Path
 
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QFont, QLinearGradient, QPainter, QPainterPath, QPen
 
 from simulation import atom_world
-from viz.film import recorder
-from viz.film.wire_film import _font, caption, smooth, title_card
+from viz.film import math_text, recorder, render3d
+from viz.film.wire_film import _font, caption, orbit, smooth, title_card
 
 TITLE_SECONDS = 3.6
 FADE = 0.8
-BACK = (8, 10, 22)
 J_COLOURS = {0.5: (110, 190, 255), 1.5: (255, 190, 90), 2.5: (190, 140, 255)}
+LOW, HIGH = -2.15, 0.05  # the ladder's range in units of Bohr's ground binding
+RUNG = 3.0  # scene units per unit of Bohr's ground binding
+COLUMNS = {1: -10.8, 2: -6.4, 3: -2.0}  # the left end of each column's rungs, scene units
+WIDTH = 3.0  # a rung's length
+SHEET = (3.6, 11.8, 0.0, 5.6, -1.6, 1.6)  # the sheet's x from Z alpha = 0 to 1.2, y of 0 and of 1, z from and to
+DEPTH = {0.5: 1.2, 1.5: -0.4, 2.5: -2.0}  # each j's rungs in depth, scene units
+SKY = ((0.012, 0.016, 0.045), (0.035, 0.030, 0.070))
 
 
 def alpha_at(sweep, u):
     a, b = sweep
     return a * (b / a) ** u if b / a > 4.0 or a / b > 4.0 else a + (b - a) * u
+
+
+def _rung_y(value):
+    return (max(min(value, HIGH), LOW) - LOW) * RUNG
+
+
+def _sheet_x(za):
+    return SHEET[0] + za / 1.2 * (SHEET[1] - SHEET[0])
+
+
+def _sheet_y(e):
+    return SHEET[2] + e * (SHEET[3] - SHEET[2])
+
+
+def _quad(data, corners, normal, colour, glow):
+    for k in (0, 1, 2, 0, 2, 3):
+        data.extend(corners[k])
+        data.extend(normal)
+        data.extend(colour)
+        data.append(glow)
+
+
+def _sheet_mesh():
+    """The sheet E / m c^2 = sqrt(1 - (Z alpha)^2), Z alpha from 0 to 1, swept along z: shaded, a little glow."""
+    data = array("f")
+    x0, x1, y0, y1, z0, z1 = SHEET
+    steps = 90
+    for k in range(steps):
+        a, b = k / steps, (k + 1) / steps
+        pa, pb = (_sheet_x(a), _sheet_y(math.sqrt(1 - a * a))), (_sheet_x(b), _sheet_y(math.sqrt(max(0.0, 1 - b * b))))
+        tx, ty = pb[0] - pa[0], pb[1] - pa[1]
+        n = math.hypot(tx, ty) or 1.0
+        normal = (-ty / n, tx / n, 0.0)
+        shade = 0.5 + 0.5 * a
+        _quad(data, [(pa[0], pa[1], z0), (pa[0], pa[1], z1), (pb[0], pb[1], z1), (pb[0], pb[1], z0)], normal,
+              (0.10 * shade, 0.22 + 0.10 * shade, 0.48), 0.08)  # fmt: skip
+    return data
 
 
 class LevelsFilm:
@@ -45,7 +92,13 @@ class LevelsFilm:
             t += shot["seconds"]
         self.length = t
         self.title = film.get("title") or ""
-        self.trail = []
+        self.renderer = render3d.Renderer(self.width, self.height)
+        self.mesh = _sheet_mesh()
+        self.curve = []
+        for k in range(121):
+            za = k / 120
+            self.curve.append(((_sheet_x(za), _sheet_y(math.sqrt(max(0.0, 1 - za * za))) + 0.05, 0.0), 0.06,
+                               (0.45, 0.80, 1.0, 1.0)))  # fmt: skip
 
     def shot_at(self, time):
         for k, start in enumerate(self.starts):
@@ -53,9 +106,13 @@ class LevelsFilm:
                 return k, (time - start) / self.film["shots"][k]["seconds"]
         return len(self.starts) - 1, 1.0
 
-    def frame(self, time):
-        from PySide6.QtGui import QImage
+    def camera(self, time):
+        """A slow turn about the middle of the scene (a picture)."""
+        u = time / max(self.length, 1e-9)
+        target = (0.6, 3.1, 0.0)
+        return render3d.Camera(orbit(target, 25.5, -16.0 + 24.0 * u, 24.0 - 4.0 * u), target, fov=38.0)
 
+    def frame(self, time):
         k, u = self.shot_at(time)
         u = min(max(u, 0.0), 1.0)
         shot = self.film["shots"][k]
@@ -63,16 +120,19 @@ class LevelsFilm:
         alpha = alpha_at(sweep, smooth(u) if k == 0 else u)
         name, z, n_max = self.atoms[0]
         r = atom_world.ladder_at(z, alpha, n_max)
-        image = QImage(self.width, self.height, QImage.Format.Format_RGB32)
-        image.fill(QColor(*BACK))
+        camera = self.camera(time)
+        spheres, ribbons, labels = self.scene(r, time)
+        view, proj = self.renderer.draw(camera, spheres, ribbons, ground=(-0.03, 1.0, (0.06, 0.09, 0.20), camera.target),
+                                        sky=SKY, mesh=self.mesh)  # fmt: skip
+        image = self.renderer.finish(focus=camera.distance(), range_=30.0, bokeh=0.12, exposure=0.95, bloom=0.7)
         p = QPainter(image)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         p.setRenderHint(QPainter.RenderHint.TextAntialiasing)
         w, h, s = self.width, self.height, self.s
-        self.ladder(p, r, QRectF(90 * s, 300 * s, 900 * s, 620 * s))
-        self.ground(p, r, QRectF(1120 * s, 110 * s, 720 * s, 360 * s))
-        self.doublet(p, r, QRectF(1120 * s, 560 * s, 720 * s, 360 * s))
-        self.panel(p, r, name, 36 * s, 34 * s, smooth((time - TITLE_SECONDS + 0.6) / 0.8))
+        self.labels(p, view, proj, labels)
+        after = smooth((time - TITLE_SECONDS + 0.6) / 0.8)
+        self.doublet(p, r, QRectF(w - 560 * s, 70 * s, 500 * s, 270 * s), after)
+        self.panel(p, r, name, 36 * s, 34 * s, after)
         if time < TITLE_SECONDS and self.title:
             head, _, tail = self.title.partition(":")
             title_card(p, w, h, head.strip(), tail.strip(),
@@ -88,106 +148,121 @@ class LevelsFilm:
         p.end()
         return image
 
-    # --- the panels -----------------------------------------------------------------------------------------
+    # --- the 3D scene ---------------------------------------------------------------------------------------
 
-    def _frame(self, p, box, title):
-        s = self.s
-        p.setPen(QPen(QColor(255, 255, 255, 40), 1.2 * s))
-        p.setBrush(QColor(255, 255, 255, 8))
-        p.drawRoundedRect(box, 10 * s, 10 * s)
-        p.setFont(_font(20 * s, QFont.Weight.DemiBold))
-        p.setPen(QColor(230, 234, 244))
-        p.drawText(QPointF(box.left() + 18 * s, box.top() - 12 * s), title)
-
-    def ladder(self, p, r, box):
-        s = self.s
-        self._frame(p, box, "The ladder: binding over Bohr's ground binding, m c^2 (Z alpha)^2 / 2")
-        low, high = -2.15, 0.05
-        y_of = lambda v: box.top() + (high - v) / (high - low) * box.height()  # noqa: E731
-        p.setFont(_font(15 * s, mono=True))
-        for v in (-2.0, -1.5, -1.0, -0.5, 0.0):
-            y = y_of(v)
-            p.setPen(QPen(QColor(255, 255, 255, 25), 1 * s))
-            p.drawLine(QPointF(box.left() + 70 * s, y), QPointF(box.right() - 10 * s, y))
-            p.setPen(QColor(150, 158, 180))
-            p.drawText(QPointF(box.left() + 14 * s, y + 5 * s), f"{v:+.1f}")
+    def scene(self, r, time):
+        """The rungs, the curve's point and the wall as spheres and ribbons; the labels as (place, text, colour)."""
+        spheres, ribbons, labels = [], [], []
         scale = r["z_alpha"] ** 2 / 2.0
-        columns = {1: 0, 2: 1, 3: 2}
-        width = (box.width() - 100 * s) / 3.0
+        for v in (-2.0, -1.5, -1.0, -0.5, 0.0):  # the ladder's scale, faint lines behind the rungs
+            y = _rung_y(v)
+            ribbons.append([((-11.6, y, 0.0), 0.015, (0.5, 0.55, 0.7, 0.3)), ((-2.0 + WIDTH + 0.6, y, 0.0), 0.015,
+                                                                               (0.5, 0.55, 0.7, 0.3))])  # fmt: skip
+            labels.append(((-11.8, y, 0.0), f"{v:+.1f}".replace("-", "−"), (150, 158, 180), "right"))
+        for n, x0 in COLUMNS.items():
+            labels.append(((x0 + WIDTH / 2, -0.6, 1.6), f"n = {n}   Bohr −1/{n * n}", (200, 206, 225), "centre"))
+            for x in (x0 - 0.2, x0 + WIDTH + 0.2):  # the ladder's rails, faint (a picture)
+                for z in (DEPTH[0.5] + 0.3, DEPTH[2.5] - 0.3):
+                    ribbons.append([((x, 0.0, z), 0.03, (0.55, 0.6, 0.8, 0.22)),
+                                    ((x, _rung_y(HIGH) + 0.3, z), 0.03, (0.55, 0.6, 0.8, 0.22))])  # fmt: skip
+        seen_bohr = set()
         for level in r["levels"]:
             n, j = level["n"], level["j"]
-            if n not in columns:
+            if n not in COLUMNS:
                 continue
-            x0 = box.left() + 90 * s + columns[n] * width
-            x1 = x0 + width - 30 * s
-            yb = y_of(level["bohr"] / scale)
-            p.setPen(QPen(QColor(200, 205, 220, 130), 2 * s, Qt.PenStyle.DashLine))
-            p.drawLine(QPointF(x0, yb), QPointF(x1, yb))
-            c = J_COLOURS.get(j, (220, 220, 220))
-            span = (x1 - x0) / n
-            a, b = x0 + (j - 0.5) * span + 4 * s, x0 + (j + 0.5) * span - 4 * s
+            x0, x1 = COLUMNS[n], COLUMNS[n] + WIDTH
+            yb = _rung_y(level["bohr"] / scale)
+            if n not in seen_bohr:  # Bohr's rung: faint, dashed, at the front
+                seen_bohr.add(n)
+                for d in range(8):
+                    a = x0 + d * WIDTH / 8
+                    ribbons.append([((a, yb, DEPTH[0.5] + 0.5), 0.035, (0.8, 0.82, 0.9, 0.55)),
+                                    ((a + WIDTH / 16, yb, DEPTH[0.5] + 0.5), 0.035, (0.8, 0.82, 0.9, 0.55))])  # fmt: skip
+            depth = DEPTH.get(j, 0.0)  # one rung a j, one behind the other
+            c = tuple(v / 255 for v in J_COLOURS.get(j, (220, 220, 220)))
             if level["dirac"] is None:
-                p.setPen(QPen(QColor(255, 80, 80), 3 * s))
-                p.drawLine(QPointF(a, yb - 14 * s), QPointF(b, yb + 14 * s))
-                p.drawLine(QPointF(a, yb + 14 * s), QPointF(b, yb - 14 * s))
+                flicker = 0.75 + 0.25 * math.sin(9.0 * time)
+                for a, b in (((x0, yb - 0.45), (x1, yb + 0.45)), ((x0, yb + 0.45), (x1, yb - 0.45))):
+                    ribbons.append([((a[0], a[1], depth), 0.07, (1.0, 0.2, 0.2, flicker)),
+                                    ((b[0], b[1], depth), 0.07, (1.0, 0.2, 0.2, flicker))])  # fmt: skip
                 continue
-            yd = max(y_of(level["dirac"] / scale), box.top() + 2 * s) if level["dirac"] / scale > low else box.bottom()
-            glow = QPen(QColor(*c, 60), 10 * s)
-            p.setPen(glow)
-            p.drawLine(QPointF(a, yd), QPointF(b, yd))
-            p.setPen(QPen(QColor(*c), 3 * s))
-            p.drawLine(QPointF(a, yd), QPointF(b, yd))
-            p.setPen(QColor(*c))
-            p.drawText(QPointF(a, yd - 8 * s), f"j = {_frac(j)}")
-        p.setPen(QColor(170, 178, 200))
-        for n, col in columns.items():
-            x0 = box.left() + 90 * s + col * width
-            p.drawText(QPointF(x0, box.bottom() - 12 * s), f"n = {n}   Bohr -1/{n * n}")
-
-    def ground(self, p, r, box):
-        s = self.s
-        self._frame(p, box, "The Dirac ground state: E_1s / m c^2 = sqrt(1 - (Z alpha)^2)")
-        x_of = lambda v: box.left() + 60 * s + v / 1.2 * (box.width() - 80 * s)  # noqa: E731
-        y_of = lambda v: box.bottom() - 40 * s - v * (box.height() - 70 * s)  # noqa: E731
-        p.setFont(_font(14 * s, mono=True))
+            value = level["dirac"] / scale
+            yd = _rung_y(value)
+            dim = 0.35 if value < LOW else 1.0
+            ribbons.append([((x0, yd, depth), 0.16, (*c, 0.25 * dim)), ((x1, yd, depth), 0.16, (*c, 0.25 * dim))])
+            ribbons.append([((x0, yd, depth), 0.06, (*c, 1.0 * dim)), ((x1, yd, depth), 0.06, (*c, 1.0 * dim))])
+            for x in (x0, x1):
+                spheres.append((x, yd, depth, 0.11, *c, 1.5 * dim))
+            labels.append(((x1 + 0.25, yd, depth), f"j = {round(2 * j)}/2", J_COLOURS.get(j, (220, 220, 220)),
+                           "left"))  # fmt: skip
+        # the sheet: the curve, the frame's point, the wall at Z alpha = 1, the axis
+        ribbons.append(self.curve)
+        za = r["z_alpha"]
+        wall = _sheet_x(1.0)
+        ribbons.append([((wall, 0.0, 0.0), 0.05, (1.0, 0.3, 0.3, 0.8)), ((wall, _sheet_y(1.08), 0.0), 0.05,
+                                                                          (1.0, 0.3, 0.3, 0.8))])  # fmt: skip
+        labels.append(((wall + 0.2, _sheet_y(1.0), 0.0), "Zα = 1", (255, 130, 130), "left"))
         for v in (0.0, 0.5, 1.0):
-            p.setPen(QColor(150, 158, 180))
-            p.drawText(QPointF(box.left() + 14 * s, y_of(v) + 5 * s), f"{v:.1f}")
-            p.drawText(QPointF(x_of(v) - 10 * s, box.bottom() - 14 * s), f"{v:.1f}")
-        p.drawText(QPointF(x_of(1.2) - 70 * s, box.bottom() - 14 * s), "Z alpha")
-        path = QPainterPath()
-        for k in range(201):
-            v = k / 200.0
-            point = QPointF(x_of(v), y_of(math.sqrt(1.0 - v * v)))
-            path.moveTo(point) if k == 0 else path.lineTo(point)
-        p.setPen(QPen(QColor(110, 190, 255), 3 * s))
-        p.setBrush(Qt.BrushStyle.NoBrush)
-        p.drawPath(path)
-        p.setPen(QPen(QColor(255, 80, 80, 160), 2 * s, Qt.PenStyle.DashLine))
-        p.drawLine(QPointF(x_of(1.0), y_of(0.0)), QPointF(x_of(1.0), y_of(1.05)))
-        p.setPen(QColor(255, 120, 120))
-        p.drawText(QPointF(x_of(1.0) + 8 * s, y_of(0.9)), "Z alpha = 1")
-        za = min(r["z_alpha"], 1.2)
-        y = y_of(r["ground"]) if r["ground"] is not None else y_of(0.0)
-        colour = QColor(255, 255, 255) if r["ground"] is not None else QColor(255, 80, 80)
-        p.setPen(Qt.PenStyle.NoPen)
-        p.setBrush(QColor(colour.red(), colour.green(), colour.blue(), 70))
-        p.drawEllipse(QPointF(x_of(za), y), 16 * s, 16 * s)
-        p.setBrush(colour)
-        p.drawEllipse(QPointF(x_of(za), y), 7 * s, 7 * s)
+            labels.append(((_sheet_x(v), -0.5, 1.7), f"{v:.1f}", (150, 158, 180), "centre"))
+        labels.append(((_sheet_x(1.15), -0.5, 1.7), "Zα", (190, 196, 214), "centre"))
+        labels.append(((_sheet_x(0.25), _sheet_y(1.0) + 0.9, 0.0), "E(1s) / mc²", (150, 200, 255),
+                       "centre"))  # fmt: skip
+        point = min(za, 1.2)
+        ground = r["ground"]
+        y = _sheet_y(ground) + 0.05 if ground is not None else 0.1
+        colour = (1.0, 1.0, 1.0) if ground is not None else (1.0, 0.3, 0.3)
+        spheres.append((_sheet_x(point), y, 0.0, 0.22, *colour, 4.0))
+        ribbons.append([((_sheet_x(point), 0.0, 0.0), 0.02, (*colour, 0.5)), ((_sheet_x(point), y, 0.0), 0.02,
+                                                                               (*colour, 0.5))])  # fmt: skip
+        return spheres, ribbons, labels
 
-    def doublet(self, p, r, box):
+    def labels(self, p, view, proj, labels):
         s = self.s
-        self._frame(p, box, "The n = 2 doublet over m c^2: Dirac (solid), (Z alpha)^4 / 32 (dashed)")
+        p.setFont(_font(17 * s, mono=True))
+        for place, text, colour, side in labels:
+            at = render3d.project(view, proj, place, self.width, self.height)
+            if at is None:
+                continue
+            width = p.fontMetrics().horizontalAdvance(text)
+            x = at[0] - width - 6 * s if side == "right" else (at[0] - width / 2 if side == "centre" else at[0] + 6 * s)
+            p.setPen(QColor(0, 0, 0, 150))
+            p.drawText(QPointF(x + 1.5 * s, at[1] + 6.5 * s), text)
+            p.setPen(QColor(*colour))
+            p.drawText(QPointF(x, at[1] + 5 * s), text)
+
+    # --- the overlays ---------------------------------------------------------------------------------------
+
+    def doublet(self, p, r, box, alpha):
+        if alpha <= 0.0:
+            return
+        s = self.s
+        p.save()
+        p.setOpacity(alpha)
+        p.setPen(QPen(QColor(255, 255, 255, 40), 1.2 * s))
+        p.setBrush(QColor(6, 8, 20, 170))
+        p.drawRoundedRect(box, 10 * s, 10 * s)
+        title = "The n = 2 doublet over $m c^2$: Dirac (solid), $(Z alpha)^4/32$ (dashed)"
+        rows, _ = math_text.lines(title, 17 * s, _font(17 * s, QFont.Weight.DemiBold), box.width() - 30 * s)
+        y = box.top() + 28 * s
+        p.setPen(QColor(230, 234, 244))
+        for row, _used in rows:
+            x = box.left() + 15 * s
+            for b in row:
+                x += b.gap
+                b.paint(p, x, y)
+                x += b.width
+            y += 24 * s
+        plot = QRectF(box.left() + 60 * s, y, box.width() - 80 * s, box.bottom() - y - 34 * s)
         lx0, lx1, ly0, ly1 = math.log10(5e-3), 0.0, -11.0, 0.0
-        x_of = lambda v: box.left() + 70 * s + (math.log10(v) - lx0) / (lx1 - lx0) * (box.width() - 90 * s)  # noqa
-        y_of = lambda v: box.bottom() - 40 * s - (math.log10(v) - ly0) / (ly1 - ly0) * (box.height() - 70 * s)  # noqa
-        p.setFont(_font(14 * s, mono=True))
+        x_of = lambda v: plot.left() + (math.log10(v) - lx0) / (lx1 - lx0) * plot.width()  # noqa: E731
+        y_of = lambda v: plot.bottom() - (math.log10(v) - ly0) / (ly1 - ly0) * plot.height()  # noqa: E731
+        p.setFont(_font(13 * s, mono=True))
         p.setPen(QColor(150, 158, 180))
         for e in (-10, -6, -2):
-            p.drawText(QPointF(box.left() + 10 * s, y_of(10.0 ** e) + 5 * s), f"1e{e}")
+            p.drawText(QPointF(box.left() + 12 * s, y_of(10.0 ** e) + 5 * s), "10" + str(e).translate(SUPERSCRIPT))
         for v in (0.01, 0.1, 1.0):
-            p.drawText(QPointF(x_of(v) - 14 * s, box.bottom() - 14 * s), f"{v:g}")
+            p.drawText(QPointF(x_of(v) - 14 * s, plot.bottom() + 20 * s), f"{v:g}")
+        p.drawText(QPointF(plot.right() + 4 * s, plot.bottom() - 4 * s), "Zα")
         exact, lead = QPainterPath(), QPainterPath()
         for k in range(161):
             v = 10.0 ** (lx0 + (lx1 - lx0) * k / 160.0)
@@ -204,26 +279,30 @@ class LevelsFilm:
         p.drawPath(exact)
         if r["splitting"] is not None and r["z_alpha"] >= 5e-3:
             p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(QColor(255, 255, 255, 70))
+            p.drawEllipse(QPointF(x_of(r["z_alpha"]), y_of(r["splitting"])), 14 * s, 14 * s)
             p.setBrush(QColor(255, 255, 255))
-            p.drawEllipse(QPointF(x_of(r["z_alpha"]), y_of(r["splitting"])), 7 * s, 7 * s)
+            p.drawEllipse(QPointF(x_of(r["z_alpha"]), y_of(r["splitting"])), 6 * s, 6 * s)
+        p.restore()
 
     def panel(self, p, r, name, x, y, alpha):
         if alpha <= 0.0:
             return
         s = self.s
-        rows = [(f"{name}: Z = {r['z']}    alpha = {r['alpha']:.6g} = 1/{1.0 / r['alpha']:.5g}    Z alpha = "
-                 f"{r['z_alpha']:.4g}", (255, 236, 190)),
-                (f"tree: (v/c)^2 = (Z alpha)^2 = {r['correction']:.3g}  "
-                 + ("< 1 %: Bohr holds" if r["correction"] < 0.01 else ">= 1 %: Bohr misses the fine structure"),
-                 (200, 214, 240))]
+        rows = [(f"{name}: Z = {r['z']}    α = {r['alpha']:.6g} = 1/{1.0 / r['alpha']:.5g}    Zα = {r['z_alpha']:.4g}",
+                 (255, 236, 190)),
+                (f"(v/c)² = (Zα)² = {_sci(r['correction'], 3)}:  "
+                 + ("below 1 %, Bohr holds" if r["correction"] < 0.01 else "1 % or more, Bohr misses the fine structure"),
+                 (200, 214, 240))]  # fmt: skip
         if r["ground"] is not None:
             ev = (r["ground"] - 1.0) * r["rest_ev"]
-            rows.append((f"Dirac: E_1s = {r['ground']:.8f} m c^2  (binding {-ev:.5g} eV)", (160, 235, 200)))
+            rows.append((f"Dirac: E(1s) = {r['ground']:.8f} mc²   (binding {_sci(-ev, 5)} eV)", (160, 235, 200)))
         else:
-            rows.append(("Dirac's 1s level is gone: " + r["refused"].split(":")[0], (255, 120, 120)))
+            refused = r["refused"].split(":")[0].replace("Z alpha", "Zα").replace("j = 0.5", "j = 1/2")
+            rows.append(("Dirac's 1s level is gone: " + refused, (255, 120, 120)))
         if r["splitting"] is not None:
-            rows.append((f"2P3/2 - 2P1/2 = {r['splitting']:.4g} m c^2 = {r['splitting'] * r['rest_ev']:.4g} eV  "
-                         f"(leading {r['splitting_leading']:.4g})", (255, 200, 140)))
+            rows.append((f"2p₃/₂ − 2p₁/₂ = {_sci(r['splitting'], 4)} mc² = {_sci(r['splitting'] * r['rest_ev'], 4)} eV"
+                         f"   (leading term {_sci(r['splitting_leading'], 4)})", (255, 200, 140)))  # fmt: skip
         width = 1000 * s
         p.save()
         p.setOpacity(alpha)
@@ -242,6 +321,18 @@ class LevelsFilm:
             p.setPen(QColor(*colour))
             p.drawText(QPointF(x + 18 * s, y + 66 * s + j * 28 * s), text)
         p.restore()
+
+
+SUPERSCRIPT = str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹")
+
+
+def _sci(value, digits):
+    """A number in proper notation: 0.0123 as is, 4.53 × 10⁻⁵ with a raised exponent."""
+    if value == 0 or 1e-3 <= abs(value) < 1e4:
+        return f"{value:.{digits}g}"
+    exponent = math.floor(math.log10(abs(value)))
+    mantissa = value / 10.0 ** exponent
+    return f"{mantissa:.{digits - 1}f} × 10{str(exponent).translate(SUPERSCRIPT)}"
 
 
 def _frac(j):
@@ -279,6 +370,9 @@ def render(atoms, film, out, log=print):
 
 def record(make_scene, film, out, log=print):
     """The film of the scene's first atom as each shot sweeps alpha; each shot's ends read into run.log."""
+    from viz.film.space import _platform
+
+    _platform()
     recorder.application()
     scene = make_scene()
     atoms = [(a.name, a.z, a.n_max) for a in scene.systems() if getattr(a, "kind", "") == "atom"]

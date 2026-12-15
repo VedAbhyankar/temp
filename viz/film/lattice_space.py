@@ -52,6 +52,7 @@ class World:
         self.sample_times = [s["t"] for s in self.samples]
         self.start = self.samples[0]["ledger"]["total"]
         self.heat_glow = self._heat_glow()
+        self.first_touch = next((s["t"] for s in self.samples if s["contacts"]), math.inf)
 
     def _at(self, times, t):
         lo, hi = 0, len(times) - 1
@@ -132,7 +133,8 @@ class LatticeFilm:
         self.length = t
         self.title = film.get("title") or ""
         self.targets = [None] * len(worlds)
-        self.zoom = 1.0 if len(worlds) == 1 else 1.55  # a half frame is narrower: its eye stands back
+        self.reach = [None] * len(worlds)  # each eye's distance in an orbit, eased (a picture)
+        self.zoom = 1.0 if len(worlds) == 1 and self.width > 1.4 * self.height else 1.55  # narrow: stand back
 
     def shot_at(self, time):
         for k, start in enumerate(self.starts):
@@ -175,12 +177,20 @@ class LatticeFilm:
         touch = world.touch_centre(t)
         if touch is not None:  # the target eases to the middle of the touching contacts (a picture)
             target = _mix(target, to_scene(touch), 0.6)
+        elif t >= world.first_touch:  # after the touch, halfway to the middle of all the particles (a picture)
+            ps = [world.place(k, t) for k in range(len(world.r["names"]))]
+            target = _mix(target, to_scene((sum(q[0] for q in ps) / len(ps), sum(q[1] for q in ps) / len(ps))), 0.5)
         last = self.targets[n]
         if last is not None:  # a camera that glides: the target follows with a lag
             target = _mix(last, target, 0.12)
         self.targets[n] = target
-        if eye[0] == "orbit":
-            place = orbit(target, eye[1], eye[2], eye[3])
+        if eye[0] == "orbit":  # after the first touch the eye stands back as far as it must to keep every particle
+            half = math.atan(math.tan(math.radians(19.0)) * min(1.0, self.width / self.height))
+            far = max(math.dist(target, to_scene(world.place(k, t))) for k in range(len(world.r["names"])))
+            need = eye[1] if t < world.first_touch else max(eye[1], (far + 1.2) / math.tan(half))
+            last = self.reach[n]
+            self.reach[n] = need if last is None else last + (need - last) * 0.06
+            place = orbit(target, self.reach[n], eye[2], eye[3])
         else:
             place = tuple(a + b for a, b in zip(target, eye[1]))
         return render3d.Camera(place, target, fov=38.0)

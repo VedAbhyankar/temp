@@ -2,8 +2,8 @@
 (viz/film/bodies.py). The frame is split at one lab clock T. The left half draws the scene as it is at T in the lab.
 The right half draws it as the observer sees it at T: every corner of every surface where the light reaching her at
 T left it, at its own retarded time t_r, the root of c (T - t_r) = |x_obs(T) - x(t_r)|, found by Newton's method on
-the run's logged places (before the run's start a body moves as it started). c is the world's own (a
-`speed_of_light` row).
+the run's logged places (before the run's start a body stands as it started: such light is drawn grey and labelled
+as from before the run). c is the world's own (a `speed_of_light` row).
 
 The surfaces are the shot's scene rows (viz/film/shapes.py): `box`, `wheel` and `dial` lines a body carries,
 `shape` lines fixed in the lab. A body's surfaces are drawn in its own frame and placed in the lab shorter by 1/gamma
@@ -192,6 +192,15 @@ def aberrated(eye, place, b_obs):
     return (eye[0] - r * k2[0], eye[1] - r * k2[1], eye[2] - r * k2[2]), gamma * den
 
 
+def before_run(colour, t_r, film):
+    """A colour drawn grey where its light left before the run's first step: the run holds no history there, and
+    the body is drawn as it started (at rest, at its first place), a stand-in that is marked as such."""
+    if t_r >= film.times[0]:
+        return colour
+    grey = 0.3 * (colour[0] + colour[1] + colour[2]) / 3.0 + 0.08
+    return (grey, grey, grey * 1.05)
+
+
 def shifted(colour, d):
     """A colour by the Doppler factor: toward blue above 1, toward red below (a picture of the shift)."""
     t = max(-0.8, min(1.0, math.log2(max(d, 1e-6)) / 2.5))
@@ -322,7 +331,7 @@ def scene_seen(film, view, clock, eye, v_eye, skip):
                 p, _ = aberrated(eye, p, b_eye)
             bright = min(BRIGHTEST, max(0.4, d * d))
             places.append(p)
-            cols.append(tuple(x * bright for x in shifted(corner[1], d)))
+            cols.append(before_run(tuple(x * bright for x in shifted(corner[1], d)), t_r, film))
             gls.append(corner[2] * bright)
         _triangles(data, surfaces, places, cols, gls, film.unit)
         centre, v, t_r = retarded_corner(film, j, None, clock, eye, t_centre)
@@ -437,12 +446,13 @@ def frame(film, time, clock, view, camera, text, alpha):
         r = max(0.12, 1.5 * film.radius[j])
         x, y, z = film.projected(now[j], 0.0)
         lab.append((x, y, z, r, *colour, 1.4))
-        there, v, _ = retarded(film, j, clock, eye)
+        there, v, t_r = retarded(film, j, clock, eye)
         d = doppler(film, there, v, eye, v_eye)
         if any(v_eye):
             there, _ = aberrated(eye, there, [x / film.light for x in v_eye])
         sx, sy, sz = film.projected(there, 0.0)
-        light.append((sx, sy, sz, r, *shifted(colour, d), 1.4 * min(4.0, d * d)))
+        early = t_r < film.times[0]
+        light.append((sx, sy, sz, r, *before_run(shifted(colour, d), t_r, film), 0.3 if early else 1.4 * min(4.0, d * d)))
         lab_where[j], seen_where[j] = [now[j]], [there]
         factors[j] = (d, retarded(film, j, clock, eye)[2])
     lit = dict(LIGHT, fogFar=420.0 / u)
@@ -470,7 +480,10 @@ def frame(film, time, clock, view, camera, text, alpha):
             name = film.names[j]
             if seen_side:
                 d, t_r = factors[j]
-                text = f"{name}   τ = {proper_at(film, j, t_r):.2f} s   D = {d:.2f}"
+                if t_r < film.times[0]:  # light from before the run: the run has no clock reading to show
+                    text = f"{name}   light from t = {t_r:.2f} s, before the run: drawn as it started"
+                else:
+                    text = f"{name}   τ = {proper_at(film, j, t_r):.2f} s   D = {d:.2f}"
             else:
                 text = f"{name}   τ = {proper_at(film, j, clock):.2f} s"
             items.append((rect, text))
