@@ -954,3 +954,16 @@ In the other order, the program sets the step before the bodies, and the preset 
 | KLEIN_STEP_1929 | R | 0.1459 | the limit at V0 -> inf is 0.0718 |
 | KLEIN_GORDON_LATTICE | v_g on the lattice / v_g of the continuum, k dx = 0.2 | 0.9962 | the continuum within 1e-2 |
 | KLEIN_GORDON_LATTICE | the same, k dx = 1 | 0.9039 | past the lattice's edge |
+
+## Tier 16c: the Pauli limit and the Lorentz group (2026-12-15, decision A12.5)
+
+`tools/migrate.py` writes the 2 programs whole. Parity (`--action`, to the stop): 2 equal.
+
+| program | parameter | value | the tree's edge |
+|---|---|---|---|
+| THOMAS_DOUBLET | the doublet, no Thomas half | 2.188665e10 Hz | +728344 sigma from NIST's 1.096905e10 +- 1.5e4 Hz |
+| THOMAS_DOUBLET | the doublet, the Thomas half | 1.094332e10 Hz | -1716 sigma |
+| THOMAS_DOUBLET | the doublet, the Thomas half and a_e | 1.096868e10 Hz | -24.8 sigma, before the model error |
+| THOMAS_DOUBLET | (v / c)^2 = (alpha / 2)^2 | 1.33e-5 | the order of the first omitted term |
+| WIGNER_SWEEP | the angle at beta = 0.1 | 0.00503 rad | beta^2 / 2 = 0.00500: the Thomas limit within 1e-2 |
+| WIGNER_SWEEP | the angle at beta = 0.99 | 1.29051 rad | past the small-beta limit |

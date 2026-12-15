@@ -23,7 +23,42 @@ ACTIONS = {  # decisions A12.4 on: the action of each tier, or the reason for no
                              "lattice steps its discrete action by the leapfrog, the variational step (A16a.1)"),
             ("evidence", "the trembling, the Klein step and the lattice's group velocity are closed forms and runs "
                          "of these densities; the body at rest marks the particle")],
+    "16c": [("spin-orbit", "the Pauli limit of Dirac's density (Tier 16a) to order (v/c)^2: H = (1/2) (g - 1) "
+                           "(Z alpha hbar c / (m^2 c^2 r^3)) L . S; the (g - 1) holds the Thomas half"),
+            ("Wigner rotation", "none: two boosts compose to a boost and a rotation, a fact of the Lorentz group, "
+                                "kinematics with no action"),
+            ("evidence", "the doublet and the rotation are closed forms; the body at rest marks the atom or the "
+                         "boosts")],
 }
+
+
+def _doublet():
+    from physics.quantum.thomas import spin_orbit as so
+    from simulation.presets import tier16b_fine_structure as tier16b
+    from simulation.presets import tier16c_thomas as thomas
+    record = tier16b.nist_splitting(2)
+    measured, sigma = record.value, record.sigma.value
+    rows = []
+    for label, found in (("no Thomas half", so.doublet(thomas=False)), ("Thomas half", so.doublet(thomas=True)),
+                         ("Thomas half + a_e", so.doublet_with_anomaly(thomas=True))):
+        hz = thomas._theory_hertz(found).value
+        rows.append((f"2P doublet, {label}, Hz", f"{hz:.6e}", f"{(hz - measured.value) / sigma:+.1f} sigma from "
+                     f"NIST's {measured.value:.6e} +- {sigma:.2g}, before the model error"))
+    alpha = 7.2973525693e-3  # CODATA 2018, the leading-order speed share of the 2P electron, Z alpha / n
+    rows.append(("(v / c)^2 = (alpha / 2)^2", f"{(alpha / 2.0) ** 2:.2e}", "the order of the first omitted term: "
+                 "the Pauli limit holds"))
+    return rows
+
+
+def _wigner():
+    from simulation.presets import tier16c_thomas as thomas
+    rows = []
+    for beta, angle, _cosine in thomas.sweep_rows():
+        small = beta * beta / 2.0
+        rows.append((f"angle at beta = {beta:g}, rad", f"{angle.value:.5f}",
+                     f"beta^2 / 2 = {small:.5f}; " + ("the Thomas limit within 1e-2" if abs(angle.value / small - 1.0)
+                                                    < 1e-2 else "past the small-beta limit")))
+    return rows
 
 
 def _zitterbewegung():
@@ -76,6 +111,8 @@ EDGES = {  # the marker body's name -> the rows (parameter, value, the side of t
     "Dirac packet on a step, V0 = 6 mc^2": _klein_step,
     "Dirac packet, step height swept": _klein_sweep,
     "Klein-Gordon field on a grid": _lattice,
+    "Hydrogen, the 2P doublet with the Thomas half": _doublet,
+    "Two boosts, the Wigner rotation swept in beta": _wigner,
 }
 
 

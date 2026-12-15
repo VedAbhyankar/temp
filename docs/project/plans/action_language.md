@@ -2083,3 +2083,9 @@ leapfrog, the variational step.
 The edges are as follows. The trembling has the frequency 2 m c^2 / hbar and mixes the
 two signs of the energy, and a packet of one sign does not tremble. The Klein step past E + m c^2 makes pairs, so the
 one-particle theory breaks. On the lattice, k dx must be small.
+
+A12.5. Tier 16c lowers through the IR. The spin-orbit term is the Pauli limit of Dirac's density to order (v/c)^2:
+H = (1/2) (g - 1) (Z alpha hbar c / (m^2 c^2 r^3)) L . S. The factor (g - 1) holds the Thomas half. The Wigner rotation
+has no action. Two boosts compose to a boost and a rotation, and this is a fact of the Lorentz group. The edges are
+the doublet in sigma of NIST's figure, before the model error, and the Wigner angle against its small-beta limit
+beta^2 / 2.
