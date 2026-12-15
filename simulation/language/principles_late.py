@@ -35,7 +35,53 @@ ACTIONS = {  # decisions A12.4 on: the action of each tier, or the reason for no
                         "of masses and springs (Tier 9), whose normal modes are the field's"),
             ("vacuum", "each mode keeps its ground energy hbar omega / 2; the Casimir energy is their sum less the "
                        "bulk and surface terms (A17a.1)")],
+    "17b": [("QED", "L = psi-bar (i hbar c gamma^mu D_mu - m c^2) psi - F_mu_nu F^mu_nu / (4 mu0), with "
+                    "D_mu = d_mu + i e A_mu / hbar: Dirac's density (Tier 16a) coupled to Maxwell's"),
+            ("calculators", "the series in alpha / pi of its Feynman diagrams: a_e to order 3 (A17b.1) and the "
+                            "tree-level Compton cross-section of Klein and Nishina; no run in t"),
+            ("model error", "the first omitted term of the series, |A_(n+1)| (alpha / pi)^(n+1) (item 72)")],
 }
+
+
+def _series_rows(alpha, label):
+    from simulation.presets import tier17b
+    rows = []
+    for order in tier17b.ORDERS:
+        rows.append((f"a_e to order {order}, {label}", f"{tier17b.series(alpha, order):.12e}",
+                     f"first omitted term {tier17b.omitted_term(alpha, order):.2e}"))
+    rows.append((f"alpha / pi, {label}", f"{alpha / 3.141592653589793:.4e}", "the series' small parameter: "
+                 "each order falls by it"))
+    return rows
+
+
+def _anomaly():
+    from simulation.presets import tier17b
+    return _series_rows(tier17b.ALPHA, "our alpha")
+
+
+def _ten_alpha():
+    from simulation.presets import tier17b
+    return _series_rows(tier17b.ten_alpha(), "ten times alpha")
+
+
+def _kusch_foley():
+    from simulation.presets import tier17b
+    return [("Schwinger's alpha / 2 pi", f"{tier17b.schwinger_first_term():.6e}",
+             f"first omitted term {tier17b.omitted_term(tier17b.ALPHA, 1):.2e}, below Kusch and Foley's sigma")]
+
+
+def _compton_sweep():
+    from simulation.presets import tier17b
+    return [(f"sigma_KN / sigma_T at {energy:g} MeV", f"{ratio:.4f}", f"E / (m c^2) = {energy / 0.51099895:.3g}: "
+             + ("Thomson within 1e-2" if abs(ratio - 1.0) < 1e-2 else "past Thomson's limit: the photon's "
+                "momentum is not small")) for energy, ratio in tier17b.sweep_table()]
+
+
+def _compton_breakdown():
+    from simulation.presets import tier17b
+    ratio = tier17b.ratio_to_thomson(tier17b.BREAKDOWN_MEV)
+    return [("sigma_KN / sigma_T at 0.5 MeV", f"{ratio:.4f}", "E / (m c^2) = 0.978: past Thomson's limit, "
+             "the classical scattering breaks")]
 
 
 def _casimir():
@@ -132,6 +178,11 @@ EDGES = {  # the marker body's name -> the rows (parameter, value, the side of t
     "Hydrogen, the 2P doublet with the Thomas half": _doublet,
     "Two boosts, the Wigner rotation swept in beta": _wigner,
     "Lattice field 1": _casimir,  # the chain's first site marks the lattice field (Tier 17a)
+    "Electron, g - 2 from the series": _anomaly,
+    "Electron beam, Kusch and Foley": _kusch_foley,
+    "Photon on a free electron, energy swept": _compton_sweep,
+    "Photon of 0.5 MeV on an electron": _compton_breakdown,
+    "Electron in a universe with ten times alpha": _ten_alpha,
 }
 
 

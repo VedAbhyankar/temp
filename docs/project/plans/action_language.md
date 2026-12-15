@@ -2096,3 +2096,12 @@ A12.6. Tier 17a lowers through the IR. The field is a free massless scalar betwe
 L = integral 1/2 [(d_t phi)^2 / c^2 - |grad phi|^2] dx. On a lattice of spacing a, this L is a chain of masses and
 springs (Tier 9), and the chain's normal modes are the field's. In its ground state, each mode has the energy hbar omega / 2. The
 edge to the continuum is the lattice's term pi^2 / (240 M^2) in the Casimir energy, of order (a / L)^2.
+
+A12.7. Tier 17b lowers through the IR. Its action is the QED density:
+
+    L = psi-bar (i hbar c gamma^mu D_mu - m c^2) psi - F_mu_nu F^mu_nu / (4 mu0),  D_mu = d_mu + i e A_mu / hbar
+
+The
+tier uses it as a calculator, with no run in t. The calculators are the series in alpha / pi for a_e and the
+tree-level cross-section of Klein and Nishina. The edges are the first omitted term of each order, and E / (m c^2) for
+the photon, where Thomson's limit holds within 1e-2 only below 0.002.

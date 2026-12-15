@@ -977,3 +977,15 @@ In the other order, the program sets the step before the bodies, and the preset 
 | CASIMIR_LATTICE | E / E_continuum - 1 at N = 200 | 1.018e-6 | pi^2 / (240 M^2) = 1.018e-6 |
 | CASIMIR_LATTICE | the same at N = 800 | 6.567e-8 | 6.409e-8; the energy's range grows with N |
 | CASIMIR_LATTICE | the plates' pressure at 1 micrometre | -1.3001e-3 Pa | the continuum's figure |
+
+## Tier 17b: QED as calculators (2026-12-15, decision A12.7)
+
+`tools/migrate.py` writes the 5 programs whole. Parity (`--action`, to the stop): 5 equal.
+
+| program | parameter | value | the tree's edge |
+|---|---|---|---|
+| ELECTRON_ANOMALY | a_e to order 3 | 1.159652231241e-3 | the first omitted term 5.57e-11 |
+| ALPHA_TEN_TIMES | a_e to order 3 at 10 alpha | 1.145167101855e-2 | the first omitted term 5.57e-7; alpha / pi = 0.023 |
+| KLEIN_NISHINA_SWEEP | sigma_KN / sigma_T at 0.001 MeV | 0.9961 | Thomson within 1e-2 |
+| KLEIN_NISHINA_SWEEP | sigma_KN / sigma_T at 10 MeV | 0.0766 | past Thomson's limit |
+| KUSCH_FOLEY_1948 | alpha / (2 pi) | 1.161410e-3 | the first omitted term 1.77e-6 |

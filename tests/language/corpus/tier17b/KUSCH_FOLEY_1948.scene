@@ -1,6 +1,10 @@
 scene "Kusch and Foley, 1948: the anomaly found by the atomic beam"
-axes 1
+  description "The first measurement of the electron's anomaly, 0.00119 +- 0.00005, beside Schwinger's first term alpha/2 pi = 0.00116141: 0.6 standard uncertainties apart, with the record's convention not read."
+  view systems
+
 tier 17b
+
+axes 1
 step 1.0 s
 
 body "Electron beam, Kusch and Foley"
@@ -9,4 +13,3 @@ body "Electron beam, Kusch and Foley"
   a 0.0 m/s^2
 
 stop at 1.0 s
-
