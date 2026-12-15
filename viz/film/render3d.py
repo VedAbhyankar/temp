@@ -89,6 +89,28 @@ void main() {
   float fade = exp(-d * d / (2.0 * 70.0 * 70.0));
   o = vec4(colour * (0.35 * line + 0.8 * major) * fade, 0.0);
 }"""
+MESH_VS = HEADER + """
+layout(location=0) in vec3 pos; layout(location=1) in vec3 nrm; layout(location=2) in vec4 col;
+uniform mat4 view; uniform mat4 proj;
+out vec3 vN; out vec3 vW; out vec4 vC; out float vDepth;
+void main() { vW = pos; vN = nrm; vC = col; vec4 v = view * vec4(pos, 1.0); vDepth = -v.z; gl_Position = proj * v; }"""
+MESH_FS = HEADER + """
+in vec3 vN; in vec3 vW; in vec4 vC; in float vDepth;
+uniform vec3 eye; uniform vec3 sun; uniform vec3 sunColour; uniform vec3 skyColour; uniform vec3 groundColour;
+uniform vec3 fogColour; uniform float fogFar; out vec4 o;
+void main() {
+  vec3 n = normalize(vN); vec3 V = normalize(eye - vW);
+  if (dot(n, V) < 0.0) n = -n;
+  vec3 L = normalize(sun); float diff = max(dot(n, L), 0.0);
+  float spec = pow(max(dot(n, normalize(L + V)), 0.0), 40.0) * 0.25;
+  vec3 ambient = mix(groundColour, skyColour, 0.5 + 0.5 * n.y);
+  float rim = pow(1.0 - max(dot(n, V), 0.0), 4.0) * 0.15;
+  vec3 c = vC.rgb * (ambient + sunColour * diff) + sunColour * spec + skyColour * rim;
+  c += vC.rgb * vC.a;
+  float f = 1.0 - exp(-vDepth / fogFar);
+  c = mix(c, fogColour, clamp(f, 0.0, 0.85));
+  o = vec4(c, vDepth);
+}"""
 QUAD_VS = HEADER + """
 out vec2 uv;
 void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); uv = p; gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }"""
@@ -152,8 +174,8 @@ void main() {
 class Camera:
     """An eye, the place it looks at, its up, and its vertical field of view in degrees."""
 
-    def __init__(self, eye, target, up=(0.0, 1.0, 0.0), fov=40.0):
-        self.eye, self.target, self.up, self.fov = tuple(eye), tuple(target), tuple(up), fov
+    def __init__(self, eye, target, up=(0.0, 1.0, 0.0), fov=40.0, near=0.2):
+        self.eye, self.target, self.up, self.fov, self.near = tuple(eye), tuple(target), tuple(up), fov, near
 
     def view(self):
         m = QMatrix4x4()
@@ -162,7 +184,7 @@ class Camera:
 
     def projection(self, aspect):
         m = QMatrix4x4()
-        m.perspective(self.fov, aspect, 0.2, FAR * 1.2)
+        m.perspective(self.fov, aspect, self.near, FAR * 1.2)
         return m
 
     def distance(self):
@@ -207,7 +229,7 @@ class Renderer:
         self.programs = {
             name: self._program(vs, fs) for name, (vs, fs) in {
                 "sphere": (SPHERE_VS, SPHERE_FS), "ribbon": (RIBBON_VS, RIBBON_FS), "tube": (TUBE_VS, TUBE_FS),
-                "ground": (GROUND_VS, GROUND_FS), "sky": (QUAD_VS, SKY_FS), "down": (QUAD_VS, DOWN_FS),
+                "ground": (GROUND_VS, GROUND_FS), "mesh": (MESH_VS, MESH_FS), "sky": (QUAD_VS, SKY_FS), "down": (QUAD_VS, DOWN_FS),
                 "depth_down": (QUAD_VS, DEPTH_DOWN_FS), "up": (QUAD_VS, UP_FS), "final": (QUAD_VS, FINAL_FS),
             }.items()
         }  # fmt: skip
@@ -215,6 +237,7 @@ class Renderer:
         self.quad.create()
         self._spheres_setup()
         self._ribbons_setup()
+        self._mesh_setup()
         self.tube = None
         self.ground = self._static([(-2000.0, 0.0, -2000.0), (2000.0, 0.0, -2000.0), (2000.0, 0.0, 2000.0),
                                     (-2000.0, 0.0, -2000.0), (2000.0, 0.0, 2000.0), (-2000.0, 0.0, 2000.0)], [])  # fmt: skip
@@ -298,6 +321,22 @@ class Renderer:
         program.setAttributeBuffer(1, GL_FLOAT, 12, 4, 28)
         self.ribbon_vao.release()
 
+    def _mesh_setup(self):
+        program = self.programs["mesh"]
+        self.mesh_vao = QOpenGLVertexArrayObject()
+        self.mesh_vao.create()
+        self.mesh_vao.bind()
+        self.mesh_buffer = QOpenGLBuffer()
+        self.mesh_buffer.setUsagePattern(QOpenGLBuffer.UsagePattern.StreamDraw)
+        self.mesh_buffer.create()
+        self.mesh_buffer.bind()
+        self.mesh_buffer.allocate(4 * 10 * 3)
+        program.bind()
+        for location, start, size in ((0, 0, 3), (1, 12, 3), (2, 24, 4)):
+            program.enableAttributeArray(location)
+            program.setAttributeBuffer(location, GL_FLOAT, start, size, 40)
+        self.mesh_vao.release()
+
     def _static(self, places, normals):
         """A VAO of triangles: places, and normals when given (attribute 1)."""
         vao = QOpenGLVertexArrayObject()
@@ -362,10 +401,13 @@ class Renderer:
                     data.extend(colour)
         return data
 
-    def draw(self, camera, spheres, ribbons=(), tube=None, ground=None, viewport=None, sky=None):
+    def draw(self, camera, spheres, ribbons=(), tube=None, ground=None, viewport=None, sky=None, mesh=None,
+             light=None):
         """Draw into the frame's multisampled buffer, within `viewport` (x, y, w, h in pixels from the bottom left;
         the whole frame when None). spheres: [(x, y, z, radius, r, g, b, glow)]; ribbons: see _ribbon_data;
-        tube: (tint (r, g, b), glow, centre x, reach) or None; ground: (height, cell, colour, focus) or None."""
+        tube: (tint (r, g, b), glow, centre x, reach) or None; ground: (height, cell, colour, focus) or None;
+        mesh: an array("f") of triangles, ten floats a corner (place, normal, r, g, b, glow), lit by `light`, a dict
+        of sun (a direction), sunColour, skyColour, groundColour, fogColour and fogFar (scene units)."""
         gl = self.gl
         x, y, w, h = viewport or (0, 0, self.width, self.height)
         self.msaa.bind()
@@ -404,6 +446,26 @@ class Renderer:
             self.instances.allocate(raw, len(raw))
             gl.glDrawArraysInstanced(GL_TRIANGLES, 0, self.sphere_count, len(spheres))
             self.sphere_vao.release()
+        if mesh:
+            lit = {"sun": (0.4, 0.8, 0.45), "sunColour": (1.0, 0.9, 0.8), "skyColour": (0.25, 0.3, 0.45),
+                   "groundColour": (0.08, 0.07, 0.07), "fogColour": (0.05, 0.06, 0.12), "fogFar": 400.0}
+            lit.update(light or {})
+            raw = mesh.tobytes()
+            program = self.programs["mesh"]
+            program.bind()
+            program.setUniformValue("view", view)
+            program.setUniformValue("proj", proj)
+            program.setUniformValue("eye", QVector3D(*camera.eye))
+            for name, value in lit.items():
+                if name == "fogFar":
+                    program.setUniformValue1f(name, float(value))
+                else:
+                    program.setUniformValue(name, QVector3D(*value))
+            self.mesh_vao.bind()
+            self.mesh_buffer.bind()
+            self.mesh_buffer.allocate(raw, len(raw))
+            gl.glDrawArrays(GL_TRIANGLES, 0, len(mesh) // 10)
+            self.mesh_vao.release()
         gl.glEnable(GL_BLEND)
         gl.glBlendFuncSeparate(GL_ONE, GL_ONE, GL_ZERO, GL_ONE)  # light adds; the depth in alpha is kept
         gl.glDepthMask(False)

@@ -1,24 +1,35 @@
-"""What an observer sees, beside what is: the `seen from PLACE` view line of a space shot of an action world
-(viz/film/bodies.py). The frame is split at one lab clock t. The left half draws each body where it is at t, in the
-lab frame. The right half draws each body where the light that reaches the observer at t left it: at the retarded
-time t_r, the root of c (t - t_r) = |x_obs - x(t_r)|, found by bisection on the run's logged places (before the run's
-start a body moves as it started). c is the world's own (a `speed_of_light` row). Each body's colour is shifted by
-the Doppler factor D = sqrt(1 - beta^2) / (1 - beta . n), n the unit vector from the body toward the observer, and
-its glow is scaled by D^2 (the searchlight, a picture of D^3 to D^4). Its clock, the proper time
-tau = integral of sqrt(1 - v^2/c^2) dt by the trapezoid over the logged speeds, is labelled as it is at t (left) and
-as the observer reads it, tau(t_r) (right).
+"""What an observer sees, beside what is: the `seen from` view line of a space shot of an action world
+(viz/film/bodies.py). The frame is split at one lab clock T. The left half draws the scene as it is at T in the lab.
+The right half draws it as the observer sees it at T: every corner of every surface where the light reaching her at
+T left it, at its own retarded time t_r, the root of c (T - t_r) = |x_obs(T) - x(t_r)|, found by Newton's method on
+the run's logged places (before the run's start a body moves as it started). c is the world's own (a
+`speed_of_light` row).
 
-A `box BODY (a, b, c)` line draws the body as a box of those sides in its own frame, its axes the lab's: in the lab
-the box is shorter by 1/gamma along the body's velocity; in the light each corner is placed at its own retarded
-time, so the box looks turned rather than shortened (Terrell, Phys. Rev. 116, 1041, 1959; Penrose, Proc. Camb. Phil.
-Soc. 55, 137, 1959). The places, times and the factors are the run's and these formulas; the colours, sizes and
-glow are pictures.
+The surfaces are the shot's scene rows (viz/film/shapes.py): `box`, `wheel` and `dial` lines a body carries,
+`shape` lines fixed in the lab. A body's surfaces are drawn in its own frame and placed in the lab shorter by 1/gamma
+along its velocity; a point at offset o in the body's frame keeps the body's own time tau - v.o/c^2 (the relativity
+of simultaneity), which turns its wheels and the hands of its dials. Each corner placed at its retarded time makes
+a moving box look turned rather than shortened (Terrell, Phys. Rev. 116, 1041, 1959; Penrose, Proc. Camb. Phil.
+Soc. 55, 137, 1959).
+
+An observer who rides a body (`seen from BODY`) moves: the direction of each ray is carried into her frame by the
+aberration of light, k'_par = (k_par - beta) / (1 - beta k_par), k'_perp = k_perp / (gamma (1 - beta k_par)), so the
+scene ahead crowds forward. Each corner's colour is shifted by the Doppler factor D = gamma_o (1 - beta_o . k) /
+(gamma_s (1 - beta_s . k)), k the ray's direction from the source to the observer, and its brightness scaled by D^2
+(the searchlight; a picture of D^3 to D^4, drawn between 0.4 and BRIGHTEST). The places, times and factors are the run's and these formulas; the
+colours, sizes and glows are pictures.
 """
 
 import math
+from array import array
 
-from viz.film import recorder, render3d
-from viz.film.wire_film import _font, label, smooth
+from viz.film import render3d, shapes
+from viz.film.wire_film import _font, smooth
+
+BRIGHTEST = 1.8  # the searchlight's D^2 is drawn up to this factor, so a surface ahead stays readable (a picture)
+DUSK = ((0.020, 0.035, 0.10), (0.30, 0.15, 0.13))  # the sky, top and horizon (a picture)
+LIGHT = {"sun": (-0.45, 0.42, 0.78), "sunColour": (0.62, 0.42, 0.30), "skyColour": (0.10, 0.12, 0.22),
+         "groundColour": (0.04, 0.03, 0.03), "fogColour": (0.10, 0.07, 0.10)}  # fmt: skip
 
 
 def speed_of_light(film):
@@ -49,99 +60,349 @@ def proper_times(film):
     return out
 
 
-def proper_at(film, j, t):
-    if t <= film.times[0]:
-        return film.taus[j][0] + (t - film.times[0])
+def _prepare(film):
+    """The run read once for the seen frames: velocities at each logged step (central differences), proper times,
+    and each body's roll, the integral of v_x dtau (how far its wheels have rolled in its own frame)."""
+    if hasattr(film, "rolls"):
+        return
+    film.light = speed_of_light(film)
+    film.taus = proper_times(film)
+    n = len(film.times)
+    film.velocities = []
+    for k in range(n):
+        a, b = max(0, k - 1), min(n - 1, k + 1)
+        dt = film.times[b] - film.times[a] or 1.0
+        film.velocities.append([[(q - p) / dt for p, q in zip(film.places[a][j], film.places[b][j])]
+                                for j in range(len(film.names))])  # fmt: skip
+    film.rolls = []
+    for j in range(len(film.names)):
+        rolls = [0.0]
+        for k in range(1, n):
+            dtau = film.taus[j][k] - film.taus[j][k - 1]
+            rolls.append(rolls[-1] + 0.5 * (film.velocities[k - 1][j][0] + film.velocities[k][j][0]) * dtau)
+        film.rolls.append(rolls)
+
+
+def state(film, j, t):
+    """(place, velocity, tau, roll) of body j at lab time t, interpolated between logged steps."""
+    times = film.times
+    if t <= times[0]:
+        v = film.velocities[0][j]
+        dt = t - times[0]
+        gamma_inv = math.sqrt(max(0.0, 1.0 - sum(x * x for x in v) / film.light ** 2))
+        return ([a + b * dt for a, b in zip(film.places[0][j], v)], list(v), dt * gamma_inv, v[0] * dt * gamma_inv)
     k, f = film.index(t)
-    taus = film.taus[j]
-    return taus[k] + f * (taus[min(k + 1, len(taus) - 1)] - taus[k])
+    k1 = min(k + 1, len(times) - 1)
+    p0, p1 = film.places[k][j], film.places[k1][j]
+    v0, v1 = film.velocities[k][j], film.velocities[k1][j]
+    return ([a + f * (b - a) for a, b in zip(p0, p1)], [a + f * (b - a) for a, b in zip(v0, v1)],
+            film.taus[j][k] + f * (film.taus[j][k1] - film.taus[j][k]),
+            film.rolls[j][k] + f * (film.rolls[j][k1] - film.rolls[j][k]))  # fmt: skip
+
+
+def proper_at(film, j, t):
+    return state(film, j, t)[2]
 
 
 def contracted(offset, v, c):
     """An offset in the body's own frame as it stands in the lab: shorter by 1/gamma along v."""
-    v2 = sum(x * x for x in v)
+    v2 = v[0] * v[0] + v[1] * v[1] + v[2] * v[2]
     if v2 == 0.0:
-        return list(offset)
+        return offset
     shrink = 1.0 - math.sqrt(max(0.0, 1.0 - min(v2 / (c * c), 0.999999)))
-    along = sum(o * x for o, x in zip(offset, v)) / v2
-    return [o - shrink * along * x for o, x in zip(offset, v)]
+    along = (offset[0] * v[0] + offset[1] * v[1] + offset[2] * v[2]) / v2 * shrink
+    return (offset[0] - along * v[0], offset[1] - along * v[1], offset[2] - along * v[2])
 
 
-def place_at(film, j, t, offset=None):
-    """(place, velocity) of body j (or of a point at `offset` from it, in its own frame) at lab time t."""
-    if t < film.times[0]:
-        v = velocity(film, j, film.times[0])
-        place = [a + b * (t - film.times[0]) for a, b in zip(film.places[0][j], v)]
-    else:
-        place, v = film.at(t)[j], velocity(film, j, t)
-    if offset is not None:
-        place = [a + b for a, b in zip(place, contracted(offset, v, film.light))]
-    return place, v
+def corner_place(corner, body_state, c):
+    """A corner of a body's surfaces in the lab, the body at body_state (place, velocity, tau, roll)."""
+    offset, _, _, motion, centre = corner
+    x, v, tau, roll = body_state
+    if motion:
+        lag = (v[0] * offset[0] + v[1] * offset[1] + v[2] * offset[2]) / (c * c)  # its own time is tau - v.o/c^2
+        if motion == shapes.WHEEL:
+            angle = (roll - v[0] * lag) / centre[3]
+        else:
+            angle = 2.0 * math.pi * (tau - lag) / centre[3]
+        ca, sa = math.cos(angle), math.sin(angle)
+        dx, dz = offset[0] - centre[0], offset[2] - centre[2]
+        offset = (centre[0] + ca * dx + sa * dz, offset[1], centre[2] - sa * dx + ca * dz)
+    o = contracted(offset, v, c)
+    return (x[0] + o[0], x[1] + o[1], x[2] + o[2])
+
+
+def retarded_corner(film, j, corner, clock, eye, guess):
+    """(place, velocity, t_r) of a corner of body j as the light reaching `eye` at `clock` left it: Newton's method
+    on c (clock - t) - |eye - x(t)|, whose slope -c + v.n is below -c (1 - beta), from the time `guess`."""
+    c = film.light
+    t = guess
+    for _ in range(8):
+        s = state(film, j, t)
+        p = corner_place(corner, s, c) if corner is not None else s[0]
+        d = (eye[0] - p[0], eye[1] - p[1], eye[2] - p[2])
+        r = math.sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]) or 1e-9
+        f = c * (clock - t) - r
+        slope = -c + (d[0] * s[1][0] + d[1] * s[1][1] + d[2] * s[1][2]) / r
+        step = -f / slope
+        t += step
+        if abs(step) < 1e-7:
+            break
+    s = state(film, j, t)
+    return (corner_place(corner, s, c) if corner is not None else s[0]), s[1], t
 
 
 def retarded(film, j, clock, observer, offset=None):
-    """(place, velocity, t_r) of body j as the light reaching `observer` at `clock` left it."""
+    """(place, velocity, t_r) of body j (its place, or a rigid point at `offset` in its frame) as the light reaching
+    `observer` at `clock` left it."""
+    _prepare(film)
+    corner = None if offset is None else (tuple(offset), (0, 0, 0), 0.0, 0, None)
+    guess = clock - math.dist(state(film, j, clock)[0], observer) / film.light
+    return retarded_corner(film, j, corner, clock, observer, guess)
+
+
+def doppler(film, place, v, observer, v_obs=(0.0, 0.0, 0.0)):
+    """D = gamma_o (1 - beta_o . k) / (gamma_s (1 - beta_s . k)), k the unit ray from the source to the observer."""
     c = film.light
-
-    def gap(t):
-        return c * (clock - t) - math.dist(place_at(film, j, t, offset)[0], observer)
-
-    hi, lo = clock, clock - 2.0 * math.dist(place_at(film, j, clock, offset)[0], observer) / c - 1e-9
-    while gap(lo) < 0.0:
-        lo -= clock - lo
-    for _ in range(60):
-        mid = 0.5 * (lo + hi)
-        lo, hi = (mid, hi) if gap(mid) > 0.0 else (lo, mid)
-    t_r = 0.5 * (lo + hi)
-    place, v = place_at(film, j, t_r, offset)
-    return place, v, t_r
+    k = [o - x for o, x in zip(observer, place)]
+    size = math.sqrt(sum(x * x for x in k)) or 1.0
+    k = [x / size for x in k]
+    bs = [x / c for x in v]
+    bo = [x / c for x in v_obs]
+    gs = 1.0 / math.sqrt(max(1e-12, 1.0 - min(sum(x * x for x in bs), 0.999999)))
+    go = 1.0 / math.sqrt(max(1e-12, 1.0 - min(sum(x * x for x in bo), 0.999999)))
+    return go * (1.0 - sum(a * b for a, b in zip(bo, k))) / (gs * (1.0 - sum(a * b for a, b in zip(bs, k))))
 
 
-def doppler(film, place, v, observer):
-    """D = sqrt(1 - beta^2) / (1 - beta . n), n from the source toward the observer."""
-    c = film.light
-    n = [o - x for o, x in zip(observer, place)]
-    size = math.sqrt(sum(x * x for x in n)) or 1.0
-    b2 = min(sum(x * x for x in v) / (c * c), 0.999999)
-    return math.sqrt(1.0 - b2) / (1.0 - sum(x * y / (c * size) for x, y in zip(v, n)))
+def aberrated(eye, place, b_obs):
+    """The place drawn for a source at `place` seen from `eye` by an observer moving at b_obs (v/c): along the ray's
+    direction in her frame, at the same distance."""
+    d = (place[0] - eye[0], place[1] - eye[1], place[2] - eye[2])
+    r = math.sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]) or 1e-9
+    k = (-d[0] / r, -d[1] / r, -d[2] / r)
+    b = math.sqrt(b_obs[0] ** 2 + b_obs[1] ** 2 + b_obs[2] ** 2)
+    if b == 0.0:
+        return place, 1.0
+    u = (b_obs[0] / b, b_obs[1] / b, b_obs[2] / b)
+    kp = k[0] * u[0] + k[1] * u[1] + k[2] * u[2]
+    gamma = 1.0 / math.sqrt(1.0 - b * b)
+    den = 1.0 - b * kp
+    par = (kp - b) / den
+    perp = [(k[i] - kp * u[i]) / (gamma * den) for i in range(3)]
+    k2 = [par * u[i] + perp[i] for i in range(3)]
+    return (eye[0] - r * k2[0], eye[1] - r * k2[1], eye[2] - r * k2[2]), gamma * den
 
 
 def shifted(colour, d):
     """A colour by the Doppler factor: toward blue above 1, toward red below (a picture of the shift)."""
-    t = max(-1.0, min(1.0, math.log2(max(d, 1e-6)) / 1.5))
-    target = (0.45, 0.65, 1.0) if t > 0 else (1.0, 0.28, 0.15)
+    t = max(-0.8, min(1.0, math.log2(max(d, 1e-6)) / 2.5))
+    target = (0.12, 0.32, 1.0) if t > 0 else (1.0, 0.18, 0.06)
     return tuple(a + abs(t) * (b - a) for a, b in zip(colour, target))
 
 
-def box_ribbons(film, view, clock, observer=None):
-    """Each boxed body's twelve edges: in the lab at `clock`, or each corner at its own retarded time."""
-    from viz.film.bodies import PALETTE
+# --- the scene's surfaces --------------------------------------------------------------------------------------------
 
-    out = []
-    for name, sides in (view.get("boxes") or {}).items():
-        if name not in film.names:
+
+def _surfaces(film, view):
+    """(fixed surfaces, {body index: surfaces}) of a view, built once."""
+    cache = film.__dict__.setdefault("_surfaces", {})
+    key = (id(view.get("shapes")), id(view.get("parts")))
+    if key not in cache:
+        fixed = shapes.build(view.get("shapes") or [], cell=4.0)
+        bodies = {}
+        for part in view.get("parts") or []:
+            if part["body"] in film.names:
+                bodies.setdefault(film.names.index(part["body"]), []).append(part)
+        cache[key] = (fixed, {j: shapes.build(parts, cell=1.2) for j, parts in bodies.items()})
+    return cache[key]
+
+
+def _triangles(data, surfaces, places, colours, glows, unit):
+    """Append the surfaces' triangles to `data` (ten floats a corner), the corners at `places` (metres, lab), in
+    the picture's axes (x, z up, -y), each with its face's normal."""
+    pic = [(p[0] / unit, p[2] / unit, -p[1] / unit) for p in places]
+    for i, j, k in surfaces.triangles:
+        a, b, c = pic[i], pic[j], pic[k]
+        ux, uy, uz = b[0] - a[0], b[1] - a[1], b[2] - a[2]
+        vx, vy, vz = c[0] - a[0], c[1] - a[1], c[2] - a[2]
+        nx, ny, nz = uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx
+        n = math.sqrt(nx * nx + ny * ny + nz * nz)
+        if n == 0.0:
             continue
-        j = film.names.index(name)
-        corners = []
-        for sx in (-0.5, 0.5):
-            for sy in (-0.5, 0.5):
-                for sz in (-0.5, 0.5):
-                    offset = [sx * sides[0], sy * sides[1], sz * sides[2]]
-                    if observer is None:
-                        corners.append(place_at(film, j, clock, offset)[0])
-                    else:
-                        corners.append(retarded(film, j, clock, observer, offset)[0])
-        d = 1.0
-        if observer is not None:
-            centre, v, _ = retarded(film, j, clock, observer)
-            d = doppler(film, centre, v, observer)
-        colour = shifted(PALETTE[j % len(PALETTE)], d)
-        for a in range(8):
-            for b in range(a + 1, 8):
-                if bin(a ^ b).count("1") == 1:
-                    out.append([(film.projected(corners[a], 0.0), 0.05, (*colour, 1.4)),
-                                (film.projected(corners[b], 0.0), 0.05, (*colour, 1.4))])  # fmt: skip
-    return out
+        nx, ny, nz = nx / n, ny / n, nz / n
+        for q in (i, j, k):
+            p = pic[q]
+            col = colours[q]
+            data.extend((p[0], p[1], p[2], nx, ny, nz, col[0], col[1], col[2], glows[q]))
+
+
+def _base(surfaces):
+    return [c[1] for c in surfaces.corners], [c[2] for c in surfaces.corners]
+
+
+def observer_of(film, view, clock):
+    """(eye place, eye velocity, facing, fov, the body ridden or None) of the `seen from` line at `clock`."""
+    seen = view["seen"]
+    if isinstance(seen, list):  # an older view: a place
+        seen = {"at": {"point": seen}, "offset": None, "toward": None, "fov": None}
+    at = seen["at"]
+    offset = seen.get("offset") or [0.0, 0.0, 0.0]
+    if "body" in at:
+        j = film.names.index(at["body"])
+        x, v, _, _ = state(film, j, clock)
+        eye = [a + b for a, b in zip(x, offset)]
+        ridden = j
+    else:
+        eye, v, ridden = [a + b for a, b in zip(at["point"], offset)], [0.0, 0.0, 0.0], None
+    toward = seen.get("toward") or [0.0, 60.0, 3.0]
+    fov = math.degrees(seen["fov"]) if seen.get("fov") else 80.0
+    return eye, v, toward, fov, ridden
+
+
+def scene_lab(film, view, clock, skip):
+    """The mesh of the scene as it is at `clock` in the lab, and each body's corners (for its label)."""
+    fixed, bodies = _surfaces(film, view)
+    cache = film.__dict__.setdefault("_lab_fixed", {})
+    key = id(view.get("shapes"))
+    if key not in cache:
+        data = array("f")
+        colours, glows = _base(fixed)
+        _triangles(data, fixed, [c[0] for c in fixed.corners], colours, glows, film.unit)
+        cache[key] = data
+    data = array("f", cache[key])
+    where = {}
+    for j, surfaces in bodies.items():
+        if j == skip:
+            continue
+        s = state(film, j, clock)
+        places = [corner_place(c, s, film.light) for c in surfaces.corners]
+        colours, glows = _base(surfaces)
+        _triangles(data, surfaces, places, colours, glows, film.unit)
+        where[j] = places
+    return data, where
+
+
+def scene_seen(film, view, clock, eye, v_eye, skip):
+    """The mesh of the scene as the observer at `eye` (moving at v_eye) sees it at `clock`, each body's corners as
+    drawn, and its Doppler factor at its centre."""
+    c = film.light
+    fixed, bodies = _surfaces(film, view)
+    b_eye = [x / c for x in v_eye]
+    moving = any(b_eye)
+    cache = film.__dict__.setdefault("_lab_fixed", {})  # a fixed shape seen by an observer at rest is where it is
+    if not moving and id(view.get("shapes")) in cache:
+        data = array("f", cache[id(view.get("shapes"))])
+    else:
+        data = array("f")
+        colours, glows = _base(fixed)
+        places = []
+        if moving:
+            cols, gls = [], []
+            for corner, col, g in zip(fixed.corners, colours, glows):
+                drawn, d = aberrated(eye, corner[0], b_eye)
+                places.append(drawn)
+                bright = min(BRIGHTEST, max(0.4, d * d))
+                cols.append(tuple(x * bright for x in shifted(col, d)))
+                gls.append(g * bright)
+            colours, glows = cols, gls
+        else:
+            places = [corner[0] for corner in fixed.corners]
+        _triangles(data, fixed, places, colours, glows, film.unit)
+        if not moving:
+            cache[id(view.get("shapes"))] = array("f", data)
+    where, factors = {}, {}
+    for j, surfaces in bodies.items():
+        if j == skip:
+            continue
+        _, _, t_centre = retarded_corner(film, j, None, clock, eye, clock - math.dist(state(film, j, clock)[0], eye) / c)
+        places, cols, gls = [], [], []
+        for corner in surfaces.corners:
+            p, v, t_r = retarded_corner(film, j, corner, clock, eye, t_centre)
+            d = doppler(film, p, v, eye, v_eye)
+            if moving:
+                p, _ = aberrated(eye, p, b_eye)
+            bright = min(BRIGHTEST, max(0.4, d * d))
+            places.append(p)
+            cols.append(tuple(x * bright for x in shifted(corner[1], d)))
+            gls.append(corner[2] * bright)
+        _triangles(data, surfaces, places, cols, gls, film.unit)
+        centre, v, t_r = retarded_corner(film, j, None, clock, eye, t_centre)
+        where[j] = places
+        factors[j] = (doppler(film, centre, v, eye, v_eye), t_r)
+    return data, where, factors
+
+
+# --- labels clear of the bodies --------------------------------------------------------------------------------------
+
+
+def _box_of(view, proj, places, w, h, half, unit):
+    """A body's bounding rectangle on screen (x0, y0, x1, y1), from at most 160 of its corners, or None."""
+    step = max(1, len(places) // 160)
+    xs, ys = [], []
+    for p in places[::step]:
+        q = render3d.project(view, proj, (p[0] / unit, p[2] / unit, -p[1] / unit), w, h, half)
+        if q is not None:
+            xs.append(q[0])
+            ys.append(q[1])
+    if not xs:
+        return None
+    box = (max(min(xs), half[0]), max(min(ys), 0.0), min(max(xs), half[0] + half[2]), min(max(ys), h))
+    return box if box[0] < box[2] and box[1] < box[3] else None
+
+
+def _overlap(a, b):
+    return max(0.0, min(a[2], b[2]) - max(a[0], b[0])) * max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
+
+
+def place_labels(painter, items, half, s, h, keep_out=()):
+    """Labels set clear of every body and of each other, each with a leader line to its body: items are
+    (body rectangle on screen, text). The first free place is taken from a ring of candidates round the body."""
+    from PySide6.QtCore import QPointF, QRectF
+    from PySide6.QtGui import QColor, QPen
+
+    font = _font(20 * s)
+    painter.setFont(font)
+    m = painter.fontMetrics()
+    rects = [r for r, _ in items] + list(keep_out)
+    placed = []
+    pad = 8 * s
+    for rect, text in items:
+        tw, th = m.horizontalAdvance(text) + 2 * pad, m.height() + pad
+        cx, cy = 0.5 * (rect[0] + rect[2]), 0.5 * (rect[1] + rect[3])
+        best, score = None, None
+        for gap in (24 * s, 60 * s, 110 * s, 170 * s):
+            for gx, gy in ((0.0, -1.0), (1.0, -1.0), (-1.0, -1.0), (1.0, 0.0), (-1.0, 0.0), (0.0, 1.0), (1.0, 1.0),
+                           (-1.0, 1.0)):  # fmt: skip
+                x = cx - tw / 2 if gx == 0 else (rect[2] + gap if gx > 0 else rect[0] - gap - tw)
+                y = cy - th / 2 if gy == 0 else (rect[1] - gap - th if gy < 0 else rect[3] + gap)
+                cand = (x, y, x + tw, y + th)
+                inside = half[0] + 8 * s <= x and x + tw <= half[0] + half[2] - 8 * s and 110 * s <= y and y + th <= h - 200 * s
+                bad = sum(_overlap(cand, r) for r in rects) + sum(_overlap(cand, r) for r in placed)
+                bad += 0.0 if inside else 1e9
+                bad += gap * 0.5
+                if score is None or bad < score:
+                    best, score = cand, bad
+            if score is not None and score < 1e3:
+                break
+        placed.append(best)
+        x0, y0, x1, y1 = best
+        ax = min(max(0.5 * (x0 + x1), rect[0]), rect[2])
+        ay = min(max(0.5 * (y0 + y1), rect[1]), rect[3])
+        lx = min(max(ax, x0), x1)
+        ly = y1 if ay > y1 else (y0 if ay < y0 else 0.5 * (y0 + y1))
+        if y0 <= ay <= y1:
+            lx = x0 if ax < x0 else x1
+        painter.setPen(QPen(QColor(235, 238, 246, 200), 1.5 * s))
+        painter.drawLine(QPointF(ax, ay), QPointF(lx, ly))
+        painter.setBrush(QColor(235, 238, 246))
+        painter.drawEllipse(QPointF(ax, ay), 3.0 * s, 3.0 * s)
+        painter.setBrush(QColor(8, 10, 20, 170))
+        painter.setPen(QPen(QColor(235, 238, 246, 90), 1.0 * s))
+        painter.drawRoundedRect(QRectF(x0, y0, x1 - x0, y1 - y0), 6 * s, 6 * s)
+        painter.setPen(QColor(240, 242, 250))
+        painter.drawText(QPointF(x0 + pad, y0 + pad / 2 + m.ascent()), text)
+
+
+# --- the frame -------------------------------------------------------------------------------------------------------
 
 
 def frame(film, time, clock, view, camera, text, alpha):
@@ -151,51 +412,80 @@ def frame(film, time, clock, view, camera, text, alpha):
 
     from viz.film.bodies import PALETTE
 
-    w, h, s = film.width, film.height, film.s
-    observer = view["seen"]
+    _prepare(film)
+    w, h, s, u = film.width, film.height, film.s, film.unit
     halves = (0, 0, w // 2, h), (w // 2, 0, w - w // 2, h)
-    boxed = set((view.get("boxes") or {}).keys())
+    eye, v_eye, toward, fov, ridden = observer_of(film, view, clock)
+    fixed, bodies = _surfaces(film, view)
+    pic_eye = (eye[0] / u, eye[2] / u, -eye[1] / u)
+    ahead = (pic_eye[0] + toward[0] / u, pic_eye[1] + toward[2] / u, pic_eye[2] - toward[1] / u)
+    near = 0.25 / u
+    seen_camera = render3d.Camera(pic_eye, ahead, fov=fov, near=near)
+    riding = any(m.get("move") == "ride" for m in view.get("camera") or [])
+    if riding:
+        camera = render3d.Camera(pic_eye, ahead, fov=fov, near=near)
+    else:
+        camera = render3d.Camera(camera.eye, camera.target, fov=camera.fov, near=0.02 * camera.distance())
+    lab_mesh, lab_where = scene_lab(film, view, clock, ridden if riding else None)
+    seen_mesh, seen_where, factors = scene_seen(film, view, clock, eye, v_eye, ridden)
+    lab, light = [], []
     now = film.at(clock)
-    lab, light, notes = [], [], []
-    for j, name in enumerate(film.names):
-        r = 0.06 if name in boxed else max(0.12, 1.5 * film.radius[j])
+    for j, name in enumerate(film.names):  # a body with no surfaces is a lit ball
+        if j in bodies or j == ridden:
+            continue
         colour = PALETTE[j % len(PALETTE)]
+        r = max(0.12, 1.5 * film.radius[j])
         x, y, z = film.projected(now[j], 0.0)
         lab.append((x, y, z, r, *colour, 1.4))
-        there, v, t_r = retarded(film, j, clock, observer)
-        d = doppler(film, there, v, observer)
+        there, v, _ = retarded(film, j, clock, eye)
+        d = doppler(film, there, v, eye, v_eye)
+        if any(v_eye):
+            there, _ = aberrated(eye, there, [x / film.light for x in v_eye])
         sx, sy, sz = film.projected(there, 0.0)
         light.append((sx, sy, sz, r, *shifted(colour, d), 1.4 * min(4.0, d * d)))
-        notes.append((name, (x, y, z), proper_at(film, j, clock), (sx, sy, sz), proper_at(film, j, t_r), d))
-    eye = film.projected(observer, 0.0)
-    ahead = film.projected([observer[0], observer[1] + 60.0, observer[2] + 3.0], 0.0)  # she faces the street, +y
-    seen_camera = render3d.Camera(eye, ahead, fov=100.0)
-    ground = (-0.2 / film.unit, 1.0, (0.05, 0.08, 0.20), camera.target)
-    left = film.renderer.draw(camera, lab, film.ribbons(clock, 0.0, now, camera) + box_ribbons(film, view, clock),
-                              ground=ground, viewport=halves[0])  # fmt: skip
-    right = film.renderer.draw(seen_camera, light, box_ribbons(film, view, clock, observer), ground=ground,
-                               viewport=halves[1])  # fmt: skip
+        lab_where[j], seen_where[j] = [now[j]], [there]
+        factors[j] = (d, retarded(film, j, clock, eye)[2])
+    lit = dict(LIGHT, fogFar=420.0 / u)
+    ground = None if fixed.corners else (-0.2 / u, 1.0, (0.05, 0.08, 0.20), camera.target)
+    left = film.renderer.draw(camera, lab, (), ground=ground, viewport=halves[0], sky=DUSK, mesh=lab_mesh, light=lit)
+    right = film.renderer.draw(seen_camera, light, (), ground=ground, viewport=halves[1], sky=DUSK, mesh=seen_mesh,
+                               light=lit)  # fmt: skip
     film.last_camera = camera
-    image = film.renderer.finish(focus=camera.distance(), range_=max(60.0, camera.distance()), bokeh=0.0)
+    image = film.renderer.finish(focus=camera.distance(), range_=max(60.0, camera.distance()), bokeh=0.0,
+                                 exposure=1.0, bloom=0.6)  # fmt: skip
     painter = QPainter(image)
     painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-    after = smooth((time - 3.2) / 0.8)
-    def inside(at, half):  # a label only where its body is drawn in that half
-        return at if at is not None and half[0] + 10 * s < at[0] < half[0] + half[2] - 220 * s and 0 < at[1] < h else None
-
-    for name, here, tau, there, tau_seen, d in notes:
-        label(painter, inside(render3d.project(left[0], left[1], here, w, h, halves[0]), halves[0]),
-              f"{name} {tau:.2f} s", s, offset=(16, -24), alpha=0.85 * after)  # fmt: skip
-        label(painter, inside(render3d.project(right[0], right[1], there, w, h, halves[1]), halves[1]),
-              f"{name} {tau_seen:.2f} s, D {d:.2f}", s, offset=(16, -24), alpha=0.85 * after)  # fmt: skip
+    painter.setRenderHint(QPainter.RenderHint.TextAntialiasing)
+    after = smooth((time - 1.0) / 0.8) if time < 2.0 else 1.0
     painter.setOpacity(after)
+    shown = [j for j in range(len(film.names)) if j != ridden and (j in seen_where)]
+    for half, (vm, pm), where, seen_side in ((halves[0], left, lab_where, False), (halves[1], right, seen_where, True)):
+        items = []
+        for j in shown:
+            if j not in where:
+                continue
+            rect = _box_of(vm, pm, where[j], w, h, half, u)
+            if rect is None:
+                continue
+            name = film.names[j]
+            if seen_side:
+                d, t_r = factors[j]
+                text = f"{name}   τ = {proper_at(film, j, t_r):.2f} s   D = {d:.2f}"
+            else:
+                text = f"{name}   τ = {proper_at(film, j, clock):.2f} s"
+            items.append((rect, text))
+        place_labels(painter, items, half, s, h)
     painter.setFont(_font(26 * s, QFont.Weight.DemiBold))
     painter.setPen(QColor(240, 242, 250))
-    painter.drawText(QPointF(40 * s, 56 * s), "AS IT IS: the lab frame at one instant")
-    painter.drawText(QPointF(w / 2 + 40 * s, 56 * s), "AS SEEN: the light now reaching the observer")
-    painter.setFont(_font(22 * s, mono=True))
-    painter.drawText(QPointF(40 * s, 92 * s), f"t = {clock:.2f} s    c = {film.light:g} m/s    labels: each clock")
-    painter.setPen(QPen(QColor(255, 255, 255, 90), 2.0 * s))
+    speed = math.sqrt(sum(x * x for x in v_eye)) / film.light
+    left_title = "AS IT IS: the lab at one instant" + (", from her place" if riding else "")
+    right_title = ("AS SEEN: the light now reaching the observer" if ridden is None
+                   else f"AS SEEN riding {film.names[ridden]}, at {speed:.2f} c")  # fmt: skip
+    painter.drawText(QPointF(40 * s, 56 * s), left_title)
+    painter.drawText(QPointF(w / 2 + 40 * s, 56 * s), right_title)
+    painter.setFont(_font(22 * s))
+    painter.drawText(QPointF(40 * s, 92 * s), f"t = {clock:.2f} s      c = {film.light:g} m/s      τ: each body's own clock")
+    painter.setPen(QPen(QColor(255, 255, 255, 110), 2.0 * s))
     painter.drawLine(QPointF(w / 2, 0), QPointF(w / 2, h))
     painter.setOpacity(1.0)
     painter.end()

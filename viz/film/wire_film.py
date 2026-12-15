@@ -150,6 +150,13 @@ def caption(painter, width, height, text, alpha):
     painter.fillRect(QRectF(0, height - 230 * s, width, 230 * s), band)
     painter.setFont(_font(38 * s, QFont.Weight.Light))
     rect = QRectF(0.08 * width, height - 150 * s, 0.84 * width, 90 * s)
+    if "$" in text:  # a formula between dollar signs is set as mathematics (viz/film/math_text.py)
+        from viz.film import math_text
+
+        math_text.draw_centred(painter, text, 38 * s, _font(38 * s, QFont.Weight.Light), rect, QColor(240, 242, 248),
+                               QColor(0, 0, 0, 160))  # fmt: skip
+        painter.restore()
+        return
     painter.setPen(QColor(0, 0, 0, 160))
     painter.drawText(rect.translated(0, 2 * s), Qt.AlignmentFlag.AlignCenter | Qt.TextFlag.TextWordWrap, text)
     painter.setPen(QColor(240, 242, 248))

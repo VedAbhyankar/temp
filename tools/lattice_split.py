@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 
 from scene_tools import render as render_tool  # noqa: E402
+from simulation import lattice_readings  # noqa: E402
 from simulation.language import pipeline  # noqa: E402
 
 
@@ -50,7 +51,7 @@ def main(argv=None):
     runs = args.runs or [None, None]
     for form, run in zip(forms, runs):
         scene = render_tool._scene_of(form)
-        kept = lattice_space.run_record(scene, end, run or out / f"run_{len(worlds)}.json")
+        kept = lattice_readings.run_record(scene, end, run or out / f"run_{len(worlds)}.json")
         worlds.append(lattice_space.World(lattice_space.label_of(scene), kept))
     result = lattice_space.render(worlds, film, out)
     lines = [f"# Split-screen film: {Path(args.left).name} | {Path(args.right).name}", "",

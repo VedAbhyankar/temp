@@ -63,10 +63,14 @@ def film_dict(form, end_clock: float) -> dict:
 
 # --- the view lines of a space shot ----------------------------------------------------------------------------------
 
-VIEW_WORDS = ("camera", "frame", "split", "table", "plot", "seen", "box", "hbar", "alpha")
-CAMERA_MOVES = ("orbit", "follow", "look_at", "ease")
+VIEW_WORDS = ("camera", "frame", "split", "table", "plot", "seen", "box", "wheel", "dial", "shape", "hbar", "alpha")
+CAMERA_MOVES = ("orbit", "follow", "look_at", "ease", "ride")
+SHAPES = ("box",)  # the kinds a `shape` line draws, fixed in the lab
+MATERIALS = ("brick", "stone", "concrete", "glass", "steel", "red", "blue", "yellow", "green", "cream", "white", "dark",
+             "brass", "asphalt", "pavement", "grass", "rail", "wood")  # surface colours (viz/film/shapes.py)
 EASES = ("in", "out", "in_out")
-_LINE_WORDS = ("radius", "from", "to", "elevation", "offset", "of", "lab", "rest", "frames")  # not a body's name
+_LINE_WORDS = ("radius", "from", "to", "elevation", "offset", "of", "lab", "rest", "frames", "centre", "by", "material",
+               "windows", "lamps", "turn", "toward", "fov")  # not a body's name
 READINGS = {
     "F": "the push on a test charge now, in the lab, N (binary64 estimate)",
     "F_lab": "the push on a test charge at its start in the lab, N, proven range",
@@ -184,6 +188,24 @@ class _Line:
         point = self.quantity("place", what)
         return None if point is None else {"point": list(point)}
 
+    def name(self, what, among):
+        """One word of `among`, else a problem naming them."""
+        found = self.word(*among)
+        return found if found is not None else self.fail(f"expected {what}: one of {', '.join(among)}")
+
+    def finish(self, part):
+        """The words that may close a box or a shape line: material WORD, windows, lamps."""
+        while self.k < len(self.items):
+            if self.word("material"):
+                part["material"] = self.name("a material", MATERIALS)
+            elif self.word("windows"):
+                part["windows"] = True
+            elif self.word("lamps"):
+                part["lamps"] = True
+            else:
+                return
+        return
+
     def frame(self):
         if self.word("lab"):
             return {"kind": "lab"}
@@ -218,9 +240,17 @@ def read_view(block, value, name_of):
     clock); hbar ACTION (the shot's run made at this hbar, A14a.20); alpha from NUMBER to NUMBER (a levels shot's
     sweep of the fine-structure constant, A16b.4); seen from PLACE (an action world as light shows it at PLACE, beside the lab: each body where its light
     left it, its colour by the Doppler factor, its clock as read there); box BODY by PLACE (the body drawn as a box of
-    those sides in its own frame, contracted in the lab and turned in the light, Terrell 1959)."""
+    those sides in its own frame, contracted in the lab and turned in the light, Terrell 1959).
+
+    The scene lines: seen from TARGET [offset PLACE] [toward PLACE] [fov ANGLE] (a body as the observer rides it, the
+    eye at the offset, facing `toward`); box BODY by PLACE [centre PLACE] [material WORD] [windows] [lamps] (one of the
+    boxes a body carries, its centre at the offset); wheel BODY centre PLACE radius LENGTH [material WORD] (a spoked
+    wheel across the body's y axis that rolls with it); dial BODY centre PLACE radius LENGTH turn TIME [material WORD]
+    (a clock face toward -y whose hand turns once in TIME of the body's proper time); shape box centre PLACE by PLACE
+    [material WORD] [windows] (a box fixed in the lab); camera ride (the left eye at the observer's)."""
     view = {"frame": {"from": {"kind": "lab"}, "to": None}, "split": None, "camera": [], "ease": None, "table": None,
-            "plot": None, "seen": None, "boxes": {}, "hbar": None, "alpha": None}
+            "plot": None, "seen": None, "boxes": {}, "parts": [], "shapes": [],
+            "hbar": None, "alpha": None}
     problems: list = []
     for construct in block.constructs:
         word = construct.word.text
@@ -264,6 +294,8 @@ def read_view(block, value, name_of):
                 at = line.target("the place the camera looks at")
                 if at is not None:
                     view["camera"].append({"move": "look_at", "target": at})
+            elif move == "ride":
+                view["camera"].append({"move": "ride"})
             elif move == "ease":
                 how = line.need(*EASES)
                 if how is not None:
@@ -283,17 +315,64 @@ def read_view(block, value, name_of):
                     view["split"] = [left, right]
         elif word == "seen":
             if line.need("from") is not None:
-                at = line.quantity("place", "the observer's place")
+                at = line.target("the observer: a body or a place")
                 if at is not None:
-                    view["seen"] = list(at)
-        elif word == "box":
-            body = line.target("the body drawn as a box")
+                    seen = {"at": at, "offset": None, "toward": None, "fov": None}
+                    while line.k < len(line.items):
+                        if line.word("offset"):
+                            got = line.quantity("place", "the eye's place from the body")
+                            seen["offset"] = None if got is None else list(got)
+                        elif line.word("toward"):
+                            got = line.quantity("place", "the direction the observer faces, a vector of lengths")
+                            seen["toward"] = None if got is None else list(got)
+                        elif line.word("fov"):
+                            seen["fov"] = line.quantity("angle", "the observer's field of view")
+                        else:
+                            break
+                    view["seen"] = seen
+        elif word in ("box", "wheel", "dial"):
+            body = line.target(f"the body that carries the {word}")
             if body is not None and "body" not in body:
-                line.fail("a box is a body's")
-            elif body is not None and line.need("by") is not None:
-                sides = line.quantity("place", "the box's sides, a vector of lengths")
-                if sides is not None:
-                    view["boxes"][body["body"]] = list(sides)
+                line.fail(f"a {word} line is a body's; a fixed box is a `shape box` line")
+            elif body is not None:
+                part = {"kind": word, "body": body["body"], "at": [0.0, 0.0, 0.0], "material": None,
+                        "windows": False, "lamps": False}
+                if word == "box":
+                    if line.need("by") is None:
+                        continue
+                    part["sides"] = line.quantity("place", "the box's sides, a vector of lengths")
+                    if part["sides"] is None:
+                        continue
+                    part["sides"] = list(part["sides"])
+                    if line.word("centre"):
+                        got = line.quantity("place", "the box's centre from the body, a vector of lengths")
+                        part["at"] = [0.0, 0.0, 0.0] if got is None else list(got)
+                    view["boxes"].setdefault(body["body"], part["sides"])
+                else:
+                    if line.need("centre") is None:
+                        continue
+                    got = line.quantity("place", f"the {word}'s centre from the body, a vector of lengths")
+                    if got is None or line.need("radius") is None:
+                        continue
+                    part["at"] = list(got)
+                    part["radius"] = line.quantity("length", f"the {word}'s radius")
+                    if word == "dial":
+                        if line.need("turn") is None:
+                            continue
+                        part["turn"] = line.quantity("time", "the time of one turn of the hand")
+                line.finish(part)
+                view["parts"].append(part)
+        elif word == "shape":
+            kind = line.name("a shape", SHAPES)
+            if kind is not None and line.need("centre") is not None:
+                at = line.quantity("place", "the shape's centre, a vector of lengths")
+                if at is not None and line.need("by") is not None:
+                    sides = line.quantity("place", "the box's sides, a vector of lengths")
+                    if sides is not None:
+                        part = {"kind": kind, "at": list(at), "sides": list(sides), "material": None,
+                                "windows": False, "lamps": False}
+                        line.finish(part)
+                        view["shapes"].append(part)
         elif word == "hbar":  # the shot's run is made in a world of this hbar (A14a.20)
             hbar = line.quantity("action", "hbar")
             if hbar is not None:

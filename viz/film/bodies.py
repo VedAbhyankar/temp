@@ -88,6 +88,15 @@ class BodiesFilm:
         for t, name, a, b in self.handovers:
             log(f"space: {name} handed from {a} to {b} at t = {t:.6g} s")
         self.stride = max(1, len(self.times) // TRAIL_POINTS)
+        scene_rows = {}  # a space shot with no scene rows keeps the scene of the shot before it
+        for shot in film["shots"]:
+            view = shot.get("view")
+            if not view:
+                continue
+            if view.get("shapes") or view.get("parts"):
+                scene_rows = {"shapes": view.get("shapes") or [], "parts": view.get("parts") or []}
+            elif scene_rows:
+                view.update(scene_rows)
         self.renderer = render3d.Renderer(self.width, self.height)
         self.starts, t = [], 0.0
         for shot in film["shots"]:
@@ -316,9 +325,7 @@ class BodiesFilm:
     def seen_frame(self, time, clock, view, camera):
         from viz.film import seen
 
-        if not hasattr(self, "taus"):
-            self.light = seen.speed_of_light(self)
-            self.taus = seen.proper_times(self)
+        seen._prepare(self)
         image = seen.frame(self, time, clock, view, camera, None, 0.0)
         captions = list(self.film.get("captions", []))
         text = recorder.caption_at(captions, time)
