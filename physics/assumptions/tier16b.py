@@ -12,6 +12,7 @@ from physics.assumptions.tier0 import Assumption
 _PKG = "physics.quantum.fine_structure"
 _TESTS = "tests/test_tier16b_levels.py::"
 _ASSUMPTIONS = "tests/test_tier16b_assumptions.py::"
+_ATOM = "tests/test_tier16b_atom.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -57,6 +58,34 @@ ASSUMPTIONS = (
         [
             f"{_ASSUMPTIONS}test_a_residual_beyond_the_recoil_scale_is_refused",
             f"{_TESTS}test_the_residual_after_the_anomaly_lies_within_the_recoil_and_qed_scales",
+        ],
+    ),
+    Assumption(
+        "A16b.4",
+        "A world's own fine-structure constant is a number above zero, read wherever alpha enters an atom",
+        "A what-if world may bend alpha (CODATA 2018's value holds otherwise). It is a finite number above zero; Bohr's "
+        "and Dirac's levels, the doublet and the tree's edge (Z alpha)^2 read it. An atom has Z >= 1 and 1 to 6 shells "
+        "read.",
+        [
+            f"{_PKG}.atom.checked_alpha",
+            "simulation.atom_world.AtomMixin.add_atom",
+        ],
+        [
+            f"{_ATOM}test_alpha_is_bent_above_zero_and_the_levels_scale_as_z_alpha_squared",
+        ],
+    ),
+    Assumption(
+        "A16b.5",
+        "A Dirac level of a point nucleus exists only while Z alpha is below j + 1/2",
+        "Dirac's level holds sqrt((j + 1/2)^2 - (Z alpha)^2): real only below Z alpha = j + 1/2. The ground state "
+        "E = m c^2 sqrt(1 - (Z alpha)^2) reaches zero at Z alpha = 1; past it the level is refused, and the reading "
+        "names the refusal. A nucleus of finite size and the vacuum's pairs, which move the limit, are outside.",
+        [
+            f"{_PKG}.atom.dirac_level",
+        ],
+        [
+            f"{_ATOM}test_the_dirac_ground_state_falls_to_zero_at_z_alpha_one_and_is_refused_past_it",
+            f"{_ATOM}test_the_doublet_agrees_with_its_leading_term_to_order_z_alpha_squared",
         ],
     ),
 )

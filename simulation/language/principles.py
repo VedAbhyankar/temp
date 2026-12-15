@@ -770,6 +770,38 @@ def matter_waves(world, scene=None):
     return lines
 
 
+def atoms(world, scene=None):
+    """Tier 16b (A16b.4, A16b.5): each atom's levels at the world's alpha; the tree's edge from quantum mechanics to the
+    Core Theory, (v/c)^2 = (Z alpha)^2; and what breaks: Bohr's levels past (Z alpha)^2 ~ 1, Dirac's ground state at
+    Z alpha = 1."""
+    pairs = [("action", "the electron's Dirac action in V = -Z alpha hbar c / r (a point nucleus at rest); its "
+                        "stationary states are the levels; Schrodinger's is its limit v/c -> 0 (A16b.2)"),
+             ("edge", "quantum mechanics -> the Core Theory by (v/c)^2 = (Z alpha)^2 for the ground state's electron: "
+                      "Bohr's levels carry it as their model error (the fine structure)"),
+             ("breaks", "the expansion in (Z alpha)^2 at Z alpha -> 1; Dirac's 1s level E = m c^2 sqrt(1 - (Z alpha)^2) "
+                        "at Z alpha = 1, where it reaches zero and past which it is refused (A16b.5); a finite nucleus "
+                        "and the vacuum's pairs, outside, take over near Z alpha = 1.24")]
+    lines = table.keys(pairs)
+    if scene is None:
+        return lines
+    rows = []
+    for t in world.terms:
+        if t.kind != "atom":
+            continue
+        r = scene.atom_reading(t.data["name"].text)
+        verdict = ("Bohr within the share" if r["correction"] < 1e-2 else "Dirac needed: the fine structure is "
+                   "large" if r["ground"] is not None else "broken: " + r["refused"])
+        rows.append((t.data["name"].text, f"{r['z']}", f"{r['alpha']:.6g} (1/{1.0 / r['alpha']:.4g})",
+                     f"{r['z_alpha']:.4g}", f"{r['correction']:.3g}",
+                     "-" if r["ground"] is None else f"{r['ground']:.6g}",
+                     "-" if r["splitting"] is None else f"{r['splitting']:.4g} ({r['splitting_leading']:.4g})",
+                     verdict))
+    if rows:
+        lines += [""] + table.columns(("atom", "Z", "alpha", "Z alpha", "(v/c)^2", "E_1s / m c^2",
+                                       "2P3/2 - 2P1/2 / m c^2 (leading)", "the tree"), rows)
+    return lines
+
+
 def wave_planes(world, scene=None):
     """Tier 14a's plane (A14a.17 to A14a.21): the density, the split step and its invariants, and for each wave plane
     the tree's edge hbar t/(m L^2) at the world's hbar, the theory it picks, the map of a hand-over to Newton, and after
@@ -1073,6 +1105,8 @@ def report(world, scene=None, names=None):
         sections.append(("Continuum (the density of L)", continuum(world, scene)))  # decision A11.20
     if any(t.kind == "matter wave" for t in world.terms):  # decision A11.22
         sections.append(("Waves of matter (Schrodinger)", matter_waves(world, scene)))
+    if any(t.kind == "atom" for t in world.terms):  # A16b.4, A16b.5
+        sections.append(("Atoms (Dirac), and where the theory breaks", atoms(world, scene)))
     if any(t.kind == "matter wave plane" for t in world.terms):  # A14a.17 to A14a.21
         sections.append(("Waves of matter on a plane (Schrodinger, or Newton below the tree's edge)",
                          wave_planes(world, scene)))

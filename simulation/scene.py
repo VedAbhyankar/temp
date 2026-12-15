@@ -152,6 +152,7 @@ from simulation.expansion import ExpansionMixin  # Tier 18a: the expanding unive
 from simulation.systems import SystemsMixin
 from simulation.wave_function import WaveFunctionMixin  # Tier 14a: the wave function in the Scene (A14a.13)
 from simulation.wave_plane import WavePlaneMixin  # Tier 14a: the plane wave function and the world's hbar (A14a.17)
+from simulation.atom_world import AtomMixin  # Tier 16b: hydrogen-like atoms and the world's alpha (A16b.4)
 from simulation.bodies_in_space import SpaceMixin
 from simulation import universe as universes
 from simulation import world as world_module
@@ -747,6 +748,7 @@ class Scene(
     SystemsMixin,
     WaveFunctionMixin,
     WavePlaneMixin,
+    AtomMixin,
     SpaceMixin,
     SpinsMixin,
     SpinBeamMixin,
@@ -5807,7 +5809,7 @@ READERS = frozenset(
     "spring_heat", "spring_meetings", "springs", "start_mass", "strings", "surface", "survival",
     "system", "systems", "torques", "total_momentum", "trace", "turning_left_out", "turning_of",
     "undefined_pulls", "universe_reading", "vector_potential_at", "watches", "wave_bench",
-    "wave_function", "wave_plane", "plane_reading", "wave_reading", "weight", "what_ifs", "world",
+    "wave_function", "wave_plane", "plane_reading", "atom_reading", "wave_reading", "weight", "what_ifs", "world",
     )
 )
 

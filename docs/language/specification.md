@@ -191,6 +191,7 @@ Syntax: `shot layout space from expr to expr seconds NUMBER`, then a block of vi
 | plot | `plot READING over READING` | An inset: the first reading of each charge over the second, from the start to the clock of the shot. A reading is t, x, y, z, v_parallel, v_perp, mu, mu_ratio (mu over its start), B, pitch, speed or r_L. |
 | seen | `seen from PLACE` | An action world split at one clock: the lab on the left; on the right, each body where the light that reaches PLACE now left it (c is the world's own), its colour shifted by the Doppler factor, its clock read there. The back end is `viz/film/seen.py`. |
 | box | `box BODY by PLACE` | The body drawn as a box with the sides of PLACE in its own frame: shorter by 1/gamma along its motion in the lab, each corner at its own retarded time in a `seen` view. |
+| hbar | `hbar ACTION` | The shot shows a run of the program in a world with this hbar (A14a.20). Each shot with a different hbar is a different run. The back end is `viz/film/table_space.py`. |
 
 TARGET is a body's name (`"Muon"`) or a place, a vector of lengths. BODY is a test charge.
 Semantics: the run is made one time, to the stop, before the first frame. Each space shot shows the run again. Thus
@@ -216,11 +217,39 @@ speed at the clock of the shot. The other readings are turns (the turning points
 over the turning points so far), loss_cone, mirror_ratio and fate (held or lost) of the mirror on its line of force,
 and L_swing and J_drift about a magnetic pole (`simulation/gyration_readings.py`). The charge's colour is its fate:
 held, lost past a mirror, or outside the guiding centre's regime (r_L / L_B above 0.3).
-Constraints: view lines only in a shot of layout `space` (E413). Each line must have its form, and each value its
+A scene with wave planes (`wave_plane`) is drawn by `viz/film/table_space.py`. Each shot is one run at the hbar of
+its `hbar` line. A ball that the tree keeps quantum is drawn as |psi|^2, a glowing height field over the table. A ball
+that the tree hands to Newton is drawn as a sphere. The panel shows hbar, the wavelength, the edge hbar t/(m L^2), the
+grid, the norm, the drift of <H> and the share past the cushion.
+
+#### The levels layout
+
+Syntax: `shot layout levels from expr to expr seconds NUMBER`, then one view line, one level in:
+
+| Line | Form | Does |
+|---|---|---|
+| alpha | `alpha from NUMBER to NUMBER` | The shot moves the fine-structure constant from the first value to the second. The step is geometric if the ratio is more than 4, else linear (A16b.4). |
+
+Semantics: the film shows the first `atom` of the program. It shows the levels of Bohr and of Dirac in units of the
+Bohr ground binding, the Dirac ground state E / m c^2 = sqrt(1 - (Z alpha)^2), and the n = 2 doublet with its leading
+term. Past Z alpha = j + 1/2 a Dirac level does not exist, and the film strikes it out (A16b.5). The back end is
+`viz/film/levels.py`.
+Constraints: view lines only in a shot of layout `space` or `levels` (E413). Each line must have its form, and each value its
 kind (E413). A quote must read a reading of the list (E413). The charges' back end draws the lab frame alone: it
 refuses `frame rest of`, `frame A to B` and `split`.
 
 ### 5.14 construct
+
+The rows that bend a constant of nature, and the rows that use it:
+
+| Row | Form | Does |
+|---|---|---|
+| hbar | `hbar ACTION` | Sets the hbar of the world before the run (A14a.20). The wave planes and the edge hbar t/(m L^2) of the tree use it. |
+| wave_plane | `wave_plane NAME` with mass, origin, size, extent, horizon, and optional per_wavelength, tick, share | A particle on a plane grid with psi = 0 on the frame (A14a.17). The spacing comes from the wavelength. The step is split Crank-Nicolson: the norm stays to rounding, and a drift of <H> above 2 % of <T> stops the run (A14a.18). If hbar horizon / (mass extent^2) is less than the share (0.01 if not given), Newton moves the ball from r = <r>, p = <p> (A14a.21). |
+| plane_wall | `plane_wall WAVE` with low, high, height | A potential of this height on the rectangle from low to high. |
+| plane_packet | `plane_packet WAVE` with centre, width, momentum | The Gaussian packet at the start (A14a.1). |
+| fine_structure_constant | `fine_structure_constant NUMBER` | Sets the alpha of the world before the run (A16b.4). |
+| atom | `atom NAME` with charge, optional levels | A hydrogen-like atom at rest. Its reading gives the levels of Bohr and of Dirac, the n = 2 doublet, E_1s / m c^2 and the edge (Z alpha)^2. A Dirac level stops at Z alpha = j + 1/2 (A16b.5). |
 
 Syntax: `NAME phrase [block]`. The forms of each construct are in the construct table.
 Semantics: the Scene calls of the construct table, in six phases: 1 the axes, 2 the settings, 3 the bodies, 4 the

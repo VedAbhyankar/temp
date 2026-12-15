@@ -90,7 +90,7 @@ def test_a_part_holds_no_film_statement():
 def test_the_default_film_is_one_plane_shot_over_the_run():
     form = _check(BODY).form
     film = film_module.film_dict(form, 2.882)
-    assert film["fps"] == 30 and film["size"] == (1920, 1080)
+    assert film["fps"] == 60 and film["size"] == (1920, 1080)  # DEFAULTS: 60 fps since the films moved to it
     assert film["shots"] == [{"layout": "plane", "clock": (0.0, 2.882), "seconds": 10.0}]
 
 

@@ -1,0 +1,34 @@
+# The construct rows of Tier 16b: a hydrogen-like atom and the world's own fine-structure constant (A16b.4, A16b.5).
+# A row lives in the file of the earliest tier it needs (D28): every row here is Tier 16b.
+
+[[construct]]
+word = "fine_structure_constant"
+forms = ["fine_structure_constant <value>"]
+slots.value = { type = "quantity 1", required = true, assumption = "A16b.4" }
+phase = 2
+once = true
+tier = "16b"
+assumption = "A16b.4"
+calls = [
+  { method = "set_fine_structure", args = { alpha = "value" } },
+]
+example = "fine_structure_constant 0.05"
+
+[[construct]]
+word = "atom"
+forms = ["atom <name>"]
+slots.name = { type = "text", required = true }
+slots.charge = { type = "count", required = true, assumption = "A16b.4" }
+slots.levels = { type = "count", required = false, assumption = "A16b.4" }
+phase = 3
+once = false
+tier = "16b"
+assumption = "A16b.4"
+calls = [
+  { method = "add_atom", args = { name = "name", z = "charge", levels = "levels" } },
+]
+example = '''
+atom Hydrogen
+  charge 1
+  levels 3
+'''

@@ -139,8 +139,8 @@ IMPACT_LAWS = {"elastic": 1.0, "stick": 0.0}
 ROCKET_CALLS = ("add_stage", "set_thrust_turning")
 STEP_BY_ACTION = True  # the bodies with a mass step by their action (A10.9); tools/language_parity.py turns it off
 # for the side it compares against, today's closed forms
-ACTION_TIERS = ("0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "11a", "11b", "11c", "11d", "12", "13a", "13b", "14a", "14b", "14c", "14d", "14e", "15a")  # the tiers whose programs lower through
-# the IR (section 5; Tier 2 in A5, 3 and 4 in A6, 5 to 7 in A7, 8 and 9 in A8, 11a in A9.2, 11b in A10.3)
+ACTION_TIERS = ("0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "11a", "11b", "11c", "11d", "12", "13a", "13b", "14a", "14b", "14c", "14d", "14e", "15a", "16b")  # the tiers whose programs lower through
+# the IR (16b: an atom at rest, its levels the evidence, A16b.4) (section 5; Tier 2 in A5, 3 and 4 in A6, 5 to 7 in A7, 8 and 9 in A8, 11a in A9.2, 11b in A10.3)
 # Tier 11b (decision A10.3): a ring is a circuit, its charge Q a coordinate with Q_dot = I. A ring and the magnets the
 # bodies carry have L = 1/2 L_s Q_dot^2 + Q_dot Phi(x) (the flux of each magnet through the ring), and the ring's
 # resistance is the Rayleigh function 1/2 R Q_dot^2. Euler-Lagrange gives Faraday's law, L_s I_dot + R I = -dPhi/dt,
@@ -386,6 +386,12 @@ def from_form(form: F.Form) -> ActionWorld:
         elif method in ("add_plane_wall", "start_plane_packet"):  # the plane's V and its initial data (A14a.1, A14a.15)
             apparatus.append(Part("initial data" if method == "start_plane_packet" else "apparatus", method,
                                   data={}, origin=index))
+        elif method == "add_atom":  # Tier 16b (A16b.4): a hydrogen-like atom at rest, its levels the evidence
+            name = _text(_value(call, "name"))
+            terms.append(Part("atom", f"{name}: the electron's Dirac action in V = -Z alpha hbar c / r; its stationary "
+                              "states are the levels (A16b.2, A16b.5)", (), {"name": F.Text(str(name))}, index))
+        elif method == "set_fine_structure":  # the world's own alpha (A16b.4), read where alpha enters
+            apparatus.append(Part("apparatus", "the world's own alpha (A16b.4)", data={}, origin=index))
         elif method == "set_hbar":  # the world's own hbar (A14a.20), read by the planes and the tree's edge
             apparatus.append(Part("apparatus", "the world's own hbar (A14a.20)", data={}, origin=index))
         elif method == "start_packet":  # Tier 14a: a Gaussian packet is the field's initial data (A14a.1)

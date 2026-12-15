@@ -6,7 +6,7 @@ A construct is a line that starts with its word. Its slots are the values on the
 
 ## Index
 
-[`axes`](#axes) [`step`](#step) [`integrator`](#integrator) [`planet`](#planet) [`accelerate`](#accelerate) [`clock`](#clock) [`body`](#body) [`rest`](#rest) [`metric`](#metric) [`path`](#path) [`curve`](#curve) [`force`](#force) [`pair`](#pair) [`third_law`](#third_law) [`frame`](#frame) [`gravity`](#gravity) [`switch`](#switch) [`unregister`](#unregister) [`heat_bath`](#heat_bath) [`collisions`](#collisions) [`restitution`](#restitution) [`rocket`](#rocket) [`gravitation`](#gravitation) [`spring`](#spring) [`remove_spring`](#remove_spring) [`formulation`](#formulation) [`phase_patch`](#phase_patch) [`torque`](#torque) [`body_in_space`](#body_in_space) [`static`](#static) [`friction`](#friction) [`solver`](#solver) [`joint`](#joint) [`rope`](#rope) [`pulley`](#pulley) [`iterations`](#iterations) [`warm_starting`](#warm_starting) [`position_correction`](#position_correction) [`error_frame`](#error_frame) [`rest_age`](#rest_age) [`chain`](#chain) [`strike`](#strike) [`slinky`](#slinky) [`contact_spring`](#contact_spring) [`dashpot`](#dashpot) [`drive`](#drive) [`string`](#string) [`pluck`](#pluck) [`system`](#system) [`twin`](#twin) [`phase_cloud`](#phase_cloud) [`section`](#section) [`theory`](#theory) [`particle`](#particle) [`anchor`](#anchor) [`coordinate`](#coordinate) [`constraint`](#constraint) [`potential`](#potential) [`lagrangian`](#lagrangian) [`hamiltonian`](#hamiltonian) [`dissipation`](#dissipation) [`subsystem`](#subsystem) [`idealization`](#idealization) [`electrostatics`](#electrostatics) [`charge_magnetism`](#charge_magnetism) [`share_charge`](#share_charge) [`electric_field`](#electric_field) [`magnetic_field`](#magnetic_field) [`point_charge`](#point_charge) [`shell`](#shell) [`wire`](#wire) [`loop`](#loop) [`magnet`](#magnet) [`monopole`](#monopole) [`bar_on_rails`](#bar_on_rails) [`carry_magnet`](#carry_magnet) [`copper_tube`](#copper_tube) [`ring`](#ring) [`lenz_sign`](#lenz_sign) [`drive_ring`](#drive_ring) [`field_grid`](#field_grid) [`field_source`](#field_source) [`probe`](#probe) [`moving_charge`](#moving_charge) [`field_formulation`](#field_formulation) [`speed_of_light`](#speed_of_light) [`paint_field`](#paint_field) [`release_field`](#release_field) [`charged_wire`](#charged_wire) [`optical_table`](#optical_table) [`ray`](#ray) [`beam`](#beam) [`lens`](#lens) [`mirror`](#mirror) [`driven_charge`](#driven_charge) [`prism`](#prism) [`slab`](#slab) [`drop`](#drop) [`hot_road`](#hot_road) [`fermat_path`](#fermat_path) [`wave_bench`](#wave_bench) [`slit`](#slit) [`double_slit`](#double_slit) [`disc`](#disc) [`gap`](#gap) [`plates`](#plates) [`film_wedge`](#film_wedge) [`newtons_rings`](#newtons_rings) [`coating`](#coating) [`wake_charge`](#wake_charge) [`gas`](#gas) [`brownian_grains`](#brownian_grains) [`einstein_pairs`](#einstein_pairs) [`einstein_solids`](#einstein_solids) [`heat_engine`](#heat_engine) [`kac_ring`](#kac_ring) [`spin_lattice`](#spin_lattice) [`szilard_engine`](#szilard_engine) [`urns`](#urns) [`van_der_waals`](#van_der_waals) [`reverse_gas`](#reverse_gas) [`reverse_ring`](#reverse_ring) [`ramp_spin_field`](#ramp_spin_field) [`dye_grid`](#dye_grid) [`flow`](#flow) [`relativity`](#relativity) [`gravity_at_light_speed`](#gravity_at_light_speed) [`event`](#event) [`light_clock`](#light_clock) [`test_charge`](#test_charge) [`wave_function`](#wave_function) [`packet`](#packet) [`spin_beam`](#spin_beam) [`spin_pairs`](#spin_pairs) [`ghz_triples`](#ghz_triples)
+[`axes`](#axes) [`step`](#step) [`integrator`](#integrator) [`planet`](#planet) [`accelerate`](#accelerate) [`clock`](#clock) [`body`](#body) [`rest`](#rest) [`metric`](#metric) [`path`](#path) [`curve`](#curve) [`force`](#force) [`pair`](#pair) [`third_law`](#third_law) [`frame`](#frame) [`gravity`](#gravity) [`switch`](#switch) [`unregister`](#unregister) [`heat_bath`](#heat_bath) [`collisions`](#collisions) [`restitution`](#restitution) [`rocket`](#rocket) [`gravitation`](#gravitation) [`spring`](#spring) [`remove_spring`](#remove_spring) [`formulation`](#formulation) [`phase_patch`](#phase_patch) [`torque`](#torque) [`body_in_space`](#body_in_space) [`static`](#static) [`friction`](#friction) [`solver`](#solver) [`joint`](#joint) [`rope`](#rope) [`pulley`](#pulley) [`iterations`](#iterations) [`warm_starting`](#warm_starting) [`position_correction`](#position_correction) [`error_frame`](#error_frame) [`rest_age`](#rest_age) [`chain`](#chain) [`strike`](#strike) [`slinky`](#slinky) [`contact_spring`](#contact_spring) [`dashpot`](#dashpot) [`drive`](#drive) [`string`](#string) [`pluck`](#pluck) [`system`](#system) [`twin`](#twin) [`phase_cloud`](#phase_cloud) [`section`](#section) [`theory`](#theory) [`particle`](#particle) [`anchor`](#anchor) [`coordinate`](#coordinate) [`constraint`](#constraint) [`potential`](#potential) [`lagrangian`](#lagrangian) [`hamiltonian`](#hamiltonian) [`dissipation`](#dissipation) [`subsystem`](#subsystem) [`idealization`](#idealization) [`electrostatics`](#electrostatics) [`charge_magnetism`](#charge_magnetism) [`share_charge`](#share_charge) [`electric_field`](#electric_field) [`magnetic_field`](#magnetic_field) [`point_charge`](#point_charge) [`shell`](#shell) [`wire`](#wire) [`loop`](#loop) [`magnet`](#magnet) [`monopole`](#monopole) [`bar_on_rails`](#bar_on_rails) [`carry_magnet`](#carry_magnet) [`copper_tube`](#copper_tube) [`ring`](#ring) [`lenz_sign`](#lenz_sign) [`drive_ring`](#drive_ring) [`field_grid`](#field_grid) [`field_source`](#field_source) [`probe`](#probe) [`moving_charge`](#moving_charge) [`field_formulation`](#field_formulation) [`speed_of_light`](#speed_of_light) [`paint_field`](#paint_field) [`release_field`](#release_field) [`charged_wire`](#charged_wire) [`optical_table`](#optical_table) [`ray`](#ray) [`beam`](#beam) [`lens`](#lens) [`mirror`](#mirror) [`driven_charge`](#driven_charge) [`prism`](#prism) [`slab`](#slab) [`drop`](#drop) [`hot_road`](#hot_road) [`fermat_path`](#fermat_path) [`wave_bench`](#wave_bench) [`slit`](#slit) [`double_slit`](#double_slit) [`disc`](#disc) [`gap`](#gap) [`plates`](#plates) [`film_wedge`](#film_wedge) [`newtons_rings`](#newtons_rings) [`coating`](#coating) [`wake_charge`](#wake_charge) [`gas`](#gas) [`brownian_grains`](#brownian_grains) [`einstein_pairs`](#einstein_pairs) [`einstein_solids`](#einstein_solids) [`heat_engine`](#heat_engine) [`kac_ring`](#kac_ring) [`spin_lattice`](#spin_lattice) [`szilard_engine`](#szilard_engine) [`urns`](#urns) [`van_der_waals`](#van_der_waals) [`reverse_gas`](#reverse_gas) [`reverse_ring`](#reverse_ring) [`ramp_spin_field`](#ramp_spin_field) [`dye_grid`](#dye_grid) [`flow`](#flow) [`relativity`](#relativity) [`gravity_at_light_speed`](#gravity_at_light_speed) [`event`](#event) [`light_clock`](#light_clock) [`test_charge`](#test_charge) [`wave_function`](#wave_function) [`packet`](#packet) [`hbar`](#hbar) [`wave_plane`](#wave_plane) [`plane_wall`](#plane_wall) [`plane_packet`](#plane_packet) [`spin_beam`](#spin_beam) [`spin_pairs`](#spin_pairs) [`ghz_triples`](#ghz_triples) [`fine_structure_constant`](#fine_structure_constant) [`atom`](#atom)
 
 ## Constructs
 
@@ -82,13 +82,14 @@ Phase 2. At most once. Tier 0, assumption A5.7.
 
 | Slot | Type | Dimension | Required | Default |
 |---|---|---|---|---|
-| integrator | word: explicit_euler \| symplectic_euler \| velocity_verlet | - | no | explicit_euler (A5.7) |
+| integrator | word: explicit_euler \| symplectic_euler \| velocity_verlet \| stormer_verlet | - | no | explicit_euler (A5.7) |
 
 | Slot | Word | Tier | Assumption |
 |---|---|---|---|
 | integrator | explicit_euler | 0 | A5.7 |
 | integrator | symplectic_euler | 5 | A5.7 |
 | integrator | velocity_verlet | 5 | A5.7 |
+| integrator | stormer_verlet | 9 | A9.34 |
 
 **Example**
 
@@ -5781,6 +5782,153 @@ packet electron
 ```
 
 
+### `hbar`
+
+**Syntax**
+
+```
+hbar <value>
+```
+
+**Semantics**
+
+- `set_hbar(hbar=value)`
+
+**Constraints**
+
+Phase 2. At most once. Tier 14a, assumption A14a.20.
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| value | quantity J s | M L^2 T^-1 | yes | - |
+
+**Example**
+
+```scene
+hbar 0.00162 J s
+```
+
+
+### `wave_plane`
+
+**Syntax**
+
+```
+wave_plane <name>
+```
+
+**Semantics**
+
+- `add_wave_plane(name=name, mass=mass, origin=origin, size=size, extent=extent, horizon=horizon, per_wavelength=per_wavelength, tick=tick, share=share)`
+
+**Constraints**
+
+Phase 3. Any number of times. Tier 14a, assumption A14a.17.
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| name | text | - | yes | - |
+| mass | quantity kg | M | yes | - |
+| origin | components m | - | yes | - |
+| size | components m | - | yes | - |
+| extent | quantity m | L | yes | - |
+| horizon | quantity s | T | yes | - |
+| per_wavelength | count | - | no | - |
+| tick | quantity s | T | no | - |
+| share | quantity 1 | 1 | no | - |
+
+**Example**
+
+```scene
+wave_plane Ball
+  mass 0.17 kg
+  origin 0.0 m and 0.0 m
+  size 1.2 m and 0.6 m
+  extent 0.06 m
+  horizon 1.6 s
+```
+
+
+### `plane_wall`
+
+**Syntax**
+
+```
+plane_wall <wave>
+```
+
+**Semantics**
+
+- `add_plane_wall(name=wave, low=low, high=high, height=height)`
+
+**Constraints**
+
+Phase 4. Any number of times. Tier 14a, assumption A14a.15.
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| wave | ref wave_plane | - | yes | - |
+| low | components m | - | yes | - |
+| high | components m | - | yes | - |
+| height | quantity J | M L^2 T^-2 | yes | - |
+
+**Example**
+
+```scene
+wave_plane Ball
+  mass 0.17 kg
+  origin 0.0 m and 0.0 m
+  size 1.2 m and 0.6 m
+  extent 0.06 m
+  horizon 1.6 s
+
+plane_wall Ball
+  low 0.6 m and 0.0 m
+  high 0.62 m and 0.17 m
+  height 1.0 J
+```
+
+
+### `plane_packet`
+
+**Syntax**
+
+```
+plane_packet <wave>
+```
+
+**Semantics**
+
+- `start_plane_packet(name=wave, centre=centre, width=width, momentum=momentum)`
+
+**Constraints**
+
+Phase 5. Any number of times. Tier 14a, assumption A14a.1.
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| wave | ref wave_plane | - | yes | - |
+| centre | components m | - | yes | - |
+| width | quantity m | L | yes | - |
+| momentum | components kg m/s | - | yes | - |
+
+**Example**
+
+```scene
+wave_plane Ball
+  mass 0.17 kg
+  origin 0.0 m and 0.0 m
+  size 1.2 m and 0.6 m
+  extent 0.06 m
+  horizon 1.6 s
+
+plane_packet Ball
+  centre 0.3 m and 0.2 m
+  width 0.025 m
+  momentum 0.085 kg m/s and 0.0 kg m/s
+```
+
+
 ### `spin_beam`
 
 **Syntax**
@@ -5901,6 +6049,64 @@ Phase 3. Any number of times. Tier 14c, assumption A14c.2.
 ghz_triples ghz
   triples 4000
   seed 1989
+```
+
+
+### `fine_structure_constant`
+
+**Syntax**
+
+```
+fine_structure_constant <value>
+```
+
+**Semantics**
+
+- `set_fine_structure(alpha=value)`
+
+**Constraints**
+
+Phase 2. At most once. Tier 16b, assumption A16b.4.
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| value | quantity 1 | 1 | yes | - |
+
+**Example**
+
+```scene
+fine_structure_constant 0.05
+```
+
+
+### `atom`
+
+**Syntax**
+
+```
+atom <name>
+```
+
+**Semantics**
+
+- `add_atom(name=name, z=charge, levels=levels)`
+
+**Constraints**
+
+Phase 3. Any number of times. Tier 16b, assumption A16b.4.
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| name | text | - | yes | - |
+| charge | count | - | yes | - |
+| levels | count | - | no | - |
+
+**Example**
+
+```scene
+atom Hydrogen
+  charge 1
+  levels 3
 ```
 
 
