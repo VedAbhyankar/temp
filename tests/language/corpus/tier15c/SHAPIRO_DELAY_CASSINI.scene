@@ -1,13 +1,22 @@
 scene "Radar past the Sun: about 256 microseconds near Cassini's conjunction"
-axes 2
+  description "A radar round trip past the Sun at superior conjunction, at an assumed geometry (the probe at 6 AU, the ray 1.6 solar radii from the centre, both unverified), comes back late by 255.736 μs (the null geodesic, run, an estimate). Its γ is 1, and Cassini measured 1 + (2.1 ± 2.3) × 10⁻⁵."
+  follow Ray
+  view plane
+
 tier 15c
+
+axes 2
+step 6.98606697370619 s (exactly)
+integrator velocity_verlet
+gravitation on
+
 body Sun
-  gm 132712440040999993344 m^3/s^2 +- 30000005120 m^3/s^2
-  x (0.0, 0.0) m
-  v (0.0, 0.0) m/s
-
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  gm 1.32712440041e+20 m^3/s^2 (1.3271244001099999e+20 to 1.32712440071e+20)
 body Ray
+  x (149597870700.0 m, 1113120000.0 m)
+  v (-299792458.0 m/s, 0.0 m/s)
   gm 1.0 m^3/s^2
-  x (149597870700.0, 1113120000.0) m
-  v (-299792458.0, 0.0) m/s
 
+stop at 3493.033486853095 s (exactly)

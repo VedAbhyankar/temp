@@ -1,13 +1,22 @@
 scene "Starlight at the Sun's limb: 1.75 arcseconds, not Soldner's 0.88"
-axes 2
+  description "A ray at the Sun's radius, at c. Newton's law, treating light as a particle, bends 0.876 arcseconds (Soldner 1801); the null orbit of the Schwarzschild metric bends 1.751. The 1919 eclipse measured 1.98 ± 0.12 (Sobral) and 1.61 ± 0.30 (Príncipe); VLBI measures γ = 0.99983 ± 0.00045, against the run's 1 within 3 × 10⁻¹⁰."
+  follow Ray
+  view plane
+
 tier 15c
+
+axes 2
+step 0.2784726492352253 s (exactly)
+integrator velocity_verlet
+gravitation on
+
 body Sun
-  gm 132712440040999993344 m^3/s^2 +- 30000005120 m^3/s^2
-  x (0.0, 0.0) m
-  v (0.0, 0.0) m/s
-
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  gm 1.32712440041e+20 m^3/s^2 (1.3271244001099999e+20 to 1.32712440071e+20)
 body Ray
+  x (-20871000000.0 m, 695700000.0 m)
+  v (299792458.0 m/s, 0.0 m/s)
   gm 1.0 m^3/s^2
-  x (-20871000000.0, 695700000.0) m
-  v (299792458.0, 0.0) m/s
 
+stop at 139.23632461761264 s (exactly)

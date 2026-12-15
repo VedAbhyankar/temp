@@ -6,7 +6,7 @@ and sets its deflection beside 1919 and VLBI (simulation/datasets/light_deflecti
 uncertainties (A0.40).
 """
 
-from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, Quantity
+from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Quantity
 from mathematics.vector import Vector2
 from physics.gravitation.units import GM as GM_DIMENSION
 from physics.gravitation.units import SUN_GM
@@ -26,6 +26,15 @@ LIGHT_SPEED = 299792458.0  # m/s, exact
 ZERO = 0.0 * METRE
 START_DISTANCE = 30.0 * R_SUN  # the ray starts 30 solar radii along the axis, at impact parameter R_sun
 ARCSECONDS_PER_RADIAN = deflection.ARCSECONDS_PER_RADIAN
+CROSSING_STEPS = 500  # steps of the ray's crossing (decision A12.1): h c / b = 0.17 at the Sun
+
+
+def _crossing(scene, distance):
+    """The ray's crossing names the run's end (decision A12.1): the light time distance / c, at CROSSING_STEPS
+    steps."""
+    duration = distance / LIGHT_SPEED
+    scene.set_step_size(Quantity(duration / CROSSING_STEPS, SECOND))
+    scene.stop_at_time(Quantity(duration, SECOND))
 
 
 def sun_bends_light(scene):
@@ -34,11 +43,14 @@ def sun_bends_light(scene):
     The ray's GM is a unit test value, its mass being neglected (A15b.1 applies to it as a test particle);
     Soldner's deflection, 2GM/(c² b), is what the scene's path bends by."""
     scene.set_axes(2)
+    scene.set_integrator("velocity verlet")  # the variational step of Newton's L (A10.9)
+    scene.set_gravitation(True)  # the bodies pull each other by Newton's law: the twin of the GR run
     scene.add_body("Sun", Vector2(ZERO, ZERO), Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
                    gm=SUN_GM)  # fmt: skip
     scene.add_body("Ray", Vector2(Quantity(-START_DISTANCE, METRE), Quantity(R_SUN, METRE)),
                    Vector2(Quantity(LIGHT_SPEED, METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
                    gm=Quantity(1.0, GM_DIMENSION))  # fmt: skip
+    _crossing(scene, 2.0 * START_DISTANCE)  # from 30 R_sun before the Sun to 30 R_sun past it
 
 
 def _deflections():
@@ -86,11 +98,14 @@ def shapiro_delay_cassini(scene):
     ray's path; the delay of light is not Newtonian, and the run's numbers come from the null geodesic
     (physics/relativity/general/shapiro.py)."""
     scene.set_axes(2)
+    scene.set_integrator("velocity verlet")  # the variational step of Newton's L (A10.9)
+    scene.set_gravitation(True)  # the bodies pull each other by Newton's law: the twin of the GR run
     scene.add_body("Sun", Vector2(ZERO, ZERO), Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
                    gm=SUN_GM)  # fmt: skip
     scene.add_body("Ray", Vector2(Quantity(shapiro.AU, METRE), Quantity(GRAZING, METRE)),
                    Vector2(Quantity(-LIGHT_SPEED, METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
                    gm=Quantity(1.0, GM_DIMENSION))  # fmt: skip
+    _crossing(scene, shapiro.SHAPIRO_DELAY_CASSINI["r_e"] + shapiro.SHAPIRO_DELAY_CASSINI["r_p"])  # Earth to the probe
 
 
 def _shapiro_evidence(scene):

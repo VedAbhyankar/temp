@@ -156,6 +156,35 @@ def _drift(system, symmetry, states):
     return at(states[0]), at(states[-1])
 
 
+def _long_run_note(system, name, states, a, b, scene):
+    """The check of a long run whose ranges outgrew the distances (decision A12.3). Where the run's states are proven
+    ranges but L cannot be evaluated at the stop (A0.11), the kept quantity is read from the middles; a momentum or
+    the angular momentum is then judged against the rounding bound of the steps, N u S (Higham 2002, section 3.1):
+    N steps, u = 2^-53 per operation and S = sum |p_i dq_i| at the stop, the scale of the terms whose sum cancels.
+    A variational step keeps these exactly in real arithmetic (Marsden and West 2001), so the drift is rounding alone.
+    E is not judged here: the step's own drift is bounded by (h omega)^2 (section "Phase space")."""
+    if name == "a shift in time" or not all(isinstance(x, Quantity) for x in states[-1][0]):
+        return ""
+    if _evaluable(system, states[-1]):
+        return ""
+    family = None
+    if name.startswith("a translation"):
+        axis = action.AXIS_NAMES.index(name.rsplit(" ", 1)[-1])
+        family = _translation(system, axis, 3)[0]
+    elif name.startswith("a turn about the origin"):
+        family = _turn(system, [Quantity(0.0, METRE), Quantity(0.0, METRE)])[0]
+    if family is None:
+        return ""
+    q, v, t = ([_float(x) for x in states[-1][0]], [_float(x) for x in states[-1][1]], _float(states[-1][2]))
+    terms = [abs(_float(m) * _float(d)) for m, d in zip(system.momenta(q, v, t), noether.variation(system, family, q, t))]
+    step = _float(scene.step_size) if scene is not None and getattr(scene, "step_size", None) is not None else None
+    steps = max(1, round(t / step)) if step else max(1, len(states))
+    bound = steps * 2.0 ** -53 * sum(terms)
+    within = abs(b - a) <= bound
+    return (f"ranges wider than r at the stop (A0.11): middles; {'within' if within else 'BEYOND'} N u S = "
+            f"{table.num(bound)} (N = {steps}, decision A12.3)")
+
+
 def _shown(x, digits: int = 6):
     """A figure of the report. A quantity with a range: its value as the shortest decimal inside the range
     (table.shortest), then +- the larger distance to an end (one figure); a quantity with no
@@ -704,7 +733,9 @@ def geodesic(world, scene=None):
             (e0, w0), (e1, w1) = values
             share = max(e0 + w0, e1 + w1)
             edge = ("Newton within the share" if share < 1e-3 else "post-Newtonian" if share < 0.1
-                    else "the strong field" if max(e0, e1) < 0.5 else "past the horizon's bound")
+                    else "a null ray: v = c, the expansion in v^2 / c^2 fails; the evidence's null geodesic"
+                    if max(w0, w1) >= 1.0 - 1e-9 else "the strong field" if max(e0, e1) < 0.5
+                    else "past the horizon's bound")  # decision A12.1: a ray at c is no slow body
             rows.append((obj.name, name, f"{e0:.3e} -> {e1:.3e}", f"{w0:.3e} -> {w1:.3e}", f"{share:.1e}", edge))
     if rows:
         lines += [""] + table.columns(("body", "in the field of", "GM / (r c^2) (start -> now)",
@@ -1018,7 +1049,8 @@ def report(world, scene=None, names=None):
                 continue
             share = abs(b - a) / max(abs(a), 1e-300) if a != 0.0 else abs(b - a)
             rows.append((label, symmetry, said, kept, _shown(a), _shown(b),
-                         table.num(share) if a != 0.0 else f"abs {table.num(share)}", ""))
+                         table.num(share) if a != 0.0 else f"abs {table.num(share)}",
+                         _long_run_note(system, name, states, a, b, scene)))
         if len(states) > 1 and _places_move(system, states[0]) and _turning(world) is not None:
             # decision A9.1: E is the energy in the frame of the stars; U or a constraint that turns with the axes
             # does work there, a pull symmetric about Omega's axis does none

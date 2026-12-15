@@ -2019,3 +2019,51 @@ near 45 degrees. In the run no electron comes nearer than 0.89 m to the pole. Th
 B11. A film renders on a Linux machine under Xvfb: `xvfb-run -a -s "-screen 0 1920x1080x24" env
 QT_QPA_PLATFORM=offscreen python3 tools/world.py render FILE --out DIR`. The offscreen plugin alone makes no OpenGL
 context there. Under Xvfb it gets an OpenGL 4.1 context from Mesa.
+
+## Decisions (milestone A13, Tiers 15b to 19 through the action, 2026-12-15, item 94)
+
+A12.1. The presets of Tiers 15b and 15c get a stop that the physics names. Before, they had no stop, and the checker
+refused their programs (E604).
+
+- MERCURY_PERIHELION and BLACK_HOLE_ORBITS run one revolution of Newton's ellipse. Kepler's third law gives the
+  period, T = 2 pi sqrt(a^3 / (G (M + m))). The step is T / 1000. At periapsis h omega is 0.05 or less.
+- SUN_BENDS_LIGHT and SHAPIRO_DELAY_CASSINI run the ray's crossing, the light time d / c. For the first, d is the
+  60 R_sun from the start to the same distance past the Sun. For the second, d is Earth's 1 AU plus the probe's 6 AU.
+  The step is the time / 500.
+- The four presets now set `gravitation on` and the velocity Verlet step. Before, the Scene had no pull between the
+  bodies. Mercury and the ray moved in straight lines, and the twin of the GR run was not Newton's orbit.
+
+The Scene's twin is not the evidence. The evidence comes from the RK4 runs of physics/relativity/general. In the
+Scene, the Verlet step turns Mercury's Runge-Lenz vector by -14.71 arcseconds in one revolution. This is the step's
+own turn, and the report reads it. Einstein's advance is 0.10 arcseconds a revolution.
+
+The tree's edge of a ray at c is "a null ray". There v^2 / c^2 = 1, so the expansion in v^2 / c^2 fails. Before, the
+report called it "the strong field", which is false: GM / (r c^2) is 7.1e-8 at the ray.
+
+A12.2. The presets of Tiers 15a to 19 keep their Python build and their evidence function. `evidence_kept.found_by`
+finds the function through the preset of the same key (LATE_TIERS). Thus a run of the program to the stop compares
+the evidence, as decision A11.25 does for Tiers 13a to 14e. No table of 60 keys is necessary.
+
+A12.3. The Noether check of a long run. The run of HULSE_TAYLOR_DECAY lasts 27907 s in proven ranges. At the stop the
+widest place range is 1.1e11 m, and the separation is 7.5e8 m.
+
+Thus the range of r^2 holds zero, and the engine cannot evaluate L there (A0.11). The report then reads each kept
+quantity from the middles of the ranges. Before this decision it showed the drift with no judgement.
+
+Now the report judges a momentum or the angular momentum from the middles against the rounding bound of the steps:
+
+    |K(stop) - K(start)| <= N u S
+
+N is the count of steps, t / h. u = 2^-53 is the unit roundoff of binary64. S = sum |p_i dq_i| at the stop is the
+scale of the terms whose sum cancels. The bound has one rounding for each term and step (Higham 2002, section 3.1).
+The variational step keeps these quantities exactly in real arithmetic (Marsden and West 2001), so a drift is
+rounding alone. The report shows a drift past the bound as BEYOND. It does not judge E so: the step's own error in E is
+of order (h omega)^2, and the section "Phase space" reads it.
+
+| program | quantity | drift | N u S | verdict |
+|---|---|---|---|---|
+| HULSE_TAYLOR_DECAY | p_x | 2.2e20 | 1.1e22 | within |
+| HULSE_TAYLOR_DECAY | p_y | 1.5e21 | 6.4e22 | within |
+| HULSE_TAYLOR_DECAY | J | 3.2e29 | 2.4e31 | within |
+
+Tier 15d lowers through the IR (ACTION_TIERS has 15b, 15c and 15d).

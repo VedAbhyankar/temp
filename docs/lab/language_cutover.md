@@ -906,3 +906,35 @@ Both programs of Tier 15a are equal in another order of calls (`--action --short
 | POUND_REBKA_1960 | Top clock | 6.961e-10 | 0 | Newton within the share 7.0e-10 |
 
 The satellite's two shares are equal, as for a circular orbit: v^2 = GM / r.
+
+## Tiers 15b to 15d: the geodesic action (2026-12-15, decisions A12.1 to A12.3)
+
+The presets of 15b and 15c now have a stop that the physics names (A12.1). `tools/migrate.py` writes the 7 programs
+of Tiers 15b to 15d whole.
+
+### Parity (`--action`)
+
+| tier | equal | equal in another order of calls | slow (`--short`, equal) |
+|---|---|---|---|
+| 15b | 0 | 2 | 0 |
+| 15c | 0 | 2 | 0 |
+| 15d | 1 | 0 | 2: GW150914_CHIRP and GW150914_TRACK (1143 steps in ranges, more than 3 minutes) |
+
+In the other order, the program sets the step before the bodies, and the preset sets it after them.
+
+### The principles report on three programs
+
+| program | what the report says |
+|---|---|
+| MERCURY_PERIHELION | E and p agree in their ranges; J kept to 1.2e-15; e = 0.205636 at the start and the stop; the Runge-Lenz vector turns -14.71 arcseconds, the Verlet step's own turn |
+| SUN_BENDS_LIGHT | the ray: GM / (r c^2) = 7.1e-8 and v^2 / c^2 = 1, a null ray past the expansion; the Scene's ray bends by 4.24e-6 rad, 0.875 arcseconds, Soldner's half |
+| HULSE_TAYLOR_DECAY | the ranges at the stop are wider than r; p_x, p_y and J are read from the middles, each within N u S (A12.3) |
+
+### The tree's edges, read from the run
+
+| program | body | GM / (r c^2) | v^2 / c^2 | the tree's edge |
+|---|---|---|---|---|
+| MERCURY_PERIHELION | Mercury | 3.210e-08 | 3.870e-08 | Newton within the share 7.1e-8 |
+| BLACK_HOLE_ORBITS | Test particle | 0.125 | 0.2125 | the strong field, share 0.34 |
+| SUN_BENDS_LIGHT | Ray | 7.071e-08 | 1 | a null ray |
+| HULSE_TAYLOR_DECAY | Companion | 2.846e-06 | 2.340e-06 | Newton within the share 5.2e-6 |
