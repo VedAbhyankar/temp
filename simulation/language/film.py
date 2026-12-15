@@ -67,7 +67,7 @@ SHAPES = ("box",)  # the kinds a `shape` line draws, fixed in the lab
 MATERIALS = ("brick", "stone", "concrete", "glass", "steel", "red", "blue", "yellow", "green", "cream", "white", "dark",
              "brass", "asphalt", "pavement", "grass", "rail", "wood")  # surface colours (viz/film/shapes.py)
 EASES = ("in", "out", "in_out")
-_LINE_WORDS = ("radius", "from", "to", "elevation", "offset", "of", "lab", "rest", "frames", "at", "by", "material",
+_LINE_WORDS = ("radius", "from", "to", "elevation", "offset", "of", "lab", "rest", "frames", "centre", "by", "material",
                "windows", "lamps", "turn", "toward", "fov")  # not a body's name
 READINGS = {
     "F": "the push on a test charge now, in the lab, N (binary64 estimate)",
@@ -239,10 +239,10 @@ def read_view(block, value, name_of):
     those sides in its own frame, contracted in the lab and turned in the light, Terrell 1959).
 
     The scene lines: seen from TARGET [offset PLACE] [toward PLACE] [fov ANGLE] (a body as the observer rides it, the
-    eye at the offset, facing `toward`); box BODY by PLACE [at PLACE] [material WORD] [windows] [lamps] (one of the
-    boxes a body carries, its centre at the offset); wheel BODY at PLACE radius LENGTH [material WORD] (a spoked wheel
-    across the body's y axis that rolls with it); dial BODY at PLACE radius LENGTH turn TIME [material WORD] (a clock
-    face toward -y whose hand turns once in TIME of the body's proper time); shape box at PLACE by PLACE
+    eye at the offset, facing `toward`); box BODY by PLACE [centre PLACE] [material WORD] [windows] [lamps] (one of the
+    boxes a body carries, its centre at the offset); wheel BODY centre PLACE radius LENGTH [material WORD] (a spoked
+    wheel across the body's y axis that rolls with it); dial BODY centre PLACE radius LENGTH turn TIME [material WORD]
+    (a clock face toward -y whose hand turns once in TIME of the body's proper time); shape box centre PLACE by PLACE
     [material WORD] [windows] (a box fixed in the lab); camera ride (the left eye at the observer's)."""
     view = {"frame": {"from": {"kind": "lab"}, "to": None}, "split": None, "camera": [], "ease": None, "table": None,
             "plot": None, "seen": None, "boxes": {}, "parts": [], "shapes": []}
@@ -339,12 +339,12 @@ def read_view(block, value, name_of):
                     if part["sides"] is None:
                         continue
                     part["sides"] = list(part["sides"])
-                    if line.word("at"):
+                    if line.word("centre"):
                         got = line.quantity("place", "the box's centre from the body, a vector of lengths")
                         part["at"] = [0.0, 0.0, 0.0] if got is None else list(got)
                     view["boxes"].setdefault(body["body"], part["sides"])
                 else:
-                    if line.need("at") is None:
+                    if line.need("centre") is None:
                         continue
                     got = line.quantity("place", f"the {word}'s centre from the body, a vector of lengths")
                     if got is None or line.need("radius") is None:
@@ -359,7 +359,7 @@ def read_view(block, value, name_of):
                 view["parts"].append(part)
         elif word == "shape":
             kind = line.name("a shape", SHAPES)
-            if kind is not None and line.need("at") is not None:
+            if kind is not None and line.need("centre") is not None:
                 at = line.quantity("place", "the shape's centre, a vector of lengths")
                 if at is not None and line.need("by") is not None:
                     sides = line.quantity("place", "the box's sides, a vector of lengths")

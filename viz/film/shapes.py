@@ -123,8 +123,10 @@ def _slab(out, a, b, width, colour, glow=0.0, motion=0, centre=None, y=0.0):
 
 def wheel(out, centre, radius, material=None, spokes=8, segments=28):
     """A spoked wheel in the body's x-z plane about `centre`: a tyre, a rim, spokes and a hub, each corner turned as
-    the wheel rolls (motion WHEEL). Drawn on both faces of the wheel, 6 cm apart."""
+    the wheel rolls (motion WHEEL; its centre carries the radius as a fourth number). Drawn on both faces of the
+    wheel, 6 cm apart."""
     cx, cy, cz = centre
+    centre = (cx, cy, cz, radius)
     tyre, rim = MATERIALS["dark"], MATERIALS.get(material or "steel", MATERIALS["steel"])
     for y in (cy - 0.03, cy + 0.03):
         for k in range(segments):
@@ -139,10 +141,12 @@ def wheel(out, centre, radius, material=None, spokes=8, segments=28):
         _slab(out, (cx - 0.05, cz), (cx + 0.05, cz), 0.1, rim, 0.3, WHEEL, centre, y)
 
 
-def dial(out, centre, radius, material=None, segments=36):
-    """A clock face toward -y about `centre`: a disc, a rim, twelve marks and a hand (motion HAND) pointing up at
-    zero, laid 2 cm, 4 cm and 6 cm in front of the face."""
+def dial(out, centre, radius, turn, material=None, segments=36):
+    """A clock face toward -y about `centre`: a disc, a rim, twelve marks and a hand (motion HAND, its centre
+    carrying `turn`, the seconds of one turn, as a fourth number) pointing up at zero, laid 2 cm, 4 cm and 6 cm in
+    front of the face."""
     cx, cy, cz = centre
+    centre = (cx, cy, cz, turn)
     face, ring = MATERIALS["cream"], MATERIALS.get(material or "brass", MATERIALS["brass"])
     y = cy - 0.02
     for k in range(segments):
@@ -173,5 +177,5 @@ def build(parts, cell=4.0):
         elif part["kind"] == "wheel":
             wheel(out, part["at"], part["radius"], part.get("material"))
         elif part["kind"] == "dial":
-            dial(out, part["at"], part["radius"], part.get("material"))
+            dial(out, part["at"], part["radius"], part["turn"], part.get("material"))
     return out

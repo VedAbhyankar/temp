@@ -189,8 +189,17 @@ Syntax: `shot layout space from expr to expr seconds NUMBER`, then a block of vi
 | split | `split FRAME \| FRAME` | Two frames side by side, at one clock. |
 | table | `table frames of BODY` | The frame check of the body (its push in each frame, with ranges) on the split. |
 | plot | `plot READING over READING` | An inset: the first reading of each charge over the second, from the start to the clock of the shot. A reading is t, x, y, z, v_parallel, v_perp, mu, mu_ratio (mu over its start), B, pitch, speed or r_L. |
-| seen | `seen from PLACE` | An action world split at one clock: the lab on the left; on the right, each body where the light that reaches PLACE now left it (c is the world's own), its colour shifted by the Doppler factor, its clock read there. The back end is `viz/film/seen.py`. |
-| box | `box BODY by PLACE` | The body drawn as a box with the sides of PLACE in its own frame: shorter by 1/gamma along its motion in the lab, each corner at its own retarded time in a `seen` view. |
+| camera | `camera ride` | In a `seen` shot: the left eye is the observer's, with her direction and field of view. |
+| seen | `seen from TARGET [offset PLACE] [toward PLACE] [fov ANGLE]` | An action world split at one clock: the lab on the left; on the right, the scene as the observer sees it now. Each corner of each surface is where its light left it (c is the world's own). Its colour is shifted by the Doppler factor and its brightness scaled by D². If TARGET is a body, the observer rides it: the eye is at the offset, and the aberration of light turns each ray into her frame. `toward` is the direction she faces; `fov` is her field of view (80 deg if you do not give it). The back end is `viz/film/seen.py`. |
+| box | `box BODY by PLACE [centre PLACE] [material WORD] [windows] [lamps]` | A box that the body carries, with the sides of PLACE in its own frame, its centre at the offset. Shorter by 1/gamma along the motion in the lab; each corner at its own retarded time in a `seen` view. `windows`: rows of lit panes on the four upright faces. `lamps`: white lamps on the +x face, red on the -x face. A body can carry many boxes. |
+| wheel | `wheel BODY centre PLACE radius LENGTH [material WORD]` | A spoked wheel across the body's y axis. It rolls with the body: its angle is the integral of v_x dτ over the radius, at the time τ − v·o/c² of each of its points. |
+| dial | `dial BODY centre PLACE radius LENGTH turn TIME [material WORD]` | A clock face toward −y. Its hand turns one time in TIME of the body's proper time. |
+| shape | `shape box centre PLACE by PLACE [material WORD] [windows]` | A box that is fixed in the lab: a street, a building. |
+
+WORD is a material: brick, stone, concrete, glass, steel, red, blue, yellow, green, cream, white, dark, brass, asphalt,
+pavement, grass, rail or wood. A space shot without `box`, `wheel`, `dial` or `shape` lines keeps the scene lines of
+the shot before it. The back end for the surfaces is `viz/film/shapes.py`; a caption sets the text between two dollar
+signs as mathematics (`$tau = int sqrt(1 - v^2/c^2) dt$`, `viz/film/math_text.py`).
 
 TARGET is a body's name (`"Muon"`) or a place, a vector of lengths. BODY is a test charge.
 Semantics: the run is made one time, to the stop, before the first frame. Each space shot shows the run again. Thus
