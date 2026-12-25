@@ -781,35 +781,7 @@ def emit_rows(model, h, name):
         p1 = [step.add(p_half[i], step.mul(half, force1[i])) for i in range(n)]
         step.outputs = q1 + p1 + [t1]
     else:
-        th = step.add(t0, half)
-        sixth = step.const(S.r_mul(hr, (1, 6)))
-        two = step.const((2, 1))
-
-        def acc(q, v, t):
-            e = {f"q{i}": q[i] for i in range(n)}
-            e.update({f"v{i}": v[i] for i in range(n)})
-            e["t"] = t
-            return [step.value(a, e) for a in eq.accelerations]
-
-        q0 = [env[f"q{i}"] for i in range(n)]
-        v0 = [env[f"v{i}"] for i in range(n)]
-        a1 = acc(q0, v0, t0)
-        q2 = [step.add(q0[i], step.mul(half, v0[i])) for i in range(n)]
-        v2 = [step.add(v0[i], step.mul(half, a1[i])) for i in range(n)]
-        a2 = acc(q2, v2, th)
-        q3 = [step.add(q0[i], step.mul(half, v2[i])) for i in range(n)]
-        v3 = [step.add(v0[i], step.mul(half, a2[i])) for i in range(n)]
-        a3 = acc(q3, v3, th)
-        q4 = [step.add(q0[i], step.mul(full, v3[i])) for i in range(n)]
-        v4 = [step.add(v0[i], step.mul(full, a3[i])) for i in range(n)]
-        a4 = acc(q4, v4, t1)
-
-        def combine(x, k1, k2, k3, k4):
-            s = step.add(step.add(k1, step.mul(two, k2)), step.add(step.mul(two, k3), k4))
-            return step.add(x, step.mul(sixth, s))
-
-        step.outputs = ([combine(q0[i], v0[i], v2[i], v3[i], v4[i]) for i in range(n)]
-                        + [combine(v0[i], a1[i], a2[i], a3[i], a4[i]) for i in range(n)] + [t1])
+        step.outputs = rk4_outputs(step, env, n, hr, eq.accelerations)
     # observe: each particle's place and velocity, from the state
     observe = Program()
     env = {s: observe.input(s) for s in state}
@@ -838,6 +810,43 @@ def emit_rows(model, h, name):
                    model.start_q + model.start_rate + [0.0], names, listing=listing,
                    compare=compare, observed_compare=observed,
                    jacobian=_rows_jacobian(eq, state, n, hr, model.method))
+
+
+def rk4_outputs(step, env, n, hr, accelerations):
+    """The outputs (q1, v1, t1) of one classical Runge-Kutta step of q'' = a(q, v, t), written into `step`: env names
+    q{i}, v{i} and t, accelerations are expressions in those names, hr the step as an exact rational."""
+    half, full = step.const(S.r_mul(hr, (1, 2))), step.const(hr)
+    t0 = env["t"]
+    t1 = step.add(t0, full)
+    th = step.add(t0, half)
+    sixth = step.const(S.r_mul(hr, (1, 6)))
+    two = step.const((2, 1))
+
+    def acc(q, v, t):
+        e = {f"q{i}": q[i] for i in range(n)}
+        e.update({f"v{i}": v[i] for i in range(n)})
+        e["t"] = t
+        return [step.value(a, e) for a in accelerations]
+
+    q0 = [env[f"q{i}"] for i in range(n)]
+    v0 = [env[f"v{i}"] for i in range(n)]
+    a1 = acc(q0, v0, t0)
+    q2 = [step.add(q0[i], step.mul(half, v0[i])) for i in range(n)]
+    v2 = [step.add(v0[i], step.mul(half, a1[i])) for i in range(n)]
+    a2 = acc(q2, v2, th)
+    q3 = [step.add(q0[i], step.mul(half, v2[i])) for i in range(n)]
+    v3 = [step.add(v0[i], step.mul(half, a2[i])) for i in range(n)]
+    a3 = acc(q3, v3, th)
+    q4 = [step.add(q0[i], step.mul(full, v3[i])) for i in range(n)]
+    v4 = [step.add(v0[i], step.mul(full, a3[i])) for i in range(n)]
+    a4 = acc(q4, v4, t1)
+
+    def combine(x, k1, k2, k3, k4):
+        s = step.add(step.add(k1, step.mul(two, k2)), step.add(step.mul(two, k3), k4))
+        return step.add(x, step.mul(sixth, s))
+
+    return ([combine(q0[i], v0[i], v2[i], v3[i], v4[i]) for i in range(n)]
+            + [combine(v0[i], a1[i], a2[i], a3[i], a4[i]) for i in range(n)] + [t1])
 
 
 def _emit_implicit(model, eq, h, name):
@@ -1140,3 +1149,85 @@ def _boris_jacobian(state, nb, fields, turned, h):
         w1 += [r.dual(c, wenv, wrow) for c in turned(i, h)]
     jac.outputs = r.outputs([x[1] for row in x1 for x in row] + [x[1] for x in w1])
     return jac
+
+
+# ---- geodesics of a metric (physics.relativity.general.spacetime) ----------------------------------------------------
+
+
+class _GeodesicEquations:
+    def __init__(self, accelerations):
+        self.accelerations = accelerations
+
+
+def _renamed(metric):
+    """The metric's parameters put in and its coordinates renamed q0..q3 (the emit stage's names)."""
+    bound = metric.bound(metric.parameters) if metric.parameters else metric
+    return bound, {x: S.variable(f"q{i}") for i, x in enumerate(bound.coordinates)}
+
+
+def emit_geodesic(metric, h, start, steps, name="a geodesic"):
+    """One geodesic of `metric` as an emitted RK4 run in proven ranges (rules 3 and 4 of spacetime.py).
+
+    The state is (x^0..x^3, v^0..v^3, lambda), v = dx/dlambda; the accelerations are -Gamma^mu_ab v^a v^b, with the
+    Christoffel symbols taken symbolically from the metric. start: the eight floats x, v (lambda starts at 0).
+    The observe program gives x, v, the norm g_mu_nu v^mu v^nu (-1 for a body, 0 for light, its drift the run's own
+    check) and p_mu = g_mu_nu v^nu for each coordinate the metric does not hold (conserved: Noether)."""
+    bound, ren = _renamed(metric)
+    vel = [f"v{i}" for i in range(4)]
+    acc = [S.substitute(a, ren) for a in bound.geodesic_accelerations(vel)]
+    state = [f"q{i}" for i in range(4)] + vel + ["t"]
+    hr = S.from_float(h)
+    init = Program()
+    env = {s: init.input(s) for s in state}
+    init.outputs = [env[s] for s in state]
+    step = Program()
+    env = {s: step.input(s) for s in state}
+    step.outputs = rk4_outputs(step, env, 4, hr, acc)
+    observe = Program()
+    env = {s: observe.input(s) for s in state}
+    names = [f"x{i}" for i in range(4)] + [f"v{i}" for i in range(4)] + ["norm"]
+    outs = [env[f"q{i}"] for i in range(4)] + [env[f"v{i}"] for i in range(4)]
+    outs.append(observe.value(S.substitute(bound.norm(vel), ren), env))
+    for k in bound.conserved():
+        p = S.add(*[S.multiply(S.substitute(bound.g[k][j], ren), S.variable(f"v{j}")) for j in range(4)
+                    if bound.g[k][j] != S.ZERO])
+        names.append(f"p{k}")
+        outs.append(observe.value(p, env))
+    observe.outputs = outs
+    listing = [f"d2 {x}/dlambda2 = {S.text(a)}" for x, a in zip(bound.coordinates, acc)]
+    return Emitted(name, "rk4", h, state, init, step, observe, list(start) + [0.0], names, stop_steps=steps,
+                   listing=listing, jacobian=_rows_jacobian(_GeodesicEquations(acc), state, 4, hr, "rk4"))
+
+
+def hamilton_program(metric):
+    """The rates (dx^mu/dlambda, dp_mu/dlambda) of rule 5 of spacetime.py as one Program: inputs q0..q3, p0..p3,
+    outputs the eight rates. For the float kernels of many rays (the ray tracer)."""
+    bound, ren = _renamed(metric)
+    mom = [f"p{i}" for i in range(4)]
+    dx, dp = bound.hamilton_equations(mom)
+    program = Program()
+    env = {f"q{i}": program.input(f"q{i}") for i in range(4)}
+    env.update({p: program.input(p) for p in mom})
+    program.outputs = [program.value(S.substitute(e, ren), env) for e in dx + dp]
+    return program
+
+
+def metric_program(metric):
+    """g_mu_nu (row-major, 16 outputs) as one Program of inputs q0..q3: for tetrads and redshifts at points."""
+    bound, ren = _renamed(metric)
+    program = Program()
+    env = {f"q{i}": program.input(f"q{i}") for i in range(4)}
+    program.outputs = [program.value(S.substitute(bound.g[i][j], ren), env) for i in range(4) for j in range(4)]
+    return program
+
+
+def geodesic_rates_program(metric):
+    """(v, -Gamma v v) of rules 3 and 4 as one Program: inputs q0..q3, v0..v3, outputs the eight rates."""
+    bound, ren = _renamed(metric)
+    vel = [f"v{i}" for i in range(4)]
+    acc = [S.substitute(a, ren) for a in bound.geodesic_accelerations(vel)]
+    program = Program()
+    env = {f"q{i}": program.input(f"q{i}") for i in range(4)}
+    env.update({v: program.input(v) for v in vel})
+    program.outputs = [env[v] for v in vel] + [program.value(a, env) for a in acc]
+    return program

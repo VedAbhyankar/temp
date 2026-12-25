@@ -707,3 +707,98 @@ def run(emitted, backend="emitted-py", limit=10_000_000, enclosure="lohner"):
         done += n
         state = more[-1]
     return Run(emitted, states, seen, windows, stopped, runner.growth())
+
+
+# ---- float kernels: one Program as plain C doubles (many rays, no enclosure) -----------------------------------------
+
+
+def c_float_function(name, program):
+    """The program as a C function of doubles, `static inline void name(const double *s, double *o)`. No enclosure:
+    for kernels whose error is estimated apart (the ray tracer's step-size test). A constant that is not a float
+    takes the float nearest it (its pair's lower end and upper end are one step apart)."""
+    lines = [f"static inline void {name}(const double *s, double *o) {{"]
+    for i, ins in enumerate(program.code):
+        op, a = ins[0], ins[1:]
+        v = f"  const double v{i} ="
+        if op == "in":
+            lines.append(f"{v} s[{program.inputs.index(a[0])}];")
+        elif op == "k":
+            lines.append(f"{v} {(a[0] if a[0] == a[1] else 0.5 * (a[0] + a[1])).hex()};")
+        elif op in ("add", "sub", "mul", "div"):
+            sym = {"add": "+", "sub": "-", "mul": "*", "div": "/"}[op]
+            lines.append(f"{v} v{a[0]} {sym} v{a[1]};")
+        elif op == "neg":
+            lines.append(f"{v} -v{a[0]};")
+        elif op == "sqr":
+            lines.append(f"{v} v{a[0]} * v{a[0]};")
+        elif op in ("sqrt", "sin", "cos"):
+            lines.append(f"{v} {op}(v{a[0]});")
+        elif op == "guard":
+            lines.append(f"{v} v{a[0]};")
+        else:
+            raise ValueError(f"no C for {op}")
+    for k, o in enumerate(program.outputs):
+        lines.append(f"  o[{k}] = v{o};")
+    lines.append("}")
+    return "\n".join(lines)
+
+
+def build_float_library(text, flags=("-O2", "-std=c99", "-shared", "-fPIC")):
+    """A shared library of float-kernel C (not the enclosed step), cached by the hash of its source."""
+    digest = hashlib.sha256((text + " ".join(flags)).encode()).hexdigest()[:20]
+    library = cache_dir() / f"kernel_{digest}.so"
+    if not library.exists():
+        source = cache_dir() / f"kernel_{digest}.c"
+        source.write_text(text, encoding="utf-8")
+        made = subprocess.run([os.environ.get("CC", "cc"), *flags, str(source), "-o", str(library) + ".tmp", "-lm"],
+                              capture_output=True, text=True)
+        if made.returncode != 0:
+            raise RuntimeError(f"cc failed on the float kernel: {made.stderr.strip()[:400]}")
+        os.replace(str(library) + ".tmp", library)
+    return ctypes.CDLL(str(library))
+
+
+RK4_FLOAT = """
+/* classical RK4 of y' = F(y), y = (q0..q3, v0..v3), n steps of h, every state written to out (8 doubles a step) */
+int rk4(double *y, double h, long n, double *out) {
+  double k1[8], k2[8], k3[8], k4[8], t[8]; long i; int j;
+  for (i = 0; i < n; i++) {
+    rates(y, k1); for (j = 0; j < 8; j++) t[j] = y[j] + 0.5 * h * k1[j];
+    rates(t, k2); for (j = 0; j < 8; j++) t[j] = y[j] + 0.5 * h * k2[j];
+    rates(t, k3); for (j = 0; j < 8; j++) t[j] = y[j] + h * k3[j];
+    rates(t, k4);
+    for (j = 0; j < 8; j++) { y[j] += h / 6.0 * (k1[j] + 2.0 * k2[j] + 2.0 * k3[j] + k4[j]); out[8 * i + j] = y[j]; }
+    for (j = 0; j < 8; j++) if (!(y[j] == y[j])) return (int)(i + 1);
+  }
+  return 0; }
+"""
+
+DOPRI_FLOAT = """
+/* Dormand-Prince 5(4) of y' = F(y) with the step chosen by the embedded error (Hairer, Norsett and Wanner, Solving
+   ODEs I, section II.5): rows (lambda, y0..y7) of each accepted step written to out; returns the rows written */
+static const double DA[7][6] = {{0}, {1.0/5}, {3.0/40, 9.0/40}, {44.0/45, -56.0/15, 32.0/9},
+  {19372.0/6561, -25360.0/2187, 64448.0/6561, -212.0/729},
+  {9017.0/3168, -355.0/33, 46732.0/5247, 49.0/176, -5103.0/18656},
+  {35.0/384, 0.0, 500.0/1113, 125.0/192, -2187.0/6784, 11.0/84}};
+static const double DE[7] = {71.0/57600, 0.0, -71.0/16695, 71.0/1920, -17253.0/339200, 22.0/525, -1.0/40};
+long dopri(double *y, double h, double lam_end, double rtol, double atol, long cap, double *out) {
+  double k[7][8], t[8], yn[8], lam = 0.0, err, s, fac; long rows = 0; int i, j, st;
+  rates(y, k[0]);
+  while (lam < lam_end && rows < cap) {
+    if (lam + h > lam_end) h = lam_end - lam;
+    for (st = 1; st < 7; st++) {
+      for (j = 0; j < 8; j++) { s = y[j]; for (i = 0; i < st; i++) s += h * DA[st][i] * k[i][j]; t[j] = s; }
+      rates(t, k[st]); }
+    for (j = 0; j < 8; j++) yn[j] = t[j];  /* stage 7 is the 5th-order solution (FSAL) */
+    err = 0.0;
+    for (j = 0; j < 8; j++) { double e = 0.0, sc;
+      for (i = 0; i < 7; i++) e += DE[i] * k[i][j];
+      e *= h; sc = atol + rtol * fmax(fabs(y[j]), fabs(yn[j])); if (fabs(e) / sc > err) err = fabs(e) / sc; }
+    if (!(err == err)) return -rows - 1;
+    if (err <= 1.0) {
+      lam += h; for (j = 0; j < 8; j++) { y[j] = yn[j]; k[0][j] = k[6][j]; }
+      out[9 * rows] = lam; for (j = 0; j < 8; j++) out[9 * rows + 1 + j] = y[j]; rows++; }
+    fac = err > 0.0 ? 0.9 * pow(err, -0.2) : 5.0; if (fac > 5.0) fac = 5.0; if (fac < 0.2) fac = 0.2;
+    h *= fac; }
+  return rows; }
+"""
