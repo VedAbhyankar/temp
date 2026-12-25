@@ -15,6 +15,26 @@
   "sec:proportion": "P1.3",
   "sec:sixties": "P1.1"
  },
+ "P2": {
+  "eq:abs-interval": "P2.4",
+  "eq:dimension": "P2.2",
+  "eq:eratosthenes": "P2.3",
+  "eq:product-variance": "P2.7",
+  "eq:reading": "P2.5",
+  "eq:sum-variance": "P2.6",
+  "eq:verdict": "P2.8",
+  "ex:kater-mean": "P2.1",
+  "fig:eratosthenes": "P2.1",
+  "fig:half-moon": "P2.2",
+  "fig:kater": "P2.4",
+  "fig:ratio-curve": "P2.3",
+  "fig:verdict": "P2.5",
+  "sec:least-count": "P2.2",
+  "sec:propagation": "P2.4",
+  "sec:quantity": "P2.1",
+  "sec:sizes": "P2.3",
+  "sec:verdict": "P2.5"
+ },
  "1": {
   "eq:G": "1.22",
   "eq:abs": "1.3",
