@@ -25,7 +25,7 @@ step 0.001 s
 planet earth
 theory newtonian
 
-particle Bob
+body Bob
   mass 1 kg
   place (0.6 m, -0.8 m)
   velocity (0 m/s, 0 m/s)
@@ -128,7 +128,7 @@ tier 10
 planet earth
 theory newtonian
 
-particle Bob
+body Bob
   mass 1 kg
   place (0.6 m, -0.8 m)
   velocity (0 m/s, 0 m/s)
@@ -165,7 +165,7 @@ theory newtonian
 coordinate theta
   start 0.5 rad
   rate 0 rad/s
-particle Bead
+body Bead
   mass 0.05 kg
   place = (0.2 m * sin(theta) * cos(10 rad/s * t), -0.2 m * cos(theta), 0.2 m * sin(theta) * sin(10 rad/s * t))
 
@@ -255,7 +255,7 @@ axes 2
 step 0.001 s
 theory newtonian
 
-particle Block
+body Block
   mass 0.5 kg
   place (0.2 m, 0 m)
   velocity (0 m/s, 0 m/s)
@@ -350,7 +350,7 @@ axes 2
 step 0.0000001 s
 theory newtonian
 
-particle Probe
+body Probe
   mass 1 kg
   place (0 m, 0 m)
   velocity (149896229 m/s, 0 m/s)
@@ -404,7 +404,7 @@ step 0.001 s
 theory adaptive
   precision 0.01
 
-particle Probe
+body Probe
   mass 1000 kg
   place (0 m, 0 m)
   velocity (0 m/s, 0 m/s)

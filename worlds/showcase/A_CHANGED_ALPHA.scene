@@ -6,7 +6,7 @@ tier 16b
 
 axes 3
 step 0.01 s
-fine_structure_constant 0.0072973525693
+bend A16b.4 0.0072973525693
 
 atom Hydrogen
   charge 1

@@ -10,13 +10,13 @@ bend A11.33 no_displacement_current
 axes 2
 step 1e-10 s
 
-moving_charge mover
+body mover
   charge 1e-09 C
   motion starting
   place (0.0 m, 0.0 m)
   velocity (0.0 m/s, 29979245.8 m/s (exactly))
   duration 1e-09 s (exactly)
-moving_charge watcher
+body watcher
   charge 1e-09 C
   motion rest
   place (1.0 m, 0.0 m)

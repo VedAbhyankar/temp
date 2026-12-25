@@ -29,7 +29,7 @@ A row that joins particles in different theories is a coupling. The coupling liv
 constraints = """
 `theory adaptive` needs `precision` (E447). Special-relativistic stepping holds free particles in Cartesian coordinates only: a constraint, a coordinate or a `place_by` in a special world is refused. Post-Newtonian stepping needs `gravitation on` with our law (A5.3 and A1.14 unbent); a `place_by` body there moves at its path's rate in the pair terms. A potential row is an action at a distance (spec A5). In a coupling at special relativity, it is an approximation of the retarded field.
 """
-example = "particle Probe\n  mass 1000 kg\n  place (0 m, 0 m)\n  velocity (0 m/s, 0 m/s)\npotential push = dot((-1e11 N, 0 N), Probe)\ntheory adaptive\n  precision 0.01"
+example = "body Probe\n  mass 1000 kg\n  place (0 m, 0 m)\n  velocity (0 m/s, 0 m/s)\npotential push = dot((-1e11 N, 0 N), Probe)\ntheory adaptive\n  precision 0.01"
 
 [[construct]]
 word = "particle"
@@ -45,7 +45,7 @@ tier = "10"
 assumption = "A10.1"
 calls = []
 declares = "body"
-example = "particle Bob\n  mass 1 kg\n  place (0.6 m, -0.8 m)\n  velocity (0 m/s, 0 m/s)"
+example = "body Bob\n  mass 1 kg\n  place (0.6 m, -0.8 m)\n  velocity (0 m/s, 0 m/s)\npotential spring = 1/2 * 40 N/m * dot(Bob, Bob)"
 
 [[construct]]
 word = "anchor"
@@ -94,7 +94,7 @@ With `at_most` or `at_least`, the constraint is unilateral: g(q) >= 0. Its multi
 constraints = """
 The two sides have one dimension (E441). A world with a constraint that a multiplier holds is stepped by RK4. After each step, the run projects the places and the velocities back onto the held constraints.
 """
-example = "particle Bob\n  mass 1 kg\n  place (0.6 m, -0.8 m)\n  velocity (0 m/s, 0 m/s)\nanchor Pivot\n  place (0 m, 0 m)\nconstraint rod distance(Bob, Pivot) = 1 m"
+example = "body Bob\n  mass 1 kg\n  place (0.6 m, -0.8 m)\n  velocity (0 m/s, 0 m/s)\nanchor Pivot\n  place (0 m, 0 m)\nconstraint rod distance(Bob, Pivot) = 1 m"
 
 [[construct]]
 word = "potential"
@@ -106,7 +106,7 @@ once = false
 tier = "10"
 assumption = "A10.15"
 calls = []
-example = "particle Bob\n  mass 1 kg\n  place (0.6 m, -0.8 m)\n  velocity (0 m/s, 0 m/s)\nanchor Pivot\n  place (0 m, 0 m)\npotential spring = 1/2 * 40 N/m * (distance(Bob, Pivot) - 1 m)^2"
+example = "body Bob\n  mass 1 kg\n  place (0.6 m, -0.8 m)\n  velocity (0 m/s, 0 m/s)\nanchor Pivot\n  place (0 m, 0 m)\npotential spring = 1/2 * 40 N/m * (distance(Bob, Pivot) - 1 m)^2"
 
 [[construct]]
 word = "lagrangian"
@@ -118,7 +118,7 @@ once = false
 tier = "10"
 assumption = "A10.1"
 calls = []
-example = "particle Bob\n  mass 1 kg\n  place (0.6 m, -0.8 m)\n  velocity (0 m/s, 0 m/s)\nanchor Pivot\n  place (0 m, 0 m)\ninteraction magnetic = 0.5 kg/s * (Bob.x * Bob.v.y - Bob.y * Bob.v.x)"
+example = "body Bob\n  mass 1 kg\n  place (0.6 m, -0.8 m)\n  velocity (0 m/s, 0 m/s)\nanchor Pivot\n  place (0 m, 0 m)\ninteraction magnetic = 0.5 kg/s * (Bob.x * Bob.v.y - Bob.y * Bob.v.x)"
 
 [[construct]]
 word = "hamiltonian"
@@ -138,7 +138,7 @@ The compiler transforms H back to L = p . q_dot - H at q_dot = dH/dp (the Legend
 constraints = """
 The energy is an energy, J (E441). It is a function of the coordinates, their momenta p(q) and t. p names a `coordinate` row (E440). H is quadratic in the momenta, with a positive definite d2H/dp2 (A10.4): the build checks it at the start, and refuses a world that fails. Each coordinate starts from its `start` and its `rate`; the start momentum follows from H.
 """
-example = "coordinate theta\n  start 0.6435011087932844 rad\n  rate 0 rad/s\nparticle Bob\n  mass 1 kg\n  place = (1 m * sin(theta), -1 m * cos(theta))\nhamiltonian kinetic = p(theta)^2 / (2 * 1 kg * 1 m^2)"
+example = "coordinate theta\n  start 0.6435011087932844 rad\n  rate 0 rad/s\nbody Bob\n  mass 1 kg\n  place = (1 m * sin(theta), -1 m * cos(theta))\nhamiltonian kinetic = p(theta)^2 / (2 * 1 kg * 1 m^2)"
 
 [[construct]]
 word = "dissipation"
@@ -160,7 +160,7 @@ Where R is homogeneous of degree one in q_dot (Coulomb's friction), the run step
 constraints = """
 The rate is a power, W (E441). It is a function of the places, the velocities and t. `into` names a `subsystem` of the world (E440). At each substep, the run checks P >= 0 (A19.8): a Rayleigh function that gives energy to the motion is refused. A world with a dissipation is stepped by RK4. A homogeneous R of degree one is isotropic, R = c |v|, or it is refused (A19.10).
 """
-example = "particle Bob\n  mass 1 kg\n  place (0.6 m, -0.8 m)\n  velocity (0 m/s, 0 m/s)\nanchor Pivot\n  place (0 m, 0 m)\nsubsystem Air\n  capacity 1000 J/K\n  temperature 293.15 K\ndissipation drag = 1/2 * 0.3 kg/s * dot(Bob.v, Bob.v)\n  into Air"
+example = "body Bob\n  mass 1 kg\n  place (0.6 m, -0.8 m)\n  velocity (0 m/s, 0 m/s)\nanchor Pivot\n  place (0 m, 0 m)\nsubsystem Air\n  capacity 1000 J/K\n  temperature 293.15 K\ndissipation drag = 1/2 * 0.3 kg/s * dot(Bob.v, Bob.v)\n  into Air"
 
 [[construct]]
 word = "subsystem"
@@ -205,7 +205,7 @@ The run reads the small parameter at each sample. `world.py theory` gives its la
 constraints = """
 `edge` names a term of the tree (E440). The small parameter has dimension one (E441). `resolved` names a part in the folder of the program, in worlds/parts/ or in worlds/parts/ideal/.
 """
-example = "particle Load\n  mass 1 kg\n  place (0 m, -1 m)\n  velocity (0 m/s, 0 m/s)\nidealization string\n  edge string_mass\n  small 0.05 kg / 1 kg"
+example = "body Load\n  mass 1 kg\n  place (0 m, -1 m)\n  velocity (0 m/s, 0 m/s)\nidealization string\n  edge string_mass\n  small 0.05 kg / 1 kg"
 
 # The law rows of the general solver (docs/project/GOAL.md; plans/general_solver_rework.md, stages 3 and 6;
 # specification, annex C). The grammar holds them now; the solver lane builds their lowering. Until then a program that

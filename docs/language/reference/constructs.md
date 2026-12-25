@@ -2513,7 +2513,7 @@ Phase 2. At most once. Tier 10, assumption A10.1.
 **Example**
 
 ```scene
-particle Probe
+body Probe
   mass 1000 kg
   place (0 m, 0 m)
   velocity (0 m/s, 0 m/s)
@@ -2528,7 +2528,7 @@ theory adaptive
 **Syntax**
 
 ```
-particle <name>
+body <name>
 ```
 
 **Semantics**
@@ -2550,7 +2550,7 @@ Phase 3. Any number of times. Tier 10, assumption A10.1.
 **Example**
 
 ```scene
-particle Bob
+body Bob
   mass 1 kg
   place (0.6 m, -0.8 m)
   velocity (0 m/s, 0 m/s)
@@ -2648,7 +2648,7 @@ The two sides have one dimension (E441). A world with a constraint that a multip
 **Example**
 
 ```scene
-particle Bob
+body Bob
   mass 1 kg
   place (0.6 m, -0.8 m)
   velocity (0 m/s, 0 m/s)
@@ -2682,7 +2682,7 @@ Phase 3. Any number of times. Tier 10, assumption A10.15.
 **Example**
 
 ```scene
-particle Bob
+body Bob
   mass 1 kg
   place (0.6 m, -0.8 m)
   velocity (0 m/s, 0 m/s)
@@ -2717,7 +2717,7 @@ Phase 3. Any number of times. Tier 10, assumption A10.1.
 **Example**
 
 ```scene
-particle Bob
+body Bob
   mass 1 kg
   place (0.6 m, -0.8 m)
   velocity (0 m/s, 0 m/s)
@@ -2760,7 +2760,7 @@ The energy is an energy, J (E441). It is a function of the coordinates, their mo
 coordinate theta
   start 0.6435011087932844 rad
   rate 0 rad/s
-particle Bob
+body Bob
   mass 1 kg
   place = (1 m * sin(theta), -1 m * cos(theta))
 hamiltonian kinetic = p(theta)^2 / (2 * 1 kg * 1 m^2)
@@ -2800,7 +2800,7 @@ The rate is a power, W (E441). It is a function of the places, the velocities an
 **Example**
 
 ```scene
-particle Bob
+body Bob
   mass 1 kg
   place (0.6 m, -0.8 m)
   velocity (0 m/s, 0 m/s)
@@ -2887,7 +2887,7 @@ Phase 3. Any number of times. Tier 10, assumption A19.7.
 **Example**
 
 ```scene
-particle Load
+body Load
   mass 1 kg
   place (0 m, -1 m)
   velocity (0 m/s, 0 m/s)
@@ -3115,7 +3115,7 @@ magnetic_field Coils = 0.01 T
 **Syntax**
 
 ```
-point_charge <name>
+anchor <name>
 ```
 
 **Semantics**
@@ -3135,7 +3135,7 @@ Phase 3. Any number of times. Tier 11a, assumption A11.3.
 **Example**
 
 ```scene
-point_charge Corner
+anchor Corner
   place (0.0, 0.0) m
   charge 1e-06 C
 ```
@@ -3667,7 +3667,7 @@ probe "Near" on "Line"
 **Syntax**
 
 ```
-moving_charge <name>
+body <name>
 ```
 
 **Semantics**
@@ -3704,7 +3704,7 @@ Phase 3. Any number of times. Tier 11c, assumption A11.43.
 **Example**
 
 ```scene
-moving_charge "Mover"
+body "Mover"
   charge 1e-09 C
   motion starting
   place 0.0 m
@@ -3751,7 +3751,7 @@ field_formulation retarded
 **Syntax**
 
 ```
-speed_of_light <speed>
+bend A13.25 <speed>
 ```
 
 **Semantics**
@@ -3769,7 +3769,7 @@ Phase 2. At most once. Tier 11c, assumption A13.25.
 **Example**
 
 ```scene
-speed_of_light 10.0 m/s
+bend A13.25 10.0 m/s
 ```
 
 
@@ -4796,7 +4796,7 @@ coating "Layer" on "Bench"
 **Syntax**
 
 ```
-wake_charge <name> on <bench>
+body <name> on <bench>
 ```
 
 **Semantics**
@@ -4830,8 +4830,8 @@ Phase 3. Any number of times. Tier 11d, assumption A11.87.
 ```scene
 wave_bench "Bench"
 
-wake_charge "Fast" on "Bench"
-  start (0.0, 0.0) m
+body "Fast" on "Bench"
+  place (0.0, 0.0) m
   velocity (2.4e8, 0.0) m/s
   index 2.0
 ```
@@ -5723,7 +5723,8 @@ light_clock "At rest"
 **Syntax**
 
 ```
-test_charge <name>
+body <name>
+  sources off
 ```
 
 **Semantics**
@@ -5745,7 +5746,8 @@ Phase 3. Any number of times. Tier 13b, assumption A13.31.
 **Example**
 
 ```scene
-test_charge "Muon"
+body "Muon"
+  sources off
   charge -1.602176634e-19 C
   mass 1.883531627e-28 kg
   place (0 m, 3e-06 m, 0 m)
@@ -5855,7 +5857,7 @@ packet electron
 **Syntax**
 
 ```
-hbar <value>
+bend A14a.20 <value>
 ```
 
 **Semantics**
@@ -5873,7 +5875,7 @@ Phase 2. At most once. Tier 14a, assumption A14a.20.
 **Example**
 
 ```scene
-hbar 0.00162 J s
+bend A14a.20 0.00162 J s
 ```
 
 
@@ -6284,7 +6286,7 @@ light_ray Starlight
 **Syntax**
 
 ```
-fine_structure_constant <value>
+bend A16b.4 <value>
 ```
 
 **Semantics**
@@ -6302,7 +6304,7 @@ Phase 2. At most once. Tier 16b, assumption A16b.4.
 **Example**
 
 ```scene
-fine_structure_constant 0.05
+bend A16b.4 0.05
 ```
 
 

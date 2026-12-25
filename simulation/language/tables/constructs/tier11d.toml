@@ -577,8 +577,8 @@ calls = [
 example = '''
 wave_bench "Bench"
 
-wake_charge "Fast" on "Bench"
-  start (0.0, 0.0) m
+body "Fast" on "Bench"
+  place (0.0, 0.0) m
   velocity (2.4e8, 0.0) m/s
   index 2.0
 '''

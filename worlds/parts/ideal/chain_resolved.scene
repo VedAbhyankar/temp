@@ -13,19 +13,19 @@ param start = -0.05 m in [-1 m, 0 m]
 param speed = 0.5 m/s in [0 m/s, 5 m/s]
 param stiffness = 2000 N/m in [100 N/m, 1000000 N/m]
 
-particle Link1
+body Link1
   mass mass / 4
   place (start, 0 m)
   velocity (speed, 0 m/s)
-particle Link2
+body Link2
   mass mass / 4
   place (start - length / 4, 0 m)
   velocity (speed, 0 m/s)
-particle Link3
+body Link3
   mass mass / 4
   place (start - length / 2, 0 m)
   velocity (speed, 0 m/s)
-particle Link4
+body Link4
   mass mass / 4
   place (start - 3 * length / 4, 0 m)
   velocity (speed, 0 m/s)

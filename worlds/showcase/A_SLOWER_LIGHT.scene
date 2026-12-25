@@ -8,24 +8,24 @@ axes 3
 step 0.02 s
 theory adaptive
   precision 0.01
-speed_of_light 20 m/s
+bend A13.25 20 m/s
 
-particle Train
+body Train
   mass 60000 kg
   place (-100 m, -4 m, 2.1 m)
   velocity (0 m/s, 0 m/s, 0 m/s)
 potential ride_train = 3.1054e+07 J * exp(dot((0.2 1/m, 0 1/m, 0 1/m), Train) + 15) / (1 + exp(dot((0.2 1/m, 0 1/m, 0 1/m), Train) + 15)) * (-1)
-particle Rider1
+body Rider1
   mass 90 kg
   place (70 m, 9 m, 0 m)
   velocity (0 m/s, 0 m/s, 0 m/s)
 potential ride_rider1 = 9000 J * exp(dot((-0.2 1/m, 0 1/m, 0 1/m), Rider1) + 11) / (1 + exp(dot((-0.2 1/m, 0 1/m, 0 1/m), Rider1) + 11)) * (-1)
-particle Rider2
+body Rider2
   mass 90 kg
   place (-90 m, 15 m, 0 m)
   velocity (0 m/s, 0 m/s, 0 m/s)
 potential ride_rider2 = 46589.7 J * exp(dot((0.2 1/m, 0 1/m, 0 1/m), Rider2) + 15) / (1 + exp(dot((0.2 1/m, 0 1/m, 0 1/m), Rider2) + 15)) * (-1)
-particle Tower
+body Tower
   mass 1000000 kg
   place (8 m, 28 m, 15 m)
   velocity (0 m/s, 0 m/s, 0 m/s)

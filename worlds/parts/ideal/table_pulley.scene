@@ -15,10 +15,10 @@ param radius = 0.05 m in [0.02 m, 0.5 m]
 coordinate pulled
   start 0 m
   rate 0 m/s
-particle Block
+body Block
   mass m_block
   place = (-0.8 m + pulled, 0 m)
-particle Load
+body Load
   mass m_load
   place = (radius, -0.3 m - pulled)
 

@@ -7,7 +7,7 @@ step 0.001 s
 planet earth
 theory newtonian
 
-particle Bob
+body Bob
   mass 1 kg
   place (0.6 m, -0.8 m)
   velocity (0 m/s, 0 m/s)

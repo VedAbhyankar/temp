@@ -7,7 +7,7 @@ tier 11c
 
 axes 1
 step 0.01 s
-speed_of_light 10.0 m/s
+bend A13.25 10.0 m/s
 
 field_grid line
   cells 400

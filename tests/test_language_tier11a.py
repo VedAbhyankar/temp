@@ -14,6 +14,8 @@ The examples and the corpus are read as in test_language_tier00.py, through the 
 import inspect
 from pathlib import Path
 
+import dataclasses
+
 import pytest
 
 from simulation.language import lower, signatures, tables
@@ -195,6 +197,8 @@ def test_the_corpus_lines_of_the_tier11a_words_match_their_rows(table):
     found = []
     for path in _corpus():
         for depth, tokens in _lines(path.read_text(encoding="utf-8")):
+            if depth == 0 and tokens[0].kind is TokenKind.NAME and tokens[0].text == "anchor":  # a charged anchor (D12)
+                tokens = (dataclasses.replace(tokens[0], text="point_charge"), *tokens[1:])
             if depth == 0 and tokens[0].kind is TokenKind.NAME and tokens[0].text in TIER11A_WORDS:
                 found.append((path.name, tokens[0].text))
                 assert signatures.check(_construct(tokens), table, path.name) == [], (path.name, tokens)

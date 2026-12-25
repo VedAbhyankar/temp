@@ -6,7 +6,7 @@ tier 14a
 
 axes 3
 step 0.02 s
-hbar 0.0016234 J s
+bend A14a.20 0.0016234 J s
 
 wave_function_2d Gap
   mass 0.17 kg
