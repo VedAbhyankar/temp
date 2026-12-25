@@ -221,3 +221,62 @@ void nr_scale_u(const double *u, const double *psibl, double eps, double *v) {
   #pragma omp parallel for schedule(static)
   for (long p = 0; p < NPT; p++) v[p] = u[p] * (1.0 + eps) + psibl[p] * eps;
 }
+
+/* Poisson's equation lap u = rhs on the flat grid (interior points), ghosts by reflection and the fall-off u ~ C/r;
+   BiCGSTAB with the Jacobi preconditioner. Returns the final residual's max norm. */
+double nr_poisson(const double *rhs, double *u, int maxit) {
+  double *r = calloc(NPT, sizeof(double)), *r0 = calloc(NPT, sizeof(double)), *pv = calloc(NPT, sizeof(double));
+  double *v = calloc(NPT, sizeof(double)), *s = calloc(NPT, sizeof(double)), *t = calloc(NPT, sizeof(double));
+  double *y = calloc(NPT, sizeof(double)), *z = calloc(NPT, sizeof(double)), *diag = calloc(NPT, sizeof(double));
+  double *tmp = calloc(NPT, sizeof(double));
+  RHO_ = 0; DRHO_ = 0;
+  scalar_ghosts(u);
+  for (long p = 0; p < NPT; p++) {
+    int ix[3]; index_of(p, ix);
+    if (!is_interior(ix)) { r[p] = 0.0; diag[p] = 1.0; continue; }
+    double dd = 0.0;
+    for (int a = 0; a < 3; a++) dd -= 2.0 * J1[a][ix[a]] * J1[a][ix[a]];
+    diag[p] = dd;
+    r[p] = rhs[p] - lap2(u, p, ix);
+  }
+  memcpy(r0, r, sizeof(double) * NPT);
+  double rho = 1.0, alpha = 1.0, omega = 1.0, bnorm = sqrt(dotp(r, r)) + 1e-300;
+  double *zero = calloc(NPT, sizeof(double)), *one = calloc(NPT, sizeof(double));
+  for (long p = 0; p < NPT; p++) one[p] = 1.0;
+  for (int k = 0; k < maxit; k++) {
+    double rho1 = dotp(r0, r);
+    double beta = (rho1 / rho) * (alpha / omega);
+    for (long p = 0; p < NPT; p++) { pv[p] = r[p] + beta * (pv[p] - omega * v[p]); y[p] = pv[p] / diag[p]; }
+    apply_J(y, v, zero, one, zero, tmp);
+    alpha = rho1 / dotp(r0, v);
+    for (long p = 0; p < NPT; p++) { s[p] = r[p] - alpha * v[p]; z[p] = s[p] / diag[p]; }
+    apply_J(z, t, zero, one, zero, tmp);
+    double tt = dotp(t, t);
+    omega = tt > 0 ? dotp(t, s) / tt : 0.0;
+    for (long p = 0; p < NPT; p++) { u[p] += alpha * y[p] + omega * z[p]; r[p] = s[p] - omega * t[p]; }
+    rho = rho1;
+    if (sqrt(dotp(r, r)) < 1e-12 * bnorm) break;
+  }
+  scalar_ghosts(u);
+  double res = 0.0;
+  for (long p = 0; p < NPT; p++) { int ix[3]; index_of(p, ix); if (is_interior(ix)) { double e = fabs(lap2(u, p, ix) - rhs[p]); if (e > res) res = e; } }
+  free(r); free(r0); free(pv); free(v); free(s); free(t); free(y); free(z); free(diag); free(tmp); free(zero); free(one);
+  return res;
+}
+
+/* the gradient of a grid scalar at every point: fourth order inside, second order one-sided at the faces */
+void nr_gradient(const double *f, double *gx, double *gy, double *gz) {
+  double *g[3] = {gx, gy, gz};
+  #pragma omp parallel for schedule(static)
+  for (long p = 0; p < NPT; p++) {
+    int ix[3]; index_of(p, ix);
+    for (int a = 0; a < 3; a++) {
+      long st = STR[a]; int i = ix[a]; double d;
+      if (i >= 2 && i <= NX[a] - 3) d = D1(f, p, st);
+      else if (i >= 1 && i <= NX[a] - 2) d = 0.5 * (f[p + st] - f[p - st]);
+      else if (i >= 2) d = 0.5 * (3.0 * f[p] - 4.0 * f[p - st] + f[p - 2 * st]);
+      else d = -0.5 * (3.0 * f[p] - 4.0 * f[p + st] + f[p + 2 * st]);
+      g[a][p] = J1[a][i] * d;
+    }
+  }
+}

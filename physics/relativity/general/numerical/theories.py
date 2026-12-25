@@ -71,10 +71,36 @@ VECTOR_KINDS = {"A_x": 1, "A_y": 2, "A_z": 3}
 TEMPORAL = {"A_t": S.number(0)}
 
 
-def electromagnetism():
-    """Maxwell's field alone, in the temporal gauge."""
-    return FieldTheory("electromagnetism", ["A_t", "A_x", "A_y", "A_z"], lambda c: _maxwell_L(c),
-                       parity=_vector_parity, gauge=TEMPORAL, kinds=VECTOR_KINDS)
+def _external(c):
+    """A_mu J^mu with J^mu the current of the point bodies on the grid (symbols J_t, J_x, J_y, J_z): the coupling
+    term of the bodies' action q int A_mu dx^mu written as a density."""
+    return S.add(*[S.multiply(c.field("A_" + AX4[mu]), S.variable("J_" + AX4[mu])) for mu in range(4)])
+
+
+def _lorenz_fixing(c):
+    """-(1/2) (g^mu_nu d_mu A_nu)^2: the Feynman-gauge term. It makes A_t dynamical, and Maxwell's equations become
+    wave equations for the four components; their solutions are Maxwell's wherever the Lorenz condition
+    g^mu_nu d_mu A_nu = 0 holds, and it holds for all time if it holds with its time derivative at the start and the
+    current is conserved (the condition then obeys a source-free wave equation). In flat space this is the Lorenz
+    gauge exactly; on a curved, moving slice the condition written with partial derivatives is a non-covariant gauge,
+    whose own propagation picks up the metric's derivatives (use the temporal gauge there)."""
+    G = S.add(*[S.multiply(c.ginv4(m, n), c.d("A_" + AX4[n], m)) for m in range(4) for n in range(4)])
+    return S.multiply(S.number(S.rational(-1, 2)), G, G)
+
+
+def electromagnetism(external=False, gauge="temporal"):
+    """Maxwell's field; external=True couples it to the point bodies' current. gauge="temporal" (A_t = 0, Gauss's law
+    a constraint kept by the evolution) or "lorenz" (the Feynman-gauge term added, all four components evolved: a
+    static charge then has a static potential, where in the temporal gauge A grows as -E t)."""
+    def L(c):
+        parts = [_maxwell_L(c)]
+        if external:
+            parts.append(_external(c))
+        if gauge == "lorenz":
+            parts.append(_lorenz_fixing(c))
+        return S.add(*parts)
+    return FieldTheory(f"electromagnetism ({gauge})", ["A_t", "A_x", "A_y", "A_z"], L, parity=_vector_parity,
+                       gauge=TEMPORAL if gauge == "temporal" else {}, kinds=VECTOR_KINDS)
 
 
 def scalar_electrodynamics(q, m=0.0):

@@ -23,6 +23,15 @@ static long NPT, STR[3];
 static double *XC[3], *J1[3], *J2[3];  /* coordinate, dxbar/dx, d2xbar/dx2 per axis index */
 static double ETA = 1.0, KO_SIGMA = 0.3, CHI_FLOOR = 1e-6;
 static int CARTOON = 0;               /* axisymmetry about z: only the y = 0 plane is evolved */
+static int GRAV_ON = 1;               /* 0: the metric is held fixed (fields on a given background) */
+void nr_set_gravity(int on) { GRAV_ON = on; }
+/* point bodies (particles.c): their count, the state of the RK stage being evaluated, the external current */
+static int NP = 0;
+static const double *PSTAGE = 0;
+static double *EXT = 0;                /* 4 * NPT: the bodies' current J^mu (coordinate delta / (alpha sqrt gamma)) */
+static double *VEL = 0;                /* the fields' velocities d_t f on the grid (emit.py's first pass) */
+void particles_deposit(const double *U, const double *ps);
+void particles_rhs(const double *U, const double *ps, double *dps);
 static int *KIND = 0;                  /* per variable: 0 scalar, 1..3 vector component x,y,z, 10+a symmetric pair a */
 static double *SRC = 0;                /* 10 * NPT, matter sources */
 static double *HAM = 0;                /* NPT, Hamiltonian constraint */
@@ -304,6 +313,58 @@ void nr_symmetry(double *U) {
   if (CARTOON) cartoon_fill(U);
 }
 
+/* Ghosts of n auxiliary grid arrays (A, each NPT long; parity par[f*3+axis], rotation kind kind[f]): reflections,
+   the cartoon's rotation, and at outer faces a copy of the nearest evolved point (zeroth order: these arrays feed
+   only the stencils of points next to the faces). */
+void nr_fill_aux(double *A, int n, const int *par, const int *kind) {
+  for (int a = 0; a < 3; a++) {
+    if (!SYM[a] || (CARTOON && a == 1)) continue;
+    #pragma omp parallel for schedule(static)
+    for (long p = 0; p < NPT; p++) {
+      int ix[3]; index_of(p, ix);
+      if (ix[a] >= NG) continue;
+      long q = p + (long)(2 * NG - 1 - 2 * ix[a]) * STR[a];
+      for (int f = 0; f < n; f++) A[(long)f * NPT + p] = par[f * 3 + a] * A[(long)f * NPT + q];
+    }
+  }
+  #pragma omp parallel for schedule(static)
+  for (long p = 0; p < NPT; p++) {
+    int ix[3]; index_of(p, ix);
+    int jx[3] = {ix[0], ix[1], ix[2]}, hit = 0;
+    for (int a = 0; a < 3; a++) {
+      if (CARTOON && a == 1) continue;
+      if (ix[a] >= NX[a] - NG) { jx[a] = NX[a] - NG - 1; hit = 1; }
+      if (!SYM[a] && ix[a] < NG) { jx[a] = NG; hit = 1; }
+    }
+    if (!hit) continue;
+    long q = jx[0] + (long)jx[1] * STR[1] + (long)jx[2] * STR[2];
+    for (int f = 0; f < n; f++) A[(long)f * NPT + p] = A[(long)f * NPT + q];
+  }
+  if (!CARTOON) return;
+  int j0 = NX[1] / 2;
+  #pragma omp parallel for schedule(static)
+  for (long p = 0; p < NPT; p++) {
+    int ix[3]; index_of(p, ix);
+    if (ix[1] == j0) continue;
+    double x = XC[0][ix[0]], y = XC[1][ix[1]];
+    double rho = sqrt(x * x + y * y), th = atan2(y, x), c = cos(th), sn = sin(th);
+    double fi = frac_index(0, rho);
+    int b = (int)floor(fi) - 2; if (b < 0) b = 0; if (b > NX[0] - 6) b = NX[0] - 6;
+    double w[6], t = fi - b;
+    for (int l = 0; l < 6; l++) { double ww = 1.0; for (int m = 0; m < 6; m++) if (m != l) ww *= (t - m) / (double)(l - m); w[l] = ww; }
+    long row = (long)ix[2] * STR[2] + (long)j0 * STR[1] + b;
+    double val[64];
+    for (int f = 0; f < n; f++) { double sm = 0.0; for (int l = 0; l < 6; l++) sm += w[l] * A[(long)f * NPT + row + l]; val[f] = sm; }
+    for (int f = 0; f < n; f++) {
+      int k = kind[f];
+      double out = val[f];
+      if (k == 1) out = c * val[f] - sn * val[f + 1];
+      else if (k == 2) out = sn * val[f - 1] + c * val[f];
+      A[(long)f * NPT + p] = out;
+    }
+  }
+}
+
 /* Cartoon (Alcubierre et al. 2001): a point (x, y, z) off the plane y = 0 holds the plane's values at
    (rho = sqrt(x^2 + y^2), 0, z), rotated by the angle theta = atan2(y, x) about the z axis (axisymmetry). The plane's
    values come by Lagrange interpolation in x through six points. */
@@ -364,14 +425,21 @@ void matter_all(const double *U, double *R, double *SRC, long NPT_, const int *N
 void nr_rhs(const double *U, double *R, int with_ham) {
   if (SRC) {
     memset(SRC, 0, sizeof(double) * 10 * NPT);
+    if (NP > 0 && PSTAGE) particles_deposit(U, PSTAGE);
     if (NMAT > 0) matter_all(U, R, SRC, NPT, NX, NG, STR, J1, J2);
   }
   #pragma omp parallel for schedule(dynamic, 64)
   for (long p = 0; p < NPT; p++) {
     int ix[3]; index_of(p, ix);
     if (CARTOON && ix[1] != NX[1] / 2) { for (int v = 0; v < NVAR; v++) R[(long)v * NPT + p] = 0.0; continue; }
-    if (is_interior(ix)) rhs_point(U, R, p, ix, with_ham);
-    else if (is_outer(ix)) outer_point(U, R, p, ix);
+    if (is_interior(ix)) {
+      if (GRAV_ON || with_ham) rhs_point(U, R, p, ix, with_ham);
+      if (!GRAV_ON) for (int v = 0; v < NGRAV; v++) R[(long)v * NPT + p] = 0.0;
+    }
+    else if (is_outer(ix)) {
+      outer_point(U, R, p, ix);
+      if (!GRAV_ON) for (int v = 0; v < NGRAV; v++) R[(long)v * NPT + p] = 0.0;
+    }
     else for (int v = 0; v < NVAR; v++) R[(long)v * NPT + p] = 0.0;
   }
   /* Kreiss-Oliger dissipation, sixth difference, at interior points at least three from an outer face */
@@ -406,24 +474,34 @@ void nr_enforce(double *U) {
   }
 }
 
-/* one RK4 step of dt; W must hold 3 * NVAR * NPT doubles of scratch */
+/* one RK4 step of dt; W must hold 3 * NVAR * NPT doubles of scratch; PS (6 * NP) the bodies' state, stepped with
+   the grid in the same stages */
+static double *PS = 0;
 void nr_step(double *U, double *W, double dt) {
   long n = (long)NVAR * NPT;
   double *K = W, *T = W + n, *A = W + 2 * n;
   const double c[4] = {0.5, 0.5, 1.0, 0.0}, w[4] = {1.0 / 6.0, 1.0 / 3.0, 1.0 / 3.0, 1.0 / 6.0};
+  int np6 = 6 * NP;
+  double pk[np6 > 0 ? np6 : 1], pt[np6 > 0 ? np6 : 1], pa[np6 > 0 ? np6 : 1];
+  for (int i = 0; i < np6; i++) { pt[i] = PS[i]; pa[i] = PS[i]; }
   memcpy(A, U, sizeof(double) * n);
   memcpy(T, U, sizeof(double) * n);
   for (int s = 0; s < 4; s++) {
     nr_symmetry(T);
+    PSTAGE = pt;
     nr_rhs(T, K, 0);
+    if (NP > 0) particles_rhs(T, pt, pk);
     #pragma omp parallel for schedule(static)
     for (long q = 0; q < n; q++) {
       A[q] += w[s] * dt * K[q];
       if (s < 3) T[q] = U[q] + c[s] * dt * K[q];
     }
+    for (int i = 0; i < np6; i++) { pa[i] += w[s] * dt * pk[i]; if (s < 3) pt[i] = PS[i] + c[s] * dt * pk[i]; }
     if (s < 3) nr_enforce(T);
   }
   memcpy(U, A, sizeof(double) * n);
+  for (int i = 0; i < np6; i++) PS[i] = pa[i];
+  PSTAGE = PS;
   nr_enforce(U);
   nr_symmetry(U);
 }

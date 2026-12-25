@@ -33,6 +33,7 @@ GRAVITY = ["chi", "gxx", "gxy", "gxz", "gyy", "gyz", "gzz", "K", "Axx", "Axy", "
            "Gx", "Gy", "Gz", "alpha", "bx", "by", "bz", "Bx", "By", "Bz"]
 FAR = {"chi": 1.0, "gxx": 1.0, "gyy": 1.0, "gzz": 1.0, "alpha": 1.0}
 AXES = "xyz"
+NG = 4   # ghost points per face: the fields' second derivatives are D1 applied twice, reaching four points out
 
 
 class NumericalRelativityError(ArithmeticError):
@@ -95,22 +96,30 @@ class BlackHole:
 class Spacetime:
     def __init__(self, h_in=1 / 16, r_fine=4.0, h_out=1.0, extent=48.0, planes="", eta=1.0, ko=0.3, courant=0.25,
                  axisymmetric=False,
-                 width=None, threads=None, allow_unsolved_momentum=False):
+                 width=None, threads=None, allow_unsolved_momentum=False, gravity=True):
         self.spec = dict(h_in=h_in, r_fine=r_fine, h_out=h_out, extent=extent, width=width)
         self.planes, self.eta, self.ko, self.courant = planes, eta, ko, courant
         self.axisymmetric = axisymmetric
         if axisymmetric:   # about the z axis: x >= 0 and the plane y = 0 evolved, y's planes filled by rotation
             self.planes = "".join(sorted(set(planes + "xy")))
-        self.holes, self.fields, self.t = [], [], 0.0
+        self.holes, self.fields, self.bodies, self.t = [], [], [], 0.0
         self.built = False
         self.threads = threads
         self.allow_unsolved_momentum = allow_unsolved_momentum
+        self.gravity = gravity   # False: the metric is held at its starting slice (fields on a fixed background)
 
     # ---- sources ---------------------------------------------------------------------------------------------------
     def add_black_hole(self, mass, position, momentum=(0, 0, 0), spin=(0, 0, 0)):
         """A black hole as a puncture: its bare mass, position, linear momentum and spin (Bowen-York)."""
         self.holes.append(BlackHole(mass, position, momentum, spin))
         return self.holes[-1]
+
+    def add_body(self, mass, position, momentum=(0, 0, 0), charge=0.0, radius=0.5):
+        """A point body: rest mass, charge, position and kinetic momentum pi_i = m u_i, spread over a kernel of coordinate radius `radius` on the grid. It
+        moves by its action's Hamilton equations, feels the metric and the gauge field, and sources both."""
+        self.bodies.append({"mass": float(mass), "charge": float(charge), "position": tuple(map(float, position)),
+                            "momentum": tuple(map(float, momentum)), "radius": float(radius)})
+        return self.bodies[-1]
 
     def add_field(self, theory, initial):
         """A field from its action: theory is a physics.relativity.general.numerical.action.FieldTheory; initial maps
@@ -148,10 +157,10 @@ class Spacetime:
         from simulation.numrel import emit
         self._check_planes()
         s = self.spec
-        self.axes = [Axis(s["h_in"], s["r_fine"], s["h_out"], s["extent"], half=(c in self.planes), width=s["width"])
-                     for c in AXES]
+        self.axes = [Axis(s["h_in"], s["r_fine"], s["h_out"], s["extent"], half=(c in self.planes), width=s["width"],
+                          ng=NG) for c in AXES]
         if self.axisymmetric:
-            self.axes[1] = PlaneAxis(s["h_in"])
+            self.axes[1] = PlaneAxis(s["h_in"], ng=NG)
         self.nx = [a.n for a in self.axes]
         self.npt = self.nx[0] * self.nx[1] * self.nx[2]
         for h in self.holes:
@@ -163,7 +172,8 @@ class Spacetime:
         self.names = GRAVITY + self.matter.names
         self.nvar = len(self.names)
         text = "\n".join([(HERE / "bssn_core.c").read_text(), (HERE / "punctures.c").read_text(),
-                          (HERE / "diagnostics.c").read_text(), self.matter.c_source])
+                          (HERE / "diagnostics.c").read_text(), (HERE / "particles.c").read_text(),
+                          self.matter.c_source])
         self.lib = build_float_library(text, flags=("-O3", "-std=gnu99", "-shared", "-fPIC", "-fopenmp"))
         L = self.lib
         P = ctypes.POINTER(ctypes.c_double)
@@ -183,15 +193,42 @@ class Spacetime:
         par = (ctypes.c_int * (3 * self.nvar))(*[parity(n, a) for n in self.names for a in range(3)])
         f0 = _doubles(self.nvar, [FAR.get(n, 0.0) for n in GRAVITY] + self.matter.far)
         self._keep += [coords, j1, j2, par, f0]
-        L.nr_setup(*[ctypes.c_int(v) for v in self.nx], ctypes.c_int(3),
+        L.nr_setup(*[ctypes.c_int(v) for v in self.nx], ctypes.c_int(NG),
                    *[ctypes.c_int(int(c in self.planes)) for c in AXES], ctypes.c_int(self.nvar),
                    *coords, *j1, *j2, ctypes.c_double(self.eta), ctypes.c_double(self.ko), par, f0, self.SRC, self.HAM)
         L.nr_step.argtypes = [P, P, ctypes.c_double]
         kind = (ctypes.c_int * self.nvar)(*[_kind(n) if n in GRAVITY else self.matter.kind(n) for n in self.names])
         self._keep.append(kind)
         L.nr_set_cartoon(ctypes.c_int(int(self.axisymmetric)), kind)
+        L.nr_set_gravity(ctypes.c_int(int(self.gravity)))
+        if not self.gravity and self.holes:
+            raise NumericalRelativityError("NR6", "a fixed background is flat space here: a puncture's starting slice is "
+                                                  "not static in these coordinates, so holding it fixed is not a "
+                                                  "solution; keep gravity on with black holes")
         L.nr_solve_hamiltonian.restype = ctypes.c_double
         L.nr_solve_hamiltonian.argtypes = [P, P, P, P, P, ctypes.c_int, ctypes.c_int, ctypes.c_double]
+        nb = len(self.bodies)
+        self.PS = _doubles(max(1, 6 * nb), [c for b in self.bodies for c in b["position"] + b["momentum"]])
+        self.PQ = _doubles(max(1, nb), [b["charge"] for b in self.bodies])
+        self.PM = _doubles(max(1, nb), [b["mass"] for b in self.bodies])
+        self.PR = _doubles(max(1, nb), [b["radius"] for b in self.bodies])
+        self.EXT = _doubles(4 * self.npt)
+        aidx = [self.names.index(n) if n in self.names else -1 for n in ("A_x", "A_y", "A_z")]
+        vidx = [-1, -1, -1]
+        for theory, _ in self.fields:
+            for j, n in enumerate(("A_x", "A_y", "A_z")):
+                if n in theory.dynamical and theory.route != "hamiltonian":
+                    vidx[j] = self.matter.voff[theory.name] + theory.dynamical.index(n)
+        L.nr_set_particles(ctypes.c_int(nb), self.PS, self.PQ, self.PM, self.PR, *[ctypes.c_int(i) for i in aidx],
+                           self.EXT, *[ctypes.c_int(i) for i in vidx])
+        L.nr_set_potential_index(ctypes.c_int(self.names.index("A_t") if "A_t" in self.names else -1))
+        for b in self.bodies:
+            if b["radius"] < 2.5 * s["h_in"]:
+                raise NumericalRelativityError("NR7", f"a body's kernel radius {b['radius']} must span at least 2.5 grid "
+                                                      f"spacings ({2.5 * s['h_in']}) to be resolved")
+            if self.axisymmetric and (abs(b["position"][0]) > 1e-14 or abs(b["position"][1]) > 1e-14
+                                      or abs(b["momentum"][0]) > 1e-14 or abs(b["momentum"][1]) > 1e-14):
+                raise NumericalRelativityError("NR1", "axisymmetry needs every body on the z axis moving along it")
         self._initial_data()
         self.dt = self.courant * s["h_in"]
         self.built = True
@@ -209,7 +246,10 @@ class Spacetime:
         AA, psibl = _doubles(self.npt), _doubles(self.npt)
         L.nr_puncture_terms(ctypes.c_int(n), m, pos, mom, spin, AA, psibl)
         moving = any(any(h.momentum) or any(h.spin) for h in self.holes)
-        if self.fields:
+        if self.fields and not self.gravity:   # flat space: no gravitational constraint to solve
+            for theory, initial in self.fields:
+                self.matter.initial(self, theory, initial)
+        elif self.fields:
             for theory, initial in self.fields:
                 if any(k.startswith("Pi_") for k in initial) and not self.allow_unsolved_momentum:
                     raise NumericalRelativityError("NR5", "a field's starting momentum makes S_i nonzero, and the "
@@ -242,6 +282,135 @@ class Spacetime:
             for p in range(self.npt):
                 self.U[17 * self.npt + p] = 1.0
 
+    # ---- gauge constraints (Gauss's law) -------------------------------------------------------------------------------
+    def diagnostics(self):
+        """Per gauge-fixed component of each theory: (constraint, source) arrays, the constraint per unit proper volume
+        (Gauss's law: its residual) and the source (the charge density, dL/dA_t per unit proper volume)."""
+        nd = len(self.matter.diag_names)
+        out = _doubles(max(1, 2 * nd) * self.npt)
+        self.lib.matter_diag(self.U, out)
+        return {name: (out[2 * k * self.npt:(2 * k + 1) * self.npt], out[(2 * k + 1) * self.npt:(2 * k + 2) * self.npt])
+                for k, name in enumerate(self.matter.diag_names)}
+
+    def solve_gauss(self, theory, gauge="A_t", momenta=("Pi_A_x", "Pi_A_y", "Pi_A_z")):
+        """Make the starting slice satisfy a gauge field's constraint: with the field's momentum Pi = grad Phi added,
+        the constraint C changes by kappa lap Phi on a flat slice (kappa read off from a test potential: +1 or -1 for
+        Maxwell's field), so Phi solves lap Phi = -C0 / kappa (C0 the constraint as the slice stands). Exact on flat
+        space; on a curved slice the residual is the curvature's (reported). Returns the constraint's max before and after."""
+        L = self.lib
+        P = ctypes.POINTER(ctypes.c_double)
+        L.nr_poisson.restype = ctypes.c_double
+        L.nr_poisson.argtypes = [P, P, ctypes.c_int]
+        name = (theory.name, gauge)
+        idx = [self.matter.var_index(theory, m) for m in momenta]
+
+        def constraint():
+            return self.diagnostics()[name][0]
+
+        def interior(fn):
+            g = NG
+            vals = []
+            for k in range(g, self.nx[2] - g):
+                for j in range(g, self.nx[1] - g):
+                    for i in range(g, self.nx[0] - g):
+                        vals.append(fn(self.index(i, j, k)))
+            return vals
+        C0 = constraint()
+        before = max(abs(c) for c in interior(lambda p: C0[p]))
+        saved = [self.U[i * self.npt:(i + 1) * self.npt] for i in idx]
+        # kappa from a test potential Phi = exp(-r^2/s): lap Phi = Phi (4 r^2 / s^2 - 6 / s)
+        sc = 4.0 * max(self.spec["h_in"], 0.25) ** 2 * 16
+        test = _doubles(self.npt)
+        X = [a.x for a in self.axes]
+        for k in range(self.nx[2]):
+            for j in range(self.nx[1]):
+                for i in range(self.nx[0]):
+                    r2 = X[0][i] ** 2 + X[1][j] ** 2 + X[2][k] ** 2
+                    test[self.index(i, j, k)] = __import__("math").exp(-r2 / sc)
+        gx, gy, gz = _doubles(self.npt), _doubles(self.npt), _doubles(self.npt)
+        L.nr_gradient(test, gx, gy, gz)
+        for i, g in zip(idx, (gx, gy, gz)):
+            for p in range(self.npt):
+                self.U[i * self.npt + p] += g[p]
+        C1 = constraint()
+        p0 = min(range(self.npt), key=lambda p: abs(X[0][p % self.nx[0]]) + abs(X[2][p // (self.nx[0] * self.nx[1])])
+                 + abs(X[1][(p // self.nx[0]) % self.nx[1]]))
+        lap0 = test[p0] * (-6.0 / sc)
+        kappa = (C1[p0] - C0[p0]) / lap0
+        kappa = 1.0 if kappa > 0 else -1.0
+        for i, sv in zip(idx, saved):
+            for p in range(self.npt):
+                self.U[i * self.npt + p] = sv[p]
+        rhs = _doubles(self.npt, [-c / kappa for c in C0])
+        phi = _doubles(self.npt)
+        self.gauss_residual = L.nr_poisson(rhs, phi, ctypes.c_int(20000))
+        L.nr_gradient(phi, gx, gy, gz)
+        for i, g in zip(idx, (gx, gy, gz)):
+            for p in range(self.npt):
+                self.U[i * self.npt + p] += g[p]
+        L.nr_symmetry(self.U)
+        C2 = constraint()
+        after = max(abs(c) for c in interior(lambda p: C2[p]))
+        if after > before:   # the test's sign read wrong: the other sign is the solution (the problem is linear)
+            for i, g in zip(idx, (gx, gy, gz)):
+                for p in range(self.npt):
+                    self.U[i * self.npt + p] -= 2 * g[p]
+            L.nr_symmetry(self.U)
+            C2 = constraint()
+            after = max(abs(c) for c in interior(lambda p: C2[p]))
+        self.potential = phi
+        return before, after
+
+    def solve_static(self, theory, component="A_t"):
+        """Set a component to the static solution of its own equation with every velocity zero: the momentum's
+        right-hand side R is affine in the component's value, R = R0 + kappa lap(value) on a flat slice (kappa read
+        from a test function), so the value solves lap = -R0 / kappa (the Coulomb potential of the charges for
+        Maxwell's A_t in the Lorenz gauge). Returns R's max before and after."""
+        L = self.lib
+        P = ctypes.POINTER(ctypes.c_double)
+        L.nr_poisson.restype = ctypes.c_double
+        L.nr_poisson.argtypes = [P, P, ctypes.c_int]
+        vi = self.matter.var_index(theory, component)
+        pi = self.matter.var_index(theory, "Pi_" + component)
+
+        def rate():
+            L.matter_rest(self.U)                    # every velocity zero: the momenta at their resting values
+            self.lib.nr_constraint(self.U, self.W)   # the full right-hand side into W
+            return self.W[pi * self.npt:(pi + 1) * self.npt]
+        g = NG
+        inner = [self.index(i, j, k) for k in range(g, self.nx[2] - g) for j in range(g, self.nx[1] - g)
+                 for i in range(g, self.nx[0] - g)]
+        if self.axisymmetric:
+            inner = [p for p in inner if (p // self.nx[0]) % self.nx[1] == self.nx[1] // 2]
+        R0 = rate()
+        before = max(abs(R0[p]) for p in inner)
+        import math as _m
+        sc = 16.0
+        X = [a.x for a in self.axes]
+        saved = self.U[vi * self.npt:(vi + 1) * self.npt]
+        p0 = min(inner, key=lambda p: X[0][p % self.nx[0]] ** 2 + X[1][(p // self.nx[0]) % self.nx[1]] ** 2
+                 + X[2][p // (self.nx[0] * self.nx[1])] ** 2)
+        for k in range(self.nx[2]):
+            for j in range(self.nx[1]):
+                for i in range(self.nx[0]):
+                    r2 = X[0][i] ** 2 + X[1][j] ** 2 + X[2][k] ** 2
+                    self.U[vi * self.npt + self.index(i, j, k)] = saved[self.index(i, j, k)] + _m.exp(-r2 / sc)
+        R1 = rate()
+        x0 = (X[0][p0 % self.nx[0]], X[1][(p0 // self.nx[0]) % self.nx[1]], X[2][p0 // (self.nx[0] * self.nx[1])])
+        r2 = sum(c * c for c in x0)
+        lap = _m.exp(-r2 / sc) * (4 * r2 / sc ** 2 - 6 / sc)
+        kappa = (R1[p0] - R0[p0]) / lap
+        rhs = _doubles(self.npt, [-r / kappa for r in R0])
+        phi = _doubles(self.npt)
+        self.static_residual = L.nr_poisson(rhs, phi, ctypes.c_int(20000))
+        for p in range(self.npt):
+            self.U[vi * self.npt + p] = saved[p] + phi[p]
+        L.nr_symmetry(self.U)
+        R2 = rate()
+        after = max(abs(R2[p]) for p in inner)
+        self.static_kappa = kappa
+        return before, after
+
     # ---- running -------------------------------------------------------------------------------------------------------
     def step(self, n=1):
         for _ in range(n):
@@ -264,6 +433,10 @@ class Spacetime:
             watch(self)
 
     # ---- readings ------------------------------------------------------------------------------------------------------
+    def body_state(self, k):
+        """(position, kinetic momentum pi_i) of body k now."""
+        return tuple(self.PS[6 * k:6 * k + 3]), tuple(self.PS[6 * k + 3:6 * k + 6])
+
     def index(self, i, j, k):
         return i + self.nx[0] * (j + self.nx[1] * k)
 

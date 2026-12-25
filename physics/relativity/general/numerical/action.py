@@ -30,6 +30,9 @@ step below is done by the symbolic derivative of mathematics.symbolic, exactly:
    g_00 = -alpha^2 + gamma_ij beta^i beta^j move with gamma_ij, and gamma^i_mu T^mu nu gamma^j_nu with gamma^i_0 = beta^i
    is the same sum.
 
+6. The Lagrangian route (`route="lagrangian"`, the default): rules 2 to 4 without the symbolic inverse; see
+   `_derive_lagrangian`. Rule 5 holds for it too: the grid carries Pi = pi / sqrt(gamma).
+
 5. The momenta evolved as scalars. pi_a is a density (weight one: pi = sqrt(gamma) Pi), and inside a forming horizon
    sqrt(gamma) grows by orders of magnitude, so the grid carries Pi_a = pi_a / sqrt(gamma) instead. With
    d_t ln sqrt(gamma) = -alpha K + d_k beta^k + beta^k d_k ln sqrt(gamma) (the trace of d_t gamma_ij) and
@@ -103,15 +106,20 @@ class FieldTheory:
     """A theory: its component names, its Lagrangian as a function of a Context, the value each component takes far
     away, and its parity under reflections (+1 a scalar, or a function (component, axis) -> +-1)."""
 
-    def __init__(self, name, components, lagrangian, far=None, parity=None, gauge=None, kinds=None):
+    def __init__(self, name, components, lagrangian, far=None, parity=None, gauge=None, kinds=None,
+                 route="lagrangian"):
         self.name, self.components = name, list(components)
         self.L = lagrangian(Context())
         self.far = far or {c: 0.0 for c in self.components}
         self.parity_of = parity or (lambda comp, axis: 1)
         self.gauge = gauge or {}
         self.kinds = kinds or {}   # component -> 1, 2, 3 for a vector's x, y, z component (rotations), else scalar
+        self.route = route
         self._constraints()
-        self._derive()
+        if route == "hamiltonian":
+            self._derive()
+        else:
+            self._derive_lagrangian()
 
     def _constraints(self):
         """The Euler-Lagrange equation of each component the gauge fixes (its time derivative absent): a constraint the
@@ -127,9 +135,68 @@ class FieldTheory:
             e = S.subtract(S.derivative(Ld, f), S.add(*flux))
             for name, value in self.gauge.items():
                 e = S.substitute(e, {name: value})
+                e = S.substitute(e, {sym: S.number(0) for sym in S.variables(e)
+                                     if sym.startswith("d") and sym.endswith("_" + name)})
             self.constraints[f] = e
 
     # ---- steps 1 to 4 ------------------------------------------------------------------------------------------------
+    def _gauged_density(self):
+        c = Context()
+        Ld = S.multiply(c.alpha, c.sqrtg, self.L)
+        for name, value in self.gauge.items():
+            Ld = S.substitute(Ld, {name: value})
+            for mu in range(4):   # a gauge-fixed component's derivatives vanish with it
+                Ld = S.substitute(Ld, {c.d(name, mu)[1][0][1][0][0][1]: S.number(0)})
+        return Ld
+
+    def _derive_lagrangian(self):
+        """Route 6: the Euler-Lagrange equations in first-order form, the velocities found on the grid.
+
+        d_t f_a = v_a, where M v = pi - b is solved at each point in numbers (M_ab = d^2 Ld / dv_a dv_b and b_a = dLd/dv_a
+        at v = 0, as expressions); d_t pi_a = dLd/df_a - D_k dLd/d(d_k f_a), Euler-Lagrange's equation with
+        pi_a = dLd/dv_a, its right side holding v and its spatial derivatives (taken on the grid from the v found). The
+        sources by the Legendre property dH/dq at fixed pi = -dLd/dq at fixed v:
+            rho = -(1/sqrt(gamma)) dLd/dalpha,  S_i = (1/sqrt(gamma)) dLd/dbeta^i,  S^ij = (2/(alpha sqrt(gamma))) dLd/dgamma_ij.
+        Nothing is inverted symbolically, so a vector field's kinetic matrix (sqrt(gamma)/alpha) gamma^ij never
+        produces the products gamma_ik gamma^kj that the symbolic module cannot cancel."""
+        c = Context()
+        Ld = self._gauged_density()
+        here = S.variables(Ld)
+        self.dynamical = [f for f in self.components if "dt_" + f in here]
+        vel = ["dt_" + f for f in self.dynamical]
+        n = len(vel)
+        pis = [S.derivative(Ld, u) for u in vel]
+        self.M = [[S.derivative(pis[a], vel[b]) for b in range(n)] for a in range(n)]
+        for row in self.M:
+            for e in row:
+                if any(u in S.variables(e) for u in vel):
+                    raise FieldTheoryError("FT1", f"{self.name}: the Lagrangian is not quadratic in the velocities")
+        zero = {u: S.number(0) for u in vel}
+        self.b = [S.substitute(p, zero) for p in pis]
+        self.el = {}
+        for f in self.dynamical:
+            flux = [total_d(S.derivative(Ld, f"d{AXES[k]}_" + f), k) for k in range(3)]
+            self.el[f] = S.subtract(S.derivative(Ld, f), S.add(*flux))
+        inv_sqrtg = S.power(c.sqrtg, (-1, 1))
+        self.rho_L = S.negate(S.multiply(inv_sqrtg, S.derivative(Ld, "alpha")))
+        self.S_down_L = [S.multiply(inv_sqrtg, S.derivative(Ld, "beta_" + AXES[i])) for i in range(3)]
+        dLdg = metric_derivative(Ld)
+        factor = S.multiply(S.number(2), S.power(c.alpha, (-1, 1)), inv_sqrtg)
+        S_up = {(i, j): S.multiply(factor, dLdg[(i, j)]) for (i, j) in PAIRS}
+        self.S_ij_L = []
+        for (i, j) in PAIRS:
+            terms = [S.multiply(c.g(i, a), c.g(j, bb), S_up[(min(a, bb), max(a, bb))]) for a in range(3) for bb in range(3)]
+            self.S_ij_L.append(S.add(*terms))
+        # the charges of the gauge-fixed components: dL/dA_t at the gauge, per unit proper volume
+        Lfull = S.multiply(c.alpha, c.sqrtg, self.L)
+        self.gauge_sources = {}
+        for name, value in self.gauge.items():
+            e = S.derivative(Lfull, name)
+            e = S.substitute(e, {name: value})
+            for mu in range(4):
+                e = S.substitute(e, {c.d(name, mu)[1][0][1][0][0][1]: S.number(0)})
+            self.gauge_sources[name] = S.multiply(inv_sqrtg, e)
+
     def _derive(self):
         c = Context()
         Ld = S.multiply(c.alpha, c.sqrtg, self.L)
