@@ -743,8 +743,27 @@ def c_float_function(name, program):
     return "\n".join(lines)
 
 
+def _openmp_flags(flags):
+    """-fopenmp as this compiler takes it: Apple's clang has no -fopenmp of its own and takes Homebrew's libomp
+    through the preprocessor; with no OpenMP at all the flag is dropped and the kernels run on one core (the
+    pragmas are then ignored, the results the same)."""
+    if "-fopenmp" not in flags:
+        return flags
+    rest = tuple(f for f in flags if f != "-fopenmp")
+    probe = Path(tempfile.gettempdir()) / "omp_probe.c"
+    probe.write_text("#include <omp.h>\nint main(void){return omp_get_max_threads() > 0 ? 0 : 1;}\n")
+    cc = os.environ.get("CC", "cc")
+    for extra in (("-fopenmp",), ("-Xpreprocessor", "-fopenmp", "-I/opt/homebrew/opt/libomp/include",
+                                   "-L/opt/homebrew/opt/libomp/lib", "-lomp")):
+        ok = subprocess.run([cc, *extra, str(probe), "-o", str(probe) + ".out"], capture_output=True).returncode == 0
+        if ok:
+            return rest + extra
+    return rest
+
+
 def build_float_library(text, flags=("-O2", "-std=c99", "-shared", "-fPIC")):
     """A shared library of float-kernel C (not the enclosed step), cached by the hash of its source."""
+    flags = _openmp_flags(tuple(flags))
     digest = hashlib.sha256((text + " ".join(flags)).encode()).hexdigest()[:20]
     library = cache_dir() / f"kernel_{digest}.so"
     if not library.exists():

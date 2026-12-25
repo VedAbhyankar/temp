@@ -290,7 +290,7 @@ class BodiesFilm:
         for source in self.sources.values():
             if getattr(source, "kind", "") == "monopole":
                 x, y, z = self.to_scene(_middles(source.at))
-                found.append((x, y, z, 0.022 * SCALE, *POLE, 4.0))
+                found.append((x, y, z, 0.016 * SCALE, *POLE, 1.2))
             elif hasattr(source, "moment") and hasattr(source, "at"):
                 x, y, z = self.to_scene(_middles(source.at))
                 found.append((x, y, z, 0.018 * SCALE, 0.85, 0.85, 0.95, 1.5))
@@ -327,7 +327,7 @@ class BodiesFilm:
                 phi = 2.0 * math.pi * k / 96
                 x = tuple(c + shift * self.span * m + a * (math.cos(phi) * p + math.sin(phi) * q)
                           for c, m, p, q in zip(centre, n, e1, e2))  # fmt: skip
-                ring.append((self.to_scene(x), 0.004 * SCALE, (*COPPER, 0.6)))
+                ring.append((self.to_scene(x), 0.0028 * SCALE, (*COPPER, 0.5)))
             rings.append(ring)
         return rings
 

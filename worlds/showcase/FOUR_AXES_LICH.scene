@@ -46,10 +46,10 @@ shot layout space from 0 s to 130000 s seconds 10
   camera orbit around Lich radius 1.9e11 m from -60 deg to -10 deg elevation 36 deg to 26 deg
   camera ease in_out
 shot layout space from 130000 s to 300000 s seconds 10
-  camera orbit around Lich radius 1.4e11 m from -10 deg to 50 deg elevation 26 deg to 34 deg
+  camera orbit around Lich radius 2.3e11 m from -10 deg to 50 deg elevation 26 deg to 34 deg
   camera ease in
 shot layout space from 300000 s to 354240 s seconds 10
-  camera orbit around Lich radius 5e10 m from 50 deg to 140 deg elevation 34 deg to 44 deg
+  camera orbit around Lich radius 8.5e10 m from 50 deg to 140 deg elevation 34 deg to 44 deg
   camera ease in
 shot layout space from 354000 s to 354240 s seconds 8
   camera orbit around Lich radius 1.7e11 m from 140 deg to 220 deg elevation 44 deg to 28 deg

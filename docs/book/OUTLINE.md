@@ -85,6 +85,28 @@ From: Ch 1 (the reals, in part); new.
   number between proven bounds. P: archimedes_circle. M: exhaustion; bounds.
 - 1.5 The lever. Equilibrium of planes, the law of the lever from symmetry postulates. P: archimedes_planes. M: —
 
+Written 2026-12-25: `docs/book/src/prologue-1-number-and-ratio.md` (built as Prologue 1, key P1, until the
+renumbering makes it Chapter 1), figures `tools/book_figures/pro1.py`, research in `docs/book/dossiers/P1.md`.
+
+Presets and worlds the chapter needs:
+
+| World | What it shows | State |
+|---|---|---|
+| `worlds/book/ARCHIMEDES_LEVER.scene` | 3 kg at 2 m against 2 kg at 3 m on a weightless beam in the Earth's pull, the Lagrangian formed by the compiler from the places: the beam stays level | written, runs |
+| `worlds/book/ARCHIMEDES_LEVER_TIPPED.scene` | the same with 3.03 kg: the heavier end falls 0.1 m at 2.261 514 7 s, against 2.261 517 0 s from the closed form for a uniform pull | written, runs |
+| INCOMMENSURABLE_LEVER | weights √2 kg and 1 kg at arms 1 m and √2 m (Prop. 7): balances, and tips for any rational weight near √2 | to write |
+| HEAVY_BEAM_LEVER | a beam with its own mass pivoted off its centre, the beam's weight acting at its centre of gravity (Props. 4 to 8) | to write |
+| ARCHIMEDES_POLYGONS | the enclosure of π from inscribed and circumscribed n-gons, n = 6 to 6 × 2¹⁰, on the engine's outward-rounded arithmetic, beside Archimedes' figures | to write |
+
+Primitives the language lacks for them:
+
+- a pivot row for a body with extent (a hinge at a stated point of a rigid body, fixed to the ground), so that a lever
+  or a beam balance is written without naming the angle coordinate by hand;
+- a report of a quantity's extreme over a run (the largest |θ| of a beam that should stay level), in place of a watch
+  that never fires;
+- a program that computes and prints enclosures with no world (Archimedes' polygons, the side and diagonal numbers),
+  or the rule that such a computation is a book figure and no world.
+
 ### 2. Measure and its error
 
 Opens on: Eratosthenes' Earth, 250 000 stadia, and the question of how wrong it may be. From: Ch 1; Appendix C.
@@ -97,6 +119,33 @@ Opens on: Eratosthenes' Earth, 250 000 stadia, and the question of how wrong it 
 - 2.4 Carrying an error through a computation. Bounds through sums, products, quotients; the standard uncertainty
   and its rules. P: gum2008. M: propagation by bounds; first-order propagation shown as a limit later (Ch 11).
 - 2.5 The verdict. Agreement within 3σ, disagreement beyond 5σ, undecided between. P: —. M: —
+
+Written 2026-12-25: `docs/book/src/prologue-2-measure-and-its-error.md` (Prologue 2, key P2), figures
+`tools/book_figures/pro2.py`, research in `docs/book/dossiers/P2.md`. Section 2.3 is titled "The Earth, the Moon and
+the Sun" and holds Eratosthenes, Aristarchus (Prop. 7, both bounds worked) and Hipparchus (through Pappus). The
+standard uncertainty and the verdict are worked on Kater's twelve runs of 1818 (`KATER`), the one dataset with
+repeated readings at hand; the chords of Hipparchus' table wait for Chapter 3, where Ptolemy's table is read.
+
+Presets and worlds the chapter needs:
+
+| World | What it shows | State |
+|---|---|---|
+| ERATOSTHENES_SHADOWS | the Sun and a spherical Earth, gnomons at Syene and Alexandria at noon on the solstice: the shadow angle 7.2° from an arc of 1/50, and its change with the Sun's finite distance | to write |
+| HALF_MOON | the Sun, the Earth and the Moon run from an ephemeris; at each quarter the angle at the Earth, 89.85° on the mean, against Aristarchus' 87° | to write |
+| HIPPARCHUS_ECLIPSE | the eclipse total at the Hellespont and four fifths at Alexandria: the Moon's distance from the two fractions | to write |
+| KATER_PENDULUM | Kater's reversible pendulum: equal periods from the two knife edges give the length of the seconds pendulum; the record `KATER` as the check | to write |
+
+Primitives the language lacks for them:
+
+- light as straight rays from a distant source and the shadow a body with extent casts on a surface (a gnomon on a
+  planet at a stated latitude, the shadow of a sphere on a sphere for an eclipse);
+- initial conditions read from an ephemeris (JPL) for the Sun, the Earth and the Moon;
+- a watch on an angle between three bodies (the Moon at quarter) and observer sites fixed on a turning planet;
+- a pivot at a point of a rigid body (a knife edge) and a weight that slides along a body, for Kater's pendulum.
+
+Interlude A (numbers in a machine, outward rounding) stays where this outline puts it, after Chapter 5: the Prologue's
+argument uses enclosures in exact fractions and needs no machine. Until Interlude A is rewritten, the old Chapter 1
+(`01-numbers.md`), whose machine-number sections it will absorb, stays in the build beside the Prologue.
 
 ## Part I. Mathematical nature (ancient astronomy to Newton)
 
@@ -112,6 +161,19 @@ From: new.
 - 3.3 Tycho's record. Instruments, a precision of about 1′–2′, the nova of 1572 and the comet of 1577. P: A2.
   M: —
 
+Presets (written: `docs/book/src/03-the-heavens-before-the-telescope.md`). Each a world computed from its laws, the
+closed form or the historical figure printed beside the run as a check:
+- MARS_ELLIPSE_AND_EQUANT (runs): the Sun and Mars under gravitation from Tycho's opposition I; Kepler's twelve places.
+- MARS_RETROGRADE_1580 (needed): the Sun, the Earth and Mars under gravitation, August 1580 to February 1581, Mars's
+  direction seen from the Earth against the stars; the stations (11 October, 24 December) and the 17.4° arc as checks.
+- PTOLEMY_MARS (needed, historical apparatus, opt-in kinematic layer): deferent, equant and epicycle with the
+  *Almagest*'s numbers (R 60, e 6, r 39;30), set beside the gravitational run of MARS_RETROGRADE_1580; the best fit
+  over 1580–1600 (rms 0.30°, largest 1.26°) as the check.
+- TYCHO_NOVA_PARALLAX (needed): a star at the Moon's distance and one at the fixed stars, seen from Hven (56° N) over
+  a day; the 57′ shift against Cassiopeia as the check.
+- MURAL_QUADRANT (needed, historical apparatus): the quadrant of radius 194 cm with transversal dots, a star's
+  meridian altitude read with refraction; 1′ = 0.564 mm on the limb.
+
 ### 4. Kepler's orbits and Galileo's telescope
 
 Opens on: Mars' orbit, which no circle fits to Tycho's precision. From: Ch 7 (Kepler's laws, in part).
@@ -122,6 +184,20 @@ Opens on: Mars' orbit, which no circle fits to Tycho's precision. From: Ch 7 (Ke
 - 4.3 Sidereus nuncius. Jupiter's moons, the Moon's mountains, the phases of Venus. P: A4, kepler1610. M: —
 - 4.4 The Rudolphine Tables. The test of a theory by its predictions. P: A2. M: logarithms (Napier 1614, used by
   Kepler). P: napier1614.
+
+Presets (written: `docs/book/src/04-keplers-orbits-and-galileos-telescope.md`):
+- MARS_ELLIPSE_AND_EQUANT (runs): the equant's gap from the gravitational orbit, 6′–9′ at the octants.
+- MERCURY_ELLIPSE (runs): equal areas from gravitation; r v the same at both apsides.
+- KEPLER_THIRD_LAW (runs): the six planets under mutual gravitation beside Kepler's table of 1619.
+- GALILEOS_MOONS_1610 (runs): Jupiter's moons from JPL's places of 7 January 1610 under Jupiter's gravitation.
+  Needed: extended to 2 March 1610, so that every night of the *Sidereus nuncius* is checked, not only those to 16 January.
+- EARTH_ORBIT_FROM_MARS (needed): Kepler's triangulation of the Earth's orbit from Mars at one point every 687 days.
+- VENUS_PHASES_1610 (needed): the Sun, the Earth and Venus under gravitation, autumn 1610 to spring 1611; lit fraction
+  and apparent diameter seen from the Earth, beside Ptolemy's epicycle (never half lit).
+- LUNAR_MOUNTAIN_SHADOW (needed): a sunlit sphere with a peak of 5 miles in Galileo's units, rays traced; the lit
+  summit 1/20 of the diameter beyond the terminator.
+- MERCURY_TRANSIT_1631 (needed): the Sun, the Earth and Mercury under gravitation on 7 November 1631, Mercury's path
+  across the Sun seen from Paris; Gassendi's report (Rudolphine 14′, Copernican tables 5°) as the check.
 
 ### 5. Falling
 

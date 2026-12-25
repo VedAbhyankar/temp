@@ -202,3 +202,18 @@ def torsion_balance():
     body.append(text(ox - 10, oy - 26, "a body with another m_g/m_i", "middle", "ink-2", 10))
     body.append(text(ox - 10, oy - 12, "would hang along another line", "middle", "ink-2", 10))
     return svg(560, 260, "The torsion balance of Eötvös, Pekár and Fekete, in outline", "".join(body))
+
+
+# --- Chapter 4 of the rewrite, "Kepler's orbits and Galileo's telescope" (tools/book_figures/part1_sky.py) ---
+
+from book_figures.part1_sky import (  # noqa: E402,F401
+    area_construction,
+    equal_areas,
+    equant_minus_ellipse,
+    galileo_moons,
+    lunula,
+    moon_mountain,
+    third_law_figure,
+    venus_phases,
+    vicarious_residuals,
+)

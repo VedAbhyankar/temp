@@ -7,9 +7,9 @@
 13-oscillators
 interlude-a-how-a-computer-adds
 02-falling
-03-space
+03-the-heavens-before-the-telescope
 29-diffusion
-04-force-and-mass
+04-keplers-orbits-and-galileos-telescope
 20-optics
 21-temperature-and-pressure
 23-the-same-speed-for-everyone

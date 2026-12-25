@@ -29,20 +29,25 @@ Number as the scribes and the geometers knew it, ratio without a common measure,
 - Prologue 1. Number and ratio
 - Prologue 2. Measure and its error
 
-## Part I. Describing motion
+## Describing motion
 
 Where a body is, and how a computer can give its position with a proof of how wrong the position may be.
 
 - Chapter 1. Numbers that know their own error
 - Chapter 2. Falling
-- Chapter 3. Space
+
+## Part I. Mathematical nature
+
+The heavens put into geometry: the wandering stars from Ptolemy's circles to Kepler's ellipse and Galileo's telescope.
+
+- Chapter 3. The heavens before the telescope
+- Chapter 4. Kepler's orbits and Galileo's telescope
 - Interlude A. How a computer adds
 
 ## Part II. Causes
 
-Why bodies move as they do: force and mass, energy, momentum.
+Why bodies move as they do: energy and momentum.
 
-- Chapter 4. Force and mass
 - Chapter 5. Work and energy
 - Chapter 6. Momentum and collisions
 
