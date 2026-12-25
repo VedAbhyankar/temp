@@ -27,7 +27,7 @@ from tests.test_language_tier00 import _checkable, _construct, _lines
 
 CONSTRUCTS = tables.CONSTRUCTS
 CORPUS = Path(__file__).resolve().parent / "language" / "corpus" / "tier11d"
-TOP = ("optical_table", "driven_charge", "wave_bench")
+TOP = ("optical_table", "wave_bench")  # driven_charge removed 2026-12-25 (design_review D12)
 OPTICS = ("ray", "beam", "lens", "mirror", "prism", "slab", "drop", "hot_road", "fermat_path")
 BENCH = ("slit", "double_slit", "disc", "gap", "plates", "film_wedge", "newtons_rings", "coating", "wake_charge")
 ROWS = TOP + OPTICS + BENCH + ("what_if",)
