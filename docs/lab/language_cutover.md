@@ -1035,3 +1035,17 @@ In the other order, the program sets the step before the bodies, and the preset 
 | AGE_OF_THE_UNIVERSE | v / c of the far host | 0.4494 | the flow is not Newtonian motion there |
 | AGE_OF_THE_UNIVERSE | Einstein-de Sitter's age 2 / (3 H0) | -7.3 sigma | disagree |
 | AGE_OF_THE_UNIVERSE | flat Lambda-CDM at Planck's parameters | +0.6 sigma | agree |
+
+## Tiers 18b to 18d: the first minutes, recombination and growth (2026-12-15, decision A12.11)
+
+Tier 18b has no presets. `tools/migrate.py` writes the 2 + 2 programs of 18c and 18d whole. Parity (`--action`, to the
+stop): 4 equal.
+
+| program | parameter | value | the tree's edge |
+|---|---|---|---|
+| RECOMBINATION_SAHA | Saha's z of x_e = 1/2 | 1369.06 | 279 above Planck's z_* = 1089.92: equilibrium fails, a rate law takes over |
+| GROWTH_BASE | D(0.5), with D(1) = 1 | 0.606706 | Einstein-de Sitter's 0.5: Lambda slows the growth |
+| GROWTH_BASE | f at a = 0.5 | 0.87658 | Linder's fit 0.87606, share 6.0e-4 |
+| JEANS_DECOUPLING | the Jeans length before z_* | 1.293 Mpc | c_s / c = 0.453: pressure holds the baryons |
+| JEANS_DECOUPLING | the Jeans length after z_* | 55.1 pc | the adiabatic gas |
+| all four | v / c of the far host | 0.0022 | Newton's flow within 1e-2 |

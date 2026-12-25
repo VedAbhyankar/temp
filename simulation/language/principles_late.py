@@ -64,6 +64,16 @@ ACTIONS = {  # decisions A12.4 on: the action of each tier, or the reason for no
                           "Euler-Lagrange equation in a gives a_ddot / a = -H0^2 / 2 (Omega_m a^-3 + 2 Omega_r a^-4 "
                           "- 2 Omega_Lambda)"),
             ("hosts", "a free host has L = 1/2 m |v|^2: the empty universe's flow, in which a = 1 + H0 t")],
+    "18c": [("Saha", "none in t: ionization at equilibrium is the least free energy F = E - T S of electrons, protons "
+                     "and atoms, chemical potentials balanced (Saha 1920); the background is Tier 18a's a(t)"),
+            ("breakdown", "recombination falls out of equilibrium as the rate drops below H; a rate law (Peebles), "
+                          "a Markov process with no L"),
+            ("hosts", "a free host has L = 1/2 m |v|^2, the marker of the flow")],
+    "18d": [("growth", "a pressureless fluid in the expanding background: L = a^3 [1/2 rho a^2 |x_dot|^2 - rho Phi] "
+                       "per comoving volume, with Poisson's equation for Phi; its linear equation is "
+                       "delta_ddot + 2 H delta_dot = 4 pi G rho delta"),
+            ("Jeans", "with pressure, the term -c_s^2 k^2 delta / a^2 enters: scales below the Jeans length oscillate"),
+            ("hosts", "a free host has L = 1/2 m |v|^2, the marker of the flow")],
 }
 
 
@@ -245,6 +255,41 @@ def _cosmos(scene):
     return rows
 
 
+def _recombination():
+    from simulation.datasets.cosmology import PLANCK_Z_STAR
+    from simulation.presets import tier18c
+    z_half, z_tau = tier18c.saha_half()[0], tier18c.saha_tau_one()[0]
+    z_star = PLANCK_Z_STAR.value.value
+    return [("Saha's z of x_e = 1/2", f"{z_half:.2f}", f"Planck's z_* = {z_star:.2f}: Saha is {z_half - z_star:.0f} "
+             "above; equilibrium fails as the rate falls below H, the edge to a rate law"),
+            ("Saha's z of tau = 1", f"{z_tau:.2f}", f"{z_tau - z_star:+.0f} from z_*")]
+
+
+def _growth():
+    from physics.cosmology.growth import growth
+    from physics.cosmology.recombination.optical_depth import OMEGA_M, OMEGA_R
+    from simulation.presets import tier18d
+    a = tier18d.A_BASE
+    d = growth.growth_factor(a, OMEGA_M, Or=OMEGA_R)
+    f, _ = growth.growth_rate_with_error(a, OMEGA_M, Or=OMEGA_R)
+    linder = growth.linder_rate(a, OMEGA_M, Or=OMEGA_R)
+    return [("D(a) at a = 0.5, D(1) = 1", f"{d:.6f}", f"Einstein-de Sitter's a = {a:g}: Lambda slows the growth"),
+            ("f = d ln D / d ln a at a = 0.5", f"{f:.5f}", f"Linder's Omega_m(a)^0.55 = {linder:.5f}, a fit of "
+             f"share {abs(linder / f - 1.0):.1e}")]
+
+
+def _jeans():
+    from physics.cosmology.growth import jeans
+    scales = jeans.decoupling_scales()
+    mpc = 3.0856775814913673e22
+    return [("Jeans length before z_*, Mpc", f"{scales['lambda_before'] / mpc:.3f}", "the photon-baryon fluid, "
+             f"c_s / c = {scales['c_s_before'] / 299792458.0:.3f}: pressure holds the baryons"),
+            ("Jeans length after z_*, pc", f"{scales['lambda_after'] / mpc * 1e6:.1f}", "the adiabatic gas: scales "
+             "above it grow")]
+
+
+KEY_EDGES = {"RECOMBINATION_SAHA": _recombination, "RECOMBINATION_BREAKDOWN": _recombination,
+             "GROWTH_BASE": _growth, "JEANS_DECOUPLING": _jeans}  # decision A12.11: edges by the preset's key
 TIER_EDGES = {"18a": _cosmos, "18c": _cosmos, "18d": _cosmos}
 
 
@@ -313,6 +358,9 @@ def edges(world, scene=None):
     stated = str(getattr(getattr(form, "tier", None), "stated", "") or "")
     if stated in TIER_EDGES and scene is not None:
         rows += [("the world", *row) for row in TIER_EDGES[stated](scene)]
+    preset = _preset_of(world)
+    if preset is not None and preset.key in KEY_EDGES:
+        rows += [("the world", *row) for row in KEY_EDGES[preset.key]()]
     lines = table.columns(("body", "parameter", "value", "the tree's edge"), rows) if rows else []
     found = evidence_edges(world, scene)
     if found:

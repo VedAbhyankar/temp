@@ -2146,3 +2146,14 @@ x = a(t) chi. A free host has L = 1/2 m |v|^2, the flow of the empty universe.
 The report reads a, z and q at the stop. It checks the Euler-Lagrange equation in a against the second differences of
 the engine's a(t). The edges are Omega_Lambda / (Omega_m a^-3), with the turn to acceleration at 1/2, and v / c of
 each galaxy or host.
+
+A12.11. Tiers 18c and 18d lower through the IR. Their worlds are two free hosts of the Hubble flow, run to an epoch.
+
+- 18c has no action in t. Ionization at equilibrium is the least free energy F = E - T S, with the chemical potentials
+  balanced (Saha 1920). Past equilibrium, recombination is a rate law (Peebles), a Markov process with no L.
+- 18d: a pressureless fluid in the expanding background has L = a^3 [1/2 rho a^2 |x_dot|^2 - rho Phi] per comoving
+  volume, with Poisson's equation for Phi. Its linear equation is delta_ddot + 2 H delta_dot = 4 pi G rho delta. With
+  pressure, the term -c_s^2 k^2 delta / a^2 enters, and scales below the Jeans length oscillate.
+
+These presets have no evidence function. Thus the report reads their edges by the preset's key (KEY_EDGES), from the
+engine's functions that make the explainers' figures. Tier 18b has no presets, so it has no programs.
