@@ -1049,3 +1049,15 @@ stop): 4 equal.
 | JEANS_DECOUPLING | the Jeans length before z_* | 1.293 Mpc | c_s / c = 0.453: pressure holds the baryons |
 | JEANS_DECOUPLING | the Jeans length after z_* | 55.1 pc | the adiabatic gas |
 | all four | v / c of the far host | 0.0022 | Newton's flow within 1e-2 |
+
+## Tier 19: stars by their variational principle (2026-12-15, decision A12.12)
+
+`tools/migrate.py` writes the 3 programs whole. Parity (`--action`, to the stop): 3 equal.
+
+| program | parameter | value | the tree's edge |
+|---|---|---|---|
+| SUN_AS_A_POLYTROPE | n = 3: rho_c / rho_mean, T_c | 54.18, 1.2026e7 K | bound for n < 5 |
+| SUN_AS_A_POLYTROPE | n = 1.5: rho_c / rho_mean, T_c | 5.99, 7.58e6 K | bound for n < 5 |
+| EDDINGTON_LIMIT | L_sun / L_Edd | 2.61e-5 | gravity holds the gas |
+| EDDINGTON_LIMIT | L / L_Edd at 100 solar masses | 0.26 | the balance ends at 1 (an illustrative L) |
+| BALMER_PEAK | T of the peak of the n = 2 share | 9870 K | below the limit of A19.3 near 11 200 K |

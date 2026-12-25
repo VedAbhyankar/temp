@@ -74,6 +74,13 @@ ACTIONS = {  # decisions A12.4 on: the action of each tier, or the reason for no
                        "delta_ddot + 2 H delta_dot = 4 pi G rho delta"),
             ("Jeans", "with pressure, the term -c_s^2 k^2 delta / a^2 enters: scales below the Jeans length oscillate"),
             ("hosts", "a free host has L = 1/2 m |v|^2, the marker of the flow")],
+    "19": [("hydrostatic", "a variational principle: the energy E = Omega + U of the gas ball is stationary under the "
+                           "variations that keep each shell's mass (Chandrasekhar 1939); its Euler equation is "
+                           "dP/dr = -G m rho / r^2"),
+           ("polytrope", "P = K rho^(1 + 1/n): Lane-Emden's equation is the Euler-Lagrange equation of "
+                         "L = xi^2 [1/2 theta'^2 - theta^(n+1) / (n + 1)]"),
+           ("Eddington", "none: a balance of the radiation force on the electrons against gravity"),
+           ("atmosphere", "none in t: Saha's and Boltzmann's equilibrium, the least free energy")],
 }
 
 
@@ -288,7 +295,34 @@ def _jeans():
              "above it grow")]
 
 
-KEY_EDGES = {"RECOMBINATION_SAHA": _recombination, "RECOMBINATION_BREAKDOWN": _recombination,
+def _polytrope():
+    from simulation.presets import tier19_stars as stars
+    rows = []
+    for n in (1.5, 3):
+        ball = stars.sun_structure(n)
+        rows.append((f"n = {n:g}: rho_c / rho_mean, T_c", f"{ball.density_ratio.value:.2f}, "
+                     f"{ball.central_temperature.value:.4e} K", f"E = -3 G M^2 / ((5 - n) R): bound for n < 5"))
+    return rows
+
+
+def _eddington():
+    from simulation.presets import tier19_stars as stars
+    sun = stars.sun_eddington_luminosity().value
+    massive = stars.massive_eddington_luminosity().value
+    return [("L_sun / L_Edd", f"{3.828e26 / sun:.2e}", "far below 1: gravity holds the gas (IAU nominal L_sun)"),
+            ("L / L_Edd at 100 solar masses", f"{stars.ILLUSTRATIVE_MASSIVE_LUMINOSITY * 3.828e26 / massive:.2f}",
+             "the radiation force as a share of gravity; at 1 the balance ends (an illustrative L)")]
+
+
+def _balmer():
+    from simulation.presets import tier19_stars as stars
+    temperature, share = stars.balmer_peak_result()
+    return [("T of the n = 2 share's peak", f"{temperature:g} K", f"share {share:.3e}; below A19.3's limit near "
+             "11 200 K, where Saha's and Boltzmann's equilibrium holds")]
+
+
+KEY_EDGES = {"SUN_AS_A_POLYTROPE": _polytrope, "EDDINGTON_LIMIT": _eddington, "BALMER_PEAK": _balmer,
+             "RECOMBINATION_SAHA": _recombination, "RECOMBINATION_BREAKDOWN": _recombination,
              "GROWTH_BASE": _growth, "JEANS_DECOUPLING": _jeans}  # decision A12.11: edges by the preset's key
 TIER_EDGES = {"18a": _cosmos, "18c": _cosmos, "18d": _cosmos}
 

@@ -2157,3 +2157,11 @@ A12.11. Tiers 18c and 18d lower through the IR. Their worlds are two free hosts 
 
 These presets have no evidence function. Thus the report reads their edges by the preset's key (KEY_EDGES), from the
 engine's functions that make the explainers' figures. Tier 18b has no presets, so it has no programs.
+
+A12.12. Tier 19 lowers through the IR. Hydrostatic structure is a variational principle. The energy E = Omega + U of
+the gas ball is stationary under the variations that keep the mass of each shell (Chandrasekhar 1939). The Euler
+equation is dP/dr = -G m rho / r^2. For a polytrope, Lane-Emden's equation is the Euler-Lagrange equation of
+L = xi^2 [1/2 theta'^2 - theta^(n+1) / (n + 1)].
+
+The Eddington limit has no action. It is a balance of the radiation force on the electrons against gravity. The
+atmosphere's levels have no action in t. They are Saha's and Boltzmann's equilibrium, the least free energy.

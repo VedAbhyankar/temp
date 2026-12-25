@@ -139,7 +139,7 @@ IMPACT_LAWS = {"elastic": 1.0, "stick": 0.0}
 ROCKET_CALLS = ("add_stage", "set_thrust_turning")
 STEP_BY_ACTION = True  # the bodies with a mass step by their action (A10.9); tools/language_parity.py turns it off
 # for the side it compares against, today's closed forms
-ACTION_TIERS = ("0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "11a", "11b", "11c", "11d", "12", "13a", "13b", "14a", "14b", "14c", "14d", "14e", "15a", "15b", "15c", "15d", "16a", "16b", "16c", "17a", "17b", "17c", "17d", "18a", "18c", "18d")  # the tiers whose programs lower through
+ACTION_TIERS = ("0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "11a", "11b", "11c", "11d", "12", "13a", "13b", "14a", "14b", "14c", "14d", "14e", "15a", "15b", "15c", "15d", "16a", "16b", "16c", "17a", "17b", "17c", "17d", "18a", "18c", "18d", "19")  # the tiers whose programs lower through
 # the IR (16b: an atom at rest, its levels the evidence, A16b.4) (section 5; Tier 2 in A5, 3 and 4 in A6, 5 to 7 in A7, 8 and 9 in A8, 11a in A9.2, 11b in A10.3)
 # Tier 11b (decision A10.3): a ring is a circuit, its charge Q a coordinate with Q_dot = I. A ring and the magnets the
 # bodies carry have L = 1/2 L_s Q_dot^2 + Q_dot Phi(x) (the flux of each magnet through the ring), and the ring's
