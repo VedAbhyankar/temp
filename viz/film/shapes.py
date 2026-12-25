@@ -167,7 +167,7 @@ def dial(out, centre, radius, turn, material=None, segments=36):
         _slab(out, (cx + 0.78 * radius * math.cos(a), cz + 0.78 * radius * math.sin(a)),
               (cx + 0.94 * radius * math.cos(a), cz + 0.94 * radius * math.sin(a)), 0.05 * radius, MATERIALS["dark"], 0.0,
               y=cy - 0.04)
-    _slab(out, (cx, cz - 0.12 * radius), (cx, cz + 0.88 * radius), 0.07 * radius, MATERIALS["red"], 0.0, HAND, centre,
+    _slab(out, (cx, cz - 0.12 * radius), (cx, cz + 0.88 * radius), 0.12 * radius, MATERIALS["red"], 0.0, HAND, centre,
           cy - 0.06)
 
 

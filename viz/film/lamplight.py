@@ -1,7 +1,7 @@
 """The light of the windows and lamps on the street's surfaces, for the `seen from` view (viz/film/seen.py).
 
 Each emitter is a flat Lambertian patch: a lit window a 2700 K black body of luminance 100 cd/m^2 times glow / 1.5, a
-lamp 3000 cd/m^2 at 2700 K, the red lamp through a long-pass filter at 610 nm, a lit clock face 60 cd/m^2 (all
+lamp 3000 cd/m^2 at 2700 K, the red lamp through a long-pass filter at 610 nm, a clock face lit from behind 40 cd/m^2 at 6500 K (all
 stated, seen.py). A patch of area A and spectral radiance L_nu lights a surface point at distance r with the spectral
 irradiance
 
@@ -35,18 +35,19 @@ CUT_STATIC = 30.0  # m: a fixed window's light is summed on surfaces within this
 CUT_MOVING = 25.0  # m: a train patch's light is summed on surfaces within this distance of its retarded place
 HALF_LENGTH = 26.0  # m: the farthest a moving body's patch lies from its centre (the train: 23.6 m, contracted less)
 WARM_T = 2700.0  # K: the windows' and lamps' black body (seen.WINDOW_T)
-FACE_LUMINANCE = 60.0  # cd/m^2: a lit clock face, glow 0.9 (stated)
+FACE_LUMINANCE, FACE_T = 40.0, 6500.0  # cd/m^2, K: a clock face lit from behind, glow 0.9 (seen.py)
 
 _unit = {}
 
 
 def unit_spectrum(kind):
     """The spectrum of an emitter of luminance 1 cd/m^2 before its filter: 'warm' a 2700 K black body, 'red' the
-    same through the red lamp's long-pass filter (half at 610 nm, 10 nm wide)."""
+    same through the red lamp's long-pass filter (half at 610 nm, 10 nm wide), 'face' a 6500 K black body."""
     if kind not in _unit:
-        body = colour_model.black_body(WARM_T)
+        temperature = FACE_T if kind == "face" else WARM_T
+        body = colour_model.black_body(temperature)
         scale = 1.0 / (683.0 * colour_model.seen_xyz(body)[1])
-        warm = colour_model.black_body(WARM_T, scale)
+        warm = colour_model.black_body(temperature, scale)
         if kind == "red":
             _unit[kind] = colour_model.filtered(warm, lambda lam: 1.0 / (1.0 + math.exp(-(lam * 1e9 - 610.0) / 10.0)))
         else:
@@ -63,7 +64,9 @@ def luminance_of(glow):
     return 100.0 * glow / 1.5
 
 
-def kind_of(colour):
+def kind_of(colour, glow=1.5):
+    if glow < 1.0:
+        return "face"
     return "red" if colour[1] < 0.3 else "warm"
 
 
@@ -81,7 +84,7 @@ def emitters(surfaces):
         cross = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])
         area = 0.5 * math.sqrt(sum(x * x for x in cross))
         centre = tuple((a[q] + b[q] + c[q]) / 3.0 for q in range(3))
-        out.append((centre, n, area * luminance_of(ci[2]), kind_of(ci[1])))
+        out.append((centre, n, area * luminance_of(ci[2]), kind_of(ci[1], ci[2])))
     return out
 
 

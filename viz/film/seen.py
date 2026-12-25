@@ -18,14 +18,18 @@ scene ahead crowds forward. The Doppler factor is D = gamma_o (1 - beta_o . k) /
 ray's direction from the source to the observer.
 
 The colour is computed from spectra (simulation/colour.py). A lit window and a lamp are 2700 K black bodies of stated
-luminance; the sky is a 9000 K black body of 20 cd/m^2; every other surface reflects the sky by a reflectance built
-from its colour (a picture), lit by the sky dome's cosine factor and the street's albedo 0.15. Each corner's spectrum
-is seen shifted, lambda -> lambda / D, and scaled by D^3 (I_nu / nu^3 is invariant), and turned into a colour by the
-CIE 1931 functions and the sRGB matrix. The frame is shown by one stated curve: an exposure that puts the sky at
-Y = 0.5, Reinhard's L / (1 + Y), a clip to the display's gamut, and the sRGB encoding; no bloom, fog or rim light.
+luminance, a clock face lit from behind a 6500 K black body of 40 cd/m^2; the sky is a 9000 K black body of 20 cd/m^2.
+Every other surface reflects by a reflectance built from its colour (a picture): the sky dome by its cosine factor on
+the face's outward normal and the street's albedo 0.15, and the light of the windows and lamps by the inverse square
+law, wavelength by wavelength (viz/film/lamplight.py; a fixed surface only). Each corner's spectrum is seen shifted,
+lambda -> lambda / D, and scaled by D^3 (I_nu / nu^3 is invariant), and turned into a colour by the CIE 1931 functions
+and the sRGB matrix. The frame is shown by one stated curve: an exposure that puts the sky at Y = 0.5, Reinhard's
+L / (1 + Y), a clip to the display's gamut, and the sRGB encoding; no bloom, fog, rim light, floor or grid.
 Not modelled: a moving surface is lit as if by the lab's sky in its own frame (the sky's aberration and shift on the
-light that falls on it are left out); the windows' and lamps' light on other surfaces is left out; the sky seen
-riding is its zenith's colour at D = gamma. The places, times and factors are the run's and these formulas.
+light that falls on it are left out), and the windows' and lamps' light does not reach it; no shadows; the sky seen
+riding is its zenith's colour at D = gamma. A `pulse` row's shell is drawn in the lab half where it cuts the plane of
+its flash, radius c (t - t0); the light of a pulse does not light the scene. The places, times and factors are the
+run's and these formulas.
 """
 
 import math
@@ -37,6 +41,7 @@ from viz.film.wire_film import _font, smooth
 
 SKY_T, SKY_LUMINANCE = 9000.0, 20.0  # K, cd/m^2: the dusk sky, a black body at 9000 K of luminance 20 cd/m^2 (stated)
 WINDOW_T, WINDOW_LUMINANCE = 2700.0, 100.0  # K, cd/m^2: a lit window, a 2700 K black body (stated), times glow / 1.5
+FACE_T, FACE_LUMINANCE = 6500.0, 40.0  # K, cd/m^2: a clock face lit from behind, a 6500 K black body (stated)
 LAMP_LUMINANCE = 3000.0  # cd/m^2: a lamp face (glow 6), 2700 K; a red lamp through a long-pass filter at 610 nm
 GROUND_ALBEDO = 0.15  # the street's share of the sky's light sent back up onto a face looking down (stated)
 EXPOSURE = 0.5 * 683.0 / SKY_LUMINANCE  # the sky maps to Y = 0.5 before Reinhard's curve: 0.33 on the screen
@@ -372,13 +377,16 @@ def _spectrum(colour, glow):
     """(spectrum, emitter) of a corner: a lit window or a lamp is a 2700 K black body; any other corner reflects
     the sky by the reflectance of its colour (simulation/colour.py)."""
     if glow > 0.0:
+        temperature = WINDOW_T
         if glow >= 6.0:
             luminance = LAMP_LUMINANCE
+        elif glow < 1.0:  # a clock face lit from behind
+            luminance, temperature = FACE_LUMINANCE, FACE_T
         else:
             luminance = WINDOW_LUMINANCE * glow / 1.5
-        body = colour_model.black_body(WINDOW_T)
+        body = colour_model.black_body(temperature)
         scale = luminance / (683.0 * colour_model.seen_xyz(body)[1])
-        lamp = colour_model.black_body(WINDOW_T, scale)
+        lamp = colour_model.black_body(temperature, scale)
         if colour[1] < 0.3:  # the red lamp: a long-pass filter, half-transmitting at 610 nm, 10 nm wide
             return colour_model.filtered(lamp, lambda lam: 1.0 / (1.0 + math.exp(-(lam * 1e9 - 610.0) / 10.0))), True
         return lamp, True
@@ -581,6 +589,50 @@ def place_labels(painter, items, half, s, h, keep_out=()):
         painter.drawText(QPointF(x0 + pad, y0 + pad / 2 + m.ascent()), text)
 
 
+def pulses(painter, film, view, clock, eye, halves, left, right, s):
+    """The `pulse` rows: on the left, each flash's shell in the lab, the circle where the sphere of radius
+    c (clock - t0) about its place cuts the plane y = its y; on the right, a ring at the flash's place while its light
+    reaches the observer (for 0.25 s of lab time after c (clock - t0) passes her distance)."""
+    from PySide6.QtCore import QPointF
+    from PySide6.QtGui import QColor, QPen
+
+    w, h, u, c = film.width, film.height, film.unit, film.light
+    painter.setFont(_font(17 * s))
+    for pulse in view.get("pulses") or []:
+        x0, t0 = pulse["at"], pulse["t"]
+        r = c * (clock - t0)
+        if r <= 0.0:
+            continue
+        vm, pm = left
+        points = []
+        for k in range(181):
+            a = 2.0 * math.pi * k / 180
+            p = (x0[0] + r * math.cos(a), x0[1], x0[2] + r * math.sin(a))
+            q = render3d.project(vm, pm, (p[0] / u, p[2] / u, -p[1] / u), w, h, halves[0])
+            points.append(None if q is None else QPointF(q[0], q[1]))
+        painter.setPen(QPen(QColor(250, 250, 250, 230), 1.6 * s))
+        painter.setClipRect(halves[0][0], 112 * s, halves[0][2], h)
+        for a, b in zip(points, points[1:]):
+            if a is not None and b is not None:
+                painter.drawLine(a, b)
+        top = points[135 if x0[0] < 0.0 else 45]
+        if top is not None:
+            text = f"r = c (t − {t0:g} s) = {r:.1f} m"
+            dx = -painter.fontMetrics().horizontalAdvance(text) - 6 * s if x0[0] < 0.0 else 6 * s
+            painter.drawText(QPointF(top.x() + dx, top.y() - 6 * s), text)
+        painter.setClipping(False)
+        arrive = math.dist(x0, eye) / c
+        if arrive <= clock - t0 <= arrive + 0.25:
+            vm, pm = right
+            q = render3d.project(vm, pm, (x0[0] / u, x0[2] / u, -x0[1] / u), w, h, halves[1])
+            if q is not None:
+                painter.setPen(QPen(QColor(250, 250, 250), 2.0 * s))
+                painter.setBrush(QColor(0, 0, 0, 0))
+                painter.drawEllipse(QPointF(q[0], q[1]), 14 * s, 14 * s)
+                text = f"flash of {t0:g} s"
+                painter.drawText(QPointF(q[0] - painter.fontMetrics().horizontalAdvance(text) / 2, q[1] + 36 * s), text)
+
+
 # --- the frame -------------------------------------------------------------------------------------------------------
 
 
@@ -630,7 +682,7 @@ def frame(film, time, clock, view, camera, text, alpha):
     gamma_eye = 1.0 / math.sqrt(max(1e-12, 1.0 - sum(x * x for x in v_eye) / film.light**2))
     sky_lab = (sky_colour(1.0),) * 2  # the sky's own colour; seen riding, the zenith's light at D = gamma
     sky_seen = (sky_colour(gamma_eye),) * 2
-    ground = None if fixed.corners else (-0.2 / u, 1.0, (0.05, 0.08, 0.20), camera.target)
+    ground = None  # no grid or floor is drawn: the scene's own surfaces alone
     left = film.renderer.draw(camera, lab, (), ground=ground, viewport=halves[0], sky=sky_lab, mesh=lab_mesh, light=lit)
     right = film.renderer.draw(seen_camera, light, (), ground=ground, viewport=halves[1], sky=sky_seen, mesh=seen_mesh,
                                light=lit)  # fmt: skip
@@ -662,6 +714,7 @@ def frame(film, time, clock, view, camera, text, alpha):
                 text = f"{name}   τ = {proper_at(film, j, clock):.2f} s"
             items.append((rect, text))
         place_labels(painter, items, half, s, h)
+    pulses(painter, film, view, clock, eye, halves, left, right, s)
     painter.fillRect(QRectF(0, 0, w, 112 * s), QColor(14, 16, 22, 235))  # a plain band under the titles and readouts
     painter.setFont(_font(26 * s, QFont.Weight.DemiBold))
     painter.setPen(QColor(240, 242, 250))
