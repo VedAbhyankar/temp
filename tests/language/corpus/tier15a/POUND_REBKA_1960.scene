@@ -13,10 +13,8 @@ relativity on
 body "Bottom clock"
   place (0.0 m, 0.0 m)
   velocity (0.0 m/s, 0.0 m/s)
-  acceleration (0.0 m/s^2, 0.0 m/s^2)
 body "Top clock"
   place (0.0 m, 22.5 m)
   velocity (0.0 m/s, 0.0 m/s)
-  acceleration (0.0 m/s^2, 0.0 m/s^2)
 
 stop at 1.0 s

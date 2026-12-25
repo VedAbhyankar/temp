@@ -7,6 +7,7 @@ tier 0
 
 axes 1
 step 0.0001 s
+# A prescribed acceleration (A0.14): one axis holds no planet's pull (A2.17).
 
 model error "the uniform field over the fall" uniform_field_model_error(11.02 m, earth) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
 model error "the air's share of the fall" riccioli_drag_shift() by "sourced estimate" from "Riccioli 1651, p. 387, class IV, row 1: a 10-ounce ball 15 feet behind a 20-ounce ball of one size after 280 feet, scaled to 8 ounces as (A/m)"

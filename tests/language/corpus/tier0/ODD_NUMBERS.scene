@@ -6,6 +6,7 @@ scene "Distances as the odd numbers"
 axes 1
 tier 0
 step 0.001 s
+# A prescribed acceleration (A0.14): one axis holds no planet's pull (A2.17).
 
 body Ball
   place 80.0 m

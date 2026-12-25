@@ -145,6 +145,7 @@ tier 0
 
 axes 1
 step 0.001 s
+# A prescribed acceleration (A0.14): one axis holds no planet's pull (A2.17).
 
 body Ball
   place 0.0 m
@@ -182,6 +183,7 @@ bend A0.17 backward
 
 axes 1
 step -0.001 s
+# A prescribed acceleration (A0.14): one axis holds no planet's pull (A2.17).
 
 body Ball
   place 11.009613896895736 m
@@ -285,6 +287,7 @@ bend A0.17 backward
 
 axes 1
 step -0.001 s
+# A prescribed acceleration (A0.14): one axis holds no planet's pull (A2.17).
 
 body Ball
   place 8.0 m
@@ -322,7 +325,6 @@ integrator explicit_euler
 body Cart
   place 0.0 m
   velocity 2.0 m/s
-  acceleration 0.0 m/s^2
 
 stop at 3 s
 ```

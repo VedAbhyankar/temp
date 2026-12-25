@@ -12,19 +12,15 @@ relativity on
 body "Near door"
   place (0.0 m, 0.0 m)
   velocity (0.0 m/s, 0.0 m/s)
-  acceleration (0.0 m/s^2, 0.0 m/s^2)
 body "Far door"
   place (10.0 m, 0.0 m)
   velocity (0.0 m/s, 0.0 m/s)
-  acceleration (0.0 m/s^2, 0.0 m/s^2)
 body "Pole's rear"
   place (-10.0 m, 0.0 m)
   velocity (259627884.4909794 m/s (259627884.49097916 to 259627884.49097958), 0.0 m/s)
-  acceleration (0.0 m/s^2, 0.0 m/s^2)
 body "Pole's front"
   place (0.0 m, 0.0 m)
   velocity (259627884.4909794 m/s (259627884.49097916 to 259627884.49097958), 0.0 m/s)
-  acceleration (0.0 m/s^2, 0.0 m/s^2)
 event "Near door shuts"
   time 3.85166640309294e-08 s (3.851666403092937e-08 to 3.8516664030929447e-08)
   place (0.0 m, 0.0 m)

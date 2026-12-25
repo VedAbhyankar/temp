@@ -10,6 +10,5 @@ step 1.0 s
 body "strong coupling at m_Z, run down to m_τ: no motion"
   place 0.0 m
   velocity 0.0 m/s
-  acceleration 0.0 m/s^2
 
 stop at 1.0 s

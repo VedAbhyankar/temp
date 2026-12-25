@@ -1,7 +1,9 @@
 # 3. Bodies and motion
 
-A body has a place `x`, a velocity `v` and, in Tier 0 and Tier 1, an acceleration `a`. This chapter covers how a body
-moves, what `planet earth` adds to a body, how the scene's axes shape the vectors, and what `polar` builds.
+A body has a place and a velocity. The world states the law that moves it: a mass on `planet earth`, a force, a term
+of the action. This chapter covers how a body moves, what `planet earth` adds to a body, how the scene's axes shape the
+vectors, and what `polar` builds. A world can also prescribe a body's acceleration outright: a force per unit mass on the solver path,
+labelled as prescribed (rule 6.4.4).
 
 ## One axis
 
@@ -15,6 +17,7 @@ tier 0
 
 axes 1
 step 0.001 s
+# A prescribed acceleration (A0.14): one axis holds no planet's pull (A2.17).
 
 body Ball
   place 0.0 m
@@ -30,10 +33,11 @@ ask height = Ball.x at top
 ask highest = Ball.x max
 ```
 
-The body has no mass. Its acceleration `a` is given directly: `-surface_pull(earth)` is the Earth's pull at its surface
-with a minus sign, since the axis points up. `surface_pull` is a function of the language, and `earth` is a planet
-the language knows. The value is the planet's real pull (9.82022 m/s², from the planet's G M and radius), and a
-program that needs the Earth's pull writes this call.
+The body has no mass, and its acceleration is given outright. A planet's pull needs two or three axes (A2.17), so a
+world of one axis cannot state the law of the fall. The acceleration is prescribed: nothing about the body
+derives it (A0.14).
+`-surface_pull(earth)` is the Earth's pull at its surface with a minus sign, since the axis points up. The value is the
+planet's real pull (9.82022 m/s², from the planet's G M and radius). The next section states the law in two axes.
 
 The program asks four things. The watch `top` fires when the velocity reaches 0.0 m/s, `ground` fires when the ball
 is back at 0.0 m, and the stop ends the run at the second. `Ball.x max` is the greatest height the run reaches.
@@ -58,8 +62,9 @@ v₀²/2g = (14.7 m/s)² / (2 × 9.82022 m/s²) = 11.0023 m, inside both ranges.
 
 ## A pulled body and a told body
 
-A body with a `mass` stands in the planet's field when the scene has a `planet`: the pull acts on it. A body without a
-mass moves by the `a` it is given. Two bodies of one scene show both.
+A body with a `mass` stands in the planet's field when the scene has a `planet`: the pull acts on it. This is the law,
+and the default. A body without a mass moves by the acceleration that the world prescribes. Two bodies of one
+scene show both.
 
 <!-- include: 03_two_ways_to_fall.scene -->
 ```scene
@@ -70,6 +75,7 @@ tier 0
 axes 2
 step 0.001 s
 planet earth
+# A prescribed acceleration (A0.14): nothing about the body derives it.
 
 body Pulled
   place (0.0, 20.0) m
@@ -87,7 +93,7 @@ stop at 3.0 s
 ```
 
 `Pulled` has a mass and falls under the Earth's pull. `Told` has an acceleration of 9.8 m/s² downward, written as a
-vector, and the planet does not act on it. The watches give the two landing moments.
+vector, and the planet does not act on it: its acceleration is prescribed. The watches give the two landing moments.
 
 <!-- run: run 03_two_ways_to_fall.scene -->
 ```console
@@ -102,7 +108,8 @@ told_lands    2.021 s   2.020   2.022   proven
 
 The two bodies fall for nearly the same time. The told body's acceleration is 9.8 m/s². The pulled body's is 9.82022 m/s². Thus the told body lands about 0.002 s later: sqrt(2 × 20 m / 9.8 m/s²) = 2.0203 s against 2.0182 s.
 The windows of the two are two steps apart. The planet's
-pull is the real pull. A stated acceleration is a number that the author chose. For the Earth's pull, write `surface_pull(earth)` in the `a` of a body, or put the body on `planet earth` with a mass.
+pull is the real pull. A stated acceleration is a number that the author chose. For the Earth's pull, put the body on
+`planet earth` with a mass.
 
 ## Two axes
 
@@ -121,15 +128,16 @@ tier 1
 
 axes 2
 step 0.001 s
+planet earth
 
 body Polar
   place (0.0, 0.0) m
   velocity polar(20 m/s, 45 deg)
-  acceleration (0.0 m/s^2, -surface_pull(earth))
+  mass 1.0 kg
 body Components
   place (0.0, 0.0) m
   velocity (14.142135623730951, 14.142135623730951) m/s
-  acceleration (0.0 m/s^2, -surface_pull(earth))
+  mass 1.0 kg
 
 watch polar_lands: Polar.y reaches 0.0 m
 watch components_lands: Components.y reaches 0.0 m
@@ -146,20 +154,20 @@ $ python tools/world.py run tests/language/tutorial/03_polar_and_components.scen
 program  03_polar_and_components.scene
 stop     stop when polar_lands
 
-watch             t        low    high   label
-polar_lands       2.881 s  2.880  2.883  proven
-components_lands  2.881 s  2.880  2.883  proven
+watch             t         low     high    label
+polar_lands       2.8805 s  2.8800  2.8810  proven
+components_lands  2.8805 s  2.8800  2.8810  proven
 
 answer            value    low    high   label
-polar_range       40.73 m  40.69  40.77  proven
-components_range  40.73 m  40.69  40.77  proven
+polar_range       40.73 m  40.72  40.74  proven
+components_range  40.73 m  40.72  40.74  proven
 ```
 
 The two bodies land at the same moment and the same place. The ranges agree to the last digit. The program stops when
 `polar_lands` fires, and `components_lands` fires at that same step.
 
-The scene's pull acts in the `a` as a vector too: `(0.0 m/s^2, -surface_pull(earth))` has no x component and a
-downward y component.
+The planet's pull acts on each body with a mass. In two axes the pull points to the planet's centre, below the
+origin, and its size falls with the height (A5.27).
 
 Readings take one component at a time. The next program reads a launch's velocity components at the landing.
 
@@ -171,11 +179,12 @@ tier 1
 
 axes 2
 step 0.001 s
+planet earth
 
 body Ball
   place (0.0, 0.0) m
   velocity polar(20 m/s, 45 deg)
-  acceleration (0.0 m/s^2, -surface_pull(earth))
+  mass 1.0 kg
 
 watch landing: Ball.y reaches 0.0 m
 
@@ -191,12 +200,12 @@ $ python tools/world.py run tests/language/tutorial/03_vector_readings.scene
 program  03_vector_readings.scene
 stop     stop when landing
 
-watch    t        low    high   label
-landing  2.881 s  2.880  2.883  proven
+watch    t         low     high    label
+landing  2.8805 s  2.8800  2.8810  proven
 
-answer  value                  low                high               label
-vx      14.14213562373095 m/s  14.14213562373093  14.14213562373097  proven
-vy      -14.14 m/s             -14.17             -14.11             proven
+answer  value            low          high         label
+vx      14.14204522 m/s  14.14204515  14.14204529  proven
+vy      -14.140 m/s      -14.150      -14.130      proven
 ```
 
 The horizontal velocity stays at 20 m/s × cos 45° = 14.1421 m/s. The vertical velocity at the landing is the launch's vertical velocity reversed, about −14.14 m/s. Its range is wide: the landing moment has a window of three steps, and the velocity changes by 9.82 m/s each second.
@@ -219,11 +228,12 @@ let toss_speed = norm(toss)
 
 axes 2
 step 0.001 s
+planet earth
 
 body Ball
   place (0.0, 0.0) m
   velocity launch
-  acceleration (0.0 m/s^2, -surface_pull(earth))
+  mass 1.0 kg
 
 watch landing: Ball.y reaches 0.0 m
 
@@ -241,11 +251,11 @@ $ python tools/world.py run tests/language/tutorial/03_vector_lets.scene
 program  03_vector_lets.scene
 stop     stop when landing
 
-watch    t        low    high   label
-landing  1.764 s  1.763  1.766  proven
+watch    t         low     high    label
+landing  1.7635 s  1.7630  1.7640  proven
 
-answer  value    low    high   label
-range   14.10 m  14.08  14.13  proven
+answer  value     low     high    label
+range   14.104 m  14.096  14.112  proven
 ```
 
 The sum is (3 + 5, 8.66) m/s, so the ball covers about 8 m/s × 1.7645 s = 14.1 m.
@@ -298,6 +308,7 @@ tier 0
 
 axes 1
 step 0.001 s
+# A prescribed acceleration (A0.14): nothing about the body derives it.
 
 body Ball
   place 20.0 m
@@ -311,7 +322,7 @@ stop when landing
 <!-- run: stage check 03_error_unknown_name.scene -->
 ```console
 $ python tools/world.py stage check tests/language/tutorial/03_error_unknown_name.scene
-tests/language/tutorial/03_error_unknown_name.scene:12:16-20: error E305: Stone is no name this program declares (rule 5.3).
+tests/language/tutorial/03_error_unknown_name.scene:13:16-20: error E305: Stone is no name this program declares (rule 5.3).
   help: declare a body Stone.
 tests/language/tutorial/03_error_unknown_name.scene: 1 errors.
 ```
@@ -326,6 +337,7 @@ tier 0
 
 axes 1
 step 0.001 s
+# A prescribed acceleration (A0.14): nothing about the body derives it.
 
 body Ball
   place 20.0 m
@@ -338,7 +350,7 @@ stop at 1 s
 <!-- run: stage check 03_error_wrong_unit_acceleration.scene -->
 ```console
 $ python tools/world.py stage check tests/language/tutorial/03_error_wrong_unit_acceleration.scene
-tests/language/tutorial/03_error_wrong_unit_acceleration.scene:11:16-23: error E401: an acceleration is in m/s^2, and -9.8 m/s is a quantity in m/s (rule 5.5).
+tests/language/tutorial/03_error_wrong_unit_acceleration.scene:12:16-23: error E401: an acceleration is in m/s^2, and -9.8 m/s is a quantity in m/s (rule 5.5).
   help: write the acceleration in metres per square second, such as 0.9 m/s^2.
 tests/language/tutorial/03_error_wrong_unit_acceleration.scene: 1 errors.
 ```
@@ -411,6 +423,7 @@ tier 2
 
 axes 2
 step 0.001 s
+# A prescribed acceleration (A0.14): nothing about the body derives it.
 
 body Ball
   place (0.0, 1.1) m
@@ -423,14 +436,15 @@ stop at 1 s
 <!-- run: stage check 03_error_mass_and_a.scene -->
 ```console
 $ python tools/world.py stage check tests/language/tutorial/03_error_mass_and_a.scene
-tests/language/tutorial/03_error_mass_and_a.scene:11:3-6: error E423: Ball has a mass, and a body with a mass is moved by its forces and fields (rule 6.2.3).
+tests/language/tutorial/03_error_mass_and_a.scene:12:3-6: error E423: Ball has a mass, and a body with a mass is moved by its forces and fields (rule 6.2.3).
   help: leave the acceleration out and write a force, or leave the mass out; a body without a mass takes an acceleration.
 tests/language/tutorial/03_error_mass_and_a.scene: 1 errors.
 ```
 
 ## Exercises
 
-1. Throw the ball straight up at 14.7 m/s on the Moon, `surface_pull(moon)`, and find the height of the top.
+1. Throw the ball straight up at 14.7 m/s on the Moon (a prescribed `-surface_pull(moon)`), and find the height
+   of the top.
 2. Write a launch at 10 m/s and 30 degrees in components, and check that it lands where `polar` puts it. The
    components are 10 cos 30° = 8.660254037844387 and 10 sin 30° = 5.0.
 3. Toss the ball of the cart example while the cart moves the other way, at −3 m/s. Where does it land?
@@ -443,6 +457,7 @@ tier 0
 
 axes 1
 step 0.001 s
+# A prescribed acceleration (A0.14): one axis holds no planet's pull (A2.17).
 
 body Ball
   place 0.0 m
@@ -479,15 +494,16 @@ tier 1
 
 axes 2
 step 0.001 s
+planet earth
 
 body Polar
   place (0.0, 0.0) m
   velocity polar(10 m/s, 30 deg)
-  acceleration (0.0 m/s^2, -surface_pull(earth))
+  mass 1.0 kg
 body Components
   place (0.0, 0.0) m
   velocity (8.660254037844387, 5.0) m/s
-  acceleration (0.0 m/s^2, -surface_pull(earth))
+  mass 1.0 kg
 
 watch polar_lands: Polar.y reaches 0.0 m
 watch components_lands: Components.y reaches 0.0 m
@@ -504,13 +520,13 @@ $ python tools/world.py run tests/language/tutorial/03_exercise_2_answer.scene
 program  03_exercise_2_answer.scene
 stop     stop at 2 s
 
-watch             t        low    high   label
-polar_lands       1.020 s  1.018  1.021  proven
-components_lands  1.020 s  1.018  1.021  proven
+watch             t         low     high    label
+polar_lands       1.0185 s  1.0180  1.0190  proven
+components_lands  1.0185 s  1.0180  1.0190  proven
 
-answer            value   low   high  label
-polar_range       8.82 m  8.79  8.84  proven
-components_range  8.82 m  8.79  8.84  proven
+answer            value    low    high   label
+polar_range       8.816 m  8.807  8.825  proven
+components_range  8.816 m  8.807  8.825  proven
 ```
 
 The two ranges are equal, 8.816 m, and the formula v² sin 2θ / g = 100 × 0.866 / 9.82022 = 8.82 m agrees.
@@ -526,11 +542,12 @@ let toss = polar(10 m/s, 60 deg)
 
 axes 2
 step 0.001 s
+planet earth
 
 body Ball
   place (0.0, 0.0) m
   velocity cart + toss
-  acceleration (0.0 m/s^2, -surface_pull(earth))
+  mass 1.0 kg
 
 watch landing: Ball.y reaches 0.0 m
 
@@ -545,11 +562,11 @@ $ python tools/world.py run tests/language/tutorial/03_exercise_3_answer.scene
 program  03_exercise_3_answer.scene
 stop     stop when landing
 
-watch    t        low    high   label
-landing  1.764 s  1.763  1.766  proven
+watch    t         low     high    label
+landing  1.7635 s  1.7630  1.7640  proven
 
 answer  value    low    high   label
-range   3.526 m  3.520  3.532  proven
+range   3.526 m  3.524  3.528  proven
 ```
 
 The ball's horizontal velocity is −3 + 5 = 2 m/s, and it lands 3.5 m from the start, 10.6 m nearer than it did with

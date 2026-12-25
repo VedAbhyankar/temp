@@ -23,6 +23,5 @@ body watcher
 body Watcher
   place (1.0 m, 0.0 m)
   velocity (0.0 m/s, 0.0 m/s)
-  acceleration (0.0 m/s^2, 0.0 m/s^2)
 
 stop at 1e-09 s

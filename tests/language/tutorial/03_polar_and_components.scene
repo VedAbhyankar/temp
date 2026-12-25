@@ -4,15 +4,16 @@ tier 1
 
 axes 2
 step 0.001 s
+planet earth
 
 body Polar
   place (0.0, 0.0) m
   velocity polar(20 m/s, 45 deg)
-  acceleration (0.0 m/s^2, -surface_pull(earth))
+  mass 1.0 kg
 body Components
   place (0.0, 0.0) m
   velocity (14.142135623730951, 14.142135623730951) m/s
-  acceleration (0.0 m/s^2, -surface_pull(earth))
+  mass 1.0 kg
 
 watch polar_lands: Polar.y reaches 0.0 m
 watch components_lands: Components.y reaches 0.0 m

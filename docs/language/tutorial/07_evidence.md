@@ -18,11 +18,12 @@ tier 1
 
 axes 2
 step 0.001 s
+planet earth
 
 body Ball
   place (0.0, 0.0) m
   velocity polar(20 m/s, 45 deg)
-  acceleration (0.0 m/s^2, -surface_pull(earth))
+  mass 1.0 kg
 
 watch landing: Ball.y reaches 0.0 m
 
@@ -44,14 +45,14 @@ $ python tools/world.py run tests/language/tutorial/07_expressions_over_readings
 program  07_expressions_over_readings.scene
 stop     stop when landing
 
-watch    t        low    high   label
-landing  2.881 s  2.880  2.883  proven
+watch    t         low     high    label
+landing  2.8805 s  2.8800  2.8810  proven
 
-answer            value      low    high   label
-range             40.73 m    40.69  40.77  proven
-flight_time       2.881 s    2.880  2.883  proven
-average_speed     14.13 m/s  14.11  14.16  proven
-speed_at_landing  20.00 m/s  19.98  20.02  proven
+answer            value       low     high    label
+range             40.73 m     40.72   40.74   proven
+flight_time       2.8805 s    2.8800  2.8810  proven
+average_speed     14.140 m/s  14.132  14.147  proven
+speed_at_landing  19.998 m/s  19.992  20.005  proven
 ```
 
 The average speed is the range over the flight time, 14.13 m/s. The speed at landing is 20.0 m/s, the speed the ball

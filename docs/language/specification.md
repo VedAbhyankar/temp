@@ -193,13 +193,31 @@ world. Its kind gives its state.
 
 | Class | Kinds | State (configuration and its rate) |
 |---|---|---|
-| point | `particle`, `body` without a shape, `test_charge`, `rocket` | r ∈ V(n, m), ṙ ∈ V(n, m/s) |
+| point | `body` without a shape, `rocket` | r ∈ V(n, m), ṙ ∈ V(n, m/s) |
 | rigid body | `body` with a `shape`, `static`, `body_in_space` | r, ṙ, and an orientation with its angular velocity |
 | generalized coordinate | `coordinate` | q ∈ Q(d), q̇ ∈ Q(d/s) (E449) |
-| fixed point | `anchor`, `point_charge`, `magnet`, `monopole` | none: the place is given for all t |
+| fixed point | `anchor`, `magnet`, `monopole` | none: the place is given for all t |
 | field on a domain | `wave_function` (a line), `wave_function_2d` (a plane), `field_grid`, `dye_grid`, `flow`, `string` | the field's values on the grid of the domain |
 | ensemble | `gas`, `brownian_grains`, `spin_lattice`, `kac_ring`, `urns`, `einstein_solids`, `lattice_wire` | the members' states |
 | apparatus | `optical_table`, `wave_bench` and the kinds that they hold | none: a model that the engine evaluates |
+
+6.2.2a One word for a point. `body` is the one word for a point and for a rigid body, and `anchor` the one word for a
+fixed point. The parser gives each the row key that its world and its lines select (tables/spelling.toml, `[[context]]`;
+the first test that holds gives the key):
+
+| Word | Test | Key | The limit that the key takes |
+|---|---|---|---|
+| `body` | the phrase has `on BENCH` | `wake_charge` | a charge on a given straight path in a medium (one way, A11.87) |
+| `body` | a `motion` or `path` line | `moving_charge` | a charge on a given path: it sources the field, and the field does not move it (one way, A11.43) |
+| `body` | a `sources off` line | `test_charge` | a charge that the field moves and that sources nothing (one way, A13.31) |
+| `body` | a world of laws: a term, a constraint, a coordinate, an uncharged anchor, `theory`, `subsystem`, `idealization`, `frame turning` or a line `place =` | `particle` | none: a point of the action (the general path, rule 1.2a) |
+| `body` | else | `body` | a point or a rigid body moved by the Scene's forces and fields (the granular layer) |
+| `anchor` | a `charge` line | `point_charge` | a fixed charge that sources the static field |
+| `anchor` | else | `anchor` | a fixed point of the action |
+
+Thus the five old words for a charged point (`test_charge`, `point_charge`, `moving_charge`, `wake_charge` and the
+`charge` line of a body) are one word, `body` or `anchor`, with a `charge` line. A one-way coupling is a line of the
+body that names its limit (GOAL.md, principle 3). A key written in a program is refused (E226).
 
 6.2.3 The kind table. Each kind has a signature in `constructs/*.toml`: its forms, its slots with their types, the
 property lines of its block, its phase and its translation (the Scene calls with their arguments). The reference
@@ -216,7 +234,7 @@ line once (E607). A body cannot have two slots that state one thing two ways, su
 |---|---|---|
 | `place` | the place of a point at t = 0; with `=`, its place for all t (rule 6.4.2) | V(n, m) |
 | `velocity` | the velocity at t = 0 | V(n, m/s) |
-| `acceleration` | a prescribed acceleration, the field per unit mass (Tier 0) | V(n, m/s²) |
+| `acceleration` | a prescribed acceleration, a force per unit mass (rule 6.4.4) | V(n, m/s²) |
 | `mass` | the inertial mass | Q(kg) |
 | `charge` | the electric charge | Q(C) |
 | `angle`, `angular_velocity` | the orientation of a rigid body at t = 0, and its rate | Q(rad), Q(rad/s) |
@@ -281,6 +299,25 @@ of the coordinates and t: a holonomic constraint, eliminated (A10.1). Typing: Γ
 (E442). A particle has `place` at t = 0 or `place =`, one of them (E443).
 
 6.4.3 A coordinate has `start` and `rate`; the rate is in the unit of the start per second (E449).
+
+6.4.4 Laws and prescribed motion. A world states the laws of its bodies: a mass in the planet's gravitation
+(`planet earth`), a force, a field, a term. This is the default of a world that models nature (`BALL_DROP`). A world can
+also prescribe a motion, and the solver path takes it as a general row, labelled as prescribed in the action IR:
+
+| Row | What it prescribes | On the solver path |
+|---|---|---|
+| `acceleration V` of a body with no mass, and `accelerate BODY by V from T` | an acceleration | a prescribed force per unit mass, the term a·r of L = ½ \|ṙ\|² + a·r (rule 6.2.5) |
+| `place = r(q, t)` of a body | a place for all t | a rheonomic constraint, eliminated (A10.1) |
+| `path` and `curve` | a place and a velocity for all t | a driven coordinate: the body has no degree of freedom |
+| `motion` or `path` of a charged body | the path of a source | a driven source (a one-way limit, rule 6.2.2a) |
+
+A prescribed acceleration takes the limit A0.14: nothing about the body derives it. Its twin with the law shows the
+difference (`worlds/tier1/BALL_DROP_PRESCRIBED.scene` beside `worlds/tier0/BALL_DROP.scene`: 2.019 s against
+2.0185 s). A prescribed row and a mass on one body are refused (E423).
+
+6.4.5 Any start. The initial data are any state at the start t₀ = 0: places, velocities, the coordinates and their
+rates, the fields of a field kind. A world can thus start in the middle of a motion. The solver steps the world from
+that state; it does not ask how the state came to be.
 
 ### 6.5 Theory and bends
 
@@ -388,7 +425,16 @@ A.3 A key that is not a word of the language is refused where a program writes i
 | `acceleration` | `a` | a line of `body`, `path`, `curve` |
 | `angular_velocity` | `omega` | a line of `body`, `body_in_space` |
 | `angular_frequency` | `omega` | a line of `wave_function` |
-| `place =` | `place_by` | a line of `particle` |
+| `place =` | `place_by` | a line of `body` in a world of laws |
+| `body` | `particle`, `test_charge`, `moving_charge`, `wake_charge` | a kind, by its world and its lines (rule 6.2.2a) |
+| `anchor` | `point_charge` | a kind, with a `charge` line (rule 6.2.2a) |
+| `place` | `start` | a line of `body ... on BENCH` |
+| `bend A13.25 V` | `speed_of_light V` | the speed of light of the world |
+| `bend A14a.20 V` | `hbar V` | Planck's constant over 2π of the world |
+| `bend A16b.4 V` | `fine_structure_constant V` | the fine-structure constant of the world |
+
+A.4 A constant of nature is a bend of our universe: `bend ASSUMPTION value` (rule 6.5.2). The parser reads the bend of
+A13.25, A14a.20 or A16b.4 as the row of that constant, so the Scene call is the constant's own.
 
 ## Annex C. The law rows of the general solver
 
