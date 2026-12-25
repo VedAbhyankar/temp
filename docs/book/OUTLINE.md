@@ -14,6 +14,10 @@ How to read an entry:
   chapter before it has made the computation needed.
 - `↻` marks a repainting: an earlier concept restated in the new framework, where the argument needs it.
 
+Figures (owner, 2026-12-25): every figure a chapter plans is computed from geometry or from a run and drawn as SVG
+or as an applet, plain and exact as in a journal or in Feynman, Purcell or Arnold. No bitmap images, no stock
+pictures, no decoration (glows, gradients, icons). A historical apparatus is redrawn from its source's dimensions.
+
 Chapter numbers run through the whole book (1 to 66). The build keeps its current plan (`docs/book/src/book.md`)
 until each rewritten chapter replaces its old pages.
 
@@ -354,7 +358,7 @@ Fick).
 - 22.4 The heat equation on a grid. The explicit step and its limit (sim block). P: richardson1911approximate. M: —
 
 [C] Interlude F. Fields on a grid. Finite differences, stability (Courant–Friedrichs–Lewy, von Neumann), Crank and
-Nicolson's implicit step. From: Interlude E (the Courant part); Ch 29 (numerics).
+Nicolson's implicit step. P: courant1928, crank1947. From: Interlude E (the Courant part); Ch 29 (numerics).
 
 ### 23. The motive power of fire
 
@@ -434,7 +438,7 @@ Opens on: a pollen grain that never stops moving. From: Ch 29 (walkers to diffus
 - 30.1 Einstein 1905. Displacement grows as √t; Avogadro's number from a microscope. P: C12, sutherland1905. M:
   random walks; the diffusion equation as their limit.
 - 30.2 Smoluchowski and Langevin. P: smoluchowski1906, langevin1908. M: a stochastic differential equation.
-- 30.3 Perrin's measurements. P: C13, perrin1910brownian. M: —
+- 30.3 Perrin's measurements. P: C13. M: —
 - 30.4 The size of molecules. Loschmidt 1865. P: loschmidt1865. M: —
 
 ## Part V. Fields, waves and matter
@@ -556,7 +560,7 @@ mathematics.
 - 41.3 Curved surfaces and spaces. Gauss, Riemann, Christoffel, parallel transport. P: gauss1828disquisitiones,
   riemann1868, christoffel1869transformation, levicivita1917. M: Riemannian geometry, curvature (the current
   Interlude F, written here).
-- 41.4 The Entwurf and the field equations. P: einsteingrossmann1913, nordstrom1913, R7, hilbert1915. M: —
+- 41.4 The Entwurf and the field equations. P: einsteingrossmann1913, nordstrom1913, R7, hilbert1915, einstein1916grundlage. M: —
 - 41.5 Schwarzschild's solution. P: schwarzschild1916. M: —
 - 41.6 Noether. Energy and symmetry. P: noether1918. M: — ↻ energy, momentum, symmetry.
 
@@ -719,7 +723,7 @@ Opens on: the Lamb shift, 1 GHz that Dirac's equation does not give. From: Ch 42
 
 - 57.1 The measurements. Lamb–Retherford; Kusch–Foley. P: lamb1947, kuschfoley1948. M: —
 - 57.2 Bethe's estimate. P: bethe1947. M: —
-- 57.3 Tomonaga, Schwinger, Feynman. P: M4, M5, M6, feynman1948. M: path integral; Feynman diagrams. ↻ action.
+- 57.3 Tomonaga, Schwinger, Feynman. P: M4, M5, M6, dirac1933, feynman1948. M: path integral; Feynman diagrams. ↻ action.
 - 57.4 Dyson. P: M7. M: renormalization.
 
 ### 58. Gauge fields
