@@ -1,5 +1,10 @@
 # docs/project
 
+> The goal (2026-12-25, the owner's word): a general physics world simulator and solver from first principles,
+> evolved to include numerical methods; not replicating known experiments or implementing just enough for known
+> phenomena. It binds this file and every plan: `docs/project/GOAL.md`. The engine is mapped onto it in
+> `docs/project/plans/general_solver_rework.md`. Where this file differs, the goal wins.
+
 This folder tells how the project runs: its plans, its stops, its sources and the reference style guides.
 
 - `plans/`: the plans, `status.md` (the state of each tier and the open work), `decisions.md` and the owner's notes
@@ -12,7 +17,7 @@ This folder tells how the project runs: its plans, its stops, its sources and th
   `tools/unverified_sources.py` writes `UNVERIFIED.md`.
 - `reference/`: the owner's reference style guides, quoted as given.
 
-Read `plans/status.md` first, then `plans/roadmap.md`, then the plan of the work in hand.
+Read `GOAL.md` first, then `plans/status.md`, then `plans/roadmap.md`, then the plan of the work in hand.
 
 - A plan tells what to build. The lesson of a tier in `docs/notes/tier_notes/` tells what the tier does.
 - When a plan is finished, move it to `plans/archive/`.

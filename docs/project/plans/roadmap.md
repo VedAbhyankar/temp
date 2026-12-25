@@ -1,5 +1,10 @@
 # The roadmap
 
+> The goal (2026-12-25, the owner's word): a general physics world simulator and solver from first principles,
+> evolved to include numerical methods; not replicating known experiments or implementing just enough for known
+> phenomena. It binds this file and every plan: `docs/project/GOAL.md`. The engine is mapped onto it in
+> `docs/project/plans/general_solver_rework.md`. Where this file differs, the goal wins.
+
 Written 2026-11-14 and rewritten 2026-11-15 by the coordinating session, at the owner's order, as the one plan of the
 work left. It says what the project is building, where each part of it stands, and how the work proceeds. The lists
 it rests on live elsewhere and are named where they matter: the owner's notes (`owner_notes_2026-10-11.md`, items 1
