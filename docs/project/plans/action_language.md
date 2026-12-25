@@ -2105,3 +2105,63 @@ The
 tier uses it as a calculator, with no run in t. The calculators are the series in alpha / pi for a_e and the
 tree-level cross-section of Klein and Nishina. The edges are the first omitted term of each order, and E / (m c^2) for
 the photon, where Thomson's limit holds within 1e-2 only below 0.002.
+
+A12.8. Tier 17c lowers through the IR. Each run is a Markov chain that samples exp(-S), with no motion in t. S is the
+Euclidean action:
+
+- the gauge field and the Higgs: Wilson's action, S = beta sum_P (1 - cos theta_P) - kappa sum Re(phi_x* U phi_(x+mu));
+- the scalar: S = sum_x [-2 kappa sum_mu phi_x phi_(x+mu) + phi_x^2 + lambda (phi_x^2 - 1)^2];
+- the Ising spins: H / kT, with H = -J sum s_i s_j.
+
+The tree's edges of a world with no marker body come from the preset's evidence, read at the run. The report finds the
+preset by the program's title. It shows each row of theory against measurement in standard uncertainties, with the
+model error combined (A0.40: 3 sigma agree, 5 sigma disagree).
+
+This change also repairs a defect. The Higgs and phi^4 presets read their saved runs from simulation/runs, a folder
+that does not exist. Now they read simulation/presets/runs, and their evidence works.
+
+A12.9. Tier 17d lowers through the IR. Its action is the density of the Standard Model, with the gauge group
+SU(3) x SU(2) x U(1). The tier uses its tree-level relations as calculators. 
+
+The running of alpha_s is a flow in the
+scale by the renormalization group, and it has no action in t. The model error is the first omitted order, the loop
+corrections. The edges come from the preset's evidence, as in decision A12.8.
+
+A12.10. Tier 18a has a file of rows (`tier18a.toml`), with two rows. `universe <name>` is the flat universe of A18.1
+(`add_universe`). Its H0 in km/s/Mpc and its densities are plain numbers, as the Scene takes them.
+
+`comoving_galaxy <name>` is a galaxy at its comoving place (`add_comoving_galaxy`). `tools/migrate.py` now writes
+the 7 programs whole. Before, 4 of them waited.
+
+Tier 18a lowers through the IR. The universe has the minisuperspace action of the Einstein-Hilbert action in the flat
+Robertson-Walker metric, per unit comoving volume:
+
+    S = (3 c^2 / 8 pi G) integral (-a a_dot^2 / N - N a^3 rho(a) 8 pi G / (3 c^2)) dt
+
+The scale factor a is the coordinate, and the lapse N is a multiplier. The variation in N gives Friedmann's first
+equation, a constraint like E = 0. The Euler-Lagrange equation in a gives
+a_ddot / a = -H0^2 / 2 (Omega_m a^-3 + 2 Omega_r a^-4 - 2 Omega_Lambda). A comoving galaxy is a given path,
+x = a(t) chi. A free host has L = 1/2 m |v|^2, the flow of the empty universe.
+
+The report reads a, z and q at the stop. It checks the Euler-Lagrange equation in a against the second differences of
+the engine's a(t). The edges are Omega_Lambda / (Omega_m a^-3), with the turn to acceleration at 1/2, and v / c of
+each galaxy or host.
+
+A12.11. Tiers 18c and 18d lower through the IR. Their worlds are two free hosts of the Hubble flow, run to an epoch.
+
+- 18c has no action in t. Ionization at equilibrium is the least free energy F = E - T S, with the chemical potentials
+  balanced (Saha 1920). Past equilibrium, recombination is a rate law (Peebles), a Markov process with no L.
+- 18d: a pressureless fluid in the expanding background has L = a^3 [1/2 rho a^2 |x_dot|^2 - rho Phi] per comoving
+  volume, with Poisson's equation for Phi. Its linear equation is delta_ddot + 2 H delta_dot = 4 pi G rho delta. With
+  pressure, the term -c_s^2 k^2 delta / a^2 enters, and scales below the Jeans length oscillate.
+
+These presets have no evidence function. Thus the report reads their edges by the preset's key (KEY_EDGES), from the
+engine's functions that make the explainers' figures. Tier 18b has no presets, so it has no programs.
+
+A12.12. Tier 19 lowers through the IR. Hydrostatic structure is a variational principle. The energy E = Omega + U of
+the gas ball is stationary under the variations that keep the mass of each shell (Chandrasekhar 1939). The Euler
+equation is dP/dr = -G m rho / r^2. For a polytrope, Lane-Emden's equation is the Euler-Lagrange equation of
+L = xi^2 [1/2 theta'^2 - theta^(n+1) / (n + 1)].
+
+The Eddington limit has no action. It is a balance of the radiation force on the electrons against gravity. The
+atmosphere's levels have no action in t. They are Saha's and Boltzmann's equilibrium, the least free energy.

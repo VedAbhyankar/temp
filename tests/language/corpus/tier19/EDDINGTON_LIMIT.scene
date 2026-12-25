@@ -1,6 +1,10 @@
 scene "Eddington's limit for the Sun and for a 100 solar-mass star"
-axes 1
+  description "The luminosity at which electron scattering's radiation pressure balances gravity: 3.82 × 10⁴ solar luminosities for the Sun, and a hundredfold more for a 100 solar-mass star, against the Sun's own luminosity."
+  view systems
+
 tier 19
+
+axes 1
 step 1.0 s
 
 body "The Sun at Eddington's limit"
@@ -9,4 +13,3 @@ body "The Sun at Eddington's limit"
   a 0.0 m/s^2
 
 stop at 1.0 s
-

@@ -1,6 +1,10 @@
 scene "The Z's width, channel by channel"
-axes 1
+  description "Each open channel's partial width at tree level, their sum, and the gap of 14.7 MeV to LEP's 2495.2 MeV: the radiative corrections the tree level leaves out."
+  view systems
+
 tier 17d
+
+axes 1
 step 1.0 s
 
 body "Z boson at rest, 91.1876 GeV"
@@ -9,4 +13,3 @@ body "Z boson at rest, 91.1876 GeV"
   a 0.0 m/s^2
 
 stop at 1.0 s
-

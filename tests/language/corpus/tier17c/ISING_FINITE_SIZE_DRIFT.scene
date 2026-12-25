@@ -1,10 +1,48 @@
 scene "The crossing's drift with the size"
-axes 1
-tier 17c
-step 1e-11 s
-# not yet: add_spin_lattice('4 x 4 at t_c', algorithm=..., seed=..., sweep_time=...)
-# not yet: add_spin_lattice('8 x 8 at t_c', algorithm=..., seed=..., sweep_time=...)
-# not yet: add_spin_lattice('16 x 16 at t_c', algorithm=..., seed=..., sweep_time=...)
-# not yet: add_spin_lattice('32 x 32 at t_c', algorithm=..., seed=..., sweep_time=...)
-stop at 1.5e-08 s
+  description "Lattices of 4, 8, 16 and 32 a side at Onsager's t_c: each neighbouring pair's Binder crossing, with its standard error, against the infinite lattice's value. The drift is the finite-size shift."
+  follow "32 x 32 at t_c"
+  view systems
 
+tier 17c
+
+axes 1
+step 1e-11 s
+
+spin_lattice "4 x 4 at t_c"
+  side 4
+  temperature 2.269185
+  axes 2
+  algorithm wolff
+  start random
+  seed 4
+  sweep_time 1e-12 s
+  settle 200
+spin_lattice "8 x 8 at t_c"
+  side 8
+  temperature 2.269185
+  axes 2
+  algorithm wolff
+  start random
+  seed 8
+  sweep_time 1e-12 s
+  settle 200
+spin_lattice "16 x 16 at t_c"
+  side 16
+  temperature 2.269185
+  axes 2
+  algorithm wolff
+  start random
+  seed 16
+  sweep_time 1e-12 s
+  settle 200
+spin_lattice "32 x 32 at t_c"
+  side 32
+  temperature 2.269185
+  axes 2
+  algorithm wolff
+  start random
+  seed 32
+  sweep_time 1e-12 s
+  settle 200
+
+stop at 1.5e-08 s

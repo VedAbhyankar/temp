@@ -884,7 +884,7 @@ shot layout space from 0.52 s to 0.9 s seconds 8
 caption at 3.4 s "Block A: 4.5 kg, stiff. Block B: 1.8 kg, soft, spinning at 3 rad/s."
 caption at 8 s "The spheres touch: each contact pushes, and friction grips across the push."
 caption at 13 s "Bonds flash with strain. Kinetic energy turns to stored energy and heat."
-caption at 18.5 s "A glancing blow: A turns at 1.25 rad/s, B leaves at 1.2 m/s, 1.25 J is heat."
+caption at 18.5 s "A turns at 1.25 rad/s; B leaves at 1.2 m/s. By 0.9 s, 38 % of the energy is heat."
 
 still at 2 s
 still at 6 s

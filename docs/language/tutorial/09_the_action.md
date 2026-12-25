@@ -278,12 +278,12 @@ The theory
   interaction  action at a distance (A5.1)
   motion       stationary action (A10.1)
 Symmetries and what they keep (Noether)
-  body       symmetry               verdict                              keeps                             start  stop        drift  note
-  the world  shift in time          promised A10.6 + Rayleigh breaks it  nothing: E falls, Rayleigh force  0.16   4.97779e-5  1      -
-  the world  translation along x    broken                               not p_x                           -      -           -      -
-  the world  translation along y    broken                               not p_y                           -      -           -      -
-  the world  turn about the anchor  evidence A10.13                      J (angular momentum)              0      -0          abs 0  -
-  the world  Rayleigh work          non-variational                      E                                 0.16   4.97779e-5  -      E falls 0.15995 J; int 2R dt = 0.15995 J (trapezoid, 400 states)
+  body       symmetry               verdict                              keeps                                                     start  stop        drift  note
+  the world  shift in time          promised A10.6 + Rayleigh breaks it  nothing: dE/dt = -2R, Rayleigh force (E falls for b > 0)  0.16   4.97779e-5  1      -
+  the world  translation along x    broken                               not p_x                                                   -      -           -      -
+  the world  translation along y    broken                               not p_y                                                   -      -           -      -
+  the world  turn about the anchor  evidence A10.13                      J (angular momentum)                                      0      -0          abs 0  -
+  the world  Rayleigh work          non-variational                      E                                                         0.16   4.97779e-5  -      E falls 0.15995 J; int 2R dt = 0.15995 J (trapezoid, 400 states)
 The framework's invariance
   body       Galilean  breaks                note
   the world  no        translations, boosts  anchor held fixed; idealization, small parameter m/M
@@ -416,9 +416,9 @@ stop at 3 s
 <!-- run: theory --map 09_probe.scene -->
 ```console
 $ python tools/world.py theory --map tests/language/tutorial/09_probe.scene
-subsystem  theory                from s  to s  margin at end
-Probe      newtonian             0       0.6   0.9986 (v/c)
-Probe      special_relativistic  0.6     3     8.79e+51 (hbar t/(m L^2))
+subsystem  theory                from s  to s  margin at end              model error
+Probe      newtonian             0       0.6   0.9986 (v/c)               0.01 (v/c, first omitted term)
+Probe      special_relativistic  0.6     3     8.79e+51 (hbar t/(m L^2))  9.72e-53 (hbar t/(m L^2), first omitted term)
 crossing    Probe at t 0.599586 s                          step 0.599..0.6 s  estimate
 edge        newtonian -> special_relativistic              v/c 0.2001
 correction  0.01001                                        share 0.01         margin 1.002 -> 0.9986

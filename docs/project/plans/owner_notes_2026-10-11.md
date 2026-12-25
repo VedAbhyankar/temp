@@ -892,3 +892,7 @@ Put by the coordinating session from `docs/notes/rigor/tier7_audit.md`, `tier8_a
      including minor stepping-stone papers, above all after 1900; top-notch geometry-led visuals that use the medium;
      the book inspiring presets, primitives and derived parts. Also asked: bodies with extent and complex
      simulations; simulation of gauge theories and the Standard Model. Plan: docs/project/plans/book_rewrite.md.
+176. The owner, 2026-12-25: the milestone is fine for an MVP; go hard on all gears and push. Also: the renderings
+     must come from raw physics, not decoration; the syntax is confusing and the language must be rigorous (a small
+     core with formal semantics, derived forms as library parts); each stage's output must be explained so a reader
+     understands it; a directed phase-space diagram for every program; the book's Phase 0 begins.

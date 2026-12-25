@@ -49,5 +49,10 @@ touch. Momentum, (2.7, 0) kg m/s, is kept in both worlds.
 
 ## Films
 
-`~/Desktop/renderings/2026-12-15_lattice_blocks_collide_3d/`, `..._taxicab_3d/` and `..._split/` (Euclid's world and
-the twin side by side, by `tools/lattice_split.py`). The back end is `viz/film/lattice_space.py`.
+`~/Desktop/renderings/2026-12-15_lattice_blocks_collide_3d/`, `..._taxicab_3d/` and `..._split/`. The split film is
+the program `LATTICE_BLOCKS_COLLIDE_SPLIT.scene`: its `split world "LATTICE_BLOCKS_COLLIDE.scene" | world
+"LATTICE_BLOCKS_COLLIDE_TAXICAB.scene"` line runs the two programs side by side at one clock, each in its half with its
+own readings and captions (`viz/film/split.py`). The back end of each half is `viz/film/lattice_space.py`.
+
+By 0.9 s the heat is 1.254 J of 3.258 J in Euclid's world (38 %) and 2.181 J of 3.259 J in the taxicab world (67 %);
+each program's caption states its own share.

@@ -40,6 +40,7 @@ TITLE_SECONDS = 2.0  # the title card's length, fades included
 END_SECONDS = 3.0  # the end card's length, fades included
 FADE_SECONDS = 0.45  # a fade between a card and a shot
 CAPTION_FADE = 0.35  # a caption's fade in
+INTERMEDIATE = False  # True while a split film renders its halves (viz/film/split.py): _pipe writes lossless RGB
 CRF = 14  # libx264's constant rate factor: visually lossless for flat drawings
 
 
@@ -171,6 +172,11 @@ def _pipe(path, fps, size):
     """ffmpeg reading raw frames on its standard input, writing an H.264 film at `path`: BT.709 matrix, tagged so,
     4:2:0, constant rate factor CRF at the slow preset, tuned for animation (flat colour, thin lines)."""
     width, height = size
+    if INTERMEDIATE:  # a half of a split film (viz/film/split.py): lossless RGB, read back and composed
+        command = [FFMPEG, "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", FRAME_FORMAT,
+                   "-s", f"{width}x{height}", "-r", str(fps), "-i", "-", "-an",
+                   "-c:v", "libx264rgb", "-preset", "veryfast", "-crf", "0", str(path)]  # fmt: skip
+        return subprocess.Popen(command, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
     command = [
         FFMPEG, "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", FRAME_FORMAT,
         "-s", f"{width}x{height}", "-r", str(fps), "-i", "-", "-an",
