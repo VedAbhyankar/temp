@@ -15,8 +15,8 @@ rocket "One stage"
     propellant 9000.0 kg
     flow 90.0 kg/s
     exhaust_speed 3000.0 m/s
-  x (0.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   payload 1000.0 kg
   direction (1.0, 0.0)
 rocket "Two stages"
@@ -30,8 +30,8 @@ rocket "Two stages"
     propellant 1800.0 kg
     flow 90.0 kg/s
     exhaust_speed 3000.0 m/s
-  x (0.0 m, -20000.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, -20000.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   payload 1000.0 kg
   direction (1.0, 0.0)
 

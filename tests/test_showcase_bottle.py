@@ -29,11 +29,11 @@ loop "Coil 2"
   axis (0.0, 0.0, 1.0)
 
 body "Held"{e}
-  x (0.043043 m, 0.132471 m, 0.0 m)
-  v (-2066386.42 m/s, 671409.65 m/s, -1521360.01 m/s)
+  place (0.043043 m, 0.132471 m, 0.0 m)
+  velocity (-2066386.42 m/s, 671409.65 m/s, -1521360.01 m/s)
 body "Lost"{e}
-  x (0.033983 m, -0.10459 m, 0.0 m)
-  v (524476.38 m/s, 170412.7 m/s, -2594448.7 m/s)
+  place (0.033983 m, -0.10459 m, 0.0 m)
+  velocity (524476.38 m/s, 170412.7 m/s, -2594448.7 m/s)
 
 stop at 6e-07 s
 """.format(e=ELECTRON)
@@ -87,8 +87,8 @@ monopole Pole
   strength 1000.0 m A
 body Proton
   charge 1.602176634e-19 C
-  x (0.01 m, 0.0 m, 0.0 m)
-  v (0.0 m/s, 100000.0 m/s, 0.0 m/s)
+  place (0.01 m, 0.0 m, 0.0 m)
+  velocity (0.0 m/s, 100000.0 m/s, 0.0 m/s)
   mass 1.67262192595e-27 kg
 
 stop at 3e-08 s

@@ -13,93 +13,93 @@ step 0.0001 s
 collisions elastic
 
 body "Rule 1, a (left)"
-  x (-0.5 m, 0.0 m)
-  v (2.0 m/s, 0.0 m/s)
+  place (-0.5 m, 0.0 m)
+  velocity (2.0 m/s, 0.0 m/s)
   mass 1.0 kg
   radius 0.4 m
 body "Rule 1, b (right)"
-  x (0.5 m, 0.0 m)
-  v (-2.0 m/s, 0.0 m/s)
+  place (0.5 m, 0.0 m)
+  velocity (-2.0 m/s, 0.0 m/s)
   mass 1.0 kg
   radius 0.4 m
 body "Rule 2, a (left)"
-  x (-0.5 m, 2.0 m)
-  v (2.0 m/s, 0.0 m/s)
+  place (-0.5 m, 2.0 m)
+  velocity (2.0 m/s, 0.0 m/s)
   mass 2.0 kg
   radius 0.4 m
 body "Rule 2, b (right)"
-  x (0.5 m, 2.0 m)
-  v (-2.0 m/s, 0.0 m/s)
+  place (0.5 m, 2.0 m)
+  velocity (-2.0 m/s, 0.0 m/s)
   mass 1.0 kg
   radius 0.4 m
 body "Rule 3, a (left)"
-  x (-0.5 m, 4.0 m)
-  v (4.0 m/s, 0.0 m/s)
+  place (-0.5 m, 4.0 m)
+  velocity (4.0 m/s, 0.0 m/s)
   mass 1.0 kg
   radius 0.4 m
 body "Rule 3, b (right)"
-  x (0.5 m, 4.0 m)
-  v (-6.0 m/s, 0.0 m/s)
+  place (0.5 m, 4.0 m)
+  velocity (-6.0 m/s, 0.0 m/s)
   mass 1.0 kg
   radius 0.4 m
 body "Rule 4, a (left)"
-  x (-0.5 m, 6.0 m)
-  v (3.0 m/s, 0.0 m/s)
+  place (-0.5 m, 6.0 m)
+  velocity (3.0 m/s, 0.0 m/s)
   mass 1.0 kg
   radius 0.4 m
 body "Rule 4, b (right)"
-  x (0.5 m, 6.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.5 m, 6.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 2.0 kg
   radius 0.4 m
 body "Rule 5, a (left)"
-  x (-0.5 m, 8.0 m)
-  v (3.0 m/s, 0.0 m/s)
+  place (-0.5 m, 8.0 m)
+  velocity (3.0 m/s, 0.0 m/s)
   mass 2.0 kg
   radius 0.4 m
 body "Rule 5, b (right)"
-  x (0.5 m, 8.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.5 m, 8.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
   radius 0.4 m
 body "Rule 6, a (left)"
-  x (-0.5 m, 10.0 m)
-  v (4.0 m/s, 0.0 m/s)
+  place (-0.5 m, 10.0 m)
+  velocity (4.0 m/s, 0.0 m/s)
   mass 1.0 kg
   radius 0.4 m
 body "Rule 6, b (right)"
-  x (0.5 m, 10.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.5 m, 10.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
   radius 0.4 m
 body "Rule 7, i, a (left)"
-  x (-0.5 m, 12.0 m)
-  v (5.0 m/s, 0.0 m/s)
+  place (-0.5 m, 12.0 m)
+  velocity (5.0 m/s, 0.0 m/s)
   mass 1.0 kg
   radius 0.4 m
 body "Rule 7, i, b (right)"
-  x (0.5 m, 12.0 m)
-  v (2.0 m/s, 0.0 m/s)
+  place (0.5 m, 12.0 m)
+  velocity (2.0 m/s, 0.0 m/s)
   mass 2.0 kg
   radius 0.4 m
 body "Rule 7, ii, a (left)"
-  x (-0.5 m, 14.0 m)
-  v (3.0 m/s, 0.0 m/s)
+  place (-0.5 m, 14.0 m)
+  velocity (3.0 m/s, 0.0 m/s)
   mass 1.0 kg
   radius 0.4 m
 body "Rule 7, ii, b (right)"
-  x (0.5 m, 14.0 m)
-  v (2.0 m/s, 0.0 m/s)
+  place (0.5 m, 14.0 m)
+  velocity (2.0 m/s, 0.0 m/s)
   mass 2.0 kg
   radius 0.4 m
 body "Rule 7, the tie, a (left)"
-  x (-0.5 m, 16.0 m)
-  v (4.0 m/s, 0.0 m/s)
+  place (-0.5 m, 16.0 m)
+  velocity (4.0 m/s, 0.0 m/s)
   mass 1.0 kg
   radius 0.4 m
 body "Rule 7, the tie, b (right)"
-  x (0.5 m, 16.0 m)
-  v (2.0 m/s, 0.0 m/s)
+  place (0.5 m, 16.0 m)
+  velocity (2.0 m/s, 0.0 m/s)
   mass 2.0 kg
   radius 0.4 m
 

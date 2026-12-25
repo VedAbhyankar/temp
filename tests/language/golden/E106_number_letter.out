@@ -1,2 +1,2 @@
-E106_number_letter.scene:3:5-7: error E106: "20m" joins a number to a letter.
+E106_number_letter.scene:3:9-11: error E106: "20m" joins a number to a letter (rule 3.5).
   help: put a space between the number and its unit: 20 m.

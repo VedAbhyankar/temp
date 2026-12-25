@@ -15,16 +15,16 @@ wire "Wire above the needles"
   current 1.619 A
   radius 0.0005 m
 body "Needle at 3/4 inch"
-  x (0.0 m, 0.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s, 0.0 m/s)
   mass 0.001 kg
 body "Needle at 1 1/2 inch"
-  x (0.0 m, 0.0 m, -0.01905 m)
-  v (0.0 m/s, 0.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.0 m, -0.01905 m)
+  velocity (0.0 m/s, 0.0 m/s, 0.0 m/s)
   mass 0.001 kg
 body "Needle at 3 inches"
-  x (0.0 m, 0.0 m, -0.05715 m)
-  v (0.0 m/s, 0.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.0 m, -0.05715 m)
+  velocity (0.0 m/s, 0.0 m/s, 0.0 m/s)
   mass 0.001 kg
 
 stop at 0.1 s

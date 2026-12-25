@@ -14,4 +14,4 @@ particle Box
   place (0 m, 0 m)
   velocity (speed * cos(slope), 0 m/s - speed * sin(slope))
 constraint plane Box.x * sin(slope) + Box.y * cos(slope) at_least 0 m
-dissipation friction mu * mass * surface_pull(earth) * cos(slope) * norm(Box.v)
+dissipation friction = mu * mass * surface_pull(earth) * cos(slope) * norm(Box.v)

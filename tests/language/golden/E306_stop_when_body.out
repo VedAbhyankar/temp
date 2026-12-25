@@ -1,2 +1,2 @@
-E306_stop_when_body.scene:2:11-14: error E306: stop when waits for a watch, and Ball is a body.
+E306_stop_when_body.scene:2:11-14: error E306: stop when waits for a watch, and Ball is a body (rule 6.1.5).
   help: name a watch's label: watch landing: Ball.y reaches 0 m, then stop when landing.

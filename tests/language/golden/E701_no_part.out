@@ -1,2 +1,2 @@
-E701_no_part.scene:2:9-15: error E701: no part nowhere.scene in this file's folder or in worlds/parts/.
+E701_no_part.scene:2:9-15: error E701: no part nowhere.scene in this file's folder or in worlds/parts/ (rule 6.1.4).
   help: check the part's name, or place its file beside this program or in worlds/parts/.

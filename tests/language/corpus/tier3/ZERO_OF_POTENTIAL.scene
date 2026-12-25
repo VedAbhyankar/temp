@@ -11,12 +11,12 @@ step 0.001 s
 gravity (0.0 m/s^2, -9.8 m/s^2)
 
 body "Ball above the origin"
-  x (0.0 m, 20.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 20.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 2.0 kg
 body "Ball below the origin"
-  x (5.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (5.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 2.0 kg
 
 watch w1: "Ball above the origin".y reaches 0.0 m

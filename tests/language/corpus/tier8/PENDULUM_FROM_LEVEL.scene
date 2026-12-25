@@ -12,8 +12,8 @@ position_correction projection
 
 body Bob
   shape disc 0.05 m
-  x (1.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (1.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
 joint Rod distance from Bob
   anchor (0.0 m, 0.0 m)

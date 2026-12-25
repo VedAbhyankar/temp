@@ -380,7 +380,7 @@ Opens on: Joule's paddle wheel warms water by 0.5 °F. From: Ch 5 (in part); Ch 
 
 ### 25. Entropy
 
-Opens on: heat flows from hot to cold, never back. From: Ch 21; Ch 22 (thermodynamic part).
+Opens on: heat flows from hot to cold of itself; the reverse takes work. From: Ch 21; Ch 22 (thermodynamic part).
 
 - 25.1 Clausius 1850. The two principles. P: C7. M: —
 - 25.2 Kelvin 1851–52. The dynamical theory of heat; dissipation. P: C8, kelvin1852dissipation. M: —

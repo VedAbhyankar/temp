@@ -1,2 +1,2 @@
-E105_string_escape.scene:2:51-52: error E105: \' is no escape of a string; a string knows \" and \\.
+E105_string_escape.scene:2:51-52: error E105: \' is no escape of a string; a string knows \" and \\ (rule 3.8).
   help: write the apostrophe as it is: "the plank's lift".

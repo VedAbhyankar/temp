@@ -11,38 +11,38 @@ step 0.001 s
 
 path "Bottom side"
   kind constant_acceleration
-  x (0.0 m, 0.0 m)
-  v (30.0 m/s, 0.0 m/s)
-  a (0.0 m/s^2, 0.0 m/s^2)
+  place (0.0 m, 0.0 m)
+  velocity (30.0 m/s, 0.0 m/s)
+  acceleration (0.0 m/s^2, 0.0 m/s^2)
   pole (0.0 m, 0.0 m)
 path "Right side"
   kind constant_acceleration
-  x (30.0 m, 0.0 m)
-  v (0.0 m/s, 30.0 m/s)
-  a (0.0 m/s^2, 0.0 m/s^2)
+  place (30.0 m, 0.0 m)
+  velocity (0.0 m/s, 30.0 m/s)
+  acceleration (0.0 m/s^2, 0.0 m/s^2)
   pole (0.0 m, 0.0 m)
 path "Top side"
   kind constant_acceleration
-  x (30.0 m, 30.0 m)
-  v (-30.0 m/s, 0.0 m/s)
-  a (0.0 m/s^2, 0.0 m/s^2)
+  place (30.0 m, 30.0 m)
+  velocity (-30.0 m/s, 0.0 m/s)
+  acceleration (0.0 m/s^2, 0.0 m/s^2)
   pole (0.0 m, 0.0 m)
 path "Left side"
   kind constant_acceleration
-  x (0.0 m, 30.0 m)
-  v (0.0 m/s, -30.0 m/s)
-  a (0.0 m/s^2, 0.0 m/s^2)
+  place (0.0 m, 30.0 m)
+  velocity (0.0 m/s, -30.0 m/s)
+  acceleration (0.0 m/s^2, 0.0 m/s^2)
   pole (0.0 m, 0.0 m)
 path Diagonal
   kind constant_acceleration
-  x (0.0 m, 0.0 m)
-  v (30.0 m/s, 30.0 m/s)
-  a (0.0 m/s^2, 0.0 m/s^2)
+  place (0.0 m, 0.0 m)
+  velocity (30.0 m/s, 30.0 m/s)
+  acceleration (0.0 m/s^2, 0.0 m/s^2)
   pole (0.0 m, 0.0 m)
 body Corner
-  x (30.0 m, 30.0 m)
-  v (0.0 m/s, 0.0 m/s)
-  a (0.0 m/s^2, 0.0 m/s^2)
+  place (30.0 m, 30.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
+  acceleration (0.0 m/s^2, 0.0 m/s^2)
 
 stop at 1.0 s
 

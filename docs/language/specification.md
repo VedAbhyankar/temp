@@ -1,181 +1,387 @@
 # The scene language: specification
 
+This document is the standard of the language. Each rule has a number. Each refusal of the compiler names the rule
+that the program breaks: `error E451: ... (rule 6.3.3)`. The design review (`docs/language/design_review.md`) gives the
+audit of the constructs and the decisions behind this standard.
+
 ## 1. Scope
 
-1.1 This document specifies the scene language: its lexical structure, its grammar, the semantics and the constraints
-of each statement, and the stages of its compiler.
+1.1 A program describes one world. The world is a **system** of degrees of freedom, an **action** on that system,
+**initial data**, **observations** and a **presentation**, in a **theory** of physics, with optional **bends** of that
+theory.
 
-1.2 A program describes one world: its tier, its bodies and their quantities, its laws, its watches, its questions
-and its stop. The compiler checks the program and lowers it to calls of the Scene (`simulation/scene.py`). The
-compiler computes no physics.
+1.2 The compiler checks the program and translates it to the action IR (`simulation/language/action.py`) and to the
+calls of the Scene (`simulation/scene.py`). The compiler computes no physics. The engine computes the physics.
 
-1.3 There is one language. A program states no version. Each program runs in the current language.
+1.3 There is one language. A program states no version. The compiler refuses a word that is not a word of the
+language (rule A.3).
 
-1.4 Normative tables. The tables in `simulation/language/tables/` are part of this specification. They are the
-lexicon, the grammar (`grammar.ebnf`), the units, the functions, the readings, the constructs of each tier and the
-error codes. A script makes the reference pages in `docs/language/reference/` from these tables.
+1.4 Normative tables. The tables in `simulation/language/tables/` are part of this standard: the lexicon
+(`lexicon.toml`), the grammar (`grammar.ebnf`), the units, the functions, the readings, the kinds
+(`constructs/*.toml`), the spelling (`spelling.toml`) and the error codes (`codes.toml`). A script makes the reference
+pages in `docs/language/reference/` from these tables.
 
-1.5 Design record. The design document (`docs/project/plans/language_spec.md`) gives the decisions and their
-reasons. If this document and the design document differ, this document applies.
+1.5 If this document and another document differ, this document applies.
 
 ## 2. Terms and notation
 
-2.1 *Program*: a text file with the extension `.scene`. *Scene file*: a program that starts with `scene`. *Part
+2.1 *Program*: a UTF-8 text file with the extension `.scene`. *Scene file*: a program that starts with `scene`. *Part
 file*: a program that starts with `part`.
 
-2.2 *Statement*: one line of a program, with the lines of its block. *Construct*: a statement that starts with a
-NAME; its form is in the construct table. *Slot*: a value that a construct takes. *Property*: a line in the block of
-a construct.
+2.2 *Statement*: one line of a program, with the lines of its block. *Line*: a statement inside a block.
 
-2.3 *Range*: an interval [low, high] of binary64 numbers that holds the true value. A range is *proven* when the
-arithmetic of the run proves it, and *estimated* when a bound in the engine is an estimate.
+2.3 *Kind*: a row of the kind table (`constructs/*.toml`). A kind has a word, forms, typed slots, a phase and a
+translation. *Slot*: a typed value that a kind takes.
 
-2.4 The grammar uses EBNF (ISO/IEC 14977). `{ x }` is zero or more x. `[ x ]` is an optional x. `|` separates
+2.4 *Range*: an interval [low, high] of binary64 numbers that holds the true value. A range is *proven* when the
+arithmetic of the run proves it, and *estimated* when a bound of the engine is an estimate.
+
+2.5 The grammar uses EBNF (ISO/IEC 14977). `{ x }` is zero or more x. `[ x ]` is an optional x. `|` separates
 alternatives. A word in double quotes is a keyword. A word in single quotes is a NAME with that text.
 
-2.5 "Must" states a requirement. The compiler refuses a program that does not meet a requirement. The error code is
-in parentheses after the requirement. `docs/language/reference/errors.md` gives the codes, the messages and the help
-lines.
+2.6 "Must" states a requirement. The compiler refuses a program that does not meet a requirement, with the error code
+in parentheses after the requirement. Each code is in `docs/language/reference/errors.md`.
+
+2.7 In a typing rule, `Γ ⊢ e : τ` means "in the declarations Γ, the expression e has the type τ". A rule has its
+premises above a line and its conclusion below it. Where the rule is short, it is written on one line:
+`premises ⟹ conclusion`.
 
 ## 3. Lexical structure
 
-3.1 Characters. A program is UTF-8. Outside strings and comments, a program must hold only printable ASCII
-(U+0020 to U+007E), the space and the line end (E102). A line ends at LF. The lexer reads CR LF as LF.
+3.1 Characters. Outside strings and comments, a program must hold only printable ASCII, the space and the line end
+(E102). A line ends at LF. The lexer reads CR LF as LF.
 
-3.2 Comments. A comment starts at `#` and ends at the end of the line. A comment is attached to the next token.
+3.2 Comments. A comment starts at `#` and ends at the end of the line.
 
-3.3 Indentation. Indentation is by spaces. A tab outside a string or a comment is not permitted (E103). A line with
-more indentation than the line before it opens a block. A block has one indentation (E104).
+3.3 Indentation. A tab outside a string or a comment is not permitted (E103). A line with more indentation than the
+line before it opens a block. A block has one indentation (E104).
 
-3.4 Lines. A statement is one line. There is no continuation line. A bracket must close on its line (E210).
+3.4 Lines. A statement is one line. A bracket must close on its line (E210).
 
-3.5 Tokens. The lexer takes the longest match. `docs/language/reference/grammar.md` gives the token classes and
-their forms. A letter must not touch a number (E106). A tier label (`13b`) is the exception.
+3.5 Tokens. The lexer takes the longest match. The token classes are in `lexicon.toml`. A letter must not touch a
+number (E106). A tier label (`13b`) is the exception.
 
-3.6 Keywords. The keywords are reserved. A bare name must not be a keyword, a unit or a function name (E302, E303,
-E304). A quoted name (`"Cue ball"`) can be any text.
+3.6 Keywords. The keywords are reserved. A bare name must not be a keyword, a unit or a function (E302, E303, E304).
+A quoted name (`"Cue ball"`) can be any text.
 
 3.7 Numbers. A number keeps its text. The checker reads it as an exact decimal. Its value in SI units must be in the
 finite range of binary64 (E107).
 
+3.8 Strings. A string closes on its line (E108). The escapes are `\"` and `\\` (E105).
+
 ## 4. Grammar
 
-4.1 `simulation/language/tables/grammar.ebnf` gives the productions. `docs/language/reference/grammar.md` shows
-them.
+4.1 The productions are in `simulation/language/tables/grammar.ebnf`. The core statements are:
 
-4.2 A scene file is a header and statements. A part file is `part STRING` and statements.
+```ebnf
+program      = ( "scene" STRING | "part" STRING ) NEWLINE [ annotations ] { statement } ;
+statement    = structure | system | term | setting | theory | observation | presentation ;
 
-4.3 The header is `scene STRING` with an optional block of annotations: `description`, `follow`, `view`, `show`,
-`strobe`, `scale`, `stacked`, `steps`, `saved`, `no_evidence`. An annotation makes no Scene call.
+structure    = "tier" ( INTEGER | LABEL ) | "let" NAME "=" expr
+             | "param" NAME "=" expr "in" "[" expr "," expr "]" [ "as" STRING ]
+             | "include" NAME [ "with" NAME "=" expr { "," NAME "=" expr } ] ;
 
-## 5. Statements
+system       = KIND name NEWLINE [ data ] ;                      (* a declaration, rule 6.2 *)
+data         = INDENT line { line } DEDENT ;
+line         = WORD ( value | "=" expr ) NEWLINE [ data ] ;    (* rule 6.4 *)
+value        = { item } ;
 
-Each subsection gives the syntax, the semantics, the constraints and an example.
+term         = ( "kinetic" | "interaction" | "potential" | "hamiltonian" ) NAME "=" expr NEWLINE
+             | "dissipation" NAME "=" expr NEWLINE [ INDENT "into" NAME NEWLINE DEDENT ]
+             | "constraint" NAME expr ( "=" | "at_most" | "at_least" ) expr NEWLINE ;
 
-### 5.1 tier
+setting      = SETTING value NEWLINE ;                         (* axes, step, planet, integrator, ... *)
+theory       = "theory" WORD NEWLINE [ data ] | "bend" ASSUMPTION value NEWLINE
+             | "model" 'error' STRING expr "by" STRING "from" STRING NEWLINE | "laws" NAME { NAME } NEWLINE ;
 
-Syntax: `tier ( INTEGER | LABEL )`.
-Semantics: states the tier of physics that the program stands on (`physics/tiers.py`).
-Constraints: at most one tier line (E602). The tier must exist (E501). The tier of each construct must be at or below
-the stated tier (E502). A program with no tier line takes the tier that its constructs need.
-Example: `tier 13b`.
+observation  = watch | stop | ask | evidence | compare ;
+presentation = film | shot | caption | still ;
+```
 
-### 5.2 let
+4.2 KIND, WORD and SETTING are NAMEs. The kind table decides the class of a NAME: a kind with `declares` or with a
+`<name>` slot first is a KIND; a kind with `once = true` is a SETTING; the six term words are the TERMs. The parser
+reads each as `NAME phrase [block]` (production `construct` of `grammar.ebnf`), and the checker applies the
+production of its class (E220, E221, E222).
 
-Syntax: `let NAME = expr`.
-Semantics: names a value. The order of lets has no meaning.
-Constraints: a program declares a name once (E301). The lets must not make a cycle (E310).
-Example: `let g0 = surface_pull(earth)`.
+4.3 A scene file starts with its header (E201). A part file holds no `scene`, `tier`, `stop` or `include` (E202). The
+header's block holds the annotations: `description`, `follow`, `view`, `show`, `strobe`, `scale`, `stacked`, `steps`,
+`saved`, `no_evidence`. An annotation makes no call.
 
-### 5.3 param
+4.4 Syntax. A phrase that the grammar does not derive is refused at its first token (E200). A watch's label is
+followed by a colon (E203). An evidence line has its `against dataset` (E204). Two values do not stand in a row
+(E216). An exponent is an integer literal (E217). A unit follows a number or a vector (E218). A unit has at most one
+slash (E214). A reciprocal unit follows a number: `0.1 1/s` (E215). After a syntax error the parser continues at the
+next line.
 
-Syntax: `param NAME = expr in [expr, expr] [as STRING]`.
-Semantics: names a value with a range. The sandbox shows a param as a control over its range. A part's params are its
-arguments.
-Constraints: the value and the ends must have one type (E409). The value must be in the range, ends included
-(E731).
-Example: `param elevation = 45 deg in [10 deg, 80 deg]`.
+## 5. Types and dimensions
 
-### 5.4 include
+5.1 The dimension algebra. A dimension is a vector d ∈ ℤ⁷ × ℤ: the exponents of the seven SI base units (m, kg, s, A,
+K, mol, cd), then the exponent of the angle. The operations are: d₁ · d₂ = d₁ + d₂ (the product), d₁ / d₂ = d₁ − d₂,
+and dⁿ = n d for an integer n. The dimension of a pure number is 0. Two dimensions are equal when each exponent is
+equal. The angle is its own base: `rad`, `rad/s` and `1/s` are three dimensions.
 
-Syntax: `include NAME [with NAME = expr {, NAME = expr}]`.
-Semantics: puts the statements of the part `NAME.scene` in the program. The compiler reads the part from the folder
-of the program, then from `worlds/parts/`. Each binding sets the value of one param of the part.
-Constraints: the part must exist (E701). Its SHA-256 hash must equal the entry in `worlds/scene.lock` (E702, E705).
-A binding must name a param of the part (E704) and be in its range (E731). A part must not hold `scene`, `tier`,
-`stop` or `include` (E202). Thus the include graph has a depth of one.
-Example: `include launch with elevation = 30 deg`.
+5.2 The types. τ ::= Q(d) | V(n, d) | count | switch | word(W) | text | ref(K) | expr(Γ). Q(d) is a quantity of
+dimension d. V(n, d) is a vector of n components of one dimension d. word(W) is one word of the set W. ref(K) is the
+name of a declaration of the kind K. expr(Γ) is an expression over the names Γ, typed when it is used (rule 6.3).
 
-### 5.5 bend
+5.3 The typing rules of expressions.
 
-Syntax: `bend ASSUMPTION phrase`.
-Semantics: replaces an assumption of our universe with another value (an alternate universe).
-Constraints: the assumption must be bendable (E503). The value must have the form that the assumption takes (E504).
-Example: `bend A0.17 backward`.
+- T-Num: a NUMBER u with the unit u of dimension d ⟹ `Γ ⊢ NUMBER u : Q(d)`. A NUMBER with no unit has Q(0).
+- T-Name: `x : τ ∈ Γ` ⟹ `Γ ⊢ x : τ`. A name that Γ does not hold is refused (E305).
+- T-Add: `Γ ⊢ a : Q(d)`, `Γ ⊢ b : Q(d)` ⟹ `Γ ⊢ a ± b : Q(d)`. Different dimensions are refused (E409).
+- T-Mul: `Γ ⊢ a : Q(d₁)`, `Γ ⊢ b : Q(d₂)` ⟹ `Γ ⊢ a * b : Q(d₁ + d₂)` and `Γ ⊢ a / b : Q(d₁ − d₂)`.
+- T-Pow: `Γ ⊢ a : Q(d)`, n an integer literal ⟹ `Γ ⊢ a ^ n : Q(n d)` (E217).
+- T-Vec: `Γ ⊢ cᵢ : Q(d)` for i = 1 … n ⟹ `Γ ⊢ (c₁, …, cₙ) : V(n, d)`. Components of different dimensions are refused
+  (E403). A scalar times a vector is a vector. A product of two vectors has no single meaning (E404); use `dot` or
+  `cross`.
+- T-Call: f has the signature (τ₁, …, τₖ) → τ in `functions.toml`, `Γ ⊢ aᵢ : τᵢ` ⟹ `Γ ⊢ f(a₁, …, aₖ) : τ`. A wrong
+  argument type (E405), a wrong count (E425) or an unknown argument name (E426) is refused.
+- T-Read: x declares a system of kind K, and the reading r of K has the type τ in `readings.toml` ⟹
+  `Γ ⊢ x.r : τ`. A member that K does not have is refused (E307). An axis that the scene does not have is refused
+  (E308). A reading is known after the run only (E309).
 
-### 5.6 model error
+5.4 Inference. The checker infers the type of each expression bottom up by rule 5.3. It does not need a declared type
+for a `let`. The lets must not make a cycle (E310). The engine's own arithmetic (`physics.units`) gives the result of
+each operation; a refusal of the engine is E406.
 
-Syntax: `model error STRING expr by STRING from STRING`.
-Semantics: states the error of a truncated model: its label, its size, its basis (`first omitted term`, `sourced
-estimate` or `fit residual`) and its source. An `evidence` combines it with the measured σ.
-Constraints: the basis must be one of the three (E417). A program states a label once (E610).
-Example: `model error "the step" 0.01 s by "first omitted term" from "Hairer"`.
+5.5 Slots. A slot value must have the type of the slot (E401). A radius must have the dimension of its value (E402).
+Two vectors must have the same count of components (E410). A count is a whole number (E412). A word is one of its set
+(E413). A switch is `on` or `off` (E418). All vectors of a scene have its axis count (E419, E420).
 
-### 5.7 laws
+5.6 Ranges. A value can carry its range: `V +- R`, `V (quoted)`, `V (exactly)` or `(LOW to HIGH) UNIT`. The low end
+must not be above the high end (E427). A value must lie in its own range (E424). A dataset record `dataset KEY
+"label"` enters a value slot as its 3σ range (rule 6.6.4).
 
-Syntax: `laws NAME {NAME}`.
-Semantics: lists the laws whose verdicts the run reports.
-Constraints: each name must be a law of the laws table (E413).
+## 6. Core constructs
 
-### 5.8 watch
+Each subsection gives the syntax, the typing rule, the static checks and the translation into the action IR.
 
-Syntax: `watch [NAME:] target reading condition`, where the condition is `reaches expr`, `meets target [on NAME]`,
-`max` or `min`.
-Semantics: an event that the run detects at each step. The label names the event for `stop when` and for `at`.
-Constraints: the target of `reaches` must have the type of the reading (E401). A program declares a label once
-(E301).
-Example: `watch landing: Ball.y reaches 0.0 m`.
+### 6.1 Program structure
 
-### 5.9 stop
+6.1.1 `tier T`. The tier of physics that the program stands on (`physics/tiers.py`). At most one tier line (E602). The
+tier must exist (E501). Each kind and each word that the program uses must be at or below the tier (E502). With no
+tier line, the program takes the tier that its kinds need. Translation: none; the tier selects the laws of the run.
 
-Syntax: `stop at expr` or `stop when NAME`.
-Semantics: ends the run at a time, or when a watch fires.
-Constraints: a scene file must have exactly one stop (E603, E604). `stop at` takes a time. `stop when` takes a
-watch (E306). A part has no stop (E202).
-Example: `stop when landing`.
+6.1.2 `let NAME = expr`. Names a value. Typing: the name takes the inferred type of the expression (rule 5.4). A
+program declares a name once (E301). The order of lets has no meaning. Translation: the value is substituted where the
+name is used.
 
-### 5.10 ask
+6.1.3 `param NAME = expr in [low, high] [as STRING]`. A let with a range. The value and the ends must have one type
+(E409). The value must lie in the range, ends included (E731). The sandbox shows a param as a control. A part's params
+are its arguments.
 
-Syntax: `ask [NAME =] expr [as STRING] [with NAME (on | off)]`.
-Semantics: a value that the run reads from its record after the run. `at` samples a reading at a time or an
-event. `at each EVENT` gives one value for each occurrence. `max` and `min` give the extremes. A variant runs the
-program again with one switch changed.
-Constraints: a moment after `at` must be a time or an event (E407). A question that the run cannot answer is E802.
-Example: `ask speed = Ball.v.y at landing`.
+6.1.4 `include PART [with NAME = expr, ...]`. Puts the statements of `PART.scene` in the program. The compiler reads the
+part from the folder of the program, then from `worlds/parts/`, then from `worlds/parts/ideal/`. The part must exist
+(E701). Its SHA-256 hash must equal its entry in `worlds/scene.lock` (E702, E705). The parts must not include one
+another (E703). A binding must name a param of the part (E704) and lie in its range (E731).
 
-### 5.11 evidence
+6.1.5 Names. A declaration names one system, one term, one watch or one let. A name is declared once (E301). A slot of
+type ref(K) takes the name of a declaration of kind K (E306).
 
-Syntax: `evidence STRING : expr against dataset KEY STRING [with model STRING]`.
-Semantics: sets a prediction beside a dataset record. The verdict is the separation in standard uncertainties:
-3σ or less agrees, 5σ or more disagrees. A model error named by `with model` is combined with σ in quadrature.
-Constraints: the prediction and the record must have one dimension (E409). The record must exist (E711, E712). A
-measurement with no σ cannot go into a scene as a value (E713).
+### 6.2 The system
 
-### 5.12 compare
+6.2.1 Syntax: `KIND name` and a block of lines (rule 6.4). A declaration adds one system of degrees of freedom to the
+world. Its kind gives its state.
 
-Syntax: `compare expr with expr [as STRING]`.
-Semantics: compares two computed values. The verdict is proven: the ranges overlap (agree) or do not (disagree).
-Constraints: the two sides must have one type (E409).
+6.2.2 The kinds of degrees of freedom. Each kind is in one class:
 
-### 5.13 film, shot, caption, still
+| Class | Kinds | State (configuration and its rate) |
+|---|---|---|
+| point | `particle`, `body` without a shape, `test_charge`, `rocket` | r ∈ V(n, m), ṙ ∈ V(n, m/s) |
+| rigid body | `body` with a `shape`, `static`, `body_in_space` | r, ṙ, and an orientation with its angular velocity |
+| generalized coordinate | `coordinate` | q ∈ Q(d), q̇ ∈ Q(d/s) (E449) |
+| fixed point | `anchor`, `point_charge`, `magnet`, `monopole` | none: the place is given for all t |
+| field on a domain | `wave_function` (a line), `wave_function_2d` (a plane), `field_grid`, `dye_grid`, `flow`, `string` | the field's values on the grid of the domain |
+| ensemble | `gas`, `brownian_grains`, `spin_lattice`, `kac_ring`, `urns`, `einstein_solids`, `lattice_wire` | the members' states |
+| apparatus | `optical_table`, `wave_bench` and the kinds that they hold | none: a model that the engine evaluates |
 
-Syntax: see `docs/language/reference/grammar.md`.
-Semantics: presentation only. They make no Scene call. `world.py render` draws the film.
-Constraints: at most one `film` (E611). The `from` of a shot must be before its `to` (E428). Each shot must start at
-or after the end of the shot before it (E429). Rates, sizes and seconds must be more than zero (E430). A caption or a
-still must be in the film (E431).
+6.2.3 The kind table. Each kind has a signature in `constructs/*.toml`: its forms, its slots with their types, the
+property lines of its block, its phase and its translation (the Scene calls with their arguments). The reference
+(`docs/language/reference/constructs.md`) prints each signature. The phrase must match a form of the kind (E220). The
+kind must exist (E221). A line must be a slot or a property of the kind (E222). A word slot takes one identifier
+(E225). A kind with `built = false` is refused (E224). A required slot must have a value (E605); an optional slot takes
+its default from the table, and each default cites its assumption. A setting is stated once (E606). A block states a
+line once (E607). A body cannot have two slots that state one thing two ways, such as `acceleration` and `mass`
+(E423).
 
-#### The space layout (3D)
+6.2.4 One vocabulary. A word of the language has one meaning and one dimension in each kind:
+
+| Word | Meaning | Type |
+|---|---|---|
+| `place` | the place of a point at t = 0; with `=`, its place for all t (rule 6.4.2) | V(n, m) |
+| `velocity` | the velocity at t = 0 | V(n, m/s) |
+| `acceleration` | a prescribed acceleration, the field per unit mass (Tier 0) | V(n, m/s²) |
+| `mass` | the inertial mass | Q(kg) |
+| `charge` | the electric charge | Q(C) |
+| `angle`, `angular_velocity` | the orientation of a rigid body at t = 0, and its rate | Q(rad), Q(rad/s) |
+| `angular_frequency` | ω of an oscillation | Q(1/s) |
+| `centre` | the centre of an extended shape | V(n, m) |
+| `radius` | the radius of a shape | Q(m) |
+| `start`, `rate` | the value of a coordinate at t = 0, and its rate | Q(d), Q(d/s) |
+| `first`, `second` | the two systems that a link joins | ref |
+
+A key of the engine that is not a word of the language is refused (rule A.3).
+
+6.2.5 Translation. A point, a rigid body and a coordinate become a coordinate block of the action IR with its kinetic
+term: T = ½ m |ṙ|² for a point, T = ½ m |ṙ|² + ½ ω·Iω for a rigid body. A body with no mass and an `acceleration` a
+becomes a point with the term L = ½ |ṙ|² + a·r per unit mass. A field, an ensemble and an apparatus become a
+non-variational part of the IR, labelled with the name of its engine model; the Scene call of its kind steps it.
+
+### 6.3 The action: terms
+
+6.3.1 Syntax: `TERM NAME = expr`, where TERM is `kinetic`, `interaction`, `potential`, `hamiltonian` or
+`dissipation`, and `constraint NAME left REL right`, where REL is `=`, `at_most` or `at_least`. The `=` of a term
+defines the term for all t.
+
+6.3.2 `potential NAME = V`. Typing: Γ ⊢ V : Q(kg m²/s²), an energy (E441). V is a function of the places, the
+coordinates and t, not of a velocity (E442). Translation: the term −V of L.
+
+6.3.3 `kinetic NAME = T` and `interaction NAME = L`. Typing: an energy (E441). The checker computes the degree k of
+the expression in the velocities: a velocity has degree 1; a place, a coordinate, t and a constant have degree 0; a
+product adds the degrees; a sum needs equal degrees; `dot` adds, `norm` keeps. A term of degree 2 is `kinetic`. A term
+with a velocity and another degree, or with no single degree, is `interaction` (Goldstein's velocity-dependent
+potential with its sign changed, such as q A·v). A term of degree 0 is a `potential`. A term written with another word
+is refused (E451). Thus each term has one way to be written. Translation: the term +T or +L of L.
+
+6.3.4 `constraint NAME left REL right`. Typing: both sides have one type (E409); each side is a function of the places,
+the coordinates and t (E442). `=` is a holonomic equality g = left − right = 0. `at_most` and `at_least` are
+unilateral constraints g ≥ 0. The particle must start on its constraint (E444). Translation: a coordinate that a rule
+gives eliminates the constraint; else a Lagrange multiplier holds it (E445 where neither applies).
+
+6.3.5 `dissipation NAME = R` with an optional line `into NAME`. Typing: R is a power, Q(kg m²/s³) (E441). Translation:
+a Rayleigh function, a non-variational part: the force −∂R/∂q̇ acts, and the power q̇·∂R/∂q̇ goes to the subsystem
+that `into` names (E440), or to the surroundings. The run checks P ≥ 0 at each step (A19.8).
+
+6.3.6 `hamiltonian NAME = H`. Typing: an energy (E441); `p(q)` is the momentum conjugate to the coordinate q, of
+dimension Q(J s / d) (E440). H is quadratic in the momenta with ∂²H/∂p² positive definite (A10.4); the build checks
+this at the start (E801). Translation: L = p·q̇ − H at q̇ = ∂H/∂p (the Legendre transform, A10.5).
+
+6.3.7 An interaction between two systems is a term whose expression reads both. It has no word of its own: it is a
+`potential` or an `interaction` by rule 6.3.3. A name in an expression must be a particle, an anchor, a coordinate, a
+let or a function (E440). An expression holds no sample, no record and no reading other than the place, the components
+and `v` (E447). A negative mass is refused unless A2.2 is bent (E446).
+
+6.3.8 The action. The Lagrangian of the world is L = Σ T + Σ L_int − Σ V over its systems and terms, with the planet's
+pull and the gravitation of the settings as potential terms. The equations of motion are the Euler-Lagrange equations
+of L with the constraints and the Rayleigh forces (`physics.analytical.lagrangian`).
+
+### 6.4 Initial data
+
+6.4.1 `WORD value`. The line gives the value of the slot at t = 0, or a constant of the system. Typing: the type of the
+slot (E401).
+
+6.4.2 `WORD = expr`. The line defines the slot for all t. `place = r(q, t)` gives the place of a particle as a function
+of the coordinates and t: a holonomic constraint, eliminated (A10.1). Typing: Γ ⊢ r : V(n, m), with no velocity
+(E442). A particle has `place` at t = 0 or `place =`, one of them (E443).
+
+6.4.3 A coordinate has `start` and `rate`; the rate is in the unit of the start per second (E449).
+
+### 6.5 Theory and bends
+
+6.5.1 `theory newtonian | special | adaptive`, with the line `precision expr` (E448 where `adaptive` has none). The
+theory gives the kinetic term and the principles of the run. Under `adaptive`, each particle starts in the cheapest
+theory whose domain holds its start; the run moves it along the edges of the tree of theories where the margin falls to
+1. A turning frame needs its rate, and a latitude on a planet's ground in three axes (E450).
+
+6.5.2 `bend ASSUMPTION value`. Replaces an assumption of our universe with another value (an alternate universe). The
+assumption must be bendable (E503). The value must have the form that the assumption takes (E504). Translation: the
+Scene call `bend(assumption_id, value)`; the action IR labels the bent term.
+
+6.5.3 `model error STRING expr by STRING from STRING`. The error of a truncated model: its label, its size, its basis
+(`first omitted term`, `sourced estimate` or `fit residual`, E417) and its source. A label is stated once (E610).
+
+6.5.4 `laws NAME {NAME}`. The laws whose verdicts the run reports; each a law of the laws table (E413).
+
+### 6.6 Observations
+
+6.6.1 `watch [LABEL:] target reading condition`. An event that the run detects at each step: `reaches expr`, `meets
+target [on NAME]`, `max` or `min`. The target of `reaches` has the type of the reading (E401). A label is declared
+once (E301).
+
+6.6.2 `stop at expr` or `stop when LABEL`. A scene file has exactly one stop (E603, E604). `stop at` takes a time;
+`stop when` takes a watch (E306).
+
+6.6.3 `ask [NAME =] expr [as STRING] [with NAME (on | off)]`. A value that the run reads from its record. A moment
+after `at` is a time or an event (E407). `at each` stands at the top of an ask (E408). A switch must be a switch
+(E414). A question that the run cannot answer is E802.
+
+6.6.4 `evidence STRING : expr against dataset KEY STRING [with model STRING]`. A prediction beside a measured record.
+The verdict is the separation in standard uncertainties: 3σ or less agrees, 5σ or more disagrees. The prediction and
+the record have one dimension (E415). The dataset and the measurement must exist (E711, E712, E715). A measurement with
+no σ (E713) or an upper limit (E714) is not a value.
+
+6.6.5 `compare expr with expr [as STRING]`. A proven comparison of two computed values: the ranges overlap (agree) or
+do not (disagree). The two sides have one type (E409).
+
+### 6.7 Presentation
+
+6.7.1 `film`, `shot`, `caption`, `still`. Presentation only: they make no Scene call. At most one film (E611). A shot's
+`from` is before its `to` (E428). A shot starts at or after the end of the shot before it (E429), except a shot of
+layout `space`, which shows the run again. Rates, sizes and seconds are above zero (E430). A caption or a still is in
+the film (E431). A view shows the scene's axes (E422). The view lines of a shot are in annex B.
+
+## 7. Derived forms
+
+7.1 A derived form is a part (rule 6.1.4) that holds only core statements. It has no engine code. The engine gets new
+code only where a core statement is missing.
+
+7.2 The library is in `worlds/parts/`. The ideal parts (`worlds/parts/ideal/`) have two forms with the same params: the
+ideal form uses constraints in place of a real body; the resolved form gives the body its mass, its stiffness or its
+friction. The ideal form states one `idealization` line for each idealization: the edge of the tree of theories, the
+small parameter and the resolved part.
+
+7.3 A kind of the classes field, ensemble and apparatus (rule 6.2.2) is a primitive of the library: its translation
+is a model of the engine, labelled non-variational in the IR. The design review lists, for each such kind, the core
+terms that would define it.
+
+## 8. Translation and stages
+
+8.1 The compiler runs the stages lex, parse, link, check, action, lower and run. `docs/language/stages.md` shows the
+output of each stage on one program, from a real run.
+
+8.2 Lower. The kinds become Scene calls in six phases: 1 the axes, 2 the settings, 3 the systems, 4 the links, 5 the
+terms, the forces and the watches, 6 the stop. A value that the Scene refuses is E801. A failure of the compiler is
+E901.
+
+8.3 The checker reports each error of the program, in the order of the spans, to a maximum of fifty. Exit status: 0
+done; 1 an error in a program; 2 the compiler failed (E901) or the command line is wrong.
+
+## 9. Errors
+
+9.1 Each error prints as `FILE:LINE:FIRST-LAST: error CODE: message (rule R).` and a `help:` line.
+
+9.2 Each message names the rule R of this standard that the program breaks. `codes.toml` holds the rule of each code.
+
+9.3 The phases of the codes: lexical (E1xx), syntax (E2xx), names (E3xx), types (E4xx), tiers (E5xx), counts (E6xx),
+parts and params (E70x, E731), records (E71x), run (E8xx), compiler (E9xx).
+
+## Annex A. Spelling
+
+A.1 A kind's row is keyed by the name that its Scene call uses. Where the key and the word of the language differ,
+`tables/spelling.toml` gives the word.
+
+A.2 The parser reads the word and gives the key to the later stages. The printer and the reference write the word.
+
+A.3 A key that is not a word of the language is refused where a program writes it (E226). `python tools/migrate.py
+--core FILE` rewrites a program to the words of the language.
+
+| Word of the language | Key of the engine | Where |
+|---|---|---|
+| `kinetic`, `interaction` | `lagrangian` | a term (rule 6.3.3) |
+| `lattice_wire` | `charged_wire` | a kind |
+| `wave_function_2d` | `wave_plane` | a kind |
+| `packet_2d` | `plane_packet` | a kind |
+| `barrier_2d` | `plane_wall` | a kind |
+| `place` | `x` | a line of `body`, `path`, `curve`, `rocket`, `static` |
+| `velocity` | `v` | a line of `body`, `path`, `curve`, `rocket` |
+| `acceleration` | `a` | a line of `body`, `path`, `curve` |
+| `angular_velocity` | `omega` | a line of `body`, `body_in_space` |
+| `angular_frequency` | `omega` | a line of `wave_function` |
+| `place =` | `place_by` | a line of `particle` |
+
+## Annex B. The view lines of a shot
+
+### B. The space layout (3D)
 
 Syntax: `shot layout space from expr to expr seconds NUMBER`, then a block of view lines, one level in:
 
@@ -233,7 +439,7 @@ its `hbar` line. A ball that the tree keeps quantum is drawn as |psi|^2, a glowi
 that the tree hands to Newton is drawn as a sphere. The panel shows hbar, the wavelength, the edge hbar t/(m L^2), the
 grid, the norm, the drift of <H> and the share past the cushion.
 
-#### The levels layout
+### B. The levels layout
 
 Syntax: `shot layout levels from expr to expr seconds NUMBER`, then one view line, one level in:
 
@@ -249,113 +455,3 @@ Constraints: view lines only in a shot of layout `space` or `levels` (E413). Eac
 kind (E413). A quote must read a reading of the list (E413). The charges' back end draws the lab frame alone: it
 refuses `frame rest of`, `frame A to B` and `split`.
 
-### 5.14 construct
-
-The rows that bend a constant of nature, and the rows that use it:
-
-| Row | Form | Does |
-|---|---|---|
-| hbar | `hbar ACTION` | Sets the hbar of the world before the run (A14a.20). The wave planes and the edge hbar t/(m L^2) of the tree use it. |
-| wave_plane | `wave_plane NAME` with mass, origin, size, extent, horizon, and optional per_wavelength, tick, share | A particle on a plane grid with psi = 0 on the frame (A14a.17). The spacing comes from the wavelength. The step is split Crank-Nicolson: the norm stays to rounding, and a drift of <H> above 2 % of <T> stops the run (A14a.18). If hbar horizon / (mass extent^2) is less than the share (0.01 if not given), Newton moves the ball from r = <r>, p = <p> (A14a.21). |
-| plane_wall | `plane_wall WAVE` with low, high, height | A potential of this height on the rectangle from low to high. |
-| plane_packet | `plane_packet WAVE` with centre, width, momentum | The Gaussian packet at the start (A14a.1). |
-| fine_structure_constant | `fine_structure_constant NUMBER` | Sets the alpha of the world before the run (A16b.4). |
-| atom | `atom NAME` with charge, optional levels | A hydrogen-like atom at rest. Its reading gives the levels of Bohr and of Dirac, the n = 2 doublet, E_1s / m c^2 and the edge (Z alpha)^2. A Dirac level stops at Z alpha = j + 1/2 (A16b.5). |
-
-Syntax: `NAME phrase [block]`. The forms of each construct are in the construct table.
-Semantics: the Scene calls of the construct table, in six phases: 1 the axes, 2 the settings, 3 the bodies, 4 the
-links, 5 the forces and the watches, 6 the stop.
-Constraints: the phrase must match a form of the row (E220, E221). Each slot value must have the type of the slot
-(E401). A program states a `once` setting once (E606). A required slot must have a value (E605). A block states a
-property once (E607). A construct with `built = false` is not permitted (E224).
-Reference: `docs/language/reference/constructs.md` gives the syntax, the semantics, the constraints and an example of
-each construct.
-
-### 5.15 theory adaptive, precision
-
-Syntax: `theory adaptive` with the block line `precision expr`. `theory newtonian` and `theory special` take the
-same block line.
-Semantics: the world of the action's rows has each particle as a subsystem of its own. Each particle starts in the
-cheapest theory whose domain holds its start. After each step, the run reads the margin of each particle: the share
-over the largest leading correction of the edges above its theory. Where the margin falls to 1 or less, the particle
-goes up the binding edge. Where the theory below holds again and its correction falls, the particle goes down. At a
-handover, q and p carry over. The new theory derives v. A row that joins particles in different theories is a
-coupling at their lowest common ancestor. `world.py theory --map` gives each stretch, each crossing and the balance
-across each coupling. Under a forced theory, `world.py run` and `world.py theory --map` give each stretch outside the
-domain of that theory and the error accepted there, measured against the adaptive run.
-Constraints: `theory adaptive` needs `precision` (E448). A special or adaptive world holds free particles in
-Cartesian coordinates only.
-Example: `theory adaptive` with `precision 0.01` (`worlds/action/PROBES_ON_A_SPRING.scene`).
-
-### 5.16 subsystem
-
-Syntax: `subsystem NAME` with the block lines `capacity expr`, `temperature expr`, `relaxation expr` and
-`grain lumped`.
-Semantics: declares a lumped body in equilibrium, with heat capacity C and start temperature T0. It takes the
-energy of each `dissipation` into it: T = T0 + U/C.
-Constraints: the capacity is in J/K, the temperature in K and the relaxation in s (E401). The lumped grain holds while
-tau/t is below the precision.
-Example: `subsystem Floor` with `capacity 45 J/K` and `temperature 293.15 K`.
-
-### 5.17 dissipation into
-
-Syntax: `dissipation NAME expr` with the block line `into NAME`.
-Semantics: adds a Rayleigh function R, a power. The force -dR/dq_dot acts on the motion. The power lost is
-P = q_dot . dR/dq_dot. The subsystem that `into` names takes it; without `into`, the surroundings take it. The run
-checks the balance E0 - E - U by Richardson's rule at h, h/2 and h/4.
-Constraints: R is in W (E441). `into` names a subsystem (E440). P >= 0 at each substep (A19.8). A homogeneous R of
-degree one is isotropic (A19.10).
-Example: `dissipation drag 1/2 * 0.3 kg/s * dot(Bob.v, Bob.v)` with `into Air`.
-
-### 5.18 hamiltonian
-
-Syntax: `hamiltonian NAME expr`. In the expression, `p(q)` is the momentum conjugate to the coordinate q.
-Semantics: writes the kinetic part of the world as H(q, p, t). The particles' masses do not add 1/2 m |v|^2. The
-potential rows and the planet's pull add to H. The compiler transforms H to L = p . q_dot - H at q_dot = dH/dp (the
-Legendre transform, A10.5). Then Hamilton's equations, q_dot = dH/dp and p_dot = -dH/dq, are the steps of L. The
-principles report compares them with the derivatives of the H written, at the start.
-Constraints: the expression is in J (E441). `p` names a `coordinate` row (E440). `p(q)` is in J s. H is quadratic in
-the momenta, with d2H/dp2 positive definite (A10.4). The build checks this at the start; a world that fails stops
-with E801. Each coordinate starts from its `start` and its `rate`.
-Example: `hamiltonian kinetic p(theta)^2 / (2 * 1 kg * 1 m^2)` (`worlds/action/PENDULUM_BY_HAMILTONIAN.scene`).
-
-## 6. Values and types
-
-6.1 A quantity is a number with a unit: `20 m`, `9.8 m/s^2`. A unit has a maximum of one slash (E214). A reciprocal
-unit follows a number: `0.1 1/s` (E215). `docs/language/reference/units.md` gives the units.
-
-6.2 A range is written `V +- R` (a radius), `V (quoted)` (half a unit of the last digit), `V (exactly)` (no width) or
-`(LOW to HIGH) UNIT`. The low end must not be above the high end (E427).
-
-6.3 The types are: a quantity type Q(D, k), a vector type V(n, D, k), a count, a switch, a word, a text and a
-reference. D is a dimension and k is an angle exponent. An angle is a kind of its own: `rad`, `rad/s` and `1/s` are
-three types.
-
-6.4 The operations: `+` and `-` take one type (E409); `*` and `/` multiply dimensions; `^` takes an integer exponent
-(E217). A vector has one type for all components (E403). The scene has one axis count (E419, E420).
-
-6.5 A function call is typed against its signature (`docs/language/reference/functions.md`).
-
-6.6 A dataset record `dataset KEY "label"` goes into a value slot as its 3σ range.
-
-6.7 A slot that the program does not state takes its default from the construct table. Each default cites its
-assumption. `world.py lint` reports each default.
-
-## 7. Stages
-
-7.1 The compiler runs six stages: lex, parse, link, check, lower, run. Lint is a separate stage.
-`docs/language/stages.md` gives the input and the output of each stage.
-
-7.2 The checker reports each error of the program, in the order of the spans, to a maximum of fifty. After a syntax
-error, the parser continues at the next line.
-
-7.3 Exit status of each command: 0 done; 1 an error in a program; 2 the compiler failed (E901) or the command line is
-wrong.
-
-## 8. Errors
-
-8.1 Each error prints as `FILE:LINE:FIRST-LAST: error CODE: message.` and a `help:` line. Each code is in one
-phase: lexical (E1xx), syntax (E2xx), names (E3xx), types (E4xx), tiers (E5xx), counts (E6xx), parts and params
-(E70x, E731), records (E71x), run (E8xx), compiler (E9xx).
-
-8.2 `simulation/language/tables/codes.toml` and `docs/language/reference/errors.md` give the codes.

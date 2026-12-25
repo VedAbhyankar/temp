@@ -161,6 +161,9 @@ def _value(run, question):
         if "event" in args:
             occurrence = _occurrence(run, args["event"].name, 1)
             return _hull(run, of, _span_of(occurrence), occurrence), label
+        found = run.names.get(("body", of.body))
+        if getattr(getattr(found, "path", None), "kind", "") == "geodesic":
+            label = "estimated"  # a geodesic of Tier 15b: Dormand-Prince at its tolerance, no enclosure (A15b.5)
         return _at(run, of, args["time"].to_quantity().value), label
     if kind == "at_each":
         return [_hull(run, of, _span_of(o), o) for o in _occurrences(run, args["event"].name)], label
@@ -259,7 +262,13 @@ def _past_the_stop(run, component, occurrence, span, last):
 
 
 def _at(run, component, t):
-    """A reading at moment t (seconds): the quadratic of the step that holds it, or the sample at a sample's moment."""
+    """A reading at moment t (seconds): the quadratic of the step that holds it, or the sample at a sample's moment.
+    A prescribed path (a geodesic of Tier 15b's spacetime among them) has no trace: its state at t is its own."""
+    body = _body_id(run, component.body)
+    if hasattr(body, "path") and hasattr(body, "pole"):
+        state = body.state(Quantity(t, SECOND))
+        whole = {"x": state.r, "v": state.v, "a": state.a}[component.role]
+        return whole[component.axis] if isinstance(whole, Vector) else whole
     times, rows = _samples(run, component)
     last = _end_of_run(run, times)
     # a run may run backward (a negative step): its times fall, and the moments beyond its stop lie on its own side

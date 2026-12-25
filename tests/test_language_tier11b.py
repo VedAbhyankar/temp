@@ -222,7 +222,7 @@ def test_a_copper_tube_takes_its_extent_as_the_pair_the_scene_takes(table):
 def test_a_pair_slot_refuses_one_value_and_a_wrong_unit():
     from simulation.language import pipeline
 
-    base = 'scene "T"\naxes 2\ntier 11b\nbody Magnet\n  mass 0.006 kg\n  x (0.0, 1.0) m\n'
+    base = 'scene "T"\naxes 2\ntier 11b\nbody Magnet\n  mass 0.006 kg\n  place (0.0, 1.0) m\n'
     base += "carry_magnet Moment\n  moment 2.2e5 A m^2\n  carried_by Magnet\n"
     tube = "copper_tube Pipe\n  magnet Moment\n  inner 0.01 m\n  outer 0.012 m\n  extent {}\nstop at 1 s\n"
     for written in ("0.5 m", "0.5 s and 1 s"):

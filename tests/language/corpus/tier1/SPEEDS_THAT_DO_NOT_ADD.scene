@@ -9,24 +9,24 @@ step 0.01 s
 bend A1.13 100.0 m/s
 
 body "Ship A, 60 m/s east"
-  x (0.0 m, 0.0 m)
-  v (60.0 m/s, 0.0 m/s)
-  a (0.0 m/s^2, 0.0 m/s^2)
+  place (0.0 m, 0.0 m)
+  velocity (60.0 m/s, 0.0 m/s)
+  acceleration (0.0 m/s^2, 0.0 m/s^2)
 
 body "Ship B, 60 m/s west"
-  x (500.0 m, 30.0 m)
-  v (-60.0 m/s, 0.0 m/s)
-  a (0.0 m/s^2, 0.0 m/s^2)
+  place (500.0 m, 30.0 m)
+  velocity (-60.0 m/s, 0.0 m/s)
+  acceleration (0.0 m/s^2, 0.0 m/s^2)
 
 body "Ship C, 6 m/s east"
-  x (0.0 m, 100.0 m)
-  v (6.0 m/s, 0.0 m/s)
-  a (0.0 m/s^2, 0.0 m/s^2)
+  place (0.0 m, 100.0 m)
+  velocity (6.0 m/s, 0.0 m/s)
+  acceleration (0.0 m/s^2, 0.0 m/s^2)
 
 body "Ship D, 6 m/s west"
-  x (500.0 m, 130.0 m)
-  v (-6.0 m/s, 0.0 m/s)
-  a (0.0 m/s^2, 0.0 m/s^2)
+  place (500.0 m, 130.0 m)
+  velocity (-6.0 m/s, 0.0 m/s)
+  acceleration (0.0 m/s^2, 0.0 m/s^2)
 
 stop at 4.0 s
 

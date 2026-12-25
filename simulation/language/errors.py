@@ -171,7 +171,7 @@ def format_error(error: Error, sources: Mapping[str, Sequence[str]]) -> str:
     header_span = error.primary
     out = [
         f"{header_span.file}:{header_span.line}:{header_span.first}-{header_span.last}: "
-        f"error {error.code}: {error.message}"
+        f"error {error.code}: {_with_rule(error)}"
     ]
     lines_shown = sorted({span.line for span in labelled})
     width = max((len(str(number)) for number in lines_shown), default=1)
@@ -184,6 +184,20 @@ def format_error(error: Error, sources: Mapping[str, Sequence[str]]) -> str:
             out.append(f"{' ' * (width + 3)}| {pad}{dashes} {span.label}")
     out.append(f"  help: {error.help}")
     return "\n".join(out)
+
+
+def rule_of(code: str) -> str:
+    """The rule of the specification that the code enforces (docs/language/specification.md)."""
+    return CODES.get(code, {}).get("rule", "")
+
+
+def _with_rule(error: Error) -> str:
+    """The message with the rule it states, `(rule 6.3.3)` (specification, rule 9.2)."""
+    message = error.message.rstrip()
+    if "(rule " in message or not rule_of(error.code):
+        return message
+    end = "." if message.endswith(".") else ""
+    return f"{message[:-1] if end else message} (rule {rule_of(error.code)}){end}"
 
 
 def _source_line(sources: Mapping[str, Sequence[str]], labelled: Sequence[Span], number: int) -> str:
@@ -216,6 +230,7 @@ def as_json(error: Error) -> dict[str, object]:
         "first": span.first,
         "last": span.last,
         "message": error.message,
+        "rule": rule_of(error.code),
         "help": error.help,
         "label": span.label,
         "secondary": [

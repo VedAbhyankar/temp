@@ -14,32 +14,32 @@ wire "Long wire, 10 A"
   current 10.0 A
   radius 0.001 m
 body "Probe at 0.01 m"
-  x (0.01 m, 0.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s, 0.0 m/s)
+  place (0.01 m, 0.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s, 0.0 m/s)
   mass 0.001 kg
 body "Probe at 0.02 m"
-  x (0.02 m, 0.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s, 0.0 m/s)
+  place (0.02 m, 0.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s, 0.0 m/s)
   mass 0.001 kg
 body "Probe at 0.04 m"
-  x (0.04 m, 0.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s, 0.0 m/s)
+  place (0.04 m, 0.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s, 0.0 m/s)
   mass 0.001 kg
 body "Probe at 0.08 m"
-  x (0.08 m, 0.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s, 0.0 m/s)
+  place (0.08 m, 0.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s, 0.0 m/s)
   mass 0.001 kg
 body "Probe at 0.16 m"
-  x (0.16 m, 0.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s, 0.0 m/s)
+  place (0.16 m, 0.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s, 0.0 m/s)
   mass 0.001 kg
 body "Probe at 0.32 m"
-  x (0.32 m, 0.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s, 0.0 m/s)
+  place (0.32 m, 0.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s, 0.0 m/s)
   mass 0.001 kg
 body "Probe at 0.64 m"
-  x (0.64 m, 0.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s, 0.0 m/s)
+  place (0.64 m, 0.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s, 0.0 m/s)
   mass 0.001 kg
 
 stop at 0.1 s

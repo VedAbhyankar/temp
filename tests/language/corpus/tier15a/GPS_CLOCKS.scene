@@ -12,12 +12,12 @@ planet earth
 gravitation on
 
 body "Satellite clock"
-  x (0.0 m, 20190741.2 m (20190741.2 to 20190741.200000003))
-  v (3873.8298857396367 m/s (3873.8298740773407 to 3873.8298974019317), 0.0 m/s)
+  place (0.0 m, 20190741.2 m (20190741.2 to 20190741.200000003))
+  velocity (3873.8298857396367 m/s (3873.8298740773407 to 3873.8298974019317), 0.0 m/s)
   mass 1.0 kg
 body "Ground clock"
-  x (0.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
-  a (0.0 m/s^2, 0.0 m/s^2)
+  place (0.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
+  acceleration (0.0 m/s^2, 0.0 m/s^2)
 
 stop at 86400.0 s

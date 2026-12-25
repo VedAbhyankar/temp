@@ -55,15 +55,15 @@ calls = [
 ]
 example = '''
 body Dog
-  x (0.0, 0.0) m
+  place (0.0, 0.0) m
 body Post
-  x (1.0, 0.0) m
+  place (1.0, 0.0) m
 spring Leash between Dog and Post
   stiffness 10.0 N/m
   rest_length 1.0 m
 
 body Weight
-  x (0.0, -1.0) m
+  place (0.0, -1.0) m
 spring Rope between Weight and anchor to (0.0, 5.0) m
   stiffness 4.0 N/m
 '''
@@ -156,4 +156,4 @@ assumption = "A5.44"
 calls = [
   { method = "show_phase_patch", args = { body_id = "body", half_place = "half_place", half_momentum = "half_momentum", method = "method", step = "step", steps = "steps" } },
 ]
-example = "body Glider\n  mass 1.0 kg\n  x (0.1 m, 0.0 m)\n\nphase_patch Glider"
+example = "body Glider\n  mass 1.0 kg\n  place (0.1 m, 0.0 m)\n\nphase_patch Glider"

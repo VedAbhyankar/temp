@@ -14,16 +14,16 @@ integrator velocity_verlet
 gravitation on
 
 body "Heavy body"
-  x (0.0 m, 0.0 m, 0.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s, 0.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.0 m, 0.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s, 0.0 m/s, 0.0 m/s)
   mass 10000000000.0 kg
 body "Slow body, x-y plane"
-  x (1.0 m, 0.0 m, 0.0 m, 0.0 m)
-  v (0.0 m/s, 0.8088 m/s, 0.0 m/s, 0.0 m/s)
+  place (1.0 m, 0.0 m, 0.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.8088 m/s, 0.0 m/s, 0.0 m/s)
   mass 1.0 kg
 body "Fast body, z-w plane"
-  x (0.0 m, 0.0 m, 1.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s, 0.0 m/s, 0.8251 m/s)
+  place (0.0 m, 0.0 m, 1.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s, 0.0 m/s, 0.8251 m/s)
   mass 1.0 kg
 
 stop at 6.0 s

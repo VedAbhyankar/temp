@@ -53,7 +53,7 @@ def only(found, code):
 
 
 def test_a_watch_label_declared_twice_is_E301_at_the_second_with_the_first_as_a_secondary_span():
-    text = HEADER + "body Ball\n  x 20 m\nwatch landing: Ball.y reaches 0 m\nwatch landing: Ball.y reaches 1 m\n"
+    text = HEADER + "body Ball\n  place 20 m\nwatch landing: Ball.y reaches 0 m\nwatch landing: Ball.y reaches 1 m\n"
     found, _ = run(text)
     error = only(found, "E301")
     assert (error.primary.line, error.primary.first, error.primary.last) == (5, 7, 13)
@@ -63,7 +63,7 @@ def test_a_watch_label_declared_twice_is_E301_at_the_second_with_the_first_as_a_
 
 
 def test_a_body_and_a_let_share_one_namespace():
-    text = HEADER + "let Ball = 2 m\nbody Ball\n  x 0 m\n"
+    text = HEADER + "let Ball = 2 m\nbody Ball\n  place 0 m\n"
     found, _ = run(text)
     assert "E301" in codes(found)
     assert only(found, "E301").message.startswith("Ball is declared twice, as a let at line 2 and as a body at line 3")
@@ -73,8 +73,8 @@ def test_a_forces_name_is_per_body_so_two_bodies_may_share_it_and_a_let_may_not_
     text = HEADER + ("let push = 1 N\n"
                      "force push on Cart = (200, 0) N from 0 s to 2 s\n"
                      "force push on Car = (100, 0) N from 0 s to 2 s\n"
-                     "body Cart\n  mass 20 kg\n  x (0, 0) m\n"
-                     "body Car\n  mass 10 kg\n  x (5, 0) m\n")
+                     "body Cart\n  mass 20 kg\n  place (0, 0) m\n"
+                     "body Car\n  mass 10 kg\n  place (5, 0) m\n")
     found, _ = run(text)
     assert "E301" not in codes(found)
 
@@ -82,13 +82,13 @@ def test_a_forces_name_is_per_body_so_two_bodies_may_share_it_and_a_let_may_not_
 def test_one_force_of_one_body_may_have_several_lines_as_S56_states():
     text = HEADER + ("force push on Cart = 200 N from 0 s to 2 s\n"
                      "force push on Cart = 100 N from 2 s to 3 s\n"
-                     "body Cart\n  mass 20 kg\n  x (0, 0) m\n")
+                     "body Cart\n  mass 20 kg\n  place (0, 0) m\n")
     found, _ = run(text)
     assert "E301" not in codes(found)
 
 
 def test_a_declared_name_is_in_the_table_with_its_kind_and_owner():
-    text = HEADER + "let g0 = surface_pull(earth)\nbody \"Cart\"\n  x 0 m\nforce push on Cart = 2 N from 0 s to 1 s\n"
+    text = HEADER + "let g0 = surface_pull(earth)\nbody \"Cart\"\n  place 0 m\nforce push on Cart = 2 N from 0 s to 1 s\n"
     found, result = run(text)
     assert found == ()
     assert result.declarations[(None, "g0")].kind == "let"
@@ -153,7 +153,7 @@ def test_a_name_may_be_used_above_its_declaration_S3():
 
 
 def test_stop_when_names_a_body_E306():
-    text = HEADER + "body Ball\n  x 0 m\nstop when Ball\n"
+    text = HEADER + "body Ball\n  place 0 m\nstop when Ball\n"
     found, _ = run(text)
     error = only(found, "E306")
     assert (error.primary.line, error.primary.first, error.primary.last) == (4, 11, 14)
@@ -171,7 +171,7 @@ def test_a_watch_target_that_is_a_let_is_E306():
 
 
 def test_a_body_has_no_member_named_in_a_reading_E307_with_the_members_listed():
-    text = HEADER + "body Ball\n  x (0, 20) m\nwatch landing: Ball.q reaches 0 m\n"
+    text = HEADER + "body Ball\n  place (0, 20) m\nwatch landing: Ball.q reaches 0 m\n"
     found, _ = run(text)
     error = only(found, "E307")
     assert (error.primary.line, error.primary.first, error.primary.last) == (4, 21, 21)
@@ -183,10 +183,10 @@ def test_a_body_has_no_member_named_in_a_reading_E307_with_the_members_listed():
 
 
 def test_an_axis_of_a_scene_of_three_axes_is_accepted_and_beyond_two_is_E308():
-    text = HEADER + "axes 2\nbody Ball\n  x (0, 20) m\nwatch landing: Ball.z reaches 0 m\n"
+    text = HEADER + "axes 2\nbody Ball\n  place (0, 20) m\nwatch landing: Ball.z reaches 0 m\n"
     found, _ = run(text)
     assert only(found, "E308").message == "z is no axis of this scene, which has two axes, x and y (A1.14)."
-    found3, _ = run(HEADER + "axes 3\nbody Ball\n  x (0, 20, 0) m\nwatch landing: Ball.z reaches 0 m\n")
+    found3, _ = run(HEADER + "axes 3\nbody Ball\n  place (0, 20, 0) m\nwatch landing: Ball.z reaches 0 m\n")
     assert "E308" not in codes(found3)
 
 
@@ -194,7 +194,7 @@ def test_an_axis_of_a_scene_of_three_axes_is_accepted_and_beyond_two_is_E308():
 
 
 def test_a_reading_in_a_let_is_E309_and_its_help_quotes_the_let():
-    text = HEADER + "body Ball\n  x (0, 20) m\nlet v0 = Ball.v.y\n"
+    text = HEADER + "body Ball\n  place (0, 20) m\nlet v0 = Ball.v.y\n"
     found, _ = run(text)
     error = only(found, "E309")
     assert error.message == "Ball.v.y is known after the run, and a let holds a value fixed before it."
@@ -202,7 +202,7 @@ def test_a_reading_in_a_let_is_E309_and_its_help_quotes_the_let():
 
 
 def test_a_reading_in_an_ask_is_accepted_S7():
-    text = HEADER + "body Ball\n  x (0, 20) m\nask range = Ball.x at 0 s\n"
+    text = HEADER + "body Ball\n  place (0, 20) m\nask range = Ball.x at 0 s\n"
     found, _ = run(text)
     assert found == ()
 

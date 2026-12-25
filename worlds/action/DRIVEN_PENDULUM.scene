@@ -29,14 +29,14 @@ coordinate large
   rate 0 rad/s
 particle Small
   mass bob
-  place_by (length * sin(small), -length * cos(small))
+  place = (length * sin(small), -length * cos(small))
 particle Middle
   mass bob
-  place_by (length * sin(middle), -length * cos(middle))
+  place = (length * sin(middle), -length * cos(middle))
 particle Large
   mass bob
-  place_by (length * sin(large), -length * cos(large))
-hamiltonian kinetic p(small)^2 / (2 * inertia) + p(middle)^2 / (2 * inertia) + p(large)^2 / (2 * inertia)
-potential shake drive * sway
+  place = (length * sin(large), -length * cos(large))
+hamiltonian kinetic = p(small)^2 / (2 * inertia) + p(middle)^2 / (2 * inertia) + p(large)^2 / (2 * inertia)
+potential shake = drive * sway
 
 stop at 120 s

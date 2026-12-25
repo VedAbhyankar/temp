@@ -1,4 +1,4 @@
 scene "Example"
 let g0 = surface_pull(earth)
 body "A"
-  x 0 m
+  place 0 m

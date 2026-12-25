@@ -11,8 +11,8 @@ integrator symplectic_euler
 planet earth
 
 body Block
-  x (0.0 m, -0.1982022 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, -0.1982022 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
 spring Spring between Block and anchor to (0.0 m, 1.0 m)
   stiffness 100.0 kg/s^2

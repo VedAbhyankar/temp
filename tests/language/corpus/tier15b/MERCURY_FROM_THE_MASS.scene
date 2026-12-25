@@ -1,0 +1,31 @@
+scene "Mercury from the Sun's mass alone: the metric inferred, the geodesic run"
+  description "The program gives the Sun's mass and Mercury's place and velocity at perihelion. The compiler infers Schwarzschild's metric (one spherical mass), derives Hamilton's equations from it and runs Mercury's geodesic."
+  view solid
+
+tier 15b
+
+axes 3
+step 7600.0 s
+
+spacetime "Solar system"
+  theory general_relativity
+  tolerance 1e-11
+
+source Sun
+  mass 1.98847e30 kg
+  place (0 m, 0 m, 0 m)
+  radius 6.957e8 m
+
+geodesic Mercury
+  place (4.6001200e10 m, 0 m, 0 m)
+  velocity (0 m/s, 58976.0 m/s, 0 m/s)
+
+light_ray Starlight
+  place (-1.0e11 m, 6.957e8 m, 0 m)
+  direction (1, 0, 0)
+
+stop at 7600000.0 s
+
+ask Mercury.x at 7600000.0 s
+ask Starlight.x at 600.0 s
+ask Starlight.v at 600.0 s

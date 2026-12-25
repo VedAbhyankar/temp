@@ -12,20 +12,20 @@ collisions contact
 
 static Floor
   shape box 3.4 m by 0.5 m
-  x (0.0 m, -0.25 m)
+  place (0.0 m, -0.25 m)
 static Ceiling
   shape box 3.4 m by 0.5 m
-  x (0.0 m, 1.45 m)
+  place (0.0 m, 1.45 m)
 static "Left wall"
   shape box 0.5 m by 1.7 m
-  x (-1.75 m, 0.6 m)
+  place (-1.75 m, 0.6 m)
 static "Right wall"
   shape box 0.5 m by 1.7 m
-  x (1.75 m, 0.6 m)
+  place (1.75 m, 0.6 m)
 body Superball
   shape disc 0.1 m
-  x (-1.0 m, 0.5 m)
-  v (4.0 m/s, 4.0 m/s)
+  place (-1.0 m, 0.5 m)
+  velocity (4.0 m/s, 4.0 m/s)
   mass 0.1 kg
 
 restitution 1.0

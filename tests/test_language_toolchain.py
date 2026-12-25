@@ -89,7 +89,7 @@ def test_a_part_whose_hash_the_lock_does_not_hold_is_refused():
 
 def test_a_program_with_an_error_writes_no_object(tmp_path, capsys):
     bad = tmp_path / "BAD.scene"
-    bad.write_text('scene "Bad"\naxes 2\nbody Ball\n  mass 1 kg\n  x (0, 20) m\nstop when landing\n')
+    bad.write_text('scene "Bad"\naxes 2\nbody Ball\n  mass 1 kg\n  place (0, 20) m\nstop when landing\n')
     assert world.main(["build", str(bad)]) == 1
     assert "error E" in capsys.readouterr().out
     assert not (tmp_path / "BAD.world").exists()

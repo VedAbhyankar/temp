@@ -23,8 +23,8 @@ field_source sheet on line
 probe "5 m away" on line
   place 5.0 m
 body "Charge 5 m away"
-  x 5.0 m
-  v 0.0 m/s
-  a 0.0 m/s^2
+  place 5.0 m
+  velocity 0.0 m/s
+  acceleration 0.0 m/s^2
 
 stop at 1.0 s

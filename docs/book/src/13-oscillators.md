@@ -185,7 +185,7 @@ Two kinds of growth. Left: one mode, ω₀ = 10 rad/s, driven at its own frequen
 ::: example threshold The critical crowd of a model span
 The strategy is to set the net damping to zero. A mode of modal mass M, angular frequency ω₀ and damping ratio ζ has the damping coefficient b = 2ζω₀M. With each walker contributing −$c_w$, the net is b − N $c_w$, zero at
 
-$N_c = 2ζω₀M/c_w$.
+N_c = 2ζω₀M/c_w.
 
 The solution takes a model span: M = 500,000 kg, k = 11,703,400 N/m, so ω₀ = 4.8381 rad/s and f = 0.770001 Hz, near the south span's first lateral frequency, which Dallard and colleagues measured at 0.80 Hz;[@dallard2001footbridge, 21, 33, table 3] b = 48,381 kg/s, so ζ = 0.0100; and $c_w$ = 300 N s/m, the lateral walking force coefficient Dallard and colleagues found in the tests on the deck, "approximately 300Ns/m over the frequency range 0.5 to 1.0 Hz".[@dallard2001footbridge, 27] Then $N_c$ = 48,381/300 = 161.27. With 120 walkers σ = (36,000 − 48,381)/(2 × 500,000) = −0.012381 /s, and a sway of 10 mm falls to $10 e^{−0.7429}$ = 4.757 mm in 60 s; with 200 walkers σ = +0.011619 /s, and it grows to 20.08 mm.
 

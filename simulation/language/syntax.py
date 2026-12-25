@@ -92,6 +92,7 @@ class Token:
     kind: TokenKind
     text: str
     span: Span = field(compare=False)
+    written: Optional[str] = field(default=None, compare=False)  # the word of the language where text is its key (annex A)
 
 
 # ---- Programs and statements (section 2.2) -------------------------------------------------------------------------

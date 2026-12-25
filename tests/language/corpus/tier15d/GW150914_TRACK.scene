@@ -11,12 +11,12 @@ integrator velocity_verlet
 gravitation on
 
 body Primary
-  x (410288.9867216193 m (exactly), 0.0 m)
-  v (0.0 m/s, 45113630.32867038 m/s (exactly))
+  place (410288.9867216193 m (exactly), 0.0 m)
+  velocity (0.0 m/s, 45113630.32867038 m/s (exactly))
   gm 5.20763614720884e+21 m^3/s^2 (5.207636146031639e+21 to 5.207636148386041e+21)
 body Secondary
-  x (-509324.2593785619 m (exactly), 0.0 m)
-  v (0.0 m/s, -56003127.30455633 m/s (exactly))
+  place (-509324.2593785619 m (exactly), 0.0 m)
+  velocity (0.0 m/s, -56003127.30455633 m/s (exactly))
   gm 4.19504022969601e+21 m^3/s^2 (4.1950402287477095e+21 to 4.195040230644311e+21)
 
 stop at 0.1142857142857143 s (exactly)

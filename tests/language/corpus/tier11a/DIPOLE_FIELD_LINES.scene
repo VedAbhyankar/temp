@@ -10,13 +10,13 @@ step 0.01 s
 
 body "+1 nC"
   charge 1e-09 C
-  x (-0.1 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (-0.1 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
 body "-1 nC"
   charge -1e-09 C
-  x (0.1 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.1 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
 
 stop at 1.0 s

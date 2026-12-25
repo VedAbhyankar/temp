@@ -11,16 +11,16 @@ step 0.002 s
 planet earth
 
 body Cab
-  x (0.0 m, 100.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 100.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1000.0 kg
 body Passenger
-  x (-0.5 m, 100.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (-0.5 m, 100.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 70.0 kg
 body Apple
-  x (0.3 m, 101.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.3 m, 101.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.2 kg
 
 stop at 4.0 s

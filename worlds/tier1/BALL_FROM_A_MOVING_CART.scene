@@ -14,13 +14,13 @@ model error "the uniform field over the flight" uniform_field_model_error(4.9 m,
 model error "the field's turning over the flight" turning_model_error(4 m, earth) by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
 
 body Cart
-  x (0.0 m, 0.0 m)
-  v (2.0 m/s, 0.0 m/s)
-  a (0.0 m/s^2, 0.0 m/s^2)
+  place (0.0 m, 0.0 m)
+  velocity (2.0 m/s, 0.0 m/s)
+  acceleration (0.0 m/s^2, 0.0 m/s^2)
 body Ball
-  x (0.0 m, 0.0 m)
-  v (2.0 m/s, 9.8 m/s)
-  a (0.0 m/s^2, -surface_pull(earth))
+  place (0.0 m, 0.0 m)
+  velocity (2.0 m/s, 9.8 m/s)
+  acceleration (0.0 m/s^2, -surface_pull(earth))
 
 watch w1: Ball.v.y reaches 0.0 m/s
 watch w2: Ball.y reaches 0.0 m

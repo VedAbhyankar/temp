@@ -11,25 +11,25 @@ integrator velocity_verlet
 gravitation on
 
 body Earth
-  x (0.0 m, -6371000.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, -6371000.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 5.972e+24 kg
   radius 6371000.0 m
 body "Shot at 3000 m/s"
-  x (0.0 m, 100000.0 m)
-  v (3000.0 m/s, 0.0 m/s)
+  place (0.0 m, 100000.0 m)
+  velocity (3000.0 m/s, 0.0 m/s)
   mass 1.0 kg
 body "Shot at 6000 m/s"
-  x (0.0 m, 100010.0 m)
-  v (6000.0 m/s, 0.0 m/s)
+  place (0.0 m, 100010.0 m)
+  velocity (6000.0 m/s, 0.0 m/s)
   mass 1.0 kg
 body "Shot at 7900 m/s"
-  x (0.0 m, 100020.0 m)
-  v (7900.0 m/s, 0.0 m/s)
+  place (0.0 m, 100020.0 m)
+  velocity (7900.0 m/s, 0.0 m/s)
   mass 1.0 kg
 body "Shot at 11200 m/s"
-  x (0.0 m, 100030.0 m)
-  v (11200.0 m/s, 0.0 m/s)
+  place (0.0 m, 100030.0 m)
+  velocity (11200.0 m/s, 0.0 m/s)
   mass 1.0 kg
 
 watch w1: "Shot at 3000 m/s".y reaches -17111.5 m

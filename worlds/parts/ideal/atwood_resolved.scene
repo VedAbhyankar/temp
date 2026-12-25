@@ -17,11 +17,11 @@ coordinate drop
   rate 0 m/s
 particle Left
   mass m_left
-  place_by (-radius, -1 m + drop)
+  place = (-radius, -1 m + drop)
 particle Right
   mass m_right
-  place_by (radius, -1 m - drop)
+  place = (radius, -1 m - drop)
 
-lagrangian string_motion 1 / 2 * m_string * dot(Left.v, Left.v)
-lagrangian wheel 1 / 2 * inertia / radius^2 * dot(Left.v, Left.v)
-potential string_weight 0 J - 1 / 2 * m_string / (2 m + pi * radius) * surface_pull(earth) * ((1 m - drop)^2 + (1 m + drop)^2)
+kinetic string_motion = 1 / 2 * m_string * dot(Left.v, Left.v)
+kinetic wheel = 1 / 2 * inertia / radius^2 * dot(Left.v, Left.v)
+potential string_weight = 0 J - 1 / 2 * m_string / (2 m + pi * radius) * surface_pull(earth) * ((1 m - drop)^2 + (1 m + drop)^2)

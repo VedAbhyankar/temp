@@ -16,17 +16,17 @@ step 0.001 s
 model error "the uniform field over the plank" uniform_field_model_error(1 m, earth) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
 
 body "Ball, plank lifted 1 cubit"
-  x 0.0 m
-  v 0.0 m/s
-  a pull * (1 / 12)
+  place 0.0 m
+  velocity 0.0 m/s
+  acceleration pull * (1 / 12)
 body "Ball, plank lifted 2 cubits"
-  x 0.0 m
-  v 0.0 m/s
-  a pull * (2 / 12)
+  place 0.0 m
+  velocity 0.0 m/s
+  acceleration pull * (2 / 12)
 body "Ball, folio 107v's plane (60 in 2100 punti)"
-  x 0.0 m
-  v 0.0 m/s
-  a pull * (60 / 2100)
+  place 0.0 m
+  velocity 0.0 m/s
+  acceleration pull * (60 / 2100)
 
 rest "Ball, plank lifted 2 cubits" from w10
 rest "Ball, folio 107v's plane (60 in 2100 punti)" from w18

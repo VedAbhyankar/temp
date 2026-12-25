@@ -11,18 +11,18 @@ integrator velocity_verlet
 
 body "Disc of 20 kg"
   shape disc 0.5 m
-  x (-3.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (-3.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 20.0 kg
 body "Dumbbell of 2.5 kg, 2 m long"
   shape dumbbell 2.0 m
-  x (0.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 2.5 kg
 body "Dumbbell of 2.5 kg, 1 m long"
   shape dumbbell 1.0 m
-  x (3.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (3.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 2.5 kg
 
 torque motor on "Disc of 20 kg" = 1.0 N m

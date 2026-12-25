@@ -17,8 +17,8 @@ chain "Rod of springs"
   stiffness 240.10000000000005 kg/s^2 (240.0999999999999 to 240.10000000000016)
   ends free
 body "Rigid rod"
-  x (2.5 m, -0.3 m)
-  v (0.001 m/s, 0.0 m/s)
+  place (2.5 m, -0.3 m)
+  velocity (0.001 m/s, 0.0 m/s)
   mass 5.0 kg (4.999999999999999 to 5.000000000000002)
 
 strike "Rod of springs"

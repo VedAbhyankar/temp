@@ -1,2 +1,2 @@
-E214_unit_slash.scene:2:12-17: error E214: kg/m s reads two ways, kg s/m or kg/(m s).
+E214_unit_slash.scene:2:12-17: error E214: kg/m s reads two ways, kg s/m or kg/(m s) (rule 4.4).
   help: write kg/(m s), or kg s/m; a slash takes the one unit or the parenthesised product after it.

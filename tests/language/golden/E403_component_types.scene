@@ -1,4 +1,4 @@
 scene "Example"
 axes 2
 body Rim
-  v (omega * r, 0 m/s)
+  velocity (omega * r, 0 m/s)

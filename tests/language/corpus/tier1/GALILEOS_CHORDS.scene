@@ -20,21 +20,21 @@ path "The big circle"
   pole (0.0 m, 9.8 m)
 
 body "Down the diameter"
-  x (0.0 m, 19.6 m)
-  v (0.0 m/s, 0.0 m/s)
-  a (0.0 m/s^2, -surface_pull(earth))
+  place (0.0 m, 19.6 m)
+  velocity (0.0 m/s, 0.0 m/s)
+  acceleration (0.0 m/s^2, -surface_pull(earth))
 
 watch w1: "Down the diameter".y reaches 0.0 m
 body "Chord 30 degrees from the vertical"
-  x (0.0 m, 19.6 m)
-  v (0.0 m/s, 0.0 m/s)
-  a polar(surface_pull(earth) * cos(30 deg), -60 deg)
+  place (0.0 m, 19.6 m)
+  velocity (0.0 m/s, 0.0 m/s)
+  acceleration polar(surface_pull(earth) * cos(30 deg), -60 deg)
 
 watch w2: "Chord 30 degrees from the vertical".y reaches 4.9 m
 body "Chord 60 degrees from the vertical"
-  x (0.0 m, 19.6 m)
-  v (0.0 m/s, 0.0 m/s)
-  a polar(surface_pull(earth) * cos(60 deg), -30 deg)
+  place (0.0 m, 19.6 m)
+  velocity (0.0 m/s, 0.0 m/s)
+  acceleration polar(surface_pull(earth) * cos(60 deg), -30 deg)
 
 watch w3: "Chord 60 degrees from the vertical".y reaches 14.7 m
 stop when w3

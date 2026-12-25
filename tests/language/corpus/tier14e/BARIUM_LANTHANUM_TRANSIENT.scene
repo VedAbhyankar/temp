@@ -9,8 +9,8 @@ axes 2
 step 1.0 s
 
 body "Ba-140"
-  x (0.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 2.3247546932e-25 kg
 
 stop at 1.0 s

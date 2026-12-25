@@ -16,7 +16,7 @@ not have under forward Euler: 48.02 J by 10 s at 0.1 s steps, 24.01 J at
 0.05 s, 4.802 J at 0.01 s and 0.4802 J at 1 ms, its range always holding the
 4802 J it started with. 5 N on 1 kg for 2 s does 50 J, the kinetic energy
 gained, at 50 W at the end. A ball thrown up at 14.7 m/s has its 108.045 J all
-potential at the top and all kinetic again when it lands; one launched at 45
+potential at = the top and all kinetic again when it lands; one launched at 45
 degrees keeps 100 J of kinetic energy at the top, 1/2 m v_x^2, where the
 weight's power changes sign. Balls thrown from a 30 m cliff at 15 m/s down,
 level and up land at 28.513 m/s, at three times. The weight does m g h on a

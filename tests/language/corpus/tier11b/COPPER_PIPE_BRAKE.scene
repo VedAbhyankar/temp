@@ -10,8 +10,8 @@ step 0.002 s
 planet earth
 
 body Magnet
-  x (0.0 m, 1.7 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 1.7 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.006 kg
 carry_magnet "Magnet's moment"
   moment 0.7115390317671049 m^2 A (0.7115390314273691 to 0.7115390321068409)

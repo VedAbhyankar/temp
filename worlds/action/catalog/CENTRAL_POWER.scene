@@ -16,7 +16,7 @@ coordinate phi
   rate 0.8 rad/s
 particle Body
   mass 1 kg
-  place_by (r * cos(phi), r * sin(phi))
-potential centre 1 N * (1 m)^2 / r * (-1)
+  place = (r * cos(phi), r * sin(phi))
+potential centre = 1 N * (1 m)^2 / r * (-1)
 
 stop at 3 s

@@ -11,15 +11,15 @@ model error "the uniform field over the flight" uniform_field_model_error(10.19 
 model error "the field's turning over the flight" turning_model_error(40.74 m, earth) by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
 
 body "Straight kick"
-  x (0.0 m, 0.0 m, 0.0 m)
-  v (20 m/s * cos(45 deg), 20 m/s * sin(45 deg), 0.0 m/s)
-  a (0.0 m/s^2, -surface_pull(earth), 0.0 m/s^2)
+  place (0.0 m, 0.0 m, 0.0 m)
+  velocity (20 m/s * cos(45 deg), 20 m/s * sin(45 deg), 0.0 m/s)
+  acceleration (0.0 m/s^2, -surface_pull(earth), 0.0 m/s^2)
 
 watch w1: "Straight kick".y reaches 0.0 m
 body "Kick turned 30 degrees"
-  x (0.0 m, 0.0 m, 0.0 m)
-  v (20 m/s * (cos(45 deg) * cos(30 deg)), 20 m/s * sin(45 deg), 20 m/s * (cos(45 deg) * sin(30 deg)))
-  a (0.0 m/s^2, -surface_pull(earth), 0.0 m/s^2)
+  place (0.0 m, 0.0 m, 0.0 m)
+  velocity (20 m/s * (cos(45 deg) * cos(30 deg)), 20 m/s * sin(45 deg), 20 m/s * (cos(45 deg) * sin(30 deg)))
+  acceleration (0.0 m/s^2, -surface_pull(earth), 0.0 m/s^2)
 
 watch w2: "Kick turned 30 degrees".y reaches 0.0 m
 stop when w2

@@ -18,6 +18,6 @@ coordinate along
   rate 0 m/s
 particle Bead
   mass 1 kg
-  place_by (along / wire * across, fall - along / wire * fall)
+  place = (along / wire * across, fall - along / wire * fall)
 
 stop at 0.8 s

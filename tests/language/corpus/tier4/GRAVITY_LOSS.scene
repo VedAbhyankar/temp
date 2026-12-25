@@ -16,8 +16,8 @@ rocket "In free space"
     propellant 700.0 kg
     flow 10.0 kg/s
     exhaust_speed 2500.0 m/s
-  x (-1000.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (-1000.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   payload 300.0 kg
   direction (0.0, 1.0)
 rocket "Against the Earth's pull"
@@ -26,8 +26,8 @@ rocket "Against the Earth's pull"
     propellant 700.0 kg
     flow 10.0 kg/s
     exhaust_speed 2500.0 m/s
-  x (1000.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (1000.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   payload 300.0 kg
   direction (0.0, 1.0)
 

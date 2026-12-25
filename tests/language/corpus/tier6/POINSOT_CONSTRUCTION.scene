@@ -11,19 +11,19 @@ step 0.05 s
 body_in_space "Near the least axis"
   mass 1.0 kg
   moments (1.0 kg m^2, 2.0 kg m^2, 3.0 kg m^2)
-  omega (0.95 rad/s (exactly), 0.0 rad/s, 0.10408329997330666 rad/s (exactly))
+  angular_velocity (0.95 rad/s (exactly), 0.0 rad/s, 0.10408329997330666 rad/s (exactly))
   sub_step 0.05 s
   watch flip
 body_in_space "Near the middle axis"
   mass 1.0 kg
   moments (1.0 kg m^2, 2.0 kg m^2, 3.0 kg m^2)
-  omega (0.03 rad/s (exactly), 0.4995 rad/s (exactly), 0.0 rad/s)
+  angular_velocity (0.03 rad/s (exactly), 0.4995 rad/s (exactly), 0.0 rad/s)
   sub_step 0.05 s
   watch flip
 body_in_space "Near the greatest axis"
   mass 1.0 kg
   moments (1.0 kg m^2, 2.0 kg m^2, 3.0 kg m^2)
-  omega (0.0 rad/s, 0.15 rad/s (exactly), 0.31797973380564853 rad/s (exactly))
+  angular_velocity (0.0 rad/s, 0.15 rad/s (exactly), 0.31797973380564853 rad/s (exactly))
   sub_step 0.05 s
   watch flip
 

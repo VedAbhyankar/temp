@@ -19,16 +19,16 @@ coordinate fed
   rate speed
 particle Link1
   mass mass / 4
-  place_by (smaller(fed, 0 m), 0 m - larger(fed, 0 m))
+  place = (smaller(fed, 0 m), 0 m - larger(fed, 0 m))
 particle Link2
   mass mass / 4
-  place_by (smaller(fed - length / 4, 0 m), 0 m - larger(fed - length / 4, 0 m))
+  place = (smaller(fed - length / 4, 0 m), 0 m - larger(fed - length / 4, 0 m))
 particle Link3
   mass mass / 4
-  place_by (smaller(fed - length / 2, 0 m), 0 m - larger(fed - length / 2, 0 m))
+  place = (smaller(fed - length / 2, 0 m), 0 m - larger(fed - length / 2, 0 m))
 particle Link4
   mass mass / 4
-  place_by (smaller(fed - 3 * length / 4, 0 m), 0 m - larger(fed - 3 * length / 4, 0 m))
+  place = (smaller(fed - 3 * length / 4, 0 m), 0 m - larger(fed - 3 * length / 4, 0 m))
 
 idealization links
   edge chain_links

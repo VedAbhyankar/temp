@@ -11,12 +11,12 @@ integrator velocity_verlet
 gravitation off
 
 body "Near host"
-  x (1.5428387907456835e+24 m (exactly), 0.0 m)
-  v (3367999.9999999995 m/s (exactly), 0.0 m/s)
+  place (1.5428387907456835e+24 m (exactly), 0.0 m)
+  velocity (3367999.9999999995 m/s (exactly), 0.0 m/s)
   mass 1.0 kg
 body "Far host"
-  x (6.171355162982735e+25 m (exactly), 0.0 m)
-  v (134720000.0 m/s, 0.0 m/s)
+  place (6.171355162982735e+25 m (exactly), 0.0 m)
+  velocity (134720000.0 m/s, 0.0 m/s)
   mass 1.0 kg
 
 stop at 4.354002072e+17 s

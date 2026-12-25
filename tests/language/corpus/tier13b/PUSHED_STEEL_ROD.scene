@@ -17,8 +17,8 @@ chain "Steel rod"
   stiffness 383136.5200000001 kg/s^2 (383136.51999999984 to 383136.52000000014)
   ends free
 body "Rigid rod"
-  x (500.0 m, -5.0 m)
-  v (0.05 m/s, 0.0 m/s)
+  place (500.0 m, -5.0 m)
+  velocity (0.05 m/s, 0.0 m/s)
   mass 785.0 kg
 
 strike "Steel rod"

@@ -141,7 +141,7 @@ stop at 1 s
 <!-- run: stage check 09_error_rod_too_long.scene -->
 ```console
 $ python tools/world.py stage check tests/language/tutorial/09_error_rod_too_long.scene
-tests/language/tutorial/09_error_rod_too_long.scene:13:12-43: error E444: Bob does not start on the constraint: |r| = 1 ± 4.5e-16 m against 1.2 ± 2.7e-16 m, r . v = 0 m^2/s.
+tests/language/tutorial/09_error_rod_too_long.scene:13:12-43: error E444: Bob does not start on the constraint: |r| = 1 ± 4.5e-16 m against 1.2 ± 2.7e-16 m, r . v = 0 m^2/s (rule 6.3.4).
   help: start the particle at the rod's length from its anchor, moving across the rod.
 tests/language/tutorial/09_error_rod_too_long.scene: 1 errors.
 ```
@@ -167,7 +167,7 @@ coordinate theta
   rate 0 rad/s
 particle Bead
   mass 0.05 kg
-  place_by (0.2 m * sin(theta) * cos(10 rad/s * t), -0.2 m * cos(theta), 0.2 m * sin(theta) * sin(10 rad/s * t))
+  place = (0.2 m * sin(theta) * cos(10 rad/s * t), -0.2 m * cos(theta), 0.2 m * sin(theta) * sin(10 rad/s * t))
 
 stop at 2 s
 ```
@@ -187,7 +187,7 @@ Symmetries and what they keep (Noether)
   body       symmetry                  verdict          keeps                                    start       stop       drift   note
   the world  shift in time             evidence A10.13  h (Jacobi; not E: the constraint moves)  -0.109165   -0.109165  8.6e-7  -
   the world  shift of the angle theta  broken           not p_theta                              -           -          -       -
-  the world  E = T + U                 not kept         E                                        -0.0631957  0.0837618  -       the constraint moves; motor of Bead's place_by (holds t) does work
+  the world  E = T + U                 not kept         E                                        -0.0631957  0.0837618  -       the constraint moves; motor of Bead's place = r(q, t) (holds t) does work
 The framework's invariance
   body       Galilean  breaks                note
   the world  no        translations, boosts  planet held fixed; idealization, small parameter m/M
@@ -202,8 +202,8 @@ Phase space (Hamilton)
 Well-posedness
   masses  all positive: T positive definite
 Constraints
-  kind       what             effect
-  holonomic  Bead's place_by  moves with t (rheonomic): the motor does work, h kept, not E
+  kind       what                    effect
+  holonomic  Bead's place = r(q, t)  moves with t (rheonomic): the motor does work, h kept, not E
 The non-variational parts
   none  the world is variational whole
 The regime
@@ -233,9 +233,9 @@ The assumptions
   idealization  A2.1         Mass is conserved (spec A9)
   steps         A10.8 A10.7  implicit-midpoint
   idealization  -            Bead: a point in space, no size, shape or spin
-  open system   -            motor of Bead's place_by (holds t) does work on Bead: the bodies' energy not kept
+  open system   -            motor of Bead's place = r(q, t) (holds t) does work on Bead: the bodies' energy not kept
   idealization  A5.1         planet held still, its pull felt at once; small parameters in the regime
-  idealization  -            place_by an ideal holonomic constraint: frictionless, no work in a virtual displacement (d'Alembert)
+  idealization  -            place = r(q, t): an ideal holonomic constraint: frictionless, no work in a virtual displacement (d'Alembert)
 ```
 
 The report says it: h is kept to the step's error, and E = T + U moves, by the motor's work. The verdict is "evidence" and not "promised". In these axes the t of cos(Omega t) and sin(Omega t) cancels in T only within rounding. The check reports what it found.
@@ -261,8 +261,8 @@ particle Block
   velocity (0 m/s, 0 m/s)
 anchor Wall
   place (0 m, 0 m)
-potential spring 1 / 2 * 8 N/m * distance(Block, Wall)^2
-dissipation drag 1 / 2 * 0.4 kg/s * dot(Block.v, Block.v)
+potential spring = 1 / 2 * 8 N/m * distance(Block, Wall)^2
+dissipation drag = 1 / 2 * 0.4 kg/s * dot(Block.v, Block.v)
 
 stop at 10 s
 ```
@@ -408,7 +408,7 @@ particle Probe
   mass 1000 kg
   place (0 m, 0 m)
   velocity (0 m/s, 0 m/s)
-potential push dot((-1e11 N, 0 N), Probe)
+potential push = dot((-1e11 N, 0 N), Probe)
 
 stop at 3 s
 ```
@@ -435,7 +435,7 @@ probe below c. At 3 s it moves at 0.707 c, the exact value for a constant force.
 | row | holds | refused with |
 |---|---|---|
 | `theory` | the framework, `newtonian` | |
-| `particle NAME` | `mass`, and `place` with `velocity`, or `place_by` | E443 (neither or both), E446 (a negative mass) |
+| `particle NAME` | `mass`, and `place` with `velocity`, or `place =` | E443 (neither or both), E446 (a negative mass) |
 | `anchor NAME` | `place` | |
 | `coordinate NAME` | `start` and `rate`, an angle | |
 | `constraint NAME LEFT = RIGHT` | an equation of the places | E444 (the start off it), E445 (no rule eliminates it) |
@@ -483,7 +483,7 @@ select Show > Phase portrait, or write `show phase_portrait` in the header of th
 ## Exercises
 
 1. Give the rod pendulum a second bob on a second rod from the first bob. Which rule does the compiler lack, and what
-   does `place_by` with two coordinates need instead?
+   does `place =` with two coordinates need instead?
 2. Run `worlds/action/KEPLER_ORBIT.scene` and `worlds/action/INVERSE_CUBE.scene` with `principles`. What does Bertrand's
    theorem say of each, and what does the run show?
 3. Write two masses on a spring with no anchor and no planet. Which momenta are kept, and why is the world Galilean

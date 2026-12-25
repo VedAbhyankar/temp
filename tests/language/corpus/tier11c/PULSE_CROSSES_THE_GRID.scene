@@ -23,8 +23,8 @@ release_field line
 probe "1.5 m" on line
   place 1.5 m
 body "Probe charge"
-  x 1.5 m
-  v 0.0 m/s
-  a 0.0 m/s^2
+  place 1.5 m
+  velocity 0.0 m/s
+  acceleration 0.0 m/s^2
 
 stop at 5.2e-09 s

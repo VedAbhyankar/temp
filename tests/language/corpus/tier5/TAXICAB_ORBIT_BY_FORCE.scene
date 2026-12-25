@@ -15,12 +15,12 @@ gravitation on
 formulation gravitation force
 
 body Planet
-  x (0.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1000000000000.0 kg
 body Moon
-  x (6.0 m, 8.0 m)
-  v (-2.06677 m/s, 1.55008 m/s)
+  place (6.0 m, 8.0 m)
+  velocity (-2.06677 m/s, 1.55008 m/s)
   mass 1.0 kg
 
 stop at 16.0 s

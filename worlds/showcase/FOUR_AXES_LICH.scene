@@ -22,7 +22,7 @@ gravitation on
 
 particle Lich
   mass 2.783774e30 kg
-  place_by (0 m, 0 m, 0 m, 0 m)
+  place = (0 m, 0 m, 0 m, 0 m)
   # Draugr in the x-y plane
 particle Draugr
   mass 1.19444e23 kg

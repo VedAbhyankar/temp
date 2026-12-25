@@ -158,7 +158,8 @@ gives the 1000 kg car 0.2 m/s². [Blocks pushed by 5 N and 10 N](preset:BLOCK_PU
 a 1 kg block to 10 m/s in 2 s, and twice the push to 20 m/s.
 
 ::: figure mass
-{{svg:tier2.mass_by_pushing}} Mass by pushing, from a run of `WEIGHED_WITHOUT_WEIGHT`. Left: the velocities along x of
+{{svg:tier2.mass_by_pushing}}
+Mass by pushing, from a run of `WEIGHED_WITHOUT_WEIGHT`. Left: the velocities along x of
 the standard kilogram (solid) and the 3.7 kg body (dashed). Spring A pushes at 10 N for 0.5 s, and spring B at 40 N for
 0.25 s. Spring B's velocities are twice spring A's; each pair's ratio is the same. Right: the ratio $-v_1/v_2$ of each
 pair at 2 s, worked by the engine from the two velocities with their ranges. It is 3.7 for both springs and 2 for the
@@ -166,7 +167,8 @@ two unknowns; the second unknown against the standard gives $7.4 = 3.7 \times  2
 :::
 
 ::: figure mass-applet
-{{applet:tier2.mass_ratio}} Mach's experiment in the browser. Choose the unknown body's mass, the spring's force and how
+{{applet:tier2.mass_ratio}}
+Mach's experiment in the browser. Choose the unknown body's mass, the spring's force and how
 long it pushes. The two bodies leave with velocities worked out with their ranges by the port of the engine's
 arithmetic. Their inverse ratio is the mass in kilograms whatever the spring. The port's dimensions carry lengths and
 times alone.
@@ -265,7 +267,8 @@ on ice. A push of 200 N for 0.5 s sends 50 and 100 kg skaters apart, leaving the
 from 10 m apart, they meet two thirds of the way from the lighter one. That point is the centre of mass, where it was.
 
 ::: figure pairs
-{{svg:tier2.third_law_pairs}} The third law switched off, from a run of `THIRD_LAW_SWITCHED_OFF`. Left: the honest pair,
+{{svg:tier2.third_law_pairs}}
+The third law switched off, from a run of `THIRD_LAW_SWITCHED_OFF`. Left: the honest pair,
 the light puck (solid) and the heavy one (dashed) pushed apart for 1 s. Their centre of mass, worked by the engine from
 the run, flat at ⅓ m from start to stop. Right: the one-sided pair, with the push on the light puck alone. The heavy
 puck never moves. The centre of mass rises as a parabola for the second of the push, then as a straight line at 2 m/s,
@@ -273,7 +276,8 @@ reaching 5.32 m at 3 s.
 :::
 
 ::: figure pairs-applet
-{{applet:tier2.third_law}} The third law, bent by degrees. The spring pushes the 1 kg puck with 6 N for 1 s. Choose how
+{{applet:tier2.third_law}}
+The third law, bent by degrees. The spring pushes the 1 kg puck with 6 N for 1 s. Choose how
 much of the opposite push the 2 kg puck feels, from all of it (Newton's third law) to none. We work out the pair's
 momentum after the push and its centre of mass at 3 s, with their ranges. Only the honest pair keeps its momentum at
 zero and its centre at ⅓ m.
@@ -405,7 +409,8 @@ scenario. It drops a 10 g marble, a 2 kg ball and a 10 kg ball from 20 m. Their 
 step.
 
 ::: figure falls
-{{svg:tier2.equal_falls}} The mass that weighs against the mass that resists, on a scale of powers of ten. Each bar
+{{svg:tier2.equal_falls}}
+The mass that weighs against the mass that resists, on a scale of powers of ten. Each bar
 reaches the largest size of the Eötvös ratio a test allows. All come from the FALLING dataset: Newton's pendulums (1687)
 and Bessel's (1832), their bounds, 0.001 and 1/60 000, upper limits with no stated confidence. Eötvös, Pekár and
 Fekete's mean (1922), Eöt-Wash (2008) and MICROSCOPE (2022), each measured value with three standard uncertainties
@@ -457,7 +462,8 @@ Untick the frame's forces in the Frame tab and the laws fail at once: the unexpl
 $(0, 9.81993) m/\mathrm{s}^2$, the elevator's −A.
 
 ::: figure elevator
-{{svg:tier2.falling_elevator}} The apple seen from the passenger, from a run of `FALLING_ELEVATOR`. The readout shows
+{{svg:tier2.falling_elevator}}
+The apple seen from the passenger, from a run of `FALLING_ELEVATOR`. The readout shows
 its sideways place less the 0.8 m it started at, in micrometres, every 0.1 s with its range. It sits beside the tidal
 prediction $-\frac{1}{2} (g d/r) t^2$ from the calculator's pull. After 4 s the apple is 9.86 µm nearer the passenger.
 In a uniform pull the line would lie on zero.

@@ -6,9 +6,9 @@ axes 1
 step 0.001 s
 
 body Ball
-  x 0.0 m
-  v 14.7 m/s
-  a -surface_pull(earth)
+  place 0.0 m
+  velocity 14.7 m/s
+  acceleration -surface_pull(earth)
 
 watch stalled: Ball.v.x reaches 0.0 m/s
 watch ground: Ball.x reaches 0.0 m

@@ -11,13 +11,13 @@ charge_magnetism on
 
 body "q1, approaching along x"
   charge 1e-06 C
-  x (-1.0 m, 0.0 m, 0.0 m)
-  v (1000000.0 m/s, 0.0 m/s, 0.0 m/s)
+  place (-1.0 m, 0.0 m, 0.0 m)
+  velocity (1000000.0 m/s, 0.0 m/s, 0.0 m/s)
   mass 1000000.0 kg
 body "q2, moving along y"
   charge 1e-06 C
-  x (0.0 m, 0.0 m, 0.0 m)
-  v (0.0 m/s, 1000000.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.0 m, 0.0 m)
+  velocity (0.0 m/s, 1000000.0 m/s, 0.0 m/s)
   mass 1000000.0 kg
 
 stop at 1e-07 s

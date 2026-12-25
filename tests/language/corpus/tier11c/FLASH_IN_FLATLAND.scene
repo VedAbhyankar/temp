@@ -24,8 +24,8 @@ release_field plane
 probe probe on plane
   place (0.6 m (exactly), 0.4 m (exactly))
 body "Probe charge"
-  x (0.6 m, 0.4 m)
-  v (0.0 m/s, 0.0 m/s)
-  a (0.0 m/s^2, 0.0 m/s^2)
+  place (0.6 m, 0.4 m)
+  velocity (0.0 m/s, 0.0 m/s)
+  acceleration (0.0 m/s^2, 0.0 m/s^2)
 
 stop at 1.2e-09 s

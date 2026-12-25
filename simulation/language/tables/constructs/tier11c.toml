@@ -254,7 +254,7 @@ calls = [
   { method = "add_charged_wire", args = { name = "name", charge = "charge", spacing = "spacing", rings = "rings", around = "around", radius = "radius", drift = "drift", centre = "centre", current = "current" } },
 ]
 example = '''
-charged_wire "Wire"
+lattice_wire "Wire"
   charge 1.602176634e-19 C
   spacing 1e-06 m
   rings 41

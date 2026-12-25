@@ -26,8 +26,8 @@ moving_charge watcher
   motion rest
   place (0.0 m, 10.0 m)
 body Watcher
-  x (0.0 m, 10.0 m)
-  v (0.0 m/s, 0.0 m/s)
-  a (0.0 m/s^2, 0.0 m/s^2)
+  place (0.0 m, 10.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
+  acceleration (0.0 m/s^2, 0.0 m/s^2)
 
 stop at 5e-08 s

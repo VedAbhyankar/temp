@@ -19,10 +19,10 @@ coordinate lift
   rate 0 m/s
 particle Load
   mass m_load
-  place_by (-2 * radius, lift - 1 m)
+  place = (-2 * radius, lift - 1 m)
 particle Counter
   mass m_counter
-  place_by (radius, -0.5 m - 2 * lift)
+  place = (radius, -0.5 m - 2 * lift)
 
 idealization massless_pulleys
   edge pulley_inertia

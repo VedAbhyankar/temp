@@ -530,8 +530,8 @@ def test_a_block_holds_its_constructs_and_its_comments_at_both_ends():
     text = GOOD_HEAD + (
         "body Ball\n"
         "  # the properties\n"
-        "  x 20 m\n"
-        "  v 0 m/s  # at rest\n"
+        "  place 20 m\n"
+        "  velocity 0 m/s  # at rest\n"
         "  # the end of the ball\n"
         "stop at 3 s\n"
     )
@@ -543,7 +543,7 @@ def test_a_block_holds_its_constructs_and_its_comments_at_both_ends():
 
 
 def test_a_block_with_no_comment_at_its_end_has_none():
-    body = _statements(GOOD_HEAD + "body Ball\n  x 20 m\n")[0]
+    body = _statements(GOOD_HEAD + "body Ball\n  place 20 m\n")[0]
     assert body.block.end_comments == ()
 
 
@@ -682,7 +682,7 @@ def test_E202_refuses_a_stop_in_a_part_at_the_stop_at():
 
 
 def test_E203_refuses_a_label_not_followed_by_a_colon_at_the_next_word():
-    text = GOOD_HEAD + "body Ball\n  x 20 m\n  a -9.8 m/s^2\nwatch landing Ball.x reaches 0 m\nstop when landing\n"
+    text = GOOD_HEAD + "body Ball\n  place 20 m\n  acceleration -9.8 m/s^2\nwatch landing Ball.x reaches 0 m\nstop when landing\n"
     error = _only_error(text)
     assert error.code == "E203"
     assert _at(error) == (5, 15, 18)
@@ -776,8 +776,8 @@ def test_every_corpus_program_parses_with_no_error(path):
 # both lines with no syntax error and the checker reports both. The parser's own two-fault case is C2 with a syntax
 # fault on each of its two lines; both are reported once, in order, at their spans.
 
-C2 = 'scene "Example"\nbody B\n  mass 2 s\n  x 3 kg\n'
-C2_SYNTAX = 'scene "Example"\nbody B\n  mass 2 kg )\n  x 3 m )\n'
+C2 = 'scene "Example"\nbody B\n  mass 2 s\n  place 3 kg\n'
+C2_SYNTAX = 'scene "Example"\nbody B\n  mass 2 kg )\n  place 3 m )\n'
 
 
 def _body_constructs(result):
@@ -796,12 +796,12 @@ def test_C2_with_a_syntax_fault_on_each_line_gives_both_errors_in_order_at_their
     result = _run(C2_SYNTAX, "c2.scene")
     assert [(e.code, e.primary.line, e.primary.first, e.primary.last) for e in result.errors] == [
         ("E200", 3, 13, 13),
-        ("E200", 4, 9, 9),
+        ("E200", 4, 13, 13),
     ]
 
 
 def test_a_broken_property_inside_a_block_skips_its_line_and_keeps_the_block():
-    text = 'scene "x"\nbody Ball\n  mass 2 kg )\n  x 3 m\n  v 1 m/s\n'
+    text = 'scene "x"\nbody Ball\n  mass 2 kg )\n  place 3 m\n  velocity 1 m/s\n'
     result = _run(text, "t.scene")
     assert [e.code for e in result.errors] == ["E200"]
     block = _body_constructs(result)[0].block
@@ -809,7 +809,7 @@ def test_a_broken_property_inside_a_block_skips_its_line_and_keeps_the_block():
 
 
 def test_a_broken_property_does_not_end_the_block_at_its_dedent_early():
-    text = 'scene "x"\nbody Ball\n  x 3 m )\n  v 1 m/s\nlet y = 2 m\n'
+    text = 'scene "x"\nbody Ball\n  place 3 m )\n  velocity 1 m/s\nlet y = 2 m\n'
     result = _run(text, "t.scene")
     assert [e.code for e in result.errors] == ["E200"]
     assert [type(s.alternative).__name__ for s in result.tree.body.statements] == ["Construct", "Let"]
@@ -850,7 +850,7 @@ def test_an_unexpected_indent_is_reported_once_and_its_block_is_skipped():
 
 
 def test_an_over_indented_line_after_a_broken_property_is_skipped_with_it_and_the_block_keeps_its_end():
-    text = 'scene "x"\nbody Ball\n  x 3 m )\n      v 1 m/s\n  w 2 m\nlet y = 2 m\n'
+    text = 'scene "x"\nbody Ball\n  place 3 m )\n      v 1 m/s\n  w 2 m\nlet y = 2 m\n'
     result = _run(text, "t.scene")
     assert [e.code for e in result.errors] == ["E200"]
     assert [type(s.alternative).__name__ for s in result.tree.body.statements] == ["Construct", "Let"]
@@ -858,7 +858,7 @@ def test_an_over_indented_line_after_a_broken_property_is_skipped_with_it_and_th
 
 
 def test_every_error_is_reported_once_at_one_span():
-    text = 'scene "x"\nbody B\n  mass 2 kg )\n  x 3 m ) (\nlet q = (1 m\n'
+    text = 'scene "x"\nbody B\n  mass 2 kg )\n  place 3 m ) (\nlet q = (1 m\n'
     result = _run(text, "t.scene")
     spans = [(e.primary.line, e.primary.first, e.primary.last) for e in result.errors]
     assert len(spans) == len(set(spans))

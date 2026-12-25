@@ -13,9 +13,9 @@ planet earth
 
 body Baton
   shape box 0.8 m by 0.0 m
-  omega 12.566 rad/s
-  x (0.0 m, 1.5 m)
-  v (2.0 m/s, 9.8 m/s)
+  angular_velocity 12.566 rad/s
+  place (0.0 m, 1.5 m)
+  velocity (2.0 m/s, 9.8 m/s)
   mass 0.5 kg
 
 watch w1: Baton.y reaches 1.5 m

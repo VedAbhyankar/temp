@@ -11,12 +11,12 @@ integrator velocity_verlet
 planet earth
 
 body "Apart basketball"
-  x (-0.4 m, 0.1201 m (0.12009999999999997 to 0.12010000000000001))
-  v (0.0 m/s, -4.431754359542226 m/s (4.431754346200278 to 4.431754372884172))
+  place (-0.4 m, 0.1201 m (0.12009999999999997 to 0.12010000000000001))
+  velocity (0.0 m/s, -4.431754359542226 m/s (4.431754346200278 to 4.431754372884172))
   mass 0.6 kg
 body "Apart tennis ball"
-  x (-0.4 m, 0.3231 m (0.3230999999999999 to 0.3231000000000001))
-  v (0.0 m/s, -4.431754359542226 m/s (4.431754346200278 to 4.431754372884172))
+  place (-0.4 m, 0.3231 m (0.3230999999999999 to 0.3231000000000001))
+  velocity (0.0 m/s, -4.431754359542226 m/s (4.431754346200278 to 4.431754372884172))
   mass 0.057 kg
 contact_spring "Apart floor" on "Apart basketball"
   anchor (-0.4 m, -0.88 m)
@@ -28,12 +28,12 @@ contact_spring "Apart between" on "Apart basketball" and "Apart tennis ball"
   law hooke
   stiffness 20000.0 kg/s^2
 body "Touching basketball"
-  x (0.0 m, 0.1201 m (0.12009999999999997 to 0.12010000000000001))
-  v (0.0 m/s, -4.431754359542226 m/s (4.431754346200278 to 4.431754372884172))
+  place (0.0 m, 0.1201 m (0.12009999999999997 to 0.12010000000000001))
+  velocity (0.0 m/s, -4.431754359542226 m/s (4.431754346200278 to 4.431754372884172))
   mass 0.6 kg
 body "Touching tennis ball"
-  x (0.0 m, 0.2731 m (0.2730999999999999 to 0.27310000000000006))
-  v (0.0 m/s, -4.431754359542226 m/s (4.431754346200278 to 4.431754372884172))
+  place (0.0 m, 0.2731 m (0.2730999999999999 to 0.27310000000000006))
+  velocity (0.0 m/s, -4.431754359542226 m/s (4.431754346200278 to 4.431754372884172))
   mass 0.057 kg
 contact_spring "Touching floor" on "Touching basketball"
   anchor (0.0 m, -0.88 m)
@@ -45,12 +45,12 @@ contact_spring "Touching between" on "Touching basketball" and "Touching tennis 
   law hooke
   stiffness 20000.0 kg/s^2
 body "Stiff top basketball"
-  x (0.4 m, 0.1201 m (0.12009999999999997 to 0.12010000000000001))
-  v (0.0 m/s, -4.431754359542226 m/s (4.431754346200278 to 4.431754372884172))
+  place (0.4 m, 0.1201 m (0.12009999999999997 to 0.12010000000000001))
+  velocity (0.0 m/s, -4.431754359542226 m/s (4.431754346200278 to 4.431754372884172))
   mass 0.6 kg
 body "Stiff top tennis ball"
-  x (0.4 m, 0.2731 m (0.2730999999999999 to 0.27310000000000006))
-  v (0.0 m/s, -4.431754359542226 m/s (4.431754346200278 to 4.431754372884172))
+  place (0.4 m, 0.2731 m (0.2730999999999999 to 0.27310000000000006))
+  velocity (0.0 m/s, -4.431754359542226 m/s (4.431754346200278 to 4.431754372884172))
   mass 0.057 kg
 contact_spring "Stiff top floor" on "Stiff top basketball"
   anchor (0.4 m, -0.88 m)

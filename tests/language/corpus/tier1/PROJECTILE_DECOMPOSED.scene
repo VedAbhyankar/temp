@@ -11,9 +11,9 @@ model error "the uniform field over the flight" uniform_field_model_error(10.19 
 model error "the field's turning over the flight" turning_model_error(40.74 m, earth) by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
 path Ball
   kind constant_acceleration
-  x (0.0 m, 0.0 m)
-  v polar(20 m/s, 45 deg)
-  a (0.0 m/s^2, -surface_pull(earth))
+  place (0.0 m, 0.0 m)
+  velocity polar(20 m/s, 45 deg)
+  acceleration (0.0 m/s^2, -surface_pull(earth))
 
 stop at 2.886 s
 

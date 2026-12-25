@@ -11,17 +11,17 @@ integrator velocity_verlet
 gravitation on
 
 body Earth
-  x (0.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 5.972e+24 kg
   radius 6371000.0 m
 body "Fast probe"
-  x (0.0 m, 6371000.0 m)
-  v (0.0 m/s, 11185.978 m/s)
+  place (0.0 m, 6371000.0 m)
+  velocity (0.0 m/s, 11185.978 m/s)
   mass 1000.0 kg
 body "Slow probe"
-  x (0.0 m, -6371000.0 m)
-  v (0.0 m/s, -10000.0 m/s)
+  place (0.0 m, -6371000.0 m)
+  velocity (0.0 m/s, -10000.0 m/s)
   mass 1000.0 kg
 
 watch w1: "Slow probe".v.y reaches 0.0 m/s

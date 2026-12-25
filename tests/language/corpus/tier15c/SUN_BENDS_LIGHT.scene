@@ -11,12 +11,12 @@ integrator velocity_verlet
 gravitation on
 
 body Sun
-  x (0.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   gm 1.32712440041e+20 m^3/s^2 (1.3271244001099999e+20 to 1.32712440071e+20)
 body Ray
-  x (-20871000000.0 m, 695700000.0 m)
-  v (299792458.0 m/s, 0.0 m/s)
+  place (-20871000000.0 m, 695700000.0 m)
+  velocity (299792458.0 m/s, 0.0 m/s)
   gm 1.0 m^3/s^2
 
 stop at 139.23632461761264 s (exactly)

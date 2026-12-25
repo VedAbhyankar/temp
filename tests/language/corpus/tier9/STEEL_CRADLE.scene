@@ -11,49 +11,49 @@ integrator velocity_verlet
 collisions elastic
 
 body "Rigid 1"
-  x (-1e-05 m, 0.06 m)
-  v (0.5 m/s, 0.0 m/s)
+  place (-1e-05 m, 0.06 m)
+  velocity (0.5 m/s, 0.0 m/s)
   mass 0.0642 kg
   radius 0.0125 m
 body "Rigid 2"
-  x (0.0251 m (0.025099999999999997 to 0.025100000000000008), 0.06 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0251 m (0.025099999999999997 to 0.025100000000000008), 0.06 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.0642 kg
   radius 0.0125 m
 body "Rigid 3"
-  x (0.0502 m (0.050199999999999995 to 0.050200000000000015), 0.06 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0502 m (0.050199999999999995 to 0.050200000000000015), 0.06 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.0642 kg
   radius 0.0125 m
 body "Rigid 4"
-  x (0.0753 m (0.07529999999999999 to 0.07530000000000003), 0.06 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0753 m (0.07529999999999999 to 0.07530000000000003), 0.06 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.0642 kg
   radius 0.0125 m
 body "Rigid 5"
-  x (0.1004 m (0.10039999999999999 to 0.10040000000000003), 0.06 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.1004 m (0.10039999999999999 to 0.10040000000000003), 0.06 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.0642 kg
   radius 0.0125 m
 body "Gaps 1"
-  x (-1e-05 m, 0.03 m)
-  v (0.5 m/s, 0.0 m/s)
+  place (-1e-05 m, 0.03 m)
+  velocity (0.5 m/s, 0.0 m/s)
   mass 0.0642 kg
 body "Gaps 2"
-  x (0.0251 m (0.025099999999999997 to 0.025100000000000008), 0.03 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0251 m (0.025099999999999997 to 0.025100000000000008), 0.03 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.0642 kg
 body "Gaps 3"
-  x (0.0502 m (0.050199999999999995 to 0.050200000000000015), 0.03 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0502 m (0.050199999999999995 to 0.050200000000000015), 0.03 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.0642 kg
 body "Gaps 4"
-  x (0.0753 m (0.07529999999999999 to 0.07530000000000003), 0.03 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0753 m (0.07529999999999999 to 0.07530000000000003), 0.03 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.0642 kg
 body "Gaps 5"
-  x (0.1004 m (0.10039999999999999 to 0.10040000000000003), 0.03 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.1004 m (0.10039999999999999 to 0.10040000000000003), 0.03 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.0642 kg
 contact_spring "Gaps contact 1" on "Gaps 1" and "Gaps 2"
   reach 0.025 m
@@ -76,24 +76,24 @@ contact_spring "Gaps contact 4" on "Gaps 4" and "Gaps 5"
   modulus 109890000000.0 kg/(m s^2)
   radius 0.00625 m
 body "Touching 1"
-  x (-1e-05 m, 0.0 m)
-  v (0.5 m/s, 0.0 m/s)
+  place (-1e-05 m, 0.0 m)
+  velocity (0.5 m/s, 0.0 m/s)
   mass 0.0642 kg
 body "Touching 2"
-  x (0.025 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.025 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.0642 kg
 body "Touching 3"
-  x (0.05 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.05 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.0642 kg
 body "Touching 4"
-  x (0.07500000000000001 m (0.07499999999999998 to 0.07500000000000002), 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.07500000000000001 m (0.07499999999999998 to 0.07500000000000002), 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.0642 kg
 body "Touching 5"
-  x (0.1 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.1 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.0642 kg
 contact_spring "Touching contact 1" on "Touching 1" and "Touching 2"
   reach 0.025 m

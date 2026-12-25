@@ -11,33 +11,33 @@ collisions contact
 
 body "Wool A"
   shape disc 0.05 m
-  x (-0.101 m, 0.3 m)
-  v (4.376814606143569 m/s (4.376814592967017 to 4.376814619320118), 0.0 m/s)
+  place (-0.101 m, 0.3 m)
+  velocity (4.376814606143569 m/s (4.376814592967017 to 4.376814619320118), 0.0 m/s)
   mass 1.0 kg
 body "Wool B"
   shape disc 0.05 m
-  x (0.0 m, 0.3 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.3 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
 body "Glass A"
   shape disc 0.05 m
-  x (-0.101 m, 0.0 m)
-  v (4.376814606143569 m/s (4.376814592967017 to 4.376814619320118), 0.0 m/s)
+  place (-0.101 m, 0.0 m)
+  velocity (4.376814606143569 m/s (4.376814592967017 to 4.376814619320118), 0.0 m/s)
   mass 1.0 kg
 body "Glass B"
   shape disc 0.05 m
-  x (0.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
 body "Hard A"
   shape disc 0.05 m
-  x (-0.101 m, -0.3 m)
-  v (4.376814606143569 m/s (4.376814592967017 to 4.376814619320118), 0.0 m/s)
+  place (-0.101 m, -0.3 m)
+  velocity (4.376814606143569 m/s (4.376814592967017 to 4.376814619320118), 0.0 m/s)
   mass 1.0 kg
 body "Hard B"
   shape disc 0.05 m
-  x (0.0 m, -0.3 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, -0.3 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
 
 restitution between "Wool A" and "Wool B" with 0.5555555555555556

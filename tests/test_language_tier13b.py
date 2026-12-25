@@ -131,7 +131,7 @@ def test_each_example_lowers_to_the_calls_of_its_row(table, word):
 
 
 def test_the_watch_of_proper_time_lowers_to_watch_proper_time_with_the_body_and_the_time():
-    text = (HEADER + 'body "Clock"\n  x (0.0, 0.0) m\n'
+    text = (HEADER + 'body "Clock"\n  place (0.0, 0.0) m\n'
             'watch tau: "Clock".proper_time reaches 1.0 s\nstop at 1e-3 s\n')
     form = lower.lower(text, file="example.scene")
     calls = [call for call in form.calls if call.method == "watch_proper_time"]

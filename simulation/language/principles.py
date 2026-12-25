@@ -1900,7 +1900,7 @@ def _constraints(world):
     for particle in world.particles:
         if particle.held == "by":
             moving = _holds_t(particle.data.get("tree"))
-            rows.append(("holonomic", f"{particle.name}'s place_by", "moves with t (rheonomic): the motor does work, "
+            rows.append(("holonomic", f"{particle.name}'s place = r(q, t)", "moves with t (rheonomic): the motor does work, "
                          "h kept, not E" if moving else "fixed (scleronomic): no work"))
     return _table(("kind", "what", "effect"), rows) or table.keys([("none", "every particle is free")])
 
@@ -2016,7 +2016,7 @@ def drivers(world):
     found = []
     for particle in world.particles:
         if particle.held == "by" and _holds_t(particle.data.get("tree")):
-            found.append((f"motor of {particle.name}'s place_by (holds t)", particle.name))
+            found.append((f"motor of {particle.name}'s place = r(q, t) (holds t)", particle.name))
     for term in world.terms:
         if term.kind == "scheduled field":
             found.append((f"field switched at its moment ({term.label})", term.bodies[0]))
@@ -2205,7 +2205,7 @@ def _assumptions(world, groups=(), scene=None):
     if any(c.kind == "rod" for c in world.constraints):
         rows.append(("idealization", "-", "rod rigid: a push travels at once (infinite speed of sound)"))
     if any(p.held == "by" for p in world.particles):
-        rows.append(("idealization", "-", "place_by an ideal holonomic constraint: frictionless, no work in a "
+        rows.append(("idealization", "-", "place = r(q, t): an ideal holonomic constraint: frictionless, no work in a "
                                           "virtual displacement (d'Alembert)"))
     return _table(("kind", "id", "assumption"), rows)
 

@@ -12,9 +12,9 @@ let pull = surface_pull(earth)
 step 0.001 s
 
 body "Ball, plank lifted 1 cubit"
-  x 0.0 m
-  v 0.0 m/s
-  a pull * (1 / 12)
+  place 0.0 m
+  velocity 0.0 m/s
+  acceleration pull * (1 / 12)
 
 watch w1: "Ball, plank lifted 1 cubit".x reaches (1 / 4) * plank
 watch w2: "Ball, plank lifted 1 cubit".x reaches (1 / 2) * plank
@@ -22,9 +22,9 @@ watch w3: "Ball, plank lifted 1 cubit".x reaches (2 / 3) * plank
 watch w4: "Ball, plank lifted 1 cubit".x reaches (3 / 4) * plank
 watch w5: "Ball, plank lifted 1 cubit".x reaches plank
 body "Ball, plank lifted 2 cubits"
-  x 0.0 m
-  v 0.0 m/s
-  a pull * (2 / 12)
+  place 0.0 m
+  velocity 0.0 m/s
+  acceleration pull * (2 / 12)
 
 watch w6: "Ball, plank lifted 2 cubits".x reaches (1 / 4) * plank
 watch w7: "Ball, plank lifted 2 cubits".x reaches (1 / 2) * plank
@@ -32,9 +32,9 @@ watch w8: "Ball, plank lifted 2 cubits".x reaches (2 / 3) * plank
 watch w9: "Ball, plank lifted 2 cubits".x reaches (3 / 4) * plank
 watch w10: "Ball, plank lifted 2 cubits".x reaches plank
 body "Ball, folio 107v's plane (60 in 2100 punti)"
-  x 0.0 m
-  v 0.0 m/s
-  a pull * (60 / 2100)
+  place 0.0 m
+  velocity 0.0 m/s
+  acceleration pull * (60 / 2100)
 
 watch w11: "Ball, folio 107v's plane (60 in 2100 punti)".x reaches 32 * punto
 watch w12: "Ball, folio 107v's plane (60 in 2100 punti)".x reaches 130 * punto

@@ -13,13 +13,13 @@ position_correction projection
 
 body "Heavy weight"
   shape disc 0.02 m
-  x (-0.05 m, -1.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (-0.05 m, -1.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.51 kg
 body "Light weight"
   shape disc 0.02 m
-  x (0.05 m, -1.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.05 m, -1.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.5 kg
 pulley String between "Heavy weight" and "Light weight"
   axle (0.0 m, 0.0 m)

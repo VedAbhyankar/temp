@@ -10,14 +10,14 @@ planet earth
 step 0.001 s
 path "Ship's mast foot"
   kind constant_acceleration
-  x (0.0 m, 0.0 m)
-  v (5.0 m/s, 0.0 m/s)
-  a (0.0 m/s^2, 0.0 m/s^2)
+  place (0.0 m, 0.0 m)
+  velocity (5.0 m/s, 0.0 m/s)
+  acceleration (0.0 m/s^2, 0.0 m/s^2)
 
 body "Stone from the masthead"
   mass 1.0 kg
-  x (0.0 m, 20.0 m)
-  v (5.0 m/s, 0.0 m/s)
+  place (0.0 m, 20.0 m)
+  velocity (5.0 m/s, 0.0 m/s)
 
 watch w1: "Stone from the masthead".y reaches 0.0 m
 stop when w1

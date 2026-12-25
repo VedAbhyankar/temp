@@ -1,2 +1,2 @@
-E203_watch_colon.scene:2:15-18: error E203: in a watch, a label is followed by a colon; found Ball after the label landing.
+E203_watch_colon.scene:2:15-18: error E203: in a watch, a label is followed by a colon; found Ball after the label landing (rule 4.4).
   help: write watch landing: Ball.x reaches 0 m.

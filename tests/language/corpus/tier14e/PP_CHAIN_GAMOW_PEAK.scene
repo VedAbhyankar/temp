@@ -9,8 +9,8 @@ axes 2
 step 1.0 s
 
 body p
-  x (0.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1.6726219237e-27 kg
 
 stop at 1.0 s

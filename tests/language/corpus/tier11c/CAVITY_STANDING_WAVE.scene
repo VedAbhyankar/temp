@@ -34,8 +34,8 @@ probe "cold 2" on line
 probe "cold 3" on line
   place 0.18375 m (exactly)
 body "Probe charge"
-  x 0.030625 m
-  v 0.0 m/s
-  a 0.0 m/s^2
+  place 0.030625 m
+  velocity 0.0 m/s
+  acceleration 0.0 m/s^2
 
 stop at 5e-09 s

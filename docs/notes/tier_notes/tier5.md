@@ -2624,7 +2624,8 @@ range of $\pm 2.1 \times  10^{24} \mathrm{J}$. The system's mechanical energy ho
 throughout.
 
 ::: figure energy-exchange
-{{svg:tier5.energy_exchange}} The energy the visitor gives the Earth and the Moon, from a run of `THREE_BODY_CAPTURE`.
+{{svg:tier5.energy_exchange}}
+The energy the visitor gives the Earth and the Moon, from a run of `THREE_BODY_CAPTURE`.
 Each energy's change from its start, in units of $10^{25} \mathrm{J}$, against time in days, from 0 to 45. The visitor's
 two-body energy about the Earth (solid) falls as the Moon's pull takes the visitor in. The Earth–Moon pair's energy
 (solid) rises by nearly the same amount. Their sum (dashed) differs from zero by the change of the visitor's energy of

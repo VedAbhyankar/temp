@@ -4,8 +4,8 @@ tier 0
 step 0.001 s
 
 body Ball
-  x 20.0 m
-  a -9.8 m/s^2
+  place 20.0 m
+  acceleration -9.8 m/s^2
 
 watch landing Ball.x reaches 0.0 m
 stop when landing

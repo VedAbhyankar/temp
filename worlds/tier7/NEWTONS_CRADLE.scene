@@ -11,28 +11,28 @@ collisions contact
 
 body "Disc 1"
   shape disc 0.1 m
-  x (-0.3 m, 0.0 m)
-  v (1.0 m/s, 0.0 m/s)
+  place (-0.3 m, 0.0 m)
+  velocity (1.0 m/s, 0.0 m/s)
   mass 1.0 kg
 body "Disc 2"
   shape disc 0.1 m
-  x (0.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
 body "Disc 3"
   shape disc 0.1 m
-  x (0.202 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.202 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
 body "Disc 4"
   shape disc 0.1 m
-  x (0.404 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.404 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
 body "Disc 5"
   shape disc 0.1 m
-  x (0.606 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.606 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
 
 restitution 1.0

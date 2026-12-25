@@ -26,13 +26,13 @@ coordinate stretch
   rate 0 m/s
 particle Bead1
   mass m_spring / 2
-  place_by (rest / 3 + shift1, 0 m)
+  place = (rest / 3 + shift1, 0 m)
 particle Bead2
   mass m_spring / 2
-  place_by (2 * rest / 3 + shift2, 0 m)
+  place = (2 * rest / 3 + shift2, 0 m)
 particle Load
   mass mass
-  place_by (rest + stretch, 0 m)
-potential segment1 3 / 2 * stiffness * shift1^2 + 27 / 4 * cubic * shift1^4
-potential segment2 3 / 2 * stiffness * (shift2 - shift1)^2 + 27 / 4 * cubic * (shift2 - shift1)^4
-potential segment3 3 / 2 * stiffness * (stretch - shift2)^2 + 27 / 4 * cubic * (stretch - shift2)^4
+  place = (rest + stretch, 0 m)
+potential segment1 = 3 / 2 * stiffness * shift1^2 + 27 / 4 * cubic * shift1^4
+potential segment2 = 3 / 2 * stiffness * (shift2 - shift1)^2 + 27 / 4 * cubic * (shift2 - shift1)^4
+potential segment3 = 3 / 2 * stiffness * (stretch - shift2)^2 + 27 / 4 * cubic * (stretch - shift2)^4
