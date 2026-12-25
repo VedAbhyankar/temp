@@ -1,0 +1,3037 @@
+{
+  "kind": "artifact",
+  "engine": {
+    "commit": "6e52ca1fc24cd6c6ffc2786b37792b32d3a3e892",
+    "engine_sha256": "be34270fe41fc82b044726ba34490d5c008ba312dd35b22262149ebcdd619b71"
+  },
+  "form": {
+    "source": {
+      "path": "worlds/showcase/A_SLOWER_LIGHT.scene",
+      "sha256": "d27e91d4ddc6f6b34a84ca89049a9fb4811ccacb8fef4f22af63d354ddd0f6f5",
+      "parts": []
+    },
+    "header": {
+      "title": {
+        "text": "A slower light: rods and clocks where c is 20 m/s"
+      },
+      "description": {
+        "text": "Einstein's construction in a universe whose light moves at 20 m/s. A lattice of metre rods stands in the lab with a clock at every node, the clocks set by light signals. A second lattice of metre rods and clocks, built and set the same way in its own frame, is pushed by a smooth ramp of energy from rest to 0.8 c and passes above the first. The film sets the lattices as they are in the lab beside what an observer sees by the light that reaches her: every corner where its light left it, its colour shifted by the Doppler factor and scaled by it. In the lab the moving rods are shorter by 1/gamma = 0.6 and its clocks, read at one lab time, are set apart by v x / c^2; in the light the moving lattice is turned rather than shortened (Terrell, 1959; Penrose, 1959). The last shot rides the moving lattice: the lab lattice crowds forward by the aberration of light."
+      },
+      "no_evidence": {
+        "text": "an alternate universe: light in vacuum moves at 299 792 458 m/s; the ramp is a smooth potential standing for the work of whatever pushes the lattice"
+      }
+    },
+    "tier": {
+      "stated": "13b",
+      "needed": "11c",
+      "uses": [
+        {
+          "word": "theory",
+          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:9:1-15",
+          "tier": "10",
+          "assumption": "A10.1"
+        },
+        {
+          "word": "speed_of_light",
+          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:10:1-22",
+          "tier": "11c",
+          "assumption": "A13.25"
+        },
+        {
+          "word": "particle",
+          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:12:1-1",
+          "tier": "10",
+          "assumption": "A10.1"
+        },
+        {
+          "word": "particle",
+          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:16:1-1",
+          "tier": "10",
+          "assumption": "A10.1"
+        },
+        {
+          "word": "potential",
+          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:20:1-142",
+          "tier": "10",
+          "assumption": "A10.15"
+        }
+      ]
+    },
+    "axes": 3,
+    "params": [],
+    "calls": [
+      {
+        "method": "set_axes",
+        "phase": 2,
+        "word": "axes",
+        "span": "worlds/showcase/A_SLOWER_LIGHT.scene:7:1-7",
+        "args": {
+          "axes": {
+            "value": {
+              "count": 3
+            },
+            "cause": "3",
+            "span": "worlds/showcase/A_SLOWER_LIGHT.scene:7:6-6"
+          }
+        }
+      },
+      {
+        "method": "set_step_size",
+        "phase": 2,
+        "word": "step",
+        "span": "worlds/showcase/A_SLOWER_LIGHT.scene:8:1-12",
+        "args": {
+          "dt": {
+            "value": {
+              "quantity": [
+                "0.01",
+                "0.009999999999999998",
+                "0.010000000000000002"
+              ],
+              "dimension": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ],
+              "angle": 0
+            },
+            "cause": "0.01 s",
+            "span": "worlds/showcase/A_SLOWER_LIGHT.scene:8:6-11"
+          }
+        }
+      },
+      {
+        "method": "set_speed_of_light",
+        "phase": 2,
+        "word": "speed_of_light",
+        "span": "worlds/showcase/A_SLOWER_LIGHT.scene:10:1-22",
+        "args": {
+          "c": {
+            "value": {
+              "quantity": [
+                "20.0",
+                "20.0",
+                "20.0"
+              ],
+              "dimension": [
+                1,
+                -1,
+                0,
+                0,
+                0
+              ],
+              "angle": 0
+            },
+            "cause": "20 m/s",
+            "span": "worlds/showcase/A_SLOWER_LIGHT.scene:10:16-21"
+          }
+        }
+      },
+      {
+        "method": "add_action_system",
+        "phase": 3,
+        "word": "particle",
+        "span": "worlds/showcase/A_SLOWER_LIGHT.scene:9:1-15",
+        "args": {
+          "name": {
+            "value": {
+              "text": "world"
+            }
+          },
+          "system": {
+            "value": {
+              "build": {
+                "builder": "simulation.action_world.build",
+                "args": {
+                  "text": {
+                    "text": "{\"theory\": \"special\", \"axes\": 3, \"bends\": [], \"particles\": [{\"name\": \"Lattice\", \"place\": {\"vector\": [{\"quantity\": [\"0.0\", \"0.0\", \"0.0\"], \"dimension\": [1, 0, 0, 0, 0], \"angle\": 0}, {\"quantity\": [\"0.0\", \"0.0\", \"0.0\"], \"dimension\": [1, 0, 0, 0, 0], \"angle\": 0}, {\"quantity\": [\"0.0\", \"0.0\", \"0.0\"], \"dimension\": [1, 0, 0, 0, 0], \"angle\": 0}]}, \"velocity\": {\"vector\": [{\"quantity\": [\"0.0\", \"0.0\", \"0.0\"], \"dimension\": [1, -1, 0, 0, 0], \"angle\": 0}, {\"quantity\": [\"0.0\", \"0.0\", \"0.0\"], \"dimension\": [1, -1, 0, 0, 0], \"angle\": 0}, {\"quantity\": [\"0.0\", \"0.0\", \"0.0\"], \"dimension\": [1, -1, 0, 0, 0], \"angle\": 0}]}, \"mass\": {\"quantity\": [\"1000000.0\", \"1000000.0\", \"1000000.0\"], \"dimension\": [0, 0, 1, 0, 0], \"angle\": 0}, \"held\": \"\", \"data\": {}}, {\"name\": \"Rods\", \"place\": {\"vector\": [{\"quantity\": [\"-34.0\", \"-34.0\", \"-34.0\"], \"dimension\": [1, 0, 0, 0, 0], \"angle\": 0}, {\"quantity\": [\"0.0\", \"0.0\", \"0.0\"], \"dimension\": [1, 0, 0, 0, 0], \"angle\": 0}, {\"quantity\": [\"1.3\", \"1.2999999999999998\", \"1.3000000000000003\"], \"dimension\": [1, 0, 0, 0, 0], \"angle\": 0}]}, \"velocity\": {\"vector\": [{\"quantity\": [\"0.0\", \"0.0\", \"0.0\"], \"dimension\": [1, -1, 0, 0, 0], \"angle\": 0}, {\"quantity\": [\"0.0\", \"0.0\", \"0.0\"], \"dimension\": [1, -1, 0, 0, 0], \"angle\": 0}, {\"quantity\": [\"0.0\", \"0.0\", \"0.0\"], \"dimension\": [1, -1, 0, 0, 0], \"angle\": 0}]}, \"mass\": {\"quantity\": [\"1.0\", \"1.0\", \"1.0\"], \"dimension\": [0, 0, 1, 0, 0], \"angle\": 0}, \"held\": \"\", \"data\": {}}], \"coordinates\": [], \"constants\": [{\"quantity\": [\"290.87\", \"290.86999999999995\", \"290.87000000000006\"], \"dimension\": [2, -2, 1, 0, 0], \"angle\": 0}, {\"vector\": [{\"quantity\": [\"0.4\", \"0.39999999999999997\", \"0.4000000000000001\"], \"dimension\": [-1, 0, 0, 0, 0], \"angle\": 0}, {\"quantity\": [\"0.0\", \"0.0\", \"0.0\"], \"dimension\": [-1, 0, 0, 0, 0], \"angle\": 0}, {\"quantity\": [\"0.0\", \"0.0\", \"0.0\"], \"dimension\": [-1, 0, 0, 0, 0], \"angle\": 0}]}, {\"quantity\": [\"11.2\", \"11.199999999999998\", \"11.200000000000001\"], \"dimension\": [0, 0, 0, 0, 0], \"angle\": 0}, {\"quantity\": [\"1.0\", \"1.0\", \"1.0\"], \"dimension\": [0, 0, 0, 0, 0], \"angle\": 0}, {\"vector\": [{\"quantity\": [\"0.4\", \"0.39999999999999997\", \"0.4000000000000001\"], \"dimension\": [-1, 0, 0, 0, 0], \"angle\": 0}, {\"quantity\": [\"0.0\", \"0.0\", \"0.0\"], \"dimension\": [-1, 0, 0, 0, 0], \"angle\": 0}, {\"quantity\": [\"0.0\", \"0.0\", \"0.0\"], \"dimension\": [-1, 0, 0, 0, 0], \"angle\": 0}]}, {\"quantity\": [\"11.2\", \"11.199999999999998\", \"11.200000000000001\"], \"dimension\": [0, 0, 0, 0, 0], \"angle\": 0}, {\"quantity\": [\"-1.0\", \"-1.0\", \"-1.0\"], \"dimension\": [0, 0, 0, 0, 0], \"angle\": 0}], \"anchors\": [], \"terms\": [{\"kind\": \"potential\", \"label\": \"ride_rods\", \"bodies\": [], \"data\": {\"tree\": {\"tree\": {\"op\": \"*\", \"a\": {\"op\": \"/\", \"a\": {\"op\": \"*\", \"a\": {\"c\": 0}, \"b\": {\"call\": \"exp\", \"args\": [{\"op\": \"+\", \"a\": {\"call\": \"dot\", \"args\": [{\"c\": 1}, {\"place\": \"Rods\"}]}, \"b\": {\"c\": 2}}]}}, \"b\": {\"op\": \"+\", \"a\": {\"c\": 3}, \"b\": {\"call\": \"exp\", \"args\": [{\"op\": \"+\", \"a\": {\"call\": \"dot\", \"args\": [{\"c\": 4}, {\"place\": \"Rods\"}]}, \"b\": {\"c\": 5}}]}}}, \"b\": {\"c\": 6}}}}}, {\"kind\": \"speed of light\", \"label\": \"the speed of light of this world\", \"bodies\": [], \"data\": {\"c\": {\"quantity\": [\"20.0\", \"20.0\", \"20.0\"], \"dimension\": [1, -1, 0, 0, 0], \"angle\": 0}}}], \"constraints\": [], \"nonvariational\": [], \"subsystems\": [], \"precision\": null, \"integrator\": null}"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "method": "stop_at_time",
+        "phase": 6,
+        "word": "stop",
+        "span": "worlds/showcase/A_SLOWER_LIGHT.scene:22:1-12",
+        "args": {
+          "time": {
+            "value": {
+              "quantity": [
+                "6.0",
+                "6.0",
+                "6.0"
+              ],
+              "dimension": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ],
+              "angle": 0
+            },
+            "cause": "6 s",
+            "span": "worlds/showcase/A_SLOWER_LIGHT.scene:22:9-11"
+          }
+        }
+      }
+    ],
+    "watches": [],
+    "questions": [],
+    "defaults": [
+      {
+        "construct": "collisions",
+        "slot": "kind",
+        "value": {
+          "word": "none"
+        },
+        "assumption": "A4.4",
+        "sentence": "kind none, the Scene's default"
+      },
+      {
+        "construct": "frame",
+        "slot": "turning",
+        "value": {
+          "switch": "off"
+        },
+        "assumption": "A6.13",
+        "sentence": "turning off, the Scene's default"
+      },
+      {
+        "construct": "gravitation",
+        "slot": "switch",
+        "value": {
+          "switch": "off"
+        },
+        "assumption": "A5.1",
+        "sentence": "switch off, the Scene's default"
+      },
+      {
+        "construct": "gravity_at_light_speed",
+        "slot": "gravity_at_light_speed",
+        "value": {
+          "switch": "off"
+        },
+        "assumption": "A13.30",
+        "sentence": "gravity_at_light_speed off, the Scene's default"
+      },
+      {
+        "construct": "integrator",
+        "slot": "integrator",
+        "value": {
+          "word": "implicit-midpoint"
+        },
+        "assumption": "A10.9",
+        "sentence": "integrator implicit_midpoint, the world's own: M depends on q"
+      },
+      {
+        "construct": "metric",
+        "slot": "metric",
+        "value": {
+          "word": "euclidean"
+        },
+        "assumption": "A1.3",
+        "sentence": "metric euclidean, the Scene's default"
+      },
+      {
+        "construct": "planet",
+        "slot": "planet",
+        "value": {
+          "word": "none"
+        },
+        "assumption": "A5.27",
+        "sentence": "planet none, the Scene's default"
+      },
+      {
+        "construct": "relativity",
+        "slot": "relativity",
+        "value": {
+          "switch": "off"
+        },
+        "assumption": "A13.19",
+        "sentence": "relativity off, the Scene's default"
+      },
+      {
+        "construct": "solver",
+        "slot": "solver",
+        "value": {
+          "word": "tier 7"
+        },
+        "assumption": "A7.5",
+        "sentence": "solver tier_7, the Scene's default"
+      }
+    ],
+    "film": {
+      "fps": 30,
+      "size": [
+        1920,
+        1080
+      ],
+      "shots": [
+        {
+          "layout": "space",
+          "from": {
+            "quantity": [
+              "0.0",
+              "0.0",
+              "0.0"
+            ],
+            "dimension": [
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            "angle": 0
+          },
+          "to": {
+            "quantity": [
+              "6.0",
+              "6.0",
+              "6.0"
+            ],
+            "dimension": [
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            "angle": 0
+          },
+          "seconds": "26.0",
+          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:25:1-1",
+          "view": {
+            "frame": {
+              "from": {
+                "kind": "lab"
+              },
+              "to": null
+            },
+            "split": null,
+            "camera": [
+              {
+                "move": "orbit",
+                "around": {
+                  "point": [
+                    -3.0,
+                    1.0,
+                    1.0
+                  ]
+                },
+                "radius": 24.0,
+                "from": -0.24434609527920614,
+                "to": -0.03490658503988659,
+                "elevation": [
+                  0.3490658503988659,
+                  0.20943951023931953
+                ]
+              }
+            ],
+            "ease": "in_out",
+            "table": null,
+            "plot": null,
+            "seen": {
+              "at": {
+                "point": [
+                  0.0,
+                  -10.0,
+                  3.4
+                ]
+              },
+              "offset": null,
+              "toward": [
+                0.0,
+                60.0,
+                -14.0
+              ],
+              "fov": 1.4660765716752369
+            },
+            "boxes": {
+              "Lattice": [
+                12.0,
+                0.05,
+                0.05
+              ],
+              "Rods": [
+                6.0,
+                0.05,
+                0.05
+              ]
+            },
+            "parts": [
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "material": "concrete",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  12.0,
+                  0.05,
+                  0.05
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  0.0,
+                  1.0,
+                  0.0
+                ],
+                "material": "concrete",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  12.0,
+                  0.05,
+                  0.05
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  0.0,
+                  2.0,
+                  0.0
+                ],
+                "material": "concrete",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  12.0,
+                  0.05,
+                  0.05
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  -6.0,
+                  1.0,
+                  0.0
+                ],
+                "material": "concrete",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.05,
+                  2.0,
+                  0.05
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  -6.0,
+                  0.0,
+                  0.0
+                ],
+                "material": "dark",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  -6.0,
+                  1.0,
+                  0.0
+                ],
+                "material": "dark",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  -6.0,
+                  2.0,
+                  0.0
+                ],
+                "material": "dark",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  -6.0,
+                  0.0,
+                  0.16
+                ],
+                "material": "concrete",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.03,
+                  0.03,
+                  0.32
+                ]
+              },
+              {
+                "kind": "dial",
+                "body": "Lattice",
+                "at": [
+                  -6.0,
+                  -0.08,
+                  0.62
+                ],
+                "material": "dark",
+                "windows": false,
+                "lamps": false,
+                "radius": 0.3,
+                "turn": 1.0
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  -5.0,
+                  1.0,
+                  0.0
+                ],
+                "material": "concrete",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.05,
+                  2.0,
+                  0.05
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  -5.0,
+                  0.0,
+                  0.0
+                ],
+                "material": "dark",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  -5.0,
+                  1.0,
+                  0.0
+                ],
+                "material": "dark",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  -5.0,
+                  2.0,
+                  0.0
+                ],
+                "material": "dark",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  -5.0,
+                  0.0,
+                  0.16
+                ],
+                "material": "concrete",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.03,
+                  0.03,
+                  0.32
+                ]
+              },
+              {
+                "kind": "dial",
+                "body": "Lattice",
+                "at": [
+                  -5.0,
+                  -0.08,
+                  0.62
+                ],
+                "material": "dark",
+                "windows": false,
+                "lamps": false,
+                "radius": 0.3,
+                "turn": 1.0
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  -4.0,
+                  1.0,
+                  0.0
+                ],
+                "material": "concrete",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.05,
+                  2.0,
+                  0.05
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  -4.0,
+                  0.0,
+                  0.0
+                ],
+                "material": "dark",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  -4.0,
+                  1.0,
+                  0.0
+                ],
+                "material": "dark",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  -4.0,
+                  2.0,
+                  0.0
+                ],
+                "material": "dark",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  -4.0,
+                  0.0,
+                  0.16
+                ],
+                "material": "concrete",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.03,
+                  0.03,
+                  0.32
+                ]
+              },
+              {
+                "kind": "dial",
+                "body": "Lattice",
+                "at": [
+                  -4.0,
+                  -0.08,
+                  0.62
+                ],
+                "material": "dark",
+                "windows": false,
+                "lamps": false,
+                "radius": 0.3,
+                "turn": 1.0
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  -3.0,
+                  1.0,
+                  0.0
+                ],
+                "material": "concrete",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.05,
+                  2.0,
+                  0.05
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  -3.0,
+                  0.0,
+                  0.0
+                ],
+                "material": "dark",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  -3.0,
+                  1.0,
+                  0.0
+                ],
+                "material": "dark",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  -3.0,
+                  2.0,
+                  0.0
+                ],
+                "material": "dark",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  -3.0,
+                  0.0,
+                  0.16
+                ],
+                "material": "concrete",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.03,
+                  0.03,
+                  0.32
+                ]
+              },
+              {
+                "kind": "dial",
+                "body": "Lattice",
+                "at": [
+                  -3.0,
+                  -0.08,
+                  0.62
+                ],
+                "material": "dark",
+                "windows": false,
+                "lamps": false,
+                "radius": 0.3,
+                "turn": 1.0
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  -2.0,
+                  1.0,
+                  0.0
+                ],
+                "material": "concrete",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.05,
+                  2.0,
+                  0.05
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  -2.0,
+                  0.0,
+                  0.0
+                ],
+                "material": "dark",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  -2.0,
+                  1.0,
+                  0.0
+                ],
+                "material": "dark",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  -2.0,
+                  2.0,
+                  0.0
+                ],
+                "material": "dark",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  -2.0,
+                  0.0,
+                  0.16
+                ],
+                "material": "concrete",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.03,
+                  0.03,
+                  0.32
+                ]
+              },
+              {
+                "kind": "dial",
+                "body": "Lattice",
+                "at": [
+                  -2.0,
+                  -0.08,
+                  0.62
+                ],
+                "material": "dark",
+                "windows": false,
+                "lamps": false,
+                "radius": 0.3,
+                "turn": 1.0
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  -1.0,
+                  1.0,
+                  0.0
+                ],
+                "material": "concrete",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.05,
+                  2.0,
+                  0.05
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  -1.0,
+                  0.0,
+                  0.0
+                ],
+                "material": "dark",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  -1.0,
+                  1.0,
+                  0.0
+                ],
+                "material": "dark",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  -1.0,
+                  2.0,
+                  0.0
+                ],
+                "material": "dark",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  -1.0,
+                  0.0,
+                  0.16
+                ],
+                "material": "concrete",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.03,
+                  0.03,
+                  0.32
+                ]
+              },
+              {
+                "kind": "dial",
+                "body": "Lattice",
+                "at": [
+                  -1.0,
+                  -0.08,
+                  0.62
+                ],
+                "material": "dark",
+                "windows": false,
+                "lamps": false,
+                "radius": 0.3,
+                "turn": 1.0
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  0.0,
+                  1.0,
+                  0.0
+                ],
+                "material": "concrete",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.05,
+                  2.0,
+                  0.05
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "material": "dark",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  0.0,
+                  1.0,
+                  0.0
+                ],
+                "material": "dark",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  0.0,
+                  2.0,
+                  0.0
+                ],
+                "material": "dark",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  0.0,
+                  0.0,
+                  0.16
+                ],
+                "material": "concrete",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.03,
+                  0.03,
+                  0.32
+                ]
+              },
+              {
+                "kind": "dial",
+                "body": "Lattice",
+                "at": [
+                  0.0,
+                  -0.08,
+                  0.62
+                ],
+                "material": "dark",
+                "windows": false,
+                "lamps": false,
+                "radius": 0.3,
+                "turn": 1.0
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  1.0,
+                  1.0,
+                  0.0
+                ],
+                "material": "concrete",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.05,
+                  2.0,
+                  0.05
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  1.0,
+                  0.0,
+                  0.0
+                ],
+                "material": "dark",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  1.0,
+                  1.0,
+                  0.0
+                ],
+                "material": "dark",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  1.0,
+                  2.0,
+                  0.0
+                ],
+                "material": "dark",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  1.0,
+                  0.0,
+                  0.16
+                ],
+                "material": "concrete",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.03,
+                  0.03,
+                  0.32
+                ]
+              },
+              {
+                "kind": "dial",
+                "body": "Lattice",
+                "at": [
+                  1.0,
+                  -0.08,
+                  0.62
+                ],
+                "material": "dark",
+                "windows": false,
+                "lamps": false,
+                "radius": 0.3,
+                "turn": 1.0
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  2.0,
+                  1.0,
+                  0.0
+                ],
+                "material": "concrete",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.05,
+                  2.0,
+                  0.05
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  2.0,
+                  0.0,
+                  0.0
+                ],
+                "material": "dark",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  2.0,
+                  1.0,
+                  0.0
+                ],
+                "material": "dark",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  2.0,
+                  2.0,
+                  0.0
+                ],
+                "material": "dark",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  2.0,
+                  0.0,
+                  0.16
+                ],
+                "material": "concrete",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.03,
+                  0.03,
+                  0.32
+                ]
+              },
+              {
+                "kind": "dial",
+                "body": "Lattice",
+                "at": [
+                  2.0,
+                  -0.08,
+                  0.62
+                ],
+                "material": "dark",
+                "windows": false,
+                "lamps": false,
+                "radius": 0.3,
+                "turn": 1.0
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  3.0,
+                  1.0,
+                  0.0
+                ],
+                "material": "concrete",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.05,
+                  2.0,
+                  0.05
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  3.0,
+                  0.0,
+                  0.0
+                ],
+                "material": "dark",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  3.0,
+                  1.0,
+                  0.0
+                ],
+                "material": "dark",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  3.0,
+                  2.0,
+                  0.0
+                ],
+                "material": "dark",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  3.0,
+                  0.0,
+                  0.16
+                ],
+                "material": "concrete",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.03,
+                  0.03,
+                  0.32
+                ]
+              },
+              {
+                "kind": "dial",
+                "body": "Lattice",
+                "at": [
+                  3.0,
+                  -0.08,
+                  0.62
+                ],
+                "material": "dark",
+                "windows": false,
+                "lamps": false,
+                "radius": 0.3,
+                "turn": 1.0
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  4.0,
+                  1.0,
+                  0.0
+                ],
+                "material": "concrete",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.05,
+                  2.0,
+                  0.05
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  4.0,
+                  0.0,
+                  0.0
+                ],
+                "material": "dark",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  4.0,
+                  1.0,
+                  0.0
+                ],
+                "material": "dark",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  4.0,
+                  2.0,
+                  0.0
+                ],
+                "material": "dark",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  4.0,
+                  0.0,
+                  0.16
+                ],
+                "material": "concrete",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.03,
+                  0.03,
+                  0.32
+                ]
+              },
+              {
+                "kind": "dial",
+                "body": "Lattice",
+                "at": [
+                  4.0,
+                  -0.08,
+                  0.62
+                ],
+                "material": "dark",
+                "windows": false,
+                "lamps": false,
+                "radius": 0.3,
+                "turn": 1.0
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  5.0,
+                  1.0,
+                  0.0
+                ],
+                "material": "concrete",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.05,
+                  2.0,
+                  0.05
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  5.0,
+                  0.0,
+                  0.0
+                ],
+                "material": "dark",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  5.0,
+                  1.0,
+                  0.0
+                ],
+                "material": "dark",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  5.0,
+                  2.0,
+                  0.0
+                ],
+                "material": "dark",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  5.0,
+                  0.0,
+                  0.16
+                ],
+                "material": "concrete",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.03,
+                  0.03,
+                  0.32
+                ]
+              },
+              {
+                "kind": "dial",
+                "body": "Lattice",
+                "at": [
+                  5.0,
+                  -0.08,
+                  0.62
+                ],
+                "material": "dark",
+                "windows": false,
+                "lamps": false,
+                "radius": 0.3,
+                "turn": 1.0
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  6.0,
+                  1.0,
+                  0.0
+                ],
+                "material": "concrete",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.05,
+                  2.0,
+                  0.05
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  6.0,
+                  0.0,
+                  0.0
+                ],
+                "material": "dark",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  6.0,
+                  1.0,
+                  0.0
+                ],
+                "material": "dark",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  6.0,
+                  2.0,
+                  0.0
+                ],
+                "material": "dark",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Lattice",
+                "at": [
+                  6.0,
+                  0.0,
+                  0.16
+                ],
+                "material": "concrete",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.03,
+                  0.03,
+                  0.32
+                ]
+              },
+              {
+                "kind": "dial",
+                "body": "Lattice",
+                "at": [
+                  6.0,
+                  -0.08,
+                  0.62
+                ],
+                "material": "dark",
+                "windows": false,
+                "lamps": false,
+                "radius": 0.3,
+                "turn": 1.0
+              },
+              {
+                "kind": "box",
+                "body": "Rods",
+                "at": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "material": "blue",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  6.0,
+                  0.05,
+                  0.05
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Rods",
+                "at": [
+                  0.0,
+                  1.0,
+                  0.0
+                ],
+                "material": "blue",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  6.0,
+                  0.05,
+                  0.05
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Rods",
+                "at": [
+                  0.0,
+                  2.0,
+                  0.0
+                ],
+                "material": "blue",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  6.0,
+                  0.05,
+                  0.05
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Rods",
+                "at": [
+                  -3.0,
+                  1.0,
+                  0.0
+                ],
+                "material": "blue",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.05,
+                  2.0,
+                  0.05
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Rods",
+                "at": [
+                  -3.0,
+                  0.0,
+                  0.0
+                ],
+                "material": "blue",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Rods",
+                "at": [
+                  -3.0,
+                  1.0,
+                  0.0
+                ],
+                "material": "blue",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Rods",
+                "at": [
+                  -3.0,
+                  2.0,
+                  0.0
+                ],
+                "material": "blue",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Rods",
+                "at": [
+                  -3.0,
+                  0.0,
+                  0.16
+                ],
+                "material": "blue",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.03,
+                  0.03,
+                  0.32
+                ]
+              },
+              {
+                "kind": "dial",
+                "body": "Rods",
+                "at": [
+                  -3.0,
+                  -0.08,
+                  0.62
+                ],
+                "material": "blue",
+                "windows": false,
+                "lamps": false,
+                "radius": 0.3,
+                "turn": 1.0
+              },
+              {
+                "kind": "box",
+                "body": "Rods",
+                "at": [
+                  -2.0,
+                  1.0,
+                  0.0
+                ],
+                "material": "blue",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.05,
+                  2.0,
+                  0.05
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Rods",
+                "at": [
+                  -2.0,
+                  0.0,
+                  0.0
+                ],
+                "material": "blue",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Rods",
+                "at": [
+                  -2.0,
+                  1.0,
+                  0.0
+                ],
+                "material": "blue",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Rods",
+                "at": [
+                  -2.0,
+                  2.0,
+                  0.0
+                ],
+                "material": "blue",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Rods",
+                "at": [
+                  -2.0,
+                  0.0,
+                  0.16
+                ],
+                "material": "blue",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.03,
+                  0.03,
+                  0.32
+                ]
+              },
+              {
+                "kind": "dial",
+                "body": "Rods",
+                "at": [
+                  -2.0,
+                  -0.08,
+                  0.62
+                ],
+                "material": "blue",
+                "windows": false,
+                "lamps": false,
+                "radius": 0.3,
+                "turn": 1.0
+              },
+              {
+                "kind": "box",
+                "body": "Rods",
+                "at": [
+                  -1.0,
+                  1.0,
+                  0.0
+                ],
+                "material": "blue",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.05,
+                  2.0,
+                  0.05
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Rods",
+                "at": [
+                  -1.0,
+                  0.0,
+                  0.0
+                ],
+                "material": "blue",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Rods",
+                "at": [
+                  -1.0,
+                  1.0,
+                  0.0
+                ],
+                "material": "blue",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Rods",
+                "at": [
+                  -1.0,
+                  2.0,
+                  0.0
+                ],
+                "material": "blue",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Rods",
+                "at": [
+                  -1.0,
+                  0.0,
+                  0.16
+                ],
+                "material": "blue",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.03,
+                  0.03,
+                  0.32
+                ]
+              },
+              {
+                "kind": "dial",
+                "body": "Rods",
+                "at": [
+                  -1.0,
+                  -0.08,
+                  0.62
+                ],
+                "material": "blue",
+                "windows": false,
+                "lamps": false,
+                "radius": 0.3,
+                "turn": 1.0
+              },
+              {
+                "kind": "box",
+                "body": "Rods",
+                "at": [
+                  0.0,
+                  1.0,
+                  0.0
+                ],
+                "material": "blue",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.05,
+                  2.0,
+                  0.05
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Rods",
+                "at": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "material": "blue",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Rods",
+                "at": [
+                  0.0,
+                  1.0,
+                  0.0
+                ],
+                "material": "blue",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Rods",
+                "at": [
+                  0.0,
+                  2.0,
+                  0.0
+                ],
+                "material": "blue",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Rods",
+                "at": [
+                  0.0,
+                  0.0,
+                  0.16
+                ],
+                "material": "blue",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.03,
+                  0.03,
+                  0.32
+                ]
+              },
+              {
+                "kind": "dial",
+                "body": "Rods",
+                "at": [
+                  0.0,
+                  -0.08,
+                  0.62
+                ],
+                "material": "blue",
+                "windows": false,
+                "lamps": false,
+                "radius": 0.3,
+                "turn": 1.0
+              },
+              {
+                "kind": "box",
+                "body": "Rods",
+                "at": [
+                  1.0,
+                  1.0,
+                  0.0
+                ],
+                "material": "blue",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.05,
+                  2.0,
+                  0.05
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Rods",
+                "at": [
+                  1.0,
+                  0.0,
+                  0.0
+                ],
+                "material": "blue",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Rods",
+                "at": [
+                  1.0,
+                  1.0,
+                  0.0
+                ],
+                "material": "blue",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Rods",
+                "at": [
+                  1.0,
+                  2.0,
+                  0.0
+                ],
+                "material": "blue",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Rods",
+                "at": [
+                  1.0,
+                  0.0,
+                  0.16
+                ],
+                "material": "blue",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.03,
+                  0.03,
+                  0.32
+                ]
+              },
+              {
+                "kind": "dial",
+                "body": "Rods",
+                "at": [
+                  1.0,
+                  -0.08,
+                  0.62
+                ],
+                "material": "blue",
+                "windows": false,
+                "lamps": false,
+                "radius": 0.3,
+                "turn": 1.0
+              },
+              {
+                "kind": "box",
+                "body": "Rods",
+                "at": [
+                  2.0,
+                  1.0,
+                  0.0
+                ],
+                "material": "blue",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.05,
+                  2.0,
+                  0.05
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Rods",
+                "at": [
+                  2.0,
+                  0.0,
+                  0.0
+                ],
+                "material": "blue",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Rods",
+                "at": [
+                  2.0,
+                  1.0,
+                  0.0
+                ],
+                "material": "blue",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Rods",
+                "at": [
+                  2.0,
+                  2.0,
+                  0.0
+                ],
+                "material": "blue",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Rods",
+                "at": [
+                  2.0,
+                  0.0,
+                  0.16
+                ],
+                "material": "blue",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.03,
+                  0.03,
+                  0.32
+                ]
+              },
+              {
+                "kind": "dial",
+                "body": "Rods",
+                "at": [
+                  2.0,
+                  -0.08,
+                  0.62
+                ],
+                "material": "blue",
+                "windows": false,
+                "lamps": false,
+                "radius": 0.3,
+                "turn": 1.0
+              },
+              {
+                "kind": "box",
+                "body": "Rods",
+                "at": [
+                  3.0,
+                  1.0,
+                  0.0
+                ],
+                "material": "blue",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.05,
+                  2.0,
+                  0.05
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Rods",
+                "at": [
+                  3.0,
+                  0.0,
+                  0.0
+                ],
+                "material": "blue",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Rods",
+                "at": [
+                  3.0,
+                  1.0,
+                  0.0
+                ],
+                "material": "blue",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Rods",
+                "at": [
+                  3.0,
+                  2.0,
+                  0.0
+                ],
+                "material": "blue",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.12,
+                  0.12,
+                  0.12
+                ]
+              },
+              {
+                "kind": "box",
+                "body": "Rods",
+                "at": [
+                  3.0,
+                  0.0,
+                  0.16
+                ],
+                "material": "blue",
+                "windows": false,
+                "lamps": false,
+                "sides": [
+                  0.03,
+                  0.03,
+                  0.32
+                ]
+              },
+              {
+                "kind": "dial",
+                "body": "Rods",
+                "at": [
+                  3.0,
+                  -0.08,
+                  0.62
+                ],
+                "material": "blue",
+                "windows": false,
+                "lamps": false,
+                "radius": 0.3,
+                "turn": 1.0
+              }
+            ],
+            "shapes": [],
+            "pulses": [
+              {
+                "at": [
+                  -1.8,
+                  0.0,
+                  1.3
+                ],
+                "t": 2.84
+              },
+              {
+                "at": [
+                  1.8,
+                  0.0,
+                  1.3
+                ],
+                "t": 2.84
+              }
+            ],
+            "hbar": null,
+            "alpha": null,
+            "worlds": null
+          }
+        },
+        {
+          "layout": "space",
+          "from": {
+            "quantity": [
+              "2.3",
+              "2.2999999999999994",
+              "2.3000000000000003"
+            ],
+            "dimension": [
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            "angle": 0
+          },
+          "to": {
+            "quantity": [
+              "3.5",
+              "3.5",
+              "3.5"
+            ],
+            "dimension": [
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            "angle": 0
+          },
+          "seconds": "24.0",
+          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:158:1-1",
+          "view": {
+            "frame": {
+              "from": {
+                "kind": "lab"
+              },
+              "to": null
+            },
+            "split": null,
+            "camera": [
+              {
+                "move": "follow",
+                "target": {
+                  "body": "Rods"
+                },
+                "offset": [
+                  0.0,
+                  -9.0,
+                  2.4
+                ]
+              }
+            ],
+            "ease": null,
+            "table": null,
+            "plot": null,
+            "seen": {
+              "at": {
+                "point": [
+                  0.0,
+                  -10.0,
+                  3.4
+                ]
+              },
+              "offset": null,
+              "toward": [
+                0.0,
+                60.0,
+                -14.0
+              ],
+              "fov": 1.4660765716752369
+            },
+            "boxes": {},
+            "parts": [],
+            "shapes": [],
+            "pulses": [],
+            "hbar": null,
+            "alpha": null,
+            "worlds": null
+          }
+        },
+        {
+          "layout": "space",
+          "from": {
+            "quantity": [
+              "2.6",
+              "2.5999999999999996",
+              "2.6000000000000005"
+            ],
+            "dimension": [
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            "angle": 0
+          },
+          "to": {
+            "quantity": [
+              "4.2",
+              "4.199999999999999",
+              "4.200000000000001"
+            ],
+            "dimension": [
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            "angle": 0
+          },
+          "seconds": "20.0",
+          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:161:1-1",
+          "view": {
+            "frame": {
+              "from": {
+                "kind": "lab"
+              },
+              "to": null
+            },
+            "split": null,
+            "camera": [
+              {
+                "move": "ride"
+              }
+            ],
+            "ease": null,
+            "table": null,
+            "plot": null,
+            "seen": {
+              "at": {
+                "body": "Rods"
+              },
+              "offset": [
+                0.0,
+                -5.0,
+                2.5
+              ],
+              "toward": [
+                0.0,
+                40.0,
+                -12.0
+              ],
+              "fov": 1.5707963267948966
+            },
+            "boxes": {},
+            "parts": [],
+            "shapes": [],
+            "pulses": [],
+            "hbar": null,
+            "alpha": null,
+            "worlds": null
+          }
+        }
+      ],
+      "captions": [
+        {
+          "at": {
+            "quantity": [
+              "1.5",
+              "1.5",
+              "1.5"
+            ],
+            "dimension": [
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            "angle": 0
+          },
+          "text": "Light here moves at 20 m/s. A lattice of metre rods stands in the lab, a clock at every node, the clocks set by light signals.",
+          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:164:1-146"
+        },
+        {
+          "at": {
+            "quantity": [
+              "7.0",
+              "7.0",
+              "7.0"
+            ],
+            "dimension": [
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            "angle": 0
+          },
+          "text": "A second lattice, built and set the same way at rest, is pushed from rest to 0.80 c by a smooth ramp of energy.",
+          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:165:1-129"
+        },
+        {
+          "at": {
+            "quantity": [
+              "13.0",
+              "13.0",
+              "13.0"
+            ],
+            "dimension": [
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            "angle": 0
+          },
+          "text": "Left, the lab at one instant t. Right, what she sees from 10 m in front: each corner where the light now reaching her left it.",
+          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:166:1-145"
+        },
+        {
+          "at": {
+            "quantity": [
+              "19.5",
+              "19.5",
+              "19.5"
+            ],
+            "dimension": [
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            "angle": 0
+          },
+          "text": "At 0.80 c its metre rods are 0.60 m long in the lab: its 6 m from end to end span 3.6 of the lab's metres.",
+          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:167:1-127"
+        },
+        {
+          "at": {
+            "quantity": [
+              "27.0",
+              "27.0",
+              "27.0"
+            ],
+            "dimension": [
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            "angle": 0
+          },
+          "text": "Its clocks, set in its own frame, disagree at one lab time: each reads $v / c^2 = 0.04$ s behind the one a metre behind it.",
+          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:168:1-142"
+        },
+        {
+          "at": {
+            "quantity": [
+              "33.0",
+              "33.0",
+              "33.0"
+            ],
+            "dimension": [
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            "angle": 0
+          },
+          "text": "Each moving clock turns at 0.60 of the lab's rate: $tau = int sqrt(1 - v^2/c^2) dt$, read from the run.",
+          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:169:1-122"
+        },
+        {
+          "at": {
+            "quantity": [
+              "39.0",
+              "39.0",
+              "39.0"
+            ],
+            "dimension": [
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            "angle": 0
+          },
+          "text": "At t = 2.84 s a flash leaves each end. In the lab the two are simultaneous; the end clocks read 0.24 s apart.",
+          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:170:1-128"
+        },
+        {
+          "at": {
+            "quantity": [
+              "45.0",
+              "45.0",
+              "45.0"
+            ],
+            "dimension": [
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            "angle": 0
+          },
+          "text": "Each shell is a sphere about the place its flash left, whatever the speed of its source.",
+          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:171:1-107"
+        },
+        {
+          "at": {
+            "quantity": [
+              "51.0",
+              "51.0",
+              "51.0"
+            ],
+            "dimension": [
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            "angle": 0
+          },
+          "text": "Ride the moving lattice and look across its path. The lab lattice is drawn along the rays as they reach her.",
+          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:172:1-127"
+        },
+        {
+          "at": {
+            "quantity": [
+              "58.0",
+              "58.0",
+              "58.0"
+            ],
+            "dimension": [
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            "angle": 0
+          },
+          "text": "Aberration turns each ray toward her motion: $cos theta' = (cos theta + beta)/(1 + beta cos theta)$, so the lab lattice crowds ahead.",
+          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:173:1-152"
+        }
+      ],
+      "stills": [
+        {
+          "at": {
+            "quantity": [
+              "4.0",
+              "4.0",
+              "4.0"
+            ],
+            "dimension": [
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            "angle": 0
+          },
+          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:174:1-13"
+        },
+        {
+          "at": {
+            "quantity": [
+              "10.0",
+              "10.0",
+              "10.0"
+            ],
+            "dimension": [
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            "angle": 0
+          },
+          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:175:1-14"
+        },
+        {
+          "at": {
+            "quantity": [
+              "16.0",
+              "16.0",
+              "16.0"
+            ],
+            "dimension": [
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            "angle": 0
+          },
+          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:176:1-14"
+        },
+        {
+          "at": {
+            "quantity": [
+              "22.0",
+              "22.0",
+              "22.0"
+            ],
+            "dimension": [
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            "angle": 0
+          },
+          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:177:1-14"
+        },
+        {
+          "at": {
+            "quantity": [
+              "29.0",
+              "29.0",
+              "29.0"
+            ],
+            "dimension": [
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            "angle": 0
+          },
+          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:178:1-14"
+        },
+        {
+          "at": {
+            "quantity": [
+              "35.0",
+              "35.0",
+              "35.0"
+            ],
+            "dimension": [
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            "angle": 0
+          },
+          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:179:1-14"
+        },
+        {
+          "at": {
+            "quantity": [
+              "41.0",
+              "41.0",
+              "41.0"
+            ],
+            "dimension": [
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            "angle": 0
+          },
+          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:180:1-14"
+        },
+        {
+          "at": {
+            "quantity": [
+              "47.0",
+              "47.0",
+              "47.0"
+            ],
+            "dimension": [
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            "angle": 0
+          },
+          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:181:1-14"
+        },
+        {
+          "at": {
+            "quantity": [
+              "53.0",
+              "53.0",
+              "53.0"
+            ],
+            "dimension": [
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            "angle": 0
+          },
+          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:182:1-14"
+        },
+        {
+          "at": {
+            "quantity": [
+              "60.0",
+              "60.0",
+              "60.0"
+            ],
+            "dimension": [
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            "angle": 0
+          },
+          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:183:1-14"
+        },
+        {
+          "at": {
+            "quantity": [
+              "67.0",
+              "67.0",
+              "67.0"
+            ],
+            "dimension": [
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            "angle": 0
+          },
+          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:184:1-14"
+        }
+      ]
+    }
+  },
+  "externals": {
+    "parts": [],
+    "records": [],
+    "functions": []
+  },
+  "parts": [],
+  "records": []
+}

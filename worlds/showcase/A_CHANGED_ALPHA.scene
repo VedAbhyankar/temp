@@ -23,11 +23,11 @@ shot layout levels from 0 s to 0.01 s seconds 10
   alpha from 0.6 to 0.999
 shot layout levels from 0 s to 0.01 s seconds 8
   alpha from 0.999 to 1.15
-caption at 4 s "Our universe: $alpha = 1/137.036$. Dirac's rungs sit on Bohr's, since $(Z alpha)^2 = 5.3 times 10^{-5}$."
-caption at 10 s "As $alpha$ grows tenfold, the levels deepen as $alpha^2$ and the n = 2 doublet widens as $alpha^4$."
-caption at 18 s "At $alpha = 0.3$ the electron moves at $0.3 c$, and $(v/c)^2$ = 9 %. Bohr's ladder misses this; Dirac's holds."
-caption at 24.5 s "Dirac's rungs fall below Bohr's, $j = 1/2$ the furthest. A series in $(Z alpha)^2$ no longer serves."
-caption at 32 s "As $Z alpha to 1$, the ground state $E = m c^2 sqrt(1 - (Z alpha)^2)$ falls to zero: it binds all of $m c^2$."
+caption at 4 s "Our universe: $alpha = 1/137.036$. Dirac's levels lie on Bohr's lines, since $(Z alpha)^2 = 5.3 times 10^{-5}$."
+caption at 10 s "In units of Bohr's binding, which grows as $alpha^2$, Bohr's levels stand still; in (b) the doublet grows as $alpha^4$."
+caption at 18 s "At $alpha = 0.3$, $(v/c)^2 = (Z alpha)^2$ = 9 %: Dirac's curves leave Bohr's lines, and (b) leaves its leading term."
+caption at 24.5 s "Dirac's levels fall below Bohr's, $j = 1/2$ the furthest. A series in $(Z alpha)^2$ no longer serves."
+caption at 32 s "As $Z alpha to 1$, $E(1s) = m c^2 sqrt(1 - (Z alpha)^2)$ falls to zero: in (a) the 1s curve reaches $-2$, all of $m c^2$."
 caption at 37.5 s "Past $Z alpha = 1$, the 1s, 2s and $2p_{1/2}$ levels do not exist for a point nucleus. The theory breaks."
 still at 6 s
 still at 16 s
