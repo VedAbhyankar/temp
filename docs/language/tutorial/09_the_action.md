@@ -6,7 +6,7 @@ action, derives the equations of motion from it by nested dual numbers, and repo
 chapter writes a pendulum without an angle, a bead on a turning hoop, and a damped oscillator, and reads the principles
 report of each.
 
-Each program of Tiers 0 and 1 lowers through the same record. A body with an acceleration is a particle in a uniform field, L = 1/2 |v|^2 + a . x per unit mass. `planet earth` is the pull of the planet as a term of U. The new rows
+Each program of Tiers 0 and 1 lowers through the same record. A body with a given acceleration (`kinematics on`) is a point in a uniform field, L = 1/2 |v|^2 + a . x per unit mass. `planet earth` is the pull of the planet as a term of U. The new rows
 below are for worlds the old rows cannot write.
 
 ## A pendulum made by a rod
@@ -37,7 +37,7 @@ stop at 2 s
 ```
 
 `theory newtonian` names the framework: Galilean relativity, one clock for everything, forces that act at a distance at
-once. A `particle` is a point with a mass; its place and velocity are vectors of the scene's axes. An `anchor` is a fixed
+once. A `body` in a world of laws is a point with a mass (rule 6.2.2a); its place and velocity are vectors of the scene's axes. An `anchor` is a fixed
 place. The `constraint` holds an equation of the places: the bob stays 1 m from the pivot. No angle is written. The compiler finds a particle at a set distance from an anchor in a plane. It removes the constraint with one generalized coordinate: the angle `Bob.theta` from straight down. The bob is at Pivot + (1 m)(sin theta, -cos theta).
 The planet's pull becomes a term of U on the bob.
 
@@ -435,7 +435,7 @@ probe below c. At 3 s it moves at 0.707 c, the exact value for a constant force.
 | row | holds | refused with |
 |---|---|---|
 | `theory` | the framework, `newtonian` | |
-| `particle NAME` | `mass`, and `place` with `velocity`, or `place =` | E443 (neither or both), E446 (a negative mass) |
+| `body NAME` (in a world of laws) | `mass`, and `place` with `velocity`, or `place =` | E443 (neither or both), E446 (a negative mass) |
 | `anchor NAME` | `place` | |
 | `coordinate NAME` | `start` and `rate`, an angle | |
 | `constraint NAME LEFT = RIGHT` | an equation of the places | E444 (the start off it), E445 (no rule eliminates it) |

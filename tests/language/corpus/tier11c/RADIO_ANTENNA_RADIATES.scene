@@ -27,6 +27,5 @@ probe "2 m away" on plane
 body "Probe charge"
   place (2.0 m, 0.0 m)
   velocity (0.0 m/s, 0.0 m/s)
-  acceleration (0.0 m/s^2, 0.0 m/s^2)
 
 stop at 4e-08 s

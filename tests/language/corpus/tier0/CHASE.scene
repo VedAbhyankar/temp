@@ -6,6 +6,8 @@ scene "Police car and speeder"
 axes 1
 tier 0
 step 0.01 s
+# A given acceleration (A0.14): nothing about the body derives it.
+kinematics on
 
 body "Police car"
   place 0.0 m

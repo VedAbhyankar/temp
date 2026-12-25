@@ -10,6 +10,8 @@ let plank = 12 * cubit
 let punto = hull(0.00094 m, 0.000966666666666667 m)
 let pull = surface_pull(earth)
 step 0.001 s
+# A given acceleration (A0.14): nothing about the body derives it.
+kinematics on
 
 body "Ball, plank lifted 1 cubit"
   place 0.0 m

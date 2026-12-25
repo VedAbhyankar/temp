@@ -7,6 +7,8 @@ scene "Catch on a train and on the platform"
 axes 2
 tier 1
 step 0.001 s
+# A given acceleration (A0.14): nothing about the body derives it.
+kinematics on
 
 body "Thrower on the platform"
   place (0.0 m, 0.0 m)

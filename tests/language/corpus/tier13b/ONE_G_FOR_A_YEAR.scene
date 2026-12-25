@@ -7,6 +7,8 @@ tier 13b
 
 axes 2
 step 21600.0 s
+# A given acceleration (A0.14): nothing about the body derives it.
+kinematics on
 relativity on
 
 body Ship

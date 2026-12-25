@@ -154,8 +154,9 @@ landing  2.0183 s  2.0182  2.0184  proven
 A step five times shorter gives a narrower window, and the run takes five times the steps. Each range holds the
 fall time of a body that starts at rest 20 m up and falls under the pull of the Earth. Calculation by hand: the pull at the surface that `planet earth` uses is 9.82022 m/s². The next section asks the program for it. Then t = sqrt(2h/g) = sqrt(2 × 20 m / 9.82022 m/s²) = 2.0182 s. This value is in each range above.
 
-The pull is the planet's real pull, and a program never writes 9.8. A scene that needs a stated acceleration writes it
-as a property of a body, and chapter 3 shows the two side by side.
+The pull is the planet's real pull, and a program never writes 9.8. The world states the law (a mass on a planet), and
+the engine computes the fall. A scene that gives a body its acceleration outright states `kinematics on` (rule 6.4.4),
+and chapter 3 shows the two side by side.
 
 ## Asking a question of the run
 

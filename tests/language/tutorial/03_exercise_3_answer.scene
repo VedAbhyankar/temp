@@ -7,11 +7,12 @@ let toss = polar(10 m/s, 60 deg)
 
 axes 2
 step 0.001 s
+planet earth
 
 body Ball
   place (0.0, 0.0) m
   velocity cart + toss
-  acceleration (0.0 m/s^2, -surface_pull(earth))
+  mass 1.0 kg
 
 watch landing: Ball.y reaches 0.0 m
 

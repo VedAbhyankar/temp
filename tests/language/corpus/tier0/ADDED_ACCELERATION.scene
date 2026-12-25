@@ -6,6 +6,8 @@ scene "A push added to gravity"
 axes 1
 tier 0
 step 0.001 s
+# A given acceleration (A0.14): a scheduled push adds to it (item 58).
+kinematics on
 
 body Ball
   place 100.0 m

@@ -10,6 +10,5 @@ step 1.0 s
 body "Electron, g - 2 from the series"
   place 0.0 m
   velocity 0.0 m/s
-  acceleration 0.0 m/s^2
 
 stop at 1.0 s

@@ -10,17 +10,14 @@ step 0.001 s
 body "Jumper, forward"
   place 0.0 m
   velocity 7.0 m/s
-  acceleration 0.0 m/s^2
 
 body "Jumper, aft"
   place 0.0 m
   velocity 3.0 m/s
-  acceleration 0.0 m/s^2
 
 body "Mark on the deck"
   place 0.0 m
   velocity 5.0 m/s
-  acceleration 0.0 m/s^2
 
 stop at 0.8 s
 

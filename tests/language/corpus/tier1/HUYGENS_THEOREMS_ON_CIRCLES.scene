@@ -8,6 +8,8 @@ scene "Huygens: the fall through half the radius"
 axes 2
 tier 1
 step 0.001 s
+# A given motion (A0.14): a path given in time.
+kinematics on
 path "3 m/s on radius 1 m"
   kind circle
   centre (0.0 m, 0.0 m)

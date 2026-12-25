@@ -9,6 +9,8 @@ tier 1
 
 axes 2
 step 0.001 s
+# A given acceleration (A0.14): nothing about the body derives it.
+kinematics on
 
 body "Cannon on the train"
   place (0.0 m, 0.0 m)

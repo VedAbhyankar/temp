@@ -19,11 +19,12 @@ param elevation = 45 deg in [10 deg, 80 deg]
 
 axes 2
 step 0.001 s
+planet earth
 
 body Ball
   place (0.0, 0.0) m
   velocity polar(20 m/s, elevation)
-  acceleration (0.0 m/s^2, -surface_pull(earth))
+  mass 1.0 kg
 
 watch landing: Ball.y reaches 0.0 m
 
@@ -40,11 +41,11 @@ $ python tools/world.py run tests/language/tutorial/05_param_launch.scene
 program  05_param_launch.scene
 stop     stop when landing
 
-watch    t        low    high   label
-landing  2.881 s  2.880  2.883  proven
+watch    t         low     high    label
+landing  2.8805 s  2.8800  2.8810  proven
 
 answer  value    low    high   label
-range   40.73 m  40.69  40.77  proven
+range   40.73 m  40.72  40.74  proven
 ```
 
 Calculation by hand: v² sin 2θ / g = 400 m²/s² / 9.82022 m/s² = 40.73 m. This value is in the range of `range`.
@@ -124,12 +125,12 @@ Run `world.py pin` after you change a part. `world.py link` shows the parts and 
 ```console
 $ python tools/world.py link tests/language/tutorial/05_part_launch.scene
 parts  1
-  worlds/parts/launch.scene  2d316f2e1f54
+  worlds/parts/launch.scene  41890a006e44
 names  5
   kind   name       at
-  param  speed      launch.scene:3
-  param  elevation  launch.scene:4
-  body   Ball       launch.scene:6
+  param  speed      launch.scene:5
+  param  elevation  launch.scene:6
+  body   Ball       launch.scene:8
   watch  landing    05_part_launch.scene:10
   ask    range      05_part_launch.scene:14
 ```

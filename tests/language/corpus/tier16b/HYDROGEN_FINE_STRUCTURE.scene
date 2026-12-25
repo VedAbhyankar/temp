@@ -6,7 +6,6 @@ step 1.0 s
 body "Hydrogen, n = 2 and n = 3 levels"
   place 0.0 m
   velocity 0.0 m/s
-  acceleration 0.0 m/s^2
 
 stop at 1.0 s
 

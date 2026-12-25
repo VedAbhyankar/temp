@@ -6,6 +6,8 @@ scene "Ball thrown straight up"
 axes 1
 tier 0
 step 0.0001 s
+# A given acceleration (A0.14): one axis holds no planet's pull (A2.17).
+kinematics on
 
 body Ball
   place 0.0 m
