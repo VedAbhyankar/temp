@@ -36,7 +36,7 @@ COLUMNS = {1: -10.8, 2: -6.4, 3: -2.0}  # the left end of each column's rungs, s
 WIDTH = 3.0  # a rung's length
 SHEET = (3.6, 11.8, 0.0, 5.6, -1.6, 1.6)  # the sheet's x from Z alpha = 0 to 1.2, y of 0 and of 1, z from and to
 DEPTH = {0.5: 1.2, 1.5: -0.4, 2.5: -2.0}  # each j's rungs in depth, scene units
-SKY = ((0.012, 0.016, 0.045), (0.035, 0.030, 0.070))
+SKY = ((0.0, 0.0, 0.0), (0.0, 0.0, 0.0))  # black: the ladder stands in no sky
 
 
 def alpha_at(sweep, u):
