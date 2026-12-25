@@ -97,12 +97,87 @@ def _with_overrides(form, film, seconds=None, fps=None, size=None):
     return film
 
 
+def _back_end(form, film):
+    """The module that renders the film of `form`: its record(make_scene, film, out, log) writes film.mp4."""
+    from viz.film import recorder
+
+    if not _is_space(film):
+        return recorder
+    from viz.film import bodies_space, lattice_space, levels, space, table_space
+
+    back_end = bodies_space if bodies_space.is_bodies_film(form) else space  # charges in fixed sources
+    if lattice_space.is_lattice_film(form):  # bonded particles: springs and contacts (Tier 9)
+        back_end = lattice_space
+    if table_space.is_table_film(form):  # wave planes on a table (Tier 14a, A14a.17)
+        back_end = table_space
+    if any(shot["layout"] == film_module.LEVELS for shot in film["shots"]):  # an atom's ladder (Tier 16b)
+        back_end = levels
+    return back_end
+
+
+def _split_worlds(film):
+    """The two programs of a film's `split world FILE | world FILE` line, or None. A later shot keeps the pair; a
+    film splits one pair."""
+    pairs = [shot["view"]["worlds"] for shot in film["shots"] if (shot.get("view") or {}).get("worlds")]
+    if not pairs:
+        return None
+    if any(pair != pairs[0] for pair in pairs):
+        raise RenderError("a film splits one pair of worlds; its shots name two pairs")
+    return pairs[0]
+
+
+def _render_split(form, film, pair, out, log):
+    """Each program of the pair rendered by its own back end on this film's shots at half the width (its own
+    captions, its run kept in out/left or out/right), then the halves composed side by side (viz/film/split.py)."""
+    from viz.film import recorder, split
+
+    folder = Path(form.source.path).parent
+    halves = []
+    recorder.INTERMEDIATE = True
+    try:
+        for side, file in zip(("left", "right"), pair):
+            path = folder / file
+            if not path.exists():
+                raise RenderError(f"split world {file}: no such program beside {Path(form.source.path).name}")
+            checked = pipeline.check(path.read_text(encoding="utf-8"), file=str(path), folder=path.parent)
+            if checked.errors or checked.form is None:
+                raise RenderError(f"split world {file}: the program does not check:\n" + pipeline.report_text(checked))
+            twin = checked.form
+            half = split.side_film(film, film_module.film_dict(twin, 0.0)["captions"])
+            side_out = out / side
+            side_out.mkdir(parents=True, exist_ok=True)
+            log(f"split: the {side} half, {file}")
+            _back_end(twin, half).record(lambda twin=twin: _scene_of(twin), half, side_out, log=log)
+            halves.append(side_out / "film.mp4")
+    finally:
+        recorder.INTERMEDIATE = False
+    result = split.compose(halves, film, out, log=log)
+    for path in halves:
+        path.unlink()
+        if (path.parent / "stills").exists():
+            shutil.rmtree(path.parent / "stills")
+    result.update({"clock": max(shot["clock"][1] for shot in film["shots"]), "scene": None})
+    return result
+
+
+def _split_readme(name, command, film, result, pair):
+    width, height = film["size"]
+    return "\n".join([
+        f"# Split film: {pair[0]} | {pair[1]}", "",
+        f"- Program: `{name}` (its `split world` line)",
+        f"- Date: {date.today().isoformat()}",
+        f"- Command: `{command}`",
+        f"- Film: {result['frames']} frames at {film['fps']} fps, {result['seconds']:g} s, {width}x{height}",
+        f"- Clock: 0 s to {result['clock']:g} s, one clock for both halves", "",
+        "Each half is its own program, drawn by its own back end on the split program's shots, with its own readings "
+        "and its own captions. The runs are kept in left/ and right/.", ""])
+
+
 def render_form(form, out, *, program=None, command="render", seconds=None, fps=None, size=None):
     """Render the film of `form` into the directory `out`: film.mp4, stills/, run.log, README.md, and a copy of the
     program file `program` where it is given. Returns the recorder's summary dict (frames, steps, clock, stills,
     seconds, scene)."""
     import film as film_tool
-    from viz.film import recorder
 
     out = Path(out).expanduser().resolve()
     out.mkdir(parents=True, exist_ok=True)
@@ -121,21 +196,17 @@ def render_form(form, out, *, program=None, command="render", seconds=None, fps=
 
     try:
         log(f"film {name}: {date.today().isoformat()}, {command}")
-        if _is_space(film):
-            from viz.film import bodies_space, lattice_space, levels, space, table_space
-
-            back_end = bodies_space if bodies_space.is_bodies_film(form) else space  # charges in fixed sources
-            if lattice_space.is_lattice_film(form):  # bonded particles: springs and contacts (Tier 9)
-                back_end = lattice_space
-            if table_space.is_table_film(form):  # wave planes on a table (Tier 14a, A14a.17)
-                back_end = table_space
-            if any(shot["layout"] == film_module.LEVELS for shot in film["shots"]):  # an atom's ladder (Tier 16b)
-                back_end = levels
-            result = back_end.record(lambda: _scene_of(form), film, out, log=log)
+        pair = _split_worlds(film)
+        if pair is not None:  # two programs side by side at one clock (viz/film/split.py)
+            result = _render_split(form, film, pair, out, log)
         else:
-            result = recorder.record(lambda: _scene_of(form), film, out, log=log)
+            result = _back_end(form, film).record(lambda: _scene_of(form), film, out, log=log)
     finally:
         log_file.close()
+    if pair is not None:
+        (out / "README.md").write_text(_split_readme(name, command, film, result, pair), encoding="utf-8")
+        print(f"wrote {out / 'film.mp4'}")
+        return result
     scene_text = f"the program's scene, {form.header['title'].text}"
     text = film_tool.readme_text(name, command, film, result, result["scene"], None, scene_text=scene_text)
     (out / "README.md").write_text(text, encoding="utf-8")

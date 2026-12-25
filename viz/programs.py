@@ -130,6 +130,7 @@ class Programs:
                 f"Its {len(artifact.form.calls)} calls, in the order they are made:\n"
                 + "".join(f"  {call.method}\n" for call in artifact.form.calls))
         preset = Preset.from_record(path, built.record, built.scene, text)
+        self.program_names = built.names  # the watches' labels, for the phase diagram's marks
         return self._install_program(path, built.scene, preset, text)
 
     def _open_compiled_program(self, path, text):
@@ -159,6 +160,7 @@ class Programs:
         if not preset.shows:  # A2: the header's `show` of a program that is no preset (show phase_portrait, section)
             preset.shows = _header_shows(text, path)
         preset.explainer = with_principles(preset.explainer or "", path)  # read from the world's action
+        self.program_names = built.names  # the watches' labels, for the phase diagram's marks
         return self._install_program(path, built.scene, preset, text)
 
     def _install_program(self, path, scene, preset, text):

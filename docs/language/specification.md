@@ -187,6 +187,7 @@ Syntax: `shot layout space from expr to expr seconds NUMBER`, then a block of vi
 | camera | `camera ease in`, `out` or `in_out` | `in`: the camera moves from the last camera of the shot before, and starts slowly. `out`: it stops slowly. |
 | frame | `frame lab`, `frame rest of BODY`, `frame lab to rest of BODY` | The frame of the shot. `A to B` moves each charge from its place in A to its place in B. |
 | split | `split FRAME \| FRAME` | Two frames side by side, at one clock. |
+| split | `split world FILE \| world FILE` | Two programs side by side, each in its half of the frame. FILE is a program beside this one, in double quotes. Each half is drawn by its own program's back end on this program's shots, so both halves have one clock, one film time and one frame rate. Each half shows its own readings and its own captions; this program's captions go above them. A later shot keeps the pair; a film splits one pair. The back end is `viz/film/split.py`. |
 | table | `table frames of BODY` | The frame check of the body (its push in each frame, with ranges) on the split. |
 | plot | `plot READING over READING` | An inset: the first reading of each charge over the second, from the start to the clock of the shot. A reading is t, x, y, z, v_parallel, v_perp, mu, mu_ratio (mu over its start), B, pitch, speed or r_L. |
 | camera | `camera ride` | In a `seen` shot: the left eye is the observer's, with her direction and field of view. |

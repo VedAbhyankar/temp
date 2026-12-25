@@ -18,7 +18,7 @@ from viz.formatting import body_label, figure_text
 from viz.graph_view import MOST_POINTS, thinned
 from viz.icons import dot
 from viz.space_view import force_arrows_of
-from viz import phase_view
+from viz import phase_diagram_view, phase_view
 
 REFUSED = (ValueError, TypeError, ArithmeticError, KeyError)
 FIRST_COMPONENT = 1  # a flat or solid scene's graphs first show y: heights, as the upright track
@@ -312,6 +312,14 @@ class Refresh:
             focus = None if self.preset is None else self.preset.focus
             kept = None if getattr(self, "_slow_due_now", True) else self.phase_view._model
             self.phase_view.show_state(phase_view.model(self.scene, focus, kept, self.phase_view.panel))
+        if getattr(self, "phase_portrait_action", None) is not None and self.phase_portrait_action.isChecked():
+            view = self.phase_diagram_view  # any program's (q, p) panels with their flow, read at the slow rate
+            focus = None if self.preset is None else self.preset.focus
+            kept = self.phase_diagram_view._model
+            due = getattr(self, "_slow_due_now", True) or kept is None
+            time = self.scene.time.value if due or kept is None else kept.get("time")
+            self.phase_diagram_view.show_state(phase_diagram_view.model(
+                self.scene, getattr(self, "program_names", None), focus, kept, time))
         if self.views.currentWidget() is not view:
             self.views.setCurrentWidget(view)
         self.vertical_action.setEnabled(axes == 1)

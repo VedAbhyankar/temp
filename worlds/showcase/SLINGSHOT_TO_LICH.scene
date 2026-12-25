@@ -67,15 +67,15 @@ shot layout space from 1203000 s to 1214000 s seconds 10
 shot layout space from 1214000 s to 1339200 s seconds 6
   camera orbit around Lich radius 1.3e11 m from 130 deg to 170 deg elevation 30 deg to 36 deg
   camera ease in_out
-caption at 3.4 s "PSR B1257+12, Lich: a pulsar of 1.4 suns. Its three planets keep their measured periods."
-caption at 7.2 s "First assist, Phobetor: the probe at {Probe.speed}."
-caption at 13.2 s "Inward to the next circle: {Probe.distance} from Lich."
-caption at 18.2 s "Second assist, Poltergeist: {Probe.speed}."
-caption at 24.2 s "Down to Draugr's circle."
-caption at 29.2 s "Third assist, Draugr, a moon's mass: {Probe.speed}."
-caption at 34.2 s "Falling to Lich: {Probe.distance}, {Probe.speed}."
-caption at 43.2 s "{Probe.theory}. Near Lich GM/(r c²) passes the share of 2 × 10⁻⁶, and the probe is handed to post-Newtonian gravity."
-caption at 45.8 s "Out again, back to Newton. Closest approach {Probe.closest}."
+caption at 3.4 s "The pulsar Lich has 1.4 times the Sun's mass. Its three planets keep their measured periods."
+caption at 7.2 s "The first slingshot, past Phobetor. The probe now moves at {Probe.speed}."
+caption at 13.2 s "The probe falls inward. It is {Probe.distance} from Lich."
+caption at 18.2 s "The second slingshot, past Poltergeist: {Probe.speed}."
+caption at 24.2 s "Down to the orbit of Draugr."
+caption at 29.2 s "The third slingshot, past Draugr, a planet of 1.6 Moon masses: {Probe.speed}."
+caption at 34.2 s "Now the probe falls toward Lich: {Probe.distance} away, at {Probe.speed}."
+caption at 43.2 s "This close to Lich, Newton's law is off by more than 2 parts in a million. The run now uses {Probe.theory}."
+caption at 45.8 s "The probe climbs out, and the run goes back to Newton's law. Its closest approach was {Probe.closest}."
 still at 5 s
 still at 10 s
 still at 15.5 s

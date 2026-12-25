@@ -1061,3 +1061,55 @@ stop): 4 equal.
 | EDDINGTON_LIMIT | L_sun / L_Edd | 2.61e-5 | gravity holds the gas |
 | EDDINGTON_LIMIT | L / L_Edd at 100 solar masses | 0.26 | the balance ends at 1 (an illustrative L) |
 | BALMER_PEAK | T of the peak of the n = 2 share | 9870 K | below the limit of A19.3 near 11 200 K |
+
+## Programs on the action form, per tier (2026-12-15)
+
+"Whole" is a program with no `# not yet:` line and no error from the checker. "Action form" is a whole program that
+`action.through` lowers through the IR. The figures come from the corpus, tests/language/corpus.
+
+| tier | programs | whole | action form |
+|---|---|---|---|
+| 0 | 42 | 42 | 41 |
+| 1 | 52 | 52 | 50 |
+| 2 | 26 | 26 | 26 |
+| 3 | 22 | 22 | 22 |
+| 4 | 33 | 33 | 33 |
+| 5 | 64 | 64 | 60 |
+| 6 | 18 | 18 | 18 |
+| 7 | 22 | 22 | 22 |
+| 8 | 23 | 23 | 23 |
+| 9 | 33 | 23 | 23 |
+| 10 | 11 | 1 | 0 |
+| 11a | 24 | 24 | 24 |
+| 11b | 6 | 6 | 6 |
+| 11c | 13 | 13 | 13 |
+| 11d | 23 | 23 | 23 |
+| 12 | 52 | 52 | 52 |
+| 13a | 22 | 22 | 22 |
+| 13b | 17 | 17 | 16 |
+| 14a | 7 | 7 | 7 |
+| 14b | 17 | 17 | 17 |
+| 14c | 4 | 4 | 4 |
+| 14d | 4 | 4 | 4 |
+| 14e | 9 | 9 | 9 |
+| 15a | 2 | 2 | 2 |
+| 15b | 2 | 2 | 2 |
+| 15c | 2 | 2 | 2 |
+| 15d | 3 | 3 | 3 |
+| 16a | 5 | 5 | 5 |
+| 16b | 3 | 3 | 3 |
+| 16c | 2 | 2 | 2 |
+| 17a | 1 | 1 | 1 |
+| 17b | 5 | 5 | 5 |
+| 17c | 7 | 7 | 7 |
+| 17d | 6 | 6 | 6 |
+| 18a | 7 | 7 | 7 |
+| 18b | 0 | 0 | 0 |
+| 18c | 2 | 2 | 2 |
+| 18d | 2 | 2 | 2 |
+| 19 | 3 | 3 | 3 |
+| all | 596 | 576 | 567 |
+
+Tier 10 is the catalogue of systems (decision A8.7). 10 of its 11 programs wait for rows, and the IR does not lower
+the other. In Tiers 0, 1, 5 and 13b, 8 whole programs hold a part that the IR does not hold. In Tier 9, 10 programs
+wait for rows. Tier 18b has no presets.
