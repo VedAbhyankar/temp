@@ -886,7 +886,7 @@ shot layout space from 0.52 s to 0.9 s seconds 8
 caption at 3.4 s "Distance is |dx| + |dy|. A turn stretches B's bonds: its spin rocks and dies away."
 caption at 8 s "The same push and the same friction, along the taxicab gradient."
 caption at 13 s "Energy is kept; angular momentum is not. No turn leaves this metric alone."
-caption at 18.5 s "B rebounds at 1.0 m/s; two thirds of the energy is heat. The ledger closes."
+caption at 18.5 s "B rebounds at 1.0 m/s. By 0.9 s, 67 % of the energy is heat, and the ledger closes."
 
 still at 2 s
 still at 6 s

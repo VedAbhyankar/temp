@@ -22,14 +22,15 @@ from simulation.scene import Scene
 
 NONE = "none"  # the word that lowers to Python's None (B23, section 12.5)
 MAKERS = ("add_body", "add_object", "add_rate_object", "add_rigid_body", "add_path", "add_curve", "add_static_body",
-          "add_string", "add_rocket")  # the calls that declare a name
+          "add_string", "add_rocket", "add_source", "add_geodesic_body", "add_light_ray")  # the calls that declare a name
 # The calls whose thing the Scene keeps by the name given: the kind a reference to it holds (`ref magnet`, `ref field_grid`)
 NAMED_BY_THEIR_NAME = {"add_field_grid": "field_grid", "add_ring": "ring", "add_bar_on_rails": "bar_on_rails",
                        "add_copper_tube": "copper_tube", "carry_magnet": "magnet",
                        "add_optical_table": "optical_table", "add_wave_bench": "wave_bench",  # decision A10.5
                        "add_gas": "gas", "add_kac_ring": "kac_ring", "add_spin_lattice": "spin_lattice",  # A11.14
                        "add_wave_function": "wave_function", "add_wave_plane": "wave_plane",
-                       "add_atom": "atom"}  # A11.21, A14a.17, A16b.4
+                       "add_atom": "atom", "add_universe": "universe",
+                       "add_comoving_galaxy": "comoving_galaxy"}  # A11.21, A14a.17, A16b.4
 _SPAN = re.compile(r"^(.+):(\d+):(\d+)-(\d+)$")  # E1 as text: FILE:LINE:FIRST-LAST
 
 
@@ -242,7 +243,10 @@ def _failed(scene, names, returned, call, failure, passed, form, where=None) -> 
     key = failure.args[0] if isinstance(failure, KeyError) and failure.args else None
     if isinstance(key, tuple) and len(key) == 2 and all(isinstance(k, str) for k in key):  # a name the run lacks
         message = f"the run holds no {key[0]} named {key[1]}, so this line cannot reach it."
-    if ids:
+    own = getattr(failure, "code", None)  # a refusal that names its own code (Tier 15b's spacetime: E803 to E808)
+    if isinstance(own, str) and own in errors.CODES:
+        error = errors.Error(own, span, message, errors.CODES[own]["help"])
+    elif ids:
         error = errors.Error("E801", span, message, _help(ids))
     else:
         error = errors.Error("E901", span, f"the compiler failed on this line: {type(failure).__name__}: {failure}",

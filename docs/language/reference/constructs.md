@@ -6,7 +6,7 @@ A construct is a line that starts with its word. Its slots are the values on the
 
 ## Index
 
-[`axes`](#axes) [`step`](#step) [`integrator`](#integrator) [`planet`](#planet) [`accelerate`](#accelerate) [`clock`](#clock) [`body`](#body) [`rest`](#rest) [`metric`](#metric) [`path`](#path) [`curve`](#curve) [`force`](#force) [`pair`](#pair) [`third_law`](#third_law) [`frame`](#frame) [`gravity`](#gravity) [`switch`](#switch) [`unregister`](#unregister) [`heat_bath`](#heat_bath) [`collisions`](#collisions) [`restitution`](#restitution) [`rocket`](#rocket) [`gravitation`](#gravitation) [`spring`](#spring) [`remove_spring`](#remove_spring) [`formulation`](#formulation) [`phase_patch`](#phase_patch) [`torque`](#torque) [`body_in_space`](#body_in_space) [`static`](#static) [`friction`](#friction) [`solver`](#solver) [`joint`](#joint) [`rope`](#rope) [`pulley`](#pulley) [`iterations`](#iterations) [`warm_starting`](#warm_starting) [`position_correction`](#position_correction) [`error_frame`](#error_frame) [`rest_age`](#rest_age) [`chain`](#chain) [`strike`](#strike) [`slinky`](#slinky) [`contact_spring`](#contact_spring) [`dashpot`](#dashpot) [`drive`](#drive) [`string`](#string) [`pluck`](#pluck) [`system`](#system) [`twin`](#twin) [`phase_cloud`](#phase_cloud) [`section`](#section) [`theory`](#theory) [`particle`](#particle) [`anchor`](#anchor) [`coordinate`](#coordinate) [`constraint`](#constraint) [`potential`](#potential) [`kinetic`](#kinetic) [`interaction`](#interaction) [`hamiltonian`](#hamiltonian) [`dissipation`](#dissipation) [`subsystem`](#subsystem) [`idealization`](#idealization) [`electrostatics`](#electrostatics) [`charge_magnetism`](#charge_magnetism) [`share_charge`](#share_charge) [`electric_field`](#electric_field) [`magnetic_field`](#magnetic_field) [`point_charge`](#point_charge) [`shell`](#shell) [`wire`](#wire) [`loop`](#loop) [`magnet`](#magnet) [`monopole`](#monopole) [`bar_on_rails`](#bar_on_rails) [`carry_magnet`](#carry_magnet) [`copper_tube`](#copper_tube) [`ring`](#ring) [`lenz_sign`](#lenz_sign) [`drive_ring`](#drive_ring) [`field_grid`](#field_grid) [`field_source`](#field_source) [`probe`](#probe) [`moving_charge`](#moving_charge) [`field_formulation`](#field_formulation) [`speed_of_light`](#speed_of_light) [`paint_field`](#paint_field) [`release_field`](#release_field) [`lattice_wire`](#lattice_wire) [`optical_table`](#optical_table) [`ray`](#ray) [`beam`](#beam) [`lens`](#lens) [`mirror`](#mirror) [`driven_charge`](#driven_charge) [`prism`](#prism) [`slab`](#slab) [`drop`](#drop) [`hot_road`](#hot_road) [`fermat_path`](#fermat_path) [`wave_bench`](#wave_bench) [`slit`](#slit) [`double_slit`](#double_slit) [`disc`](#disc) [`gap`](#gap) [`plates`](#plates) [`film_wedge`](#film_wedge) [`newtons_rings`](#newtons_rings) [`coating`](#coating) [`wake_charge`](#wake_charge) [`gas`](#gas) [`brownian_grains`](#brownian_grains) [`einstein_pairs`](#einstein_pairs) [`einstein_solids`](#einstein_solids) [`heat_engine`](#heat_engine) [`kac_ring`](#kac_ring) [`spin_lattice`](#spin_lattice) [`szilard_engine`](#szilard_engine) [`urns`](#urns) [`van_der_waals`](#van_der_waals) [`reverse_gas`](#reverse_gas) [`reverse_ring`](#reverse_ring) [`ramp_spin_field`](#ramp_spin_field) [`dye_grid`](#dye_grid) [`flow`](#flow) [`relativity`](#relativity) [`gravity_at_light_speed`](#gravity_at_light_speed) [`event`](#event) [`light_clock`](#light_clock) [`test_charge`](#test_charge) [`wave_function`](#wave_function) [`packet`](#packet) [`hbar`](#hbar) [`wave_function_2d`](#wave_function_2d) [`barrier_2d`](#barrier_2d) [`packet_2d`](#packet_2d) [`spin_beam`](#spin_beam) [`spin_pairs`](#spin_pairs) [`ghz_triples`](#ghz_triples) [`fine_structure_constant`](#fine_structure_constant) [`atom`](#atom)
+[`axes`](#axes) [`step`](#step) [`integrator`](#integrator) [`planet`](#planet) [`accelerate`](#accelerate) [`clock`](#clock) [`body`](#body) [`rest`](#rest) [`metric`](#metric) [`path`](#path) [`curve`](#curve) [`force`](#force) [`pair`](#pair) [`third_law`](#third_law) [`frame`](#frame) [`gravity`](#gravity) [`switch`](#switch) [`unregister`](#unregister) [`heat_bath`](#heat_bath) [`collisions`](#collisions) [`restitution`](#restitution) [`rocket`](#rocket) [`gravitation`](#gravitation) [`spring`](#spring) [`remove_spring`](#remove_spring) [`formulation`](#formulation) [`phase_patch`](#phase_patch) [`torque`](#torque) [`body_in_space`](#body_in_space) [`static`](#static) [`friction`](#friction) [`solver`](#solver) [`joint`](#joint) [`rope`](#rope) [`pulley`](#pulley) [`iterations`](#iterations) [`warm_starting`](#warm_starting) [`position_correction`](#position_correction) [`error_frame`](#error_frame) [`rest_age`](#rest_age) [`chain`](#chain) [`strike`](#strike) [`slinky`](#slinky) [`contact_spring`](#contact_spring) [`dashpot`](#dashpot) [`drive`](#drive) [`string`](#string) [`pluck`](#pluck) [`system`](#system) [`twin`](#twin) [`phase_cloud`](#phase_cloud) [`section`](#section) [`theory`](#theory) [`particle`](#particle) [`anchor`](#anchor) [`coordinate`](#coordinate) [`constraint`](#constraint) [`potential`](#potential) [`kinetic`](#kinetic) [`interaction`](#interaction) [`hamiltonian`](#hamiltonian) [`dissipation`](#dissipation) [`subsystem`](#subsystem) [`idealization`](#idealization) [`electrostatics`](#electrostatics) [`charge_magnetism`](#charge_magnetism) [`share_charge`](#share_charge) [`electric_field`](#electric_field) [`magnetic_field`](#magnetic_field) [`point_charge`](#point_charge) [`shell`](#shell) [`wire`](#wire) [`loop`](#loop) [`magnet`](#magnet) [`monopole`](#monopole) [`bar_on_rails`](#bar_on_rails) [`carry_magnet`](#carry_magnet) [`copper_tube`](#copper_tube) [`ring`](#ring) [`lenz_sign`](#lenz_sign) [`drive_ring`](#drive_ring) [`field_grid`](#field_grid) [`field_source`](#field_source) [`probe`](#probe) [`moving_charge`](#moving_charge) [`field_formulation`](#field_formulation) [`speed_of_light`](#speed_of_light) [`paint_field`](#paint_field) [`release_field`](#release_field) [`lattice_wire`](#lattice_wire) [`optical_table`](#optical_table) [`ray`](#ray) [`beam`](#beam) [`lens`](#lens) [`mirror`](#mirror) [`driven_charge`](#driven_charge) [`prism`](#prism) [`slab`](#slab) [`drop`](#drop) [`hot_road`](#hot_road) [`fermat_path`](#fermat_path) [`wave_bench`](#wave_bench) [`slit`](#slit) [`double_slit`](#double_slit) [`disc`](#disc) [`gap`](#gap) [`plates`](#plates) [`film_wedge`](#film_wedge) [`newtons_rings`](#newtons_rings) [`coating`](#coating) [`wake_charge`](#wake_charge) [`gas`](#gas) [`brownian_grains`](#brownian_grains) [`einstein_pairs`](#einstein_pairs) [`einstein_solids`](#einstein_solids) [`heat_engine`](#heat_engine) [`kac_ring`](#kac_ring) [`spin_lattice`](#spin_lattice) [`szilard_engine`](#szilard_engine) [`urns`](#urns) [`van_der_waals`](#van_der_waals) [`reverse_gas`](#reverse_gas) [`reverse_ring`](#reverse_ring) [`ramp_spin_field`](#ramp_spin_field) [`dye_grid`](#dye_grid) [`flow`](#flow) [`relativity`](#relativity) [`gravity_at_light_speed`](#gravity_at_light_speed) [`event`](#event) [`light_clock`](#light_clock) [`test_charge`](#test_charge) [`wave_function`](#wave_function) [`packet`](#packet) [`hbar`](#hbar) [`wave_function_2d`](#wave_function_2d) [`barrier_2d`](#barrier_2d) [`packet_2d`](#packet_2d) [`spin_beam`](#spin_beam) [`spin_pairs`](#spin_pairs) [`ghz_triples`](#ghz_triples) [`spacetime`](#spacetime) [`source`](#source) [`geodesic`](#geodesic) [`light_ray`](#light_ray) [`fine_structure_constant`](#fine_structure_constant) [`atom`](#atom) [`universe`](#universe) [`comoving_galaxy`](#comoving_galaxy)
 
 ## Constructs
 
@@ -6053,6 +6053,165 @@ ghz_triples ghz
 ```
 
 
+### `spacetime`
+
+**Syntax**
+
+```
+spacetime <name>
+```
+
+**Semantics**
+
+Names the theory of gravity of the program and its integration tolerance. The program gives only the sources (`source` rows). The compiler then makes the metric:
+
+- One source gives an exact solution. This is Kerr-Newman in Kerr-Schild coordinates, with Schwarzschild, Kerr and Reissner-Nordstrom as its cases. The spin is along the z axis.
+
+- Several sources with |Phi|/c^2 of 1e-2 or less at their surfaces give the weak field g = eta + h. The model error is (Phi/c^2)^2.
+
+- Several sources with |Phi|/c^2 up to 0.1 give the weak field with the second-order term of g_00.
+
+- Larger values are refused (E807). Such a world needs 3+1 numerical relativity, and the engine does not hold it.
+
+The compiler derives Hamilton's equations of H = 1/2 g^mu_nu p_mu p_nu by symbolic differentiation and emits them as C. The step is Dormand-Prince 5(4). `tolerance` is the relative error that one step accepts.
+
+- `set_spacetime(theory=theory, rtol=tolerance)`
+
+**Constraints**
+
+Phase 3. At most once. Tier 15b, assumption A15b.5.
+
+A program has one `spacetime`. It comes before its sources (E804). Its theory is `general_relativity` (E803).
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| name | text | - | yes | - |
+| theory | word: general_relativity | - | yes | - |
+| tolerance | number | - | no | 1e-10 (A15b.5) |
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| theory | general_relativity | 15b | A15b.5 |
+
+**Example**
+
+```scene
+spacetime "Solar system"
+  theory general_relativity
+```
+
+
+### `source`
+
+**Syntax**
+
+```
+source <name>
+```
+
+**Semantics**
+
+A mass that makes the geometry, at rest at `place`. `spin` is its angular momentum J along the z axis. `charge` is its electric charge. `radius` is its surface. A geodesic that goes below the surface stops there.
+
+The source enters the metric as lengths: m = G M / c^2, a = J / (M c), and q = sqrt(G / (4 pi eps0)) Q / c^2.
+
+- `add_source(name=name, mass=mass, position=place, spin=spin, charge=charge, radius=radius)`
+
+**Constraints**
+
+Phase 3. Any number of times. Tier 15b, assumption A15b.5.
+
+The mass is positive (E806). A source comes before the first geodesic is read (E805). With one source, a^2 + q^2 must not be more than m^2. Otherwise the solution has no horizon (a naked singularity), and the source is refused (E808).
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| name | text | - | yes | - |
+| mass | quantity kg | M | yes | - |
+| place | vector m | L | yes | - |
+| spin | quantity kg m^2/s | M L^2 T^-1 | no | 0 kg m^2/s (A15b.5) |
+| charge | quantity C | T I | no | 0 C (A15b.5) |
+| radius | quantity m | L | no | 0 m (A15b.5) |
+
+**Example**
+
+```scene
+source Sun
+  mass 1.98847e30 kg
+  place (0 m, 0 m, 0 m)
+  radius 6.957e8 m
+```
+
+
+### `geodesic`
+
+**Syntax**
+
+```
+geodesic <name>
+```
+
+**Semantics**
+
+A body that falls freely in the geometry of the sources: a timelike geodesic. Its place and velocity are given in the chart of the metric, at t = 0. The run reads its path at the scene's clock t = x^0 / c, and its proper time tau.
+
+- `add_geodesic_body(name=name, position=place, velocity=velocity)`
+
+**Constraints**
+
+Phase 3. Any number of times. Tier 15b, assumption A15b.6.
+
+The velocity is timelike at the place (E808). The body is a test body: it does not move the sources.
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| name | text | - | yes | - |
+| place | vector m | L | yes | - |
+| velocity | vector m/s | L T^-1 | yes | - |
+
+**Example**
+
+```scene
+geodesic Mercury
+  place (4.6e10 m, 0 m, 0 m)
+  velocity (0 m/s, 58980 m/s, 0 m/s)
+```
+
+
+### `light_ray`
+
+**Syntax**
+
+```
+light_ray <name>
+```
+
+**Semantics**
+
+Light that starts at `place` along `direction`: a null geodesic. The compiler sets its coordinate speed from g(u, u) = 0 at the start.
+
+- `add_light_ray(name=name, position=place, direction=direction)`
+
+**Constraints**
+
+Phase 3. Any number of times. Tier 15b, assumption A15b.6.
+
+The direction is not zero (E808).
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| name | text | - | yes | - |
+| place | vector m | L | yes | - |
+| direction | vector 1 | 1 | yes | - |
+
+**Example**
+
+```scene
+light_ray Starlight
+  place (-1e12 m, 6.957e8 m, 0 m)
+  direction (1, 0, 0)
+```
+
+
 ### `fine_structure_constant`
 
 **Syntax**
@@ -6108,6 +6267,70 @@ Phase 3. Any number of times. Tier 16b, assumption A16b.4.
 atom Hydrogen
   charge 1
   levels 3
+```
+
+
+### `universe`
+
+**Syntax**
+
+```
+universe <name>
+```
+
+**Semantics**
+
+- `add_universe(name=name, H0=hubble, Omega_m=matter, Omega_Lambda=dark_energy, Omega_r=radiation, start_redshift=start_redshift)`
+
+**Constraints**
+
+Phase 3. At most once. Tier 18a, assumption A18.1.
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| name | text | - | yes | - |
+| hubble | number | - | yes | - |
+| matter | number | - | yes | - |
+| dark_energy | number | - | yes | - |
+| radiation | number | - | no | 0.0 (A18.1) |
+| start_redshift | number | - | no | 0.0 (A18.1) |
+
+**Example**
+
+```scene
+universe Planck
+  hubble 67.36
+  matter 0.3153
+  dark_energy 0.6847
+```
+
+
+### `comoving_galaxy`
+
+**Syntax**
+
+```
+comoving_galaxy <name>
+```
+
+**Semantics**
+
+- `add_comoving_galaxy(name=name, position=place)`
+
+**Constraints**
+
+Phase 3. Any number of times. Tier 18a, assumption A18.1.
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| name | text | - | yes | - |
+| place | vector m | L | yes | - |
+
+**Example**
+
+```scene
+comoving_galaxy "Galaxy 1"
+  place (1e24 m, 0.0 m)
 ```
 
 

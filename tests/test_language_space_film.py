@@ -55,6 +55,33 @@ caption at 1 s "The push: {Muon.F}; the wire carries {Wire.net}."
     assert third["split"] == [{"kind": "lab"}, {"kind": "rest", "of": "Muon"}] and third["table"] == "Muon"
 
 
+def test_a_split_of_two_worlds_names_two_programs_and_holds_for_the_film():
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+    from scene_tools import render
+    from simulation.language import film as film_module
+
+    checked = _check("""shot layout space from 0 s to 1e-11 s seconds 3
+  split world "LEFT.scene" | world "RIGHT.scene"
+  camera follow "Muon"
+shot layout space from 1e-11 s to 2e-11 s seconds 3
+  camera follow "Muon"
+""")
+    assert not checked.errors, checked.errors
+    first, second = (shot.view for shot in checked.form.film.shots)
+    assert first["worlds"] == ["LEFT.scene", "RIGHT.scene"] and second["worlds"] is None
+    film = film_module.film_dict(checked.form, 0.0)
+    assert render._split_worlds(film) == ["LEFT.scene", "RIGHT.scene"]
+    from viz.film import split
+
+    half = split.side_film({**film, "size": (1920, 1080)}, [(1.0, "its own")])
+    assert half["size"] == (960, 1080) and half["captions"] == [(1.0, "its own")] and not half["title"]
+    assert all(shot["view"]["worlds"] is None for shot in half["shots"])
+    assert [s["clock"] for s in half["shots"]] == [s["clock"] for s in film["shots"]]
+
+
 def test_a_view_line_needs_the_space_layout():
     checked = _check("""shot layout plane from 0 s to 2e-11 s seconds 4
   frame rest of "Muon"

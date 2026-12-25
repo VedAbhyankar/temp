@@ -1,19 +1,22 @@
 scene "The age of the universe: Planck's 13.79 Gyr, and the matter-only universe's 9.7 Gyr"
-axes 2
+  description "Planck's parameters give 13.79 Gyr and SH0ES's H0 with Planck's Ω_m 12.7 Gyr, both within 1.5 σ of the globular clusters' 13.5 ± 0.52 Gyr; Einstein–de Sitter gives 9.68 Gyr at Planck's H0, 7.3 σ short."
+  follow "Far host"
+  view plane
+
 tier 18a
+
+axes 2
 step 1088500518000000.0 s
 integrator velocity_verlet
 gravitation off
 
 body "Near host"
+  place (1.5428387907456835e+24 m (exactly), 0.0 m)
+  velocity (3367999.9999999995 m/s (exactly), 0.0 m/s)
   mass 1.0 kg
-  place (1.5428387907456835e+24, 0.0) m
-  velocity (3367999.9999999995, 0.0) m/s
-
 body "Far host"
+  place (6.171355162982735e+25 m (exactly), 0.0 m)
+  velocity (134720000.0 m/s, 0.0 m/s)
   mass 1.0 kg
-  place (6.171355162982735e+25, 0.0) m
-  velocity (134720000.0, 0.0) m/s
 
 stop at 4.354002072e+17 s
-

@@ -1,5 +1,6 @@
 """Tier 15b's engine assumptions: the test particle, the Sun's shape, the planets from the record, and the
-integrator's declared error. Tiers 0 to 15a's still hold; these four are the orbit's own.
+integrator's declared error (A15b.1 to A15b.4, the orbit's own); the metric inferred from the sources, the test body
+in it, and the weak field's order (A15b.5 to A15b.7, the re-opening of 2026-12-25: geodesics of any metric).
 """
 
 from physics.assumptions.tier0 import Assumption
@@ -7,6 +8,7 @@ from physics.assumptions.tier0 import Assumption
 _PKG = "physics.relativity.general"
 _ORBIT = "tests/test_tier15b_assumptions.py::"
 _RUN = "tests/test_tier15b_orbit.py::"
+_GEO = "tests/test_tier15b_metric.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -50,6 +52,33 @@ ASSUMPTIONS = (
             f"{_RUN}test_one_orbit_shift_agrees_with_the_closed_form_within_the_declared_error",
             f"{_RUN}test_the_first_integral_holds_to_rounding_over_the_revolution",
         ],
+    ),
+    Assumption(
+        "A15b.5",
+        "The metric follows from the sources by the tree of theories",
+        "One source gives its exact solution (Kerr-Newman, the spin along z); several give the weak field when "
+        "|Phi|/c^2 <= 1e-2 at their surfaces, the post-Newtonian g_00 up to 0.1, and a refusal beyond (E807): "
+        "3+1 numerical relativity is out of scope. A horizon is required (a^2 + q^2 <= m^2, E808).",
+        [f"{_PKG}.weak_field.infer", f"{_PKG}.solutions.horizon", "simulation.spacetime_world.SpacetimeMixin._build"],
+        [f"{_GEO}test_the_tree_picks_the_exact_weak_and_refused_branches",
+         f"{_GEO}test_a_spin_above_the_mass_has_no_horizon_and_is_refused"],
+    ),
+    Assumption(
+        "A15b.6",
+        "A geodesic is a test body: it does not move the sources, and it stops at a source's surface",
+        "The body's own field is of order m_body/M of the sources'; inside a source the exterior metric does not "
+        "hold, so the run ends there and says why.",
+        ["simulation.spacetime_world.SpacetimeMixin.inside"],
+        [f"{_GEO}test_a_probe_stops_at_a_source_surface"],
+    ),
+    Assumption(
+        "A15b.7",
+        "The weak field is linear in Phi/c^2: model error (Phi/c^2)^2",
+        "g = eta + h with h_00 = h_ii = -2 Phi/c^2 and h_0i from the mass currents; its inverse is eta - h to the "
+        "same order. The perihelion needs g_00 to the second order (the PPN beta term), which the exact branch "
+        "holds and the weak branch does not.",
+        [f"{_PKG}.weak_field.metric", "simulation.spacetime_world.linear_inverse"],
+        [f"{_GEO}test_two_balls_weak_field_is_the_sum_of_point_potentials"],
     ),
 )
 

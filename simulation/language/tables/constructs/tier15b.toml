@@ -1,0 +1,116 @@
+# The construct rows of Tier 15b: the sources' spacetime and the free paths in it (A15b.5, A15b.6).
+# A row lives in the file of the earliest tier it needs (D28): every row here is Tier 15b.
+#  - the program gives the masses; the compiler infers the metric by the tree (exact, weak field, post-Newtonian,
+#    or refused), derives Hamilton's equations from it symbolically and emits them as C (simulation/spacetime_world.py).
+
+[[construct]]
+word = "spacetime"
+forms = ["spacetime <name>"]
+slots.name = { type = "text", required = true }
+slots.theory = { type = "word: general_relativity", required = true, assumption = "A15b.5", words = { general_relativity = { tier = "15b", assumption = "A15b.5", engine = "general_relativity" } } }
+slots.tolerance = { type = "number", required = false, default = "1e-10", assumption = "A15b.5" }
+phase = 3
+once = true
+tier = "15b"
+assumption = "A15b.5"
+calls = [
+  { method = "set_spacetime", args = { theory = "theory", rtol = "tolerance" } },
+]
+semantics = """
+Names the theory of gravity of the program and its integration tolerance. The program gives only the sources (`source` rows). The compiler then makes the metric:
+- One source gives an exact solution. This is Kerr-Newman in Kerr-Schild coordinates, with Schwarzschild, Kerr and Reissner-Nordstrom as its cases. The spin is along the z axis.
+- Several sources with |Phi|/c^2 of 1e-2 or less at their surfaces give the weak field g = eta + h. The model error is (Phi/c^2)^2.
+- Several sources with |Phi|/c^2 up to 0.1 give the weak field with the second-order term of g_00.
+- Larger values are refused (E807). Such a world needs 3+1 numerical relativity, and the engine does not hold it.
+The compiler derives Hamilton's equations of H = 1/2 g^mu_nu p_mu p_nu by symbolic differentiation and emits them as C. The step is Dormand-Prince 5(4). `tolerance` is the relative error that one step accepts.
+"""
+constraints = """
+A program has one `spacetime`. It comes before its sources (E804). Its theory is `general_relativity` (E803).
+"""
+example = '''
+spacetime "Solar system"
+  theory general_relativity
+'''
+
+[[construct]]
+word = "source"
+forms = ["source <name>"]
+declares = "body"  # a source is a body of the scene at rest, read as a body
+slots.name = { type = "text", required = true }
+slots.mass = { type = "quantity kg", required = true, assumption = "A15b.5" }
+slots.place = { type = "vector m", required = true, assumption = "A15b.5" }
+slots.spin = { type = "quantity kg m^2/s", required = false, default = "0 kg m^2/s", assumption = "A15b.5" }
+slots.charge = { type = "quantity C", required = false, default = "0 C", assumption = "A15b.5" }
+slots.radius = { type = "quantity m", required = false, default = "0 m", assumption = "A15b.5" }
+phase = 3
+once = false
+tier = "15b"
+assumption = "A15b.5"
+calls = [
+  { method = "add_source", args = { name = "name", mass = "mass", position = "place", spin = "spin", charge = "charge", radius = "radius" } },
+]
+semantics = """
+A mass that makes the geometry, at rest at `place`. `spin` is its angular momentum J along the z axis. `charge` is its electric charge. `radius` is its surface. A geodesic that goes below the surface stops there.
+The source enters the metric as lengths: m = G M / c^2, a = J / (M c), and q = sqrt(G / (4 pi eps0)) Q / c^2.
+"""
+constraints = """
+The mass is positive (E806). A source comes before the first geodesic is read (E805). With one source, a^2 + q^2 must not be more than m^2. Otherwise the solution has no horizon (a naked singularity), and the source is refused (E808).
+"""
+example = '''
+source Sun
+  mass 1.98847e30 kg
+  place (0 m, 0 m, 0 m)
+  radius 6.957e8 m
+'''
+
+[[construct]]
+word = "geodesic"
+forms = ["geodesic <name>"]
+declares = "body"  # a geodesic is a body of the scene on a prescribed path
+slots.name = { type = "text", required = true }
+slots.place = { type = "vector m", required = true, assumption = "A15b.6" }
+slots.velocity = { type = "vector m/s", required = true, assumption = "A15b.6" }
+phase = 3
+once = false
+tier = "15b"
+assumption = "A15b.6"
+calls = [
+  { method = "add_geodesic_body", args = { name = "name", position = "place", velocity = "velocity" } },
+]
+semantics = """
+A body that falls freely in the geometry of the sources: a timelike geodesic. Its place and velocity are given in the chart of the metric, at t = 0. The run reads its path at the scene's clock t = x^0 / c, and its proper time tau.
+"""
+constraints = """
+The velocity is timelike at the place (E808). The body is a test body: it does not move the sources.
+"""
+example = '''
+geodesic Mercury
+  place (4.6e10 m, 0 m, 0 m)
+  velocity (0 m/s, 58980 m/s, 0 m/s)
+'''
+
+[[construct]]
+word = "light_ray"
+forms = ["light_ray <name>"]
+declares = "body"  # a ray is read as a body of the scene on its null path
+slots.name = { type = "text", required = true }
+slots.place = { type = "vector m", required = true, assumption = "A15b.6" }
+slots.direction = { type = "vector 1", required = true, assumption = "A15b.6" }
+phase = 3
+once = false
+tier = "15b"
+assumption = "A15b.6"
+calls = [
+  { method = "add_light_ray", args = { name = "name", position = "place", direction = "direction" } },
+]
+semantics = """
+Light that starts at `place` along `direction`: a null geodesic. The compiler sets its coordinate speed from g(u, u) = 0 at the start.
+"""
+constraints = """
+The direction is not zero (E808).
+"""
+example = '''
+light_ray Starlight
+  place (-1e12 m, 6.957e8 m, 0 m)
+  direction (1, 0, 0)
+'''

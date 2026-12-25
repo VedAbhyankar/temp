@@ -1,6 +1,10 @@
 scene "The Sun as a polytrope"
-axes 1
+  description "The Sun's mass and radius in three balls of ideal gas: uniform, n = 1.5 and Eddington's n = 3. The central temperature of the n = 3 model is 1.20 × 10⁷ K against 1.57 × 10⁷ K in the standard solar model."
+  view systems
+
 tier 19
+
+axes 1
 step 1.0 s
 
 body "The Sun, as a gas ball at rest"
@@ -9,4 +13,3 @@ body "The Sun, as a gas ball at rest"
   acceleration 0.0 m/s^2
 
 stop at 1.0 s
-

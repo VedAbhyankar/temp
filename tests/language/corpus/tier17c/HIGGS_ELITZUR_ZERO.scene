@@ -1,5 +1,11 @@
 scene "Elitzur's zero on the ensemble"
-axes 1
-tier 17c
-stop at 1e-09 s
+  description "The gauge-variant one-point function of the scalar, at kappa = 1.5 on 8 by 8: its ensemble average with single flips, and the orbit-move chain's average, which is zero by construction."
+  follow "8 x 8 at kappa = 1.5"
+  view systems
 
+tier 17c
+
+axes 1
+step 0.01 s
+
+stop at 1e-09 s

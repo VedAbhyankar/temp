@@ -1,19 +1,22 @@
 scene "The breakdown: Saha's z against Planck's z_* = 1089.92"
-axes 2
+  description "Saha's equilibrium puts half-ionisation at z = 1369, 279 above Planck's measured z_*; the run stops at Planck's epoch; the explainer gives the gap in redshift, which is the model's breakdown, with no sigma verdict."
+  follow "Near host"
+  view plane
+
 tier 18c
-step 29355740808.849468231201171875 s
+
+axes 2
+step 29355740808.84947 s (exactly)
 integrator velocity_verlet
 gravitation off
 
 body "Near host"
+  place (3.085677581491367e+22 m (exactly), 0.0 m)
+  velocity (67360.0 m/s, 0.0 m/s)
   mass 1.0 kg
-  place (3.085677581491367e+22, 0.0) m
-  velocity (67360.0, 0.0) m/s
-
 body "Far host"
+  place (3.085677581491367e+23 m (exactly), 0.0 m)
+  velocity (673600.0 m/s, 0.0 m/s)
   mass 1.0 kg
-  place (3.085677581491367e+23, 0.0) m
-  velocity (673600.0, 0.0) m/s
 
-stop at 11742296323539.787109375 s
-
+stop at 11742296323539.787 s (exactly)

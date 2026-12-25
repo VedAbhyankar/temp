@@ -20,17 +20,56 @@ so a path in the z-w plane opens and closes as the view turns. The angle is a pi
 """
 
 import math
+from array import array
 
 from viz.film import recorder, render3d
 from viz.film.space import FADE, TITLE_SECONDS, _platform  # noqa: F401  (shared constants of the space films)
-from viz.film.wire_film import badge, caption, ease, orbit, sci, smooth, title_card
+from viz.film.wire_film import _font, badge, caption, ease, orbit, sci, smooth, title_card
 
 PROJECTION_TURN = 40.0  # film seconds for one turn of the x-w plane in a world of four axes (a picture)
 TRAIL_POINTS = 1600  # the most points a trail keeps (the run's steps are thinned evenly)
 PALETTE = [(1.0, 0.62, 0.25), (0.35, 0.70, 1.0), (0.55, 1.0, 0.62), (1.0, 0.45, 0.62), (0.80, 0.62, 1.0),
            (1.0, 0.88, 0.40), (0.45, 1.0, 0.95)]
+THEORY_NAME = {"newtonian": "Newton's gravity", "post_newtonian": "post-Newtonian gravity",
+               "special_relativistic": "special relativity"}
 THEORY_COLOUR = {"newtonian": (150, 200, 255), "post_newtonian": (255, 170, 110), "special_relativistic": (255, 120, 200)}
 DAY = 86400.0
+GLOBE_MASS = 1e20  # kg: a particle this heavy, not the centre, is drawn as a shaded globe lit by the centre (a picture)
+AU = 1.495978707e11  # m, the astronomical unit (IAU 2012, exact)
+GLOBE_LIGHT = {"sunColour": (0.0, 0.0, 0.0), "skyColour": (0.03, 0.03, 0.045), "groundColour": (0.0, 0.0, 0.0),
+               "fogFar": 1e9}  # a globe's light is baked into its colours: the shader adds only a faint sky
+
+
+def _globe(centre, radius, albedo, light, seed, rings=18, segments=32):
+    """A shaded globe as mesh triangles: bands of latitude in its albedo, each corner lit from the direction `light`
+    (Lambert's law and a faint ambient), so the side away from the centre body is dark (a picture)."""
+    data = array("f")
+
+    def corner(t, p):
+        n = (math.sin(t) * math.cos(p), math.cos(t), math.sin(t) * math.sin(p))
+        band = 0.82 + 0.18 * math.sin(7.0 * t + seed) * math.cos(2.0 * t + 1.3 * seed) + 0.06 * math.sin(3 * p + seed)
+        lit = 0.035 + 0.965 * max(0.0, n[0] * light[0] + n[1] * light[1] + n[2] * light[2])
+        c = [min(1.0, a * band) * lit for a in albedo]
+        return (centre[0] + radius * n[0], centre[1] + radius * n[1], centre[2] + radius * n[2]), n, c
+
+    for i in range(rings):
+        t0, t1 = math.pi * i / rings, math.pi * (i + 1) / rings
+        for k in range(segments):
+            p0, p1 = 2.0 * math.pi * k / segments, 2.0 * math.pi * (k + 1) / segments
+            quad = [corner(t0, p0), corner(t1, p0), corner(t1, p1), corner(t0, p1)]
+            for m in (0, 1, 2, 0, 2, 3):
+                place, normal, colour = quad[m]
+                data.extend(place)
+                data.extend(normal)
+                data.extend(colour)
+                data.append(1.0)
+    return data
+
+
+def nice_length(metres):
+    """The largest of 1, 2 and 5 times a power of ten that is no longer than `metres`."""
+    power = 10.0 ** math.floor(math.log10(metres))
+    return max(k * power for k in (1.0, 2.0, 5.0) if k * power <= metres)
 
 
 def _record(scene):
@@ -156,8 +195,8 @@ class BodiesFilm:
             elif reading == "closest":
                 value = sci(min(math.dist(step[j], step[self.centre_body]) for step in self.places), 3, "m")
             elif reading == "theory":
-                theory, margin = self.theory_at(name, clock)
-                value = theory.replace("_", "-") + (f" (margin {margin:.3g})" if margin is not None else "")
+                theory = self.theory_at(name, clock)[0]
+                value = THEORY_NAME.get(theory, theory)
             else:
                 raise ValueError(f"a caption of a world of the action's rows quotes {reading!r}; it reads speed, "
                                  "distance, closest or theory")
@@ -279,14 +318,61 @@ class BodiesFilm:
                           for i, pt in enumerate(points)])
         return found
 
+    def is_globe(self, j):
+        return j != self.centre_body and (self.masses[j] or 0.0) >= GLOBE_MASS
+
+    def size(self, j, place, camera):
+        seen = math.dist(place, camera.eye)
+        return max(self.radius[j], (0.011 if j == self.centre_body else 0.0065) * seen)  # kept visible far off
+
+    def globes(self, now, angle, camera):
+        """The heavy particles other than the centre as shaded globes, lit from the centre body (a picture)."""
+        data = array("f")
+        centre = self.projected(now[self.centre_body], angle)
+        for j, place in enumerate(now):
+            if not self.is_globe(j):
+                continue
+            at = self.projected(place, angle)
+            d = [c - a for a, c in zip(at, centre)]
+            n = math.sqrt(sum(x * x for x in d)) or 1.0
+            albedo = [0.35 + 0.65 * c for c in PALETTE[j % len(PALETTE)]]
+            data.extend(_globe(at, 1.35 * self.size(j, at, camera), albedo, [x / n for x in d], 1.7 * j))
+        return data
+
+    def orbits(self, angle, camera):
+        """Each held globe's whole circle about the centre body, faint: the scale of the system (a picture)."""
+        found = []
+        width = 0.0018 * camera.distance()
+        for j in range(len(self.names)):
+            if not (self.held[j] and self.is_globe(j)):
+                continue
+            c0 = self.places[0][self.centre_body]
+            a = [p - c for p, c in zip(self.places[0][j], c0)]
+            b = [p - c for p, c in zip(self.places[len(self.places) // 2][j], c0)]
+            r = math.sqrt(sum(x * x for x in a))
+            e2 = [y - sum(p * q for p, q in zip(a, b)) / (r * r) * x for x, y in zip(a, b)]
+            m = math.sqrt(sum(x * x for x in e2))
+            if r == 0.0 or m < 1e-6 * r:
+                continue
+            e1, e2 = [x / r for x in a], [x / m for x in e2]
+            colour = PALETTE[j % len(PALETTE)]
+            ring = []
+            for k in range(241):
+                t = 2.0 * math.pi * k / 240
+                place = [c + r * (math.cos(t) * u + math.sin(t) * v) for c, u, v in zip(c0, e1, e2)]
+                ring.append((self.projected(place, angle), width, (*colour, 0.22)))
+            found.append(ring)
+        return found
+
     def spheres(self, now, angle, camera):
         found = []
         for j, place in enumerate(now):
             x, y, z = self.projected(place, angle)
-            seen = math.dist((x, y, z), camera.eye)
-            size = max(self.radius[j], (0.011 if j == self.centre_body else 0.0065) * seen)  # kept visible far off
+            if self.is_globe(j):
+                continue
+            size = self.size(j, (x, y, z), camera)
             r, g, b = PALETTE[j % len(PALETTE)]
-            glow = 4.0 if j == self.centre_body else (2.2 if not self.held[j] and (self.masses[j] or 0) < 1e6 else 0.9)
+            glow = 4.0 if j == self.centre_body else 0.0  # only the star emits; every other body is lit
             if j == self.centre_body:
                 r, g, b = 1.0, 0.92, 0.78
             found.append((x, y, z, size, r, g, b, glow))
@@ -310,10 +396,12 @@ class BodiesFilm:
         camera = self.camera(view, now, u, angle)
         if view and view.get("seen"):  # what an observer sees beside what is (viz/film/seen.py)
             return self.seen_frame(time, clock, view, camera)
-        self.renderer.draw(camera, self.spheres(now, angle, camera), self.ribbons(clock, angle, now, camera),
-                           ground=(-14.0, 2.0, (0.05, 0.08, 0.20), camera.target))  # fmt: skip
+        self.view = self.renderer.draw(camera, self.spheres(now, angle, camera),
+                                       self.ribbons(clock, angle, now, camera) + self.orbits(angle, camera),
+                                       ground=None,
+                                       mesh=self.globes(now, angle, camera), light=GLOBE_LIGHT)  # fmt: skip
         self.last_camera = camera
-        image = self.renderer.finish(focus=camera.distance(), range_=max(20.0, 0.8 * camera.distance()), bokeh=0.25)
+        image = self.renderer.finish(exposure=render3d.FILM_EXPOSURE)
         captions = list(self.film.get("captions", []))
         text = recorder.caption_at(captions, time)
         age = recorder.caption_age(captions, time)
@@ -346,10 +434,52 @@ class BodiesFilm:
             theory, margin = self.theory_at(name, clock)
             lines.append(f"{name}: {self.speeds[k][j] / 1e3:7.2f} km/s, {sci(r, 3, 'm')} from {self.names[self.centre_body]}")
             if self.theories:
-                lines.append(f"  {theory.replace('_', '-')}" + (f", margin {margin:.3g}" if margin is not None else ""))
+                lines.append(f"  {THEORY_NAME.get(theory, theory)}" + (f", margin {sci(margin, 2)}" if margin is not None else ""))
         if self.axes == 4:
             lines.append(f"view: x-w plane turned {math.degrees(angle) % 360.0:5.1f}°, w dropped")
         return lines
+
+    def names_and_scale(self, painter, now, angle):
+        """Each body's name beside it, and a scale bar at the bottom right: a round length at the depth of the
+        camera's target, in metres and in astronomical units."""
+        from PySide6.QtCore import QPointF, QRectF
+        from PySide6.QtGui import QColor, QFont
+
+        camera, s = self.last_camera, self.s
+        if camera is None or getattr(self, "view", None) is None:
+            return
+        view, proj = self.view
+        painter.setFont(_font(17 * s, QFont.Weight.DemiBold))
+        for j, place in enumerate(now):
+            at = self.projected(place, angle)
+            seen = render3d.project(view, proj, at, self.width, self.height)
+            if seen is None or self.held[j] is False and (self.masses[j] or 0.0) < GLOBE_MASS and j != self.centre_body:
+                continue  # the moving probe is named in the badge
+            r = 1.35 * self.size(j, at, camera) if self.is_globe(j) else self.size(j, at, camera)
+            pixels = r / (math.tan(math.radians(camera.fov / 2)) * seen[2]) * self.height / 2
+            x, y = seen[0] + pixels + 8 * s, seen[1] - pixels - 4 * s
+            colour = PALETTE[j % len(PALETTE)] if j != self.centre_body else (1.0, 0.92, 0.78)
+            painter.setPen(QColor(0, 0, 0, 160))
+            painter.drawText(QPointF(x + 1.5 * s, y + 1.5 * s), self.names[j])
+            painter.setPen(QColor(*(round(255 * (0.55 + 0.45 * c)) for c in colour)))
+            painter.drawText(QPointF(x, y), self.names[j])
+        per_metre = self.height / (2.0 * math.tan(math.radians(camera.fov / 2)) * camera.distance() * self.unit)
+        length = nice_length(260 * s / per_metre)
+        bar = length * per_metre
+        x1, y = self.width - 60 * s, self.height - 250 * s
+        painter.setPen(QColor(220, 226, 240, 220))
+        painter.fillRect(QRectF(x1 - bar, y, bar, 3 * s), QColor(220, 226, 240, 220))
+        for x in (x1 - bar, x1):
+            painter.fillRect(QRectF(x - 1 * s, y - 7 * s, 2 * s, 17 * s), QColor(220, 226, 240, 220))
+        painter.setFont(_font(17 * s, mono=True))
+        au = length / AU
+        label = sci(length, 1, "m") + (f"  ({au:.2g} AU)" if au >= 0.01 else "")
+        width = painter.fontMetrics().horizontalAdvance(label)
+        painter.drawText(QPointF(x1 - width, y - 14 * s), label)
+        painter.setFont(_font(13 * s))
+        painter.setPen(QColor(170, 176, 196, 200))
+        note = "at the camera's target; the bodies are drawn far larger than they are"
+        painter.drawText(QPointF(x1 - painter.fontMetrics().horizontalAdvance(note), y + 30 * s), note)
 
     def paint(self, image, time, clock, now, angle, text, alpha, badge_too=True):
         from PySide6.QtCore import QRectF
@@ -367,6 +497,7 @@ class BodiesFilm:
             heading = "FOUR AXES, PROJECTED"
         if badge_too:
             badge(painter, 44 * s, 40 * s, s, heading, colour, self.badge_lines(clock, now, angle))
+            self.names_and_scale(painter, now, angle)
         if time < TITLE_SECONDS and self.title:
             head, _, tail = self.title.partition(":")
             title_card(painter, w, h, head.strip(), tail.strip(),

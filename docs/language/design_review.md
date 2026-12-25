@@ -127,13 +127,13 @@ Before:
 ```
 particle Bob
   mass 1 kg
-  place_by (1 m * sin(theta), -1 m * cos(theta))
-lagrangian wheel 1 / 2 * inertia / radius^2 * dot(Left.v, Left.v)
-potential spring 1 / 2 * 8 N/m * distance(Block, Wall)^2
+  place = (1 m * sin(theta), -1 m * cos(theta))
+kinetic wheel = 1 / 2 * inertia / radius^2 * dot(Left.v, Left.v)
+potential spring = 1 / 2 * 8 N/m * distance(Block, Wall)^2
 body Ball
-  x (0.0, 0.0) m
-  v polar(20 m/s, 45 deg)
-  a (0.0 m/s^2, -surface_pull(earth))
+  place (0.0, 0.0) m
+  velocity polar(20 m/s, 45 deg)
+  acceleration (0.0 m/s^2, -surface_pull(earth))
 ```
 
 After:

@@ -1,24 +1,26 @@
 scene "The supernovae's Hubble diagram: flat ΛCDM fits, the empty and the matter-only universes do not"
-axes 2
+  description "1 590 Pantheon+SH0ES supernovae against three models: Einstein–de Sitter and Milne's empty universe lie far from the data, and flat ΛCDM with Ω_m = 0.349 fits."
+  follow "Far host"
+  view plane
+
 tier 18a
+
+axes 2
 step 1145218817358732.0 s
 integrator velocity_verlet
 gravitation off
 
 body "Near host"
+  place (1.5428387907456835e+24 m (exactly), 0.0 m)
+  velocity (3367999.9999999995 m/s (exactly), 0.0 m/s)
   mass 1.0 kg
-  place (1.5428387907456835e+24, 0.0) m
-  velocity (3367999.9999999995, 0.0) m/s
-
 body "Middle host"
+  place (1.5428387907456836e+25 m (exactly), 0.0 m)
+  velocity (33680000.0 m/s, 0.0 m/s)
   mass 1.0 kg
-  place (1.5428387907456836e+25, 0.0) m
-  velocity (33680000.0, 0.0) m/s
-
 body "Far host"
+  place (6.171355162982735e+25 m (exactly), 0.0 m)
+  velocity (134720000.0 m/s, 0.0 m/s)
   mass 1.0 kg
-  place (6.171355162982735e+25, 0.0) m
-  velocity (134720000.0, 0.0) m/s
 
 stop at 4.580875269434928e+17 s
-

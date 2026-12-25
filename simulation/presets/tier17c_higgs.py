@@ -14,7 +14,7 @@ from mathematics.quantity import DIMENSIONLESS, SECOND, Quantity, decimal
 from physics.kinematics.records import Measurement, Source
 from simulation.presets.preset import Preset
 
-RECORD = Path(__file__).resolve().parent.parent / "runs" / "HIGGS_LINE_AND_PLAQUETTE.json"
+RECORD = Path(__file__).resolve().parent / "runs" / "HIGGS_LINE_AND_PLAQUETTE.json"
 CITATION = "this run: tools/higgs_runs.py, 6000 sweeps after 1000 settling on 8 by 8 (physics.fields.lattice.higgs)"
 
 

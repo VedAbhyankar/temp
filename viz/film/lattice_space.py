@@ -52,6 +52,7 @@ class World:
         self.sample_times = [s["t"] for s in self.samples]
         self.start = self.samples[0]["ledger"]["total"]
         self.heat_glow = self._heat_glow()
+        self.first_touch = next((s["t"] for s in self.samples if s["contacts"]), math.inf)
 
     def _at(self, times, t):
         lo, hi = 0, len(times) - 1
@@ -132,7 +133,8 @@ class LatticeFilm:
         self.length = t
         self.title = film.get("title") or ""
         self.targets = [None] * len(worlds)
-        self.zoom = 1.0 if len(worlds) == 1 else 1.55  # a half frame is narrower: its eye stands back
+        self.reach = [None] * len(worlds)  # each eye's distance in an orbit, eased (a picture)
+        self.zoom = 1.0 if len(worlds) == 1 and self.width > 1.4 * self.height else 1.55  # narrow: stand back
 
     def shot_at(self, time):
         for k, start in enumerate(self.starts):
@@ -175,12 +177,20 @@ class LatticeFilm:
         touch = world.touch_centre(t)
         if touch is not None:  # the target eases to the middle of the touching contacts (a picture)
             target = _mix(target, to_scene(touch), 0.6)
+        elif t >= world.first_touch:  # after the touch, halfway to the middle of all the particles (a picture)
+            ps = [world.place(k, t) for k in range(len(world.r["names"]))]
+            target = _mix(target, to_scene((sum(q[0] for q in ps) / len(ps), sum(q[1] for q in ps) / len(ps))), 0.5)
         last = self.targets[n]
         if last is not None:  # a camera that glides: the target follows with a lag
             target = _mix(last, target, 0.12)
         self.targets[n] = target
-        if eye[0] == "orbit":
-            place = orbit(target, eye[1], eye[2], eye[3])
+        if eye[0] == "orbit":  # after the first touch the eye stands back as far as it must to keep every particle
+            half = math.atan(math.tan(math.radians(19.0)) * min(1.0, self.width / self.height))
+            far = max(math.dist(target, to_scene(world.place(k, t))) for k in range(len(world.r["names"])))
+            need = eye[1] if t < world.first_touch else max(eye[1], (far + 1.2) / math.tan(half))
+            last = self.reach[n]
+            self.reach[n] = need if last is None else last + (need - last) * 0.06
+            place = orbit(target, self.reach[n], eye[2], eye[3])
         else:
             place = tuple(a + b for a, b in zip(target, eye[1]))
         return render3d.Camera(place, target, fov=38.0)
@@ -198,13 +208,13 @@ class LatticeFilm:
             heat = 1.0 - math.exp(-glow[k] / HEAT_GLOW)  # the friction power to a full glow (a picture)
             c = _mix(colour.get(k, REST), HOT, heat)
             x, y, z = to_scene(world.place(k, t), world.r["radius"][k] * UNIT)
-            found.append((x, y, z, world.r["radius"][k] * UNIT, *c, 0.05 + 3.0 * heat))
+            found.append((x, y, z, world.r["radius"][k] * UNIT, *c, 0.0))  # its colour: the friction power (a picture)
         for a, b, push, _ in sample["contacts"]:
             pa, pb = world.place(a, t), world.place(b, t)
             middle = ((pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2)
             size = 0.004 + 0.008 * min(1.0, math.sqrt(push / 400.0))
             x, y, z = to_scene(middle, world.r["radius"][a] * UNIT)
-            found.append((x, y, z, size * UNIT, *SPARK, 2.0 + 4.0 * min(1.0, push / 400.0)))
+            found.append((x, y, z, size * UNIT, *SPARK, 0.0))  # a touching contact, its size the push (a picture)
         return found
 
     def ribbons(self, world, t):
@@ -245,7 +255,7 @@ class LatticeFilm:
         ring = [grid[0][j] for j in range(side)] + [grid[i][side - 1] for i in range(1, side)]
         ring += [grid[side - 1][j] for j in range(side - 2, -1, -1)] + [grid[i][0] for i in range(side - 2, -1, -1)]
         found = [[(to_scene(p, height), 0.006 * UNIT, (*colour, 0.55)) for p in ring + ring[:1]]]
-        rows = 4
+        rows = 0  # no glass in the cells: the outline alone
         for i in range(side - 1):
             for j in range(side - 1):
                 a, b, c, d = grid[i][j], grid[i][j + 1], grid[i + 1][j + 1], grid[i + 1][j]
@@ -270,9 +280,9 @@ class LatticeFilm:
             viewport = (j * w, 0, w, self.height)
             focus = camera.target
             self.renderer.draw(camera, self.spheres(world, clock), self.ribbons(world, clock),
-                               ground=(-0.02 * UNIT, 0.5, (0.07, 0.11, 0.26), focus), viewport=viewport)  # fmt: skip
+                               ground=None, viewport=viewport)  # fmt: skip
             distance = camera.distance()
-        image = self.renderer.finish(focus=distance, range_=max(6.0, 0.8 * distance), bokeh=0.25, exposure=0.9, bloom=0.6)
+        image = self.renderer.finish(exposure=render3d.FILM_EXPOSURE)
         return self.paint(image, time, clock)
 
     # --- the overlays ---------------------------------------------------------------------------------------

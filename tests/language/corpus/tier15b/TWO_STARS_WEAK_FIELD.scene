@@ -1,0 +1,35 @@
+scene "Two stars: the weak field of their summed potentials, and a probe falling between them"
+  description "Two sources make no exact solution, so the compiler infers the weak field g = eta + h from the sum of their potentials (|Phi|/c^2 at their surfaces 2.1e-6, model error (Phi/c^2)^2). A probe falls from rest and light passes the pair."
+  view solid
+
+tier 15b
+
+axes 3
+step 600.0 s
+
+spacetime "Binary at rest"
+  theory general_relativity
+
+source Alpha
+  mass 1.98847e30 kg
+  place (-3.0e9 m, 0 m, 0 m)
+  radius 6.957e8 m
+
+source Beta
+  mass 9.94e29 kg
+  place (3.0e9 m, 0 m, 0 m)
+  radius 5.0e8 m
+
+geodesic Probe
+  place (0 m, 4.0e9 m, 0 m)
+  velocity (0 m/s, 0 m/s, 0 m/s)
+
+light_ray Grazer
+  place (-1.0e11 m, 2.0e9 m, 0 m)
+  direction (1, 0, 0)
+
+stop at 20000.0 s
+
+ask Probe.x at 20000.0 s
+ask Probe.v at 20000.0 s
+ask Grazer.v at 600.0 s

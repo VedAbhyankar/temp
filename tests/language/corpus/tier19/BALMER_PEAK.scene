@@ -1,6 +1,10 @@
 scene "The Balmer lines' peak, and Saha's ionisation of hydrogen"
-axes 1
+  description "The share of hydrogen atoms in the second level peaks near 9870 K, where Saha's equation takes neutral hydrogen away: Boltzmann's excitation alone rises with the temperature, with no peak."
+  view systems
+
 tier 19
+
+axes 1
 step 1.0 s
 
 body "Hydrogen's n = 2 share, at the atmosphere's peak"
@@ -9,4 +13,3 @@ body "Hydrogen's n = 2 share, at the atmosphere's peak"
   acceleration 0.0 m/s^2
 
 stop at 1.0 s
-

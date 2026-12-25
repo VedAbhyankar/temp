@@ -2,8 +2,8 @@
 (viz/film/bodies.py). The frame is split at one lab clock T. The left half draws the scene as it is at T in the lab.
 The right half draws it as the observer sees it at T: every corner of every surface where the light reaching her at
 T left it, at its own retarded time t_r, the root of c (T - t_r) = |x_obs(T) - x(t_r)|, found by Newton's method on
-the run's logged places (before the run's start a body moves as it started). c is the world's own (a
-`speed_of_light` row).
+the run's logged places (before the run's start a body stands as it started: such light is drawn grey and labelled
+as from before the run). c is the world's own (a `speed_of_light` row).
 
 The surfaces are the shot's scene rows (viz/film/shapes.py): `box`, `wheel` and `dial` lines a body carries,
 `shape` lines fixed in the lab. A body's surfaces are drawn in its own frame and placed in the lab shorter by 1/gamma
@@ -14,22 +14,35 @@ Soc. 55, 137, 1959).
 
 An observer who rides a body (`seen from BODY`) moves: the direction of each ray is carried into her frame by the
 aberration of light, k'_par = (k_par - beta) / (1 - beta k_par), k'_perp = k_perp / (gamma (1 - beta k_par)), so the
-scene ahead crowds forward. Each corner's colour is shifted by the Doppler factor D = gamma_o (1 - beta_o . k) /
-(gamma_s (1 - beta_s . k)), k the ray's direction from the source to the observer, and its brightness scaled by D^2
-(the searchlight; a picture of D^3 to D^4, drawn between 0.4 and BRIGHTEST). The places, times and factors are the run's and these formulas; the
-colours, sizes and glows are pictures.
+scene ahead crowds forward. The Doppler factor is D = gamma_o (1 - beta_o . k) / (gamma_s (1 - beta_s . k)), k the
+ray's direction from the source to the observer.
+
+The colour is computed from spectra (simulation/colour.py). A lit window and a lamp are 2700 K black bodies of stated
+luminance; the sky is a 9000 K black body of 20 cd/m^2; every other surface reflects the sky by a reflectance built
+from its colour (a picture), lit by the sky dome's cosine factor and the street's albedo 0.15. Each corner's spectrum
+is seen shifted, lambda -> lambda / D, and scaled by D^3 (I_nu / nu^3 is invariant), and turned into a colour by the
+CIE 1931 functions and the sRGB matrix. The frame is shown by one stated curve: an exposure that puts the sky at
+Y = 0.5, Reinhard's L / (1 + Y), a clip to the display's gamut, and the sRGB encoding; no bloom, fog or rim light.
+Not modelled: a moving surface is lit as if by the lab's sky in its own frame (the sky's aberration and shift on the
+light that falls on it are left out); the windows' and lamps' light on other surfaces is left out; the sky seen
+riding is its zenith's colour at D = gamma. The places, times and factors are the run's and these formulas.
 """
 
 import math
 from array import array
 
+from simulation import colour as colour_model
 from viz.film import render3d, shapes
 from viz.film.wire_film import _font, smooth
 
-BRIGHTEST = 1.8  # the searchlight's D^2 is drawn up to this factor, so a surface ahead stays readable (a picture)
-DUSK = ((0.020, 0.035, 0.10), (0.30, 0.15, 0.13))  # the sky, top and horizon (a picture)
-LIGHT = {"sun": (-0.45, 0.42, 0.78), "sunColour": (0.62, 0.42, 0.30), "skyColour": (0.10, 0.12, 0.22),
-         "groundColour": (0.04, 0.03, 0.03), "fogColour": (0.10, 0.07, 0.10)}  # fmt: skip
+SKY_T, SKY_LUMINANCE = 9000.0, 20.0  # K, cd/m^2: the dusk sky, a black body at 9000 K of luminance 20 cd/m^2 (stated)
+WINDOW_T, WINDOW_LUMINANCE = 2700.0, 100.0  # K, cd/m^2: a lit window, a 2700 K black body (stated), times glow / 1.5
+LAMP_LUMINANCE = 3000.0  # cd/m^2: a lamp face (glow 6), 2700 K; a red lamp through a long-pass filter at 610 nm
+GROUND_ALBEDO = 0.15  # the street's share of the sky's light sent back up onto a face looking down (stated)
+EXPOSURE = 0.5 * 683.0 / SKY_LUMINANCE  # the sky maps to Y = 0.5 before Reinhard's curve: 0.33 on the screen
+PHYSICAL_LIGHT = {"sun": (0.0, 1.0, 0.0), "sunColour": (0.0, 0.0, 0.0), "skyColour": (1.0, 1.0, 1.0),
+                  "groundColour": (GROUND_ALBEDO,) * 3, "fogColour": (0.0, 0.0, 0.0), "fogFar": 1e12,
+                  "rimShare": 0.0}  # a face's light: the sky dome by its cosine factor and the street's share; nothing else
 
 
 def speed_of_light(film):
@@ -192,11 +205,24 @@ def aberrated(eye, place, b_obs):
     return (eye[0] - r * k2[0], eye[1] - r * k2[1], eye[2] - r * k2[2]), gamma * den
 
 
-def shifted(colour, d):
-    """A colour by the Doppler factor: toward blue above 1, toward red below (a picture of the shift)."""
-    t = max(-0.8, min(1.0, math.log2(max(d, 1e-6)) / 2.5))
-    target = (0.12, 0.32, 1.0) if t > 0 else (1.0, 0.18, 0.06)
-    return tuple(a + abs(t) * (b - a) for a, b in zip(colour, target))
+def unknown(film, j, t_r):
+    """Whether light from body j at t_r left before the run's first step from a body the run moves: the run holds
+    no history there, and the body is drawn as it started, a stand-in. A body at rest through the whole run (the
+    tower) is taken to have stood there before it as well."""
+    if t_r >= film.times[0]:
+        return False
+    moves = film.__dict__.setdefault("_moves", {})
+    if j not in moves:
+        moves[j] = any(step[j] > 0.0 for step in film.speeds)
+    return moves[j]
+
+
+def before_run(colour, t_r, film, j):
+    """A colour drawn grey where unknown(film, j, t_r): light from before the run, the body drawn as it started."""
+    if not unknown(film, j, t_r):
+        return colour
+    grey = 0.3 * (colour[0] + colour[1] + colour[2]) / 3.0 + 0.08
+    return (grey, grey, grey * 1.05)
 
 
 # --- the scene's surfaces --------------------------------------------------------------------------------------------
@@ -235,8 +261,70 @@ def _triangles(data, surfaces, places, colours, glows, unit):
             data.extend((p[0], p[1], p[2], nx, ny, nz, col[0], col[1], col[2], glows[q]))
 
 
-def _base(surfaces):
-    return [c[1] for c in surfaces.corners], [c[2] for c in surfaces.corners]
+def _spectrum(colour, glow):
+    """(spectrum, emitter) of a corner: a lit window or a lamp is a 2700 K black body; any other corner reflects
+    the sky by the reflectance of its colour (simulation/colour.py)."""
+    if glow > 0.0:
+        if glow >= 6.0:
+            luminance = LAMP_LUMINANCE
+        else:
+            luminance = WINDOW_LUMINANCE * glow / 1.5
+        body = colour_model.black_body(WINDOW_T)
+        scale = luminance / (683.0 * colour_model.seen_xyz(body)[1])
+        lamp = colour_model.black_body(WINDOW_T, scale)
+        if colour[1] < 0.3:  # the red lamp: a long-pass filter, half-transmitting at 610 nm, 10 nm wide
+            return colour_model.filtered(lamp, lambda lam: 1.0 / (1.0 + math.exp(-(lam * 1e9 - 610.0) / 10.0))), True
+        return lamp, True
+    sky = _sky()
+    return colour_model.reflected(colour_model.reflectance_of(colour), lambda nu: math.pi * sky(nu)), False
+
+
+_tables = {}
+_sky_spectrum = []
+
+
+def _sky():
+    if not _sky_spectrum:
+        body = colour_model.black_body(SKY_T)
+        _sky_spectrum.append(colour_model.black_body(SKY_T, SKY_LUMINANCE / (683.0 * colour_model.seen_xyz(body)[1])))
+    return _sky_spectrum[0]
+
+
+def radiance(colour, glow, d=1.0):
+    """(linear sRGB radiance in units of the sky's 1/683 cd/m^2 scale, mesh glow) of a corner seen with Doppler
+    factor d: its spectrum shifted lambda -> lambda / d and scaled by d^3, through the CIE 1931 functions. An emitter
+    has glow -1 (the mesh pass draws it unlit); a reflector glow 0 (lit by the sky dome's cosine factor)."""
+    key = (tuple(colour), glow > 0.0 and glow, )
+    if key not in _tables:
+        spectrum, emitter = _spectrum(colour, glow)
+        _tables[key] = (colour_model.Table(spectrum), emitter)
+    table, emitter = _tables[key]
+    return colour_model.linear_srgb(table(d)), (-1.0 if emitter else 0.0)
+
+
+def sky_colour(d=1.0):
+    """The sky's linear sRGB radiance seen with Doppler factor d."""
+    if "sky" not in _tables:
+        _tables["sky"] = colour_model.Table(_sky())
+    return colour_model.linear_srgb(_tables["sky"](d))
+
+
+def gamut_share(mesh):
+    """The share of a mesh's corners whose displayed colour (the exposure, Reinhard's curve, the sky's full cosine
+    factor for a reflector) lies outside the sRGB gamut, a channel above 1 or below 0, and is clipped."""
+    count = out = 0
+    for k in range(0, len(mesh), 30):  # one corner a triangle
+        rgb = [EXPOSURE * mesh[k + 6 + i] for i in range(3)]
+        y = max(0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2], 1e-12)
+        count += 1
+        out += any(c / (1.0 + y) > 1.0 or c < 0.0 for c in rgb)
+    return out / count if count else 0.0
+
+
+def _base(surfaces, d=1.0):
+    """Each corner's radiance and glow at rest (d = 1): the colour of a surface in its own frame."""
+    found = [radiance(c[1], c[2], d) for c in surfaces.corners]
+    return [f[0] for f in found], [f[1] for f in found]
 
 
 def observer_of(film, view, clock):
@@ -297,12 +385,12 @@ def scene_seen(film, view, clock, eye, v_eye, skip):
         places = []
         if moving:
             cols, gls = [], []
-            for corner, col, g in zip(fixed.corners, colours, glows):
+            for corner in fixed.corners:
                 drawn, d = aberrated(eye, corner[0], b_eye)
                 places.append(drawn)
-                bright = min(BRIGHTEST, max(0.4, d * d))
-                cols.append(tuple(x * bright for x in shifted(col, d)))
-                gls.append(g * bright)
+                col, g = radiance(corner[1], corner[2], d)
+                cols.append(col)
+                gls.append(g)
             colours, glows = cols, gls
         else:
             places = [corner[0] for corner in fixed.corners]
@@ -320,10 +408,10 @@ def scene_seen(film, view, clock, eye, v_eye, skip):
             d = doppler(film, p, v, eye, v_eye)
             if moving:
                 p, _ = aberrated(eye, p, b_eye)
-            bright = min(BRIGHTEST, max(0.4, d * d))
             places.append(p)
-            cols.append(tuple(x * bright for x in shifted(corner[1], d)))
-            gls.append(corner[2] * bright)
+            col, g = radiance(corner[1], corner[2], d)
+            cols.append(before_run(col, t_r, film, j))
+            gls.append(g)
         _triangles(data, surfaces, places, cols, gls, film.unit)
         centre, v, t_r = retarded_corner(film, j, None, clock, eye, t_centre)
         where[j] = places
@@ -436,23 +524,28 @@ def frame(film, time, clock, view, camera, text, alpha):
         colour = PALETTE[j % len(PALETTE)]
         r = max(0.12, 1.5 * film.radius[j])
         x, y, z = film.projected(now[j], 0.0)
-        lab.append((x, y, z, r, *colour, 1.4))
-        there, v, _ = retarded(film, j, clock, eye)
+        rest, _ = radiance(colour, 0.0)
+        lab.append((x, y, z, r, *rest, 0.0))  # a body with no surfaces: a ball of its colour's reflectance (a picture)
+        there, v, t_r = retarded(film, j, clock, eye)
         d = doppler(film, there, v, eye, v_eye)
         if any(v_eye):
             there, _ = aberrated(eye, there, [x / film.light for x in v_eye])
         sx, sy, sz = film.projected(there, 0.0)
-        light.append((sx, sy, sz, r, *shifted(colour, d), 1.4 * min(4.0, d * d)))
+        moved, _ = radiance(colour, 0.0, d)
+        light.append((sx, sy, sz, r, *before_run(moved, t_r, film, j), 0.0))
         lab_where[j], seen_where[j] = [now[j]], [there]
         factors[j] = (d, retarded(film, j, clock, eye)[2])
-    lit = dict(LIGHT, fogFar=420.0 / u)
+    lit = PHYSICAL_LIGHT
+    gamma_eye = 1.0 / math.sqrt(max(1e-12, 1.0 - sum(x * x for x in v_eye) / film.light**2))
+    sky_lab = (sky_colour(1.0),) * 2  # the sky's own colour; seen riding, the zenith's light at D = gamma
+    sky_seen = (sky_colour(gamma_eye),) * 2
     ground = None if fixed.corners else (-0.2 / u, 1.0, (0.05, 0.08, 0.20), camera.target)
-    left = film.renderer.draw(camera, lab, (), ground=ground, viewport=halves[0], sky=DUSK, mesh=lab_mesh, light=lit)
-    right = film.renderer.draw(seen_camera, light, (), ground=ground, viewport=halves[1], sky=DUSK, mesh=seen_mesh,
+    left = film.renderer.draw(camera, lab, (), ground=ground, viewport=halves[0], sky=sky_lab, mesh=lab_mesh, light=lit)
+    right = film.renderer.draw(seen_camera, light, (), ground=ground, viewport=halves[1], sky=sky_seen, mesh=seen_mesh,
                                light=lit)  # fmt: skip
     film.last_camera = camera
     image = film.renderer.finish(focus=camera.distance(), range_=max(60.0, camera.distance()), bokeh=0.0,
-                                 exposure=1.0, bloom=0.6)  # fmt: skip
+                                 exposure=EXPOSURE, bloom=0.0, physical=True)  # fmt: skip
     painter = QPainter(image)
     painter.setRenderHint(QPainter.RenderHint.Antialiasing)
     painter.setRenderHint(QPainter.RenderHint.TextAntialiasing)
@@ -470,7 +563,10 @@ def frame(film, time, clock, view, camera, text, alpha):
             name = film.names[j]
             if seen_side:
                 d, t_r = factors[j]
-                text = f"{name}   τ = {proper_at(film, j, t_r):.2f} s   D = {d:.2f}"
+                if unknown(film, j, t_r):  # light from before the run: the run has no clock reading to show
+                    text = f"{name}   light from t = {t_r:.2f} s, before the run (drawn grey, as it started)".replace("-", "−")
+                else:
+                    text = f"{name}   τ = {proper_at(film, j, t_r):.2f} s   D = {d:.2f}"
             else:
                 text = f"{name}   τ = {proper_at(film, j, clock):.2f} s"
             items.append((rect, text))
@@ -485,6 +581,9 @@ def frame(film, time, clock, view, camera, text, alpha):
     painter.drawText(QPointF(w / 2 + 40 * s, 56 * s), right_title)
     painter.setFont(_font(22 * s))
     painter.drawText(QPointF(40 * s, 92 * s), f"t = {clock:.2f} s      c = {film.light:g} m/s      τ: each body's own clock")
+    painter.setFont(_font(17 * s))
+    painter.drawText(QPointF(w / 2 + 40 * s, 92 * s), f"colour from spectra: λ → λ/D, radiance × D³; "
+                     f"{100.0 * gamut_share(seen_mesh):.0f} % of surface points outside the screen's gamut")
     painter.setPen(QPen(QColor(255, 255, 255, 110), 2.0 * s))
     painter.drawLine(QPointF(w / 2, 0), QPointF(w / 2, h))
     painter.setOpacity(1.0)

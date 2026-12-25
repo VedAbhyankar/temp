@@ -1,6 +1,10 @@
 scene "The strong coupling run from m_Z down to m_τ"
-axes 1
+  description "α_s from α_s(m_Z) = 0.1180 ± 0.0009 down to the τ mass, one loop through the quark thresholds at c, b and t, with the two-loop term beside it: 0.2794 at one loop, 0.313 at two, at m_τ."
+  view systems
+
 tier 17d
+
+axes 1
 step 1.0 s
 
 body "strong coupling at m_Z, run down to m_τ: no motion"
@@ -9,4 +13,3 @@ body "strong coupling at m_Z, run down to m_τ: no motion"
   acceleration 0.0 m/s^2
 
 stop at 1.0 s
-

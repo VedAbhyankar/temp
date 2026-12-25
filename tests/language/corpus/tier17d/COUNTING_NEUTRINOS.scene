@@ -1,6 +1,10 @@
 scene "Counting neutrinos through the Z's width"
-axes 1
+  description "The Z at rest and its width with two, three and four light neutrino kinds, beside LEP's invisible width of 499.0 MeV and LEP's ratio method, which gives N_nu = 2.9877 with σ 0.0080 at tree level."
+  view systems
+
 tier 17d
+
+axes 1
 step 1.0 s
 
 body "Z boson at rest, 91.1876 GeV"
@@ -9,4 +13,3 @@ body "Z boson at rest, 91.1876 GeV"
   acceleration 0.0 m/s^2
 
 stop at 1.0 s
-

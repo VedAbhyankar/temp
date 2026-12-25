@@ -1,19 +1,22 @@
 scene "Recombination in Saha's equilibrium: half the hydrogen ionised at z = 1369"
-axes 2
+  description "Hydrogen in ionisation equilibrium at T = T0 (1 + z): the free-electron fraction falls through one half at z = 1369.06, with its range, and the run stops at that cosmic time."
+  follow "Near host"
+  view plane
+
 tier 18c
-step 19958124160.38922882080078125 s
+
+axes 2
+step 19958124160.38923 s (exactly)
 integrator velocity_verlet
 gravitation off
 
 body "Near host"
+  place (3.085677581491367e+22 m (exactly), 0.0 m)
+  velocity (67360.0 m/s, 0.0 m/s)
   mass 1.0 kg
-  place (3.085677581491367e+22, 0.0) m
-  velocity (67360.0, 0.0) m/s
-
 body "Far host"
+  place (3.085677581491367e+23 m (exactly), 0.0 m)
+  velocity (673600.0 m/s, 0.0 m/s)
   mass 1.0 kg
-  place (3.085677581491367e+23, 0.0) m
-  velocity (673600.0, 0.0) m/s
 
-stop at 7983249664155.69140625 s
-
+stop at 7983249664155.691 s (exactly)

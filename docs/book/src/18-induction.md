@@ -47,7 +47,7 @@ Integrate over a time that begins and ends with $I_2$ = 0, before and after one 
 
 R_2 Q = −M ΔI_1,  {#eq:pulse-charge}
 
-with Q the charge carried round the second circuit and Δ$I_1$ the change of the battery's current across the pulse. At make Δ$I_1$ is the steady current and Q = −M $I_1$/$R_2$, against the battery's direction; at break Δ$I_1$ = −$I_1$ and Q = +M $I_1$/$R_2$, with it. The two pulses carry equal charges of opposite sign whatever the shape of the rise and fall of $I_1$, and nothing flows while $I_1$ is steady. A galvanometer whose needle swings slowly compared with the pulse receives an impulse proportional to Q, so its first swing measures Q; Faraday's stronger swing at make, set beside {{ref:eq:pulse-charge}}, says that his battery's current at make was larger than the current it had fallen to by the break, as he supposed.
+with Q the charge carried round the second circuit and $ΔI_1$ the change of the battery's current across the pulse. At make $ΔI_1$ is the steady current and Q = −M $I_1$/$R_2$, against the battery's direction; at break $ΔI_1$ = −$I_1$ and Q = +M $I_1$/$R_2$, with it. The two pulses carry equal charges of opposite sign whatever the shape of the rise and fall of $I_1$, and nothing flows while $I_1$ is steady. A galvanometer whose needle swings slowly compared with the pulse receives an impulse proportional to Q, so its first swing measures Q; Faraday's stronger swing at make, set beside {{ref:eq:pulse-charge}}, says that his battery's current at make was larger than the current it had fallen to by the break, as he supposed.
 
 ::: figure faraday
 {{svg:ch18.faraday_figure}}

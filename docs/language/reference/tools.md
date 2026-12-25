@@ -17,3 +17,4 @@ Run each command from the root of the repository: `python tools/world.py COMMAND
 | `world.py render FILE --out DIR` | the film of the program |
 | `world.py theory FILE` | the theory of the tree the run fits |
 | `world.py principles FILE` | the principles report of the world's action |
+| `world.py phase FILE [--out PATH] [--pairs NAME ...]` | the directed phase diagram: a (q, p) panel for each degree of freedom |

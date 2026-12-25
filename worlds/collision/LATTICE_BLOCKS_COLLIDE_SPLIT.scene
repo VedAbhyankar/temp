@@ -1,0 +1,31 @@
+scene "One collision, two metrics: Euclid's distance against the taxicab's"
+  description "The glancing collision of two lattice blocks, run twice at one clock: on the left with Euclid's distance, on the right with the taxicab's |dx| + |dy| (bend A1.3). Each half is its own program, with its own readings and its own captions."
+  view solid
+  no_evidence "a film of two programs: each half carries its own world and its own statement on evidence"
+
+tier 9
+
+stop at 0.9 s
+
+film fps 30 size 1920 x 1080
+
+shot layout space from 0 s to 0.34 s seconds 7
+  split world "LATTICE_BLOCKS_COLLIDE.scene" | world "LATTICE_BLOCKS_COLLIDE_TAXICAB.scene"
+  camera orbit around "A22" radius 1.5 m from -55 deg to -20 deg elevation 42 deg to 32 deg
+  camera ease in_out
+
+shot layout space from 0.34 s to 0.52 s seconds 10
+  camera follow "A22"
+  camera ease in
+
+shot layout space from 0.52 s to 0.9 s seconds 8
+  camera orbit around (0.29 m, 0.12 m, 0 m) radius 1.7 m from -15 deg to 25 deg elevation 40 deg to 52 deg
+  camera ease in
+
+
+still at 2 s
+still at 6 s
+still at 10 s
+still at 13 s
+still at 16 s
+still at 22 s

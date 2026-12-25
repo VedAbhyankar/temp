@@ -864,6 +864,10 @@ Tiers 12 to 18a: matter in bulk, fluids, relativity, quanta, cosmology.
 | ghz_triples, spin_beam, spin_pairs | `<word> <name>` with `count <count>`, `seed <count>` and the model's settings | 14c | `add_ghz_triples`, `add_spin_beam`, `add_spin_pairs` |
 | universe | `universe <name>` with `H0`, `Omega_m`, `Omega_Lambda`, `Omega_r`, `start_redshift` | 18a | `add_universe` |
 | comoving_galaxy | `comoving_galaxy <name>` with `place` | 18a | `add_comoving_galaxy` |
+| spacetime | `spacetime <name>` with `theory general_relativity`, `tolerance` | 15b | `set_spacetime` |
+| source | `source <name>` with `mass`, `place`, `spin`, `charge`, `radius` | 15b | `add_source` |
+| geodesic | `geodesic <name>` with `place`, `velocity` | 15b | `add_geodesic_body` |
+| light_ray | `light_ray <name>` with `place`, `direction` | 15b | `add_light_ray` |
 
 Three building calls of the presets have no row: `set_mass`, `set_position` and `set_velocity` change a body made
 earlier in the build, and a program writes the body's property once. Two presets call `run` inside their build to
@@ -2079,6 +2083,12 @@ refuses for a reason the checker can see. Each E901 found is a missing rule.
 | E715 | data | section 12.1 (link) | the record dataset KEY "L" is not in simulation/datasets | name a dataset and a label that simulation/datasets holds, then compile again |
 | E731 | params | S40, S44 | NAME's value V lies outside its range | a value within the range |
 | E801 | lowering | E6 | the Scene refuses this value: its message | the assumption behind the refusal |
+| E803 | lowering | A15b.5 | the theory T gives no spacetime | `theory general_relativity` in the `spacetime` block |
+| E804 | lowering | A15b.5 | a source or a geodesic comes before the spacetime | `spacetime` with `theory general_relativity` first |
+| E805 | lowering | A15b.5 | a source comes after the metric was made from the sources | every source before the first reading of a geodesic |
+| E806 | lowering | A15b.5 | a source has a mass that is not positive | a positive mass in kg |
+| E807 | lowering | A15b.5 | the sources give no metric: no source, or the field of several sources is too strong | one source, or sources with |Phi|/c^2 at most 0.1 at their surfaces |
+| E808 | lowering | A15b.6 | a start that the metric does not allow: no horizon, a velocity not timelike, no direction | a^2 + q^2 at most m^2; a speed below the local speed of light; a direction not zero |
 | E802 | run | W6 | the run cannot answer this question: the reason | the stop, the event or the index to change |
 | E901 | compiler | E7 | the compiler failed on this line: the exception | report it; the program may be correct |
 

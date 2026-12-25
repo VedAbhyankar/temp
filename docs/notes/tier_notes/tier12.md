@@ -788,7 +788,8 @@ $$
 
 
 ::: figure walk
-{{svg:tier12.walk_crossover}} Ornstein's solution of Newton's law for a kicked, dragged grain (blue), in units of the
+{{svg:tier12.walk_crossover}}
+Ornstein's solution of Newton's law for a kicked, dragged grain (blue), in units of the
 grain's memory $\tau = m/\zeta$: below $\tau$ the grain flies straight, $\langle x^2\rangle = (\mathrm{kT}/m) t^2$
 (pink). Above it the grain walks, $\langle x^2\rangle = 2$ D t (green). Perrin marked his grains $8 \times 10^8$
 memories apart, far up the green line.
@@ -828,7 +829,8 @@ $\sqrt{\pi}/2 = 0.8862$ lies 1.08 standard errors away. The sigma is the spread 
 displacements, by the delta method (`brownian.ratio_error`).
 
 ::: figure rings
-{{svg:tier12.perrin_rings}} Perrin's 500 displacements of 30 s (Atoms, 1916, p. 119), counted in rings a quarter of
+{{svg:tier12.perrin_rings}}
+Perrin's 500 displacements of 30 s (Atoms, 1916, p. 119), counted in rings a quarter of
 $e = 7.84$ µm wide, each count with its counting error $\sqrt{n}$ (blue), beside Gauss's law with his e (pink dots).
 :::
 
@@ -1142,7 +1144,8 @@ changed by 53.6, 6700 standard errors away. One row of the table does not check:
 of $10^{-5}$, and the page prints +279. The L and L' are kept as printed.
 
 ::: figure maxwell
-{{svg:tier12.maxwell_viscosity}} Maxwell's twelve decrements (Table IV), each the observed over the calculated less one,
+{{svg:tier12.maxwell_viscosity}}
+Maxwell's twelve decrements (Table IV), each the observed over the calculated less one,
 against the pressure on a logarithmic scale (blue dots; the band their scatter, $\pm1\sigma$). Kinetic theory's
 viscosity, free of the density, draws the dashed zero. A viscosity in proportion to the density would climb the amber
 line and leave the frame before twice the lowest pressure.
@@ -1359,7 +1362,8 @@ and $S(0) = 0.4569$ at $\eta = 0.1$. A part of a closed box exchanges with the r
 of variance, the formula held to 3 percent for a part many molecules wide (A12.93).
 
 ::: figure structure
-{{svg:tier12.structure_factor}} The structure factor S(0), the share of the binomial variance a part of a box keeps,
+{{svg:tier12.structure_factor}}
+The structure factor S(0), the share of the binomial variance a part of a box keeps,
 against the packing: Henderson's discs (blue) and Carnahan and Starling's spheres (green). The dots are the scenes'
 three gases.
 :::

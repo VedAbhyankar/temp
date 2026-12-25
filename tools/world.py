@@ -11,6 +11,7 @@
     world.py render FILE --out DIR  the film of the program
     world.py theory FILE           the theory of the tree the run fits
     world.py principles FILE       the principles report of the world's action
+    world.py phase FILE [--out PATH] [--pairs NAME ...]  the directed phase diagram: a (q, p) panel for each degree of freedom
 
 Each command is the module tools/scene_tools/COMMAND.py. Exit status: 0 done, 1 an error in a program, 2 the compiler
 failed or the command line is wrong.
@@ -26,7 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 
-COMMANDS = ("build", "lint", "link", "run", "fmt", "stage", "pin", "open", "render", "theory", "principles")
+COMMANDS = ("build", "lint", "link", "run", "fmt", "stage", "pin", "open", "render", "theory", "principles", "phase")
 
 
 def main(argv=None) -> int:
