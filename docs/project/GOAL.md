@@ -19,15 +19,23 @@ this file wins. The owner may overrule it.
 > pedagogical tool. but the default most general system or setting has to be the physics solver if that makes sense.
 > work accordingly"
 
+> "what. not (just?) the presets but the theories and heirarchies."
+>
+> "the general solver is the general solver. that shouldn't default to predefined theories etc"
+
 Read plainly: the engine takes a world (its bodies, fields and matter, their starting state, and the laws that hold
 in it) and computes what that world does. It does this for worlds nobody has run before, with any number of bodies
 and fields, from the laws themselves. Known experiments are how the engine is checked. They do not decide what it is built to do.
 
-The engine has two layers. The general solver is the base and the default: a world that chooses nothing else is
-computed from its laws by the general path. Over it sits the plug-and-play layer, the named constructs, systems and
-presets (`system Pendulum pendulum`, `add_gas`, a planet's field, a preset of Tier 5). That layer stays. It gives
-control over the level of detail and serves the book and the sandbox as a teaching tool. Each of its pieces is an
-opt-in specialisation over the solver, chosen by the world.
+The engine has two layers. The general solver is the base and the default, always: a world is computed from its
+laws by the general path, and the solver never falls back to a predefined theory, rung or case on its own. Over it
+sits the opt-in granular layer. That layer holds the tree of theories and its hierarchies (`physics/theories/tree.py`:
+Newtonian, post-Newtonian, special-relativistic, rigid, quantum mechanics, thermodynamics, each with its limit and
+model error), the machinery that hands a world between chosen rungs by their errors (`theory adaptive`,
+`simulation/handover.py`), the named constructs and systems (`system Pendulum pendulum`, `add_gas`, a planet's
+field), and the presets. That layer stays. It gives control over the level of detail and serves the book and the
+sandbox as a teaching tool. It is used only when a program chooses it explicitly, and it reports the limit it takes
+and the error that limit accepts against the solver.
 
 ## What the goal rules out
 
@@ -64,9 +72,10 @@ opt-in specialisation over the solver, chosen by the world.
    right-hand side assembled from its terms, stepped by one integrator chosen for the world. Subsystems that need
    different steps (a stiff field and slow bodies) are split by a named, analysed operator splitting. A separate
    hard-wired stepper for each kind of thing is not the design.
-6. The solver is the default; plug-and-play pieces are opt-in. A named construct, system or preset specialises the
-   solver to a level of detail the world chooses (a rigid body, a uniform field, a lumped circuit, a named potential),
-   for control and for teaching. Each states the limit it takes and its model error against the solver, and where it
+6. The solver is the default; the granular layer is opt-in. A theory of the tree, a rung of a hierarchy, a named
+   construct, system or preset specialises the solver to a level of detail the program chooses explicitly (Newton's
+   gravity, a rigid body, a uniform field, a lumped circuit, a named potential), for control and for teaching. The
+   solver never picks one of them by itself. Each states the limit it takes and its model error against the solver, and where it
    can, it expands to the solver's own rows. A preset is a world written in the language, with its own initial
    conditions, that runs through the general path, with or without such pieces. Its closed form or historical figure is a check printed beside the run. A preset never
    holds physics the engine does not have.

@@ -25,6 +25,16 @@ what order. It deletes no code and no test. Each step below is its own commit se
   `simulation/language/emit.py` (`hamilton_program`) and `emit_targets.py` turn derived equations into C with
   outward-rounded constants. `simulation/spacetime_world.py` uses them to derive Hamilton's equations of
   H = 1/2 g^mu_nu p_mu p_nu for any metric expression and step geodesics by Dormand-Prince 5(4).
+- The granular layer's hand-off between rungs. `theory adaptive` with a `precision` (tier10.toml,
+  `simulation/handover.py`, `physics/theories/grid.py`) starts each particle in the cheapest theory whose domain
+  holds its start and, after every step, reads the margin against the tree's leading corrections; it hands the
+  particle up (Newtonian to special relativity, or to post-Newtonian gravity) or back down, carrying q and p across
+  and logging each handover. The metric picks its rung by the sources' |Phi|/c^2 (`weak_field.infer`: exact
+  one-source solution, weak field, second-order weak field, refused past 0.1 with E807). After a run, `regime.infer`
+  (`simulation/language/regime.py`, `world.py theory`) names the cheapest node of the tree whose corrections fit the
+  run's precision and warns where the program named a cheaper one. The handover covers particles in the action rows
+  only and climbs only to post-Newtonian gravity and special relativity; the rest of the tree is read and reported.
+  It stays as part of the opt-in granular layer.
 - The numerics and their rigour. Interval quantities with dimensions (`mathematics/quantity.py`), vectors of any
   dimension, the sensitivity and shadow-step error estimates of `simulation/world.py`, the run cache by code hash
   (`simulation/run_cache.py`), the FFT, Crank-Nicolson, the Yee scheme (`physics/electromagnetism/fields_that_move/
@@ -136,8 +146,11 @@ Each line is work to implement in the general path (section 4). It is no longer 
 
 The owner (2026-12-25): "the plug and play physics is fine. it gives a control over granularity especially if its
 to be dual used as a pedagogical tool. but the default most general system or setting has to be the physics solver".
-The constructs, named systems and presets stay. A world that chooses none of them runs through the solver; a world
-that chooses one gets that specialisation, with its limit and model error stated beside the run. The changes below
+The owner, on the same layer: "not (just?) the presets but the theories and heirarchies", and "the general solver
+is the general solver. that shouldn't default to predefined theories etc". The tree of theories and its rungs, the
+rung hand-off of `theory adaptive`, the constructs, the named systems and the presets stay, as one opt-in layer. A
+world that chooses none of them runs through the solver, always; the solver never falls back to a theory or rung on
+its own. A world that chooses one gets that specialisation, with its limit and model error stated beside the run. The changes below
 move each piece from being the only route to being an opt-in route over the solver.
 
 
@@ -170,7 +183,9 @@ the same world within ranges).
    14e, 17c, 18c, 19's atmosphere through them.
 7. Quantum fields beyond the lattice samplers. Amplitudes from densities (17b, 17d), the renormalization-group
    flow from derived beta functions. This is the longest stage and gets its own plan when stage 6 lands.
-8. The language's default turned over. A program with laws and no construct runs through the solver; each fixed
+8. The language's default turned over. A program with laws and no construct runs through the solver; the
+   `theory` row with no value means the solver, and `newtonian`, `special`, `post_newtonian` and `adaptive` stay as
+   explicit choices of the granular layer; each fixed
    construct row stays as a plug-and-play choice that expands to the general rows or names its limit. The principles report reads the run. It imports no preset module.
 
 ## 5. How the work is judged

@@ -23,9 +23,13 @@ onto it is `docs/project/plans/general_solver_rework.md`. In short:
 - Known experiments are checks, not targets. A preset is a world written in the language that runs through the general
   path, its historical figure printed beside the run as a check.
 - Two layers (the owner, 2026-12-25: "the plug and play physics is fine ... but the default most general system or
-  setting has to be the physics solver"). The solver is the default: a world that chooses no construct runs through
-  it. The plug-and-play constructs, named systems and presets stay, as opt-in specialisations over the solver that
-  give control over the level of detail and serve teaching, each with its limit and model error.
+  setting has to be the physics solver"; "not (just?) the presets but the theories and heirarchies"; "the general
+  solver is the general solver. that shouldn't default to predefined theories"). The general solver is the default,
+  always, and never falls back to a predefined theory, rung or case on its own. The opt-in granular layer holds the
+  tree of theories and its hierarchies (`physics/theories/tree.py`), the hand-off between chosen rungs by their
+  errors (`theory adaptive`, `simulation/handover.py`), the named constructs and systems, and the presets. It stays,
+  for control over the level of detail and for teaching, is used only when a program chooses it explicitly, and
+  reports its limit and the error that limit accepts.
 - If physics defines a theory's action or equations and they are known, implement and evolve them. The rule "the
   world's own theory states the tier's action, or the reason for no action" (A11.23, A12.4) is withdrawn; a law with no
   action in time is implemented as what it is (a minimizer, a rate equation, a sampler), never left as text.
