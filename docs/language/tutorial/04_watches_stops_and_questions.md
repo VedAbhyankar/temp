@@ -364,7 +364,7 @@ stop     stop when landing
 
 watch    t        low    high   label
 landing  2.021 s  2.020  2.022  proven
-tests/language/tutorial/04_error_past_the_stop.scene:18:12-24: error E802: the run cannot answer this question: the moment 9 s is past the stop at 2.021 s (stop when landing) (rule 6.6.3)
+tests/language/tutorial/04_error_past_the_stop.scene:17:12-24: error E802: the run cannot answer this question: the moment 9 s is past the stop at 2.021 s (stop when landing) (rule 6.6.3)
   help: the stop, the event or the index to change
 ```
 
@@ -401,7 +401,7 @@ stop     stop at 1 s
 
 watch    t      low  high  label
 ceiling  never
-tests/language/tutorial/04_error_never_fires.scene:18:15-26: error E802: the run cannot answer this question: the event ceiling never occurs in the run (rule 6.6.3)
+tests/language/tutorial/04_error_never_fires.scene:17:15-26: error E802: the run cannot answer this question: the event ceiling never occurs in the run (rule 6.6.3)
   help: the stop, the event or the index to change
 ```
 
@@ -426,7 +426,7 @@ stop when landing
 <!-- run: stage check 04_error_label_colon.scene -->
 ```console
 $ python tools/world.py stage check tests/language/tutorial/04_error_label_colon.scene
-tests/language/tutorial/04_error_label_colon.scene:12:15-18: error E203: in a watch, a label is followed by a colon; found Ball after the label landing (rule 4.4).
+tests/language/tutorial/04_error_label_colon.scene:11:15-18: error E203: in a watch, a label is followed by a colon; found Ball after the label landing (rule 4.4).
   help: watch LABEL: READING ...
 tests/language/tutorial/04_error_label_colon.scene: 1 errors.
 ```
@@ -455,7 +455,7 @@ stop when landing
 <!-- run: stage check 04_error_target_time.scene -->
 ```console
 $ python tools/world.py stage check tests/language/tutorial/04_error_target_time.scene
-tests/language/tutorial/04_error_target_time.scene:14:31-35: error E401: Ball.x is a length, and the target 1.0 s is a time (rule 5.5).
+tests/language/tutorial/04_error_target_time.scene:13:31-35: error E401: Ball.x is a length, and the target 1.0 s is a time (rule 5.5).
   help: watch for a place: Ball.x reaches 0 m.
 tests/language/tutorial/04_error_target_time.scene: 1 errors.
 ```
@@ -485,7 +485,7 @@ stop at 5 s
 <!-- run: stage check 04_error_two_stops.scene -->
 ```console
 $ python tools/world.py stage check tests/language/tutorial/04_error_two_stops.scene
-tests/language/tutorial/04_error_two_stops.scene:17:1-11: error E603: the program has a second stop (rule 6.6.2)
+tests/language/tutorial/04_error_two_stops.scene:16:1-11: error E603: the program has a second stop (rule 6.6.2)
   help: keep one
 tests/language/tutorial/04_error_two_stops.scene: 1 errors.
 ```
@@ -513,7 +513,7 @@ stop when landing
 <!-- run: stage check 04_error_keyword_name.scene -->
 ```console
 $ python tools/world.py stage check tests/language/tutorial/04_error_keyword_name.scene
-tests/language/tutorial/04_error_keyword_name.scene:13:5-8: error E302: when is a keyword and cannot name an ask (rule 3.6).
+tests/language/tutorial/04_error_keyword_name.scene:12:5-8: error E302: when is a keyword and cannot name an ask (rule 3.6).
   help: another name, or quote it
 tests/language/tutorial/04_error_keyword_name.scene: 1 errors.
 ```

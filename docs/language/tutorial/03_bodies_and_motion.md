@@ -322,7 +322,7 @@ stop when landing
 <!-- run: stage check 03_error_unknown_name.scene -->
 ```console
 $ python tools/world.py stage check tests/language/tutorial/03_error_unknown_name.scene
-tests/language/tutorial/03_error_unknown_name.scene:14:16-20: error E305: Stone is no name this program declares (rule 5.3).
+tests/language/tutorial/03_error_unknown_name.scene:13:16-20: error E305: Stone is no name this program declares (rule 5.3).
   help: declare a body Stone.
 tests/language/tutorial/03_error_unknown_name.scene: 1 errors.
 ```
@@ -350,7 +350,7 @@ stop at 1 s
 <!-- run: stage check 03_error_wrong_unit_acceleration.scene -->
 ```console
 $ python tools/world.py stage check tests/language/tutorial/03_error_wrong_unit_acceleration.scene
-tests/language/tutorial/03_error_wrong_unit_acceleration.scene:13:16-23: error E401: an acceleration is in m/s^2, and -9.8 m/s is a quantity in m/s (rule 5.5).
+tests/language/tutorial/03_error_wrong_unit_acceleration.scene:12:16-23: error E401: an acceleration is in m/s^2, and -9.8 m/s is a quantity in m/s (rule 5.5).
   help: write the acceleration in metres per square second, such as 0.9 m/s^2.
 tests/language/tutorial/03_error_wrong_unit_acceleration.scene: 1 errors.
 ```
@@ -436,7 +436,7 @@ stop at 1 s
 <!-- run: stage check 03_error_mass_and_a.scene -->
 ```console
 $ python tools/world.py stage check tests/language/tutorial/03_error_mass_and_a.scene
-tests/language/tutorial/03_error_mass_and_a.scene:13:3-6: error E423: Ball has a mass, and a body with a mass is moved by its forces and fields (rule 6.2.3).
+tests/language/tutorial/03_error_mass_and_a.scene:12:3-6: error E423: Ball has a mass, and a body with a mass is moved by its forces and fields (rule 6.2.3).
   help: leave the acceleration out and write a force, or leave the mass out; a body without a mass takes an acceleration.
 tests/language/tutorial/03_error_mass_and_a.scene: 1 errors.
 ```

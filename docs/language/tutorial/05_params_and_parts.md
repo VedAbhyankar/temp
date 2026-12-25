@@ -125,12 +125,12 @@ Run `world.py pin` after you change a part. `world.py link` shows the parts and 
 ```console
 $ python tools/world.py link tests/language/tutorial/05_part_launch.scene
 parts  1
-  worlds/parts/launch.scene  41890a006e44
+  worlds/parts/launch.scene  c815dc3e8404
 names  5
   kind   name       at
-  param  speed      launch.scene:5
-  param  elevation  launch.scene:6
-  body   Ball       launch.scene:8
+  param  speed      launch.scene:4
+  param  elevation  launch.scene:5
+  body   Ball       launch.scene:7
   watch  landing    05_part_launch.scene:10
   ask    range      05_part_launch.scene:14
 ```
