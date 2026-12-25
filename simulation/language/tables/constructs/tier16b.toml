@@ -12,7 +12,7 @@ assumption = "A16b.4"
 calls = [
   { method = "set_fine_structure", args = { alpha = "value" } },
 ]
-example = "fine_structure_constant 0.05"
+example = "bend A16b.4 0.05"
 
 [[construct]]
 word = "atom"

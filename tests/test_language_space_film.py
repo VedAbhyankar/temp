@@ -7,7 +7,7 @@ HEAD = """scene "A wire, filmed"
 tier 13b
 axes 3
 step 2e-12 s
-speed_of_light 30000 m/s
+bend A13.25 30000 m/s
 
 lattice_wire "Wire"
   charge 1.602176634e-19 C
@@ -17,7 +17,8 @@ lattice_wire "Wire"
   radius 4e-07 m
   drift 20000 m/s
 
-test_charge "Muon"
+body "Muon"
+  sources off
   charge -1.602176634e-19 C
   mass 1.883531627e-28 kg
   place (0 m, 3.2e-06 m, 0 m)

@@ -2301,3 +2301,16 @@ def answers():
         "chain_share_10": 0.1**2 / 12,
         "moon_minute": 0.5 * m["a"].value.value * 60**2,
     }
+
+
+# --- Chapter 3 of the rewrite, "The heavens before the telescope" (tools/book_figures/part1_sky.py) ---
+
+from book_figures.part1_sky import (  # noqa: E402,F401
+    chord_figure,
+    copernicus_loop,
+    oppositions_orbit,
+    ptolemy_error,
+    ptolemy_model,
+    retrograde_loop,
+    transversals,
+)

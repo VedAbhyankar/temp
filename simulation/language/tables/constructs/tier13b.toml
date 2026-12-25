@@ -118,6 +118,9 @@ slots.charge = { type = "quantity C", required = true, assumption = "A13.31" }
 slots.mass = { type = "quantity kg", required = true, assumption = "A13.31" }
 slots.place = { type = "vector m", required = true, assumption = "A13.31" }
 slots.velocity = { type = "vector m/s", required = true, assumption = "A13.31" }
+# `sources off` states the one-way limit (GOAL.md, principle 3): the field moves the charge and the charge sources
+# nothing. The word of the language is `body` with this line (design review D12).
+slots.sources = { type = "switch", required = true, assumption = "A13.31" }
 phase = 3
 once = false
 tier = "13b"
@@ -126,7 +129,8 @@ calls = [
   { method = "add_test_charge", args = { name = "name", charge = "charge", mass = "mass", place = "place", velocity = "velocity" } },
 ]
 example = '''
-test_charge "Muon"
+body "Muon"
+  sources off
   charge -1.602176634e-19 C
   mass 1.883531627e-28 kg
   place (0 m, 3e-06 m, 0 m)

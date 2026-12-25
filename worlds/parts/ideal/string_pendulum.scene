@@ -13,7 +13,7 @@ param stiffness = 5000 N/m in [100 N/m, 100000 N/m]
 
 anchor Pivot
   place (0 m, 0 m)
-particle Load
+body Load
   mass mass
   place (0 m, 0 m - length)
   velocity (speed, 0 m/s)

@@ -37,7 +37,7 @@ tier 10
 step 0.001 s
 theory newtonian
 
-particle Bob
+body Bob
   mass MASS
   place (0.6 m, -0.8 m)
   velocity (0 m/s, 0 m/s)
@@ -383,7 +383,7 @@ step 0.001 s
 planet earth
 theory newtonian
 
-particle Bead
+body Bead
   mass 1 kg
   place (-0.05 m, 0 m)
   velocity (1 m/s, 0 m/s)

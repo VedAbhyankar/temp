@@ -946,6 +946,8 @@ def to_core(text: str) -> str:
             if word in table.row_words:
                 word = table.row_words[word]
             out.append(f"{word}{rest}")
+            if owner == "test_charge":  # design review D12: the one-way limit is a line of the body
+                out.append("  sources off")
             continue
         if len(indent) == 2 and owner is not None and (owner, word) in table.slot_words:
             spelled, defines = table.slot_words[(owner, word)]
@@ -991,7 +993,8 @@ def _markdown_blocks(text: str) -> str:
 _FREE = {"x": "place", "v": "velocity", "a": "acceleration", "place_by": "place ="}  # the same word under each owner
 _SCENEISH = re.compile(r"(^|\n)\s*(scene |part |body |particle |path |rocket |static |potential |lagrangian |"
                        r"hamiltonian |dissipation |charged_wire |wave_plane |plane_packet |plane_wall |"
-                       r"wave_function |body_in_space |curve |  x |  v |  a |  place_by )")
+                       r"wave_function |body_in_space |curve |test_charge |point_charge |moving_charge |wake_charge |"
+                       r"speed_of_light |hbar |fine_structure_constant |  x |  v |  a |  place_by )")
 
 
 def _core_fragment(text: str) -> str:

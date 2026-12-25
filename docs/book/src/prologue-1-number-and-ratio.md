@@ -4,7 +4,7 @@ A school tablet of the Old Babylonian period, now in the Yale Babylonian Collect
 
 ::: figure tablet
 {{svg:pro1.tablet}}
-YBC 7289 drawn as lines: a square on its corner, its two diagonals, and the three numbers the tablet carries, in modern digits. The tablet writes each place of a number as a group of wedges and marks no whole part; the left column reads the numbers with one whole place, in the notation of the next section, and gives their values.
+YBC 7289 drawn as lines: a square on its corner, its two diagonals, and the three numbers the tablet carries, in modern digits. The tablet writes each place of a number as a group of wedges and marks no whole part; the left column reads the numbers with one whole place, in Neugebauer's notation ({{ref:sec:sixties}}), and gives their values.
 :::
 
 ::: sim
@@ -20,7 +20,7 @@ The numbers of this chapter are worked in exact fractions by `tools/book_figures
 
 The scribes wrote numbers in base sixty, with place value. A numeral is a row of places. Each place holds a digit from 1 to 59, written as a group of two signs, a vertical wedge for one and a corner wedge for ten, so that 24 is two corner wedges and four vertical ones. A digit's worth depends on its place: each place to the left is worth sixty times the place to its right.
 
-Two features of the writing matter here.
+Two features of the writing differ from ours.
 
 - The Old Babylonian scribes had no sign for an empty place. An empty place could be left as a gap, or not marked at all.
 - No mark separates the whole part from the fraction. The row 1 24 51 10 is the same row whether its first place counts ones, sixtieths or sixties; the reader supplies the scale from the problem.
@@ -98,7 +98,7 @@ Seven has no such reciprocal. Its places repeat for ever: 1/7 = 0;8,34,17,8,34,1
 
 ### Where the tablet's number might come from
 
-The tablet gives no method. One arithmetic fact is worth setting beside it. Start from x = 3/2 and replace x by the mean of x and 2/x, which lies between them:
+The tablet gives no method. Start from x = 3/2 and replace x by the mean of x and 2/x, which lies between them:
 
 | x | x in base sixty | x² − 2 |
 |---|---|---|
@@ -110,7 +110,7 @@ The first four places of 577/408 are the tablet's 1;24,51,10. Cut after four pla
 
 ## The incommensurable {#sec:incommensurable}
 
-The tablet's number is not √2, and no number written with finitely many places, in base sixty or base ten, could be: such a number is a whole number over a power of the base, a ratio of whole numbers. The Greek geometers put the question about lengths rather than numerals.
+The tablet's number is not √2, and no number written with finitely many places, in base sixty or base ten, could be: such a number is a whole number over a power of the base, a ratio of whole numbers. The Greek geometers put the question about lengths.
 
 Two lengths are {{define:commensurable}} if some third length, a *common measure*, fits a whole number of times into each. If a length u fits p times into a and q times into b, then a and b stand in the ratio of the whole numbers p to q. Lengths with no common measure are *incommensurable*.
 
@@ -130,7 +130,7 @@ No such p and q exist.
 
 Heath gives this proof from the appendix to Euclid's Book X, where it stood in the older texts as X.117; he notes that it is an interpolation, and that Aristotle refers to the argument (*Prior Analytics* I.23, 41a26–27) as the proof "that the same number is both odd and even" if the diagonal were commensurable.[@euclid1908elements3, 2]
 
-A second proof is drawn rather than computed, and it shows something the first does not ({{ref:fig:side-diagonal}}). Lay the side AB along the diagonal AC from A, to E. What is left, EC, is d − s, where d is the diagonal and s the side. The perpendicular to AC at E meets BC at F, and the triangles show that EC = EF = FB. So FC, the rest of the side, is s − (d − s) = 2s − d. The square on EC has side d − s and diagonal FC = 2s − d: it is the first figure again, smaller. The same step applies to it, and to the next, and never stops.
+A second proof is drawn, and it shows something the first does not ({{ref:fig:side-diagonal}}). Lay the side AB along the diagonal AC from A, to E. What is left, EC, is d − s, where d is the diagonal and s the side. The perpendicular to AC at E meets BC at F. The angle at C is half a right angle, so the right triangle CEF has two equal sides, EC = EF; and the right triangles AEF and ABF share the side AF and have AE = AB, so EF = FB. So FC, the rest of the side, is s − (d − s) = 2s − d. The square on EC has side d − s and diagonal FC = 2s − d: it is the first figure again, smaller. The same step applies to it, and to the next, without end.
 
 ::: figure side-diagonal
 {{svg:pro1.side_and_diagonal}}
@@ -139,14 +139,14 @@ The side laid along the diagonal leaves a smaller square of the same shape. AE i
 
 Euclid's Book X opens with the principle that turns this picture into a proof (X.2): if the less of two magnitudes is subtracted from the greater in turn, again and again, and the remainder never measures the magnitude before it, the two are incommensurable.[@euclid1908elements3, X.2, 17] A common measure u of the side and the diagonal would measure every remainder, since each is a difference of earlier ones; but the remainders shrink below any length, and u cannot fit a whole number of times into a remainder smaller than itself.
 
-Run backward on whole numbers, the same step gives the best fractions for the ratio. From a side s and diagonal d, the pair s + d and 2s + d is the next larger pair:
+Run backward on whole numbers, the same step gives fractions ever closer to the ratio. From a side s and diagonal d, the pair s + d and 2s + d is the next larger pair:
 
 | s | 1 | 2 | 5 | 12 | 29 | 70 | 169 | 408 |
 |---|---|---|---|---|---|---|---|---|
 | d | 1 | 3 | 7 | 17 | 41 | 99 | 239 | 577 |
 | d² − 2s² | −1 | 1 | −1 | 1 | −1 | 1 | −1 | 1 |
 
-Theon of Smyrna sets out these "side and diagonal numbers", and Heath judges them Pythagorean.[@euclid1908elements3, 2] Each fraction d/s misses √2, and each squared misses 2 by exactly 1/s², alternately low and high; the pair 577 and 408 is the fraction of the averaging table above. The numbers close in on the ratio from both sides and never reach it.
+Theon of Smyrna sets out these "side and diagonal numbers", and Heath judges them Pythagorean.[@euclid1908elements3, 2] Each fraction d/s misses √2, and each squared misses 2 by exactly 1/s², alternately low and high; the pair 577 and 408 is the fraction of the averaging table above. The numbers close in on the ratio from both sides; none reaches it.
 
 ## Eudoxus' proportion {#sec:proportion}
 
@@ -169,7 +169,7 @@ The definition never divides one magnitude by another. It compares multiples, an
 Each fraction n/m in lowest terms with m up to 30 lies below √2, where n² < 2m², or above it, where n² > 2m²; none lies on it. The fractions with m up to 12 are named, and 41/29, the next of the side and diagonal numbers. The ratio of the diagonal to the side is fixed by which fractions fall on which side, and the two classes leave no gap that any fraction fills.
 :::
 
-This is the theory of proportion that served for magnitudes of every kind, lengths, areas, times and weights, until the nineteenth century. Its modern form keeps the idea and changes what it is applied to. Richard Dedekind, in 1872, took the classes of {{ref:fig:cut}} themselves as the number. Heath, setting the two side by side, finds "an exact correspondence, almost coincidence".[@euclid1908elements, 124]
+The definition serves for magnitudes of every kind, lengths, areas, times and weights, commensurable or not. Its modern form keeps the idea and changes what it is applied to. Richard Dedekind, in 1872, took the classes of {{ref:fig:cut}} themselves as the number. Heath, setting the two side by side, finds "an exact correspondence, almost coincidence".[@euclid1908elements, 124]
 
 ::: proof Dedekind's cut, the modern form
 A *cut* is a division of the rational numbers into two classes A₁ and A₂, every member of A₁ less than every member of A₂.[@dedekind1901essays, 12–13] A rational number r produces a cut, with r the largest member of A₁ or the smallest of A₂. Some cuts are produced by no rational number. Put into A₂ every positive rational whose square exceeds 2, and into A₁ every other rational.
@@ -181,11 +181,11 @@ A *cut* is a division of the rational numbers into two classes A₁ and A₂, ev
 Dedekind's step is a definition: "Whenever, then, we have to do with a cut (A₁, A₂) produced by no rational number, we create a new, an irrational number α, which we regard as completely defined by this cut."[@dedekind1901essays, 15] The real number √2 is this cut. Eudoxus' Definition 5 says the same of ratios: two ratios are equal when they make the same cut.
 :::
 
-What the modern form adds is arithmetic. Euclid never calls a ratio a number and never adds two ratios; a cut can be added to a cut and multiplied by one, and the real numbers so made fill the line without gaps.
+What the modern form adds is arithmetic. Euclid nowhere calls a ratio a number or adds two ratios; a cut can be added to a cut and multiplied by one, and the real numbers so made fill the line without gaps.
 
 ## Archimedes' circle {#sec:circle}
 
-A cut fixes a number by the fractions on either side of it. A computation that gives two fractions, one known to lie below the number and one above, has caught the number in the interval between them. The first such computation that survives is Proposition 3 of Archimedes' *Measurement of a Circle*:
+A cut fixes a number by the fractions on either side of it. A computation that gives two fractions, one known to lie below the number and one above, has caught the number in the interval between them. Proposition 3 of Archimedes' *Measurement of a Circle* does this for the circle:
 
 > The ratio of the circumference of any circle to its diameter is less than 3 1/7 but greater than 3 10/71.[@archimedes-circle, Prop. 3, 93]
 
@@ -270,9 +270,9 @@ each product a weight times its arm, the quantity later called the moment of the
 The proof for commensurable weights rebuilds the two weights as a row of equal ones ({{ref:fig:lever}}). Take weights 3 and 2, with DC : CE = 3 : 2, so that a common measure N fits 3 times into DC and 2 times into CE.
 
 1. Mark H and K with DH = DK = CE, and L beyond E with EL = CD. Then HL is bisected at E and KH at D.
-2. Cut A into as many equal parts as N fits into HL, six, and spread them evenly over HL, one at the middle of each length N. Their centre of gravity is E, the middle of HL, so they act as A at E.
+2. Cut A into as many equal parts as N fits into HL, six, and spread them evenly over HL, one at the middle of each length N. Equal weights at equal distances have their centre of gravity at their middle (Proposition 5, Corollary 2), so these act as A at E, the middle of HL.
 3. Cut B into four equal parts over KH; they act as B at D.
-4. Each part of A is A/6 = 1/2 and each part of B is B/4 = 1/2: all ten parts are equal and evenly spaced along KL. Ten equal weights evenly spaced balance about their middle by the first postulate, and the middle of KL is C.
+4. Each part of A is A/6 = 1/2 and each part of B is B/4 = 1/2: all ten parts are equal and evenly spaced along KL. By the same corollary they act as their whole weight at the middle of KL, which is C, since LC = CK: A at E and B at D balance about C.[@archimedes-planes, 192–193]
 
 ::: figure lever
 {{svg:pro1.lever}}

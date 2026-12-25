@@ -125,7 +125,7 @@ preset with its program, by tier.
 Before:
 
 ```
-particle Bob
+body Bob
   mass 1 kg
   place = (1 m * sin(theta), -1 m * cos(theta))
 kinetic wheel = 1 / 2 * inertia / radius^2 * dot(Left.v, Left.v)
@@ -139,7 +139,7 @@ body Ball
 After:
 
 ```
-particle Bob
+body Bob
   mass 1 kg
   place = (1 m * sin(theta), -1 m * cos(theta))
 kinetic wheel = 1 / 2 * inertia / radius^2 * dot(Left.v, Left.v)

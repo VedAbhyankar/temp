@@ -9,12 +9,12 @@ axes 2
 step 1e-10 s
 field_formulation retarded
 
-moving_charge one
+body one
   charge 1e-06 C
   motion uniform
   place (-1.0 m, 0.0 m)
   velocity (149896229.0 m/s, 0.0 m/s)
-moving_charge two
+body two
   charge 1e-06 C
   motion uniform
   place (0.0 m, 0.0 m)

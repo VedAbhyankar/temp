@@ -81,6 +81,9 @@ def _items(tokens):
 def _construct(tokens, children=()):
     """A construct from its line's tokens, the word first, and its property lines as the block."""
     word, rest = tokens[0], tokens[1:]
+    constants = spelling.load().constants
+    if word.text == "bend" and rest and rest[0].text in constants:  # a constant of nature, bent (design review D12)
+        word, rest = dataclasses.replace(rest[0], text=constants[rest[0].text], written=f"bend {rest[0].text}"), rest[1:]
     phrase_span = _join(rest) if rest else word.span
     block = None
     if children:
@@ -134,7 +137,7 @@ def test_the_table_loads_with_the_tier0_rows(table):
     # K8 re-opens the body row (logged): its properties shape, angle and omega are rows of tier06.toml, and K15's
     # charge a row of tier11a.toml
     assert {key for key in table.properties if key[0] in TIER0_WORDS} == {("body", "shape"), ("body", "angle"),
-                                                                          ("body", "omega"), ("body", "charge"), ("body", "lifetime"), ("body", "drag"),
+                                                                          ("body", "omega"), ("body", "charge"), ("body", "lifetime"), ("body", "drag"), ("body", "surface"), ("body", "stokes_drag"),
                                                                           ("body", "colour")}
     for word in TIER0_WORDS:
         row = table.top[word]

@@ -9,11 +9,11 @@ step 0.001 s
 theory adaptive
   precision 0.01
 
-particle Lead
+body Lead
   mass 1000 kg
   place (1 m, 0 m)
   velocity (0 m/s, 0 m/s)
-particle Trailer
+body Trailer
   mass 1000 kg
   place (0 m, 0 m)
   velocity (0 m/s, 0 m/s)
