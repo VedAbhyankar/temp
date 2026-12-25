@@ -1,2 +1,2 @@
-E401c_target_time.scene:3:31-33: error E401: Ball.y is a length, and the target 1 s is a time.
+E401c_target_time.scene:3:31-33: error E401: Ball.y is a length, and the target 1 s is a time (rule 5.5).
   help: watch for a place: Ball.y reaches 0 m.

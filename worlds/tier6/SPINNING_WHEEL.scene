@@ -10,9 +10,9 @@ step 0.01 s
 
 body Wheel
   shape disc 0.5 m
-  omega 3.0 rad/s
-  x (0.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  angular_velocity 3.0 rad/s
+  place (0.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 2.0 kg
 
 stop at 5.0 s

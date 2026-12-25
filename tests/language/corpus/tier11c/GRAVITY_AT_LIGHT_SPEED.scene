@@ -11,12 +11,12 @@ integrator velocity_verlet
 gravitation on
 
 body "Star A"
-  x (-74800000000.0 m, 0.0 m)
-  v (0.0 m/s, -21064.0 m/s)
+  place (-74800000000.0 m, 0.0 m)
+  velocity (0.0 m/s, -21064.0 m/s)
   mass 1.989e+30 kg
 body "Star B"
-  x (74800000000.0 m, 0.0 m)
-  v (0.0 m/s, 21064.0 m/s)
+  place (74800000000.0 m, 0.0 m)
+  velocity (0.0 m/s, 21064.0 m/s)
   mass 1.989e+30 kg
 
 stop at 22377600.0 s

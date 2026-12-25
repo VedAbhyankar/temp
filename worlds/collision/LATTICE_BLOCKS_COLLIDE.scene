@@ -11,93 +11,93 @@ integrator stormer_verlet
 
 body A00
   mass 0.5 kg
-  x (-0.6000 m, -0.1000 m)
-  v (1.0000 m/s, 0.0000 m/s)
+  place (-0.6000 m, -0.1000 m)
+  velocity (1.0000 m/s, 0.0000 m/s)
 
 body A01
   mass 0.5 kg
-  x (-0.6000 m, 0.0000 m)
-  v (1.0000 m/s, 0.0000 m/s)
+  place (-0.6000 m, 0.0000 m)
+  velocity (1.0000 m/s, 0.0000 m/s)
 
 body A02
   mass 0.5 kg
-  x (-0.6000 m, 0.1000 m)
-  v (1.0000 m/s, 0.0000 m/s)
+  place (-0.6000 m, 0.1000 m)
+  velocity (1.0000 m/s, 0.0000 m/s)
 
 body A10
   mass 0.5 kg
-  x (-0.5000 m, -0.1000 m)
-  v (1.0000 m/s, 0.0000 m/s)
+  place (-0.5000 m, -0.1000 m)
+  velocity (1.0000 m/s, 0.0000 m/s)
 
 body A11
   mass 0.5 kg
-  x (-0.5000 m, 0.0000 m)
-  v (1.0000 m/s, 0.0000 m/s)
+  place (-0.5000 m, 0.0000 m)
+  velocity (1.0000 m/s, 0.0000 m/s)
 
 body A12
   mass 0.5 kg
-  x (-0.5000 m, 0.1000 m)
-  v (1.0000 m/s, 0.0000 m/s)
+  place (-0.5000 m, 0.1000 m)
+  velocity (1.0000 m/s, 0.0000 m/s)
 
 body A20
   mass 0.5 kg
-  x (-0.4000 m, -0.1000 m)
-  v (1.0000 m/s, 0.0000 m/s)
+  place (-0.4000 m, -0.1000 m)
+  velocity (1.0000 m/s, 0.0000 m/s)
 
 body A21
   mass 0.5 kg
-  x (-0.4000 m, 0.0000 m)
-  v (1.0000 m/s, 0.0000 m/s)
+  place (-0.4000 m, 0.0000 m)
+  velocity (1.0000 m/s, 0.0000 m/s)
 
 body A22
   mass 0.5 kg
-  x (-0.4000 m, 0.1000 m)
-  v (1.0000 m/s, 0.0000 m/s)
+  place (-0.4000 m, 0.1000 m)
+  velocity (1.0000 m/s, 0.0000 m/s)
 
 body B00
   mass 0.2 kg
-  x (0.4000 m, 0.0200 m)
-  v (-0.7000 m/s, -0.3000 m/s)
+  place (0.4000 m, 0.0200 m)
+  velocity (-0.7000 m/s, -0.3000 m/s)
 
 body B01
   mass 0.2 kg
-  x (0.4000 m, 0.1200 m)
-  v (-1.0000 m/s, -0.3000 m/s)
+  place (0.4000 m, 0.1200 m)
+  velocity (-1.0000 m/s, -0.3000 m/s)
 
 body B02
   mass 0.2 kg
-  x (0.4000 m, 0.2200 m)
-  v (-1.3000 m/s, -0.3000 m/s)
+  place (0.4000 m, 0.2200 m)
+  velocity (-1.3000 m/s, -0.3000 m/s)
 
 body B10
   mass 0.2 kg
-  x (0.5000 m, 0.0200 m)
-  v (-0.7000 m/s, 0.0000 m/s)
+  place (0.5000 m, 0.0200 m)
+  velocity (-0.7000 m/s, 0.0000 m/s)
 
 body B11
   mass 0.2 kg
-  x (0.5000 m, 0.1200 m)
-  v (-1.0000 m/s, 0.0000 m/s)
+  place (0.5000 m, 0.1200 m)
+  velocity (-1.0000 m/s, 0.0000 m/s)
 
 body B12
   mass 0.2 kg
-  x (0.5000 m, 0.2200 m)
-  v (-1.3000 m/s, 0.0000 m/s)
+  place (0.5000 m, 0.2200 m)
+  velocity (-1.3000 m/s, 0.0000 m/s)
 
 body B20
   mass 0.2 kg
-  x (0.6000 m, 0.0200 m)
-  v (-0.7000 m/s, 0.3000 m/s)
+  place (0.6000 m, 0.0200 m)
+  velocity (-0.7000 m/s, 0.3000 m/s)
 
 body B21
   mass 0.2 kg
-  x (0.6000 m, 0.1200 m)
-  v (-1.0000 m/s, 0.3000 m/s)
+  place (0.6000 m, 0.1200 m)
+  velocity (-1.0000 m/s, 0.3000 m/s)
 
 body B22
   mass 0.2 kg
-  x (0.6000 m, 0.2200 m)
-  v (-1.3000 m/s, 0.3000 m/s)
+  place (0.6000 m, 0.2200 m)
+  velocity (-1.3000 m/s, 0.3000 m/s)
 
 spring Bond_A00_A10 between A00 and A10
   stiffness 4000.0 N/m

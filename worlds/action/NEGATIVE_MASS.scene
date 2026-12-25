@@ -18,6 +18,6 @@ particle Minus
   mass -1 kg
   place (1.5 m, 0 m)
   velocity (0 m/s, 0 m/s)
-potential spring 1 / 2 * 4 N/m * (distance(Plus, Minus) - 1 m)^2
+potential spring = 1 / 2 * 4 N/m * (distance(Plus, Minus) - 1 m)^2
 
 stop at 6 s

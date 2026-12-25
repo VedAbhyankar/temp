@@ -10,8 +10,8 @@ step 0.0001 s
 integrator velocity_verlet
 
 body "Stiff front"
-  x (-0.001 m, 2.0 m)
-  v (15.555555555555555 m/s, 0.0 m/s)
+  place (-0.001 m, 2.0 m)
+  velocity (15.555555555555555 m/s, 0.0 m/s)
   mass 1500.0 kg
 contact_spring "Stiff front wall" on "Stiff front"
   anchor (1.0 m, 2.0 m)
@@ -19,8 +19,8 @@ contact_spring "Stiff front wall" on "Stiff front"
   law hooke
   stiffness 36000000.0 kg/s^2
 body "Crumple zone"
-  x (-0.001 m, -2.0 m)
-  v (15.555555555555555 m/s, 0.0 m/s)
+  place (-0.001 m, -2.0 m)
+  velocity (15.555555555555555 m/s, 0.0 m/s)
   mass 1500.0 kg
 contact_spring "Crumple zone wall" on "Crumple zone"
   anchor (1.0 m, -2.0 m)

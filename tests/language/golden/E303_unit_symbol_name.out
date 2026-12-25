@@ -1,2 +1,2 @@
-E303_unit_symbol_name.scene:2:5-5: error E303: g is the symbol of the gram, a unit, and cannot name a let.
+E303_unit_symbol_name.scene:2:5-5: error E303: g is the symbol of the gram, a unit, and cannot name a let (rule 3.6).
   help: choose another name, such as g0 or pull; a unit's symbol is reserved in the language.

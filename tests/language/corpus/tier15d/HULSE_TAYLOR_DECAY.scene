@@ -11,12 +11,12 @@ integrator velocity_verlet
 gravitation on
 
 body Pulsar
-  x (366776233.8846408 m (exactly), 0.0 m)
-  v (0.0 m/s, 443272.7387464317 m/s (exactly))
+  place (366776233.8846408 m (exactly), 0.0 m)
+  velocity (0.0 m/s, 443272.7387464317 m/s (exactly))
   gm 1.9084048877895798e+20 m^3/s^2 (1.904423514157849e+20 to 1.9123862614231106e+20)
 body Companion
-  x (-379441888.00439817 m (exactly), 0.0 m)
-  v (0.0 m/s, -458579.9987894739 m/s (exactly))
+  place (-379441888.00439817 m (exactly), 0.0 m)
+  velocity (0.0 m/s, -458579.9987894739 m/s (exactly))
   gm 1.8447029165698997e+20 m^3/s^2 (1.840721542952569e+20 to 1.8486842901890305e+20)
 
 stop at 27906.979586515 s (exactly)

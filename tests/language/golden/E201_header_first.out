@@ -1,2 +1,2 @@
-E201_header_first.scene:1:1-4: error E201: a scene file opens with its header, scene "title"; found tier.
+E201_header_first.scene:1:1-4: error E201: a scene file opens with its header, scene "title"; found tier (rule 4.3).
   help: move the scene line to the top.

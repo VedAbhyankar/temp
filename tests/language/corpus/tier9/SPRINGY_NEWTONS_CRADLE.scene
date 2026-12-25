@@ -10,12 +10,12 @@ step 5e-06 s
 integrator velocity_verlet
 
 body "Pair 1"
-  x (-0.0002 m, 0.1 m)
-  v (1.0 m/s, 0.0 m/s)
+  place (-0.0002 m, 0.1 m)
+  velocity (1.0 m/s, 0.0 m/s)
   mass 0.1 kg
 body "Pair 2"
-  x (0.02 m, 0.1 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.02 m, 0.1 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.1 kg
 contact_spring "Pair contact 1" on "Pair 1" and "Pair 2"
   reach 0.02 m
@@ -24,16 +24,16 @@ contact_spring "Pair contact 1" on "Pair 1" and "Pair 2"
   modulus 1000000000.0 kg/(m s^2)
   radius 0.005 m
 body "Hooke 1"
-  x (-0.0002 m, 0.0 m)
-  v (1.0 m/s, 0.0 m/s)
+  place (-0.0002 m, 0.0 m)
+  velocity (1.0 m/s, 0.0 m/s)
   mass 0.1 kg
 body "Hooke 2"
-  x (0.02 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.02 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.1 kg
 body "Hooke 3"
-  x (0.04 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.04 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.1 kg
 contact_spring "Hooke contact 1" on "Hooke 1" and "Hooke 2"
   reach 0.02 m
@@ -48,16 +48,16 @@ contact_spring "Hooke contact 2" on "Hooke 2" and "Hooke 3"
   modulus 1000000000.0 kg/(m s^2)
   radius 0.005 m
 body "Hertz 1"
-  x (-0.0002 m, -0.1 m)
-  v (1.0 m/s, 0.0 m/s)
+  place (-0.0002 m, -0.1 m)
+  velocity (1.0 m/s, 0.0 m/s)
   mass 0.1 kg
 body "Hertz 2"
-  x (0.02 m, -0.1 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.02 m, -0.1 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.1 kg
 body "Hertz 3"
-  x (0.04 m, -0.1 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.04 m, -0.1 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.1 kg
 contact_spring "Hertz contact 1" on "Hertz 1" and "Hertz 2"
   reach 0.02 m

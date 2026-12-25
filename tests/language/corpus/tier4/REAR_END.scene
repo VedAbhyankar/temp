@@ -11,13 +11,13 @@ step 0.001 s
 collisions stick
 
 body "Car behind"
-  x (0.0 m, 0.0 m)
-  v (20.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.0 m)
+  velocity (20.0 m/s, 0.0 m/s)
   mass 1500.0 kg
   radius 2.25 m
 body "Car ahead"
-  x (34.5 m, 0.0 m)
-  v (10.0 m/s, 0.0 m/s)
+  place (34.5 m, 0.0 m)
+  velocity (10.0 m/s, 0.0 m/s)
   mass 1000.0 kg
   radius 2.25 m
 

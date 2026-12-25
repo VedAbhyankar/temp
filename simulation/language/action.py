@@ -936,6 +936,44 @@ def with_its_integrator(form: F.Form) -> F.Form:
     return replace(form, defaults=defaults)
 
 
+def velocity_degree(tree):
+    """The degree of a compiled term in the velocities (rule 6.3.3), or None where it is not homogeneous: a velocity
+    is of degree 1; a place, a coordinate, t, a momentum and a constant of degree 0."""
+    if not isinstance(tree, dict):
+        return 0
+    if "vel" in tree:
+        return 1
+    if "op" in tree:
+        a, b = velocity_degree(tree["a"]), velocity_degree(tree["b"])
+        if a is None or b is None:
+            return None
+        if tree["op"] in ("+", "-"):
+            return a if a == b else None
+        if tree["op"] == "*":
+            return a + b
+        return a - b if b == 0 else None  # "/": a quotient by a velocity is no polynomial
+    if "neg" in tree:
+        return velocity_degree(tree["neg"])
+    if "pow" in tree:
+        base = velocity_degree(tree["pow"])
+        return None if base is None else base * tree["n"]
+    if "part" in tree:
+        return velocity_degree(tree["part"])
+    if "vec" in tree:
+        degrees = {velocity_degree(x) for x in tree["vec"]}
+        return degrees.pop() if len(degrees) == 1 else None
+    if "call" in tree:
+        degrees = [velocity_degree(x) for x in tree["args"]]
+        if any(d is None for d in degrees):
+            return None
+        if tree["call"] in ("dot", "cross"):
+            return sum(degrees)
+        if tree["call"] in ("norm", "abs") and len(degrees) == 1:
+            return degrees[0]
+        return 0 if not any(degrees) else None
+    return 0
+
+
 def through(form: F.Form):
     """(form, world): the form whose calls the action makes, and its world; (form, reason) where the IR does not hold
     the program yet, the form unchanged."""
@@ -1836,8 +1874,8 @@ class _Rows:
         name = self.name(stated.get("name"))
         has_place, has_by = "place" in stated, "place_by" in stated
         if has_place == has_by:
-            self.error("E443", node.word.span, f"the particle {name} needs a place or a place_by, one of them",
-                       "write `place (x, y) m` and `velocity`, or `place_by (...)` of the coordinates and t")
+            self.error("E443", node.word.span, f"the particle {name} needs its place at t = 0 or its place for all t, one of them",
+                       "write `place (x, y) m` and `velocity`, or `place = (...)` of the coordinates and t")
         mass = self.value(stated.get("mass", ()))
         if isinstance(mass, Quantity) and mass.upper < 0.0 and "A2.2" not in self.bends:  # A2.2: mass is positive
             self.error("E446", (stated["@mass"] if "@mass" in stated else node.word).span,
@@ -1901,6 +1939,24 @@ class _Rows:
         self.term(node, stated, "energy", "potential", ENERGY, velocities=False)
 
     def _lagrangian(self, node, stated):
+        """Rule 6.3.3: a term of L by its degree in the velocities: 2 is `kinetic`, any other with a velocity is
+        `interaction`; a term of degree 0 is a `potential` (E451)."""
+        written = node.word.written or "kinetic"
+        held = len(self.constants)
+        tree = self.compile_items(stated.get("term", ()), velocities=True, what=f"a {written} term")
+        del self.constants[held:]  # the term compiles again below, its constants with it
+        if tree is None:
+            return
+        if tree is not None:
+            degree = velocity_degree(tree)
+            wanted = "kinetic" if degree == 2 else ("potential" if degree == 0 else "interaction")
+            if wanted != written:
+                shown = "not homogeneous" if degree is None else f"of degree {degree}"
+                self.error("E451", node.phrase.span, f"the term {self.name(stated.get('name'))} is {shown} in the "
+                           f"velocities, so it is {'an' if wanted == 'interaction' else 'a'} {wanted} term, not "
+                           f"{'an' if written == 'interaction' else 'a'} {written} term (rule 6.3.3)",
+                           f"write {wanted} NAME = ...")
+                return
         self.term(node, stated, "term", "lagrangian", ENERGY, velocities=True)
 
     def _hamiltonian(self, node, stated):

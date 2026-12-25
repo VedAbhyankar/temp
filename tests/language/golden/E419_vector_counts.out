@@ -1,4 +1,4 @@
-E419_vector_counts.scene:4:5-15: error E419: the program's vectors have different counts of components.
+E419_vector_counts.scene:4:5-15: error E419: the program's vectors have different counts of components (rule 5.5).
   4 |   x (0, 0, 0) m
     |     ----------- 3 components
   5 |   v polar(20 m/s, 45 deg)

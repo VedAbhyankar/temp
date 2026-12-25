@@ -11,23 +11,23 @@ collisions contact
 
 body "Rod struck at its centre"
   shape box 0.05 m by 1.0 m
-  x (0.0 m, 1.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 1.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
 body "Rod struck off centre"
   shape box 0.05 m by 1.0 m
-  x (0.0 m, -1.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, -1.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
 body "Puck at the centre"
   shape disc 0.05 m
-  x (-0.375 m, 1.0 m)
-  v (1.0 m/s, 0.0 m/s)
+  place (-0.375 m, 1.0 m)
+  velocity (1.0 m/s, 0.0 m/s)
   mass 1.0 kg
 body "Puck off centre"
   shape disc 0.05 m
-  x (-0.375 m, -0.55 m)
-  v (1.0 m/s, 0.0 m/s)
+  place (-0.375 m, -0.55 m)
+  velocity (1.0 m/s, 0.0 m/s)
   mass 1.0 kg
 
 restitution 1.0

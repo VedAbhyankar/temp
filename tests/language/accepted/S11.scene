@@ -3,4 +3,4 @@ axes 2
 let omega = 3 rad/s
 let r = 0.3 m
 body Rim
-  v (omega * r / 1 rad, 0 m/s)
+  velocity (omega * r / 1 rad, 0 m/s)

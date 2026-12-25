@@ -159,7 +159,7 @@ body Grain
 ```
 
 ```
-grain.scene:3:12-12: error E102: the character 'µ' (U+00B5) is not part of the language outside a string or a comment.
+grain.scene:3:12-12: error E102: the character 'µ' (U+00B5) is not part of the language outside a string or a comment (rule 3.1).
   help: write the micro prefix as u: 3 um.
 ```
 
@@ -175,7 +175,7 @@ indentation included (the fix of F9: the check reads the line as written).
 ```
 ...
 body Ball
-  x 20 m
+  place 20 m
 ```
 
 accepted. Refused (a tab before `x`):
@@ -187,7 +187,7 @@ body Ball
 ```
 
 ```
-ball.scene:3:1-1: error E103: a tab is not whitespace in this language.
+ball.scene:3:1-1: error E103: a tab is not whitespace in this language (rule 3.3).
   help: indent with spaces; the block's lines start at one column.
 ```
 
@@ -200,8 +200,8 @@ lacked one, a DEDENT for each open indent, and EOF.
 ```
 ...
 body Ball
-  x 20 m
-  v 0 m/s
+  place 20 m
+  velocity 0 m/s
 ```
 
 accepted. Refused:
@@ -210,11 +210,11 @@ accepted. Refused:
 ...
 body Ball
     x 20 m
-  v 0 m/s
+  velocity 0 m/s
 ```
 
 ```
-ball.scene:4:3-3: error E104: this line's indent, 2 spaces, matches no open block (the blocks open at 0 and 4).
+ball.scene:4:3-10: error E104: this line's indent, 2 spaces, matches no open block (the blocks open at 0 and 4) (rule 3.3).
   help: indent it to 4 spaces, as the block's first line, or to 0 to close the block.
 ```
 
@@ -276,7 +276,7 @@ param tilt = 1 deg in [0 deg, 5 deg] as "the plank\'s lift"
 ```
 
 ```
-plank.scene:2:51-52: error E105: \' is no escape of a string; a string knows \" and \\.
+plank.scene:2:51-52: error E105: \' is no escape of a string; a string knows \" and \\ (rule 3.8).
   help: write the apostrophe as it is: "the plank's lift".
 ```
 
@@ -293,11 +293,11 @@ accepted. Refused:
 ```
 ...
 body Ball
-  x 20m
+  place 20m
 ```
 
 ```
-ball.scene:3:5-7: error E106: "20m" joins a number to a letter.
+ball.scene:3:9-11: error E106: "20m" joins a number to a letter (rule 3.5).
   help: put a space between the number and its unit: 20 m.
 ```
 
@@ -340,7 +340,7 @@ probe V7); `1 deg^2` is (π/180)² rad², an angle squared (probe V6).
 body Wheel
   mass 2 kg
   shape disc 0.3 m
-  omega 90 deg/s
+  angular_velocity 90 deg/s
 ```
 
 accepted: the omega is 1.5707963267948966 rad/s with its range. Refused, on `main` read as an angle with no rate (V7):
@@ -350,11 +350,11 @@ accepted: the omega is 1.5707963267948966 rad/s with its range. Refused, on `mai
 body Wheel
   mass 2 kg
   shape disc 0.3 m
-  omega 90 deg
+  angular_velocity 90 deg
 ```
 
 ```
-wheel.scene:5:9-14: error E401: an omega is in rad/s (an angle over a time), and Wheel's omega, 90 deg, is an angle.
+wheel.scene:5:9-14: error E401: an omega is in rad/s (an angle over a time), and Wheel's omega, 90 deg, is an angle (rule 5.5).
   help: write the angular speed with its time: 90 deg/s.
 ```
 
@@ -375,7 +375,7 @@ let far = 1e400 m
 ```
 
 ```
-far.scene:2:11-17: error E107: 1e400 m is beyond binary64's largest number, 1.7976931348623157e308 m (A0.2).
+far.scene:2:11-17: error E107: 1e400 m is beyond binary64's largest number, 1.7976931348623157e308 m (A0.2) (rule 3.7).
   help: write a value within binary64's range; space and time hold no infinite values.
 ```
 
@@ -397,7 +397,7 @@ let mass = 0.17 kg +- 0.5 m
 ```
 
 ```
-mass.scene:2:12-27: error E402: the radius 0.5 m is a length, and the value 0.17 kg is a mass.
+mass.scene:2:12-27: error E402: the radius 0.5 m is a length, and the value 0.17 kg is a mass (rule 5.5).
   help: give the radius in the value's dimension: 0.17 kg +- 0.5 g.
 ```
 
@@ -467,7 +467,7 @@ scene "Ball dropped from 20 m"
 ```
 
 ```
-drop.scene:1:1-4: error E201: a scene file opens with its header, scene "title"; found tier.
+drop.scene:1:1-4: error E201: a scene file opens with its header, scene "title"; found tier (rule 4.3).
   help: move the scene line to the top.
 ```
 
@@ -479,7 +479,7 @@ part "The Earth, a body of the solar system"
 param place = (1.496e11, 0) m in [(1.4e11, 0) m, (1.6e11, 0) m]
 body Earth
   gm 3.986004418e14 m^3/s^2 +- 8e5 m^3/s^2
-  x place
+  place place
 ```
 
 accepted. Refused:
@@ -490,7 +490,7 @@ stop at 1 day
 ```
 
 ```
-earth.scene:2:1-4: error E202: a part holds no stop; the scene that includes it says when it ends.
+earth.scene:2:1-4: error E202: a part holds no stop; the scene that includes it says when it ends (rule 4.3).
   help: remove the stop line from the part.
 ```
 
@@ -504,8 +504,8 @@ A part file holds none (E202), as it holds no stop: the scene that includes it s
 ```
 ...
 body Ball
-  x 20 m
-  a -9.8 m/s^2
+  place 20 m
+  acceleration -9.8 m/s^2
 film fps 30 size 1280 x 720
 shot layout plane from 0 s to 2.02 s seconds 8
 stop at 2.02 s
@@ -538,8 +538,8 @@ extreme (`max`, `min`).
 ```
 ...
 body Ball
-  x 20 m
-  a -9.8 m/s^2
+  place 20 m
+  acceleration -9.8 m/s^2
 watch landing: Ball.x reaches 0 m
 stop when landing
 ```
@@ -552,7 +552,7 @@ watch landing Ball.x reaches 0 m
 ```
 
 ```
-drop.scene:2:15-18: error E203: in a watch, a label is followed by a colon; found Ball after the label landing.
+drop.scene:2:15-18: error E203: in a watch, a label is followed by a colon; found Ball after the label landing (rule 4.4).
   help: write watch landing: Ball.x reaches 0 m.
 ```
 
@@ -577,7 +577,7 @@ evidence "Newton's inverse square": Moon.a.x at 0 s against 0.0027 m/s^2
 ```
 
 ```
-moon.scene:2:61-72: error E204: evidence sets a prediction against a dataset record; found a value.
+moon.scene:2:61-72: error E204: evidence sets a prediction against a dataset record; found a value (rule 4.4).
   help: write the record, dataset KEY "label", or use compare for two computed values.
 ```
 
@@ -632,7 +632,7 @@ clock register 0.1 s 23
 ```
 
 ```
-clock.scene:2:22-23: error E215: a number after a quantity begins its reciprocal unit, as in 1/s; found 23.
+clock.scene:2:22-23: error E215: a number after a quantity begins its reciprocal unit, as in 1/s; found 23 (rule 4.4).
   help: separate the two values with the signature's word: clock register 0.1 s places 23.
 ```
 
@@ -714,7 +714,7 @@ let mu = 1 kg/m s
 ```
 
 ```
-mu.scene:2:12-17: error E214: kg/m s reads two ways, kg s/m or kg/(m s).
+mu.scene:2:12-17: error E214: kg/m s reads two ways, kg s/m or kg/(m s) (rule 4.4).
   help: write kg/(m s), or kg s/m; a slash takes the one unit or the parenthesised product after it.
 ```
 
@@ -952,7 +952,7 @@ and a bare name with the same text are one name: `"Ball"` is `Ball`.
 ...
 let g0 = surface_pull(earth)
 body "A"
-  x 0 m
+  place 0 m
 ```
 
 accepted. Refused:
@@ -963,7 +963,7 @@ let g = 9.8 m/s^2
 ```
 
 ```
-g.scene:2:5-5: error E303: g is the symbol of the gram, a unit, and cannot name a let.
+g.scene:2:5-5: error E303: g is the symbol of the gram, a unit, and cannot name a let (rule 3.6).
   help: choose another name, such as g0 or pull; a unit's symbol is reserved in the language.
 ```
 
@@ -978,7 +978,7 @@ axes 2
 force push on Cart = (200, 0) N from 0 s to 2 s
 body Cart
   mass 20 kg
-  x (0, 0) m
+  place (0, 0) m
 ```
 
 accepted: the force names the body declared below it. Refused (probe C6):
@@ -989,7 +989,7 @@ ask Nobody.v at 3 s
 ```
 
 ```
-nobody.scene:2:5-10: error E305: Nobody is no name this program declares.
+nobody.scene:2:5-10: error E305: Nobody is no name this program declares (rule 5.3).
   help: declare a body Nobody, or name one the program declares: Cart.
 ```
 
@@ -1020,7 +1020,7 @@ watch landing: Ball.y reaches 1 m
 ```
 
 ```
-twice.scene:4:7-13: error E301: landing is declared twice, as a watch at line 3 and as a watch at line 4.
+twice.scene:4:7-13: error E301: landing is declared twice, as a watch at line 3 and as a watch at line 4 (rule 6.1.5).
   3 | watch landing: Ball.y reaches 0 m
     |       ------- first declared here
   help: give the second watch its own label, such as landing_1m.
@@ -1044,7 +1044,7 @@ stop when Ball
 ```
 
 ```
-stop.scene:2:11-14: error E306: stop when waits for a watch, and Ball is a body.
+stop.scene:2:11-14: error E306: stop when waits for a watch, and Ball is a body (rule 6.1.5).
   help: name a watch's label: watch landing: Ball.y reaches 0 m, then stop when landing.
 ```
 
@@ -1060,7 +1060,7 @@ review found `Ball.v.y` resolved by text comparison, with no check of the axis (
 ...
 axes 2
 body Ball
-  x (0, 20) m
+  place (0, 20) m
 watch landing: Ball.y reaches 0 m
 ```
 
@@ -1070,12 +1070,12 @@ accepted. Refused (the scene has two axes):
 ...
 axes 2
 body Ball
-  x (0, 20) m
+  place (0, 20) m
 watch landing: Ball.z reaches 0 m
 ```
 
 ```
-ball.scene:5:21-21: error E308: z is no axis of this scene, which has two axes, x and y (A1.14).
+ball.scene:5:21-21: error E308: z is no axis of this scene, which has two axes, x and y (A1.14) (rule 5.3).
   help: watch Ball.y, or give the scene three axes.
 ```
 
@@ -1096,7 +1096,7 @@ let period = 2 * (swing[2].time - swing[1].time)
 ```
 
 ```
-period.scene:2:19-31: error E309: swing[2].time is known after the run, and a let holds a value fixed before it.
+period.scene:2:19-31: error E309: swing[2].time is known after the run, and a let holds a value fixed before it (rule 5.3).
   help: ask for it: ask period = 2 * (swing[2].time - swing[1].time).
 ```
 
@@ -1118,7 +1118,7 @@ let b = a
 ```
 
 ```
-cycle.scene:2:9-9: error E310: the lets a and b are defined through each other: a uses b, b uses a.
+cycle.scene:2:9-9: error E310: the lets a and b are defined through each other: a uses b, b uses a (rule 5.4).
   help: give one of them a value that uses neither.
 ```
 
@@ -1166,7 +1166,7 @@ axes 2
 let omega = 3 rad/s
 let r = 0.3 m
 body Rim
-  v (omega * r / 1 rad, 0 m/s)
+  velocity (omega * r / 1 rad, 0 m/s)
 ```
 
 accepted: v is 0.9 m/s. Refused:
@@ -1175,12 +1175,12 @@ accepted: v is 0.9 m/s. Refused:
 ...
 axes 2
 body Rim
-  v (omega * r, 0 m/s)
+  velocity (omega * r, 0 m/s)
 ```
 
 ```
 rim.scene:4:5-22: error E403: the components of this vector differ in type: omega * r is m rad/s, an angular speed
-  times a length, and 0 m/s is m/s.
+  times a length, and 0 m/s is m/s (rule 5.3).
   help: divide by the radian to read the angle as a number: omega * r / 1 rad.
 ```
 
@@ -1218,7 +1218,7 @@ let d = p * p
 ```
 
 ```
-p.scene:4:11-11: error E404: this product of vectors has no single meaning: p is a vector of 2 components in m.
+p.scene:4:11-11: error E404: this product of vectors has no single meaning: p is a vector of 2 components in m (rule 5.3).
   help: write dot(p, p) for the scalar product, or cross(p, p) in three axes.
 ```
 
@@ -1245,7 +1245,7 @@ accepted. Refused (the review's `kicks 3.7`, rounded to 4 on `main`):
 ```
 
 ```
-wheel.scene:8:9-11: error E412: kicks is a count, and 3.7 is a decimal.
+wheel.scene:8:9-11: error E412: kicks is a count, and 3.7 is a decimal (rule 5.5).
   help: write a whole number of kicks, such as 4.
 ```
 
@@ -1264,7 +1264,7 @@ collisions bouncy
 ```
 
 ```
-c.scene:2:12-17: error E413: collisions takes one of elastic, stick, contact and none; found bouncy.
+c.scene:2:12-17: error E413: collisions takes one of elastic, stick, contact and none; found bouncy (rule 5.5).
   help: write collisions elastic for a bounce that keeps the energy.
 ```
 
@@ -1290,7 +1290,7 @@ body Moon
 
 ```
 moon.scene:3:8-59: error E713: the measurement "the Moon's mass, Book III" was printed with no uncertainty, and a
-  value that enters a scene needs its range (A0.40).
+  value that enters a scene needs its range (A0.40) (rule 6.6.4).
   help: use a measurement with its σ, or write the value with a range the program states: 7.3e22 kg +- 0.1e22 kg.
 ```
 
@@ -1334,7 +1334,7 @@ let rise = 20 m/s * sin(0.785)
 ```
 
 ```
-rise.scene:2:25-29: error E405: sin takes an angle, and 0.785 is a number with no unit.
+rise.scene:2:25-29: error E405: sin takes an angle, and 0.785 is a number with no unit (rule 5.3).
   help: write the angle with its unit: sin(0.785 rad), or sin(45 deg).
 ```
 
@@ -1357,7 +1357,7 @@ restitution 2 m
 ```
 
 ```
-e.scene:2:13-15: error E401: a restitution is a number with no unit, and 2 m is a length.
+e.scene:2:13-15: error E401: a restitution is a number with no unit, and 2 m is a length (rule 5.5).
   help: write the coefficient as a number, such as 0.9.
 ```
 
@@ -1385,7 +1385,7 @@ let ratio = 1 m / gap
 ```
 
 ```
-gap.scene:3:13-21: error E406: 1 m / gap divides by gap, whose range, -0.001 m to 0.001 m, holds zero.
+gap.scene:3:13-21: error E406: 1 m / gap divides by gap, whose range, -0.001 m to 0.001 m, holds zero (rule 5.4).
   help: give gap a range that excludes zero, or divide by another quantity.
 ```
 
@@ -1408,7 +1408,7 @@ watch landing: Ball.y reaches 1 s
 ```
 
 ```
-w.scene:3:31-33: error E401: Ball.y is a length, and the target 1 s is a time.
+w.scene:3:31-33: error E401: Ball.y is a length, and the target 1 s is a time (rule 5.5).
   help: watch for a place: Ball.y reaches 0 m.
 ```
 
@@ -1431,7 +1431,7 @@ ask Ball.v at 3 m
 ```
 
 ```
-m.scene:2:15-17: error E407: a moment is a time or an event, and 3 m is a length.
+m.scene:2:15-17: error E407: a moment is a time or an event, and 3 m is a length (rule 6.6.3).
   help: write a time, such as 3 s, or a watch's label.
 ```
 
@@ -1456,7 +1456,7 @@ ask Muon.proper_time at arrival with step off
 ```
 
 ```
-mu.scene:2:38-41: error E414: step is no switch, so the variant cannot turn it off.
+mu.scene:2:38-41: error E414: step is no switch, so the variant cannot turn it off (rule 6.6.3).
   help: name a switch: relativity, gravitation, electrostatics or third_law.
 ```
 
@@ -1498,7 +1498,7 @@ collisions contact
 ```
 
 ```
-c.scene:3:12-18: error E502: this scene stands on Tier 5, and collisions contact needs Tier 7 (contacts, A7.1).
+c.scene:3:12-18: error E502: this scene stands on Tier 5, and collisions contact needs Tier 7 (contacts, A7.1) (rule 6.1.1).
   help: write tier 7, or leave contacts out.
 ```
 
@@ -1516,7 +1516,7 @@ The combinations the Scene cannot take are refused at the second property (E423)
 axes 2
 body Ball
   mass 0.5 kg
-  x (0, 1.1) m
+  place (0, 1.1) m
 ```
 
 accepted: `add_body`. Refused:
@@ -1526,11 +1526,11 @@ accepted: `add_body`. Refused:
 axes 2
 body Ball
   mass 0.5 kg
-  a (0, -9.8) m/s^2
+  acceleration (0, -9.8) m/s^2
 ```
 
 ```
-ball.scene:5:3-3: error E423: Ball has a mass, and a body with a mass is moved by its forces and fields.
+ball.scene:5:3-3: error E423: Ball has a mass, and a body with a mass is moved by its forces and fields (rule 6.2.3).
   help: leave the acceleration out and write a force, or leave the mass out; a body without a mass takes an a.
 ```
 
@@ -1554,7 +1554,7 @@ bend A99.1 on
 ```
 
 ```
-bend.scene:2:6-10: error E503: A99.1 is no assumption a scene may bend.
+bend.scene:2:6-10: error E503: A99.1 is no assumption a scene may bend (rule 6.5.2).
   help: the bendable assumptions are A0.2, A0.8, A0.17, A0.44, A1.3, A1.5, ...; physics/assumptions/ lists
   each with its statement and its value.
 ```
@@ -1573,8 +1573,8 @@ A bend of A1.14 admits N = 4. The `view` annotation's default is `vertical` for 
 ...
 axes 2
 body Ball
-  x (0, 0) m
-  v polar(20 m/s, 45 deg)
+  place (0, 0) m
+  velocity polar(20 m/s, 45 deg)
 ```
 
 accepted: N = 2. Refused:
@@ -1583,12 +1583,12 @@ accepted: N = 2. Refused:
 ...
 axes 3
 body Ball
-  x (0, 0, 0) m
-  v polar(20 m/s, 45 deg)
+  place (0, 0, 0) m
+  velocity polar(20 m/s, 45 deg)
 ```
 
 ```
-ball.scene:4:5-15: error E419: the program's vectors have different counts of components.
+ball.scene:4:5-15: error E419: the program's vectors have different counts of components (rule 5.5).
   4 |   x (0, 0, 0) m
     |     ----------- 3 components
   5 |   v polar(20 m/s, 45 deg)
@@ -1646,7 +1646,7 @@ param elevation = 85 deg in [10 deg, 80 deg]
 ```
 
 ```
-elevation.scene:2:19-24: error E731: elevation's value, 85 deg, lies outside its range, 10 deg to 80 deg.
+elevation.scene:2:19-24: error E731: elevation's value, 85 deg, lies outside its range, 10 deg to 80 deg (rule 6.1.3).
   help: give a value within the range, or widen the range.
 ```
 
@@ -1675,7 +1675,7 @@ part was edited and not pinned again:
 
 ```
 solar.scene:3:9-13: error E702: the part worlds/parts/earth.scene hashes to 4f1c...e2a0, and worlds/scene.lock pins
-  9b07...31d5.
+  9b07...31d5 (rule 6.1.4).
   help: read the change to the part, then run python tools/world.py pin to pin it again.
 ```
 
@@ -1705,8 +1705,8 @@ program with none is refused at its last line (E604; probe C14).
 ```
 ...
 body Ball
-  x 20 m
-  a -9.8 m/s^2
+  place 20 m
+  acceleration -9.8 m/s^2
 stop at 3 s
 ```
 
@@ -1715,13 +1715,13 @@ accepted. Refused:
 ```
 ...
 body Ball
-  x 20 m
-  a -9.8 m/s^2
+  place 20 m
+  acceleration -9.8 m/s^2
 ```
 
 ```
-ball.scene:4:1-14: error E604: the program has no stop, so its run would go on to the run's limit of 2 000 000 steps
-  (A0.33).
+ball.scene:4:1-25: error E604: the program has no stop, so its run would go on to the run's limit of 2 000 000 steps
+  (A0.33) (rule 6.6.2).
   help: write stop at a time, such as stop at 3 s, or stop when a watch fires.
 ```
 
@@ -1757,7 +1757,7 @@ force push on Cart = (100, 0) N from 1 s to 3 s
 
 ```
 push.scene:4:33-47: error E608: Cart's force push is set twice from 1 s to 2 s: at line 3 from 0 s to 2 s, and here
-  from 1 s.
+  from 1 s (rule 6.2.3).
   help: give the second force another name to add the two, or start it at 2 s to change the first.
 ```
 
@@ -1788,8 +1788,8 @@ a word of the list (E413).
 ```
 ...
 body Ball
-  x 20 m
-  a -9.8 m/s^2
+  place 20 m
+  acceleration -9.8 m/s^2
 shot layout plane from 1 s to 2 s seconds 4
 stop at 2 s
 ```
@@ -1799,14 +1799,14 @@ accepted. Refused:
 ```
 ...
 body Ball
-  x 20 m
-  a -9.8 m/s^2
+  place 20 m
+  acceleration -9.8 m/s^2
 shot layout plane from 2 s to 1 s seconds 4
 stop at 2 s
 ```
 
 ```
-film.scene:5:24-26: error E428: the shot runs the clock from 2 s to 1 s, and 2 s is not before 1 s.
+film.scene:5:24-26: error E428: the shot runs the clock from 2 s to 1 s, and 2 s is not before 1 s (rule 6.7.1).
   help: write the shot's from before its to
 ```
 
@@ -1816,15 +1816,15 @@ runs forward only.
 ```
 ...
 body Ball
-  x 20 m
-  a -9.8 m/s^2
+  place 20 m
+  acceleration -9.8 m/s^2
 shot layout plane from 0 s to 2 s seconds 4
 shot layout plane from 1 s to 3 s seconds 4
 stop at 3 s
 ```
 
 ```
-film.scene:6:24-26: error E429: the shot starts at 1 s, before the shot before it ends at 2 s.
+film.scene:6:24-26: error E429: the shot starts at 1 s, before the shot before it ends at 2 s (rule 6.7.1).
   help: start the shot at 2 s or later: a film runs its clock forward.
 ```
 
@@ -1833,14 +1833,14 @@ S62. A frame rate, a width, a height and a shot's seconds are above zero (E430).
 ```
 ...
 body Ball
-  x 20 m
-  a -9.8 m/s^2
+  place 20 m
+  acceleration -9.8 m/s^2
 film fps 0
 stop at 2 s
 ```
 
 ```
-film.scene:5:10-10: error E430: the film's frame rate is not above zero.
+film.scene:5:10-10: error E430: the film's frame rate is not above zero (rule 6.7.1).
   help: write a frame rate above zero.
 ```
 
@@ -1850,8 +1850,8 @@ seconds, or 10 s where it has no shot (E431).
 ```
 ...
 body Ball
-  x 20 m
-  a -9.8 m/s^2
+  place 20 m
+  acceleration -9.8 m/s^2
 shot layout plane from 0 s to 2 s seconds 8
 caption at 9 s "The ball has landed"
 still at 8 s
@@ -1859,7 +1859,7 @@ stop at 2 s
 ```
 
 ```
-film.scene:6:12-14: error E431: the caption at 9 s lies outside the film, which lasts 8 s.
+film.scene:6:12-14: error E431: the caption at 9 s lies outside the film, which lasts 8 s (rule 6.7.1).
   help: put the caption from 0 s to 8 s of the film's time.
 ```
 
@@ -1868,15 +1868,15 @@ S64. A program has at most one `film` line (E611); its shots, captions and still
 ```
 ...
 body Ball
-  x 20 m
-  a -9.8 m/s^2
+  place 20 m
+  acceleration -9.8 m/s^2
 film fps 30
 film fps 24
 stop at 2 s
 ```
 
 ```
-film.scene:6:1-11: error E611: the program has a second film line
+film.scene:6:1-11: error E611: the program has a second film line (rule 6.7.1)
   help: keep one
 ```
 
@@ -1947,15 +1947,15 @@ further.
 ...
 body B
   mass 2 s
-  x 3 kg
+  place 3 kg
 ```
 
 reports both faults where `main` reported the first (probe C2):
 
 ```
-c2.scene:3:8-10: error E401: a mass is in kg, and 2 s is a time.
+c2.scene:3:8-10: error E401: a mass is in kg, and 2 s is a time (rule 5.5).
   help: write the mass in kilograms, such as 2 kg.
-c2.scene:4:5-8: error E401: an x is in m, and 3 kg is a mass.
+c2.scene:4:9-12: error E401: a place is in m, and 3 kg is a mass (rule 5.5).
   help: write the place in metres, such as 3 m.
 ```
 
@@ -2000,6 +2000,7 @@ refuses for a reason the checker can see. Each E901 found is a missing rule.
 | E222 | syntax | section 2.8 | a WORD has no property P | WORD's properties |
 | E224 | syntax | W3, W11 | C is in the language, and its lowering is not built | the re-opening that builds it |
 | E225 | syntax | section 2.8, note 161 | WORD takes W as one word; found the two words of the old spelling | write WORD with the word as one identifier |
+| E226 | syntax | specification A.3 | K is not a word of the language; the construct or line is spelled W | write W |
 | E301 | names | S4 | NAME is declared twice | another name for the second |
 | E302 | names | S2 | NAME is a keyword and cannot name a K | another name, or quote it |
 | E303 | names | S2 | NAME is the symbol of a unit and cannot name a K | another name, or quote it |
@@ -2049,6 +2050,7 @@ refuses for a reason the checker can see. Each E901 found is a missing rule.
 | E448 | types | action A4 | an adaptive world needs its precision, the share of its quantities the run resolves | `theory adaptive` with a block `precision 1e-3` |
 | E449 | types | action A8.7 | a coordinate's rate is not in its start's unit per second | the start in rad or m, the rate in rad/s or m/s |
 | E450 | types | action A9.1 | a turning frame needs its rate, and a latitude on a planet's ground in three axes | `rate` in rad/s or a planet; a latitude in three axes |
+| E451 | types | specification 6.3.3 | the term NAME is of degree D in the velocities, so it is a K term, not a K' term | write K NAME = ... |
 | E501 | tiers | S30 | T is no tier of the ladder | the nearest labels |
 | E502 | tiers | S30 | this scene stands on Tier T, and C needs Tier T' (A) | tier T', or leave C out |
 | E503 | tiers | S33 | the id written is no assumption a scene may bend. | the bendable ids, physics/assumptions/ |
@@ -2352,7 +2354,7 @@ step 1 ms
 planet earth
 body Ball
   mass 0.5 kg
-  x 20 m
+  place 20 m
 watch landing: Ball.x reaches 0 m
 stop when landing
 ask landing.time
@@ -2468,7 +2470,7 @@ only across groups whose calls the lowering orders by group first (I3), so the f
 scene "One push"
 body Cart
   mass 20 kg
-  x 0 m
+  place 0 m
 force push on Cart = 200 N from 0 s to 2 s
 stop at 3 s
 ```
@@ -2480,7 +2482,7 @@ prints, with the block's properties in the signature's order (x before mass) and
 scene "One push"
 
 body Cart
-  x 0 m
+  place 0 m
   mass 20 kg
 
 force push on Cart = 200 N from 0 s to 2 s
@@ -2655,9 +2657,9 @@ The program of E5, with two faults, prints both and their count:
 
 ```
 $ python tools/world.py check c2.scene
-c2.scene:3:8-10: error E401: a mass is in kg, and 2 s is a time.
+c2.scene:3:8-10: error E401: a mass is in kg, and 2 s is a time (rule 5.5).
   help: write the mass in kilograms, such as 2 kg.
-c2.scene:4:5-8: error E401: an x is in m, and 3 kg is a mass.
+c2.scene:4:9-12: error E401: a place is in m, and 3 kg is a mass (rule 5.5).
   help: write the place in metres, such as 3 m.
 c2.scene: 2 errors.
 ```
@@ -3113,14 +3115,14 @@ step 360.0 s
 clock register 0.1 s places 23
 
 body Scud
-  x 0.0 m
-  v 3750 mph
-  a 0.0 m/s^2
+  place 0.0 m
+  velocity 3750 mph
+  acceleration 0.0 m/s^2
 
 body "Range gate"
-  x 0.0 m
-  v 1676.400399684906 m/s +- 1.3642420526593924e-12 m/s
-  a 0.0 m/s^2
+  place 0.0 m
+  velocity 1676.400399684906 m/s +- 1.3642420526593924e-12 m/s
+  acceleration 0.0 m/s^2
 
 stop at 360000.0 s
 ```
@@ -3139,14 +3141,14 @@ step 360.0 s
 clock register 0.1 s places 23
 
 body Scud
-  x 0.0 m
-  v 3750 mph
-  a 0.0 m/s^2
+  place 0.0 m
+  velocity 3750 mph
+  acceleration 0.0 m/s^2
 
 body "Range gate"
-  x 0.0 m
-  v 1676.400399684906 m/s +- 1.3642420526593924e-12 m/s
-  a 0.0 m/s^2
+  place 0.0 m
+  velocity 1676.400399684906 m/s +- 1.3642420526593924e-12 m/s
+  acceleration 0.0 m/s^2
 
 stop at 360000.0 s
 ```

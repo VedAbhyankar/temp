@@ -11,7 +11,7 @@ step 172800.0 s
 body_in_space Moon
   mass 7.35e+22 kg
   moments (8.69603746842e+34 kg m^2 (8.696037468419996e+34 to 8.696037468420004e+34), 8.698018734209999e+34 kg m^2 (8.698018734209997e+34 to 8.698018734210002e+34), 8.7e+34 kg m^2)
-  omega (0.0 rad/s, 0.0 rad/s, 2.6616957278072153e-06 rad/s (exactly))
+  angular_velocity (0.0 rad/s, 0.0 rad/s, 2.6616957278072153e-06 rad/s (exactly))
   sub_step 8640.0 s (8640.0 to 8640.000000000002)
   tilt_axis z_axis
   tilt 6.283185307179587e-06 rad (exactly)

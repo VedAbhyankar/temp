@@ -11,16 +11,16 @@ integrator velocity_verlet
 gravitation on
 
 body "Body A"
-  x (0.97000436 m, -0.24308753 m)
-  v (0.466203685 m/s, 0.43236573 m/s)
+  place (0.97000436 m, -0.24308753 m)
+  velocity (0.466203685 m/s, 0.43236573 m/s)
   mass 14982844643.0 kg
 body "Body B"
-  x (-0.97000436 m, 0.24308753 m)
-  v (0.466203685 m/s, 0.43236573 m/s)
+  place (-0.97000436 m, 0.24308753 m)
+  velocity (0.466203685 m/s, 0.43236573 m/s)
   mass 14982844643.0 kg
 body "Body C"
-  x (0.0 m, 0.0 m)
-  v (-0.93240737 m/s, -0.86473146 m/s)
+  place (0.0 m, 0.0 m)
+  velocity (-0.93240737 m/s, -0.86473146 m/s)
   mass 14982844643.0 kg
 
 stop at 6.33 s

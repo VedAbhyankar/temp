@@ -10,16 +10,16 @@ axes 2
 step 0.02 s
 
 body Station
-  x (-20.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (-20.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 420000.0 kg
 body Astronaut
-  x (0.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 100.0 kg
 body Wrench
-  x (0.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 2.0 kg
 
 pair throw between Wrench and Astronaut = (100.0 N, 0.0 N) to 0.2 s

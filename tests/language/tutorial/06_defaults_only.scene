@@ -3,7 +3,7 @@ scene "A scene with only what it needs to say"
 axes 1
 
 body Cart
-  x 0.0 m
-  v 2.0 m/s
+  place 0.0 m
+  velocity 2.0 m/s
 
 stop at 3 s

@@ -39,9 +39,9 @@ body Baton
   mass 0.5 kg
   shape box 0.8 m by 0.0 m
   angle 0.5 rad
-  omega 12.566 rad/s
-  x (0.0, 1.5) m
-  v (2.0, 9.8) m/s
+  angular_velocity 12.566 rad/s
+  place (0.0, 1.5) m
+  velocity (2.0, 9.8) m/s
 
 body Disc
   mass 6.0 kg
@@ -59,7 +59,7 @@ step 0.001 s
 body_in_space Racket
   mass 0.1 kg
   moments (1.0e-3, 2.0e-3, 2.5e-3) kg m^2
-  omega (0.0, 0.0, 30.0) rad/s
+  angular_velocity (0.0, 0.0, 30.0) rad/s
   sub_step 0.001 s
 
 stop at 2.0 s

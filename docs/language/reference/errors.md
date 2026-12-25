@@ -6,105 +6,107 @@ Each error prints as `FILE:LINE:FIRST-LAST: error CODE: message.` and a `help:` 
 
 | Code | Phase | Rule | Message | Help |
 |---|---|---|---|---|
-| E102 | lexical | L2 | the character C is not part of the language outside a string or a comment | the ASCII spelling (µ as u) |
-| E103 | lexical | L4 | a tab is not whitespace in this language | indent with spaces |
-| E104 | lexical | L5 | this line's indent matches no open block | the indents of the open blocks |
-| E105 | lexical | L10 | X is no escape of a string | write \" or \\, or the character itself |
-| E106 | lexical | L11 | "20m" joins a number to a letter | put a space between the number and its unit |
-| E107 | lexical | L14 | V is beyond binary64's range (A0.2) | a value within the range |
-| E108 | lexical | L10 | the string has no closing quotation mark on its line | close it on the line |
-| E200 | syntax | section 2 | in RULE, expected one of {...}, found T | the form of RULE |
-| E201 | syntax | G2 | a scene file opens with its header | move the scene line to the top |
-| E202 | syntax | G3 | a part holds no S | remove S from the part |
-| E203 | syntax | G5 | a watch's label is followed by a colon | watch LABEL: READING ... |
-| E204 | syntax | G7 | evidence sets a prediction against a dataset record | dataset KEY "label", or compare |
-| E210 | syntax | L6 | the bracket opened here is not closed on its line | close it; a statement is one line |
-| E214 | syntax | G16, D4 | the unit reads two ways | kg/(m s), or kg s/m |
-| E215 | syntax | G10, D5 | a number after a quantity begins its reciprocal unit | separate the values with a word, or write 1 1/s |
-| E216 | syntax | G10 | two values stand in a row | join them with the signature's word or a comma |
-| E217 | syntax | G11 | an exponent is an integer literal | write the power as one integer |
-| E218 | syntax | G16 | a unit stands after a number or a vector | 1 s, or (a, b) s |
-| E220 | syntax | section 2.8 | the phrase matches no form of WORD | WORD's forms, from the construct table |
-| E221 | syntax | section 2.8 | WORD is no construct of the language | the nearest construct word |
-| E222 | syntax | section 2.8 | a WORD has no property P | WORD's properties |
-| E224 | syntax | W3, W11 | C is in the language, and its lowering is not built | the re-opening that builds it |
-| E225 | syntax | section 2.8, note 161 | WORD takes W as one word; found the two words of the old spelling | write WORD with the word as one identifier |
-| E301 | names | S4 | NAME is declared twice | another name for the second |
-| E302 | names | S2 | NAME is a keyword and cannot name a K | another name, or quote it |
-| E303 | names | S2 | NAME is the symbol of a unit and cannot name a K | another name, or quote it |
-| E304 | names | S2 | NAME is a function and cannot name a K | another name |
-| E305 | names | S3 | NAME is no name this program declares | the nearest declared name |
-| E306 | names | S5 | SLOT takes a K, and NAME is a K' | a name of kind K |
-| E307 | names | S6 | a K has no member M | the members of K |
-| E308 | names | S6, S20 | AXIS is no axis of this scene of N axes (A1.14) | an axis the scene has |
-| E309 | names | S7 | a reading is known after the run | ask for it |
-| E310 | names | S8 | the lets L1 ... Ln are defined through each other | give one a value that uses none of them |
-| E401 | types | S18, S20 | a SLOT is in U, and V is in U' | write V in U |
-| E402 | types | L15 | the radius is in U', and the value in U | the radius in the value's dimension |
-| E403 | types | S11, S13 | the components of this vector differ in type | one type for every component; / 1 rad where an angle is read as a number |
-| E404 | types | S13 | this product of vectors has no single meaning. | write the dot product, the cross product or the norm instead. |
-| E405 | types | S17 | F takes T, and the argument is T' | the argument F takes |
-| E406 | types | S19 | the engine's arithmetic refuses this expression: its message | a range that excludes the fault |
-| E407 | types | S21 | a moment is a time or an event | a time, or a watch's label |
-| E408 | types | S21 | at each stands at the top of an ask | ask READING at each EVENT |
-| E409 | types | S11, S13, S26, S40 | the two sides differ in type: U and U' | one type for both; / 1 rad where an angle is read as a number |
-| E410 | types | S13 | the vectors have N and N' components | vectors of the scene's axes |
-| E412 | types | S14 | SLOT is a count, and V is not a whole number | a whole number |
-| E413 | types | S15, S29 | SLOT takes one of WORDS; found W | a word of the list |
-| E414 | types | S24 | NAME is no switch | the switches |
-| E415 | types | S25 | the prediction is in U, and the record in U' | a prediction of the record's dimension |
-| E417 | types | S28 | B is no basis of a model error | first omitted term, sourced estimate, fit residual |
-| E418 | types | S15 | SLOT is on or off | on, or off |
-| E419 | types | S34 | the program's vectors have different counts of components | one count, the scene's axes |
-| E420 | types | S34 | the program states N axes, and its vectors have N' | the axes the vectors have |
-| E422 | types | S34 | the view V does not show a scene of N axes | the views for N axes |
-| E423 | types | S32 | a body with P cannot also have P' (the assumption) | leave one out |
-| E424 | types | K3 | the value V lies outside its own ends, L to U | ends that hold the value |
-| E425 | types | S17 | F takes N arguments, and this call gives M | the arguments F's signature lists |
-| E426 | types | S17 | F has no argument named A | one of the names F's signature lists |
-| E428 | types | S60 | the shot runs the clock from F to T, and F is not before T | write the shot's from before its to |
-| E429 | types | S61 | the shot starts at S, before the shot before it ends at E | start the shot at E or later: a film runs its clock forward |
-| E430 | types | S62 | the film's N is not above zero | write N above zero |
-| E431 | types | S63 | the C at T lies outside the film, which lasts L s | put it inside the film, from 0 s to L s |
-| E501 | tiers | S30 | T is no tier of the ladder | the nearest labels |
-| E502 | tiers | S30 | this scene stands on Tier T, and C needs Tier T' (A) | tier T', or leave C out |
-| E503 | tiers | S33 | the id written is no assumption a scene may bend. | the bendable ids, physics/assumptions/ |
-| E504 | tiers | S33, D22 | the bend of A takes F; found F' | A's bend form |
-| E601 | counts | S50 | the program has a second header | remove it |
-| E602 | counts | S51 | the program has a second tier line | keep one |
-| E603 | counts | S52 | the program has a second stop | keep one |
-| E604 | counts | S52, D19 | the program has no stop (A0.33) | stop at a time, or when a watch fires |
-| E605 | counts | S36 | SLOT of C has no value and no default | the value |
-| E606 | counts | S53 | the setting S is stated twice | keep one |
-| E607 | counts | S54 | NAME has two P lines | keep one |
-| E608 | counts | S56 | the force F of B is set twice over one span of time | another name, or spans that do not overlap |
-| E610 | counts | S28 | the model error "L" is stated twice | one line a label |
-| E611 | counts | S64 | the program has a second film line | keep one |
-| E701 | parts | S44 | no part PART.scene in this file's folder or in worlds/parts/ | the part's name |
-| E702 | parts | S45, D20 | the part PATH hashes to H', and worlds/scene.lock pins H | read the change, then `world.py pin` |
-| E703 | parts | S46 | the parts include one another: P1 ... Pn | break the cycle |
-| E704 | parts | S44 | the part has no param NAME | its params |
-| E705 | parts | S45 | the part PATH has no entry in worlds/scene.lock | `world.py pin` |
-| E706 | parts | section 12.1 | the part PATH was compiled at H, and worlds/scene.lock holds H' | compile the program again, or `world.py pin` the part |
-| E707 | parts | section 12.1 | the function NAME is not in the engine's function table | link with the engine the object was compiled for, or compile the program again |
-| E711 | data | S16 | KEY is no dataset of simulation/datasets | the nearest keys |
-| E712 | data | S16 | the dataset KEY has no measurement "L" | its labels |
-| E713 | data | S16, D13 | the measurement "L" was printed with no uncertainty (A0.40) | a measurement with its σ, or a stated range |
-| E714 | data | S16 | the measurement "L" is an upper limit | a measurement with its σ |
-| E715 | data | section 12.1 | the record dataset KEY "L" is not in simulation/datasets | name a dataset and a label that simulation/datasets holds, then compile again |
-| E731 | params | S40, S44 | NAME's value V lies outside its range | a value within the range |
-| E801 | lowering | E6 | the Scene refuses this value: its message | the assumption behind the refusal |
-| E802 | run | W6 | the run cannot answer this question: the reason | the stop, the event or the index to change |
-| E901 | compiler | E7 | the compiler failed on this line: the exception | report it; the program may be correct |
-| E427 | types | K3 | the ends of R are written backwards: LOW is above HIGH | the lower end first, then the upper: LOW to HIGH UNIT, with LOW at most HIGH |
-| E440 | types | action A1 | NAME is no particle, anchor, coordinate or function of an action's expression | name a particle, an anchor, a coordinate, the time t, or one of distance, dot, norm, sin, cos, sqrt, exp, log |
-| E441 | types | action A1 | the term NAME has the dimension D, not an energy (a potential, a lagrangian) or a power (a dissipation) | a potential and a lagrangian term are energies, J; a Rayleigh function is a power, W |
-| E442 | types | action A1, A10.15 | a potential, a constraint or a place is a function of the places and t alone, not of a velocity | a velocity enters a `lagrangian` term or a `dissipation` |
-| E443 | types | action A1 | the particle NAME needs a place or a place_by, one of them | write `place` and `velocity`, or `place_by` of the coordinates and t |
-| E444 | types | action A1 | the particle does not start on its constraint | start the particle at the rod's length from its anchor, moving across the rod |
-| E445 | types | action A1 | no rule eliminates this constraint yet | A1 eliminates distance(P, A) = l in a plane by an angle; or write the particle's place_by of a coordinate |
-| E446 | types | action A1, A2.2 | a negative mass: the kinetic term is not positive definite and the energy has no floor (ill-posed) | give the mass a positive value, or bend A2.2 to run the alternate universe where masses may be negative |
-| E447 | types | action A1 | an action's expression holds what it cannot: a sample, a record, a member other than v and the axes | write one expression of the places, the velocities (in a lagrangian or a dissipation) and t |
-| E448 | types | action A4 | an adaptive world needs its precision, the share of its quantities the run resolves | write `theory adaptive` with a block `precision 1e-3` |
-| E449 | types | action A8.7 | a coordinate's rate is not in its start's unit per second | write the start in the coordinate's unit (rad, m) and the rate in that unit per second (rad/s, m/s) |
-| E450 | types | action A9.1 | a turning frame needs its rate, and a latitude on a planet's ground in three axes | write `rate` in rad/s or name the planet; give the latitude in three axes and leave it out in a plane |
+| E102 | lexical | 3.1 | the character C is not part of the language outside a string or a comment | the ASCII spelling (µ as u) |
+| E103 | lexical | 3.3 | a tab is not whitespace in this language | indent with spaces |
+| E104 | lexical | 3.3 | this line's indent matches no open block | the indents of the open blocks |
+| E105 | lexical | 3.8 | X is no escape of a string | write \" or \\, or the character itself |
+| E106 | lexical | 3.5 | "20m" joins a number to a letter | put a space between the number and its unit |
+| E107 | lexical | 3.7 | V is beyond binary64's range (A0.2) | a value within the range |
+| E108 | lexical | 3.8 | the string has no closing quotation mark on its line | close it on the line |
+| E200 | syntax | 4.4 | in RULE, expected one of {...}, found T | the form of RULE |
+| E201 | syntax | 4.3 | a scene file opens with its header | move the scene line to the top |
+| E202 | syntax | 4.3 | a part holds no S | remove S from the part |
+| E203 | syntax | 4.4 | a watch's label is followed by a colon | watch LABEL: READING ... |
+| E204 | syntax | 4.4 | evidence sets a prediction against a dataset record | dataset KEY "label", or compare |
+| E210 | syntax | 3.4 | the bracket opened here is not closed on its line | close it; a statement is one line |
+| E214 | syntax | 4.4 | the unit reads two ways | kg/(m s), or kg s/m |
+| E215 | syntax | 4.4 | a number after a quantity begins its reciprocal unit | separate the values with a word, or write 1 1/s |
+| E216 | syntax | 4.4 | two values stand in a row | join them with the signature's word or a comma |
+| E217 | syntax | 5.3 | an exponent is an integer literal | write the power as one integer |
+| E218 | syntax | 4.4 | a unit stands after a number or a vector | 1 s, or (a, b) s |
+| E220 | syntax | 6.2.3 | the phrase matches no form of WORD | WORD's forms, from the construct table |
+| E221 | syntax | 6.2.3 | WORD is no construct of the language | the nearest construct word |
+| E222 | syntax | 6.2.3 | a WORD has no property P | WORD's properties |
+| E224 | syntax | 6.2.3 | C is in the language, and its lowering is not built | the re-opening that builds it |
+| E225 | syntax | 6.2.3 | WORD takes W as one word; found the two words of the old spelling | write WORD with the word as one identifier |
+| E226 | syntax | A.3 | K is not a word of the language; the construct or line is spelled W | write W |
+| E301 | names | 6.1.5 | NAME is declared twice | another name for the second |
+| E302 | names | 3.6 | NAME is a keyword and cannot name a K | another name, or quote it |
+| E303 | names | 3.6 | NAME is the symbol of a unit and cannot name a K | another name, or quote it |
+| E304 | names | 3.6 | NAME is a function and cannot name a K | another name |
+| E305 | names | 5.3 | NAME is no name this program declares | the nearest declared name |
+| E306 | names | 6.1.5 | SLOT takes a K, and NAME is a K' | a name of kind K |
+| E307 | names | 5.3 | a K has no member M | the members of K |
+| E308 | names | 5.3 | AXIS is no axis of this scene of N axes (A1.14) | an axis the scene has |
+| E309 | names | 5.3 | a reading is known after the run | ask for it |
+| E310 | names | 5.4 | the lets L1 ... Ln are defined through each other | give one a value that uses none of them |
+| E401 | types | 5.5 | a SLOT is in U, and V is in U' | write V in U |
+| E402 | types | 5.5 | the radius is in U', and the value in U | the radius in the value's dimension |
+| E403 | types | 5.3 | the components of this vector differ in type | one type for every component; / 1 rad where an angle is read as a number |
+| E404 | types | 5.3 | this product of vectors has no single meaning. | write the dot product, the cross product or the norm instead. |
+| E405 | types | 5.3 | F takes T, and the argument is T' | the argument F takes |
+| E406 | types | 5.4 | the engine's arithmetic refuses this expression: its message | a range that excludes the fault |
+| E407 | types | 6.6.3 | a moment is a time or an event | a time, or a watch's label |
+| E408 | types | 6.6.3 | at each stands at the top of an ask | ask READING at each EVENT |
+| E409 | types | 5.3 | the two sides differ in type: U and U' | one type for both; / 1 rad where an angle is read as a number |
+| E410 | types | 5.5 | the vectors have N and N' components | vectors of the scene's axes |
+| E412 | types | 5.5 | SLOT is a count, and V is not a whole number | a whole number |
+| E413 | types | 5.5 | SLOT takes one of WORDS; found W | a word of the list |
+| E414 | types | 6.6.3 | NAME is no switch | the switches |
+| E415 | types | 6.6.4 | the prediction is in U, and the record in U' | a prediction of the record's dimension |
+| E417 | types | 6.5.3 | B is no basis of a model error | first omitted term, sourced estimate, fit residual |
+| E418 | types | 5.5 | SLOT is on or off | on, or off |
+| E419 | types | 5.5 | the program's vectors have different counts of components | one count, the scene's axes |
+| E420 | types | 5.5 | the program states N axes, and its vectors have N' | the axes the vectors have |
+| E422 | types | 6.7.1 | the view V does not show a scene of N axes | the views for N axes |
+| E423 | types | 6.2.3 | a body with P cannot also have P' (the assumption) | leave one out |
+| E424 | types | 5.6 | the value V lies outside its own ends, L to U | ends that hold the value |
+| E425 | types | 5.3 | F takes N arguments, and this call gives M | the arguments F's signature lists |
+| E426 | types | 5.3 | F has no argument named A | one of the names F's signature lists |
+| E428 | types | 6.7.1 | the shot runs the clock from F to T, and F is not before T | write the shot's from before its to |
+| E429 | types | 6.7.1 | the shot starts at S, before the shot before it ends at E | start the shot at E or later: a film runs its clock forward |
+| E430 | types | 6.7.1 | the film's N is not above zero | write N above zero |
+| E431 | types | 6.7.1 | the C at T lies outside the film, which lasts L s | put it inside the film, from 0 s to L s |
+| E501 | tiers | 6.1.1 | T is no tier of the ladder | the nearest labels |
+| E502 | tiers | 6.1.1 | this scene stands on Tier T, and C needs Tier T' (A) | tier T', or leave C out |
+| E503 | tiers | 6.5.2 | the id written is no assumption a scene may bend. | the bendable ids, physics/assumptions/ |
+| E504 | tiers | 6.5.2 | the bend of A takes F; found F' | A's bend form |
+| E601 | counts | 4.3 | the program has a second header | remove it |
+| E602 | counts | 6.1.1 | the program has a second tier line | keep one |
+| E603 | counts | 6.6.2 | the program has a second stop | keep one |
+| E604 | counts | 6.6.2 | the program has no stop (A0.33) | stop at a time, or when a watch fires |
+| E605 | counts | 6.2.3 | SLOT of C has no value and no default | the value |
+| E606 | counts | 6.2.3 | the setting S is stated twice | keep one |
+| E607 | counts | 6.2.3 | NAME has two P lines | keep one |
+| E608 | counts | 6.2.3 | the force F of B is set twice over one span of time | another name, or spans that do not overlap |
+| E610 | counts | 6.5.3 | the model error "L" is stated twice | one line a label |
+| E611 | counts | 6.7.1 | the program has a second film line | keep one |
+| E701 | parts | 6.1.4 | no part PART.scene in this file's folder or in worlds/parts/ | the part's name |
+| E702 | parts | 6.1.4 | the part PATH hashes to H', and worlds/scene.lock pins H | read the change, then `world.py pin` |
+| E703 | parts | 6.1.4 | the parts include one another: P1 ... Pn | break the cycle |
+| E704 | parts | 6.1.4 | the part has no param NAME | its params |
+| E705 | parts | 6.1.4 | the part PATH has no entry in worlds/scene.lock | `world.py pin` |
+| E706 | parts | 6.1.4 | the part PATH was compiled at H, and worlds/scene.lock holds H' | compile the program again, or `world.py pin` the part |
+| E707 | parts | 5.3 | the function NAME is not in the engine's function table | link with the engine the object was compiled for, or compile the program again |
+| E711 | data | 6.6.4 | KEY is no dataset of simulation/datasets | the nearest keys |
+| E712 | data | 6.6.4 | the dataset KEY has no measurement "L" | its labels |
+| E713 | data | 6.6.4 | the measurement "L" was printed with no uncertainty (A0.40) | a measurement with its σ, or a stated range |
+| E714 | data | 6.6.4 | the measurement "L" is an upper limit | a measurement with its σ |
+| E715 | data | 6.6.4 | the record dataset KEY "L" is not in simulation/datasets | name a dataset and a label that simulation/datasets holds, then compile again |
+| E731 | params | 6.1.3 | NAME's value V lies outside its range | a value within the range |
+| E801 | lowering | 8.2 | the Scene refuses this value: its message | the assumption behind the refusal |
+| E802 | run | 6.6.3 | the run cannot answer this question: the reason | the stop, the event or the index to change |
+| E451 | types | 6.3.3 | the term NAME is of degree D in the velocities, so it is a K term, not a K' term | write K NAME = ... |
+| E901 | compiler | 8.2 | the compiler failed on this line: the exception | report it; the program may be correct |
+| E427 | types | 5.6 | the ends of R are written backwards: LOW is above HIGH | the lower end first, then the upper: LOW to HIGH UNIT, with LOW at most HIGH |
+| E440 | types | 6.3.7 | NAME is no particle, anchor, coordinate or function of an action's expression | name a particle, an anchor, a coordinate, the time t, or one of distance, dot, norm, sin, cos, sqrt, exp, log |
+| E441 | types | 6.3.2 | the term NAME has the dimension D, not an energy (a potential, a lagrangian) or a power (a dissipation) | a potential and a lagrangian term are energies, J; a Rayleigh function is a power, W |
+| E442 | types | 6.3.2 | a potential, a constraint or a place is a function of the places and t alone, not of a velocity | a velocity enters a `lagrangian` term or a `dissipation` |
+| E443 | types | 6.4.2 | the particle NAME needs a place or a place_by, one of them | write `place` and `velocity`, or `place_by` of the coordinates and t |
+| E444 | types | 6.3.4 | the particle does not start on its constraint | start the particle at the rod's length from its anchor, moving across the rod |
+| E445 | types | 6.3.4 | no rule eliminates this constraint yet | A1 eliminates distance(P, A) = l in a plane by an angle; or write the particle's place_by of a coordinate |
+| E446 | types | 6.3.7 | a negative mass: the kinetic term is not positive definite and the energy has no floor (ill-posed) | give the mass a positive value, or bend A2.2 to run the alternate universe where masses may be negative |
+| E447 | types | 6.3.7 | an action's expression holds what it cannot: a sample, a record, a member other than v and the axes | write one expression of the places, the velocities (in a lagrangian or a dissipation) and t |
+| E448 | types | 6.5.1 | an adaptive world needs its precision, the share of its quantities the run resolves | write `theory adaptive` with a block `precision 1e-3` |
+| E449 | types | 6.4.3 | a coordinate's rate is not in its start's unit per second | write the start in the coordinate's unit (rad, m) and the rate in that unit per second (rad/s, m/s) |
+| E450 | types | 6.5.1 | a turning frame needs its rate, and a latitude on a planet's ground in three axes | write `rate` in rad/s or name the planet; give the latitude in three axes and leave it out in a plane |

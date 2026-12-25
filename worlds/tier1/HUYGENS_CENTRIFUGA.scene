@@ -22,9 +22,9 @@ path "Ball on the circle"
   rate_change 0.0 rad/s^2
   pole (0.0 m, 1.0 m)
 body "Stone let fall"
-  x (2.0 m, 0.5 m)
-  v (0.0 m/s, 0.0 m/s)
-  a (0.0 m/s^2, -drop)
+  place (2.0 m, 0.5 m)
+  velocity (0.0 m/s, 0.0 m/s)
+  acceleration (0.0 m/s^2, -drop)
 
 watch w1: "Stone let fall".y reaches 0.0 m
 

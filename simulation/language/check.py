@@ -61,7 +61,7 @@ class SlotType:
 
 
 # A slot's name in a help where the name is not the word the reader needs: the x of a body is its place along x (S18).
-_SLOT_WORDS = {"x": "place"}
+_SLOT_WORDS = {"x": "place", "v": "velocity", "a": "acceleration", "omega": "angular_velocity"}  # annex A
 
 
 def _unit_type(text: str, units: dict):
@@ -359,12 +359,12 @@ class Slots:
         written = self.text(expr.span)
         desc, help_text = self.wanted(name, slot, axes, written)
         self.error("E401", expr.span,
-                   f"{_article(name)} {name} is {desc}, and {written} is {evaluate.type_words(result.type)}.", help_text)
+                   f"{_article(_SLOT_WORDS.get(name, name))} {_SLOT_WORDS.get(name, name)} is {desc}, and {written} is {evaluate.type_words(result.type)}.", help_text)
 
     def word_mismatch(self, name, slot: SlotType, word, axes):
         """A word (`on`, `and`: a connective) where the slot takes a number, a quantity or a vector."""
         desc, help_text = self.wanted(name, slot, axes, word.text)
-        self.error("E401", word.span, f"{_article(name)} {name} is {desc}, and {word.text} is a word.", help_text)
+        self.error("E401", word.span, f"{_article(_SLOT_WORDS.get(name, name))} {_SLOT_WORDS.get(name, name)} is {desc}, and {word.text} is a word.", help_text)
 
     def wanted(self, name, slot: SlotType, axes, written):
         """What the slot takes, as the phrase of E401 and its help."""
@@ -472,19 +472,20 @@ class Slots:
                 self.error("E423", child.word.span, f"{body} has a shape, and a shape takes a mass (A6.2).",
                            "give the body a mass, or leave the shape out.")
             if name in ("angle", "omega") and "shape" not in names:
-                self.error("E423", child.word.span, f"{body} has {name}, and {name} needs a shape.",
-                           f"leave the {name} out, or give the body a shape.")
+                word = _SLOT_WORDS.get(name, name)
+                self.error("E423", child.word.span, f"{body} has {word}, and {word} needs a shape.",
+                           f"leave the {word} out, or give the body a shape.")
 
     def _pair_error(self, child, body, pair):
         """The message of one forbidden pair, with the assumption it rests on where the registry names one."""
         if pair == {"a", "mass"}:
             message = f"{body} has a mass, and a body with a mass is moved by its forces and fields."
             help_text = ("leave the acceleration out and write a force, or leave the mass out; a body without a mass "
-                         "takes an a.")
+                         "takes an acceleration.")
         elif pair == {"a", "gm"}:
             message = f"{body} has a G M, and a body with a G M is moved by its forces and fields."
             help_text = ("leave the acceleration out and write a force, or leave the G M out; a body without a G M "
-                         "takes an a.")
+                         "takes an acceleration.")
         elif pair == {"a", "rate"}:
             message = f"{body} has a rate, and a body with a rate has its velocity given by its place (A0.45)."
             help_text = "leave the acceleration out, or leave the rate out."

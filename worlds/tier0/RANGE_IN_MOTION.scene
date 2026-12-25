@@ -11,8 +11,8 @@ axes 1
 step 0.001 s
 
 body Cart
-  x 0.0 m +- 0.01 m
-  v 3.0 m/s +- 0.05 m/s
-  a hull(1.9 m/s^2, 2.1 m/s^2)
+  place 0.0 m +- 0.01 m
+  velocity 3.0 m/s +- 0.05 m/s
+  acceleration hull(1.9 m/s^2, 2.1 m/s^2)
 
 stop at 5.0 s

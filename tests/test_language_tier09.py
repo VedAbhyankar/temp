@@ -39,7 +39,7 @@ CALLS = {"chain": ["add_chain"], "slinky": ["add_slinky"], "contact_spring": ["a
 PAIRS = ("fixed and fixed", "fixed and free", "free and fixed", "free and free", "periodic and periodic")
 FILE = "example.scene"
 HEADER = 'scene "Tier 9 example"\naxes 2\ntier 9\nstep 0.001 s\nintegrator velocity_verlet\n'
-BODIES = 'body Ball\n  mass 1.0 kg\n  x (0.0, 1.0) m\n\nbody Pin\n  mass 1.0 kg\n  x (1.0, 1.0) m\n\n'
+BODIES = 'body Ball\n  mass 1.0 kg\n  place (0.0, 1.0) m\n\nbody Pin\n  mass 1.0 kg\n  place (1.0, 1.0) m\n\n'
 REGISTERED = {entry.id for module in (physics_tier9, simulation_tier9) for entry in module.ASSUMPTIONS}
 
 

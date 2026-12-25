@@ -11,13 +11,13 @@ integrator velocity_verlet
 gravitation on
 
 body Sun
-  x (0.0 m, 0.0 m)
-  v (0.00713707 m/s, -0.00302236 m/s)
+  place (0.0 m, 0.0 m)
+  velocity (0.00713707 m/s, -0.00302236 m/s)
   mass 1.98841e+30 kg
   radius 695700000.0 m
 body Mars
-  x (69331851000.0 m, 218258780000.0 m)
-  v (-22115.66 m/s, 9365.412 m/s)
+  place (69331851000.0 m, 218258780000.0 m)
+  velocity (-22115.66 m/s, 9365.412 m/s)
   mass 6.41691e+23 kg
 
 stop at 59356800.0 s

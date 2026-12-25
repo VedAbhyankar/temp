@@ -10,14 +10,14 @@ axes 1
 step 0.001 s
 
 body "Sagredo's ball, from rest"
-  x 0.0 m
+  place 0.0 m
   rate 1.0 1/s
 body "Sagredo's ball, nudged 1 mm"
-  x 0.001 m
+  place 0.001 m
   rate 1.0 1/s
 body "Galileo's ball"
-  x 0.0 m
-  v 0.0 m/s
-  a 1.0 m/s^2
+  place 0.0 m
+  velocity 0.0 m/s
+  acceleration 1.0 m/s^2
 
 stop at 3.0 s

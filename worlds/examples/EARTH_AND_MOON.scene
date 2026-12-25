@@ -8,14 +8,14 @@ gravitation on
 body Earth
   mass 5.972e+24 kg
   radius 6371000.0 m
-  x (0.0, 0.0) m
-  v (0.0, 0.0) m/s
+  place (0.0, 0.0) m
+  velocity (0.0, 0.0) m/s
 
 body Moon
   mass 7.342e+22 kg
   radius 1737400.0 m
-  x (384400000.0, 0.0) m
-  v (0.0, 1024.53) m/s
+  place (384400000.0, 0.0) m
+  velocity (0.0, 1024.53) m/s
 
 stop at 2358000.0 s
 

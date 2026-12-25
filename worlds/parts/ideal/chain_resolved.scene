@@ -33,6 +33,6 @@ constraint table1 larger(Link1.y, Link1.x) at_least 0 m
 constraint table2 larger(Link2.y, Link2.x) at_least 0 m
 constraint table3 larger(Link3.y, Link3.x) at_least 0 m
 constraint table4 larger(Link4.y, Link4.x) at_least 0 m
-potential link12 1 / 2 * stiffness * larger(distance(Link1, Link2) - length / 4, 0 m)^2
-potential link23 1 / 2 * stiffness * larger(distance(Link2, Link3) - length / 4, 0 m)^2
-potential link34 1 / 2 * stiffness * larger(distance(Link3, Link4) - length / 4, 0 m)^2
+potential link12 = 1 / 2 * stiffness * larger(distance(Link1, Link2) - length / 4, 0 m)^2
+potential link23 = 1 / 2 * stiffness * larger(distance(Link2, Link3) - length / 4, 0 m)^2
+potential link34 = 1 / 2 * stiffness * larger(distance(Link3, Link4) - length / 4, 0 m)^2

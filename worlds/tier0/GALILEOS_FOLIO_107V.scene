@@ -12,9 +12,9 @@ axes 1
 step 0.001 s
 
 body Ball
-  x 0.0 m
-  v 0.0 m/s
-  a k * 0.00094 m / (0.55 s * 0.55 s)
+  place 0.0 m
+  velocity 0.0 m/s
+  acceleration k * 0.00094 m / (0.55 s * 0.55 s)
 
 watch w1: Ball.x reaches 32 * 0.00094 m
 watch w2: Ball.x reaches 130 * 0.00094 m

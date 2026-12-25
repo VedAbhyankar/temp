@@ -11,16 +11,16 @@ step 0.001 s
 planet moon
 
 body Hammer
-  x (0.0 m, 1.6 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 1.6 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1.32 kg
 body Feather
-  x (0.3 m, 1.6 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.3 m, 1.6 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.03 kg
 body Elephant
-  x (3.0 m, 1.6 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (3.0 m, 1.6 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 6000.0 kg
 
 watch w1: Hammer.y reaches 0.0 m

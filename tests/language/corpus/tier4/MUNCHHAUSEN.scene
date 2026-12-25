@@ -11,16 +11,16 @@ step 0.001 s
 planet earth
 
 body Horse
-  x (0.0 m, 3.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 3.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 500.0 kg
 body Baron
-  x (0.0 m, 1.55 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 1.55 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 80.0 kg
 body Stone
-  x (2.0 m, 2.8 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (2.0 m, 2.8 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 10.0 kg
 
 pair heave between Horse and Baron = (0.0 N, 6000.0 N) to 0.2 s

@@ -16,13 +16,13 @@ model error "the field's turning over the flight" turning_model_error(40.74 m, e
 model error "the preview's drag set from the vacuum velocity" 1.19 m +- 0.005 m by "first omitted term" from "the windowed drag less the full quadratic drag at k = 0.005 per metre, a standard-library integration at step 1e-4 s (the sprint's figures, docs/project/stops/stop01_specs.md, T1-02)"
 
 body Ball
-  x (0.0 m, 0.0 m)
-  v polar(20 m/s, 45 deg)
-  a (0.0 m/s^2, -surface_pull(earth))
+  place (0.0 m, 0.0 m)
+  velocity polar(20 m/s, 45 deg)
+  acceleration (0.0 m/s^2, -surface_pull(earth))
 body Vacuum
-  x (0.0 m, 0.0 m)
-  v polar(20 m/s, 45 deg)
-  a (0.0 m/s^2, -surface_pull(earth))
+  place (0.0 m, 0.0 m)
+  velocity polar(20 m/s, 45 deg)
+  acceleration (0.0 m/s^2, -surface_pull(earth))
 
 accelerate Ball by (-1.4142 m/s^2, -1.4142 m/s^2) from 0.0 s to 0.25 s
 accelerate Ball by (-1.2973 m/s^2, -1.0721 m/s^2) from 0.25 s to 0.5 s

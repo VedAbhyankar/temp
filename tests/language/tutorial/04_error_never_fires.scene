@@ -6,8 +6,8 @@ axes 1
 step 0.001 s
 
 body Ball
-  x 20.0 m
-  a -9.8 m/s^2
+  place 20.0 m
+  acceleration -9.8 m/s^2
 
 watch ceiling: Ball.x reaches 50.0 m
 

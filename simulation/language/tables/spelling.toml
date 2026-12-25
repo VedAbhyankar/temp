@@ -1,0 +1,116 @@
+# The words of the language for the keys of the engine (specification, rules 6.2.4 and A.1 to A.3).
+#
+# A construct row (tables/constructs/) is keyed by the name that its Scene call uses. Where that key and the word of
+# the language differ, a row of this table gives the word. The parser reads the word and gives the key to the later
+# stages. The key is not a word of the language: the parser refuses it (E226, rule A.3). The printer and the reference
+# write the word.
+#
+# [[row]]   word = the construct's word;  key = the construct row's key.
+# [[slot]]  owner = the construct's key; word = the line's word; key = the slot or property key.
+#           defines = true: the line is `word = expr`, a definition for all t (rule 6.4.2). Without it, the line is
+#           `word value`, the value at t = 0 (rule 6.4.1).
+
+[[row]]
+word = "kinetic"
+key = "lagrangian"
+
+[[row]]
+word = "interaction"
+key = "lagrangian"
+
+[[row]]
+word = "lattice_wire"
+key = "charged_wire"
+
+[[row]]
+word = "wave_function_2d"
+key = "wave_plane"
+
+[[row]]
+word = "packet_2d"
+key = "plane_packet"
+
+[[row]]
+word = "barrier_2d"
+key = "plane_wall"
+
+[[slot]]
+owner = "body"
+word = "place"
+key = "x"
+
+[[slot]]
+owner = "body"
+word = "velocity"
+key = "v"
+
+[[slot]]
+owner = "body"
+word = "acceleration"
+key = "a"
+
+[[slot]]
+owner = "body"
+word = "angular_velocity"
+key = "omega"
+
+[[slot]]
+owner = "path"
+word = "place"
+key = "x"
+
+[[slot]]
+owner = "path"
+word = "velocity"
+key = "v"
+
+[[slot]]
+owner = "path"
+word = "acceleration"
+key = "a"
+
+[[slot]]
+owner = "curve"
+word = "place"
+key = "x"
+
+[[slot]]
+owner = "curve"
+word = "velocity"
+key = "v"
+
+[[slot]]
+owner = "curve"
+word = "acceleration"
+key = "a"
+
+[[slot]]
+owner = "rocket"
+word = "place"
+key = "x"
+
+[[slot]]
+owner = "rocket"
+word = "velocity"
+key = "v"
+
+[[slot]]
+owner = "static"
+word = "place"
+key = "x"
+
+[[slot]]
+owner = "body_in_space"
+word = "angular_velocity"
+key = "omega"
+
+[[slot]]
+owner = "wave_function"
+word = "angular_frequency"
+key = "omega"
+
+[[slot]]
+owner = "particle"
+word = "place"
+key = "place_by"
+defines = true

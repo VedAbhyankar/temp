@@ -11,14 +11,14 @@ collisions contact
 
 body "Spinning disc"
   shape disc 0.1 m
-  omega 5.0 rad/s
-  x (-1.0 m, 0.05 m)
-  v (2.0 m/s, 0.0 m/s)
+  angular_velocity 5.0 rad/s
+  place (-1.0 m, 0.05 m)
+  velocity (2.0 m/s, 0.0 m/s)
   mass 1.0 kg
 body "Disc at rest"
   shape disc 0.1 m
-  x (0.0 m, -0.05 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, -0.05 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
 
 restitution 1.0

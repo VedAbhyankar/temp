@@ -16,9 +16,9 @@ path "Ball on the circle"
   pole (0.0 m, 0.0 m)
 
 body "Stone let fall"
-  x (2.0 m, 0.5 m)
-  v (0.0 m/s, 0.0 m/s)
-  a (0.0 m/s^2, -9.809375000000001 m/s^2 (9.794731249999995 to 9.824018750000006))
+  place (2.0 m, 0.5 m)
+  velocity (0.0 m/s, 0.0 m/s)
+  acceleration (0.0 m/s^2, -9.809375000000001 m/s^2 (9.794731249999995 to 9.824018750000006))
 
 watch w1: "Stone let fall".y reaches 0.0 m
 stop when w1

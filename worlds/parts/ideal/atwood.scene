@@ -16,10 +16,10 @@ coordinate drop
   rate 0 m/s
 particle Left
   mass m_left
-  place_by (-radius, -1 m + drop)
+  place = (-radius, -1 m + drop)
 particle Right
   mass m_right
-  place_by (radius, -1 m - drop)
+  place = (radius, -1 m - drop)
 
 idealization massless_string
   edge string_mass

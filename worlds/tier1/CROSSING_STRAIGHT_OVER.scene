@@ -11,13 +11,13 @@ axes 2
 step 0.01 s
 
 body Float
-  x (0.0 m, 0.0 m)
-  v (3.0 m/s, 0.0 m/s)
-  a (0.0 m/s^2, 0.0 m/s^2)
+  place (0.0 m, 0.0 m)
+  velocity (3.0 m/s, 0.0 m/s)
+  acceleration (0.0 m/s^2, 0.0 m/s^2)
 body Boat
-  x (0.0 m, 0.0 m)
-  v (0.0 m/s, 4.0 m/s)
-  a (0.0 m/s^2, 0.0 m/s^2)
+  place (0.0 m, 0.0 m)
+  velocity (0.0 m/s, 4.0 m/s)
+  acceleration (0.0 m/s^2, 0.0 m/s^2)
 
 watch w1: Boat.y reaches 100.0 m
 

@@ -8,50 +8,50 @@ axes 3
 step 0.02 s
 hbar 0.0016234 J s
 
-wave_plane Gap
+wave_function_2d Gap
   mass 0.17 kg
   origin 0.0 m and 0.0 m
   size 1.2 m and 0.6 m
   extent 0.06 m
   horizon 1.6 s
 
-wave_plane Thin
+wave_function_2d Thin
   mass 0.17 kg
   origin 0.0 m and 0.0 m
   size 1.2 m and 0.6 m
   extent 0.06 m
   horizon 1.6 s
 
-plane_wall Gap
+barrier_2d Gap
   low 0.6 m and 0.0 m
   high 0.62 m and 0.17 m
   height 0.25 J
-plane_wall Gap
+barrier_2d Gap
   low 0.6 m and 0.23 m
   high 0.62 m and 0.34 m
   height 0.25 J
-plane_wall Gap
+barrier_2d Gap
   low 0.6 m and 0.34 m
   high 0.61 m and 0.6 m
   height 0.0425 J
-plane_wall Thin
+barrier_2d Thin
   low 0.6 m and 0.0 m
   high 0.62 m and 0.17 m
   height 0.25 J
-plane_wall Thin
+barrier_2d Thin
   low 0.6 m and 0.23 m
   high 0.62 m and 0.34 m
   height 0.25 J
-plane_wall Thin
+barrier_2d Thin
   low 0.6 m and 0.34 m
   high 0.61 m and 0.6 m
   height 0.0425 J
 
-plane_packet Gap
+packet_2d Gap
   centre 0.3 m and 0.2 m
   width 0.025 m
   momentum 0.085 kg m/s and 0.0 kg m/s
-plane_packet Thin
+packet_2d Thin
   centre 0.3 m and 0.42 m
   width 0.025 m
   momentum 0.085 kg m/s and 0.0 kg m/s

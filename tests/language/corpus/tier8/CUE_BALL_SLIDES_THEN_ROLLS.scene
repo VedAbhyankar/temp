@@ -14,13 +14,13 @@ solver tier_8
 static Cloth
   shape box 4.0 m by 0.1 m
   surface cloth
-  x (0.0 m, -0.05 m)
+  place (0.0 m, -0.05 m)
 body "Cue ball"
   shape ball 0.028575 m
-  omega 0.0 rad/s
+  angular_velocity 0.0 rad/s
   surface ball
-  x (-1.5 m, 0.028575 m)
-  v (2.0 m/s, 0.0 m/s)
+  place (-1.5 m, 0.028575 m)
+  velocity (2.0 m/s, 0.0 m/s)
   mass 0.17 kg
 
 restitution 0.0

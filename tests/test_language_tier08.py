@@ -137,7 +137,7 @@ def test_the_joint_example_holds_one_construct_per_form(table):
 def test_a_joint_to_a_fixed_point_lowers_with_no_second_body(table):
     """Decision A8.5: `joint <name> distance from <body>` with `anchor` holds the body at its length from a place."""
     text = ("scene \"pin\"\naxes 2\ntier 8\nstep 0.001 s\nplanet earth\n"
-            "body Bob\n  mass 1.0 kg\n  x (1.0, 0.0) m\n  v (0.0, 0.0) m/s\n"
+            "body Bob\n  mass 1.0 kg\n  place (1.0, 0.0) m\n  velocity (0.0, 0.0) m/s\n"
             "joint Rod distance from Bob\n  anchor (0.0, 0.0) m\nstop at 0.01 s\n")
     checked = pipeline.check(text, file="pin.scene")
     assert checked.errors == ()
@@ -223,8 +223,8 @@ class _Made:
 def test_an_anchor_is_the_body_s_place_as_made_plus_the_offset(table, offset):
     text = (
         "scene \"anchor\"\naxes 2\ntier 8\nstep 0.001 s\nplanet earth\n"
-        'body "Link 1"\n  mass 1.0 kg\n  x (1.0, 2.0) m\n  v (0.0, 0.0) m/s\n'
-        'body "Link 2"\n  mass 1.0 kg\n  x (3.0, 4.0) m\n  v (0.0, 0.0) m/s\n'
+        'body "Link 1"\n  mass 1.0 kg\n  place (1.0, 2.0) m\n  velocity (0.0, 0.0) m/s\n'
+        'body "Link 2"\n  mass 1.0 kg\n  place (3.0, 4.0) m\n  velocity (0.0, 0.0) m/s\n'
         f'joint Rod distance between "Link 1" and "Link 2" on ({offset[0]}, {offset[1]}) m\n'
         "stop at 1.0 s\n"
     )

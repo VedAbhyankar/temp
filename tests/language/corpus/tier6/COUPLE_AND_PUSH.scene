@@ -11,13 +11,13 @@ integrator velocity_verlet
 
 body "Plank turned by a couple"
   shape box 2.0 m by 0.0 m
-  x (0.0 m, 2.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 2.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 6.0 kg
 body "Plank pushed through its centre"
   shape box 2.0 m by 0.0 m
-  x (0.0 m, -2.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, -2.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 6.0 kg
 
 torque thrusters on "Plank turned by a couple" = 2.0 N m

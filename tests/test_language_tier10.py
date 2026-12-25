@@ -203,7 +203,7 @@ def test_a_phase_cloud_with_exact_spreads_runs(table):
 
 def test_the_watch_of_arrival_lowers_to_watch_arrival_on_a_line(table):
     """A9.22: `watch W: B.displacement reaches D` is the moment the body first passes its place now moved by D."""
-    text = (HEADER + "body Bead\n  x 0 m\n  v 1 m/s\n"
+    text = (HEADER + "body Bead\n  place 0 m\n  velocity 1 m/s\n"
             "watch arrive: Bead.displacement reaches 0.5 m\n" + STOP)
     form = lower.lower(_stopped(text), file="example.scene")
     calls = [call for call in form.calls if call.method == "watch_arrival"]
@@ -213,7 +213,7 @@ def test_the_watch_of_arrival_lowers_to_watch_arrival_on_a_line(table):
 
 
 def test_the_watch_of_arrival_finds_the_moment_the_body_passes_its_moved_place(table):
-    text = (HEADER + "body Bead\n  x 0 m\n  v 1 m/s\n"
+    text = (HEADER + "body Bead\n  place 0 m\n  velocity 1 m/s\n"
             "watch arrive: Bead.displacement reaches 0.5 m\nstop when arrive\n")
     result = run.run(lower.lower(_stopped(text), file="example.scene"))
     assert result.errors == ()

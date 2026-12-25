@@ -29,7 +29,7 @@ step 1 ms
 planet earth
 body Ball
   mass 0.5 kg
-  x 20 m
+  place 20 m
 watch landing: Ball.x reaches 0 m
 stop when landing
 ask landing.time
@@ -71,12 +71,12 @@ def by_slot(found):
 @pytest.mark.xfail(strict=True, reason="the parser refuses a second `scene` line with E200 (B11, tested there), so no "
                    "second header reaches the tree and E601 is not reached; the sprint does not change the parser")
 def test_a_second_header_is_refused_at_its_line_with_E601():
-    text = HEADER + 'scene "Again"\nbody Ball\n  x 1 m\nstop at 3 s\n'
+    text = HEADER + 'scene "Again"\nbody Ball\n  place 1 m\nstop at 3 s\n'
     only(counts(text), "E601")
 
 
 def test_a_second_tier_line_is_refused_at_its_span_with_E602():
-    text = HEADER + "tier 0\ntier 0\nbody Ball\n  x 1 m\nstop at 3 s\n"
+    text = HEADER + "tier 0\ntier 0\nbody Ball\n  place 1 m\nstop at 3 s\n"
     error = only(counts(text), "E602")
     assert (error.primary.line, error.primary.first, error.primary.last) == (3, 1, 6)
     assert error.message == "the program has a second tier line"
@@ -84,7 +84,7 @@ def test_a_second_tier_line_is_refused_at_its_span_with_E602():
 
 
 def test_a_second_stop_is_refused_at_its_span_with_E603():
-    text = HEADER + "body Ball\n  x 1 m\nstop at 3 s\nstop at 4 s\n"
+    text = HEADER + "body Ball\n  place 1 m\nstop at 3 s\nstop at 4 s\n"
     found = counts(text)
     error = only(found, "E603")
     assert (error.primary.line, error.primary.first, error.primary.last) == (5, 1, 11)
@@ -93,15 +93,15 @@ def test_a_second_stop_is_refused_at_its_span_with_E603():
 
 
 def test_a_program_with_no_stop_is_refused_at_its_last_line_with_E604():
-    text = HEADER + "body Ball\n  x 1 m\n  a -9.8 m/s^2\n"
+    text = HEADER + "body Ball\n  place 1 m\n  acceleration -9.8 m/s^2\n"
     error = only(counts(text), "E604")
-    assert (error.primary.line, error.primary.first, error.primary.last) == (4, 1, 14)
+    assert (error.primary.line, error.primary.first, error.primary.last) == (4, 1, 25)
     assert error.message == ("the program has no stop, so its run would go on to the run's limit of 2 000 000 steps "
                              "(A0.33).")
 
 
 def test_a_part_has_no_stop_and_is_not_refused_with_E604():
-    text = 'part "Half"\nbody Ball\n  x 1 m\n'
+    text = 'part "Half"\nbody Ball\n  place 1 m\n'
     assert "E604" not in [e.code for e in counts(text)]
 
 
@@ -126,15 +126,15 @@ def test_a_required_slot_with_no_default_and_no_value_is_refused_with_E605(tmp_p
 
 
 def test_a_once_setting_stated_twice_is_refused_at_its_word_with_E606():
-    error = only(counts(HEADER + "axes 2\naxes 2\nbody Ball\n  x 1 m\nstop at 3 s\n"), "E606")
+    error = only(counts(HEADER + "axes 2\naxes 2\nbody Ball\n  place 1 m\nstop at 3 s\n"), "E606")
     assert (error.primary.line, error.primary.first, error.primary.last) == (3, 1, 4)
     assert error.message == "the setting axes is stated twice"
 
 
 def test_a_property_stated_twice_is_refused_at_its_word_with_E607():
-    error = only(counts(HEADER + "body Ball\n  x 1 m\n  x 2 m\nstop at 3 s\n"), "E607")
-    assert (error.primary.line, error.primary.first, error.primary.last) == (4, 3, 3)
-    assert error.message == "Ball has two x lines"
+    error = only(counts(HEADER + "body Ball\n  place 1 m\n  place 2 m\nstop at 3 s\n"), "E607")
+    assert (error.primary.line, error.primary.first, error.primary.last) == (4, 3, 7)
+    assert error.message == "Ball has two place lines"
     assert error.help == "keep one"
 
 
@@ -228,7 +228,7 @@ def test_w4_program_gives_its_six_default_records_exactly():
 
 def test_the_records_of_the_built_rows_equal_the_scene_state_left_alone():
     scene = Scene()
-    text = HEADER + "tier 1\nbody Ball\n  x 1 m\nstop at 3 s\n"
+    text = HEADER + "tier 1\nbody Ball\n  place 1 m\nstop at 3 s\n"
     found = by_slot(records(text))
     assert float(found[("axes", None, "axes")].value) == scene.axes
     assert found[("axes", None, "axes")].assumption == "A1.14"
@@ -247,30 +247,30 @@ def test_the_records_of_the_built_rows_equal_the_scene_state_left_alone():
 @pytest.mark.xfail(strict=True, reason="the construct table holds no rows for collisions, restitution, gravitation, "
                    "electrostatics and relativity (Tiers 4, 5, 7, 11a and 13b are unbuilt)")
 def test_every_settings_row_of_S36_gives_its_record():
-    found = by_slot(records(HEADER + "tier 13\nbody Ball\n  x 1 m\nstop at 3 s\n"))
+    found = by_slot(records(HEADER + "tier 13\nbody Ball\n  place 1 m\nstop at 3 s\n"))
     for word in ("collisions", "restitution", "gravitation", "electrostatics", "relativity"):
         assert (word, None, word) in found
 
 
 def test_a_stated_slot_records_no_default():
-    found = records(HEADER + "tier 5\nintegrator velocity_verlet\nbody Ball\n  x 1 m\nstop at 3 s\n")
+    found = records(HEADER + "tier 5\nintegrator velocity_verlet\nbody Ball\n  place 1 m\nstop at 3 s\n")
     assert ("integrator", None, "integrator") not in by_slot(found)
     assert ("axes", None, "axes") in by_slot(found)
 
 
 def test_a_slot_whose_default_rests_on_no_assumption_records_none():
-    found = records(HEADER + "body Ball\n  mass 1 kg\n  x 1 m\nstop at 3 s\n")
+    found = records(HEADER + "body Ball\n  mass 1 kg\n  place 1 m\nstop at 3 s\n")
     assert [d for d in found if d.construct == "body"] == []
 
 
 def test_a_row_above_the_program_tier_records_none():
-    found = by_slot(records(HEADER + "tier 0\nbody Ball\n  x 1 m\nstop at 3 s\n"))
+    found = by_slot(records(HEADER + "tier 0\nbody Ball\n  place 1 m\nstop at 3 s\n"))
     assert ("metric", None, "metric") not in found
 
 
 def test_each_record_assumption_is_an_id_of_the_registers():
     known = {a.id for r in registry.registries() for a in r.assumptions}
-    text = HEADER + "tier 1\nbody Ball\n  x 1 m\npath Stone\n  kind circle\n  centre (0.0, 0.0) m\n" \
+    text = HEADER + "tier 1\nbody Ball\n  place 1 m\npath Stone\n  kind circle\n  centre (0.0, 0.0) m\n" \
                     "  radius 2.0 m\n  rate 3.0 rad/s\nstop at 3 s\n"
     for d in records(text):
         assert d.assumption in known, d

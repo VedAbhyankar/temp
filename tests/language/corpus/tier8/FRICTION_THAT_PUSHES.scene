@@ -15,12 +15,12 @@ collisions contact
 static Floor
   shape box 8.0 m by 1.0 m
   surface pushing
-  x (0.0 m, -0.5 m)
+  place (0.0 m, -0.5 m)
 body Block
   shape box 0.2 m by 0.1 m
   surface pushing
-  x (-3.0 m, 0.05 m)
-  v (1.0 m/s, 0.0 m/s)
+  place (-3.0 m, 0.05 m)
+  velocity (1.0 m/s, 0.0 m/s)
   mass 1.0 kg
 
 restitution 0.0

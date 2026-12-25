@@ -44,7 +44,7 @@ particle Bob
 anchor Pivot
   place (0 m, 0 m)
 constraint rod distance(Bob, Pivot) = LEN
-potential spring POT
+potential spring = POT
 stop at 1 s
 """
 
@@ -89,7 +89,7 @@ def test_the_turning_hoops_assumptions_are_read_from_its_world():
     world = principles.world_of((ROOT / "worlds/action/TURNING_HOOP.scene").read_text(), "hoop")
     lines = dict(principles.report(world))["The assumptions"]
     text = "\n".join(lines)
-    assert "open system" in text and "motor of Bead's place_by" in text
+    assert "open system" in text and "motor of Bead's place = r(q, t)" in text
     assert "A0.3" not in text and "A0.13" not in text and "A0.15" not in text
     assert "a point in space" in text and "implicit-midpoint" in text
 

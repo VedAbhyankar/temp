@@ -67,13 +67,13 @@ tier 1
 step 0.001 s
 
 body Low
-  x (0.0 m, 0.0 m)
-  v (5.0 m/s, 5.0 m/s)
-  a (0.0 m/s^2, -9.8 m/s^2)
+  place (0.0 m, 0.0 m)
+  velocity (5.0 m/s, 5.0 m/s)
+  acceleration (0.0 m/s^2, -9.8 m/s^2)
 body High
-  x (0.0 m, 0.0 m)
-  v (5.0 m/s, 15.0 m/s)
-  a (0.0 m/s^2, -9.8 m/s^2)
+  place (0.0 m, 0.0 m)
+  velocity (5.0 m/s, 15.0 m/s)
+  acceleration (0.0 m/s^2, -9.8 m/s^2)
 
 watch w1: Low.y reaches 0.0 m
 watch w2: High.y reaches 0.0 m

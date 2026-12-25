@@ -1,6 +1,15 @@
-"""The migration of a tier's presets to their programs (language_spec.md M2 to M5, sprint B38).
+"""The migration of programs to the core language, and of a tier's presets to their programs.
 
+    python tools/migrate.py --core [PATH ...] [--check]   rewrite programs to the core spelling (specification, annex A)
     python tools/migrate.py --tier T [--keys K ...] [--out DIR] [--check]
+
+--core rewrites each program (.scene), each example of the construct table (.toml) and each program block of a
+Markdown page (.md) to the words of the language: the keys of tables/spelling.toml become their words, a term row takes
+its `=` (rule 6.3.1), and a definition line takes `word =` (rule 6.4.2). With no PATH it rewrites the repository's
+programs, examples and language pages. --check writes nothing and lists the files that would change. The program's
+form is unchanged: the old and the new text lower to the same Scene calls.
+
+The preset migration (language_spec.md M2 to M5, sprint B38):
 
 For each preset of tier T the build runs on the recording proxy (tools/scene_recorder.py), and each recorded call is
 turned into its construct by the construct table (simulation/language/tables/constructs/*.toml). The table's rows hold
@@ -28,6 +37,7 @@ import difflib
 import functools
 import importlib
 import inspect
+import json
 import math
 import os
 import re
@@ -43,7 +53,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from simulation import presets  # noqa: E402
 from simulation.scene import Scene  # noqa: E402
-from simulation.language import numbers, parser, pipeline, printer, tables  # noqa: E402
+from simulation.language import numbers, parser, pipeline, printer, spelling, tables  # noqa: E402
 from language_parity import _bind, _freeze, _leaves_fresh_state, _norm  # noqa: E402
 from scene_recorder import Recorder  # noqa: E402
 from simulation.scene import SaturatingRepose  # noqa: E402  (tools/ reads simulation/)
@@ -537,6 +547,8 @@ def _form(row, own, names):
     filled = _fill(text, row, own, names)
     if filled is None:
         raise Unwritten(f"{row.word}: a hole of {_chosen(row, own)!r} has no value")
+    if row.owner is None and filled.split(" ", 1)[0] == row.word:  # the construct's word of the language (annex A)
+        filled = spelling.word_of(row.word) + filled[len(row.word):]
     return filled
 
 
@@ -570,7 +582,8 @@ def _body_lines(row, own, names, form_text):
         if value is False and not row.slots.get(slot, {}).get("required", True) \
                 and row.slots.get(slot, {}).get("default") != "on":  # an optional switch left off is no line (A11.12: unless on by default)
             continue
-        lines.append(f"  {slot} {_text(row, slot, value, names)}")
+        word = spelling.word_of(slot, row.word) + (" =" if spelling.defines(slot, row.word) else "")
+        lines.append(f"  {word} {_text(row, slot, value, names)}")
     for property_row, property_own in own.get(PROPS_KEY, ()):  # the properties set on the body after it was made
         nested = _body_lines(property_row, property_own, names, _form(property_row, property_own, names))
         lines.extend("  " + line for line in nested)  # a stage's own quantities are lines of its block
@@ -906,7 +919,184 @@ def _record(tier, records):
     return "\n".join(lines)
 
 
+# ---- the core spelling (specification, annex A) ---------------------------------------------------------------------
+
+TERM_ROWS = ("potential", "lagrangian", "hamiltonian", "dissipation")
+_LINE = re.compile(r"^( *)([A-Za-z_][A-Za-z0-9_]*)(.*)$")
+_TERM = re.compile(r"^(\S+)( +)(?!= )(.*)$")
+
+
+def to_core(text: str) -> str:
+    """A program in the core spelling: row keys to words, `=` after a term's name, `word =` for a definition."""
+    from simulation.language import spelling
+    table = spelling.load()
+    out, owner = [], None
+    for line in text.split("\n"):
+        m = _LINE.match(line)
+        if m is None:
+            out.append(line)
+            continue
+        indent, word, rest = m.groups()
+        if not indent:
+            owner = word
+            if word in TERM_ROWS:
+                t = _TERM.match(rest.lstrip())
+                if t is not None:
+                    rest = f" {t.group(1)} = {t.group(3)}"
+            if word in table.row_words:
+                word = table.row_words[word]
+            out.append(f"{word}{rest}")
+            continue
+        if len(indent) == 2 and owner is not None and (owner, word) in table.slot_words:
+            spelled, defines = table.slot_words[(owner, word)]
+            word = f"{spelled} =" if defines else spelled
+        out.append(f"{indent}{word}{rest}")
+    return "\n".join(out)
+
+
+_TRIPLE = "'" * 3
+
+
+def _toml_examples(text: str) -> str:
+    def basic(m):
+        return m.group(1) + json.dumps(to_core(json.loads(m.group(2))), ensure_ascii=False)
+
+    text = re.sub(r'^(example = )("(?:[^"\\]|\\.)*")$', basic, text, flags=re.M)
+    pattern = re.compile("(example = " + _TRIPLE + ")(.*?)(" + _TRIPLE + ")", re.S)
+    return pattern.sub(lambda m: m.group(1) + to_core(m.group(2)) + m.group(3), text)
+
+
+def _markdown_blocks(text: str) -> str:
+    """Each fenced block with no language or the language `scene` rewritten; the prose and other blocks kept."""
+    out, block, fence = [], None, None
+    for line in text.split("\n"):
+        if line.startswith("```"):
+            if block is None:
+                fence, block = line, []
+                out.append(line)
+                continue
+            out.append(to_core("\n".join(block)) if fence in ("```", "```scene") else "\n".join(block)) if block \
+                else None
+            if out and out[-1] is None:
+                out.pop()
+            out.append(line)
+            block = None
+            continue
+        (out if block is None else block).append(line)
+    if block is not None:
+        out.extend(block)
+    return "\n".join(out)
+
+
+_FREE = {"x": "place", "v": "velocity", "a": "acceleration", "place_by": "place ="}  # the same word under each owner
+_SCENEISH = re.compile(r"(^|\n)\s*(scene |part |body |particle |path |rocket |static |potential |lagrangian |"
+                       r"hamiltonian |dissipation |charged_wire |wave_plane |plane_packet |plane_wall |"
+                       r"wave_function |body_in_space |curve |  x |  v |  a |  place_by )")
+
+
+def _core_fragment(text: str) -> str:
+    """A program or a fragment of one, at any indent: its common indent kept, a line whose owner is outside the
+    fragment read by the words that are the same under each owner."""
+    lines = text.split("\n")
+    widths = [len(l) - len(l.lstrip(" ")) for l in lines if l.strip()]
+    base = min(widths) if len(widths) > 1 else 0  # a one-line piece of a concatenation keeps its indent
+    body = "\n".join(l[base:] if l.strip() else l for l in lines)
+    new = to_core(body)
+    out = []
+    for line in new.split("\n"):
+        m = re.match(r"^(  )(x|v|a|place_by)( .*)$", line)
+        if m and not text.lstrip().startswith(("watch", "ask")):
+            line = f"{m.group(1)}{_FREE[m.group(2)]}{m.group(3)}"
+        out.append(line)
+    return "\n".join((" " * base + l) if l.strip() else l for l in out)
+
+
+def _python_strings(text: str) -> str:
+    """The scene programs in a Python file's string literals, each rewritten by _core_fragment."""
+    import ast
+    import io
+    import tokenize
+    try:
+        tokens = list(tokenize.generate_tokens(io.StringIO(text).readline))
+    except (tokenize.TokenError, IndentationError):
+        return text
+    lines = text.splitlines(keepends=True)
+    starts = [0]
+    for line in lines:
+        starts.append(starts[-1] + len(line))
+    edits = []
+    for tok in tokens:
+        if tok.type != tokenize.STRING:
+            continue
+        src = tok.string
+        prefix = re.match(r"^[A-Za-z]*", src).group(0)
+        if "f" in prefix.lower() or "b" in prefix.lower():
+            continue
+        try:
+            value = ast.literal_eval(src)
+        except (ValueError, SyntaxError):
+            continue
+        if not isinstance(value, str) or not _SCENEISH.search(value):
+            continue
+        new = _core_fragment(value)
+        if new == value:
+            continue
+        body = src[len(prefix):]
+        quote = body[:3] if body[:3] in ('"""', "'''") else body[0]
+        inner = body[len(quote):-len(quote)]
+        if "r" in prefix.lower() or (len(quote) == 3 and "\\" not in inner):
+            if len(quote) == 3 or "\n" not in new:
+                rebuilt = prefix + quote + new + quote
+            else:
+                continue
+        else:
+            encoded = new.replace("\\", "\\\\").replace("\n", "\\n").replace(quote, "\\" + quote)
+            if len(quote) == 3:
+                encoded = new.replace("\\", "\\\\")
+            rebuilt = prefix + quote + encoded + quote
+        try:
+            if ast.literal_eval(rebuilt) != new:
+                continue
+        except (ValueError, SyntaxError):
+            continue
+        a = starts[tok.start[0] - 1] + tok.start[1]
+        b = starts[tok.end[0] - 1] + tok.end[1]
+        edits.append((a, b, rebuilt))
+    for a, b, rebuilt in reversed(edits):
+        text = text[:a] + rebuilt + text[b:]
+    return text
+
+
+def core_paths():
+    found = []
+    for pattern in ("worlds/**/*.scene", "tests/language/**/*.scene", "docs/**/*.scene",
+                    "simulation/language/tables/constructs/*.toml", "docs/language/**/*.md", "tests/**/*.py"):
+        found.extend(sorted(ROOT.glob(pattern)))
+    return found
+
+
+def migrate_core(paths, check=False) -> int:
+    changed = 0
+    for path in paths:
+        path = Path(path)
+        text = path.read_text()
+        new = (_toml_examples(text) if path.suffix == ".toml" else _markdown_blocks(text) if path.suffix == ".md"
+               else _python_strings(text) if path.suffix == ".py" else to_core(text))
+        if new != text:
+            changed += 1
+            if check:
+                print(f"would change: {path}")
+            else:
+                path.write_text(new)
+    print(f"{'would change' if check else 'changed'}: {changed} of {len(paths)} files")
+    return 1 if (check and changed) else 0
+
+
 def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    if "--core" in argv:
+        rest = [a for a in argv if a not in ("--core", "--check")]
+        return migrate_core([Path(a) for a in rest] or core_paths(), check="--check" in argv)
     parser_ = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser_.add_argument("--tier", required=True, help="the tier whose presets migrate: 0, 1, 2, ... 11a")
     parser_.add_argument("--keys", nargs="*", help="only these presets")

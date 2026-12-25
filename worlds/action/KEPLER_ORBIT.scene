@@ -16,6 +16,6 @@ particle Satellite
   velocity (0 m/s, 8000 m/s)
 anchor Earth
   place (0 m, 0 m)
-potential gravity 1000 kg * -GM / distance(Satellite, Earth)
+potential gravity = 1000 kg * -GM / distance(Satellite, Earth)
 
 stop at 16000 s

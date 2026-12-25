@@ -19,6 +19,7 @@ import functools
 import re
 from dataclasses import dataclass
 
+from simulation.language import spelling
 from simulation.language import numbers
 from simulation.language import syntax as S
 from simulation.language import tables
@@ -326,8 +327,11 @@ class _Writer:
                 text += (" " if text else "") + piece
         return text
 
-    def head(self, construct):
-        text = construct.word.text
+    def head(self, construct, owner=None):
+        key = construct.word.text  # the word of the language (annex A): as written, else the key's word
+        text = construct.word.written or spelling.word_of(key, owner)
+        if text != key and (spelling.defines(key, owner) if owner else spelling.defines_key(key)):
+            text += " ="
         phrase = self.phrase(construct.phrase)
         return text + (" " + phrase if phrase else "")
 
@@ -354,14 +358,14 @@ class _Writer:
             raise PrinterError(f"{row.word!r} has no property {word!r} in the construct table")
         return found
 
-    def body(self, construct, row, indent):
+    def body(self, construct, row, indent, owner=None):
         """A construct and its properties, each block's properties in the order of its owner's slots and block (K5)."""
-        lines = ["  " * indent + self.head(construct)]
+        lines = ["  " * indent + self.head(construct, owner)]
         if construct.block is not None:
             for child, extra in self.ordered(construct.block, lambda c: self.block_key(row, c)):
                 child_row = self.property_row(row, child)
                 lines += self.comments(extra, indent + 1) + self.comments(child.comments, indent + 1)
-                lines += self.body(child, child_row, indent + 1)
+                lines += self.body(child, child_row, indent + 1, row.word if row is not None else None)
             lines += self.comments(construct.block.end_comments, indent + 1)  # K7: a comment at a block's end stays
         return lines
 

@@ -11,12 +11,12 @@ integrator velocity_verlet
 gravitation on
 
 body "Black hole"
-  x (0.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   gm 1.3271244004099998e+21 m^3/s^2 (exactly)
 body "Test particle"
-  x (118130.00308050489 m (exactly), 0.0 m)
-  v (0.0 m/s, 138197494.72460553 m/s (exactly))
+  place (118130.00308050489 m (exactly), 0.0 m)
+  velocity (0.0 m/s, 138197494.72460553 m/s (exactly))
   gm 1.0 m^3/s^2
 
 stop at 0.04261696247534096 s (exactly)

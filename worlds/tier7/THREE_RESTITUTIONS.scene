@@ -11,33 +11,33 @@ collisions contact
 
 body "Elastic A"
   shape disc 0.05 m
-  x (-0.102 m, 0.3 m)
-  v (2.0 m/s, 0.0 m/s)
+  place (-0.102 m, 0.3 m)
+  velocity (2.0 m/s, 0.0 m/s)
   mass 1.0 kg
 body "Elastic B"
   shape disc 0.05 m
-  x (0.0 m, 0.3 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.3 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 2.0 kg
 body "Inelastic A"
   shape disc 0.05 m
-  x (-0.102 m, 0.0 m)
-  v (2.0 m/s, 0.0 m/s)
+  place (-0.102 m, 0.0 m)
+  velocity (2.0 m/s, 0.0 m/s)
   mass 1.0 kg
 body "Inelastic B"
   shape disc 0.05 m
-  x (0.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 2.0 kg
 body "Perfectly inelastic A"
   shape disc 0.05 m
-  x (-0.102 m, -0.3 m)
-  v (2.0 m/s, 0.0 m/s)
+  place (-0.102 m, -0.3 m)
+  velocity (2.0 m/s, 0.0 m/s)
   mass 1.0 kg
 body "Perfectly inelastic B"
   shape disc 0.05 m
-  x (0.0 m, -0.3 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, -0.3 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 2.0 kg
 
 restitution between "Elastic A" and "Elastic B" with 1.0

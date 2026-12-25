@@ -12,33 +12,33 @@ position_correction projection
 
 body "Link 1"
   shape disc 0.04 m
-  x (0.0 m, -0.2 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, -0.2 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.2 kg
 joint "Joint 1" distance from "Link 1"
   anchor (0.0 m, 0.0 m)
 body "Link 2"
   shape disc 0.04 m
-  x (0.0 m, -0.4 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, -0.4 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.2 kg
 joint "Joint 2" distance between "Link 2" and "Link 1"
 body "Link 3"
   shape disc 0.04 m
-  x (0.0 m, -0.6000000000000001 m (0.5999999999999999 to 0.6000000000000002))
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, -0.6000000000000001 m (0.5999999999999999 to 0.6000000000000002))
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.2 kg
 joint "Joint 3" distance between "Link 3" and "Link 2"
 body "Link 4"
   shape disc 0.04 m
-  x (0.0 m, -0.8 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, -0.8 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.2 kg
 joint "Joint 4" distance between "Link 4" and "Link 3"
 body "Link 5"
   shape disc 0.04 m
-  x (0.0 m, -1.0 m (0.9999999999999999 to 1.0000000000000002))
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, -1.0 m (0.9999999999999999 to 1.0000000000000002))
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.2 kg
 joint "Joint 5" distance between "Link 5" and "Link 4"
 

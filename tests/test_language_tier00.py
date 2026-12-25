@@ -25,7 +25,7 @@ import pytest
 
 from physics.gravitation import laws as stepping
 from physics.gravitation.units import PLANETS
-from simulation.language import lexer, signatures, tables
+from simulation.language import lexer, signatures, spelling, tables
 from simulation.language.syntax import Block, Construct, Expr, Item, Phrase, Span, TokenKind
 from simulation.scene import Scene
 
@@ -85,8 +85,9 @@ def _construct(tokens, children=()):
     block = None
     if children:
         block = Block(constructs=tuple(children), comments=(), span=_join([children[0].word, children[-1].word]))
-    return Construct(word=word, phrase=Phrase(items=_items(rest), comments=(), span=phrase_span), block=block,
+    node = Construct(word=word, phrase=Phrase(items=_items(rest), comments=(), span=phrase_span), block=block,
                      comments=(), span=_join(tokens))
+    return spelling._construct(node, None, []) if children else node  # the words of the language to keys (annex A)
 
 
 def _lines(text):
@@ -331,9 +332,9 @@ tier 1
 step 0.001 s
 
 body Ball
-  x (0.0, 0.0) m
-  v (0.0, 14.7) m/s
-  a (0.0 m/s^2, -surface_pull(earth))
+  place (0.0, 0.0) m
+  velocity (0.0, 14.7) m/s
+  acceleration (0.0 m/s^2, -surface_pull(earth))
 
 watch top: Ball.y max
 watch w2: Ball.y reaches 0.0 m

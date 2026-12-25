@@ -6,7 +6,7 @@ A construct is a line that starts with its word. Its slots are the values on the
 
 ## Index
 
-[`axes`](#axes) [`step`](#step) [`integrator`](#integrator) [`planet`](#planet) [`accelerate`](#accelerate) [`clock`](#clock) [`body`](#body) [`rest`](#rest) [`metric`](#metric) [`path`](#path) [`curve`](#curve) [`force`](#force) [`pair`](#pair) [`third_law`](#third_law) [`frame`](#frame) [`gravity`](#gravity) [`switch`](#switch) [`unregister`](#unregister) [`heat_bath`](#heat_bath) [`collisions`](#collisions) [`restitution`](#restitution) [`rocket`](#rocket) [`gravitation`](#gravitation) [`spring`](#spring) [`remove_spring`](#remove_spring) [`formulation`](#formulation) [`phase_patch`](#phase_patch) [`torque`](#torque) [`body_in_space`](#body_in_space) [`static`](#static) [`friction`](#friction) [`solver`](#solver) [`joint`](#joint) [`rope`](#rope) [`pulley`](#pulley) [`iterations`](#iterations) [`warm_starting`](#warm_starting) [`position_correction`](#position_correction) [`error_frame`](#error_frame) [`rest_age`](#rest_age) [`chain`](#chain) [`strike`](#strike) [`slinky`](#slinky) [`contact_spring`](#contact_spring) [`dashpot`](#dashpot) [`drive`](#drive) [`string`](#string) [`pluck`](#pluck) [`system`](#system) [`twin`](#twin) [`phase_cloud`](#phase_cloud) [`section`](#section) [`theory`](#theory) [`particle`](#particle) [`anchor`](#anchor) [`coordinate`](#coordinate) [`constraint`](#constraint) [`potential`](#potential) [`lagrangian`](#lagrangian) [`hamiltonian`](#hamiltonian) [`dissipation`](#dissipation) [`subsystem`](#subsystem) [`idealization`](#idealization) [`electrostatics`](#electrostatics) [`charge_magnetism`](#charge_magnetism) [`share_charge`](#share_charge) [`electric_field`](#electric_field) [`magnetic_field`](#magnetic_field) [`point_charge`](#point_charge) [`shell`](#shell) [`wire`](#wire) [`loop`](#loop) [`magnet`](#magnet) [`monopole`](#monopole) [`bar_on_rails`](#bar_on_rails) [`carry_magnet`](#carry_magnet) [`copper_tube`](#copper_tube) [`ring`](#ring) [`lenz_sign`](#lenz_sign) [`drive_ring`](#drive_ring) [`field_grid`](#field_grid) [`field_source`](#field_source) [`probe`](#probe) [`moving_charge`](#moving_charge) [`field_formulation`](#field_formulation) [`speed_of_light`](#speed_of_light) [`paint_field`](#paint_field) [`release_field`](#release_field) [`charged_wire`](#charged_wire) [`optical_table`](#optical_table) [`ray`](#ray) [`beam`](#beam) [`lens`](#lens) [`mirror`](#mirror) [`driven_charge`](#driven_charge) [`prism`](#prism) [`slab`](#slab) [`drop`](#drop) [`hot_road`](#hot_road) [`fermat_path`](#fermat_path) [`wave_bench`](#wave_bench) [`slit`](#slit) [`double_slit`](#double_slit) [`disc`](#disc) [`gap`](#gap) [`plates`](#plates) [`film_wedge`](#film_wedge) [`newtons_rings`](#newtons_rings) [`coating`](#coating) [`wake_charge`](#wake_charge) [`gas`](#gas) [`brownian_grains`](#brownian_grains) [`einstein_pairs`](#einstein_pairs) [`einstein_solids`](#einstein_solids) [`heat_engine`](#heat_engine) [`kac_ring`](#kac_ring) [`spin_lattice`](#spin_lattice) [`szilard_engine`](#szilard_engine) [`urns`](#urns) [`van_der_waals`](#van_der_waals) [`reverse_gas`](#reverse_gas) [`reverse_ring`](#reverse_ring) [`ramp_spin_field`](#ramp_spin_field) [`dye_grid`](#dye_grid) [`flow`](#flow) [`relativity`](#relativity) [`gravity_at_light_speed`](#gravity_at_light_speed) [`event`](#event) [`light_clock`](#light_clock) [`test_charge`](#test_charge) [`wave_function`](#wave_function) [`packet`](#packet) [`hbar`](#hbar) [`wave_plane`](#wave_plane) [`plane_wall`](#plane_wall) [`plane_packet`](#plane_packet) [`spin_beam`](#spin_beam) [`spin_pairs`](#spin_pairs) [`ghz_triples`](#ghz_triples) [`fine_structure_constant`](#fine_structure_constant) [`atom`](#atom)
+[`axes`](#axes) [`step`](#step) [`integrator`](#integrator) [`planet`](#planet) [`accelerate`](#accelerate) [`clock`](#clock) [`body`](#body) [`rest`](#rest) [`metric`](#metric) [`path`](#path) [`curve`](#curve) [`force`](#force) [`pair`](#pair) [`third_law`](#third_law) [`frame`](#frame) [`gravity`](#gravity) [`switch`](#switch) [`unregister`](#unregister) [`heat_bath`](#heat_bath) [`collisions`](#collisions) [`restitution`](#restitution) [`rocket`](#rocket) [`gravitation`](#gravitation) [`spring`](#spring) [`remove_spring`](#remove_spring) [`formulation`](#formulation) [`phase_patch`](#phase_patch) [`torque`](#torque) [`body_in_space`](#body_in_space) [`static`](#static) [`friction`](#friction) [`solver`](#solver) [`joint`](#joint) [`rope`](#rope) [`pulley`](#pulley) [`iterations`](#iterations) [`warm_starting`](#warm_starting) [`position_correction`](#position_correction) [`error_frame`](#error_frame) [`rest_age`](#rest_age) [`chain`](#chain) [`strike`](#strike) [`slinky`](#slinky) [`contact_spring`](#contact_spring) [`dashpot`](#dashpot) [`drive`](#drive) [`string`](#string) [`pluck`](#pluck) [`system`](#system) [`twin`](#twin) [`phase_cloud`](#phase_cloud) [`section`](#section) [`theory`](#theory) [`particle`](#particle) [`anchor`](#anchor) [`coordinate`](#coordinate) [`constraint`](#constraint) [`potential`](#potential) [`kinetic`](#kinetic) [`interaction`](#interaction) [`hamiltonian`](#hamiltonian) [`dissipation`](#dissipation) [`subsystem`](#subsystem) [`idealization`](#idealization) [`electrostatics`](#electrostatics) [`charge_magnetism`](#charge_magnetism) [`share_charge`](#share_charge) [`electric_field`](#electric_field) [`magnetic_field`](#magnetic_field) [`point_charge`](#point_charge) [`shell`](#shell) [`wire`](#wire) [`loop`](#loop) [`magnet`](#magnet) [`monopole`](#monopole) [`bar_on_rails`](#bar_on_rails) [`carry_magnet`](#carry_magnet) [`copper_tube`](#copper_tube) [`ring`](#ring) [`lenz_sign`](#lenz_sign) [`drive_ring`](#drive_ring) [`field_grid`](#field_grid) [`field_source`](#field_source) [`probe`](#probe) [`moving_charge`](#moving_charge) [`field_formulation`](#field_formulation) [`speed_of_light`](#speed_of_light) [`paint_field`](#paint_field) [`release_field`](#release_field) [`lattice_wire`](#lattice_wire) [`optical_table`](#optical_table) [`ray`](#ray) [`beam`](#beam) [`lens`](#lens) [`mirror`](#mirror) [`driven_charge`](#driven_charge) [`prism`](#prism) [`slab`](#slab) [`drop`](#drop) [`hot_road`](#hot_road) [`fermat_path`](#fermat_path) [`wave_bench`](#wave_bench) [`slit`](#slit) [`double_slit`](#double_slit) [`disc`](#disc) [`gap`](#gap) [`plates`](#plates) [`film_wedge`](#film_wedge) [`newtons_rings`](#newtons_rings) [`coating`](#coating) [`wake_charge`](#wake_charge) [`gas`](#gas) [`brownian_grains`](#brownian_grains) [`einstein_pairs`](#einstein_pairs) [`einstein_solids`](#einstein_solids) [`heat_engine`](#heat_engine) [`kac_ring`](#kac_ring) [`spin_lattice`](#spin_lattice) [`szilard_engine`](#szilard_engine) [`urns`](#urns) [`van_der_waals`](#van_der_waals) [`reverse_gas`](#reverse_gas) [`reverse_ring`](#reverse_ring) [`ramp_spin_field`](#ramp_spin_field) [`dye_grid`](#dye_grid) [`flow`](#flow) [`relativity`](#relativity) [`gravity_at_light_speed`](#gravity_at_light_speed) [`event`](#event) [`light_clock`](#light_clock) [`test_charge`](#test_charge) [`wave_function`](#wave_function) [`packet`](#packet) [`hbar`](#hbar) [`wave_function_2d`](#wave_function_2d) [`barrier_2d`](#barrier_2d) [`packet_2d`](#packet_2d) [`spin_beam`](#spin_beam) [`spin_pairs`](#spin_pairs) [`ghz_triples`](#ghz_triples) [`fine_structure_constant`](#fine_structure_constant) [`atom`](#atom)
 
 ## Constructs
 
@@ -157,7 +157,7 @@ Phase 5. Any number of times. Tier 0, assumption A0.26.
 
 ```scene
 body Ball
-  x 0.0 m
+  place 0.0 m
 
 accelerate Ball by 6.0 m/s^2 from 3.0 s
 ```
@@ -219,9 +219,9 @@ Phase 3. Any number of times. Tier 0, assumption A0.14.
 | Slot | Type | Dimension | Required | Default |
 |---|---|---|---|---|
 | name | text | - | yes | - |
-| x | vector m | L | no | zero (none) |
-| v | vector m/s | L T^-1 | no | zero (none) |
-| a | vector m/s^2 | L T^-2 | no | zero (none) |
+| place | vector m | L | no | zero (none) |
+| velocity | vector m/s | L T^-1 | no | zero (none) |
+| acceleration | vector m/s^2 | L T^-2 | no | zero (none) |
 | mass | quantity kg | M | no | - |
 | gm | quantity m^3/s^2 | L^3 T^-2 | no | - |
 | radius | quantity m | L | no | - |
@@ -231,8 +231,8 @@ Phase 3. Any number of times. Tier 0, assumption A0.14.
 
 ```scene
 body Ball
-  x 0 m
-  v 2 m/s
+  place 0 m
+  velocity 2 m/s
 ```
 
 
@@ -290,12 +290,12 @@ In the block of `body`. Phase 3. At most once. Tier 6, assumption A6.1.
 | angle | quantity rad | angle | no | zero (A6.1) |
 
 
-### `body` / `omega`
+### `body` / `angular_velocity`
 
 **Syntax**
 
 ```
-omega <omega>
+angular_velocity <omega>
 ```
 
 **Semantics**
@@ -464,8 +464,8 @@ Phase 5. Any number of times. Tier 0, assumption A0.50.
 
 ```scene
 body Ball
-  x 1.0 m
-  v -1.0 m/s
+  place 1.0 m
+  velocity -1.0 m/s
 
 watch w1: Ball.x reaches 0.0 m
 
@@ -536,9 +536,9 @@ Phase 3. Any number of times. Tier 1, assumption A1.20.
 | phase | quantity angle | angle | no | zero (A1.9) |
 | rate | quantity rad/s | T^-1 angle | yes | - |
 | rate_change | quantity rad/s^2 | T^-2 angle | no | zero (A1.20) |
-| x | vector m | L | yes | - |
-| v | vector m/s | L T^-1 | yes | - |
-| a | vector m/s^2 | L T^-2 | yes | - |
+| place | vector m | L | yes | - |
+| velocity | vector m/s | L T^-1 | yes | - |
+| acceleration | vector m/s^2 | L T^-2 | yes | - |
 | start | vector m | L | yes | - |
 | speed | quantity m/s | L T^-1 | yes | - |
 | amplitude | quantity m | L | yes | - |
@@ -560,9 +560,9 @@ path Stone
 
 path Ball
   kind constant_acceleration
-  x (0.0, 0.0) m
-  v (14.1, 14.1) m/s
-  a (0.0, -9.8) m/s^2
+  place (0.0, 0.0) m
+  velocity (14.1, 14.1) m/s
+  acceleration (0.0, -9.8) m/s^2
 
 path Rim
   kind cycloid
@@ -654,9 +654,9 @@ Phase 3. Any number of times. Tier 1, assumption A1.20.
 | centre | vector m | L | yes | - |
 | radius | quantity m | L | yes | - |
 | phase | quantity angle | angle | no | zero (A1.9) |
-| x | vector m | L | yes | - |
-| v | vector m/s | L T^-1 | yes | - |
-| a | vector m/s^2 | L T^-2 | yes | - |
+| place | vector m | L | yes | - |
+| velocity | vector m/s | L T^-1 | yes | - |
+| acceleration | vector m/s^2 | L T^-2 | yes | - |
 | start | vector m | L | yes | - |
 | speed | quantity m/s | L T^-1 | yes | - |
 | amplitude | quantity m | L | yes | - |
@@ -677,9 +677,9 @@ curve Stone
 
 curve Ball
   kind constant_acceleration
-  x (0.0, 0.0) m
-  v (14.1, 14.1) m/s
-  a (0.0, -9.8) m/s^2
+  place (0.0, 0.0) m
+  velocity (14.1, 14.1) m/s
+  acceleration (0.0, -9.8) m/s^2
 
 curve Rim
   kind cycloid
@@ -773,10 +773,10 @@ Phase 4. Any number of times. Tier 2, assumption A2.12.
 ```scene
 axes 2
 body Cart
-  x (0.0, 0.0) m
+  place (0.0, 0.0) m
 
 body Car
-  x (1.0, 0.0) m
+  place (1.0, 0.0) m
 
 force push on Cart = (200.0, 0.0) N from 0 s to 2.0 s
 ```
@@ -814,10 +814,10 @@ Phase 4. Any number of times. Tier 2, assumption A2.18.
 ```scene
 axes 2
 body Cart
-  x (0.0, 0.0) m
+  place (0.0, 0.0) m
 
 body Car
-  x (1.0, 0.0) m
+  place (1.0, 0.0) m
 
 pair spring between Cart and Car = (6.0, 0.0) N from 0 s to 1.0 s
 ```
@@ -879,10 +879,10 @@ Phase 4. At most once. Tier 2, assumption A2.20.
 ```scene
 axes 2
 body Cart
-  x (0.0, 0.0) m
+  place (0.0, 0.0) m
 
 body Car
-  x (1.0, 0.0) m
+  place (1.0, 0.0) m
 
 frame Cart turning on
 ```
@@ -982,7 +982,7 @@ Phase 4. Any number of times. Tier 3, assumption A5.15.
 
 ```scene
 body Ball
-  x 0.0 m
+  place 0.0 m
 
 unregister Ball from planet
 ```
@@ -1106,8 +1106,8 @@ Phase 3. Any number of times. Tier 4, assumption A4.13.
 | Slot | Type | Dimension | Required | Default |
 |---|---|---|---|---|
 | name | text | - | yes | - |
-| x | vector m | L | no | zero (none) |
-| v | vector m/s | L T^-1 | no | zero (none) |
+| place | vector m | L | no | zero (none) |
+| velocity | vector m/s | L T^-1 | no | zero (none) |
 | payload | quantity kg | M | yes | - |
 | direction | vector 1 | 1 | yes | - |
 | radius | quantity m | L | no | - |
@@ -1234,15 +1234,15 @@ Phase 3. Any number of times. Tier 9, assumption A9.1.
 
 ```scene
 body Dog
-  x (0.0, 0.0) m
+  place (0.0, 0.0) m
 body Post
-  x (1.0, 0.0) m
+  place (1.0, 0.0) m
 spring Leash between Dog and Post
   stiffness 10.0 N/m
   rest_length 1.0 m
 
 body Weight
-  x (0.0, -1.0) m
+  place (0.0, -1.0) m
 spring Rope between Weight and anchor to (0.0, 5.0) m
   stiffness 4.0 N/m
 ```
@@ -1410,7 +1410,7 @@ Phase 4. Any number of times. Tier 5, assumption A5.44.
 ```scene
 body Glider
   mass 1.0 kg
-  x (0.1 m, 0.0 m)
+  place (0.1 m, 0.0 m)
 
 phase_patch Glider
 ```
@@ -1471,7 +1471,7 @@ Phase 3. Any number of times. Tier 6, assumption A6.15.
 | name | text | - | yes | - |
 | mass | quantity kg | M | yes | - |
 | moments | vector kg m^2 | M L^2 | no | - |
-| omega | vector rad/s | T^-1 angle | yes | - |
+| angular_velocity | vector rad/s | T^-1 angle | yes | - |
 | sub_step | quantity s | T | yes | - |
 | semi_axes | vector m | L | no | - |
 | tilt_axis | word: x_axis \| y_axis \| z_axis | - | no | - |
@@ -1508,7 +1508,7 @@ Phase 3. Any number of times. Tier 6, assumption A6.15.
 body_in_space Racket
   mass 0.1 kg
   moments (1.0e-3, 2.0e-3, 2.5e-3) kg m^2
-  omega (0.0, 0.0, 30.0) rad/s
+  angular_velocity (0.0, 0.0, 30.0) rad/s
   sub_step 0.001 s
 ```
 
@@ -1533,7 +1533,7 @@ Phase 3. Any number of times. Tier 7, assumption A7.1.
 | Slot | Type | Dimension | Required | Default |
 |---|---|---|---|---|
 | name | text | - | yes | - |
-| x | vector m | L | yes | - |
+| place | vector m | L | yes | - |
 | angle | quantity angle | angle | no | zero (none) |
 
 **Example**
@@ -1541,7 +1541,7 @@ Phase 3. Any number of times. Tier 7, assumption A7.1.
 ```scene
 static Floor
   shape box 4.0 m by 1.0 m
-  x (0.0, -0.5) m
+  place (0.0, -0.5) m
 ```
 
 
@@ -1621,9 +1621,9 @@ Phase 4. Any number of times. Tier 8, assumption A8.3.
 
 ```scene
 body Floor
-  x 0.0 m
+  place 0.0 m
 body Ball
-  x 1.0 m
+  place 1.0 m
 
 friction between steel and steel
   static 0.5
@@ -1699,13 +1699,13 @@ Phase 3. Any number of times. Tier 8, assumption A8.15.
 axes 2
 body "Link 1"
   mass 1.0 kg
-  x (0.0, 0.0) m
+  place (0.0, 0.0) m
 body "Link 2"
   mass 1.0 kg
-  x (1.0, 0.0) m
+  place (1.0, 0.0) m
 body "Link 3"
   mass 1.0 kg
-  x (2.0, 0.0) m
+  place (2.0, 0.0) m
 
 joint Rod distance between "Link 1" and "Link 2" on (0.0, 0.1) m
   length 0.1 m
@@ -1748,10 +1748,10 @@ Phase 3. Any number of times. Tier 8, assumption A8.13.
 axes 2
 body "Link 4"
   mass 1.0 kg
-  x (0.0, 0.0) m
+  place (0.0, 0.0) m
 body "Link 5"
   mass 1.0 kg
-  x (1.0, 0.0) m
+  place (1.0, 0.0) m
 
 rope Cord between "Link 4" and "Link 5"
   length 0.2 m
@@ -1791,10 +1791,10 @@ Phase 3. Any number of times. Tier 8, assumption A8.26.
 axes 2
 body "Mass 1"
   mass 1.0 kg
-  x (0.0, 0.0) m
+  place (0.0, 0.0) m
 body "Mass 2"
   mass 1.0 kg
-  x (1.0, 0.0) m
+  place (1.0, 0.0) m
 
 pulley Over between "Mass 1" and "Mass 2"
   axle (0.0, 2.0) m
@@ -1951,10 +1951,10 @@ Phase 4. Any number of times. Tier 8, assumption A8.24.
 axes 2
 body Block
   mass 1.0 kg
-  x (0.0, 0.0) m
+  place (0.0, 0.0) m
 body Floor
   mass 1.0 kg
-  x (1.0, 0.0) m
+  place (1.0, 0.0) m
 
 rest_age between "Block" and Floor for 2.0 s
 ```
@@ -2120,7 +2120,7 @@ Phase 3. Any number of times. Tier 9, assumption A9.12.
 axes 2
 body Ball
   mass 1.0 kg
-  x (0.0, 0.0) m
+  place (0.0, 0.0) m
 
 contact_spring Floor on Ball
   anchor (0.0, 0.0) m
@@ -2166,7 +2166,7 @@ Phase 3. Any number of times. Tier 9, assumption A9.3.
 axes 2
 body Ball
   mass 1.0 kg
-  x (0.0, 0.0) m
+  place (0.0, 0.0) m
 
 dashpot Damper on Ball
   anchor (0.0, 0.0) m
@@ -2204,7 +2204,7 @@ Phase 4. Any number of times. Tier 9, assumption A9.4.
 axes 2
 body Ball
   mass 1.0 kg
-  x (0.0, 0.0) m
+  place (0.0, 0.0) m
 
 drive Drive on Ball
   amplitude (1.0, 0.0) N
@@ -2517,7 +2517,7 @@ particle Probe
   mass 1000 kg
   place (0 m, 0 m)
   velocity (0 m/s, 0 m/s)
-potential push dot((-1e11 N, 0 N), Probe)
+potential push = dot((-1e11 N, 0 N), Probe)
 theory adaptive
   precision 0.01
 ```
@@ -2545,7 +2545,7 @@ Phase 3. Any number of times. Tier 10, assumption A10.1.
 | mass | quantity kg | M | yes | - |
 | place | vector m | L | no | - |
 | velocity | vector m/s | L T^-1 | no | - |
-| place_by | expression | - | no | - |
+| place = | expression | - | no | - |
 
 **Example**
 
@@ -2663,7 +2663,7 @@ constraint rod distance(Bob, Pivot) = 1 m
 **Syntax**
 
 ```
-potential <name> <energy>
+potential <name> = <energy>
 ```
 
 **Semantics**
@@ -2688,16 +2688,17 @@ particle Bob
   velocity (0 m/s, 0 m/s)
 anchor Pivot
   place (0 m, 0 m)
-potential spring 1/2 * 40 N/m * (distance(Bob, Pivot) - 1 m)^2
+potential spring = 1/2 * 40 N/m * (distance(Bob, Pivot) - 1 m)^2
 ```
 
 
-### `lagrangian`
+### `kinetic` `interaction`
 
 **Syntax**
 
 ```
-lagrangian <name> <term>
+kinetic <name> = <term>
+interaction <name> = <term>
 ```
 
 **Semantics**
@@ -2722,7 +2723,7 @@ particle Bob
   velocity (0 m/s, 0 m/s)
 anchor Pivot
   place (0 m, 0 m)
-lagrangian magnetic 0.5 kg/s * (Bob.x * Bob.v.y - Bob.y * Bob.v.x)
+interaction magnetic = 0.5 kg/s * (Bob.x * Bob.v.y - Bob.y * Bob.v.x)
 ```
 
 
@@ -2731,7 +2732,7 @@ lagrangian magnetic 0.5 kg/s * (Bob.x * Bob.v.y - Bob.y * Bob.v.x)
 **Syntax**
 
 ```
-hamiltonian <name> <energy>
+hamiltonian <name> = <energy>
 ```
 
 **Semantics**
@@ -2761,8 +2762,8 @@ coordinate theta
   rate 0 rad/s
 particle Bob
   mass 1 kg
-  place_by (1 m * sin(theta), -1 m * cos(theta))
-hamiltonian kinetic p(theta)^2 / (2 * 1 kg * 1 m^2)
+  place = (1 m * sin(theta), -1 m * cos(theta))
+hamiltonian kinetic = p(theta)^2 / (2 * 1 kg * 1 m^2)
 ```
 
 
@@ -2771,7 +2772,7 @@ hamiltonian kinetic p(theta)^2 / (2 * 1 kg * 1 m^2)
 **Syntax**
 
 ```
-dissipation <name> <rate>
+dissipation <name> = <rate>
 ```
 
 **Semantics**
@@ -2808,7 +2809,7 @@ anchor Pivot
 subsystem Air
   capacity 1000 J/K
   temperature 293.15 K
-dissipation drag 1/2 * 0.3 kg/s * dot(Bob.v, Bob.v)
+dissipation drag = 1/2 * 0.3 kg/s * dot(Bob.v, Bob.v)
   into Air
 ```
 
@@ -2977,10 +2978,10 @@ Phase 4. Any number of times. Tier 11a, assumption A11.1.
 axes 2
 body Ball
   mass 1.0 kg
-  x (0.0, 0.0) m
+  place (0.0, 0.0) m
 body Plate
   mass 1.0 kg
-  x (1.0, 0.0) m
+  place (1.0, 0.0) m
 
 share_charge between Ball and Plate
 ```
@@ -3268,7 +3269,7 @@ Phase 3. Any number of times. Tier 11b, assumption A11.20.
 axes 2
 body Bar
   mass 1.0 kg
-  x (0.0, 0.0) m
+  place (0.0, 0.0) m
 
 bar_on_rails Rails
   body Bar
@@ -3306,7 +3307,7 @@ Phase 3. Any number of times. Tier 11b, assumption A11.11.
 axes 2
 body Magnet
   mass 1.0 kg
-  x (0.0, 0.0) m
+  place (0.0, 0.0) m
 
 carry_magnet Moment
   moment 2.2e5 A m^2
@@ -3346,7 +3347,7 @@ Phase 3. Any number of times. Tier 11b, assumption A11.29.
 axes 2
 body Magnet
   mass 1.0 kg
-  x (0.0, 0.0) m
+  place (0.0, 0.0) m
 
 carry_magnet Moment
   moment 2.2e5 A m^2
@@ -3785,12 +3786,12 @@ release_field "Line"
 ```
 
 
-### `charged_wire`
+### `lattice_wire`
 
 **Syntax**
 
 ```
-charged_wire <name>
+lattice_wire <name>
 ```
 
 **Semantics**
@@ -3816,7 +3817,7 @@ Phase 3. Any number of times. Tier 11c, assumption A11.54.
 **Example**
 
 ```scene
-charged_wire "Wire"
+lattice_wire "Wire"
   charge 1.602176634e-19 C
   spacing 1e-06 m
   rings 41
@@ -4087,9 +4088,9 @@ Phase 3. Any number of times. Tier 11d, assumption A11.53.
 ```scene
 path "Lap"
   kind constant_acceleration
-  x 0.0 m
-  v 1.0 m/s
-  a 0.0 m/s^2
+  place 0.0 m
+  velocity 1.0 m/s
+  acceleration 0.0 m/s^2
 
 driven_charge "Mover"
   charge 1e-06 C
@@ -5715,7 +5716,7 @@ Phase 3. Any number of times. Tier 14a, assumption A14a.13.
 | tick | quantity s | T | yes | - |
 | shape | word: free \| harmonic \| step \| box \| barrier | - | no | free (A14a.15) |
 | centre | quantity m | L | no | - |
-| omega | quantity 1/s | T^-1 | no | - |
+| angular_frequency | quantity 1/s | T^-1 | no | - |
 | at | quantity m | L | no | - |
 | height | quantity J | M L^2 T^-2 | no | - |
 | low | quantity m | L | no | - |
@@ -5809,12 +5810,12 @@ hbar 0.00162 J s
 ```
 
 
-### `wave_plane`
+### `wave_function_2d`
 
 **Syntax**
 
 ```
-wave_plane <name>
+wave_function_2d <name>
 ```
 
 **Semantics**
@@ -5840,7 +5841,7 @@ Phase 3. Any number of times. Tier 14a, assumption A14a.17.
 **Example**
 
 ```scene
-wave_plane Ball
+wave_function_2d Ball
   mass 0.17 kg
   origin 0.0 m and 0.0 m
   size 1.2 m and 0.6 m
@@ -5849,12 +5850,12 @@ wave_plane Ball
 ```
 
 
-### `plane_wall`
+### `barrier_2d`
 
 **Syntax**
 
 ```
-plane_wall <wave>
+barrier_2d <wave>
 ```
 
 **Semantics**
@@ -5875,26 +5876,26 @@ Phase 4. Any number of times. Tier 14a, assumption A14a.15.
 **Example**
 
 ```scene
-wave_plane Ball
+wave_function_2d Ball
   mass 0.17 kg
   origin 0.0 m and 0.0 m
   size 1.2 m and 0.6 m
   extent 0.06 m
   horizon 1.6 s
 
-plane_wall Ball
+barrier_2d Ball
   low 0.6 m and 0.0 m
   high 0.62 m and 0.17 m
   height 1.0 J
 ```
 
 
-### `plane_packet`
+### `packet_2d`
 
 **Syntax**
 
 ```
-plane_packet <wave>
+packet_2d <wave>
 ```
 
 **Semantics**
@@ -5915,14 +5916,14 @@ Phase 5. Any number of times. Tier 14a, assumption A14a.1.
 **Example**
 
 ```scene
-wave_plane Ball
+wave_function_2d Ball
   mass 0.17 kg
   origin 0.0 m and 0.0 m
   size 1.2 m and 0.6 m
   extent 0.06 m
   horizon 1.6 s
 
-plane_packet Ball
+packet_2d Ball
   centre 0.3 m and 0.2 m
   width 0.025 m
   momentum 0.085 kg m/s and 0.0 kg m/s

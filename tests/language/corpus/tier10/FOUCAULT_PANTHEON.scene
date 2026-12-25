@@ -18,6 +18,6 @@ coordinate z
   rate 0 m/s
 particle Bob
   mass 28 kg
-  place_by (x, across / (67 m + sqrt(67 m * 67 m - across)), z)
+  place = (x, across / (67 m + sqrt(67 m * 67 m - across)), z)
 
 stop at 70.0 s

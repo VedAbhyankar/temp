@@ -1,5 +1,5 @@
 scene "Example"
 body Ball
-  x 20 m
-  a -9.8 m/s^2
+  place 20 m
+  acceleration -9.8 m/s^2
 stop at 3 s

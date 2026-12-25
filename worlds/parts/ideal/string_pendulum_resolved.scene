@@ -26,6 +26,6 @@ particle Load
   mass mass
   place (0 m, 0 m - length)
   velocity (speed, 0 m/s)
-potential segment1 3 / 2 * stiffness * larger(distance(Bead1, Pivot) - length / 3, 0 m)^2
-potential segment2 3 / 2 * stiffness * larger(distance(Bead2, Bead1) - length / 3, 0 m)^2
-potential segment3 3 / 2 * stiffness * larger(distance(Load, Bead2) - length / 3, 0 m)^2
+potential segment1 = 3 / 2 * stiffness * larger(distance(Bead1, Pivot) - length / 3, 0 m)^2
+potential segment2 = 3 / 2 * stiffness * larger(distance(Bead2, Bead1) - length / 3, 0 m)^2
+potential segment3 = 3 / 2 * stiffness * larger(distance(Load, Bead2) - length / 3, 0 m)^2

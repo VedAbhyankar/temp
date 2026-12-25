@@ -14,6 +14,6 @@ coordinate theta
   rate 0 rad/s
 particle Bead
   mass 0.05 kg
-  place_by (0.2 m * sin(theta) * cos(10 rad/s * t), -0.2 m * cos(theta), 0.2 m * sin(theta) * sin(10 rad/s * t))
+  place = (0.2 m * sin(theta) * cos(10 rad/s * t), -0.2 m * cos(theta), 0.2 m * sin(theta) * sin(10 rad/s * t))
 
 stop at 5 s

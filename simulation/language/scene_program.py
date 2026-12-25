@@ -107,10 +107,10 @@ def scene_program(scene, title="A scene of my own"):
         charge = scene.charge_of(obj.id)
         if charge is not None:
             lines.append(f"  # not yet: charge {_value(charge)}")
-        lines.append(f"  x {_vector(x)}")
-        lines.append(f"  v {_vector(v)}")
+        lines.append(f"  place {_vector(x)}")
+        lines.append(f"  velocity {_vector(v)}")
         if obj.mass is None and obj.gm is None:
-            lines.append(f"  a {_vector(a)}")
+            lines.append(f"  acceleration {_vector(a)}")
         lines.append("")
     for obj in scene.objects():
         for force_name in obj.start_forces:

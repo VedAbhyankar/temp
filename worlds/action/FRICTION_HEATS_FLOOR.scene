@@ -14,12 +14,12 @@ particle Block
   velocity (2 m/s, 0 m/s)
 anchor Wall
   place (-1 m, 0 m)
-potential spring 1 / 2 * 50 N/m * (distance(Block, Wall) - 1 m)^2
+potential spring = 1 / 2 * 50 N/m * (distance(Block, Wall) - 1 m)^2
 subsystem Sheet
   capacity 8.97 J/K
   temperature 293.15 K
   relaxation 0.0103 s
-dissipation friction 0.3 * 0.5 kg * surface_pull(earth) * norm(Block.v)
+dissipation friction = 0.3 * 0.5 kg * surface_pull(earth) * norm(Block.v)
   into Sheet
 
 stop at 2 s

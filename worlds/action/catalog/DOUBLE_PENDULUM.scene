@@ -17,9 +17,9 @@ coordinate theta_2
   rate 0 rad/s
 particle Upper
   mass 1 kg
-  place_by (1 m * sin(theta_1), -1 m * cos(theta_1))
+  place = (1 m * sin(theta_1), -1 m * cos(theta_1))
 particle Lower
   mass 1 kg
-  place_by (1 m * sin(theta_1) + 1 m * sin(theta_2), -1 m * cos(theta_1) - 1 m * cos(theta_2))
+  place = (1 m * sin(theta_1) + 1 m * sin(theta_2), -1 m * cos(theta_1) - 1 m * cos(theta_2))
 
 stop at 2 s

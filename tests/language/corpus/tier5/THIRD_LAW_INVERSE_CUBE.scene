@@ -14,16 +14,16 @@ integrator velocity_verlet
 gravitation on
 
 body "Heavy body"
-  x (0.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 10000000000.0 kg
 body "Inner moon"
-  x (1.0 m, 0.0 m)
-  v (0.0 m/s, 0.8169639 m/s)
+  place (1.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.8169639 m/s)
   mass 1.0 kg
 body "Outer moon"
-  x (-1.25 m, 0.0 m)
-  v (0.0 m/s, -0.6535711 m/s)
+  place (-1.25 m, 0.0 m)
+  velocity (0.0 m/s, -0.6535711 m/s)
   mass 1.0 kg
 
 stop at 12.02 s

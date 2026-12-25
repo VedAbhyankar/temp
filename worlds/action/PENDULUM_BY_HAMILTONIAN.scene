@@ -14,8 +14,8 @@ coordinate theta
   rate 0 rad/s
 particle Bob
   mass 1 kg
-  place_by (1 m * sin(theta), -1 m * cos(theta))
-hamiltonian kinetic p(theta)^2 / (2 * 1 kg * 1 m^2)
+  place = (1 m * sin(theta), -1 m * cos(theta))
+hamiltonian kinetic = p(theta)^2 / (2 * 1 kg * 1 m^2)
 
 watch turn: Bob.v.x reaches 0 m/s
 stop when turn

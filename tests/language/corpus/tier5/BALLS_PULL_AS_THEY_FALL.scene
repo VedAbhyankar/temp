@@ -12,12 +12,12 @@ planet earth
 gravitation on
 
 body "Left ball"
-  x (-0.5 m, 20.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (-0.5 m, 20.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1000.0 kg
 body "Right ball"
-  x (0.5 m, 20.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.5 m, 20.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1000.0 kg
 
 watch w1: "Right ball".y reaches 0.0 m

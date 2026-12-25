@@ -11,13 +11,13 @@ integrator velocity_verlet
 gravitation on
 
 body Planet
-  x (0.0 m, 0.0 m)
-  v (-13000.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.0 m)
+  velocity (-13000.0 m/s, 0.0 m/s)
   mass 1.898e+27 kg
   radius 69911000.0 m
 body Probe
-  x (-1500000000.0 m, -240600000.0 m)
-  v (10000.0 m/s, 0.0 m/s)
+  place (-1500000000.0 m, -240600000.0 m)
+  velocity (10000.0 m/s, 0.0 m/s)
   mass 800.0 kg
 
 stop at 140000.0 s

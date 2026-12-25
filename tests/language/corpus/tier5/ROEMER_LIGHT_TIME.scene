@@ -11,17 +11,17 @@ integrator velocity_verlet
 gravitation on
 
 body Sun
-  x (0.0 m, 0.0 m)
-  v (-11.3126 m/s, -5.72635 m/s)
+  place (0.0 m, 0.0 m)
+  velocity (-11.3126 m/s, -5.72635 m/s)
   mass 1.98841e+30 kg
   radius 695700000.0 m
 body Earth
-  x (105136870000.0 m, -109391650000.0 m)
-  v (20975.07 m/s, 20532.91 m/s)
+  place (105136870000.0 m, -109391650000.0 m)
+  velocity (20975.07 m/s, 20532.91 m/s)
   mass 6.04563e+24 kg
 body Jupiter
-  x (313627590000.0 m, -703074460000.0 m)
-  v (11781.42 m/s, 5932.099 m/s)
+  place (313627590000.0 m, -703074460000.0 m)
+  velocity (11781.42 m/s, 5932.099 m/s)
   mass 1.89852e+27 kg
 
 stop at 8661600.0 s

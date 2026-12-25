@@ -8,13 +8,13 @@ restitution 1.0
 
 static Floor
   shape box 4.0 m by 1.0 m
-  x (0.0, -0.5) m
+  place (0.0, -0.5) m
 
 body Ball
   mass 0.5 kg
   shape disc 0.1 m
-  x (0.0, 1.1) m
-  v (0.0, 0.0) m/s
+  place (0.0, 1.1) m
+  velocity (0.0, 0.0) m/s
 
 watch w1: Ball.v.y reaches 0.0 m/s
 stop at 2.3 s

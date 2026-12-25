@@ -22,16 +22,16 @@ theory adaptive
 
 particle Lich
   mass 2.783774e30 kg
-  place_by (0 m, 0 m, 0 m)
+  place = (0 m, 0 m, 0 m)
 particle Draugr
   mass 1.19444e23 kg
-  place_by (aA * cos(wA * t + 3.7015635218 rad), aA * sin(wA * t + 3.7015635218 rad), 0 m)
+  place = (aA * cos(wA * t + 3.7015635218 rad), aA * sin(wA * t + 3.7015635218 rad), 0 m)
 particle Poltergeist
   mass 2.568046e25 kg
-  place_by (aB * cos(wB * t + 5.8365283330 rad), aB * sin(wB * t + 5.8365283330 rad), 0 m)
+  place = (aB * cos(wB * t + 5.8365283330 rad), aB * sin(wB * t + 5.8365283330 rad), 0 m)
 particle Phobetor
   mass 2.329158e25 kg
-  place_by (aC * cos(wC * t + 0.0309728191 rad), aC * sin(wC * t + 0.0309728191 rad), 0 m)
+  place = (aC * cos(wC * t + 0.0309728191 rad), aC * sin(wC * t + 0.0309728191 rad), 0 m)
 particle Probe
   mass 1000 kg
   place (7.26095270e10 m, 7.76399912e9 m, 0 m)

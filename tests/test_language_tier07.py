@@ -227,8 +227,8 @@ def test_the_solver_word_lowers_to_set_solver_with_the_engine_s_string():
 def test_friction_between_two_surfaces_lowers_to_set_friction_with_their_names_and_coefficients():
     """Decision A8.5: the Scene's table is of surfaces (A8.16); a body's `surface` names its own."""
     text = ("scene \"f\"\naxes 2\ntier 8\nstep 0.001 s\n"
-            "body Ball\n  x (0.0, 1.0) m\n  mass 1.0 kg\n  surface rubber\n"
-            "body Floor\n  x (0.0, 0.0) m\n  mass 1.0 kg\n  surface \"mild steel\"\n"
+            "body Ball\n  place (0.0, 1.0) m\n  mass 1.0 kg\n  surface rubber\n"
+            "body Floor\n  place (0.0, 0.0) m\n  mass 1.0 kg\n  surface \"mild steel\"\n"
             "friction between \"mild steel\" and rubber\n  static 0.5\n  kinetic 0.4\nstop at 0.1 s\n")
     form = _lowered(text)
     [call] = [c for c in form.calls if c.method == "set_friction"]
@@ -242,7 +242,7 @@ def test_friction_between_two_surfaces_lowers_to_set_friction_with_their_names_a
 
 def test_a_static_body_lowers_to_add_static_body_with_its_shape_built():
     text = ("scene \"w\"\naxes 2\ntier 7\nstep 0.001 s\n"
-            "static Floor\n  shape box 4.0 m by 1.0 m\n  x (0.0, -0.5) m\nstop at 0.1 s\n")
+            "static Floor\n  shape box 4.0 m by 1.0 m\n  place (0.0, -0.5) m\nstop at 0.1 s\n")
     [call] = [c for c in _lowered(text).calls if c.method == "add_static_body"]
     assert call.args["shape"].value.builder == "physics.rotation.shapes.Box"
 
@@ -259,8 +259,8 @@ def test_a_static_body_is_registered_as_a_body_for_references():
 @pytest.mark.parametrize(("text", "code"), [
     ("scene \"c\"\naxes 2\ntier 5\nstep 0.001 s\ncollisions contact\nstop at 0.1 s\n", "E502"),
     ("scene \"f\"\naxes 2\ntier 7\nstep 0.001 s\n"
-     "body Ball\n  x (0.0, 1.0) m\n  mass 1.0 kg\n"
-     "body Floor\n  x (0.0, 0.0) m\n  mass 1.0 kg\n"
+     "body Ball\n  place (0.0, 1.0) m\n  mass 1.0 kg\n"
+     "body Floor\n  place (0.0, 0.0) m\n  mass 1.0 kg\n"
      "friction between Floor and Ball\n  static 0.5\n  kinetic 0.4\nstop at 0.1 s\n", "E502"),
     ("scene \"s\"\naxes 2\ntier 7\nstep 0.001 s\nsolver tier_8\nstop at 0.1 s\n", "E502"),
 ])
@@ -271,8 +271,8 @@ def test_a_program_below_its_row_s_tier_is_refused(text, code):
 
 def test_a_friction_between_a_static_floor_and_a_body_is_a_body_reference():
     text = ("scene \"fl\"\naxes 2\ntier 8\nstep 0.001 s\n"
-            "static Floor\n  shape box 4.0 m by 1.0 m\n  x (0.0, -0.5) m\n"
-            "body Ball\n  x (0.0, 1.0) m\n  mass 1.0 kg\n"
+            "static Floor\n  shape box 4.0 m by 1.0 m\n  place (0.0, -0.5) m\n"
+            "body Ball\n  place (0.0, 1.0) m\n  mass 1.0 kg\n"
             "friction between Floor and Ball\n  static 0.5\n  kinetic 0.4\nstop at 0.1 s\n")
     codes = [error.code for error in _checked(text).errors]
     assert "E306" not in codes, codes

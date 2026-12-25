@@ -12,13 +12,13 @@ planet earth
 collisions elastic
 
 body Basketball
-  x (-5.0 m, 2.0 m)
-  v (5.0 m/s, 5.0 m/s)
+  place (-5.0 m, 2.0 m)
+  velocity (5.0 m/s, 5.0 m/s)
   mass 0.6 kg
   radius 0.12 m
 body Softball
-  x (5.0 m, 2.0 m)
-  v (-5.0 m/s, 5.0 m/s)
+  place (5.0 m, 2.0 m)
+  velocity (-5.0 m/s, 5.0 m/s)
   mass 0.2 kg
   radius 0.048 m
 

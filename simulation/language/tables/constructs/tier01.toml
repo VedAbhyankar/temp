@@ -100,9 +100,9 @@ path Stone
 
 path Ball
   kind constant_acceleration
-  x (0.0, 0.0) m
-  v (14.1, 14.1) m/s
-  a (0.0, -9.8) m/s^2
+  place (0.0, 0.0) m
+  velocity (14.1, 14.1) m/s
+  acceleration (0.0, -9.8) m/s^2
 
 path Rim
   kind cycloid
@@ -187,9 +187,9 @@ curve Stone
 
 curve Ball
   kind constant_acceleration
-  x (0.0, 0.0) m
-  v (14.1, 14.1) m/s
-  a (0.0, -9.8) m/s^2
+  place (0.0, 0.0) m
+  velocity (14.1, 14.1) m/s
+  acceleration (0.0, -9.8) m/s^2
 
 curve Rim
   kind cycloid

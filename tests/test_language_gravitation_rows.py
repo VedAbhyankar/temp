@@ -25,7 +25,7 @@ theory {theory}
 {reach}
 particle Star
   mass 2.8e30 kg
-  place_by (0 m, 0 m, 0 m)
+  place = (0 m, 0 m, 0 m)
 particle Probe
   mass 1000 kg
   place ({x} m, 2e8 m, 0 m)

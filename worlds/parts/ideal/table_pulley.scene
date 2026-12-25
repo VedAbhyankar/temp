@@ -17,10 +17,10 @@ coordinate pulled
   rate 0 m/s
 particle Block
   mass m_block
-  place_by (-0.8 m + pulled, 0 m)
+  place = (-0.8 m + pulled, 0 m)
 particle Load
   mass m_load
-  place_by (radius, -0.3 m - pulled)
+  place = (radius, -0.3 m - pulled)
 
 idealization massless_string
   edge string_mass

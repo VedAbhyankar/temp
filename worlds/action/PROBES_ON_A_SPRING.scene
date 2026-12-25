@@ -17,7 +17,7 @@ particle Trailer
   mass 1000 kg
   place (0 m, 0 m)
   velocity (0 m/s, 0 m/s)
-potential push dot((-1e11 N, 0 N), Lead)
-potential spring 1 / 2 * 1 N/m * (distance(Lead, Trailer) - 1 m)^2
+potential push = dot((-1e11 N, 0 N), Lead)
+potential spring = 1 / 2 * 1 N/m * (distance(Lead, Trailer) - 1 m)^2
 
 stop at 3 s

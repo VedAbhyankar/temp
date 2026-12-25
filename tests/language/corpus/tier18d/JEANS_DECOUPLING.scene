@@ -7,13 +7,13 @@ gravitation off
 
 body "Near host"
   mass 1.0 kg
-  x (3.085677581491367e+22, 0.0) m
-  v (67360.0, 0.0) m/s
+  place (3.085677581491367e+22, 0.0) m
+  velocity (67360.0, 0.0) m/s
 
 body "Far host"
   mass 1.0 kg
-  x (3.085677581491367e+23, 0.0) m
-  v (673600.0, 0.0) m/s
+  place (3.085677581491367e+23, 0.0) m
+  velocity (673600.0, 0.0) m/s
 
 stop at 11742296323539.787109375 s
 

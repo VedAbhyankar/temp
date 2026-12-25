@@ -10,8 +10,8 @@ step 0.01 s
 integrator velocity_verlet
 
 body "Empty deck"
-  x (0.01 m, 0.6 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.01 m, 0.6 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 160000.0 kg
 spring "Empty deck stiffness" between "Empty deck" and anchor to (-1.0 m, 0.6 m)
   stiffness 4042589.9626862006 kg/s^2 (4042589.9626861974 to 4042589.9626862044)
@@ -20,8 +20,8 @@ dashpot "Empty deck damping" on "Empty deck"
   anchor (-1.0 m, 0.6 m)
   damping 9650.972631827844 kg/s (9650.972631827837 to 9650.972631827852)
 body "Low crowd"
-  x (0.01 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.01 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 160000.0 kg
 spring "Low crowd stiffness" between "Low crowd" and anchor to (-1.0 m, 0.0 m)
   stiffness 4042589.9626862006 kg/s^2 (4042589.9626861974 to 4042589.9626862044)
@@ -34,8 +34,8 @@ dashpot "Low crowd walkers" on "Low crowd"
   damping -84240.0 kg/s (84239.99999999999 to 84240.00000000003)
   source walkers
 body "High crowd"
-  x (0.01 m, -0.6 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.01 m, -0.6 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 160000.0 kg
 spring "High crowd stiffness" between "High crowd" and anchor to (-1.0 m, -0.6 m)
   stiffness 4042589.9626862006 kg/s^2 (4042589.9626861974 to 4042589.9626862044)

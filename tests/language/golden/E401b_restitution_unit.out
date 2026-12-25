@@ -1,2 +1,2 @@
-E401b_restitution_unit.scene:2:13-15: error E401: a restitution is a number with no unit, and 2 m is a length.
+E401b_restitution_unit.scene:2:13-15: error E401: a restitution is a number with no unit, and 2 m is a length (rule 5.5).
   help: write the coefficient as a number, such as 0.9.

@@ -14,24 +14,24 @@ collisions contact
 static Table
   shape box 8.0 m by 1.0 m
   surface wood
-  x (0.0 m, -0.5 m)
+  place (0.0 m, -0.5 m)
 body "Flat, 0.50 kg"
   shape box 0.2 m by 0.1 m
   surface wood
-  x (-2.0 m, 0.05 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (-2.0 m, 0.05 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 2.075 kg
 body "Flat, 0.60 kg"
   shape box 0.2 m by 0.1 m
   surface wood
-  x (0.0 m, 0.05 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.05 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 2.075 kg
 body "On end, 0.60 kg"
   shape box 0.1 m by 0.2 m
   surface wood
-  x (2.0 m, 0.1 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (2.0 m, 0.1 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 2.075 kg
 
 restitution 0.0

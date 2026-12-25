@@ -14,11 +14,11 @@ collisions contact
 
 static Floor
   shape box 4.0 m by 1.0 m
-  x (0.0 m, -0.5 m)
+  place (0.0 m, -0.5 m)
 body Ball
   shape disc 0.1 m
-  x (0.0 m, 1.1 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 1.1 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.5 kg
 
 restitution 1.2
