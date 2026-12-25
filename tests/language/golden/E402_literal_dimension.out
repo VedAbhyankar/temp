@@ -1,2 +1,2 @@
-E402_literal_dimension.scene:2:12-27: error E402: the radius 0.5 m is a length, and the value 0.17 kg is a mass.
+E402_literal_dimension.scene:2:12-27: error E402: the radius 0.5 m is a length, and the value 0.17 kg is a mass (rule 5.5).
   help: give the radius in the value's dimension: 0.17 kg +- 0.5 g.

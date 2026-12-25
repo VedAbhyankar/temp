@@ -13,16 +13,16 @@ collisions contact
 static Floor
   shape box 6.0 m by 1.0 m
   surface "mild steel"
-  x (1.0 m, -0.5 m)
+  place (1.0 m, -0.5 m)
 static Wall
   shape box 1.0 m by 4.0 m
-  x (-0.5 m, 2.0 m)
+  place (-0.5 m, 2.0 m)
 body Ladder
   shape box 3.0 m by 0.05 m
   angle 2.443460952792061 rad (2.44346095279206 to 2.443460952792063)
   surface "mild steel"
-  x (1.1651363549206306 m (1.1651363549206288 to 1.165136354920632), 0.9833325256077833 m (0.9833325256077823 to 0.9833325256077847))
-  v (0.0 m/s, 0.0 m/s)
+  place (1.1651363549206306 m (1.1651363549206288 to 1.165136354920632), 0.9833325256077833 m (0.9833325256077823 to 0.9833325256077847))
+  velocity (0.0 m/s, 0.0 m/s)
   mass 10.0 kg
 
 restitution 0.0

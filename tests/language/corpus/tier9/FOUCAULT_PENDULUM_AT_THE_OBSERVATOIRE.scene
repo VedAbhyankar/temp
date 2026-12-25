@@ -11,13 +11,13 @@ step 0.001 s
 body Floor
   shape disc 1.0 m
   angle 0.0 rad
-  omega 5.489745502342178e-05 rad/s (5.4897455023421685e-05 to 5.4897455023421855e-05)
-  x (0.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  angular_velocity 5.489745502342178e-05 rad/s (5.4897455023421685e-05 to 5.4897455023421855e-05)
+  place (0.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1000.0 kg
 body Bob
-  x (0.1 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.1 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 5.0 kg
 spring "Wire's pull" between Bob and anchor to (0.0 m, 0.0 m)
   stiffness 4.464 kg/s^2

@@ -11,8 +11,8 @@ integrator velocity_verlet
 planet earth
 
 body Under
-  x (0.0 m, -0.1982022000000001 m (0.19820219999999988 to 0.19820220000000033))
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, -0.1982022000000001 m (0.19820219999999988 to 0.19820220000000033))
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
 spring "Under spring" between Under and anchor to (0.0 m, 1.0 m)
   stiffness 100.0 kg/s^2
@@ -21,8 +21,8 @@ dashpot "Under dashpot" on Under
   anchor (0.0 m, 1.0 m)
   damping 4.0 kg/s
 body Critical
-  x (0.0 m, -2.1982022 m (2.1982022 to 2.1982022000000003))
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, -2.1982022 m (2.1982022 to 2.1982022000000003))
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
 spring "Critical spring" between Critical and anchor to (0.0 m, -1.0 m)
   stiffness 100.0 kg/s^2
@@ -31,8 +31,8 @@ dashpot "Critical dashpot" on Critical
   anchor (0.0 m, -1.0 m)
   damping 20.0 kg/s
 body Over
-  x (0.0 m, -4.1982022 m (4.1982022 to 4.198202200000001))
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, -4.1982022 m (4.1982022 to 4.198202200000001))
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
 spring "Over spring" between Over and anchor to (0.0 m, -3.0 m)
   stiffness 100.0 kg/s^2

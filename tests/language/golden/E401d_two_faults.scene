@@ -1,4 +1,4 @@
 scene "Example"
 body B
   mass 2 s
-  x 3 kg
+  place 3 kg

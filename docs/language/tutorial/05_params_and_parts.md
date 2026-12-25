@@ -21,9 +21,9 @@ axes 2
 step 0.001 s
 
 body Ball
-  x (0.0, 0.0) m
-  v polar(20 m/s, elevation)
-  a (0.0 m/s^2, -surface_pull(earth))
+  place (0.0, 0.0) m
+  velocity polar(20 m/s, elevation)
+  acceleration (0.0 m/s^2, -surface_pull(earth))
 
 watch landing: Ball.y reaches 0.0 m
 
@@ -63,8 +63,8 @@ axes 2
 step 0.001 s
 
 body Ball
-  x (0.0, 0.0) m
-  v polar(20 m/s, elevation)
+  place (0.0, 0.0) m
+  velocity polar(20 m/s, elevation)
 
 stop at 1 s
 ```
@@ -72,7 +72,7 @@ stop at 1 s
 <!-- run: stage check 05_error_outside_range.scene -->
 ```console
 $ python tools/world.py stage check tests/language/tutorial/05_error_outside_range.scene
-tests/language/tutorial/05_error_outside_range.scene:5:19-24: error E731: elevation's value, 85 deg, lies outside its range, 10 deg to 80 deg.
+tests/language/tutorial/05_error_outside_range.scene:5:19-24: error E731: elevation's value, 85 deg, lies outside its range, 10 deg to 80 deg (rule 6.1.3).
   help: give a value within the range, or widen the range.
 tests/language/tutorial/05_error_outside_range.scene: 1 errors.
 ```
@@ -89,9 +89,9 @@ param speed = 20 m/s in [5 m/s, 40 m/s]
 param elevation = 45 deg in [10 deg, 80 deg]
 
 body Ball
-  x (0.0, 0.0) m
-  v polar(speed, elevation)
-  a (0.0 m/s^2, -surface_pull(earth))
+  place (0.0, 0.0) m
+  velocity polar(speed, elevation)
+  acceleration (0.0 m/s^2, -surface_pull(earth))
 ```
 
 `include NAME with PARAM = VALUE, ...` puts the statements of the part in the program. Each binding sets the value of
@@ -124,7 +124,7 @@ Run `world.py pin` after you change a part. `world.py link` shows the parts and 
 ```console
 $ python tools/world.py link tests/language/tutorial/05_part_launch.scene
 parts  1
-  worlds/parts/launch.scene  bfc922722d9a
+  worlds/parts/launch.scene  2d316f2e1f54
 names  5
   kind   name       at
   param  speed      launch.scene:3

@@ -13,13 +13,13 @@ step 0.01 s
 
 body "Merry-go-round"
   shape disc 2.0 m
-  omega 1.0 rad/s
-  x (0.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  angular_velocity 1.0 rad/s
+  place (0.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 200.0 kg
 body Ball
-  x (-2.0 m, 0.0 m)
-  v (2.0 m/s, 0.0 m/s)
+  place (-2.0 m, 0.0 m)
+  velocity (2.0 m/s, 0.0 m/s)
   mass 0.5 kg
 
 frame "Merry-go-round" turning on

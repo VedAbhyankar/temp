@@ -1,7 +1,7 @@
 scene "Example"
 body Ball
-  x 20 m
-  a -9.8 m/s^2
+  place 20 m
+  acceleration -9.8 m/s^2
 film fps 30
 film fps 24
 stop at 2 s

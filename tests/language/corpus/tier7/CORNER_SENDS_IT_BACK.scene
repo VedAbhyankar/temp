@@ -11,14 +11,14 @@ collisions contact
 
 static "Bottom wall"
   shape box 3.5 m by 0.5 m
-  x (-0.5 m, -0.25 m)
+  place (-0.5 m, -0.25 m)
 static "Right wall"
   shape box 0.5 m by 2.5 m
-  x (1.25 m, 0.75 m)
+  place (1.25 m, 0.75 m)
 body Ball
   shape disc 0.1 m
-  x (-1.0 m, 1.0 m)
-  v (2.0 m/s, -1.0 m/s)
+  place (-1.0 m, 1.0 m)
+  velocity (2.0 m/s, -1.0 m/s)
   mass 0.2 kg
 
 restitution 1.0

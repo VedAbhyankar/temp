@@ -108,9 +108,9 @@ path "Ball, radius 2 m at 3 rad/s"
   pole (0.0 m, 0.0 m)
 
 body Faller
-  x (5.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
-  a (0.0 m/s^2, -18.0 m/s^2)
+  place (5.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
+  acceleration (0.0 m/s^2, -18.0 m/s^2)
 
 watch w1: Faller.v.y reaches -6.0 m/s
 watch w2: Faller.y reaches -1.0 m

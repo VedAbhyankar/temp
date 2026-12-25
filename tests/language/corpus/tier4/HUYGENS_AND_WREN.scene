@@ -11,43 +11,43 @@ step 0.0001 s
 collisions elastic
 
 body "Equal A"
-  x (-0.5 m, 0.6 m)
-  v (2.0 m/s, 0.0 m/s)
+  place (-0.5 m, 0.6 m)
+  velocity (2.0 m/s, 0.0 m/s)
   mass 1.0 kg
   radius 0.05 m
 body "Equal B"
-  x (0.0 m, 0.6 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.6 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
   radius 0.05 m
 body "Boat A"
-  x (-0.5 m, 0.2 m)
-  v (3.0 m/s, 0.0 m/s)
+  place (-0.5 m, 0.2 m)
+  velocity (3.0 m/s, 0.0 m/s)
   mass 1.0 kg
   radius 0.05 m
 body "Boat B"
-  x (0.0 m, 0.2 m)
-  v (1.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.2 m)
+  velocity (1.0 m/s, 0.0 m/s)
   mass 1.0 kg
   radius 0.05 m
 body "Inverse A"
-  x (-0.5 m, -0.2 m)
-  v (3.0 m/s, 0.0 m/s)
+  place (-0.5 m, -0.2 m)
+  velocity (3.0 m/s, 0.0 m/s)
   mass 1.0 kg
   radius 0.05 m
 body "Inverse B"
-  x (0.5 m, -0.2 m)
-  v (-1.0 m/s, 0.0 m/s)
+  place (0.5 m, -0.2 m)
+  velocity (-1.0 m/s, 0.0 m/s)
   mass 3.0 kg
   radius 0.05 m
 body "Heavy at rest A"
-  x (-0.5 m, -0.6 m)
-  v (4.0 m/s, 0.0 m/s)
+  place (-0.5 m, -0.6 m)
+  velocity (4.0 m/s, 0.0 m/s)
   mass 1.0 kg
   radius 0.05 m
 body "Heavy at rest B"
-  x (0.5 m, -0.6 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.5 m, -0.6 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 3.0 kg
   radius 0.05 m
 

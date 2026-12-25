@@ -1,7 +1,7 @@
 scene "Example"
 body Ball
-  x 20 m
-  a -9.8 m/s^2
+  place 20 m
+  acceleration -9.8 m/s^2
 shot layout plane from 0 s to 2 s seconds 8
 caption at 9 s "The ball has landed"
 still at 8 s

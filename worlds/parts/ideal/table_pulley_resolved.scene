@@ -17,11 +17,11 @@ coordinate pulled
   rate 0 m/s
 particle Block
   mass m_block
-  place_by (-0.8 m + pulled, 0 m)
+  place = (-0.8 m + pulled, 0 m)
 particle Load
   mass m_load
-  place_by (radius, -0.3 m - pulled)
+  place = (radius, -0.3 m - pulled)
 
-lagrangian string_motion 1 / 2 * m_string * dot(Block.v, Block.v)
-lagrangian wheel 1 / 2 * inertia / radius^2 * dot(Block.v, Block.v)
-potential string_weight 0 J - 1 / 2 * m_string / (1.1 m + pi * radius / 2) * surface_pull(earth) * (0.3 m + pulled)^2
+kinetic string_motion = 1 / 2 * m_string * dot(Block.v, Block.v)
+kinetic wheel = 1 / 2 * inertia / radius^2 * dot(Block.v, Block.v)
+potential string_weight = 0 J - 1 / 2 * m_string / (1.1 m + pi * radius / 2) * surface_pull(earth) * (0.3 m + pulled)^2

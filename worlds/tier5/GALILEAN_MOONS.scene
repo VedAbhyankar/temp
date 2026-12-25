@@ -11,25 +11,25 @@ integrator velocity_verlet
 gravitation on
 
 body Jupiter
-  x (0.0 m, 0.0 m)
-  v (-0.1175045 m/s, 0.03383383 m/s)
+  place (0.0 m, 0.0 m)
+  velocity (-0.1175045 m/s, 0.03383383 m/s)
   mass 1.898125e+27 kg
   radius 71492000.0 m
 body Io
-  x (421800000.0 m, 0.0 m)
-  v (-0.1175045 m/s, 17330.97 m/s)
+  place (421800000.0 m, 0.0 m)
+  velocity (-0.1175045 m/s, 17330.97 m/s)
   mass 8.932e+22 kg
 body Europa
-  x (0.0 m, 671100000.0 m)
-  v (-13739.81 m/s, 0.03383383 m/s)
+  place (0.0 m, 671100000.0 m)
+  velocity (-13739.81 m/s, 0.03383383 m/s)
   mass 4.8e+22 kg
 body Ganymede
-  x (-1070400000.0 m, 0.0 m)
-  v (-0.1175045 m/s, -10879.47 m/s)
+  place (-1070400000.0 m, 0.0 m)
+  velocity (-0.1175045 m/s, -10879.47 m/s)
   mass 1.4819e+23 kg
 body Callisto
-  x (0.0 m, -1882700000.0 m)
-  v (8203.152 m/s, 0.03383383 m/s)
+  place (0.0 m, -1882700000.0 m)
+  velocity (8203.152 m/s, 0.03383383 m/s)
   mass 1.0759e+23 kg
 
 stop at 618300.0 s

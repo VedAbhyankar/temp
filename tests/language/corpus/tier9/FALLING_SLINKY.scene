@@ -17,8 +17,8 @@ slinky Slinky
   count 20
   top (0.0 m, 2.0 m)
 body "Rigid bottom"
-  x (0.3 m, 0.7110960593194082 m (0.7110960375158323 to 0.7110960811229863))
-  v (0.0 m/s, 0.0 m/s)
+  place (0.3 m, 0.7110960593194082 m (0.7110960375158323 to 0.7110960811229863))
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.0125 kg
 
 remove_spring "Slinky top"

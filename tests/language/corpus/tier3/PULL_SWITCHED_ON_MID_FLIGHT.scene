@@ -11,8 +11,8 @@ step 0.001 s
 planet earth
 
 body Ball
-  x (0.0 m, 0.0 m)
-  v (0.0 m/s, 10.0 m/s)
+  place (0.0 m, 0.0 m)
+  velocity (0.0 m/s, 10.0 m/s)
   mass 1.0 kg
 
 switch planet off

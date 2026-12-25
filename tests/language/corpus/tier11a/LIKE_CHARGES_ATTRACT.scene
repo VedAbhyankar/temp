@@ -12,13 +12,13 @@ step 0.01 s
 
 body "Left, +1 μC"
   charge 1e-06 C
-  x (-0.5 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (-0.5 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
 body "Right, +1 μC"
   charge 1e-06 C
-  x (0.5 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.5 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
 
 stop at 6.0 s

@@ -21,8 +21,8 @@ step 0.001 s
 planet earth
 
 body Ball
-  x (0.0 m, 0.02 km)
-  v (0.0, 0.0) m/s
+  place (0.0 m, 0.02 km)
+  velocity (0.0, 0.0) m/s
   mass 1000 g
 
 watch landing: Ball.y reaches 0.0 m
@@ -61,8 +61,8 @@ step 0.001 s
 planet earth
 
 body Ball
-  x (0.0 m, height)
-  v (0.0, 0.0) m/s
+  place (0.0 m, height)
+  velocity (0.0, 0.0) m/s
   mass 1.0 kg
 
 watch halfway: Ball.y reaches half
@@ -106,8 +106,8 @@ step 0.001 s
 planet earth
 
 body Ball
-  x (0.0 m, 20.0 m)
-  v (0.0, 0.0) m/s
+  place (0.0 m, 20.0 m)
+  velocity (0.0, 0.0) m/s
   mass 1.0 kg
 
 watch landing: Ball.y reaches 0.0 m
@@ -141,8 +141,8 @@ step 0.001 s
 planet earth
 
 body Ball
-  x (0.0 m, 20.0 m +- 0.5 m)
-  v (0.0, 0.0) m/s
+  place (0.0 m, 20.0 m +- 0.5 m)
+  velocity (0.0, 0.0) m/s
   mass 1.0 kg
 
 watch landing: Ball.y reaches 0.0 m
@@ -176,8 +176,8 @@ step 0.001 s
 planet earth
 
 body Ball
-  x (0.0 m, 20 m (quoted))
-  v (0.0, 0.0) m/s
+  place (0.0 m, 20 m (quoted))
+  velocity (0.0, 0.0) m/s
   mass 1.0 kg
 
 watch landing: Ball.y reaches 0.0 m
@@ -211,8 +211,8 @@ step 0.001 s
 planet earth
 
 body Ball
-  x (0.0, 20.0) m
-  v (0.0, 0.0) m/s
+  place (0.0, 20.0) m
+  velocity (0.0, 0.0) m/s
   mass 0.9 to 1.1 kg
 
 watch landing: Ball.y reaches 0.0 m
@@ -245,8 +245,8 @@ step 0.001 s
 planet earth
 
 body Ball
-  x (0.0, 20.0) m
-  v (0.0, 0.0) m/s
+  place (0.0, 20.0) m
+  velocity (0.0, 0.0) m/s
   mass 1.1 to 0.9 kg
 
 watch landing: Ball.y reaches 0.0 m
@@ -257,7 +257,7 @@ stop when landing
 <!-- run: stage check 02_error_ends_backwards.scene -->
 ```console
 $ python tools/world.py stage check tests/language/tutorial/02_error_ends_backwards.scene
-tests/language/tutorial/02_error_ends_backwards.scene:12:8-20: error E427: the ends of mass are written backwards: 1.1 is above 0.9
+tests/language/tutorial/02_error_ends_backwards.scene:12:8-20: error E427: the ends of mass are written backwards: 1.1 is above 0.9 (rule 5.6)
   help: the lower end first, then the upper: LOW to HIGH UNIT, with LOW at most HIGH
 tests/language/tutorial/02_error_ends_backwards.scene: 1 errors.
 ```
@@ -279,8 +279,8 @@ step 0.001 s
 planet earth
 
 body Ball
-  x (0.0 m, 19.5 to 20.5 m)
-  v (0.0, 0.0) m/s
+  place (0.0 m, 19.5 to 20.5 m)
+  velocity (0.0, 0.0) m/s
   mass 1.0 kg
 
 watch landing: Ball.y reaches 0.0 m
@@ -323,8 +323,8 @@ step 0.001 s
 planet earth
 
 body Ball
-  x (0.0, 0.0) m
-  v polar(20 m/s, 45 deg)
+  place (0.0, 0.0) m
+  velocity polar(20 m/s, 45 deg)
   mass 1.0 kg
 
 watch landing: Ball.y reaches 0.0 m
@@ -358,8 +358,8 @@ step 0.001 s
 planet earth
 
 body Ball
-  x (0.0, 0.0) m
-  v polar(20 m/s, pi * 0.25 rad)
+  place (0.0, 0.0) m
+  velocity polar(20 m/s, pi * 0.25 rad)
   mass 1.0 kg
 
 watch landing: Ball.y reaches 0.0 m
@@ -398,8 +398,8 @@ step 0.001 s
 planet earth
 
 body Ball
-  x (0.0, 0.0) m
-  v polar(20 m/s, 45)
+  place (0.0, 0.0) m
+  velocity polar(20 m/s, 45)
   mass 1.0 kg
 
 watch landing: Ball.y reaches 0.0 m
@@ -410,7 +410,7 @@ stop when landing
 <!-- run: stage check 02_error_bare_angle.scene -->
 ```console
 $ python tools/world.py stage check tests/language/tutorial/02_error_bare_angle.scene
-tests/language/tutorial/02_error_bare_angle.scene:11:19-20: error E405: polar takes an angle, and 45 is a number with no unit
+tests/language/tutorial/02_error_bare_angle.scene:11:26-27: error E405: polar takes an angle, and 45 is a number with no unit (rule 5.3)
   help: give polar an angle
 tests/language/tutorial/02_error_bare_angle.scene: 1 errors.
 ```
@@ -433,8 +433,8 @@ step 0.001 s
 planet earth
 
 body Ball
-  x (0.0 m, 20.0 m)
-  v (0.0, 0.0) m/s
+  place (0.0 m, 20.0 m)
+  velocity (0.0, 0.0) m/s
   mass 1.0 s
 
 watch landing: Ball.y reaches 0.0 m
@@ -445,7 +445,7 @@ stop when landing
 <!-- run: stage check 02_error_mass_in_seconds.scene -->
 ```console
 $ python tools/world.py stage check tests/language/tutorial/02_error_mass_in_seconds.scene
-tests/language/tutorial/02_error_mass_in_seconds.scene:12:8-12: error E401: a mass is in kg, and 1.0 s is a time.
+tests/language/tutorial/02_error_mass_in_seconds.scene:12:8-12: error E401: a mass is in kg, and 1.0 s is a time (rule 5.5).
   help: write the mass in kilograms, such as 1.0 kg.
 tests/language/tutorial/02_error_mass_in_seconds.scene: 1 errors.
 ```
@@ -465,8 +465,8 @@ planet earth
 
 body Ball
   mass 1.0 kg
-  x (0.0 m, 20m)
-  v (0.0, 0.0) m/s
+  place (0.0 m, 20m)
+  velocity (0.0, 0.0) m/s
 
 watch landing: Ball.y reaches 0.0 m
 stop when landing
@@ -475,7 +475,7 @@ stop when landing
 <!-- run: stage check 02_error_no_space.scene -->
 ```console
 $ python tools/world.py stage check tests/language/tutorial/02_error_no_space.scene
-tests/language/tutorial/02_error_no_space.scene:9:13-15: error E106: "20m" joins a number to a letter.
+tests/language/tutorial/02_error_no_space.scene:9:17-19: error E106: "20m" joins a number to a letter (rule 3.5).
   help: put a space between the number and its unit: 20 m.
 tests/language/tutorial/02_error_no_space.scene: 1 errors.
 ```
@@ -495,8 +495,8 @@ step 0.001 s
 planet earth
 
 body Ball
-  x (0.0 m, height)
-  v (0.0, 0.0) m/s
+  place (0.0 m, height)
+  velocity (0.0, 0.0) m/s
   mass 1.0 kg
 
 watch landing: Ball.y reaches 0.0 m
@@ -507,7 +507,7 @@ stop when landing
 <!-- run: stage check 02_error_sum.scene -->
 ```console
 $ python tools/world.py stage check tests/language/tutorial/02_error_sum.scene
-tests/language/tutorial/02_error_sum.scene:5:21-21: error E409: the two sides differ in type: m and s
+tests/language/tutorial/02_error_sum.scene:5:21-21: error E409: the two sides differ in type: m and s (rule 5.3)
   help: one type for both; / 1 rad where an angle is read as a number
 tests/language/tutorial/02_error_sum.scene: 1 errors.
 ```
@@ -525,8 +525,8 @@ step 0.001 s
 planet earth
 
 body Ball
-  x (0.0 m, 20.0 m)
-  v (0.0, 0.0) m/s
+  place (0.0 m, 20.0 m)
+  velocity (0.0, 0.0) m/s
   mass 1.0 kg +- 0.5 m
 
 watch landing: Ball.y reaches 0.0 m
@@ -537,7 +537,7 @@ stop when landing
 <!-- run: stage check 02_error_radius.scene -->
 ```console
 $ python tools/world.py stage check tests/language/tutorial/02_error_radius.scene
-tests/language/tutorial/02_error_radius.scene:12:8-22: error E402: the radius is in m, and the value in kg
+tests/language/tutorial/02_error_radius.scene:12:8-22: error E402: the radius is in m, and the value in kg (rule 5.5)
   help: the radius in the value's dimension
 tests/language/tutorial/02_error_radius.scene: 1 errors.
 ```
@@ -557,8 +557,8 @@ let u0 = 3 kg/m s
 
 body Ball
   mass 1.0 kg
-  x (0.0 m, 20.0 m)
-  v (0.0, 0.0) m/s
+  place (0.0 m, 20.0 m)
+  velocity (0.0, 0.0) m/s
 
 watch landing: Ball.y reaches 0.0 m
 stop when landing
@@ -567,7 +567,7 @@ stop when landing
 <!-- run: stage check 02_error_slash.scene -->
 ```console
 $ python tools/world.py stage check tests/language/tutorial/02_error_slash.scene
-tests/language/tutorial/02_error_slash.scene:7:12-17: error E214: kg/m s reads two ways, kg s/m or kg/(m s).
+tests/language/tutorial/02_error_slash.scene:7:12-17: error E214: kg/m s reads two ways, kg s/m or kg/(m s) (rule 4.4).
   help: write kg/(m s), or kg s/m; a slash takes the one unit or the parenthesised product after it.
 tests/language/tutorial/02_error_slash.scene: 1 errors.
 ```
@@ -585,8 +585,8 @@ step 0.001 s
 planet earth
 
 body Ball
-  x (0.0 m, 20.0 kg)
-  v (0.0, 0.0) m/s
+  place (0.0 m, 20.0 kg)
+  velocity (0.0, 0.0) m/s
   mass 1.0 s
 
 watch landing: Ball.y reaches 0.0 m
@@ -597,9 +597,9 @@ stop when landing
 <!-- run: stage check 02_error_two_faults.scene -->
 ```console
 $ python tools/world.py stage check tests/language/tutorial/02_error_two_faults.scene
-tests/language/tutorial/02_error_two_faults.scene:10:5-20: error E403: the components of this vector differ in type
+tests/language/tutorial/02_error_two_faults.scene:10:9-24: error E403: the components of this vector differ in type (rule 5.3)
   help: one type for every component; / 1 rad where an angle is read as a number
-tests/language/tutorial/02_error_two_faults.scene:12:8-12: error E401: a mass is in kg, and 1.0 s is a time.
+tests/language/tutorial/02_error_two_faults.scene:12:8-12: error E401: a mass is in kg, and 1.0 s is a time (rule 5.5).
   help: write the mass in kilograms, such as 1.0 kg.
 tests/language/tutorial/02_error_two_faults.scene: 2 errors.
 ```
@@ -628,8 +628,8 @@ step 0.001 s
 planet earth
 
 body Ball
-  x (0.0 m, 20.0 m +- 2 cm)
-  v (0.0, 0.0) m/s
+  place (0.0 m, 20.0 m +- 2 cm)
+  velocity (0.0, 0.0) m/s
   mass 1.0 kg
 
 watch landing: Ball.y reaches 0.0 m
@@ -660,8 +660,8 @@ step 0.001 s
 planet earth
 
 body Ball
-  x (0.0, 20.0) m
-  v (36.0, 0.0) km/h
+  place (0.0, 20.0) m
+  velocity (36.0, 0.0) km/h
   mass 1.0 kg
 
 watch landing: Ball.y reaches 0.0 m
@@ -700,8 +700,8 @@ step 0.001 s
 planet earth
 
 body Ball
-  x (0.0 m, height)
-  v (0.0, 0.0) m/s
+  place (0.0 m, height)
+  velocity (0.0, 0.0) m/s
   mass 1.0 kg
 
 watch landing: Ball.y reaches 0.0 m

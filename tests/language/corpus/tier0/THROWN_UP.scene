@@ -8,9 +8,9 @@ tier 0
 step 0.0001 s
 
 body Ball
-  x 0.0 m
-  v 14.7 m/s
-  a -surface_pull(earth)
+  place 0.0 m
+  velocity 14.7 m/s
+  acceleration -surface_pull(earth)
 
 watch w1: Ball.v.x reaches 0.0 m/s
 model error "the uniform field over the fall" uniform_field_model_error(11.00 m, earth) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"

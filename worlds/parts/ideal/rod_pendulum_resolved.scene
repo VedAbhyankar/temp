@@ -29,8 +29,8 @@ particle Bob
   mass mass
   place (length * sin(release), 0 m - length * cos(release))
   velocity (0 m/s, 0 m/s)
-potential segment1 3 / 2 * stiffness * (distance(Bead1, Pivot) - length / 3)^2
-potential segment2 3 / 2 * stiffness * (distance(Bead2, Bead1) - length / 3)^2
-potential segment3 3 / 2 * stiffness * (distance(Bob, Bead2) - length / 3)^2
-potential bend1 1 / 2 * stiffness * ((Bead1.x - Bead2.x / 2)^2 + (Bead1.y - Bead2.y / 2)^2)
-potential bend2 1 / 2 * stiffness * ((Bead2.x - (Bead1.x + Bob.x) / 2)^2 + (Bead2.y - (Bead1.y + Bob.y) / 2)^2)
+potential segment1 = 3 / 2 * stiffness * (distance(Bead1, Pivot) - length / 3)^2
+potential segment2 = 3 / 2 * stiffness * (distance(Bead2, Bead1) - length / 3)^2
+potential segment3 = 3 / 2 * stiffness * (distance(Bob, Bead2) - length / 3)^2
+potential bend1 = 1 / 2 * stiffness * ((Bead1.x - Bead2.x / 2)^2 + (Bead1.y - Bead2.y / 2)^2)
+potential bend2 = 1 / 2 * stiffness * ((Bead2.x - (Bead1.x + Bob.x) / 2)^2 + (Bead2.y - (Bead1.y + Bob.y) / 2)^2)

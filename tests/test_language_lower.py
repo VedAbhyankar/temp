@@ -30,7 +30,7 @@ step 1 ms
 planet earth
 body Ball
   mass 0.5 kg
-  x 20 m
+  place 20 m
 watch landing: Ball.x reaches 0 m
 stop when landing
 ask landing.time
@@ -136,13 +136,13 @@ def test_w4_watches_and_the_form_round_trip():
 
 def test_a_force_written_above_its_body_is_made_after_the_body(tmp_path):
     table = table_with(tmp_path, PUSH_ROW)
-    program = HEADER + "push Ball by 2.0 m/s\nbody Ball\n  x 0 m\n  mass 1 kg\n"
+    program = HEADER + "push Ball by 2.0 m/s\nbody Ball\n  place 0 m\n  mass 1 kg\n"
     assert methods(program, table) == ["add_body", "set_force"]
 
 
 def test_a_row_with_built_false_gives_E224(tmp_path):
     table = table_with(tmp_path, SHOVE_ROW)
-    program = HEADER + "body Ball\n  x 0 m\n  mass 1 kg\nshove Ball by 2.0 m/s\n"
+    program = HEADER + "body Ball\n  place 0 m\n  mass 1 kg\nshove Ball by 2.0 m/s\n"
     with pytest.raises(lower.LowerError) as raised:
         lower.lower(program, file=FILE, table=table)
     assert [e.code for e in raised.value.errors] == ["E224"]
@@ -150,15 +150,15 @@ def test_a_row_with_built_false_gives_E224(tmp_path):
 
 
 def test_the_program_order_breaks_ties_within_a_phase():
-    early = HEADER + "step 1 ms\nplanet earth\nbody Ball\n  x 0 m\n  mass 1 kg\n"
-    late = HEADER + "planet earth\nstep 1 ms\nbody Ball\n  mass 1 kg\n  x 0 m\n"
+    early = HEADER + "step 1 ms\nplanet earth\nbody Ball\n  place 0 m\n  mass 1 kg\n"
+    late = HEADER + "planet earth\nstep 1 ms\nbody Ball\n  mass 1 kg\n  place 0 m\n"
     assert methods(early) == ["set_step_size", "set_planet", "add_body"]
     assert methods(late) == ["set_planet", "set_step_size", "add_body"]
 
 
 def test_lines_in_any_order_across_phases_lower_to_one_list():
-    a = HEADER + "body Ball\n  mass 1 kg\n  x 0 m\nstep 1 ms\n"
-    b = HEADER + "step 1 ms\nbody Ball\n  x 0 m\n  mass 1 kg\n"
+    a = HEADER + "body Ball\n  mass 1 kg\n  place 0 m\nstep 1 ms\n"
+    b = HEADER + "step 1 ms\nbody Ball\n  place 0 m\n  mass 1 kg\n"
 
     def shape(calls):  # the calls without their spans, which name the lines
         return [(c.method, c.phase, c.word, {k: a.value for k, a in c.args.items()}) for c in calls]
@@ -170,16 +170,16 @@ def test_lines_in_any_order_across_phases_lower_to_one_list():
 
 
 def test_set_axes_is_made_only_where_the_count_is_not_one():
-    assert "set_axes" not in methods(HEADER + "axes 1\nbody Ball\n  mass 1 kg\n  x 0 m\n")
-    calls = calls_of(HEADER + "axes 2\nbody Ball\n  mass 1 kg\n  x (0 m, 0 m)\n")
+    assert "set_axes" not in methods(HEADER + "axes 1\nbody Ball\n  mass 1 kg\n  place 0 m\n")
+    calls = calls_of(HEADER + "axes 2\nbody Ball\n  mass 1 kg\n  place (0 m, 0 m)\n")
     axes = [c for c in calls if c.method == "set_axes"]
     assert len(axes) == 1 and axes[0].phase == 2 and value(axes[0], "axes") == F.Count(2)
 
 
 def test_add_object_is_made_for_a_body_with_none_of_mass_gm_or_rate():
-    assert methods(HEADER + "body Ball\n  x 0 m\n") == ["add_object"]
-    assert methods(HEADER + "body Ball\n  mass 1 kg\n  x 0 m\n") == ["add_body"]
-    assert methods(HEADER + "body Ball\n  rate 2 1/s\n  x 0 m\n") == ["add_rate_object"]
+    assert methods(HEADER + "body Ball\n  place 0 m\n") == ["add_object"]
+    assert methods(HEADER + "body Ball\n  mass 1 kg\n  place 0 m\n") == ["add_body"]
+    assert methods(HEADER + "body Ball\n  rate 2 1/s\n  place 0 m\n") == ["add_rate_object"]
 
 
 def test_planet_none_lowers_to_the_words_none():

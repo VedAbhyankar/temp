@@ -203,7 +203,7 @@ def infer(sources, probe_points=(), collapsing=False):
     """(branch, why, edge value) for a set of sources, each {m, a, q, radius, place, beta}: the tree of theories'
     choice of the geometry.
 
-    - one source, not collapsing: the exact solution (solutions.choose), whatever its field strength;
+    - one source at rest in its own field: the exact solution (solutions.choose), whatever its field strength;
     - a spherical body collapsing (pressureless): numerical relativity of spherical dust (collapse.py);
     - several sources with |Phi|/c^2 <= WEAK_EDGE at the probe points and every |beta| <= 0.1: the weak field;
     - several sources up to STRONG_EDGE: the post-Newtonian expansion (Einstein-Infeld-Hoffmann, Tier 10's

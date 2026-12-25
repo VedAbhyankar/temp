@@ -15,30 +15,30 @@ warm_starting on
 static "Oak floor"
   shape box 40.0 m by 1.0 m
   surface oak
-  x (0.0 m, -0.5 m)
+  place (0.0 m, -0.5 m)
 body "Sled 1/2 s"
   shape box 1.0 m by 0.2 m
   surface oak
-  x (-15.0 m, 0.1 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (-15.0 m, 0.1 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1211.023 kg
 body "Sled 2 s"
   shape box 1.0 m by 0.2 m
   surface oak
-  x (-10.0 m, 0.1 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (-10.0 m, 0.1 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1211.023 kg
 body "Sled 1 min"
   shape box 1.0 m by 0.2 m
   surface oak
-  x (-5.0 m, 0.1 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (-5.0 m, 0.1 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1211.023 kg
 body "Sled 2 h"
   shape box 1.0 m by 0.2 m
   surface oak
-  x (0.0 m, 0.1 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.1 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1211.023 kg
 
 restitution 0.0

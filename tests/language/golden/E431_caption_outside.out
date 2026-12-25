@@ -1,2 +1,2 @@
-E431_caption_outside.scene:6:12-14: error E431: the caption at 9 s lies outside the film, which lasts 8 s.
+E431_caption_outside.scene:6:12-14: error E431: the caption at 9 s lies outside the film, which lasts 8 s (rule 6.7.1).
   help: put the caption from 0 s to 8 s of the film's time.

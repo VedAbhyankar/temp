@@ -11,13 +11,13 @@ step 1e-05 s
 collisions elastic
 
 body "Heavy puck"
-  x (0.0 m, 0.0 m)
-  v (5.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.0 m)
+  velocity (5.0 m/s, 0.0 m/s)
   mass 0.3 kg
   radius 0.05 m
 body "Light puck"
-  x (0.33 m, 0.06 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.33 m, 0.06 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.1 kg
   radius 0.05 m
 

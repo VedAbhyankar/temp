@@ -11,18 +11,18 @@ integrator velocity_verlet
 gravitation on
 
 body Sun
-  x (0.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1.989e+30 kg
   radius 695700000.0 m
 body Earth
-  x (149600000000.0 m, 0.0 m)
-  v (0.0 m/s, 29780.0 m/s)
+  place (149600000000.0 m, 0.0 m)
+  velocity (0.0 m/s, 29780.0 m/s)
   mass 5.972e+24 kg
   radius 6371000.0 m
 body Moon
-  x (149984400000.0 m, 0.0 m)
-  v (0.0 m/s, 30802.0 m/s)
+  place (149984400000.0 m, 0.0 m)
+  velocity (0.0 m/s, 30802.0 m/s)
   mass 7.342e+22 kg
   radius 1737400.0 m
 

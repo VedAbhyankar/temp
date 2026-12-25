@@ -19,21 +19,21 @@ model error "the uniform field over the fall" uniform_field_model_error(50 m, ea
 model error "the field's turning over the far shot" turning_model_error(5836 m, earth) by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
 
 body "Shot 1000 braccia"
-  x (0.0 m, 50.0 m)
-  v (1000 * braccio / fall_time, 0.0 m/s)
-  a (0.0 m/s^2, -surface_pull(earth))
+  place (0.0 m, 50.0 m)
+  velocity (1000 * braccio / fall_time, 0.0 m/s)
+  acceleration (0.0 m/s^2, -surface_pull(earth))
 body "Shot 4000 braccia"
-  x (0.0 m, 50.0 m)
-  v (4000 * braccio / fall_time, 0.0 m/s)
-  a (0.0 m/s^2, -surface_pull(earth))
+  place (0.0 m, 50.0 m)
+  velocity (4000 * braccio / fall_time, 0.0 m/s)
+  acceleration (0.0 m/s^2, -surface_pull(earth))
 body "Shot 6000 braccia"
-  x (0.0 m, 50.0 m)
-  v (6000 * braccio / fall_time, 0.0 m/s)
-  a (0.0 m/s^2, -surface_pull(earth))
+  place (0.0 m, 50.0 m)
+  velocity (6000 * braccio / fall_time, 0.0 m/s)
+  acceleration (0.0 m/s^2, -surface_pull(earth))
 body "Shot 10000 braccia"
-  x (0.0 m, 50.0 m)
-  v (10000 * braccio / fall_time, 0.0 m/s)
-  a (0.0 m/s^2, -surface_pull(earth))
+  place (0.0 m, 50.0 m)
+  velocity (10000 * braccio / fall_time, 0.0 m/s)
+  acceleration (0.0 m/s^2, -surface_pull(earth))
 
 watch w1: "Shot 1000 braccia".y reaches 0.0 m
 watch w2: "Shot 4000 braccia".y reaches 0.0 m

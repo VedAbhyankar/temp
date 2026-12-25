@@ -1,11 +1,19 @@
 # The plans
 
+> The goal (2026-12-25, the owner's word): a general physics world simulator and solver from first principles,
+> evolved to include numerical methods; not replicating known experiments or implementing just enough for known
+> phenomena. It binds this file and every plan: `docs/project/GOAL.md`. The engine is mapped onto it in
+> `docs/project/plans/general_solver_rework.md`. Where this file differs, the goal wins.
+
 This file is the index of `docs/project/plans/`. Each line gives a file and its state. A live plan holds work that is
 open. A record keeps what the owner said or a decision. `archive/` keeps the finished plans with their text as
 written.
 
 ## The status and the order of the work
 
+- `../GOAL.md`: the goal and its working principles (2026-12-25). Binds every plan. Record.
+- `general_solver_rework.md`: the engine mapped onto the goal, what to keep, generalise and demote, and the order.
+  Live.
 - `status.md`: the state of each tier, the work in hand, the open work and the scoreboard. Live.
 - `roadmap.md`: what the project builds, and the march of stops in the order of the book (owner note 146). Live.
 - `decisions.md`: the decisions on the plans, with numbers. The code, the tests and the explainers cite them. Record.

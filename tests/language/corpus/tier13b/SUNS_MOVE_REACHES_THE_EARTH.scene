@@ -11,12 +11,12 @@ relativity on
 gravity_at_light_speed on
 
 body Sun
-  x (0.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1.988409871316534e+30 kg (1.9882758161920577e+30 to 1.9885439445189733e+30)
 body Earth
-  x (149597870700.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (149597870700.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 5.972168489912108e+24 kg (5.971765820775365e+24 to 5.972571213350675e+24)
 
 force hand on Sun = (0.0 N, 1.988409871316534e+34 N (1.9882758161920575e+34 to 1.9885439445189735e+34))

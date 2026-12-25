@@ -157,3 +157,119 @@ al. (2017), as Wikipedia cites them, print 0.0286 for it: both agree with 0.03.
 Each preset here is a world to run. The sections above do not link them:
 [Mercury's perihelion: 43 arcseconds a century after the planets](preset:MERCURY_PERIHELION);
 [A 10 solar-mass black hole: an orbit at 4 r_s precesses strongly](preset:BLACK_HOLE_ORBITS).
+
+## Re-opening (2026-12-25): geodesics of any metric
+
+The owner asked: "Can I give the masses, and have the geometry worked out for the geodesics and the paths?" Before
+this re-opening the answer was no. The tier held one orbit equation, written by hand for Schwarzschild. The engine
+had no metric object, no Christoffel symbols and no geodesic of an arbitrary metric.
+
+### The metric as a type
+
+`physics/relativity/general/spacetime.py` holds `Metric`: ten components g_mu_nu(x) as exact symbolic expressions
+(`mathematics/symbolic.py`). All else comes from them by differentiation:
+
+- the inverse, by the adjugate of each block that the metric does not mix (or a closed form, checked by enclosure);
+- the Christoffel symbols, Gamma^mu_ab = (1/2) g^mu_nu (d_a g_nu_b + d_b g_nu_a - d_nu g_ab);
+- the geodesic equation, from S = -m c int sqrt(-g v v) dlambda (the docstring gives the proof), and the null
+  condition for light;
+- Hamilton's equations of H = (1/2) g^mu_nu p_mu p_nu, by the derivative of H;
+- the Riemann tensor, the Ricci tensor, R and the Kretschmann scalar at a point, each component an interval
+  (`mathematics/interval.py`).
+
+A function of the coordinates that the components hold as a variable of its own (Kerr-Schild's r, a root of a
+quartic) enters with its partial derivatives, and every derivative is total (the chain rule). This keeps Kerr's
+Hamiltonian at 1441 operations, where the expanded form has 19118.
+
+The symbolic module has no rational simplification. Thus a vacuum check is an enclosure at a point: Schwarzschild's
+Ricci tensor at r = 5 m holds 0 within 1e-16, and its Kretschmann scalar holds 48 m^2 / r^6.
+
+### From the sources to the metric
+
+`solutions.py` holds the exact solutions: Schwarzschild, Reissner-Nordstrom, Kerr and Kerr-Newman (Boyer-Lindquist and
+Kerr-Schild), de Sitter, and flat FLRW in conformal time. `weak_field.py` holds the weak field of any sources. Their
+potentials add, the spins and the currents give h_0i, and extended bodies are solved by Poisson's equation on a grid.
+`weak_field.infer` is the tree's choice:
+
+| sources | branch | edge | model error |
+|---|---|---|---|
+| one | exact solution | none (its horizon is required, a^2 + q^2 <= m^2) | the exterior only; Kerr's quadrupole differs from a star's at (a/R)^2 (m/R) |
+| several, \|Phi\|/c^2 <= 1e-2 | weak field g = eta + h | \|Phi\|/c^2 at the surfaces | (Phi/c^2)^2 |
+| several, up to 0.1 | weak field with the 2 (Phi/c^2)^2 term of g_00 | the same | the sources' mutual terms of that order |
+| several, beyond 0.1 | refused (E807) | | 3+1 numerical relativity |
+| one, pressureless, collapsing | Lemaitre-Tolman-Bondi shells | | no pressure |
+
+Full 3+1 numerical relativity of two black holes is out of this scope. Without symmetry, Einstein's equations are a
+constrained hyperbolic system of ten fields in three dimensions. A stable evolution needs a well-posed formulation
+(BSSN or generalized harmonic), gauge conditions that follow the holes, excision or punctures at the singularities,
+mesh refinement over four orders of size, and constraint damping. Pretorius (2005) and the moving-puncture groups
+(2006) needed each of these. A run takes about 10^5 core hours, against seconds for everything here.
+
+### Collapse to a black hole
+
+For spherical dust, Einstein's equations reduce exactly to one equation a shell, d^2 R / d(c tau)^2 = -m(R0) / R^2.
+Here R is the areal radius and tau the shell's own proper time. `collapse.py` steps a grid of shells and records when
+each shell is trapped (R = 2 m). For a uniform ball of R0 = 10 m, the surface is trapped at c tau = 33.7008691. The
+Oppenheimer-Snyder cycloid gives 33.7008699, a difference of 2e-8 of the value. A centrally concentrated ball traps
+its inner shells first, and the apparent horizon moves out.
+
+### The checks
+
+Each figure comes from the metric alone (`python -m simulation.gr_checks`).
+
+| check | the run | its error | reference |
+|---|---|---|---|
+| Mercury's perihelion advance | 42.98047 "/century | step doubling 1.6e-6; inputs 1.4e-6 | 42.9799 (Park et al. 2017), measured 42.98 +- 0.04 |
+| deflection at the solar limb | 1.751201" (b = 6.957e8 m); 1.750446" (b = 6.960e8 m) | rtol/32: 3e-8 | 4m/b + 15 pi m^2/4b^2 = 1.751201; the quoted 1.7505 uses 6.960e8 m |
+| Shapiro delay, Cassini 2002 geometry | 255.73590 us round trip | 6.5e-5 us from Tier 15c's quadrature | gamma - 1 = (2.1 +- 2.3)e-5 (Bertotti, Iess and Tortora 2003) |
+| ISCO, Schwarzschild | [5.9999999999999, 6.0000000000002] m | enclosure | 6 m |
+| photon sphere | [2.999999999999993, 3.0000000000000036] m | enclosure | 3 m |
+| ISCO and photon orbit, Kerr a = 0.9 | [2.32088304, 2.32088305] m; 1.55785462742 m | enclosure | Bardeen, Press and Teukolsky (1972) |
+| Gravity Probe B frame dragging | 39.05 mas/yr | inputs 0.02 | 39.2 predicted, 37.2 +- 7.2 measured (Everitt et al. 2011) |
+| Gravity Probe B geodetic | 6603.9 mas/yr | inputs 2.3 | 6606.1 predicted, 6601.8 +- 18.3 measured |
+| two balls on a grid against two point potentials | 3.0e-3 largest relative difference (n = 41) | 4.8e-2 at n = 21 | 0 (linearity, the shell theorem) |
+
+The frame dragging differs from Everitt's prediction by 0.15 mas/yr. Our figure takes a spherical Earth on a circular
+polar orbit, and the guide star's declination as the only projection. The geodetic figure differs by 2.2 mas/yr for
+the same reasons.
+
+The Lohner enclosure of the emit stage does not hold the shear of a long orbit. After one revolution of Mercury, the
+enclosure of phi is 3e-6 rad wide, six times the advance. The checks therefore read the float runs of the same
+emitted equations, with their step-doubling or tolerance estimates.
+
+### In the language
+
+```
+spacetime "Solar system"
+  theory general_relativity
+
+source Sun
+  mass 1.98847e30 kg
+  place (0 m, 0 m, 0 m)
+  radius 6.957e8 m
+
+geodesic Mercury
+  place (4.6001200e10 m, 0 m, 0 m)
+  velocity (0 m/s, 58976.0 m/s, 0 m/s)
+
+light_ray Starlight
+  place (-1.0e11 m, 6.957e8 m, 0 m)
+  direction (1, 0, 0)
+```
+
+The compiler infers Schwarzschild's metric in Kerr-Schild coordinates and derives Hamilton's equations. It emits them
+as C, and steps them by Dormand-Prince 5(4). After 7.6e6 s, Mercury is at x = 4.6001196e10 m. After 600 s, the ray
+has v_y = -2545.33 m/s, a turn of 1.7513" so far.
+
+### A black hole from raw geodesics
+
+`simulation/black_hole_image.py` and `tools/render_black_hole.py` make the showcase film. A camera falls on a
+timelike geodesic at 60 m. Each pixel's ray is traced backward through the Kerr-Schild metric to a Novikov-Thorne disk
+or to a sky of black-body stars. The colour is B_nu(g T), with g = 1/(p . u_emitter), through the CIE functions.
+The image contains no texture and no bitmap. The film is in
+`~/Desktop/renderings/2026-12-25_black_hole_from_geodesics/`.
+
+Literature for the re-opening: Carroll, *Spacetime and Geometry* (2004), chapters 3 and 5 to 6; Misner, Thorne and
+Wheeler, *Gravitation* (1973), sections 31 to 33; Bardeen, Press and Teukolsky, ApJ 178, 347 (1972); Page and Thorne,
+ApJ 191, 499 (1974); Luminet, A&A 75, 228 (1979); Schiff, PRL 4, 215 (1960); Everitt et al., PRL 106, 221101 (2011);
+Oppenheimer and Snyder, Phys. Rev. 56, 455 (1939); Pretorius, PRL 95, 121101 (2005).

@@ -23,13 +23,13 @@ point_charge "Corner 4, +1 μC"
   charge 1e-06 C
 body "Probe moved along x"
   charge 1e-09 C
-  x (0.001 m, 0.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s, 0.0 m/s)
+  place (0.001 m, 0.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s, 0.0 m/s)
   mass 0.001 kg
 body "Probe moved along z"
   charge 1e-09 C
-  x (0.0 m, 0.0 m, 0.001 m)
-  v (0.0 m/s, 0.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.0 m, 0.001 m)
+  velocity (0.0 m/s, 0.0 m/s, 0.0 m/s)
   mass 0.001 kg
 
 stop at 0.6 s

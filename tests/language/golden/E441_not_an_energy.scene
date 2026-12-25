@@ -8,5 +8,5 @@ particle Bob
   velocity (0 m/s, 0 m/s)
 anchor Pivot
   place (0 m, 0 m)
-potential spring 20 N/m * distance(Bob, Pivot)
+potential spring = 20 N/m * distance(Bob, Pivot)
 stop at 1 s

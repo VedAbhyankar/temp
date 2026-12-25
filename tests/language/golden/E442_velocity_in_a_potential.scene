@@ -8,5 +8,5 @@ particle Bob
   velocity (0 m/s, 0 m/s)
 anchor Pivot
   place (0 m, 0 m)
-potential drag 1 kg * dot(Bob.v, Bob)
+potential drag = 1 kg * dot(Bob.v, Bob)
 stop at 1 s

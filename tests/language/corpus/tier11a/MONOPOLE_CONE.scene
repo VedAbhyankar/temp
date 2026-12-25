@@ -16,8 +16,8 @@ monopole Pole
   strength 1000.0 m A
 body Proton
   charge 1.602176634e-19 C
-  x (0.01 m, 0.0 m, 0.0 m)
-  v (0.0 m/s, 100000.0 m/s, 0.0 m/s)
+  place (0.01 m, 0.0 m, 0.0 m)
+  velocity (0.0 m/s, 100000.0 m/s, 0.0 m/s)
   mass 1.67262192595e-27 kg (1.6726219243899993e-27 to 1.6726219275100005e-27)
 
 stop at 1.04397e-07 s

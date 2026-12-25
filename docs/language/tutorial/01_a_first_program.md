@@ -20,8 +20,8 @@ step 0.001 s
 planet earth
 
 body Ball
-  x (0.0, 20.0) m
-  v (0.0, 0.0) m/s
+  place (0.0, 20.0) m
+  velocity (0.0, 0.0) m/s
   mass 1.0 kg
 
 watch landing: Ball.y reaches 0.0 m
@@ -100,8 +100,8 @@ step 0.01 s
 planet earth
 
 body Ball
-  x (0.0, 20.0) m
-  v (0.0, 0.0) m/s
+  place (0.0, 20.0) m
+  velocity (0.0, 0.0) m/s
   mass 1.0 kg
 
 watch landing: Ball.y reaches 0.0 m
@@ -132,8 +132,8 @@ step 0.0002 s
 planet earth
 
 body Ball
-  x (0.0, 20.0) m
-  v (0.0, 0.0) m/s
+  place (0.0, 20.0) m
+  velocity (0.0, 0.0) m/s
   mass 1.0 kg
 
 watch landing: Ball.y reaches 0.0 m
@@ -172,8 +172,8 @@ step 0.001 s
 planet earth
 
 body Ball
-  x (0.0, 20.0) m
-  v (0.0, 0.0) m/s
+  place (0.0, 20.0) m
+  velocity (0.0, 0.0) m/s
   mass 1.0 kg
 
 watch landing: Ball.y reaches 0.0 m
@@ -230,9 +230,11 @@ stop when landing
 <!-- run: lint 01_untidy.scene -->
 ```console
 $ python tools/world.py lint tests/language/tutorial/01_untidy.scene
-where                                      kind     finding
-tests/language/tutorial/01_untidy.scene:2  format   not in canonical form (world.py fmt)
-tests/language/tutorial/01_untidy.scene    default  integrator explicit euler: the Scene's default (A5.7)
+tests/language/tutorial/01_untidy.scene:8:2-2: error E226: v is not a word of the language; this line of body is spelled velocity (rule A.3).
+  help: write velocity
+tests/language/tutorial/01_untidy.scene:9:2-2: error E226: x is not a word of the language; this line of body is spelled place (rule A.3).
+  help: write place
+tests/language/tutorial/01_untidy.scene: 2 errors.
 ```
 
 The canonical form puts the tier right after the scene's title, groups each kind of statement, and puts a body's
@@ -253,8 +255,8 @@ step 0.001 s
 planet earth
 
 body Ball
-  x (0.0, 20.0) m
-  v (0.0, 0.0) m/s
+  place (0.0, 20.0) m
+  velocity (0.0, 0.0) m/s
   mass 1.0 kg
 
 watch landing: Ball.y reaches 0.0 m
@@ -263,7 +265,7 @@ watch landing: Ball.y reaches 0.0 m
 <!-- run: stage check 01_error_no_stop.scene -->
 ```console
 $ python tools/world.py stage check tests/language/tutorial/01_error_no_stop.scene
-tests/language/tutorial/01_error_no_stop.scene:14:1-35: error E604: the program has no stop, so its run would go on to the run's limit of 2 000 000 steps (A0.33).
+tests/language/tutorial/01_error_no_stop.scene:14:1-35: error E604: the program has no stop, so its run would go on to the run's limit of 2 000 000 steps (A0.33) (rule 6.6.2).
   help: write stop at a time, such as stop at 3 s, or stop when a watch fires.
 tests/language/tutorial/01_error_no_stop.scene: 1 errors.
 ```
@@ -292,8 +294,8 @@ step 0.001 s
 planet earth
 
 body Ball
-  x (0.0, 45.0) m
-  v (0.0, 0.0) m/s
+  place (0.0, 45.0) m
+  velocity (0.0, 0.0) m/s
   mass 1.0 kg
 
 watch landing: Ball.y reaches 0.0 m
@@ -324,8 +326,8 @@ step 0.001 s
 planet moon
 
 body Ball
-  x (0.0, 20.0) m
-  v (0.0, 0.0) m/s
+  place (0.0, 20.0) m
+  velocity (0.0, 0.0) m/s
   mass 1.0 kg
 
 watch landing: Ball.y reaches 0.0 m

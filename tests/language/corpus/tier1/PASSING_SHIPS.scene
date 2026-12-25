@@ -9,14 +9,14 @@ tier 1
 step 0.01 s
 
 body "Ship A"
-  x (0.0 m, 0.0 m)
-  v (6.0 m/s, 0.0 m/s)
-  a (0.0 m/s^2, 0.0 m/s^2)
+  place (0.0 m, 0.0 m)
+  velocity (6.0 m/s, 0.0 m/s)
+  acceleration (0.0 m/s^2, 0.0 m/s^2)
 
 body "Ship B"
-  x (120.0 m, 30.0 m)
-  v (-6.0 m/s, 0.0 m/s)
-  a (0.0 m/s^2, 0.0 m/s^2)
+  place (120.0 m, 30.0 m)
+  velocity (-6.0 m/s, 0.0 m/s)
+  acceleration (0.0 m/s^2, 0.0 m/s^2)
 
 watch w1: "Ship A" meets "Ship B" on x
 stop at 20.0 s

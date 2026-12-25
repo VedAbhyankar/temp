@@ -197,10 +197,10 @@ def test_E108_an_unclosed_string_is_reported_to_the_end_of_its_line():
 
 
 def test_E106_a_label_outside_a_tier_line_is_reported_at_its_span():
-    result = lex("body B\n  x 14e\n")
+    result = lex("body B\n  place 14e\n")
     (error,) = result.errors
     assert error.code == "E106"
-    assert (error.primary.line, error.primary.first, error.primary.last) == (2, 5, 7)
+    assert (error.primary.line, error.primary.first, error.primary.last) == (2, 9, 11)
     assert error.help == "put a space between the number and its unit: 14 e."
 
 

@@ -12,6 +12,7 @@ import re
 from types import SimpleNamespace
 from dataclasses import dataclass
 
+from simulation.language import spelling
 from simulation.language import errors, evaluate, signatures
 from simulation.language import syntax as S
 
@@ -176,7 +177,8 @@ class Counts:
             if any(child.word.text == name for child in _children(construct)):
                 continue
             self.add("E605", errors.Span.of(self.file, construct.word.span),
-                     f"{name} of {construct.word.text} has no value and no default", f"write the value of {name}")
+                     f"{spelling.word_of(name, construct.word.text)} of {spelling.word_of(construct.word.text)} has no "
+                     f"value and no default", f"write the value of {spelling.word_of(name, construct.word.text)}")
         self.walk.found.extend(_repeated_properties(construct, self.file, self.lines, self.table))
 
     def finish(self):
@@ -204,7 +206,8 @@ def _repeated_properties(construct, file, lines, table) -> list:
         if prop is not None and not prop.once:
             continue  # a repeatable property (K6: a rocket's stages, each a stage of its own)
         if word in seen:
-            found.append(errors.Error("E607", errors.Span.of(file, child.word.span), f"{owner} has two {word} lines", "keep one"))
+            found.append(errors.Error("E607", errors.Span.of(file, child.word.span),
+                                      f"{owner} has two {child.word.written or word} lines", "keep one"))
         seen.add(word)
     return found
 

@@ -15,7 +15,7 @@ step 2e-12 s
 speed_of_light 30000 m/s
 field_formulation retarded
 
-charged_wire "Wire"
+lattice_wire "Wire"
   charge 1.602176634e-19 C
   spacing 1e-06 m
   rings 41

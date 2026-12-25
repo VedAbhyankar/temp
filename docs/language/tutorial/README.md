@@ -13,7 +13,7 @@ of the compiler are in `docs/language/stages.md`.
    range of an answer; a refused program.
 2. [Quantities and units](02_quantities_and_units.md): numbers with units, exact values and ranges (`+-`,
    `(quoted)`, `LOW to HIGH UNIT`), angles, and the type errors.
-3. [Bodies and motion](03_bodies_and_motion.md): `x`, `v` and `a`; `planet earth` and a stated acceleration; axes and
+3. [Bodies and motion](03_bodies_and_motion.md): `place`, `velocity` and `acceleration`; `planet earth` and a stated acceleration; axes and
    vectors; `polar`.
 4. [Watches, stops and questions](04_watches_stops_and_questions.md): `watch ... reaches`, `meets`, `max` and `min`;
    `stop when` and `stop at`; `ask ... at` and `at each`.
@@ -23,7 +23,7 @@ of the compiler are in `docs/language/stages.md`.
 7. [Evidence](07_evidence.md): expressions over readings, `compare`, and `evidence` against a historical record.
 8. [Films](08_films.md): `film`, `shot`, `caption` and `still`, and `world.py render`.
 9. [The action](09_the_action.md): `theory`, `particle`, `anchor`, `coordinate`, `constraint`, `potential`,
-   `lagrangian` and `dissipation`; `world.py principles` and `world.py theory`.
+   `kinetic`, `interaction` and `dissipation`; `world.py principles` and `world.py theory`.
 
 ## Commands
 

@@ -1,2 +1,2 @@
-E705_no_entry.scene:2:9-12: error E705: the part worlds/parts/moon.scene has no entry in worlds/scene.lock.
+E705_no_entry.scene:2:9-12: error E705: the part worlds/parts/moon.scene has no entry in worlds/scene.lock (rule 6.1.4).
   help: run python tools/world.py pin to pin it.

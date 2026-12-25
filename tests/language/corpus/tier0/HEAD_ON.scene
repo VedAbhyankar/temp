@@ -8,14 +8,14 @@ tier 0
 step 0.01 s
 
 body "Eastbound train"
-  x 0.0 m
-  v 20.0 m/s
-  a 0.0 m/s^2
+  place 0.0 m
+  velocity 20.0 m/s
+  acceleration 0.0 m/s^2
 
 body "Westbound train"
-  x 300.0 m
-  v -10.0 m/s
-  a 0.0 m/s^2
+  place 300.0 m
+  velocity -10.0 m/s
+  acceleration 0.0 m/s^2
 
 watch w1: "Eastbound train" meets "Westbound train"
 stop when w1

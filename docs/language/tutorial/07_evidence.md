@@ -20,9 +20,9 @@ axes 2
 step 0.001 s
 
 body Ball
-  x (0.0, 0.0) m
-  v polar(20 m/s, 45 deg)
-  a (0.0 m/s^2, -surface_pull(earth))
+  place (0.0, 0.0) m
+  velocity polar(20 m/s, 45 deg)
+  acceleration (0.0 m/s^2, -surface_pull(earth))
 
 watch landing: Ball.y reaches 0.0 m
 
@@ -77,8 +77,8 @@ step 0.001 s
 planet earth
 
 body Ball
-  x (0.0, 20.0) m
-  v (0.0, 0.0) m/s
+  place (0.0, 20.0) m
+  velocity (0.0, 0.0) m/s
   mass 1.0 kg
 
 watch landing: Ball.y reaches 0.0 m
@@ -114,8 +114,8 @@ step 0.001 s
 planet earth
 
 body Ball
-  x (0.0, 20.0) m
-  v (0.0, 0.0) m/s
+  place (0.0, 20.0) m
+  velocity (0.0, 0.0) m/s
   mass 1.0 kg
 
 watch landing: Ball.y reaches 0.0 m
@@ -153,8 +153,8 @@ step 0.001 s
 planet earth
 
 body Ball
-  x (0.0, 20.0) m
-  v (0.0, 0.0) m/s
+  place (0.0, 20.0) m
+  velocity (0.0, 0.0) m/s
   mass 1.0 kg
 
 watch landing: Ball.y reaches 0.0 m
@@ -167,7 +167,7 @@ compare landing.time with 20 m
 <!-- run: stage check 07_error_compare_units.scene -->
 ```console
 $ python tools/world.py stage check tests/language/tutorial/07_error_compare_units.scene
-tests/language/tutorial/07_error_compare_units.scene:18:27-30: error E409: the two sides differ in type: s and m
+tests/language/tutorial/07_error_compare_units.scene:18:27-30: error E409: the two sides differ in type: s and m (rule 5.3)
   help: one type for both; / 1 rad where an angle is read as a number
 tests/language/tutorial/07_error_compare_units.scene: 1 errors.
 ```
@@ -199,8 +199,8 @@ step 0.001 s
 planet earth
 
 body Globe
-  x (0.0, 67.056) m
-  v (0.0, 0.0) m/s
+  place (0.0, 67.056) m
+  velocity (0.0, 0.0) m/s
   mass 1.0 kg
 
 watch landing: Globe.y reaches 0.0 m
@@ -244,8 +244,8 @@ step 0.001 s
 planet earth
 
 body Globe
-  x (0.0, 67.056) m
-  v (0.0, 0.0) m/s
+  place (0.0, 67.056) m
+  velocity (0.0, 0.0) m/s
   mass 1.0 kg
 
 watch landing: Globe.y reaches 0.0 m
@@ -285,8 +285,8 @@ step 0.001 s
 planet earth
 
 body Ball
-  x (0.0, 20.0) m
-  v (0.0, 0.0) m/s
+  place (0.0, 20.0) m
+  velocity (0.0, 0.0) m/s
   mass 1.0 kg
 
 watch landing: Ball.y reaches 0.0 m
@@ -331,8 +331,8 @@ planet earth
 
 body Ball
   mass 1.0 kg
-  x (0.0, 20.0) m
-  v (0.0, 0.0) m/s
+  place (0.0, 20.0) m
+  velocity (0.0, 0.0) m/s
 
 watch landing: Ball.y reaches 0.0 m
 evidence "a fall in a vacuum": landing.time against 2.0 s
@@ -342,7 +342,7 @@ stop when landing
 <!-- run: stage check 07_error_evidence_value.scene -->
 ```console
 $ python tools/world.py stage check tests/language/tutorial/07_error_evidence_value.scene
-tests/language/tutorial/07_error_evidence_value.scene:13:53-57: error E204: evidence sets a prediction against a dataset record; found a value.
+tests/language/tutorial/07_error_evidence_value.scene:13:53-57: error E204: evidence sets a prediction against a dataset record; found a value (rule 4.4).
   help: dataset KEY "label", or compare
 tests/language/tutorial/07_error_evidence_value.scene: 1 errors.
 ```
@@ -363,8 +363,8 @@ planet earth
 
 body Ball
   mass 1.0 kg
-  x (0.0, 20.0) m
-  v (0.0, 0.0) m/s
+  place (0.0, 20.0) m
+  velocity (0.0, 0.0) m/s
 
 watch landing: Ball.y reaches 0.0 m
 evidence "a fall in a vacuum": landing.time against dataset ST_PAULS "Exp. 99, a globe that never fell"
@@ -374,7 +374,7 @@ stop when landing
 <!-- run: stage check 07_error_unknown_label.scene ::first 1 -->
 ```console
 $ python tools/world.py stage check tests/language/tutorial/07_error_unknown_label.scene
-tests/language/tutorial/07_error_unknown_label.scene:13:53-103: error E712: the dataset ST_PAULS has no measurement "Exp. 99, a globe that never fell"
+tests/language/tutorial/07_error_unknown_label.scene:13:53-103: error E712: the dataset ST_PAULS has no measurement "Exp. 99, a globe that never fell" (rule 6.6.4)
 ```
 
 ## Exercises
@@ -395,8 +395,8 @@ step 0.001 s
 planet earth
 
 body Ball
-  x (0.0, 20.0) m
-  v (0.0, 0.0) m/s
+  place (0.0, 20.0) m
+  velocity (0.0, 0.0) m/s
   mass 1.0 kg
 
 watch landing: Ball.y reaches 0.0 m
@@ -430,8 +430,8 @@ step 0.001 s
 planet earth
 
 body Globe
-  x (0.0, 67.056) m
-  v (0.0, 0.0) m/s
+  place (0.0, 67.056) m
+  velocity (0.0, 0.0) m/s
   mass 1.0 kg
 
 watch landing: Globe.y reaches 0.0 m

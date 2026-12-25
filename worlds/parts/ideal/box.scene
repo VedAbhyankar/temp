@@ -18,16 +18,16 @@ coordinate slide
   rate speed
 particle Front
   mass mass / 4
-  place_by (slide * cos(slope), 0 m - slide * sin(slope))
+  place = (slide * cos(slope), 0 m - slide * sin(slope))
 particle Back
   mass mass / 4
-  place_by ((slide - side) * cos(slope), 0 m - (slide - side) * sin(slope))
+  place = ((slide - side) * cos(slope), 0 m - (slide - side) * sin(slope))
 particle TopFront
   mass mass / 4
-  place_by (slide * cos(slope) + side * sin(slope), side * cos(slope) - slide * sin(slope))
+  place = (slide * cos(slope) + side * sin(slope), side * cos(slope) - slide * sin(slope))
 particle TopBack
   mass mass / 4
-  place_by ((slide - side) * cos(slope) + side * sin(slope), side * cos(slope) - (slide - side) * sin(slope))
+  place = ((slide - side) * cos(slope) + side * sin(slope), side * cos(slope) - (slide - side) * sin(slope))
 
 idealization rigid
   edge sound

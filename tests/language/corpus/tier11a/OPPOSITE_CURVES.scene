@@ -11,13 +11,13 @@ electrostatics off
 
 body "Proton going right"
   charge 1.602176634e-19 C
-  x (0.0 m, 0.0 m)
-  v (1000000.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.0 m)
+  velocity (1000000.0 m/s, 0.0 m/s)
   mass 1.67262192595e-27 kg (1.6726219243899993e-27 to 1.6726219275100005e-27)
 body "Proton going left"
   charge 1.602176634e-19 C
-  x (0.0 m, 0.0 m)
-  v (-1000000.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.0 m)
+  velocity (-1000000.0 m/s, 0.0 m/s)
   mass 1.67262192595e-27 kg (1.6726219243899993e-27 to 1.6726219275100005e-27)
 magnetic_field B = 1.0 T
 

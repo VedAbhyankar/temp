@@ -13,35 +13,35 @@ gravitation on
 gravity (-3.318007996028244e-05 m/s^2 (3.3180077930009164e-05 to 3.318008199055572e-05), 0.0 m/s^2)
 
 body Moon
-  x (384400000.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (384400000.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   gm 4902800100000.0 m^3/s^2 (4902799800000.0 to 4902800400000.0)
 
 unregister Moon from uniform_field
 
 body "Earth's centre"
-  x (0.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
 
 body "Drop 0 deg"
-  x (6371008.8 m (exactly), 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (6371008.8 m (exactly), 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
 
 body "Drop 90 deg"
-  x polar(6371008.8 m, 90 deg)
-  v (0.0 m/s, 0.0 m/s)
+  place polar(6371008.8 m, 90 deg)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
 
 body "Drop 180 deg"
-  x polar(6371008.8 m, 180 deg)
-  v (0.0 m/s, 0.0 m/s)
+  place polar(6371008.8 m, 180 deg)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
 
 body "Drop 270 deg"
-  x polar(6371008.8 m, 270 deg)
-  v (0.0 m/s, 0.0 m/s)
+  place polar(6371008.8 m, 270 deg)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
 
 stop at 21600.0 s

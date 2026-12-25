@@ -106,10 +106,10 @@ def test_E401_a_mass_in_seconds_is_refused_at_its_value_with_both_types():
 
 
 def test_E401_an_x_on_a_line_is_a_length_and_a_mass_is_refused():
-    result = run('scene "Example"\nbody B\n  x 3 kg\n')
+    result = run('scene "Example"\nbody B\n  place 3 kg\n')
     assert codes(result) == ["E401"]
-    assert result.errors[0].primary == span(3, 5, 8)
-    assert result.errors[0].message == "an x is in m, and 3 kg is a mass."
+    assert result.errors[0].primary == span(3, 9, 12)
+    assert result.errors[0].message == "a place is in m, and 3 kg is a mass."
 
 
 def test_E401_a_mass_in_kilograms_is_accepted():
@@ -232,9 +232,9 @@ def test_E425_and_E426_are_both_reported_for_one_call():
 
 
 def test_a_call_in_a_slot_with_a_wrong_count_is_reported_once():
-    result = run('scene "Example"\nbody B\n  x sqrt(4 m^2, 2 m)\n')
+    result = run('scene "Example"\nbody B\n  place sqrt(4 m^2, 2 m)\n')
     assert codes(result) == ["E425"]
-    assert result.errors[0].primary == span(3, 5, 20)
+    assert result.errors[0].primary == span(3, 9, 24)
     assert result.undecided == ()
 
 
@@ -291,7 +291,7 @@ def test_a_unit_is_named_in_words_by_its_name_text_in_the_plural_and_with_per():
 
 def test_a_vector_of_two_components_makes_the_scene_a_plane_and_its_slot_takes_it():
     # S34 (B23's wiring): N is the count of the vectors a program writes, so (0, 0) m makes the scene two-dimensional.
-    assert codes(run('scene "Example"\nbody B\n  x (0, 0) m\n')) == []
+    assert codes(run('scene "Example"\nbody B\n  place (0, 0) m\n')) == []
 
 
 def test_a_vector_in_a_quantity_slot_is_refused_as_a_vector_of_two_components():
@@ -301,21 +301,21 @@ def test_a_vector_in_a_quantity_slot_is_refused_as_a_vector_of_two_components():
 
 
 def test_a_vector_slot_on_a_line_takes_the_place_along_x():
-    assert codes(run('scene "Example"\nbody B\n  x 3 m\n')) == []
+    assert codes(run('scene "Example"\nbody B\n  place 3 m\n')) == []
 
 
 def test_a_vector_slot_in_a_plane_takes_a_vector_of_two_components():
-    assert codes(run('scene "Example"\naxes 2\nbody B\n  x (0, 0) m\n')) == []
+    assert codes(run('scene "Example"\naxes 2\nbody B\n  place (0, 0) m\n')) == []
 
 
 def test_a_vector_slot_in_a_plane_also_takes_the_place_along_x():
-    assert codes(run('scene "Example"\naxes 2\nbody B\n  x 3 m\n')) == []
+    assert codes(run('scene "Example"\naxes 2\nbody B\n  place 3 m\n')) == []
 
 
 def test_a_vector_of_three_components_in_a_plane_is_refused():
-    result = run('scene "Example"\naxes 2\nbody B\n  x (0, 0, 0) m\n')
+    result = run('scene "Example"\naxes 2\nbody B\n  place (0, 0, 0) m\n')
     assert codes(result) == ["E401"]
-    assert result.errors[0].message == ("an x is a vector of 2 components in m, or a place in m, and (0, 0, 0) m is a "
+    assert result.errors[0].message == ("a place is a vector of 2 components in m, or a place in m, and (0, 0, 0) m is a "
                                         "vector of 3 components in m.")
 
 
@@ -325,7 +325,7 @@ def test_a_block_property_that_is_no_slot_nor_property_is_E222():
 
 
 def test_a_name_in_a_slot_is_undecided_and_refuses_nothing():
-    result = run('scene "Example"\nbody B\n  x r\n')
+    result = run('scene "Example"\nbody B\n  place r\n')
     assert codes(result) == []
     assert result.undecided
 

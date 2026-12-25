@@ -12,12 +12,12 @@ integrator velocity_verlet
 gravitation on
 
 body Earth
-  x (0.0 m, -6371008.8 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, -6371008.8 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 5.9722e+24 kg
 body Ball
-  x (0.0 m, 10.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 10.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
 
 watch w1: Ball.y reaches 0.0 m

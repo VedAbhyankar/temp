@@ -1,5 +1,44 @@
 # Physics Engine From Scratch — Project Instructions
 
+## THE GOAL (2026-12-25, the owner's word; read before anything else)
+
+> "goal isn't to replicate known experiments or to implement just enough to simulate known phenomenon. it's a general
+> physics solver or simulator from first principles evolved to include numerical methods"
+>
+> "rework existing project as needed if needed but the general physics world simulation and solver is the goal."
+>
+> "if physics defines it and is known then you implement it"
+
+This binds every session on this repository, the owner's Mac session included. Where any rule below, any plan, the
+spec or a past decision differs, the goal wins. The full text is `docs/project/GOAL.md`; the plan that maps the engine
+onto it is `docs/project/plans/general_solver_rework.md`. In short:
+
+- Theories enter as actions, Lagrangian densities, Hamiltonians, Euclidean actions, or field equations where no action
+  exists. The engine derives the equations (symbolic or automatic differentiation) and evolves them.
+- Arbitrary worlds: any initial and boundary conditions, any number of bodies, fields and species. Nothing in the core
+  knows the name of an experiment.
+- Matter and fields couple both ways. One-way couplings are labelled limits with their model error.
+- Numerical methods are the general path. Closed forms and presets are opt-in specialisations and checks over it,
+  never the base.
+- Known experiments are checks, not targets. A preset is a world written in the language that runs through the general
+  path, its historical figure printed beside the run as a check.
+- Two layers (the owner, 2026-12-25: "the plug and play physics is fine ... but the default most general system or
+  setting has to be the physics solver"; "not (just?) the presets but the theories and heirarchies"; "the general
+  solver is the general solver. that shouldn't default to predefined theories"). The general solver is the default,
+  always, and never falls back to a predefined theory, rung or case on its own. The opt-in granular layer holds the
+  tree of theories and its hierarchies (`physics/theories/tree.py`), the hand-off between chosen rungs by their
+  errors (`theory adaptive`, `simulation/handover.py`), the named constructs and systems, and the presets. It stays,
+  for control over the level of detail and for teaching, is used only when a program chooses it explicitly, and
+  reports its limit and the error that limit accepts.
+- If physics defines a theory's action or equations and they are known, implement and evolve them. The rule "the
+  world's own theory states the tier's action, or the reason for no action" (A11.23, A12.4) is withdrawn; a law with no
+  action in time is implemented as what it is (a minimizer, a rate equation, a sampler), never left as text.
+- No calculator worlds: no marker body at rest whose figures are closed forms of the expected result.
+- Tests are lean and serve the physics (laws, conservation, convergence, agreement with measurement). Test counts and
+  scenario lists never drive what gets built.
+- The project's rigour stays (ranges, units, assumptions on their lines, model errors); it applies to the general solver
+  and does not shrink it to what is easy to prove.
+
 Full spec (tier-by-tier physics scope, math additions, forbidden items, acceptance
 scenarios, literature citations, assumptions registry, telemetry layer):
 `Physics Engine From Scratch — Tiered Build Specification.md` at the repository root
@@ -23,14 +62,19 @@ project's own rules and wins where a general guide differs; folders keep only no
    library: no `numpy`, `scipy` or other third-party numerics in it; the numeric backend of
    Phase R stage 2 may use numpy, behind the same functions, and waits for the owner's word (item 142). `viz/` only reads state, never
    computes physics, never gets imported by the engines. `tests/test_architecture.py` checks it.
-2. No abstraction before its triggering failure, with ONE stated exception: `Vector`
+2. (Read with THE GOAL: the general structures the solver needs, a world state of particles and fields, a term
+   interface, a discretizer, an integrator interface, have the goal as their triggering failure.)
+   No abstraction before its triggering failure, with ONE stated exception: `Vector`
    is dimension-parametric from Tier 1 onward (2D/3D is a config choice, not a later
    refactor) — this is Rule 8 in the spec, an explicit foundational assumption, not
    premature engineering. Every other class/concept waits for a failing test.
 3. One physics concept per tier. Every module of `mathematics/` and `physics/` declares
    `TIER = (n, "letter")`, the tier that introduced it, and never imports a module of a later
    tier. Check this before writing code for tier N.
-4. Every tier starts with a failing test, written in the *current* tier's vocabulary,
+4. (Read with THE GOAL: a tier adds a theory to the general solver; it starts from a world the solver cannot compute
+   and closes when the theory runs through the general path for arbitrary worlds, the trigger among its checks. The
+   minimum code is the minimum general code, never a special case; the test is not the deliverable.)
+   Every tier starts with a failing test, written in the *current* tier's vocabulary,
    that encodes the tier's "trigger to leave" scenario from the spec. Only then write
    the minimum code to pass it.
 5. A tier is closed once its scenarios pass. Don't pre-emptively generalize a closed

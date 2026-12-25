@@ -7,6 +7,6 @@ bend A99.1 on
 axes 1
 
 body Ball
-  x 0.0 m
+  place 0.0 m
 
 stop at 1 s

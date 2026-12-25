@@ -14,6 +14,6 @@ coordinate theta
   rate 0 rad/s
 particle Bob
   mass 1 kg
-  place_by (1 m * sin(theta), -1 m * cos(theta))
+  place = (1 m * sin(theta), -1 m * cos(theta))
 
 stop at 2 s

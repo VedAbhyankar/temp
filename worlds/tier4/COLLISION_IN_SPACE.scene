@@ -11,13 +11,13 @@ step 1e-05 s
 collisions elastic
 
 body "Thrown ball"
-  x (0.0 m, 0.0 m, 0.0 m)
-  v (4.5 m/s, 0.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.0 m, 0.0 m)
+  velocity (4.5 m/s, 0.0 m/s, 0.0 m/s)
   mass 0.5 kg
   radius 0.06 m
 body "Floating ball"
-  x (0.215 m, 0.04 m, 0.08 m)
-  v (0.0 m/s, 0.0 m/s, 0.0 m/s)
+  place (0.215 m, 0.04 m, 0.08 m)
+  velocity (0.0 m/s, 0.0 m/s, 0.0 m/s)
   mass 0.5 kg
   radius 0.06 m
 

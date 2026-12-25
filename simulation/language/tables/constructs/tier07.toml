@@ -49,7 +49,7 @@ calls = [
   { method = "add_static_body", args = { name = "name", x = "x", orientation = "angle" }, when = "shape", if = { shape = "disc" }, build = "physics.rotation.shapes.Disc", build_args = { radius = "disc_radius" }, build_param = "shape" },
   { method = "add_static_body", args = { name = "name", x = "x", orientation = "angle" }, when = "shape", if = { shape = "box" }, build = "physics.rotation.shapes.Box", build_args = { width = "box_width", height = "box_height" }, build_param = "shape" },
 ]
-example = "static Floor\n  shape box 4.0 m by 1.0 m\n  x (0.0, -0.5) m"
+example = "static Floor\n  shape box 4.0 m by 1.0 m\n  place (0.0, -0.5) m"
 
 [[construct]]
 word = "shape"
@@ -63,7 +63,7 @@ once = true
 tier = "7"
 assumption = "A7.1"
 calls = []
-example = "static Floor\n  shape box 4.0 m by 1.0 m\n  x (0.0 m, -0.5 m)"
+example = "static Floor\n  shape box 4.0 m by 1.0 m\n  place (0.0 m, -0.5 m)"
 
 [[construct]]
 word = "friction"

@@ -10,8 +10,8 @@ step 0.01 s
 integrator velocity_verlet
 
 body "120 walkers"
-  x (0.01 m, 0.5 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.01 m, 0.5 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 500000.0 kg
 spring "120 walkers stiffness" between "120 walkers" and anchor to (-1.0 m, 0.5 m)
   stiffness 11703400.0 kg/s^2
@@ -24,8 +24,8 @@ dashpot "120 walkers walkers" on "120 walkers"
   damping -36000.0 kg/s
   source walkers
 body "200 walkers"
-  x (0.01 m, -0.5 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.01 m, -0.5 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 500000.0 kg
 spring "200 walkers stiffness" between "200 walkers" and anchor to (-1.0 m, -0.5 m)
   stiffness 11703400.0 kg/s^2

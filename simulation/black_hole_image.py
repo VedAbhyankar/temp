@@ -20,8 +20,8 @@ on a timelike geodesic. Each pixel's colour is computed from these alone:
    g = (k . u_cam)/(k . u_em) = 1 / (p . u_em): the gravitational redshift and the Doppler shift in one number.
 4. The sky. Stars are black bodies at their own temperatures, each a small disc of given angular radius (a Gaussian
    of width sigma) on the celestial sphere; their light reaches the camera shifted by g = 1 / p_0 (a static source at
-   infinity), and lensing keeps their surface brightness (Liouville again), so a magnified star is larger, not
-   hotter.
+   infinity), and lensing keeps their surface brightness (Liouville again), so a magnified star covers more of the
+   sky at the same surface brightness.
 5. Colour. B_lambda(T) integrated against the CIE 1931 2-degree colour matching functions (the multi-lobe fit of Wyman,
    Sloan and Shirley 2013, JCGT 2(2)), to XYZ, then linear sRGB (IEC 61966-2-1 matrix). One exposure holds for the
    whole film; the tone curve is Reinhard's (2002) on luminance, which keeps the hue.
@@ -87,7 +87,7 @@ class World:
 
     def isco(self):
         if self.charge:
-            raise ValueError("the ISCO of Kerr-Newman is read from circular.isco, not from Bardeen's formula")
+            raise ValueError("the ISCO of Kerr-Newman comes from circular.isco; Bardeen's formula holds for q = 0")
         return solutions.isco(1.0, self.spin)
 
 
@@ -394,7 +394,7 @@ def build(world, workdir):
 def camera_start(world):
     """The camera's (x, p) at tau = 0: on its orbit's plane (inclined by camera_inclination to the disk), at the
     world's radius, with the circular speed of Schwarzschild at that radius (u_phi = L / r, L^2 = r^2 / (r - 3) in
-    M = 1), u^0 from g(u, u) = -1; p = g u. For a != 0 the orbit is a geodesic near a circle, not exactly one."""
+    M = 1), u^0 from g(u, u) = -1; p = g u. For a != 0 the orbit is a geodesic near a circle."""
     r, inc, ph = world.camera_radius, math.radians(world.camera_inclination), math.radians(world.camera_phase)
     pos = [r * math.cos(ph), r * math.sin(ph) * math.cos(inc), r * math.sin(ph) * math.sin(inc)]
     direction = [-math.sin(ph), math.cos(ph) * math.cos(inc), math.cos(ph) * math.sin(inc)]

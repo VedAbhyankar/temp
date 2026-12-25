@@ -14,12 +14,12 @@ integrator velocity_verlet
 gravitation on
 
 body "Negative drive"
-  x (0.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass -20000000000.0 kg
 body Craft
-  x (1.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (1.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 10000000000.0 kg
 
 stop at 10.0 s

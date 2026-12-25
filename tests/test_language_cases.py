@@ -58,11 +58,11 @@ def test_round_trip_reads_what_the_preset_reads(key, tier):
 
 
 def test_a_wrong_unit_is_refused_at_its_line():
-    lines = ['scene "bad"', 'tier 2', 'body Ball', '  mass 2 s', '  x (0, 1) m']
+    lines = ['scene "bad"', 'tier 2', 'body Ball', '  mass 2 s', '  place (0, 1) m']
     assert ("E401", 4) in _errors(lines)  # a mass is in kg, and 2 s is a time
 
 
-_BASE = ['scene "a"', 'tier 0', 'axes 1', 'body Ball', '  x 0 m', '  v 0 m/s']
+_BASE = ['scene "a"', 'tier 0', 'axes 1', 'body Ball', '  place 0 m', '  velocity 0 m/s']
 _REPEATS = (
     ('stop at 1 s', 'stop at 2 s', "E603"),
     ('step 0.1 s', 'step 0.2 s', "E606"),
@@ -115,7 +115,7 @@ def test_print_and_read_keep_every_range_bit_for_bit():
     # P3: a range printed and read back widened by two units in the last place each cycle (the electron's mass).
     # The ends must hold after every print and read, bit for bit.
     def read(text):
-        program = f'scene "m"\ntier 2\naxes 2\nbody Electron\n  mass {text}\n  x (0, 0) m\n  v (0, 0) m/s\nstop at 1 s\n'
+        program = f'scene "m"\ntier 2\naxes 2\nbody Electron\n  mass {text}\n  place (0, 0) m\n  velocity (0, 0) m/s\nstop at 1 s\n'
         built = language_run.build(program, file="mass.scene", folder=ROOT)
         assert built.ok, built.errors
         return built.scene.objects()[0].mass

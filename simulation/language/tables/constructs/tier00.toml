@@ -166,7 +166,7 @@ calls = [
   { method = "add_rigid_body", args = { name = "name", x = "x", v = "v", mass = "mass", orientation = "angle", omega = "omega" }, when = "shape", if = { shape = "ball" }, build = "physics.rotation.shapes.Ball", build_args = { radius = "ball_radius" }, build_param = "shape" },
   { method = "add_rigid_body", args = { name = "name", x = "x", v = "v", mass = "mass", orientation = "angle", omega = "omega" }, when = "shape", if = { shape = "lumped_rod" }, build = "physics.rotation.shapes.LumpedRod", build_args = { length = "rod_length", count = "rod_count" }, build_param = "shape" },
 ]
-example = "body Ball\n  x 0 m\n  v 2 m/s"
+example = "body Ball\n  place 0 m\n  velocity 2 m/s"
 
 # The body's colour (A0.34: an authoring fact, which the physics never reads), a property row of the body (I6): a hue
 # angle round the colour wheel (0 deg red, 120 deg green, 240 deg blue), so bodies that are related take hues in order
@@ -201,4 +201,4 @@ assumption = "A0.50"
 calls = [
   { method = "rest_when", args = { object_id = "body", watch = "watch" } },
 ]
-example = "body Ball\n  x 1.0 m\n  v -1.0 m/s\n\nwatch w1: Ball.x reaches 0.0 m\n\nrest Ball from w1"
+example = "body Ball\n  place 1.0 m\n  velocity -1.0 m/s\n\nwatch w1: Ball.x reaches 0.0 m\n\nrest Ball from w1"

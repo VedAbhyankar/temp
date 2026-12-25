@@ -11,13 +11,13 @@ step 0.0001 s
 collisions elastic
 
 body "Cue ball"
-  x (0.0 m, 0.0 m)
-  v (2.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.0 m)
+  velocity (2.0 m/s, 0.0 m/s)
   mass 0.17 kg
   radius 0.0285 m
 body "Object ball"
-  x (0.5 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.5 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.17 kg
   radius 0.0285 m
 

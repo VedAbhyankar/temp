@@ -12,14 +12,14 @@ step 6.56e-10 s
 
 body Proton
   charge 1.602176634e-19 C
-  x (0.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1.67262192595e-27 kg
 
 body Alpha
   charge 3.204353268e-19 C
-  x (0.0 m, 0.01 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.01 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 6.6446573450e-27 kg
 
 electric_field Plates = (0.0 kg m/(s^3 A), 100000.0 kg m/(s^3 A))

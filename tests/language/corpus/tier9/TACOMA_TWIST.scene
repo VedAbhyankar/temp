@@ -10,8 +10,8 @@ step 0.01 s
 integrator velocity_verlet
 
 body "Vortices at 1 Hz"
-  x (0.0 m, 1.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 1.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1000.0 kg
 spring "Vortices at 1 Hz stiffness" between "Vortices at 1 Hz" and anchor to (-1.0 m, 1.0 m)
   stiffness 1579.14 kg/s^2
@@ -20,8 +20,8 @@ dashpot "Vortices at 1 Hz damping" on "Vortices at 1 Hz"
   anchor (-1.0 m, 1.0 m)
   damping 12.566 kg/s
 body "Wind in step"
-  x (0.01 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.01 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1000.0 kg
 spring "Wind in step stiffness" between "Wind in step" and anchor to (-1.0 m, 0.0 m)
   stiffness 1579.14 kg/s^2
@@ -34,8 +34,8 @@ dashpot "Wind in step wind" on "Wind in step"
   damping -50.0 kg/s
   source wind
 body Damped
-  x (0.01 m, -1.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.01 m, -1.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1000.0 kg
 spring "Damped stiffness" between Damped and anchor to (-1.0 m, -1.0 m)
   stiffness 1579.14 kg/s^2

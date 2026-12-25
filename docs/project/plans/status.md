@@ -1,5 +1,10 @@
 # Status
 
+> The goal (2026-12-25, the owner's word): a general physics world simulator and solver from first principles,
+> evolved to include numerical methods; not replicating known experiments or implementing just enough for known
+> phenomena. It binds this file and every plan: `docs/project/GOAL.md`. The engine is mapped onto it in
+> `docs/project/plans/general_solver_rework.md`. Where this file differs, the goal wins.
+
 This file is the one status document of the project. It gives the state of each tier, the work in hand, the open
 work and the scoreboard. `docs/project/plans/roadmap.md` gives the plan and the order of the work. The owner's notes
 (`owner_notes_2026-10-11.md`) give each decision with its date.

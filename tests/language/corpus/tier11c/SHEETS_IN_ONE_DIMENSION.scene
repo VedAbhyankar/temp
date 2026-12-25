@@ -22,8 +22,8 @@ field_source sheet on line
 probe "far sheet" on line
   place 1.0 m
 body "Far sheet"
-  x 1.0 m
-  v 0.0 m/s
-  a 0.0 m/s^2
+  place 1.0 m
+  velocity 0.0 m/s
+  acceleration 0.0 m/s^2
 
 stop at 5e-09 s

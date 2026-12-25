@@ -20,12 +20,12 @@ moving_charge two
   place (0.0 m, 0.0 m)
   velocity (0.0 m/s, 149896229.0 m/s)
 body "Charge one"
-  x (-1.0 m, 0.0 m)
-  v (149896229.0 m/s, 0.0 m/s)
-  a (0.0 m/s^2, 0.0 m/s^2)
+  place (-1.0 m, 0.0 m)
+  velocity (149896229.0 m/s, 0.0 m/s)
+  acceleration (0.0 m/s^2, 0.0 m/s^2)
 body "Charge two"
-  x (0.0 m, 0.0 m)
-  v (0.0 m/s, 149896229.0 m/s)
-  a (0.0 m/s^2, 0.0 m/s^2)
+  place (0.0 m, 0.0 m)
+  velocity (0.0 m/s, 149896229.0 m/s)
+  acceleration (0.0 m/s^2, 0.0 m/s^2)
 
 stop at 1e-09 s

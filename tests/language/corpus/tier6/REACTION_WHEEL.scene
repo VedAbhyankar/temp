@@ -11,13 +11,13 @@ integrator velocity_verlet
 
 body Satellite
   shape box 2.0 m by 2.0 m
-  x (0.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 750.0 kg
 body Wheel
   shape disc 0.25 m
-  x (0.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 16.0 kg
 
 torque motor on Wheel = 0.5 N m

@@ -16,8 +16,8 @@ shell "Shell, +1 μC"
   charge 1e-06 C
 body "Test charge, +1 nC"
   charge 1e-09 C
-  x (0.05 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.05 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.001 kg
 
 stop at 1.0 s

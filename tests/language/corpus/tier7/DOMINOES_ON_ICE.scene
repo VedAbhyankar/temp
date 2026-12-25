@@ -12,26 +12,26 @@ collisions contact
 
 static Ice
   shape box 4.0 m by 1.0 m
-  x (1.0 m, -0.5 m)
+  place (1.0 m, -0.5 m)
 body "Domino 1"
   shape box 0.05 m by 0.3 m
-  x (0.0 m, 0.15 m)
-  v (1.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.15 m)
+  velocity (1.0 m/s, 0.0 m/s)
   mass 0.1 kg
 body "Domino 2"
   shape box 0.05 m by 0.3 m
-  x (0.1 m, 0.15 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.1 m, 0.15 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.1 kg
 body "Domino 3"
   shape box 0.05 m by 0.3 m
-  x (0.2 m, 0.15 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.2 m, 0.15 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.1 kg
 body "Domino 4"
   shape box 0.05 m by 0.3 m
-  x (0.3 m, 0.15 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.3 m, 0.15 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.1 kg
 
 restitution 0.0

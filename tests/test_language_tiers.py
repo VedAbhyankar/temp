@@ -62,26 +62,26 @@ def span_of(error):
 # ---- S30: the tier a program needs ----------------------------------------------------------------------------------
 
 def test_the_tier_a_program_needs_is_the_latest_tier_of_its_constructs_and_words():
-    result, _ = run(HEADER + "axes 2\nbody Ball\n  x (0, 0) m\nintegrator velocity_verlet\n")
+    result, _ = run(HEADER + "axes 2\nbody Ball\n  place (0, 0) m\nintegrator velocity_verlet\n")
     assert result.needed == "5"
     assert result.tier == "5"
     assert result.errors == ()
 
 
 def test_a_program_with_no_tier_line_stands_on_the_tier_it_needs_through_its_functions():
-    result, _ = run(HEADER + "body Ball\n  x (0, 0) m\n  v polar(20 m/s, 45 deg)\n")
+    result, _ = run(HEADER + "body Ball\n  place (0, 0) m\n  velocity polar(20 m/s, 45 deg)\n")
     assert (result.needed, result.tier) == ("1", "1")
     assert result.errors == ()
 
 
 def test_a_stated_tier_above_the_one_needed_is_accepted_and_both_are_recorded():
-    result, _ = run(HEADER + "tier 9\nbody Ball\n  x (0, 0) m\nintegrator velocity_verlet\n")
+    result, _ = run(HEADER + "tier 9\nbody Ball\n  place (0, 0) m\nintegrator velocity_verlet\n")
     assert (result.needed, result.tier) == ("5", "9")
     assert result.errors == ()
 
 
 def test_a_stated_tier_that_is_no_label_is_E501_at_the_label_with_the_nearest_labels():
-    result, _ = run(HEADER + "tier 99\nbody Ball\n  x (0, 0) m\n")
+    result, _ = run(HEADER + "tier 99\nbody Ball\n  place (0, 0) m\n")
     error = only(result, "E501")
     assert span_of(error) == (2, 6, 7)
     assert error.message == "99 is no tier of the ladder."
@@ -90,7 +90,7 @@ def test_a_stated_tier_that_is_no_label_is_E501_at_the_label_with_the_nearest_la
 
 
 def test_a_construct_above_a_stated_tier_is_E502_at_its_phrase_with_the_tier_and_assumption():
-    result, _ = run(HEADER + "tier 4\nbody Ball\n  x (0, 0) m\nintegrator velocity_verlet\n")
+    result, _ = run(HEADER + "tier 4\nbody Ball\n  place (0, 0) m\nintegrator velocity_verlet\n")
     error = only(result, "E502")
     assert span_of(error) == (5, 12, 26)
     assert error.message == "this scene stands on Tier 4, and integrator velocity_verlet needs Tier 5 (A5.7)."
@@ -99,7 +99,7 @@ def test_a_construct_above_a_stated_tier_is_E502_at_its_phrase_with_the_tier_and
 
 def test_every_construct_above_the_stated_tier_is_reported_each_at_its_span(tmp_path):
     table = tables.load_constructs(tables.CONSTRUCTS)  # K6: the collisions row of Tier 4's file is built
-    text = HEADER + "tier 4\ncollisions contact\nbody Ball\n  x (0, 0) m\nintegrator velocity_verlet\n"
+    text = HEADER + "tier 4\ncollisions contact\nbody Ball\n  place (0, 0) m\nintegrator velocity_verlet\n"
     result, _ = run(text, table=table)
     assert [error.code for error in result.errors] == ["E502", "E502"]
     assert span_of(result.errors[0]) == (3, 12, 18)
@@ -108,21 +108,21 @@ def test_every_construct_above_the_stated_tier_is_reported_each_at_its_span(tmp_
 
 
 def test_a_function_above_the_stated_tier_is_E502_at_the_call():
-    result, _ = run(HEADER + "tier 0\nbody Ball\n  x (0, 0) m\n  v polar(20 m/s, 45 deg)\n")
+    result, _ = run(HEADER + "tier 0\nbody Ball\n  place (0, 0) m\n  velocity polar(20 m/s, 45 deg)\n")
     error = only(result, "E502")
-    assert span_of(error) == (5, 5, 25)
+    assert span_of(error) == (5, 12, 32)
     assert error.message == "this scene stands on Tier 0, and polar(20 m/s, 45 deg) needs Tier 1 (A1.14)."
 
 
 def test_a_planet_exempts_the_mass_from_its_tier():
-    text = HEADER + "tier 0\nplanet earth\nbody Ball\n  mass 0.5 kg\n  x (0, 0) m\n"
+    text = HEADER + "tier 0\nplanet earth\nbody Ball\n  mass 0.5 kg\n  place (0, 0) m\n"
     assert run(text)[0].errors == ()
     result, _ = run(text.replace("planet earth\n", ""))
     assert [error.code for error in result.errors] == ["E502"]
 
 
 def test_a_program_with_a_mass_and_no_tier_line_needs_the_mass_tier():
-    result, _ = run(HEADER + "body Ball\n  mass 0.5 kg\n  x (0, 0) m\n")
+    result, _ = run(HEADER + "body Ball\n  mass 0.5 kg\n  place (0, 0) m\n")
     assert result.needed == "2"
 
 
@@ -176,7 +176,7 @@ def test_a_bend_with_a_unit_takes_a_quantity_and_a_plain_number_is_E504():
 # ---- S34: the program's axes -----------------------------------------------------------------------------------------
 
 def test_vectors_of_one_count_stand_on_that_count_with_no_axes_line():
-    result, _ = run(HEADER + "body Ball\n  x (0, 0) m\n  v polar(20 m/s, 45 deg)\n")
+    result, _ = run(HEADER + "body Ball\n  place (0, 0) m\n  velocity polar(20 m/s, 45 deg)\n")
     assert result.axes == 2
     assert result.errors == ()
 
@@ -187,16 +187,16 @@ def test_a_program_with_no_vector_has_one_axis():
 
 
 def test_vectors_of_two_counts_are_E419_at_the_first_with_the_other_as_a_secondary_span():
-    result, _ = run(HEADER + "axes 3\nbody Ball\n  x (0, 0, 0) m\n  v polar(20 m/s, 45 deg)\n")
+    result, _ = run(HEADER + "axes 3\nbody Ball\n  place (0, 0, 0) m\n  velocity polar(20 m/s, 45 deg)\n")
     error = only(result, "E419")
-    assert span_of(error) == (4, 5, 15)
+    assert span_of(error) == (4, 9, 19)
     assert error.primary.label == "3 components"
-    assert [(s.line, s.first, s.last, s.label) for s in error.secondary] == [(5, 5, 25, "2 components")]
+    assert [(s.line, s.first, s.last, s.label) for s in error.secondary] == [(5, 12, 32, "2 components")]
     assert error.message == "the program's vectors have different counts of components."
 
 
 def test_a_stated_axes_that_the_vectors_do_not_have_is_E420_at_the_count():
-    result, _ = run(HEADER + "axes 3\nbody Ball\n  x (0, 0) m\n")
+    result, _ = run(HEADER + "axes 3\nbody Ball\n  place (0, 0) m\n")
     error = only(result, "E420")
     assert span_of(error) == (2, 6, 6)
     assert error.message == "the program states 3 axes, and its vectors have 2 components."
@@ -204,21 +204,21 @@ def test_a_stated_axes_that_the_vectors_do_not_have_is_E420_at_the_count():
 
 
 def test_a_stated_axes_that_the_vectors_have_is_accepted():
-    result, _ = run(HEADER + "axes 2\nbody Ball\n  x (0, 0) m\n")
+    result, _ = run(HEADER + "axes 2\nbody Ball\n  place (0, 0) m\n")
     assert result.errors == ()
 
 
 def test_a_view_that_does_not_show_the_scene_is_E422_at_the_view_word():
-    result, _ = run(HEADER + "  view solid\naxes 2\nbody Ball\n  x (0, 0) m\n")
+    result, _ = run(HEADER + "  view solid\naxes 2\nbody Ball\n  place (0, 0) m\n")
     error = only(result, "E422")
     assert error.message == "the view solid does not show a scene of 2 axes."
     assert error.help == "the views for 2 axes: vertical, horizontal, plane or systems."
 
 
 def test_a_view_that_suits_the_axes_is_accepted():
-    result, _ = run(HEADER + "  view plane\naxes 2\nbody Ball\n  x (0, 0) m\n")
+    result, _ = run(HEADER + "  view plane\naxes 2\nbody Ball\n  place (0, 0) m\n")
     assert result.errors == ()
-    result, _ = run(HEADER + "  view systems\nbody Ball\n  x (0) m\n")
+    result, _ = run(HEADER + "  view systems\nbody Ball\n  place (0) m\n")
     assert result.errors == ()
 
 
@@ -263,6 +263,6 @@ def test_the_word_none_of_planet_carries_no_tier_and_is_no_planet():
     result, _ = run(HEADER + "tier 0\nplanet none\n")
     assert result.errors == ()
     assert result.needed == "0"
-    result, _ = run(HEADER + "tier 0\nplanet none\nbody Ball\n  mass 0.5 kg\n  x (0, 0) m\n")
+    result, _ = run(HEADER + "tier 0\nplanet none\nbody Ball\n  mass 0.5 kg\n  place (0, 0) m\n")
     error = only(result, "E502")
     assert "mass" in error.message and "none" not in error.message

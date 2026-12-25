@@ -10,8 +10,8 @@ step 2.8428e-11 s
 
 body Electron
   charge -1.602176634e-19 C
-  x (0.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 9.1093837139e-31 kg (9.109383705499997e-31 to 9.109383722300003e-31)
 electric_field Plates = (0.0 kg m/(s^3 A), 1000.0 kg m/(s^3 A))
 magnetic_field B = 0.01 T

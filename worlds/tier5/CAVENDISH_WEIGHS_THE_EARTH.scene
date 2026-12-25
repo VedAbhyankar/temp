@@ -11,12 +11,12 @@ integrator velocity_verlet
 gravitation on
 
 body "Leaden weight"
-  x (0.22479 m (0.22478999999999988 to 0.22479000000000007), 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.22479 m (0.22478999999999988 to 0.22479000000000007), 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 158.04454149 kg (158.04454148999994 to 158.04454149000003)
 body Ball
-  x (0.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
 
 stop at 120.0 s

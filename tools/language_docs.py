@@ -18,7 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from simulation.language import errors, pipeline, tables  # noqa: E402
+from simulation.language import errors, pipeline, spelling, tables  # noqa: E402
 
 LANGUAGE = ROOT / "docs" / "language"
 REFERENCE = LANGUAGE / "reference"
@@ -32,16 +32,16 @@ DIMENSION_SYMBOLS = ("M", "L", "T", "I", "Θ")
 FAILURES: list = []  # the examples with an error, one line each
 
 # The declarations an example refers to but does not hold. They are put before the example, so it checks as written.
-TWO_CARTS = "axes 2\nbody Cart\n  x (0.0, 0.0) m\n\nbody Car\n  x (1.0, 0.0) m\n\n"
-CONTEXT = {"accelerate": "body Ball\n  x 0.0 m\n\n", "force": TWO_CARTS, "pair": TWO_CARTS, "frame": TWO_CARTS,
-           "unregister": "body Ball\n  x 0.0 m\n\n", "friction": "body Floor\n  x 0.0 m\nbody Ball\n  x 1.0 m\n\n"}
+TWO_CARTS = "axes 2\nbody Cart\n  place (0.0, 0.0) m\n\nbody Car\n  place (1.0, 0.0) m\n\n"
+CONTEXT = {"accelerate": "body Ball\n  place 0.0 m\n\n", "force": TWO_CARTS, "pair": TWO_CARTS, "frame": TWO_CARTS,
+           "unregister": "body Ball\n  place 0.0 m\n\n", "friction": "body Floor\n  place 0.0 m\nbody Ball\n  place 1.0 m\n\n"}
 
 
 def _bodies(*names) -> str:
     lines = ["axes 2"]
     for i, name in enumerate(names):
         quoted = f'"{name}"' if " " in name else name
-        lines += [f"body {quoted}", "  mass 1.0 kg", f"  x ({float(i)}, 0.0) m"]
+        lines += [f"body {quoted}", "  mass 1.0 kg", f"  place ({float(i)}, 0.0) m"]
     return "\n".join(lines) + "\n\n"
 
 
@@ -128,11 +128,26 @@ def _example_errors(body: str, label: str) -> tuple:
 # ---- constructs.md ----------------------------------------------------------------------------------------------
 
 
+def _words(row, owner=None) -> list:
+    """The words of the language for a row (annex A of the specification): `kinetic` and `interaction` for the key
+    lagrangian."""
+    if owner is not None:
+        return [spelling.word_of(row.word, owner.word)]
+    found = [word for word, key in spelling.load().rows.items() if key == row.word]
+    return found or [row.word]
+
+
+def _slot_word(name, row) -> str:
+    word = spelling.word_of(name, row.word)
+    return word + (" =" if spelling.defines(name, row.word) else "")
+
+
 def _construct(row, owner, units) -> str:
-    title = f"`{row.word}`" if owner is None else f"`{owner.word}` / `{row.word}`"
+    words = _words(row, owner)
+    title = " ".join(f"`{w}`" for w in words) if owner is None else f"`{spelling.word_of(owner.word)}` / `{words[0]}`"
     out = [f"### {title}\n"]
     out.append("**Syntax**\n")
-    out.append(_fence("\n".join(row.forms)))
+    out.append(_fence("\n".join(w + form[len(row.word):] for w in words for form in row.forms)))
     out.append("**Semantics**\n")
     if row.semantics:
         out.append(row.semantics.strip().replace("\n", "\n\n") + "\n")
@@ -152,15 +167,15 @@ def _construct(row, owner, units) -> str:
     out.append(" ".join(rules) + "\n")
     if row.constraints:
         out.append(row.constraints.strip().replace("\n", "\n\n") + "\n")
-    slots = [[name, slot["type"], _type_dimension(slot["type"], units), "yes" if slot.get("required") else "no",
+    slots = [[_slot_word(name, row), slot["type"], _type_dimension(slot["type"], units), "yes" if slot.get("required") else "no",
               f"{slot['default']} ({slot.get('assumption', row.assumption)})" if "default" in slot else "-"]
              for name, slot in row.slots.items()]
     if slots:
         out.append(_table(["Slot", "Type", "Dimension", "Required", "Default"], slots))
-    words = [[name, word, spec["tier"], spec["assumption"]] for name, slot in row.slots.items()
-             for word, spec in slot.get("words", {}).items()]
-    if words:
-        out.append(_table(["Slot", "Word", "Tier", "Assumption"], words))
+    slot_words = [[_slot_word(name, row), word, spec["tier"], spec["assumption"]] for name, slot in row.slots.items()
+                  for word, spec in slot.get("words", {}).items()]
+    if slot_words:
+        out.append(_table(["Slot", "Word", "Tier", "Assumption"], slot_words))
     if owner is None and row.example:
         context = CONTEXT.get(row.word) or (
             tables.load_constructs().top[LATE_CONTEXT[row.word]].example.rstrip("\n") + "\n\n"
@@ -181,7 +196,7 @@ def constructs_page() -> str:
            "the lines of its block. Source: `simulation/language/tables/constructs/`, one file for each tier. Each "
            "example is checked as a program between `scene \"Example\"` and `stop at 1 s`.\n",
            "## Index\n",
-           " ".join(f"[`{row.word}`](#{row.word})" for row in table.rows if row.owner is None) + "\n",
+           " ".join(f"[`{w}`](#{w})" for row in table.rows if row.owner is None for w in _words(row)) + "\n",
            "## Constructs\n"]
     for row in table.rows:
         if row.owner is not None:

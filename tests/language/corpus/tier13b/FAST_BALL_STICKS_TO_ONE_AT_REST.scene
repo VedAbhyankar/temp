@@ -11,13 +11,13 @@ collisions stick
 relativity on
 
 body Moving
-  x (-1.0 m, 0.0 m)
-  v (179875474.79999998 m/s (179875474.79999995 to 179875474.80000004), 0.0 m/s)
+  place (-1.0 m, 0.0 m)
+  velocity (179875474.79999998 m/s (179875474.79999995 to 179875474.80000004), 0.0 m/s)
   mass 1.0 kg
   radius 0.1 m
 body Resting
-  x (0.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
   radius 0.1 m
 

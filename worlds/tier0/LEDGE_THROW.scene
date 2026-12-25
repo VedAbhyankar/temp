@@ -12,9 +12,9 @@ model error "the uniform field over the fall" uniform_field_model_error(11.02 m,
 model error "the air's share of the fall" riccioli_drag_shift() by "sourced estimate" from "Riccioli 1651, p. 387, class IV, row 1: a 10-ounce ball 15 feet behind a 20-ounce ball of one size after 280 feet, scaled to 8 ounces as (A/m)"
 
 body Ball
-  x 9.8 m
-  v 4.9 m/s
-  a -surface_pull(earth)
+  place 9.8 m
+  velocity 4.9 m/s
+  acceleration -surface_pull(earth)
 
 watch w1: Ball.v.x reaches 0.0 m/s
 watch w2: Ball.x reaches 0.0 m

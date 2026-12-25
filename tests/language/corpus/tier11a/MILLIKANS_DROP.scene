@@ -11,8 +11,8 @@ planet earth
 
 body "Oil drop, 3 e"
   charge 4.806529901999999e-19 C
-  x (0.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 3.7699e-15 kg
 electric_field Plates = (0.0 kg m/(s^3 A), 77022.84344058973 kg m/(s^3 A) (77022.84297682992 to 77022.8439043495))
 

@@ -14,44 +14,44 @@ step 0.0005 s
 planet earth
 
 body "Slides from 1000"
-  x (0.0 m, 0.77832 m)
-  v (sqrt(2 * pull * 1000 * punto), 0.0 m/s)
+  place (0.0 m, 0.77832 m)
+  velocity (sqrt(2 * pull * 1000 * punto), 0.0 m/s)
   mass 1.0 kg
 body "Slides from 828"
-  x (0.0 m, 0.77832 m)
-  v (sqrt(2 * pull * 828 * punto), 0.0 m/s)
+  place (0.0 m, 0.77832 m)
+  velocity (sqrt(2 * pull * 828 * punto), 0.0 m/s)
   mass 1.0 kg
 body "Slides from 800"
-  x (0.0 m, 0.77832 m)
-  v (sqrt(2 * pull * 800 * punto), 0.0 m/s)
+  place (0.0 m, 0.77832 m)
+  velocity (sqrt(2 * pull * 800 * punto), 0.0 m/s)
   mass 1.0 kg
 body "Slides from 600"
-  x (0.0 m, 0.77832 m)
-  v (sqrt(2 * pull * 600 * punto), 0.0 m/s)
+  place (0.0 m, 0.77832 m)
+  velocity (sqrt(2 * pull * 600 * punto), 0.0 m/s)
   mass 1.0 kg
 body "Slides from 300"
-  x (0.0 m, 0.77832 m)
-  v (sqrt(2 * pull * 300 * punto), 0.0 m/s)
+  place (0.0 m, 0.77832 m)
+  velocity (sqrt(2 * pull * 300 * punto), 0.0 m/s)
   mass 1.0 kg
 body "Rolls from 1000"
-  x (0.0 m, 0.77832 m)
-  v (sqrt(10 / 7 * pull * 1000 * punto), 0.0 m/s)
+  place (0.0 m, 0.77832 m)
+  velocity (sqrt(10 / 7 * pull * 1000 * punto), 0.0 m/s)
   mass 1.0 kg
 body "Rolls from 828"
-  x (0.0 m, 0.77832 m)
-  v (sqrt(10 / 7 * pull * 828 * punto), 0.0 m/s)
+  place (0.0 m, 0.77832 m)
+  velocity (sqrt(10 / 7 * pull * 828 * punto), 0.0 m/s)
   mass 1.0 kg
 body "Rolls from 800"
-  x (0.0 m, 0.77832 m)
-  v (sqrt(10 / 7 * pull * 800 * punto), 0.0 m/s)
+  place (0.0 m, 0.77832 m)
+  velocity (sqrt(10 / 7 * pull * 800 * punto), 0.0 m/s)
   mass 1.0 kg
 body "Rolls from 600"
-  x (0.0 m, 0.77832 m)
-  v (sqrt(10 / 7 * pull * 600 * punto), 0.0 m/s)
+  place (0.0 m, 0.77832 m)
+  velocity (sqrt(10 / 7 * pull * 600 * punto), 0.0 m/s)
   mass 1.0 kg
 body "Rolls from 300"
-  x (0.0 m, 0.77832 m)
-  v (sqrt(10 / 7 * pull * 300 * punto), 0.0 m/s)
+  place (0.0 m, 0.77832 m)
+  velocity (sqrt(10 / 7 * pull * 300 * punto), 0.0 m/s)
   mass 1.0 kg
 
 watch w1: "Slides from 1000".y reaches 0.0 m

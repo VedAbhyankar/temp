@@ -2,4 +2,4 @@ scene "Example"
 body Wheel
   mass 2 kg
   shape disc 0.3 m
-  omega 90 deg
+  angular_velocity 90 deg

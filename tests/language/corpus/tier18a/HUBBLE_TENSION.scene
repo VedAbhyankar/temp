@@ -11,20 +11,20 @@ integrator velocity_verlet
 gravitation off
 
 body "SH0ES near"
-  x (-3.085677581491367e+24 m (exactly), 0.0 m)
-  v (-7304000.0 m/s, 0.0 m/s)
+  place (-3.085677581491367e+24 m (exactly), 0.0 m)
+  velocity (-7304000.0 m/s, 0.0 m/s)
   mass 1.0 kg
 body "SH0ES far"
-  x (-3.0856775814913673e+25 m (exactly), 0.0 m)
-  v (-73040000.0 m/s, 0.0 m/s)
+  place (-3.0856775814913673e+25 m (exactly), 0.0 m)
+  velocity (-73040000.0 m/s, 0.0 m/s)
   mass 1.0 kg
 body "Planck near"
-  x (3.085677581491367e+24 m (exactly), 0.0 m)
-  v (6735999.999999999 m/s (exactly), 0.0 m/s)
+  place (3.085677581491367e+24 m (exactly), 0.0 m)
+  velocity (6735999.999999999 m/s (exactly), 0.0 m/s)
   mass 1.0 kg
 body "Planck far"
-  x (3.0856775814913673e+25 m (exactly), 0.0 m)
-  v (67360000.0 m/s, 0.0 m/s)
+  place (3.0856775814913673e+25 m (exactly), 0.0 m)
+  velocity (67360000.0 m/s, 0.0 m/s)
   mass 1.0 kg
 
 stop at 4.580875269434928e+17 s
