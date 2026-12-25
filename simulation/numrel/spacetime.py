@@ -114,7 +114,7 @@ class Spacetime:
 
     def add_field(self, theory, initial):
         """A field from its action: theory is a physics.relativity.general.numerical.action.FieldTheory; initial maps
-        each component (and optionally its momentum density 'pi_<name>') to a function of (x, y, z)."""
+        each component (and optionally its momentum per unit proper volume 'Pi_<name>' = pi / sqrt(gamma)) to a function of (x, y, z)."""
         self.fields.append((theory, initial))
 
     # ---- checks ------------------------------------------------------------------------------------------------------
@@ -211,25 +211,23 @@ class Spacetime:
         moving = any(any(h.momentum) or any(h.spin) for h in self.holes)
         if self.fields:
             for theory, initial in self.fields:
-                if any(k.startswith("pi_") for k in initial) and not self.allow_unsolved_momentum:
+                if any(k.startswith("Pi_") for k in initial) and not self.allow_unsolved_momentum:
                     raise NumericalRelativityError("NR5", "a field's starting momentum makes S_i nonzero, and the "
                                                           "momentum constraint is solved only for S_i = 0; pass "
                                                           "allow_unsolved_momentum=True to start with its violation")
                 self.matter.initial(self, theory, initial)
-            rho, drho = _doubles(self.npt), _doubles(self.npt)
-            psi = [0.0] * self.npt
+            rho, drho, scaled = _doubles(self.npt), _doubles(self.npt), _doubles(self.npt)
             eps = 1e-6
+            L.nr_drho.argtypes = [ctypes.POINTER(ctypes.c_double)] * 4 + [ctypes.c_double, ctypes.POINTER(ctypes.c_double)]
+            L.nr_scale_u.argtypes = [ctypes.POINTER(ctypes.c_double)] * 2 + [ctypes.c_double, ctypes.POINTER(ctypes.c_double)]
             for it in range(30):
                 L.nr_puncture_state(self.U, ctypes.c_int(n), m, pos, mom, spin, self.u)
                 L.nr_matter_sources(self.U, self.W)
-                rho0 = self.SRC[0:self.npt]
-                scaled = _doubles(self.npt, [ui * (1 + eps) + pb * eps for ui, pb in zip(self.u, psibl)])
+                ctypes.memmove(rho, self.SRC, 8 * self.npt)
+                L.nr_scale_u(self.u, psibl, eps, scaled)
                 L.nr_puncture_state(self.U, ctypes.c_int(n), m, pos, mom, spin, scaled)
                 L.nr_matter_sources(self.U, self.W)
-                for p in range(self.npt):
-                    ps = psibl[p] + self.u[p]
-                    rho[p] = rho0[p]
-                    drho[p] = (self.SRC[p] - rho0[p]) / (ps * eps)
+                L.nr_drho(rho, self.SRC, psibl, self.u, eps, drho)
                 res = L.nr_solve_hamiltonian(AA, psibl, self.u, rho, drho, 1, 4000, ctypes.c_double(1e-11))
                 self.initial_residual = res
                 if res < 1e-10:

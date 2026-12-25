@@ -8,7 +8,7 @@
   gauge conditions; the equations the C kernels implement, each term derived.
 - initial_data.py: the constraints and their solution for black holes (punctures, Bowen-York) and fields.
 
-Derivation: docs/notes/tier_notes/tier15d.md, "Numerical relativity", and the module docstrings.
+Derivation: docs/notes/tier_notes/tier15d_numerical_relativity.md and the module docstrings.
 """
 
 TIER = (15, "d")  # the tier that introduced this package

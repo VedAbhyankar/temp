@@ -57,6 +57,7 @@ static inline double lap2(const double *f, long p, const int *ix) {
 /* ghost values of a scalar: reflection on symmetry faces; on outer faces the fall-off u ~ C / r (Robin) */
 static void scalar_ghosts(double *f) {
   for (int a = 0; a < 3; a++) {
+    if (CARTOON && a == 1) continue;
     for (long p = 0; p < NPT; p++) {
       int ix[3]; index_of(p, ix);
       if (SYM[a] && ix[a] < NG) {
@@ -84,6 +85,20 @@ static void scalar_ghosts(double *f) {
       double r = 0.0, rq = 0.0;
       for (int a = 0; a < 3; a++) { r += XC[a][ix[a]] * XC[a][ix[a]]; rq += XC[a][jx[a]] * XC[a][jx[a]]; }
       f[p] = f[q] * sqrt(rq / r);
+    }
+  }
+  if (CARTOON) {   /* the planes y != 0 by rotation: a scalar keeps its value at rho = sqrt(x^2 + y^2) */
+    int j0 = NX[1] / 2;
+    for (long p = 0; p < NPT; p++) {
+      int ix[3]; index_of(p, ix);
+      if (ix[1] == j0) continue;
+      double x = XC[0][ix[0]], y = XC[1][ix[1]], rho = sqrt(x * x + y * y);
+      double fi = frac_index(0, rho);
+      int b = (int)floor(fi) - 2; if (b < 0) b = 0; if (b > NX[0] - 6) b = NX[0] - 6;
+      double t = fi - b, s = 0.0;
+      long row = (long)ix[2] * STR[2] + (long)j0 * STR[1] + b;
+      for (int l = 0; l < 6; l++) { double ww = 1.0; for (int m = 0; m < 6; m++) if (m != l) ww *= (t - m) / (double)(l - m); s += ww * f[row + l]; }
+      f[p] = s;
     }
   }
 }
@@ -190,4 +205,15 @@ void nr_matter_sources(double *U, double *R) {
   nr_symmetry(U);
   memset(SRC, 0, sizeof(double) * 10 * NPT);
   if (NMAT > 0) matter_all(U, R, SRC, NPT, NX, NG, STR, J1, J2);
+}
+
+/* d rho / d psi by the difference quotient of two evaluations, psi = psibl + u and psi (1 + eps) */
+void nr_drho(const double *rho0, const double *rho1, const double *psibl, const double *u, double eps, double *drho) {
+  #pragma omp parallel for schedule(static)
+  for (long p = 0; p < NPT; p++) drho[p] = (rho1[p] - rho0[p]) / ((psibl[p] + u[p]) * eps);
+}
+/* v = u (1 + eps) + psibl eps: the correction whose psi is psi (1 + eps) */
+void nr_scale_u(const double *u, const double *psibl, double eps, double *v) {
+  #pragma omp parallel for schedule(static)
+  for (long p = 0; p < NPT; p++) v[p] = u[p] * (1.0 + eps) + psibl[p] * eps;
 }

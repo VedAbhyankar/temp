@@ -30,6 +30,13 @@ step below is done by the symbolic derivative of mathematics.symbolic, exactly:
    g_00 = -alpha^2 + gamma_ij beta^i beta^j move with gamma_ij, and gamma^i_mu T^mu nu gamma^j_nu with gamma^i_0 = beta^i
    is the same sum.
 
+5. The momenta evolved as scalars. pi_a is a density (weight one: pi = sqrt(gamma) Pi), and inside a forming horizon
+   sqrt(gamma) grows by orders of magnitude, so the grid carries Pi_a = pi_a / sqrt(gamma) instead. With
+   d_t ln sqrt(gamma) = -alpha K + d_k beta^k + beta^k d_k ln sqrt(gamma) (the trace of d_t gamma_ij) and
+   d_k pi = sqrt(gamma)(d_k Pi + Pi d_k ln sqrt(gamma)), d_k ln sqrt(gamma) = gamma^ab d_k gamma_ab / 2:
+       d_t Pi_a = (d_t pi_a) / sqrt(gamma) - Pi_a (-alpha K + d_k beta^k + beta^k d_k ln sqrt(gamma)),
+   every expression of rules 3 and 4 with pi and its derivatives so replaced (`scalar_form`).
+
 The C of these expressions is written by simulation/numrel/emit.py; the gravity they feed is gravity.py's.
 """
 
@@ -144,6 +151,30 @@ class FieldTheory:
         for (i, j) in PAIRS:
             terms = [S.multiply(g(i, a), g(j, bb), S_up[(min(a, bb), max(a, bb))]) for a in range(3) for bb in range(3)]
             self.S_ij.append(S.add(*terms))
+        self.scalar_form()
+
+    def scalar_form(self):
+        """Rule 5: the equations in Pi = pi / sqrt(gamma); self.rhs_s, rho_s, S_down_s, S_ij_s."""
+        c = Context()
+        dln = [S.multiply(S.number(S.rational(1, 2)), S.add(*[S.multiply(c.ginv(a, b), v(f"d{AXES[k]}_g_" + pair(a, b)))
+                                                               for a in range(3) for b in range(3)])) for k in range(3)]
+        table = {}
+        for f in self.dynamical:
+            table["pi_" + f] = S.multiply(c.sqrtg, v("Pi_" + f))
+            for k in range(3):
+                table[f"d{AXES[k]}_pi_" + f] = S.multiply(c.sqrtg, S.add(v(f"d{AXES[k]}_Pi_" + f),
+                                                                       S.multiply(v("Pi_" + f), dln[k])))
+        sub = lambda e: S.substitute(e, table)
+        self.rhs_s = {}
+        rate = S.add(S.negate(S.multiply(c.alpha, v("trK"))), *[v(f"d{AXES[k]}_beta_{AXES[k]}") for k in range(3)],
+                     *[S.multiply(c.beta(k), dln[k]) for k in range(3)])
+        for f in self.dynamical:
+            self.rhs_s[f] = sub(self.rhs[f])
+            self.rhs_s["Pi_" + f] = S.subtract(S.multiply(S.power(c.sqrtg, (-1, 1)), sub(self.rhs["pi_" + f])),
+                                               S.multiply(v("Pi_" + f), rate))
+        self.rho_s = sub(self.rho)
+        self.S_down_s = [sub(e) for e in self.S_down]
+        self.S_ij_s = [sub(e) for e in self.S_ij]
 
 
 def _invert(M, name):

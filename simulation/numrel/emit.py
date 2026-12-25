@@ -66,7 +66,7 @@ class MatterCode:
         for th in theories:
             self.offset[th.name] = NGRAV + len(self.names)
             for f in th.dynamical:
-                for n in (f, "pi_" + f):
+                for n in (f, "Pi_" + f):
                     self.names.append(n)
                     self.far.append(th.far.get(n, 0.0))
                     self._parity[n] = (th, f)
@@ -102,6 +102,7 @@ class MatterCode:
                 "    (void)dchi; (void)dgt; (void)dal; (void)dbe; (void)gtu;"]
         decl = {}
         decl["alpha"] = "U[ALPHA * NPT + p]"
+        decl["trK"] = "U[TRK * NPT + p]"
         decl["sqrtg"] = "sqrt(det) * pow(chi, -1.5)"
         for i in range(3):
             decl["beta_" + AX[i]] = f"U[(BETAX + {i}) * NPT + p]"
@@ -116,7 +117,7 @@ class MatterCode:
         for th in self.theories:
             base = self.offset[th.name]
             for n_off, f in enumerate(th.dynamical):
-                for kk, n in enumerate((f, "pi_" + f)):
+                for kk, n in enumerate((f, "Pi_" + f)):
                     vi = base + 2 * n_off + kk
                     decl[n] = f"U[{vi}L * NPT + p]"
                     for k in range(3):
@@ -131,7 +132,7 @@ class MatterCode:
                                 decl[nm] = (f"(J1[{a}][ix[{a}]] * J1[{b}][ix[{b}]] * "
                                             f"d11(U + {vi}L * NPT, p, STR[{a}], STR[{b}]))")
         for th in self.theories:
-            exprs = [th.rhs[k] for k in th.rhs] + [th.rho] + th.S_down + th.S_ij
+            exprs = [th.rhs_s[k] for k in th.rhs_s] + [th.rho_s] + th.S_down_s + th.S_ij_s
             used = set()
             for e in exprs:
                 used |= S.variables(e)
@@ -142,14 +143,14 @@ class MatterCode:
                 out.append(f"      const double {_cname(sym)} = {decl[sym]};")
             base = self.offset[th.name]
             for n_off, f in enumerate(th.dynamical):
-                for kk, n in enumerate((f, "pi_" + f)):
+                for kk, n in enumerate((f, "Pi_" + f)):
                     vi = base + 2 * n_off + kk
-                    out.append(f"      R[{vi}L * NPT + p] = {c_expr(th.rhs[n], _cname)};")
-            out.append(f"      SRC[p] += {c_expr(th.rho, _cname)};")
+                    out.append(f"      R[{vi}L * NPT + p] = {c_expr(th.rhs_s[n], _cname)};")
+            out.append(f"      SRC[p] += {c_expr(th.rho_s, _cname)};")
             for i in range(3):
-                out.append(f"      SRC[{1 + i}L * NPT + p] += {c_expr(th.S_down[i], _cname)};")
+                out.append(f"      SRC[{1 + i}L * NPT + p] += {c_expr(th.S_down_s[i], _cname)};")
             for a in range(6):
-                out.append(f"      SRC[{4 + a}L * NPT + p] += {c_expr(th.S_ij[a], _cname)};")
+                out.append(f"      SRC[{4 + a}L * NPT + p] += {c_expr(th.S_ij_s[a], _cname)};")
             out.append("    }")
         out += ["  }", "}"]
         return "\n".join(out)
@@ -160,7 +161,7 @@ class MatterCode:
         X = [a.x for a in st.axes]
         nx = st.nx
         for n_off, f in enumerate(theory.dynamical):
-            for kk, n in enumerate((f, "pi_" + f)):
+            for kk, n in enumerate((f, "Pi_" + f)):
                 fn = initial.get(n)
                 if fn is None:
                     continue
