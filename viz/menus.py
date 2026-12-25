@@ -110,6 +110,11 @@ class Menus:
             "A square of starting states about the selected body's start, carried by the "
             "integrator's map step by step beside the scene, its area read at every stage (A5.44)",
         )  # fmt: skip
+        self.phase_portrait_action = a(
+            "Phase portrait (q, p) with its flow", self._set_phase_portrait, None, True, False,
+            "One panel a degree of freedom: the run's path in (q, p) with arrows in time, the flow of the "
+            "equations, the fixed points and the separatrices (world.py phase draws the same)",
+        )  # fmt: skip
         self.equal_arrows_action = a("Arrows of one length, size by shade", self.set_equal_arrows,
                                      None, True, False)  # fmt: skip
         self.vector_field_action = a(
@@ -150,7 +155,7 @@ class Menus:
             self.relative_velocity_action, self.velocity_action,
             self.acceleration_action, self.force_arrows_action, self.orbit_action,
             self.components_action,
-            self.time_graphs_action, self.patch_action, self.equal_arrows_action, None, self.calculator_action, self.ranges_action,
+            self.time_graphs_action, self.patch_action, self.phase_portrait_action, self.equal_arrows_action, None, self.calculator_action, self.ranges_action,
             self.values_action, None, self.vector_field_action, self.potential_field_action,
             None, self.strobe_action, self.vertical_action, self.side_views_action,
         ]  # fmt: skip
@@ -379,8 +384,16 @@ class Menus:
             self.graph_tabs.setCurrentWidget(self.error_graph)
         if "compare steps" in chosen:  # the drawer's Compare: the run again at other step sizes
             self.panels.open("Compare")
-        # A2: a program's `show phase_portrait` or `show section` gives that panel the phase view's whole area
-        self.phase_view.panel = next((name for name in ("phase portrait", "section") if name in chosen), None)
+        # A2: a program's `show section` gives that panel the phase view's whole area; `show phase_portrait`, for every
+        # program, the directed phase diagram (viz.phase_diagram_view)
+        self.phase_view.panel = "section" if "section" in chosen else None
+        self.phase_portrait_action.setChecked("phase portrait" in chosen)
+
+    def _set_phase_portrait(self, shown):
+        """Show the directed phase diagram in place of the view, or the view again."""
+        self.phase_portrait_action.setChecked(bool(shown))
+        self.phase_diagram_view._model = None
+        self.refresh()
 
     def set_force_shown(self, name, shown):
         """Show a force by name ("net force" for the net force), or hide it, in every view that

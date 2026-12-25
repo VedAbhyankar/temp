@@ -7,7 +7,9 @@ width and a colour at each place, drawn facing the eye and added to the light), 
 renderer reads nothing of the scene and computes no physics; frame() returns a QImage the film's overlays are
 painted on. Sizes are in scene units (the film chooses them; the wire film uses micrometres).
 
-The glow, the bloom, the depth of field and the grain are pictures; the numbers a film shows are read from the run.
+By default (`physical`) the frame is linear radiance shown by one stated curve, with no bloom, depth of field,
+vignette or grain, and the sky is the caller's (black for space): no stars, haze or grid are added. The older path
+(ACES, bloom, depth of field, vignette, grain) stays for films that ask for it.
 """
 
 import math
@@ -26,6 +28,7 @@ GL_COLOR_BUFFER_BIT, GL_DEPTH_BUFFER_BIT = 0x4000, 0x0100
 GL_LINEAR, GL_CLAMP_TO_EDGE = 0x2601, 0x812F
 GL_TEXTURE_MIN_FILTER, GL_TEXTURE_MAG_FILTER, GL_TEXTURE_WRAP_S, GL_TEXTURE_WRAP_T = 0x2801, 0x2800, 0x2802, 0x2803
 GL_RGBA16F, GL_RGBA8 = 0x881A, 0x8058
+FILM_EXPOSURE = 3.0  # the exposure of a film drawn in albedo-like colours: Y = 0.3 shows at 0.47 (Reinhard)
 FAR = 4000.0  # the depth written for the sky, scene units
 
 HEADER = "#version 410 core\n"
@@ -97,14 +100,15 @@ void main() { vW = pos; vN = nrm; vC = col; vec4 v = view * vec4(pos, 1.0); vDep
 MESH_FS = HEADER + """
 in vec3 vN; in vec3 vW; in vec4 vC; in float vDepth;
 uniform vec3 eye; uniform vec3 sun; uniform vec3 sunColour; uniform vec3 skyColour; uniform vec3 groundColour;
-uniform vec3 fogColour; uniform float fogFar; out vec4 o;
+uniform vec3 fogColour; uniform float fogFar; uniform float rimShare; out vec4 o;
 void main() {
+  if (vC.a < 0.0) { o = vec4(vC.rgb, vDepth); return; }  // an emitter: its radiance as given, unlit
   vec3 n = normalize(vN); vec3 V = normalize(eye - vW);
   if (dot(n, V) < 0.0) n = -n;
   vec3 L = normalize(sun); float diff = max(dot(n, L), 0.0);
   float spec = pow(max(dot(n, normalize(L + V)), 0.0), 40.0) * 0.25;
   vec3 ambient = mix(groundColour, skyColour, 0.5 + 0.5 * n.y);
-  float rim = pow(1.0 - max(dot(n, V), 0.0), 4.0) * 0.15;
+  float rim = pow(1.0 - max(dot(n, V), 0.0), 4.0) * rimShare;
   vec3 c = vC.rgb * (ambient + sunColour * diff) + sunColour * spec + skyColour * rim;
   c += vC.rgb * vC.a;
   float f = 1.0 - exp(-vDepth / fogFar);
@@ -116,12 +120,8 @@ out vec2 uv;
 void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); uv = p; gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }"""
 SKY_FS = HEADER + """
 in vec2 uv; uniform float far; uniform vec3 top; uniform vec3 bottom; out vec4 o;
-float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 void main() {
-  vec3 c = mix(bottom, top, smoothstep(0.0, 1.0, uv.y));
-  float r = length(uv - vec2(0.5, 0.55)); c *= 1.0 - 0.35 * r;
-  vec2 cell = floor(uv * vec2(480.0, 270.0)); float s = h(cell);
-  if (s > 0.9965) c += vec3(0.5, 0.55, 0.7) * (s - 0.9965) * 250.0 * h(cell + 7.0);
+  vec3 c = mix(bottom, top, uv.y);  // the sky the caller states: no stars, no haze
   o = vec4(c, far);
 }"""
 DOWN_FS = HEADER + """
@@ -154,11 +154,16 @@ void main() {
 FINAL_FS = HEADER + """
 in vec2 uv; uniform sampler2D scene; uniform sampler2D blur; uniform sampler2D bloom;
 uniform float focus; uniform float range; uniform float bokeh; uniform float exposure; uniform float strength;
-uniform float vignette; uniform float seed; uniform float fade; out vec4 o;
+uniform float vignette; uniform float seed; uniform float fade; uniform float physical; out vec4 o;
 vec3 aces(vec3 x) { return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
 float h(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233)) + seed) * 43758.5453); }
+vec3 srgb(vec3 v) { return mix(12.92 * v, 1.055 * pow(v, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, v)); }
 void main() {
   vec4 s = texture(scene, uv); vec4 b = texture(blur, uv);
+  if (physical > 0.5) {  // linear sRGB radiance times the exposure; Reinhard's curve on luminance; gamut clip; sRGB
+    vec3 l = s.rgb * exposure; float y = max(dot(l, vec3(0.2126, 0.7152, 0.0722)), 1e-9);
+    o = vec4(srgb(clamp(l * (1.0 / (1.0 + y)), 0.0, 1.0)) * fade, 1.0); return;
+  }
   float depth = min(s.a, b.a + 0.0);
   float coc = clamp(abs(s.a - focus) / range, 0.0, 1.0) * bokeh;
   vec3 c = mix(s.rgb, b.rgb, coc);
@@ -417,7 +422,7 @@ class Renderer:
         gl.glClearColor(0.0, 0.0, 0.0, FAR)
         gl.glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT)
         view, proj = camera.view(), camera.projection(w / h)
-        top, bottom = sky or ((0.010, 0.016, 0.040), (0.030, 0.026, 0.060))
+        top, bottom = sky or ((0.0, 0.0, 0.0), (0.0, 0.0, 0.0))  # space: black, unless the caller states a sky
         gl.glDisable(GL_DEPTH_TEST)
         program = self.programs["sky"]
         program.bind()
@@ -448,7 +453,7 @@ class Renderer:
             self.sphere_vao.release()
         if mesh:
             lit = {"sun": (0.4, 0.8, 0.45), "sunColour": (1.0, 0.9, 0.8), "skyColour": (0.25, 0.3, 0.45),
-                   "groundColour": (0.08, 0.07, 0.07), "fogColour": (0.05, 0.06, 0.12), "fogFar": 400.0}
+                   "groundColour": (0.08, 0.07, 0.07), "fogColour": (0.05, 0.06, 0.12), "fogFar": 400.0, "rimShare": 0.15}
             lit.update(light or {})
             raw = mesh.tobytes()
             program = self.programs["mesh"]
@@ -457,7 +462,7 @@ class Renderer:
             program.setUniformValue("proj", proj)
             program.setUniformValue("eye", QVector3D(*camera.eye))
             for name, value in lit.items():
-                if name == "fogFar":
+                if name in ("fogFar", "rimShare"):
                     program.setUniformValue1f(name, float(value))
                 else:
                     program.setUniformValue(name, QVector3D(*value))
@@ -534,9 +539,12 @@ class Renderer:
         gl.glDrawArrays(GL_TRIANGLES, 0, 3)
         self.quad.release()
 
-    def finish(self, focus=60.0, range_=60.0, bokeh=0.0, exposure=1.0, bloom=0.9, vignette=0.6, fade=1.0):
+    def finish(self, focus=60.0, range_=60.0, bokeh=0.0, exposure=1.0, bloom=0.9, vignette=0.6, fade=1.0, physical=True):
         """Resolve, bloom, depth of field and tone map; the frame as a QImage (RGB32). `focus` and `range_` are in
-        scene units of depth from the eye; `bokeh` the blur's share at full defocus (0: none)."""
+        scene units of depth from the eye; `bokeh` the blur's share at full defocus (0: none). `physical`: the buffer
+        holds linear sRGB radiance; it is scaled by `exposure`, mapped by Reinhard's curve on luminance,
+        L / (1 + Y) (Reinhard et al., ACM TOG 21, 267, 2002, eq. 3), clipped to the display's gamut and encoded by
+        the sRGB transfer function, with no bloom, depth of field, vignette or grain."""
         gl = self.gl
         QOpenGLFramebufferObject.blitFramebuffer(self.hdr, self.msaa)
         gl.glDisable(GL_DEPTH_TEST)
@@ -563,7 +571,8 @@ class Renderer:
         self._pass(self.programs["final"], self.ldr,
                    [("scene", self.hdr.texture()), ("blur", self.blurs[-1].texture()), ("bloom", self.blooms[0].texture())],
                    focus=focus, range=range_, bokeh=bokeh, exposure=exposure, strength=bloom, vignette=vignette,
-                   seed=random.random() * 100.0 if self.frame_number else 0.0, fade=fade)  # fmt: skip
+                   seed=random.random() * 100.0 if self.frame_number else 0.0, fade=fade,
+                   physical=1.0 if physical else 0.0)  # fmt: skip
         gl.glFinish()
         return self.ldr.toImage().convertToFormat(QImage.Format.Format_RGB32)
 

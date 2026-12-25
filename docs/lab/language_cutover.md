@@ -1007,3 +1007,109 @@ In the other order, the program sets the step before the bodies, and the preset 
 | HIGGS_KAPPA_SWEEP | the same at kappa = 3 | -111.8 | disagree: past the tree level |
 | PHI4_CRITICAL_COUPLING | the Ising limit kappa_c = 0.440687, against 0.677156 +- 0.0027 | -87.9 | disagree: lambda is finite |
 | HIGGS_ELITZUR_ZERO | the gauge-variant one-point function is 0 | +0.1, -0.6 | agree |
+
+## Tier 17d: the Standard Model as calculators (2026-12-15, decision A12.9)
+
+`tools/migrate.py` writes the 6 programs whole. Parity (`--action`, to the stop): 6 equal.
+
+| program | evidence row | z | the theory's side |
+|---|---|---|---|
+| COUNTING_NEUTRINOS | the invisible width at three kinds, tree level | -0.3 | agree |
+| COUNTING_NEUTRINOS | N_nu = 3, against 2.98772 +- 0.008 | +1.5 | agree |
+| FIRST_ROW_UNITARITY | 1, against the first row's sum 0.998363 +- 0.00073 | +2.2 | agree |
+
+## Tier 18a: the Friedmann equations from the minisuperspace action (2026-12-15, decision A12.10)
+
+`tools/migrate.py` writes the 7 programs whole with the rows `universe` and `comoving_galaxy`.
+
+| verdict (`--action`, to the stop) | programs | difference |
+|---|---|---|
+| equal | 2 | AGE_OF_THE_UNIVERSE, SUPERNOVAE_ACCELERATE |
+| equal in another order of calls | 5 | the program sets the step before the universe or the hosts |
+
+| program | parameter | value | the tree's edge |
+|---|---|---|---|
+| EXPANDING_LAMBDA_HALF | a_ddot / a by differences, against the Euler-Lagrange equation | 1.191360e-36 1/s^2 | share 2.8e-7, the error of the differences |
+| EXPANDING_LAMBDA_HALF | Omega_Lambda / (Omega_m a^-3) now | 1.0 | above 1/2: Lambda drives the acceleration (q = -0.25) |
+| EXPANDING_EINSTEIN_DE_SITTER | a_ddot / a, against the Euler-Lagrange equation | -2.382721e-36 1/s^2 | share 2.5e-7; q = 0.5 |
+| AGE_OF_THE_UNIVERSE | v / c of the far host | 0.4494 | the flow is not Newtonian motion there |
+| AGE_OF_THE_UNIVERSE | Einstein-de Sitter's age 2 / (3 H0) | -7.3 sigma | disagree |
+| AGE_OF_THE_UNIVERSE | flat Lambda-CDM at Planck's parameters | +0.6 sigma | agree |
+
+## Tiers 18b to 18d: the first minutes, recombination and growth (2026-12-15, decision A12.11)
+
+Tier 18b has no presets. `tools/migrate.py` writes the 2 + 2 programs of 18c and 18d whole. Parity (`--action`, to the
+stop): 4 equal.
+
+| program | parameter | value | the tree's edge |
+|---|---|---|---|
+| RECOMBINATION_SAHA | Saha's z of x_e = 1/2 | 1369.06 | 279 above Planck's z_* = 1089.92: equilibrium fails, a rate law takes over |
+| GROWTH_BASE | D(0.5), with D(1) = 1 | 0.606706 | Einstein-de Sitter's 0.5: Lambda slows the growth |
+| GROWTH_BASE | f at a = 0.5 | 0.87658 | Linder's fit 0.87606, share 6.0e-4 |
+| JEANS_DECOUPLING | the Jeans length before z_* | 1.293 Mpc | c_s / c = 0.453: pressure holds the baryons |
+| JEANS_DECOUPLING | the Jeans length after z_* | 55.1 pc | the adiabatic gas |
+| all four | v / c of the far host | 0.0022 | Newton's flow within 1e-2 |
+
+## Tier 19: stars by their variational principle (2026-12-15, decision A12.12)
+
+`tools/migrate.py` writes the 3 programs whole. Parity (`--action`, to the stop): 3 equal.
+
+| program | parameter | value | the tree's edge |
+|---|---|---|---|
+| SUN_AS_A_POLYTROPE | n = 3: rho_c / rho_mean, T_c | 54.18, 1.2026e7 K | bound for n < 5 |
+| SUN_AS_A_POLYTROPE | n = 1.5: rho_c / rho_mean, T_c | 5.99, 7.58e6 K | bound for n < 5 |
+| EDDINGTON_LIMIT | L_sun / L_Edd | 2.61e-5 | gravity holds the gas |
+| EDDINGTON_LIMIT | L / L_Edd at 100 solar masses | 0.26 | the balance ends at 1 (an illustrative L) |
+| BALMER_PEAK | T of the peak of the n = 2 share | 9870 K | below the limit of A19.3 near 11 200 K |
+
+## Programs on the action form, per tier (2026-12-15)
+
+"Whole" is a program with no `# not yet:` line and no error from the checker. "Action form" is a whole program that
+`action.through` lowers through the IR. The figures come from the corpus, tests/language/corpus.
+
+| tier | programs | whole | action form |
+|---|---|---|---|
+| 0 | 42 | 42 | 41 |
+| 1 | 52 | 52 | 50 |
+| 2 | 26 | 26 | 26 |
+| 3 | 22 | 22 | 22 |
+| 4 | 33 | 33 | 33 |
+| 5 | 64 | 64 | 60 |
+| 6 | 18 | 18 | 18 |
+| 7 | 22 | 22 | 22 |
+| 8 | 23 | 23 | 23 |
+| 9 | 33 | 23 | 23 |
+| 10 | 11 | 1 | 0 |
+| 11a | 24 | 24 | 24 |
+| 11b | 6 | 6 | 6 |
+| 11c | 13 | 13 | 13 |
+| 11d | 23 | 23 | 23 |
+| 12 | 52 | 52 | 52 |
+| 13a | 22 | 22 | 22 |
+| 13b | 17 | 17 | 16 |
+| 14a | 7 | 7 | 7 |
+| 14b | 17 | 17 | 17 |
+| 14c | 4 | 4 | 4 |
+| 14d | 4 | 4 | 4 |
+| 14e | 9 | 9 | 9 |
+| 15a | 2 | 2 | 2 |
+| 15b | 2 | 2 | 2 |
+| 15c | 2 | 2 | 2 |
+| 15d | 3 | 3 | 3 |
+| 16a | 5 | 5 | 5 |
+| 16b | 3 | 3 | 3 |
+| 16c | 2 | 2 | 2 |
+| 17a | 1 | 1 | 1 |
+| 17b | 5 | 5 | 5 |
+| 17c | 7 | 7 | 7 |
+| 17d | 6 | 6 | 6 |
+| 18a | 7 | 7 | 7 |
+| 18b | 0 | 0 | 0 |
+| 18c | 2 | 2 | 2 |
+| 18d | 2 | 2 | 2 |
+| 19 | 3 | 3 | 3 |
+| all | 596 | 576 | 567 |
+
+Tier 10 is the catalogue of systems (decision A8.7). 10 of its 11 programs wait for rows, and the IR does not lower
+the other. In Tiers 0, 1, 5 and 13b, 8 whole programs hold a part that the IR does not hold. In Tier 9, 10 programs
+wait for rows. Tier 18b has no presets.

@@ -278,12 +278,12 @@ The theory
   interaction  action at a distance (A5.1)
   motion       stationary action (A10.1)
 Symmetries and what they keep (Noether)
-  body       symmetry               verdict                              keeps                             start  stop        drift  note
-  the world  shift in time          promised A10.6 + Rayleigh breaks it  nothing: E falls, Rayleigh force  0.16   4.97779e-5  1      -
-  the world  translation along x    broken                               not p_x                           -      -           -      -
-  the world  translation along y    broken                               not p_y                           -      -           -      -
-  the world  turn about the anchor  evidence A10.13                      J (angular momentum)              0      -0          abs 0  -
-  the world  Rayleigh work          non-variational                      E                                 0.16   4.97779e-5  -      E falls 0.15995 J; int 2R dt = 0.15995 J (trapezoid, 400 states)
+  body       symmetry               verdict                              keeps                                                     start  stop        drift  note
+  the world  shift in time          promised A10.6 + Rayleigh breaks it  nothing: dE/dt = -2R, Rayleigh force (E falls for b > 0)  0.16   4.97779e-5  1      -
+  the world  translation along x    broken                               not p_x                                                   -      -           -      -
+  the world  translation along y    broken                               not p_y                                                   -      -           -      -
+  the world  turn about the anchor  evidence A10.13                      J (angular momentum)                                      0      -0          abs 0  -
+  the world  Rayleigh work          non-variational                      E                                                         0.16   4.97779e-5  -      E falls 0.15995 J; int 2R dt = 0.15995 J (trapezoid, 400 states)
 The framework's invariance
   body       Galilean  breaks                note
   the world  no        translations, boosts  anchor held fixed; idealization, small parameter m/M
@@ -416,9 +416,9 @@ stop at 3 s
 <!-- run: theory --map 09_probe.scene -->
 ```console
 $ python tools/world.py theory --map tests/language/tutorial/09_probe.scene
-subsystem  theory                from s  to s  margin at end
-Probe      newtonian             0       0.6   0.9986 (v/c)
-Probe      special_relativistic  0.6     3     8.79e+51 (hbar t/(m L^2))
+subsystem  theory                from s  to s  margin at end              model error
+Probe      newtonian             0       0.6   0.9986 (v/c)               0.01 (v/c, first omitted term)
+Probe      special_relativistic  0.6     3     8.79e+51 (hbar t/(m L^2))  9.72e-53 (hbar t/(m L^2), first omitted term)
 crossing    Probe at t 0.599586 s                          step 0.599..0.6 s  estimate
 edge        newtonian -> special_relativistic              v/c 0.2001
 correction  0.01001                                        share 0.01         margin 1.002 -> 0.9986
@@ -444,6 +444,41 @@ probe below c. At 3 s it moves at 0.707 c, the exact value for a constant force.
 | `dissipation NAME EXPR` | a Rayleigh function, a power | E440, E441 |
 
 An expression names particles (their places), `P.v` (a velocity), `P.x` and `P.v.y` (components), anchors, coordinates and `t`. Its functions are `distance`, `dot`, `norm`, `sin`, `cos`, `sqrt`, `exp` and `log`. Any other name is E440 or E447. A negative mass makes the kinetic term indefinite and the energy unbounded below. The world is then ill-posed, and E446 refuses it. A program that bends A2.2 can run it: `worlds/action/NEGATIVE_MASS.scene` does this to show the runaway.
+
+## The phase diagram
+
+The command `phase` runs a program and draws its phase diagram. The diagram has one panel for each degree of freedom.
+The horizontal axis is the coordinate q. The vertical axis is the momentum p. For a body, q is its place on one axis.
+Its p is its mass times its velocity on that axis. For a world of the action, q is a coordinate and p is its canonical
+momentum.
+
+<!-- run: phase 09_rod_pendulum.scene --out docs/language/screenshots/09_rod_pendulum_phase.svg -->
+```console
+$ python tools/world.py phase tests/language/tutorial/09_rod_pendulum.scene --out docs/language/screenshots/09_rod_pendulum_phase.svg
+Bob.theta: 165 flow arrows; saddle at -3.142, centre at 5.086e-18, saddle at 3.142; 4 separatrix curves; 0 watch marks
+wrote docs/language/screenshots/09_rod_pendulum_phase.svg
+```
+
+![The phase diagram of the rod pendulum](../screenshots/09_rod_pendulum_phase.svg)
+
+Each panel shows these items:
+
+- The path of the run, in blue. The arrowheads are at equal intervals of time. They show the direction of the motion.
+- The flow of the equations, in grey. Each short arrow shows the direction of (dq/dt, dp/dt) at that point. A world of
+  the action gets the flow from Hamilton's equations. A body gets the flow from the acceleration of the Scene.
+- The fixed points. A saddle is a diamond, and a centre is a circle. The rod pendulum has a centre at 0 rad and
+  saddles at -pi rad and pi rad.
+- The separatrix through each saddle, as a dashed red line. Inside it, the pendulum swings. Outside it, the pendulum
+  turns over.
+- The start (a green dot), the stop (a black square), and each event of a watch (a pink dot with its label and time).
+
+A panel shows the path only when the equations do not give one flow. A drive, a schedule, noise, a dissipation or an
+impulse causes this. The line under the panel gives the reason. With more than one degree of freedom, the flow in a
+panel holds the other coordinates at their values at the stop.
+
+Use `--pairs` to select the panels by name, for example `--pairs "Ball y"`. The command does not draw a degree of
+freedom that does not move, unless `--pairs` selects it. Use `--out PATH.png` to write a PNG file. In the sandbox,
+select Show > Phase portrait, or write `show phase_portrait` in the header of the program.
 
 ## Exercises
 

@@ -1,6 +1,10 @@
 scene "The baryon octet's Gell-Mann–Okubo residual"
-axes 1
+  description "2(m_N + m_Ξ) = 3m_Λ + m_Σ with the PDG 2024 masses: the half-form residual is −12.90 MeV with σ 0.11 MeV, inside its labelled second-order model error of 13.7 MeV."
+  view systems
+
 tier 17d
+
+axes 1
 step 1.0 s
 
 body "baryon octet, the Gell-Mann–Okubo relation: no motion"
@@ -9,4 +13,3 @@ body "baryon octet, the Gell-Mann–Okubo relation: no motion"
   a 0.0 m/s^2
 
 stop at 1.0 s
-
