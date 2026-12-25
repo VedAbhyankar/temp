@@ -1,6 +1,10 @@
 scene "A Klein-Gordon field on a grid: the group velocity fails at k dx near 1"
-axes 1
+  description "The Klein-Gordon field's leapfrog lattice at the carrier of a 1 MeV electron: its group velocity is within 0.4 per cent of the continuum's at k dx = 0.2, 10 per cent low at 1, and near zero at the Nyquist limit."
+  view systems
+
 tier 16a
+
+axes 1
 step 1.0 s
 
 body "Klein-Gordon field on a grid"
@@ -9,4 +13,3 @@ body "Klein-Gordon field on a grid"
   a 0.0 m/s^2
 
 stop at 1.0 s
-

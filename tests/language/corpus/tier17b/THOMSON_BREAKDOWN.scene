@@ -1,6 +1,10 @@
 scene "Thomson's cross-section breaks down by half at the electron's rest energy"
-axes 1
+  description "At a photon energy of 0.5 MeV the Klein-Nishina cross-section is 0.43 of Thomson's classical value: the low-energy limit is no longer near."
+  view systems
+
 tier 17b
+
+axes 1
 step 1.0 s
 
 body "Photon of 0.5 MeV on an electron"
@@ -9,4 +13,3 @@ body "Photon of 0.5 MeV on an electron"
   a 0.0 m/s^2
 
 stop at 1.0 s
-

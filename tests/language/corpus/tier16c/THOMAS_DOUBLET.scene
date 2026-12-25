@@ -1,6 +1,10 @@
 scene "The 2P doublet with and without the Thomas half"
-axes 1
+  description "The spin-orbit term of hydrogen's 2P doublet is alpha^4 mu c^2/32 with the Thomas half and alpha^4 mu c^2/16 without: 0.365030 cm^-1 against 0.730060 cm^-1, beside NIST's 0.3658881 cm^-1."
+  view systems
+
 tier 16c
+
+axes 1
 step 1.0 s
 
 body "Hydrogen, the 2P doublet with the Thomas half"
@@ -9,4 +13,3 @@ body "Hydrogen, the 2P doublet with the Thomas half"
   a 0.0 m/s^2
 
 stop at 1.0 s
-

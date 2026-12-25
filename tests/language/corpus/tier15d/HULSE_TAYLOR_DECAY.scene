@@ -1,19 +1,22 @@
 scene "The Hulse-Taylor pulsar's orbit shrinks"
-axes 2
+  description "PSR B1913+16 circles its companion in 7.75 h; Newton's orbit keeps its period, while the quadrupole formula predicts the decay that the timing measured, to about one σ."
+  follow Pulsar
+  view plane
+
 tier 15d
+
+axes 2
 step 120.0 s
 integrator velocity_verlet
 gravitation on
 
 body Pulsar
-  gm 190840488779047976960 m^3/s^2 +- 398137363263078400 m^3/s^2
-  x (366776233.8846408, 0.0) m
-  v (0.0, 443272.7387464317) m/s
-
+  x (366776233.8846408 m (exactly), 0.0 m)
+  v (0.0 m/s, 443272.7387464317 m/s (exactly))
+  gm 1.9084048877895798e+20 m^3/s^2 (1.904423514157849e+20 to 1.9123862614231106e+20)
 body Companion
-  gm 184470291657079980032 m^3/s^2 +- 398137361823072256 m^3/s^2
-  x (-379441888.00439817, 0.0) m
-  v (0.0, -458579.9987894739) m/s
+  x (-379441888.00439817 m (exactly), 0.0 m)
+  v (0.0 m/s, -458579.9987894739 m/s (exactly))
+  gm 1.8447029165698997e+20 m^3/s^2 (1.840721542952569e+20 to 1.8486842901890305e+20)
 
-stop at 27906.9795865150008467026054859161376953125 s
-
+stop at 27906.979586515 s (exactly)

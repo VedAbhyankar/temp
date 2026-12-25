@@ -1,13 +1,22 @@
 scene "A 10 solar-mass black hole: an orbit at 4 r_s precesses strongly"
-axes 2
+  description "A test particle at periapsis 4 r_s from a 10 solar-mass black hole; Newton's law keeps its ellipse, and the Schwarzschild orbit precesses by 259 degrees a revolution, against 79 from the first-order formula."
+  follow "Test particle"
+  view plane
+
 tier 15b
+
+axes 2
+step 4.261696247534096e-05 s (exactly)
+integrator velocity_verlet
+gravitation on
+
 body "Black hole"
-  gm 1327124400409999835136 m^3/s^2
-  x (0.0, 0.0) m
-  v (0.0, 0.0) m/s
-
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  gm 1.3271244004099998e+21 m^3/s^2 (exactly)
 body "Test particle"
+  x (118130.00308050489 m (exactly), 0.0 m)
+  v (0.0 m/s, 138197494.72460553 m/s (exactly))
   gm 1.0 m^3/s^2
-  x (118130.00308050489, 0.0) m
-  v (0.0, 138197494.72460553) m/s
 
+stop at 0.04261696247534096 s (exactly)

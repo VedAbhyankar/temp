@@ -1,6 +1,10 @@
 scene "The Klein-Nishina cross-section against the photon's energy"
-axes 1
+  description "The cross-section of a photon on a free electron from 1 keV to 10 MeV: each step in energy falls below Thomson's value, to 8 per cent of it at 10 MeV."
+  view systems
+
 tier 17b
+
+axes 1
 step 1.0 s
 
 body "Photon on a free electron, energy swept"
@@ -9,4 +13,3 @@ body "Photon on a free electron, energy swept"
   a 0.0 m/s^2
 
 stop at 1.0 s
-

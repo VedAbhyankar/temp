@@ -1,6 +1,10 @@
 scene "Klein's step against its height: the reflection never goes to zero"
-axes 1
+  description "The reflection of a Dirac packet of energy 2 mc^2 against a step of height from 3.2 to 50 mc^2: it falls from 0.49 to 0.077, and tends to 0.072 as the step grows; the transmitted share rises from 0.51 to 0.92."
+  view systems
+
 tier 16a
+
+axes 1
 step 1.0 s
 
 body "Dirac packet, step height swept"
@@ -9,4 +13,3 @@ body "Dirac packet, step height swept"
   a 0.0 m/s^2
 
 stop at 1.0 s
-

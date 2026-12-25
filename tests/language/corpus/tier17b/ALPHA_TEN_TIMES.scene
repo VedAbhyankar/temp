@@ -1,6 +1,10 @@
 scene "A universe with ten times the fine-structure constant: the anomaly's series still converges"
-axes 1
+  description "With alpha ten times ours, the anomaly's terms are 0.01161, -0.00018 and 0.000015: the series still converges, to 0.01145 at order 3."
+  view systems
+
 tier 17b
+
+axes 1
 step 1.0 s
 
 body "Electron in a universe with ten times alpha"
@@ -9,4 +13,3 @@ body "Electron in a universe with ten times alpha"
   a 0.0 m/s^2
 
 stop at 1.0 s
-

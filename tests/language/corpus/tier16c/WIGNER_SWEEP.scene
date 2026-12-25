@@ -1,6 +1,10 @@
 scene "The Wigner rotation of two boosts, swept in beta"
-axes 1
+  description "Two perpendicular boosts compose to a boost times a rotation: at beta = 0.6 the rotation is 0.221314 rad, and it grows to pi/2 as beta approaches 1."
+  view systems
+
 tier 16c
+
+axes 1
 step 1.0 s
 
 body "Two boosts, the Wigner rotation swept in beta"
@@ -9,4 +13,3 @@ body "Two boosts, the Wigner rotation swept in beta"
   a 0.0 m/s^2
 
 stop at 1.0 s
-

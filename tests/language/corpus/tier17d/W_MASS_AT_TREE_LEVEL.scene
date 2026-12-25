@@ -1,6 +1,10 @@
 scene "The W mass at tree level"
-axes 1
+  description "The W mass from G_F, α(m_Z) and m_Z at tree level, 79.83 GeV, beside the world average 80.3625 GeV and CDF's 80.4335 GeV, with the loop correction Δr that would close the gap."
+  view systems
+
 tier 17d
+
+axes 1
 step 1.0 s
 
 body "W boson at rest, tree level"
@@ -9,4 +13,3 @@ body "W boson at rest, tree level"
   a 0.0 m/s^2
 
 stop at 1.0 s
-

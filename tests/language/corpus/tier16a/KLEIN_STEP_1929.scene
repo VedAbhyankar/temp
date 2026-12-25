@@ -1,6 +1,10 @@
 scene "Klein's step: an electron leaks through a barrier higher than its energy"
-axes 1
+  description "A Dirac packet of total energy 2 mc^2 on a step of height 6 mc^2: the reflection is 0.146 and the transmitted share 0.854, where Schrodinger's theory reflects everything."
+  view systems
+
 tier 16a
+
+axes 1
 step 1.0 s
 
 body "Dirac packet on a step, V0 = 6 mc^2"
@@ -9,4 +13,3 @@ body "Dirac packet on a step, V0 = 6 mc^2"
   a 0.0 m/s^2
 
 stop at 1.0 s
-

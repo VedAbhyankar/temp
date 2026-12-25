@@ -906,3 +906,114 @@ Both programs of Tier 15a are equal in another order of calls (`--action --short
 | POUND_REBKA_1960 | Top clock | 6.961e-10 | 0 | Newton within the share 7.0e-10 |
 
 The satellite's two shares are equal, as for a circular orbit: v^2 = GM / r.
+
+## Tiers 15b to 15d: the geodesic action (2026-12-15, decisions A12.1 to A12.3)
+
+The presets of 15b and 15c now have a stop that the physics names (A12.1). `tools/migrate.py` writes the 7 programs
+of Tiers 15b to 15d whole.
+
+### Parity (`--action`)
+
+| tier | equal | equal in another order of calls | slow (`--short`, equal) |
+|---|---|---|---|
+| 15b | 0 | 2 | 0 |
+| 15c | 0 | 2 | 0 |
+| 15d | 1 | 0 | 2: GW150914_CHIRP and GW150914_TRACK (1143 steps in ranges, more than 3 minutes) |
+
+In the other order, the program sets the step before the bodies, and the preset sets it after them.
+
+### The principles report on three programs
+
+| program | what the report says |
+|---|---|
+| MERCURY_PERIHELION | E and p agree in their ranges; J kept to 1.2e-15; e = 0.205636 at the start and the stop; the Runge-Lenz vector turns -14.71 arcseconds, the Verlet step's own turn |
+| SUN_BENDS_LIGHT | the ray: GM / (r c^2) = 7.1e-8 and v^2 / c^2 = 1, a null ray past the expansion; the Scene's ray bends by 4.24e-6 rad, 0.875 arcseconds, Soldner's half |
+| HULSE_TAYLOR_DECAY | the ranges at the stop are wider than r; p_x, p_y and J are read from the middles, each within N u S (A12.3) |
+
+### The tree's edges, read from the run
+
+| program | body | GM / (r c^2) | v^2 / c^2 | the tree's edge |
+|---|---|---|---|---|
+| MERCURY_PERIHELION | Mercury | 3.210e-08 | 3.870e-08 | Newton within the share 7.1e-8 |
+| BLACK_HOLE_ORBITS | Test particle | 0.125 | 0.2125 | the strong field, share 0.34 |
+| SUN_BENDS_LIGHT | Ray | 7.071e-08 | 1 | a null ray |
+| HULSE_TAYLOR_DECAY | Companion | 2.846e-06 | 2.340e-06 | Newton within the share 5.2e-6 |
+
+## Tier 16a: the densities of Dirac and Klein-Gordon (2026-12-15, decision A12.4)
+
+`tools/migrate.py` writes the 5 programs whole. Parity (`--action`, to the stop): 5 equal.
+
+### The principles report on three programs, and the tree's edges
+
+| program | parameter | value | the tree's edge |
+|---|---|---|---|
+| ZITTERBEWEGUNG | omega / (m c^2 / hbar) | 2.0065 | Dirac's 2 |
+| ZITTERBEWEGUNG | amplitude / (hbar / m c), against the width 6 | 0.4789 | the two signs of the energy mix |
+| ZITTERBEWEGUNG | the amplitude of a packet of one sign | 3.5e-13 | no trembling: the side of Schrodinger |
+| KLEIN_STEP_1929 | V0 / (m c^2) | 6 | past E + m c^2 = 3: pairs, the one-particle theory breaks |
+| KLEIN_STEP_1929 | R | 0.1459 | the limit at V0 -> inf is 0.0718 |
+| KLEIN_GORDON_LATTICE | v_g on the lattice / v_g of the continuum, k dx = 0.2 | 0.9962 | the continuum within 1e-2 |
+| KLEIN_GORDON_LATTICE | the same, k dx = 1 | 0.9039 | past the lattice's edge |
+
+## Tier 16c: the Pauli limit and the Lorentz group (2026-12-15, decision A12.5)
+
+`tools/migrate.py` writes the 2 programs whole. Parity (`--action`, to the stop): 2 equal.
+
+| program | parameter | value | the tree's edge |
+|---|---|---|---|
+| THOMAS_DOUBLET | the doublet, no Thomas half | 2.188665e10 Hz | +728344 sigma from NIST's 1.096905e10 +- 1.5e4 Hz |
+| THOMAS_DOUBLET | the doublet, the Thomas half | 1.094332e10 Hz | -1716 sigma |
+| THOMAS_DOUBLET | the doublet, the Thomas half and a_e | 1.096868e10 Hz | -24.8 sigma, before the model error |
+| THOMAS_DOUBLET | (v / c)^2 = (alpha / 2)^2 | 1.33e-5 | the order of the first omitted term |
+| WIGNER_SWEEP | the angle at beta = 0.1 | 0.00503 rad | beta^2 / 2 = 0.00500: the Thomas limit within 1e-2 |
+| WIGNER_SWEEP | the angle at beta = 0.99 | 1.29051 rad | past the small-beta limit |
+
+## Tier 17a: a field on a lattice (2026-12-15, decision A12.6)
+
+`tools/migrate.py` writes the program whole. Parity (`--action`, to the stop): 1 equal.
+
+| program | parameter | value | the tree's edge |
+|---|---|---|---|
+| CASIMIR_LATTICE | E / E_continuum - 1 at N = 200 | 1.018e-6 | pi^2 / (240 M^2) = 1.018e-6 |
+| CASIMIR_LATTICE | the same at N = 800 | 6.567e-8 | 6.409e-8; the energy's range grows with N |
+| CASIMIR_LATTICE | the plates' pressure at 1 micrometre | -1.3001e-3 Pa | the continuum's figure |
+
+## Tier 17b: QED as calculators (2026-12-15, decision A12.7)
+
+`tools/migrate.py` writes the 5 programs whole. Parity (`--action`, to the stop): 5 equal.
+
+| program | parameter | value | the tree's edge |
+|---|---|---|---|
+| ELECTRON_ANOMALY | a_e to order 3 | 1.159652231241e-3 | the first omitted term 5.57e-11 |
+| ALPHA_TEN_TIMES | a_e to order 3 at 10 alpha | 1.145167101855e-2 | the first omitted term 5.57e-7; alpha / pi = 0.023 |
+| KLEIN_NISHINA_SWEEP | sigma_KN / sigma_T at 0.001 MeV | 0.9961 | Thomson within 1e-2 |
+| KLEIN_NISHINA_SWEEP | sigma_KN / sigma_T at 10 MeV | 0.0766 | past Thomson's limit |
+| KUSCH_FOLEY_1948 | alpha / (2 pi) | 1.161410e-3 | the first omitted term 1.77e-6 |
+
+## Tier 17c: lattice Monte Carlo by the Euclidean action (2026-12-15, decision A12.8)
+
+`tools/migrate.py` writes the 7 programs whole. The Ising presets use the `spin_lattice` row of Tier 12.
+
+| verdict (`--action`) | programs | difference |
+|---|---|---|
+| equal | 1 | ISING_CRITICAL_COUPLING_BY_MONTE_CARLO |
+| equal (`--short`) | 1 | ISING_FINITE_SIZE_DRIFT: four lattices, more than 3 minutes to the stop |
+| equal runs, other calls | 5 | the program writes `step 0.01 s`, the Scene's default, as a call; the preset makes no call |
+
+| program | evidence row | z | the theory's side |
+|---|---|---|---|
+| ISING_CRITICAL_COUPLING_BY_MONTE_CARLO | Onsager's kT_c / J = 2.26919, against 2.27287 +- 0.017 | -0.2 | agree |
+| HIGGS_KAPPA_SWEEP | the tree level sqrt(kappa / beta) at kappa = 0.25, against the decay length | +0.1 | agree |
+| HIGGS_KAPPA_SWEEP | the same at kappa = 3 | -111.8 | disagree: past the tree level |
+| PHI4_CRITICAL_COUPLING | the Ising limit kappa_c = 0.440687, against 0.677156 +- 0.0027 | -87.9 | disagree: lambda is finite |
+| HIGGS_ELITZUR_ZERO | the gauge-variant one-point function is 0 | +0.1, -0.6 | agree |
+
+## Tier 17d: the Standard Model as calculators (2026-12-15, decision A12.9)
+
+`tools/migrate.py` writes the 6 programs whole. Parity (`--action`, to the stop): 6 equal.
+
+| program | evidence row | z | the theory's side |
+|---|---|---|---|
+| COUNTING_NEUTRINOS | the invisible width at three kinds, tree level | -0.3 | agree |
+| COUNTING_NEUTRINOS | N_nu = 3, against 2.98772 +- 0.008 | +1.5 | agree |
+| FIRST_ROW_UNITARITY | 1, against the first row's sum 0.998363 +- 0.00073 | +2.2 | agree |

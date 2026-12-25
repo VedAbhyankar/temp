@@ -1,13 +1,22 @@
 scene "Mercury's perihelion: 43 arcseconds a century after the planets"
-axes 2
+  description "The Sun and Mercury on Newton's orbit, which does not advance; Einstein's orbit from the Schwarzschild metric advances about 42.98 arcseconds a century, and Clemence's residual after the planets is 42.56 ± 0.94."
+  follow Mercury
+  view plane
+
 tier 15b
+
+axes 2
+step 7600.561225596818 s (exactly)
+integrator velocity_verlet
+gravitation on
+
 body Sun
-  gm 132712440040999993344 m^3/s^2 +- 30000005120 m^3/s^2
-  x (0.0, 0.0) m
-  v (0.0, 0.0) m/s
-
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  gm 1.32712440041e+20 m^3/s^2 (1.3271244001099999e+20 to 1.32712440071e+20)
 body Mercury
+  x (46001008886.07734 m (exactly), 0.0 m)
+  v (0.0 m/s, 58976.66762596095 m/s (exactly))
   gm 22031868551000.0 m^3/s^2
-  x (46001008886.07734, 0.0) m
-  v (0.0, 58976.66762596095) m/s
 
+stop at 7600561.225596818 s (exactly)

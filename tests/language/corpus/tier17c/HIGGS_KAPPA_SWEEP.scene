@@ -1,5 +1,11 @@
 scene "How the hop changes the decay lengths"
-axes 1
-tier 17c
-stop at 1e-09 s
+  description "The hop strength kappa at beta = 1 on 8 by 8: the decay length of the open line, the plaquette channel's rate, each beside the tree-level sqrt(kappa/beta), which is a leading order and not either of them."
+  follow "8 x 8 at beta = 1"
+  view systems
 
+tier 17c
+
+axes 1
+step 0.01 s
+
+stop at 1e-09 s

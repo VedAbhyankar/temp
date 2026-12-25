@@ -1,19 +1,22 @@
 scene "GW150914's chirp: the signal from 35 Hz to coalescence"
-axes 2
+  description "Two black holes of GW150914's masses circle at 35 Hz of gravitational waves, at v/c = 0.34. The leading-order sweep is controlled only below 3.8 Hz; taken past that, it gives 0.165 s from 35 Hz to coalescence, its first correction is +44 % and its next −77 %: the printed 0.2 s cannot test it."
+  follow Primary
+  view plane
+
 tier 15d
+
+axes 2
 step 0.0001 s
 integrator velocity_verlet
 gravitation on
 
 body Primary
-  gm 5207636147208840019968 m^3/s^2 +- 1177200623616 m^3/s^2
-  x (410288.9867216193, 0.0) m
-  v (0.0, 45113630.32867038) m/s
-
+  x (410288.9867216193 m (exactly), 0.0 m)
+  v (0.0 m/s, 45113630.32867038 m/s (exactly))
+  gm 5.20763614720884e+21 m^3/s^2 (5.207636146031639e+21 to 5.207636148386041e+21)
 body Secondary
-  gm 4195040229696010190848 m^3/s^2 +- 948300677120 m^3/s^2
-  x (-509324.2593785619, 0.0) m
-  v (0.0, -56003127.30455633) m/s
+  x (-509324.2593785619 m (exactly), 0.0 m)
+  v (0.0 m/s, -56003127.30455633 m/s (exactly))
+  gm 4.19504022969601e+21 m^3/s^2 (4.1950402287477095e+21 to 4.195040230644311e+21)
 
-stop at 0.1142857142857142960234995143764535896480083465576171875 s
-
+stop at 0.1142857142857143 s (exactly)

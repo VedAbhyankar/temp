@@ -321,9 +321,26 @@ def found_by(key):
 
         module, name = {**KEPT_BY_NAME, **KEPT_TIER6, **KEPT_TIER11A, **KEPT_TIER12}[key]
         return getattr(importlib.import_module(f"simulation.presets.{module}"), name)
+    late = _late_preset(key)
+    if late is not None:  # decision A12.2: Tiers 15a to 19 keep the preset's own evidence function, read by the key
+        return late.evidence
     raise KeyError(
         f"{key}: the program's evidence lines state its evidence, or it has none"
     )
+
+
+LATE_TIERS = ("15a", "15b", "15c", "15d", "16a", "16b", "16c", "17a", "17b", "17c", "17d", "18a", "18b", "18c", "18d",
+              "19")  # decision A12.2: tiers whose presets keep their Python build and evidence (not cut over, M14)
+
+
+def _late_preset(key):
+    """The Python preset of a tier in LATE_TIERS with this key, or None (decision A12.2)."""
+    from simulation.presets import ALL
+
+    for preset in ALL:
+        if preset.key == key and str(preset.tier) in LATE_TIERS:
+            return preset
+    return None
 
 
 def ground_marks(key):

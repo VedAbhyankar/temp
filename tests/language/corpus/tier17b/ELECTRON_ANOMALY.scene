@@ -1,6 +1,10 @@
 scene "The electron's g - 2: the QED series to order 3 beside Fan's 2023 measurement"
-axes 1
+  description "Schwinger's alpha/2 pi and the next two terms of the QED series, with each truncation's first omitted term as its model error: order 3 agrees with the measured anomaly 0.00115965218 to under one standard uncertainty."
+  view systems
+
 tier 17b
+
+axes 1
 step 1.0 s
 
 body "Electron, g - 2 from the series"
@@ -9,4 +13,3 @@ body "Electron, g - 2 from the series"
   a 0.0 m/s^2
 
 stop at 1.0 s
-

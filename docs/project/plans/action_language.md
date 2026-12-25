@@ -2019,3 +2019,108 @@ near 45 degrees. In the run no electron comes nearer than 0.89 m to the pole. Th
 B11. A film renders on a Linux machine under Xvfb: `xvfb-run -a -s "-screen 0 1920x1080x24" env
 QT_QPA_PLATFORM=offscreen python3 tools/world.py render FILE --out DIR`. The offscreen plugin alone makes no OpenGL
 context there. Under Xvfb it gets an OpenGL 4.1 context from Mesa.
+
+## Decisions (milestone A13, Tiers 15b to 19 through the action, 2026-12-15, item 94)
+
+A12.1. The presets of Tiers 15b and 15c get a stop that the physics names. Before, they had no stop, and the checker
+refused their programs (E604).
+
+- MERCURY_PERIHELION and BLACK_HOLE_ORBITS run one revolution of Newton's ellipse. Kepler's third law gives the
+  period, T = 2 pi sqrt(a^3 / (G (M + m))). The step is T / 1000. At periapsis h omega is 0.05 or less.
+- SUN_BENDS_LIGHT and SHAPIRO_DELAY_CASSINI run the ray's crossing, the light time d / c. For the first, d is the
+  60 R_sun from the start to the same distance past the Sun. For the second, d is Earth's 1 AU plus the probe's 6 AU.
+  The step is the time / 500.
+- The four presets now set `gravitation on` and the velocity Verlet step. Before, the Scene had no pull between the
+  bodies. Mercury and the ray moved in straight lines, and the twin of the GR run was not Newton's orbit.
+
+The Scene's twin is not the evidence. The evidence comes from the RK4 runs of physics/relativity/general. In the
+Scene, the Verlet step turns Mercury's Runge-Lenz vector by -14.71 arcseconds in one revolution. This is the step's
+own turn, and the report reads it. Einstein's advance is 0.10 arcseconds a revolution.
+
+The tree's edge of a ray at c is "a null ray". There v^2 / c^2 = 1, so the expansion in v^2 / c^2 fails. Before, the
+report called it "the strong field", which is false: GM / (r c^2) is 7.1e-8 at the ray.
+
+A12.2. The presets of Tiers 15a to 19 keep their Python build and their evidence function. `evidence_kept.found_by`
+finds the function through the preset of the same key (LATE_TIERS). Thus a run of the program to the stop compares
+the evidence, as decision A11.25 does for Tiers 13a to 14e. No table of 60 keys is necessary.
+
+A12.3. The Noether check of a long run. The run of HULSE_TAYLOR_DECAY lasts 27907 s in proven ranges. At the stop the
+widest place range is 1.1e11 m, and the separation is 7.5e8 m.
+
+Thus the range of r^2 holds zero, and the engine cannot evaluate L there (A0.11). The report then reads each kept
+quantity from the middles of the ranges. Before this decision it showed the drift with no judgement.
+
+Now the report judges a momentum or the angular momentum from the middles against the rounding bound of the steps:
+
+    |K(stop) - K(start)| <= N u S
+
+N is the count of steps, t / h. u = 2^-53 is the unit roundoff of binary64. S = sum |p_i dq_i| at the stop is the
+scale of the terms whose sum cancels. The bound has one rounding for each term and step (Higham 2002, section 3.1).
+The variational step keeps these quantities exactly in real arithmetic (Marsden and West 2001), so a drift is
+rounding alone. The report shows a drift past the bound as BEYOND. It does not judge E so: the step's own error in E is
+of order (h omega)^2, and the section "Phase space" reads it.
+
+| program | quantity | drift | N u S | verdict |
+|---|---|---|---|---|
+| HULSE_TAYLOR_DECAY | p_x | 2.2e20 | 1.1e22 | within |
+| HULSE_TAYLOR_DECAY | p_y | 1.5e21 | 6.4e22 | within |
+| HULSE_TAYLOR_DECAY | J | 3.2e29 | 2.4e31 | within |
+
+Tier 15d lowers through the IR (ACTION_TIERS has 15b, 15c and 15d).
+
+A12.4. Tier 16a lowers through the IR. Each world holds one body at rest that marks the particle, as in decision
+A11.23. The new module `simulation/language/principles_late.py` holds the sections of Tiers 16a to 19:
+
+- "The world's own theory" states the tier's action, or the reason for no action.
+- "The tree's edges, read from the run" reads, for each marker body, the parameter that puts the world on the tree.
+  The engine's functions that make the preset's figures also make these figures.
+
+Tier 16a has two Lagrangian densities. Dirac's density is L = psi-bar (i hbar c gamma^mu d_mu - m c^2) psi. It is first
+order in t. Its phase symmetry keeps the charge, the integral of psi+ psi dx. The Klein-Gordon density is
+L = 1/2 [(d_t phi)^2 / c^2 - (d_x phi)^2 - (m c / hbar)^2 phi^2]. The lattice steps its discrete action by the
+leapfrog, the variational step.
+
+The edges are as follows. The trembling has the frequency 2 m c^2 / hbar and mixes the
+two signs of the energy, and a packet of one sign does not tremble. The Klein step past E + m c^2 makes pairs, so the
+one-particle theory breaks. On the lattice, k dx must be small.
+
+A12.5. Tier 16c lowers through the IR. The spin-orbit term is the Pauli limit of Dirac's density to order (v/c)^2:
+H = (1/2) (g - 1) (Z alpha hbar c / (m^2 c^2 r^3)) L . S. The factor (g - 1) holds the Thomas half. The Wigner rotation
+has no action.
+
+Two boosts compose to a boost and a rotation, and this is a fact of the Lorentz group. The edges are
+the doublet in sigma of NIST's figure, before the model error, and the Wigner angle against its small-beta limit
+beta^2 / 2.
+
+A12.6. Tier 17a lowers through the IR. The field is a free massless scalar between two plates:
+L = integral 1/2 [(d_t phi)^2 / c^2 - |grad phi|^2] dx. On a lattice of spacing a, this L is a chain of masses and
+springs (Tier 9), and the chain's normal modes are the field's. In its ground state, each mode has the energy hbar omega / 2. The
+edge to the continuum is the lattice's term pi^2 / (240 M^2) in the Casimir energy, of order (a / L)^2.
+
+A12.7. Tier 17b lowers through the IR. Its action is the QED density:
+
+    L = psi-bar (i hbar c gamma^mu D_mu - m c^2) psi - F_mu_nu F^mu_nu / (4 mu0),  D_mu = d_mu + i e A_mu / hbar
+
+The
+tier uses it as a calculator, with no run in t. The calculators are the series in alpha / pi for a_e and the
+tree-level cross-section of Klein and Nishina. The edges are the first omitted term of each order, and E / (m c^2) for
+the photon, where Thomson's limit holds within 1e-2 only below 0.002.
+
+A12.8. Tier 17c lowers through the IR. Each run is a Markov chain that samples exp(-S), with no motion in t. S is the
+Euclidean action:
+
+- the gauge field and the Higgs: Wilson's action, S = beta sum_P (1 - cos theta_P) - kappa sum Re(phi_x* U phi_(x+mu));
+- the scalar: S = sum_x [-2 kappa sum_mu phi_x phi_(x+mu) + phi_x^2 + lambda (phi_x^2 - 1)^2];
+- the Ising spins: H / kT, with H = -J sum s_i s_j.
+
+The tree's edges of a world with no marker body come from the preset's evidence, read at the run. The report finds the
+preset by the program's title. It shows each row of theory against measurement in standard uncertainties, with the
+model error combined (A0.40: 3 sigma agree, 5 sigma disagree).
+
+This change also repairs a defect. The Higgs and phi^4 presets read their saved runs from simulation/runs, a folder
+that does not exist. Now they read simulation/presets/runs, and their evidence works.
+
+A12.9. Tier 17d lowers through the IR. Its action is the density of the Standard Model, with the gauge group
+SU(3) x SU(2) x U(1). The tier uses its tree-level relations as calculators. The running of alpha_s is a flow in the
+scale by the renormalization group, and it has no action in t. The model error is the first omitted order, the loop
+corrections. The edges come from the preset's evidence, as in decision A12.8.
