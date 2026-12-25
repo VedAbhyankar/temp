@@ -56,6 +56,8 @@ static double *EXT = 0;                /* 4 * NPT: the bodies' current J^mu (coo
 static double *VEL = 0;                /* the fields' velocities d_t f on the grid (emit.py's first pass) */
 void particles_deposit(const double *U, const double *ps);
 void particles_rhs(const double *U, const double *ps, double *dps);
+static int HYD = -1;                   /* a perfect fluid (hydro.c): the index of sqrt(gamma) D, or -1 */
+static void hydro_rhs(const double *U, double *R);
 static int *KIND = 0;                  /* per variable: 0 scalar, 1..3 vector component x,y,z, 10+a symmetric pair a */
 static double *SRC = 0;                /* 10 * NPT, matter sources */
 static double *HAM = 0;                /* NPT, Hamiltonian constraint */
@@ -452,6 +454,7 @@ void nr_rhs(const double *U, double *R, int with_ham) {
     if (NP > 0 && PSTAGE) particles_deposit(U, PSTAGE);
     if (NMAT > 0) matter_all(U, R, SRC, NPT, NX, NG, STR, J1, J2);
   }
+  if (HYD >= 0) hydro_rhs(U, R);   /* the fluid's fluxes and sources, and its share of SRC, before gravity reads SRC */
   #pragma omp parallel for schedule(dynamic, 64)
   for (long p = 0; p < NPT; p++) {
     int ix[3]; index_of(p, ix);
@@ -473,6 +476,8 @@ void nr_rhs(const double *U, double *R, int with_ham) {
     int ix[3]; index_of(p, ix);
     if (!is_interior(ix)) continue;
     for (int v = 0; v < NVAR; v++) {
+      if (HYD >= 0 && v >= HYD && v < HYD + 5) continue;   /* the fluid's scheme carries its own dissipation */
+      if (!GRAV_ON && v < NGRAV) continue;                  /* a held metric stays held */
       const double *f = U + (long)v * NPT;
       double s = 0.0;
       for (int a = 0; a < 3; a++) s += J1[a][ix[a]] * ko6(f, p, STR[a]);

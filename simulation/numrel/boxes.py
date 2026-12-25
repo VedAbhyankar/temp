@@ -72,14 +72,20 @@ class Forest:
         return cands[0] if cands else None
 
     def _inside(self, box, outer):
+        """Whether `outer` can feed `box`'s outer ghosts: the child's last ghost point, NG + 1 of its spacings past its
+        half-width (the axis may overshoot the half-width by one spacing), lies one parent spacing inside the parent's
+        evolved points, where the parent's tricubic stencil reads evolved values only. (The check this replaces asked
+        for NG parent spacings between the two faces, which refused a level-2 box of half-width 3.5 at h = 0.5 in a
+        level-1 box of half-width 7 at h = 1, whose ghosts reach 6 of the parent's 7.)"""
+        h_in, h_out = self.h0 / 2 ** box.level, self.h0 / 2 ** outer.level
+        reach = (NG + 1) * h_in
         for a in range(3):
             half_axis = "xyz"[a] in self.planes
-            lo_in = 0.0 if half_axis else box.center[a] - box.half[a]
-            hi_in = box.half[a] if half_axis else box.center[a] + box.half[a]
-            lo_out = 0.0 if half_axis else outer.center[a] - outer.half[a]
-            hi_out = outer.half[a] if half_axis else outer.center[a] + outer.half[a]
-            m = NG * self.h0 / 2 ** outer.level
-            if lo_in < lo_out + (0 if half_axis else m) or hi_in > hi_out - m:
+            hi_in = (box.half[a] if half_axis else box.center[a] + box.half[a]) + reach
+            hi_out = (outer.half[a] if half_axis else outer.center[a] + outer.half[a]) - h_out
+            if hi_in > hi_out:
+                return False
+            if not half_axis and box.center[a] - box.half[a] - reach < outer.center[a] - outer.half[a] + h_out:
                 return False
         return True
 

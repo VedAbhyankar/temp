@@ -33,6 +33,7 @@ GRAVITY = ["chi", "gxx", "gxy", "gxz", "gyy", "gyz", "gzz", "K", "Axx", "Axy", "
            "Gx", "Gy", "Gz", "alpha", "bx", "by", "bz", "Bx", "By", "Bz"]
 FAR = {"chi": 1.0, "gxx": 1.0, "gyy": 1.0, "gzz": 1.0, "alpha": 1.0}
 AXES = "xyz"
+FLUID = ["D", "Sx", "Sy", "Sz", "tau"]   # a perfect fluid's conserved variables, each times sqrt(gamma) (hydro.c)
 NG = 4   # ghost points per face: the fields' second derivatives are D1 applied twice, reaching four points out
 
 
@@ -46,6 +47,8 @@ def _parity(name, axis):
     """+1 or -1: how a variable's component changes under the reflection of one axis (count of that axis among its
     indices; chi, K, alpha and scalars are even)."""
     a = AXES[axis]
+    if name in FLUID:
+        return -1 if name == "S" + a else 1
     if name in ("chi", "K", "alpha"):
         return 1
     if name[0] in "gA" and len(name) == 3:
@@ -57,6 +60,8 @@ def _parity(name, axis):
 
 def _kind(name):
     """For the rotation of the cartoon: 0 a scalar, 1..3 a vector's x, y, z component, 10 + a the a-th symmetric pair."""
+    if name in FLUID:
+        return 1 + AXES.index(name[1]) if name[0] == "S" else 0
     pairs = ["xx", "xy", "xz", "yy", "yz", "zz"]
     if name[0] in "gA" and len(name) == 3:
         return 10 + pairs.index(name[1:])
@@ -110,6 +115,7 @@ class Spacetime:
         if axisymmetric:   # about the z axis: x >= 0 and the plane y = 0 evolved, y's planes filled by rotation
             self.planes = "".join(sorted(set(planes + "xy")))
         self.holes, self.fields, self.bodies, self.t = [], [], [], 0.0
+        self.fluid = None
         self.built = False
         self.threads = threads
         self.allow_unsolved_momentum = allow_unsolved_momentum
@@ -128,6 +134,15 @@ class Spacetime:
         self.bodies.append({"mass": float(mass), "charge": float(charge), "position": tuple(map(float, position)),
                             "momentum": tuple(map(float, momentum)), "radius": float(radius)})
         return self.bodies[-1]
+
+    def add_fluid(self, initial, gamma=2.0, rho_atm=1e-10, k_atm=100.0, metric=None):
+        """A perfect fluid with the ideal-gas law p = (gamma - 1) rho eps: initial(x, y, z) -> (rho, v^x, v^y, v^z, p),
+        the rest-mass density, the Eulerian velocity and the pressure. metric(x, y, z) -> (psi, alpha), optional: a
+        conformally flat starting slice gamma_ij = psi^4 delta_ij with lapse alpha that already solves the
+        constraints for this fluid (a TOV star's); without it the slice is flat (no gravity) or solved for the
+        fluid's energy density (gravity on, the fluid at rest). The atmosphere: rho_atm with p = k_atm rho_atm^gamma."""
+        self.fluid = {"initial": initial, "gamma": float(gamma), "rho_atm": float(rho_atm), "k_atm": float(k_atm),
+                      "metric": metric}
 
     def add_field(self, theory, initial):
         """A field from its action: theory is a physics.relativity.general.numerical.action.FieldTheory; initial maps
@@ -180,10 +195,11 @@ class Spacetime:
                 raise NumericalRelativityError("NR2", f"the hole at {h.position} of mass {h.mass} needs the fine "
                                                       f"region to reach it (r_fine {s['r_fine']}) and m/2 >= 3 h_in")
         self.matter = emit.matter_code([t for t, _ in self.fields])
-        self.names = GRAVITY + self.matter.names
+        self.names = GRAVITY + self.matter.names + (FLUID if self.fluid else [])
         self.nvar = len(self.names)
         text = "\n".join([(HERE / "bssn_core.c").read_text(), (HERE / "punctures.c").read_text(),
                           (HERE / "diagnostics.c").read_text(), (HERE / "particles.c").read_text(),
+                          (HERE / "hydro.c").read_text(),
                           self.matter.c_source])
         self.lib = build_float_library(text, flags=("-O3", "-std=gnu99", "-shared", "-fPIC", "-fopenmp"))
         if self.private_library:   # a mesh-refinement level: its own copy, so its grid globals are its own
@@ -203,18 +219,25 @@ class Spacetime:
         j1 = [_doubles(a.n, a.j1) for a in self.axes]
         j2 = [_doubles(a.n, a.j2) for a in self.axes]
         def parity(n, a):
-            p = _parity(n, a) if n in GRAVITY else self.matter.parity(n, a)
+            p = _parity(n, a) if n in GRAVITY or n in FLUID else self.matter.parity(n, a)
             if self.axisymmetric and a == 0:   # x < 0 is the rotation by pi about z: x and y both turn
-                p = p * (_parity(n, 1) if n in GRAVITY else self.matter.parity(n, 1))
+                p = p * (_parity(n, 1) if n in GRAVITY or n in FLUID else self.matter.parity(n, 1))
             return p
         par = (ctypes.c_int * (3 * self.nvar))(*[parity(n, a) for n in self.names for a in range(3)])
-        f0 = _doubles(self.nvar, [FAR.get(n, 0.0) for n in GRAVITY] + self.matter.far)
+        f0 = _doubles(self.nvar, [FAR.get(n, 0.0) for n in GRAVITY] + self.matter.far + ([0.0] * 5 if self.fluid else []))
         self._keep += [coords, j1, j2, par, f0]
         L.nr_setup(*[ctypes.c_int(v) for v in self.nx], ctypes.c_int(NG),
                    *[ctypes.c_int(int(c in self.planes)) for c in AXES], ctypes.c_int(self.nvar),
                    *coords, *j1, *j2, ctypes.c_double(self.eta), ctypes.c_double(self.ko), par, f0, self.SRC, self.HAM)
         L.nr_step.argtypes = [P, P, ctypes.c_double]
-        kind = (ctypes.c_int * self.nvar)(*[_kind(n) if n in GRAVITY else self.matter.kind(n) for n in self.names])
+        kind = (ctypes.c_int * self.nvar)(*[_kind(n) if n in GRAVITY or n in FLUID else self.matter.kind(n)
+                                            for n in self.names])
+        L.nr_set_fluid.argtypes = [ctypes.c_int] + [ctypes.c_double] * 3
+        if self.fluid:
+            fl = self.fluid
+            L.nr_set_fluid(self.names.index("D"), fl["gamma"], fl["rho_atm"], fl["k_atm"])
+        else:
+            L.nr_set_fluid(-1, 2.0, 1e-10, 100.0)
         self._keep.append(kind)
         L.nr_set_cartoon(ctypes.c_int(int(self.axisymmetric)), kind)
         L.nr_set_gravity(ctypes.c_int(int(self.gravity)))
@@ -243,6 +266,10 @@ class Spacetime:
             if b["radius"] < 2.5 * s["h_in"]:
                 raise NumericalRelativityError("NR7", f"a body's kernel radius {b['radius']} must span at least 2.5 grid "
                                                       f"spacings ({2.5 * s['h_in']}) to be resolved")
+            for a, c in enumerate(AXES):   # a kernel cut by a mirror plane would lose its image's share
+                if c in self.planes and not (self.axisymmetric and c in "xy") and abs(b["position"][a]) < b["radius"]:
+                    raise NumericalRelativityError("NR1", f"a body's kernel (radius {b['radius']}) crosses the {c} = 0 "
+                                                          f"mirror plane: keep it at least its radius away")
             if self.axisymmetric and (abs(b["position"][0]) > 1e-14 or abs(b["position"][1]) > 1e-14
                                       or abs(b["momentum"][0]) > 1e-14 or abs(b["momentum"][1]) > 1e-14):
                 raise NumericalRelativityError("NR1", "axisymmetry needs every body on the z axis moving along it")
@@ -253,7 +280,67 @@ class Spacetime:
         self.built = True
         return self
 
+    def _fluid_initial(self):
+        """The fluid's conserved variables from its primitives on the slice as it stands (sqrt(gamma) D, S_j, tau)."""
+        fl = self.fluid
+        X = [a.x for a in self.axes]
+        o = self.names.index("D") * self.npt
+        gam = fl["gamma"]
+        for k in range(self.nx[2]):
+            for j in range(self.nx[1]):
+                for i in range(self.nx[0]):
+                    p = self.index(i, j, k)
+                    rho, vx, vy, vz, P = fl["initial"](X[0][i], X[1][j], X[2][k])
+                    if rho < fl["rho_atm"]:
+                        rho, vx, vy, vz, P = fl["rho_atm"], 0.0, 0.0, 0.0, fl["k_atm"] * fl["rho_atm"] ** gam
+                    chi = self.U[p]
+                    g = [self.U[(1 + a) * self.npt + p] / chi for a in range(6)]   # gamma_ij = gt_ij / chi
+                    gm = [[g[0], g[1], g[2]], [g[1], g[3], g[4]], [g[2], g[4], g[5]]]
+                    det = (gm[0][0] * (gm[1][1] * gm[2][2] - gm[1][2] ** 2) - gm[0][1] * (gm[0][1] * gm[2][2] - gm[1][2] * gm[0][2])
+                           + gm[0][2] * (gm[0][1] * gm[1][2] - gm[1][1] * gm[0][2]))
+                    sg = math.sqrt(det)
+                    v = (vx, vy, vz)
+                    vd = [sum(gm[a][b] * v[b] for b in range(3)) for a in range(3)]
+                    v2 = sum(vd[a] * v[a] for a in range(3))
+                    W = 1.0 / math.sqrt(1.0 - v2)
+                    eps = P / ((gam - 1.0) * rho)
+                    h = 1.0 + eps + P / rho
+                    D = rho * W
+                    self.U[o + p] = sg * D
+                    for a in range(3):
+                        self.U[o + (1 + a) * self.npt + p] = sg * rho * h * W * W * vd[a]
+                    self.U[o + 4 * self.npt + p] = sg * (rho * h * W * W - P - D)
+
+    def _metric_initial(self, metric):
+        """A conformally flat slice gamma_ij = psi^4 delta_ij, K_ij = 0, with lapse alpha, from metric(x, y, z)."""
+        X = [a.x for a in self.axes]
+        for k in range(self.nx[2]):
+            for j in range(self.nx[1]):
+                for i in range(self.nx[0]):
+                    p = self.index(i, j, k)
+                    psi, alpha = metric(X[0][i], X[1][j], X[2][k])
+                    for v in range(len(GRAVITY)):
+                        self.U[v * self.npt + p] = 0.0
+                    self.U[p] = psi ** -4
+                    for v in ("gxx", "gyy", "gzz"):
+                        self.U[GRAVITY.index(v) * self.npt + p] = 1.0
+                    self.U[GRAVITY.index("alpha") * self.npt + p] = alpha
+
     def _initial_data(self):
+        if self.fluid and (self.fluid["metric"] or not self.gravity):
+            if self.holes or self.fields or self.bodies:
+                raise NumericalRelativityError("NR8", "a fluid with a given starting metric is alone on its slice here: "
+                                                      "add the other sources to a slice solved for all of them")
+            self._metric_initial(self.fluid["metric"] or (lambda x, y, z: (1.0, 1.0)))
+            self._fluid_initial()
+            self.u = _doubles(self.npt)
+            self.initial_residual = 0.0
+            self.lib.nr_enforce(self.U)
+            self.lib.nr_symmetry(self.U)
+            return
+        if self.fluid:
+            raise NumericalRelativityError("NR8", "a fluid with gravity on needs its starting metric (metric=): the "
+                                                  "constraint solve for a fluid's slice is not written yet")
         n = len(self.holes)
         L = self.lib
         m = _doubles(max(n, 1), [h.mass for h in self.holes])
@@ -388,7 +475,7 @@ class Spacetime:
         self.potential = phi
         return before, after
 
-    def solve_static(self, theory, component="A_t"):
+    def solve_static(self, theory, component="A_t", passes=4):
         """Set a component to the static solution of its own equation with every velocity zero: the momentum's
         right-hand side R is affine in the component's value, R = R0 + kappa lap(value) on a flat slice (kappa read
         from a test function), so the value solves lap = -R0 / kappa (the Coulomb potential of the charges for
@@ -427,14 +514,33 @@ class Spacetime:
         r2 = sum(c * c for c in x0)
         lap = _m.exp(-r2 / sc) * (4 * r2 / sc ** 2 - 6 / sc)
         kappa = (R1[p0] - R0[p0]) / lap
+        L.nr_poisson_multipole.argtypes = [ctypes.c_int]
+        L.nr_poisson_multipole(1)   # the outer ghosts from the source's multipoles (a neutral pair falls off as a dipole)
         rhs = _doubles(self.npt, [-r / kappa for r in R0])
         phi = _doubles(self.npt)
         self.static_residual = L.nr_poisson(rhs, phi, ctypes.c_int(20000))
         for p in range(self.npt):
             self.U[vi * self.npt + p] = saved[p] + phi[p]
         L.nr_symmetry(self.U)
+        # defect correction: the Poisson solve's Laplacian is the second-order one; the evolution's is D1 D1 at fourth
+        # order. Each pass solves the second-order problem for the evolution's own residual and adds the correction,
+        # so the slice becomes static under the operator that steps it (smooth modes converge; the grid's Nyquist mode,
+        # which D1 D1 does not see, is left as it is).
+        self.static_history = []
+        for _ in range(passes):
+            R2 = rate()
+            after = max(abs(R2[p]) for p in inner)
+            self.static_history.append(after)
+            rhs = _doubles(self.npt, [-r / kappa for r in R2])
+            dphi = _doubles(self.npt)
+            L.nr_poisson(rhs, dphi, ctypes.c_int(20000))
+            for p in range(self.npt):
+                self.U[vi * self.npt + p] += dphi[p]
+            L.nr_symmetry(self.U)
+        L.nr_poisson_multipole(0)
         R2 = rate()
         after = max(abs(R2[p]) for p in inner)
+        self.static_history.append(after)
         self.static_kappa = kappa
         return before, after
 

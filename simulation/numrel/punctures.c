@@ -54,6 +54,10 @@ static inline double lap2(const double *f, long p, const int *ix) {
   return s;
 }
 
+/* outer ghosts held at given values (GHOST_DIRICHLET = 1; GHOST_VAL = 0 means zero) in place of the fall-off */
+static int GHOST_DIRICHLET = 0;
+static const double *GHOST_VAL = 0;
+
 /* ghost values of a scalar: reflection on symmetry faces; on outer faces the fall-off u ~ C / r (Robin) */
 static void scalar_ghosts(double *f) {
   for (int a = 0; a < 3; a++) {
@@ -77,6 +81,7 @@ static void scalar_ghosts(double *f) {
         if (!SYM[a] && ix[a] == layer) hit = 1;
       }
       if (!hit) continue;
+      if (GHOST_DIRICHLET) { f[p] = GHOST_VAL ? GHOST_VAL[p] : 0.0; continue; }
       /* nearest point one step inward along the outward radial direction, in index space */
       int jx[3] = {ix[0], ix[1], ix[2]};
       for (int a = 0; a < 3; a++) {
@@ -224,13 +229,61 @@ void nr_scale_u(const double *u, const double *psibl, double eps, double *v) {
 
 /* Poisson's equation lap u = rhs on the flat grid (interior points), ghosts by reflection and the fall-off u ~ C/r;
    BiCGSTAB with the Jacobi preconditioner. Returns the final residual's max norm. */
+/* the potential of rhs outside its support, u = -(1/4 pi) int rhs(x') / |x - x'| dV' to the quadrupole, at the outer
+   ghosts (rhs's images in the mirror planes counted, even parity; a cartoon run's rings by dV = 2 pi x dx dz) */
+static void multipole_ghosts(const double *rhs, double *ub) {
+  double Q = 0.0, D[3] = {0, 0, 0}, M[3][3] = {{0}};
+  int ns = 0, axes[3];
+  for (int a = 0; a < 3; a++) if (SYM[a] && !(CARTOON && a == 1)) axes[ns++] = a;
+  for (long p = 0; p < NPT; p++) {
+    int ix[3]; index_of(p, ix);
+    if (!is_interior(ix)) continue;
+    if (CARTOON && ix[1] != NX[1] / 2) continue;
+    double dV = 1.0 / (J1[0][ix[0]] * J1[2][ix[2]]);
+    dV *= CARTOON ? 2.0 * 3.14159265358979323846 * XC[0][ix[0]] : 1.0 / J1[1][ix[1]];
+    for (int im = 0; im < (1 << ns); im++) {
+      double x[3] = {XC[0][ix[0]], XC[1][ix[1]], XC[2][ix[2]]};
+      for (int c = 0; c < ns; c++) if (im & (1 << c)) x[axes[c]] = -x[axes[c]];
+      double w = rhs[p] * dV;
+      if (CARTOON) {   /* the ring at radius x: x and y average out of the dipole; the quadrupole's ring average */
+        double rho2 = x[0] * x[0];
+        Q += w; D[2] += w * x[2];
+        M[2][2] += w * (2.0 * x[2] * x[2] - rho2);
+        M[0][0] += w * (0.5 * rho2 - x[2] * x[2]) ; M[1][1] += w * (0.5 * rho2 - x[2] * x[2]);
+        continue;
+      }
+      double r2 = x[0] * x[0] + x[1] * x[1] + x[2] * x[2];
+      Q += w;
+      for (int a = 0; a < 3; a++) { D[a] += w * x[a]; for (int b = 0; b < 3; b++) M[a][b] += w * (3.0 * x[a] * x[b] - (a == b ? r2 : 0.0)); }
+    }
+  }
+  for (long p = 0; p < NPT; p++) {
+    double x[3] = {XC[0][p % NX[0]], XC[1][(p / NX[0]) % NX[1]], XC[2][p / STR[2]]};
+    double r2 = x[0] * x[0] + x[1] * x[1] + x[2] * x[2], r = sqrt(r2);
+    double v = Q / r;
+    for (int a = 0; a < 3; a++) v += D[a] * x[a] / (r2 * r);
+    for (int a = 0; a < 3; a++) for (int b = 0; b < 3; b++) v += 0.5 * M[a][b] * x[a] * x[b] / (r2 * r2 * r);
+    ub[p] = -v / (4.0 * 3.14159265358979323846);
+  }
+}
+
+static int POISSON_MULTIPOLE = 0;
+void nr_poisson_multipole(int on) { POISSON_MULTIPOLE = on; }
+
 double nr_poisson(const double *rhs, double *u, int maxit) {
+  double *ub = 0;
+  if (POISSON_MULTIPOLE) {   /* Dirichlet ghosts from the source's multipoles; the iterates' ghosts zero */
+    ub = calloc(NPT, sizeof(double));
+    multipole_ghosts(rhs, ub);
+    GHOST_DIRICHLET = 1; GHOST_VAL = ub;
+  }
   double *r = calloc(NPT, sizeof(double)), *r0 = calloc(NPT, sizeof(double)), *pv = calloc(NPT, sizeof(double));
   double *v = calloc(NPT, sizeof(double)), *s = calloc(NPT, sizeof(double)), *t = calloc(NPT, sizeof(double));
   double *y = calloc(NPT, sizeof(double)), *z = calloc(NPT, sizeof(double)), *diag = calloc(NPT, sizeof(double));
   double *tmp = calloc(NPT, sizeof(double));
   RHO_ = 0; DRHO_ = 0;
   scalar_ghosts(u);
+  GHOST_VAL = 0;
   for (long p = 0; p < NPT; p++) {
     int ix[3]; index_of(p, ix);
     if (!is_interior(ix)) { r[p] = 0.0; diag[p] = 1.0; continue; }
@@ -257,10 +310,12 @@ double nr_poisson(const double *rhs, double *u, int maxit) {
     rho = rho1;
     if (sqrt(dotp(r, r)) < 1e-12 * bnorm) break;
   }
+  GHOST_VAL = ub;
   scalar_ghosts(u);
   double res = 0.0;
   for (long p = 0; p < NPT; p++) { int ix[3]; index_of(p, ix); if (is_interior(ix)) { double e = fabs(lap2(u, p, ix) - rhs[p]); if (e > res) res = e; } }
-  free(r); free(r0); free(pv); free(v); free(s); free(t); free(y); free(z); free(diag); free(tmp); free(zero); free(one);
+  free(r); free(r0); free(pv); free(v); free(s); free(t); free(y); free(z); free(diag); free(tmp); GHOST_DIRICHLET = 0; GHOST_VAL = 0; free(ub);
+  free(zero); free(one);
   return res;
 }
 

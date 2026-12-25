@@ -59,6 +59,48 @@ which Bowen-York data carry a little of (positive, of order 1e-3 here).
   A first run with the outer face at 50 gave 0.372, but its late signal was spoiled by reflections. A run at
   spacing 1/32 is the next check.
 
+## Point charges
+
+A body of charge q and mass m enters through its action, S = -m int dtau + q int A_mu dx^mu, spread over a smooth
+kernel of radius R (particles.c). The same kernel does two jobs: it deposits the body's current into Maxwell's
+equations, and it reads the field back for the Lorentz force. The two must be the same weights. A force read at the
+kernel's centre alone was the fault behind the early runs, where the pull lagged Coulomb and then turned back. An
+accelerating cloud's own field at its centre is the cloud's potential there, about 1.36 times the weight the
+self-energy gives, so the centre read a larger electromagnetic mass than the cloud has. With a bare mass below that
+mass, the delayed self-force overshot and the motion reversed (q = 3, m = 1, R = 1: the momentum peaked at t = 2.5
+and changed sign at t = 5). Gathered with the deposit's weights, the static self-field exerts no net force: the
+discrete Green's function is symmetric and the difference operator antisymmetric.
+
+Two further faults were measured and fixed:
+
+- In an axisymmetric run the deposit sums 2 pi x delta over the half line x > 0, an odd integrand. The midpoint rule
+  then has the end term h^2 g'(0)/24 = (9/24)(h/R)^2: 0.59 % too much charge at h = R/8. The deposit now divides by
+  the grid's own sum of the weights.
+- The static potential came from the second-order Laplacian with a 1/r fall-off at the outer face, but the evolution
+  steps the fourth-order D1 D1 operator, and a neutral pair falls off as a dipole. The static solve now takes its
+  outer values from the source's multipoles to the quadrupole, and four passes of defect correction bring it to rest
+  under the evolution's own operator (residual 0.57 to 7.5e-5 at h = R/8).
+
+Checks (`tools/numrel_charges.py`, `films/numrel/charges/`), Heaviside-Lorentz units with c = 1:
+
+- Static pull between q = +-3 clouds of R = 2, 8 apart, against Coulomb q^2 / (4 pi d^2) = 1.11906e-2. The ratios
+  are 1.0197 (h = R/4), 1.0004 (R/8), 1.0020 (R/16), and 0.9976 with the outer face at 80 in place of 40. The
+  spread, 0.3 %, is the estimate of the grid's error at R/8 and finer.
+- The pull in time. For the first quarter unit the body follows Coulomb's impulse on its bare mass (ratio 0.995).
+  Then the cloud's own field adds the electromagnetic mass of a rigid charged cloud, 4U/3 = 0.433 for this kernel
+  (Lorentz 1904), with U the cloud's electrostatic self-energy. From t = 3 to 10 the impulse over the momentum is
+  1.484, against m + 4U/3 = 1.433. The 3.6 % excess is a labelled estimate; the run at h = R/16 measures the grid's
+  part of it.
+- Radiation. Two clouds q = +-1, overlapped and released 1 apart, form a dipole oscillator of period 30.3. The flux
+  of E x B through spheres at r = 8, 12 and 16, summed over whole half-periods at the retarded time, carries 0.972,
+  0.980 and 0.983 of Larmor's d''^2 / (6 pi). Larmor's power is computed from the bodies' own motion and multiplied
+  by the clouds' form factor squared, 0.984 at omega R = 0.415. The ratio rises toward 1 with the radius, and the
+  near-zone energy that a decaying oscillation does not return over the window is the estimate of the shortfall.
+
+What a kernel of radius R means: the body is a charged cloud of that size, and its inertia includes its field's. A
+point charge is the limit R -> 0 with the bare mass renormalised so that m + 4U/3 stays the measured mass. The engine
+keeps R finite and states it, the classical electron's problem in the open.
+
 ## Limits
 
 - One stretched grid and no mesh refinement: a binary's inspiral in full 3D is out of reach of a session's compute.
