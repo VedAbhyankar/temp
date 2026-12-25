@@ -13,19 +13,22 @@ to 1.2, shared by its two panels:
 - (b) under (a): the n = 2 doublet 2p3/2 - 2p1/2 over m c^2, Dirac's solid, its leading term (Z alpha)^4 / 32 dashed,
   on a logarithmic axis.
 
-Every level and number is simulation/atom_world.py's ladder_at, which evaluates Dirac's formula for the Coulomb field
-of a point nucleus, exact in Z alpha (physics/quantum/fine_structure/atom.py): a closed form, said so on the figure,
-not a numerical solution of Dirac's equation. The curves are ladder_at on 241 values of Z alpha. Colour marks j and
-nothing else.
+Every level and number is simulation/atom_world.py's ladder_at, which solves the radial Dirac equation in the Coulomb
+potential of a point nucleus numerically (physics/quantum/fine_structure/radial_dirac.py: the eigenvalue search on a
+scaled Pruefer angle, for any potential and any kappa). Dirac's closed form, exact in Z alpha, is drawn dotted over
+each solved curve as the check, and the largest difference over the figure is printed on it. The curves are ladder_at
+on 240 values of Z alpha, solved in parallel processes before the first frame with every frame's own alpha. Colour
+marks j and nothing else.
 """
 
+import json
 import math
 from pathlib import Path
 
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QFont, QImage, QPainter, QPainterPath, QPen
 
-from simulation import atom_world
+from simulation import atom_world, film_readings
 from viz.film import math_text, recorder
 from viz.film.wire_film import smooth
 
@@ -33,15 +36,20 @@ TITLE_SECONDS = 3.6
 FADE = 0.8
 INK, GREY, PAPER = QColor(25, 27, 32), QColor(120, 124, 132), QColor(255, 255, 255)
 J_COLOURS = {0.5: QColor(31, 92, 168), 1.5: QColor(196, 96, 20), 2.5: QColor(110, 60, 150)}
+SHADE = QColor(238, 239, 242)
 LOW, HIGH = -2.15, 0.05  # panel (a)'s range in units of Bohr's ground binding
 ZA_MAX = 1.2
 GRID = 240
 COMPUTED = [  # what each element of the figure is computed from, and what is a picture (the film's README)
-    ("Dirac's levels and curves", "simulation/atom_world.py ladder_at on 241 values of Z alpha: Dirac's formula for a point "
-     "nucleus, exact in Z alpha (a closed form, not a numerical solution of Dirac's equation; said so on the figure)"),
+    ("Dirac's levels and curves", "simulation/atom_world.py ladder_at on 240 values of Z alpha and at every frame's alpha: "
+     "the radial Dirac equation in -Z alpha / r solved numerically (physics/quantum/fine_structure/radial_dirac.py, "
+     "bisection of the level count on a scaled Pruefer angle, RK4 in ln r; any potential, any kappa)"),
+    ("Dotted curves", "the check: Dirac's closed form for a point nucleus, exact in Z alpha (atom.dirac_level); the largest "
+     "relative difference from the solved levels is printed on the figure and in run.log"),
     ("Bohr's levels", "-1/n^2 in units of Bohr's ground binding (Schrodinger's, ladder_at)"),
     ("Refused levels (crosses, shaded region)", "ladder_at's refusal past Z alpha = j + 1/2 (A16b.5)"),
-    ("Doublet (b)", "ladder_at's n = 2 splitting and its leading term (Z alpha)^4 / 32"),
+    ("Doublet (b)", "ladder_at's n = 2 splitting, solved from kappa = -2 and kappa = +1; the closed form's dotted and its "
+     "leading term (Z alpha)^4 / 32 dashed"),
     ("Cursor, ladder", "the frame's alpha, swept by the shot's `alpha from A to B` line"),
     ("Colours", "picture: one colour a j"),
     ("Type", "STIX Two Text; the readings' numbers"),
@@ -63,7 +71,7 @@ def alpha_at(sweep, u):
 
 
 class LevelsFilm:
-    def __init__(self, atoms, film, log=print):
+    def __init__(self, atoms, film, log=print, cache=None):
         self.atoms, self.film, self.log = atoms, film, log
         self.width, self.height = film["size"]
         self.s = self.height / 1080.0
@@ -74,16 +82,39 @@ class LevelsFilm:
         self.length = t
         self.title = film.get("title") or ""
         name, z, n_max = atoms[0]
-        self.curves = {}  # (n, j) -> [(Z alpha, Dirac in Bohr units or None)]
-        self.doublets = []  # [(Z alpha, Dirac doublet / m c^2 or None, leading term)]
-        for k in range(1, GRID + 1):
-            za = ZA_MAX * k / GRID
-            r = atom_world.ladder_at(z, za / z, n_max)
+        grid = [ZA_MAX * k / GRID / z for k in range(1, GRID + 1)]
+        frames = [self.alpha_at_time(k / film["fps"]) for k in range(round(self.length * film["fps"]))]
+        wanted = sorted(set(grid) | set(frames))
+        key = repr((z, n_max, wanted))
+        kept = json.loads(Path(cache).read_text()) if cache is not None and Path(cache).exists() else {}
+        if kept.get("key") == key:
+            log(f"levels: the solved ladders at {len(wanted)} values of alpha read back from {cache}")
+            solved = kept["ladders"]
+        else:
+            log(f"levels: solving the radial Dirac equation at {len(wanted)} values of alpha, {n_max} shells")
+            solved = film_readings.atom_ladders(z, wanted, n_max)
+            if cache is not None:
+                Path(cache).write_text(json.dumps({"key": key, "ladders": solved}))
+        self.readings = dict(zip(wanted, solved))
+        self.curves = {}  # (n, j) -> [(Z alpha, solved in Bohr units or None, closed form in Bohr units or None)]
+        self.doublets = []  # [(Z alpha, solved doublet / m c^2 or None, leading term, closed form or None)]
+        self.worst, self.worst_doublet = 0.0, 0.0  # the largest |solved - closed| / |closed|, levels and doublet
+        for alpha in grid:
+            r = self.readings[alpha]
+            za = r["z_alpha"]
             unit = za * za / 2.0
             for level in r["levels"]:
-                d = level["dirac"]
-                self.curves.setdefault((level["n"], level["j"]), []).append((za, None if d is None else d / unit))
-            self.doublets.append((za, r["splitting"], (za ** 4) / 32.0))
+                d, c = level["dirac"], level["closed"]
+                if d is not None and c is not None:
+                    self.worst = max(self.worst, abs(d - c) / abs(c))
+                self.curves.setdefault((level["n"], level["j"]), []).append(
+                    (za, None if d is None else d / unit, None if c is None else c / unit))
+            if r["splitting"] is not None and r["splitting_closed"]:
+                self.worst_doublet = max(self.worst_doublet, abs(r["splitting"] - r["splitting_closed"])
+                                         / r["splitting_closed"])
+            self.doublets.append((za, r["splitting"], (za ** 4) / 32.0, r["splitting_closed"]))
+        log(f"levels: solved against Dirac's closed form, largest relative difference {self.worst:.2e} over the levels, "
+            f"{self.worst_doublet:.2e} over the n = 2 doublet")
         s = self.s
         w, h = self.width, self.height
         self.a = QRectF(150 * s, 150 * s, 1180 * s, 520 * s)  # panel (a)
@@ -109,14 +140,17 @@ class LevelsFilm:
         lg = max(-10.0, min(0.0, math.log10(value))) if value and value > 0 else -10.0
         return self.b.top() + (-lg) / 10.0 * self.b.height()
 
-    def frame(self, time):
+    def alpha_at_time(self, time):
         k, u = self.shot_at(time)
         u = min(max(u, 0.0), 1.0)
         shot = self.film["shots"][k]
         sweep = (shot.get("view") or {}).get("alpha") or [atom_world.MEASURED_ALPHA] * 2
-        alpha = alpha_at(sweep, smooth(u) if k == 0 else u)
+        return alpha_at(sweep, smooth(u) if k == 0 else u)
+
+    def frame(self, time):
+        alpha = self.alpha_at_time(time)
         name, z, n_max = self.atoms[0]
-        r = atom_world.ladder_at(z, alpha, n_max)
+        r = self.readings.get(alpha) or atom_world.ladder_at(z, alpha, n_max)
         w, h, s = self.width, self.height, self.s
         image = QImage(w, h, QImage.Format.Format_RGB32)
         image.fill(PAPER)
@@ -158,8 +192,9 @@ class LevelsFilm:
         p.drawText(QPointF(150 * s, 100 * s), line)
         p.setFont(_font(16 * s))
         p.setPen(GREY)
-        p.drawText(QPointF(150 * s, 128 * s), "Dirac's levels from his formula for a point nucleus, exact in Zα (a closed "
-                   "form, not a numerical solution); Bohr's from Schrödinger's.")
+        p.drawText(QPointF(150 * s, 128 * s), "Dirac's levels solved numerically from his radial equation in −Zα/r (solid); "
+                   f"his closed form dotted, the check: they differ by at most {_sci(self.worst, 2)} of a level. "
+                   "Bohr's from Schrödinger's.")
 
     def axes_x(self, p, rect, labels):
         s = self.s
@@ -177,11 +212,7 @@ class LevelsFilm:
 
     def panel_a(self, p, r):
         s, a = self.s, self.a
-        p.fillRect(QRectF(self.x(1.0), a.top(), a.right() - self.x(1.0), a.height()), QColor(238, 239, 242))
-        p.setPen(GREY)
-        p.setFont(_font(16 * s))
-        p.drawText(QRectF(self.x(1.0) + 10 * s, self.y(-1.2), a.right() - self.x(1.0) - 20 * s, 110 * s),
-                   Qt.TextFlag.TextWordWrap, "Zα > 1: Dirac's j = 1/2 levels do not exist for a point nucleus")
+        p.fillRect(QRectF(self.x(1.0), a.top(), a.right() - self.x(1.0), a.height()), SHADE)
         self.axes_x(p, a, False)
         p.setFont(_font(17 * s))
         for v in (-2.0, -1.5, -1.0, -0.5, 0.0):
@@ -197,7 +228,7 @@ class LevelsFilm:
         p.drawText(QRectF(-260 * s, -14 * s, 520 * s, 28 * s), Qt.AlignmentFlag.AlignCenter,
                    "(E − mc²) / (mc² (Zα)² / 2)")
         p.restore()
-        p.drawText(QPointF(a.left() - 40 * s, a.top() - 2 * s), "(a)")
+        p.drawText(QPointF(a.left() + 10 * s, a.top() + 22 * s), "(a)")
         dash = QPen(GREY, 1.4 * s, Qt.PenStyle.DashLine)
         for n in (1, 2, 3):
             p.setPen(dash)
@@ -208,7 +239,7 @@ class LevelsFilm:
         for (n, j), points in self.curves.items():
             path, started = QPainterPath(), False
             end = None
-            for x, v in points:
+            for x, v, _ in points:
                 if v is None:
                     break
                 q = QPointF(self.x(x), self.y(v))
@@ -217,6 +248,15 @@ class LevelsFilm:
             p.setPen(QPen(J_COLOURS[j], 2.2 * s))
             p.setBrush(Qt.BrushStyle.NoBrush)
             p.drawPath(path)
+            check, started = QPainterPath(), False
+            for x, _, c in points:
+                if c is None:
+                    break
+                q = QPointF(self.x(x), self.y(c))
+                check.lineTo(q) if started else check.moveTo(q)
+                started = True
+            p.setPen(QPen(INK, 1.0 * s, Qt.PenStyle.DotLine))
+            p.drawPath(check)
         x = self.x(min(za, ZA_MAX))
         p.setPen(QPen(INK, 1.2 * s))
         p.drawLine(QPointF(x, a.top()), QPointF(x, self.b.bottom()))
@@ -230,18 +270,28 @@ class LevelsFilm:
         if r["ground"] is not None and za > 0.9:
             p.setPen(INK)
             p.drawText(QPointF(self.x(0.62), self.y(-1.95)), "at Zα = 1, E(1s) = 0: the 1s level binds all of mc²")
-        legend = [(0.5, "j = 1/2"), (1.5, "j = 3/2"), (2.5, "j = 5/2")]
-        for i, (j, text) in enumerate(legend):
-            yy = self.y(-1.45) + 28 * i * s
-            p.setPen(QPen(J_COLOURS[j], 2.6 * s))
-            p.drawLine(QPointF(a.left() + 30 * s, yy), QPointF(a.left() + 70 * s, yy))
+        self.legend(p)
+
+    def legend(self, p):
+        """The key, outside both panels: under the ladder's note."""
+        s = self.s
+        left, top = self.ladder.left(), self.b.top() + 10 * s
+        dash = QPen(GREY, 1.4 * s, Qt.PenStyle.DashLine)
+        rows = [(QPen(J_COLOURS[0.5], 2.6 * s), "Dirac, j = 1/2, solved"), (QPen(J_COLOURS[1.5], 2.6 * s),
+                "Dirac, j = 3/2, solved"), (QPen(J_COLOURS[2.5], 2.6 * s), "Dirac, j = 5/2, solved"),
+                (QPen(INK, 1.2 * s, Qt.PenStyle.DotLine), "Dirac's closed form (the check)"), (dash, "Bohr")]
+        p.setFont(_font(17 * s))
+        for i, (pen, text) in enumerate(rows):
+            yy = top + 27 * i * s
+            p.setPen(pen)
+            p.drawLine(QPointF(left, yy), QPointF(left + 40 * s, yy))
             p.setPen(INK)
-            p.drawText(QPointF(a.left() + 80 * s, yy + 6 * s), "Dirac, " + text)
-        yy = self.y(-1.45) + 28 * 3 * s
-        p.setPen(dash)
-        p.drawLine(QPointF(a.left() + 30 * s, yy), QPointF(a.left() + 70 * s, yy))
+            p.drawText(QPointF(left + 52 * s, yy + 6 * s), text)
+        yy = top + 27 * len(rows) * s
+        p.fillRect(QRectF(left, yy - 8 * s, 40 * s, 16 * s), SHADE)
         p.setPen(INK)
-        p.drawText(QPointF(a.left() + 80 * s, yy + 6 * s), "Bohr")
+        p.drawText(QRectF(left + 52 * s, yy - 11 * s, 400 * s, 60 * s), Qt.TextFlag.TextWordWrap,
+                   "Zα ≥ 1: no regular solution at a point nucleus for j = 1/2; the solver refuses (A16b.5)")
 
     def panel_b(self, p, r):
         s, b = self.s, self.b
@@ -255,8 +305,11 @@ class LevelsFilm:
             p.drawLine(QPointF(b.left() - 7 * s, y), QPointF(b.left(), y))
             p.drawText(QRectF(b.left() - 90 * s, y - 12 * s, 76 * s, 24 * s), Qt.AlignmentFlag.AlignRight
                        | Qt.AlignmentFlag.AlignVCenter, "1" if lg == 0 else f"10{str(lg).translate(SUPERSCRIPT)}")
-        p.drawText(QPointF(b.left() - 40 * s, b.top() - 12 * s), "(b)   the n = 2 doublet, 2p₃/₂ − 2p₁/₂, over mc²")
-        for which, pen in ((1, QPen(INK, 2.2 * s)), (2, QPen(GREY, 1.6 * s, Qt.PenStyle.DashLine))):
+        p.drawText(QPointF(b.left() + 10 * s, b.top() + 20 * s), "(b)")
+        p.drawText(QPointF(b.left(), b.top() - 14 * s), "the n = 2 doublet, 2p₃/₂ − 2p₁/₂, over mc²; solved "
+                   f"against the closed form, at most {_sci(self.worst_doublet, 2)} apart")
+        for which, pen in ((1, QPen(INK, 2.2 * s)), (2, QPen(GREY, 1.6 * s, Qt.PenStyle.DashLine)),
+                           (3, QPen(INK, 1.0 * s, Qt.PenStyle.DotLine))):
             path, started = QPainterPath(), False
             for row in self.doublets:
                 v = row[which]
@@ -269,9 +322,9 @@ class LevelsFilm:
             p.setBrush(Qt.BrushStyle.NoBrush)
             p.drawPath(path)
         p.setPen(INK)
-        p.drawText(QPointF(b.right() - 380 * s, b.bottom() - 46 * s), "Dirac (solid)")
+        p.drawText(QPointF(self.x(0.42), b.bottom() - 46 * s), "Dirac, solved (solid; the check dotted)")
         p.setPen(GREY)
-        p.drawText(QPointF(b.right() - 380 * s, b.bottom() - 20 * s), "leading term (Zα)⁴/32 (dashed)")
+        p.drawText(QPointF(self.x(0.42), b.bottom() - 20 * s), "leading term (Zα)⁴/32 (dashed)")
         if r["splitting"] is not None and r["z_alpha"] <= ZA_MAX:
             p.setPen(Qt.PenStyle.NoPen)
             p.setBrush(INK)
@@ -363,7 +416,7 @@ def _frac(j):
 def render(atoms, film, out, log=print):
     out = Path(out)
     (out / "stills").mkdir(parents=True, exist_ok=True)
-    space = LevelsFilm(atoms, film, log=log)
+    space = LevelsFilm(atoms, film, log=log, cache=out / "ladders.json")
     fps = film["fps"]
     count = round(space.length * fps)
     marks = {round(t * fps): t for t in film.get("stills", [])}
@@ -405,8 +458,12 @@ def record(make_scene, film, out, log=print):
         for a in sweep:
             r = atom_world.ladder_at(z, a, n_max)
             log(f"shot {k + 1}: alpha {a:.6g}, Z alpha {r['z_alpha']:.4g}, (v/c)^2 {r['correction']:.3g}, E_1s/mc^2 "
-                f"{r['ground']}, doublet {r['splitting']} (leading {r['splitting_leading']})"
+                f"{r['ground']} (closed form {r['ground_closed']}), doublet {r['splitting']} (closed form "
+                f"{r['splitting_closed']}, leading {r['splitting_leading']})"
                 + (f", refused: {r['refused']}" if r["refused"] else ""))
+    dive, at_one = atom_world.finite_nucleus_dive()
+    log(f"the same solver in a uniformly charged sphere of the proton's rms radius {atom_world.PROTON_RMS_RADIUS_FM} fm: "
+        f"E(1s) = {at_one:.4f} mc^2 at Z alpha = 1, and the 1s level reaches -mc^2 at Z alpha = {dive:.4f}")
     result = render(atoms, film, out, log=log)
     result.update({"clock": 0.0, "scene": scene, "checks": {}})
     return result
