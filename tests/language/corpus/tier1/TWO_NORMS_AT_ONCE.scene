@@ -13,12 +13,10 @@ bend A1.26 manhattan
 body "A"
   place (0.0 m, 0.0 m)
   velocity (6.0 m/s, 0.0 m/s)
-  acceleration (0.0 m/s^2, 0.0 m/s^2)
 
 body B
   place (30.0 m, 40.0 m)
   velocity (0.0 m/s, -8.0 m/s)
-  acceleration (0.0 m/s^2, 0.0 m/s^2)
 
 watch w1: "A".x reaches 30.0 m
 watch w2: B.y reaches 0.0 m

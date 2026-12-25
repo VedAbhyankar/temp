@@ -7,6 +7,7 @@ scene "Fired backwards from a train"
 axes 2
 tier 1
 step 0.001 s
+# A prescribed acceleration (A0.14): nothing about the body derives it.
 
 body "Cannon on the train"
   place (0.0 m, 0.0 m)

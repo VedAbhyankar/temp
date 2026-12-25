@@ -580,6 +580,12 @@ class Spacetime:
     def value(self, name, x, y, z):
         """A variable at a point by tricubic Lagrange interpolation in index space (fourth order)."""
         v = self.var(name)
+        pos, sign = [x, y, z], 1.0
+        for a in range(3):   # a point across a mirror plane: its image inside, with the variable's parity
+            if getattr(self.axes[a], "half", False) and not (self.axisymmetric and a == 1) and pos[a] < 0:
+                pos[a] = -pos[a]
+                sign *= self._keep[3][3 * v + a]
+        x, y, z = pos
         fr = [self.axes[a].index_of(c) for a, c in enumerate((x, y, z))]
         base = [int(math.floor(f)) - 1 for f in fr]
         w = []
@@ -593,7 +599,7 @@ class Spacetime:
             for b in range(4):
                 for c in range(4):
                     s += w[0][a] * w[1][b] * w[2][c] * self.U[off + self.index(base[0] + a, base[1] + b, base[2] + c)]
-        return s
+        return sign * s
 
     def contains(self, x, margin=0.0):
         """Whether the evolved box holds the point (with a margin inside its faces; a mirror plane is no face)."""
@@ -618,6 +624,9 @@ class Spacetime:
                 h.track.append((self.t + self.dt, tuple(x)))
                 continue
             b = [self.value(n, *x) for n in ("bx", "by", "bz")]
+            if any(c != c for c in b):   # the shift unreadable there (a grid's edge): the place is kept
+                h.track.append((self.t + self.dt, tuple(x)))
+                continue
             x = [x[a] - self.dt * b[a] for a in range(3)]
             h.track.append((self.t + self.dt, tuple(x)))
 

@@ -7,6 +7,7 @@ scene "Thrown up from a moving cart"
 axes 2
 tier 1
 step 0.0005 s
+# A prescribed acceleration (A0.14): a body held at rest beside the falling ones.
 model error "the uniform field over the flight" uniform_field_model_error(4.9 m, earth) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
 model error "the field's turning over the flight" turning_model_error(4 m, earth) by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
 

@@ -22,10 +22,8 @@ body two
 body "Charge one"
   place (-1.0 m, 0.0 m)
   velocity (149896229.0 m/s, 0.0 m/s)
-  acceleration (0.0 m/s^2, 0.0 m/s^2)
 body "Charge two"
   place (0.0 m, 0.0 m)
   velocity (0.0 m/s, 149896229.0 m/s)
-  acceleration (0.0 m/s^2, 0.0 m/s^2)
 
 stop at 1e-09 s

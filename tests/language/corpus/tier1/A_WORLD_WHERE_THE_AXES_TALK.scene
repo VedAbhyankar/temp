@@ -4,6 +4,7 @@ scene "A world where the axes talk"
   view plane
   no_evidence "an alternate universe: a switch of the scene bends the law, and no measured motion of our universe is modelled"
 axes 2
+# A prescribed acceleration (A0.14): the bent law A1.5 couples the axes of a given acceleration.
 tier 1
 bend A1.5 0.1 1/s
 

@@ -5,6 +5,7 @@ tier 0
 axes 2
 step 0.001 s
 planet earth
+# A prescribed acceleration (A0.14): nothing about the body derives it.
 
 body Pulled
   place (0.0, 20.0) m

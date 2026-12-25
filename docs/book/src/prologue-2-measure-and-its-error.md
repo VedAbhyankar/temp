@@ -28,9 +28,9 @@ C = 250 000 stadia.
 
 The number alone says nothing about the Earth until the unit is named.
 
-A change of unit multiplies by one. If one stadion is k metres, the quotient (k m)/(1 stadion) is a quotient of equal quantities, and multiplying by it changes only how the length is written:
+A change of unit multiplies by one. If one stadion is k metres, then k metres divided by one stadion is a quotient of equal quantities, and multiplying by it changes only how the length is written:
 
-C = 250 000 stadia × (k m)/(1 stadion) = 250 000 k m.
+C = 250 000 stadia × (k metres)/(1 stadion) = 250 000 k metres.
 
 The stadion makes this harder than it looks, because k is not known: the length of the stadion Eratosthenes used is in question. Heath works one value from Pliny's statement that Eratosthenes made 40 stadia equal to the Egyptian schoinos, with the schoinos taken as 12 000 royal cubits of 0.525 m:[@heath1913aristarchus, 339]
 
@@ -132,7 +132,7 @@ Aristarchus of Samos set out to find how much farther the Sun is than the Moon. 
 
 ::: figure half-moon
 {{svg:pro2.half_moon}}
-Aristarchus' triangle at half moon, drawn to his angle. The Moon C is half lit, so the angle at C between the Earth B and the Sun A is right; Aristarchus took the angle at B as 87°. The Sun is then 1/cos 87° = 19.1 times as far as the Moon. The true angle, from the mean distances, is 89.85°, and the true ratio 389.
+Aristarchus' triangle at half moon, drawn to his angle. The Moon $C$ is half lit, so the angle at $C$ between the Earth $B$ and the Sun $A$ is right; Aristarchus took the angle at $B$ as 87°. The Sun is then 1/cos 87° = 19.1 times as far as the Moon. The true angle, from the mean distances, is 89.85°, and the true ratio 389.
 :::
 
 In modern terms the ratio of the Sun's distance to the Moon's is 1/cos 87° = 19.107. Aristarchus had no table of cosines, and his Proposition 7 encloses the ratio instead:

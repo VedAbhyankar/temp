@@ -12,37 +12,30 @@ step 0.01 s
 body "Heading 0"
   place (0.0 m, 0.0 m)
   velocity (10.0 m/s, 0.0 m/s)
-  acceleration (0.0 m/s^2, 0.0 m/s^2)
 
 body "Heading 15"
   place (0.0 m, 0.0 m)
   velocity polar(10 m/s, 15 deg)
-  acceleration (0.0 m/s^2, 0.0 m/s^2)
 
 body "Heading 30"
   place (0.0 m, 0.0 m)
   velocity polar(10 m/s, 30 deg)
-  acceleration (0.0 m/s^2, 0.0 m/s^2)
 
 body "Heading 45"
   place (0.0 m, 0.0 m)
   velocity polar(10 m/s, 45 deg)
-  acceleration (0.0 m/s^2, 0.0 m/s^2)
 
 body "Heading 60"
   place (0.0 m, 0.0 m)
   velocity polar(10 m/s, 60 deg)
-  acceleration (0.0 m/s^2, 0.0 m/s^2)
 
 body "Heading 75"
   place (0.0 m, 0.0 m)
   velocity polar(10 m/s, 75 deg)
-  acceleration (0.0 m/s^2, 0.0 m/s^2)
 
 body "Heading 90"
   place (0.0 m, 0.0 m)
   velocity polar(10 m/s, 90 degrees)
-  acceleration (0.0 m/s^2, 0.0 m/s^2)
 
 stop at 1.0 s
 

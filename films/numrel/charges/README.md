@@ -15,7 +15,7 @@ The spread over h = R/8 to R/16 and over the outer face at 40 and 80 (0.3 %) is 
 
 ## The pull in time (q = +-3, m = 1, R = 2, h = R/8)
 
-In the first quarter unit the momentum follows Coulomb's impulse on the bare mass (ratio 0.9950 at t = 0.25). Then the cloud's own field, which takes the light-crossing time 2R to answer, adds its inertia: the electromagnetic mass of a rigid charged cloud, 4U/3 = 0.4331 for this kernel (Lorentz 1904; U its electrostatic self-energy). From t = 3 to 10 the impulse over the momentum is 1.4844, against m + 4U/3 = 1.4331: 3.6 % more inertia than the slow-motion rigid cloud has (an estimate; the h = R/16 run decides how much is the grid's). See pull.svg.
+In the first quarter unit the momentum follows Coulomb's impulse on the bare mass (ratio 0.9950 at t = 0.25). Then two fields answer, each after its light-crossing time. The cloud's own field adds the electromagnetic mass of a rigid charged cloud, 4U/3 = 0.4331 for this kernel (Lorentz 1904; U its electrostatic self-energy), within 2R. The partner's induction field -q2 a2(t - d) / (4 pi d) arrives after d: the Darwin term, which adds q^2 / (4 pi d) = 0.100 to the inertia once established. From t = 5 to 10 the run gains momentum at 0.00852, the model of a rigid cloud with both terms at 0.00867 (-1.7 %; the model ramps the self-field linearly over 2R, an estimate of its transient). At h = R/16 the momentum at t = 10 is 0.08484 against 0.08473 at h = R/8: the grid's share is 0.13 %. See pull.svg.
 
 ## Radiation of the oscillating dipole (q = +-1, R = 2, released 1 apart)
 
