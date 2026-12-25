@@ -1,0 +1,24 @@
+scene "Wallis's soft bodies: a blow that sticks"
+  description "A body of 1 kg at 3 m/s strikes one of 2 kg at rest. The two cohere: a potential with a well of 1 J at 0.1 m, U = 1 J ((0.1 m / r)^12 - 2 (0.1 m / r)^6), and a friction between them that acts only while they are close, R = 1/2 (200 kg/s) (0.1 m / r)^12 |v_P - v_Q|^2. Wallis's rule of 1668 gives them 1 m/s together."
+  no_evidence "Wallis's case with the program's own numbers: two bodies that cohere and lose their relative motion to friction"
+
+tier 10
+
+axes 1
+step 0.0001 s
+theory newtonian
+
+let reach = 0.1 m
+
+body P
+  mass 1 kg
+  place (-0.5 m)
+  velocity (3 m/s)
+body Q
+  mass 2 kg
+  place (0.5 m)
+  velocity (0 m/s)
+potential cohesion = 1 J * ((reach / distance(P, Q))^12 - 2 * (reach / distance(P, Q))^6)
+dissipation soft = 1 / 2 * 200 kg/s * (reach / distance(P, Q))^12 * dot(P.v - Q.v, P.v - Q.v)
+
+stop at 0.8 s

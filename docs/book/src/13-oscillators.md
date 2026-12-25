@@ -4,7 +4,7 @@ On Saturday 10 June 2000 London opened its first new bridge across the Thames in
 
 This chapter is about such motions. A body near a place of stable balance, disturbed, swings about it; the force that returns it is proportional to the displacement, for any smooth law of force, near enough to the balance. That law, Hooke's, gives simple harmonic motion, whose period does not depend on the size of the swing: the property Galileo saw in the pendulum and Huygens built clocks on. Friction takes the energy away at a rate the motion sets, and a periodic force can put it back, most of all at the oscillator's own frequency. The Millennium Bridge and the Tacoma Narrows bridge are both told as cases of that resonance. The record shows two cases of something else, a force in step with the velocity, which acts as a damping below zero. The chapter ends where the linear law ends: a pendulum swung through 80 degrees, whose period Gauss's arithmetic-geometric mean gives exactly.
 
-Three threads of the book run through it. The energy of the oscillator, kinetic and potential traded every quarter swing, is the conserved quantity of {{ref:ch:5}} in its simplest working form (thread 2). The oscillator is the test bed of the integrators of {{ref:ch:8}}, and the place where a symplectic method's bounded energy can be computed in closed form (thread 4). The history runs from Hooke's anagram of 1676 to the bridges of 1940 and 2000 (thread 5). The order is logical: the general law first, the instances after, each with its history where it enters.
+Three threads of the book run through it. The energy of the oscillator, kinetic and potential traded every quarter swing, is the conserved quantity of {{ref:ch:5}} in its simplest working form (thread 2). The oscillator is the test bed of the integrators of the chapter on the long run, and the place where a symplectic method's bounded energy can be computed in closed form (thread 4). The history runs from Hooke's anagram of 1676 to the bridges of 1940 and 2000 (thread 5). The order is logical: the general law first, the instances after, each with its history where it enters.
 
 ## Every balance is a spring {#sec:hooke}
 
@@ -206,7 +206,7 @@ What fed the twist was the wind's moment on the twisting deck, which depended on
 
 ## The oscillator as a test of integrators {#sec:integrators}
 
-The oscillator is the integrator's proving ground, because its exact motion is known and its energy is conserved. {{ref:ch:8}} found forward Euler's orbit spiralling out and symplectic Euler's staying put ({{ref:sec:8/symplectic}}); on the oscillator the same contrast can be computed in closed form.
+The oscillator is the integrator's proving ground, because its exact motion is known and its energy is conserved. On an orbit, forward Euler's path spirals out and symplectic Euler's stays put; on the oscillator the same contrast can be computed in closed form.
 
 Write one step of length h for x″ = −ω₀² x, with the state (x, v). Forward Euler takes x₁ = x + h v, v₁ = v − h ω₀² x. Its energy per unit mass, E = ½v² + ½ω₀²x², becomes
 
