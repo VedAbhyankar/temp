@@ -499,6 +499,26 @@ class Document:
             self.in_sim = False
         return f'<details class="sim"><summary>In the simulation</summary>{made}</details>'
 
+    def proof(self, summary, body):
+        """`::: proof SUMMARY`: a proof or a long working, closed until opened."""
+        head = book_markdown.inline(summary, self) if summary else "Proof"
+        return (f'<details class="proof"><summary>{head}</summary>'
+                f"{book_markdown.render_blocks(body, self)}</details>")
+
+    def forms(self, label, original, modern):
+        """`::: forms`: a passage as its source wrote it and in modern form, one shown at a time,
+        switched by a box (no script)."""
+        self.form_count = getattr(self, "form_count", 0) + 1
+        box = f"forms-{self.key}-{self.form_count}"
+        caption = book_markdown.inline(label, self) if label else ""
+        return (
+            f'<div class="forms"><input type="checkbox" id="{box}" class="forms-switch">'
+            f'<label for="{box}"><span class="as-written">As written</span> · '
+            f'<span class="as-modern">Modern form</span>{" — " + caption if caption else ""}</label>'
+            f'<div class="form-original">{book_markdown.render_blocks(original, self)}</div>'
+            f'<div class="form-modern">{book_markdown.render_blocks(modern, self)}</div></div>'
+        )
+
     def directive(self, line):
         kind, _, arg = line[2:-2].partition(":")
         if kind == "code":
@@ -1473,6 +1493,8 @@ def render_all(jobs=None, cache=None, budget=None, only=None):
         intros[part.anchor] = resolved(book_markdown.render("\n".join(part.intro), front), "P")
     built = {}
     for entry in plan.written():
+        if entry.key not in documents:
+            continue
         document = documents[entry.key]
         body = document.tips(resolved(bodies[entry.key], entry.key))
         built[BOOK / entry.page] = document_page(plan, entry, document, body)

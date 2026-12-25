@@ -1,0 +1,23 @@
+scene "Archimedes' lever"
+  description "A weightless rigid beam turning on a pivot, 3 kg at 2 m on one side and 2 kg at 3 m on the other, in the Earth's pull: the compiler forms the Lagrangian from the two places and finds the beam's turning itself."
+  no_evidence "an idealized lever with the scenario's own numbers: a rigid massless beam, a frictionless pivot, no air"
+
+tier 10
+
+axes 2
+step 0.001 s
+planet earth
+theory newtonian
+
+coordinate theta
+  start 0 rad
+  rate 0 rad/s
+particle Near
+  mass 3 kg
+  place = (2 m * cos(theta), 2 m * sin(theta))
+particle Far
+  mass 2 kg
+  place = (-3 m * cos(theta), -3 m * sin(theta))
+
+watch tip: Near.y reaches -0.001 m
+stop at 4 s
