@@ -17,11 +17,12 @@ tier 1
 
 axes 2
 step 0.001 s
+planet earth
 
 body Ball
   place (0.0, 0.0) m
   velocity polar(20 m/s, 45 deg)
-  acceleration (0.0 m/s^2, -surface_pull(earth))
+  mass 1.0 kg
 
 watch landing: Ball.y reaches 0.0 m
 
@@ -99,11 +100,12 @@ tier 1
 
 axes 2
 step 0.001 s
+planet earth
 
 body Ball
   place (0.0, 0.0) m
   velocity polar(20 m/s, 45 deg)
-  acceleration (0.0 m/s^2, -surface_pull(earth))
+  mass 1.0 kg
 
 watch landing: Ball.y reaches 0.0 m
 
@@ -115,7 +117,7 @@ shot layout plane from 2.9 s to 0 s seconds 6
 <!-- run: stage check 08_error_shot_backwards.scene -->
 ```console
 $ python tools/world.py stage check tests/language/tutorial/08_error_shot_backwards.scene
-tests/language/tutorial/08_error_shot_backwards.scene:17:24-28: error E428: the shot runs the clock from 2.9 s to 0 s, and 2.9 s is not before 0 s (rule 6.7.1).
+tests/language/tutorial/08_error_shot_backwards.scene:18:24-28: error E428: the shot runs the clock from 2.9 s to 0 s, and 2.9 s is not before 0 s (rule 6.7.1).
   help: write the shot's from before its to
 tests/language/tutorial/08_error_shot_backwards.scene: 1 errors.
 ```
@@ -131,11 +133,12 @@ tier 1
 
 axes 2
 step 0.001 s
+planet earth
 
 body Ball
   place (0.0, 0.0) m
   velocity polar(20 m/s, 45 deg)
-  acceleration (0.0 m/s^2, -surface_pull(earth))
+  mass 1.0 kg
 
 watch landing: Ball.y reaches 0.0 m
 
@@ -148,7 +151,7 @@ caption at 7 s "The ball has landed."
 <!-- run: stage check 08_error_caption_outside.scene -->
 ```console
 $ python tools/world.py stage check tests/language/tutorial/08_error_caption_outside.scene
-tests/language/tutorial/08_error_caption_outside.scene:18:12-14: error E431: the caption at 7 s lies outside the film, which lasts 6 s (rule 6.7.1).
+tests/language/tutorial/08_error_caption_outside.scene:19:12-14: error E431: the caption at 7 s lies outside the film, which lasts 6 s (rule 6.7.1).
   help: put the caption from 0 s to 6 s of the film's time.
 tests/language/tutorial/08_error_caption_outside.scene: 1 errors.
 ```
@@ -170,11 +173,12 @@ tier 1
 
 axes 2
 step 0.001 s
+planet earth
 
 body Ball
   place (0.0, 0.0) m
   velocity polar(20 m/s, 45 deg)
-  acceleration (0.0 m/s^2, -surface_pull(earth))
+  mass 1.0 kg
 
 watch landing: Ball.y reaches 0.0 m
 
@@ -196,11 +200,12 @@ tier 1
 
 axes 2
 step 0.001 s
+planet earth
 
 body Ball
   place (0.0, 0.0) m
   velocity polar(20 m/s, 45 deg)
-  acceleration (0.0 m/s^2, -surface_pull(earth))
+  mass 1.0 kg
 
 watch landing: Ball.y reaches 0.0 m
 

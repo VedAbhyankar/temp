@@ -10,6 +10,7 @@ bend A1.5 0.1 1/s
 
 axes 2
 step 0.001 s
+# A prescribed acceleration (A0.14): the bent law A1.5 couples the axes of a given acceleration.
 
 body Ball
   place (0.0 m, 0.0 m)

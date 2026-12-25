@@ -10,6 +10,5 @@ step 1.0 s
 body "Z boson at rest, 91.1876 GeV"
   place 0.0 m
   velocity 0.0 m/s
-  acceleration 0.0 m/s^2
 
 stop at 1.0 s

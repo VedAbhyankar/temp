@@ -7,6 +7,7 @@ scene "A range in motion"
 axes 1
 tier 0
 step 0.001 s
+# A prescribed acceleration (A0.14): nothing about the body derives it.
 
 body Cart
   place 0.0 m +- 0.01 m

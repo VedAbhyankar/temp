@@ -6,6 +6,7 @@ scene "Car braking to a stop"
 axes 1
 tier 0
 step 0.001 s
+# A prescribed acceleration (A0.14): nothing about the body derives it.
 
 body Car
   place 0.0 m

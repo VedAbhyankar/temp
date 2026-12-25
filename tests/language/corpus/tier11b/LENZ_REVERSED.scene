@@ -12,7 +12,6 @@ lenz_sign -1
 body Magnet
   place 0.15 m
   velocity -1.0 m/s
-  acceleration 0.0 m/s^2
 ring Ring
   centre 0.0 m
   radius 0.05 m

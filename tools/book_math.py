@@ -262,8 +262,13 @@ def _layout(nodes):
             node.children = _layout(node.children)
     nodes = _attach_scripts(nodes)
     nodes = _roots(nodes)
+    if _SLASHED[0]:  # in running text a fraction keeps its stroke, d/s, and the line its height
+        return nodes
     nodes = _tight_fractions(nodes)
     return _loose_fractions(nodes)
+
+
+_SLASHED = [False]
 
 
 def _attach_scripts(nodes):
@@ -417,6 +422,8 @@ def _ml(node, base=False):
             return "<mi>…</mi>"
         if text == "/":
             return '<mo lspace="0" rspace="0">/</mo>'
+        if text == ":":  # the colon of a ratio, a : b, spaced as a relation on both sides
+            return '<mo lspace="0.28em" rspace="0.28em">:</mo>'
         return f"<mo>{text}</mo>"
     if kind == "unit":
         return f'<mspace width="0.2em"></mspace><mrow>{_unit_ml(node.text)}</mrow>'
@@ -484,7 +491,11 @@ def _unit_ml(unit):
 
 def mathml(text, display=True):
     """The equation `text`, written in Unicode, as one <math> element."""
-    body = _join(_parse(text.strip()))
+    _SLASHED[0] = not display
+    try:
+        body = _join(_parse(text.strip()))
+    finally:
+        _SLASHED[0] = False
     mode = ' display="block"' if display else ""
     label = html.escape(text.strip(), quote=True)
     return f'<math{mode} aria-label="{label}"><mrow>{body}</mrow></math>'
@@ -513,3 +524,187 @@ def display_equation(paragraph):
         return None
     words = [w for w in re.findall(r"\b[a-z]{3,}\b", text) if w not in FUNCTIONS]
     return None if len(words) > 1 else (text, None)
+
+
+# --- variables in running prose ------------------------------------------------------------------
+#
+# A variable is italic wherever it stands, in a sentence as in a display: "the remainder s − (d − s)" sets
+# s and d in italic, as a display would. prose_math() finds the stretches of a line of prose that are
+# mathematics, so that the build sets each as an inline <math> (and a figure's label as italic tspans):
+#
+# - a run of symbols that holds a variable and an operator: s − (d − s) = 2s − d, p² = 2q², a ≤ x ≤ b;
+# - a bracket of variables and commas: [a, b], (x, y);
+# - one variable alone: a Latin or Greek letter standing as a word (s, d, θ), or a letter with a script (q₁, λᵏ).
+#
+# Left as words: the articles a, A and the pronoun I alone; a capital alone (Book V, point O), which a source
+# marks with $…$ where it names a point; a unit after a number (4 s, 9.8 m/s²); an abbreviation (p. 3, v.g.);
+# a folio (107v); a letter inside a quotation unless it carries an operator or a script.
+
+_SCRIPT_CHARS = "".join(SUBSCRIPTS) + "".join(SUPERSCRIPTS) + "′″" + BAR
+_PROSE_LETTER = "A-Za-z" + "αβγδεζηθικλμνξπρστυφχψωϕϑ"
+_PROSE_OPERATORS = set("=≠<>≤≥≈∝≡+−×·/÷±√∑Σ∏") | set(VULGAR)
+_PROSE_UNIT = re.compile(r"(?<![\w.])\d[\d.  ]*\s(" + UNITS.pattern + r")(?![\w])")
+_PROSE_FUNCTIONS = sorted(FUNCTIONS, key=len, reverse=True)
+_PROSE_TOKEN = re.compile(
+    r"(?P<func>(?:" + "|".join(_PROSE_FUNCTIONS) + r")(?![A-Za-z]))"
+    r"|(?P<var>[A-Z]{2,3}(?![A-Za-z'’])|\d*[" + _PROSE_LETTER + r"]["
+    + re.escape(_SCRIPT_CHARS)
+    + r"]*(?:_\{[^{}]*\}|_[A-Za-z0-9]|\^\{[^{}]*\}|\^[−-]?[A-Za-z0-9]+)*(?![" + _PROSE_LETTER + r"'’]))"
+    r"|(?P<num>\d+(?:[.,]\d+)*[" + re.escape(_SCRIPT_CHARS) + r"]*)"
+    r"|(?P<op>[=≠<>≤≥≈∝≡+−×·/÷±√∑Σ∏½⅓¼¾⅔…⊥∥∠△])"
+    r"|(?P<open>[(\[|])|(?P<close>[)\]|][" + re.escape(_SCRIPT_CHARS) + r"]*)"
+    r"|(?P<colon> : )|(?P<comma>, )|(?P<space> )"
+)
+
+
+def _quoted(text):
+    """The stretches of `text` inside double quotation marks."""
+    spans = [m.span() for m in re.finditer(r'"[^"]*"|“[^”]*”', text)]
+    return lambda i: any(a < i < b for a, b in spans)
+
+
+def prose_math(text):
+    """The (start, end) stretches of a line of prose that are mathematics, by the rules above."""
+    masked = set()
+    for m in _PROSE_UNIT.finditer(text):  # 4 s, 9.8 m/s²: a quantity, its unit upright
+        masked.update(range(m.start(1), m.end(1)))
+    for m in re.finditer(r"(?<![\w/])(?:" + UNITS.pattern + r")(?![\w])", text):  # m/s², kg m²: a unit named alone
+        if re.search(r"[/·⁻ ]", m.group(0)):
+            masked.update(range(m.start(), m.end()))
+    quoted = _quoted(text)
+    spans, i = [], 0
+    while i < len(text):
+        boundary = i == 0 or not (text[i - 1].isalnum() or text[i - 1] in "'’_^.")
+        if not boundary or i in masked or text[i] == " ":
+            i += 1
+            continue
+        tokens, j, stack = [], i, []
+        while j < len(text) and j not in masked:
+            m = _PROSE_TOKEN.match(text, j)
+            if not m:
+                break
+            kind, mark = m.lastgroup, m.group(0)
+            if kind in ("open", "close") and mark[0] == "|":  # a bar closes an open bar, else opens one
+                kind = "close" if stack and stack[-1] == "|" and tokens and tokens[-1][0] != "open" else "open"
+            if kind == "open":
+                stack.append(mark[0])
+            elif kind == "close":
+                if not stack or stack[-1] != {")": "(", "]": "[", "|": "|"}[mark[0]]:
+                    break
+                stack.pop()
+            if kind == "comma" and not stack:
+                break
+            if kind == "space" and tokens and tokens[-1][0] == "space":
+                break
+            tokens.append((kind, mark, j))
+            j = m.end()
+        while tokens and (tokens[-1][0] in ("space", "colon", "comma", "op", "open") and tokens[-1][1] not in "½⅓¼¾⅔…"):
+            if tokens[-1][0] == "open":
+                stack.pop()
+            tokens.pop()
+        while tokens and stack:  # an unclosed bracket: cut back to before it
+            kind, mark, _ = tokens.pop()
+            if kind == "open":
+                stack.pop()
+            elif kind == "close":
+                stack.append({")": "(", "]": "[", "|": "|"}[mark[0]])
+        while tokens and tokens[0][0] in ("space", "op") and tokens[0][1] not in "−√±∑Σ":
+            tokens.pop(0)
+        if not tokens:
+            i += 1
+            continue
+        start, end = tokens[0][2], tokens[-1][2] + len(tokens[-1][1])
+        if _is_math(text, tokens, start, end, quoted(start)):
+            spans.append((start, end))
+            i = end
+        else:
+            i = max(i + 1, tokens[0][2] + 1) if tokens[0][2] > i else i + 1
+    return spans
+
+
+def _is_math(text, tokens, start, end, quoted):
+    variables = [t for t in tokens if t[0] == "var"]
+    if not variables:  # 60ᵏ, 2ⁿ: a number raised to a letter
+        return any(k == "num" and re.search("[ᵃ-ᶻⁱⁿᵏ]", s) for k, s, _ in tokens)
+    operators = [t for t in tokens if t[0] in ("op", "colon", "func") or (t[0] == "close" and len(t[1]) > 1)]
+    brackets = any(t[0] == "open" for t in tokens)
+    if len(tokens) > 1 and UNITS.fullmatch(text[start:end]):  # m/s² named alone, a unit
+        return False
+    if operators:
+        return True
+    if brackets and any(t[0] == "comma" for t in tokens):
+        return not quoted
+    if len(tokens) == 3 and brackets:  # (s): a unit or a variable in a bracket
+        word = variables[0][1]
+        return not quoted and not UNITS.fullmatch(word)
+    if all(t[0] in ("var", "space") for t in tokens) and len(variables) > 1:  # x y, a product
+        return not quoted and not any(t[1].isupper() for t in variables)
+    if len(variables) != 1 or len(tokens) != 1:
+        return False
+    word = variables[0][1]
+    scripted = len(word) > 1 and any(c in _SCRIPT_CHARS + "_^" for c in word)
+    if scripted:
+        return True
+    if quoted or word[0].isdigit():
+        return False
+    if word == "a":  # the article, unless it stands in a list of variables: a and b, a, b
+        letter = "[b-zα-ω]"
+        listed = re.match(r" (?:and|or) " + letter + r"(?![\w'’])|, " + letter + r"(?![\w'’])", text[end : end + 8])
+        return bool(listed or re.search(r"(?<![\w'’])" + letter + r"(?: and| or|,) $", text[max(0, start - 8) : start]))
+    if word in ("A", "I") or word.isupper():
+        return False
+    after = text[end : end + 3]
+    if re.match(r"\.[A-Za-z]|\. \d", after):  # v.g., p. 3
+        return False
+    if re.search(r"\d[rv]$", text[max(0, start - 4) : end]):  # a folio, 107v
+        return False
+    return True
+
+
+def svg_text_math(svg):
+    """An SVG drawing with the variables of its words set in italic, by prose_math's rules: each
+    letter of a stretch of mathematics in a <text> mark becomes an italic <tspan>; words, digits,
+    operators and units stay upright."""
+
+    points = set()
+    for label in re.findall(r"<text\b[^>]*>([A-Z][′'₀-₉]*)</text>", svg):
+        points.add(label[0])
+
+    def words(match):
+        opening, body = match.group(1), match.group(2)
+        if "font-style:italic" in opening or "<" in body:
+            return match.group(0)
+        plain = html.unescape(body)
+        if re.fullmatch(r"[A-Z]{1,3}[′'₀-₉]*", plain.strip()):  # a point's name, A or AB, set as the text sets it
+            return opening + _italic_letters(plain) + "</text>"
+        spans = prose_math(plain)
+        if points:  # the drawing names its points with labels: AC and EC in its words are those points
+            for m in re.finditer(r"(?<![\w])[A-Z]{1,4}(?![\w'’])", plain):
+                if set(m.group(0)) <= points and not any(a <= m.start() < b for a, b in spans):
+                    spans.append(m.span())
+            spans.sort()
+        out, last = [], 0
+        for start, end in spans:
+            out.append(html.escape(plain[last:start], quote=False))
+            out.append(_italic_letters(plain[start:end]))
+            last = end
+        out.append(html.escape(plain[last:], quote=False))
+        return opening + "".join(out) + "</text>"
+
+    return re.sub(r"(<text\b[^>]*>)(.*?)</text>", words, svg, flags=re.S)
+
+
+def _italic_letters(stretch):
+    """A stretch of mathematics for an SVG label: its letters in italic tspans, the rest as written
+    (a function's name upright)."""
+    out, i = [], 0
+    for match in re.finditer(r"[" + _PROSE_LETTER + r"]+", stretch):
+        out.append(html.escape(stretch[i : match.start()], quote=False))
+        word = match.group(0)
+        if word in FUNCTIONS:
+            out.append(word)
+        else:
+            out.append(f'<tspan font-style="italic">{html.escape(word, quote=False)}</tspan>')
+        i = match.end()
+    out.append(html.escape(stretch[i:], quote=False))
+    return "".join(out)

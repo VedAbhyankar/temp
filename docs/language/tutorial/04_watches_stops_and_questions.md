@@ -18,6 +18,7 @@ tier 0
 
 axes 1
 step 0.001 s
+# A prescribed acceleration (A0.14): one axis holds no planet's pull (A2.17).
 
 body Ball
   place 0.0 m
@@ -77,6 +78,7 @@ tier 0
 
 axes 1
 step 0.001 s
+# A prescribed acceleration (A0.14): one axis holds no planet's pull (A2.17).
 
 body Ball
   place 0.0 m
@@ -121,6 +123,7 @@ tier 0
 
 axes 1
 step 0.01 s
+# A prescribed acceleration (A0.14): nothing about the body derives it.
 
 body "Police car"
   place 0.0 m
@@ -173,6 +176,7 @@ tier 0
 
 axes 1
 step 0.001 s
+# A prescribed acceleration (A0.14): one axis holds no planet's pull (A2.17).
 
 body Ball
   place 0.0 m
@@ -212,6 +216,7 @@ tier 0
 
 axes 1
 step 0.001 s
+# A prescribed acceleration (A0.14): one axis holds no planet's pull (A2.17).
 
 body Ball
   place 0.0 m
@@ -260,6 +265,7 @@ bend A0.17 backward
 
 axes 1
 step -0.001 s
+# A prescribed acceleration (A0.14): one axis holds no planet's pull (A2.17).
 
 body Ball
   place 11.009613896895736 m
@@ -297,11 +303,12 @@ tier 1
 
 axes 2
 step 0.001 s
+planet earth
 
 body Ball
   place (0.0, 0.0) m
   velocity polar(20 m/s, 45 deg)
-  acceleration (0.0 m/s^2, -surface_pull(earth))
+  mass 1.0 kg
 
 watch landing: Ball.y reaches 0.0 m
 
@@ -316,11 +323,11 @@ $ python tools/world.py run tests/language/tutorial/04_vector_reading.scene
 program  04_vector_reading.scene
 stop     stop when landing
 
-watch    t        low    high   label
-landing  2.881 s  2.880  2.883  proven
+watch    t         low     high    label
+landing  2.8805 s  2.8800  2.8810  proven
 
-answer            value                                low                          high                         label
-landing_velocity  (14.14213562373095 m/s, -14.14 m/s)  (14.14213562373093, -14.17)  (14.14213562373097, -14.11)  proven
+answer            value                           low                     high                    label
+landing_velocity  (14.14204522 m/s, -14.140 m/s)  (14.14204515, -14.150)  (14.14204529, -14.130)  proven
 ```
 
 ## The errors the questions meet
@@ -336,6 +343,7 @@ tier 0
 
 axes 1
 step 0.001 s
+# A prescribed acceleration (A0.14): nothing about the body derives it.
 
 body Ball
   place 20.0 m
@@ -356,7 +364,7 @@ stop     stop when landing
 
 watch    t        low    high   label
 landing  2.021 s  2.020  2.022  proven
-tests/language/tutorial/04_error_past_the_stop.scene:16:12-24: error E802: the run cannot answer this question: the moment 9 s is past the stop at 2.021 s (stop when landing) (rule 6.6.3)
+tests/language/tutorial/04_error_past_the_stop.scene:17:12-24: error E802: the run cannot answer this question: the moment 9 s is past the stop at 2.021 s (stop when landing) (rule 6.6.3)
   help: the stop, the event or the index to change
 ```
 
@@ -372,6 +380,7 @@ tier 0
 
 axes 1
 step 0.001 s
+# A prescribed acceleration (A0.14): nothing about the body derives it.
 
 body Ball
   place 20.0 m
@@ -392,7 +401,7 @@ stop     stop at 1 s
 
 watch    t      low  high  label
 ceiling  never
-tests/language/tutorial/04_error_never_fires.scene:16:15-26: error E802: the run cannot answer this question: the event ceiling never occurs in the run (rule 6.6.3)
+tests/language/tutorial/04_error_never_fires.scene:17:15-26: error E802: the run cannot answer this question: the event ceiling never occurs in the run (rule 6.6.3)
   help: the stop, the event or the index to change
 ```
 
@@ -404,6 +413,7 @@ scene "A watch with no colon"
 axes 1
 tier 0
 step 0.001 s
+# A prescribed acceleration (A0.14): nothing about the body derives it.
 
 body Ball
   place 20.0 m
@@ -416,7 +426,7 @@ stop when landing
 <!-- run: stage check 04_error_label_colon.scene -->
 ```console
 $ python tools/world.py stage check tests/language/tutorial/04_error_label_colon.scene
-tests/language/tutorial/04_error_label_colon.scene:10:15-18: error E203: in a watch, a label is followed by a colon; found Ball after the label landing (rule 4.4).
+tests/language/tutorial/04_error_label_colon.scene:11:15-18: error E203: in a watch, a label is followed by a colon; found Ball after the label landing (rule 4.4).
   help: watch LABEL: READING ...
 tests/language/tutorial/04_error_label_colon.scene: 1 errors.
 ```
@@ -431,6 +441,7 @@ tier 0
 
 axes 1
 step 0.001 s
+# A prescribed acceleration (A0.14): nothing about the body derives it.
 
 body Ball
   place 20.0 m
@@ -444,7 +455,7 @@ stop when landing
 <!-- run: stage check 04_error_target_time.scene -->
 ```console
 $ python tools/world.py stage check tests/language/tutorial/04_error_target_time.scene
-tests/language/tutorial/04_error_target_time.scene:12:31-35: error E401: Ball.x is a length, and the target 1.0 s is a time (rule 5.5).
+tests/language/tutorial/04_error_target_time.scene:13:31-35: error E401: Ball.x is a length, and the target 1.0 s is a time (rule 5.5).
   help: watch for a place: Ball.x reaches 0 m.
 tests/language/tutorial/04_error_target_time.scene: 1 errors.
 ```
@@ -459,6 +470,7 @@ tier 0
 
 axes 1
 step 0.001 s
+# A prescribed acceleration (A0.14): nothing about the body derives it.
 
 body Ball
   place 20.0 m
@@ -473,7 +485,7 @@ stop at 5 s
 <!-- run: stage check 04_error_two_stops.scene -->
 ```console
 $ python tools/world.py stage check tests/language/tutorial/04_error_two_stops.scene
-tests/language/tutorial/04_error_two_stops.scene:15:1-11: error E603: the program has a second stop (rule 6.6.2)
+tests/language/tutorial/04_error_two_stops.scene:16:1-11: error E603: the program has a second stop (rule 6.6.2)
   help: keep one
 tests/language/tutorial/04_error_two_stops.scene: 1 errors.
 ```
@@ -487,6 +499,7 @@ scene "A name that is a keyword"
 axes 1
 tier 0
 step 0.001 s
+# A prescribed acceleration (A0.14): nothing about the body derives it.
 
 body Ball
   place 20.0 m
@@ -500,7 +513,7 @@ stop when landing
 <!-- run: stage check 04_error_keyword_name.scene -->
 ```console
 $ python tools/world.py stage check tests/language/tutorial/04_error_keyword_name.scene
-tests/language/tutorial/04_error_keyword_name.scene:11:5-8: error E302: when is a keyword and cannot name an ask (rule 3.6).
+tests/language/tutorial/04_error_keyword_name.scene:12:5-8: error E302: when is a keyword and cannot name an ask (rule 3.6).
   help: another name, or quote it
 tests/language/tutorial/04_error_keyword_name.scene: 1 errors.
 ```
@@ -520,11 +533,12 @@ tier 1
 
 axes 2
 step 0.001 s
+planet earth
 
 body Ball
   place (0.0, 0.0) m
   velocity polar(20 m/s, 45 deg)
-  acceleration (0.0 m/s^2, -surface_pull(earth))
+  mass 1.0 kg
 
 watch top: Ball.v.y reaches 0.0 m/s
 watch landing: Ball.y reaches 0.0 m
@@ -544,12 +558,12 @@ stop     stop when landing
 
 watch    t         low     high    label
 top      1.4405 s  1.4400  1.4410  proven
-landing  2.881 s   2.880   2.883   proven
+landing  2.8805 s  2.8800  2.8810  proven
 
-answer         value     low     high    label
-apex_height    10.190 m  10.183  10.197  proven
-apex_distance  20.36 m   20.35   20.38   proven
-range          40.73 m   40.69   40.77   proven
+answer         value        low        high       label
+apex_height    10.183084 m  10.183080  10.183088  proven
+apex_distance  20.36 m      20.35      20.38      proven
+range          40.73 m      40.72      40.74      proven
 ```
 
 The top's height is v_y²/2g = (14.142)² / (2 × 9.82022) = 10.18 m, and the distance to the top is half the range.
@@ -562,6 +576,7 @@ tier 0
 
 axes 1
 step 0.001 s
+# A prescribed acceleration (A0.14): one axis holds no planet's pull (A2.17).
 
 body Ball
   place 0.0 m
