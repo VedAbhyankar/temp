@@ -295,9 +295,8 @@ class BodiesFilm:
             n = len(pts)
             ribbon = []
             for k, p in enumerate(pts):
-                wave = 0.5 + 0.5 * math.cos(2.0 * math.pi * (k / 9.0 - phase))
                 fade = math.exp(-((math.sqrt(p[0] ** 2 + p[1] ** 2 + p[2] ** 2) / (0.9 * SCALE)) ** 4))
-                ribbon.append((p, 0.0018 * SCALE, (*B_LINE, (0.16 + 0.42 * wave ** 3) * fade)))
+                ribbon.append((p, 0.0012 * SCALE, (*B_LINE, 0.22 * fade)))  # a line of B, traced from the field: plain
             if n > 1:
                 found.append(ribbon)
         for name in self.read:
@@ -311,13 +310,13 @@ class BodiesFilm:
         e1 = _unit(_cross(n, u))
         e2 = _cross(n, e1)
         rings = []
-        for shift in (-0.012, 0.0, 0.012):
+        for shift in (0.0,):  # the loop's wire, where the run's source places it
             ring = []
             for k in range(97):
                 phi = 2.0 * math.pi * k / 96
                 x = tuple(c + shift * self.span * m + a * (math.cos(phi) * p + math.sin(phi) * q)
                           for c, m, p, q in zip(centre, n, e1, e2))  # fmt: skip
-                ring.append((self.to_scene(x), 0.006 * SCALE, (*COPPER, 0.9)))
+                ring.append((self.to_scene(x), 0.004 * SCALE, (*COPPER, 0.6)))
             rings.append(ring)
         return rings
 
@@ -355,9 +354,9 @@ class BodiesFilm:
         clock = t0 + (t1 - t0) * u
         camera = self.camera(view, u, clock)
         view_matrix, proj = self.renderer.draw(camera, self.spheres(clock), self.ribbons(clock, 0.6 * time),
-                                               ground=(self.ground, 1.0, (0.06, 0.10, 0.24), camera.target))
+                                               ground=None)  # no floor or grid: the run's charges, coils and lines alone
         self.last_camera = camera
-        image = self.renderer.finish(focus=camera.distance(), range_=max(9.0, 0.7 * camera.distance()), bokeh=0.35)
+        image = self.renderer.finish(exposure=render3d.FILM_EXPOSURE)  # one stated tone curve: no bloom, blur or grain
         overlays = [("badge", self.badge_lines(clock))]
         if k == 0 or (shot["clock"][1] - shot["clock"][0]) < 1e-15:
             overlays += self.labels(view_matrix, proj, clock, u, smooth(time - TITLE_SECONDS))

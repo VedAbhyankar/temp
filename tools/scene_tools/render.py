@@ -173,6 +173,17 @@ def _split_readme(name, command, film, result, pair):
         "and its own captions. The runs are kept in left/ and right/.", ""])
 
 
+def _computed_table(form, film):
+    """The back end's rows of what each element of the picture is computed from and what is a picture: its COMPUTED
+    list, the `seen` view's where a shot has one."""
+    if any((shot.get("view") or {}).get("seen") for shot in film["shots"]):
+        from viz.film import seen
+
+        return seen.COMPUTED
+    module = _back_end(form, film)
+    return getattr(module, "COMPUTED", None)
+
+
 def render_form(form, out, *, program=None, command="render", seconds=None, fps=None, size=None):
     """Render the film of `form` into the directory `out`: film.mp4, stills/, run.log, README.md, and a copy of the
     program file `program` where it is given. Returns the recorder's summary dict (frames, steps, clock, stills,
@@ -209,6 +220,10 @@ def render_form(form, out, *, program=None, command="render", seconds=None, fps=
         return result
     scene_text = f"the program's scene, {form.header['title'].text}"
     text = film_tool.readme_text(name, command, film, result, result["scene"], None, scene_text=scene_text)
+    table = _computed_table(form, film)
+    if table:
+        text = text.rstrip("\n") + "\n\n## What is computed and what is a picture\n\n| Element | Source |\n|---|---|\n" + "".join(
+            f"| {element} | {source} |\n" for element, source in table)
     (out / "README.md").write_text(text, encoding="utf-8")
     print(f"wrote {out / 'film.mp4'}")
     return result

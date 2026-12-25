@@ -197,10 +197,8 @@ class TableFilm:
                 x, y = run.place(name, clock)
                 spheres.append((*to_scene(x, y, 0.006), 0.06, 1.0, 1.0, 1.0, 3.0))
                 ribbons.append([(to_scene(px, py, 0.003), 0.012, (1.0, 1.0, 1.0, 0.55)) for px, py in path])
-        self.renderer.draw(camera, spheres, ribbons, ground=(-0.02, 0.5, (0.05, 0.09, 0.16), camera.target))
-        distance = camera.distance()
-        image = self.renderer.finish(focus=distance, range_=max(6.0, 0.9 * distance), bokeh=0.15, exposure=0.95,
-                                     bloom=0.55)
+        self.renderer.draw(camera, spheres, ribbons, ground=None)  # no floor or grid beyond the table's own felt
+        image = self.renderer.finish(exposure=render3d.FILM_EXPOSURE)  # one stated tone curve: no bloom, blur or grain
         return self.paint(image, time, run, clock, k)
 
     # --- the overlays ---------------------------------------------------------------------------------------

@@ -133,7 +133,8 @@ class BodiesFilm:
             if not view:
                 continue
             if view.get("shapes") or view.get("parts"):
-                scene_rows = {"shapes": view.get("shapes") or [], "parts": view.get("parts") or []}
+                scene_rows = {"shapes": view.get("shapes") or [], "parts": view.get("parts") or [],
+                              "pulses": view.get("pulses") or []}
             elif scene_rows:
                 view.update(scene_rows)
         self.renderer = render3d.Renderer(self.width, self.height)

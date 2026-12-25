@@ -304,3 +304,52 @@ constraints = """
 `edge` names a term of the tree (E440). The small parameter has dimension one (E441). `resolved` names a part in the folder of the program, in worlds/parts/ or in worlds/parts/ideal/.
 """
 example = "particle Load\n  mass 1 kg\n  place (0 m, -1 m)\n  velocity (0 m/s, 0 m/s)\nidealization string\n  edge string_mass\n  small 0.05 kg / 1 kg"
+
+# The law rows of the general solver (docs/project/GOAL.md; plans/general_solver_rework.md, stages 3 and 6;
+# specification, annex C). The grammar holds them now; the solver lane builds their lowering. Until then a program that
+# writes one is refused with E224 (rule 6.2.3), not read by a named row in its place.
+[[construct]]
+word = "density"
+forms = ["density <name> = <term>"]
+slots.name = { type = "text", required = true }
+slots.term = { type = "expression", required = true, assumption = "A10.1" }
+phase = 3
+once = false
+tier = "10"
+assumption = "A10.1"
+calls = []
+built = false
+semantics = """
+A Lagrangian density L(phi, d phi, x, t) of the fields of the world, in J/m^3. The solver derives the field equations by the functional derivative and evolves them on the field's domain (annex C of the specification).
+"""
+
+[[construct]]
+word = "equation"
+forms = ["equation <name> <left> = <right>"]
+slots.name = { type = "text", required = true }
+slots.left = { type = "expression", required = true, assumption = "A10.1" }
+slots.right = { type = "expression", required = true, assumption = "A10.1" }
+phase = 3
+once = false
+tier = "10"
+assumption = "A10.1"
+calls = []
+built = false
+semantics = """
+A law with no action: a rate equation, a master equation, a diffusion or a stochastic law, written as its equation. The solver integrates it (annex C of the specification).
+"""
+
+[[construct]]
+word = "euclidean"
+forms = ["euclidean <name> = <term>"]
+slots.name = { type = "text", required = true }
+slots.term = { type = "expression", required = true, assumption = "A10.1" }
+phase = 3
+once = false
+tier = "10"
+assumption = "A10.1"
+calls = []
+built = false
+semantics = """
+A Euclidean action S_E of the world, in units of hbar. The solver samples the ensemble with the weight exp(-S_E / hbar) (annex C of the specification).
+"""

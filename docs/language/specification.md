@@ -13,6 +13,12 @@ theory.
 1.2 The compiler checks the program and translates it to the action IR (`simulation/language/action.py`) and to the
 calls of the Scene (`simulation/scene.py`). The compiler computes no physics. The engine computes the physics.
 
+1.2a Two layers (`docs/project/GOAL.md`). The **laws** of a world (its terms, rule 6.3) with its systems and initial
+data are the default path: the general solver computes the world from them. The **granular layer** (a named kind of
+the classes ensemble and apparatus, a `body` moved by `force` rows, `theory newtonian`, `special` or `adaptive`, a
+part of `worlds/parts/ideal/`) is a choice that the program states explicitly. Each such choice states the limit that
+it takes and its model error (rule 7.4). The compiler never chooses a construct or a theory in place of the laws.
+
 1.3 There is one language. A program states no version. The compiler refuses a word that is not a word of the
 language (rule A.3).
 
@@ -334,6 +340,11 @@ small parameter and the resolved part.
 is a model of the engine, labelled non-variational in the IR. The design review lists, for each such kind, the core
 terms that would define it.
 
+7.4 Each choice of the granular layer names its limit: an `idealization` line (the edge, the small parameter and the
+resolved form), a `model error` line, or the tree's edge that `theory` takes. A world kind that exists today only as a
+named kind (the classes field, ensemble and apparatus) is written from its laws by the rows of annex C when the solver
+lane builds them; the design review lists the law that each such kind needs.
+
 ## 8. Translation and stages
 
 8.1 The compiler runs the stages lex, parse, link, check, action, lower and run. `docs/language/stages.md` shows the
@@ -379,6 +390,23 @@ A.3 A key that is not a word of the language is refused where a program writes i
 | `angular_frequency` | `omega` | a line of `wave_function` |
 | `place =` | `place_by` | a line of `particle` |
 
+## Annex C. The law rows of the general solver
+
+C.1 The grammar holds three rows for laws that are not of a finite number of coordinates
+(`plans/general_solver_rework.md`, stages 3 and 6):
+
+| Row | Form | Meaning | Typing |
+|---|---|---|---|
+| `density` | `density NAME = L` | a Lagrangian density of the fields; the solver derives the field equations by the functional derivative | L in J/m³ |
+| `equation` | `equation NAME left = right` | a law with no action: a rate, a master, a diffusion or a stochastic equation | both sides of one type (E409) |
+| `euclidean` | `euclidean NAME = S` | a Euclidean action; the solver samples exp(−S/ħ) | S in J s |
+
+C.2 Until the solver lane builds their lowering, a program that writes one is refused with E224 (rule 6.2.3). No
+named kind stands in for them.
+
+C.3 `theory` with no value will name the general solver. Today `theory` takes `newtonian`, `special` or `adaptive`,
+each a choice of the granular layer (rule 1.2a).
+
 ## Annex B. The view lines of a shot
 
 ### B. The space layout (3D)
@@ -402,6 +430,7 @@ Syntax: `shot layout space from expr to expr seconds NUMBER`, then a block of vi
 | wheel | `wheel BODY centre PLACE radius LENGTH [material WORD]` | A spoked wheel across the body's y axis. It rolls with the body: its angle is the integral of v_x dτ over the radius, at the time τ − v·o/c² of each of its points. |
 | dial | `dial BODY centre PLACE radius LENGTH turn TIME [material WORD]` | A clock face toward −y. Its hand turns one time in TIME of the body's proper time. |
 | shape | `shape box centre PLACE by PLACE [material WORD] [windows]` | A box that is fixed in the lab: a street, a building. |
+| pulse | `pulse from PLACE start TIME` | A flash of light at an event of the lab. In a `seen` shot the left half draws its shell, the sphere of radius c (t − TIME) about PLACE, where it cuts the plane y = PLACE's y; the right half marks the flash when its light reaches the observer. |
 | hbar | `hbar ACTION` | The shot shows a run of the program in a world with this hbar (A14a.20). Each shot with a different hbar is a different run. The back end is `viz/film/table_space.py`. |
 
 WORD is a material: brick, stone, concrete, glass, steel, red, blue, yellow, green, cream, white, dark, brass, asphalt,

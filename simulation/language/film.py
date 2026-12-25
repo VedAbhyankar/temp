@@ -63,7 +63,8 @@ def film_dict(form, end_clock: float) -> dict:
 
 # --- the view lines of a space shot ----------------------------------------------------------------------------------
 
-VIEW_WORDS = ("camera", "frame", "split", "table", "plot", "seen", "box", "wheel", "dial", "shape", "hbar", "alpha")
+VIEW_WORDS = ("camera", "frame", "split", "table", "plot", "seen", "box", "wheel", "dial", "shape", "pulse", "hbar",
+              "alpha")
 CAMERA_MOVES = ("orbit", "follow", "look_at", "ease", "ride")
 SHAPES = ("box",)  # the kinds a `shape` line draws, fixed in the lab
 MATERIALS = ("brick", "stone", "concrete", "glass", "steel", "red", "blue", "yellow", "green", "cream", "white", "dark",
@@ -250,7 +251,7 @@ def read_view(block, value, name_of):
     (a clock face toward -y whose hand turns once in TIME of the body's proper time); shape box centre PLACE by PLACE
     [material WORD] [windows] (a box fixed in the lab); camera ride (the left eye at the observer's)."""
     view = {"frame": {"from": {"kind": "lab"}, "to": None}, "split": None, "camera": [], "ease": None, "table": None,
-            "plot": None, "seen": None, "boxes": {}, "parts": [], "shapes": [],
+            "plot": None, "seen": None, "boxes": {}, "parts": [], "shapes": [], "pulses": [],
             "hbar": None, "alpha": None, "worlds": None}
     problems: list = []
     for construct in block.constructs:
@@ -380,6 +381,13 @@ def read_view(block, value, name_of):
                                 "windows": False, "lamps": False}
                         line.finish(part)
                         view["shapes"].append(part)
+        elif word == "pulse":  # a flash of light at an event of the lab: a shell of radius c (t - t0) about its place
+            if line.need("from") is not None:
+                at = line.quantity("place", "the flash's place, a vector of lengths")
+                if at is not None and line.need("start") is not None:
+                    when = line.quantity("time", "the flash's lab time")
+                    if when is not None:
+                        view["pulses"].append({"at": list(at), "t": when})
         elif word == "hbar":  # the shot's run is made in a world of this hbar (A14a.20)
             hbar = line.quantity("action", "hbar")
             if hbar is not None:
