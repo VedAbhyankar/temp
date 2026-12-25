@@ -1,5 +1,10 @@
 # The language of the action (owner note 170, go given 2026-12-04)
 
+> The goal (2026-12-25, the owner's word): a general physics world simulator and solver from first principles,
+> evolved to include numerical methods; not replicating known experiments or implementing just enough for known
+> phenomena. It binds this file and every plan: `docs/project/GOAL.md`. The engine is mapped onto it in
+> `docs/project/plans/general_solver_rework.md`. Where this file differs, the goal wins.
+
 The scene language describes a world the way mechanics does: a configuration space, an action on it, and constraints.
 The compiler reduces every program to that form, derives the equations of motion from Hamilton's principle, and
 checks the world against physical principles. The engine's laws are already named functions; the language now
@@ -1185,7 +1190,7 @@ particle: k0 sigma = <p> sigma_x / hbar, and sigma_x sigma_p / hbar.
 
 A11.23. The worlds of Tiers 14b, 14d and 14e hold one body at rest. The figures are closed forms of the evidence, so
 these tiers lower through the IR with the action of the body alone. The report has a section "The world's own theory"
-that states the action of each tier, or the reason for no action:
+that states the action of each tier, or the reason for no action. (Withdrawn 2026-12-25: a stated action is now work to implement and evolve; see `docs/project/GOAL.md`, principle 8, and `general_solver_rework.md`, section 2.) The text as written:
 
 - 14b: the electron's Schrodinger action in V = -k e^2 / r. Its stationary states are the levels.
 - 14d: no action in t. An ensemble at equilibrium has the least free energy F = E - T S (Gibbs).
@@ -2071,7 +2076,7 @@ Tier 15d lowers through the IR (ACTION_TIERS has 15b, 15c and 15d).
 A12.4. Tier 16a lowers through the IR. Each world holds one body at rest that marks the particle, as in decision
 A11.23. The new module `simulation/language/principles_late.py` holds the sections of Tiers 16a to 19:
 
-- "The world's own theory" states the tier's action, or the reason for no action.
+- "The world's own theory" states the tier's action, or the reason for no action. (Withdrawn 2026-12-25: a stated action is now work to implement and evolve; see `docs/project/GOAL.md`, principle 8, and `general_solver_rework.md`, section 2.)
 - "The tree's edges, read from the run" reads, for each marker body, the parameter that puts the world on the tree.
   The engine's functions that make the preset's figures also make these figures.
 
@@ -2165,3 +2170,32 @@ L = xi^2 [1/2 theta'^2 - theta^(n+1) / (n + 1)].
 
 The Eddington limit has no action. It is a balance of the radiation force on the electrons against gravity. The
 atmosphere's levels have no action in t. They are Saha's and Boltzmann's equilibrium, the least free energy.
+
+## Decisions (the theory of gravity from the sources, 2026-12-25, item 94)
+
+A12.13. A program gives the masses, and the compiler makes the geometry. Four rows of Tier 15b do this
+(`constructs/tier15b.toml`):
+
+- `spacetime` states `theory general_relativity` and the tolerance of a step;
+- `source` gives a mass with an optional spin, charge and radius;
+- `geodesic` gives a free body by its place and velocity;
+- `light_ray` gives light by its place and direction.
+
+At the first reading, the Scene infers the metric by the tree (`weak_field.infer`). One source gives Kerr-Newman in
+Kerr-Schild coordinates. Several sources give the weak field, or its post-Newtonian g_00, or a refusal (E807). The
+emit stage derives Hamilton's equations of H = 1/2 g^mu_nu p_mu p_nu from the metric by symbolic differentiation and
+writes them as C (`emit.hamilton_program`, `emit_targets.c_float_function`). Dormand-Prince 5(4) steps them. Each
+body is a prescribed path of the Scene at its clock t = x^0 / c, and the answers read its state at t. A reading of a
+geodesic is labelled "estimated": the float run has no enclosure.
+
+The rows did not join the `theory` row of the action's rows (Tier 10). That row lowers into one ActionWorld, which
+steps particles by a Lagrangian in Cartesian places. A geodesic world has no such Lagrangian with a constant mass
+matrix: its kinetic term is g_mu_nu(x) v^mu v^nu in four coordinates. The `spacetime` row keeps the word `theory`
+with its own word set, `general_relativity`.
+
+A12.14. The emit stage holds geodesics of any metric. `emit_geodesic` writes the RK4 step in interval arithmetic with
+Lohner's frame. `geodesic_rates_program` and `hamilton_program` write the rates for the float kernels: RK4, and
+Dormand-Prince 5(4) with the embedded error. The interval run does not hold a long orbit. After one revolution of
+Mercury, its enclosure of phi is 3e-6 rad wide, because the frame does not follow the shear between phi and r. Thus
+the checks (`simulation/gr_checks.py`) read the float runs with their step-doubling or tolerance estimates. A tighter
+enclosure of long orbits (a QR frame with a Taylor model) stays open.
