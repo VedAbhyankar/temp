@@ -1,29 +1,30 @@
 scene "The Hubble tension: Planck's H0 and SH0ES's H0 in σ"
-axes 2
+  description "Planck 2018 gives H0 = 67.36 ± 0.54 from the early universe under ΛCDM; SH0ES gives 73.04 ± 1.04 from Cepheids and supernovae nearby. They differ by 4.85 σ, in tension and short of five sigma."
+  follow "Planck near"
+  view plane
+
 tier 18a
+
+axes 2
 step 1145218817358732.0 s
 integrator velocity_verlet
 gravitation off
 
 body "SH0ES near"
+  x (-3.085677581491367e+24 m (exactly), 0.0 m)
+  v (-7304000.0 m/s, 0.0 m/s)
   mass 1.0 kg
-  x (-3.085677581491367e+24, 0.0) m
-  v (-7304000.0, 0.0) m/s
-
 body "SH0ES far"
+  x (-3.0856775814913673e+25 m (exactly), 0.0 m)
+  v (-73040000.0 m/s, 0.0 m/s)
   mass 1.0 kg
-  x (-3.0856775814913673e+25, 0.0) m
-  v (-73040000.0, 0.0) m/s
+body "Planck near"
+  x (3.085677581491367e+24 m (exactly), 0.0 m)
+  v (6735999.999999999 m/s (exactly), 0.0 m/s)
+  mass 1.0 kg
+body "Planck far"
+  x (3.0856775814913673e+25 m (exactly), 0.0 m)
+  v (67360000.0 m/s, 0.0 m/s)
+  mass 1.0 kg
 
 stop at 4.580875269434928e+17 s
-
-body "Planck near"
-  mass 1.0 kg
-  x (3.085677581491367e+24, 0.0) m
-  v (6735999.999999999, 0.0) m/s
-
-body "Planck far"
-  mass 1.0 kg
-  x (3.0856775814913673e+25, 0.0) m
-  v (67360000.0, 0.0) m/s
-

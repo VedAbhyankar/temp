@@ -989,3 +989,63 @@ In the other order, the program sets the step before the bodies, and the preset 
 | KLEIN_NISHINA_SWEEP | sigma_KN / sigma_T at 0.001 MeV | 0.9961 | Thomson within 1e-2 |
 | KLEIN_NISHINA_SWEEP | sigma_KN / sigma_T at 10 MeV | 0.0766 | past Thomson's limit |
 | KUSCH_FOLEY_1948 | alpha / (2 pi) | 1.161410e-3 | the first omitted term 1.77e-6 |
+
+## Tier 17c: lattice Monte Carlo by the Euclidean action (2026-12-15, decision A12.8)
+
+`tools/migrate.py` writes the 7 programs whole. The Ising presets use the `spin_lattice` row of Tier 12.
+
+| verdict (`--action`) | programs | difference |
+|---|---|---|
+| equal | 1 | ISING_CRITICAL_COUPLING_BY_MONTE_CARLO |
+| equal (`--short`) | 1 | ISING_FINITE_SIZE_DRIFT: four lattices, more than 3 minutes to the stop |
+| equal runs, other calls | 5 | the program writes `step 0.01 s`, the Scene's default, as a call; the preset makes no call |
+
+| program | evidence row | z | the theory's side |
+|---|---|---|---|
+| ISING_CRITICAL_COUPLING_BY_MONTE_CARLO | Onsager's kT_c / J = 2.26919, against 2.27287 +- 0.017 | -0.2 | agree |
+| HIGGS_KAPPA_SWEEP | the tree level sqrt(kappa / beta) at kappa = 0.25, against the decay length | +0.1 | agree |
+| HIGGS_KAPPA_SWEEP | the same at kappa = 3 | -111.8 | disagree: past the tree level |
+| PHI4_CRITICAL_COUPLING | the Ising limit kappa_c = 0.440687, against 0.677156 +- 0.0027 | -87.9 | disagree: lambda is finite |
+| HIGGS_ELITZUR_ZERO | the gauge-variant one-point function is 0 | +0.1, -0.6 | agree |
+
+## Tier 17d: the Standard Model as calculators (2026-12-15, decision A12.9)
+
+`tools/migrate.py` writes the 6 programs whole. Parity (`--action`, to the stop): 6 equal.
+
+| program | evidence row | z | the theory's side |
+|---|---|---|---|
+| COUNTING_NEUTRINOS | the invisible width at three kinds, tree level | -0.3 | agree |
+| COUNTING_NEUTRINOS | N_nu = 3, against 2.98772 +- 0.008 | +1.5 | agree |
+| FIRST_ROW_UNITARITY | 1, against the first row's sum 0.998363 +- 0.00073 | +2.2 | agree |
+
+## Tier 18a: the Friedmann equations from the minisuperspace action (2026-12-15, decision A12.10)
+
+`tools/migrate.py` writes the 7 programs whole with the rows `universe` and `comoving_galaxy`.
+
+| verdict (`--action`, to the stop) | programs | difference |
+|---|---|---|
+| equal | 2 | AGE_OF_THE_UNIVERSE, SUPERNOVAE_ACCELERATE |
+| equal in another order of calls | 5 | the program sets the step before the universe or the hosts |
+
+| program | parameter | value | the tree's edge |
+|---|---|---|---|
+| EXPANDING_LAMBDA_HALF | a_ddot / a by differences, against the Euler-Lagrange equation | 1.191360e-36 1/s^2 | share 2.8e-7, the error of the differences |
+| EXPANDING_LAMBDA_HALF | Omega_Lambda / (Omega_m a^-3) now | 1.0 | above 1/2: Lambda drives the acceleration (q = -0.25) |
+| EXPANDING_EINSTEIN_DE_SITTER | a_ddot / a, against the Euler-Lagrange equation | -2.382721e-36 1/s^2 | share 2.5e-7; q = 0.5 |
+| AGE_OF_THE_UNIVERSE | v / c of the far host | 0.4494 | the flow is not Newtonian motion there |
+| AGE_OF_THE_UNIVERSE | Einstein-de Sitter's age 2 / (3 H0) | -7.3 sigma | disagree |
+| AGE_OF_THE_UNIVERSE | flat Lambda-CDM at Planck's parameters | +0.6 sigma | agree |
+
+## Tiers 18b to 18d: the first minutes, recombination and growth (2026-12-15, decision A12.11)
+
+Tier 18b has no presets. `tools/migrate.py` writes the 2 + 2 programs of 18c and 18d whole. Parity (`--action`, to the
+stop): 4 equal.
+
+| program | parameter | value | the tree's edge |
+|---|---|---|---|
+| RECOMBINATION_SAHA | Saha's z of x_e = 1/2 | 1369.06 | 279 above Planck's z_* = 1089.92: equilibrium fails, a rate law takes over |
+| GROWTH_BASE | D(0.5), with D(1) = 1 | 0.606706 | Einstein-de Sitter's 0.5: Lambda slows the growth |
+| GROWTH_BASE | f at a = 0.5 | 0.87658 | Linder's fit 0.87606, share 6.0e-4 |
+| JEANS_DECOUPLING | the Jeans length before z_* | 1.293 Mpc | c_s / c = 0.453: pressure holds the baryons |
+| JEANS_DECOUPLING | the Jeans length after z_* | 55.1 pc | the adiabatic gas |
+| all four | v / c of the far host | 0.0022 | Newton's flow within 1e-2 |

@@ -1,19 +1,22 @@
 scene "Growth of structure: D(a) at a = 0.5, slower than a under Lambda"
-axes 2
+  description "An overdensity in matter grows as a in an Einstein-de Sitter universe and more slowly here: D(0.5) = 0.606706 with D(1) = 1, against 0.5 in the matter-only case, and the growth rate f = d ln D / d ln a is read beside Omega_m(a)^0.55."
+  follow "Near host"
+  view plane
+
 tier 18d
-step 460882862963909.125 s
+
+axes 2
+step 460882862963909.1 s (exactly)
 integrator velocity_verlet
 gravitation off
 
 body "Near host"
+  x (3.085677581491367e+22 m (exactly), 0.0 m)
+  v (67360.0 m/s, 0.0 m/s)
   mass 1.0 kg
-  x (3.085677581491367e+22, 0.0) m
-  v (67360.0, 0.0) m/s
-
 body "Far host"
+  x (3.085677581491367e+23 m (exactly), 0.0 m)
+  v (673600.0 m/s, 0.0 m/s)
   mass 1.0 kg
-  x (3.085677581491367e+23, 0.0) m
-  v (673600.0, 0.0) m/s
 
-stop at 184353145185563648 s
-
+stop at 1.8435314518556365e+17 s (exactly)
