@@ -49,3 +49,50 @@ not overlap.
 
 `git merge origin/cloud/numrel-2f9073`; no conflicts expected (new paths only). `tests/test_architecture.py` checks
 the TIER and the import order of the new modules.
+
+
+## Handover, 2026-12-25 16:08 UTC (the cloud session stops here)
+
+Owner's order for the rest (item: "everything needs to be done"): live charges, point bodies, mesh refinement, 3D
+orbiting holes, the cleaner merger, fluids, the default path (the language's field rows to this solver: touches
+existing files, last).
+
+Done and pushed, with results (details in docs/notes/tier_notes/tier15d_numerical_relativity.md):
+- Gravity (BSSN, moving punctures), starting data, horizons, waves, cartoon axisymmetry; scalar collapse to a black
+  hole (0.592 to 0.462); head-on merger (energy 4e-4 of the mass in l = 2; ringdown not clean at spacing 1/16).
+- The Lagrangian route (`action.FieldTheory`, default): velocities solved on the grid, Euler-Lagrange right side,
+  sources by the Legendre property; no symbolic inverse, so scalar electrodynamics derives in 0.6 s.
+- Live charges: `theories.electromagnetism(external, gauge="temporal"|"lorenz")`, `scalar_electrodynamics(q, m)`;
+  `Spacetime(gravity=False)` (flat fixed background); `solve_gauss` (temporal gauge) and `solve_static` (Lorenz
+  gauge's A_t); `matter_rest`. Two charged scalar blobs attract with acceleration 0.00154 to 0.00174 against
+  Coulomb's 0.00173 (spreading blobs; to t = 6). Gauss's law starts at 1.6e-3 (from 0.31) and stays there.
+- Four ghost points (`spacetime.NG = 4`) and D1 D1 for the fields' second derivatives (discrete div curl = 0).
+- Point bodies (`particles.c`, `Spacetime.add_body`): Lorentz force in 3+1 from the bodies' action, kinetic
+  momentum in the state, current and dust stress-energy deposited by a kernel of radius R.
+- Mesh refinement, fixed boxes (`refine.Hierarchy`): Berger-Oliger with parent ghosts interpolated in space and time
+  at each RK stage (`nr_set_parent_boundary`), restriction by `nr_scatter`. A six-level axisymmetric head-on
+  (spacing 1 down to 1/32, `/tmp`-style script in this note's run below) ran stable to t = 10.
+
+In progress, where it stopped:
+- Point charges, Lorenz gauge, axisymmetric (two bodies q = +-3, m = 1, d = 8): the field at the body is right
+  (E_z = -0.00396 against Coulomb's -0.00373 from the partner, the spurious E_y fixed by a centred five-point
+  derivative at grid points in `interp_ag`), but the momentum lags Coulomb's (t = 1: -0.0049 against -0.0112) and
+  later turns back (t = 4 to 6 positive). Suspects: the kernel's self-field near the axis in cartoon (try the same
+  test in 3D with planes "xy"), the static solve's residual 0.14 near the kernel, and continuity between the deposited
+  charge and current. Test script shape: two `add_body` on z, `electromagnetism(external=True, gauge="lorenz")`,
+  `solve_static(th, "A_t")`, watch `body_state(0)`.
+- The cleaner merger: the six-level head-on (widths 128, 48, 24, 12, 6, 3.5; h0 = 1; planes "z", axisymmetric) is
+  the run to finish to t = 100, then fit the ringdown against 0.3737 - 0.0890i. A first attempt crashed at t of
+  about 9.5 while the source files were being edited under it; a clean rerun reached t = 10 with no fault, not
+  further.
+- Moving boxes (`boxes.Forest`): written (boxes follow holes, merge when near, Bowen-York u from one stretched-grid
+  solve interpolated to every box), not yet run past building: the first test stopped at a containment margin, now
+  `NG * h_parent`. Next: the test with two holes at x = +-3, P = 0.13 tangential, planes "z", levels h = 2, 1, 0.5
+  and two following boxes of h = 0.25; then finer levels for an inspiral (equal masses; GW150914 scaled).
+
+Known problems and costs:
+- No resolution study yet for any run; every figure is a labelled estimate.
+- The matter kernels for Maxwell compile slowly (about 190 s at -O3: one long expression per output).
+- The 3D inspiral needs two moving boxes per fine level; a single box over both holes at h = 1/16 is about 1.5 million
+  points and many hours here.
+- `tests/test_architecture.py` passes for the new modules; no other test was added (the owner asked for few).

@@ -77,6 +77,12 @@ class PlaneAxis:
     def index_of(self, y):
         return y * self.j1[0] + self.ng
 
+    def lo(self):
+        return self.x[0]
+
+    def hi(self):
+        return self.x[-1]
+
 
 def _doubles(n, values=None):
     arr = (ctypes.c_double * n)()
@@ -96,7 +102,8 @@ class BlackHole:
 class Spacetime:
     def __init__(self, h_in=1 / 16, r_fine=4.0, h_out=1.0, extent=48.0, planes="", eta=1.0, ko=0.3, courant=0.25,
                  axisymmetric=False,
-                 width=None, threads=None, allow_unsolved_momentum=False, gravity=True):
+                 width=None, threads=None, allow_unsolved_momentum=False, gravity=True, center=(0.0, 0.0, 0.0),
+                 private_library=False):
         self.spec = dict(h_in=h_in, r_fine=r_fine, h_out=h_out, extent=extent, width=width)
         self.planes, self.eta, self.ko, self.courant = planes, eta, ko, courant
         self.axisymmetric = axisymmetric
@@ -106,6 +113,7 @@ class Spacetime:
         self.built = False
         self.threads = threads
         self.allow_unsolved_momentum = allow_unsolved_momentum
+        self.center, self.private_library = tuple(center), private_library
         self.gravity = gravity   # False: the metric is held at its starting slice (fields on a fixed background)
 
     # ---- sources ---------------------------------------------------------------------------------------------------
@@ -153,19 +161,22 @@ class Spacetime:
                                                           f"at {h.position}: drop it from planes")
 
     # ---- the build -----------------------------------------------------------------------------------------------------
-    def build(self):
+    def build(self, initial=True):
+        """Compile, allocate and set the starting data (initial=False: leave the state at zero for the caller to fill,
+        as a mesh-refinement box rebuilt from its old self does)."""
         from simulation.numrel import emit
         self._check_planes()
         s = self.spec
-        self.axes = [Axis(s["h_in"], s["r_fine"], s["h_out"], s["extent"], half=(c in self.planes), width=s["width"],
-                          ng=NG) for c in AXES]
+        self.axes = [Axis(s["h_in"], s["r_fine"], s["h_out"], s["extent"][a] if isinstance(s["extent"], tuple)
+                          else s["extent"], half=(c in self.planes), width=s["width"], ng=NG, center=self.center[a])
+                     for a, c in enumerate(AXES)]
         if self.axisymmetric:
             self.axes[1] = PlaneAxis(s["h_in"], ng=NG)
         self.nx = [a.n for a in self.axes]
         self.npt = self.nx[0] * self.nx[1] * self.nx[2]
         for h in self.holes:
             r = math.sqrt(sum(c * c for c in h.position))
-            if r > s["r_fine"] or h.mass / 2 / s["h_in"] < 3.0:
+            if not self.private_library and (r > s["r_fine"] or h.mass / 2 / s["h_in"] < 3.0):
                 raise NumericalRelativityError("NR2", f"the hole at {h.position} of mass {h.mass} needs the fine "
                                                       f"region to reach it (r_fine {s['r_fine']}) and m/2 >= 3 h_in")
         self.matter = emit.matter_code([t for t, _ in self.fields])
@@ -175,6 +186,12 @@ class Spacetime:
                           (HERE / "diagnostics.c").read_text(), (HERE / "particles.c").read_text(),
                           self.matter.c_source])
         self.lib = build_float_library(text, flags=("-O3", "-std=gnu99", "-shared", "-fPIC", "-fopenmp"))
+        if self.private_library:   # a mesh-refinement level: its own copy, so its grid globals are its own
+            import shutil
+            import tempfile
+            path = Path(tempfile.mkdtemp(prefix="numrel_level_")) / "level.so"
+            shutil.copy(self.lib._name, path)
+            self.lib = ctypes.CDLL(str(path))
         L = self.lib
         P = ctypes.POINTER(ctypes.c_double)
         self.U = _doubles(self.nvar * self.npt)
@@ -229,7 +246,9 @@ class Spacetime:
             if self.axisymmetric and (abs(b["position"][0]) > 1e-14 or abs(b["position"][1]) > 1e-14
                                       or abs(b["momentum"][0]) > 1e-14 or abs(b["momentum"][1]) > 1e-14):
                 raise NumericalRelativityError("NR1", "axisymmetry needs every body on the z axis moving along it")
-        self._initial_data()
+        self.u_source = getattr(self, "u_source", None)
+        if initial:
+            self._initial_data()
         self.dt = self.courant * s["h_in"]
         self.built = True
         return self
@@ -272,6 +291,14 @@ class Spacetime:
                 self.initial_residual = res
                 if res < 1e-10:
                     break
+        elif moving and self.u_source is not None:   # u solved on another grid (a refinement box's): interpolated
+            src_lib, src_u, src_par = self.u_source
+            X = [a.x for a in self.axes]
+            nx = self.nx
+            xs = _doubles(self.npt, [X[0][p % nx[0]] for p in range(self.npt)])
+            ys = _doubles(self.npt, [X[1][(p // nx[0]) % nx[1]] for p in range(self.npt)])
+            zs = _doubles(self.npt, [X[2][p // (nx[0] * nx[1])] for p in range(self.npt)])
+            src_lib.nr_interp(src_u, ctypes.c_int(1), src_par, ctypes.c_long(self.npt), xs, ys, zs, self.u)
         elif moving:
             self.initial_residual = L.nr_solve_hamiltonian(AA, psibl, self.u, None, None, 12, 4000,
                                                            ctypes.c_double(1e-10))
@@ -414,6 +441,7 @@ class Spacetime:
     # ---- running -------------------------------------------------------------------------------------------------------
     def step(self, n=1):
         for _ in range(n):
+            self.lib.nr_set_time(ctypes.c_double(self.t))
             self.lib.nr_step(self.U, self.W, ctypes.c_double(self.dt))
             self._move_punctures()
             self.t += self.dt
@@ -461,10 +489,28 @@ class Spacetime:
                     s += w[0][a] * w[1][b] * w[2][c] * self.U[off + self.index(base[0] + a, base[1] + b, base[2] + c)]
         return s
 
+    def contains(self, x, margin=0.0):
+        """Whether the evolved box holds the point (with a margin inside its faces; a mirror plane is no face)."""
+        for a in range(3):
+            ax = self.axes[a]
+            if self.axisymmetric and a == 1:
+                continue
+            c = abs(x[a]) if ax.half else x[a]
+            if ax.half:
+                if c > ax.hi() - margin:
+                    return False
+            elif not (ax.lo() + margin <= c <= ax.hi() - margin):
+                return False
+        return True
+
     def _move_punctures(self):
-        """dx/dt = -beta(x) at each puncture (the moving-puncture gauge carries the singularity with the shift)."""
+        """dx/dt = -beta(x) at each puncture (the moving-puncture gauge carries the singularity with the shift); a
+        puncture outside this box keeps its place here (a finer box follows it)."""
         for h in self.holes:
             x = list(h.track[-1][1])
+            if not self.contains(x, margin=2 * NG * self.spec["h_in"]):
+                h.track.append((self.t + self.dt, tuple(x)))
+                continue
             b = [self.value(n, *x) for n in ("bx", "by", "bz")]
             x = [x[a] - self.dt * b[a] for a in range(3)]
             h.track.append((self.t + self.dt, tuple(x)))

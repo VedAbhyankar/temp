@@ -25,6 +25,30 @@ static double ETA = 1.0, KO_SIGMA = 0.3, CHI_FLOOR = 1e-6;
 static int CARTOON = 0;               /* axisymmetry about z: only the y = 0 plane is evolved */
 static int GRAV_ON = 1;               /* 0: the metric is held fixed (fields on a given background) */
 void nr_set_gravity(int on) { GRAV_ON = on; }
+/* mesh refinement: a level's outer ghosts take its parent's values, linear in time between two of the parent's
+   times, at every RK stage (Berger and Oliger 1984; the stage time t + c dt), in place of Sommerfeld's condition */
+static int BMODE = 0;
+static long NGH = 0;
+static const long *GHIDX = 0;
+static const double *GH0 = 0, *GH1 = 0;
+static double TG0 = 0.0, TG1 = 1.0, CURT = 0.0;
+void nr_set_parent_boundary(long n, const long *idx, const double *g0, const double *g1, double t0, double t1) {
+  BMODE = 1; NGH = n; GHIDX = idx; GH0 = g0; GH1 = g1; TG0 = t0; TG1 = t1;
+}
+void nr_set_time(double t) { CURT = t; }
+/* restriction's write: point idx[q] of every variable takes vals[q * NVAR + v] */
+void nr_scatter(double *U, long n, const long *idx, const double *vals) {
+  #pragma omp parallel for schedule(static)
+  for (long q = 0; q < n; q++) for (int v = 0; v < NVAR; v++) U[(long)v * NPT + idx[q]] = vals[q * NVAR + v];
+}
+static void parent_fill(double *U, double t) {
+  if (!BMODE) return;
+  double w = (TG1 > TG0) ? (t - TG0) / (TG1 - TG0) : 0.0;
+  #pragma omp parallel for schedule(static)
+  for (long g = 0; g < NGH; g++)
+    for (int v = 0; v < NVAR; v++)
+      U[(long)v * NPT + GHIDX[g]] = (1.0 - w) * GH0[g * NVAR + v] + w * GH1[g * NVAR + v];
+}
 /* point bodies (particles.c): their count, the state of the RK stage being evaluated, the external current */
 static int NP = 0;
 static const double *PSTAGE = 0;
@@ -437,6 +461,7 @@ void nr_rhs(const double *U, double *R, int with_ham) {
       if (!GRAV_ON) for (int v = 0; v < NGRAV; v++) R[(long)v * NPT + p] = 0.0;
     }
     else if (is_outer(ix)) {
+      if (BMODE) { for (int v = 0; v < NVAR; v++) R[(long)v * NPT + p] = 0.0; continue; }
       outer_point(U, R, p, ix);
       if (!GRAV_ON) for (int v = 0; v < NGRAV; v++) R[(long)v * NPT + p] = 0.0;
     }
@@ -486,7 +511,9 @@ void nr_step(double *U, double *W, double dt) {
   for (int i = 0; i < np6; i++) { pt[i] = PS[i]; pa[i] = PS[i]; }
   memcpy(A, U, sizeof(double) * n);
   memcpy(T, U, sizeof(double) * n);
+  const double stage_t[4] = {0.0, 0.5, 0.5, 1.0};
   for (int s = 0; s < 4; s++) {
+    parent_fill(T, CURT + stage_t[s] * dt);
     nr_symmetry(T);
     PSTAGE = pt;
     nr_rhs(T, K, 0);
@@ -502,6 +529,8 @@ void nr_step(double *U, double *W, double dt) {
   memcpy(U, A, sizeof(double) * n);
   for (int i = 0; i < np6; i++) PS[i] = pa[i];
   PSTAGE = PS;
+  CURT += dt;
+  parent_fill(U, CURT);
   nr_enforce(U);
   nr_symmetry(U);
 }

@@ -42,12 +42,21 @@ static void interp_ag(const double *g, int pv, const double *xin, double *val, d
   double x[3] = {xin[0], xin[1], xin[2]};
   int refl[3] = {0, 0, 0};
   for (int a = 0; a < 3; a++) if (SYM[a] && !(CARTOON && a == 1) && x[a] < 0) { x[a] = -x[a]; refl[a] = 1; }
-  int base[3]; double w[3][4], dw[3][4];
+  /* four points about the place; where the place is a grid point (the axis's plane y = 0 of a cartoon run) five
+     points centred on it, so the derivative of an even function there is zero, not an O(h^3) remainder */
+  int base[3], np_[3]; double w[3][5], dw[3][5];
   for (int a = 0; a < 3; a++) {
     double fi = frac_index(a, x[a]);
     double dfi = (frac_index(a, x[a] + 1e-6) - frac_index(a, x[a] - 1e-6)) / 2e-6;
+    int r = (int)floor(fi + 0.5);
+    if (fabs(fi - r) < 1e-9 && r >= 2 && r <= NX[a] - 3) {
+      np_[a] = 5; base[a] = r - 2;
+      double cw[5] = {0, 0, 1, 0, 0}, cd[5] = {1.0 / 12, -8.0 / 12, 0, 8.0 / 12, -1.0 / 12};
+      for (int l = 0; l < 5; l++) { w[a][l] = cw[l]; dw[a][l] = cd[l] * dfi; }
+      continue;
+    }
     int b = (int)floor(fi) - 1; if (b < 0) b = 0; if (b > NX[a] - 4) b = NX[a] - 4;
-    base[a] = b;
+    base[a] = b; np_[a] = 4;
     double t = fi - b;
     for (int l = 0; l < 4; l++) {
       double ww = 1.0, dd = 0.0;
@@ -62,9 +71,9 @@ static void interp_ag(const double *g, int pv, const double *xin, double *val, d
     }
   }
   double s = 0, sx = 0, sy = 0, sz = 0;
-  for (int k = 0; k < 4; k++) for (int j = 0; j < 4; j++) {
+  for (int k = 0; k < np_[2]; k++) for (int j = 0; j < np_[1]; j++) {
     long row = (long)(base[2] + k) * STR[2] + (long)(base[1] + j) * STR[1] + base[0];
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < np_[0]; i++) {
       double f = g[row + i];
       s += w[0][i] * w[1][j] * w[2][k] * f;
       sx += dw[0][i] * w[1][j] * w[2][k] * f;

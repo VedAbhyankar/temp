@@ -19,8 +19,9 @@ def _lncosh(u):
 
 
 class Axis:
-    def __init__(self, h_in, r_fine, h_out, extent, ng=3, half=True, width=None):
+    def __init__(self, h_in, r_fine, h_out, extent, ng=3, half=True, width=None, center=0.0):
         self.h_in, self.h_out, self.ng, self.half = h_in, h_out, ng, half
+        self.center = 0.0 if half else float(center)   # a mesh-refinement box off the origin (full axes only)
         self.c = r_fine / h_in
         self.w = width if width is not None else max(4.0, 0.12 * self.c)
         n_side = 0
@@ -32,7 +33,7 @@ class Axis:
         else:
             self.n = 2 * n_side + 2 * ng
             self.xbar = [i - (self.n - 1) / 2.0 for i in range(self.n)]
-        self.x = [self.F(b) for b in self.xbar]
+        self.x = [self.center + self.F(b) for b in self.xbar]
         self.j1 = [1.0 / self.dF(b) for b in self.xbar]
         self.j2 = [-self.ddF(b) / self.dF(b) ** 3 for b in self.xbar]
 
@@ -52,6 +53,7 @@ class Axis:
 
     def index_of(self, x):
         """The fractional index whose coordinate is x (Newton on F)."""
+        x = x - self.center
         b = x / self.h_in if abs(x) < self.h_in * self.c else x / self.h_out
         for _ in range(60):
             step = (self.F(b) - x) / self.dF(b)
@@ -62,3 +64,9 @@ class Axis:
 
     def spacing(self, x):
         return self.dF(self.index_of(x) + self.xbar[0])
+
+    def lo(self):
+        return self.x[self.ng]
+
+    def hi(self):
+        return self.x[self.n - 1 - self.ng]
