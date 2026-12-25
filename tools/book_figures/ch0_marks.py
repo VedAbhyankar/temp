@@ -28,7 +28,7 @@ def svg(width, height, label, body):
     """One drawing, scaled to the column's width."""
     return (
         f'<svg class="guide-figure book-figure" viewBox="0 0 {width} {height}" role="img" '
-        f'aria-label="{html.escape(label)}" style="font-family:var(--font-mono);'
+        f'aria-label="{html.escape(label)}" style="font-family:var(--font-body);'
         f'max-width:{round(width * 1.25)}px">{body}</svg>'
     )
 

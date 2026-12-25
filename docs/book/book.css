@@ -148,7 +148,7 @@ svg.guide-figure, .panel svg, .applet svg { display: block; width: 100%; height:
 @media (max-width: 560px) {
   .figure-body > .panel { overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
   .panel > svg { min-width: calc(var(--vb, 0) * 0.7px); }
-  .panel > svg text { font-size: calc(11px * max(1, min(1.4, var(--vb, 0) / 400))); }
+  .panel > svg text { font-size: calc(12px * max(1, min(1.4, var(--vb, 0) / 400))); }
   .panel > svg text.serif { font-size: calc(13px * max(1, min(1.4, var(--vb, 0) / 400))); }
 }
 
@@ -161,7 +161,7 @@ svg.guide-figure, .panel svg, .applet svg { display: block; width: 100%; height:
 .range-line { fill: none; stroke: var(--range); stroke-width: 2; stroke-linejoin: round; }
 .range-dot { fill: var(--range); stroke: var(--paper); stroke-width: 1.5; }
 .truth-dot { fill: var(--truth); stroke: var(--paper); stroke-width: 1.5; }
-svg text { fill: var(--ink-2); font-family: var(--font-mono); font-size: 11px; }
+svg text { fill: var(--ink-2); font-family: var(--font-body); font-size: 12px; }
 svg.book-figure text { paint-order: stroke fill; stroke: var(--paper); stroke-width: 3px; stroke-linejoin: round; } /* a halo: a label over a line or a grid stays legible */
 svg text.label-strong { fill: var(--ink); font-weight: 600; }
 svg text.serif { font-family: var(--font-body); font-size: 13px; }
@@ -434,3 +434,4 @@ div.forms > .forms-switch:checked + label .as-modern { color: var(--ink); text-d
 div.forms > .form-modern { display: none; }
 div.forms > .forms-switch:checked ~ .form-original { display: none; }
 div.forms > .forms-switch:checked ~ .form-modern { display: block; }
+.nowrap { white-space: nowrap; }

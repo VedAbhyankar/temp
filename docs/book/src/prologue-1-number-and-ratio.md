@@ -130,11 +130,11 @@ No such p and q exist.
 
 Heath gives this proof from the appendix to Euclid's Book X, where it stood in the older texts as X.117; he notes that it is an interpolation, and that Aristotle refers to the argument (*Prior Analytics* I.23, 41a26–27) as the proof "that the same number is both odd and even" if the diagonal were commensurable.[@euclid1908elements3, 2]
 
-A second proof is drawn, and it shows something the first does not ({{ref:fig:side-diagonal}}). Lay the side AB along the diagonal AC from A, to E. What is left, EC, is d − s, where d is the diagonal and s the side. The perpendicular to AC at E meets BC at F. The angle at C is half a right angle, so the right triangle CEF has two equal sides, EC = EF; and the right triangles AEF and ABF share the side AF and have AE = AB, so EF = FB. So FC, the rest of the side, is s − (d − s) = 2s − d. The square on EC has side d − s and diagonal FC = 2s − d: it is the first figure again, smaller. The same step applies to it, and to the next, without end.
+A second proof is drawn, and it shows something the first does not ({{ref:fig:side-diagonal}}). Lay the side $AB$ along the diagonal $AC$ from $A$, to $E$. What is left, $EC$, is d − s, where d is the diagonal and s the side. The perpendicular to $AC$ at $E$ meets $BC$ at $F$. The angle at $C$ is half a right angle, so the right triangle $CEF$ has two equal sides, EC = EF; and the right triangles $AEF$ and $ABF$ share the side $AF$ and have AE = AB, so EF = FB. So $FC$, the rest of the side, is s − (d − s) = 2s − d. The square on $EC$ has side d − s and diagonal FC = 2s − d: it is the first figure again, smaller. The same step applies to it, and to the next, without end.
 
 ::: figure side-diagonal
 {{svg:pro1.side_and_diagonal}}
-The side laid along the diagonal leaves a smaller square of the same shape. AE is the side s of the square ABCD; the remainder EC = d − s is the side of the square on EC, whose diagonal FC is 2s − d. The step repeats on the smaller square without end, so the side and the diagonal have no common measure.
+The side laid along the diagonal leaves a smaller square of the same shape. $AE$ is the side s of the square $ABCD$; the remainder EC = d − s is the side of the square on $EC$, whose diagonal $FC$ is 2s − d. The step repeats on the smaller square without end, so the side and the diagonal have no common measure.
 :::
 
 Euclid's Book X opens with the principle that turns this picture into a proof (X.2): if the less of two magnitudes is subtracted from the greater in turn, again and again, and the remainder never measures the magnitude before it, the two are incommensurable.[@euclid1908elements3, X.2, 17] A common measure u of the side and the diagonal would measure every remainder, since each is a difference of earlier ones; but the remainders shrink below any length, and u cannot fit a whole number of times into a remainder smaller than itself.
@@ -198,14 +198,14 @@ The method is to squeeze the circle between polygons ({{ref:fig:polygons}}). The
 A circle between the regular hexagons and dodecagons drawn inside and outside it, the first two of Archimedes' five stages. The table gives, for each stage, the ratio of perimeter to diameter that follows from Archimedes' own figures, the inner polygon's below π and the outer one's above.
 :::
 
-Each doubling uses one theorem of Euclid (VI.3): the bisector of an angle of a triangle divides the opposite side in the ratio of the two sides about the angle. Let O be the centre, OA a radius to the midpoint A of a side of the outer hexagon, and C the end of that side, so that the angle AOC is 30°. Then OA : AC = √3 : 1 and OC : CA = 2 : 1. Archimedes starts from
+Each doubling uses one theorem of Euclid (VI.3): the bisector of an angle of a triangle divides the opposite side in the ratio of the two sides about the angle. Let $O$ be the centre, $OA$ a radius to the midpoint $A$ of a side of the outer hexagon, and $C$ the end of that side, so that the angle $AOC$ is 30°. Then OA : AC = √3 : 1 and OC : CA = 2 : 1. Archimedes starts from
 
 265/153 < √3 < 1351/780,
 
 with no word of how he found these fractions.[@archimedes-circle, 93]
 
 ::: proof One doubling, outside, as Archimedes works it
-Bisect the angle AOC by OD, D on AC. The bisector theorem gives CO : OA = CD : DA, and from it (CO + OA) : OA = CA : DA, that is,
+Bisect the angle $AOC$ by $OD$, $D$ on $AC$. The bisector theorem gives CO : OA = CD : DA, and from it (CO + OA) : OA = CA : DA, that is,
 
 OA : AD = (CO + OA) : CA.
 
@@ -213,7 +213,7 @@ With OA : AC > 265 : 153 and OC : CA = 306 : 153 (twice 153), the right side is 
 
 OA : AD > 571 : 153.
 
-OD is the hypotenuse of the right triangle OAD, so OD² : AD² = (OA² + AD²) : AD² > (571² + 153²) : 153² = 349 450 : 23 409. Archimedes takes the square root on the safe side,
+$OD$ is the hypotenuse of the right triangle $OAD$, so OD² : AD² = (OA² + AD²) : AD² > (571² + 153²) : 153² = 349 450 : 23 409. Archimedes takes the square root on the safe side,
 
 OD : AD > 591⅛ : 153,
 
@@ -256,7 +256,7 @@ Each is a statement of symmetry: nothing distinguishes one side of a balance fro
 > Two magnitudes, whether commensurable [Prop. 6] or incommensurable [Prop. 7], balance at distances reciprocally proportional to the magnitudes.[@archimedes-planes, 192]
 
 ::: forms Propositions 6 and 7
-Weights A and B balance about C, A hung at E and B at D, when
+Weights $A$ and $B$ balance about $C$, $A$ hung at $E$ and $B$ at $D$, when
 
 A : B = DC : CE.
 ::: modern
@@ -267,19 +267,19 @@ W_A a = W_B b,  {#eq:lever}
 each product a weight times its arm, the quantity later called the moment of the weight about the pivot.
 :::
 
-The proof for commensurable weights rebuilds the two weights as a row of equal ones ({{ref:fig:lever}}). Take weights 3 and 2, with DC : CE = 3 : 2, so that a common measure N fits 3 times into DC and 2 times into CE.
+The proof for commensurable weights rebuilds the two weights as a row of equal ones ({{ref:fig:lever}}). Take weights 3 and 2, with DC : CE = 3 : 2, so that a common measure $N$ fits 3 times into $DC$ and 2 times into $CE$.
 
-1. Mark H and K with DH = DK = CE, and L beyond E with EL = CD. Then HL is bisected at E and KH at D.
-2. Cut A into as many equal parts as N fits into HL, six, and spread them evenly over HL, one at the middle of each length N. Equal weights at equal distances have their centre of gravity at their middle (Proposition 5, Corollary 2), so these act as A at E, the middle of HL.
-3. Cut B into four equal parts over KH; they act as B at D.
-4. Each part of A is A/6 = 1/2 and each part of B is B/4 = 1/2: all ten parts are equal and evenly spaced along KL. By the same corollary they act as their whole weight at the middle of KL, which is C, since LC = CK: A at E and B at D balance about C.[@archimedes-planes, 192–193]
+1. Mark $H$ and $K$ with DH = DK = CE, and $L$ beyond $E$ with EL = CD. Then $HL$ is bisected at $E$ and $KH$ at $D$.
+2. Cut $A$ into as many equal parts as $N$ fits into $HL$, six, and spread them evenly over $HL$, one at the middle of each length $N$. Equal weights at equal distances have their centre of gravity at their middle (Proposition 5, Corollary 2), so these act as $A$ at $E$, the middle of $HL$.
+3. Cut $B$ into four equal parts over $KH$; they act as $B$ at $D$.
+4. Each part of $A$ is A/6 = 1/2 and each part of $B$ is B/4 = 1/2: all ten parts are equal and evenly spaced along $KL$. By the same corollary they act as their whole weight at the middle of $KL$, which is $C$, since LC = CK: $A$ at $E$ and $B$ at $D$ balance about $C$.[@archimedes-planes, 192–193]
 
 ::: figure lever
 {{svg:pro1.lever}}
-Proposition 6 for weights 3 and 2. Above, A = 3 hangs at E and B = 2 at D, with DC : CE = 3 : 2. Below, the same weights cut into ten equal parts spread evenly over KL: B's four over KH, whose middle is D, and A's six over HL, whose middle is E. The ten parts balance about the middle of KL, which is C.
+Proposition 6 for weights 3 and 2. Above, A = 3 hangs at $E$ and B = 2 at $D$, with DC : CE = 3 : 2. Below, the same weights cut into ten equal parts spread evenly over $KL$: the four parts of $B$ over $KH$, whose middle is $D$, and the six of $A$ over $HL$, whose middle is $E$. The ten parts balance about the middle of $KL$, which is $C$.
 :::
 
-For incommensurable weights there is no common measure, and Proposition 7 argues by contradiction, as Book V does.[@archimedes-planes, 193–194] Let the weights be A + a and B, divided at C in the reciprocal ratio, and suppose that A + a is too heavy to balance B. Take from it a part a too small to bring the beam level, but chosen so that what remains, A, is commensurable with B. Then E still sinks. Yet A : B is less than DC : CE, and by Proposition 6 it is D that sinks. The same argument shows that B is not too heavy, so the two balance. The law holds for every pair of weights because it holds for every commensurable pair and a commensurable pair can be found as near as one likes to any other, the pattern of Eudoxus' definition and of Archimedes' polygons.
+For incommensurable weights there is no common measure, and Proposition 7 argues by contradiction, as Book V does.[@archimedes-planes, 193–194] Let the weights be A + a and $B$, divided at $C$ in the reciprocal ratio, and suppose that A + a is too heavy to balance $B$. Take from it a part $a$ too small to bring the beam level, but chosen so that what remains, $A$, is commensurable with $B$. Then $E$ still sinks. Yet A : B is less than DC : CE, and by Proposition 6 it is $D$ that sinks. The same argument shows that $B$ is not too heavy, so the two balance. The law holds for every pair of weights because it holds for every commensurable pair and a commensurable pair can be found as near as one likes to any other, the pattern of Eudoxus' definition and of Archimedes' polygons.
 
 A lever with weights 3 and 2 at arms 2 and 3 balances, since 3 × 2 = 2 × 3. Add a hundredth to the weight of 3 and the products are 6.06 and 6: by the second postulate the lever inclines toward the heavier side.
 
