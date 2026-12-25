@@ -896,3 +896,11 @@ Put by the coordinating session from `docs/notes/rigor/tier7_audit.md`, `tier8_a
      must come from raw physics, not decoration; the syntax is confusing and the language must be rigorous (a small
      core with formal semantics, derived forms as library parts); each stage's output must be explained so a reader
      understands it; a directed phase-space diagram for every program; the book's Phase 0 begins.
+177. The owner, 2026-12-25: surprised that gravity and the other theories are not fully implemented, given the
+     principle of least action. Live runs may use the cheaper approximations and formulas; a compiled, precomputed
+     run should compute the full theory (the full metric, and generally the deepest node the engine can compute).
+     The coordinator's answer: Tiers 0–19 were built to the initial design's limits, many late tiers as calculators
+     for special cases, not general solvers; that was not said clearly enough. Decision: two modes, live (the
+     cheapest theory valid for the run) and offline (the deepest theory computable within a budget, with its error
+     estimate), and a capability table per tier stating plainly which are general solvers and which are formulas.
+     Also: the city and train in the slower-light film are tacky; replaced by Einstein's lattice of rods and clocks.

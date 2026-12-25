@@ -348,7 +348,7 @@ For the direction of the pull Salviati appeals to Archimedes, who "In his Mechan
 
 That sentence is a measurement of the error, given as a ratio, and it can be read as one. The pull on a body at the Earth's surface points to the centre ({{ref:sec:2/pull}}). At two places A and B a distance d apart along the ground the two pulls point along two radii, and the angle between the radii is the arc over the radius, φ = d/R ({{ref:fig:turning}}). The *uniform field*{{index:uniform field}} of this chapter takes the pull at A to hold at B as well. The two pulls have one size, $g_R$, and the angle φ between them, so the vector from one to the other is the base of an isosceles triangle with sides $g_R$ and apex angle φ, and its length is
 
-|g_B − g_A| = 2 $g_R$ sin(φ/2) ≤ $g_R$ φ = $g_R$ d/R.  {#eq:turning}
+|g_B − g_A| = 2 g_R sin(φ/2) ≤ g_R φ = g_R d/R.  {#eq:turning}
 
 The inequality is sin u ≤ u for u ≥ 0. Its proof is the mean value inequality of {{ref:sec:2/mvi}}: the function u − sin u is 0 at u = 0 and its derivative, 1 − cos u, is never negative, so the function never falls below 0. The bound $g_R$ d/R is the first term of the series for the exact miss, and the two differ by $g_R$ φ³/24 and smaller terms.
 
@@ -371,7 +371,7 @@ The first is a drop. "Consider the case of two balls having the same dimensions,
 
 Read with the braccio's range of {{ref:sec:two-motions}}, 0.5506 to 0.5836 m, the 200 braccia are {{eval:number(ch03.air_test_numbers()["h"][0], 5)}} to {{eval:number(ch03.air_test_numbers()["h"][1], 5)}} m, the hundredth part {{eval:number(ch03.air_test_numbers()["hundredth"][0], 4)}} to {{eval:number(ch03.air_test_numbers()["hundredth"][1], 4)}} m, and a fall from rest through that height without air takes √(2h/$g_R$) = {{eval:number(ch03.air_test_numbers()["t"][0], 4)}} to {{eval:number(ch03.air_test_numbers()["t"][1], 4)}} s. The bound converts into a bound on the air's effect without any model of the air. Let the air slow the oak's fall by an extra acceleration δa more than it slows the lead's, and suppose for the reduction that δa is constant. Over the fall's time t the oak then lags by ½ δa t², and the height is ½ $g_R$ t², so the reported bound reads
 
-½ δa t² < (1/100) × ½ $g_R$ t², that is, δa < $g_R$/100.
+½ δa t² < (1/100) × ½ g_R t², that is, δa < g_R/100.
 
 The heights and the times cancel: Galileo's drop says that the difference of the air's retardations of the two balls averages less than one hundredth of the pull. The air's retardation grows with the speed, so δa is in truth an average over the fall, and the inequality holds for the average. Salviati's next sentence gives the speed at the foot in the measure of {{ref:ch:2}}: the speed acquired by the lead ball through 200 cubits is such that "if the motion remained uniform the ball would, in an interval of time equal to that of the fall, traverse 400 cubits".[@galileo1914twonew, 254] That is v t = 2h, the mean speed theorem of {{ref:sec:2/mean-speed}}: a body accelerated uniformly from rest ends at twice its mean speed; in modern form v = √(2 $g_R$ h) = {{eval:number(ch03.air_test_numbers()["v"][0], 4)}} to {{eval:number(ch03.air_test_numbers()["v"][1], 4)}} m/s, faster than any projectile of a bow or a sling, which is his reason for trusting the theorems for such projectiles.
 
@@ -392,7 +392,7 @@ Galileo's two tests of the air, drawn from his description. Left: a lead ball an
 
 Sagredo's "without altering, disturbing, or hindering each other" is a fact about nature, and a fact can be denied in a model to see what follows. Let the acceleration along depend on the velocity up, a_x = −k v_y, with the pull on y as before. The motion up is unchanged, so the flight still lasts T = 2 v_y0/$g_R$. The motion along is no longer uniform: integrating v_y = v_y0 − $g_R$ t once gives v_x = v_x0 − k (v_y0 t − ½ $g_R$ t²), and again,
 
-x(t) = v_x0 t − k (½ v_y0 t² − ⅙ $g_R$ t³).  {#eq:axes-talk}
+x(t) = v_x0 t − k (½ v_y0 t² − ⅙ g_R t³).  {#eq:axes-talk}
 
 At the landing, with v_y0 = ½ $g_R$ T, the bracket is ¼ $g_R$ T³ − ⅙ $g_R$ T³ = $g_R$ T³/12, and since the height of the top is H = $g_R$ T²/8, the range is shortened by k $g_R$ T³/12 = ⅔ k H T. For the throw at 20 m/s and 45° the calculator gives the range {{eval:ch01.written(ch03.axes_talk("0"))}} at k = 0, {{eval:ch01.written(ch03.axes_talk("0.1"))}} at k = 0.1 per second and {{eval:ch01.written(ch03.axes_talk("0.2"))}} at 0.2 per second, a loss of 19.553 m for each unit of k ({{ref:fig:axes-talk}}). The top and the time of flight are those of our world; only the path along has bent. A world where the axes talk is a world in which the parabola fails and the drop and the throw no longer land together, and no measurement of falling bodies near the ground has found it.
 
@@ -690,7 +690,7 @@ Read the barge by equation {{num:eq:accelerating-frame}}. While a part of the wa
 
 The cabin of {{ref:sec:ship}} now becomes an instrument. Let the ship slow at a steady rate b, so that A = (−b, 0), and let a drop leave the bottle at rest on the deck, a height h above the vessel. In the deck's frame the drop's acceleration is a′ = (0, −$g_R$) − (−b, 0) = (b, −$g_R$). The motion up is unchanged, so the drop reaches the vessel's level in T = √(2h/$g_R$), the time of {{ref:sec:ship}}; along the deck it moves forward by ½ b T², so it strikes the deck ahead of the vessel by
 
-d = ½ b T² = b h / $g_R$.  {#eq:braking-drop}
+d = ½ b T² = b h / g_R.  {#eq:braking-drop}
 
 The ship's speed is absent from the result: the drop reads the ship's acceleration and is blind to its velocity, as Salviati's list requires. Read backwards, b = $g_R$ d / h, and a bottle, a vessel and a rule measure how hard the ship slows. With the cabin's 1.5 m of {{ref:sec:ship}} and a braking of 0.5 m/s², both chosen, the calculator gives the fall in {{eval:ch01.written(ch03.braking_drop()[0])}} and the drop ahead of the vessel by {{eval:ch01.written(ch03.braking_drop()[1])}}, a drop that misses a narrow-mouthed vessel. The same number comes from the shore, where the drop moves at the ship's 3 m/s from the start and the vessel slows beneath it: the difference of the two places at landing is {{eval:ch01.written(ch03.braking_drop()[2])}}, and equation {{num:eq:braking-drop}} gives {{eval:ch01.written(ch03.braking_drop()[3])}} ({{ref:fig:braking}}). The three agree within their ranges. A passenger who watched the drops would tell a ship that slows from one that sails steadily, as Galileo's water tells it in the barge.
 
@@ -811,7 +811,7 @@ For the pair of {{ref:fig:dot}} the left side is {{eval:number(ch03.dot_numbers(
 
 ### What the measure changes
 
-The kinematics of this chapter survives any of the three norms. The law of {{ref:sec:independence}} is a statement about each axis separately, and the projectile's time of flight and range along the ground use no length at all. What the norm changes is every statement about a size. A launch at (14.14, 14.14) m/s has the speed 20 m/s by Pythagoras, 28.28 m/s by taxicab and 14.14 m/s by its largest component. Asked for the farthest throw at a given speed S, the three answer alike in the angle and differently in the distance. The range is 2 $v_x$ $v_y$/g. With $v_x$² + $v_y$² = S² it is S² sin 2θ/g, greatest at 45°; with $v_x$ + $v_y$ = S it is greatest where the product $v_x$ $v_y$ of two numbers of fixed sum is greatest, at $v_x$ = $v_y$, again 45°; with the larger of the two equal to S, both are S at best, again 45°. Each norm is unchanged when the two axes are exchanged, so each puts its best throw on the diagonal. The greatest ranges at S = 20 m/s under 9.8 m/s² are S²/g = {{eval:number(ch03.best_range_by_norm()["euclidean"], 4)}} m, S²/(2g) = {{eval:number(ch03.best_range_by_norm()["taxicab"], 4)}} m and 2S²/g = {{eval:number(ch03.best_range_by_norm()["largest"], 4)}} m.
+The kinematics of this chapter survives any of the three norms. The law of {{ref:sec:independence}} is a statement about each axis separately, and the projectile's time of flight and range along the ground use no length at all. What the norm changes is every statement about a size. A launch at (14.14, 14.14) m/s has the speed 20 m/s by Pythagoras, 28.28 m/s by taxicab and 14.14 m/s by its largest component. Asked for the farthest throw at a given speed S, the three answer alike in the angle and differently in the distance. The range is 2 $v_x$ $v_y$/g. With $v_x²$ + $v_y²$ = S² it is S² sin 2θ/g, greatest at 45°; with $v_x$ + $v_y$ = S it is greatest where the product $v_x$ $v_y$ of two numbers of fixed sum is greatest, at $v_x$ = $v_y$, again 45°; with the larger of the two equal to S, both are S at best, again 45°. Each norm is unchanged when the two axes are exchanged, so each puts its best throw on the diagonal. The greatest ranges at S = 20 m/s under 9.8 m/s² are S²/g = {{eval:number(ch03.best_range_by_norm()["euclidean"], 4)}} m, S²/(2g) = {{eval:number(ch03.best_range_by_norm()["taxicab"], 4)}} m and 2S²/g = {{eval:number(ch03.best_range_by_norm()["largest"], 4)}} m.
 
 The difference matters most once a pull depends on distance. A moon run round a planet in taxicab space with its pull taken from an energy that depends on the taxicab distance keeps that energy and lets the quantity that measures its turning, the angular momentum of {{ref:ch:7}}, swing; with its pull taken along the line between the bodies it keeps the angular momentum and loses the energy. Space that is the same in every direction lets both be kept at once, and {{ref:part:VI}} takes up that link between a symmetry of space and a quantity kept.
 
@@ -946,7 +946,7 @@ The rate of a function of a function is the second rule. Let g have the rate g�
 
 d/dt f(g(t)) = f′(g(t)) g′(t),  {#eq:chain-rule}
 
-the *chain rule*{{index:chain rule}}. Equation {{num:eq:sine-rates}} is its case g = ωt. Another case is the reciprocal: [1/(u + k) − 1/u]/k = −1/(u(u + k)) tends to −1/u², so 1/u has the rate −1/u², and 1/$v_x$ changes at −$a_x$/$v_x$².
+the *chain rule*{{index:chain rule}}. Equation {{num:eq:sine-rates}} is its case g = ωt. Another case is the reciprocal: [1/(u + k) − 1/u]/k = −1/(u(u + k)) tends to −1/u², so 1/u has the rate −1/u², and 1/$v_x$ changes at −$a_x$/$v_x²$.
 
 Differentiating the product v T by equation {{num:eq:product-rule}}, component by component in a fixed frame, a = (dv/dt) T + v (dT/dt). The first term lies along the motion. The second is at right angles to it: T has length one at every moment, so T · T = 1, and differentiating by equation {{num:eq:product-rule}} gives 2 T · (dT/dt) = 0, and by equation {{num:eq:dot-angle}} dT/dt is at right angles to T.
 
@@ -968,14 +968,14 @@ directed toward the centre, which for the whirled stone is (6 m/s)²/(2 m) = 18 
 
 The two parts can be computed from v and a alone. The tangential part is a · T = (v · a)/v. The normal part is the component of a along the unit vector (−$v_y$, $v_x$)/v a quarter turn on from T, which by equation {{num:eq:dot}} is ($v_x$ $a_y$ − $v_y$ $a_x$)/v; setting its size equal to v²/ρ,
 
-ρ = v³ / |$v_x$ $a_y$ − $v_y$ $a_x$|,  {#eq:radius-from-motion}
+ρ = v³ / |v_x a_y − v_y a_x|,  {#eq:radius-from-motion}
 
 defined wherever the bracket is not zero. Where it is zero the path does not turn at that moment, the curvature is zero, and N has no value: the point of inflection of an S-bend, where the path changes the side it turns toward.
 
 ::: example apex The projectile at its launch and its top
 The task is to split the acceleration of a ball thrown at 20 m/s and 45° under a = (0, −g), with g = 9.8 m/s², into its two parts at the launch and at the top, and to find the radius of curvature at each.
 
-With θ the velocity's angle above the level, T = (cos θ, sin θ), and a · T = −g sin θ: the speed falls at g sin θ while the ball rises. The normal part, by the bracket of equation {{num:eq:radius-from-motion}}, is ($v_x$ (−g) − $v_y$ × 0)/v in size, g cos θ, so ρ = v²/(g cos θ). At the launch θ = 45°, the tangential part is −g sin 45° and the normal part g cos 45°, equal in size: the calculator gives {{eval:ch01.written(ch03.projectile_split("0").tangential, "g")}} and {{eval:ch01.written(ch03.projectile_split("0").normal, "g")}}, and ρ = (20 m/s)²/(9.8 m/s² × cos 45°) = {{eval:number(ch03.apex_radius_check()[1], 4)}} m. At the top $v_y$ = 0, the tangential part vanishes, the normal part is the whole of g, and ρ = $v_x$²/g = (14.142 m/s)²/(9.8 m/s²) = {{eval:number(ch03.apex_radius_check()[0], 4)}} m; the calculator gives {{eval:ch01.written(ch03.projectile_split(ch03.apex_time()).radius, "g")}} ({{ref:fig:tangent-normal}}). The path bends most sharply at its top, where the speed is least and the whole pull turns the velocity.
+With θ the velocity's angle above the level, T = (cos θ, sin θ), and a · T = −g sin θ: the speed falls at g sin θ while the ball rises. The normal part, by the bracket of equation {{num:eq:radius-from-motion}}, is ($v_x$ (−g) − $v_y$ × 0)/v in size, g cos θ, so ρ = v²/(g cos θ). At the launch θ = 45°, the tangential part is −g sin 45° and the normal part g cos 45°, equal in size: the calculator gives {{eval:ch01.written(ch03.projectile_split("0").tangential, "g")}} and {{eval:ch01.written(ch03.projectile_split("0").normal, "g")}}, and ρ = (20 m/s)²/(9.8 m/s² × cos 45°) = {{eval:number(ch03.apex_radius_check()[1], 4)}} m. At the top $v_y$ = 0, the tangential part vanishes, the normal part is the whole of g, and ρ = $v_x²$/g = (14.142 m/s)²/(9.8 m/s²) = {{eval:number(ch03.apex_radius_check()[0], 4)}} m; the calculator gives {{eval:ch01.written(ch03.projectile_split(ch03.apex_time()).radius, "g")}} ({{ref:fig:tangent-normal}}). The path bends most sharply at its top, where the speed is least and the whole pull turns the velocity.
 :::
 
 ::: figure tangent-normal
@@ -983,11 +983,11 @@ With θ the velocity's angle above the level, T = (cos θ, sin θ), and a · T =
 Along a projectile's path the unit tangent points along the motion and the unit normal toward the centre of the path's bending, and the acceleration splits along the two. The thin curve is the path of the 20 m/s throw at 45° under 9.8 m/s²; at three moments, 0.3 s, the apex at 1.443 s and 2.5 s, the arrows of the first kind in the key are T and those of the second kind N, each drawn 3 m long. At the apex T is level and N points straight down; the dashed circle is the osculating circle there, of radius {{eval:number(ch03.projectile_split(ch03.apex_time()).radius.value, 4)}} m, which follows the path closely near the apex and leaves it away from it.
 :::
 
-The radius of curvature belongs to the path, and the clock drops out of it. Eliminate the time, as {{ref:sec:parabola}} did for the projectile's path (equation {{num:eq:parabola}}), and write the path as y(x). Its slope is y′ = $v_y$ × (1/$v_x$). By equation {{num:eq:product-rule}} and the reciprocal's rate, the slope changes in time at $a_y$/$v_x$ − $v_y$ $a_x$/$v_x$² = ($v_x$ $a_y$ − $v_y$ $a_x$)/$v_x$²; and since dy′/dt = (dy′/dx)(dx/dt) by the chain rule, its rate along x is that divided by $v_x$: y″ = ($v_x$ $a_y$ − $v_y$ $a_x$)/$v_x$³. The speed is v = |$v_x$| √(1 + y′²). Put both into equation {{num:eq:radius-from-motion}}:
+The radius of curvature belongs to the path, and the clock drops out of it. Eliminate the time, as {{ref:sec:parabola}} did for the projectile's path (equation {{num:eq:parabola}}), and write the path as y(x). Its slope is y′ = $v_y$ × (1/$v_x$). By equation {{num:eq:product-rule}} and the reciprocal's rate, the slope changes in time at $a_y$/$v_x$ − $v_y$ $a_x$/$v_x²$ = ($v_x$ $a_y$ − $v_y$ $a_x$)/$v_x²$; and since dy′/dt = (dy′/dx)(dx/dt) by the chain rule, its rate along x is that divided by $v_x$: y″ = ($v_x$ $a_y$ − $v_y$ $a_x$)/$v_x³$. The speed is v = |$v_x$| √(1 + y′²). Put both into equation {{num:eq:radius-from-motion}}:
 
 ρ = (1 + y′²)^{3/2} / |y″|.  {#eq:radius-graph}
 
-A body that went along the same curve twice as fast would have four times the normal acceleration and the same ρ. At the projectile's top y′ = 0 and y″ = −g/$v_x$², and ρ = $v_x$²/g once more.
+A body that went along the same curve twice as fast would have four times the normal acceleration and the same ρ. At the projectile's top y′ = 0 and y″ = −g/$v_x²$, and ρ = $v_x²$/g once more.
 
 ### Polar components
 
@@ -1176,7 +1176,7 @@ That is far beyond the measured σ, and it is the size of the terms the bare inv
 
 Suppose instead that the pull falls as r⁻ⁿ with n unknown. The two accelerations then stand as ($a_E$/a)ⁿ, and
 
-n = ln($g_E$/a_Moon) / ln(a/$a_E$).  {#eq:exponent}
+n = ln(g_E/a_Moon) / ln(a/a_E).  {#eq:exponent}
 
 From the bare figures n = {{eval:number(ch03.moon_modern()["n_bare"], 5)}} ± {{eval:number(ch03.moon_modern()["n_bare_sigma"], 2)}}, the σ being the model error divided by ln(a/$a_E$); with the four terms put back, n = {{eval:number(ch03.moon_modern()["n_fixed"], 6)}} ± {{eval:number(ch03.moon_modern()["n_fixed_sigma"], 2)}}. The Moon's fall reads the exponent as 2 to about one part in two thousand.
 :::
@@ -1248,13 +1248,13 @@ R = v² sin 2θ/g = {{eval:number(ch03.answers()["range_30"], 4)}} m for both, s
 ::: problem p-prop-x derivation
 (★★) Galileo's Proposition X: the speed at the end of a semi-parabola is that acquired in a fall through the sublimity and the altitude together. Write it in modern form and derive it from equation {{num:eq:2/speed-place}}.
 ::: shows
-The sublimity is the height of fall that gives the level speed, $v_x$² = 2 g s; the altitude H gives $v_y$² = 2 g H; so v² = $v_x$² + $v_y$² = 2 g (s + H), a fall through s + H.
+The sublimity is the height of fall that gives the level speed, $v_x²$ = 2 g s; the altitude H gives $v_y²$ = 2 g H; so v² = $v_x²$ + $v_y²$ = 2 g (s + H), a fall through s + H.
 :::
 
 ::: problem p-amplitude derivation
 (★★) Show that the amplitude (the whole range) of a semi-parabola launched level is 2√(sublimity × altitude), and check it on the 45° throw at 20 m/s.
 ::: shows
-A semi-parabola leaves its top level, with $v_x$² = 2 g s, and falls the altitude H in √(2H/g); its amplitude is √(2 g s) × √(2H/g) = 2√(sH). The 45° throw at 20 m/s under 9.8 m/s², seen from its top, has s = H = 10.2 m, and 2√(sH) = 20.4 m, half its range of 40.8 m.
+A semi-parabola leaves its top level, with $v_x²$ = 2 g s, and falls the altitude H in √(2H/g); its amplitude is √(2 g s) × √(2H/g) = 2√(sH). The 45° throw at 20 m/s under 9.8 m/s², seen from its top, has s = H = 10.2 m, and 2√(sH) = 20.4 m, half its range of 40.8 m.
 :::
 
 ::: problem p-table-rows computational
@@ -1326,7 +1326,7 @@ v = 2π × 0.8 m × 2/s = 10.05 m/s; v²/R = 126.3 m/s², about 13 g, toward the
 ::: problem p-launch-rho computational
 (★★) Find the radius of curvature of the 20 m/s, 45° throw at its launch, under 9.8 m/s², from equation {{num:eq:radius-from-motion}} and from equation {{num:eq:radius-graph}}, and explain why it is larger than at the top.
 ::: shows
-ρ = v³/|$v_x$ g| = v²/(g cos 45°) = {{eval:number(ch03.answers()["rho_launch"], 4)}} m; from the graph, y′ = 1 and y″ = −g/$v_x$², giving 2^{3/2} $v_x$²/g, the same. At the top ρ = {{eval:number(ch03.answers()["rho_apex"], 4)}} m: the speed is least there and the whole pull is normal.
+ρ = v³/|$v_x$ g| = v²/(g cos 45°) = {{eval:number(ch03.answers()["rho_launch"], 4)}} m; from the graph, y′ = 1 and y″ = −g/$v_x²$, giving 2^{3/2} $v_x²$/g, the same. At the top ρ = {{eval:number(ch03.answers()["rho_apex"], 4)}} m: the speed is least there and the whole pull is normal.
 :::
 
 ::: problem p-spiral derivation

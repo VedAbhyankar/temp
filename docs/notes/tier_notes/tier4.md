@@ -134,7 +134,8 @@ At speeds far below c: the momentum of Tier 13b is $\gamma  m v$, with $\gamma  
 m v to 5 parts in $10^9$ at the Earth's orbital speed of 30 km/s.
 
 ::: figure centre
-{{svg:tier4.centre_of_mass_falls}} The centre of mass falls as a stone, from a run of MUNCHHAUSEN in the Earth's real
+{{svg:tier4.centre_of_mass_falls}}
+The centre of mass falls as a stone, from a run of MUNCHHAUSEN in the Earth's real
 pull. The heights of the horse (500 kg) and the Baron (80 kg) against time, every 0.02 s, and the stone beside them,
 dashed. The heave, 6000 N for 0.2 s, shaded, sends the horse up and the Baron down. The rings are the pair's centre of
 mass, worked from the engine's places with their ranges. They lie on the stone's curve from 2.8 m at the start to
@@ -241,13 +242,15 @@ by 0.0009 m/s, about g × 0.1 ms: forward Euler notices the contact at the end o
 with the step's length. The range holds the collision as the run found it.
 
 ::: figure cradle
-{{svg:tier4.two_in_two_out}} Two balls in, two balls out, from a run of `CRADLE_TWO_IN_TWO_OUT`. Each ball's place along
+{{svg:tier4.two_in_two_out}}
+Two balls in, two balls out, from a run of `CRADLE_TWO_IN_TWO_OUT`. Each ball's place along
 the row against time, every 2 ms. Balls 1 and 2 come in at 1 m/s. Between 0.075 s and 0.0781 s six collisions between
 equal balls exchange velocities down the row. Balls 4 and 5 leave at 1 m/s and Balls 1 to 3 stay at rest.
 :::
 
 ::: figure cradle-applet
-{{applet:tier4.balls_out}} How many balls may leave. Choose how many balls of 0.1 kg come in at 1 m/s. For each number n
+{{applet:tier4.balls_out}}
+How many balls may leave. Choose how many balls of 0.1 kg come in at 1 m/s. For each number n
 that might leave, momentum fixes their speed. The engine works out the kinetic energy they would carry, with its range.
 The engine works out the kinetic energy they would carry, with its range, beside the energy that came in. Only n equal
 to the number that came in keeps both.
@@ -275,7 +278,8 @@ the six predictions beside the measurement. Wallis, Wren and Huygens, answering 
 laws of collision, each gave rules that keep momentum with its direction.
 
 ::: figure rules
-{{svg:tier4.newton_and_descartes}} Newton's pendulums against two rules of collision, from NEWTONS_PENDULUM_COLLISIONS's
+{{svg:tier4.newton_and_descartes}}
+Newton's pendulums against two rules of collision, from NEWTONS_PENDULUM_COLLISIONS's
 evidence. For each of Newton's three cases, the imbalance of the two changes of motion,
 $(\Delta{}p_A + \Delta{}p_B)/p_A$. By Newton's rule (equal and opposite changes) and by Descartes's (size times speed
 kept). The figure sets it beside Newton's measurement, 0 with a standard uncertainty of 0.018, its $3\sigma$ and
@@ -284,7 +288,8 @@ one ball comes back, and agrees where both move one way.
 :::
 
 ::: figure rules-applet
-{{applet:tier4.collision_rules}} Newton's rule and Descartes's, case by case. Choose one of Newton's three cases and the
+{{applet:tier4.collision_rules}}
+Newton's rule and Descartes's, case by case. Choose one of Newton's three cases and the
 material of the balls; Newton's rule, equal and opposite changes with the chosen restitution. Descartes's rules, size
 times speed kept, give the velocities after, worked out with their ranges. We set out the momentum, the sum of sizes
 times speeds and the kinetic energy before and after. Newton's keeps the momentum whatever the restitution. Descartes's
