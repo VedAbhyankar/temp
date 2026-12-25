@@ -18,8 +18,7 @@ tier 0
 
 axes 1
 step 0.001 s
-# A given acceleration (A0.14): one axis holds no planet's pull (A2.17).
-kinematics on
+# A prescribed acceleration (A0.14): one axis holds no planet's pull (A2.17).
 
 body Ball
   place 0.0 m
@@ -79,8 +78,7 @@ tier 0
 
 axes 1
 step 0.001 s
-# A given acceleration (A0.14): one axis holds no planet's pull (A2.17).
-kinematics on
+# A prescribed acceleration (A0.14): one axis holds no planet's pull (A2.17).
 
 body Ball
   place 0.0 m
@@ -125,8 +123,7 @@ tier 0
 
 axes 1
 step 0.01 s
-# A given acceleration (A0.14): nothing about the body derives it.
-kinematics on
+# A prescribed acceleration (A0.14): nothing about the body derives it.
 
 body "Police car"
   place 0.0 m
@@ -179,8 +176,7 @@ tier 0
 
 axes 1
 step 0.001 s
-# A given acceleration (A0.14): one axis holds no planet's pull (A2.17).
-kinematics on
+# A prescribed acceleration (A0.14): one axis holds no planet's pull (A2.17).
 
 body Ball
   place 0.0 m
@@ -220,8 +216,7 @@ tier 0
 
 axes 1
 step 0.001 s
-# A given acceleration (A0.14): one axis holds no planet's pull (A2.17).
-kinematics on
+# A prescribed acceleration (A0.14): one axis holds no planet's pull (A2.17).
 
 body Ball
   place 0.0 m
@@ -270,8 +265,7 @@ bend A0.17 backward
 
 axes 1
 step -0.001 s
-# A given acceleration (A0.14): one axis holds no planet's pull (A2.17).
-kinematics on
+# A prescribed acceleration (A0.14): one axis holds no planet's pull (A2.17).
 
 body Ball
   place 11.009613896895736 m
@@ -349,8 +343,7 @@ tier 0
 
 axes 1
 step 0.001 s
-# A given acceleration (A0.14): nothing about the body derives it.
-kinematics on
+# A prescribed acceleration (A0.14): nothing about the body derives it.
 
 body Ball
   place 20.0 m
@@ -387,8 +380,7 @@ tier 0
 
 axes 1
 step 0.001 s
-# A given acceleration (A0.14): nothing about the body derives it.
-kinematics on
+# A prescribed acceleration (A0.14): nothing about the body derives it.
 
 body Ball
   place 20.0 m
@@ -421,8 +413,7 @@ scene "A watch with no colon"
 axes 1
 tier 0
 step 0.001 s
-# A given acceleration (A0.14): nothing about the body derives it.
-kinematics on
+# A prescribed acceleration (A0.14): nothing about the body derives it.
 
 body Ball
   place 20.0 m
@@ -450,8 +441,7 @@ tier 0
 
 axes 1
 step 0.001 s
-# A given acceleration (A0.14): nothing about the body derives it.
-kinematics on
+# A prescribed acceleration (A0.14): nothing about the body derives it.
 
 body Ball
   place 20.0 m
@@ -480,8 +470,7 @@ tier 0
 
 axes 1
 step 0.001 s
-# A given acceleration (A0.14): nothing about the body derives it.
-kinematics on
+# A prescribed acceleration (A0.14): nothing about the body derives it.
 
 body Ball
   place 20.0 m
@@ -510,8 +499,7 @@ scene "A name that is a keyword"
 axes 1
 tier 0
 step 0.001 s
-# A given acceleration (A0.14): nothing about the body derives it.
-kinematics on
+# A prescribed acceleration (A0.14): nothing about the body derives it.
 
 body Ball
   place 20.0 m
@@ -588,8 +576,7 @@ tier 0
 
 axes 1
 step 0.001 s
-# A given acceleration (A0.14): one axis holds no planet's pull (A2.17).
-kinematics on
+# A prescribed acceleration (A0.14): one axis holds no planet's pull (A2.17).
 
 body Ball
   place 0.0 m

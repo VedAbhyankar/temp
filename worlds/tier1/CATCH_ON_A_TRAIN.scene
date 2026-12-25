@@ -10,8 +10,7 @@ tier 1
 
 axes 2
 step 0.001 s
-# A given acceleration (A0.14): a body held at rest beside the falling ones.
-kinematics on
+# A prescribed acceleration (A0.14): a body held at rest beside the falling ones.
 
 body "Thrower on the platform"
   place (0.0 m, 0.0 m)

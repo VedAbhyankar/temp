@@ -234,7 +234,7 @@ line once (E607). A body cannot have two slots that state one thing two ways, su
 |---|---|---|
 | `place` | the place of a point at t = 0; with `=`, its place for all t (rule 6.4.2) | V(n, m) |
 | `velocity` | the velocity at t = 0 | V(n, m/s) |
-| `acceleration` | a given acceleration, the opt-in of `kinematics on` (rule 6.4.4) | V(n, m/s²) |
+| `acceleration` | a prescribed acceleration, a force per unit mass (rule 6.4.4) | V(n, m/s²) |
 | `mass` | the inertial mass | Q(kg) |
 | `charge` | the electric charge | Q(C) |
 | `angle`, `angular_velocity` | the orientation of a rigid body at t = 0, and its rate | Q(rad), Q(rad/s) |
@@ -300,12 +300,24 @@ of the coordinates and t: a holonomic constraint, eliminated (A10.1). Typing: Γ
 
 6.4.3 A coordinate has `start` and `rate`; the rate is in the unit of the start per second (E449).
 
-6.4.4 Laws, not given motion. A world states the laws of its bodies: a mass in the planet's gravitation
-(`planet earth`), a force, a field, a term. An `acceleration` line of a `body`, `path` or `curve` and an `accelerate`
-row give a body its motion and not its law. A program that writes one must state `kinematics on` (E452). The line makes
-no call; it is the opt-in of Tier 0's lessons, and it takes the limit A0.14: nothing about the body derives its
-acceleration, so the run is right only while the forces that the world leaves out are small (the drag against the
-weight, A0.14's margin). A body with no `acceleration` line and no mass moves at its velocity: the law of inertia.
+6.4.4 Laws and prescribed motion. A world states the laws of its bodies: a mass in the planet's gravitation
+(`planet earth`), a force, a field, a term. This is the default of a world that models nature (`BALL_DROP`). A world can
+also prescribe a motion, and the solver path takes it as a general row, labelled as prescribed in the action IR:
+
+| Row | What it prescribes | On the solver path |
+|---|---|---|
+| `acceleration V` of a body with no mass, and `accelerate BODY by V from T` | an acceleration | a prescribed force per unit mass, the term a·r of L = ½ \|ṙ\|² + a·r (rule 6.2.5) |
+| `place = r(q, t)` of a body | a place for all t | a rheonomic constraint, eliminated (A10.1) |
+| `path` and `curve` | a place and a velocity for all t | a driven coordinate: the body has no degree of freedom |
+| `motion` or `path` of a charged body | the path of a source | a driven source (a one-way limit, rule 6.2.2a) |
+
+A prescribed acceleration takes the limit A0.14: nothing about the body derives it. Its twin with the law shows the
+difference (`worlds/tier1/BALL_DROP_PRESCRIBED.scene` beside `worlds/tier0/BALL_DROP.scene`: 2.019 s against
+2.0185 s). A prescribed row and a mass on one body are refused (E423).
+
+6.4.5 Any start. The initial data are any state at the start t₀ = 0: places, velocities, the coordinates and their
+rates, the fields of a field kind. A world can thus start in the middle of a motion. The solver steps the world from
+that state; it does not ask how the state came to be.
 
 ### 6.5 Theory and bends
 

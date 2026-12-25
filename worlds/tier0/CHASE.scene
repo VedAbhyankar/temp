@@ -8,8 +8,7 @@ tier 0
 
 axes 1
 step 0.01 s
-# A given acceleration (A0.14): nothing about the body derives it.
-kinematics on
+# A prescribed acceleration (A0.14): nothing about the body derives it.
 
 body "Police car"
   place 0.0 m

@@ -12,8 +12,7 @@ let pull = surface_pull(earth)
 
 axes 1
 step 0.001 s
-# A given acceleration (A0.14): nothing about the body derives it.
-kinematics on
+# A prescribed acceleration (A0.14): nothing about the body derives it.
 
 model error "the uniform field over the plank" uniform_field_model_error(1 m, earth) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
 

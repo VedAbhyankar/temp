@@ -6,7 +6,7 @@ action, derives the equations of motion from it by nested dual numbers, and repo
 chapter writes a pendulum without an angle, a bead on a turning hoop, and a damped oscillator, and reads the principles
 report of each.
 
-Each program of Tiers 0 and 1 lowers through the same record. A body with a given acceleration (`kinematics on`) is a point in a uniform field, L = 1/2 |v|^2 + a . x per unit mass. `planet earth` is the pull of the planet as a term of U. The new rows
+Each program of Tiers 0 and 1 lowers through the same record. A body with a prescribed acceleration is a point in a uniform field, L = 1/2 |v|^2 + a . x per unit mass. `planet earth` is the pull of the planet as a term of U. The new rows
 below are for worlds the old rows cannot write.
 
 ## A pendulum made by a rod

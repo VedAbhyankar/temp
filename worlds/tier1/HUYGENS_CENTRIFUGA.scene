@@ -12,8 +12,7 @@ let drop = 2 * fall / (1 s)^2
 
 axes 2
 step 0.001 s
-# A given motion (A0.14): a path given in time.
-kinematics on
+# A prescribed motion (A0.14): a path given in time.
 
 path "Ball on the circle"
   kind circle

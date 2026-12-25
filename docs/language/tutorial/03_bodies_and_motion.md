@@ -2,8 +2,8 @@
 
 A body has a place and a velocity. The world states the law that moves it: a mass on `planet earth`, a force, a term
 of the action. This chapter covers how a body moves, what `planet earth` adds to a body, how the scene's axes shape the
-vectors, and what `polar` builds. Tier 0's lessons can also give a body its acceleration outright. That is an opt-in of
-the world, `kinematics on` (rule 6.4.4).
+vectors, and what `polar` builds. A world can also prescribe a body's acceleration outright: a force per unit mass on the solver path,
+labelled as prescribed (rule 6.4.4).
 
 ## One axis
 
@@ -17,8 +17,7 @@ tier 0
 
 axes 1
 step 0.001 s
-# A given acceleration (A0.14): one axis holds no planet's pull (A2.17).
-kinematics on
+# A prescribed acceleration (A0.14): one axis holds no planet's pull (A2.17).
 
 body Ball
   place 0.0 m
@@ -35,8 +34,8 @@ ask highest = Ball.x max
 ```
 
 The body has no mass, and its acceleration is given outright. A planet's pull needs two or three axes (A2.17), so a
-world of one axis cannot state the law of the fall. The world states `kinematics on`: the acceleration is given, and
-nothing about the body derives it (A0.14). Without that line the checker refuses the `acceleration` line (E452).
+world of one axis cannot state the law of the fall. The acceleration is prescribed: nothing about the body
+derives it (A0.14).
 `-surface_pull(earth)` is the Earth's pull at its surface with a minus sign, since the axis points up. The value is the
 planet's real pull (9.82022 m/s², from the planet's G M and radius). The next section states the law in two axes.
 
@@ -64,7 +63,7 @@ v₀²/2g = (14.7 m/s)² / (2 × 9.82022 m/s²) = 11.0023 m, inside both ranges.
 ## A pulled body and a told body
 
 A body with a `mass` stands in the planet's field when the scene has a `planet`: the pull acts on it. This is the law,
-and the default. A body without a mass moves by the acceleration it is given, under `kinematics on`. Two bodies of one
+and the default. A body without a mass moves by the acceleration that the world prescribes. Two bodies of one
 scene show both.
 
 <!-- include: 03_two_ways_to_fall.scene -->
@@ -76,8 +75,7 @@ tier 0
 axes 2
 step 0.001 s
 planet earth
-# A given acceleration (A0.14): nothing about the body derives it.
-kinematics on
+# A prescribed acceleration (A0.14): nothing about the body derives it.
 
 body Pulled
   place (0.0, 20.0) m
@@ -95,7 +93,7 @@ stop at 3.0 s
 ```
 
 `Pulled` has a mass and falls under the Earth's pull. `Told` has an acceleration of 9.8 m/s² downward, written as a
-vector, and the planet does not act on it: the world states `kinematics on` for it. The watches give the two landing moments.
+vector, and the planet does not act on it: its acceleration is prescribed. The watches give the two landing moments.
 
 <!-- run: run 03_two_ways_to_fall.scene -->
 ```console
@@ -310,8 +308,7 @@ tier 0
 
 axes 1
 step 0.001 s
-# A given acceleration (A0.14): nothing about the body derives it.
-kinematics on
+# A prescribed acceleration (A0.14): nothing about the body derives it.
 
 body Ball
   place 20.0 m
@@ -340,8 +337,7 @@ tier 0
 
 axes 1
 step 0.001 s
-# A given acceleration (A0.14): nothing about the body derives it.
-kinematics on
+# A prescribed acceleration (A0.14): nothing about the body derives it.
 
 body Ball
   place 20.0 m
@@ -427,8 +423,7 @@ tier 2
 
 axes 2
 step 0.001 s
-# A given acceleration (A0.14): nothing about the body derives it.
-kinematics on
+# A prescribed acceleration (A0.14): nothing about the body derives it.
 
 body Ball
   place (0.0, 1.1) m
@@ -448,7 +443,7 @@ tests/language/tutorial/03_error_mass_and_a.scene: 1 errors.
 
 ## Exercises
 
-1. Throw the ball straight up at 14.7 m/s on the Moon (`-surface_pull(moon)` under `kinematics on`), and find the height
+1. Throw the ball straight up at 14.7 m/s on the Moon (a prescribed `-surface_pull(moon)`), and find the height
    of the top.
 2. Write a launch at 10 m/s and 30 degrees in components, and check that it lands where `polar` puts it. The
    components are 10 cos 30° = 8.660254037844387 and 10 sin 30° = 5.0.
@@ -462,8 +457,7 @@ tier 0
 
 axes 1
 step 0.001 s
-# A given acceleration (A0.14): one axis holds no planet's pull (A2.17).
-kinematics on
+# A prescribed acceleration (A0.14): one axis holds no planet's pull (A2.17).
 
 body Ball
   place 0.0 m

@@ -7,8 +7,7 @@ tier 13b
 
 axes 2
 step 315576.0 s (315575.99999999994 to 315576.0000000001)
-# A given acceleration (A0.14): a scheduled push adds to it (item 58).
-kinematics on
+# A prescribed acceleration (A0.14): a scheduled push adds to it (item 58).
 relativity on
 
 body "Home twin"

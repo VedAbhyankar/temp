@@ -8,8 +8,7 @@ axes 2
 tier 1
 planet earth
 step 0.001 s
-# A given motion (A0.14): a path given in time.
-kinematics on
+# A prescribed motion (A0.14): a path given in time.
 path "Ship's mast foot"
   kind constant_acceleration
   place (0.0 m, 0.0 m)

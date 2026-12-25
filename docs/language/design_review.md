@@ -184,24 +184,30 @@ D12. One word for each thing. Decisions:
 Check: `python tools/migrate.py --core` rewrote 69 programs, 7 table files, 4 language pages and 6 test files. The forms
 of the 1151 programs (calls, arguments, watches, questions, film) are equal before and after, 1151 of 1151.
 
-D13. Laws, not given motion (rule 6.4.4). An `acceleration` line and an `accelerate` row give a body its motion. A
-program that writes one states `kinematics on` (E452), with the limit A0.14. The audit of every program
-(`worlds/`, `tests/language/`, `docs/`, 272 programs with an acceleration line or an accelerate row):
+D13. Laws by default; prescribed motion stays a general row (rule 6.4.4, corrected by owner note 178 on 2026-12-26).
+A world that models nature states its law: a mass in the planet's field, a force, a term. A prescribed acceleration,
+place or path, and a start in the middle of a motion (rule 6.4.5), are general rows of the solver path, labelled as
+prescribed: a force per unit mass, a rheonomic constraint, a driven coordinate. They are not an opt-in layer and the
+checker does not refuse them. The first draft of this pass had a gate, `kinematics on` with E452; note 178 withdrew
+it, and the gate is removed from the code, the tables and the 105 programs. `BALL_DROP` states the law, and its twin
+`worlds/tier1/BALL_DROP_PRESCRIBED.scene` prescribes the surface pull. The audit of every program with an acceleration
+line or an accelerate row (272 programs in `worlds/`, `tests/language/` and `docs/`):
 
 | Action | Programs (a name in `worlds/` and in the corpus counts once) |
 |---|---|
 | rewritten to the law: a mass on `planet earth`; the model errors of the uniform field and of its turning removed (28) | CLIFF_LAUNCH, COMPLEMENTARY_ANGLES, FLAT_CROSS_PRODUCT, GALILEOS_CANNON_ON_THE_TOWER, KICK_TO_THE_SIDE, LAUNCH_45, LONG_SHOT, MONKEY_AND_HUNTER, PROJECTILE_IN_COMPONENTS, ROLLED_OFF_A_TABLE, SAME_UPWARD_SPEED, SEMI_PARABOLA, THROWN_AT_A_WALL, VERTICAL_THROW_APEX; the tutorial's 03, 04, 05, 07 and 08 launches |
 | zero acceleration removed: a free body, the law of inertia (88) | the free bodies of Tiers 0 and 1 (CRUISING, CHASE_AT_EQUAL_SPEEDS, RIVER_CROSSING, ...); the marker bodies of the calculator worlds of Tiers 13b to 19 (BALMER_LINES, ORBITAL_1S, ...), whose law waits for the solver (`general_solver_rework.md`, 2a) |
-| `kinematics on`: one axis holds no planet's pull (A2.17) (19) | DROPPED_AND_THROWN, HALVING_THE_STEP, LEDGE_THROW, ODD_NUMBERS, THROWN_UP, TIMES_SQUARED, TIME_RUN_BACKWARDS, `parts/launch`; the tutorial's 03, 04 and 06 throws |
-| `kinematics on`: an acceleration given outright (41) | BRAKING_CAR, CANNON_PUSH, CAR_FROM_REST, CHASE, CHASE_ON_A_MOVING_DECK, EULER_ERROR_GROWS, FIRED_BACKWARDS_FROM_A_TRAIN, GALILEOS_FOLIO_107V, GALILEOS_INCLINED_PLANE, MR_TOMPKINS_TOWN, ONE_BALL_TWO_TRAINS, ONE_G_FOR_A_YEAR, RANGE_BY_ITS_INPUT, RANGE_IN_MOTION, SHIP_THAT_FLUTTERS, SLANTED_ACCELERATION, SPEED_PROPORTIONAL_TO_DISTANCE, TORTOISE_SPEEDS_UP; the tutorial's error programs and `03_two_ways_to_fall` (a told body beside a pulled one) |
-| `kinematics on`: a scheduled push adds to the given acceleration (item 58) (6) | ADDED_ACCELERATION, AIR_PREVIEW, ROCKET, SIDEWAYS_BURN, TRIP, TWIN_PARADOX |
-| `kinematics on`: a path given in time (6) | GALILEOS_CHORDS, HUYGENS_CENTRIFUGA, HUYGENS_THEOREMS_ON_CIRCLES, PROJECTILE_DECOMPOSED, STONE_FROM_THE_MAST, YBC_7289_DIAGONAL |
-| `kinematics on`: a body held at rest beside falling ones (2) | BALL_FROM_A_MOVING_CART, CATCH_ON_A_TRAIN |
-| `kinematics on`: the bent law A1.5 couples the axes of a given acceleration; with a mass the bend does not act (1) | A_WORLD_WHERE_THE_AXES_TALK |
-| `kinematics on`: bodies on three planets in one world (1) | ONE_MEETING_ON_THREE_WORLDS |
+| kept prescribed: one axis holds no planet's pull (A2.17) (19) | DROPPED_AND_THROWN, HALVING_THE_STEP, LEDGE_THROW, ODD_NUMBERS, THROWN_UP, TIMES_SQUARED, TIME_RUN_BACKWARDS, `parts/launch`; the tutorial's 03, 04 and 06 throws |
+| kept prescribed: an acceleration given outright (41) | BRAKING_CAR, CANNON_PUSH, CAR_FROM_REST, CHASE, CHASE_ON_A_MOVING_DECK, EULER_ERROR_GROWS, FIRED_BACKWARDS_FROM_A_TRAIN, GALILEOS_FOLIO_107V, GALILEOS_INCLINED_PLANE, MR_TOMPKINS_TOWN, ONE_BALL_TWO_TRAINS, ONE_G_FOR_A_YEAR, RANGE_BY_ITS_INPUT, RANGE_IN_MOTION, SHIP_THAT_FLUTTERS, SLANTED_ACCELERATION, SPEED_PROPORTIONAL_TO_DISTANCE, TORTOISE_SPEEDS_UP; the tutorial's error programs and `03_two_ways_to_fall` (a told body beside a pulled one) |
+| kept prescribed: a scheduled push adds to the given acceleration (item 58) (6) | ADDED_ACCELERATION, AIR_PREVIEW, ROCKET, SIDEWAYS_BURN, TRIP, TWIN_PARADOX |
+| kept prescribed: a path given in time (6) | GALILEOS_CHORDS, HUYGENS_CENTRIFUGA, HUYGENS_THEOREMS_ON_CIRCLES, PROJECTILE_DECOMPOSED, STONE_FROM_THE_MAST, YBC_7289_DIAGONAL |
+| kept prescribed: a body held at rest beside falling ones (2) | BALL_FROM_A_MOVING_CART, CATCH_ON_A_TRAIN |
+| kept prescribed: the bent law A1.5 couples the axes of a given acceleration; with a mass the bend does not act (1) | A_WORLD_WHERE_THE_AXES_TALK |
+| kept prescribed: bodies on three planets in one world (1) | ONE_MEETING_ON_THREE_WORLDS |
 
-The examples of `docs/project/plans/language_spec.md` (`tests/language/accepted/`, `golden/`) are extracted from that
-plan and stay as they are; four accepted examples (G5, G17, S52, S60) now give E452 beside their own result.
+A kept program carries a comment that names its prescription and the reason, such as `# A prescribed acceleration
+(A0.14): one axis holds no planet's pull (A2.17).` The bend A1.5 does not act on a body with a mass, and nothing
+refuses it: an engine defect for the solver lane (a bent assumption must act or be refused on its line).
 
 Other places where a world is given its answer, not its law, and their state:
 
@@ -209,7 +215,7 @@ Other places where a world is given its answer, not its law, and their state:
 |---|---|
 | the calculator worlds of Tiers 14b, 14d, 14e, 16a to 19: a marker body, figures in closed form | their report code is deleted (`principles.UNSOLVED_TIERS`); the law of each is a work item of the solver (`general_solver_rework.md`, 2a) |
 | a charge on a given path (`motion`, `path`), a test charge (`sources off`) | a one-way limit, named by its line (D12) |
-| a `path` or `curve` (Tier 1) | a given motion, under `kinematics on` |
+| a `path` or `curve` (Tier 1) | a prescribed motion, a driven coordinate (rule 6.4.4) |
 | a `rate` body, v = k x (A0.45) | a law taken as given, a rate law with its own assumption |
 | the 18 ideal parts | each names its idealization and its resolved form (rule 7.2) |
 

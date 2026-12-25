@@ -7,8 +7,7 @@ scene "Euler's error, step by step"
 axes 1
 tier 0
 step 0.1 s
-# A given acceleration (A0.14): nothing about the body derives it.
-kinematics on
+# A prescribed acceleration (A0.14): nothing about the body derives it.
 
 body Car
   place 0.0 m

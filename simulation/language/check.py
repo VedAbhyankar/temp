@@ -253,33 +253,10 @@ class Slots:
         self.units, self.functions = walk.units, walk.functions
         self.kinds = {name: declared.kind for (_, name), declared in walk.resolution.declarations.items()}
         self.found, self.undecided = walk.found, walk.undecided
-        # rule 6.4.4: a given acceleration (Tier 0's kinematics) is an opt-in of the world, `kinematics on`
-        self.kinematics = any(isinstance(st.alternative, S.Construct) and st.alternative.word.text == "kinematics"
-                              for st in walk.tree.body.statements)
 
     def visit(self, alt):
         if isinstance(alt, S.Construct):
             self.top(alt)
-            self.given_motion(alt)
-
-    _GIVEN = ("body", "path", "curve")  # the kinds whose `acceleration` line gives the motion (rule 6.4.4)
-
-    def given_motion(self, node: S.Construct):
-        """E452 (rule 6.4.4): an `acceleration` line or an `accelerate` row gives a body its motion, not its law. The
-        world states `kinematics on` to take that limit (A0.14: nothing about the body derives its acceleration)."""
-        if self.kinematics:
-            return
-        if node.word.text == "accelerate":
-            self.error("E452", node.word.span, "accelerate gives a body its acceleration; a world states its laws, "
-                       "and a given acceleration is the opt-in kinematics (rule 6.4.4).", errors.CODES["E452"]["help"])
-            return
-        if node.word.text not in self._GIVEN or node.block is None:
-            return
-        for child in node.block.constructs:
-            if child.word.text == "a":
-                body = self.text(node.phrase.span).strip()
-                self.error("E452", child.word.span, f"{body} is given its acceleration; a world states its laws, and a "
-                           "given acceleration is the opt-in kinematics (rule 6.4.4).", errors.CODES["E452"]["help"])
 
     def primary(self, node: S.Primary):
         """A call of a function of the function table: its count of arguments (E425) and its named arguments (E426),

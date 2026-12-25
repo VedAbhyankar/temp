@@ -78,21 +78,6 @@ calls = [
 ]
 example = "planet earth"
 
-# Kinematics, the opt-in of a given motion (rule 6.4.4, design review D13). A world states its laws by default: a body
-# with its mass in the planet's gravitation or in its forces. Tier 0's lessons give a body its acceleration outright
-# (A0.14: nothing about the body derives it); a program that does so states `kinematics on`, and the checker refuses
-# an `acceleration` line or an `accelerate` row without it (E227). The line makes no call.
-[[construct]]
-word = "kinematics"
-forms = ["kinematics <kinematics>"]
-slots.kinematics = { type = "switch", required = true, assumption = "A0.14" }
-phase = 2
-once = true
-tier = "0"
-assumption = "A0.14"
-calls = []
-example = "kinematics on"
-
 [[construct]]
 word = "accelerate"
 forms = ["accelerate <body> by <value> from <start> [ to <end> ]"]

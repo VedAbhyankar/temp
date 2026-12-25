@@ -640,13 +640,6 @@ message = "the term NAME is of degree D in the velocities, so it is a K term, no
 help = "write K NAME = ..."
 
 [[code]]
-code = "E452"
-phase = "types"
-rule = "6.4.4"
-message = "B is given its acceleration; a world states its laws, and a given acceleration is the opt-in kinematics"
-help = "give the body its mass in the planet's gravitation or its forces, or state `kinematics on` with the limit A0.14"
-
-[[code]]
 code = "E901"
 phase = "compiler"
 rule = "8.2"

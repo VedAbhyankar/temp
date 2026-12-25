@@ -9,8 +9,7 @@ tier 1
 
 axes 2
 step 0.001 s
-# A given acceleration (A0.14): a scheduled push adds to it (item 58).
-kinematics on
+# A prescribed acceleration (A0.14): a scheduled push adds to it (item 58).
 
 body Probe
   place (0.0 m, 0.0 m)

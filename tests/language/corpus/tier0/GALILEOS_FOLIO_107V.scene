@@ -8,8 +8,7 @@ tier 0
 
 let k = 2 * (32 * 1 + 130 * 4 + 298 * 9 + 526 * 16 + 824 * 25 + 1192 * 36 + 1620 * 49 + 2104 * 64) / (1 + 16 + 81 + 256 + 625 + 1296 + 2401 + 4096)
 step 0.001 s
-# A given acceleration (A0.14): nothing about the body derives it.
-kinematics on
+# A prescribed acceleration (A0.14): nothing about the body derives it.
 
 body Ball
   place 0.0 m

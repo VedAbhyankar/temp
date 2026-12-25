@@ -8,8 +8,7 @@ tier 0
 
 axes 1
 step 0.01 s
-# A given acceleration (A0.14): a scheduled push adds to it (item 58).
-kinematics on
+# A prescribed acceleration (A0.14): a scheduled push adds to it (item 58).
 
 model error "the uniform field over the fall" uniform_field_model_error(3036.7 m, earth) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
 

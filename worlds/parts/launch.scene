@@ -1,7 +1,6 @@
 part "A ball launched from the ground"
 
-# A given acceleration (A0.14): one axis holds no planet's pull (A2.17).
-kinematics on
+# A prescribed acceleration (A0.14): one axis holds no planet's pull (A2.17).
 param speed = 20 m/s in [5 m/s, 40 m/s]
 param elevation = 45 deg in [10 deg, 80 deg]
 
