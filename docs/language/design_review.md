@@ -149,3 +149,35 @@ body Ball
   velocity polar(20 m/s, 45 deg)
   acceleration (0.0 m/s^2, -surface_pull(earth))
 ```
+
+## 6. Aim at the general solver (GOAL.md, 2026-12-25)
+
+D9. The laws are the default. A world written with `particle`, `coordinate`, `anchor` and the terms of rule 6.3 goes to
+the action IR and its Euler-Lagrange equations: the general path of today. The named kinds, `body` with `force` rows,
+`theory newtonian | special | adaptive` and the ideal parts are the granular layer: a program chooses them, and each
+names its limit (rule 7.4). The compiler never puts a named kind or a theory in place of the laws (rule 1.2a).
+
+D10. The grammar is ready for the solver lane: `density`, `equation` and `euclidean` are rows of the table now, refused
+with E224 until their lowering is built (annex C). Thus no named kind is read in their place. `theory` with no value
+will name the solver (C.3).
+
+D11. The calculator world (one body at rest, figures in closed form) and the action stated as text (A11.23, A12.4) are
+withdrawn. The language has no construct for them. Their code is outside the language rows
+(`simulation/language/principles.py`, `CALCULATOR_TIERS`; `principles_late.py`, `ACTIONS`); the solver lane replaces
+them as each tier runs from its laws.
+
+The kinds that exist only as named rows, and the law that writes each one (rule 7.4):
+
+| Kinds | The law that writes them | Row |
+|---|---|---|
+| `body` with `force`, `pair`, `spring`, `torque`, `friction`, `joint`, `pulley`, `rope`, `chain`, `slinky`, `contact_spring`, `dashpot` | the action of points and rigid bodies with their potentials, constraints and Rayleigh functions | `particle`, `potential`, `constraint`, `dissipation` (built) |
+| `planet`, `gravity`, `gravitation` | the potential −G M m / r; the metric in the matter action | `potential` (built); `density` of the metric (annex C) |
+| `point_charge`, `shell`, `wire`, `loop`, `magnet`, `monopole`, `electric_field`, `magnetic_field`, `test_charge`, `lattice_wire`, `moving_charge`, `field_grid`, `field_source`, `probe` | the Maxwell density with its charged matter, both ways | `density` (annex C) |
+| `ring`, `copper_tube`, `bar_on_rails`, `carry_magnet`, `drive_ring` | Maxwell with Ohm's law in the conductor | `density`, `equation` |
+| `optical_table`, `ray`, `beam`, `lens`, `mirror`, `prism`, `slab`, `drop`, `hot_road`, `fermat_path`, `wave_bench` and its kinds | the Maxwell density in a medium; rays as its eikonal limit | `density` |
+| `wave_function`, `wave_function_2d`, `packet`, `packet_2d`, `barrier_2d`, `atom` | the Schrodinger or Dirac density with its potential | `density` |
+| `gas`, `brownian_grains`, `einstein_pairs`, `heat_engine`, `szilard_engine`, `van_der_waals` | the action of N particles with their walls; a Langevin equation | `particle`, `potential`, `equation` |
+| `spin_lattice`, `kac_ring`, `urns`, `einstein_solids` | a Euclidean action or a master equation | `euclidean`, `equation` |
+| `dye_grid`, `flow` | the advection-diffusion and the Navier-Stokes equations | `equation` |
+| `spin_beam`, `spin_pairs`, `ghz_triples` | the state and its measurement (the Born rule) | `equation` |
+| `heat_bath`, `subsystem` | a lumped body, dU = P dt | `equation` |
