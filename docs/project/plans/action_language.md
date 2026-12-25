@@ -2165,3 +2165,32 @@ L = xi^2 [1/2 theta'^2 - theta^(n+1) / (n + 1)].
 
 The Eddington limit has no action. It is a balance of the radiation force on the electrons against gravity. The
 atmosphere's levels have no action in t. They are Saha's and Boltzmann's equilibrium, the least free energy.
+
+## Decisions (the theory of gravity from the sources, 2026-12-25, item 94)
+
+A12.13. A program gives the masses, and the compiler makes the geometry. Four rows of Tier 15b do this
+(`constructs/tier15b.toml`):
+
+- `spacetime` states `theory general_relativity` and the tolerance of a step;
+- `source` gives a mass with an optional spin, charge and radius;
+- `geodesic` gives a free body by its place and velocity;
+- `light_ray` gives light by its place and direction.
+
+At the first reading, the Scene infers the metric by the tree (`weak_field.infer`). One source gives Kerr-Newman in
+Kerr-Schild coordinates. Several sources give the weak field, or its post-Newtonian g_00, or a refusal (E807). The
+emit stage derives Hamilton's equations of H = 1/2 g^mu_nu p_mu p_nu from the metric by symbolic differentiation and
+writes them as C (`emit.hamilton_program`, `emit_targets.c_float_function`). Dormand-Prince 5(4) steps them. Each
+body is a prescribed path of the Scene at its clock t = x^0 / c, and the answers read its state at t. A reading of a
+geodesic is labelled "estimated": the float run has no enclosure.
+
+The rows did not join the `theory` row of the action's rows (Tier 10). That row lowers into one ActionWorld, which
+steps particles by a Lagrangian in Cartesian places. A geodesic world has no such Lagrangian with a constant mass
+matrix: its kinetic term is g_mu_nu(x) v^mu v^nu in four coordinates. The `spacetime` row keeps the word `theory`
+with its own word set, `general_relativity`.
+
+A12.14. The emit stage holds geodesics of any metric. `emit_geodesic` writes the RK4 step in interval arithmetic with
+Lohner's frame. `geodesic_rates_program` and `hamilton_program` write the rates for the float kernels: RK4, and
+Dormand-Prince 5(4) with the embedded error. The interval run does not hold a long orbit. After one revolution of
+Mercury, its enclosure of phi is 3e-6 rad wide, because the frame does not follow the shear between phi and r. Thus
+the checks (`simulation/gr_checks.py`) read the float runs with their step-doubling or tolerance estimates. A tighter
+enclosure of long orbits (a QR frame with a Taylor model) stays open.
