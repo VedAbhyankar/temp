@@ -563,7 +563,7 @@ def pulses(painter, film, view, clock, eye, halves, left, right, s, riding=False
         for a, b in zip(points, points[1:]):
             if a is not None and b is not None:
                 painter.drawLine(a, b)
-        top = points[60 if x0[0] < 0.0 else 30]  # the upper left or upper right of the circle: clear of the captions
+        top = points[45 if x0[0] < 0.0 else 30]  # the top (text to its left) or the upper right: clear of the captions
         if top is not None:
             text = f"r = c (t − {t0:g} s) = {r:.1f} m"
             dx = -painter.fontMetrics().horizontalAdvance(text) - 6 * s if x0[0] < 0.0 else 6 * s

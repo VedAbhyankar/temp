@@ -77,8 +77,8 @@ shot layout space from 0 s to 1.6 s seconds 12
   camera ease in_out
 caption at 3.5 s "hbar is 1.6e-3 J s: a ball at 0.5 m/s has a wavelength of 12 cm. Each ball is a wave."
 caption at 8 s "One packet meets a gap 6 cm wide and fans out; the other meets a thin cushion and partly tunnels through."
-caption at 13 s "Past the thin cushion: the run's share, beside a plane wave's 77 %. The packet's momenta spread 38 % and it widens sideways."
-caption at 16.5 s "Its slow momenta tunnel less (71 % averaged), and a fifth of it meets the tall stretch beside the cushion and turns back."
+caption at 13 s "Past the thin cushion 54 % in the run, 77 % for a plane wave at its mean momentum. The packet's momenta spread 38 %."
+caption at 16.5 s "Its slow momenta tunnel less (71 % averaged over them), and a fifth of it, widened sideways, meets the tall stretch and turns back."
 caption at 20.5 s "hbar halved: the wavelength is 6 cm. The fan narrows; less of the wave passes the thin cushion."
 caption at 28.5 s "hbar halved again: 3 cm. The fan narrows further."
 caption at 36.5 s "hbar = 2.0e-4 J s, a wavelength of 1.5 cm: the grid holds 320 000 points, and the packets move almost as balls."

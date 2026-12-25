@@ -25,7 +25,7 @@ film fps 30 size 1920 x 1080
 shot layout space from 0 s to 2.55 s seconds 16
   camera orbit around (-14 m, 1 m, 1 m) radius 72 m from -8 deg to 0 deg elevation 16 deg to 13 deg
   camera ease in_out
-  seen from (0 m, -10 m, 3.4 m) toward (-8 m, 60 m, -14 m) fov 84 deg
+  seen from (0 m, -12 m, 3.4 m) toward (-3 m, 60 m, -14 m) fov 84 deg
   box lab_lattice by (12 m, 0.05 m, 0.05 m) centre (0 m, 0 m, 0 m) material concrete
   box lab_lattice by (12 m, 0.05 m, 0.05 m) centre (0 m, 1 m, 0 m) material concrete
   box lab_lattice by (12 m, 0.05 m, 0.05 m) centre (0 m, 2 m, 0 m) material concrete
@@ -157,18 +157,19 @@ shot layout space from 0 s to 2.55 s seconds 16
 
 shot layout space from 2.55 s to 3.45 s seconds 34
   camera orbit around (2.5 m, 1 m, 0.8 m) radius 31 m from -3 deg to 3 deg elevation 13 deg to 11 deg
-  seen from (0 m, -10 m, 3.4 m) toward (-8 m, 60 m, -14 m) fov 84 deg
+  seen from (0 m, -12 m, 3.4 m) toward (-3 m, 60 m, -14 m) fov 84 deg
 shot layout space from 2.6 s to 4.2 s seconds 20
   camera ride
   seen from moving_lattice offset (0 m, -5 m, 2.5 m) toward (0 m, 40 m, -12 m) fov 90 deg
 caption at 1.5 s "Light here moves at 20 m/s. A lattice of metre rods stands in the lab, a clock at every node, the clocks set by light signals."
 caption at 7 s "A second lattice, built and set the same way at rest, is pushed from rest to 0.80 c by a smooth ramp of energy."
-caption at 16.5 s "Left, the lab at one instant t. Right, what she sees from 10 m in front: each corner where the light now reaching her left it."
-caption at 22 s "Its clocks, set in its own frame, disagree at one lab time: each reads $v / c^2 = 0.04$ s behind the one a metre behind it."
-caption at 27 s "At t = 2.84 s a flash leaves each end. In the lab the two are simultaneous; the end clocks read 0.24 s apart."
-caption at 33 s "At 0.80 c its metre rods are 0.60 m long in the lab, beside the lab's 1 m rods: its 6 m span 3.6 of the lab's metres."
-caption at 39.5 s "In the light (right) the moving lattice is turned, not shortened. Each shell is a sphere about the place its flash left."
-caption at 45 s "Each moving clock turns at 0.60 of the lab's rate: $tau = int sqrt(1 - v^2/c^2) dt$, read from the run."
+caption at 16.5 s "Left, the lab at one instant t. Right, what she sees from 12 m in front: each corner where the light now reaching her left it."
+caption at 21.5 s "Its clocks, set in its own frame, disagree at one lab time: each reads $v / c^2 = 0.04$ s behind the one a metre behind it."
+caption at 26.5 s "At t = 2.84 s a flash leaves each end. In the lab the two are simultaneous; the end clocks read 0.24 s apart."
+caption at 31.5 s "Each shell is a sphere about the place its flash left, whatever the speed of its source."
+caption at 36.5 s "At 0.80 c its metre rods are 0.60 m long in the lab, beside the lab's 1 m rods: its 6 m span 3.6 of the lab's metres."
+caption at 41.5 s "In the light (right) the moving lattice is turned, not shortened: each corner is seen where it was when its light left."
+caption at 46 s "Each moving clock turns at 0.60 of the lab's rate: $tau = int sqrt(1 - v^2/c^2) dt$, read from the run."
 caption at 51 s "Ride the moving lattice and look across its path. The lab lattice is drawn along the rays as they reach her."
 caption at 58 s "Aberration turns each ray toward her motion: $cos theta' = (cos theta + beta)/(1 + beta cos theta)$, so the lab lattice crowds ahead."
 still at 4 s
@@ -176,9 +177,9 @@ still at 10 s
 still at 18 s
 still at 24 s
 still at 29 s
-still at 36 s
-still at 42 s
-still at 47 s
+still at 38 s
+still at 43 s
+still at 48 s
 still at 53 s
 still at 60 s
 still at 67 s
