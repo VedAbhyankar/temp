@@ -8,18 +8,18 @@ bend A5.3 3
 
 body "Heavy body"
   mass 10000000000.0 kg
-  x (0.0, 0.0) m
-  v (0.0, 0.0) m/s
+  place (0.0, 0.0) m
+  velocity (0.0, 0.0) m/s
 
 body "Inner moon"
   mass 1.0 kg
-  x (1.0, 0.0) m
-  v (0.0, 0.8169639) m/s
+  place (1.0, 0.0) m
+  velocity (0.0, 0.8169639) m/s
 
 body "Outer moon"
   mass 1.0 kg
-  x (-1.25, 0.0) m
-  v (0.0, -0.6535711) m/s
+  place (-1.25, 0.0) m
+  velocity (0.0, -0.6535711) m/s
 
 stop at 12.02 s
 

@@ -11,7 +11,7 @@ theory newtonian
 frame turning
   latitude 0.8525270170876542 rad
 
-particle Body
+body Body
   mass 1 kg
   place (0 m, 100 m, 0 m)
   velocity (0 m/s, 0 m/s, 0 m/s)

@@ -7,14 +7,14 @@ tier 0
 step 0.0001 s
 
 body "Dropped ball"
-  x 20.0 m
-  v 0.0 m/s
-  a -surface_pull(earth)
+  place 20.0 m
+  velocity 0.0 m/s
+  acceleration -surface_pull(earth)
 
 body "Thrown ball"
-  x 0.0 m
-  v 20.0 m/s
-  a -surface_pull(earth)
+  place 0.0 m
+  velocity 20.0 m/s
+  acceleration -surface_pull(earth)
 
 model error "the uniform field over the fall" uniform_field_model_error(20.37 m, earth) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
 model error "the air's share of the fall" riccioli_drag_shift() by "sourced estimate" from "Riccioli 1651, p. 387, class IV, row 1: a 10-ounce ball 15 feet behind a 20-ounce ball of one size after 280 feet, scaled to 8 ounces as (A/m)"

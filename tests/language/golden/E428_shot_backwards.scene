@@ -1,6 +1,6 @@
 scene "Example"
 body Ball
-  x 20 m
-  a -9.8 m/s^2
+  place 20 m
+  acceleration -9.8 m/s^2
 shot layout plane from 2 s to 1 s seconds 4
 stop at 2 s

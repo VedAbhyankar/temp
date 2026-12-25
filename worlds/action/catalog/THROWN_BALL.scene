@@ -12,8 +12,8 @@ theory newtonian
 coordinate y
   start 0 m
   rate 10 m/s
-particle Ball
+body Ball
   mass 1 kg
-  place_by (0 m, y)
+  place = (0 m, y)
 
 stop at 2 s

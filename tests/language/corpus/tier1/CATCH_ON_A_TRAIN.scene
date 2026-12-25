@@ -9,34 +9,34 @@ tier 1
 step 0.001 s
 
 body "Thrower on the platform"
-  x (0.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
-  a (0.0 m/s^2, 0.0 m/s^2)
+  place (0.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
+  acceleration (0.0 m/s^2, 0.0 m/s^2)
 
 body "Catcher on the platform"
-  x (4.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
-  a (0.0 m/s^2, 0.0 m/s^2)
+  place (4.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
+  acceleration (0.0 m/s^2, 0.0 m/s^2)
 
 body "Ball on the platform"
-  x (0.0 m, 0.0 m)
-  v (4.0 m/s, 4.91 m/s)
-  a (0.0 m/s^2, -9.82 m/s^2)
+  place (0.0 m, 0.0 m)
+  velocity (4.0 m/s, 4.91 m/s)
+  acceleration (0.0 m/s^2, -9.82 m/s^2)
 
 body "Thrower on the train"
-  x (0.0 m, 0.0 m)
-  v (30.0 m/s, 0.0 m/s)
-  a (0.0 m/s^2, 0.0 m/s^2)
+  place (0.0 m, 0.0 m)
+  velocity (30.0 m/s, 0.0 m/s)
+  acceleration (0.0 m/s^2, 0.0 m/s^2)
 
 body "Catcher on the train"
-  x (4.0 m, 0.0 m)
-  v (30.0 m/s, 0.0 m/s)
-  a (0.0 m/s^2, 0.0 m/s^2)
+  place (4.0 m, 0.0 m)
+  velocity (30.0 m/s, 0.0 m/s)
+  acceleration (0.0 m/s^2, 0.0 m/s^2)
 
 body "Ball on the train"
-  x (0.0 m, 0.0 m)
-  v (34.0 m/s, 4.91 m/s)
-  a (0.0 m/s^2, -9.82 m/s^2)
+  place (0.0 m, 0.0 m)
+  velocity (34.0 m/s, 4.91 m/s)
+  acceleration (0.0 m/s^2, -9.82 m/s^2)
 
 watch w1: "Ball on the platform" meets "Catcher on the platform" on x
 watch w2: "Ball on the train" meets "Catcher on the train" on x

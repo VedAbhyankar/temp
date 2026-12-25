@@ -13,27 +13,27 @@ param slope = 30 deg in [5 deg, 60 deg]
 param speed = 0.5 m/s in [0 m/s, 5 m/s]
 param stiffness = 20000 N/m in [100 N/m, 10000000 N/m]
 
-particle Front
+body Front
   mass mass / 4
   place (0 m, 0 m)
   velocity (speed * cos(slope), 0 m/s - speed * sin(slope))
-particle Back
+body Back
   mass mass / 4
   place (0 m - side * cos(slope), side * sin(slope))
   velocity (speed * cos(slope), 0 m/s - speed * sin(slope))
-particle TopFront
+body TopFront
   mass mass / 4
   place (side * sin(slope), side * cos(slope))
   velocity (speed * cos(slope), 0 m/s - speed * sin(slope))
-particle TopBack
+body TopBack
   mass mass / 4
   place (side * sin(slope) - side * cos(slope), side * cos(slope) + side * sin(slope))
   velocity (speed * cos(slope), 0 m/s - speed * sin(slope))
 constraint plane_front Front.x * sin(slope) + Front.y * cos(slope) at_least 0 m
 constraint plane_back Back.x * sin(slope) + Back.y * cos(slope) at_least 0 m
-potential bottom 1 / 2 * stiffness * (distance(Front, Back) - side)^2
-potential top 1 / 2 * stiffness * (distance(TopFront, TopBack) - side)^2
-potential front 1 / 2 * stiffness * (distance(Front, TopFront) - side)^2
-potential back 1 / 2 * stiffness * (distance(Back, TopBack) - side)^2
-potential diagonal1 1 / 2 * stiffness * (distance(Front, TopBack) - sqrt(2) * side)^2
-potential diagonal2 1 / 2 * stiffness * (distance(Back, TopFront) - sqrt(2) * side)^2
+potential bottom = 1 / 2 * stiffness * (distance(Front, Back) - side)^2
+potential top = 1 / 2 * stiffness * (distance(TopFront, TopBack) - side)^2
+potential front = 1 / 2 * stiffness * (distance(Front, TopFront) - side)^2
+potential back = 1 / 2 * stiffness * (distance(Back, TopBack) - side)^2
+potential diagonal1 = 1 / 2 * stiffness * (distance(Front, TopBack) - sqrt(2) * side)^2
+potential diagonal2 = 1 / 2 * stiffness * (distance(Back, TopFront) - sqrt(2) * side)^2

@@ -7,6 +7,6 @@ bend A0.17 sideways
 axes 1
 
 body Ball
-  x 0.0 m
+  place 0.0 m
 
 stop at 1 s

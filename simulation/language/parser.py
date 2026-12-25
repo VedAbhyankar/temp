@@ -790,8 +790,12 @@ def parse_program(text: str, path: str = "program.scene") -> ParsedProgram:
         tree = parser.program()
     except _Fail as fail:
         parser.report_fail(fail, 0)
+    spelled: tuple = ()
+    if tree is not None:
+        from simulation.language import spelling
+        tree, spelled = spelling.apply(tree, path)
     found: list = []
-    for error in sorted(list(lexed.errors) + parser.errors, key=errors.sort_key):
+    for error in sorted(list(lexed.errors) + parser.errors + list(spelled), key=errors.sort_key):
         if not any(e.primary == error.primary for e in found):  # a fault is reported once (E5)
             found.append(error)
     return ParsedProgram(tree=tree, errors=tuple(found), declared=tuple(parser.declared))

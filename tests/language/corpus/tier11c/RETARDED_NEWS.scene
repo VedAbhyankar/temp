@@ -9,19 +9,19 @@ axes 2
 step 1e-10 s
 field_formulation retarded
 
-moving_charge mover
+body mover
   charge 1e-09 C
   motion starting
   place (0.0 m, 0.0 m)
   velocity (0.0 m/s, 29979245.8 m/s (exactly))
   duration 1e-09 s (exactly)
-moving_charge watcher
+body watcher
   charge 1e-09 C
   motion rest
   place (1.0 m, 0.0 m)
 body Watcher
-  x (1.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
-  a (0.0 m/s^2, 0.0 m/s^2)
+  place (1.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
+  acceleration (0.0 m/s^2, 0.0 m/s^2)
 
 stop at 5e-09 s

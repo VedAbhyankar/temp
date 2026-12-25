@@ -14,18 +14,18 @@ param stiffness = 5000 N/m in [100 N/m, 100000 N/m]
 
 anchor Pivot
   place (0 m, 0 m)
-particle Bead1
+body Bead1
   mass m_string / 2
   place (0 m, 0 m - length / 3)
   velocity (speed / 3, 0 m/s)
-particle Bead2
+body Bead2
   mass m_string / 2
   place (0 m, 0 m - 2 * length / 3)
   velocity (2 * speed / 3, 0 m/s)
-particle Load
+body Load
   mass mass
   place (0 m, 0 m - length)
   velocity (speed, 0 m/s)
-potential segment1 3 / 2 * stiffness * larger(distance(Bead1, Pivot) - length / 3, 0 m)^2
-potential segment2 3 / 2 * stiffness * larger(distance(Bead2, Bead1) - length / 3, 0 m)^2
-potential segment3 3 / 2 * stiffness * larger(distance(Load, Bead2) - length / 3, 0 m)^2
+potential segment1 = 3 / 2 * stiffness * larger(distance(Bead1, Pivot) - length / 3, 0 m)^2
+potential segment2 = 3 / 2 * stiffness * larger(distance(Bead2, Bead1) - length / 3, 0 m)^2
+potential segment3 = 3 / 2 * stiffness * larger(distance(Load, Bead2) - length / 3, 0 m)^2

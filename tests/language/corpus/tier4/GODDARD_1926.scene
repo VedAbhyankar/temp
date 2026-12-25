@@ -17,8 +17,8 @@ rocket "40 N, the estimate"
     flow 0.1 kg/s
     exhaust_speed 400.0 m/s (399.9999999999999 to 400.0000000000001)
   thrust_turning 1.6304 rad by -1.4184 rad/s
-  x (-10.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (-10.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   payload 3.5 kg
   direction (0.0, 1.0)
 rocket "117 N, the record"
@@ -28,8 +28,8 @@ rocket "117 N, the record"
     flow 0.1 kg/s
     exhaust_speed 1170.0 m/s (1169.9999999999995 to 1170.0000000000002)
   thrust_turning 1.6304 rad by -1.4184 rad/s
-  x (0.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   payload 3.5 kg
   direction (0.0, 1.0)
 

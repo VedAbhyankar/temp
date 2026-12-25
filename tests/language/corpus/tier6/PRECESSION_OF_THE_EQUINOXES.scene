@@ -11,7 +11,7 @@ step 21600.0 s
 body_in_space Earth
   mass 5.972168489912108e+24 kg (exactly)
   moments (8.008044979029491e+37 kg m^2 (8.008044979029481e+37 to 8.0080449790295e+37), 8.008044979029491e+37 kg m^2 (8.008044979029481e+37 to 8.0080449790295e+37), 8.03434778664166e+37 kg m^2 (8.03434778664165e+37 to 8.034347786641667e+37))
-  omega (0.0 rad/s, 0.0 rad/s, 7.292115e-05 rad/s)
+  angular_velocity (0.0 rad/s, 0.0 rad/s, 7.292115e-05 rad/s)
   sub_step 900.0 s
   tilt_axis x_axis
   tilt 0.40909260060058295 rad (exactly)

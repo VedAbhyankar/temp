@@ -11,13 +11,13 @@ integrator velocity_verlet
 gravitation on
 
 body Sun
-  x (0.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1.989e+30 kg
   radius 695700000.0 m
 body Mercury
-  x (46000000000.0 m, 0.0 m)
-  v (0.0 m/s, 58980.0 m/s)
+  place (46000000000.0 m, 0.0 m)
+  velocity (0.0 m/s, 58980.0 m/s)
   mass 3.301e+23 kg
 
 watch w1: Mercury.y reaches 0.0 m

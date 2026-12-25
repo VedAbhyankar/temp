@@ -11,8 +11,8 @@ integrator velocity_verlet
 planet earth
 
 body Ball
-  x (0.0 m, 0.5 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.5 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
 contact_spring Floor on Ball
   anchor (0.0 m, -1.0 m)

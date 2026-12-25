@@ -2,7 +2,7 @@ scene "Example"
 axes 2
 tier 10
 theory newtonian
-particle Bob
+body Bob
   mass 1 kg
   velocity (0 m/s, 0 m/s)
 stop at 1 s

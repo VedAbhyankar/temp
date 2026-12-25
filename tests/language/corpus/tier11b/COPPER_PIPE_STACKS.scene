@@ -10,8 +10,8 @@ step 0.002 s
 planet earth
 
 body "1 magnet"
-  x (-0.05 m, 1.7 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (-0.05 m, 1.7 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.006 kg
 carry_magnet "1 magnet's moment"
   moment 0.7115390317671049 m^2 A (0.7115390314273691 to 0.7115390321068409)
@@ -24,8 +24,8 @@ copper_tube "1 magnet's pipe"
   axis (0.0, 1.0)
   extent 0.0 m and 1.7 m
 body "2 magnets"
-  x (0.0 m, 1.7 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 1.7 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.012 kg
 carry_magnet "2 magnets's moment"
   moment 1.4342138374452573 m^2 A (1.4342138367604687 to 1.434213838130046)
@@ -38,8 +38,8 @@ copper_tube "2 magnets's pipe"
   axis (0.0, 1.0)
   extent 0.0 m and 1.7 m
 body "3 magnets"
-  x (0.05 m, 1.7 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.05 m, 1.7 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.018000000000000002 kg (0.017999999999999995 to 0.018000000000000006)
 carry_magnet "3 magnets's moment"
   moment 2.0890117458947186 m^2 A (2.089011744897286 to 2.089011746892152)

@@ -54,7 +54,7 @@ def _program(text):
 def _lowered(setup, line):
     """The calls a program lowers to: its header, the setting it needs, a body Ball, then the construct line."""
     text = ("scene \"Tier 3\"\naxes 2\ntier 3\nstep 0.001 s\n" + setup +
-            "\nbody Ball\n  mass 1.0 kg\n  x (0.0, 0.0) m\n  v (0.0, 0.0) m/s\n" + line + "\nstop at 1.0 s\n")
+            "\nbody Ball\n  mass 1.0 kg\n  place (0.0, 0.0) m\n  velocity (0.0, 0.0) m/s\n" + line + "\nstop at 1.0 s\n")
     return [(call.method, call.phase, tuple(sorted(call.args))) for call in lower.lower(text, file="tier3.scene").calls]
 
 

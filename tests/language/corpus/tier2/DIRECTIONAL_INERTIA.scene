@@ -13,16 +13,16 @@ step 0.01 s
 integrator velocity_verlet
 
 body "Along x"
-  x (0.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
 body "Along y"
-  x (0.0 m, -1.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, -1.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
 body "At 45 degrees"
-  x (0.0 m, -2.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, -2.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
 
 force push on "Along x" = (1.0 N, 0.0 N)

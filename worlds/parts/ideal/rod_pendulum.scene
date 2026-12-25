@@ -17,15 +17,15 @@ anchor Pivot
 coordinate swing
   start release
   rate 0 rad/s
-particle Bead1
+body Bead1
   mass m_rod / 2
-  place_by (length / 3 * sin(swing), 0 m - length / 3 * cos(swing))
-particle Bead2
+  place = (length / 3 * sin(swing), 0 m - length / 3 * cos(swing))
+body Bead2
   mass m_rod / 2
-  place_by (2 * length / 3 * sin(swing), 0 m - 2 * length / 3 * cos(swing))
-particle Bob
+  place = (2 * length / 3 * sin(swing), 0 m - 2 * length / 3 * cos(swing))
+body Bob
   mass mass
-  place_by (length * sin(swing), 0 m - length * cos(swing))
+  place = (length * sin(swing), 0 m - length * cos(swing))
 
 idealization rigid
   edge sound

@@ -15,8 +15,8 @@ rocket "M1/M = 1"
     propellant 1.0 kg
     flow 0.5 kg/s
     exhaust_speed 5700.0 m/s
-  x (0.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   payload 1.0 kg
   direction (1.0, 0.0)
 rocket "M1/M = 2"
@@ -25,8 +25,8 @@ rocket "M1/M = 2"
     propellant 2.0 kg
     flow 1.0 kg/s
     exhaust_speed 5700.0 m/s
-  x (0.0 m, -2.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, -2.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   payload 1.0 kg
   direction (1.0, 0.0)
 rocket "M1/M = 5"
@@ -35,8 +35,8 @@ rocket "M1/M = 5"
     propellant 5.0 kg
     flow 2.5 kg/s
     exhaust_speed 5700.0 m/s
-  x (0.0 m, -4.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, -4.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   payload 1.0 kg
   direction (1.0, 0.0)
 rocket "M1/M = 10"
@@ -45,8 +45,8 @@ rocket "M1/M = 10"
     propellant 10.0 kg
     flow 5.0 kg/s
     exhaust_speed 5700.0 m/s
-  x (0.0 m, -6.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, -6.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   payload 1.0 kg
   direction (1.0, 0.0)
 

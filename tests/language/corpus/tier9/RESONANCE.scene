@@ -6,15 +6,15 @@ integrator velocity_verlet
 
 body "At 10 rad/s"
   mass 1.0 kg
-  x (0.0, 0.5) m
-  v (0.0, 0.0) m/s
+  place (0.0, 0.5) m
+  velocity (0.0, 0.0) m/s
 
 # not yet: add_spring('At 10 rad/s spring', 'obj1', anchor=..., rest_length=...)
 # not yet: set_driving_force('obj1', 'Drive')
 body "At 8 rad/s"
   mass 1.0 kg
-  x (0.0, -0.5) m
-  v (0.0, 0.0) m/s
+  place (0.0, -0.5) m
+  velocity (0.0, 0.0) m/s
 
 # not yet: add_spring('At 8 rad/s spring', 'obj2', anchor=..., rest_length=...)
 # not yet: set_driving_force('obj2', 'Drive')

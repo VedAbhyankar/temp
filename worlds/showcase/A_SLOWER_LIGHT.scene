@@ -1,153 +1,184 @@
-scene "A slower light: a street where c is 20 m/s"
-  description "A street in a universe whose light moves at 20 m/s. A train of four cars, 47 m long, and two cyclists start from rest and are pushed by smooth ramps of energy up to 0.9 c, 0.6 c and 0.9 c; a clock tower stands still. Each body is a subsystem of its own: it starts Newtonian and is handed to special relativity where (v/c)^2/4 passes the share of 1 %, at 4 m/s. The film sets the street as it is in the lab beside the street as an observer sees it by the light that reaches her: every surface where its light left it, its colour shifted by the Doppler factor and brightened by it, the clocks read late and slow, and the train turned rather than shortened (Terrell, 1959; Penrose, 1959). The last shot rides the fast cyclist: the street ahead crowds forward by the aberration of light and turns blue."
-  no_evidence "an alternate universe: light in vacuum moves at 299 792 458 m/s; the ramps are smooth potentials standing for the riders' and the engine's work"
+scene "A slower light: rods and clocks where c is 20 m/s"
+  description "Einstein's construction in a universe whose light moves at 20 m/s. A lattice of metre rods stands in the lab with a clock at every node, the clocks set by light signals. A second lattice of metre rods and clocks, built and set the same way in its own frame, is pushed by a smooth ramp of energy from rest to 0.8 c and passes above the first. The film sets the lattices as they are in the lab beside what an observer sees by the light that reaches her: every corner where its light left it, its colour shifted by the Doppler factor and scaled by it. In the lab the moving rods are shorter by 1/gamma = 0.6 and its clocks, read at one lab time, are set apart by v x / c^2; in the light the moving lattice is turned rather than shortened (Terrell, 1959; Penrose, 1959). The last shot rides the moving lattice: the lab lattice crowds forward by the aberration of light."
+  no_evidence "an alternate universe: light in vacuum moves at 299 792 458 m/s; the ramp is a smooth potential standing for the work of whatever pushes the lattice"
 
 tier 13b
 
 axes 3
-step 0.02 s
-theory adaptive
-  precision 0.01
-speed_of_light 20 m/s
+step 0.01 s
+theory special
+bend A13.25 20 m/s
 
-particle Train
-  mass 60000 kg
-  place (-100 m, -4 m, 2.1 m)
-  velocity (0 m/s, 0 m/s, 0 m/s)
-potential ride_train 3.1054e+07 J * exp(dot((0.2 1/m, 0 1/m, 0 1/m), Train) + 15) / (1 + exp(dot((0.2 1/m, 0 1/m, 0 1/m), Train) + 15)) * (-1)
-particle Rider1
-  mass 90 kg
-  place (70 m, 9 m, 0 m)
-  velocity (0 m/s, 0 m/s, 0 m/s)
-potential ride_rider1 9000 J * exp(dot((-0.2 1/m, 0 1/m, 0 1/m), Rider1) + 11) / (1 + exp(dot((-0.2 1/m, 0 1/m, 0 1/m), Rider1) + 11)) * (-1)
-particle Rider2
-  mass 90 kg
-  place (-90 m, 15 m, 0 m)
-  velocity (0 m/s, 0 m/s, 0 m/s)
-potential ride_rider2 46589.7 J * exp(dot((0.2 1/m, 0 1/m, 0 1/m), Rider2) + 15) / (1 + exp(dot((0.2 1/m, 0 1/m, 0 1/m), Rider2) + 15)) * (-1)
-particle Tower
+body Lattice
   mass 1000000 kg
-  place (8 m, 28 m, 15 m)
+  place (0 m, 0 m, 0 m)
   velocity (0 m/s, 0 m/s, 0 m/s)
+body Rods
+  mass 1 kg
+  place (-34 m, 0 m, 1.3 m)
+  velocity (0 m/s, 0 m/s, 0 m/s)
+potential ride_rods = 290.87 J * exp(dot((0.4 1/m, 0 1/m, 0 1/m), Rods) + 11.2) / (1 + exp(dot((0.4 1/m, 0 1/m, 0 1/m), Rods) + 11.2)) * (-1)
 
-stop at 16 s
+stop at 6 s
 
 film fps 30 size 1920 x 1080
-shot layout space from 0 s to 16 s seconds 30
-  camera orbit around (10 m, 5 m, 0 m) radius 120 m from -30 deg to 20 deg elevation 35 deg to 22 deg
+shot layout space from 0 s to 6 s seconds 26
+  camera orbit around (-3 m, 1 m, 1 m) radius 24 m from -14 deg to -2 deg elevation 20 deg to 12 deg
   camera ease in_out
-  seen from (0 m, -10.6 m, 1.7 m) toward (0 m, 60 m, 7 m) fov 75 deg
-  box Train by (11 m, 3 m, 3.4 m) centre (-18 m, 0 m, 0.2 m) material blue windows
-  box Train by (9 m, 2.4 m, 0.7 m) centre (-18 m, 0 m, -1.7 m) material dark
-  box Train by (10 m, 2.2 m, 0.3 m) centre (-18 m, 0 m, 2.05 m) material steel
-  box Train by (11 m, 3 m, 3.4 m) centre (-6 m, 0 m, 0.2 m) material blue windows
-  box Train by (9 m, 2.4 m, 0.7 m) centre (-6 m, 0 m, -1.7 m) material dark
-  box Train by (10 m, 2.2 m, 0.3 m) centre (-6 m, 0 m, 2.05 m) material steel
-  box Train by (11 m, 3 m, 3.4 m) centre (6 m, 0 m, 0.2 m) material blue windows
-  box Train by (9 m, 2.4 m, 0.7 m) centre (6 m, 0 m, -1.7 m) material dark
-  box Train by (10 m, 2.2 m, 0.3 m) centre (6 m, 0 m, 2.05 m) material steel
-  box Train by (11 m, 3 m, 3.4 m) centre (18 m, 0 m, 0.2 m) material blue windows
-  box Train by (9 m, 2.4 m, 0.7 m) centre (18 m, 0 m, -1.7 m) material dark
-  box Train by (10 m, 2.2 m, 0.3 m) centre (18 m, 0 m, 2.05 m) material steel
-  box Train by (0.2 m, 3.1 m, 3.5 m) centre (23.6 m, 0 m, 0.2 m) material yellow lamps
-  box Train by (0.2 m, 3.1 m, 3.5 m) centre (-23.6 m, 0 m, 0.2 m) material red lamps
-  wheel Rider1 centre (0.55 m, 0 m, 0.35 m) radius 0.35 m
-  wheel Rider1 centre (-0.55 m, 0 m, 0.35 m) radius 0.35 m
-  box Rider1 by (1.1 m, 0.06 m, 0.06 m) centre (0 m, 0 m, 0.62 m) material steel
-  box Rider1 by (0.06 m, 0.06 m, 0.45 m) centre (-0.25 m, 0 m, 0.62 m) material steel
-  box Rider1 by (0.06 m, 0.5 m, 0.05 m) centre (0.5 m, 0 m, 1.05 m) material steel
-  box Rider1 by (0.06 m, 0.06 m, 0.5 m) centre (0.5 m, 0 m, 0.8 m) material steel
-  box Rider1 by (0.2 m, 0.3 m, 0.55 m) centre (-0.15 m, 0 m, 0.85 m) material dark
-  box Rider1 by (0.4 m, 0.42 m, 0.6 m) centre (-0.05 m, 0 m, 1.35 m) material blue
-  box Rider1 by (0.55 m, 0.36 m, 0.1 m) centre (0.25 m, 0 m, 1.4 m) material blue
-  box Rider1 by (0.24 m, 0.22 m, 0.26 m) centre (0.1 m, 0 m, 1.8 m) material cream
-  wheel Rider2 centre (0.55 m, 0 m, 0.35 m) radius 0.35 m
-  wheel Rider2 centre (-0.55 m, 0 m, 0.35 m) radius 0.35 m
-  box Rider2 by (1.1 m, 0.06 m, 0.06 m) centre (0 m, 0 m, 0.62 m) material steel
-  box Rider2 by (0.06 m, 0.06 m, 0.45 m) centre (-0.25 m, 0 m, 0.62 m) material steel
-  box Rider2 by (0.06 m, 0.5 m, 0.05 m) centre (0.5 m, 0 m, 1.05 m) material steel
-  box Rider2 by (0.06 m, 0.06 m, 0.5 m) centre (0.5 m, 0 m, 0.8 m) material steel
-  box Rider2 by (0.2 m, 0.3 m, 0.55 m) centre (-0.15 m, 0 m, 0.85 m) material dark
-  box Rider2 by (0.4 m, 0.42 m, 0.6 m) centre (-0.05 m, 0 m, 1.35 m) material yellow
-  box Rider2 by (0.55 m, 0.36 m, 0.1 m) centre (0.25 m, 0 m, 1.4 m) material yellow
-  box Rider2 by (0.24 m, 0.22 m, 0.26 m) centre (0.1 m, 0 m, 1.8 m) material cream
-  box Tower by (6 m, 6 m, 30 m) material stone windows
-  box Tower by (7.5 m, 7.5 m, 1.2 m) centre (0 m, 0 m, 15.6 m) material stone
-  box Tower by (2.2 m, 2.2 m, 4 m) centre (0 m, 0 m, 18.2 m) material brass
-  dial Tower centre (0 m, -3.05 m, 10.5 m) radius 2.3 m turn 12 s
-  shape box centre (50 m, 10 m, -0.1 m) by (700 m, 420 m, 0.2 m) material grass
-  shape box centre (50 m, -4 m, 0.03 m) by (700 m, 5 m, 0.06 m) material pavement
-  shape box centre (50 m, -4.72 m, 0.12 m) by (700 m, 0.12 m, 0.16 m) material rail
-  shape box centre (50 m, -3.28 m, 0.12 m) by (700 m, 0.12 m, 0.16 m) material rail
-  shape box centre (50 m, 12 m, 0.04 m) by (700 m, 12 m, 0.08 m) material asphalt
-  shape box centre (50 m, 12 m, 0.09 m) by (700 m, 0.18 m, 0.02 m) material white
-  shape box centre (50 m, 20 m, 0.09 m) by (700 m, 4 m, 0.18 m) material pavement
-  shape box centre (50 m, -9.5 m, 0.09 m) by (700 m, 5 m, 0.18 m) material pavement
-  shape box centre (-142 m, 29 m, 8 m) by (16 m, 10 m, 16 m) material brick windows
-  shape box centre (-126 m, 31 m, 4 m) by (12 m, 14 m, 8 m) material cream windows
-  shape box centre (-110 m, 31 m, 5 m) by (12 m, 14 m, 10 m) material brick windows
-  shape box centre (-93 m, 30 m, 4 m) by (18 m, 12 m, 8 m) material stone windows
-  shape box centre (-71 m, 30 m, 4 m) by (22 m, 12 m, 8 m) material cream windows
-  shape box centre (-50 m, 29 m, 12 m) by (12 m, 10 m, 24 m) material brick windows
-  shape box centre (-34 m, 31 m, 10 m) by (12 m, 14 m, 20 m) material concrete windows
-  shape box centre (-19 m, 29 m, 10 m) by (14 m, 10 m, 20 m) material cream windows
-  shape box centre (27 m, 29 m, 10 m) by (22 m, 10 m, 20 m) material cream windows
-  shape box centre (49 m, 29 m, 10 m) by (14 m, 10 m, 20 m) material glass windows
-  shape box centre (67 m, 30 m, 4 m) by (14 m, 12 m, 8 m) material glass windows
-  shape box centre (84 m, 31 m, 4 m) by (12 m, 14 m, 8 m) material glass windows
-  shape box centre (101 m, 31 m, 10 m) by (18 m, 14 m, 20 m) material concrete windows
-  shape box centre (122 m, 31 m, 8 m) by (18 m, 14 m, 16 m) material cream windows
-  shape box centre (141 m, 29 m, 12 m) by (14 m, 10 m, 24 m) material cream windows
-  shape box centre (156 m, 31 m, 6.5 m) by (12 m, 14 m, 13 m) material glass windows
-  shape box centre (173 m, 31 m, 8 m) by (16 m, 14 m, 16 m) material cream windows
-  shape box centre (191 m, 29 m, 10 m) by (12 m, 10 m, 20 m) material concrete windows
-  shape box centre (207 m, 29 m, 8 m) by (16 m, 10 m, 16 m) material concrete windows
-  shape box centre (223 m, 31 m, 10 m) by (12 m, 14 m, 20 m) material cream windows
-  shape box centre (240 m, 31 m, 6.5 m) by (16 m, 14 m, 13 m) material glass windows
-  shape box centre (262 m, 30 m, 4 m) by (22 m, 12 m, 8 m) material cream windows
-  shape box centre (-142 m, -20.5 m, 12 m) by (16 m, 12 m, 24 m) material brick windows
-  shape box centre (-126 m, -21.5 m, 12 m) by (12 m, 14 m, 24 m) material cream windows
-  shape box centre (-105 m, -21.5 m, 15 m) by (22 m, 14 m, 30 m) material concrete windows
-  shape box centre (-82 m, -21.5 m, 6.5 m) by (18 m, 14 m, 13 m) material brick windows
-  shape box centre (-62 m, -19.5 m, 10 m) by (16 m, 10 m, 20 m) material brick windows
-  shape box centre (-45 m, -19.5 m, 15 m) by (12 m, 10 m, 30 m) material cream windows
-  shape box centre (-30 m, -20.5 m, 8 m) by (14 m, 12 m, 16 m) material cream windows
-  shape box centre (-14 m, -19.5 m, 8 m) by (12 m, 10 m, 16 m) material concrete windows
-  shape box centre (4 m, -19.5 m, 5 m) by (16 m, 10 m, 10 m) material concrete windows
-  shape box centre (24 m, -21.5 m, 8 m) by (16 m, 14 m, 16 m) material cream windows
-  shape box centre (45 m, -19.5 m, 5 m) by (18 m, 10 m, 10 m) material brick windows
-  shape box centre (63 m, -19.5 m, 12 m) by (14 m, 10 m, 24 m) material stone windows
-  shape box centre (81 m, -21.5 m, 5 m) by (18 m, 14 m, 10 m) material cream windows
-  shape box centre (99 m, -19.5 m, 8 m) by (12 m, 10 m, 16 m) material glass windows
-  shape box centre (119 m, -21.5 m, 6.5 m) by (22 m, 14 m, 13 m) material stone windows
-  shape box centre (145 m, -21.5 m, 12 m) by (22 m, 14 m, 24 m) material brick windows
-  shape box centre (166 m, -20.5 m, 15 m) by (12 m, 12 m, 30 m) material cream windows
-  shape box centre (187 m, -20.5 m, 8 m) by (22 m, 12 m, 16 m) material concrete windows
-  shape box centre (207 m, -20.5 m, 12 m) by (12 m, 12 m, 24 m) material concrete windows
-  shape box centre (222 m, -19.5 m, 5 m) by (14 m, 10 m, 10 m) material concrete windows
-  shape box centre (237 m, -20.5 m, 10 m) by (12 m, 12 m, 20 m) material brick windows
-  shape box centre (251 m, -21.5 m, 5 m) by (12 m, 14 m, 10 m) material glass windows
-  shape box centre (267 m, -21.5 m, 4 m) by (16 m, 14 m, 8 m) material brick windows
+  seen from (0 m, -10 m, 3.4 m) toward (0 m, 60 m, -14 m) fov 84 deg
+  box Lattice by (12 m, 0.05 m, 0.05 m) centre (0 m, 0 m, 0 m) material concrete
+  box Lattice by (12 m, 0.05 m, 0.05 m) centre (0 m, 1 m, 0 m) material concrete
+  box Lattice by (12 m, 0.05 m, 0.05 m) centre (0 m, 2 m, 0 m) material concrete
+  box Lattice by (0.05 m, 2 m, 0.05 m) centre (-6 m, 1 m, 0 m) material concrete
+  box Lattice by (0.12 m, 0.12 m, 0.12 m) centre (-6 m, 0 m, 0 m) material dark
+  box Lattice by (0.12 m, 0.12 m, 0.12 m) centre (-6 m, 1 m, 0 m) material dark
+  box Lattice by (0.12 m, 0.12 m, 0.12 m) centre (-6 m, 2 m, 0 m) material dark
+  box Lattice by (0.03 m, 0.03 m, 0.32 m) centre (-6 m, 0 m, 0.16 m) material concrete
+  dial Lattice centre (-6 m, -0.08 m, 0.62 m) radius 0.3 m turn 1 s material dark
+  box Lattice by (0.05 m, 2 m, 0.05 m) centre (-5 m, 1 m, 0 m) material concrete
+  box Lattice by (0.12 m, 0.12 m, 0.12 m) centre (-5 m, 0 m, 0 m) material dark
+  box Lattice by (0.12 m, 0.12 m, 0.12 m) centre (-5 m, 1 m, 0 m) material dark
+  box Lattice by (0.12 m, 0.12 m, 0.12 m) centre (-5 m, 2 m, 0 m) material dark
+  box Lattice by (0.03 m, 0.03 m, 0.32 m) centre (-5 m, 0 m, 0.16 m) material concrete
+  dial Lattice centre (-5 m, -0.08 m, 0.62 m) radius 0.3 m turn 1 s material dark
+  box Lattice by (0.05 m, 2 m, 0.05 m) centre (-4 m, 1 m, 0 m) material concrete
+  box Lattice by (0.12 m, 0.12 m, 0.12 m) centre (-4 m, 0 m, 0 m) material dark
+  box Lattice by (0.12 m, 0.12 m, 0.12 m) centre (-4 m, 1 m, 0 m) material dark
+  box Lattice by (0.12 m, 0.12 m, 0.12 m) centre (-4 m, 2 m, 0 m) material dark
+  box Lattice by (0.03 m, 0.03 m, 0.32 m) centre (-4 m, 0 m, 0.16 m) material concrete
+  dial Lattice centre (-4 m, -0.08 m, 0.62 m) radius 0.3 m turn 1 s material dark
+  box Lattice by (0.05 m, 2 m, 0.05 m) centre (-3 m, 1 m, 0 m) material concrete
+  box Lattice by (0.12 m, 0.12 m, 0.12 m) centre (-3 m, 0 m, 0 m) material dark
+  box Lattice by (0.12 m, 0.12 m, 0.12 m) centre (-3 m, 1 m, 0 m) material dark
+  box Lattice by (0.12 m, 0.12 m, 0.12 m) centre (-3 m, 2 m, 0 m) material dark
+  box Lattice by (0.03 m, 0.03 m, 0.32 m) centre (-3 m, 0 m, 0.16 m) material concrete
+  dial Lattice centre (-3 m, -0.08 m, 0.62 m) radius 0.3 m turn 1 s material dark
+  box Lattice by (0.05 m, 2 m, 0.05 m) centre (-2 m, 1 m, 0 m) material concrete
+  box Lattice by (0.12 m, 0.12 m, 0.12 m) centre (-2 m, 0 m, 0 m) material dark
+  box Lattice by (0.12 m, 0.12 m, 0.12 m) centre (-2 m, 1 m, 0 m) material dark
+  box Lattice by (0.12 m, 0.12 m, 0.12 m) centre (-2 m, 2 m, 0 m) material dark
+  box Lattice by (0.03 m, 0.03 m, 0.32 m) centre (-2 m, 0 m, 0.16 m) material concrete
+  dial Lattice centre (-2 m, -0.08 m, 0.62 m) radius 0.3 m turn 1 s material dark
+  box Lattice by (0.05 m, 2 m, 0.05 m) centre (-1 m, 1 m, 0 m) material concrete
+  box Lattice by (0.12 m, 0.12 m, 0.12 m) centre (-1 m, 0 m, 0 m) material dark
+  box Lattice by (0.12 m, 0.12 m, 0.12 m) centre (-1 m, 1 m, 0 m) material dark
+  box Lattice by (0.12 m, 0.12 m, 0.12 m) centre (-1 m, 2 m, 0 m) material dark
+  box Lattice by (0.03 m, 0.03 m, 0.32 m) centre (-1 m, 0 m, 0.16 m) material concrete
+  dial Lattice centre (-1 m, -0.08 m, 0.62 m) radius 0.3 m turn 1 s material dark
+  box Lattice by (0.05 m, 2 m, 0.05 m) centre (0 m, 1 m, 0 m) material concrete
+  box Lattice by (0.12 m, 0.12 m, 0.12 m) centre (0 m, 0 m, 0 m) material dark
+  box Lattice by (0.12 m, 0.12 m, 0.12 m) centre (0 m, 1 m, 0 m) material dark
+  box Lattice by (0.12 m, 0.12 m, 0.12 m) centre (0 m, 2 m, 0 m) material dark
+  box Lattice by (0.03 m, 0.03 m, 0.32 m) centre (0 m, 0 m, 0.16 m) material concrete
+  dial Lattice centre (0 m, -0.08 m, 0.62 m) radius 0.3 m turn 1 s material dark
+  box Lattice by (0.05 m, 2 m, 0.05 m) centre (1 m, 1 m, 0 m) material concrete
+  box Lattice by (0.12 m, 0.12 m, 0.12 m) centre (1 m, 0 m, 0 m) material dark
+  box Lattice by (0.12 m, 0.12 m, 0.12 m) centre (1 m, 1 m, 0 m) material dark
+  box Lattice by (0.12 m, 0.12 m, 0.12 m) centre (1 m, 2 m, 0 m) material dark
+  box Lattice by (0.03 m, 0.03 m, 0.32 m) centre (1 m, 0 m, 0.16 m) material concrete
+  dial Lattice centre (1 m, -0.08 m, 0.62 m) radius 0.3 m turn 1 s material dark
+  box Lattice by (0.05 m, 2 m, 0.05 m) centre (2 m, 1 m, 0 m) material concrete
+  box Lattice by (0.12 m, 0.12 m, 0.12 m) centre (2 m, 0 m, 0 m) material dark
+  box Lattice by (0.12 m, 0.12 m, 0.12 m) centre (2 m, 1 m, 0 m) material dark
+  box Lattice by (0.12 m, 0.12 m, 0.12 m) centre (2 m, 2 m, 0 m) material dark
+  box Lattice by (0.03 m, 0.03 m, 0.32 m) centre (2 m, 0 m, 0.16 m) material concrete
+  dial Lattice centre (2 m, -0.08 m, 0.62 m) radius 0.3 m turn 1 s material dark
+  box Lattice by (0.05 m, 2 m, 0.05 m) centre (3 m, 1 m, 0 m) material concrete
+  box Lattice by (0.12 m, 0.12 m, 0.12 m) centre (3 m, 0 m, 0 m) material dark
+  box Lattice by (0.12 m, 0.12 m, 0.12 m) centre (3 m, 1 m, 0 m) material dark
+  box Lattice by (0.12 m, 0.12 m, 0.12 m) centre (3 m, 2 m, 0 m) material dark
+  box Lattice by (0.03 m, 0.03 m, 0.32 m) centre (3 m, 0 m, 0.16 m) material concrete
+  dial Lattice centre (3 m, -0.08 m, 0.62 m) radius 0.3 m turn 1 s material dark
+  box Lattice by (0.05 m, 2 m, 0.05 m) centre (4 m, 1 m, 0 m) material concrete
+  box Lattice by (0.12 m, 0.12 m, 0.12 m) centre (4 m, 0 m, 0 m) material dark
+  box Lattice by (0.12 m, 0.12 m, 0.12 m) centre (4 m, 1 m, 0 m) material dark
+  box Lattice by (0.12 m, 0.12 m, 0.12 m) centre (4 m, 2 m, 0 m) material dark
+  box Lattice by (0.03 m, 0.03 m, 0.32 m) centre (4 m, 0 m, 0.16 m) material concrete
+  dial Lattice centre (4 m, -0.08 m, 0.62 m) radius 0.3 m turn 1 s material dark
+  box Lattice by (0.05 m, 2 m, 0.05 m) centre (5 m, 1 m, 0 m) material concrete
+  box Lattice by (0.12 m, 0.12 m, 0.12 m) centre (5 m, 0 m, 0 m) material dark
+  box Lattice by (0.12 m, 0.12 m, 0.12 m) centre (5 m, 1 m, 0 m) material dark
+  box Lattice by (0.12 m, 0.12 m, 0.12 m) centre (5 m, 2 m, 0 m) material dark
+  box Lattice by (0.03 m, 0.03 m, 0.32 m) centre (5 m, 0 m, 0.16 m) material concrete
+  dial Lattice centre (5 m, -0.08 m, 0.62 m) radius 0.3 m turn 1 s material dark
+  box Lattice by (0.05 m, 2 m, 0.05 m) centre (6 m, 1 m, 0 m) material concrete
+  box Lattice by (0.12 m, 0.12 m, 0.12 m) centre (6 m, 0 m, 0 m) material dark
+  box Lattice by (0.12 m, 0.12 m, 0.12 m) centre (6 m, 1 m, 0 m) material dark
+  box Lattice by (0.12 m, 0.12 m, 0.12 m) centre (6 m, 2 m, 0 m) material dark
+  box Lattice by (0.03 m, 0.03 m, 0.32 m) centre (6 m, 0 m, 0.16 m) material concrete
+  dial Lattice centre (6 m, -0.08 m, 0.62 m) radius 0.3 m turn 1 s material dark
+  box Rods by (6 m, 0.05 m, 0.05 m) centre (0 m, 0 m, 0 m) material blue
+  box Rods by (6 m, 0.05 m, 0.05 m) centre (0 m, 1 m, 0 m) material blue
+  box Rods by (6 m, 0.05 m, 0.05 m) centre (0 m, 2 m, 0 m) material blue
+  box Rods by (0.05 m, 2 m, 0.05 m) centre (-3 m, 1 m, 0 m) material blue
+  box Rods by (0.12 m, 0.12 m, 0.12 m) centre (-3 m, 0 m, 0 m) material blue
+  box Rods by (0.12 m, 0.12 m, 0.12 m) centre (-3 m, 1 m, 0 m) material blue
+  box Rods by (0.12 m, 0.12 m, 0.12 m) centre (-3 m, 2 m, 0 m) material blue
+  box Rods by (0.03 m, 0.03 m, 0.32 m) centre (-3 m, 0 m, 0.16 m) material blue
+  dial Rods centre (-3 m, -0.08 m, 0.62 m) radius 0.3 m turn 1 s material blue
+  box Rods by (0.05 m, 2 m, 0.05 m) centre (-2 m, 1 m, 0 m) material blue
+  box Rods by (0.12 m, 0.12 m, 0.12 m) centre (-2 m, 0 m, 0 m) material blue
+  box Rods by (0.12 m, 0.12 m, 0.12 m) centre (-2 m, 1 m, 0 m) material blue
+  box Rods by (0.12 m, 0.12 m, 0.12 m) centre (-2 m, 2 m, 0 m) material blue
+  box Rods by (0.03 m, 0.03 m, 0.32 m) centre (-2 m, 0 m, 0.16 m) material blue
+  dial Rods centre (-2 m, -0.08 m, 0.62 m) radius 0.3 m turn 1 s material blue
+  box Rods by (0.05 m, 2 m, 0.05 m) centre (-1 m, 1 m, 0 m) material blue
+  box Rods by (0.12 m, 0.12 m, 0.12 m) centre (-1 m, 0 m, 0 m) material blue
+  box Rods by (0.12 m, 0.12 m, 0.12 m) centre (-1 m, 1 m, 0 m) material blue
+  box Rods by (0.12 m, 0.12 m, 0.12 m) centre (-1 m, 2 m, 0 m) material blue
+  box Rods by (0.03 m, 0.03 m, 0.32 m) centre (-1 m, 0 m, 0.16 m) material blue
+  dial Rods centre (-1 m, -0.08 m, 0.62 m) radius 0.3 m turn 1 s material blue
+  box Rods by (0.05 m, 2 m, 0.05 m) centre (0 m, 1 m, 0 m) material blue
+  box Rods by (0.12 m, 0.12 m, 0.12 m) centre (0 m, 0 m, 0 m) material blue
+  box Rods by (0.12 m, 0.12 m, 0.12 m) centre (0 m, 1 m, 0 m) material blue
+  box Rods by (0.12 m, 0.12 m, 0.12 m) centre (0 m, 2 m, 0 m) material blue
+  box Rods by (0.03 m, 0.03 m, 0.32 m) centre (0 m, 0 m, 0.16 m) material blue
+  dial Rods centre (0 m, -0.08 m, 0.62 m) radius 0.3 m turn 1 s material blue
+  box Rods by (0.05 m, 2 m, 0.05 m) centre (1 m, 1 m, 0 m) material blue
+  box Rods by (0.12 m, 0.12 m, 0.12 m) centre (1 m, 0 m, 0 m) material blue
+  box Rods by (0.12 m, 0.12 m, 0.12 m) centre (1 m, 1 m, 0 m) material blue
+  box Rods by (0.12 m, 0.12 m, 0.12 m) centre (1 m, 2 m, 0 m) material blue
+  box Rods by (0.03 m, 0.03 m, 0.32 m) centre (1 m, 0 m, 0.16 m) material blue
+  dial Rods centre (1 m, -0.08 m, 0.62 m) radius 0.3 m turn 1 s material blue
+  box Rods by (0.05 m, 2 m, 0.05 m) centre (2 m, 1 m, 0 m) material blue
+  box Rods by (0.12 m, 0.12 m, 0.12 m) centre (2 m, 0 m, 0 m) material blue
+  box Rods by (0.12 m, 0.12 m, 0.12 m) centre (2 m, 1 m, 0 m) material blue
+  box Rods by (0.12 m, 0.12 m, 0.12 m) centre (2 m, 2 m, 0 m) material blue
+  box Rods by (0.03 m, 0.03 m, 0.32 m) centre (2 m, 0 m, 0.16 m) material blue
+  dial Rods centre (2 m, -0.08 m, 0.62 m) radius 0.3 m turn 1 s material blue
+  box Rods by (0.05 m, 2 m, 0.05 m) centre (3 m, 1 m, 0 m) material blue
+  box Rods by (0.12 m, 0.12 m, 0.12 m) centre (3 m, 0 m, 0 m) material blue
+  box Rods by (0.12 m, 0.12 m, 0.12 m) centre (3 m, 1 m, 0 m) material blue
+  box Rods by (0.12 m, 0.12 m, 0.12 m) centre (3 m, 2 m, 0 m) material blue
+  box Rods by (0.03 m, 0.03 m, 0.32 m) centre (3 m, 0 m, 0.16 m) material blue
+  dial Rods centre (3 m, -0.08 m, 0.62 m) radius 0.3 m turn 1 s material blue
+  pulse from (-1.8 m, 0 m, 1.3 m) start 2.84 s
+  pulse from (1.8 m, 0 m, 1.3 m) start 2.84 s
 
-shot layout space from 10 s to 14 s seconds 18
-  camera orbit around (25 m, -6 m, 0 m) radius 80 m from -15 deg to 5 deg elevation 72 deg to 62 deg
-  camera ease in_out
-  seen from (-6 m, -13 m, 1.7 m) toward (60 m, 18 m, 1 m) fov 80 deg
-shot layout space from 1 s to 13 s seconds 24
+shot layout space from 2.3 s to 3.5 s seconds 24
+  camera follow Rods offset (0 m, -9 m, 2.4 m)
+  seen from (0 m, -10 m, 3.4 m) toward (0 m, 60 m, -14 m) fov 84 deg
+shot layout space from 2.6 s to 4.2 s seconds 20
   camera ride
-  seen from Rider2 offset (0 m, 0 m, 1.75 m) toward (60 m, 0 m, 0 m) fov 90 deg
-caption at 2 s "Light here moves at 20 m/s. A train and two cyclists start from rest; the clock tower stands still."
-caption at 9 s "Each body starts Newtonian. When $(v/c)^2 / 4$ passes 1 %, at 4 m/s, it is handed to special relativity."
-caption at 16 s "Left, the street at one instant. Right, what she sees from the pavement: light that left each surface earlier."
-caption at 23 s "Coming toward her, a surface is bluer and brighter ($D > 1$); going away, redder and dimmer."
-caption at 30.5 s "The train at 0.9 c passes 9 m from her. In the lab it is shorter by $1/gamma = 0.44$."
-caption at 37 s "In the light she sees its red back face: the train looks turned, not shortened."
-caption at 48.5 s "Now ride the fast cyclist. As she speeds up, the street ahead crowds toward the centre and turns blue."
-caption at 56 s "Aberration: a ray at angle $theta$ in the street reaches her at $cos theta' = (cos theta + beta)/(1 + beta cos theta)$."
-caption at 64 s "Each moving clock falls behind the tower's: $tau = int sqrt(1 - v^2/c^2) dt$."
-still at 12 s
-still at 24 s
-still at 36 s
-still at 42 s
-still at 55 s
+  seen from Rods offset (0 m, -5 m, 2.5 m) toward (0 m, 40 m, -12 m) fov 90 deg
+caption at 1.5 s "Light here moves at 20 m/s. A lattice of metre rods stands in the lab, a clock at every node, the clocks set by light signals."
+caption at 7 s "A second lattice, built and set the same way at rest, is pushed from rest to 0.80 c by a smooth ramp of energy."
+caption at 13 s "Left, the lab at one instant t. Right, what she sees from 10 m in front: each corner where the light now reaching her left it."
+caption at 19.5 s "At 0.80 c its metre rods are 0.60 m long in the lab: its 6 m from end to end span 3.6 of the lab's metres."
+caption at 27 s "Its clocks, set in its own frame, disagree at one lab time: each reads $v / c^2 = 0.04$ s behind the one a metre behind it."
+caption at 33 s "Each moving clock turns at 0.60 of the lab's rate: $tau = int sqrt(1 - v^2/c^2) dt$, read from the run."
+caption at 39 s "At t = 2.84 s a flash leaves each end. In the lab the two are simultaneous; the end clocks read 0.24 s apart."
+caption at 45 s "Each shell is a sphere about the place its flash left, whatever the speed of its source."
+caption at 51 s "Ride the moving lattice and look across its path. The lab lattice is drawn along the rays as they reach her."
+caption at 58 s "Aberration turns each ray toward her motion: $cos theta' = (cos theta + beta)/(1 + beta cos theta)$, so the lab lattice crowds ahead."
+still at 4 s
+still at 10 s
+still at 16 s
+still at 22 s
+still at 29 s
+still at 35 s
+still at 41 s
+still at 47 s
+still at 53 s
+still at 60 s
 still at 67 s

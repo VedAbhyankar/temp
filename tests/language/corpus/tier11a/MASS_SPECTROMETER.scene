@@ -11,13 +11,13 @@ electrostatics off
 
 body "Neon 20"
   charge 1.602176634e-19 C
-  x (0.0 m, 0.0 m)
-  v (0.0 m/s, 100000.0 m/s)
+  place (0.0 m, 0.0 m)
+  velocity (0.0 m/s, 100000.0 m/s)
   mass 3.32107813784e-26 kg (3.3210781347199987e-26 to 3.3210781409600014e-26)
 body "Neon 22"
   charge 1.602176634e-19 C
-  x (0.0 m, 0.0 m)
-  v (0.0 m/s, 100000.0 m/s)
+  place (0.0 m, 0.0 m)
+  velocity (0.0 m/s, 100000.0 m/s)
   mass 3.653185951624e-26 kg (3.6531859481919985e-26 to 3.6531859550560016e-26)
 magnetic_field B = 0.1 T
 

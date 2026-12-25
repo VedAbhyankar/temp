@@ -11,8 +11,8 @@ relativity on
 
 body Muon
   lifetime 2.1969803e-06 s
-  x (0.0 m, 1907.0 m)
-  v (0.0 m/s, -298353454.2016 m/s)
+  place (0.0 m, 1907.0 m)
+  velocity (0.0 m/s, -298353454.2016 m/s)
   mass 1.883531627e-28 kg
 
 watch w1: Muon.y reaches 0.0 m

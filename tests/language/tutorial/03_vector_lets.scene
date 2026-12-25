@@ -11,9 +11,9 @@ axes 2
 step 0.001 s
 
 body Ball
-  x (0.0, 0.0) m
-  v launch
-  a (0.0 m/s^2, -surface_pull(earth))
+  place (0.0, 0.0) m
+  velocity launch
+  acceleration (0.0 m/s^2, -surface_pull(earth))
 
 watch landing: Ball.y reaches 0.0 m
 

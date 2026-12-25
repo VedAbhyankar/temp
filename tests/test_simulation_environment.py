@@ -5,7 +5,7 @@ the corners of their diamonds. The uniform field and gravitation are fields of
 the environment: each acts on the bodies registered to it, and may be turned on
 or off at any moment, the calculator starting a new stretch. An orbit in
 taxicab space keeps what its formulation promises, and the laws say which: the
-potential keeps energy and lets angular momentum change, the force law keeps
+potential keeps = energy and lets angular momentum change, the force law keeps
 angular momentum and lets energy change; in Euclidean space both keep both.
 """
 

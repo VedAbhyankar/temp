@@ -17,9 +17,9 @@ axes 1
 step 0.001 s
 
 body Ball
-  x 0.0 m
-  v 14.7 m/s
-  a -surface_pull(earth)
+  place 0.0 m
+  velocity 14.7 m/s
+  acceleration -surface_pull(earth)
 
 watch top: Ball.v.x reaches 0.0 m/s
 watch ground: Ball.x reaches 0.0 m
@@ -72,13 +72,13 @@ step 0.001 s
 planet earth
 
 body Pulled
-  x (0.0, 20.0) m
-  v (0.0, 0.0) m/s
+  place (0.0, 20.0) m
+  velocity (0.0, 0.0) m/s
   mass 1.0 kg
 body Told
-  x (1.0, 20.0) m
-  v (0.0, 0.0) m/s
-  a (0.0 m/s^2, -9.8 m/s^2)
+  place (1.0, 20.0) m
+  velocity (0.0, 0.0) m/s
+  acceleration (0.0 m/s^2, -9.8 m/s^2)
 
 watch pulled_lands: Pulled.y reaches 0.0 m
 watch told_lands: Told.y reaches 0.0 m
@@ -123,13 +123,13 @@ axes 2
 step 0.001 s
 
 body Polar
-  x (0.0, 0.0) m
-  v polar(20 m/s, 45 deg)
-  a (0.0 m/s^2, -surface_pull(earth))
+  place (0.0, 0.0) m
+  velocity polar(20 m/s, 45 deg)
+  acceleration (0.0 m/s^2, -surface_pull(earth))
 body Components
-  x (0.0, 0.0) m
-  v (14.142135623730951, 14.142135623730951) m/s
-  a (0.0 m/s^2, -surface_pull(earth))
+  place (0.0, 0.0) m
+  velocity (14.142135623730951, 14.142135623730951) m/s
+  acceleration (0.0 m/s^2, -surface_pull(earth))
 
 watch polar_lands: Polar.y reaches 0.0 m
 watch components_lands: Components.y reaches 0.0 m
@@ -173,9 +173,9 @@ axes 2
 step 0.001 s
 
 body Ball
-  x (0.0, 0.0) m
-  v polar(20 m/s, 45 deg)
-  a (0.0 m/s^2, -surface_pull(earth))
+  place (0.0, 0.0) m
+  velocity polar(20 m/s, 45 deg)
+  acceleration (0.0 m/s^2, -surface_pull(earth))
 
 watch landing: Ball.y reaches 0.0 m
 
@@ -221,9 +221,9 @@ axes 2
 step 0.001 s
 
 body Ball
-  x (0.0, 0.0) m
-  v launch
-  a (0.0 m/s^2, -surface_pull(earth))
+  place (0.0, 0.0) m
+  velocity launch
+  acceleration (0.0 m/s^2, -surface_pull(earth))
 
 watch landing: Ball.y reaches 0.0 m
 
@@ -265,8 +265,8 @@ axes 3
 step 0.001 s
 
 body Ball
-  x (0.0, 0.0, 0.0) m
-  v polar(20 m/s, 45 deg)
+  place (0.0, 0.0, 0.0) m
+  velocity polar(20 m/s, 45 deg)
 
 stop at 1 s
 ```
@@ -274,13 +274,13 @@ stop at 1 s
 <!-- run: stage check 03_error_axes.scene -->
 ```console
 $ python tools/world.py stage check tests/language/tutorial/03_error_axes.scene
-tests/language/tutorial/03_error_axes.scene:9:5-21: error E419: the program's vectors have different counts of components.
-   9 |   x (0.0, 0.0, 0.0) m
-     |     ----------------- 3 components
-  10 |   v polar(20 m/s, 45 deg)
-     |     --------------------- 2 components
+tests/language/tutorial/03_error_axes.scene:9:9-25: error E419: the program's vectors have different counts of components (rule 5.5).
+   9 |   place (0.0, 0.0, 0.0) m
+     |         ----------------- 3 components
+  10 |   velocity polar(20 m/s, 45 deg)
+     |            --------------------- 2 components
   help: write every vector with the scene's axes: (0, 0) m in a plane, or a vector of 3 for space.
-tests/language/tutorial/03_error_axes.scene:10:5-25: error E401: a v is a vector of 3 components in m/s, and polar(20 m/s, 45 deg) is a vector of 2 components in m/s.
+tests/language/tutorial/03_error_axes.scene:10:12-32: error E401: a velocity is a vector of 3 components in m/s, and polar(20 m/s, 45 deg) is a vector of 2 components in m/s (rule 5.5).
   help: write the v as 3 components in metres per second, such as (0, 0, 0) m/s.
 tests/language/tutorial/03_error_axes.scene: 2 errors.
 ```
@@ -300,8 +300,8 @@ axes 1
 step 0.001 s
 
 body Ball
-  x 20.0 m
-  a -9.8 m/s^2
+  place 20.0 m
+  acceleration -9.8 m/s^2
 
 watch landing: Stone.x reaches 0.0 m
 
@@ -311,7 +311,7 @@ stop when landing
 <!-- run: stage check 03_error_unknown_name.scene -->
 ```console
 $ python tools/world.py stage check tests/language/tutorial/03_error_unknown_name.scene
-tests/language/tutorial/03_error_unknown_name.scene:12:16-20: error E305: Stone is no name this program declares.
+tests/language/tutorial/03_error_unknown_name.scene:12:16-20: error E305: Stone is no name this program declares (rule 5.3).
   help: declare a body Stone.
 tests/language/tutorial/03_error_unknown_name.scene: 1 errors.
 ```
@@ -328,9 +328,9 @@ axes 1
 step 0.001 s
 
 body Ball
-  x 20.0 m
-  v 0.0 m/s
-  a -9.8 m/s
+  place 20.0 m
+  velocity 0.0 m/s
+  acceleration -9.8 m/s
 
 stop at 1 s
 ```
@@ -338,8 +338,8 @@ stop at 1 s
 <!-- run: stage check 03_error_wrong_unit_acceleration.scene -->
 ```console
 $ python tools/world.py stage check tests/language/tutorial/03_error_wrong_unit_acceleration.scene
-tests/language/tutorial/03_error_wrong_unit_acceleration.scene:11:5-12: error E401: an a is in m/s^2, and -9.8 m/s is a quantity in m/s.
-  help: write the a in metres per square second, such as 0.9 m/s^2.
+tests/language/tutorial/03_error_wrong_unit_acceleration.scene:11:16-23: error E401: an acceleration is in m/s^2, and -9.8 m/s is a quantity in m/s (rule 5.5).
+  help: write the acceleration in metres per square second, such as 0.9 m/s^2.
 tests/language/tutorial/03_error_wrong_unit_acceleration.scene: 1 errors.
 ```
 
@@ -359,8 +359,8 @@ axes 2
 step 0.001 s
 
 body Ball
-  x (0.0, 0.0) m
-  v (0.0, 0.0) m/s
+  place (0.0, 0.0) m
+  velocity (0.0, 0.0) m/s
 
 stop at 1 s
 ```
@@ -368,7 +368,7 @@ stop at 1 s
 <!-- run: stage check 03_error_vector_product.scene -->
 ```console
 $ python tools/world.py stage check tests/language/tutorial/03_error_vector_product.scene
-tests/language/tutorial/03_error_vector_product.scene:7:14-14: error E404: this product of vectors has no single meaning.
+tests/language/tutorial/03_error_vector_product.scene:7:14-14: error E404: this product of vectors has no single meaning (rule 5.3).
   help: write the dot product, the cross product or the norm instead.
 tests/language/tutorial/03_error_vector_product.scene: 1 errors.
 ```
@@ -384,8 +384,8 @@ step 0.001 s
 let m = 3.0 kg
 
 body Ball
-  x 20.0 m
-  v 0.0 m/s
+  place 20.0 m
+  velocity 0.0 m/s
 
 stop at 1 s
 ```
@@ -393,7 +393,7 @@ stop at 1 s
 <!-- run: stage check 03_error_unit_name.scene -->
 ```console
 $ python tools/world.py stage check tests/language/tutorial/03_error_unit_name.scene
-tests/language/tutorial/03_error_unit_name.scene:5:5-5: error E303: m is the symbol of the metre, a unit, and cannot name a let.
+tests/language/tutorial/03_error_unit_name.scene:5:5-5: error E303: m is the symbol of the metre, a unit, and cannot name a let (rule 3.6).
   help: choose another name, such as m0 or pull; a unit's symbol is reserved in the language.
 tests/language/tutorial/03_error_unit_name.scene: 1 errors.
 ```
@@ -413,8 +413,8 @@ axes 2
 step 0.001 s
 
 body Ball
-  x (0.0, 1.1) m
-  a (0.0 m/s^2, -9.8 m/s^2)
+  place (0.0, 1.1) m
+  acceleration (0.0 m/s^2, -9.8 m/s^2)
   mass 0.5 kg
 
 stop at 1 s
@@ -423,8 +423,8 @@ stop at 1 s
 <!-- run: stage check 03_error_mass_and_a.scene -->
 ```console
 $ python tools/world.py stage check tests/language/tutorial/03_error_mass_and_a.scene
-tests/language/tutorial/03_error_mass_and_a.scene:11:3-6: error E423: Ball has a mass, and a body with a mass is moved by its forces and fields.
-  help: leave the acceleration out and write a force, or leave the mass out; a body without a mass takes an a.
+tests/language/tutorial/03_error_mass_and_a.scene:11:3-6: error E423: Ball has a mass, and a body with a mass is moved by its forces and fields (rule 6.2.3).
+  help: leave the acceleration out and write a force, or leave the mass out; a body without a mass takes an acceleration.
 tests/language/tutorial/03_error_mass_and_a.scene: 1 errors.
 ```
 
@@ -445,9 +445,9 @@ axes 1
 step 0.001 s
 
 body Ball
-  x 0.0 m
-  v 14.7 m/s
-  a -surface_pull(moon)
+  place 0.0 m
+  velocity 14.7 m/s
+  acceleration -surface_pull(moon)
 
 watch top: Ball.v.x reaches 0.0 m/s
 
@@ -481,13 +481,13 @@ axes 2
 step 0.001 s
 
 body Polar
-  x (0.0, 0.0) m
-  v polar(10 m/s, 30 deg)
-  a (0.0 m/s^2, -surface_pull(earth))
+  place (0.0, 0.0) m
+  velocity polar(10 m/s, 30 deg)
+  acceleration (0.0 m/s^2, -surface_pull(earth))
 body Components
-  x (0.0, 0.0) m
-  v (8.660254037844387, 5.0) m/s
-  a (0.0 m/s^2, -surface_pull(earth))
+  place (0.0, 0.0) m
+  velocity (8.660254037844387, 5.0) m/s
+  acceleration (0.0 m/s^2, -surface_pull(earth))
 
 watch polar_lands: Polar.y reaches 0.0 m
 watch components_lands: Components.y reaches 0.0 m
@@ -528,9 +528,9 @@ axes 2
 step 0.001 s
 
 body Ball
-  x (0.0, 0.0) m
-  v cart + toss
-  a (0.0 m/s^2, -surface_pull(earth))
+  place (0.0, 0.0) m
+  velocity cart + toss
+  acceleration (0.0 m/s^2, -surface_pull(earth))
 
 watch landing: Ball.y reaches 0.0 m
 

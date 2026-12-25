@@ -9,10 +9,10 @@ step 1e-11 s
 theory adaptive
   precision 0.01
 
-particle Bob
+body Bob
   mass 1 kg
   place (1 m, 0 m)
   velocity (0 m/s, 0 m/s)
-potential spring 1 / 2 * 1e17 N/m * dot(Bob, Bob)
+potential spring = 1 / 2 * 1e17 N/m * dot(Bob, Bob)
 
 stop at 2e-8 s

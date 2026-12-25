@@ -1,84 +1,65 @@
 """The levels layout's back end (Tier 16b, A16b.4, A16b.5): an atom's energy ladder as the fine-structure constant is
 swept, each shot's `alpha from A to B` view line the sweep (geometric where B / A > 4, else linear).
 
-Every number is simulation/atom_world.py's ladder_at at the frame's alpha. The frame is a 3D scene drawn by
-render3d.py, the camera turning slowly about it:
+The frame is one flat figure in the manner of a journal's, dark ink on white, with one horizontal axis, Z alpha from 0
+to 1.2, shared by its two panels:
 
-- the ladder: one column a principal number n, each level a glowing rung at its binding in units of Bohr's ground
-  binding, (E - m c^2) / (m c^2 (Z alpha)^2 / 2). Bohr's levels are faint rungs that stand still at -1/n^2; Dirac's
-  (one rung a j, set one behind the other in depth) part from them and from one another as Z alpha grows. A level
-  Dirac refuses (A16b.5) is a red cross at Bohr's height;
-- the ground state's E / m c^2 = sqrt(1 - (Z alpha)^2) for Z alpha from 0 to 1, drawn as a glowing curve on a shaded
-  sheet that has that profile, with the frame's point on it, and a red wall at Z alpha = 1;
-- an inset: the n = 2 doublet over m c^2 against its leading term (Z alpha)^4 / 32, on logarithmic axes.
+- (a) each level's energy against Z alpha, in units of Bohr's ground binding, (E - m c^2) / (m c^2 (Z alpha)^2 / 2):
+  Bohr's levels are dashed lines at -1/n^2; Dirac's are solid curves, one a (n, j), ending where Dirac refuses the
+  level past Z alpha = j + 1/2 for a point nucleus (A16b.5); the region past Z alpha = 1, where the j = 1/2 levels are
+  gone, is shaded. A vertical line marks the frame's Z alpha, a dot on each curve;
+- beside (a), on the same vertical axis, the ladder at the frame's Z alpha: one column a principal number n, one
+  rung a level, Bohr's dashed;
+- (b) under (a): the n = 2 doublet 2p3/2 - 2p1/2 over m c^2, Dirac's solid, its leading term (Z alpha)^4 / 32 dashed,
+  on a logarithmic axis.
 
-A panel at the top left gives alpha, 1/alpha, Z alpha, the tree's edge (v/c)^2 = (Z alpha)^2 and its verdict, and the
-refusal where Dirac's 1s level is gone. The colours, the glow, the sheet and the camera's turn are pictures.
+Every level and number is simulation/atom_world.py's ladder_at, which evaluates Dirac's formula for the Coulomb field
+of a point nucleus, exact in Z alpha (physics/quantum/fine_structure/atom.py): a closed form, said so on the figure,
+not a numerical solution of Dirac's equation. The curves are ladder_at on 241 values of Z alpha. Colour marks j and
+nothing else.
 """
 
 import math
-from array import array
 from pathlib import Path
 
 from PySide6.QtCore import QPointF, QRectF, Qt
-from PySide6.QtGui import QColor, QFont, QLinearGradient, QPainter, QPainterPath, QPen
+from PySide6.QtGui import QColor, QFont, QImage, QPainter, QPainterPath, QPen
 
 from simulation import atom_world
-from viz.film import math_text, recorder, render3d
-from viz.film.wire_film import _font, caption, orbit, smooth, title_card
+from viz.film import math_text, recorder
+from viz.film.wire_film import smooth
 
 TITLE_SECONDS = 3.6
 FADE = 0.8
-J_COLOURS = {0.5: (110, 190, 255), 1.5: (255, 190, 90), 2.5: (190, 140, 255)}
-LOW, HIGH = -2.15, 0.05  # the ladder's range in units of Bohr's ground binding
-RUNG = 3.0  # scene units per unit of Bohr's ground binding
-COLUMNS = {1: -10.8, 2: -6.4, 3: -2.0}  # the left end of each column's rungs, scene units
-WIDTH = 3.0  # a rung's length
-SHEET = (3.6, 11.8, 0.0, 5.6, -1.6, 1.6)  # the sheet's x from Z alpha = 0 to 1.2, y of 0 and of 1, z from and to
-DEPTH = {0.5: 1.2, 1.5: -0.4, 2.5: -2.0}  # each j's rungs in depth, scene units
-SKY = ((0.0, 0.0, 0.0), (0.0, 0.0, 0.0))  # black: the ladder stands in no sky
+INK, GREY, PAPER = QColor(25, 27, 32), QColor(120, 124, 132), QColor(255, 255, 255)
+J_COLOURS = {0.5: QColor(31, 92, 168), 1.5: QColor(196, 96, 20), 2.5: QColor(110, 60, 150)}
+LOW, HIGH = -2.15, 0.05  # panel (a)'s range in units of Bohr's ground binding
+ZA_MAX = 1.2
+GRID = 240
+COMPUTED = [  # what each element of the figure is computed from, and what is a picture (the film's README)
+    ("Dirac's levels and curves", "simulation/atom_world.py ladder_at on 241 values of Z alpha: Dirac's formula for a point "
+     "nucleus, exact in Z alpha (a closed form, not a numerical solution of Dirac's equation; said so on the figure)"),
+    ("Bohr's levels", "-1/n^2 in units of Bohr's ground binding (Schrodinger's, ladder_at)"),
+    ("Refused levels (crosses, shaded region)", "ladder_at's refusal past Z alpha = j + 1/2 (A16b.5)"),
+    ("Doublet (b)", "ladder_at's n = 2 splitting and its leading term (Z alpha)^4 / 32"),
+    ("Cursor, ladder", "the frame's alpha, swept by the shot's `alpha from A to B` line"),
+    ("Colours", "picture: one colour a j"),
+    ("Type", "STIX Two Text; the readings' numbers"),
+]
+
+
+def _font(size, weight=None):
+    """The figure's one face, STIX Two Text (a serif with distinct Greek), at a pixel size."""
+    font = QFont("STIX Two Text")
+    font.setPixelSize(max(1, round(size)))
+    if weight is not None:
+        font.setWeight(weight)
+    return font
 
 
 def alpha_at(sweep, u):
     a, b = sweep
     return a * (b / a) ** u if b / a > 4.0 or a / b > 4.0 else a + (b - a) * u
-
-
-def _rung_y(value):
-    return (max(min(value, HIGH), LOW) - LOW) * RUNG
-
-
-def _sheet_x(za):
-    return SHEET[0] + za / 1.2 * (SHEET[1] - SHEET[0])
-
-
-def _sheet_y(e):
-    return SHEET[2] + e * (SHEET[3] - SHEET[2])
-
-
-def _quad(data, corners, normal, colour, glow):
-    for k in (0, 1, 2, 0, 2, 3):
-        data.extend(corners[k])
-        data.extend(normal)
-        data.extend(colour)
-        data.append(glow)
-
-
-def _sheet_mesh():
-    """The sheet E / m c^2 = sqrt(1 - (Z alpha)^2), Z alpha from 0 to 1, swept along z: shaded, a little glow."""
-    data = array("f")
-    x0, x1, y0, y1, z0, z1 = SHEET
-    steps = 90
-    for k in range(steps):
-        a, b = k / steps, (k + 1) / steps
-        pa, pb = (_sheet_x(a), _sheet_y(math.sqrt(1 - a * a))), (_sheet_x(b), _sheet_y(math.sqrt(max(0.0, 1 - b * b))))
-        tx, ty = pb[0] - pa[0], pb[1] - pa[1]
-        n = math.hypot(tx, ty) or 1.0
-        normal = (-ty / n, tx / n, 0.0)
-        shade = 0.5 + 0.5 * a
-        _quad(data, [(pa[0], pa[1], z0), (pa[0], pa[1], z1), (pb[0], pb[1], z1), (pb[0], pb[1], z0)], normal,
-              (0.10 * shade, 0.22 + 0.10 * shade, 0.48), 0.08)  # fmt: skip
-    return data
 
 
 class LevelsFilm:
@@ -92,13 +73,22 @@ class LevelsFilm:
             t += shot["seconds"]
         self.length = t
         self.title = film.get("title") or ""
-        self.renderer = render3d.Renderer(self.width, self.height)
-        self.mesh = _sheet_mesh()
-        self.curve = []
-        for k in range(121):
-            za = k / 120
-            self.curve.append(((_sheet_x(za), _sheet_y(math.sqrt(max(0.0, 1 - za * za))) + 0.05, 0.0), 0.06,
-                               (0.45, 0.80, 1.0, 1.0)))  # fmt: skip
+        name, z, n_max = atoms[0]
+        self.curves = {}  # (n, j) -> [(Z alpha, Dirac in Bohr units or None)]
+        self.doublets = []  # [(Z alpha, Dirac doublet / m c^2 or None, leading term)]
+        for k in range(1, GRID + 1):
+            za = ZA_MAX * k / GRID
+            r = atom_world.ladder_at(z, za / z, n_max)
+            unit = za * za / 2.0
+            for level in r["levels"]:
+                d = level["dirac"]
+                self.curves.setdefault((level["n"], level["j"]), []).append((za, None if d is None else d / unit))
+            self.doublets.append((za, r["splitting"], (za ** 4) / 32.0))
+        s = self.s
+        w, h = self.width, self.height
+        self.a = QRectF(150 * s, 150 * s, 1180 * s, 520 * s)  # panel (a)
+        self.b = QRectF(150 * s, 735 * s, 1180 * s, 165 * s)  # panel (b), the same x axis
+        self.ladder = QRectF(1440 * s, 150 * s, 420 * s, 520 * s)  # the ladder, the same y axis as (a)
 
     def shot_at(self, time):
         for k, start in enumerate(self.starts):
@@ -106,11 +96,18 @@ class LevelsFilm:
                 return k, (time - start) / self.film["shots"][k]["seconds"]
         return len(self.starts) - 1, 1.0
 
-    def camera(self, time):
-        """A slow turn about the middle of the scene (a picture)."""
-        u = time / max(self.length, 1e-9)
-        target = (0.6, 3.1, 0.0)
-        return render3d.Camera(orbit(target, 25.5, -16.0 + 24.0 * u, 24.0 - 4.0 * u), target, fov=38.0)
+    # --- the axes --------------------------------------------------------------------------------------------------
+
+    def x(self, za):
+        return self.a.left() + za / ZA_MAX * self.a.width()
+
+    def y(self, value):
+        v = max(min(value, HIGH), LOW)
+        return self.a.top() + (HIGH - v) / (HIGH - LOW) * self.a.height()
+
+    def yb(self, value):  # panel (b): log10 from -10 to 0
+        lg = max(-10.0, min(0.0, math.log10(value))) if value and value > 0 else -10.0
+        return self.b.top() + (-lg) / 10.0 * self.b.height()
 
     def frame(self, time):
         k, u = self.shot_at(time)
@@ -120,205 +117,230 @@ class LevelsFilm:
         alpha = alpha_at(sweep, smooth(u) if k == 0 else u)
         name, z, n_max = self.atoms[0]
         r = atom_world.ladder_at(z, alpha, n_max)
-        camera = self.camera(time)
-        spheres, ribbons, labels = self.scene(r, time)
-        view, proj = self.renderer.draw(camera, spheres, ribbons, ground=None,
-                                        sky=SKY, mesh=self.mesh)  # fmt: skip
-        image = self.renderer.finish(exposure=render3d.FILM_EXPOSURE)
+        w, h, s = self.width, self.height, self.s
+        image = QImage(w, h, QImage.Format.Format_RGB32)
+        image.fill(PAPER)
         p = QPainter(image)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         p.setRenderHint(QPainter.RenderHint.TextAntialiasing)
-        w, h, s = self.width, self.height, self.s
-        self.labels(p, view, proj, labels)
-        after = smooth((time - TITLE_SECONDS + 0.6) / 0.8)
-        self.doublet(p, r, QRectF(w - 560 * s, 70 * s, 500 * s, 270 * s), after)
-        self.panel(p, r, name, 36 * s, 34 * s, after)
+        self.header(p, r, name)
+        self.panel_a(p, r)
+        self.panel_b(p, r)
+        self.panel_ladder(p, r)
         if time < TITLE_SECONDS and self.title:
-            head, _, tail = self.title.partition(":")
-            title_card(p, w, h, head.strip(), tail.strip(),
-                       smooth(time / 0.6) * (1.0 - smooth((time - TITLE_SECONDS + 0.8) / 0.8)))  # fmt: skip
+            self.title_card(p, smooth(time / 0.6) * (1.0 - smooth((time - TITLE_SECONDS + 0.8) / 0.8)))
         captions = list(self.film.get("captions", []))
         text = recorder.caption_at(captions, time)
         age = recorder.caption_age(captions, time)
         end = min([at for at, _ in captions if at > time] + [self.length])
-        caption(p, w, h, text, min(smooth(age / 0.35), smooth((end - time) / 0.35)))
+        self.caption(p, text, min(smooth(age / 0.35), smooth((end - time) / 0.35)))
         veil = min(smooth(time / FADE), smooth((self.length - time) / FADE))
         if veil < 1.0:
-            p.fillRect(QRectF(0, 0, w, h), QColor(0, 0, 0, round(255 * (1.0 - veil))))
+            p.fillRect(QRectF(0, 0, w, h), QColor(255, 255, 255, round(255 * (1.0 - veil))))
         p.end()
         return image
 
-    # --- the 3D scene ---------------------------------------------------------------------------------------
+    # --- the parts of the figure -----------------------------------------------------------------------------------
 
-    def scene(self, r, time):
-        """The rungs, the curve's point and the wall as spheres and ribbons; the labels as (place, text, colour)."""
-        spheres, ribbons, labels = [], [], []
-        scale = r["z_alpha"] ** 2 / 2.0
-        for v in (-2.0, -1.5, -1.0, -0.5, 0.0):  # the ladder's scale, faint lines behind the rungs
-            y = _rung_y(v)
-            ribbons.append([((-11.6, y, 0.0), 0.015, (0.5, 0.55, 0.7, 0.3)), ((-2.0 + WIDTH + 0.6, y, 0.0), 0.015,
-                                                                               (0.5, 0.55, 0.7, 0.3))])  # fmt: skip
-            labels.append(((-11.8, y, 0.0), f"{v:+.1f}".replace("-", "−"), (150, 158, 180), "right"))
-        for n, x0 in COLUMNS.items():
-            labels.append(((x0 + WIDTH / 2, -0.6, 1.6), f"n = {n}   Bohr −1/{n * n}", (200, 206, 225), "centre"))
-            for x in (x0 - 0.2, x0 + WIDTH + 0.2):  # the ladder's rails, faint (a picture)
-                for z in (DEPTH[0.5] + 0.3, DEPTH[2.5] - 0.3):
-                    ribbons.append([((x, 0.0, z), 0.03, (0.55, 0.6, 0.8, 0.22)),
-                                    ((x, _rung_y(HIGH) + 0.3, z), 0.03, (0.55, 0.6, 0.8, 0.22))])  # fmt: skip
-        seen_bohr = set()
-        for level in r["levels"]:
-            n, j = level["n"], level["j"]
-            if n not in COLUMNS:
-                continue
-            x0, x1 = COLUMNS[n], COLUMNS[n] + WIDTH
-            yb = _rung_y(level["bohr"] / scale)
-            if n not in seen_bohr:  # Bohr's rung: faint, dashed, at the front
-                seen_bohr.add(n)
-                for d in range(8):
-                    a = x0 + d * WIDTH / 8
-                    ribbons.append([((a, yb, DEPTH[0.5] + 0.5), 0.035, (0.8, 0.82, 0.9, 0.55)),
-                                    ((a + WIDTH / 16, yb, DEPTH[0.5] + 0.5), 0.035, (0.8, 0.82, 0.9, 0.55))])  # fmt: skip
-            depth = DEPTH.get(j, 0.0)  # one rung a j, one behind the other
-            c = tuple(v / 255 for v in J_COLOURS.get(j, (220, 220, 220)))
-            if level["dirac"] is None:
-                flicker = 0.75 + 0.25 * math.sin(9.0 * time)
-                for a, b in (((x0, yb - 0.45), (x1, yb + 0.45)), ((x0, yb + 0.45), (x1, yb - 0.45))):
-                    ribbons.append([((a[0], a[1], depth), 0.07, (1.0, 0.2, 0.2, flicker)),
-                                    ((b[0], b[1], depth), 0.07, (1.0, 0.2, 0.2, flicker))])  # fmt: skip
-                continue
-            value = level["dirac"] / scale
-            yd = _rung_y(value)
-            dim = 0.35 if value < LOW else 1.0
-            ribbons.append([((x0, yd, depth), 0.06, (*c, 1.0 * dim)), ((x1, yd, depth), 0.06, (*c, 1.0 * dim))])
-            for x in (x0, x1):
-                spheres.append((x, yd, depth, 0.11, *c, 0.0))
-            labels.append(((x1 + 0.25, yd, depth), f"j = {round(2 * j)}/2", J_COLOURS.get(j, (220, 220, 220)),
-                           "left"))  # fmt: skip
-        # the sheet: the curve, the frame's point, the wall at Z alpha = 1, the axis
-        ribbons.append(self.curve)
+    def header(self, p, r, name):
+        s = self.s
+        p.setPen(INK)
+        p.setFont(_font(30 * s, QFont.Weight.DemiBold))
+        p.drawText(QPointF(150 * s, 62 * s), "Hydrogen's levels as α grows")
+        p.setFont(_font(21 * s))
         za = r["z_alpha"]
-        wall = _sheet_x(1.0)
-        ribbons.append([((wall, 0.0, 0.0), 0.05, (1.0, 0.3, 0.3, 0.8)), ((wall, _sheet_y(1.08), 0.0), 0.05,
-                                                                          (1.0, 0.3, 0.3, 0.8))])  # fmt: skip
-        labels.append(((wall + 0.2, _sheet_y(1.0), 0.0), "Zα = 1", (255, 130, 130), "left"))
-        for v in (0.0, 0.5, 1.0):
-            labels.append(((_sheet_x(v), -0.5, 1.7), f"{v:.1f}", (150, 158, 180), "centre"))
-        labels.append(((_sheet_x(1.15), -0.5, 1.7), "Zα", (190, 196, 214), "centre"))
-        labels.append(((_sheet_x(0.25), _sheet_y(1.0) + 0.9, 0.0), "E(1s) / mc²", (150, 200, 255),
-                       "centre"))  # fmt: skip
-        point = min(za, 1.2)
-        ground = r["ground"]
-        y = _sheet_y(ground) + 0.05 if ground is not None else 0.1
-        colour = (1.0, 1.0, 1.0) if ground is not None else (1.0, 0.3, 0.3)
-        spheres.append((_sheet_x(point), y, 0.0, 0.22, *colour, 0.0))
-        ribbons.append([((_sheet_x(point), 0.0, 0.0), 0.02, (*colour, 0.5)), ((_sheet_x(point), y, 0.0), 0.02,
-                                                                               (*colour, 0.5))])  # fmt: skip
-        return spheres, ribbons, labels
+        line = f"{name}: Z = {r['z']}     α = {r['alpha']:.6g} = 1/{1.0 / r['alpha']:.5g}     Zα = {za:.4g}"
+        line += f"     (v/c)² = (Zα)² = {_sci(r['correction'], 3)}"
+        if r["ground"] is not None:
+            line += f"     E(1s) = {r['ground']:.6f} mc²"
+        else:
+            line += "     no 1s level (Zα > 1)"
+        p.drawText(QPointF(150 * s, 100 * s), line)
+        p.setFont(_font(16 * s))
+        p.setPen(GREY)
+        p.drawText(QPointF(150 * s, 128 * s), "Dirac's levels from his formula for a point nucleus, exact in Zα (a closed "
+                   "form, not a numerical solution); Bohr's from Schrödinger's.")
 
-    def labels(self, p, view, proj, labels):
+    def axes_x(self, p, rect, labels):
         s = self.s
-        p.setFont(_font(17 * s, mono=True))
-        for place, text, colour, side in labels:
-            at = render3d.project(view, proj, place, self.width, self.height)
-            if at is None:
+        p.setPen(QPen(INK, 1.4 * s))
+        p.drawLine(QPointF(rect.left(), rect.bottom()), QPointF(rect.right(), rect.bottom()))
+        p.drawLine(QPointF(rect.left(), rect.top()), QPointF(rect.left(), rect.bottom()))
+        p.setFont(_font(17 * s))
+        for v in (0.0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2):
+            x = self.x(v)
+            p.setPen(QPen(INK, 1.2 * s))
+            p.drawLine(QPointF(x, rect.bottom()), QPointF(x, rect.bottom() + 7 * s))
+            if labels:
+                p.drawText(QRectF(x - 40 * s, rect.bottom() + 10 * s, 80 * s, 24 * s), Qt.AlignmentFlag.AlignCenter,
+                           f"{v:.1f}")
+
+    def panel_a(self, p, r):
+        s, a = self.s, self.a
+        p.fillRect(QRectF(self.x(1.0), a.top(), a.right() - self.x(1.0), a.height()), QColor(238, 239, 242))
+        p.setPen(GREY)
+        p.setFont(_font(16 * s))
+        p.drawText(QRectF(self.x(1.0) + 10 * s, self.y(-1.2), a.right() - self.x(1.0) - 20 * s, 110 * s),
+                   Qt.TextFlag.TextWordWrap, "Zα > 1: Dirac's j = 1/2 levels do not exist for a point nucleus")
+        self.axes_x(p, a, False)
+        p.setFont(_font(17 * s))
+        for v in (-2.0, -1.5, -1.0, -0.5, 0.0):
+            y = self.y(v)
+            p.setPen(QPen(INK, 1.2 * s))
+            p.drawLine(QPointF(a.left() - 7 * s, y), QPointF(a.left(), y))
+            p.drawText(QRectF(a.left() - 80 * s, y - 12 * s, 66 * s, 24 * s), Qt.AlignmentFlag.AlignRight
+                       | Qt.AlignmentFlag.AlignVCenter, f"{v:.1f}".replace("-", "−"))
+        p.save()
+        p.translate(a.left() - 100 * s, a.center().y())
+        p.rotate(-90)
+        p.setPen(INK)
+        p.drawText(QRectF(-260 * s, -14 * s, 520 * s, 28 * s), Qt.AlignmentFlag.AlignCenter,
+                   "(E − mc²) / (mc² (Zα)² / 2)")
+        p.restore()
+        p.drawText(QPointF(a.left() - 40 * s, a.top() - 2 * s), "(a)")
+        dash = QPen(GREY, 1.4 * s, Qt.PenStyle.DashLine)
+        for n in (1, 2, 3):
+            p.setPen(dash)
+            p.drawLine(QPointF(a.left(), self.y(-1.0 / n**2)), QPointF(a.right(), self.y(-1.0 / n**2)))
+            p.setPen(GREY)
+            p.drawText(QPointF(a.right() + 8 * s, self.y(-1.0 / n**2) + 6 * s), f"Bohr n = {n}")
+        za = r["z_alpha"]
+        for (n, j), points in self.curves.items():
+            path, started = QPainterPath(), False
+            end = None
+            for x, v in points:
+                if v is None:
+                    break
+                q = QPointF(self.x(x), self.y(v))
+                path.lineTo(q) if started else path.moveTo(q)
+                started, end = True, q
+            p.setPen(QPen(J_COLOURS[j], 2.2 * s))
+            p.setBrush(Qt.BrushStyle.NoBrush)
+            p.drawPath(path)
+        x = self.x(min(za, ZA_MAX))
+        p.setPen(QPen(INK, 1.2 * s))
+        p.drawLine(QPointF(x, a.top()), QPointF(x, self.b.bottom()))
+        unit = za * za / 2.0
+        for level in r["levels"]:
+            if level["dirac"] is None or za > ZA_MAX:
                 continue
-            width = p.fontMetrics().horizontalAdvance(text)
-            x = at[0] - width - 6 * s if side == "right" else (at[0] - width / 2 if side == "centre" else at[0] + 6 * s)
-            p.setPen(QColor(0, 0, 0, 150))
-            p.drawText(QPointF(x + 1.5 * s, at[1] + 6.5 * s), text)
-            p.setPen(QColor(*colour))
-            p.drawText(QPointF(x, at[1] + 5 * s), text)
+            p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(J_COLOURS[level["j"]])
+            p.drawEllipse(QPointF(x, self.y(level["dirac"] / unit)), 5 * s, 5 * s)
+        if r["ground"] is not None and za > 0.9:
+            p.setPen(INK)
+            p.drawText(QPointF(self.x(0.62), self.y(-1.95)), "at Zα = 1, E(1s) = 0: the 1s level binds all of mc²")
+        legend = [(0.5, "j = 1/2"), (1.5, "j = 3/2"), (2.5, "j = 5/2")]
+        for i, (j, text) in enumerate(legend):
+            yy = self.y(-1.45) + 28 * i * s
+            p.setPen(QPen(J_COLOURS[j], 2.6 * s))
+            p.drawLine(QPointF(a.left() + 30 * s, yy), QPointF(a.left() + 70 * s, yy))
+            p.setPen(INK)
+            p.drawText(QPointF(a.left() + 80 * s, yy + 6 * s), "Dirac, " + text)
+        yy = self.y(-1.45) + 28 * 3 * s
+        p.setPen(dash)
+        p.drawLine(QPointF(a.left() + 30 * s, yy), QPointF(a.left() + 70 * s, yy))
+        p.setPen(INK)
+        p.drawText(QPointF(a.left() + 80 * s, yy + 6 * s), "Bohr")
 
-    # --- the overlays ---------------------------------------------------------------------------------------
+    def panel_b(self, p, r):
+        s, b = self.s, self.b
+        self.axes_x(p, b, True)
+        p.setFont(_font(17 * s))
+        p.setPen(INK)
+        p.drawText(QRectF(b.left(), b.bottom() + 34 * s, b.width(), 26 * s), Qt.AlignmentFlag.AlignCenter, "Zα")
+        for lg in (-10, -5, 0):
+            y = self.yb(10.0**lg)
+            p.setPen(QPen(INK, 1.2 * s))
+            p.drawLine(QPointF(b.left() - 7 * s, y), QPointF(b.left(), y))
+            p.drawText(QRectF(b.left() - 90 * s, y - 12 * s, 76 * s, 24 * s), Qt.AlignmentFlag.AlignRight
+                       | Qt.AlignmentFlag.AlignVCenter, "1" if lg == 0 else f"10{str(lg).translate(SUPERSCRIPT)}")
+        p.drawText(QPointF(b.left() - 40 * s, b.top() - 12 * s), "(b)   the n = 2 doublet, 2p₃/₂ − 2p₁/₂, over mc²")
+        for which, pen in ((1, QPen(INK, 2.2 * s)), (2, QPen(GREY, 1.6 * s, Qt.PenStyle.DashLine))):
+            path, started = QPainterPath(), False
+            for row in self.doublets:
+                v = row[which]
+                if v is None or v <= 0:
+                    break
+                q = QPointF(self.x(row[0]), self.yb(v))
+                path.lineTo(q) if started else path.moveTo(q)
+                started = True
+            p.setPen(pen)
+            p.setBrush(Qt.BrushStyle.NoBrush)
+            p.drawPath(path)
+        p.setPen(INK)
+        p.drawText(QPointF(b.right() - 380 * s, b.bottom() - 46 * s), "Dirac (solid)")
+        p.setPen(GREY)
+        p.drawText(QPointF(b.right() - 380 * s, b.bottom() - 20 * s), "leading term (Zα)⁴/32 (dashed)")
+        if r["splitting"] is not None and r["z_alpha"] <= ZA_MAX:
+            p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(INK)
+            p.drawEllipse(QPointF(self.x(r["z_alpha"]), self.yb(r["splitting"])), 5 * s, 5 * s)
+            p.setPen(INK)
+            p.drawText(QPointF(self.x(r["z_alpha"]) + 12 * s, self.yb(r["splitting"]) + 26 * s),
+                       f"{_sci(r['splitting'], 4)} mc² = {_sci(r['splitting'] * r['rest_ev'], 4)} eV")
 
-    def doublet(self, p, r, box, alpha):
-        if alpha <= 0.0:
-            return
-        s = self.s
+    def panel_ladder(self, p, r):
+        s, box = self.s, self.ladder
+        za = r["z_alpha"]
+        unit = za * za / 2.0
+        p.setFont(_font(17 * s))
+        p.setPen(INK)
+        p.drawText(QPointF(box.left(), box.top() - 12 * s), f"the ladder at Zα = {za:.4g}")
+        col = box.width() / 3.0
+        for n in (1, 2, 3):
+            x0 = box.left() + (n - 1) * col + 14 * s
+            x1 = x0 + col - 28 * s
+            p.setPen(INK)
+            p.drawText(QRectF(x0, box.bottom() + 10 * s, x1 - x0, 24 * s), Qt.AlignmentFlag.AlignCenter, f"n = {n}")
+            p.setPen(QPen(GREY, 1.6 * s, Qt.PenStyle.DashLine))
+            p.drawLine(QPointF(x0, self.y(-1.0 / n**2)), QPointF(x1, self.y(-1.0 / n**2)))
+            levels = [lv for lv in r["levels"] if lv["n"] == n]
+            for i, lv in enumerate(levels):
+                width = (x1 - x0) / max(1, len(levels))
+                a0, a1 = x0 + i * width + 3 * s, x0 + (i + 1) * width - 3 * s
+                if lv["dirac"] is None:
+                    yy = self.y(-1.0 / n**2)
+                    p.setPen(QPen(QColor(180, 30, 30), 2.0 * s))
+                    m = 0.5 * (a0 + a1)
+                    p.drawLine(QPointF(m - 7 * s, yy - 7 * s), QPointF(m + 7 * s, yy + 7 * s))
+                    p.drawLine(QPointF(m - 7 * s, yy + 7 * s), QPointF(m + 7 * s, yy - 7 * s))
+                    continue
+                p.setPen(QPen(J_COLOURS[lv["j"]], 4.0 * s))
+                p.drawLine(QPointF(a0, self.y(lv["dirac"] / unit)), QPointF(a1, self.y(lv["dirac"] / unit)))
+        p.setPen(QPen(INK, 1.2 * s))
+        p.drawLine(QPointF(box.left(), box.bottom()), QPointF(box.right(), box.bottom()))
+        p.setPen(GREY)
+        p.drawText(QPointF(box.left(), box.bottom() + 58 * s), "same vertical axis as (a); × a level refused")
+
+    def title_card(self, p, alpha):
+        s, w, h = self.s, self.width, self.height
+        head, _, tail = self.title.partition(":")
         p.save()
         p.setOpacity(alpha)
-        p.setPen(QPen(QColor(255, 255, 255, 40), 1.2 * s))
-        p.setBrush(QColor(6, 8, 20, 170))
-        p.drawRoundedRect(box, 10 * s, 10 * s)
-        title = "The n = 2 doublet over $m c^2$: Dirac (solid), $(Z alpha)^4/32$ (dashed)"
-        rows, _ = math_text.lines(title, 17 * s, _font(17 * s, QFont.Weight.DemiBold), box.width() - 30 * s)
-        y = box.top() + 28 * s
-        p.setPen(QColor(230, 234, 244))
-        for row, _used in rows:
-            x = box.left() + 15 * s
-            for b in row:
-                x += b.gap
-                b.paint(p, x, y)
-                x += b.width
-            y += 24 * s
-        plot = QRectF(box.left() + 60 * s, y, box.width() - 80 * s, box.bottom() - y - 34 * s)
-        lx0, lx1, ly0, ly1 = math.log10(5e-3), 0.0, -11.0, 0.0
-        x_of = lambda v: plot.left() + (math.log10(v) - lx0) / (lx1 - lx0) * plot.width()  # noqa: E731
-        y_of = lambda v: plot.bottom() - (math.log10(v) - ly0) / (ly1 - ly0) * plot.height()  # noqa: E731
-        p.setFont(_font(13 * s, mono=True))
-        p.setPen(QColor(150, 158, 180))
-        for e in (-10, -6, -2):
-            p.drawText(QPointF(box.left() + 12 * s, y_of(10.0 ** e) + 5 * s), "10" + str(e).translate(SUPERSCRIPT))
-        for v in (0.01, 0.1, 1.0):
-            p.drawText(QPointF(x_of(v) - 14 * s, plot.bottom() + 20 * s), f"{v:g}")
-        p.drawText(QPointF(plot.right() + 4 * s, plot.bottom() - 4 * s), "Zα")
-        exact, lead = QPainterPath(), QPainterPath()
-        for k in range(161):
-            v = 10.0 ** (lx0 + (lx1 - lx0) * k / 160.0)
-            if v >= 0.999:
-                break
-            d, l = atom_world.doublet(1, v)
-            for path, value in ((exact, d), (lead, l)):
-                point = QPointF(x_of(v), y_of(value))
-                path.moveTo(point) if k == 0 else path.lineTo(point)
-        p.setBrush(Qt.BrushStyle.NoBrush)
-        p.setPen(QPen(QColor(200, 205, 220, 150), 2 * s, Qt.PenStyle.DashLine))
-        p.drawPath(lead)
-        p.setPen(QPen(QColor(255, 190, 90), 3 * s))
-        p.drawPath(exact)
-        if r["splitting"] is not None and r["z_alpha"] >= 5e-3:
-            p.setPen(Qt.PenStyle.NoPen)
-            p.setBrush(QColor(255, 255, 255, 70))
-            p.drawEllipse(QPointF(x_of(r["z_alpha"]), y_of(r["splitting"])), 14 * s, 14 * s)
-            p.setBrush(QColor(255, 255, 255))
-            p.drawEllipse(QPointF(x_of(r["z_alpha"]), y_of(r["splitting"])), 6 * s, 6 * s)
+        p.fillRect(QRectF(0, 0, w, h), PAPER)
+        p.setPen(INK)
+        p.setFont(_font(64 * s, QFont.Weight.Light))
+        p.drawText(QRectF(0, 0.38 * h, w, 90 * s), Qt.AlignmentFlag.AlignCenter, head.strip())
+        p.setFont(_font(28 * s, QFont.Weight.Light))
+        p.setPen(GREY)
+        p.drawText(QRectF(0, 0.38 * h + 100 * s, w, 50 * s), Qt.AlignmentFlag.AlignCenter, tail.strip())
         p.restore()
 
-    def panel(self, p, r, name, x, y, alpha):
-        if alpha <= 0.0:
+    def caption(self, p, text, alpha):
+        if not text or alpha <= 0.0:
             return
-        s = self.s
-        rows = [(f"{name}: Z = {r['z']}    α = {r['alpha']:.6g} = 1/{1.0 / r['alpha']:.5g}    Zα = {r['z_alpha']:.4g}",
-                 (255, 236, 190)),
-                (f"(v/c)² = (Zα)² = {_sci(r['correction'], 3)}:  "
-                 + ("below 1 %, Bohr holds" if r["correction"] < 0.01 else "1 % or more, Bohr misses the fine structure"),
-                 (200, 214, 240))]  # fmt: skip
-        if r["ground"] is not None:
-            ev = (r["ground"] - 1.0) * r["rest_ev"]
-            rows.append((f"Dirac: E(1s) = {r['ground']:.8f} mc²   (binding {_sci(-ev, 5)} eV)", (160, 235, 200)))
-        else:
-            refused = r["refused"].split(":")[0].replace("Z alpha", "Zα").replace("j = 0.5", "j = 1/2")
-            rows.append(("Dirac's 1s level is gone: " + refused, (255, 120, 120)))
-        if r["splitting"] is not None:
-            rows.append((f"2p₃/₂ − 2p₁/₂ = {_sci(r['splitting'], 4)} mc² = {_sci(r['splitting'] * r['rest_ev'], 4)} eV"
-                         f"   (leading term {_sci(r['splitting_leading'], 4)})", (255, 200, 140)))  # fmt: skip
-        width = 1000 * s
+        s, w, h = self.s, self.width, self.height
         p.save()
-        p.setOpacity(alpha)
-        shade = QLinearGradient(x - 20 * s, 0.0, x + width + 40 * s, 0.0)
-        shade.setColorAt(0.0, QColor(6, 8, 20, 200))
-        shade.setColorAt(1.0, QColor(6, 8, 20, 0))
-        p.fillRect(QRectF(x - 20 * s, y - 10 * s, width + 60 * s, (60 + 30 * len(rows)) * s), shade)
-        p.setPen(Qt.PenStyle.NoPen)
-        p.setBrush(QColor(255, 255, 255))
-        p.drawRect(QRectF(x, y + 4 * s, 5 * s, 30 * s))
-        p.setFont(_font(27 * s, QFont.Weight.DemiBold))
-        p.setPen(QColor(244, 246, 250))
-        p.drawText(QPointF(x + 18 * s, y + 30 * s), "A CHANGED ALPHA")
-        p.setFont(_font(18 * s, mono=True))
-        for j, (text, colour) in enumerate(rows):
-            p.setPen(QColor(*colour))
-            p.drawText(QPointF(x + 18 * s, y + 66 * s + j * 28 * s), text)
+        p.setOpacity(min(1.0, alpha))
+        size = 30 * s
+        rect = QRectF(0.08 * w, h - 112 * s, 0.84 * w, 90 * s)
+        if "$" in text:
+            math_text.draw_centred(p, text, size, _font(size), rect, INK)
+        else:
+            p.setFont(_font(size))
+            p.setPen(INK)
+            p.drawText(rect, Qt.AlignmentFlag.AlignCenter | Qt.TextFlag.TextWordWrap, text)
         p.restore()
 
 

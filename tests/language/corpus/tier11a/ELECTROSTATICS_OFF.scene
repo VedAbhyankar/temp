@@ -6,14 +6,14 @@ electrostatics off
 
 body "Proton going right"
   mass 1.67262192595e-27 kg
-  x (0.0, 0.0) m
-  v (1000000.0, 0.0) m/s
+  place (0.0, 0.0) m
+  velocity (1000000.0, 0.0) m/s
   charge 1.602176634e-19 C
 
 body "Proton going left"
   mass 1.67262192595e-27 kg
-  x (0.0, 0.0) m
-  v (-1000000.0, 0.0) m/s
+  place (0.0, 0.0) m
+  velocity (-1000000.0, 0.0) m/s
   charge 1.602176634e-19 C
 
 stop at 1e-8 s

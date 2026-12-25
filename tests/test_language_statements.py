@@ -83,12 +83,12 @@ def test_the_members_of_S6_are_the_table_members():
 
 
 def test_a_watch_reaching_a_target_of_the_readings_type_is_accepted():
-    found = check(TWO_AXES + "body Ball\n  x (0, 20) m\nwatch landing: Ball.y reaches 0 m\n")
+    found = check(TWO_AXES + "body Ball\n  place (0, 20) m\nwatch landing: Ball.y reaches 0 m\n")
     assert codes(found) == []
 
 
 def test_E401_at_a_watch_target_of_another_type_names_both_types():
-    found = check(TWO_AXES + "body Ball\n  x (0, 20) m\nwatch landing: Ball.y reaches 1 s\n")
+    found = check(TWO_AXES + "body Ball\n  place (0, 20) m\nwatch landing: Ball.y reaches 1 s\n")
     error = only(found, "E401")
     assert (error.primary.line, error.primary.first, error.primary.last) == (5, 31, 33)
     assert error.message == "Ball.y is a length, and the target 1 s is a time."
@@ -107,13 +107,13 @@ def test_a_moment_that_is_a_length_is_E407_at_its_span():
 
 
 def test_a_watch_label_and_a_time_are_moments():
-    found = check(TWO_AXES + "body Ball\n  x (0, 20) m\n  a -9.8 m/s^2\nwatch landing: Ball.y reaches 0 m\n"
+    found = check(TWO_AXES + "body Ball\n  place (0, 20) m\n  acceleration -9.8 m/s^2\nwatch landing: Ball.y reaches 0 m\n"
                   "ask Ball.y at landing\nask Ball.y at 1 s\n")
     assert codes(found) == []
 
 
 def test_at_each_below_the_top_of_an_ask_is_E408_at_the_sample():
-    found = check(TWO_AXES + "body Ball\n  x (0, 20) m\nwatch top: Ball.y max\n"
+    found = check(TWO_AXES + "body Ball\n  place (0, 20) m\nwatch top: Ball.y max\n"
                   "compare Ball.y at each top with 3 m\n")
     error = only(found, "E408")
     assert (error.primary.line, error.primary.first, error.primary.last) == (6, 16, 26)
@@ -122,12 +122,12 @@ def test_at_each_below_the_top_of_an_ask_is_E408_at_the_sample():
 
 
 def test_at_each_at_the_top_of_an_ask_is_accepted():
-    found = check(TWO_AXES + "body Ball\n  x (0, 20) m\nwatch top: Ball.y max\nask Ball.y at each top\n")
+    found = check(TWO_AXES + "body Ball\n  place (0, 20) m\nwatch top: Ball.y max\nask Ball.y at each top\n")
     assert codes(found) == []
 
 
 def test_an_expression_over_events_is_typed_as_a_time():
-    found = check(TWO_AXES + "body Ball\n  x (0, 20) m\nwatch swing: Ball.y reaches 0 m\n"
+    found = check(TWO_AXES + "body Ball\n  place (0, 20) m\nwatch swing: Ball.y reaches 0 m\n"
                   "ask period = 2 * (swing[2].time - swing[1].time)\n")
     assert codes(found) == []
 
@@ -146,7 +146,7 @@ def test_E414_for_a_word_that_is_no_switch_at_its_span():
 
 
 def test_E415_when_the_prediction_and_the_record_differ_in_dimension():
-    found = check(TWO_AXES + "body Ball\n  x (0, 20) m\n"
+    found = check(TWO_AXES + "body Ball\n  place (0, 20) m\n"
                   'evidence "a theory": Ball.v.x at 0 s against dataset GRAVITATION "G"\n')
     error = only(found, "E415")
     assert error.message.startswith("the prediction is in m/s, and the record in ")
@@ -157,7 +157,7 @@ def test_E415_when_the_prediction_and_the_record_differ_in_dimension():
 
 
 def test_E409_when_the_two_sides_of_a_compare_differ_in_type():
-    found = check(HEADER + "body Ball\n  x 0 m\n  v 1 m/s\ncompare Ball.v with 3 m\n")
+    found = check(HEADER + "body Ball\n  place 0 m\n  velocity 1 m/s\ncompare Ball.v with 3 m\n")
     error = only(found, "E409")
     assert error.message == "the two sides differ in type: m/s and m"
 

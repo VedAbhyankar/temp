@@ -1,0 +1,185 @@
+# The words of the language for the keys of the engine (specification, rules 6.2.4 and A.1 to A.3).
+#
+# A construct row (tables/constructs/) is keyed by the name that its Scene call uses. Where that key and the word of
+# the language differ, a row of this table gives the word. The parser reads the word and gives the key to the later
+# stages. The key is not a word of the language: the parser refuses it (E226, rule A.3). The printer and the reference
+# write the word.
+#
+# [[row]]   word = the construct's word;  key = the construct row's key.
+# [[slot]]  owner = the construct's key; word = the line's word; key = the slot or property key.
+#           defines = true: the line is `word = expr`, a definition for all t (rule 6.4.2). Without it, the line is
+#           `word value`, the value at t = 0 (rule 6.4.1).
+
+[[row]]
+word = "kinetic"
+key = "lagrangian"
+
+[[row]]
+word = "interaction"
+key = "lagrangian"
+
+[[row]]
+word = "lattice_wire"
+key = "charged_wire"
+
+[[row]]
+word = "wave_function_2d"
+key = "wave_plane"
+
+[[row]]
+word = "packet_2d"
+key = "plane_packet"
+
+[[row]]
+word = "barrier_2d"
+key = "plane_wall"
+
+[[slot]]
+owner = "body"
+word = "place"
+key = "x"
+
+[[slot]]
+owner = "body"
+word = "velocity"
+key = "v"
+
+[[slot]]
+owner = "body"
+word = "acceleration"
+key = "a"
+
+[[slot]]
+owner = "body"
+word = "angular_velocity"
+key = "omega"
+
+[[slot]]
+owner = "path"
+word = "place"
+key = "x"
+
+[[slot]]
+owner = "path"
+word = "velocity"
+key = "v"
+
+[[slot]]
+owner = "path"
+word = "acceleration"
+key = "a"
+
+[[slot]]
+owner = "curve"
+word = "place"
+key = "x"
+
+[[slot]]
+owner = "curve"
+word = "velocity"
+key = "v"
+
+[[slot]]
+owner = "curve"
+word = "acceleration"
+key = "a"
+
+[[slot]]
+owner = "rocket"
+word = "place"
+key = "x"
+
+[[slot]]
+owner = "rocket"
+word = "velocity"
+key = "v"
+
+[[slot]]
+owner = "static"
+word = "place"
+key = "x"
+
+[[slot]]
+owner = "body_in_space"
+word = "angular_velocity"
+key = "omega"
+
+[[slot]]
+owner = "wave_function"
+word = "angular_frequency"
+key = "omega"
+
+[[slot]]
+owner = "particle"
+word = "place"
+key = "place_by"
+defines = true
+
+# One word for a point, and one for a fixed point (design review D12, rule 6.2.2). The word `body` is a point or a
+# rigid body; its row key follows from the world and the body's lines. The parser chooses the key; the key is not a
+# word of the language (E226). The order of the rows is the order of the tests: the first that holds gives the key.
+#
+# [[context]] word = the word; key = the row key; when = the test (spelling.py, `_holds`); limit = the limit that the
+#             key takes, for the reference.
+
+[[context]]
+word = "body"
+key = "wake_charge"
+when = "on"
+limit = "a charge on a given straight path through a medium of the wave bench: it sources the wake and feels nothing (a one-way limit, A11.87)"
+
+[[context]]
+word = "body"
+key = "moving_charge"
+when = "motion"
+limit = "a charge on a given path (a `motion` or `path` line): it sources the field and the field does not move it (a one-way limit, A11.43)"
+
+[[context]]
+word = "body"
+key = "test_charge"
+when = "sources"
+limit = "a charge with `sources off`: the field moves it and it sources nothing (a one-way limit, A13.31)"
+
+[[context]]
+word = "body"
+key = "particle"
+when = "laws"
+limit = "none: a point of the action, stepped by the Euler-Lagrange equations of the world's terms (the general path)"
+
+[[context]]
+word = "body"
+key = "body"
+when = "always"
+limit = "a point or a rigid body moved by the forces and fields of the Scene (the granular layer, rule 1.2a)"
+
+[[context]]
+word = "anchor"
+key = "point_charge"
+when = "charge"
+limit = "a fixed point with a charge: it sources the static field and nothing moves it (A11.1)"
+
+[[context]]
+word = "anchor"
+key = "anchor"
+when = "always"
+limit = "a fixed point of the action: its place is given for all t"
+
+# A changed constant of nature is a bend of our universe (design review D12): `bend ASSUMPTION value`. The parser
+# reads the bend as the row of the constant.
+
+[[constant]]
+assumption = "A13.25"
+key = "speed_of_light"
+
+[[constant]]
+assumption = "A14a.20"
+key = "hbar"
+
+[[constant]]
+assumption = "A16b.4"
+key = "fine_structure_constant"
+
+[[slot]]
+owner = "wake_charge"
+word = "place"
+key = "start"

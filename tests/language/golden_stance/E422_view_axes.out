@@ -1,2 +1,2 @@
-E422_view_axes.scene:2:8-12: error E422: the view solid does not show a scene of 2 axes.
+E422_view_axes.scene:2:8-12: error E422: the view solid does not show a scene of 2 axes (rule 6.7.1).
   help: the views for 2 axes: vertical, horizontal, plane or systems.

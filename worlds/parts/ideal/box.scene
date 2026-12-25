@@ -16,18 +16,18 @@ param stiffness = 20000 N/m in [100 N/m, 10000000 N/m]
 coordinate slide
   start 0 m
   rate speed
-particle Front
+body Front
   mass mass / 4
-  place_by (slide * cos(slope), 0 m - slide * sin(slope))
-particle Back
+  place = (slide * cos(slope), 0 m - slide * sin(slope))
+body Back
   mass mass / 4
-  place_by ((slide - side) * cos(slope), 0 m - (slide - side) * sin(slope))
-particle TopFront
+  place = ((slide - side) * cos(slope), 0 m - (slide - side) * sin(slope))
+body TopFront
   mass mass / 4
-  place_by (slide * cos(slope) + side * sin(slope), side * cos(slope) - slide * sin(slope))
-particle TopBack
+  place = (slide * cos(slope) + side * sin(slope), side * cos(slope) - slide * sin(slope))
+body TopBack
   mass mass / 4
-  place_by ((slide - side) * cos(slope) + side * sin(slope), side * cos(slope) - (slide - side) * sin(slope))
+  place = ((slide - side) * cos(slope) + side * sin(slope), side * cos(slope) - (slide - side) * sin(slope))
 
 idealization rigid
   edge sound

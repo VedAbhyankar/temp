@@ -14,6 +14,9 @@ definitions ([^1]: …), and the book's own fences, closed by a line ::: alone:
     ::: problem LABEL KIND      a numbered problem; a line "::: shows" opens what a
                                 correct answer must show
     ::: margin                  a note set in the margin beside the text
+    ::: proof SUMMARY           a proof or a long working, closed, its summary line given
+    ::: forms                   a passage as its source wrote it, then a line ::: modern and the
+                                same in modern form; the page shows one, a switch the other
     ::: sim                     "In the simulation": how the passage is implemented, set
                                 in a closed <details> beside it (docs/book/README.md)
 
@@ -43,8 +46,9 @@ import book_math
 HEADING = re.compile(r"^(#{1,6}) +(.*?)\s*$")
 FENCE = re.compile(r"^```\s*([\w-]*)\s*$")
 FIGURE = re.compile(r"^:::\s*figure\s+([A-Za-z0-9_-]+)\s*$")
-BOX = re.compile(r"^:::\s*(example|problem|margin|sim)\b\s*(.*?)\s*$")
+BOX = re.compile(r"^:::\s*(example|problem|margin|sim|proof|forms)\b\s*(.*?)\s*$")
 SHOWS = re.compile(r"^:::\s*shows\s*$")
+MODERN = re.compile(r"^:::\s*modern\s*$")
 LIST_ITEM = re.compile(r"^( *)([-*+]|\d+[.)]) +(.*)$")
 TABLE_RULE = re.compile(r"^\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)*\|?\s*$")
 DIRECTIVE_LINE = re.compile(r"^\{\{(?:code|svg|applet):[^{}]+\}\}$")
@@ -99,6 +103,11 @@ def blocks(lines):
             if kind == "problem":
                 split = next((k for k, text in enumerate(body) if SHOWS.match(text)), len(body))
                 out.append(("problem", rest, blocks(body[:split]), blocks(body[split + 1 :])))
+            elif kind == "forms":
+                split = next((k for k, text in enumerate(body) if MODERN.match(text)), None)
+                if split is None:
+                    raise ValueError(f"line {i + 1}: '::: forms' needs a line '::: modern' between its two forms")
+                out.append(("forms", rest, blocks(body[:split]), blocks(body[split + 1 :])))
             else:
                 out.append((kind, rest, blocks(body)))
             i = end + 1
@@ -324,6 +333,10 @@ def _block(block, chapter, tight):
         return chapter.margin(block[2])
     if kind == "sim":
         return chapter.sim(block[2])
+    if kind == "proof":
+        return chapter.proof(block[1], block[2])
+    if kind == "forms":
+        return chapter.forms(block[1], block[2], block[3])
     if kind == "directive":
         return chapter.directive(block[1])
     if kind == "quote":

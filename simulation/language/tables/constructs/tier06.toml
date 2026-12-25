@@ -62,7 +62,7 @@ once = true
 tier = "6"
 assumption = "A6.1"
 calls = []
-example = "body Baton\n  mass 0.5 kg\n  shape box 0.8 m by 0.0 m\n  omega 12.566 rad/s"
+example = "body Baton\n  mass 0.5 kg\n  shape box 0.8 m by 0.0 m\n  angular_velocity 12.566 rad/s"
 
 [[construct]]
 word = "torque"
@@ -115,4 +115,4 @@ calls = [
       { build = "simulation.language.engine_values.orbiters", build_args = { first_name = "first_name", first_gm = "first_gm", first_radius = "first_radius", first_rate = "first_rate", second_name = "second_name", second_gm = "second_gm", second_radius = "second_radius", second_rate = "second_rate" }, build_param = "orbiters", when = "first_name" },
     ] },
 ]
-example = "body_in_space Racket\n  mass 0.1 kg\n  moments (1.0e-3, 2.0e-3, 2.5e-3) kg m^2\n  omega (0.0, 0.0, 30.0) rad/s\n  sub_step 0.001 s"
+example = "body_in_space Racket\n  mass 0.1 kg\n  moments (1.0e-3, 2.0e-3, 2.5e-3) kg m^2\n  angular_velocity (0.0, 0.0, 30.0) rad/s\n  sub_step 0.001 s"

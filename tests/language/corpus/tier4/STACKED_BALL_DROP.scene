@@ -11,18 +11,18 @@ planet earth
 collisions elastic
 
 body "Heavy body"
-  x (0.0 m, -10.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, -10.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1000000000.0 kg
   radius 10.0 m
 body Basketball
-  x (0.0 m, 1.12 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 1.12 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.6 kg
   radius 0.12 m
 body "Ping-pong ball"
-  x (0.0 m, 1.26 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 1.26 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.0027 kg
   radius 0.02 m
 

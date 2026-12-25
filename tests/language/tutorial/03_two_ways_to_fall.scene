@@ -7,13 +7,13 @@ step 0.001 s
 planet earth
 
 body Pulled
-  x (0.0, 20.0) m
-  v (0.0, 0.0) m/s
+  place (0.0, 20.0) m
+  velocity (0.0, 0.0) m/s
   mass 1.0 kg
 body Told
-  x (1.0, 20.0) m
-  v (0.0, 0.0) m/s
-  a (0.0 m/s^2, -9.8 m/s^2)
+  place (1.0, 20.0) m
+  velocity (0.0, 0.0) m/s
+  acceleration (0.0 m/s^2, -9.8 m/s^2)
 
 watch pulled_lands: Pulled.y reaches 0.0 m
 watch told_lands: Told.y reaches 0.0 m

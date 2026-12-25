@@ -134,7 +134,7 @@ assumption = "A11.3"
 calls = [
   { method = "add_point_charge", args = { name = "name", at = "place", charge = "charge" } },
 ]
-example = "point_charge Corner\n  place (0.0, 0.0) m\n  charge 1e-06 C"
+example = "anchor Corner\n  place (0.0, 0.0) m\n  charge 1e-06 C"
 
 [[construct]]
 word = "shell"

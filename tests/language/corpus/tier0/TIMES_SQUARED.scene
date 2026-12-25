@@ -12,17 +12,17 @@ step 0.001 s
 model error "the uniform field over the fall" uniform_field_model_error(44.1 m, earth) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
 
 body "Ball from 4.9 m"
-  x 4.9 m
-  v 0.0 m/s
-  a -surface_pull(earth)
+  place 4.9 m
+  velocity 0.0 m/s
+  acceleration -surface_pull(earth)
 body "Ball from 19.6 m"
-  x 19.6 m
-  v 0.0 m/s
-  a -surface_pull(earth)
+  place 19.6 m
+  velocity 0.0 m/s
+  acceleration -surface_pull(earth)
 body "Ball from 44.1 m"
-  x 44.1 m
-  v 0.0 m/s
-  a -surface_pull(earth)
+  place 44.1 m
+  velocity 0.0 m/s
+  acceleration -surface_pull(earth)
 
 rest "Ball from 4.9 m" from w1
 rest "Ball from 19.6 m" from w2

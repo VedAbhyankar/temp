@@ -11,13 +11,13 @@ step 0.0001 s
 collisions elastic
 
 body "Bowling ball"
-  x (0.0 m, 0.0 m)
-  v (5.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.0 m)
+  velocity (5.0 m/s, 0.0 m/s)
   mass 6.0 kg
   radius 0.11 m
 body Pin
-  x (1.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (1.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1.5 kg
   radius 0.06 m
 

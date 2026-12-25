@@ -285,7 +285,7 @@ def test_the_example_of_K2_prints_exactly(table):
         'scene "One push"\n'
         '\n'
         'body Cart\n'
-        '  x 0 m\n'
+        '  place 0 m\n'
         '  mass 20 kg\n'
         '\n'
         'force push on Cart = 200 N from 0 s to 2 s\n'
@@ -326,7 +326,7 @@ def test_the_statements_stand_in_the_groups_of_K5(table):
         'step 0.01 s\n'
         '\n'
         'body Ball\n'
-        '  x 20 m\n'
+        '  place 20 m\n'
         '\n'
         'force push on Ball = 2 N\n'
         '\n'
@@ -537,7 +537,7 @@ def test_a_comment_stays_with_its_statement_when_K5_moves_it(table):
     lines = write(program([stop, body]), table).splitlines()
     # the stop stands after the body's block, and L3 reads a comment before a dedent as that block's end comment, so
     # the stop's own comment is printed there, indented, to read back to the same text (see the tests of L3 below)
-    assert lines[2:] == ["# the ball", "body Ball", "  # where it starts", "  x 1 m", "  # the end", "", "stop at 3 s"]
+    assert lines[2:] == ["# the ball", "body Ball", "  # where it starts", "  place 1 m", "  # the end", "", "stop at 3 s"]
 
 
 def test_a_comment_before_a_block_stays_before_its_first_construct(table):
@@ -547,7 +547,7 @@ def test_a_comment_before_a_block_stays_before_its_first_construct(table):
         comments=("# the properties",),
     )))
     lines = write(program([body]), table).splitlines()
-    assert lines[2:] == ["body Ball", "  # the properties", "  x 1 m", "  mass 2 kg"]
+    assert lines[2:] == ["body Ball", "  # the properties", "  place 1 m", "  mass 2 kg"]
 
 
 def test_a_file_and_header_comment_stand_before_their_lines(table):
@@ -632,14 +632,14 @@ def test_print_of_parse_of_print_is_print_on_every_accepted_program(path, table)
 MOVED_AFTER_A_BLOCK = """scene "T"
 
 body Ball
-  x 1 m
+  place 1 m
   # waits on the first
 # waits on the second
 step 0.01 s
 # waits on the third
 body Pin
-  x 2 m
-  v 0 m/s
+  place 2 m
+  velocity 0 m/s
 # waits on the last
 stop at 3 s
 """
@@ -658,7 +658,7 @@ def test_a_comment_at_column_0_after_a_block_prints_as_the_blocks_end_comment_an
     lines = once.splitlines()
     first = lines.index("body Ball")
     assert lines[first:first + 6] == [
-        "body Ball", "  x 1 m", "  # waits on the first", "  # waits on the second", "  # waits on the third",
+        "body Ball", "  place 1 m", "  # waits on the first", "  # waits on the second", "  # waits on the third",
         "body Pin",
     ]
     assert lines[-3:] == ["  # waits on the last", "", "stop at 3 s"]
@@ -832,7 +832,7 @@ def test_a_block_property_that_is_a_slot_of_its_owner_takes_the_slots_order(slot
         construct("x", e(X(qty("0 m")))),
     ))
     assert write(program([stmt(cart)]), slot_table).splitlines()[-3:] == [
-        "body Cart", "  x 0 m", "  mass 20 kg"]
+        "body Cart", "  place 0 m", "  mass 20 kg"]
 
 
 def test_a_block_property_that_is_neither_a_slot_nor_a_row_is_refused(slot_table):

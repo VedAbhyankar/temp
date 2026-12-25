@@ -9,8 +9,8 @@ planet earth
 model error "the uniform field over the drop" 6.16556885098684e-05 m/s^2 +- 3.712330871310718e-13 m/s^2 by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
 
 body Ball
-  x (0.0, 20.0) m
-  v (0.0, 0.0) m/s
+  place (0.0, 20.0) m
+  velocity (0.0, 0.0) m/s
   mass 1.0 kg
 
 watch w1: Ball.y reaches 0.0 m

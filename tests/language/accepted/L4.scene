@@ -1,3 +1,3 @@
 scene "Example"
 body Ball
-  x 20 m
+  place 20 m

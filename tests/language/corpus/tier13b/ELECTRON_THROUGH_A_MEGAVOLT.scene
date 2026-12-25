@@ -10,8 +10,8 @@ step 1e-11 s
 relativity on
 
 body Electron
-  x (0.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 9.1093837139e-31 kg (9.109383705499997e-31 to 9.109383722300003e-31)
 
 force "e E" on Electron = (1.6021766339999998e-13 N (1.6021766339999996e-13 to 1.6021766340000003e-13), 0.0 N)

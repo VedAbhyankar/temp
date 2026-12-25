@@ -665,20 +665,9 @@ def continuum(world, scene=None):
     return lines
 
 
-CALCULATOR_TIERS = {  # decision A11.23: the body is a marker at rest; the figures are closed forms of the evidence
-    "14b": [("action", "the electron's Schrodinger action in V = -k e^2 / r (decision A11.22's density); its "
-                       "stationary states are the levels E_n = -R_inf h c / n^2"),
-            ("evidence", "the levels, the lines, the clouds and H2+ are closed forms of these states, read beside "
-                         "their datasets; the body at rest marks the atom")],
-    "14d": [("action", "none in t: an ensemble at equilibrium; its variational principle is the free energy "
-                       "F = E - T S at its least (Gibbs), with Bose's or Fermi's counting"),
-            ("evidence", "the black body, the condensate and the degenerate stars are closed forms of the ensembles; "
-                         "the body at rest marks the system")],
-    "14e": [("action", "none: a decay is a first-order rate law dN/dt = -lambda N, a Markov process with no L; a "
-                       "binding energy is the semi-empirical mass formula, a fitted model with its model error"),
-            ("evidence", "the decay chains, the binding energies and the Sun's core are closed forms; the body at "
-                         "rest marks the nucleus or the star")],
-}
+# GOAL.md withdraws the calculator world (decisions A11.23 and A12.4). The tiers whose law the general solver does not
+# run yet are listed with that law in docs/project/plans/general_solver_rework.md, section 2a.
+UNSOLVED_TIERS = ("14b", "14d", "14e", "16a", "16c", "17a", "17b", "17c", "17d", "18a", "18c", "18d", "19")
 
 
 def geodesic(world, scene=None):
@@ -1143,14 +1132,10 @@ def report(world, scene=None, names=None):
         sections.append(("Waves of matter on a plane (Schrodinger, or Newton below the tree's edge)",
                          wave_planes(world, scene)))
     stated = str(getattr(getattr(world.form, "tier", None), "stated", "") or "") if world.form is not None else ""
-    if stated in CALCULATOR_TIERS:  # decision A11.23: the worlds of a marker body, their figures in the evidence
-        sections.append(("The world's own theory", table.keys(CALCULATOR_TIERS[stated])))
-    from simulation.language import principles_late as late
-    if stated in late.ACTIONS:  # decisions A12.4 on: Tiers 16a to 19, the tier's action or its reason for none
-        sections.append(("The world's own theory", table.keys(late.ACTIONS[stated])))
-        found = late.edges(world, scene)
-        if found:
-            sections.append(("The tree's edges, read from the run", found))
+    if stated in UNSOLVED_TIERS:  # GOAL.md: the law of the tier is a work item of the solver, not a text
+        sections.append(("The general solver", table.keys([
+            ("law", "not run by the general solver yet: docs/project/plans/general_solver_rework.md, section 2a"),
+            ("figures", "the evidence lines of this world are checks; the solver does not compute them yet")])))
     if stated in ("15a", "15b", "15c", "15d"):  # decision A11.26: Newton's L as the geodesic action's leading term
         sections.append(("Gravity (the geodesic action)", geodesic(world, scene)))
     if scene is not None and getattr(getattr(scene, "moving_fields", None), "charges", None):  # decision A11.5
@@ -1900,7 +1885,7 @@ def _constraints(world):
     for particle in world.particles:
         if particle.held == "by":
             moving = _holds_t(particle.data.get("tree"))
-            rows.append(("holonomic", f"{particle.name}'s place_by", "moves with t (rheonomic): the motor does work, "
+            rows.append(("holonomic", f"{particle.name}'s place = r(q, t)", "moves with t (rheonomic): the motor does work, "
                          "h kept, not E" if moving else "fixed (scleronomic): no work"))
     return _table(("kind", "what", "effect"), rows) or table.keys([("none", "every particle is free")])
 
@@ -2016,7 +2001,7 @@ def drivers(world):
     found = []
     for particle in world.particles:
         if particle.held == "by" and _holds_t(particle.data.get("tree")):
-            found.append((f"motor of {particle.name}'s place_by (holds t)", particle.name))
+            found.append((f"motor of {particle.name}'s place = r(q, t) (holds t)", particle.name))
     for term in world.terms:
         if term.kind == "scheduled field":
             found.append((f"field switched at its moment ({term.label})", term.bodies[0]))
@@ -2205,7 +2190,7 @@ def _assumptions(world, groups=(), scene=None):
     if any(c.kind == "rod" for c in world.constraints):
         rows.append(("idealization", "-", "rod rigid: a push travels at once (infinite speed of sound)"))
     if any(p.held == "by" for p in world.particles):
-        rows.append(("idealization", "-", "place_by an ideal holonomic constraint: frictionless, no work in a "
+        rows.append(("idealization", "-", "place = r(q, t): an ideal holonomic constraint: frictionless, no work in a "
                                           "virtual displacement (d'Alembert)"))
     return _table(("kind", "id", "assumption"), rows)
 

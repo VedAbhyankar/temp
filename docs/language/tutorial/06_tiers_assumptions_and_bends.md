@@ -19,8 +19,8 @@ axes 2
 step 0.001 s
 
 body Ball
-  x (0.0, 0.0) m
-  v polar(20 m/s, 45 deg)
+  place (0.0, 0.0) m
+  velocity polar(20 m/s, 45 deg)
 
 stop at 1 s
 ```
@@ -28,9 +28,9 @@ stop at 1 s
 <!-- run: stage check 06_error_tier_too_low.scene -->
 ```console
 $ python tools/world.py stage check tests/language/tutorial/06_error_tier_too_low.scene
-tests/language/tutorial/06_error_tier_too_low.scene:5:6-6: error E502: this scene stands on Tier 0, and axes 2 needs Tier 1 (A1.14).
+tests/language/tutorial/06_error_tier_too_low.scene:5:6-6: error E502: this scene stands on Tier 0, and axes 2 needs Tier 1 (A1.14) (rule 6.1.1).
   help: write tier 1, or leave axes 2 out.
-tests/language/tutorial/06_error_tier_too_low.scene:10:5-25: error E502: this scene stands on Tier 0, and polar(20 m/s, 45 deg) needs Tier 1 (A1.14).
+tests/language/tutorial/06_error_tier_too_low.scene:10:12-32: error E502: this scene stands on Tier 0, and polar(20 m/s, 45 deg) needs Tier 1 (A1.14) (rule 6.1.1).
   help: write tier 1, or leave polar(20 m/s, 45 deg) out.
 tests/language/tutorial/06_error_tier_too_low.scene: 2 errors.
 ```
@@ -49,8 +49,8 @@ scene "A scene with only what it needs to say"
 axes 1
 
 body Cart
-  x 0.0 m
-  v 2.0 m/s
+  place 0.0 m
+  velocity 2.0 m/s
 
 stop at 3 s
 ```
@@ -111,8 +111,8 @@ planet earth
 model error "the uniform field over the drop" 6.16556885098684e-05 m/s^2 +- 3.712330871310718e-13 m/s^2 by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
 
 body Ball
-  x (0.0, 20.0) m
-  v (0.0, 0.0) m/s
+  place (0.0, 20.0) m
+  velocity (0.0, 0.0) m/s
   mass 1.0 kg
 
 watch w1: Ball.y reaches 0.0 m
@@ -147,9 +147,9 @@ axes 1
 step 0.001 s
 
 body Ball
-  x 0.0 m
-  v 14.7 m/s
-  a -surface_pull(earth)
+  place 0.0 m
+  velocity 14.7 m/s
+  acceleration -surface_pull(earth)
 
 stop at 1.5 s
 
@@ -184,9 +184,9 @@ axes 1
 step -0.001 s
 
 body Ball
-  x 11.009613896895736 m
-  v -0.0303350274908828 m/s
-  a -surface_pull(earth)
+  place 11.009613896895736 m
+  velocity -0.0303350274908828 m/s
+  acceleration -surface_pull(earth)
 
 stop at -1.5 s
 
@@ -231,7 +231,7 @@ bend A99.1 on
 axes 1
 
 body Ball
-  x 0.0 m
+  place 0.0 m
 
 stop at 1 s
 ```
@@ -239,7 +239,7 @@ stop at 1 s
 <!-- run: stage check 06_error_bend_not_one.scene -->
 ```console
 $ python tools/world.py stage check tests/language/tutorial/06_error_bend_not_one.scene
-tests/language/tutorial/06_error_bend_not_one.scene:5:6-10: error E503: A99.1 is no assumption a scene may bend.
+tests/language/tutorial/06_error_bend_not_one.scene:5:6-10: error E503: A99.1 is no assumption a scene may bend (rule 6.5.2).
   help: the bendable assumptions are A0.2, A0.8, A0.17, A0.44, A1.3, A1.5, ...; physics/assumptions/ lists each with its statement and its value.
 tests/language/tutorial/06_error_bend_not_one.scene: 1 errors.
 ```
@@ -257,7 +257,7 @@ bend A0.17 sideways
 axes 1
 
 body Ball
-  x 0.0 m
+  place 0.0 m
 
 stop at 1 s
 ```
@@ -265,7 +265,7 @@ stop at 1 s
 <!-- run: stage check 06_error_bend_value.scene -->
 ```console
 $ python tools/world.py stage check tests/language/tutorial/06_error_bend_value.scene
-tests/language/tutorial/06_error_bend_value.scene:5:12-19: error E504: the bend of A0.17 takes a word, one of forward or backward; found a word, sideways.
+tests/language/tutorial/06_error_bend_value.scene:5:12-19: error E504: the bend of A0.17 takes a word, one of forward or backward; found a word, sideways (rule 6.5.2).
   help: write A0.17's value as a word, one of forward or backward.
 tests/language/tutorial/06_error_bend_value.scene: 1 errors.
 ```
@@ -287,9 +287,9 @@ axes 1
 step -0.001 s
 
 body Ball
-  x 8.0 m
-  v 0.0 m/s
-  a -surface_pull(moon)
+  place 8.0 m
+  velocity 0.0 m/s
+  acceleration -surface_pull(moon)
 
 stop at -4 s
 
@@ -320,9 +320,9 @@ step 0.01 s
 integrator explicit_euler
 
 body Cart
-  x 0.0 m
-  v 2.0 m/s
-  a 0.0 m/s^2
+  place 0.0 m
+  velocity 2.0 m/s
+  acceleration 0.0 m/s^2
 
 stop at 3 s
 ```

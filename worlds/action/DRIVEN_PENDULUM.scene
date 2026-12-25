@@ -27,16 +27,16 @@ coordinate middle
 coordinate large
   start 2.5 rad
   rate 0 rad/s
-particle Small
+body Small
   mass bob
-  place_by (length * sin(small), -length * cos(small))
-particle Middle
+  place = (length * sin(small), -length * cos(small))
+body Middle
   mass bob
-  place_by (length * sin(middle), -length * cos(middle))
-particle Large
+  place = (length * sin(middle), -length * cos(middle))
+body Large
   mass bob
-  place_by (length * sin(large), -length * cos(large))
-hamiltonian kinetic p(small)^2 / (2 * inertia) + p(middle)^2 / (2 * inertia) + p(large)^2 / (2 * inertia)
-potential shake drive * sway
+  place = (length * sin(large), -length * cos(large))
+hamiltonian kinetic = p(small)^2 / (2 * inertia) + p(middle)^2 / (2 * inertia) + p(large)^2 / (2 * inertia)
+potential shake = drive * sway
 
 stop at 120 s

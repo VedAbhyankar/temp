@@ -1,2 +1,2 @@
-E413_switch_word.scene:2:12-17: error E413: collisions takes one of elastic, stick, contact and none; found bouncy.
+E413_switch_word.scene:2:12-17: error E413: collisions takes one of elastic, stick, contact and none; found bouncy (rule 5.5).
   help: write collisions elastic for a bounce that keeps the energy.

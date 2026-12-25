@@ -20,7 +20,7 @@ BROKEN = """scene "Broken"
 axes 2
 body Ball
   mass 1 kg
-  x (0, 20) m
+  place (0, 20) m
 stop when landing
 """
 
@@ -68,7 +68,7 @@ def test_a_refused_program_keeps_the_scene_and_names_the_error(window, tmp_path)
     broken.write_text(BROKEN, encoding="utf-8")
     assert not window.open_program(broken)
     assert window.scene is shown
-    assert window.last_error.startswith(f"{broken}:6:11-17: error E305: landing is no name this program declares.")
+    assert window.last_error.startswith(f"{broken}:6:11-17: error E305: landing is no name this program declares (rule 5.3).")
     assert "help: declare a watch landing." in window.last_error
 
 

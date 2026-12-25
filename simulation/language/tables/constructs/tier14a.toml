@@ -84,7 +84,7 @@ assumption = "A14a.20"
 calls = [
   { method = "set_hbar", args = { hbar = "value" } },
 ]
-example = "hbar 0.00162 J s"
+example = "bend A14a.20 0.00162 J s"
 
 [[construct]]
 word = "wave_plane"
@@ -106,7 +106,7 @@ calls = [
   { method = "add_wave_plane", args = { name = "name", mass = "mass", origin = "origin", size = "size", extent = "extent", horizon = "horizon", per_wavelength = "per_wavelength", tick = "tick", share = "share" } },
 ]
 example = '''
-wave_plane Ball
+wave_function_2d Ball
   mass 0.17 kg
   origin 0.0 m and 0.0 m
   size 1.2 m and 0.6 m
@@ -129,14 +129,14 @@ calls = [
   { method = "add_plane_wall", args = { name = "wave", low = "low", high = "high", height = "height" } },
 ]
 example = '''
-wave_plane Ball
+wave_function_2d Ball
   mass 0.17 kg
   origin 0.0 m and 0.0 m
   size 1.2 m and 0.6 m
   extent 0.06 m
   horizon 1.6 s
 
-plane_wall Ball
+barrier_2d Ball
   low 0.6 m and 0.0 m
   high 0.62 m and 0.17 m
   height 1.0 J
@@ -157,14 +157,14 @@ calls = [
   { method = "start_plane_packet", args = { name = "wave", centre = "centre", width = "width", momentum = "momentum" } },
 ]
 example = '''
-wave_plane Ball
+wave_function_2d Ball
   mass 0.17 kg
   origin 0.0 m and 0.0 m
   size 1.2 m and 0.6 m
   extent 0.06 m
   horizon 1.6 s
 
-plane_packet Ball
+packet_2d Ball
   centre 0.3 m and 0.2 m
   width 0.025 m
   momentum 0.085 kg m/s and 0.0 kg m/s

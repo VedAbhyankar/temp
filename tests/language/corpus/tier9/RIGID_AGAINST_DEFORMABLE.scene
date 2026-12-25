@@ -11,22 +11,22 @@ integrator velocity_verlet
 collisions elastic
 
 body "Rigid ball A"
-  x (-0.02501 m, 0.1 m)
-  v (1.0 m/s, 0.0 m/s)
+  place (-0.02501 m, 0.1 m)
+  velocity (1.0 m/s, 0.0 m/s)
   mass 0.0642 kg
   radius 0.0125 m
 body "Rigid ball B"
-  x (0.0 m, 0.1 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.1 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.0642 kg
   radius 0.0125 m
 body "Hertz ball A"
-  x (-0.02501 m, 0.05 m)
-  v (1.0 m/s, 0.0 m/s)
+  place (-0.02501 m, 0.05 m)
+  velocity (1.0 m/s, 0.0 m/s)
   mass 0.0642 kg
 body "Hertz ball B"
-  x (0.0 m, 0.05 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.05 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.0642 kg
 contact_spring "Hertz ball contact" on "Hertz ball A" and "Hertz ball B"
   reach 0.025 m
@@ -34,24 +34,24 @@ contact_spring "Hertz ball contact" on "Hertz ball A" and "Hertz ball B"
   modulus 109890000000.0 kg/(m s^2)
   radius 0.00625 m
 body "Short bar 1"
-  x (-0.12501 m, -0.05 m)
-  v (1.0 m/s, 0.0 m/s)
+  place (-0.12501 m, -0.05 m)
+  velocity (1.0 m/s, 0.0 m/s)
   mass 0.01 kg
 body "Short bar 2"
-  x (-0.10001000000000002 m (0.10000999999999997 to 0.10001000000000004), -0.05 m)
-  v (1.0 m/s, 0.0 m/s)
+  place (-0.10001000000000002 m (0.10000999999999997 to 0.10001000000000004), -0.05 m)
+  velocity (1.0 m/s, 0.0 m/s)
   mass 0.01 kg
 body "Short bar 3"
-  x (-0.07501000000000001 m (0.07500999999999997 to 0.07501000000000005), -0.05 m)
-  v (1.0 m/s, 0.0 m/s)
+  place (-0.07501000000000001 m (0.07500999999999997 to 0.07501000000000005), -0.05 m)
+  velocity (1.0 m/s, 0.0 m/s)
   mass 0.01 kg
 body "Short bar 4"
-  x (-0.05001 m (0.05000999999999996 to 0.050010000000000054), -0.05 m)
-  v (1.0 m/s, 0.0 m/s)
+  place (-0.05001 m (0.05000999999999996 to 0.050010000000000054), -0.05 m)
+  velocity (1.0 m/s, 0.0 m/s)
   mass 0.01 kg
 body "Short bar 5"
-  x (-0.025010000000000004 m (0.025009999999999963 to 0.025010000000000046), -0.05 m)
-  v (1.0 m/s, 0.0 m/s)
+  place (-0.025010000000000004 m (0.025009999999999963 to 0.025010000000000046), -0.05 m)
+  velocity (1.0 m/s, 0.0 m/s)
   mass 0.01 kg
 spring "Short bar spring 1" between "Short bar 1" and "Short bar 2"
   stiffness 399999999.99999994 kg/s^2 (399999999.9999996 to 400000000.00000036)
@@ -62,44 +62,44 @@ spring "Short bar spring 3" between "Short bar 3" and "Short bar 4"
 spring "Short bar spring 4" between "Short bar 4" and "Short bar 5"
   stiffness 399999999.99999994 kg/s^2 (399999999.9999996 to 400000000.00000036)
 body "Long bar 1"
-  x (0.0 m, -0.05 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, -0.05 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.01 kg
 body "Long bar 2"
-  x (0.025 m, -0.05 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.025 m, -0.05 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.01 kg
 body "Long bar 3"
-  x (0.05 m, -0.05 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.05 m, -0.05 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.01 kg
 body "Long bar 4"
-  x (0.07500000000000001 m (0.07499999999999998 to 0.07500000000000002), -0.05 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.07500000000000001 m (0.07499999999999998 to 0.07500000000000002), -0.05 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.01 kg
 body "Long bar 5"
-  x (0.1 m, -0.05 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.1 m, -0.05 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.01 kg
 body "Long bar 6"
-  x (0.125 m (0.12499999999999999 to 0.12500000000000003), -0.05 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.125 m (0.12499999999999999 to 0.12500000000000003), -0.05 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.01 kg
 body "Long bar 7"
-  x (0.15000000000000002 m (0.14999999999999997 to 0.15000000000000005), -0.05 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.15000000000000002 m (0.14999999999999997 to 0.15000000000000005), -0.05 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.01 kg
 body "Long bar 8"
-  x (0.17500000000000002 m (0.17499999999999996 to 0.17500000000000004), -0.05 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.17500000000000002 m (0.17499999999999996 to 0.17500000000000004), -0.05 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.01 kg
 body "Long bar 9"
-  x (0.2 m, -0.05 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.2 m, -0.05 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.01 kg
 body "Long bar 10"
-  x (0.225 m (0.22499999999999998 to 0.22500000000000006), -0.05 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.225 m (0.22499999999999998 to 0.22500000000000006), -0.05 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.01 kg
 spring "Long bar spring 1" between "Long bar 1" and "Long bar 2"
   stiffness 399999999.99999994 kg/s^2 (399999999.9999996 to 400000000.00000036)

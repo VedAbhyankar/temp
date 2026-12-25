@@ -11,8 +11,8 @@ step 0.0001 s
 planet earth
 
 body Ball
-  x (0.0 m, 20.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 20.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 2.0 kg
 
 watch w1: Ball.y reaches 0.0 m

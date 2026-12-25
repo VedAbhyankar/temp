@@ -3,16 +3,16 @@ run of the program in a world of the shot's own hbar (its `hbar` view line, A14a
 
 Each run is made once, before the film, and kept in run_<k>.json beside it (simulation/plane_readings.py). Where the
 tree's edge hbar t/(m L^2) is at or above the share, a ball is a wave on the grid: its |psi|^2 is drawn as a glowing
-height field over the felt, a mesh of lines across and along the table whose height and colour follow the density
+height field over the table, a mesh of lines across and along the table whose height and colour follow the density
 (the peak of the start's packet one height), and its <r> as a small bright mark with its path. Below the share the ball
 was handed to Newton at the start by the stated map (r = <r>, p = <p>): it is drawn as a lit sphere of a pool ball's
-size, with its path. The walls are drawn as blocks of light, their colour by their height against the ball's kinetic
+size, with its path. The walls are drawn as the outlines of their blocks, their colour by their height against the ball's kinetic
 energy (amber: taller than it many times over; cyan: a thin cushion that a wave may tunnel). Each run's panel gives
 hbar, the wavelength, the tree's edge and its decision, the grid, the norm and <H>'s drift, and the share each ball has
 put past the cushion beside the closed form of the barrier where it applies (a labelled estimate).
 
-Between two kept samples the density and the places are blended linearly (a picture). The glow, the bloom, the felt's
-grid and the mesh are pictures; the numbers are the runs'.
+Between two kept samples the density and the places are blended linearly (a picture). The mesh's spacing, the colours
+and the widths are pictures; no felt, bloom, grid or stars are drawn; the numbers are the runs'.
 """
 
 import math
@@ -33,6 +33,17 @@ BALL_RADIUS = 0.0286  # m, a pool ball's (World Pool-Billiard Association, 57.15
 BALL_COLOURS = [(1.0, 0.78, 0.30), (0.35, 0.85, 1.0)]
 FELT = (0.02, 0.11, 0.06)
 HARD, THIN = (1.0, 0.55, 0.18), (0.30, 0.95, 1.0)
+
+
+COMPUTED = [  # what each element of the frame is computed from, and what is a picture (the film's README)
+    ("|psi|^2 mesh", "the run: Schrodinger's equation on the grid at the shot's hbar (simulation/plane_readings.py); height "
+     "and colour by the density, scaled to the start's peak (a fifth of it at least)"),
+    ("<r> marks and paths", "the run's expectation values; a Newtonian ball's place from its run"),
+    ("Walls", "the run's potential blocks; amber or cyan by height against the ball's energy (a picture keyed to the run)"),
+    ("Panel numbers", "the runs' hbar, wavelength, tree's edge, norm and <H> drift, share past the cushion"),
+    ("Blending between kept samples", "picture: linear"),
+    ("Tone", "one exposure and Reinhard's curve; no bloom, depth of field, felt, grid, stars or grain"),
+]
 
 
 def to_scene(x, y, up=0.0):
@@ -113,32 +124,25 @@ class TableFilm:
     # --- the picture ----------------------------------------------------------------------------------------
 
     def table(self):
-        """The felt (rows of faint green light), the frame's rails and the walls as blocks of light."""
+        """The table's edge, the run's frame, as one thin line."""
         x0, y0, x1, y1 = self.frame_box
-        found = []
-        rows = 40
-        for k in range(rows + 1):
-            y = y0 + (y1 - y0) * k / rows
-            found.append([(to_scene(x0, y), 0.09, (*FELT, 0.6)), (to_scene(x1, y), 0.09, (*FELT, 0.6))])
-        rail = (0.55, 0.30, 0.14, 0.9)
+        rail = (0.55, 0.42, 0.30, 0.7)
         corners = [(x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0)]
-        found.append([(to_scene(x, y, 0.02), 0.07, rail) for x, y in corners])
-        return found
+        return [[(to_scene(x, y, 0.0), 0.025, rail) for x, y in corners]]
 
     def walls(self, head):
+        """Each wall of the run's potential as the outline of its block, the height drawn by its kind (amber: many times
+        the ball's energy; cyan: a thin cushion a wave may tunnel)."""
         found = []
         energy = next(iter(self.current.planes.values()))["samples"][0]["energy"]  # the ball's <H> at the start
         for x_low, y_low, x_high, y_high, height in head["walls"]:
             colour = HARD if height > 4.0 * energy else THIN
             top = 0.05 if height > 4.0 * energy else 0.03
-            strands = max(2, round((x_high - x_low) / 0.004))
-            for k in range(strands + 1):
-                x = x_low + (x_high - x_low) * k / strands
-                for up in (0.0, top):
-                    found.append([(to_scene(x, y_low, up), 0.02, (*colour, 0.3)),
-                                  (to_scene(x, y_high, up), 0.02, (*colour, 0.3))])
+            for up in (0.0, top):
+                ring = [(x_low, y_low), (x_high, y_low), (x_high, y_high), (x_low, y_high), (x_low, y_low)]
+                found.append([(to_scene(x, y, up), 0.018, (*colour, 0.6)) for x, y in ring])
             for x, y in ((x_low, y_low), (x_high, y_low), (x_low, y_high), (x_high, y_high)):
-                found.append([(to_scene(x, y, 0.0), 0.03, (*colour, 0.8)), (to_scene(x, y, top), 0.03, (*colour, 0.8))])
+                found.append([(to_scene(x, y, 0.0), 0.018, (*colour, 0.6)), (to_scene(x, y, top), 0.018, (*colour, 0.6))])
         return found
 
     def field(self, run, name, t, colour):
@@ -160,7 +164,7 @@ class TableFilm:
         def point(i, j):
             q = z[j][i]
             c = _mix(colour, (1.0, 1.0, 1.0), min(1.0, q * q))
-            return (to_scene(x0 + i * h, y0 + j * h, PEAK_HEIGHT * q + 0.002), 0.010 + 0.018 * q, (*c, 2.4 * q ** 1.5))
+            return (to_scene(x0 + i * h, y0 + j * h, PEAK_HEIGHT * q + 0.002), 0.008, (*c, 0.9 * q ** 1.5))
 
         found = []
         step = 1
@@ -197,10 +201,8 @@ class TableFilm:
                 x, y = run.place(name, clock)
                 spheres.append((*to_scene(x, y, 0.006), 0.06, 1.0, 1.0, 1.0, 3.0))
                 ribbons.append([(to_scene(px, py, 0.003), 0.012, (1.0, 1.0, 1.0, 0.55)) for px, py in path])
-        self.renderer.draw(camera, spheres, ribbons, ground=(-0.02, 0.5, (0.05, 0.09, 0.16), camera.target))
-        distance = camera.distance()
-        image = self.renderer.finish(focus=distance, range_=max(6.0, 0.9 * distance), bokeh=0.15, exposure=0.95,
-                                     bloom=0.55)
+        self.renderer.draw(camera, spheres, ribbons, ground=None)  # no floor or grid beyond the table's own felt
+        image = self.renderer.finish(exposure=render3d.FILM_EXPOSURE)  # one stated tone curve: no bloom, blur or grain
         return self.paint(image, time, run, clock, k)
 
     # --- the overlays ---------------------------------------------------------------------------------------

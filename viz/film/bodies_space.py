@@ -2,7 +2,7 @@
 the `space` shots of a program's film (simulation/language/film.py, read_view) in 3D with render3d.py.
 
 The run is made once, to the program's stop, before the first frame; each shot replays the charges' paths
-(simulation/charges.py, Charges.paths) at its clock, in the lab frame. Drawn: each loop as a glowing ring, each pole
+(simulation/charges.py, Charges.paths) at its clock, in the lab frame. Drawn: each loop as a thin copper ring where the run's source lies, each pole
 and magnet as a sphere, the lines of B traced through the scene's own field, each charge as a sphere with its path
 behind it, coloured by its fate in the mirror on its line of force (simulation/gyration_readings.py): held (blue),
 lost past a mirror (orange), outside the guiding centre's regime (violet, r_L / L_B above 0.3).
@@ -10,8 +10,8 @@ lost past a mirror (orange), outside the guiding centre's regime (violet, r_L / 
 A scene unit is SCALE / L metres, where L is the span of the sources. The scene's axis along which the sources are
 spread (z where they do not spread) is drawn across the screen. A shot's `plot Y over X` line draws an inset of
 every charge's Y over X up to the clock (the readings of film.PLOT_READINGS). Captions quote live readings,
-`{"Electron, 55°".mu}`, at the shot's clock. The numbers drawn are the run's; the glow, the bloom, the grid and the
-dashes along the lines of B are pictures.
+`{"Electron, 55°".mu}`, at the shot's clock. The numbers drawn are the run's. The colours of fate and the widths are
+pictures; no bloom, grid, stars or travelling dashes are drawn, and the frame is shown by one stated tone curve.
 """
 
 import bisect
@@ -38,6 +38,17 @@ ADIABATIC = 0.3  # r_L / L_B past which a charge is drawn as outside the guiding
 
 def _middles(vector):
     return tuple(float(c.value) for c in vector)
+
+
+COMPUTED = [  # what each element of the frame is computed from, and what is a picture (the film's README)
+    ("Paths of the charges", "the run: simulation/charges.py, the Lorentz force of the sources' field, integrated"),
+    ("Lines of B", "traced through the scene's own field (the sources' Biot-Savart sum) from fixed seeds"),
+    ("Coils, poles", "the run's sources at their places and radii"),
+    ("Colour of a charge", "picture keyed to a reading: its fate in the mirror (simulation/gyration_readings.py)"),
+    ("Inset plots", "the run's readings (film.PLOT_READINGS) up to the clock"),
+    ("Widths, colours, camera", "picture"),
+    ("Tone", "one exposure and Reinhard's curve; no bloom, depth of field, grid, stars or grain"),
+]
 
 
 class BodiesFilm:
@@ -275,11 +286,11 @@ class BodiesFilm:
         size = 0.0095 * SCALE
         for name in self.read:
             x, y, z = self.to_scene(self.place(name, t))
-            found.append((x, y, z, size, *self.fate[name], 3.2))
+            found.append((x, y, z, 0.7 * size, *self.fate[name], 1.6))
         for source in self.sources.values():
             if getattr(source, "kind", "") == "monopole":
                 x, y, z = self.to_scene(_middles(source.at))
-                found.append((x, y, z, 0.022 * SCALE, *POLE, 4.0))
+                found.append((x, y, z, 0.016 * SCALE, *POLE, 1.2))
             elif hasattr(source, "moment") and hasattr(source, "at"):
                 x, y, z = self.to_scene(_middles(source.at))
                 found.append((x, y, z, 0.018 * SCALE, 0.85, 0.85, 0.95, 1.5))
@@ -295,9 +306,8 @@ class BodiesFilm:
             n = len(pts)
             ribbon = []
             for k, p in enumerate(pts):
-                wave = 0.5 + 0.5 * math.cos(2.0 * math.pi * (k / 9.0 - phase))
                 fade = math.exp(-((math.sqrt(p[0] ** 2 + p[1] ** 2 + p[2] ** 2) / (0.9 * SCALE)) ** 4))
-                ribbon.append((p, 0.0018 * SCALE, (*B_LINE, (0.16 + 0.42 * wave ** 3) * fade)))
+                ribbon.append((p, 0.0010 * SCALE, (*B_LINE, 0.12 * fade)))  # a line of B, traced from the field: plain
             if n > 1:
                 found.append(ribbon)
         for name in self.read:
@@ -311,13 +321,13 @@ class BodiesFilm:
         e1 = _unit(_cross(n, u))
         e2 = _cross(n, e1)
         rings = []
-        for shift in (-0.012, 0.0, 0.012):
+        for shift in (0.0,):  # the loop's wire, where the run's source places it
             ring = []
             for k in range(97):
                 phi = 2.0 * math.pi * k / 96
                 x = tuple(c + shift * self.span * m + a * (math.cos(phi) * p + math.sin(phi) * q)
                           for c, m, p, q in zip(centre, n, e1, e2))  # fmt: skip
-                ring.append((self.to_scene(x), 0.006 * SCALE, (*COPPER, 0.9)))
+                ring.append((self.to_scene(x), 0.0028 * SCALE, (*COPPER, 0.5)))
             rings.append(ring)
         return rings
 
@@ -331,7 +341,7 @@ class BodiesFilm:
         places = places[::step] + ([places[-1]] if (len(places) - 1) % step else [])
         n = len(places)
         colour = self.fate[name]
-        return [[(p, 0.0032 * SCALE * (0.5 + 0.5 * j / (n - 1)), (*colour, 0.12 + 0.88 * (j / (n - 1)) ** 2))
+        return [[(p, 0.0014 * SCALE, (*colour, 0.15 + 0.6 * (j / (n - 1)) ** 2))  # the run's path, thin
                  for j, p in enumerate(places)]]  # fmt: skip
 
     # --- one frame --------------------------------------------------------------------------------------------
@@ -355,9 +365,9 @@ class BodiesFilm:
         clock = t0 + (t1 - t0) * u
         camera = self.camera(view, u, clock)
         view_matrix, proj = self.renderer.draw(camera, self.spheres(clock), self.ribbons(clock, 0.6 * time),
-                                               ground=(self.ground, 1.0, (0.06, 0.10, 0.24), camera.target))
+                                               ground=None)  # no floor or grid: the run's charges, coils and lines alone
         self.last_camera = camera
-        image = self.renderer.finish(focus=camera.distance(), range_=max(9.0, 0.7 * camera.distance()), bokeh=0.35)
+        image = self.renderer.finish(exposure=render3d.FILM_EXPOSURE)  # one stated tone curve: no bloom, blur or grain
         overlays = [("badge", self.badge_lines(clock))]
         if k == 0 or (shot["clock"][1] - shot["clock"][0]) < 1e-15:
             overlays += self.labels(view_matrix, proj, clock, u, smooth(time - TITLE_SECONDS))

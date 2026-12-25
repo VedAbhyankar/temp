@@ -7,14 +7,14 @@ collisions elastic
 body "Cue ball"
   mass 0.17 kg
   radius 0.0285 m
-  x (0.0, 0.0) m
-  v (2.0, 0.0) m/s
+  place (0.0, 0.0) m
+  velocity (2.0, 0.0) m/s
 
 body "Object ball"
   mass 0.17 kg
   radius 0.0285 m
-  x (0.1456, 0.0342) m
-  v (0.0, 0.0) m/s
+  place (0.1456, 0.0342) m
+  velocity (0.0, 0.0) m/s
 
 stop at 0.15 s
 

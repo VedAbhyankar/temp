@@ -1,2 +1,2 @@
-E704_no_such_param.scene:2:20-23: error E704: earth has no param mass.
+E704_no_such_param.scene:2:20-23: error E704: earth has no param mass (rule 6.1.4).
   help: use one of the part's params: place, radius.

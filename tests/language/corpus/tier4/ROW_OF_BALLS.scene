@@ -11,28 +11,28 @@ step 0.0001 s
 collisions elastic
 
 body "Ball 1"
-  x (0.0 m, 0.0 m)
-  v (1.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.0 m)
+  velocity (1.0 m/s, 0.0 m/s)
   mass 0.1 kg
   radius 0.0125 m
 body "Ball 2"
-  x (0.1 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.1 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.1 kg
   radius 0.0125 m
 body "Ball 3"
-  x (0.2 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.2 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.1 kg
   radius 0.0125 m
 body "Ball 4"
-  x (0.3 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.3 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.1 kg
   radius 0.0125 m
 body "Ball 5"
-  x (0.4 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.4 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.1 kg
   radius 0.0125 m
 

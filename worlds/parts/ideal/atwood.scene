@@ -14,12 +14,12 @@ param radius = 0.1 m in [0.02 m, 0.5 m]
 coordinate drop
   start 0 m
   rate 0 m/s
-particle Left
+body Left
   mass m_left
-  place_by (-radius, -1 m + drop)
-particle Right
+  place = (-radius, -1 m + drop)
+body Right
   mass m_right
-  place_by (radius, -1 m - drop)
+  place = (radius, -1 m - drop)
 
 idealization massless_string
   edge string_mass

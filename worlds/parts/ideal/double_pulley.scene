@@ -17,12 +17,12 @@ param radius = 0.05 m in [0.02 m, 0.5 m]
 coordinate lift
   start 0 m
   rate 0 m/s
-particle Load
+body Load
   mass m_load
-  place_by (-2 * radius, lift - 1 m)
-particle Counter
+  place = (-2 * radius, lift - 1 m)
+body Counter
   mass m_counter
-  place_by (radius, -0.5 m - 2 * lift)
+  place = (radius, -0.5 m - 2 * lift)
 
 idealization massless_pulleys
   edge pulley_inertia

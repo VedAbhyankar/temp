@@ -10,13 +10,13 @@ step 21600.0 s
 relativity on
 
 body Ship
-  x (0.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
-  a (9.82022 m/s^2, 0.0 m/s^2)
+  place (0.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
+  acceleration (9.82022 m/s^2, 0.0 m/s^2)
 body Earth
-  x (0.0 m, 100000000000000.0 m)
-  v (0.0 m/s, 0.0 m/s)
-  a (0.0 m/s^2, 0.0 m/s^2)
+  place (0.0 m, 100000000000000.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
+  acceleration (0.0 m/s^2, 0.0 m/s^2)
 
 watch w1: Ship.proper_time reaches 15778800.0 s
 

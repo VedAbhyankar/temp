@@ -5,7 +5,7 @@ planet earth
 
 body Ball
   mass 1 kg
-  x (0, 20) m
+  place (0, 20) m
 
 watch landing: Ball.y reaches 0 m
 ask fall = 20 m - Ball.y at 1 s as "the fall in the first second"

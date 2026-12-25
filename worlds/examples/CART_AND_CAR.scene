@@ -5,13 +5,13 @@ step 0.0005 s
 
 body Cart
   mass 20.0 kg
-  x (0.0, 0.0) m
-  v (0.0, 0.0) m/s
+  place (0.0, 0.0) m
+  velocity (0.0, 0.0) m/s
 
 body Car
   mass 1000.0 kg
-  x (0.0, 4.0) m
-  v (0.0, 0.0) m/s
+  place (0.0, 4.0) m
+  velocity (0.0, 0.0) m/s
 
 force push on Cart = (200.0, 0.0) N from 0 s to 2.0 s
 force push on Car = (200.0, 0.0) N from 0 s to 2.0 s

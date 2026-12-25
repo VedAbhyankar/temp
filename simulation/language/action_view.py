@@ -188,7 +188,7 @@ def _theory(world):
 
 def _coordinates(world, groups):
     held = {"": "free", "rule": "by a constraint", "path": "prescribed path, 0 dof", "rate": "rate law, outside L",
-            "static": "held still, 0 dof", "by": "place_by, 0 dof", "rocket": "rocket, engine",
+            "static": "held still, 0 dof", "by": "place = r(q, t), 0 dof", "rocket": "rocket, engine",
             "spin": "orientation in SO(3)"}
     rows = []
     for p in world.particles:
@@ -292,7 +292,7 @@ def _constraints(world):
             rows.append((c.kind, ", ".join(c.bodies) or "-", _short(c.label, 72)))
     for p in world.particles:
         if p.held == "by":
-            rows.append(("place_by", p.name, "eliminated: the place is a function of the coordinates and t"))
+            rows.append(("place =", p.name, "eliminated: the place is a function of the coordinates and t"))
     for n in world.nonvariational:
         if n.kind in ("impact law", "contact law"):
             rows.append(("unilateral", "g(q) >= 0", f"{n.kind}: Newton's restitution at the event, fitted"))

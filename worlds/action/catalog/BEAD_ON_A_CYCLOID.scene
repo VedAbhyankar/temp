@@ -12,8 +12,8 @@ theory newtonian
 coordinate theta
   start 2 rad
   rate 0 rad/s
-particle Bead
+body Bead
   mass 1 kg
-  place_by (0.5 m * (theta / 1 rad + sin(theta)), 0.5 m * (1 - cos(theta)))
+  place = (0.5 m * (theta / 1 rad + sin(theta)), 0.5 m * (1 - cos(theta)))
 
 stop at 2 s

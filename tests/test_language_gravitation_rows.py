@@ -23,10 +23,10 @@ step 10 s
 theory {theory}
 {extra}gravitation on
 {reach}
-particle Star
+body Star
   mass 2.8e30 kg
-  place_by (0 m, 0 m, 0 m)
-particle Probe
+  place = (0 m, 0 m, 0 m)
+body Probe
   mass 1000 kg
   place ({x} m, 2e8 m, 0 m)
   velocity (-700000 m/s, 0 m/s, 0 m/s)

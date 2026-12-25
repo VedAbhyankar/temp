@@ -2,7 +2,7 @@
 
 Once a scene has a body with a mass, the Readings gain an Energy tab and the
 graphs an Energy tab. For the selected body the panel gives its kinetic,
-potential and mechanical energy now, the work each force and its weight have
+potential and = mechanical energy now, the work each force and its weight have
 done beside its kinetic energy's change and the verdict on the two, and the
 power of each force now: every number the readings' own, written with J and
 W. The energy graph draws the readings' energy history, and its starting

@@ -1,4 +1,4 @@
 scene "Example"
 tier 13c
 body Ball
-  x (0, 0) m
+  place (0, 0) m

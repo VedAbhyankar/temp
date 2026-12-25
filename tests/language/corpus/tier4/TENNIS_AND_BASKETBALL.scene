@@ -11,13 +11,13 @@ step 0.0001 s
 collisions elastic
 
 body "Tennis ball"
-  x (0.0 m, 0.0 m)
-  v (10.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.0 m)
+  velocity (10.0 m/s, 0.0 m/s)
   mass 0.06 kg
   radius 0.033 m
 body Basketball
-  x (1.0 m, 0.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (1.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.54 kg
   radius 0.116 m
 

@@ -17,18 +17,18 @@ param stiffness = 2000 N/m in [100 N/m, 1000000 N/m]
 coordinate fed
   start start
   rate speed
-particle Link1
+body Link1
   mass mass / 4
-  place_by (smaller(fed, 0 m), 0 m - larger(fed, 0 m))
-particle Link2
+  place = (smaller(fed, 0 m), 0 m - larger(fed, 0 m))
+body Link2
   mass mass / 4
-  place_by (smaller(fed - length / 4, 0 m), 0 m - larger(fed - length / 4, 0 m))
-particle Link3
+  place = (smaller(fed - length / 4, 0 m), 0 m - larger(fed - length / 4, 0 m))
+body Link3
   mass mass / 4
-  place_by (smaller(fed - length / 2, 0 m), 0 m - larger(fed - length / 2, 0 m))
-particle Link4
+  place = (smaller(fed - length / 2, 0 m), 0 m - larger(fed - length / 2, 0 m))
+body Link4
   mass mass / 4
-  place_by (smaller(fed - 3 * length / 4, 0 m), 0 m - larger(fed - 3 * length / 4, 0 m))
+  place = (smaller(fed - 3 * length / 4, 0 m), 0 m - larger(fed - 3 * length / 4, 0 m))
 
 idealization links
   edge chain_links

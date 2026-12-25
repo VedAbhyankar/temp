@@ -27,6 +27,6 @@ def test_every_program_of_the_folder_names_a_catalogue_kind():
 def test_a_coordinate_whose_rate_is_not_in_its_unit_per_second_is_e449():
     text = ("scene \"r\"\ntier 10\naxes 2\nstep 0.001 s\ntheory newtonian\n"
             "coordinate r\n  start 1 m\n  rate 0 rad/s\n"
-            "particle Bob\n  mass 1 kg\n  place_by (r, 0 m)\nstop at 0.01 s\n")
+            "body Bob\n  mass 1 kg\n  place = (r, 0 m)\nstop at 0.01 s\n")
     checked = pipeline.check(text, file="r.scene")
     assert "E449" in {error.code for error in checked.errors}

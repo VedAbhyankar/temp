@@ -155,8 +155,7 @@ def readme_text(script_name, command, film, result, scene, preset, scene_text=No
     for layout in layouts:
         lines += [f"- {note}" for note in LAYOUT_NOTES[layout]]
     lines += [
-        "- Glow, bloom and tint illustrate: a glow marks a body, a tint a sign. The numbers in "
-        "the readouts and the axes are the simulation's readings, with their units.",
+        "- The numbers in the readouts and the axes are the simulation's readings, with their units.",
         "",
         "## Readings at the end",
         "",

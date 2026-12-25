@@ -17,10 +17,10 @@ anchor Wall
 coordinate stretch
   start pull
   rate 0 m/s
-particle Load
+body Load
   mass mass
-  place_by (rest + stretch, 0 m)
-potential spring 1 / 2 * stiffness * stretch^2
+  place = (rest + stretch, 0 m)
+potential spring = 1 / 2 * stiffness * stretch^2
 
 idealization massless
   edge spring_mass

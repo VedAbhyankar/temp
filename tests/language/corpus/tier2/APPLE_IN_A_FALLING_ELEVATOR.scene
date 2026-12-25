@@ -11,12 +11,12 @@ step 0.001 s
 planet earth
 
 body Elevator
-  x (0.0 m, 100.0 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 100.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1000.0 kg
 body Apple
-  x (0.0 m, 101.5 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 101.5 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.2 kg
 
 frame Elevator turning off

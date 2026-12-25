@@ -227,7 +227,7 @@ Newton's mechanics is the new mechanics at low speed, and its error at any speed
 Newton's shares of error against the speed over c, on logarithmic axes: γ − 1, the share by which his speed and his clock depart (solid), and the share of the kinetic energy his ½ m v² leaves out (dashed). Both fall as β² at low speed. The dots mark a car at 30 m/s, the Earth in its orbit, a GPS satellite (unlabelled, just above the Earth) and the opening's electron at 1 MeV; the dotted level line marks one part in a thousand.
 :::
 
-At low speed the shares fall as β², and the remainder can be bounded. Write x = β² = v²/c² and f(x) = (1 − x)^{−1/2} = γ. Taylor's theorem with Lagrange's remainder, proved from Rolle's theorem in {{ref:ch:3}}, gives for 0 ≤ x < 1 a ξ between 0 and x with
+At low speed the shares fall as β², and the remainder can be bounded. Write x = β² = v²/c² and f(x) = (1 − x)^{−1/2} = γ. Taylor's theorem with Lagrange's remainder, proved from Rolle's theorem in the chapter on space, gives for 0 ≤ x < 1 a ξ between 0 and x with
 
 f(x) = f(0) + f′(0) x + ½ f″(ξ) x²,  f′(x) = ½ (1 − x)^{−3/2},  f″(x) = ¾ (1 − x)^{−5/2},
 
@@ -254,7 +254,7 @@ It is not what the satellites' clocks do. The first caesium clock in orbit, on t
 A GPS clock's rate against a clock on the ground, in microseconds a day, in Ashby's parts: the loss to the satellite's speed (amber), the gain from its height (green), and the whole gain (blue), for which the satellites' clocks are set slow before launch.
 :::
 
-Nothing in the clocks and rulers of {{ref:ch:23}}, which concern frames in steady motion, says why height should change the rate of a clock. The equality of the two masses that {{ref:ch:4}} measured, the inertial mass of {{ref:sec:momentum}} and the gravitational mass of {{ref:ch:7}}, makes a freely falling frame one in which gravitation cannot be felt; Einstein took that equality, in 1907, as the clue that gravitation acts on time.[@einstein1907] How a clock's rate depends on where it stands in a gravitational field, and what that dependence does to the shape of spacetime, is the question that opens the next part.
+Nothing in the clocks and rulers of {{ref:ch:23}}, which concern frames in steady motion, says why height should change the rate of a clock. The equality of the two masses that the chapter on force and mass measured, the inertial mass of {{ref:sec:momentum}} and the gravitational mass of {{ref:ch:7}}, makes a freely falling frame one in which gravitation cannot be felt; Einstein took that equality, in 1907, as the clue that gravitation acts on time.[@einstein1907] How a clock's rate depends on where it stands in a gravitational field, and what that dependence does to the shape of spacetime, is the question that opens the next part.
 
 ::: sim
 [A GPS clock loses 7.2 μs a day to its speed](preset:GPS_CLOCK) runs a satellite clock for a day of 86 400 s and reads its lag behind the scene's clock as {{eval:number(ch24.gps_run().value * 1e6, 5)}} ± {{eval:number(ch24.gps_run().radius * 1e6, 2)}} μs, a range that holds the speed's loss, {{eval:number(ch24.gps_loss()[1].value * 1e6, 5)}} μs. The height's part is general relativity's, outside Tier 13b, and the scene names it as left out (A13.29); its evidence rows set NTS-2's rate beside the speed alone, beside the speed with the height's part for a sphere added ({{eval:number(ch24.nts2()[2], 4)}} parts in 10¹²), and beside Ashby's quoted prediction. Hafele and Keating's figures and Ashby's are records of `simulation/datasets/relativity.py`.

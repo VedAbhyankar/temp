@@ -10,8 +10,8 @@ axes 2
 step 0.001 s
 
 body Probe
-  x (0.0 m, 0.0 m)
-  v (10.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.0 m)
+  velocity (10.0 m/s, 0.0 m/s)
   mass 1.0 kg
 
 force push on Probe = (0.0 N, 2.0 N) from 2.0 s to 7.0 s

@@ -9,25 +9,25 @@ axes 2
 step 2.5e-10 s
 field_formulation retarded
 
-moving_charge upper
+body upper
   charge 1e-07 C
   motion oscillating
   place (0.0 m, 0.005 m (exactly))
   amplitude (0.005 m (exactly), 0.0 m)
   angular_frequency 628318530.7179586 rad/s (exactly)
-moving_charge lower
+body lower
   charge -1e-07 C
   motion oscillating
   place (0.0 m, -0.005 m (exactly))
   amplitude (-0.005 m (exactly), 0.0 m)
   angular_frequency 628318530.7179586 rad/s (exactly)
-moving_charge watcher
+body watcher
   charge 1e-09 C
   motion rest
   place (0.0 m, 10.0 m)
 body Watcher
-  x (0.0 m, 10.0 m)
-  v (0.0 m/s, 0.0 m/s)
-  a (0.0 m/s^2, 0.0 m/s^2)
+  place (0.0 m, 10.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
+  acceleration (0.0 m/s^2, 0.0 m/s^2)
 
 stop at 5e-08 s

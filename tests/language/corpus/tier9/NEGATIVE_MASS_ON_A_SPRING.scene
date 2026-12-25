@@ -12,15 +12,15 @@ step 0.0001 s
 integrator velocity_verlet
 
 body "Positive block"
-  x (1.001 m, 0.5 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (1.001 m, 0.5 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
 spring "Positive block's spring" between "Positive block" and anchor to (0.0 m, 0.5 m)
   stiffness 100.0 kg/s^2
   rest_length 1.0 m
 body "Negative block"
-  x (1.001 m, -0.5 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (1.001 m, -0.5 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass -1.0 kg
 spring "Negative block's spring" between "Negative block" and anchor to (0.0 m, -0.5 m)
   stiffness 100.0 kg/s^2

@@ -13,8 +13,8 @@ planet earth
 
 body Visitor
   drag 0.001 kg/s
-  x (-300000000.0 m, 100000000.0 m)
-  v (2000.0 m/s, 0.0 m/s)
+  place (-300000000.0 m, 100000000.0 m)
+  velocity (2000.0 m/s, 0.0 m/s)
   mass 1000.0 kg
 
 stop at 600000.0 s

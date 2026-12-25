@@ -14,56 +14,56 @@ solver tier_8
 static "Follow cloth"
   shape box 4.0 m by 0.1 m
   surface cloth
-  x (0.0 m, 0.35000000000000003 m (0.3499999999999999 to 0.3500000000000001))
+  place (0.0 m, 0.35000000000000003 m (0.3499999999999999 to 0.3500000000000001))
 body "Follow cue ball"
   shape ball 0.028575 m
-  omega -52.493438320209975 rad/s (52.49343832020996 to 52.49343832020999)
+  angular_velocity -52.493438320209975 rad/s (52.49343832020996 to 52.49343832020999)
   surface ball
-  x (-0.06 m, 0.42857500000000004 m (0.42857499999999993 to 0.4285750000000001))
-  v (1.5 m/s, 0.0 m/s)
+  place (-0.06 m, 0.42857500000000004 m (0.42857499999999993 to 0.4285750000000001))
+  velocity (1.5 m/s, 0.0 m/s)
   mass 0.17 kg
 body "Follow object ball"
   shape ball 0.028575 m
-  omega 0.0 rad/s
+  angular_velocity 0.0 rad/s
   surface ball
-  x (0.0 m, 0.42857500000000004 m (0.42857499999999993 to 0.4285750000000001))
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.42857500000000004 m (0.42857499999999993 to 0.4285750000000001))
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.17 kg
 static "Stun cloth"
   shape box 4.0 m by 0.1 m
   surface cloth
-  x (0.0 m, 0.15000000000000002 m (0.14999999999999997 to 0.15000000000000005))
+  place (0.0 m, 0.15000000000000002 m (0.14999999999999997 to 0.15000000000000005))
 body "Stun cue ball"
   shape ball 0.028575 m
-  omega 0.0 rad/s
+  angular_velocity 0.0 rad/s
   surface ball
-  x (-0.06 m, 0.228575 m (0.22857499999999997 to 0.22857500000000006))
-  v (1.5 m/s, 0.0 m/s)
+  place (-0.06 m, 0.228575 m (0.22857499999999997 to 0.22857500000000006))
+  velocity (1.5 m/s, 0.0 m/s)
   mass 0.17 kg
 body "Stun object ball"
   shape ball 0.028575 m
-  omega 0.0 rad/s
+  angular_velocity 0.0 rad/s
   surface ball
-  x (0.0 m, 0.228575 m (0.22857499999999997 to 0.22857500000000006))
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.228575 m (0.22857499999999997 to 0.22857500000000006))
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.17 kg
 static "Draw cloth"
   shape box 4.0 m by 0.1 m
   surface cloth
-  x (0.0 m, -0.05 m)
+  place (0.0 m, -0.05 m)
 body "Draw cue ball"
   shape ball 0.028575 m
-  omega 52.493438320209975 rad/s (52.49343832020996 to 52.49343832020999)
+  angular_velocity 52.493438320209975 rad/s (52.49343832020996 to 52.49343832020999)
   surface ball
-  x (-0.06 m, 0.028575 m)
-  v (1.5 m/s, 0.0 m/s)
+  place (-0.06 m, 0.028575 m)
+  velocity (1.5 m/s, 0.0 m/s)
   mass 0.17 kg
 body "Draw object ball"
   shape ball 0.028575 m
-  omega 0.0 rad/s
+  angular_velocity 0.0 rad/s
   surface ball
-  x (0.0 m, 0.028575 m)
-  v (0.0 m/s, 0.0 m/s)
+  place (0.0 m, 0.028575 m)
+  velocity (0.0 m/s, 0.0 m/s)
   mass 0.17 kg
 
 restitution 0.0

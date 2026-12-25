@@ -8,9 +8,9 @@ axes 2
 step 0.001 s
 
 body Ball
-  x (0.0, 0.0) m
-  v polar(20 m/s, elevation)
-  a (0.0 m/s^2, -surface_pull(earth))
+  place (0.0, 0.0) m
+  velocity polar(20 m/s, elevation)
+  acceleration (0.0 m/s^2, -surface_pull(earth))
 
 watch landing: Ball.y reaches 0.0 m
 

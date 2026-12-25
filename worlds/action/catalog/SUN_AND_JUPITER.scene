@@ -22,9 +22,9 @@ coordinate x
 coordinate y
   start 6.74e11 m
   rate 0 m/s
-particle Body
+body Body
   mass 1 kg
-  place_by (x, y)
-potential pulls 1 kg * (gm_sun / sqrt((x + share * apart)^2 + y^2) + gm_jupiter / sqrt((x - (1 - share) * apart)^2 + y^2)) * (-1)
+  place = (x, y)
+potential pulls = 1 kg * (gm_sun / sqrt((x + share * apart)^2 + y^2) + gm_jupiter / sqrt((x - (1 - share) * apart)^2 + y^2)) * (-1)
 
 stop at 1000000 s
