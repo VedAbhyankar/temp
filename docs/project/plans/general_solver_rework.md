@@ -102,7 +102,7 @@ Each line is work to implement in the general path (section 4). It is no longer 
 | 18d | the growth equation stated | N-body and fluid evolution of matter in the expanding background (the general gravity and fluid paths on a comoving grid) |
 | 19 | Lane-Emden as an Euler-Lagrange equation; Eddington and the atmosphere "none" | stellar structure and evolution solved from hydrostatic balance, transport, an equation of state and nuclear rates, for any mass and composition |
 
-## 3. The core to keep, to generalise, and to demote
+## 3. The core to keep, to generalise, and the plug-and-play layer over it
 
 ### Keep as the core
 
@@ -132,16 +132,23 @@ Each line is work to implement in the general path (section 4). It is no longer 
 6. Equilibrium and rates. A general free-energy minimizer and a general rate-equation integrator, each taking
    the world's stated spectrum or reactions.
 
-### Demote to examples and checks
+### Keep as the plug-and-play layer, opt-in over the solver
 
-- The 12 kinds of `physics/analytical/catalog.py`: each becomes a `.scene` program in the action rows; the `system
-  <name> <kind>` row stays as sugar that expands to those rows.
-- Calculator worlds (14b, 14d, 14e, 16a to 19): rewritten as worlds run through the general path; the closed forms
-  move into the checks printed beside the run.
-- Named flows of `physics/continuum/` and named potentials of the wave function: become examples of the general
-  fluid and Schrodinger solvers.
-- Presets: kept, each a program through the general path with its historical figure as a check (GOAL.md,
-  principle 6). A preset whose figure comes from a formula the engine does not run is marked as such until it runs.
+The owner (2026-12-25): "the plug and play physics is fine. it gives a control over granularity especially if its
+to be dual used as a pedagogical tool. but the default most general system or setting has to be the physics solver".
+The constructs, named systems and presets stay. A world that chooses none of them runs through the solver; a world
+that chooses one gets that specialisation, with its limit and model error stated beside the run. The changes below
+move each piece from being the only route to being an opt-in route over the solver.
+
+
+- The 12 kinds of `physics/analytical/catalog.py`: each also written as a `.scene` program in the action rows; the
+  `system <name> <kind>` row stays as a plug-and-play choice that expands to those rows.
+- Calculator worlds (14b, 14d, 14e, 16a to 19): the default becomes a world run through the general path; the closed
+  forms stay as an opt-in quick reading and as the checks printed beside the run.
+- Named flows of `physics/continuum/` and named potentials of the wave function: kept as plug-and-play choices
+  that set up the general fluid and Schrodinger solvers.
+- Presets: kept as opt-in specialisations, each a program through the general path with its historical figure as a
+  check (GOAL.md, principle 6). A preset whose figure comes from a formula the engine does not run is marked as such until it runs.
 
 ## 4. Order
 
@@ -163,8 +170,8 @@ the same world within ranges).
    14e, 17c, 18c, 19's atmosphere through them.
 7. Quantum fields beyond the lattice samplers. Amplitudes from densities (17b, 17d), the renormalization-group
    flow from derived beta functions. This is the longest stage and gets its own plan when stage 6 lands.
-8. The language's menu retired. Each fixed construct row becomes sugar over the general rows or is kept only as
-   a reading. The principles report reads the run. It imports no preset module.
+8. The language's default turned over. A program with laws and no construct runs through the solver; each fixed
+   construct row stays as a plug-and-play choice that expands to the general rows or names its limit. The principles report reads the run. It imports no preset module.
 
 ## 5. How the work is judged
 

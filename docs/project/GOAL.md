@@ -15,15 +15,26 @@ this file wins. The owner may overrule it.
 
 > "if physics defines it and is known then you implement it"
 
+> "the plug and play physics is fine. it gives a control over granularity especially if its to be dual used as a
+> pedagogical tool. but the default most general system or setting has to be the physics solver if that makes sense.
+> work accordingly"
+
 Read plainly: the engine takes a world (its bodies, fields and matter, their starting state, and the laws that hold
 in it) and computes what that world does. It does this for worlds nobody has run before, with any number of bodies
 and fields, from the laws themselves. Known experiments are how the engine is checked. They do not decide what it is built to do.
 
+The engine has two layers. The general solver is the base and the default: a world that chooses nothing else is
+computed from its laws by the general path. Over it sits the plug-and-play layer, the named constructs, systems and
+presets (`system Pendulum pendulum`, `add_gas`, a planet's field, a preset of Tier 5). That layer stays. It gives
+control over the level of detail and serves the book and the sandbox as a teaching tool. Each of its pieces is an
+opt-in specialisation over the solver, chosen by the world.
+
 ## What the goal rules out
 
 - A capability that exists only as a preset, a named case or a calculator for one known result. A world kind that
-  can only be picked from a list (`system Pendulum pendulum`, `add_spin_lattice`, `add_universe`) is a convenience
-  at best; the same world must also be writable from its laws.
+  can only be picked from a list (`system Pendulum pendulum`, `add_spin_lattice`, `add_universe`) is welcome as a
+  plug-and-play piece, but the same world must also be writable from its laws and computed by the solver.
+- A plug-and-play piece as the default. Where a world states its laws and chooses no construct, the solver runs it.
 - A "calculator world": a marker body at rest whose figures are closed forms of the expected result
   (decisions A11.23 and A12.4 of `plans/action_language.md`).
 - A theory whose action or field equations are written down as text and then not used. The rule "the world's own
@@ -53,8 +64,11 @@ and fields, from the laws themselves. Known experiments are how the engine is ch
    right-hand side assembled from its terms, stepped by one integrator chosen for the world. Subsystems that need
    different steps (a stiff field and slow bodies) are split by a named, analysed operator splitting. A separate
    hard-wired stepper for each kind of thing is not the design.
-6. Presets are examples. A preset is a world written in the language, with its own initial conditions, that runs
-   through the general path. Its closed form or historical figure is a check printed beside the run. A preset never
+6. The solver is the default; plug-and-play pieces are opt-in. A named construct, system or preset specialises the
+   solver to a level of detail the world chooses (a rigid body, a uniform field, a lumped circuit, a named potential),
+   for control and for teaching. Each states the limit it takes and its model error against the solver, and where it
+   can, it expands to the solver's own rows. A preset is a world written in the language, with its own initial
+   conditions, that runs through the general path, with or without such pieces. Its closed form or historical figure is a check printed beside the run. A preset never
    holds physics the engine does not have.
 7. Known experiments are checks. They are not targets. An experiment the engine reproduces from the laws is evidence that
    the laws are implemented right. Its numbers are compared in standard uncertainties, as the project already does.
@@ -85,7 +99,8 @@ The tiers, the book, the rigour sweep, the language and the sandbox stay. What c
 - "Every tier starts with a failing test" (CLAUDE.md rule 4) becomes: every tier starts from a world the solver
   cannot compute, written down, and ends with the general path computing it. A test that encodes it is welcome; the
   test is not the deliverable.
-- Presets for every scenario stays for the reader's sake, as examples of the general path (principle 6).
+- Presets for every scenario stays, as opt-in specialisations over the solver and for the reader's sake
+  (principle 6).
 - The action is stated or the reason for none (A11.23, A12.4) is withdrawn (principle 8).
 
 ## How to tell whether a change serves the goal
