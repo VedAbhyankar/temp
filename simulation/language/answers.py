@@ -162,8 +162,9 @@ def _value(run, question):
             occurrence = _occurrence(run, args["event"].name, 1)
             return _hull(run, of, _span_of(occurrence), occurrence), label
         found = run.names.get(("body", of.body))
-        if getattr(getattr(found, "path", None), "kind", "") == "geodesic":
-            label = "estimated"  # a geodesic of Tier 15b: Dormand-Prince at its tolerance, no enclosure (A15b.5)
+        if getattr(getattr(found, "path", None), "kind", "") in ("geodesic", "evolved"):
+            label = "estimated"  # a geodesic of Tier 15b (Dormand-Prince at its tolerance) or a body of the evolved
+            # field equations (the grid's truncation): no enclosure (A15b.5)
         return _at(run, of, args["time"].to_quantity().value), label
     if kind == "at_each":
         return [_hull(run, of, _span_of(o), o) for o in _occurrences(run, args["event"].name)], label

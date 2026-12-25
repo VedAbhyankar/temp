@@ -2089,6 +2089,7 @@ refuses for a reason the checker can see. Each E901 found is a missing rule.
 | E806 | lowering | A15b.5 | a source has a mass that is not positive | a positive mass in kg |
 | E807 | lowering | A15b.5 | the sources give no metric: no source, or the field of several sources is too strong | one source, or sources with |Phi|/c^2 at most 0.1 at their surfaces |
 | E808 | lowering | A15b.6 | a start that the metric does not allow: no horizon, a velocity not timelike, no direction | a^2 + q^2 at most m^2; a speed below the local speed of light; a direction not zero |
+| E809 | lowering | A15b.5 | the field equations cannot be evolved for this world: matter not described, a charged source, a grid past the budget | black holes (radius 0), or `theory tree` (a limit) |
 | E802 | run | W6 | the run cannot answer this question: the reason | the stop, the event or the index to change |
 | E901 | compiler | E7 | the compiler failed on this line: the exception | report it; the program may be correct |
 

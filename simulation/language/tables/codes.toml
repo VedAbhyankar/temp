@@ -736,14 +736,14 @@ code = "E803"
 phase = "lowering"
 rule = "A15b.5"
 message = "the theory T gives no spacetime"
-help = "write `theory general_relativity` in the `spacetime` block"
+help = "write `theory general_relativity` (the field equations evolved) or `theory tree` (the known solutions, a limit)"
 
 [[code]]
 code = "E804"
 phase = "lowering"
 rule = "A15b.5"
 message = "a source or a geodesic comes before the spacetime"
-help = "write `spacetime` with `theory general_relativity` before the sources"
+help = "write `spacetime` before the sources"
 
 [[code]]
 code = "E805"
@@ -772,3 +772,11 @@ phase = "lowering"
 rule = "A15b.6"
 message = "a start that the metric does not allow: no horizon, a velocity that is not timelike, or no direction"
 help = "keep a^2 + q^2 at most m^2, a speed below the local speed of light, and a direction that is not zero"
+
+[[code]]
+code = "E809"
+phase = "lowering"
+rule = "A15b.5"
+message = "the field equations cannot be evolved for this world here: a source with matter the program does not describe, a charged source, or a grid past the run's budget"
+help = "give the sources as black holes (radius 0), or choose `theory tree` for the known solutions and the weak field (a limit with its model error)"
+
