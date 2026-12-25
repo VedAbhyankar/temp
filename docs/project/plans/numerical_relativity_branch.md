@@ -87,7 +87,8 @@ In progress, where it stopped:
   further.
 - Moving boxes (`boxes.Forest`): written (boxes follow holes, merge when near, Bowen-York u from one stretched-grid
   solve interpolated to every box), not yet run past building: the first test stopped at a containment margin, now
-  `NG * h_parent`. Next: the test with two holes at x = +-3, P = 0.13 tangential, planes "z", levels h = 2, 1, 0.5
+  `NG * h_parent`; the rerun stopped at the next level (level 2 box half-height 3.5 against level 1 half-height 7,
+  margin of the half axis to check in `Forest._inside`). Next: the test with two holes at x = +-3, P = 0.13 tangential, planes "z", levels h = 2, 1, 0.5
   and two following boxes of h = 0.25; then finer levels for an inspiral (equal masses; GW150914 scaled).
 
 Known problems and costs:
