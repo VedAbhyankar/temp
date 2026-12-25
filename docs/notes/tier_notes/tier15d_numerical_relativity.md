@@ -87,10 +87,12 @@ Checks (`tools/numrel_charges.py`, `films/numrel/charges/`), Heaviside-Lorentz u
   are 1.0197 (h = R/4), 1.0004 (R/8), 1.0020 (R/16), and 0.9976 with the outer face at 80 in place of 40. The
   spread, 0.3 %, is the estimate of the grid's error at R/8 and finer.
 - The pull in time. For the first quarter unit the body follows Coulomb's impulse on its bare mass (ratio 0.995).
-  Then the cloud's own field adds the electromagnetic mass of a rigid charged cloud, 4U/3 = 0.433 for this kernel
-  (Lorentz 1904), with U the cloud's electrostatic self-energy. From t = 3 to 10 the impulse over the momentum is
-  1.484, against m + 4U/3 = 1.433. The 3.6 % excess is a labelled estimate; the run at h = R/16 measures the grid's
-  part of it.
+  Then two fields answer, each after its light-crossing time. Within 2R the cloud's own field adds the
+  electromagnetic mass of a rigid charged cloud, 4U/3 = 0.433 for this kernel (Lorentz 1904), with U the cloud's
+  electrostatic self-energy. After the separation d, the partner's induction field -q2 a2(t - d) / (4 pi d) adds
+  Darwin's term, q^2 / (4 pi d) = 0.100 at the end. From t = 5 to 10 the run gains momentum at 0.00852, against
+  0.00867 for a rigid cloud with both terms (-1.7 %; that model ramps the self-field linearly over 2R, an estimate).
+  At h = R/16 the momentum at t = 10 differs from h = R/8 by 0.13 %, so the grid's share is small.
 - Radiation. Two clouds q = +-1, overlapped and released 1 apart, form a dipole oscillator of period 30.3. The flux
   of E x B through spheres at r = 8, 12 and 16, summed over whole half-periods at the retarded time, carries 0.972,
   0.980 and 0.983 of Larmor's d''^2 / (6 pi). Larmor's power is computed from the bodies' own motion and multiplied
