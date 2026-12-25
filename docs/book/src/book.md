@@ -22,7 +22,14 @@ and each card prints the line for its own world, with the shorter `python -m viz
 
 The blocks titled "In the simulation", closed until you open them, say how a passage is computed: the function that does it, the assumptions it checks as it runs, the preset that shows it, and the numbers a run gives. They are there for the reader who wants to see the machinery or check a figure. A reader who never opens one reads a complete physics book.
 
-## Prologue. Describing motion
+## Prologue. Number and measure
+
+Number as the scribes and the geometers knew it, ratio without a common measure, a number caught between proven bounds, and what a measurement can and cannot say.
+
+- Prologue 1. Number and ratio
+- Prologue 2. Measure and its error
+
+## Describing motion
 
 Where a body is, and how a computer can give its position with a proof of how wrong the position may be.
 

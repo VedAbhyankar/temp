@@ -146,7 +146,7 @@ calls = [
   { method = "add_driven_charge", args = { name = "name", charge = "charge", path = "path" }, unless = "motion" },
 ]
 example = '''
-moving_charge "Mover"
+body "Mover"
   charge 1e-09 C
   motion starting
   place 0.0 m
@@ -178,7 +178,7 @@ assumption = "A13.25"
 calls = [
   { method = "set_speed_of_light", args = { c = "speed" } },
 ]
-example = "speed_of_light 10.0 m/s"
+example = "bend A13.25 10.0 m/s"
 
 [[construct]]
 word = "paint_field"

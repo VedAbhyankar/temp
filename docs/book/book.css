@@ -422,9 +422,15 @@ ol.entries ol.sections .secno { font-size: 0.82em; }
   td.chron-date { font-family: var(--font-display); font-weight: 650; color: var(--ink); }
 }
 
-/* ::: proof TITLE: a proof or a long working, closed until opened (tools/build_book.py, Document.proof) */
-details.proof { max-width: var(--measure); margin: 0.3rem 0 1.2rem; border-left: 2px solid var(--rule-strong); padding-left: 0.8rem; color: var(--ink); }
-details.proof > summary { cursor: pointer; color: var(--ink-2); font-style: italic; }
-details.proof > summary:hover { color: var(--ink); }
-details.proof > :not(summary) { margin-top: 0.4rem; }
-@media print { details.proof > :not(summary) { display: block; } }
+details.proof { max-width: var(--measure); margin: 0.2rem 0 1rem; border-left: 2px solid var(--rule-strong); padding-left: 0.8rem; }
+details.proof > summary { cursor: pointer; font-family: var(--font-display); font-size: 0.88rem; color: var(--ink-2); }
+details.proof[open] > summary { margin-bottom: 0.4rem; }
+div.forms { max-width: var(--measure); margin: 0.4rem 0 1rem; border-left: 2px solid var(--rule); padding-left: 0.8rem; }
+div.forms > .forms-switch { position: absolute; opacity: 0; }
+div.forms > label { cursor: pointer; font-family: var(--font-display); font-size: 0.8rem; color: var(--ink-3); }
+div.forms > label .as-written { color: var(--ink); text-decoration: underline; }
+div.forms > .forms-switch:checked + label .as-written { color: var(--ink-3); text-decoration: none; }
+div.forms > .forms-switch:checked + label .as-modern { color: var(--ink); text-decoration: underline; }
+div.forms > .form-modern { display: none; }
+div.forms > .forms-switch:checked ~ .form-original { display: none; }
+div.forms > .forms-switch:checked ~ .form-modern { display: block; }

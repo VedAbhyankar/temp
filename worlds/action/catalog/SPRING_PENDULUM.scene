@@ -15,7 +15,7 @@ coordinate r
 coordinate theta
   start 0.3 rad
   rate 0 rad/s
-particle Bob
+body Bob
   mass 1 kg
   place = (r * sin(theta), -r * cos(theta))
 potential spring = 0.5 * 39.2809 N/m * (r - 0.75 m)^2

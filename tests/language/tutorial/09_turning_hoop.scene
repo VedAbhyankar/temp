@@ -10,7 +10,7 @@ theory newtonian
 coordinate theta
   start 0.5 rad
   rate 0 rad/s
-particle Bead
+body Bead
   mass 0.05 kg
   place = (0.2 m * sin(theta) * cos(10 rad/s * t), -0.2 m * cos(theta), 0.2 m * sin(theta) * sin(10 rad/s * t))
 

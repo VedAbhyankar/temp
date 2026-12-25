@@ -430,6 +430,7 @@ Syntax: `shot layout space from expr to expr seconds NUMBER`, then a block of vi
 | wheel | `wheel BODY centre PLACE radius LENGTH [material WORD]` | A spoked wheel across the body's y axis. It rolls with the body: its angle is the integral of v_x dτ over the radius, at the time τ − v·o/c² of each of its points. |
 | dial | `dial BODY centre PLACE radius LENGTH turn TIME [material WORD]` | A clock face toward −y. Its hand turns one time in TIME of the body's proper time. |
 | shape | `shape box centre PLACE by PLACE [material WORD] [windows]` | A box that is fixed in the lab: a street, a building. |
+| pulse | `pulse from PLACE start TIME` | A flash of light at an event of the lab. In a `seen` shot the left half draws its shell, the sphere of radius c (t − TIME) about PLACE, where it cuts the plane y = PLACE's y; the right half marks the flash when its light reaches the observer. |
 | hbar | `hbar ACTION` | The shot shows a run of the program in a world with this hbar (A14a.20). Each shot with a different hbar is a different run. The back end is `viz/film/table_space.py`. |
 
 WORD is a material: brick, stone, concrete, glass, steel, red, blue, yellow, green, cream, white, dark, brass, asphalt,

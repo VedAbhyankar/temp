@@ -9,12 +9,12 @@ axes 2
 step 0.001 s
 
 wave_bench Cherenkov
-wake_charge "Charge at 0.8 c" on Cherenkov
-  start (0.0 m, 0.0 m)
+body "Charge at 0.8 c" on Cherenkov
+  place (0.0 m, 0.0 m)
   velocity (239833966.4 m/s (239833966.4 to 239833966.40000004), 0.0 m/s)
   index 2.0
-wake_charge "Charge at 0.4 c" on Cherenkov
-  start (0.0 m, 0.0 m)
+body "Charge at 0.4 c" on Cherenkov
+  place (0.0 m, 0.0 m)
   velocity (119916983.2 m/s (119916983.2 to 119916983.20000002), 0.0 m/s)
   index 2.0
 

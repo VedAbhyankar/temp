@@ -9,7 +9,7 @@ step 0.001 s
 theory newtonian
   precision 0.01
 
-particle Probe
+body Probe
   mass 1000 kg
   place (0 m, 0 m)
   velocity (0 m/s, 0 m/s)

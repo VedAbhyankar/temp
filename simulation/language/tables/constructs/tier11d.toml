@@ -163,31 +163,6 @@ mirror "Mirror" on "Bench"
 '''
 
 [[construct]]
-word = "driven_charge"
-forms = ["driven_charge <name>"]
-slots.name = { type = "text", required = true, assumption = "A11.53" }
-slots.charge = { type = "quantity C", required = true, assumption = "A11.53" }
-slots.path = { type = "ref path", required = true, assumption = "A11.53" }
-phase = 3
-once = false
-tier = "11d"
-assumption = "A11.53"
-calls = [
-  { method = "add_driven_charge", args = { name = "name", charge = "charge", path = "path" } },
-]
-example = '''
-path "Lap"
-  kind constant_acceleration
-  place 0.0 m
-  velocity 1.0 m/s
-  acceleration 0.0 m/s^2
-
-driven_charge "Mover"
-  charge 1e-06 C
-  path "Lap"
-'''
-
-[[construct]]
 word = "prism"
 forms = ["prism <name> on <table>"]
 slots.name = { type = "name element per owner", required = true, assumption = "none" }
@@ -602,8 +577,8 @@ calls = [
 example = '''
 wave_bench "Bench"
 
-wake_charge "Fast" on "Bench"
-  start (0.0, 0.0) m
+body "Fast" on "Bench"
+  place (0.0, 0.0) m
   velocity (2.4e8, 0.0) m/s
   index 2.0
 '''

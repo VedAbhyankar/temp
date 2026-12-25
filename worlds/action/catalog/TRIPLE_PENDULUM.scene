@@ -18,13 +18,13 @@ coordinate theta_2
 coordinate theta_3
   start -0.2 rad
   rate 0 rad/s
-particle Upper
+body Upper
   mass 1 kg
   place = (1 m * sin(theta_1), -1 m * cos(theta_1))
-particle Middle
+body Middle
   mass 1 kg
   place = (1 m * sin(theta_1) + 1 m * sin(theta_2), -1 m * cos(theta_1) - 1 m * cos(theta_2))
-particle Lower
+body Lower
   mass 1 kg
   place = (1 m * sin(theta_1) + 1 m * sin(theta_2) + 1 m * sin(theta_3), -1 m * cos(theta_1) - 1 m * cos(theta_2) - 1 m * cos(theta_3))
 

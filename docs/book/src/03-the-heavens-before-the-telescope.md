@@ -35,7 +35,7 @@ Ptolemy's table gives the chord of every arc from ½° to 180° in steps of ½°
 
 From crd 72° and crd 60° the third rule gives crd 12°, and halving four times gives crd 6°, crd 3°, crd 1½° and crd ¾°. Ptolemy finds crd 1½° = 1;34,15 and crd ¾° = 0;47,8.
 
-The chord of 1° is another matter. Reaching it from crd 3° means trisecting an arc, which nobody could do with straightedge and compass (Pierre Wantzel proved in 1837 that it cannot be done). Ptolemy encloses it instead, as Archimedes enclosed π. He uses a lemma known to Aristarchus: when one arc is larger than another, the ratio of their chords is less than the ratio of the arcs (the proof is below). The arc 1° is ⁴⁄₃ of the arc ¾°, so its chord is less than ⁴⁄₃ of crd ¾°; the arc 1½° is ³⁄₂ of 1°, so crd 1° is more than ⅔ of crd 1½°:
+The chord of 1° is another matter. Reaching it from crd 3° means trisecting an arc, which nobody could do with straightedge and compass (Pierre Wantzel proved in 1837 that it cannot be done). Ptolemy encloses it instead, as Archimedes enclosed π. He uses the inequality that Aristarchus used to bound the Sun's distance ({{ref:ch:P2}}): when one arc is larger than another, the ratio of their chords is less than the ratio of the arcs. Ptolemy proves it (below). The arc 1° is ⁴⁄₃ of the arc ¾°, so its chord is less than ⁴⁄₃ of crd ¾°; the arc 1½° is ³⁄₂ of 1°, so crd 1° is more than ⅔ of crd 1½°:
 
 | | in sixtieths | as a decimal |
 |---|---|---|
@@ -178,7 +178,7 @@ along the arc. Lines engraved every minute would be 0.56 mm apart, too close to 
 Thirty minutes of arc of a quadrant's limb at the radius of Tycho's mural quadrant, 194 cm, magnified on the page. The divisions every 10′ are 5.64 mm apart along the arc. Each diagonal from the inner arc at one division to the outer arc at the next carries ten dots. An edge set at 13′ crosses the second diagonal at its third dot.
 :::
 
-A dot does not make an observation good to a minute. The sights must point where the eye thinks they point, the instrument must not bend, its zero must be known, the clock must keep time, and the light of a star near the horizon is bent upward by the air, by about half a degree at the horizon itself. Tycho measured his instruments' errors against one another, made tables of the refraction for the Sun and the stars, and observed each object many times. Modern reductions of his star catalogue put the positions of his reference stars within about a minute of arc.[@wesley1978tycho] The *least count* of his quadrant, the smallest step its scale could show, was a fraction of a minute; the uncertainty of an observation, all causes counted, was about 1′ to 2′, ten times smaller than Ptolemy's.
+A dot does not make an observation good to a minute. The sights must point where the eye thinks they point, the instrument must not bend, its zero must be known, the clock must keep time, and the light of a star near the horizon is bent upward by the air, by about half a degree at the horizon itself. Tycho measured his instruments' errors against one another, made tables of the refraction for the Sun and the stars, and observed each object many times. Modern reductions of his star catalogue put the positions of his reference stars within about a minute of arc.[@wesley1978tycho] The least count of his quadrant was a fraction of a minute; the uncertainty of an observation, all causes counted, was about 1′ to 2′, ten times smaller than Ptolemy's.
 
 ### Mars at opposition
 

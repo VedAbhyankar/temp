@@ -16,7 +16,7 @@ let wire = sqrt(across^2 + fall^2)
 coordinate along
   start 0 m
   rate 0 m/s
-particle Bead
+body Bead
   mass 1 kg
   place = (along / wire * across, fall - along / wire * fall)
 

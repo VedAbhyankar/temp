@@ -1,4 +1,20 @@
 {
+ "P1": {
+  "eq:eudoxus": "P1.5",
+  "eq:lever": "P1.11",
+  "eq:ybc": "P1.1",
+  "fig:cut": "P1.3",
+  "fig:lever": "P1.6",
+  "fig:narrowing": "P1.5",
+  "fig:polygons": "P1.4",
+  "fig:side-diagonal": "P1.2",
+  "fig:tablet": "P1.1",
+  "sec:circle": "P1.4",
+  "sec:incommensurable": "P1.2",
+  "sec:lever": "P1.5",
+  "sec:proportion": "P1.3",
+  "sec:sixties": "P1.1"
+ },
  "1": {
   "eq:G": "1.22",
   "eq:abs": "1.3",

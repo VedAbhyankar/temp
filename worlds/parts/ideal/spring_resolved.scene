@@ -24,13 +24,13 @@ coordinate shift2
 coordinate stretch
   start pull
   rate 0 m/s
-particle Bead1
+body Bead1
   mass m_spring / 2
   place = (rest / 3 + shift1, 0 m)
-particle Bead2
+body Bead2
   mass m_spring / 2
   place = (2 * rest / 3 + shift2, 0 m)
-particle Load
+body Load
   mass mass
   place = (rest + stretch, 0 m)
 potential segment1 = 3 / 2 * stiffness * shift1^2 + 27 / 4 * cubic * shift1^4

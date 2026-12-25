@@ -22,21 +22,21 @@ step 20 s
 gravitation on
   reach 5.378146e10 m
 
-particle Lich
+body Lich
   mass 2.783774e30 kg
   place = (0 m, 0 m, 0 m)
   # Draugr in the x-y plane
-particle Draugr
+body Draugr
   mass 1.19444e23 kg
   place (aA, 0 m, 0 m)
   velocity (0 m/s, 81173.205809 m/s, 0 m/s)
   # Poltergeist in the x-z plane
-particle Poltergeist
+body Poltergeist
   mass 2.568046e25 kg
   place (0 m, 0 m, aB)
   velocity (58776.477502 m/s, 0 m/s, 0 m/s)
   # Phobetor in a tilted plane, spanned by (1, 0, 1) and (0, 1, 0)
-particle Phobetor
+body Phobetor
   mass 2.329158e25 kg
   place (0.7071067812 * aC, 0 m, 0.7071067812 * aC)
   velocity (0 m/s, 51623.563593 m/s, 0 m/s)

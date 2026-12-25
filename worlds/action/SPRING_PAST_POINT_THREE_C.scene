@@ -9,7 +9,7 @@ step 1e-11 s
 theory adaptive
   precision 0.01
 
-particle Bob
+body Bob
   mass 1 kg
   place (1 m, 0 m)
   velocity (0 m/s, 0 m/s)

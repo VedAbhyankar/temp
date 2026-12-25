@@ -19,7 +19,7 @@ coordinate x
 coordinate z
   start 0 m
   rate 0 m/s
-particle Bob
+body Bob
   mass 28 kg
   place = (x, across / (67 m + sqrt(67 m * 67 m - across)), z)
 

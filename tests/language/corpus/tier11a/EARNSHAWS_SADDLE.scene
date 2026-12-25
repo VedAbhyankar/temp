@@ -9,16 +9,16 @@ axes 3
 step 0.002 s
 electrostatics off
 
-point_charge "Corner 1, +1 μC"
+anchor "Corner 1, +1 μC"
   place (0.1 m, 0.1 m, 0.0 m)
   charge 1e-06 C
-point_charge "Corner 2, +1 μC"
+anchor "Corner 2, +1 μC"
   place (-0.1 m, 0.1 m, 0.0 m)
   charge 1e-06 C
-point_charge "Corner 3, +1 μC"
+anchor "Corner 3, +1 μC"
   place (-0.1 m, -0.1 m, 0.0 m)
   charge 1e-06 C
-point_charge "Corner 4, +1 μC"
+anchor "Corner 4, +1 μC"
   place (0.1 m, -0.1 m, 0.0 m)
   charge 1e-06 C
 body "Probe moved along x"
