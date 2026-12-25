@@ -716,3 +716,45 @@ phase = "types"
 rule = "action A9.1"
 message = "a turning frame needs its rate, and a latitude on a planet's ground in three axes"
 help = "write `rate` in rad/s or name the planet; give the latitude in three axes and leave it out in a plane"
+
+[[code]]
+code = "E803"
+phase = "lowering"
+rule = "A15b.5"
+message = "the theory T gives no spacetime"
+help = "write `theory general_relativity` in the `spacetime` block"
+
+[[code]]
+code = "E804"
+phase = "lowering"
+rule = "A15b.5"
+message = "a source or a geodesic comes before the spacetime"
+help = "write `spacetime` with `theory general_relativity` before the sources"
+
+[[code]]
+code = "E805"
+phase = "lowering"
+rule = "A15b.5"
+message = "a source comes after the metric was made from the sources"
+help = "write every source before the first reading of a geodesic"
+
+[[code]]
+code = "E806"
+phase = "lowering"
+rule = "A15b.5"
+message = "a source has a mass that is not positive"
+help = "give the source a positive mass in kg"
+
+[[code]]
+code = "E807"
+phase = "lowering"
+rule = "A15b.5"
+message = "the sources give no metric: there is no source, or the field of several sources is too strong"
+help = "give one source for an exact solution, or sources with |Phi|/c^2 at most 0.1 at their surfaces"
+
+[[code]]
+code = "E808"
+phase = "lowering"
+rule = "A15b.6"
+message = "a start that the metric does not allow: no horizon, a velocity that is not timelike, or no direction"
+help = "keep a^2 + q^2 at most m^2, a speed below the local speed of light, and a direction that is not zero"

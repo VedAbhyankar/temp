@@ -229,4 +229,4 @@ def infer(sources, probe_points=(), collapsing=False):
     if value <= STRONG_EDGE:
         return "post_newtonian", f"|Phi|/c^2 = {value:.3g}: the 1PN expansion, model error (Phi/c^2)^2", value
     raise ValueError(f"|Phi|/c^2 = {value:.3g} > {STRONG_EDGE} with {len(sources)} sources: the strong field of "
-                     "several bodies needs 3+1 numerical relativity, which this engine does not hold (E1505)")
+                     "several bodies needs 3+1 numerical relativity, which this engine does not hold (E807)")

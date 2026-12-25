@@ -149,6 +149,7 @@ from simulation.spins import SpinsMixin
 from simulation.spin_beam import SpinBeamMixin
 from simulation.ghz_runs import GHZMixin
 from simulation.expansion import ExpansionMixin  # Tier 18a: the expanding universe (A18.1)
+from simulation.spacetime_world import SpacetimeMixin  # Tier 15b: the geometry of the sources (A15b.5)
 from simulation.systems import SystemsMixin
 from simulation.wave_function import WaveFunctionMixin  # Tier 14a: the wave function in the Scene (A14a.13)
 from simulation.wave_plane import WavePlaneMixin  # Tier 14a: the plane wave function and the world's hbar (A14a.17)
@@ -754,6 +755,7 @@ class Scene(
     SpinBeamMixin,
     GHZMixin,
     ExpansionMixin,
+    SpacetimeMixin,
     EnginesMixin,
     CountedMixin,
     FluidsMixin,
