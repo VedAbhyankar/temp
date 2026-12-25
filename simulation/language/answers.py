@@ -226,11 +226,19 @@ def _scan(run, question):
     if not bodies:
         raise _Cannot("a scan reads no body")
     cache = run.__dict__.setdefault("_scan_cache", {})
-    key = (question.args["of"].span, args["kind"].word)
+    key = (question.args["of"].span, args["kind"].word, question.args["other"].span if "other" in args else None)
     if key not in cache:
         cache[key] = _scan_turning_point(run, args, bodies)
     value, moment = cache[key]
+    if "other" in args:  # value_at_min / value_at_max: a second expression, read where the first turns
+        return _read_at(run, args["other"], moment.value)
     return moment if args["time"].word == "time" else value
+
+
+def value_at_turning(key, value):
+    """The engine function of the rows value_at_min and value_at_max: the call on readings is answered by the scan
+    (_scan); a call with the values given already has no turning point, and refuses."""
+    raise ValueError("value_at_min and value_at_max read the turning point of a run: write readings of a body in the key")
 
 
 def _read_at(run, inner, moment):

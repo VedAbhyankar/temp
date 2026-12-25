@@ -773,6 +773,10 @@ _WANT = {
     ("angle", 1): "a vector",
     ("atan2", 0): "a quantity",
     ("atan2", 1): "a quantity of the first one's dimension",
+    ("value_at_min", 0): "a quantity",
+    ("value_at_min", 1): "a quantity",
+    ("value_at_max", 0): "a quantity",
+    ("value_at_max", 1): "a quantity",
     ("surface_pull", 0): "a planet",
     ("hull", 0): "a quantity",
     ("hull", 1): "a quantity of the first one's dimension",
@@ -804,7 +808,7 @@ def _accepts(name: str, index: int, t) -> bool:
         return quantity if index == 0 else _is_angle(t)
     if name == "sqrt":
         return _even(t)
-    if name in ("hull", "atan2"):
+    if name in ("hull", "atan2", "value_at_min", "value_at_max"):
         return quantity
     if name in ("sin", "cos", "tan"):
         return _is_angle(t)
@@ -1002,6 +1006,8 @@ def _call_type(name: str, arg_types: list):
     if name == "cross":
         u, w = arg_types
         return types.VectorType(3, u.dimension * w.dimension, u.angle + w.angle)
+    if name in ("value_at_min", "value_at_max"):
+        return arg_types[1]
     if name in ("angle", "atan2"):
         return types.QuantityType(Dimension(), 1)
     return types.QuantityType(Dimension(length=1, time=-2), 0)  # surface_pull: m s^-2 (S17)

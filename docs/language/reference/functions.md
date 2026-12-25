@@ -17,6 +17,9 @@ A call is checked against the signature (rule S17). The engine function `by` com
 | `dot(u, w)` | u: V(n, D1, k1), w: V(n, D2, k2) | Q(D1 D2, k1 + k2) | `mathematics.vector.Vector.dot` | 1 | none |
 | `cross(u, w)` | u: V(3, D1, k1), w: V(3, D2, k2) | V(3, D1 D2, k1 + k2) | `mathematics.vector.Vector.cross` | 6 | none |
 | `angle(u, w)` | u: V(n, D1, k1), w: V(n, D2, k2) | Q(1, 1) | `mathematics.trigonometric.angle` | 11d | none |
+| `atan2(y, x)` | y: Q(D, k), x: Q(D, k) | Q(1, 1) | `mathematics.trigonometric.atan2` | 1 | none |
+| `value_at_min(key, value)` | key: Q(D1, k1), value: Q(D2, k2) | Q(D2, k2) | `simulation.language.answers.value_at_turning` | 1 | none |
+| `value_at_max(key, value)` | key: Q(D1, k1), value: Q(D2, k2) | Q(D2, k2) | `simulation.language.answers.value_at_turning` | 1 | none |
 | `surface_pull(p)` | p: word of the planets of uniform_field.PLANETS | Q(m s^-2, 0) | `simulation.uniform_field.surface_pull` | 0 | A5.27 |
 | `uniform_field_model_error(h, p)` | h: Q(m, 0), p: word of the planets of uniform_field.PLANETS | Q(m s^-2, 0) | `simulation.uniform_field.uniform_field_model_error` | 0 | A0.14 |
 | `turning_model_error(d, p)` | d: Q(m, 0), p: word of the planets of uniform_field.PLANETS | Q(m s^-2, 0) | `simulation.uniform_field.turning_model_error` | 0 | A0.14 |

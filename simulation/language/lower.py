@@ -480,6 +480,17 @@ class _Lowering:
             return self._reading(postfix, span)
         if not _reads(postfix):
             return self._literal(postfix, span)
+        if primary.name is not None and primary.arguments is not None and primary.name.text in ("value_at_min", "value_at_max"):
+            slots = evaluate.function_slots(primary)
+            if len(slots) != 2:
+                raise NotLowered(f"{span}: {primary.name.text} takes the expression that turns and the expression to read there")
+            self._scanning = True
+            try:
+                key, other = self._expr_question(slots[0]), self._expr_question(slots[1])
+            finally:
+                self._scanning = False
+            return F.Question("scan", span, None, {"of": _scalar(key), "kind": F.Word(primary.name.text[-3:]),
+                                                   "time": F.Word("value"), "other": _scalar(other)})
         if primary.name is not None and primary.arguments is not None:
             args = tuple(self._expr_question(slot) for slot in evaluate.function_slots(primary))
             return F.Question("call", span, None, {"name": F.Word(primary.name.text), "args": args})
