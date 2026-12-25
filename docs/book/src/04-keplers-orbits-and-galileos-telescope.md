@@ -225,7 +225,7 @@ Fourteen minutes against five degrees is the measure of what the ellipse and the
 ## Problems
 
 ::: problem equant-apsides derivation
-In the equant model with the eccentricity bisected, show that at the two apsides the planet's speed along the circle is inversely proportional to its distance from the Sun. Is the same true at the mean distances, a quarter of the way round? Compute the ratio of speed × distance at $E$ = 90° to its value at the apsides for $e$ = 0.0934.
+In the equant model with the eccentricity bisected, show that at the two apsides the planet's speed along the circle is inversely proportional to its distance from the Sun. Is the same true at the mean distances, a quarter of the way round? Compute the ratio of speed × distance at $E$ = 90° to its value at the apsides for $e = 0.0934$.
 ::: shows
 At the apsides ω(1 ∓ e)(1 ± e) as in the text. At a quarter turn the speed is ω times the distance from the equant, and the product differs from ω(1 − e²) at second order in e.
 :::
