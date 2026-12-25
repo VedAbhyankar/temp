@@ -197,7 +197,7 @@ The normal turns as it moves. Since n · n = 1, its derivative $∂_i n$ is perp
 
 ∂_i n = −h_i^k r_k.  {#eq:weingarten}
 
-Gauss's map sends the small parallelogram with sides $r_1 dx^1$ and $r_2 dx^2$ to the one on the unit sphere with sides $∂_1 n\, dx^1$ and $∂_2 n\, dx^2$, and by {{ref:eq:weingarten}} the cross product $∂_1 n × ∂_2 n$ is det($h_i^k$) times $r_1 × r_2$. The ratio of the two areas, his measure of Art. 6, is therefore
+Gauss's map sends the small parallelogram with sides $r_1 dx^1$ and $r_2 dx^2$ to the one on the unit sphere with sides $∂_1 n  dx^1$ and $∂_2 n  dx^2$, and by {{ref:eq:weingarten}} the cross product $∂_1 n × ∂_2 n$ is det($h_i^k$) times $r_1 × r_2$. The ratio of the two areas, his measure of Art. 6, is therefore
 
 K = det(h_i^k) = (h_11 h_22 − h_12²)/(g_11 g_22 − g_12²).  {#eq:extrinsic-k}
 
@@ -221,7 +221,7 @@ K = R_1212 / det g.  {#eq:egregium}
 
 The right side is made of the metric and its first two derivatives. A bending that keeps every length keeps the metric, so it keeps K: that is Gauss's theorem of Art. 12, now proved for every surface, and {{ref:eq:gaussian-curvature}}, which the sphere satisfied in {{ref:sec:riemann}}, is the general rule. The normal part of the same identity gives two further equations, Codazzi's, which tie the derivatives of h to the symbols; the theorem does not need them.
 
-The two routes can be compared on a surface where nothing is symmetric. The graph z = sin x sin y has $h_x$ = cos x sin y and $h_y$ = sin x cos y, its metric E = 1 + $h_x$², F = $h_x h_y$, G = 1 + $h_y$², and from {{ref:eq:extrinsic-k}} the closed form K = ($h_{xx} h_{yy} − h_{xy}$²)/(1 + $h_x$² + $h_y$²)². Computing K a second time from Gauss's normals, differenced at a step of 10⁻⁵, and a third time from the metric alone by {{ref:eq:egregium}}, with the symbols differenced at 10⁻⁵ and the curvature at 10⁻³:
+The two routes can be compared on a surface where nothing is symmetric. The graph z = sin x sin y has $h_x$ = cos x sin y and $h_y$ = sin x cos y, its metric E = 1 + $h_x²$, F = $h_x h_y$, G = 1 + $h_y²$, and from {{ref:eq:extrinsic-k}} the closed form K = ($h_{xx} h_{yy} − h_{xy}²$)/(1 + $h_x²$ + $h_y²$)². Computing K a second time from Gauss's normals, differenced at a step of 10⁻⁵, and a third time from the metric alone by {{ref:eq:egregium}}, with the symbols differenced at 10⁻⁵ and the curvature at 10⁻³:
 
 | Point (x, y) | From the metric | From the normals | Closed form |
 | --- | --- | --- | --- |
@@ -241,7 +241,7 @@ The Gaussian curvature of the surface z = sin x sin y along the diagonal x = y: 
 
 The Riemann tensor of {{ref:eq:riemann}} has $n^4$ components, 16 on a surface and 256 in spacetime, and most are tied to others. Four relations do it, and each has a short proof. Indices are lowered with the metric, $R_{mjkl} = g_{mi} R^i_{jkl}$.
 
-The first is the antisymmetry in the last two indices, already read off {{ref:eq:riemann}}. The second, antisymmetry in the first two, comes from the fact that parallel transport keeps the metric. Round the small loop of {{ref:eq:loop}}, V returns as V + δV with δ$V^m$ = −ε² $R^m_{jkl} V^j a^k b^l$, and W likewise. Since g(V, W) is unchanged round the loop, g(δV, W) + g(V, δW) = 0 to order ε², which is
+The first is the antisymmetry in the last two indices, already read off {{ref:eq:riemann}}. The second, antisymmetry in the first two, comes from the fact that parallel transport keeps the metric. Round the small loop of {{ref:eq:loop}}, V returns as V + δV with $δV^m$ = −ε² $R^m_{jkl} V^j a^k b^l$, and W likewise. Since g(V, W) is unchanged round the loop, g(δV, W) + g(V, δW) = 0 to order ε², which is
 
 −ε² (R_mjkl + R_jmkl) W^m V^j a^k b^l = 0
 
@@ -279,7 +279,7 @@ Two contractions of the tensor carry less information and are what the field equ
 
 R_jl = R^k_jkl,  R = g^jl R_jl.  {#eq:ricci}
 
-The Ricci tensor is symmetric: $R_{jl} = g^{km} R_{mjkl}$, and exchanging the pairs gives $g^{km} R_{klmj}$, which is $R_{lj}$.{{index:Ricci tensor}} On a surface {{ref:eq:surface-riemann}} gives $R_{jl}$ = K(2$g_{jl}$ − $g_{jl}$) = K $g_{jl}$ and R = 2K; the unit sphere's scalar curvature, from differences, is {{eval:intf.number(intf.sphere_ricci_scalar(), 7)}}.
+The Ricci tensor is symmetric: $R_{jl} = g^{km} R_{mjkl}$, and exchanging the pairs gives $g^{km} R_{klmj}$, which is $R_{lj}$.{{index:Ricci tensor}} On a surface {{ref:eq:surface-riemann}} gives $R_{jl}$ = K($2g_{jl}$ − $g_{jl}$) = K $g_{jl}$ and R = 2K; the unit sphere's scalar curvature, from differences, is {{eval:intf.number(intf.sphere_ricci_scalar(), 7)}}.
 
 ## The Bianchi identity {#sec:bianchi}
 
@@ -287,7 +287,7 @@ The derivative of a vector field must be taken in a way that does not depend on 
 
 ∇_k V^m = ∂_k V^m + Γ^m_kj V^j,  {#eq:covariant}
 
-so that a field is parallel along a curve when $ẋ^k ∇_k V^m$ = 0. For a field with lower indices the sign is reversed, ∇$_k ω_j = ∂_k ω_j − Γ^n_{kj} ω_n$, so that the number $ω_j V^j$ obeys the product rule; a tensor with several indices takes one term in Γ for each. The computation of {{ref:sec:riemann}} that showed transport keeps g(V, W) is, written this way, the statement ∇$_k g_{ij}$ = 0: the metric passes through every covariant derivative, and indices may be raised and lowered on either side of one.
+so that a field is parallel along a curve when $ẋ^k ∇_k V^m$ = 0. For a field with lower indices the sign is reversed, $∇_k ω_j = ∂_k ω_j − Γ^n_{kj} ω_n$, so that the number $ω_j V^j$ obeys the product rule; a tensor with several indices takes one term in Γ for each. The computation of {{ref:sec:riemann}} that showed transport keeps g(V, W) is, written this way, the statement $∇_k g_{ij}$ = 0: the metric passes through every covariant derivative, and indices may be raised and lowered on either side of one.
 
 The symbols themselves are not a tensor, and their law of change is what makes {{ref:eq:covariant}} one. A geodesic is the same curve in any coordinates, since it makes a length stationary. In new coordinates x′, with $ẋ′^a = (∂x′^a/∂x^m) ẋ^m$, a second derivative along the curve gives
 
@@ -309,15 +309,15 @@ Contracting m with k turns two of its terms into derivatives of the Ricci tensor
 
 ∇_n R_jl + ∇_k R^k_jln − ∇_l R_jn = 0.
 
-Multiplying by $g^{jl}$, which passes through ∇, the first term becomes ∇$_n$R and the third ∇$_l R^l_n$. The middle term is $g^{jl} g^{kp} ∇_k R_{pjln}$; the antisymmetry in the first pair turns it into $−g^{kp} ∇_k R^l_{pln}$, which is −∇$_k R^k_n$. The identity becomes ∇$_n$R − 2∇$_k R^k_n$ = 0, or
+Multiplying by $g^{jl}$, which passes through ∇, the first term becomes $∇_n R$ and the third $∇_l R^l_n$. The middle term is $g^{jl} g^{kp} ∇_k R_{pjln}$; the antisymmetry in the first pair turns it into $−g^{kp} ∇_k R^l_{pln}$, which is −$∇_k R^k_n$. The identity becomes $∇_n R$ − $2∇_k R^k_n$ = 0, or
 
 ∇_k G^k_n = 0,  G_kn = R_kn − ½ g_kn R.  {#eq:einstein-tensor}
 
-The {{define:Einstein tensor}} G is symmetric, built from the metric and its first two derivatives, and its divergence vanishes identically, for every metric, as a theorem of geometry.{{index:Einstein tensor}} On a surface it is zero, since $R_{kn}$ = K $g_{kn}$ and R = 2K. In spacetime it is not, and it is the curvature that a law of gravitation can set equal to a source. The energy and momentum of matter, assembled into a symmetric tensor, have a divergence that vanishes as the statement of their conservation; a law that equates a curvature to them must use a curvature whose divergence vanishes whatever the metric, or the law would contradict that conservation. The Ricci tensor alone fails: its divergence is ½∇$_n$R, which is not zero in general. The law itself, with its constant fixed by the Newtonian tide of {{ref:sec:tides}}, is taken up where the expansion of the universe needs it.
+The {{define:Einstein tensor}} G is symmetric, built from the metric and its first two derivatives, and its divergence vanishes identically, for every metric, as a theorem of geometry.{{index:Einstein tensor}} On a surface it is zero, since $R_{kn}$ = K $g_{kn}$ and R = 2K. In spacetime it is not, and it is the curvature that a law of gravitation can set equal to a source. The energy and momentum of matter, assembled into a symmetric tensor, have a divergence that vanishes as the statement of their conservation; a law that equates a curvature to them must use a curvature whose divergence vanishes whatever the metric, or the law would contradict that conservation. The Ricci tensor alone fails: its divergence is $½∇_n R$, which is not zero in general. The law itself, with its constant fixed by the Newtonian tide of {{ref:sec:tides}}, is taken up where the expansion of the universe needs it.
 
 The identity is a statement about third derivatives of the metric, and from a metric given as numbers they come as three nested differences: the symbols at an inner step, the curvature at an outer step δ, and the divergence at δ again. On the three-dimensional metric of {{ref:sec:symmetries}}, the largest component of each divergence is
 
-| Step δ | ∇$_k G^k_n$ | ∇$_k R^k_n$ |
+| Step δ | $∇_k G^k_n$ | $∇_k R^k_n$ |
 | --- | --- | --- |
 | 10⁻¹ | {{eval:intf.sci(intf.bianchi_table()[0][1], 2)}} | {{eval:intf.number(intf.bianchi_table()[0][2], 5)}} |
 | 3 × 10⁻² | {{eval:intf.sci(intf.bianchi_table()[1][1], 2)}} | {{eval:intf.number(intf.bianchi_table()[1][2], 5)}} |
@@ -334,7 +334,7 @@ The largest component of the divergence of the Einstein tensor (blue) and of the
 
 ## Tides as curvature {#sec:tides}
 
-Two bodies falling side by side follow neighbouring geodesics, and curvature is what makes neighbouring geodesics part or close. Let x(λ, s) be a family of geodesics, one for each s, with u = ∂x/∂λ the velocity along each and ξ = ∂x/∂s the separation of neighbours. Write D/dλ and D/ds for the covariant derivatives along the two directions, (DV/dλ)$^m$ = ∂$_λ V^m$ + $Γ^m_{kj} u^k V^j$. Since ∂$_λ$∂$_s$x = ∂$_s$∂$_λ$x and the symbols are symmetric, Dξ/dλ = Du/ds. Applying the two derivatives to a field V in the two orders and subtracting, the terms in the derivatives of V cancel, a term in ∂$_s u$ − ∂$_λ ξ$ vanishes, and what is left is
+Two bodies falling side by side follow neighbouring geodesics, and curvature is what makes neighbouring geodesics part or close. Let x(λ, s) be a family of geodesics, one for each s, with u = ∂x/∂λ the velocity along each and ξ = ∂x/∂s the separation of neighbours. Write D/dλ and D/ds for the covariant derivatives along the two directions, (DV/dλ)$^m$ = $∂_λ V^m$ + $Γ^m_{kj} u^k V^j$. Since $∂_λ ∂_s x$ = $∂_s ∂_λ x$ and the symbols are symmetric, Dξ/dλ = Du/ds. Applying the two derivatives to a field V in the two orders and subtracting, the terms in the derivatives of V cancel, a term in $∂_s u$ − $∂_λ ξ$ vanishes, and what is left is
 
 (D/dλ D/ds − D/ds D/dλ) V^m = R^m_jkl V^j u^k ξ^l,
 
@@ -344,19 +344,19 @@ D²ξ^m/dλ² = R^m_jkl u^j u^k ξ^l.  {#eq:deviation}
 
 This is the equation of {{define:geodesic deviation}}. On a surface, with {{ref:eq:surface-riemann}}, a unit speed and a separation across the motion, it reduces to ξ'' = −Kξ: on the unit sphere two meridians leaving the pole a small angle apart separate as sin s and meet again at the other pole, and on a saddle neighbouring geodesics part exponentially.
 
-In spacetime the bodies are slow and the field weak. The metric of {{ref:eq:25/weak-metric}} has $g_{tt}$ = −(1 + 2Φ/c²)c², Φ the Newtonian potential. For a slow body the velocity is nearly (1, 0, 0, 0) in t, and {{ref:eq:geodesic}} is dominated by its $Γ^i_{tt}$ term, with $Γ^i_{tt}$ = −½ $g^{ii} ∂_i g_{tt}$ = ∂$_i$Φ to first order in Φ/c²:
+In spacetime the bodies are slow and the field weak. The metric of {{ref:eq:25/weak-metric}} has $g_{tt}$ = −(1 + 2Φ/c²)c², Φ the Newtonian potential. For a slow body the velocity is nearly (1, 0, 0, 0) in t, and {{ref:eq:geodesic}} is dominated by its $Γ^i_{tt}$ term, with $Γ^i_{tt}$ = −½ $g^{ii} ∂_i g_{tt}$ = $∂_i Φ$ to first order in Φ/c²:
 
 d²x^i/dt² = −∂_i Φ,
 
 Newton's law of motion in the potential of {{ref:ch:9}}. The terms dropped are of relative size Φ/c² and (v/c)². In the Schwarzschild metric $Γ^r_{tt}$ is exactly (GM/r²)(1 − $r_s$/r), so at the Earth's surface the first is $r_s$/R = {{eval:intf.sci(intf.earth_tide()[2], 3)}}.
 
-The same approximation in {{ref:eq:deviation}} keeps from {{ref:eq:riemann}} only $R^i_{tjt}$ = ∂$_j Γ^i_{tt}$ = ∂$_i$∂$_j$Φ, the time derivatives of a static field and the products of symbols being of higher order. With $R^i_{ttj} = −R^i_{tjt}$,
+The same approximation in {{ref:eq:deviation}} keeps from {{ref:eq:riemann}} only $R^i_{tjt}$ = $∂_j Γ^i_{tt}$ = $∂_i ∂_j Φ$, the time derivatives of a static field and the products of symbols being of higher order. With $R^i_{ttj} = −R^i_{tjt}$,
 
 d²ξ^i/dt² = −(∂_i ∂_j Φ) ξ^j.  {#eq:newton-tide}
 
-The right side is the difference of the pulls −∇Φ at two points ξ apart, to first order in ξ: the Newtonian tide. For Φ = −GM/r at distance D in the direction of the unit vector u, ∂$_i$∂$_j$Φ = GM(δ$_{ij}$ − 3$u_i u_j$)/D³, and {{ref:eq:newton-tide}} is GM(3(ξ · u)u − ξ)/D³, the tidal acceleration of the Sun on the Earth–Moon pair in {{ref:ch:7}}, here the {{define:tidal tensor}} and a component of the Riemann tensor. Along u it stretches at 2GM/D³; across u it squeezes at GM/D³. At the Earth's mean radius 2GM/R³ is {{eval:intf.sci(intf.earth_tide()[0], 4)}} s⁻², and across the 22.5 m of Pound and Rebka's tower it parts two falling bodies at {{eval:intf.sci(intf.earth_tide()[1], 4)}} m/s², the 2gh/R of {{ref:ch:25}}. The trace of the tensor is ∇²Φ, which Poisson's equation sets to 4πGρ: in empty space the stretch along u and the two squeezes across it cancel, 2 − 1 − 1 = 0, and in matter the trace is the density. In the language of {{ref:eq:ricci}} the trace is $R_{tt}$; the vanishing of the Ricci tensor in empty space is the relativistic form of the tidal tensor's vanishing trace.
+The right side is the difference of the pulls −∇Φ at two points ξ apart, to first order in ξ: the Newtonian tide. For Φ = −GM/r at distance D in the direction of the unit vector u, $∂_i ∂_j Φ$ = GM($δ_{ij}$ − $3u_i u_j$)/D³, and {{ref:eq:newton-tide}} is GM(3(ξ · u)u − ξ)/D³, the tidal acceleration of the Sun on the Earth–Moon pair in {{ref:ch:7}}, here the {{define:tidal tensor}} and a component of the Riemann tensor. Along u it stretches at 2GM/D³; across u it squeezes at GM/D³. At the Earth's mean radius 2GM/R³ is {{eval:intf.sci(intf.earth_tide()[0], 4)}} s⁻², and across the 22.5 m of Pound and Rebka's tower it parts two falling bodies at {{eval:intf.sci(intf.earth_tide()[1], 4)}} m/s², the 2gh/R of {{ref:ch:25}}. The trace of the tensor is ∇²Φ, which Poisson's equation sets to 4πGρ: in empty space the stretch along u and the two squeezes across it cancel, 2 − 1 − 1 = 0, and in matter the trace is the density. In the language of {{ref:eq:ricci}} the trace is $R_{tt}$; the vanishing of the Ricci tensor in empty space is the relativistic form of the tidal tensor's vanishing trace.
 
-The Schwarzschild metric gives the tide without the weak-field approximation. With c = 1 and f = 1 − $r_s$/r, {{ref:eq:riemann}} gives $R^r_{trt}$ = ½ f f″ = −f $r_s$/r³ and $R^θ_{tθt}$ = f $r_s$/(2r³). For a body momentarily at rest, u = (1/√f, 0, 0, 0), and {{ref:eq:deviation}} gives the radial stretch −$R^r_{trt}$/f = $r_s$/r³ = 2GM/r³ and the squeeze across, −GM/r³: Newton's numbers at every r, for a body at rest. From differences at r = 4$r_s$ the two components are {{eval:intf.number(intf.schwarzschild_tide()[0], 10)}} against {{eval:intf.number(intf.schwarzschild_tide()[1], 10)}}, and {{eval:intf.number(intf.schwarzschild_tide()[2], 10)}} against {{eval:intf.number(intf.schwarzschild_tide()[3], 10)}}, and the largest component of the Ricci tensor is {{eval:intf.sci(intf.schwarzschild_tide()[4], 1)}}, zero within the differences: the Schwarzschild metric is empty space. At r = $r_s$, where {{ref:sec:metric}} found $g_{rr}$ infinite, the tide a falling body feels is 2GM/$r_s$³, finite. The failure of the metric there belongs to the coordinates; the curvature, which no choice of coordinates removes, is ordinary.
+The Schwarzschild metric gives the tide without the weak-field approximation. With c = 1 and f = 1 − $r_s$/r, {{ref:eq:riemann}} gives $R^r_{trt}$ = ½ f f″ = −f $r_s$/r³ and $R^θ_{tθt}$ = f $r_s$/(2r³). For a body momentarily at rest, u = (1/√f, 0, 0, 0), and {{ref:eq:deviation}} gives the radial stretch −$R^r_{trt}$/f = $r_s$/r³ = 2GM/r³ and the squeeze across, −GM/r³: Newton's numbers at every r, for a body at rest. From differences at r = $4r_s$ the two components are {{eval:intf.number(intf.schwarzschild_tide()[0], 10)}} against {{eval:intf.number(intf.schwarzschild_tide()[1], 10)}}, and {{eval:intf.number(intf.schwarzschild_tide()[2], 10)}} against {{eval:intf.number(intf.schwarzschild_tide()[3], 10)}}, and the largest component of the Ricci tensor is {{eval:intf.sci(intf.schwarzschild_tide()[4], 1)}}, zero within the differences: the Schwarzschild metric is empty space. At r = $r_s$, where {{ref:sec:metric}} found $g_{rr}$ infinite, the tide a falling body feels is 2GM/$r_s³$, finite. The failure of the metric there belongs to the coordinates; the curvature, which no choice of coordinates removes, is ordinary.
 
 {{ref:eq:newton-tide}} passes from two bodies to a field of separations, and the passage has an assumption, a criterion and an error. The assumption is that the separation ξ is small against the distance over which the pull changes, here r; the exact difference of two pulls along the line, GM/r² − GM/(r + ξ)², is the tide 2GMξ/r³ times (1 + ξ/2r)/(1 + ξ/r)², so the model error of the linear tide is
 
@@ -387,7 +387,7 @@ ds² = dx² + dy² − (K/3)(x dy − y dx)² + …,
 
 and the triangle with vertices 0, (x, y) and (dx, dy) has area ½|x dy − y dx|. Riemann's quotient, the fourth-order term over the squared triangle, is −(K/3)/(¼) = −(4/3)K, and multiplied by −¾ it is K. On the unit sphere, where G = sin²r exactly, the quotient times −¾ is {{eval:intf.number(intf.riemann_quotient(0.1), 6)}} at r = 0.1 and {{eval:intf.number(intf.riemann_quotient(0.01), 8)}} at r = 0.01, approaching 1 as 1 − (2/15)r², the next term of the sine's series.
 
-Riemann's curvature "in a given surface-direction" is the curvature of the surface swept by the geodesics that leave the point in that direction, in modern terms the sectional curvature $R_{abab}$/($g_{aa} g_{bb} − g_{ab}$²) for the plane of two vectors a and b, and he held that the curvatures in ½n(n − 1) independent surface directions determine the metric, "provided there be no identical relations among these values".[@riemann1873hypotheses, Part II, § 2] His count is of functions of position: ½n(n − 1) of them, three in space and six in spacetime. Christoffel's count of 1869, {{ref:eq:riemann-count}}, is of components at a point, six in space and twenty in spacetime, and the two are reconciled by the differential relations among the components, the Bianchi identity among them. Riemann's lecture gives the idea and the count; Christoffel's paper gives the tensor and its algebra.
+Riemann's curvature "in a given surface-direction" is the curvature of the surface swept by the geodesics that leave the point in that direction, in modern terms the sectional curvature $R_{abab}$/($g_{aa} g_{bb} − g_{ab}²$) for the plane of two vectors a and b, and he held that the curvatures in ½n(n − 1) independent surface directions determine the metric, "provided there be no identical relations among these values".[@riemann1873hypotheses, Part II, § 2] His count is of functions of position: ½n(n − 1) of them, three in space and six in spacetime. Christoffel's count of 1869, {{ref:eq:riemann-count}}, is of components at a point, six in space and twenty in spacetime, and the two are reconciled by the differential relations among the components, the Bianchi identity among them. Riemann's lecture gives the idea and the count; Christoffel's paper gives the tensor and its algebra.
 
 The lecture's last part turned to physical space, and to the possibility that its metric is not Euclid's:
 
@@ -420,7 +420,7 @@ Show that {{ref:eq:surface-riemann}} has all four symmetries of {{ref:sec:symmet
 :::
 
 ::: problem gauss-lemma derivation
-In the coordinates (r, φ) of {{ref:sec:riemann-lecture}}, show that $g_{rr}$ = 1 and that $g_{rφ}$ is zero. Use the geodesic equation for the curves φ = constant to show that ∂$_r g_{rφ}$ = ½ ∂$_φ g_{rr}$ = 0, and the limit r → 0 to fix the constant.
+In the coordinates (r, φ) of {{ref:sec:riemann-lecture}}, show that $g_{rr}$ = 1 and that $g_{rφ}$ is zero. Use the geodesic equation for the curves φ = constant to show that $∂_r g_{rφ}$ = ½ $∂_φ g_{rr}$ = 0, and the limit r → 0 to fix the constant.
 :::
 
 ::: problem body-tide estimate

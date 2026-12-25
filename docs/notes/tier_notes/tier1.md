@@ -57,7 +57,8 @@ component the rate of change of the y component. The chords of {{ref:fig:vectors
 every chord's x component is 14.142 m/s. Their y components close on 9.242 m/s as $\Delta{}t$ shrinks.
 
 ::: figure vectors
-{{svg:tier1.vector_sum}} Vectors add tip to tail. Left: $a = (3, 0) m$ and $b = (0, 4) m$, placed one after the other in
+{{svg:tier1.vector_sum}}
+Vectors add tip to tail. Left: $a = (3, 0) m$ and $b = (0, 4) m$, placed one after the other in
 either order, reach one place: $a + b = b + a = (3, 4) m$, whose length the engine gives as 5 m exactly. Right: the path
 of a ball launched at 20 m/s and 45° (grey, the calculator). It also shows the chords from its place at 0.5 s to its
 places $\Delta{}t$ later. Each chord over its $\Delta{}t$ is a velocity, worked by the engine as a vector: (14.142,
@@ -136,7 +137,8 @@ $T = 2.880 \mathrm{s}$, $R = 40.732 \mathrm{m}$, $H = 10.183 \mathrm{m}$ at 1.44
 and $90\circ  - \theta$ land at one place.
 
 ::: figure launch
-{{svg:tier1.launch_45}} The ball launched at 20 m/s and 45°, stepped every 1 ms. Left: Euler's place every 0.1 s (blue)
+{{svg:tier1.launch_45}}
+The ball launched at 20 m/s and 45°, stepped every 1 ms. Left: Euler's place every 0.1 s (blue)
 on the calculator's parabola (pink). The top, $H = 10.183 \mathrm{m}$ at 1.4401 s. The landing, $R = 40.732 \mathrm{m}$
 at $T = 2.88021 \mathrm{s}$, are the calculator's, as {{ref:eq:flight}} to {{ref:eq:height}} give them. Right, the
 landing enlarged: the height's range at each step boundary, $\frac{1}{2} g t \mathrm{d}t = 14 \mathrm{mm}$ either side
@@ -145,7 +147,8 @@ which holds the calculator's 40.732 m.
 :::
 
 ::: figure launcher
-{{applet:tier1.projectile}} A launch at any speed and angle, worked by the port of the engine's arithmetic. Set the
+{{applet:tier1.projectile}}
+A launch at any speed and angle, worked by the port of the engine's arithmetic. Set the
 speed v, the angle $\theta$ and Euler's step. Left: the calculator's path (pink) and Euler's places (blue). Dashed grey,
 the launch at $90\circ  - \theta$, which lands at the same place.
 
@@ -167,7 +170,8 @@ as the ball let go beside it. The carried ball also moves uniformly along. The i
 applied to a fall.
 
 ::: figure strobe
-{{svg:tier1.strobe}} Rolled off a table, and dropped, as a flash would catch them every 0.05 s. The preset's two balls
+{{svg:tier1.strobe}}
+Rolled off a table, and dropped, as a flash would catch them every 0.05 s. The preset's two balls
 leave a 1.225 m table together, one rolled off at 3 m/s and one let go beside it, stepped here every 1 ms. Each flash's
 dotted line is level. The engine finds the two heights equal to the last bit, range and all, at every one of the 500
 steps (A1.5). The rolled ball runs on the calculator's parabola (dashed) and lands 1.498 m out at 0.4995 s.
@@ -188,7 +192,8 @@ Earth's surface pull. A parabola fitted through three points of its run holds ev
 m out, 30° and 60° 35.275 m out, and 45° farthest, 40.732 m ({{ref:fig:angles}}).
 
 ::: figure angles
-{{svg:tier1.complementary}} Angles that land together. Left: the calculator's paths at 20 m/s, under the Earth's surface
+{{svg:tier1.complementary}}
+Angles that land together. Left: the calculator's paths at 20 m/s, under the Earth's surface
 pull, and 15°, 30°, 45°, 60° and 75°. The pairs $\theta$ and $90\circ  - \theta$ land at one place, 20.366 m and 35.275
 m out. {{ref:eq:range}} needs $\sin  2\theta  = \sin (180\circ  - 2\theta)$. Right: the range the calculator gives at
 every whole degree, a curve of $\sin  2\theta$, with its top at 45°, 40.732 m.
@@ -254,7 +259,8 @@ spot, its x exactly 0 m at every step. The cannon moves 50 m away.
 up at 9.8 m/s from a cart doing 2 m/s. It lands back in the cart at 2 s, 4 m along.
 
 ::: figure train
-{{svg:tier1.train_catch}} The figure steps one lob every 10 ms. The lob has 4 m forward and 4.91 m/s up. The engine
+{{svg:tier1.train_catch}}
+The figure steps one lob every 10 ms. The lob has 4 m forward and 4.91 m/s up. The engine
 throws it from a train at 30 m/s, and from the platform. Left, both seen from the platform: the train's ball flies 34 m,
 the platform's 4 m.
 
@@ -279,7 +285,8 @@ There would be one frame, the one whose stones fall at the foot of the mast. The
 all others.
 
 ::: figure mast
-{{applet:tier1.mast}} The stone from the mast. A ship sails at u. A stone is let go from the top of its 20 m mast and
+{{applet:tier1.mast}}
+The stone from the mast. A ship sails at u. A stone is let go from the top of its 20 m mast and
 falls under $9.82 \mathrm{m}/\mathrm{s}^2$. Seen from the shore it runs a parabola. Seen from the deck, $x' = x - u t$
 worked by the port of the engine, it falls straight down to the mast's foot, at every u. Untick the box to give the
 stone no share of the ship's velocity: it lands $u \sqrt{2h/g}$ behind the foot, 10.09 m at 5 m/s. A sailor on the deck
@@ -310,7 +317,8 @@ push it backwards. Over the 1 s of its flight that push carries it $\frac{1}{2} 
 back. Experiment tells a frame that accelerates from a steady one. Galileo's principle has an edge there.
 
 ::: figure trains
-{{svg:tier1.two_trains}} The figure shows one ball tossed up at 4.91 m/s beside two trains at 10 m/s. One train is
+{{svg:tier1.two_trains}}
+The figure shows one ball tossed up at 4.91 m/s beside two trains at 10 m/s. One train is
 steady and the other speeds up at $2 \mathrm{m}/\mathrm{s}^2$. The engine steps the figure every 10 ms. Left: from the
 ground, the ball's path and each thrower's place every 0.25 s.
 
@@ -332,14 +340,16 @@ second, and meets the monkey at $1 \mathrm{s}, 10 - \frac{1}{2} \times  9.8 \tim
 validated. A frame that falls with every body in it cancels the fall for all of them at once.
 
 ::: figure monkey
-{{svg:tier1.monkey}} The monkey and the hunter, stepped here every 10 ms. Left, from the ground: the dart (blue) on its
+{{svg:tier1.monkey}}
+The monkey and the hunter, stepped here every 10 ms. Left, from the ground: the dart (blue) on its
 parabola, the monkey (green) falling from its branch. A dotted line joins one to the other every 0.25 s. Each lies along
 the line of aim. {{ref:eq:monkey}} gives this as (s t − 1)(D, h). Right: the dart's place less the monkey's, worked by
 the engine: a straight line at (20, 10) m/s, reaching zero at 1 s, the meeting's window 0.99 to 1.01 s.
 :::
 
 ::: figure hunter
-{{applet:tier1.monkey}} The monkey and the hunter at any speed of the dart, aimed at the branch. The dart reaches the
+{{applet:tier1.monkey}}
+The monkey and the hunter at any speed of the dart, aimed at the branch. The dart reaches the
 monkey's x at $t = 20 \mathrm{m} / v_x$. There it is level with the monkey at every speed: the port of the engine's
 calculator finds both places, and their ranges agree. Below about 15.65 m/s the meeting comes after the monkey falls
 past $y = 0$.
@@ -794,7 +804,9 @@ of $e^|x|$. The engine refuses angles beyond 8 rad. Checked against 50-digit dec
 holds the exact value, sin 30° holds ½, and $\sin^2 + \cos^2$ holds 1.
 
 ::: figure sines
-{{svg:guide.sine_series_terms}} {{svg:guide.sine_radius}} Sines with proven ranges. Left: the size of each term of the
+{{svg:guide.sine_series_terms}}
+{{svg:guide.sine_radius}}
+Sines with proven ranges. Left: the size of each term of the
 series {{ref:eq:series}} at 0.5, 3 and 8 rad, worked in the engine's arithmetic. The terms run up to the first below
 $10^{-20}$. The engine leaves out that term, and its size bounds the rest by {{ref:eq:remainder}}. The terms grow before
 they fall, as $|x|^n/n$! does while n is below |x|. Right: the radius the engine gives sin x and cos x from 0 to 8 rad:
@@ -848,7 +860,8 @@ $g \mathrm{d}t/(2v_x)$. A test fits a parabola through three points of a run and
 $10^{-9} \mathrm{m}$. The curvature $-g/(2v_x^2)$ to within $10^{-12}$.
 
 ::: figure euler-path
-{{svg:tier1.euler_parabola}} Forward Euler's path is a parabola. The ball at 20 m/s and 45°, stepped every 0.25 s by the
+{{svg:tier1.euler_parabola}}
+Forward Euler's path is a parabola. The ball at 20 m/s and 45°, stepped every 0.25 s by the
 engine's Particle (blue dots), beside the calculator's parabola (pink). Euler's points lie on the parabola of
 {{ref:eq:euler-path}} (dashed). It has the same curvature, $-g/(2v_x^2) = -0.0245$ per metre. The step raises that slope
 at the launch from 1 to 1.0866 by $g \mathrm{d}t/(2v_x)$.
@@ -875,7 +888,8 @@ speed gained over a plane of length L and height h is $\sqrt{2aL} = \sqrt{2gh}$.
 $g \cos  \theta$ for a chord. Why a plane gives that value (the plane pushes back) is Tier 2's question.
 
 ::: figure chords
-{{svg:tier1.chords}} Galileo's chords. From the top of a circle 19.6 m tall, bodies slide down the diameter and down
+{{svg:tier1.chords}}
+Galileo's chords. From the top of a circle 19.6 m tall, bodies slide down the diameter and down
 chords 30° and 60° from the vertical. Each has the acceleration $g \cos  \theta$ along its chord. The calculator places
 each one every 0.5 s.
 
@@ -907,7 +921,8 @@ cart. This is Galileo's stone falling from a moving ship's mast. A plane climbin
 at 9 m/s moves at (9, 3, 40) m/s, 41.110 m/s. Seen from the medium, each moves at its velocity through it.
 
 ::: figure triangles
-{{svg:tier1.velocity_triangles}} Velocities through a moving medium, each sum worked by the engine's vector arithmetic,
+{{svg:tier1.velocity_triangles}}
+Velocities through a moving medium, each sum worked by the engine's vector arithmetic,
 {{ref:eq:relative}} read either way. Left: a boat heading straight across at (0, 4) m/s in a current of (3, 0) m/s moves
 over the ground at (3, 4) m/s, 5 m/s. Middle: heading upstream at (−3, 4) m/s it moves at (0, 4) m/s and lands straight
 across. Right: rain falling at (0, −8) m/s, seen from a car doing (6, 0) m/s, comes at (−6, −8) m/s, 10 m/s, from ahead.

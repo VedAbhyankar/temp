@@ -84,7 +84,8 @@ holds 1000/9 m. The relative motion gives the same number in one line: the gap o
 $10 - 1 = 9 \mathrm{m}/\mathrm{s}$.
 
 ::: figure zeno
-{{svg:tier0.zeno_race}} Zeno's race. Left: Achilles (blue) and the tortoise (green) near the meeting, their places from
+{{svg:tier0.zeno_race}}
+Zeno's race. Left: Achilles (blue) and the tortoise (green) near the meeting, their places from
 the calculator. Each of Zeno's steps (pink) is a tenth as long as the one before, closing on the meeting at 100/9 s and
 1000/9 m. Right: the time the first n steps leave, 100/9 s less their sum, as the engine computes it with its range. It
 falls tenfold a step along $(10/9) \times  10^{1-n} \mathrm{s}$, the dashed line, until binary64 can no longer hold the
@@ -128,7 +129,8 @@ $\frac{1}{2}a\tau^2$. With $\tau  = 1 \mathrm{s}$ and $a = 9.8 \mathrm{m}/\mathr
 $\frac{1}{2} \times  \tau  \times  a\tau$, holds 2n − 1 of them in the n-th interval.
 
 ::: figure odd
-{{svg:tier0.odd_numbers}} Galileo's odd numbers, for a ball falling from rest at $9.8 \mathrm{m}/\mathrm{s}^2$. Left:
+{{svg:tier0.odd_numbers}}
+Galileo's odd numbers, for a ball falling from rest at $9.8 \mathrm{m}/\mathrm{s}^2$. Left:
 the speed v = gt, and the area under it is the distance fallen. Cut into equal triangles of 4.9 m each, it holds one in
 the first second. Then three in the second, five in the third, seven in the fourth. Right: the ball's place at each
 whole second, from the calculator. The distance of each second, worked by the engine: 4.9, 14.7, 24.5 and 34.3 m, 1, 3,
@@ -221,7 +223,8 @@ The 5t cancels, and they are level at 4 s again, 28 m along the quay. At 2 s the
 meetings in one window, 3.99 to 4.03 s, holding 4 s.
 
 ::: figure chase
-{{svg:tier0.chase_two_frames}} One chase in two frames. Left, seen from the quay: the deck's places, each a fixed $x'$,
+{{svg:tier0.chase_two_frames}}
+One chase in two frames. Left, seen from the quay: the deck's places, each a fixed $x'$,
 are the grey lines leaning at the deck's 5 m/s. Its mast is the dashed one. The cat runs $x = 5t + \frac{1}{2}t^2$ and
 the mouse 7t. Right, the same two motions seen from the deck. The engine works out $x' = x - 5t$ place by place, giving
 $\frac{1}{2}t^2$ and 2t, the chase on the quay exactly. The meeting is one event in both frames, at 4 s: 28 m along the
@@ -229,7 +232,8 @@ quay, 8 m along the deck.
 :::
 
 ::: figure frames
-{{applet:tier0.frames}} The chase from a deck at any speed. Set the deck's speed u and choose the frame, then play the
+{{applet:tier0.frames}}
+The chase from a deck at any speed. Set the deck's speed u and choose the frame, then play the
 chase or move the time. The meeting's moment is a root of the two motions' difference, $\frac{1}{2}t^2 - 2t = 0$, found
 by the calculator's own root-finder with its range. It agrees with 4 s at every u, since u cancels from the difference.
 The place of the meeting on the quay, 4u + 8 m, depends on u. Its place on the deck, 8 m, does not.
@@ -271,7 +275,8 @@ meetings come at 1 s, each validated in a window holding the calculator's 1 s. O
 on the Earth alone. It steps every 0.1 ms. Both balls run high by one Euler lag, so their gap is exact.
 
 ::: figure worlds
-{{svg:tier0.three_worlds}} One meeting on three worlds. Left: the dropped ball (solid) and the thrown one (dashed) on
+{{svg:tier0.three_worlds}}
+One meeting on three worlds. Left: the dropped ball (solid) and the thrown one (dashed) on
 the Earth, the Moon and Jupiter, from the calculator. Each pair meets at 1 s, at 15.09, 19.19 and 7.607 m. Right: the
 dropped ball's height less the thrown one's, worked out by the engine on each world. The three lines lie on one
 another, 20 m − (20 m/s) t, as {{ref:eq:gap}} says. The pull of each world drops out of the gap.
@@ -321,7 +326,8 @@ rounding (A0.8). After every step the scene checks each body against the calcula
 `ValidationError` if their ranges fail to overlap (A0.29).
 
 ::: figure drop
-{{svg:tier0.ball_drop_euler}} The dropped ball of *Halving the time step*, stepped every 0.1 s. Left: the calculator's
+{{svg:tier0.ball_drop_euler}}
+The dropped ball of *Halving the time step*, stepped every 0.1 s. Left: the calculator's
 parabola (pink) and Euler's place (blue) at every step. Shading shows each step's declared range, ½ g t dt at time t. G
 is the Earth's surface pull, 9.82022 m/s². Euler runs high, and the band's lower edge rides on the parabola: the
 declared error is the true error. Right, the landing enlarged: the height's range at each step from 1.8 s, 0.884 m
@@ -339,7 +345,8 @@ At 10 s the error is −1, −0.5, −0.1 and −0.01 m for $\mathrm{d}t = 0.1, 
 windows hold the calculator's 2.0182 s.
 
 ::: figure first-order
-{{svg:tier0.euler_first_order}} Forward Euler is first order. The simulation takes the car from rest at
+{{svg:tier0.euler_first_order}}
+Forward Euler is first order. The simulation takes the car from rest at
 $2 \mathrm{m}/\mathrm{s}^2$ to 10 s, at nine step sizes from 0.5 s to 1 ms. On logarithmic axes, the error at 10 s
 (dots) against dt lies on the line $\frac{1}{2} a t \mathrm{d}t = (10 \mathrm{m}/\mathrm{s}) \times  \mathrm{d}t$. It
 has slope one, running from −5 m at $\mathrm{d}t = 0.5 \mathrm{s}$ to −0.01 m at 1 ms. The rings show the radius the
@@ -348,7 +355,8 @@ bound.
 :::
 
 ::: figure euler-dt
-{{applet:tier0.euler_dt}} Euler's error, at the step size you choose. The port of the engine's forward Euler steps the
+{{applet:tier0.euler_dt}}
+Euler's error, at the step size you choose. The port of the engine's forward Euler steps the
 car from rest to 10 s, and checks each step against the calculator. Left: the error at every step, a line falling as ½ a
 t dt. The declared range around it, whose upper edge is the calculator itself. Right: the error at 10 s for all nine
 step sizes, the one chosen in pink. Halve dt and the error halves: error ÷ dt stays 10 m/s. Untick the declaration and
@@ -378,7 +386,8 @@ At 2.10 s it is surely below. The window runs from 2.00 to 2.10 s and holds the 
 validates the landing (A0.30).
 
 ::: figure window
-{{svg:tier0.event_window}} How a landing's window is proven. The dropped ball steps every 0.05 s near the ground. The
+{{svg:tier0.event_window}}
+How a landing's window is proven. The dropped ball steps every 0.05 s near the ground. The
 chart shows its height's range at each step boundary. Blue marks a whole range on one side of zero; amber marks a range
 that holds zero. The window runs from the last boundary surely above, 2.00 s, to the first surely below, 2.10 s. A copy
 of the scene ran ahead to find it, and it holds the calculator's 2.01822 s (pink).

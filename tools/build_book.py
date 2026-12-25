@@ -45,6 +45,11 @@ numbers their figures and equations for the lessons window, docs/notes/tier_note
     python tools/build_book.py --cache   # documents rendered before from the same inputs read from
                                          # .cache/book/; a build cut short goes on where it stopped
     python tools/build_book.py --check --jobs 8 --cache --budget 150   # a check in calls of 150 s
+    python tools/build_book.py --math    # check the pages on disk for leaked $ and broken equations
+
+Every build and every check fails (exit 1, the pages still written) on a leaked `$`, on TeX or a
+raw ^{...} or _{...} left in the text, or on an equation whose brackets do not balance (math_faults);
+each fault is listed with the words around it.
 
 tests/test_book.py checks that the book on disk is what this makes.
 """
@@ -1487,6 +1492,55 @@ def render_all(jobs=None, cache=None, budget=None):
     return built
 
 
+# --- the check of leaked dollars and broken equations (owner note 175) ---------------------------
+
+_SKIPPED = re.compile(r"<(script|style|pre|code|svg)\b.*?</\1>", re.S | re.I)
+_MATH = re.compile(r"<math\b([^>]*)>(.*?)</math>", re.S)
+_LABEL = re.compile(r'aria-label="([^"]*)"')
+_TAG = re.compile(r"<[^>]+>")
+_CURRENCY = re.compile(r"(?<![\w$])\$(?=\d)")
+_TEX = re.compile(
+    r"\\(?:frac|dfrac|sqrt|mathrm|mathbf|mathit|mathcal|operatorname|text|left|right|cdot|times|pm|mp|le|ge|"
+    r"neq|approx|infty|alpha|beta|gamma|delta|epsilon|theta|lambda|mu|nu|pi|rho|sigma|tau|phi|psi|omega|Delta|"
+    r"Gamma|Omega|sum|prod|int|oint|partial|nabla|hat|vec|bar|dot|begin|end|quad|over)\b|\\[()\[\]]|[\^_]\{"
+)
+
+
+def math_faults(page):
+    """[(kind, where)] for one rendered page: a `$` left in the text or in an equation (a dollar sign
+    written as currency, $5, is allowed), TeX or a raw ^{...} or _{...} left in the text, and an equation whose brackets do
+    not balance. Code, scripts, styles and drawings are not read."""
+    found = []
+    body = _SKIPPED.sub(" ", page)
+    for attrs, inner in _MATH.findall(body):
+        labelled = _LABEL.search(attrs)
+        label = html.unescape(labelled.group(1)) if labelled else ""
+        shown = html.unescape(_TAG.sub("", inner))
+        if "$" in shown or "\\" in shown:
+            found.append(("broken equation", f"{'$' if '$' in shown else 'a backslash'} in {label or shown!r}"))
+        if label.count("(") + label.count("[") != label.count(")") + label.count("]") or label.count(
+            "{"
+        ) != label.count("}"):
+            found.append(("broken equation", f"brackets that do not balance in {label!r}"))
+    text = html.unescape(_TAG.sub(" ", _MATH.sub(" ", body)))
+
+    def near(i):
+        return re.sub(r"\s+", " ", text[max(0, i - 60) : i + 60]).strip()
+
+    found += [("leaked $", near(m.start())) for m in re.finditer(r"\$", text) if not _CURRENCY.match(text, m.start())]
+    found += [("TeX or a raw script in the text", near(m.start())) for m in _TEX.finditer(text)]
+    return found
+
+
+def check_math(pages):
+    """Raise ValueError naming every leaked `$` and broken equation of `pages` ({path: text})."""
+    faults = [(path.name, kind, where) for path, text in pages.items() if path.suffix == ".html"
+              for kind, where in math_faults(text)]
+    if faults:
+        lines = "\n".join(f"  {name}: {kind}: {where}" for name, kind, where in faults)
+        raise ValueError(f"{len(faults)} leaked dollars or broken equations:\n{lines}")
+
+
 def stale_pages(built):
     """Pages in docs/book/ the build no longer makes."""
     return sorted(path for path in BOOK.glob("*.html") if path not in built)
@@ -1500,7 +1554,18 @@ def main(argv=None):
         "--cache", action="store_true", default=None, help="reuse documents rendered from the same inputs"
     )
     parser.add_argument("--budget", type=float, help="with --jobs, stop the workers after this many seconds")
+    parser.add_argument(
+        "--math", action="store_true", help="only check the pages on disk for leaked $ and broken equations"
+    )
     arguments = parser.parse_args(argv)
+    if arguments.math:
+        try:
+            check_math({path: path.read_text(encoding="utf-8") for path in sorted(BOOK.glob("*.html"))})
+        except ValueError as fault:
+            print(fault)
+            return 1
+        print("no leaked $ and no broken equation in the pages on disk")
+        return 0
     built = render_all(arguments.jobs, arguments.cache, arguments.budget)
     stale = []
     for out, page in built.items():
@@ -1516,13 +1581,19 @@ def main(argv=None):
         else:
             old.unlink()
             print(f"removed {old.relative_to(ROOT)}, which the book no longer holds")
+    try:
+        check_math(built)
+        faulty = False
+    except ValueError as fault:
+        print(fault)
+        faulty = True
     if arguments.check:
         for out in stale:
             print(f"{out.relative_to(ROOT)} is stale")
         if not stale:
             print("every page of the book is up to date")
-        return 1 if stale else 0
-    return 0
+        return 1 if stale or faulty else 0
+    return 1 if faulty else 0
 
 
 if __name__ == "__main__":

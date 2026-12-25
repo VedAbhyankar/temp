@@ -75,7 +75,8 @@ $h = 39.287 \mathrm{m}$; 200 km/h needs 157.146 m, four times as high. In the sc
 quadruples. Energy answers "how fast at the bottom" without the time. {{ref:fig:speed-twice}} draws both falls.
 
 ::: figure speed-twice
-{{svg:tier3.speed_counts_twice}} The speed counts twice, from a run of `CRASH_AS_A_FALL` in the Earth's real pull. Each
+{{svg:tier3.speed_counts_twice}}
+The speed counts twice, from a run of `CRASH_AS_A_FALL` in the Earth's real pull. Each
 car's $v^2$ against the height it has fallen, read every 0.1 s until it reaches the ground. Rings show the first car,
 dots the second. Their ranges, under 0.06 m and $0.002 \mathrm{m}^2/s^2$, are smaller than the marks. Both runs lie on
 one line through the origin, $v^2 = 2 g h$, whose slope is twice the pull at the ground,
@@ -110,7 +111,8 @@ $700 - 599.995 = 100.005 \mathrm{J}$ in all, the same in every frame. A pair's w
 bodies move relative to each other. {{ref:fig:frames}} sets out the accounts.
 
 ::: figure frames
-{{svg:tier3.work_in_two_frames}} One push, two works, from a run of `WORK_SEEN_FROM_A_TRAIN`. Left: the kinetic energy
+{{svg:tier3.work_in_two_frames}}
+One push, two works, from a run of `WORK_SEEN_FROM_A_TRAIN`. Left: the kinetic energy
 of each ball against time. The platform's (solid) rises from 0 to 100 J, and the train's (dashed) from 900 to 1600 J,
 during the 0.2 s of the push. Right: the work account at 1 s for each body, the work the hand did (bar, with its range).
 The ring marks the kinetic energy gained: 99.5 ± 0.5 J against 100 J, 699.5 ± 0.5 J against 700 J, and −599.995 J on the
@@ -118,7 +120,8 @@ train against −599.995 J.
 :::
 
 ::: figure frames-applet
-{{applet:tier3.work_frames}} Work in a frame of your choice. A 100 N push acts for 0.2 s on a 2 kg ball at rest on a
+{{applet:tier3.work_frames}}
+Work in a frame of your choice. A 100 N push acts for 0.2 s on a 2 kg ball at rest on a
 train. Choose the train's speed seen from where you stand. The work done, F times the displacement during the push. The
 port of the engine's arithmetic works out the kinetic energy gained, with its ranges. They change with the frame, by
 $u \cdot  \Delta{}p$, and they always agree.
@@ -252,7 +255,8 @@ it passed places whose potential energy the old law did not count. From then on 
 the flight.
 
 ::: figure switch
-{{svg:tier3.pull_switched_on}} The law changed at 1 s, from a run of `PULL_SWITCHED_ON_MID_FLIGHT`. Left: the ball's
+{{svg:tier3.pull_switched_on}}
+The law changed at 1 s, from a run of `PULL_SWITCHED_ON_MID_FLIGHT`. Left: the ball's
 speed against its height, read every 0.05 s; up at a steady 10 m/s with no pull (dashed). After 1 s it slows to rest at
 15.09 m, and comes down along a curve that reaches 17.22 m/s at its starting height. At one height, two speeds. Right:
 the mechanical energy counted by the law in force at the end, against time, with its range. It reads 50 J at the throw,
@@ -260,7 +264,8 @@ the mechanical energy counted by the law in force at the end, against time, with
 :::
 
 ::: figure switch-applet
-{{applet:tier3.pull_switched_on}} Choose the moment the pull comes on and the speed of the throw. The ball climbs at its
+{{applet:tier3.pull_switched_on}}
+Choose the moment the pull comes on and the speed of the throw. The ball climbs at its
 throw speed until then; from then on the law keeps its mechanical energy. It returns to its starting height at
 $\sqrt{v_0^2 + 2 g v_0 t_{\mathrm{on}}}$. The port of the engine's arithmetic works it out with its range. It takes the
 pull as uniform at the ground's $9.82022 \mathrm{m}/\mathrm{s}^2$ over these 15 m (it varies by $3.1 \times  10^{-6}$ of
@@ -290,7 +295,8 @@ The energy of the bodies alone is then not kept. The bodies' and the field's tog
 electric charges, whose field carries energy at c.
 
 ::: figure drift
-{{svg:tier3.energy_drift}} Forward Euler breaks the symmetry its law keeps, from a run of `EULER_ENERGY_DRIFT`. The run
+{{svg:tier3.energy_drift}}
+Forward Euler breaks the symmetry its law keeps, from a run of `EULER_ENERGY_DRIFT`. The run
 has a 1 kg ball falling from 490 m, stepped every 0.1 s. Its mechanical energy less the 4802 J it started with, against
 time, with its range shaded. A dashed line beside it shows ½ m g² t dt, which it follows step for step to 48.02 J at 10
 s. The range reaches down to zero at every step: the engine declares the drift it makes. Its energy still holds the
@@ -505,7 +511,8 @@ the twenty falls give 0.559793 ± 0.00010 °F, the low edge $3.04\sigma$. From 0
 on the step. Caloric predicts no rise, $516\sigma$ away: it disagrees.
 
 ::: figure joule-paddle
-{{svg:tier3.joule_paddle}} Joule's paddle-wheel, from a run of `JOULES_PADDLE`. It shows one fall's energy against time,
+{{svg:tier3.joule_paddle}}
+Joule's paddle-wheel, from a run of `JOULES_PADDLE`. It shows one fall's energy against time,
 read at 60 moments from the start to the floor. The weights' potential energy above the floor (solid) falls in a
 straight line to zero. The heat the paddles have made in the water (solid) rises as its mirror image, 411.6 J at the
 floor. The weights' kinetic energy (dashed) stays at 0.0495 J throughout. The right-hand scale reads the heat as the
