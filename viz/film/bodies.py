@@ -26,6 +26,17 @@ from viz.film import recorder, render3d
 from viz.film.space import FADE, TITLE_SECONDS, _platform  # noqa: F401  (shared constants of the space films)
 from viz.film.wire_film import _font, badge, caption, ease, orbit, sci, smooth, title_card
 
+COMPUTED = [  # what each element of the frame is computed from, and what is a picture (the film's README)
+    ("Places and trails", "the run: the world's action stepped by the solver, each particle placed between logged steps by "
+     "straight interpolation"),
+    ("Badge numbers", "the run at the frame's clock: speeds, distances from the heaviest particle, the theory and its margin"),
+    ("Sphere radii", "picture: the cube root of the mass, between 0.02 and 0.06 scene units, far larger than the bodies"),
+    ("Globe shading", "picture: lit from the centre body, a surface pattern from a seed"),
+    ("Four-axes projection", "the run's (x, y, z, w) turned in the x-w plane by an angle that grows with film time (a picture, "
+     "named on the badge), w dropped"),
+    ("Colours, camera", "picture"),
+    ("Tone", "one exposure and Reinhard's curve; no bloom, depth of field, grid, stars or grain"),
+]
 PROJECTION_TURN = 40.0  # film seconds for one turn of the x-w plane in a world of four axes (a picture)
 TRAIL_POINTS = 1600  # the most points a trail keeps (the run's steps are thinned evenly)
 PALETTE = [(1.0, 0.62, 0.25), (0.35, 0.70, 1.0), (0.55, 1.0, 0.62), (1.0, 0.45, 0.62), (0.80, 0.62, 1.0),
