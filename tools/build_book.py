@@ -97,15 +97,16 @@ WORLD_COMMAND = "python tools/world.py open {path}"  # a preset written as a wor
 COMMAND = "python -m viz --preset {key}"  # the preset by its key, written as a world file or not
 AID = re.compile(r"\bA(\d+)\.(\d+)\b")
 REF = re.compile(
-    "\x01(ref|num):(fig|eq|sec|ex|prob|ch|part):(?:([0-9]+|[A-Z][A-Za-z]?)/)?([A-Za-z0-9_-]+)\x01"
+    "\x01(ref|num):(fig|eq|sec|ex|prob|ch|part):(?:([0-9]+|[A-Z][A-Za-z0-9]?)/)?([A-Za-z0-9_-]+)\x01"
 )
-MODULES = r"ch\d\d|int[a-f]|app[a-e]|epilogue|preface|tier\d+"
+MODULES = r"ch\d\d|pro\d|int[a-f]|app[a-e]|epilogue|preface|tier\d+"
 APPLET_DEFINED = re.compile(rf"""\.define\(\s*["']((?:{MODULES})\.\w+)["']""")
 MODULE = re.compile(MODULES)
 NOTE_NAME = re.compile(r"tier(\d+)\.md")
-ENTRY = re.compile(r"^(Chapter|Interlude|Appendix|Epilogue|Preface)(?:\s+(\d+|[A-Z]))?\.\s+(.+)$")
+ENTRY = re.compile(r"^(Chapter|Prologue|Interlude|Appendix|Epilogue|Preface)(?:\s+(\d+|[A-Z]))?\.\s+(.+)$")
 SOURCE = {
     "chapter": re.compile(r"(\d{2})-[a-z0-9-]+\.md"),
+    "prologue": re.compile(r"prologue-(\d)-[a-z0-9-]+\.md"),
     "interlude": re.compile(r"interlude-([a-z])-[a-z0-9-]+\.md"),
     "appendix": re.compile(r"appendix-([a-z])-[a-z0-9-]+\.md"),
     "epilogue": re.compile(r"epilogue(?:-[a-z0-9-]+)?\.md"),
@@ -140,7 +141,7 @@ class Entry:
     @property
     def key(self):
         """The document's name in references and its numbers' prefix: 3, IA, A, Ep, P."""
-        return {"chapter": self.mark, "interlude": f"I{self.mark}", "appendix": self.mark,
+        return {"chapter": self.mark, "prologue": f"P{self.mark}", "interlude": f"I{self.mark}", "appendix": self.mark,
                 "epilogue": "Ep", "preface": "P"}[self.kind]  # fmt: skip
 
     @property
@@ -159,6 +160,8 @@ class Entry:
         docs/book/applets/ch03.js), inta, appa, epilogue, preface."""
         if self.kind == "chapter":
             return f"ch{int(self.mark):02d}"
+        if self.kind == "prologue":
+            return f"pro{self.mark}"
         if self.kind in ("interlude", "appendix"):
             return f"{self.kind[:3]}{self.mark.lower()}"
         return self.kind
@@ -167,7 +170,7 @@ class Entry:
         found = SOURCE[self.kind].fullmatch(path.name)
         if not found:
             return False
-        if self.kind == "chapter":
+        if self.kind in ("chapter", "prologue"):
             return int(found.group(1)) == int(self.mark)
         if self.kind in ("interlude", "appendix"):
             return found.group(1).upper() == self.mark
@@ -1370,7 +1373,7 @@ def fingerprint(entry=None, common=None):
     return hashlib.sha256((common + hashlib.sha256(entry.source.read_bytes()).hexdigest()).encode()).hexdigest()[:20]
 
 
-def _rendered(plan, rows, apparatus, jobs, cache=False, budget=None):
+def _rendered(plan, rows, apparatus, jobs, cache=False, budget=None, only=None):
     """{key: (Document, body)} for every written document, in `jobs` processes (1: this one).
     The longest documents (by their source's size) are handed out first. With `cache`, a
     document rendered before from the same inputs (fingerprint) is read from .cache/book/, and
@@ -1379,7 +1382,7 @@ def _rendered(plan, rows, apparatus, jobs, cache=False, budget=None):
     (SystemExit)."""
     import pickle
 
-    entries = plan.written()
+    entries = [e for e in plan.written() if only is None or e.key in only]
     done, common = {}, _common() if cache else ""
     stamps = {entry.key: fingerprint(entry, common) for entry in entries} if cache else {}
 
@@ -1430,11 +1433,13 @@ def _rendered(plan, rows, apparatus, jobs, cache=False, budget=None):
     return {entry.key: done[entry.key] for entry in entries}
 
 
-def render_all(jobs=None, cache=None, budget=None):
+def render_all(jobs=None, cache=None, budget=None, only=None):
     """{path: text} for every page of the book, its numbers and the lessons' numbers; the
     documents rendered in `jobs` processes, with the same text as in one, and with `cache`
     read from and saved to .cache/book/ (_rendered). Left unset, `jobs` is BOOK_JOBS (else 1)
-    and `cache` is BOOK_CACHE=1, so that tests/test_book.py can be run in parallel and cached."""
+    and `cache` is BOOK_CACHE=1, so that tests/test_book.py can be run in parallel and cached.
+    With `only` (a set of document keys, "P1", "3", "IA"), those documents' pages alone, their
+    references to the others read from numbers.json on disk."""
     import os
 
     jobs = int(os.environ.get("BOOK_JOBS", "1")) if jobs is None else jobs
@@ -1443,9 +1448,11 @@ def render_all(jobs=None, cache=None, budget=None):
     rows = assumption_rows()
     apparatus = Apparatus()
     documents, bodies = {}, {}
-    for key, (document, made) in _rendered(plan, rows, apparatus, jobs, cache, budget).items():
+    for key, (document, made) in _rendered(plan, rows, apparatus, jobs, cache, budget, only).items():
         documents[key], bodies[key] = document, made
     numbers = {key: dict(sorted(d.labels.items())) for key, d in documents.items()}
+    if only is not None:
+        numbers = {**json.loads(NUMBERS.read_text(encoding="utf-8")), **numbers}
 
     def resolved(text, here):
         return REF.sub(_resolver(plan, numbers, documents, here), text)
@@ -1469,6 +1476,9 @@ def render_all(jobs=None, cache=None, budget=None):
         document = documents[entry.key]
         body = document.tips(resolved(bodies[entry.key], entry.key))
         built[BOOK / entry.page] = document_page(plan, entry, document, body)
+    if only is not None:
+        built[NUMBERS] = json.dumps(dict(sorted(numbers.items())), indent=1, ensure_ascii=False) + "\n"
+        return built
     built[INDEX] = index_page(plan, documents, opening, intros)
     built[FIGURES] = figures_page(plan, documents)
     built[BIBLIOGRAPHY] = bibliography_page(plan, documents, apparatus)
@@ -1557,6 +1567,7 @@ def main(argv=None):
     parser.add_argument(
         "--math", action="store_true", help="only check the pages on disk for leaked $ and broken equations"
     )
+    parser.add_argument("--only", nargs="+", help="build only these documents' pages, by key (P1 3 IA)")
     arguments = parser.parse_args(argv)
     if arguments.math:
         try:
@@ -1566,7 +1577,8 @@ def main(argv=None):
             return 1
         print("no leaked $ and no broken equation in the pages on disk")
         return 0
-    built = render_all(arguments.jobs, arguments.cache, arguments.budget)
+    only = set(arguments.only) if arguments.only else None
+    built = render_all(arguments.jobs, arguments.cache, arguments.budget, only)
     stale = []
     for out, page in built.items():
         if arguments.check:
@@ -1575,7 +1587,7 @@ def main(argv=None):
             continue
         out.write_text(page, encoding="utf-8")
         print(f"wrote {out.relative_to(ROOT)} ({len(page.encode('utf-8')) // 1024} KB)")
-    for old in stale_pages(built):
+    for old in [] if only else stale_pages(built):
         if arguments.check:
             stale.append(old)
         else:
