@@ -48,6 +48,25 @@ def kernel_integrals(R, q, k=None, n=20000):
     return U, F
 
 
+def cloud_model(q, m, R, U, z0, T, dt=1e-3):
+    """Two clouds +-q, mass m, from rest at +-z0: (m + 4U/3 r(t)) a = q^2 / (4 pi d^2) - q^2 a(t - d) / (4 pi d), r the
+    self-field's ramp t / 2R (to 1), the second term the partner's retarded induction (Darwin's term with its
+    delay). Returns [(t, m v)] every 0.25. An estimate: slow motion, rigid clouds, a linear ramp."""
+    v, z, t, hist, rows = 0.0, z0, 0.0, [], []
+    while t < T + 1e-9:
+        d = 2 * z
+        k = int((t - d) / dt)
+        ar = hist[k] if 0 <= k < len(hist) else 0.0
+        a = (q * q / (4 * math.pi * d * d) - q * q / (4 * math.pi * d) * ar) / (m + 4 * U / 3 * min(1.0, t / (2 * R)))
+        hist.append(a)
+        if abs(t / 0.25 - round(t / 0.25)) < dt / 0.5:
+            rows.append((t, m * v))
+        v += a * dt
+        z -= v * dt
+        t += dt
+    return rows
+
+
 def pair(h, R, d, q, m, extent=40.0, r_fine=20.0):
     st = Spacetime(h_in=h, r_fine=r_fine, h_out=1.0, extent=extent, planes="", axisymmetric=True, gravity=False)
     st.add_body(m, (0, 0, d / 2), charge=q, radius=R)
@@ -145,20 +164,32 @@ def report(out):
         curve_run.append((t[i], -pz[i]))
         curve_bare.append((t[i], imp))
         curve_dressed.append((t[i], imp * m / (m + 4 * U / 3)))
-    i3 = min(range(len(t)), key=lambda i: abs(t[i] - 3.0))
-    ratio = (curve_bare[-1][1] - curve_bare[i3][1]) / (curve_run[-1][1] - curve_run[i3][1])
+    model = cloud_model(q, m, R, U, z[0], t[-1])
+    slope = lambda ts, ps, a, b: (ps[min(range(len(ts)), key=lambda i: abs(ts[i] - b))]
+                                  - ps[min(range(len(ts)), key=lambda i: abs(ts[i] - a))]) / (b - a)
+    run_slope = slope(t, [-x for x in pz], 5.0, t[-1])
+    mod_slope = slope([r[0] for r in model], [r[1] for r in model], 5.0, t[-1])
+    fine = out / "pull_h0125.json"
+    conv = ""
+    if fine.exists():
+        f = json.loads(fine.read_text())
+        conv = (f" At h = R/16 the momentum at t = {f['t'][-1]:g} is {-f['p0'][-1]:.5f} against {-pz[-1]:.5f} at "
+                f"h = R/8: the grid's share is {100 * abs(f['p0'][-1] / pz[-1] - 1):.2f} %.")
     series_svg(out / "pull.svg", [("the run: body's momentum", curve_run, "#1f4e9c"),
                                   ("Coulomb's impulse / m (a bare point)", curve_bare, "#c0392b"),
-                                  ("Coulomb's impulse / (m + 4U/3)", curve_dressed, "#2e8b57")],
+                                  ("Coulomb's impulse / (m + 4U/3)", curve_dressed, "#2e8b57"),
+                                  ("cloud model: m + 4U/3, partner's retarded induction", model, "#7f7f7f")],
                "t", "momentum", "Two clouds pulled together")
     lines += ["## The pull in time (q = +-3, m = 1, R = 2, h = R/8)", "",
               f"In the first quarter unit the momentum follows Coulomb's impulse on the bare mass (ratio "
-              f"{curve_run[1][1] / curve_bare[1][1]:.4f} at t = {t[1]}). Then the cloud's own field, which takes "
-              f"the light-crossing time 2R to answer, adds its inertia: the electromagnetic mass of a rigid charged "
-              f"cloud, 4U/3 = {4 * U / 3:.4f} for this kernel (Lorentz 1904; U its electrostatic self-energy). From "
-              f"t = 3 to {t[-1]:g} the impulse over the momentum is {ratio:.4f}, against m + 4U/3 = "
-              f"{m + 4 * U / 3:.4f}: {100 * (ratio / (m + 4 * U / 3) - 1):.1f} % more inertia than the slow-motion "
-              f"rigid cloud has (an estimate; the h = R/16 run decides how much is the grid's). See pull.svg.", ""]
+              f"{curve_run[1][1] / curve_bare[1][1]:.4f} at t = {t[1]}). Then two fields answer, each after its "
+              f"light-crossing time. The cloud's own field adds the electromagnetic mass of a rigid charged cloud, "
+              f"4U/3 = {4 * U / 3:.4f} for this kernel (Lorentz 1904; U its electrostatic self-energy), within 2R. "
+              f"The partner's induction field -q2 a2(t - d) / (4 pi d) arrives after d: the Darwin term, which adds "
+              f"q^2 / (4 pi d) = {q * q / (4 * math.pi * 2 * z[-1]):.3f} to the inertia once established. From t = 5 "
+              f"to {t[-1]:g} the run gains momentum at {run_slope:.5f}, the model of a rigid cloud with both terms at "
+              f"{mod_slope:.5f} ({100 * (run_slope / mod_slope - 1):+.1f} %; the model ramps the self-field linearly "
+              f"over 2R, an estimate of its transient).{conv} See pull.svg.", ""]
     lr = json.loads((out / "larmor.json").read_text())
     t = lr["t"]
     dt = t[1] - t[0]
