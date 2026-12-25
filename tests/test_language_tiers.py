@@ -110,7 +110,7 @@ def test_every_construct_above_the_stated_tier_is_reported_each_at_its_span(tmp_
 def test_a_function_above_the_stated_tier_is_E502_at_the_call():
     result, _ = run(HEADER + "tier 0\nbody Ball\n  place (0, 0) m\n  velocity polar(20 m/s, 45 deg)\n")
     error = only(result, "E502")
-    assert span_of(error) == (5, 5, 25)
+    assert span_of(error) == (5, 12, 32)
     assert error.message == "this scene stands on Tier 0, and polar(20 m/s, 45 deg) needs Tier 1 (A1.14)."
 
 
@@ -189,9 +189,9 @@ def test_a_program_with_no_vector_has_one_axis():
 def test_vectors_of_two_counts_are_E419_at_the_first_with_the_other_as_a_secondary_span():
     result, _ = run(HEADER + "axes 3\nbody Ball\n  place (0, 0, 0) m\n  velocity polar(20 m/s, 45 deg)\n")
     error = only(result, "E419")
-    assert span_of(error) == (4, 5, 15)
+    assert span_of(error) == (4, 9, 19)
     assert error.primary.label == "3 components"
-    assert [(s.line, s.first, s.last, s.label) for s in error.secondary] == [(5, 5, 25, "2 components")]
+    assert [(s.line, s.first, s.last, s.label) for s in error.secondary] == [(5, 12, 32, "2 components")]
     assert error.message == "the program's vectors have different counts of components."
 
 

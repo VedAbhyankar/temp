@@ -64,7 +64,7 @@ def _example_program(example):
     header = ['scene "K11 example"', "axes 2", "tier 8", "step 0.001 s", "planet earth"]
     bodies = []
     for name in BODIES:
-        bodies.append(f'body "{name}"\n  mass 1.0 kg\n  x (0.0, 0.0) m\n  v (0.0, 0.0) m/s')
+        bodies.append(f'body "{name}"\n  mass 1.0 kg\n  place (0.0, 0.0) m\n  velocity (0.0, 0.0) m/s')
     return "\n".join(header) + "\n\n" + "\n\n".join(bodies) + "\n\n" + example + "\n\nstop at 1.0 s\n"
 
 

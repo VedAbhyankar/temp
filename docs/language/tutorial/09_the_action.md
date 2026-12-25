@@ -435,7 +435,7 @@ probe below c. At 3 s it moves at 0.707 c, the exact value for a constant force.
 | row | holds | refused with |
 |---|---|---|
 | `theory` | the framework, `newtonian` | |
-| `particle NAME` | `mass`, and `place` with `velocity`, or `place_by` | E443 (neither or both), E446 (a negative mass) |
+| `particle NAME` | `mass`, and `place` with `velocity`, or `place =` | E443 (neither or both), E446 (a negative mass) |
 | `anchor NAME` | `place` | |
 | `coordinate NAME` | `start` and `rate`, an angle | |
 | `constraint NAME LEFT = RIGHT` | an equation of the places | E444 (the start off it), E445 (no rule eliminates it) |
@@ -448,7 +448,7 @@ An expression names particles (their places), `P.v` (a velocity), `P.x` and `P.v
 ## Exercises
 
 1. Give the rod pendulum a second bob on a second rod from the first bob. Which rule does the compiler lack, and what
-   does `place_by` with two coordinates need instead?
+   does `place =` with two coordinates need instead?
 2. Run `worlds/action/KEPLER_ORBIT.scene` and `worlds/action/INVERSE_CUBE.scene` with `principles`. What does Bertrand's
    theorem say of each, and what does the run show?
 3. Write two masses on a spring with no anchor and no planet. Which momenta are kept, and why is the world Galilean

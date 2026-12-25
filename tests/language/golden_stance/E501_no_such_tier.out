@@ -1,2 +1,2 @@
-E501_no_such_tier.scene:2:6-8: error E501: 13c is no tier of the ladder.
+E501_no_such_tier.scene:2:6-8: error E501: 13c is no tier of the ladder (rule 6.1.1).
   help: the nearest labels: 11c, 13a, 13b.
