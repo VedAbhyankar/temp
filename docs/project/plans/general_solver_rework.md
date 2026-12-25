@@ -112,6 +112,29 @@ Each line is work to implement in the general path (section 4). It is no longer 
 | 18d | the growth equation stated | N-body and fluid evolution of matter in the expanding background (the general gravity and fluid paths on a comoving grid) |
 | 19 | Lane-Emden as an Euler-Lagrange equation; Eddington and the atmosphere "none" | stellar structure and evolution solved from hydrostatic balance, transport, an equation of state and nuclear rates, for any mass and composition |
 
+### 2a. The calculator-world code, deleted (2026-12-25)
+
+The language lane deleted `CALCULATOR_TIERS` (`simulation/language/principles.py`) and `ACTIONS` with its edge
+calculators (`simulation/language/principles_late.py`, which imported preset modules for its figures). The
+principles report of these tiers now says that the general solver does not run their law yet
+(`principles.UNSOLVED_TIERS`). The solver must implement these laws:
+
+| Tier | The law that the solver must implement | Row (specification, annex C) |
+|---|---|---|
+| 14b | Schrodinger's density in any potential: eigenstates and evolution; many electrons by Hartree-Fock | `density` |
+| 14d | the least free energy F = E − T S for any spectrum, Bose and Fermi counting | `equation` (a minimizer) |
+| 14e | the Bateman rate equations for any chain; binding from a stated nuclear model | `equation` |
+| 16a | the Dirac and Klein-Gordon densities, evolved by a variational scheme | `density` |
+| 16c | the Pauli limit of Dirac's density in any field; the Lorentz group's composition | `density` |
+| 17a | the scalar field with any boundary and potential; the vacuum sum computed | `density` |
+| 17b | the QED density: Maxwell-Dirac evolution, lattice QED, amplitudes from the density | `density`, `euclidean` |
+| 17c | any lattice action of any gauge group, sampled | `euclidean` |
+| 17d | the Standard Model density: amplitudes, widths, the flow from derived beta functions | `density`, `equation` |
+| 18a | the Einstein-Hilbert action with homogeneous matter (the minisuperspace case) | `density` of the metric |
+| 18c | the Saha minimizer and the Peebles rate equation for any composition | `equation` |
+| 18d | the growth of matter in the expanding background (N-body and fluid) | `density`, `equation` |
+| 19 | hydrostatic balance, transport, an equation of state and nuclear rates | `equation` |
+
 ## 3. The core to keep, to generalise, and the plug-and-play layer over it
 
 ### Keep as the core
