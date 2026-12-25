@@ -174,7 +174,7 @@ class SpaceFilm:
 
     def draw_view(self, camera, picture, frame, time, viewport=None, lines=1.0, glow=None, push=True):
         centre = camera.target[0]
-        spheres = spheres_of(picture, centre)
+        spheres = spheres_of(picture, centre, glow=False)
         ribbons = trail_ribbon(picture["trail"])
         if lines > 0.0:
             colour, dash = (B_LINE, 7.0) if frame["kind"] == "lab" else (E_LINE, 9.0)
@@ -182,7 +182,7 @@ class SpaceFilm:
                 fade = lambda f, p: math.exp(-(((p[0] - centre) / 26.0) ** 2))  # noqa: E731
             else:
                 fade = lambda f, p: (1.0 - f) ** 1.5 * math.exp(-(((p[0] - centre) / 18.0) ** 2))  # noqa: E731
-            ribbons += line_ribbons(self.field_lines(frame), colour, 0.55 * time, width=0.035 if dash == 7.0 else 0.022,
+            ribbons += line_ribbons(self.field_lines(frame), colour, 0.0, width=0.035 if dash == 7.0 else 0.022,
                                     strength=(0.9 if dash == 7.0 else 0.75) * lines, dash=dash, fade=fade)  # fmt: skip
         if push:
             end = self.push_end(picture, frame)
@@ -190,8 +190,8 @@ class SpaceFilm:
                 ribbons += arrow(tuple(x / self.a for x in picture["charge"]), end)
         g = self.charge_glow(frame) if glow is None else glow
         tint = tuple(x + g * (y - x) for x, y in zip((0.45, 0.6, 1.0), (1.0, 0.55, 0.25)))
-        return self.renderer.draw(camera, spheres, ribbons, tube=(tint, 0.45 * g, centre, 60.0),
-                                  ground=(wire_film.GROUND, 1.0, (0.06, 0.10, 0.24), camera.target),
+        return self.renderer.draw(camera, spheres, ribbons, tube=(tint, 0.0, centre, 60.0),
+                                  ground=None,
                                   viewport=viewport)  # fmt: skip
 
     def push_end(self, picture, frame):
@@ -243,7 +243,7 @@ class SpaceFilm:
             view_matrix, proj = self.draw_view(camera, picture, frame, time, glow=glow,
                                                lines=1.0 if second is None else smooth((u - 0.6) / 0.4))  # fmt: skip
             self.last_camera = camera
-            image = self.renderer.finish(focus=camera.distance(), range_=max(9.0, 0.6 * camera.distance()), bokeh=0.6)
+            image = self.renderer.finish(exposure=render3d.FILM_EXPOSURE)
             title = "CHANGING FRAMES" if second is not None else _frame_name(frame)
             overlays.append(("badge", 44, title, B_LINE if frame["kind"] == "lab" else E_LINE,
                              self.badge_lines(frame, clock, second is not None)))  # fmt: skip
@@ -280,7 +280,7 @@ class SpaceFilm:
                      "push: magnetic" if frame["kind"] == "lab" else "push: electric"]  # fmt: skip
             overlays.append(("badge", 44 if side == 0 else w / 2 / self.s + 44, _frame_name(frame),
                              B_LINE if frame["kind"] == "lab" else E_LINE, lines))  # fmt: skip
-        image = self.renderer.finish(focus=40.0, range_=30.0, bokeh=0.3)
+        image = self.renderer.finish(exposure=render3d.FILM_EXPOSURE)
         if view["table"] and u > 0.55:
             check = self.checks[view["table"]]
             rows = [
@@ -368,6 +368,24 @@ class SpaceFilm:
             text = text.replace("{" + f"{name}.{reading}" + "}", _number(value, unit))
         return text
 
+    def scale_note(self, painter):
+        """A scale bar of one wire spacing at the camera's target, and what is drawn larger than it is."""
+        from PySide6.QtCore import QPointF
+
+        camera, s = self.last_camera, self.s
+        if camera is None:
+            return
+        per_unit = self.height / (2.0 * math.tan(math.radians(camera.fov / 2)) * camera.distance())
+        bar, x1, y = per_unit, self.width - 60 * s, self.height - 250 * s
+        painter.fillRect(QRectF(x1 - bar, y, bar, 3 * s), QColor(220, 226, 240))
+        painter.setFont(wire_film._font(17 * s, mono=True))
+        painter.setPen(QColor(220, 226, 240))
+        text = sci(self.a, 2, "m") + " (one ion spacing)"
+        painter.drawText(QPointF(x1 - painter.fontMetrics().horizontalAdvance(text), y - 12 * s), text)
+        painter.setFont(wire_film._font(13 * s))
+        note = "charges drawn as spheres of 0.085 to 0.26 spacings; field lines traced from the computed field"
+        painter.drawText(QPointF(x1 - painter.fontMetrics().horizontalAdvance(note), y + 28 * s), note)
+
     def paint(self, image, time, overlays, text, alpha):
         w, h, s = self.width, self.height, self.s
         painter = QPainter(image)
@@ -389,6 +407,7 @@ class SpaceFilm:
             head, _, tail = self.title.partition(":")
             title_card(painter, w, h, head.strip(), tail.strip(),
                        smooth(time / 0.6) * (1.0 - smooth((time - TITLE_SECONDS + 0.8) / 0.8)))  # fmt: skip
+        self.scale_note(painter)
         caption(painter, w, h, text, alpha)
         veil = min(smooth(time / FADE), smooth((self.length - time) / FADE))
         if veil < 1.0:

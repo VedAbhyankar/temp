@@ -122,9 +122,9 @@ class LevelsFilm:
         r = atom_world.ladder_at(z, alpha, n_max)
         camera = self.camera(time)
         spheres, ribbons, labels = self.scene(r, time)
-        view, proj = self.renderer.draw(camera, spheres, ribbons, ground=(-0.03, 1.0, (0.06, 0.09, 0.20), camera.target),
+        view, proj = self.renderer.draw(camera, spheres, ribbons, ground=None,
                                         sky=SKY, mesh=self.mesh)  # fmt: skip
-        image = self.renderer.finish(focus=camera.distance(), range_=30.0, bokeh=0.12, exposure=0.95, bloom=0.7)
+        image = self.renderer.finish(exposure=render3d.FILM_EXPOSURE)
         p = QPainter(image)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         p.setRenderHint(QPainter.RenderHint.TextAntialiasing)
@@ -189,10 +189,9 @@ class LevelsFilm:
             value = level["dirac"] / scale
             yd = _rung_y(value)
             dim = 0.35 if value < LOW else 1.0
-            ribbons.append([((x0, yd, depth), 0.16, (*c, 0.25 * dim)), ((x1, yd, depth), 0.16, (*c, 0.25 * dim))])
             ribbons.append([((x0, yd, depth), 0.06, (*c, 1.0 * dim)), ((x1, yd, depth), 0.06, (*c, 1.0 * dim))])
             for x in (x0, x1):
-                spheres.append((x, yd, depth, 0.11, *c, 1.5 * dim))
+                spheres.append((x, yd, depth, 0.11, *c, 0.0))
             labels.append(((x1 + 0.25, yd, depth), f"j = {round(2 * j)}/2", J_COLOURS.get(j, (220, 220, 220)),
                            "left"))  # fmt: skip
         # the sheet: the curve, the frame's point, the wall at Z alpha = 1, the axis
@@ -211,7 +210,7 @@ class LevelsFilm:
         ground = r["ground"]
         y = _sheet_y(ground) + 0.05 if ground is not None else 0.1
         colour = (1.0, 1.0, 1.0) if ground is not None else (1.0, 0.3, 0.3)
-        spheres.append((_sheet_x(point), y, 0.0, 0.22, *colour, 4.0))
+        spheres.append((_sheet_x(point), y, 0.0, 0.22, *colour, 0.0))
         ribbons.append([((_sheet_x(point), 0.0, 0.0), 0.02, (*colour, 0.5)), ((_sheet_x(point), y, 0.0), 0.02,
                                                                                (*colour, 0.5))])  # fmt: skip
         return spheres, ribbons, labels

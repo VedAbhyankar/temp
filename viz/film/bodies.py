@@ -372,7 +372,7 @@ class BodiesFilm:
                 continue
             size = self.size(j, (x, y, z), camera)
             r, g, b = PALETTE[j % len(PALETTE)]
-            glow = 4.0 if j == self.centre_body else (2.2 if not self.held[j] and (self.masses[j] or 0) < 1e6 else 0.9)
+            glow = 4.0 if j == self.centre_body else 0.0  # only the star emits; every other body is lit
             if j == self.centre_body:
                 r, g, b = 1.0, 0.92, 0.78
             found.append((x, y, z, size, r, g, b, glow))
@@ -398,10 +398,10 @@ class BodiesFilm:
             return self.seen_frame(time, clock, view, camera)
         self.view = self.renderer.draw(camera, self.spheres(now, angle, camera),
                                        self.ribbons(clock, angle, now, camera) + self.orbits(angle, camera),
-                                       ground=(-14.0, 2.0, (0.05, 0.08, 0.20), camera.target),
+                                       ground=None,
                                        mesh=self.globes(now, angle, camera), light=GLOBE_LIGHT)  # fmt: skip
         self.last_camera = camera
-        image = self.renderer.finish(focus=camera.distance(), range_=max(20.0, 0.8 * camera.distance()), bokeh=0.25)
+        image = self.renderer.finish(exposure=render3d.FILM_EXPOSURE)
         captions = list(self.film.get("captions", []))
         text = recorder.caption_at(captions, time)
         age = recorder.caption_age(captions, time)

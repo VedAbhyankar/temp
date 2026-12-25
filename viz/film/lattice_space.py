@@ -208,13 +208,13 @@ class LatticeFilm:
             heat = 1.0 - math.exp(-glow[k] / HEAT_GLOW)  # the friction power to a full glow (a picture)
             c = _mix(colour.get(k, REST), HOT, heat)
             x, y, z = to_scene(world.place(k, t), world.r["radius"][k] * UNIT)
-            found.append((x, y, z, world.r["radius"][k] * UNIT, *c, 0.05 + 3.0 * heat))
+            found.append((x, y, z, world.r["radius"][k] * UNIT, *c, 0.0))  # its colour: the friction power (a picture)
         for a, b, push, _ in sample["contacts"]:
             pa, pb = world.place(a, t), world.place(b, t)
             middle = ((pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2)
             size = 0.004 + 0.008 * min(1.0, math.sqrt(push / 400.0))
             x, y, z = to_scene(middle, world.r["radius"][a] * UNIT)
-            found.append((x, y, z, size * UNIT, *SPARK, 2.0 + 4.0 * min(1.0, push / 400.0)))
+            found.append((x, y, z, size * UNIT, *SPARK, 0.0))  # a touching contact, its size the push (a picture)
         return found
 
     def ribbons(self, world, t):
@@ -255,7 +255,7 @@ class LatticeFilm:
         ring = [grid[0][j] for j in range(side)] + [grid[i][side - 1] for i in range(1, side)]
         ring += [grid[side - 1][j] for j in range(side - 2, -1, -1)] + [grid[i][0] for i in range(side - 2, -1, -1)]
         found = [[(to_scene(p, height), 0.006 * UNIT, (*colour, 0.55)) for p in ring + ring[:1]]]
-        rows = 4
+        rows = 0  # no glass in the cells: the outline alone
         for i in range(side - 1):
             for j in range(side - 1):
                 a, b, c, d = grid[i][j], grid[i][j + 1], grid[i + 1][j + 1], grid[i + 1][j]
@@ -280,9 +280,9 @@ class LatticeFilm:
             viewport = (j * w, 0, w, self.height)
             focus = camera.target
             self.renderer.draw(camera, self.spheres(world, clock), self.ribbons(world, clock),
-                               ground=(-0.02 * UNIT, 0.5, (0.07, 0.11, 0.26), focus), viewport=viewport)  # fmt: skip
+                               ground=None, viewport=viewport)  # fmt: skip
             distance = camera.distance()
-        image = self.renderer.finish(focus=distance, range_=max(6.0, 0.8 * distance), bokeh=0.25, exposure=0.9, bloom=0.6)
+        image = self.renderer.finish(exposure=render3d.FILM_EXPOSURE)
         return self.paint(image, time, clock)
 
     # --- the overlays ---------------------------------------------------------------------------------------

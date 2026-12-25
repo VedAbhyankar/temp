@@ -56,9 +56,11 @@ def _um(p):
 # --- the 3D picture ------------------------------------------------------------------------------------------------
 
 
-def spheres_of(picture, centre_x, scale=1.0, muon_glow=3.5):
-    """The charges as spheres: ions, electrons and the muon, within REACH of centre_x."""
+def spheres_of(picture, centre_x, scale=1.0, muon_glow=3.5, glow=True):
+    """The charges as spheres: ions, electrons and the muon, within REACH of centre_x. glow=False: lit, not glowing."""
     found = []
+    if not glow:
+        return [(*q[:7], 0.0) for q in spheres_of(picture, centre_x, scale, muon_glow, True)]
     for x, y, z in picture["ions"]:
         if abs(x * UM - centre_x) < REACH:
             found.append((x * UM, y * UM, z * UM, 0.16 * scale, *ION, 0.45))
