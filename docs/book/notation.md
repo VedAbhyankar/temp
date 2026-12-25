@@ -12,14 +12,14 @@ the toggle between the historical and the modern form. Paper ids are those of `d
 
 | Item | Convention |
 |---|---|
-| Vectors | bold upright: **r**, **v**, **F**, **E**, **B**; components r_x, r_y, r_z in a stated basis |
-| Unit vectors | **ê** with a subscript: **ê**_x, **ê**_r |
+| Vectors | bold upright (mathematical bold letters): 𝐫, 𝐯, 𝐅, 𝐄, 𝐁; components r_x, r_y, r_z in a stated basis |
+| Unit vectors | 𝐞̂ with a subscript: 𝐞̂_x, 𝐞̂_r |
 | Four-vectors | italic with an upper Greek index: x^μ, p^μ; metric signature (−, +, +, +) |
 | Operators (quantum) | hat: x̂, p̂, Ĥ; bra-ket ⟨ψ|φ⟩ from Ch 52 (Dirac's notation), wave functions ψ(x, t) before |
 | Time derivative | dx/dt; the dot ẋ from Ch 11 (Newton's dot), used for generalized coordinates from Ch 18 |
 | Partial derivative | ∂f/∂x; ∂_μ for ∂/∂x^μ from Ch 40 |
 | Units | SI throughout; a historical unit is converted with the error of the conversion where first met |
-| Uncertainty | 9.80 ± 0.02 m/s² for a standard uncertainty; [9.78, 9.82] m/s² for a proven enclosure; never mixed |
+| Uncertainty | 9.80 ± 0.02 m/s² for a standard uncertainty; [9.78, 9.82] m/s² for a proven enclosure; the two kept apart |
 | Constants | CODATA 2018 values; exact SI constants marked exact |
 
 ## Symbols
@@ -30,10 +30,10 @@ the toggle between the historical and the modern form. Paper ids are those of `d
 |---|---|---|---|---|
 | length, distance | s, d, L | m | Galileo: spatium, in punti (≈ 0.94 mm, folio 107v); Newton: "spatium descriptum" | 2 |
 | time | t | s | Galileo: tempus, in "tempi" of a water clock; Newton: "tempus" | 2 |
-| position | **r** | m | Descartes: (x, y) as line segments (descartes1637) | 6 |
-| displacement | Δ**r** | m | — | 6 |
-| velocity, speed | **v**, v = \|**v**\| | m/s | Galileo: velocitas, "gradus velocitatis"; Newton: velocitas | 5 |
-| acceleration | **a** | m/s² | Galileo: "motus naturaliter acceleratus" (no symbol) | 5 |
+| position | 𝐫 | m | Descartes: (x, y) as line segments (descartes1637) | 6 |
+| displacement | Δ𝐫 | m | — | 6 |
+| velocity, speed | 𝐯, v = \|𝐯\| | m/s | Galileo: velocitas, "gradus velocitatis"; Newton: velocitas | 5 |
+| acceleration | 𝐚 | m/s² | Galileo: "motus naturaliter acceleratus" (no symbol) | 5 |
 | acceleration of free fall | g | m/s² | Huygens: the fall in the first second, 15 Paris feet 1 inch (A6) | 8 |
 | angle | θ, φ | rad | degrees and arcminutes (Ptolemy, Tycho) | 3 |
 | period | T | s | Kepler: "tempora periodica" (A3) | 4 |
@@ -45,17 +45,17 @@ the toggle between the historical and the modern form. Paper ids are those of `d
 | Quantity | Symbol | SI unit | Original forms | First |
 |---|---|---|---|---|
 | mass | m | kg | Newton: "quantitas materiae" (A7, Def. I) | 9 |
-| momentum | **p** = m**v** | kg m/s | Buridan: impetus; Descartes: quantitas motus, size × speed; Newton: "quantitas motus" (Def. II) | 7, 9 |
-| force | **F** | N | Newton: "vis impressa" (Def. IV), measured by the change of motion | 9 |
+| momentum | 𝐩 = m𝐯 | kg m/s | Buridan: impetus; Descartes: quantitas motus, size × speed; Newton: "quantitas motus" (Def. II) | 7, 9 |
+| force | 𝐅 | N | Newton: "vis impressa" (Def. IV), measured by the change of motion | 9 |
 | kinetic energy | K = ½mv² | J | Leibniz: vis viva mv² (leibniz1686); Coriolis' ½mv² ("travail") | 13 |
-| work | W = ∫**F**·d**r** | J | Coriolis: travail; Carnot: "puissance motrice" | 13 |
+| work | W = ∫𝐅·d𝐫 | J | Coriolis: travail; Carnot: "puissance motrice" | 13 |
 | potential energy | U | J | Lagrange's and Laplace's potential function (lagrange1773potential); Helmholtz: Spannkraft (helmholtz1847) | 13, 19 |
 | gravitational potential | Φ | J/kg | Laplace: V (laplace1785); Green: "potential function" (green1828) | 19 |
 | gravitational constant | G | m³/(kg s²) | Cavendish: mean density of the Earth, 5.48 (cavendish1798) | 19 |
-| angular momentum | **L** | kg m²/s | Kepler's area law; Euler: moment of the quantity of motion | 10, 14 |
-| torque | **τ** | N m | Archimedes: weight × arm (archimedes_planes) | 14 |
-| moment of inertia, inertia tensor | I, **I** | kg m² | Euler: "momentum inertiae" (euler1765theoria) | 14 |
-| angular velocity | **ω** | rad/s | Euler: the instantaneous axis and speed of rotation | 14 |
+| angular momentum | 𝐋 | kg m²/s | Kepler's area law; Euler: moment of the quantity of motion | 10, 14 |
+| torque | 𝛕 | N m | Archimedes: weight × arm (archimedes_planes) | 14 |
+| moment of inertia, inertia tensor | I, 𝐈 | kg m² | Euler: "momentum inertiae" (euler1765theoria) | 14 |
+| angular velocity | 𝛚 | rad/s | Euler: the instantaneous axis and speed of rotation | 14 |
 | coefficient of friction | μ | 1 | Amontons: one third of the load (amontons1699); Coulomb's tables | 15 |
 | coefficient of restitution | e | 1 | Newton: ratio of rebound (A7, Scholium to the Laws) | 15 |
 | spring constant | k | N/m | Hooke: "ut tensio, sic vis" (hooke1678potentia) | 17 |
@@ -101,19 +101,19 @@ the toggle between the historical and the modern form. Paper ids are those of `d
 |---|---|---|---|---|
 | electric charge | q, Q | C | Coulomb: "masse électrique" (D3); esu | 31 |
 | elementary charge | e | C | Millikan: e in esu (millikan1913) | 37 |
-| electric field | **E** | V/m | Faraday: lines of force; Maxwell: (P, Q, R), electromotive intensity (D10) | 31, 34 |
-| magnetic field | **B** | T | Maxwell: (a, b, c), magnetic induction (D10) | 33 |
-| magnetic field strength | **H** | A/m | Maxwell: (α, β, γ) (D10) | 35 |
+| electric field | 𝐄 | V/m | Faraday: lines of force; Maxwell: (P, Q, R), electromotive intensity (D10) | 31, 34 |
+| magnetic field | 𝐁 | T | Maxwell: (a, b, c), magnetic induction (D10) | 33 |
+| magnetic field strength | 𝐇 | A/m | Maxwell: (α, β, γ) (D10) | 35 |
 | electric potential | φ | V | Green: V (green1828); Maxwell: Ψ | 31 |
-| vector potential | **A** | T m | Maxwell: (F, G, H), electrokinetic momentum (D10) | 35 |
+| vector potential | 𝐀 | T m | Maxwell: (F, G, H), electrokinetic momentum (D10) | 35 |
 | current | I | A | Ampère: i (D5) | 33 |
-| current density | **J** | A/m² | Maxwell: (p, q, r) (D10) | 35 |
+| current density | 𝐉 | A/m² | Maxwell: (p, q, r) (D10) | 35 |
 | charge density | ρ_e | C/m³ | Maxwell: e | 31 |
 | resistance | R | Ω | Ohm: l (length of the reduced wire) (D6) | 33 |
 | vacuum permittivity, permeability | ε₀, μ₀ | F/m, H/m | Weber and Kohlrausch's ratio c (weber1856) | 35 |
 | speed of light | c | m/s (exact) | Weber's c (= √2 × today's c, weber1856); Maxwell: V (D10) | 32, 35 |
 | refractive index | n | 1 | Snell, Descartes: ratio of sines | 32 |
-| Poynting vector | **S** | W/m² | Poynting: product of E and H (poynting1884) | 35 |
+| Poynting vector | 𝐒 | W/m² | Poynting: product of E and H (poynting1884) | 35 |
 | atomic number | Z | 1 | Moseley: N (D21) | 37 |
 | Rydberg constant | R_∞ | 1/m | Rydberg: N₀ (rydberg1890); Balmer's h = 3645.6 Å (balmer1885) | 36 |
 
@@ -125,8 +125,8 @@ the toggle between the historical and the modern form. Paper ids are those of `d
 | Lorentz factor | γ = 1/√(1 − β²) | 1 | Einstein: β (R5); Lorentz: k (R3, lorentz1904) | 38, 39 |
 | proper time | τ | s | Minkowski: Eigenzeit (R6) | 40 |
 | spacetime interval | s² = −c²Δt² + Δx² | m² | Poincaré: x² + y² + z² − t² with c = 1 (poincare1906) | 40 |
-| four-momentum | p^μ = (E/c, **p**) | kg m/s | Minkowski's "Bewegungsvektor" times m | 40 |
-| relativistic momentum | **p** = γm**v** | kg m/s | Planck: γmv (planck1906); "transverse and longitudinal mass" (R5) | 39 |
+| four-momentum | p^μ = (E/c, 𝐩) | kg m/s | Minkowski's "Bewegungsvektor" times m | 40 |
+| relativistic momentum | 𝐩 = γm𝐯 | kg m/s | Planck: γmv (planck1906); "transverse and longitudinal mass" (R5) | 39 |
 | rest energy | E₀ = mc² | J | Einstein: L/V² (einstein1905traegheit) | 39 |
 | metric | g_μν | 1 | Einstein–Grossmann: g_μν (einsteingrossmann1913); Riemann: ds² as a quadratic form | 41 |
 | Christoffel symbol | Γ^λ_μν | 1/m | Christoffel: {gh, k} (christoffel1869transformation) | 41 |
@@ -144,7 +144,7 @@ the toggle between the historical and the modern form. Paper ids are those of `d
 | Einstein coefficients | A, B | 1/s, m³/(J s²) | Einstein: A_m^n, B_m^n (einstein1916strahlung) | 47 |
 | fine-structure constant | α ≈ 1/137 | 1 | Sommerfeld: α (E4) | 46 |
 | principal, orbital, magnetic quantum numbers | n, l, m_l | 1 | Sommerfeld: n, n_φ (azimuthal) (E4); Bohr: τ | 46 |
-| spin | **S**, s, m_s | J s, 1 | Pauli: "Zweideutigkeit" (Q7); Uhlenbeck–Goudsmit: spin (uhlenbeck1925) | 51 |
+| spin | 𝐒, s, m_s | J s, 1 | Pauli: "Zweideutigkeit" (Q7); Uhlenbeck–Goudsmit: spin (uhlenbeck1925) | 51 |
 | wave function | ψ | varies | Schrödinger: ψ (Q4); de Broglie: phase wave | 50 |
 | state vector | \|ψ⟩ | — | Dirac: ket (1939); von Neumann: φ in Hilbert space (Q11) | 52 |
 | position, momentum operators | x̂, p̂ = −iħ∇ | m, kg m/s | Born–Jordan: matrices q, p (Q2); Schrödinger: (h/2πi) ∂/∂q (Q4) | 49, 50 |
