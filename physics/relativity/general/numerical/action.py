@@ -1,0 +1,223 @@
+"""A field theory from its action, put in 3+1 form and turned into evolution equations and sources for gravity.
+
+The theory is a Lagrangian L(fields, their first derivatives; g^mu_nu), a scalar, with the action
+S = int L sqrt(-g) d^4x. In the 3+1 split (Arnowitt, Deser and Misner 1962) the metric is
+    ds^2 = -alpha^2 dt^2 + gamma_ij (dx^i + beta^i dt)(dx^j + beta^j dt),
+so sqrt(-g) = alpha sqrt(gamma) and the inverse metric is
+    g^00 = -1/alpha^2,  g^0i = beta^i/alpha^2,  g^ij = gamma^ij - beta^i beta^j / alpha^2.
+The engine writes L in these symbols (`Context.ginv4`) and works with the density Ld = alpha sqrt(gamma) L. Each
+step below is done by the symbolic derivative of mathematics.symbolic, exactly:
+
+1. Momenta. pi_a = dLd/d(d_t f_a) for each component f_a whose time derivative appears. Components with none are
+   not dynamical (the time part of a gauge potential); they are fixed by a gauge choice given with the theory.
+2. Legendre transform. For a Lagrangian quadratic in the velocities v_a = d_t f_a (every classical field theory of
+   first order: Klein-Gordon, Maxwell, Proca, sigma models), pi = M v + b with M_ab = d pi_a / d v_b independent of v
+   (checked, refused otherwise: error FT1) and b = pi at v = 0, so v = M^-1 (pi - b), M inverted by Gauss-Jordan on
+   expressions (refused where M is singular on the dynamical components: FT2). The Hamiltonian density is
+   H = pi_a v_a - Ld with v replaced.
+3. Hamilton's equations, the Euler-Lagrange equations of S in first-order form:
+       d_t f_a = dH/dpi_a,      d_t pi_a = -dH/df_a + D_k (dH/d(d_k f_a)),
+   D_k the total spatial derivative (the chain rule through every symbol: fields, their derivatives, the momenta and
+   the metric, with d_k gamma^ij = -gamma^ia gamma^jb d_k gamma_ab and d_k sqrt(gamma) = sqrt(gamma) gamma^ab
+   d_k gamma_ab / 2).
+4. Sources of gravity. The stress-energy T^mu_nu = (2/sqrt(-g)) d(sqrt(-g) L)/d g_mu_nu projected on the normal
+   n = (1/alpha, -beta/alpha) and on space gives
+       rho = (1/sqrt(gamma)) dH/dalpha,   S_i = -(1/sqrt(gamma)) dH/dbeta^i,   S^ij = -(2/(alpha sqrt(gamma))) dH/dgamma_ij.
+   Proof: H = alpha sqrt(gamma) rho - beta^i sqrt(gamma) S_i is the matter part of the ADM Hamiltonian (its
+   lapse and shift multiply the energy and momentum densities); and at fixed pi, dH/dq = -dLd/dq for any parameter q
+   that is not a velocity (Legendre). For gamma_ij at fixed alpha and beta^i, dLd/dgamma_ij = (alpha sqrt(gamma)/2)
+   (T^ij + 2 beta^(i T^j)0 + beta^i beta^j T^00) = (alpha sqrt(gamma)/2) S^ij, because g_0i = gamma_ij beta^j and
+   g_00 = -alpha^2 + gamma_ij beta^i beta^j move with gamma_ij, and gamma^i_mu T^mu nu gamma^j_nu with gamma^i_0 = beta^i
+   is the same sum.
+
+The C of these expressions is written by simulation/numrel/emit.py; the gravity they feed is gravity.py's.
+"""
+
+TIER = (15, "d")  # the tier that introduced this module
+
+from mathematics import symbolic as S
+
+AXES = "xyz"
+PAIRS = [(0, 0), (0, 1), (0, 2), (1, 1), (1, 2), (2, 2)]
+
+
+class FieldTheoryError(ArithmeticError):
+    def __init__(self, code, message):
+        super().__init__(f"{code}: {message}")
+        self.code = code
+
+
+def pair(i, j):
+    return AXES[min(i, j)] + AXES[max(i, j)]
+
+
+def v(name):
+    return S.variable(name)
+
+
+class Context:
+    """The symbols a Lagrangian is written in."""
+
+    alpha = v("alpha")
+    sqrtg = v("sqrtg")
+
+    def beta(self, i):
+        return v("beta_" + AXES[i])
+
+    def g(self, i, j):
+        return v("g_" + pair(i, j))
+
+    def ginv(self, i, j):
+        return v("ginv_" + pair(i, j))
+
+    def field(self, f):
+        return v(f)
+
+    def d(self, f, mu):
+        """d_mu f, mu = 0 for time, 1..3 for x, y, z."""
+        return v("dt_" + f) if mu == 0 else v(f"d{AXES[mu - 1]}_" + f)
+
+    def ginv4(self, mu, nu):
+        a2 = S.power(self.alpha, (-2, 1))
+        if mu == 0 and nu == 0:
+            return S.negate(a2)
+        if mu == 0 or nu == 0:
+            k = (nu if mu == 0 else mu) - 1
+            return S.multiply(self.beta(k), a2)
+        i, j = mu - 1, nu - 1
+        return S.subtract(self.ginv(i, j), S.multiply(self.beta(i), self.beta(j), a2))
+
+    def contract(self, f, h):
+        """g^mu_nu d_mu f d_nu h."""
+        return S.add(*[S.multiply(self.ginv4(m, n), self.d(f, m), self.d(h, n)) for m in range(4) for n in range(4)])
+
+
+class FieldTheory:
+    """A theory: its component names, its Lagrangian as a function of a Context, the value each component takes far
+    away, and its parity under reflections (+1 a scalar, or a function (component, axis) -> +-1)."""
+
+    def __init__(self, name, components, lagrangian, far=None, parity=None, gauge=None):
+        self.name, self.components = name, list(components)
+        self.L = lagrangian(Context())
+        self.far = far or {c: 0.0 for c in self.components}
+        self.parity_of = parity or (lambda comp, axis: 1)
+        self.gauge = gauge or {}
+        self._derive()
+
+    # ---- steps 1 to 4 ------------------------------------------------------------------------------------------------
+    def _derive(self):
+        c = Context()
+        Ld = S.multiply(c.alpha, c.sqrtg, self.L)
+        for name, value in self.gauge.items():
+            Ld = S.substitute(Ld, {name: value})
+        here = S.variables(Ld)
+        self.dynamical = [f for f in self.components if "dt_" + f in here]
+        vel = ["dt_" + f for f in self.dynamical]
+        pis = [S.derivative(Ld, u) for u in vel]
+        n = len(vel)
+        M = [[S.derivative(pis[a], vel[b]) for b in range(n)] for a in range(n)]
+        for row in M:
+            for e in row:
+                if any(u in S.variables(e) for u in vel):
+                    raise FieldTheoryError("FT1", f"{self.name}: the Lagrangian is not quadratic in the velocities")
+        zero = {u: S.number(0) for u in vel}
+        b = [S.substitute(p, zero) for p in pis]
+        Minv = _invert(M, self.name)
+        P = [v("pi_" + f) for f in self.dynamical]
+        vsol = [S.add(*[S.multiply(Minv[a][k], S.subtract(P[k], b[k])) for k in range(n)]) for a in range(n)]
+        subs = dict(zip(vel, vsol))
+        H = S.subtract(S.add(*[S.multiply(P[a], vsol[a]) for a in range(n)]), S.substitute(Ld, subs))
+        self.H = H
+        self.rhs = {}
+        for a, f in enumerate(self.dynamical):
+            self.rhs[f] = S.derivative(H, "pi_" + f)
+            flux = [total_d(S.derivative(H, f"d{AXES[k]}_" + f), k) for k in range(3)]
+            self.rhs["pi_" + f] = S.add(S.negate(S.derivative(H, f)), *flux)
+        inv_sqrtg = S.power(c.sqrtg, (-1, 1))
+        self.rho = S.multiply(inv_sqrtg, S.derivative(H, "alpha"))
+        self.S_down = [S.negate(S.multiply(inv_sqrtg, S.derivative(H, "beta_" + AXES[i]))) for i in range(3)]
+        dHdg = metric_derivative(H)
+        factor = S.multiply(S.number(-2), S.power(c.alpha, (-1, 1)), inv_sqrtg)
+        S_up = {(i, j): S.multiply(factor, dHdg[(i, j)]) for (i, j) in PAIRS}
+        g = lambda i, j: c.g(i, j)
+        self.S_ij = []
+        for (i, j) in PAIRS:
+            terms = [S.multiply(g(i, a), g(j, bb), S_up[(min(a, bb), max(a, bb))]) for a in range(3) for bb in range(3)]
+            self.S_ij.append(S.add(*terms))
+
+
+def _invert(M, name):
+    n = len(M)
+    A = [row[:] + [S.number(1 if i == j else 0) for j in range(n)] for i, row in enumerate(M)]
+    for col in range(n):
+        piv = next((r for r in range(col, n) if A[r][col] != S.ZERO), None)
+        if piv is None:
+            raise FieldTheoryError("FT2", f"{name}: the kinetic matrix is singular on the dynamical components")
+        A[col], A[piv] = A[piv], A[col]
+        inv = S.power(A[col][col], (-1, 1))
+        A[col] = [S.multiply(inv, e) for e in A[col]]
+        for r in range(n):
+            if r != col and A[r][col] != S.ZERO:
+                fac = A[r][col]
+                A[r] = [S.subtract(A[r][k], S.multiply(fac, A[col][k])) for k in range(2 * n)]
+    return [row[n:] for row in A]
+
+
+def _d_symbol(name, k):
+    """The symbol of d_k of a symbol, or None for one whose derivative is written through others."""
+    ax = AXES[k]
+    if name.startswith("d") and len(name) > 2 and name[1] in AXES and name[2] == "_":   # dx_f -> ddxy_f
+        j = name[1]
+        a, b = sorted(j + ax)
+        return f"dd{a}{b}_" + name[3:]
+    if name.startswith(("ginv_", "sqrtg", "dd")):
+        return None
+    return f"d{ax}_" + name
+
+
+def total_d(e, k):
+    """D_k e: the total derivative along axis k by the chain rule through every symbol."""
+    c = Context()
+    parts = []
+    for name in sorted(S.variables(e)):
+        de = S.derivative(e, name)
+        if name.startswith("ginv_"):
+            i, j = AXES.index(name[5]), AXES.index(name[6])
+            inner = S.negate(S.add(*[S.multiply(c.ginv(i, a), c.ginv(j, b), v(f"d{AXES[k]}_g_" + pair(a, b)))
+                                     for a in range(3) for b in range(3)]))
+        elif name == "sqrtg":
+            inner = S.multiply(S.number(S.rational(1, 2)), c.sqrtg,
+                               S.add(*[S.multiply(c.ginv(a, b), v(f"d{AXES[k]}_g_" + pair(a, b)))
+                                       for a in range(3) for b in range(3)]))
+        elif name.startswith("dd"):
+            raise FieldTheoryError("FT3", "a second derivative under a flux: the theory is not of first order")
+        else:
+            inner = v(_d_symbol(name, k))
+        parts.append(S.multiply(de, inner))
+    return S.add(*parts)
+
+
+def metric_derivative(e):
+    """dE/dgamma_ij for i <= j as a symmetric tensor's components (half the symbol's derivative off the diagonal),
+    through gamma^ij and sqrt(gamma): d gamma^ab / d gamma_ij = -(gamma^ai gamma^jb + gamma^aj gamma^ib)/2 and
+    d sqrt(gamma) / d gamma_ij = sqrt(gamma) gamma^ij / 2."""
+    c = Context()
+    out = {}
+    names = S.variables(e)
+    for (i, j) in PAIRS:
+        half = S.number(S.rational(1, 1) if i == j else S.rational(1, 2))
+        part = S.multiply(half, S.derivative(e, "g_" + pair(i, j)))
+        terms = [part]
+        for (a, b) in PAIRS:
+            name = "ginv_" + pair(a, b)
+            if name not in names:
+                continue
+            dg = S.multiply(S.number(S.rational(-1, 2)),
+                            S.add(S.multiply(c.ginv(a, i), c.ginv(j, b)), S.multiply(c.ginv(a, j), c.ginv(i, b))))
+            # the symbol ginv_ab stands for both entries ab and ba, whose two terms of the chain rule its
+            # derivative already sums
+            terms.append(S.multiply(S.derivative(e, name), dg))
+        if "sqrtg" in names:
+            terms.append(S.multiply(S.derivative(e, "sqrtg"), S.number(S.rational(1, 2)), c.sqrtg, c.ginv(i, j)))
+        out[(i, j)] = S.add(*terms)
+    return out
