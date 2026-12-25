@@ -69,6 +69,7 @@ from viz.theory_band import TheoryBand
 from viz.scene_calls import SceneCalls
 from viz.vector_bar import VectorBar
 from viz.solid_view import TURNED, SolidView
+from viz.phase_diagram_view import PhaseDiagramView
 from viz.phase_view import PhaseView
 from viz.systems_view import SystemsView
 from viz.tiers import tier_title
@@ -205,6 +206,8 @@ class SandboxWindow(
         self.systems_view.bench_what_if.connect(self.bench_what_if)
         self.phase_view = PhaseView()  # systems in generalized coordinates (Tier 10)
         self.views.addWidget(self.phase_view)
+        self.phase_diagram_view = PhaseDiagramView()  # any program's (q, p) panels with their flow
+        self.views.addWidget(self.phase_diagram_view)
         self.component_graphs = ComponentGraphs()  # x-t and y-t beside the path
         self.component_graphs.hide()
         self.patch_view = PatchView(self)  # a patch of states carried by the map (A5.44)
