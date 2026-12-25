@@ -115,6 +115,15 @@ assumption = "none"
 example = "angle((1, 0) m, (0, 1) m)"
 
 [[function]]
+name = "atan2"
+args = [ { name = "y", type = "Q(D, k)" }, { name = "x", type = "Q(D, k)" } ]
+result = "Q(1, 1)"
+by = "mathematics.trigonometric.atan2"
+tier = "1"
+assumption = "none"
+example = "atan2(1 m, 1 m)"
+
+[[function]]
 name = "surface_pull"
 args = [ { name = "p", type = "word of the planets of uniform_field.PLANETS" } ]
 result = "Q(m s^-2, 0)"

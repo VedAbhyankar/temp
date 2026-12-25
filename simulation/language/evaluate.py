@@ -771,6 +771,8 @@ _WANT = {
     ("cross", 1): "a vector of 3 components",
     ("angle", 0): "a vector",
     ("angle", 1): "a vector",
+    ("atan2", 0): "a quantity",
+    ("atan2", 1): "a quantity of the first one's dimension",
     ("surface_pull", 0): "a planet",
     ("hull", 0): "a quantity",
     ("hull", 1): "a quantity of the first one's dimension",
@@ -802,7 +804,7 @@ def _accepts(name: str, index: int, t) -> bool:
         return quantity if index == 0 else _is_angle(t)
     if name == "sqrt":
         return _even(t)
-    if name == "hull":
+    if name in ("hull", "atan2"):
         return quantity
     if name in ("sin", "cos", "tan"):
         return _is_angle(t)
@@ -928,7 +930,7 @@ def _call(node: syntax.Primary, ctx: _Context) -> Outcome:
             ctx, "E410", slots[1].span,
             f"the vectors have {outs[0].type.n} and {outs[1].type.n} components",
         ))
-    if name == "hull" and (outs[0].type.dimension != outs[1].type.dimension or outs[0].type.angle != outs[1].type.angle):
+    if name in ("hull", "atan2") and (outs[0].type.dimension != outs[1].type.dimension or outs[0].type.angle != outs[1].type.angle):
         return _refused(node.span, _fail(
             ctx, "E409", slots[1].span,
             f"the two sides differ in type: {outs[0].type.text()} and {outs[1].type.text()}",
@@ -1000,6 +1002,6 @@ def _call_type(name: str, arg_types: list):
     if name == "cross":
         u, w = arg_types
         return types.VectorType(3, u.dimension * w.dimension, u.angle + w.angle)
-    if name == "angle":
+    if name in ("angle", "atan2"):
         return types.QuantityType(Dimension(), 1)
     return types.QuantityType(Dimension(length=1, time=-2), 0)  # surface_pull: m s^-2 (S17)
