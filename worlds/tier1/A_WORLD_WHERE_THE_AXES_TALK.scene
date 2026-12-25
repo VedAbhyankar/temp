@@ -10,12 +10,13 @@ bend A1.5 0.1 1/s
 
 axes 2
 step 0.001 s
-planet earth
+# A given acceleration (A0.14): the bent law A1.5 couples the axes of a given acceleration.
+kinematics on
 
 body Ball
   place (0.0 m, 0.0 m)
   velocity polar(20 m/s, 45 deg)
-  mass 1.0 kg
+  acceleration (0.0 m/s^2, -surface_pull(earth))
 
 watch w1: Ball.y reaches 0.0 m
 
