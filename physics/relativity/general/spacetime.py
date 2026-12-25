@@ -111,9 +111,13 @@ class Metric:
     components: {(i, j): expression}; a missing pair is 0; (i, j) and (j, i) may both be given only if equal.
     inverse: optional closed-form g^mu_nu as a 4x4 list of expressions (checked by `check_inverse`).
     parameters: the named constants the expressions hold, {name: float} (G M / c^2, a, Q, ...), substituted at a run.
+    auxiliary: {name: (expression, {coordinate: partial})}: a function of the coordinates the components hold as a
+    variable of its own (Kerr-Schild's r, defined by a quartic), with its value and its partial derivatives as
+    expressions. Every derivative here is total: d e/d x = de/dx + sum over auxiliaries de/du du/dx (the chain rule).
     """
 
-    def __init__(self, name, coordinates, components, inverse=None, parameters=None, signature=(-1, 1, 1, 1)):
+    def __init__(self, name, coordinates, components, inverse=None, parameters=None, signature=(-1, 1, 1, 1),
+                 auxiliary=None):
         self.name, self.coordinates = name, tuple(coordinates)
         n = len(self.coordinates)
         g = [[S.ZERO] * n for _ in range(n)]
@@ -126,6 +130,17 @@ class Metric:
         self.signature = signature
         self._inverse = inverse
         self._gamma = None
+        self.auxiliary = dict(auxiliary or {})
+
+    def d(self, e, x):
+        """The total derivative of e along the coordinate x (the chain rule through each auxiliary)."""
+        out = S.derivative(e, x)
+        for name, (_, partials) in self.auxiliary.items():
+            if x in partials and partials[x] != S.ZERO:
+                du = S.derivative(e, name)
+                if du != S.ZERO:
+                    out = S.add(out, S.multiply(du, partials[x]))
+        return out
 
     # ---- algebra ----------------------------------------------------------------------------------------------------
 
@@ -146,7 +161,7 @@ class Metric:
         """Gamma[mu][a][b] (rule 2), symmetric in a, b, computed once."""
         if self._gamma is None:
             n, x, g, gi = len(self.g), self.coordinates, self.g, self.inverse()
-            dg = [[[S.derivative(g[i][j], x[k]) for k in range(n)] for j in range(n)] for i in range(n)]
+            dg = [[[self.d(g[i][j], x[k]) for k in range(n)] for j in range(n)] for i in range(n)]
             first = [[[S.ZERO] * n for _ in range(n)] for _ in range(n)]  # Gamma_nu_ab
             for nu in range(n):
                 for a in range(n):
@@ -194,7 +209,7 @@ class Metric:
     def hamilton_equations(self, momentum):
         """(dx^mu/dlambda, dp_mu/dlambda) = (dH/dp_mu, -dH/dx^mu) by symbolic differentiation of H (rule 5)."""
         h = self.hamiltonian(momentum)
-        return ([S.derivative(h, p) for p in momentum], [S.negate(S.derivative(h, x)) for x in self.coordinates])
+        return ([S.derivative(h, p) for p in momentum], [S.negate(self.d(h, x)) for x in self.coordinates])
 
     def conserved(self):
         """The coordinates no component holds: each gives a conserved p_mu = g_mu_nu v^nu (rule 5, Noether)."""
@@ -212,13 +227,17 @@ class Metric:
         inv = None
         if self._inverse is not None:
             inv = [[S.substitute(e, table) for e in row] for row in self._inverse]
-        return Metric(self.name, self.coordinates, comps, inverse=inv, signature=self.signature)
+        aux = {k: (S.substitute(e, table), {x: S.substitute(p, table) for x, p in parts.items()})
+               for k, (e, parts) in self.auxiliary.items()}
+        return Metric(self.name, self.coordinates, comps, inverse=inv, signature=self.signature, auxiliary=aux)
 
     # ---- enclosures at a point (rule 7) -----------------------------------------------------------------------------
 
     def _box(self, point):
         box = {x: (v if isinstance(v, Interval) else Interval(float(v))) for x, v in zip(self.coordinates, point)}
         box.update({k: Interval(float(v)) for k, v in self.parameters.items()})
+        for name, (e, _) in self.auxiliary.items():
+            box[name] = expression_range(e, box)
         return box
 
     def components_at(self, point):
@@ -247,7 +266,7 @@ class Metric:
         box = self._box(point)
         gamma = self.christoffel()
         G = [[[expression_range(gamma[r][a][b], box) for b in range(n)] for a in range(n)] for r in range(n)]
-        dG = [[[[expression_range(S.derivative(gamma[r][a][b], x[m]), box) if gamma[r][a][b] != S.ZERO
+        dG = [[[[expression_range(self.d(gamma[r][a][b], x[m]), box) if gamma[r][a][b] != S.ZERO
                  else Interval(0.0) for m in range(n)] for b in range(n)] for a in range(n)] for r in range(n)]
         zero = Interval(0.0)
         R = [[[[zero] * n for _ in range(n)] for _ in range(n)] for _ in range(n)]

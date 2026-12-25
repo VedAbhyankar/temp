@@ -97,3 +97,15 @@ def frame_dragging_rate(metric, r):
     momentum (Bardeen 1970): an enclosure at r. At large r for Kerr it is 2 m a / r^3 = 2 G J / (c^3 r^3)."""
     tt, tp, pp = equatorial(metric)
     return expression_range(S.negate(S.multiply(tp, S.power(pp, -1))), {"r": Interval(r)})
+
+
+def orbit_functions(metric, prograde=True):
+    """(Omega, E, L) of the circular family as expressions in r (Omega per unit x^0; E, L per unit rest energy, L a
+    length): the inputs of the disk's flux (physics.relativity.general.disk)."""
+    tt, tp, pp = equatorial(metric)
+    om = _omega((tt, tp, pp), prograde)
+    n2 = S.negate(S.add(tt, S.multiply(S.number(2), tp, om), S.multiply(pp, S.power(om, 2))))
+    inv_n = S.power(n2, (-1, 2))
+    e = S.multiply(S.negate(S.add(tt, S.multiply(tp, om))), inv_n)
+    ell = S.multiply(S.add(tp, S.multiply(pp, om)), inv_n)
+    return om, e, ell

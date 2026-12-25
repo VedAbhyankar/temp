@@ -1165,6 +1165,12 @@ def _renamed(metric):
     return bound, {x: S.variable(f"q{i}") for i, x in enumerate(bound.coordinates)}
 
 
+def _auxiliaries(program, bound, ren, env):
+    """Each auxiliary of the metric (Kerr-Schild's r) made once from its expression, into env."""
+    for name, (e, _) in bound.auxiliary.items():
+        env[name] = program.value(S.substitute(e, ren), env)
+
+
 def emit_geodesic(metric, h, start, steps, name="a geodesic"):
     """One geodesic of `metric` as an emitted RK4 run in proven ranges (rules 3 and 4 of spacetime.py).
 
@@ -1208,6 +1214,7 @@ def hamilton_program(metric):
     program = Program()
     env = {f"q{i}": program.input(f"q{i}") for i in range(4)}
     env.update({p: program.input(p) for p in mom})
+    _auxiliaries(program, bound, ren, env)
     program.outputs = [program.value(S.substitute(e, ren), env) for e in dx + dp]
     return program
 
@@ -1217,6 +1224,7 @@ def metric_program(metric):
     bound, ren = _renamed(metric)
     program = Program()
     env = {f"q{i}": program.input(f"q{i}") for i in range(4)}
+    _auxiliaries(program, bound, ren, env)
     program.outputs = [program.value(S.substitute(bound.g[i][j], ren), env) for i in range(4) for j in range(4)]
     return program
 
@@ -1229,5 +1237,6 @@ def geodesic_rates_program(metric):
     program = Program()
     env = {f"q{i}": program.input(f"q{i}") for i in range(4)}
     env.update({v: program.input(v) for v in vel})
+    _auxiliaries(program, bound, ren, env)
     program.outputs = [env[v] for v in vel] + [program.value(a, env) for a in acc]
     return program

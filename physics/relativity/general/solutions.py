@@ -89,28 +89,31 @@ def kerr(m, a, q=0.0):
     return Metric("Kerr" if q == 0.0 else "Kerr-Newman", SPHERICAL, comps, parameters={"m": m, "a": a, "q": q})
 
 
-def kerr_schild_parts(a_is_zero):
-    """(r, f, l_mu) of rule 4 as expressions in x, y, z and the parameters m, a, q."""
-    x, y, z, a = _V("x"), _V("y"), _V("z"), _V("a")
+def kerr_schild_parts():
+    """(r, its partials, f, l_mu) of rule 4: f and l as expressions in x, y, z and the auxiliary r, which is given
+    by its own expression and partial derivatives. From F = r^4 - (rho^2 - a^2) r^2 - a^2 z^2 = 0 and the implicit
+    function theorem (dr/dx = -F_x / F_r, F_r = 2 r (2 r^2 - rho^2 + a^2) != 0 outside the ring r = 0):
+        dr/dx = x r / D, dr/dy = y r / D, dr/dz = z (r^2 + a^2) / (r D),  D = 2 r^2 - rho^2 + a^2."""
+    x, y, z, a, r = _V("x"), _V("y"), _V("z"), _V("a"), _V("r")
     rho2 = S.add(S.power(x, 2), S.power(y, 2), S.power(z, 2))
-    if a_is_zero:
-        r = S.sqrt(rho2)
-        f = S.multiply(S.subtract(S.multiply(_N(2), _V("m"), r), S.power(_V("q"), 2)), S.power(r, -2))
-        return r, f, [S.ONE, S.multiply(x, S.power(r, -1)), S.multiply(y, S.power(r, -1)), S.multiply(z, S.power(r, -1))]
     w = S.subtract(rho2, S.power(a, 2))
     disc = S.add(S.power(w, 2), S.multiply(_N(4), S.power(a, 2), S.power(z, 2)))
-    r = S.sqrt(S.multiply(_N((1, 2)), S.add(w, S.sqrt(disc))))
+    r_expr = S.sqrt(S.multiply(_N((1, 2)), S.add(w, S.sqrt(disc))))
+    iD = S.power(S.add(S.multiply(_N(2), S.power(r, 2)), S.negate(rho2), S.power(a, 2)), -1)
+    partials = {"x": S.multiply(x, r, iD), "y": S.multiply(y, r, iD),
+                "z": S.multiply(z, S.add(S.power(r, 2), S.power(a, 2)), S.power(r, -1), iD)}
     r2a2 = S.power(S.add(S.power(r, 2), S.power(a, 2)), -1)
     f = S.multiply(S.subtract(S.multiply(_N(2), _V("m"), r), S.power(_V("q"), 2)), S.power(r, 2),
                    S.power(S.add(S.power(r, 4), S.multiply(S.power(a, 2), S.power(z, 2))), -1))
     l = [S.ONE, S.multiply(S.add(S.multiply(r, x), S.multiply(a, y)), r2a2),
          S.multiply(S.subtract(S.multiply(r, y), S.multiply(a, x)), r2a2), S.multiply(z, S.power(r, -1))]
-    return r, f, l
+    return r_expr, partials, f, l
 
 
 def kerr_schild(m, a=0.0, q=0.0):
-    """Rule 4: Kerr-Newman (Schwarzschild for a = q = 0) in Cartesian Kerr-Schild coordinates, with its inverse."""
-    _, f, l = kerr_schild_parts(a == 0.0)
+    """Rule 4: Kerr-Newman (Schwarzschild for a = q = 0) in Cartesian Kerr-Schild coordinates, with its inverse and
+    the auxiliary r."""
+    r_expr, partials, f, l = kerr_schild_parts()
     eta = (-1, 1, 1, 1)
     comps, inverse = {}, [[S.ZERO] * 4 for _ in range(4)]
     lup = [S.negate(l[0])] + l[1:]
@@ -124,7 +127,7 @@ def kerr_schild(m, a=0.0, q=0.0):
                 comps[(i, j)] = lower
             inverse[i][j] = upper
     return Metric("Kerr-Schild" if a or q else "Schwarzschild (Kerr-Schild)", CARTESIAN, comps, inverse=inverse,
-                  parameters={"m": m, "a": a, "q": q})
+                  parameters={"m": m, "a": a, "q": q}, auxiliary={"r": (r_expr, partials)})
 
 
 def flrw_conformal(scale_factor):
