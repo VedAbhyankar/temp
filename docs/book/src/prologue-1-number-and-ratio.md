@@ -4,7 +4,7 @@ A school tablet of the Old Babylonian period, now in the Yale Babylonian Collect
 
 ::: figure tablet
 {{svg:pro1.tablet}}
-YBC 7289 drawn as lines: a square on its corner, its two diagonals, and the three numbers the tablet carries, in modern digits. The tablet writes each place of a number as a group of wedges and marks no whole part; the left column reads the numbers with one whole place, in the notation of the next section, and gives their values.
+YBC 7289 drawn as lines: a square on its corner, its two diagonals, and the three numbers the tablet carries, in modern digits. The tablet writes each place of a number as a group of wedges and marks no whole part; the left column reads the numbers with one whole place, in Neugebauer's notation ({{ref:sec:sixties}}), and gives their values.
 :::
 
 ::: sim
@@ -20,7 +20,7 @@ The numbers of this chapter are worked in exact fractions by `tools/book_figures
 
 The scribes wrote numbers in base sixty, with place value. A numeral is a row of places. Each place holds a digit from 1 to 59, written as a group of two signs, a vertical wedge for one and a corner wedge for ten, so that 24 is two corner wedges and four vertical ones. A digit's worth depends on its place: each place to the left is worth sixty times the place to its right.
 
-Two features of the writing matter here.
+Two features of the writing differ from ours.
 
 - The Old Babylonian scribes had no sign for an empty place. An empty place could be left as a gap, or not marked at all.
 - No mark separates the whole part from the fraction. The row 1 24 51 10 is the same row whether its first place counts ones, sixtieths or sixties; the reader supplies the scale from the problem.
@@ -98,7 +98,7 @@ Seven has no such reciprocal. Its places repeat for ever: 1/7 = 0;8,34,17,8,34,1
 
 ### Where the tablet's number might come from
 
-The tablet gives no method. One arithmetic fact is worth setting beside it. Start from x = 3/2 and replace x by the mean of x and 2/x, which lies between them:
+The tablet gives no method. Start from x = 3/2 and replace x by the mean of x and 2/x, which lies between them:
 
 | x | x in base sixty | x² − 2 |
 |---|---|---|

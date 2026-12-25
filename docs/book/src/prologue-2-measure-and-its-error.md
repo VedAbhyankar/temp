@@ -88,7 +88,7 @@ Two pieces of notation make the effect of a least count exact.
 - The *absolute value* |x| of a number x is its distance from 0: |x| = x if x ≥ 0, and |x| = −x if x < 0. The distance between x and v is |x − v|.
 - An interval [a, b], as in {{ref:sec:P1/circle}}, has its *midpoint* at (a + b)/2 and its *radius*, the half-width, (b − a)/2.
 
-They are joined by a fact used on almost every page that follows: for any x and v and any r ≥ 0,
+They are joined by a fact: for any x and v and any r ≥ 0,
 
 |x − v| ≤ r exactly when v − r ≤ x ≤ v + r.  {#eq:abs-interval}
 
@@ -260,7 +260,7 @@ The two measures answer different questions, and neither replaces the other.
 | Width through a sum | widths add | variances add |
 | Misses | nothing it was given | errors shared by all the readings |
 
-The last row is the important one. A standard uncertainty from scatter measures only what varies from reading to reading. An error that is the same in every reading, a misplaced scale or a wrong hypothesis, does not scatter, and the standard uncertainty cannot see it.
+A standard uncertainty from scatter measures only what varies from reading to reading. An error that is the same in every reading, a misplaced scale or a wrong hypothesis, does not scatter, and the standard uncertainty cannot see it.
 
 ## The verdict {#sec:verdict}
 
@@ -281,9 +281,7 @@ The thresholds are a convention, and they rest on the law of errors, which comes
 The verdict scale, in standard uncertainties of the difference: agreement to 3, disagreement from 5, undecided between. Kater's two halves, runs A to F against runs G to M, differ by {{eval:f"{pro2.kater_halves()[2]:.2f}"}}. His figures by two scales differ by 32 times the standard uncertainty of his mean, a standard uncertainty that does not contain the scales' disagreement.
 :::
 
-Two of Kater's own figures show the rule at work, once as it is meant to be used and once as a warning.
-
-Split the twelve runs into the first six and the last six. Each half has its mean and its standard uncertainty, from its own scatter, and the halves are independent: the first gives 39.138 275 ± 0.000 089 inch and the second 39.138 297 ± 0.000 030 inch. Their difference is 0.000 022 inch, and by equation {{num:eq:verdict}} that is z = {{eval:f"{pro2.kater_halves()[2]:.2f}"}}. They agree: the runs behave as twelve draws about one value.
+Kater's twelve runs can be tested against themselves. Split them into the first six and the last six. Each half has its mean and its standard uncertainty, from its own scatter, and the halves are independent: the first gives 39.138 275 ± 0.000 089 inch and the second 39.138 297 ± 0.000 030 inch. Their difference is 0.000 022 inch, and by equation {{num:eq:verdict}} that is z = {{eval:f"{pro2.kater_halves()[2]:.2f}"}}. They agree: the runs behave as twelve draws about one value.
 
 Kater also measured his pendulum against three different standard scales. Reduced to the level of the sea, the same experiment gave 39.13860 inches by Shuckburgh's scale, 39.13842 by Bird's and 39.13717 by Roy's.[@kater1818pendulum] Shuckburgh's and Roy's figures differ by 0.001 43 inch, which is 32 times the standard uncertainty of the mean. Equation {{num:eq:verdict}} cannot be applied to them: the two figures come from the same twelve runs, so their scatter is shared, and it cancels in the difference. What remains is the difference between two standard scales, an error present in every run and invisible in their scatter. A difference of 32 standard uncertainties between two readings of one length does not show that the length has two values. It shows that the standard uncertainty left something out.
 
