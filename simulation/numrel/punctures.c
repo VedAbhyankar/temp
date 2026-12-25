@@ -58,6 +58,7 @@ static inline double lap2(const double *f, long p, const int *ix) {
 static void scalar_ghosts(double *f) {
   for (int a = 0; a < 3; a++) {
     if (CARTOON && a == 1) continue;
+    #pragma omp parallel for schedule(static)
     for (long p = 0; p < NPT; p++) {
       int ix[3]; index_of(p, ix);
       if (SYM[a] && ix[a] < NG) {
@@ -67,6 +68,7 @@ static void scalar_ghosts(double *f) {
   }
   /* outer faces, from the inside out */
   for (int layer = NG - 1; layer >= 0; layer--) {
+    #pragma omp parallel for schedule(static)
     for (long p = 0; p < NPT; p++) {
       int ix[3]; index_of(p, ix);
       int hit = 0;
@@ -89,6 +91,7 @@ static void scalar_ghosts(double *f) {
   }
   if (CARTOON) {   /* the planes y != 0 by rotation: a scalar keeps its value at rho = sqrt(x^2 + y^2) */
     int j0 = NX[1] / 2;
+    #pragma omp parallel for schedule(static)
     for (long p = 0; p < NPT; p++) {
       int ix[3]; index_of(p, ix);
       if (ix[1] == j0) continue;
@@ -162,15 +165,16 @@ double nr_solve_hamiltonian(const double *AA, const double *psibl, double *u, co
     for (int k = 0; k < maxit; k++) {
       double rho1 = dotp(r0, r);
       double beta = (rho1 / rho) * (alpha / omega);
-      for (long p = 0; p < NPT; p++) pv[p] = r[p] + beta * (pv[p] - omega * v[p]);
-      for (long p = 0; p < NPT; p++) y[p] = pv[p] / diag[p];
+      #pragma omp parallel for schedule(static)
+      for (long p = 0; p < NPT; p++) { pv[p] = r[p] + beta * (pv[p] - omega * v[p]); y[p] = pv[p] / diag[p]; }
       apply_J(y, v, AA, psibl, u, tmp);
       alpha = rho1 / dotp(r0, v);
-      for (long p = 0; p < NPT; p++) s[p] = r[p] - alpha * v[p];
-      for (long p = 0; p < NPT; p++) z[p] = s[p] / diag[p];
+      #pragma omp parallel for schedule(static)
+      for (long p = 0; p < NPT; p++) { s[p] = r[p] - alpha * v[p]; z[p] = s[p] / diag[p]; }
       apply_J(z, t, AA, psibl, u, tmp);
       double tt = dotp(t, t);
       omega = tt > 0 ? dotp(t, s) / tt : 0.0;
+      #pragma omp parallel for schedule(static)
       for (long p = 0; p < NPT; p++) { x[p] += alpha * y[p] + omega * z[p]; r[p] = s[p] - omega * t[p]; }
       rho = rho1;
       if (sqrt(dotp(r, r)) < 1e-10 * bnorm) break;

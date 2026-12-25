@@ -103,13 +103,31 @@ class FieldTheory:
     """A theory: its component names, its Lagrangian as a function of a Context, the value each component takes far
     away, and its parity under reflections (+1 a scalar, or a function (component, axis) -> +-1)."""
 
-    def __init__(self, name, components, lagrangian, far=None, parity=None, gauge=None):
+    def __init__(self, name, components, lagrangian, far=None, parity=None, gauge=None, kinds=None):
         self.name, self.components = name, list(components)
         self.L = lagrangian(Context())
         self.far = far or {c: 0.0 for c in self.components}
         self.parity_of = parity or (lambda comp, axis: 1)
         self.gauge = gauge or {}
+        self.kinds = kinds or {}   # component -> 1, 2, 3 for a vector's x, y, z component (rotations), else scalar
+        self._constraints()
         self._derive()
+
+    def _constraints(self):
+        """The Euler-Lagrange equation of each component the gauge fixes (its time derivative absent): a constraint the
+        evolution keeps but does not impose (Gauss's law for the time part of a gauge potential). Written in the
+        symbols of the 3+1 split; the gauge's values substituted after the variation."""
+        c = Context()
+        Ld = S.multiply(c.alpha, c.sqrtg, self.L)
+        self.constraints = {}
+        for f in self.components:
+            if f not in self.gauge:
+                continue
+            flux = [total_d(S.derivative(Ld, f"d{AXES[k]}_" + f), k) for k in range(3)]
+            e = S.subtract(S.derivative(Ld, f), S.add(*flux))
+            for name, value in self.gauge.items():
+                e = S.substitute(e, {name: value})
+            self.constraints[f] = e
 
     # ---- steps 1 to 4 ------------------------------------------------------------------------------------------------
     def _derive(self):
@@ -117,6 +135,8 @@ class FieldTheory:
         Ld = S.multiply(c.alpha, c.sqrtg, self.L)
         for name, value in self.gauge.items():
             Ld = S.substitute(Ld, {name: value})
+            for mu in range(4):   # a gauge-fixed component's derivatives vanish with it
+                Ld = S.substitute(Ld, {c.d(name, mu)[1][0][1][0][0][1]: S.number(0)})
         here = S.variables(Ld)
         self.dynamical = [f for f in self.components if "dt_" + f in here]
         vel = ["dt_" + f for f in self.dynamical]
@@ -133,7 +153,7 @@ class FieldTheory:
         P = [v("pi_" + f) for f in self.dynamical]
         vsol = [S.add(*[S.multiply(Minv[a][k], S.subtract(P[k], b[k])) for k in range(n)]) for a in range(n)]
         subs = dict(zip(vel, vsol))
-        H = S.subtract(S.add(*[S.multiply(P[a], vsol[a]) for a in range(n)]), S.substitute(Ld, subs))
+        H = contract(S.subtract(S.add(*[S.multiply(P[a], vsol[a]) for a in range(n)]), S.substitute(Ld, subs)))
         self.H = H
         self.rhs = {}
         for a, f in enumerate(self.dynamical):
@@ -178,6 +198,47 @@ class FieldTheory:
 
 
 def _invert(M, name):
+    """M^-1 for the kinetic matrix: block by block (the components that M couples), a 1 x 1 block by its reciprocal,
+    a 3 x 3 block equal to s gamma^ij (a vector field's) by gamma_ij / s, any other block by Gauss-Jordan."""
+    n = len(M)
+    out = [[S.ZERO] * n for _ in range(n)]
+    seen, blocks = set(), []
+    for i in range(n):
+        if i in seen:
+            continue
+        block, stack = [], [i]
+        while stack:
+            a = stack.pop()
+            if a in seen:
+                continue
+            seen.add(a)
+            block.append(a)
+            stack += [b for b in range(n) if b not in seen and (M[a][b] != S.ZERO or M[b][a] != S.ZERO)]
+        blocks.append(sorted(block))
+    c = Context()
+    for blk in blocks:
+        sub = [[M[a][b] for b in blk] for a in blk]
+        if len(blk) == 1:
+            if sub[0][0] == S.ZERO:
+                raise FieldTheoryError("FT2", f"{name}: the kinetic matrix is singular on the dynamical components")
+            out[blk[0]][blk[0]] = S.power(sub[0][0], (-1, 1))
+            continue
+        if len(blk) == 3:
+            s = S.divide(sub[0][0], c.ginv(0, 0))
+            if all(S.subtract(sub[a][b], S.multiply(s, c.ginv(a, b))) == S.ZERO for a in range(3) for b in range(3)):
+                inv_s = S.power(s, (-1, 1))
+                for a in range(3):
+                    for b in range(3):
+                        out[blk[a]][blk[b]] = S.multiply(inv_s, c.g(a, b))
+                continue
+        inv = _gauss_jordan(sub, name)
+        for a in range(len(blk)):
+            for b in range(len(blk)):
+                out[blk[a]][blk[b]] = inv[a][b]
+    return out
+
+
+def _gauss_jordan(M, name):
     n = len(M)
     A = [row[:] + [S.number(1 if i == j else 0) for j in range(n)] for i, row in enumerate(M)]
     for col in range(n):
@@ -192,6 +253,57 @@ def _invert(M, name):
                 fac = A[r][col]
                 A[r] = [S.subtract(A[r][k], S.multiply(fac, A[col][k])) for k in range(2 * n)]
     return [row[n:] for row in A]
+
+
+def _metric_pair(name):
+    """('g', i, j) or ('ginv', i, j) for a metric symbol, else None."""
+    if name.startswith("ginv_") and len(name) == 7:
+        return "ginv", AXES.index(name[5]), AXES.index(name[6])
+    if name.startswith("g_") and len(name) == 4:
+        return "g", AXES.index(name[2]), AXES.index(name[3])
+    return None
+
+
+def contract(e):
+    """e with every complete sum over k of gamma_ik gamma^kj times a common factor replaced by delta_i^j times it:
+    the three monomials of the sum must be present with equal coefficients. Repeated until none is left. An identity
+    of the metric and its inverse; the symbolic module does not know it, and the Legendre transform produces many."""
+    while True:
+        terms = list(e[1])
+        index = {}
+        for t, (coef, mono) in enumerate(terms):
+            gs = [(f, _metric_pair(f[0][1])) for f in mono if f[0][0] == "var" and _metric_pair(f[0][1])]
+            for (fa, pa) in gs:
+                if pa[0] != "g":
+                    continue
+                for (fb, pb) in gs:
+                    if pb[0] != "ginv":
+                        continue
+                    for k in set((pa[1], pa[2])) & set((pb[1], pb[2])):
+                        ia, ib = [pa[1], pa[2]], [pb[1], pb[2]]
+                        ia.remove(k)
+                        ib.remove(k)
+                        rest = []
+                        for f in mono:
+                            if f is fa or f is fb:
+                                ex = (f[1][0] - f[1][1], f[1][1])
+                                if ex[0] != 0:
+                                    rest.append((f[0], ex))
+                            else:
+                                rest.append(f)
+                        index.setdefault((coef, tuple(rest), ia[0], ib[0]), {})[k] = t
+        used, adds = set(), []
+        for (coef, rest, i, j), ks in index.items():
+            ts = set(ks.values())
+            if len(ks) == 3 and len(ts) == 3 and not (ts & used):
+                used |= ts
+                if i == j:
+                    adds.append(S.multiply(S.number(coef), *[S.power(("sum", ((S.ONE_R, ((bb, S.ONE_R),)),)), x)
+                                                             for bb, x in rest]))
+        if not used:
+            return e
+        keep = [term for t, term in enumerate(terms) if t not in used]
+        e = S.add(("sum", tuple(keep)) if keep else S.ZERO, *adds)
 
 
 def _d_symbol(name, k):

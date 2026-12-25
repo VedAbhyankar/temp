@@ -58,6 +58,9 @@ def gauss_legendre(n):
 
 
 class Sphere:
+    """Points on a coordinate sphere and the conjugate harmonics there. With n_phi = 1 (an axisymmetric run) only the
+    m = 0 modes are kept: one azimuth cannot tell e^{i m phi} from 1, and the others vanish by the symmetry."""
+
     def __init__(self, radius, n_theta=24, n_phi=48, lmax=4):
         self.R, self.lmax = radius, lmax
         mu, w = gauss_legendre(n_theta)
@@ -71,7 +74,7 @@ class Sphere:
                                     radius * c))
                 self.weights.append(wt * 2 * math.pi / n_phi)
         self.ylm = {(l, m): [swsh(-2, l, m, th, ph).conjugate() for th, ph in self.angles]
-                    for l in range(2, lmax + 1) for m in range(-l, l + 1)}
+                    for l in range(2, lmax + 1) for m in (range(-l, l + 1) if n_phi > 1 else [0])}
         n = len(self.points)
         self.xs = (ctypes.c_double * n)(*[p[0] for p in self.points])
         self.ys = (ctypes.c_double * n)(*[p[1] for p in self.points])

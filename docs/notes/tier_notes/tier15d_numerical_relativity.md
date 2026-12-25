@@ -47,10 +47,17 @@ which Bowen-York data carry a little of (positive, of order 1e-3 here).
   appears at t of about 5, and the hole settles at M_irr = 0.462: about 78 percent of the energy falls in, the rest
   leaves as an outgoing scalar wave. The horizon's mass drifts down by 0.6 percent over 20 units of time afterward,
   which the area theorem forbids: that drift is the run's truncation error at this resolution (spacing 0.04).
-- Two equal holes from rest, 3 apart (Brill-Lindquist, total mass 1): they fall together and merge; the l = 2 wave
-  rings at angular frequency 0.372, against 0.3737 for the fundamental l = 2 quasi-normal mode of a Schwarzschild
-  hole of mass 1 (Leaver 1985). The radiated energy and the damping time are read from the second run in
-  `films/numrel/head_on/`; the first run's were spoiled by reflections from an outer face at 50.
+- One hole of mass 1/2 moving at momentum 0.1 crosses the grid with its horizon mass held to 0.5 percent (0.5025 to
+  0.5052 over 0.8 of travel), the error of a spacing of 1/16.
+- Two equal holes from rest, 3 apart (Brill-Lindquist, total mass 1, `films/numrel/head_on/`): they fall together,
+  a common horizon appears at t of about 23, and the l = 2 wave arrives at radii 20, 30 and 40 with the same shape in
+  retarded time t - R (it travels at the speed of light), peak R |psi4| = 0.021. The energy in that wave to retarded
+  time 60 is 4.3e-4 of the mass at R = 40, about 3.9e-4 extrapolated in 1/R; Witek et al. (2011) give 5.3e-4 to 5.6e-4
+  for holes starting further apart (proper separations 12 to 22), with the energy growing with the separation, so a
+  closer start gives less. The ringdown is not clean at this resolution: a fit after the peak leaves 40 percent
+  residual and gives angular frequency 0.29 to 0.35 against 0.3737 for the Schwarzschild l = 2 mode (Leaver 1985).
+  A first run with the outer face at 50 gave 0.372, but its late signal was spoiled by reflections. A run at
+  spacing 1/32 is the next check.
 
 ## Limits
 

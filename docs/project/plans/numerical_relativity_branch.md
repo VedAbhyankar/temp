@@ -28,12 +28,16 @@ not overlap.
 - Not yet: Maxwell (a gauge field: its time component is not dynamical and needs a gauge choice; `FieldTheory` takes
   `gauge=`), point particles (singular in field theory: as black holes or as matter fields, or later as a fluid).
 
-## State of the runs (see the report in the task thread for numbers)
+## State of the runs (numbers in docs/notes/tier_notes/tier15d_numerical_relativity.md)
 
-- A single puncture settles to the steady trumpet; the horizon finder finds Schwarzschild's horizon at r = 0.5000,
-  M_irr = 0.99999 on the starting slice.
-- Two equal punctures from rest (head-on, axisymmetric): they merge, Psi4's l = 2 ringdown is extracted.
-- A scalar field's collapse to a black hole: the horizon forms.
+- One puncture: the steady trumpet; the horizon mass held at 1.0000 +- 0.0001 while its coordinate radius doubles.
+- A spinning hole's horizon (Christodoulou) mass 1.0844 against its far-field (ADM) mass 1.0849.
+- A ball of scalar field of mass 0.592 collapses to a black hole of mass 0.462 (`films/numrel/scalar_collapse/`).
+- Two equal holes from rest merge; the l = 2 wave is extracted at three radii (`films/numrel/head_on/`); its energy is
+  of the published order, its ringdown not yet clean at spacing 1/16.
+- Maxwell's field (`theories.electromagnetism`) derives; with a charged scalar (`scalar_electrodynamics`) the
+  expressions grow to megabytes because the symbolic module does not simplify gamma_ik gamma^kj = delta_i^j inside
+  merged sums (`action.contract` catches only some): the next piece of work.
 
 ## Limits
 

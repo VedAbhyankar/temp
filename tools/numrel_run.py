@@ -33,6 +33,13 @@ def load(path):
     return mod
 
 
+def _outline(hf, h, c, s):
+    surf = hf._surface(h.coeffs, c)
+    if s.axisymmetric:   # the meridian found; its mirror image across the axis completes the curve
+        surf = surf + [(-p[0], p[1], p[2]) for p in surf]
+    return surf
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("world")
@@ -74,24 +81,29 @@ def main(argv=None):
             ex()
         outlines, found = [], []
         if hf:
-            guesses = [(h.track[-1][1], h.mass / 2) for h in s.holes]
-            if last_common[0] or len(s.holes) != 1:
-                cen = [sum(h.track[-1][1][a] * h.mass for h in s.holes) / max(1e-30, sum(h.mass for h in s.holes))
-                       for a in range(3)] if s.holes else [0.0, 0.0, 0.0]
-                guesses.append((tuple(cen), last_common[0] or 1.2 * sum(h.mass for h in s.holes)))
-            if not s.holes:
-                guesses = [((0.0, 0.0, 0.0), last_common[0] or 0.5)]
-            for c, r0 in guesses:
-                h = hf.find(c, r0, tol=1e-3, iters=300)
+            mtot = sum(h.mass for h in s.holes) or 1.0
+            singles = [(h.track[-1][1], h.mass / 2) for h in s.holes]
+            if s.holes:
+                cen = tuple(sum(h.track[-1][1][a] * h.mass for h in s.holes) / mtot for a in range(3))
+            else:
+                cen = (0.0, 0.0, 0.0)
+            for c, r0 in singles if len(s.holes) > 1 else []:
+                h = hf.find(c, r0, tol=1e-3, iters=1500)
                 if h:
-                    found.append({"center": list(c), "radius": h.radius, "mass_irr": h.mass_irr,
-                                  "theta_max": h.theta_max})
-                    surf = hf._surface(h.coeffs, c)
-                    if s.axisymmetric:   # the meridian found; its mirror image across the axis completes the curve
-                        surf = surf + [(-p[0], p[1], p[2]) for p in surf]
-                    outlines.append(surf)
-                    if len(s.holes) != 1 and c == guesses[-1][0]:
-                        last_common[0] = h.radius
+                    found.append({"center": list(c), "radius": h.radius, "mass_irr": h.mass_irr, "theta_max": h.theta_max})
+                    outlines.append(_outline(hf, h, c, s))
+            # the common (or the only) horizon: the outermost surface the flow reaches from several starting spheres,
+            # since inside a horizon an inner marginal surface also exists and shrinks
+            best = None
+            for r0 in sorted({round(x, 6) for x in (last_common[0] or 0.5 * mtot, 1.0 * mtot, 1.6 * mtot)}):
+                h = hf.find(cen, r0, tol=1e-3, iters=1500)
+                if h and (best is None or h.radius > best.radius):
+                    best = h
+            if best:
+                last_common[0] = best.radius
+                found.append({"center": list(cen), "radius": best.radius, "mass_irr": best.mass_irr,
+                              "theta_max": best.theta_max, "common": True})
+                outlines.append(_outline(hf, best, cen, s))
         rms, mx = s.constraint_norm(exclude=1.0)
         record["t"].append(s.t)
         record["horizons"].append(found)

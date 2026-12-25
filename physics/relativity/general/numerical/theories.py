@@ -3,6 +3,12 @@
 - scalar_field(potential): the real Klein-Gordon field, L = -(1/2) g^mu_nu d_mu phi d_nu phi - V(phi) (V = m^2 phi^2
   / 2 for a free field of mass m in units of inverse length; V = 0 massless).
 - scalar_fields(n, potential): n real scalars with a potential of all of them (a complex field is two).
+- electromagnetism(): Maxwell's field, L = -(1/4) F_mu_nu F^mu_nu with F = dA, in the temporal gauge A_t = 0; Gauss's
+  law is its constraint (the Euler-Lagrange equation of A_t), kept by the evolution.
+- scalar_electrodynamics(q, m): a charged scalar phi = phi1 + i phi2 with the covariant derivative D = d - i q A and
+  Maxwell's field: L = -g^mu_nu (D_mu phi)* (D_nu phi) - m^2 |phi|^2 - (1/4) F^2. The charge density and current are
+  the field's own (J^mu = dL/dA_mu); the field pushes the charge through D, and the charge sources the field: both
+  directions from the one action, Heaviside-Lorentz units with c = 1.
 """
 
 TIER = (15, "d")  # the tier that introduced this module
@@ -34,3 +40,54 @@ def scalar_fields(names, potential=None):
             return kinetic
         return S.subtract(kinetic, potential({n: c.field(n) for n in names}))
     return FieldTheory("scalars " + ",".join(names), names, L)
+
+
+AX4 = ["t", "x", "y", "z"]
+
+
+def _maxwell_L(c, A="A"):
+    F = {}
+    for m in range(4):
+        for n in range(4):
+            F[(m, n)] = S.subtract(c.d(f"{A}_{AX4[n]}", m), c.d(f"{A}_{AX4[m]}", n))
+    terms = []
+    for m in range(4):
+        for n in range(4):
+            if m == n:
+                continue
+            for a in range(4):
+                for b in range(4):
+                    if a == b:
+                        continue
+                    terms.append(S.multiply(c.ginv4(m, a), c.ginv4(n, b), F[(m, n)], F[(a, b)]))
+    return S.multiply(S.number(S.rational(-1, 4)), S.add(*terms))
+
+
+def _vector_parity(comp, axis):
+    return -1 if comp == "A_" + "xyz"[axis] else 1
+
+
+VECTOR_KINDS = {"A_x": 1, "A_y": 2, "A_z": 3}
+TEMPORAL = {"A_t": S.number(0)}
+
+
+def electromagnetism():
+    """Maxwell's field alone, in the temporal gauge."""
+    return FieldTheory("electromagnetism", ["A_t", "A_x", "A_y", "A_z"], lambda c: _maxwell_L(c),
+                       parity=_vector_parity, gauge=TEMPORAL, kinds=VECTOR_KINDS)
+
+
+def scalar_electrodynamics(q, m=0.0):
+    """A charged scalar (charge q, mass m) and Maxwell's field, minimally coupled."""
+    qn = S.number(float(q))
+
+    def L(c):
+        D1 = [S.add(c.d("phi1", mu), S.multiply(qn, c.field("A_" + AX4[mu]), c.field("phi2"))) for mu in range(4)]
+        D2 = [S.subtract(c.d("phi2", mu), S.multiply(qn, c.field("A_" + AX4[mu]), c.field("phi1"))) for mu in range(4)]
+        kin = S.add(*[S.multiply(c.ginv4(a, b), S.add(S.multiply(D1[a], D1[b]), S.multiply(D2[a], D2[b])))
+                      for a in range(4) for b in range(4)])
+        mass = S.multiply(S.number(float(m) ** 2), S.add(S.multiply(c.field("phi1"), c.field("phi1")),
+                                                         S.multiply(c.field("phi2"), c.field("phi2"))))
+        return S.subtract(S.negate(S.add(kin, mass)), S.negate(_maxwell_L(c)))
+    return FieldTheory(f"scalar electrodynamics q={q} m={m}", ["A_t", "A_x", "A_y", "A_z", "phi1", "phi2"], L,
+                       parity=_vector_parity, gauge=TEMPORAL, kinds=VECTOR_KINDS)
