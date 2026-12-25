@@ -169,7 +169,7 @@ the history is quoted.
 |---|---|---|
 | quantity (a number with a unit) | 2 | "magnitude" (kept for the size of a vector) |
 | standard uncertainty | 2 | "error" (an error is the difference from the true value), "accuracy" |
-| enclosure (an interval proven to hold the true value) | 2 | "error bar", "range" alone |
+| enclosure (an interval proven to hold the true value) | 1 | "error bar", "range" alone |
 | least count | 2 | "precision" alone |
 | ratio, proportion | 1 | — |
 | vector, magnitude of a vector, component | 6 | "size" for the magnitude |
