@@ -31,14 +31,14 @@ def _levels(painter, scene, shot, context):
 
 
 LEVELS_NOTES = (
-    "The levels layout draws an atom's energy ladder (viz/film/levels.py) as the fine-structure constant is swept: "
-    "Bohr's levels and Dirac's, each from simulation/atom_readings.py, with the splittings and the ground state's "
-    "E / m c^2. The colours and the glow are pictures; every level and number is the reading's.",
+    "The levels layout draws a flat figure (viz/film/levels.py): each level's energy against Z alpha, the ladder at "
+    "the frame's alpha on the same axis, and the n = 2 doublet against its leading term. Every level and number is "
+    "simulation/atom_world.py's ladder_at, Dirac's formula for a point nucleus (a closed form, said so on the figure).",
 )
 SPACE_NOTES = (
-    "The space layout draws the run in 3D (viz/film/space.py, viz/film/render3d.py): lit spheres for the charges, "
-    "ribbons for the paths and the field lines, a glass tube for a wire, bloom, depth of field and filmic tone "
-    "mapping. The glow, the grid, the stars and the dashes along the field lines are pictures.",
+    "The space layout draws the run in 3D (viz/film/space.py, viz/film/bodies_space.py, viz/film/render3d.py): "
+    "spheres for the charges, ribbons for the paths and the traced lines of B, a glass tube for a wire, one stated "
+    "tone curve. No bloom, depth of field, grid, stars or travelling dashes are drawn.",
     "A shot in a rest frame draws each charge at that frame's time (the Lorentz transformation re-times every event); "
     "the numbers on screen are the run's, the frame check's with proven ranges.",
 )

@@ -45,6 +45,27 @@ FACE_T, FACE_LUMINANCE = 6500.0, 40.0  # K, cd/m^2: a clock face lit from behind
 LAMP_LUMINANCE = 3000.0  # cd/m^2: a lamp face (glow 6), 2700 K; a red lamp through a long-pass filter at 610 nm
 GROUND_ALBEDO = 0.15  # the street's share of the sky's light sent back up onto a face looking down (stated)
 EXPOSURE = 0.5 * 683.0 / SKY_LUMINANCE  # the sky maps to Y = 0.5 before Reinhard's curve: 0.33 on the screen
+COMPUTED = [  # what each element of a `seen` frame is computed from, and what is a picture (the film's README)
+    ("Places of every corner", "the run's logged places, each corner at its own retarded time, c (T - t_r) = |x_obs - x(t_r)| "
+     "by Newton's method; a body's corners contracted by 1/gamma along its velocity in the lab (gamma from the run's v)"),
+    ("Clock hands", "the body's proper time from the run, the integral of sqrt(1 - v^2/c^2) dt, at each point's own time "
+     "tau - v.o/c^2 (the relativity of simultaneity)"),
+    ("Aberration (riding)", "k'_par = (k_par - beta) / (1 - beta k_par), k'_perp = k_perp / (gamma (1 - beta k_par)), beta the "
+     "ridden body's from the run"),
+    ("Colour of each corner", "its spectrum shifted lambda -> lambda / D and scaled by D^3 (D from the run's velocities), "
+     "through the CIE 1931 functions (dataset CIE_xyz_1931_2deg) and the sRGB matrix (simulation/colour.py)"),
+    ("Emitters", "black bodies of stated temperature and luminance: windows and lamps 2700 K, a clock face 6500 K at 40 cd/m^2"),
+    ("Sky", "a 9000 K black body of 20 cd/m^2; seen riding, its zenith at D = gamma"),
+    ("Surface reflectance", "picture: a smooth three-band reflectance built from the material's colour"),
+    ("Light on surfaces", "the sky dome's cosine factor on the outward normal; windows and lamps on fixed surfaces by the "
+     "inverse square law, wavelength by wavelength (viz/film/lamplight.py); no shadows; moving surfaces lit by the sky alone"),
+    ("Light shells (pulse rows)", "the circle where the sphere of radius c (t - t0) about the flash's place cuts its plane: "
+     "a stated law of light (c is the world's), drawn as a diagram line"),
+    ("Gamut", "the share of surface points outside the sRGB gamut, printed on each frame; they are clipped"),
+    ("Lattice layout, materials, camera paths", "picture: the program's rows"),
+    ("Tone", "linear radiance times one exposure, Reinhard's L / (1 + Y), clip, sRGB encoding; no bloom, blur, grain, grid or stars"),
+    ("Type", "the run's numbers; captions state the run's values"),
+]
 PHYSICAL_LIGHT = {"sun": (0.0, 1.0, 0.0), "sunColour": (0.0, 0.0, 0.0), "skyColour": (1.0, 1.0, 1.0),
                   "groundColour": (GROUND_ALBEDO,) * 3, "fogColour": (0.0, 0.0, 0.0), "fogFar": 1e12,
                   "rimShare": 0.0}  # a face's light: the sky dome by its cosine factor and the street's share; nothing else
