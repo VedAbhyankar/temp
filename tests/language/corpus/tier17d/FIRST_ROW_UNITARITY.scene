@@ -1,6 +1,10 @@
 scene "The CKM matrix's first row against unity"
-axes 1
+  description "The first row's sum |V_ud|² + |V_us|² + |V_ub|² from the PDG's three elements, 0.998363 with σ 0.00073, beside unity: 2.2 σ short, and the PDG's own 2.3 σ from the same elements."
+  view systems
+
 tier 17d
+
+axes 1
 step 1.0 s
 
 body "CKM first row, tree level: no motion"
@@ -9,4 +13,3 @@ body "CKM first row, tree level: no motion"
   a 0.0 m/s^2
 
 stop at 1.0 s
-

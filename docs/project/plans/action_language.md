@@ -2119,3 +2119,8 @@ model error combined (A0.40: 3 sigma agree, 5 sigma disagree).
 
 This change also repairs a defect. The Higgs and phi^4 presets read their saved runs from simulation/runs, a folder
 that does not exist. Now they read simulation/presets/runs, and their evidence works.
+
+A12.9. Tier 17d lowers through the IR. Its action is the density of the Standard Model, with the gauge group
+SU(3) x SU(2) x U(1). The tier uses its tree-level relations as calculators. The running of alpha_s is a flow in the
+scale by the renormalization group, and it has no action in t. The model error is the first omitted order, the loop
+corrections. The edges come from the preset's evidence, as in decision A12.8.

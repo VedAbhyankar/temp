@@ -48,6 +48,13 @@ ACTIONS = {  # decisions A12.4 on: the action of each tier, or the reason for no
             ("Ising", "the weight exp(-H / kT), H = -J sum s_i s_j: the Euclidean action of the spins"),
             ("no L in t", "each run is a Markov chain that samples exp(-S) (Metropolis, Wolff), with no motion in t; "
                           "the Scene's clock counts the sweeps")],
+    "17d": [("Standard Model", "L = -1/4 sum F^a_mu_nu F^a mu_nu + sum psi-bar i gamma^mu D_mu psi + |D_mu Phi|^2 - "
+                               "V(Phi) + Yukawa terms, the gauge group SU(3) x SU(2) x U(1)"),
+            ("calculators", "tree-level relations of this density (m_W from m_Z and the mixing angle, the Z's widths, "
+                            "the CKM row, the octet's mass relation) and the running of alpha_s by the "
+                            "renormalization group, a flow in the scale with no action in t"),
+            ("model error", "the first omitted order: the loop corrections, of order alpha / pi or alpha_s / pi "
+                            "(item 72)")],
 }
 
 

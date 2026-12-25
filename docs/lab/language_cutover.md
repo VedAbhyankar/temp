@@ -1007,3 +1007,13 @@ In the other order, the program sets the step before the bodies, and the preset 
 | HIGGS_KAPPA_SWEEP | the same at kappa = 3 | -111.8 | disagree: past the tree level |
 | PHI4_CRITICAL_COUPLING | the Ising limit kappa_c = 0.440687, against 0.677156 +- 0.0027 | -87.9 | disagree: lambda is finite |
 | HIGGS_ELITZUR_ZERO | the gauge-variant one-point function is 0 | +0.1, -0.6 | agree |
+
+## Tier 17d: the Standard Model as calculators (2026-12-15, decision A12.9)
+
+`tools/migrate.py` writes the 6 programs whole. Parity (`--action`, to the stop): 6 equal.
+
+| program | evidence row | z | the theory's side |
+|---|---|---|---|
+| COUNTING_NEUTRINOS | the invisible width at three kinds, tree level | -0.3 | agree |
+| COUNTING_NEUTRINOS | N_nu = 3, against 2.98772 +- 0.008 | +1.5 | agree |
+| FIRST_ROW_UNITARITY | 1, against the first row's sum 0.998363 +- 0.00073 | +2.2 | agree |
