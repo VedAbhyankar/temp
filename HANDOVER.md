@@ -1,5 +1,10 @@
 # Handover
 
+> The goal (2026-12-25, the owner's word): a general physics world simulator and solver from first principles,
+> evolved to include numerical methods; not replicating known experiments or implementing just enough for known
+> phenomena. It binds this file and every plan: `docs/project/GOAL.md`. The engine is mapped onto it in
+> `docs/project/plans/general_solver_rework.md`. Where this file differs, the goal wins.
+
 This file is for a session that takes over the project, and for the owner. Read `CLAUDE.md` first. Then read this
 file and the specification, `Physics Engine From Scratch — Tiered Build Specification.md`. The specification gives
 the scope of each tier.

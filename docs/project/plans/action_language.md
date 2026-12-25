@@ -1,5 +1,10 @@
 # The language of the action (owner note 170, go given 2026-12-04)
 
+> The goal (2026-12-25, the owner's word): a general physics world simulator and solver from first principles,
+> evolved to include numerical methods; not replicating known experiments or implementing just enough for known
+> phenomena. It binds this file and every plan: `docs/project/GOAL.md`. The engine is mapped onto it in
+> `docs/project/plans/general_solver_rework.md`. Where this file differs, the goal wins.
+
 The scene language describes a world the way mechanics does: a configuration space, an action on it, and constraints.
 The compiler reduces every program to that form, derives the equations of motion from Hamilton's principle, and
 checks the world against physical principles. The engine's laws are already named functions; the language now
@@ -1185,7 +1190,7 @@ particle: k0 sigma = <p> sigma_x / hbar, and sigma_x sigma_p / hbar.
 
 A11.23. The worlds of Tiers 14b, 14d and 14e hold one body at rest. The figures are closed forms of the evidence, so
 these tiers lower through the IR with the action of the body alone. The report has a section "The world's own theory"
-that states the action of each tier, or the reason for no action:
+that states the action of each tier, or the reason for no action. (Withdrawn 2026-12-25: a stated action is now work to implement and evolve; see `docs/project/GOAL.md`, principle 8, and `general_solver_rework.md`, section 2.) The text as written:
 
 - 14b: the electron's Schrodinger action in V = -k e^2 / r. Its stationary states are the levels.
 - 14d: no action in t. An ensemble at equilibrium has the least free energy F = E - T S (Gibbs).
@@ -2071,7 +2076,7 @@ Tier 15d lowers through the IR (ACTION_TIERS has 15b, 15c and 15d).
 A12.4. Tier 16a lowers through the IR. Each world holds one body at rest that marks the particle, as in decision
 A11.23. The new module `simulation/language/principles_late.py` holds the sections of Tiers 16a to 19:
 
-- "The world's own theory" states the tier's action, or the reason for no action.
+- "The world's own theory" states the tier's action, or the reason for no action. (Withdrawn 2026-12-25: a stated action is now work to implement and evolve; see `docs/project/GOAL.md`, principle 8, and `general_solver_rework.md`, section 2.)
 - "The tree's edges, read from the run" reads, for each marker body, the parameter that puts the world on the tree.
   The engine's functions that make the preset's figures also make these figures.
 
