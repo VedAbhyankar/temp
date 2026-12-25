@@ -2105,3 +2105,17 @@ The
 tier uses it as a calculator, with no run in t. The calculators are the series in alpha / pi for a_e and the
 tree-level cross-section of Klein and Nishina. The edges are the first omitted term of each order, and E / (m c^2) for
 the photon, where Thomson's limit holds within 1e-2 only below 0.002.
+
+A12.8. Tier 17c lowers through the IR. Each run is a Markov chain that samples exp(-S), with no motion in t. S is the
+Euclidean action:
+
+- the gauge field and the Higgs: Wilson's action, S = beta sum_P (1 - cos theta_P) - kappa sum Re(phi_x* U phi_(x+mu));
+- the scalar: S = sum_x [-2 kappa sum_mu phi_x phi_(x+mu) + phi_x^2 + lambda (phi_x^2 - 1)^2];
+- the Ising spins: H / kT, with H = -J sum s_i s_j.
+
+The tree's edges of a world with no marker body come from the preset's evidence, read at the run. The report finds the
+preset by the program's title. It shows each row of theory against measurement in standard uncertainties, with the
+model error combined (A0.40: 3 sigma agree, 5 sigma disagree).
+
+This change also repairs a defect. The Higgs and phi^4 presets read their saved runs from simulation/runs, a folder
+that does not exist. Now they read simulation/presets/runs, and their evidence works.

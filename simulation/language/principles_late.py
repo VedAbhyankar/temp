@@ -40,6 +40,14 @@ ACTIONS = {  # decisions A12.4 on: the action of each tier, or the reason for no
             ("calculators", "the series in alpha / pi of its Feynman diagrams: a_e to order 3 (A17b.1) and the "
                             "tree-level Compton cross-section of Klein and Nishina; no run in t"),
             ("model error", "the first omitted term of the series, |A_(n+1)| (alpha / pi)^(n+1) (item 72)")],
+    "17c": [("gauge and Higgs", "Wilson's action on the lattice, S = beta sum_P (1 - cos theta_P) - kappa sum_(x,mu) "
+                                "Re(phi_x* U_(x,mu) phi_(x+mu)): the plaquette's angle theta_P is the lattice's F, "
+                                "and the hop is the covariant derivative"),
+            ("phi^4", "S = sum_x [-2 kappa sum_mu phi_x phi_(x+mu) + phi_x^2 + lambda (phi_x^2 - 1)^2], the Euclidean "
+                      "action of the scalar on the lattice"),
+            ("Ising", "the weight exp(-H / kT), H = -J sum s_i s_j: the Euclidean action of the spins"),
+            ("no L in t", "each run is a Markov chain that samples exp(-S) (Metropolis, Wolff), with no motion in t; "
+                          "the Scene's clock counts the sweeps")],
 }
 
 
@@ -186,8 +194,60 @@ EDGES = {  # the marker body's name -> the rows (parameter, value, the side of t
 }
 
 
+def _preset_of(world):
+    """The preset of a late tier whose name is the program's title, or None (decision A12.8)."""
+    form = getattr(world, "form", None)
+    title = getattr((form.header if form is not None else {}).get("title"), "text", None)
+    if title is None and form is not None:
+        title = form.header.get("title")
+    if not isinstance(title, str):
+        return None
+    from simulation.presets import ALL
+    from simulation.presets.evidence_kept import LATE_TIERS
+    return next((p for p in ALL if p.name == title and str(p.tier) in LATE_TIERS), None)
+
+
+def _plain(x):
+    """(value, standard uncertainty) of a figure: a Measurement's sigma, a quantity's radius, or a float."""
+    sigma = getattr(x, "sigma", None)
+    value = getattr(x, "value", x)
+    if sigma is not None:
+        return float(getattr(value, "value", value)), float(getattr(sigma, "value", sigma))
+    if hasattr(value, "value"):
+        return float(value.value), float(getattr(value, "radius", 0.0))
+    return float(value), float(getattr(x, "radius", 0.0) or 0.0)
+
+
+def evidence_edges(world, scene):
+    """Decision A12.8: each row of the preset's evidence, read at the run, as an edge of the tree: the theory beside the
+    measurement in standard uncertainties, its model error combined (A0.40: 3 sigma agree, 5 sigma disagree)."""
+    preset = _preset_of(world)
+    if preset is None or preset.evidence is None or scene is None:
+        return None
+    rows = []
+    for row in preset.evidence(scene):
+        if len(row) < 3:
+            continue
+        label, theory, measured = row[0], row[1], row[2]
+        model = row[3] if len(row) > 3 and row[3] is not None else None
+        try:
+            t, t_sigma = _plain(theory)
+            m, m_sigma = _plain(measured)
+            model_sigma = float(model.size.value) if model is not None else 0.0
+        except (TypeError, ValueError, AttributeError):
+            continue
+        combined = (t_sigma ** 2 + m_sigma ** 2 + model_sigma ** 2) ** 0.5
+        z = (t - m) / combined if combined > 0.0 else float("inf") if t != m else 0.0
+        verdict = "agree" if abs(z) <= 3.0 else "disagree" if abs(z) >= 5.0 else "between 3 and 5 sigma"
+        rows.append((str(label)[:110], f"{t:.6g}", f"{m:.6g} +- {m_sigma:.2g}", f"{z:+.1f}", verdict))
+    if not rows:
+        return None
+    return table.columns(("evidence row", "theory", "measured", "z", "the theory's side"), rows)
+
+
 def edges(world, scene=None):
-    """The rows of each marker body of the world that EDGES knows, or None where it knows none."""
+    """The rows of each marker body of the world that EDGES knows, then the preset's evidence read at the run; None
+    where neither gives a row."""
     names = [obj.name for obj in scene.objects()] if scene is not None else [
         str(getattr(p, "name", "")) for p in getattr(world, "particles", ())]
     rows = []
@@ -195,6 +255,8 @@ def edges(world, scene=None):
         made = EDGES.get(name)
         if made is not None:
             rows += [(name, *row) for row in made()]
-    if not rows:
-        return None
-    return table.columns(("body", "parameter", "value", "the tree's edge"), rows)
+    lines = table.columns(("body", "parameter", "value", "the tree's edge"), rows) if rows else []
+    found = evidence_edges(world, scene)
+    if found:
+        lines += ([""] if lines else []) + found
+    return lines or None

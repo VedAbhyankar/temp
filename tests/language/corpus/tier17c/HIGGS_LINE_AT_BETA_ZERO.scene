@@ -1,5 +1,11 @@
 scene "The open Wilson line with no plaquettes"
-axes 1
-tier 17c
-stop at 1e-09 s
+  description "A scalar hopping on independent links, at beta = 0: the gauge-invariant line between two scalars, its correlator against the exact (I_1/I_0)^r, the chain's values beside it."
+  follow "8 x 8 at beta = 0"
+  view systems
 
+tier 17c
+
+axes 1
+step 0.01 s
+
+stop at 1e-09 s

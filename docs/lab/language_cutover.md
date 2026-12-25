@@ -989,3 +989,21 @@ In the other order, the program sets the step before the bodies, and the preset 
 | KLEIN_NISHINA_SWEEP | sigma_KN / sigma_T at 0.001 MeV | 0.9961 | Thomson within 1e-2 |
 | KLEIN_NISHINA_SWEEP | sigma_KN / sigma_T at 10 MeV | 0.0766 | past Thomson's limit |
 | KUSCH_FOLEY_1948 | alpha / (2 pi) | 1.161410e-3 | the first omitted term 1.77e-6 |
+
+## Tier 17c: lattice Monte Carlo by the Euclidean action (2026-12-15, decision A12.8)
+
+`tools/migrate.py` writes the 7 programs whole. The Ising presets use the `spin_lattice` row of Tier 12.
+
+| verdict (`--action`) | programs | difference |
+|---|---|---|
+| equal | 1 | ISING_CRITICAL_COUPLING_BY_MONTE_CARLO |
+| equal (`--short`) | 1 | ISING_FINITE_SIZE_DRIFT: four lattices, more than 3 minutes to the stop |
+| equal runs, other calls | 5 | the program writes `step 0.01 s`, the Scene's default, as a call; the preset makes no call |
+
+| program | evidence row | z | the theory's side |
+|---|---|---|---|
+| ISING_CRITICAL_COUPLING_BY_MONTE_CARLO | Onsager's kT_c / J = 2.26919, against 2.27287 +- 0.017 | -0.2 | agree |
+| HIGGS_KAPPA_SWEEP | the tree level sqrt(kappa / beta) at kappa = 0.25, against the decay length | +0.1 | agree |
+| HIGGS_KAPPA_SWEEP | the same at kappa = 3 | -111.8 | disagree: past the tree level |
+| PHI4_CRITICAL_COUPLING | the Ising limit kappa_c = 0.440687, against 0.677156 +- 0.0027 | -87.9 | disagree: lambda is finite |
+| HIGGS_ELITZUR_ZERO | the gauge-variant one-point function is 0 | +0.1, -0.6 | agree |
