@@ -421,3 +421,10 @@ ol.entries ol.sections .secno { font-size: 0.82em; }
   table.chronology td { border: 0; padding: 0.12rem 0.5rem; }
   td.chron-date { font-family: var(--font-display); font-weight: 650; color: var(--ink); }
 }
+
+/* ::: proof TITLE: a proof or a long working, closed until opened (tools/build_book.py, Document.proof) */
+details.proof { max-width: var(--measure); margin: 0.3rem 0 1.2rem; border-left: 2px solid var(--rule-strong); padding-left: 0.8rem; color: var(--ink); }
+details.proof > summary { cursor: pointer; color: var(--ink-2); font-style: italic; }
+details.proof > summary:hover { color: var(--ink); }
+details.proof > :not(summary) { margin-top: 0.4rem; }
+@media print { details.proof > :not(summary) { display: block; } }

@@ -112,6 +112,19 @@ From: new.
 - 3.3 Tycho's record. Instruments, a precision of about 1′–2′, the nova of 1572 and the comet of 1577. P: A2.
   M: —
 
+Presets (written: `docs/book/src/03-the-heavens-before-the-telescope.md`). Each a world computed from its laws, the
+closed form or the historical figure printed beside the run as a check:
+- MARS_ELLIPSE_AND_EQUANT (runs): the Sun and Mars under gravitation from Tycho's opposition I; Kepler's twelve places.
+- MARS_RETROGRADE_1580 (needed): the Sun, the Earth and Mars under gravitation, August 1580 to February 1581, Mars's
+  direction seen from the Earth against the stars; the stations (11 October, 24 December) and the 17.4° arc as checks.
+- PTOLEMY_MARS (needed, historical apparatus, opt-in kinematic layer): deferent, equant and epicycle with the
+  *Almagest*'s numbers (R 60, e 6, r 39;30), set beside the gravitational run of MARS_RETROGRADE_1580; the best fit
+  over 1580–1600 (rms 0.30°, largest 1.26°) as the check.
+- TYCHO_NOVA_PARALLAX (needed): a star at the Moon's distance and one at the fixed stars, seen from Hven (56° N) over
+  a day; the 57′ shift against Cassiopeia as the check.
+- MURAL_QUADRANT (needed, historical apparatus): the quadrant of radius 194 cm with transversal dots, a star's
+  meridian altitude read with refraction; 1′ = 0.564 mm on the limb.
+
 ### 4. Kepler's orbits and Galileo's telescope
 
 Opens on: Mars' orbit, which no circle fits to Tycho's precision. From: Ch 7 (Kepler's laws, in part).
@@ -122,6 +135,20 @@ Opens on: Mars' orbit, which no circle fits to Tycho's precision. From: Ch 7 (Ke
 - 4.3 Sidereus nuncius. Jupiter's moons, the Moon's mountains, the phases of Venus. P: A4, kepler1610. M: —
 - 4.4 The Rudolphine Tables. The test of a theory by its predictions. P: A2. M: logarithms (Napier 1614, used by
   Kepler). P: napier1614.
+
+Presets (written: `docs/book/src/04-keplers-orbits-and-galileos-telescope.md`):
+- MARS_ELLIPSE_AND_EQUANT (runs): the equant's gap from the gravitational orbit, 6′–9′ at the octants.
+- MERCURY_ELLIPSE (runs): equal areas from gravitation; r v the same at both apsides.
+- KEPLER_THIRD_LAW (runs): the six planets under mutual gravitation beside Kepler's table of 1619.
+- GALILEOS_MOONS_1610 (runs): Jupiter's moons from JPL's places of 7 January 1610 under Jupiter's gravitation.
+  Needed: extended to 2 March 1610, so that every night of the *Sidereus nuncius* is checked, not only those to 16 January.
+- EARTH_ORBIT_FROM_MARS (needed): Kepler's triangulation of the Earth's orbit from Mars at one point every 687 days.
+- VENUS_PHASES_1610 (needed): the Sun, the Earth and Venus under gravitation, autumn 1610 to spring 1611; lit fraction
+  and apparent diameter seen from the Earth, beside Ptolemy's epicycle (never half lit).
+- LUNAR_MOUNTAIN_SHADOW (needed): a sunlit sphere with a peak of 5 miles in Galileo's units, rays traced; the lit
+  summit 1/20 of the diameter beyond the terminator.
+- MERCURY_TRANSIT_1631 (needed): the Sun, the Earth and Mercury under gravitation on 7 November 1631, Mercury's path
+  across the Sun seen from Paris; Gassendi's report (Rudolphine 14′, Copernican tables 5°) as the check.
 
 ### 5. Falling
 

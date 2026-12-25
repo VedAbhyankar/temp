@@ -40,7 +40,7 @@ Divide the total momentum by the total mass M = Σ mᵢ. The result is the veloc
 
 R = Σ mᵢ xᵢ / M,  {#eq:centre-of-mass}
 
-the {{define:centre of mass}}, since differentiating R gives Σ mᵢ vᵢ/M = P/M. A system with no force from outside has a centre of mass that moves in a straight line at a steady speed. Two bodies cannot, by any push between them, move the point between them that their masses mark. This is Newton's{{index:Newton, Isaac!collision experiments}} absurdity stated as a theorem: with the third law, a pair cannot push itself along. Chapter 4 showed the converse in a universe with a negative mass, where the total mass is zero, the centre of mass is undefined, and the pair runs away ({{ref:ch:4}}, §4.5).
+the {{define:centre of mass}}, since differentiating R gives Σ mᵢ vᵢ/M = P/M. A system with no force from outside has a centre of mass that moves in a straight line at a steady speed. Two bodies cannot, by any push between them, move the point between them that their masses mark. This is Newton's{{index:Newton, Isaac!collision experiments}} absurdity stated as a theorem: with the third law, a pair cannot push itself along. Chapter 4 showed the converse in a universe with a negative mass, where the total mass is zero, the centre of mass is undefined, and the pair runs away (the chapter on force and mass, §4.5).
 
 ## Momentum from space the same everywhere {#sec:homogeneity}
 

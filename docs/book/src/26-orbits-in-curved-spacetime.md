@@ -68,7 +68,7 @@ so a path makes τ greatest where it makes the integral of ½ v² − Φ least: 
 
 dv/dt = −∇Φ.  {#eq:newton-from-geodesic}
 
-That is Newton's law of gravitation, with no mass in it. The mass of the body never entered: the proper time of a clock does not depend on what the clock is made of. In Newton's theory the equality of inertial and gravitational mass, tested from Newton's pendulums to MICROSCOPE ({{ref:ch:4}}), is a coincidence of two numbers that cancel in $m_i$ a = $m_g$ g. In the geodesic law there is nothing to cancel. The path is a property of spacetime, and every body follows it. The thread of the kinds of mass, which {{ref:ch:4}} left as a fact without a reason, reaches here the reason Einstein gave it.
+That is Newton's law of gravitation, with no mass in it. The mass of the body never entered: the proper time of a clock does not depend on what the clock is made of. In Newton's theory the equality of inertial and gravitational mass, tested from Newton's pendulums to MICROSCOPE (the chapter on force and mass), is a coincidence of two numbers that cancel in $m_i$ a = $m_g$ g. In the geodesic law there is nothing to cancel. The path is a property of spacetime, and every body follows it. The thread of the kinds of mass, which the chapter on force and mass left as a fact without a reason, reaches here the reason Einstein gave it.
 
 The derivation used the time part of the metric alone, and to first order. A planet moves fast enough, and long enough, that the next terms count. They come from the metric of a mass in full.
 

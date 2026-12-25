@@ -20,7 +20,7 @@ directives are tools/build_guide.py's, imported from it, and the book's own:
 - {{applet:chNN.NAME}}: an applet that runs in the reader's browser, defined in
   docs/book/applets/chNN.js on the port of the engine's arithmetic;
 - ::: figure, ::: example, ::: problem, ::: margin: numbered figures, worked examples
-  and problems, and margin notes; ::: sim: a closed "In the simulation" block holding
+  and problems, and margin notes; ::: proof TITLE: a proof or a long working, closed; ::: sim: a closed "In the simulation" block holding
   how the simulation implements the passage beside it (docs/book/README.md); an equation line ending in {#eq:LABEL} and a heading
   ending in {#sec:LABEL} are labelled;
 - {{ref:KIND:LABEL}} for fig, eq, sec, ex and prob, {{ref:KIND:DOC/LABEL}} in another
@@ -482,6 +482,12 @@ class Document:
 
     def margin(self, body):
         return f'<aside class="marginnote">{book_markdown.render_blocks(body, self)}</aside>'
+
+    def proof(self, title, body):
+        """`::: proof TITLE`: a proof or a long working, closed until the reader opens it, TITLE
+        its summary (the claim or the computation it holds)."""
+        summary = book_markdown.inline(title, self) if title else "Proof"
+        return f'<details class="proof"><summary>{summary}</summary>{book_markdown.render_blocks(body, self)}</details>'
 
     def sim(self, body):
         """`::: sim`: how the passage beside it is implemented, in a closed <details>. The

@@ -47,11 +47,11 @@ What limited the experiment was its sensitivity, a few hundredths of a fringe, a
 
 ## Two postulates {#sec:postulates}
 
-Albert Einstein{{index:Einstein, Albert}} took the opposite course in 1905. He did not explain the null result; he made it a principle. His paper "On the electrodynamics of moving bodies" begins from two postulates.[@einstein1905elektrodynamik, 891–892] The first is Galileo's principle of relativity, {{ref:ch:3}}'s ship, extended from mechanics to all of physics: the laws of physics take the same form in every frame that moves steadily, every inertial frame of {{ref:ch:4}}. The second gives light a speed of its own: light in empty space moves at c in every inertial frame, whatever the motion of its source.
+Albert Einstein{{index:Einstein, Albert}} took the opposite course in 1905. He did not explain the null result; he made it a principle. His paper "On the electrodynamics of moving bodies" begins from two postulates.[@einstein1905elektrodynamik, 891–892] The first is Galileo's principle of relativity, the chapter on space's ship, extended from mechanics to all of physics: the laws of physics take the same form in every frame that moves steadily, every inertial frame of the chapter on force and mass. The second gives light a speed of its own: light in empty space moves at c in every inertial frame, whatever the motion of its source.
 
 The second postulate can be tested directly, by timing light from a fast source. In 1964 Torleif Alväger{{index:Alväger, Torleif}} and his colleagues at CERN timed the gamma rays from neutral pions moving at 0.99975 c and found them moving at (2.9977 ± 0.0004) × 10⁸ m/s, the speed of light from a source at rest; a source's speed added to its light, as Galileo's rule would add it, is excluded by thousands of standard uncertainties.[@alvager1964second, 260]
 
-The two postulates together forbid Galileo's rule for adding velocities. A flash sent forward from a train moving at 0.5 c would move at 1.5 c by that rule, against the second postulate. The rule came from the Galilean transformation of {{ref:sec:3/ship}}, x′ = x − v t with one clock t′ = t for every frame, so something in it must change. The postulates say what, one quantity at a time, beginning with the clock.
+The two postulates together forbid Galileo's rule for adding velocities. A flash sent forward from a train moving at 0.5 c would move at 1.5 c by that rule, against the second postulate. The rule came from the Galilean transformation of the ship of the chapter on space, x′ = x − v t with one clock t′ = t for every frame, so something in it must change. The postulates say what, one quantity at a time, beginning with the clock.
 
 ## A moving clock runs slow {#sec:clocks}
 

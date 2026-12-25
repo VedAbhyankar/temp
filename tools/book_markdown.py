@@ -14,6 +14,7 @@ definitions ([^1]: …), and the book's own fences, closed by a line ::: alone:
     ::: problem LABEL KIND      a numbered problem; a line "::: shows" opens what a
                                 correct answer must show
     ::: margin                  a note set in the margin beside the text
+    ::: proof TITLE             a proof or a long working, closed until opened, TITLE its summary
     ::: sim                     "In the simulation": how the passage is implemented, set
                                 in a closed <details> beside it (docs/book/README.md)
 
@@ -43,7 +44,7 @@ import book_math
 HEADING = re.compile(r"^(#{1,6}) +(.*?)\s*$")
 FENCE = re.compile(r"^```\s*([\w-]*)\s*$")
 FIGURE = re.compile(r"^:::\s*figure\s+([A-Za-z0-9_-]+)\s*$")
-BOX = re.compile(r"^:::\s*(example|problem|margin|sim)\b\s*(.*?)\s*$")
+BOX = re.compile(r"^:::\s*(example|problem|margin|sim|proof)\b\s*(.*?)\s*$")
 SHOWS = re.compile(r"^:::\s*shows\s*$")
 LIST_ITEM = re.compile(r"^( *)([-*+]|\d+[.)]) +(.*)$")
 TABLE_RULE = re.compile(r"^\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)*\|?\s*$")
@@ -324,6 +325,8 @@ def _block(block, chapter, tight):
         return chapter.margin(block[2])
     if kind == "sim":
         return chapter.sim(block[2])
+    if kind == "proof":
+        return chapter.proof(block[1], block[2])
     if kind == "directive":
         return chapter.directive(block[1])
     if kind == "quote":

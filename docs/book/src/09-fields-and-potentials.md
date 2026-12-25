@@ -80,7 +80,7 @@ Summing such squares over a region, the inner sides cancel in pairs and the rela
 
 ### A world measured by taxi
 
-The test can be seen to fail in a world whose distance is measured as a taxi drives on a grid, the *taxicab metric*, |d|₁ = |d_x| + |d_y|, which {{ref:ch:3}} introduced. Newton's law can be carried into that world in two ways, and they part.
+The test can be seen to fail in a world whose distance is measured as a taxi drives on a grid, the *taxicab metric*, |d|₁ = |d_x| + |d_y|, which the chapter on space introduced. Newton's law can be carried into that world in two ways, and they part.
 
 The force formulation keeps Newton's law as a force: G M m / |d|₁² along the line to the mass, its direction the unit d/|d|₁. The force points at the mass, so it exerts no torque about it and angular momentum is kept. Its strength at a given straight-line distance depends on the direction, weaker on a diagonal than on an axis, so the work round a loop need not vanish. Equation {{num:eq:curl}} applied to its field, per unit mass, gives
 

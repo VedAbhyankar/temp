@@ -90,6 +90,10 @@ The distance in the n-th second, ½ g (n² − (n − 1)²) = ½ g (2n − 1), a
 :::
 ```
 
+### Proofs and long workings
+
+`::: proof TITLE` … `:::` sets a proof or a long working closed, TITLE its summary (the claim, or the computation it holds); the reader opens it on a click, and it opens for print. Its body is Markdown like any block's.
+
 ### Margin notes
 
 `::: margin` … `:::` sets a short note in the margin beside the paragraph that follows it on a wide screen, and in the column on a narrow one or in print. Fences do not nest.
