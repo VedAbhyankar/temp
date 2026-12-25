@@ -139,7 +139,7 @@ IMPACT_LAWS = {"elastic": 1.0, "stick": 0.0}
 ROCKET_CALLS = ("add_stage", "set_thrust_turning")
 STEP_BY_ACTION = True  # the bodies with a mass step by their action (A10.9); tools/language_parity.py turns it off
 # for the side it compares against, today's closed forms
-ACTION_TIERS = ("0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "11a", "11b", "11c", "11d", "12", "13a", "13b", "14a", "14b", "14c", "14d", "14e", "15a", "15b", "15c", "15d", "16a", "16b", "16c", "17a", "17b", "17c", "17d")  # the tiers whose programs lower through
+ACTION_TIERS = ("0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "11a", "11b", "11c", "11d", "12", "13a", "13b", "14a", "14b", "14c", "14d", "14e", "15a", "15b", "15c", "15d", "16a", "16b", "16c", "17a", "17b", "17c", "17d", "18a", "18c", "18d", "19")  # the tiers whose programs lower through
 # the IR (16b: an atom at rest, its levels the evidence, A16b.4) (section 5; Tier 2 in A5, 3 and 4 in A6, 5 to 7 in A7, 8 and 9 in A8, 11a in A9.2, 11b in A10.3)
 # Tier 11b (decision A10.3): a ring is a circuit, its charge Q a coordinate with Q_dot = I. A ring and the magnets the
 # bodies carry have L = 1/2 L_s Q_dot^2 + Q_dot Phi(x) (the flux of each magnet through the ring), and the ring's
@@ -390,6 +390,15 @@ def from_form(form: F.Form) -> ActionWorld:
             name = _text(_value(call, "name"))
             terms.append(Part("atom", f"{name}: the electron's Dirac action in V = -Z alpha hbar c / r; its stationary "
                               "states are the levels (A16b.2, A16b.5)", (), {"name": F.Text(str(name))}, index))
+        elif method == "add_universe":  # Tier 18a (decision A12.10): the minisuperspace action, a(t) the coordinate
+            name = _text(_value(call, "name"))
+            terms.append(Part("universe", f"{name}: S = (3 c^2 / 8 pi G) integral (-a a_dot^2 / N - N a^3 rho(a) "
+                              "8 pi G / (3 c^2)) dt, the scale factor a the coordinate and the lapse N its multiplier; "
+                              "varying N gives Friedmann's first equation (A18.1)", (),
+                              {"name": F.Text(str(name))}, index))
+        elif method == "add_comoving_galaxy":  # a galaxy the universe carries: x = a(t) chi, a given path (A18.1)
+            apparatus.append(Part("apparatus", "a comoving galaxy, x = a(t) chi, carried by the universe (A18.1)",
+                                  data={}, origin=index))
         elif method == "set_fine_structure":  # the world's own alpha (A16b.4), read where alpha enters
             apparatus.append(Part("apparatus", "the world's own alpha (A16b.4)", data={}, origin=index))
         elif method == "set_hbar":  # the world's own hbar (A14a.20), read by the planes and the tree's edge

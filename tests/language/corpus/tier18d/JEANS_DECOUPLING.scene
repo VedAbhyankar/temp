@@ -1,19 +1,22 @@
 scene "The Jeans scale at decoupling: before and after z_* = 1089.92"
-axes 2
+  description "The baryons' Jeans length falls from the photon-baryon fluid's, about 1.3 Mpc, to the adiabatic gas's, about 55 pc, as the baryons decouple at Planck's z_*; the run stops at that epoch."
+  follow "Near host"
+  view plane
+
 tier 18d
-step 29355740808.849468231201171875 s
+
+axes 2
+step 29355740808.84947 s (exactly)
 integrator velocity_verlet
 gravitation off
 
 body "Near host"
+  x (3.085677581491367e+22 m (exactly), 0.0 m)
+  v (67360.0 m/s, 0.0 m/s)
   mass 1.0 kg
-  x (3.085677581491367e+22, 0.0) m
-  v (67360.0, 0.0) m/s
-
 body "Far host"
+  x (3.085677581491367e+23 m (exactly), 0.0 m)
+  v (673600.0 m/s, 0.0 m/s)
   mass 1.0 kg
-  x (3.085677581491367e+23, 0.0) m
-  v (673600.0, 0.0) m/s
 
-stop at 11742296323539.787109375 s
-
+stop at 11742296323539.787 s (exactly)
