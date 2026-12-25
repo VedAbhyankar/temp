@@ -2121,6 +2121,28 @@ This change also repairs a defect. The Higgs and phi^4 presets read their saved 
 that does not exist. Now they read simulation/presets/runs, and their evidence works.
 
 A12.9. Tier 17d lowers through the IR. Its action is the density of the Standard Model, with the gauge group
-SU(3) x SU(2) x U(1). The tier uses its tree-level relations as calculators. The running of alpha_s is a flow in the
+SU(3) x SU(2) x U(1). The tier uses its tree-level relations as calculators. 
+
+The running of alpha_s is a flow in the
 scale by the renormalization group, and it has no action in t. The model error is the first omitted order, the loop
 corrections. The edges come from the preset's evidence, as in decision A12.8.
+
+A12.10. Tier 18a has a file of rows (`tier18a.toml`), with two rows. `universe <name>` is the flat universe of A18.1
+(`add_universe`). Its H0 in km/s/Mpc and its densities are plain numbers, as the Scene takes them.
+
+`comoving_galaxy <name>` is a galaxy at its comoving place (`add_comoving_galaxy`). `tools/migrate.py` now writes
+the 7 programs whole. Before, 4 of them waited.
+
+Tier 18a lowers through the IR. The universe has the minisuperspace action of the Einstein-Hilbert action in the flat
+Robertson-Walker metric, per unit comoving volume:
+
+    S = (3 c^2 / 8 pi G) integral (-a a_dot^2 / N - N a^3 rho(a) 8 pi G / (3 c^2)) dt
+
+The scale factor a is the coordinate, and the lapse N is a multiplier. The variation in N gives Friedmann's first
+equation, a constraint like E = 0. The Euler-Lagrange equation in a gives
+a_ddot / a = -H0^2 / 2 (Omega_m a^-3 + 2 Omega_r a^-4 - 2 Omega_Lambda). A comoving galaxy is a given path,
+x = a(t) chi. A free host has L = 1/2 m |v|^2, the flow of the empty universe.
+
+The report reads a, z and q at the stop. It checks the Euler-Lagrange equation in a against the second differences of
+the engine's a(t). The edges are Omega_Lambda / (Omega_m a^-3), with the turn to acceleration at 1/2, and v / c of
+each galaxy or host.

@@ -1,0 +1,44 @@
+# The construct rows of Tier 18a: one flat universe and its comoving galaxies (A18.1, decision A12.10).
+# A row lives in the file of the earliest tier it needs (D28): every row here is Tier 18a.
+#  - the universe's H0 is in km/s/Mpc and its densities are shares of the critical density, plain numbers as the Scene
+#    takes them (simulation/expansion.py): slot type "number".
+
+[[construct]]
+word = "universe"
+forms = ["universe <name>"]
+slots.name = { type = "text", required = true }
+slots.hubble = { type = "number", required = true, assumption = "A18.1" }
+slots.matter = { type = "number", required = true, assumption = "A18.1" }
+slots.dark_energy = { type = "number", required = true, assumption = "A18.1" }
+slots.radiation = { type = "number", required = false, default = "0.0", assumption = "A18.1" }
+slots.start_redshift = { type = "number", required = false, default = "0.0", assumption = "A18.1" }
+phase = 3
+once = true
+tier = "18a"
+assumption = "A18.1"
+calls = [
+  { method = "add_universe", args = { name = "name", H0 = "hubble", Omega_m = "matter", Omega_Lambda = "dark_energy", Omega_r = "radiation", start_redshift = "start_redshift" } },
+]
+example = '''
+universe Planck
+  hubble 67.36
+  matter 0.3153
+  dark_energy 0.6847
+'''
+
+[[construct]]
+word = "comoving_galaxy"
+forms = ["comoving_galaxy <name>"]
+slots.name = { type = "text", required = true }
+slots.place = { type = "vector m", required = true, assumption = "A18.1" }
+phase = 3
+once = false
+tier = "18a"
+assumption = "A18.1"
+calls = [
+  { method = "add_comoving_galaxy", args = { name = "name", position = "place" } },
+]
+example = '''
+comoving_galaxy "Galaxy 1"
+  place (1e24 m, 0.0 m)
+'''

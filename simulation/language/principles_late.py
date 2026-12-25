@@ -55,6 +55,15 @@ ACTIONS = {  # decisions A12.4 on: the action of each tier, or the reason for no
                             "renormalization group, a flow in the scale with no action in t"),
             ("model error", "the first omitted order: the loop corrections, of order alpha / pi or alpha_s / pi "
                             "(item 72)")],
+    "18a": [("Einstein-Hilbert", "S = c^4 / (16 pi G) integral R sqrt(-g) d^4x + S_matter, in the flat "
+                                 "Robertson-Walker metric ds^2 = -N^2 c^2 dt^2 + a(t)^2 dx^2"),
+            ("minisuperspace", "per unit comoving volume, S = (3 c^2 / 8 pi G) integral (-a a_dot^2 / N - N a^3 "
+                               "rho(a) 8 pi G / (3 c^2)) dt, with rho = rho_m a^-3 + rho_r a^-4 + rho_Lambda; a is "
+                               "the coordinate and N the multiplier"),
+            ("equations", "d/dN = 0 gives Friedmann's first equation H^2 = H0^2 E(a)^2, a constraint like E = 0; the "
+                          "Euler-Lagrange equation in a gives a_ddot / a = -H0^2 / 2 (Omega_m a^-3 + 2 Omega_r a^-4 "
+                          "- 2 Omega_Lambda)"),
+            ("hosts", "a free host has L = 1/2 m |v|^2: the empty universe's flow, in which a = 1 + H0 t")],
 }
 
 
@@ -201,6 +210,44 @@ EDGES = {  # the marker body's name -> the rows (parameter, value, the side of t
 }
 
 
+def _cosmos(scene):
+    """Tiers 18a, 18c and 18d (decision A12.10): the universe's state at the stop, the Euler-Lagrange equation of the
+    minisuperspace action in a checked by differences of a(t), and each galaxy or host's recession speed over c."""
+    from physics.cosmology.expansion import expansion
+    from physics.cosmology.expansion.units import MEGAPARSEC_M
+    rows, light = [], 299792458.0
+    universe = getattr(scene, "_expanding", None)
+    if universe is not None:
+        reading = scene.universe_reading()
+        args, t = universe["args"], reading["time"]
+        h0 = args[0] * 1000.0 / MEGAPARSEC_M  # 1/s
+        om, ol, orad = args[1], args[2], args[3]
+        a = reading["a"]
+        dt = 1e-3 * t  # Gyr
+        seconds = dt * 1e9 * 365.25 * 86400.0
+        a_minus, a_plus = expansion.scale_factor(t - dt, *args), expansion.scale_factor(t + dt, *args)
+        found = (a_plus - 2.0 * a + a_minus) / (seconds * seconds) / a
+        el = -0.5 * h0 * h0 * (om / a ** 3 + 2.0 * orad / a ** 4 - 2.0 * ol)
+        rows += [("a, z at the stop", f"{a:.6f}, {reading['z']:.4f}", f"t = {t:.4f} Gyr; q = {reading['q']:.4f}, "
+                  + ("accelerating" if reading["accelerating"] else "decelerating")),
+                 ("a_ddot / a by differences, 1/s^2", f"{found:.6e}", f"the Euler-Lagrange equation in a gives "
+                  f"{el:.6e}: share {abs(found / el - 1.0):.1e}, the differences' own error (h^2)"),
+                 ("Omega_Lambda / (Omega_m a^-3) now", f"{ol * a ** 3 / om:.4f}" if om else "inf",
+                  "above 1/2: Lambda drives the acceleration" if om and ol * a ** 3 / om > 0.5 else
+                  "below 1/2: matter decelerates")]
+    for obj in scene.objects():
+        speed = sum(c.value ** 2 for c in scene.reading(obj.id).v.components) ** 0.5
+        if speed > 0.0:
+            share = speed / light
+            rows.append((f"{obj.name}: v / c at the stop", f"{share:.4f}", "Newton's flow within 1e-2" if share < 1e-2
+                         else "the Hubble flow is no Newtonian motion here: v / c is not small, and the evidence "
+                              "uses Friedmann's a(t)"))
+    return rows
+
+
+TIER_EDGES = {"18a": _cosmos, "18c": _cosmos, "18d": _cosmos}
+
+
 def _preset_of(world):
     """The preset of a late tier whose name is the program's title, or None (decision A12.8)."""
     form = getattr(world, "form", None)
@@ -262,6 +309,10 @@ def edges(world, scene=None):
         made = EDGES.get(name)
         if made is not None:
             rows += [(name, *row) for row in made()]
+    form = getattr(world, "form", None)
+    stated = str(getattr(getattr(form, "tier", None), "stated", "") or "")
+    if stated in TIER_EDGES and scene is not None:
+        rows += [("the world", *row) for row in TIER_EDGES[stated](scene)]
     lines = table.columns(("body", "parameter", "value", "the tree's edge"), rows) if rows else []
     found = evidence_edges(world, scene)
     if found:

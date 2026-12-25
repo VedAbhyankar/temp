@@ -1017,3 +1017,21 @@ In the other order, the program sets the step before the bodies, and the preset 
 | COUNTING_NEUTRINOS | the invisible width at three kinds, tree level | -0.3 | agree |
 | COUNTING_NEUTRINOS | N_nu = 3, against 2.98772 +- 0.008 | +1.5 | agree |
 | FIRST_ROW_UNITARITY | 1, against the first row's sum 0.998363 +- 0.00073 | +2.2 | agree |
+
+## Tier 18a: the Friedmann equations from the minisuperspace action (2026-12-15, decision A12.10)
+
+`tools/migrate.py` writes the 7 programs whole with the rows `universe` and `comoving_galaxy`.
+
+| verdict (`--action`, to the stop) | programs | difference |
+|---|---|---|
+| equal | 2 | AGE_OF_THE_UNIVERSE, SUPERNOVAE_ACCELERATE |
+| equal in another order of calls | 5 | the program sets the step before the universe or the hosts |
+
+| program | parameter | value | the tree's edge |
+|---|---|---|---|
+| EXPANDING_LAMBDA_HALF | a_ddot / a by differences, against the Euler-Lagrange equation | 1.191360e-36 1/s^2 | share 2.8e-7, the error of the differences |
+| EXPANDING_LAMBDA_HALF | Omega_Lambda / (Omega_m a^-3) now | 1.0 | above 1/2: Lambda drives the acceleration (q = -0.25) |
+| EXPANDING_EINSTEIN_DE_SITTER | a_ddot / a, against the Euler-Lagrange equation | -2.382721e-36 1/s^2 | share 2.5e-7; q = 0.5 |
+| AGE_OF_THE_UNIVERSE | v / c of the far host | 0.4494 | the flow is not Newtonian motion there |
+| AGE_OF_THE_UNIVERSE | Einstein-de Sitter's age 2 / (3 H0) | -7.3 sigma | disagree |
+| AGE_OF_THE_UNIVERSE | flat Lambda-CDM at Planck's parameters | +0.6 sigma | agree |
