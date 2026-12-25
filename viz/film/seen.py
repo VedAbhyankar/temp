@@ -610,10 +610,10 @@ def place_labels(painter, items, half, s, h, keep_out=()):
         painter.drawText(QPointF(x0 + pad, y0 + pad / 2 + m.ascent()), text)
 
 
-def pulses(painter, film, view, clock, eye, halves, left, right, s):
+def pulses(painter, film, view, clock, eye, halves, left, right, s, riding=False):
     """The `pulse` rows: on the left, each flash's shell in the lab, the circle where the sphere of radius
     c (clock - t0) about its place cuts the plane y = its y; on the right, a ring at the flash's place while its light
-    reaches the observer (for 0.25 s of lab time after c (clock - t0) passes her distance)."""
+    reaches an observer at rest (for 0.25 s of lab time after c (clock - t0) passes her distance); none for a rider."""
     from PySide6.QtCore import QPointF
     from PySide6.QtGui import QColor, QPen
 
@@ -643,7 +643,7 @@ def pulses(painter, film, view, clock, eye, halves, left, right, s):
             painter.drawText(QPointF(top.x() + dx, top.y() - 6 * s), text)
         painter.setClipping(False)
         arrive = math.dist(x0, eye) / c
-        if arrive <= clock - t0 <= arrive + 0.25:
+        if not riding and arrive <= clock - t0 <= arrive + 0.25:
             vm, pm = right
             q = render3d.project(vm, pm, (x0[0] / u, x0[2] / u, -x0[1] / u), w, h, halves[1])
             if q is not None:
@@ -735,7 +735,7 @@ def frame(film, time, clock, view, camera, text, alpha):
                 text = f"{name}   τ = {proper_at(film, j, clock):.2f} s"
             items.append((rect, text))
         place_labels(painter, items, half, s, h)
-    pulses(painter, film, view, clock, eye, halves, left, right, s)
+    pulses(painter, film, view, clock, eye, halves, left, right, s, any(v_eye))
     painter.fillRect(QRectF(0, 0, w, 112 * s), QColor(14, 16, 22, 235))  # a plain band under the titles and readouts
     painter.setFont(_font(26 * s, QFont.Weight.DemiBold))
     painter.setPen(QColor(240, 242, 250))

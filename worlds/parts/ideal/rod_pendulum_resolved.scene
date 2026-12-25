@@ -17,15 +17,15 @@ param stiffness = 10000 N/m in [100 N/m, 10000000 N/m]
 
 anchor Pivot
   place (0 m, 0 m)
-particle Bead1
+body Bead1
   mass m_rod / 2
   place (length / 3 * sin(release), 0 m - length / 3 * cos(release))
   velocity (0 m/s, 0 m/s)
-particle Bead2
+body Bead2
   mass m_rod / 2
   place (2 * length / 3 * sin(release), 0 m - 2 * length / 3 * cos(release))
   velocity (0 m/s, 0 m/s)
-particle Bob
+body Bob
   mass mass
   place (length * sin(release), 0 m - length * cos(release))
   velocity (0 m/s, 0 m/s)

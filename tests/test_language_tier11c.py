@@ -158,7 +158,7 @@ def test_a_moving_charge_on_a_named_path_makes_its_calls_in_a_scene(table):
     # one-axis form of the same lines, which the Scene refuses at the path
     program = HEADER.replace("axes 1", "axes 2") + (
         'path "Lap"\n  kind constant_acceleration\n  place (0.0, 0.0) m\n  velocity (1.0, 0.0) m/s\n  acceleration (0.0, 0.0) m/s^2\n\n'
-        'moving_charge "Mover"\n  charge 1e-06 C\n  path "Lap"\n\nstop at 1e-3 s\n')
+        'body "Mover"\n  charge 1e-06 C\n  path "Lap"\n\nstop at 1e-3 s\n')
     made = run.make_calls(lower.lower(program, file="example.scene", table=table))
     assert made.failed is None, made.failed
     assert ("path", "Lap") in made.names

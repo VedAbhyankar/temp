@@ -9,7 +9,7 @@ param slope = 30 deg in [5 deg, 60 deg]
 param speed = 0.5 m/s in [0 m/s, 5 m/s]
 param mu = 0.2 in [0, 1]
 
-particle Box
+body Box
   mass mass
   place (0 m, 0 m)
   velocity (speed * cos(slope), 0 m/s - speed * sin(slope))

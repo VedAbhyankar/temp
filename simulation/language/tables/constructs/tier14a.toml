@@ -84,7 +84,7 @@ assumption = "A14a.20"
 calls = [
   { method = "set_hbar", args = { hbar = "value" } },
 ]
-example = "hbar 0.00162 J s"
+example = "bend A14a.20 0.00162 J s"
 
 [[construct]]
 word = "wave_plane"

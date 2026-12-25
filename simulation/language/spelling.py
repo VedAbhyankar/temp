@@ -26,12 +26,14 @@ class Spelling:
     row_words: dict  # key -> word
     slots: dict  # (owner key, word, defines) -> key
     slot_words: dict  # (owner key, key) -> (word, defines)
+    context: dict  # word -> ((key, test), ...) in the order of the table: the first test that holds gives the key
+    constants: dict  # assumption -> the row key of the constant that a bend of it sets
 
 
 @functools.lru_cache(maxsize=1)
 def load(path: Path = TABLE) -> Spelling:
     data = tomllib.loads(Path(path).read_text())
-    rows, row_words, slots, slot_words = {}, {}, {}, {}
+    rows, row_words, slots, slot_words, context, constants = {}, {}, {}, {}, {}, {}
     for row in data.get("row", []):
         rows[row["word"]] = row["key"]
         row_words.setdefault(row["key"], row["word"])  # a key of two words (kinetic, interaction) prints its first
@@ -39,7 +41,66 @@ def load(path: Path = TABLE) -> Spelling:
         defines = bool(slot.get("defines", False))
         slots[(slot["owner"], slot["word"], defines)] = slot["key"]
         slot_words[(slot["owner"], slot["key"])] = (slot["word"], defines)
-    return Spelling(rows, row_words, slots, slot_words)
+    for row in data.get("context", []):
+        context.setdefault(row["word"], []).append((row["key"], row["when"]))
+        if row["key"] != row["word"]:
+            row_words.setdefault(row["key"], row["word"])
+    for row in data.get("constant", []):
+        constants[row["assumption"]] = row["key"]
+        row_words.setdefault(row["key"], f"bend {row['assumption']}")
+    return Spelling(rows, row_words, slots, slot_words, {w: tuple(v) for w, v in context.items()}, constants)
+
+
+# The rows that state a law of the world (rule 6.3, the action's own rows): a world with one of them, or with a line
+# `place =`, is a world of laws, and its bodies are points of the action (design review D9, D12).
+LAW_WORDS = ("theory", "coordinate", "constraint", "potential", "kinetic", "interaction", "hamiltonian", "dissipation",
+             "subsystem", "idealization")
+
+
+def _lines(node: S.Construct) -> set:
+    return {child.word.text for child in node.block.constructs} if node.block is not None else set()
+
+
+def _defines_place(node: S.Construct) -> bool:
+    return node.block is not None and any(
+        child.word.text == "place" and child.phrase.items and _is_equals(child.phrase.items[0])
+        for child in node.block.constructs)
+
+
+def is_law_world(tree: S.File) -> bool:
+    """Whether a program states a law row, a `frame turning`, an uncharged anchor or a line `place =`."""
+    for statement in tree.body.statements:
+        node = statement.alternative
+        if not isinstance(node, S.Construct):
+            continue
+        word = node.word.text
+        items = node.phrase.items
+        if word in LAW_WORDS or (word == "anchor" and "charge" not in _lines(node)) or _defines_place(node):
+            return True
+        if word == "frame" and len(items) == 1 and items[0].word is not None and items[0].word.text == "turning":
+            return True
+    return False
+
+
+def _holds(test: str, node: S.Construct, laws: bool) -> bool:
+    lines = _lines(node)
+    if test == "on":
+        return any(item.word is not None and item.word.text == "on" or
+                   item.connective is not None and item.connective.text == "on" for item in node.phrase.items)
+    if test == "motion":
+        return bool(lines & {"motion", "path"})
+    if test == "sources":
+        return "sources" in lines
+    if test == "charge":
+        return "charge" in lines
+    if test == "laws":
+        return laws
+    return test == "always"
+
+
+def key_in_context(word: str, node: S.Construct, laws: bool) -> str:
+    """The row key of a word whose key follows from its world and its lines (tables/spelling.toml, [[context]])."""
+    return next(key for key, test in load().context[word] if _holds(test, node, laws))
 
 
 def word_of(key: str, owner: str | None = None) -> str:
@@ -70,13 +131,17 @@ def _refuse(found, token: S.Token, word: str, what: str):
         errors.CODES["E226"]["help"].replace("W", word)))
 
 
-def _construct(node: S.Construct, owner: str | None, found: list) -> S.Construct:
+def _construct(node: S.Construct, owner: str | None, found: list, laws: bool = False) -> S.Construct:
     table = load()
     word, phrase = node.word, node.phrase
     if owner is None:
-        if word.text in table.rows:
+        if word.text in table.context:
+            key = key_in_context(word.text, node, laws)
+            if key != word.text:
+                word = dataclasses.replace(word, text=key, written=word.text)
+        elif word.text in table.rows:
             word = dataclasses.replace(word, text=table.rows[word.text], written=word.text)
-        elif word.text in table.row_words:
+        elif word.text in table.row_words and word.written is None:
             _refuse(found, word, table.row_words[word.text], "the construct")
         key_owner = word.text
     else:
@@ -109,10 +174,17 @@ def apply(tree: S.File, file: str = "program.scene") -> tuple:
     found: list = []
     statements = []
     body = tree.body
+    laws = is_law_world(tree)
+    table = load()
     for statement in body.statements:
         alt = statement.alternative
+        if isinstance(alt, S.Bend) and alt.assumption.text in table.constants:  # a constant of nature, bent (D12)
+            key = table.constants[alt.assumption.text]
+            word = S.Token(S.TokenKind.NAME, key, alt.assumption.span, written=f"bend {alt.assumption.text}")
+            alt = S.Construct(word, alt.phrase, None, alt.comments, alt.span)
+            statement = dataclasses.replace(statement, alternative=alt)
         if isinstance(alt, S.Construct):
-            new = _construct(alt, None, found)
+            new = _construct(alt, None, found, laws)
             if new is not alt:
                 statement = dataclasses.replace(statement, alternative=new)
         statements.append(statement)

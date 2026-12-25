@@ -1,109 +1,11 @@
-# The construct rows of Tier 10 (sprints K13 and K14 of docs/project/plans/language_spec.md, sections 2.8 and 12.3;
-# I6, D28): the system with its integrator and step (K13), the twin (K13), and the phase cloud and the Poincare section
-# (K14). A row lives in the file of the earliest tier it needs (D28). Each row: word; forms; slots, each with its type,
-# required, and its default with the default's assumption (S36); phase (I3); once (S53); tier and assumption; calls (W1
-# templates); example (T10).
+# The construct rows of Tier 10: the theory, the action's rows (particle, anchor, coordinate, the terms, constraint,
+# dissipation, subsystem, idealization). A row lives in the file of the earliest tier it needs (D28).
 #
-# Open points, K13 and K14 (the sprint's report):
-#  - system: the start (q) and its rate (q_dot) are two properties, `start` and `start_rate`, each a list of
-#    coordinates (type `coordinates`, no unit: a catalogue system's coordinates carry their own units, angles or
-#    lengths, and the Scene checks them). The Scene takes them as one pair (q, q_dot); the builder
-#    simulation.language.engine_values.start_state makes that pair from the two properties (W1's `build`, with `build_as`
-#    naming the parameter it fills).
-#  - system: `integrator` is required. The Scene's default method depends on the system (A10.9 or A10.7 by H's form),
-#    so a default written here would put a method the Scene does not use on every system; the author states it.
-#  - system: the `parameters` property (the Scene's dict of catalogue parameters) is not built: its values mix
-#    numbers, quantities and words (central_power's `metric` is a word, its `exponent` a plain number), which needs a
-#    value kind of its own. A program that states `parameters` is refused by the checker (E222) until that is built.
-#  - system's kind words: the twelve of physics.analytical.catalog.KINDS, each one identifier with its engine string
-#    in the `engine` column; all at Tier 10 (A10.17). Their own physics (A5.30 for the turning-planet kinds) is refused
-#    by the Scene; the row takes it.
-#  - twin: `coordinate` is a count, the index of the coordinate, as phase_cloud and section take it. The Scene's
-#    add_twin took a coordinate's name only; it takes the index too (a logged re-opening of A10.20, lagrangian_systems).
-#  - twin, phase_cloud, section: `offset`, `spread_q`, `spread_p` and `value` are plain numbers in the coordinate's SI
-#    unit (the Scene's own contract), written as `quantity 1`, a dimensionless quantity; `period` is `quantity rad`
-#    (2 pi for an angle that winds, A10.14), its float is the Scene's.
-#  - the watch of arrival (W3, A9.22) is a statement with no row: its lowering stands in lower.py (phase 5), and its
-#    test is in tests/test_language_tier10.py. The W3 table's tier for it is 9 (the wave's arrival); K14 files the
-#    watch with Tier 10 as the sprint's list does.
-
-[[construct]]
-word = "system"
-forms = ["system <name> <kind>"]
-slots.name = { type = "text", required = true }
-slots.kind = { type = "word: pendulum | double_pendulum | triple_pendulum | spring_pendulum | bead_on_a_hoop | bead_on_a_cycloid | bead_on_a_line | central_power | thrown_ball | foucault_pendulum | eastward_fall | sun_and_jupiter", required = true, assumption = "A10.17", words = { pendulum = { tier = "10", assumption = "A10.17", engine = "pendulum" }, double_pendulum = { tier = "10", assumption = "A10.17", engine = "double pendulum" }, triple_pendulum = { tier = "10", assumption = "A10.17", engine = "triple pendulum" }, spring_pendulum = { tier = "10", assumption = "A10.17", engine = "spring pendulum" }, bead_on_a_hoop = { tier = "10", assumption = "A10.17", engine = "bead on a hoop" }, bead_on_a_cycloid = { tier = "10", assumption = "A10.17", engine = "bead on a cycloid" }, bead_on_a_line = { tier = "10", assumption = "A10.17", engine = "bead on a line" }, central_power = { tier = "10", assumption = "A10.17", engine = "central power" }, thrown_ball = { tier = "10", assumption = "A10.17", engine = "thrown ball" }, foucault_pendulum = { tier = "10", assumption = "A10.17", engine = "foucault pendulum" }, eastward_fall = { tier = "10", assumption = "A10.17", engine = "eastward fall" }, sun_and_jupiter = { tier = "10", assumption = "A10.17", engine = "sun and jupiter" } } }
-slots.start = { type = "coordinates", required = true, assumption = "A10.17" }
-slots.start_rate = { type = "coordinates", required = true, assumption = "A10.17" }
-slots.integrator = { type = "word: rk4 | forward_euler | stormer_verlet | implicit_midpoint", required = true, assumption = "A10.7", words = { rk4 = { tier = "10", assumption = "A10.7", engine = "rk4" }, forward_euler = { tier = "10", assumption = "A10.7", engine = "forward-euler" }, stormer_verlet = { tier = "10", assumption = "A10.9", engine = "stormer-verlet" }, implicit_midpoint = { tier = "10", assumption = "A10.8", engine = "implicit-midpoint" } } }
-slots.step = { type = "quantity s", required = false, assumption = "A10.7" }
-phase = 3
-once = false
-tier = "10"
-assumption = "A10.17"
-calls = [
-  { method = "add_lagrangian_system", build = "simulation.language.engine_values.start_state", build_args = { q = "start", rate = "start_rate" }, build_as = "start", args = { name = "name", kind = "kind" } },
-  { method = "set_system_integrator", args = { name = "name", method = "integrator", dt = "step" } },
-]
-example = "system Pendulum pendulum\n  start 0.5 rad\n  start_rate 0.0 rad/s\n  integrator rk4"
-
-[[construct]]
-word = "twin"
-forms = ["twin <name> of <system>"]
-slots.name = { type = "text", required = true }
-slots.system = { type = "ref system", required = true, assumption = "A10.20" }
-slots.coordinate = { type = "count", required = true, assumption = "A10.20" }
-slots.offset = { type = "quantity 1", required = true, assumption = "A10.20" }
-phase = 3
-once = false
-tier = "10"
-assumption = "A10.20"
-calls = [
-  { method = "add_twin", args = { name = "name", of = "system", coordinate = "coordinate", offset = "offset" } },
-]
-example = "twin Twin of Pendulum\n  coordinate 0\n  offset 0.000000001"
-
-[[construct]]
-word = "phase_cloud"
-forms = ["phase_cloud <name> of <system>"]
-slots.name = { type = "text", required = true }
-slots.system = { type = "ref system", required = true, assumption = "A10.19" }
-slots.spread_q = { type = "quantity 1", required = true, assumption = "A10.19" }
-slots.spread_p = { type = "quantity 1", required = true, assumption = "A10.19" }
-slots.count = { type = "count", required = true, assumption = "A10.19" }
-slots.coordinate = { type = "count", required = false, default = "0", assumption = "A10.19" }
-phase = 3
-once = false
-tier = "10"
-assumption = "A10.19"
-calls = [
-  { method = "add_phase_cloud", args = { name = "name", of = "system", spread_q = "spread_q", spread_p = "spread_p", count = "count", coordinate = "coordinate" } },
-]
-example = "phase_cloud Cloud of Pendulum\n  spread_q 0.2\n  spread_p 0.6\n  count 64"
-
-[[construct]]
-word = "section"
-forms = ["section <name> of <system>"]
-slots.name = { type = "text", required = true }
-slots.system = { type = "ref system", required = true, assumption = "A10.14" }
-slots.coordinate = { type = "count", required = true, assumption = "A10.14" }
-slots.value = { type = "quantity 1", required = false, default = "zero", assumption = "A10.14" }
-slots.upward = { type = "switch", required = false, default = "on", assumption = "A10.14" }
-slots.period = { type = "quantity rad", required = false, assumption = "A10.14" }
-phase = 3
-once = false
-tier = "10"
-assumption = "A10.14"
-calls = [
-  { method = "add_section", args = { name = "name", system = "system", coordinate = "coordinate", value = "value", upward = "upward", period = "period" } },
-]
-example = "section Cut of Pendulum\n  coordinate 0\n  value 0.0\n  upward on"
-
-# The rows of the action (milestone A1 of docs/project/plans/action_language.md): a world written as mechanics writes
-# it, a configuration space, an action on it, constraints and the parts that are not variational. The rows make no
-# Scene call each: the lowering gathers them into one ActionWorld (simulation/language/action.py) and makes one call,
-# add_action_system, whose LagrangianSystem the Scene steps by Tier 10's integrators (A10.17). An expression slot holds
-# an expression of the particles' places and velocities (Bob, Bob.v), the anchors, the coordinates and the time t,
-# checked and kept by simulation/language/action.py (codes E440 to E447).
+# Removed 2026-12-25 (docs/language/design_review.md, D12): `system <name> <kind>` (its twelve kinds are the programs of
+# worlds/action/catalog/, written in the action's rows, each included as a part), and `twin`, `phase_cloud` and
+# `section`, which no program used. A twin is a second world with an offset start; a phase cloud is N such starts; a
+# Poincare section is a watch on a coordinate's crossing. The watch of arrival (W3, A9.22) is a statement with no row:
+# its lowering stands in lower.py (phase 5).
 
 [[construct]]
 word = "theory"
@@ -127,7 +29,7 @@ A row that joins particles in different theories is a coupling. The coupling liv
 constraints = """
 `theory adaptive` needs `precision` (E447). Special-relativistic stepping holds free particles in Cartesian coordinates only: a constraint, a coordinate or a `place_by` in a special world is refused. Post-Newtonian stepping needs `gravitation on` with our law (A5.3 and A1.14 unbent); a `place_by` body there moves at its path's rate in the pair terms. A potential row is an action at a distance (spec A5). In a coupling at special relativity, it is an approximation of the retarded field.
 """
-example = "particle Probe\n  mass 1000 kg\n  place (0 m, 0 m)\n  velocity (0 m/s, 0 m/s)\npotential push = dot((-1e11 N, 0 N), Probe)\ntheory adaptive\n  precision 0.01"
+example = "body Probe\n  mass 1000 kg\n  place (0 m, 0 m)\n  velocity (0 m/s, 0 m/s)\npotential push = dot((-1e11 N, 0 N), Probe)\ntheory adaptive\n  precision 0.01"
 
 [[construct]]
 word = "particle"
@@ -143,7 +45,7 @@ tier = "10"
 assumption = "A10.1"
 calls = []
 declares = "body"
-example = "particle Bob\n  mass 1 kg\n  place (0.6 m, -0.8 m)\n  velocity (0 m/s, 0 m/s)"
+example = "body Bob\n  mass 1 kg\n  place (0.6 m, -0.8 m)\n  velocity (0 m/s, 0 m/s)\npotential spring = 1/2 * 40 N/m * dot(Bob, Bob)"
 
 [[construct]]
 word = "anchor"
@@ -192,7 +94,7 @@ With `at_most` or `at_least`, the constraint is unilateral: g(q) >= 0. Its multi
 constraints = """
 The two sides have one dimension (E441). A world with a constraint that a multiplier holds is stepped by RK4. After each step, the run projects the places and the velocities back onto the held constraints.
 """
-example = "particle Bob\n  mass 1 kg\n  place (0.6 m, -0.8 m)\n  velocity (0 m/s, 0 m/s)\nanchor Pivot\n  place (0 m, 0 m)\nconstraint rod distance(Bob, Pivot) = 1 m"
+example = "body Bob\n  mass 1 kg\n  place (0.6 m, -0.8 m)\n  velocity (0 m/s, 0 m/s)\nanchor Pivot\n  place (0 m, 0 m)\nconstraint rod distance(Bob, Pivot) = 1 m"
 
 [[construct]]
 word = "potential"
@@ -204,7 +106,7 @@ once = false
 tier = "10"
 assumption = "A10.15"
 calls = []
-example = "particle Bob\n  mass 1 kg\n  place (0.6 m, -0.8 m)\n  velocity (0 m/s, 0 m/s)\nanchor Pivot\n  place (0 m, 0 m)\npotential spring = 1/2 * 40 N/m * (distance(Bob, Pivot) - 1 m)^2"
+example = "body Bob\n  mass 1 kg\n  place (0.6 m, -0.8 m)\n  velocity (0 m/s, 0 m/s)\nanchor Pivot\n  place (0 m, 0 m)\npotential spring = 1/2 * 40 N/m * (distance(Bob, Pivot) - 1 m)^2"
 
 [[construct]]
 word = "lagrangian"
@@ -216,7 +118,7 @@ once = false
 tier = "10"
 assumption = "A10.1"
 calls = []
-example = "particle Bob\n  mass 1 kg\n  place (0.6 m, -0.8 m)\n  velocity (0 m/s, 0 m/s)\nanchor Pivot\n  place (0 m, 0 m)\ninteraction magnetic = 0.5 kg/s * (Bob.x * Bob.v.y - Bob.y * Bob.v.x)"
+example = "body Bob\n  mass 1 kg\n  place (0.6 m, -0.8 m)\n  velocity (0 m/s, 0 m/s)\nanchor Pivot\n  place (0 m, 0 m)\ninteraction magnetic = 0.5 kg/s * (Bob.x * Bob.v.y - Bob.y * Bob.v.x)"
 
 [[construct]]
 word = "hamiltonian"
@@ -236,7 +138,7 @@ The compiler transforms H back to L = p . q_dot - H at q_dot = dH/dp (the Legend
 constraints = """
 The energy is an energy, J (E441). It is a function of the coordinates, their momenta p(q) and t. p names a `coordinate` row (E440). H is quadratic in the momenta, with a positive definite d2H/dp2 (A10.4): the build checks it at the start, and refuses a world that fails. Each coordinate starts from its `start` and its `rate`; the start momentum follows from H.
 """
-example = "coordinate theta\n  start 0.6435011087932844 rad\n  rate 0 rad/s\nparticle Bob\n  mass 1 kg\n  place = (1 m * sin(theta), -1 m * cos(theta))\nhamiltonian kinetic = p(theta)^2 / (2 * 1 kg * 1 m^2)"
+example = "coordinate theta\n  start 0.6435011087932844 rad\n  rate 0 rad/s\nbody Bob\n  mass 1 kg\n  place = (1 m * sin(theta), -1 m * cos(theta))\nhamiltonian kinetic = p(theta)^2 / (2 * 1 kg * 1 m^2)"
 
 [[construct]]
 word = "dissipation"
@@ -258,7 +160,7 @@ Where R is homogeneous of degree one in q_dot (Coulomb's friction), the run step
 constraints = """
 The rate is a power, W (E441). It is a function of the places, the velocities and t. `into` names a `subsystem` of the world (E440). At each substep, the run checks P >= 0 (A19.8): a Rayleigh function that gives energy to the motion is refused. A world with a dissipation is stepped by RK4. A homogeneous R of degree one is isotropic, R = c |v|, or it is refused (A19.10).
 """
-example = "particle Bob\n  mass 1 kg\n  place (0.6 m, -0.8 m)\n  velocity (0 m/s, 0 m/s)\nanchor Pivot\n  place (0 m, 0 m)\nsubsystem Air\n  capacity 1000 J/K\n  temperature 293.15 K\ndissipation drag = 1/2 * 0.3 kg/s * dot(Bob.v, Bob.v)\n  into Air"
+example = "body Bob\n  mass 1 kg\n  place (0.6 m, -0.8 m)\n  velocity (0 m/s, 0 m/s)\nanchor Pivot\n  place (0 m, 0 m)\nsubsystem Air\n  capacity 1000 J/K\n  temperature 293.15 K\ndissipation drag = 1/2 * 0.3 kg/s * dot(Bob.v, Bob.v)\n  into Air"
 
 [[construct]]
 word = "subsystem"
@@ -303,7 +205,7 @@ The run reads the small parameter at each sample. `world.py theory` gives its la
 constraints = """
 `edge` names a term of the tree (E440). The small parameter has dimension one (E441). `resolved` names a part in the folder of the program, in worlds/parts/ or in worlds/parts/ideal/.
 """
-example = "particle Load\n  mass 1 kg\n  place (0 m, -1 m)\n  velocity (0 m/s, 0 m/s)\nidealization string\n  edge string_mass\n  small 0.05 kg / 1 kg"
+example = "body Load\n  mass 1 kg\n  place (0 m, -1 m)\n  velocity (0 m/s, 0 m/s)\nidealization string\n  edge string_mass\n  small 0.05 kg / 1 kg"
 
 # The law rows of the general solver (docs/project/GOAL.md; plans/general_solver_rework.md, stages 3 and 6;
 # specification, annex C). The grammar holds them now; the solver lane builds their lowering. Until then a program that

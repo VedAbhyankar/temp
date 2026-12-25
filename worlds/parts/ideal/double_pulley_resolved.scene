@@ -13,10 +13,10 @@ param radius = 0.05 m in [0.02 m, 0.5 m]
 coordinate lift
   start 0 m
   rate 0 m/s
-particle Load
+body Load
   mass m_load
   place = (-2 * radius, lift - 1 m)
-particle Counter
+body Counter
   mass m_counter
   place = (radius, -0.5 m - 2 * lift)
 

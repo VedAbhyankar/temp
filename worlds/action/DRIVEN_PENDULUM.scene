@@ -27,13 +27,13 @@ coordinate middle
 coordinate large
   start 2.5 rad
   rate 0 rad/s
-particle Small
+body Small
   mass bob
   place = (length * sin(small), -length * cos(small))
-particle Middle
+body Middle
   mass bob
   place = (length * sin(middle), -length * cos(middle))
-particle Large
+body Large
   mass bob
   place = (length * sin(large), -length * cos(large))
 hamiltonian kinetic = p(small)^2 / (2 * inertia) + p(middle)^2 / (2 * inertia) + p(large)^2 / (2 * inertia)

@@ -1,13 +1,13 @@
 {
   "kind": "artifact",
   "engine": {
-    "commit": "967e289bf02cb58ea6e658fda609bc2c272c45bc",
+    "commit": "6e52ca1fc24cd6c6ffc2786b37792b32d3a3e892",
     "engine_sha256": "be34270fe41fc82b044726ba34490d5c008ba312dd35b22262149ebcdd619b71"
   },
   "form": {
     "source": {
       "path": "worlds/showcase/A_SLOWER_LIGHT.scene",
-      "sha256": "612d907bd1447b20dbdcef910573a35c142e51c16860e4420c8b41c478cc982a",
+      "sha256": "d27e91d4ddc6f6b34a84ca89049a9fb4811ccacb8fef4f22af63d354ddd0f6f5",
       "parts": []
     },
     "header": {
@@ -321,17 +321,17 @@
                 "move": "orbit",
                 "around": {
                   "point": [
-                    -9.0,
+                    -3.0,
                     1.0,
                     1.0
                   ]
                 },
-                "radius": 34.0,
-                "from": -0.2792526803190927,
-                "to": -0.06981317007977318,
+                "radius": 24.0,
+                "from": -0.24434609527920614,
+                "to": -0.03490658503988659,
                 "elevation": [
-                  0.3839724354387525,
-                  0.24434609527920614
+                  0.3490658503988659,
+                  0.20943951023931953
                 ]
               }
             ],
@@ -342,8 +342,8 @@
               "at": {
                 "point": [
                   0.0,
-                  -9.0,
-                  3.2
+                  -10.0,
+                  3.4
                 ]
               },
               "offset": null,
@@ -352,7 +352,7 @@
                 60.0,
                 -14.0
               ],
-              "fov": 1.2566370614359172
+              "fov": 1.4660765716752369
             },
             "boxes": {
               "Lattice": [
@@ -2478,9 +2478,9 @@
           "layout": "space",
           "from": {
             "quantity": [
-              "2.2",
-              "2.1999999999999997",
-              "2.2000000000000006"
+              "2.3",
+              "2.2999999999999994",
+              "2.3000000000000003"
             ],
             "dimension": [
               0,
@@ -2493,9 +2493,9 @@
           },
           "to": {
             "quantity": [
-              "3.8",
-              "3.7999999999999994",
-              "3.8000000000000003"
+              "3.5",
+              "3.5",
+              "3.5"
             ],
             "dimension": [
               0,
@@ -2518,32 +2518,26 @@
             "split": null,
             "camera": [
               {
-                "move": "orbit",
-                "around": {
-                  "point": [
-                    0.0,
-                    1.0,
-                    1.0
-                  ]
+                "move": "follow",
+                "target": {
+                  "body": "Rods"
                 },
-                "radius": 13.0,
-                "from": -0.13962634015954636,
-                "to": 0.13962634015954636,
-                "elevation": [
-                  0.2792526803190927,
-                  0.20943951023931953
+                "offset": [
+                  0.0,
+                  -9.0,
+                  2.4
                 ]
               }
             ],
-            "ease": "in_out",
+            "ease": null,
             "table": null,
             "plot": null,
             "seen": {
               "at": {
                 "point": [
                   0.0,
-                  -9.0,
-                  3.2
+                  -10.0,
+                  3.4
                 ]
               },
               "offset": null,
@@ -2552,7 +2546,7 @@
                 60.0,
                 -14.0
               ],
-              "fov": 1.2566370614359172
+              "fov": 1.4660765716752369
             },
             "boxes": {},
             "parts": [],
@@ -2567,9 +2561,9 @@
           "layout": "space",
           "from": {
             "quantity": [
-              "2.0",
-              "2.0",
-              "2.0"
+              "2.6",
+              "2.5999999999999996",
+              "2.6000000000000005"
             ],
             "dimension": [
               0,
@@ -2596,7 +2590,7 @@
             "angle": 0
           },
           "seconds": "20.0",
-          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:162:1-1",
+          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:161:1-1",
           "view": {
             "frame": {
               "from": {
@@ -2657,7 +2651,7 @@
             "angle": 0
           },
           "text": "Light here moves at 20 m/s. A lattice of metre rods stands in the lab, a clock at every node, the clocks set by light signals.",
-          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:165:1-146"
+          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:164:1-146"
         },
         {
           "at": {
@@ -2676,7 +2670,7 @@
             "angle": 0
           },
           "text": "A second lattice, built and set the same way at rest, is pushed from rest to 0.80 c by a smooth ramp of energy.",
-          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:166:1-129"
+          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:165:1-129"
         },
         {
           "at": {
@@ -2694,8 +2688,8 @@
             ],
             "angle": 0
           },
-          "text": "Left, the lab at one instant t. Right, what she sees from 9 m in front: each corner where the light now reaching her left it.",
-          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:167:1-144"
+          "text": "Left, the lab at one instant t. Right, what she sees from 10 m in front: each corner where the light now reaching her left it.",
+          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:166:1-145"
         },
         {
           "at": {
@@ -2714,7 +2708,7 @@
             "angle": 0
           },
           "text": "At 0.80 c its metre rods are 0.60 m long in the lab: its 6 m from end to end span 3.6 of the lab's metres.",
-          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:168:1-127"
+          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:167:1-127"
         },
         {
           "at": {
@@ -2733,7 +2727,7 @@
             "angle": 0
           },
           "text": "Its clocks, set in its own frame, disagree at one lab time: each reads $v / c^2 = 0.04$ s behind the one a metre behind it.",
-          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:169:1-142"
+          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:168:1-142"
         },
         {
           "at": {
@@ -2752,7 +2746,7 @@
             "angle": 0
           },
           "text": "Each moving clock turns at 0.60 of the lab's rate: $tau = int sqrt(1 - v^2/c^2) dt$, read from the run.",
-          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:170:1-122"
+          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:169:1-122"
         },
         {
           "at": {
@@ -2771,7 +2765,7 @@
             "angle": 0
           },
           "text": "At t = 2.84 s a flash leaves each end. In the lab the two are simultaneous; the end clocks read 0.24 s apart.",
-          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:171:1-128"
+          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:170:1-128"
         },
         {
           "at": {
@@ -2790,7 +2784,7 @@
             "angle": 0
           },
           "text": "Each shell is a sphere about the place its flash left, whatever the speed of its source.",
-          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:172:1-107"
+          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:171:1-107"
         },
         {
           "at": {
@@ -2809,7 +2803,7 @@
             "angle": 0
           },
           "text": "Ride the moving lattice and look across its path. The lab lattice is drawn along the rays as they reach her.",
-          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:173:1-127"
+          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:172:1-127"
         },
         {
           "at": {
@@ -2828,7 +2822,7 @@
             "angle": 0
           },
           "text": "Aberration turns each ray toward her motion: $cos theta' = (cos theta + beta)/(1 + beta cos theta)$, so the lab lattice crowds ahead.",
-          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:174:1-152"
+          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:173:1-152"
         }
       ],
       "stills": [
@@ -2848,7 +2842,7 @@
             ],
             "angle": 0
           },
-          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:175:1-13"
+          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:174:1-13"
         },
         {
           "at": {
@@ -2866,7 +2860,7 @@
             ],
             "angle": 0
           },
-          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:176:1-14"
+          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:175:1-14"
         },
         {
           "at": {
@@ -2884,7 +2878,7 @@
             ],
             "angle": 0
           },
-          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:177:1-14"
+          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:176:1-14"
         },
         {
           "at": {
@@ -2902,7 +2896,7 @@
             ],
             "angle": 0
           },
-          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:178:1-14"
+          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:177:1-14"
         },
         {
           "at": {
@@ -2920,7 +2914,7 @@
             ],
             "angle": 0
           },
-          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:179:1-14"
+          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:178:1-14"
         },
         {
           "at": {
@@ -2938,7 +2932,7 @@
             ],
             "angle": 0
           },
-          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:180:1-14"
+          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:179:1-14"
         },
         {
           "at": {
@@ -2956,7 +2950,7 @@
             ],
             "angle": 0
           },
-          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:181:1-14"
+          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:180:1-14"
         },
         {
           "at": {
@@ -2974,7 +2968,7 @@
             ],
             "angle": 0
           },
-          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:182:1-14"
+          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:181:1-14"
         },
         {
           "at": {
@@ -2992,7 +2986,7 @@
             ],
             "angle": 0
           },
-          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:183:1-14"
+          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:182:1-14"
         },
         {
           "at": {
@@ -3010,7 +3004,7 @@
             ],
             "angle": 0
           },
-          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:184:1-14"
+          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:183:1-14"
         },
         {
           "at": {
@@ -3028,7 +3022,7 @@
             ],
             "angle": 0
           },
-          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:185:1-14"
+          "span": "worlds/showcase/A_SLOWER_LIGHT.scene:184:1-14"
         }
       ]
     }

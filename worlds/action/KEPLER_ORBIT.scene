@@ -10,7 +10,7 @@ axes 2
 step 1 s
 theory newtonian
 
-particle Satellite
+body Satellite
   mass 1000 kg
   place (7000000 m, 0 m)
   velocity (0 m/s, 8000 m/s)

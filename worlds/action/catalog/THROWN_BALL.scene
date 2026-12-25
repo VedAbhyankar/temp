@@ -12,7 +12,7 @@ theory newtonian
 coordinate y
   start 0 m
   rate 10 m/s
-particle Ball
+body Ball
   mass 1 kg
   place = (0 m, y)
 

@@ -12,10 +12,10 @@ theory newtonian
 coordinate theta
   start 0 rad
   rate 0 rad/s
-particle Near
+body Near
   mass 3.03 kg
   place = (2 m * cos(theta), 2 m * sin(theta))
-particle Far
+body Far
   mass 2 kg
   place = (-3 m * cos(theta), -3 m * sin(theta))
 
