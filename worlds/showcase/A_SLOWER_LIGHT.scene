@@ -155,11 +155,10 @@ shot layout space from 0 s to 6 s seconds 26
   pulse from (-1.8 m, 0 m, 1.3 m) start 2.84 s
   pulse from (1.8 m, 0 m, 1.3 m) start 2.84 s
 
-shot layout space from 2.2 s to 3.8 s seconds 24
-  camera orbit around (0 m, 1 m, 1 m) radius 13 m from -8 deg to 8 deg elevation 16 deg to 12 deg
-  camera ease in_out
+shot layout space from 2.3 s to 3.5 s seconds 24
+  camera follow Rods offset (0 m, -9 m, 2.4 m)
   seen from (0 m, -10 m, 3.4 m) toward (0 m, 60 m, -14 m) fov 84 deg
-shot layout space from 2 s to 4.2 s seconds 20
+shot layout space from 2.6 s to 4.2 s seconds 20
   camera ride
   seen from Rods offset (0 m, -5 m, 2.5 m) toward (0 m, 40 m, -12 m) fov 90 deg
 caption at 1.5 s "Light here moves at 20 m/s. A lattice of metre rods stands in the lab, a clock at every node, the clocks set by light signals."
