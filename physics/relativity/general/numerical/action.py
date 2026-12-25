@@ -46,6 +46,7 @@ The C of these expressions is written by simulation/numrel/emit.py; the gravity 
 TIER = (15, "d")  # the tier that introduced this module
 
 from mathematics import symbolic as S
+from physics.analytical import field_theory
 
 AXES = "xyz"
 PAIRS = [(0, 0), (0, 1), (0, 2), (1, 1), (1, 2), (2, 2)]
@@ -161,18 +162,10 @@ class FieldTheory:
         produces the products gamma_ik gamma^kj that the symbolic module cannot cancel."""
         c = Context()
         Ld = self._gauged_density()
-        here = S.variables(Ld)
-        self.dynamical = [f for f in self.components if "dt_" + f in here]
-        vel = ["dt_" + f for f in self.dynamical]
-        n = len(vel)
-        pis = [S.derivative(Ld, u) for u in vel]
-        self.M = [[S.derivative(pis[a], vel[b]) for b in range(n)] for a in range(n)]
-        for row in self.M:
-            for e in row:
-                if any(u in S.variables(e) for u in vel):
-                    raise FieldTheoryError("FT1", f"{self.name}: the Lagrangian is not quadratic in the velocities")
-        zero = {u: S.number(0) for u in vel}
-        self.b = [S.substitute(p, zero) for p in pis]
+        try:  # the kinetic form is the density row's (physics/analytical/field_theory.py), shared
+            self.dynamical, self.M, self.b = field_theory.kinetic_form(Ld, self.components, self.name)
+        except field_theory.FieldTheoryError as refused:
+            raise FieldTheoryError(refused.code, str(refused).split(": ", 1)[1]) from refused
         self.el = {}
         for f in self.dynamical:
             flux = [total_d(S.derivative(Ld, f"d{AXES[k]}_" + f), k) for k in range(3)]
@@ -386,25 +379,24 @@ def _d_symbol(name, k):
 
 
 def total_d(e, k):
-    """D_k e: the total derivative along axis k by the chain rule through every symbol."""
+    """D_k e: the total derivative along axis k by the chain rule through every symbol (the density row's
+    field_theory.total_derivative, with the metric's symbols written through gamma_ij's derivatives)."""
     c = Context()
-    parts = []
-    for name in sorted(S.variables(e)):
-        de = S.derivative(e, name)
+
+    def symbol(name, mu):
         if name.startswith("ginv_"):
             i, j = AXES.index(name[5]), AXES.index(name[6])
-            inner = S.negate(S.add(*[S.multiply(c.ginv(i, a), c.ginv(j, b), v(f"d{AXES[k]}_g_" + pair(a, b)))
-                                     for a in range(3) for b in range(3)]))
-        elif name == "sqrtg":
-            inner = S.multiply(S.number(S.rational(1, 2)), c.sqrtg,
-                               S.add(*[S.multiply(c.ginv(a, b), v(f"d{AXES[k]}_g_" + pair(a, b)))
-                                       for a in range(3) for b in range(3)]))
-        elif name.startswith("dd"):
+            return S.negate(S.add(*[S.multiply(c.ginv(i, a), c.ginv(j, b), v(f"d{AXES[k]}_g_" + pair(a, b)))
+                                    for a in range(3) for b in range(3)]))
+        if name == "sqrtg":
+            return S.multiply(S.number(S.rational(1, 2)), c.sqrtg,
+                              S.add(*[S.multiply(c.ginv(a, b), v(f"d{AXES[k]}_g_" + pair(a, b)))
+                                      for a in range(3) for b in range(3)]))
+        if name.startswith("dd"):
             raise FieldTheoryError("FT3", "a second derivative under a flux: the theory is not of first order")
-        else:
-            inner = v(_d_symbol(name, k))
-        parts.append(S.multiply(de, inner))
-    return S.add(*parts)
+        return v(_d_symbol(name, k))
+
+    return field_theory.total_derivative(e, k + 1, symbol)
 
 
 def metric_derivative(e):
