@@ -283,7 +283,11 @@ def _read_at(run, inner, moment):
 
 
 def _scan_turning_point(run, args, bodies):
-    steps = list(run.scene.trace(_body_id(run, bodies[0])).time)
+    first = _body_id(run, bodies[0])
+    if hasattr(first, "coordinate") and isinstance(getattr(first, "system", None), str):  # rule 6.6.6: an action
+        steps = [moment for moment, _phase, _h in run.scene.lagrangian_component().get(first.system).history]
+    else:  # world's part is read at the ends of its record's steps (rule 6.6.3a)
+        steps = list(run.scene.trace(first).time)
     if len(steps) < 3:
         raise _Cannot("the run has too few steps for a turning point")
     sign = 1.0 if args["kind"].word == "max" else -1.0

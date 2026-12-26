@@ -431,8 +431,8 @@ expression again at eight points between the neighbouring steps, and a parabola 
 gives the moment. `(EXPR).time` is that moment, a time whose range is the width of the finer interval; `(EXPR)` is the
 expression's reading at that moment; `value_at_max(KEY, EXPR)` reads EXPR at the moment where KEY turns. A
 scan is an estimate (label `estimated`): the run proves no bound on a turning point between its samples. A run
-with no turning point of the kind is E802. The expression has the type of a reading with no moment (E401); a scan
-refuses a reading of an action world (E802), which has no trace. Translation: none; the answer is read from the
+with no turning point of the kind is E802. The expression has the type of a reading with no moment (E401). A scan
+of an action world's parts reads them at the ends of the system's steps and between them by rule 6.6.3a. Translation: none; the answer is read from the
 record (rule 6.6.3).
 
 6.6.7 `atan2(y, x)`. The angle of the point (x, y) from the x axis, in (-pi, pi], its range proven
