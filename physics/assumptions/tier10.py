@@ -15,6 +15,7 @@ _DEN = "tests/test_tier10_density.py::"
 _EQN = "tests/test_tier10_equation.py::"
 _EUC = "tests/test_tier10_euclidean.py::"
 _VAR = "tests/test_tier10_variables.py::"
+_GAU = "tests/test_tier10_gauge.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -319,6 +320,19 @@ ASSUMPTIONS = (
         "point that is a saddle or a most is refused.",
         ["simulation.equation_world.EquationWorld.algebraic"],
         [f"{_VAR}test_the_least_free_energy_gives_sahas_balance_and_a_most_is_refused"],
+    ),
+    Assumption(
+        "A10.44",
+        "A lattice gauge field: links of a group on a periodic grid, an action of the plaquette's trace",
+        "A `gauge` row puts one element of u1, zN (N >= 2) or su2 on each link of a periodic grid of two axes or more; "
+        "its `euclidean` rows read P = Re tr U_p / n of each plaquette alone, so the action is gauge invariant, and "
+        "each plaquette carries the weight of a cell. The links start at the identity; u1 and su2 are sampled by "
+        "Metropolis's chain with a symmetric proposal, delta tuned toward an acceptance of one half during the "
+        "thermalisation, and zN by the heat-bath over its N values.",
+        ["simulation.gauge_ensemble.GaugeEnsemble.__init__", "simulation.gauge_ensemble.GaugeEnsemble.sweep",
+         "simulation.gauge_ensemble.build", "simulation.language.action._Rows._gauge"],
+        [f"{_GAU}test_the_mean_plaquette_of_two_dimensional_gauge_theories_is_the_exact_one",
+         f"{_GAU}test_a_group_the_code_does_not_hold_and_an_action_of_another_reading_are_refused"],
     ),
 )
 

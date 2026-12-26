@@ -227,3 +227,15 @@ dimension = {}
 angle = 0
 tier = "10"
 source = "simulation/equation_world.py:EquationWorld.quantity (the variable at the stop, in the unit of its start; for an equilibrium system, at its end)"
+
+# ---- a gauge field of a lattice gauge action (annex C.6): the mean plaquette of the ensemble -------------------------
+
+[[reading]]
+owner = "field"
+member = "plaquette"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/gauge_ensemble.py:GaugeEnsemble.reading (the mean of Re tr U_p / n over the plaquettes and the measured sweeps, with its statistical error, A10.40)"
