@@ -53,18 +53,18 @@ The world is `worlds/book/DESCARTES_RULES_BY_CONTACT.scene`: seven pairs of bodi
 
 Twenty-four years later the question was still open. In the autumn of 1668 several Fellows of the Royal Society of London urged that "the weighty argument of the rules of motion", discussed among them more than once and left unsettled, be submitted at last to a rigorous examination. The Society asked those of its members who had worked most on motion to bring forward what they had found, and to gather what Galileo, Descartes, Honoré Fabri, Joachim Jungius, Giovanni Borelli and others had written on it, so that the rules that agreed best with careful experiments might be adopted.[@huygens1669, preface] Three answered. John Wallis, Savilian Professor of Geometry at Oxford, sent his principles in a letter dated 15 November 1668. Christopher Wren showed his "Law of nature concerning the collision of bodies" to the Society on 17 December. Christiaan Huygens's letter, written at Paris on 5 January 1669 by the new calendar, arrived on 4 January by the English one, with four rules and their demonstrations. Henry Oldenburg, the Society's secretary, had a copy of Wren's paper in hand that same day, and when the two were compared at the Society, they agreed.[@huygens1669, preface]
 
-### Wallis: soft bodies and a sign
+### Wallis: soft bodies and signs
 
-Wallis started from force and time. A force V moving a weight P over a length L in a time T is to the product of weight and length as m V acting for n T is to m P moved over n L, and so, with the speed C as the length covered in a given time, V : PC = mV : mPC. The product of weight and speed, PC, he called the *impetus*.[@wallis1668, §§1–8] Then the collision of bodies that stay together:
+Wallis started from force and time. A force $V$ moving a weight $P$ over a length $L$ in a time $T$ is to the product of weight and length as $m V$ acting for $n T$ is to $m P$ moved over $n L$, and so, with the speed $C$ as the length covered in a given time, $V : P C = m V : m P C$. The product of weight and speed, $P C$, he called the *impetus*.[@wallis1668, §§1–8] Then the collision of bodies that stay together:
 
 ::: forms Wallis, section 9
 > Si Pondus P, Vi V, Celeritate C, latum, in pondus quiescens (non impeditum) m P directe impingat; ferentur utraque Celeritate 1/(1 + m) C.[@wallis1668, §9]
 
 If a weight P, carried with force V at speed C, strikes directly on a weight mP at rest and free to move, both are carried on with speed C/(1 + m).
 ::: modern
-A body of mass M at speed u strikes a body of mass mM at rest, and the two go on together at
+A body of size $M$ at speed $u$ strikes a body of size $m M$ at rest, and the two go on together at
 
-v = M u/(M + mM) = u/(1 + m),
+v = M u/(M + m M) = u/(1 + m),
 
 since the same force now moves the weight (1 + m)P, and its speed falls in the same ratio: the impetus P C before is (1 + m) P × C/(1 + m) after.
 :::
@@ -218,14 +218,14 @@ Equation {{num:eq:huygens-rule}} decides Descartes's cases at once. In his rule 
 
 ### The third body between
 
-Rule 7 of 1669 is Proposition XIII of the treatise.[@huygens1703motu, Prop. XII–XIII] A body at rest struck by a smaller body takes from it, by {{num:eq:huygens-rule}}, the speed 2m u/(m + M), where m and u are the striker's size and speed and M its own size. Put a third body of size x between them, at rest. The striker gives it 2m u/(m + x), and it passes on to the last body
+Rule 7 of 1669 is Proposition XIII of the treatise.[@huygens1703motu, Prop. XII–XIII] A body at rest struck by a smaller body takes from it, by equation {{num:eq:huygens-rule}}, the speed 2m u/(m + M), where m and u are the striker's size and speed and M its own size. Put a third body of size x between them, at rest. The striker gives it 2m u/(m + x), and it passes on to the last body
 
 w = [2m/(m + x)] × [2x/(x + M)] × u.
 
-The product is greatest when x(m + x)⁻¹(x + M)⁻¹ is. Its reciprocal is (m + x)(x + M)/x = x + (m + M) + mM/x, and the sum of x and mM/x, two quantities whose product mM does not depend on x, is least when they are equal, at x = √(mM): the mean proportional between the striker and the struck. For m = 1 and M = 4, the struck body takes 2 × 1/(1 + 4) × 3 = 1.2 at a direct blow from a striker at speed 3, and through x = 2 it takes (2/3) × (4/6) × 3 = 4/3, a ninth more.
+The product is greatest when x(m + x)⁻¹(x + M)⁻¹ is. Its reciprocal is $(m + x)(x + M)/x = x + (m + M) + m M/x$, and the sum of $x$ and $m M/x$, two quantities whose product $m M$ does not depend on $x$, is least when they are equal, at $x = √(m M)$: the mean proportional between the striker and the struck. For m = 1 and M = 4, the struck body takes 2 × 1/(1 + 4) × 3 = 1.2 at a direct blow from a striker at speed 3, and through x = 2 it takes (2/3) × (4/6) × 3 = 4/3, a ninth more.
 
 ::: sim
-`worlds/book/HUYGENS_INTERPOSED.scene` sets the two cases side by side: a striker of 1 kg at 3 m/s against 4 kg at rest, and the same striker against 2 kg at rest with the 4 kg beyond it, every pair joined by the same repulsion. After 1 s the struck body moves at 1.200 000 000 000 m/s when struck directly and at 1.333 333 333 9 m/s through the body between, against Huygens's 1.2 and 4/3. In the second case the striker goes back at −1.000 000 011 m/s and the middle body at −0.666 666 662 m/s, as {{num:eq:huygens-rule}} gives for each blow in turn, −1 and −2/3; the parts in 10⁸ that remain come from the start, where neighbouring bodies stand only 0.5 m apart and the repulsion between them, 4 × 10⁻⁹ J, already pushes.
+`worlds/book/HUYGENS_INTERPOSED.scene` sets the two cases side by side: a striker of 1 kg at 3 m/s against 4 kg at rest, and the same striker against 2 kg at rest with the 4 kg beyond it, every pair joined by the same repulsion. After 1 s the struck body moves at 1.200 000 000 000 m/s when struck directly and at 1.333 333 333 9 m/s through the body between, against Huygens's 1.2 and 4/3. In the second case the striker goes back at −1.000 000 011 m/s and the middle body at −0.666 666 662 m/s, as equation {{num:eq:huygens-rule}} gives for each blow in turn, −1 and −2/3; the parts in 10⁸ that remain come from the start, where neighbouring bodies stand only 0.5 m apart and the repulsion between them, 4 × 10⁻⁹ J, already pushes.
 :::
 
 ## What is conserved {#sec:conserved}
@@ -248,7 +248,7 @@ The runs test all three on the same collisions. The table gives, for each of Des
 | 6 | 1, 1 | 0, −4 | −1, 3 | −4, 0 | −4, −4 | 16, 16 | 4, 4 |
 | 7 | 2, 1 | −2, −5 | −3, −3 | −4, −1 | −9, −9 | 33, 33 | 9, 9 |
 
-The signed quantity is kept in every case, by the run as by {{num:eq:huygens-rule}}: from that equation, $m_A v_A + m_B v_B = 2(m_A + m_B)V − (m_A u_A + m_B u_B) = m_A u_A + m_B u_B$. The sum of the sizes times the squares is kept too, for hard bodies. Descartes's sum is kept by the run in five cases and broken in two: it falls from 4.2 to 4.181 in rule 2 and grows from 4 to 4.381 in rule 4. Where it holds, it holds for reasons of its own: equal bodies exchange their speeds in rules 1, 3 and 6, and any sum of the two speeds survives an exchange; in rules 5 and 7 both bodies move the same way before and after, and the unsigned quantity is then the signed one. Descartes's own answers keep his sum in all seven cases, and the signed one only in rules 1, 5 and 7.
+The signed quantity is kept in every case, by the run as by equation {{num:eq:huygens-rule}}: from that equation, $m_A v_A + m_B v_B = 2(m_A + m_B)V − (m_A u_A + m_B u_B) = m_A u_A + m_B u_B$. The sum of the sizes times the squares is kept too, for hard bodies. Descartes's sum is kept by the run in five cases and broken in two: it falls from 4.2 to 4.181 in rule 2 and grows from 4 to 4.381 in rule 4. Where it holds, it holds for reasons of its own: equal bodies exchange their speeds in rules 1, 3 and 6, and any sum of the two speeds survives an exchange; in rules 5 and 7 both bodies move the same way before and after, and the unsigned quantity is then the signed one. Descartes's own answers keep his sum in all seven cases, and the signed one only in rules 1, 5 and 7.
 
 The two sums Huygens kept part company when the bodies are soft. In Wallis's run the signed quantity is 3 kg m/s before the meeting and after, while the sum of the sizes times the squares falls from 9 to 3 kg m²/s². Huygens stated rule 6 for hard bodies, and it needs what only hard bodies do, Proposition IV's restoring of the relative speed. The signed quantity needs nothing of the kind. The laws written into the two worlds, a repulsion in one, a cohesion and an internal friction in the other, depend only on the distance between the two bodies and on their relative velocity. None of them tells one place on the line from another, or a pair at rest from a pair carried along together, and laws of that kind keep the signed quantity whatever their shape, hard or soft.
 
@@ -257,7 +257,7 @@ The uniform motion of the centre of gravity, Huygens's "wonderful law", is the s
 ## Problems
 
 ::: problem descartes-five derivation
-Descartes's rule 5 has B, twice the size of C, strike C at rest. Find the velocities after the impact by Huygens's rule {{num:eq:huygens-rule}} when B comes at 3, and compare with Descartes's. Which of Descartes's rules give the outcome of Wallis's soft bodies?
+Descartes's rule 5 has B, twice the size of C, strike C at rest. Find the velocities after the impact by Huygens's rule, equation {{num:eq:huygens-rule}} when B comes at 3, and compare with Descartes's. Which of Descartes's rules give the outcome of Wallis's soft bodies?
 ::: shows
 V = 2 × 3/3 = 2, so B goes on at 2V − 3 = 1 and C at 2V = 4, against Descartes's 2 and 2. Rules 5 and 7 give the common speed V of soft bodies; the others do not.
 :::
@@ -269,13 +269,13 @@ A boat at 2 to the right sees E at 3 and F at −3; they rebound at −3 and 3, 
 :::
 
 ::: problem wren-proper conceptual
-In Wren's language, a pair whose speeds are improper is "brought back to equilibrium". For bodies of sizes 1 and 3 meeting at +6 and −4, find their proper speeds, the excess and defect of each, and the speeds after the impact. Check against {{num:eq:huygens-rule}}.
+In Wren's language, a pair whose speeds are improper is "brought back to equilibrium". For bodies of sizes 1 and 3 meeting at +6 and −4, find their proper speeds, the excess and defect of each, and the speeds after the impact. Check against equation {{num:eq:huygens-rule}}.
 ::: shows
 V = (6 − 12)/4 = −1.5; about the centre of gravity the speeds are 7.5 and −2.5, proper since 1 × 7.5 = 3 × 2.5. They rebound at −7.5 and 2.5 about the centre, −9 and 1 on the bank; 2V − u gives −9 and 1.
 :::
 
 ::: problem vis-viva-proof derivation
-Show from {{num:eq:huygens-rule}} that $m_A v_A² + m_B v_B² = m_A u_A² + m_B u_B²$ for any sizes and velocities. Hint: write each velocity as V plus its velocity relative to the centre of gravity, and use the fact that the sizes times the relative velocities sum to zero.
+Show from equation {{num:eq:huygens-rule}} that $m_A v_A² + m_B v_B² = m_A u_A² + m_B u_B²$ for any sizes and velocities. Hint: write each velocity as V plus its velocity relative to the centre of gravity, and use the fact that the sizes times the relative velocities sum to zero.
 ::: shows
 With u = V + w, Σ m u² = (Σ m) V² + 2V Σ m w + Σ m w², and Σ m w = 0; the rule reverses each w and keeps V, so neither term changes.
 :::

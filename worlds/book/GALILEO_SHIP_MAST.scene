@@ -1,0 +1,35 @@
+scene "Galileo's ship: a stone let go from the masthead of a ship under way"
+  description "A ship sails at a steady 3 m/s; its hull is held at the waterline by the sea and its speed is kept by the wind, so its place is prescribed. A stone is let go from rest in the hand of a sailor at the masthead, 10 m above the deck, so that at the start it shares the ship's motion: a mid-motion start. A second stone is let go from the same place with no share of the ship's motion, as Simplicio's argument supposes. Both fall in the Earth's pull computed from the planet's mass at each stone's place."
+  no_evidence "the Dialogue of 1632, Second Day, as a world: no air, a ship that neither pitches nor rolls; the 10 m and the 3 m/s are chosen, the Dialogue gives neither"
+  view plane
+
+tier 10
+
+axes 2
+step 0.001 s
+planet earth
+theory newtonian
+
+body Ship
+  mass 20000 kg
+  place = (3 m/s * t, 0 m)
+
+body Stone
+  mass 0.2 kg
+  place (0 m, 10 m)
+  velocity (3 m/s, 0 m/s)
+
+body Unshared
+  mass 0.2 kg
+  place (0 m, 10 m)
+  velocity (0 m/s, 0 m/s)
+
+watch deck: Stone.y reaches 0 m
+watch unshared: Unshared.y reaches 0 m
+
+watch stone1: Stone.x reaches 1 m
+watch ship1: Ship.x reaches 1 m
+watch stone4: Stone.x reaches 4 m
+watch ship4: Ship.x reaches 4 m
+
+stop at 1.5 s

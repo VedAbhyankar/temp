@@ -204,3 +204,8 @@ def joule():
         body.append(text(frame.x(n), frame.y(float(vacuo)) + 30, vacuo, "middle", "ink-2", 9.5))
     body.append(key(84, 284, [("range", "Joule, reduced to a vacuum", "dot"), ("truth", "NIST SP 811: Btu (59 °F) / ft lbf")], step=15))
     return svg(540, 320, "Joule's mechanical equivalent of heat, 1850, beside the modern figure", "".join(body))
+
+
+# --- Chapters 5 and 6 of the rewrite, "Falling" and "Space and projectiles" (tools/book_figures/part1_fall.py) ---
+
+from book_figures.part1_fall import *  # noqa: E402,F401,F403

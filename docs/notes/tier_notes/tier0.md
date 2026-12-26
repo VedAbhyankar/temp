@@ -1925,7 +1925,7 @@ Galileo's inclined plane as the Third Day of the Two New Sciences tells it (pp. 
 of 12 braccia lifted 1 and 2, a ball timed down it and down its fractions. The Third Day prints no
 reading; the record the run is set beside is folio 107v's eight distances, on Drake's reconstruction
 of the plane (2100 punti long, lifted 60 punti), under the two models of the folio's errors of
-docs/book/src/02-falling.md section 2.9 that can test the law of squares.
+docs/book/earlier/02-falling.md section 2.9 that can test the law of squares.
 Derivation and sources: docs/notes/tier_notes/tier0.md; dossier docs/lab/experiments/GALILEO_PLANE.md.
 ```
 

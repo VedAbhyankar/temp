@@ -23,7 +23,7 @@ x₁ = x + v h,  v₁ = v + a(x) h.  {#eq:euler}
 | Keeps | the total momentum of bodies that pull in pairs; energy drifts, ½ m g² t h in a uniform field |
 | Declared error | ½ \|a\| h² a step on the place, proven where a is held through the step (A0.15, A0.16); in Tier 5's World, the same under a uniform field and Richardson's estimate elsewhere (A5.6) |
 | Code | `Particle1D.step` (Tier 0); `World._advance`, method `"explicit euler"` (Tier 5); `SpringWorld.advance` and `linear.scheme` (Tier 9); `integrators.forward_euler` (Tier 10) |
-| Developed in | {{ref:sec:2/euler}}, {{ref:sec:5/drift}} |
+| Developed in | the earlier chapters on falling and on work and energy |
 | History | Euler, *Institutiones calculi integralis* (1768), vol. 1, sect. II, chap. 7, problem 85, §§650–654[@euler1768institutiones, §650] |
 
 Euler's method is the engine's baseline, kept in every tier that steps a motion so that the drift the better methods remove can be measured. Its global error after one period of a unit oscillator falls as the step to the power 1.02 in {{ref:fig:convergence}}, and its 0.0393 at 512 steps a period is a thousand times Verlet's.

@@ -212,6 +212,31 @@ Opens on: folio 107v, a ball rolled down an inclined plane, distances in punti. 
 - 5.5 The odd numbers as a difference table. The first and second differences of a sequence of distances. P: —.
   M: finite differences.
 
+Presets (written: `docs/book/src/05-falling.md`; research `docs/book/dossiers/05.md`; figures
+`tools/book_figures/part1_fall.py`). Each a world in `worlds/book/`, written from its laws, the closed form and the
+historical figure beside the run:
+- GALILEO_INCLINED_PLANE (runs): Drake's plane, 60 punti in 2100, a ball rolling without slipping from a coordinate
+  and its spin energy; the eight folio distances passed at 0.556, 1.104, … 4.443 s, beside (5/14) g (h/l) t².
+- GALILEO_CHORDS (runs): three beads on wires of a 2 m circle, diameter and chords at 30° and 60°; 0.638 218 s each,
+  beside √(2D/g).
+- RICCIOLI_ASINELLI (runs): 280 Roman feet at 0.296 m and 0.312 m; 24.65 and 25.31 strokes beside 26 ± 0.58.
+- GALILEO_1638_PLANE (needed): the board of 12 cubits raised 1 and 2 cubits, the water clock as a draining vessel;
+  the quarter channel in half the time as the check.
+- GALILEO_NAIL_PENDULUM (needed): the pendulum of the Third Day with nails at E and F; every arc ending on CD, and
+  the thread that leaps over a low nail.
+- RICCIOLI_AIR (needed): the hollow 10-ounce and the solid 20-ounce ball from 280 feet with a drag term; the 15 feet
+  of class IV as the check.
+
+Primitives the chapter's worlds needed and the language lacks (found 2026-12-26):
+- `ask` of a body of an action world at a time fails (KeyError in the trace); a coordinate cannot be read at a time
+  ("reading with no axis"); the runs use watches on places instead.
+- A moment in `ask` must be a literal time (E407), so "the time of the first beat times n" cannot be written.
+- A step of 0.0005 s over 4.5 s on the rolling ball refuses with E801; 0.002 s runs.
+- `step 1 / 6 s` reads as 1/(6 s) (E401); a step of a sixth of a second must be written as a decimal.
+- A run cannot hand its end state to another world (the ramp of folio 116v into the flight from the table).
+- A body named with a space cannot be reached by a line of an action world (E801); a prescribed `place = (… t …)` needs
+  a `mass` although nothing uses it (E605).
+
 [C] Interlude A. Numbers in a machine. Binary64, rounding to nearest, error-free transformations, outward rounding,
 and the interval that holds the true value. A stepped fall checked against Galileo's rule. From: Interlude A; Ch 1
 (the computer as an instrument); Ch 2 (the first integrator); Appendix A.
@@ -227,6 +252,19 @@ Opens on: folio 116v, balls launched from a table, the landing distances in punt
   P: descartes1637. M: coordinates; analytic geometry.
 - 6.4 Position as a vector. Displacement, origin, the independence of axes; the metric of space and taxicab space as
   the alternate. P: —. M: vectors (as directed segments, with Stevin's parallelogram). P: stevin1586.
+
+Presets (written: `docs/book/src/06-space-and-projectiles.md`; research `docs/book/dossiers/06.md`; figures
+`tools/book_figures/part1_fall.py`):
+- GALILEOS_FOLIO_116V_FLIGHTS (runs, `worlds/tier1/`): ten balls leave a table 828 punti high, a mid-motion start
+  with the speeds of rolling and of sliding from the five heights; every ball at the floor in [0.3980, 0.3985] s;
+  √(20hH/7) beside 800, 1172, 1328, 1340 and 1500 punti.
+- GALILEO_SHIP_MAST (runs): a ship's place prescribed at 3 m/s, a stone let go from the masthead with the ship's
+  velocity and one with none; deck at 1.427 s for both, the first over the foot of the mast to 1.8 μm (the planet's
+  pull toward its centre), the second 4.281 m astern.
+- TAXICAB_THROW (needed): the throw of 116v under `bend A1.26 manhattan` with the planet's pull, so that the bent
+  length reaches a law of distance.
+- GALILEO_116V_RAMP_TO_FLIGHT (needed): the ramp and the flight as one world with a contact between ball, ramp and
+  table, once a run can hand its state on or the contact carries the ball over the edge.
 
 ### 7. Collisions and the quantity of motion
 
@@ -268,6 +306,33 @@ Opens on: a pendulum clock that keeps time at sea only if its period does not de
 - 8.2 The cycloid is isochronous. Horologium oscillatorium, Part II. P: A6. M: tangent constructions.
 - 8.3 Evolutes and curvature. The radius of curvature, Part III. P: A6. M: curvature of a plane curve (geometric).
 - 8.4 The pendulum and g. Period of the simple pendulum; Richer's clock at Cayenne. P: A6, richer1679. M: —
+
+Presets for Chapter 8 (2026-12-26), each a world in `worlds/book/`, written from its laws, the closed form beside the
+run:
+- HUYGENS_THEOREM_V (runs): a ball hung on a spring and a ball whirled on an equal spring at the speed of a fall
+  through half the radius; equal stretches, g/k, to one part in a million.
+- CYCLOID_AND_CIRCLE (runs): four bobs on a cycloid and four on a circle from 5 to 85 degrees; the cycloid's times
+  equal to 4 × 10⁻⁸ s, the circle's on the elliptic integral.
+- SECONDS_PENDULUM_{PARIS,CAYENNE}_{SPHERE,OBLATE} (runs): Huygens's length on the turning Earth, round and
+  flattened (J₂), written in the frame of the stars; Paris less Cayenne 0.852 and 1.303 lines against Richer's 1.25.
+- HUYGENS_CHEEKS (needed): a bob on a thread wrapping on two cycloidal cheeks, the thread's contact found by the
+  solver from a one-sided constraint; the run's swing time against the cycloid's.
+- HUYGENS_CLOCK_AT_SEA (needed, historical apparatus): a pendulum whose point of suspension rolls with a ship; the
+  rate's change with the roll for a circle and for the cheeks.
+- CONICAL_PENDULUM (needed): Huygens's conical pendulum of Part V, the period independent of the cone's angle on a
+  paraboloid.
+- RICHER_IRON_RULE (needed, breakdown): the iron rule's expansion with temperature as a second law in the same world.
+
+Primitives the chapter's worlds needed and the language lacks (found 2026-12-26):
+- A constraint written as `constraint ... = ...` makes an action world step at 0.24 s a step; the worlds are written
+  in coordinates with `place =` expressions.
+- A world of eight coordinates steps at about 0.2 s a step by the fourth-order Runge–Kutta rule; the implicit midpoint
+  rule did not converge in 30 minutes on the cycloid world.
+- The implicit midpoint rule fails to converge when the ground moves at 460 m/s (the turning Earth); the runs choose
+  the Runge–Kutta rule per system from Python, which the language cannot yet say.
+- The planet's centred and oblate forms do not reach action worlds; the seconds-pendulum worlds write the Earth's
+  potential, with J₂, themselves.
+- A one-sided contact of a thread with a curve (the cheeks) is not yet a primitive.
 
 ### 9. Newton's laws
 

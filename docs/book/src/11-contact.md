@@ -1,6 +1,6 @@
 # Contact
 
-In the Scholium to the laws of motion Newton{{index:Newton, Isaac!collision experiments}} reports that two balls of wound wool, hung as pendulums and let swing into each other, came apart with a relative velocity "to the relative velocity with which they met as about 5 to 9", that balls of steel did almost the same, that cork did a little less, and that "in balls of glass the proportion was as about 15 to 16".[@newton1729, Axioms, Scholium] {{experiment:newton1687-collisions}} {{ref:ch:6}} read his experiments for what a collision keeps, and took his ratio as the *coefficient of restitution*{{index:coefficient of restitution}} e. Every collision Newton describes is between two balls hung side by side, which meet along the line joining their centres. The push between them points along that line, and a push through the centre moves a ball and leaves its spin alone.
+In the Scholium to the laws of motion Newton{{index:Newton, Isaac!collision experiments}} reports that two balls of wound wool, hung as pendulums and let swing into each other, came apart with a relative velocity "to the relative velocity with which they met as about 5 to 9", that balls of steel did almost the same, that cork did a little less, and that "in balls of glass the proportion was as about 15 to 16".[@newton1729, Axioms, Scholium] {{experiment:newton1687-collisions}} The chapter on momentum read his experiments for what a collision keeps, and took his ratio as the *coefficient of restitution*{{index:coefficient of restitution}} e. Every collision Newton describes is between two balls hung side by side, which meet along the line joining their centres. The push between them points along that line, and a push through the centre moves a ball and leaves its spin alone.
 
 A body with extent seldom meets another so obligingly. A box falling corner first strikes the floor at one corner, 0.22 m from its centre; a billiard cue strikes a ball off its centre; and {{ref:ch:10}} closed with two boxes spinning in opposite senses, the upper striking the lower's face with its lowest corner. In each case the question Newton's{{index:Newton, Isaac!collision experiments}} ratio answers, how fast the bodies part, must be asked at the point where they touch, and its answer turns the bodies as well as moving them. This chapter finds that point and the push at it. It asks four questions of every pair of shapes, in the order an engine asks them: which pairs might touch; do they touch; where, and along which line; and what impulse at that place sends them apart at Newton's ratio. Then it asks what happens when one body touches several others at once, and closes on what the rigid body of the whole calculation leaves out: a push that reaches the far side of a body in no time at all.
 
@@ -35,7 +35,7 @@ Where along the normal the point is set makes no difference to the turning it ca
 
 ## The impulse at a point {#sec:impulse}
 
-A contact lasts far less than a step: two steel balls 25 mm across, meeting at 1 m/s, are in contact for about 77 μs ({{ref:sec:sound}}), against the engine's steps of 0.1 to 1 ms. So the engine takes the whole push at once, as an *impulse*{{index:impulse}} J, the integral of the force over the contact, which changes momentum by J ({{ref:ch:6}}) and, applied at the offset r from a body's centre, changes its angular momentum by r × J ({{ref:ch:10}}). A surface without friction pushes only along its normal, since a push with a part along the surface would be friction; the impulse on the second body of a pair is J = j n, and on the first −j n, equal and opposite by the third law at one point.
+A contact lasts far less than a step: two steel balls 25 mm across, meeting at 1 m/s, are in contact for about 77 μs ({{ref:sec:sound}}), against the engine's steps of 0.1 to 1 ms. So the engine takes the whole push at once, as an *impulse*{{index:impulse}} J, the integral of the force over the contact, which changes momentum by J (the chapter on momentum) and, applied at the offset r from a body's centre, changes its angular momentum by r × J ({{ref:ch:10}}). A surface without friction pushes only along its normal, since a push with a part along the surface would be friction; the impulse on the second body of a pair is J = j n, and on the first −j n, equal and opposite by the third law at one point.
 
 The point of a rigid body at the offset r from its centre moves at
 
@@ -49,7 +49,7 @@ using n · r⊥ = r × n. It is below zero while the points approach. The impuls
 
 K = 1/m_a + 1/m_b + (r_a × n)²/I_a + (r_b × n)²/I_b.  {#eq:effective-mass}
 
-K is the {{define:inverse effective mass}} at the point along n: the change of closing speed per unit of impulse. A blow through both centres has r × n = 0 for each body and K = 1/m_a + 1/m_b, the inverse of the reduced mass of {{ref:ch:6}}; a blow off centre adds a term for each body's turning, so the same impulse changes the closing speed more, because part of it goes into spin.
+K is the {{define:inverse effective mass}} at the point along n: the change of closing speed per unit of impulse. A blow through both centres has r × n = 0 for each body and K = 1/m_a + 1/m_b, the inverse of the reduced mass of the chapter on momentum; a blow off centre adds a term for each body's turning, so the same impulse changes the closing speed more, because part of it goes into spin.
 
 Newton's{{index:Newton, Isaac}} ratio, applied at the point, says that the closing speed after is −e times the closing speed before: u′ = −e u. With u′ − u = j K,
 
@@ -82,7 +82,7 @@ Energy is kept only at e = 1. We can find the loss at a point exactly. The work 
 
 ΔE = j (u + u′)/2 = −(1 + e) u/K × (1 − e) u/2 = −(1 − e²) u²/(2K).  {#eq:energy-loss}
 
-At e = 1 nothing is lost; at e = 0 the point stays closed and the most is lost; and the loss is the head-on loss of {{ref:ch:6}} with the reduced mass replaced by 1/K. For the box on its corner, (1 − 0.25) × 2.48255²/(2 × 0.95538) = 2.4191 J, which is the engine's 6.16307 J before less 3.74399 J after. A coefficient above 1 would make energy at every contact; {{ref:sec:6/bent}} ran that universe, and the engine refuses it (A7.6).
+At e = 1 nothing is lost; at e = 0 the point stays closed and the most is lost; and the loss is the head-on loss of the chapter on momentum with the reduced mass replaced by 1/K. For the box on its corner, (1 − 0.25) × 2.48255²/(2 × 0.95538) = 2.4191 J, which is the engine's 6.16307 J before less 3.74399 J after. A coefficient above 1 would make energy at every contact; the chapter on momentum ran that universe, and the engine refuses it (A7.6).
 
 The lever of a blow decides how the impulse is shared between moving and turning. [A rod struck at its centre and off it](preset:ROD_STRUCK_OFF_CENTRE) sends a 1 kg puck at 1 m/s against a 1 kg rod 1 m long, at rest, with e = 1. Struck at its centre, the rod takes the whole motion: r × n = 0, K = 2 per kg, j = 1 N s, and the puck stops dead as in Newton's cradle. Struck 0.45 m from its centre, with I = 0.0835 kg m², K = 1 + 1 + 0.45²/0.0835 = 4.424, j = 2/K = 0.4521 N s: the rod slides at 0.4521 m/s and turns at 2.435 rad/s clockwise, and the puck goes on at 0.5479 m/s. {{ref:fig:rod}} draws every offset.
 
@@ -111,7 +111,7 @@ The height of a bounce gives the plainest test of the model. The engine has no u
 
 h′ = e² h / (1 + (1 − e²) h/R).  {#eq:bounce}
 
-For h = 1 m and e = 0.5 the denominator is 1 − 1.18 × 10⁻⁷, and h′ differs from e² h = 0.25 m by 0.03 μm. In [Each bounce a quarter as high](preset:BALL_BOUNCES_LOWER) the ball's lowest point tops at 0.2503 ± 0.0027 m, 0.0627 ± 0.0048 m and 0.0156 ± 0.0061 m after successive bounces, each range holding equation {{num:eq:bounce}}'s 0.25, 0.0625 and 0.015625 m less a few hundredths of a micrometre. At e = 1 the factor is 1 exactly, and the ball of [A ball bounces back to its height](preset:BALL_BOUNCES_BACK) tops at 1.10089 ± 0.0044 m and 1.10177 ± 0.012 m for its centre, each holding 1.1 m; the creep of 0.9 mm a bounce is forward Euler's energy drift of {{ref:ch:5}}, declared in the ranges. On the Moon, [The same bounce on the Moon](preset:BALL_BOUNCES_ON_THE_MOON), the ball reaches the same heights later, by the factor √(9.82022/1.62422) = 2.459: the pull sets the times, and restitution alone sets the heights.
+For h = 1 m and e = 0.5 the denominator is 1 − 1.18 × 10⁻⁷, and h′ differs from e² h = 0.25 m by 0.03 μm. In [Each bounce a quarter as high](preset:BALL_BOUNCES_LOWER) the ball's lowest point tops at 0.2503 ± 0.0027 m, 0.0627 ± 0.0048 m and 0.0156 ± 0.0061 m after successive bounces, each range holding equation {{num:eq:bounce}}'s 0.25, 0.0625 and 0.015625 m less a few hundredths of a micrometre. At e = 1 the factor is 1 exactly, and the ball of [A ball bounces back to its height](preset:BALL_BOUNCES_BACK) tops at 1.10089 ± 0.0044 m and 1.10177 ± 0.012 m for its centre, each holding 1.1 m; the creep of 0.9 mm a bounce is forward Euler's energy drift of the chapter on work and energy, declared in the ranges. On the Moon, [The same bounce on the Moon](preset:BALL_BOUNCES_ON_THE_MOON), the ball reaches the same heights later, by the factor √(9.82022/1.62422) = 2.459: the pull sets the times, and restitution alone sets the heights.
 
 ## Several points at once {#sec:sequential}
 
@@ -183,7 +183,7 @@ Derive equation {{num:eq:effective-mass}} by applying j n to b and −j n to a a
 :::
 
 ::: problem loss-derive derivation
-Show that the work done by an impulse at a point is j (u + u′)/2, and derive equation {{num:eq:energy-loss}} from it. Check it against the head-on loss of {{ref:ch:6}} for two bodies meeting along their line of centres.
+Show that the work done by an impulse at a point is j (u + u′)/2, and derive equation {{num:eq:energy-loss}} from it. Check it against the head-on loss of the chapter on momentum for two bodies meeting along their line of centres.
 ::: shows
 The power of the contact force along n at the point, integrated over the contact, with the closing speed linear in the impulse delivered so far; the product −(1 + e) u/K × (1 − e) u/2; and K = 1/μ for a head-on blow, giving ½ μ (1 − e²) u².
 :::

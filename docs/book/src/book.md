@@ -10,9 +10,9 @@ Each idea arrives as the answer its discoverers gave to a question in front of t
 
 Every number in the book carries its range. A measured figure comes with the least count of the instrument that gave it and the uncertainty its observer stated, or one reconstructed from the record, with the reconstruction shown. A computed figure comes as an interval that the true value is proven to lie inside, and the error of the computer's own arithmetic is counted in that interval with the rest; Chapter 1 and Interlude A show how this is done. A formula that holds only approximately, such as a pull taken as the same at every height near the ground, carries the size of the first thing it leaves out. Where a prediction meets a measurement, the two are compared in units of their combined standard uncertainty: within three of those units they agree, beyond five they disagree, and in between the evidence does not yet decide.
 
-The book assumes school algebra, geometry and trigonometry, and the patience to follow an argument one step at a time. The rest of the mathematics is built where the physics first needs it, with its proofs: the derivative and the integral in Chapter 2, vectors in Chapter 3, and later the complex numbers, linear algebra, Fourier analysis and the geometry of curved spaces. The interludes treat the mathematics and the numerical methods of the chapters around them, and the appendices gather the proofs, the methods and the data for reference. Each chapter ends with problems, graded from one star (★) to three (★★★).
+The book assumes school algebra, geometry and trigonometry, and the patience to follow an argument one step at a time. The rest of the mathematics is built where the physics first needs it, with its proofs: proportion in the Prologue, coordinates and vectors in Chapter 6, the derivative and the integral in Chapter 11, and later the complex numbers, linear algebra, Fourier analysis and the geometry of curved spaces. The interludes treat the mathematics and the numerical methods of the chapters around them, and the appendices gather the proofs, the methods and the data for reference. Each chapter ends with problems, graded from one star (★) to three (★★★).
 
-Every figure is computed from the numbers it shows as the page is made; none is drawn by hand. Where moving a parameter teaches more than a page, the figure runs in your browser on the same arithmetic, and its controls can be dragged. Where a whole scene teaches more than a figure, a card beside the text names a preset: a world you open in the sandbox, a program that runs on your own computer, where you can play the world, pause it, step it, drag its bodies and change its settings. From the folder that holds the book's sources, the ball dropped from 20 m of Chapter 2 opens with
+Every figure is computed from the numbers it shows as the page is made; none is drawn by hand. Where moving a parameter teaches more than a page, the figure runs in your browser on the same arithmetic, and its controls can be dragged. Where a whole scene teaches more than a figure, a card beside the text names a preset: a world you open in the sandbox, a program that runs on your own computer, where you can play the world, pause it, step it, drag its bodies and change its settings. From the folder that holds the book's sources, the ball dropped from 20 m opens with
 
 ```
 python tools/world.py open worlds/tier0/BALL_DROP.scene
@@ -34,24 +34,18 @@ Number as the scribes and the geometers knew it, ratio without a common measure,
 Where a body is, and how a computer can give its position with a proof of how wrong the position may be.
 
 - Chapter 1. Numbers that know their own error
-- Chapter 2. Falling
 
 ## Part I. Mathematical nature
 
-The heavens put into geometry: the wandering stars from Ptolemy's circles to Kepler's ellipse and Galileo's telescope.
+The heavens put into geometry, and then the motions on the Earth: the wandering stars from Ptolemy's circles to Kepler's ellipse and Galileo's telescope, falling bodies timed on an inclined plane and from towers, the path of a thrown body as a curve in coordinates, and what a collision keeps.
 
 - Chapter 3. The heavens before the telescope
 - Chapter 4. Kepler's orbits and Galileo's telescope
+- Chapter 5. Falling
 - Interlude A. How a computer adds
+- Chapter 6. Space and projectiles
 - Chapter 7. Collisions and the quantity of motion
 - Chapter 8. Circular motion and the pendulum
-
-## Part II. Causes
-
-Why bodies move as they do: energy and momentum.
-
-- Chapter 5. Work and energy
-- Chapter 6. Momentum and collisions
 
 ## Part III. The heavens
 

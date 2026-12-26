@@ -182,13 +182,13 @@ def g_at(height):
 def elliptic_k(k):
     """The complete elliptic integral of the first kind, by the arithmetic-geometric mean."""
     a, b = 1.0, math.sqrt(1 - k * k)
-    while abs(a - b) > 1e-16:
+    for _ in range(40):  # the mean converges quadratically; 40 rounds reach the last bit
         a, b = (a + b) / 2, math.sqrt(a * b)
     return math.pi / (2 * a)
 
 
 def cycloid_and_circle():
-    tr = run("CYCLOID_AND_CIRCLE")
+    tr = run("CYCLOID_AND_CIRCLE", "rk4")
     length = 0.99369
     names = tr["names"]
     times = tr["times"]
@@ -218,17 +218,16 @@ def cycloid_and_circle():
 
 
 def theorem_v():
-    tr = run("HUYGENS_THEOREM_V")
+    tr = run("HUYGENS_THEOREM_V", "rk4")
     names, times = tr["names"], tr["times"]
     col = {n: i for i, n in enumerate(names)}
     hanging, whirling = [], []
     for q in tr["q"]:
         hanging.append(2.0 - q[col["Hanging.y"]] - 0.5)
-        dx, dz = q[col["Whirling.x"]] - 2.0, q[col["Whirling.z"]]
-        whirling.append(math.hypot(dx, dz) - 0.5)
+        whirling.append(math.hypot(q[col["across"]], q[col["along"]]) - 0.5)
     mean = lambda xs: sum(xs) / len(xs)  # noqa: E731
-    k, rest, g = 1e5, 0.5, g_at(1.5)
-    speed = math.sqrt(g * (rest + 1 * g / k))
+    k, rest, g = 1e4, 0.5, g_at(1.5)
+    speed = math.sqrt(g * (rest + g / k))
     return {
         "hanging": {"mean": mean(hanging), "low": min(hanging), "high": max(hanging)},
         "whirling": {"mean": mean(whirling), "low": min(whirling), "high": max(whirling)},

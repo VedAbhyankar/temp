@@ -1,5 +1,5 @@
 scene "A larger hbar: billiards where a ball is a wave"
-  description "A billiard table 1.2 m by 0.6 m in universes whose hbar is bent up until a ball's de Broglie wavelength is centimetres. Two balls of 0.17 kg roll at 0.5 m/s toward a cushion across the table: one at a gap 6 cm wide, one at a thin stretch of cushion 1 cm thick, twice as tall as the ball's kinetic energy. Each run asks the tree: the classical limit's parameter hbar t/(m L^2), with t = 1.6 s and L = 6 cm, the gap. At or above 1 % the ball is a wave packet on a grid, stepped by Schrodinger's equation: it spreads, diffracts through the gap and tunnels through the thin cushion. Below 1 % the packet is handed to Newton at the start, its place and momentum the packet's means, and the ball rolls and bounces."
+  description "A billiard table 1.2 m by 0.6 m in universes whose hbar is bent up until a ball's de Broglie wavelength is centimetres. Two balls of 0.17 kg roll at 0.5 m/s toward a cushion across the table: one at a gap 6 cm wide, one at a thin stretch of cushion 1 cm thick, twice as tall as the ball's kinetic energy. In every run the ball is a wave packet on a grid, stepped by Schrodinger's equation: it spreads, diffracts through the gap and tunnels through the thin cushion. Each run reports the classical limit's parameter hbar t/(m L^2), with t = 1.6 s and L = 6 cm, the gap; as hbar falls the packet narrows toward a ball that rolls and bounces."
   no_evidence "an alternate universe: hbar is 1.054 571 817 x 10^-34 J s; at our hbar a ball's wavelength is 8 x 10^-33 m"
 
 tier 14a
@@ -59,35 +59,34 @@ packet_2d Thin
 stop at 1.6 s
 
 film fps 30 size 1920 x 1080
-shot layout space from 0 s to 1.6 s seconds 13
+shot layout space from 0 s to 1.6 s seconds 20
   hbar 0.0016234 J s
   camera orbit around (0.6 m, 0.3 m, 0 m) radius 1.35 m from -20 deg to 8 deg elevation 52 deg to 44 deg
   camera ease in_out
-shot layout space from 0 s to 1.6 s seconds 10
+shot layout space from 0 s to 1.6 s seconds 8
   hbar 0.0008117 J s
   camera orbit around (0.6 m, 0.3 m, 0 m) radius 1.3 m from 10 deg to 30 deg elevation 46 deg to 40 deg
   camera ease in_out
-shot layout space from 0 s to 1.6 s seconds 10
+shot layout space from 0 s to 1.6 s seconds 8
   hbar 0.00040585 J s
   camera orbit around (0.6 m, 0.3 m, 0 m) radius 1.3 m from 30 deg to 5 deg elevation 42 deg to 50 deg
   camera ease in_out
-shot layout space from 0 s to 1.6 s seconds 8
-  hbar 1.3528e-06 J s
-  camera orbit around (0.6 m, 0.3 m, 0 m) radius 1.35 m from 5 deg to -15 deg elevation 50 deg to 46 deg
+shot layout space from 0 s to 1.6 s seconds 12
+  hbar 0.000202925 J s
+  camera orbit around (0.6 m, 0.3 m, 0 m) radius 1.35 m from 5 deg to -20 deg elevation 50 deg to 42 deg
   camera ease in_out
-shot layout space from 0 s to 1.6 s seconds 7
-  hbar 1.054571817e-34 J s
-  camera orbit around (0.6 m, 0.3 m, 0 m) radius 1.4 m from -15 deg to -25 deg elevation 46 deg to 40 deg
-  camera ease in_out
-caption at 4 s "hbar is 1.6e-3 J s: a ball at 0.5 m/s has a wavelength of 12 cm. Each ball is a wave."
-caption at 9 s "One packet meets a gap 6 cm wide and fans out; the other meets a thin cushion and partly tunnels through."
-caption at 16.5 s "hbar halved: the wavelength is 6 cm. The fan narrows; less of the wave passes the thin cushion."
-caption at 26.5 s "hbar halved again: 3 cm. The tree's edge, hbar t / (m L^2), falls toward its share."
-caption at 36.5 s "hbar = 1.4e-6 J s: the edge is below 1 %. The packets are handed to Newton: r = <r>, p = <p>."
-caption at 44.5 s "Our hbar, 1.05e-34 J s: a wavelength of 8e-33 m. A ball is a ball."
+caption at 3.5 s "hbar is 1.6e-3 J s: a ball at 0.5 m/s has a wavelength of 12 cm. Each ball is a wave."
+caption at 8 s "One packet meets a gap 6 cm wide and fans out; the other meets a thin cushion and partly tunnels through."
+caption at 13 s "Past the thin cushion 54 % in the run, 77 % for a plane wave at its mean momentum. The packet's momenta spread 38 %."
+caption at 16.5 s "Its slow momenta tunnel less (71 % averaged over them), and a fifth of it, widened sideways, meets the tall stretch and turns back."
+caption at 20.5 s "hbar halved: the wavelength is 6 cm. The fan narrows; less of the wave passes the thin cushion."
+caption at 28.5 s "hbar halved again: 3 cm. The fan narrows further."
+caption at 36.5 s "hbar = 2.0e-4 J s, a wavelength of 1.5 cm: the grid holds 320 000 points, and the packets move almost as balls."
+caption at 42.5 s "At our hbar, 1.05e-34 J s, the wavelength is 8e-33 m: no grid holds it, and the classical limit's parameter is 3e-31."
 still at 6 s
-still at 12 s
-still at 21 s
-still at 31 s
-still at 40 s
-still at 47 s
+still at 15 s
+still at 18.5 s
+still at 25 s
+still at 32 s
+still at 39 s
+still at 46 s

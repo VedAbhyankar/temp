@@ -35,7 +35,7 @@ g = −∇φ.  {#eq:field-gradient}
 
 We verify it for one mass at the origin. With r = |x|, ∂r/∂x = x/r, so ∂φ/∂x = G M x / r³, and likewise on the other axes: ∇φ = G M x / r³, the negative of equation {{num:eq:field}}. At (6, 8) m from 10¹² kg, where r = 10 m and G M = 66.743 m³/s², φ = −6.6743 J/kg and ∇φ = (0.400458, 0.533944) m/s², pointing away from the mass; the field is its negative, of size G M / r² = 0.66743 m/s², toward the mass.
 
-The sign in equation {{num:eq:field-gradient}} is what keeps energy. A body of mass m at x has the potential energy U = m φ(x). Moving along a path x(t), it sees U change at the rate dU/dt = ∇U · v, by the chain rule, while the force F = −∇U gives it kinetic energy at the rate F · v ({{ref:ch:5}}). The two rates cancel, and d(K + U)/dt = 0. A law with +∇U would speed a ball as it climbed.
+The sign in equation {{num:eq:field-gradient}} is what keeps energy. A body of mass m at x has the potential energy U = m φ(x). Moving along a path x(t), it sees U change at the rate dU/dt = ∇U · v, by the chain rule, while the force F = −∇U gives it kinetic energy at the rate F · v (the chapter on work and energy). The two rates cancel, and d(K + U)/dt = 0. A law with +∇U would speed a ball as it climbed.
 
 The surfaces on which φ is constant, the *equipotentials*, are spheres about a single mass. The gradient of a function is perpendicular to its level surfaces, since moving along a level surface does not change the function: ∇φ · t = 0 for every direction t tangent to it. So the field crosses every equipotential at right angles, the property the figures of {{ref:sec:curl}} show and the one that fails in taxicab space.
 

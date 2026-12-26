@@ -32,7 +32,7 @@ A constraint is a line, or a plane, in the space of velocities, and its push mov
 
 Let the constraint act on the bodies with a list of impulses P, one entry for each velocity in w: the impulse on each body along each axis, and the turning impulse on each. A motion the constraint allows, δw, has J δw = 0. The work the constraint does on it is P · δw, the sum of the products of the entries, and it is zero for every allowed δw exactly when P is a multiple of J written as a column, P = λ Jᵀ. One direction is plain: λ Jᵀ · δw = λ (J δw) = 0. For the other, suppose P · δw = 0 for every δw with J δw = 0, and set λ = (J P)/(J Jᵀ) and P⊥ = P − λ Jᵀ, so that J P⊥ = J P − λ J Jᵀ = 0. Then P⊥ is itself an allowed motion, and so P · P⊥ = 0; and λ Jᵀ · P⊥ = λ (J P⊥) = 0. Subtracting, P⊥ · P⊥ = 0, which is the sum of the squares of its entries, so P⊥ = 0 and P = λ Jᵀ. The push of an ideal constraint therefore lies along its row. Any other direction would push the bodies along a motion the constraint allows, and an ideal pin would wind a wheel up from nothing.
 
-An impulse changes a body's velocity by the impulse over its mass, and its spin by the turning impulse over its moment of inertia ({{ref:ch:6}}, {{ref:ch:10}}). Collect the masses and moments of inertia in M, so that M w is the list of momenta and angular momenta. The change of w is then
+An impulse changes a body's velocity by the impulse over its mass, and its spin by the turning impulse over its moment of inertia (the chapter on momentum, {{ref:ch:10}}). Collect the masses and moments of inertia in M, so that M w is the list of momenta and angular momenta. The change of w is then
 
 Δw = λ M⁻¹ Jᵀ,  {#eq:row-impulse}
 

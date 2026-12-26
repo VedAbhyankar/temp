@@ -91,7 +91,7 @@ The task is to fit b to Galileo's{{index:Galilei, Galileo}} eight distances, 32 
 
 The logarithms of the times give S_{uu} = 3.4633. With the first distance read as 32, equation {{num:eq:slope}} gives b = 2.01414; the residuals in logarithms run from −0.0087 to +0.0124, and their sum of squares over 6 degrees of freedom gives a scatter of 0.0068, 0.68 % of each distance. Equation {{num:eq:slope-uncertainty}} then gives u(b) = 0.0068/√3.4633 = 0.0036. Read as 33, as Drake{{index:Drake, Stillman}} reads it, the same steps give b = 2.0024 ± 0.0034.[@drake1978galileo, 86–91]
 
-The result signifies that a single punto in the shortest distance moves b by three times its own σ. {{ref:ch:2}} draws the consequence for the verdict on the law of squares, and {{ref:sec:verdicts}} gives the verdicts.
+The result signifies that a single punto in the shortest distance moves b by three times its own σ. {{ref:ch:5}} draws the consequence for the verdict on the law of squares, and {{ref:sec:verdicts}} gives the verdicts.
 :::
 
 ## The law of propagation {#sec:propagation}

@@ -20,13 +20,13 @@ ray's direction from the source to the observer.
 The colour is computed from spectra (simulation/colour.py). A lit window and a lamp are 2700 K black bodies of stated
 luminance, a clock face lit from behind a 6500 K black body of 40 cd/m^2; the sky is a 9000 K black body of 20 cd/m^2.
 Every other surface reflects by a reflectance built from its colour (a picture): the sky dome by its cosine factor on
-the face's outward normal and the street's albedo 0.15, and the light of the windows and lamps by the inverse square
-law, wavelength by wavelength (viz/film/lamplight.py; a fixed surface only). Each corner's spectrum is seen shifted,
+the face's outward normal and the ground's albedo 0.15. An emitter's light on other surfaces is not drawn (no scene of
+this layout holds a lamp whose pool would show). Each corner's spectrum is seen shifted,
 lambda -> lambda / D, and scaled by D^3 (I_nu / nu^3 is invariant), and turned into a colour by the CIE 1931 functions
 and the sRGB matrix. The frame is shown by one stated curve: an exposure that puts the sky at Y = 0.5, Reinhard's
 L / (1 + Y), a clip to the display's gamut, and the sRGB encoding; no bloom, fog, rim light, floor or grid.
 Not modelled: a moving surface is lit as if by the lab's sky in its own frame (the sky's aberration and shift on the
-light that falls on it are left out), and the windows' and lamps' light does not reach it; no shadows; the sky seen
+light that falls on it are left out); no emitter lights another surface; no shadows; the sky seen
 riding is its zenith's colour at D = gamma. A `pulse` row's shell is drawn in the lab half where it cuts the plane of
 its flash, radius c (t - t0); the light of a pulse does not light the scene. The places, times and factors are the
 run's and these formulas.
@@ -36,7 +36,7 @@ import math
 from array import array
 
 from simulation import colour as colour_model
-from viz.film import lamplight, render3d, shapes
+from viz.film import render3d, shapes
 from viz.film.wire_film import _font, smooth
 
 SKY_T, SKY_LUMINANCE = 9000.0, 20.0  # K, cd/m^2: the dusk sky, a black body at 9000 K of luminance 20 cd/m^2 (stated)
@@ -57,8 +57,8 @@ COMPUTED = [  # what each element of a `seen` frame is computed from, and what i
     ("Emitters", "black bodies of stated temperature and luminance: windows and lamps 2700 K, a clock face 6500 K at 40 cd/m^2"),
     ("Sky", "a 9000 K black body of 20 cd/m^2; seen riding, its zenith at D = gamma"),
     ("Surface reflectance", "picture: a smooth three-band reflectance built from the material's colour"),
-    ("Light on surfaces", "the sky dome's cosine factor on the outward normal; windows and lamps on fixed surfaces by the "
-     "inverse square law, wavelength by wavelength (viz/film/lamplight.py); no shadows; moving surfaces lit by the sky alone"),
+    ("Light on surfaces", "the sky dome's cosine factor on the outward normal and the ground's albedo; no emitter lights "
+     "another surface; no shadows"),
     ("Light shells (pulse rows)", "the circle where the sphere of radius c (t - t0) about the flash's place cuts its plane: "
      "a stated law of light (c is the world's), drawn as a diagram line"),
     ("Gamut", "the share of surface points outside the sRGB gamut, printed on each frame; they are clipped"),
@@ -268,97 +268,28 @@ def _surfaces(film, view):
     return cache[key]
 
 
-def _lights(film, view):
-    """(static G per fixed corner, {moving body: lumped patches}) of a view, built once: the fixed windows and those of
-    a body at rest through the whole run (placed where it stands) light the fixed corners once; a moving body's
-    windows and lamps are lumped (viz/film/lamplight.py) and placed at each frame."""
-    cache = film.__dict__.setdefault("_lights", {})
-    key = (id(view.get("shapes")), id(view.get("parts")))
-    if key not in cache:
-        fixed, bodies = _surfaces(film, view)
-        patches = lamplight.emitters(fixed)
-        moving = {}
-        for j, surfaces in bodies.items():
-            own = lamplight.emitters(surfaces)
-            if not own:
-                continue
-            if any(step[j] > 0.0 for step in film.speeds):
-                moving[j] = lamplight.lumped(own)
-            else:
-                x = film.places[0][j]
-                patches += [((x[0] + o[0], x[1] + o[1], x[2] + o[2]), n, w, kind) for o, n, w, kind in own]
-        static = lamplight.static_light(fixed, patches)
-        grid = {}
-        for i, corner in enumerate(fixed.corners):
-            if fixed.normals[i] is not None and corner[2] <= 0.0:
-                grid.setdefault((math.floor(corner[0][0] / 10.0), math.floor(corner[0][1] / 10.0)), []).append(i)
-        cache[key] = (static, moving, grid)
-    return cache[key]
+def ambient(normal, ground=GROUND_ALBEDO):
+    """The sky dome's factor on a face of outward normal `normal`: 1 facing up, `ground` (the albedo below) facing
+    down, linear in n_z between (the factor the mesh pass uses, PHYSICAL_LIGHT)."""
+    nz = 0.0 if normal is None else normal[2]
+    return ground + (1.0 - ground) * (0.5 + 0.5 * nz)
 
 
-def _fixed_colour(fixed, static, i, d=1.0):
+def _fixed_colour(fixed, i, d=1.0):
     """The radiance of fixed corner i seen with Doppler factor d: an emitter's own; a reflector's sky light by the
-    dome's factor on its outward normal, plus the fixed windows' light reflected (viz/film/lamplight.py)."""
+    dome's factor on its outward normal."""
     corner = fixed.corners[i]
     rgb, glow = radiance(corner[1], corner[2], d)
     if glow < 0.0:
         return rgb
-    f = lamplight.ambient(fixed.normals[i], GROUND_ALBEDO)
-    out = [f * x for x in rgb]
-    for kind, g in (static[i] or {}).items():
-        refl = lamplight.reflected_rgb(corner[1], kind, 1.0, d)
-        for q in range(3):
-            out[q] += g * refl[q]
-    return out
+    f = ambient(fixed.normals[i])
+    return [f * x for x in rgb]
 
 
-def _moving_terms(film, view, clock, eye, at_eye, d_out=None):
-    """{fixed corner: added linear sRGB} from the moving bodies' windows and lamps, each corner at the lab time its
-    light is taken: `clock` (at_eye False: the lab at one instant) or clock - |x - eye| / c (the light reaching the
-    eye at `clock`). d_out: {corner: Doppler factor to the eye} for a moving eye, else 1."""
-    fixed, _ = _surfaces(film, view)
-    static, moving, grid = _lights(film, view)
-    c = film.light
-    added = {}
-    for j, lumps in moving.items():
-        span = (lamplight.CUT_MOVING + lamplight.HALF_LENGTH) * 1.95
-        cells = set()
-        back = 0.0
-        while True:  # the body's path over the times whose light the corners in view can carry
-            x = state(film, j, clock - back)[0]
-            for gx in range(math.floor((x[0] - span) / 10.0), math.floor((x[0] + span) / 10.0) + 1):
-                for gy in range(math.floor((x[1] - span) / 10.0), math.floor((x[1] + span) / 10.0) + 1):
-                    cells.add((gx, gy))
-            if not at_eye or back > 12.0:
-                break
-            back += 2.0
-        for cell in cells:
-            for i in grid.get(cell, ()):
-                x = fixed.corners[i][0]
-                t = clock - math.dist(x, eye) / c if at_eye else clock
-                terms = lamplight.moving_light(film, j, lumps, x, fixed.normals[i], t)
-                if not terms:
-                    continue
-                dd = 1.0 if d_out is None else d_out.get(i, 1.0)
-                acc = added.setdefault(i, [0.0, 0.0, 0.0])
-                colour = fixed.corners[i][1]
-                for kind, pairs in terms.items():
-                    for g, dop in pairs:
-                        refl = lamplight.reflected_rgb(colour, kind, dop, dd)
-                        for q in range(3):
-                            acc[q] += g * refl[q]
-    return added
-
-
-def _fixed_mesh(film, view, places, colours, added):
+def _fixed_mesh(film, view, places, colours):
     """The fixed surfaces' triangles at `places` with `colours`, each drawn as given (glow -1: lit here, not by the
-    mesh pass), the moving bodies' light `added` on top."""
+    mesh pass)."""
     fixed, _ = _surfaces(film, view)
-    if added:
-        colours = list(colours)
-        for i, extra in added.items():
-            base = colours[i]
-            colours[i] = (base[0] + extra[0], base[1] + extra[1], base[2] + extra[2])
     data = array("f")
     _triangles(data, fixed, places, colours, [-1.0] * len(colours), film.unit)
     return data
@@ -370,8 +301,7 @@ def _fixed_rest(film, view):
     key = id(view.get("shapes"))
     if key not in cache:
         fixed, _ = _surfaces(film, view)
-        static, _, _ = _lights(film, view)
-        cache[key] = [_fixed_colour(fixed, static, i) for i in range(len(fixed.corners))]
+        cache[key] = [_fixed_colour(fixed, i) for i in range(len(fixed.corners))]
     return cache[key]
 
 
@@ -485,8 +415,7 @@ def observer_of(film, view, clock):
 def scene_lab(film, view, clock, skip):
     """The mesh of the scene as it is at `clock` in the lab, and each body's corners (for its label)."""
     fixed, bodies = _surfaces(film, view)
-    added = _moving_terms(film, view, clock, None, False)
-    data = _fixed_mesh(film, view, [c[0] for c in fixed.corners], _fixed_rest(film, view), added)
+    data = _fixed_mesh(film, view, [c[0] for c in fixed.corners], _fixed_rest(film, view))
     where = {}
     for j, surfaces in bodies.items():
         if j == skip:
@@ -507,16 +436,14 @@ def scene_seen(film, view, clock, eye, v_eye, skip):
     b_eye = [x / c for x in v_eye]
     moving = any(b_eye)
     if moving:  # every fixed corner along its ray in her frame, its light shifted by its factor
-        static, _, _ = _lights(film, view)
-        places, colours, d_out = [], [], {}
+        places, colours = [], []
         for i, corner in enumerate(fixed.corners):
             drawn, d = aberrated(eye, corner[0], b_eye)
             places.append(drawn)
-            colours.append(_fixed_colour(fixed, static, i, d))
-            d_out[i] = d
+            colours.append(_fixed_colour(fixed, i, d))
     else:  # a fixed shape seen by an observer at rest is where it is, in its own colour
-        places, colours, d_out = [corner[0] for corner in fixed.corners], _fixed_rest(film, view), None
-    data = _fixed_mesh(film, view, places, colours, _moving_terms(film, view, clock, eye, True, d_out))
+        places, colours = [corner[0] for corner in fixed.corners], _fixed_rest(film, view)
+    data = _fixed_mesh(film, view, places, colours)
     where, factors = {}, {}
     for j, surfaces in bodies.items():
         if j == skip:
@@ -636,7 +563,7 @@ def pulses(painter, film, view, clock, eye, halves, left, right, s, riding=False
         for a, b in zip(points, points[1:]):
             if a is not None and b is not None:
                 painter.drawLine(a, b)
-        top = points[135 if x0[0] < 0.0 else 45]
+        top = points[45 if x0[0] < 0.0 else 30]  # the top (text to its left) or the upper right: clear of the captions
         if top is not None:
             text = f"r = c (t − {t0:g} s) = {r:.1f} m"
             dx = -painter.fontMetrics().horizontalAdvance(text) - 6 * s if x0[0] < 0.0 else 6 * s
@@ -724,7 +651,7 @@ def frame(film, time, clock, view, camera, text, alpha):
             rect = _box_of(vm, pm, where[j], w, h, half, u)
             if rect is None:
                 continue
-            name = film.names[j]
+            name = film.names[j].replace("_", " ")  # a body's name as words
             if seen_side:
                 d, t_r = factors[j]
                 if unknown(film, j, t_r):  # light from before the run: the run has no clock reading to show
