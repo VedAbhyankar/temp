@@ -28,12 +28,12 @@ Isaac Newton worked out his method in 1665 and 1666, at Cambridge and at his mot
 Newton thought of a curve as traced by a moving point, and of its coordinates as quantities that flow in time. A flowing quantity he called a fluent; the speed of its flow, its fluxion; and the small amount by which it grows in an indefinitely small time o, its moment.
 
 ::: forms The Method of Fluxions (written 1671, printed 1736), the fluents and their fluxions
-Quantities that increase by degrees Newton calls fluents, or flowing quantities, and writes with the final letters of the alphabet, v, x, y and z; the velocities with which they flow he calls fluxions, and writes with the same letters pointed, v̇, ẋ, ẏ and ż. The moment of x, the part by which it grows in an indefinitely small time o, is ẋo.[@newton1736fluxions, 20–24]
+Quantities that increase by degrees Newton calls fluents, or flowing quantities, and writes with the final letters of the alphabet, such as x, y and z; the velocities with which they flow he calls fluxions, and writes with the same letters pointed, ẋ, ẏ and ż. The moment of x, the part by which it grows in an indefinitely small time o, is ẋo.[@newton1736fluxions, 20–24]
 ::: modern
 A fluent is a function of time, x(t); its fluxion is the derivative ẋ = dx/dt; the moment ẋo is the change of x over the time o to first order. Newton's dot is kept in physics for a derivative with respect to time.
 :::
 
-The first problem of the treatise is to find the relation of the fluxions from the relation of the fluents. Newton's example is the curve x³ − a x² + a x y − y³ = 0, with a a fixed length. In the time o, x becomes x + ẋo and y becomes y + ẏo, and the point is still on the curve:
+The first problem of the treatise is to find the relation of the fluxions from the relation of the fluents. Newton's example is the curve x³ − a x² + a x y − y³ = 0, where a is a fixed length. In the time o, x becomes x + ẋo and y becomes y + ẏo, and the point is still on the curve:
 
 (x + ẋo)³ − a (x + ẋo)² + a (x + ẋo)(y + ẏo) − (y + ẏo)³ = 0.
 
@@ -72,7 +72,7 @@ If the ordinate of a curve over the abscissa x is $y = a x^{m/n}$, the area unde
 $∫₀ˣ a t^{m/n} dt = n a/(m + n) × x^{(m+n)/n}$, for whole numbers m ≥ 0 and n ≥ 1. With k = m/n the rule is $∫₀ˣ a tᵏ dt = a x^{k+1}/(k + 1)$.
 :::
 
-Newton's proof of the rule runs it backwards: he takes the area z as given, lets the abscissa grow by the moment o, and finds the ordinate by the method of the first problem. The increase of the area over the small width o is very nearly the ordinate times o, a thin rectangle; so the fluxion of the area is the ordinate times the fluxion of the abscissa. Area and ordinate are related as fluent and fluxion. That reciprocity is the fundamental theorem of the calculus.
+Newton's proof of the rule runs it backwards: he takes the area z as given, lets the abscissa grow by the moment o, and finds the ordinate by the method of the first problem. The increase of the area over the small width o is very nearly the area of a thin rectangle, the ordinate times o; so the fluxion of the area is the ordinate times the fluxion of the abscissa. Area and ordinate are related as fluent and fluxion. That reciprocity is the fundamental theorem of the calculus.
 
 ## Leibniz's differentials {#sec:leibniz}
 
@@ -82,7 +82,7 @@ His picture is the characteristic triangle. At a point of a curve, take a small 
 
 ::: figure triangle
 {{svg:ch11.characteristic_triangle}}
-The characteristic triangle drawn on the curve of a fall from rest, s = g t²/2 with g = 9.81 m/s². At t = 1 s the body has fallen 4.905 m and moves at 9.81 m/s; the tangent there meets the time axis at 0.5 s, so the subtangent is 0.5 s, and ds/dt = 4.905 m / 0.5 s = 9.81 m/s. With dt = 0.25 s the tangent rises ds = 2.45 m (green); the curve rises 0.31 m more (amber), the part g dt²/2 that shrinks as the square of dt.
+The characteristic triangle drawn on the curve of a fall from rest, s = g t²/2 with g = 9.81 m/s². At t = 1 s the body has fallen 4.905 m and moves at 9.81 m/s; the tangent there meets the time axis at 0.5 s, so the subtangent is 0.5 s, and ds/dt = 4.905 m / 0.5 s = 9.81 m/s. With dt = 0.25 s the tangent rises ds = 2.45 m (green); the curve rises 0.31 m more (amber), the part $g dt²/2$ that shrinks as the square of dt.
 :::
 
 The curve of the figure is the fall of Chapter 5. Its slope at each instant is the speed, and the subtangent at time t is t/2 for every t, which is Galileo's mean-speed rule seen on the graph: the tangent at t meets the axis halfway back.
@@ -90,20 +90,20 @@ The curve of the figure is the fall of Chapter 5. Its slope at each instant is t
 Leibniz's paper gives the rules of the new calculus without proofs:
 
 ::: forms Nova methodus, the rules of the calculus (1684)
-Let a be a given constant quantity; then da = 0 and d ax = a dx.
-Addition and subtraction: if z − y + w + x = v, then d(z − y + w + x), or dv, = dz − dy + dw + dx.
-Multiplication: d xv = x dv + v dx.
-Division: d(v/y) = (± v dy ∓ y dv)/yy.
-Powers: d xᵃ = a xᵃ⁻¹ dx; roots: d ᵇ√(xᵃ) = (a/b) dx ᵇ√(xᵃ⁻ᵇ).[@leibniz1684, 467–468]
+Let a be a given constant quantity; then $da = 0$ and $d ax = a dx$.
+Addition and subtraction: if $z − y + w + x = v$, then $d(z − y + w + x) = dv = dz − dy + dw + dx$.
+Multiplication: $d xv = x dv + v dx$.
+Division: $d(v/y) = (± v dy ∓ y dv)/yy$.
+Powers: $d xᵃ = a xᵃ⁻¹ dx$; roots: the d of the b-th root of xᵃ is (a/b) dx times the b-th root of xᵃ⁻ᵇ.[@leibniz1684, 467–468]
 ::: modern
-With the derivative f′(x) = df/dx: (a f)′ = a f′; (f ± g)′ = f′ ± g′; (f g)′ = f g′ + g f′; (f/g)′ = (g f′ − f g′)/g²; (xᵏ)′ = k xᵏ⁻¹ for every rational k. The double signs of the quotient rule are Leibniz's way of saying that the sign depends on which of v and y grows.
+With the derivative $f′(x) = df/dx$: (a f)′ = a f′; (f ± g)′ = f′ ± g′; (f g)′ = f g′ + g f′; (f/g)′ = (g f′ − f g′)/g²; (xᵏ)′ = k xᵏ⁻¹ for every rational k. The double signs of the quotient rule are Leibniz's way of saying that the sign depends on which of v and y grows.
 :::
 
 The rule for a product shows how he thought. When x grows by dx and v by dv, the product becomes
 
 (x + dx)(v + dv) = x v + x dv + v dx + dx dv.
 
-The difference is x dv + v dx + dx dv. The last term is infinitely small compared with the other two, a difference of a difference, and is dropped. The argument is Newton's step 4 again, and carries the same difficulty.
+The difference is $x dv + v dx + dx dv$. The last term is infinitely small compared with the other two, a difference of a difference, and is dropped. The argument is Newton's step 4 again, and carries the same difficulty.
 
 What lasted was the notation. dy/dx reads as a quotient and behaves like one: if y depends on u and u on x, then
 
@@ -112,10 +112,10 @@ dy/dx = dy/du × du/dx,  {#eq:chain}
 the chain rule, which in Newton's notation has no such look. Leibniz chose his symbols with care, and his symbols, not Newton's dots, became the language of analysis on the Continent.
 
 ::: sim
-The rules of Leibniz's paper are the rules of `derivative` in `mathematics/symbolic.py`, which differentiates an expression held as an exact tree by the sum rule, the product rule, the rule for a power and the chain rule, rounding no number; its module text proves each rule from the difference quotient. The compiler of a world written in coordinates, `velocity` in `simulation/language/emit.py`, forms each body's velocity from its place by the chain rule {{num:eq:chain}}, the sum over the coordinates $q_j$ of $∂𝐫/∂q_j$ times the rate of $q_j$, and differentiates the Lagrangian the same way for the equations of motion. For the beads of {{ref:fig:race}} it differentiated (a (φ − sin φ), 2 m − a (1 − cos φ)) to (a (1 − cos φ) φ̇, −a sin φ φ̇). Integrals that have no closed form are taken by `integrate` in `mathematics/quadrature.py`, the five-point Gauss–Legendre rule on panels, which returns the value with the difference between 8 and 16 panels as its error.
+The rules of Leibniz's paper are the rules of `derivative` in `mathematics/symbolic.py`, which differentiates an expression held as an exact tree by the sum rule, the product rule, the rule for a power and the chain rule, rounding no number; its module text proves each rule from the difference quotient. The compiler of a world written in coordinates, `velocity` in `simulation/language/emit.py`, forms each body's velocity from its place by the chain rule {{num:eq:chain}}, the sum over the coordinates $q_j$ of $∂𝐫/∂q_j$ times the rate of $q_j$, and differentiates the Lagrangian the same way for the equations of motion. For the beads of {{ref:fig:race}} it differentiated $(a (φ − sin φ), 2 m − a (1 − cos φ))$ to $(a (1 − cos φ) dφ/dt, −a sin φ dφ/dt)$. Integrals that have no closed form are taken by `integrate` in `mathematics/quadrature.py`, the five-point Gauss–Legendre rule on panels, which returns the value with the difference between 8 and 16 panels as its error.
 :::
 
-Two years later he published the inverse operation. In *De geometria recondita* of 1686 he wrote the sum of all the y dx under a curve, the area, as ∫ y dx, the long s of summa, and stated that sums and differences undo each other: as powers and roots in common calculation, so for us the sum and the difference, ∫ and d, are reciprocal.[@leibniz1686geometria, Bruce pp. 5–6] His example: since d(½ x²) = x dx, by the rule for powers, the sum of the x dx is ½ x².
+Two years later he published the inverse operation. In *De geometria recondita* of 1686 he wrote the sum of all the $y dx$ under a curve, the area, as $∫ y dx$, the long s of summa, and stated that sums and differences undo each other: as powers and roots in common calculation, so for us the sum and the difference, ∫ and d, are reciprocal.[@leibniz1686geometria, Bruce pp. 5–6] His example: since $d(½ x²) = x dx$, by the rule for powers, the sum of the $x dx$ is $½ x²$.
 
 The modern definition keeps Leibniz's picture. For a function f continuous on [a, b], cut the interval into N pieces of width Δx = (b − a)/N at the points $x_k = a + k Δx$, and add the areas of the thin rectangles:
 
@@ -177,7 +177,7 @@ The argument turns the search over all curves into a law that holds at every poi
 
    T(x) = √(h₁² + x²)/v₁ + √(h₂² + (d − x)²)/v₂.
 
-2. By the rules of Section {{ref:sec:leibniz}} (the chain rule {{num:eq:chain}} with the power ½):
+2. By the rules of {{ref:sec:leibniz}} (the chain rule {{num:eq:chain}} with the power ½):
 
    T′(x) = x/(v₁ √(h₁² + x²)) − (d − x)/(v₂ √(h₂² + (d − x)²)).
 
@@ -195,7 +195,7 @@ sin θ = √(y/c),  {#eq:bernoulli-sine}
 c being the depth at which sin θ = 1 and the curve runs level.
 
 ::: proof Bernoulli's curve is a cycloid
-1. The angle θ is measured from the vertical, so sin θ = dx/ds and cos θ = dy/ds, with ds the element of the curve, and dx/dy = tan θ = sin θ/√(1 − sin²θ). With {{num:eq:bernoulli-sine}}:
+1. The angle θ is measured from the vertical, so $sin θ = dx/ds$ and $cos θ = dy/ds$, with ds the element of the curve, and $dx/dy = tan θ = sin θ / √(1 − sin² θ)$. With {{num:eq:bernoulli-sine}}:
 
    dx/dy = √(y/c) / √(1 − y/c) = √(y/(c − y)).  {#eq:cycloid-de}
 
@@ -203,8 +203,8 @@ c being the depth at which sin θ = 1 and the curve runs level.
 
    x = a (φ − sin φ),  y = a (1 − cos φ),
 
-   y measured downward. Then dx/dφ = a (1 − cos φ) and dy/dφ = a sin φ, so dx/dy = (1 − cos φ)/sin φ = tan(φ/2), by 1 − cos φ = 2 sin²(φ/2) and sin φ = 2 sin(φ/2) cos(φ/2).
-3. On the other side, √(y/(c − y)) = √((1 − cos φ)/(1 + cos φ)) = √(sin²(φ/2)/cos²(φ/2)) = tan(φ/2), for 0 ≤ φ ≤ π.
+   y measured downward. Then dx/dφ = a (1 − cos φ) and dy/dφ = a sin φ, so $dx/dy = (1 − cos φ)/sin φ = tan(φ/2)$, by $1 − cos φ = 2 sin²(φ/2)$ and $sin φ = 2 sin(φ/2) cos(φ/2)$.
+3. On the other side, $√(y/(c − y)) = √((1 − cos φ)/(1 + cos φ)) = √(sin²(φ/2)/cos²(φ/2)) = tan(φ/2)$, for 0 ≤ φ ≤ π.
 4. The two sides agree at every φ, and the curve starts at A: the cycloid with its cusp at A satisfies {{num:eq:cycloid-de}}. The size of its circle is fixed by the condition that it pass through B.
 :::
 
@@ -214,11 +214,11 @@ The time of the descent is a sum along the curve, of each element ds divided by 
 
 T = ∫ ds/v.  {#eq:descent-time}
 
-On the cycloid it can be done exactly. With y = a (1 − cos φ) = 2a sin²(φ/2):
+On the cycloid it can be done exactly. With $y = a (1 − cos φ) = 2a sin²(φ/2)$, the speed and the element of the curve are
 
-v = √(2 g y) = 2 sin(φ/2) √(g a),
-ds = √((dx/dφ)² + (dy/dφ)²) dφ = a √(2 − 2 cos φ) dφ = 2a sin(φ/2) dφ,
-ds/v = √(a/g) dφ.
+v = √(2 g y) = 2 sin(φ/2) √(g a),  ds = √((dx/dφ)² + (dy/dφ)²) dφ = 2a sin(φ/2) dφ,
+
+the second by $(a (1 − cos φ))² + (a sin φ)² = 2a² (1 − cos φ) = 4a² sin²(φ/2)$. Their quotient is $ds/v = √(a/g) dφ$.
 
 The rolling circle turns at a steady rate, and
 
@@ -226,7 +226,7 @@ T = ∫₀^{φ_B} √(a/g) dφ = φ_B √(a/g).  {#eq:cycloid-time}
 
 With g = 9.820219 m/s², √(a/g) = 0.2415379 s and T = 2.412011 × 0.2415379 s = 0.5825921 s. The run gives 0.5825922 s.
 
-The other two wires give their times the same way. On the line, of length √2 m and slope 45 degrees, the bead has the steady quickening g/√2, so √2 m = ½ (g/√2) t², t² = 4 m/g, and t = 2√(1 m/g) = 0.6382185 s. On the quarter circle of radius R the bead moves as a pendulum let go at 90 degrees from the vertical and timed to its lowest point: the time is K(sin 45°)√(R/g) with K the complete elliptic integral of Chapter 8, K(sin 45°) = 1.854075, so 0.5916524 s. The cycloid wins by 9.06 ms over the circle and by 55.6 ms over the line. All three beads reach B with the same speed, √(2 g × 1 m) = 4.43 m/s, since the speed depends only on the depth; the cycloid's advantage is in when the speed is gained.
+The other two wires give their times the same way. On the line, of length √2 m and slope 45 degrees, the bead has the steady quickening g/√2, so $√2 m = ½ (g/√2) t²$, $t² = 4 m/g$ and $t = 2 √(1 m/g)$ = 0.6382185 s. On the quarter circle of radius R the bead moves as a pendulum let go at 90 degrees from the vertical and timed to its lowest point: the time is $K(sin 45°) √(R/g)$ with K the complete elliptic integral of Chapter 8, K(sin 45°) = 1.854075, so 0.5916524 s. The cycloid wins by 9.06 ms over the circle and by 55.6 ms over the line. All three beads reach B with the same speed, $√(2 g × 1 m)$ = 4.43 m/s, since the speed depends only on the depth; the cycloid's advantage is in when the speed is gained.
 
 ::: figure area
 {{svg:ch11.speeds_and_area}}
@@ -235,7 +235,7 @@ The speed of each bead along its wire against time, read from the run, up to its
 
 The speed is the rate at which the distance along the wire grows, so by the fundamental theorem the distance gone is the area under the speed. {{ref:fig:area}} checks it on the run. The cycloid's bead has its speed recorded every 2 ms; the sum of thin trapezoids under those speeds from 0 to 0.30 s is 0.427888 m. Its recorded angle at 0.30 s, φ = 1.242041 rad, gives the distance along the cycloid from the cusp as $∫₀^φ 2a sin(ψ/2) dψ = 4a (1 − cos(φ/2))$ = 0.427889 m. In the next 0.05 s its speed rises from 2.7603 to 3.1442 m/s, and the distance it goes, 0.14774 m, lies between 2.7603 × 0.05 = 0.13802 m and 3.1442 × 0.05 = 0.15721 m, the two bounds in the first step of the proof of the fundamental theorem.
 
-Equation {{num:eq:descent-time}} states the problem fully. For a wire y(x) from A to B, ds = √(1 + y′²) dx and
+Equation {{num:eq:descent-time}} states the problem fully. For a wire $y(x)$ from A to B, $ds = √(1 + y′²) dx$ and
 
 T[y] = ∫ √(1 + y′(x)²) / √(2 g y(x)) dx,
 
@@ -243,24 +243,24 @@ a number that depends on the whole function y. Bernoulli asked for the function 
 
 ## Series {#sec:series}
 
-Newton's *De analysi* had a second subject, named in its title: equations with infinitely many terms. A function that the rules of Section {{ref:sec:leibniz}} cannot integrate in closed form may be written as a sum of powers, a power series, and integrated term by term with Rule I. Newton expanded $(1 + x)^{1/2}$, 1/(1 + x) and the arc of a circle this way.
+Newton's *De analysi* had a second subject, named in its title: equations with infinitely many terms. A function that the rules of {{ref:sec:leibniz}} cannot integrate in closed form may be written as a sum of powers, a power series, and integrated term by term with Rule I. Newton expanded $(1 + x)^{1/2}$, 1/(1 + x) and the arc of a circle this way.
 
 Brook Taylor, in his *Methodus incrementorum* of 1715, gave the general rule for expanding a function in powers about a point, which carries his name.[@taylor1715, Prop. VII, Cor. 2] In modern form: if f has derivatives of every order at 0,
 
 f(x) = f(0) + f′(0) x + f″(0) x²/2! + f‴(0) x³/3! + ⋯,  {#eq:taylor}
 
-with k! = 1 × 2 × ⋯ × k. Taylor reached it from finite differences, letting the steps become infinitely small, and gave no account of when the sum of the series is the function. The question has an exact answer, through the size of what is left after n terms.
+with $k! = 1 × 2 × ⋯ × k$. Taylor reached it from finite differences, letting the steps become infinitely small, and gave no account of when the sum of the series is the function. The question has an exact answer, through the size of what is left after n terms.
 
 Claim (Taylor's theorem with remainder). If f has continuous derivatives up to the order n + 1 on an interval containing 0 and x, then
 
 f(x) = Σ_{k=0}^{n} f⁽ᵏ⁾(0) xᵏ/k! + R_n(x),  R_n(x) = ∫₀ˣ f⁽ⁿ⁺¹⁾(t) (x − t)ⁿ/n! dt.  {#eq:remainder}
 
-The idea: start from the fundamental theorem, f(x) = f(0) + ∫₀ˣ f′(t) dt, and move one derivative at a time from f onto a power of x − t.
+The idea: start from the fundamental theorem, $f(x) = f(0) + ∫₀ˣ f′(t) dt$, and move one derivative at a time from f onto a power of x − t.
 
 ::: proof Taylor's theorem with remainder
 1. For n = 0, {{num:eq:remainder}} is the fundamental theorem {{num:eq:fundamental}} with G = f.
-2. Suppose it holds for n − 1. In $R_{n−1}(x) = ∫₀ˣ f⁽ⁿ⁾(t) (x − t)ⁿ⁻¹/(n − 1)! dt$, the factor $(x − t)ⁿ⁻¹/(n − 1)!$ is the derivative with respect to t of −(x − t)ⁿ/n!.
-3. By the rule for a product, d/dt [ −f⁽ⁿ⁾(t) (x − t)ⁿ/n! ] = f⁽ⁿ⁾(t) (x − t)ⁿ⁻¹/(n − 1)! − f⁽ⁿ⁺¹⁾(t) (x − t)ⁿ/n!. Integrate from 0 to x with the fundamental theorem:
+2. Suppose it holds for n − 1. In $R_{n−1}(x) = ∫₀ˣ f⁽ⁿ⁾(t) (x − t)ⁿ⁻¹/(n − 1)! dt$, the factor $(x − t)ⁿ⁻¹/(n − 1)!$ is the derivative with respect to t of $−(x − t)ⁿ/n!$.
+3. By the rule for a product, $d/dt [−f⁽ⁿ⁾(t) (x − t)ⁿ/n!] = f⁽ⁿ⁾(t) (x − t)ⁿ⁻¹/(n − 1)! − f⁽ⁿ⁺¹⁾(t) (x − t)ⁿ/n!$. Integrate from 0 to x with the fundamental theorem:
 
    0 + f⁽ⁿ⁾(0) xⁿ/n! = R_{n−1}(x) − R_n(x).
 
@@ -268,7 +268,7 @@ The idea: start from the fundamental theorem, f(x) = f(0) + ∫₀ˣ f′(t) dt,
 5. If |f⁽ⁿ⁺¹⁾| ≤ M between 0 and x, then $|R_n(x)| ≤ M |∫₀ˣ (x − t)ⁿ/n! dt| = M |x|ⁿ⁺¹/(n + 1)!$.
 :::
 
-The sine needs its derivatives. They come from two limits, sin h/h → 1 and (1 − cos h)/h → 0 as h → 0, which Section {{ref:sec:limit}} proves. With the formula for the sine of a sum,
+The sine needs its derivatives. They come from two limits, $sin h / h → 1$ and $(1 − cos h)/h → 0$ as h → 0, which {{ref:sec:limit}} proves. With the formula for the sine of a sum,
 
 (sin(x + h) − sin x)/h = sin x × (cos h − 1)/h + cos x × sin h/h → cos x,
 
@@ -276,14 +276,14 @@ so the derivative of sin is cos, and in the same way the derivative of cos is �
 
 sin x = x − x³/3! + x⁵/5! − x⁷/7! + ⋯,  {#eq:sine-series}
 
-the error after the term in xⁿ being at most |x|ⁿ⁺²/(n + 2)!, which tends to zero for every x since the factorial outgrows every power. The cosine's series, 1 − x²/2! + x⁴/4! − ⋯, follows in the same way.
+the error after the term in xⁿ being at most $|x|ⁿ⁺²/(n + 2)!$, which tends to zero for every x since the factorial outgrows every power. The cosine's series, $1 − x²/2! + x⁴/4! − ⋯$, follows in the same way.
 
 ::: figure taylor
 {{svg:ch11.taylor_sine}}
 The sine (blue) and its Taylor polynomials of degrees 1, 3, 5, 7 and 9, the sums of {{num:eq:sine-series}} up to x, x³, x⁵, x⁷ and x⁹, for x from 0 to 2π. Each polynomial follows the sine further than the one before. At x = π, where sin π = 0, they give 3.142, −2.026, 0.524, −0.075 and 0.0069; the next omitted term bounds the error, 5.17, 2.55, 0.60, 0.082 and 0.0074.
 :::
 
-| Degree n | Polynomial at π | Bound πⁿ⁺²/(n + 2)! | Actual error |
+| Degree n | Polynomial at π | Bound $πⁿ⁺²/(n + 2)!$ | Actual error |
 |---|---|---|---|
 | 1 | 3.141593 | 5.17 | 3.14 |
 | 3 | −2.026120 | 2.55 | 2.03 |
@@ -300,7 +300,7 @@ and showed that
 
 eˣ = 1 + x + x²/2! + x³/3! + ⋯.  {#eq:exp-series}
 
-His own route went through a number i infinitely large: $eˣ = (1 + x/i)^i$, expanded by the binomial theorem, each factor i(i − 1)⋯(i − k + 1)/iᵏ of the term in xᵏ taken equal to 1. By Taylor's theorem: the exponential is the function equal to its own derivative and equal to 1 at 0, so all its derivatives at 0 are 1, and between 0 and x they are at most $e^{|x|}$, which bounds the remainder by $e^{|x|} |x|ⁿ⁺¹/(n + 1)! → 0$.
+His own route went through a number i infinitely large: $eˣ = (1 + x/i)^i$, expanded by the binomial theorem, each factor $i (i − 1) ⋯ (i − k + 1)/iᵏ$ of the term in xᵏ taken equal to 1. By Taylor's theorem: the exponential is the function equal to its own derivative and equal to 1 at 0, so all its derivatives at 0 are 1, and between 0 and x they are at most $e^{|x|}$, which bounds the remainder by $e^{|x|} |x|ⁿ⁺¹/(n + 1)! → 0$.
 
 In the eighth chapter Euler gives the series of the sine and the cosine of an arc, writes π to 127 places, and then lets the arc be multiplied by the imaginary unit √−1, the number whose square is −1, which algebra had used since the sixteenth century to solve equations.[@euler1748introductio, chap. 8, §§126, 134]
 
@@ -313,10 +313,12 @@ With i = √−1, $e^{iv} = cos v + i sin v$, Euler's formula. Euler wrote cos.v
 Put x = i v into {{num:eq:exp-series}} and use i² = −1, i³ = −i, i⁴ = 1:
 
 e^{iv} = 1 + i v − v²/2! − i v³/3! + v⁴/4! + i v⁵/5! − ⋯
-       = (1 − v²/2! + v⁴/4! − ⋯) + i (v − v³/3! + v⁵/5! − ⋯)
-       = cos v + i sin v.
 
-The regrouping of the terms is allowed because both series converge absolutely, a fact that Section {{ref:sec:limit}} makes precise. The formula ties the exponential, which describes growth, to the circular functions, which describe turning and oscillation; oscillations and waves are written with it.
+Separating the terms with i from those without,
+
+e^{iv} = (1 − v²/2! + v⁴/4! − ⋯) + i (v − v³/3! + v⁵/5! − ⋯) = cos v + i sin v.
+
+The regrouping of the terms is allowed because both series converge absolutely, a fact that {{ref:sec:limit}} makes precise. The formula ties the exponential, which describes growth, to the circular functions, which describe turning and oscillation; oscillations and waves are written with it.
 
 ## The limit made rigorous {#sec:limit}
 
@@ -347,7 +349,7 @@ The proof is Newton's Problem I with the dropped terms bounded where he rejected
 ::: proof sin h/h → 1 and (1 − cos h)/h → 0
 1. For 0 < h < π/2, draw the circle of radius 1, the angle h at its centre, the chord, the arc and the tangent at one end. The triangle inside the sector, of area ½ sin h, the sector, of area ½ h, and the triangle on the tangent, of area ½ tan h, are nested, so sin h < h < tan h.
 2. Divide by sin h > 0 and invert: cos h < sin h/h < 1. The same holds for −π/2 < h < 0, since both sides are even in h.
-3. 1 − cos h = sin²h/(1 + cos h) ≤ sin²h ≤ h², so 0 ≤ 1 − cos h ≤ h², and for |h| < δ = √ε, 1 − cos h < ε. So cos h → 1.
+3. $1 − cos h = sin² h/(1 + cos h) ≤ sin² h ≤ h²$, so 0 ≤ 1 − cos h ≤ h², and for |h| < δ = √ε, 1 − cos h < ε. So cos h → 1.
 4. From step 2, 0 < 1 − sin h/h < 1 − cos h < ε for 0 < |h| < √ε: sin h/h → 1.
 5. |(1 − cos h)/h| ≤ h²/|h| = |h| < ε for 0 < |h| < ε: (1 − cos h)/h → 0.
 :::
@@ -361,19 +363,19 @@ Bernoulli's argument found the curve by an analogy with light and showed that it
 ::: problem fluxion-cubic derivation
 By Newton's method, put x + ẋo and y + ẏo into y = x³, cancel, divide by o and reject the terms that still hold it. Find ẏ/ẋ and the slope of the curve at x = 2.
 ::: shows
-(x + ẋo)³ = x³ + 3x²ẋo + 3xẋ²o² + ẋ³o³; ẏ = 3x²ẋ + (3xẋ² o + ẋ³o²) → 3x²ẋ; slope 3x² = 12 at x = 2.
+Expanding gives $(x + ẋo)³ = x³ + 3x²ẋo + 3xẋ²o² + ẋ³o³$; after the cancelling and the division, $ẏ = 3x²ẋ + 3xẋ²o + ẋ³o²$, and rejecting the terms in o leaves $ẏ/ẋ = 3x²$, which is 12 at x = 2.
 :::
 
 ::: problem quotient-rule derivation
 From Leibniz's rule for a product, derive his rule for a quotient: write z = v/y, so v = z y, and differentiate both sides.
 ::: shows
-dv = z dy + y dz, so dz = (dv − z dy)/y = (y dv − v dy)/y², Leibniz's d(v/y) with the lower signs.
+The rule for a product gives $dv = z dy + y dz$, so $dz = (dv − z dy)/y = (y dv − v dy)/y²$, Leibniz's rule with the lower signs.
 :::
 
 ::: problem subtangent-fall computational
 On the curve s = g t²/2, show that the subtangent at every t is t/2, and use it to find the speed at t = 3 s with g = 9.81 m/s².
 ::: shows
-The tangent at t has slope g t and passes through (t, g t²/2), so it meets s = 0 at t − (g t²/2)/(g t) = t/2. Speed = s/(t/2) = 2 s/t = g t = 29.43 m/s.
+The tangent at t has slope g t and passes through (t, g t²/2), so it meets s = 0 at t − (g t²/2)/(g t) = t/2. The speed is the ordinate over the subtangent, $s/(t/2) = 2s/t = g t$, which is 29.43 m/s at 3 s.
 :::
 
 ::: problem descent-line computational
@@ -391,13 +393,13 @@ T = π √(a/g) = π × 0.2415379 s = 0.758814 s, which the run gives as 0.75881
 ::: problem sine-terms estimate
 How many terms of the series {{num:eq:sine-series}} are needed to give sin 1 with an error below 10⁻¹²? Use the bound of {{num:eq:remainder}}.
 ::: shows
-Need 1/(n + 2)! < 10⁻¹²: 14! = 8.7 × 10¹⁰, 15! = 1.3 × 10¹², so n + 2 = 15, n = 13: the terms x, x³, …, x¹³, seven terms.
+The bound needs $1/(n + 2)! < 10⁻¹²$: 14! = 8.7 × 10¹⁰, 15! = 1.3 × 10¹², so n + 2 = 15, n = 13: the terms x, x³, …, x¹³, seven terms.
 :::
 
 ::: problem epsilon-square derivation
 Show by ε and δ that the derivative of x² at x = 2 is 4: find δ in terms of ε, and give it for ε = 10⁻³.
 ::: shows
-q(h) = 4 + h, |q(h) − 4| = |h|, so δ = ε works: δ = 10⁻³.
+Here $q(h) = ((2 + h)² − 4)/h = 4 + h$, so $|q(h) − 4| = |h|$ and δ = ε works: δ = 10⁻³.
 :::
 
 ::: problem layers computational
