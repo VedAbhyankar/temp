@@ -28,6 +28,7 @@ from the old interlude; `stepped_fall_rounding`, new). World: `worlds/book/STEPP
 | Sunaga 1958, an algebra of intervals; Moore 1966, *Interval Analysis* | `sunaga1958theory`; `moore1966interval` | | Sunaga: read in part 2026-10-07 (as in earlier/IA). Moore 1966: Not read; cited for the title and date only. |
 | Moore, Kearfott and Cloud, *Introduction to Interval Analysis* (2009) | `moore2009introduction` | | Further reading only; not read this session. |
 | Kahan's lecture notes on the status of IEEE 754 | `kahan1997status` | | Further reading only; not read this session. |
+| Kahan 1965 proposed carrying each addition's error into the next term; the loop y = x − c, t = s + y, c = (t − s) − y, s = t | `kahan1965remarks`; `goldberg1991` | Goldberg, Theorem 8 | Goldberg's Theorem 8 as in earlier/IA (read 2026-12-02); this session's fetch of the page did not reach it. Kahan 1965: Not read (dl.acm.org answers with a bot check, as in earlier/IA). |
 | IEEE 754-2019 keeps the binary64 format | `ieee754-2019` | | Not read (paywalled; as in earlier/IA). The format's continuity is common knowledge of the standard's revisions; flagged for checking. |
 | g = 9.80665 m/s² as the standard acceleration of free fall | | | Not read this session: the value is the CGPM's of 1901 (3rd CGPM), defined, used in the text as a number only. |
 
@@ -46,6 +47,7 @@ assertions.
 | g dt: fl = 0.980665 (0.98066500000000000891731…), TwoProduct error −1.2175538355307939 × 10⁻¹⁷, 0.11 of the spacing | `_two_product(9.80665, 0.1)` |
 | Fast2Sum on (0.2, 0.1): z = 0.10000000000000003, e = −2⁻⁵⁵; on (10¹⁶, 1): e = 1; on (1, 10¹⁶): e = 0 | Python |
 | The recipe at 1 ms: 78.45320000000358 m, error 3.6 × 10⁻¹² m, sign change near beat 2400, enclosure half-width 1.7 × 10⁻¹¹ m; quotients 3.0000000000000075, 5.000000000000277, 7.0000000000006315; worst-case estimate 4000 × 2⁻⁴⁷ m = 2.8 × 10⁻¹¹ m | `inta.recipe_errors("0.001")`, `inta.recipe_ratios("0.001")` |
+| Compensated recipe at 1 ms: distance alone compensated, still 3.6 × 10⁻¹² m long; speed and distance compensated, 78.4532 m, 4.6 × 10⁻¹⁵ m below the exact 78.4532 | `inta.recipe_compensated()` |
 | The growing pull: k = g₀/(6 r₀) = 2.5689 × 10⁻⁷ s⁻², g₀ = 9.819915 m/s² at r₀ = R + 100 m with the engine's GM = 3.986004415 × 10¹⁴ m³/s² and mean radius R = 6 371 008.8 m; predicted quotients 3.000003083, 5.000015413, 7.000043157 | `inta.planet_check()`; the derivation (two integrations of ε″ = g₀² t²/r₀) is in the text |
 | The run of `STEPPED_FALL`: fall_1 4.909958801540114 m in [4.909958761237732, 4.909958841842496]; fall_4 78.55964354010497 m in [78.5596428553875, 78.55964422482245]; quotients 3.000003082647058, 5.000015413287967, 7.000043157426111 with enclosures holding the predictions | `python3 tools/book_figures/inta_runs.py`, 2026-12-26, step 0.001 s, 12.7 s; the same answers as `python tools/world.py run worlds/book/STEPPED_FALL.scene` |
 
@@ -57,5 +59,5 @@ the directed roundings, and the tenths' example. Its faults quoted in STYLE.md s
 rewritten: one term per concept ("spacing", "enclosure"); the addition's four steps as a list; every working in
 numbered steps (the 1 au example in the form STYLE.md 3.5 gives). Its 21 raw ^{…}/_{…} in the prose are gone: powers
 in the text are Unicode superscripts, and scripts written with braces stand only in display equations. Left out:
-the multiplication bit by bit, the split's proof, the long sums and compensated summation, the dot product and the
+the multiplication bit by bit, the split's proof, the crawling ball's long sums, the dot product and the
 length, the radius rounded up, and the four-operation chain (Appendix A keeps the radius rule).

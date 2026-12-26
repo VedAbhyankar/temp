@@ -878,3 +878,28 @@ def stepped_fall_rounding():
         ("ink-3", "half the spacing at the distance", "dotted"),
     ], size=10))  # fmt: skip
     return svg(540, 394, "The rounding of a stepped fall against its enclosure", "".join(body))
+
+
+def recipe_compensated(dt_text="0.001", seconds=4, speed_too=True):
+    """The recipe in binary64 with Kahan's compensated summation of the distance, and of the speed when speed_too:
+    (the distance at the end, its error against the exact recipe in metres)."""
+    g, dt = float(G_TEXT), float(dt_text)
+    g_exact, dt_exact = Fraction(G_TEXT), Fraction(dt_text)
+    v = x = carry_x = carry_v = 0.0
+    ve = xe = Fraction(0)
+    for _ in range(round(seconds / dt_exact)):
+        if speed_too:
+            y = g * dt - carry_v
+            t = v + y
+            carry_v = (t - v) - y
+            v_new = t
+        else:
+            v_new = v + g * dt
+        y = (v + v_new) / 2 * dt - carry_x
+        t = x + y
+        carry_x = (t - x) - y
+        x, v = t, v_new
+        ve_new = ve + g_exact * dt_exact
+        xe = xe + (ve + ve_new) / 2 * dt_exact
+        ve = ve_new
+    return x, float(Fraction(x) - xe)

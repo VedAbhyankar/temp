@@ -247,9 +247,9 @@ figures `tools/book_figures/inta.py`, the new `stepped_fall_rounding` and four r
 1 au + 10 μm), rounding to nearest (the four steps of an addition, 0.1 + 0.2 counted in spacings, the product g dt),
 error-free transformations (the lemma, Dekker's Fast2Sum from his ALGOL, TwoSum, TwoProduct), outward rounding
 (Sunaga, Moore; directed rounding from TwoSum's sign), the stepped fall (Chapter 5's recipe in binary64, exactly and
-in enclosures, at 0.1 s and 1 ms; the odd numbers; the growing pull's first-order excess 12k, 60k, 168k). Left for a
-later pass: compensated summation (Kahan 1965) and the dot product (Ogita, Rump and Oishi), which the old interlude
-had.
+in enclosures, at 0.1 s and 1 ms; Kahan's compensated summation of the speed and the distance; the odd numbers; the
+growing pull's first-order excess 12k, 60k, 168k). Left for a later pass: the dot product and the length (Ogita, Rump
+and Oishi's Dot2), which the old interlude had.
 
 Presets (each a world in `worlds/book/`):
 - STEPPED_FALL (runs): a ball from rest 100 m up in the planet's pull, stepped at 1 ms with enclosures; the distances

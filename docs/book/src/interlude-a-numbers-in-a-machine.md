@@ -13,7 +13,7 @@ Give the recipe to a machine. Take the pull to be g = 9.80665 m/s², the standar
 
 The machine prints each number with as many digits as it takes to tell that number from its neighbours, and the third and fourth are wrong in the sixteenth figure. Galileo's odd numbers fail in the same place. The distances covered in the four seconds, divided by the first, should be 1, 3, 5 and 7; the machine gives 1, 3, 4.999999999999997 and 6.9999999999999964.
 
-None of this is an error of the recipe, which is exact here. It is an error of the arithmetic: a machine holds only certain numbers, and every result that falls between two of them is moved to one of them. To know what a computed number is worth we need to know which numbers the machine holds, how it chooses among them, how much one choice can cost, and how to carry, beside each result, an interval that is proven to hold the exact value.
+None of this is an error of the recipe, which is exact here. It is an error of the arithmetic: a machine holds only certain numbers, and every result that falls between two of them is moved to one of them. What a computed number is worth depends on which numbers those are and how the machine chooses among them.
 
 ::: sim
 The interlude's numbers are computed as the book is built, from `tools/book_figures/inta.py`, with Python's floats, which are binary64 numbers, `fractions.Fraction` for exact checks, and the arithmetic of `mathematics/quantity.py`. `inta.recipe_rows("0.1")` runs the recipe of the table in binary64, in exact fractions of the decimals 9.80665 and 0.1, and as enclosures; `inta.recipe_ratios("0.1")` gives the four quotients.
@@ -30,7 +30,7 @@ The interlude's numbers are computed as the book is built, from `tools/book_figu
 
 ## Numbers a machine can hold {#sec:binary64}
 
-We write numbers in base ten by place value: 9.80665 means 9 + 8/10 + 0/100 + 6/1000 + 6/10⁴ + 5/10⁵. A machine writes them in base two, each place worth half the place to its left, and it keeps only a fixed number of places. Rather than fix where the places start, it keeps a number in the form of a significand and a power of two, as a scientist writes 1.4960 × 10¹¹ m:
+We write numbers in base ten by place value: 9.80665 means 9 + 8/10 + 0/100 + 6/1000 + 6/10⁴ + 5/10⁵. A machine writes them in base two, each place worth half the place to its left, and it keeps only a fixed number of places. It keeps a number in the form of a significand and a power of two, so that the kept places start at the number's leading digit, as a scientist writes 1.4960 × 10¹¹ m:
 
 x = ± 1.f₁f₂…f₅₂ × 2^E.  {#eq:float}
 
@@ -46,7 +46,7 @@ Between two neighbouring powers of two the binary64 numbers are evenly spaced. I
 
 ulp(x) = 2^{E−52}  for  2^E ≤ |x| < 2^{E+1}.  {#eq:ulp}
 
-At 1 the spacing is 2⁻⁵² = 2.2 × 10⁻¹⁶; at 2 it doubles, and at ½ it halves. Relative to the size of the numbers it stays between 2⁻⁵³ and 2⁻⁵² ({{ref:fig:spacing}}). Half the smaller of these, u = 2⁻⁵³ = 1.11 × 10⁻¹⁶, is the {{index:unit roundoff}}unit roundoff, and it recurs below.
+At 1 the spacing is 2⁻⁵² = 2.2 × 10⁻¹⁶; at 2 it doubles, and at ½ it halves. Relative to the size of the numbers it stays between 2⁻⁵³ and 2⁻⁵² ({{ref:fig:spacing}}). Half the larger of these, u = 2⁻⁵³ = 1.11 × 10⁻¹⁶, is the {{index:unit roundoff}}unit roundoff, and it recurs below.
 
 ::: figure spacing
 {{svg:inta.spacing}}
@@ -69,7 +69,7 @@ The strategy is to find the power of two below 1/10, read off the spacing there,
 
 The same steps for the pull: 2³ ≤ 9.80665 < 2⁴, the spacing is 2⁻⁴⁹ = 1.776 × 10⁻¹⁵, 9.80665 is 5 520 653 160 719 109.3248 spacings, and the stored number, 5 520 653 160 719 109 spacings, lies below 9.80665 by 0.3248 of a spacing, 5.77 × 10⁻¹⁶ m/s².
 
-What this signifies is that the recipe's inputs were wrong before any arithmetic began, the beat by five parts in 10¹⁷ and the pull by six parts in 10¹⁷. When the machine prints 0.1 it prints the shortest decimal that names its stored number, not the number.
+What this signifies is that the recipe's inputs were wrong before any arithmetic began, the beat by five parts in 10¹⁷ and the pull by six parts in 10¹⁷. When the machine prints 0.1, it prints the shortest decimal that names its stored number.
 :::
 
 The spacing grows with the size of the numbers, and a fixed step can vanish against a large one. A position measured from the Sun is a number near the astronomical unit, defined since 2012 as exactly 149 597 870 700 m;[@iau2012b2, recommends 1] it is a whole number of metres below 2⁵³, so the machine holds it exactly.
@@ -97,7 +97,7 @@ Before 1985 each make of computer had its own format and its own rules for round
 
 ## Rounding to nearest {#sec:rounding}
 
-The standard fixes what an operation returns, not only how a number is stored. In David Goldberg's{{index:Goldberg, David}} account: "The IEEE standard requires that the result of addition, subtraction, multiplication and division be exactly rounded. That is, the result must be computed exactly and then rounded to the nearest floating-point number (using round to even)." The square root is held to the same rule.[@goldberg1991, "Operations"] We write fl(x) for the binary64 number nearest to the exact real x. When x lies exactly halfway between two of them, the tie goes to the one whose last digit f₅₂ is 0, the "even" one, so that ties are not all broken the same way.
+The standard also fixes what an operation returns. In David Goldberg's{{index:Goldberg, David}} account: "The IEEE standard requires that the result of addition, subtraction, multiplication and division be exactly rounded. That is, the result must be computed exactly and then rounded to the nearest floating-point number (using round to even)." The square root is held to the same rule.[@goldberg1991, "Operations"] We write fl(x) for the binary64 number nearest to the exact real x. When x lies exactly halfway between two of them, the tie goes to the one whose last digit f₅₂ is 0, the "even" one, so that ties are not all broken the same way.
 
 Two properties of fl carry every argument below:
 
@@ -108,7 +108,7 @@ And one bound measures what it costs. Let 2ᴱ ≤ |x| < 2ᴱ⁺¹. The two bina
 
 |fl(x) − x| ≤ ½ ulp(x) = 2^{E−53} ≤ 2⁻⁵³ |x| = u |x|.  {#eq:one-rounding}
 
-The last step uses 2ᴱ ≤ |x|. A single operation therefore moves its exact result by at most u of its size, about one part in 10¹⁶. The bound is relative to the result, not to the operands: in {{ref:ex:lost-step}} the error, 10 μm, is the whole of the smaller operand, and still only 6.7 × 10⁻¹⁷ of the sum.
+The last step uses 2ᴱ ≤ |x|. A single operation therefore moves its exact result by at most u of its size, about one part in 10¹⁶. The bound is relative to the result: in {{ref:ex:lost-step}} the error, 10 μm, is the whole of the smaller operand, and still only 6.7 × 10⁻¹⁷ of the sum.
 
 A machine adds two binary64 numbers in four steps:
 
@@ -161,14 +161,14 @@ The error of a sum rounded to nearest is a number the machine can hold, so it ca
 The idea of the proof: the error is never larger than the smaller operand, and it is made of the same small units that operand is made of.
 
 ::: proof The error of a sum is a binary64 number
-Every binary64 number is a whole multiple of the spacing where it lies, and the spacing never shrinks as numbers grow. Call the spacing at b its quantum, q. Take |a| ≥ |b|.
+Every binary64 number is a whole multiple of the spacing where it lies, and the spacing never shrinks as numbers grow. Write q for the spacing at b, and take |a| ≥ |b|.
 
 1. The error is no larger than b. Since a is a binary64 number and s is the nearest one to a + b, |a + b − s| ≤ |a + b − a| = |b|.
 2. If a and b have opposite signs and |b| ≥ |a|/2, the sum a + b is itself a binary64 number (by Sterbenz's lemma, below), so s = a + b and r = 0.
 3. Otherwise |a + b| ≥ |b|, so |s| ≥ |b| by the order property of fl, and the spacings at a and at s are at least q. Then a, b and s are all whole multiples of q, and so is r = a + b − s.
 4. A whole multiple of q no larger than |b| in size needs no more binary digits than b has, so it is a binary64 number.
 
-Sterbenz's lemma: if b/2 ≤ a ≤ 2b, with a and b binary64 numbers, then a − b is a binary64 number, so the machine's subtraction is exact. Take 0 < b ≤ a ≤ 2b. Both a and b are whole multiples of the quantum of b, since a ≥ b; so is a − b; and 0 ≤ a − b ≤ b. A whole multiple of the quantum of b between 0 and b is a binary64 number, by the argument of step 4. Pat Sterbenz{{index:Sterbenz, Pat H.}} proved it as Theorem 4.3.1 of his *Floating-Point Computation* of 1974.[@sterbenz1974floating, 138; @goldberg1991, Theorem 11]
+Sterbenz's lemma: if b/2 ≤ a ≤ 2b, with a and b binary64 numbers, then a − b is a binary64 number, so the machine's subtraction is exact. Take 0 < b ≤ a ≤ 2b. Both a and b are whole multiples of the spacing at b, since a ≥ b; so is a − b; and 0 ≤ a − b ≤ b. A whole multiple of the spacing at b between 0 and b is a binary64 number, by the argument of step 4. Pat Sterbenz{{index:Sterbenz, Pat H.}} proved it as Theorem 4.3.1 of his *Floating-Point Computation* of 1974.[@sterbenz1974floating, 138; @goldberg1991, Theorem 11]
 :::
 
 T. J. Dekker{{index:Dekker, T. J.}} of the Mathematical Centre in Amsterdam found two more operations that compute r. His paper in *Numerische Mathematik*, received on 26 July 1971, sought to compute in twice the precision a machine offers with only its own floating-point operations, and he named its purpose: "the calculation of the doublelength scalar product of two vectors of singlelength floating-point numbers".[@dekker1971, 224–225] He wrote his methods in ALGOL 60.
@@ -323,8 +323,17 @@ before counting the roundings of the speed, which the distance inherits. The act
 
 ::: figure stepped
 {{svg:inta.stepped_fall_rounding}}
-The rounding of a fall stepped every millisecond, against the intervals that hold it, on a logarithmic scale of metres. The dots are the error of the recipe run in binary64, against the recipe run in exact fractions; they rise to 3.6 × 10⁻¹² m at 4 s, and dip where the error changes sign near the 2400th beat. The blue line is the half-width of the enclosure of the exact recipe, always above the dots, {{eval:number(inta.recipe_errors("0.001", 4, 4000)[-1][2], 2)}} m at 4 s. The dotted staircase is half the spacing at the distance, the most one addition can lose. The open circles, at the four whole seconds, are the half-widths of the enclosures proven for the same fall in the Earth's real pull stepped by a general method, {{eval:number((inta.run_answer("fall_4")[2] - inta.run_answer("fall_4")[1]) / 2, 2)}} m at 4 s, some forty thousand times wider: there the error of the method, not of the arithmetic, sets the width.
+The rounding of a fall stepped every millisecond, against the intervals that hold it, on a logarithmic scale of metres. The dots are the error of the recipe run in binary64, against the recipe run in exact fractions; they rise to 3.6 × 10⁻¹² m at 4 s, and dip where the error changes sign near the 2400th beat. The blue line is the half-width of the enclosure of the exact recipe, always above the dots, {{eval:number(inta.recipe_errors("0.001", 4, 4000)[-1][2], 2)}} m at 4 s. The dotted staircase is half the spacing at the distance, the most one addition can lose. The open circles, at the four whole seconds, are the half-widths of the enclosures proven for the same fall in the Earth's real pull stepped by a general method, {{eval:number((inta.run_answer("fall_4")[2] - inta.run_answer("fall_4")[1]) / 2, 2)}} m at 4 s, some forty thousand times wider: there the error of the method sets the width.
 :::
+
+The loss can also be carried forward. William Kahan proposed in 1965 to keep, beside a running total, the error of its last addition, and to take it from the next term.[@kahan1965remarks; @goldberg1991, Theorem 8] With a total s and a carried correction c, starting at 0, each term x is added in four operations:
+
+1. y = fl(x − c), the term less what the last addition lost;
+2. t = fl(s + y), the new total;
+3. c = fl(fl(t − s) − y), what this addition lost, with its sign reversed: Fast2Sum's error, exact while the total is at least as large as the term;
+4. s = t.
+
+This is {{index:compensated summation}}compensated summation. Applied to the recipe's distance alone, it changes almost nothing: the distance at 4 s is still {{eval:number(inta.recipe_compensated(speed_too=False)[1], 2)}} m long, because the error is mostly inherited from the speed, itself a long sum of gains. Applied to both sums, the speed's and the distance's, it returns {{eval:repr(inta.recipe_compensated()[0])}} m, the binary64 number nearest the exact distance, {{eval:number(-inta.recipe_compensated()[1], 2)}} m below it, a third of a spacing. The compensated recipe is still a sequence of roundings, and only an enclosure proves where the exact value lies.
 
 Galileo's odd numbers are the sharpest check on all this, since they hold exactly for the law. From the recipe in binary64 at a millisecond the quotients of the four seconds' distances by the first are 1, 3.0000000000000075, 5.000000000000277 and 7.0000000000006315: the odd numbers, to the arithmetic's precision.
 
@@ -364,7 +373,7 @@ The terms left out are of order k² and (d/r₀)², below 10⁻¹⁰ for this fa
 Each enclosure of a quotient holds the value of equation {{num:eq:quotients}}: {{eval:number(inta.planet_check()[2][0], 10)}}, {{eval:number(inta.planet_check()[2][1], 10)}} and {{eval:number(inta.planet_check()[2][2], 10)}}. The first-second distance of equation {{num:eq:fall-growing}}, ½ g₀ (1 + k) = {{eval:repr(inta.planet_check()[3])}} m, lies inside the first enclosure. The quotients exceed 3, 5 and 7 by the growing pull and by nothing else the enclosures can see. The enclosure of the distance at 1 s is {{eval:number(inta.run_answer("fall_1")[2] - inta.run_answer("fall_1")[1], 2)}} m wide, against 5 × 10⁻¹³ m for the enclosure of the recipe's arithmetic at the same moment: the rest is the error the method of stepping declares for itself, which Interlude B takes up. The run takes {{eval:inta.run_record()["seconds"]}} s.
 :::
 
-The arithmetic of a machine, then, is known exactly. It holds the numbers of equation {{num:eq:float}}; it rounds each result to the nearest of them, by at most half a spacing; the error-free transformations recover what each rounding lost; and outward rounding carries an interval that holds the exact value through any sequence of operations. The fall's enclosures show that for a stepped motion this is the smaller part of the error. The larger part comes from replacing the motion by steps, and it depends on the law and on the method, not on the number format.
+For a stepped motion, then, the arithmetic is the smaller part of the error, and the part that is known exactly. The larger part comes from replacing the motion by steps, and it depends on the law and on the method of stepping.
 
 ## Problems
 
