@@ -1,5 +1,8 @@
 scene "Mars in retrograde, 1580"
   description "The Sun, the Earth-Moon barycentre, Mars and Jupiter under their mutual gravitation from JPL's states of 1 August 1580: Mars's direction seen from the Earth turns back for a stretch, and the run finds the two stations from the sign of the line of sight's turning."
+  zoom Earth Mars
+  link Earth Mars
+  view plane
   no_evidence "a check beside the run: Horizons DE441 gives the stations (the same laws, fitted to observation); Tycho's own record of 1580-81 is in the opposition table"
 
 # Start values: JPL Horizons API 1.2, DE441, vector table, centre 500@0, ecliptic of J2000, TDB,
@@ -10,6 +13,7 @@ axes 2
 step 86400 s
 integrator velocity_verlet
 gravitation on
+frame Earth
 
 body Sun
   gm 1.327124400e+20 m^3/s^2
@@ -48,4 +52,5 @@ let station_1_day = 6177600 s +- 43200 s
 let station_2_day = 12571200 s +- 43200 s
 compare (atan2(Mars.y - Earth.y, Mars.x - Earth.x)).time max with station_1_day as "first station, 11 October 1580 (+- half a day)"
 compare (atan2(Mars.y - Earth.y, Mars.x - Earth.x)).time min with station_2_day as "second station, 24 December 1580 (+- half a day)"
+ask longitude = atan2(Mars.y - Earth.y, Mars.x - Earth.x) / 1 deg as "Mars's longitude seen from the Earth, degrees"
 ask retrograde_arc = ((atan2(Mars.y - Earth.y, Mars.x - Earth.x)) max - (atan2(Mars.y - Earth.y, Mars.x - Earth.x)) min) * 57.29577951308232 as "retrograde arc in degrees (17.4 expected)"

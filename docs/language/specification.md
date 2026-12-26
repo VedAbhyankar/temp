@@ -440,6 +440,22 @@ record (rule 6.6.3).
 the negative x axis or hold the origin (E406). With the scan it reads an angle between three bodies: the direction
 of Mars seen from the Earth is `atan2(Mars.y - Earth.y, Mars.x - Earth.x)`, and its turning points are the stations.
 
+6.6.8 `series`. `ask [NAME =] EXPR [as STRING]`, where EXPR reads an axis of a body with no moment and holds no `at`,
+`max` or `min`: the expression as a function of time. The run reads it at the ends of its steps, at most 720 of them,
+evenly taken. The answer is the list of readings, an estimate; `run` prints their count, their least and their
+greatest. The sandbox plots it against time under the view; the series of one `as` title share one panel, one curve
+each, named by NAME. An expression is one a scan reads (rule 6.6.6), so it reads the parts of an action world too
+(their places, rule 6.6.3a).
+
+6.7.2 The header's view lines. They make no Scene call and change no number; they say what the sandbox shows.
+`view vertical | horizontal | plane | solid | front | systems` chooses the view (`front`: a scene of three axes seen
+face on, the x-y plane). `follow BODY` chooses the body of the readings. `show WORD, ...` draws vectors and panels;
+`show system` gives an action world's drawing the whole view. `zoom BODY ...` fits the view to the places those bodies
+take over the whole run; a body outside the view is marked and named at the edge. `link A B [C D ...]` draws a dashed
+line between each pair of bodies (a line of sight, a beam, a thread). Each name is a declared body (E305, E306); `zoom`
+takes at least one and `link` takes pairs (E413). The statement `frame BODY` (Tier 2, A2.20) reads the scene from that
+body, and the view draws it so: the motions and paths as seen from the Earth are `frame Earth`.
+
 ## 7. Derived forms
 
 7.1 A derived form is a part (rule 6.1.4) that holds only core statements. It has no engine code. The engine gets new

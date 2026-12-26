@@ -1,5 +1,8 @@
 scene "The half Moon and the Sun's distance"
   description "The Sun, the Earth and the Moon under their mutual gravitation from JPL's states of 7 January 1610. At each quarter the Sun, Moon and Earth make a right angle at the Moon, and Aristarchus put the angle at the Earth at 87 degrees. The run finds the moment the Moon is half lit and reads the angle at the Earth there."
+  zoom Earth Moon
+  link Earth Moon Moon Sun
+  view front
   no_evidence "a check beside the run: with a right angle at the Moon the angle at the Earth is acos(Moon distance / Sun distance); the Moon's distance 356371 to 406700 km (perigee, apogee) and the Earth-Sun distance 147.1 to 152.1 million km bound it to 89.84 to 89.87 degrees; Aristarchus' 87 degrees is outside it"
 
 # Start values: JPL Horizons API 1.2, DE441, vector table, centre 500@0, ecliptic of J2000, TDB, 1610-Jan-07 00:00
@@ -10,6 +13,7 @@ axes 3
 step 7200 s
 integrator velocity_verlet
 gravitation on
+frame Earth
 
 body Sun
   gm 1.327124400e+20 m^3/s^2
@@ -33,6 +37,11 @@ stop at 1209600 s
 ask quarter_time = (((((Sun.x - Moon.x) * (Earth.x - Moon.x) + (Sun.y - Moon.y) * (Earth.y - Moon.y) + (Sun.z - Moon.z) * (Earth.z - Moon.z)) / (sqrt((Sun.x - Moon.x)^2 + (Sun.y - Moon.y)^2 + (Sun.z - Moon.z)^2) * sqrt((Earth.x - Moon.x)^2 + (Earth.y - Moon.y)^2 + (Earth.z - Moon.z)^2))))^2).time min
 ask cos_angle_at_moon_at_quarter = (((((Sun.x - Moon.x) * (Earth.x - Moon.x) + (Sun.y - Moon.y) * (Earth.y - Moon.y) + (Sun.z - Moon.z) * (Earth.z - Moon.z)) / (sqrt((Sun.x - Moon.x)^2 + (Sun.y - Moon.y)^2 + (Sun.z - Moon.z)^2) * sqrt((Earth.x - Moon.x)^2 + (Earth.y - Moon.y)^2 + (Earth.z - Moon.z)^2))))^2) min
 ask angle_at_earth_at_quarter_deg = value_at_min(((((Sun.x - Moon.x) * (Earth.x - Moon.x) + (Sun.y - Moon.y) * (Earth.y - Moon.y) + (Sun.z - Moon.z) * (Earth.z - Moon.z)) / (sqrt((Sun.x - Moon.x)^2 + (Sun.y - Moon.y)^2 + (Sun.z - Moon.z)^2) * sqrt((Earth.x - Moon.x)^2 + (Earth.y - Moon.y)^2 + (Earth.z - Moon.z)^2))))^2, (atan2(sqrt((((Sun.x - Earth.x) * (Moon.y - Earth.y) - (Sun.y - Earth.y) * (Moon.x - Earth.x))^2 + ((Sun.y - Earth.y) * (Moon.z - Earth.z) - (Sun.z - Earth.z) * (Moon.y - Earth.y))^2 + ((Sun.z - Earth.z) * (Moon.x - Earth.x) - (Sun.x - Earth.x) * (Moon.z - Earth.z))^2)), ((Sun.x - Earth.x) * (Moon.x - Earth.x) + (Sun.y - Earth.y) * (Moon.y - Earth.y) + (Sun.z - Earth.z) * (Moon.z - Earth.z))) / 1 rad * 57.29577951308232))
+
+# The view's curves: the two angles of the triangle, and the lit fraction (1 + cos i) / 2 of the angle i at the Moon.
+ask at_Moon = atan2(sqrt(((Sun.x - Moon.x) * (Earth.y - Moon.y) - (Sun.y - Moon.y) * (Earth.x - Moon.x))^2 + ((Sun.y - Moon.y) * (Earth.z - Moon.z) - (Sun.z - Moon.z) * (Earth.y - Moon.y))^2 + ((Sun.z - Moon.z) * (Earth.x - Moon.x) - (Sun.x - Moon.x) * (Earth.z - Moon.z))^2), (Sun.x - Moon.x) * (Earth.x - Moon.x) + (Sun.y - Moon.y) * (Earth.y - Moon.y) + (Sun.z - Moon.z) * (Earth.z - Moon.z)) / 1 deg as "angles of the triangle Sun, Earth, Moon, degrees"
+ask at_Earth = atan2(sqrt(((Sun.x - Earth.x) * (Moon.y - Earth.y) - (Sun.y - Earth.y) * (Moon.x - Earth.x))^2 + ((Sun.y - Earth.y) * (Moon.z - Earth.z) - (Sun.z - Earth.z) * (Moon.y - Earth.y))^2 + ((Sun.z - Earth.z) * (Moon.x - Earth.x) - (Sun.x - Earth.x) * (Moon.z - Earth.z))^2), (Sun.x - Earth.x) * (Moon.x - Earth.x) + (Sun.y - Earth.y) * (Moon.y - Earth.y) + (Sun.z - Earth.z) * (Moon.z - Earth.z)) / 1 deg as "angles of the triangle Sun, Earth, Moon, degrees"
+ask lit_fraction = (1 + ((Sun.x - Moon.x) * (Earth.x - Moon.x) + (Sun.y - Moon.y) * (Earth.y - Moon.y) + (Sun.z - Moon.z) * (Earth.z - Moon.z)) / (sqrt((Sun.x - Moon.x)^2 + (Sun.y - Moon.y)^2 + (Sun.z - Moon.z)^2) * sqrt((Earth.x - Moon.x)^2 + (Earth.y - Moon.y)^2 + (Earth.z - Moon.z)^2))) / 2 as "lit fraction of the Moon seen from the Earth"
 
 # The checks beside the run.
 let right_angle_bounds = hull(89.84, 89.87)
