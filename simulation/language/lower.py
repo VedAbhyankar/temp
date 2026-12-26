@@ -548,6 +548,11 @@ class _Lowering:
                                                    "axis": F.Word(axis)})
         if sample is None:
             raise NotLowered(f"{span}: a reading with no moment and no extreme is not answered yet (W6)")
+        if words in ([], ["v"]) and self._is_coordinate(name):
+            # rule 6.6.3a: a coordinate of an action world (`along at 2 s`) or its rate (`along.v at 2 s`)
+            return self._axis_reading(name, "v" if words else "x", "x", sample, span)
+        if not words:  # rule 6.6.3a: a body's place at a moment, `Ball at 2 s`, the vector of its axes
+            return self._vector_reading(name, "x", sample, span)
         if len(words) == 1 and words[0] in ("v", "a"):
             return self._vector_reading(name, words[0], sample, span)
         if len(words) == 1 and words[0] in ("x", "y", "z"):
@@ -557,6 +562,16 @@ class _Lowering:
         else:
             raise NotLowered(f"{span}: a reading with no axis, such as a vector, is not answered yet")
         return self._axis_reading(name, role, axis, sample, span)
+
+    def _is_coordinate(self, name) -> bool:
+        """Whether a name is a `coordinate` row's (an action world's generalized coordinate, rule 6.6.3a)."""
+        for st in self.statements:
+            alt = st.alternative
+            if isinstance(alt, S.Construct) and alt.word.text == "coordinate":
+                first = next((i for i in alt.phrase.items if i.word is not None), None)
+                if first is not None and first.word.text == name:
+                    return True
+        return False
 
     def _is_field(self, name) -> bool:
         """Whether a name is a `field` row's (annex C)."""
@@ -606,6 +621,9 @@ class _Lowering:
             return F.Question("at", span, None, {**args, "event": F.Reference("watch", moment.primary.name.text)})
         postfix_time = S.Postfix(primary=moment.primary, reading=moment.reading, sample=None, comments=(),
                                  span=moment.span)
+        if _reads(statements._as_expr(postfix_time)):  # rule 6.6.3b: a moment read from the run, `(first.time * 2)`
+            return F.Question("at", span, None, {**args, "time": _scalar(self._expr_question(
+                statements._as_expr(postfix_time)))})
         outcome = evaluate.expression(statements._as_expr(postfix_time), file=self.file, sources=self.sources,
                                       env=self.env)
         return F.Question("at", span, None, {**args, "time": self._value(outcome)})

@@ -135,11 +135,11 @@ Hold the ring still and move the magnet. The charges of the ring are at rest, so
 
 ∮_C E · dl = −∫_S ∂B/∂t · dA.  {#eq:faraday-integral}
 
-Stokes's theorem ({{ref:sec:9/curl}}) turns the left side into ∫_S (curl E) · dA. The two integrals agree for every surface S bounded by every circuit C, and a continuous function whose integral over every small patch vanishes is zero, so at each point
+Stokes's theorem turns the left side into ∫_S (curl E) · dA. The two integrals agree for every surface S bounded by every circuit C, and a continuous function whose integral over every small patch vanishes is zero, so at each point
 
 curl E = −∂B/∂t,  {#eq:faraday-curl}
 
-Faraday's law in the form Maxwell{{index:Maxwell, James Clerk}} gave it, a statement about the field at each point and each instant with no wire in it. The ring only detects the field: it is there whether a conductor is present or not. Its curl is not zero, so it has no potential ({{ref:sec:9/curl}}): the work done on a charge carried round a closed path is −dΦ/dt through that path, and a charge can gain energy round and round, which no static field allows. Its source is the changing magnetic field and no charge.
+Faraday's law in the form Maxwell{{index:Maxwell, James Clerk}} gave it, a statement about the field at each point and each instant with no wire in it. The ring only detects the field: it is there whether a conductor is present or not. Its curl is not zero, so it has no potential, since a field has one only where its curl is zero: the work done on a charge carried round a closed path is −dΦ/dt through that path, and a charge can gain energy round and round, which no static field allows. Its source is the changing magnetic field and no charge.
 
 The simplest field of this kind is that of a long solenoid whose uniform field B inside, along its axis, changes at the rate Ḃ. By the symmetry about the axis the electric field circles it with a size E(r) at the distance r, and {{ref:eq:faraday-integral}} round a circle of radius r gives 2πr E = −πr² Ḃ inside the solenoid's radius R, and 2πr E = −πR² Ḃ outside it:
 

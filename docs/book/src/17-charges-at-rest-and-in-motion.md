@@ -96,7 +96,7 @@ F₁₂ = k q₁ q₂ (x₁ − x₂)/|x₁ − x₂|³,  k = 1/(4π ε₀),  {#
 
 the force on the first, equal and opposite to the force on the second and along the line between them. A {{define:electric charge|charge}} is a property of a body like its mass, a number of coulombs of either sign (A11.1); two pieces of rubbed amber repel, a piece of amber and a piece of rubbed glass attract, and so like charges repel. The coulomb is an ampere second, the ampere a base unit beside the metre, the second and the kilogram. The constants are fixed once (A11.2): since 2019 the speed of light c and the elementary charge e are exact, and the magnetic constant μ₀ = 1.25663706212(19) × 10⁻⁶ N/A² is measured.[@tiesinga2021codata] The engine derives k = (μ₀/4π) c² = 8.98755 × 10⁹ N m²/C², with a range of 4.1 N m²/C² from μ₀'s, and ε₀ = 1/(μ₀ c²).
 
-Equation {{num:eq:coulomb}} is {{define:Coulomb's law}}, and it has the form of Newton's{{index:Newton, Isaac}} gravitation with two changes: charges come in two signs, and like charges repel. Gauss's law of {{ref:ch:9}} applies to it unchanged: the flux of the field through a closed surface is the charge inside over ε₀, and the inverse square is what makes the flux through a sphere the same at every radius. Between two protons the electric force is k e²/(G m_p²) = 1.2356 × 10³⁶ times the gravitational one; matter holds together electrically, and gravitation rules the heavens only because matter in bulk is neutral.
+Equation {{num:eq:coulomb}} is {{define:Coulomb's law}}, and it has the form of Newton's{{index:Newton, Isaac}} gravitation with two changes: charges come in two signs, and like charges repel. Gauss's law for gravitation applies to it unchanged: the flux of the field through a closed surface is the charge inside over ε₀, and the inverse square is what makes the flux through a sphere the same at every radius. Between two protons the electric force is k e²/(G m_p²) = 1.2356 × 10³⁶ times the gravitational one; matter holds together electrically, and gravitation rules the heavens only because matter in bulk is neutral.
 
 The {{define:electric field}} at a place is the force a small test charge at rest there would feel, per coulomb,
 
@@ -124,7 +124,7 @@ A static E has no curl. Its circulation round a closed loop is the work done car
 
 E = −∇φ,  φ(x) = Σ_i k q_i / |x − x_i|,  {#eq:potential}
 
-the {{define:electric potential}} φ in volts, joules per coulomb. The engine takes the gradient by the dual numbers of {{ref:ch:9}}, exactly within its range (A11.5). [Lines that leave + and end on −](preset:DIPOLE_FIELD_LINES) sets +1 nC and −1 nC 0.2 m apart. At the midpoint the two fields point the same way, from + toward −, and add: 2 k q/(0.1 m)² = 1797.51 V/m. {{ref:fig:dipole}} draws the lines of E and the curves of equal φ.
+the {{define:electric potential}} φ in volts, joules per coulomb. The engine takes the gradient by dual numbers, exactly within its range (A11.5). [Lines that leave + and end on −](preset:DIPOLE_FIELD_LINES) sets +1 nC and −1 nC 0.2 m apart. At the midpoint the two fields point the same way, from + toward −, and add: 2 k q/(0.1 m)² = 1797.51 V/m. {{ref:fig:dipole}} draws the lines of E and the curves of equal φ.
 
 ::: figure dipole
 {{svg:ch17.dipole_map}}

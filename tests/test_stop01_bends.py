@@ -206,3 +206,56 @@ def test_coupled_axes_shorten_the_range_by_the_closed_forms_amount_and_ours_is_u
     scene.set_axes(2)
     with pytest.raises(ValueError, match="A1.5"):
         scene.bend("A1.5", decimal("0.1", METRE))  # a coupling is a rate, per second
+
+
+def test_coupled_axes_act_on_a_body_with_a_mass_and_a_step_that_knows_no_coupling_refuses_the_bend():
+    """A1.5 bent: the coupling is an acceleration of the space, so a 2 kg body pushed by (0, -19.64) N lands where
+    a body with no mass given (0, -9.82) m/s^2 lands; under the World's integrator the bend is refused, not ignored."""
+    from physics.kinematics.rate_law import PER_SECOND
+    from mathematics.vector import Vector2 as V2
+    from mathematics.units_dynamics import KILOGRAM, NEWTON
+
+    def landing(massive, integrator=None):
+        scene = _Scene()
+        scene.set_axes(2)
+        scene.set_step_size(decimal("0.001", SECOND))
+        scene.bend("A1.5", decimal("0.1", PER_SECOND))
+        speed = decimal("14.142135623730951", METRE_PER_SECOND)
+        x, v = V2(0.0 * METRE, 0.0 * METRE), V2(speed, speed)
+        if massive:
+            ball = scene.add_body("Ball", x=x, v=v, mass=2.0 * KILOGRAM)
+            scene.set_force(ball.id, "push", V2(0.0 * NEWTON, -19.64044 * NEWTON))
+        else:
+            ball = scene.add_object("Ball", x=x, v=v,
+                                    a=V2(0.0 * METRE_PER_SECOND_SQUARED, -9.82022 * METRE_PER_SECOND_SQUARED))
+        if integrator:
+            scene.set_integrator(integrator)
+        scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE, axis=1))
+        assert scene.run()
+        return scene.time.value, ball.particle.x.components[0].value
+
+    given_t, given_x = landing(False)
+    massive_t, massive_x = landing(True)
+    assert massive_t == given_t
+    assert massive_x == pytest.approx(given_x, rel=1e-9)
+    assert massive_x < 14.142135623730951 * given_t - 1.0  # the coupling shortened the range
+    with pytest.raises(ValueError, match="A1.5"):
+        landing(True, "velocity verlet")
+
+
+def test_coupled_axes_act_on_the_action_step_of_bodies_with_a_mass_in_the_earths_pull():
+    """A1.5 bent in the language's general path: a 1 kg and a 1000 kg ball land together, 38.77 m out, where the
+    body given its acceleration lands at 38.777 m (A_WORLD_WHERE_THE_AXES_TALK) and ours at 40.732 m."""
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    out = subprocess.run([sys.executable, "tools/world.py", "run",
+                          "worlds/tier2/A_WORLD_WHERE_THE_AXES_TALK_WITH_MASSES.scene"],
+                         cwd=root, capture_output=True, text=True, timeout=600)
+    assert out.returncode == 0, out.stdout + out.stderr
+    answers = [line.split() for line in out.stdout.splitlines() if line.startswith("#")]
+    light, heavy = (float(a[1]) for a in answers)
+    assert light == heavy
+    assert light == pytest.approx(38.777, abs=0.02)

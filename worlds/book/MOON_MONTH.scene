@@ -1,0 +1,31 @@
+scene "The Moon through a month, the Sun's pull included"
+  description "The Sun, the Earth and the Moon under their mutual gravitation from JPL's states of 7 January 1610, run for 27.8 days, a little more than a sidereal month. The run gives the Moon's distance through the month, its sidereal period, and its fall toward the Earth in each minute, from which the mean over the month; beside it the Earth's pull alone at the same places, whose excess over the fall is the Sun's mean pull away from the Earth (Principia, Book III, Prop. III, Cor.)."
+  no_evidence "a check beside the run: Newton's 60 Earth radii, 27 d 7 h 43 min, 15 1/12 Paris feet in a minute and the ratio 178 29/40 to 177 29/40 (Principia, Book III, Props. III and IV); the modern semi-major axis 384400 km and sidereal month 27.3217 d (NASA's Moon fact sheet)"
+
+# Start values: JPL Horizons API 1.2, DE441, vector table, centre 500@0, ecliptic of J2000, TDB, 1610-Jan-07 00:00
+# (JD 2309106.5): the Sun (10), the Earth's centre (399) and the Moon (301), as printed in worlds/book/HALF_MOON.scene.
+# Here every place is taken from the Earth's centre and every velocity from the Earth's velocity at the start: a shift
+# of origin and a uniform motion added to every body, which leave the law of motion as it is (the Laws, Cor. V) and keep
+# the numbers small enough that a millimetre of fall is not lost in the rounding of a place 1.5e11 m from the origin.
+# Masses: GM of Park et al. 2021 (AJ 161, 105), Table 2 (Sun 1.327124400e20, Earth 3.986004355e14, Moon
+# 4.902800118e12 m^3/s^2), divided by the G of CODATA 2018, 6.6743e-11 m^3/(kg s^2), the G the action carries.
+tier 10
+axes 3
+step 600 s
+theory newtonian
+gravitation on
+
+body Sun
+  mass 1.988409870698051e30 kg
+  place (55417913547.763794 m, -136272149773.95724 m, -117730975.72278324 m)
+  velocity (28074.475472863032 m/s, 11325.65325618841 m/s, 12.898383689576185 m/s)
+body Earth
+  mass 5.972168399682365e24 kg
+  place (0 m, 0 m, 0 m)
+  velocity (0 m/s, 0 m/s, 0 m/s)
+body Moon
+  mass 7.345789248310685e22 kg
+  place (78254404.02628326 m, 353943726.7073059 m, -19173692.707143694 m)
+  velocity (-1055.2574671513394 m/s, 230.95214549972843 m/s, 81.72253067815305 m/s)
+
+stop at 2400000 s

@@ -190,3 +190,13 @@ def inside_sphere():
     body.append(text(frame.x(1.9), frame.y(3.6), "G M / r²", "middle", "truth", 11))
     body.append(text(frame.x(1) + 4, frame.y(10.2), "the surface, 9.82 m/s²", "start", "ink-2", 10))
     return svg(560, 290, "The field of a uniform Earth inside and outside", "".join(body))
+
+# Chapter 9 of the rewrite, "Newton's laws": drawn in part1_newton.py.
+from book_figures.part1_newton import (  # noqa: E402,F401
+    apparatus,
+    collisions,
+    lemma2,
+    lemma7,
+    pendulums,
+    turntable,
+)

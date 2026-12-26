@@ -1,0 +1,42 @@
+scene "Four bodies under four central forces: equal areas for all, a closed ellipse for two"
+  description "Four bodies of 1 kg about one fixed centre, each pulled toward it by its own law and by nothing else. Kepler is pulled as the inverse square of its distance, Hooke in proportion to its distance, and Apse and Apse2 as the power 2 4/243 of the distance inversely, the law Newton tried on the Moon's apsides (Principia, Book I, Prop. 45, Cor. 1). The three laws pull alike at 4e8 m, where every body starts. Kepler, Hooke and Apse start with one velocity; Apse2 starts nearly on a circle. The run gives, for each body, the area its radius sweeps in each step, its nearest and farthest distances, and the angle between successive nearest points."
+  no_evidence "a check beside the run: Book I, Prop. 1 (equal areas for any central force), Prop. 10 (an ellipse about its centre for a force as the distance), Prop. 11 (an ellipse about its focus for the inverse square) and Prop. 45 (the apsides advance for any other power; 181.5 degrees from apsis to apsis for the power 2 4/243 on a nearly circular orbit)"
+
+# The centre has the Earth's GM, 3.986004418e14 m^3/s^2 (IERS 2010); the scale is the Moon's. Each potential is chosen
+# so that its pull at r0 = 4e8 m is GM/r0^2 per kilogram: the inverse square -GM m/r, the proportional pull
+# (GM m/(2 r0^3)) r^2, and the power 2 + e with e = 4/243, -GM m r0^e/((1 + e) r^(1 + e)), written with exp and log.
+tier 10
+axes 2
+step 1000 s
+theory newtonian
+
+let gm = 3.986004418e14 m^3/s^2
+let r0 = 400000000 m
+let e = 4 / 243
+
+anchor Centre
+  place (0 m, 0 m)
+
+body Kepler
+  mass 1 kg
+  place (400000000 m, 0 m)
+  velocity (0 m/s, 773.2403654103942 m/s)
+body Hooke
+  mass 1 kg
+  place (400000000 m, 0 m)
+  velocity (0 m/s, 773.2403654103942 m/s)
+body Apse
+  mass 1 kg
+  place (400000000 m, 0 m)
+  velocity (0 m/s, 773.2403654103942 m/s)
+body Apse2
+  mass 1 kg
+  place (400000000 m, 0 m)
+  velocity (0 m/s, 972.972789586122 m/s)
+
+potential inverse_square = -1 * gm * 1 kg / distance(Kepler, Centre)
+potential proportional = gm * 1 kg / (2 * r0) * (distance(Hooke, Centre) / r0)^2
+potential apse = -1 * gm * 1 kg / ((1 + e) * distance(Apse, Centre)) * exp(-1 * e * log(distance(Apse, Centre) / r0))
+potential apse2 = -1 * gm * 1 kg / ((1 + e) * distance(Apse2, Centre)) * exp(-1 * e * log(distance(Apse2, Centre) / r0))
+
+stop at 6100000 s

@@ -1,0 +1,57 @@
+scene "Newton's collision pendulums: a ball of wool falling through a chord of 9 feet strikes an equal ball at rest"
+  description "The Scholium to the laws of motion: two equal balls of wool, 0.05 m in radius and 0.157 kg, hang on threads of 10 English feet, 3.048 m, their pivots 0.1 m apart so that they touch at the bottom. The striker is let go from rest on the left where the chord of its arc to the lowest point is 9 feet; the struck ball hangs at rest. The balls press each other through a stiff spring of 20000 N/m that acts only while they overlap, softened over 0.5 mm as the smooth ramp (x + sqrt(x^2 + s^2))/2 of the overlap x, and lose relative motion to a friction of 14.574 kg/s that acts with it. The Earth pulls each ball from its centre with the engine's GM; the air resists each with R = 1/3 c |v|^3, c = 0.00221 kg/m. A third equal ball swings alone from the same chord, for Newton's correction for the air. The rebound chords give the parts of motion after the blow."
+  no_evidence "Newton's method with the program's own numbers: balls of wool as points with a contact spring and friction tuned near his ratio 5 to 9"
+
+tier 10
+
+axes 2
+step 0.00025 s
+theory newtonian
+
+let length = 3.048 m
+let top = 4 m
+let gm = 3.986004418e14 m^3/s^2
+let ball = 0.157 kg
+let air = 0.00221 kg/m
+let k = 20000 N/m
+let soft = 0.0005 m
+let friction = 14.574 kg/s
+let touch = 0.1 m
+let press = touch - distance(Striker, Struck)
+let overlap = 1 / 2 * (press + sqrt(press^2 + soft^2))
+let share = 1 / 2 * (1 + press / sqrt(press^2 + soft^2))
+
+anchor Centre
+  place (0 m, -6371008.8 m)
+
+coordinate a
+  start -0.9335306780945929 rad
+  rate 0.000000001 rad/s
+body Striker
+  mass 0.157 kg
+  place = (-0.05 m + length * sin(a), top - length * cos(a))
+potential a_weight = -1 * gm * ball / distance(Striker, Centre)
+dissipation a_air = 1 / 3 * air * norm(Striker.v)^3
+
+coordinate b
+  start 0 rad
+  rate 0.000000001 rad/s
+body Struck
+  mass 0.157 kg
+  place = (0.05 m + length * sin(b), top - length * cos(b))
+potential b_weight = -1 * gm * ball / distance(Struck, Centre)
+dissipation b_air = 1 / 3 * air * norm(Struck.v)^3
+
+potential contact = 1 / 2 * k * overlap^2
+dissipation blow = 1 / 2 * friction * share * dot(Striker.v - Struck.v, Striker.v - Struck.v)
+
+coordinate alone
+  start -0.9335306780945929 rad
+  rate 0.000000001 rad/s
+body Lone
+  mass 0.157 kg
+  place = (2 m + length * sin(alone), top - length * cos(alone))
+potential c_weight = -1 * gm * ball / distance(Lone, Centre)
+dissipation c_air = 1 / 3 * air * norm(Lone.v)^3
+
+stop at 3.8 s
