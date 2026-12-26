@@ -264,3 +264,51 @@ def speeds_and_area():
     body.append(text(frame.x(t1) + 4, frame.y(high) - 4, "strip", "start", PINK, 10.5))
     body.append(key(80, 44, [(BLUE, "cycloid"), (GREEN, "quarter circle"), (AMBER, "straight line")]))
     return svg(560, 330, "The beads' speeds against time; the area under the cycloid's speed is the distance it has gone", "".join(body))
+
+
+# --- Newton's curve ---------------------------------------------------------------------------------------
+
+
+def newton_curve():
+    """Newton's example x³ − a x² + a x y − y³ = 0 with a = 1 m: the line y = x and the ellipse
+    x² + x y + y² = a x, which together make it; at P on the ellipse (x = 0.5 m) the tangent of slope
+    (3x² − 2a x + a y)/(3y² − a x), the moment along it for ẋo = 0.25 m, and the curve's own point there."""
+    a = 1.0
+    frame = Frame(60, 20, 350, 420, (-0.1, 1.4), (-1.0, 0.8))
+    body = [frame.axes(ticks(0, 1.25, 0.25), ticks(-1.0, 0.75, 0.25), "x (m)", "y (m)")]
+    body.append(line(frame, [(-0.1, -0.1), (0.8, 0.8)], AMBER, 1.8))
+    # the ellipse x² + x y + y² = a x, as its two branches y = (−x ± √(4a x − 3x²))/2 for 0 ≤ x ≤ 4a/3
+    xs = [4 * a / 3 * (1 - math.cos(math.pi * k / 200)) / 2 for k in range(201)]  # crowded at the ends
+    upper = [(x, (-x + math.sqrt(max(0.0, 4 * a * x - 3 * x * x))) / 2) for x in xs]
+    lower = [(x, (-x - math.sqrt(max(0.0, 4 * a * x - 3 * x * x))) / 2) for x in xs]
+    body.append(line(frame, upper + lower[::-1], BLUE, 1.8))
+    x0 = 0.5
+    y0 = (-x0 + math.sqrt(4 * a * x0 - 3 * x0 * x0)) / 2
+    slope = (3 * x0 * x0 - 2 * a * x0 + a * y0) / (3 * y0 * y0 - a * x0)
+    body.append(line(frame, [(x0 - 0.45, y0 - 0.45 * slope), (x0 + 0.5, y0 + 0.5 * slope)], "ink-2", 1.1))
+    step = 0.25
+    x1 = x0 + step
+    y_tangent = y0 + slope * step
+    y_curve = (-x1 + math.sqrt(4 * a * x1 - 3 * x1 * x1)) / 2
+    body.append(segment(frame.x(x0), frame.y(y0), frame.x(x1), frame.y(y0), GREEN, 2.0))
+    body.append(segment(frame.x(x1), frame.y(y0), frame.x(x1), frame.y(y_tangent), GREEN, 2.0))
+    body.append(segment(frame.x(x1), frame.y(y_tangent), frame.x(x1), frame.y(y_curve), PINK, 2.4))
+    body.append(_dot(frame.x(x0), frame.y(y0)))
+    body.append(text(frame.x(x0) - 4, frame.y(y0) - 8, "P", "end", "ink", 12))
+    body.append(text(frame.x(x0 + step / 2), frame.y(y0) - 6, "ẋo", "middle", GREEN, 11))
+    body.append(text(frame.x(x1) + 5, frame.y((y0 + y_tangent) / 2) + 4, "ẏo", "start", GREEN, 11))
+    third = a / 3
+    for x, words, dx, dy, anchor in ((third, "(a/3, a/3)", -6, -6, "end"), (0.0, "(0, 0)", 8, 14, "start")):
+        body.append(_dot(frame.x(x), frame.y(x), "ink-2"))
+        body.append(text(frame.x(x) + dx, frame.y(x) + dy, words, anchor, "ink-2", 10))
+    body.append(key(250, 60, [(AMBER, "y = x"), (BLUE, "x² + x y + y² = a x")]))
+    return svg(440, 480, "Newton's curve: a line and an ellipse, with the tangent and the moment at a point", "".join(body))
+
+
+def newton_numbers():
+    a, x0 = 1.0, 0.5
+    y0 = (-x0 + math.sqrt(4 * a * x0 - 3 * x0 * x0)) / 2
+    slope = (3 * x0 * x0 - 2 * a * x0 + a * y0) / (3 * y0 * y0 - a * x0)
+    x1 = x0 + 0.25
+    y_curve = (-x1 + math.sqrt(4 * a * x1 - 3 * x1 * x1)) / 2
+    return {"y0": y0, "slope": slope, "rise_tangent": slope * 0.25, "rise_curve": y_curve - y0}

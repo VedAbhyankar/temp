@@ -58,9 +58,16 @@ The first problem of the treatise is to find the relation of the fluxions from t
 
 Equation {{num:eq:newton-example}} gives the ratio of the fluxions at every point of the curve,
 
-ẏ/ẋ = (3x² − 2a x + a y)/(3y² − a x),
+ẏ/ẋ = (3x² − 2a x + a y)/(3y² − a x),  {#eq:newton-slope}
 
-which is the slope of the tangent. Newton's rule in the treatise does the expansion once and for all: multiply each term by the exponent of each fluent in it and by that fluent's fluxion over the fluent itself, and add.[@newton1736fluxions, Problem I] For a single power it reads: the fluxion of xⁿ is n xⁿ⁻¹ ẋ.
+which is the slope of the tangent. The curve is less strange than it looks: its left side factors as (x − y)(x² + x y + y² − a x), so it is the line y = x together with the ellipse x² + x y + y² = a x, and equation {{num:eq:newton-slope}} gives the slope on either. On the line it gives 1. At the two points where the line crosses the ellipse, (0, 0) and (a/3, a/3), both the top and the bottom of the fraction are zero: two branches pass there, with two tangents, and the ratio of the fluxions alone cannot choose between them.
+
+::: figure newton-curve
+{{svg:ch11.newton_curve}}
+Newton's curve x³ − a x² + a x y − y³ = 0 with a = 1 m: the line y = x (amber) and the ellipse x² + x y + y² = a x (blue). At P on the ellipse, x = 0.5 m and y = 0.309017 m, the slope by equation {{num:eq:newton-slope}} is −0.276393. The moment ẋo = 0.25 m carries the point along the tangent by ẏo = −0.0691 m (green); the ellipse itself falls by 0.1112 m over the same step, and the difference (pink) is the part made of the terms in o² and o³ that Newton rejected, which shrinks faster than o.
+:::
+
+Newton's rule in the treatise does the expansion once and for all: multiply each term by the exponent of each fluent in it and by that fluent's fluxion over the fluent itself, and add.[@newton1736fluxions, Problem I] For a single power it reads: the fluxion of xⁿ is n xⁿ⁻¹ ẋ.
 
 Step 4 is where the method was open to attack. To divide by o, o must not be zero; to drop the terms that still hold it, o must be zero. Newton was aware of the difficulty and in the *Principia* replaced moments by "first and last ratios", the ratio of two vanishing quantities at the moment they vanish (Chapter 9). Cauchy's limit, in {{ref:sec:limit}}, gave the phrase an exact meaning.
 
