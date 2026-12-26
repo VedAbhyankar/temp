@@ -372,4 +372,6 @@ from book_figures.part1_gravity import (  # noqa: E402,F401
     prop1_polygon,
     prop6_measure,
     prop70_cones,
+    prop71_inverse_point,
+    shell_points,
 )

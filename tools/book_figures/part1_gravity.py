@@ -272,3 +272,93 @@ def apse_rosette():
         label = "inverse square" if name == "Kepler" else "power 2 4/243"
         body.append(text(x0, 335, f"{name}: pull {label}", "middle", "ink-2", 11))
     return svg(620, 350, "Four turns under the inverse square and under Newton's power for the Moon", "".join(body))
+
+
+def _arc(cx, cy, r, a0, a1, ink, width=1.2):
+    """An arc of a circle about the pixel point (cx, cy), from angle a0 to a1 (radians, counter-clockwise on the
+    page)."""
+    steps = 24
+    d = (a1 - a0 + math.pi) % (2 * math.pi) - math.pi  # the shorter way round
+    pts = [(cx + r * math.cos(a0 + d * k / steps), cy - r * math.sin(a0 + d * k / steps)) for k in range(steps + 1)]
+    return _path(pts, ink, width)
+
+
+def prop71_inverse_point():
+    """Proposition 71 by the cones of Proposition 70. A shell of radius 1 about S, the body P at SP = 1.8, the point
+    P' inside with SP' = 1/1.8; a point Q of the shell at 110 degrees from SP and a narrow cone from P' through Q,
+    half-angle 3 degrees. The triangles SP'Q and SQP are similar, so the angle SQP' equals the angle SPQ (both
+    marked) and QP' : QP = 1 : 1.8."""
+    R, D = 1.0, 1.8
+    to = _plane(230, 200, 140)
+    S, P, Pp = (0.0, 0.0), (D, 0.0), (R * R / D, 0.0)
+    q = math.radians(110)
+    Q = (R * math.cos(q), R * math.sin(q))
+    body = [_path([to(math.cos(math.radians(t)), math.sin(math.radians(t))) for t in range(0, 361, 2)], "ink-2", 1.6)]
+
+    def hit(angle):
+        ux, uy = math.cos(angle), math.sin(angle)
+        pb = Pp[0] * ux + Pp[1] * uy
+        t = -pb + math.sqrt(pb * pb - (Pp[0] ** 2 + Pp[1] ** 2 - R * R))
+        return (Pp[0] + t * ux, Pp[1] + t * uy)
+
+    toward = math.atan2(Q[1] - Pp[1], Q[0] - Pp[0])
+    half = math.radians(3)
+    body.append(_polygon([to(*Pp), to(*hit(toward - half)), to(*hit(toward + half))], BLUE, 0.2))
+    body.append(segment(*to(*S), *to(*P), "ink-3", 1.0))
+    body.append(segment(*to(*Q), *to(*P), PINK, 1.4))
+    body.append(segment(*to(*Q), *to(*S), "ink-3", 1.0, "4 3"))
+    body.append(segment(*to(*Q), *to(*Pp), BLUE, 1.4))
+    # the equal angles: SQP' at Q and SPQ at P
+    qx, qy = to(*Q)
+    a_qs = math.atan2(S[1] - Q[1], S[0] - Q[0])
+    a_qp = math.atan2(Pp[1] - Q[1], Pp[0] - Q[0])
+    body.append(_arc(qx, qy, 34, a_qs, a_qp, GREEN, 1.6))
+    px, py = to(*P)
+    a_ps = math.pi
+    a_pq = math.atan2(Q[1] - P[1], Q[0] - P[0])
+    body.append(_arc(px, py, 60, a_ps, a_pq, GREEN, 1.6))
+    for name, p, dx, dy, anchor in (("S", S, 0, 18, "middle"), ("P", P, 8, 5, "start"), ("P′", Pp, 0, 18, "middle"),
+                                    ("Q", Q, -6, -8, "end")):
+        x, y = to(*p)
+        body.append(_dot(x, y, 3.0))
+        body.append(text(x + dx, y + dy, name, anchor, "ink", 12))
+    qp, qpp = math.dist(Q, P), math.dist(Q, Pp)
+    body.append(text(500, 70, f"SP = {D}, SP′ = {R * R / D:.4f}", "start", "ink-2", 11))
+    body.append(text(500, 90, f"QP = {qp:.4f}", "start", PINK, 11))
+    body.append(text(500, 108, f"QP′ = {qpp:.4f}", "start", BLUE, 11))
+    body.append(text(500, 126, f"QP′ ÷ QP = {qpp / qp:.4f}", "start", "ink-2", 11))
+    body.append(text(500, 144, f"= SQ ÷ SP = {R / D:.4f}", "start", "ink-2", 11))
+    return svg(680, 340, "The inverse point P′ and the similar triangles of Proposition 71", "".join(body))
+
+
+def _sci(x):
+    """A number as m × 10ⁿ with two figures, in the book's way of writing it."""
+    n = math.floor(math.log10(abs(x)))
+    sup = str(n).translate(str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹"))
+    return f"{x / 10 ** n:.1f} × 10{sup}"
+
+
+def shell_points():
+    """SHELL_ATTRACTS_AS_POINT_162: the 162 points of the shell seen along an axis, the near hemisphere dark and
+    the far one pale, with the starting places of the outside and inside bodies projected on the same plane."""
+    from book_figures.part1_gravity_shell import DIRECTION, INSIDE, OUTSIDE, points
+
+    to = _plane(250, 175, 120)
+    body = [_path([to(math.cos(math.radians(t)), math.sin(math.radians(t))) for t in range(0, 361, 2)], "ink-3", 1.0)]
+    for x, y, z in points(2):
+        px, py = to(x, y)
+        body.append(_dot(px, py, 2.4 if z >= 0 else 1.8, "ink" if z >= 0 else "ink-3"))
+    for name, r, ink in (("outside", OUTSIDE, PINK), ("inside", INSIDE, BLUE)):
+        px, py = to(r * DIRECTION[0], r * DIRECTION[1])
+        body.append(_dot(px, py, 4.0, ink))
+        body.append(text(px + 8, py + 4, name, "start", ink, 11))
+    data = runs()
+    rows = [(n, data[f"SHELL_ATTRACTS_AS_POINT_{n}"]) for n in (42, 162)]
+    body.append(text(470, 60, "after 1 s:", "start", "ink-2", 11))
+    y = 80
+    for n, d in rows:
+        body.append(text(470, y, f"{n} points", "start", "ink", 11))
+        body.append(text(470, y + 16, f"outside ÷ twin − 1 = {_sci(d['outside_over_twin'] - 1)}", "start", PINK, 11))
+        body.append(text(470, y + 32, f"inside moved {d['Inside']['moved_m'] * 1000:.2f} mm", "start", BLUE, 11))
+        y += 58
+    return svg(680, 350, "A shell of 162 points, and the bodies outside and inside it", "".join(body))

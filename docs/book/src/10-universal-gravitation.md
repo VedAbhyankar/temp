@@ -261,7 +261,19 @@ Let S be the centre of the shell, P the body outside it at SP = D, and P′ the 
    G m σ × 4π R²/D² = G (4πR²σ) m/D² = G M m/D².
 :::
 
+::: figure prop71-inverse-point
+{{svg:ch10.prop71_inverse_point}}
+The construction of the proof, for a shell of radius 1 and a body P at 1.8 from the centre S. P′ lies on SP at 1/1.8 from S. For any point Q of the shell the triangles SP′Q and SQP are similar, so the two angles marked in green are equal and QP′ is to QP as 1 to 1.8 wherever Q is; the narrow cone from P′ through Q cuts the small area whose pull on P the proof follows.
+:::
+
 A uniform solid sphere is a nest of such shells, each pulling an outside body as a point at the common centre, and the whole sphere pulls in the same way (Proposition 74), and the same holds when the density changes from one shell to the next, as long as it is the same all round at each distance from the centre (Proposition 76).[@newton1726principia, bk. 1, props. 74 and 76] The Earth may be replaced by a point at its centre for a body anywhere outside it, the Sun for the planets, and each planet for its moons. The law of equation {{num:eq:newton-law}}, stated for bodies whose size is small beside their distance, holds without change for spheres at any distance at which they do not touch, with r the distance of their centres.
+
+Both propositions are about a smooth shell, whose matter is spread evenly over its surface. A shell built of separate points obeys them only in the limit of many points, and {{ref:fig:shell-points}} shows how near two such shells come: the pull outside is that of a point at the centre to a few parts in ten thousand, and the pull inside, at half the radius, is a thousandth of what a point at the centre would exert there or less.
+
+::: figure shell-points
+{{svg:ch10.shell_points}}
+A shell of radius 1 m and mass 10¹⁰ kg made of 162 equal point masses at the vertices of a geodesic sphere, seen along an axis, with the starting places of a body outside it at 2 m from the centre and one inside at 0.5 m. Let go from rest, the outside body falls in 1 s as a twin falls toward a single point of the whole mass, to 3.7 parts in 10⁴ (5.7 in 10⁴ for a shell of 42 points); the inside body moves 0.52 mm (1.05 mm for 42 points), where a point of the whole mass at the centre would have drawn it 1.33 m.
+:::
 
 ::: sim
 `worlds/book/SHELL_ATTRACTS_AS_POINT_42.scene` and `SHELL_ATTRACTS_AS_POINT_162.scene`, written by `tools/book_figures/part1_gravity_shell.py`, build a shell of radius 1 m and mass 10¹⁰ kg from 42 and from 162 equal point masses, fixed at the vertices of a geodesic sphere: the icosahedron, its triangles divided once or twice and the new vertices pushed out to the sphere. Three bodies of 1 kg are let go from rest: one outside the shell at 2 m from its centre, one inside at 0.5 m, both along a direction that passes through no vertex, and a twin of the outside body 2 m from a single point of the whole mass. Each body's potential energy is the sum of −G mᵢ m/rᵢ over the points that pull it, written term by term, so the world states nothing but Newton's law between pairs of points. The general solver steps it by the fourth-order Runge–Kutta rule at 0.01 s for 1 s.
