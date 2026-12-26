@@ -246,3 +246,14 @@ def sequential_impulses():
     body.append(text(x0, 70 + 18 * 7 + 8, f"top box after 10: {number(ten[3] * 1000, 3)} mm/s,", "start", "ink-2", 10))
     body.append(text(x0, 70 + 18 * 8 + 8, f"  {number(ten[4] * 1000, 3)} mrad/s", "start", "ink-2", 10))
     return svg(640, 290, "Sequential impulses converging on a stack of three boxes", "".join(body))
+
+
+# Chapter 11 of the rewrite, "The calculus": drawn in part2_calculus.py.
+from book_figures.part2_calculus import (  # noqa: E402,F401
+    brachistochrone,
+    characteristic_triangle,
+    epsilon_delta,
+    refraction,
+    taylor_rows,
+    taylor_sine,
+)
