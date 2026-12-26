@@ -11,13 +11,24 @@ import json
 import math
 from pathlib import Path
 
-from book_figures.ch0_marks import SERIES, Frame, colour, dots, key, line, segment, svg, text, ticks
+from book_figures.ch0_marks import (
+    SERIES,
+    Frame,
+    colour,
+    dots,
+    key,
+    line,
+    segment,
+    svg,
+    text,
+    ticks,
+)
 
 RUNS = Path(__file__).with_name("part1_newton_runs.json")
 BLUE, PINK, GREEN, AMBER = SERIES[0], SERIES[1], SERIES[2], SERIES[3]
 
 
-@functools.lru_cache(maxsize=None)
+@functools.cache
 def runs():
     return json.loads(RUNS.read_text())
 
@@ -93,8 +104,8 @@ def lemma7():
 
     body = []
     t = math.radians(40)
-    body.append(_poly([to(math.sin(s / 100 * 0.9), math.cos(s / 100 * 0.9)) for s in range(0, 101)], "ink-3", 1.0))
-    body.append(_poly([to(math.sin(s / 100 * t), math.cos(s / 100 * t)) for s in range(0, 101)], "ink", 2.0))
+    body.append(_poly([to(math.sin(s / 100 * 0.9), math.cos(s / 100 * 0.9)) for s in range(101)], "ink-3", 1.0))
+    body.append(_poly([to(math.sin(s / 100 * t), math.cos(s / 100 * t)) for s in range(101)], "ink", 2.0))
     ax, ay = to(0, 1)
     bx, by = to(math.sin(t), math.cos(t))
     dx, dy = to(math.tan(t), 1)
@@ -157,7 +168,7 @@ def collisions():
         ("run, predicted from the first", tuple(two["parts_true_before"]), tuple(two["parts_predicted_after"]), AMBER),
         ("run, velocities", tuple(two["parts_true_before"]), tuple(two["parts_true_after"]), BLUE),
     ]
-    frame = Frame(210, 30, 380, 230, (-8, 14), (6.7, 0.3))
+    frame = Frame(210, 34, 380, 230, (-8, 14), (6.7, 0.3))
     body = [frame.axes(ticks(-8, 14, 2), [], "parts of motion, positive to the right", "")]
     body.append(segment(frame.x(0), frame.top, frame.x(0), frame.top + frame.height, "ink-3", 0.8, "2 3"))
     for k, (name, before, after, ink) in enumerate(rows, start=1):
@@ -165,11 +176,9 @@ def collisions():
         body.append(text(frame.left - 10, y + 4, name, "end", "ink-2", 10.5))
         body.append(dots(frame, [(after[0], k)], ink, 4.0))
         body.append(dots(frame, [(after[1], k)], ink, 4.0, hollow=True))
-        body.append(text(frame.x(after[0]), y - 8, f"{after[0]:.2f}", "middle", ink, 9.5))
-        body.append(text(frame.x(after[1]), y - 8, f"{after[1]:.2f}", "middle", ink, 9.5))
-        if k in (1, 4):
-            body.append(text(frame.x(before[0]), y + 16, f"before {before[0]:g}, {before[1]:g}", "middle", "ink-3", 9))
-    body.append(key(220, 282, [("ink", "filled: the striking ball after the blow; ring: the struck ball", "dot")]))
+        for value in after:
+            body.append(text(frame.x(value), y - 8, f"{value:.2f}".replace("-", "−"), "middle", ink, 9.5))
+    body.append(text(frame.left, 16, "filled: the striking ball after the blow; ring: the struck ball", "start", "ink-2", 10.5))
     return svg(620, 300, "Newton's collisions of pendulums: parts of motion after the blow, his and the runs'",
                "".join(body))
 
@@ -195,3 +204,52 @@ def turntable():
             body.append(dots(frame, [pts[-1]], ink, 3.2, hollow=True))
     body.append(key(60, 322, [(PINK, "let go at rest on the table"), (BLUE, "let go at rest among the stars")]))
     return svg(620, 360, "Two free pucks on a turntable, seen in its axes and among the stars", "".join(body))
+
+
+def apparatus():
+    """Newton's pendulums of ten feet, drawn to scale: the pivots C and D, the balls A and B at the bottom, the
+    striking ball's arc from R with its chord of 9 feet, the return V after one going and returning (from the run's
+    lone ball), and Newton's ST, a fourth part of RV, in the middle of RV."""
+    data = runs()["NEWTON_COLLISIONS"]["NINE_PARTS"]
+    length = 3.048
+    scale = 62.0  # pixels a metre
+    px, py = 300.0, 30.0  # the pivot C in pixels
+
+    def to(angle, pivot=0.0, r=length):
+        return px + scale * (pivot + r * math.sin(angle)), py + scale * r * math.cos(angle)
+
+    body = []
+    release, back = data["release_rad"], data["lone_return_rad"]
+    body.append(segment(px - 80, py, px + 80, py, "ink", 2.0))
+    body.append(_poly([to(-a / 100 * 1.05) for a in range(101)], "ink-3", 1.0, "3 3"))
+    rx, ry = to(release)
+    ax, ay = to(0.0, -0.05)
+    bx, by = to(0.0, 0.05)
+    body.append(segment(px - 0.05 * scale, py, ax, ay, "ink-2", 1.0))
+    body.append(segment(px + 0.05 * scale, py, bx, by, "ink-2", 1.0))
+    body.append(segment(px - 0.05 * scale, py, rx - 0.05 * scale, ry, "ink-3", 0.8, "2 3"))
+    body.append(segment(rx - 0.05 * scale, ry, ax, ay, BLUE, 1.4))
+    for x, y, name in ((ax, ay, "A"), (bx, by, "B")):
+        body.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{0.05 * scale:.1f}" style="fill:#fff;stroke:{colour("ink")};stroke-width:1.4"/>')
+    body.append(text(ax - 6, ay + 22, "A", "end", "ink", 12, italic=True))
+    body.append(text(bx + 6, by + 22, "B", "start", "ink", 12, italic=True))
+    body.append(text(px - 8, py - 8, "C", "end", "ink", 12, italic=True))
+    body.append(text(px + 8, py - 8, "D", "start", "ink", 12, italic=True))
+    for angle, name, dy in ((release, "R", -8), (back, "V", 18)):
+        x, y = to(angle, -0.05)
+        body.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="2.4" style="fill:{colour("ink")}"/>')
+        body.append(text(x - 10, y + dy, name, "end", "ink", 11.5, italic=True))
+    # inset: the arc from R to V, magnified, with Newton's S and T
+    ix, iy, iw = 40.0, 232.0, 160.0
+    rv_in = data["rv_arc_in"]
+    body.append(segment(ix, iy, ix + iw, iy, "ink", 1.2))
+    for share, name, ink in ((0.0, "R", "ink"), (0.375, "S", PINK), (0.625, "T", PINK), (1.0, "V", "ink")):
+        x = ix + iw * share
+        body.append(segment(x, iy - 5, x, iy + 5, ink, 1.4))
+        body.append(text(x, iy - 9, name, "middle", ink, 11, italic=True))
+    body.append(text(ix + iw / 2, iy + 18, f"RV = {rv_in:.1f} in of arc, magnified; ST = RV/4".replace(".", "."), "middle", "ink-2", 10))
+    cx_, cy_ = (rx + ax) / 2, (ry + ay) / 2
+    body.append(text(cx_ + 10, cy_ + 4, "chord 9 ft", "start", BLUE, 10.5))
+    body.append(text(px + 12, py + scale * length / 2, "10 ft", "start", "ink-2", 10.5))
+    body.append(segment(px - 70, py + scale * length, px + 160, py + scale * length + 0.0, "ink-3", 0.6, "1 3"))
+    return svg(480, 262, "Newton's collision pendulums of ten feet, with the arc RV of the air's toll", "".join(body))

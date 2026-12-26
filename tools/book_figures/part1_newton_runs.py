@@ -19,8 +19,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 
-from book_figures import part1_motion_runs as motion  # noqa: E402
-from book_figures.part1_motion_runs import crossings, energy_drift  # noqa: E402
+from book_figures import part1_motion_runs as motion
+from book_figures.part1_motion_runs import crossings, energy_drift
 
 OUT = Path(__file__).with_name("part1_newton_runs.json")
 GM = motion.GM
@@ -144,12 +144,12 @@ def collisions():
     alone = [q[tr["names"].index("alone")] for q in tr["q"]]
     release = alone[0]
     back = _extremes(times, alone, "min")
-    returned = [v for t, v in back if t > 2.0][0]
+    returned = next(v for t, v in back if t > 2.0)
     rv_arc = 3.048 * (abs(release) - abs(returned))
     quarter = rv_arc / 4 / 3.048  # Newton's fourth part of RV, as an angle
     t_end = w["contact"]["end"]
-    rise_a = [v for t, v in _extremes(times, w["a"], "max") if t > t_end][0]
-    rise_b = [v for t, v in _extremes(times, w["b"], "max") if t > t_end][0]
+    rise_a = next(v for t, v in _extremes(times, w["a"], "max") if t > t_end)
+    rise_b = next(v for t, v in _extremes(times, w["b"], "max") if t > t_end)
     raw = {"before": [_chord(release) * root, 0.0], "after": [_chord(rise_a) * root, _chord(rise_b) * root]}
     corrected = {
         "before": [_chord(abs(release) - quarter) * root, 0.0],

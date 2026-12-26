@@ -193,6 +193,7 @@ def inside_sphere():
 
 # Chapter 9 of the rewrite, "Newton's laws": drawn in part1_newton.py.
 from book_figures.part1_newton import (  # noqa: E402,F401
+    apparatus,
     collisions,
     lemma2,
     lemma7,

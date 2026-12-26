@@ -346,6 +346,42 @@ Opens on: a body left alone; what "alone" means. From: Ch 4; Ch 6 (third law).
   fictitious forces. P: A7. M: —
 - 9.5 The third law. A pair that cannot push itself along; Newton's collision experiments. P: A7. M: —
 
+Presets (written: `docs/book/src/09-newtons-laws.md`; research `docs/book/dossiers/ch09.md`; figures
+`tools/book_figures/part1_newton.py`, from runs reduced by `part1_newton_runs.py`). Each a world in `worlds/book/`,
+written from its laws, the closed form and the historical figure beside the run:
+- NEWTON_PENDULUMS_BOOK_III (runs): wood, gold, and gold with its weight 10⁻³ above its matter, on threads of 11 feet
+  with an equal air drag; wood and gold keep one period, 3.672 127 s, to 2 × 10⁻⁹ s; the bent gold gains 1.8347 ms a
+  going and returning, half a period in 61 minutes, Newton's thousandth.
+- NEWTON_COLLISION_PENDULUMS, NEWTON_COLLISION_PENDULUMS_MEETING (runs): balls of wool on threads of 10 feet with a
+  contact spring and friction, the air, and a lone ball for Newton's fourth part of RV; 9 against 0 and 12 against 6,
+  read by the chords as Newton read them.
+- TURNTABLE_FREE_PUCKS (runs): two free pucks in axes that turn at 33⅓ turns a minute (`frame turning`); the one let
+  go on the table runs straight among the stars to 2 × 10⁻¹⁴ m, r₀√(1 + ω²t²).
+- NEWTON_BUCKET (needed): the vessel of the scholium to the definitions, water whose free surface the run finds,
+  flat at first and concave once the water turns; needs a fluid with a free surface and a vessel that turns about its
+  own axis in three axes.
+- NEWTON_LODESTONE_AND_IRON (needed): the lodestone and iron floating in vessels on still water, a magnetic pull
+  between them and the water's drag; the pair at rest at last.
+- NEWTON_OVERTAKING (needed): the third case of the scholium, 14 parts overtaking 5, which needs two pendulums both
+  moving one way at the bottom, the struck ball released earlier and caught up with.
+- ACCELERATED_CABIN (needed): Corollary VI, a cabin whose every body is urged alike along parallel lines.
+
+Primitives the chapter's worlds needed and the language lacks (found 2026-12-26):
+- `exp` of a large negative argument is refused (A9.5: e^−5465 lies beyond binary64), so a contact softened by
+  log(1 + exp(x/s)) cannot be written; the worlds use the algebraic ramp (x + √(x² + s²))/2.
+- A dissipation `1/3 * c * norm(B.v)^3` stops with a division by zero when a body is at rest (the derivative of the
+  norm at zero); an exponent must be an integer (E217), so (𝐯·𝐯)^{3/2} cannot be written. The worlds start every
+  pendulum with a rate of 10⁻⁹ rad/s.
+- A body or coordinate named A, B, C or c collides with a unit or a constant (ampere, coulomb, the speed of light) and
+  is refused with E200 messages that do not say so.
+- `frame turning` turns in a plane (two axes) or with a planet's ground; a vessel turning about its own upright axis
+  in three axes cannot be written with it.
+- A gravitational mass apart from the inertial mass has no slot; the pendulum world writes it into the potential.
+- A body cannot be held and let go at a later time (a pendulum released after another); the meeting world starts the
+  struck ball part way up its swing, its state found from the elliptic integral.
+- A world of three angles with a contact steps at about 90 ms a step by the fourth-order Runge–Kutta rule; 15 000 steps
+  take over twenty minutes.
+
 ### 10. Universal gravitation
 
 Opens on: the Moon falls 1/3600 of an apple's fall in its first second. From: Ch 7.
