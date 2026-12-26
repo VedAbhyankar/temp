@@ -228,7 +228,7 @@ The same scholium gives a turning with nothing round it to see it against.
 Each globe of mass m goes round a circle of radius r at the angular speed ω, and by the second law it needs the force m ω² r toward the centre ({{ref:ch:8}}). Only the cord pulls it, so the cord's tension is T = m ω² r, and ω = √(T/(m r)). A tension measured on the cord gives the rate of turning relative to the inertial frames, with no other body in sight.
 :::
 
-To see the tension in numbers, let the cord be a stiff spring of natural length L and stiffness k, whose tension is k δ when it is stretched by δ. The globes then turn on a circle of radius r = (L + δ)/2, and the second law for either globe gives
+Let the cord be a stiff spring of natural length L and stiffness k, whose tension is k δ when it is stretched by δ. The globes then turn on a circle of radius r = (L + δ)/2, and the second law for either globe gives
 
 k δ = m ω² (L + δ)/2.
 
@@ -236,7 +236,7 @@ Collecting the terms in δ, (2k − m ω²) δ = m ω² L, so
 
 δ = m ω² L/(2k − m ω²).  {#eq:cord-stretch}
 
-For globes of 1 kg on a cord of 1 m with k = 10 000 N/m, turning once in 2π seconds, ω = 1 rad/s and δ = 1/19 999 m = 5.000 25 × 10⁻⁵ m; the tension is 0.500 025 N. At 2 rad/s the stretch is 4/19 996 m = 2.000 40 × 10⁻⁴ m and the tension 2.000 40 N: twice the turning, four times the pull, less a part in 10⁴ that the stretch adds to the radius. A pair at rest has no stretch.
+For globes of 1 kg on a cord of 1 m with k = 10 000 N/m, turning once in 2π seconds, ω = 1 rad/s and δ = 1/19 999 m = 5.000 25 × 10⁻⁵ m; the tension is 0.500 025 N. At 2 rad/s the stretch is 4/19 996 m = 2.000 40 × 10⁻⁴ m and the tension 2.000 40 N: twice the turning and four times the pull, and 1.5 parts in 10⁴ more, because the longer stretch also widens the circle. A pair at rest has no stretch.
 
 ::: sim
 `worlds/book/TWO_GLOBES.scene` writes two such pairs in empty space, 3 m apart and joined by no law: globes of 1 kg, each cord a potential ½ k (d − L)² of the distance d between its globes, with k = 10 000 N/m and L = 1 m. One pair starts turning at 1 rad/s, the other at 2 rad/s, each with its cord already stretched by equation {{num:eq:cord-stretch}}. The compiler forms the Lagrangian of the eight coordinates and steps it by the implicit midpoint rule at 1 ms for 6.3 s, one turn of the slower pair. The slower cord stays stretched between 5.000 250 0 and 5.000 252 5 × 10⁻⁵ m, the faster between 2.000 400 1 and 2.000 400 4 × 10⁻⁴ m, against 5.000 25 and 2.000 40 from the equation; the mean tensions are 0.500 025 N and 2.000 40 N. The energy, 1.250 637 7 J, is kept to 4 × 10⁻¹⁴ J. `tools/book_figures/part1_newton_runs.py` reads the stretch from the run.

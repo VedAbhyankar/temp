@@ -267,6 +267,12 @@ def hooke_newton_fall():
             "end_r": r[-1],
             "path": {"x": [p[0] for p in q[::every]], "y": [p[1] for p in q[::every]], "t": times[::every]},
         }
+    a, b = norm(start), v0 / w0
+    q = [place(tr, i, "Free") for i in range(len(times))]
+    gaps = [math.dist(p, (a * math.cos(w0 * s), b * math.sin(w0 * s))) for p, s in zip(q, times)]
+    turn = [i for i, s in enumerate(times) if s <= 2 * math.pi / w0]
+    out["bodies"]["Free"]["from_ellipse_first_turn_m"] = max(gaps[i] for i in turn)
+    out["bodies"]["Free"]["from_ellipse_m"] = max(gaps)
     h = tr["hamiltonian"]
     out["energy"] = {"start": h[0], "end": h[-1]}
     return out
