@@ -294,7 +294,8 @@ def _scan_turning_point(run, args, bodies):
         shift = 0.5 * h * (y0 - y2) / curve if curve != 0.0 else 0.0
     else:
         shift = 0.0
-    return fine[best], Quantity(moments[best] + shift, SECOND, h)
+    found = _read_at(run, args["of"], moments[best] + shift) if shift else fine[best]  # the reading at the fitted moment
+    return found, Quantity(moments[best] + shift, SECOND, h)
 
 
 # ---- the trace: the samples of one body and its step quadratics -----------------------------------------------------
