@@ -135,3 +135,15 @@ dimension = { mass = 1, length = 2, time = -2 }
 angle = 0
 tier = "10"
 source = "simulation/field_world.py:FieldWorld.energy (the Noether charge of time translation of the discrete action, at the stop)"
+
+# ---- a variable of the equation row (annex C): its value at the stop, or at the end of an equilibrium ---------------
+
+[[reading]]
+owner = "variable"
+member = "value"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/equation_world.py:EquationWorld.quantity (the variable at the stop, in the unit of its start; for an equilibrium system, at its end)"

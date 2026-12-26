@@ -26,8 +26,10 @@ AX = "xyz"
 
 
 def _num(r):
+    """A rational's nearest float. p / q of Python's integers is correctly rounded for any size, where float(p) would
+    overflow past 1e308 (the exact products of the constants of an `equation` row)."""
     p, q = r
-    return repr(float(p) / float(q)) if q != 1 else repr(float(p))
+    return repr(p / q)
 
 
 def c_expr(e, name_of):
