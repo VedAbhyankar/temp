@@ -236,12 +236,41 @@ def shell(n):
     return out
 
 
+# --- the question of 1679 ------------------------------------------------------------------------------------------
+
+
+def hooke_newton_fall():
+    tr = run("HOOKE_NEWTON_FALL_1679")
+    times = tr["times"]
+    out = {"step_s": times[1] - times[0], "seconds": tr["seconds"], "bodies": {}}
+    spin = 7.292115e-5  # rad/s, the Earth's turning, as the world writes the tower's speed
+    every = max(1, len(times) // 600)
+    for body in ("Free", "Resisted"):
+        q = [place(tr, i, body) for i in range(len(times))]
+        r = [norm(p) for p in q]
+        nearest = min(range(len(times)), key=lambda i: r[i])
+        # the first return to its greatest distance, after the first passage near the centre
+        back = max(range(nearest, len(times)), key=lambda i: r[i] if times[i] < times[nearest] * 3 else -1)
+        out["bodies"][body] = {
+            "nearest_m": r[nearest], "nearest_t": times[nearest],
+            "return_t": times[back], "return_r": r[back],
+            "return_angle_deg": math.degrees(math.atan2(q[back][1], q[back][0])),
+            "tower_angle_at_return_deg": math.degrees(spin * times[back]) % 360,
+            "end_r": r[-1],
+            "path": {"x": [p[0] for p in q[::every]], "y": [p[1] for p in q[::every]], "t": times[::every]},
+        }
+    h = tr["hamiltonian"]
+    out["energy"] = {"start": h[0], "end": h[-1]}
+    return out
+
+
 JOBS = {
     "MOON_TEST": moon_test,
     "MOON_MONTH": moon_month,
     "CENTRAL_FORCES": central_forces,
     "SHELL_ATTRACTS_AS_POINT_42": lambda: shell(42),
     "SHELL_ATTRACTS_AS_POINT_162": lambda: shell(162),
+    "HOOKE_NEWTON_FALL_1679": hooke_newton_fall,
 }
 
 

@@ -1,0 +1,34 @@
+scene "The question of 1679: a body let fall from a tower through a turning Earth"
+  description "Two balls of 1 kg let go from the top of a tower 100 m high on the equator, with the eastward speed the turning Earth gives them, written in the frame of the stars. The Earth is a uniform sphere through which the balls pass freely: outside it pulls as a point at its centre (Principia, Book I, Prop. 74), inside in proportion to the distance from the centre (Prop. 73). One ball meets no resistance; the other is slowed by a resistance in proportion to its speed. The run gives each path: Hooke's ellipse about the centre, and Newton's spiral into it."
+  no_evidence "a check beside the run: Book I, Prop. 10 (an ellipse about its centre for a pull in proportion to the distance), with the period 2 pi sqrt(R^3/GM) = 5060.9 s, against Newton's spiral of 28 November 1679 and Hooke's 'elleipse' of 9 December 1679"
+
+# The Earth: GM 3.986004418e14 m^3/s^2 (IERS 2010), mean radius 6371008.8 m (IUGG), turning 7.292115e-5 rad/s;
+# taken uniform, its potential energy per kilogram is -GM/r outside and -GM (3 R^2 - r^2)/(2 R^3) inside, written in
+# one line with smaller and larger. The resistance is a Rayleigh function (k/2) v^2 with k = 2e-4 kg/s for 1 kg, so
+# that the swing dies as exp(-k t/(2 m)), by a factor e in 10000 s: a medium invented for the comparison.
+tier 10
+axes 2
+step 5 s
+theory newtonian
+
+let gm = 3.986004418e14 m^3/s^2
+let radius = 6371008.8 m
+let resistance = 0.0002 kg/s
+
+anchor Centre
+  place (0 m, 0 m)
+
+body Free
+  mass 1 kg
+  place (6371108.8 m, 0 m)
+  velocity (0 m/s, 464.58858047112 m/s)
+body Resisted
+  mass 1 kg
+  place (6371108.8 m, 0 m)
+  velocity (0 m/s, 464.58858047112 m/s)
+
+potential earth_on_free = -1 * gm * 1 kg * ((3 * radius^2 - smaller(distance(Free, Centre), radius)^2) / (2 * radius^3) - 1 / radius + 1 / larger(distance(Free, Centre), radius))
+potential earth_on_resisted = -1 * gm * 1 kg * ((3 * radius^2 - smaller(distance(Resisted, Centre), radius)^2) / (2 * radius^3) - 1 / radius + 1 / larger(distance(Resisted, Centre), radius))
+dissipation medium = 1 / 2 * resistance * dot(Resisted.v, Resisted.v)
+
+stop at 10200 s
