@@ -182,7 +182,43 @@ def euler_step_halving():
     return out
 
 
-WORKS = {"PROJECTILE_WITH_DRAG": projectile_with_drag, "EULER_STEP_HALVING": euler_step_halving}
+# Newton's air globes from St Paul's (Principia II, Prop. 40, Scholium, Exper. 13), as the dataset holds them.
+GRAIN, INCH, FOOT = 0.00006479891, 0.0254, 0.3048
+GLOBES = [(510, 5.1, 8.5, 8.2, 226 + 11 / 12), (642, 5.2, 8.0, 7.7, 230 + 9 / 12), (599, 5.1, 8.0, 7.7, 227 + 10 / 12),
+          (515, 5.0, 8.25, 7.95, 224 + 5 / 12), (483, 5.0, 8.5, 8.2, 225 + 5 / 12), (641, 5.2, 8.0, 7.7, 230 + 7 / 12)]
+LATE = 0.01  # s: the world starts each globe 0.01 s after its release (|v|^3 has no derivative the compiler can take at 0)
+
+
+def st_pauls_air_globes():
+    """Each globe's time to the floor, and the space it falls in Newton's corrected time, against Newton's theory."""
+    tr = run("ST_PAULS_AIR_GLOBES", watches=False)
+    t = [time_ + LATE for time_ in tr["times"]]
+    air = 1000.0 / 860
+    height = 220 * FOOT
+    g = g_at(height / 2)
+    rows = []
+    for i, (w, d, seen, corrected, newton_space) in enumerate(GLOBES, start=1):
+        x, y = column(tr, f"G{i}.x"), column(tr, f"G{i}.y")
+        vx, vy = column(tr, f"G{i}.x", "v"), column(tr, f"G{i}.y", "v")
+        floor = hermite_crossing(t, y, vy, x, vx)[0]
+        k = next(j for j in range(1, len(t)) if t[j] >= corrected)
+        h = t[k] - t[k - 1]
+        y_then = _cubic((corrected - t[k - 1]) / h, h, y[k - 1], vy[k - 1], y[k], vy[k])
+        # the closed form: m dv/dt = W g - k v^2, m = W + air V, from rest, g at half the height
+        weight, volume = w * GRAIN, math.pi / 6 * (d * INCH) ** 3
+        k_air = 0.5 * 0.5 * air * math.pi / 4 * (d * INCH) ** 2
+        vt = math.sqrt(weight * g / k_air)
+        ge = g * weight / (weight + air * volume)
+        closed = vt / ge * math.acosh(math.exp(height * ge / vt**2))
+        rows.append({"globe": i, "grains": w, "inches": d, "observed": seen, "corrected": corrected,
+                     "floor": floor, "closed_form": closed, "terminal": vt,
+                     "fall_in_corrected_ft": (height - y_then) / FOOT, "newton_space_ft": newton_space})
+    return {"rows": rows, "step": tr["step"], "g_half": g, "seconds": round(tr["seconds"], 1),
+            "method": tr["method"]}
+
+
+WORKS = {"PROJECTILE_WITH_DRAG": projectile_with_drag, "EULER_STEP_HALVING": euler_step_halving,
+         "ST_PAULS_AIR_GLOBES": st_pauls_air_globes}
 
 
 # --- Interlude B ----------------------------------------------------------------------------------------------
