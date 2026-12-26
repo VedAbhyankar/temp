@@ -60,7 +60,7 @@ Nothing in the proof depends on how large the impulses are, or on how they vary 
 The area law gives a first corollary at once. Over a short time t the body moves a distance v t along its path, and the triangle it sweeps about S has the height p, the perpendicular from S onto the line of motion, so its area is ½ p v t. Equal areas in equal times mean that p v is the same at every point of the orbit: the speed is inversely as the perpendicular from the centre onto the tangent.[@newton1726principia, bk. 1, prop. 1, cor. 1] At the nearest and farthest points the tangent is at right angles to the radius, p is the distance itself, and the speed is inversely as the distance, the rule Kepler had drawn from the equant at the two apsides ({{ref:ch:4}}).
 
 ::: sim
-`worlds/book/CENTRAL_FORCES.scene` holds four bodies of 1 kg about one fixed centre, each pulled by its own law and by nothing else, so that four orbits run in one world. The laws are written as potential energies: −GM m/r for the inverse square; (GM m/2r₀³) r² for a pull in proportion to the distance; and −GM m r₀^ε/((1 + ε) r^{1+ε}) with ε = 4/243 for the pull as the power 2 4/243 of the distance inversely, which the next section needs. GM is the Earth's, 3.986004418 × 10¹⁴ m³/s², and r₀ = 4 × 10⁸ m, where the three laws pull alike and where every body starts, three of them with the speed 773.24 m/s at right angles to the radius and the fourth with 972.97 m/s. The general solver forms the Lagrangian and steps it by the fourth-order Runge–Kutta rule at 1000 s for 6.1 × 10⁶ s. `tools/book_figures/part1_gravity_runs.py` reads, at every step, the area of the triangle swept by each radius. For the body pulled in proportion to the distance the rate of sweeping stays at 1.546479 × 10¹¹ m²/s to 1 part in 10¹³; for the other three it stays within 1.3 parts in 10⁵ of its start, the step's truncation error where the bodies pass closest to the centre at 2300 m/s. The four laws differ; the areas are equal for all of them.
+`worlds/book/CENTRAL_FORCES.scene` holds four bodies of 1 kg about one fixed centre, each pulled by its own law and by nothing else, so that four orbits run in one world. The laws are written as potential energies: −GM m/r for the inverse square; (GM m/2r₀³) r² for a pull in proportion to the distance; and $−GM m r₀^ε/((1 + ε) r^{1+ε})$ with ε = 4/243 for the pull as the power 2 4/243 of the distance inversely, which the next section needs. GM is the Earth's, 3.986004418 × 10¹⁴ m³/s², and r₀ = 4 × 10⁸ m, where the three laws pull alike and where every body starts, three of them with the speed 773.24 m/s at right angles to the radius and the fourth with 972.97 m/s. The general solver forms the Lagrangian and steps it by the fourth-order Runge–Kutta rule at 1000 s for 6.1 × 10⁶ s. `tools/book_figures/part1_gravity_runs.py` reads, at every step, the area of the triangle swept by each radius. For the body pulled in proportion to the distance the rate of sweeping stays at 1.546479 × 10¹¹ m²/s to 1 part in 10¹³; for the other three it stays within 1.3 parts in 10⁵ of its start, the step's truncation error where the bodies pass closest to the centre at 2300 m/s. The four laws differ; the areas are equal for all of them.
 :::
 
 ## The ellipse needs the inverse square {#sec:ellipse}
@@ -71,27 +71,27 @@ Let the body be at P on its orbit, with S the centre, and let it be at Q a short
 
 1. the force f is as the fall divided by the square of the time, f ∝ QR/t²;
 2. by the area law, the time is as the area swept, the triangle SPQ, whose area is ½ SP × QT when the arc is short, so t ∝ SP × QT;
-3. hence f ∝ QR/(SP² × QT²), in the last ratio as Q comes to P.
+3. hence $f ∝ QR/(SP² × QT²)$, in the last ratio as Q comes to P.
 
 ::: forms Principia, Book I, Proposition 6, Corollary 1
 A body P revolves about the centre S on a curve that the straight line PR touches at P. From any other point Q of the curve, QR is drawn parallel to the distance SP and QT at right angles to it. The centripetal force is inversely as the solid SP² × QT²/QR, taken at the size it has in the last ratio, when the points P and Q come together.[@newton1726principia, bk. 1, prop. 6, cor. 1]
 ::: modern
 The force per unit mass toward S is
 
-f = 2h² QR/(SP² QT²) in the limit Q → P,  {#eq:measure}
+f = 2h² QR/(SP² QT²),  {#eq:measure}
 
-where h, twice the area swept per unit time, is constant by the area law. The 2 comes from the fall ½ f t², and h t = SP × QT from the area of the triangle; Newton's proportion drops both constants.
+the ratio taken at its last value as Q comes to P, where h, twice the area swept per unit time, is constant by the area law. The 2 comes from the fall ½ f t², and h t = SP × QT from the area of the triangle; Newton's proportion drops both constants.
 :::
 
 ::: figure prop6-measure
 {{svg:ch10.prop6_measure}}
-The construction of Proposition 6 on an ellipse with S at one focus and H at the other. The body is at P and, a short time later, at Q. QR, parallel to SP, is the fall from the tangent at P; QT is the height of the triangle SPQ swept in that time. The arc is drawn long, 12 degrees of the eccentric angle, so that the lines can be told apart; the proposition takes the last ratio of QR to QT² as Q comes to P.
+The construction of Proposition 6 on an ellipse with S at one focus and H at the other. The body is at P and, a short time later, at Q. QR, parallel to SP, is the fall from the tangent at P; QT is the height of the triangle SPQ swept in that time. The arc is drawn long, 27 degrees of the eccentric angle, so that the lines can be told apart; the proposition takes the last ratio of QR to QT² as Q comes to P.
 :::
 
-For any orbit and any centre, equation {{num:eq:measure}} turns a question about force into a question about geometry: find the last ratio of QT² to QR. Newton's eleventh proposition finds it for an ellipse with the centre of force at a focus. The answer is a constant length, the same at every point of the ellipse, so that the force is as 1/SP².
+For any orbit and any centre, equation {{num:eq:measure}} turns a question about force into a question about geometry: find the last ratio of QT² to QR. Newton's eleventh proposition finds it for an ellipse with the centre of force at a focus. The answer is a constant length, the same at every point of the ellipse, so that the force is as $1/SP²$.
 
 ::: forms Principia, Book I, Proposition 11
-A body revolves on an ellipse; the law of the centripetal force tending to a focus of the ellipse is required. The proof ends: the centripetal force is inversely as L × SP², L the principal latus rectum, that is, inversely in the doubled ratio of the distance SP.[@newton1726principia, bk. 1, prop. 11]
+A body revolves on an ellipse; the law of the centripetal force tending to a focus of the ellipse is required. The proof ends: the centripetal force is inversely as $L × SP²$, L the principal latus rectum, that is, inversely in the doubled ratio of the distance SP.[@newton1726principia, bk. 1, prop. 11]
 ::: modern
 L is the *latus rectum* of the ellipse, the chord through a focus at right angles to the long axis, of length L = 2b²/a for the semi-axes a and b. The proposition shows that QT²/QR has the last value L at every point P, so that by equation {{num:eq:measure}}
 
@@ -107,16 +107,16 @@ Newton's proof uses three properties of the ellipse from Apollonius's *Conics*, 
 3. The parallelogram on two conjugate semi-diameters has the area of the rectangle on the semi-axes: CD × PF = CA × CB (*Conics* VII.31; Newton's Lemma XII).
 
 ::: proof Proposition 11 in modern form
-Keep the construction of {{ref:fig:prop6-measure}} and add the points of the three properties. Let Qx be drawn parallel to the tangent, meeting SP at x and PG at v; then PxQR is a parallelogram and QR = Px. Write L = 2CB²/CA.
+Keep the construction of {{ref:fig:prop6-measure}} and add the points of the three properties. Let Qx be drawn parallel to the tangent, meeting SP at x and PG at v; then PxQR is a parallelogram and QR = Px. Write $L = 2CB²/CA$.
 
-1. The triangles Pxv and PEC are similar (Qx is parallel to DK), so Px : Pv = PE : PC = CA : PC by property 1. Hence L × QR : L × Pv = CA : PC.
-2. L × Pv : Gv × Pv = L : Gv.
-3. Gv × Pv : Qv² = PC² : CD², by property 2.
-4. Qv² : Qx² comes to the ratio 1 as Q comes to P, since Qv and Qx differ by the short segment xv.
-5. The triangles QxT and PEF are similar (right angles at T and F, and Qx parallel to EF), so Qx² : QT² = PE² : PF² = CA² : PF², and by property 3, CA² : PF² = CD² : CB².
-6. Multiply the five ratios. The terms cancel in pairs and leave L × QR : QT² = CA × L × PC² × CD² : PC × Gv × CD² × CB², and with L = 2CB²/CA the right side is 2PC : Gv.
+1. The triangles Pxv and PEC are similar (Qx is parallel to DK), so Px is to Pv as PE to PC, which by property 1 is as CA to PC. Hence L × QR is to L × Pv as CA to PC.
+2. L × Pv is to Gv × Pv as L to Gv.
+3. Gv × Pv is to Qv² as PC² to CD², by property 2.
+4. The ratio of Qv² to Qx² comes to 1 as Q comes to P. Qv exceeds Qx by xv, and xv is to Px as CE is to PE, by the same similar triangles; Px, equal to QR, shrinks as the square of the arc while Qx shrinks as the arc itself, so xv : Qx comes to nothing.
+5. The triangles QxT and PEF are similar (right angles at T and F, and Qx parallel to EF), so Qx² is to QT² as PE² to PF², that is as CA² to PF², and by property 3 as CD² to CB².
+6. Multiply the five ratios. The terms cancel in pairs and leave L × QR in the ratio to QT² of the product $CA × L × PC² × CD²$ to the product $PC × Gv × CD² × CB²$. With $L = 2CB²/CA$ that is the ratio of 2PC to Gv.
 7. As Q comes to P, v comes to P and Gv to GP = 2PC. The last ratio of L × QR to QT² is 1: QT²/QR comes to L, at every point P.
-8. By Proposition 6 the force is then as 1/(L × SP²), and L is fixed for the ellipse: the force is inversely as the square of SP.
+8. By Proposition 6 the force is then as $1/(L × SP²)$, and L is fixed for the ellipse: the force is inversely as the square of SP.
 :::
 
 The result is the answer to Hooke. A body that moves on an ellipse with the centre of force at a focus is pulled as the inverse square of its distance. Newton showed in the propositions that follow that the same law holds on a hyperbola and a parabola with the centre at a focus, and that the converse holds: a body pulled as the inverse square, started from any place with any velocity, moves on a conic with its focus at the centre, of a kind fixed by its speed.[@newton1726principia, bk. 1, props. 12–13 and cor. 1] Together with the area law and the periods, the three laws Kepler found in the observations are the three facts of a single force, directed to the Sun, inversely as the square of the distance.
@@ -130,7 +130,7 @@ The same construction answers the other cases of the tract. For an ellipse with 
 Two bodies started together 4 × 10⁸ m from the centre, at 773.24 m/s at right angles to the radius, one pulled as the inverse square of the distance and one in proportion to it, the two pulls equal at the start. Each orbit is drawn for one turn, with the sectors swept in alternate twelfths of the period shaded. The first orbit is an ellipse with the centre at a focus, nearest the centre at 1.7143 × 10⁸ m after half its period of 17.59 days; the second an ellipse with the centre at its middle, nearest at 3.0984 × 10⁸ m after a quarter of its period of 29.14 days.
 :::
 
-What if the force is close to the inverse square but not exactly of it? Newton answered in the ninth section of the first book, for an orbit that differs little from a circle. If the force is as the power n − 3 of the distance, a body near the circular orbit swings in and out about it, and goes round through the angle 180°/√n from its farthest point to its nearest.[@newton1726principia, bk. 1, prop. 45] For the inverse square, n = 1 and the angle is 180 degrees: the nearest point is opposite the farthest, and the orbit closes on itself. For a pull in proportion to the distance, n = 4 and the angle is 90 degrees, as on the centred ellipse. For any other power the line of the apsides turns, forward if the force falls off faster than the inverse square and backward if more slowly.
+What if the force is close to the inverse square but not exactly of it? Newton answered in the ninth section of the first book, for an orbit that differs little from a circle. If the force is as the power n − 3 of the distance, a body near the circular orbit swings in and out about it, and goes round through the angle $180°/√n$ from its farthest point to its nearest.[@newton1726principia, bk. 1, prop. 45] For the inverse square, n = 1 and the angle is 180 degrees: the nearest point is opposite the farthest, and the orbit closes on itself. For a pull in proportion to the distance, n = 4 and the angle is 90 degrees, as on the centred ellipse. For any other power the line of the apsides turns, forward if the force falls off faster than the inverse square and backward if more slowly.
 
 Newton used the result in both directions. The apsides of the Moon's orbit advance by about 3 degrees in each revolution. Read through Proposition 45, that is the motion a force as the power 2 4/243 of the distance would give, and in the third book Newton set the advance down to the action of the Sun, which disturbs the Moon's motion about the Earth, so that the Earth's own force may be taken as the inverse square.[@newton1726principia, bk. 1, prop. 45, cor. 1; @newton1726principia, bk. 3, prop. 3] The aphelia of the planets, on the other hand, are very nearly at rest. A departure from the inverse square of the size the Moon shows would move them by degrees in a century, and they do not move so: the force toward the Sun is the inverse square to the precision of the observations.[@newton1726principia, bk. 3, prop. 2]
 
@@ -157,16 +157,16 @@ The same run of `worlds/book/CENTRAL_FORCES.scene`. `part1_gravity_runs.py` find
 
 ## The Moon test and the third law {#sec:moon}
 
-The first book of the *Principia* treats forces as mathematical things, directed to centres, varying with distance by assumed laws. The third book, *De mundi systemate*, applies them. It sets down the phenomena first, the moons of Jupiter and Saturn obeying Kepler's third law about their planets, the planets about the Sun, the Moon's area law about the Earth, and from them, by the second and forty-fifth propositions of the first book, that the force on each is directed to its central body and is inversely as the square of the distance. The fourth proposition then identifies the force on the Moon.
+The first book of the *Principia* treats forces as mathematical things, directed to centres, varying with distance by assumed laws. The third book, *De mundi systemate*, applies them. It sets down first the phenomena: the moons of Jupiter and of Saturn about their planets, the planets about the Sun and the Moon about the Earth sweep areas in proportion to the times, and the periods of each family go as the 3/2 power of the distances. From them, by the second and forty-fifth propositions of the first book, it draws that the force on each body is directed to its central body and is inversely as the square of the distance.[@newton1726principia, bk. 3, phen. 1–6 and props. 1–3] The fourth proposition then identifies the force on the Moon.
 
 ::: forms Principia, Book III, Proposition 4, in summary
-The Moon gravitates toward the Earth, and by the force of gravity is continually drawn off from a straight-line motion and kept in its orbit. Its mean distance from the Earth in the syzygies is 59 semidiameters of the Earth by Ptolemy and most astronomers, 60 by Vendelin and Huygens, 60⅓ by Copernicus, 60⅖ by Street, and 56½ by Tycho, which corrected for Tycho's refraction becomes about 60½. Take 60 semidiameters, the period with respect to the fixed stars 27 d 7 h 43 min, and the circumference of the Earth 123 249 600 Paris feet, "as the French have found by mensuration". The Moon, deprived of all its motion and let fall with the whole force that holds it in its orbit, would fall in one minute 15 1/12 Paris feet, for that is the versed sine of the arc it describes in a minute at 60 semidiameters. That force, increased in the inverse doubled ratio of the distance, is 60 × 60 times greater at the surface of the Earth; so a body there should fall in one second 15 1/12 feet, or more accurately 15 feet 1 inch 1 4/9 lines. Bodies do fall so: Huygens's pendulum that beats seconds at Paris is 3 Paris feet 8½ lines, and the space fallen in a second is to half that length as the square of the circumference of a circle to the square of its diameter, 15 feet 1 inch 1 7/9 lines. The force that holds the Moon is "that very same force which we commonly call gravity".[@newton1726principia, bk. 3, prop. 4]
+The Moon gravitates toward the Earth, and by the force of gravity is continually drawn off from a straight-line motion and kept in its orbit. Its mean distance from the Earth in the syzygies is 59 semidiameters of the Earth by Ptolemy and most astronomers, 60 by Vendelin and Huygens, 60⅓ by Copernicus, 60⅖ by Street, and 56½ by Tycho, which corrected for Tycho's refraction becomes about 60½. Take 60 semidiameters, the period with respect to the fixed stars 27 d 7 h 43 min, and the circumference of the Earth 123 249 600 Paris feet, "as the French have found by mensuration". The Moon, deprived of all its motion and let fall with the whole force that holds it in its orbit, would fall in one minute 15 1/12 Paris feet, the force being the one by which, by the corollary of Proposition 3, it is kept in its orbit. That force, increased in the inverse doubled ratio of the distance, is 60 × 60 times greater at the surface of the Earth; so a body there should fall in one second 15 1/12 feet, or more accurately 15 feet 1 inch 1 4/9 lines. Bodies do fall so: Huygens's pendulum that beats seconds at Paris is 3 Paris feet 8½ lines, and the space fallen in a second is to half that length as the square of the circumference of a circle to the square of its diameter, 15 feet 1 inch 1 7/9 lines. The force that holds the Moon is "that very same force which we commonly call gravity".[@newton1726principia, bk. 3, prop. 4]
 ::: modern
-The fall from the tangent in a time t on a circle of radius r gone round in the period T is the versed sine of the arc 2π t/T, r(1 − cos(2π t/T)), which for a short time is
+The fall s from the tangent in a time t, on a circle of radius r gone round in the period T, is the versed sine of the arc 2π t/T, r(1 − cos(2π t/T)), which for a short time is
 
-fall = 2π² r t²/T²,  {#eq:versed-sine}
+s = 2π² r t²/T²,  {#eq:versed-sine}
 
-the ½ a t² of Huygens's v²/r with v = 2π r/T. The comparison is between this fall at r = 60R in one minute and the fall at the surface in one second, which by the inverse square should be 60² × (1/60)² = 1 times it.
+the ½ a t² of Huygens's acceleration a = v²/r with v = 2π r/T. The force at the surface is 60² times the force at r = 60R, and a fall from rest in one second is 1/60² of the fall in one minute under the same force; so the Moon's fall in a minute and a stone's fall in a second should be equal.
 :::
 
 Newton's own numbers can be worked through, every one in the units he used.
@@ -183,7 +183,7 @@ Newton's own numbers can be worked through, every one in the units he used.
 
 On the other side stands Huygens's pendulum. A seconds pendulum of 440½ lines makes, by Huygens's rule of {{ref:ch:8}}, a fall in one second of π² × 440.5/2 = 2173.78 lines, which is 15 feet 1 inch 1 7/9 lines. The Moon's fall, carried to the ground by the inverse square, gives 2173.45 lines. The two agree to one part in 6500.
 
-That agreement is far closer than the data allow, and Newton knew it. The inferred fall goes as the cube of the distance assumed, since the fall at the Moon goes as r and the scaling to the ground as r²; so a distance of 60½ radii, Tycho's corrected figure, in place of 60 moves it by 2.5 per cent, and the list of distances Newton printed spans more than 20 per cent. Newton noted at the end of the proposition that, if the Earth and the Moon both revolve about their common centre of gravity, the distance of their centres comes out about 60½ radii.[@newton1726principia, bk. 3, prop. 4] Richard Westfall argued in 1973 that the agreement of the second and third editions to the last line was arranged by Newton's choice of corrections, an argument from the numbers that the record of the editions supports.[@westfall1973fudge, 754–755] The proposition needs less than the sixth digit. It needs the agreement to within the spread of the distances, and that holds by a wide margin.
+That agreement is far closer than the data allow. The inferred fall goes as the cube of the distance assumed, since the fall at the Moon goes as r and the scaling to the ground as r²; so a distance of 60½ radii, Tycho's corrected figure, in place of 60 moves it by 2.5 per cent, and the list of distances Newton printed spans more than 20 per cent. Newton noted at the end of the proposition that, if the Earth and the Moon both revolve about their common centre of gravity, the distance of their centres comes out about 60½ radii.[@newton1726principia, bk. 3, prop. 4] Richard Westfall argued in 1973 that the agreement of the second and third editions to the last line was made by Newton's choice of the distance and of the corrections, and that its precision was meant to persuade.[@westfall1973fudge, 754–755] The proposition needs less than the sixth digit. It needs the agreement to within the spread of the distances, and that holds by a wide margin.
 
 The run tells the same story with the Moon as it is. {{ref:fig:moon-month}} follows it through a sidereal month from the place and velocity the modern ephemeris gives for 7 January 1610. The Moon's distance swings between 56.96 and 63.56 radii, and its fall in a minute, which goes as the inverse square of the distance, between 16.88 and 13.67 Paris feet. Averaged over the month the fall is 15.113 feet, against Newton's 15 1/12. The apple of the same world falls 15.115 feet in its first second: the Moon in a minute, on the mean of the month, falls what the apple falls in a second, to two parts in ten thousand.
 
@@ -207,14 +207,14 @@ For two bodies of masses m₁ and m₂ at the distance r between their centres, 
 
 F = G m₁ m₂/r².  {#eq:newton-law}
 
-The proportion to m₁ is the sixth proposition, the equality of weight and quantity of matter; the proportion to m₂ follows from it by the third law of motion, since the pull of the first body on the second equals the pull of the second on the first; the 1/r² is the Moon test and the planets' orbits. The constant G is the modern form's. Newton wrote proportions, and no experiment of his period could separate G from the mass of a planet: the orbits give the product G M of each central body and nothing else. G was first measured by Cavendish with a torsion balance in 1798, in Part II.
+The proportion to m₁ is the sixth proposition, the equality of weight and quantity of matter; the proportion to m₂ follows from it by the third law of motion, since the pull of the first body on the second equals the pull of the second on the first; the 1/r² is the Moon test and the planets' orbits. The constant G is the modern form's. Newton wrote proportions, and no experiment of his period could separate G from the mass of a planet: the orbits give the product G M of each central body and nothing else. Cavendish's torsion balance of 1798, which weighed the pull between balls of lead, separated them; it belongs to Part II.
 :::
 
 The mutual pull changes the problem of two bodies. If the Sun pulls Jupiter, Jupiter pulls the Sun, and neither stays fixed: both go round their common centre of gravity, which the third law keeps at rest or in uniform motion. Newton showed that each then describes about the common centre a figure similar to the one it would describe about the other if that were held fixed, and that the period is shortened as if the central body's quantity of matter were increased by the moving body's.[@newton1726principia, bk. 1, props. 59–60] For the Earth and the Moon this is not small. The Moon's mass is 1/81.3 of the Earth's, and the Moon's acceleration relative to the Earth is G(M + m)/r², 1.2 per cent more than the Earth's pull alone, which is the correction behind Newton's remark of 60½ radii and behind the run's 3223 against 3246.
 
 ## Spheres attract as points {#sec:spheres}
 
-The Moon test treats the Earth as if its whole quantity of matter were at its centre, and measures the apple's distance from that centre. But the apple stands on the Earth's surface, and the matter of the Earth is spread all round it, some of it within a metre, some of it twelve thousand kilometres away, pulling in every direction. That the sum of all those pulls is directed to the centre, and equals the pull of the whole mass placed there, is a theorem, and the twelfth section of the first book proves it.
+The Moon test treats the Earth as if its whole quantity of matter were at its centre, and measures the apple's distance from that centre. But the apple stands on the Earth's surface, and the matter of the Earth is spread all round it, some of it within a metre, some of it nearly thirteen thousand kilometres away, pulling in every direction. That the sum of all those pulls is directed to the centre, and equals the pull of the whole mass placed there, is a theorem, and the twelfth section of the first book proves it.
 
 The case of a body inside a hollow shell comes first, and it is the easier.
 
@@ -252,11 +252,13 @@ A thin uniform shell of mass M and radius R pulls a body of mass m at the distan
 Let S be the centre of the shell, P the body outside it at SP = D, and P′ the point of SP inside the shell with SP′ = R²/D. Let Q be any point of the shell.
 
 1. The triangles SP′Q and SQP have the angle at S in common, and SP′ : SQ = (R²/D) : R = R : D = SQ : SP. They are similar, so the angle SQP′ equals the angle SPQ, and QP′ : QP = R : D at every point Q.
-2. Draw a narrow cone with its apex at P′ through Q; it cuts from the shell a small area a, at the angle SQP′ with its right section. If ω is the area that the cone cuts from a sphere of unit radius about P′, the area of the right section at Q is ω × QP′², and a = ω × QP′²/cos SQP′.
-3. The small area pulls on P along QP, as a/QP². The part of that pull along PS is a cos SPQ/QP². By step 1, cos SPQ = cos SQP′, and by step 2 this is ω × QP′²/QP² = ω × R²/D².
+2. Draw a narrow cone with its apex at P′ through Q; it cuts from the shell a small area a, at the angle SQP′ with its right section. If ω is the area that the cone cuts from a sphere of unit radius about P′, the area of the right section at Q is $ω QP′²$, and $a = ω QP′²/cos SQP′$.
+3. The small area pulls on P along QP, as $a/QP²$. The part of that pull along PS is $a cos SPQ/QP²$. By step 1, $cos SPQ = cos SQP′$, and by step 2 this is $ω QP′²/QP² = ω R²/D²$.
 4. The parts of the pulls across PS cancel in pairs by the symmetry of the shell about the line SP.
 5. Every ray from P′ meets the shell once, so the small areas ω, summed over all the cones about P′, make the whole surface of the unit sphere, 4π (Archimedes).
-6. The pull along PS is therefore, for a shell whose matter is σ to the unit of area, G m σ × 4π × R²/D² = G m (4πR²σ)/D² = G M m/D².
+6. The pull along PS is therefore, for a shell whose matter is σ to the unit of area,
+
+   G m σ × 4π R²/D² = G (4πR²σ) m/D² = G M m/D².
 :::
 
 A uniform solid sphere is a nest of such shells, each pulling an outside body as a point at the common centre, and the whole sphere pulls in the same way (Proposition 74), and the same holds when the density changes from one shell to the next, as long as it is the same all round at each distance from the centre (Proposition 76).[@newton1726principia, bk. 1, props. 74 and 76] The Earth may be replaced by a point at its centre for a body anywhere outside it, the Sun for the planets, and each planet for its moons. The law of equation {{num:eq:newton-law}}, stated for bodies whose size is small beside their distance, holds without change for spheres at any distance at which they do not touch, with r the distance of their centres.
