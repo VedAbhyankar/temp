@@ -1,0 +1,22 @@
+scene "Kepler's ellipse stepped: one orbit of eccentricity 0.5 for the sweeps of the steppers"
+  description "A body of 1 kg in the pull of a fixed centre, U = -mu m / r with mu = 1 m^3/s^2, started at the perihelion 0.5 m from the centre with the speed sqrt(3) m/s that makes the ellipse of semi-major axis 1 m and eccentricity 0.5. The period is 2 pi s and the energy -0.5 J. The units are chosen so that the closed form's numbers are round; the reduction steps the world by each rule the solver's action systems provide, at 25 to 400 steps an orbit, and reads the energy along ten orbits and the place after one."
+  no_evidence "a method case: the world is Kepler's problem in chosen units, and the errors studied are the rules'"
+  view plane
+
+tier 10
+
+axes 2
+step 0.06283185307179587 s
+theory newtonian
+
+let mu = 1 m^3/s^2
+
+anchor Centre
+  place (0 m, 0 m)
+body Planet
+  mass 1 kg
+  place (0.5 m, 0 m)
+  velocity (0 m/s, 1.7320508075688772 m/s)
+potential pull = -mu * 1 kg / distance(Planet, Centre)
+
+stop at 6.283185307179586 s

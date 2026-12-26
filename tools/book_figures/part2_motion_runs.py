@@ -185,6 +185,83 @@ def euler_step_halving():
 WORKS = {"PROJECTILE_WITH_DRAG": projectile_with_drag, "EULER_STEP_HALVING": euler_step_halving}
 
 
+# --- Interlude B ----------------------------------------------------------------------------------------------
+
+METHODS = ["forward-euler", "stormer-verlet", "implicit-midpoint", "rk4"]
+TWO_PI = 2 * math.pi
+
+
+def kepler_step_sweep():
+    """One orbit at N steps an orbit, for each rule: the miss of the start after one period, and the energy's change;
+    and ten orbits at 100 steps an orbit, the energy along them."""
+    out = {"methods": METHODS, "N": [25, 50, 100, 200, 400, 800], "rows": {}, "energy": {}}
+    for method in METHODS:
+        rows = []
+        for n in out["N"]:
+            tr = run("KEPLER_STEP_SWEEP", step=TWO_PI / n, method=method, watches=False)
+            x, y = column(tr, "Planet.x"), column(tr, "Planet.y")
+            vx, vy = column(tr, "Planet.x", "v"), column(tr, "Planet.y", "v")
+            rows.append({"N": n, "h": TWO_PI / n, "steps": len(tr["times"]) - 1, "t_end": tr["times"][-1],
+                         "x": x[-1], "y": y[-1], "vx": vx[-1], "vy": vy[-1],
+                         "miss": math.hypot(x[-1] - 0.5, y[-1]), "energy_end": tr["hamiltonian"][-1],
+                         "energy_change": tr["hamiltonian"][-1] - tr["hamiltonian"][0],
+                         "seconds": round(tr["seconds"], 2)})  # fmt: skip
+        out["rows"][method] = rows
+        for n in (100,):
+            tr = run("KEPLER_STEP_SWEEP", step=TWO_PI / n, method=method, stop=10 * TWO_PI, watches=False)
+            h = tr["hamiltonian"]
+            every = max(1, len(h) // 500)
+            x, y = column(tr, "Planet.x"), column(tr, "Planet.y")
+            out["energy"][f"{method} {n}"] = {"t": thin(tr["times"], every), "E": thin(h, every),
+                                              "r_max": max(math.hypot(a, b) for a, b in zip(x, y)),
+                                              "x": thin(x, every), "y": thin(y, every)}  # fmt: skip
+    # Euler's method needs far more steps before its error follows its order: more steps for it alone.
+    for n in (1600, 3200, 6400, 12800):
+        tr = run("KEPLER_STEP_SWEEP", step=TWO_PI / n, method="forward-euler", watches=False)
+        x, y = column(tr, "Planet.x"), column(tr, "Planet.y")
+        out["rows"]["forward-euler"].append({"N": n, "h": TWO_PI / n, "steps": len(tr["times"]) - 1,
+                                             "t_end": tr["times"][-1], "x": x[-1], "y": y[-1],
+                                             "miss": math.hypot(x[-1] - 0.5, y[-1]),
+                                             "energy_end": tr["hamiltonian"][-1],
+                                             "energy_change": tr["hamiltonian"][-1] - tr["hamiltonian"][0],
+                                             "seconds": round(tr["seconds"], 2)})  # fmt: skip
+    # A hundred orbits at 50 steps an orbit: the drift of RK4 against the bounded error of the symplectic rules.
+    out["long"] = {}
+    for method in ("stormer-verlet", "implicit-midpoint", "rk4"):
+        tr = run("KEPLER_STEP_SWEEP", step=TWO_PI / 50, method=method, stop=100 * TWO_PI, watches=False)
+        h = tr["hamiltonian"]
+        every = max(1, len(h) // 1000)
+        out["long"][method] = {"t": thin(tr["times"], every), "E": thin(h, every), "E_end": h[-1],
+                               "E_min": min(h), "E_max": max(h)}  # fmt: skip
+    return out
+
+
+def spring_stability():
+    """The oscillator at omega h from 0.5 to 3, each rule: the size sqrt(x^2 + v^2) (omega = 1) after each step."""
+    out = {"methods": METHODS, "omega_h": [0.5, 1.0, 1.9, 1.99, 2.01, 2.1, 2.8, 2.9], "rows": {}}
+    for method in METHODS:
+        rows = []
+        for wh in out["omega_h"]:
+            n = 40
+            try:
+                tr = run("SPRING_STABILITY", step=wh, method=method, stop=n * wh, watches=False)
+            except Exception as error:  # a rule that cannot take the step: recorded, not hidden
+                rows.append({"omega_h": wh, "refused": str(error)[:200]})
+                continue
+            x, y = column(tr, "Bob.x"), column(tr, "Bob.y")
+            vx, vy = column(tr, "Bob.x", "v"), column(tr, "Bob.y", "v")
+            size = [math.sqrt(a * a + b * b + c * c + d * d) for a, b, c, d in zip(x, y, vx, vy)]
+            k = len(size) - 1
+            rows.append({"omega_h": wh, "steps": k, "size": size, "factor": (size[-1] / size[0]) ** (1 / k),
+                         "largest": max(size)})  # fmt: skip
+        out["rows"][method] = rows
+    return out
+
+
+WORKS["KEPLER_STEP_SWEEP"] = kepler_step_sweep
+WORKS["SPRING_STABILITY"] = spring_stability
+
+
 def main(names):
     data = json.loads(OUT.read_text()) if OUT.exists() else {}
     for name in names or list(WORKS):
