@@ -379,9 +379,6 @@ class Spacetime:
             self.lib.nr_enforce(self.U)
             self.lib.nr_symmetry(self.U)
             return
-        if self.fluid:
-            raise NumericalRelativityError("NR8", "a fluid with gravity on needs its starting metric (metric=): the "
-                                                  "constraint solve for a fluid's slice is not written yet")
         n = len(self.holes)
         L = self.lib
         m = _doubles(max(n, 1), [h.mass for h in self.holes])
@@ -396,7 +393,7 @@ class Spacetime:
         if self.fields and not self.gravity:   # flat space: no gravitational constraint to solve
             for theory, initial in self.fields:
                 self.matter.initial(self, theory, initial)
-        elif self.fields:
+        elif self.fields or self.fluid:
             for theory, initial in self.fields:
                 if any(k.startswith("Pi_") for k in initial) and not self.allow_unsolved_momentum:
                     raise NumericalRelativityError("NR5", "a field's starting momentum makes S_i nonzero, and the "
@@ -414,11 +411,15 @@ class Spacetime:
             for it in range(30):
                 L.nr_puncture_state(self.U, ctypes.c_int(n), m, pos, mom, spin, self.u)
                 self._charge_field(base)
+                if self.fluid:   # the primitives held, the conserved variables rewritten on this pass's slice
+                    self._fluid_initial()
                 L.nr_matter_sources(self.U, self.W)
                 ctypes.memmove(rho, self.SRC, 8 * self.npt)
                 L.nr_scale_u(self.u, psibl, eps, scaled)
                 L.nr_puncture_state(self.U, ctypes.c_int(n), m, pos, mom, spin, scaled)
                 self._charge_field(base)
+                if self.fluid:
+                    self._fluid_initial()
                 L.nr_matter_sources(self.U, self.W)
                 L.nr_drho(rho, self.SRC, psibl, self.u, eps, drho)
                 res = L.nr_solve_hamiltonian(AA, psibl, self.u, rho, drho, 1, 4000, ctypes.c_double(1e-11))
@@ -441,6 +442,8 @@ class Spacetime:
         L.nr_puncture_state(self.U, ctypes.c_int(n), m, pos, mom, spin, self.u)
         if self.fields and self.gravity and self._maxwell is not None:
             self._charge_field(base)
+        if self.fluid and self.gravity:
+            self._fluid_initial()
         L.nr_enforce(self.U)
         L.nr_symmetry(self.U)
         if not self.holes:   # no puncture: the lapse starts at one, not at psi^-2

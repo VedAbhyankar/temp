@@ -214,6 +214,7 @@ void nr_matter_sources(double *U, double *R) {
   nr_symmetry(U);
   memset(SRC, 0, sizeof(double) * 10 * NPT);
   if (NMAT > 0) matter_all(U, R, SRC, NPT, NX, NG, STR, J1, J2);
+  if (HYD >= 0) hydro_rhs(U, R);   /* a perfect fluid's share (its rates written to R and dropped) */
 }
 
 /* d rho / d psi by the difference quotient of two evaluations, psi = psibl + u and psi (1 + eps) */
