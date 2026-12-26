@@ -1,0 +1,36 @@
+scene "Galileo's inclined plane, as Drake reconstructed the trial of folio 107v"
+  description "A bronze ball rolls from rest down a straight groove 2100 punti long that rises 60 punti, in the Earth's pull computed from the planet's mass at the ball's place. The program names one coordinate, the distance along the groove, and the ball's place and spin as functions of it; the compiler forms the Lagrangian and finds the motion. The ball passes each of folio 107v's eight distances at a time the run reports, beside the ends of eight equal beats."
+  no_evidence "Drake's reconstruction: the tilt, the beat and the punto of 0.94 mm are his inferences, not the folio's; the ball rolls without slipping on its equator, with no air and no rolling friction"
+  follow Ball
+  view plane
+
+tier 10
+
+let punto = 0.00094 m
+let rise = 60 / 2100
+let run = sqrt(1 - rise * rise)
+
+axes 2
+step 0.002 s
+planet earth
+theory newtonian
+
+coordinate along
+  start 0 m
+  rate 0 m/s
+body Ball
+  mass 0.05 kg
+  place = (along * run, -along * rise)
+
+kinetic spin = 1 / 2 * 2 / 5 * 0.05 kg * dot(Ball.v, Ball.v)
+
+watch beat1: Ball.x reaches 33 * punto * run
+watch beat2: Ball.x reaches 130 * punto * run
+watch beat3: Ball.x reaches 298 * punto * run
+watch beat4: Ball.x reaches 526 * punto * run
+watch beat5: Ball.x reaches 824 * punto * run
+watch beat6: Ball.x reaches 1192 * punto * run
+watch beat7: Ball.x reaches 1620 * punto * run
+watch beat8: Ball.x reaches 2104 * punto * run
+
+stop at 4.5 s

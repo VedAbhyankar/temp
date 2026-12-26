@@ -212,9 +212,57 @@ Opens on: folio 107v, a ball rolled down an inclined plane, distances in punti. 
 - 5.5 The odd numbers as a difference table. The first and second differences of a sequence of distances. P: —.
   M: finite differences.
 
+Presets (written: `docs/book/src/05-falling.md`; research `docs/book/dossiers/05.md`; figures
+`tools/book_figures/part1_fall.py`). Each a world in `worlds/book/`, written from its laws, the closed form and the
+historical figure beside the run:
+- GALILEO_INCLINED_PLANE (runs): Drake's plane, 60 punti in 2100, a ball rolling without slipping from a coordinate
+  and its spin energy; the eight folio distances passed at 0.556, 1.104, … 4.443 s, beside (5/14) g (h/l) t².
+- GALILEO_CHORDS (runs): three beads on wires of a 2 m circle, diameter and chords at 30° and 60°; 0.638 218 s each,
+  beside √(2D/g).
+- RICCIOLI_ASINELLI (runs): 280 Roman feet at 0.296 m and 0.312 m; 24.65 and 25.31 strokes beside 26 ± 0.58.
+- GALILEO_1638_PLANE (needed): the board of 12 cubits raised 1 and 2 cubits, the water clock as a draining vessel;
+  the quarter channel in half the time as the check.
+- GALILEO_NAIL_PENDULUM (needed): the pendulum of the Third Day with nails at E and F; every arc ending on CD, and
+  the thread that leaps over a low nail.
+- RICCIOLI_AIR (needed): the hollow 10-ounce and the solid 20-ounce ball from 280 feet with a drag term; the 15 feet
+  of class IV as the check.
+
+Primitives the chapter's worlds needed and the language lacks (found 2026-12-26):
+- `ask` of a body of an action world at a time fails (KeyError in the trace); a coordinate cannot be read at a time
+  ("reading with no axis"); the runs use watches on places instead.
+- A moment in `ask` must be a literal time (E407), so "the time of the first beat times n" cannot be written.
+- A step of 0.0005 s over 4.5 s on the rolling ball refuses with E801; 0.002 s runs.
+- `step 1 / 6 s` reads as 1/(6 s) (E401); a step of a sixth of a second must be written as a decimal.
+- A run cannot hand its end state to another world (the ramp of folio 116v into the flight from the table).
+- A body named with a space cannot be reached by a line of an action world (E801); a prescribed `place = (… t …)` needs
+  a `mass` although nothing uses it (E605).
+
 [C] Interlude A. Numbers in a machine. Binary64, rounding to nearest, error-free transformations, outward rounding,
 and the interval that holds the true value. A stepped fall checked against Galileo's rule. From: Interlude A; Ch 1
 (the computer as an instrument); Ch 2 (the first integrator); Appendix A.
+
+Written: `docs/book/src/interlude-a-numbers-in-a-machine.md` (2026-12-26; research `docs/book/dossiers/IA.md`;
+figures `tools/book_figures/inta.py`, the new `stepped_fall_rounding` and four reused; runs
+`tools/book_figures/inta_runs.py` into `inta_runs.json`). Sections: binary64 and the spacing (the tenth, 9.80665,
+1 au + 10 μm), rounding to nearest (the four steps of an addition, 0.1 + 0.2 counted in spacings, the product g dt),
+error-free transformations (the lemma, Dekker's Fast2Sum from his ALGOL, TwoSum, TwoProduct), outward rounding
+(Sunaga, Moore; directed rounding from TwoSum's sign), the stepped fall (Chapter 5's recipe in binary64, exactly and
+in enclosures, at 0.1 s and 1 ms; Kahan's compensated summation of the speed and the distance; the odd numbers; the
+growing pull's first-order excess 12k, 60k, 168k). Left for a later pass: the dot product and the length (Ogita, Rump
+and Oishi's Dot2), which the old interlude had.
+
+Presets (each a world in `worlds/book/`):
+- STEPPED_FALL (runs): a ball from rest 100 m up in the planet's pull, stepped at 1 ms with enclosures; the distances
+  at 1 to 4 s and the quotients of each second's distance by the first, 3.000003083, 5.000015413, 7.000043157,
+  beside Galileo's 3, 5, 7 and the first-order excess of a pull that grows with descent.
+- STEPPED_FALL_FAR (needed): the same fall with the positions measured from an origin 1 au away, where each step's
+  rounding is set by the spacing at 1 au; the world language has no switch for the origin of the numbers it stores.
+
+Primitives the interlude's worlds needed and the language lacks (found 2026-12-26):
+- A run cannot be told to step in plain binary64 without enclosures, so the recipe's plain arithmetic is shown by
+  the figure module beside the run, not by a second run.
+- An answer of `ask` reports the enclosure of the whole run (method and rounding together); the rounding's share
+  cannot be asked for separately.
 
 ### 6. Space and projectiles
 
@@ -227,6 +275,19 @@ Opens on: folio 116v, balls launched from a table, the landing distances in punt
   P: descartes1637. M: coordinates; analytic geometry.
 - 6.4 Position as a vector. Displacement, origin, the independence of axes; the metric of space and taxicab space as
   the alternate. P: —. M: vectors (as directed segments, with Stevin's parallelogram). P: stevin1586.
+
+Presets (written: `docs/book/src/06-space-and-projectiles.md`; research `docs/book/dossiers/06.md`; figures
+`tools/book_figures/part1_fall.py`):
+- GALILEOS_FOLIO_116V_FLIGHTS (runs, `worlds/tier1/`): ten balls leave a table 828 punti high, a mid-motion start
+  with the speeds of rolling and of sliding from the five heights; every ball at the floor in [0.3980, 0.3985] s;
+  √(20hH/7) beside 800, 1172, 1328, 1340 and 1500 punti.
+- GALILEO_SHIP_MAST (runs): a ship's place prescribed at 3 m/s, a stone let go from the masthead with the ship's
+  velocity and one with none; deck at 1.427 s for both, the first over the foot of the mast to 1.8 μm (the planet's
+  pull toward its centre), the second 4.281 m astern.
+- TAXICAB_THROW (needed): the throw of 116v under `bend A1.26 manhattan` with the planet's pull, so that the bent
+  length reaches a law of distance.
+- GALILEO_116V_RAMP_TO_FLIGHT (needed): the ramp and the flight as one world with a contact between ball, ramp and
+  table, once a run can hand its state on or the contact carries the ball over the edge.
 
 ### 7. Collisions and the quantity of motion
 
@@ -269,6 +330,33 @@ Opens on: a pendulum clock that keeps time at sea only if its period does not de
 - 8.3 Evolutes and curvature. The radius of curvature, Part III. P: A6. M: curvature of a plane curve (geometric).
 - 8.4 The pendulum and g. Period of the simple pendulum; Richer's clock at Cayenne. P: A6, richer1679. M: —
 
+Presets for Chapter 8 (2026-12-26), each a world in `worlds/book/`, written from its laws, the closed form beside the
+run:
+- HUYGENS_THEOREM_V (runs): a ball hung on a spring and a ball whirled on an equal spring at the speed of a fall
+  through half the radius; equal stretches, g/k, to one part in a million.
+- CYCLOID_AND_CIRCLE (runs): four bobs on a cycloid and four on a circle from 5 to 85 degrees; the cycloid's times
+  equal to 4 × 10⁻⁸ s, the circle's on the elliptic integral.
+- SECONDS_PENDULUM_{PARIS,CAYENNE}_{SPHERE,OBLATE} (runs): Huygens's length on the turning Earth, round and
+  flattened (J₂), written in the frame of the stars; Paris less Cayenne 0.852 and 1.303 lines against Richer's 1.25.
+- HUYGENS_CHEEKS (needed): a bob on a thread wrapping on two cycloidal cheeks, the thread's contact found by the
+  solver from a one-sided constraint; the run's swing time against the cycloid's.
+- HUYGENS_CLOCK_AT_SEA (needed, historical apparatus): a pendulum whose point of suspension rolls with a ship; the
+  rate's change with the roll for a circle and for the cheeks.
+- CONICAL_PENDULUM (needed): Huygens's conical pendulum of Part V, the period independent of the cone's angle on a
+  paraboloid.
+- RICHER_IRON_RULE (needed, breakdown): the iron rule's expansion with temperature as a second law in the same world.
+
+Primitives the chapter's worlds needed and the language lacks (found 2026-12-26):
+- A constraint written as `constraint ... = ...` makes an action world step at 0.24 s a step; the worlds are written
+  in coordinates with `place =` expressions.
+- A world of eight coordinates steps at about 0.2 s a step by the fourth-order Runge–Kutta rule; the implicit midpoint
+  rule did not converge in 30 minutes on the cycloid world.
+- The implicit midpoint rule fails to converge when the ground moves at 460 m/s (the turning Earth); the runs choose
+  the Runge–Kutta rule per system from Python, which the language cannot yet say.
+- The planet's centred and oblate forms do not reach action worlds; the seconds-pendulum worlds write the Earth's
+  potential, with J₂, themselves.
+- A one-sided contact of a thread with a curve (the cheeks) is not yet a primitive.
+
 ### 9. Newton's laws
 
 Opens on: a body left alone; what "alone" means. From: Ch 4; Ch 6 (third law).
@@ -281,6 +369,42 @@ Opens on: a body left alone; what "alone" means. From: Ch 4; Ch 6 (third law).
   fictitious forces. P: A7. M: —
 - 9.5 The third law. A pair that cannot push itself along; Newton's collision experiments. P: A7. M: —
 
+Presets (written: `docs/book/src/09-newtons-laws.md`; research `docs/book/dossiers/ch09.md`; figures
+`tools/book_figures/part1_newton.py`, from runs reduced by `part1_newton_runs.py`). Each a world in `worlds/book/`,
+written from its laws, the closed form and the historical figure beside the run:
+- NEWTON_PENDULUMS_BOOK_III (runs): wood, gold, and gold with its weight 10⁻³ above its matter, on threads of 11 feet
+  with an equal air drag; wood and gold keep one period, 3.672 127 s, to 2 × 10⁻⁹ s; the bent gold gains 1.8347 ms a
+  going and returning, half a period in 61 minutes, Newton's thousandth.
+- NEWTON_COLLISION_PENDULUMS, NEWTON_COLLISION_PENDULUMS_MEETING (runs): balls of wool on threads of 10 feet with a
+  contact spring and friction, the air, and a lone ball for Newton's fourth part of RV; 9 against 0 and 12 against 6,
+  read by the chords as Newton read them.
+- TURNTABLE_FREE_PUCKS (runs): two free pucks in axes that turn at 33⅓ turns a minute (`frame turning`); the one let
+  go on the table runs straight among the stars to 2 × 10⁻¹⁴ m, r₀√(1 + ω²t²).
+- NEWTON_BUCKET (needed): the vessel of the scholium to the definitions, water whose free surface the run finds,
+  flat at first and concave once the water turns; needs a fluid with a free surface and a vessel that turns about its
+  own axis in three axes.
+- NEWTON_LODESTONE_AND_IRON (needed): the lodestone and iron floating in vessels on still water, a magnetic pull
+  between them and the water's drag; the pair at rest at last.
+- NEWTON_OVERTAKING (needed): the third case of the scholium, 14 parts overtaking 5, which needs two pendulums both
+  moving one way at the bottom, the struck ball released earlier and caught up with.
+- ACCELERATED_CABIN (needed): Corollary VI, a cabin whose every body is urged alike along parallel lines.
+
+Primitives the chapter's worlds needed and the language lacks (found 2026-12-26):
+- `exp` of a large negative argument is refused (A9.5: e^−5465 lies beyond binary64), so a contact softened by
+  log(1 + exp(x/s)) cannot be written; the worlds use the algebraic ramp (x + √(x² + s²))/2.
+- A dissipation `1/3 * c * norm(B.v)^3` stops with a division by zero when a body is at rest (the derivative of the
+  norm at zero); an exponent must be an integer (E217), so (𝐯·𝐯)^{3/2} cannot be written. The worlds start every
+  pendulum with a rate of 10⁻⁹ rad/s.
+- A body or coordinate named A, B, C or c collides with a unit or a constant (ampere, coulomb, the speed of light) and
+  is refused with E200 messages that do not say so.
+- `frame turning` turns in a plane (two axes) or with a planet's ground; a vessel turning about its own upright axis
+  in three axes cannot be written with it.
+- A gravitational mass apart from the inertial mass has no slot; the pendulum world writes it into the potential.
+- A body cannot be held and let go at a later time (a pendulum released after another); the meeting world starts the
+  struck ball part way up its swing, its state found from the elliptic integral.
+- A world of three angles with a contact steps at about 90 ms a step by the fourth-order Runge–Kutta rule; 15 000 steps
+  take over twenty minutes.
+
 ### 10. Universal gravitation
 
 Opens on: the Moon falls 1/3600 of an apple's fall in its first second. From: Ch 7.
@@ -290,6 +414,38 @@ Opens on: the Moon falls 1/3600 of an apple's fall in its first second. From: Ch
 - 10.3 The ellipse needs the inverse square. Proposition 11. P: A7. M: —
 - 10.4 The Moon test and the third law. Book III. P: A7. M: —
 - 10.5 Spheres attract as points. Propositions 71 and 74. P: A7. M: —
+
+Presets for Chapter 10 (written: `docs/book/src/10-universal-gravitation.md`; research `docs/book/dossiers/ch10.md`;
+figures `tools/book_figures/part1_gravity.py`, from runs reduced by `part1_gravity_runs.py`). Each a world in
+`worlds/book/`, every pull a term of the action, the historical figure or the closed form beside the run:
+- MOON_TEST (runs): the Sun, the Earth, the Moon from JPL's states of 7 January 1610 and an apple at the Earth's
+  radius; the apple's 4.910 m in a second, the Moon's 1.523 mm, the ratio 3223.0 against (r/R)² = 3246.3, the gap the
+  factor 1 + m/M and the Sun.
+- MOON_MONTH (runs): the same three bodies through a sidereal month; the mean fall in a minute 15.113 Paris feet
+  against Newton's 15 1/12 and Huygens's 15.096; the Earth's pull alone over the fall 1.002 82, Newton's ratio 1.005 63.
+- CENTRAL_FORCES (runs): four bodies about one centre under the inverse square, a pull as the distance and the power
+  2 4/243 (Props. 1, 10, 11, 45); equal areas for all; the apsides turn 3.002 degrees a turn near a circle.
+- SHELL_ATTRACTS_AS_POINT_42, _162 (runs, written by `part1_gravity_shell.py`): a shell of point masses; the outside
+  body follows a point twin to 3.7 parts in 10⁴, the inside body moves 0.52 mm where a central point would draw it
+  1.33 m.
+- PROP1_IMPULSES (needed): Newton's polygon as a world of impulses toward a centre at equal times, its triangles
+  equal, and the polygon tending to the orbit of the continuous pull as the impulses grow more frequent.
+- HOOKE_NEWTON_FALL_1679 (needed, historical apparatus): a body let fall from a tower on the turning Earth, through
+  an Earth that offers no resistance and through one that resists; Newton's spiral, Hooke's "elleipse".
+- JUPITER_MOONS_THIRD_LAW (needed): Book III, Phenomenon I, the four Galilean moons under Jupiter's pull beside
+  Newton's table of their periods and distances.
+- EARTH_FIGURE_230_229 (needed): a turning, self-gravitating uniform fluid Earth relaxed to its figure, beside
+  Newton's 230 to 229 (Book III, Props. 19–20) and the flattening of 1/298.26; needs a continuum on the general path.
+- SHELL_SMOOTH (needed): the shell as a surface density on a grid instead of points, the inside pull falling with the
+  grid's spacing.
+
+Primitives the chapter's worlds needed and the language lacks (found 2026-12-26):
+- An `anchor` takes no mass, so a fixed source is written as a potential term of each body it pulls; with no sum
+  over a list of bodies, a shell of 162 points is 162 terms written out by a script.
+- `^` takes only an integer exponent; the power 1 + 4/243 is written with `exp` and `log`.
+- The fall from the tangent, the area swept and the angle of the apsides are reduced from the trajectory in Python;
+  `ask` was not used on the action worlds (it fails on them, as Chapter 7 found).
+- The Runge–Kutta rule is chosen per system from Python, as in Chapter 8.
 
 ## Part II. Mechanics becomes analytical
 
@@ -308,6 +464,29 @@ Opens on: the brachistochrone, a challenge of June 1696 that geometric limits an
 - 11.5 The limit made rigorous. Cauchy's and Weierstrass's ε–δ, shown as the later proof of what the calculus used.
   P: cauchy1821. M: ε–δ limits (collapsed proofs).
 
+Written 2026-12-26 (`src/11-the-calculus.md`, dossier `dossiers/ch11.md`), all five sections in a first draft; the
+Latin of Bernoulli (1696, 1697), Leibniz (1684) and Newton's Rule I is given as standard histories print it and is
+marked "Not read" in the dossier until read in the scans.
+
+Presets for Chapter 11 (2026-12-26), each a world in `worlds/book/`, written from its laws, the closed form beside the
+run:
+- BRACHISTOCHRONE (runs): three beads from rest at A on the straight line, Galileo's quarter circle and the cycloid
+  to B, 1 m lower and 1 m across, in the Earth's pull from its centre; 0.6382186, 0.5916524 and 0.5825922 s against
+  the closed forms 2√(R/g), K(sin 45°)√(R/g) and φ_B √(a/g), each within 7 × 10⁻⁸ s.
+- BRACHISTOCHRONE_FAMILY (needed): beads on a family of curves through A and B (cycloids of other sizes, parabolas,
+  Galileo's two chords), the times against the cycloid's as the curve is varied, the first variation made visible.
+- BERNOULLI_LAYERS (needed): a ray of light through layered glass whose index follows 1/√(2 g y), traced by the
+  optics of a later tier through the general path, beside the bead on the cycloid.
+
+Primitives the chapter's worlds needed and the language lacks (found 2026-12-26):
+- A body's place written as a function of a coordinate whose speed vanishes at a point (the cycloid's cusp) gives a
+  singular mass there; the bead starts at φ = 0.001 rad. An arc-length coordinate would need the inverse of the arc
+  length, which the language cannot yet write.
+- The coordinates `s` and `c` are refused as names (they read as the second and the unit c); the world names them
+  `along`, `turn` and `roll`.
+- The integrator is chosen per system from Python (`set_system_integrator`); the language cannot yet say
+  "step by the fourth-order Runge–Kutta rule".
+
 ### 12. The equation of motion
 
 Opens on: Newton's second law has no equation for a body moving in three dimensions. From: Ch 4 (in part); Ch 2
@@ -318,6 +497,31 @@ Opens on: Newton's second law has no equation for a body moving in three dimensi
   fixed basis.
 - 12.3 Solving it. Integrals of motion; the projectile with drag. P: —. M: separation of variables.
 - 12.4 Euler's method. The step, its error, halving dt. P: euler1768institutiones. M: — (the numerical integral).
+
+Presets (written: `docs/book/src/12-the-equation-of-motion.md`; research `docs/book/dossiers/ch12.md`; figures
+`tools/book_figures/part2_motion.py`, from runs reduced by `part2_motion_runs.py`). Each a world in `worlds/book/`,
+written from its laws, the closed form beside the run:
+- PROJECTILE_WITH_DRAG (runs): a lead ball 0.019 05 m across at 100 m/s and 45 degrees, the air's push −k|𝐯|𝐯 as a
+  Rayleigh function, a twin in a vacuum and a third ball thrown down from 300 m; range 441.6 m against 1018.3 m; the
+  vacuum twin on the parabola to 7 μm; the thrown-down ball between the tanh closed forms at g aloft and at the ground.
+- EULER_STEP_HALVING (runs): the same ball by Euler's method at 0.04, 0.02 and 0.01 s against RK4 at 0.001 s; errors
+  0.283, 0.143, 0.072 m, observed order 0.980.
+- ROBINS_PENDULUM (needed, historical apparatus): Robins's ballistic pendulum of 1742, the ball's speed from the swing,
+  with his own numbers, once they are read.
+- EULER_1753_TRAJECTORY (needed): the projectile in a square-law medium reduced to quadratures in the path's angle
+  (Euler, E217, not yet read), the quadrature beside the run.
+
+Primitives the chapter's worlds needed and the language lacks (found 2026-12-26):
+- An action world cannot name its integrator: a world with a dissipation is stepped by RK4 and any other by the
+  implicit midpoint rule, whatever its `integrator` line says (the line is read only by the Tier 0 to 9 World). The
+  runs set `forward-euler`, `rk4` per system from Python (`Scene.set_system_integrator`).
+- A run at several steps (h, h/2, h/4) of one program is not a construct; the reduction rewrites the `step` line.
+- A Rayleigh function in |𝐯|³ cannot start at 𝐯 = 0 (E801, division by zero in the nested dual numbers): the ball
+  thrown down starts at 1 m/s.
+- The watches' windows fail (A0.2, an infinite width) on a system stepped by `forward-euler`; the landing is read from
+  the trajectory.
+- The principles report's Rayleigh balance integrates 2R whatever the degree of R; for R = k|𝐯|³/3 the power is 3R, and
+  the line prints 270.8 J against the 406.2 J the energy falls by.
 
 [C] Interlude B. Stepping a law. Truncation and rounding, the order of a method, Richardson's estimate, stability,
 and how each enters a declared range. From: Interlude B; Ch 2 (the integrator, in part); Ch 8 (Richardson).

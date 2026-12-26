@@ -1,0 +1,24 @@
+scene "Riccioli's drop from the Asinelli tower, 280 Roman feet"
+  description "Two balls let go from rest 280 old Roman feet above the parapet of the Asinelli tower in Bologna, in the Earth's pull computed from the planet's mass at each ball's place: one with the Roman foot at 0.296 m, the other at 0.312 m, the two lengths Graney gives for Riccioli's foot. Each reaches the parapet at a time the run reports, beside Riccioli's 26 strokes of 1/6 s."
+  no_evidence "a fall in a vacuum; the air's share for Riccioli's clay balls is estimated from his class IV, p. 387, and is not in this run"
+  view plane
+
+tier 1
+
+axes 2
+step 0.001 s
+planet earth
+
+body "Foot 0.296 m"
+  place (0 m, 280 * 0.296 m)
+  velocity (0 m/s, 0 m/s)
+  mass 0.25 kg
+body "Foot 0.312 m"
+  place (1 m, 280 * 0.312 m)
+  velocity (0 m/s, 0 m/s)
+  mass 0.25 kg
+
+watch short: "Foot 0.296 m".y reaches 0 m
+watch long: "Foot 0.312 m".y reaches 0 m
+
+stop at 4.5 s

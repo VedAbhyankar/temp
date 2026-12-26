@@ -86,18 +86,20 @@ class Particle(KinematicParticle):
         closed_form.checked_vector(g, METRE_PER_SECOND_SQUARED, "a field")
         self._field = g if self._field is None else self._field + g  # A2.7
 
-    def step(self, dt):
+    def step(self, dt, coupling=None):
         """Advance by dt with Tier 1's forward Euler, then clear the forces (A2.5).
 
             a = F * (1/m)  (A2.3)
 
         With no force, a is zero and the velocity unchanged (A2.6). The frame is
-        inertial, so no fictitious force is added (A2.10).
+        inertial, so no fictitious force is added (A2.10). Where A1.5 is bent to a coupling k,
+        the first axis is pulled by -k v_y, an acceleration of the space and not a force, so
+        the mass does not divide it (as m g / m = g, A2.7).
         """
         self._a = closed_form.acceleration(self._net_force, self._mass, self._signs)  # A2.2
         if self._field is not None:
             self._a = self._a + self._field  # A2.7: m g / m = g
-        super().step(dt)
+        super().step(dt, coupling)  # A1.5 bent: the coupling acts on the step of Tier 1
         self._acting = self.net_force
         self._field = None
         self._net_force = Vector.zero(self.axes, NEWTON)

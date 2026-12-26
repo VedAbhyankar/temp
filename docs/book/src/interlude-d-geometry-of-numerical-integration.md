@@ -63,7 +63,7 @@ Take one degree of freedom, H = p²/(2m) + V(q), with a force −V′(q) of any 
 
 p_{½} = p − (h/2) V′(q),  q_1 = q + (h/m) p_{½},  p_1 = p_{½} − (h/2) V′(q_1).  {#eq:verlet}
 
-We expand the step in powers of h. The place needs nothing further: $q_1$ = q + h p/m − h² V′/(2m), exactly, with V′ and its derivatives taken at q. For the momentum, Taylor's theorem with Lagrange's remainder ({{ref:ch:IB}}) gives V′($q_1$) = V′ + V″ ($q_1$ − q) + ½ V‴ ($q_1$ − q)² + O(h³), and with $q_1$ − q = h p/m − h² V′/(2m),
+We expand the step in powers of h. The place needs nothing further: $q_1$ = q + h p/m − h² V′/(2m), exactly, with V′ and its derivatives taken at q. For the momentum, Taylor's theorem with Lagrange's remainder gives V′($q_1$) = V′ + V″ ($q_1$ − q) + ½ V‴ ($q_1$ − q)² + O(h³), and with $q_1$ − q = h p/m − h² V′/(2m),
 
 p_1 = p − h V′ − (h²/(2m)) V″ p + (h³/(4m)) V″ V′ − (h³/(4m²)) V‴ p² + O(h⁴).  {#eq:verlet-series}
 

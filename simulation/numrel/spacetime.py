@@ -22,6 +22,7 @@ Checks the run enforces (each raises NumericalRelativityError naming its id):
 
 import ctypes
 import math
+import os
 from pathlib import Path
 
 from simulation.language.emit_targets import build_float_library
@@ -98,8 +99,8 @@ def _doubles(n, values=None):
 
 
 class BlackHole:
-    def __init__(self, mass, position, momentum, spin):
-        self.mass, self.position = float(mass), tuple(map(float, position))
+    def __init__(self, mass, position, momentum, spin, charge=0.0):
+        self.mass, self.position, self.charge = float(mass), tuple(map(float, position)), float(charge)
         self.momentum, self.spin = tuple(map(float, momentum)), tuple(map(float, spin))
         self.track = [(0.0, self.position)]
 
@@ -108,7 +109,7 @@ class Spacetime:
     def __init__(self, h_in=1 / 16, r_fine=4.0, h_out=1.0, extent=48.0, planes="", eta=1.0, ko=0.3, courant=0.25,
                  axisymmetric=False,
                  width=None, threads=None, allow_unsolved_momentum=False, gravity=True, center=(0.0, 0.0, 0.0),
-                 private_library=False):
+                 private_library=False, excise=None):
         self.spec = dict(h_in=h_in, r_fine=r_fine, h_out=h_out, extent=extent, width=width)
         self.planes, self.eta, self.ko, self.courant = planes, eta, ko, courant
         self.axisymmetric = axisymmetric
@@ -120,12 +121,17 @@ class Spacetime:
         self.threads = threads
         self.allow_unsolved_momentum = allow_unsolved_momentum
         self.center, self.private_library = tuple(center), private_library
+        self.excise = excise     # the fields' excision lapse (None: 0.1 with a charged hole, else none)
         self.gravity = gravity   # False: the metric is held at its starting slice (fields on a fixed background)
 
     # ---- sources ---------------------------------------------------------------------------------------------------
-    def add_black_hole(self, mass, position, momentum=(0, 0, 0), spin=(0, 0, 0)):
-        """A black hole as a puncture: its bare mass, position, linear momentum and spin (Bowen-York)."""
-        self.holes.append(BlackHole(mass, position, momentum, spin))
+    def add_black_hole(self, mass, position, momentum=(0, 0, 0), spin=(0, 0, 0), charge=0.0):
+        """A black hole as a puncture: its bare mass, position, linear momentum and spin (Bowen-York), and its electric
+        charge Q (Reissner-Nordstrom's, geometric units: |Q| = M is extremal). A charged hole brings Maxwell's field
+        with it: its Coulomb field on the slice, evolved with the geometry (the world's own electromagnetism theory if
+        it has one, else one added in the temporal gauge), the fields excised where the lapse falls below `excise`. A single charged hole of bare mass m has ADM mass
+        sqrt(m^2 + Q^2)."""
+        self.holes.append(BlackHole(mass, position, momentum, spin, charge))
         return self.holes[-1]
 
     def add_body(self, mass, position, momentum=(0, 0, 0), charge=0.0, radius=0.5):
@@ -194,6 +200,11 @@ class Spacetime:
             if not self.private_library and (r > s["r_fine"] or h.mass / 2 / s["h_in"] < 3.0):
                 raise NumericalRelativityError("NR2", f"the hole at {h.position} of mass {h.mass} needs the fine "
                                                       f"region to reach it (r_fine {s['r_fine']}) and m/2 >= 3 h_in")
+        self._maxwell = None
+        if any(h.charge for h in self.holes):
+            self._maxwell = self._maxwell_theory()
+        if self.excise is None:
+            self.excise = 0.1 if self._maxwell is not None else 0.0
         self.matter = emit.matter_code([t for t, _ in self.fields])
         self.names = GRAVITY + self.matter.names + (FLUID if self.fluid else [])
         self.nvar = len(self.names)
@@ -241,6 +252,8 @@ class Spacetime:
         self._keep.append(kind)
         L.nr_set_cartoon(ctypes.c_int(int(self.axisymmetric)), kind)
         L.nr_set_gravity(ctypes.c_int(int(self.gravity)))
+        L.nr_set_excision.argtypes = [ctypes.c_double]
+        L.nr_set_excision(self.excise)
         if not self.gravity and self.holes:
             raise NumericalRelativityError("NR6", "a fixed background is flat space here: a puncture's starting slice is "
                                                   "not static in these coordinates, so holding it fixed is not a "
@@ -279,6 +292,34 @@ class Spacetime:
         self.dt = self.courant * s["h_in"]
         self.built = True
         return self
+
+    def _maxwell_theory(self):
+        """The theory whose field a charged hole carries: the world's own Maxwell field (A_x, A_y, A_z among its
+        components), or a new one in the temporal gauge. The holes' field starts with A_mu = 0 and the momenta of
+        E^i. Measured on one hole (m = 1, Q = 0.6, spacing 1/16): without excision both gauges went unstable at the
+        puncture (temporal t = 3.0, Lorenz t = 0.5); with the fields excised where alpha < 0.1 the temporal gauge ran
+        to t = 15 (M_irr within 0.1 %, the Gauss flux at r = 4 within 0.6 %) and the Lorenz gauge to t = 6.1, so
+        the temporal gauge is the one added."""
+        for theory, _ in self.fields:
+            if {"A_x", "A_y", "A_z"} <= set(theory.components):
+                return theory
+        from physics.relativity.general.numerical import theories
+        theory = theories.electromagnetism()
+        self.fields.append((theory, {}))
+        return theory
+
+    def _charge_field(self, base=None):
+        """Write the charged holes' Coulomb field E^i = psi^-6 Et^i to the Maxwell momenta (punctures.c,
+        nr_charged_field), psi read from the slice as it stands."""
+        if self._maxwell is None:
+            return
+        n = len(self.holes)
+        q = _doubles(n, [h.charge for h in self.holes])
+        pos = _doubles(3 * n, [c for h in self.holes for c in h.position])
+        i0 = self.matter.var_index(self._maxwell, "Pi_A_x")
+        P = ctypes.POINTER(ctypes.c_double)
+        self.lib.nr_charged_field.argtypes = [P, ctypes.c_int, P, P, ctypes.c_int, P]
+        self.lib.nr_charged_field(self.U, ctypes.c_int(n), q, pos, ctypes.c_int(i0), base)
 
     def _fluid_initial(self):
         """The fluid's conserved variables from its primitives on the slice as it stands (sqrt(gamma) D, S_j, tau)."""
@@ -338,9 +379,6 @@ class Spacetime:
             self.lib.nr_enforce(self.U)
             self.lib.nr_symmetry(self.U)
             return
-        if self.fluid:
-            raise NumericalRelativityError("NR8", "a fluid with gravity on needs its starting metric (metric=): the "
-                                                  "constraint solve for a fluid's slice is not written yet")
         n = len(self.holes)
         L = self.lib
         m = _doubles(max(n, 1), [h.mass for h in self.holes])
@@ -355,27 +393,39 @@ class Spacetime:
         if self.fields and not self.gravity:   # flat space: no gravitational constraint to solve
             for theory, initial in self.fields:
                 self.matter.initial(self, theory, initial)
-        elif self.fields:
+        elif self.fields or self.fluid:
             for theory, initial in self.fields:
                 if any(k.startswith("Pi_") for k in initial) and not self.allow_unsolved_momentum:
                     raise NumericalRelativityError("NR5", "a field's starting momentum makes S_i nonzero, and the "
                                                           "momentum constraint is solved only for S_i = 0; pass "
                                                           "allow_unsolved_momentum=True to start with its violation")
                 self.matter.initial(self, theory, initial)
+            base = None
+            if self._maxwell is not None:   # the momenta the world set, kept under the holes' field
+                i0 = self.matter.var_index(self._maxwell, "Pi_A_x") * self.npt
+                base = _doubles(3 * self.npt, self.U[i0:i0 + 3 * self.npt])
             rho, drho, scaled = _doubles(self.npt), _doubles(self.npt), _doubles(self.npt)
             eps = 1e-6
             L.nr_drho.argtypes = [ctypes.POINTER(ctypes.c_double)] * 4 + [ctypes.c_double, ctypes.POINTER(ctypes.c_double)]
             L.nr_scale_u.argtypes = [ctypes.POINTER(ctypes.c_double)] * 2 + [ctypes.c_double, ctypes.POINTER(ctypes.c_double)]
             for it in range(30):
                 L.nr_puncture_state(self.U, ctypes.c_int(n), m, pos, mom, spin, self.u)
+                self._charge_field(base)
+                if self.fluid:   # the primitives held, the conserved variables rewritten on this pass's slice
+                    self._fluid_initial()
                 L.nr_matter_sources(self.U, self.W)
                 ctypes.memmove(rho, self.SRC, 8 * self.npt)
                 L.nr_scale_u(self.u, psibl, eps, scaled)
                 L.nr_puncture_state(self.U, ctypes.c_int(n), m, pos, mom, spin, scaled)
+                self._charge_field(base)
+                if self.fluid:
+                    self._fluid_initial()
                 L.nr_matter_sources(self.U, self.W)
                 L.nr_drho(rho, self.SRC, psibl, self.u, eps, drho)
                 res = L.nr_solve_hamiltonian(AA, psibl, self.u, rho, drho, 1, 4000, ctypes.c_double(1e-11))
                 self.initial_residual = res
+                if os.environ.get("NR_VERBOSE"):
+                    print(f"constraint solve pass {it}: residual {res:.3e}", flush=True)
                 if res < 1e-10:
                     break
         elif moving and self.u_source is not None:   # u solved on another grid (a refinement box's): interpolated
@@ -401,6 +451,10 @@ class Spacetime:
             self.initial_residual = L.nr_solve_hamiltonian(AA, psibl, self.u, None, None, 12, 4000,
                                                            ctypes.c_double(1e-10))
         L.nr_puncture_state(self.U, ctypes.c_int(n), m, pos, mom, spin, self.u)
+        if self.fields and self.gravity and self._maxwell is not None:
+            self._charge_field(base)
+        if self.fluid and self.gravity:
+            self._fluid_initial()
         L.nr_enforce(self.U)
         L.nr_symmetry(self.U)
         if not self.holes:   # no puncture: the lapse starts at one, not at psi^-2

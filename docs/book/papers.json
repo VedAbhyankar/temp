@@ -298,7 +298,11 @@
    "chapters": [
     6
    ],
-   "reference": "stevin1586beghinselen"
+   "reference": "stevin1586beghinselen",
+   "dossiers": [
+    "06.md"
+   ],
+   "note": "Read in the Latin of 1605 (stevin1605statica) at the link, which is that edition; the Dutch of 1586 not read."
   },
   {
    "id": "A2",
@@ -363,8 +367,8 @@
    ],
    "reference": "galileo-ms72",
    "dossiers": [
-    "02.md",
-    "03.md"
+    "05.md",
+    "06.md"
    ]
   },
   {
@@ -510,6 +514,10 @@
    "part": "I Mathematical nature",
    "chapters": [
     6
+   ],
+   "reference": "descartes1925geometry",
+   "dossiers": [
+    "06.md"
    ]
   },
   {
@@ -624,9 +632,9 @@
    "title": "Almagestum novum",
    "venue": "Victorius Benatius, Bologna",
    "year": 1651,
-   "link": "https://search.worldcat.org/search?q=Almagestum%20novum%20Giovanni%20Battista%20Riccioli",
-   "link_kind": "catalogue",
-   "link_checked": false,
+   "link": "https://archive.org/details/bub_gb_KcKeqsUu7FwC/page/n424",
+   "link_kind": "digitized",
+   "link_checked": "2026-12-26",
    "established": "Fall times from Bologna's towers timed by pendulums, confirming distances as the squares of the times.",
    "takes_up": [
     {
@@ -638,6 +646,10 @@
    "part": "I Mathematical nature",
    "chapters": [
     5
+   ],
+   "reference": "riccioli1651almagestum",
+   "dossiers": [
+    "05.md"
    ]
   },
   {
@@ -1114,7 +1126,8 @@
    "reference": "clagett1968oresme",
    "dossiers": [
     "02.md"
-   ]
+   ],
+   "note": "Clagett's edition not read; the configurations are cited through Kirschner's Stanford Encyclopedia entry (kirschner2025oresme) and MacTutor (oconnor-oresme)."
   },
   {
    "id": "ptolemy_almagest",

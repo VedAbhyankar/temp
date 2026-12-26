@@ -1,14 +1,15 @@
 scene "The transit of Mercury, 7 November 1631"
-  description "The Sun, the Earth-Moon barycentre, Mercury and Jupiter under their mutual gravitation from JPL's states of 5 November 1631: seen from the Earth, Mercury's centre crosses the Sun's disc. The run finds the least separation of the two centres and its moment; the Sun's apparent radius from the IAU's nominal solar radius is the edge."
+  description "The Sun, the Earth-Moon barycentre and Mercury under their mutual gravitation from JPL's states of 5 November 1631: seen from the Earth, Mercury's centre crosses the Sun's disc. The run finds the least separation of the two centres and its moment; the Sun's apparent radius from the IAU's nominal solar radius is the edge."
   no_evidence "a check beside the run: the least separation against the Sun's apparent radius (the transit happens if it is smaller); Gassendi saw it on 7 November 1631 at Paris, the Rudolphine tables erring by 14 arcmin and the Copernican tables by 5 degrees (Chapter 4)"
 
 # Start values: JPL Horizons API 1.2, DE441, vector table, centre 500@0, ecliptic of J2000, TDB, 1631-Nov-05 00:00
 # (JD 2316722.5), x, y and z in km and km/s as printed, here in m and m/s. GM: Park et al. 2021 (AJ 161, 105), Table 2;
 # the Earth's is the Earth-Moon barycentre's, and the Earth is the barycentre, a model error at most 4670 km
 # (the barycentre's distance from the Earth's centre), 14 arcsec of parallax between the Earth's centre and Paris.
+# Jupiter is left out: its tide on the inner planets moves them by under 20 arcsec of direction in the run.
 tier 5
 axes 3
-step 3600 s
+step 21600 s
 integrator velocity_verlet
 gravitation on
 
@@ -27,12 +28,7 @@ body Mercury
   place (38630355787.858765 m, 28523380595.778877 m, -1303552293.287396 m)
   velocity (-38258.98738899552 m/s, 41541.82414385248 m/s, 6922.318233080982 m/s)
 
-body Jupiter
-  gm 1.267127641e+17 m^3/s^2
-  place (685111196006.3389 m, 281094380515.9164 m, -16546626844.312061 m)
-  velocity (-5110.316448969664 m/s, 12711.320948989449 m/s, 65.74066737170892 m/s)
-
-stop at 345600 s
+stop at 3456000 s
 
 # The angle Mercury-Earth-Sun at the Earth; its least value is the transit's closest approach.
 # The Sun's apparent radius: 695700 km (IAU 2015 B3 nominal) over the Earth-Sun distance, in arcsec.

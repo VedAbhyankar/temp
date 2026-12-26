@@ -13,6 +13,9 @@ The assumptions the registries hold for this tier, engine and simulation, writte
 | A15b.2 | 15b | engine | The Sun is spherical and static: its J2 is neglected, its effect bounded | - |
 | A15b.3 | 15b | engine | The planets' perturbations are taken from the record and are not computed here | - |
 | A15b.4 | 15b | engine | The integrator's error is declared: RK4's step-doubling estimate, labelled as such | - |
+| A15b.5 | 15b | engine | The metric follows from the sources by the tree of theories | - |
+| A15b.6 | 15b | engine | A geodesic is a test body: it does not move the sources, and it stops at a source's surface | - |
+| A15b.7 | 15b | engine | The weak field is linear in Phi/c^2: model error (Phi/c^2)^2 | - |
 | A15c.1 | 15c | engine | The Sun is a static, spherical mass | - |
 | A15c.2 | 15c | engine | The field is Schwarzschild's, exact, with a turning point above capture | - |
 | A15c.3 | 15c | engine | The first-order delay is the chord's, with its constant stated | - |

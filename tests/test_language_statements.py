@@ -47,7 +47,8 @@ def codes(found):
 
 
 def test_each_reading_row_names_a_reading_the_engine_gives():
-    """The source of each row is a function of simulation/readings.py, or a method of Scene; the module imports."""
+    """The source of each row is a function of simulation/readings.py, or a method of Scene, or for a field's reading
+    a function of the module of its world; the module imports."""
     readings = tables.load_readings()
     scene_module = importlib.import_module("simulation.scene")
     readings_module = importlib.import_module("simulation.readings")
@@ -56,6 +57,11 @@ def test_each_reading_row_names_a_reading_the_engine_gives():
         name = symbol.split(" ")[0]
         if path == "simulation/readings.py":
             assert hasattr(readings_module, name), row.source
+        elif row.owner == "field":  # a field's reading: a function or method of the module of its world (annex C)
+            found = importlib.import_module(path[:-3].replace("/", "."))
+            for part in name.split("."):
+                found = getattr(found, part)
+            assert callable(found), row.source
         else:
             assert path == "simulation/scene.py", row.source
             owner, _, method = name.partition(".")

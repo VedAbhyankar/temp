@@ -103,7 +103,7 @@ ASSUMPTIONS = (
         bend=NoBend("the noticing step is the method; a finer notice is the run-ahead window of A0.28; it has no value here"),
         lift="held",
         shown_by=("none yet",),
-        book="docs/book/src/02-falling.md",
+        book="docs/book/earlier/02-falling.md",
     ),
     Assumption(
         "A0.28",
@@ -119,7 +119,7 @@ ASSUMPTIONS = (
         bend=NoBend("a proven window is the proof of the event time; a wider window only weakens the claim"),
         lift="held",
         shown_by=("none yet",),
-        book="docs/book/src/02-falling.md",
+        book="docs/book/earlier/02-falling.md",
     ),
     Assumption(
         "A0.29",
@@ -148,7 +148,7 @@ ASSUMPTIONS = (
         bend=NoBend("the verdict rule reads a window; the window's width is A0.28's, and that is not a value here"),
         lift="held",
         shown_by=("none yet",),
-        book="docs/book/src/02-falling.md",
+        book="docs/book/earlier/02-falling.md",
     ),
     Assumption(
         "A0.31",

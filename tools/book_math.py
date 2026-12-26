@@ -574,7 +574,8 @@ def prose_math(text):
     quoted = _quoted(text)
     spans, i = [], 0
     while i < len(text):
-        boundary = i == 0 or not (text[i - 1].isalnum() or text[i - 1] in "'’_^.")
+        boundary = i == 0 or not (text[i - 1].isalnum() or text[i - 1] in "'’_^."
+                                  or re.search(r"[_^]\{[^{}]*$", text[:i]))  # inside a script's braces
         if not boundary or i in masked or text[i] == " ":
             i += 1
             continue

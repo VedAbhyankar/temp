@@ -19,6 +19,11 @@ The assumptions the registries hold for this tier, engine and simulation, writte
 | A14a.14 | 14a | engine | The momentum view is the grid's discrete transform, held below the Nyquist momentum | - |
 | A14a.15 | 14a | engine | A named potential is sampled at the grid's points, and its edges are refused unless they are in order | - |
 | A14a.16 | 14a | engine | The grid's equation is the discrete one: its dispersion, its barrier and its packet, each computed on the grid | - |
+| A14a.17 | 14a | engine | A plane grid has one spacing on both axes, derived from the packet, and psi = 0 on the table's frame | - |
+| A14a.18 | 14a | engine | The split Crank-Nicolson step keeps the norm to rounding and <H> within 2 % of <T> | - |
+| A14a.19 | 14a | engine | The rectangular barrier's closed form is for an energy between zero and the barrier's height | - |
+| A14a.20 | 14a | engine | A world's own hbar is chosen before a run | - |
+| A14a.21 | 14a | engine | A program that names a share hands a packet below it to Newton by its means | - |
 | A14b.1 | 14b | engine | The electron is non-relativistic | - |
 | A14b.2 | 14b | engine | The proton is a point at the origin, infinitely heavy in the radial solve | - |
 | A14b.3 | 14b | engine | No spin and no fine structure: the Schrodinger levels are the whole of the lines | - |

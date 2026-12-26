@@ -1,0 +1,28 @@
+scene "A ball let go from rest 100 m up, stepped in binary64, its distances in successive seconds"
+  description "A ball of 1 kg let go from rest 100 m above the ground, in the Earth's pull computed from the planet's mass at the ball's place, stepped every millisecond in binary64 arithmetic with every number carried as a proven range. The run reports the distance fallen at the end of each of the first four seconds, the distance covered in each second, and the ratio of each second's distance to the first, beside Galileo's odd numbers 1, 3, 5, 7."
+  no_evidence "a fall in a vacuum; the check is Galileo's rule of odd numbers, which holds exactly for a uniform pull, and the planet's pull grows by about three parts in ten million per metre of descent"
+  view plane
+
+tier 1
+
+axes 2
+step 0.001 s
+planet earth
+
+body Ball
+  mass 1 kg
+  place (0 m, 100 m)
+  velocity (0 m/s, 0 m/s)
+
+ask fall_1 = 100 m - Ball.y at 1 s as "fallen by 1 s"
+ask fall_2 = 100 m - Ball.y at 2 s as "fallen by 2 s"
+ask fall_3 = 100 m - Ball.y at 3 s as "fallen by 3 s"
+ask fall_4 = 100 m - Ball.y at 4 s as "fallen by 4 s"
+ask second_2 = Ball.y at 1 s - Ball.y at 2 s as "fallen in the second second"
+ask second_3 = Ball.y at 2 s - Ball.y at 3 s as "fallen in the third second"
+ask second_4 = Ball.y at 3 s - Ball.y at 4 s as "fallen in the fourth second"
+ask ratio_2 = (Ball.y at 1 s - Ball.y at 2 s) / (100 m - Ball.y at 1 s) as "second second over first (3 by Galileo)"
+ask ratio_3 = (Ball.y at 2 s - Ball.y at 3 s) / (100 m - Ball.y at 1 s) as "third second over first (5 by Galileo)"
+ask ratio_4 = (Ball.y at 3 s - Ball.y at 4 s) / (100 m - Ball.y at 1 s) as "fourth second over first (7 by Galileo)"
+
+stop at 4 s

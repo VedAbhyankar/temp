@@ -22,15 +22,15 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | [Tier 6](assumptions/tier6.md) | 22 | 16 | 6 |
 | [Tier 7](assumptions/tier7.md) | 23 | 12 | 11 |
 | [Tier 8](assumptions/tier8.md) | 28 | 20 | 8 |
-| [Tier 9](assumptions/tier9.md) | 32 | 22 | 10 |
-| [Tier 10](assumptions/tier10.md) | 21 | 16 | 5 |
-| [Tier 11](assumptions/tier11.md) | 80 | 55 | 25 |
+| [Tier 9](assumptions/tier9.md) | 34 | 24 | 10 |
+| [Tier 10](assumptions/tier10.md) | 32 | 27 | 5 |
+| [Tier 11](assumptions/tier11.md) | 81 | 55 | 26 |
 | [Tier 12](assumptions/tier12.md) | 69 | 51 | 18 |
-| [Tier 13](assumptions/tier13.md) | 47 | 36 | 11 |
-| [Tier 14](assumptions/tier14.md) | 53 | 53 | 0 |
-| [Tier 15](assumptions/tier15.md) | 20 | 20 | 0 |
-| [Tier 16](assumptions/tier16.md) | 10 | 10 | 0 |
+| [Tier 13](assumptions/tier13.md) | 48 | 36 | 12 |
+| [Tier 14](assumptions/tier14.md) | 58 | 58 | 0 |
+| [Tier 15](assumptions/tier15.md) | 23 | 23 | 0 |
+| [Tier 16](assumptions/tier16.md) | 12 | 12 | 0 |
 | [Tier 17](assumptions/tier17.md) | 28 | 28 | 0 |
 | [Tier 18](assumptions/tier18.md) | 17 | 17 | 0 |
-| [Tier 19](assumptions/tier19.md) | 6 | 6 | 0 |
+| [Tier 19](assumptions/tier19.md) | 9 | 9 | 0 |
 <!-- tier-index:end -->

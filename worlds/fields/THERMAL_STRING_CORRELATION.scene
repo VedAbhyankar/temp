@@ -1,0 +1,35 @@
+scene "A pinned string at room temperature: its two-point function against the lattice's exact propagator"
+
+tier 12
+
+let thermal = 1.380649e-23 J/K * 300 K
+let tension = 1e-12 N
+let pin = 2500 N/m^2
+let spacing = 10e-9 m
+let c2 = 1 + pin * spacing^2 / (2 * tension)
+let q = c2 + sqrt(c2^2 - 1)
+let scale = thermal * spacing / tension / (2 * sqrt(c2^2 - 1) * (q^32 - 1 / q^32))
+
+axes 1
+step 1 s
+
+grid line
+  domain from 0 m to 640e-9 m
+  cells 64
+  boundary periodic
+  section 1 m^2
+field y on line
+  start 0 m
+euclidean string = (tension / 2 * y.x^2 + pin / 2 * y^2) / (thermal * 1 m^2)
+  sweeps 200000
+  thermalise 5000
+  seed 1
+
+stop at 1 s
+
+ask y.correlation
+ask at_0 = scale * (q^32 + 1 / q^32)
+ask at_1 = scale * (q^31 + 1 / q^31)
+ask at_2 = scale * (q^30 + 1 / q^30)
+ask at_4 = scale * (q^28 + 1 / q^28)
+ask at_8 = scale * (q^24 + 1 / q^24)

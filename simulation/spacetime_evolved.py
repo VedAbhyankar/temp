@@ -82,7 +82,10 @@ class Evolved:
             p = [(s["place"][a] - cm[a]) / L for a in range(3)]
             spin = [G * s["spin_vector"][a] / C ** 3 / L ** 2 for a in range(3)]
             q = s.get("charge", 0.0) * math.sqrt(G * K_E) / C ** 2 / L
-            self.st.add_black_hole(s["mass"] / self.M, p, spin=spin, charge=q)
+            m = s["mass"] / self.M
+            # a charged puncture's bare mass is sqrt(m^2 - Q^2) for the hole's own mass m (its ADM mass alone);
+            # between several holes the Coulomb and gravitational binding shift the total by order m Q / d
+            self.st.add_black_hole(math.sqrt(m * m - q * q), p, spin=spin, charge=q)
         self.bodies = []
         for b in bodies:
             p = [(b["place"][a] - cm[a]) / L for a in range(3)]

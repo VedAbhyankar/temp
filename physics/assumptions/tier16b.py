@@ -82,9 +82,12 @@ ASSUMPTIONS = (
         "names the refusal. A nucleus of finite size and the vacuum's pairs, which move the limit, are outside.",
         [
             f"{_PKG}.atom.dirac_level",
+            f"{_PKG}.radial_dirac.start_angle",
+            f"{_PKG}.radial_dirac.level",
         ],
         [
             f"{_ATOM}test_the_dirac_ground_state_falls_to_zero_at_z_alpha_one_and_is_refused_past_it",
+            "tests/test_tier16b_radial_dirac.py::test_a_point_charge_past_z_alpha_one_has_no_regular_solution_for_kappa_minus_one",
             f"{_ATOM}test_the_doublet_agrees_with_its_leading_term_to_order_z_alpha_squared",
         ],
     ),
