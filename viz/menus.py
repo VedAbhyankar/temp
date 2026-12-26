@@ -386,7 +386,7 @@ class Menus:
             self.panels.open("Compare")
         # A2: a program's `show section` gives that panel the phase view's whole area; `show phase_portrait`, for every
         # program, the directed phase diagram (viz.phase_diagram_view)
-        self.phase_view.panel = "section" if "section" in chosen else None
+        self.phase_view.panel = next((name for name in ("phase portrait", "section", "system") if name in chosen), None)
         self.phase_portrait_action.setChecked("phase portrait" in chosen)
 
     def _set_phase_portrait(self, shown):

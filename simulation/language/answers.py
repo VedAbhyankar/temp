@@ -19,12 +19,14 @@ from __future__ import annotations
 
 import bisect
 from dataclasses import dataclass, field
+from types import SimpleNamespace
 from typing import NamedTuple
 
 from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, DimensionError, Quantity
 from mathematics.units_energy import JOULE
 from mathematics.vector import Vector
 from simulation import data, datasets, readings
+from simulation.action_watches import ActionPart
 from simulation.language import errors, evaluate
 from simulation.language import form as F
 
@@ -55,6 +57,20 @@ class Answer:
     @property
     def ok(self) -> bool:
         return self.error is None
+
+
+@dataclass(frozen=True)
+class Series:
+    """An ask of readings with no moment (rule 6.6.8): the expression's value at the run's steps (floats in SI, thinned
+    to at most SERIES_POINTS of them), the unit, and the title of the plot panel the series is drawn in."""
+
+    title: str
+    unit: str
+    times: tuple
+    values: tuple
+
+
+SERIES_POINTS = 720  # the most moments a series is read at
 
 
 @dataclass(frozen=True)
@@ -124,6 +140,8 @@ def _past_stop(run, what: str, last: float) -> str:
 
 
 def _answer(run, question, records) -> Answer:
+    if question.kind == "series":
+        return Answer(value=_series(run, question), label="estimated", run=run)
     if question.kind == "compare":
         return _compare(run, question, records)
     if question.kind == "evidence":
@@ -229,6 +247,47 @@ _NOW: list = []  # the moment a scan reads its expression at (seconds)
 _SUBSTEPS = 4  # readings of a scan on each side of a turning point
 
 
+def _times(run, name):
+    """The moments of a body's steps: its trace's, or its action system's history's (a particle of an action world)."""
+    body = _body_id(run, name)
+    if isinstance(body, ActionPart):
+        return [float(t) for t, _, _ in _history(run, body)]
+    return list(run.scene.trace(body).time)
+
+
+def _history(run, part):
+    return run.scene.lagrangian_component().records[part.system].history
+
+
+def _series(run, question):
+    """An ask of readings with no moment (rule 6.6.8): read at each step's start, evenly thinned."""
+    found = sorted(_bodies_of(question, set()))
+    if not found:
+        raise _Cannot("a series reads no body")
+    steps = _times(run, found[0])
+    stride = max(1, -(-len(steps) // SERIES_POINTS))
+    kept = steps[::stride]
+    if steps and kept[-1] != steps[-1]:
+        kept.append(steps[-1])
+    readings_at = [_read_at(run, question.args["of"], moment) for moment in kept]
+    unit = "" if not readings_at else str(readings_at[0].dimension)
+    return Series(question.args["title"].text, "" if unit == "1" else unit, tuple(kept),
+                  tuple(float(reading.value) for reading in readings_at))
+
+
+def series_of(scene, names, questions):
+    """The series of a program's questions on a scene that holds its run so far (the sandbox's preview run), in the
+    program's order, as (name of the ask, Series); a question the run cannot answer is left out."""
+    run = SimpleNamespace(scene=scene, names=names, stop="")
+    found = []
+    for question in questions:
+        if question.kind == "series":
+            got = answer(run, question)
+            if got.ok:
+                found.append((question.label or "", got.value))
+    return found
+
+
 def _bodies_of(question, found):
     for value in question.args.values():
         for part in (value if isinstance(value, tuple) else (value,)):
@@ -274,7 +333,7 @@ def _read_at(run, inner, moment):
 
 
 def _scan_turning_point(run, args, bodies):
-    steps = list(run.scene.trace(_body_id(run, bodies[0])).time)
+    steps = _times(run, bodies[0])
     if len(steps) < 3:
         raise _Cannot("the run has too few steps for a turning point")
     sign = 1.0 if args["kind"].word == "max" else -1.0
@@ -370,6 +429,8 @@ def _at(run, component, t):
     """A reading at moment t (seconds): the quadratic of the step that holds it, or the sample at a sample's moment.
     A prescribed path (a geodesic of Tier 15b's spacetime among them) has no trace: its state at t is its own."""
     body = _body_id(run, component.body)
+    if isinstance(body, ActionPart):
+        return _action_at(run, body, component, t)
     if hasattr(body, "path") and hasattr(body, "pole"):
         state = body.state(Quantity(t, SECOND))
         whole = {"x": state.r, "v": state.v, "a": state.a}[component.role]
@@ -389,6 +450,27 @@ def _at(run, component, t):
     if times[index] == t or index >= len(times) - 1:
         return rows[index][component.role]
     return _quadratic(rows[index], _tau(t, times[index]), component.role)
+
+
+def _action_at(run, part, component, t):
+    """A particle of an action world at moment t: its place x(q, t) at the run's steps, linear between two of them (an
+    estimate, A10.14). Its velocity and acceleration are not read yet."""
+    if component.role != "x" or part.index is None:
+        raise _Cannot(f"a particle of an action world has its place read here, not {component.role!r} of {part.name}")
+    history = _history(run, part)
+    times = [float(row[0]) for row in history]
+    if not times[0] - 1e-9 <= t <= times[-1] + 1e-9:
+        raise _Cannot(_past_stop(run, f"the moment {t:g} s", times[-1]))
+    system = run.scene.lagrangian_component().records[part.system].system
+
+    def place(k):
+        found = system.places(list(history[k][1].q), history[k][1].t)[part.index]
+        return float(getattr(found[component.axis], "value", found[component.axis]))
+
+    k = max(0, min(bisect.bisect_right(times, t) - 1, len(times) - 2))
+    f = 0.0 if len(times) < 2 else min(1.0, max(0.0, (t - times[k]) / (times[k + 1] - times[k])))
+    value = place(k) if f == 0.0 else place(k) + f * (place(k + 1) - place(k))
+    return Quantity(value, METRE)
 
 
 def _hull(run, component, span, occurrence):
