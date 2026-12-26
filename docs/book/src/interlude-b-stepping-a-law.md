@@ -124,12 +124,12 @@ The measure of a rule is how far one step from an exact state departs from the e
 
 𝐯(t + h) = 𝐯 + h 𝐚 + ½ h² (d𝐚/dt) + O(h³),  {#eq:exact-step}
 
-where d𝐚/dt is the rate at which the acceleration changes along the motion, and O(hᵏ) stands for terms bounded by a constant times hᵏ for small h. The departure of one step of a rule from equation {{num:eq:exact-step}}, from the same start, is the rule's local error ({{ref:ch:12}}). A rule whose local error is of the order of h^{p+1} is said to be of {{define:order of a method|order}} p.
+where d𝐚/dt is the rate at which the acceleration changes along the motion, and O(hᵏ) stands for terms bounded by a constant times hᵏ for small h. The departure of one step of a rule from these two series, from the same start, is the rule's local error ({{ref:ch:12}}). A rule whose local error is of the order of h^{p+1} is said to be of {{define:order of a method|order}} p.
 
 Euler's method keeps the first two terms of each series and drops ½ h² 𝐚 from the place: its local error is of the order of h², and its order is 1. Störmer–Verlet keeps one more term in each.
 
 ::: proof The local error of Störmer–Verlet is of the order of h³
-The idea: expand each stage in h and compare with equation {{num:eq:exact-step}} term by term.
+The idea: expand each stage in h and compare with the two series of the exact step term by term.
 
 1. The place: 𝐫₁ = 𝐫 + h (𝐯 + ½ h 𝐚) = 𝐫 + h 𝐯 + ½ h² 𝐚. It agrees with the exact place through h² and lacks ⅙ h³ d𝐚/dt.
 2. The acceleration at the new place: 𝐫₁ − 𝐫 = h 𝐯 + O(h²), so by Taylor's theorem in each component 𝐚(𝐫₁) = 𝐚 + h (𝐯·∇)𝐚 + O(h²) = 𝐚 + h d𝐚/dt + O(h²), since along the motion d𝐚/dt = (𝐯·∇)𝐚.
