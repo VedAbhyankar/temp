@@ -336,6 +336,35 @@ difference (`worlds/tier1/BALL_DROP_PRESCRIBED.scene` beside `worlds/tier0/BALL_
 rates, the fields of a field kind. A world can thus start in the middle of a motion. The solver steps the world from
 that state; it does not ask how the state came to be.
 
+6.4.6 Chained runs (proposed, 2026-12-26; not yet built). A world may start from the state of another world at a
+moment of its run: the ramp of folio 116v hands its ball to the flight from the table.
+
+```
+start from GALILEO_116V_RAMP at leave        # a watch of that world; or a time, `at 0.8 s`; or `at end`
+```
+
+- Syntax: `start from NAME at MOMENT`, a setting stated once (E606). NAME is a scene file, read from the folder of
+  the program as an include is (rule 6.1.4), hashed in `worlds/scene.lock` (E702, E705). MOMENT is a time, a watch of
+  that world (its first occurrence, `LABEL[k]` for the k-th) or `end`, the stop of its run.
+- Meaning: each body of this world that has the name of a body of that world, and states neither `place` nor
+  `velocity`, takes that body's place and velocity at the moment; each coordinate of the same name takes its value
+  and rate. A body that states its own start keeps it. A body of that world that this world does not name is left
+  behind. The clock of this world starts at t₀ = 0 at that moment (rule 6.4.5): a time in this world is a time after
+  the hand-over, and the record of the run names the moment of the hand-over in that world.
+- Ranges: the handed state carries the ranges of rule 6.6.3 (a body of the Scene) or 6.6.3a (an action world), and
+  the label of each answer of this world is `estimated` where any handed value is. The moment of a watch is its
+  window; the state is the hull over the window (rule 6.6.3b).
+- Refusals: a file that is not found (E701), a chain that returns to itself (E703), a moment past that world's stop
+  or a watch that never fires (E802), a body named here with no start of its own and none handed (E605), and a handed
+  value whose dimension or count of axes differs from the slot of this world (E401, E403). The two worlds may differ
+  in their theory and their bends; each is run under its own.
+- Translation: the compiler runs that world to its stop through the same pipeline before it lowers this one, reads the
+  states by rule 6.6.3, and lowers them as this world's initial data, with their ranges, cited to the run. The
+  compiler computes no physics (rule 1.2): the engine runs both worlds.
+- Why a setting and not an include: an include puts statements in the program, so two worlds would run as one; a
+  chain keeps two worlds with two sets of laws (the ramp's contact, the flight's free fall) and hands only a state
+  across the moment where one set of laws gives way to the other.
+
 ### 6.5 Theory and bends
 
 6.5.1 `theory newtonian | special | adaptive`, with the line `precision expr` (E448 where `adaptive` has none). The
