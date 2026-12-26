@@ -206,3 +206,61 @@ def epsilon_delta():
     body.append(text(frame.x(delta) + 3, frame.y(4.75), "δ", "start", PINK, 11))
     body.append(text(frame.x(-delta) - 3, frame.y(4.75), "−δ", "end", PINK, 11))
     return svg(560, 340, "The difference quotient of x cubed at 1 inside the epsilon band for every h in the delta strip", "".join(body))
+
+
+# --- the fundamental theorem on the run ------------------------------------------------------------------
+
+
+def strip_numbers(t0=0.30, width=0.05):
+    """The cycloid bead's run: the area under its speed from 0 to t0 by the trapezoid rule on the recorded speeds,
+    the distance along its wire from the recorded angle, 4a (1 - cos(phi/2)), and the strip [t0, t0 + width]."""
+    race = runs()["BRACHISTOCHRONE"]
+    series, a = race["series"], race["a"]
+    t, v, phi = series["t"], series["speed_roll"], series["roll"]
+
+    def area(upto):
+        total = 0.0
+        for i in range(1, len(t)):
+            if t[i] > upto + 1e-12:
+                break
+            total += 0.5 * (v[i] + v[i - 1]) * (t[i] - t[i - 1])
+        return total
+
+    def index(at):
+        return min(range(len(t)), key=lambda j: abs(t[j] - at))
+
+    def along(at):
+        return 4 * a * (1 - math.cos(phi[index(at)] / 2))
+
+    inside = [v[i] for i in range(len(t)) if t0 - 1e-12 <= t[i] <= t0 + width + 1e-12]
+    return {"t0": t0, "width": width, "area": area(t0), "along": along(t0),
+            "low": min(inside) * width, "high": max(inside) * width, "change": along(t0 + width) - along(t0),
+            "v0": v[index(t0)], "v1": v[index(t0 + width)]}
+
+
+def speeds_and_area():
+    """Each bead's speed against time until it reaches B, from the run; under the cycloid's, the area from 0 to
+    0.30 s shaded and the strip from 0.30 to 0.35 s bounded by its lowest and highest speeds."""
+    race = runs()["BRACHISTOCHRONE"]
+    rows, series = race["rows"], race["series"]
+    numbers = strip_numbers()
+    t = series["t"]
+    frame = Frame(60, 24, 440, 260, (0, 0.65), (0, 4.8))
+    body = [frame.axes(ticks(0, 0.6, 0.1, digits=1), ticks(0, 4, 1), "time t (s)", "speed along the wire (m/s)")]
+    t0, t1 = numbers["t0"], numbers["t0"] + numbers["width"]
+    under = [(x, y) for x, y in zip(t, series["speed_roll"]) if x <= t0 + 1e-12]
+    polygon = [(frame.x(0), frame.y(0))] + [(frame.x(x), frame.y(y)) for x, y in under] + [(frame.x(under[-1][0]), frame.y(0))]
+    drawn = " ".join(f"{x:.1f},{y:.1f}" for x, y in polygon)
+    body.append(f'<polygon points="{drawn}" style="fill:{colour(BLUE)};fill-opacity:0.14;stroke:none"/>')
+    low, high = numbers["low"] / numbers["width"], numbers["high"] / numbers["width"]
+    for level, dash in ((low, None), (high, "4 3")):
+        body.append(f'<rect x="{frame.x(t0):.1f}" y="{frame.y(level):.1f}" width="{frame.x(t1) - frame.x(t0):.1f}" '
+                    f'height="{frame.y(0) - frame.y(level):.1f}" style="fill:none;stroke:{colour(PINK)};stroke-width:1.3'
+                    + (f";stroke-dasharray:{dash}" if dash else "") + '"/>')
+    for name, ink in (("along", AMBER), ("turn", GREEN), ("roll", BLUE)):
+        end = rows[name]["at_B"]
+        body.append(line(frame, [(x, y) for x, y in zip(t, series[f"speed_{name}"]) if x <= end], ink, 1.8))
+    body.append(text(frame.x(0.2), frame.y(0.45), "area = distance gone", "middle", BLUE, 10.5))
+    body.append(text(frame.x(t1) + 4, frame.y(high) - 4, "strip", "start", PINK, 10.5))
+    body.append(key(80, 44, [(BLUE, "cycloid"), (GREEN, "quarter circle"), (AMBER, "straight line")]))
+    return svg(560, 330, "The beads' speeds against time; the area under the cycloid's speed is the distance it has gone", "".join(body))

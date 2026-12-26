@@ -254,6 +254,8 @@ from book_figures.part2_calculus import (  # noqa: E402,F401
     characteristic_triangle,
     epsilon_delta,
     refraction,
+    speeds_and_area,
+    strip_numbers,
     taylor_rows,
     taylor_sine,
 )

@@ -69,6 +69,16 @@ def brachistochrone(step=None):
     rows["roll"]["bottom_closed_form"] = math.pi * math.sqrt(A_CYCLOID / g)
     every = max(1, len(times) // 400)
     series = {name: [q[col[name]] for q in tr["q"]] for name in names}
+    # each bead's speed along its wire, from its generalized momentum p = (mass matrix) x rate, m = 1 kg:
+    # the line's p = v; the circle's p = R^2 c', v = R c'; the cycloid's p = 2 a^2 (1 - cos phi) phi', v = 2 a sin(phi/2) phi'
+    speeds = {"along": [], "turn": [], "roll": []}
+    for q, mom in zip(tr["q"], tr["p"]):
+        speeds["along"].append(mom[col["along"]])
+        speeds["turn"].append(mom[col["turn"]] / R)
+        phi = q[col["roll"]]
+        rate = mom[col["roll"]] / (2 * A_CYCLOID ** 2 * (1 - math.cos(phi)))
+        speeds["roll"].append(2 * A_CYCLOID * math.sin(phi / 2) * rate)
+    series.update({f"speed_{name}": values for name, values in speeds.items()})
     return {
         "rows": rows, "g": g, "a": A_CYCLOID, "theta_B": THETA_B, "R": R, "step": step or 1e-4,
         "energy": energy_drift(tr), "seconds": tr["seconds"], "method": "rk4",

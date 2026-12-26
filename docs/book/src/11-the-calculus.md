@@ -12,7 +12,7 @@ The straight line is the shortest path, and it is not the quickest. A wire that 
 
 ::: figure race
 {{svg:ch11.brachistochrone}}
-Three beads let go from rest at A, 2 m above the ground, slide without friction to B, 1 m lower and 1 m across, on the straight line (amber), on Galileo's quarter circle (green), whose centre is level with A and straight above B, and on the cycloid with its cusp at A through B (blue). Left: the wires and each bead's place every 0.1 s, read from the run. Right: the times to B from the run, 0.63822, 0.59165 and 0.58259 s, each beside its closed form (pink stroke). The cycloid's bead falls nearly straight down at first, falls behind the circle's for a moment, and passes it before B.
+Three beads let go from rest at A, 2 m above the ground, slide without friction to B, 1 m lower and 1 m across, on the straight line (amber), on Galileo's quarter circle (green), whose centre is level with A and straight above B, and on the cycloid with its cusp at A through B (blue). Left: the wires and each bead's place every 0.1 s, read from the run. Right: the times to B from the run, 0.63822, 0.59165 and 0.58259 s, each beside its closed form (pink stroke). The circle's bead is at every moment a little lower, and so faster, than the cycloid's, but its path to B is longer.
 :::
 
 Galileo could compare the times on two given paths, and so could Huygens, by the geometry of limits that the last chapters used: the arc cut into small pieces, each piece treated as an inclined plane, the times added. That method answers a question about one curve at a time. Bernoulli's problem asks for the best curve among all curves through A and B, and no comparison of named curves can say that some unnamed curve will not do better. Its solution needs a way of speaking about any curve at once: the slope of a curve at each of its points, and the sum of infinitely many small pieces along it, each for a curve given by an equation. That language had been invented twice in the thirty years before Bernoulli wrote.
@@ -62,7 +62,7 @@ Equation {{num:eq:newton-example}} gives the ratio of the fluxions at every poin
 
 which is the slope of the tangent. Newton's rule in the treatise does the expansion once and for all: multiply each term by the exponent of each fluent in it and by that fluent's fluxion over the fluent itself, and add.[@newton1736fluxions, Problem I] For a single power it reads: the fluxion of xⁿ is n xⁿ⁻¹ ẋ.
 
-Step 4 is where the method was open to attack. To divide by o, o must not be zero; to drop the terms that still hold it, o must be zero. Newton was aware of the difficulty and in the *Principia* replaced moments by "first and last ratios", the ratio of two vanishing quantities as they vanish, not before and not after (Chapter 9). Section {{ref:sec:limit}} shows what the phrase means.
+Step 4 is where the method was open to attack. To divide by o, o must not be zero; to drop the terms that still hold it, o must be zero. Newton was aware of the difficulty and in the *Principia* replaced moments by "first and last ratios", the ratio of two vanishing quantities at the moment they vanish (Chapter 9). Cauchy's limit, in {{ref:sec:limit}}, gave the phrase an exact meaning.
 
 The second half of the method runs the other way, from a curve's ordinate to the area under it. *De analysi* opens with a rule for areas.
 
@@ -72,7 +72,7 @@ If the ordinate of a curve over the abscissa x is $y = a x^{m/n}$, the area unde
 $∫₀ˣ a t^{m/n} dt = n a/(m + n) × x^{(m+n)/n}$, for whole numbers m ≥ 0 and n ≥ 1. With k = m/n the rule is $∫₀ˣ a tᵏ dt = a x^{k+1}/(k + 1)$.
 :::
 
-Newton's proof of the rule runs it backwards: he takes the area z as given, lets the abscissa grow by the moment o, and finds the ordinate by the method of the first problem. The increase of the area over the small width o is very nearly the ordinate times o, a thin rectangle; so the fluxion of the area is the ordinate times the fluxion of the abscissa. Area and ordinate are related as fluent and fluxion. That reciprocity is the fundamental theorem of the calculus, and Section {{ref:sec:leibniz}} proves it.
+Newton's proof of the rule runs it backwards: he takes the area z as given, lets the abscissa grow by the moment o, and finds the ordinate by the method of the first problem. The increase of the area over the small width o is very nearly the ordinate times o, a thin rectangle; so the fluxion of the area is the ordinate times the fluxion of the abscissa. Area and ordinate are related as fluent and fluxion. That reciprocity is the fundamental theorem of the calculus.
 
 ## Leibniz's differentials {#sec:leibniz}
 
@@ -110,6 +110,10 @@ What lasted was the notation. dy/dx reads as a quotient and behaves like one: if
 dy/dx = dy/du × du/dx,  {#eq:chain}
 
 the chain rule, which in Newton's notation has no such look. Leibniz chose his symbols with care, and his symbols, not Newton's dots, became the language of analysis on the Continent.
+
+::: sim
+The rules of Leibniz's paper are the rules of `derivative` in `mathematics/symbolic.py`, which differentiates an expression held as an exact tree by the sum rule, the product rule, the rule for a power and the chain rule, rounding no number; its module text proves each rule from the difference quotient. The compiler of a world written in coordinates, `velocity` in `simulation/language/emit.py`, forms each body's velocity from its place by the chain rule {{num:eq:chain}}, the sum over the coordinates $q_j$ of $∂𝐫/∂q_j$ times the rate of $q_j$, and differentiates the Lagrangian the same way for the equations of motion. For the beads of {{ref:fig:race}} it differentiated (a (φ − sin φ), 2 m − a (1 − cos φ)) to (a (1 − cos φ) φ̇, −a sin φ φ̇). Integrals that have no closed form are taken by `integrate` in `mathematics/quadrature.py`, the five-point Gauss–Legendre rule on panels, which returns the value with the difference between 8 and 16 panels as its error.
+:::
 
 Two years later he published the inverse operation. In *De geometria recondita* of 1686 he wrote the sum of all the y dx under a curve, the area, as ∫ y dx, the long s of summa, and stated that sums and differences undo each other: as powers and roots in common calculation, so for us the sum and the difference, ∫ and d, are reciprocal.[@leibniz1686geometria, Bruce pp. 5–6] His example: since d(½ x²) = x dx, by the rule for powers, the sum of the x dx is ½ x².
 
@@ -224,11 +228,18 @@ With g = 9.820219 m/s², √(a/g) = 0.2415379 s and T = 2.412011 × 0.2415379 s 
 
 The other two wires give their times the same way. On the line, of length √2 m and slope 45 degrees, the bead has the steady quickening g/√2, so √2 m = ½ (g/√2) t², t² = 4 m/g, and t = 2√(1 m/g) = 0.6382185 s. On the quarter circle of radius R the bead moves as a pendulum let go at 90 degrees from the vertical and timed to its lowest point: the time is K(sin 45°)√(R/g) with K the complete elliptic integral of Chapter 8, K(sin 45°) = 1.854075, so 0.5916524 s. The cycloid wins by 9.06 ms over the circle and by 55.6 ms over the line. All three beads reach B with the same speed, √(2 g × 1 m) = 4.43 m/s, since the speed depends only on the depth; the cycloid's advantage is in when the speed is gained.
 
+::: figure area
+{{svg:ch11.speeds_and_area}}
+The speed of each bead along its wire against time, read from the run, up to its arrival at B; all three arrive at 4.43 m/s. Under the cycloid's speed the area from 0 to 0.30 s is shaded: summed from the recorded speeds, it is the 0.427888 m the bead has gone along its wire. The strip from 0.30 to 0.35 s lies between the rectangle of the lowest speed in it (solid) and of the highest (dashed).
+:::
+
+The speed is the rate at which the distance along the wire grows, so by the fundamental theorem the distance gone is the area under the speed. {{ref:fig:area}} checks it on the run. The cycloid's bead has its speed recorded every 2 ms; the sum of thin trapezoids under those speeds from 0 to 0.30 s is 0.427888 m. Its recorded angle at 0.30 s, φ = 1.242041 rad, gives the distance along the cycloid from the cusp as $∫₀^φ 2a sin(ψ/2) dψ = 4a (1 − cos(φ/2))$ = 0.427889 m. In the next 0.05 s its speed rises from 2.7603 to 3.1442 m/s, and the distance it goes, 0.14774 m, lies between 2.7603 × 0.05 = 0.13802 m and 3.1442 × 0.05 = 0.15721 m, the two bounds in the first step of the proof of the fundamental theorem.
+
 Equation {{num:eq:descent-time}} states the problem fully. For a wire y(x) from A to B, ds = √(1 + y′²) dx and
 
 T[y] = ∫ √(1 + y′(x)²) / √(2 g y(x)) dx,
 
-a number that depends on the whole function y. Bernoulli asked for the function that makes it least. Jakob Bernoulli's solution of 1697 attacked the problem in that form, by varying the curve over two neighbouring elements, and from his method and its generalisations by Euler and Lagrange grew the calculus of variations, which returns later in this part as the principle of least action.
+a number that depends on the whole function y. Bernoulli asked for the function that makes it least. Jakob Bernoulli's solution of 1697 attacked the problem in that form, by varying the curve over two neighbouring elements, and from his method and its generalisations by Euler and Lagrange grew the calculus of variations, and through it the principle of least action.
 
 ## Series {#sec:series}
 
@@ -305,7 +316,7 @@ e^{iv} = 1 + i v − v²/2! − i v³/3! + v⁴/4! + i v⁵/5! − ⋯
        = (1 − v²/2! + v⁴/4! − ⋯) + i (v − v³/3! + v⁵/5! − ⋯)
        = cos v + i sin v.
 
-The regrouping of the terms is allowed because both series converge absolutely, a fact that Section {{ref:sec:limit}} makes precise. The formula ties the exponential, which describes growth, to the circular functions, which describe turning and oscillation; every oscillator and every wave later in the book is written with it.
+The regrouping of the terms is allowed because both series converge absolutely, a fact that Section {{ref:sec:limit}} makes precise. The formula ties the exponential, which describes growth, to the circular functions, which describe turning and oscillation; oscillations and waves are written with it.
 
 ## The limit made rigorous {#sec:limit}
 
@@ -331,7 +342,7 @@ Claim. The derivative of x³ at 1 is 3: for every ε > 0, δ = min(1, ε/4) make
 4. For ε = 0.5: δ = 0.125, and the largest value of |q(h) − 3| on the strip is at h = 0.125, 3 × 0.125 + 0.125² = 0.3906 < 0.5.
 :::
 
-The proof is Newton's Problem I with the dropped terms bounded instead of rejected. The same form proves the two limits on which the sine's series rested.
+The proof is Newton's Problem I with the dropped terms bounded where he rejected them. The same form proves the two limits on which the sine's series rested.
 
 ::: proof sin h/h → 1 and (1 − cos h)/h → 0
 1. For 0 < h < π/2, draw the circle of radius 1, the angle h at its centre, the chord, the arc and the tangent at one end. The triangle inside the sector, of area ½ sin h, the sector, of area ½ h, and the triangle on the tangent, of area ½ tan h, are nested, so sin h < h < tan h.
@@ -343,11 +354,7 @@ The proof is Newton's Problem I with the dropped terms bounded instead of reject
 
 The definitions are later than the calculus they justify. Everything in this chapter, from Newton's fluxions to Euler's formula, was found and used by mathematicians who had no such definitions, and they were right because the functions they worked with were smooth enough that the infinitely small terms they dropped are, in the language of ε and δ, bounded by a multiple of h. Where the functions are not so smooth, the old arguments fail, and the definitions say where. The integral {{num:eq:integral}} exists for a continuous function, a series may be rearranged when the series of absolute values converges, and the limit of a sum is the sum of the limits; each is a theorem about ε and δ, proved in the courses of analysis that followed Cauchy's.
 
-The chapter's problem is not finished by the cycloid. Bernoulli's argument found the curve by an analogy with light and showed that it obeys a law at every point; it did not show that no other curve does better. That needs the calculus of variations, and it waits until the equation of motion itself has been written with the tools of this chapter.
-
-::: sim
-The derivative and the integral of this chapter are named functions of the engine's mathematics, each with a proven range: a derivative found by automatic differentiation, which carries the rules of Section {{ref:sec:leibniz}} through every operation of an expression exactly, and an integral by Simpson's rule with a bound on its error. The compiler that formed the beads' Lagrangians in the run of {{ref:fig:race}} differentiates each place expression, (a (φ − sin φ), 2 m − a (1 − cos φ)) and the others, by the chain rule {{num:eq:chain}} to find the velocities, and the stepping of their equations of motion is the subject of the next chapter.
-:::
+Bernoulli's argument found the curve by an analogy with light and showed that it obeys a law at every point; it did not show that no other curve does better. The proof of that belongs to the calculus of variations of Euler and Lagrange, which asks of a whole function, as the derivative asks of a number, where a quantity that depends on it is least.
 
 ## Problems
 
