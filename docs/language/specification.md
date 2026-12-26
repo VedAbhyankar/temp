@@ -119,6 +119,14 @@ followed by a colon (E203). An evidence line has its `against dataset` (E204). T
 slash (E214). A reciprocal unit follows a number: `0.1 1/s` (E215). After a syntax error the parser continues at the
 next line.
 
+4.4a A fraction numeral. A unit closes the fraction of two numbers written before it: `1 / 6 s` is one sixth of a
+second, (1/6) s, and `3 * 1 / 6 s` is 3 × (1/6) s. The numerator is a number with no unit that begins the product or
+follows `*`; the divisor is the number that carries the unit. A number that follows `/` divides what stands before it,
+so `0.65 m / 65 / 143 m/s` is (0.65 m / 65) / (143 m/s). The reciprocal of a quantity is written with a parenthesis,
+`1 / (6 s)`, or with a reciprocal unit, `0.1 1/s`. The rule follows the written practice of a quantity (a step of
+`1/6 s`, a sixth of a second): a unit names what the number before it counts, and the number before it is the
+fraction. The parser reads `a / b u` as `a / b` times one `u`, and prints it back as written.
+
 ## 5. Types and dimensions
 
 5.1 The dimension algebra. A dimension is a vector d ∈ ℤ⁷ × ℤ: the exponents of the seven SI base units (m, kg, s, A,

@@ -24,4 +24,4 @@ ask phi.spectrum
 ask one = light * sqrt((2 * pi / 1 m)^2 + mu^2)
 ask four = light * sqrt((8 * pi / 1 m)^2 + mu^2)
 ask eight = light * sqrt((16 * pi / 1 m)^2 + mu^2)
-ask eight_on_the_grid = light * sqrt((128 / 1 m)^2 * sin(pi / 8 * 1 rad)^2 + mu^2)
+ask eight_on_the_grid = light * sqrt((128 / (1 m))^2 * sin(pi / 8 * 1 rad)^2 + mu^2)
