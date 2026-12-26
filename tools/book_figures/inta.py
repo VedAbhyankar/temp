@@ -747,3 +747,134 @@ def answers():
         total += STEP
     out["table_drift"] = float(Fraction(total) - STEPS * Fraction(STEP))
     return out
+
+
+# --- Interlude A of the rewrite, "Numbers in a machine": the stepped fall ---------------------
+#
+# Chapter 5's recipe for a uniformly accelerated fall, followed beat by beat: add the gain g dt to the speed, add
+# the mean of the old and new speeds times dt to the distance. Run three ways: in binary64; in exact fractions of
+# the decimals g = 9.80665 m/s² and dt (the true recipe); and as engine Quantities whose two ends are rounded
+# outward (mathematics/quantity.py). The world STEPPED_FALL runs the same fall in the planet's real pull on the
+# general solver; its answers are read from inta_runs.json, which inta_runs.py writes.
+
+G_TEXT = "9.80665"  # standard gravity, m/s², exact by definition (CGPM 1901)
+
+
+def recipe_rows(dt_text="0.1", seconds=4):
+    """The recipe at the end of each whole second: (second, binary64 distance, exact distance as a Fraction,
+    the Quantity's lower and upper ends, the Quantity's value), distances in metres. Asserts that every
+    Quantity holds the exact distance and that its value is the binary64 distance."""
+    from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, Quantity
+
+    g, dt = float(G_TEXT), float(dt_text)
+    g_exact, dt_exact = Fraction(G_TEXT), Fraction(dt_text)
+    per_second = round(1 / dt_exact)
+    gq, dq, half = decimal(G_TEXT, METRE_PER_SECOND_SQUARED), decimal(dt_text, SECOND), decimal("0.5", DIMENSIONLESS)
+    v = x = 0.0
+    ve = xe = Fraction(0)
+    vq, xq = Quantity(0.0, METRE_PER_SECOND), Quantity(0.0, METRE)
+    rows = []
+    for n in range(1, per_second * seconds + 1):
+        v_new = v + g * dt
+        x = x + (v + v_new) / 2 * dt
+        v = v_new
+        ve_new = ve + g_exact * dt_exact
+        xe = xe + (ve + ve_new) / 2 * dt_exact
+        ve = ve_new
+        vq_new = vq + gq * dq
+        xq = xq + (vq + vq_new) * half * dq
+        vq = vq_new
+        if n % per_second == 0:
+            assert Fraction(xq.lower) <= xe <= Fraction(xq.upper) and xq.value == x
+            rows.append((n // per_second, x, xe, xq.lower, xq.upper, xq.value))
+    return rows
+
+
+def recipe_errors(dt_text="0.001", seconds=4, every=40):
+    """Every `every` beats: (beat, |binary64 − exact| in metres, the Quantity's half-width, half the spacing at the
+    binary64 distance)."""
+    from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, Quantity
+
+    g, dt = float(G_TEXT), float(dt_text)
+    g_exact, dt_exact = Fraction(G_TEXT), Fraction(dt_text)
+    gq, dq, half = decimal(G_TEXT, METRE_PER_SECOND_SQUARED), decimal(dt_text, SECOND), decimal("0.5", DIMENSIONLESS)
+    v = x = 0.0
+    ve = xe = Fraction(0)
+    vq, xq = Quantity(0.0, METRE_PER_SECOND), Quantity(0.0, METRE)
+    rows = []
+    for n in range(1, round(seconds / dt_exact) + 1):
+        v_new = v + g * dt
+        x = x + (v + v_new) / 2 * dt
+        v = v_new
+        ve_new = ve + g_exact * dt_exact
+        xe = xe + (ve + ve_new) / 2 * dt_exact
+        ve = ve_new
+        vq_new = vq + gq * dq
+        xq = xq + (vq + vq_new) * half * dq
+        vq = vq_new
+        if n % every == 0:
+            rows.append((n, abs(float(Fraction(x) - xe)), (xq.upper - xq.lower) / 2, math.ulp(x) / 2))
+    return rows
+
+
+def recipe_ratios(dt_text="0.1"):
+    """The distance in each of the first four seconds over the distance in the first, from the binary64 recipe."""
+    xs = [r[1] for r in recipe_rows(dt_text)]
+    gains = [xs[0]] + [xs[i] - xs[i - 1] for i in range(1, 4)]
+    return [gain / gains[0] for gain in gains]
+
+
+def run_record():
+    """The answers of worlds/book/STEPPED_FALL.scene as inta_runs.py recorded them."""
+    import json
+    from pathlib import Path
+
+    return json.loads(Path(__file__).with_name("inta_runs.json").read_text())
+
+
+def run_answer(name):
+    """(value, lower, upper) of one answer of the stepped fall's run."""
+    a = run_record()["answers"][name]
+    return a["value"], a["lower"], a["upper"]
+
+
+def planet_check():
+    """The first-order effect of a pull that grows with descent, for the check of the run against the odd numbers.
+
+    With g₀ = GM/r₀² at the start, r₀ = R + 100 m, the pull after a descent d is g₀(1 + 2d/r₀) to first order, and
+    the distance fallen in time t is ½ g₀ t² (1 + k t²), k = g₀/(6 r₀) per second squared. The distance in the
+    n-th second over the first is then (2n − 1) + k (n⁴ − (n − 1)⁴ − (2n − 1)) to first order in k.
+    Returns (g₀, k, [the three predicted ratios for n = 2, 3, 4], the predicted fall in the first second)."""
+    rec = run_record()
+    r0 = rec["R"] + rec["height_m"]
+    g0 = rec["GM"] / r0**2
+    k = g0 / (6 * r0)
+    ratios = [(2 * n - 1) + k * (n**4 - (n - 1) ** 4 - (2 * n - 1)) for n in (2, 3, 4)]
+    return g0, k, ratios, 0.5 * g0 * (1 + k)
+
+
+def stepped_fall_rounding():
+    """The recipe's rounding against its enclosure and the run's: on logarithmic scales against the beat, the
+    error of the binary64 recipe at a step of 1 ms, half the spacing at its distance, the half-width of the
+    Quantity that encloses the exact recipe, and, at the four whole seconds, the half-width of the range the
+    world's run proves for the distance fallen."""
+    rows = recipe_errors("0.001", 4, 20)
+    frame = Frame(78, 26, 420, 240, (0, 4000), (1e-17, 1e-5), ylog=True)
+    xt = [(k * 1000, f"{k * 1000:,}".replace(",", " ")) for k in range(5)]
+    body = [frame.axes(xt, decades(-17, -5, 2), "beats of 1 ms, n", "metres")]
+    marks = [
+        line(frame, [(r[0], r[3]) for r in rows], "ink-3", 1.2, "2 3"),
+        line(frame, [(r[0], r[2]) for r in rows], "range", 2.0),
+        dots(frame, [(r[0], r[1]) for r in rows if r[1] > 0], "truth", 1.6),
+    ]
+    world = [(1000 * s, (run_answer(f"fall_{s}")[2] - run_answer(f"fall_{s}")[1]) / 2) for s in (1, 2, 3, 4)]
+    marks.append(dots(frame, world, "pass", 4.0, hollow=True))
+    body.append(clipped(frame, "inta-stepped", "".join(marks)))
+    last = rows[-1]
+    body.append(key(92, 322, [
+        ("pass", f"half-width of the run's enclosure, the planet's pull ({number(world[-1][1], 2)} m at 4 s)", "dot"),
+        ("range", f"half-width of the recipe's enclosure ({number(last[2], 2)} m at 4 s)"),
+        ("truth", f"the binary64 recipe's error ({number(last[1], 2)} m at 4 s)", "dot"),
+        ("ink-3", "half the spacing at the distance", "dotted"),
+    ], size=10))  # fmt: skip
+    return svg(540, 394, "The rounding of a stepped fall against its enclosure", "".join(body))

@@ -13,6 +13,7 @@ general path, and prints the closed form or the historical figure as a check bes
 | `VENUS_PHASES_1610` | 4 | diameter 9.7 to 66.0 arcsec, elongation 45 to 47.8 degrees |
 | `MERCURY_TRANSIT_1631` | 4 | the transit of 7 November 1631 |
 | `HUYGENS_*`, `WALLIS_SOFT_BODIES`, `DESCARTES_RULES_BY_CONTACT` | 7 | the collision rules; see each program |
+| `STEPPED_FALL` | Interlude A | the quotients of the distances in seconds 2, 3, 4 by the first: 3.000003083, 5.000015413, 7.000043157, Galileo's 3, 5, 7 plus the first-order excess of a pull that grows with descent |
 
 Run one with `python tools/world.py run FILE`; open it in the sandbox with `python tools/world.py open FILE`. The
 answers read `(EXPR) max`, `(EXPR).time min` and `value_at_max(KEY, EXPR)` are the scan of

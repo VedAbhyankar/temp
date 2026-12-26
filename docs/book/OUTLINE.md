@@ -241,6 +241,29 @@ Primitives the chapter's worlds needed and the language lacks (found 2026-12-26)
 and the interval that holds the true value. A stepped fall checked against Galileo's rule. From: Interlude A; Ch 1
 (the computer as an instrument); Ch 2 (the first integrator); Appendix A.
 
+Written: `docs/book/src/interlude-a-numbers-in-a-machine.md` (2026-12-26; research `docs/book/dossiers/IA.md`;
+figures `tools/book_figures/inta.py`, the new `stepped_fall_rounding` and four reused; runs
+`tools/book_figures/inta_runs.py` into `inta_runs.json`). Sections: binary64 and the spacing (the tenth, 9.80665,
+1 au + 10 μm), rounding to nearest (the four steps of an addition, 0.1 + 0.2 counted in spacings, the product g dt),
+error-free transformations (the lemma, Dekker's Fast2Sum from his ALGOL, TwoSum, TwoProduct), outward rounding
+(Sunaga, Moore; directed rounding from TwoSum's sign), the stepped fall (Chapter 5's recipe in binary64, exactly and
+in enclosures, at 0.1 s and 1 ms; the odd numbers; the growing pull's first-order excess 12k, 60k, 168k). Left for a
+later pass: compensated summation (Kahan 1965) and the dot product (Ogita, Rump and Oishi), which the old interlude
+had.
+
+Presets (each a world in `worlds/book/`):
+- STEPPED_FALL (runs): a ball from rest 100 m up in the planet's pull, stepped at 1 ms with enclosures; the distances
+  at 1 to 4 s and the quotients of each second's distance by the first, 3.000003083, 5.000015413, 7.000043157,
+  beside Galileo's 3, 5, 7 and the first-order excess of a pull that grows with descent.
+- STEPPED_FALL_FAR (needed): the same fall with the positions measured from an origin 1 au away, where each step's
+  rounding is set by the spacing at 1 au; the world language has no switch for the origin of the numbers it stores.
+
+Primitives the interlude's worlds needed and the language lacks (found 2026-12-26):
+- A run cannot be told to step in plain binary64 without enclosures, so the recipe's plain arithmetic is shown by
+  the figure module beside the run, not by a second run.
+- An answer of `ask` reports the enclosure of the whole run (method and rounding together); the rounding's share
+  cannot be asked for separately.
+
 ### 6. Space and projectiles
 
 Opens on: folio 116v, balls launched from a table, the landing distances in punti. From: Ch 3.
