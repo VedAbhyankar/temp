@@ -46,6 +46,7 @@ from PySide6.QtWidgets import QToolTip
 from PySide6.QtGui import QBrush, QColor, QLinearGradient, QPainter, QPen, QPolygonF
 
 from viz import theme
+from viz.focus import draw_links
 from viz.body_drawing import chip
 from viz.formatting import figure_text, number, value_with_range
 from viz import watch_labels
@@ -197,6 +198,7 @@ class PlaneView(PlaneAxes, SpaceView):
         self._draw_watches(painter, projection, ink)
         for body in self._bodies:
             self._draw_paths(painter, projection, body)
+        draw_links(painter, self.links, self._bodies, lambda place: self._point(projection, place))
         self._reserve_discs(projection)
         for body in self._bodies:
             self._draw_body(painter, projection, body, ink)
@@ -479,7 +481,7 @@ class PlaneView(PlaneAxes, SpaceView):
         x = body["x"]
         point = self._point(projection, values_of(x))
         if not self._on_screen(point, 0):
-            self._draw_off_screen(painter, point, colour)
+            self._draw_off_screen(painter, point, colour, body["name"])
             return
         if self.show_ranges:
             half_x = x["components"][0]["radius"] * projection.scale

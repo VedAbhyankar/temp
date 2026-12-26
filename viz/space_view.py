@@ -108,6 +108,8 @@ class SpaceView(PointerHandling, VectorArrows, BodyDrawing, FieldDrawing, QWidge
         self._drag = None
         self._grab = None  # a body or a ring being dragged
         self.has_ground = True
+        self.focus_points = None  # the header's `zoom`: the places the fitted view holds, and no others (viz.focus)
+        self.links = []  # the header's `link`: [(id, id)] drawn as dashed lines
         self.equal_arrows = False  # every arrow one length, its size given by its shade
         self._rings = []  # the rings drawn in the paint under way
         self._names = []  # where names were drawn in the paint under way
@@ -221,8 +223,9 @@ class SpaceView(PointerHandling, VectorArrows, BodyDrawing, FieldDrawing, QWidge
         """[(low, high) per axis] holding every body, its path, the calculator's
         position and path, strobe marks, the run previewed and every watched
         place, padded as the track pads its line."""
-        points = self._points()
-        return self._bounds_of(points)
+        if self.focus_points:
+            return self._bounds_of(list(self.focus_points))
+        return self._bounds_of(self._points())
 
     def _points(self):
         """Every place the view must hold: each body, its path and the calculator's, strobe marks, the

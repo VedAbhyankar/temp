@@ -30,7 +30,8 @@ STATEMENT_WORDS = (
     "film", "shot", "caption", "still",
 )
 FILM_WORDS = ("film", "shot", "caption", "still")  # presentation statements, which a part file holds not (E202)
-ANNOTATIONS = ("description", "follow", "view", "show", "strobe", "scale", "stacked", "steps", "saved", "no_evidence")
+ANNOTATIONS = ("description", "follow", "view", "show", "strobe", "scale", "stacked", "steps", "saved", "no_evidence",
+               "zoom", "link")
 CONNECTIVES = ("on", "off", "from", "to", "by", "between", "and", "with", "in", "over")
 # The tokens that continue an expression after a NAME (G9, section 2.10 place 10): then the NAME begins it.
 CONTINUES_EXPRESSION = (K.LPAREN, K.DOT, K.LBRACKET, K.CARET, K.STAR, K.SLASH, K.PLUS, K.MINUS)

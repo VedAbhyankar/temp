@@ -44,7 +44,8 @@ SHOWS = (
     "charges",
 )
 # The annotations of section 2.7, in K5's order (group 2).
-ANNOTATIONS = ("description", "follow", "view", "show", "strobe", "scale", "stacked", "steps", "saved", "no_evidence")
+ANNOTATIONS = ("description", "follow", "view", "show", "strobe", "scale", "stacked", "steps", "saved", "no_evidence",
+               "zoom", "link")
 
 # The groups of K5. Group 1 holds the header (or the part's title), printed in one group.
 TIERS, INCLUDES, LETS, BENDS, SETTINGS, MODEL, DECLARATIONS, THINGS, WATCHES, STOP, QUESTIONS, FILM = range(3, 15)

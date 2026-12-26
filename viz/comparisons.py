@@ -14,6 +14,7 @@ import time
 
 from PySide6.QtCore import QObject, QTimer, Signal
 
+from simulation.language import answers
 from simulation import inputs, readings, run_cache
 from simulation.scene import ValidationError
 from viz.recorded_play import Recording
@@ -161,6 +162,7 @@ class Comparisons:
         scene = self.scene.copy() if self.preview_in_background else self.scene
 
         limit = preview_limit(scene)
+        asked = getattr(self.preset, "series", None)  # (questions, names): a program's series (rule 6.6.8)
 
         def run(cancelled=None):
             def compare():
@@ -177,6 +179,8 @@ class Comparisons:
                 )
             if run["scene"].prescribed_paths():  # recorded play shows the paths as the simulation read them (viz.recorded_play)
                 run = {**run, "samples": readings.prescribed_samples(run["scene"])}
+            if asked:
+                run = {**run, "series": answers.series_of(run["scene"], asked[1], asked[0])}
             return {**run, "read_s": _read_cost(run["scene"])}
 
         if not self.preview_in_background:
@@ -264,6 +268,10 @@ class Comparisons:
             return
         self.horizon = run["time"]["value"]
         self.choose_speed()
+        self.preview_series = run.get("series", [])
+        self.plot_strip.show_series(self.preview_series)
+        self.plot_strip.set_time(readings.figure(self.scene.time)["value"])
+        self._focus_kept = None
         largest = {"v": 0.0, "a": 0.0}
         for body in copy.objects():  # one scale of each quantity for the whole run (the preview's greatest)
             trace = copy.trace(body.id)

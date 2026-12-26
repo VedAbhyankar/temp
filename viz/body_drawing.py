@@ -247,7 +247,7 @@ class BodyDrawing:
         self._names.append(place)
         chip(painter, place, text, ink)
 
-    def _draw_off_screen(self, painter, point, colour):
+    def _draw_off_screen(self, painter, point, colour, name=None):
         """A small marker at the edge for a body outside the view, pointing to it."""
         x = min(max(point.x(), 10.0), self.width() - 10.0)
         y = min(max(point.y(), 10.0), self.height() - 10.0)
@@ -261,3 +261,9 @@ class BodyDrawing:
         painter.setBrush(QBrush(colour))
         painter.drawPolygon(QPolygonF([tip, left, right]))
         painter.setBrush(Qt.BrushStyle.NoBrush)
+        if name and self.focus_points:  # a body outside a zoomed view is named at the edge, toward where it is
+            wide = painter.fontMetrics().horizontalAdvance(name) + 2 * CHIP_PAD[0]
+            high = painter.fontMetrics().height() + 2 * CHIP_PAD[1]
+            left = min(max(x - wide / 2 - 14 * ux, 4.0), self._drawn_width() - wide - 4.0)
+            top = min(max(y - high / 2 - 16 * uy, 24.0), self.height() - high - 24.0)
+            chip(painter, QRectF(left, top, wide, high), name, self.palette().text().color())

@@ -44,19 +44,27 @@ def _explain_as_its_preset(made, path):
     made.description = preset.description
     made.explainer = explainer_with_program(preset)
     # the header's annotations, as the Presets menu opens them: the body followed, the view, the strobe, the shows
-    for name in ("focus", "view", "strobe", "compare", "stacked", "y_scale", "shows", "evidence", "no_evidence", "saved"):
+    for name in ("focus", "view", "strobe", "compare", "stacked", "y_scale", "shows", "zoom", "links", "evidence", "no_evidence", "saved"):
         setattr(made, name, getattr(preset, name))
 
 
-def _header_shows(text, path):
-    """The words of a program's header `show` line, as Preset.shows holds them (an underscore read as a space)."""
+def _read_header(preset, text, path):
+    """The header's view lines of a program that is no preset, set on its preset (rule 6.7.2): `show`, `zoom`,
+    `link`, `view` and `follow`, each as Preset holds it."""
     from simulation.language import pipeline
-    form = pipeline.check(text, file=str(path)).form
-    header = getattr(form, "header", None) or {}
-    if "show" not in header:
-        return ()
-    items = header["show"] if isinstance(header["show"], (tuple, list)) else (header["show"],)
-    return tuple(item.word.replace("_", " ") for item in items if hasattr(item, "word"))
+    header = getattr(pipeline.check(text, file=str(path)).form, "header", None) or {}
+
+    def words(name):
+        items = header.get(name, ())
+        items = items if isinstance(items, (tuple, list)) else (items,)
+        return tuple(item.word for item in items if hasattr(item, "word"))
+
+    preset.shows = tuple(word.replace("_", " ") for word in words("show"))
+    preset.zoom, preset.links = words("zoom"), words("link")
+    if words("view"):
+        preset.view = words("view")[0]
+    if words("follow"):
+        preset.focus = words("follow")[0]
 
 
 def failure_line(path, text, failure):
@@ -157,8 +165,10 @@ class Programs:
         self.pause()
         preset = Preset.from_record(path, built.record, built.scene, text)
         _explain_as_its_preset(preset, path)
-        if not preset.shows:  # A2: the header's `show` of a program that is no preset (show phase_portrait, section)
-            preset.shows = _header_shows(text, path)
+        if _preset_of_program(path) is None:
+            _read_header(preset, text, path)
+        asked = [question for question in built.record.asks if question.kind == "series"]
+        preset.series = (asked, built.names) if asked else None
         preset.explainer = with_principles(preset.explainer or "", path)  # read from the world's action
         self.program_names = built.names  # the watches' labels, for the phase diagram's marks
         return self._install_program(path, built.scene, preset, text)
@@ -172,6 +182,9 @@ class Programs:
         self.selected = focus[0] if focus else (bodies[0].id if bodies else None)
         # the header's annotations, applied as load_preset applies a preset's: strobe, a line's orientation, shows
         self.strobe = None if preset.strobe is None else readings.figure(preset.strobe)["value"]
+        if preset.view == "front":  # three axes seen face on: the x-y plane, such as the ecliptic (rule 6.7.2)
+            self.solid.turn_to(0.0, 0.0)
+            self.solid.set_side_views(False)
         if preset.view in ("vertical", "horizontal"):
             self.track.set_vertical(preset.view == "vertical")
             self.vertical_action.setChecked(preset.view == "vertical")
