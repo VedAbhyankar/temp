@@ -172,7 +172,8 @@ def test_mph_and_the_day_are_the_exact_fractions_of_L12(real):
 
 
 # The functions the cutover's programs added, each a law or a record the engine computes (causes, section 12.5).
-FUNCTIONS_ADDED = {"uniform_field_model_error", "turning_model_error", "hull", "riccioli_drag_shift", "pi"}
+FUNCTIONS_ADDED = {"uniform_field_model_error", "turning_model_error", "hull", "riccioli_drag_shift", "pi",
+                   "atan2", "value_at_min", "value_at_max"}  # the scan of rules 6.6.6 and 6.6.7
 
 
 def test_pi_is_a_constant_written_bare_with_its_source(real):

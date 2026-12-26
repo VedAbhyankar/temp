@@ -11,6 +11,7 @@ _LAG = "tests/test_tier10_lagrangian.py::"
 _HAM = "tests/test_tier10_hamiltonian.py::"
 _IMP = "tests/test_tier10_implicit.py::"
 _OWN = "tests/test_tier10_assumptions.py::"
+_DEN = "tests/test_tier10_density.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -174,6 +175,70 @@ ASSUMPTIONS = (
         [f"{_PKG}.central.CentralPower.__init__", f"{_PKG}.central.CentralPower.what_if"],
         ["tests/test_tier10_central.py::test_an_exponent_of_one_is_refused_and_any_other_but_two"
          "_is_a_what_if"],  # fmt: skip
+    ),
+    Assumption(
+        "A10.30",
+        "A grid of equal cells, its section uniform",
+        "A field lives on a grid of equal cells over its domain, periodic or with its end nodes "
+        "held; a domain of fewer than three axes is uniform across its section, which turns the "
+        "density's integral into the action.",
+        ["simulation.field_world.Grid.__init__", "simulation.language.action._Rows._grid"],
+        [f"{_DEN}test_maxwells_density_steps_as_the_yee_grid"],
+    ),
+    Assumption(
+        "A10.31",
+        "Any start of a field",
+        "A field starts from any value and rate given as expressions of the place; its unit is its "
+        "start's, and its rate is in that unit per second.",
+        ["simulation.language.action._Rows._field", "simulation.field_world.FieldWorld.__init__"],
+        [f"{_DEN}test_the_klein_gordon_run_follows_the_lattice_dispersion_and_the_continuums_within_its"
+         "_model_error"],  # fmt: skip
+    ),
+    Assumption(
+        "A10.32",
+        "A density of first order in its derivatives, at most quadratic in its rates",
+        "The density holds the fields, their rates and first derivatives, the place and t; its "
+        "kinetic matrix holds no field; a component with no rate is refused (a gauge constraint); "
+        "the discrete action is the density at each cell with forward differences, so its "
+        "Euler-Lagrange equations are the functional derivative with the flux's backward difference.",
+        ["physics.analytical.field_theory.Density.__init__", "physics.analytical.field_theory.kinetic_form"],
+        [f"{_DEN}test_a_component_with_no_rate_is_refused_and_a_step_past_the_leapfrogs_limit_is_refused"],
+    ),
+    Assumption(
+        "A10.33",
+        "A field at a body by the quadratic B-spline, both ways",
+        "A field's value at a body is the grid's values weighted by the quadratic B-spline of the "
+        "body's place; the same weights deposit the body's source on the grid and gather the force "
+        "on the body, so the field and the body share one action. A body stays 1.5 cells inside a "
+        "fixed boundary.",
+        ["simulation.field_world.FieldWorld._weights", "simulation.field_world.spline"],
+        [f"{_DEN}test_a_charged_sheet_is_damped_by_its_own_radiation_at_the_exact_rate"],
+    ),
+    Assumption(
+        "A10.34",
+        "The implicit midpoint rule solved to 1e-13",
+        "The implicit midpoint step of a world of fields is solved by fixed-point sweeps to a "
+        "relative change of 1e-13 in every part of the state; a step that needs more than 60 "
+        "sweeps is refused.",
+        ["simulation.field_world.FieldWorld._midpoint", "simulation.field_world.FieldWorld._first_order"],
+        [f"{_DEN}test_schrodingers_levels_in_a_harmonic_well_are_the_runs_spectrum"],
+    ),
+    Assumption(
+        "A10.35",
+        "The leapfrog below its stability limit",
+        "A world stepped by the leapfrog has dt omega_max below 2, omega_max the largest frequency "
+        "of its linearized forces at the start, found by power iteration and taken 5 per cent high.",
+        ["simulation.field_world.FieldWorld.check_step", "simulation.field_world.FieldWorld.omega_max"],
+        [f"{_DEN}test_a_component_with_no_rate_is_refused_and_a_step_past_the_leapfrogs_limit_is_refused"],
+    ),
+    Assumption(
+        "A10.36",
+        "A spectrum from the run's autocorrelation, an estimate",
+        "A field's spectrum is the peaks of the windowed Fourier transform of its autocorrelation "
+        "over the run; each peak's range is the gap between its places under two windows, an "
+        "estimate of its neighbours' leakage, not a proven bound.",
+        ["simulation.field_world.spectrum"],
+        [f"{_DEN}test_schrodingers_levels_in_a_harmonic_well_are_the_runs_spectrum"],
     ),
 )
 

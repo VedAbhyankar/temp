@@ -10,3 +10,6 @@ The assumptions the registries hold for this tier, engine and simulation, writte
 | A19.5 | 19 | engine | Eddington's standard model: L = (1 - beta) L_Edd, with beta the gas share, and L in (0, L_Edd] | - |
 | A19.6 | 19 | engine | Kramers's opacity holds through the radiative zone, and the mass-radius law is R ~ M^nu with nu in [0, 1] | - |
 | A19.7 | 19 | engine | A limit of the tree of theories holds below the radius of its expansion | - |
+| A19.8 | 19 | engine | Dissipation passes energy into a subsystem and produces entropy | - |
+| A19.9 | 19 | engine | A world is stepped in the cheapest theory whose domain holds its state | - |
+| A19.10 | 19 | engine | Coulomb's friction is set-valued at rest and isotropic | - |

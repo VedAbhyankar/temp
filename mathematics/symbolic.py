@@ -1,7 +1,7 @@
 """Expressions as trees of exact numbers, variables and elementary functions, and their derivatives by rule.
 
 An expression is a sum of monomials. A monomial is an exact rational coefficient times a product of bases, each
-raised to a rational exponent. A base is a variable, an elementary function (sin, cos) of an expression, or a sum
+raised to a rational exponent. A base is a variable, an elementary function (sin, cos, exp, log) of an expression, or a sum
 that does not open (a sum under a square root or a reciprocal). Every binary64 float is a rational p / 2^k, so a
 world's constants enter exactly (`number`), and every fold of constants here is exact: no rounding happens in this
 module. The emit stage (simulation/language/emit.py) encloses each folded number with outward rounding.
@@ -26,6 +26,8 @@ positive, a base with a negative exponent nonzero):
 5. Exponents of one base add: b^r b^s = b^(r+s) for b > 0, and for integer r, s at any b != 0. (b^e)^r = b^(e r) for
    an integer r; for a non-integer r only where b^e >= 0 follows from b's own domain (e odd or e not an integer), so
    (b^2)^(1/2) = |b| is kept as a base of its own; it does not fold to b.
+7. exp and log. d exp u = exp u du, from exp(u + h) = exp u exp h and (exp h - 1)/h -> 1; d log u = du / u for
+   u > 0, the inverse function's derivative 1 / exp(log u).
 6. Pythagoras. c m sin(u)^2 + c m cos(u)^2 = c m, since sin^2 + cos^2 = 1 (from cos(u - u) = cos^2 u + sin^2 u).
 
 Rules 1 to 4 make `derivative` correct by structural induction on the tree: each case reduces to its parts.
@@ -310,7 +312,19 @@ def cos(e):
     return ("sum", ((ONE_R, ((("fn", "cos", e), ONE_R),)),))
 
 
-FUNCTIONS = {"sin": sin, "cos": cos, "sqrt": sqrt}
+def exp(e):
+    if e == ZERO:
+        return ONE
+    return ("sum", ((ONE_R, ((("fn", "exp", e), ONE_R),)),))
+
+
+def log(e):
+    if e == ONE:
+        return ZERO
+    return ("sum", ((ONE_R, ((("fn", "log", e), ONE_R),)),))
+
+
+FUNCTIONS = {"sin": sin, "cos": cos, "sqrt": sqrt, "exp": exp, "log": log}
 
 
 # ---- the derivative --------------------------------------------------------------------------------------------------
@@ -356,6 +370,10 @@ def _derive_base(base, name):
         return multiply(cos(base[2]), inner)
     if base[1] == "cos":
         return negate(multiply(sin(base[2]), inner))
+    if base[1] == "exp":  # rule 7: d exp u = exp u du
+        return multiply(exp(base[2]), inner)
+    if base[1] == "log":  # rule 7: d log u = du / u, u > 0
+        return multiply(power(base[2], (-1, 1)), inner)
     raise ValueError(f"no rule for the derivative of {base[1]}")
 
 

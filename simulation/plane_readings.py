@@ -25,6 +25,26 @@ def cushion_line(plane):
     return max((w[2] for w in plane.walls), default=None)
 
 
+def plane_wave_check(plane):
+    """The check beside a run: the plane-wave transmission (physics/quantum/waves/plane.barrier_transmission) of the
+    wall that the packet's centre line meets, at the packet's mean momentum, or None where the line meets no wall
+    or the mean energy is not below the wall's height. A labelled estimate: a packet holds a spread of
+    momenta and of sideways places, which the formula has not."""
+    from physics.quantum.waves import plane as grid_plane
+
+    (cx, cy), width, (px, py) = plane.start
+    energy = (px * px + py * py) / (2.0 * plane.mass)
+    ahead = [w for w in plane.walls if w[1] <= cy <= w[3] and w[0] > cx]
+    if not ahead:
+        return None
+    x_low, _, x_high, _, height = min(ahead, key=lambda w: w[0])
+    if not 0.0 < energy < height:
+        return None
+    return {"transmission": grid_plane.barrier_transmission(energy, height, x_high - x_low, plane.mass, plane.hbar),
+            "height": height, "thickness": x_high - x_low, "energy": energy,
+            "momentum_spread": plane.hbar / (2.0 * width) / max(math.hypot(px, py), 1e-300)}
+
+
 def run_record(scene, end, hbar=None, cache=None, log=print):
     """The run of a scene's wave planes to the clock `end` (s) at `hbar` (the program's own where None, A14a.20),
     as plain data; read back from `cache` (a json file) when its key matches, written there after a run."""
@@ -50,6 +70,7 @@ def run_record(scene, end, hbar=None, cache=None, log=print):
             kept = record["planes"].setdefault(p.name, {"head": {n: r[n] for n in (
                 "theory", "handover", "hbar", "mass", "wavelength", "frame", "walls", "tick", "spacing", "points",
                 "sampling_error")}, "samples": []})
+            kept["head"].setdefault("check", plane_wave_check(p))
             sample = {n: r.get(n) for n in ("time", "place", "momentum", "spread", "norm", "energy", "kinetic",
                                              "drift", "past", "stride")}
             sample["t"] = t
@@ -73,5 +94,6 @@ def summary(record):
         out[name] = {"theory": kept["head"]["theory"], "edge": kept["head"]["handover"]["parameter"],
                      "share": kept["head"]["handover"]["share"], "wavelength": kept["head"]["wavelength"],
                      "norm_drift": max(abs(x["norm"] - s[0]["norm"]) for x in s),
-                     "energy_drift": max(abs(x["drift"]) for x in s), "past": s[-1].get("past")}
+                     "energy_drift": max(abs(x["drift"]) for x in s), "past": s[-1].get("past"),
+                     "plane_wave": (kept["head"].get("check") or {}).get("transmission")}
     return out

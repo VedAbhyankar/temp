@@ -1,5 +1,5 @@
 scene "A changed alpha: the ladder of hydrogen as the fine-structure constant grows"
-  description "A hydrogen atom, Z = 1, in universes whose fine-structure constant alpha is bent up from 1/137.036 toward 1 and past it. The electron's levels are read from Dirac's equation for a point nucleus, exact in Z alpha, beside Bohr's from Schrodinger's. In units of Bohr's ground binding Bohr's levels stand still while Dirac's fall below them and split by j: the fine structure, of order (Z alpha)^2, the tree's edge (v/c)^2 from quantum mechanics to the Core Theory. The ground state's energy E = m c^2 sqrt(1 - (Z alpha)^2) falls to zero at Z alpha = 1; past it Dirac's 1s level does not exist, and the reading refuses it (A16b.5)."
+  description "A hydrogen atom, Z = 1, in universes whose fine-structure constant alpha is bent up from 1/137.036 toward 1 and past it. The electron's levels are solved numerically from Dirac's radial equation in the point nucleus's Coulomb potential, an eigenvalue search for any potential and any kappa, with Dirac's closed form, exact in Z alpha, drawn over them as the check, beside Bohr's from Schrodinger's. In units of Bohr's ground binding Bohr's levels stand still while Dirac's fall below them and split by j: the fine structure, of order (Z alpha)^2, the tree's edge (v/c)^2 from quantum mechanics to the Core Theory. The ground state's energy E = m c^2 sqrt(1 - (Z alpha)^2) falls to zero at Z alpha = 1; past it the solver finds no regular solution at the nucleus for j = 1/2 and refuses the level (A16b.5). The same solver in a nucleus of the proton's size keeps the 1s level past Z alpha = 1 until it reaches -m c^2."
   no_evidence "an alternate universe: alpha is 7.297 352 5693(11) x 10^-3 (CODATA 2018); at our alpha the n = 2 doublet is 4.53e-5 eV"
 
 tier 16b
@@ -27,8 +27,9 @@ caption at 4 s "Our universe: $alpha = 1/137.036$. Dirac's levels lie on Bohr's 
 caption at 10 s "In units of Bohr's binding, which grows as $alpha^2$, Bohr's levels stand still; in (b) the doublet grows as $alpha^4$."
 caption at 18 s "At $alpha = 0.3$, $(v/c)^2 = (Z alpha)^2$ = 9 %: Dirac's curves leave Bohr's lines, and (b) leaves its leading term."
 caption at 24.5 s "Dirac's levels fall below Bohr's, $j = 1/2$ the furthest. A series in $(Z alpha)^2$ no longer serves."
-caption at 32 s "As $Z alpha to 1$, $E(1s) = m c^2 sqrt(1 - (Z alpha)^2)$ falls to zero: in (a) the 1s curve reaches $-2$, all of $m c^2$."
-caption at 37.5 s "Past $Z alpha = 1$, the 1s, 2s and $2p_{1/2}$ levels do not exist for a point nucleus. The theory breaks."
+caption at 32 s "As $Z alpha to 1$ the solved 1s level falls to $E = 0$, as $m c^2 sqrt(1 - (Z alpha)^2)$ does: in (a) it reaches $-2$, all of $m c^2$."
+caption at 36.5 s "Past $Z alpha = 1$ the solver finds no regular solution at a point nucleus for $j = 1/2$: no 1s, 2s or $2p_{1/2}$ level."
+caption at 39.5 s "In a nucleus of the proton's size the same solver keeps the 1s level until $Z alpha = 1.120$, where it reaches $-m c^2$."
 still at 6 s
 still at 16 s
 still at 26 s

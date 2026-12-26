@@ -1,0 +1,36 @@
+scene "Huygens's fifth theorem: a cord pulled as hard by the turning as by the weight"
+  description "Two balls of 1 kg on identical stiff cords of 0.5 m, each a spring of 10000 N/m. One hangs at rest in the Earth's pull. The other runs round a horizontal circle on a smooth table, at the speed a body gains falling through a quarter of the circle's diameter, sqrt(g R) with R the stretched cord's length and g the planet's pull at the table. The ball on the table is written by two coordinates, its place on the table, so the table holds it without a separate constraint. The run shows how far each cord is stretched."
+  no_evidence "Huygens's theorem with the program's own numbers: a cord that obeys Hooke's law, a table without friction"
+
+tier 10
+
+axes 3
+step 0.0002 s
+planet earth
+theory newtonian
+
+let k = 10000 N/m
+let rest = 0.5 m
+
+anchor Hook
+  place (0 m, 2 m, 0 m)
+body Hanging
+  mass 1 kg
+  place (0 m, 1.499017978127 m, 0 m)
+  velocity (0 m/s, 0 m/s, 0 m/s)
+potential hanging_cord = 1 / 2 * k * (distance(Hanging, Hook) - rest)^2
+
+coordinate across
+  start 0.500982021873 m
+  rate 0 m/s
+coordinate along
+  start 0 m
+  rate 2.218051630 m/s
+anchor Centre
+  place (2 m, 1.5 m, 0 m)
+body Whirling
+  mass 1 kg
+  place = (2 m + across, 1.5 m, along)
+potential whirling_cord = 1 / 2 * k * (distance(Whirling, Centre) - rest)^2
+
+stop at 1.5 s

@@ -29,6 +29,7 @@ The assumptions the registries hold for this tier, engine and simulation, writte
 | A13.28 | 13 | engine | A light clock's mirrors move together, at any angle to the motion | - |
 | A13.29 | 13 | simulation | A clock's rate is set by its speed alone | - |
 | A13.30 | 13 | simulation | Gravity's change travels at c, a what if of its direction | - |
+| A13.31 | 13 | simulation | A test charge is pushed and pushes nothing back | - |
 | A13a.0.1 | 13 | engine | The dye is a field on a uniform grid, and its ends pass no dye | - |
 | A13a.0.2 | 13 | engine | Fick's law with a constant diffusivity gives the diffusion equation | - |
 | A13a.0.3 | 13 | engine | The explicit scheme is stable only for r at most one half | - |

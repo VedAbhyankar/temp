@@ -1,10 +1,11 @@
 """The Scene's plane wave function: one particle on a plane grid of Tier 14a's (physics/quantum/waves/plane.py), with
 walls from rectangles, a Gaussian packet, and the world's own hbar (A14a.17 to A14a.21).
 
-At its first step the wave plane asks the tree which theory its particle needs: the classical limit's parameter
-hbar t/(m L^2) (physics/theories/tree.py, QUANTUM), with t the run's horizon and L the extent the row names (the
-smallest feature the packet meets: a gap, a cushion). At or above the share the grid steps the wave. Below it the
-packet is handed to Newton at the start by a stated map (A14a.21): the ball's place is the packet's <r> and its
+The grid steps the wave at every hbar: the general path, whatever the classical limit's parameter hbar t/(m L^2)
+(physics/theories/tree.py, QUANTUM), t the run's horizon and L the extent the row names (the smallest feature the
+packet meets: a gap, a cushion), which every reading reports. A grid past MAX_POINTS is refused, not replaced. Only a
+program that names a share opts in to the hand-off (A14a.21): below the share the
+packet is handed to Newton at the start by a stated map: the ball's place is the packet's <r> and its
 momentum the packet's <p>, both from the Gaussian's closed form (Ehrenfest's theorem: <r> and <p> follow Newton's
 laws while the packet is narrow against the potential's features); the packet's spread is dropped, and its share,
 the parameter itself, is the coupling's model error. Newton then moves the ball in straight lines, turned back at each
@@ -28,6 +29,7 @@ from physics.theories import tree
 
 ACTION = JOULE * SECOND
 DENSITY_SIDE = 96  # the most points a side of the density a reading keeps for a picture (a picture's resolution)
+MAX_POINTS = 4_000_000  # the most points a plane grid takes (memory and time of the reference engine)
 
 
 def _components(vector, unit, role):
@@ -82,7 +84,7 @@ class WavePlane:
                 lift=PRECONDITION)  # A14a.1
         centre, width, momentum = self.start
         value = self.edge()
-        if value >= self.share:  # the tree's edge: the grid steps the wave
+        if self.share is None or value >= self.share:  # the general path, or an opted-in share the edge meets
             self._grid(width, momentum)
             self.theory = tree.QUANTUM_MECHANICS
             self.potential = plane.walls_potential(self.grid, self.walls)
@@ -112,6 +114,10 @@ class WavePlane:
                 lift=PRECONDITION)  # A14a.17
         wavelength = 2.0 * math.pi * self.hbar / p
         h = min(wavelength / self.per_wavelength, width / 4.0)
+        need = (self.size[0] / h) * (self.size[1] / h)
+        enforce("A14a.17", need <= MAX_POINTS, f"the wave plane {self.name!r} needs {need:.3g} grid points at hbar = "
+                f"{self.hbar:.4g} J s, above {MAX_POINTS:.0e}: a larger hbar, a smaller table, or a share to opt in to "
+                f"Newton's limit (A14a.21)", ArithmeticError)  # A14a.17
         nx, ny = (max(3, round(side / h) - 1) for side in self.size)
         h = self.size[0] / (nx + 1)
         enforce("A14a.17", abs(self.size[1] / (ny + 1) - h) <= 0.5 * h, "the frame's sides hold whole spacings",
@@ -194,8 +200,8 @@ class WavePlaneMixin:
         """A particle of this mass on a table of sides `size` from its corner `origin`, psi = 0 on its frame (A14a.3,
         A14a.17); the grid's spacing and its step are derived from the packet and the world's hbar (WavePlane._grid),
         per_wavelength points to a wavelength (10 where not given), the tick where given. extent and horizon are the L
-        and t of the tree's edge hbar t/(m L^2), share the value at and above which the grid steps the wave, below
-        which Newton moves the ball (A14a.21; 0.01 where not given)."""
+        and t of the tree's edge hbar t/(m L^2), which every reading reports; share, where given, opts in to the
+        hand-off, below it Newton moves the ball (A14a.21); where not given the grid steps the wave at every hbar."""
         m = require(mass, KILOGRAM, "a mass").value
         corner = _components(origin, METRE, "the table's corner")
         sides = _components(size, METRE, "the table's sides")
@@ -209,7 +215,7 @@ class WavePlaneMixin:
                 lift=PRECONDITION)  # A14a.17
         size_l = require(extent, METRE, "the extent L of the tree's edge").value
         span = require(horizon, SECOND, "the horizon t of the tree's edge").value
-        level = 0.01 if share is None else require(share, DIMENSIONLESS, "a share").value
+        level = None if share is None else require(share, DIMENSIONLESS, "a share").value
         return self.add_system(WavePlane(self, name, corner, sides, m, count, dt, size_l, span, level))
 
     def wave_plane(self, name):
