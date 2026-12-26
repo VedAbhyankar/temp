@@ -55,6 +55,7 @@ The assumptions the registries hold for this tier, engine and simulation, writte
 | A11.51 | 11c | simulation | A what if is flagged in every reading | - |
 | A11.52 | 11c | simulation | Every interaction acting at once declares its crossing ratio | - |
 | A11.53 | 11c | simulation | A driven charge's driver is outside | - |
+| A11.54 | 11c | simulation | A wire is a neutral lattice of driven charges | - |
 | A11.57 | 11 | engine | Light at a flat boundary is a closed form | - |
 | A11.58 | 11 | engine | Complex numbers carry a range on each part | - |
 | A11.59 | 11 | engine | Rays run straight, refract by Snell's law and split by Fresnel's weights | - |

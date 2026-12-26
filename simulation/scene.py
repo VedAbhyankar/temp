@@ -821,6 +821,7 @@ class Scene(
         self._materials = {}  # Tier 9: a body's material, for its speed of sound (A9.20)
         self._oscillation = oscillation.Oscillation()  # Tier 9: springs, dashpots, drives
         self._lagrangian = generalized.Systems()  # Tier 10: systems in generalized coordinates
+        self._field_worlds = {}  # annex C: worlds of fields and bodies from a density (simulation/field_world.py)
         self._planet_latitude = None  # A5.30: the planet does not turn unless the scene asks
         self._planet_spins = False  # A5.45: a centred planet turns only when the scene asks
         self._universe = universes.Universe()  # A0.43: the assumptions this scene bends
@@ -3016,6 +3017,20 @@ class Scene(
         record = self._lagrangian.add_built(name, system)
         logger.info("add_action_system: %s, by %s", name, record.method)
         return record
+
+    def add_field_system(self, name, system):
+        """A10.32: a world of fields from its density, with its bodies (simulation.field_world.FieldWorld), stepped on
+        the scene's clock with the scene's step (A10.35: the leapfrog's stability checked here)."""
+        from simulation import field_world
+
+        if name in self._field_worlds:
+            raise ValueError(f"a world of fields named {name!r} is already in the scene")
+        self._field_worlds[name] = field_world.attach(system, self._step_size.value)
+        logger.info("add_field_system: %s, by %s", name, system.method)
+        return system
+
+    def field_worlds(self):
+        return dict(self._field_worlds)
 
     def set_system_start(self, name, q, q_dot):
         """A10.21: a new start for a system, typed or dragged; its twins move with it."""
@@ -5350,6 +5365,10 @@ class Scene(
             if not self._lookahead:
                 starts = {name: r.phase for name, r in self._lagrangian.records.items()}
                 self._lagrangian.step(self)  # A10.17: each system on the scene's clock
+                if self._field_worlds:  # A10.32: each world of fields to the scene's time
+                    from simulation import field_world
+                    for fw in self._field_worlds.values():
+                        field_world.advance(fw, self._time.value)
                 acted = self._action_watch_step(starts) if self._action_watches else []
             if not aristotle:  # A2.3: Aristotle's step bounds its own weight's change
                 self._bound_planet_model(planet_bodies, was, world)
@@ -5725,7 +5744,8 @@ class Scene(
         )
 
     def trace(self, object_id):
-        return self._traces[object_id]
+        found = getattr(object_id, "field_trace", None)  # a body of a world of fields (A10.32)
+        return found if found is not None else self._traces[object_id]
 
     def recorded(self, object_id, index):
         """The moment of a body's index-th sample, and the calculator phase then."""

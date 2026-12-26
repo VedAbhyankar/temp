@@ -43,6 +43,8 @@ The heavens put into geometry: the wandering stars from Ptolemy's circles to Kep
 - Chapter 3. The heavens before the telescope
 - Chapter 4. Kepler's orbits and Galileo's telescope
 - Interlude A. How a computer adds
+- Chapter 7. Collisions and the quantity of motion
+- Chapter 8. Circular motion and the pendulum
 
 ## Part II. Causes
 
@@ -55,8 +57,6 @@ Why bodies move as they do: energy and momentum.
 
 One law for the apple and the Moon, and what it takes to follow an orbit for a long time.
 
-- Chapter 7. Universal gravitation
-- Chapter 8. The long run
 - Chapter 9. Fields and potentials
 - Interlude B. Truncation, rounding and the declared error
 

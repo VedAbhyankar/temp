@@ -1,0 +1,19 @@
+part "A weightless beam turning on a pivot, one weight on each side"
+
+# The pivot row of the book's levers (Archimedes, On the Equilibrium of Planes, Props. 6 and 7): the pivot is the
+# origin, the beam turns by the angle theta, and each weight sits on the beam at its arm from the pivot. The
+# compiler forms the Lagrangian from the two places; no law of the lever is written here.
+param near_mass = 3 kg in [0.001 kg, 100 kg]
+param near_arm = 2 m in [0.01 m, 10 m]
+param far_mass = 2 kg in [0.001 kg, 100 kg]
+param far_arm = 3 m in [0.01 m, 10 m]
+
+coordinate theta
+  start 0 rad
+  rate 0 rad/s
+body Near
+  mass near_mass
+  place = (near_arm * cos(theta), near_arm * sin(theta))
+body Far
+  mass far_mass
+  place = (-far_arm * cos(theta), -far_arm * sin(theta))

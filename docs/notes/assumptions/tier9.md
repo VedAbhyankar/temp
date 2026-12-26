@@ -36,3 +36,5 @@ The assumptions the registries hold for this tier, engine and simulation, writte
 | A9.30 | 9 | engine | Every turn stays open under the weight's tension | - |
 | A9.31 | 9 | engine | The weight and the lump merge inelastically, and the weight falls with the lump | - |
 | A9.32 | 9 | engine | A chain of masses is a string at long wavelengths, with its error carried | - |
+| A9.33 | 9 | engine | Friction at a contact is Coulomb's, rounded below a creep speed | - |
+| A9.34 | 9 | engine | The Stormer-Verlet split: forces of places kicked, dissipation as exact flows, kinks located | - |

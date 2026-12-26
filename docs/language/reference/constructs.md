@@ -6,7 +6,7 @@ A construct is a line that starts with its word. Its slots are the values on the
 
 ## Index
 
-[`axes`](#axes) [`step`](#step) [`integrator`](#integrator) [`planet`](#planet) [`accelerate`](#accelerate) [`clock`](#clock) [`body`](#body) [`rest`](#rest) [`metric`](#metric) [`path`](#path) [`curve`](#curve) [`force`](#force) [`pair`](#pair) [`third_law`](#third_law) [`frame`](#frame) [`gravity`](#gravity) [`switch`](#switch) [`unregister`](#unregister) [`heat_bath`](#heat_bath) [`collisions`](#collisions) [`restitution`](#restitution) [`rocket`](#rocket) [`gravitation`](#gravitation) [`spring`](#spring) [`remove_spring`](#remove_spring) [`formulation`](#formulation) [`phase_patch`](#phase_patch) [`torque`](#torque) [`body_in_space`](#body_in_space) [`static`](#static) [`friction`](#friction) [`solver`](#solver) [`joint`](#joint) [`rope`](#rope) [`pulley`](#pulley) [`iterations`](#iterations) [`warm_starting`](#warm_starting) [`position_correction`](#position_correction) [`error_frame`](#error_frame) [`rest_age`](#rest_age) [`chain`](#chain) [`strike`](#strike) [`slinky`](#slinky) [`contact_spring`](#contact_spring) [`dashpot`](#dashpot) [`drive`](#drive) [`string`](#string) [`pluck`](#pluck) [`theory`](#theory) [`particle`](#particle) [`anchor`](#anchor) [`coordinate`](#coordinate) [`constraint`](#constraint) [`potential`](#potential) [`kinetic`](#kinetic) [`interaction`](#interaction) [`hamiltonian`](#hamiltonian) [`dissipation`](#dissipation) [`subsystem`](#subsystem) [`idealization`](#idealization) [`density`](#density) [`equation`](#equation) [`euclidean`](#euclidean) [`electrostatics`](#electrostatics) [`charge_magnetism`](#charge_magnetism) [`share_charge`](#share_charge) [`electric_field`](#electric_field) [`magnetic_field`](#magnetic_field) [`point_charge`](#point_charge) [`shell`](#shell) [`wire`](#wire) [`loop`](#loop) [`magnet`](#magnet) [`monopole`](#monopole) [`bar_on_rails`](#bar_on_rails) [`carry_magnet`](#carry_magnet) [`copper_tube`](#copper_tube) [`ring`](#ring) [`lenz_sign`](#lenz_sign) [`drive_ring`](#drive_ring) [`field_grid`](#field_grid) [`field_source`](#field_source) [`probe`](#probe) [`moving_charge`](#moving_charge) [`field_formulation`](#field_formulation) [`speed_of_light`](#speed_of_light) [`paint_field`](#paint_field) [`release_field`](#release_field) [`lattice_wire`](#lattice_wire) [`optical_table`](#optical_table) [`ray`](#ray) [`beam`](#beam) [`lens`](#lens) [`mirror`](#mirror) [`prism`](#prism) [`slab`](#slab) [`drop`](#drop) [`hot_road`](#hot_road) [`fermat_path`](#fermat_path) [`wave_bench`](#wave_bench) [`slit`](#slit) [`double_slit`](#double_slit) [`disc`](#disc) [`gap`](#gap) [`plates`](#plates) [`film_wedge`](#film_wedge) [`newtons_rings`](#newtons_rings) [`coating`](#coating) [`wake_charge`](#wake_charge) [`gas`](#gas) [`brownian_grains`](#brownian_grains) [`einstein_pairs`](#einstein_pairs) [`einstein_solids`](#einstein_solids) [`heat_engine`](#heat_engine) [`kac_ring`](#kac_ring) [`spin_lattice`](#spin_lattice) [`szilard_engine`](#szilard_engine) [`urns`](#urns) [`van_der_waals`](#van_der_waals) [`reverse_gas`](#reverse_gas) [`reverse_ring`](#reverse_ring) [`ramp_spin_field`](#ramp_spin_field) [`dye_grid`](#dye_grid) [`flow`](#flow) [`relativity`](#relativity) [`gravity_at_light_speed`](#gravity_at_light_speed) [`event`](#event) [`light_clock`](#light_clock) [`test_charge`](#test_charge) [`wave_function`](#wave_function) [`packet`](#packet) [`hbar`](#hbar) [`wave_function_2d`](#wave_function_2d) [`barrier_2d`](#barrier_2d) [`packet_2d`](#packet_2d) [`spin_beam`](#spin_beam) [`spin_pairs`](#spin_pairs) [`ghz_triples`](#ghz_triples) [`spacetime`](#spacetime) [`source`](#source) [`geodesic`](#geodesic) [`light_ray`](#light_ray) [`fine_structure_constant`](#fine_structure_constant) [`atom`](#atom) [`universe`](#universe) [`comoving_galaxy`](#comoving_galaxy)
+[`axes`](#axes) [`step`](#step) [`integrator`](#integrator) [`planet`](#planet) [`accelerate`](#accelerate) [`clock`](#clock) [`body`](#body) [`rest`](#rest) [`metric`](#metric) [`path`](#path) [`curve`](#curve) [`force`](#force) [`pair`](#pair) [`third_law`](#third_law) [`frame`](#frame) [`gravity`](#gravity) [`switch`](#switch) [`unregister`](#unregister) [`heat_bath`](#heat_bath) [`collisions`](#collisions) [`restitution`](#restitution) [`rocket`](#rocket) [`gravitation`](#gravitation) [`spring`](#spring) [`remove_spring`](#remove_spring) [`formulation`](#formulation) [`phase_patch`](#phase_patch) [`torque`](#torque) [`body_in_space`](#body_in_space) [`static`](#static) [`friction`](#friction) [`solver`](#solver) [`joint`](#joint) [`rope`](#rope) [`pulley`](#pulley) [`iterations`](#iterations) [`warm_starting`](#warm_starting) [`position_correction`](#position_correction) [`error_frame`](#error_frame) [`rest_age`](#rest_age) [`chain`](#chain) [`strike`](#strike) [`slinky`](#slinky) [`contact_spring`](#contact_spring) [`dashpot`](#dashpot) [`drive`](#drive) [`string`](#string) [`pluck`](#pluck) [`theory`](#theory) [`particle`](#particle) [`anchor`](#anchor) [`coordinate`](#coordinate) [`constraint`](#constraint) [`potential`](#potential) [`kinetic`](#kinetic) [`interaction`](#interaction) [`hamiltonian`](#hamiltonian) [`dissipation`](#dissipation) [`subsystem`](#subsystem) [`idealization`](#idealization) [`grid`](#grid) [`field`](#field) [`density`](#density) [`equation`](#equation) [`euclidean`](#euclidean) [`electrostatics`](#electrostatics) [`charge_magnetism`](#charge_magnetism) [`share_charge`](#share_charge) [`electric_field`](#electric_field) [`magnetic_field`](#magnetic_field) [`point_charge`](#point_charge) [`shell`](#shell) [`wire`](#wire) [`loop`](#loop) [`magnet`](#magnet) [`monopole`](#monopole) [`bar_on_rails`](#bar_on_rails) [`carry_magnet`](#carry_magnet) [`copper_tube`](#copper_tube) [`ring`](#ring) [`lenz_sign`](#lenz_sign) [`drive_ring`](#drive_ring) [`field_grid`](#field_grid) [`field_source`](#field_source) [`probe`](#probe) [`moving_charge`](#moving_charge) [`field_formulation`](#field_formulation) [`speed_of_light`](#speed_of_light) [`paint_field`](#paint_field) [`release_field`](#release_field) [`lattice_wire`](#lattice_wire) [`optical_table`](#optical_table) [`ray`](#ray) [`beam`](#beam) [`lens`](#lens) [`mirror`](#mirror) [`prism`](#prism) [`slab`](#slab) [`drop`](#drop) [`hot_road`](#hot_road) [`fermat_path`](#fermat_path) [`wave_bench`](#wave_bench) [`slit`](#slit) [`double_slit`](#double_slit) [`disc`](#disc) [`gap`](#gap) [`plates`](#plates) [`film_wedge`](#film_wedge) [`newtons_rings`](#newtons_rings) [`coating`](#coating) [`wake_charge`](#wake_charge) [`gas`](#gas) [`brownian_grains`](#brownian_grains) [`einstein_pairs`](#einstein_pairs) [`einstein_solids`](#einstein_solids) [`heat_engine`](#heat_engine) [`kac_ring`](#kac_ring) [`spin_lattice`](#spin_lattice) [`szilard_engine`](#szilard_engine) [`urns`](#urns) [`van_der_waals`](#van_der_waals) [`reverse_gas`](#reverse_gas) [`reverse_ring`](#reverse_ring) [`ramp_spin_field`](#ramp_spin_field) [`dye_grid`](#dye_grid) [`flow`](#flow) [`relativity`](#relativity) [`gravity_at_light_speed`](#gravity_at_light_speed) [`event`](#event) [`light_clock`](#light_clock) [`test_charge`](#test_charge) [`wave_function`](#wave_function) [`packet`](#packet) [`hbar`](#hbar) [`wave_function_2d`](#wave_function_2d) [`barrier_2d`](#barrier_2d) [`packet_2d`](#packet_2d) [`spin_beam`](#spin_beam) [`spin_pairs`](#spin_pairs) [`ghz_triples`](#ghz_triples) [`spacetime`](#spacetime) [`source`](#source) [`geodesic`](#geodesic) [`light_ray`](#light_ray) [`fine_structure_constant`](#fine_structure_constant) [`atom`](#atom) [`universe`](#universe) [`comoving_galaxy`](#comoving_galaxy)
 
 ## Constructs
 
@@ -2726,6 +2726,88 @@ idealization string
 ```
 
 
+### `grid`
+
+**Syntax**
+
+```
+grid <name>
+```
+
+**Semantics**
+
+Declares the domain of the fields: `domain from LOW to HIGH`, a length on a line and a vector of lengths on a plane or in space, cut into `cells` equal cells along each axis. `boundary periodic` joins the ends; `boundary fixed` holds the end nodes at their start values. `section` is the area (one axis) or the thickness (two axes) that turns the density's integral over the domain into the world's action, J s: the field is uniform across it (A10.30).
+
+**Constraints**
+
+Phase 3. Any number of times. Tier 10, assumption A10.30.
+
+A range has its low end below its high end. `section` is in m^2 on a line and in m on a plane, and a domain of three axes has none (E441).
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| name | text | - | yes | - |
+| domain | expression | - | yes | - |
+| cells | count | - | yes | - |
+| boundary | word: periodic \| fixed | - | no | periodic (A10.30) |
+| section | expression | - | no | - |
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| boundary | periodic | 10 | A10.30 |
+| boundary | fixed | 10 | A10.30 |
+
+**Example**
+
+```scene
+axes 1
+grid line
+  domain from 0 m to 1 m
+  cells 64
+  boundary periodic
+  section 1 m^2
+```
+
+
+### `field`
+
+**Syntax**
+
+```
+field <name> on <grid>
+```
+
+**Semantics**
+
+Declares a real field component on a grid. `start` is its value at t = 0 as an expression of the place x, y, z on the domain; its unit is the field's unit. `rate` is its rate at t = 0, in the start's unit per second; zero where it is not given (rule 6.4.5: any start). A complex field is two components (its real and imaginary parts); a vector field is one component per axis. In a `density`, the field's name is its value, `NAME.t` its rate and `NAME.x`, `NAME.y`, `NAME.z` its derivatives along the axes; in a `potential` or an `interaction` row, `NAME(BODY)` is its value at the body's place (A10.33).
+
+**Constraints**
+
+Phase 3. Any number of times. Tier 10, assumption A10.31.
+
+The rate is in the start's unit per second (E449). The start holds no velocity and no body (E442).
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| name | text | - | yes | - |
+| grid | ref grid | - | yes | - |
+| start | expression | - | yes | - |
+| rate | expression | - | no | - |
+
+**Example**
+
+```scene
+axes 1
+grid line
+  domain from 0 m to 1 m
+  cells 64
+  section 1 m^2
+field phi on line
+  start 1e-3 * cos(2 * pi * x / 1 m)
+  rate 0 1/s
+```
+
+
 ### `density`
 
 **Syntax**
@@ -2736,16 +2818,33 @@ density <name> = <term>
 
 **Semantics**
 
-A Lagrangian density L(phi, d phi, x, t) of the fields of the world, in J/m^3. The solver derives the field equations by the functional derivative and evolves them on the field's domain (annex C of the specification).
+A Lagrangian density L(f, f.t, f.x, ..., x, t) of the fields of the world, in J/m^3. The solver derives the Euler-Lagrange field equations by the functional derivative (physics/analytical/field_theory.py), discretizes the action on the grid by its variational scheme, and steps the fields with the bodies as one state: Stormer-Verlet where the momenta hold no field and the forces no rate (A10.35), else the implicit midpoint rule; a density of first order in time (Schrodinger's, Dirac's) by the implicit midpoint rule on its symplectic form (annex C of the specification). A `potential` or `interaction` row that reads a field at a body couples the two both ways.
 
 **Constraints**
 
-Phase 3. Any number of times. Tier 10, assumption A10.1. Not built: refused with E224.
+Phase 3. Any number of times. Tier 10, assumption A10.32.
+
+The density is in J/m^3 (E441). It is at most quadratic in the rates, with a kinetic matrix that does not depend on the fields; a component with no rate is a constraint and the solver refuses it (FT5): write the density in a gauge without it.
 
 | Slot | Type | Dimension | Required | Default |
 |---|---|---|---|---|
 | name | text | - | yes | - |
 | term | expression | - | yes | - |
+
+**Example**
+
+```scene
+axes 1
+let kappa = 1 J/m
+let light = 299792458 m/s
+grid line
+  domain from 0 m to 1 m
+  cells 64
+  section 1 m^2
+field phi on line
+  start 1e-3 * cos(2 * pi * x / 1 m)
+density wave = 1 / 2 * kappa * (phi.t^2 / light^2 - phi.x^2)
+```
 
 
 ### `equation`

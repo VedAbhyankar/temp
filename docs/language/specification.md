@@ -363,6 +363,24 @@ do not (disagree). The two sides have one type (E409).
 layout `space`, which shows the run again. Rates, sizes and seconds are above zero (E430). A caption or a still is in
 the film (E431). A view shows the scene's axes (E422). The view lines of a shot are in annex B.
 
+6.6.6 `scan`. `ask [NAME =] (EXPR) max`, `(EXPR) min`, `(EXPR).time max` and `(EXPR).time min`, and the calls
+`value_at_max(KEY, EXPR)` and `value_at_min(KEY, EXPR)`. EXPR and KEY are expressions over readings of bodies with no
+moment (`Mars.y - Earth.y`, `Venus.v.x`: a reading of one axis); the run reads them at each of its steps. A scan is
+the greatest (`max`) or least (`min`) of the turning points of the expression over the run, a turning point being a
+step where the readings change from rising to falling (for `max`) or the reverse (for `min`). Around it the run reads the
+expression again at eight points between the neighbouring steps, and a parabola through the best three readings
+gives the moment. `(EXPR).time` is that moment, a time whose range is the width of the finer interval; `(EXPR)` is the
+expression's reading at the best fine point; `value_at_max(KEY, EXPR)` reads EXPR at the moment where KEY turns. A
+scan is an estimate (label `estimated`): the run proves no bound on a turning point between its samples. A run
+with no turning point of the kind is E802. The expression has the type of a reading with no moment (E401); a scan
+refuses a reading of an action world (E802), which has no trace. Translation: none; the answer is read from the
+record (rule 6.6.3).
+
+6.6.7 `atan2(y, x)`. The angle of the point (x, y) from the x axis, in (-pi, pi], its range proven
+(`mathematics.trigonometric.atan2`, A11.67); y and x are of one type. It is refused where the ranges reach across
+the negative x axis or hold the origin (E406). With the scan it reads an angle between three bodies: the direction
+of Mars seen from the Earth is `atan2(Mars.y - Earth.y, Mars.x - Earth.x)`, and its turning points are the stations.
+
 ## 7. Derived forms
 
 7.1 A derived form is a part (rule 6.1.4) that holds only core statements. It has no engine code. The engine gets new
@@ -447,11 +465,48 @@ C.1 The grammar holds three rows for laws that are not of a finite number of coo
 | `equation` | `equation NAME left = right` | a law with no action: a rate, a master, a diffusion or a stochastic equation | both sides of one type (E409) |
 | `euclidean` | `euclidean NAME = S` | a Euclidean action; the solver samples exp(−S/ħ) | S in J s |
 
-C.2 Until the solver lane builds their lowering, a program that writes one is refused with E224 (rule 6.2.3). No
-named kind stands in for them.
+C.2 The `density` row has its lowering (C.4). The compiler refuses `equation` and `euclidean` with E224 (rule 6.2.3)
+until the solver lane builds their lowering. No named kind stands in for them.
 
 C.3 `theory` with no value will name the general solver. Today `theory` takes `newtonian`, `special` or `adaptive`,
 each a choice of the granular layer (rule 1.2a).
+
+C.4 Fields from a density.
+
+C.4.1 `grid NAME` declares the domain of the fields. It has four lines:
+
+- `domain from LOW to HIGH`: a length on a line, or a vector of lengths on a plane or in space;
+- `cells N` along each axis;
+- `boundary periodic` or `boundary fixed`;
+- `section`: m² on a line, m on a plane.
+
+ The section times the integral of the density over the domain is the action (A10.30). LOW
+must be below HIGH, and the section must have its dimension (E441).
+
+C.4.2 `field NAME on GRID` declares one real component. `start` is its value at t = 0 as an expression of the place
+`x`, `y`, `z`; its unit is the unit of the start. `rate` is its rate at t = 0, in that unit per second (E449). A
+complex field is two components; a vector field is one component for each axis.
+
+C.4.3 `density NAME = L`. Typing: L is in J/m³ (E441). In L, the name of a field is its value. `NAME.t` is its rate.
+`NAME.x`, `NAME.y` and `NAME.z` are its derivatives along the axes (E447 for another member).
+
+L is at most quadratic
+in the rates, and its kinetic matrix holds no field (A10.32). A component with no rate is a constraint, and the
+compiler refuses it (FT5): write the density in a gauge without that component.
+
+C.4.4 Coupling. In a `potential` or an `interaction` row, `FIELD(BODY)` is the value of the field at the place of the
+body (A10.33). The term is in the action of the body and in the action of the field. It gives the force on the
+body and the source of the field.
+
+C.4.5 Translation. The world lowers to one call, `add_field_system`, built by `simulation/field_world.py`. The solver
+derives the Euler-Lagrange equations by the functional derivative (`physics/analytical/field_theory.py`). It steps the
+discrete action by Stormer-Verlet where the momenta hold no field and the forces hold no rate (A10.35). Else it
+steps by the implicit midpoint rule (A10.34). A density of first order in time steps by the implicit midpoint rule on
+its symplectic form.
+
+C.4.6 Readings. `ask FIELD.spectrum` gives the angular frequencies of the peaks of the autocorrelation of the run
+(A10.36). `ask FIELD.energy` gives the energy at the stop. A body of a world of fields has the readings of a body. Each
+reading of a world of fields is an estimate.
 
 ## Annex B. The view lines of a shot
 

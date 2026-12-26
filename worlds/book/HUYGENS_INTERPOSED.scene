@@ -1,0 +1,39 @@
+scene "Huygens's Proposition XII: a body of middle size set between"
+  description "A body of 1 kg at 3 m/s strikes one of 4 kg at rest directly; on a second line the same body strikes one of 2 kg at rest, the mean proportional of 1 and 4, which then strikes the 4 kg. Each touching pair interacts through a steep repulsion that depends on its distance alone."
+  no_evidence "Huygens's proposition with the program's own numbers: bodies that touch through a conservative repulsion"
+
+tier 10
+
+axes 2
+step 0.0001 s
+theory newtonian
+
+let reach = 0.1 m
+
+body StrikerAlone
+  mass 1 kg
+  place (-0.5 m, 1 m)
+  velocity (3 m/s, 0 m/s)
+body LargeAlone
+  mass 4 kg
+  place (0.5 m, 1 m)
+  velocity (0 m/s, 0 m/s)
+potential direct = 1 J * (reach / distance(StrikerAlone, LargeAlone))^12
+
+body Striker
+  mass 1 kg
+  place (-0.5 m, 0 m)
+  velocity (3 m/s, 0 m/s)
+body Middle
+  mass 2 kg
+  place (0 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+body Large
+  mass 4 kg
+  place (0.5 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+potential first = 1 J * (reach / distance(Striker, Middle))^12
+potential second = 1 J * (reach / distance(Middle, Large))^12
+potential across = 1 J * (reach / distance(Striker, Large))^12
+
+stop at 1 s

@@ -23,7 +23,7 @@ x₁ = x + v h,  v₁ = v + a(x) h.  {#eq:euler}
 | Keeps | the total momentum of bodies that pull in pairs; energy drifts, ½ m g² t h in a uniform field |
 | Declared error | ½ \|a\| h² a step on the place, proven where a is held through the step (A0.15, A0.16); in Tier 5's World, the same under a uniform field and Richardson's estimate elsewhere (A5.6) |
 | Code | `Particle1D.step` (Tier 0); `World._advance`, method `"explicit euler"` (Tier 5); `SpringWorld.advance` and `linear.scheme` (Tier 9); `integrators.forward_euler` (Tier 10) |
-| Developed in | {{ref:sec:2/euler}}, {{ref:sec:5/drift}}, {{ref:sec:8/spiral}} |
+| Developed in | {{ref:sec:2/euler}}, {{ref:sec:5/drift}} |
 | History | Euler, *Institutiones calculi integralis* (1768), vol. 1, sect. II, chap. 7, problem 85, §§650–654[@euler1768institutiones, §650] |
 
 Euler's method is the engine's baseline, kept in every tier that steps a motion so that the drift the better methods remove can be measured. Its global error after one period of a unit oscillator falls as the step to the power 1.02 in {{ref:fig:convergence}}, and its 0.0393 at 512 steps a period is a thousand times Verlet's.
@@ -54,7 +54,7 @@ which is below 1 for y² < 8. At ω h = 1 the engine's step, read by its Jacobia
 
 ## Symplectic and splitting methods {#sec:symplectic}
 
-A step is *symplectic* when its Jacobian Φ = ∂z₁/∂z₀ keeps the form Ω = [[0, I], [−I, 0]]: Φᵀ Ω Φ = Ω (A10.7). For one degree of freedom this is det Φ = 1: the step keeps area in the phase plane. Such a step keeps a modified energy close to the true one for exponentially long times, and its energy error oscillates without drift ({{ref:sec:8/symplectic}}). Tier 10 checks the property on every system it steps, by the step's Jacobian taken with one dual seed per component (`integrators.step_jacobian`, `integrators.is_symplectic`). Hairer, Lubich and Wanner date the idea to De Vogelaere's report of 1956, "not followed up until (Ruth 1983) and (Feng 1985)".[@hairer2003geometric, §2.2]
+A step is *symplectic* when its Jacobian Φ = ∂z₁/∂z₀ keeps the form Ω = [[0, I], [−I, 0]]: Φᵀ Ω Φ = Ω (A10.7). For one degree of freedom this is det Φ = 1: the step keeps area in the phase plane. Such a step keeps a modified energy close to the true one for exponentially long times, and its energy error oscillates without drift. Tier 10 checks the property on every system it steps, by the step's Jacobian taken with one dual seed per component (`integrators.step_jacobian`, `integrators.is_symplectic`). Hairer, Lubich and Wanner date the idea to De Vogelaere's report of 1956, "not followed up until (Ruth 1983) and (Feng 1985)".[@hairer2003geometric, §2.2]
 
 ### Symplectic Euler
 
@@ -69,7 +69,7 @@ v₁ = v + a(x) h,  x₁ = x + v₁ h.  {#eq:symplectic-euler}
 | Keeps | phase-space area exactly; a modified energy, so the energy swings within each turn and returns; the total momentum of pairs |
 | Declared error | as forward Euler: ½ \|a\| h² proven under a uniform field, Richardson's table to its second column elsewhere in Tier 5's World (A5.6); the factor 2 plus one gap in Tier 9 (A9.6) |
 | Code | `World._advance`, `"symplectic euler"` (Tier 5); `SpringWorld.advance` and `linear.scheme` (Tier 9) |
-| Developed in | {{ref:sec:8/symplectic}}, {{ref:sec:IB/stability}}, {{ref:ch:ID}} |
+| Developed in | {{ref:sec:IB/stability}}, {{ref:ch:ID}} |
 | History | Hairer{{index:Hairer, Ernst}}, Lubich{{index:Lubich, Christian}} and Wanner{{index:Wanner, Gerhard}} present it as the composition from which Störmer–Verlet is built[@hairer2003geometric, §1.4] |
 
 ### Velocity Verlet, or Störmer–Verlet
@@ -78,7 +78,7 @@ A half kick, a drift and a half kick:{{index:Störmer–Verlet method}}
 
 p_{½} = p + ½ h F(q),  q₁ = q + h M⁻¹ p_{½},  p₁ = p_{½} + ½ h F(q₁).  {#eq:verlet}
 
-In Tier 5's variables, with a = F/m, the same step is x₁ = x + v h + ½ a(x) h², v₁ = v + ½ (a(x) + a(x₁)) h, the form {{ref:ch:8}} uses.
+In Tier 5's variables, with a = F/m, the same step is x₁ = x + v h + ½ a(x) h², v₁ = v + ½ (a(x) + a(x₁)) h, the form the chapter on the long run uses.
 
 | | Velocity Verlet |
 |---|---|
@@ -87,7 +87,7 @@ In Tier 5's variables, with a = F/m, the same step is x₁ = x + v h + ½ a(x) h
 | Keeps | phase-space area; time reversal; on a linear oscillator the shadow energy H̃ exactly, equation {{num:eq:shadow}}; the total momentum of pairs |
 | Declared error | zero under a uniform field, proven; elsewhere Richardson's table to its second column in Tier 5's World (A5.6), \|run − shadow\| × 4/3 from a shadow at half the step in Tier 6 (A6.8), plus one gap in Tier 9 (A9.6); a proven band on H for a linear oscillator (A10.10) |
 | Code | `World._advance`, `"velocity verlet"` (Tier 5); `Tumbling._verlet` (Tier 6, the angle stepped beside the place); `SpringWorld.advance` (Tier 9); `integrators.stormer_verlet` (Tier 10); `graded.verlet_ray` (Tier 11d, a ray in τ with ds = n dτ); `magnet_and_ring.AxialRun.step` (Tier 11b) |
-| Developed in | {{ref:sec:8/symplectic}}, {{ref:sec:10/stepping}}, {{ref:ch:13}}, {{ref:ch:16}}, {{ref:ch:20}} |
+| Developed in | {{ref:sec:10/stepping}}, {{ref:ch:13}}, {{ref:ch:16}}, {{ref:ch:20}} |
 | History | Störmer{{index:Störmer, Carl}}, 1907, for charged particles in the Earth's magnetic field; Verlet{{index:Verlet, Loup}}, 1967, in molecular dynamics; Hairer, Lubich and Wanner find the scheme in Newton{{index:Newton, Isaac}}'s *Principia* of 1687[@hairer2003geometric, §1.3; @verlet1967computer]{{chronology:stormer1907}}{{chronology:verlet1967}} |
 
 Three variants are the engine's own. Tier 10 refuses the step where H is not separable with a constant mass matrix, since its kicks would miss forces that depend on the velocities (A10.9). Tier 9 meets forces that do depend on the velocity, a dashpot or drag, and takes the end's force at a predicted velocity, corrected once (`stepping.py`). And for a linear oscillator H = p²/(2m) + ½ k q², one step keeps exactly
@@ -200,7 +200,7 @@ A run at the step h and a shadow run at h/2, from the same start, differ by abou
 
 x_h − x ≈ (x_h − x_{h/2}) 2ᵖ/(2ᵖ − 1),  {#eq:richardson}
 
-the factor 2 for either Euler method and 4/3 for Verlet. The estimate holds when the error has an expansion in powers of h, its leading term dominates and p is the order it follows; it overstates the error safely when the error falls faster, and falls short when a higher-order term dominates, as forward Euler's first step on a circle does ({{ref:sec:IB/extrapolation}}). Tier 5's World therefore carries a second shadow at h/4 and takes the table to its second column, with that column's length as the margin on every axis ({{ref:sec:8/richardson}}).
+the factor 2 for either Euler method and 4/3 for Verlet. The estimate holds when the error has an expansion in powers of h, its leading term dominates and p is the order it follows; it overstates the error safely when the error falls faster, and falls short when a higher-order term dominates, as forward Euler's first step on a circle does ({{ref:sec:IB/extrapolation}}). Tier 5's World therefore carries a second shadow at h/4 and takes the table to its second column, with that column's length as the margin on every axis.
 
 | Where | Shadow | Factor | Label |
 |---|---|---|---|
@@ -213,7 +213,7 @@ the factor 2 for either Euler method and 4/3 for Verlet. The estimate holds when
 | Tier 11b's flux round a ring, Tier 11d's diffraction | half the points; twice the panels | the gap | estimated (A11.19, A11.70) |
 | Tier 11c's grid | half the cell and half the step, S kept | 4/3, a third run checking the order | estimated (A11.38) |
 
-Code: `World._declared` (Tier 5), `Tumbling.step` (Tier 6), `stepping.richardson` (Tier 9), `PhaseCloud` (Tier 10). Developed in {{ref:sec:8/richardson}} and {{ref:sec:IB/extrapolation}}. Richardson{{index:Richardson, Lewis Fry}}'s paper of 1911 on finite differences and the paper of 1927 with J. Arthur Gaunt{{index:Gaunt, J. Arthur}}, "The Deferred Approach to the Limit", are the sources;[@richardson1911approximate; @richardson1927deferred]{{chronology:richardson1911}} both are unread here, and the pages where the extrapolation is set out are untraced.
+Code: `World._declared` (Tier 5), `Tumbling.step` (Tier 6), `stepping.richardson` (Tier 9), `PhaseCloud` (Tier 10). Developed in {{ref:sec:IB/extrapolation}}. Richardson{{index:Richardson, Lewis Fry}}'s paper of 1911 on finite differences and the paper of 1927 with J. Arthur Gaunt{{index:Gaunt, J. Arthur}}, "The Deferred Approach to the Limit", are the sources;[@richardson1911approximate; @richardson1927deferred]{{chronology:richardson1911}} both are unread here, and the pages where the extrapolation is set out are untraced.
 
 ### Proven truncation
 

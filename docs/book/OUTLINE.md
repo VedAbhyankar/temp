@@ -240,6 +240,25 @@ Opens on: Descartes' seven rules of impact, six of them wrong. From: Ch 6.
 - 7.4 What is conserved. Signed quantity of motion; vis viva in elastic impact (Huygens' rule). P: huygens1669.
   M: —
 
+Presets (written: `docs/book/src/07-collisions-and-the-quantity-of-motion.md`; research `docs/book/dossiers/ch07.md`;
+figures `tools/book_figures/part1_motion.py`, from runs reduced by `part1_motion_runs.py`). Each a world in
+`worlds/book/`, written from its laws, the closed form beside the run:
+- DESCARTES_RULES_BY_CONTACT (runs): Descartes's seven cases under a repulsion U = 1 J (0.1 m/r)¹²; Huygens's rule
+  met to 3 × 10⁻¹³ m/s; Descartes's answers printed beside.
+- HUYGENS_BOAT (runs): Proposition I as the boat and the bank see it, one law for both pairs.
+- HUYGENS_INVERSE_SPEEDS (runs): Proposition VIII, 3 kg at 1 m/s against 1 kg at 3 m/s.
+- HUYGENS_INTERPOSED (runs): Proposition XIII, 1.2 against 4/3 m/s through the mean proportional.
+- WALLIS_SOFT_BODIES (runs): cohesion and a Rayleigh dissipation; C/(1 + m) = 1 m/s, 4 J dissipated.
+- WREN_ROOKE_PENDULUMS (needed, historical apparatus): two balls hung as pendulums, released from measured arcs, the
+  experiment the Society saw; no numbers survive in print, so the run is the check of the setup only.
+- HUYGENS_BOAT_MOVING (needed): the same world written with a moving boat as a frame, once the language has frames.
+
+Primitives the chapter's worlds needed and the language lacks (found 2026-12-26):
+- `ask` on a body of an action world fails (KeyError in `simulation/answers._samples`); the runs are read from the
+  action system's trajectory instead.
+- `watch` cannot name a coordinate of an action world (E801); the C backend refuses `larger`.
+- The planet's centred and oblate forms do not reach action worlds; Chapter 8 writes the Earth's potential itself.
+
 ### 8. Circular motion and the pendulum
 
 Opens on: a pendulum clock that keeps time at sea only if its period does not depend on the swing. From: Ch 3

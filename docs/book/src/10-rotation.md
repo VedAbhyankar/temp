@@ -196,7 +196,7 @@ To first order in s/r, |R + d|⁻³ = r⁻³ (1 − 3 R · d / r²) = r⁻³ (1 
 
 τ = −3 (G M / r³) m s² sin φ cos φ = −(3/2) (G M / r³) I sin 2φ,  {#eq:tidal-torque}
 
-with I = m s² = m L²/4. The torque is zero when the dumbbell points at the planet, and turns it back toward that line when it strays: the long axis is held. On a circular orbit the line to the planet turns at the steady rate n, with n² = G M / r³ by Kepler's{{index:Kepler, Johannes}} third law in the form of {{ref:ch:7}}, so φ, the angle from that turning line, obeys
+with I = m s² = m L²/4. The torque is zero when the dumbbell points at the planet, and turns it back toward that line when it strays: the long axis is held. On a circular orbit the line to the planet turns at the steady rate n, with n² = G M / r³ by Kepler's{{index:Kepler, Johannes}} third law in the form of the chapter on universal gravitation, so φ, the angle from that turning line, obeys
 
 d²φ/dt² = −(3/2) n² sin 2φ.  {#eq:libration}
 

@@ -75,7 +75,7 @@ E = K + U  {#eq:mechanical}
 
 is the same at the start and the end of every stretch: the {{define:mechanical energy}} is kept. In [Energy of a ball thrown up](preset:THROWN_UP_ENERGY) a 1 kg ball leaves the ground at 14.7 m/s with 108.045 J of kinetic energy, all of it potential energy 11.025 m up at 1.5 s, and all kinetic again at 3 s.
 
-The uniform field is a limit, and so is its potential. The Earth's pull on a body of mass m at distance r from its centre has the potential energy U(r) = −G M m/r, as {{ref:ch:7}} derives. Raising the body from the surface, r = R, to a height h changes it by
+The uniform field is a limit, and so is its potential. The Earth's pull on a body of mass m at distance r from its centre has the potential energy U(r) = −G M m/r, as the chapter on universal gravitation derives. Raising the body from the surface, r = R, to a height h changes it by
 
 U(R + h) − U(R) = G M m h/(R(R + h)) = m g₀ h · R/(R + h),  {#eq:potential-limit}
 
@@ -126,7 +126,7 @@ The mechanical energy gained by a 1 kg ball dropped from 490 m and stepped by fo
 The same fall, stepped in the page by the port of the engine's Tier 0 particle. Choose the step and the length of the run, and compare the energy gained with ½ m g² t dt; the last line checks that the energy's range still holds the m g h the ball began with.
 :::
 
-A drift of this kind is harmless over ten seconds at a millisecond step, and fatal to an orbit followed for a thousand turns. An integrator that keeps the energy to rounding for a fall in a uniform field exists, and [Verlet keeps the ball's energy](preset:VERLET_ENERGY_KEPT) runs it on the same ball; {{ref:ch:8}} derives it and explains why it keeps energy where Euler cannot.
+A drift of this kind is harmless over ten seconds at a millisecond step, and fatal to an orbit followed for a thousand turns. An integrator that keeps the energy to rounding for a fall in a uniform field exists, and [Verlet keeps the ball's energy](preset:VERLET_ENERGY_KEPT) runs it on the same ball; the chapter on the long run derives it and explains why it keeps energy where Euler cannot.
 
 ## Where mechanical energy goes {#sec:joule}
 
