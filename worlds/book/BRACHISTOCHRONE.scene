@@ -1,0 +1,36 @@
+scene "Bernoulli's brachistochrone: three beads between the same two points"
+  description "Three beads of 1 kg in the Earth's pull, each held without friction on its own wire from the point A, 2 m above the ground, to the point B, 1 m lower and 1 m to the side. One wire is the straight line AB; one is Galileo's quarter circle of radius 1 m, whose centre is level with A and above B, so that it leaves A straight down and arrives at B level; one is the cycloid with its cusp at A that passes through B, drawn by a circle of radius a = 0.573 m rolling under the line through A, which reaches B when it has turned through 2.4120 rad. The place of each bead is written as a function of one coordinate, the distance along the line, the angle of the circle's radius or the angle the rolling circle has turned; the compiler forms the Lagrangian and finds each motion. The bead on the cycloid is let go from rest 0.001 rad of rolling past the cusp, 0.3 micrometres below A, where the cycloid's coordinate first carries kinetic energy."
+  no_evidence "the times to B are read from the run; the closed forms, 2 sqrt(R/g) on the line, the complete elliptic integral on the circle and theta_B sqrt(a/g) on the cycloid, are printed beside them in the book"
+
+tier 10
+
+axes 2
+step 0.0001 s
+planet earth
+theory newtonian
+
+let R = 1 m
+let theta_B = 2.412011144 rad
+let a = R / (1 - cos(theta_B))
+
+coordinate along
+  start 0 m
+  rate 0 m/s
+coordinate turn
+  start 0 rad
+  rate 0 rad/s
+coordinate roll
+  start 0.001 rad
+  rate 0 rad/s
+
+body Line
+  mass 1 kg
+  place = (along / sqrt(2), 2 m - along / sqrt(2))
+body Circle
+  mass 1 kg
+  place = (R - R * cos(turn), 2 m - R * sin(turn))
+body Cycloid
+  mass 1 kg
+  place = (a * (roll - sin(roll)), 2 m - a * (1 - cos(roll)))
+
+stop at 0.8 s

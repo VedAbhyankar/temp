@@ -464,6 +464,29 @@ Opens on: the brachistochrone, a challenge of June 1696 that geometric limits an
 - 11.5 The limit made rigorous. Cauchy's and Weierstrass's ε–δ, shown as the later proof of what the calculus used.
   P: cauchy1821. M: ε–δ limits (collapsed proofs).
 
+Written 2026-12-26 (`src/11-the-calculus.md`, dossier `dossiers/ch11.md`), all five sections in a first draft; the
+Latin of Bernoulli (1696, 1697), Leibniz (1684) and Newton's Rule I is given as standard histories print it and is
+marked "Not read" in the dossier until read in the scans.
+
+Presets for Chapter 11 (2026-12-26), each a world in `worlds/book/`, written from its laws, the closed form beside the
+run:
+- BRACHISTOCHRONE (runs): three beads from rest at A on the straight line, Galileo's quarter circle and the cycloid
+  to B, 1 m lower and 1 m across, in the Earth's pull from its centre; 0.6382186, 0.5916524 and 0.5825922 s against
+  the closed forms 2√(R/g), K(sin 45°)√(R/g) and φ_B √(a/g), each within 7 × 10⁻⁸ s.
+- BRACHISTOCHRONE_FAMILY (needed): beads on a family of curves through A and B (cycloids of other sizes, parabolas,
+  Galileo's two chords), the times against the cycloid's as the curve is varied, the first variation made visible.
+- BERNOULLI_LAYERS (needed): a ray of light through layered glass whose index follows 1/√(2 g y), traced by the
+  optics of a later tier through the general path, beside the bead on the cycloid.
+
+Primitives the chapter's worlds needed and the language lacks (found 2026-12-26):
+- A body's place written as a function of a coordinate whose speed vanishes at a point (the cycloid's cusp) gives a
+  singular mass there; the bead starts at φ = 0.001 rad. An arc-length coordinate would need the inverse of the arc
+  length, which the language cannot yet write.
+- The coordinates `s` and `c` are refused as names (they read as the second and the unit c); the world names them
+  `along`, `turn` and `roll`.
+- The integrator is chosen per system from Python (`set_system_integrator`); the language cannot yet say
+  "step by the fourth-order Runge–Kutta rule".
+
 ### 12. The equation of motion
 
 Opens on: Newton's second law has no equation for a body moving in three dimensions. From: Ch 4 (in part); Ch 2
