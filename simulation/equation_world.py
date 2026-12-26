@@ -159,11 +159,15 @@ class EquationWorld:
         """Integrate the rate equations from the present value of the independent variable to s1 (A10.41)."""
         if self.diff and s1 != self.s:
             atol = [1e-300 + 1e-14 * abs(v) for v in self.y]
-            s, y, err = odes.integrate(self.rates, self.jacobian, self.s, self.y, s1, rtol=RTOL, atol=atol,
-                                       h=getattr(self, "_h", None))
-            self._h = None
+            shadow = getattr(self, "_shadow", None) or list(self.y)
+            s, y, err, _ = odes.integrate(self.rates, self.jacobian, self.s, self.y, s1, rtol=RTOL, atol=atol)
+            # A10.41: a shadow run at a tolerance 100 times looser; the gap between the two is the global error's
+            # estimate, with the steps' own estimates added
+            _, self._shadow, _, _ = odes.integrate(self.rates, self.jacobian, self.s, shadow, s1, rtol=100.0 * RTOL,
+                                                   atol=[100.0 * a for a in atol])
             self.s, self.y = s, y
-            self.error = [a + b for a, b in zip(self.error, err)]
+            self._local = [a + b for a, b in zip(getattr(self, "_local", [0.0] * len(y)), err)]
+            self.error = [a + abs(p - q) for a, p, q in zip(self._local, y, self._shadow)]
         else:
             self.s = s1
         self.solve_algebraic()
@@ -183,10 +187,17 @@ class EquationWorld:
             def until(s, y):
                 return self._call(fn, self.env(s, y, self.algebraic(s, y, self.z)))
         self.trace.append((self.s, list(self.y), list(self.z)))
-        atol = [1e-300 + 1e-14 * abs(x) for x in self.y]
-        s, y, err = odes.integrate(self.rates, self.jacobian, self.s, self.y, end, rtol=RTOL, atol=atol,
-                                   h=abs(end - self.s) / 1e3 if v.end is not None else max(abs(v.start), 1e-6) * 0.1,
-                                   until=until, record=lambda s, y: None)
+        start, h0 = (self.s, list(self.y)), abs(end - self.s) / 1e3 if v.end is not None else max(abs(v.start), 1e-6) * 0.1
+        runs = []
+        for rtol in (RTOL, 100.0 * RTOL):  # A10.42: the run at the kept tolerance and at one 100 times looser
+            atol = [1e-300 + 1e-3 * rtol * abs(x) for x in start[1]]
+            runs.append(odes.integrate(self.rates, self.jacobian, start[0], start[1], end, rtol=rtol, atol=atol,
+                                       h=h0, until=until))
+        (s, y, err, gap), (s2, y2, _, _) = runs
+        # the error estimate: the two runs' gap (the looser run's error, which bounds the kept run's where the error
+        # falls with the tolerance), plus the steps' own estimates and the extrapolation to a surface (rule 5)
+        self.s_error = gap + abs(s - s2)
+        err = [e + abs(a - b) for e, a, b in zip(err, y, y2)]
         self.ended = "end" if s == end else "until"
         self.s, self.y, self.error = s, y, err
         self.solve_algebraic()
@@ -197,7 +208,7 @@ class EquationWorld:
         """(value, error estimate) of a variable now: a differential variable with its integration's estimate, the
         independent variable at its end, an algebraic variable from its Newton solve."""
         if name == self.independent:
-            return self.s, abs(self.s) * RTOL
+            return self.s, abs(self.s) * RTOL + getattr(self, "s_error", 0.0)
         if name in self.diff:
             i = self.diff.index(name)
             return self.y[i], self.error[i] + abs(self.y[i]) * 1e-15

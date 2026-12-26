@@ -14,6 +14,10 @@ system solved by Newton's method, and a least value found by Newton's method on 
 4. A least value of F: Newton's method on grad F = 0, each step halved until F falls, and at the end the Hessian must
    be positive definite (Cholesky succeeds): a stationary point that is no minimum is refused.
 
+5. A surface the rates cannot cross (a pressure that falls to zero as a power of the distance) ends the run where the
+   step falls below the rounding of the independent variable; the zero is extrapolated from the last three values of
+   the stopping expression, and the length of that extrapolation is the place's error estimate.
+
 Every number here is a float. The rules give an estimate of their error, never an enclosure: the callers label their
 results estimates.
 """
@@ -239,25 +243,32 @@ def _radau_newton(f, jac, t, y, h, tol, fresh):
 
 
 def integrate(f, jac, t0, y0, t1, rtol=1e-10, atol=None, h=None, until=None, record=None):
-    """(t, y, error) at t1, or at the first zero of until(t, y) before t1, by Radau IIA with Richardson's control
-    (rules 1 and 2). `error` is the sum of the steps' error estimates, component by component. `record(t, y)` sees each
-    kept step."""
+    """(t, y, error, t_error) at t1, or at the first zero of until(t, y) before t1, by Radau IIA with Richardson's
+    control (rules 1 and 2). `error` is the sum of the steps' error estimates, component by component. `record(t, y)`
+    sees each kept step.
+
+    A zero that until crosses is found by bisection, and t_error is the rounding of t. A zero that the rates cannot
+    cross (a surface where the state leaves the rates' domain, such as a pressure that reaches zero as a power of the
+    distance) ends the run where the step falls below the rounding of t; t is then extrapolated to the zero from the
+    last three kept values of until, g ~ (t_zero - t)^p, and t_error is the length of that extrapolation (rule 5)."""
     y = list(map(float, y0))
     n = len(y)
     atol = [1e-300] * n if atol is None else list(atol)
     span = t1 - t0
     if span == 0.0:
-        return t0, y, [0.0] * n
+        return t0, y, [0.0] * n, 0.0
     direction = 1.0 if span > 0 else -1.0
     h = abs(span) / 100.0 if h is None else abs(h)
     t, err = t0, [0.0] * n
     g0 = None if until is None else until(t, y)
+    kept = [] if until is None else [(t, g0)]
     tiny = 64.0 * 2.0 ** -52
     while (t1 - t) * direction > 0.0:
         h = min(h, abs(t1 - t))
         if h <= tiny * abs(t) or h < 1e-300:
-            if until is not None:  # the domain ends at the zero the step cannot cross (a surface)
-                return t, y, err
+            if until is not None:  # A10.42: the domain ends at the zero the step cannot cross (a surface, rule 5)
+                gap = _extrapolated_gap(kept)
+                return t + direction * gap, y, err, gap
             raise SolveError(f"the step fell below the rounding of the independent variable at {t:.6g}")
         try:
             full = radau_step(f, jac, t, y, direction * h)
@@ -278,12 +289,30 @@ def integrate(f, jac, t0, y0, t1, rtol=1e-10, atol=None, h=None, until=None, rec
                 if g0 == 0.0 or (g0 > 0.0) != (g1 > 0.0):
                     return _root(f, jac, until, t, y, direction * h, g0, err, est)
                 g0 = g1
+                kept = (kept + [(t_new, g1)])[-3:]
             t, y = t_new, two
             err = [a + b for a, b in zip(err, est)]
             if record is not None:
                 record(t, y)
         h *= min(4.0, max(0.2, 0.9 * (max(ratio, 1e-12)) ** (-1.0 / (ORDER + 1))))
-    return t, y, err
+    return t, y, err, 0.0
+
+
+def _extrapolated_gap(kept):
+    """The distance from the last kept t to the zero of g, from its last three values, g ~ A (t_zero - t)^p: q = g / g'
+    is then (t - t_zero) / p, linear in t, so t_zero - t = -q / (dq/dt) at the last point (rule 5)."""
+    if len(kept) < 3:
+        return 0.0
+    (t0, g0), (t1, g1), (t2, g2) = kept
+    try:
+        d1, d2 = (g1 - g0) / (t1 - t0), (g2 - g1) / (t2 - t1)
+        q1, q2 = 0.5 * (g0 + g1) / d1, 0.5 * (g1 + g2) / d2
+        slope = (q2 - q1) / (0.5 * (t2 - t0))
+        q_last = g2 / d2
+        gap = -q_last / slope
+    except ZeroDivisionError:
+        return 0.0
+    return abs(gap) if math.isfinite(gap) else 0.0
 
 
 def _root(f, jac, until, t, y, h, g0, err, est):
@@ -308,4 +337,4 @@ def _root(f, jac, until, t, y, h, g0, err, est):
             break
     if low > 0.0 and y_at is y:
         y_at = radau_step(f, jac, t, y, low)
-    return t + low, y_at, [a + b for a, b in zip(err, est)]
+    return t + low, y_at, [a + b for a, b in zip(err, est)], abs(high - low)

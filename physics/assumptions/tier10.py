@@ -14,6 +14,7 @@ _OWN = "tests/test_tier10_assumptions.py::"
 _DEN = "tests/test_tier10_density.py::"
 _EQN = "tests/test_tier10_equation.py::"
 _EUC = "tests/test_tier10_euclidean.py::"
+_VAR = "tests/test_tier10_variables.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -286,6 +287,38 @@ ASSUMPTIONS = (
         "run is refused. The error is statistical, one standard error, and an estimate.",
         ["simulation.field_ensemble.FieldEnsemble.estimate"],
         [f"{_EUC}test_the_seed_reproduces_a_run_and_a_run_shorter_than_its_autocorrelation_is_refused"],
+    ),
+    Assumption(
+        "A10.41",
+        "Equations over variables by Radau IIA and Newton's method, their error from two tolerances",
+        "The rate equations over the `variable` rows are stepped by the three-stage Radau IIA rule (order 5, "
+        "L-stable) with the Jacobian derived symbolically, each step kept where Richardson's estimate is "
+        "below 1e-11 of each component; the variables with no rate are fixed by the algebraic equations "
+        "and the least values, by damped Newton, at every evaluation (an index-1 system); the variables "
+        "with no rate are as many as those equations. The error estimate is the steps' estimates plus the "
+        "gap to a shadow run at a tolerance 100 times looser.",
+        ["simulation.equation_world.EquationWorld.__init__", "simulation.equation_world.EquationWorld.advance_to",
+         "simulation.equation_world.EquationWorld.algebraic", "simulation.equation_world.build"],
+        [f"{_VAR}test_a_decay_chain_of_nubase_half_lives_is_batemans_closed_form"],
+    ),
+    Assumption(
+        "A10.42",
+        "An equilibrium system ends at its end or at the zero of its until",
+        "A system whose rates are slopes in a variable Y, or that sweeps a variable with an `end` or an "
+        "`until`, is integrated from Y's start to its end or to the first zero of its until, found by "
+        "bisection; a zero the rates cannot cross is extrapolated from the last three values of until. "
+        "The place's error is the gap between runs at two tolerances plus that extrapolation.",
+        ["simulation.equation_world.EquationWorld.solve_equilibrium", "mathematics.odes.integrate"],
+        [f"{_VAR}test_lane_emden_and_a_star_in_si_units_end_at_the_same_surface"],
+    ),
+    Assumption(
+        "A10.43",
+        "A least value is a minimum",
+        "`equation NAME least F` sets grad F = 0 over its variables with no rate and no algebraic "
+        "equation; the Hessian there must be positive definite (Cholesky succeeds), and a stationary "
+        "point that is a saddle or a most is refused.",
+        ["simulation.equation_world.EquationWorld.algebraic"],
+        [f"{_VAR}test_the_least_free_energy_gives_sahas_balance_and_a_most_is_refused"],
     ),
 )
 
