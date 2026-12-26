@@ -1,0 +1,45 @@
+scene "Newton's pendulums of Book III: a box of wood and a box of gold of equal weight"
+  description "Three bobs of 1 kg on threads of 11 English feet, 3.3528 m, hung from one point at the Earth's surface (the bobs do not touch: no law joins them), the Earth's pull written as the law -G M m / r from its centre, M its mass. The wood and the gold obey the law of our universe: each is pulled by -G M m / r with the mass m that resists its acceleration. The third bob is the gold of another universe, whose pull is 1.001 times its resisting mass, the difference of a thousandth that Newton said his pendulums would have shown. The run reads when each bob passes the vertical."
+  no_evidence "Book III, Proposition VI, with the program's own pendulums: point bobs on weightless threads, no air; the Earth held fixed, its recoil from a bob of 1 kg, m/M = 1.7e-25 of the bob's motion, left out; Newton's boxes, their air resistance made equal by their equal shapes, are not modelled"
+
+tier 10
+
+axes 2
+step 0.02 s
+theory newtonian
+
+let g_newton = 6.6743e-11 m^3/(kg s^2)
+let earth_mass = 5.9722e24 kg
+let radius = 6371008.8 m
+let length = 3.3528 m
+let bob = 1 kg
+let swing = 0.1 rad
+
+anchor Earth
+  place (0 m, 0 m)
+
+coordinate wood
+  start 0.1 rad
+  rate 0 rad/s
+body Wood
+  mass 1 kg
+  place = (length * sin(wood), radius + length - length * cos(wood))
+potential wood_pull = -1 * g_newton * earth_mass * bob / distance(Wood, Earth)
+
+coordinate gold
+  start 0.1 rad
+  rate 0 rad/s
+body Gold
+  mass 1 kg
+  place = (length * sin(gold), radius + length - length * cos(gold))
+potential gold_pull = -1 * g_newton * earth_mass * bob / distance(Gold, Earth)
+
+coordinate other
+  start 0.1 rad
+  rate 0 rad/s
+body OtherGold
+  mass 1 kg
+  place = (length * sin(other), radius + length - length * cos(other))
+potential other_pull = -1 * g_newton * earth_mass * 1.001 * bob / distance(OtherGold, Earth)
+
+stop at 3700 s

@@ -1,0 +1,60 @@
+scene "Newton's mountain: a stone thrown level ever faster, Definition V"
+  description "A mountain 5 km high on an Earth of 5.9722e24 kg, the shots of 1 kg thrown level from its top at eight speeds: the speed that carries a stone two English miles, twice and ten times that speed, the speeds that carry it 10, 30 and 90 degrees round the Earth, the speed that carries it round the whole Earth, and a speed above the speed of escape. The only law is the gravitation between the Earth and each shot, -G M m / r, which moves the Earth as well as the shot. The run reads where each shot meets the ground, the sphere of radius 6371008.8 m about the Earth's centre."
+  no_evidence "Definition V with the program's own numbers: no air, an Earth that is a point mass at its centre and lets the shots pass below its surface, a mountain 5 km high; the pulls of the shots on one another, 1e-11 of their pulls toward the Earth, left out"
+
+tier 10
+
+axes 2
+step 0.05 s
+theory newtonian
+
+let big_g = 6.6743e-11 m^3/(kg s^2)
+let earth_mass = 5.9722e24 kg
+
+body Earth
+  mass 5.9722e24 kg
+  place (0 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+body Shot1
+  mass 1 kg
+  place (0 m, 6376008.8 m)
+  velocity (100.817030 m/s, 0 m/s)
+body Shot2
+  mass 1 kg
+  place (0 m, 6376009.8 m)
+  velocity (201.634060 m/s, 0 m/s)
+body Shot3
+  mass 1 kg
+  place (0 m, 6376010.8 m)
+  velocity (1008.170302 m/s, 0 m/s)
+body Shot4
+  mass 1 kg
+  place (0 m, 6376011.8 m)
+  velocity (7710.048589 m/s, 0 m/s)
+body Shot5
+  mass 1 kg
+  place (0 m, 6376012.8 m)
+  velocity (7883.628048 m/s, 0 m/s)
+body Shot6
+  mass 1 kg
+  place (0 m, 6376013.8 m)
+  velocity (7903.584167 m/s, 0 m/s)
+body Shot7
+  mass 1 kg
+  place (0 m, 6376014.8 m)
+  velocity (7906.684945 m/s, 0 m/s)
+body Shot8
+  mass 1 kg
+  place (0 m, 6376015.8 m)
+  velocity (11293.558494 m/s, 0 m/s)
+
+potential pull1 = -1 * big_g * earth_mass * 1 kg / distance(Earth, Shot1)
+potential pull2 = -1 * big_g * earth_mass * 1 kg / distance(Earth, Shot2)
+potential pull3 = -1 * big_g * earth_mass * 1 kg / distance(Earth, Shot3)
+potential pull4 = -1 * big_g * earth_mass * 1 kg / distance(Earth, Shot4)
+potential pull5 = -1 * big_g * earth_mass * 1 kg / distance(Earth, Shot5)
+potential pull6 = -1 * big_g * earth_mass * 1 kg / distance(Earth, Shot6)
+potential pull7 = -1 * big_g * earth_mass * 1 kg / distance(Earth, Shot7)
+potential pull8 = -1 * big_g * earth_mass * 1 kg / distance(Earth, Shot8)
+
+stop at 5100 s
