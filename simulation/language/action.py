@@ -31,7 +31,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass, field, replace
 
-from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Quantity
+from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Dimension, Quantity
 from mathematics.vector import Vector, agrees
 from mathematics import numbers
 from physics.analytical.coordinates import Coordinates
@@ -1791,11 +1791,12 @@ class _Rows:
 
     @staticmethod
     def name(items):
+        """The name a phrase gives: a bare word, or a quoted name (S2: `"The ball"` is a name like `Ball`)."""
         for item in items or ():
             if item.word is not None:
                 return item.word.text
             if item.expression is not None:
-                return None
+                return _Rows._name_of(item.expression)
         return None
 
     # -- reading
@@ -1897,8 +1898,12 @@ class _Rows:
                        f"the particle {name} has the mass {mass}: the kinetic term 1/2 m |v|^2 is not positive "
                        "definite, so the energy has no floor and the world is ill-posed (A2.2)")
         if has_by:
-            self.particles[name][1]["#tree"] = self.compile_items(stated["place_by"], velocities=False,
-                                                                  what="a place")
+            tree = self.compile_items(stated["place_by"], velocities=False, what="a place")
+            self.particles[name][1]["#tree"] = tree
+            if "mass" not in stated and tree is not None and _holds(tree, ("coord", "place")):
+                self.error("E605", node.word.span, f"mass of {name} has no value and no default: its place moves "
+                           "with the coordinates, so its mass enters the kinetic energy (rule 6.2.3a)",
+                           "write the value of mass")
 
     def _constraint(self, node, stated):
         name = self.name(stated.get("name"))
@@ -2393,6 +2398,8 @@ class _Rows:
         particles = []
         for name, (_node, stated) in self.particles.items():
             mass = self.value(stated.get("mass", ()))
+            if mass is None and "mass" not in stated and "place_by" in stated:  # rule 6.2.3a: a prescribed place
+                mass = Quantity(0.0, Dimension(mass=1))  # with no mass stated: no kinetic term, no pull, no pull on it
             place, velocity = self.value(stated.get("place", ())), self.value(stated.get("velocity", ()))
             ruled = any(c.bodies == (name,) for c in self.constraints)
             held = "by" if "place_by" in stated else ("rule" if ruled else "")
@@ -2487,3 +2494,12 @@ def _rows_call(world, span) -> F.Call:
     system = F.Build("simulation.action_world.build", {"text": F.Text(encode(world))})
     return F.Call("add_action_system", 3, "particle", span, {"name": F.Argument(F.Text("world")),
                                                               "system": F.Argument(system)})
+
+
+def _holds(tree, keys) -> bool:
+    """Whether an expression tree of the action's rows holds a leaf of one of the keys (a coordinate, a place)."""
+    if isinstance(tree, dict):
+        return any(k in tree for k in keys) or any(_holds(v, keys) for v in tree.values())
+    if isinstance(tree, list):
+        return any(_holds(v, keys) for v in tree)
+    return False

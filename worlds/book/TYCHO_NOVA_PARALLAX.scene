@@ -1,0 +1,40 @@
+scene "Tycho's new star of 1572: the parallax a star at the Moon's distance would show from Hven"
+  description "Tycho stood on the turning Earth at 55.9 degrees north and watched the new star in Cassiopeia, circumpolar there, at its highest and its lowest passage of the meridian. Here the observer is carried round the Earth's axis by the Earth's turning, a coordinate on which nothing acts, set going at one turn a sidereal day, and two points stand in the direction of the new star (declination 63.9 degrees): one at the Moon's distance, 60 Earth radii, and one among the fixed stars. The run reads the angle between the two as the observer sees them through a day: about 8 arcmin at the highest passage and 50 at the lowest, toward the horizon each time, so a star at the Moon's distance would move nearly a degree against Cassiopeia between the two passages. Tycho found the distances from Cassiopeia's stars unchanged within the minute or two he could read: the new star was among the fixed stars."
+  no_evidence "the Earth a sphere of 6371 km turning once in 86164.09 s about a fixed axis, its motion round the Sun and the refraction of the air left out; the declination and latitude chosen to give the chapter's altitudes, 82 and 29.8 degrees; the far point at 1e17 m stands for the fixed stars. Check: a point at distance D = 60 R seen from radius R at geocentric zenith distance z is shifted by p, tan p = sin z / (60 - cos z): 8.0 and 50.1 arcmin at the two passages, 57.3 at the horizon (the Moon's horizontal parallax, sin p = 1/60)"
+  view space
+
+tier 10
+
+let R = 6371000 m
+let D = 60 * R
+let far = 100000000000000000 m
+let latitude = 55.9 deg
+let declination = 63.9 deg
+
+axes 3
+step 60 s
+theory newtonian
+
+coordinate spin
+  start 0 rad
+  rate 2 * pi * 1 rad / (86164.09 s)
+body Tycho
+  mass 70 kg
+  place = (R * cos(latitude) * cos(spin), R * cos(latitude) * sin(spin), R * sin(latitude))
+body Nova
+  place = (D * cos(declination), 0 m, D * sin(declination))
+body Star
+  place = (far * cos(declination), 0 m, far * sin(declination))
+
+# The angle at Tycho between the new star and the fixed star, in arcmin.
+ask highest_arcmin = (atan2(sqrt(((Nova.y - Tycho.y) * (Star.z - Tycho.z) - (Nova.z - Tycho.z) * (Star.y - Tycho.y))^2 + ((Nova.z - Tycho.z) * (Star.x - Tycho.x) - (Nova.x - Tycho.x) * (Star.z - Tycho.z))^2 + ((Nova.x - Tycho.x) * (Star.y - Tycho.y) - (Nova.y - Tycho.y) * (Star.x - Tycho.x))^2), (Nova.x - Tycho.x) * (Star.x - Tycho.x) + (Nova.y - Tycho.y) * (Star.y - Tycho.y) + (Nova.z - Tycho.z) * (Star.z - Tycho.z)) / 1 rad * 3437.746770784939) min
+ask lowest_arcmin = (atan2(sqrt(((Nova.y - Tycho.y) * (Star.z - Tycho.z) - (Nova.z - Tycho.z) * (Star.y - Tycho.y))^2 + ((Nova.z - Tycho.z) * (Star.x - Tycho.x) - (Nova.x - Tycho.x) * (Star.z - Tycho.z))^2 + ((Nova.x - Tycho.x) * (Star.y - Tycho.y) - (Nova.y - Tycho.y) * (Star.x - Tycho.x))^2), (Nova.x - Tycho.x) * (Star.x - Tycho.x) + (Nova.y - Tycho.y) * (Star.y - Tycho.y) + (Nova.z - Tycho.z) * (Star.z - Tycho.z)) / 1 rad * 3437.746770784939) max
+ask lowest_passage = (atan2(sqrt(((Nova.y - Tycho.y) * (Star.z - Tycho.z) - (Nova.z - Tycho.z) * (Star.y - Tycho.y))^2 + ((Nova.z - Tycho.z) * (Star.x - Tycho.x) - (Nova.x - Tycho.x) * (Star.z - Tycho.z))^2 + ((Nova.x - Tycho.x) * (Star.y - Tycho.y) - (Nova.y - Tycho.y) * (Star.x - Tycho.x))^2), (Nova.x - Tycho.x) * (Star.x - Tycho.x) + (Nova.y - Tycho.y) * (Star.y - Tycho.y) + (Nova.z - Tycho.z) * (Star.z - Tycho.z))).time max
+
+# The closed forms beside the run: a point at D = 60 R seen at the geocentric zenith distance z is shifted by p with
+# tan p = sin z / (60 - cos z); z = declination - latitude above the pole, 180 - declination - latitude below it.
+ask closed_highest_arcmin = atan2(sin(declination - latitude), 60 - cos(declination - latitude)) / 1 rad * 3437.746770784939
+ask closed_lowest_arcmin = atan2(sin(180 deg - declination - latitude), 60 - cos(180 deg - declination - latitude)) / 1 rad * 3437.746770784939
+ask horizontal_arcmin = atan2(1, sqrt(3599)) / 1 rad * 3437.746770784939
+
+stop at 86164 s

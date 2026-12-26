@@ -1,0 +1,53 @@
+scene "The inclined plane of 1638: a quarter of the channel in half the time"
+  description "The board of the Third Day (Two New Sciences, 1638, p. 178): 12 cubits long, its channel lined with parchment, one end raised 1 cubit, then 2. A hard, round bronze ball rolls down the channel without slipping, in the Earth's pull computed from the planet's mass at its place. Each ball's coordinate is its distance along the board, its place and spin are functions of it, and the compiler forms the Lagrangian. The run reports when each ball passes a quarter of the channel and the whole, and the ratio of the two times beside Salviati's 'precisely one-half of the former'."
+  no_evidence "a cubit of 0.58 m, as in the chapter's problem; the ball's radius drops out of the rolling ball's 5/7; no friction of rolling, no air, the channel straight. The water clock, whose weighed water was the time, is left out: the run's own clock stands in for it, since a draining vessel needs a rate law that the language's rows do not yet have"
+  view plane
+
+tier 10
+
+let cubit = 0.58 m
+let board = 12 * cubit
+let rise1 = 1 / 12
+let run1 = sqrt(1 - rise1 * rise1)
+let rise2 = 2 / 12
+let run2 = sqrt(1 - rise2 * rise2)
+
+axes 2
+step 0.002 s
+planet earth
+theory newtonian
+
+coordinate along1
+  start 0 m
+  rate 0 m/s
+coordinate along2
+  start 0 m
+  rate 0 m/s
+body "One cubit"
+  mass 0.1 kg
+  place = (along1 * run1, cubit - along1 * rise1)
+body "Two cubits"
+  mass 0.1 kg
+  place = (along2 * run2, 2 * cubit - along2 * rise2)
+
+kinetic spin1 = 1 / 2 * 2 / 5 * 0.1 kg * dot("One cubit".v, "One cubit".v)
+kinetic spin2 = 1 / 2 * 2 / 5 * 0.1 kg * dot("Two cubits".v, "Two cubits".v)
+
+watch quarter1: "One cubit".x reaches board / 4 * run1
+watch whole1: "One cubit".x reaches board * run1
+watch quarter2: "Two cubits".x reaches board / 4 * run2
+watch whole2: "Two cubits".x reaches board * run2
+
+ask ratio1 = quarter1.time / whole1.time
+ask ratio2 = quarter2.time / whole2.time
+# The closed form beside the run: a rolling ball on a plane of rise h in length l moves as (5/14) g (h/l) t^2, so the
+# whole board takes sqrt(14 l^2 / (5 g h)); with g at the ground near 9.80 m/s^2.
+ask closed_whole1 = sqrt(14 * board * board / (5 * 9.80 m/s^2 * cubit))
+ask closed_whole2 = sqrt(14 * board * board / (5 * 9.80 m/s^2 * 2 * cubit))
+
+# Salviati's "precisely one-half", timed to a tenth of a pulse-beat (about 0.1 s) on a descent of about 4.9 s.
+let salviati = 0.5 +- 0.02
+compare quarter1.time / whole1.time with salviati as "Salviati: a quarter of the channel in half the time (1 cubit)"
+compare quarter2.time / whole2.time with salviati as "Salviati: a quarter of the channel in half the time (2 cubits)"
+
+stop at 5.2 s

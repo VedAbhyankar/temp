@@ -1,0 +1,92 @@
+"""The language gaps the book's worlds found (docs/book/OUTLINE.md, Chapter 5, 2026-12-26), each a rule of
+docs/language/specification.md checked on its semantics."""
+
+from __future__ import annotations
+
+from fractions import Fraction
+
+from mathematics.quantity import Dimension
+from simulation.language import parser, printer, tables
+from tests.test_language_evaluate import contains, ev, quantity_of
+
+
+def test_a_fraction_before_its_unit_is_one_quantity_rule_4_4a():
+    """`1 / 6 s` is a sixth of a second; `3 * 1 / 6 s` three of them; a number after `/` divides what stands before."""
+    sixth = quantity_of(ev("1 / 6 s"))
+    assert sixth.dimension == Dimension(time=1) and contains(sixth, Fraction(1, 6))
+    half = quantity_of(ev("3 * 1 / 6 s"))
+    assert half.dimension == Dimension(time=1) and contains(half, Fraction(1, 2))
+    chained = quantity_of(ev("0.65 m / 65 / 143 m/s"))
+    assert chained.dimension == Dimension(time=1) and contains(chained, Fraction(1, 14300))
+    rate = quantity_of(ev("1 / (6 s)"))
+    assert rate.dimension == Dimension(time=-1) and contains(rate, Fraction(1, 6))
+
+
+def test_a_fraction_numeral_prints_as_it_was_written():
+    source = 'scene "s"\n\ntier 1\n\nstep 1 / 6 s\n'
+    assert "step 1 / 6 s" in printer.write_program(parser.parse(source), tables.load_constructs())
+
+
+def _run(source: str):
+    """The errors of the check, else the errors of the run, and the run (None where the check refused)."""
+    from simulation.language import pipeline
+    from simulation.language import run as language_run
+    checked = pipeline.check(source, file="gap.scene")
+    if checked.errors or checked.form is None:
+        return list(checked.errors), None
+    result = language_run.run(checked.form)
+    return list(result.errors or ()), result
+
+
+ACTION_HEAD = 'scene "s"\n\ntier 10\n\naxes 2\nstep 0.002 s\nplanet earth\ntheory newtonian\n\n'
+
+
+def test_a_body_named_with_a_space_is_reached_by_a_line_of_an_action_world_rule_6_2_3b():
+    source = ACTION_HEAD + ('coordinate along\n  start 0 m\n  rate 0 m/s\nbody "The ball"\n  mass 0.05 kg\n'
+                            '  place = (along, -along * 0.1)\n\nwatch far: "The ball".x reaches 0.1 m\n\nstop at 1 s\n')
+    found, result = _run(source)
+    assert not found and result.ok, found
+
+
+def test_a_prescribed_place_needs_no_mass_and_a_coordinate_place_does_rule_6_2_3a():
+    free = ACTION_HEAD + ('body Ship\n  place = (3 m/s * t, 0 m)\nbody Stone\n  mass 0.2 kg\n  place (0 m, 10 m)\n'
+                          '  velocity (3 m/s, 0 m/s)\n\nwatch deck: Stone.y reaches 0 m\n\nstop at 1.5 s\n')
+    found, result = _run(free)
+    assert not found and result.ok, found
+    held = ACTION_HEAD + ('coordinate along\n  start 0 m\n  rate 0 m/s\nbody Ball\n  place = (along, -along * 0.1)\n\n'
+                          'stop at 1 s\n')
+    assert [e.code for e in _run(held)[0]] == ["E605"]
+
+
+PENDULUM = ACTION_HEAD + ('anchor Pivot\n  place (0 m, 0 m)\ncoordinate theta\n  start 0.5 rad\n  rate 0 rad/s\n'
+                          'body Bob\n  mass 1 kg\n  place = (sin(theta) * 1 m, -cos(theta) * 1 m)\n\n'
+                          'watch low: Bob.x reaches 0 m\n'
+                          'ask at_step = theta at 0.2 s\nask inside = theta at 0.201 s\nask rate = theta.v at 0.201 s\n'
+                          'ask place = Bob at 0.201 s\nask across = Bob.x at (low.time * 2)\n\nstop at 1.5 s\n')
+
+
+def _answers(source: str):
+    from simulation.language import answers, pipeline
+    from simulation.language import run as language_run
+    checked = pipeline.check(source, file="gap.scene")
+    assert not checked.errors, checked.errors
+    result = language_run.run(checked.form)
+    assert result.ok, result.errors
+    found = answers.answer_questions(result, checked.form)
+    return {question.label: answer for question, answer in zip(checked.form.questions, found)}
+
+
+def test_an_action_world_is_read_at_a_moment_and_at_a_moment_read_from_the_run_rules_6_6_3a_and_6_6_3b():
+    """A pendulum of 1 m let go at 0.5 rad: its angle, rate and place between two steps are Hermite's quintic, the
+    place is (sin theta, -cos theta) of the angle read, and at twice the time of the lowest point the bob is at the
+    other end of its swing, x = -sin(0.5) m within the run's error."""
+    import math
+    got = _answers(PENDULUM)
+    assert all(a.error is None for a in got.values()), {k: a.error for k, a in got.items()}
+    assert got["at_step"].value.lower == got["at_step"].value.upper  # a step's end: the state's own
+    theta = got["inside"].value
+    assert got["inside"].label == "estimated" and theta.dimension == got["at_step"].value.dimension
+    assert got["rate"].value.value < 0.0
+    x, y = got["place"].value.components
+    assert abs(x.value - math.sin(theta.value)) < 1e-12 and abs(y.value + math.cos(theta.value)) < 1e-12
+    assert abs(got["across"].value.value + math.sin(0.5)) < 1e-6

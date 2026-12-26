@@ -119,6 +119,14 @@ followed by a colon (E203). An evidence line has its `against dataset` (E204). T
 slash (E214). A reciprocal unit follows a number: `0.1 1/s` (E215). After a syntax error the parser continues at the
 next line.
 
+4.4a A fraction numeral. A unit closes the fraction of two numbers written before it: `1 / 6 s` is one sixth of a
+second, (1/6) s, and `3 * 1 / 6 s` is 3 × (1/6) s. The numerator is a number with no unit that begins the product or
+follows `*`; the divisor is the number that carries the unit. A number that follows `/` divides what stands before it,
+so `0.65 m / 65 / 143 m/s` is (0.65 m / 65) / (143 m/s). The reciprocal of a quantity is written with a parenthesis,
+`1 / (6 s)`, or with a reciprocal unit, `0.1 1/s`. The rule follows the written practice of a quantity (a step of
+`1/6 s`, a sixth of a second): a unit names what the number before it counts, and the number before it is the
+fraction. The parser reads `a / b u` as `a / b` times one `u`, and prints it back as written.
+
 ## 5. Types and dimensions
 
 5.1 The dimension algebra. A dimension is a vector d ∈ ℤ⁷ × ℤ: the exponents of the seven SI base units (m, kg, s, A,
@@ -228,6 +236,15 @@ its default from the table, and each default cites its assumption. A setting is 
 line once (E607). A body cannot have two slots that state one thing two ways, such as `acceleration` and `mass`
 (E423).
 
+6.2.3a A prescribed place needs no mass. A `particle` whose place is a line `place = (… t …)` that names no coordinate
+and no other body moves on its given path: its mass enters nothing that the run solves for, so the mass is not
+required (`body Ship` with `place = (3 m/s * t, 0 m)` alone). With no mass stated it has the mass 0 kg: no kinetic
+term, no pull on the other particles and no pull on it. A `place =` that names a coordinate or a body moves with the
+system, and its mass enters the kinetic energy, so the mass is required there (E605).
+
+6.2.3b A name is one name, quoted or bare (S2). A line of an action world reaches a body named with a space by its
+quoted name: `body "The ball"` is read by `watch far: "The ball".x reaches 0.1 m`.
+
 6.2.4 One vocabulary. A word of the language has one meaning and one dimension in each kind:
 
 | Word | Meaning | Type |
@@ -319,6 +336,35 @@ difference (`worlds/tier1/BALL_DROP_PRESCRIBED.scene` beside `worlds/tier0/BALL_
 rates, the fields of a field kind. A world can thus start in the middle of a motion. The solver steps the world from
 that state; it does not ask how the state came to be.
 
+6.4.6 Chained runs (proposed, 2026-12-26; not yet built). A world may start from the state of another world at a
+moment of its run: the ramp of folio 116v hands its ball to the flight from the table.
+
+```
+start from GALILEO_116V_RAMP at leave        # a watch of that world; or a time, `at 0.8 s`; or `at end`
+```
+
+- Syntax: `start from NAME at MOMENT`, a setting stated once (E606). NAME is a scene file, read from the folder of
+  the program as an include is (rule 6.1.4), hashed in `worlds/scene.lock` (E702, E705). MOMENT is a time, a watch of
+  that world (its first occurrence, `LABEL[k]` for the k-th) or `end`, the stop of its run.
+- Meaning: each body of this world that has the name of a body of that world, and states neither `place` nor
+  `velocity`, takes that body's place and velocity at the moment; each coordinate of the same name takes its value
+  and rate. A body that states its own start keeps it. A body of that world that this world does not name is left
+  behind. The clock of this world starts at t₀ = 0 at that moment (rule 6.4.5): a time in this world is a time after
+  the hand-over, and the record of the run names the moment of the hand-over in that world.
+- Ranges: the handed state carries the ranges of rule 6.6.3 (a body of the Scene) or 6.6.3a (an action world), and
+  the label of each answer of this world is `estimated` where any handed value is. The moment of a watch is its
+  window; the state is the hull over the window (rule 6.6.3b).
+- Refusals: a file that is not found (E701), a chain that returns to itself (E703), a moment past that world's stop
+  or a watch that never fires (E802), a body named here with no start of its own and none handed (E605), and a handed
+  value whose dimension or count of axes differs from the slot of this world (E401, E403). The two worlds may differ
+  in their theory and their bends; each is run under its own.
+- Translation: the compiler runs that world to its stop through the same pipeline before it lowers this one, reads the
+  states by rule 6.6.3, and lowers them as this world's initial data, with their ranges, cited to the run. The
+  compiler computes no physics (rule 1.2): the engine runs both worlds.
+- Why a setting and not an include: an include puts statements in the program, so two worlds would run as one; a
+  chain keeps two worlds with two sets of laws (the ramp's contact, the flight's free fall) and hands only a state
+  across the moment where one set of laws gives way to the other.
+
 ### 6.5 Theory and bends
 
 6.5.1 `theory newtonian | special | adaptive`, with the line `precision expr` (E448 where `adaptive` has none). The
@@ -348,6 +394,19 @@ once (E301).
 after `at` is a time or an event (E407). `at each` stands at the top of an ask (E408). A switch must be a switch
 (E414). A question that the run cannot answer is E802.
 
+6.6.3a A reading of an action world at a moment. A particle of an action world is read like a body: `Ball.x at 2 s`,
+`Ball.v.x at 2 s`, and `Ball at 2 s` (its place, the vector of the scene's axes; also a body's). A coordinate is read
+by its name, `along at 2 s`, and its rate by `along.v at 2 s`. The system's record holds its state at the end of every
+step; between two ends the state is Hermite's quintic, which matches q, q̇ and q̈ at both ends (the interpolant of the
+action watches, A10.14), and the reading's range is its gap from the cubic, which matches q and q̇ alone. At a step's
+end the range has no width. The label is `estimated`: the integrator's own error is not in the range, and the step is
+chosen so that it does not reach the reading's figures. A particle's acceleration is not read at a moment (E802).
+
+6.6.3b A moment read from the run. A moment after `at` may be an expression in parentheses over the run's readings
+that is a time: `Ball.x at (first.time * 3)`, the place at three times the first beat. The run answers the moment
+first, then the reading at it; the reading's range is the hull of the readings at the moment's two ends and at its
+value, and the label is `estimated` where the moment's is. A moment that is no time is E802.
+
 6.6.4 `evidence STRING : expr against dataset KEY STRING [with model STRING]`. A prediction beside a measured record.
 The verdict is the separation in standard uncertainties: 3σ or less agrees, 5σ or more disagrees. The prediction and
 the record have one dimension (E415). The dataset and the measurement must exist (E711, E712, E715). A measurement with
@@ -372,8 +431,8 @@ expression again at eight points between the neighbouring steps, and a parabola 
 gives the moment. `(EXPR).time` is that moment, a time whose range is the width of the finer interval; `(EXPR)` is the
 expression's reading at that moment; `value_at_max(KEY, EXPR)` reads EXPR at the moment where KEY turns. A
 scan is an estimate (label `estimated`): the run proves no bound on a turning point between its samples. A run
-with no turning point of the kind is E802. The expression has the type of a reading with no moment (E401); a scan
-refuses a reading of an action world (E802), which has no trace. Translation: none; the answer is read from the
+with no turning point of the kind is E802. The expression has the type of a reading with no moment (E401). A scan
+of an action world's parts reads them at the ends of the system's steps and between them by rule 6.6.3a. Translation: none; the answer is read from the
 record (rule 6.6.3).
 
 6.6.7 `atan2(y, x)`. The angle of the point (x, y) from the x axis, in (-pi, pi], its range proven
