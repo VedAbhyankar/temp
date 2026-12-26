@@ -1,11 +1,12 @@
 scene "Venus's phases, 1610 to 1611"
-  description "The Sun, the Earth-Moon barycentre, Venus and Jupiter under their mutual gravitation from JPL's states of 1 October 1610. Seen from the Earth, Venus's lit fraction and apparent diameter run through the whole cycle that Galileo saw in the winter of 1610 (a crescent that grows, a disc that shrinks); Ptolemy's epicycle, centred on the line to the Sun, would never show it more than half lit."
+  description "The Sun, the Earth-Moon barycentre and Venus under their mutual gravitation from JPL's states of 1 October 1610. Seen from the Earth, Venus's lit fraction and apparent diameter run through the whole cycle that Galileo saw in the winter of 1610 (a crescent that grows, a disc that shrinks); Ptolemy's epicycle, centred on the line to the Sun, would never show it more than half lit."
   no_evidence "a check beside the run: the apparent diameter against the NASA Venus fact sheet's 9.7 to 66.0 arcsec, the elongation against Venus's greatest elongation of about 47 degrees; the run starts from DE441's states"
 
 # Start values: JPL Horizons API 1.2, DE441, vector table, centre 500@0, ecliptic of J2000, TDB, 1610-Oct-01 00:00
 # (JD 2309373.5), x, y and z in km and km/s as printed, here in m and m/s. GM: Park et al. 2021 (AJ 161, 105), Table 2;
 # the Earth's is the Earth-Moon barycentre's, and the Earth is the barycentre, a model error at most 4670 km
 # (the barycentre's distance from the Earth's centre), about 2 arcmin of Venus's direction at closest approach.
+# Jupiter is left out: its tide on the inner planets moves them by under 20 arcsec of direction in the run.
 tier 5
 axes 3
 step 86400 s
@@ -26,11 +27,6 @@ body Venus
   gm 3.248585920e+14 m^3/s^2
   place (28252554905.67163 m, -105752104656.8172 m, -2955328835.4978857 m)
   velocity (33597.21328655906 m/s, 8942.847237115597 m/s, -1836.256970897779 m/s)
-
-body Jupiter
-  gm 1.267127641e+17 m^3/s^2
-  place (-224079412948.05338 m, 745408300018.9766 m, 2160526507.830083 m)
-  velocity (-12650.24439667668 m/s, -3158.432497956567 m/s, 297.5100996461109 m/s)
 
 stop at 15724800 s
 

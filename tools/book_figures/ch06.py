@@ -185,3 +185,8 @@ def restitution():
     body.append(text(frame.x(0.02), frame.y(0.06), "sticking: all of it lost", "start", "ink-2", 9.5))
     body.append(text(frame.x(1.0) - 4, frame.y(1.0) + 16, "elastic", "end", "ink-2", 9.5))
     return svg(540, 280, "The share of the energy of approach a collision keeps", "".join(body))
+
+
+# --- Chapters 5 and 6 of the rewrite, "Falling" and "Space and projectiles" (tools/book_figures/part1_fall.py) ---
+
+from book_figures.part1_fall import *  # noqa: E402,F401,F403

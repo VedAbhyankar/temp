@@ -152,7 +152,7 @@ The result signifies two things. The root-mean-square speed is the speed whose k
 
 ## The ideal gas law emerging from a gas of hard discs {#sec:emerging}
 
-{{ref:eq:ideal}} is a law of gases whose molecules are small and far apart. To see it emerge, and to see where it fails, we can follow a model gas exactly: N hard discs, each of diameter σ and mass m, in a square box with smooth walls. Between meetings a disc flies straight, x(t) = x₀ + (t − t₀) v; two discs meet when their centres are σ apart; at a meeting they exchange momentum along their line of centres as an elastic collision does ({{ref:ch:6}}).
+{{ref:eq:ideal}} is a law of gases whose molecules are small and far apart. To see it emerge, and to see where it fails, we can follow a model gas exactly: N hard discs, each of diameter σ and mass m, in a square box with smooth walls. Between meetings a disc flies straight, x(t) = x₀ + (t − t₀) v; two discs meet when their centres are σ apart; at a meeting they exchange momentum along their line of centres as an elastic collision does (the chapter on momentum).
 
 Such a gas has no forces between meetings, and its meetings are instantaneous. A method that advanced every disc by a fixed step dt would let two discs pass through each other within a step, or overlap at its end, by up to |Δv| dt; with argon's speeds of 400 m/s and a step of 1 ps, that is 0.4 nm, more than the diameter of 0.34 nm. The gas is therefore advanced from one event to the next: from each meeting or strike on a wall to the next one, computed exactly. Write Δx and Δv for the second disc's place and velocity less the first's at one moment. The discs meet when |Δx + t Δv|² = σ², a quadratic in t,
 

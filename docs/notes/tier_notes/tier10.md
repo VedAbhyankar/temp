@@ -548,6 +548,79 @@ Ref: Goldstein, Poole and Safko, Classical Mechanics, 3rd ed., ch. 13. Marsden a
 variational integrators", Acta Numerica 10 (2001) 357. Yee, IEEE Trans. Antennas Propag. 14 (1966) 302. Hairer, Lubich
 and Wanner, Geometric Numerical Integration, 2nd ed., ch. VI.
 
+## The equation row (2026-12-26)
+
+Diffusion, advection with diffusion, a reaction-diffusion rate law and a damped wave have no Lagrangian of their
+fields: each loses what the others would conserve. The `equation` row writes such a law as its field equation,
+F.t = E or F.t.t = E, E any expression of the fields, their spatial derivatives of any order, their rates (in an
+equation of second order), the place and t. `simulation/field_equation.py` holds no equation by name.
+
+Each derivative becomes its central difference of second order, the weights found by Fornberg's algorithm in exact
+rationals: (-1/2, 0, 1/2) for F.x, (1, -2, 1) for F.x.x, (1, -4, 6, -4, 1) for F.x.x.x.x, and a mixed derivative the
+product of its axes' weights. The field becomes one system of ordinary equations over the nodes, stepped by classical
+RK4 or forward Euler (the method of lines, A10.37). The weights of every derivative sum to zero, so on a periodic grid
+the total of a field whose rate is a sum of derivatives is kept to rounding. The lattice keeps two moments exactly as
+well: sum_i x_i D1 f = -sum_i f and sum_i x_i^2 D2 f = 2 sum_i f, so a packet's centre moves at the flow speed and its
+variance grows at 2 D, to rounding, at any h.
+
+The step is checked against the integrator's region of stability (A10.38). The right side is linearized at the state,
+node by node, and its von Neumann symbol A(theta) = sum_k J_k exp(i theta . o_k) is formed on a mesh of wave numbers.
+Every eigenvalue must satisfy |R(1.02 dt lambda)| <= max(1, exp(Re(1.02 dt lambda))), R the integrator's amplification
+polynomial. A decaying mode is then damped, and a growing mode (a reaction's) grows no faster than the equation lets
+it. The criterion is exact for constant coefficients on a periodic grid. For the three-point Laplacian it gives the
+textbook limits: dt <= h^2 / (2 D) for forward Euler, dt <= 2.785 h^2 / (4 D) for RK4. Forward Euler is refused for
+pure advection at every step, since every eigenvalue is imaginary.
+
+| Check | Run | Value |
+|---|---|---|
+| A Gaussian of heat, 50, 100, 200 cells, to t = 1 s | `tests/test_tier10_equation.py` | largest error against the exact solution 1.56e-2, 3.73e-3, 9.23e-4: ratios 4.17, 4.04 (order h^2); total kept to 1e-16 relative; width sqrt(s0^2 + 2 D t) to 1e-15 |
+| A pulse in a bar, 100, 200, 400 cells | `tests/language/tutorial/10_heat_equation.scene` | peak above the exact 1.806e-3, 4.450e-4, 1.109e-4 K: ratios 4.06, 4.01 |
+| Dye drifting and spreading on a plate, 120 x 120 | `worlds/fields/ADVECTED_DYE_IN_A_PLATE.scene` | centre (0.030000, 0.020000) m against u t, w t; width 0.0150000 m against sqrt(s0^2 + 2 D t), within 7e-14 m; total kept to 2e-16 relative |
+| A damped string, 64 cells, the telegraph equation | `worlds/fields/DAMPED_STRING_TELEGRAPH.scene` | amplitude 6.0529014e-4 m against the lattice's 6.0529002e-4 m (2e-7, RK4); the continuum's 6.0544551e-4 m differs by the grid's dispersion, 2.6e-4 |
+| A logistic reaction, uniform start | `tests/test_tier10_equation.py` | total against 1 / (1 + (1/u0 - 1) exp(-r t)) within 1e-8 |
+| Stability limits | `tests/test_tier10_equation.py` | RK4 and forward Euler on diffusion at their textbook limits; forward Euler refused on advection |
+
+Model error: the central difference's error is of order h^2, the first omitted term h^2 / 12 times the fourth
+derivative for F.x.x; the time step's error is of order dt^4 for RK4. The readings are estimates: neither is enclosed.
+
+Ref: R. J. LeVeque, Finite Difference Methods for Ordinary and Partial Differential Equations (SIAM, 2007), ch. 9
+(diffusion and the method of lines), ch. 10 (advection, von Neumann analysis); B. Fornberg, "Generation of finite
+difference formulas on arbitrarily spaced grids", Math. Comp. 51 (1988) 699; E. Hairer and G. Wanner, Solving Ordinary
+Differential Equations II, 2nd ed. (Springer, 1996), ch. IV.2 (regions of stability).
+
+## The euclidean row (2026-12-26)
+
+A Euclidean action is no law of motion. It is a weight on configurations, exp(-S_E / hbar), and a classical field in
+equilibrium has the same form with exp(-E / k T). `simulation/field_ensemble.py` implements it as what it is, a
+sampler. S_E is the density of the `euclidean` row summed over the cells with forward differences, the discretization
+of the density row. Metropolis's chain (1953) visits every node in order, proposes f + delta (2u - 1) and accepts with
+probability min(1, exp(-Delta S)), Delta S the change of the node's own cell and of the cell behind it along each
+axis. Any fixed delta keeps detailed balance; the thermalisation tunes delta toward an acceptance of one half and the
+measured sweeps keep it (A10.39). The random numbers are xoshiro256** from the program's seed, so a run repeats
+exactly.
+
+The error of a mean over correlated sweeps is sqrt(2 tau_int var / n). The integrated autocorrelation time tau_int is
+summed to Sokal's window, the smallest W with W >= 6 tau_int(W) (A10.40). On the free string of the tutorial tau_int is
+3.0 sweeps for S_E and 7.0 for the mean square. A window of 15 or 30 tau changes tau_int by less than 4 per cent.
+
+| Check | Run | Value |
+|---|---|---|
+| Free lattice field, 32 sites, m^2 = 1/4, 40000 sweeps | `tests/test_tier10_euclidean.py` | <S_E> = N / 2 (equipartition) and G(0), G(1), G(3), G(8) against the exact lattice propagator, each within 4 errors |
+| The same on a 12 x 12 plane | `tests/test_tier10_euclidean.py` | <S_E> = 72 within 4 errors |
+| 32 seeds of 20000 sweeps, 64 sites, m^2 = 1/4 | a sweep of seeds, logged here | mean G(0) 0.96995(103) against 0.970143 exact (-0.19 errors); the zero mode's <phi_bar^2> 0.06244(48) against 1/(L m^2) = 0.0625; mean z^2 of the per-run errors 0.77 |
+| A pinned string at 300 K, 64 cells, 100000 sweeps | `tests/language/tutorial/10_thermal_string.scene` | <S_E> 31.910(44) against 32 (-2.2 errors); <y^2> 3.9985(123)e-17 m^2 against the lattice's 4.01828e-17 (-1.6 errors) and the continuum's 4.14195e-17 (-11.6 errors) |
+| The same, G(r), 200000 sweeps | `worlds/fields/THERMAL_STRING_CORRELATION.scene` | G(0), G(1), G(2), G(4), G(8) within 1.4 errors of the lattice's closed form |
+
+Model error: the lattice's spacing against the correlation length, sqrt(tension / pin) = 2 cells in the string: the
+continuum's <y^2> is 3.1 per cent above the lattice's, which the run resolves. The errors of G(r) at different r are
+correlated: the slowest mode, the string's mean, shifts them together (seed 4 of the correlation world lands 2.5 to
+3.4 errors low at every r at once).
+
+Ref: N. Metropolis, A. W. Rosenbluth, M. N. Rosenbluth, A. H. Teller and E. Teller, J. Chem. Phys. 21 (1953) 1087;
+N. Madras and A. D. Sokal, J. Stat. Phys. 50 (1988) 109; U. Wolff, Comput. Phys. Commun. 156 (2004) 143; I. Montvay and
+G. Munster, Quantum Fields on a Lattice (Cambridge, 1994), ch. 1 and 7; D. Blackman and S. Vigna, ACM Trans. Math.
+Softw. 47 (2021) 36 (xoshiro256**).
+
 ## Deliberately left out
 
 Symbolic differentiation in the Lagrangian of bodies (the density row uses it for fields). Nonholonomic constraints (a coin rolling without slipping). Rayleigh's dissipation function.

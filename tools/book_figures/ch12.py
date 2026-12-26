@@ -510,3 +510,14 @@ def pendulum_period(length=1.0, amplitude=90.0):
     half = angles.degrees(decimal(repr(amplitude / 2.0), DIMENSIONLESS))
     m = arithmetic_geometric_mean(decimal("1", DIMENSIONLESS), angles.cos(half))
     return t0 / m.value, t0
+
+
+# --- The rewritten Chapter 12, "The equation of motion" (2026-12-26): its figures are drawn in part2_motion.py
+# from the runs of worlds/book/PROJECTILE_WITH_DRAG and EULER_STEP_HALVING, reduced by part2_motion_runs.py.
+
+from book_figures.part2_motion import (  # noqa: E402
+    drag_paths,
+    drag_speeds,
+    euler_halving,
+    moving_and_fixed_axes,
+)

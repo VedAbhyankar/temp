@@ -153,7 +153,13 @@ class _Parser:
         rest: list[tuple[Token, S.Unary]] = []
         while self.at(K.STAR) or self.at(K.SLASH):
             operator = self.advance()
-            rest.append((operator, self.need(self.unary())))
+            factor = self.need(self.unary())
+            numerator = rest[-1] if rest else (None, head)
+            if operator.kind is K.SLASH and (numerator[0] is None or numerator[0].kind is K.STAR) \
+                    and _bare_number(numerator[1]) and _number_with_unit(factor):
+                rest.extend(_numeral(operator, factor))  # a fraction before its unit: `1 / 6 s` is (1/6) s (rule 4.4a)
+            else:
+                rest.append((operator, factor))
         return S.Term(first=head, rest=tuple(rest), comments=(), span=self.span(first, self.pos - 1))
 
     def unary(self) -> Optional[S.Unary]:
@@ -611,3 +617,42 @@ def parse_unit(tokens, start: int = 0, *, file: str = "program.scene", trivia=()
     except _Fail as fail:
         return Parsed(node=None, end=fail.index, errors=tuple(parser.errors), failed_at=fail.index)
     return Parsed(node=replace(node, comments=parser.comments(start)), end=parser.pos, errors=tuple(parser.errors))
+
+
+def _primary_of(unary: S.Unary) -> Optional[S.Primary]:
+    """The primary of a unary with no minus, no power, no reading and no sample, else None."""
+    if unary.minus is not None or unary.operand.exponent is not None:
+        return None
+    postfix = unary.operand.base
+    if postfix.sample is not None or postfix.reading.steps:
+        return None
+    return postfix.primary
+
+
+def _bare_number(unary: S.Unary) -> bool:
+    """A number written with no unit and no uncertainty, the numerator of a fraction numeral (rule 4.4a)."""
+    primary = _primary_of(unary)
+    return primary is not None and primary.number is not None and primary.unit is None and primary.uncertainty is None
+
+
+def _number_with_unit(unary: S.Unary) -> bool:
+    """A number written with its unit and no uncertainty, the divisor of a fraction numeral (rule 4.4a)."""
+    primary = _primary_of(unary)
+    return primary is not None and primary.number is not None and primary.unit is not None \
+        and primary.uncertainty is None
+
+
+def _numeral(slash: Token, divisor: S.Unary) -> list:
+    """`a / b u` as `a / b` times `1 u` (rule 4.4a): the divisor without its unit, then a factor of one unit, joined by
+    a `*` whose `written` is NUMERAL, so that the printer writes the program back as it was written."""
+    primary = _primary_of(divisor)
+    bare = replace(primary, unit=None)
+    one = replace(primary, number=Token(K.NUMBER, "1", primary.number.span))
+    def wrap(p: S.Primary) -> S.Unary:
+        postfix = replace(divisor.operand.base, primary=p)
+        return replace(divisor, operand=replace(divisor.operand, base=postfix))
+    star = Token(K.STAR, "*", slash.span, written=NUMERAL)
+    return [(slash, wrap(bare)), (star, wrap(one))]
+
+
+NUMERAL = "numeral"

@@ -1,0 +1,29 @@
+scene "A pulse of heat in a bar spreads by the diffusion equation"
+
+tier 12
+
+let D = 1e-4 m^2/s
+let s0 = 0.02 m
+let rise0 = 1 K
+let area = 1e-4 m^2
+
+axes 1
+step 0.05 s
+
+grid bar
+  domain from -0.5 m to 0.5 m
+  cells 200
+  boundary periodic
+  section area
+field rise on bar
+  start rise0 * exp(-x^2 / (2 * s0^2))
+equation heat rise.t = D * rise.x.x
+
+stop at 10 s
+
+ask rise.total
+ask rise.width
+ask rise.peak
+ask kept = rise0 * sqrt(2 * pi) * s0 * area
+ask width = sqrt(s0^2 + 2 * D * 10 s)
+ask peak = rise0 * s0 / sqrt(s0^2 + 2 * D * 10 s)

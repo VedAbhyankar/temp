@@ -1,0 +1,32 @@
+scene "A drop of dye carried by a uniform flow over a plate spreads as it drifts"
+
+tier 13b
+
+let D = 5e-6 m^2/s
+let s0 = 0.005 m
+let u = 1.5e-3 m/s
+let w = 1e-3 m/s
+let start = 1 kg/m^3
+let depth = 1e-3 m
+
+axes 2
+step 0.2 s
+
+grid plate
+  domain from (-0.15 m, -0.15 m) to (0.15 m, 0.15 m)
+  cells 120
+  boundary periodic
+  section depth
+field dye on plate
+  start start * exp(-(x^2 + y^2) / (2 * s0^2))
+equation advection_diffusion dye.t = D * (dye.x.x + dye.y.y) - u * dye.x - w * dye.y
+
+stop at 20 s
+
+ask dye.total
+ask dye.centre
+ask dye.width
+ask kept = start * 2 * pi * s0^2 * depth
+ask drift_x = u * 20 s
+ask drift_y = w * 20 s
+ask width = sqrt(s0^2 + 2 * D * 20 s)

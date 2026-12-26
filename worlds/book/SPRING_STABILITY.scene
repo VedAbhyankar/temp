@@ -1,0 +1,22 @@
+scene "A spring stepped near the edge: the oscillator whose steps decide stability"
+  description "A body of 1 kg on a spring of stiffness 1 N/m about a fixed anchor, so that omega = 1 rad/s and the period is 2 pi s, started 1 m from the anchor at rest. The reduction steps it by each rule the solver's action systems provide at steps near the limits of stability, omega h from 0.5 to 3, and reads the size of the oscillation step by step."
+  no_evidence "a method case: the harmonic oscillator in chosen units, the model of every motion near a stable equilibrium"
+  view plane
+
+tier 10
+
+axes 2
+step 0.5 s
+theory newtonian
+
+let k = 1 N/m
+
+anchor Anchor
+  place (0 m, 0 m)
+body Bob
+  mass 1 kg
+  place (1 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+potential spring = 1 / 2 * k * (Bob.x^2 + Bob.y^2)
+
+stop at 30 s

@@ -1,0 +1,48 @@
+scene "The brachistochrone against its neighbours: five beads on the cycloid bent up and down"
+  description "Five beads of 1 kg in the Earth's pull, each held without friction on its own wire from A, 2 m above the ground, to B, 1 m lower and 1 m across. The middle wire is the cycloid of BRACHISTOCHRONE, drawn by a circle of radius a = 0.573 m that has turned through 2.4120 rad at B. The other four are the same cycloid with its depth changed at each turn phi by e (phi/phi_B)^2 (1 - phi/phi_B), which vanishes at A and at B, for e = -0.2, -0.1, +0.1 and +0.2 m: two wires bent up, two bent down. Each bead is let go from rest 0.001 rad of rolling past the cusp. The compiler forms each Lagrangian; the time each bead takes to reach B is read from the run."
+  no_evidence "the cycloid's time is printed beside the closed form theta_B sqrt(a/g) in the book; the others have no closed form, and the run shows the time growing with the square of e on either side"
+
+tier 10
+
+axes 2
+step 0.0001 s
+planet earth
+theory newtonian
+
+let R = 1 m
+let theta_B = 2.412011144 rad
+let a = R / (1 - cos(theta_B))
+
+coordinate down2
+  start 0.001 rad
+  rate 0 rad/s
+coordinate down1
+  start 0.001 rad
+  rate 0 rad/s
+coordinate middle
+  start 0.001 rad
+  rate 0 rad/s
+coordinate up1
+  start 0.001 rad
+  rate 0 rad/s
+coordinate up2
+  start 0.001 rad
+  rate 0 rad/s
+
+body Up2
+  mass 1 kg
+  place = (a * (up2 - sin(up2)), 2 m - a * (1 - cos(up2)) + 0.2 m * (up2 / theta_B)^2 * (1 - up2 / theta_B))
+body Up1
+  mass 1 kg
+  place = (a * (up1 - sin(up1)), 2 m - a * (1 - cos(up1)) + 0.1 m * (up1 / theta_B)^2 * (1 - up1 / theta_B))
+body Middle
+  mass 1 kg
+  place = (a * (middle - sin(middle)), 2 m - a * (1 - cos(middle)))
+body Down1
+  mass 1 kg
+  place = (a * (down1 - sin(down1)), 2 m - a * (1 - cos(down1)) - 0.1 m * (down1 / theta_B)^2 * (1 - down1 / theta_B))
+body Down2
+  mass 1 kg
+  place = (a * (down2 - sin(down2)), 2 m - a * (1 - cos(down2)) - 0.2 m * (down2 / theta_B)^2 * (1 - down2 / theta_B))
+
+stop at 0.65 s
