@@ -384,6 +384,31 @@ Opens on: Newton's second law has no equation for a body moving in three dimensi
 - 12.3 Solving it. Integrals of motion; the projectile with drag. P: —. M: separation of variables.
 - 12.4 Euler's method. The step, its error, halving dt. P: euler1768institutiones. M: — (the numerical integral).
 
+Presets (written: `docs/book/src/12-the-equation-of-motion.md`; research `docs/book/dossiers/ch12.md`; figures
+`tools/book_figures/part2_motion.py`, from runs reduced by `part2_motion_runs.py`). Each a world in `worlds/book/`,
+written from its laws, the closed form beside the run:
+- PROJECTILE_WITH_DRAG (runs): a lead ball 0.019 05 m across at 100 m/s and 45 degrees, the air's push −k|𝐯|𝐯 as a
+  Rayleigh function, a twin in a vacuum and a third ball thrown down from 300 m; range 441.6 m against 1018.3 m; the
+  vacuum twin on the parabola to 7 μm; the thrown-down ball between the tanh closed forms at g aloft and at the ground.
+- EULER_STEP_HALVING (runs): the same ball by Euler's method at 0.04, 0.02 and 0.01 s against RK4 at 0.001 s; errors
+  0.283, 0.143, 0.072 m, observed order 0.980.
+- ROBINS_PENDULUM (needed, historical apparatus): Robins's ballistic pendulum of 1742, the ball's speed from the swing,
+  with his own numbers, once they are read.
+- EULER_1753_TRAJECTORY (needed): the projectile in a square-law medium reduced to quadratures in the path's angle
+  (Euler, E217, not yet read), the quadrature beside the run.
+
+Primitives the chapter's worlds needed and the language lacks (found 2026-12-26):
+- An action world cannot name its integrator: a world with a dissipation is stepped by RK4 and any other by the
+  implicit midpoint rule, whatever its `integrator` line says (the line is read only by the Tier 0 to 9 World). The
+  runs set `forward-euler`, `rk4` per system from Python (`Scene.set_system_integrator`).
+- A run at several steps (h, h/2, h/4) of one program is not a construct; the reduction rewrites the `step` line.
+- A Rayleigh function in |𝐯|³ cannot start at 𝐯 = 0 (E801, division by zero in the nested dual numbers): the ball
+  thrown down starts at 1 m/s.
+- The watches' windows fail (A0.2, an infinite width) on a system stepped by `forward-euler`; the landing is read from
+  the trajectory.
+- The principles report's Rayleigh balance integrates 2R whatever the degree of R; for R = k|𝐯|³/3 the power is 3R, and
+  the line prints 270.8 J against the 406.2 J the energy falls by.
+
 [C] Interlude B. Stepping a law. Truncation and rounding, the order of a method, Richardson's estimate, stability,
 and how each enters a declared range. From: Interlude B; Ch 2 (the integrator, in part); Ch 8 (Richardson).
 
