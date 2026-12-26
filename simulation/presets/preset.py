@@ -4,7 +4,7 @@ import re
 from pathlib import Path
 
 EXPLAINERS = Path(__file__).resolve().parent / "explainers"
-VIEWS = ("vertical", "horizontal", "plane", "solid", "systems")  # a line; 2 axes; 3; systems
+VIEWS = ("vertical", "horizontal", "plane", "solid", "front", "systems")  # a line; 2 axes; 3; systems
 SHOWS = (
     "position",
     "displacement",
@@ -23,6 +23,7 @@ SHOWS = (
     "charges",
     "phase portrait",
     "section",
+    "system",
 )  # fmt: skip  what the vector views can be told to draw
 
 
@@ -79,6 +80,9 @@ class Preset:
         "stacked",
         "y_scale",
         "shows",
+        "zoom",
+        "links",
+        "series",
         "stop",
         "program",
         "_explainers",
@@ -103,6 +107,8 @@ class Preset:
         stacked=False,
         y_scale=1.0,
         shows=(),
+        zoom=(),
+        links=(),
         stop=None,
         program=None,
         explainers=None,
@@ -125,6 +131,8 @@ class Preset:
         if unknown:
             raise ValueError(f"a preset shows any of {', '.join(SHOWS)}, not {unknown}")
         self.shows = tuple(shows)
+        self.zoom, self.links = tuple(zoom), tuple(links)  # the header's `zoom` and `link`: names of bodies
+        self.series = None  # (the series questions, the run's names) of a program opened (rule 6.6.8)
 
     @classmethod
     def from_program(cls, path):
@@ -252,6 +260,8 @@ class Preset:
             stacked="stacked" in header,
             y_scale=_y_scale(header["scale"]) if "scale" in header else 1.0,
             shows=tuple(word.word.replace("_", " ") for word in _listed(header["show"])) if "show" in header else (),
+            zoom=tuple(word.word for word in _listed(header["zoom"])) if "zoom" in header else (),
+            links=tuple(word.word for word in _listed(header["link"])) if "link" in header else (),
             program=path,
             explainers=explainers,
         )
@@ -277,6 +287,7 @@ class Preset:
         made.strobe, made.compare, made.tier = None, (), tier
         made.evidence, made.no_evidence, made.saved, made.stacked, made.shows = None, None, None, False, ()
         made.y_scale = 1.0
+        made.zoom, made.links, made.series = (), (), None
         made.stop = stop
         made.program = Path(path)
         return made

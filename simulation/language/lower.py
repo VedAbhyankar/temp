@@ -231,6 +231,16 @@ def _sha256(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+def _unsampled(expr) -> bool:
+    """Whether an ask's expression reads bodies with no moment and no extreme anywhere (rule 6.6.8): at least one
+    reading of an axis (Mars.y, Venus.v.x) and no `at`, `max` or `min` in the expression."""
+    found = [node for node in S.walk(expr) if isinstance(node, S.Postfix)]
+    if any(node.sample is not None for node in found):
+        return False
+    return any(node.reading.steps and node.primary.name is not None and len(node.reading.steps) <= 2
+               and node.reading.steps[-1].text in ("x", "y", "z") for node in found)
+
+
 def _reads(node) -> bool:
     """Whether a node of the program holds a reading: a name's reading or sample (W6), anywhere below it."""
     if isinstance(node, S.Postfix) and (node.reading.steps or node.sample is not None):
@@ -420,6 +430,14 @@ class _Lowering:
         body = alt.body
         expr = body.assigned if body.assigned is not None else body.expression
         label = body.name.text if body.name is not None and body.assigned is not None else _unquote(alt.label)
+        if _unsampled(expr):  # rule 6.6.8: readings with no moment are a function of time, a series
+            self._scanning = True
+            try:
+                inner = self._operand(expr)
+            finally:
+                self._scanning = False
+            title = _unquote(alt.label)
+            return F.Question("series", span, label, {"of": _scalar(inner), "title": F.Text(title or label or "")})
         question = self._operand(expr)
         return F.Question(question.kind, question.span, label, question.args)
 
@@ -533,6 +551,9 @@ class _Lowering:
         name = primary.name.text
         if self._is_watch(name):
             return self._occurrence(name, steps, span, sample)
+        if self._is_row(name, "variable") and sample is None:  # annex C: a variable's value at the stop
+            return F.Question("variable", span, None, {"variable": F.Reference("variable", name),
+                                                       "reading": F.Word(steps[0].text)})
         if self._is_field(name) and sample is None:  # annex C: a field's reading of the run
             return F.Question("field", span, None, {"field": F.Reference("field", name),
                                                     "reading": F.Word(steps[0].text)})
@@ -575,9 +596,13 @@ class _Lowering:
 
     def _is_field(self, name) -> bool:
         """Whether a name is a `field` row's (annex C)."""
+        return self._is_row(name, "field")
+
+    def _is_row(self, name, word) -> bool:
+        """Whether a name is the name of a row of the word (annex C: `field`, `variable`)."""
         for st in self.statements:
             alt = st.alternative
-            if isinstance(alt, S.Construct) and alt.word.text == "field":
+            if isinstance(alt, S.Construct) and alt.word.text == word:
                 first = next((i for i in alt.phrase.items if i.word is not None), None)
                 if first is not None and first.word.text == name:
                     return True

@@ -45,6 +45,7 @@ from PySide6.QtGui import QBrush, QColor, QLinearGradient, QPainter, QPen, QPoly
 from PySide6.QtWidgets import QHBoxLayout, QToolButton, QWidget
 
 from viz import theme
+from viz.focus import draw_links
 from viz.body_drawing import cased_text
 from viz.formatting import nice_step, number
 from viz.projection import SolidProjection, fitted_solid, grid_values, visible_runs
@@ -216,6 +217,7 @@ class SolidView(SpaceView):
         self._draw_watches(painter, projection, bounds, ink)
         for body in self._bodies:
             self._draw_paths(painter, projection, body, detailed)
+        draw_links(painter, self.links, self._bodies, lambda place: self._point(projection, place))
         order = sorted(
             self._bodies, key=lambda body: projection.to_screen(*values_of(body["x"]))[2]
         )  # far to near
@@ -429,7 +431,7 @@ class SolidView(SpaceView):
             sphere(painter, point, colour, 4.0, shadow=False)
             return
         if not self._on_screen(point, 0):
-            self._draw_off_screen(painter, point, colour)
+            self._draw_off_screen(painter, point, colour, body["name"])
             return
         shadow = self._point(projection, (x[0], 0.0, x[2]))
         flat = max(0.25, abs(math.sin(math.radians(self.elevation))))  # the ground seen at a slant

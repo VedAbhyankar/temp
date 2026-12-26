@@ -524,7 +524,7 @@ C.1 The grammar holds three rows for laws that are not of a finite number of coo
 | `equation` | `equation NAME F.t = right` | a law with no action: a field equation of first or second order in time (a diffusion, an advection, a reaction-diffusion or a telegraph equation) | both sides of one unit (E441) |
 | `euclidean` | `euclidean NAME = S` | a Euclidean action as a density over the grid; the solver samples exp(−S_E) | S in 1/m³ (S_E/ħ or E/(k T) per volume) |
 
-C.2 Each row has its lowering: `density` (C.4), `equation` (C.5) and `euclidean` (C.6). No named kind stands in for
+C.2 Each row has its lowering: `density` (C.4), `equation` (C.5 over fields, C.7 over variables) and `euclidean` (C.6). No named kind stands in for
 any of them.
 
 C.3 `theory` with no value will name the general solver. Today `theory` takes `newtonian`, `special` or `adaptive`,
@@ -616,6 +616,35 @@ F.square` that of its square, and `ask F.correlation` the two-point function G(r
 sites and axes for r = 0 to cells / 2 (a periodic grid). Each is an estimate whose range is one standard error,
 sqrt(2 tau_int var / n), tau_int the integrated autocorrelation time summed to Sokal's window; a window that does not
 close within half the run is E801 (A10.40).
+
+C.7 Variables and their equations.
+
+C.7.1 `variable NAME` declares an unknown with no place. `start` is its value where the system begins, and its unit
+is the variable's unit (E441). The independent variable of an equilibrium is swept. It has `end` in its unit, or
+`until`, an expression of the variables, or both (A10.42).
+
+C.7.2 The `equation` row over variables has three kinds. `X.t = RIGHT` is a rate equation in time. `X.Y = RIGHT`, Y a
+variable, is an equation of equilibrium in Y. Any other `LEFT = RIGHT` is an algebraic equation. `equation NAME least
+F` makes F least over its variables that have no rate and no algebraic equation. The two sides are of one dimension
+(E409). A row whose left names a field is a field equation (C.5).
+
+C.7.3 Counting. The variables with no rate are as many as the algebraic equations and the variables of the least
+values (A10.41). One world has one independent variable. It is t, or the variable after the dots, or the variable
+with an `end` or an `until` and no rate.
+
+C.7.4 Translation. The world lowers to one call, `add_equation_system`, built by `simulation/equation_world.py`. The
+solver derives the Jacobian symbolically and steps the rate equations by the Radau IIA rule of order 5. It solves the
+algebraic equations and the stationarity of each least value by Newton's method at each evaluation. A least value
+whose Hessian is not positive definite is E801 (A10.43).
+
+A system in t runs on the scene's clock. An equilibrium runs once, from its start to its end or to the first zero of
+`until`.
+
+C.7.5 Readings. `ask X.value` gives the variable at the stop, or at the end of an equilibrium. It is an estimate:
+its range is the steps' error estimates plus the gap to a run at a tolerance 100 times looser.
+
+C.7.6 A term of `least` that begins with `(` or `-` reads as a call or a difference of the word `least`. Write the
+term so that it begins with a name or a number, such as `least 0 - (x - y)^2`.
 
 ## Annex B. The view lines of a shot
 

@@ -31,7 +31,7 @@ TRAIL = 4000  # points of a path drawn at most; longer paths are thinned evenly
 PATH = QColor("#1f4e9a")
 SECTION = QColor("#a23b2a")
 SEPARATRIX = QColor("#c0392b")
-PANELS = ("phase portrait", "section")  # the panels a program's `show` may give the whole view
+PANELS = ("phase portrait", "section", "system")  # the panels a program's `show` may give the whole view
 FAINT = QColor("#9aa4b1")
 
 
@@ -62,13 +62,33 @@ def model(scene, focus=None, kept=None, panel=None):
         if panel == "phase portrait":  # A2: the grid wide enough for the separatrix
             heavy["phase"] = dict(heavy["phase"], **action_world.portrait(record))
         heavy["strobe"] = action_world.section_points(record) if panel == "section" else None
+    record = scene.lagrangian_component().records[name]
+    parts = (getattr(record.system, "world", None) or {}).get("particles", [])
     return {
         "row": row,
+        "names": [part["name"] for part in parts],
         "others": [r["name"] for r in rows if r["name"] != name],
         **heavy,
         "twins": [t for t in readings.twins(scene) if t["of"] == name],
         "laws": [law for law in readings.laws(scene) if law.get("system") == name],
     }
+
+
+def extent_of(scene, focus=None):
+    """Every place (x, y) the focus system's particles took in the run `scene` holds, thinned: the box the drawing
+    keeps while it plays."""
+    rows = [r for r in readings.lagrangian_systems(scene) if r["twin_of"] is None]
+    if not rows:
+        return ()
+    name = next((r["name"] for r in rows if r["name"] == focus), rows[0]["name"])
+    record = scene.lagrangian_component().records[name]
+    history = record.history
+    stride = max(1, len(history) // 200)
+    found = []
+    for _, phase, _ in history[::stride] + [history[-1]]:
+        for place in record.system.places(list(phase.q), phase.t):
+            found.append(tuple(float(getattr(c, "value", c)) for c in place[:2]))
+    return tuple(found)
 
 
 class PhaseView(QWidget):
@@ -82,7 +102,9 @@ class PhaseView(QWidget):
         self._turn = (0.6, 0.35)  # the 3D panel's yaw and pitch, radians
         self._grab = None
         self._trail = []  # the focus system's places as shown, for its trace (no physics)
-        self.panel = None  # A2: "phase portrait" or "section" gives that panel the whole view; None, all four
+        self.panel = None  # A2: "phase portrait", "section" or "system" gives that panel the whole view; None, all four
+        self.links = ()  # the header's `link` (rule 6.7.2): names of particles, in pairs
+        self.extent = ()  # every place of the run previewed, (x, y), so the drawing holds still while it plays
 
     def overlay_shown(self):
         """The phase panels carry no field overlay."""
@@ -145,6 +167,8 @@ class PhaseView(QWidget):
             whole = QRectF(MARGIN + 10, 30, self.width() - 2 * MARGIN - 20, self.height() - 70)
             if self.panel == "phase portrait":
                 self._portrait(painter, whole, ink)
+            elif self.panel == "system":
+                self._system(painter, whole, ink)
             else:
                 self._strobe(painter, whole, ink)
             painter.end()
@@ -168,7 +192,7 @@ class PhaseView(QWidget):
         places = [p[:2] for p in row["places"]]
         if not places:
             return
-        trace = [p for shown in self._trail for p in shown]
+        trace = [p for shown in self._trail for p in shown] + list(self.extent)
         xs = [0.0] + [p[0] for p in places + trace]
         ys = [0.0] + [p[1] for p in places + trace]
         span = max(max(xs) - min(xs), max(ys) - min(ys), 1e-12) * 1.3
@@ -185,11 +209,20 @@ class PhaseView(QWidget):
             painter.setPen(QPen(ink, 2))
             for a, b in zip(points, points[1:]):
                 painter.drawLine(a, b)
+        named = dict(zip(self._model["names"], points[1:]))
+        painter.setPen(QPen(ink, 2.5))
+        for a, b in zip(self.links[::2], self.links[1::2]):
+            if a in named and b in named:
+                painter.drawLine(named[a], named[b])
         painter.setPen(QPen(ink, 1))
         painter.setBrush(PATH)
         for point in points[1:]:
             painter.drawEllipse(point, 6, 6)
         painter.setBrush(Qt.BrushStyle.NoBrush)
+        if self.panel == "system" and len(named) <= 12:
+            painter.setPen(ink)
+            for label, point in named.items():
+                painter.drawText(point + QPointF(8, -8), label)
         lines = [f"t = {number(row['time'], 6)} s",
                  f"H = {number(row['hamiltonian'], 9)} J, drift {number(row['hamiltonian_drift'], 3)} J"]  # fmt: skip
         for twin in self._model["twins"]:

@@ -22,7 +22,7 @@ from physics import tiers as ladder
 from simulation.language import errors, signatures, tables
 from simulation.language import syntax as S
 
-VIEWS = {"vertical": (1, 2), "horizontal": (1, 2), "plane": (2, 4), "solid": (3,)}  # S34, B40b; systems shows any scene; a plane draws the first two axes of four (FOUR_AXES_ORBITS)
+VIEWS = {"vertical": (1, 2), "horizontal": (1, 2), "plane": (2, 4), "solid": (3,), "front": (3,)}  # S34, B40b; systems shows any scene; a plane draws the first two axes of four (FOUR_AXES_ORBITS)
 ALWAYS_VIEW = "systems"
 PLANET_OFF = ("none", "")
 _NUMBER = r"[+-]?[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?"

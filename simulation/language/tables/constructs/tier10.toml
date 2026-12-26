@@ -273,21 +273,45 @@ The density is in J/m^3 (E441). It is at most quadratic in the rates, with a kin
 example = "axes 1\nlet kappa = 1 J/m\nlet light = 299792458 m/s\ngrid line\n  domain from 0 m to 1 m\n  cells 64\n  section 1 m^2\nfield phi on line\n  start 1e-3 * cos(2 * pi * x / 1 m)\ndensity wave = 1 / 2 * kappa * (phi.t^2 / light^2 - phi.x^2)"
 
 [[construct]]
-word = "equation"
-forms = ["equation <name> <left> = <right>"]
+word = "variable"
+forms = ["variable <name>"]
 slots.name = { type = "text", required = true }
-slots.left = { type = "expression", required = true, assumption = "A10.37" }
-slots.right = { type = "expression", required = true, assumption = "A10.37" }
+slots.start = { type = "expression", required = true, assumption = "A10.41" }
+slots.until = { type = "expression", required = false, assumption = "A10.42" }
+slots.end = { type = "expression", required = false, assumption = "A10.42" }
+phase = 3
+once = false
+tier = "10"
+assumption = "A10.41"
+calls = []
+declares = "variable"
+semantics = """
+Declares an unknown of the `equation` rows that has no place: the atoms of a nucleus in a decay chain, an ionized fraction, the pressure in a star. `start` is its value where the system begins; its unit is the variable's unit. A variable with a rate equation (`X.t = ...` or `X.Y = ...`) starts at that value. A variable with no rate equation is fixed by the algebraic equations or a least value at each moment, and its start is the first guess of Newton's method. A variable that stands only after a dot (`P.r`), or that has an `end` or an `until` and no rate, is the independent variable of an equilibrium system: the system is integrated from its start to its `end`, or to the first zero of its `until` expression, the surface of a star (A10.42).
+"""
+constraints = """
+`until` and `end` belong to the independent variable of an equilibrium system. `end` is in the variable's unit (E441).
+"""
+example = "variable radium\n  start 1\nequation decay radium.t = -radium * log(2) / (1600 * 365.25 * 86400 s)"
+
+[[construct]]
+word = "equation"
+forms = ["equation <name> <left> = <right>", "equation <name> least <term>"]
+slots.name = { type = "text", required = true }
+slots.left = { type = "expression", required = false, assumption = "A10.37" }
+slots.right = { type = "expression", required = false, assumption = "A10.37" }
+slots.term = { type = "expression", required = false, assumption = "A10.43" }
 phase = 3
 once = false
 tier = "10"
 assumption = "A10.37"
 calls = []
 semantics = """
-A law with no action, written as its field equation: `F.t = RIGHT` (first order in time: a diffusion, an advection, a reaction-diffusion rate equation) or `F.t.t = RIGHT` (second order: a telegraph or a damped wave equation). RIGHT is an expression of the fields of the grid, their spatial derivatives of any order (`F.x`, `F.x.x`, `F.x.y`, `F.x.x.x.x`), the place x, y, z and t; in an equation of second order, also the fields' rates `F.t`. The solver discretizes each derivative by its central difference of second order (Fornberg's weights, a mixed derivative the product of its axes'), which makes the fields one system of ordinary equations over the nodes (the method of lines), and steps it by the `theory` row's integrator: classical RK4 where the row names none, or forward Euler. The step is checked against the integrator's stability by the frozen-coefficient von Neumann symbol of the linearized right side, at the start and every 64 steps (A10.38).
+A law with no action, written as its equation. Over the fields of a grid: `F.t = RIGHT` (first order in time: a diffusion, an advection, a reaction-diffusion rate equation) or `F.t.t = RIGHT` (second order: a telegraph or a damped wave equation). RIGHT is an expression of the fields of the grid, their spatial derivatives of any order (`F.x`, `F.x.x`, `F.x.y`, `F.x.x.x.x`), the place x, y, z and t; in an equation of second order, also the fields' rates `F.t`. The solver discretizes each derivative by its central difference of second order (Fornberg's weights, a mixed derivative the product of its axes'), which makes the fields one system of ordinary equations over the nodes (the method of lines), and steps it by the `theory` row's integrator: classical RK4 where the row names none, or forward Euler. The step is checked against the integrator's stability by the frozen-coefficient von Neumann symbol of the linearized right side, at the start and every 64 steps (A10.38).
+
+Over the `variable` rows: `X.t = RIGHT` is a rate equation in time (Bateman's chains, a master equation, Peebles's recombination, Friedmann's expansion); `X.Y = RIGHT`, Y a variable, an equation of equilibrium in Y (hydrostatic balance); any other `LEFT = RIGHT` an algebraic equation, solved at each moment for the variables with no rate (an equation of state, Saha's balance). `equation NAME least F` makes F least over its variables with no rate and no algebraic equation: the free energy F = E - T S of any spectrum. The solver steps the rate equations by the Radau IIA rule with the Jacobian derived symbolically, solves the algebraic ones by Newton's method, and refuses a least value whose Hessian is not positive definite (A10.41 to A10.43).
 """
 constraints = """
-Each field of a world of equations has one equation, and the world holds no density, body or potential (E441 where the left is no field's rate; A10.37 at the build). The two sides are in one unit (E441). A fixed boundary holds every node whose stencil reaches past the end at its start value.
+The two sides are in one unit (E409 over variables, E441 over fields). Over fields: each field of a world of equations has one equation, and the world holds no density, body or potential (A10.37 at the build); a fixed boundary holds every node whose stencil reaches past the end at its start value. Over variables: the variables with no rate are as many as the algebraic equations and the variables of the least values together, and one world has one independent variable, t or one variable (A10.41).
 """
 example = "axes 1\nlet D = 1e-3 m^2/s\ngrid line\n  domain from -1 m to 1 m\n  cells 100\n  section 1 m^2\nfield u on line\n  start exp(-x^2 / (2 * (0.05 m)^2))\nequation heat u.t = D * u.x.x"
 

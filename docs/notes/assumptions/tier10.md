@@ -36,3 +36,6 @@ The assumptions the registries hold for this tier, engine and simulation, writte
 | A10.38 | 10 | engine | The method of lines' step inside its integrator's stability | - |
 | A10.39 | 10 | engine | A Euclidean action sampled by Metropolis's chain from a seed | - |
 | A10.40 | 10 | engine | An ensemble's estimate carries its autocorrelation-aware error | - |
+| A10.41 | 10 | engine | Equations over variables by Radau IIA and Newton's method, their error from two tolerances | - |
+| A10.42 | 10 | engine | An equilibrium system ends at its end or at the zero of its until | - |
+| A10.43 | 10 | engine | A least value is a minimum | - |

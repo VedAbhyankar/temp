@@ -824,6 +824,7 @@ class Scene(
         self._oscillation = oscillation.Oscillation()  # Tier 9: springs, dashpots, drives
         self._lagrangian = generalized.Systems()  # Tier 10: systems in generalized coordinates
         self._field_worlds = {}  # annex C: worlds of fields and bodies from a density (simulation/field_world.py)
+        self._equation_worlds = {}  # annex C: worlds of equations with no action (simulation/equation_world.py)
         self._planet_latitude = None  # A5.30: the planet does not turn unless the scene asks
         self._planet_spins = False  # A5.45: a centred planet turns only when the scene asks
         self._universe = universes.Universe()  # A0.43: the assumptions this scene bends
@@ -3038,6 +3039,20 @@ class Scene(
 
     def field_worlds(self):
         return dict(self._field_worlds)
+
+    def add_equation_system(self, name, system):
+        """A10.41: a world of equations over variables (simulation.equation_world.EquationWorld), its rate equations
+        in t stepped to the scene's time at each step; an equilibrium system is solved when it is built (A10.42)."""
+        from simulation import equation_world
+
+        if name in self._equation_worlds:
+            raise ValueError(f"a world of equations named {name!r} is already in the scene")
+        self._equation_worlds[name] = equation_world.attach(system, self._step_size.value)
+        logger.info("add_equation_system: %s, independent variable %s", name, system.independent)
+        return system
+
+    def equation_worlds(self):
+        return dict(self._equation_worlds)
 
     def set_system_start(self, name, q, q_dot):
         """A10.21: a new start for a system, typed or dragged; its twins move with it."""
@@ -5377,6 +5392,10 @@ class Scene(
                     from simulation import field_world
                     for fw in self._field_worlds.values():
                         field_world.advance(fw, self._time.value)
+                if self._equation_worlds:  # A10.41: each world of equations to the scene's time
+                    from simulation import equation_world
+                    for ew in self._equation_worlds.values():
+                        equation_world.advance(ew, self._time.value)
                 acted = self._action_watch_step(starts) if self._action_watches else []
             if not aristotle:  # A2.3: Aristotle's step bounds its own weight's change
                 self._bound_planet_model(planet_bodies, was, world)

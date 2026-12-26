@@ -110,9 +110,10 @@ Each error prints as `FILE:LINE:FIRST-LAST: error CODE: message.` and a `help:` 
 | E448 | types | 6.5.1 | an adaptive world needs its precision, the share of its quantities the run resolves | write `theory adaptive` with a block `precision 1e-3` |
 | E449 | types | 6.4.3 | a coordinate's rate is not in its start's unit per second | write the start in the coordinate's unit (rad, m) and the rate in that unit per second (rad/s, m/s) |
 | E450 | types | 6.5.1 | a turning frame needs its rate, and a latitude on a planet's ground in three axes | write `rate` in rad/s or name the planet; give the latitude in three axes and leave it out in a plane |
-| E803 | lowering | A15b.5 | the theory T gives no spacetime | write `theory general_relativity` in the `spacetime` block |
-| E804 | lowering | A15b.5 | a source or a geodesic comes before the spacetime | write `spacetime` with `theory general_relativity` before the sources |
+| E803 | lowering | A15b.5 | the theory T gives no spacetime | write `theory general_relativity` (the field equations evolved) or `theory tree` (the known solutions, a limit) |
+| E804 | lowering | A15b.5 | a source or a geodesic comes before the spacetime | write `spacetime` before the sources |
 | E805 | lowering | A15b.5 | a source comes after the metric was made from the sources | write every source before the first reading of a geodesic |
 | E806 | lowering | A15b.5 | a source has a mass that is not positive | give the source a positive mass in kg |
 | E807 | lowering | A15b.5 | the sources give no metric: there is no source, or the field of several sources is too strong | give one source for an exact solution, or sources with \|Phi\|/c^2 at most 0.1 at their surfaces |
 | E808 | lowering | A15b.6 | a start that the metric does not allow: no horizon, a velocity that is not timelike, or no direction | keep a^2 + q^2 at most m^2, a speed below the local speed of light, and a direction that is not zero |
+| E809 | lowering | A15b.5 | the field equations cannot be evolved for this world here: a source with matter the program does not describe, a charge at or past the mass (no horizon), a charged source with spin or test bodies, or a grid past the run's budget | give the sources as black holes (radius 0), or choose `theory tree` for the known solutions and the weak field (a limit with its model error) |
