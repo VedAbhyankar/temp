@@ -785,6 +785,9 @@ def _to_symbolic(tree, world, axes):
         return S.number(float(v.value))
     if "at" in tree:
         return S.variable(FT.COORDS[tree["at"]])
+    if "field" in tree and "dd" in tree:  # A10.37: an equation's spatial derivative of any order
+        from simulation.field_equation import derivative_symbol
+        return S.variable(derivative_symbol(tree["field"], tree["dd"][:axes]))
     if "field" in tree:
         d = tree.get("d")
         name = tree["field"]
@@ -968,7 +971,9 @@ def _record(world):
 
 def attach(world, step):
     """Ready a world for a scene whose step is `step` (s): the leapfrog's stability checked (A10.35), the record
-    begun."""
+    begun. A world with its own clock (simulation/field_equation.py's) readies itself."""
+    if hasattr(world, "attach"):
+        return world.attach(step)
     world.check_step(step)
     world.dt = step
     _start_recording(world)
@@ -977,6 +982,8 @@ def attach(world, step):
 
 def advance(world, t):
     """Step the world to the scene's time t, one step of the scene's size at a time, recording each."""
+    if hasattr(world, "advance"):
+        return world.advance(t)
     while world.t < t - 0.5 * world.dt:
         world.step(world.dt)
         _record(world)
