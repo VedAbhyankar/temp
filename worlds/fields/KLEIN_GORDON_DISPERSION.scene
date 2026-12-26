@@ -1,0 +1,27 @@
+scene "A Klein-Gordon field: its run measures the dispersion relation"
+
+tier 16a
+
+let light = 299792458 m/s
+let mu = 3 1/m
+let kappa = 1 J/m
+
+axes 1
+step 2e-12 s
+
+grid line
+  domain from 0 m to 1 m
+  cells 64
+  boundary periodic
+  section 1 m^2
+field phi on line
+  start cos(2 * pi * x / 1 m) + cos(8 * pi * x / 1 m) + cos(16 * pi * x / 1 m)
+density klein_gordon = 1 / 2 * kappa * (phi.t^2 / light^2 - phi.x^2 - mu^2 * phi^2)
+
+stop at 2e-8 s
+
+ask phi.spectrum
+ask one = light * sqrt((2 * pi / 1 m)^2 + mu^2)
+ask four = light * sqrt((8 * pi / 1 m)^2 + mu^2)
+ask eight = light * sqrt((16 * pi / 1 m)^2 + mu^2)
+ask eight_on_the_grid = light * sqrt((128 / 1 m)^2 * sin(pi / 8 * 1 rad)^2 + mu^2)

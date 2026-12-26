@@ -1,0 +1,51 @@
+scene "Mars in retrograde, 1580"
+  description "The Sun, the Earth-Moon barycentre, Mars and Jupiter under their mutual gravitation from JPL's states of 1 August 1580: Mars's direction seen from the Earth turns back for a stretch, and the run finds the two stations from the sign of the line of sight's turning."
+  no_evidence "a check beside the run: Horizons DE441 gives the stations (the same laws, fitted to observation); Tycho's own record of 1580-81 is in the opposition table"
+
+# Start values: JPL Horizons API 1.2, DE441, vector table, centre 500@0, ecliptic of J2000, TDB,
+# 1580-Aug-01 00:00 (JD 2298365.5), x and y in km and km/s as printed, here in m and m/s.
+# GM: Park et al. 2021 (AJ 161, 105), Table 2. The Earth line is the Earth-Moon barycentre's.
+tier 5
+axes 2
+step 86400 s
+integrator velocity_verlet
+gravitation on
+
+body Sun
+  gm 1.327124400e+20 m^3/s^2
+  place (-230204523.21566802 m, 888353456.1476055 m)
+  velocity (-13.87308653941356 m/s, -1.019100391230335 m/s)
+
+body Earth
+  gm 4.035032356e+14 m^3/s^2
+  place (122350397153.30411 m, -88044257904.73419 m)
+  velocity (16987.00544048848 m/s, 24009.00226151544 m/s)
+
+body Mars
+  gm 4.282837582e+13 m^3/s^2
+  place (206528531351.2942 m, 38382343372.64917 m)
+  velocity (-3344.141816234247 m/s, 25866.7854038117 m/s)
+
+body Jupiter
+  gm 1.267127641e+17 m^3/s^2
+  place (-119640353144.8403 m, -780839753681.6334 m)
+  velocity (12766.08515428714 m/s, -1357.8824381906002 m/s)
+
+stop at 15552000 s
+
+# Mars's ecliptic longitude seen from the Earth (J2000 equinox): it grows, turns back at the first station, falls
+# through opposition, and turns again at the second. The run finds the two stations as the turning points.
+ask first_station_time = (atan2(Mars.y - Earth.y, Mars.x - Earth.x)).time max
+ask first_station_longitude = (atan2(Mars.y - Earth.y, Mars.x - Earth.x)) max
+ask second_station_time = (atan2(Mars.y - Earth.y, Mars.x - Earth.x)).time min
+ask second_station_longitude = (atan2(Mars.y - Earth.y, Mars.x - Earth.x)) min
+
+# The check beside the run. The stations of 11 October and 24 December 1580 (Julian, to the day) and the arc of
+# 17.4 degrees of the retrograde stretch: the figures of the book's Chapter 3 outline, which are the same laws run
+# on DE441 itself; the day is the least count, so each date is its day's noon with half a day each side.
+# 11 October is day 71 from 1 August 00:00, 24 December is day 145.
+let station_1_day = 6177600 s +- 43200 s
+let station_2_day = 12571200 s +- 43200 s
+compare (atan2(Mars.y - Earth.y, Mars.x - Earth.x)).time max with station_1_day as "first station, 11 October 1580 (+- half a day)"
+compare (atan2(Mars.y - Earth.y, Mars.x - Earth.x)).time min with station_2_day as "second station, 24 December 1580 (+- half a day)"
+ask retrograde_arc = ((atan2(Mars.y - Earth.y, Mars.x - Earth.x)) max - (atan2(Mars.y - Earth.y, Mars.x - Earth.x)) min) * 57.29577951308232 as "retrograde arc in degrees (17.4 expected)"

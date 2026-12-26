@@ -1,0 +1,19 @@
+# worlds/book
+
+The worlds of the book's chapters, each written by its laws (`docs/project/GOAL.md`). A world starts from an
+ephemeris (JPL Horizons, DE441; masses of Park et al. 2021) or from the proposition's own numbers, runs through the
+general path, and prints the closed form or the historical figure as a check beside the run, with its source.
+
+| World | Chapter | Check |
+|---|---|---|
+| `ARCHIMEDES_LEVER`, `ARCHIMEDES_LEVER_TIPPED` | Prologue 1 | the law of the lever; the tipped time against the uniform-pull closed form |
+| `INCOMMENSURABLE_LEVER`, `INCOMMENSURABLE_LEVER_RATIONAL` | Prologue 1 | Prop. 7: sqrt(2) kg and 1 kg balance; 1.4142 kg tips at 22.6408 s against the small-angle 22.6428 s |
+| `HALF_MOON` | Prologue 2 | the angle at the Earth at the quarter within 89.84 to 89.87 degrees; Aristarchus' 87 disagrees |
+| `MARS_RETROGRADE_1580` | 3 | stations of 11 October and 24 December 1580, the arc of 17.4 degrees |
+| `VENUS_PHASES_1610` | 4 | diameter 9.7 to 66.0 arcsec, elongation 45 to 47.8 degrees |
+| `MERCURY_TRANSIT_1631` | 4 | the transit of 7 November 1631 |
+| `HUYGENS_*`, `WALLIS_SOFT_BODIES`, `DESCARTES_RULES_BY_CONTACT` | 7 | the collision rules; see each program |
+
+Run one with `python tools/world.py run FILE`; open it in the sandbox with `python tools/world.py open FILE`. The
+answers read `(EXPR) max`, `(EXPR).time min` and `value_at_max(KEY, EXPR)` are the scan of
+`docs/language/specification.md`, rule 6.6.6.

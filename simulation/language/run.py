@@ -80,6 +80,12 @@ def make_calls(form: F.Form, *, scene_factory=Scene) -> Made:
             failed = _failed(scene, names, returned, call, failure, passed, form)
             return Made(scene, names, tuple(returned), failed)
         returned.append(result)
+        if call.method == "add_field_system":  # A10.32: its bodies named as bodies, its fields by name
+            from simulation.field_world import FieldBody
+            for body in result.bodies:
+                names[("body", body.name)] = FieldBody(result, body.name)
+            for comp in result.components:
+                names[("field", comp)] = result
         if call.method == "add_action_system":  # A1: its particles are named as bodies, its coordinates by name
             for part in action_watches.parts(result):
                 names[(part.kind, part.name)] = part

@@ -208,22 +208,68 @@ constraints = """
 example = "body Load\n  mass 1 kg\n  place (0 m, -1 m)\n  velocity (0 m/s, 0 m/s)\nidealization string\n  edge string_mass\n  small 0.05 kg / 1 kg"
 
 # The law rows of the general solver (docs/project/GOAL.md; plans/general_solver_rework.md, stages 3 and 6;
-# specification, annex C). The grammar holds them now; the solver lane builds their lowering. Until then a program that
-# writes one is refused with E224 (rule 6.2.3), not read by a named row in its place.
+# specification, annex C). `grid`, `field` and `density` are built: a density lowers to simulation/field_world.py.
+# `equation` and `euclidean` are refused with E224 (rule 6.2.3) until their lowering lands.
+[[construct]]
+word = "grid"
+forms = ["grid <name>"]
+slots.name = { type = "text", required = true }
+slots.domain = { type = "expression", required = true, assumption = "A10.30" }
+slots.cells = { type = "count", required = true, assumption = "A10.30" }
+slots.boundary = { type = "word: periodic | fixed", required = false, default = "periodic", assumption = "A10.30", words = { periodic = { tier = "10", assumption = "A10.30", engine = "periodic" }, fixed = { tier = "10", assumption = "A10.30", engine = "fixed" } } }
+slots.section = { type = "expression", required = false, assumption = "A10.30" }
+phase = 3
+once = false
+tier = "10"
+assumption = "A10.30"
+calls = []
+declares = "grid"
+semantics = """
+Declares the domain of the fields: `domain from LOW to HIGH`, a length on a line and a vector of lengths on a plane or in space, cut into `cells` equal cells along each axis. `boundary periodic` joins the ends; `boundary fixed` holds the end nodes at their start values. `section` is the area (one axis) or the thickness (two axes) that turns the density's integral over the domain into the world's action, J s: the field is uniform across it (A10.30).
+"""
+constraints = """
+A range has its low end below its high end. `section` is in m^2 on a line and in m on a plane, and a domain of three axes has none (E441).
+"""
+example = "axes 1\ngrid line\n  domain from 0 m to 1 m\n  cells 64\n  boundary periodic\n  section 1 m^2"
+
+[[construct]]
+word = "field"
+forms = ["field <name> on <grid>"]
+slots.name = { type = "text", required = true }
+slots.grid = { type = "ref grid", required = true, assumption = "A10.30" }
+slots.start = { type = "expression", required = true, assumption = "A10.31" }
+slots.rate = { type = "expression", required = false, assumption = "A10.31" }
+phase = 3
+once = false
+tier = "10"
+assumption = "A10.31"
+calls = []
+declares = "field"
+semantics = """
+Declares a real field component on a grid. `start` is its value at t = 0 as an expression of the place x, y, z on the domain; its unit is the field's unit. `rate` is its rate at t = 0, in the start's unit per second; zero where it is not given (rule 6.4.5: any start). A complex field is two components (its real and imaginary parts); a vector field is one component per axis. In a `density`, the field's name is its value, `NAME.t` its rate and `NAME.x`, `NAME.y`, `NAME.z` its derivatives along the axes; in a `potential` or an `interaction` row, `NAME(BODY)` is its value at the body's place (A10.33).
+"""
+constraints = """
+The rate is in the start's unit per second (E449). The start holds no velocity and no body (E442).
+"""
+example = "axes 1\ngrid line\n  domain from 0 m to 1 m\n  cells 64\n  section 1 m^2\nfield phi on line\n  start 1e-3 * cos(2 * pi * x / 1 m)\n  rate 0 1/s"
+
 [[construct]]
 word = "density"
 forms = ["density <name> = <term>"]
 slots.name = { type = "text", required = true }
-slots.term = { type = "expression", required = true, assumption = "A10.1" }
+slots.term = { type = "expression", required = true, assumption = "A10.32" }
 phase = 3
 once = false
 tier = "10"
-assumption = "A10.1"
+assumption = "A10.32"
 calls = []
-built = false
 semantics = """
-A Lagrangian density L(phi, d phi, x, t) of the fields of the world, in J/m^3. The solver derives the field equations by the functional derivative and evolves them on the field's domain (annex C of the specification).
+A Lagrangian density L(f, f.t, f.x, ..., x, t) of the fields of the world, in J/m^3. The solver derives the Euler-Lagrange field equations by the functional derivative (physics/analytical/field_theory.py), discretizes the action on the grid by its variational scheme, and steps the fields with the bodies as one state: Stormer-Verlet where the momenta hold no field and the forces no rate (A10.35), else the implicit midpoint rule; a density of first order in time (Schrodinger's, Dirac's) by the implicit midpoint rule on its symplectic form (annex C of the specification). A `potential` or `interaction` row that reads a field at a body couples the two both ways.
 """
+constraints = """
+The density is in J/m^3 (E441). It is at most quadratic in the rates, with a kinetic matrix that does not depend on the fields; a component with no rate is a constraint and the solver refuses it (FT5): write the density in a gauge without it.
+"""
+example = "axes 1\nlet kappa = 1 J/m\nlet light = 299792458 m/s\ngrid line\n  domain from 0 m to 1 m\n  cells 64\n  section 1 m^2\nfield phi on line\n  start 1e-3 * cos(2 * pi * x / 1 m)\ndensity wave = 1 / 2 * kappa * (phi.t^2 / light^2 - phi.x^2)"
 
 [[construct]]
 word = "equation"
