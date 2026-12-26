@@ -370,7 +370,7 @@ the greatest (`max`) or least (`min`) of the turning points of the expression ov
 step where the readings change from rising to falling (for `max`) or the reverse (for `min`). Around it the run reads the
 expression again at eight points between the neighbouring steps, and a parabola through the best three readings
 gives the moment. `(EXPR).time` is that moment, a time whose range is the width of the finer interval; `(EXPR)` is the
-expression's reading at the best fine point; `value_at_max(KEY, EXPR)` reads EXPR at the moment where KEY turns. A
+expression's reading at that moment; `value_at_max(KEY, EXPR)` reads EXPR at the moment where KEY turns. A
 scan is an estimate (label `estimated`): the run proves no bound on a turning point between its samples. A run
 with no turning point of the kind is E802. The expression has the type of a reading with no moment (E401); a scan
 refuses a reading of an action world (E802), which has no trace. Translation: none; the answer is read from the
