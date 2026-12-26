@@ -1,0 +1,118 @@
+scene "A shell of 42 points pulls as a point outside it, and not at all inside"
+  description "Newton's Propositions 70, 71 and 74 of Book I, on a shell built of points: 42 equal masses at the vertices of a geodesic sphere of radius 1 m, 1e+10 kg in all, held fixed. A body outside at 2 m from the centre, a body inside at 0.5 m, and a twin of the outside body 2 m from a single point of the whole mass, each 1 kg and let go from rest. Every pull is Newton's law between two points, written term by term."
+  no_evidence "a check beside the run: the outside body against its twin (Prop. 71), the inside body against rest (Prop. 70); a shell of points differs from the smooth shell by its first multipole that does not vanish, the sixth for the icosahedron's symmetry"
+
+# Written by tools/book_figures/part1_gravity_shell.py. Each point carries 238095238.095 kg; G M_i = 0.0158911904762 m^3/s^2.
+tier 10
+axes 3
+step 0.01 s
+theory newtonian
+
+let gmi = 0.015891190476190475 m^3/s^2
+let gmall = 0.66743 m^3/s^2
+
+anchor S0
+  place (0.0 m, -0.5257311121191336 m, -0.85065080835204 m)
+anchor S1
+  place (-0.5257311121191336 m, -0.85065080835204 m, 0.0 m)
+anchor S2
+  place (-0.85065080835204 m, 0.0 m, -0.5257311121191336 m)
+anchor S3
+  place (0.0 m, -0.5257311121191336 m, 0.85065080835204 m)
+anchor S4
+  place (-0.5257311121191336 m, 0.85065080835204 m, 0.0 m)
+anchor S5
+  place (0.85065080835204 m, 0.0 m, -0.5257311121191336 m)
+anchor S6
+  place (0.0 m, 0.5257311121191336 m, -0.85065080835204 m)
+anchor S7
+  place (0.5257311121191336 m, -0.85065080835204 m, 0.0 m)
+anchor S8
+  place (-0.85065080835204 m, 0.0 m, 0.5257311121191336 m)
+anchor S9
+  place (0.0 m, 0.5257311121191336 m, 0.85065080835204 m)
+anchor S10
+  place (0.5257311121191336 m, 0.85065080835204 m, 0.0 m)
+anchor S11
+  place (0.85065080835204 m, 0.0 m, 0.5257311121191336 m)
+anchor S12
+  place (-0.3090169943749474 m, -0.8090169943749473 m, -0.5 m)
+anchor S13
+  place (-0.8090169943749473 m, -0.5 m, -0.3090169943749474 m)
+anchor S14
+  place (-0.5 m, -0.3090169943749474 m, -0.8090169943749473 m)
+anchor S15
+  place (0.0 m, -1.0 m, 0.0 m)
+anchor S16
+  place (0.3090169943749474 m, -0.8090169943749473 m, -0.5 m)
+anchor S17
+  place (-0.5 m, 0.3090169943749474 m, -0.8090169943749473 m)
+anchor S18
+  place (0.0 m, 0.0 m, -1.0 m)
+anchor S19
+  place (0.5 m, -0.3090169943749474 m, -0.8090169943749473 m)
+anchor S20
+  place (0.5 m, 0.3090169943749474 m, -0.8090169943749473 m)
+anchor S21
+  place (0.8090169943749473 m, -0.5 m, -0.3090169943749474 m)
+anchor S22
+  place (-1.0 m, 0.0 m, 0.0 m)
+anchor S23
+  place (-0.8090169943749473 m, -0.5 m, 0.3090169943749474 m)
+anchor S24
+  place (-0.3090169943749474 m, -0.8090169943749473 m, 0.5 m)
+anchor S25
+  place (0.3090169943749474 m, -0.8090169943749473 m, 0.5 m)
+anchor S26
+  place (-0.5 m, -0.3090169943749474 m, 0.8090169943749473 m)
+anchor S27
+  place (-0.8090169943749473 m, 0.5 m, -0.3090169943749474 m)
+anchor S28
+  place (-0.3090169943749474 m, 0.8090169943749473 m, -0.5 m)
+anchor S29
+  place (-0.8090169943749473 m, 0.5 m, 0.3090169943749474 m)
+anchor S30
+  place (0.8090169943749473 m, -0.5 m, 0.3090169943749474 m)
+anchor S31
+  place (0.5 m, -0.3090169943749474 m, 0.8090169943749473 m)
+anchor S32
+  place (-0.5 m, 0.3090169943749474 m, 0.8090169943749473 m)
+anchor S33
+  place (0.0 m, 0.0 m, 1.0 m)
+anchor S34
+  place (0.5 m, 0.3090169943749474 m, 0.8090169943749473 m)
+anchor S35
+  place (0.3090169943749474 m, 0.8090169943749473 m, -0.5 m)
+anchor S36
+  place (0.0 m, 1.0 m, 0.0 m)
+anchor S37
+  place (-0.3090169943749474 m, 0.8090169943749473 m, 0.5 m)
+anchor S38
+  place (0.3090169943749474 m, 0.8090169943749473 m, 0.5 m)
+anchor S39
+  place (0.8090169943749473 m, 0.5 m, -0.3090169943749474 m)
+anchor S40
+  place (1.0 m, 0.0 m, 0.0 m)
+anchor S41
+  place (0.8090169943749473 m, 0.5 m, 0.3090169943749474 m)
+anchor Point
+  place (10.0 m, 0.0 m, 0.0 m)
+
+body Outside
+  mass 1 kg
+  place (0.6011734334104011 m, 1.0019557223506685 m, 1.623168270208083 m)
+  velocity (0 m/s, 0 m/s, 0 m/s)
+body Inside
+  mass 1 kg
+  place (0.15029335835260027 m, 0.25048893058766714 m, 0.40579206755202074 m)
+  velocity (0 m/s, 0 m/s, 0 m/s)
+body Twin
+  mass 1 kg
+  place (10.601173433410402 m, 1.0019557223506685 m, 1.623168270208083 m)
+  velocity (0 m/s, 0 m/s, 0 m/s)
+
+potential shell_on_outside = -1 * gmi * 1 kg * (1 / distance(Outside, S0) + 1 / distance(Outside, S1) + 1 / distance(Outside, S2) + 1 / distance(Outside, S3) + 1 / distance(Outside, S4) + 1 / distance(Outside, S5) + 1 / distance(Outside, S6) + 1 / distance(Outside, S7) + 1 / distance(Outside, S8) + 1 / distance(Outside, S9) + 1 / distance(Outside, S10) + 1 / distance(Outside, S11) + 1 / distance(Outside, S12) + 1 / distance(Outside, S13) + 1 / distance(Outside, S14) + 1 / distance(Outside, S15) + 1 / distance(Outside, S16) + 1 / distance(Outside, S17) + 1 / distance(Outside, S18) + 1 / distance(Outside, S19) + 1 / distance(Outside, S20) + 1 / distance(Outside, S21) + 1 / distance(Outside, S22) + 1 / distance(Outside, S23) + 1 / distance(Outside, S24) + 1 / distance(Outside, S25) + 1 / distance(Outside, S26) + 1 / distance(Outside, S27) + 1 / distance(Outside, S28) + 1 / distance(Outside, S29) + 1 / distance(Outside, S30) + 1 / distance(Outside, S31) + 1 / distance(Outside, S32) + 1 / distance(Outside, S33) + 1 / distance(Outside, S34) + 1 / distance(Outside, S35) + 1 / distance(Outside, S36) + 1 / distance(Outside, S37) + 1 / distance(Outside, S38) + 1 / distance(Outside, S39) + 1 / distance(Outside, S40) + 1 / distance(Outside, S41))
+potential shell_on_inside = -1 * gmi * 1 kg * (1 / distance(Inside, S0) + 1 / distance(Inside, S1) + 1 / distance(Inside, S2) + 1 / distance(Inside, S3) + 1 / distance(Inside, S4) + 1 / distance(Inside, S5) + 1 / distance(Inside, S6) + 1 / distance(Inside, S7) + 1 / distance(Inside, S8) + 1 / distance(Inside, S9) + 1 / distance(Inside, S10) + 1 / distance(Inside, S11) + 1 / distance(Inside, S12) + 1 / distance(Inside, S13) + 1 / distance(Inside, S14) + 1 / distance(Inside, S15) + 1 / distance(Inside, S16) + 1 / distance(Inside, S17) + 1 / distance(Inside, S18) + 1 / distance(Inside, S19) + 1 / distance(Inside, S20) + 1 / distance(Inside, S21) + 1 / distance(Inside, S22) + 1 / distance(Inside, S23) + 1 / distance(Inside, S24) + 1 / distance(Inside, S25) + 1 / distance(Inside, S26) + 1 / distance(Inside, S27) + 1 / distance(Inside, S28) + 1 / distance(Inside, S29) + 1 / distance(Inside, S30) + 1 / distance(Inside, S31) + 1 / distance(Inside, S32) + 1 / distance(Inside, S33) + 1 / distance(Inside, S34) + 1 / distance(Inside, S35) + 1 / distance(Inside, S36) + 1 / distance(Inside, S37) + 1 / distance(Inside, S38) + 1 / distance(Inside, S39) + 1 / distance(Inside, S40) + 1 / distance(Inside, S41))
+potential point_on_twin = -1 * gmall * 1 kg / distance(Twin, Point)
+
+stop at 1 s
