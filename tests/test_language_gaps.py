@@ -25,3 +25,34 @@ def test_a_fraction_before_its_unit_is_one_quantity_rule_4_4a():
 def test_a_fraction_numeral_prints_as_it_was_written():
     source = 'scene "s"\n\ntier 1\n\nstep 1 / 6 s\n'
     assert "step 1 / 6 s" in printer.write_program(parser.parse(source), tables.load_constructs())
+
+
+def _run(source: str):
+    """The errors of the check, else the errors of the run, and the run (None where the check refused)."""
+    from simulation.language import pipeline
+    from simulation.language import run as language_run
+    checked = pipeline.check(source, file="gap.scene")
+    if checked.errors or checked.form is None:
+        return list(checked.errors), None
+    result = language_run.run(checked.form)
+    return list(result.errors or ()), result
+
+
+ACTION_HEAD = 'scene "s"\n\ntier 10\n\naxes 2\nstep 0.002 s\nplanet earth\ntheory newtonian\n\n'
+
+
+def test_a_body_named_with_a_space_is_reached_by_a_line_of_an_action_world_rule_6_2_3b():
+    source = ACTION_HEAD + ('coordinate along\n  start 0 m\n  rate 0 m/s\nbody "The ball"\n  mass 0.05 kg\n'
+                            '  place = (along, -along * 0.1)\n\nwatch far: "The ball".x reaches 0.1 m\n\nstop at 1 s\n')
+    found, result = _run(source)
+    assert not found and result.ok, found
+
+
+def test_a_prescribed_place_needs_no_mass_and_a_coordinate_place_does_rule_6_2_3a():
+    free = ACTION_HEAD + ('body Ship\n  place = (3 m/s * t, 0 m)\nbody Stone\n  mass 0.2 kg\n  place (0 m, 10 m)\n'
+                          '  velocity (3 m/s, 0 m/s)\n\nwatch deck: Stone.y reaches 0 m\n\nstop at 1.5 s\n')
+    found, result = _run(free)
+    assert not found and result.ok, found
+    held = ACTION_HEAD + ('coordinate along\n  start 0 m\n  rate 0 m/s\nbody Ball\n  place = (along, -along * 0.1)\n\n'
+                          'stop at 1 s\n')
+    assert [e.code for e in _run(held)[0]] == ["E605"]

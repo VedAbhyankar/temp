@@ -236,6 +236,15 @@ its default from the table, and each default cites its assumption. A setting is 
 line once (E607). A body cannot have two slots that state one thing two ways, such as `acceleration` and `mass`
 (E423).
 
+6.2.3a A prescribed place needs no mass. A `particle` whose place is a line `place = (… t …)` that names no coordinate
+and no other body moves on its given path: its mass enters nothing that the run solves for, so the mass is not
+required (`body Ship` with `place = (3 m/s * t, 0 m)` alone). With no mass stated it has the mass 0 kg: no kinetic
+term, no pull on the other particles and no pull on it. A `place =` that names a coordinate or a body moves with the
+system, and its mass enters the kinetic energy, so the mass is required there (E605).
+
+6.2.3b A name is one name, quoted or bare (S2). A line of an action world reaches a body named with a space by its
+quoted name: `body "The ball"` is read by `watch far: "The ball".x reaches 0.1 m`.
+
 6.2.4 One vocabulary. A word of the language has one meaning and one dimension in each kind:
 
 | Word | Meaning | Type |
