@@ -362,3 +362,32 @@ def shell_points():
         body.append(text(470, y + 32, f"inside moved {d['Inside']['moved_m'] * 1000:.2f} mm", "start", BLUE, 11))
         y += 58
     return svg(680, 350, "A shell of 162 points, and the bodies outside and inside it", "".join(body))
+
+
+def fall_1679():
+    """HOOKE_NEWTON_FALL_1679: the two balls let go from the tower, drawn among the stars over the whole run, the Earth's
+    surface a circle. Left, the ball that meets no resistance: Prop. 10's ellipse about the centre, its far points
+    alternately at the tower and at the antipode. Right, the resisted ball: the swing dies, a spiral toward the centre.
+    The tower's place after one period of the free ball, turned 21.1 degrees east, is marked on the left."""
+    data = runs()["HOOKE_NEWTON_FALL_1679"]
+    radius = 6371008.8
+    turn = math.radians(data["closed_form"]["tower_turn_in_period_deg"])
+    body = []
+    for name, x0, ink, title in (("Free", 160, BLUE, "no resistance: an ellipse about the centre"),
+                                 ("Resisted", 460, PINK, "a resisting Earth: a spiral to the centre")):
+        to = _plane(x0, 175, 130 / radius)
+        body.append(_path([to(radius * math.cos(math.radians(t)), radius * math.sin(math.radians(t)))
+                           for t in range(0, 361, 3)], "ink-3", 1.0, "4 3"))
+        p = data["bodies"][name]["path"]
+        body.append(_path([to(x, y) for x, y in zip(p["x"], p["y"])], ink, 1.3))
+        cx, cy = to(0, 0)
+        body.append(_dot(cx, cy, 2.6))
+        tx, ty = to(radius, 0)
+        body.append(segment(tx, ty, tx + 9, ty, "ink", 2.4))
+        body.append(text(tx + 12, ty + 4, "tower", "start", "ink", 10))
+        if name == "Free":
+            ax, ay = to(radius * math.cos(turn), radius * math.sin(turn))
+            body.append(_dot(ax, ay, 2.6, AMBER))
+            body.append(text(ax + 6, ay - 6, "tower after one period", "start", AMBER, 10))
+        body.append(text(x0, 335, title, "middle", "ink-2", 11))
+    return svg(640, 350, "A ball let fall through a turning Earth, with and without resistance", "".join(body))
