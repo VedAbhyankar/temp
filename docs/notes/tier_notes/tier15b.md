@@ -239,9 +239,15 @@ emitted equations, with their step-doubling or tolerance estimates.
 
 ### In the language
 
+The `spacetime` row's default, `theory general_relativity`, is the general solver: Einstein's equations evolved
+from the sources (Tier 15d, `simulation/spacetime_evolved.py`). The tree of known solutions below is the opt-in
+limit `theory tree`, which a program names. Mercury's orbit is a world for the tree: the Sun's horizon radius is
+2.95 km and the orbit 4.6e10 m, a ratio of 1.6e7 that no grid here spans, so the solver refuses it (E809) and names
+the limit.
+
 ```
 spacetime "Solar system"
-  theory general_relativity
+  theory tree
 
 source Sun
   mass 1.98847e30 kg
@@ -260,6 +266,16 @@ light_ray Starlight
 The compiler infers Schwarzschild's metric in Kerr-Schild coordinates and derives Hamilton's equations. It emits them
 as C, and steps them by Dormand-Prince 5(4). After 7.6e6 s, Mercury is at x = 4.6001196e10 m. After 600 s, the ray
 has v_y = -2545.33 m/s, a turn of 1.7513" so far.
+
+### The default: the field equations evolved
+
+`tests/language/corpus/tier15d/TWO_HOLES_FROM_THE_MASSES.scene` gives two masses of 2.98e31 kg at rest 265.8 km apart
+and a probe at rest 531.6 km out on the same axis, with no `theory` line. The run's length unit is
+L = G M / c^2 = 44.26 km. The compiler builds the punctures (Brill-Lindquist data, an exact solution of the
+constraints), detects the axis, and evolves the BSSN equations on an axisymmetric grid of finest spacing m / 6. After
+1e-3 s the right hole's coordinate place is z = 128.8 km (from 132.9 km) and the probe has fallen to 525.96 km at
+1.09e7 m/s. These are coordinate figures of the moving-puncture gauge, labelled estimates (the grid's truncation);
+the equations move the holes; no metric is chosen.
 
 ### A black hole from raw geodesics
 

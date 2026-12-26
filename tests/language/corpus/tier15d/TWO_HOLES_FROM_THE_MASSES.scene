@@ -1,0 +1,28 @@
+scene "Two black holes from their masses: the field equations evolved, the holes fall together, a probe falls in"
+  description "The program gives two masses at rest and a probe. The default solver evolves Einstein's equations from them (BSSN, moving punctures): the holes move by the equations, not by a chosen metric, and the probe is a body of negligible mass on the evolving grid."
+  view solid
+
+tier 15b
+
+axes 3
+step 1.0e-5 s
+
+spacetime "Two holes"
+
+source Left
+  mass 2.98e31 kg
+  place (0 m, 0 m, -132900 m)
+
+source Right
+  mass 2.98e31 kg
+  place (0 m, 0 m, 132900 m)
+
+geodesic Probe
+  place (0 m, 0 m, 531600 m)
+  velocity (0 m/s, 0 m/s, 0 m/s)
+
+stop at 1.0e-3 s
+
+ask Right.z at 1.0e-3 s
+ask Probe.z at 1.0e-3 s
+ask Probe.v at 1.0e-3 s

@@ -215,3 +215,27 @@ dimension = {}
 angle = 0
 tier = "10"
 source = "simulation/field_ensemble.py:FieldEnsemble.reading (the two-point function G(r) = < f(x) f(x + r e_k) > over the sites and axes, r = 0 to cells / 2, each with its statistical error, in the unit squared (A10.40; the dimension listed is that of a dimensionless field))"
+
+# ---- a variable of the equation row (annex C): its value at the stop, or at the end of an equilibrium ---------------
+
+[[reading]]
+owner = "variable"
+member = "value"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/equation_world.py:EquationWorld.quantity (the variable at the stop, in the unit of its start; for an equilibrium system, at its end)"
+
+# ---- a gauge field of a lattice gauge action (annex C.6): the mean plaquette of the ensemble -------------------------
+
+[[reading]]
+owner = "field"
+member = "plaquette"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/gauge_ensemble.py:GaugeEnsemble.reading (the mean of Re tr U_p / n over the plaquettes and the measured sweeps, with its statistical error, A10.40)"

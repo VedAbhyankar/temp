@@ -1,0 +1,26 @@
+scene "Two-dimensional U(1) lattice gauge theory: the mean plaquette against I1(beta) / I0(beta)"
+
+tier 10
+
+let beta = 2
+let bessel_ratio = 0.6977746579640081
+
+axes 2
+step 1 s
+
+grid lattice
+  domain from (0 m, 0 m) to (12 m, 12 m)
+  cells 12
+  boundary periodic
+  section 1 m
+gauge theta on lattice
+  group u1
+euclidean wilson = beta * (1 - theta.plaquette) / (1 m^3)
+  sweeps 1000
+  thermalise 100
+  seed 1
+
+stop at 1 s
+
+ask theta.plaquette
+ask bessel_ratio

@@ -375,9 +375,14 @@ written from its laws, the closed form and the historical figure beside the run:
 - NEWTON_PENDULUMS_BOOK_III (runs): wood, gold, and gold with its weight 10⁻³ above its matter, on threads of 11 feet
   with an equal air drag; wood and gold keep one period, 3.672 127 s, to 2 × 10⁻⁹ s; the bent gold gains 1.8347 ms a
   going and returning, half a period in 61 minutes, Newton's thousandth.
-- NEWTON_COLLISION_PENDULUMS, NEWTON_COLLISION_PENDULUMS_MEETING (runs): balls of wool on threads of 10 feet with a
-  contact spring and friction, the air, and a lone ball for Newton's fourth part of RV; 9 against 0 and 12 against 6,
-  read by the chords as Newton read them.
+- NEWTON_COLLISION_PENDULUMS, NEWTON_COLLISION_PENDULUMS_MEETING (runs, 2026-12-27): balls of wool on threads of 10
+  feet with a contact spring and friction, the air, and a lone ball for Newton's fourth part of RV; 1.995 and 7.006
+  parts against Newton's 2 and 7, −2.090 and 7.981 against −2 and 8; read by the chords, 2.23 and 7.08, inside his 3
+  inches. Run by the emitted Runge–Kutta step on doubles (`tools/book_figures/emitted_runs.py`): the enclosed run
+  stops in the stiff contact.
+- TWO_GLOBES, TWO_GLOBES_TURNING (runs, 2026-12-27): the two globes of the scholium to the definitions, a cord of
+  10 000 N/m turning at 1 and 2 rad/s; the stretch 5.000 25 × 10⁻⁵ m and 2.000 40 × 10⁻⁴ m against
+  m ω² L/(2k − m ω²); in axes turning with the pair the globes stay at rest to 6 × 10⁻¹⁶ m.
 - TURNTABLE_FREE_PUCKS (runs): two free pucks in axes that turn at 33⅓ turns a minute (`frame turning`); the one let
   go on the table runs straight among the stars to 2 × 10⁻¹⁴ m, r₀√(1 + ω²t²).
 - NEWTON_BUCKET (needed): the vessel of the scholium to the definitions, water whose free surface the run finds,
@@ -402,8 +407,11 @@ Primitives the chapter's worlds needed and the language lacks (found 2026-12-26)
 - A gravitational mass apart from the inertial mass has no slot; the pendulum world writes it into the potential.
 - A body cannot be held and let go at a later time (a pendulum released after another); the meeting world starts the
   struck ball part way up its swing, its state found from the elliptic integral.
-- A world of three angles with a contact steps at about 90 ms a step by the fourth-order Runge–Kutta rule; 15 000 steps
-  take over twenty minutes.
+- A world of three angles with a contact steps at about 90 ms a step by the fourth-order Runge–Kutta rule on the
+  reference engine; the emitted step does it in 0.2 s for 30 000 steps, but its run in intervals widens through the
+  stiff contact (and through a stiff cord turning, TWO_GLOBES) until a root of a range below zero stops it.
+- `frame turning` is not emitted (NotEmitted "the term turning frame"); TURNTABLE_FREE_PUCKS and TWO_GLOBES_TURNING
+  run on the reference engine.
 
 ### 10. Universal gravitation
 
@@ -430,8 +438,13 @@ figures `tools/book_figures/part1_gravity.py`, from runs reduced by `part1_gravi
   1.33 m.
 - PROP1_IMPULSES (needed): Newton's polygon as a world of impulses toward a centre at equal times, its triangles
   equal, and the polygon tending to the orbit of the continuous pull as the impulses grow more frequent.
-- HOOKE_NEWTON_FALL_1679 (needed, historical apparatus): a body let fall from a tower on the turning Earth, through
-  an Earth that offers no resistance and through one that resists; Newton's spiral, Hooke's "elleipse".
+- HOOKE_NEWTON_FALL_1679 (runs, 2026-12-27): a body let fall from a tower on the equator through a uniform Earth
+  that offers no resistance, and through one that resists; within 3.5 m of Prop. 10's ellipse about the centre
+  through the first turn, nearest 374 km from the centre, back after 5060.8 s; the resisted body's far points on
+  R e^{−kt/2m} to 0.03 per cent, Newton's spiral.
+- NEWTONS_MOUNTAIN (written, not yet in the text): the Earth and eight shots of 1 kg from a mountain 5 km high, from
+  100.8 m/s to 1.01 times the speed of escape, every pull a term −GMm/r; the emitted step runs it in about 80 s.
+  The figure of *De motu corporum liber secundus* (the System of the World) belongs with Prop. 1 or the Moon test.
 - JUPITER_MOONS_THIRD_LAW (needed): Book III, Phenomenon I, the four Galilean moons under Jupiter's pull beside
   Newton's table of their periods and distances.
 - EARTH_FIGURE_230_229 (needed): a turning, self-gravitating uniform fluid Earth relaxed to its figure, beside

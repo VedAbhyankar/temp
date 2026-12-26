@@ -368,6 +368,7 @@ def libration_numbers():
 from book_figures.part1_gravity import (  # noqa: E402,F401
     apse_rosette,
     central_orbits,
+    fall_1679,
     moon_month,
     prop1_polygon,
     prop6_measure,

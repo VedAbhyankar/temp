@@ -1,0 +1,29 @@
+scene "Eddington's standard model: the polytrope n = 3"
+  description "Lane and Emden's equation of hydrostatic balance for a gas ball with P = K rho^(4/3), in Emden's units, from the centre to the surface where theta reaches zero: xi_1 = 6.896849 and a centre 54.1825 times the mean density. With the Sun's mass and radius, the centre is 76 g/cm^3 against the standard solar model's 152.7."
+
+tier 19
+
+let xi0 = 1e-4
+let big_g = 6.67430e-11 N m^2/kg^2
+let sun_gm = 1.3271244e20 m^3/s^2
+let sun_radius = 6.957e8 m
+
+model error "the polytrope n = 3" 1e5 kg/m^3 by "sourced estimate" from "the standard solar model's centre against the polytrope's, Bahcall, Pinsonneault and Basu 2001, Table 5: the opacity and the composition gradient make the core denser than any one polytrope"
+
+variable xi
+  start xi0
+  until theta
+  # the series about the centre, theta = 1 - xi^2 / 6 + n xi^4 / 120: the start's model error is 3 xi0^4 / 120
+variable theta
+  start 1 - xi0^2 / 6
+variable slope
+  start -xi0 / 3
+equation dtheta theta.xi = slope
+equation dslope slope.xi = -theta^3 - 2 * slope / xi
+
+stop at 1 s
+
+ask surface = xi.value
+ask concentration = -xi.value / (3 * slope.value)
+ask centre = -xi.value / (3 * slope.value) * 3 * sun_gm / big_g / (4 * pi * sun_radius^3)
+evidence "The Sun's centre": -xi.value / (3 * slope.value) * 3 * sun_gm / big_g / (4 * pi * sun_radius^3) against dataset SUN "central density" with model "the polytrope n = 3"

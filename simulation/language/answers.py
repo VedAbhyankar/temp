@@ -169,6 +169,11 @@ def _value(run, question):
     if kind in ("arith", "negate", "power", "call"):
         return _expression(run, question)
     label = "estimated" if readings.world_estimate(run.scene) is not None else "proven"
+    if kind == "variable":  # annex C: a variable at the stop, an estimate (A10.41)
+        world = run.names.get(("variable", args["variable"].name))
+        if world is None:
+            raise _Cannot(f"there is no variable {args['variable'].name!r} in the run")
+        return world.quantity(args["variable"].name), "estimated"
     if kind == "field":  # annex C: a field's reading of the run, an estimate (A10.36)
         return _field_reading(run, args["field"].name, args["reading"].word), "estimated"
     if getattr(run.names.get(("body", getattr(args.get("body"), "name", None))), "field_trace", None) is not None:
@@ -190,8 +195,9 @@ def _value(run, question):
         found = run.names.get(("body", of.body)) or run.names.get(("coordinate", of.body))
         if hasattr(found, "coordinate") and isinstance(getattr(found, "system", None), str):
             label = "estimated"  # an action world's state between its steps: Hermite's interpolant (rule 6.6.3a)
-        if getattr(getattr(found, "path", None), "kind", "") == "geodesic":
-            label = "estimated"  # a geodesic of Tier 15b: Dormand-Prince at its tolerance, no enclosure (A15b.5)
+        if getattr(getattr(found, "path", None), "kind", "") in ("geodesic", "evolved"):
+            label = "estimated"  # a geodesic of Tier 15b (Dormand-Prince at its tolerance) or a body of the evolved
+            # field equations (the grid's truncation): no enclosure (A15b.5)
         moment = args["time"]
         if isinstance(moment, F.Question):  # rule 6.6.3b: a moment read from the run, answered first
             moment, moment_label = _value(run, moment)

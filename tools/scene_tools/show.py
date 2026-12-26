@@ -178,7 +178,7 @@ def _evidence_row(label, answer) -> tuple:
             _measured(m.value, sigma), num(sigma.value) if sigma is not None else "-",
             num(c.separation) if c.separation is not None else "-",
             num(model.size.value) if model is not None else "-",
-            num(c.combined.value) if model is not None else "-", label)
+            num(c.combined.value) if model is not None and c.combined is not None else "-", label)
 
 
 def _measured(value, sigma) -> str:

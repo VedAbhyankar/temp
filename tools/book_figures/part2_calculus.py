@@ -317,35 +317,26 @@ def newton_numbers():
 # --- the cycloid against its neighbours ------------------------------------------------------------------
 
 
-def _fit_parabola(points):
-    """Least squares t = c0 + c1 e + c2 e² through (e, t) points, by the normal equations (3 × 3, Cramer)."""
-    s = [sum(e ** k for e, _ in points) for k in range(5)]
-    r = [sum(t * e ** k for e, t in points) for k in range(3)]
-    m = [[s[0], s[1], s[2]], [s[1], s[2], s[3]], [s[2], s[3], s[4]]]
-
-    def det(a):
-        return (a[0][0] * (a[1][1] * a[2][2] - a[1][2] * a[2][1]) - a[0][1] * (a[1][0] * a[2][2] - a[1][2] * a[2][0])
-                + a[0][2] * (a[1][0] * a[2][1] - a[1][1] * a[2][0]))
-
-    d = det(m)
-    out = []
-    for k in range(3):
-        mk = [row[:] for row in m]
-        for i in range(3):
-            mk[i][k] = r[i]
-        out.append(det(mk) / d)
-    return out
-
-
 def family_numbers():
+    """The five times to B, and the quartic through them: the excess over the cycloid's time is c1 e + c2 e² + c3 e³
+    + c4 e⁴, its odd part from the pairs ±0.1 m and ±0.2 m, its even part likewise."""
     rows = runs()["BRACHISTOCHRONE_FAMILY"]["rows"]
     points = sorted((r["bend"], r["at_B"]) for r in rows.values())
-    return {"points": points, "fit": _fit_parabola(points), "closed_form": rows["middle"]["closed_form"]}
+    t = dict(points)
+    middle = t[0.0]
+    odd1, odd2 = (t[0.1] - t[-0.1]) / 2, (t[0.2] - t[-0.2]) / 2
+    even1, even2 = (t[0.1] + t[-0.1]) / 2 - middle, (t[0.2] + t[-0.2]) / 2 - middle
+    c3 = (odd2 - 2 * odd1) / (0.008 - 0.002)
+    c1 = (odd1 - 0.001 * c3) / 0.1
+    c4 = (even2 - 4 * even1) / (0.0016 - 0.0004)
+    c2 = (even1 - 0.0001 * c4) / 0.01
+    return {"points": points, "middle": middle, "coefficients": (c1, c2, c3, c4), "odd": (odd1, odd2),
+            "even": (even1, even2), "closed_form": rows["middle"]["closed_form"]}
 
 
 def family():
     """Left: the cycloid and the four wires bent from it by e (φ/φ_B)² (1 − φ/φ_B). Right: each bead's time to B
-    against e, from the run, with the parabola fitted to the five times."""
+    less the cycloid's, against e, from the run, with the quartic through the five times."""
     race = runs()["BRACHISTOCHRONE"]
     a, theta_b = race["a"], race["theta_B"]
     numbers = family_numbers()
@@ -359,10 +350,13 @@ def family():
             u = p / theta_b
             points.append((a * (p - math.sin(p)), 2.0 - a * (1 - math.cos(p)) + bend * u * u * (1 - u)))
         body.append(line(frame, points, ink, 1.8 if bend == 0 else 1.3))
-    plot = Frame(380, 30, 190, 250, (-0.25, 0.25), (0.582, 0.5875))
-    body.append(plot.axes(ticks(-0.2, 0.2, 0.1), ticks(0.583, 0.587, 0.001, digits=3), "bend e (m)", "time to B (s)"))
-    c0, c1, c2 = numbers["fit"]
-    body.append(line(plot, [(e / 100, c0 + c1 * e / 100 + c2 * (e / 100) ** 2) for e in range(-24, 25)], "ink-3", 1.0))
+    plot = Frame(380, 30, 190, 250, (-0.25, 0.25), (-0.02, 0.38))
+    body.append(plot.axes(ticks(-0.2, 0.2, 0.1), ticks(0, 0.35, 0.05, digits=2), "bend e (m)",
+                          "time to B less the cycloid's (ms)"))
+    c1, c2, c3, c4 = numbers["coefficients"]
+    middle = numbers["middle"]
+    body.append(line(plot, [(e / 100, 1e3 * (c1 * e / 100 + c2 * (e / 100) ** 2 + c3 * (e / 100) ** 3
+                                             + c4 * (e / 100) ** 4)) for e in range(-21, 22)], "ink-3", 1.0))
     for e, t in numbers["points"]:
-        body.append(dots(plot, [(e, t)], inks[round(e, 1)], 4))
+        body.append(dots(plot, [(e, 1e3 * (t - middle))], inks[round(e, 1)], 4))
     return svg(600, 330, "The cycloid and four neighbours, and the time on each against the bend", "".join(body))

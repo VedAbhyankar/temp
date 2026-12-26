@@ -552,6 +552,9 @@ class _Lowering:
         name = primary.name.text
         if self._is_watch(name):
             return self._occurrence(name, steps, span, sample)
+        if self._is_row(name, "variable") and sample is None:  # annex C: a variable's value at the stop
+            return F.Question("variable", span, None, {"variable": F.Reference("variable", name),
+                                                       "reading": F.Word(steps[0].text)})
         if self._is_field(name) and sample is None:  # annex C: a field's reading of the run
             return F.Question("field", span, None, {"field": F.Reference("field", name),
                                                     "reading": F.Word(steps[0].text)})
@@ -594,9 +597,13 @@ class _Lowering:
 
     def _is_field(self, name) -> bool:
         """Whether a name is a `field` row's (annex C)."""
+        return self._is_row(name, "field") or self._is_row(name, "gauge")
+
+    def _is_row(self, name, word) -> bool:
+        """Whether a name is the name of a row of the word (annex C: `field`, `variable`)."""
         for st in self.statements:
             alt = st.alternative
-            if isinstance(alt, S.Construct) and alt.word.text == "field":
+            if isinstance(alt, S.Construct) and alt.word.text == word:
                 first = next((i for i in alt.phrase.items if i.word is not None), None)
                 if first is not None and first.word.text == name:
                     return True
