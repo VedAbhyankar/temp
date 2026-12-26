@@ -1,0 +1,23 @@
+scene "Euler's step halved: the ball in air stepped at 0.04, 0.02 and 0.01 s"
+  description "The ball of PROJECTILE_WITH_DRAG alone: a lead ball 0.01905 m across and 0.0410 kg, launched at 100 m/s and 45 degrees into air that resists it with -k |v| v, k = 1/2 rho C_d A, in the Earth's pull from the planet's mass. The reduction steps it by Euler's rule of 1768 at the step written here, at half of it and at a quarter of it, and once by the fourth-order Runge-Kutta rule at 0.001 s as the reference; the landing point's error halves with the step, and the order of the rule is read from the three runs."
+  no_evidence "a method case: the world is PROJECTILE_WITH_DRAG's ball, the error studied is the rule's; the language cannot yet name the rule of an action world, so the reduction chooses it per system"
+  view plane
+
+tier 10
+
+axes 2
+step 0.04 s
+planet earth
+theory newtonian
+
+let resist = 1 / 2 * 1.204 kg/m^3 * 0.47 * pi * (0.009525 m)^2
+
+body Ball
+  mass 0.0410 kg
+  place (0 m, 0 m)
+  velocity (70.71067811865476 m/s, 70.71067811865476 m/s)
+dissipation air = resist / 3 * norm(Ball.v)^3
+
+watch land: Ball.y reaches 0 m
+
+stop at 12 s

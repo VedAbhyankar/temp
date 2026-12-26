@@ -1,0 +1,37 @@
+scene "The Moon test: the Moon's fall in a minute and an apple's in a second"
+  description "The Sun, the Earth and the Moon under their mutual gravitation from JPL's states of 7 January 1610, and an apple let go from rest at the Earth's mean radius, 6371.0088 km from its centre, on the side away from the Sun. The run gives the apple's fall in its first second and the Moon's fall from the line of its motion in its first second and its first minute; Newton's Proposition IV of Book III sets the Moon's fall in a minute beside the fall of a stone at the ground in a second."
+  no_evidence "a check beside the run: the ratio of the apple's fall to the Moon's fall in the same time against the square of the ratio of their distances from the Earth's centre; Huygens's fall in a second at Paris, 15 Paris feet 1 inch 1 7/9 lines (Principia, Book III, Prop. IV), against the apple's"
+
+# Start values: JPL Horizons API 1.2, DE441, vector table, centre 500@0, ecliptic of J2000, TDB, 1610-Jan-07 00:00
+# (JD 2309106.5): the Sun (10), the Earth's centre (399) and the Moon (301), as printed in worlds/book/HALF_MOON.scene.
+# Here every place is taken from the Earth's centre and every velocity from the Earth's velocity at the start: a shift
+# of origin and a uniform motion added to every body, which leave the law of motion as it is (the Laws, Cor. V) and keep
+# the numbers small enough that a millimetre of fall is not lost in the rounding of a place 1.5e11 m from the origin.
+# Masses: GM of Park et al. 2021 (AJ 161, 105), Table 2 (Sun 1.327124400e20, Earth 3.986004355e14, Moon
+# 4.902800118e12 m^3/s^2), divided by the G of CODATA 2018, 6.6743e-11 m^3/(kg s^2), the G the action carries.
+# The Earth is a sphere that pulls as a point (Book I, Prop. 74; worlds/book/SHELL_ATTRACTS_AS_POINT_*), and it does
+# not turn: the turning takes 0.0147 m/s^2 off the pull at Paris (Chapter 8), 0.15 per cent.
+tier 10
+axes 3
+step 0.05 s
+theory newtonian
+gravitation on
+
+body Sun
+  mass 1.988409870698051e30 kg
+  place (55417913547.763794 m, -136272149773.95724 m, -117730975.72278324 m)
+  velocity (28074.475472863032 m/s, 11325.65325618841 m/s, 12.898383689576185 m/s)
+body Earth
+  mass 5.972168399682365e24 kg
+  place (0 m, 0 m, 0 m)
+  velocity (0 m/s, 0 m/s, 0 m/s)
+body Moon
+  mass 7.345789248310685e22 kg
+  place (78254404.02628326 m, 353943726.7073059 m, -19173692.707143694 m)
+  velocity (-1055.2574671513394 m/s, 230.95214549972843 m/s, 81.72253067815305 m/s)
+body Apple
+  mass 0.1 kg
+  place (-2400032.520347302 m, 5901658.329183578 m, 5098.679331248482 m)
+  velocity (0 m/s, 0 m/s, 0 m/s)
+
+stop at 60 s

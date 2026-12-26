@@ -86,7 +86,7 @@ def make_calls(form: F.Form, *, scene_factory=Scene) -> Made:
                 names[("body", body.name)] = FieldBody(result, body.name)
             for comp in result.components:
                 names[("field", comp)] = result
-        if call.method == "add_equation_system":  # A10.37: its variables by name
+        if call.method == "add_equation_system":  # A10.41: its variables by name
             for name in result.vars:
                 names[("variable", name)] = result
         if call.method == "add_action_system":  # A1: its particles are named as bodies, its coordinates by name

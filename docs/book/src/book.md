@@ -42,25 +42,25 @@ The heavens put into geometry, and then the motions on the Earth: the wandering 
 - Chapter 3. The heavens before the telescope
 - Chapter 4. Kepler's orbits and Galileo's telescope
 - Chapter 5. Falling
-- Interlude A. How a computer adds
+- Interlude A. Numbers in a machine
 - Chapter 6. Space and projectiles
 - Chapter 7. Collisions and the quantity of motion
 - Chapter 8. Circular motion and the pendulum
+- Chapter 9. Newton's laws
+- Chapter 10. Universal gravitation
 
-## Part III. The heavens
+## Part II. Mechanics becomes analytical
 
-One law for the apple and the Moon, and what it takes to follow an orbit for a long time.
+The calculus of Newton, Leibniz and the Bernoullis, and the equation of motion Euler wrote with it for any body in three dimensions, stepped by his own rule.
 
-- Chapter 9. Fields and potentials
-- Interlude B. Truncation, rounding and the declared error
+- Chapter 11. The calculus
+- Chapter 12. The equation of motion
+- Interlude B. Stepping a law
 
 ## Part IV. Bodies with extent
 
 Bodies that turn, touch and rest on one another.
 
-- Chapter 10. Rotation
-- Chapter 11. Contact
-- Chapter 12. Constraint and friction
 - Interlude C. Solving many contacts at once
 
 ## Part V. Vibration and waves

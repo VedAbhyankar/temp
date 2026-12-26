@@ -69,7 +69,7 @@ which differs from the energy T + U = T₂ + T₀ + U by 2T₀. L holds no t, si
 
 ## Every symmetry keeps a quantity {#sec:noether}
 
-The chapter on work and energy found that the energy is kept when the laws do not change with time, the chapter on momentum that the momentum is kept when they do not change from place to place, and {{ref:ch:10}} that the angular momentum is kept when they do not change with direction. Each argument there was made for its own case. Lagrange's form makes them one theorem.
+The chapter on work and energy found that the energy is kept when the laws do not change with time, the chapter on momentum that the momentum is kept when they do not change from place to place, and the study of rotation that the angular momentum is kept when they do not change with direction. Each argument there was made for its own case. Lagrange's form makes them one theorem.
 
 Let a family of changes of the coordinates, q → G_ε(q), depend on a parameter ε, with G₀ the identity, and let δq = ∂G_ε/∂ε at ε = 0 be the direction of the change. Suppose L is unchanged by the family to first order in ε, or changes by the rate of a function F(q, t) alone: δL = dF/dt. Along a motion, by the Euler-Lagrange equation ∂L/∂q = ṗ,
 

@@ -1,0 +1,33 @@
+scene "A pinned string at room temperature: its thermal fluctuations sampled from exp(-E / k T)"
+
+tier 12
+
+let thermal = 1.380649e-23 J/K * 300 K
+let tension = 1e-12 N
+let pin = 2500 N/m^2
+let spacing = 10e-9 m
+let c2 = 1 + pin * spacing^2 / (2 * tension)
+let q = c2 + sqrt(c2^2 - 1)
+
+axes 1
+step 1 s
+
+grid line
+  domain from 0 m to 640e-9 m
+  cells 64
+  boundary periodic
+  section 1 m^2
+field y on line
+  start 0 m
+euclidean string = (tension / 2 * y.x^2 + pin / 2 * y^2) / (thermal * 1 m^2)
+  sweeps 100000
+  thermalise 5000
+  seed 1
+
+stop at 1 s
+
+ask y.action
+ask y.square
+ask equipartition = 64 / 2
+ask lattice = thermal * spacing / tension / (2 * sqrt(c2^2 - 1)) * (q^64 + 1) / (q^64 - 1)
+ask continuum = thermal / (2 * sqrt(tension * pin))

@@ -1,0 +1,27 @@
+scene "A string in a viscous medium: the telegraph equation, of second order in time"
+
+tier 13b
+
+let speed = 100 m/s
+let drag = 100 1/s
+let lift = 1e-3 m
+let omega = sqrt(speed^2 * (128 / 1 m)^2 * sin(pi / 64 * 1 rad)^2 - drag^2 / 4)
+let later = 0.01 s
+
+axes 1
+step 1e-4 s
+
+grid string
+  domain from 0 m to 1 m
+  cells 64
+  boundary periodic
+  section 1 m^2
+field u on string
+  start lift * cos(2 * pi * x / 1 m)
+equation telegraph u.t.t = speed^2 * u.x.x - drag * u.t
+
+stop at 0.01 s
+
+ask u.peak
+ask lattice = lift * exp(-drag * later / 2) * (cos(omega * later * 1 rad) + drag / (2 * omega) * sin(omega * later * 1 rad))
+ask continuum = lift * exp(-drag * later / 2) * (cos(sqrt(speed^2 * (2 * pi / 1 m)^2 - drag^2 / 4) * later * 1 rad) + drag / (2 * sqrt(speed^2 * (2 * pi / 1 m)^2 - drag^2 / 4)) * sin(sqrt(speed^2 * (2 * pi / 1 m)^2 - drag^2 / 4) * later * 1 rad))

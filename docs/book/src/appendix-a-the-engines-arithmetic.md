@@ -133,6 +133,6 @@ The sum's radius from the session, 2.8 × 10⁻¹² s, about two thousand times 
 - [@moore1966interval]: arithmetic on ranges, the idea the engine's quantities follow.
 - [@higham2002accuracy, chaps. 2 and 4]: rounding, its model {{ref:eq:rounding}}, and the error of sums.
 - [@goldberg1991]: the floating-point number line, drawn for programmers.
-- The engine's own account, with every assumption it makes, is in [Tier 0's notes](../notes/tier_notes/tier0.md); {{ref:ch:1}} and {{ref:ch:IA}} take up these ideas in the course of the book.
+- The engine's own account, with every assumption it makes, is in [Tier 0's notes](../notes/tier_notes/tier0.md); {{ref:ch:1}} and the interlude on numbers in a machine take up these ideas in the course of the book.
 
 [^epsilon]: Some authors call 2⁻⁵² the machine epsilon, the spacing of doubles at 1, and others give that name to 2⁻⁵³; the book's u is the second, the unit roundoff of Higham's account [@higham2002accuracy, §2.1].

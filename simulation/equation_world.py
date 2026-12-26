@@ -1,6 +1,6 @@
 """A world of equations with no action (annex C of the language's specification, the `equation` row).
 
-The world's variables split in three by the equations that fix them (A10.37):
+The world's variables split in three by the equations that fix them (A10.41):
 
 - a differential variable has a rate equation, X.t = F (the independent variable the time) or X.Y = F (the independent
   variable Y, an equation of equilibrium such as hydrostatic balance);
@@ -11,11 +11,11 @@ The world's variables split in three by the equations that fix them (A10.37):
 The differential variables are stepped by the Radau IIA rule (mathematics/odes.py), whose Jacobian is derived
 symbolically. Where algebraic variables enter the rates, the step reads them through the implicit function:
 dz/dy = -R_z^-1 R_y, R the algebraic residuals (an index-1 differential-algebraic system). A least value is solved as its
-stationarity, grad F = 0, and its Hessian must be positive definite there (A10.39).
+stationarity, grad F = 0, and its Hessian must be positive definite there (A10.43).
 
 A system in t runs on the scene's clock (attach, advance): each step of the scene integrates it to the scene's time,
-with steps of its own chosen by the error estimate (A10.37). An equilibrium system in another variable is solved once,
-from the start of its independent variable to its `end` or the first zero of its `until` (A10.38).
+with steps of its own chosen by the error estimate (A10.41). An equilibrium system in another variable is solved once,
+from the start of its independent variable to its `end` or the first zero of its `until` (A10.42).
 """
 
 import math
@@ -26,7 +26,7 @@ from mathematics.quantity import Dimension, Quantity
 from simulation.field_world import _py
 
 TIME = "time"
-RTOL = 1e-11  # A10.37: the relative error a step keeps in each component
+RTOL = 1e-11  # A10.41: the relative error a step keeps in each component
 
 
 class EquationWorldError(ValueError):
@@ -45,7 +45,7 @@ class Variable:
 
 
 class EquationWorld:
-    """Variables, rate equations, algebraic equations and least values (A10.37 to A10.39)."""
+    """Variables, rate equations, algebraic equations and least values (A10.41 to A10.43)."""
 
     def __init__(self, variables, rates, algebraic, least, independent, name="the world's equations"):
         self.name = name
@@ -63,11 +63,11 @@ class EquationWorld:
                 if n in self.alg and n not in in_g and n not in free_least:
                     free_least.append(n)
         if len(algebraic) + len(free_least) != len(self.alg):
-            raise EquationWorldError("A10.37", f"{len(self.alg)} variables have no rate ({', '.join(self.alg)}), and "
+            raise EquationWorldError("A10.41", f"{len(self.alg)} variables have no rate ({', '.join(self.alg)}), and "
                                      f"{len(algebraic)} algebraic equations and {len(free_least)} variables of least "
                                      "values fix them: the counts differ")
         if not self.diff and independent == TIME and not self.alg:
-            raise EquationWorldError("A10.37", "a world of equations with no unknown")
+            raise EquationWorldError("A10.41", "a world of equations with no unknown")
         self.least_vars = free_least
         residuals = list(algebraic)
         Fsum = S.add(*least) if least else None
@@ -107,7 +107,7 @@ class EquationWorld:
         return e
 
     def algebraic(self, s, y, z0):
-        """The algebraic variables at (s, y): Newton from z0 (A10.37); the least values' Hessian checked (A10.39)."""
+        """The algebraic variables at (s, y): Newton from z0 (A10.41); the least values' Hessian checked (A10.43)."""
         if not self._zs:
             return []
         def g(z):
@@ -120,12 +120,12 @@ class EquationWorld:
         try:
             z = odes.newton(g, jac, z0)
         except odes.SolveError as error:
-            raise EquationWorldError("A10.37", f"the algebraic variables {', '.join(self.alg)} at {s:.6g}: {error}")
-        if self._hess:  # A10.39: a least value, not a saddle or a most
+            raise EquationWorldError("A10.41", f"the algebraic variables {', '.join(self.alg)} at {s:.6g}: {error}")
+        if self._hess:  # A10.43: a least value, not a saddle or a most
             e = self.env(s, y, z)
             h = [[self._call(c, e) for c in row] for row in self._hess]
             if not odes.cholesky_ok(h):
-                raise EquationWorldError("A10.39", f"the stationary point of the least value at {s:.6g} is no minimum: "
+                raise EquationWorldError("A10.43", f"the stationary point of the least value at {s:.6g} is no minimum: "
                                          "its Hessian is not positive definite")
         return z
 
@@ -156,7 +156,7 @@ class EquationWorld:
         self.trace.append((s, list(y), list(self.algebraic(s, y, self.z))))
 
     def advance_to(self, s1):
-        """Integrate the rate equations from the present value of the independent variable to s1 (A10.37)."""
+        """Integrate the rate equations from the present value of the independent variable to s1 (A10.41)."""
         if self.diff and s1 != self.s:
             atol = [1e-300 + 1e-14 * abs(v) for v in self.y]
             s, y, err = odes.integrate(self.rates, self.jacobian, self.s, self.y, s1, rtol=RTOL, atol=atol,
@@ -171,10 +171,10 @@ class EquationWorld:
 
     def solve_equilibrium(self):
         """An equilibrium system: from the independent variable's start to its end or the first zero of its until
-        (A10.38)."""
+        (A10.42)."""
         v = self.vars[self.independent]
         if v.end is None and v.until is None:
-            raise EquationWorldError("A10.38", f"the independent variable {v.name} needs its `end` or its `until`")
+            raise EquationWorldError("A10.42", f"the independent variable {v.name} needs its `end` or its `until`")
         end = v.end if v.end is not None else (v.start + 1e30 * max(1.0, abs(v.start)))
         until = None
         if v.until is not None:
@@ -204,7 +204,7 @@ class EquationWorld:
         if name in self.alg:
             i = self.alg.index(name)
             return self.z[i], abs(self.z[i]) * 1e-12
-        raise EquationWorldError("A10.37", f"{name} is no variable of this world")
+        raise EquationWorldError("A10.41", f"{name} is no variable of this world")
 
     def quantity(self, name):
         value, err = self.value(name)
@@ -218,11 +218,11 @@ def _to_symbolic(tree, world):
     if "c" in tree:
         v = world.constants[tree["c"]]
         if hasattr(v, "components"):
-            raise EquationWorldError("A10.37", "an equation holds scalars alone, not a vector")
+            raise EquationWorldError("A10.41", "an equation holds scalars alone, not a vector")
         return S.number(float(v.value))
     if "var" in tree:
         if tree.get("d") is not None:
-            raise EquationWorldError("A10.37", f"{tree['var']}.{tree['d']} stands on the left of a rate equation alone")
+            raise EquationWorldError("A10.41", f"{tree['var']}.{tree['d']} stands on the left of a rate equation alone")
         return S.variable(_sym(tree["var"]))
     if "t" in tree:
         return S.variable(TIME)
@@ -237,7 +237,7 @@ def _to_symbolic(tree, world):
         args = [_to_symbolic(x, world) for x in tree["args"]]
         if tree["call"] in S.FUNCTIONS and len(args) == 1:
             return S.FUNCTIONS[tree["call"]](args[0])
-    raise EquationWorldError("A10.37", f"the term {tree!r} is not built for a world of equations")
+    raise EquationWorldError("A10.41", f"the term {tree!r} is not built for a world of equations")
 
 
 def _dimension(qv):
@@ -251,7 +251,7 @@ def build(text):
 
     world = action.decode(text)
     if world.particles:
-        raise EquationWorldError("A10.37", "a world of equations holds no body yet: the variables and the bodies "
+        raise EquationWorldError("A10.41", "a world of equations holds no body yet: the variables and the bodies "
                                  "are not stepped as one state")
     variables, rates, algebraic, least = [], {}, [], []
     independent = None
@@ -270,22 +270,22 @@ def build(text):
             left = p.data["left"]["tree"]
             by = TIME if left["d"] == "t" else left["d"]
             if independent not in (None, by):
-                raise EquationWorldError("A10.37", f"a world of equations has one independent variable, not {independent}"
+                raise EquationWorldError("A10.41", f"a world of equations has one independent variable, not {independent}"
                                          f" and {by}")
             independent = by
             if left["var"] in rates:
-                raise EquationWorldError("A10.37", f"{left['var']} has two rate equations")
+                raise EquationWorldError("A10.41", f"{left['var']} has two rate equations")
             rates[left["var"]] = _to_symbolic(p.data["right"]["tree"], world)
         else:
             algebraic.append(S.subtract(_to_symbolic(p.data["left"]["tree"], world),
                                         _to_symbolic(p.data["right"]["tree"], world)))
     other = [p for p in world.terms if p.kind not in ("variable", "equation")]
     if other:
-        raise EquationWorldError("A10.37", f"a world of equations does not hold the term {other[0].kind!r} yet")
-    if independent is None:  # A10.38: no rate equation; a variable with an `end` or an `until` is swept
+        raise EquationWorldError("A10.41", f"a world of equations does not hold the term {other[0].kind!r} yet")
+    if independent is None:  # A10.42: no rate equation; a variable with an `end` or an `until` is swept
         swept = [v.name for v in variables if v.end is not None or v.until is not None]
         if len(swept) > 1:
-            raise EquationWorldError("A10.38", f"a world of equations sweeps one variable, not {', '.join(swept)}")
+            raise EquationWorldError("A10.42", f"a world of equations sweeps one variable, not {', '.join(swept)}")
         independent = swept[0] if swept else None
     eq = EquationWorld(variables, rates, algebraic, least, independent or TIME)
     if eq.independent != TIME:
@@ -302,6 +302,6 @@ def attach(world, step):
 
 
 def advance(world, t):
-    """A system in t to the scene's time t (A10.37); an equilibrium system is already solved."""
+    """A system in t to the scene's time t (A10.41); an equilibrium system is already solved."""
     if world.independent == TIME and t > world.s:
         world.advance_to(t)

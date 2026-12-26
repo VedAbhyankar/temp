@@ -97,3 +97,35 @@ Known problems and costs:
 - The 3D inspiral needs two moving boxes per fine level; a single box over both holes at h = 1/16 is about 1.5 million
   points and many hours here.
 - `tests/test_architecture.py` passes for the new modules; no other test was added (the owner asked for few).
+
+## Handover, 2026-12-26 21:05 UTC (cloud session on branch `cloud/solver-continue-k7q2`, off `main` at 1fb02aa4)
+
+The usage limit stopped this session at 18:00 UTC; everything below is committed and pushed on that branch. Nothing
+was pushed to `main`. The files touched: `simulation/numrel/{punctures.c,bssn_core.c,spacetime.py}` (shared with the
+Mac lane's work on `main`), and new `worlds/numrel/orbit.py`, `tools/numrel_orbit.py`, `films/numrel/orbit/`.
+
+Works:
+- Charged black holes: `Spacetime.add_black_hole(..., charge=Q)` (Reissner-Nordstrom Q, geometric units). The hole
+  brings Maxwell's field (the world's own Maxwell theory, or a temporal-gauge one added); `nr_charged_field` writes
+  E^i = psi^-6 Et^i, and the Hamiltonian constraint is solved with the field's energy each Newton pass. Single hole
+  m = 1, Q = 0.6 (cartoon, spacing 1/16): psi within 4e-4 of exact, M_irr 1.0839 against 1.0831, Gauss flux 0.6000.
+- Field excision: `Spacetime(excise=alpha_cut)`, default 0.1 with a charged hole (fields' rates zero where the lapse
+  has collapsed). Without it the charged hole went unstable at t = 3 (temporal gauge) or 0.5 (Lorenz). With it the
+  temporal gauge ran to t = 15 (M_irr 1.0820, flux 0.5967 at r = 4, 0.5998 at r = 10); the Lorenz gauge to t = 6.1.
+- A fluid's slice solved: a fluid with gravity on and no `metric=` now goes through the coupled constraint solve.
+  TOV star from its fluid alone (octant, h = 0.5): psi within 1.4e-4 of TOV, mass 1.402 against 1.400.
+- Moving boxes (`boxes.Forest`) run: two holes on an orbit in 3D (`worlds/numrel/orbit.py`), boxes follow and merge;
+  ran to t = 13 (separation 6.000 to 5.830), 14 s wall per unit t on 4 threads. Partial record in films/numrel/orbit.
+
+Doesn't work yet / not done:
+- The orbit run to merger: restart with `OMP_NUM_THREADS=4 python3 tools/numrel_orbit.py worlds/numrel/orbit.py
+  films/numrel/orbit` (about an hour to t = 260; nothing tested past t = 13, notably the level-5 boxes' merge).
+- The Gauss violation from the excision boundary is not damped (flux at r = 4 drifts 0.6 % by t = 15); a
+  constraint-damped Maxwell system, or a higher excision lapse, is the next try. Lorenz gauge with charged holes fails.
+- Charges in the Forest (`Forest.add_black_hole` takes no charge; a box with fields would re-solve its own slice).
+- No charged-hole collision world yet (axisymmetric head-on with Q = +-0.3 is the natural first one).
+- Fluid evolution runs (TOV in 3D) not run; the cleaner merger's ringdown fit, and the solver as the default path
+  (the language's field rows to this solver), not started.
+
+Where it stopped exactly: after the fluid slice solve and the orbit's first 13 M; the next item in the owner's order
+is finishing the orbit to merger, then the merger's ringdown fit, the fluid runs, and the default path.

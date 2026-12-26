@@ -3041,8 +3041,8 @@ class Scene(
         return dict(self._field_worlds)
 
     def add_equation_system(self, name, system):
-        """A10.37: a world of equations with no action (simulation.equation_world.EquationWorld), its rate equations
-        in t stepped to the scene's time at each step; an equilibrium system is solved when it is built (A10.38)."""
+        """A10.41: a world of equations over variables (simulation.equation_world.EquationWorld), its rate equations
+        in t stepped to the scene's time at each step; an equilibrium system is solved when it is built (A10.42)."""
         from simulation import equation_world
 
         if name in self._equation_worlds:
@@ -5392,7 +5392,7 @@ class Scene(
                     from simulation import field_world
                     for fw in self._field_worlds.values():
                         field_world.advance(fw, self._time.value)
-                if self._equation_worlds:  # A10.37: each world of equations to the scene's time
+                if self._equation_worlds:  # A10.41: each world of equations to the scene's time
                     from simulation import equation_world
                     for ew in self._equation_worlds.values():
                         equation_world.advance(ew, self._time.value)
