@@ -10,6 +10,5 @@ step 1.0 s
 body "Hydrogen, 2p_y cloud"
   place (0.0 m, 0.0 m)
   velocity (0.0 m/s, 0.0 m/s)
-  acceleration (0.0 m/s^2, 0.0 m/s^2)
 
 stop at 1.0 s

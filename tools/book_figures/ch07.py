@@ -360,3 +360,14 @@ def mercury_ellipse():
     body.append(text(frame.x(0) + 8, frame.y(0) + 16, "Sun", "start", "refuse", 10))
     body.append(title(60, frame.top + frame.height + 30, f"each shaded sector: 8 days; period {period / 86400:.2f} days"))
     return svg(560, round(frame.top + frame.height + 46), "Mercury's ellipse with sectors of equal time", "".join(body))
+
+
+# --- Chapter 7 of the rewrite, "Collisions and the quantity of motion" (tools/book_figures/part1_motion.py) ---
+
+from book_figures.part1_motion import (  # noqa: E402,F401
+    boat,
+    construction,
+    descartes_rules,
+    prop_viii,
+    wallis_run,
+)

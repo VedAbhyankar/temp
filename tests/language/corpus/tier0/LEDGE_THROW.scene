@@ -5,6 +5,7 @@ scene "Ball thrown up from a ledge"
 axes 1
 tier 0
 step 0.0001 s
+# A prescribed acceleration (A0.14): one axis holds no planet's pull (A2.17).
 
 body Ball
   place 9.8 m

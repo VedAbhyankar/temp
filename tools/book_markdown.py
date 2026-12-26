@@ -224,7 +224,7 @@ def _list(lines, i):
 
 ESCAPE = re.compile(r"\\([\\`*_{}\[\]()#+\-.!|<>$])")
 CODE = re.compile(r"(`+)(.+?)\1")
-MATH = re.compile(r"(?<![\\\w$])\$(?=\S)(.+?)(?<=\S)\$(?![\w$])")
+MATH = re.compile(r"(?<![\\\w$])\$(?=\S)(.+?)(?<=\S)\$(?![\w$])([.,;:!?)’”]*)")
 INLINE_DIRECTIVE = re.compile(
     r"\{\{(eval|repr|refusal|ref|num|assumption|index|define|experiment|chronology):(.+?)\}\}"
 )
@@ -249,9 +249,10 @@ def inline(text, chapter):
     text = CODE.sub(
         lambda m: keep(f"<code>{html.escape(m.group(2).strip(), quote=False)}</code>"), text
     )
-    text = MATH.sub(lambda m: keep(book_math.mathml(m.group(1), display=False)), text)
+    text = MATH.sub(lambda m: keep(_nowrap(book_math.mathml(m.group(1), display=False), m.group(2))), text)
     text = INLINE_DIRECTIVE.sub(lambda m: keep(chapter.inline(m.group(1), m.group(2))), text)
     text = ESCAPE.sub(lambda m: keep(html.escape(m.group(1), quote=False)), text)
+    text = _prose_math(text, keep)
     foot = getattr(chapter, "notes_at_foot", lambda: True)()
     text = NOTE_BEFORE_MARK.sub(
         lambda m: m.group(3) + m.group(1) if foot or m.group(1).startswith("[^") else m.group(0),
@@ -266,6 +267,27 @@ def inline(text, chapter):
     while SLOT.search(text):
         text = SLOT.sub(lambda m: kept[int(m.group(1))], text)
     return text
+
+
+def _nowrap(made, stop):
+    """Inline mathematics with the stop that follows it, kept on one line."""
+    return f'<span class="nowrap">{made}{html.escape(stop, quote=False)}</span>' if stop else made
+
+
+def _prose_math(text, keep):
+    """The variables and short formulas of running prose set as inline mathematics, italic as in a
+    display (book_math.prose_math); links, notes and what is already kept are left alone."""
+    guarded = [m.span() for pattern in (LINK, NOTE, SLOT) for m in pattern.finditer(text)]
+    out, last = [], 0
+    for start, end in book_math.prose_math(text):
+        if any(a < end and start < b for a, b in guarded):
+            continue
+        out.append(text[last:start])
+        stop = re.match(r"[.,;:!?)’”]*", text[end:]).end()  # the stop after a formula stays on its line
+        out.append(keep(_nowrap(book_math.mathml(text[start:end], display=False), text[end : end + stop])))
+        last = end + stop
+    out.append(text[last:])
+    return "".join(out)
 
 
 def _note(match, chapter):

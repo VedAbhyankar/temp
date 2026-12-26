@@ -25,6 +25,5 @@ probe "1.5 m" on line
 body "Probe charge"
   place 1.5 m
   velocity 0.0 m/s
-  acceleration 0.0 m/s^2
 
 stop at 5.2e-09 s

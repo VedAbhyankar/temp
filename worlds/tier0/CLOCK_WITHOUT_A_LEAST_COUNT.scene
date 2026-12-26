@@ -15,10 +15,8 @@ clock register 0.1 s places 23
 body Scud
   place 0.0 m
   velocity 3750 * 1609.344 m / 3600 s
-  acceleration 0.0 m/s^2
 body "Range gate"
   place 0.0 m
   velocity 3750 * 1609.344 m / 3600 s
-  acceleration 0.0 m/s^2
 
 stop at 360000.0 s

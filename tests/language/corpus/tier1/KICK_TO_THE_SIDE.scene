@@ -7,19 +7,18 @@ scene "A kick turned to the side"
 axes 3
 tier 1
 step 0.001 s
-model error "the uniform field over the flight" uniform_field_model_error(10.19 m, earth) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
-model error "the field's turning over the flight" turning_model_error(40.74 m, earth) by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
+planet earth
 
 body "Straight kick"
   place (0.0 m, 0.0 m, 0.0 m)
   velocity (20 m/s * cos(45 deg), 20 m/s * sin(45 deg), 0.0 m/s)
-  acceleration (0.0 m/s^2, -surface_pull(earth), 0.0 m/s^2)
+  mass 1.0 kg
 
 watch w1: "Straight kick".y reaches 0.0 m
 body "Kick turned 30 degrees"
   place (0.0 m, 0.0 m, 0.0 m)
   velocity (20 m/s * (cos(45 deg) * cos(30 deg)), 20 m/s * sin(45 deg), 20 m/s * (cos(45 deg) * sin(30 deg)))
-  acceleration (0.0 m/s^2, -surface_pull(earth), 0.0 m/s^2)
+  mass 1.0 kg
 
 watch w2: "Kick turned 30 degrees".y reaches 0.0 m
 stop when w2

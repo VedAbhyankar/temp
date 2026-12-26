@@ -1,0 +1,102 @@
+grid [215, 7, 215] (323575 points), dt 0.01562, starting-data residual 0.00e+00, build 0.1 s
+t=   0.00  H_rms=3.55e-06  no horizon  wall=2s
+t=   1.00  H_rms=1.64e-05  no horizon  wall=23s
+t=   2.00  H_rms=1.59e-04  no horizon  wall=58s
+t=   3.00  H_rms=1.27e-04  no horizon  wall=101s
+t=   4.00  H_rms=7.24e-05  AH r=0.402 M_irr=0.5410  wall=144s
+t=   5.00  H_rms=2.43e-04  no horizon  wall=186s
+t=   6.00  H_rms=4.23e-04  no horizon  wall=227s
+t=   7.00  H_rms=4.49e-04  no horizon  wall=271s
+t=   8.00  H_rms=6.85e-04  no horizon  wall=292s
+t=   9.00  H_rms=1.40e-03  no horizon  wall=312s
+t=  10.00  H_rms=2.25e-03  no horizon  wall=332s
+t=  11.00  H_rms=3.09e-03  no horizon  wall=350s
+t=  12.00  H_rms=3.75e-03  no horizon  wall=369s
+t=  13.00  H_rms=4.32e-03  no horizon  wall=388s
+t=  14.00  H_rms=4.88e-03  no horizon  wall=425s
+t=  15.00  H_rms=5.23e-03  no horizon  wall=470s
+t=  16.00  H_rms=5.67e-03  no horizon  wall=517s
+t=  17.00  H_rms=6.19e-03  no horizon  wall=563s
+t=  18.00  H_rms=6.60e-03  no horizon  wall=610s
+t=  19.00  H_rms=7.00e-03  no horizon  wall=658s
+t=  20.00  H_rms=7.31e-03  no horizon  wall=693s
+t=  21.00  H_rms=7.54e-03  AH r=0.778 M_irr=0.9075; AH r=0.778 M_irr=0.9077; AH r=0.781 M_irr=0.9084  wall=722s
+t=  22.00  H_rms=7.76e-03  no horizon  wall=766s
+t=  23.00  H_rms=7.95e-03  AH r=0.749 M_irr=0.8903; AH r=0.749 M_irr=0.8903; AH r=0.751 M_irr=0.8910  wall=791s
+t=  24.00  H_rms=8.15e-03  no horizon  wall=841s
+t=  25.00  H_rms=8.36e-03  AH r=0.723 M_irr=0.8741; AH r=0.723 M_irr=0.8741; AH r=0.725 M_irr=0.8749  wall=867s
+t=  26.00  H_rms=8.57e-03  no horizon  wall=887s
+t=  27.00  H_rms=8.77e-03  AH r=0.703 M_irr=0.8595; AH r=0.703 M_irr=0.8595; AH r=0.703 M_irr=0.8597  wall=927s
+t=  28.00  H_rms=8.96e-03  AH r=0.692 M_irr=0.8521; AH r=0.692 M_irr=0.8521; AH r=0.694 M_irr=0.8530  wall=968s
+t=  29.00  H_rms=9.12e-03  AH r=0.684 M_irr=0.8455; AH r=0.684 M_irr=0.8455; AH r=0.685 M_irr=0.8460  wall=1008s
+t=  30.00  H_rms=9.26e-03  AH r=0.674 M_irr=0.8387; AH r=0.674 M_irr=0.8387; AH r=0.677 M_irr=0.8397  wall=1050s
+t=  31.00  H_rms=9.39e-03  AH r=0.666 M_irr=0.8324; AH r=0.666 M_irr=0.8324; AH r=0.667 M_irr=0.8329  wall=1092s
+t=  32.00  H_rms=9.54e-03  AH r=0.657 M_irr=0.8260; AH r=0.657 M_irr=0.8260; AH r=0.659 M_irr=0.8267  wall=1133s
+t=  33.00  H_rms=9.71e-03  AH r=0.648 M_irr=0.8196; AH r=0.648 M_irr=0.8196; AH r=0.650 M_irr=0.8205  wall=1174s
+t=  34.00  H_rms=9.90e-03  AH r=0.639 M_irr=0.8133; AH r=0.639 M_irr=0.8133; AH r=0.641 M_irr=0.8139  wall=1215s
+t=  35.00  H_rms=1.01e-02  AH r=0.630 M_irr=0.8068; AH r=0.630 M_irr=0.8068; AH r=0.632 M_irr=0.8077  wall=1256s
+t=  36.00  H_rms=1.03e-02  AH r=0.620 M_irr=0.8004; AH r=0.620 M_irr=0.8004; AH r=0.622 M_irr=0.8012  wall=1296s
+t=  37.00  H_rms=1.05e-02  AH r=0.610 M_irr=0.7938; AH r=0.610 M_irr=0.7938; AH r=0.612 M_irr=0.7947  wall=1336s
+t=  38.00  H_rms=1.06e-02  AH r=0.600 M_irr=0.7874; AH r=0.600 M_irr=0.7874; AH r=0.602 M_irr=0.7880  wall=1376s
+t=  39.00  H_rms=1.08e-02  AH r=0.590 M_irr=0.7808; AH r=0.590 M_irr=0.7808; AH r=0.592 M_irr=0.7815  wall=1416s
+t=  40.00  H_rms=1.10e-02  AH r=0.580 M_irr=0.7740; AH r=0.580 M_irr=0.7740; AH r=0.582 M_irr=0.7749  wall=1462s
+t=  41.00  H_rms=1.12e-02  AH r=0.570 M_irr=0.7674; AH r=0.570 M_irr=0.7674; AH r=0.572 M_irr=0.7682  wall=1509s
+t=  42.00  H_rms=1.13e-02  AH r=0.560 M_irr=0.7606; AH r=0.560 M_irr=0.7606; AH r=0.562 M_irr=0.7614  wall=1556s
+t=  43.00  H_rms=1.15e-02  AH r=0.551 M_irr=0.7540; AH r=0.551 M_irr=0.7540; AH r=0.552 M_irr=0.7547  wall=1589s
+t=  44.00  H_rms=1.17e-02  AH r=0.541 M_irr=0.7472; AH r=0.541 M_irr=0.7472; AH r=0.543 M_irr=0.7480  wall=1636s
+t=  45.00  H_rms=1.18e-02  AH r=0.532 M_irr=0.7407; AH r=0.532 M_irr=0.7407; AH r=0.533 M_irr=0.7413  wall=1683s
+t=  46.00  H_rms=1.20e-02  AH r=0.523 M_irr=0.7341; AH r=0.523 M_irr=0.7341; AH r=0.525 M_irr=0.7347  wall=1731s
+t=  47.00  H_rms=1.22e-02  AH r=0.515 M_irr=0.7275; AH r=0.515 M_irr=0.7275; AH r=0.516 M_irr=0.7283  wall=1756s
+t=  48.00  H_rms=1.23e-02  AH r=0.507 M_irr=0.7211; AH r=0.507 M_irr=0.7211; AH r=0.508 M_irr=0.7218  wall=1796s
+t=  49.00  H_rms=1.25e-02  AH r=0.499 M_irr=0.7149; AH r=0.499 M_irr=0.7149; AH r=0.500 M_irr=0.7154  wall=1838s
+t=  50.00  H_rms=1.26e-02  AH r=0.491 M_irr=0.7086; AH r=0.491 M_irr=0.7086; AH r=0.493 M_irr=0.7093  wall=1879s
+t=  51.00  H_rms=1.28e-02  AH r=0.485 M_irr=0.7027; AH r=0.485 M_irr=0.7027; AH r=0.486 M_irr=0.7031  wall=1923s
+t=  52.00  H_rms=1.29e-02  AH r=0.478 M_irr=0.6968; AH r=0.478 M_irr=0.6968; AH r=0.479 M_irr=0.6972  wall=1967s
+t=  53.00  H_rms=1.30e-02  AH r=0.472 M_irr=0.6911; AH r=0.472 M_irr=0.6911; AH r=0.473 M_irr=0.6914  wall=2012s
+t=  54.00  H_rms=1.31e-02  AH r=0.466 M_irr=0.6856; AH r=0.466 M_irr=0.6856  wall=2058s
+t=  55.00  H_rms=1.32e-02  AH r=0.460 M_irr=0.6799; AH r=0.460 M_irr=0.6799; AH r=0.460 M_irr=0.6800  wall=2101s
+t=  56.00  H_rms=1.33e-02  AH r=0.453 M_irr=0.6742; AH r=0.453 M_irr=0.6742; AH r=0.453 M_irr=0.6742  wall=2143s
+t=  57.00  H_rms=1.34e-02  AH r=0.446 M_irr=0.6682; AH r=0.446 M_irr=0.6682; AH r=0.446 M_irr=0.6684  wall=2186s
+t=  58.00  H_rms=1.35e-02  AH r=0.437 M_irr=0.6618; AH r=0.437 M_irr=0.6618; AH r=0.438 M_irr=0.6622  wall=2228s
+t=  59.00  H_rms=1.37e-02  AH r=0.427 M_irr=0.6548; AH r=0.427 M_irr=0.6548; AH r=0.428 M_irr=0.6553  wall=2271s
+t=  60.00  H_rms=1.39e-02  no horizon  wall=2319s
+t=  61.00  H_rms=1.41e-02  no horizon  wall=2365s
+t=  62.00  H_rms=1.43e-02  no horizon  wall=2411s
+t=  63.00  H_rms=1.46e-02  AH r=0.360 M_irr=0.6163; AH r=0.360 M_irr=0.6163; AH r=0.361 M_irr=0.6168  wall=2453s
+t=  64.00  H_rms=1.49e-02  no horizon  wall=2500s
+t=  65.00  H_rms=1.52e-02  no horizon  wall=2546s
+t=  66.00  H_rms=1.56e-02  no horizon  wall=2592s
+t=  67.00  H_rms=1.59e-02  no horizon  wall=2639s
+t=  68.00  H_rms=1.62e-02  no horizon  wall=2685s
+t=  69.00  H_rms=1.63e-02  no horizon  wall=2726s
+t=  70.00  H_rms=1.60e-02  no horizon  wall=2747s
+t=  71.00  H_rms=1.58e-02  no horizon  wall=2769s
+t=  72.00  H_rms=1.56e-02  no horizon  wall=2790s
+t=  73.00  H_rms=1.44e-02  AH r=0.399 M_irr=0.5878; AH r=0.399 M_irr=0.5878; AH r=0.399 M_irr=0.5878  wall=2812s
+t=  74.00  H_rms=1.22e-02  AH r=0.462 M_irr=0.6210; AH r=0.462 M_irr=0.6210; AH r=0.462 M_irr=0.6210  wall=2834s
+t=  75.00  H_rms=9.95e-03  AH r=0.524 M_irr=0.6548; AH r=0.524 M_irr=0.6548; AH r=0.524 M_irr=0.6548  wall=2853s
+t=  76.00  H_rms=8.33e-03  AH r=0.576 M_irr=0.6846; AH r=0.576 M_irr=0.6846; AH r=0.576 M_irr=0.6846  wall=2872s
+t=  77.00  H_rms=7.72e-03  AH r=0.613 M_irr=0.7093; AH r=0.613 M_irr=0.7093; AH r=0.613 M_irr=0.7093  wall=2891s
+t=  78.00  H_rms=8.02e-03  AH r=0.635 M_irr=0.7278; AH r=0.635 M_irr=0.7278; AH r=0.635 M_irr=0.7279  wall=2912s
+t=  79.00  H_rms=8.85e-03  AH r=0.642 M_irr=0.7402; AH r=0.642 M_irr=0.7402; AH r=0.642 M_irr=0.7401  wall=2932s
+t=  80.00  H_rms=9.88e-03  AH r=0.636 M_irr=0.7469; AH r=0.636 M_irr=0.7469; AH r=0.637 M_irr=0.7476  wall=2951s
+t=  81.00  H_rms=1.09e-02  AH r=0.620 M_irr=0.7489; AH r=0.620 M_irr=0.7489; AH r=0.622 M_irr=0.7496  wall=2970s
+t=  82.00  H_rms=1.18e-02  AH r=0.597 M_irr=0.7470; AH r=0.597 M_irr=0.7470; AH r=0.599 M_irr=0.7477  wall=2989s
+t=  83.00  H_rms=1.25e-02  AH r=0.570 M_irr=0.7422; AH r=0.570 M_irr=0.7422; AH r=0.572 M_irr=0.7428  wall=3008s
+t=  84.00  H_rms=1.30e-02  AH r=0.542 M_irr=0.7350; AH r=0.542 M_irr=0.7350; AH r=0.544 M_irr=0.7357  wall=3028s
+t=  85.00  H_rms=1.33e-02  AH r=0.515 M_irr=0.7261; AH r=0.515 M_irr=0.7261; AH r=0.516 M_irr=0.7268  wall=3047s
+t=  86.00  H_rms=1.35e-02  AH r=0.490 M_irr=0.7164; AH r=0.490 M_irr=0.7164; AH r=0.491 M_irr=0.7169  wall=3066s
+t=  87.00  H_rms=1.35e-02  AH r=0.468 M_irr=0.7062; AH r=0.468 M_irr=0.7062; AH r=0.468 M_irr=0.7062  wall=3085s
+t=  88.00  H_rms=1.35e-02  AH r=0.449 M_irr=0.6955; AH r=0.449 M_irr=0.6955; AH r=0.449 M_irr=0.6956  wall=3104s
+t=  89.00  H_rms=1.35e-02  AH r=0.434 M_irr=0.6851; AH r=0.434 M_irr=0.6851; AH r=0.435 M_irr=0.6854  wall=3122s
+t=  90.00  H_rms=1.36e-02  AH r=0.424 M_irr=0.6756; AH r=0.424 M_irr=0.6756; AH r=0.425 M_irr=0.6762  wall=3139s
+t=  91.00  H_rms=1.37e-02  AH r=0.419 M_irr=0.6675; AH r=0.419 M_irr=0.6675; AH r=0.420 M_irr=0.6681  wall=3158s
+t=  92.00  H_rms=1.38e-02  AH r=0.417 M_irr=0.6610; AH r=0.417 M_irr=0.6610; AH r=0.417 M_irr=0.6613  wall=3176s
+t=  93.00  H_rms=1.38e-02  AH r=0.416 M_irr=0.6552; AH r=0.416 M_irr=0.6552; AH r=0.416 M_irr=0.6554  wall=3195s
+t=  94.00  H_rms=1.39e-02  AH r=0.413 M_irr=0.6497; AH r=0.413 M_irr=0.6497; AH r=0.414 M_irr=0.6501  wall=3215s
+t=  95.00  H_rms=1.41e-02  no horizon  wall=3234s
+t=  96.00  H_rms=1.44e-02  no horizon  wall=3256s
+t=  97.00  H_rms=1.48e-02  AH r=0.373 M_irr=0.6248; AH r=0.373 M_irr=0.6248; AH r=0.374 M_irr=0.6253  wall=3276s
+t=  98.00  H_rms=1.53e-02  no horizon  wall=3296s
+t=  99.00  H_rms=1.58e-02  no horizon  wall=3315s
+t= 100.00  H_rms=1.62e-02  no horizon  wall=3334s

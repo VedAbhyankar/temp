@@ -12,6 +12,7 @@ general path, and prints the closed form or the historical figure as a check bes
 | `MARS_RETROGRADE_1580` | 3 | stations of 11 October and 24 December 1580, the arc of 17.4 degrees |
 | `VENUS_PHASES_1610` | 4 | diameter 9.7 to 66.0 arcsec, elongation 45 to 47.8 degrees |
 | `MERCURY_TRANSIT_1631` | 4 | the transit of 7 November 1631 |
+| `HUYGENS_*`, `WALLIS_SOFT_BODIES`, `DESCARTES_RULES_BY_CONTACT` | 7 | the collision rules; see each program |
 
 Run one with `python tools/world.py run FILE`; open it in the sandbox with `python tools/world.py open FILE`. The
 answers read `(EXPR) max`, `(EXPR).time min` and `value_at_max(KEY, EXPR)` are the scan of

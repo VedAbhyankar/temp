@@ -10,6 +10,7 @@ tier 1
 
 axes 2
 step 0.001 s
+# A prescribed motion (A0.14): a path given in time.
 
 path "3 m/s on radius 1 m"
   kind circle

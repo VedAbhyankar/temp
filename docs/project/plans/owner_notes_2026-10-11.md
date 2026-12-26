@@ -904,3 +904,10 @@ Put by the coordinating session from `docs/notes/rigor/tier7_audit.md`, `tier8_a
      cheapest theory valid for the run) and offline (the deepest theory computable within a budget, with its error
      estimate), and a capability table per tier stating plainly which are general solvers and which are formulas.
      Also: the city and train in the slower-light film are tacky; replaced by Einstein's lattice of rods and clocks.
+
+178. (2026-12-26) On the redesign's rule "the ball is told its acceleration instead of being given its mass in the
+     Earth's field": "yes but doesn't mean you don't have ways to support giving direct acceleration in the general
+     framework. after all for simulations we can have a scene start mid motion". Decision: laws are the default
+     (mass in the planet's field). The general framework still accepts a prescribed acceleration, velocity or path
+     (a prescribed force, constraint or driven coordinate, labelled as prescribed) and any initial state at any t0,
+     a scene that starts mid-motion included. These are core rows on the solver path, not an opt-in kinematics layer.

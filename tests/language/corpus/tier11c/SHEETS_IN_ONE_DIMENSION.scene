@@ -24,6 +24,5 @@ probe "far sheet" on line
 body "Far sheet"
   place 1.0 m
   velocity 0.0 m/s
-  acceleration 0.0 m/s^2
 
 stop at 5e-09 s
