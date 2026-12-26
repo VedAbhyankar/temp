@@ -2,7 +2,7 @@
 
 An apple let go from rest at the surface of the Earth falls 4.9 metres in its first second. The Moon, at its mean distance, falls in the same second about 1.4 millimetres toward the Earth: it leaves the straight line along which it was moving by that much, and it is that small fall, repeated every second, that bends its path round the Earth once a month. The ratio of the two falls is very nearly 3600. The Moon is very nearly 60 times as far from the Earth's centre as the apple, and 60 × 60 = 3600. Newton set the two numbers side by side in the third book of the *Principia* in 1687, as the Moon's fall in a minute against a stone's fall in a second, and concluded that the force that holds the Moon in its orbit is the weight of bodies at the Earth, weakened as the square of the distance from the Earth's centre.[@newton1726principia, bk. 3, prop. 4]
 
-The comparison needs three things that did not exist twenty years before. It needs a way to measure a force by the fall it produces, which Huygens's rule for circular motion and Galileo's law of fall supplied ({{ref:ch:8}}). It needs a law of force that varies with distance in a definite way. And it needs a proof that the Earth, a great ball of matter, pulls the Moon as if all its matter were at its centre, for otherwise the distance from "the Earth" has no meaning. The second and the third were Newton's, and he reached them from a question about the shape of an orbit.
+Twenty years earlier the comparison could not have been made. The fall from a straight line as a measure of a force came from Huygens's rule for circular motion and Galileo's law of fall ({{ref:ch:8}}). A force that weakens as the square of the distance had been guessed at, but nobody had shown what orbit it gives, and so nobody could test it against Kepler's ellipses. And a distance "from the Earth" means nothing until it is shown that a great ball of matter, pulling from every part of itself, pulls a body outside it as if all its matter were at its centre. Newton found the orbit, and then proved the theorem about the ball, starting from a question put to him about the shape of a path.
 
 ## De motu and Hooke's letter {#sec:demotu}
 
@@ -10,9 +10,9 @@ In November 1679 Robert Hooke, secretary of the Royal Society, wrote to Newton i
 
 This was a new way to pose the problem. Kepler had a force from the Sun that pushed the planet along its orbit ({{ref:ch:4}}); Descartes had a vortex that carried it. Hooke separated the motion into the part that needs no cause, the uniform motion along a straight line of Descartes's and Huygens's first law, and the part that does, a deflection toward a centre. What Hooke did not have was the law of the pull, or a way to find the orbit it produces. In his letter of 6 January 1680 he gave the law he supposed: "that the Attraction always is in a duplicate proportion to the Distance from the Center Reciprocall",[@nauenberg2005hooke; @turnbull1960correspondence2, 309] the inverse square of the distance. What curve does a body describe under such a pull? Hooke could not prove one.
 
-Newton's reply to the first letter had taken up a different question, the path of a body dropped from a height on the turning Earth, which he drew as a spiral ending at the centre, "describing in its fall a spiral line".[@koyre1952hooke] Hooke answered in December that without the resistance of a medium the path would be no spiral but a curve like an "elleipse", and that only a resisting medium would bring the body down to the centre.[@koyre1952hooke] The question of the curve under the inverse square was left there. Five years later, in 1684, Edmond Halley visited Newton and asked him what curve a planet would describe if the pull toward the Sun were reciprocal to the square of its distance. Newton's answer, sent to Halley late in that year, was a tract of some four thousand words in Latin, *De motu corporum in gyrum*, "on the motion of bodies in orbit".[@newton1684demotu]
+Newton's reply to the first letter had taken up a different question, the path of a body dropped from a height on the turning Earth, which he drew as a spiral ending at the centre, "describing in its fall a spiral line".[@koyre1952hooke] Hooke answered in December that without the resistance of a medium the path would be a curve like an "elleipse", closing on itself, and that only a resisting medium would bring the body down to the centre.[@koyre1952hooke] The question of the curve under the inverse square was left there. Five years later, in 1684, Edmond Halley visited Newton and asked him what curve a planet would describe if the pull toward the Sun were reciprocal to the square of its distance. Newton's answer, sent to Halley late in that year, was a tract of some four thousand words in Latin, *De motu corporum in gyrum*, "on the motion of bodies in orbit".[@newton1684demotu]
 
-The tract states three definitions, four hypotheses, three theorems and seven problems. The first two theorems are the ones the argument needs before any law of force:
+The tract states three definitions, four hypotheses, three theorems and seven problems. Its first theorem and its third problem hold the answer to Hooke's question:
 
 ::: forms De motu corporum in gyrum, Theorem 1 and Problem 3
 Theorema 1. "Gyrantia omnia radijs ad centrum ductis areas temporibus proportionales describere."
@@ -26,7 +26,7 @@ Theorem 1: every body that revolves about a centre, by a radius drawn to that ce
 Newton's *vis centripeta*, the force "seeking the centre", is a word he made on the model of Huygens's *vis centrifuga* ({{ref:ch:8}}); it names a force by the point it is directed to, and says nothing of what the force is.
 :::
 
-Between the tract of 1684 and the *Principia* of 1687 the theorems were extended and the proofs given at length. The first book of the *Principia* opens, after its lemmas on first and last ratios, with the area law, then the measure of a central force, then the ellipse, in the order of the tract.[@newton1726principia, bk. 1, sec. 2–3] The next three sections follow that order.
+Between the tract of 1684 and the *Principia* of 1687 the theorems were extended and the proofs given at length. The first book of the *Principia* opens, after its lemmas on first and last ratios, with the area law, then the measure of a central force, then the ellipse, in the order of the tract.[@newton1726principia, bk. 1, sec. 2–3]
 
 ## Central forces sweep equal areas {#sec:areas}
 
@@ -95,7 +95,7 @@ A body revolves on an ellipse; the law of the centripetal force tending to a foc
 ::: modern
 L is the *latus rectum* of the ellipse, the chord through a focus at right angles to the long axis, of length L = 2b²/a for the semi-axes a and b. The proposition shows that QT²/QR has the last value L at every point P, so that by equation {{num:eq:measure}}
 
-f = 2h²/(L SP²) = (2h²a/2b²)/SP².  {#eq:focus-force}
+f = 2h²/(L SP²) = h² a/(b² SP²).  {#eq:focus-force}
 
 The constant 2h²/L is the same all round the orbit.
 :::
@@ -183,7 +183,7 @@ Newton's own numbers can be worked through, every one in the units he used.
 
 On the other side stands Huygens's pendulum. A seconds pendulum of 440½ lines makes, by Huygens's rule of {{ref:ch:8}}, a fall in one second of π² × 440.5/2 = 2173.78 lines, which is 15 feet 1 inch 1 7/9 lines. The Moon's fall, carried to the ground by the inverse square, gives 2173.45 lines. The two agree to one part in 6500.
 
-That agreement is far closer than the data allow, and Newton knew it. The inferred fall goes as the cube of the distance assumed, since the fall at the Moon goes as r and the scaling to the ground as r²; so the choice of 60 radii rather than Tycho's corrected 60½ moves it by 2.5 per cent, and the list of distances Newton printed spans more than 20 per cent. Newton noted at the end of the proposition that, if the Earth and the Moon both revolve about their common centre of gravity, the distance of their centres comes out about 60½ radii.[@newton1726principia, bk. 3, prop. 4] Richard Westfall argued in 1973 that the agreement of the second and third editions to the last line was arranged by Newton's choice of corrections, an argument from the numbers that the record of the editions supports.[@westfall1973fudge, 754–755] The proposition needs less than the sixth digit. It needs the agreement to within the spread of the distances, and that holds by a wide margin.
+That agreement is far closer than the data allow, and Newton knew it. The inferred fall goes as the cube of the distance assumed, since the fall at the Moon goes as r and the scaling to the ground as r²; so a distance of 60½ radii, Tycho's corrected figure, in place of 60 moves it by 2.5 per cent, and the list of distances Newton printed spans more than 20 per cent. Newton noted at the end of the proposition that, if the Earth and the Moon both revolve about their common centre of gravity, the distance of their centres comes out about 60½ radii.[@newton1726principia, bk. 3, prop. 4] Richard Westfall argued in 1973 that the agreement of the second and third editions to the last line was arranged by Newton's choice of corrections, an argument from the numbers that the record of the editions supports.[@westfall1973fudge, 754–755] The proposition needs less than the sixth digit. It needs the agreement to within the spread of the distances, and that holds by a wide margin.
 
 The run tells the same story with the Moon as it is. {{ref:fig:moon-month}} follows it through a sidereal month from the place and velocity the modern ephemeris gives for 7 January 1610. The Moon's distance swings between 56.96 and 63.56 radii, and its fall in a minute, which goes as the inverse square of the distance, between 16.88 and 13.67 Paris feet. Averaged over the month the fall is 15.113 feet, against Newton's 15 1/12. The apple of the same world falls 15.115 feet in its first second: the Moon in a minute, on the mean of the month, falls what the apple falls in a second, to two parts in ten thousand.
 
@@ -259,9 +259,7 @@ Let S be the centre of the shell, P the body outside it at SP = D, and P′ the 
 6. The pull along PS is therefore, for a shell whose matter is σ to the unit of area, G m σ × 4π × R²/D² = G m (4πR²σ)/D² = G M m/D².
 :::
 
-A uniform solid sphere is a nest of such shells, each pulling an outside body as a point at the common centre, so the whole sphere does so too (Proposition 74), and the same holds when the density changes from one shell to the next, as long as it is the same all round at each distance from the centre (Proposition 76).[@newton1726principia, bk. 1, props. 74 and 76] The Earth may be replaced by a point at its centre for a body anywhere outside it, the Sun for the planets, and each planet for its moons. The law of equation {{num:eq:newton-law}}, stated for bodies whose size is small beside their distance, holds without change for spheres at any distance at which they do not touch, with r the distance of their centres.
-
-Inside a uniform solid sphere, at a distance r from its centre, the shells outside r pull nothing by Proposition 70, and those inside pull as a point of their mass, which is to the whole as r³ : R³. The pull is then as (r³/R³)/r², in proportion to r: a body in a tunnel through a uniform Earth would be pulled back toward the centre as by a spring, the case of Proposition 10.[@newton1726principia, bk. 1, prop. 73]
+A uniform solid sphere is a nest of such shells, each pulling an outside body as a point at the common centre, and the whole sphere pulls in the same way (Proposition 74), and the same holds when the density changes from one shell to the next, as long as it is the same all round at each distance from the centre (Proposition 76).[@newton1726principia, bk. 1, props. 74 and 76] The Earth may be replaced by a point at its centre for a body anywhere outside it, the Sun for the planets, and each planet for its moons. The law of equation {{num:eq:newton-law}}, stated for bodies whose size is small beside their distance, holds without change for spheres at any distance at which they do not touch, with r the distance of their centres.
 
 ::: sim
 `worlds/book/SHELL_ATTRACTS_AS_POINT_42.scene` and `SHELL_ATTRACTS_AS_POINT_162.scene`, written by `tools/book_figures/part1_gravity_shell.py`, build a shell of radius 1 m and mass 10¹⁰ kg from 42 and from 162 equal point masses, fixed at the vertices of a geodesic sphere: the icosahedron, its triangles divided once or twice and the new vertices pushed out to the sphere. Three bodies of 1 kg are let go from rest: one outside the shell at 2 m from its centre, one inside at 0.5 m, both along a direction that passes through no vertex, and a twin of the outside body 2 m from a single point of the whole mass. Each body's potential energy is the sum of −G mᵢ m/rᵢ over the points that pull it, written term by term, so the world states nothing but Newton's law between pairs of points. The general solver steps it by the fourth-order Runge–Kutta rule at 0.01 s for 1 s.
@@ -273,6 +271,10 @@ Inside a uniform solid sphere, at a distance r from its centre, the shells outsi
 
 The outside body follows its twin to 3.7 parts in 10⁴ with 162 points, and the inside body moves 0.000 520 m, where a point of the shell's mass at its centre would have drawn it 1.33 m. A shell of points is not a smooth shell: near each point the pull is that point's, and the difference from the smooth shell is carried by the first moment of the points' arrangement that does not vanish, the sixth for the symmetry of the icosahedron. The differences shrink as the points are made more numerous, the inside body's motion by a factor of 2.0 and the outside body's departure from its twin by 1.5 from 42 points to 162, toward Newton's zero inside and his point at the centre outside. The energy is kept to 2 × 10⁻¹³ J.
 :::
+
+Inside a uniform solid sphere, at a distance r from its centre, the shells outside r pull nothing by Proposition 70, and those inside pull as a point of their mass, which is to the whole as r³ : R³. The pull is then as (r³/R³)/r², in proportion to r: a body in a tunnel through a uniform Earth would be pulled back toward the centre as by a spring, the case of Proposition 10.[@newton1726principia, bk. 1, prop. 73]
+
+The Earth is not quite a sphere, and the third book draws the consequence. A turning Earth whose parts all pull one another as the inverse square must bulge at the equator, where the tendency to recede from the axis lightens the weight. Newton, taking the Earth's matter as uniform, found its diameter at the equator to its axis as 230 to 229, and from that figure and the turning a pull that shrinks from the poles to the equator, so that a seconds pendulum must be shortened as it is carried south.[@newton1726principia, bk. 3, props. 19–20] That is the rest of Richer's line and a quarter at Cayenne, which the turning of a round Earth left unexplained ({{ref:ch:8}}). The modern flattening is 1 part in 298.26, smaller than Newton's 1 in 230 because the Earth is denser toward its centre than at its surface.[@moritz2000grs80]
 
 ## Problems
 
@@ -291,7 +293,7 @@ The impulse's part along BS moves C on the line through c parallel to SB, which 
 ::: problem tunnel estimate
 A body is dropped into a straight tunnel through the centre of a uniform Earth of radius 6371 km and surface pull 9.82 m/s². Use the end of {{ref:sec:spheres}} and the period of a body on an ellipse centred on the centre of force to find how long it takes to come out at the other side.
 ::: shows
-The pull is (g/R) r toward the centre, the case of Proposition 10, with the period 2π√(R/g) = 5063 s; the crossing takes half of it, 2532 s, 42 minutes, whatever the tunnel's starting point, the same time as a body skimming the surface takes for half a turn.
+The pull is (g/R) r toward the centre, the case of Proposition 10, with the period 2π√(R/g) = 5061 s; the crossing takes half of it, 2530 s, 42 minutes, whatever the tunnel's starting point, the same time as a body skimming the surface takes for half a turn.
 :::
 
 ::: problem shell-other-law derivation
@@ -301,7 +303,7 @@ The pulls of HI and KL are as PH²/PH³ = 1/PH and 1/PK: the nearer area pulls h
 :::
 
 ::: problem apsides computational
-By Proposition 45, through what angle does a body go from its farthest point to its nearest on a nearly circular orbit when the force is as the inverse cube of the distance raised to the power one half, that is as 1/r^{2.5}? How many degrees does the line of the apsides turn in a revolution, and in which direction?
+By Proposition 45, through what angle does a body go from its farthest point to its nearest on a nearly circular orbit when the force is inversely as the power 5/2 of the distance, as 1/r^{5/2}? How many degrees does the line of the apsides turn in a revolution, and in which direction?
 ::: shows
 n − 3 = −2.5, n = 0.5, the angle 180°/√0.5 = 254.6°; twice it is 509.1°, an advance of 149.1° a revolution, forward, since the force falls off faster than the inverse square.
 :::

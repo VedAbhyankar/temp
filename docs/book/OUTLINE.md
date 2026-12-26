@@ -356,6 +356,38 @@ Opens on: the Moon falls 1/3600 of an apple's fall in its first second. From: Ch
 - 10.4 The Moon test and the third law. Book III. P: A7. M: —
 - 10.5 Spheres attract as points. Propositions 71 and 74. P: A7. M: —
 
+Presets for Chapter 10 (written: `docs/book/src/10-universal-gravitation.md`; research `docs/book/dossiers/ch10.md`;
+figures `tools/book_figures/part1_gravity.py`, from runs reduced by `part1_gravity_runs.py`). Each a world in
+`worlds/book/`, every pull a term of the action, the historical figure or the closed form beside the run:
+- MOON_TEST (runs): the Sun, the Earth, the Moon from JPL's states of 7 January 1610 and an apple at the Earth's
+  radius; the apple's 4.910 m in a second, the Moon's 1.523 mm, the ratio 3223.0 against (r/R)² = 3246.3, the gap the
+  factor 1 + m/M and the Sun.
+- MOON_MONTH (runs): the same three bodies through a sidereal month; the mean fall in a minute 15.113 Paris feet
+  against Newton's 15 1/12 and Huygens's 15.096; the Earth's pull alone over the fall 1.002 82, Newton's ratio 1.005 63.
+- CENTRAL_FORCES (runs): four bodies about one centre under the inverse square, a pull as the distance and the power
+  2 4/243 (Props. 1, 10, 11, 45); equal areas for all; the apsides turn 3.002 degrees a turn near a circle.
+- SHELL_ATTRACTS_AS_POINT_42, _162 (runs, written by `part1_gravity_shell.py`): a shell of point masses; the outside
+  body follows a point twin to 3.7 parts in 10⁴, the inside body moves 0.52 mm where a central point would draw it
+  1.33 m.
+- PROP1_IMPULSES (needed): Newton's polygon as a world of impulses toward a centre at equal times, its triangles
+  equal, and the polygon tending to the orbit of the continuous pull as the impulses grow more frequent.
+- HOOKE_NEWTON_FALL_1679 (needed, historical apparatus): a body let fall from a tower on the turning Earth, through
+  an Earth that offers no resistance and through one that resists; Newton's spiral, Hooke's "elleipse".
+- JUPITER_MOONS_THIRD_LAW (needed): Book III, Phenomenon I, the four Galilean moons under Jupiter's pull beside
+  Newton's table of their periods and distances.
+- EARTH_FIGURE_230_229 (needed): a turning, self-gravitating uniform fluid Earth relaxed to its figure, beside
+  Newton's 230 to 229 (Book III, Props. 19–20) and the flattening of 1/298.26; needs a continuum on the general path.
+- SHELL_SMOOTH (needed): the shell as a surface density on a grid instead of points, the inside pull falling with the
+  grid's spacing.
+
+Primitives the chapter's worlds needed and the language lacks (found 2026-12-26):
+- An `anchor` takes no mass, so a fixed source is written as a potential term of each body it pulls; with no sum
+  over a list of bodies, a shell of 162 points is 162 terms written out by a script.
+- `^` takes only an integer exponent; the power 1 + 4/243 is written with `exp` and `log`.
+- The fall from the tangent, the area swept and the angle of the apsides are reduced from the trajectory in Python;
+  `ask` was not used on the action worlds (it fails on them, as Chapter 7 found).
+- The Runge–Kutta rule is chosen per system from Python, as in Chapter 8.
+
 ## Part II. Mechanics becomes analytical
 
 ### 11. The calculus

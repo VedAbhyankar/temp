@@ -13,6 +13,9 @@ general path, and prints the closed form or the historical figure as a check bes
 | `VENUS_PHASES_1610` | 4 | diameter 9.7 to 66.0 arcsec, elongation 45 to 47.8 degrees |
 | `MERCURY_TRANSIT_1631` | 4 | the transit of 7 November 1631 |
 | `HUYGENS_*`, `WALLIS_SOFT_BODIES`, `DESCARTES_RULES_BY_CONTACT` | 7 | the collision rules; see each program |
+| `MOON_TEST`, `MOON_MONTH` | 10 | the Moon's fall in a minute against an apple's in a second; Newton's 15 1/12 Paris feet and Huygens's 15.096 |
+| `CENTRAL_FORCES` | 10 | Book I, Props. 1, 10, 11 and 45: equal areas for four laws; the apsides of the power 2 4/243 |
+| `SHELL_ATTRACTS_AS_POINT_42`, `_162` | 10 | Props. 70 and 71 on a shell of points; written by `tools/book_figures/part1_gravity_shell.py` |
 
 Run one with `python tools/world.py run FILE`; open it in the sandbox with `python tools/world.py open FILE`. The
 answers read `(EXPR) max`, `(EXPR).time min` and `value_at_max(KEY, EXPR)` are the scan of
