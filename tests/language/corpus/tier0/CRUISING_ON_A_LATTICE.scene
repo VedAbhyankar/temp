@@ -11,12 +11,10 @@ bend A0.2 0.001 m
 body Fast
   place 0.0 m
   velocity 10.0 m/s
-  acceleration 0.0 m/s^2
 
 body Slow
   place 0.0 m
   velocity 1.0 m/s
-  acceleration 0.0 m/s^2
 
 watch w1: Fast.x reaches 100.0 m
 watch w2: Slow.x reaches 100.0 m

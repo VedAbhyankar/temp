@@ -1,0 +1,21 @@
+scene "Huygens's Proposition VIII: speeds inverse to the bodies"
+  description "A body of 3 kg at 1 m/s meets one of 1 kg at 3 m/s from the other side, speeds in the inverse ratio of the bodies; each comes back with the speed it came with. The pair touches through a steep repulsion that depends on their distance alone."
+  no_evidence "Huygens's proposition with the program's own numbers: bodies that touch through a conservative repulsion"
+
+tier 10
+
+axes 1
+step 0.0001 s
+theory newtonian
+
+body Heavy
+  mass 3 kg
+  place (-0.5 m)
+  velocity (1 m/s)
+body Light
+  mass 1 kg
+  place (0.5 m)
+  velocity (-3 m/s)
+potential touch = 1 J * (0.1 m / distance(Heavy, Light))^12
+
+stop at 0.6 s

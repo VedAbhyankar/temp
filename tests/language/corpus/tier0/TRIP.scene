@@ -7,6 +7,7 @@ scene "Accelerate, cruise, brake"
 axes 1
 tier 0
 step 0.01 s
+# A prescribed acceleration (A0.14): a scheduled push adds to it (item 58).
 
 body Car
   place 0.0 m

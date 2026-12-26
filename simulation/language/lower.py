@@ -480,6 +480,17 @@ class _Lowering:
             return self._reading(postfix, span)
         if not _reads(postfix):
             return self._literal(postfix, span)
+        if primary.name is not None and primary.arguments is not None and primary.name.text in ("value_at_min", "value_at_max"):
+            slots = evaluate.function_slots(primary)
+            if len(slots) != 2:
+                raise NotLowered(f"{span}: {primary.name.text} takes the expression that turns and the expression to read there")
+            self._scanning = True
+            try:
+                key, other = self._expr_question(slots[0]), self._expr_question(slots[1])
+            finally:
+                self._scanning = False
+            return F.Question("scan", span, None, {"of": _scalar(key), "kind": F.Word(primary.name.text[-3:]),
+                                                   "time": F.Word("value"), "other": _scalar(other)})
         if primary.name is not None and primary.arguments is not None:
             args = tuple(self._expr_question(slot) for slot in evaluate.function_slots(primary))
             return F.Question("call", span, None, {"name": F.Word(primary.name.text), "args": args})
@@ -518,13 +529,22 @@ class _Lowering:
         """A reading of a body (with its sample, W6) or a watch's k-th occurrence's time (E[k].time)."""
         primary, steps, sample = postfix.primary, postfix.reading.steps, postfix.sample
         if primary.name is None:
-            raise NotLowered(f"{span}: a question that begins with no name is not lowered yet")
+            return self._scan(postfix, span)
         name = primary.name.text
         if self._is_watch(name):
             return self._occurrence(name, steps, span, sample)
+        words = [step.text for step in steps]
+        if sample is None and getattr(self, "_scanning", False):  # inside `(expr) max`: the reading at the scan's moment
+            if len(words) == 1 and words[0] in ("x", "y", "z"):
+                role, axis = "x", words[0]
+            elif len(words) == 2 and words[0] in ("v", "a") and words[1] in ("x", "y", "z"):
+                role, axis = words
+            else:
+                raise NotLowered(f"{span}: a reading inside a scan names one axis, such as Mars.y or Mars.v.x")
+            return F.Question("now", span, None, {"body": F.Reference("body", name), "role": F.Word(role),
+                                                   "axis": F.Word(axis)})
         if sample is None:
             raise NotLowered(f"{span}: a reading with no moment and no extreme is not answered yet (W6)")
-        words = [step.text for step in steps]
         if len(words) == 1 and words[0] in ("v", "a"):
             return self._vector_reading(name, words[0], sample, span)
         if len(words) == 1 and words[0] in ("x", "y", "z"):
@@ -534,6 +554,23 @@ class _Lowering:
         else:
             raise NotLowered(f"{span}: a reading with no axis, such as a vector, is not answered yet")
         return self._axis_reading(name, role, axis, sample, span)
+
+    def _scan(self, postfix: S.Postfix, span: str) -> F.Question:
+        """`(EXPR) max` or `(EXPR).time max` (core row `scan`): EXPR is an expression over readings with no moment, the
+        extreme of its values over the run, or the moment of that extreme."""
+        primary, steps, sample = postfix.primary, postfix.reading.steps, postfix.sample
+        words = [step.text for step in steps]
+        if (sample is None or sample.keyword.text not in ("max", "min") or primary.items is None
+                or len(primary.items) != 1 or primary.unit is not None or words not in ([], ["time"])):
+            raise NotLowered(f"{span}: a question that begins with no name is `(expression) max` or "
+                             f"`(expression).time max` (and `min`)")
+        self._scanning = True
+        try:
+            inner = self._expr_question(primary.items[0])
+        finally:
+            self._scanning = False
+        return F.Question("scan", span, None, {"of": _scalar(inner), "kind": F.Word(sample.keyword.text),
+                                               "time": F.Word("time" if words else "value")})
 
     def _vector_reading(self, name, role, sample, span) -> F.Question:
         """A vector reading `B.v at M` (W6): each axis of the scene's N axes read at the moment M, the readings in one

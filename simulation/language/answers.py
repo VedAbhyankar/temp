@@ -151,6 +151,10 @@ def _value(run, question):
     if kind in ("arith", "negate", "power", "call"):
         return _expression(run, question)
     label = "estimated" if readings.world_estimate(run.scene) is not None else "proven"
+    if kind == "now":
+        return _at(run, _Of(args["body"].name, args["role"].word, AXES[args["axis"].word]), _NOW[-1]), label
+    if kind == "scan":
+        return _scan(run, question), "estimated"
     if kind == "window":
         occurrence = _occurrence(run, args["event"].name, args["k"].n)
         if hasattr(occurrence.watch, "part"):  # an action world's watch: its window is an estimate (A10.14)
@@ -198,6 +202,78 @@ def _expression(run, question):
         )) from None
 
 
+_NOW: list = []  # the moment a scan reads its expression at (seconds)
+_SUBSTEPS = 4  # readings of a scan on each side of a turning point
+
+
+def _bodies_of(question, found):
+    for value in question.args.values():
+        for part in (value if isinstance(value, tuple) else (value,)):
+            if isinstance(part, F.Question):
+                if part.kind == "now":
+                    found.add(part.args["body"].name)
+                _bodies_of(part, found)
+    return found
+
+
+def _scan(run, question):
+    """`(EXPR) max` and `(EXPR).time max` (core row `scan`): the turning points of the expression over the run, and
+    the greatest (max) or least (min) of them. The expression is read at every step's start; where its samples turn
+    (a local extreme inside the run), _SUBSTEPS points either side refine the turning point, and a parabola through
+    the best three readings gives its moment. The answer is an estimate, with the refined sampling interval as the
+    range of the moment (the run has no proof that no turning point lies between samples)."""
+    args = question.args
+    bodies = sorted(_bodies_of(question, set()))
+    if not bodies:
+        raise _Cannot("a scan reads no body")
+    cache = run.__dict__.setdefault("_scan_cache", {})
+    key = (question.args["of"].span, args["kind"].word, question.args["other"].span if "other" in args else None)
+    if key not in cache:
+        cache[key] = _scan_turning_point(run, args, bodies)
+    value, moment = cache[key]
+    if "other" in args:  # value_at_min / value_at_max: a second expression, read where the first turns
+        return _read_at(run, args["other"], moment.value)
+    return moment if args["time"].word == "time" else value
+
+
+def value_at_turning(key, value):
+    """The engine function of the rows value_at_min and value_at_max: the call on readings is answered by the scan
+    (_scan); a call with the values given already has no turning point, and refuses."""
+    raise ValueError("value_at_min and value_at_max read the turning point of a run: write readings of a body in the key")
+
+
+def _read_at(run, inner, moment):
+    _NOW.append(moment)
+    try:
+        return _value(run, inner)[0]
+    finally:
+        _NOW.pop()
+
+
+def _scan_turning_point(run, args, bodies):
+    steps = list(run.scene.trace(_body_id(run, bodies[0])).time)
+    if len(steps) < 3:
+        raise _Cannot("the run has too few steps for a turning point")
+    sign = 1.0 if args["kind"].word == "max" else -1.0
+    coarse = [sign * _read_at(run, args["of"], moment).value for moment in steps]
+    turning = [k for k in range(1, len(steps) - 1) if coarse[k] > coarse[k - 1] and coarse[k] >= coarse[k + 1]]
+    if not turning:
+        raise _Cannot(f"the expression has no turning point of its {args['kind'].word} inside the run")
+    k = max(turning, key=coarse.__getitem__)
+    moments = [steps[k - 1] + (steps[k + 1] - steps[k - 1]) * j / (2 * _SUBSTEPS) for j in range(2 * _SUBSTEPS + 1)]
+    fine = [_read_at(run, args["of"], moment) for moment in moments]
+    nominal = [sign * reading.value for reading in fine]
+    best = max(range(len(nominal)), key=nominal.__getitem__)
+    h = moments[1] - moments[0]
+    if 0 < best < len(nominal) - 1:
+        y0, y1, y2 = nominal[best - 1], nominal[best], nominal[best + 1]
+        curve = y0 - 2.0 * y1 + y2
+        shift = 0.5 * h * (y0 - y2) / curve if curve != 0.0 else 0.0
+    else:
+        shift = 0.0
+    return fine[best], Quantity(moments[best] + shift, SECOND, h)
+
+
 # ---- the trace: the samples of one body and its step quadratics -----------------------------------------------------
 
 
@@ -211,15 +287,19 @@ def _body_id(run, name):
 def _samples(run, component: _Of):
     """The body's trace, its times, and the (x, v, a) of its axis at each sample, each a Quantity with its range."""
     scene = run.scene
+    cache = run.__dict__.setdefault("_sample_cache", {})
+    key = (component.body, component.axis)
+    if key in cache:
+        return cache[key]
     trace = scene.trace(_body_id(run, component.body))
     axis = component.axis
     times = list(trace.time)
     rows = []
+    columns = {role: (trace.column(role, axis), trace.radii(role, axis)) for role in ("x", "v", "a")}
     for index, moment in enumerate(times):
-        rows.append({
-            role: Quantity(trace.column(role, axis)[index], ROLES[role][0], trace.radii(role, axis)[index])
-            for role in ("x", "v", "a")
-        })
+        rows.append({role: Quantity(columns[role][0][index], ROLES[role][0], columns[role][1][index])
+                     for role in ("x", "v", "a")})
+    cache[key] = (times, rows)
     return times, rows
 
 

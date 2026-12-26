@@ -9,6 +9,5 @@ integrator explicit_euler
 body Cart
   place 0.0 m
   velocity 2.0 m/s
-  acceleration 0.0 m/s^2
 
 stop at 3 s

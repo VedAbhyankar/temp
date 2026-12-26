@@ -9,26 +9,20 @@ tier 1
 
 axes 2
 step 0.001 s
-
-model error "the uniform field over the 1 km shot's top" uniform_field_model_error(250 m, earth) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
-model error "the field's turning over the 1 km shot" turning_model_error(1000 m, earth) by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
-model error "the uniform field over the 10 km shot's top" uniform_field_model_error(2500 m, earth) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
-model error "the field's turning over the 10 km shot" turning_model_error(10000 m, earth) by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
-model error "the uniform field over the 100 km shot's top" uniform_field_model_error(25000 m, earth) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
-model error "the field's turning over the 100 km shot" turning_model_error(100000 m, earth) by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
+planet earth
 
 body "Shot to 1 km"
   place (0.0 m, 0.0 m)
   velocity polar(sqrt(1000 m * surface_pull(earth)), 45 deg)
-  acceleration (0.0 m/s^2, -surface_pull(earth))
+  mass 1.0 kg
 body "Shot to 10 km"
   place (0.0 m, 0.0 m)
   velocity polar(sqrt(10000 m * surface_pull(earth)), 45 deg)
-  acceleration (0.0 m/s^2, -surface_pull(earth))
+  mass 1.0 kg
 body "Shot to 100 km"
   place (0.0 m, 0.0 m)
   velocity polar(sqrt(100000 m * surface_pull(earth)), 45 deg)
-  acceleration (0.0 m/s^2, -surface_pull(earth))
+  mass 1.0 kg
 
 rest "Shot to 1 km" from w1
 rest "Shot to 10 km" from w2

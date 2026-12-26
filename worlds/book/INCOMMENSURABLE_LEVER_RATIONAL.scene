@@ -1,0 +1,15 @@
+scene "Archimedes' lever with a rational weight near sqrt(2)"
+  description "The same beam with 1.4142 kg, a rational weight near sqrt(2) kg, in place of the incommensurable one: the far moment exceeds the near by 1.36e-5 kg m and the near end rises 10 mm in the time the run finds. The small-angle closed form, t = sqrt(2 h I / (Delta M g d)) = 22.6428 s at the Earth's surface pull 9.82022 m/s^2, is the check; the run finds 22.6408 s (the closed form takes sin(theta) as theta). Any rational weight, however near sqrt(2), tips the beam; only sqrt(2) itself holds it."
+  no_evidence "an idealized lever with the scenario's own numbers: a rigid massless beam, a frictionless pivot, no air"
+
+tier 10
+
+axes 2
+step 0.01 s
+planet earth
+theory newtonian
+
+include lever with near_mass = 1.4142 kg, near_arm = 1 m, far_mass = 1 kg, far_arm = sqrt(2) * 1 m
+
+watch tip: Near.y reaches 0.01 m
+stop at 26 s

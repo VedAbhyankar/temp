@@ -115,6 +115,33 @@ assumption = "none"
 example = "angle((1, 0) m, (0, 1) m)"
 
 [[function]]
+name = "atan2"
+args = [ { name = "y", type = "Q(D, k)" }, { name = "x", type = "Q(D, k)" } ]
+result = "Q(1, 1)"
+by = "mathematics.trigonometric.atan2"
+tier = "1"
+assumption = "none"
+example = "atan2(1 m, 1 m)"
+
+[[function]]
+name = "value_at_min"
+args = [ { name = "key", type = "Q(D1, k1)" }, { name = "value", type = "Q(D2, k2)" } ]
+result = "Q(D2, k2)"
+by = "simulation.language.answers.value_at_turning"
+tier = "1"
+assumption = "none"
+example = "value_at_min(Rock.y, Rock.x)"
+
+[[function]]
+name = "value_at_max"
+args = [ { name = "key", type = "Q(D1, k1)" }, { name = "value", type = "Q(D2, k2)" } ]
+result = "Q(D2, k2)"
+by = "simulation.language.answers.value_at_turning"
+tier = "1"
+assumption = "none"
+example = "value_at_max(Rock.y, Rock.x)"
+
+[[function]]
 name = "surface_pull"
 args = [ { name = "p", type = "word of the planets of uniform_field.PLANETS" } ]
 result = "Q(m s^-2, 0)"

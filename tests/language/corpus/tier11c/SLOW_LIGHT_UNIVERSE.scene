@@ -25,6 +25,5 @@ probe "5 m away" on line
 body "Charge 5 m away"
   place 5.0 m
   velocity 0.0 m/s
-  acceleration 0.0 m/s^2
 
 stop at 1.0 s
