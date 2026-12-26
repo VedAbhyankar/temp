@@ -20,7 +20,7 @@ mathematics.symbolic, exact.
    L(f_i, D+ f_i, x_i, t), D+_k f_i = (f_(i+e_k) - f_i) / h_k, and S_h = int dt sum_i w L_i, w = the cell's volume
    times the section of a domain of fewer than three axes. Its derivative by a node value is exact:
        dS_h / df_(a,j) = w [ (dL/df_a)_j - sum_k ((dL/d(dk_f_a))_j - (dL/d(dk_f_a))_(j-e_k)) / h_k ],
-   the functional derivative of rule 1 with D_k replaced by the backward difference D-_k of the flux taken with D+:
+   the functional derivative of rule 1 with D_k replaced by the backward difference D-_k of the spatial momentum taken with D+:
    the summation-by-parts adjoint of D+ (`Density.cell_terms` gives the pieces). The scheme is thus variational in
    space; the integrators of simulation/field_world.py make it variational in time (Stormer-Verlet, the implicit
    midpoint), so a symmetry of S_h gives a conserved quantity of the run (Noether, discrete). For Maxwell's density
@@ -30,7 +30,7 @@ mathematics.symbolic, exact.
 Derivation and checks: docs/notes/tier_notes/tier11c.md, "The density row".
 """
 
-TIER = (11, "c")  # the tier that introduced this module: the first field theory of the scope, Maxwell's
+TIER = (10, "")  # the tier that introduced this module: the action of a continuous system (Goldstein, ch. 13)
 
 from mathematics import symbolic as S
 
@@ -70,7 +70,7 @@ def derivative_symbol(name, mu):
         a, b = sorted(name[1] + ax, key=order.index)
         return S.variable(f"dd{a}{b}_" + name[3:])
     if name.startswith("dd"):
-        raise FieldTheoryError("FT3", "a second derivative under a flux: the theory is not of first order")
+        raise FieldTheoryError("FT3", "a second derivative under a spatial momentum: the theory is not of first order")
     return S.variable(("dt_" if mu == 0 else f"d{ax}_") + name)
 
 
@@ -91,7 +91,7 @@ def kinetic_form(L, components, name="the density"):
     """(dynamical, M, b): the components whose velocity L holds, M_ab = d^2 L / d(dt_f_a) d(dt_f_b) (an expression
     with no velocity: FT1 otherwise) and b_a = dL/d(dt_f_a) at zero velocity. Shared with numrel's FieldTheory
     (physics/relativity/general/numerical/action.py, the Lagrangian route), which calls it on alpha sqrt(gamma) L."""
-    here = S.variables(L)
+    here = S.variables(L)  # A10.32: at most quadratic in the rates
     dynamical = [f for f in components if velocity(f) in here]
     vel = [velocity(f) for f in dynamical]
     pis = [S.derivative(L, u) for u in vel]
@@ -119,11 +119,11 @@ class Density:
     """A density of the components `components` on `axes` axes, read by rules 1 and 2.
 
     order: "second" (M nonsingular on every component), "first" (M = 0 and constant J - J^T nonsingular).
-    euler_lagrange: {f: delta S / delta f}; momentum: {f: dL/d(dt_f)}; source: {f: dL/df}; flux: {f: [dL/d(dk_f)]}.
+    euler_lagrange: {f: delta S / delta f}; momentum: {f: dL/d(dt_f)}; source: {f: dL/df}; spatial: {f: [dL/d(dk_f)]}.
     """
 
     def __init__(self, L, components, axes, name="the density"):
-        self.L, self.components, self.axes, self.name = L, list(components), axes, name
+        self.L, self.components, self.axes, self.name = L, list(components), axes, name  # A10.32
         allowed = set(self.components) | {velocity(f) for f in self.components} | {TIME} | set(COORDS[:axes]) \
             | {gradient(f, k) for f in self.components for k in range(axes)}
         stray = sorted(n for n in S.variables(L) if n not in allowed and not n.startswith("@"))
@@ -161,15 +161,15 @@ class Density:
             self.omega = None
         self.momentum = {f: S.derivative(L, velocity(f)) for f in self.components}
         self.source = {f: S.derivative(L, f) for f in self.components}
-        self.flux = {f: [S.derivative(L, gradient(f, k)) for k in range(axes)] for f in self.components}
+        self.spatial = {f: [S.derivative(L, gradient(f, k)) for k in range(axes)] for f in self.components}
         self.euler_lagrange = {f: euler_lagrange(L, f, axes) for f in self.components}
 
     def cell_terms(self):
         """The expressions a grid evaluates at each cell, in order: the momenta dL/d(dt_f), the sources dL/df, then
-        the fluxes dL/d(dk_f) for each component and axis (rule 3)."""
+        the spatial momenta dL/d(dk_f) for each component and axis (rule 3)."""
         out = [self.momentum[f] for f in self.components] + [self.source[f] for f in self.components]
         for f in self.components:
-            out.extend(self.flux[f])
+            out.extend(self.spatial[f])
         return out
 
     def cell_inputs(self):

@@ -522,6 +522,9 @@ class _Lowering:
         name = primary.name.text
         if self._is_watch(name):
             return self._occurrence(name, steps, span, sample)
+        if self._is_field(name) and sample is None:  # annex C: a field's reading of the run
+            return F.Question("field", span, None, {"field": F.Reference("field", name),
+                                                    "reading": F.Word(steps[0].text)})
         if sample is None:
             raise NotLowered(f"{span}: a reading with no moment and no extreme is not answered yet (W6)")
         words = [step.text for step in steps]
@@ -534,6 +537,16 @@ class _Lowering:
         else:
             raise NotLowered(f"{span}: a reading with no axis, such as a vector, is not answered yet")
         return self._axis_reading(name, role, axis, sample, span)
+
+    def _is_field(self, name) -> bool:
+        """Whether a name is a `field` row's (annex C)."""
+        for st in self.statements:
+            alt = st.alternative
+            if isinstance(alt, S.Construct) and alt.word.text == "field":
+                first = next((i for i in alt.phrase.items if i.word is not None), None)
+                if first is not None and first.word.text == name:
+                    return True
+        return False
 
     def _vector_reading(self, name, role, sample, span) -> F.Question:
         """A vector reading `B.v at M` (W6): each axis of the scene's N axes read at the moment M, the readings in one

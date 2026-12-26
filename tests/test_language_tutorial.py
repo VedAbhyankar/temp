@@ -57,7 +57,7 @@ QUOTATIONS = _quotations()
 
 def test_the_tutorial_has_its_chapters_and_a_readme():
     names = [p.name for p in tutorial.chapter_files(())]
-    assert len(names) == 9
+    assert len(names) == 10
     assert (tutorial.CHAPTERS / "README.md").exists()
     for name in names:
         assert name in (tutorial.CHAPTERS / "README.md").read_text(encoding="utf-8")

@@ -113,3 +113,25 @@ dimension = { time = 1 }
 angle = 0
 tier = "0"
 source = "simulation/readings.py:event_rows (the occurrence's time)"
+
+# ---- a field of the density row (annex C): readings of the run, not of a moment ----------------------------------
+
+[[reading]]
+owner = "field"
+member = "spectrum"
+shape = "quantity"
+axes = false
+dimension = { time = -1 }
+angle = 0
+tier = "10"
+source = "simulation/field_world.py:spectrum (the angular frequencies of the peaks of the windowed Fourier transform of the field's autocorrelation over the run)"
+
+[[reading]]
+owner = "field"
+member = "energy"
+shape = "quantity"
+axes = false
+dimension = { mass = 1, length = 2, time = -2 }
+angle = 0
+tier = "10"
+source = "simulation/field_world.py:FieldWorld.energy (the Noether charge of time translation of the discrete action, at the stop)"

@@ -1,7 +1,7 @@
 # The scene language: tutorial
 
-This tutorial teaches the scene language in nine chapters. It starts with a ball dropped on the Earth. It ends with
-a prediction compared with a historical record and with a world written as an action. Each chapter ends with
+This tutorial teaches the scene language in ten chapters. It starts with a ball dropped on the Earth. It ends with
+a prediction compared with a historical record, a world written as an action, and fields written as a density. Each chapter ends with
 exercises. The answer to each exercise is a program.
 
 The reference (`docs/language/reference/`) lists each construct, function, unit, command and error code. The stages
@@ -24,6 +24,8 @@ of the compiler are in `docs/language/stages.md`.
 8. [Films](08_films.md): `film`, `shot`, `caption` and `still`, and `world.py render`.
 9. [The action](09_the_action.md): `theory`, `particle`, `anchor`, `coordinate`, `constraint`, `potential`,
    `kinetic`, `interaction` and `dissipation`; `world.py principles` and `world.py theory`.
+10. [Fields from a density](10_fields.md): `grid`, `field` and `density`; a field at a body, `FIELD(BODY)`; the
+   readings `spectrum` and `energy`.
 
 ## Commands
 

@@ -514,9 +514,43 @@ A5.30 (a planet turns only when the scene asks). Each is a logged re-opening in 
 | Tadpole from 80° | `LAGRANGE_POINTS` | 44.455° to 80.244°, about 150 years, mean 64.281° |
 | Trojans' clouds | TROJANS (JPL) | L4 63.266° ± 0.149°, L5 62.191° ± 0.192°, 6697 to 3936 |
 
+## The density row (2026-12-26)
+
+A field enters a world as its Lagrangian density. `physics/analytical/field_theory.py` takes the density as a symbolic
+expression in the field's components, their time rates and their gradients. It finds the kinetic form
+M = d^2 L / dv dv, which must be constant (A10.32, FT1).
+
+A nonsingular M gives a second-order field. M = 0 gives a
+first-order field, and its symplectic form J - J^T must be constant and nonsingular (FT4). A component with no rate
+is a constraint, which the row refuses (FT5).
+
+`simulation/field_world.py` discretizes the action, not the equations. The discrete action is the sum over the cells of
+w L(f, D+ f), w the cell's volume. Its derivative at a node is w (dL/df - D-_k dL/d(dk f)). This is the functional
+derivative with the backward difference in place of D_k, because D- is the adjoint of D+ under summation by parts.
+For Maxwell's density in the temporal gauge this scheme is Yee's (1966). The test finds the two grids equal to 1e-13.
+
+The time step is Stormer-Verlet where the momenta hold no fields and the forces no rates, and the implicit midpoint
+rule elsewhere. A first-order field (Schrodinger, Dirac) steps by the implicit midpoint rule on w Omega f_t = F(f). That
+rule keeps the norm, a quadratic invariant. A body couples through a quadratic B-spline (A10.33). The same weights
+deposit its source and gather its force, so one action gives both directions.
+
+| Check | Run | Value |
+|---|---|---|
+| Klein-Gordon, three waves, 64 cells | `tests/test_tier10_density.py` | run against the grid's relation: within 1e-7; grid against the continuum: -3e-4 to -9.7e-2 at k h up to 1.57 |
+| Schrodinger in a harmonic well, 240 cells | `worlds/fields/HARMONIC_WELL_LEVELS.scene` | 7.5916e14, 2.276532e15, 3.79198e15 1/s against hbar omega (n + 1/2): 7.59634e14, 2.27890e15, 3.79817e15; the norm kept to 3e-15 |
+| Maxwell against `YeeGrid`, one axis | `tests/test_tier10_density.py` | 3.6e-15 |
+| A charged sheet on a spring, 1000 cells | `worlds/fields/RADIATING_SHEET.scene` | damping rate 599930.77 1/s against 599584.92 1/s exact (+0.058 per cent); energy kept to 1.9e-14 |
+
+Model error: the grid's dispersion, (2/h) sin(k h / 2) in place of k, falls as (k h)^2. The levels of the well carry
+the term -h^2 <p^4> / 24 of the same origin.
+
+Ref: Goldstein, Poole and Safko, Classical Mechanics, 3rd ed., ch. 13. Marsden and West, "Discrete mechanics and
+variational integrators", Acta Numerica 10 (2001) 357. Yee, IEEE Trans. Antennas Propag. 14 (1966) 302. Hairer, Lubich
+and Wanner, Geometric Numerical Integration, 2nd ed., ch. VI.
+
 ## Deliberately left out
 
-Symbolic differentiation. Nonholonomic constraints (a coin rolling without slipping). Rayleigh's dissipation function.
+Symbolic differentiation in the Lagrangian of bodies (the density row uses it for fields). Nonholonomic constraints (a coin rolling without slipping). Rayleigh's dissipation function.
 Hamilton–Jacobi theory, action-angle variables and canonical perturbation theory, named here and built by no scenario.
 Lindstedt's amplitude correction to a mode (the owner's question Q3).
 

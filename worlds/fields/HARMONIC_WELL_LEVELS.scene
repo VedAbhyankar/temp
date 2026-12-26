@@ -1,0 +1,31 @@
+scene "Schrodinger's density in a harmonic well: the run's levels"
+
+tier 14b
+
+let me = 9.1093837139e-31 kg
+let hbar = 1.054571817e-34 J s
+let w = 1.519267447e15 1/s
+let a = 2.76e-10 m
+let volume = 1 m^3
+
+axes 1
+step 3.3e-18 s
+
+grid line
+  domain from -3.3e-9 m to 3.3e-9 m
+  cells 240
+  boundary fixed
+  section 1 m^2
+field re on line
+  start exp(-(x - 1.5 * a)^2 / (2 * a^2))
+field im on line
+  start 0
+density schrodinger = (hbar * (im * re.t - re * im.t) - hbar^2 / (2 * me) * (re.x^2 + im.x^2) - 1 / 2 * me * w^2 * x^2 * (re^2 + im^2)) / volume
+
+stop at 3.95e-14 s
+
+ask re.spectrum
+ask ground = 0.5 * w
+ask first = 1.5 * w
+ask second = 2.5 * w
+ask third = 3.5 * w

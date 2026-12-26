@@ -9,14 +9,14 @@ field component at a body, f_a(X_b). The field at a body is the grid's values we
 W(X_b - x_i) along each axis of the domain (`spline`): a deposit of three nodes an axis, continuous with its first
 derivative. The derivative of S by a node value then holds the body's source, w-free:
 dL_term/d f_a(X_b) W(X_b - x_i), and the derivative by X_b holds the force on the body,
-dL_term/d f_a(X_b) sum_i f_(a,i) grad W(X_b - x_i): one weight, both ways (A11.49).
+dL_term/d f_a(X_b) sum_i f_(a,i) grad W(X_b - x_i): one weight, both ways (A10.33).
 
 The state is one array: every component at every node, then every body's place. Its momenta are p = dS/d(velocity):
 p = M v + b(q), M constant (checked: FT1). Three integrators, each variational in time, chosen by the action:
 
 - `leapfrog` (Stormer-Verlet) when b = 0 and the forces hold no velocity: explicit, second order, symplectic.
 - `midpoint` (the implicit midpoint rule) otherwise, with M nonsingular: q' = q + dt v(qm, pm), p' = p + dt F(qm, vm)
-  at the midpoint, solved by fixed-point iteration to a relative change of 1e-13 (A11.50); symplectic, second order.
+  at the midpoint, solved by fixed-point iteration to a relative change of 1e-13 (A10.34); symplectic, second order.
 - `first order` for a density of first order in time (Schrodinger, Dirac) and no bodies: (w Omega) f_dot = F(f, 0),
   Omega = J - J^T, by the implicit midpoint rule, which keeps every quadratic invariant (the norm) to the
   iteration's tolerance.
@@ -25,9 +25,9 @@ The kernels are C: the cell's expressions written by simulation/numrel/emit.py's
 lane's writer, shared) and compiled by simulation/language/emit_targets.build_float_library.
 
 Checks a world enforces (FieldWorldError, each naming its assumption):
-- A11.49 a body stays more than 1.5 cells inside a fixed boundary (its spline must lie on the grid).
-- A11.50 the midpoint iteration converges within 60 sweeps (else the step is too long for the stiffest mode).
-- A11.51 the step is below the stability limit of the leapfrog, dt omega_max < 2, omega_max read by power iteration on
+- A10.33 a body stays more than 1.5 cells inside a fixed boundary (its spline must lie on the grid).
+- A10.34 the midpoint iteration converges within 60 sweeps (else the step is too long for the stiffest mode).
+- A10.35 the step is below the stability limit of the leapfrog, dt omega_max < 2, omega_max read by power iteration on
   the linearized forces at the start.
 """
 
@@ -40,7 +40,7 @@ from physics.analytical import field_theory as FT
 from simulation.language.emit_targets import build_float_library
 from simulation.numrel.emit import c_expr
 
-TOLERANCE = 1e-13   # A11.50: the midpoint iteration's relative change
+TOLERANCE = 1e-13   # A10.34: the midpoint iteration's relative change
 SWEEPS = 60
 
 
@@ -55,6 +55,9 @@ class Grid:
     at their start values)."""
 
     def __init__(self, lows, highs, cells, boundary="periodic", section=1.0):
+        if boundary not in ("periodic", "fixed") or min(cells) < 2:  # A10.30: equal cells, two boundaries
+            raise FieldWorldError("A10.30", f"a grid has at least two cells an axis and a boundary periodic or fixed, "
+                                  f"not {cells} and {boundary!r}")
         self.axes = len(cells)
         self.lo, self.hi, self.cells = [float(v) for v in lows], [float(v) for v in highs], [int(c) for c in cells]
         self.boundary = boundary
@@ -102,7 +105,7 @@ def spline(s):
     """The quadratic B-spline's three weights at the nodes m - 1, m, m + 1 and their derivatives by s, for s in node
     units, m the nearest node: W(-1) = (1/2 - d)^2 / 2, W(0) = 3/4 - d^2, W(1) = (1/2 + d)^2 / 2, d = s - m. The weights
     sum to 1 and their first moment is d, so a sample of a linear field is exact."""
-    m = math.floor(s + 0.5)
+    m = math.floor(s + 0.5)  # A10.33: the nearest node and the two beside it
     d = s - m
     return m, ((0.5 - d) ** 2 / 2, 0.75 - d * d, (0.5 + d) ** 2 / 2), (-(0.5 - d), -2 * d, 0.5 + d)
 
@@ -212,7 +215,7 @@ void mid_update(long n, double dt, const double *f0, const double *p0, const dou
 
 
 def _kernel(density):
-    """The C of one density's cell (its momenta, sources, fluxes and L) and of the loop over the grid."""
+    """The C of one density's cell (its momenta, sources, spatial momenta and L) and of the loop over the grid."""
     names = density.cell_inputs()
     index = {n: i for i, n in enumerate(names)}
     outs = density.cell_terms() + [density.L]
@@ -293,7 +296,8 @@ class FieldWorld:
 
     def __init__(self, grid, components, density, start, rate=None, bodies=(), terms=(), axes=None, name="field"):
         self.grid, self.components, self.name = grid, list(components), name
-        self.theory = FT.Density(density, components, grid.axes, name)
+        self.theory = FT.Density(density, components, grid.axes, name)  # A10.32: the density's form checked
+        # A10.31: any start, each component's value and rate at each node from the program's expressions
         self.bodies = list(bodies)
         self.axes = axes or grid.axes
         nc, N = len(components), grid.count
@@ -356,7 +360,7 @@ class FieldWorld:
         return env
 
     def _weights(self, bn, X):
-        """[(node, weight, gradient)] of a body's spline on the grid (A11.49)."""
+        """[(node, weight, gradient)] of a body's spline on the grid (A10.33)."""
         g = self.grid
         bi = [b.name for b in self.bodies].index(bn)
         place = X[bi * self.axes: bi * self.axes + g.axes]
@@ -365,7 +369,7 @@ class FieldWorld:
             s = (place[k] - g.lo[k]) / g.h[k]
             m, w, dw = spline(s)
             if g.boundary != "periodic" and not (1.5 < s < g.cells[k] - 1.5):
-                raise FieldWorldError("A11.49", f"{bn} is {s:.3g} cells along axis {k}: a body stays more than 1.5 "
+                raise FieldWorldError("A10.33", f"{bn} is {s:.3g} cells along axis {k}: a body stays more than 1.5 "
                                       "cells inside the fixed boundary, where its spline lies on the grid")
             per_axis.append([(m - 1 + j, w[j], dw[j] / g.h[k]) for j in range(3)])
         res = []
@@ -438,7 +442,7 @@ class FieldWorld:
         vels = {FT.velocity(f) for f in self.components}
         b_zero = all(not (S.variables(e) & fields) for e in th.momentum.values())
         forces_free = all(not (S.variables(e) & vels) for e in list(th.source.values())
-                          + [x for fl in th.flux.values() for x in fl])
+                          + [x for fl in th.spatial.values() for x in fl])
         body_b = any(S.variables(S.derivative(self.Lb, u)) - set(self.bv) for u in self.bv)
         body_f = any(S.variables(S.derivative(self.Lb, q)) & set(self.bv) for q in self.bq) or \
             any(S.variables(S.derivative(self.Lb, sample_symbol(*cb))) & set(self.bv) for cb in self.samples)
@@ -567,7 +571,7 @@ class FieldWorld:
             V[j] += h * accb[j]
 
     def _midpoint(self, dt):
-        """The implicit midpoint rule on (q, p), by fixed-point sweeps (A11.50); the field's part of each sweep in C,
+        """The implicit midpoint rule on (q, p), by fixed-point sweeps (A10.34); the field's part of each sweep in C,
         the bodies' in Python (their terms and their splines' deposits)."""
         size, nb = len(self.f), len(self.X)
         if not hasattr(self, "_mwork"):
@@ -618,7 +622,7 @@ class FieldWorld:
             if done and sweep > 0:
                 break
         else:
-            raise FieldWorldError("A11.50", f"the midpoint iteration did not converge in {SWEEPS} sweeps at t = "
+            raise FieldWorldError("A10.34", f"the midpoint iteration did not converge in {SWEEPS} sweeps at t = "
                                   f"{self.t:.6g}: the step is too long for the stiffest mode")
         self.f, self.X = array.array("d", f1), array.array("d", X1)
         zv, zV = array.array("d", [0.0] * size), [0.0] * nb
@@ -633,7 +637,7 @@ class FieldWorld:
         used = self.lib.first_order(*self._common(self.t), b(self.f), self.grid.weight, b(self._inv), self._held, dt,
                                     TOLERANCE, SWEEPS, *[b(w) for w in self._work], b(self._mom), b(self._force))
         if used < 0:
-            raise FieldWorldError("A11.50", f"the midpoint iteration did not converge in {SWEEPS} sweeps at t = "
+            raise FieldWorldError("A10.34", f"the midpoint iteration did not converge in {SWEEPS} sweeps at t = "
                                   f"{self.t:.6g}: the step is too long for the stiffest mode")
         self.sweeps = used
 
@@ -679,7 +683,7 @@ class FieldWorld:
 
     def omega_max(self, iterations=40):
         """The largest frequency of the linearized forces at the state, by power iteration on M^-1 dF/dq (finite
-        differences of the force along the iterate): the leapfrog is stable for dt omega_max < 2 (A11.51)."""
+        differences of the force along the iterate): the leapfrog is stable for dt omega_max < 2 (A10.35)."""
         if self.method != "leapfrog":
             return None
         f0 = array.array("d", self.f)
@@ -701,7 +705,283 @@ class FieldWorld:
 
     def check_step(self, dt):
         w = self.omega_max()
-        if w is not None and dt * w >= 2.0:
-            raise FieldWorldError("A11.51", f"the step {dt:.4g} s times the largest frequency {w:.4g} 1/s is "
+        if w is not None and dt * w >= 2.0 / 1.05:  # 5 per cent for the power iteration's low estimate
+            raise FieldWorldError("A10.35", f"the step {dt:.4g} s times the largest frequency {w:.4g} 1/s is "
                                   f"{dt * w:.3g}: the leapfrog is stable below 2")
         return w
+
+
+# ---- the spectrum of a run -------------------------------------------------------------------------------------------
+
+
+def _window(kind, k, n):
+    """A window's weight at sample k of n: Hann, or Blackman-Harris (its side lobes 92 dB down)."""
+    x = 2.0 * math.pi * k / (n - 1)
+    if kind == "hann":
+        return 0.5 - 0.5 * math.cos(x)
+    return 0.35875 - 0.48829 * math.cos(x) + 0.14128 * math.cos(2 * x) - 0.01168 * math.cos(3 * x)
+
+
+def _transform(samples, dt, omega, kind):
+    n = len(samples)
+    return abs(sum(_window(kind, k, n) * c * complex(math.cos(omega * k * dt), math.sin(omega * k * dt))
+                   for k, c in enumerate(samples)))
+
+
+def spectrum(samples, dt, floor=1e-3):
+    """The angular frequencies of a run's autocorrelation C(t_k) = sum_n |c_n|^2 exp(-i omega_n t_k) (complex, a field
+    of first order) or sum_n a_n cos(omega_n t_k) (real, a field of second order released from rest): the peaks of its
+    windowed Fourier transform above `floor` of the largest, each found on a zero-padded FFT (Blackman-Harris window)
+    and refined by golden-section search on the transform itself. Each peak is given with the gap between its places
+    under the Blackman-Harris and the Hann windows, an estimate of its error from the leakage of its neighbours
+    (A10.36). Returns [(omega, gap)], omega >= 0, sorted."""
+    from mathematics.fft import fft_float
+
+    n = len(samples)
+    if n < 16:
+        raise FieldWorldError("A10.36", "a spectrum needs at least 16 samples of the run")
+    size = 1
+    while size < 8 * n:
+        size *= 2
+    weighted = [_window("bh", k, n) * c for k, c in enumerate(samples)] + [0.0] * (size - n)
+    # C(t) ~ exp(-i omega t): the transform sum C_k exp(+i omega t_k) peaks at omega; fft_float takes exp(-i...)
+    spec = [abs(z) for z in fft_float([complex(c).conjugate() for c in weighted])]
+    top = max(spec) or 1.0
+    step = 2.0 * math.pi / (size * dt)
+    real = all(abs(complex(c).imag) == 0.0 for c in samples)
+    peaks = []
+    half = size // 2
+    for j in range(1, size - 1):
+        if spec[j] > spec[j - 1] and spec[j] >= spec[j + 1] and spec[j] > floor * top:
+            omega = j * step if j < half else (j - size) * step
+            if real and omega < 0:
+                continue
+            peaks.append(omega)
+    found = []
+    for omega in peaks:
+        places = []
+        for kind in ("bh", "hann"):
+            a, b = omega - step, omega + step
+            for _ in range(60):
+                c1, c2 = a + 0.381966 * (b - a), a + 0.618034 * (b - a)
+                if _transform(samples, dt, c1, kind) > _transform(samples, dt, c2, kind):
+                    b = c2
+                else:
+                    a = c1
+            places.append(0.5 * (a + b))
+        found.append((places[0], abs(places[0] - places[1])))
+    return sorted(found)
+
+
+# ---- the build of a world of the language (simulation/language/action.py, annex C) -----------------------------------
+
+
+def _to_symbolic(tree, world, axes):
+    """An expression tree of the action's rows as a symbolic expression (a scalar) or a list of them (a vector)."""
+    if "c" in tree:
+        v = world.constants[tree["c"]]
+        if hasattr(v, "components"):
+            return [S.number(float(c.value)) for c in v.components]
+        return S.number(float(v.value))
+    if "at" in tree:
+        return S.variable(FT.COORDS[tree["at"]])
+    if "field" in tree:
+        d = tree.get("d")
+        name = tree["field"]
+        return S.variable(name if d is None else FT.velocity(name) if d == "t" else FT.gradient(name, "xyz".index(d)))
+    if "sample" in tree:
+        return S.variable(sample_symbol(tree["sample"], tree["body"]))
+    if "t" in tree:
+        return S.variable(FT.TIME)
+    if "place" in tree:
+        name = tree["place"]
+        anchor = next((a for a in world.anchors if a.name == name), None)
+        if anchor is not None:
+            comps = anchor.place.components if hasattr(anchor.place, "components") else (anchor.place,)
+            return [S.number(float(c.value)) for c in comps]
+        return [S.variable(place_symbol(name, i)) for i in range(axes)]
+    if "vel" in tree:
+        return [S.variable(velocity_symbol(tree["vel"], i)) for i in range(axes)]
+    if "part" in tree:
+        return _to_symbolic(tree["part"], world, axes)[tree["i"]]
+    if "vec" in tree:
+        return [_to_symbolic(x, world, axes) for x in tree["vec"]]
+    if "neg" in tree:
+        x = _to_symbolic(tree["neg"], world, axes)
+        return [S.negate(c) for c in x] if isinstance(x, list) else S.negate(x)
+    if "pow" in tree:
+        return S.power(_to_symbolic(tree["pow"], world, axes), (tree["n"], 1))
+    if "op" in tree:
+        a, b = _to_symbolic(tree["a"], world, axes), _to_symbolic(tree["b"], world, axes)
+        op = tree["op"]
+        if op in "+-":
+            f = S.add if op == "+" else S.subtract
+            return [f(x, y) for x, y in zip(a, b)] if isinstance(a, list) else f(a, b)
+        if op == "*":
+            if isinstance(a, list):
+                return [S.multiply(x, b) for x in a]
+            if isinstance(b, list):
+                return [S.multiply(a, y) for y in b]
+            return S.multiply(a, b)
+        if isinstance(a, list):
+            return [S.divide(x, b) for x in a]
+        return S.divide(a, b)
+    if "call" in tree:
+        fn, args = tree["call"], [_to_symbolic(x, world, axes) for x in tree["args"]]
+        if fn == "dot":
+            return S.add(*[S.multiply(x, y) for x, y in zip(*args)])
+        if fn == "norm":
+            return S.sqrt(S.add(*[S.multiply(x, x) for x in args[0]]))
+        if fn == "distance":
+            return S.sqrt(S.add(*[S.multiply(S.subtract(x, y), S.subtract(x, y)) for x, y in zip(*args)]))
+        if fn in S.FUNCTIONS:
+            return S.FUNCTIONS[fn](args[0])
+    raise FieldWorldError("A10.32", f"the term {tree!r} is not built for a world of fields (a generalized coordinate, "
+                          "a momentum or a function the field solver does not hold)")
+
+
+def _f(v):
+    return float(v.value)
+
+
+def build(text):
+    """A FieldWorld from a world of the language's rows (simulation/language/action.py, encode)."""
+    from simulation.language import action
+
+    world = action.decode(text)
+    axes = world.axes
+    grids = [p for p in world.terms if p.kind == "grid"]
+    fields = [p for p in world.terms if p.kind == "field"]
+    if len(grids) != 1:
+        raise FieldWorldError("A10.30", f"a world of fields has one grid, not {len(grids)}")
+    g = grids[0].data
+    lows = [_f(c) for c in g["low"].components]
+    highs = [_f(c) for c in g["high"].components]
+    section = _f(g["section"]) if "section" in g else 1.0
+    grid = Grid(lows, highs, [g["cells"].n] * len(lows), g["boundary"].text, section)
+    components = [p.label for p in fields]
+    start, rate = {}, {}
+    for p in fields:
+        for key, out in (("start", start), ("rate", rate)):
+            if key in p.data:
+                e = _to_symbolic(p.data[key]["tree"], world, axes)
+                out[p.label] = (lambda e: lambda x: S.evaluate(e, {FT.COORDS[k]: x[k] for k in range(len(x))}))(e)
+    density = S.add(*[_to_symbolic(p.data["tree"]["tree"], world, axes) for p in world.terms if p.kind == "density"])
+    terms = []
+    for p in world.terms:
+        if p.kind == "potential":
+            terms.append(S.negate(_to_symbolic(p.data["tree"]["tree"], world, axes)))
+        elif p.kind == "lagrangian":
+            terms.append(_to_symbolic(p.data["tree"]["tree"], world, axes))
+        elif p.kind not in ("grid", "field", "density"):
+            raise FieldWorldError("A10.32", f"a world of fields does not hold the term {p.kind!r} yet ({p.label})")
+    bodies = []
+    for b in world.particles:
+        if b.mass is None or b.held:
+            raise FieldWorldError("A10.32", f"{b.name}: a body of a world of fields has a mass and no prescribed motion")
+        place = b.place.components if hasattr(b.place, "components") else (b.place,)
+        vel = b.velocity.components if hasattr(b.velocity, "components") else (b.velocity,)
+        bodies.append(Body(b.name, _f(b.mass), [_f(c) for c in place], [_f(c) for c in vel]))
+    return FieldWorld(grid, components, density, start, rate, bodies, terms, axes=axes, name="the world's density")
+
+
+# ---- the world on a scene's clock --------------------------------------------------------------------------------------
+
+
+class FieldTrace:
+    """A body's samples in a world of fields, in the Scene's Trace interface (time, its radius, the columns x, v, a by
+    axis and their radii): what simulation/language/answers.py reads. The radii are zero: the run's error is not
+    enclosed, and the answers label every reading of a world of fields an estimate."""
+
+    def __init__(self, world, index):
+        self.world, self.index = world, index
+
+    @property
+    def time(self):
+        return self.world.times
+
+    @property
+    def time_radius(self):
+        return [0.0] * len(self.world.times)
+
+    def column(self, role, axis):
+        k = self.index * self.world.axes + axis
+        if role == "x":
+            return [row[0][k] for row in self.world.states]
+        if role == "v":
+            return [row[1][k] for row in self.world.states]
+        times, vs = self.world.times, [row[1][k] for row in self.world.states]
+        out = []
+        for i in range(len(vs)):
+            a, b = max(i - 1, 0), min(i + 1, len(vs) - 1)
+            out.append((vs[b] - vs[a]) / (times[b] - times[a]) if b > a else 0.0)
+        return out
+
+    def radii(self, role, axis):
+        return [0.0] * len(self.world.times)
+
+
+class FieldBody:
+    """A body of a world of fields as the language names it: its world and its index."""
+
+    def __init__(self, world, name):
+        self.world, self.name = world, name
+        self.index = [b.name for b in world.bodies].index(name)
+        self.field_trace = FieldTrace(world, self.index)
+
+    def __repr__(self):
+        return f"FieldBody({self.name!r})"
+
+
+def _start_recording(world):
+    world.times, world.states, world.correlation = [], [], []
+    world.f0 = array.array("d", world.f)
+    if world.theory.order == "first":
+        nc, N = world.nc, world.N
+        world.jhat = []
+        for i in range(N):
+            inv = world.Oinv[i]
+            om = _invert(inv)
+            top = max(abs(x) for row in om for x in row) or 1.0
+            world.jhat.append([[x / top for x in row] for row in om])
+    _record(world)
+
+
+def _record(world):
+    world.times.append(world.t)
+    world.states.append((list(world.X), list(world.V)))
+    w, f0, f = world.grid.weight, world.f0, world.f
+    re = w * sum(a * b for a, b in zip(f0, f))
+    if world.theory.order == "first":
+        nc, N = world.nc, world.N
+        im = 0.0
+        for i in range(N):
+            J = world.jhat[i]
+            for a in range(nc):
+                for b in range(nc):
+                    if J[a][b]:
+                        im += J[a][b] * f0[a * N + i] * f[b * N + i]
+        world.correlation.append(complex(re, w * im))
+    else:
+        world.correlation.append(re)
+
+
+def attach(world, step):
+    """Ready a world for a scene whose step is `step` (s): the leapfrog's stability checked (A10.35), the record
+    begun."""
+    world.check_step(step)
+    world.dt = step
+    _start_recording(world)
+    return world
+
+
+def advance(world, t):
+    """Step the world to the scene's time t, one step of the scene's size at a time, recording each."""
+    while world.t < t - 0.5 * world.dt:
+        world.step(world.dt)
+        _record(world)
+
+
+def field_spectrum(world):
+    """The run's spectrum (spectrum) of its autocorrelation, in 1/s."""
+    return spectrum(world.correlation, world.dt)
