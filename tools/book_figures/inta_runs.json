@@ -2,7 +2,7 @@
  "world": "worlds/book/STEPPED_FALL.scene",
  "step_s": 0.001,
  "height_m": 100.0,
- "seconds": 12.7,
+ "seconds": 7.0,
  "GM": 398600441522203.8,
  "R": 6371008.8,
  "answers": {

@@ -244,9 +244,28 @@ The speed is the rate at which the distance along the wire grows, so by the fund
 
 Equation {{num:eq:descent-time}} states the problem fully. For a wire $y(x)$ from A to B, $ds = √(1 + y′²) dx$ and
 
-T[y] = ∫ √(1 + y′(x)²) / √(2 g y(x)) dx,
+T[y] = ∫ (√(1 + y′(x)²) / √(2 g y(x))) dx,
 
 a number that depends on the whole function y. Bernoulli asked for the function that makes it least. Jakob Bernoulli's solution of 1697 attacked the problem in that form, by varying the curve over two neighbouring elements, and from his method and its generalisations by Euler and Lagrange grew the calculus of variations, and through it the principle of least action.
+
+A least value has a mark that can be tested on a run before any of that method is in hand. At the lowest point of an ordinary curve the slope is zero: a step h to either side raises the value by an amount of the order h², with no part of the order h. If the cycloid gives T[y] its least value, a wire bent from the cycloid by a small amount e should take longer by an amount of the order e², the same on either side, with no part proportional to e. {{ref:fig:family}} bends it. The depth of the cycloid at the turn φ is changed by $e (φ/φ_B)² (1 − φ/φ_B)$, which is zero at A and at B, so that every bent wire still joins the two points; e = +0.1 and +0.2 m bend the wire up, e = −0.1 and −0.2 m bend it down.
+
+::: figure family
+{{svg:ch11.family}}
+Left: the cycloid from A to B (blue) and the four wires bent from it by e = +0.2 m (amber), +0.1 m (green), −0.1 m (violet) and −0.2 m (pink), a bead of 1 kg let go from rest at A on each. Right: the time each bead takes to reach B less the cycloid's 0.5825922 s, read from the run: +0.0817 and +0.3333 ms for the wires bent up, +0.0789 and +0.3110 ms for the wires bent down. The thin curve is the quartic through the five times.
+:::
+
+All four bent wires are slower than the cycloid. Their excess times split into a part the same on both sides and a part that changes sign with e. The even part, the mean of the excesses at +e and −e, is 80.34 μs at e = 0.1 m and 322.15 μs at e = 0.2 m, a ratio of 4.010; doubling e multiplies it by 2², so it is of the order e². The odd part, half the difference of the two, is 1.395 μs at 0.1 m and 11.171 μs at 0.2 m, a ratio of 8.01; it is of the order e³. Writing the excess as $c_1 e + c_2 e² + c_3 e³ + c_4 e⁴$ and solving for the four coefficients from the four excesses gives
+
+c₁ = −2.4 × 10⁻⁸ s/m,  c₂ = 8.028 × 10⁻³ s/m²,
+
+with $c_3$ = 1.40 × 10⁻³ s/m³ and $c_4$ = 6.5 × 10⁻⁴ s/m⁴.
+
+The term of the first order contributes −2.4 × 10⁻⁹ s at e = 0.1 m, smaller than the error of the excesses, about 10⁻⁷ s by the run at twice the step, while the term of the second order contributes 80.3 μs, eight hundred times that error. To within what the run can measure, the time has no part of the first order in the bend: it is stationary at the cycloid, and the cycloid is a minimum among these neighbours, since $c_2$ is positive. The vanishing of the part of the first order, for every bend that keeps the ends fixed, is the condition from which Euler and Lagrange derived the equation a least curve must satisfy.
+
+::: sim
+`worlds/book/BRACHISTOCHRONE_FAMILY.scene` holds five beads of 1 kg in the Earth's pull, each on its own wire, written as the cycloid's place $(a (φ − sin φ), 2 m − a (1 − cos φ))$ with $e (φ/φ_B)² (1 − φ/φ_B)$ added to the height; a = 0.5729170 m and $φ_B$ = 2.412011 rad as in {{ref:fig:race}}. Each bead is let go from rest at φ = 0.001 rad. The compiler forms the five Lagrangians, and `tools/book_figures/part2_calculus_runs.py FAMILY` steps them by the fourth-order Runge–Kutta rule at 0.1 ms and reads the time each coordinate passes $φ_B$: 0.5829255, 0.5826739, 0.5825922, 0.5826711 and 0.5829032 s for e = +0.2, +0.1, 0, −0.1 and −0.2 m. The cycloid's time is 7 × 10⁻⁸ s above the closed form {{num:eq:cycloid-time}}, 0.5825921 s, the delay of the start below A included. A run made this session at 0.2 ms gives the four excesses over the cycloid within 10⁻⁷ s of these, and the energy of the five beads, 98.20 J, is kept to 9 × 10⁻⁹ J.
+:::
 
 ## Series {#sec:series}
 
