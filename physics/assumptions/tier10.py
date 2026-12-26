@@ -12,6 +12,7 @@ _HAM = "tests/test_tier10_hamiltonian.py::"
 _IMP = "tests/test_tier10_implicit.py::"
 _OWN = "tests/test_tier10_assumptions.py::"
 _DEN = "tests/test_tier10_density.py::"
+_EQN = "tests/test_tier10_equation.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -239,6 +240,29 @@ ASSUMPTIONS = (
         "estimate of its neighbours' leakage, not a proven bound.",
         ["simulation.field_world.spectrum"],
         [f"{_DEN}test_schrodingers_levels_in_a_harmonic_well_are_the_runs_spectrum"],
+    ),
+    Assumption(
+        "A10.37",
+        "A field equation by the method of lines, central differences of second order",
+        "A field equation of first or second order in time, where no action is written, is "
+        "discretized by the central difference of second order of each spatial derivative "
+        "(Fornberg's weights, a mixed derivative the product of its axes') and stepped as one system "
+        "over the nodes by an explicit integrator, RK4 or forward Euler; each field has one equation; "
+        "a fixed boundary holds every node its stencil cannot reach past. The discretization's model "
+        "error is of order h^2.",
+        ["simulation.field_equation.FieldEquations.__init__", "simulation.field_equation.build",
+         "simulation.language.action._Rows._equation"],
+        [f"{_EQN}test_a_gaussian_spreads_as_the_exact_solution_and_its_error_falls_as_h_squared"],
+    ),
+    Assumption(
+        "A10.38",
+        "The method of lines' step inside its integrator's stability",
+        "Every eigenvalue lambda of the frozen-coefficient von Neumann symbol of the linearized right "
+        "side has |R(1.02 dt lambda)| <= max(1, exp(Re(1.02 dt lambda))), R the integrator's "
+        "amplification: the step damps what the equation damps and amplifies no mode more than the "
+        "equation; checked at the start and every 64 steps, and a value that is not finite refused.",
+        ["simulation.field_equation.FieldEquations.check_step", "simulation.field_equation.FieldEquations.run_steps"],
+        [f"{_EQN}test_a_step_past_the_stability_limit_is_refused_and_one_below_it_runs"],
     ),
 )
 

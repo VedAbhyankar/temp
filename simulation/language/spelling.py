@@ -54,7 +54,7 @@ def load(path: Path = TABLE) -> Spelling:
 # The rows that state a law of the world (rule 6.3, the action's own rows): a world with one of them, or with a line
 # `place =`, is a world of laws, and its bodies are points of the action (design review D9, D12).
 LAW_WORDS = ("theory", "coordinate", "constraint", "potential", "kinetic", "interaction", "hamiltonian", "dissipation",
-             "subsystem", "idealization", "grid", "field", "density")
+             "subsystem", "idealization", "grid", "field", "density", "equation")
 
 
 def _lines(node: S.Construct) -> set:

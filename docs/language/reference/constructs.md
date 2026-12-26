@@ -2857,17 +2857,33 @@ equation <name> <left> = <right>
 
 **Semantics**
 
-A law with no action: a rate equation, a master equation, a diffusion or a stochastic law, written as its equation. The solver integrates it (annex C of the specification).
+A law with no action, written as its field equation: `F.t = RIGHT` (first order in time: a diffusion, an advection, a reaction-diffusion rate equation) or `F.t.t = RIGHT` (second order: a telegraph or a damped wave equation). RIGHT is an expression of the fields of the grid, their spatial derivatives of any order (`F.x`, `F.x.x`, `F.x.y`, `F.x.x.x.x`), the place x, y, z and t; in an equation of second order, also the fields' rates `F.t`. The solver discretizes each derivative by its central difference of second order (Fornberg's weights, a mixed derivative the product of its axes'), which makes the fields one system of ordinary equations over the nodes (the method of lines), and steps it by the `theory` row's integrator: classical RK4 where the row names none, or forward Euler. The step is checked against the integrator's stability by the frozen-coefficient von Neumann symbol of the linearized right side, at the start and every 64 steps (A10.38).
 
 **Constraints**
 
-Phase 3. Any number of times. Tier 10, assumption A10.1. Not built: refused with E224.
+Phase 3. Any number of times. Tier 10, assumption A10.37.
+
+Each field of a world of equations has one equation, and the world holds no density, body or potential (E441 where the left is no field's rate; A10.37 at the build). The two sides are in one unit (E441). A fixed boundary holds every node whose stencil reaches past the end at its start value.
 
 | Slot | Type | Dimension | Required | Default |
 |---|---|---|---|---|
 | name | text | - | yes | - |
 | left | expression | - | yes | - |
 | right | expression | - | yes | - |
+
+**Example**
+
+```scene
+axes 1
+let D = 1e-3 m^2/s
+grid line
+  domain from -1 m to 1 m
+  cells 100
+  section 1 m^2
+field u on line
+  start exp(-x^2 / (2 * (0.05 m)^2))
+equation heat u.t = D * u.x.x
+```
 
 
 ### `euclidean`

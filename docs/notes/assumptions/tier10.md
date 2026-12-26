@@ -32,3 +32,5 @@ The assumptions the registries hold for this tier, engine and simulation, writte
 | A10.34 | 10 | engine | The implicit midpoint rule solved to 1e-13 | - |
 | A10.35 | 10 | engine | The leapfrog below its stability limit | - |
 | A10.36 | 10 | engine | A spectrum from the run's autocorrelation, an estimate | - |
+| A10.37 | 10 | engine | A field equation by the method of lines, central differences of second order | - |
+| A10.38 | 10 | engine | The method of lines' step inside its integrator's stability | - |

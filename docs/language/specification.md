@@ -462,11 +462,11 @@ C.1 The grammar holds three rows for laws that are not of a finite number of coo
 | Row | Form | Meaning | Typing |
 |---|---|---|---|
 | `density` | `density NAME = L` | a Lagrangian density of the fields; the solver derives the field equations by the functional derivative | L in J/m³ |
-| `equation` | `equation NAME left = right` | a law with no action: a rate, a master, a diffusion or a stochastic equation | both sides of one type (E409) |
+| `equation` | `equation NAME F.t = right` | a law with no action: a field equation of first or second order in time (a diffusion, an advection, a reaction-diffusion or a telegraph equation) | both sides of one unit (E441) |
 | `euclidean` | `euclidean NAME = S` | a Euclidean action; the solver samples exp(−S/ħ) | S in J s |
 
-C.2 The `density` row has its lowering (C.4). The compiler refuses `equation` and `euclidean` with E224 (rule 6.2.3)
-until the solver lane builds their lowering. No named kind stands in for them.
+C.2 The `density` row has its lowering (C.4), and so has the `equation` row (C.5). The compiler refuses `euclidean`
+with E224 (rule 6.2.3) until its lowering is built. No named kind stands in for it.
 
 C.3 `theory` with no value will name the general solver. Today `theory` takes `newtonian`, `special` or `adaptive`,
 each a choice of the granular layer (rule 1.2a).
@@ -507,6 +507,33 @@ its symplectic form.
 C.4.6 Readings. `ask FIELD.spectrum` gives the angular frequencies of the peaks of the autocorrelation of the run
 (A10.36). `ask FIELD.energy` gives the energy at the stop. A body of a world of fields has the readings of a body. Each
 reading of a world of fields is an estimate.
+
+C.5 Fields from their equations.
+
+C.5.1 `equation NAME F.t = RIGHT` writes a law of first order in time for the field F, and `equation NAME F.t.t =
+RIGHT` one of second order. The fields live on a `grid` and are declared by `field` rows (C.4.1, C.4.2); a field of
+second order takes its rate at t = 0 from its `rate` line. Each field of the world has one equation, and a world of
+equations holds no `density`, body or potential (A10.37).
+
+C.5.2 In RIGHT, the name of a field is its value. A chain of axes after it, `F.x`, `F.x.x`, `F.x.y`, `F.x.x.x.x`, is
+the spatial derivative of that order along those axes. `F.t` is the field's rate, in an equation of second order. The
+place is `x`, `y`, `z` and the time `t`. Typing: RIGHT is in the unit of F per second (per second squared in an
+equation of second order) (E441). A left side that is no rate of a field is E441; another member is E447.
+
+C.5.3 Translation. The world lowers to one call, `add_field_system`, built by `simulation/field_equation.py`. Each
+derivative becomes its central difference of second order on the grid, with Fornberg's weights; a mixed derivative is
+the product of its axes' weights. The fields become one system of ordinary equations over the nodes, stepped by the
+`theory` row's integrator: classical RK4 where it names none, or forward Euler (the method of lines, A10.37). A fixed
+boundary holds every node whose stencil reaches past the end at its start value.
+
+C.5.4 Stability. The step is checked against the integrator before the run and every 64 steps: every eigenvalue
+lambda of the frozen-coefficient von Neumann symbol of the linearized right side has |R(1.02 dt lambda)| <=
+max(1, exp(Re(1.02 dt lambda))), R the integrator's amplification polynomial (A10.38). A step past it is E801.
+
+C.5.5 Readings. `ask F.total` gives the integral of the field over the domain and the section at the stop, in the
+field's unit times m³. `ask F.centre` gives the place of its mean (one length for each axis of the domain), `ask
+F.width` its standard deviation about the centre averaged over the axes, and `ask F.peak` its largest value at a node.
+Each is an estimate: the discretization's error, of order h², is not enclosed.
 
 ## Annex B. The view lines of a shot
 

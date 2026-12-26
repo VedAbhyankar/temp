@@ -7,7 +7,8 @@ the action as a sum over the cells, and steps that discrete action. A term that 
 and the body in one action, so each acts on the other.
 
 This chapter writes three worlds: a Klein-Gordon field, Schrodinger's density in a harmonic well, and a charged sheet
-on a spring in Maxwell's field. Each run gives a number that a known law predicts.
+on a spring in Maxwell's field. Each run gives a number that a known law predicts. A fourth world is a law with no
+action, the diffusion of heat, written as its field equation.
 
 ## A Klein-Gordon field
 
@@ -189,7 +190,77 @@ exact   1498962.290000000 1/s  1498962.289999998  1498962.290000002  proven
 
 No term for radiation reaction is in the program. The damping comes from the one action of the field and the sheet.
 
+## A field equation with no action
+
+Some laws have no action. Diffusion smooths a field irreversibly: its gradients decay and do not return, so no Lagrangian gives it. The
+`equation` row writes such a law as its field equation. Its left side is the rate of a field, `rise.t`, or its second
+rate, `rise.t.t`. Its right side may read the fields, their derivatives along the axes to any order (`rise.x`,
+`rise.x.x`, `rise.x.y`), the place and t.
+
+<!-- include: 10_heat_equation.scene -->
+```scene
+scene "A pulse of heat in a bar spreads by the diffusion equation"
+
+tier 12
+
+let D = 1e-4 m^2/s
+let s0 = 0.02 m
+let rise0 = 1 K
+let area = 1e-4 m^2
+
+axes 1
+step 0.05 s
+
+grid bar
+  domain from -0.5 m to 0.5 m
+  cells 200
+  boundary periodic
+  section area
+field rise on bar
+  start rise0 * exp(-x^2 / (2 * s0^2))
+equation heat rise.t = D * rise.x.x
+
+stop at 10 s
+
+ask rise.total
+ask rise.width
+ask rise.peak
+ask kept = rise0 * sqrt(2 * pi) * s0 * area
+ask width = sqrt(s0^2 + 2 * D * 10 s)
+ask peak = rise0 * s0 / sqrt(s0^2 + 2 * D * 10 s)
+```
+
+The solver replaces each derivative by its central difference on the grid. `rise.x.x` at node i is
+(f[i+1] - 2 f[i] + f[i-1]) / h^2. The field becomes one ordinary system of 200 equations, one per node, and RK4 steps
+it (the method of lines). Before the run, the solver checks the step against the stability of RK4 for every wave
+number the grid holds (A10.38). A step of 0.2 s here is refused: the fastest mode of the grid decays at 4 D / h^2 =
+16 1/s, and RK4 is stable for that decay only below a step of 2.785 / 16 s.
+
+<!-- run: run 10_heat_equation.scene -->
+```console
+$ python tools/world.py run tests/language/tutorial/10_heat_equation.scene
+program  10_heat_equation.scene
+stop     stop at 10 s
+
+answer  value                        low                    high                   label
+#1      5.013256549262001e-06 m^3 K  5.013256549262001e-06  5.013256549262001e-06  estimated
+#2      0.048989794855663564 m       0.048989794855663564   0.048989794855663564   estimated
+#3      0.4086933201882322 K         0.4086933201882322     0.4086933201882322     estimated
+kept    5.013256549262001e-6 m^3 K   5.013256549261996e-6   5.013256549262005e-6   proven
+width   0.04898979485566356 m        0.04898979485566355    0.04898979485566358    proven
+peak    0.4082482904638630 K         0.4082482904638627     0.4082482904638633     proven
+```
+
+The total is kept to the last digit. Each stencil's weights sum to zero, so the sum over a periodic grid of any
+derivative is zero, as the integral of a derivative is in the continuum. The width grows as sqrt(s0^2 + 2 D t) to
+rounding. That law holds on the lattice too: the sum of i^2 (f[i+1] - 2 f[i] + f[i-1]) is twice the sum of f, so the
+second moment grows at 2 D times the total. The peak is the reading that shows the grid. It lies 4.45e-4 K above the
+exact peak with 200 cells, 1.81e-3 K above it with 100 cells and 1.11e-4 K with 400 cells. Each halving of h divides
+the gap by 4.0: the error of the central difference is of order h^2.
+
 ## Exercises
 
 1. Give the Klein-Gordon grid 128 cells. By how much does the gap of the third frequency fall?
 2. Move the start of the harmonic well to 3 a. Which levels does the spectrum now show?
+3. Add a flow to the bar: `equation heat rise.t = D * rise.x.x - 0.01 m/s * rise.x`. Ask `rise.centre`. How far has
+   the pulse moved at 10 s?

@@ -23,7 +23,7 @@ The assumptions the registries hold for this tier, engine and simulation, writte
 | A14a.18 | 14a | engine | The split Crank-Nicolson step keeps the norm to rounding and <H> within 2 % of <T> | - |
 | A14a.19 | 14a | engine | The rectangular barrier's closed form is for an energy between zero and the barrier's height | - |
 | A14a.20 | 14a | engine | A world's own hbar is chosen before a run | - |
-| A14a.21 | 14a | engine | Below the tree's edge a packet is handed to Newton by its means | - |
+| A14a.21 | 14a | engine | A program that names a share hands a packet below it to Newton by its means | - |
 | A14b.1 | 14b | engine | The electron is non-relativistic | - |
 | A14b.2 | 14b | engine | The proton is a point at the origin, infinitely heavy in the radial solve | - |
 | A14b.3 | 14b | engine | No spin and no fine structure: the Schrodinger levels are the whole of the lines | - |

@@ -1696,7 +1696,7 @@ def decode(text: str) -> ActionWorld:
 # ---- the action's own rows -------------------------------------------------------------------------------------------
 
 ACTION_WORDS = ("theory", "particle", "anchor", "coordinate", "constraint", "potential", "lagrangian", "hamiltonian",
-                "dissipation", "subsystem", "idealization", "grid", "field", "density")
+                "dissipation", "subsystem", "idealization", "grid", "field", "density", "equation")
 DENSITY = (-1, -2, 1, 0, 0)  # J/m^3, a Lagrangian density's (annex C)
 FIELD_STEPS = ("t", "x", "y", "z")  # a field's rate and its derivatives along the axes, in a density
 INTEGRATORS = {"rk4": "rk4", "forward_euler": "forward-euler", "stormer_verlet": "stormer-verlet",
@@ -1750,6 +1750,8 @@ class _Rows:
         self.grids, self.fields, self.densities = {}, {}, []  # annex C: the density row's grids and fields
         self.on_domain = False  # an expression of the place on a grid (a field's start, a density): x, y, z name it
         self.in_density = False  # a density reads the fields' rates and derivatives
+        self.in_equation = False  # an equation reads the fields, their rates and their derivatives of any order
+        self.equations = []  # annex C: the equation row's laws, one a field
         self._field_dims = {}
 
     # -- helpers
@@ -2074,6 +2076,8 @@ class _Rows:
             return
         data = {"grid": F.Text(grid), "start": {"tree": start}}
         unit = self.dimension_of(start)
+        if unit is not None:  # the field's unit, for its readings (A10.37)
+            data["unit"] = F.Text(",".join(str(int(e)) for e in unit))
         if "rate" in stated:
             rate = self.domain_tree(stated["rate"], "a field's rate")
             if rate is None:
@@ -2121,6 +2125,51 @@ class _Rows:
                        f"{_dim_text(DENSITY)}", "a Lagrangian density is J/m^3")
             return
         self.densities.append(Part("density", name, (), {"tree": {"tree": tree}}))
+
+    def _equation(self, node, stated):
+        """A10.37: a field equation where no action is written, `equation NAME F.t = RIGHT` (first order in time) or
+        `F.t.t = RIGHT` (second order), RIGHT an expression of the fields, their derivatives F.x, F.x.x, F.x.y, ...,
+        (in an equation of second order) the rates F.t, the place and t."""
+        name = self.name(stated.get("name"))
+        left = [i.expression for i in stated.get("left", ()) if i.expression is not None]
+        head, order = None, 0
+        if len(left) == 1:
+            post = left[0]
+            while True:  # through the wrappers to the reading F.t
+                if isinstance(post, (S.Expr, S.Term)) and not post.rest:
+                    post = post.first
+                elif isinstance(post, S.Unary) and post.minus is None:
+                    post = post.operand
+                elif isinstance(post, S.Power) and post.exponent is None:
+                    post = post.base
+                else:
+                    break
+            if isinstance(post, S.Postfix) and post.primary.name is not None and post.sample is None:
+                steps = [s.text for s in post.reading.steps]
+                if post.primary.name.text in self.fields and steps and set(steps) == {"t"} and len(steps) <= 2:
+                    head, order = post.primary.name.text, len(steps)
+        if head is None:
+            self.error("E441", node.phrase.span, f"the equation {name} has on its left the rate of a field, F.t, or "
+                       "its second rate, F.t.t (A10.37)", "write `equation heat u.t = D * u.x.x`")
+            return
+        self.on_domain = self.in_equation = True
+        try:
+            tree = self.compile_items(stated.get("right", ()), velocities=False, what="an equation")
+        finally:
+            self.on_domain = self.in_equation = False
+        if tree is None:
+            return
+        d = self.field_dimension(head)
+        found = self.dimension_of(tree)
+        if d is not None and found is not None:
+            wanted = (d[0], d[1] - order, *d[2:])
+            if tuple(found) != wanted:
+                self.error("E441", node.phrase.span, f"the right side of the equation {name} has the dimension "
+                           f"{_dim_text(found)}, and {head}{'.t' * order} has {_dim_text(wanted)}",
+                           "the two sides of an equation are in one unit")
+                return
+        data = {"field": F.Text(head), "order": F.Count(order), "tree": {"tree": tree}}
+        self.equations.append(Part("equation", name, (), data))
 
     def _named(self, tree):
         """The particles and anchors an expression tree names."""
@@ -2234,7 +2283,7 @@ class _Rows:
                            "write p(q), q a `coordinate` row's name")
                 return None
             return {"mom": name}
-        if node.name is not None and node.name.text in self.fields and not self.in_density:  # A10.33: f(BODY)
+        if node.name is not None and node.name.text in self.fields and not (self.in_density or self.in_equation):
             items = node.arguments.items
             body = self._name_of(items[0].expression) if len(items) == 1 else None
             if body not in self.particles:
@@ -2287,7 +2336,7 @@ class _Rows:
                 self.expanding.discard(name)
         if name in self.coordinates:
             return {"coord": name}
-        if name in self.fields and self.in_density:  # annex C: a field's value in a density
+        if name in self.fields and (self.in_density or self.in_equation):  # annex C: a field's value
             return {"field": name}
         if self.on_domain and name in AXIS_NAMES[:self.axes]:  # the place on the grid (A10.31)
             return {"at": AXIS_NAMES.index(name)}
@@ -2310,6 +2359,15 @@ class _Rows:
                            "the members of a field in a density: t, and the axes " + ", ".join(AXIS_NAMES[:self.axes]))
                 return None
             return {"field": head.text, "d": steps[0]}
+        if head is not None and head.text in self.fields and self.in_equation:  # A10.37: f.t, f.x.x, f.x.y, ...
+            if steps == ["t"]:
+                return {"field": head.text, "d": "t"}
+            if not steps or any(s not in AXIS_NAMES[:self.axes] for s in steps):
+                self.error("E447", node.span, f"{head.text} has no member {'.'.join(steps)} in an equation",
+                           "the members of a field in an equation: t (its rate, in an equation of second order), and "
+                           "any chain of the axes " + ", ".join(AXIS_NAMES[:self.axes]) + ", such as u.x.x")
+                return None
+            return {"field": head.text, "dd": [steps.count(a) for a in AXIS_NAMES[:3]]}
         if head is None or head.text not in self.particles:
             self.error("E447", node.span, f"{what} reads members of particles alone", "write Bob.v or Bob.x")
             return None
@@ -2353,6 +2411,8 @@ class _Rows:
                 d = self.field_dimension(x.get("field") or x["sample"])
                 if d is None:
                     return None
+                if "dd" in x:  # A10.37: a spatial derivative of any order
+                    return (d[0] - sum(x["dd"]), *d[1:])
                 step = x.get("d")
                 return tuple(d) if step is None else (d[0], d[1] - 1, *d[2:]) if step == "t" else (d[0] - 1, *d[1:])
             if "t" in x:
@@ -2409,6 +2469,7 @@ class _Rows:
         terms += [entry[2] for entry in self.grids.values() if len(entry) > 2]
         terms += [entry[2] for entry in self.fields.values() if len(entry) > 2]
         terms += self.densities
+        terms += self.equations
         if self.planet is not None:
             terms.append(Part("planet field", f"the pull of {self.planet}", data={"planet": F.Text(self.planet)}))
         if self.frame is not None:
@@ -2468,6 +2529,8 @@ def rows(tree, *, file, sources, table, axes, env=None):
 
 def rows_call(world, span) -> F.Call:
     """The one Scene call of a world of the action's rows (field_call for a world with a density)."""
+    if any(p.kind == "equation" for p in world.terms):
+        return equation_call(world, span)
     if any(p.kind == "density" for p in world.terms):
         return field_call(world, span)
     return _rows_call(world, span)
@@ -2477,6 +2540,14 @@ def field_call(world, span) -> F.Call:
     """The one Scene call of a world with a density (annex C): add_field_system, its fields and bodies built from the
     world's JSON by simulation.field_world.build."""
     system = F.Build("simulation.field_world.build", {"text": F.Text(encode(world))})
+    return F.Call("add_field_system", 3, "particle", span, {"name": F.Argument(F.Text("world")),
+                                                             "system": F.Argument(system)})
+
+
+def equation_call(world, span) -> F.Call:
+    """The one Scene call of a world of field equations (A10.37): add_field_system, its fields built from the world's
+    JSON by simulation.field_equation.build."""
+    system = F.Build("simulation.field_equation.build", {"text": F.Text(encode(world))})
     return F.Call("add_field_system", 3, "particle", span, {"name": F.Argument(F.Text("world")),
                                                              "system": F.Argument(system)})
 

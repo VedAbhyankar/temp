@@ -189,6 +189,11 @@ def _field_reading(run, name, member):
     world = run.names.get(("field", name))
     if world is None:
         raise _Cannot(f"there is no field {name!r} in the run")
+    if hasattr(world, "reading"):  # a world of field equations gives its own readings (A10.37)
+        found = world.reading(name, member)
+        if found is None:
+            raise _Cannot(f"a field of a world of equations has no reading {member!r}")
+        return found
     if member == "spectrum":
         found = field_world.field_spectrum(world)
         if not found:

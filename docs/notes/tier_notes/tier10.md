@@ -548,6 +548,46 @@ Ref: Goldstein, Poole and Safko, Classical Mechanics, 3rd ed., ch. 13. Marsden a
 variational integrators", Acta Numerica 10 (2001) 357. Yee, IEEE Trans. Antennas Propag. 14 (1966) 302. Hairer, Lubich
 and Wanner, Geometric Numerical Integration, 2nd ed., ch. VI.
 
+## The equation row (2026-12-26)
+
+Diffusion, advection with diffusion, a reaction-diffusion rate law and a damped wave have no Lagrangian of their
+fields: each loses what the others would conserve. The `equation` row writes such a law as its field equation,
+F.t = E or F.t.t = E, E any expression of the fields, their spatial derivatives of any order, their rates (in an
+equation of second order), the place and t. `simulation/field_equation.py` holds no equation by name.
+
+Each derivative becomes its central difference of second order, the weights found by Fornberg's algorithm in exact
+rationals: (-1/2, 0, 1/2) for F.x, (1, -2, 1) for F.x.x, (1, -4, 6, -4, 1) for F.x.x.x.x, and a mixed derivative the
+product of its axes' weights. The field becomes one system of ordinary equations over the nodes, stepped by classical
+RK4 or forward Euler (the method of lines, A10.37). The weights of every derivative sum to zero, so on a periodic grid
+the total of a field whose rate is a sum of derivatives is kept to rounding. The lattice keeps two moments exactly as
+well: sum_i x_i D1 f = -sum_i f and sum_i x_i^2 D2 f = 2 sum_i f, so a packet's centre moves at the flow speed and its
+variance grows at 2 D, to rounding, at any h.
+
+The step is checked against the integrator's region of stability (A10.38). The right side is linearized at the state,
+node by node, and its von Neumann symbol A(theta) = sum_k J_k exp(i theta . o_k) is formed on a mesh of wave numbers.
+Every eigenvalue must satisfy |R(1.02 dt lambda)| <= max(1, exp(Re(1.02 dt lambda))), R the integrator's amplification
+polynomial. A decaying mode is then damped, and a growing mode (a reaction's) grows no faster than the equation lets
+it. The criterion is exact for constant coefficients on a periodic grid. For the three-point Laplacian it gives the
+textbook limits: dt <= h^2 / (2 D) for forward Euler, dt <= 2.785 h^2 / (4 D) for RK4. Forward Euler is refused for
+pure advection at every step, since every eigenvalue is imaginary.
+
+| Check | Run | Value |
+|---|---|---|
+| A Gaussian of heat, 50, 100, 200 cells, to t = 1 s | `tests/test_tier10_equation.py` | largest error against the exact solution 1.56e-2, 3.73e-3, 9.23e-4: ratios 4.17, 4.04 (order h^2); total kept to 1e-16 relative; width sqrt(s0^2 + 2 D t) to 1e-15 |
+| A pulse in a bar, 100, 200, 400 cells | `tests/language/tutorial/10_heat_equation.scene` | peak above the exact 1.806e-3, 4.450e-4, 1.109e-4 K: ratios 4.06, 4.01 |
+| Dye drifting and spreading on a plate, 120 x 120 | `worlds/fields/ADVECTED_DYE_IN_A_PLATE.scene` | centre (0.030000, 0.020000) m against u t, w t; width 0.0150000 m against sqrt(s0^2 + 2 D t), within 7e-14 m; total kept to 2e-16 relative |
+| A damped string, 64 cells, the telegraph equation | `worlds/fields/DAMPED_STRING_TELEGRAPH.scene` | amplitude 6.0529014e-4 m against the lattice's 6.0529002e-4 m (2e-7, RK4); the continuum's 6.0544551e-4 m differs by the grid's dispersion, 2.6e-4 |
+| A logistic reaction, uniform start | `tests/test_tier10_equation.py` | total against 1 / (1 + (1/u0 - 1) exp(-r t)) within 1e-8 |
+| Stability limits | `tests/test_tier10_equation.py` | RK4 and forward Euler on diffusion at their textbook limits; forward Euler refused on advection |
+
+Model error: the central difference's error is of order h^2, the first omitted term h^2 / 12 times the fourth
+derivative for F.x.x; the time step's error is of order dt^4 for RK4. The readings are estimates: neither is enclosed.
+
+Ref: R. J. LeVeque, Finite Difference Methods for Ordinary and Partial Differential Equations (SIAM, 2007), ch. 9
+(diffusion and the method of lines), ch. 10 (advection, von Neumann analysis); B. Fornberg, "Generation of finite
+difference formulas on arbitrarily spaced grids", Math. Comp. 51 (1988) 699; E. Hairer and G. Wanner, Solving Ordinary
+Differential Equations II, 2nd ed. (Springer, 1996), ch. IV.2 (regions of stability).
+
 ## Deliberately left out
 
 Symbolic differentiation in the Lagrangian of bodies (the density row uses it for fields). Nonholonomic constraints (a coin rolling without slipping). Rayleigh's dissipation function.
