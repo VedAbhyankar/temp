@@ -2308,32 +2308,157 @@
   "method": "rk4"
  },
  "NEWTON_COLLISIONS": {
+  "g_at_bob": 9.820220416850647,
+  "length_ft": 10,
+  "mass_kg": 0.157,
   "NINE_PARTS": {
-   "parts_corrected_after": [
-    2,
-    7
+   "release_rad": -0.9335306780945929,
+   "release_chord_ft": 9.0,
+   "lone_return_rad": -0.838851149074573,
+   "rv_arc_m": 0.28858320445302055,
+   "rv_arc_in": 11.361543482402384,
+   "rise_rad": [
+    0.194062354158287,
+    0.6818870018160395
    ],
+   "contact": {
+    "start": 0.9325000000001032,
+    "end": 0.9401250000001058,
+    "closest_time": 0.9357500000001043,
+    "closest_gap_m": 0.09267861916755964,
+    "overlap_mm": 7.321380832440369,
+    "angle_a_at_contact": 0.003369407468426706,
+    "angle_b_at_contact": 0.0009673729656105511
+   },
+   "true_before": [
+    4.7942765457909315,
+    0.0024131077459449554
+   ],
+   "true_after": [
+    1.0626706477426333,
+    3.731985738502616
+   ],
+   "chord_raw": {
+    "before": [
+     4.92391569614613,
+     0.0
+    ],
+    "after": [
+     1.0600532861415097,
+     3.6587585980529904
+    ]
+   },
+   "chord_corrected": {
+    "before": [
+     4.8079278494352,
+     0.0
+    ],
+    "after": [
+     1.1888652397261368,
+     3.7805438810190166
+    ]
+   },
    "parts_true_after": [
-    2,
-    7
+    1.9948861394072714,
+    7.005826911676914
    ],
-   "release_rad": -0.9335,
-   "lone_return_rad": -0.9,
-   "rv_arc_in": 4.6
+   "parts_raw_after": [
+    1.9375797970588262,
+    6.687528669154465
+   ],
+   "parts_corrected_after": [
+    2.2254466981637764,
+    7.076831432311977
+   ],
+   "restitution_true": 0.5570515782163079,
+   "momentum_before": 0.7530802756052897,
+   "momentum_after": 0.7527610526405041,
+   "seconds": 0.1940300464630127,
+   "method": "rk4, emitted, binary64, h = 0.000125 s"
   },
   "TWELVE_SIX": {
-   "parts_true_before": [
-    12,
-    -6.1
+   "release_rad": [
+    -1.287002217586569,
+    0.6093853080307952
    ],
-   "parts_predicted_after": [
-    -2.1,
-    8
+   "contact": {
+    "start": 0.9840000000001204,
+    "end": 0.9910000000001228,
+    "closest_time": 0.9870000000001214,
+    "closest_gap_m": 0.08538969219647317,
+    "overlap_mm": 14.610307803526831,
+    "angle_a_at_contact": -0.00038186265554562604,
+    "angle_b_at_contact": -0.0051752969865672405
+   },
+   "true_before": [
+    6.3346523883921035,
+    -3.2232984864584746
+   ],
+   "true_after": [
+    -1.1032497913449613,
+    4.213334733096177
+   ],
+   "parts_true_before": [
+    12.0,
+    -6.106030681080444
    ],
    "parts_true_after": [
-    -2.09,
-    7.99
-   ]
+    -2.089932751542809,
+    7.981498225506822
+   ],
+   "parts_predicted_after": [
+    -2.096011823604598,
+    7.989981142524155
+   ],
+   "restitution_true": 0.5562473164023511,
+   "momentum_before": 0.48848256260357975,
+   "momentum_after": 0.48828333585494094,
+   "seconds": 0.12396001815795898,
+   "method": "rk4, emitted, binary64, h = 0.000125 s"
+  }
+ },
+ "TWO_GLOBES": {
+  "slow": {
+   "spin": 1.0,
+   "stretch_range_m": [
+    5.0002500124657345e-05,
+    5.00025251231051e-05
+   ],
+   "stretch_closed_form_m": 5.000250012500625e-05,
+   "tension_n": 0.5000251262792645,
+   "tension_closed_form_n": 0.5000250012500626
+  },
+  "fast": {
+   "spin": 2.0,
+   "stretch_range_m": [
+    0.000200040007995117,
+    0.00020004040784837862
+   ],
+   "stretch_closed_form_m": 0.00020004000800160032,
+   "tension_n": 2.000402079454182,
+   "tension_closed_form_n": 2.000400080016003
+  },
+  "inertial": {
+   "seconds": 19.231430768966675,
+   "method": "implicit midpoint (default)",
+   "energy": {
+    "start": 1.250637703181233,
+    "end": 1.2506377031812446,
+    "largest_departure": 4.04121180963557e-14
+   },
+   "time_s": 6.300000000000439,
+   "step_s": 0.001
+  },
+  "turning": {
+   "stretch_range_m": [
+    5.0002500124213256e-05,
+    5.000250012576757e-05
+   ],
+   "largest_motion_m": 6.087290848917163e-16,
+   "seconds": 13.999140977859497,
+   "method": "implicit midpoint (default)",
+   "time_s": 6.29999999999991,
+   "step_s": 0.01
   }
  }
 }

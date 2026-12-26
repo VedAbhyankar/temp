@@ -20,6 +20,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 
 from book_figures import part1_motion_runs as motion
+from book_figures.emitted_runs import run_float
 from book_figures.part1_motion_runs import crossings, energy_drift
 
 OUT = Path(__file__).with_name("part1_newton_runs.json")
@@ -100,8 +101,23 @@ def pendulums():
 # --- The Scholium to the laws: collisions of pendulums ----------------------------------------------------------
 
 
+def float_run(name, mass=0.157, length=3.048):
+    """The world's emitted fourth-order Runge-Kutta step run on doubles (emitted_runs.py), as rows q and p = m L^2
+    theta-dot of its coordinates; the enclosed run stops in the stiff contact of the two balls."""
+    import time
+    from book_figures.emitted_runs import emitted
+    path = motion.WORLDS / f"{name}.scene"
+    names = emitted(path).listing[0].split()[1:][2::3]
+    start = time.time()
+    r = run_float(path)
+    n = len(names)
+    return {"times": r["t"], "names": names, "q": [s[:n] for s in r["state"]],
+            "p": [[mass * length ** 2 * v for v in s[n:2 * n]] for s in r["state"]],
+            "seconds": time.time() - start, "method": f"{r['method']}, emitted, binary64, h = {r['h']} s"}
+
+
 def _collision_world(name, pivots, length=3.048, mass=0.157, touch=0.1):
-    tr = run(name)
+    tr = float_run(name)
     times, names = tr["times"], tr["names"]
     a = [q[names.index("a")] for q in tr["q"]]
     b = [q[names.index("b")] for q in tr["q"]]
@@ -112,9 +128,9 @@ def _collision_world(name, pivots, length=3.048, mass=0.157, touch=0.1):
         return (pivot + length * math.sin(angle), -length * math.cos(angle))
 
     gaps = [math.dist(place(x, pivots[0]), place(y, pivots[1])) for x, y in zip(a, b)]
-    near = [i for i, d in enumerate(gaps) if d < touch + 0.002]
-    first, last = near[0] - 1, near[-1] + 1
-    k = min(range(len(gaps)), key=gaps.__getitem__)
+    first = next(i for i, d in enumerate(gaps) if d < touch + 0.002) - 1  # the first blow only: the balls
+    last = next(i for i in range(first + 2, len(gaps)) if gaps[i] >= touch + 0.002)  # swing back and meet again
+    k = min(range(first, last + 1), key=gaps.__getitem__)
 
     def speed(p):  # tangential velocity of a bob, L theta-dot, from p = m L^2 theta-dot
         return p / (mass * length)
@@ -168,7 +184,7 @@ def collisions():
         "parts_corrected_after": [v * 9 / corrected["before"][0] for v in corrected["after"]],
         "restitution_true": (w["after"][1] - w["after"][0]) / (w["before"][0] - w["before"][1]),
         "momentum_before": 0.157 * sum(w["before"]), "momentum_after": 0.157 * sum(w["after"]),
-        "energy": energy_drift(tr), "seconds": tr["seconds"], "method": tr["method"],
+        "seconds": tr["seconds"], "method": tr["method"],
     }
     out["NINE_PARTS"] = case1
 
@@ -187,7 +203,7 @@ def collisions():
         "parts_predicted_after": [v * scale for v in predicted],
         "restitution_true": (w["after"][1] - w["after"][0]) / (u1 - u2),
         "momentum_before": 0.157 * (u1 + u2), "momentum_after": 0.157 * sum(w["after"]),
-        "energy": energy_drift(tr), "seconds": tr["seconds"], "method": tr["method"],
+        "seconds": tr["seconds"], "method": tr["method"],
     }
     return out
 
@@ -226,6 +242,45 @@ def turntable():
     return out
 
 
+# --- The scholium to the definitions: two globes joined by a cord ------------------------------------------------
+
+
+def globes():
+    """TWO_GLOBES (inertial axes) and TWO_GLOBES_TURNING (axes turning with the slow pair): the cord's stretch."""
+    k, rest, mass = 1e4, 1.0, 1.0
+    out = {}
+    tr = run_default("TWO_GLOBES")
+    names = tr["names"]
+    for pair, (one, two), spin in (("slow", ("First", "Second"), 1.0), ("fast", ("FastFirst", "FastSecond"), 2.0)):
+        stretch = []
+        for q in tr["q"]:
+            a = (q[names.index(f"{one}.x")], q[names.index(f"{one}.y")])
+            b = (q[names.index(f"{two}.x")], q[names.index(f"{two}.y")])
+            stretch.append(math.dist(a, b) - rest)
+        closed = mass * spin ** 2 * rest / (2 * k - mass * spin ** 2)
+        out[pair] = {"spin": spin, "stretch_range_m": [min(stretch), max(stretch)], "stretch_closed_form_m": closed,
+                     "tension_n": k * sum(stretch) / len(stretch),
+                     "tension_closed_form_n": mass * spin ** 2 * (rest + closed) / 2}
+    out["inertial"] = {"seconds": tr["seconds"], "method": tr["method"], "energy": energy_drift(tr),
+                       "time_s": tr["times"][-1], "step_s": tr["times"][1] - tr["times"][0]}
+    tr = run_default("TWO_GLOBES_TURNING")
+    names = tr["names"]
+    stretch, drift = [], []
+    q0 = tr["q"][0]
+    for q in tr["q"]:
+        px, py, qx, qy = (q[names.index(n)] for n in ("px", "py", "qx", "qy"))
+        stretch.append(math.hypot(qx - px, qy - py) - rest)
+        drift.append(max(abs(x - y) for x, y in zip(q, q0)))
+    out["turning"] = {"stretch_range_m": [min(stretch), max(stretch)], "largest_motion_m": max(drift),
+                      "seconds": tr["seconds"], "method": tr["method"], "time_s": tr["times"][-1],
+                      "step_s": tr["times"][1] - tr["times"][0]}
+    return out
+
+
+def run_default(name):
+    return motion.run(name)
+
+
 def main(argv):
     if "--saved" in argv:
         i = argv.index("--saved")
@@ -237,6 +292,8 @@ def main(argv):
         data["NEWTON_PENDULUMS_BOOK_III"] = pendulums()
     if not only or only & {"NEWTON_COLLISION_PENDULUMS", "NEWTON_COLLISION_PENDULUMS_MEETING"}:
         data["NEWTON_COLLISIONS"] = collisions()
+    if not only or "TWO_GLOBES" in only:
+        data["TWO_GLOBES"] = globes()
     if not only or "TURNTABLE_FREE_PUCKS" in only:
         data["TURNTABLE_FREE_PUCKS"] = turntable()
     OUT.write_text(json.dumps(data, indent=1) + "\n")
