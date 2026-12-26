@@ -253,6 +253,8 @@ from book_figures.part2_calculus import (  # noqa: E402,F401
     brachistochrone,
     characteristic_triangle,
     epsilon_delta,
+    family,
+    family_numbers,
     newton_curve,
     newton_numbers,
     refraction,

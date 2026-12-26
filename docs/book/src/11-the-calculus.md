@@ -215,7 +215,7 @@ c being the depth at which sin θ = 1 and the curve runs level.
 4. The two sides agree at every φ, and the curve starts at A: the cycloid with its cusp at A satisfies {{num:eq:cycloid-de}}. The size of its circle is fixed by the condition that it pass through B.
 :::
 
-For the points of {{ref:fig:race}}, B is 1 m lower and 1 m across, and the cycloid must satisfy a (φ − sin φ) = 1 m and a (1 − cos φ) = 1 m at B. Dividing one by the other, φ − sin φ = 1 − cos φ, whose root found by bisection is $φ_B$ = 2.412011 rad, 138.2 degrees. Then $a = 1 m/(1 − cos φ_B)$ = 0.5729170 m.
+For the points of {{ref:fig:race}}, B is 1 m lower and 1 m across, and the cycloid must satisfy a (φ − sin φ) = 1 m and a (1 − cos φ) = 1 m at B. Dividing one by the other, φ − sin φ = 1 − cos φ, whose root found by bisection is $φ_B$ = 2.412011 rad, 138.2 degrees. Then $a = 1 m/(1 − cos φ_B)$ = 0.5729170 m. Newton's construction gives the same circle. On the cycloid of a circle of radius 1 m from A, the line AB, at 45 degrees, meets the curve where the turn is the same φ_B, at the point Q 1.745453 m across and 1.745453 m down; enlarging in the ratio AB/AQ = 1/1.745453 brings the circle's radius to 0.5729170 m.
 
 The time of the descent is a sum along the curve, of each element ds divided by the speed v there:
 

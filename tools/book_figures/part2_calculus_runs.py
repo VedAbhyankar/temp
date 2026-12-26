@@ -6,7 +6,8 @@ This script runs the world on the reference engine, reads the time at which each
 the closed forms beside it as checks to `tools/book_figures/part2_calculus_runs.json`, which the figures of
 `part2_calculus.py` and the chapter's text read.
 
-    python3 tools/book_figures/part2_calculus_runs.py            # the world, twice (about three minutes)
+    python3 tools/book_figures/part2_calculus_runs.py            # BRACHISTOCHRONE, twice (about three minutes)
+    python3 tools/book_figures/part2_calculus_runs.py FAMILY     # BRACHISTOCHRONE_FAMILY, merged into the file
 """
 
 import json
@@ -86,8 +87,32 @@ def brachistochrone(step=None):
     }
 
 
-def main():
-    data = {"BRACHISTOCHRONE": brachistochrone()}
+BENDS = {"up2": 0.2, "up1": 0.1, "middle": 0.0, "down1": -0.1, "down2": -0.2}  # m, the height added at the bump's top
+
+
+def family(step=None):
+    """BRACHISTOCHRONE_FAMILY: the cycloid and four neighbours, the time each bead takes to reach B."""
+    tr = run("BRACHISTOCHRONE_FAMILY", step)
+    times, names = tr["times"], tr["names"]
+    col = {n: i for i, n in enumerate(names)}
+    g = g_at(TOP - R / 2)
+    rows = {}
+    for name, bend in BENDS.items():
+        values = [q[col[name]] for q in tr["q"]]
+        rows[name] = {"bend": bend, "at_B": crossings(times, values, THETA_B)[0]}
+    rows["middle"]["closed_form"] = THETA_B * math.sqrt(A_CYCLOID / g)
+    return {"rows": rows, "g": g, "step": step or 1e-4, "energy": energy_drift(tr), "seconds": tr["seconds"],
+            "method": "rk4"}
+
+
+def main(argv=()):
+    data = json.loads(OUT.read_text()) if OUT.exists() else {}
+    if "FAMILY" in argv:
+        data["BRACHISTOCHRONE_FAMILY"] = family()
+        OUT.write_text(json.dumps(data, indent=1) + "\n")
+        print(json.dumps(data["BRACHISTOCHRONE_FAMILY"]["rows"], indent=1), data["BRACHISTOCHRONE_FAMILY"]["energy"])
+        return
+    data["BRACHISTOCHRONE"] = brachistochrone()
     half = brachistochrone(2e-4)
     data["BRACHISTOCHRONE"]["double_step"] = {n: r["at_B"] for n, r in half["rows"].items()}
     OUT.write_text(json.dumps(data, indent=1) + "\n")
@@ -98,4 +123,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])
