@@ -90,3 +90,19 @@ def test_an_action_world_is_read_at_a_moment_and_at_a_moment_read_from_the_run_r
     x, y = got["place"].value.components
     assert abs(x.value - math.sin(theta.value)) < 1e-12 and abs(y.value + math.cos(theta.value)) < 1e-12
     assert abs(got["across"].value.value + math.sin(0.5)) < 1e-6
+
+
+def test_a_large_negative_exponent_runs_and_its_range_is_zero_to_the_smallest_number_rule_5_7():
+    """A softened floor, soft log(1 + exp(depth / soft)), half a metre above its surface: e^-4500 is no error."""
+    from mathematics import functions
+    from mathematics.quantity import Quantity
+    tiny = functions.exp(Quantity(-5465.0))
+    assert (tiny.lower, tiny.value, tiny.upper) == (0.0, 0.0, 5e-324)
+    low = functions.exp(Quantity(-720.0))  # subnormal: still its own value, never below 0
+    assert 0.0 < low.lower <= low.value <= low.upper < 3e-312
+    source = ACTION_HEAD + ('coordinate height\n  start 0.5 m\n  rate 0 m/s\nbody Ball\n  mass 0.1 kg\n'
+                            '  place = (0 m, height)\n'
+                            'potential floor = 1 / 2 * 20000 N/m * (0.0001 m * log(1 + exp((0.05 m - height) / 0.0001 m)))^2\n'
+                            '\nstop at 0.4 s\n')
+    found, result = _run(source)
+    assert not found and result.ok, found

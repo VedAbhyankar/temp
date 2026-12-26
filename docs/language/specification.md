@@ -166,6 +166,11 @@ Two vectors must have the same count of components (E410). A count is a whole nu
 must not be above the high end (E427). A value must lie in its own range (E424). A dataset record `dataset KEY
 "label"` enters a value slot as its 3σ range (rule 6.6.4).
 
+5.7 The range of exp. e^x is positive for each x. For x <= -745 it is below 2^-1074 (about 4.9e-324), the smallest
+binary64 number above 0, so the run gives the range [0, 2^-1074] and does not refuse it. A range of x that reaches
+below -700 takes the ends of e^x, which rises with x. An x above 700 is refused: e^x leaves binary64 (A9.5). Thus a
+softened contact, `soft * log(1 + exp(x / soft))`, is written for any depth below the surface's far side.
+
 ## 6. Core constructs
 
 Each subsection gives the syntax, the typing rule, the static checks and the translation into the action IR.

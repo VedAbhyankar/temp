@@ -21,6 +21,7 @@ LN2_HI = 6.93147180369123816490e-01  # A9.5: 0x1.62e42fee00000p-1, 32 significan
 LN2_TAIL = Quantity(1.90821492927058770002e-10, DIMENSIONLESS, 2e-26)  # A9.5: ln 2 − LN2_HI − this, ≤ 1.2e-26
 NEGLIGIBLE_TERM = 1e-20  # a series stops at the first term below this
 LARGEST_EXPONENT = 700.0  # e^700 is 1e304, near the top of binary64
+VANISHING_EXPONENT = -745.0  # e^-745 = 2.8e-324, below 2^-1074 = 4.9e-324, binary64's smallest number above 0
 _SQRT_HALF = math.sqrt(0.5)
 _SMALLEST = math.ulp(0.0)
 
@@ -30,10 +31,21 @@ def exp(x):
 
         e^x = 2^n e^r,  r = x - n ln 2,  e^r = sum r^k / k!
 
-    The tail after the first term left out, t, is at most |t| / (1 - |r|)."""
+    The tail after the first term left out, t, is at most |t| / (1 - |r|).
+
+    A large negative x is no error (specification rule 5.7): e^x is positive and, for x <= -745,
+    below 2^-1074, so the range [0, 2^-1074] holds it. A range of x that reaches below -700 takes the
+    ends of e^x, which rises with x. An x above 700 is refused."""
     require(x, DIMENSIONLESS, "an exponent")
-    if abs(x.value) + x.radius > LARGEST_EXPONENT:  # A9.5: beyond binary64's reach
+    if x.upper > LARGEST_EXPONENT:  # A9.5: beyond binary64's reach
         raise OverflowError(f"e^{x} lies beyond the range of binary64 (A9.5)")
+    if x.upper <= VANISHING_EXPONENT:  # A9.5: 0 < e^x <= e^-745 < 2^-1074
+        return Quantity.from_ends(0.0, 0.0, _SMALLEST)
+    if x.lower < -LARGEST_EXPONENT and x.radius:  # A9.5: e^x rises with x, so its ends hold it
+        top = exp(Quantity(x.upper)).upper
+        foot = exp(Quantity(x.lower)).lower if x.lower > -LARGEST_EXPONENT - 45.0 else 0.0
+        middle = min(max(exp(Quantity(x.value)).value, foot), top)
+        return Quantity.from_ends(middle, foot, top)
     turns = round(x.value / LN2.value)
     # A9.5, Cody-Waite: ln 2 = LN2_HI + LN2_TAIL + eps with |eps| <= 1.2e-26 (Decimal at 60 digits
     # gives ln 2 - LN2_HI - LN2_TAIL = 1.16e-26). LN2_HI's 32 significant bits (21 trailing zeros) make n LN2_HI exact
@@ -59,8 +71,10 @@ def exp(x):
         spread = (total.upper + tail) * (r.radius * exp(Quantity(r.radius)).upper)  # A9.5
     else:
         spread = 0.0
-    found = total.widened_by(Quantity(tail + spread))
-    return _scaled(found, turns)
+    found = _scaled(total.widened_by(Quantity(tail + spread)), turns)
+    if found.lower < 0.0:  # A9.5: e^x is positive; among the subnormals the counted rounding reaches past 0
+        return Quantity.from_ends(max(found.value, 0.0), 0.0, found.upper)
+    return found
 
 
 def log(x):
