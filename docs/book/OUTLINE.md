@@ -269,6 +269,33 @@ Opens on: a pendulum clock that keeps time at sea only if its period does not de
 - 8.3 Evolutes and curvature. The radius of curvature, Part III. P: A6. M: curvature of a plane curve (geometric).
 - 8.4 The pendulum and g. Period of the simple pendulum; Richer's clock at Cayenne. P: A6, richer1679. M: —
 
+Presets for Chapter 8 (2026-12-26), each a world in `worlds/book/`, written from its laws, the closed form beside the
+run:
+- HUYGENS_THEOREM_V (runs): a ball hung on a spring and a ball whirled on an equal spring at the speed of a fall
+  through half the radius; equal stretches, g/k, to one part in a million.
+- CYCLOID_AND_CIRCLE (runs): four bobs on a cycloid and four on a circle from 5 to 85 degrees; the cycloid's times
+  equal to 4 × 10⁻⁸ s, the circle's on the elliptic integral.
+- SECONDS_PENDULUM_{PARIS,CAYENNE}_{SPHERE,OBLATE} (runs): Huygens's length on the turning Earth, round and
+  flattened (J₂), written in the frame of the stars; Paris less Cayenne 0.852 and 1.303 lines against Richer's 1.25.
+- HUYGENS_CHEEKS (needed): a bob on a thread wrapping on two cycloidal cheeks, the thread's contact found by the
+  solver from a one-sided constraint; the run's swing time against the cycloid's.
+- HUYGENS_CLOCK_AT_SEA (needed, historical apparatus): a pendulum whose point of suspension rolls with a ship; the
+  rate's change with the roll for a circle and for the cheeks.
+- CONICAL_PENDULUM (needed): Huygens's conical pendulum of Part V, the period independent of the cone's angle on a
+  paraboloid.
+- RICHER_IRON_RULE (needed, breakdown): the iron rule's expansion with temperature as a second law in the same world.
+
+Primitives the chapter's worlds needed and the language lacks (found 2026-12-26):
+- A constraint written as `constraint ... = ...` makes an action world step at 0.24 s a step; the worlds are written
+  in coordinates with `place =` expressions.
+- A world of eight coordinates steps at about 0.2 s a step by the fourth-order Runge–Kutta rule; the implicit midpoint
+  rule did not converge in 30 minutes on the cycloid world.
+- The implicit midpoint rule fails to converge when the ground moves at 460 m/s (the turning Earth); the runs choose
+  the Runge–Kutta rule per system from Python, which the language cannot yet say.
+- The planet's centred and oblate forms do not reach action worlds; the seconds-pendulum worlds write the Earth's
+  potential, with J₂, themselves.
+- A one-sided contact of a thread with a curve (the cheeks) is not yet a primitive.
+
 ### 9. Newton's laws
 
 Opens on: a body left alone; what "alone" means. From: Ch 4; Ch 6 (third law).

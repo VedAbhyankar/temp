@@ -1,15 +1,16 @@
 """The space layout's back end for a scene of wave planes on a table (Tier 14a, A14a.17 to A14a.21): each shot is one
 run of the program in a world of the shot's own hbar (its `hbar` view line, A14a.20), drawn in 3D with render3d.py.
 
-Each run is made once, before the film, and kept in run_<k>.json beside it (simulation/plane_readings.py). Where the
-tree's edge hbar t/(m L^2) is at or above the share, a ball is a wave on the grid: its |psi|^2 is drawn as a glowing
-height field over the table, a mesh of lines across and along the table whose height and colour follow the density
-(the peak of the start's packet one height), and its <r> as a small bright mark with its path. Below the share the ball
-was handed to Newton at the start by the stated map (r = <r>, p = <p>): it is drawn as a lit sphere of a pool ball's
-size, with its path. The walls are drawn as the outlines of their blocks, their colour by their height against the ball's kinetic
+Each run is made once, before the film, and kept in run_<k>.json beside it (simulation/plane_readings.py). The grid
+steps the wave at every shot's hbar (the general path; a program opts in to Newton's limit only by naming a share,
+A14a.21): its |psi|^2 is drawn as a height field over the table, a mesh of lines across and along the table whose
+height and colour follow the density (the peak of the start's packet one height), and its <r> as a small bright mark
+with its path. A ball handed to Newton (an opted-in share) is drawn as a lit sphere of a pool ball's size, with its
+path. The walls are drawn as the outlines of their blocks, their colour by their height against the ball's kinetic
 energy (amber: taller than it many times over; cyan: a thin cushion that a wave may tunnel). Each run's panel gives
-hbar, the wavelength, the tree's edge and its decision, the grid, the norm and <H>'s drift, and the share each ball has
-put past the cushion beside the closed form of the barrier where it applies (a labelled estimate).
+hbar, the wavelength, the classical limit's parameter, the grid, the norm and <H>'s drift, and the share each ball has
+put past the cushion, with the plane-wave formula of the cushion it aims at beside it as the check (a labelled
+estimate: the packet holds a spread of momenta and of sideways places).
 
 Between two kept samples the density and the places are blended linearly (a picture). The mesh's spacing, the colours
 and the widths are pictures; no felt, bloom, grid or stars are drawn; the numbers are the runs'.
@@ -40,7 +41,8 @@ COMPUTED = [  # what each element of the frame is computed from, and what is a p
      "and colour by the density, scaled to the start's peak (a fifth of it at least)"),
     ("<r> marks and paths", "the run's expectation values; a Newtonian ball's place from its run"),
     ("Walls", "the run's potential blocks; amber or cyan by height against the ball's energy (a picture keyed to the run)"),
-    ("Panel numbers", "the runs' hbar, wavelength, tree's edge, norm and <H> drift, share past the cushion"),
+    ("Panel numbers", "the runs' hbar, wavelength, classical-limit parameter, norm and <H> drift, share past the cushion; "
+     "the check beside it: the plane-wave transmission of the cushion at <p> (plane.barrier_transmission)"),
     ("Blending between kept samples", "picture: linear"),
     ("Tone", "one exposure and Reinhard's curve; no bloom, depth of field, felt, grid, stars or grain"),
 ]
@@ -238,8 +240,9 @@ class TableFilm:
         quantum = first["theory"] != "newtonian"
         rows = [(f"run {k + 1} of {len(self.runs)}    t = {clock:.3f} s", (225, 230, 240)),
                 (f"hbar = {run.r['hbar']:.4g} J s    lambda = h / p = {_length(first['wavelength'])}", (255, 236, 190)),
-                (f"tree: hbar t / (m L^2) = {edge['parameter']:.3g}  {'>=' if quantum else '<'}  share "
-                 f"{edge['share']:.2g}", (200, 214, 240)),
+                ((f"classical-limit parameter hbar t / (m L^2) = {edge['parameter']:.3g} (the grid computes every run)"
+                  if edge["share"] is None else f"tree: hbar t / (m L^2) = {edge['parameter']:.3g}  "
+                  f"{'>=' if quantum else '<'}  share {edge['share']:.2g} (opted in)"), (200, 214, 240)),
                 (("Schrodinger on the grid: h = " + _length(first["spacing"]) + f", {first['points'][0]} x "
                   f"{first['points'][1]} points, dt = {first['tick'] * 1e3:.2f} ms") if quantum else
                  "Newton: handed over at t = 0 by r = <r>, p = <p> (Ehrenfest); model error " +
@@ -249,8 +252,12 @@ class TableFilm:
             c = tuple(round(255 * v) for v in BALL_COLOURS[n % len(BALL_COLOURS)])
             if quantum:
                 past = a["past"] + (b["past"] - a["past"]) * f
+                check = kept["head"].get("check")
                 rows.append((f"{name}: past the cushion {100 * past:5.1f} %   norm {a['norm']:.12f}   "
                              f"<H> drift {a['drift']:+.1e} <T>", c))
+                if check:
+                    rows.append((f"   check: a plane wave at <p> through its cushion {100 * check['transmission']:.1f} %"
+                                 f"; the packet's momenta spread {100 * check['momentum_spread']:.0f} %", c))
             else:
                 px, py = a["place"]
                 rows.append((f"{name}: r = ({px:.3f}, {py:.3f}) m   p = ({a['momentum'][0]:+.3f}, "

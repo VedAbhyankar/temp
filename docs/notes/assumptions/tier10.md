@@ -25,3 +25,10 @@ The assumptions the registries hold for this tier, engine and simulation, writte
 | A10.19 | 10 | simulation | A cloud of states is stepped together and its area read with its estimate | - |
 | A10.20 | 10 | simulation | A twin starts a set offset away, and the pair's separation is read every step | - |
 | A10.21 | 10 | simulation | A system's start is typed or dragged, and the run begins again from it | - |
+| A10.30 | 10 | engine | A grid of equal cells, its section uniform | - |
+| A10.31 | 10 | engine | Any start of a field | - |
+| A10.32 | 10 | engine | A density of first order in its derivatives, at most quadratic in its rates | - |
+| A10.33 | 10 | engine | A field at a body by the quadratic B-spline, both ways | - |
+| A10.34 | 10 | engine | The implicit midpoint rule solved to 1e-13 | - |
+| A10.35 | 10 | engine | The leapfrog below its stability limit | - |
+| A10.36 | 10 | engine | A spectrum from the run's autocorrelation, an estimate | - |

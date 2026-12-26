@@ -5,7 +5,7 @@ import math
 
 import pytest
 
-from mathematics.quantity import Quantity, SECOND
+from mathematics.quantity import DIMENSIONLESS, Quantity, SECOND
 from mathematics.units_energy import JOULE
 from physics.quantum.waves import plane
 from simulation.scene import Scene
@@ -24,14 +24,15 @@ def momentum_pair(a, b):
     return [Quantity(a, NEWTON_SECOND), Quantity(b, NEWTON_SECOND)]
 
 
-def _scene(hbar, extent=0.06, walls=(), per_wavelength=None):
+def _scene(hbar, extent=0.06, walls=(), per_wavelength=None, share=None):
     from mathematics.quantity import METRE
     from mathematics.units_dynamics import KILOGRAM
     scene = Scene()
     scene.set_hbar(Quantity(hbar, ACTION))
     scene.add_wave_plane("Ball", Quantity(0.17, KILOGRAM), METRE_PAIR(0.0, 0.0), METRE_PAIR(0.6, 0.4),
                          Quantity(extent, METRE), Quantity(0.4, SECOND),
-                         per_wavelength=per_wavelength)
+                         per_wavelength=per_wavelength,
+                         share=None if share is None else Quantity(share, DIMENSIONLESS))
     for low, high, height in walls:
         scene.add_plane_wall("Ball", METRE_PAIR(*low), METRE_PAIR(*high), Quantity(height, JOULE))
     scene.start_plane_packet("Ball", METRE_PAIR(0.2, 0.2), Quantity(0.025, METRE), momentum_pair(0.085, 0.0))
@@ -92,8 +93,10 @@ def test_hbar_is_bent_before_a_run_and_refused_once_a_plane_has_started():
         scene.set_hbar(Quantity(0.001, ACTION))
 
 
-def test_below_the_share_the_packet_is_handed_to_newton_by_its_means_and_bounces():
-    scene = _scene(1.0e-7, walls=[((0.3, 0.0), (0.32, 0.4), 1.0)])
+def test_below_a_named_share_the_packet_is_handed_to_newton_by_its_means_and_bounces():
+    with pytest.raises(ArithmeticError, match="A14a.17"):  # no share named: the grid, refused past its size
+        _scene(1.0e-7, walls=[((0.3, 0.0), (0.32, 0.4), 1.0)]).plane_reading("Ball")
+    scene = _scene(1.0e-7, walls=[((0.3, 0.0), (0.32, 0.4), 1.0)], share=0.01)
     wave = scene.wave_plane("Ball")
     first = wave.reading()
     assert first.theory == "newtonian" and first.handover["parameter"] < 0.01

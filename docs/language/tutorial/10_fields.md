@@ -1,0 +1,195 @@
+# 10. Fields from a density
+
+Chapter 9 wrote a world of a finite number of coordinates as its Lagrangian. A field has a value at each place, so its
+Lagrangian is an integral over space of a density L(f, f_t, f_x, x, t). The `density` row writes that density. The
+solver derives the Euler-Lagrange field equations by the functional derivative. It cuts the domain into cells, writes
+the action as a sum over the cells, and steps that discrete action. A term that reads a field at a body joins the field
+and the body in one action, so each acts on the other.
+
+This chapter writes three worlds: a Klein-Gordon field, Schrodinger's density in a harmonic well, and a charged sheet
+on a spring in Maxwell's field. Each run gives a number that a known law predicts.
+
+## A Klein-Gordon field
+
+<!-- include: 10_klein_gordon.scene -->
+```scene
+scene "A Klein-Gordon field: its run measures the dispersion relation"
+
+tier 16a
+
+let light = 299792458 m/s
+let mu = 3 1/m
+let kappa = 1 J/m
+
+axes 1
+step 2e-12 s
+
+grid line
+  domain from 0 m to 1 m
+  cells 64
+  boundary periodic
+  section 1 m^2
+field phi on line
+  start cos(2 * pi * x / 1 m) + cos(8 * pi * x / 1 m) + cos(16 * pi * x / 1 m)
+density klein_gordon = 1 / 2 * kappa * (phi.t^2 / light^2 - phi.x^2 - mu^2 * phi^2)
+
+stop at 2e-8 s
+
+ask phi.spectrum
+ask one = light * sqrt((2 * pi / 1 m)^2 + mu^2)
+ask four = light * sqrt((8 * pi / 1 m)^2 + mu^2)
+ask eight = light * sqrt((16 * pi / 1 m)^2 + mu^2)
+ask eight_on_the_grid = light * sqrt((128 / 1 m)^2 * sin(pi / 8 * 1 rad)^2 + mu^2)
+```
+
+A `grid` names the domain, its cells, its boundary and its section. The section turns the integral of the density
+over a line into the action of a slab. A `field` is one real component on the grid. Its `start` is an expression of the
+place `x`. In the density, `phi.t` is the rate of the field and `phi.x` its derivative along x. The density is in J/m³:
+the compiler checks the unit of each term.
+
+The start holds three waves, of k = 2 pi, 8 pi and 16 pi per metre. `phi.spectrum` is the list of the angular
+frequencies of the run's autocorrelation. The continuum predicts omega = c sqrt(k^2 + mu^2). On a grid of spacing h,
+the variational scheme gives omega = c sqrt((2/h)^2 sin^2(k h / 2) + mu^2).
+
+<!-- run: run 10_klein_gordon.scene -->
+```console
+$ python tools/world.py run tests/language/tutorial/10_klein_gordon.scene
+program  10_klein_gordon.scene
+stop     stop at 2e-8 s
+
+answer             value                                             low                 high                label
+#1                 [2.08666e9 1/s, 7.540189e9 1/s, 1.471293e10 1/s]                                          estimated
+one                2087348290.9874518 1/s                            2087348290.9874508  2087348290.9874527  proven
+four               7588094048.788847 1/s                             7588094048.788843   7588094048.788851   proven
+eight              15096027497.009586 1/s                            15096027497.009579  15096027497.009594  proven
+eight_on_the_grid  14712393141.42949 1/s                             14712393141.42947   14712393141.42951   proven
+```
+
+The run's third frequency is 2.5 per cent below the continuum's and agrees with the grid's relation to 4e-5, the
+error of the time step. The grid's dispersion is the model error of the discretization: it falls as (k h)^2.
+
+## Schrodinger's density in a harmonic well
+
+A complex field is two real components. Schrodinger's density is first order in time:
+L = hbar (im re_t - re im_t) - hbar^2 / (2 m) (re_x^2 + im_x^2) - V (re^2 + im^2). The solver finds its symplectic form
+and steps it by the implicit midpoint rule, which keeps the norm.
+
+<!-- include: 10_harmonic_well.scene -->
+```scene
+scene "Schrodinger's density in a harmonic well: the levels from the run"
+
+tier 14b
+
+let me = 9.1093837139e-31 kg
+let hbar = 1.054571817e-34 J s
+let w = 1.519267447e15 1/s
+let a = 2.76e-10 m
+let volume = 1 m^3
+
+axes 1
+step 3.3e-18 s
+
+grid line
+  domain from -2.2e-9 m to 2.2e-9 m
+  cells 120
+  boundary fixed
+  section 1 m^2
+field re on line
+  start exp(-(x - 1.5 * a)^2 / (2 * a^2))
+field im on line
+  start 0
+density schrodinger = (hbar * (im * re.t - re * im.t) - hbar^2 / (2 * me) * (re.x^2 + im.x^2) - 1 / 2 * me * w^2 * x^2 * (re^2 + im^2)) / volume
+
+stop at 2.6e-14 s
+
+ask re.spectrum
+ask ground = 0.5 * w
+ask first = 1.5 * w
+ask second = 2.5 * w
+ask third = 3.5 * w
+```
+
+The start is a Gaussian moved 1.5 a from the centre of the well, a mix of the levels. The autocorrelation of the run
+holds one frequency for each level, E_n / hbar.
+
+<!-- run: run 10_harmonic_well.scene -->
+```console
+$ python tools/world.py run tests/language/tutorial/10_harmonic_well.scene
+program  10_harmonic_well.scene
+stop     stop at 2.6e-14 s
+
+answer  value                                                                                                   low                 high                label
+#1      [7.588e14 1/s, 2.27469e15 1/s, 3.7872e15 1/s, 5.2962e15 1/s, 6.802e15 1/s, 8.304e15 1/s, 9.803e15 1/s]                                          estimated
+ground  759633723500000.0 1/s                                                                                   759633723500000.0   759633723500000.0   proven
+first   2278901170500000.0 1/s                                                                                  2278901170500000.0  2278901170500000.0  proven
+second  3798168617500000.0 1/s                                                                                  3798168617500000.0  3798168617500000.0  proven
+third   5317436064500000.0 1/s                                                                                  5317436064500000.0  5317436064500000.0  proven
+```
+
+The levels of the run are hbar omega (n + 1/2) less the grid's error. That error is the share (h^2 / 24) <p^4> /
+(m E_n). It grows with n and is 0.1 per cent for the ground level at h = 0.13 a. A finer grid makes the gap smaller.
+
+## A charged sheet in the field it makes
+
+A sheet of charge q on a spring moves along y. Maxwell's density in the temporal gauge is
+L = eps0 / 2 A_t^2 - (1 / (2 mu0)) A_x^2 for the component A_y of a field along x. The term `q * Sheet.v.y * ay(Sheet)` is
+the coupling q v . A. It is in the action of the sheet and in the action of the field. The current of the sheet sources
+the wave, and the wave's field at the sheet pushes it back.
+
+<!-- include: 10_radiating_sheet.scene -->
+```scene
+scene "A charged sheet on a spring radiates, and its own field damps it"
+
+tier 11c
+
+let eps0 = 8.8541878188e-12 C^2/(N m^2)
+let mu0 = 1.25663706127e-6 N/A^2
+let q = 0.003989422804277694 C
+let k = 898755.1787368177 N/m
+let mass = 1e-9 kg
+let periods = 1.0492348753109731e-6 s
+
+axes 2
+step 1.6678204759907604e-9 s
+
+grid line
+  domain from -200 m to 200 m
+  cells 400
+  boundary fixed
+  section 1 m^2
+field ay on line
+  start 0 V s/m
+density maxwell = 1 / 2 * eps0 * ay.t^2 - ay.x^2 / (2 * mu0)
+body Sheet
+  mass mass
+  place (0.3 m, 1e-3 m)
+  velocity (0 m/s, 0 m/s)
+potential spring = 1 / 2 * k * Sheet.y^2
+interaction current = q * Sheet.v.y * ay(Sheet)
+
+stop at 1.05e-6 s
+
+ask rate = log(Sheet.y at 0 s / Sheet.y at periods) / periods
+ask exact = mu0 * 299792458 m/s * q^2 / (4 * mass * 1 m^2)
+```
+
+A sheet that radiates loses energy at the rate of its radiation. The field at the sheet is E_y = -(mu0 c / 2) sigma
+v_y. Thus the amplitude falls as exp(-gamma t), with gamma = mu0 c q^2 / (4 m A).
+
+<!-- run: run 10_radiating_sheet.scene -->
+```console
+$ python tools/world.py run tests/language/tutorial/10_radiating_sheet.scene
+program  10_radiating_sheet.scene
+stop     stop at 1.05e-6 s
+
+answer  value                  low                high               label
+rate    1502246.472317561 1/s  1502246.472317560  1502246.472317562  estimated
+exact   1498962.290000000 1/s  1498962.289999998  1498962.290000002  proven
+```
+
+No term for radiation reaction is in the program. The damping comes from the one action of the field and the sheet.
+
+## Exercises
+
+1. Give the Klein-Gordon grid 128 cells. By how much does the gap of the third frequency fall?
+2. Move the start of the harmonic well to 3 a. Which levels does the spectrum now show?

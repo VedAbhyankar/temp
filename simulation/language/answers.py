@@ -21,7 +21,8 @@ import bisect
 from dataclasses import dataclass, field
 from typing import NamedTuple
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, DimensionError, Quantity
+from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, DimensionError, Quantity
+from mathematics.units_energy import JOULE
 from mathematics.vector import Vector
 from simulation import data, datasets, readings
 from simulation.language import errors, evaluate
@@ -151,6 +152,10 @@ def _value(run, question):
     if kind in ("arith", "negate", "power", "call"):
         return _expression(run, question)
     label = "estimated" if readings.world_estimate(run.scene) is not None else "proven"
+    if kind == "field":  # annex C: a field's reading of the run, an estimate (A10.36)
+        return _field_reading(run, args["field"].name, args["reading"].word), "estimated"
+    if getattr(run.names.get(("body", getattr(args.get("body"), "name", None))), "field_trace", None) is not None:
+        label = "estimated"  # a body of a world of fields: the run's error is not enclosed (A10.32)
     if kind == "now":
         return _at(run, _Of(args["body"].name, args["role"].word, AXES[args["axis"].word]), _NOW[-1]), label
     if kind == "scan":
@@ -174,6 +179,25 @@ def _value(run, question):
     if kind == "extreme":
         return _extreme(run, of, args["kind"].word), label
     raise TypeError(f"a question of the kind {kind!r} is not answered here (W6 to W9)")
+
+
+def _field_reading(run, name, member):
+    """A field's reading of the run (annex C): its spectrum, a list of angular frequencies each with the gap between
+    two windows as its range (A10.36), or its energy at the stop."""
+    from simulation import field_world
+
+    world = run.names.get(("field", name))
+    if world is None:
+        raise _Cannot(f"there is no field {name!r} in the run")
+    if member == "spectrum":
+        found = field_world.field_spectrum(world)
+        if not found:
+            raise _Cannot(f"the spectrum of {name} has no peak")
+        per_second = DIMENSIONLESS / SECOND
+        return [Quantity(omega, per_second, gap) for omega, gap in found]
+    if member == "energy":
+        return Quantity(world.energy(), JOULE)
+    raise _Cannot(f"a field has no reading {member!r}")
 
 
 def _expression(run, question):

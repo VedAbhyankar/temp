@@ -533,6 +533,9 @@ class _Lowering:
         name = primary.name.text
         if self._is_watch(name):
             return self._occurrence(name, steps, span, sample)
+        if self._is_field(name) and sample is None:  # annex C: a field's reading of the run
+            return F.Question("field", span, None, {"field": F.Reference("field", name),
+                                                    "reading": F.Word(steps[0].text)})
         words = [step.text for step in steps]
         if sample is None and getattr(self, "_scanning", False):  # inside `(expr) max`: the reading at the scan's moment
             if len(words) == 1 and words[0] in ("x", "y", "z"):
@@ -555,6 +558,15 @@ class _Lowering:
             raise NotLowered(f"{span}: a reading with no axis, such as a vector, is not answered yet")
         return self._axis_reading(name, role, axis, sample, span)
 
+    def _is_field(self, name) -> bool:
+        """Whether a name is a `field` row's (annex C)."""
+        for st in self.statements:
+            alt = st.alternative
+            if isinstance(alt, S.Construct) and alt.word.text == "field":
+                first = next((i for i in alt.phrase.items if i.word is not None), None)
+                if first is not None and first.word.text == name:
+                    return True
+        return False
     def _scan(self, postfix: S.Postfix, span: str) -> F.Question:
         """`(EXPR) max` or `(EXPR).time max` (core row `scan`): EXPR is an expression over readings with no moment, the
         extreme of its values over the run, or the moment of that extreme."""

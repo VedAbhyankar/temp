@@ -304,9 +304,10 @@ ASSUMPTIONS = ASSUMPTIONS + (
     ),
     Assumption(
         "A14a.21",
-        "Below the tree's edge a packet is handed to Newton by its means",
-        "At its start a wave plane reads the tree's classical-limit parameter hbar t / (m L^2) for its horizon t and "
-        "extent L. At or above its share (1 % where not given) the grid steps the wave. Below it the ball takes the "
+        "A program that names a share hands a packet below it to Newton by its means",
+        "The grid steps the wave at every hbar unless the program names a share: the opt-in hand-off. A wave plane reads "
+        "the tree's classical-limit parameter hbar t / (m L^2) for its horizon t and extent L, and reports it. With a "
+        "share named, at or above it the grid steps the wave; below it the ball takes the "
         "packet's <r> and <p> (Ehrenfest), the spread is dropped with the parameter as the coupling's model error, and "
         "Newton moves the ball, turned back at each wall taller than its kinetic energy.",
         [
@@ -314,7 +315,7 @@ ASSUMPTIONS = ASSUMPTIONS + (
             f"{_PKG}.plane.newton_flight",
         ],
         [
-            f"{_PLANE}test_below_the_share_the_packet_is_handed_to_newton_by_its_means_and_bounces",
+            f"{_PLANE}test_below_a_named_share_the_packet_is_handed_to_newton_by_its_means_and_bounces",
         ],
     ),
 )

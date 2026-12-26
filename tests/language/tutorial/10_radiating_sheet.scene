@@ -1,0 +1,33 @@
+scene "A charged sheet on a spring radiates, and its own field damps it"
+
+tier 11c
+
+let eps0 = 8.8541878188e-12 C^2/(N m^2)
+let mu0 = 1.25663706127e-6 N/A^2
+let q = 0.003989422804277694 C
+let k = 898755.1787368177 N/m
+let mass = 1e-9 kg
+let periods = 1.0492348753109731e-6 s
+
+axes 2
+step 1.6678204759907604e-9 s
+
+grid line
+  domain from -200 m to 200 m
+  cells 400
+  boundary fixed
+  section 1 m^2
+field ay on line
+  start 0 V s/m
+density maxwell = 1 / 2 * eps0 * ay.t^2 - ay.x^2 / (2 * mu0)
+body Sheet
+  mass mass
+  place (0.3 m, 1e-3 m)
+  velocity (0 m/s, 0 m/s)
+potential spring = 1 / 2 * k * Sheet.y^2
+interaction current = q * Sheet.v.y * ay(Sheet)
+
+stop at 1.05e-6 s
+
+ask rate = log(Sheet.y at 0 s / Sheet.y at periods) / periods
+ask exact = mu0 * 299792458 m/s * q^2 / (4 * mass * 1 m^2)

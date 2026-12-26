@@ -56,21 +56,29 @@ class PlaneGrid:
 
 
 def walls_potential(grid, walls):
-    """V at each point, J: the sum of the walls' heights over the points inside each wall. A wall is (x_low, y_low,
-    x_high, y_high, height). Each edge is sampled at the points, so it moves by at most half a spacing (A14a.15, the
-    model error the reading carries)."""
+    """V at each point, J: the sum over the walls of each wall's height times the share of the point's cell (the square
+    of side h about it) that the wall covers. A wall is (x_low, y_low, x_high, y_high, height). The cell average keeps
+    each wall's integral of V over the plane exact, so a barrier thinner than a few spacings keeps its tunnelling
+    strength (V times thickness); its edges are spread over one spacing, a shape error of at most half a spacing
+    (A14a.15, the model error the reading carries)."""
     v = [0.0] * grid.n
+    h = grid.h
+
+    def share(centre, low, high):
+        return max(0.0, min(centre + 0.5 * h, high) - max(centre - 0.5 * h, low)) / h
+
     for x_low, y_low, x_high, y_high, height in walls:
         enforce("A14a.15", x_low < x_high and y_low < y_high,
                 f"a wall's low corner ({x_low!r}, {y_low!r}) lies below its high one ({x_high!r}, {y_high!r})",
                 ValueError, lift=PRECONDITION)  # A14a.15
+        across = [share(grid.x0 + i * h, x_low, x_high) for i in range(grid.nx)]
         for j in range(grid.ny):
-            y = grid.y0 + j * grid.h
-            if y_low <= y <= y_high:
+            fy = share(grid.y0 + j * h, y_low, y_high)
+            if fy > 0.0:
                 row = j * grid.nx
-                for i in range(grid.nx):
-                    if x_low <= grid.x0 + i * grid.h <= x_high:
-                        v[row + i] += height
+                for i, fx in enumerate(across):
+                    if fx > 0.0:
+                        v[row + i] += height * fx * fy
     return v
 
 
