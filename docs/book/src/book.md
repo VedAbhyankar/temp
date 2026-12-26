@@ -51,31 +51,21 @@ The heavens put into geometry, and then the motions on the Earth: the wandering 
 
 ## Part II. Mechanics becomes analytical
 
-The calculus of Newton, Leibniz and the Bernoullis, and the equation of motion Euler wrote with it for any body in three dimensions, stepped by his own rule.
+The calculus of Newton, Leibniz and the Bernoullis, and the equation of motion Euler wrote with it for any body in three dimensions, stepped by his own rule; the dispute over vis viva and the work a force does; bodies that turn, bodies that touch, strike and rub, and water that flows.
 
 - Chapter 11. The calculus
 - Chapter 12. The equation of motion
 - Interlude B. Stepping a law
-
-## Part IV. Bodies with extent
-
-Bodies that turn, touch and rest on one another.
-
+- Chapter 13. Vis viva and work
+- Chapter 14. Rigid bodies
+- Chapter 15. Contact, impact and friction
 - Interlude C. Solving many contacts at once
-
-## Part V. Vibration and waves
-
-The spring, and a push that travels at a finite speed.
-
-- Chapter 13. Oscillators
-- Chapter 14. Waves, and the speed of a push
+- Chapter 16. Fluids
 
 ## Part VI. The principle of least action
 
 Mechanics rewritten from one principle, and what it says about the long run.
 
-- Chapter 15. Lagrange
-- Chapter 16. Hamilton, phase space and chaos
 - Interlude D. Geometry of numerical integration
 
 ## Part VII. Fields

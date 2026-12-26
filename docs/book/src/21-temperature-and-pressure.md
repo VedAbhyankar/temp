@@ -113,7 +113,7 @@ The strategy is to write {{ref:eq:pressure}} with the mass of the gas, M = N m, 
 
 The pressure in newtons on the square metre is 10 333 × 9.80896 = 101 356 N/m². Then u² = 3 × 101 356 × 0.7733 = 235 136 m²/s², and u = 484.9 m/s. Clausius printed 485 m/s for air, and 461 m/s for oxygen and 492 m/s for nitrogen, scaling by the square root of each gas's density relative to air's.[@clausius1857, 123–124]
 
-The result signifies that the molecules of the air move a little faster than sound, which crosses air at 0 °C at about 332 m/s. The two speeds are related, since a disturbance in a gas is carried by the molecules themselves; {{ref:ch:14}} gives Newton's and Laplace's accounts of the speed of sound, and the ratio of the two, √(γ/3), with γ = 1.4 for air, is 0.68, so a speed of sound of 332 m/s implies u = 485 m/s.
+The result signifies that the molecules of the air move a little faster than sound, which crosses air at 0 °C at about 332 m/s. The two speeds are related, since a disturbance in a gas is carried by the molecules themselves; Newton's and Laplace's accounts of the speed of sound give, and the ratio of the two, √(γ/3), with γ = 1.4 for air, is 0.68, so a speed of sound of 332 m/s implies u = 485 m/s.
 :::
 
 ::: sim
