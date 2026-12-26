@@ -18,7 +18,7 @@ calls = [
 ]
 semantics = """
 Names the theory of gravity of the program and, for `theory tree`, its integration tolerance. The program gives only the sources (`source` rows) and the free bodies and rays.
-- `general_relativity`, the default: the general solver. Einstein's equations are evolved from the sources (BSSN with moving punctures, simulation/numrel). The sources are black holes that move and merge; the geodesic bodies and rays are point bodies of negligible mass on the evolving grid. A source with a surface outside its horizon, a charged source, or a world the grid cannot resolve within the run's budget is refused (E809); the solver never picks a limit by itself.
+- `general_relativity`, the default: the general solver. Einstein's equations are evolved from the sources (BSSN with moving punctures, simulation/numrel). The sources are black holes that move and merge, charged ones with Maxwell's field evolved beside the geometry; the geodesic bodies and rays are point bodies of negligible mass on the evolving grid. A source with a surface outside its horizon, a charge at or past its mass, or a world the grid cannot resolve within the run's budget is refused (E809); the solver never picks a limit by itself.
 - `tree`, chosen by the program: the opt-in limit. One source gives Kerr-Newman in Kerr-Schild coordinates; several sources with |Phi|/c^2 of 1e-2 or less give the weak field g = eta + h (model error (Phi/c^2)^2); up to 0.1 the weak field with the second-order term of g_00; larger values are refused (E807). The sources sit still (A15b.6). The compiler derives Hamilton's equations of H = 1/2 g^mu_nu p_mu p_nu symbolically, emits them as C and steps them by Dormand-Prince 5(4) at `tolerance`.
 """
 constraints = """

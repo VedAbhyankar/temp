@@ -7,9 +7,12 @@ picks a known metric: the tree of solutions (Kerr-Newman, the weak field) is `th
 
 Units: the run's length unit is L = G M / c^2 with M the sources' total mass, its time unit L / c. A source of radius
 R > 0 that is not inside its own horizon radius (R > 2 G m / c^2) has matter the program has not described (a star's
-fluid), and a charged source needs Maxwell's field coupled to the punctures: both are refused (E809), as is a world
+fluid) and is refused (E809), as is a world
 the grid cannot resolve within the run's budget (the sources' smallest horizon against the largest distance and the
 time asked for). The error names `theory tree` as the program's own choice of a limit; the solver never takes it.
+
+A charged source is a charged puncture: Maxwell's field evolves with the geometry from the closed-form slice of
+`numrel.spacetime.charged_slice` (holes at rest, |Q| sqrt(G k) / c^2 < G m / c^2).
 
 The test bodies' mass is 1e-6 of the total (A15b.6 as a labelled limit: their field is that fraction of the
 sources'); a ray is a body of zero mass and momentum 1e-9. Their proper time is integrated from d tau / dt = alpha m / E
@@ -24,6 +27,7 @@ from simulation.numrel.spacetime import NumericalRelativityError, Spacetime
 
 C = 299792458.0
 G = 6.67430e-11
+K_E = 8.9875517923e9   # 1 / (4 pi epsilon_0), N m^2 / C^2 (CODATA 2018)
 BUDGET = 3e10   # grid points times steps: about an hour on ten cores at 1.5 us a point a stage
 TEST_MASS = 1e-6
 
@@ -47,9 +51,14 @@ class Evolved:
                 raise EvolvedError("E809", f"the source {s['name']!r} has a surface at {s['radius']:.4g} m, outside its "
                                            f"horizon radius {r_s:.4g} m: its matter (a star's fluid) is not described "
                                            f"in the program; give it as a black hole (radius 0) or choose `theory tree`")
-            if s.get("charge", 0.0):
-                raise EvolvedError("E809", f"the source {s['name']!r} is charged: the evolved punctures carry no "
-                                           f"charge yet; choose `theory tree` for Kerr-Newman")
+            q = abs(s.get("charge", 0.0)) * math.sqrt(G * K_E) / C ** 2   # the charge as a length (G = c = 1)
+            if q and q >= G * s["mass"] / C ** 2:
+                raise EvolvedError("E809", f"the source {s['name']!r} has charge {s['charge']:.4g} C, at or past its "
+                                           f"mass in geometric units (|Q| sqrt(G k) / c^2 = {q:.4g} m against "
+                                           f"G m / c^2 = {G * s['mass'] / C ** 2:.4g} m): no horizon")
+            if q and (any(s["spin_vector"]) or len(bodies)):
+                raise EvolvedError("E809", f"the source {s['name']!r} is charged: charged holes start at rest without "
+                                           f"spin and without test bodies here (the closed-form charged slice)")
         cm = [sum(s["mass"] * s["place"][a] for s in sources) / self.M for a in range(3)]
         self.cm = cm
         pts = [[(s["place"][a] - cm[a]) / L for a in range(3)] for s in sources] + \
@@ -72,7 +81,8 @@ class Evolved:
         for s in sources:
             p = [(s["place"][a] - cm[a]) / L for a in range(3)]
             spin = [G * s["spin_vector"][a] / C ** 3 / L ** 2 for a in range(3)]
-            self.st.add_black_hole(s["mass"] / self.M, p, spin=spin)
+            q = s.get("charge", 0.0) * math.sqrt(G * K_E) / C ** 2 / L
+            self.st.add_black_hole(s["mass"] / self.M, p, spin=spin, charge=q)
         self.bodies = []
         for b in bodies:
             p = [(b["place"][a] - cm[a]) / L for a in range(3)]

@@ -777,6 +777,6 @@ help = "keep a^2 + q^2 at most m^2, a speed below the local speed of light, and 
 code = "E809"
 phase = "lowering"
 rule = "A15b.5"
-message = "the field equations cannot be evolved for this world here: a source with matter the program does not describe, a charged source, or a grid past the run's budget"
+message = "the field equations cannot be evolved for this world here: a source with matter the program does not describe, a charge at or past the mass (no horizon), a charged source with spin or test bodies, or a grid past the run's budget"
 help = "give the sources as black holes (radius 0), or choose `theory tree` for the known solutions and the weak field (a limit with its model error)"
 
