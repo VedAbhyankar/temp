@@ -617,6 +617,18 @@ sites and axes for r = 0 to cells / 2 (a periodic grid). Each is an estimate who
 sqrt(2 tau_int var / n), tau_int the integrated autocorrelation time summed to Sokal's window; a window that does not
 close within half the run is E801 (A10.40).
 
+C.6.4 A gauge field. `gauge NAME on GRID` puts one element of a group on each link of GRID, the line from a site to
+its neighbour along an axis. Its block holds `group`: `u1`, `zN` with N >= 2 (`z2`, `z3`, ...) or `su2`. The grid is
+periodic, of two axes or more. The plaquette is the product of the four links around a square. In a `euclidean` row,
+`NAME.plaquette` is its P = Re tr U_p / n. S reads P alone, so the action is gauge invariant (A10.44).
+
+Wilson's
+action is `beta * (1 - NAME.plaquette) / (1 m^3)` on a grid of unit cells. The world lowers to one call,
+`add_field_system`, built by `simulation/gauge_ensemble.py`. The links start at the identity. Metropolis's chain samples
+u1 and su2, with a step R U, R near the identity and its angle tuned as in C.6.2; the heat-bath samples zN, each link
+drawn from its N values with the weight exp(-S). `ask NAME.plaquette` gives the mean of P and `ask NAME.action` the
+mean of S_E per plaquette, each with its error as in C.6.3.
+
 C.7 Variables and their equations.
 
 C.7.1 `variable NAME` declares an unknown with no place. `start` is its value where the system begins, and its unit

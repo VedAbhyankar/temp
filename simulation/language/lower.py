@@ -596,7 +596,7 @@ class _Lowering:
 
     def _is_field(self, name) -> bool:
         """Whether a name is a `field` row's (annex C)."""
-        return self._is_row(name, "field")
+        return self._is_row(name, "field") or self._is_row(name, "gauge")
 
     def _is_row(self, name, word) -> bool:
         """Whether a name is the name of a row of the word (annex C: `field`, `variable`)."""

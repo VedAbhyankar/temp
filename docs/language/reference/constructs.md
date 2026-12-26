@@ -6,7 +6,7 @@ A construct is a line that starts with its word. Its slots are the values on the
 
 ## Index
 
-[`axes`](#axes) [`step`](#step) [`integrator`](#integrator) [`planet`](#planet) [`accelerate`](#accelerate) [`clock`](#clock) [`body`](#body) [`rest`](#rest) [`metric`](#metric) [`path`](#path) [`curve`](#curve) [`force`](#force) [`pair`](#pair) [`third_law`](#third_law) [`frame`](#frame) [`gravity`](#gravity) [`switch`](#switch) [`unregister`](#unregister) [`heat_bath`](#heat_bath) [`collisions`](#collisions) [`restitution`](#restitution) [`rocket`](#rocket) [`gravitation`](#gravitation) [`spring`](#spring) [`remove_spring`](#remove_spring) [`formulation`](#formulation) [`phase_patch`](#phase_patch) [`torque`](#torque) [`body_in_space`](#body_in_space) [`static`](#static) [`friction`](#friction) [`solver`](#solver) [`joint`](#joint) [`rope`](#rope) [`pulley`](#pulley) [`iterations`](#iterations) [`warm_starting`](#warm_starting) [`position_correction`](#position_correction) [`error_frame`](#error_frame) [`rest_age`](#rest_age) [`chain`](#chain) [`strike`](#strike) [`slinky`](#slinky) [`contact_spring`](#contact_spring) [`dashpot`](#dashpot) [`drive`](#drive) [`string`](#string) [`pluck`](#pluck) [`theory`](#theory) [`particle`](#particle) [`anchor`](#anchor) [`coordinate`](#coordinate) [`constraint`](#constraint) [`potential`](#potential) [`kinetic`](#kinetic) [`interaction`](#interaction) [`hamiltonian`](#hamiltonian) [`dissipation`](#dissipation) [`subsystem`](#subsystem) [`idealization`](#idealization) [`grid`](#grid) [`field`](#field) [`density`](#density) [`variable`](#variable) [`equation`](#equation) [`euclidean`](#euclidean) [`electrostatics`](#electrostatics) [`charge_magnetism`](#charge_magnetism) [`share_charge`](#share_charge) [`electric_field`](#electric_field) [`magnetic_field`](#magnetic_field) [`point_charge`](#point_charge) [`shell`](#shell) [`wire`](#wire) [`loop`](#loop) [`magnet`](#magnet) [`monopole`](#monopole) [`bar_on_rails`](#bar_on_rails) [`carry_magnet`](#carry_magnet) [`copper_tube`](#copper_tube) [`ring`](#ring) [`lenz_sign`](#lenz_sign) [`drive_ring`](#drive_ring) [`field_grid`](#field_grid) [`field_source`](#field_source) [`probe`](#probe) [`moving_charge`](#moving_charge) [`field_formulation`](#field_formulation) [`speed_of_light`](#speed_of_light) [`paint_field`](#paint_field) [`release_field`](#release_field) [`lattice_wire`](#lattice_wire) [`optical_table`](#optical_table) [`ray`](#ray) [`beam`](#beam) [`lens`](#lens) [`mirror`](#mirror) [`prism`](#prism) [`slab`](#slab) [`drop`](#drop) [`hot_road`](#hot_road) [`fermat_path`](#fermat_path) [`wave_bench`](#wave_bench) [`slit`](#slit) [`double_slit`](#double_slit) [`disc`](#disc) [`gap`](#gap) [`plates`](#plates) [`film_wedge`](#film_wedge) [`newtons_rings`](#newtons_rings) [`coating`](#coating) [`wake_charge`](#wake_charge) [`gas`](#gas) [`brownian_grains`](#brownian_grains) [`einstein_pairs`](#einstein_pairs) [`einstein_solids`](#einstein_solids) [`heat_engine`](#heat_engine) [`kac_ring`](#kac_ring) [`spin_lattice`](#spin_lattice) [`szilard_engine`](#szilard_engine) [`urns`](#urns) [`van_der_waals`](#van_der_waals) [`reverse_gas`](#reverse_gas) [`reverse_ring`](#reverse_ring) [`ramp_spin_field`](#ramp_spin_field) [`dye_grid`](#dye_grid) [`flow`](#flow) [`relativity`](#relativity) [`gravity_at_light_speed`](#gravity_at_light_speed) [`event`](#event) [`light_clock`](#light_clock) [`test_charge`](#test_charge) [`wave_function`](#wave_function) [`packet`](#packet) [`hbar`](#hbar) [`wave_function_2d`](#wave_function_2d) [`barrier_2d`](#barrier_2d) [`packet_2d`](#packet_2d) [`spin_beam`](#spin_beam) [`spin_pairs`](#spin_pairs) [`ghz_triples`](#ghz_triples) [`spacetime`](#spacetime) [`source`](#source) [`geodesic`](#geodesic) [`light_ray`](#light_ray) [`fine_structure_constant`](#fine_structure_constant) [`atom`](#atom) [`universe`](#universe) [`comoving_galaxy`](#comoving_galaxy)
+[`axes`](#axes) [`step`](#step) [`integrator`](#integrator) [`planet`](#planet) [`accelerate`](#accelerate) [`clock`](#clock) [`body`](#body) [`rest`](#rest) [`metric`](#metric) [`path`](#path) [`curve`](#curve) [`force`](#force) [`pair`](#pair) [`third_law`](#third_law) [`frame`](#frame) [`gravity`](#gravity) [`switch`](#switch) [`unregister`](#unregister) [`heat_bath`](#heat_bath) [`collisions`](#collisions) [`restitution`](#restitution) [`rocket`](#rocket) [`gravitation`](#gravitation) [`spring`](#spring) [`remove_spring`](#remove_spring) [`formulation`](#formulation) [`phase_patch`](#phase_patch) [`torque`](#torque) [`body_in_space`](#body_in_space) [`static`](#static) [`friction`](#friction) [`solver`](#solver) [`joint`](#joint) [`rope`](#rope) [`pulley`](#pulley) [`iterations`](#iterations) [`warm_starting`](#warm_starting) [`position_correction`](#position_correction) [`error_frame`](#error_frame) [`rest_age`](#rest_age) [`chain`](#chain) [`strike`](#strike) [`slinky`](#slinky) [`contact_spring`](#contact_spring) [`dashpot`](#dashpot) [`drive`](#drive) [`string`](#string) [`pluck`](#pluck) [`theory`](#theory) [`particle`](#particle) [`anchor`](#anchor) [`coordinate`](#coordinate) [`constraint`](#constraint) [`potential`](#potential) [`kinetic`](#kinetic) [`interaction`](#interaction) [`hamiltonian`](#hamiltonian) [`dissipation`](#dissipation) [`subsystem`](#subsystem) [`idealization`](#idealization) [`grid`](#grid) [`field`](#field) [`density`](#density) [`variable`](#variable) [`equation`](#equation) [`gauge`](#gauge) [`euclidean`](#euclidean) [`electrostatics`](#electrostatics) [`charge_magnetism`](#charge_magnetism) [`share_charge`](#share_charge) [`electric_field`](#electric_field) [`magnetic_field`](#magnetic_field) [`point_charge`](#point_charge) [`shell`](#shell) [`wire`](#wire) [`loop`](#loop) [`magnet`](#magnet) [`monopole`](#monopole) [`bar_on_rails`](#bar_on_rails) [`carry_magnet`](#carry_magnet) [`copper_tube`](#copper_tube) [`ring`](#ring) [`lenz_sign`](#lenz_sign) [`drive_ring`](#drive_ring) [`field_grid`](#field_grid) [`field_source`](#field_source) [`probe`](#probe) [`moving_charge`](#moving_charge) [`field_formulation`](#field_formulation) [`speed_of_light`](#speed_of_light) [`paint_field`](#paint_field) [`release_field`](#release_field) [`lattice_wire`](#lattice_wire) [`optical_table`](#optical_table) [`ray`](#ray) [`beam`](#beam) [`lens`](#lens) [`mirror`](#mirror) [`prism`](#prism) [`slab`](#slab) [`drop`](#drop) [`hot_road`](#hot_road) [`fermat_path`](#fermat_path) [`wave_bench`](#wave_bench) [`slit`](#slit) [`double_slit`](#double_slit) [`disc`](#disc) [`gap`](#gap) [`plates`](#plates) [`film_wedge`](#film_wedge) [`newtons_rings`](#newtons_rings) [`coating`](#coating) [`wake_charge`](#wake_charge) [`gas`](#gas) [`brownian_grains`](#brownian_grains) [`einstein_pairs`](#einstein_pairs) [`einstein_solids`](#einstein_solids) [`heat_engine`](#heat_engine) [`kac_ring`](#kac_ring) [`spin_lattice`](#spin_lattice) [`szilard_engine`](#szilard_engine) [`urns`](#urns) [`van_der_waals`](#van_der_waals) [`reverse_gas`](#reverse_gas) [`reverse_ring`](#reverse_ring) [`ramp_spin_field`](#ramp_spin_field) [`dye_grid`](#dye_grid) [`flow`](#flow) [`relativity`](#relativity) [`gravity_at_light_speed`](#gravity_at_light_speed) [`event`](#event) [`light_clock`](#light_clock) [`test_charge`](#test_charge) [`wave_function`](#wave_function) [`packet`](#packet) [`hbar`](#hbar) [`wave_function_2d`](#wave_function_2d) [`barrier_2d`](#barrier_2d) [`packet_2d`](#packet_2d) [`spin_beam`](#spin_beam) [`spin_pairs`](#spin_pairs) [`ghz_triples`](#ghz_triples) [`spacetime`](#spacetime) [`source`](#source) [`geodesic`](#geodesic) [`light_ray`](#light_ray) [`fine_structure_constant`](#fine_structure_constant) [`atom`](#atom) [`universe`](#universe) [`comoving_galaxy`](#comoving_galaxy)
 
 ## Constructs
 
@@ -2923,6 +2923,58 @@ grid line
 field u on line
   start exp(-x^2 / (2 * (0.05 m)^2))
 equation heat u.t = D * u.x.x
+```
+
+
+### `gauge`
+
+**Syntax**
+
+```
+gauge <name> on <grid>
+```
+
+**Semantics**
+
+Declares a gauge field on the links of a periodic grid: one element of its group for each site and axis (Wilson 1974). The group is u1 (an angle), zN (the angles 2 pi k / N) or su2 (a unit quaternion). The links start at the identity. In a `euclidean` row, `NAME.plaquette` is P = Re tr U_p / n, the normalized trace of the product of the four links around a plaquette; the row's term is evaluated for each plaquette and weighted as a cell. The solver samples the links by Metropolis's chain (A10.44). `ask NAME.plaquette` gives the mean of P with its statistical error.
+
+**Constraints**
+
+Phase 3. Any number of times. Tier 10, assumption A10.44.
+
+The grid is periodic and has two axes or more. The term of the `euclidean` row reads the link field as NAME.plaquette alone (E447).
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| name | text | - | yes | - |
+| grid | ref grid | - | yes | - |
+| group | word: u1 \| z2 \| z3 \| z4 \| z5 \| z6 \| su2 | - | no | u1 (A10.44) |
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| group | u1 | 10 | A10.44 |
+| group | z2 | 10 | A10.44 |
+| group | z3 | 10 | A10.44 |
+| group | z4 | 10 | A10.44 |
+| group | z5 | 10 | A10.44 |
+| group | z6 | 10 | A10.44 |
+| group | su2 | 10 | A10.44 |
+
+**Example**
+
+```scene
+axes 2
+grid lattice
+  domain from (0 m, 0 m) to (8 m, 8 m)
+  cells 8
+  boundary periodic
+  section 1 m
+gauge theta on lattice
+  group u1
+euclidean wilson = 2 * (1 - theta.plaquette) / (1 m^3)
+  sweeps 1000
+  thermalise 100
+  seed 1
 ```
 
 

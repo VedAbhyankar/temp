@@ -785,6 +785,8 @@ def _to_symbolic(tree, world, axes):
         return S.number(float(v.value))
     if "at" in tree:
         return S.variable(FT.COORDS[tree["at"]])
+    if "plaquette" in tree:  # A10.44: a link field's plaquette trace (simulation/gauge_ensemble.py)
+        return S.variable("plaquette_trace")
     if "field" in tree and "dd" in tree:  # A10.37: an equation's spatial derivative of any order
         from simulation.field_equation import derivative_symbol
         return S.variable(derivative_symbol(tree["field"], tree["dd"][:axes]))
