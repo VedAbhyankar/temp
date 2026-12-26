@@ -365,6 +365,19 @@ once (E301).
 after `at` is a time or an event (E407). `at each` stands at the top of an ask (E408). A switch must be a switch
 (E414). A question that the run cannot answer is E802.
 
+6.6.3a A reading of an action world at a moment. A particle of an action world is read like a body: `Ball.x at 2 s`,
+`Ball.v.x at 2 s`, and `Ball at 2 s` (its place, the vector of the scene's axes; also a body's). A coordinate is read
+by its name, `along at 2 s`, and its rate by `along.v at 2 s`. The system's record holds its state at the end of every
+step; between two ends the state is Hermite's quintic, which matches q, q̇ and q̈ at both ends (the interpolant of the
+action watches, A10.14), and the reading's range is its gap from the cubic, which matches q and q̇ alone. At a step's
+end the range has no width. The label is `estimated`: the integrator's own error is not in the range, and the step is
+chosen so that it does not reach the reading's figures. A particle's acceleration is not read at a moment (E802).
+
+6.6.3b A moment read from the run. A moment after `at` may be an expression in parentheses over the run's readings
+that is a time: `Ball.x at (first.time * 3)`, the place at three times the first beat. The run answers the moment
+first, then the reading at it; the reading's range is the hull of the readings at the moment's two ends and at its
+value, and the label is `estimated` where the moment's is. A moment that is no time is E802.
+
 6.6.4 `evidence STRING : expr against dataset KEY STRING [with model STRING]`. A prediction beside a measured record.
 The verdict is the separation in standard uncertainties: 3σ or less agrees, 5σ or more disagrees. The prediction and
 the record have one dimension (E415). The dataset and the measurement must exist (E711, E712, E715). A measurement with
