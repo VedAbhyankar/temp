@@ -98,8 +98,8 @@ def _doubles(n, values=None):
 
 
 class BlackHole:
-    def __init__(self, mass, position, momentum, spin):
-        self.mass, self.position = float(mass), tuple(map(float, position))
+    def __init__(self, mass, position, momentum, spin, charge=0.0):
+        self.mass, self.position, self.charge = float(mass), tuple(map(float, position)), float(charge)
         self.momentum, self.spin = tuple(map(float, momentum)), tuple(map(float, spin))
         self.track = [(0.0, self.position)]
 
@@ -123,9 +123,13 @@ class Spacetime:
         self.gravity = gravity   # False: the metric is held at its starting slice (fields on a fixed background)
 
     # ---- sources ---------------------------------------------------------------------------------------------------
-    def add_black_hole(self, mass, position, momentum=(0, 0, 0), spin=(0, 0, 0)):
-        """A black hole as a puncture: its bare mass, position, linear momentum and spin (Bowen-York)."""
-        self.holes.append(BlackHole(mass, position, momentum, spin))
+    def add_black_hole(self, mass, position, momentum=(0, 0, 0), spin=(0, 0, 0), charge=0.0):
+        """A black hole as a puncture: its bare mass, position, linear momentum and spin (Bowen-York), and its electric
+        charge Q (Reissner-Nordstrom's, geometric units: |Q| = M is extremal). A charged hole brings Maxwell's field
+        with it: its Coulomb field on the slice, evolved with the geometry (the world's own electromagnetism theory in
+        the temporal gauge if it has one, else one added). A single charged hole of bare mass m has ADM mass
+        sqrt(m^2 + Q^2)."""
+        self.holes.append(BlackHole(mass, position, momentum, spin, charge))
         return self.holes[-1]
 
     def add_body(self, mass, position, momentum=(0, 0, 0), charge=0.0, radius=0.5):
@@ -194,6 +198,9 @@ class Spacetime:
             if not self.private_library and (r > s["r_fine"] or h.mass / 2 / s["h_in"] < 3.0):
                 raise NumericalRelativityError("NR2", f"the hole at {h.position} of mass {h.mass} needs the fine "
                                                       f"region to reach it (r_fine {s['r_fine']}) and m/2 >= 3 h_in")
+        self._maxwell = None
+        if any(h.charge for h in self.holes):
+            self._maxwell = self._maxwell_theory()
         self.matter = emit.matter_code([t for t, _ in self.fields])
         self.names = GRAVITY + self.matter.names + (FLUID if self.fluid else [])
         self.nvar = len(self.names)
@@ -280,6 +287,34 @@ class Spacetime:
         self.built = True
         return self
 
+    def _maxwell_theory(self):
+        """The theory whose field a charged hole carries: the world's own Maxwell field in the temporal gauge (its
+        A_x, A_y, A_z with A_t fixed to zero), or a new one. A Lorenz-gauge field would need A_t's static potential
+        inside the punctures, which is not written (NR9)."""
+        for theory, _ in self.fields:
+            if {"A_x", "A_y", "A_z"} <= set(theory.components):
+                if "A_t" not in theory.gauge:
+                    raise NumericalRelativityError("NR9", "charged holes carry their field in the temporal gauge only: "
+                                                          "the world's Maxwell field is in the Lorenz gauge")
+                return theory
+        from physics.relativity.general.numerical import theories
+        theory = theories.electromagnetism()
+        self.fields.append((theory, {}))
+        return theory
+
+    def _charge_field(self, base=None):
+        """Write the charged holes' Coulomb field E^i = psi^-6 Et^i to the Maxwell momenta (punctures.c,
+        nr_charged_field), psi read from the slice as it stands."""
+        if self._maxwell is None:
+            return
+        n = len(self.holes)
+        q = _doubles(n, [h.charge for h in self.holes])
+        pos = _doubles(3 * n, [c for h in self.holes for c in h.position])
+        i0 = self.matter.var_index(self._maxwell, "Pi_A_x")
+        P = ctypes.POINTER(ctypes.c_double)
+        self.lib.nr_charged_field.argtypes = [P, ctypes.c_int, P, P, ctypes.c_int, P]
+        self.lib.nr_charged_field(self.U, ctypes.c_int(n), q, pos, ctypes.c_int(i0), base)
+
     def _fluid_initial(self):
         """The fluid's conserved variables from its primitives on the slice as it stands (sqrt(gamma) D, S_j, tau)."""
         fl = self.fluid
@@ -362,16 +397,22 @@ class Spacetime:
                                                           "momentum constraint is solved only for S_i = 0; pass "
                                                           "allow_unsolved_momentum=True to start with its violation")
                 self.matter.initial(self, theory, initial)
+            base = None
+            if self._maxwell is not None:   # the momenta the world set, kept under the holes' field
+                i0 = self.matter.var_index(self._maxwell, "Pi_A_x") * self.npt
+                base = _doubles(3 * self.npt, self.U[i0:i0 + 3 * self.npt])
             rho, drho, scaled = _doubles(self.npt), _doubles(self.npt), _doubles(self.npt)
             eps = 1e-6
             L.nr_drho.argtypes = [ctypes.POINTER(ctypes.c_double)] * 4 + [ctypes.c_double, ctypes.POINTER(ctypes.c_double)]
             L.nr_scale_u.argtypes = [ctypes.POINTER(ctypes.c_double)] * 2 + [ctypes.c_double, ctypes.POINTER(ctypes.c_double)]
             for it in range(30):
                 L.nr_puncture_state(self.U, ctypes.c_int(n), m, pos, mom, spin, self.u)
+                self._charge_field(base)
                 L.nr_matter_sources(self.U, self.W)
                 ctypes.memmove(rho, self.SRC, 8 * self.npt)
                 L.nr_scale_u(self.u, psibl, eps, scaled)
                 L.nr_puncture_state(self.U, ctypes.c_int(n), m, pos, mom, spin, scaled)
+                self._charge_field(base)
                 L.nr_matter_sources(self.U, self.W)
                 L.nr_drho(rho, self.SRC, psibl, self.u, eps, drho)
                 res = L.nr_solve_hamiltonian(AA, psibl, self.u, rho, drho, 1, 4000, ctypes.c_double(1e-11))
@@ -390,6 +431,8 @@ class Spacetime:
             self.initial_residual = L.nr_solve_hamiltonian(AA, psibl, self.u, None, None, 12, 4000,
                                                            ctypes.c_double(1e-10))
         L.nr_puncture_state(self.U, ctypes.c_int(n), m, pos, mom, spin, self.u)
+        if self.fields and self.gravity and self._maxwell is not None:
+            self._charge_field(base)
         L.nr_enforce(self.U)
         L.nr_symmetry(self.U)
         if not self.holes:   # no puncture: the lapse starts at one, not at psi^-2

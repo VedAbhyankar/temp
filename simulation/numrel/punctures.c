@@ -227,6 +227,33 @@ void nr_scale_u(const double *u, const double *psibl, double eps, double *v) {
   for (long p = 0; p < NPT; p++) v[p] = u[p] * (1.0 + eps) + psibl[p] * eps;
 }
 
+/* Charged punctures: Maxwell's field of n charges Q_k (Reissner-Nordstrom's Q, geometric Gaussian units) on the
+   conformally flat slice gamma_ij = psi^4 delta_ij. The conformal field Et^i = sum_k Q_k (x - x_k)^i / (sqrt(4 pi)
+   r_k^3) is divergence-free off the punctures; the physical field E^i = psi^-6 Et^i keeps sqrt(gamma) E^i = Et^i,
+   so Gauss's law D_i E^i = 0 holds on the slice whatever psi is (Alcubierre, Degollado and Salgado 2009, Phys. Rev.
+   D 80, 104022; Zilhao et al. 2012, Phys. Rev. D 85, 124062). The Lagrangian -F^2/4 is Heaviside-Lorentz, so E is
+   the Gaussian field over sqrt(4 pi). The field's momentum per unit proper volume Pi^i = pi^i / sqrt(gamma) = -E^i
+   is written to the three variables at pi_index (added to base, the momenta the world set itself); psi is read from
+   chi = psi^-4 as it stands. The charge is wholly inside each puncture: the grid holds no charge density. */
+void nr_charged_field(double *U, int n, const double *q, const double *pos, int pi_index, const double *base) {
+  #pragma omp parallel for schedule(static)
+  for (long p = 0; p < NPT; p++) {
+    int ix[3]; index_of(p, ix);
+    double x[3] = {XC[0][ix[0]], XC[1][ix[1]], XC[2][ix[2]]}, Et[3] = {0, 0, 0};
+    for (int k = 0; k < n; k++) {
+      double d[3], r2 = 0.0;
+      for (int a = 0; a < 3; a++) { d[a] = x[a] - pos[3 * k + a]; r2 += d[a] * d[a]; }
+      double r = sqrt(r2);
+      if (r < 1e-12) continue;
+      double c = q[k] / (sqrt(4.0 * 3.14159265358979323846) * r2 * r);
+      for (int a = 0; a < 3; a++) Et[a] += c * d[a];
+    }
+    double psi6 = pow(U[CHI * NPT + p], 1.5);   /* psi^-6 */
+    for (int a = 0; a < 3; a++)
+      U[(long)(pi_index + a) * NPT + p] = (base ? base[(long)a * NPT + p] : 0.0) - psi6 * Et[a];
+  }
+}
+
 /* Poisson's equation lap u = rhs on the flat grid (interior points), ghosts by reflection and the fall-off u ~ C/r;
    BiCGSTAB with the Jacobi preconditioner. Returns the final residual's max norm. */
 /* the potential of rhs outside its support, u = -(1/4 pi) int rhs(x') / |x - x'| dV' to the quadrupole, at the outer
