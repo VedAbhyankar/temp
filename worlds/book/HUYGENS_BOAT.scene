@@ -1,0 +1,33 @@
+scene "Huygens's boat: one collision seen from the boat and from the shore"
+  description "Two equal balls of 1 kg meet in the boatman's frame at 1 m/s each; the same two balls in the frame of the shore, where the boat moves left at 1 m/s, are one ball at rest struck by the other at 2 m/s (De motu corporum ex percussione, Prop. I). Each pair touches through a steep repulsion that depends on their distance alone."
+  no_evidence "Huygens's thought experiment with the program's own numbers: equal balls that touch through a conservative repulsion"
+
+tier 10
+
+axes 2
+step 0.0001 s
+theory newtonian
+
+let reach = 0.1 m
+
+body BoatE
+  mass 1 kg
+  place (-0.5 m, 1 m)
+  velocity (1 m/s, 0 m/s)
+body BoatF
+  mass 1 kg
+  place (0.5 m, 1 m)
+  velocity (-1 m/s, 0 m/s)
+potential boat = 1 J * (reach / distance(BoatE, BoatF))^12
+
+body ShoreE
+  mass 1 kg
+  place (-0.5 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+body ShoreF
+  mass 1 kg
+  place (0.5 m, 0 m)
+  velocity (-2 m/s, 0 m/s)
+potential shore = 1 J * (reach / distance(ShoreE, ShoreF))^12
+
+stop at 0.9 s

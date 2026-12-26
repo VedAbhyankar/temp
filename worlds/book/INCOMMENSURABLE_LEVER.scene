@@ -1,0 +1,15 @@
+scene "Archimedes' lever with incommensurable weights"
+  description "Weights of sqrt(2) kg and 1 kg at arms of 1 m and sqrt(2) m on a weightless beam in the Earth's pull (Archimedes, Equilibrium of Planes I, Prop. 7): the weights and the arms have no common measure, and the beam stays level. The Lagrangian is formed from the places; the run holds the beam level to the engine's rounding."
+  no_evidence "an idealized lever with the proposition's own numbers: a rigid massless beam, a frictionless pivot, no air; the check is the proposition: equal moments, sqrt(2) kg times 1 m against 1 kg times sqrt(2) m, balance"
+
+tier 10
+
+axes 2
+step 0.001 s
+planet earth
+theory newtonian
+
+include lever with near_mass = sqrt(2) * 1 kg, near_arm = 1 m, far_mass = 1 kg, far_arm = sqrt(2) * 1 m
+
+watch tip: Near.y reaches -0.001 m
+stop at 4 s

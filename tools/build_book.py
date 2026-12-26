@@ -437,7 +437,7 @@ class Document:
     def _panel(self, directive):
         kind, _, name = directive[2:-2].partition(":")
         if kind == "svg":
-            drawing = figure_svg(name)
+            drawing = book_math.svg_text_math(figure_svg(name))
             return f'<div class="panel"{_view_width(drawing)}>{drawing}</div>'
         if kind == "applet":
             module = name.partition(".")[0]
