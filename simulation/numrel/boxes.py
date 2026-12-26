@@ -44,8 +44,9 @@ class Forest:
         self.boxes = []          # all boxes, coarsest first
         self.u_source = None
 
-    def add_black_hole(self, mass, position, momentum=(0, 0, 0), spin=(0, 0, 0)):
-        self.holes.append(dict(mass=mass, position=tuple(position), momentum=tuple(momentum), spin=tuple(spin)))
+    def add_black_hole(self, mass, position, momentum=(0, 0, 0), spin=(0, 0, 0), charge=0.0):
+        self.holes.append(dict(mass=mass, position=tuple(position), momentum=tuple(momentum), spin=tuple(spin),
+                               charge=float(charge)))
         self.positions = [h["position"] for h in self.holes]
 
     def add_box(self, level, center, half, hole=None):
@@ -61,7 +62,7 @@ class Forest:
         st = Spacetime(h_in=h, r_fine=1e9, h_out=h, extent=box.half, center=box.center, private_library=True,
                        **self.kw)
         for hh in self.holes:
-            st.add_black_hole(hh["mass"], hh["position"], hh["momentum"], hh["spin"])
+            st.add_black_hole(hh["mass"], hh["position"], hh["momentum"], hh["spin"], hh.get("charge", 0.0))
         st.u_source = self.u_source
         return st
 
@@ -91,11 +92,12 @@ class Forest:
 
     def initial_grid(self, h_in, r_fine, h_out, extent):
         """Solve the Hamiltonian constraint once on a stretched grid over the domain; every box interpolates u."""
-        if not any(any(h["momentum"]) or any(h["spin"]) for h in self.holes):
+        if not any(any(h["momentum"]) or any(h["spin"]) or h.get("charge") for h in self.holes):
             return
-        g = Spacetime(h_in=h_in, r_fine=r_fine, h_out=h_out, extent=extent, planes=self.planes, private_library=True)
+        g = Spacetime(h_in=h_in, r_fine=r_fine, h_out=h_out, extent=extent, planes=self.planes, private_library=True,
+                      axisymmetric=self.kw.get("axisymmetric", False))
         for hh in self.holes:
-            g.add_black_hole(hh["mass"], hh["position"], hh["momentum"], hh["spin"])
+            g.add_black_hole(hh["mass"], hh["position"], hh["momentum"], hh["spin"], hh.get("charge", 0.0))
         g.build()
         self.initial_residual = g.initial_residual
         g.lib.nr_interp.argtypes = [P, ctypes.c_int, IP, ctypes.c_long, P, P, P, P]
@@ -297,9 +299,40 @@ class Forest:
                 lim = self.shift * min(b.half[a] for a in range(3) if "xyz"[a] not in self.planes)
                 if max(abs(o) for o in off) > lim:
                     c = tuple(round(x[a] / h) * h if "xyz"[a] not in self.planes else 0.0 for a in range(3))
+                    b = self._grow(b.parent, Box(b.level, c, b.half)) or b   # the parent first, if the box leaves it
                     self._rebuild([b], b.level, c, b.half, b.hole, b.parent)
                     changed = True
                     break
+
+    def _grow(self, parent, need):
+        """Make `parent` hold the box `need` (a child's place to be): if it does not, `parent` is rebuilt over the union
+        of its own extent and the child's reach (the child's ghosts and one parent spacing, as `_inside` asks, and two
+        parent spacings to spare), its own parent grown first if the grown box would leave it. A merged box follows its
+        holes this way: it has no hole of its own, and its children carry it with them. Returns the box that `need`'s
+        caller should take for a child of `parent` from now on (None if `parent` already held it)."""
+        if parent is None or self._inside(need, parent):
+            return None
+        hp, hc = self.h0 / 2 ** parent.level, self.h0 / 2 ** need.level
+        m = (NG + 1) * hc + 3 * hp
+        center, half = [], []
+        for a in range(3):
+            if "xyz"[a] in self.planes:
+                center.append(0.0)
+                half.append(max(parent.half[a], need.half[a] + m))
+                continue
+            lo = min(parent.center[a] - parent.half[a], need.center[a] - need.half[a] - m)
+            hi = max(parent.center[a] + parent.half[a], need.center[a] + need.half[a] + m)
+            c = round(0.5 * (lo + hi) / hp) * hp
+            center.append(c)
+            half.append(math.ceil((max(hi - c, c - lo)) / hp) * hp)
+        grown = Box(parent.level, tuple(center), tuple(half))
+        self._grow(parent.parent, grown)
+        old_children = list(parent.children)
+        new = self._rebuild([parent], parent.level, tuple(center), tuple(half), parent.hole, parent.parent)
+        for c in old_children:
+            if c in new.children:
+                c.parent = new
+        return None
 
     def _near(self, a, b):
         for k in range(3):
@@ -316,10 +349,8 @@ class Forest:
         half = tuple(a.half[k] if "xyz"[k] in self.planes else 0.5 * (hi[k] - lo[k]) for k in range(3))
         h = self.h0 / 2 ** a.level
         center = tuple(round(c / h) * h for c in center)
-        parent = a.parent
-        if not self._inside(Box(a.level, center, half), parent):
-            return   # the parent must grow first (it merges when its own boxes meet)
-        self._rebuild([a, b], a.level, center, half, None, parent)
+        self._grow(a.parent, Box(a.level, center, half))
+        self._rebuild([a, b], a.level, center, half, None, a.parent)
 
     # ---- running ------------------------------------------------------------------------------------------------------
     def run(self, t_end, every=1.0, watch=None):
