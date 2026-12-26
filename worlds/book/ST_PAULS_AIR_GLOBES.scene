@@ -1,0 +1,82 @@
+scene "Newton's glass globes of air from the dome of St Paul's, June 1710"
+  description "Six glass globes blown full of air, of the weights and diameters Newton prints for Experiment 13 of the Scholium to Book II, Proposition 40, let go from rest 220 English feet above the floor of St Paul's, in the Earth's pull computed from the planet's mass at each globe's place. Each globe's mass is its weight in air, as Newton's balance gave it, with the air it displaces added back; the Earth pulls it with its weight in air; the air resists it with Newton's law for a globe in a continued medium, a force that would take away its motion while it moved through eight thirds of its diameter, in the ratio of the air's density to the globe's: F = 1/2 (1/2) rho A v^2, with air of 1/860 the density of rain water. The run reports when each globe reaches the floor."
+  no_evidence "Newton's Experiment 13 with his own law of resistance and his density of air; the air moves only as a resistance (no added mass, no wake), the globes fall straight down. The run starts 0.01 s after the release, each globe 0.491 mm below the table at 0.0982 m/s, where the resistance is a ten-thousandth of the weight and changes the time by less than 10^-7 s"
+  view plane
+
+tier 10
+
+axes 2
+step 0.002 s
+theory newtonian
+
+let grain = 0.00006479891 kg
+let inch = 0.0254 m
+let foot = 0.3048 m
+let air = 1000 kg/m^3 / 860
+let gm = 3.986004418e14 m^3/s^2
+let earth = 6371008.8 m
+
+anchor Centre
+  place (0 m, -1 * earth)
+let d1 = 5.1 * inch
+let w1 = 510 * grain
+let v1 = pi / 6 * d1^3
+body G1
+  mass w1 + air * v1
+  place (0 m, 220 * foot - 0.000491 m)
+  velocity (0 m/s, -0.0982 m/s)
+potential pull1 = -1 * gm * w1 / distance(G1, Centre)
+dissipation drag1 = 1 / 3 * (1 / 2 * 1 / 2 * air * pi / 4 * d1^2) * norm(G1.v)^3
+let d2 = 5.2 * inch
+let w2 = 642 * grain
+let v2 = pi / 6 * d2^3
+body G2
+  mass w2 + air * v2
+  place (1 m, 220 * foot - 0.000491 m)
+  velocity (0 m/s, -0.0982 m/s)
+potential pull2 = -1 * gm * w2 / distance(G2, Centre)
+dissipation drag2 = 1 / 3 * (1 / 2 * 1 / 2 * air * pi / 4 * d2^2) * norm(G2.v)^3
+let d3 = 5.1 * inch
+let w3 = 599 * grain
+let v3 = pi / 6 * d3^3
+body G3
+  mass w3 + air * v3
+  place (2 m, 220 * foot - 0.000491 m)
+  velocity (0 m/s, -0.0982 m/s)
+potential pull3 = -1 * gm * w3 / distance(G3, Centre)
+dissipation drag3 = 1 / 3 * (1 / 2 * 1 / 2 * air * pi / 4 * d3^2) * norm(G3.v)^3
+let d4 = 5.0 * inch
+let w4 = 515 * grain
+let v4 = pi / 6 * d4^3
+body G4
+  mass w4 + air * v4
+  place (3 m, 220 * foot - 0.000491 m)
+  velocity (0 m/s, -0.0982 m/s)
+potential pull4 = -1 * gm * w4 / distance(G4, Centre)
+dissipation drag4 = 1 / 3 * (1 / 2 * 1 / 2 * air * pi / 4 * d4^2) * norm(G4.v)^3
+let d5 = 5.0 * inch
+let w5 = 483 * grain
+let v5 = pi / 6 * d5^3
+body G5
+  mass w5 + air * v5
+  place (4 m, 220 * foot - 0.000491 m)
+  velocity (0 m/s, -0.0982 m/s)
+potential pull5 = -1 * gm * w5 / distance(G5, Centre)
+dissipation drag5 = 1 / 3 * (1 / 2 * 1 / 2 * air * pi / 4 * d5^2) * norm(G5.v)^3
+let d6 = 5.2 * inch
+let w6 = 641 * grain
+let v6 = pi / 6 * d6^3
+body G6
+  mass w6 + air * v6
+  place (5 m, 220 * foot - 0.000491 m)
+  velocity (0 m/s, -0.0982 m/s)
+potential pull6 = -1 * gm * w6 / distance(G6, Centre)
+dissipation drag6 = 1 / 3 * (1 / 2 * 1 / 2 * air * pi / 4 * d6^2) * norm(G6.v)^3
+watch floor1: G1.y reaches 0 m
+watch floor2: G2.y reaches 0 m
+watch floor3: G3.y reaches 0 m
+watch floor4: G4.y reaches 0 m
+watch floor5: G5.y reaches 0 m
+watch floor6: G6.y reaches 0 m
+
+stop at 8.6 s
