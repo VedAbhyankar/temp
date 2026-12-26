@@ -2896,16 +2896,37 @@ euclidean <name> = <term>
 
 **Semantics**
 
-A Euclidean action S_E of the world, in units of hbar. The solver samples the ensemble with the weight exp(-S_E / hbar) (annex C of the specification).
+A Euclidean action of the fields of a grid, written as its density in 1/m^3: S_E = sum over the cells of the cell's volume times the section times the term, in units of hbar for a Euclidean field theory, or a classical field's energy over k T in equilibrium. In the term, a field's name is its value and `NAME.x`, `NAME.y`, `NAME.z` its forward differences along the axes, as in a `density`. The solver samples the configurations with the weight exp(-S_E) by Metropolis's chain: `thermalise` sweeps from the fields' starts, the step tuned toward an acceptance of one half, then `sweeps` measured sweeps with the step fixed; the random numbers come from `seed` (A10.39). Each reading is a mean over the measured sweeps with its statistical error, sqrt(2 tau_int var / n), tau_int the integrated autocorrelation time summed to Sokal's window (A10.40). The ensemble has no clock: it is sampled at the scene's first step.
 
 **Constraints**
 
-Phase 3. Any number of times. Tier 10, assumption A10.1. Not built: refused with E224.
+Phase 3. Any number of times. Tier 10, assumption A10.39.
+
+The term is in 1/m^3 and reads no rate (E441, E447). The world holds no density, equation, body or potential (A10.39 at the build). The two-point function is measured on a periodic grid. A run whose autocorrelation window does not close within half its sweeps is refused (A10.40).
 
 | Slot | Type | Dimension | Required | Default |
 |---|---|---|---|---|
 | name | text | - | yes | - |
 | term | expression | - | yes | - |
+| sweeps | count | - | yes | - |
+| thermalise | count | - | yes | - |
+| seed | count | - | yes | - |
+
+**Example**
+
+```scene
+axes 1
+grid line
+  domain from 0 m to 32 m
+  cells 32
+  section 1 m^2
+field phi on line
+  start 0
+euclidean free = (1 m^2 * phi.x^2 / 2 + phi^2 / 8) / (1 m^3)
+  sweeps 20000
+  thermalise 2000
+  seed 1
+```
 
 
 ### `electrostatics`

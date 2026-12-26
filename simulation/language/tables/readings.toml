@@ -175,3 +175,43 @@ dimension = { length = 1 }
 angle = 0
 tier = "10"
 source = "simulation/field_equation.py:FieldEquations.reading (the standard deviation of the field about its centre at the stop, averaged over the axes of the domain; a world of field equations, A10.37)"
+
+[[reading]]
+owner = "field"
+member = "action"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/field_ensemble.py:FieldEnsemble.reading (the mean of S_E over the measured sweeps, with its statistical error (a world of a Euclidean action, A10.40))"
+
+[[reading]]
+owner = "field"
+member = "mean"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/field_ensemble.py:FieldEnsemble.reading (the mean over the measured sweeps of the site average of the field, in the field's unit, with its statistical error (A10.40; the dimension listed is that of a dimensionless field))"
+
+[[reading]]
+owner = "field"
+member = "square"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/field_ensemble.py:FieldEnsemble.reading (the mean over the measured sweeps of the site average of the field's square, in the unit squared, with its statistical error (A10.40; the dimension listed is that of a dimensionless field))"
+
+[[reading]]
+owner = "field"
+member = "correlation"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/field_ensemble.py:FieldEnsemble.reading (the two-point function G(r) = < f(x) f(x + r e_k) > over the sites and axes, r = 0 to cells / 2, each with its statistical error, in the unit squared (A10.40; the dimension listed is that of a dimensionless field))"

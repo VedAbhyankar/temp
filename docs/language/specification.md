@@ -463,10 +463,10 @@ C.1 The grammar holds three rows for laws that are not of a finite number of coo
 |---|---|---|---|
 | `density` | `density NAME = L` | a Lagrangian density of the fields; the solver derives the field equations by the functional derivative | L in J/m³ |
 | `equation` | `equation NAME F.t = right` | a law with no action: a field equation of first or second order in time (a diffusion, an advection, a reaction-diffusion or a telegraph equation) | both sides of one unit (E441) |
-| `euclidean` | `euclidean NAME = S` | a Euclidean action; the solver samples exp(−S/ħ) | S in J s |
+| `euclidean` | `euclidean NAME = S` | a Euclidean action as a density over the grid; the solver samples exp(−S_E) | S in 1/m³ (S_E/ħ or E/(k T) per volume) |
 
-C.2 The `density` row has its lowering (C.4), and so has the `equation` row (C.5). The compiler refuses `euclidean`
-with E224 (rule 6.2.3) until its lowering is built. No named kind stands in for it.
+C.2 Each row has its lowering: `density` (C.4), `equation` (C.5) and `euclidean` (C.6). No named kind stands in for
+any of them.
 
 C.3 `theory` with no value will name the general solver. Today `theory` takes `newtonian`, `special` or `adaptive`,
 each a choice of the granular layer (rule 1.2a).
@@ -534,6 +534,29 @@ C.5.5 Readings. `ask F.total` gives the integral of the field over the domain an
 field's unit times m³. `ask F.centre` gives the place of its mean (one length for each axis of the domain), `ask
 F.width` its standard deviation about the centre averaged over the axes, and `ask F.peak` its largest value at a node.
 Each is an estimate: the discretization's error, of order h², is not enclosed.
+
+C.6 An ensemble from a Euclidean action.
+
+C.6.1 `euclidean NAME = S` writes a Euclidean action as a density over the grid. Typing: S is in 1/m³ (E441): the sum
+over the cells of the cell's volume times the section times S is the number S_E, the action over ħ of a Euclidean
+field theory or a classical field's energy over k T. In S, the name of a field is its value and `NAME.x`, `NAME.y`,
+`NAME.z` are its forward differences along the axes, as in a `density`; a rate is E447. The block holds three whole
+numbers: `sweeps`, the measured sweeps; `thermalise`, the sweeps before them; `seed`, the random numbers' seed (E441
+where one is missing). A world of a Euclidean action holds its grid, its fields and its `euclidean` rows alone
+(A10.39). A field's `start` is the chain's first configuration.
+
+C.6.2 Translation. The world lowers to one call, `add_field_system`, built by `simulation/field_ensemble.py`. The
+solver samples the configurations with the weight exp(-S_E) by Metropolis's chain: each sweep visits every free node of
+every component, proposes a step uniform in (-delta, delta), and accepts it with probability min(1, exp(-Delta S)).
+The thermalisation tunes delta toward an acceptance of one half; the measured sweeps keep it fixed, so the chain keeps
+detailed balance (A10.39). The random numbers are xoshiro256** seeded by splitmix64. The ensemble has no clock: it is
+sampled at the scene's first step.
+
+C.6.3 Readings. `ask F.action` gives the mean of S_E, `ask F.mean` the mean of the site average of the field, `ask
+F.square` that of its square, and `ask F.correlation` the two-point function G(r) = < f(x) f(x + r e_k) > over the
+sites and axes for r = 0 to cells / 2 (a periodic grid). Each is an estimate whose range is one standard error,
+sqrt(2 tau_int var / n), tau_int the integrated autocorrelation time summed to Sokal's window; a window that does not
+close within half the run is E801 (A10.40).
 
 ## Annex B. The view lines of a shot
 

@@ -588,6 +588,39 @@ Ref: R. J. LeVeque, Finite Difference Methods for Ordinary and Partial Different
 difference formulas on arbitrarily spaced grids", Math. Comp. 51 (1988) 699; E. Hairer and G. Wanner, Solving Ordinary
 Differential Equations II, 2nd ed. (Springer, 1996), ch. IV.2 (regions of stability).
 
+## The euclidean row (2026-12-26)
+
+A Euclidean action is no law of motion. It is a weight on configurations, exp(-S_E / hbar), and a classical field in
+equilibrium has the same form with exp(-E / k T). `simulation/field_ensemble.py` implements it as what it is, a
+sampler. S_E is the density of the `euclidean` row summed over the cells with forward differences, the discretization
+of the density row. Metropolis's chain (1953) visits every node in order, proposes f + delta (2u - 1) and accepts with
+probability min(1, exp(-Delta S)), Delta S the change of the node's own cell and of the cell behind it along each
+axis. Any fixed delta keeps detailed balance; the thermalisation tunes delta toward an acceptance of one half and the
+measured sweeps keep it (A10.39). The random numbers are xoshiro256** from the program's seed, so a run repeats
+exactly.
+
+The error of a mean over correlated sweeps is sqrt(2 tau_int var / n). The integrated autocorrelation time tau_int is
+summed to Sokal's window, the smallest W with W >= 6 tau_int(W) (A10.40). On the free string of the tutorial tau_int is
+3.0 sweeps for S_E and 7.0 for the mean square. A window of 15 or 30 tau changes tau_int by less than 4 per cent.
+
+| Check | Run | Value |
+|---|---|---|
+| Free lattice field, 32 sites, m^2 = 1/4, 40000 sweeps | `tests/test_tier10_euclidean.py` | <S_E> = N / 2 (equipartition) and G(0), G(1), G(3), G(8) against the exact lattice propagator, each within 4 errors |
+| The same on a 12 x 12 plane | `tests/test_tier10_euclidean.py` | <S_E> = 72 within 4 errors |
+| 32 seeds of 20000 sweeps, 64 sites, m^2 = 1/4 | a sweep of seeds, logged here | mean G(0) 0.96995(103) against 0.970143 exact (-0.19 errors); the zero mode's <phi_bar^2> 0.06244(48) against 1/(L m^2) = 0.0625; mean z^2 of the per-run errors 0.77 |
+| A pinned string at 300 K, 64 cells, 100000 sweeps | `tests/language/tutorial/10_thermal_string.scene` | <S_E> 31.910(44) against 32 (-2.2 errors); <y^2> 3.9985(123)e-17 m^2 against the lattice's 4.01828e-17 (-1.6 errors) and the continuum's 4.14195e-17 (-11.6 errors) |
+| The same, G(r), 200000 sweeps | `worlds/fields/THERMAL_STRING_CORRELATION.scene` | G(0), G(1), G(2), G(4), G(8) within 1.4 errors of the lattice's closed form |
+
+Model error: the lattice's spacing against the correlation length, sqrt(tension / pin) = 2 cells in the string: the
+continuum's <y^2> is 3.1 per cent above the lattice's, which the run resolves. The errors of G(r) at different r are
+correlated: the slowest mode, the string's mean, shifts them together (seed 4 of the correlation world lands 2.5 to
+3.4 errors low at every r at once).
+
+Ref: N. Metropolis, A. W. Rosenbluth, M. N. Rosenbluth, A. H. Teller and E. Teller, J. Chem. Phys. 21 (1953) 1087;
+N. Madras and A. D. Sokal, J. Stat. Phys. 50 (1988) 109; U. Wolff, Comput. Phys. Commun. 156 (2004) 143; I. Montvay and
+G. Munster, Quantum Fields on a Lattice (Cambridge, 1994), ch. 1 and 7; D. Blackman and S. Vigna, ACM Trans. Math.
+Softw. 47 (2021) 36 (xoshiro256**).
+
 ## Deliberately left out
 
 Symbolic differentiation in the Lagrangian of bodies (the density row uses it for fields). Nonholonomic constraints (a coin rolling without slipping). Rayleigh's dissipation function.

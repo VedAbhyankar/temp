@@ -1696,7 +1696,7 @@ def decode(text: str) -> ActionWorld:
 # ---- the action's own rows -------------------------------------------------------------------------------------------
 
 ACTION_WORDS = ("theory", "particle", "anchor", "coordinate", "constraint", "potential", "lagrangian", "hamiltonian",
-                "dissipation", "subsystem", "idealization", "grid", "field", "density", "equation")
+                "dissipation", "subsystem", "idealization", "grid", "field", "density", "equation", "euclidean")
 DENSITY = (-1, -2, 1, 0, 0)  # J/m^3, a Lagrangian density's (annex C)
 FIELD_STEPS = ("t", "x", "y", "z")  # a field's rate and its derivatives along the axes, in a density
 INTEGRATORS = {"rk4": "rk4", "forward_euler": "forward-euler", "stormer_verlet": "stormer-verlet",
@@ -1752,6 +1752,7 @@ class _Rows:
         self.in_density = False  # a density reads the fields' rates and derivatives
         self.in_equation = False  # an equation reads the fields, their rates and their derivatives of any order
         self.equations = []  # annex C: the equation row's laws, one a field
+        self.euclideans = []  # annex C: the euclidean row's actions, sampled
         self._field_dims = {}
 
     # -- helpers
@@ -2171,6 +2172,41 @@ class _Rows:
         data = {"field": F.Text(head), "order": F.Count(order), "tree": {"tree": tree}}
         self.equations.append(Part("equation", name, (), data))
 
+    def _euclidean(self, node, stated):
+        """A10.39: a Euclidean action as a density over the grid, in 1/m^3 (S_E in units of hbar, or a classical
+        field's energy over k T), of the fields, their derivatives along the axes and the place; the ensemble's
+        sweeps, its thermalisation and its seed."""
+        name = self.name(stated.get("name"))
+        self.on_domain = self.in_density = True
+        try:
+            tree = self.compile_items(stated.get("term", ()), velocities=False, what="a Euclidean action")
+        finally:
+            self.on_domain = self.in_density = False
+        if tree is None:
+            return
+        if _reads_rate(tree):
+            self.error("E447", node.phrase.span, f"the Euclidean action {name} reads a field's rate: an ensemble has "
+                       "no time (A10.39)", "write the action of the fields, their derivatives along the axes and the "
+                       "place")
+            return
+        found = self.dimension_of(tree)
+        if found is not None and tuple(found) != (-3, 0, 0, 0, 0):
+            self.error("E441", node.phrase.span, f"the Euclidean action {name} has the dimension {_dim_text(found)}, "
+                       "not m^-3: its density times the cell's volume is a number, S_E / hbar or E / (k T) (A10.39)",
+                       "divide an energy density by k T, or an action density by hbar")
+            return
+        counts = {}
+        for key in ("sweeps", "thermalise", "seed"):
+            value = self.value(stated.get(key, ()))
+            d = getattr(value, "dimension", None)
+            if d is None or any((d.length, d.time, d.mass, d.temperature, d.current)) \
+                    or float(value.value) != int(float(value.value)) or float(value.value) < 0:
+                self.error("E441", node.phrase.span, f"the Euclidean action {name} needs `{key}`, a whole number "
+                           "(A10.39)", "write `sweeps 100000`, `thermalise 5000` and `seed 1` in its block")
+                return
+            counts[key] = F.Count(int(float(value.value)))
+        self.euclideans.append(Part("euclidean", name, (), {"tree": {"tree": tree}, **counts}))
+
     def _named(self, tree):
         """The particles and anchors an expression tree names."""
         found = set()
@@ -2470,6 +2506,7 @@ class _Rows:
         terms += [entry[2] for entry in self.fields.values() if len(entry) > 2]
         terms += self.densities
         terms += self.equations
+        terms += self.euclideans
         if self.planet is not None:
             terms.append(Part("planet field", f"the pull of {self.planet}", data={"planet": F.Text(self.planet)}))
         if self.frame is not None:
@@ -2529,6 +2566,8 @@ def rows(tree, *, file, sources, table, axes, env=None):
 
 def rows_call(world, span) -> F.Call:
     """The one Scene call of a world of the action's rows (field_call for a world with a density)."""
+    if any(p.kind == "euclidean" for p in world.terms):
+        return ensemble_call(world, span)
     if any(p.kind == "equation" for p in world.terms):
         return equation_call(world, span)
     if any(p.kind == "density" for p in world.terms):
@@ -2550,6 +2589,25 @@ def equation_call(world, span) -> F.Call:
     system = F.Build("simulation.field_equation.build", {"text": F.Text(encode(world))})
     return F.Call("add_field_system", 3, "particle", span, {"name": F.Argument(F.Text("world")),
                                                              "system": F.Argument(system)})
+
+
+def ensemble_call(world, span) -> F.Call:
+    """The one Scene call of a world of a Euclidean action (A10.39): add_field_system, its ensemble built from the
+    world's JSON by simulation.field_ensemble.build."""
+    system = F.Build("simulation.field_ensemble.build", {"text": F.Text(encode(world))})
+    return F.Call("add_field_system", 3, "particle", span, {"name": F.Argument(F.Text("world")),
+                                                             "system": F.Argument(system)})
+
+
+def _reads_rate(tree):
+    """Whether an expression tree reads a field's rate, F.t."""
+    if isinstance(tree, dict):
+        if tree.get("d") == "t":
+            return True
+        return any(_reads_rate(v) for v in tree.values())
+    if isinstance(tree, list):
+        return any(_reads_rate(v) for v in tree)
+    return False
 
 
 def _rows_call(world, span) -> F.Call:

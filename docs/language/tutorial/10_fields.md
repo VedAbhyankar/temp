@@ -8,7 +8,8 @@ and the body in one action, so each acts on the other.
 
 This chapter writes three worlds: a Klein-Gordon field, Schrodinger's density in a harmonic well, and a charged sheet
 on a spring in Maxwell's field. Each run gives a number that a known law predicts. A fourth world is a law with no
-action, the diffusion of heat, written as its field equation.
+action, the diffusion of heat, written as its field equation, and a fifth an ensemble, a string at room temperature,
+written as its Euclidean action.
 
 ## A Klein-Gordon field
 
@@ -258,9 +259,83 @@ second moment grows at 2 D times the total. The peak is the reading that shows t
 exact peak with 200 cells, 1.81e-3 K above it with 100 cells and 1.11e-4 K with 400 cells. Each halving of h divides
 the gap by 4.0: the error of the central difference is of order h^2.
 
+## A Euclidean action, sampled
+
+A field in equilibrium at a temperature T does not evolve in the run: it is a set of configurations, each with the
+weight exp(-E / k T). A Euclidean field theory has the same form, with the weight exp(-S_E / hbar). The `euclidean` row
+writes the exponent as a density over the grid, in 1/m³: the sum over the cells of the cell's volume times the density
+is the number S_E / hbar, or E / (k T). The solver samples the weight by Metropolis's chain.
+
+<!-- include: 10_thermal_string.scene -->
+```scene
+scene "A pinned string at room temperature: its thermal fluctuations sampled from exp(-E / k T)"
+
+tier 12
+
+let thermal = 1.380649e-23 J/K * 300 K
+let tension = 1e-12 N
+let pin = 2500 N/m^2
+let spacing = 10e-9 m
+let c2 = 1 + pin * spacing^2 / (2 * tension)
+let q = c2 + sqrt(c2^2 - 1)
+
+axes 1
+step 1 s
+
+grid line
+  domain from 0 m to 640e-9 m
+  cells 64
+  boundary periodic
+  section 1 m^2
+field y on line
+  start 0 m
+euclidean string = (tension / 2 * y.x^2 + pin / 2 * y^2) / (thermal * 1 m^2)
+  sweeps 100000
+  thermalise 5000
+  seed 1
+
+stop at 1 s
+
+ask y.action
+ask y.square
+ask equipartition = 64 / 2
+ask lattice = thermal * spacing / tension / (2 * sqrt(c2^2 - 1)) * (q^64 + 1) / (q^64 - 1)
+ask continuum = thermal / (2 * sqrt(tension * pin))
+```
+
+The string is held at its tension and pinned to its rest line by a spring of `pin` per unit length. Its energy over
+k T is the density times the cell. A sweep visits each node, proposes a step of y, and accepts it with probability
+min(1, exp(-Delta S)). The first 5000 sweeps carry the string from rest to equilibrium and tune the step so that half
+the proposals pass. The next 100000 sweeps are measured. `seed` fixes the random numbers, so the run repeats exactly.
+
+<!-- run: run 10_thermal_string.scene -->
+```console
+$ python tools/world.py run tests/language/tutorial/10_thermal_string.scene
+program  10_thermal_string.scene
+stop     stop at 1 s
+
+answer         value                      low                    high                   label
+#1             31.91                      31.87                  31.95                  estimated
+#2             4.00e-17 m^2               3.99e-17               4.01e-17               estimated
+equipartition  32.0                       32.0                   32.0                   proven
+lattice        4.0182788180496e-17 m^2    4.0182788180492e-17    4.0182788180500e-17    proven
+continuum      4.141947000000000e-17 m^2  4.141946999999997e-17  4.141947000000003e-17  proven
+```
+
+Each reading is a mean over the measured sweeps, and its range is one standard error. Successive sweeps are
+correlated, so the error is sqrt(2 tau var / n), tau the integrated autocorrelation time (A10.40). The action of a
+field whose energy is quadratic holds k T / 2 for each of its 64 modes, so its mean is 32. The run gives 31.91 with an
+error of 0.04, 2.2 errors low; one run in about 35 lands that far from the mean. The mean square of the string's
+displacement moves with it, since the action holds y^2: 3.998e-17 m² with an error of 0.012e-17, 1.6 errors below the
+lattice's exact value. That value is the sum over the 64 modes in closed form, with cosh M = 1 + pin h^2 / (2 tension).
+The continuum's, k T / (2 sqrt(tension pin)), is 3.1 per cent higher, and the run lies 11.6 errors below it. The
+grid's spacing, half the string's correlation length sqrt(tension / pin), is the model error here, and the sampler
+resolves it.
+
 ## Exercises
 
 1. Give the Klein-Gordon grid 128 cells. By how much does the gap of the third frequency fall?
 2. Move the start of the harmonic well to 3 a. Which levels does the spectrum now show?
 3. Add a flow to the bar: `equation heat rise.t = D * rise.x.x - 0.01 m/s * rise.x`. Ask `rise.centre`. How far has
    the pulse moved at 10 s?
+4. Give the thermal string the seed 2, then 3. How far from 32 does each run's action land, in its errors?
