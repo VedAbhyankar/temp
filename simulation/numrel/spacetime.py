@@ -22,6 +22,7 @@ Checks the run enforces (each raises NumericalRelativityError naming its id):
 
 import ctypes
 import math
+import os
 from pathlib import Path
 
 from simulation.language.emit_targets import build_float_library
@@ -108,7 +109,7 @@ class Spacetime:
     def __init__(self, h_in=1 / 16, r_fine=4.0, h_out=1.0, extent=48.0, planes="", eta=1.0, ko=0.3, courant=0.25,
                  axisymmetric=False,
                  width=None, threads=None, allow_unsolved_momentum=False, gravity=True, center=(0.0, 0.0, 0.0),
-                 private_library=False):
+                 private_library=False, excise=None):
         self.spec = dict(h_in=h_in, r_fine=r_fine, h_out=h_out, extent=extent, width=width)
         self.planes, self.eta, self.ko, self.courant = planes, eta, ko, courant
         self.axisymmetric = axisymmetric
@@ -120,14 +121,15 @@ class Spacetime:
         self.threads = threads
         self.allow_unsolved_momentum = allow_unsolved_momentum
         self.center, self.private_library = tuple(center), private_library
+        self.excise = excise     # the fields' excision lapse (None: 0.1 with a charged hole, else none)
         self.gravity = gravity   # False: the metric is held at its starting slice (fields on a fixed background)
 
     # ---- sources ---------------------------------------------------------------------------------------------------
     def add_black_hole(self, mass, position, momentum=(0, 0, 0), spin=(0, 0, 0), charge=0.0):
         """A black hole as a puncture: its bare mass, position, linear momentum and spin (Bowen-York), and its electric
         charge Q (Reissner-Nordstrom's, geometric units: |Q| = M is extremal). A charged hole brings Maxwell's field
-        with it: its Coulomb field on the slice, evolved with the geometry (the world's own electromagnetism theory in
-        the temporal gauge if it has one, else one added). A single charged hole of bare mass m has ADM mass
+        with it: its Coulomb field on the slice, evolved with the geometry (the world's own electromagnetism theory if
+        it has one, else one added in the temporal gauge), the fields excised where the lapse falls below `excise`. A single charged hole of bare mass m has ADM mass
         sqrt(m^2 + Q^2)."""
         self.holes.append(BlackHole(mass, position, momentum, spin, charge))
         return self.holes[-1]
@@ -201,6 +203,8 @@ class Spacetime:
         self._maxwell = None
         if any(h.charge for h in self.holes):
             self._maxwell = self._maxwell_theory()
+        if self.excise is None:
+            self.excise = 0.1 if self._maxwell is not None else 0.0
         self.matter = emit.matter_code([t for t, _ in self.fields])
         self.names = GRAVITY + self.matter.names + (FLUID if self.fluid else [])
         self.nvar = len(self.names)
@@ -248,6 +252,8 @@ class Spacetime:
         self._keep.append(kind)
         L.nr_set_cartoon(ctypes.c_int(int(self.axisymmetric)), kind)
         L.nr_set_gravity(ctypes.c_int(int(self.gravity)))
+        L.nr_set_excision.argtypes = [ctypes.c_double]
+        L.nr_set_excision(self.excise)
         if not self.gravity and self.holes:
             raise NumericalRelativityError("NR6", "a fixed background is flat space here: a puncture's starting slice is "
                                                   "not static in these coordinates, so holding it fixed is not a "
@@ -288,14 +294,14 @@ class Spacetime:
         return self
 
     def _maxwell_theory(self):
-        """The theory whose field a charged hole carries: the world's own Maxwell field in the temporal gauge (its
-        A_x, A_y, A_z with A_t fixed to zero), or a new one. A Lorenz-gauge field would need A_t's static potential
-        inside the punctures, which is not written (NR9)."""
+        """The theory whose field a charged hole carries: the world's own Maxwell field (A_x, A_y, A_z among its
+        components), or a new one in the temporal gauge. The holes' field starts with A_mu = 0 and the momenta of
+        E^i. Measured on one hole (m = 1, Q = 0.6, spacing 1/16): without excision both gauges went unstable at the
+        puncture (temporal t = 3.0, Lorenz t = 0.5); with the fields excised where alpha < 0.1 the temporal gauge ran
+        to t = 15 (M_irr within 0.1 %, the Gauss flux at r = 4 within 0.6 %) and the Lorenz gauge to t = 6.1, so
+        the temporal gauge is the one added."""
         for theory, _ in self.fields:
             if {"A_x", "A_y", "A_z"} <= set(theory.components):
-                if "A_t" not in theory.gauge:
-                    raise NumericalRelativityError("NR9", "charged holes carry their field in the temporal gauge only: "
-                                                          "the world's Maxwell field is in the Lorenz gauge")
                 return theory
         from physics.relativity.general.numerical import theories
         theory = theories.electromagnetism()
@@ -417,6 +423,8 @@ class Spacetime:
                 L.nr_drho(rho, self.SRC, psibl, self.u, eps, drho)
                 res = L.nr_solve_hamiltonian(AA, psibl, self.u, rho, drho, 1, 4000, ctypes.c_double(1e-11))
                 self.initial_residual = res
+                if os.environ.get("NR_VERBOSE"):
+                    print(f"constraint solve pass {it}: residual {res:.3e}", flush=True)
                 if res < 1e-10:
                     break
         elif moving and self.u_source is not None:   # u solved on another grid (a refinement box's): interpolated
