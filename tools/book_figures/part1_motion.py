@@ -88,7 +88,7 @@ def wallis_run():
     w = runs()["WALLIS_SOFT_BODIES"]
     s = w["series"]
     frame = Frame(70, 26, 460, 210, (0, 0.8), (-0.5, 3.5))
-    body = [frame.axes(ticks(0, 0.8, 0.1, digits=1), ticks(0, 3, 1), "time (s)", "velocity (m/s)")]
+    body = [frame.axes(ticks(0, 0.8, 0.1, digits=1), ticks(0, 3, 1), "time in seconds", "velocity (m/s)")]
     body.append(line(frame, list(zip(s["t"], s["P.x"])), BLUE, 2.0))
     body.append(line(frame, list(zip(s["t"], s["Q.x"])), PINK, 2.0))
     total = [1.0 * p + 2.0 * q for p, q in zip(s["P.x"], s["Q.x"])]
@@ -96,7 +96,7 @@ def wallis_run():
     body.append(text(frame.x(0.02), frame.y(3.0) - 6, "P, 1 kg", ink=BLUE, size=10.5))
     body.append(text(frame.x(0.02), frame.y(0.0) - 6, "Q, 2 kg", ink=PINK, size=10.5))
     body.append(text(frame.x(0.55), frame.y(1.0) - 8, "both 1 m/s", ink="ink-2", size=10.5))
-    body.append(text(frame.x(0.55), frame.y(3.0) - 6, "1 kg × v_P + 2 kg × v_Q", ink="ink-2", size=10.5))
+    body.append(text(frame.x(0.8), frame.y(3.0) - 6, "sum of mass × velocity, 3 kg m/s", "end", "ink-2", 10.5))
     return svg(560, 290, "Wallis's soft collision run from its laws", "".join(body))
 
 
@@ -265,7 +265,7 @@ def circle_cycloid():
     length = 0.99369
     frame = Frame(78, 24, 470, 250, (0, 90), (0.49, 0.59))
     body = [frame.axes(ticks(0, 90, 15), ticks(0.49, 0.59, 0.02, digits=2), "swing at release (degrees)",
-                       "time to the lowest point (s)")]
+                       "time to the lowest point, in seconds")]
     g_circle = rows["c05"]["g"]
     g_cycloid = rows["p05"]["g"]
     curve = [(d, _elliptic_k(math.sin(math.radians(d) / 2)) * math.sqrt(length / g_circle)) for d in range(0, 90)]
