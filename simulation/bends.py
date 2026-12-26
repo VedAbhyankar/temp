@@ -983,7 +983,9 @@ universe.register_bend(
     meaning="The parabola exists because the two axes do not impede one another (Huygens, Horologium, Part II). "
     "A rate k that couples them, a_x = -k v_y, bends the path: its range changes by about 2/3 k H T for a "
     "flight of height H and time T, its top stays at the same height, and a calculator for the plane carries "
-    "the coupling's cubic term. A body of two axes and no mass takes it, and a watch on the second axis.",
+    "the coupling's cubic term. It is an acceleration of the space, so a mass does not divide it. A body of two "
+    "axes takes it on its forward Euler step and on its action's step, with a mass or without, and a watch on "
+    "the second axis; a body that another step moves (the World's integrator, a spring, a charge) refuses it.",
     checked=_coupling,
     rule=_coupling_rule,
 )

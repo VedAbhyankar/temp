@@ -176,6 +176,8 @@ class Counts:
                 continue
             if any(child.word.text == name for child in _children(construct)):
                 continue
+            if name == "mass" and any(child.word.text == "place_by" for child in _children(construct)):
+                continue  # rule 6.2.3a: a prescribed place needs no mass; the action's rows ask for it where it acts
             self.add("E605", errors.Span.of(self.file, construct.word.span),
                      f"{spelling.word_of(name, construct.word.text)} of {spelling.word_of(construct.word.text)} has no "
                      f"value and no default", f"write the value of {spelling.word_of(name, construct.word.text)}")

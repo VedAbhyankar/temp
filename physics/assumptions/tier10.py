@@ -12,6 +12,8 @@ _HAM = "tests/test_tier10_hamiltonian.py::"
 _IMP = "tests/test_tier10_implicit.py::"
 _OWN = "tests/test_tier10_assumptions.py::"
 _DEN = "tests/test_tier10_density.py::"
+_EQN = "tests/test_tier10_equation.py::"
+_EUC = "tests/test_tier10_euclidean.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -239,6 +241,51 @@ ASSUMPTIONS = (
         "estimate of its neighbours' leakage, not a proven bound.",
         ["simulation.field_world.spectrum"],
         [f"{_DEN}test_schrodingers_levels_in_a_harmonic_well_are_the_runs_spectrum"],
+    ),
+    Assumption(
+        "A10.37",
+        "A field equation by the method of lines, central differences of second order",
+        "A field equation of first or second order in time, where no action is written, is "
+        "discretized by the central difference of second order of each spatial derivative "
+        "(Fornberg's weights, a mixed derivative the product of its axes') and stepped as one system "
+        "over the nodes by an explicit integrator, RK4 or forward Euler; each field has one equation; "
+        "a fixed boundary holds every node its stencil cannot reach past. The discretization's model "
+        "error is of order h^2.",
+        ["simulation.field_equation.FieldEquations.__init__", "simulation.field_equation.build",
+         "simulation.language.action._Rows._equation"],
+        [f"{_EQN}test_a_gaussian_spreads_as_the_exact_solution_and_its_error_falls_as_h_squared"],
+    ),
+    Assumption(
+        "A10.38",
+        "The method of lines' step inside its integrator's stability",
+        "Every eigenvalue lambda of the frozen-coefficient von Neumann symbol of the linearized right "
+        "side has |R(1.02 dt lambda)| <= max(1, exp(Re(1.02 dt lambda))), R the integrator's "
+        "amplification: the step damps what the equation damps and amplifies no mode more than the "
+        "equation; checked at the start and every 64 steps, and a value that is not finite refused.",
+        ["simulation.field_equation.FieldEquations.check_step", "simulation.field_equation.FieldEquations.run_steps"],
+        [f"{_EQN}test_a_step_past_the_stability_limit_is_refused_and_one_below_it_runs"],
+    ),
+    Assumption(
+        "A10.39",
+        "A Euclidean action sampled by Metropolis's chain from a seed",
+        "A Euclidean action on a grid, S_E = sum_cells w L_E(f, D+ f, x) in units of hbar (or E / k T), "
+        "is sampled with the weight exp(-S_E) by single-node Metropolis updates in a fixed order, the "
+        "proposal f + delta (2u - 1); delta is tuned toward an acceptance of one half during the "
+        "thermalisation and fixed during the measured sweeps, so the chain keeps detailed balance; the "
+        "random numbers are xoshiro256** seeded by splitmix64; the action reads no rate and no time.",
+        ["simulation.field_ensemble.FieldEnsemble.__init__", "simulation.field_ensemble.FieldEnsemble.run",
+         "simulation.field_ensemble.build", "simulation.language.action._Rows._euclidean"],
+        [f"{_EUC}test_a_free_lattice_field_has_the_exact_propagator_and_half_a_unit_of_action_per_mode"],
+    ),
+    Assumption(
+        "A10.40",
+        "An ensemble's estimate carries its autocorrelation-aware error",
+        "Each estimate of an ensemble is the mean of its measured sweeps with the error "
+        "sqrt(2 tau_int var / n), tau_int the integrated autocorrelation time summed to Sokal's "
+        "window, the smallest W with W >= 6 tau_int(W); a window that does not close within half the "
+        "run is refused. The error is statistical, one standard error, and an estimate.",
+        ["simulation.field_ensemble.FieldEnsemble.estimate"],
+        [f"{_EUC}test_the_seed_reproduces_a_run_and_a_run_shorter_than_its_autocorrelation_is_refused"],
     ),
 )
 

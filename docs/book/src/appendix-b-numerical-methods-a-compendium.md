@@ -2,9 +2,9 @@
 
 In 1768 Leonhard Euler{{index:Euler, Leonhard}} set out how to follow a differential equation dy/dx = V when no formula solves it: hold V at its value at the start of a small interval, move y along that slope to the interval's end, and repeat from there.[@euler1768institutiones, §650]{{chronology:euler1768-method}} Two paragraphs later he named the price. Smaller intervals give more accurate values, "yet meanwhile the errors in the individual points are joined together, and even if they are much smaller, on account of the multitude of these they add up."[@euler1768institutiones, §652][^bruce] Every method in this appendix is an answer to that sentence: how large the joined errors grow, what a method keeps exactly while they grow, and how the engine bounds what it leaves out.
 
-The appendix is a reference. It gathers every numerical method the engine on main uses, by family, each in one short layout: the scheme as equations; its order, with the local truncation per step and the global error over a run; its stability; what it conserves and what it fails to; the engine's declared error, the way its truncation enters a range; the module and function that hold it, by the code's own names; the chapter or interlude that develops it; and a line of history, each date read in the source cited. A table at the end ({{ref:sec:table}}) sets the methods side by side. The derivations are in the chapters and in {{ref:ch:IB}}; here they are stated and pointed to. Methods of later tiers are added as their tiers land.
+The appendix is a reference. It gathers every numerical method the engine on main uses, by family, each in one short layout: the scheme as equations; its order, with the local truncation per step and the global error over a run; its stability; what it conserves and what it fails to; the engine's declared error, the way its truncation enters a range; the module and function that hold it, by the code's own names; the chapter or interlude that develops it; and a line of history, each date read in the source cited. A table at the end ({{ref:sec:table}}) sets the methods side by side. The derivations are in the chapters and the interludes; here they are stated and pointed to. Methods of later tiers are added as their tiers land.
 
-Three numbers recur. A method of *order* p has a local error of order h^{p+1} per step and a global error of order hᵖ after a fixed time ({{ref:sec:IB/local}}, {{ref:sec:IB/global}}). Its *growth per step* on the oscillation x″ = −ω² x is the largest size of the eigenvalues of the matrix one step applies to (x, v); above 1, every oscillation grows ({{ref:sec:IB/stability}}). And its *declared error* is the truncation the engine adds to a range, proven where the mathematics bounds it and estimated, with the label, where it does not ({{ref:sec:IB/declared}}).
+Three numbers recur. A method of *order* p has a local error of order h^{p+1} per step and a global error of order hᵖ after a fixed time. Its *growth per step* on the oscillation x″ = −ω² x is the largest size of the eigenvalues of the matrix one step applies to (x, v); above 1, every oscillation grows. And its *declared error* is the truncation the engine adds to a range, proven where the mathematics bounds it and estimated, with the label, where it does not.
 
 ## Explicit one-step methods {#sec:explicit}
 
@@ -69,7 +69,7 @@ v₁ = v + a(x) h,  x₁ = x + v₁ h.  {#eq:symplectic-euler}
 | Keeps | phase-space area exactly; a modified energy, so the energy swings within each turn and returns; the total momentum of pairs |
 | Declared error | as forward Euler: ½ \|a\| h² proven under a uniform field, Richardson's table to its second column elsewhere in Tier 5's World (A5.6); the factor 2 plus one gap in Tier 9 (A9.6) |
 | Code | `World._advance`, `"symplectic euler"` (Tier 5); `SpringWorld.advance` and `linear.scheme` (Tier 9) |
-| Developed in | {{ref:sec:IB/stability}}, {{ref:ch:ID}} |
+| Developed in | {{ref:ch:ID}} |
 | History | Hairer{{index:Hairer, Ernst}}, Lubich{{index:Lubich, Christian}} and Wanner{{index:Wanner, Gerhard}} present it as the composition from which Störmer–Verlet is built[@hairer2003geometric, §1.4] |
 
 ### Velocity Verlet, or Störmer–Verlet
@@ -87,7 +87,7 @@ In Tier 5's variables, with a = F/m, the same step is x₁ = x + v h + ½ a(x) h
 | Keeps | phase-space area; time reversal; on a linear oscillator the shadow energy H̃ exactly, equation {{num:eq:shadow}}; the total momentum of pairs |
 | Declared error | zero under a uniform field, proven; elsewhere Richardson's table to its second column in Tier 5's World (A5.6), \|run − shadow\| × 4/3 from a shadow at half the step in Tier 6 (A6.8), plus one gap in Tier 9 (A9.6); a proven band on H for a linear oscillator (A10.10) |
 | Code | `World._advance`, `"velocity verlet"` (Tier 5); `Tumbling._verlet` (Tier 6, the angle stepped beside the place); `SpringWorld.advance` (Tier 9); `integrators.stormer_verlet` (Tier 10); `graded.verlet_ray` (Tier 11d, a ray in τ with ds = n dτ); `magnet_and_ring.AxialRun.step` (Tier 11b) |
-| Developed in | {{ref:sec:10/stepping}}, {{ref:ch:13}}, {{ref:ch:16}}, {{ref:ch:20}} |
+| Developed in | {{ref:ch:13}}, {{ref:ch:16}}, {{ref:ch:20}} |
 | History | Störmer{{index:Störmer, Carl}}, 1907, for charged particles in the Earth's magnetic field; Verlet{{index:Verlet, Loup}}, 1967, in molecular dynamics; Hairer, Lubich and Wanner find the scheme in Newton{{index:Newton, Isaac}}'s *Principia* of 1687[@hairer2003geometric, §1.3; @verlet1967computer]{{chronology:stormer1907}}{{chronology:verlet1967}} |
 
 Three variants are the engine's own. Tier 10 refuses the step where H is not separable with a constant mass matrix, since its kicks would miss forces that depend on the velocities (A10.9). Tier 9 meets forces that do depend on the velocity, a dashpot or drag, and takes the end's force at a predicted velocity, corrected once (`stepping.py`). And for a linear oscillator H = p²/(2m) + ½ k q², one step keeps exactly
@@ -200,7 +200,7 @@ A run at the step h and a shadow run at h/2, from the same start, differ by abou
 
 x_h − x ≈ (x_h − x_{h/2}) 2ᵖ/(2ᵖ − 1),  {#eq:richardson}
 
-the factor 2 for either Euler method and 4/3 for Verlet. The estimate holds when the error has an expansion in powers of h, its leading term dominates and p is the order it follows; it overstates the error safely when the error falls faster, and falls short when a higher-order term dominates, as forward Euler's first step on a circle does ({{ref:sec:IB/extrapolation}}). Tier 5's World therefore carries a second shadow at h/4 and takes the table to its second column, with that column's length as the margin on every axis.
+the factor 2 for either Euler method and 4/3 for Verlet. The estimate holds when the error has an expansion in powers of h, its leading term dominates and p is the order it follows; it overstates the error safely when the error falls faster, and falls short when a higher-order term dominates, as forward Euler's first step on a circle does. Tier 5's World therefore carries a second shadow at h/4 and takes the table to its second column, with that column's length as the margin on every axis.
 
 | Where | Shadow | Factor | Label |
 |---|---|---|---|
@@ -213,7 +213,7 @@ the factor 2 for either Euler method and 4/3 for Verlet. The estimate holds when
 | Tier 11b's flux round a ring, Tier 11d's diffraction | half the points; twice the panels | the gap | estimated (A11.19, A11.70) |
 | Tier 11c's grid | half the cell and half the step, S kept | 4/3, a third run checking the order | estimated (A11.38) |
 
-Code: `World._declared` (Tier 5), `Tumbling.step` (Tier 6), `stepping.richardson` (Tier 9), `PhaseCloud` (Tier 10). Developed in {{ref:sec:IB/extrapolation}}. Richardson{{index:Richardson, Lewis Fry}}'s paper of 1911 on finite differences and the paper of 1927 with J. Arthur Gaunt{{index:Gaunt, J. Arthur}}, "The Deferred Approach to the Limit", are the sources;[@richardson1911approximate; @richardson1927deferred]{{chronology:richardson1911}} both are unread here, and the pages where the extrapolation is set out are untraced.
+Code: `World._declared` (Tier 5), `Tumbling.step` (Tier 6), `stepping.richardson` (Tier 9), `PhaseCloud` (Tier 10). Richardson{{index:Richardson, Lewis Fry}}'s paper of 1911 on finite differences and the paper of 1927 with J. Arthur Gaunt{{index:Gaunt, J. Arthur}}, "The Deferred Approach to the Limit", are the sources;[@richardson1911approximate; @richardson1927deferred]{{chronology:richardson1911}} both are unread here, and the pages where the extrapolation is set out are untraced.
 
 ### Proven truncation
 
@@ -226,7 +226,7 @@ Where the mathematics bounds what a step leaves out, the engine adds the bound a
 
 ### The sensitivity to the inputs, and a box that turns
 
-Tier 5's World also bounds how far the run made by the true inputs, G and the masses within their measured ranges, can lie from the nominal run. Each step is written as shears, a kick v += c h a(x) and a drift x += c h v (`sensitivity.PROGRAMS`); the first order in each input's offset is carried by a dual number, the second by nested duals, the third-order remainder bounded over every place the true run can reach (A5.23, A5.24). What these leave out, rounding included, is carried in a parallelepiped C[−w, w] whose columns turn with the motion and are re-orthonormalized, Lohner's QR method, which tames the wrapping effect of a box held square to the axes (`enclosure.Enclosure`, A5.25).[@moore2009introduction, sec. 6.4] Developed in {{ref:sec:IB/global}}; the derivation is in Tier 5's notes, "The World's error, derived".
+Tier 5's World also bounds how far the run made by the true inputs, G and the masses within their measured ranges, can lie from the nominal run. Each step is written as shears, a kick v += c h a(x) and a drift x += c h v (`sensitivity.PROGRAMS`); the first order in each input's offset is carried by a dual number, the second by nested duals, the third-order remainder bounded over every place the true run can reach (A5.23, A5.24). What these leave out, rounding included, is carried in a parallelepiped C[−w, w] whose columns turn with the motion and are re-orthonormalized, Lohner's QR method, which tames the wrapping effect of a box held square to the axes (`enclosure.Enclosure`, A5.25).[@moore2009introduction, sec. 6.4] The derivation is in Tier 5's notes, "The World's error, derived".
 
 ### Stability limits, enforced
 
@@ -239,12 +239,12 @@ The factor by which one step multiplies the size of an oscillation x″ = −x, 
 
 ::: figure convergence
 {{svg:appb.convergence}}
-The distance in the phase plane from the start after one period of x″ = −x, started at (1, 0), against the steps per period N, on log scales, each run the engine's step in binary64. The slopes between 256 and 1024 steps are the orders: 1.02 for forward Euler, 2.00 for velocity Verlet and the implicit midpoint rule, 4.00 for classical Runge–Kutta. Symplectic Euler, of order 1, shows 2.00 after whole periods of an oscillation, the case {{ref:sec:IB/extrapolation}} treats; at 512 steps it misses by 3.94 × 10⁻⁵, as Verlet does, so its thin dashed line lies on Verlet's. Runge–Kutta reaches 2.9 × 10⁻¹³ at 4096 steps.
+The distance in the phase plane from the start after one period of x″ = −x, started at (1, 0), against the steps per period N, on log scales, each run the engine's step in binary64. The slopes between 256 and 1024 steps are the orders: 1.02 for forward Euler, 2.00 for velocity Verlet and the implicit midpoint rule, 4.00 for classical Runge–Kutta. Symplectic Euler, of order 1, shows 2.00 after whole periods of an oscillation; at 512 steps it misses by 3.94 × 10⁻⁵, as Verlet does, so its thin dashed line lies on Verlet's. Runge–Kutta reaches 2.9 × 10⁻¹³ at 4096 steps.
 :::
 
 ## Derivatives by dual numbers {#sec:duals}
 
-A *dual number* a + b ε with ε² = 0 carries a value and its slope together. Every operation obeys the chain rule exactly, (a + a′ε)(b + b′ε) = a b + (a′ b + a b′) ε, so a function evaluated at x + ε returns f(x) + f′(x) ε, with no step to choose and nothing subtracted: the truncation and the cancellation of the difference quotient ({{ref:sec:IB/quotient}}) are both gone, and only rounding remains, which the engine's ranges hold.{{index:dual number}}
+A *dual number* a + b ε with ε² = 0 carries a value and its slope together. Every operation obeys the chain rule exactly, (a + a′ε)(b + b′ε) = a b + (a′ b + a b′) ε, so a function evaluated at x + ε returns f(x) + f′(x) ε, with no step to choose and nothing subtracted: the truncation and the cancellation of the difference quotient are both gone, and only rounding remains, which the engine's ranges hold.{{index:dual number}}
 
 | | Dual numbers |
 |---|---|
@@ -253,7 +253,7 @@ A *dual number* a + b ε with ε² = 0 carries a value and its slope together. E
 | Keeps | the chain rule, exactly; nested duals, one per seed, ordered by their tags, give second derivatives |
 | Declared error | the rounding of each part, held by the parts' ranges (A5.18, A10.2) |
 | Code | `calculus.Dual`, `calculus.partial`, `gradient`, `divergence`, `curl` (Tier 5); `numbers.Jet`, the float dual, and `integrators.step_jacobian`, `field_jacobian` (Tier 10); the slopes of K and E in `elliptic.k_integral` and `e_integral` (Tier 11a); `dipole.force_on_dipole` (Tier 11a) |
-| Developed in | {{ref:sec:9/duals}}, {{ref:ch:15}} |
+| Developed in | {{ref:ch:15}} |
 | History | Clifford introduced the unit ε with ε² = 0 in his biquaternions, dated 1873;[@delphenich2012representation; @clifford1873preliminary]{{chronology:clifford1873-dual}} Wengert's automatic derivative evaluation program appeared in 1964[@wengert1964simple]{{chronology:wengert1964}} |
 
 ## Special functions with proven ranges {#sec:functions}
@@ -296,7 +296,7 @@ the second with c₀ = k and a tail at most twice the next term, since c_{n+1} =
 | Keeps | the bracket b_n ≤ M ≤ a_n at every step |
 | Declared error | the last bracket, proven (A8.11, A9.23, A11.10); E's tail bounded; the slopes dK/dm and dE/dm from K and E themselves, or from their series near m = 0 |
 | Code | `elliptic.arithmetic_geometric_mean`, `complete_elliptic_k` (Tiers 8 and 9); `elliptic.k_integral`, `e_integral` (Tier 11a), used by `magnetic.Loop` and `flux.mutual_inductance_of_rings`; `pendulum.simple_period` (Tier 8); `elliptic.period_ratio` (Tier 9); `exponential` (Tier 12, for Onsager's energy) |
-| Developed in | {{ref:ch:12}}, {{ref:ch:13}}, {{ref:ch:17}} |
+| Developed in | {{ref:ch:13}}, {{ref:ch:17}} |
 | History | Gauss{{index:Gauss, Carl Friedrich}}'s diary, 30 May 1799: the mean of 1 and √2 is π/ϖ "to the eleventh decimal place"; the relation K = π/(2M) published in 1818 in a paper on secular perturbations, his only published article on the mean[@cox1984arithmetic, 281]{{chronology:gauss1799-agm}}{{chronology:gauss1818-agm}} |
 
 ## Quadrature {#sec:quadrature}
@@ -349,14 +349,14 @@ applying the change of the clamped total: a point's total impulse never pulls (A
 | Keeps | each pair's momentum and angular momentum exactly, the impulses being equal and opposite at one point (A7.5); the step fails if an island's momentum leaves its range (A7.17) |
 | Declared error | proven for one fresh point; estimated otherwise, from the solve's derivative S along its run, the lag of a contact begun within the step, an uncertain restitution, and what the passes leave undone (A7.9, A7.10) |
 | Code | `solver.resolve`, `solver._passes`, `declared.proven`, `declared.estimated`, `declared.unfinished` (Tier 7) |
-| Developed in | {{ref:sec:11/sequential}}, {{ref:ch:IC}} |
+| Developed in | {{ref:ch:IC}} |
 | History | Catto{{index:Catto, Erin}}'s talk at the Game Developers Conference of 2006, and box2d-lite's ten passes[@catto2006sequential; @catto-box2dlite] |
 
-Tier 8 extends the solve to every constraint row (`constraint.solve`, `constraint._passes`, `_update`). A row's total is clamped as its kind demands: a contact pushes, a rope pulls, and friction stays within |P_t| ≤ μ P_n, the clamp moving with the normal impulse (A8.1). A row that persists from the step before starts from its old impulse, *warm starting*, after the forces the step already applied are removed (`_remove_applied`); rows that act together, a joint's, are solved as a block (A8.14). The declared ranges are estimated (A8.8, `declared.estimated` of Tier 8). Developed in {{ref:ch:12}}.
+Tier 8 extends the solve to every constraint row (`constraint.solve`, `constraint._passes`, `_update`). A row's total is clamped as its kind demands: a contact pushes, a rope pulls, and friction stays within |P_t| ≤ μ P_n, the clamp moving with the normal impulse (A8.1). A row that persists from the step before starts from its old impulse, *warm starting*, after the forces the step already applied are removed (`_remove_applied`); rows that act together, a joint's, are solved as a block (A8.14). The declared ranges are estimated (A8.8, `declared.estimated` of Tier 8).
 
 ### Position correction
 
-A constraint the velocities keep can still drift in place. Projection moves each body along M⁻¹ Jᵀ by ΔP = −C/K, a few passes, the nonlinear Gauss–Seidel of box2d's position solver and of SHAKE, and leaves the velocities alone; Baumgarte's alternative adds a target −β C/h to the velocity solve. Either moves bodies by no law of motion, so the distance moved is declared (`correction.project`, `correction.bias`, A8.7). Developed in {{ref:ch:12}}. Baumgarte{{index:Baumgarte, J.}} published his stabilization in 1972; Hairer, Lubich and Wanner credit SHAKE to Ryckaert{{index:Ryckaert, Jean-Paul}}, Ciccotti{{index:Ciccotti, Giovanni}} and Berendsen{{index:Berendsen, Herman J. C.}} in 1977.[@baumgarte1972stabilization; @hairer2003geometric, §6.2]{{chronology:baumgarte1972-stabilization}}
+A constraint the velocities keep can still drift in place. Projection moves each body along M⁻¹ Jᵀ by ΔP = −C/K, a few passes, the nonlinear Gauss–Seidel of box2d's position solver and of SHAKE, and leaves the velocities alone; Baumgarte's alternative adds a target −β C/h to the velocity solve. Either moves bodies by no law of motion, so the distance moved is declared (`correction.project`, `correction.bias`, A8.7). Baumgarte{{index:Baumgarte, J.}} published his stabilization in 1972; Hairer, Lubich and Wanner credit SHAKE to Ryckaert{{index:Ryckaert, Jean-Paul}}, Ciccotti{{index:Ciccotti, Giovanni}} and Berendsen{{index:Berendsen, Herman J. C.}} in 1977.[@baumgarte1972stabilization; @hairer2003geometric, §6.2]{{chronology:baumgarte1972-stabilization}}
 
 ## Statistical methods {#sec:statistics}
 

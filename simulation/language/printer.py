@@ -293,6 +293,9 @@ class _Writer:
     def term(self, term):
         text = self.unary(term.first)
         for op, operand in term.rest:
+            if op.written == "numeral":  # the unit of a fraction numeral, written after its divisor (rule 4.4a)
+                text += " " + self.unit(operand.operand.base.primary.unit)
+                continue
             text += " " + op.text + " " + self.unary(operand)
         return text
 

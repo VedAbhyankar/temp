@@ -160,10 +160,11 @@ class RigidBody(Particle):
         """
         return self._inertia * self._omega * self._omega * 0.5
 
-    def step(self, dt):
+    def step(self, dt, coupling=None):
         """Move the centre by Tier 2's step, then turn the body by forward Euler (A6.4, A6.5).
-        Every point moves together, as if its speed of sound were infinite (A6.14)."""
-        super().step(dt)  # A6.14: the centre and every point with it, at once
+        Every point moves together, as if its speed of sound were infinite (A6.14). A coupling
+        k of A1.5 bent acts on the centre."""
+        super().step(dt, coupling)  # A6.14: the centre and every point with it, at once
         self.turn(dt)
 
     def turn(self, dt, method="explicit euler"):

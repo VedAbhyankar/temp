@@ -225,6 +225,8 @@ class Phase:
         return x if self.model is None else x.widened_by(self.model[0])
 
     def velocity(self, t):
+        if self.coupling is not None:  # A1.5 bent: the velocity of the plane where the axes talk
+            return self.state(t)[1]
         v = self._calculator().velocity_at(self.v0, self.a, t - self.t0)
         return v if self.model is None else v.widened_by(self.model[1])
 
@@ -2217,10 +2219,15 @@ class Scene(
         line = not hasattr(x, "components")
         q, w = ([x], [v]) if line else (list(x.components), list(v.components))
         a0 = held[1] or system.accelerations(q, w, t)
-        q1 = [qi + h * wi + (0.5 * h * h) * ai for qi, wi, ai in zip(q, w, a0)]
+        k = self.rule("A1.5") if not line and len(q) == 2 and self.rule("A1.5").value != 0.0 else None
+        pull0 = a0 if k is None else [a0[0] - k * w[1], a0[1]]  # A1.5 bent: a_x - k v_y, an acceleration of the space
+        q1 = [qi + h * wi + (0.5 * h * h) * ai for qi, wi, ai in zip(q, w, pull0)]
         a1 = system.accelerations(q1, w, t + h)  # U holds no velocity: q_ddot reads the place alone
         w1 = [wi + (0.5 * h) * (ai + bi) for wi, ai, bi in zip(w, a0, a1)]
         jump = [abs(bi.value - ai.value) + ai.radius + bi.radius for ai, bi in zip(a0, a1)]
+        if k is not None:  # A1.5 bent: v_y is known at the step's end first (a_y holds no velocity), so the
+            w1[0] = w1[0] - (0.5 * h) * k * (w[1] + w1[1])  # trapezoid on -k v_y is explicit and of second order
+            jump[0] += abs(k.value) * (abs(w1[1].value - w[1].value) + w[1].radius + w1[1].radius)
         h_ = abs(float(h.value))
         q1 = [_widened(c, h_ * h_ / 6.0 * d) for c, d in zip(q1, jump)]  # A5.6: an estimate
         w1 = [_widened(c, h_ / 6.0 * d) for c, d in zip(w1, jump)]
@@ -4587,7 +4594,10 @@ class Scene(
         planet = self._fields["planet"] if self._acts_on("planet", obj) else None  # A5.28
         pulled_at = None if planet is None else obj.particle.x
         forces = {**obj.forces, **dict(self._constraints.force_on(obj.id))}  # A8.10
-        return Phase(self._time, x0, v0, a, cause, forces, weight, pulled_at, planet)
+        phase = Phase(self._time, x0, v0, a, cause, forces, weight, pulled_at, planet)
+        if self.rule("A1.5").value != 0.0 and self._axes == 2:  # A1.5 bent: the axes talk for a mass too
+            phase.coupling = self.rule("A1.5")
+        return phase
 
     def _take_branches(self):
         """A4.4 (owner notes 89 and 108): a body whose last reading covered both outcomes of a
@@ -5302,6 +5312,7 @@ class Scene(
             self._oscillation.step(self)  # A9.17: the springs step the bodies they hold
             self._charges.step(self)  # A11.12: Boris steps the charges
             for obj in self._objects.values():  # A0.22, A0.23, A0.31: one clock, each body on its own particle, no stop
+                coupled = self._coupling_refused(obj, world, aristotle)  # A1.5 bent: acts, or refused
                 if self._oscillation.holds(obj.id) or self._charges.holds(obj.id):
                     continue
                 for tau in obj.torques.values():  # A6.10: a rigid body's torques, for this step
@@ -5343,10 +5354,7 @@ class Scene(
                         raise ValueError(f"{obj.name} moves by a step that knows no cells: a lattice holds "
                                          "the bodies of one axis and no mass (A0.2 bent)")
                     obj.particle.step(self._step_size, cell=self.rule("A0.2"))
-                elif self.rule("A1.5").value != 0.0:  # A1.5 bent: the axes talk
-                    if isinstance(obj.particle, Particle1D) or obj.mass is not None:
-                        raise ValueError(f"{obj.name} moves by a step that knows no coupling: the axes talk "
-                                         "for the bodies of two axes and no mass (A1.5 bent)")
+                elif coupled:  # A1.5 bent: the axes talk, with a mass or without
                     obj.particle.step(self._step_size, coupling=self.rule("A1.5"))
                 else:
                     obj.particle.step(self._step_size)
@@ -5406,6 +5414,35 @@ class Scene(
                 f"a potential in {self.metric.name} space has no slope where the metric has a "
                 "kink; the step is refused"
             ) from reason
+
+    def _coupling_refused(self, obj, world, aristotle):
+        """Whether the coupling of A1.5 bent acts on this body's step: True where it does, False where A1.5 holds.
+
+        The coupling a_x = -k v_y is an acceleration of the space, the same for every body. It acts on the forward
+        Euler step of a body of two axes, with a mass or without. A body that another step moves (the World's
+        integrator, a spring's or a charge's step, Aristotle's law, a relativistic step) would not feel it, so the
+        bend is refused there, on its line, and never ignored. Its action's step adds it (`_action_step`)."""
+        k = self.rule("A1.5")
+        if k.value == 0.0:
+            return False
+        if self._axes != 2:  # A1.5 bent: the coupling joins the first axis to the second
+            raise ValueError(f"the axes talk in a plane of two axes, not {self._axes}: {obj.name} (A1.5 bent)")
+        other = (
+            "a spring's step" if self._oscillation.holds(obj.id)
+            else "a charge's step" if self._charges.holds(obj.id)
+            else "Aristotle's law" if aristotle and obj.mass is not None
+            else "the World's integrator" if world and obj.mass is not None
+            else None
+        )
+        if other is None and obj.id in self._action_bodies:  # A1.5 bent: its action's step adds a_x = -k v_y
+            return True
+        if other is None and "coupling" not in inspect.signature(obj.particle.step).parameters:
+            other = f"the step of a {type(obj.particle).__name__}"
+        if other is not None:  # A1.5 bent: refused where the step would not feel it
+            raise ValueError(f"{obj.name} moves by {other}, which knows no coupling of the axes: the coupling "
+                             "acts on the forward Euler step of each body and on its action's step "
+                             "(A1.5 bent)")
+        return True
 
     def _aristotle_step(self, obj, medium):
         """A2.3 bent: one step of x' = F(x) / R, Aristotle's law, by forward Euler.

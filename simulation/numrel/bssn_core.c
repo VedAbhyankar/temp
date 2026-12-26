@@ -56,6 +56,7 @@ static double *EXT = 0;                /* 4 * NPT: the bodies' current J^mu (coo
 static double *VEL = 0;                /* the fields' velocities d_t f on the grid (emit.py's first pass) */
 void particles_deposit(const double *U, const double *ps);
 void particles_rhs(const double *U, const double *ps, double *dps);
+static double EXCISE_ALPHA = 0.0;   /* fields held where alpha < this (0: no excision) */
 static int HYD = -1;                   /* a perfect fluid (hydro.c): the index of sqrt(gamma) D, or -1 */
 static void hydro_rhs(const double *U, double *R);
 static int *KIND = 0;                  /* per variable: 0 scalar, 1..3 vector component x,y,z, 10+a symmetric pair a */
@@ -484,7 +485,19 @@ void nr_rhs(const double *U, double *R, int with_ham) {
       R[(long)v * NPT + p] += KO_SIGMA / 64.0 * s;
     }
   }
+  /* excision of the fields deep inside a horizon: where the lapse has collapsed below EXCISE_ALPHA the fields' rates
+     are zero (their values held). Every characteristic there points inward, so nothing held reaches the outside in
+     the continuum; the held values stay bounded where the fields' equations, with their 1/alpha and chi powers, would
+     otherwise grow without limit at the puncture. */
+  if (EXCISE_ALPHA > 0.0) {
+    int v1 = (HYD >= 0) ? HYD : NVAR;
+    #pragma omp parallel for schedule(static)
+    for (long p = 0; p < NPT; p++)
+      if (U[ALPHA * NPT + p] < EXCISE_ALPHA)
+        for (int v = NGRAV; v < v1; v++) R[(long)v * NPT + p] = 0.0;
+  }
 }
+void nr_set_excision(double alpha_cut) { EXCISE_ALPHA = alpha_cut; }
 
 /* the algebraic constraints: det gt = 1, tr A = 0, chi above its floor */
 void nr_enforce(double *U) {

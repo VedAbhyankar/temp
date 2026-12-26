@@ -45,7 +45,7 @@ The equivalence principle turns {{ref:eq:rocket-shift}} into a statement about g
 
 Δν/ν = −(Φ_{top} − Φ_{foot})/c²,  {#eq:redshift-first}
 
-with Φ the gravitational potential of {{ref:ch:9}}. This lowering of a frequency in climbing is the {{define:gravitational redshift}}. Light that falls arrives with its frequency raised by the same share.
+with Φ the Newtonian gravitational potential, −G M/r outside a sphere of mass M. This lowering of a frequency in climbing is the {{define:gravitational redshift}}. Light that falls arrives with its frequency raised by the same share.
 
 Einstein gave the shift a second derivation in 1911, which ties it to the kinds of mass.[@einstein1911, §§1–3] Light of energy E has the inertial mass E/c², the result of {{ref:part:IX}}. If inertial and gravitational mass are one, the light also weighs E/c², and in climbing the height h it does work against gravity of (E/c²) g h. Its energy at the top is E(1 − g h/c²), and since the energy of a quantum of light is proportional to its frequency, the frequency falls by the same share. The equality that Newton tested with pendulums of wood and gold reaches here to the energy of light, and Pound and Rebka later called their paper on this shift "Apparent weight of photons".
 

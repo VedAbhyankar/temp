@@ -1,0 +1,29 @@
+scene "A world where the axes talk, for bodies with a mass"
+  description "A1.5 bent to k = 0.1 per second for a 1 kg and a 1000 kg ball thrown at 20 m/s, 45 degrees, in the Earth's real pull. The coupling a_x = -k v_y is an acceleration of the space, so both balls land together, short of the range of our universe."
+  follow Light
+  view plane
+  no_evidence "an alternate universe: a switch of the scene bends the law, and no measured motion of our universe is modelled"
+
+tier 2
+
+bend A1.5 0.1 1/s
+
+axes 2
+step 0.001 s
+planet earth
+
+body Light
+  place (0.0 m, 0.0 m)
+  velocity polar(20 m/s, 45 deg)
+  mass 1.0 kg
+body Heavy
+  place (0.0 m, 0.0 m)
+  velocity polar(20 m/s, 45 deg)
+  mass 1000.0 kg
+
+watch w1: Light.y reaches 0.0 m
+
+stop when w1
+
+ask Light.x at w1
+ask Heavy.x at w1

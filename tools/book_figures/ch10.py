@@ -362,3 +362,16 @@ def libration_numbers():
         "radius_end": rows[-1][2],
         "least": min(r[1] for r in rows),
     }
+
+
+# Chapter 10 of the rewrite, "Universal gravitation": drawn in part1_gravity.py.
+from book_figures.part1_gravity import (  # noqa: E402,F401
+    apse_rosette,
+    central_orbits,
+    moon_month,
+    prop1_polygon,
+    prop6_measure,
+    prop70_cones,
+    prop71_inverse_point,
+    shell_points,
+)

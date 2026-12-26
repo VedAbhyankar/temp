@@ -1,0 +1,48 @@
+scene "Newton's pendulums of Book III: equal weights of wood and gold on threads of eleven feet"
+  description "Principia, Book III, Proposition VI: two equal round boxes on threads of 11 English feet, 3.3528 m, one filled with wood, the other holding an equal weight of gold at its centre of oscillation, let go together 0.2 m from the vertical. Each bob is a point at the centre of oscillation with its inertial mass, the mass of its kinetic term, and its gravitational mass, the mass in its potential energy -GM m_g / r in the Earth's pull from the Earth's centre, with the engine's GM and radius. Equal boxes meet equal air, a drag R = 1/3 c |v|^3 with one c for all. A third bob is gold in a universe where the gold's gravitational mass exceeds its inertial mass by one part in a thousand, eta = 1e-3, at equal weight: Newton's threshold."
+  no_evidence "Newton's apparatus with the program's own numbers: point bobs, threads without mass, a drag of a box of 0.1 m"
+
+tier 10
+
+axes 2
+step 0.01 s
+theory newtonian
+
+let length = 3.3528 m
+let top = 4 m
+let gm = 3.986004418e14 m^3/s^2
+let r0 = 6371008.8 m
+let weight = 1 kg
+let air = 0.00236 kg/m
+
+anchor Centre
+  place (0 m, -6371008.8 m)
+
+coordinate wood
+  start 0.059689 rad
+  rate 0.000000001 rad/s
+body Wood
+  mass 1 kg
+  place = (length * sin(wood), top - length * cos(wood))
+potential wood_weight = -1 * gm * weight / distance(Wood, Centre)
+dissipation wood_air = 1 / 3 * air * norm(Wood.v)^3
+
+coordinate gold
+  start 0.059689 rad
+  rate 0.000000001 rad/s
+body Gold
+  mass 1 kg
+  place = (1 m + length * sin(gold), top - length * cos(gold))
+potential gold_weight = -1 * gm * weight / distance(Gold, Centre)
+dissipation gold_air = 1 / 3 * air * norm(Gold.v)^3
+
+coordinate bent
+  start 0.059689 rad
+  rate 0.000000001 rad/s
+body BentGold
+  mass 0.999000999001 kg
+  place = (2 m + length * sin(bent), top - length * cos(bent))
+potential bent_weight = -1 * gm * weight / distance(BentGold, Centre)
+dissipation bent_air = 1 / 3 * air * norm(BentGold.v)^3
+
+stop at 60 s

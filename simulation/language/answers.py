@@ -26,7 +26,6 @@ from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, METRE_P
 from mathematics.units_energy import JOULE
 from mathematics.vector import Vector
 from simulation import data, datasets, readings
-from simulation.action_watches import ActionPart
 from simulation.language import errors, evaluate
 from simulation.language import form as F
 
@@ -188,10 +187,19 @@ def _value(run, question):
         if "event" in args:
             occurrence = _occurrence(run, args["event"].name, 1)
             return _hull(run, of, _span_of(occurrence), occurrence), label
-        found = run.names.get(("body", of.body))
+        found = run.names.get(("body", of.body)) or run.names.get(("coordinate", of.body))
+        if hasattr(found, "coordinate") and isinstance(getattr(found, "system", None), str):
+            label = "estimated"  # an action world's state between its steps: Hermite's interpolant (rule 6.6.3a)
         if getattr(getattr(found, "path", None), "kind", "") == "geodesic":
             label = "estimated"  # a geodesic of Tier 15b: Dormand-Prince at its tolerance, no enclosure (A15b.5)
-        return _at(run, of, args["time"].to_quantity().value), label
+        moment = args["time"]
+        if isinstance(moment, F.Question):  # rule 6.6.3b: a moment read from the run, answered first
+            moment, moment_label = _value(run, moment)
+            if not isinstance(moment, Quantity) or moment.dimension != SECOND:
+                raise _Cannot(f"the moment {moment} is no time")
+            label = "estimated" if moment_label == "estimated" else label
+            return _at_range(run, of, moment), label
+        return _at(run, of, moment.to_quantity().value), label
     if kind == "at_each":
         return [_hull(run, of, _span_of(o), o) for o in _occurrences(run, args["event"].name)], label
     if kind == "extreme":
@@ -207,6 +215,11 @@ def _field_reading(run, name, member):
     world = run.names.get(("field", name))
     if world is None:
         raise _Cannot(f"there is no field {name!r} in the run")
+    if hasattr(world, "reading"):  # a world of field equations gives its own readings (A10.37)
+        found = world.reading(name, member)
+        if found is None:
+            raise _Cannot(f"a field of a world of equations has no reading {member!r}")
+        return found
     if member == "spectrum":
         found = field_world.field_spectrum(world)
         if not found:
@@ -248,15 +261,12 @@ _SUBSTEPS = 4  # readings of a scan on each side of a turning point
 
 
 def _times(run, name):
-    """The moments of a body's steps: its trace's, or its action system's history's (a particle of an action world)."""
-    body = _body_id(run, name)
-    if isinstance(body, ActionPart):
-        return [float(t) for t, _, _ in _history(run, body)]
-    return list(run.scene.trace(body).time)
-
-
-def _history(run, part):
-    return run.scene.lagrangian_component().records[part.system].history
+    """The moments of a body's steps: its trace's, or its action system's history's (rules 6.6.3a, 6.6.6: an action
+    world's part is read at the ends of its record's steps)."""
+    first = _body_id(run, name)
+    if hasattr(first, "coordinate") and isinstance(getattr(first, "system", None), str):
+        return [float(moment) for moment, _phase, _h in run.scene.lagrangian_component().get(first.system).history]
+    return list(run.scene.trace(first).time)
 
 
 def _series(run, question):
@@ -362,7 +372,7 @@ def _scan_turning_point(run, args, bodies):
 
 def _body_id(run, name):
     try:
-        return run.names[("body", name)]
+        return run.names[("body", name)] if ("body", name) in run.names else run.names[("coordinate", name)]
     except KeyError as missing:
         raise _Cannot(f"there is no body {name!r} in the run") from missing
 
@@ -429,8 +439,8 @@ def _at(run, component, t):
     """A reading at moment t (seconds): the quadratic of the step that holds it, or the sample at a sample's moment.
     A prescribed path (a geodesic of Tier 15b's spacetime among them) has no trace: its state at t is its own."""
     body = _body_id(run, component.body)
-    if isinstance(body, ActionPart):
-        return _action_at(run, body, component, t)
+    if hasattr(body, "system") and hasattr(body, "coordinate") and isinstance(body.system, str):
+        return _action_at(run, body, component, t)  # a particle or a coordinate of an action world (rule 6.6.3a)
     if hasattr(body, "path") and hasattr(body, "pole"):
         state = body.state(Quantity(t, SECOND))
         whole = {"x": state.r, "v": state.v, "a": state.a}[component.role]
@@ -452,25 +462,86 @@ def _at(run, component, t):
     return _quadratic(rows[index], _tau(t, times[index]), component.role)
 
 
+def _at_range(run, component, moment):
+    """A reading at a moment known only within a range (rule 6.6.3b): the hull of the readings at its two ends and at
+    its value, which holds the reading where the reading is monotone across the range; the moment's range is narrow
+    (a watch's window), so the hull is taken as the reading's range."""
+    readings = [_at(run, component, t) for t in (moment.lower, moment.value, moment.upper)]
+    low = min(r.lower for r in readings)
+    high = max(r.upper for r in readings)
+    middle = readings[1]
+    return Quantity(middle.value, middle.dimension, max(middle.value - low, high - middle.value))
+
+
 def _action_at(run, part, component, t):
-    """A particle of an action world at moment t: its place x(q, t) at the run's steps, linear between two of them (an
-    estimate, A10.14). Its velocity and acceleration are not read yet."""
-    if component.role != "x" or part.index is None:
-        raise _Cannot(f"a particle of an action world has its place read here, not {component.role!r} of {part.name}")
-    history = _history(run, part)
-    times = [float(row[0]) for row in history]
-    if not times[0] - 1e-9 <= t <= times[-1] + 1e-9:
-        raise _Cannot(_past_stop(run, f"the moment {t:g} s", times[-1]))
-    system = run.scene.lagrangian_component().records[part.system].system
+    """A reading of an action world's particle or coordinate at moment t (rule 6.6.3a). The system's record holds its
+    state (t, q, p) at the end of every step of the Scene; q_dot is the system's own M^-1 (p - b) and q_ddot its
+    equations of motion. Inside a step the state is Hermite's quintic, which matches q, q_dot and q_ddot at both ends
+    (the interpolant of the action watches, physics/analytical/section.py); the reading's range is the gap between the
+    quintic's reading and the cubic's, which matches q and q_dot alone, an estimate of the interpolation's error
+    (A10.14). At a step's end the reading is the state's own, with no width. The integrator's own error is not in the
+    range: the step is the program's, chosen so that it does not reach the reading's figures."""
+    from physics.analytical import section
 
-    def place(k):
-        found = system.places(list(history[k][1].q), history[k][1].t)[part.index]
-        return float(getattr(found[component.axis], "value", found[component.axis]))
+    record = run.scene.lagrangian_component().get(part.system)
+    system, history = record.system, record.history
+    times = [moment for moment, _phase, _h in history]
+    if not times:
+        raise _Cannot("the action world has no states")
+    last = times[-1]
+    if t > last + 1e-12 * max(1.0, abs(last)):
+        raise _Cannot(_past_stop(run, f"the moment {t:g} s", last))
+    if t < times[0]:
+        raise _Cannot(f"the moment {t:g} s is outside the run, which holds {times[0]:g} s to {last:g} s")
+    if part.index is not None and component.role == "a":
+        raise _Cannot("an action world's particle is read by its place and its velocity; its acceleration is not "
+                      "read at a moment")
+    index = min(bisect.bisect_right(times, t) - 1, len(times) - 1)
+    states = [system.to_state(phase) for _moment, phase, _h in history[index:index + 2]]
+    floats = [([_float(x) for x in st.q], [_float(x) for x in st.q_dot], _float(st.t)) for st in states]
+    if len(states) == 1 or t == floats[0][2]:
+        q, q_dot, moment = floats[0]
+        value, width = _action_reading(system, part, component, q, q_dot, moment), 0.0
+    else:
+        (q0, v0, t0), (q1, v1, t1) = floats
+        a0 = [_float(x) for x in system.accelerations(list(q0), list(v0), t0)]
+        a1 = [_float(x) for x in system.accelerations(list(q1), list(v1), t1)]
+        ends = [(q0[k], v0[k], a0[k], q1[k], v1[k], a1[k]) for k in range(len(q0))]
+        h, s = t1 - t0, (t - t0) / (t1 - t0)
+        fine = _action_reading(system, part, component, [section._quintic(e, h, s) for e in ends],
+                               [section._quintic_rate(e, h, s) for e in ends], t)
+        coarse = _action_reading(system, part, component, [section._cubic(e, h, s) for e in ends],
+                                 [e[1] + s * (e[4] - e[1]) for e in ends], t)
+        value, width = fine, abs(fine - coarse)
+    if part.coordinate is not None:
+        dimension = system.coordinates.dimensions[part.coordinate]
+        dimension = dimension / SECOND if component.role == "v" else dimension
+    else:
+        dimension = ROLES[component.role][0]
+    return Quantity(value, dimension, width)
 
-    k = max(0, min(bisect.bisect_right(times, t) - 1, len(times) - 2))
-    f = 0.0 if len(times) < 2 else min(1.0, max(0.0, (t - times[k]) / (times[k + 1] - times[k])))
-    value = place(k) if f == 0.0 else place(k) + f * (place(k + 1) - place(k))
-    return Quantity(value, METRE)
+
+def _action_reading(system, part, component, q, q_dot, t):
+    """The float reading of a part at a state: a coordinate or its rate, or a particle's place or velocity on an axis
+    (the readings of the action watches, simulation/action_watches.py)."""
+    from mathematics import numbers
+
+    if part.coordinate is not None:
+        return float(q[part.coordinate] if component.role == "x" else q_dot[part.coordinate])
+    if component.role == "x":
+        place = system.places_of(list(q), t, system.p(False))[part.index]
+    else:
+        tag = numbers.new_tag(False)
+        seeded = [numbers.seeded(x, w, tag) for x, w in zip(q, q_dot)]
+        place = numbers.slope(system.places_of(seeded, numbers.seeded(t, 1.0, tag), system.p(False))[part.index], tag)
+    parts = place.components if hasattr(place, "components") else (place,)
+    return _float(parts[component.axis])
+
+
+def _float(x):
+    while hasattr(x, "value") and not isinstance(x, (float, int)):
+        x = x.value
+    return float(x)
 
 
 def _hull(run, component, span, occurrence):
