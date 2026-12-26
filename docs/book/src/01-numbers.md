@@ -154,7 +154,7 @@ The Mars Climate Orbiter's first closest approach to Mars fell, estimate by esti
 
 ## What the dimensions say about a fall {#sec:analysis}
 
-Consistency of dimensions is a constraint on every law, and a constraint can be used to find a law. Suppose you know nothing about how bodies fall except a list of what the time of a fall could depend on. Galileo's claim, which {{ref:ch:2}} examines, is that every body near the ground gains speed at one steady rate, the acceleration g, whatever it is made of. Then the time t of a fall from rest through a height h, with the air left out, can depend on h, on g and perhaps on the mass m of the body, and on nothing else. Write the dependence as a function:
+Consistency of dimensions is a constraint on every law, and a constraint can be used to find a law. Suppose you know nothing about how bodies fall except a list of what the time of a fall could depend on. Galileo's claim, which {{ref:ch:5}} examines, is that every body near the ground gains speed at one steady rate, the acceleration g, whatever it is made of. Then the time t of a fall from rest through a height h, with the air left out, can depend on h, on g and perhaps on the mass m of the body, and on nothing else. Write the dependence as a function:
 
 t = f(h, g, m).  {#eq:fall-function}
 
@@ -708,7 +708,7 @@ A range can also hold the truth and be too wide to use. The difference of two de
 `Quantity.__sub__` returns exactly zero for a quantity less itself (A0.20) and treats every other pair as independent. `written_range` writes a range whose radius exceeds its value as |x| ≤ B, so a loose range cannot pass as a zero.
 :::
 
-The record of 1710 has been read as far as numbers alone can read it. The heights and times are quantities with units; each reading is a range one least count wide; the dimensions of the problem give t = C √(h/g), with the mass gone and the time growing as the square root of the height; the ranges and the standard uncertainties carry the record through the arithmetic and judge it. One thing the dimensions could not give is the constant C, and the record cannot separate it from g, since it fixes only their quotient g/C². To find C you need a law of how speed is gained, and a measurement that sees the fall at more than one moment. {{ref:ch:2}} finds both on a sheet of Galileo's working notes, folio 107v, with eight distances measured four hundred years ago.
+The record of 1710 has been read as far as numbers alone can read it. The heights and times are quantities with units; each reading is a range one least count wide; the dimensions of the problem give t = C √(h/g), with the mass gone and the time growing as the square root of the height; the ranges and the standard uncertainties carry the record through the arithmetic and judge it. One thing the dimensions could not give is the constant C, and the record cannot separate it from g, since it fixes only their quotient g/C². To find C you need a law of how speed is gained, and a measurement that sees the fall at more than one moment. {{ref:ch:5}} finds both on a sheet of Galileo's working notes, folio 107v, with eight distances measured four hundred years ago.
 
 ## Problems
 
@@ -779,7 +779,7 @@ True, since 3.875 exceeds the prediction's upper end; undecided, since the predi
 :::
 
 ::: problem p-pendulum estimate
-(★★★) By dimensions, a pendulum of length L beats once in a time K √(L/g), K a pure number, and by equation {{num:eq:fall-scaling}} a body falls through h in C √(h/g). Newton gives 193⅓ in for the fall in the first second, and Kater's pendulum beats seconds in London at 39.13860 in. Find K/C from these two figures alone, and compare it with π/√2, the value the laws of {{ref:ch:2}} and {{ref:ch:13}} give. Which figure limits the comparison?
+(★★★) By dimensions, a pendulum of length L beats once in a time K √(L/g), K a pure number, and by equation {{num:eq:fall-scaling}} a body falls through h in C √(h/g). Newton gives 193⅓ in for the fall in the first second, and Kater's pendulum beats seconds in London at 39.13860 in. Find K/C from these two figures alone, and compare it with π/√2, the value the laws of {{ref:ch:5}} and {{ref:ch:13}} give. Which figure limits the comparison?
 ::: shows
 Both times are 1 s at one place, so K √L = C √h and K/C = √(193⅓/39.13860) = {{eval:number(math.sqrt(580 / 3 / 39.13860), 5)}}, against π/√2 = {{eval:number(math.pi / math.sqrt(2), 5)}}, a difference of 0.05 %. Kater's length is known to about one part in a million from its scatter; Newton's 193⅓ in carries no stated uncertainty, and it limits the comparison.
 :::

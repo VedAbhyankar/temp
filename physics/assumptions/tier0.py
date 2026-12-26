@@ -408,7 +408,7 @@ ASSUMPTIONS = (
         bend=NoBend("a reference states the answer; it does not choose the motion, so it has no value to bend"),
         lift="held",
         shown_by=("none yet",),
-        book="docs/book/src/02-falling.md",
+        book="docs/book/earlier/02-falling.md",
     ),
     Assumption(
         "A0.19",
@@ -451,7 +451,7 @@ ASSUMPTIONS = (
         bend=NoBend("continuity is what makes the window a bracket; a jump is a different motion, the scene's jump of A0.36"),
         lift="held",
         shown_by=("none yet",),
-        book="docs/book/src/02-falling.md",
+        book="docs/book/earlier/02-falling.md",
     ),
     Assumption(
         "A0.41",
