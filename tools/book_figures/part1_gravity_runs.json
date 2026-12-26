@@ -14834,7 +14834,7 @@
    "largest_departure": 0.00011175754480063915,
    "start": -1088788.4031454958
   },
-  "seconds": 217.9887089729309,
+  "seconds": 131.20613312721252,
   "step_s": 1000.0
  },
  "HOOKE_NEWTON_FALL_1679": {
@@ -19060,9 +19060,9 @@
   "mean_fall_60s_paris_feet": 15.112703605693934,
   "nearest_m": 362882547.1225427,
   "newton_ratio": 1.0056266704177803,
-  "period_days": 27.314086894513917,
-  "period_s": 2359937.1076860023,
-  "seconds": 101.08691263198853,
+  "period_days": 27.31408689451391,
+  "period_s": 2359937.107686002,
+  "seconds": 53.60988116264343,
   "series": {
    "distance_radii": [
     56.97591543329275,
@@ -20426,7 +20426,7 @@
   "moon_fall_60s_paris_feet": 16.882825343176624,
   "ratio_apple_1s_to_moon_60s": 0.8953169200069062,
   "ratio_apple_to_moon_1s": 3223.0475806626673,
-  "seconds": 54.867228746414185,
+  "seconds": 28.253562688827515,
   "step_s": 0.05
  },
  "SHELL_ATTRACTS_AS_POINT_162": {
@@ -20462,7 +20462,7 @@
   "outside_over_twin": 1.00036514540887,
   "point_fall_at_inside_start_m": 1.3348600000000017,
   "points": 162,
-  "seconds": 91.05776834487915,
+  "seconds": 42.86334681510925,
   "step_s": 0.01,
   "time_s": 1.0000000000000007
  },
@@ -20499,7 +20499,7 @@
   "outside_over_twin": 1.0005654947424647,
   "point_fall_at_inside_start_m": 1.3348600000000017,
   "points": 42,
-  "seconds": 24.837539672851562,
+  "seconds": 11.926255941390991,
   "step_s": 0.01,
   "time_s": 1.0000000000000007
  }
